@@ -5,6 +5,7 @@
 #include <set>
 #include <string>
 
+#include "Check.h"
 #include "CityLayout.h"
 #include "Synth.h"
 #include "PadReports.h"
@@ -12,31 +13,6 @@
 #include "Weapons.h"
 
 using namespace PeakCore;
-
-static int Failures = 0;
-static int Checks = 0;
-
-static void Expect(bool ok, const char* what, int line)
-{
-	++Checks;
-	if (!ok)
-	{
-		++Failures;
-		std::printf("  FAILED line %d: %s\n", line, what);
-	}
-}
-#define EXPECT(cond) Expect((cond), #cond, __LINE__)
-
-static void ExpectNear(double value, double wanted, double tolerance, const char* what, int line)
-{
-	++Checks;
-	if (!(std::fabs(value - wanted) <= tolerance))
-	{
-		++Failures;
-		std::printf("  FAILED line %d: %s = %.4f, wanted %.4f +- %.4f\n", line, what, value, wanted, tolerance);
-	}
-}
-#define EXPECT_NEAR(value, wanted, tolerance) ExpectNear((value), (wanted), (tolerance), #value, __LINE__)
 
 // ---------------------------------------------------------------- gyro
 
@@ -779,6 +755,5 @@ int main(int argc, char** argv)
 		std::printf("%s\n", t.Name);
 		t.Run();
 	}
-	std::printf("%d checks, %d failed\n", Checks, Failures);
-	return Failures == 0 ? 0 : 1;
+	return Report();
 }

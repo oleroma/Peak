@@ -38,7 +38,7 @@ Turn off Steam Input, DS4Windows and similar tools if the game shows no controll
 
 - `Source/Peak/Core` holds the rules, with no Unreal in them: gyro, lean, ballistics, anatomy, physiology, weapons and the city.
 - `Source/Peak` connects them to Unreal.
-- `Tests` checks the rules without Unreal: `cmake -S Tests -B Tests/build && cmake --build Tests/build --config Release && ctest --test-dir Tests/build -C Release`. `peak_core_tests --export-map map.json` writes the city out for a viewer.
+- `Tests` checks the rules without Unreal: `cmake -S Tests -B Tests/build && cmake --build Tests/build --config Release && ctest --test-dir Tests/build -C Release`. Every `*Tests.cpp` is its own program. `peak_core_tests --export-map map.json` writes the city out for a viewer.
 
 ## Graphics
 
