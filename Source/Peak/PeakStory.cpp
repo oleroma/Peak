@@ -1,5 +1,6 @@
 #include "PeakStory.h"
 
+#include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/CityLayout.h"
@@ -20,10 +21,12 @@ using namespace PeakCore;
 namespace PeakScript
 {
 constexpr double FlashSeconds = 0.13;
+constexpr float FlashBrightness = 3.0f;
 constexpr double CakeAt = 55.0;        // when Mara stops waiting for the player to find her
 constexpr double Blast[3] = {1.6, 3.4, 5.2};
 constexpr double CedarTilt[3] = {0.0, 5.0, 12.0};
 constexpr double BlastsEnd = 6.6;
+constexpr double PanicLead = 0.35;     // people are in full flight by the second flash
 constexpr double SilenceSeconds = 7.0;
 
 static FVector At(const Vec3& Place) { return Peak::ToUnreal(Place); }
@@ -65,6 +68,9 @@ APeakStory::APeakStory()
 		return Bulb;
 	};
 	Flash = Light(TEXT("Flash"), 9000.0f, FLinearColor(1.0f, 0.93f, 0.82f));
+	// Even light over the whole view: by the square of the distance, whatever is near would burn out.
+	Flash->SetUseInverseSquaredFalloff(false);
+	Flash->SetLightFalloffExponent(1.0f);
 	NeighbourLight = Light(TEXT("NeighbourLight"), 900.0f, FLinearColor(1.0f, 0.62f, 0.3f));
 }
 
@@ -118,12 +124,21 @@ void APeakStory::PlaceGuests()
 		}
 	}
 	Mara = Game->SpawnPerson(Call, -90.0, 2);
+	// Nobody steers around others, so people would block each other and the player in doorways.
+	for (APeakCharacter* Guest : Guests)
+	{
+		Guest->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	}
+	if (Mara)
+	{
+		Mara->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	}
 }
 
 void APeakStory::SendTo(APeakCharacter& Person, const FVector& Target, const FVector& LookAt) const
 {
 	const FVector Here = Person.GetActorLocation();
-	const bool bThere = FVector::Dist2D(Here, Target) < 45.0;
+	const bool bThere = FVector::Dist2D(Here, Target) < 20.0; // closer than any check on the way
 	Person.SetActorRotation(FRotator(0.0, PeakScript::YawTo(Here, bThere ? LookAt : Target), 0.0));
 	Person.Intent.Move = FVector2D(bThere ? 0.0 : 0.5, 0.0);
 }
@@ -224,7 +239,18 @@ void APeakStory::Enter(EPeakAct Next)
 		break;
 
 	case EPeakAct::Blasts:
-		Flash->SetWorldLocation(PeakScript::At(Places.PartyCentre) + FVector(900.0, -100.0, 260.0));
+	{
+		// In the dark everybody ends up at the window, where Cedar's edge can be seen against the sky.
+		const FVector Centre = PeakScript::At(Places.PartyCentre);
+		Flash->SetWorldLocation(Centre + FVector(680.0, -1300.0, 500.0));
+		MovePlayer(Centre + FVector(350.0, -20.0, 0.0), 0.0);
+		static const FVector2D AtWindow[] = {{530.0, -160.0}, {490.0, -250.0}, {540.0, -40.0}, {430.0, 120.0}};
+		for (int32 Index = 0; Index < FMath::Min(Guests.Num(), static_cast<int32>(UE_ARRAY_COUNT(AtWindow))); ++Index)
+		{
+			Guests[Index]->TeleportTo(Centre + FVector(AtWindow[Index], 93.0), FRotator(0.0, -30.0, 0.0), false, true);
+			Guests[Index]->Intent.Move = FVector2D::ZeroVector;
+		}
+	}
 		break;
 
 	case EPeakAct::Silence:
@@ -313,7 +339,7 @@ void APeakStory::Tick(float DeltaSeconds)
 	UpdateGuests();
 
 	FlashLeft -= DeltaSeconds;
-	Flash->SetIntensity(FlashLeft > 0.0 ? 9000.0f : 0.0f);
+	Flash->SetIntensity(FlashLeft > 0.0 ? PeakScript::FlashBrightness : 0.0f);
 	double Wanted = 0.0;
 
 	switch (Now)
@@ -387,7 +413,7 @@ void APeakStory::UpdateParty(APeakCharacter& Player)
 	const double Beat = FMath::Fmod(Clock, 5.0);
 	const bool bLit = Beat < 0.35 || (Beat > 0.7 && Beat < 1.05) || (Beat > 1.4 && Beat < 3.4);
 	NeighbourLamp->SetVisibility(bLit);
-	NeighbourLight->SetIntensity(bLit ? 120.0f : 0.0f);
+	NeighbourLight->SetIntensity(bLit ? 6.0f : 0.0f);
 
 	if (!bOverheard && Mara && FVector::Dist(Player.GetActorLocation(), Mara->GetActorLocation()) < 430.0)
 	{
@@ -407,6 +433,10 @@ void APeakStory::UpdateParty(APeakCharacter& Player)
 
 void APeakStory::UpdateBlasts(double Before)
 {
+	if (Passed(Before, PeakScript::Blast[1] - PeakScript::PanicLead))
+	{
+		ScatterGuests();
+	}
 	for (int32 Index = 0; Index < 3; ++Index)
 	{
 		if (!Passed(Before, PeakScript::Blast[Index]))
@@ -415,10 +445,6 @@ void APeakStory::UpdateBlasts(double Before)
 		}
 		// Everything moves in the dark, so each flash is one still picture.
 		Game->City()->SetCedarTilt(PeakScript::CedarTilt[Index]);
-		if (Index == 1)
-		{
-			ScatterGuests();
-		}
 		if (Index == 2)
 		{
 			for (APeakCharacter* Guest : Guests)
@@ -436,7 +462,7 @@ void APeakStory::UpdateBlasts(double Before)
 		{
 			if (AController* Mind = Player->GetController())
 			{
-				Mind->SetControlRotation(FRotator(4.0, 0.0, 0.0));
+				Mind->SetControlRotation(FRotator(14.0, -26.0, 0.0));
 			}
 			Game->Sound()->Thud(Player->GetActorLocation() + FVector(700.0, 0.0, 0.0), 1.0f);
 			if (Index > 0)
@@ -516,7 +542,7 @@ void APeakStory::LayBlood(const FVector& Player)
 		const FVector From = Trail[TrailLaid], To = Trail[TrailLaid + 1];
 		const int32 Drops = FMath::Max(1, FMath::RoundToInt32(FVector::Dist(From, To) / 85.0));
 		// She loses more the further she gets.
-		const double Volume = FMath::Lerp(1.5, 7.0, static_cast<double>(TrailLaid) / Trail.Num());
+		const double Volume = FMath::Lerp(5.0, 14.0, static_cast<double>(TrailLaid) / Trail.Num());
 		for (int32 Drop = 0; Drop < Drops; ++Drop)
 		{
 			const FVector Aside(FMath::FRandRange(-22.0, 22.0), FMath::FRandRange(-22.0, 22.0), 45.0);
