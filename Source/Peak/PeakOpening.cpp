@@ -140,12 +140,12 @@ void APeakOpening::Advance(APeakCharacter& Player, double DeltaSeconds)
 	}
 	LastPlayer = &Player;
 	AimLamp();
-	const double Before = Clock;
-	Clock += DeltaSeconds;
 	if (Stage == EStage::Over || !Player.IsActive())
 	{
-		return;
+		return; // the clock waits too, or what should happen meanwhile would be missed
 	}
+	const double Before = Clock;
+	Clock += DeltaSeconds;
 
 	// Whoever fired, everybody in the tower heard it.
 	const bool bGuardShot = IsValid(Guard) && Guard->Weapon().Ammo() < GuardRounds;
@@ -311,8 +311,13 @@ void APeakOpening::Armed(APeakCharacter& Player)
 		Story->SetGoal(TEXT("Shoot him before he shoots you."));
 		return;
 	}
-	if (Stage != EStage::Sneak || !IsValid(Guard))
+	if (Stage != EStage::Sneak)
 	{
+		return;
+	}
+	if (!IsValid(Guard))
+	{
+		Stage = EStage::Over; // nobody left to meet up here
 		return;
 	}
 	// He has gone round to the other side. The player cannot see the corridor from here.
