@@ -457,6 +457,29 @@ static void TestLimbDamageHinders()
 }
 
 /** Leaning past a corner exposes the head and shoulder, and nothing that stays behind the wall. */
+/** Mara has to be savable, but not without help. */
+static void TestStoryWound()
+{
+	Physiology alone, helped;
+	for (Physiology* p : {&alone, &helped})
+	{
+		p->StartHurt(Zone::LeftLeg, 0.5, 5.0, 700.0);
+	}
+	EXPECT(helped.GetFunction().CanStand && !helped.GetFunction().CanSprint);
+	EXPECT(helped.StartTreatment());
+	double lasted = 0.0;
+	for (int i = 0; i < 20 * 60 * 20; ++i)
+	{
+		alone.Update(0.05, 0.3);
+		helped.Update(0.05, 0.3);
+		lasted += alone.Conscious() ? 0.05 : 0.0;
+	}
+	std::printf("  untreated she stays conscious for %.0f s\n", lasted);
+	EXPECT(lasted > 120 && lasted < 900);
+	EXPECT(!alone.Alive());
+	EXPECT(helped.Conscious());
+}
+
 static void TestLeanExposure()
 {
 	const Cartridge& c = GetWeapon(WeaponId::M4A1).Round;
@@ -750,7 +773,7 @@ int main(int argc, char** argv)
 		{"gyro axes are independent", TestGyroAxes}, {"lean is continuous", TestLeanIsContinuous},
 		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
 		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
-		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
+		{"limb damage hinders", TestLimbDamageHinders}, {"story wound", TestStoryWound}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
 		{"walk probe", TestWalkProbe}, {"sounds", TestSynth}, {"city", TestCity}};
 	for (const Test& t : tests)
 	{

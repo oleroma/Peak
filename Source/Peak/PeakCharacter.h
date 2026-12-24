@@ -51,6 +51,8 @@ public:
 	void EquipNext(int32 Step);
 	void Reload();
 	void ToggleTreatment();
+	/** Gives this person a wound from before, for the story. */
+	void Hurt(PeakCore::Zone Limb, double Muscle, double BleedingMlPerSec, double LostMl) { Vitals.StartHurt(Limb, Muscle, BleedingMlPerSec, LostMl); }
 
 	/** Applies a projectile's path through the body. Direction is the bullet's, in world space. */
 	void TakeBullet(const PeakCore::TissueTrack& Track, const FVector& WorldDirection, APeakCharacter* Shooter);

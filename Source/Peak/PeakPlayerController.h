@@ -33,6 +33,7 @@ struct FPeakFrameInput
 	bool bJump = false;
 	bool bReload = false;
 	bool bTreat = false;
+	bool bUse = false;
 	int32 WeaponStep = 0;
 	int32 WeaponSlot = INDEX_NONE;
 };

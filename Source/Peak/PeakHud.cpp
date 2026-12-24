@@ -56,7 +56,7 @@ void APeakHud::DrawHUD()
 	{
 		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, static_cast<float>(Story->Black())), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
 	}
-	if (Story && Story->Act() < EPeakAct::Waking)
+	if (Story && (Story->Act() < EPeakAct::Waking || Story->Act() == EPeakAct::End))
 	{
 		// A party needs no heart rate on the screen.
 		DrawStory(*Story);
@@ -125,6 +125,7 @@ void APeakHud::DrawStory(const APeakStory& Story)
 	Write(Story.Subtitle(), Middle, Canvas->ClipY * 0.80f, 24.0f, PeakHudStyle::Ink, 0.5f);
 	const float Left = PeakHudStyle::Margin * Unit;
 	Write(Story.Objective(), Left, Left + 32.0f * Unit, 20.0f, PeakHudStyle::Ink);
+	Write(Story.Prompt(), Middle, Canvas->ClipY * 0.66f, 20.0f, PeakHudStyle::Ink, 0.5f);
 	if (Story.CanSkip())
 	{
 		Write(TEXT("Enter or Share: skip"), Canvas->ClipX - Left, Canvas->ClipY - Left, 14.0f, PeakHudStyle::Faint, 1.0f);
@@ -265,7 +266,8 @@ void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 		{TEXT("Jump"), TEXT("Space"), TEXT("Cross"), TEXT("A")},
 		{TEXT("Reload"), TEXT("R"), TEXT("Square"), TEXT("X")},
 		{TEXT("Weapon"), TEXT("1 - 5, wheel"), TEXT("Triangle"), TEXT("Y")},
-		{TEXT("Treat wounds"), TEXT("H"), TEXT("D-pad up"), TEXT("D-pad up")},
+		{TEXT("Treat wounds, yours or theirs"), TEXT("H"), TEXT("D-pad up"), TEXT("D-pad up")},
+		{TEXT("Use"), TEXT("F"), TEXT("R1"), TEXT("RB")},
 		{TEXT("Hold the gyro still"), TEXT(""), TEXT("L1, hold"), TEXT("LB, hold (phone)")},
 		{TEXT("Recentre / gyro on, off"), TEXT("T / G"), TEXT("Options / touchpad click"), TEXT("Menu / View (phone)")},
 		{TEXT("Gyro sensitivity"), TEXT(""), TEXT("D-pad left / right"), TEXT("Same (phone)")},

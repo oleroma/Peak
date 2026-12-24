@@ -67,9 +67,14 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
 	APeakStory* Story = Mode ? Mode->Story() : nullptr;
-	if (Story && Story->CanSkip() && (WasInputKeyJustPressed(EKeys::Enter) || (PadPressed & PadShare)))
+	if (Story && (WasInputKeyJustPressed(EKeys::Enter) || (PadPressed & PadShare)))
 	{
-		Story->SkipParty();
+		if (Story->Act() == EPeakAct::End)
+		{
+			RestartLevel();
+			return;
+		}
+		Story->SkipParty(); // does nothing after the party
 	}
 
 	APeakCharacter* Body = Cast<APeakCharacter>(GetPawn());
@@ -126,6 +131,7 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 	Input.bJump |= WasInputKeyJustPressed(EKeys::SpaceBar);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::R);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::H);
+	Input.bUse |= WasInputKeyJustPressed(EKeys::F);
 
 	const FKey Slots[] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five};
 	static_assert(UE_ARRAY_COUNT(Slots) == static_cast<int32>(WeaponId::Count), "one key per weapon");
@@ -181,6 +187,7 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 	Input.bJump |= (Pressed & PadCross) != 0;
 	Input.bReload |= (Pressed & PadSquare) != 0;
 	Input.bTreat |= (Pressed & PadUp) != 0;
+	Input.bUse |= (Pressed & PadR1) != 0;
 	Input.WeaponStep += (Pressed & PadTriangle) ? 1 : 0;
 }
 
@@ -206,6 +213,7 @@ void APeakPlayerController::ReadOtherPad(FPeakFrameInput& Input, double DeltaSec
 	Input.bJump |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up);
+	Input.bUse |= WasInputKeyJustPressed(EKeys::Gamepad_RightShoulder);
 	Input.WeaponStep += WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top) ? 1 : 0;
 }
 
@@ -403,9 +411,15 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	{
 		Body.Reload();
 	}
-	if (Input.bTreat)
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	if (Input.bTreat && !(Story && Story->TreatOther(Body)))
 	{
 		Body.ToggleTreatment();
+	}
+	if (Input.bUse && Story)
+	{
+		Story->Use(Body);
 	}
 	if (bJump && Body.Body().GetFunction().CanStand)
 	{

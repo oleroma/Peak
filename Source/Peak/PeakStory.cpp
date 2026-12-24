@@ -10,6 +10,7 @@
 #include "PeakCharacter.h"
 #include "PeakCity.h"
 #include "PeakEffects.h"
+#include "PeakFinale.h"
 #include "PeakGameMode.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
@@ -252,14 +253,10 @@ void APeakStory::Enter(EPeakAct Next)
 		Say(TEXT("Radio: Check the list again. Floor by floor."), 5.0);
 		Goal = TEXT("Something is lying on the box over there.");
 		const CityLayout& City = Game->City()->Layout();
-		const std::vector<int> Path = City.FindPath(City.NearestNode(Places.Pistol), City.NearestNode({0.0, 3000.0, 0.0}));
+		const std::vector<int> Path = City.FindPath(City.NearestNode(Places.Pistol), City.NearestNode(Places.MaraEnd)); // back to the party
 		for (const int Index : Path)
 		{
 			const NavNode& Node = City.Nodes[static_cast<size_t>(Index)];
-			if (Node.Where == Region::Street)
-			{
-				break;
-			}
 			Trail.Add(Peak::ToUnreal(Node.Position));
 		}
 		break;
@@ -277,14 +274,53 @@ void APeakStory::Enter(EPeakAct Next)
 			Outfit(*Player);
 			PistolRounds = Player->Weapon().Ammo();
 		}
+		Finale = GetWorld()->SpawnActor<APeakFinale>();
+		if (Finale)
+		{
+			Finale->Begin(*Game, *this);
+		}
 		break;
 
-	case EPeakAct::Out:
-		Say(TEXT("Radio: Floor thirty. Is the count complete?"), 6.0);
-		Say(TEXT("You are out. Mara is not."), 7.0);
-		Goal = TEXT("To be continued.");
+	case EPeakAct::End:
+		switch (Finale ? Finale->Ending() : EPeakEnding::Alone)
+		{
+		case EPeakEnding::WithMara:
+			Say(TEXT("Mara: Look. He's still at it."), 6.0);
+			Say(TEXT("High up in Cedar, a lamp blinks. Two short, one long."), 7.0);
+			Say(TEXT("They brought Tomas down at four in the morning. You told them about the certificate at five."), 9.0);
+			break;
+		case EPeakEnding::WithProof:
+			Say(TEXT("By morning every paper has the reports, the invoices and the certificate."), 8.0);
+			Say(TEXT("All of the names are in them. Yours too."), 7.0);
+			Say(TEXT("Mara's is on another list."), 7.0);
+			break;
+		default:
+			Say(TEXT("Radio: Floor thirty. Is the count complete?"), 6.0);
+			Say(TEXT("The news calls it a gas explosion."), 6.0);
+			Say(TEXT("Behind you a lamp blinks. Two short, one long. Nobody answers."), 8.0);
+			break;
+		}
+		Say(TEXT("THE GUEST LIST          Enter or Share: play again"), 1.0e6);
 		break;
 	}
+}
+
+FString APeakStory::Prompt() const
+{
+	return Now == EPeakAct::Descent && Finale ? Finale->Offer() : FString();
+}
+
+void APeakStory::Use(APeakCharacter& Player)
+{
+	if (Now == EPeakAct::Descent && Finale)
+	{
+		Finale->Use(Player);
+	}
+}
+
+bool APeakStory::TreatOther(const APeakCharacter& Player)
+{
+	return Now == EPeakAct::Descent && Finale && Finale->TreatMara(Player);
 }
 
 void APeakStory::SkipParty()
@@ -372,8 +408,19 @@ void APeakStory::Tick(float DeltaSeconds)
 		break;
 
 	case EPeakAct::Descent:
-	case EPeakAct::Out:
 		UpdateDescent(*Player);
+		if (Now == EPeakAct::Descent && Finale)
+		{
+			Finale->Advance(*Player, DeltaSeconds);
+			if (Finale->Ending() != EPeakEnding::None)
+			{
+				Enter(EPeakAct::End);
+			}
+		}
+		break;
+
+	case EPeakAct::End:
+		Wanted = 1.0;
 		break;
 	}
 	Wanted = FMath::Clamp(Wanted, 0.0, 1.0);
@@ -468,10 +515,6 @@ void APeakStory::UpdateDescent(APeakCharacter& Player)
 		NextGroan = Clock + FMath::FRandRange(18.0, 45.0);
 		Game->Sound()->Groan(FVector(600.0, 0.0, Here.Z + FMath::FRandRange(-800.0, 1200.0)), 0.8f);
 	}
-	if (Now == EPeakAct::Out)
-	{
-		return;
-	}
 
 	const int32 Nearest = City.NearestNode(Peak::ToCore(Here - FVector(0.0, 0.0, 90.0)));
 	if (Nearest < 0)
@@ -491,20 +534,15 @@ void APeakStory::UpdateDescent(APeakCharacter& Player)
 	{
 		bSeenCedar = true;
 		SafePlace = Peak::ToUnreal(Node.Position);
-		Say(TEXT("Clean holes in the columns, one after another. Somebody drilled them."), 6.0);
-		Goal = TEXT("Climb down through Cedar.");
+		Say(TEXT("Everything in here leans, and it is still moving."), 5.0);
+		Goal = TEXT("Climb down through Cedar. The blood goes on.");
 	}
 	else if (Node.Where == Region::Alder && bSeenCedar && !bSeenAlder)
 	{
 		bSeenAlder = true;
 		SafePlace = Peak::ToUnreal(Node.Position);
-		Say(TEXT("You know this house. The party was here."), 5.0);
-		Goal = TEXT("Get down to the street.");
-	}
-	else if (Node.Where == Region::Street && Here.Z < 250.0)
-	{
-		SafePlace = Peak::ToUnreal(Node.Position);
-		Enter(EPeakAct::Out);
+		Say(TEXT("You know this house. The party was one floor up."), 5.0);
+		Goal = TEXT("The blood goes up to the party. The street is six floors down.");
 	}
 }
 

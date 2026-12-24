@@ -29,7 +29,8 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 | Move / sprint | left stick / L3 | WASD / Shift |
 | Crouch / jump | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
-| Treat the worst wound | d-pad up | H |
+| Treat the worst wound, yours or the person's next to you | d-pad up | H |
+| Use | R1 | F |
 | Show controls | | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.

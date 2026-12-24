@@ -6,6 +6,7 @@
 #include "PeakStory.generated.h"
 
 class APeakCharacter;
+class APeakFinale;
 class APeakGameMode;
 class UPointLightComponent;
 class UStaticMeshComponent;
@@ -20,7 +21,7 @@ enum class EPeakAct : uint8
 	Silence,
 	Waking,  // unarmed, until the pistol is found
 	Descent,
-	Out
+	End      // black, with the last lines
 };
 
 /** Directs the opening of The Guest List: who stands where, what is said and what the player has to do. */
@@ -48,12 +49,20 @@ public:
 	EPeakAct Act() const { return Now; }
 	bool EnemiesAllowed() const { return Now == EPeakAct::Descent && Clock > QuietSeconds; }
 	/** The player can neither move nor look. */
-	bool IsHeld() const { return Now == EPeakAct::Blasts || Now == EPeakAct::Silence; }
+	bool IsHeld() const { return Now == EPeakAct::Blasts || Now == EPeakAct::Silence || Now == EPeakAct::End; }
 	bool CanSkip() const { return Now < EPeakAct::Silence; }
 
 	double Black() const { return Blackness; }
 	const FString& Subtitle() const { return Line; }
 	const FString& Objective() const { return Goal; }
+	/** What the use button does here, for the player to read. */
+	FString Prompt() const;
+	void Use(APeakCharacter& Player);
+	bool TreatOther(const APeakCharacter& Player);
+
+	/** For the second half, which is told by APeakFinale. */
+	void Tell(const TCHAR* Text, double Seconds) { Say(Text, Seconds); }
+	void SetGoal(const TCHAR* Text) { Goal = Text; }
 
 private:
 	struct FLine
@@ -80,6 +89,7 @@ private:
 	APeakCharacter* FindPlayer() const;
 
 	UPROPERTY() TObjectPtr<APeakGameMode> Game;
+	UPROPERTY() TObjectPtr<APeakFinale> Finale;
 	UPROPERTY() TObjectPtr<UPointLightComponent> Flash;
 	UPROPERTY() TObjectPtr<UPointLightComponent> NeighbourLight;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> NeighbourLamp;

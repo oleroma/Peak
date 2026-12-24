@@ -185,6 +185,18 @@ public:
 		}
 	}
 
+	/** A wound from before: how much of the limb is lost, how fast it bleeds and how much blood is gone already. */
+	void StartHurt(Zone limb, double muscle, double bleedingMlPerSec, double lostMl)
+	{
+		Muscle[LimbIndex(limb)] = std::max(Muscle[LimbIndex(limb)], muscle);
+		Blood = std::max(Blood - lostMl, 0.0);
+		Wound wound;
+		wound.Where = limb;
+		wound.External = bleedingMlPerSec;
+		wound.Arterial = true;
+		WoundList.push_back(wound);
+	}
+
 	void ApplyFall(double metresPerSecond)
 	{
 		const double severity = Ramp(metresPerSecond, 7.0, 16.0);
