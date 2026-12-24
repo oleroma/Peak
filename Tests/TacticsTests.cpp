@@ -15,8 +15,38 @@ void TestLightField(const CityLayout& city)
 	EXPECT(field.Lamps.size() > 100 && field.Fires.size() == city.Fires.size());
 	for (const LightField::Source& lamp : field.Lamps)
 	{
-		EXPECT(field.At(lamp.At + lamp.Down * 150.0) > 0.8);
+		EXPECT(field.At(lamp.At + lamp.Down * 150.0) > (lamp.Strength < 1.0 ? 0.5 : 0.8)); // the small ones over a pavement are weak
 	}
+	// What the rules say has to go with what is drawn: at the height of a chest the light in the street is a part of that in a room.
+	const auto falls = [](const LampLook& look, double height, double aside) { return LightOnGround(look, height, aside); };
+	const double room = falls(CeilingLamp, 323, 0);
+	constexpr double Concrete = 0.30, Carpet = 0.085; // what they throw back
+	std::printf("  on a floor %.1f, under a street lamp %.1f, 3 m aside %.1f, between two %.2f, under a shop lamp %.1f, a bus lamp %.1f\n", room,
+		falls(StreetLamp, 530, 0), falls(StreetLamp, 530, 300), 2 * falls(StreetLamp, 530, 550), falls(PavementLamp, 206, 0), falls(VehicleLamp, 223, 0));
+	EXPECT(falls(StreetLamp, 530, 0) * Concrete > 0.7 * room * Carpet && falls(StreetLamp, 530, 0) * Concrete < 1.5 * room * Carpet);
+	EXPECT(falls(PavementLamp, 206, 0) * Concrete < 2.0 * room * Carpet);
+	EXPECT(2 * falls(StreetLamp, 530, 550) < 0.1 * falls(StreetLamp, 530, 0));
+	LightField lampsOnly = field;
+	lampsOnly.Fires.clear();
+	int street = 0, pavement = 0, vehicle = 0;
+	for (const Block& b : city.Blocks)
+	{
+		if ((b.Material == Surface::Light || b.Material == Surface::WarmLight) && b.When != Moment::Before && b.Half.z <= 7.5 && std::min(b.Half.x, b.Half.y) >= 12.5)
+		{
+			const LampLook* look = &LookOfLamp(city, b.Box.Origin, b.Box.Z);
+			street += look == &StreetLamp;
+			pavement += look == &PavementLamp;
+			vehicle += look == &VehicleLamp;
+			if (look == &StreetLamp)
+			{
+				const Vec3 foot{b.Box.Origin.x, b.Box.Origin.y, 10};
+				const double under = lampsOnly.At(foot + Vec3{0, 0, 130});
+				EXPECT(under > 0.45 && under < 0.85);
+			}
+		}
+	}
+	std::printf("  %d lamps over the street, %d over the pavement, %d in vehicles\n", street, pavement, vehicle);
+	EXPECT(street > 8 && pavement == 4 && vehicle == 3); // three shops and the shelter; the bus, the van and the lorry
 	EXPECT(field.At({0, 0, 50000}) == LightField::Moonlight);
 
 	// Neither all dark nor all bright, or light would not matter.
