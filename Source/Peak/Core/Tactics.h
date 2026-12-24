@@ -146,8 +146,11 @@ inline bool WaitsForMate(double along, double aside, double mateSpeedAlong, doub
 	return along > 0.0 && along < gap && std::fabs(aside) < 70.0 && mateSpeedAlong > -40.0 && waited < 1.5;
 }
 
+constexpr int StaleLooks = 3; // from this look at one place on it gets an answer, however short the looks are
+
 struct FlankFacts
 {
+	int Looks = 0;            // how often the enemy came out at the same place
 	double SinceSeen = 1e9;   // by this man
 	double SinceNews = 1e9;
 	double WayToGo = 0.0;     // straight, to the other side
@@ -160,7 +163,9 @@ struct FlankFacts
 /** To go round while a mate has the enemy's attention. One at a time, or nobody holds the front. */
 inline bool GoesRound(const FlankFacts& f)
 {
-	return f.MateBusy && !f.SomebodyGoes && !f.Hurt && f.SinceSeen > 1.2 && f.SinceNews < 12.0 && f.WayToGo > 250.0 && f.PostToEnemy < 2200.0;
+	// Somebody who always comes out at one place holds himself there, no mate has to do it.
+	const bool stale = f.Looks >= StaleLooks;
+	return (f.MateBusy || stale) && !f.SomebodyGoes && !f.Hurt && f.SinceSeen > (stale ? 0.4 : 1.2) && f.SinceNews < 12.0 && f.WayToGo > 250.0 && f.PostToEnemy < 2200.0;
 }
 
 /** Fire that keeps a head down while a mate moves. It goes over the place, not into it: somebody who stays there or peeks shortly is not hit by chance. */
@@ -169,6 +174,56 @@ inline bool KeepsHeadsDown(double sinceSeen, int rounds, int magazine, bool mate
 {
 	return mateMoves && sinceSeen > 0.7 && sinceSeen < 7.0 && rounds * 5 > magazine * 2; // the rest is for himself
 }
+
+// The same place again
+
+enum class CornerAnswer : uint8_t
+{
+	Wait,
+	EdgeFire, // at the edge itself, where the next look will be
+	GoRound,
+	Push      // walks up to it with the gun raised
+};
+
+struct CornerFacts
+{
+	int Looks = 0;          // at the same place, this one included
+	double SinceSeen = 0.0; // since anything of the enemy was in view
+	double DistanceCm = 0.0;
+	bool Rounds = false;    // enough of them
+	bool CanGoRound = false;
+	bool SameFloor = false;
+	bool SomebodyMoves = false;
+	bool Hurt = false;
+};
+
+/** Asked once after every look. The first two cost nothing but danger, then the place itself is no longer safe. */
+inline CornerAnswer AnswerCorner(const CornerFacts& f, double roll)
+{
+	if (f.Looks < StaleLooks || f.SinceSeen < 0.4 || !f.Rounds)
+	{
+		return CornerAnswer::Wait;
+	}
+	const double moves = f.Looks == StaleLooks ? 0.4 : 0.65;
+	if (roll < moves && !f.SomebodyMoves && !f.Hurt)
+	{
+		const bool canPush = f.SameFloor && f.DistanceCm > 300.0 && f.DistanceCm < 2500.0;
+		if (f.CanGoRound && (roll < 0.6 * moves || !canPush))
+		{
+			return CornerAnswer::GoRound;
+		}
+		if (canPush)
+		{
+			return CornerAnswer::Push;
+		}
+	}
+	return CornerAnswer::EdgeFire;
+}
+
+/** When the fire at the edge begins and how long it goes on. Never the same, so that nobody can count along. */
+inline double EdgeFireDelay(double roll) { return Lerp(0.0, 0.7, roll); }
+inline double EdgeFireSeconds(double roll) { return Lerp(0.9, 1.8, roll); }
+constexpr double PushSeconds = 6.0;
 
 // The corner
 
