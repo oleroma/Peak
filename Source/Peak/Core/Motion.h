@@ -152,6 +152,7 @@ struct MotionInput
 	double Strain = 0.0;        // 0 rested, 1 gasping
 	double GunKg = 3.5;
 	double CameraMotion = 1.0;  // 0 keeps the head still, for those it makes sick
+	bool GunTrails = true; // off for whoever has Core/WeaponMotion.h, which knows the weight of every gun
 };
 
 struct FootPlant
@@ -360,11 +361,12 @@ private:
 			gun.X = Clamp(gun.X - 0.2 * rate * h, -most, most);
 			gun.Update(0.0, wrist, h);
 		};
-		trail(GunYaw, turned.Yaw, 9.0);
-		trail(GunPitch, turned.Pitch, 7.0);
-		trail(GunRoll, turned.Lean, 9.0);
-		GunX.Update(-0.0026 * push.x, 9.0, h);
-		GunY.Update(-0.0028 * push.y, 9.0, h);
+		const double trails = in.GunTrails ? 1.0 : 0.0;
+		trail(GunYaw, trails * turned.Yaw, 9.0);
+		trail(GunPitch, trails * turned.Pitch, 7.0);
+		trail(GunRoll, trails * turned.Lean, 9.0);
+		GunX.Update(-0.0026 * trails * push.x, 9.0, h);
+		GunY.Update(-0.0028 * trails * push.y, 9.0, h);
 		GunFall.Update(Grounded ? 0.0 : 1.6, 8.0, h); // floats up a little in the air
 		Low.Update(in.Sprinting && !in.Ready && Grounded ? loose : 0.0, in.Ready || in.Aim > 0.0 ? 28.0 : 9.0, h);
 	}

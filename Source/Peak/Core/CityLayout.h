@@ -139,16 +139,16 @@ public:
 		return blocked;
 	}
 
-	bool CanStand(const Vec3& feet) const
+	bool CanStand(const Vec3& feet, double radius = BodyRadius) const
 	{
 		const double lo = feet.z + StepUp + 4.0, hi = feet.z + BodyHeight;
 		return !SegmentBlocked(feet.x, feet.y, lo, hi)
-			&& !SegmentBlocked(feet.x + BodyRadius, feet.y, lo, hi) && !SegmentBlocked(feet.x - BodyRadius, feet.y, lo, hi)
-			&& !SegmentBlocked(feet.x, feet.y + BodyRadius, lo, hi) && !SegmentBlocked(feet.x, feet.y - BodyRadius, lo, hi);
+			&& !SegmentBlocked(feet.x + radius, feet.y, lo, hi) && !SegmentBlocked(feet.x - radius, feet.y, lo, hi)
+			&& !SegmentBlocked(feet.x, feet.y + radius, lo, hi) && !SegmentBlocked(feet.x, feet.y - radius, lo, hi);
 	}
 
 	/** Walks a straight line in small steps the way a character would. */
-	bool CanWalk(const Vec3& from, const Vec3& to) const
+	bool CanWalk(const Vec3& from, const Vec3& to, double radius = BodyRadius) const
 	{
 		const double distance = std::hypot(to.x - from.x, to.y - from.y);
 		const int steps = std::max(static_cast<int>(std::ceil(distance / StepLength)), 1);
@@ -158,7 +158,7 @@ public:
 			const double t = static_cast<double>(i) / steps;
 			const double x = Lerp(from.x, to.x, t), y = Lerp(from.y, to.y, t);
 			double ground = 0.0;
-			if (!FindGround(x, y, z - StepUp, z + StepUp, ground) || !CanStand({x, y, ground}))
+			if (!FindGround(x, y, z - StepUp, z + StepUp, ground) || !CanStand({x, y, ground}, radius))
 			{
 				return false;
 			}
@@ -4895,6 +4895,7 @@ private:
 			}
 		}
 		constexpr double Reach = 575.0;
+		constexpr double Room = 36.0; // somebody with weight does not walk along a line, and must not catch on door frames
 		std::unordered_map<int64_t, std::vector<int>> grid;
 		const auto cell = [](double v) { return static_cast<int64_t>(std::floor(v / Reach)) + 1000; };
 		const auto key = [](int64_t x, int64_t y, int64_t z) { return (x << 40) | (y << 20) | z; };
@@ -4920,7 +4921,7 @@ private:
 					{
 						continue;
 					}
-					if (index.CanWalk(p, Nodes[o].Position) && index.CanWalk(Nodes[o].Position, p))
+					if (index.CanWalk(p, Nodes[o].Position, Room) && index.CanWalk(Nodes[o].Position, p, Room))
 					{
 						Nodes[i].Links.push_back(other);
 						Nodes[o].Links.push_back(static_cast<int>(i));

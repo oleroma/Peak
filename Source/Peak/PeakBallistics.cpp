@@ -6,6 +6,7 @@
 #include "PeakCity.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
+#include "PeakSound.h"
 #include "PeakTypes.h"
 
 namespace PeakBulletLimits
@@ -139,6 +140,10 @@ void APeakBallistics::Step(FBullet& Bullet, double DeltaSeconds)
 
 		if (!Victim && (!bWall || Clear > Length))
 		{
+			if (Mode && Mode->Sound() && !(Bullet.Shooter.IsValid() && Bullet.Shooter->IsPlayerControlled()))
+			{
+				Mode->Sound()->BulletPass(Start, End, EndVelocity.Size());
+			}
 			Bullet.Position = End;
 			Bullet.Velocity = EndVelocity;
 			break;
@@ -153,6 +158,10 @@ void APeakBallistics::Step(FBullet& Bullet, double DeltaSeconds)
 			Bullet.Position = Start + Direction * (Track.ExitDistance + PeakBulletLimits::Clearance);
 			Bullet.Velocity = Direction * Track.ExitSpeed;
 			Bullet.bDone = Track.ExitSpeed <= 0.0;
+			if (Mode && Mode->Sound())
+			{
+				Mode->Sound()->ImpactBody(Start + Direction * Track.EntryDistance);
+			}
 			Victim->TakeBullet(Track, Direction, Bullet.Shooter.Get());
 		}
 		else
@@ -199,6 +208,11 @@ void APeakBallistics::StrikeCity(FBullet& Bullet, const FHitResult& Hit, const F
 	Bullet.LastBody.Reset();
 	const FVector Exit = Hit.ImpactPoint + Direction * ThicknessCm;
 
+	if (Mode && Mode->Sound() && !Hit.bStartPenetrating)
+	{
+		Mode->Sound()->Impact(Hit.ImpactPoint, Material, SpeedMps);
+	}
+
 	if (Material == PeakCore::Surface::Glass)
 	{
 		if (Effects)
@@ -217,6 +231,10 @@ void APeakBallistics::StrikeCity(FBullet& Bullet, const FHitResult& Hit, const F
 		Mark(Hit.ImpactPoint, Normal, BulletRadius * 2.0);
 		if (PeakCore::Ricochets(Material, Peak::ToCore(Direction), Peak::ToCore(Normal)))
 		{
+			if (Mode && Mode->Sound())
+			{
+				Mode->Sound()->Ricochet(Hit.ImpactPoint);
+			}
 			FVector Away = FMath::VRandCone(Direction.MirrorByVector(Normal), 0.06f);
 			// Scatter must not send it back into the surface.
 			Away += Normal * FMath::Max(0.02 - FVector::DotProduct(Away, Normal), 0.0);

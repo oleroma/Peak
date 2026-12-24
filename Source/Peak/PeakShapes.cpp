@@ -225,7 +225,12 @@ const FPeakShape* PeakShapes::MagazineHand(PeakCore::WeaponId Id, PeakCore::Atti
 	return PeakShapesDetail::Find(400 + static_cast<int32>(Id) + 10 * static_cast<int32>(Kind), TEXT("magazine hand"), [Id, Kind] { return MakeMagazineHand(Id, Kind); });
 }
 
-const FPeakShape* PeakShapes::Body(PeakCore::BodyPiece Piece, PeakCore::Attire Dress, PeakCore::HandShape Hand)
+int32 PeakShapes::LooksOf(PeakCore::Attire Dress)
+{
+	return Dress == PeakCore::Attire::Player ? 1 : Dress == PeakCore::Attire::Crew ? 3 : PeakCore::LookCount;
+}
+
+const FPeakShape* PeakShapes::Body(PeakCore::BodyPiece Piece, PeakCore::Attire Dress, PeakCore::HandShape Hand, int32 Look)
 {
 	using namespace PeakCore;
 	const bool bHand = Piece == BodyPiece::LeftHand || Piece == BodyPiece::RightHand;
@@ -233,8 +238,10 @@ const FPeakShape* PeakShapes::Body(PeakCore::BodyPiece Piece, PeakCore::Attire D
 	const bool bOwnKind = Dress == Attire::Crew || (bHand && Dress == Attire::Player) || (Piece == BodyPiece::Head && Dress == Attire::GuestLongHair);
 	const Attire Kind = bOwnKind ? Dress : Attire::Guest;
 	const HandShape Shape = bHand ? Hand : HandShape::Relaxed;
-	const int32 Key = 1000 + static_cast<int32>(Piece) + 100 * static_cast<int32>(Kind) + 1000 * static_cast<int32>(Shape);
-	return PeakShapesDetail::Find(Key, TEXT("body piece"), [Piece, Kind, Shape] { return MakeBodyModel(Piece, Kind, Shape); });
+	const bool bEnds = bHand || Piece == BodyPiece::LeftFoot || Piece == BodyPiece::RightFoot || (Piece == BodyPiece::Head && Dress == Attire::Crew);
+	const int32 Same = bEnds ? 0 : Look; // hands, shoes and masks are the same on everybody
+	const int32 Key = 1000 + static_cast<int32>(Piece) + 100 * static_cast<int32>(Kind) + 1000 * static_cast<int32>(Shape) + 10000 * Same;
+	return PeakShapesDetail::Find(Key, TEXT("body piece"), [Piece, Kind, Shape, Same] { return MakeBodyModel(Piece, Kind, Shape, LookOf(Same)); });
 }
 
 bool PeakShapes::BuildAll()
@@ -264,7 +271,10 @@ bool PeakShapes::BuildAll()
 		{
 			for (int32 Hand = 0; Hand < static_cast<int32>(HandShape::Count); ++Hand)
 			{
-				bAll = Body(static_cast<BodyPiece>(Piece), static_cast<Attire>(Dress), static_cast<HandShape>(Hand)) && bAll;
+				for (int32 Look = 0; Look < LooksOf(static_cast<Attire>(Dress)); ++Look)
+				{
+					bAll = Body(static_cast<BodyPiece>(Piece), static_cast<Attire>(Dress), static_cast<HandShape>(Hand), Look) && bAll;
+				}
 			}
 		}
 	}

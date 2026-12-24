@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
 #include "Core/Exposure.h"
+#include "Core/Gait.h"
+#include "Core/WeaponMotion.h"
 #include "Core/HitReaction.h"
 #include "Core/Motion.h"
 #include "Core/Peek.h"
@@ -14,6 +16,7 @@
 
 class UCameraComponent;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
 struct FPeakShape;
@@ -123,8 +126,15 @@ private:
 	void WorkCorner(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** Steps, landing, crouch, and what they do to the head and the gun. */
 	void UpdateMotion(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** The legs, the trunk and the arms: steps, hits and falls. */
+	void UpdateGait(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Clicks, empty cases and the moving parts, after the gun has been placed. */
+	void ShowHandling();
+	void FlyCases(double DeltaSeconds);
+	/** A gun that nobody holds falls and lies there. */
+	void DropGun(double DeltaSeconds);
 	void UpdateBodyMeshes();
 	void BuildBodyShapes();
 	/** The body as boxes and balls, for when the engine cannot build the generated meshes. */
@@ -144,6 +154,9 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> WeaponShape;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyFinishes; // in the order of PeakCore::BodySlot
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> GunParts;  // of the player, in the order of PeakCore::GunPart
+	UPROPERTY() TObjectPtr<UMaterialInterface> GunFinish;           // M_Gun; without it the parts wear WeaponFinishes
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CaseModels; // in the order of Cases
 
 	// The boxes. All of these stay empty while the generated meshes work.
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
@@ -160,6 +173,8 @@ private:
 	FVector ViewPoint() const;
 	/** The line of sight of ViewRotation, with the head tilted around it by a turn. */
 	FRotator ViewTilted() const;
+	/** The same, or the turn of the head of somebody who collapses. */
+	FQuat EyeTurn() const;
 
 	PeakCore::Physiology Vitals;
 	PeakCore::HitReaction Reaction;
@@ -168,13 +183,35 @@ private:
 	PeakCore::CornerPeek Corner;
 	PeakCore::LeanWeight GunWeight;
 	PeakCore::BodyMotion Motion;
+	PeakCore::Gait Stride;
+	PeakCore::WeaponMotion Handling;
+	PeakCore::WeaponId ShownGun = PeakCore::WeaponId::M4A1; // differs from Held while one is put away for the other
+	bool bGunOut = true;
+	bool bTriggerWas = false;
+	bool bGunDropped = false;
+	bool bGunLies = false;
+	FTransform GunFell;
+	FVector GunFallSpeed = FVector::ZeroVector;
+
+	struct FCase
+	{
+		FVector At = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		FRotator Spin = FRotator::ZeroRotator; // degrees a second
+		PeakCore::WeaponId From = PeakCore::WeaponId::M4A1;
+		bool bFlying = false;
+		bool bHeard = false;
+	};
+	TArray<FCase> Cases;
+	int32 NextCase = 0;
 	PeakCore::SprintBreath Breath;
 	bool bSprinting = false;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
 
 	PeakCore::Attire Wears = PeakCore::Attire::Guest;
-	PeakCore::HandShape Hands[2] = {PeakCore::HandShape::Count, PeakCore::HandShape::Count}; // left and right, as drawn now
+	int32 LookIndex = 0;                           // of PeakCore::LookOf
+	int32 Hands[2] = {-1, -1};                     // left and right, as drawn now: a HandShape, or 100 and the gun for a hand with its magazine
 	double Grasp = 0.0;                            // 1 with both hands on the gun, 0 when they have let go
 
 	uint32 Owned = ~0u;                            // one bit per weapon
@@ -187,7 +224,6 @@ private:
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
 	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
 	FVector2D RecoilShown = FVector2D::ZeroVector;
-	double FallSpeed = 0.0;
 	bool bOutOfTheWay = false;                     // lying down, others walk over
 	double UnsteadyBlood = 0.0;                    // ml waiting to drip
 };
