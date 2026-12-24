@@ -692,6 +692,12 @@ private:
 		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) + ChestYaw.X;
 		const double turned = Clamp(Wrap((Feet[0].Yaw + Feet[1].Yaw) * .5 + (std::fabs(Wrap(Feet[0].Yaw - Feet[1].Yaw)) > 180 ? 180.0 : 0.0) - in.YawDeg - Lerp(1, 16.5, hold)), -50.0, 50.0);
 		hips.Yaw = 15.0 * ready + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
+		// Somebody who kneels bows, and with the chest turned right that takes the ribs and the belly out to the left, 5 cm at
+		// the waist. At a left corner the chest turns the other way and the front knee comes in, so that they stay behind it as
+		// they do at a right one. The feet stay where they are.
+		const double tucked = std::max(AtLeft.Step(in.Corner < 0.0 ? 1.0 : 0.0, 14.0, dt), Ramp(-lean, 0, 14)) * crouch * ready * (1.0 - go) * up;
+		chest.Yaw -= 22.0 * tucked;
+		hips.Yaw -= 10.0 * tucked;
 		hips.Roll = .28 * lean - (Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
 		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
@@ -808,7 +814,7 @@ private:
 			const Vec3 hip = b.Pelvis.Point({0, 9.0 * s, 92});
 			const Vec3 toeing = Yawed({1, 0, 0}, Feet[i].Yaw - in.YawDeg);
 			// Knees point between hips and toes, out when crouched, and up for someone on the floor.
-			const Vec3 front = b.Pelvis.X * .5 + toeing * .6 + b.Pelvis.Y * (s * (.10 + (i == 0 ? .16 : -.04) * crouch * (1.0 - go) + .3 * sit)) + Vec3{0, 0, 1.1 * sit}
+			const Vec3 front = b.Pelvis.X * .5 + toeing * .6 + b.Pelvis.Y * (s * (.10 + (i == 0 ? .16 - .5 * tucked : -.04) * crouch * (1.0 - go) + .3 * sit)) + Vec3{0, 0, 1.1 * sit}
 				+ Vec3{0, 0, 1.2} * Dot(Normalized(soles[i].Ankle - hip), b.Pelvis.X); // up for a leg stretched forwards, down for one kicked back
 			b.Leg[i][0] = hip;
 			b.Leg[i][1] = Knee(hip, soles[i].Ankle, front, leg, calf, b.LegRight[i]);
@@ -1432,7 +1438,7 @@ private:
 	Stride Now{95, .67, 0, 0};
 	Vec3 Last, Speed, Pull;
 	Foot Feet[2];
-	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge;
+	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft;
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{

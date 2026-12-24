@@ -487,7 +487,7 @@ struct Doorway
 	HeldGun Gun;
 	Vec3 Guard;
 
-	Doorway(double edge, double leanDeg, double aside, int side, WeaponId Id = WeaponId::M4A1)
+	Doorway(double edge, double leanDeg, double aside, int side, WeaponId Id = WeaponId::M4A1, double crouch = 0.0)
 	{
 		// Jambs 13 cm deep with 2.4 cm of casing on each face.
 		Frame = side > 0 ? World{{{{45, -500, 0}, {62.8, edge, 300}}}} : World{{{{45, -edge, 0}, {62.8, 500, 300}}}};
@@ -495,10 +495,12 @@ struct Doorway
 		CornerPeek peek;
 		PeekInput in;
 		in.LeanDeg = leanDeg * side;
+		in.Posture.Crouch = crouch;
 		in.Aiming = true;
 		Settle(peek, in, Frame);
 
 		Pose.Lean.AngleDeg = in.LeanDeg;
+		Pose.Lean.Posture.Crouch = crouch;
 		Gait gait;
 		GaitInput stand;
 		stand.Hold = stand.Aim = 1.0;
@@ -560,6 +562,35 @@ struct Doorway
 	}
 };
 
+/** Kneeling, the lean goes from side to side and the edge with it: the feet stay, nothing jumps. */
+void KneelingFeetStay()
+{
+	Gait gait;
+	BodyPose pose;
+	pose.Lean.Posture.Crouch = 1.0;
+	GaitInput in;
+	in.Hold = in.Aim = 1.0;
+	const auto ground = [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; };
+	for (int i = 0; i < 200; ++i) { gait.Update(pose, in, 1.0 / 60.0, ground); }
+	const Vec3 feet[] = {pose.Bones.Leg[0][2], pose.Bones.Leg[1][2]};
+	double farFoot = 0.0, step = 0.0;
+	for (int i = 0; i < 600; ++i)
+	{
+		const BodyBones before = pose.Bones;
+		pose.Lean.AngleDeg = 25.0 * std::sin(i / 60.0 * 3.0);
+		in.Corner = pose.Lean.AngleDeg > 5.0 ? 1.0 : pose.Lean.AngleDeg < -5.0 ? -1.0 : 0.0;
+		gait.Update(pose, in, 1.0 / 60.0, ground);
+		for (int leg = 0; leg < 2; ++leg)
+		{
+			farFoot = std::max(farFoot, Length(pose.Bones.Leg[leg][2] - feet[leg]));
+			for (int joint = 0; joint < 3; ++joint) { step = std::max(step, Length(pose.Bones.Leg[leg][joint] - before.Leg[leg][joint])); }
+		}
+	}
+	EXPECT(farFoot < 2.0);
+	EXPECT(step < 3.0);
+	std::printf("  kneeling side to side: feet move %.1f cm, fastest joint %.1f cm a frame\n", farFoot, step);
+}
+
 void DoorwayShowsWhatTheGameMeasures()
 {
 	for (const int side : {-1, 1})
@@ -594,6 +625,14 @@ void DoorwayShowsWhatTheGameMeasures()
 			}
 		}
 	}
+	// Kneeling, neither side is much the better one to peek from. The left arm holds the gun far out, which costs a little.
+	struct Kneeling { double Edge, Lean; };
+	for (const Kneeling& k : {Kneeling{8, 11}, Kneeling{15, 17}, Kneeling{22, 24}, Kneeling{30, 31}})
+	{
+		const double left = Doorway(k.Edge, k.Lean, 0, -1, WeaponId::M4A1, 1.0).Counted(), right = Doorway(k.Edge, k.Lean, 0, 1, WeaponId::M4A1, 1.0).Counted();
+		EXPECT_NEAR(left, right, k.Edge < 25.0 ? 0.04 : 0.055);
+		std::printf("  kneeling, edge %.0f, %.0f degrees: left %.1f, right %.1f %%\n", k.Edge, k.Lean, 100.0 * left, 100.0 * right);
+	}
 	// Measured in the game with the aim button held (build 0b6b521), the guard at these places: lean, share seen. With the
 	// gun at the hip an upright body shows 1 %; aimed, the gun and the left arm are out at the edge already.
 	struct Measured { double Edge, Aside; std::vector<std::pair<double, double>> Seen; };
@@ -615,6 +654,7 @@ void DoorwayShowsWhatTheGameMeasures()
 int main()
 {
 	DoorwayShowsWhatTheGameMeasures();
+	KneelingFeetStay();
 	FindsEdges();
 	GunGoesFirst();
 	SightsComeToTheEye();
