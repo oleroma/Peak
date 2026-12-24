@@ -1,0 +1,237 @@
+// The skeleton of the real people: where each bone goes for one pose. PlaceBody in BodyModels.h stays the only driver. Its
+// pieces say where shoulders, elbows, hands, hips, knees and feet are, and here they become bones that bend, so that the
+// skin has no gaps and still lies on the capsules that a bullet meets.
+#pragma once
+
+#include <array>
+
+#include "BodyModels.h"
+
+namespace PeakCore
+{
+namespace PersonBones
+{
+enum Bone { Root, Hips, Torso, Neck, Head, FirstSide };
+/** Added to FirstSide, and to FirstSide + PerSide for the right. The first joint of a finger is the one at the palm. */
+enum SideBone
+{
+	UpperArm, UpperArmTwist, Elbow, Forearm, ForearmTwist, Hand,
+	Thumb1, Thumb2, Thumb3, Index1, Index2, Index3, Middle1, Middle2, Middle3, Ring1, Ring2, Ring3, Pinky1, Pinky2, Pinky3,
+	Thigh, Knee, Shin, Foot, PerSide
+};
+inline constexpr int Count = FirstSide + 2 * PerSide;
+constexpr int Of(SideBone bone, int side) { return FirstSide + side * PerSide + bone; }
+}
+
+/** Degrees. Bend closes the finger towards the palm, Spread moves it towards the thumb. */
+struct FingerPose
+{
+	double Spread, Bend1, Bend2, Bend3, Twist;
+};
+
+/**
+ * One HandShape for skin and bones. Wrist and the axes stand in the frame of HandHold, and everything is for the hand
+ * that the shape belongs to: the left for Cradle and PistolSupport, the right for the others.
+ */
+struct HandPose
+{
+	ShapeFrame Wrist;
+	FingerPose Fingers[5]; // from the thumb
+};
+}
+
+#include "PersonData.h"
+
+namespace PeakCore
+{
+/** A bone in the body frame. Stretch scales it along its own z, for limbs whose length changes with the pose. */
+struct PersonBone
+{
+	ShapeFrame At;
+	double Stretch = 1.0;
+};
+using PersonPose = std::array<PersonBone, PersonBones::Count>;
+
+namespace PersonRig
+{
+/** Upside down is what a bent wrist must not become, so this turns by the shorter way. */
+inline ShapeFrame Turned(const ShapeFrame& frame, const Vec3& axis, double radians)
+{
+	return {frame.Origin, RotateAround(frame.X, axis, radians), RotateAround(frame.Y, axis, radians), RotateAround(frame.Z, axis, radians)};
+}
+
+/** The turn around z that brings a's x to b's x as closely as possible. */
+inline double TwistBetween(const ShapeFrame& a, const ShapeFrame& b)
+{
+	return std::atan2(Dot(b.X, a.Y) - Dot(b.Y, a.X), Dot(b.X, a.X) + Dot(b.Y, a.Y));
+}
+
+/** A child as the bind pose has it, carried along by its parent. */
+inline ShapeFrame Carried(const ShapeFrame& parent, const ShapeFrame& parentBind, const ShapeFrame& childBind)
+{
+	const auto local = [&](const Vec3& v) { return Vec3{Dot(v, parentBind.X), Dot(v, parentBind.Y), Dot(v, parentBind.Z)}; };
+	return parent.Inside({local(childBind.Origin - parentBind.Origin), local(childBind.X), local(childBind.Y), local(childBind.Z)});
+}
+
+inline ShapeFrame Orthonormal(const Vec3& origin, const Vec3& front, const Vec3& up)
+{
+	const Vec3 z = Normalized(up), y = Normalized(Cross(z, front), {0, 1, 0});
+	return {origin, Cross(y, z), y, z};
+}
+
+/** The same shape for the other hand: y points the other way. */
+inline ShapeFrame Mirrored(const ShapeFrame& f)
+{
+	const auto m = [](const Vec3& v) { return Vec3{v.x, -v.y, v.z}; };
+	return {m(f.Origin), m(f.X), -m(f.Y), m(f.Z)};
+}
+
+inline bool BelongsLeft(HandShape shape) { return shape == HandShape::Cradle || shape == HandShape::PistolSupport; }
+
+/** A bend of the finger's own joint. The hinge is x, and y points out of the back of a right hand and into the palm of a left one. */
+inline ShapeFrame Bent(const ShapeFrame& bone, double bend, double spread, double twist, bool left)
+{
+	const double inwards = left ? 1.0 : -1.0;
+	ShapeFrame out = Turned(bone, bone.Y, -spread * DegToRad);
+	out = Turned(out, bone.Z, twist * inwards * DegToRad);
+	return Turned(out, out.X, bend * inwards * DegToRad);
+}
+
+/** The three joints of one finger, counted from the thumb, on a hand that is where the first argument says. */
+inline std::array<ShapeFrame, 3> Finger(const ShapeFrame& hand, int finger, const FingerPose& pose, int side)
+{
+	using namespace PersonBones;
+	const auto& bind = PersonData::Bind();
+	const auto rest = [&](int which) -> const ShapeFrame& { return bind[static_cast<size_t>(FirstSide + side * PerSide + which)]; };
+	const double bends[] = {pose.Bend1, pose.Bend2, pose.Bend3};
+	std::array<ShapeFrame, 3> out;
+	ShapeFrame parent = hand;
+	int parentBone = Hand;
+	for (int joint = 0; joint < 3; ++joint)
+	{
+		const int which = Thumb1 + 3 * finger + joint;
+		const ShapeFrame straight = Carried(parent, rest(parentBone), rest(which));
+		parent = Bent(straight, bends[joint], joint == 0 ? pose.Spread : 0.0, joint == 0 ? pose.Twist : 0.0, side == 0);
+		out[static_cast<size_t>(joint)] = parent;
+		parentBone = which;
+	}
+	return out;
+}
+
+inline FingerPose Between(const FingerPose& a, const FingerPose& b, double t)
+{
+	return {Lerp(a.Spread, b.Spread, t), Lerp(a.Bend1, b.Bend1, t), Lerp(a.Bend2, b.Bend2, t), Lerp(a.Bend3, b.Bend3, t), Lerp(a.Twist, b.Twist, t)};
+}
+}
+
+namespace PersonRig
+{
+/** Aiming, the head goes over to the stock: the chin to the left and the right eye behind the sight. Little enough to stay in its capsule. */
+inline ShapeFrame OnTheStock(const ShapeFrame& head, const GunHold& hold)
+{
+	constexpr double RollDeg = 10.0, ShiftCm = 1.5, Reach = 9.0;
+	const Vec3 eye{8, 0, 165};
+	const Vec3 gun = hold.Gun.Origin - head.Point(eye);
+	const double beside = Dot(gun, head.Y), below = Dot(gun, head.Z) + GetWeapon(hold.Id).SightHeightCm;
+	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * Clamp(hold.Firmness, 0.0, 1.0);
+	const double amount = t * t * (3.0 - 2.0 * t);
+	const Vec3 pivot = head.Point({0, 0, eye.z});
+	ShapeFrame out = Turned(head, head.X, -RollDeg * DegToRad * amount);
+	out.Origin = pivot - out.Z * eye.z - head.Y * (ShiftCm * amount);
+	return out;
+}
+}
+
+/** All bones for one person and frame. The hold is the one that PlaceBody was given. */
+inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold)
+{
+	using namespace PersonBones;
+	using namespace PersonRig;
+	PersonPose out;
+	const ShapeFrame& torso = places.Of(BodyPiece::Torso).At;
+	const auto& bind = PersonData::Bind();
+	out[Torso].At = torso;
+	out[Head].At = OnTheStock(places.Of(BodyPiece::Head).At, hold);
+	{
+		const ShapeFrame a = Carried(torso, bind[Torso], bind[Neck]), b = Carried(out[Head].At, bind[Head], bind[Neck]);
+		out[Neck].At = Orthonormal(a.Origin, a.X + b.X, a.Z + b.Z);
+	}
+	const auto high = [&](BodyPiece piece, int side, double length)
+	{
+		const BodyPlacement& place = places.Pieces[static_cast<int>(piece) + side];
+		return place.At.Point({0, 0, length * place.Length});
+	};
+
+	// The hips stay between the torso and the legs, so that neither a lean nor a deep crouch folds the skin at the waist.
+	const Vec3 hipLeft = high(BodyPiece::LeftThigh, 0, BodyShapes::ThighLength), hipRight = high(BodyPiece::LeftThigh, 1, BodyShapes::ThighLength);
+	const Vec3 legs = Normalized(places.Of(BodyPiece::LeftThigh).At.Z + places.Of(BodyPiece::RightThigh).At.Z);
+	const Vec3 right = Normalized(Normalized(hipRight - hipLeft) + torso.Y);
+	const Vec3 front = Normalized(Cross(right, torso.Z));
+	const double bent = std::atan2(Dot(-legs, front), Dot(legs, Cross(front, right)));
+	const Vec3 up = Cross(front, right);
+	constexpr double Follow = .22;
+	out[Hips].At = {(hipLeft + hipRight) * .5, RotateAround(front, right, -bent * Follow), right, RotateAround(up, right, -bent * Follow)};
+
+	for (int side = 0; side < 2; ++side)
+	{
+		const bool left = side == 0;
+		const auto piece = [&](BodyPiece leftPiece) -> const BodyPlacement& { return places.Pieces[static_cast<int>(leftPiece) + side]; };
+		const auto bone = [&](SideBone which) -> PersonBone& { return out[static_cast<size_t>(Of(which, side))]; };
+		const auto rest = [&](SideBone which) -> const ShapeFrame& { return bind[static_cast<size_t>(Of(which, side))]; };
+
+		// The hand first: the forearm has to reach it.
+		const HandShape shape = HandShapeOf({hold.Gun, hold.Id, 1.0}, left);
+		const double grip = Clamp(hold.Firmness, 0.0, 1.0);
+		const HandPose &open = PersonData::Hand(HandShape::Relaxed), &closed = PersonData::Hand(shape);
+		const auto own = [&](const ShapeFrame& f, HandShape of) { return BelongsLeft(of) == left ? f : Mirrored(f); };
+		const ShapeFrame wristOpen = own(open.Wrist, HandShape::Relaxed), wristClosed = own(closed.Wrist, shape);
+		const ShapeFrame inPiece = BodyShapes::Mix(wristOpen, wristClosed, grip);
+		const ShapeFrame hand = piece(BodyPiece::LeftHand).At.Inside(inPiece);
+		bone(Hand).At = hand;
+		for (int f = 0; f < 5; ++f)
+		{
+			const auto joints = Finger(hand, f, Between(open.Fingers[f], closed.Fingers[f], grip), side);
+			for (int joint = 0; joint < 3; ++joint)
+			{
+				bone(static_cast<SideBone>(Thumb1 + 3 * f + joint)).At = joints[static_cast<size_t>(joint)];
+			}
+		}
+
+		// Both halves of the arm have x on the side the elbow closes to. Straight arms have no such side, so the piece helps.
+		const Vec3 shoulder = high(BodyPiece::LeftUpperArm, side, BodyShapes::UpperArmLength);
+		const Vec3 elbow = piece(BodyPiece::LeftUpperArm).At.Origin, wrist = hand.Origin;
+		const Vec3 upperAxis = Normalized(shoulder - elbow), lowerAxis = Normalized(elbow - wrist);
+		const Vec3 upperFront = Normalized(piece(BodyPiece::LeftUpperArm).At.X * .12 - (lowerAxis - upperAxis * Dot(lowerAxis, upperAxis)));
+		const Vec3 lowerFront = Normalized(upperFront - lowerAxis * Dot(upperFront, lowerAxis), piece(BodyPiece::LeftForearm).At.X);
+		const ShapeFrame upper = Orthonormal(elbow, upperFront, upperAxis), lower = Orthonormal(wrist, lowerFront, lowerAxis);
+		bone(UpperArmTwist) = {upper, Length(shoulder - elbow) / BodyShapes::UpperArmLength};
+		bone(Elbow).At = Orthonormal(elbow, upper.X + lower.X, upper.Z + lower.Z); // keeps a bent arm as thick as a straight one
+		// At the shoulder the skin follows the arm's direction but only part of its turn.
+		{
+			const ShapeFrame hanging = Carried(torso, bind[Torso], rest(UpperArm));
+			const Vec3 axis = Cross(hanging.Z, upperAxis);
+			const double sine = Length(axis), angle = std::atan2(sine, Dot(hanging.Z, upperAxis));
+			ShapeFrame swung = sine > 1e-6 ? Turned(hanging, axis * (1.0 / sine), angle) : hanging;
+			swung.Origin = elbow;
+			bone(UpperArm) = {Turned(swung, upperAxis, .35 * TwistBetween(swung, upper)), bone(UpperArmTwist).Stretch};
+		}
+		const double lowerStretch = Length(elbow - wrist) / BodyShapes::ForearmLength;
+		bone(Forearm) = {lower, lowerStretch};
+		{
+			// The bones of the forearm turn with the hand, all of it at the wrist and nothing at the elbow.
+			const ShapeFrame carried = Carried(lower, rest(Forearm), rest(Hand));
+			const Vec3 axis = Cross(carried.Z, hand.Z);
+			const double sine = Length(axis);
+			const ShapeFrame bentOnly = sine > 1e-6 ? Turned(carried, axis * (1.0 / sine), std::atan2(sine, Dot(carried.Z, hand.Z))) : carried;
+			bone(ForearmTwist) = {Turned(lower, lower.Z, .8 * TwistBetween(bentOnly, hand)), lowerStretch};
+		}
+
+		const BodyPlacement &thigh = piece(BodyPiece::LeftThigh), &shin = piece(BodyPiece::LeftShin);
+		bone(Thigh) = {thigh.At, thigh.Length};
+		bone(Shin) = {shin.At, shin.Length};
+		bone(Knee).At = Orthonormal(thigh.At.Origin, thigh.At.X + shin.At.X, thigh.At.Z + shin.At.Z);
+		bone(Foot).At = piece(BodyPiece::LeftFoot).At;
+	}
+	return out;
+}
+}
