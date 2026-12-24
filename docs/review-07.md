@@ -36,3 +36,9 @@ Seen: 16 previews from Blender and the preview tool, none from the game. Read: l
 ## Wanted from the next PC build
 
 L1 first. Then pictures: the guard at 2, 5, 10 and 20 m in a furnished room and on the dark street, each gun held and aimed, the doorway at 0, 14 and 32 degrees, a reload, a dead guard.
+
+## Retest at 7c679d8 (22:35 UTC)
+
+- **L4 fixed.** Twelve motifs in three sizes; no repeat in the four rooms I looked at. The builder's test reports 515 pictures and no repeats. 21 of 21 test programs pass here. Small: in the corridor preview a tall cabinet stands in front of a hanging picture; keep pictures clear of tall furniture.
+- **L6** is promised for the next PC build. **L2 and L5** wait for the photographed surfaces, a download that needs Olex's answer. The carpets in the newest room previews still show the smears.
+- **L1 and L3** are judged on the next PC build.
