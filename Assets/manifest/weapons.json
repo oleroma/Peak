@@ -174,8 +174,8 @@
   "files": [
    {
     "path": "Weapons/Glock17.glb",
-    "sha256": "5fd3c9d5112e99ec9babbebc9d3e3096dca1061b3e07af8bc5d180ebd8ddee5f",
-    "bytes": 3594256
+    "sha256": "558cff840c0ba3cb374ba58fb44465a1edfba3c52e720c778aa6b39d7cc59a6d",
+    "bytes": 3510292
    }
   ],
   "main": "Weapons/Glock17.glb",
