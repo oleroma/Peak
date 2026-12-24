@@ -43,3 +43,29 @@ Both frame rates are from the open arena. A fight on a furnished floor is not me
 4. The tactics used in one minute of that fight, logged. Bar: at least three.
 
 Not judged: sound, feel, a real gyro, and anything from the models branch, which is not pushed yet.
+
+## Retest at d9c7d33 (code and previews; not built in Unreal yet)
+
+18 of 18 test programs pass. My numbers for eye against head, movement and aim are as good as before; a player who peeks again and again is still shot at.
+
+| # | Now |
+|---|---|
+| I1 | **Open, but there is a likely cause.** When only an elbow or the gun showed, the guard aimed at the hands, which could be behind the wall, so he had no free line. He now aims at a point he really sees. My reading of the code; needs the PC numbers |
+| I2, I3, I8 | Open |
+| I4 | **Fixed in the code**, 130 to 32 candela. Needs the picture of a shot |
+| I5 | **Fixed in the code**, dry in the previews of flat, office, lobby and hotel |
+| I6 | **Fixed in the code**, and the cause was found. No patch in the hotel preview |
+| I7 | **Street: pass in the previews**, a real street now. Walls indoors: still blank, clearest in the hotel corridor |
+| I9 | **Street: pass in the preview** at 11 m, by light behind him. 20 m and indoors open |
+| I10 | About 75 pixels by the build thread's sums; bar is 72. Needs the picture |
+| I11 | Walls done. Flames (still a cone on the car) and blood open |
+| Long frame | The clean-up is out of the fight. Needs the frame rates again |
+
+Cars, sofa, armchair and desk: **pass** at the distance shown.
+
+| # | New | Change |
+|---|---|---|
+| J1 | Office and hotel carpets are large soft smears that read as fog or damp | Fine weave you can see at 1 to 2 m, much weaker clouds |
+| J2 | The parquet's grain is wavy and too coarse, like zebra stripes, near the camera | Finer, straighter, less contrast |
+| J3 | Screens of the television and computers are pure white rectangles, the brightest thing in the room | A dim picture, a lock screen or a "no signal" |
+| J4 | The city layout changed a lot (pavements, house fronts, furniture) | Run the whole walk from the top floor to the street again before calling it playable |
