@@ -14,7 +14,7 @@ There is no level file: the game mode builds the city on Unreal's empty `Entry` 
 
 The game starts when you wake up on the top floor. Find the pistol, cross into the fallen tower and get down to the street. Dying puts you back at most five floors. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon.
 
-Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.ScreenPercentage` trades sharpness for speed, `stat fps` shows the frame rate.
+Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `peak.Quality 0` to `peak.Quality 3` tries a graphics level (-1 goes back to the one in the settings), `r.ScreenPercentage` trades sharpness for speed, `stat fps` shows the frame rate.
 
 ## Controls
 
@@ -30,7 +30,7 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 | Crouch / jump | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
 | Treat the worst wound | d-pad up | H |
-| Settings: sensitivity, invert, quit | Share / Create, or View | Esc |
+| Settings: graphics, sound, sensitivity, quit | Share / Create, or View | Esc |
 | Show controls | | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
@@ -66,4 +66,18 @@ Without a phone, `python Tests/fake_dsu_server.py` turns right and back, looks u
 
 ## Graphics
 
-`Config/DefaultEngine.ini` holds a light profile for integrated graphics, with Lumen and virtual shadows off. The comment there says what to change for a discrete GPU. Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.
+The settings menu (Esc) has four levels, and changes them while the game runs. The numbers are in `Core/Quality.h`, `PeakQuality.cpp` applies them.
+
+| | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| Meant for | graphics in the processor | 4 GB cards | 6 GB cards | RTX 5060, 8 GB |
+| Sharpness | 75 %, FXAA | 80 %, TAA | 85 %, TSR | 100 %, TSR |
+| Lamps with shadows | the guard's | 2 more | 4 more | 8 more |
+| Bounced light | constant | constant | constant | Lumen |
+| Reflections on wet floors | sky and lamps | screen space | screen space | Lumen |
+| Light cones in the dust, shadows from muzzle flashes | no | no | yes | yes |
+| Bloom, eyes that adapt a little | no | yes | yes | yes |
+
+Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
+
+Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.

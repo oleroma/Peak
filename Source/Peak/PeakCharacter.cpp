@@ -7,7 +7,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "PeakBallistics.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
@@ -20,15 +20,53 @@ using namespace PeakCore;
 
 namespace PeakBody
 {
+// Of the bots. The player has PeakCore::Pace.
 constexpr double WalkSpeed = 330.0;
 constexpr double SprintSpeed = 620.0;
 constexpr double CrouchSpeed = 170.0;
 constexpr double LeanDegPerSecond = 420.0;
+
+static TAutoConsoleVariable<float> CameraMotion(TEXT("peak.CameraMotion"), 1.0f,
+	TEXT("How much walking, landing and breathing move the view: 0 not at all, 0.5 reduced, 1 full. For people it makes sick."), ECVF_Default);
 constexpr float HipFov = 90.0f;
 constexpr float AimFov = 65.0f;
 }
 
-APeakCharacter::APeakCharacter()
+// ---------------------------------------------------------------- the legs
+
+void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	// The controller has read the stick already and the character ticks after this. Asking for the wish here saves a frame.
+	if (APeakCharacter* Body = Cast<APeakCharacter>(CharacterOwner))
+	{
+		Body->PushWalk();
+	}
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+}
+
+void UPeakMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration)
+{
+	if (!bHeavy || !IsMovingOnGround() || HasAnimRootMotion())
+	{
+		Legs.Reset();
+		Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
+		return;
+	}
+	if (DeltaTime < MIN_TICK_TIME)
+	{
+		return;
+	}
+	// The engine stretches the wish to its own acceleration. Only the direction and the share of the full speed matter here.
+	const FVector Wish = Acceleration.GetSafeNormal2D() * FMath::Min(Acceleration.Size2D() / FMath::Max(GetMaxAcceleration(), 1.0f), 1.0) * GetMaxSpeed();
+	const Vec3 Next = Legs.Update({Velocity.X, Velocity.Y, 0.0}, {Wish.X, Wish.Y, 0.0}, GunKg, DeltaTime);
+	Velocity.X = Next.x;
+	Velocity.Y = Next.y;
+}
+
+// ---------------------------------------------------------------- birth
+
+APeakCharacter::APeakCharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UPeakMovement>(ACharacter::CharacterMovementComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bUseControllerRotationYaw = false; // Tick turns the body, for player and bots alike
@@ -284,6 +322,11 @@ FVector APeakCharacter::EyeLocation() const
 	return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TorsoPoint({8.0, 0.0, 165.0})));
 }
 
+FVector APeakCharacter::ViewPoint() const
+{
+	return EyeLocation() + BodyFrame().TransformVectorNoScale(Peak::ToUnreal(Motion.HeadShift));
+}
+
 FVector APeakCharacter::EyeLocationAtLean(double AngleDeg) const
 {
 	LeanPose Other = Pose.Lean;
@@ -311,6 +354,13 @@ FRotator APeakCharacter::ViewRotation() const
 	const FRotator Control = Controller ? GetControlRotation() : GetActorRotation();
 	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + RecoilShown.Y, -89.0, 89.0);
 	return FRotator(Pitch, Control.Yaw + RecoilShown.X, Lean.AngleDeg);
+}
+
+FRotator APeakCharacter::ViewTilted() const
+{
+	FRotator View = ViewRotation();
+	View.Roll += Motion.ViewRollDeg;
+	return View;
 }
 
 TissueTrack APeakCharacter::Probe(const FVector& Start, const FVector& Direction, double LengthCm, const Cartridge& Round, double SpeedMps) const
@@ -344,6 +394,7 @@ void APeakCharacter::Tick(float DeltaSeconds)
 
 	UpdateMovement(Dt, Condition);
 	UpdateLean(Dt, Condition);
+	UpdateMotion(Dt, Condition);
 	UpdateView(Dt, Condition);
 	UpdateWeapon(Dt, Condition);
 	UpdateBodyMeshes();
@@ -372,42 +423,36 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 		const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, Hip, Hip + GetActorForwardVector() * Stretched, ECC_Visibility);
 		Pose.LegRoom = FMath::FInterpTo(Pose.LegRoom, bWall ? FMath::Clamp((Wall.Distance - Bent) / (Stretched - Bent), 0.0, 1.0) : 1.0, DeltaSeconds, 10.0);
 	}
-	Pose.Lean.Posture.Crouch = FMath::FInterpTo(Pose.Lean.Posture.Crouch, bIsCrouched ? 1.0 : 0.0, DeltaSeconds, 12.0);
 
-	const double Backwards = Intent.Move.X < -0.1 ? 0.75 : 1.0;
-	const bool bSprinting = Intent.bSprint && Condition.CanSprint && Intent.Move.X > 0.5 && !bLow && !Intent.bAim;
-	double Speed = bLow ? PeakBody::CrouchSpeed : bSprinting ? PeakBody::SprintSpeed : PeakBody::WalkSpeed * Backwards;
+	const bool bPlayer = IsPlayerControlled();
+	const double GunKg = IsArmed() ? Weapon().Spec().LoadedMassKg : 0.0;
+	bSprinting = Intent.bSprint && Condition.CanSprint && Intent.Move.X > 0.5 && !bLow && !Intent.bAim;
+	Breath.Update(bSprinting && GetVelocity().Size2D() > Pace::Jog, DeltaSeconds);
+	double Speed = 0.0;
+	if (bPlayer)
+	{
+		Speed = bLow ? Pace::Crouch : bSprinting ? Pace::Sprint * Pace::Load(GunKg) * Breath.Speed() : Pace::Jog;
+		Speed *= Pace::Direction(Intent.Move.X, Intent.Move.Y) * Motion.LandingSpeed();
+	}
+	else
+	{
+		Speed = bLow ? PeakBody::CrouchSpeed : bSprinting ? PeakBody::SprintSpeed : PeakBody::WalkSpeed * (Intent.Move.X < -0.1 ? 0.75 : 1.0);
+	}
 	Speed *= Condition.MoveSpeed * FMath::Lerp(1.0, 0.6, Ads);
 	// A hurt leg takes short, quick steps: the body lurches while the weight is on it.
 	Speed *= 1.0 - 0.45 * Condition.Limp * FMath::Max(FMath::Sin(Pose.StridePhase) * (Condition.LimpSide < 0.0 ? -1.0 : 1.0), 0.0);
 	GetCharacterMovement()->MaxWalkSpeed = static_cast<float>(Speed);
 	GetCharacterMovement()->MaxWalkSpeedCrouched = static_cast<float>(Speed);
+	if (UPeakMovement* Walk = Cast<UPeakMovement>(GetCharacterMovement()))
+	{
+		Walk->bHeavy = bPlayer;
+		Walk->GunKg = GunKg;
+	}
 
 	if (Controller)
 	{
 		SetActorRotation(FRotator(0.0, GetControlRotation().Yaw, 0.0));
 	}
-	const FVector2D Move = Intent.Move.GetClampedToMaxSize(1.0);
-	if (!Move.IsNearlyZero())
-	{
-		AddMovementInput(GetActorForwardVector() * Move.X + GetActorRightVector() * Move.Y);
-	}
-
-	const double Moving = GetVelocity().Size2D();
-	Pose.StrideAmount = FMath::FInterpTo(Pose.StrideAmount, FMath::Clamp(Moving / 450.0, 0.0, 1.0), DeltaSeconds, 10.0);
-	const bool bLeftFoot = Pose.StridePhase < UE_DOUBLE_PI;
-	Pose.StridePhase = FMath::Fmod(Pose.StridePhase + Moving * DeltaSeconds * 0.028, 2.0 * UE_DOUBLE_PI);
-	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
-	if (bLeftFoot != (Pose.StridePhase < UE_DOUBLE_PI) && Moving > 60.0 && GetCharacterMovement()->IsMovingOnGround())
-	{
-		const APeakGameMode* Game = APeakGameMode::Get(this);
-		if (Game && Game->Sound())
-		{
-			// Crouching is quiet, sprinting is not.
-			Game->Sound()->Step(BodyFrame().GetLocation(), static_cast<float>(FMath::Clamp(Moving / 620.0, 0.1, 1.0)) * (bIsCrouched ? 0.25f : 0.6f));
-		}
-	}
-
 	if (bOutOfTheWay == Condition.Conscious)
 	{
 		// A body in a doorway must not close it.
@@ -436,6 +481,16 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	}
 }
 
+void APeakCharacter::PushWalk()
+{
+	const FVector2D Move = Intent.Move.GetClampedToMaxSize(1.0);
+	if (Vitals.Conscious() && !Move.IsNearlyZero())
+	{
+		const FRotator Facing(0.0, Controller ? GetControlRotation().Yaw : GetActorRotation().Yaw, 0.0);
+		AddMovementInput(Facing.RotateVector(FVector(Move.X, Move.Y, 0.0)));
+	}
+}
+
 void APeakCharacter::UpdateLean(double DeltaSeconds, const Function& Condition)
 {
 	double Least = -LeanPose::FullLeanDeg * Condition.LeanLimit;
@@ -454,8 +509,54 @@ void APeakCharacter::UpdateLean(double DeltaSeconds, const Function& Condition)
 			Most = FMath::Min(Most, Room);
 		}
 	}
-	Lean.Update(Wanted, Least, Most, PeakBody::LeanDegPerSecond * Condition.LeanSpeed, DeltaSeconds);
+	const double Fastest = PeakBody::LeanDegPerSecond * Condition.LeanSpeed;
+	if (IsPlayerControlled())
+	{
+		Lean.Follow(Wanted, Least, Most, Fastest, DeltaSeconds);
+	}
+	else
+	{
+		Lean.Update(Wanted, Least, Most, Fastest, DeltaSeconds); // bots ease their own
+	}
 	Pose.Lean.AngleDeg = Lean.AngleDeg;
+}
+
+void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition)
+{
+	const FVector Feet = BodyFrame().GetLocation();
+	const FRotator Facing = Controller ? GetControlRotation() : GetActorRotation();
+	MotionInput In;
+	In.DeltaSeconds = DeltaSeconds;
+	In.Velocity = Peak::ToCore(GetVelocity());
+	In.FeetHeight = Feet.Z;
+	In.YawDeg = Facing.Yaw;
+	In.PitchDeg = FRotator::NormalizeAxis(Facing.Pitch);
+	In.LeanDeg = Lean.AngleDeg;
+	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
+	In.Crouched = bIsCrouched;
+	In.Sprinting = bSprinting && GetVelocity().Size2D() > Pace::Jog;
+	In.Ready = Intent.bTrigger || Intent.bAim;
+	In.Aim = Ads;
+	In.Strain = FMath::Max(Ramp(Vitals.HeartRate(), 75.0, 160.0), 1.0 - Breath.Left);
+	In.GunKg = IsArmed() ? Weapon().Spec().LoadedMassKg : 0.0;
+	In.CameraMotion = !Condition.Conscious ? 0.0 : IsPlayerControlled() ? PeakBody::CameraMotion.GetValueOnGameThread() : 1.0;
+	Motion.Update(In);
+
+	Pose.StrideAmount = Motion.StrideAmount;
+	Pose.StridePhase = Motion.StridePhase;
+	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
+	// Legs that give way after a jump bend like a crouch, so the eye, the body and its hit zones go down together.
+	Pose.Lean.Posture.Crouch = FMath::Min(Motion.Crouch + Motion.Landing / 48.0, 1.0);
+
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (Game && Game->Sound())
+	{
+		for (int32 Index = 0; Index < Motion.PlantCount; ++Index)
+		{
+			// Crouching is quiet, sprinting is not.
+			Game->Sound()->Step(Feet, static_cast<float>(Motion.Plants[Index].Strength) * (bIsCrouched ? 0.25f : 0.6f));
+		}
+	}
 }
 
 void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
@@ -470,8 +571,7 @@ void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 	Sway.Y = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.57 + 2.0) + 0.3 * FMath::Sin(T * 3.19) + 0.1 * FMath::Sin(T * 8.9));
 
 	// The whole view turns with the torso, so the horizon tilts by exactly the angle leaned.
-	const FRotator View = ViewRotation();
-	Camera->SetWorldLocationAndRotation(EyeLocation(), View + FRotator(-Pose.FallDeg * 0.8, 0.0, 0.0));
+	Camera->SetWorldLocationAndRotation(ViewPoint(), ViewTilted() + FRotator(-Pose.FallDeg * 0.8, 0.0, 0.0));
 	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(PeakBody::HipFov, PeakBody::AimFov, Ads)));
 }
 
@@ -483,8 +583,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const double AimRate = DeltaSeconds * FMath::Max(Condition.Handling, 0.2) / Spec.AdsSeconds;
 	Ads = FMath::Clamp(Ads + (Intent.bAim && IsArmed() && !bBusy ? AimRate : -AimRate), 0.0, 1.0);
 
-	const FVector Eye = EyeLocation();
-	const FRotator View = ViewRotation();
+	const FVector Eye = ViewPoint();
+	const FRotator View = ViewTilted();
 	const FQuat Aim = View.Quaternion() * GunOffset();
 
 	// Pull the gun back when a wall is closer than its muzzle.
@@ -510,7 +610,15 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		Offset.Z -= 60.0 * Pose.FallDeg / 88.0;
 	}
-	WeaponRoot->SetWorldLocationAndRotation(Eye + Aim.RotateVector(Offset), Aim * FRotator(Dip, 0.0, 0.0).Quaternion());
+	FRotator Carried(Dip, 0.0, 0.0);
+	if (IsPlayerControlled())
+	{
+		// The gun trails behind the hands, but only as it is drawn: the shot goes down the line of sight. At the eye this is zero.
+		Offset += Peak::ToUnreal(Motion.GunShift);
+		Carried += FRotator(Motion.GunPitchDeg, Motion.GunYawDeg, Motion.GunRollDeg);
+	}
+	// Recoil, reloading and moving parts (Core/WeaponMotion.h) add to Offset and Carried here.
+	WeaponRoot->SetWorldLocationAndRotation(Eye + Aim.RotateVector(Offset), Aim * Carried.Quaternion());
 
 	const bool bClamped = Reaction.FingerClamped() && (Condition.Conscious || Vitals.Dying());
 	// Whoever goes down lets go of the gun, unless the finger is clamped on it.
@@ -535,8 +643,8 @@ void APeakCharacter::Fire(const Function& Condition)
 {
 	const WeaponSpec& Spec = Weapon().Spec();
 	const Cartridge& Round = Spec.Round;
-	const FVector Eye = EyeLocation();
-	const FQuat View = ViewRotation().Quaternion() * GunOffset();
+	const FVector Eye = ViewPoint();
+	const FQuat View = ViewTilted().Quaternion() * GunOffset();
 	FVector Muzzle = MuzzleLocation();
 
 	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
@@ -584,6 +692,7 @@ void APeakCharacter::Fire(const Function& Condition)
 
 void APeakCharacter::UpdateBodyMeshes()
 {
+	// Poses from Core/Gait.h come in here, fed by Motion: phase, stride length, speed, TorsoPitchDeg and TorsoRollDeg.
 	const FTransform Frame = BodyFrame();
 	if (BodyModels.Num() > 0)
 	{
@@ -713,7 +822,9 @@ void APeakCharacter::Bleed(double DeltaSeconds)
 
 void APeakCharacter::Landed(const FHitResult& Hit)
 {
-	Vitals.ApplyFall(FMath::Abs(GetCharacterMovement()->Velocity.Z) / 100.0);
+	const double FallCmS = FMath::Abs(GetCharacterMovement()->Velocity.Z);
+	Vitals.ApplyFall(FallCmS / 100.0);
+	Motion.Land(FallCmS);
 	Super::Landed(Hit);
 }
 

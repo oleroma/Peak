@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Core/CityLayout.h"
 #include "Core/CrewSense.h"
+#include "Core/Encounters.h"
+#include "Core/Tactics.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Controller.h"
 #include "PeakBot.generated.h"
@@ -35,7 +37,7 @@ protected:
 	virtual void OnPossess(APawn* InPawn) override;
 
 private:
-	enum class EErrand : uint8 { Patrol, Search, Hide };
+	enum class EErrand : uint8 { Patrol, Search, Hide, Flank, Check };
 
 	/** Points on a body to look for and to aim at, the best target first. */
 	enum class EPart : uint8 { Chest, Hip, Head, Knees, Count };
@@ -51,6 +53,14 @@ private:
 	void Learn(APeakCharacter& Other, const FVector& Place, const FVector& Feet, double Doubt);
 	void CallOthers(const APeakCharacter& Me, const APeakGameMode& Mode);
 	void AnswerCall(APeakCharacter& Target, const FVector& Place, const FVector& Feet, const FVector& Caller);
+	/** How well somebody stands out, from the light, their own shots and what is behind them. */
+	double ClearnessOf(const APeakCharacter& Me, APeakCharacter& Other) const;
+	/** 1 in front of a fire, less in front of the open night. Needs up to two lines of sight. */
+	double FindBacklight(const APeakCharacter& Me, const APeakCharacter& Other) const;
+	/** A mate on the floor, not found before. */
+	void LookForFallen(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** Word of something wrong: stops, looks there and stays on edge. */
+	void Startle(const FVector& Place);
 	void UpdateMood();
 	void Forget();
 	bool Reacted() const { return bVisible && (bWaiting ? Danger >= DangerLimit : Now >= SpottedAt + Reaction); }
@@ -65,12 +75,29 @@ private:
 	bool IsRunning(const APeakCharacter& Me) const;
 	/** The node to go to for a look at a place. The nearest one may be behind a wall. */
 	int32 NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const;
+	/** Long searches are spread out: only one of the crew does one in a frame. */
+	bool TakesTurn();
+	/** Eyes on the place where the enemy should be, not on the way. */
+	bool WatchesPlace(const APeakCharacter& Me) const;
+	/** From standing, nobody walks off before he has turned that way. */
+	bool LooksFirst(const FVector& Way);
+	bool WaitsBehind(const APeakCharacter& Me, const FVector& Way);
+	/** Steps out of a narrow place when a mate stands close by: one burst must not get them all. */
+	bool LeavesDoorway(const APeakCharacter& Me);
 	bool HasArrived() const { return Route.Num() > 0 && RouteIndex >= Route.Num(); }
 	void ClearRoute();
 	void Begin(EErrand NewErrand);
 	bool IsFloorAhead(const APeakCharacter& Me, const FVector& Offset) const;
 	/** Goes through the rooms floor by floor, or keeps up with a partner. */
 	void DoRounds(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** Up and down between the two ends of his walk. */
+	void KeepPost(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
+	void DoCheck(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
+	void ConsiderFlank(const APeakCharacter& Me, const APeakGameMode& Mode);
+	void DoFlank(const APeakCharacter& Me);
+	bool MateGoesRound(const APeakCharacter& Me, const APeakGameMode& Mode) const;
+	/** Where the shots go that only keep a head down. */
+	FVector SuppressMark() const { return FVector(Known.X, Known.Y, KnownFeet.Z + PeakCore::SuppressHeight); }
 	const APeakCharacter* FindLeader(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 	int32 PickRoom(const APeakCharacter& Me, const APeakGameMode& Mode);
 	void DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
@@ -92,7 +119,8 @@ private:
 	bool CareForSelf(APeakCharacter& Me);
 	void Aim(APeakCharacter& Me, double DeltaSeconds);
 	bool PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode);
-	/** False with a mate in the line of fire or enough of them shooting already. */
+	const APeakCharacter* MateInLine(const APeakCharacter& Me, const APeakGameMode& Mode) const;
+	/** False with enough of them shooting already. */
 	bool MayShoot(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 
 	double Now = 0.0;
@@ -139,10 +167,27 @@ private:
 	FVector2D MissSide = FVector2D(1.0, 0.0); // yaw, pitch, of the first shots
 	struct FHeard
 	{
+		double LastShot = -1000.0;
 		PeakCore::WeaponId Gun = PeakCore::WeaponId::Count;
 		int32 Ammo = 0;
 	};
 	TMap<TWeakObjectPtr<APeakCharacter>, FHeard> Heard;
+
+	double SightClear = 1.0;                  // of Watched, see PeakCore::Clearness
+	double Backlit = 0.0;
+	double NextLight = 0.0;
+	bool bFreshStart = true;                  // the player has only just come back
+
+	bool bPosted = false;                     // has a place on the way, unlike those who wander
+	PeakCore::CrewPost MyPost{};
+	bool bFarEnd = false;                     // of his walk
+	double NextFlank = 0.0;
+	bool bSuppress = false;
+	TWeakObjectPtr<APeakCharacter> Fallen;    // the mate to look at
+	TArray<TWeakObjectPtr<APeakCharacter>> KnownFallen;
+	double NextBodyLook = 0.0;
+	double KneelUntil = 0.0;
+	FVector NoticeAt = FVector::ZeroVector;   // what a calm man stares at until StareUntil
 
 	EErrand Errand = EErrand::Patrol;
 	TArray<FVector> Route;
@@ -150,7 +195,6 @@ private:
 	int32 RouteGoal = INDEX_NONE;
 	double NextPath = 0.0;
 	double WaitUntil = 0.0;
-	double PauseSince = 0.0;
 	double FloorHeight = 0.0; // of the storey being searched
 	int32 RoomsLeft = 0;
 	TArray<int32> Rooms;      // searched lately
@@ -163,6 +207,13 @@ private:
 	double StrafeUntil = 0.0;
 	double StrafeSide = 0.0;
 	FVector MoveWish = FVector::ZeroVector; // world direction times pace
+	FVector Stride = FVector::ZeroVector;   // the same, as the legs follow it
+	double TurnSince = 0.0;                 // standing and turning before walking off, 0 when not
+	double YieldSince = 0.0;                // behind a mate, 0 when not
+	double YieldFreeUntil = 0.0;
+	double NextDoorLook = 0.0;
+	double DoorUntil = 0.0;
+	FVector DoorStep = FVector::ZeroVector;
 
 	double PeekSide = 0.0; // -1 left, 1 right, 0 not at a corner
 	double PeekLean = 0.0;
@@ -173,6 +224,7 @@ private:
 	double HiddenSince = 0.0;
 	double PeekGiveUp = 0.0;
 	int32 PeekMisses = 0;
+	int32 LooksLeft = 3; // from this corner, then another one
 	double NextCover = 0.0;
 	double NextHide = 0.0;
 	double LeanWish = 0.0;
@@ -184,6 +236,9 @@ private:
 
 	double AimOff = 180.0; // degrees left to turn
 	double LookYaw = 0.0;
+	PeakCore::HeadTurn Neck;
+	double GlanceYaw = 0.0; // off LookYaw or the way
+	double GlanceUntil = 0.0;
 	bool bBursting = false;
 	bool bBurstDone = false;
 	bool bTriggerWasDown = false;

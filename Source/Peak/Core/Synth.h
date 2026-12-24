@@ -4,12 +4,102 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <vector>
 
+#include "Hearing.h"
 #include "PeakMath.h"
+#include "Weapons.h"
 
 namespace PeakCore
 {
+/** What a boot comes down on. Unknown lets the player of the sound look for itself. */
+enum class StepGround : uint8_t { Concrete, Carpet, Wood, Metal, Glass, Rubble, Count, Unknown = Count };
+enum class StepGait : uint8_t { Creep, Walk, Run, Land, Count };
+/** One click or clack of working a gun. */
+enum class GunStage : uint8_t { MagOut, MagIn, BoltBack, BoltHome, PumpBack, PumpForward, ShellIn, DryFire, Count };
+enum class ImpactKind : uint8_t { Stone, Plaster, Glass, Metal, Wood, Cloth, Flesh, Count };
+
+inline StepGround GroundOf(Surface s)
+{
+	switch (s)
+	{
+	case Surface::Fabric: return StepGround::Carpet;
+	case Surface::Wood: return StepGround::Wood;
+	case Surface::Steel: return StepGround::Metal;
+	case Surface::Glass:
+	case Surface::Light:
+	case Surface::WarmLight: return StepGround::Glass;
+	case Surface::Rubble:
+	case Surface::Drywall:
+	case Surface::Ember: return StepGround::Rubble;
+	default: return StepGround::Concrete;
+	}
+}
+
+inline ImpactKind ImpactOf(Surface s)
+{
+	switch (s)
+	{
+	case Surface::Drywall: return ImpactKind::Plaster;
+	case Surface::Glass:
+	case Surface::Light:
+	case Surface::WarmLight:
+	case Surface::White: return ImpactKind::Glass;
+	case Surface::Steel: return ImpactKind::Metal;
+	case Surface::Wood: return ImpactKind::Wood;
+	case Surface::Fabric: return ImpactKind::Cloth;
+	default: return ImpactKind::Stone;
+	}
+}
+
+/** Which stage of a reload lies between two moments of it, given as shares of the whole. Count when none does. */
+inline GunStage ReloadStage(WeaponId id, double before, double after)
+{
+	struct Mark { double At; GunStage Stage; };
+	static constexpr Mark Rifle[] = {{0.16, GunStage::MagOut}, {0.62, GunStage::MagIn}, {0.88, GunStage::BoltHome}};
+	static constexpr Mark Handle[] = {{0.16, GunStage::MagOut}, {0.60, GunStage::MagIn}, {0.80, GunStage::BoltBack}, {0.90, GunStage::BoltHome}};
+	static constexpr Mark Shell[] = {{0.60, GunStage::ShellIn}};
+	const auto find = [&](const auto& marks)
+	{
+		for (const Mark& m : marks)
+		{
+			if (before < m.At && after >= m.At)
+			{
+				return m.Stage;
+			}
+		}
+		return GunStage::Count;
+	};
+	return id == WeaponId::M870 ? find(Shell) : id == WeaponId::AKM || id == WeaponId::MP5A3 ? find(Handle) : find(Rifle);
+}
+
+/** What makes one gun sound unlike another. Times in seconds. */
+struct GunVoice
+{
+	double Pulse;      // until the blast's pressure is back at normal: grows with the powder
+	double Crack;      // the sharp part: high muzzle pressure and a fast bullet
+	double GasHz;      // where the hiss of the gas ends
+	double BodyHz;
+	double BodyFall;
+	double Body;
+	double ActionAt[2]; // the bolt stops at the back, then at the front
+	double ActionHz;
+	double Action;
+	double Level;      // against the loudest of them
+};
+
+inline const GunVoice& VoiceOf(WeaponId id)
+{
+	static constexpr GunVoice Voices[] = {
+		{.00042, 1.00, 8500, 92, .026, .52, {.028, .062}, 2300, .17, .93},  // M4A1: short barrel, sharp
+		{.00058, .80, 6200, 74, .034, .66, {.036, .083}, 1500, .22, .97},   // AKM: deeper, and its bolt clatters
+		{.00036, .50, 5200, 118, .021, .44, {.026, .060}, 1900, .20, .76},  // MP5A3: a pistol cartridge in a long barrel
+		{.00033, .72, 7000, 132, .018, .42, {.022, .048}, 2900, .16, .82},  // Glock 17
+		{.00095, .62, 4600, 60, .044, .86, {0, 0}, 1200, 0, 1.0}};         // Remington 870: all boom
+	return Voices[static_cast<int>(id)];
+}
+
 class Synth
 {
 public:
@@ -21,29 +111,123 @@ public:
 	{
 		Random rng(seed);
 		double low = 0.0;
-		return Render(2.4, 0.9, [&](double t)
+		std::vector<double> wave = Sample(2.4, [&](double t)
 		{
 			const double pitch = 34.0 + 38.0 * std::exp(-t * 9.0);
 			low += (rng.Range(-1, 1) - low) * 0.02;
 			return std::sin(2.0 * Pi * pitch * t) * std::exp(-t * 2.6) + low * 5.0 * std::exp(-t * 1.7);
 		});
+		return Finish(wave, 0.9, 16.0);
 	}
 
-	/** A muzzle blast with its echo from the walls. Joules is the muzzle energy. */
-	static Clip Shot(double joules, uint64_t seed)
+	/**
+	 * A shot as heard beside it, without any room: the blast's own pressure pulse, its reflection from the floor, the gas,
+	 * the push in the chest and the bolt. Add the room with Tail.
+	 */
+	static Clip Shot(const GunVoice& gun, uint64_t seed)
 	{
 		Random rng(seed);
-		const double size = Clamp(std::sqrt(joules / 1800.0), 0.45, 1.3);
-		double smooth = 0.0, echo = 0.0;
-		return Render(0.9, 0.95, [&](double t)
+		std::vector<double> wave = Silence(0.50);
+		constexpr double start = 0.0005;
+		const double wobble = rng.Range(0.96, 1.04); // no two shots alike
+		AddBlast(wave, start, gun.Pulse, gun.Crack + 0.35);
+		AddBlast(wave, start + rng.Range(0.0048, 0.0062), gun.Pulse * 2.2, 0.45); // off the floor, 1.5 m down and up
+		AddNoise(wave, start, 0.0002, 0.0045, 1000, gun.GasHz, 1.10 * gun.Crack, rng);
+		AddNoise(wave, start, 0.0005, 0.016 * std::sqrt(gun.BodyFall / 0.026), 300, gun.GasHz * 0.6, 0.85, rng);
+		AddNoise(wave, start, 0.0015, gun.BodyFall * 1.4, 80, 900, 0.60 * gun.Body, rng);
+		AddThump(wave, start, gun.BodyHz * 2.6 * wobble, gun.BodyHz * wobble, 0.018, gun.BodyFall, 0.95 * gun.Body);
+		// Hot, as a microphone or an ear would take it: short, dense and level at the top.
+		for (double& v : wave)
 		{
-			const double noise = rng.Range(-1, 1);
-			smooth += (noise - smooth) * (0.10 + 0.6 * std::exp(-t * 60.0));
-			echo += (noise - echo) * 0.05;
-			const double body = std::sin(2.0 * Pi * (70.0 / size + 90.0 * std::exp(-t * 40.0)) * t) * std::exp(-t * 28.0 / size);
-			const double tail = t > 0.03 ? echo * 2.2 * std::exp(-(t - 0.03) * 6.0) : 0.0;
-			return noise * std::exp(-t * 220.0) + smooth * 1.6 * std::exp(-t * 22.0 / size) + body + tail * size;
-		});
+			v = std::tanh(1.7 * v);
+		}
+		for (int n = 0; n < 2 && gun.Action > 0.0; ++n)
+		{
+			AddKnock(wave, gun.ActionAt[n] * wobble, gun.ActionHz * (n ? 1.12 : 1.0), gun.Action * (n ? 1.0 : 0.7), rng);
+		}
+		return Finish(wave, 0.97 * gun.Level, 35.0);
+	}
+
+	/** A shot of that muzzle energy with the echo of bare walls. */
+	static Clip Shot(double joules, uint64_t seed)
+	{
+		const Clip dry = Shot(VoiceOf(joules < 900.0 ? WeaponId::Glock17 : joules < 1900.0 ? WeaponId::M4A1 : WeaponId::AKM), seed);
+		Clip out;
+		Blend(dry, Tail(RoomKind::Room, seed), 0.3, out);
+		return out;
+	}
+
+	/** How a room gives a sound back. Falling is the time to -60 dB, Bright where its high tones end. */
+	struct RoomEcho { double Falling, First, Bright, Shot, Step; };
+	static const RoomEcho& EchoOf(RoomKind room)
+	{
+		static constexpr RoomEcho Echoes[] = {
+			{0.30, 0.003, 5200, 0.34, 0.12},  // Closet
+			{0.55, 0.006, 4500, 0.32, 0.12},  // Room
+			{0.95, 0.007, 4000, 0.36, 0.18},  // Corridor
+			{1.70, 0.022, 3000, 0.34, 0.15},  // Hall
+			{2.10, 0.008, 3400, 0.42, 0.24},  // Stairwell
+			{2.60, 0.070, 2200, 0.24, 0.02}}; // Street: no room, but the fronts of the houses answer one by one
+		return Echoes[static_cast<int>(room)];
+	}
+
+	/** What a room or the street adds to a short sound. Soft is for steps: shorter, and nothing sharp in it. */
+	static Clip Tail(RoomKind room, uint64_t seed, bool soft = false)
+	{
+		Random rng(seed);
+		const RoomEcho& echo = EchoOf(room);
+		const double bright = soft ? echo.Bright * 0.45 : echo.Bright, fall = echo.Falling / 6.91; // to 1/e
+		std::vector<double> wave = Silence(std::min(echo.Falling * 1.05, soft ? 0.9 : 2.4) + 0.06);
+		if (room == RoomKind::Street)
+		{
+			double at = echo.First, loud = 0.8;
+			for (int n = 0; n < (soft ? 2 : 9); ++n)
+			{
+				// Every front is further away than the last: later, softer and duller.
+				AddNoise(wave, at, 0.004 + 0.02 * at, 0.022 + 0.09 * at, 90, std::max(bright * std::exp(-1.7 * at), 420.0), loud, rng);
+				at += rng.Range(0.05, 0.13) * (1.0 + 1.6 * at);
+				loud *= rng.Range(0.62, 0.86);
+			}
+			AddNoise(wave, 0.05, 0.12, 0.48, 50, 380, soft ? 0.1 : 0.42, rng);
+			return Finish(wave, 0.9, 40.0);
+		}
+		// Single reflections first, which tell the size, then so many that they are noise.
+		double at = echo.First;
+		for (int n = 0; n < 7; ++n)
+		{
+			AddNoise(wave, at, 0.0004, 0.004, 200, bright * 1.4, 0.75 * std::exp(-at / fall) * rng.Range(0.5, 1.0), rng);
+			at += echo.First * rng.Range(0.4, 1.3);
+		}
+		const double dense = echo.First * 1.5;
+		AddNoise(wave, dense, 0.006, fall * 1.15, 70, 420, 0.42, rng);
+		AddNoise(wave, dense, 0.004, fall, 420, bright * 0.5, 0.36, rng);
+		AddNoise(wave, dense, 0.002, fall * 0.5, bright * 0.5, bright, 0.22, rng); // plaster and air take the high tones
+		if (room == RoomKind::Corridor)
+		{
+			// Two bare walls opposite each other throw it back and forth: a flutter.
+			for (double t = 0.012; t < 0.32; t += 0.0131)
+			{
+				AddNoise(wave, t, 0.0004, 0.003, 500, bright, 0.42 * std::exp(-t / 0.10), rng);
+			}
+		}
+		return Finish(wave, 0.9, 45.0);
+	}
+
+	/** A dry sound and its room in one clip, bent instead of cut off where both peak together. */
+	static void Blend(const Clip& dry, const Clip& tail, double gain, Clip& out)
+	{
+		out.resize(std::max(dry.size(), gain > 0.0 ? tail.size() : size_t{0}));
+		constexpr double knee = 26000.0, top = 32000.0;
+		for (size_t i = 0; i < out.size(); ++i)
+		{
+			double v = (i < dry.size() ? dry[i] : 0.0) + (gain > 0.0 && i < tail.size() ? gain * tail[i] : 0.0);
+			const double over = std::fabs(v) - knee;
+			if (over > 0.0)
+			{
+				v = std::copysign(knee + (top - knee) * over / (over + top - knee), v);
+			}
+			out[i] = static_cast<int16_t>(v);
+		}
 	}
 
 	/** The same shot from another floor: concrete passes the thump and the rumble, never the crack. */
@@ -69,27 +253,338 @@ public:
 		return Finish(wave, 0.95, 32.0);
 	}
 
-	/** A boot on concrete with the stairwell behind it. Running puts the whole weight on it at once. */
+	/**
+	 * One footfall without any room. Heel, then sole: a walker rolls over the foot in a tenth of a second, a runner
+	 * lands on nearly all of it at once, and whoever creeps sets the edge of the sole down first.
+	 */
+	static Clip Footstep(StepGround ground, StepGait gait, uint64_t seed)
+	{
+		// Thump is the body's weight in the floor, Click the edge of the heel, Grit what lies on the floor.
+		struct Floor { double ThumpHz, ThumpFall, Thump, ClickLow, ClickHigh, ClickFall, Click, GritLow, GritHigh, Grit; };
+		static constexpr Floor Floors[] = {
+			{80, .023, .62, 250, 3200, .0085, .95, 1800, 6500, .14},  // Concrete
+			{68, .028, .70, 110, 800, .0150, .70, 500, 2600, .09},     // Carpet
+			{94, .026, .55, 300, 2600, .0100, .80, 1200, 4500, .07},  // Wood
+			{84, .024, .50, 700, 6000, .0055, .70, 2500, 7500, .08},  // Metal
+			{80, .022, .55, 300, 4200, .0075, .75, 3000, 9000, .20},  // Glass
+			{72, .025, .62, 200, 2400, .0120, .85, 700, 4500, .32}};  // Rubble
+		struct Way { double Weight, Sole, SoleShare, Click, Sweep, Level; };
+		static constexpr Way Ways[] = {
+			{0.45, .150, .85, .28, .060, 0.22},
+			{0.80, .098, .55, 1.0, .030, 0.50},
+			{1.15, .024, .80, .95, .040, 0.80},
+			{1.55, .030, .95, 1.0, .055, 0.95}};
+		Random rng(seed * 131 + static_cast<uint64_t>(ground) * 17 + static_cast<uint64_t>(gait));
+		const Floor& f = Floors[static_cast<int>(ground)];
+		const Way& w = Ways[static_cast<int>(gait)];
+		const bool fast = gait == StepGait::Run || gait == StepGait::Land;
+		std::vector<double> wave = Silence(ground == StepGround::Metal || ground == StepGround::Rubble ? 0.62 : fast ? 0.50 : 0.42);
+		const double sole = 0.001 + w.Sole * rng.Range(0.85, 1.18), pitch = rng.Range(0.93, 1.07) / std::sqrt(0.6 + 0.4 * w.Weight);
+		const double touches[2] = {0.001, sole};
+		for (int n = 0; n < 2; ++n)
+		{
+			const double share = n == 0 ? 1.0 : w.SoleShare, at = touches[n];
+			// The slab bends under the weight, and the shoe's edge knocks on it.
+			AddThump(wave, at, f.ThumpHz * 2.1 * pitch, f.ThumpHz * pitch, 0.010, f.ThumpFall * (fast ? 1.25 : 1.0), f.Thump * w.Weight * share);
+			AddNoise(wave, at, 0.0008, f.ThumpFall * 0.6, 90, 420, 0.75 * f.Thump * w.Weight * share, rng); // small speakers have no bass
+			AddNoise(wave, at, n == 0 ? 0.0004 : 0.0015, f.ClickFall * (n == 0 ? 1.0 : 1.5), f.ClickLow, f.ClickHigh * (n == 0 ? 1.0 : 0.7),
+				f.Click * w.Click * share, rng);
+		}
+		// The sole drags a little before it leaves the ground.
+		AddNoise(wave, sole + 0.004, w.Sweep * 0.5, w.Sweep, f.GritLow, f.GritHigh, f.Grit * (gait == StepGait::Creep ? 0.7 : 1.0), rng);
+		switch (ground)
+		{
+		case StepGround::Wood: // the board answers with its own tones
+			for (const double hz : {148.0, 262.0, 415.0, 690.0})
+			{
+				AddMode(wave, 0.001, hz * pitch * rng.Range(0.97, 1.03), 9.0 / hz, 42.0 * w.Weight / hz);
+				AddMode(wave, sole, hz * pitch * rng.Range(0.97, 1.03), 9.0 / hz, 27.0 * w.Weight / hz);
+			}
+			if (rng.Chance(0.4))
+			{
+				AddCreak(wave, sole + 0.03, 0.16, rng.Range(55, 95), rng.Range(380, 640), 0.10, rng);
+			}
+			break;
+		case StepGround::Metal: // an open tread or a plate rings on
+			for (const double hz : {176.0, 412.0, 735.0, 1210.0, 1980.0, 3120.0})
+			{
+				const double tone = hz * rng.Range(0.97, 1.03), ring = 0.20 / (1.0 + hz / 900.0);
+				AddMode(wave, 0.001, tone, ring, 0.26 * w.Click * w.Weight / (1.0 + hz / 1500.0));
+				AddMode(wave, sole, tone, ring, 0.16 * w.Weight * w.SoleShare / (1.0 + hz / 1500.0));
+			}
+			break;
+		case StepGround::Glass: // splinters break under the heel and again under the sole
+			for (int n = 0, count = static_cast<int>(26 * w.Weight) + 8; n < count; ++n)
+			{
+				const double at = (n % 2 ? sole : 0.001) + rng.Unit() * rng.Unit() * 0.15;
+				AddMode(wave, at, rng.Range(2300, 9200), rng.Range(0.002, 0.014), rng.Range(0.04, 0.20));
+			}
+			break;
+		case StepGround::Rubble: // it gives way, and something rolls off
+			for (int n = 0, count = static_cast<int>(18 * w.Weight) + 6; n < count; ++n)
+			{
+				const double at = (n % 2 ? sole : 0.001) + rng.Unit() * rng.Unit() * 0.34, size = rng.Range(0.3, 1.0);
+				AddNoise(wave, at, 0.0005, 0.003 + 0.005 * size, 350 / size, 1900 / size, 0.24 * size, rng);
+				AddMode(wave, at, rng.Range(500, 900) / size, 0.006, 0.14 * size);
+			}
+			break;
+		default: break;
+		}
+		// What he wears and carries follows the body, a moment later than the foot.
+		AddNoise(wave, sole + 0.01, 0.035, 0.030, 600, 4200, gait == StepGait::Creep ? 0.018 : fast ? 0.075 : 0.032, rng);
+		if (fast)
+		{
+			for (int n = 0, count = 3 + rng.Index(4); n < count; ++n)
+			{
+				const double at = 0.015 + rng.Unit() * 0.12;
+				AddMode(wave, at, rng.Range(1700, 4600), rng.Range(0.003, 0.010), rng.Range(0.03, 0.085)); // sling, buckles
+				AddNoise(wave, at, 0.0005, 0.004, 500, 2200, 0.05, rng); // full magazines against each other
+			}
+		}
+		static constexpr double Loudness[] = {1.0, 0.62, 0.86, 0.92, 1.0, 0.95}; // a carpet swallows most of it
+		return Finish(wave, w.Level * Loudness[static_cast<int>(ground)], 38.0);
+	}
+
+	/** A boot on concrete with the stairwell behind it. */
 	static Clip Step(uint64_t seed, bool running = false)
 	{
-		Random rng(seed);
-		const double weight = rng.Range(0.92, 1.08), sole = running ? rng.Range(0.018, 0.028) : rng.Range(0.055, 0.075);
-		double thump = 0.0, low = 0.0, band = 0.0;
-		std::vector<double> wave = Sample(running ? 0.46 : 0.34, [&](double t)
-		{
-			const double noise = rng.Range(-1, 1);
-			low += (noise - low) * 0.09;
-			band += (noise - low - band) * 0.35;
-			thump += 2.0 * Pi * ((running ? 68.0 : 88.0) + (running ? 95.0 : 60.0) * std::exp(-t * 55.0)) * weight / Rate;
-			const double heel = std::exp(-t * (running ? 26.0 : 48.0));
-			const double after = t > sole ? std::exp(-(t - sole) * 70.0) * std::min((t - sole) * 600.0, 1.0) : 0.0;
-			return std::min(t * 900.0, 1.0) * (std::sin(thump) * heel * (running ? 1.0 : 0.55)
-				+ (running ? 0.55 : 0.4) * std::sin(2.0 * Pi * 235.0 * weight * t) * std::exp(-t * 60.0) // the slab answers
-				+ low * 1.6 * std::exp(-t * 50.0) + band * 0.35 * std::exp(-t * 130.0))
-				+ after * (low * (running ? 1.5 : 1.0) + band * 0.22); // the sole comes down and grinds the dust
-		});
+		const Clip dry = Footstep(StepGround::Concrete, running ? StepGait::Run : StepGait::Walk, seed);
+		std::vector<double> wave(dry.begin(), dry.end());
 		Stairwell(wave, running ? 0.7 : 0.5, running ? 0.35 : 0.25);
 		return Finish(wave, running ? 0.8 : 0.5, 40.0);
+	}
+
+	/** One stage of loading: a catch, metal sliding, something heavy arriving. */
+	static Clip Handling(WeaponId weapon, GunStage stage, uint64_t seed)
+	{
+		static constexpr double Sizes[] = {1.0, 1.18, 0.88, 0.70, 1.25}; // heavier parts sound lower
+		Random rng(seed * 977 + static_cast<uint64_t>(weapon) * 31 + static_cast<uint64_t>(stage));
+		const double size = Sizes[static_cast<int>(weapon)] * rng.Range(0.96, 1.04);
+		std::vector<double> wave = Silence(0.34);
+		const auto knock = [&](double at, double hz, double gain) { AddKnock(wave, at, hz / size, gain, rng); };
+		const auto slide = [&](double at, double seconds, double gain) { AddNoise(wave, at, seconds * 0.6, seconds * 0.35, 900 / size, 5200 / size, gain, rng); };
+		double level = 0.6;
+		switch (stage)
+		{
+		case GunStage::MagOut:
+			knock(0.001, 2600, 0.35);
+			slide(0.012, 0.060, 0.10);
+			knock(0.075, 850, 0.45); // hollow: the magazine leaves the well
+			level = 0.5;
+			break;
+		case GunStage::MagIn:
+			slide(0.001, 0.050, 0.12);
+			knock(0.058, 620, 1.0);
+			AddThump(wave, 0.058, 260 / size, 130 / size, 0.010, 0.016, 0.8);
+			knock(0.078, 2300, 0.45); // the catch
+			level = 0.7;
+			break;
+		case GunStage::BoltBack:
+			slide(0.001, 0.080, 0.20);
+			knock(0.085, 1300, 0.8);
+			break;
+		case GunStage::BoltHome:
+			knock(0.001, 1500, 1.0);
+			AddThump(wave, 0.001, 380 / size, 170 / size, 0.008, 0.014, 0.7);
+			knock(0.013, 2700, 0.40); // it bounces once
+			AddMode(wave, 0.002, 3100 / size, 0.045, 0.06); // the spring
+			level = 0.75;
+			break;
+		case GunStage::PumpBack:
+			slide(0.001, 0.070, 0.22);
+			knock(0.072, 900, 1.0);
+			AddThump(wave, 0.072, 300 / size, 140 / size, 0.010, 0.018, 0.7);
+			level = 0.8;
+			break;
+		case GunStage::PumpForward:
+			slide(0.001, 0.060, 0.18);
+			knock(0.064, 1150, 1.0);
+			knock(0.076, 2100, 0.5);
+			level = 0.8;
+			break;
+		case GunStage::ShellIn:
+			knock(0.001, 1500, 0.35);
+			slide(0.006, 0.070, 0.16);
+			knock(0.082, 1900, 0.8); // past the shell stop
+			level = 0.5;
+			break;
+		default:
+			knock(0.001, 2500, 0.8);
+			level = 0.35;
+			break;
+		}
+		return Finish(wave, level, 70.0);
+	}
+
+	/** An empty case on a hard floor. The shorter it is, the higher it rings; a shot shell is plastic. */
+	static Clip CaseDrop(WeaponId weapon, uint64_t seed)
+	{
+		Random rng(seed * 463 + static_cast<uint64_t>(weapon));
+		const bool plastic = weapon == WeaponId::M870;
+		const double base = plastic ? 780.0 : weapon == WeaponId::M4A1 ? 3700.0 : weapon == WeaponId::AKM ? 3200.0 : 5100.0;
+		std::vector<double> wave = Silence(0.62);
+		double at = 0.001, gap = rng.Range(0.10, 0.15), loud = 1.0;
+		for (int n = 0; n < 7 && at < 0.55; ++n)
+		{
+			// Lands on its rim, its mouth or its side, so another tone leads each time.
+			for (const double part : {1.0, 1.52, 2.09})
+			{
+				AddMode(wave, at, base * part * rng.Range(0.98, 1.02), plastic ? 0.007 : 0.026 / part, loud * rng.Range(0.2, 0.6));
+			}
+			AddNoise(wave, at, 0.0002, 0.0015, plastic ? 400 : 2500, plastic ? 3000 : 9500, 0.4 * loud, rng);
+			at += gap;
+			gap *= rng.Range(0.55, 0.74);
+			loud *= rng.Range(0.48, 0.70);
+		}
+		return Finish(wave, 0.35, 200.0);
+	}
+
+	/** A bullet arriving. What it knocks off comes down afterwards. */
+	static Clip Impact(ImpactKind kind, uint64_t seed)
+	{
+		Random rng(seed * 257 + static_cast<uint64_t>(kind));
+		std::vector<double> wave = Silence(kind == ImpactKind::Glass || kind == ImpactKind::Metal ? 0.85 : 0.60);
+		const auto chips = [&](int count, double low, double high, double fall, double gain)
+		{
+			for (int n = 0; n < count; ++n)
+			{
+				AddMode(wave, 0.03 + 0.45 * rng.Unit() * (0.3 + 0.7 * rng.Unit()), rng.Range(low, high), fall, gain * rng.Range(0.3, 1.0));
+			}
+		};
+		constexpr double at = 0.001;
+		switch (kind)
+		{
+		case ImpactKind::Stone:
+			AddNoise(wave, at, 0.0002, 0.005, 900, 8500, 1.0, rng);
+			AddNoise(wave, at, 0.0010, 0.022, 150, 1500, 0.40, rng);
+			AddThump(wave, at, 420, 170, 0.006, 0.014, 0.6);
+			AddNoise(wave, 0.015, 0.03, 0.07, 1500, 6000, 0.07, rng); // dust
+			chips(12, 1200, 3800, 0.005, 0.10);
+			break;
+		case ImpactKind::Plaster:
+			AddNoise(wave, at, 0.0005, 0.012, 200, 2600, 0.8, rng);
+			AddThump(wave, at, 260, 120, 0.010, 0.030, 0.9); // a hollow wall is a drum
+			AddNoise(wave, 0.01, 0.04, 0.08, 900, 4000, 0.10, rng);
+			break;
+		case ImpactKind::Glass:
+			AddNoise(wave, at, 0.0002, 0.004, 2000, 10000, 1.0, rng);
+			for (int n = 0; n < 60; ++n)
+			{
+				const double u = rng.Unit();
+				AddMode(wave, at + 0.6 * u * u, rng.Range(2400, 10000), rng.Range(0.006, 0.05), 0.22 * (1.1 - u) * rng.Unit());
+			}
+			break;
+		case ImpactKind::Metal:
+			AddNoise(wave, at, 0.0002, 0.003, 1500, 9000, 1.0, rng);
+			for (const double part : {1.0, 1.58, 2.24, 2.92, 4.15, 5.43})
+			{
+				AddMode(wave, at, 640 * part * rng.Range(0.93, 1.07), 0.13 / part, 0.45 / std::sqrt(part));
+			}
+			break;
+		case ImpactKind::Wood:
+			AddNoise(wave, at, 0.0004, 0.006, 500, 4500, 0.8, rng);
+			for (const double hz : {240.0, 470.0, 910.0})
+			{
+				AddMode(wave, at, hz * rng.Range(0.95, 1.05), 6.0 / hz, 0.6);
+			}
+			chips(5, 900, 2200, 0.004, 0.08);
+			break;
+		case ImpactKind::Cloth:
+			AddNoise(wave, at, 0.0015, 0.020, 100, 1300, 0.8, rng);
+			AddThump(wave, at, 160, 90, 0.010, 0.030, 0.6);
+			break;
+		default: // a body: heavy and wet, nothing rings
+			AddNoise(wave, at, 0.0010, 0.012, 250, 2200, 0.7, rng);
+			AddNoise(wave, 0.008, 0.008, 0.030, 500, 1600, 0.20, rng);
+			AddThump(wave, at, 210, 85, 0.012, 0.045, 1.0);
+			break;
+		}
+		static constexpr double Levels[] = {0.8, 0.6, 0.75, 0.8, 0.65, 0.4, 0.6};
+		return Finish(wave, Levels[static_cast<int>(kind)], 60.0);
+	}
+
+	/** A bullet that misses the ear. Faster than sound it drags a shock wave that arrives as a whip crack. */
+	static Clip Pass(bool supersonic, uint64_t seed)
+	{
+		Random rng(seed * 89 + (supersonic ? 1 : 0));
+		std::vector<double> wave = Silence(0.40);
+		if (supersonic)
+		{
+			// The shock's own shape: up at once, straight down through normal, back at once. A fifth of a millisecond.
+			const size_t first = static_cast<size_t>(0.0008 * Rate), length = static_cast<size_t>(0.00025 * Rate);
+			for (size_t i = 0; i <= length; ++i)
+			{
+				wave[first + i] += 1.0 - 2.0 * static_cast<double>(i) / static_cast<double>(length);
+			}
+			AddNoise(wave, 0.0009, 0.0002, 0.0022, 1800, 10000, 0.5, rng);
+			AddNoise(wave, 0.004, 0.002, 0.016, 500, 5000, 0.12, rng); // the floor and the next wall send it back
+		}
+		// The air closing behind it, falling in pitch as it goes away.
+		double phase = 0.0;
+		Filter band;
+		const double top = supersonic ? 3600.0 : 2300.0, passes = supersonic ? 0.012 : 0.070;
+		for (size_t i = 0; i < wave.size(); ++i)
+		{
+			const double t = static_cast<double>(i) / Rate, gone = std::max(t - passes, 0.0);
+			const double loud = t < passes ? t / passes : std::exp(-gone / 0.055);
+			const double hz = top * (0.42 + 0.58 / (1.0 + gone * 28.0));
+			phase += 2.0 * Pi * hz * 0.5 / Rate;
+			wave[i] += (supersonic ? 0.16 : 0.9) * loud * (band.Band(rng.Range(-1, 1), hz, 0.35) + 0.08 * std::sin(phase));
+		}
+		return Finish(wave, supersonic ? 0.85 : 0.4, 150.0);
+	}
+
+	/** A deformed bullet tumbling away from a glancing hit. */
+	static Clip Ricochet(uint64_t seed)
+	{
+		Random rng(seed);
+		std::vector<double> wave = Silence(0.75);
+		AddNoise(wave, 0.001, 0.0002, 0.004, 1200, 9000, 0.9, rng);
+		const double top = rng.Range(2300, 3300), spin = rng.Range(38, 70);
+		double phase = 0.0;
+		Filter band;
+		for (size_t i = 0; i < wave.size(); ++i)
+		{
+			const double t = static_cast<double>(i) / Rate, hz = top * (0.36 + 0.64 * std::exp(-t * 4.2));
+			phase += 2.0 * Pi * hz * (1.0 + 0.018 * std::sin(2.0 * Pi * spin * t)) / Rate;
+			const double loud = std::min(t * 60.0, 1.0) * std::exp(-t * 6.5) * (0.72 + 0.28 * std::sin(2.0 * Pi * spin * t));
+			wave[i] += loud * (0.26 * std::sin(phase) + 0.07 * std::sin(2.0 * phase) + 0.6 * band.Band(rng.Range(-1, 1), hz, 0.18));
+		}
+		return Finish(wave, 0.55, 150.0);
+	}
+
+	/** Air through an open mouth. Effort from 0 to 1 makes it shorter, brighter and rougher. */
+	static Clip Breath(bool in, double effort, uint64_t seed)
+	{
+		Random rng(seed * 53 + (in ? 1 : 0));
+		const double seconds = Lerp(in ? 0.85 : 1.0, in ? 0.38 : 0.46, effort) * rng.Range(0.95, 1.05);
+		std::vector<double> wave = Silence(seconds + 0.06);
+		Filter mouth, throat;
+		double rough = 0.0;
+		for (size_t i = 0; i < wave.size(); ++i)
+		{
+			const double u = std::min(static_cast<double>(i) / Rate / seconds, 1.0);
+			// In: swells and stops. Out: pushed, then it runs dry.
+			const double loud = in ? std::pow(std::sin(Pi * std::pow(u, 1.35)), 1.3) : std::pow(std::sin(Pi * std::pow(u, 0.55)), 1.5);
+			const double air = rng.Range(-1, 1);
+			rough += (rng.Range(-1, 1) - rough) * 0.004;
+			const double flutter = 1.0 + 5.0 * effort * rough;
+			wave[i] = loud * flutter * (mouth.Band(air, (in ? 1500.0 : 1050.0) + 260.0 * effort + (in ? 500.0 : -250.0) * u, 0.55)
+				+ 0.7 * throat.Band(air, in ? 620.0 : 480.0, 0.5));
+		}
+		return Finish(wave, Lerp(0.35, 0.7, effort), 160.0);
+	}
+
+	/** One beat, heard from inside: two valves close. */
+	static Clip Heartbeat()
+	{
+		Random rng(11);
+		std::vector<double> wave = Silence(0.52);
+		AddThump(wave, 0.004, 82, 52, 0.020, 0.040, 1.0);
+		AddNoise(wave, 0.004, 0.010, 0.030, 60, 190, 0.5, rng);
+		AddThump(wave, 0.27, 98, 66, 0.015, 0.028, 0.62);
+		AddNoise(wave, 0.27, 0.008, 0.022, 70, 230, 0.35, rng);
+		return Finish(wave, 0.7, 30.0);
 	}
 
 	/** A man shouting through walls: a voice, but no words anybody could make out. */
@@ -232,6 +727,136 @@ public:
 		});
 	}
 
+	/** A siren streets away whose battery is giving up. */
+	static Clip Siren(uint64_t seed)
+	{
+		Random rng(seed);
+		constexpr double seconds = 15.0;
+		const double period = rng.Range(3.6, 5.2), dies = rng.Range(8.5, 10.5);
+		double phase = 0.0, sweep = 0.0, wind = 0.0;
+		std::vector<double> wave = Sample(seconds, [&](double t)
+		{
+			const double power = 1.0 - 0.72 * Ramp(t, dies, seconds - 0.4);
+			sweep += power / period / Rate;
+			phase += 2.0 * Pi * (560.0 + 390.0 * (0.5 - 0.5 * std::cos(2.0 * Pi * sweep))) * (0.45 + 0.55 * power) / Rate;
+			wind += (rng.Range(-1, 1) - wind) * 0.0002; // the air between carries it now better, now worse
+			const double loud = std::min(t * 0.5, 1.0) * power * Clamp(1.0 + 45.0 * wind, 0.35, 1.5);
+			return loud * (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
+		});
+		Stairwell(wave, 1.8, 0.35);
+		return Finish(wave, 0.5, 200.0);
+	}
+
+	/** A parked car that will not stop complaining, and then does. */
+	static Clip CarAlarm(uint64_t seed)
+	{
+		Random rng(seed);
+		const double low = rng.Range(780, 860), beat = 0.42;
+		const int beeps = 16 + rng.Index(5);
+		double phase = 0.0;
+		std::vector<double> wave = Sample(beeps * beat + 0.7, [&](double t)
+		{
+			const int n = static_cast<int>(t / beat);
+			const double in = t - n * beat, weak = 1.0 - 0.5 * Ramp(static_cast<double>(n), beeps - 6.0, static_cast<double>(beeps));
+			phase += 2.0 * Pi * low * (n % 2 ? 1.26 : 1.0) * (0.86 + 0.14 * weak) / Rate;
+			const double loud = n < beeps ? weak * std::min(in * 200.0, 1.0) * Clamp((0.24 - in) * 120.0, 0.0, 1.0) : 0.0;
+			return loud * (std::sin(phase) + 0.33 * std::sin(3.0 * phase) + 0.12 * std::sin(5.0 * phase));
+		});
+		Stairwell(wave, 1.4, 0.30);
+		return Finish(wave, 0.5, 200.0);
+	}
+
+	/** Steel under load that sticks and slips. */
+	static Clip Creak(uint64_t seed)
+	{
+		Random rng(seed);
+		std::vector<double> wave = Silence(3.0);
+		double at = 0.05;
+		for (int n = 0, count = 1 + rng.Index(3); n < count && at < 1.9; ++n)
+		{
+			const double length = rng.Range(0.35, 1.0);
+			AddCreak(wave, at, length, rng.Range(16, 42), rng.Range(170, 420), rng.Range(0.6, 1.0), rng);
+			at += length + rng.Range(0.1, 0.5);
+		}
+		Stairwell(wave, 1.8, 0.4);
+		return Finish(wave, 0.55, 60.0);
+	}
+
+	/** Plaster and stones that come loose somewhere. */
+	static Clip Debris(uint64_t seed)
+	{
+		Random rng(seed);
+		std::vector<double> wave = Silence(2.6);
+		for (int n = 0; n < 46; ++n)
+		{
+			const double at = 0.02 + 1.9 * rng.Unit() * rng.Unit(), size = rng.Range(0.25, 1.0);
+			AddNoise(wave, at, 0.0006, 0.004 + 0.010 * size, 260 / size, 1500 / size, 0.5 * size * size, rng);
+			AddMode(wave, at, rng.Range(420, 900) / size, 0.007, 0.25 * size);
+		}
+		AddNoise(wave, 0.05, 0.25, 0.5, 900, 4000, 0.03, rng);
+		Stairwell(wave, 1.1, 0.3);
+		return Finish(wave, 0.5, 80.0);
+	}
+
+	/** Air drawn past a torn wall high above the street. Joins up with its own start. */
+	static Clip Wind()
+	{
+		Random rng(21);
+		constexpr double seconds = 12.0, seam = 1.5;
+		Filter low, whistle;
+		return Loop(Sample(seconds + seam, [&](double t)
+		{
+			const double turn = 2.0 * Pi * t / seconds; // whole turns only, so the gusts meet at the seam
+			const double gust = 0.55 + 0.25 * std::sin(turn + 0.6) + 0.20 * std::sin(3.0 * turn);
+			const double air = rng.Range(-1, 1);
+			return gust * low.Band(air, 170.0 + 260.0 * gust, 0.9) + 0.10 * gust * gust * whistle.Band(air, 620.0 + 380.0 * gust, 0.10);
+		}), seam, 0.5, 45.0);
+	}
+
+	static Clip FireLoop()
+	{
+		Random rng(22);
+		constexpr double seconds = 8.0, seam = 0.8;
+		Filter roar;
+		double breath = 0.0;
+		std::vector<double> wave = Sample(seconds + seam, [&](double)
+		{
+			breath += (rng.Range(-1, 1) - breath) * 0.0008;
+			return (0.5 + 9.0 * std::fabs(breath)) * roar.Band(rng.Range(-1, 1), 190.0, 1.1) * 0.55;
+		});
+		for (double at = 0.05; at < seconds + seam - 0.1; at += -std::log(1.0 - 0.999 * rng.Unit()) * 0.075)
+		{
+			// Mostly ticks, now and then a knot bursts.
+			const double size = std::pow(rng.Unit(), 5.0);
+			AddNoise(wave, at, 0.0002, 0.0012 + 0.006 * size, 900 - 600 * size, 8000 - 3500 * size, 0.10 + 1.1 * size, rng);
+		}
+		return Loop(std::move(wave), seam, 0.6, 50.0);
+	}
+
+	/** An old tube and its ballast: twice the mains and what rattles along with it. */
+	static Clip Hum()
+	{
+		return Render(2.0, 0.4, [](double t)
+		{
+			double v = 0.0;
+			static constexpr double Parts[] = {1.0, 0.5, 0.36, 0.22, 0.20, 0.12, 0.10, 0.08};
+			for (int n = 0; n < 8; ++n)
+			{
+				v += Parts[n] * std::sin(2.0 * Pi * 100.0 * (n + 1) * t + n * n);
+			}
+			return v * (1.0 + 0.10 * std::sin(2.0 * Pi * 1.5 * t));
+		});
+	}
+
+	/** The ringing that a shot in a small room leaves behind. Joins up with its own start. */
+	static Clip Tinnitus()
+	{
+		return Render(2.0, 0.3, [](double t)
+		{
+			return (std::sin(2.0 * Pi * 5210.0 * t) + 0.6 * std::sin(2.0 * Pi * 6127.0 * t)) * (1.0 + 0.2 * std::sin(2.0 * Pi * 1.5 * t));
+		});
+	}
+
 private:
 	/** Evaluates wave(t) at every sample. */
 	template <typename Wave>
@@ -243,6 +868,146 @@ private:
 			raw[i] = wave(static_cast<double>(i) / Rate);
 		}
 		return raw;
+	}
+
+	/** Low and band pass in one, steady while its frequency moves. */
+	struct Filter
+	{
+		double S1 = 0.0, S2 = 0.0, LastHz = -1.0, G = 0.0;
+
+		/** The band around hz. Width 1 is about an octave and a half, 0.1 a whistle. Its middle passes unchanged. */
+		double Band(double in, double hz, double width)
+		{
+			if (std::fabs(hz - LastHz) > 0.002 * hz)
+			{
+				LastHz = hz;
+				G = std::tan(Pi * std::min(hz, Rate * 0.45) / Rate);
+			}
+			const double k = width, high = (in - (G + k) * S1 - S2) / (1.0 + G * (G + k));
+			const double band = G * high + S1;
+			S1 = band + G * high;
+			const double low = G * band + S2;
+			S2 = low + G * band;
+			return k * band;
+		}
+	};
+
+	static std::vector<double> Silence(double seconds) { return std::vector<double>(static_cast<size_t>(seconds * Rate), 0.0); }
+
+	/** A burst of noise between two tones: up within the attack, then down to 1/e within each fall. */
+	static void AddNoise(std::vector<double>& wave, double at, double attack, double fall, double lowHz, double highHz, double gain, Random& rng)
+	{
+		const size_t start = static_cast<size_t>(at * Rate);
+		const double top = std::min(highHz, 0.45 * Rate);
+		const double a = 1.0 - std::exp(-2.0 * Pi * top / Rate), b = 1.0 - std::exp(-2.0 * Pi * lowHz / Rate);
+		// A narrow band holds less of the noise, so it is made up for: the gain means about the same everywhere.
+		const double level = 1.6 * gain / std::sqrt(std::max(top - lowHz, 50.0) / (0.5 * Rate));
+		const double rise = 1.0 / std::max(attack * Rate, 1.0), keep = std::exp(-1.0 / (fall * Rate));
+		double x = 0.0, y = 0.0, z = 0.0, up = 0.0, loud = 1.0;
+		for (size_t i = start; i < wave.size() && loud > 1e-4; ++i)
+		{
+			x += (rng.Range(-1, 1) - x) * a;
+			y += (x - y) * a;
+			z += (y - z) * b;
+			if (up < 1.0)
+			{
+				up = std::min(up + rise, 1.0);
+			}
+			else
+			{
+				loud *= keep;
+			}
+			wave[i] += level * up * loud * (y - z);
+		}
+	}
+
+	/** One tone of something that was struck. */
+	static void AddMode(std::vector<double>& wave, double at, double hz, double fall, double gain)
+	{
+		if (hz > 0.46 * Rate)
+		{
+			return;
+		}
+		const double turn = 2.0 * Pi * hz / Rate, keep = std::exp(-1.0 / (fall * Rate));
+		const double b = 2.0 * keep * std::cos(turn), c = keep * keep;
+		const size_t start = static_cast<size_t>(at * Rate), end = std::min(wave.size(), start + static_cast<size_t>(9.0 * fall * Rate) + 1);
+		double last = 0.0, now = gain * keep * std::sin(turn);
+		for (size_t i = start; i < end; ++i)
+		{
+			wave[i] += last;
+			const double next = b * now - c * last;
+			last = now;
+			now = next;
+		}
+	}
+
+	/** A tone that drops while it fades: a weight on a floor, a blast in the chest. */
+	static void AddThump(std::vector<double>& wave, double at, double fromHz, double toHz, double drop, double fall, double gain)
+	{
+		const double keep = std::exp(-1.0 / (fall * Rate)), settle = std::exp(-1.0 / (drop * Rate));
+		double loud = gain, extra = fromHz - toHz, phase = 0.0;
+		for (size_t i = static_cast<size_t>(at * Rate); i < wave.size() && loud > 1e-4 * gain; ++i)
+		{
+			wave[i] += loud * std::sin(phase);
+			phase += 2.0 * Pi * (toHz + extra) / Rate;
+			extra *= settle;
+			loud *= keep;
+		}
+	}
+
+	/** The pressure of an explosion: there at once, below normal soon after, then back. */
+	static void AddBlast(std::vector<double>& wave, double at, double positive, double gain)
+	{
+		const size_t start = static_cast<size_t>(at * Rate), end = std::min(wave.size(), start + static_cast<size_t>(9.0 * positive * Rate));
+		for (size_t i = start; i < end; ++i)
+		{
+			const double u = static_cast<double>(i - start) / Rate / positive;
+			wave[i] += gain * (1.0 - u) * std::exp(-u);
+		}
+	}
+
+	/** Metal or plastic meeting metal. */
+	static void AddKnock(std::vector<double>& wave, double at, double hz, double gain, Random& rng)
+	{
+		for (const double part : {1.0, 1.59, 2.71, 4.13})
+		{
+			AddMode(wave, at, hz * part * rng.Range(0.96, 1.04), 0.011 / std::sqrt(part), 0.55 * gain / part);
+		}
+		AddNoise(wave, at, 0.0002, 0.0022, hz, 9500, 0.8 * gain, rng);
+	}
+
+	/** Two parts under load that stick and slip: a train of small knocks on a body with its own tones. */
+	static void AddCreak(std::vector<double>& wave, double at, double seconds, double slipsHz, double bodyHz, double gain, Random& rng)
+	{
+		for (double t = 0.0; t < seconds;)
+		{
+			const double u = t / seconds, loud = gain * std::sin(Pi * u) * rng.Range(0.6, 1.0);
+			for (const double part : {1.0, 1.83, 3.1, 4.7})
+			{
+				AddMode(wave, at + t, bodyHz * part * (1.0 + 0.10 * u), 0.022 / std::sqrt(part), 0.4 * loud / part);
+			}
+			t += rng.Range(0.8, 1.25) / (slipsHz * (0.7 + 0.8 * std::sin(Pi * u)));
+		}
+	}
+
+	/** Fades the surplus at the end into the start, so that the clip can follow itself without a seam. */
+	static Clip Loop(std::vector<double> wave, double seam, double level, double lowestHz)
+	{
+		const double follow = 1.0 - std::exp(-2.0 * Pi * lowestHz / Rate);
+		double low = 0.0;
+		for (double& v : wave)
+		{
+			low += (v - low) * follow;
+			v -= low;
+		}
+		const size_t lap = static_cast<size_t>(seam * Rate), length = wave.size() - lap;
+		for (size_t i = 0; i < lap; ++i)
+		{
+			const double u = 0.5 * Pi * static_cast<double>(i) / static_cast<double>(lap);
+			wave[i] = wave[i] * std::sin(u) + wave[length + i] * std::cos(u);
+		}
+		wave.resize(length);
+		return Scale(wave, level);
 	}
 
 	/** Scales the wave so that its highest point reaches the level. */
@@ -325,6 +1090,88 @@ private:
 		{
 			wave[i] += wet * echo[i];
 		}
+	}
+};
+
+/** Every sound of the game. Plan hands out the work, which may be done in any order and side by side. */
+struct SoundBank
+{
+	static constexpr int Guns = static_cast<int>(WeaponId::Count), Stages = static_cast<int>(GunStage::Count), Rooms = static_cast<int>(RoomKind::Count);
+	static constexpr int Grounds = static_cast<int>(StepGround::Count), Gaits = static_cast<int>(StepGait::Count), Impacts = static_cast<int>(ImpactKind::Count);
+	static constexpr int StepKinds = 5, ShotKinds = 3, TailKinds = 2, ImpactKinds = 3, BreathKinds = 2, Efforts = 3;
+	using Clips = std::vector<Synth::Clip>;
+
+	Clips Shots[Guns], DistantShots[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
+	Clips Steps[Grounds][Gaits], ShotTails[Rooms], StepTails[Rooms], Hits[Impacts];
+	Clips Cracks, Whizzes, Ricochets, Shouts, Groans, Creaks, Debris, Sirens, Alarms;
+	Clips Breaths[2][Efforts]; // in, out
+	Synth::Clip Thud, Ringing, Music, Heart, Wind, Fire, Hum, Tinnitus;
+
+	std::vector<std::function<void()>> Plan()
+	{
+		std::vector<std::function<void()>> jobs;
+		const auto one = [&jobs](Synth::Clip& to, auto make) { jobs.push_back([&to, make] { to = make(); }); };
+		const auto fill = [&one](Clips& to, int count, auto make)
+		{
+			to.resize(static_cast<size_t>(count)); // now, or the jobs would write to clips that have moved
+			for (int n = 0; n < count; ++n)
+			{
+				one(to[static_cast<size_t>(n)], [make, n] { return make(static_cast<uint64_t>(n) + 1); });
+			}
+		};
+		one(Music, [] { return Synth::PartyMusic(); }); // the longest first, or everybody waits for it at the end
+		fill(Sirens, 2, [](uint64_t seed) { return Synth::Siren(seed); });
+		one(Wind, [] { return Synth::Wind(); });
+		one(Ringing, [] { return Synth::Ringing(); });
+		fill(Alarms, 2, [](uint64_t seed) { return Synth::CarAlarm(seed); });
+		one(Fire, [] { return Synth::FireLoop(); });
+		fill(Groans, 2, [](uint64_t seed) { return Synth::Groan(seed); });
+		fill(Shouts, 6, [](uint64_t seed) { return Synth::Shout(seed); });
+		fill(Creaks, 4, [](uint64_t seed) { return Synth::Creak(seed); });
+		fill(Debris, 3, [](uint64_t seed) { return Synth::Debris(seed); });
+		one(Thud, [] { return Synth::Thud(1); });
+		one(Hum, [] { return Synth::Hum(); });
+		one(Tinnitus, [] { return Synth::Tinnitus(); });
+		one(Heart, [] { return Synth::Heartbeat(); });
+		for (int n = 0; n < Guns; ++n)
+		{
+			const WeaponId id = static_cast<WeaponId>(n);
+			const Cartridge& round = GetWeapon(id).Round;
+			const double joules = 0.5 * round.MassKg * round.Projectiles * round.MuzzleVelocity * round.MuzzleVelocity;
+			fill(DistantShots[n], 1, [joules, id](uint64_t) { return Synth::DistantShot(joules, static_cast<uint64_t>(id) + 1); });
+			fill(Shots[n], ShotKinds, [id](uint64_t seed) { return Synth::Shot(VoiceOf(id), seed); });
+			fill(Cases[n], 3, [id](uint64_t seed) { return Synth::CaseDrop(id, seed); });
+			fill(Handling[n], Stages, [id](uint64_t seed) { return Synth::Handling(id, static_cast<GunStage>(seed - 1), 1); });
+		}
+		for (int n = 0; n < Rooms; ++n)
+		{
+			fill(ShotTails[n], TailKinds, [n](uint64_t seed) { return Synth::Tail(static_cast<RoomKind>(n), seed); });
+			fill(StepTails[n], TailKinds, [n](uint64_t seed) { return Synth::Tail(static_cast<RoomKind>(n), seed, true); });
+		}
+		for (int ground = 0; ground < Grounds; ++ground)
+		{
+			for (int gait = 0; gait < Gaits; ++gait)
+			{
+				fill(Steps[ground][gait], StepKinds, [ground, gait](uint64_t seed)
+				{
+					return Synth::Footstep(static_cast<StepGround>(ground), static_cast<StepGait>(gait), seed);
+				});
+			}
+		}
+		for (int n = 0; n < Impacts; ++n)
+		{
+			fill(Hits[n], ImpactKinds, [n](uint64_t seed) { return Synth::Impact(static_cast<ImpactKind>(n), seed); });
+		}
+		fill(Cracks, 3, [](uint64_t seed) { return Synth::Pass(true, seed); });
+		fill(Whizzes, 3, [](uint64_t seed) { return Synth::Pass(false, seed); });
+		fill(Ricochets, 3, [](uint64_t seed) { return Synth::Ricochet(seed); });
+		for (int n = 0; n < Efforts; ++n)
+		{
+			const double effort = static_cast<double>(n) / (Efforts - 1);
+			fill(Breaths[0][n], BreathKinds, [effort](uint64_t seed) { return Synth::Breath(true, effort, seed); });
+			fill(Breaths[1][n], BreathKinds, [effort](uint64_t seed) { return Synth::Breath(false, effort, seed); });
+		}
+		return jobs;
 	}
 };
 }
