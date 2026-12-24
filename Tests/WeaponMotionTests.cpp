@@ -265,9 +265,9 @@ void CheckReload(WeaponId id, int left, double dt, double handling)
 		closed = closed || pose.Grip != LeftGrip::Hold;
 		if (id != WeaponId::M870 && pose.Grip == LeftGrip::Magazine && Length(magazine.Origin) > 3.0 && Length(magazine.Origin) < 24.0)
 		{
-			// A magazine on its way is in the hand.
+			// A magazine on its way is in the hand. A pistol's slips a little as the hand opens to push from below.
 			const Vec3 palm = pose.Left.At.Point({0, 0, 0});
-			together = together && Length(palm - magazine.Point(WorksOf(id).MagazineGrip)) < 1.0;
+			together = together && Length(palm - magazine.Point(WorksOf(id).MagazineGrip)) < (id == WeaponId::Glock17 ? 2.0 : 1.0);
 		}
 	}
 	EXPECT(upright && together && hidden && closed);
@@ -285,6 +285,82 @@ void CheckReload(WeaponId id, int left, double dt, double handling)
 	EXPECT(Off(s.Motion.Pose().Left.At, HoldOf(id, true).At) < .05);
 	EXPECT(s.Motion.Pose().Seen[Of(GunPart::Magazine)] == (id != WeaponId::M870));
 	EXPECT(Off(s.Motion.Pose().Parts[Of(GunPart::Magazine)], {}) < 1e-6 && Off(s.Motion.Pose().Parts[Of(GunPart::Bolt)], {}) < 1e-6);
+}
+
+/** Whether a point of the gun can be seen at the default field of view, 90 degrees across a 16:9 picture. */
+bool InPicture(const Vec3& inView)
+{
+	return inView.x > 10.0 && std::fabs(inView.y) < inView.x && std::fabs(inView.z) < inView.x * 9.0 / 16.0;
+}
+
+/** A stranger has to see what is done: the well, the old magazine leaving it and the new one coming, for long enough. */
+void TestReloadIsSeen()
+{
+	for (const WeaponId id : AllGuns)
+	{
+		for (const int left : {0, 3})
+		{
+			Shooter s(id);
+			s.Empty(left);
+			s.Gun.StartReload();
+			const bool shells = id == WeaponId::M870;
+			const Vec3 middle = shells ? Vec3{4, 0, 0} : WorksOf(id).MagazineGrip;
+			double well = 0.0, old = 0.0, fresh = 0.0, seconds = 0.0;
+			bool changed = false;
+			double before = 0.0;
+			while (s.Gun.Reloading())
+			{
+				s.Step(1.0 / 240);
+				seconds += 1.0 / 240;
+				const GunPose& pose = s.Motion.Pose();
+				const ShapeFrame& magazine = pose.Parts[Of(GunPart::Magazine)];
+				const double off = Length(magazine.Origin);
+				// The old one goes away, then one comes from somewhere else.
+				changed = changed || off < before - .02;
+				before = off;
+				const bool seen = pose.Seen[Of(GunPart::Magazine)] && off > 2.0 && InPicture(pose.Gun.Point(magazine.Point(middle)));
+				(changed || shells ? fresh : old) += seen ? 1.0 / 240 : 0.0;
+				well += InPicture(pose.Gun.Point(shells ? Vec3{6, 0, -4} : Vec3{8, 0, -4})) ? 1.0 / 240 : 0.0;
+			}
+			EXPECT(well > .7 * seconds);
+			EXPECT(shells || old > .11);
+			EXPECT(fresh > .13);
+		}
+	}
+}
+
+/** Broken off at any moment, and taken up again at the bolt, neither gun nor hand jumps. */
+void TestCancel()
+{
+	for (const WeaponId id : AllGuns)
+	{
+		for (const int left : {0, 3})
+		{
+			for (double share = .1; share < .95; share += .1)
+			{
+				Shooter s(id);
+				s.Empty(left);
+				s.Gun.StartReload();
+				s.Run(share * GetWeapon(id).ReloadSeconds, 1.0 / 240);
+				s.Gun.CancelReload();
+				Vec3 wrist = s.Wrist(), gun = s.Motion.Pose().Gun.Origin;
+				double hand = 0.0, body = 0.0;
+				for (int i = 0; i < 240; ++i)
+				{
+					if (i == 60)
+					{
+						s.Gun.StartReload();
+					}
+					s.Step(1.0 / 240);
+					hand = std::max(hand, Length(s.Wrist() - wrist) * 240);
+					body = std::max(body, Length(s.Motion.Pose().Gun.Origin - gun) * 240);
+					wrist = s.Wrist();
+					gun = s.Motion.Pose().Gun.Origin;
+				}
+				EXPECT(hand < 1000.0 && body < 300.0);
+			}
+		}
+	}
 }
 
 void TestReload()
@@ -433,6 +509,8 @@ int main()
 	TestAtRest();
 	TestFire();
 	TestReload();
+	TestReloadIsSeen();
+	TestCancel();
 	TestSwap();
 	TestWalls();
 	TestInertia();
