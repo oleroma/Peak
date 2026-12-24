@@ -140,12 +140,16 @@ void APeakOpening::Advance(APeakCharacter& Player, double DeltaSeconds)
 	}
 	LastPlayer = &Player;
 	AimLamp();
-	if (Stage == EStage::Over || !Player.IsActive())
+	if (!Player.IsActive())
 	{
 		return; // the clock waits too, or what should happen meanwhile would be missed
 	}
 	const double Before = Clock;
 	Clock += DeltaSeconds;
+	if (Stage == EStage::Over)
+	{
+		return; // the clock goes on: the next enemies wait for it
+	}
 
 	// Whoever fired, everybody in the tower heard it.
 	const bool bGuardShot = IsValid(Guard) && Guard->Weapon().Ammo() < GuardRounds;
