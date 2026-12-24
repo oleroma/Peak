@@ -22,7 +22,7 @@ public:
 	FPeakDsuClient(const FString& InHost, int32 InPort);
 	virtual ~FPeakDsuClient() override;
 
-	/** Motion arrived within the last half second. */
+	/** The followed phone sent something within the last half second. */
 	bool IsStreaming() const;
 	/** A server answers, whether or not a phone is connected to it. */
 	bool IsServerFound() const;
@@ -45,7 +45,7 @@ private:
 	FSocket* Socket = nullptr;
 	FRunnableThread* Thread = nullptr;
 	std::atomic<bool> bStopping{false};
-	std::atomic<double> LastMotion{-1.0e9};
+	std::atomic<double> LastPacket{-1.0e9};
 	std::atomic<double> LastReply{-1.0e9};
 	FCriticalSection Lock;
 	TArray<PeakCore::MotionSample> Samples;

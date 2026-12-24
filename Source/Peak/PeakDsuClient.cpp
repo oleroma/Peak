@@ -51,7 +51,7 @@ FPeakDsuClient::~FPeakDsuClient()
 
 bool FPeakDsuClient::IsStreaming() const
 {
-	return FPlatformTime::Seconds() - LastMotion.load() < DsuFreshSeconds;
+	return FPlatformTime::Seconds() - LastPacket.load() < DsuFreshSeconds;
 }
 
 bool FPeakDsuClient::IsServerFound() const
@@ -118,6 +118,11 @@ uint32 FPeakDsuClient::Run()
 	while (!bStopping)
 	{
 		const double Now = FPlatformTime::Seconds();
+		if (Now - LastPacket.load() > DsuReleaseSeconds && !SamePadInput(LastPad, PadState()))
+		{
+			LastPad = PadState(); // the phone is gone: nobody holds these buttons any more
+			PushPad(LastPad);
+		}
 		if (Now >= NextRequest)
 		{
 			NextRequest = Now + 1.0;
@@ -157,16 +162,19 @@ uint32 FPeakDsuClient::Run()
 		{
 			continue;
 		}
-		const bool bAnew = !IsStreaming(); // the game let go of everything when the stream stopped
 		if (Motion.Feed(Packet, Arrived, Sample))
 		{
 			Push(Sample);
-			LastMotion = Arrived;
 		}
-		if (Motion.Follows(Packet) && (bAnew || !SamePadInput(Packet.Pad, LastPad)))
+		if (Motion.Follows(Packet))
 		{
-			LastPad = Packet.Pad;
-			PushPad(LastPad);
+			// A phone lying still repeats its last motion, which adds no sample but shows that it is there.
+			LastPacket = Arrived;
+			if (!SamePadInput(Packet.Pad, LastPad))
+			{
+				LastPad = Packet.Pad;
+				PushPad(LastPad);
+			}
 		}
 	}
 	return 0;

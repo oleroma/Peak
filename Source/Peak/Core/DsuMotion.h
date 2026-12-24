@@ -26,6 +26,8 @@ constexpr size_t DsuMaxRequestSize = 28;
 constexpr int DsuSlots = 4;
 /** After this long without motion the stream counts as gone and another source may take over. */
 constexpr double DsuFreshSeconds = 0.5;
+/** Buttons are let go sooner. A server that sends them repeats its state far more often than this. */
+constexpr double DsuReleaseSeconds = 0.25;
 
 enum class DsuMessage : uint32_t { None = 0, Version = 0x100000, Ports = 0x100001, Data = 0x100002 };
 
