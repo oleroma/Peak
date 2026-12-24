@@ -77,6 +77,8 @@ enum class PropKind : uint8_t
 	SedanDoor, HatchDoor, OffroadDoor, SedanDoorRight, HatchDoorRight, OffroadDoorRight, CarDoorRight,
 	// What hangs on walls: flat, never to be bumped into. WallSwitch stays the first of them.
 	WallSwitch, WallSocket, Thermostat, Landscape, Portrait, Abstract, WallMirror, CoatRack, Whiteboard, NoticeBoard, WallClock, HoseCabinet, WallSign, DoorPlate, WallPanel, WallCrack, Seaside,
+	// More pictures, so that no room has the same one twice: two of 70 by 50, three of 70 by 100, three of 30 by 40
+	Bridge, Plains, Arches, Blocks, Stem, Couple, Dog, Cottage,
 	Count
 };
 
@@ -101,8 +103,10 @@ inline double PropSight(PropKind kind)
 	case PropKind::WallSwitch: case PropKind::WallSocket: case PropKind::Thermostat: case PropKind::DoorPlate:
 		return 1100;
 	case PropKind::Portrait: case PropKind::WallClock: case PropKind::CoatRack: case PropKind::WallSign: case PropKind::WallCrack: case PropKind::WallMirror:
+	case PropKind::Couple: case PropKind::Dog: case PropKind::Cottage:
 		return 1700;
 	case PropKind::Landscape: case PropKind::Seaside: case PropKind::Abstract: case PropKind::Whiteboard: case PropKind::NoticeBoard: case PropKind::HoseCabinet: case PropKind::WallPanel:
+	case PropKind::Bridge: case PropKind::Plains: case PropKind::Arches: case PropKind::Blocks: case PropKind::Stem:
 		return 2200;
 	case PropKind::Rod: case PropKind::Bulb:
 		return 4000;
@@ -118,6 +122,21 @@ inline bool PropShadow(PropKind kind)
 {
 	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry
 		|| kind == PropKind::BusBody || kind == PropKind::VanBody || kind == PropKind::LorryCab;
+}
+
+/** Pictures that fill the same frame and can hang in each other's place. Empty for anything else. */
+inline std::vector<PropKind> PicturesLike(PropKind kind)
+{
+	static const std::vector<PropKind> Sizes[] = {{PropKind::Landscape, PropKind::Seaside, PropKind::Bridge, PropKind::Plains},
+		{PropKind::Abstract, PropKind::Arches, PropKind::Blocks, PropKind::Stem}, {PropKind::Portrait, PropKind::Couple, PropKind::Dog, PropKind::Cottage}};
+	for (const auto& size : Sizes)
+	{
+		if (std::find(size.begin(), size.end(), kind) != size.end())
+		{
+			return size;
+		}
+	}
+	return {};
 }
 
 namespace PropShapes
@@ -3503,6 +3522,178 @@ inline void Abstract(Maker& m)
 	}
 }
 
+/** 70 by 50: a hanging bridge over a wide river at dusk. */
+inline void Bridge(Maker& m)
+{
+	PictureFrame(m, 35, 25, 2.2, 2.4);
+	m.Box(PropFinish::Dish, {-33, 0, -23}, {33, 0.9, 23}, 0);
+	Print(m, PropFinish::Wood, {{-29, -7}, {29, -7}, {29, 19}, {-29, 19}}, 1.05);
+	Print(m, PropFinish::Paper, {{-29, -7}, {29, -7}, {29, 1}, {-29, 3}}, 1.17);
+	Print(m, PropFinish::Steel, {{-29, -19}, {29, -19}, {29, -7}, {-29, -7}}, 1.17);
+	Print(m, PropFinish::Cloth, {{-29, -7.4}, {-14, -7.4}, {-18, -4}, {-24, -2.6}, {-29, -3.4}}, 1.29);
+	Print(m, PropFinish::Black, {{-29, -4}, {29, -4}, {29, -2.8}, {-29, -2.8}}, 1.41);
+	const double tower[] = {-13.0, 15.0};
+	for (const double x : tower)
+	{
+		Print(m, PropFinish::Black, {{x - 1.1, -10}, {x + 1.1, -10}, {x + 0.8, 14}, {x - 0.8, 14}}, 1.53);
+	}
+	const auto cable = [&](double x0, double z0, double x1, double z1, double sag)
+	{
+		const int steps = m.Fine ? 10 : 4;
+		Vec3 last{x0, 0, z0};
+		for (int n = 1; n <= steps; ++n)
+		{
+			const double t = static_cast<double>(n) / steps, x = Lerp(x0, x1, t), z = Lerp(z0, z1, t) - 4.0 * sag * t * (1.0 - t);
+			Print(m, PropFinish::Black, {{last.x, last.z - 0.3}, {x, z - 0.3}, {x, z + 0.3}, {last.x, last.z + 0.3}}, 1.45);
+			if (m.Fine && n < steps)
+			{
+				Print(m, PropFinish::Black, {{x - 0.13, -3}, {x + 0.13, -3}, {x + 0.13, z}, {x - 0.13, z}}, 1.45);
+			}
+			last = {x, 0, z};
+		}
+	};
+	cable(-29, -2, tower[0], 13.5, 2.5);
+	cable(tower[0], 13.5, tower[1], 13.5, 14.5);
+	cable(tower[1], 13.5, 29, -2, 2.2);
+}
+
+/** 70 by 50: fields under a low moon, nothing else. */
+inline void Plains(Maker& m)
+{
+	PictureFrame(m, 35, 25, 2.2, 2.4);
+	m.Box(PropFinish::Paper, {-33, 0, -23}, {33, 0.9, 23}, 0);
+	Print(m, PropFinish::Cloth, {{-31, -21}, {31, -21}, {31, 21}, {-31, 21}}, 1.05);
+	Print(m, PropFinish::Dish, Oval(-13, 7, 5.4, 5.4, m.Round(20)), 1.17);
+	Print(m, PropFinish::Steel, {{-31, -5}, {31, -3}, {31, 1.6}, {8, 2.6}, {-31, 0}}, 1.29);
+	Print(m, PropFinish::Wood, {{-31, -21}, {31, -21}, {31, -3}, {-31, -5}}, 1.41);
+	Print(m, PropFinish::Leaf, {{-31, -21}, {12, -21}, {-6, -4.4}, {-31, -5.2}}, 1.53);
+	Print(m, PropFinish::Paper, {{12, -21}, {17, -21}, {-4.6, -4.3}, {-5.4, -4.3}}, 1.64); // the road
+}
+
+/** 70 by 100: arches inside each other. */
+inline void Arches(Maker& m)
+{
+	PictureFrame(m, 35, 50, 1.6, 2.6);
+	m.Box(PropFinish::Paper, {-33.6, 0, -48.6}, {33.6, 0.9, 48.6}, 0);
+	static constexpr PropFinish Colours[] = {PropFinish::Cloth, PropFinish::Dish, PropFinish::Wood, PropFinish::Dish, PropFinish::Rust};
+	double wide = 24;
+	for (int n = 0; n < 5; ++n)
+	{
+		Outline arch{{-wide, -34}, {wide, -34}};
+		const int around = m.Round(18);
+		for (int i = 0; i <= around; ++i)
+		{
+			const double a = Pi * i / around;
+			arch.push_back({wide * std::cos(a), 8 + wide * std::sin(a)});
+		}
+		Print(m, Colours[n], arch, 1.05 + n * 0.12);
+		wide -= n % 2 ? 1.6 : 6.4;
+	}
+}
+
+/** 70 by 100: two soft fields of colour and a narrow one between them. */
+inline void Blocks(Maker& m)
+{
+	PictureFrame(m, 35, 50, 1.6, 2.6);
+	m.Box(PropFinish::Rust, {-33.6, 0, -48.6}, {33.6, 0.9, 48.6}, 0);
+	const auto field = [&](PropFinish finish, double z0, double z1, double layer)
+	{
+		Print(m, finish, {{-28, z0 + 0.8}, {-10, z0}, {27.4, z0 + 0.5}, {28.2, z1 - 1}, {6, z1}, {-28.6, z1 - 0.6}}, layer);
+	};
+	field(PropFinish::Black, 6, 43, 1.05);
+	field(PropFinish::Wood, -3, 2.4, 1.05);
+	field(PropFinish::DarkWood, -43, -7, 1.05);
+}
+
+/** 70 by 100: one branch with its leaves, pressed and drawn. */
+inline void Stem(Maker& m)
+{
+	PictureFrame(m, 35, 50, 1.6, 2.6);
+	m.Box(PropFinish::Dish, {-33.6, 0, -48.6}, {33.6, 0.9, 48.6}, 0);
+	const auto bend = [](double z) { return 5.0 * std::sin((z + 40.0) * 0.035) - 3.0; };
+	const int steps = m.Fine ? 8 : 3;
+	for (int n = 0; n < steps; ++n)
+	{
+		const double z0 = Lerp(-40, 36, static_cast<double>(n) / steps), z1 = Lerp(-40, 36, (n + 1.0) / steps);
+		Print(m, PropFinish::Leaf, {{bend(z0) - 0.5, z0}, {bend(z0) + 0.5, z0}, {bend(z1) + 0.4, z1}, {bend(z1) - 0.4, z1}}, 1.05);
+	}
+	for (int n = 0; n < 9; ++n)
+	{
+		const double z = -24.0 + n * 7.0, side = n % 2 ? 1.0 : -1.0, size = 18.0 - n * 1.1, rise = 0.55 + n * 0.05;
+		const double c = std::cos(rise) * side, s = std::sin(rise), x = bend(z);
+		Outline leaf;
+		for (const auto& q : {std::pair{0.0, 0.0}, {0.3, -0.17}, {0.62, -0.15}, {1.0, 0.0}, {0.62, 0.15}, {0.3, 0.17}})
+		{
+			leaf.push_back({x + size * (q.first * c - q.second * s * side), z + size * (q.first * s + q.second * std::fabs(c))});
+		}
+		if (side < 0)
+		{
+			std::reverse(leaf.begin(), leaf.end());
+		}
+		Print(m, n % 3 == 1 ? PropFinish::Cloth : PropFinish::Leaf, leaf, 1.17 + 0.12 * (n % 2));
+	}
+}
+
+/** 30 by 40: two people seen from behind, on a beach. */
+inline void Couple(Maker& m)
+{
+	PictureFrame(m, 15, 20, 1.3, 1.9);
+	m.Box(PropFinish::Dish, {-13.8, 0, -18.8}, {13.8, 0.8, 18.8}, 0);
+	Print(m, PropFinish::Concrete, {{-10, -2}, {10, -2}, {10, 14}, {-10, 14}}, 0.95);
+	Print(m, PropFinish::Steel, {{-10, -6}, {10, -6}, {10, -1}, {-10, -1}}, 1.05);
+	Print(m, PropFinish::Paper, {{-10, -14}, {10, -14}, {10, -5}, {-10, -6.4}}, 1.15);
+	const auto person = [&](double x, double tall, PropFinish top, PropFinish legs)
+	{
+		const double foot = -10.6;
+		Print(m, legs, {{x - 1.3, foot}, {x + 1.3, foot}, {x + 1.5, foot + tall * 0.5}, {x - 1.5, foot + tall * 0.5}}, 1.25);
+		Print(m, top, {{x - 1.6, foot + tall * 0.46}, {x + 1.6, foot + tall * 0.46}, {x + 2.1, foot + tall * 0.8}, {x + 0.7, foot + tall * 0.86}, {x - 0.7, foot + tall * 0.86}, {x - 2.1, foot + tall * 0.8}}, 1.35);
+		Print(m, PropFinish::Black, Oval(x, foot + tall * 0.93, 1.05, 1.3, m.Round(10)), 1.45);
+	};
+	person(-2.3, 15.5, PropFinish::Cloth, PropFinish::Black);
+	person(2.0, 14.2, PropFinish::Rust, PropFinish::Cloth);
+}
+
+/** 30 by 40: the dog of the house, sitting. */
+inline void Dog(Maker& m)
+{
+	PictureFrame(m, 15, 20, 1.3, 1.9);
+	m.Box(PropFinish::Dish, {-13.8, 0, -18.8}, {13.8, 0.8, 18.8}, 0);
+	Print(m, PropFinish::Leaf, {{-10, -14}, {10, -14}, {10, 14}, {-10, 14}}, 0.95);
+	Print(m, PropFinish::Wood, Oval(0, -8.4, 6.2, 5.4, m.Round(14)), 1.05);
+	Print(m, PropFinish::Wood, {{-4.2, -9}, {4.2, -9}, {3.2, 3}, {-3.2, 3}}, 1.15);
+	Print(m, PropFinish::Dish, {{-1.9, -9}, {1.9, -9}, {1.5, -1}, {-1.5, -1}}, 1.25);
+	Print(m, PropFinish::Wood, Oval(0, 4.6, 4.3, 4.5, m.Round(14)), 1.35);
+	for (const double s : {-1.0, 1.0})
+	{
+		const double a = s < 0 ? 1.0 : 0.0; // the outline runs the same way round on both sides
+		Print(m, PropFinish::DarkWood, {{s * Lerp(2.6, 5.9, a), Lerp(8.6, 1.6, a)}, {s * 4.2, 0.8}, {s * Lerp(5.9, 2.6, a), Lerp(1.6, 8.6, a)}}, 1.45);
+		if (m.Fine)
+		{
+			Print(m, PropFinish::Black, Oval(s * 1.6, 5.6, 0.55, 0.6, 8), 1.45);
+		}
+	}
+	Print(m, PropFinish::Dish, Oval(0, 2.6, 2.1, 1.9, m.Round(12)), 1.45);
+	Print(m, PropFinish::Black, Oval(0, 3.3, 0.9, 0.65, m.Round(8)), 1.55);
+}
+
+/** 30 by 40, lying photograph on a tall sheet: a house in the country. */
+inline void Cottage(Maker& m)
+{
+	PictureFrame(m, 15, 20, 1.3, 1.9);
+	m.Box(PropFinish::Paper, {-13.8, 0, -18.8}, {13.8, 0.8, 18.8}, 0);
+	Print(m, PropFinish::Steel, {{-11, -6}, {11, -6}, {11, 10}, {-11, 10}}, 0.95);
+	Print(m, PropFinish::Leaf, {{-11, -6}, {11, -6}, {11, -2.6}, {3, -1.6}, {-11, -2.8}}, 1.05);
+	Print(m, PropFinish::Leaf, Oval(7.6, 2.2, 3.0, 4.2, m.Round(12)), 1.05);
+	Print(m, PropFinish::Dish, {{-6.4, -3.4}, {4.4, -3.4}, {4.4, 2}, {-6.4, 2}}, 1.15);
+	Print(m, PropFinish::Rust, {{-7.4, 1.8}, {5.4, 1.8}, {3.2, 6}, {-5.2, 6}}, 1.25);
+	Print(m, PropFinish::Rust, {{-4, 5}, {-2.6, 5}, {-2.6, 8}, {-4, 8}}, 1.25);
+	Print(m, PropFinish::Cloth, {{-1.9, -3.4}, {-0.1, -3.4}, {-0.1, 0.4}, {-1.9, 0.4}}, 1.25);
+	for (const double x : {-4.6, 2.2})
+	{
+		Print(m, PropFinish::Black, {{x - 0.9, -1.5}, {x + 0.9, -1.5}, {x + 0.9, 0.5}, {x - 0.9, 0.5}}, 1.25);
+	}
+}
+
 /** 50 by 120, with a bevelled edge. */
 inline void WallMirror(Maker& m)
 {
@@ -3910,6 +4101,14 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::WallPanel: PropShapes::WallPanel(m); break;
 	case PropKind::WallCrack: PropShapes::WallCrack(m); break;
 	case PropKind::Seaside: PropShapes::Seaside(m); break;
+	case PropKind::Bridge: PropShapes::Bridge(m); break;
+	case PropKind::Plains: PropShapes::Plains(m); break;
+	case PropKind::Arches: PropShapes::Arches(m); break;
+	case PropKind::Blocks: PropShapes::Blocks(m); break;
+	case PropKind::Stem: PropShapes::Stem(m); break;
+	case PropKind::Couple: PropShapes::Couple(m); break;
+	case PropKind::Dog: PropShapes::Dog(m); break;
+	case PropKind::Cottage: PropShapes::Cottage(m); break;
 	case PropKind::Count: break;
 	}
 	return m.Mesh.Result();

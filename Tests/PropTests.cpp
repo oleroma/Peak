@@ -301,6 +301,24 @@ void TestWalls(const CityLayout& city)
 	EXPECT(deep == 0);
 	EXPECT(blocked == 0);
 	EXPECT(crossed == 0);
+	// The same picture twice in a room looks like a shop. Whatever hangs within six metres on one storey is another one.
+	int twice = 0, pictures = 0;
+	for (size_t a = 0; a < all.size(); ++a)
+	{
+		const PropPlace& p = *all[a].Place;
+		if (PicturesLike(p.Kind).empty())
+		{
+			continue;
+		}
+		++pictures;
+		for (size_t b = 0; b < a; ++b)
+		{
+			const Vec3 apart = all[b].Place->At.Origin - p.At.Origin;
+			twice += all[b].Place->Kind == p.Kind && std::fabs(apart.z) < 150.0 && Length(apart) < 600.0 && Dot(all[b].Place->At.Y, apart) <= 1.0 && Dot(p.At.Y, apart) >= -1.0 ? 1 : 0;
+		}
+	}
+	std::printf("  %d pictures, %d the same as another in sight of it\n", pictures, twice);
+	EXPECT(twice == 0);
 }
 
 /** What the graphics card gets at the worst spot, before it leaves out what is behind the player. */
