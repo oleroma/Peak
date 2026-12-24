@@ -51,7 +51,7 @@ void Settle(CornerPeek& peek, const PeekInput& in, const World& world, double se
 	for (double t = 0.0; t < seconds; t += 0.01) { peek.Update(in, 0.01, world); }
 }
 
-double EyeY(const CornerPeek& peek, const PeekInput& in) { return LeanPose{in.LeanDeg, in.Posture, peek.HipsCm()}.Eye().y; }
+double EyeY(const PeekInput& in) { return EyeSide(in.LeanDeg, in.Posture); }
 
 void FindsEdges()
 {
@@ -94,7 +94,7 @@ void GunGoesFirst()
 		in.LeanDeg = 10.0 * side;
 		Settle(peek, in, world);
 		EXPECT(peek.Side() == side);
-		const double eye = EyeY(peek, in);
+		const double eye = EyeY(in);
 		EXPECT(eye * side < 30.0); // the head is behind the wall
 		EXPECT_NEAR(eye + peek.GunSlide(eye), line, 0.3); // the gun is not
 		EXPECT(peek.Blind() > 0.5);
@@ -109,12 +109,12 @@ void GunGoesFirst()
 		{
 			in.LeanDeg = lean * side;
 			peek.Update(in, 0.01, world);
-			const double at = EyeY(peek, in);
+			const double at = EyeY(in);
 			EXPECT_NEAR(at + peek.GunSlide(at), line, 1.5);
 		}
 		in.LeanDeg = peek.SightLeanDeg(in.Posture);
 		Settle(peek, in, world);
-		EXPECT_NEAR(EyeY(peek, in), line, 0.3);
+		EXPECT_NEAR(EyeY(in), line, 0.3);
 		EXPECT_NEAR(peek.Blind(), 0.0, 1e-9);
 		EXPECT(peek.Rested() > 0.99);
 		EXPECT(peek.SwayScale() < 0.35);
@@ -134,11 +134,11 @@ void OneContinuousAxis()
 		CornerPeek peek;
 		Settle(peek, in, world);
 		int side0 = peek.Side();
-		double eye = EyeY(peek, in), gun = eye + peek.GunSlide(eye), most = 0.0, mostGun = 0.0;
+		double eye = EyeY(in), gun = eye + peek.GunSlide(eye), most = 0.0, mostGun = 0.0;
 		for (; in.LeanDeg < 32.0; in.LeanDeg += 0.1)
 		{
 			for (int i = 0; i < 30; ++i) { peek.Update(in, 0.01, world); } // the settled state for every angle
-			const double now = EyeY(peek, in), nowGun = now + peek.GunSlide(now);
+			const double now = EyeY(in), nowGun = now + peek.GunSlide(now);
 			EXPECT(now >= eye - 1e-6);
 			most = std::max(most, now - eye);
 			if (peek.Side() == side0) { mostGun = std::max(mostGun, std::fabs(nowGun - gun)); } // but for going to the edge and letting go
@@ -155,7 +155,6 @@ void OneContinuousAxis()
 	in.Aiming = true;
 	in.LeanDeg = 32.0;
 	Settle(peek, in, Wall(5, 1));
-	EXPECT_NEAR(peek.HipsCm(), 0.0, 1e-9);
 	EXPECT_NEAR(peek.Rested(), 0.0, 1e-9);
 }
 
@@ -180,7 +179,6 @@ void LeavesWalkersAlone()
 	in.CanRest = false; // reloading
 	Settle(peek, in, Wall(5, 1));
 	EXPECT(peek.Side() == 0);
-	EXPECT_NEAR(peek.HipsCm(), 0.0, 1e-9);
 }
 
 void TouchesOnce()
@@ -278,8 +276,7 @@ void RollIsEnough()
 		in.LeanDeg = 32.0 * side; // the hips have let go, the sights are still up
 		Settle(peek, in, world);
 		EXPECT(peek.OnSights());
-		EXPECT_NEAR(peek.HipsCm(), 0.0, 1e-9);
-		in.LeanDeg = 5.0 * side;
+			in.LeanDeg = 5.0 * side;
 		Settle(peek, in, world);
 		EXPECT(!peek.OnSights());
 		in.LeanDeg = 24.0 * side;
@@ -290,7 +287,7 @@ void RollIsEnough()
 	}
 }
 
-/** On the edge in under 200 ms, off it in under 100, and what the sights cover 9 m away moves by less than 0.3 degrees. */
+/** On the edge in under 200 ms, off it in under 100. */
 void TakesUpQuickly()
 {
 	for (const double y : {-6.0, -3.0, 0.0})
@@ -298,15 +295,13 @@ void TakesUpQuickly()
 		CornerPeek peek;
 		PeekInput in;
 		in.Aiming = true;
-		double seconds = 0.0, eyeMost = 0.0;
+		double seconds = 0.0;
 		while (peek.Rested() < 0.95 && seconds < 1.0)
 		{
 			peek.Update(in, 1.0 / 60, Wall(y, 1));
 			seconds += 1.0 / 60;
-			eyeMost = std::max(eyeMost, std::fabs(peek.HipsCm()));
-		}
+			}
 		EXPECT(seconds < 0.2);
-		EXPECT(std::atan(eyeMost / 900.0) * RadToDeg < 0.3);
 		in.SpeedCmS = 330.0;
 		for (seconds = 0.0; peek.Rested() > 0.0 && seconds < 1.0; seconds += 1.0 / 60) { peek.Update(in, 1.0 / 60, Wall(y, 1)); }
 		EXPECT(seconds < 0.1);
@@ -338,17 +333,40 @@ void FastAndSlowEndAlike()
 			CornerPeek peek;
 			PeekInput in;
 			for (; in.LeanDeg < 32.0; in.LeanDeg = std::min(in.LeanDeg + speed / 30, 32.0)) { peek.Update(in, 1.0 / 30, Wall(y, 1)); }
-			double last = EyeY(peek, in);
+			double last = EyeY(in);
 			for (int i = 0; i < 30; ++i)
 			{
 				peek.Update(in, 1.0 / 30, Wall(y, 1));
-				EXPECT(EyeY(peek, in) >= last - 1e-9);
-				last = EyeY(peek, in);
+				EXPECT(EyeY(in) >= last - 1e-9);
+				last = EyeY(in);
 			}
 			EXPECT(peek.OnSights());
 			in.SpeedCmS = 198.0; // walking off with the sights up
 			Settle(peek, in, Wall(y, 1), 0.2);
 			EXPECT(!peek.OnSights() && peek.Side() == 0);
+		}
+	}
+}
+
+/** Sights go up once and stay, or stay down, with a hand that trembles and drifts. */
+void SightsDoNotFlicker()
+{
+	for (const double y : {-6.0, 0.0, 8.0, 15.0, 25.0, 35.0})
+	{
+		for (double lean = 0.0; lean <= 32.0; lean += 0.2)
+		{
+			CornerPeek peek;
+			PeekInput in;
+			int changes = 0;
+			bool up = false;
+			for (int i = 0; i < 240; ++i)
+			{
+				in.LeanDeg = lean + 0.5 * std::sin(i * 0.9) + 0.4 * std::sin(i * 0.03);
+				peek.Update(in, 1.0 / 60, Wall(y, 1));
+				changes += peek.OnSights() != up;
+				up = peek.OnSights();
+			}
+			EXPECT(changes <= 1);
 		}
 	}
 }
@@ -427,6 +445,7 @@ int main()
 	TheGunTrails();
 	PlainWallsAreNoCorners();
 	FastAndSlowEndAlike();
+	SightsDoNotFlicker();
 	KeysMoveABody();
 	HandsCanBeHit();
 	return Report();

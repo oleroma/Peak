@@ -12,7 +12,8 @@ class USoundAttenuation;
 class USoundWaveProcedural;
 
 /**
- * Plays the computed sounds, dulled by the walls and floors between them and the player.
+ * Plays the computed sounds, dulled by the walls and floors between them and the player, with the echo of the room.
+ * What the place itself sounds like, tired ears and the limiter need no calls from anybody.
  * A fixed set of voices: the least important and oldest one gives way.
  */
 UCLASS()
@@ -25,9 +26,31 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
+	/** At the muzzle. The echo, the way through the air and a pump gun's action come by themselves. */
 	void Shot(PeakCore::WeaponId Weapon, const FVector& At);
 	/** At the feet. Louder than walking is a runner in heavy boots. */
 	void Step(const FVector& At, float Volume);
+	/**
+	 * One foot coming down, better than Step. Weight is 1 for a man with a rifle; a hurt leg puts less on, a hard fall more.
+	 * Unknown ground is looked up below the foot.
+	 */
+	void Footstep(const FVector& At, PeakCore::StepGait Gait, float Weight = 1.0f, PeakCore::StepGround Ground = PeakCore::StepGround::Unknown);
+	/** Both feet after a fall, with the speed they hit the floor at. */
+	void Land(const FVector& At, double SpeedCmps);
+	/** One click of working a gun, for whoever animates the hands. */
+	void Handle(PeakCore::WeaponId Weapon, PeakCore::GunStage Stage, const FVector& At);
+	/** The same by the share of the reload done, 0 to 1, before and after this frame. Use this or Handle, not both. */
+	void Reload(PeakCore::WeaponId Weapon, const FVector& At, double Before, double After);
+	/** An empty case, when and where it reaches the floor. */
+	void CaseDrop(PeakCore::WeaponId Weapon, const FVector& At);
+	/** A bullet arriving at that speed in m/s. */
+	void Impact(const FVector& At, PeakCore::Surface Material, double SpeedMps);
+	void ImpactBody(const FVector& At);
+	void Ricochet(const FVector& At);
+	/** Every step of every bullet in flight. Heard only when it passes close to the ear. */
+	void BulletPass(const FVector& From, const FVector& To, double SpeedMps);
+	/** Every frame: exertion 0 to 1, beats a minute, and how badly the player is hurt, 0 to 1. A heart rate of 0 stops both. */
+	void SetBody(double Exertion, double HeartRate, double Hurt);
 	void Thud(const FVector& At, float Volume);
 	void Groan(const FVector& At, float Volume);
 	/** One of the crew, in no language. */
@@ -38,26 +61,51 @@ public:
 	void StopMusic();
 
 private:
-	struct FVoice
-	{
-		TObjectPtr<UAudioComponent> Speaker; // kept alive as a component of this actor
-		TObjectPtr<USoundWaveProcedural> Wave; // kept alive by Waves
-		PeakCore::VoiceUse Use;
-		FVector Source = FVector::ZeroVector;
-		float Volume = 0.0f; // before the walls
-		double Carry = 0.0;
-		double NextListen = 0.0;
-	};
-
 	/** One sound to play. */
 	struct FNoise
 	{
 		PeakCore::SoundKind Kind = PeakCore::SoundKind::Step;
 		FVector At = FVector::ZeroVector;
-		float Volume = 1.0f;
+		float Volume = 1.0f; // before the walls
 		float Pitch = 1.0f;
 		double Carry = 0.0; // see MuffleThrough
 		bool bInSpace = true;
+		bool bFar = false;      // carries across the street
+		bool bFixedWay = false; // the way to the ear does not change while it plays
+		const PeakCore::Synth::Clip* Tail = nullptr; // what the room adds
+		double TailGain = 0.0;
+	};
+
+	struct FVoice
+	{
+		TObjectPtr<UAudioComponent> Speaker; // kept alive as a component of this actor
+		TObjectPtr<USoundWaveProcedural> Wave; // kept alive by Waves
+		PeakCore::VoiceUse Use;
+		FNoise Heard;
+		PeakCore::Muffle Way;    // as it is now
+		PeakCore::Muffle Wanted; // where it is going, so that a corner does not switch the sound
+		double StartedAt = 0.0;
+		double NextListen = 0.0;
+		TArray<float> Peaks; // the highest point of each twentieth of a second, for the limiter
+	};
+
+	/** A sound without an end: it is queued again and again while it can be heard. */
+	struct FBed
+	{
+		FVoice Voice;
+		const PeakCore::Synth::Clip* Loop = nullptr;
+		float Level = 0.0f;
+		bool bPlaying = false;
+	};
+	enum EBed : int32 { MusicBed, WindBed, FireBed, HumBed, RingBed, BedCount };
+
+	/** Still on its way: sound takes a second for 343 metres. */
+	struct FLater
+	{
+		double Time = 0.0;
+		const PeakCore::Synth::Clip* Sound = nullptr;
+		FNoise Heard;
+		PeakCore::Muffle Way;
 	};
 
 	/** What a trace has found, good for the next sounds from about the same place. */
@@ -66,39 +114,70 @@ private:
 		FVector Ear = FVector::ZeroVector;
 		FVector Source = FVector::ZeroVector;
 		double Time = -1.0e9;
-		bool bWall = false;
+		double Hidden = 0.0;
 	};
 
 	FVoice MakeVoice();
+	/** Fills the voice and starts it. */
 	void Play(FVoice& Voice, const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void PlayFree(const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
+	void PlayLater(double Delay, const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
+	void AddRoom(FNoise& Heard, bool bStep) const;
+	/** Any but the last one taken. */
+	const PeakCore::Synth::Clip& Pick(const PeakCore::SoundBank::Clips& Kinds);
 	/** What reaches the player from there. The source is at the height of a head. */
 	PeakCore::Muffle Listen(const FVector& Source, double Carry, bool bStep = false);
-	bool IsWalled(const FVector& Ear, const FVector& Source, double Floors, bool bStep);
-	bool TraceWall(const FVector& Ear, const FVector& Source);
+	/** How much is in the way: 0 in view, 1 behind a wall, between them round a corner. */
+	double HiddenBy(const FVector& Ear, const FVector& Source, double Floors, bool bStep);
+	double TraceWall(const FVector& Ear, const FVector& Source);
+	PeakCore::StepGround GroundUnder(const FVector& Feet) const;
 	/** Follows a long sound, because the player walks on while it plays. */
 	void ListenAgain();
+	/** Sets the volume of everything: walls, distance, ducking, tired ears and a limit for the sum. */
+	void Mix(float DeltaSeconds);
+	void UpdateBed(EBed Which, const FVector& At, float Level, float DeltaSeconds);
+	void StopBed(FBed& Bed);
+	void ProbeRoom();
+	/** Wind, fire and lamps around the player, and what the city does by itself. */
+	void UpdatePlace(float DeltaSeconds);
+	void UpdateBody(float DeltaSeconds);
+	/** What is left of a voice's volume at the ear by distance alone, as the engine will work it out. */
+	double DistanceGain(const FNoise& Heard, const FVector& Ear) const;
 	FVector EarLocation() const;
 	static void Queue(USoundWaveProcedural& Wave, const PeakCore::Synth::Clip& Clip);
 
 	UPROPERTY() TObjectPtr<USoundAttenuation> Falloff;
+	UPROPERTY() TObjectPtr<USoundAttenuation> FarFalloff;
 	UPROPERTY() TArray<TObjectPtr<USoundWaveProcedural>> Waves;
 
+	PeakCore::SoundBank Bank;
 	TArray<FVoice> Voices;
-	FVoice Music;
-	bool bMusic = false;
+	FBed Beds[BedCount];
+	TArray<FLater> Coming;
+	PeakCore::Synth::Clip Blended; // kept, so that a shot allocates nothing
+	int32 LastPick = 0;
+	double Limit = 1.0;
 
 	PeakCore::TraceBudget Traces;
 	FKnownWall KnownWalls[8];
 	int32 NextKnownWall = 0;
 
-	TArray<PeakCore::Synth::Clip> Shots; // one per weapon
-	TArray<PeakCore::Synth::Clip> DistantShots; // the same from another floor
-	TArray<PeakCore::Synth::Clip> Steps;
-	TArray<PeakCore::Synth::Clip> RunningSteps;
-	TArray<PeakCore::Synth::Clip> Shouts;
-	PeakCore::Synth::Clip ThudClip;
-	PeakCore::Synth::Clip GroanClip;
-	PeakCore::Synth::Clip RingClip;
-	PeakCore::Synth::Clip MusicClip;
+	PeakCore::RoomProbe Probe;
+	PeakCore::EarStrain Ears;
+	PeakCore::Ducker Duck;
+	PeakCore::BodyClock Body;
+	PeakCore::PlaceClock Place{23};
+	bool bPeace = false; // the party: nothing burns, nothing creaks
+	bool bMusic = false;
+	double BodyExertion = 0.0, BodyHeartRate = 0.0, BodyHurt = 0.0;
+	double NextProbe = 0.0;
+	double NextLook = 0.0; // for fires and lamps
+	FVector WindFrom = FVector::ZeroVector;
+	FVector NearFire = FVector::ZeroVector;
+	FVector NearLamp = FVector::ZeroVector;
+	float FireLevel = 0.0f;
+	float HumLevel = 0.0f;
+	TArray<FVector> LampSpots;
+	FVector Shards[12]; // where panes broke lately
+	int32 ShardCount = 0;
 };

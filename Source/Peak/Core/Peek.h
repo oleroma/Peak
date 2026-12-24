@@ -22,7 +22,8 @@ constexpr double GunHalfWidth = 4.0;   // with the hand on it
 constexpr double ReachCm = 32.0;       // how far beside the eye the arms still hold a gun
 constexpr double TakeUpPerSecond = 7.0;
 constexpr double LetGoPerSecond = 16.0;
-constexpr double HoldBackCm = 4.5;     // how much the hips give way to keep a rested gun on the edge
+constexpr double SteadyCm = 4.0;       // past the edge the hand still steadies the gun on it, this far fully
+constexpr double LetGoCm = 13.0;       // and from here on not at all
 constexpr double RestedSway = 0.3;     // what is left of the sway and the kick with the gun rested
 constexpr double RestedKick = 0.6;
 constexpr double BlindSway = 3.0;      // and with the gun held out at arm's length, unseen
@@ -30,7 +31,8 @@ constexpr double BlindKick = 1.8;
 constexpr double BlindSpreadDeg = 1.6;
 constexpr double SightsAtCm = 10.0;    // this close to the gun the eye goes behind the sights by itself
 constexpr double FollowCmPerSecond = 250.0;
-constexpr double SightsLeanDeg = 4.0;  // and it leaves them when the body is upright again
+constexpr double SightsLeanDeg = 6.0;  // in a lean of at least this much
+constexpr double UprightDeg = 3.5;     // and it leaves them when the body is about upright again
 }
 
 /** The free side of a wall that ends somewhere in front. */
@@ -53,7 +55,7 @@ struct PeekInput
 	bool CanRest = true;        // both hands free, on the ground, not sprinting
 };
 
-/** The eye's distance to the right at a lean, with the hips where the lean alone puts them. */
+/** The eye's distance to the right at a lean. */
 inline double EyeSide(double leanDeg, const Stance& posture)
 {
 	return LeanPose{leanDeg, posture}.Eye().y;
@@ -134,7 +136,7 @@ CornerEdge FindCorner(const PeekInput& in, int previousSide, TraceFunction&& tra
 	return best;
 }
 
-/** What the gun, the hips and the hands do at a corner. Fed once a frame, after the lean. */
+/** What the gun and the hands do at a corner. The view is never touched: it follows the lean and nothing else. Fed once a frame, after the lean. */
 class CornerPeek
 {
 public:
@@ -170,7 +172,7 @@ public:
 		const auto keep = [](bool was, double value, double yes, double no) { return value < (was ? no : yes); };
 		Meant = in.Aiming || Sights || keep(Meant, -in.LeanDeg * Edge.Side, -5.0, -3.0);
 		Still = keep(Still, in.SpeedCmS, 110.0, 170.0);
-		Reachable = keep(Reachable, -out, ReachCm - 4.0, ReachCm - 1.0) && keep(Reachable, out, HoldBackCm + 11.0, HoldBackCm + 13.0);
+		Reachable = keep(Reachable, -out, ReachCm - 4.0, ReachCm - 1.0) && keep(Reachable, out, LetGoCm, LetGoCm + 2.0);
 		const double wanted = found.Side != 0 && Meant && Still && Reachable ? 1.0 : 0.0;
 		Rest = MoveTowards(Rest, wanted, (wanted > Rest ? TakeUpPerSecond : LetGoPerSecond) * dt);
 		Touched = Armed && Rest > 0.6;
@@ -178,20 +180,12 @@ public:
 		if (Rest <= 0.0)
 		{
 			Edge = {};
-			SideShift = 0.0;
 			Out = 0.0;
 		}
 		else
 		{
-			// Past the point where the eye is behind the sights the hips give way, so the gun stays on the edge a little
-			// longer. Farther out they come back, and the rest is over. They only take from a lean that is under way: the
-			// view never moves by itself, nor against the lean.
-			const double most = Clamp(out, 0.0, HoldBackCm) * (1.0 - Ramp(out, HoldBackCm + 3.0, HoldBackCm + 13.0)) * Smooth(Rest);
-			const double before = std::fabs(SideShift), outwards = std::max(Edge.Side * (eye - LastEye), 0.0);
-			SideShift = -Edge.Side * std::min(most, before + outwards);
-			Out = out + Edge.Side * SideShift;
+			Out = out;
 		}
-		LastEye = eye;
 		SinceEdge = Edge.Side != 0 ? 0.0 : SinceEdge + dt;
 		FeelBelow(in, dt, trace);
 	}
@@ -210,10 +204,8 @@ public:
 		return Clamp(off * hold, -PeekTuning::ReachCm - 13.0, PeekTuning::ReachCm + 13.0);
 	}
 
-	/** Added to the hips, see LeanPose. */
-	double HipsCm() const { return SideShift; }
 	/** 0 free, 1 the gun lies on something: an edge beside it or a sill below. */
-	double Rested() const { return std::max(Smooth(Rest) * (1.0 - Ramp(Out, 3.0, 9.0)), Below); }
+	double Rested() const { return std::max(Smooth(Rest) * (1.0 - Ramp(Out, PeekTuning::SteadyCm, PeekTuning::LetGoCm)), Below); }
 	/** 0 with the eye behind the sights, 1 with the gun round the corner and the head still behind it. */
 	double Blind() const { return Edge.Side == 0 ? 0.0 : Smooth(Rest) * Ramp(-Out, 6.0, 18.0); }
 	/** The side of the corner that is worked, 0 for none. */
@@ -223,6 +215,8 @@ public:
 	bool OnSights() const { return Sights; }
 	/** At a corner, or only just off it: a gun that has to go back must not take its time and pass through the wall. */
 	bool TucksAtOnce() const { return SinceEdge < 0.15; }
+	/** 1 with the gun held at an edge, whether the head is behind it or not. */
+	double Holding() const { return Smooth(Rest); }
 	/** On its way to the edge. A gun drawn back from the wall is not pushed out before it is there. */
 	bool OnTheWay() const { return Edge.Side != 0 && Rest < 1.0 && Ahead() > 0.0; }
 	/** The gun came to rest in this frame. */
@@ -265,11 +259,11 @@ private:
 	void PutSightsUp(const PeekInput& in, const CornerEdge& found, double eye)
 	{
 		using namespace PeekTuning;
-		if (!in.CanRest || in.SpeedCmS > 150.0 || in.LeanDeg * SightsSide < SightsLeanDeg)
+		if (!in.CanRest || in.SpeedCmS > 150.0 || in.LeanDeg * SightsSide < UprightDeg)
 		{
 			Sights = false;
 		}
-		if (found.Side == 0 || in.LeanDeg * found.Side < SightsLeanDeg || !in.CanRest || in.SpeedCmS > 110.0)
+		if (found.Side == 0 || in.LeanDeg * found.Side < (Sights ? UprightDeg : SightsLeanDeg) || !in.CanRest || (!Sights && in.SpeedCmS > 110.0))
 		{
 			return;
 		}
@@ -292,7 +286,7 @@ private:
 		double wanted = 0.0;
 		if (in.CanRest && (in.Aiming || Sights))
 		{
-			LeanPose pose{in.LeanDeg, in.Posture, SideShift};
+			LeanPose pose{in.LeanDeg, in.Posture};
 			const double pitch = in.AimPitchDeg * DegToRad, ahead = in.GunForwardCm + in.MuzzleForwardCm * 0.4;
 			const Vec3 eye = pose.Eye();
 			const Vec3 along{std::cos(pitch), 0.0, std::sin(pitch)};
@@ -310,9 +304,7 @@ private:
 	int LastSide = 0;
 	int SightsSide = 0;
 	double Rest = 0.0;
-	double LastEye = 0.0;
 	double SinceEdge = 1.0;
-	double SideShift = 0.0;
 	double Out = 0.0; // the eye past the gun's line; negative is behind cover
 	double Below = 0.0;
 	bool Meant = false, Still = true, Reachable = false;

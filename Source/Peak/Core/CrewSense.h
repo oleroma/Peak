@@ -85,11 +85,11 @@ constexpr bool IsCalm(CrewMood mood) { return mood == CrewMood::Searching || moo
 
 // Sight
 
-/** How much of a person can be seen, from lines of sight to four points. Leaning round a corner shows the first two at most. */
-inline double ExposedShare(bool head, bool chest, bool hip, bool knees)
-{
-	return (head ? 0.2 : 0.0) + (chest ? 0.35 : 0.0) + (hip ? 0.25 : 0.0) + (knees ? 0.2 : 0.0);
-}
+/**
+ * How noticeable a share of the outline is. A head round a corner is a small part of a body but most of what the eye
+ * looks for, so little counts for more than its size.
+ */
+inline double Noticeable(double outlineShare) { return std::sqrt(Clamp(outlineShare, 0.0, 1.0)); }
 
 struct Sighting
 {
@@ -133,13 +133,40 @@ inline double DangerRate(double share, double distanceCm, int repeats)
 	}
 	const double distance = Clamp(std::sqrt(900.0 / std::max(distanceCm, 1.0)), 0.5, 1.2);
 	return CrewTuning::DangerPerSecond * std::pow(share, CrewTuning::DangerShareExponent) * distance
-		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 3));
+		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 5));
 }
 
 inline double StepDanger(double danger, double rate, double dt)
 {
 	return rate > 0.0 ? std::min(danger + rate * dt, CrewTuning::DangerMost) : danger * std::exp(-dt / CrewTuning::DangerFades);
 }
+
+/** What the light does for the watcher. 0 to 1 each. */
+struct Lighting
+{
+	double Light = 1.0;   // on the person
+	double Flash = 0.0;   // of a shot just fired
+	double Backlit = 0.0; // a fire or the open sky behind them
+};
+
+/** The light a muzzle leaves in the eye. */
+inline double FlashLeft(double sinceShot) { return sinceShot < 0.0 ? 0.0 : 1.0 - Ramp(sinceShot, 0.15, 0.7); }
+
+/**
+ * How well somebody stands out: multiplies how fast they are noticed and the danger of peeking. 1 is an ordinary lit room.
+ * The dark helps at a distance, not face to face, and a shot gives everyone away.
+ */
+inline double Clearness(const Lighting& l, double distanceCm)
+{
+	constexpr double Dark = 0.42, Bright = 1.08, Outline = 1.0, Flash = 1.25;
+	const double lit = Lerp(Dark, Bright, Ramp(l.Light, 0.1, 0.8));
+	const double shown = Lerp(std::max(lit, 1.0), lit, Ramp(distanceCm, 200.0, 700.0));
+	const double outlined = std::max(shown, Lerp(shown, Outline, l.Backlit));
+	return std::max(outlined, Lerp(outlined, Flash, l.Flash));
+}
+
+/** How much worse the aim is at somebody who hardly shows. */
+inline double DarkAim(double clearness) { return Lerp(1.7, 1.0, Ramp(clearness, 0.42, 1.0)); }
 
 /** The danger at which this person fires, a little different every time. */
 inline double DangerNeeded(double roll) { return Lerp(0.85, 1.2, roll); }

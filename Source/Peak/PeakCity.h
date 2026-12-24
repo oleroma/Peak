@@ -6,12 +6,13 @@
 #include "GameFramework/Actor.h"
 #include "PeakCity.generated.h"
 
+class APeakProps;
 class APeakSkyline;
 class UInstancedStaticMeshComponent;
 class USpotLightComponent;
 struct FHitResult;
 
-/** The three towers, drawn and collided as instanced boxes from PeakCore::CityLayout. */
+/** The three towers, collided as instanced boxes from PeakCore::CityLayout. Walls and floors are drawn as these boxes, the rest by APeakProps. */
 UCLASS()
 class PEAK_API APeakCity : public AActor
 {
@@ -65,10 +66,11 @@ private:
 	bool bPower = true;
 
 	UPROPERTY() TObjectPtr<USceneComponent> CedarRoot;
+	UPROPERTY() TObjectPtr<APeakProps> Props;
 	UPROPERTY() TObjectPtr<APeakSkyline> Horizon; // the rest of the city
 
 	UPROPERTY()
-	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn, then all again for what is drawn as a model
 
 	TUniquePtr<PeakCore::CityLayout> City;
 };

@@ -14,12 +14,19 @@ struct OutlinePiece
 {
 	Vec3 Left, Right;
 	double Width = 0.0;
+	double Height = 0.0;
+};
+
+/** The gun, in the body frame. */
+struct HeldGun
+{
+	static constexpr double Radius = 3.0;
+	Vec3 Grip, Muzzle;
 };
 
 /** Cuts the outline into level strips. The eye is in the body frame. */
-inline std::vector<OutlinePiece> Outline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye)
+inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, int strips)
 {
-	constexpr int Strips = 24;
 	const Vec3 towards = Normalized({eye.x, eye.y, 0}, {1, 0, 0}), across{-towards.y, towards.x, 0};
 	double low = 1e9, high = -1e9;
 	for (const auto& part : zones)
@@ -30,9 +37,9 @@ inline std::vector<OutlinePiece> Outline(const std::vector<BodyCapsule<Zone>>& z
 	struct Span { double From, To, DepthFrom, DepthTo; };
 	std::vector<OutlinePiece> pieces;
 	std::vector<Span> spans;
-	for (int strip = 0; strip < Strips; ++strip)
+	for (int strip = 0; strip < strips; ++strip)
 	{
-		const double z = Lerp(low, high, (strip + .5) / Strips);
+		const double z = Lerp(low, high, (strip + .5) / strips);
 		spans.clear();
 		for (const auto& part : zones)
 		{
@@ -69,7 +76,7 @@ inline std::vector<OutlinePiece> Outline(const std::vector<BodyCapsule<Zone>>& z
 				}
 			}
 			const auto point = [&](double side, double depth) { return across * side + towards * depth + Vec3{0, 0, z}; };
-			pieces.push_back({point(whole.From, whole.DepthFrom), point(whole.To, whole.DepthTo), whole.To - whole.From});
+			pieces.push_back({point(whole.From, whole.DepthFrom), point(whole.To, whole.DepthTo), whole.To - whole.From, (high - low) / strips});
 		}
 	}
 	return pieces;
@@ -80,10 +87,10 @@ inline std::vector<OutlinePiece> Outline(const std::vector<BodyCapsule<Zone>>& z
  * a strip, the cut is searched for, so the share grows with every degree of a lean instead of from point to point.
  */
 template <typename SeesFunction>
-double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, SeesFunction&& sees)
+double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, SeesFunction&& sees, const HeldGun* gun = nullptr, int strips = 18)
 {
 	double all = 0.0, shown = 0.0;
-	for (const OutlinePiece& piece : Outline(zones, eye))
+	for (const OutlinePiece& piece : OutlineStrips(zones, eye, strips))
 	{
 		const auto at = [&](double t) { return piece.Left * (1.0 - t) + piece.Right * t; };
 		// How much is free between a point that shows and one that does not.
@@ -97,24 +104,36 @@ double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& e
 			}
 			return std::fabs((seen + hidden) * .5 - from);
 		};
-		all += piece.Width;
+		all += piece.Width * piece.Height;
 		const bool left = sees(at(0.0)), right = sees(at(1.0));
 		if (left != right)
 		{
-			shown += piece.Width * cut(left ? 0.0 : 1.0, left ? 1.0 : 0.0);
+			shown += piece.Height * piece.Width * cut(left ? 0.0 : 1.0, left ? 1.0 : 0.0);
 		}
 		else if (piece.Width < 14.0)
 		{
-			shown += left ? piece.Width : 0.0;
+			shown += left ? piece.Width * piece.Height : 0.0;
 		}
 		else if (sees(at(.5)) == left)
 		{
-			shown += left ? piece.Width : 0.0;
+			shown += left ? piece.Width * piece.Height : 0.0;
 		}
 		else
 		{
 			// A post in front of the middle, or a gap that shows only the middle.
-			shown += piece.Width * (left ? cut(0.0, .5) + cut(1.0, .5) : cut(.5, 0.0) + cut(.5, 1.0));
+			shown += piece.Height * piece.Width * (left ? cut(0.0, .5) + cut(1.0, .5) : cut(.5, 0.0) + cut(.5, 1.0));
+		}
+	}
+	if (gun)
+	{
+		// Too thin for the strips. Its area as seen, by how much of its length shows.
+		constexpr int Points = 5;
+		const Vec3 along = gun->Muzzle - gun->Grip, line = Normalized((gun->Grip + gun->Muzzle) * .5 - eye);
+		const double area = 2.0 * HeldGun::Radius * Length(along - line * Dot(along, line)) + Pi * HeldGun::Radius * HeldGun::Radius;
+		all += area;
+		for (int i = 0; i < Points; ++i)
+		{
+			shown += sees(gun->Grip + along * (i / (Points - 1.0))) ? area / Points : 0.0;
 		}
 	}
 	return all > 0.0 ? shown / all : 0.0;

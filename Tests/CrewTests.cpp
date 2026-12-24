@@ -60,8 +60,19 @@ void TestSight()
 	EXPECT(NoticeRate(s, CrewMood::Fighting) == 0.0);
 
 	// Leaning out to look at someone 15 m away leaves time for it, and a glimpse comes well before being recognised.
-	EXPECT_NEAR(ExposedShare(true, true, true, true), 1.0, 1e-9);
-	const Sighting leaning{1500.0, 0.0, ExposedShare(true, true, false, false), 0.0, false};
+	EXPECT_NEAR(Noticeable(1.0), 1.0, 1e-9);
+	// Popping out for a moment at the same place, over and over, is answered. The first two times are not.
+	double danger = 0.0;
+	int shot = 0;
+	for (int peek = 1; peek <= 6 && shot == 0; ++peek)
+	{
+		for (int i = 0; i < 20; ++i) { danger = StepDanger(danger, DangerRate(0.19, 900.0, peek - 1), 0.01); }
+		shot = danger >= DangerNeeded(0.5) ? peek : 0;
+		for (int i = 0; i < 100; ++i) { danger = StepDanger(danger, 0.0, 0.01); }
+	}
+	EXPECT(shot >= 3 && shot <= 5);
+	EXPECT(Noticeable(0.0) == 0.0);
+	const Sighting leaning{1500.0, 0.0, Noticeable(0.3), 0.0, false};
 	Sighting standing = leaning;
 	standing.Exposed = 1.0;
 	EXPECT(TimeTo(1.0, leaning, calm) > 3.0);
@@ -69,7 +80,7 @@ void TestSight()
 	EXPECT(TimeTo(GlimpseAt, leaning, calm) > 1.0);
 	EXPECT(TimeTo(1.0, leaning, calm) - TimeTo(GlimpseAt, leaning, calm) > 1.0);
 	Sighting peeking = leaning;
-	peeking.Exposed = ExposedShare(true, false, false, false);
+	peeking.Exposed = Noticeable(0.05);
 	EXPECT(TimeTo(1.0, peeking, calm) > TimeTo(1.0, leaning, calm));
 
 	// An alarmed crew is quicker, but never instant, not even face to face.
@@ -184,6 +195,34 @@ void TestDangerOfPeeking()
 	EXPECT(WaitingWanderDeg(0.0, 900.0, 0.0) == WanderDeg(900.0, 0.0, false));
 }
 
+/** The dark hides, a lamp, a fire behind and the own shots give away. */
+void TestLight()
+{
+	std::printf("light\n");
+	const auto at = [](double light, double flash, double backlit, double range) { return Clearness({light, flash, backlit}, range); };
+	for (double light = 0.0; light < 0.95; light += 0.1)
+	{
+		EXPECT(at(light, 0, 0, 1200) <= at(light + 0.1, 0, 0, 1200));
+		EXPECT(at(light, 1, 0, 1200) > at(light, 0, 0, 1200) && at(light, 0, 1, 1200) >= at(light, 0, 0, 1200));
+	}
+	EXPECT(at(0.12, 0, 0, 1200) < 0.5 && at(0.12, 0, 0, 1200) > 0.3); // seen later, not invisible
+	EXPECT(at(0.12, 0, 0, 150) >= 1.0);                             // not at arm's length
+	EXPECT(at(0.12, 0, 1, 1200) > 0.9 && at(0.12, 1, 0, 1200) > 1.2);
+	EXPECT(FlashLeft(0.0) == 1.0 && FlashLeft(0.4) > 0.0 && FlashLeft(1.0) == 0.0 && FlashLeft(1e9) == 0.0);
+	EXPECT(DarkAim(1.25) == 1.0 && DarkAim(0.42) > 1.5);
+
+	// Recognised in more than twice the time, and the first shot at a corner comes that much later.
+	const Sighting walker{1200.0, 0.0, 1.0, 330.0, false};
+	const auto seconds = [&](double clearness) { return 1.0 / (NoticeRate(walker, CrewMood::Searching) * clearness); };
+	EXPECT(seconds(at(0.12, 0, 0, 1200)) > 2.0 * seconds(at(1.0, 0, 0, 1200)));
+	// Small and short stays safe in the brightest light and right after a shot, big and long stays deadly in the dark.
+	for (const double range : {600.0, 1200.0})
+	{
+		EXPECT(0.3 * DangerRate(0.3, range, 0) * at(1.0, 1.0, 1.0, range) < DangerNeeded(0.0));
+		EXPECT(1.5 * DangerRate(1.0, range, 0) * at(0.0, 0.0, 0.0, range) > DangerNeeded(1.0));
+	}
+}
+
 void TestMoods()
 {
 	std::printf("moods\n");
@@ -260,6 +299,7 @@ int main()
 	TestHearing();
 	TestShooting();
 	TestDangerOfPeeking();
+	TestLight();
 	TestMoods();
 	TestSearch();
 	return Report();

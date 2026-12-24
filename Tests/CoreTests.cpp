@@ -583,7 +583,7 @@ static void TestLeanShowsGradually()
 	double last = shown(0);
 	for (double angle = 1; angle <= LeanPose::FullLeanDeg; angle += 1)
 	{
-		EXPECT(shown(angle) > last - 0.001 && shown(angle) < last + 0.04); // the hips coming out behind the edge are the steepest part
+		EXPECT(shown(angle) > last - 0.0005 && shown(angle) < last + 0.04); // the hips coming out behind the edge are the steepest part
 		EXPECT(angle < 6 || shown(angle) > shown(angle - 2));
 		last = shown(angle);
 	}

@@ -23,9 +23,8 @@ struct LeanPose
 
 	double AngleDeg = 0.0; // positive leans right
 	Stance Posture;
-	double SideShift = 0.0; // the hips giving way to a corner, see Peek.h
 
-	double HipShift() const { return FullHipShift * AngleDeg / FullLeanDeg + SideShift; }
+	double HipShift() const { return FullHipShift * AngleDeg / FullLeanDeg; }
 
 	/** Carries a point of the upright torso to where the lean puts it. */
 	Vec3 Torso(const Vec3& upright) const
@@ -39,17 +38,37 @@ struct LeanPose
 	Vec3 Eye(double forward = 8.0) const { return Torso({forward, 0.0, Posture.EyeHeight()}); }
 };
 
-/**
- * Follows the requested lean one to one, up to the speed a body can manage. There is no easing, so in
- * normal use lean has the same zero-lag response as yaw and pitch.
- */
 struct LeanMotion
 {
-	double AngleDeg = 0.0;
+	static constexpr double Firmness = 80.0; // per second
 
+	double AngleDeg = 0.0;
+	double DegPerSec = 0.0;
+
+	/**
+	 * Follows the requested lean like a torso with some mass: 2 / Firmness = 25 ms behind the hands, never past the target.
+	 * The limits only bound the target, so a wall that comes closer pushes the head back and does not throw it.
+	 */
+	void Follow(double targetDeg, double minDeg, double maxDeg, double mostDegPerSec, double dt)
+	{
+		const double goal = Clamp(targetDeg, minDeg, maxDeg);
+		const int steps = std::max(static_cast<int>(std::ceil(dt * 480.0 - 1e-6)), 1);
+		const double h = dt / steps, fade = std::exp(-Firmness * h);
+		for (int n = 0; n < steps; ++n)
+		{
+			// The exact path of a critically damped spring, and the body's top speed.
+			const double away = AngleDeg - goal, push = DegPerSec + Firmness * away;
+			const double next = goal + (away + push * h) * fade;
+			DegPerSec = Clamp((DegPerSec - Firmness * push * h) * fade, -mostDegPerSec, mostDegPerSec);
+			AngleDeg = MoveTowards(AngleDeg, next, mostDegPerSec * h);
+		}
+	}
+
+	/** One to one, up to the speed a body can manage. For minds that ease their own lean. */
 	void Update(double targetDeg, double minDeg, double maxDeg, double degPerSec, double dt)
 	{
 		AngleDeg = MoveTowards(AngleDeg, Clamp(targetDeg, minDeg, maxDeg), degPerSec * dt);
+		DegPerSec = 0.0;
 	}
 };
 }
