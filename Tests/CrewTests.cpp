@@ -190,6 +190,31 @@ void TestDangerOfPeeking()
 	EXPECT(after(Lean, 0.5, 600.0) > after(Lean, 0.5, 1200.0));
 	EXPECT(after(Lean, 0.5, 900.0, 2) > 1.3 * after(Lean, 0.5, 900.0)); // the same corner again
 	EXPECT(StepDanger(1.0, 0.0, 1.0) < 0.05);
+	// Standing, crouched, standing again at one edge is no way out: the fifth look is answered at the latest.
+	const Vec3 watcher{0, 0, 160};
+	for (const double low : {112.0, 160.0})
+	{
+		PlaceMemory place;
+		double danger = 0.0;
+		int answered = 0;
+		for (int peek = 1; peek <= 5 && !answered; ++peek)
+		{
+			place.Appears(watcher, {900, peek % 2 ? 0.0 : 15.0, peek % 2 ? 160.0 : low}, 1.0);
+			for (int i = 0; i < 40; ++i) { danger = StepDanger(danger, DangerRate(0.4, 900.0, place.Repeats), 0.01); }
+			answered = danger >= DangerNeeded(1.0) ? peek : 0;
+			danger = StepDanger(danger, 0.0, 1.0);
+		}
+		EXPECT(answered > 1);
+	}
+	PlaceMemory place;
+	place.Appears(watcher, {900, 0, 160}, 1.0);
+	place.Appears(watcher, {900, 0, 160}, 1.0);
+	EXPECT(place.Repeats == 1.0);
+	place.Appears(watcher, {900, 120, 160}, 1.0);
+	EXPECT(place.Repeats == 0.0); // another edge
+	place.Appears(watcher, {900, 120, 160}, 60.0);
+	EXPECT(place.Repeats == 0.0); // long ago
+
 	EXPECT(DangerRate(0.0, 900.0, 3) == 0.0 && after(Whole, 60.0, 900.0) <= CrewTuning::DangerMost);
 	EXPECT(std::tan(WaitingWanderDeg(1.5, 1200.0, 0.0) * DegToRad) * 1200.0 < 14.0);
 	EXPECT(WaitingWanderDeg(0.0, 900.0, 0.0) == WanderDeg(900.0, 0.0, false));

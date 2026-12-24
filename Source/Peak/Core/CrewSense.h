@@ -21,7 +21,8 @@ constexpr double DangerPerSecond = 2.8;       // with the whole body in view 9 m
 constexpr double DangerShareExponent = 0.5;   // half of the body is more than half as dangerous
 constexpr double DangerFades = 0.3;           // seconds in cover until a third is left
 constexpr double DangerMost = 4.0;
-constexpr double SamePlaceCm = 45.0;          // a head that comes out here again was waited for
+constexpr double SamePlaceCm = 60.0;          // across. A head that comes out at the same edge again was waited for
+constexpr double SamePlaceSeconds = 20.0;     // and this long nobody forgets it
 constexpr double DangerPerRepeat = 0.9;       // the first fast peek is cheap, the third at the same place is not
 constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
@@ -121,11 +122,33 @@ inline double NoticeRate(const Sighting& s, CrewMood mood)
 	return std::min(rate, 4.0); // nobody recognises anyone in a single frame
 }
 
+/** How often somebody came out at the same edge. High or low, it is the same edge, but a new height is half a surprise. */
+struct PlaceMemory
+{
+	double Repeats = 0.0;
+
+	/** The enemy comes into view, after so many seconds out of it. */
+	void Appears(const Vec3& watcher, const Vec3& head, double sinceLast)
+	{
+		const Vec3 way = Normalized({head.x - watcher.x, head.y - watcher.y, 0.0}, {1, 0, 0}), moved = head - Last;
+		const double along = std::fabs(Dot(moved, way)), across = std::fabs(moved.x * way.y - moved.y * way.x), up = std::fabs(moved.z);
+		const bool same = Known && sinceLast < CrewTuning::SamePlaceSeconds && across < CrewTuning::SamePlaceCm && along < 200.0 && up < 150.0;
+		Repeats = same ? Repeats + (up < 25.0 ? 1.0 : 0.5) : 0.0;
+		Last = head;
+		Known = true;
+	}
+	void Forget() { *this = {}; }
+
+private:
+	Vec3 Last;
+	bool Known = false;
+};
+
 /**
  * The rule of peeking. A gun already waits at the corner. How much of the body shows, and for how long, add up to one
  * danger: it decides both when the first shot comes and how well it is aimed. Cover makes it fade quickly.
  */
-inline double DangerRate(double share, double distanceCm, int repeats)
+inline double DangerRate(double share, double distanceCm, double repeats)
 {
 	if (share <= 0.0)
 	{
@@ -133,7 +156,7 @@ inline double DangerRate(double share, double distanceCm, int repeats)
 	}
 	const double distance = Clamp(std::sqrt(900.0 / std::max(distanceCm, 1.0)), 0.5, 1.2);
 	return CrewTuning::DangerPerSecond * std::pow(share, CrewTuning::DangerShareExponent) * distance
-		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 5));
+		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 5.0));
 }
 
 inline double StepDanger(double danger, double rate, double dt)

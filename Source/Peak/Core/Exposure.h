@@ -13,6 +13,7 @@ namespace PeakCore
 struct OutlinePiece
 {
 	Vec3 Left, Right;
+	double From = 0.0; // the left end, across the view
 	double Width = 0.0;
 	double Height = 0.0;
 };
@@ -24,8 +25,8 @@ struct HeldGun
 	Vec3 Grip, Muzzle;
 };
 
-/** Cuts the outline into level strips. The eye is in the body frame. */
-inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, int strips)
+/** Cuts the outline into level strips. The eye is in the body frame. Phase is where in its strip each cut lies. */
+inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, int strips, double phase = .5)
 {
 	const Vec3 towards = Normalized({eye.x, eye.y, 0}, {1, 0, 0}), across{-towards.y, towards.x, 0};
 	double low = 1e9, high = -1e9;
@@ -39,7 +40,7 @@ inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zon
 	std::vector<Span> spans;
 	for (int strip = 0; strip < strips; ++strip)
 	{
-		const double z = Lerp(low, high, (strip + .5) / strips);
+		const double z = Lerp(low, high, (strip + phase) / strips);
 		spans.clear();
 		for (const auto& part : zones)
 		{
@@ -76,7 +77,7 @@ inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zon
 				}
 			}
 			const auto point = [&](double side, double depth) { return across * side + towards * depth + Vec3{0, 0, z}; };
-			pieces.push_back({point(whole.From, whole.DepthFrom), point(whole.To, whole.DepthTo), whole.To - whole.From, (high - low) / strips});
+			pieces.push_back({point(whole.From, whole.DepthFrom), point(whole.To, whole.DepthTo), whole.From, whole.To - whole.From, (high - low) / strips});
 		}
 	}
 	return pieces;
@@ -85,30 +86,51 @@ inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zon
 /**
  * 0 hidden, 1 all of it. Sees(point) tells whether the watcher's line to a point of the body is free. Where an edge cuts
  * a strip, the cut is searched for, so the share grows with every degree of a lean instead of from point to point.
+ * Edges are mostly upright, so the search begins where the last strip was cut: that saves half of the lines.
  */
 template <typename SeesFunction>
-double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, SeesFunction&& sees, const HeldGun* gun = nullptr, int strips = 18)
+double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, SeesFunction&& sees, const HeldGun* gun = nullptr, int strips = 18, double phase = .5)
 {
-	double all = 0.0, shown = 0.0;
-	for (const OutlinePiece& piece : OutlineStrips(zones, eye, strips))
+	constexpr double NoEdge = 1e9, Close = 1.0; // cm
+	double all = 0.0, shown = 0.0, edge = NoEdge;
+	// The last strip that was all in view or all hidden, for edges that lie level, like a window sill.
+	const OutlinePiece* below = nullptr;
+	bool belowSeen = false;
+	const std::vector<OutlinePiece> pieces = OutlineStrips(zones, eye, strips, phase);
+	for (const OutlinePiece& piece : pieces)
 	{
 		const auto at = [&](double t) { return piece.Left * (1.0 - t) + piece.Right * t; };
 		// How much is free between a point that shows and one that does not.
 		const auto cut = [&](double seen, double hidden)
 		{
 			const double from = seen;
-			for (int step = 0; step < 4; ++step)
+			const auto look = [&](double t) { (sees(at(t)) ? seen : hidden) = t; };
+			const double guess = (edge - piece.From) / piece.Width, off = Close / piece.Width * (hidden > seen ? 1.0 : -1.0);
+			const double low = std::min(seen, hidden), high = std::max(seen, hidden);
+			if (guess - std::fabs(off) > low && guess + std::fabs(off) < high)
 			{
-				const double middle = (seen + hidden) * .5;
-				(sees(at(middle)) ? seen : hidden) = middle;
+				look(guess - off);
+				if (seen == guess - off)
+				{
+					look(guess + off);
+				}
 			}
-			return std::fabs((seen + hidden) * .5 - from);
+			// The first cut is a guess for all the others, so it has to be a good one.
+			const double enough = edge == NoEdge ? .4 : 2.0 * Close + .01;
+			while (std::fabs(seen - hidden) * piece.Width > enough)
+			{
+				look((seen + hidden) * .5);
+			}
+			const double middle = (seen + hidden) * .5;
+			edge = piece.From + middle * piece.Width;
+			return std::fabs(middle - from);
 		};
 		all += piece.Width * piece.Height;
 		const bool left = sees(at(0.0)), right = sees(at(1.0));
 		if (left != right)
 		{
 			shown += piece.Height * piece.Width * cut(left ? 0.0 : 1.0, left ? 1.0 : 0.0);
+			below = nullptr;
 		}
 		else if (piece.Width < 14.0)
 		{
@@ -117,6 +139,20 @@ double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& e
 		else if (sees(at(.5)) == left)
 		{
 			shown += left ? piece.Width * piece.Height : 0.0;
+			if (below && belowSeen != left)
+			{
+				const Vec3 from = (below->Left + below->Right) * .5, to = at(.5);
+				double low = 0.0, high = 1.0;
+				for (int step = 0; step < 3; ++step)
+				{
+					const double middle = (low + high) * .5;
+					(sees(from * (1.0 - middle) + to * middle) == belowSeen ? low : high) = middle;
+				}
+				// Counted by strips, the edge would lie half way between them.
+				shown += ((low + high) * .5 - .5) * (belowSeen ? 1.0 : -1.0) * piece.Height * (below->Width + piece.Width) * .5;
+			}
+			below = &piece;
+			belowSeen = left;
 		}
 		else
 		{
@@ -136,6 +172,6 @@ double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& e
 			shown += sees(gun->Grip + along * (i / (Points - 1.0))) ? area / Points : 0.0;
 		}
 	}
-	return all > 0.0 ? shown / all : 0.0;
+	return all > 0.0 ? Clamp(shown / all, 0.0, 1.0) : 0.0;
 }
 }
