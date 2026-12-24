@@ -224,6 +224,7 @@ float wear = 0.0; // how far from an edge it is chipped or rubbed, cm
 float bare = 1.0; // brightness of what shows there
 float bareRough = 1.0;
 float soak = 0.0; // whether water stays on it
+float settle = 1.0; // how much of the dust shows
 """
 PATTERN_END = """
 float up = saturate((Facing.z - 0.9) * 12.0);
@@ -239,7 +240,7 @@ shade *= 1.0 - 0.5 * low;
 float damp = Wet * soak * up * (1.0 - smoothstep(0.37, 0.47, Grime));
 float wet = Wet * soak * up * (1.0 - smoothstep(0.36, 0.39, Grime));
 shade *= 1.0 - 0.32 * damp - 0.18 * wet;
-float dust = Facing.z > 0.7 ? saturate(Grime * 1.7 - 0.5) * 0.6 : 0.0;
+float dust = Facing.z > 0.7 ? saturate(Grime * 1.7 - 0.5) * 0.6 * settle : 0.0;
 return float4(shade, lerp(rough + dust * 0.2, 0.1, wet), dust * (1.0 - damp), wet);
 """
 
@@ -275,11 +276,13 @@ float row = floor(board.y / 14.0);
 bool laid = level && boxed && min(scale.x, scale.y) > 1.5;
 float reach = laid ? board.x / 220.0 + frac(sin(row * 78.233) * 9341.7) : 0.0;
 float tone = frac(sin(row * 12.9898 + 4.1 + floor(reach) * 7.7) * 43758.5453);
-float across = board.y + 2.2 * sin(board.x * 0.021 + tone * 6.3) + 0.7 * sin(board.x * 0.09 + tone * 17.0);
-float ring = sin(across * 2.1 + 1.6 * sin(across * 0.63 + tone * 9.0)) * saturate(1.6 - Pixel);
+float across = board.y + 1.6 * sin(board.x * 0.012 + tone * 6.3) + 0.22 * sin(board.x * 0.047 + tone * 17.0);
+// Rings of half a centimetre to two, strong and weak by turns, and fibres finer than a millimetre between them.
+float ring = sin(across * 4.7 + 2.4 * sin(across * 0.83 + tone * 9.0)) * (0.55 + 0.45 * sin(across * 0.57 + tone * 31.0)) * saturate(1.3 - Pixel * 2.0);
+float fibre = sin(board.y * 31.0 + 3.0 * sin(board.x * 0.31 + board.y * 1.7)) * saturate(1.0 - Pixel * 9.0);
 float gap = saturate(1.4 - (board.y - row * 14.0) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
 gap = laid ? max(gap, saturate(1.4 - frac(reach) * 220.0 / max(0.3, Pixel)) * saturate(0.6 / max(Pixel, 0.01))) : gap;
-shade = lerp(0.82, 1.14, tone) * (1.0 + 0.13 * ring) * (1.0 - 0.45 * gap);
+shade = lerp(0.82, 1.14, tone) * (1.0 + 0.1 * ring + 0.05 * fibre) * (1.0 - 0.45 * gap);
 rough = 1.0 + 0.12 * ring;
 wear = 0.7;
 bare = 1.7;
@@ -301,8 +304,15 @@ bareRough = 0.65;
 # A plain weave. It is gone two metres away, and the pile then only looks uneven.
 FABRIC = """
 float weave = sin(at.x * 9.0) * sin(at.y * 9.0) * saturate(1.0 - Pixel * 3.0);
-float fold = sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel * 0.1);
-shade = 1.0 + 0.28 * weave + 0.07 * fold;
+// A carpet lies flat: no folds, but tufts of half a centimetre that do not all take the light alike. Pale dust on dark pile
+// would read as fog, so hardly any of it shows.
+float2 tuft = floor(at / 0.6);
+float2 clump = floor(at / 2.6);
+float pile = (frac(sin(dot(tuft, float2(12.9898, 78.233))) * 43758.5453) - 0.5) * saturate(1.7 - Pixel * 2.0)
+    + 0.3 * (frac(sin(dot(clump, float2(39.346, 11.135))) * 24634.6345) - 0.5) * saturate(1.4 - Pixel * 0.55);
+float fold = level ? 0.0 : sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel * 0.1);
+shade = 1.0 + 0.28 * weave + 0.07 * fold + (level ? 0.26 * pile : 0.0);
+settle = 0.1;
 """
 
 # Glazed tiles in grey grout: 30 cm in kitchens and halls, and clouded slabs of stone on the ground floor.
@@ -384,7 +394,7 @@ def build_metal(material):
 
 
 def build_fabric(material):
-    build_patterned(material, FABRIC, (0.8, 0.8, 0.82, 0.0), (1.1, 1.08, 1.06, 0.0), 0.16)
+    build_patterned(material, FABRIC, (0.88, 0.88, 0.89, 0.0), (1.06, 1.05, 1.04, 0.0), 0.05)
 
 
 def build_tiles(material):
@@ -557,11 +567,24 @@ def unlit(material, blend_mode=None):
 
 
 def build_lit_pane(material):
-    """Lamps and lit windows. No two are equally bright, and upright panes have a blind, a curtain or a frame."""
+    """Lamps, lit windows and screens. No two are equally bright. Windows have a blind, a curtain or a frame, screens a dim
+    picture: a white one would be the brightest thing in a dark room."""
     unlit(material)
     code = """
 float share = floor(Share * 64.0) / 64.0;
 float light = lerp(0.6, 1.25, share);
+float3 size = 100.0 * float3(length(AxisX), length(AxisY), length(AxisZ));
+float wide = max(size.x, size.y);
+if (abs(Facing.z) < 0.6 && min(size.x, size.y) < 1.7 && size.z > 18.0 && size.z < 62.0 && wide > 28.0 && wide < 130.0)
+{
+    float2 at = saturate(Card);
+    float row = floor(at.y * 22.0);
+    float text = step(frac(at.y * 22.0), 0.45) * step(0.24, at.x) * step(at.x, 0.3 + 0.62 * frac(sin(row * 12.9898 + share * 9.0) * 43758.5453)) * step(0.14, at.y);
+    float3 shown = float3(0.10, 0.13, 0.17) + 0.16 * text;
+    shown = at.x < 0.2 ? float3(0.05, 0.07, 0.10) : shown;
+    shown = at.y < 0.09 ? float3(0.06, 0.12, 0.2) : shown;
+    return shown * lerp(0.8, 1.2, share);
+}
 if (abs(Facing.z) < 0.5)
 {
     float bar = share > 0.5 ? smoothstep(0.03, 0.05, abs(Card.x - 0.5)) : 1.0;
@@ -574,7 +597,8 @@ return Color * light;
                   Color=colour(material, -800, -200, (1.5, 1.35, 1.05, 1.0)),
                   Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
                   Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -800, 120),
-                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 240))
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 240),
+                  **box_inputs(material, -1200, 400, node(material, unreal.MaterialExpressionWorldPosition, -1400, 400)))
     LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
@@ -717,16 +741,16 @@ MATERIALS = (
     ("M_Gun", 1, build_gun),
     ("M_Concrete", 3, build_concrete),
     ("M_Plaster", 3, build_plaster),
-    ("M_Wood", 4, build_wood),
+    ("M_Wood", 5, build_wood),
     ("M_Metal", 3, build_metal),
-    ("M_Fabric", 3, build_fabric),
+    ("M_Fabric", 4, build_fabric),
     ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
     ("M_Smoke", 2, build_smoke),
-    ("M_LitPane", 1, build_lit_pane),
+    ("M_LitPane", 2, build_lit_pane),
     ("M_City", 1, build_city),
     ("M_Column", 1, build_column),
     ("M_Horizon", 1, build_horizon),
