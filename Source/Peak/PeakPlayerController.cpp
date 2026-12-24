@@ -308,12 +308,13 @@ void APeakPlayerController::AddSticks(FPeakFrameInput& Input, const FVector2D& L
 
 void APeakPlayerController::UpdateHelp(double DeltaSeconds)
 {
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
 	if (WasInputKeyJustPressed(EKeys::F1))
 	{
 		bHelpVisible = !bHelpVisible;
 		HelpSecondsLeft = 0.0;
 	}
-	else if (HelpSecondsLeft > 0.0)
+	else if (HelpSecondsLeft > 0.0 && !(Mode && Mode->Story() && Mode->Story()->IsHeld())) // nobody can read it on the black screen
 	{
 		HelpSecondsLeft -= DeltaSeconds;
 		bHelpVisible = HelpSecondsLeft > 0.0;
