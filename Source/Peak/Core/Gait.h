@@ -30,6 +30,9 @@ struct GaitInput
 	double LimpSide = 0.0;  // -1 left, 1 right
 	double Effort = 0.0;    // 1 out of breath or in pain
 	double Stature = 0.0;   // taller or shorter than the zones were measured for, -5 to 2 cm, all of it in the legs
+	// The stride of Core/Motion.h, so that a step is seen when it is heard and felt. Without a length the gait keeps its own.
+	double StrideCm = 0.0;
+	double StridePhase = 0.0; // radians, the right foot lands at half pi
 };
 
 /** A mass on a damped spring, exact for any length of frame. */
@@ -195,7 +198,12 @@ public:
 		for (int i = 0; i < steps; ++i)
 		{
 			GaitInput part = in;
-			part.Position = from + (in.Position - from) * (static_cast<double>(i + 1) / steps);
+			const double left = 1.0 - static_cast<double>(i + 1) / steps;
+			part.Position = in.Position - (in.Position - from) * left;
+			if (in.StrideCm > 0.0)
+			{
+				part.StridePhase -= 2.0 * Pi * std::hypot(in.Velocity.x, in.Velocity.y) * dt * left / in.StrideCm;
+			}
 			Advance(pose, part, dt / steps, ground);
 		}
 		Last = in.Position;
@@ -349,6 +357,10 @@ private:
 		// Up and down stairs the steps are short, and going down the toes feel for the edge.
 		Slope += ((flat > 30.0 ? Clamp(RootZ.V / flat, -1.0, 1.0) : 0.0) - Slope) * (1.0 - std::exp(-6.0 * dt));
 		Now.Length *= 1.0 - .52 * Ramp(std::fabs(Slope), .15, .55) * (1.0 - .5 * Now.Run);
+		if (in.StrideCm > 0.0)
+		{
+			Now.Length = in.StrideCm;
+		}
 		if (going && !Going)
 		{
 			// Off with the foot that is already behind, or with the good one's support if one is hurt.
@@ -360,6 +372,11 @@ private:
 		if (going)
 		{
 			Cycle = Fraction(Cycle + flat / Now.Length * dt);
+			if (in.StrideCm > 0.0)
+			{
+				const double late = in.StridePhase / (2.0 * Pi) - .25 - Cycle;
+				Cycle = Fraction(Cycle + (late - std::round(late)) * (1.0 - std::exp(-12.0 * dt)));
+			}
 		}
 
 		const bool resting = afoot && !going;
@@ -871,7 +888,7 @@ private:
 	{
 		Fallen = true;
 		Asleep = false;
-		Falling = Owed = Still = Grounded = 0.0;
+		Falling = Owed = Still = Grounded = OnFloor = 0.0;
 		Lies = {};
 		Down = 0.0;
 		if (!Known)
@@ -1057,6 +1074,7 @@ private:
 				}
 			}
 		}
+		Rub(start, Weight);
 		const bool lies = Heavy[ShoulderL].Touching || Heavy[ShoulderR].Touching || Heavy[Skull].Touching;
 		Grounded += lies ? Tick : 0.0;
 		for (int i = 0; i < Joints; ++i)
@@ -1078,13 +1096,55 @@ private:
 		}
 		const Vec3 trunk = (Heavy[ShoulderL].At - Heavy[ShoulderL].Was + Heavy[ShoulderR].At - Heavy[ShoulderR].Was + Heavy[HipL].At - Heavy[HipL].Was + Heavy[HipR].At - Heavy[HipR].Was) * .25;
 		// What has come to rest stiffens within a second, or it would creep and twitch for ever.
-		const bool settled = Grounded > .5 && Length(trunk) < 45.0 * Tick && std::max({Above(AnkleL), Above(AnkleR), Above(WristL), Above(WristR)}) < 26.0;
+		const bool settled = OnFloor > 2.2 || (Grounded > .5 && Length(trunk) < 45.0 * Tick && std::max({Above(AnkleL), Above(AnkleR), Above(WristL), Above(WristR)}) < 26.0);
 		Still = settled ? Still + Tick : std::max(Still - 3.0 * Tick, 0.0);
 		for (int i = 0; i < Joints; ++i)
 		{
 			const Vec3 held = (Heavy[i].At - start[i]) * -Smooth(Still);
 			Heavy[i].At += held;
 			Heavy[i].Was += held;
+		}
+	}
+
+	/**
+	 * A floor holds whatever lies on it. Bones and joints pull at each other in every tick, and without this they would
+	 * make a body crawl: soon after the hips or the trunk have come down it stays there as a whole, only limbs still move.
+	 */
+	void Rub(const Vec3 (&start)[Joints], const double (&weight)[Joints])
+	{
+		bool down = false;
+		Vec3 middle, moved;
+		double mass = 0.0;
+		for (int i = 0; i < Joints; ++i)
+		{
+			const double m = 1.0 / weight[i];
+			down = down || (i <= HipR && Heavy[i].Touching) || Falling > 1.4;
+			middle += start[i] * m;
+			moved += (Heavy[i].At - start[i]) * m;
+			mass += m;
+		}
+		OnFloor += down ? Tick : 0.0;
+		if (OnFloor <= 0.0)
+		{
+			return;
+		}
+		middle = middle * (1.0 / mass);
+		moved = moved * (1.0 / mass);
+		double spin = 0.0, inertia = 1e-6;
+		for (int i = 0; i < Joints; ++i)
+		{
+			const Vec3 arm = start[i] - middle, step = Heavy[i].At - start[i];
+			spin += (arm.x * step.y - arm.y * step.x) / weight[i];
+			inertia += (arm.x * arm.x + arm.y * arm.y) / weight[i];
+		}
+		spin /= inertia;
+		const double slowed = std::exp(-OnFloor / .16) * Tick, slide = std::hypot(moved.x, moved.y);
+		const double far = std::max(1.0 - 380.0 * slowed / std::max(slide, 1e-9), 0.0), round = std::max(1.0 - 7.0 * slowed / std::max(std::fabs(spin), 1e-9), 0.0) * spin;
+		for (int i = 0; i < Joints; ++i)
+		{
+			const Vec3 arm = start[i] - middle;
+			const Vec3 back{moved.x * far - arm.y * round, moved.y * far + arm.x * round, 0};
+			Heavy[i].At += back * -1.0;
 		}
 	}
 
@@ -1100,6 +1160,12 @@ private:
 		for (const int i : {static_cast<int>(Skull), static_cast<int>(ShoulderL), static_cast<int>(ShoulderR)})
 		{
 			Heavy[i].At += over;
+		}
+		// Nobody stays on elbows and knees either.
+		const double propped = Ramp((Above(ShoulderL) + Above(ShoulderR)) * .5, 26, 36) * Ramp(Falling, .5, .8) * (1.0 - upright);
+		for (const int i : {static_cast<int>(ShoulderL), static_cast<int>(ShoulderR), static_cast<int>(HipL), static_cast<int>(HipR)})
+		{
+			Heavy[i].At += (Vec3{right.x, right.y, 0} * (Side * 1400.0) + Vec3{0, 0, -900.0}) * (push * propped);
 		}
 		// Once down, the weight spreads out along the way the body fell instead of staying in a heap.
 		if (Grounded <= .04 || Length(Lies) < .5)
@@ -1271,6 +1337,7 @@ private:
 	Vec3 Lies;         // from the hips to the head of somebody on the floor
 	double Side = 1.0; // the one the body tips to
 	double Grounded = 0.0; // seconds since the shoulders or the head came down
+	double OnFloor = 0.0;  // seconds since the trunk or the hips did
 	double Falling = 0.0, Owed = 0.0, Still = 0.0, Down = 0.0;
 	int NextLook = 0;
 };

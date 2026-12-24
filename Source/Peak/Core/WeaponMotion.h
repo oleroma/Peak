@@ -137,7 +137,8 @@ inline const GunWorks& WorksOf(WeaponId id)
 
 /** Where the character holds a gun in front of the eye: at the hip, and with the sights on the line of sight. */
 inline Vec3 HipHold(WeaponId id) { return {id == WeaponId::Glock17 ? 38.0 : 26.0, 13.0, -17.0}; }
-inline Vec3 SightedHold(WeaponId id) { return {id == WeaponId::Glock17 ? 48.0 : 30.0, 0.0, -GetWeapon(id).SightHeightCm}; }
+/** The shotgun's stock has no pistol grip: any nearer and the hand behind the trigger fills the view. */
+inline Vec3 SightedHold(WeaponId id) { return {id == WeaponId::Glock17 ? 48.0 : id == WeaponId::M870 ? 38.0 : 30.0, 0.0, -GetWeapon(id).SightHeightCm}; }
 
 /** How far open the action is, 0 to 1, this long after a shot. The gas throws it back, the spring only pushes it home. */
 inline double BoltCycle(WeaponId id, double seconds)
@@ -547,6 +548,8 @@ struct GunInput
 	int Shots = 0;            // fired this frame
 	int Ammo = 0;             // of the gun that Shown() names, after those shots
 	bool Reloading = false;   // of the same gun
+	bool Chambering = false; // from WeaponAction, like the next one: they let a broken off reload go on where it was
+	double ReloadShare = 0.0;
 	bool Trigger = false;
 	bool Lowered = false;     // both hands busy with something else
 	double AimAlpha = 0.0;    // the character's Ads, 0 to 1
@@ -702,7 +705,9 @@ private:
 			if (in.Reloading && (Doing != Action::Reload || (Now == WeaponId::M870 && in.Ammo != ReloadFrom)))
 			{
 				ReloadFrom = in.Ammo;
-				Begin(Action::Reload, GunHandling::Reload(Now, in.Ammo));
+				const bool resumed = in.Chambering && in.ReloadShare > SeatShare(Now, true);
+				Begin(Action::Reload, GunHandling::Reload(Now, resumed ? 0 : in.Ammo));
+				Clock = resumed ? in.ReloadShare : 0.0;
 			}
 			else if (!in.Reloading && Doing == Action::Reload)
 			{

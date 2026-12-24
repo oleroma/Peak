@@ -36,6 +36,8 @@ struct Shooter
 		In.Trigger = trigger;
 		In.Ammo = Gun.Ammo();
 		In.Reloading = Gun.Reloading();
+		In.Chambering = Gun.Chambering();
+		In.ReloadShare = Gun.ReloadShare();
 		Motion.Update(In, dt);
 		Shots += In.Shots;
 		Cases += static_cast<int>(Motion.Pose().Cases.size());

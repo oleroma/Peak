@@ -29,7 +29,11 @@ const FPeakShape* WeaponPart(PeakCore::WeaponId Id, PeakCore::GunPart Part, bool
 const FPeakShape* Cartridge(PeakCore::WeaponId Id, bool bFired, bool bOneSlot);
 /** The left hand around this gun's magazine, for PeakCore::LeftGrip::Magazine. Its finishes are body slots. */
 const FPeakShape* MagazineHand(PeakCore::WeaponId Id, PeakCore::Attire Dress);
-const FPeakShape* Body(PeakCore::BodyPiece Piece, PeakCore::Attire Dress, PeakCore::HandShape Hand);
+/** Look is the number of a PeakCore::LookOf. */
+const FPeakShape* Body(PeakCore::BodyPiece Piece, PeakCore::Attire Dress, PeakCore::HandShape Hand, int32 Look = 0);
+
+/** How many looks people in these clothes have. Behind the crew's masks only their build differs. */
+int32 LooksOf(PeakCore::Attire Dress);
 
 /** Builds everything at once, so that nothing has to be built in the middle of a fight. False if any of it failed. */
 bool BuildAll();

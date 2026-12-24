@@ -228,6 +228,21 @@ static void TestSeat()
 			EXPECT(gun.Reloading() && gun.Ammo() == left); // the trigger does not help while the hand holds the magazine
 			Run(gun, .04);
 			EXPECT(gun.Reloading() && gun.Ammo() == full + (empty ? 0 : 1));
+			if (empty)
+			{
+				// Breaking off does not work the bolt: the first shot comes no sooner than after the whole reload.
+				WeaponAction early = gun;
+				early.CancelReload();
+				EXPECT(!early.Reloading() && early.Ammo() == full);
+				double t = seat + .01;
+				int shots = 0;
+				for (bool down = true; shots == 0 && t < 10.0; t += .005, down = !down)
+				{
+					shots = early.Update(.005, down, 1.0);
+				}
+				EXPECT(shots == 1 && early.Ammo() == full - 1);
+				EXPECT(t > GetWeapon(id).ReloadSeconds - .02 && t < GetWeapon(id).ReloadSeconds + .05);
+			}
 			// A round in the chamber can go at once. After an empty magazine the bolt has to close first.
 			EXPECT(gun.Update(.005, true, 1.0) == (empty ? 0 : 1));
 			EXPECT(gun.Reloading() == empty);

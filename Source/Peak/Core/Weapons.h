@@ -259,7 +259,7 @@ public:
 	{
 		Id = id;
 		Rounds = GetWeapon(id).MagazineSize + 1;
-		Cooldown = ReloadLeft = 0.0;
+		Cooldown = ReloadLeft = BoltLeft = 0.0;
 	}
 	WeaponId Current() const { return Id; }
 	const WeaponSpec& Spec() const { return GetWeapon(Id); }
@@ -268,7 +268,12 @@ public:
 
 	void StartReload()
 	{
-		if (!Reloading() && Rounds < Spec().MagazineSize + (Rounds > 0 ? 1 : 0))
+		if (BoltLeft > 0.0)
+		{
+			ReloadLeft = BoltLeft; // the magazine sits, the bolt is still to be worked
+			BoltLeft = 0.0;
+		}
+		else if (!Reloading() && Rounds < Spec().MagazineSize + (Rounds > 0 ? 1 : 0))
 		{
 			ReloadLeft = Spec().ReloadSeconds;
 			WasEmpty = Rounds == 0;
@@ -277,7 +282,15 @@ public:
 	}
 
 	/** Breaks a reload off, to run, to fight or to change guns. A magazine that sits already stays in. */
-	void CancelReload() { ReloadLeft = 0.0; }
+	void CancelReload()
+	{
+		BoltLeft = Reloading() && Seated && WasEmpty ? ReloadLeft : 0.0;
+		ReloadLeft = 0.0;
+	}
+	/** The chamber was empty when this reload began, so it ends with the bolt. */
+	bool Chambering() const { return Reloading() && WasEmpty; }
+	/** How far the reload is, from 0 to 1. One that goes on after a break begins behind the seat. */
+	double ReloadShare() const { return Reloading() ? 1.0 - ReloadLeft / Spec().ReloadSeconds : 0.0; }
 
 	/** Handling below 1 slows reloading: a wounded arm works the gun badly. */
 	int Update(double dt, bool triggerDown, double handling)
@@ -286,6 +299,10 @@ public:
 		const bool pulled = triggerDown && !TriggerWasDown;
 		TriggerWasDown = triggerDown;
 		Cooldown -= dt;
+		if (BoltLeft > 0.0 && pulled)
+		{
+			StartReload(); // nothing is in the chamber yet
+		}
 		if (Reloading())
 		{
 			if (spec.Mode == FireMode::Pump && pulled && Rounds > 0)
@@ -313,7 +330,7 @@ public:
 			}
 		}
 		int shots = 0;
-		const bool wantsFire = spec.Mode == FireMode::Auto ? triggerDown : pulled;
+		const bool wantsFire = BoltLeft <= 0.0 && (spec.Mode == FireMode::Auto ? triggerDown : pulled);
 		if (wantsFire)
 		{
 			const double interval = 60.0 / spec.RoundsPerMinute;
@@ -351,6 +368,7 @@ private:
 	int Rounds = 31;
 	double Cooldown = 0.0;
 	double ReloadLeft = 0.0;
+	double BoltLeft = 0.0; // of an empty reload that was broken off after the magazine
 	bool WasEmpty = false; // when the reload began
 	bool Seated = false;
 	bool TriggerWasDown = false;

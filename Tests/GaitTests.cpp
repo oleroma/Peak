@@ -219,7 +219,7 @@ void TestFalls()
 		w.Body.Hit(static_cast<Zone>(k % static_cast<int>(Zone::Count)), {std::cos(k * 1.3), std::sin(k * 1.3), 0}, 1.0);
 		w.In.Conscious = false;
 		double seconds = 0.0;
-		Vec3 last = before;
+		Vec3 last = before, downAt = before;
 		while (!w.Body.AtRest() && seconds < 8.0)
 		{
 			w.Step(1.0 / 60.0);
@@ -227,7 +227,13 @@ void TestFalls()
 			const Vec3 now = w.World(w.Pose.Bones.Chest.Point({0, 0, 130}));
 			EXPECT(Length(now - last) < 22.0); // falls, and never jumps
 			last = now;
+			if (seconds < 1.2)
+			{
+				downAt = now;
+			}
 		}
+		// A floor holds what lies on it. The pull of the joints once made bodies crawl and spin across the room.
+		EXPECT(std::hypot(last.x - downAt.x, last.y - downAt.y) < 45.0);
 		slowest = std::max(slowest, seconds);
 		if (seconds > 5.0 || std::hypot(last.x - before.x, last.y - before.y) > 450.0)
 		{
