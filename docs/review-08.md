@@ -32,3 +32,11 @@ Seen: 19 pictures from the PC, 1280 x 720, in `pictures/00-55`. Frame rates are 
 | M7 | The server room is plain dark boxes (known, being changed) | Doors, handles, lights, vents, as in the racks in the next room | `server_room` again |
 
 Order: M1, M2, M4, M6, then the rest. L7 (left peeks show more) is still open and comes with the models thread's fix.
+
+## Retest of M1 at 165b289 (peeking branch, 23:18 UTC)
+
+**M1 fixed in the rules.** It was no moment on the way: the gun stayed beside the eye until 4 cm past the edge. My own run, both sides, edges at 15, 22 and 30 cm, 10 to 31 degrees: wherever I held the eye past the edge (1.8 cm and more), the sights are exactly at it. After a fast roll they are lined up at most 0.08 s after the eye clears the edge. With the eye behind the edge the gun stays low. Eye travel per degree, trembling hold (no flicker) and time to aim are as good as before. 22 of 22 test programs pass.
+
+Still wanted from the PC: the held peeks at 10, 17, 24 and 31 degrees, and one close look at 1 to 4 cm past the edge, where the hand may go up to 3 cm into the frame. A hand visibly inside the frame doesn't pass.
+
+L7 (left peeks show more) isn't fixed in this branch; the numbers are the same as at 1c52ad4.
