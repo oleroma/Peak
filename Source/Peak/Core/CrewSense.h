@@ -10,15 +10,19 @@ namespace CrewTuning
 {
 constexpr double NoticeSeconds = 1.1;       // to recognise a whole standing person 10 m ahead
 constexpr double SurpriseSeconds = 0.8;     // from recognising to raising the gun, on average
-constexpr double ReadySeconds = 0.4;        // the same when the enemy was expected there
 /** How far off the aim starts, at least how far that is up close, and how long it takes to shrink to a third. */
 struct AimStart { double MissDeg, MissCm, SettleSeconds; };
 constexpr AimStart Surprised{4.5, 55.0, 1.1}; // the first burst passes a body by
-constexpr AimStart Waiting{1.6, 24.0, 0.35};  // the gun already points at that corner
+constexpr AimStart Waiting{1.6, 24.0, 0.5};   // the gun already points at that corner, and it settles with the danger, not with time
 constexpr double ExpectedSeconds = 10.0;      // news older than this no longer keeps a gun on the spot
 constexpr double ExpectedDeg = 20.0;          // and it has to be about where they look
-constexpr double ExpectedRangeCm = 3000.0;
-constexpr double ExpectedNotice = 8.0;        // awareness per second for whoever appears there
+// How long someone may show how much of themselves to a gun that waits for them. At 1 the trigger is pulled.
+constexpr double DangerPerSecond = 2.8;       // with the whole body in view 9 m away
+constexpr double DangerShareExponent = 0.5;   // half of the body is more than half as dangerous
+constexpr double DangerFades = 0.3;           // seconds in cover until a third is left
+constexpr double DangerMost = 4.0;
+constexpr double SamePlaceCm = 45.0;          // a head that comes out here again was waited for
+constexpr double DangerPerRepeat = 0.25;      // and each time makes the next one quicker
 constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
 constexpr double HearingScale = 1.0;
@@ -117,11 +121,28 @@ inline double NoticeRate(const Sighting& s, CrewMood mood)
 	return std::min(rate, 4.0); // nobody recognises anyone in a single frame
 }
 
-/** Somebody appears where a gun is already waiting: a glance is enough. */
-inline double ExpectedRate(double rate, double distanceCm)
+/**
+ * The rule of peeking. A gun already waits at the corner. How much of the body shows, and for how long, add up to one
+ * danger: it decides both when the first shot comes and how well it is aimed. Cover makes it fade quickly.
+ */
+inline double DangerRate(double share, double distanceCm, int repeats)
 {
-	return rate > 0.0 && distanceCm < CrewTuning::ExpectedRangeCm ? std::max(rate, CrewTuning::ExpectedNotice) : rate;
+	if (share <= 0.0)
+	{
+		return 0.0;
+	}
+	const double distance = Clamp(std::sqrt(900.0 / std::max(distanceCm, 1.0)), 0.5, 1.2);
+	return CrewTuning::DangerPerSecond * std::pow(share, CrewTuning::DangerShareExponent) * distance
+		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 3));
 }
+
+inline double StepDanger(double danger, double rate, double dt)
+{
+	return rate > 0.0 ? std::min(danger + rate * dt, CrewTuning::DangerMost) : danger * std::exp(-dt / CrewTuning::DangerFades);
+}
+
+/** The danger at which this person fires, a little different every time. */
+inline double DangerNeeded(double roll) { return Lerp(0.85, 1.2, roll); }
 
 /** Unseen is the time since any part of the person was last in view. */
 inline double StepAwareness(double awareness, double rate, double unseen, double dt)
@@ -173,12 +194,12 @@ inline bool IsExpected(CrewMood mood, double sinceNews, double offAimDeg)
 	return (mood == CrewMood::Fighting || mood == CrewMood::Hunting) && sinceNews < CrewTuning::ExpectedSeconds && offAimDeg < CrewTuning::ExpectedDeg;
 }
 
-inline double ReactionSeconds(bool expected, double roll)
+inline double ReactionSeconds(double roll)
 {
-	return (expected ? CrewTuning::ReadySeconds : CrewTuning::SurpriseSeconds) * Lerp(0.75, 1.25, roll);
+	return CrewTuning::SurpriseSeconds * Lerp(0.75, 1.25, roll);
 }
 
-/** How far to one side the aim still is. The side is picked once per sighting, so the first shot goes past. */
+/** How far to one side the aim still is. When expected, the track is the danger beyond the first shot. The side is picked once per sighting, so the first shot goes past. */
 inline double MissDeg(double trackSeconds, double rangeCm, bool expected)
 {
 	const CrewTuning::AimStart& start = expected ? CrewTuning::Waiting : CrewTuning::Surprised;

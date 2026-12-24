@@ -29,7 +29,7 @@ public:
 	PeakCore::CrewMood GetMood() const { return Mood; }
 
 	/** An order: this person is there, run. Has to be repeated, because people move. */
-	void HuntDown(APeakCharacter& Target);
+	void HuntDown(APeakCharacter& Target, bool bGunUp = true);
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
@@ -53,11 +53,18 @@ private:
 	void AnswerCall(APeakCharacter& Target, const FVector& Place, const FVector& Feet, const FVector& Caller);
 	void UpdateMood();
 	void Forget();
-	bool Reacted() const { return bVisible && Now >= SpottedAt + Reaction; }
+	bool Reacted() const { return bVisible && (bWaiting ? Danger >= DangerLimit : Now >= SpottedAt + Reaction); }
+	/** How much of somebody shows from here. */
+	double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other) const;
 
 	// Walking
 	void SetCourse(const APeakCharacter& Me, const PeakCore::CityLayout& Layout, int32 Goal);
 	bool Walk(const APeakCharacter& Me, double Pace);
+	/** What is left of the route, in cm. */
+	double RouteLeft(const APeakCharacter& Me) const;
+	bool IsRunning(const APeakCharacter& Me) const;
+	/** The node to go to for a look at a place. The nearest one may be behind a wall. */
+	int32 NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const;
 	bool HasArrived() const { return Route.Num() > 0 && RouteIndex >= Route.Num(); }
 	void ClearRoute();
 	void Begin(EErrand NewErrand);
@@ -121,6 +128,14 @@ private:
 	double TrackTime = 0.0;
 	bool bExpected = false;                   // the enemy came into view where the gun already pointed
 	bool bWaiting = false;                    // and that still helps the aim
+	double Danger = 0.0;                      // to that enemy, see PeakCore::DangerRate
+	double DangerLimit = 1.0;                 // where this finger moves
+	FVector LastHead = FVector::ZeroVector;   // where the enemy's head came out the last time
+	int32 Repeats = 0;                        // and how often in a row
+	bool bMuzzleBlocked = false;              // the eye sees more than the gun can hit
+	double ClearSide = 0.0;                   // the way to step then
+	double BlockedSince = 0.0;
+	bool bGunDown = false;                    // knows where the enemy is, and is still surprised to meet them
 	FVector2D MissSide = FVector2D(1.0, 0.0); // yaw, pitch, of the first shots
 	struct FHeard
 	{

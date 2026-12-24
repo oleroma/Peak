@@ -106,7 +106,7 @@ private:
 	uint32 PadPressed = 0;             // buttons that went down this frame
 	double GyroLeanDeg = 0.0;
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
-	double HelpSecondsLeft = 12.0;
+	double HelpSecondsLeft = 6.0; // gone before the first corner, where it would hide the guard
 	bool bPadConnected = false;
 	bool bHelpVisible = true;
 	bool bCrouchToggled = false;

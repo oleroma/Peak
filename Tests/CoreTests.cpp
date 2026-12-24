@@ -568,6 +568,37 @@ static void TestLimbDamageHinders()
 	EXPECT_NEAR(rested.BloodMl(), 5000, 1e-9);
 }
 
+/** Every few degrees of a lean show a little more, and nothing of a person standing behind the edge shows. */
+static void TestLeanShowsGradually()
+{
+	const auto shown = [](double angle)
+	{
+		BodyPose pose;
+		pose.Lean.AngleDeg = angle;
+		double share = 0;
+		for (const BodySample& s : BodySamples(pose))
+		{
+			share += s.At.y > 22 ? s.Weight : 0;
+		}
+		return share;
+	};
+	double all = 0, last = 0;
+	for (const BodySample& s : BodySamples(BodyPose()))
+	{
+		all += s.Weight;
+	}
+	EXPECT_NEAR(all, 1, 1e-9);
+	EXPECT(shown(0) == 0);
+	int steps = 0;
+	for (double angle = 0; angle <= LeanPose::FullLeanDeg; angle += 1)
+	{
+		EXPECT(shown(angle) >= last);
+		steps += shown(angle) > last ? 1 : 0;
+		last = shown(angle);
+	}
+	EXPECT(steps >= 3 && last > 0.2 && last < 0.5);
+}
+
 /** Sitting on the floor keeps every joint above it and the head within reach of a low wall. */
 static void TestSittingPose()
 {
@@ -875,7 +906,7 @@ int main(int argc, char** argv)
 		{"gyro axes are independent", TestGyroAxes}, {"lean is continuous", TestLeanIsContinuous},
 		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
 		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
-		{"hit reaction", TestHitReaction}, {"blackouts end", TestBlackoutEnds}, {"sitting on the floor", TestSittingPose},
+		{"hit reaction", TestHitReaction}, {"blackouts end", TestBlackoutEnds}, {"sitting on the floor", TestSittingPose}, {"a lean shows gradually", TestLeanShowsGradually},
 		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
 		{"walk probe", TestWalkProbe}, {"sounds", TestSynth}, {"city", TestCity}};
 	for (const Test& t : tests)

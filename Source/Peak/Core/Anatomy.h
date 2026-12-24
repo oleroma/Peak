@@ -73,6 +73,31 @@ private:
 	}
 };
 
+/** A point of the body and the share of its outline that it stands for. Whoever looks at someone tests which of these show. */
+struct BodySample
+{
+	Vec3 At;
+	double Weight;
+};
+
+/** Thirteen points, side by side in pairs, so that every few degrees of a lean show one more. The weights add up to 1. */
+inline std::vector<BodySample> BodySamples(const BodyPose& pose)
+{
+	std::vector<BodySample> samples;
+	samples.reserve(13);
+	samples.push_back({pose.TorsoPoint({0, 0, 166}), .10});
+	for (const double side : {-1.0, 1.0})
+	{
+		samples.push_back({pose.TorsoPoint({0, 17 * side, 143}), .09});
+		samples.push_back({pose.TorsoPoint({0, 8 * side, 130}), .10});
+		samples.push_back({pose.TorsoPoint({0, 8 * side, 112}), .08});
+		samples.push_back({pose.TorsoPoint({0, 8 * side, 97}), .06});
+		samples.push_back({(pose.LegPoint(0, side) + pose.LegPoint(1, side)) * .5, .07});
+		samples.push_back({(pose.LegPoint(1, side) + pose.LegPoint(2, side)) * .5, .05});
+	}
+	return samples;
+}
+
 template <typename Part>
 struct BodyCapsule
 {

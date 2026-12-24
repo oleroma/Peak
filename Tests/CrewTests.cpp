@@ -114,8 +114,7 @@ void TestShooting()
 	std::printf("shooting\n");
 	for (const double roll : {0.0, 0.5, 1.0})
 	{
-		EXPECT(ReactionSeconds(false, roll) > ReactionSeconds(true, roll));
-		EXPECT(ReactionSeconds(true, roll) >= 0.25);
+		EXPECT(ReactionSeconds(roll) >= 0.5);
 	}
 	// The first shot passes a body by at any range, a long look finds it.
 	for (const double range : {250.0, 500.0, 1000.0, 3000.0})
@@ -132,7 +131,7 @@ void TestShooting()
 	EXPECT(TrackLeft(3.0, 2.0) < 1.0 && TrackLeft(3.0, 0.0) == 3.0);
 
 	// Walking into an unaware man's view at 10 m: over two seconds before a bullet can hit, and not for ever.
-	const double seen = TimeTo(1.0, {1000.0, 0.0, 1.0, 330.0, false}, CrewMood::Searching) + ReactionSeconds(false, 0.5);
+	const double seen = TimeTo(1.0, {1000.0, 0.0, 1.0, 330.0, false}, CrewMood::Searching) + ReactionSeconds(0.5);
 	double track = 0.0;
 	while (std::tan(MissDeg(track, 1000.0, false) * DegToRad) * 1000.0 > 25.0)
 	{
@@ -140,24 +139,49 @@ void TestShooting()
 	}
 	EXPECT(seen + track > 2.0 && seen + track < 5.0);
 
-	// A corner they already aim at: half a second is safe from the settled aim, a whole one is not.
 	EXPECT(IsExpected(CrewMood::Hunting, 3.0, 5.0) && IsExpected(CrewMood::Fighting, 1.0, 5.0));
 	EXPECT(!IsExpected(CrewMood::Searching, 0.0, 0.0) && !IsExpected(CrewMood::Suspicious, 0.0, 0.0));
 	EXPECT(!IsExpected(CrewMood::Hunting, 60.0, 0.0) && !IsExpected(CrewMood::Hunting, 1.0, 60.0));
-	for (const double range : {600.0, 900.0, 1200.0})
-	{
-		const double early = std::max(0.5 - ReactionSeconds(true, 0.5), 0.0), late = 1.2 - ReactionSeconds(true, 0.5);
-		EXPECT(std::tan(MissDeg(early, range, true) * DegToRad) * range > 15.0);
-		EXPECT(std::tan(MissDeg(late, range, true) * DegToRad) * range < 6.0);
-		// A head at that corner is recognised at a glance, and the settled gun stays on it.
-		EXPECT(ExpectedRate(NoticeRate({range, 0.0, 0.2, 0.0, false}, CrewMood::Hunting), range) * 0.17 > 1.0);
-		EXPECT(std::tan(WaitingWanderDeg(1.0, range, 0.0) * DegToRad) * range < 12.0);
-		EXPECT(WaitingWanderDeg(0.0, range, 0.0) == WanderDeg(range, 0.0, false));
-	}
 
 	EXPECT(BurstRounds(500.0, 0.0) == 4 && BurstRounds(500.0, 1.0) == 7);
 	EXPECT(BurstRounds(5000.0, 1.0) == 3);
 	EXPECT(BurstPause(5000.0, 0.5) > BurstPause(300.0, 0.5));
+}
+
+/** The less they see and the shorter it lasts, the smaller the chance to be hit. */
+void TestDangerOfPeeking()
+{
+	std::printf("peeking\n");
+	constexpr double Head = 0.1, Lean = 0.3, Half = 0.5, Whole = 1.0, Dt = 0.01;
+	const auto after = [](double share, double seconds, double range, int repeats = 0)
+	{
+		double danger = 0.0;
+		for (double t = 0.0; t < seconds - 1e-9; t += Dt)
+		{
+			danger = StepDanger(danger, DangerRate(share, range, repeats), Dt);
+		}
+		return danger;
+	};
+	const auto errorCm = [](double danger, double range) { return std::tan(MissDeg(std::max(danger - 1.0, 0.0), range, true) * DegToRad) * range; };
+	for (const double range : {600.0, 1200.0})
+	{
+		EXPECT(after(Head, 0.3, range) < 0.5);  // a sliver for a moment
+		EXPECT(after(Lean, 0.3, range) < 0.85); // no shot yet, even from the quickest
+		EXPECT(after(Half, 1.0, range) > 1.5 && errorCm(after(Half, 1.0, range), range) < 14.0);
+		EXPECT(after(Whole, 1.0, range) > 2.2 && errorCm(after(Whole, 1.0, range), range) < 8.0);
+		for (double seconds = 0.1; seconds < 1.0; seconds += 0.1)
+		{
+			EXPECT(after(Head, seconds, range) < after(Lean, seconds, range));
+			EXPECT(after(Lean, seconds, range) < after(Half, seconds, range));
+			EXPECT(after(Lean, seconds, range) < after(Lean, seconds + 0.1, range));
+		}
+	}
+	EXPECT(after(Lean, 0.5, 600.0) > after(Lean, 0.5, 1200.0));
+	EXPECT(after(Lean, 0.5, 900.0, 2) > 1.3 * after(Lean, 0.5, 900.0)); // the same corner again
+	EXPECT(StepDanger(1.0, 0.0, 1.0) < 0.05);
+	EXPECT(DangerRate(0.0, 900.0, 3) == 0.0 && after(Whole, 60.0, 900.0) <= CrewTuning::DangerMost);
+	EXPECT(std::tan(WaitingWanderDeg(1.5, 1200.0, 0.0) * DegToRad) * 1200.0 < 14.0);
+	EXPECT(WaitingWanderDeg(0.0, 900.0, 0.0) == WanderDeg(900.0, 0.0, false));
 }
 
 void TestMoods()
@@ -235,6 +259,7 @@ int main()
 	TestSight();
 	TestHearing();
 	TestShooting();
+	TestDangerOfPeeking();
 	TestMoods();
 	TestSearch();
 	return Report();

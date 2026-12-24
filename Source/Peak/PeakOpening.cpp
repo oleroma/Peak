@@ -383,7 +383,7 @@ void APeakOpening::Unleash(EStage Next, APeakCharacter& Player)
 		Mind->Possess(Guard);
 		if (!GuardSees(Player))
 		{
-			Mind->HuntDown(Player); // in view he still has to be surprised, which is the chance to shoot first
+			Mind->HuntDown(Player, false); // he still has to be surprised, which is the chance to shoot first
 		}
 	}
 }

@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Core/Gear.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -93,9 +94,8 @@ void APeakCharacter::BeginPlay()
 	static const FLinearColor Dresses[] = {
 		FLinearColor(0.35f, 0.05f, 0.06f), FLinearColor(0.05f, 0.12f, 0.3f), FLinearColor(0.6f, 0.58f, 0.52f),
 		FLinearColor(0.06f, 0.24f, 0.16f), FLinearColor(0.45f, 0.3f, 0.06f)};
-	// The crew passes for rescuers.
 	const FLinearColor ClothColor = Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f)
-		: Team == 1 ? FLinearColor(0.62f, 0.2f, 0.04f) : Dresses[FMath::RandRange(0, static_cast<int32>(UE_ARRAY_COUNT(Dresses)) - 1)];
+		: Dresses[FMath::RandRange(0, static_cast<int32>(UE_ARRAY_COUNT(Dresses)) - 1)];
 	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), ClothColor);
 	UMaterialInstanceDynamic* Trousers = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.2f, 0.18f, 0.14f));
 	UMaterialInstanceDynamic* Skin = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.42f, 0.24f, 0.16f));
@@ -109,6 +109,10 @@ void APeakCharacter::BeginPlay()
 		// The camera sits inside the head. The player still sees their own legs and shadow.
 		BodyParts[Index]->SetOwnerNoSee(!bLower);
 		BodyParts[Index]->bCastHiddenShadow = true;
+	}
+	if (Team == 1)
+	{
+		WearGear();
 	}
 	// In the order of WeaponPart::Finish. Worn steel is only partly metallic, because full metal goes black without reflections.
 	struct FFinish { FLinearColor Color; float Roughness; float Metallic; };
@@ -132,6 +136,40 @@ void APeakCharacter::BeginPlay()
 	if (APeakGameMode* Game = APeakGameMode::Get(this))
 	{
 		Game->Register(this);
+	}
+}
+
+void APeakCharacter::WearGear()
+{
+	constexpr int32 ShadowParts = 7; // the small ones are inside the shadow of the big ones
+	TArray<UMaterialInstanceDynamic*> Finishes;
+	for (int32 Index = 0; Index < static_cast<int32>(GearFinish::Count); ++Index)
+	{
+		const GearLook& Look = LookOf(static_cast<GearFinish>(Index));
+		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)));
+		if (Material)
+		{
+			Material->SetScalarParameterValue(TEXT("Roughness"), static_cast<float>(Look.Roughness));
+		}
+		Finishes.Add(Material);
+	}
+	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
+	{
+		BodyParts[Index]->SetMaterial(0, Finishes[static_cast<int32>(BodyFinish(Index / 3, Index % 3))]);
+	}
+	for (const GearPart& Part : GearParts())
+	{
+		UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this);
+		Piece->SetupAttachment(GetCapsuleComponent());
+		Piece->SetStaticMesh(Part.Shape == GearShape::Box ? WeaponBox : Part.Shape == GearShape::Cylinder ? WeaponCylinder : BodyParts[1]->GetStaticMesh());
+		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Piece->SetGenerateOverlapEvents(false);
+		Piece->SetCanEverAffectNavigation(false);
+		Piece->SetOwnerNoSee(true);
+		Piece->SetCastShadow(Gear.Num() < ShadowParts);
+		Piece->SetMaterial(0, Finishes[static_cast<int32>(Part.Finish)]);
+		Piece->RegisterComponent();
+		Gear.Add(Piece);
 	}
 }
 
@@ -195,6 +233,11 @@ FVector APeakCharacter::ChestLocation() const
 FVector APeakCharacter::HeadLocation() const
 {
 	return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TorsoPoint({0.0, 0.0, 166.0})));
+}
+
+FVector APeakCharacter::MuzzleLocation() const
+{
+	return WeaponRoot->GetComponentTransform().TransformPosition(FVector(Weapon().Spec().MuzzleForwardCm, 0.0, 0.0));
 }
 
 FRotator APeakCharacter::ViewRotation() const
@@ -424,7 +467,7 @@ void APeakCharacter::Fire(const Function& Condition)
 	const Cartridge& Round = Spec.Round;
 	const FVector Eye = EyeLocation();
 	const FQuat View = ViewRotation().Quaternion() * GunOffset();
-	FVector Muzzle = WeaponRoot->GetComponentTransform().TransformPosition(FVector(Spec.MuzzleForwardCm, 0.0, 0.0));
+	FVector Muzzle = MuzzleLocation();
 
 	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
 	// Leaning cants the gun while gravity stays put, so a canted shot lands low and to the side, as it does in reality.
@@ -483,6 +526,16 @@ void APeakCharacter::UpdateBodyMeshes()
 		BodyParts[First]->SetWorldTransform(FTransform(Along, (A + B) * 0.5, FVector(Width, Width, FMath::Max((B - A).Size() / 100.0, 0.001))));
 		BodyParts[First + 1]->SetWorldTransform(FTransform(Along, A, FVector(Width)));
 		BodyParts[First + 2]->SetWorldTransform(FTransform(Along, B, FVector(Width)));
+	}
+	if (Gear.Num() > 0)
+	{
+		const GearMounts Mounts(Pose);
+		for (int32 Index = 0; Index < Gear.Num(); ++Index)
+		{
+			const GearPlacement At = Mounts.Place(GearParts()[static_cast<size_t>(Index)]);
+			const FQuat Turn = FMatrix(Peak::ToUnreal(At.X), Peak::ToUnreal(At.Y), Peak::ToUnreal(At.Z), FVector::ZeroVector).ToQuat();
+			Gear[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(At.Center)), Peak::ToUnreal(At.Size) / 100.0));
+		}
 	}
 }
 

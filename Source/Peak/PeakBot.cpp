@@ -87,7 +87,8 @@ void APeakBot::Tick(float DeltaSeconds)
 	}
 	if (Now >= NextSense)
 	{
-		NextSense = Now + FMath::FRandRange(0.12, 0.17);
+		// With the gun on a corner every twentieth of a second counts.
+		NextSense = Now + (bExpected && bVisible ? 0.04 : FMath::FRandRange(0.1, 0.15));
 		Sense(*Me, *Mode);
 	}
 
@@ -135,7 +136,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	Wish.Move = FVector2D(Local.X, Local.Y);
 	Wish.LeanTargetDeg = LeanWish;
 	Wish.bCrouch = bTreating || Now < CrouchUntil;
-	const bool bRunning = bRushing && !bVisible && Route.Num() - RouteIndex > 3; // nobody sprints with the gun at the eye
+	const bool bRunning = IsRunning(*Me); // nobody sprints with the gun at the eye
 	Wish.bAim = !bTreating && !bRunning && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Now - KnownTime < 4.0 && FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
 	Wish.bSprint = (!Enemy.IsValid() && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || bRunning;
 	Wish.bTrigger = bTrigger;
@@ -195,6 +196,18 @@ FVector APeakBot::PartLocation(const APeakCharacter& Body, EPart Part)
 	const FVector Feet = PeakBotDetail::FeetOf(Body);
 	const double Tall = FMath::Clamp((Body.HeadLocation().Z - Feet.Z) / 166.0, 0.2, 1.0);
 	return Feet + FVector(0.0, 0.0, (Part == EPart::Hip ? 92.0 : 45.0) * Tall);
+}
+
+double APeakBot::VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other) const
+{
+	const FVector Eye = Me.EyeLocation();
+	const FTransform Frame = Other.BodyFrame();
+	double Share = 0.0;
+	for (const PeakCore::BodySample& Sample : PeakCore::BodySamples(Other.BodyPosture()))
+	{
+		Share += ClearLine(GetWorld(), Eye, Frame.TransformPosition(Peak::ToUnreal(Sample.At)), &Me, &Other) ? Sample.Weight : 0.0;
+	}
+	return Share;
 }
 
 APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, EPart& OutPart) const
@@ -295,12 +308,17 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 			// Decided the moment they appear: everything after that counts as news.
 			const FRotator Off = (PartLocation(*Seen, Part) - Me.EyeLocation()).Rotation() - GetControlRotation();
 			const double OffAim = FVector2D(FRotator::NormalizeAxis(Off.Yaw), FRotator::NormalizeAxis(Off.Pitch)).Size();
-			bExpected = Enemy.Get() == Seen && PeakCore::IsExpected(Mood, Now - KnownTime, OffAim);
+			bExpected = Enemy.Get() == Seen && !bGunDown && PeakCore::IsExpected(Mood, Now - KnownTime, OffAim);
+			const FVector Head = Seen->HeadLocation();
+			Repeats = FVector::Dist(Head, LastHead) < PeakCore::CrewTuning::SamePlaceCm ? Repeats + 1 : 0;
+			LastHead = Head;
+			DangerLimit = PeakCore::DangerNeeded(FMath::FRand());
 		}
-		Rate = bExpected ? PeakCore::ExpectedRate(Rate, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation())) : Rate;
 		InViewTime = Now;
 	}
-	Awareness = PeakCore::StepAwareness(Awareness, Rate, Now - InViewTime, Elapsed);
+	Awareness = Seen && bExpected ? 1.0 : PeakCore::StepAwareness(Awareness, Rate, Now - InViewTime, Elapsed);
+	Danger = PeakCore::StepDanger(Danger, Seen && bExpected
+		? PeakCore::DangerRate(VisibleShare(Me, *Seen), FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Repeats) : 0.0, Elapsed);
 
 	if (Seen && Awareness >= 1.0)
 	{
@@ -308,13 +326,25 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		{
 			bWaiting = bExpected;
 			SpottedAt = Now;
-			Reaction = PeakCore::ReactionSeconds(bWaiting, FMath::FRand());
-			TrackTime = bWaiting ? TrackTime : 0.0;
+			Reaction = PeakCore::ReactionSeconds(FMath::FRand());
+			TrackTime = 0.0;
 			MissSide = FVector2D(PeakBotDetail::RandomSide(), FMath::FRandRange(-0.3, 0.15));
 			NextCall = FMath::Max(NextCall, SpottedAt + Reaction + 1.0);
 		}
 		Enemy = Seen;
 		bVisible = true;
+		bGunDown = false;
+		TrackTime = bWaiting ? FMath::Max(Danger - DangerLimit, 0.0) : TrackTime;
+		const FVector Mark = PartLocation(*Seen, Part), Muzzle = Me.MuzzleLocation();
+		const bool bWasBlocked = bMuzzleBlocked;
+		bMuzzleBlocked = !ClearLine(GetWorld(), Muzzle, Mark, &Me, Seen);
+		if (bMuzzleBlocked)
+		{
+			BlockedSince = bWasBlocked ? BlockedSince : Now;
+			const FVector Side = PeakBotDetail::RightOf(*this) * 35.0;
+			const bool bRight = ClearLine(GetWorld(), Muzzle + Side, Mark, &Me, Seen), bLeft = ClearLine(GetWorld(), Muzzle - Side, Mark, &Me, Seen);
+			ClearSide = bRight == bLeft ? PeekSide : bRight ? 1.0 : -1.0;
+		}
 		Shown = Part;
 		bSeenThisPeek |= bExposed;
 		LastSeenTime = Now;
@@ -337,7 +367,13 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	{
 		LastHit = Now;
 		TrackTime = 0.0; // the shock threw the aim off, so it starts again
+		if (bWaiting)
+		{
+			SpottedAt = Now;
+			Reaction = 0.0; // the shock itself is delay enough
+		}
 		bExpected = bWaiting = false;
+		Danger = 0.0;
 		// Fight first and bandage later.
 		NextTreatment = FMath::Max(NextTreatment, Now + FMath::FRandRange(4.0, 7.0));
 		APeakCharacter* Attacker = Me.LastAttacker.Get();
@@ -486,9 +522,10 @@ void APeakBot::AnswerCall(APeakCharacter& Target, const FVector& Place, const FV
 	}
 }
 
-void APeakBot::HuntDown(APeakCharacter& Target)
+void APeakBot::HuntDown(APeakCharacter& Target, bool bGunUp)
 {
 	bRushing = true;
+	bGunDown = !bGunUp;
 	if (!bVisible)
 	{
 		Learn(Target, PartLocation(Target, EPart::Chest), PeakBotDetail::FeetOf(Target), 0.0);
@@ -566,6 +603,43 @@ void APeakBot::SetCourse(const APeakCharacter& Me, const PeakCore::CityLayout& L
 			RouteIndex = 1;
 		}
 	}
+}
+
+double APeakBot::RouteLeft(const APeakCharacter& Me) const
+{
+	double Left = 0.0;
+	FVector From = PeakBotDetail::FeetOf(Me);
+	for (int32 Index = RouteIndex; Index < Route.Num(); ++Index)
+	{
+		Left += FVector::Dist(From, Route[Index]);
+		From = Route[Index];
+	}
+	return Left;
+}
+
+bool APeakBot::IsRunning(const APeakCharacter& Me) const
+{
+	constexpr double LastSteps = 550.0; // taken slowly, with the gun up
+	return bRushing && !bVisible && PeekSide == 0.0 && RouteLeft(Me) > LastSteps;
+}
+
+int32 APeakBot::NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const
+{
+	constexpr double Reach = 900.0;
+	const FVector Chest = Feet + FVector(0.0, 0.0, 120.0);
+	int32 Best = INDEX_NONE;
+	double Nearest = Reach;
+	for (int32 Index = 0; Index < static_cast<int32>(Layout.Nodes.size()); ++Index)
+	{
+		const FVector Node = Peak::ToUnreal(Layout.Nodes[static_cast<size_t>(Index)].Position);
+		const double Distance = FVector::Dist(Node, Feet);
+		if (Distance < Nearest && FMath::Abs(Node.Z - Feet.Z) < 150.0 && ClearLine(GetWorld(), Node + FVector(0.0, 0.0, 150.0), Chest, GetPawn(), Enemy.Get()))
+		{
+			Nearest = Distance;
+			Best = Index;
+		}
+	}
+	return Best != INDEX_NONE ? Best : Layout.NearestNode(Peak::ToCore(Feet));
 }
 
 /** Moves along the route. Returns false when there is nowhere to go. */
@@ -738,10 +812,10 @@ void APeakBot::DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& La
 	if (bFreshTrail && Now >= NextPath && Now >= SidestepUntil)
 	{
 		bFreshTrail = bSearched = false;
-		SetCourse(Me, Layout, Layout.NearestNode(Peak::ToCore(KnownFeet)));
+		SetCourse(Me, Layout, NodeFacing(Layout, KnownFeet));
 	}
 	// Slow near the last sighting: rushing round the corner would waste the chance to peek it.
-	const bool bNear = bRushing ? Route.Num() - RouteIndex <= 3 : FVector::DistSquared(PeakBotDetail::FeetOf(Me), KnownFeet) < FMath::Square(1500.0);
+	const bool bNear = bRushing ? !IsRunning(Me) : FVector::DistSquared(PeakBotDetail::FeetOf(Me), KnownFeet) < FMath::Square(1500.0);
 	if (Walk(Me, bNear || bSuspicious ? PeakBotDetail::SearchPace : 0.8) || (Now < NextPath && !HasArrived()))
 	{
 		return;
@@ -843,6 +917,26 @@ void APeakBot::DoFight(const APeakCharacter& Me, const PeakCore::CityLayout& Lay
 			SetCourse(Me, Layout, Layout.NearestNode(Peak::ToCore(KnownFeet)));
 		}
 		if (Walk(Me, 0.7))
+		{
+			return;
+		}
+	}
+	if (bMuzzleBlocked)
+	{
+		constexpr double SideStepSeconds = 0.5;
+		const FVector Step = PeakBotDetail::RightOf(*this) * ClearSide;
+		if (ClearSide != 0.0 && Now - BlockedSince < SideStepSeconds && IsFloorAhead(Me, Step * 50.0))
+		{
+			MoveWish = Step * 0.7;
+			return;
+		}
+		// A step to the side did not help, so round the door frame and closer.
+		if (Now >= NextPath && (HasArrived() || Now - BlockedSince < 2.0 * SideStepSeconds))
+		{
+			SetCourse(Me, Layout, NodeFacing(Layout, KnownFeet));
+			BlockedSince = Now - 2.0 * SideStepSeconds;
+		}
+		if (Walk(Me, 0.8))
 		{
 			return;
 		}
@@ -984,6 +1078,10 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	const bool bWounded = WoundUrgency > PeakBotDetail::SeriousWound && Now >= NextTreatment;
 	if (bExposed)
 	{
+		if (bVisible && bMuzzleBlocked)
+		{
+			PeekLean = FMath::Min(PeekLean + 3.0, PeakCore::LeanPose::FullLeanDeg); // the gun has to come round the corner too
+		}
 		// Back behind the corner after every burst, and never stay out with nothing to shoot.
 		if ((bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
 		{
@@ -1082,8 +1180,11 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 		FVector Point = PartLocation(*Enemy, Shown);
 		const double Range = FVector::Dist(Eye, Point);
 		Point += Enemy->GetVelocity() * (Range / 100.0 / Me.Weapon().Spec().Round.MuzzleVelocity);
+		// The barrel sits below the eye. Up close it has to be held higher, or every shot meant for the chest lands in the belly.
+		const FVector Below = FVector::VectorPlaneProject(Me.MuzzleLocation() - Eye, (Point - Eye).GetSafeNormal());
+		Point -= Below * FMath::Max(1.0 - Range / (Me.Weapon().Spec().ZeroRangeM * 100.0), 0.0);
 		Want = (Point - Eye).Rotation();
-		TrackTime += Reacted() && !Me.InShock() ? DeltaSeconds : 0.0;
+		TrackTime += Reacted() && !bWaiting && !Me.InShock() ? DeltaSeconds : 0.0;
 		// Sway, slow hands and a weak grip come from the body. This is only the judgement of the eye.
 		const double Miss = PeakCore::MissDeg(TrackTime, Range, bWaiting);
 		const double Pace = Enemy->GetVelocity().Size();
@@ -1102,8 +1203,8 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 	{
 		TrackTime = PeakCore::TrackLeft(TrackTime, DeltaSeconds);
 		// Eyes on the place when it is near or they have stopped for it, otherwise on the way there.
-		const bool bWatch = Mood == PeakCore::CrewMood::Fighting || Now < StareUntil || RouteIndex >= Route.Num() || PeekSide != 0.0
-			|| FVector::DistSquared(Known, Eye) < FMath::Square(1200.0);
+		const bool bWatch = !IsRunning(Me) && (Mood == PeakCore::CrewMood::Fighting || Now < StareUntil || RouteIndex >= Route.Num() || PeekSide != 0.0
+			|| FVector::DistSquared(Known, Eye) < FMath::Square(1200.0));
 		if (Enemy.IsValid() && !bSearched && bWatch && FMath::Abs(Known.Z - Eye.Z) < 250.0)
 		{
 			Want = (Known - Eye).Rotation();
@@ -1172,7 +1273,7 @@ bool APeakBot::PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode)
 	const PeakCore::WeaponSpec& Spec = Gun.Spec();
 	// A pump gun shoots in the middle of loading, but it should have a few shells by then.
 	const bool bReady = Gun.Ammo() > 0 && (!Gun.Reloading() || (Spec.Mode == PeakCore::FireMode::Pump && Gun.Ammo() >= 3));
-	if (!Reacted() || !Enemy.IsValid() || !bReady || Me.InShock())
+	if (!Reacted() || !Enemy.IsValid() || !bReady || Me.InShock() || (bMuzzleBlocked && !bBursting))
 	{
 		bBurstDone |= bBursting;
 		bBursting = false;

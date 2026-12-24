@@ -64,6 +64,7 @@ public:
 	/** Just hit: the aim is gone for a moment. */
 	bool InShock() const { return Reaction.Shocked(); }
 	double LeanDeg() const { return Lean.AngleDeg; }
+	const PeakCore::BodyPose& BodyPosture() const { return Pose; }
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }
@@ -76,6 +77,7 @@ public:
 	/** A point on the body worth aiming at. */
 	FVector ChestLocation() const;
 	FVector HeadLocation() const;
+	FVector MuzzleLocation() const;
 	/** The present view including recoil. */
 	FRotator ViewRotation() const;
 
@@ -88,6 +90,7 @@ private:
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateBodyMeshes();
+	void WearGear();
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
 	void BuildWeaponMesh();
@@ -96,6 +99,7 @@ private:
 	UPROPERTY() TObjectPtr<USceneComponent> WeaponRoot;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WeaponParts;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Gear;        // of the crew only, in the order of PeakCore::GearParts
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
 	UPROPERTY() TObjectPtr<UStaticMesh> WeaponBox;
 	UPROPERTY() TObjectPtr<UStaticMesh> WeaponCylinder;
