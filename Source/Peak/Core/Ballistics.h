@@ -89,7 +89,7 @@ inline double ZeroAngleRad(const Cartridge& round, double sightHeightM, double r
 	return angle;
 }
 
-enum class Surface : uint8_t { Concrete, DarkConcrete, Drywall, Glass, Steel, Asphalt, Wood, Rubble, Light, Count };
+enum class Surface : uint8_t { Concrete, DarkConcrete, Drywall, Glass, Steel, Asphalt, Wood, Rubble, Light, Fabric, White, WarmLight, Ember, Count };
 
 /** Energy the material absorbs per swept volume, in pascals. */
 inline double PenetrationResistance(Surface s)
@@ -98,7 +98,10 @@ inline double PenetrationResistance(Surface s)
 	{
 	case Surface::Drywall: return 15e6;
 	case Surface::Glass:
-	case Surface::Light: return 100e6;
+	case Surface::Light:
+	case Surface::WarmLight:
+	case Surface::White: return 100e6; // glazed fittings, crockery and thin appliance shells
+	case Surface::Fabric: return 8e6;
 	case Surface::Wood: return 55e6;
 	case Surface::Steel: return 6e9;
 	default: return 700e6;
@@ -117,7 +120,8 @@ inline double SpeedAfterPenetration(const Cartridge& round, double speed, Surfac
 /** Hard surfaces struck at a shallow angle deflect the bullet. */
 inline bool Ricochets(Surface s, const Vec3& direction, const Vec3& normal)
 {
-	const bool hard = s != Surface::Drywall && s != Surface::Wood && s != Surface::Glass && s != Surface::Light;
+	const bool hard = s != Surface::Drywall && s != Surface::Wood && s != Surface::Glass && s != Surface::Light
+		&& s != Surface::Fabric && s != Surface::White && s != Surface::WarmLight && s != Surface::Ember;
 	return hard && std::fabs(Dot(direction, normal)) < 0.21; // about 12 degrees
 }
 }

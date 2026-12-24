@@ -9,6 +9,9 @@
 // that angle, so the way up is over floor slabs that broke loose and hang down to the storey below.
 // Passages lists the openings through which it can be entered from both neighbours.
 //
+// The disaster is minutes old. Each floor of the standing towers is a mix of flats that nobody has touched,
+// with the lamps still on, and parts that are torn open and burning. Fires lists where it burns.
+//
 // World axes: x east, y south, z up, centimetres. Everything is a box, so one description drives
 // rendering, collision, bullet penetration, bot navigation and the tests.
 #pragma once
@@ -40,6 +43,12 @@ struct Block
 	Frame Box; // origin is the centre
 	Vec3 Half;
 	Surface Material;
+};
+
+struct Fire
+{
+	Vec3 Position; // at the base of the flames
+	double Size;   // rough radius
 };
 
 enum class Region : uint8_t { Street, Alder, Birch, Wreck, Bridge, Count };
@@ -202,6 +211,7 @@ public:
 
 	std::vector<Block> Blocks;
 	std::vector<NavNode> Nodes;
+	std::vector<Fire> Fires;
 
 	explicit CityLayout(uint64_t seed = 7) : Rng(seed)
 	{
@@ -222,6 +232,7 @@ public:
 		BuildWreck();
 		BuildBridge();
 		LinkNavigation();
+		KeepFiresOffRoutes();
 	}
 
 	/** Shortest walking route between two nodes, both included. Empty when there is none. */
@@ -313,6 +324,7 @@ private:
 		Facade Outer[4][Tiles];
 		bool WallEast[Tiles][Tiles] = {};  // between tile i and i + 1
 		bool WallSouth[Tiles][Tiles] = {}; // between tile j and j + 1
+		bool Home[Tiles][Tiles] = {};      // untouched and furnished
 		int RampTile = -1;                 // row 5: a fallen slab from this storey up to the next
 	};
 
@@ -326,6 +338,10 @@ private:
 	static bool IsProtected(int i, int j)
 	{
 		return j == 2 || (i == 1 && j == 1) || (i == 4 && j >= 2 && j <= 4) || (i == 2 && j >= 2) || (i <= 2 && j == 0) || (i == 1 && j == 3) || ((i == 0 || i == 3) && j == 3);
+	}
+	static bool IsOuter(Side side, int i, int j)
+	{
+		return side == West ? i == 0 : side == East ? i == Tiles - 1 : side == North ? j == 0 : j == Tiles - 1;
 	}
 	static double TileStart(int i) { return -HalfWidth + i * Tile; }
 	static double TileCentre(int i) { return TileStart(i) + Tile * 0.5; }
@@ -384,6 +400,38 @@ private:
 				}
 			}
 		}
+		// Whole corners of a floor are either untouched or not, so the two meet at a wall.
+		const double untouched = where == Region::Alder ? 0.6 : where == Region::Birch && (k < 15 || k > 21) ? 0.4 : 0.0;
+		for (int corner = 0; corner < 4 && k > 0; ++corner)
+		{
+			const bool party = where == Region::Alder && k == PartyStorey && corner == PartyCorner;
+			if (!Rng.Chance(untouched) && !party)
+			{
+				continue;
+			}
+			for (int n = 0; n < 9; ++n)
+			{
+				const int i = corner % 2 * 3 + n % 3, j = corner / 2 * 3 + n / 3;
+				if (IsStair(i, j))
+				{
+					continue;
+				}
+				s.Home[i][j] = s.Slab[i][j] = true;
+				if (party)
+				{
+					// One big room.
+					s.WallEast[i][j] = s.WallEast[i][j] && i == 2;
+					s.WallSouth[i][j] = false;
+				}
+				for (int side = 0; side < 4; ++side)
+				{
+					if (IsOuter(static_cast<Side>(side), i, j))
+					{
+						s.Outer[side][side == West || side == East ? j : i] = Facade::Window;
+					}
+				}
+			}
+		}
 		// Slabs that dropped at one end make extra ways up through the damaged towers.
 		const bool canDrop = where == Region::Birch;
 		if (canDrop && k + 1 < storeys && k % 3 == 1)
@@ -413,10 +461,12 @@ private:
 			for (int i = r - 1; i <= r + 1; ++i)
 			{
 				s.Slab[i][5] = true;
+				s.Home[i][5] = above.Home[i][5] = false;
 				s.WallEast[i][5] = false;
 			}
 			above.Slab[r][5] = above.Slab[r + 1][5] = false;
 			above.Slab[r + 2][5] = true;
+			above.Home[r + 2][5] = false;
 			above.WallEast[r + 1][5] = false;
 		}
 		for (int k = 0; k < storeys; ++k)
@@ -442,6 +492,10 @@ private:
 			s.Outer[east ? East : West][p.J] = Facade::Open;
 			s.Slab[edge][p.J] = s.Slab[next][p.J] = true;
 			s.WallEast[east ? 4 : 0][p.J] = false;
+			for (int up = 0; up < 2; ++up)
+			{
+				at(p.TowerStorey + up).Home[edge][p.J] = at(p.TowerStorey + up).Home[next][p.J] = false;
+			}
 			if (p.J < 2)
 			{
 				s.Slab[next][1] = true;
@@ -476,12 +530,34 @@ private:
 				{
 					Add(f, {x0, y0, z - SlabThickness}, {x0 + Tile, y0 + Tile, z}, Surface::Concrete);
 					AddNode(f.ToWorld({x0 + Tile * 0.5, y0 + Tile * 0.5, z}), where, k);
-					if (upright)
+					if (s.Home[i][j])
+					{
+						if (where == Region::Alder && k == PartyStorey && i < 3 && j >= 3)
+						{
+							EmitParty(f, i, j, z);
+						}
+						else
+						{
+							EmitHome(f, s, i, j, z);
+						}
+					}
+					else if (upright)
 					{
 						EmitProps(f, i, j, z);
+						if (k > 0 && Rng.Chance(where == Region::Birch ? 0.05 : 0.025))
+						{
+							AddFire(f.ToWorld({x0 + 80, y0 + 80, z}), Rng.Range(45, 75));
+						}
 					}
 				}
-				if (Rng.Chance(upright ? 0.12 : 0.05))
+				if (s.Home[i][j])
+				{
+					if (Rng.Chance(0.45))
+					{
+						Add(f, {x0 + 180, y0 + 180, ceiling - 14}, {x0 + 220, y0 + 220, ceiling - 1}, Surface::WarmLight);
+					}
+				}
+				else if (Rng.Chance(upright ? 0.08 : 0.05))
 				{
 					// Emergency lighting that still has power. From afar these are the lit windows.
 					const double lx = x0 + Tile * 0.5, ly = y0 + Tile * 0.5;
@@ -496,7 +572,8 @@ private:
 		{
 			for (int n = 0; n < Tiles; ++n)
 			{
-				EmitFacade(f, static_cast<Side>(side), n, z, s.Outer[side][n], where);
+				EmitFacade(f, static_cast<Side>(side), n, z, s.Outer[side][n], where,
+					s.Home[side == West ? 0 : side == East ? Tiles - 1 : n][side == North ? 0 : side == South ? Tiles - 1 : n]);
 			}
 		}
 		for (int stair = 0; stair < 2 && upright; ++stair)
@@ -578,7 +655,7 @@ private:
 		}
 	}
 
-	void EmitFacade(const Frame& f, Side side, int n, double z, Facade kind, Region where)
+	void EmitFacade(const Frame& f, Side side, int n, double z, Facade kind, Region where, bool home)
 	{
 		const auto piece = [&](double lo, double hi, double thickness, Surface s)
 		{
@@ -596,7 +673,7 @@ private:
 		{
 		case Facade::Window:
 			piece(0, 90, WallThickness, Surface::Concrete);
-			if (Rng.Chance(where == Region::Alder ? 0.85 : where == Region::Wreck ? 0.25 : 0.6))
+			if (home || Rng.Chance(where == Region::Alder ? 0.85 : where == Region::Wreck ? 0.25 : 0.6))
 			{
 				piece(90, top, 2.0, Surface::Glass);
 			}
@@ -666,6 +743,180 @@ private:
 		else
 		{
 			Add(f, {cx - 65, cy - 14, z}, {cx + 65, cy + 14, z + 110}, Surface::Rubble); // chest-high cover
+		}
+	}
+
+	void AddFire(const Vec3& at, double size)
+	{
+		Fires.push_back({at, size});
+		const Frame world;
+		for (int n = 0; n < 3; ++n)
+		{
+			const Vec3 c = at + Vec3{Rng.Range(-0.5, 0.5) * size, Rng.Range(-0.5, 0.5) * size, 0};
+			const double r = Rng.Range(0.15, 0.4) * size;
+			Add(world, c - Vec3{r, r, 0}, c + Vec3{r, r, Rng.Range(4, 14)}, n == 0 ? Surface::Ember : Surface::DarkConcrete);
+		}
+	}
+
+	/** A room as it was left minutes ago. Like the props it stays off the centre lines that lead somewhere. */
+	void EmitHome(const Frame& f, const Storey& s, int i, int j, double z)
+	{
+		for (int side = 0; side < 4; ++side)
+		{
+			if (!IsOuter(static_cast<Side>(side), i, j) || s.Outer[side][side == West || side == East ? j : i] == Facade::Open)
+			{
+				continue;
+			}
+			// x leads into the room from the window, y along it.
+			Frame room = f;
+			const double c = HalfWidth - WallThickness;
+			room.X = side == West ? f.X : side == East ? f.X * -1.0 : side == North ? f.Y : f.Y * -1.0;
+			room.Y = Cross(f.Z, room.X);
+			room.Origin = f.ToWorld({side == West ? -c : side == East ? c : TileCentre(i), side == North ? -c : side == South ? c : TileCentre(j), z});
+			EmitWindowSide(room);
+			return;
+		}
+		const bool front = (i == StairFront[0] && j == StairJ[0]) || (i == StairFront[1] && j == StairJ[1]);
+		if (front)
+		{
+			return;
+		}
+		Frame corner = f;
+		const double sx = Rng.Chance(0.5) ? 1.0 : -1.0, sy = Rng.Chance(0.5) ? 1.0 : -1.0;
+		corner.Origin = f.ToWorld({TileCentre(i) + sx * 115.0, TileCentre(j) + sy * 115.0, z});
+		if (Rng.Chance(0.5))
+		{
+			// A desk with the screen still on, and the chair pushed back.
+			Add(corner, {-65, -35, 70}, {65, 35, 74}, Surface::Wood);
+			Add(corner, {-63, -33, 0}, {-58, 33, 70}, Surface::Wood);
+			Add(corner, {58, -33, 0}, {63, 33, 70}, Surface::Wood);
+			Add(corner, {-28, -14, 84}, {28, -11, 118}, Surface::Steel);
+			Add(corner, {-26, -11, 86}, {26, -10, 116}, Surface::Light);
+			Add(corner, {-4, -16, 74}, {4, -12, 84}, Surface::Steel);
+			Add(corner, {40, 5, 74}, {48, 13, 84}, Surface::White);
+			Add(corner, {-30, 45, 0}, {12, 70, 45}, Surface::Fabric);
+		}
+		else
+		{
+			// A full bookcase and an armchair next to it.
+			Add(corner, {-65, -60, 0}, {65, -56, 190}, Surface::Wood);
+			for (int shelf = 0; shelf < 4; ++shelf)
+			{
+				const double h = 10 + shelf * 48.0;
+				Add(corner, {-65, -56, h}, {65, -30, h + 3}, Surface::Wood);
+				Add(corner, {-60, -54, h + 3}, {Rng.Range(-20, 60), -34, h + Rng.Range(26, 34)}, shelf % 2 == 0 ? Surface::Fabric : Surface::White);
+			}
+			Add(corner, {-40, 0, 0}, {40, 65, 42}, Surface::Fabric);
+			Add(corner, {-40, 50, 42}, {40, 65, 92}, Surface::Fabric);
+		}
+	}
+
+	/** The party that was going on when it started: strings of lights, a cake, and everything dropped. */
+	void EmitParty(const Frame& f, int i, int j, double z)
+	{
+		Frame tile = f;
+		tile.Origin = f.ToWorld({TileCentre(i), TileCentre(j), z});
+		for (int bulb = 0; bulb < 6; ++bulb)
+		{
+			const double x = -170 + bulb * 68.0, sag = 12.0 * std::fabs(bulb - 2.5);
+			for (const double y : {-190.0, 10.0})
+			{
+				Add(tile, {x - 4, y - 4, 255 + sag}, {x + 4, y + 4, 263 + sag}, Surface::WarmLight);
+			}
+		}
+		for (int cup = 0; cup < 3; ++cup)
+		{
+			const double x = (Rng.Chance(0.5) ? 1.0 : -1.0) * Rng.Range(60, 170), y = Rng.Range(-170, 170);
+			Add(tile, {x - 4, y - 6, 0}, {x + 4, y + 6, 8}, cup == 0 ? Surface::Fabric : Surface::White);
+		}
+		const auto bottle = [&](double x, double y, double h)
+		{
+			Add(tile, {x - 4, y - 4, h}, {x + 4, y + 4, h + 26}, Surface::Glass);
+		};
+		switch ((i + j) % 3)
+		{
+		case 0: // the table with the cake, its candles still burning
+			Add(tile, {-160, 65, 72}, {-55, 170, 76}, Surface::Wood);
+			Add(tile, {-120, 105, 0}, {-95, 130, 72}, Surface::Wood);
+			Add(tile, {-125, 100, 76}, {-90, 135, 90}, Surface::White);
+			for (const double c : {-118.0, -108.0, -98.0})
+			{
+				Add(tile, {c - 1, 116, 90}, {c + 1, 118, 97}, Surface::White);
+				Add(tile, {c - 1, 116, 97}, {c + 1, 118, 100}, Surface::WarmLight);
+			}
+			bottle(-145, 80, 76);
+			bottle(-70, 155, 76);
+			break;
+		case 1: // presents, some of them already open
+			Add(tile, {70, 70, 0}, {115, 110, 32}, Surface::Fabric);
+			Add(tile, {90, 68, 32}, {96, 112, 34}, Surface::White);
+			Add(tile, {120, 90, 0}, {160, 140, 45}, Surface::White);
+			Add(tile, {137, 88, 45}, {143, 142, 47}, Surface::Fabric);
+			Add(tile, {75, 120, 0}, {105, 150, 24}, Surface::White);
+			Add(tile, {-165, -160, 0}, {-125, -120, 110}, Surface::Steel); // loudspeaker
+			break;
+		default: // a sofa pushed out of place and a chair knocked over
+			Add(tile, {-170, -165, 0}, {-60, -90, 42}, Surface::Fabric);
+			Add(tile, {-170, -165, 42}, {-60, -145, 86}, Surface::Fabric);
+			Add(tile, {80, 100, 0}, {125, 104, 45}, Surface::Wood);
+			Add(tile, {80, 60, 0}, {84, 100, 42}, Surface::Wood);
+			bottle(150, 80, 0);
+			break;
+		}
+	}
+
+	void EmitWindowSide(const Frame& room)
+	{
+		const auto lamp = [&](double x, double y, double stand)
+		{
+			Add(room, {x - 2, y - 2, stand}, {x + 2, y + 2, stand + 22}, Surface::Steel);
+			Add(room, {x - 14, y - 14, stand + 22}, {x + 14, y + 14, stand + 48}, Rng.Chance(0.7) ? Surface::WarmLight : Surface::White);
+		};
+		switch (static_cast<int>(Rng.Unit() * 4.0))
+		{
+		case 0: // bedroom, with the covers thrown back
+			Add(room, {8, -105, 0}, {128, 100, 28}, Surface::Wood);
+			Add(room, {10, -102, 28}, {126, 98, 48}, Surface::White);
+			Add(room, {25, -98, 48}, {110, -62, 60}, Surface::White);
+			Add(room, {8, 0, 48}, {118, 100, 56}, Surface::Fabric);
+			Add(room, {8, 112, 0}, {46, 150, 52}, Surface::Wood);
+			lamp(27, 131, 52);
+			break;
+		case 1: // living room
+			Add(room, {8, -105, 0}, {95, 85, 42}, Surface::Fabric);
+			Add(room, {8, -105, 42}, {28, 85, 86}, Surface::Fabric);
+			Add(room, {28, -105, 42}, {95, -90, 60}, Surface::Fabric);
+			Add(room, {112, -60, 34}, {150, 40, 38}, Surface::Wood);
+			Add(room, {118, -55, 0}, {144, -50, 34}, Surface::Wood);
+			Add(room, {118, 30, 0}, {144, 35, 34}, Surface::Wood);
+			Add(room, {125, -20, 38}, {133, -12, 48}, Surface::White);
+			Add(room, {120, 5, 38}, {141, 20, 40}, Surface::White);
+			Add(room, {25, 118, 0}, {29, 122, 130}, Surface::Steel);
+			lamp(27, 120, 110);
+			break;
+		case 2: // kitchen
+			Add(room, {4, -150, 0}, {64, 85, 86}, Surface::White);
+			Add(room, {4, -150, 86}, {66, 85, 91}, Surface::Wood);
+			Add(room, {4, 90, 0}, {68, 150, 182}, Surface::White);
+			Add(room, {18, -120, 91}, {46, -92, 108}, Surface::Steel);
+			Add(room, {20, -30, 91}, {44, -6, 97}, Surface::White);
+			Add(room, {30, 30, 91}, {38, 38, 118}, Surface::Glass);
+			break;
+		default: // dinner still on the table
+			Add(room, {40, -85, 72}, {125, 85, 76}, Surface::Wood);
+			Add(room, {76, -70, 0}, {88, -60, 72}, Surface::Wood);
+			Add(room, {76, 60, 0}, {88, 70, 72}, Surface::Wood);
+			for (const double y : {-50.0, 0.0, 50.0})
+			{
+				Add(room, {48, y - 12, 76}, {72, y + 12, 78}, Surface::White);
+				Add(room, {78, y + 14, 76}, {84, y + 20, 90}, Surface::Glass);
+			}
+			Add(room, {95, -14, 76}, {120, 14, 86}, Surface::White);
+			Add(room, {4, -70, 0}, {34, -32, 45}, Surface::Wood);
+			Add(room, {4, 32, 0}, {34, 70, 45}, Surface::Wood);
+			Add(room, {4, 105, 0}, {44, 150, 80}, Surface::Wood);
+			lamp(24, 128, 80);
+			break;
 		}
 	}
 
@@ -905,6 +1156,10 @@ private:
 			const double size = Rng.Range(25, 130);
 			const Vec3 at{Birch.Origin.x - HalfWidth + Rng.Range(-60, 160) + up * 0.27, y, 15 * StoreyHeight + up};
 			Add(turned(at), {-size, -size * 0.7, -size * 0.12}, {size, size * 0.7, size * 0.12}, Surface::Rubble);
+			if (n % 12 == 0)
+			{
+				AddFire(at, 100);
+			}
 		}
 	}
 
@@ -945,18 +1200,49 @@ private:
 		const Frame world;
 		const double x0 = -5000, x1 = 6300, y0 = -3400, y1 = 3400;
 		Add(world, {x0, y0, -60}, {x1, y1, -2}, Surface::Asphalt);
-		// The surrounding blocks close the arena.
+		// The surrounding blocks close the arena. Most still have lights on, a few burn at the top.
+		const auto block = [&](const Vec3& lo, Vec3 hi, Side towards)
+		{
+			hi.z = Rng.Range(1400, 4200);
+			Add(world, lo, hi, Surface::DarkConcrete);
+			const bool alongX = towards == North || towards == South;
+			const double face = towards == North ? lo.y : towards == South ? hi.y : towards == West ? lo.x : hi.x;
+			const double a = alongX ? lo.x : lo.y, b = alongX ? hi.x : hi.y;
+			for (double z = 250; z < hi.z - 250; z += 340)
+			{
+				for (double c = a + 130; c < b - 200; c += 230)
+				{
+					if (!Rng.Chance(0.1))
+					{
+						continue;
+					}
+					const Surface pane = Rng.Chance(0.75) ? Surface::WarmLight : Surface::Light;
+					if (alongX)
+					{
+						Add(world, {c, face - 2, z}, {c + 110, face + 2, z + 150}, pane);
+					}
+					else
+					{
+						Add(world, {face - 2, c, z}, {face + 2, c + 110, z + 150}, pane);
+					}
+				}
+			}
+			if (Rng.Chance(0.25))
+			{
+				AddFire({(lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z}, 350);
+			}
+		};
 		for (double a = x0; a < x1; a += 1450)
 		{
 			const double b = std::min(a + 1450, x1);
-			Add(world, {a, y0 - 1200, -60}, {b, y0, Rng.Range(1400, 4200)}, Surface::DarkConcrete);
-			Add(world, {a, y1, -60}, {b, y1 + 1200, Rng.Range(1400, 4200)}, Surface::DarkConcrete);
+			block({a, y0 - 1200, -60}, {b, y0, 0}, South);
+			block({a, y1, -60}, {b, y1 + 1200, 0}, North);
 		}
 		for (double a = y0; a < y1; a += 1300)
 		{
 			const double b = std::min(a + 1300, y1);
-			Add(world, {x0 - 1200, a, -60}, {x0, b, Rng.Range(1400, 4200)}, Surface::DarkConcrete);
-			Add(world, {x1, a, -60}, {x1 + 1200, b, Rng.Range(1400, 4200)}, Surface::DarkConcrete);
+			block({x0 - 1200, a, -60}, {x0, b, 0}, East);
+			block({x1, a, -60}, {x1 + 1200, b, 0}, West);
 		}
 		const auto outdoors = [this](double x, double y, double margin)
 		{
@@ -981,9 +1267,47 @@ private:
 			car.Origin = {x, y, 0};
 			car.X = {std::cos(yaw), std::sin(yaw), 0};
 			car.Y = {-std::sin(yaw), std::cos(yaw), 0};
-			Add(car, {-225, -90, 25}, {225, 90, 85}, Surface::Steel);
+			const Surface body = Rng.Chance(0.35) ? Surface::White : Surface::Steel;
+			Add(car, {-225, -90, 25}, {225, 90, 85}, body);
 			Add(car, {-120, -78, 85}, {95, 78, 145}, Surface::Glass);
-			Add(car, {-110, -80, 145}, {80, 80, 150}, Surface::Steel);
+			Add(car, {-110, -80, 145}, {80, 80, 150}, body);
+			const double fate = Rng.Unit();
+			if (fate < 0.25)
+			{
+				AddFire({x, y, 150}, 90);
+			}
+			else if (fate < 0.7)
+			{
+				// Left with the lights on and the driver's door open.
+				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
+				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
+				Add(car, {30, 90, 30}, {36, 175, 125}, body);
+			}
+		}
+		// Street lamps, most of them still lit.
+		for (double x = x0 + 500; x < x1; x += 1100)
+		{
+			for (const double y : {y0 + 180, y1 - 180})
+			{
+				const double in = y < 0 ? 1.0 : -1.0;
+				Add(world, {x - 6, y - 6, -2}, {x + 6, y + 6, 560}, Surface::Steel);
+				Add(world, {x - 5, std::min(y, y + in * 140), 552}, {x + 5, std::max(y, y + in * 140), 560}, Surface::Steel);
+				Add(world, {x - 14, y + in * 115 - 25, 544}, {x + 14, y + in * 115 + 25, 552}, Rng.Chance(0.7) ? Surface::WarmLight : Surface::Steel);
+			}
+		}
+		// A pavement cafe on each long side, left in a hurry.
+		for (int n = 0; n < 14; ++n)
+		{
+			const bool north = n < 7;
+			const double x = (north ? -1200 : 1500) + n % 7 * 260.0, y = north ? y0 + 420 : y1 - 420;
+			Add(world, {x - 35, y - 35, 72}, {x + 35, y + 35, 75}, Surface::White);
+			Add(world, {x - 4, y - 4, -2}, {x + 4, y + 4, 72}, Surface::Steel);
+			Add(world, {x - 20, y - 18, 75}, {x - 12, y - 10, 85}, Surface::White);
+			Add(world, {x + 55, y - 20, -2}, {x + 95, y + 20, 44}, Surface::Wood);
+			if (Rng.Chance(0.6))
+			{
+				Add(world, {x + 5, y + 60, -2}, {x + 40, y + 78, 26}, Surface::Fabric); // a dropped bag
+			}
 		}
 		// Debris around the foot of the leaning tower.
 		for (int n = 0; n < 90; ++n)
@@ -1001,6 +1325,10 @@ private:
 			chunk.Z = Cross(chunk.X, chunk.Y);
 			chunk.Origin = {x, y, size * 0.2};
 			Add(chunk, {-size, -size * 0.7, -size * 0.3}, {size, size * 0.7, size * 0.3}, Surface::Rubble);
+			if (n % 9 == 0)
+			{
+				AddFire({x, y, size * 0.3}, 80);
+			}
 		}
 		for (double x = x0 + 300; x < x1 - 200; x += 400)
 		{
@@ -1064,6 +1392,24 @@ private:
 		KeepReachable();
 	}
 
+	/** Fires that ended up on a walking route inside the towers have burnt out and only left embers. */
+	void KeepFiresOffRoutes()
+	{
+		const auto inTheWay = [this](const Fire& fire)
+		{
+			for (const NavNode& n : Nodes)
+			{
+				const Vec3 d = n.Position - fire.Position;
+				if (n.Where != Region::Street && std::fabs(d.z) < 100.0 && std::hypot(d.x, d.y) < fire.Size)
+				{
+					return true;
+				}
+			}
+			return false;
+		};
+		Fires.erase(std::remove_if(Fires.begin(), Fires.end(), inTheWay), Fires.end());
+	}
+
 	void KeepReachable()
 	{
 		std::vector<int> renamed(Nodes.size(), -1);
@@ -1103,6 +1449,7 @@ private:
 
 	static constexpr int BridgeStorey = 24;
 	static constexpr int BridgeTile = 2;
+	static constexpr int PartyStorey = 7, PartyCorner = 2;
 
 	Frame Alder, Birch, Wreck;
 	Random Rng;

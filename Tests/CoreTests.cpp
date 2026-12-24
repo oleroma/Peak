@@ -536,7 +536,7 @@ static void TestCity()
 {
 	const CityLayout city;
 	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
-	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 20000);
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 26000);
 
 	std::set<int> reached[static_cast<int>(Region::Count)];
 	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};
@@ -620,6 +620,25 @@ static void TestCity()
 	const int street = city.NearestNode({0, 3000, 0}), top = city.NearestNode({-2430, 0, 27 * CityLayout::StoreyHeight});
 	EXPECT(city.FindPath(street, top).size() > 60);
 
+	// Untouched and burning places on the same map, and no fire where people walk.
+	int lamps = 0;
+	for (const Block& b : city.Blocks)
+	{
+		lamps += b.Material == Surface::WarmLight ? 1 : 0;
+	}
+	EXPECT(lamps > 200);
+	EXPECT(city.Fires.size() > 20 && city.Fires.size() < 120);
+	int walkableFires = 0;
+	for (const Fire& fire : city.Fires)
+	{
+		for (const NavNode& n : city.Nodes)
+		{
+			const Vec3 d = n.Position - fire.Position;
+			walkableFires += n.Where != Region::Street && std::fabs(d.z) < 100.0 && std::hypot(d.x, d.y) < fire.Size ? 1 : 0;
+		}
+	}
+	EXPECT(walkableFires == 0);
+
 	const CityLayout again;
 	EXPECT(again.Blocks.size() == city.Blocks.size() && again.Nodes.size() == city.Nodes.size());
 	for (const Block& b : city.Blocks)
@@ -632,7 +651,7 @@ static void TestCity()
 	}
 }
 
-/** Writes the map as JSON for a viewer: centre, half size, axes, material. */
+/** Writes the map as JSON for a viewer: centre, half size, axes, material, then walkable points and fires. */
 static void ExportCity(const char* file)
 {
 	const CityLayout city;
@@ -658,6 +677,14 @@ static void ExportCity(const char* file)
 	for (const NavNode& n : city.Nodes)
 	{
 		std::snprintf(line, sizeof(line), "%s[%.1f,%.1f,%.1f,%d,%d]", comma, n.Position.x, n.Position.y, n.Position.z, static_cast<int>(n.Where), n.Storey);
+		f << line;
+		comma = ",";
+	}
+	f << "],\"fires\":[";
+	comma = "";
+	for (const Fire& fire : city.Fires)
+	{
+		std::snprintf(line, sizeof(line), "%s[%.1f,%.1f,%.1f,%.1f]", comma, fire.Position.x, fire.Position.y, fire.Position.z, fire.Size);
 		f << line;
 		comma = ",";
 	}
