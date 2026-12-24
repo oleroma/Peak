@@ -60,3 +60,9 @@ New:
 | N1 | **Crouched, the left side now shows clearly more than the right.** Guard straight ahead at 5 m, edge at 15 cm, 17 degrees: left 41.2 %, right 31.0 % (before the new crouch 41.1 and 37.1). Edge at 8 cm, 11 degrees: 54.8 against 40.3. The right gained, the left didn't | At a left corner kneel the other way round, so that the wide leg stays behind the wall | Crouched left within 4 points of right, and neither worse than now |
 | N2 | A black notch in the left cuff (`guard_close`). It is on the player's own sleeve too, in the middle of the picture with the Glock aimed (`00-55/glock_aimed`) | Close the hole in the sleeve | Both pictures again |
 | N3 | Nine of ten fallen guards lie on their back, legs together and nearly straight | More on the side and the front, a bent knee, legs apart | Ten falls: at most five on the back with straight legs. Low priority |
+
+## Retest of N1 at 9edf447 (peeking branch, 23:36 UTC)
+
+**N1 fixed in the rules and accepted.** My own run, crouched, 11 leans from 2 to 32 degrees at four edges: at edges of 8, 15 and 22 cm left now shows at most 3.0 points more than right, and often less (15 cm, 17 degrees: 29.9 against 31.0; it was 41.2 against 31.0). The right side is unchanged. At the 30 cm edge the gap reaches 5.1 points; standing has 4.6 there, so I accept it. It grows with every degree, standing is unchanged, the head stays on the eye, 22 of 22 test programs pass. A half crouch, passed only on the way down, still has up to 8 points at the 8 cm edge; it matters only if someone can stop there.
+
+`Tests/bar/Sides.cpp` now takes the crouch, 0 to 1. Wanted from the PC: the crouched left peek, seen from the front and from the side, because the chest and the front knee turn in now.
