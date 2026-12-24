@@ -26,6 +26,7 @@ private:
 	void DrawCollapse(const APeakCharacter& Body);
 	void DrawStatus(const APeakPlayerController* Controls);
 	void DrawStory(const APeakStory& Story);
+	void DrawMenu(const APeakPlayerController& Controls);
 	void DrawHelp(const APeakPlayerController& Controls);
 
 	float Unit = 1.0f;      // screen pixels per pixel at 1080

@@ -30,6 +30,7 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 | Crouch / jump | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
 | Treat the worst wound | d-pad up | H |
+| Settings: sensitivity, invert, quit | Share / Create, or View | Esc |
 | Show controls | | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
@@ -42,7 +43,7 @@ A phone running GyroPhone can replace the pad's motion sensors.
 2. The line in the top left corner reads "motion from phone (DSU)" once motion arrives. F1 tells whether a server was found without a phone.
 3. Hold the phone the way you want to play and press Options, Menu or T to recentre.
 
-Buttons and sticks come from GyroPhone's virtual controller or any other pad. A Sony-style pad keeps all its buttons, and its own motion is ignored while the phone sends. On an Xbox-style pad, only while the phone sends: LB holds the gyro still (with the gyro off it leans with the stick, as without a phone), Menu recentres, View turns the gyro on and off, d-pad left and right set the sensitivity and d-pad down the lean mode.
+Buttons and sticks come from GyroPhone's virtual controller or any other pad. A Sony-style pad keeps all its buttons, and its own motion is ignored while the phone sends. On an Xbox-style pad, only while the phone sends: LB holds the gyro still (with the gyro off it leans with the stick, as without a phone), Menu recentres, the settings turn the gyro on and off, d-pad left and right set the sensitivity and d-pad down the lean mode.
 
 If the phone goes silent for half a second, a connected Sony pad's own gyro takes over. Each change of source recentres.
 
