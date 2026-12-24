@@ -90,6 +90,17 @@ def credits(found):
     for entry in sorted(found, key=lambda entry: entry["id"]):
         lines.append(f"| {entry['id']} | [{entry['title']}]({entry['source']}) | {entry['author']} | "
                      f"[{entry['licence']}]({LICENCES[entry['licence']]}) | {entry.get('changes', 'none')} |")
+    # An asset put together from several works names every one of them, and where the copy that was used came from.
+    parts = {}
+    for entry in found:
+        for part in entry.get("sources", []):
+            parts.setdefault(tuple(part[key] for key in ("title", "author", "licence", "source", "taken_from")), []).append(entry["id"])
+    if parts:
+        lines += ["", "## Works inside the assets above", "", "| Work | Author | Licence | Used in | Taken from |", "| --- | --- | --- | --- | --- |"]
+    for (title, author, licence, source, taken), used in sorted(parts.items()):
+        if licence not in LICENCES:
+            raise ValueError(f"{title}: licence {licence} is not one we accept")
+        lines.append(f"| [{title}]({source}) | {author} | [{licence}]({LICENCES[licence]}) | {', '.join(sorted(used))} | {taken} |")
     return "\n".join(lines) + "\n"
 
 

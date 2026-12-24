@@ -11,6 +11,7 @@
 #include "PeakBallistics.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
+#include "PeakPerson.h"
 #include "PeakShapes.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
@@ -227,6 +228,7 @@ void APeakCharacter::BuildBodyShapes()
 		Part->bCastHiddenShadow = true;
 		BodyModels.Add(Part);
 	}
+	Person = UPeakPerson::Wear(*this, Wears, BodyModels);
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
 	WeaponShape = AddModel(WeaponRoot, nullptr);
 	for (int32 Index = 0; Team == 0 && Index < GunPartCount; ++Index)
@@ -1044,6 +1046,10 @@ void APeakCharacter::UpdateBodyMeshes()
 			const BodyPlacement& Place = Places.Pieces[Index];
 			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
 			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, 1.0, Place.Length)));
+		}
+		if (Person)
+		{
+			Person->Follow(Frame, Places, Grip, Gunwork.Grip, GetWorld()->GetDeltaSeconds(), IsArmed() || Team != 0);
 		}
 		return;
 	}
