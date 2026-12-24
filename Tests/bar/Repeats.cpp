@@ -28,7 +28,9 @@ int main()
 								const bool shows = look >= start && look < end; const double elapsed = look - last; last = look;
 								if (shows)
 								{
-									if (look - inView > .3) { places.Appears({0, 0, 165}, {900, 0, mixed && n % 2 ? 117.0 : 165.0}, look - inView); limit = DangerNeeded(dice.Range(0, 1)); }
+									const double hidden = look - inView;
+									if (hidden > CrewTuning::HiddenLeast && hidden > elapsed + .01) places.Appears({0, 0, 165}, {900, 0, mixed && n % 2 ? 117.0 : 165.0}, hidden);
+									if (hidden > CrewTuning::HiddenFully) limit = DangerNeeded(dice.Range(0, 1));
 									inView = look; seen = true;
 								}
 								danger = StepDanger(danger, shows ? DangerRate(share, 900, places.Repeats) : 0.0, elapsed);

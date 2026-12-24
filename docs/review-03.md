@@ -73,3 +73,12 @@ All 18 test programs pass. Measured again with `Tests/bar/Body.cpp`.
 | # | New finding | Measured | Change | Pass when |
 |---|---|---|---|---|
 | G6 | **Breaking off an empty reload skips the bolt.** Once the magazine is in, `CancelReload()` lets the gun fire at once with an open or uncocked bolt. A tap on sprint then beats the full reload | AKM fires at 1.70 s instead of 2.70, M4 at 1.38 instead of 2.30 | Remember that the chamber is empty. After such a cancel the next trigger pull or a free hand works the bolt first, for the rest of the reload time | A broken off empty reload never fires earlier than a finished one |
+
+## Retest: corner peeking ecc08ff
+
+**Accepted in the rules.** All 18 test programs pass, and `Tests/bar/Repeats.cpp`, now counting as `PeakBot` does, confirms the thread's figures.
+
+- P5 fixed: 0.2 s out at 19 % is shot at on peek 4, 4, 4 and 5 with 0.15, 0.25, 0.35 and 1.0 s in cover, and no run stays free.
+- Accepted as they are: mixed heights with a full second in cover take 8 peeks, still inside the ten of bar 1.5. Looks of 0.1 s at 19 % with a full second in cover stay free in 148 of 400 runs; nobody can aim in 0.1 s, so that buys a glance and no shot.
+- Left corner fixed: the gun is past the edge 0 to 0.13 s after the eye, at five edges.
+- Open until the PC run: milliseconds, what guards do in a real fight, the arm at a left corner, the gun against the wall.
