@@ -1200,7 +1200,7 @@ private:
 	std::vector<WallFace> FindWalls(Region where, int k) const
 	{
 		constexpr double Top = StoreyHeight - SlabThickness, Thin = 6.0;
-		constexpr double Reach = 14.0; // whatever stands this close hides the wall
+		constexpr double Reach = 14.0, TallReach = 60.0; // whatever stands this close hides the wall, a cupboard from further away
 		struct Near { Vec3 Low, High; };
 		struct Line { bool AlongY; double Middle; std::vector<std::array<double, 2>> Solid, Doors; };
 		std::vector<Near> near;
@@ -1262,12 +1262,13 @@ private:
 				for (const Near& n : near)
 				{
 					const double a = line.AlongY ? n.Low.x : n.Low.y, b = line.AlongY ? n.High.x : n.High.y;
-					if ((out > 0 ? b : -a) <= face.Face * out + 0.05 || (out > 0 ? a : -b) >= face.Face * out + Reach)
+					const double off = (out > 0 ? a : -b) - face.Face * out;
+					if ((out > 0 ? b : -a) <= face.Face * out + 0.05 || off >= (n.High.z > 125 ? TallReach : Reach))
 					{
 						continue;
 					}
 					// Beside what reaches the ceiling or frames a door is a corner to lean round as well.
-					const double room = n.High.z - n.Low.z > 200 ? WallFace::Edge : 5.0;
+					const double room = n.High.z - n.Low.z > 200 && off < Reach ? WallFace::Edge : 5.0;
 					face.Taken.push_back({line.AlongY ? n.Low.y : n.Low.x, line.AlongY ? n.High.y : n.High.x, n.Low.z - 4, n.High.z + 4, room});
 				}
 				faces.push_back(std::move(face));
