@@ -333,6 +333,40 @@ void TestHands()
 	}
 }
 
+/** Aiming a pistol, each hand stands on its own side and its forearm leaves the view to its own side, not up the middle. */
+void TestPistolIsSeen()
+{
+	BodyPose pose;
+	Gait gait;
+	GaitInput stand;
+	stand.Hold = stand.Aim = 1.0;
+	for (int i = 0; i < 120; ++i)
+	{
+		gait.Update(pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+	}
+	const Vec3 eye = pose.AimPoint({8, 0, 165});
+	GunHold hold;
+	hold.Id = WeaponId::Glock17;
+	hold.Firmness = 1.0;
+	hold.Gun.Origin = eye + SightedHold(hold.Id);
+	HoldGun(pose, hold);
+	const PersonPose person = PosePerson(PlaceBody(pose, hold), hold);
+	for (int side = 0; side < 2; ++side)
+	{
+		const double out = side == 0 ? -1.0 : 1.0;
+		const Vec3 wrist = person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, side))].At.Origin - eye;
+		const Vec3 elbow = person[static_cast<size_t>(PersonBones::Of(PersonBones::Elbow, side))].At.Origin - eye;
+		EXPECT(wrist.y * out > .5);
+		EXPECT(wrist.x > 20.0 && elbow.x > 10.0); // far from the near plane
+		// Where the forearm crosses the lower edge of the picture, at 65 degrees across and 16 to 9.
+		constexpr double Edge = .358;
+		const Vec3 way = elbow - wrist;
+		const double t = (-wrist.z - Edge * wrist.x) / (way.z + Edge * way.x);
+		const Vec3 leaves = wrist + way * t;
+		EXPECT(t > 0.0 && t < 1.0 && leaves.y * out / leaves.x > .1);
+	}
+}
+
 /** Reloading, the left hand stays where the generated one would be, and no finger jumps when it takes the magazine. */
 void TestReload()
 {
@@ -378,6 +412,7 @@ int main()
 	TestOnTheCapsules("guest", GuestManSkin);
 	TestNothingInvisible(CrewSkin);
 	TestHands();
+	TestPistolIsSeen();
 	TestReload();
 	return Report();
 }

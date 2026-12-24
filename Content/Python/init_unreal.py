@@ -271,7 +271,9 @@ bare = 0.62; // the board under the paint
 # Boards with their own tone, and rings that wander along them.
 WOOD = """
 float2 board = level ? at : at.yx;
-float row = floor(board.y / 14.0);
+// Furniture and door frames are veneer in wide sheets. Narrow boards would cut a beam into bricks.
+float wide = boxed ? 14.0 : 60.0;
+float row = floor(board.y / wide);
 // On a floor every row is laid from boards of 2.2 m, and no two rows end at the same place.
 bool laid = level && boxed && min(scale.x, scale.y) > 1.5;
 float reach = laid ? board.x / 220.0 + frac(sin(row * 78.233) * 9341.7) : 0.0;
@@ -280,9 +282,9 @@ float across = board.y + 1.6 * sin(board.x * 0.012 + tone * 6.3) + 0.22 * sin(bo
 // Rings of half a centimetre to two, strong and weak by turns, and fibres finer than a millimetre between them.
 float ring = sin(across * 4.7 + 2.4 * sin(across * 0.83 + tone * 9.0)) * (0.55 + 0.45 * sin(across * 0.57 + tone * 31.0)) * saturate(1.3 - Pixel * 2.0);
 float fibre = sin(board.y * 31.0 + 3.0 * sin(board.x * 0.31 + board.y * 1.7)) * saturate(1.0 - Pixel * 9.0);
-float gap = saturate(1.4 - (board.y - row * 14.0) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
+float gap = (boxed ? 1.0 : 0.35) * saturate(1.4 - (board.y - row * wide) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
 gap = laid ? max(gap, saturate(1.4 - frac(reach) * 220.0 / max(0.3, Pixel)) * saturate(0.6 / max(Pixel, 0.01))) : gap;
-shade = lerp(0.82, 1.14, tone) * (1.0 + 0.1 * ring + 0.05 * fibre) * (1.0 - 0.45 * gap);
+shade = lerp(boxed ? 0.82 : 0.94, boxed ? 1.14 : 1.04, tone) * (1.0 + 0.1 * ring + 0.05 * fibre) * (1.0 - 0.45 * gap);
 rough = 1.0 + 0.12 * ring;
 wear = 0.7;
 bare = 1.7;
@@ -899,7 +901,7 @@ MATERIALS = (
     ("M_Gun", 1, build_gun),
     ("M_Concrete", 3, build_concrete),
     ("M_Plaster", 3, build_plaster),
-    ("M_Wood", 5, build_wood),
+    ("M_Wood", 6, build_wood),
     ("M_Metal", 3, build_metal),
     ("M_Fabric", 4, build_fabric),
     ("M_Tiles", 1, build_tiles),
