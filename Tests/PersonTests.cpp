@@ -1,0 +1,383 @@
+// Checks the skeleton of the real people against the placements and the capsules it has to follow.
+#include <algorithm>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "Check.h"
+#include "Gait.h"
+#include "PersonRig.h"
+
+using namespace PeakCore;
+
+namespace
+{
+/** A point of the drawn skin in the bind pose. */
+struct SkinPoint
+{
+	const char* Part;
+	Vec3 At;
+	int Bones[4];
+	double Weights[4];
+};
+#include "CrewSkin.inl"
+#include "GuestManSkin.inl"
+
+struct Named
+{
+	const char* Name;
+	BodyPose Pose;
+};
+
+BodyPose Leaning(double lean, double crouch)
+{
+	BodyPose pose;
+	pose.Lean.AngleDeg = lean;
+	pose.Lean.Posture.Crouch = crouch;
+	return pose;
+}
+
+/** As Gait.h poses somebody after some time on flat ground. */
+BodyPose Moving(const Vec3& velocity, double crouch, double hold, bool conscious = true)
+{
+	Gait gait;
+	BodyPose pose = Leaning(0, crouch);
+	GaitInput in;
+	in.Hold = hold;
+	in.Velocity = velocity;
+	for (int frame = 0; frame < 250; ++frame)
+	{
+		constexpr double Dt = 1.0 / 120.0;
+		if (frame == 100 && !conscious)
+		{
+			in.Conscious = false;
+			in.Velocity = {};
+		}
+		in.Position += in.Velocity * Dt;
+		gait.Update(pose, in, Dt, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+	}
+	return pose;
+}
+
+std::vector<Named> Stances()
+{
+	return {{"standing in the game", Moving({}, 0, 1)}, {"walking", Moving({150, 0, 0}, 0, 1)}, {"running", Moving({520, 0, 0}, 0, 1)}, {"sidestep", Moving({0, 250, 0}, 0, 1)}, {"crouched walk", Moving({120, 0, 0}, 1, 1)},
+		{"upright", Leaning(0, 0)}, {"lean 16", Leaning(16, 0)}, {"lean 32", Leaning(32, 0)}, {"lean -32", Leaning(-32, 0)}, {"crouched", Leaning(0, 1)},
+		{"crouched, lean 32", Leaning(32, 1)}};
+}
+
+std::vector<BodyPose> Poses()
+{
+	std::vector<BodyPose> poses;
+	for (const Named& stance : Stances())
+	{
+		poses.push_back(stance.Pose);
+	}
+	BodyPose pose;
+	pose.StrideAmount = 1;
+	pose.StridePhase = 1.3;
+	poses.push_back(pose);
+	pose = BodyPose();
+	pose.Lean.Posture.Down = 1;
+	poses.push_back(pose);
+	pose.LegRoom = 0;
+	poses.push_back(pose);
+	poses.push_back(Moving({330, 0, 0}, 0, 0));
+	poses.push_back(Moving({330, 0, 0}, 0, 1, false));
+	pose = BodyPose();
+	pose.FallDeg = 88;
+	poses.push_back(pose);
+	return poses;
+}
+
+GunHold Holding(const BodyPose& pose, WeaponId id, double aim, double firmness)
+{
+	const bool pistol = id == WeaponId::Glock17;
+	const Vec3 hip{pistol ? 38.0 : 26.0, 13, -17}, sighted{pistol ? 48.0 : 30.0, 0, -GetWeapon(id).SightHeightCm};
+	const Vec3 origin = pose.TorsoPoint({});
+	GunHold hold;
+	hold.Id = id;
+	hold.Firmness = firmness;
+	hold.Gun = {pose.TorsoPoint({8, 0, 165}), pose.TorsoPoint({1, 0, 0}) - origin, pose.TorsoPoint({0, 1, 0}) - origin, pose.TorsoPoint({0, 0, 1}) - origin};
+	hold.Gun.Origin = hold.Gun.Point(hip * (1.0 - aim) + sighted * aim);
+	return hold;
+}
+
+bool IsFrame(const ShapeFrame& f)
+{
+	return std::fabs(Dot(f.X, f.Y)) < 1e-6 && std::fabs(Dot(f.Y, f.Z)) < 1e-6 && std::fabs(Dot(f.X, f.Z)) < 1e-6
+		&& Length(Cross(f.X, f.Y) - f.Z) < 1e-6 && std::fabs(Length(f.X) - 1.0) < 1e-6;
+}
+
+Vec3 Skinned(const SkinPoint& point, const PersonPose& person)
+{
+	Vec3 out;
+	double total = 0;
+	for (int i = 0; i < 4; ++i)
+	{
+		const auto bone = static_cast<size_t>(point.Bones[i]);
+		const ShapeFrame& rest = PersonData::Bind()[bone];
+		const Vec3 d = point.At - rest.Origin;
+		out = out + person[bone].At.Point({Dot(d, rest.X), Dot(d, rest.Y), Dot(d, rest.Z) * person[bone].Stretch}) * point.Weights[i];
+		total += point.Weights[i];
+	}
+	return out * (1.0 / total);
+}
+
+/** By how much a shot at this drawn point misses the body, for somebody who looks along view. Negative is a hit. */
+double Miss(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& p, const Vec3& view)
+{
+	const auto flat = [&](const Vec3& v) { return v - view * Dot(v, view); };
+	double least = 1e9;
+	for (const auto& zone : zones)
+	{
+		const Vec3 a = flat(zone.A), axis = flat(zone.B) - a, d = flat(p) - a;
+		const double along = Dot(axis, axis) > 1e-9 ? Clamp(Dot(d, axis) / Dot(axis, axis), 0.0, 1.0) : 0.0;
+		least = std::min(least, Length(d - axis * along) - zone.Radius);
+	}
+	return least;
+}
+
+bool OnArm(const SkinPoint& p) { return PersonBones::OfArm(p.Bones[0]); }
+
+void TestSkeleton()
+{
+	std::map<std::string, int> names;
+	for (int bone = 0; bone < PersonBones::Count; ++bone)
+	{
+		++names[PersonBones::Name(bone)];
+		EXPECT(Length(Cross(PersonData::Bind()[static_cast<size_t>(bone)].X, PersonData::Bind()[static_cast<size_t>(bone)].Y) - PersonData::Bind()[static_cast<size_t>(bone)].Z) < 1e-6);
+	}
+	EXPECT(names.size() == static_cast<size_t>(PersonBones::Count));
+	EXPECT(names.count("LeftHand") == 1 && names.count("RightFoot") == 1);
+	EXPECT(!PersonBones::OfArm(PersonBones::Head) && PersonBones::OfArm(PersonBones::Of(PersonBones::Pinky3, 1)) && !PersonBones::OfArm(PersonBones::Of(PersonBones::Thigh, 0)));
+
+	for (const BodyPose& pose : Poses())
+	{
+		for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
+		{
+			for (const double aim : {0.0, 1.0})
+			{
+				for (const double firmness : {0.0, .5, 1.0})
+				{
+					const GunHold hold = Holding(pose, static_cast<WeaponId>(w), aim, firmness);
+					const BodyPlacements places = PlaceBody(pose, hold);
+					const PersonPose person = PosePerson(places, hold);
+					bool frames = true;
+					double shortest = 9, longest = 0;
+					for (const PersonBone& bone : person)
+					{
+						frames = frames && IsFrame(bone.At);
+						shortest = std::min(shortest, bone.Stretch);
+						longest = std::max(longest, bone.Stretch);
+					}
+					EXPECT(frames);
+					EXPECT(shortest > .35 && longest < 2.4);
+					// Limbs meet: thigh and shin at the knee, upper arm and forearm at the elbow.
+					for (int side = 0; side < 2; ++side)
+					{
+						const auto at = [&](PersonBones::SideBone which) -> const PersonBone& { return person[static_cast<size_t>(PersonBones::Of(which, side))]; };
+						const PersonBone& lower = at(PersonBones::Forearm);
+						EXPECT(Length(lower.At.Point({0, 0, BodyShapes::ForearmLength * lower.Stretch}) - at(PersonBones::UpperArmTwist).At.Origin) < 1e-6);
+						EXPECT(Length(at(PersonBones::Hand).At.Origin - lower.At.Origin) < 1e-6);
+						const PersonBone& shin = at(PersonBones::Shin);
+						EXPECT(Length(shin.At.Point({0, 0, BodyShapes::ShinLength * shin.Stretch}) - at(PersonBones::Thigh).At.Origin) < .5);
+					}
+				}
+			}
+		}
+	}
+}
+
+/** A small change of the pose is a small change of every bone: nothing flips. */
+void TestSmooth()
+{
+	for (const double aim : {0.0, 1.0})
+	{
+		PersonPose before{};
+		double furthest = 0, turned = 1;
+		for (int step = -64; step <= 64; ++step)
+		{
+			const BodyPose pose = Leaning(step * .5, 0);
+			const GunHold hold = Holding(pose, WeaponId::M4A1, aim, 1.0);
+			const PersonPose now = PosePerson(PlaceBody(pose, hold), hold);
+			for (size_t bone = 0; step > -64 && bone < now.size(); ++bone)
+			{
+				furthest = std::max(furthest, Length(now[bone].At.Origin - before[bone].At.Origin));
+				turned = std::min(turned, Dot(now[bone].At.X, before[bone].At.X));
+			}
+			before = now;
+		}
+		EXPECT(furthest < 2.5);
+		EXPECT(turned > .99);
+	}
+	// Aiming down from the hip as well, with the head coming over to the stock.
+	PersonPose before{};
+	double turned = 1;
+	for (int step = 0; step <= 100; ++step)
+	{
+		const GunHold hold = Holding(BodyPose(), WeaponId::M4A1, step * .01, 1.0);
+		const PersonPose now = PosePerson(PlaceBody(BodyPose(), hold), hold);
+		for (size_t bone = 0; step > 0 && bone < now.size(); ++bone)
+		{
+			turned = std::min(turned, Dot(now[bone].At.X, before[bone].At.X));
+		}
+		before = now;
+	}
+	EXPECT(turned > .985);
+}
+
+/** What is drawn is what can be shot. Pouches, helmet mount, holster and antenna stand off the body, so they get more room. */
+template <size_t N>
+void TestOnTheCapsules(const char* who, const SkinPoint (&skin)[N])
+{
+	struct Room
+	{
+		double Most, Within; // cm for the worst point and for 95 of 100
+	};
+	const std::map<std::string, Room> rooms = {{"vest", {7.0, 4.6}}, {"gear", {13.5, 5.5}}, {"trousers", {6.0, 2.6}}, {"suit", {6.0, 3.0}}, {"shoes", {6.0, 3.6}}, {"shirt", {3.5, 2.0}},
+		{"balaclava", {3.0, 2.0}}, {"skin", {3.5, 2.0}}, {"hair", {3.0, 2.0}}, {"eyes", {2.0, 2.0}}, {"eyebrows", {2.0, 2.0}}, {"arm", {5.5, 3.0}}};
+	for (Named& stance : Stances())
+	{
+		const GunHold hold = Holding(stance.Pose, WeaponId::M4A1, 1.0, 1.0);
+		HoldGun(stance.Pose, hold);
+		const PersonPose person = PosePerson(PlaceBody(stance.Pose, hold), hold);
+		const auto zones = BodyZones(stance.Pose);
+		std::map<std::string, std::vector<double>> misses;
+		int close = 0, all = 0;
+		for (const SkinPoint& point : skin)
+		{
+			const std::string part = OnArm(point) ? "arm" : point.Part;
+			const Vec3 p = Skinned(point, person);
+			for (const double deg : {0.0, 45.0, 90.0, 135.0})
+			{
+				const double miss = Miss(zones, p, {std::cos(deg * DegToRad), std::sin(deg * DegToRad), 0});
+				misses[part].push_back(miss);
+				++all;
+				close += miss <= 2.0;
+			}
+		}
+		std::printf("%s, %s: %.1f%% of the drawn points within 2 cm of what can be hit\n ", who, stance.Name, 100.0 * close / all);
+		EXPECT(close >= all * .9);
+		for (auto& [part, list] : misses)
+		{
+			std::sort(list.begin(), list.end());
+			const double within = list[list.size() * 95 / 100], most = list.back();
+			std::printf(" %s %.1f/%.1f", part.c_str(), within, most);
+			const auto room = rooms.find(part);
+			EXPECT(room != rooms.end() && within <= room->second.Within && most <= room->second.Most);
+		}
+		std::printf("\n");
+	}
+}
+
+/** And the other way round: seen from the front, no capsule stands out next to the drawn body. */
+template <size_t N>
+void TestNothingInvisible(const SkinPoint (&skin)[N])
+{
+	for (const double crouch : {0.0, 1.0})
+	{
+		const BodyPose pose = Leaning(0, crouch);
+		const GunHold hold = Holding(pose, WeaponId::M4A1, 0.0, 1.0);
+		const PersonPose person = PosePerson(PlaceBody(pose, hold), hold);
+		for (const auto& zone : BodyZones(pose))
+		{
+			if (zone.Id == Zone::LeftArm || zone.Id == Zone::RightArm || zone.Id == Zone::Neck)
+			{
+				continue; // the neck disappears between collar and mask
+			}
+			const Vec3 middle = (zone.A + zone.B) * .5;
+			const double side = middle.y < -1 ? -1 : 1;
+			const double edge = std::max(zone.A.y * side, zone.B.y * side) + zone.Radius;
+			double drawn = -1e9;
+			for (const SkinPoint& point : skin)
+			{
+				const Vec3 p = Skinned(point, person);
+				if (!OnArm(point) && std::fabs(p.z - middle.z) < 6.0)
+				{
+					drawn = std::max(drawn, p.y * side);
+				}
+			}
+			EXPECT(drawn > edge - 2.5);
+			if (drawn <= edge - 2.5)
+			{
+				std::printf("  zone %d at %.0f cm: drawn to %.1f, hit to %.1f\n", static_cast<int>(zone.Id), middle.z, drawn, edge);
+			}
+		}
+	}
+}
+
+/** Fingers lie in the hand that holds, open in the one that let go, and are data that can be edited. */
+void TestHands()
+{
+	for (int s = 0; s < PersonHands::Count; ++s)
+	{
+		const HandPose& hand = PersonData::Hand(s);
+		EXPECT(Length(Cross(hand.Wrist.X, hand.Wrist.Y) - hand.Wrist.Z) < 1e-6);
+		for (int f = 0; f < 5; ++f)
+		{
+			const FingerPose& finger = hand.Fingers[f];
+			EXPECT(std::fabs(finger.Spread) <= 60 && finger.Bend1 >= -40 && finger.Bend1 <= 100 && finger.Bend2 >= -20 && finger.Bend2 <= 115 && finger.Bend3 >= -25 && finger.Bend3 <= 90);
+		}
+	}
+	const auto tip = [](double firmness, int side, PersonBones::SideBone bone)
+	{
+		const GunHold hold = Holding(BodyPose(), WeaponId::M4A1, 0, firmness);
+		return PosePerson(PlaceBody(BodyPose(), hold), hold)[static_cast<size_t>(PersonBones::Of(bone, side))].At.Origin;
+	};
+	// Closed around the grip, the ends of the fingers are nearer to the wrist than when the hand hangs open.
+	for (const auto bone : {PersonBones::Middle3, PersonBones::Ring3, PersonBones::Pinky3})
+	{
+		const double open = Length(tip(0, 1, bone) - tip(0, 1, PersonBones::Hand)), closed = Length(tip(1, 1, bone) - tip(1, 1, PersonBones::Hand));
+		EXPECT(closed < open - .5);
+	}
+}
+
+/** Reloading, the left hand stays where the generated one would be, and no finger jumps when it takes the magazine. */
+void TestReload()
+{
+	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
+	{
+		const WeaponId id = static_cast<WeaponId>(w);
+		LeftHandWork work;
+		std::vector<Vec3> before;
+		double furthest = 0, off = 0;
+		for (int frame = 0; frame < 240; ++frame)
+		{
+			const LeftGrip grip = frame < 40 ? LeftGrip::Hold : frame < 80 ? LeftGrip::Open : frame < 120 ? LeftGrip::Magazine : frame < 160 ? LeftGrip::Open : LeftGrip::Hold;
+			HandPoint at = GunHandling::RestHand(id);
+			at.Grip = grip;
+			const HandHold left = GunHandling::ToHold(id, at);
+			GunHold hold = Holding(BodyPose(), id, 0, 1);
+			hold.Left = &left;
+			work.Step(grip, 1.0 / 120.0);
+			const PersonPose person = PosePerson(PlaceBody(BodyPose(), hold), hold, work);
+			std::vector<Vec3> now;
+			for (int bone = PersonBones::Hand; bone <= PersonBones::Pinky3; ++bone)
+			{
+				now.push_back(person[static_cast<size_t>(PersonBones::Of(static_cast<PersonBones::SideBone>(bone), 0))].At.Origin);
+			}
+			off = std::max(off, Length(now[0] - hold.Gun.Point(at.Wrist)));
+			for (size_t i = 0; i < before.size(); ++i)
+			{
+				furthest = std::max(furthest, Length(now[i] - before[i]));
+			}
+			before = now;
+		}
+		std::printf("%s: reloading, the wrist is at most %.1f cm from the generated one, a finger moves %.1f cm in a frame\n", GetWeapon(id).Name, off, furthest);
+		EXPECT(off < 5.0 && furthest < 2.5);
+	}
+}
+}
+
+int main()
+{
+	TestSkeleton();
+	TestSmooth();
+	TestOnTheCapsules("guard", CrewSkin);
+	TestOnTheCapsules("guest", GuestManSkin);
+	TestNothingInvisible(CrewSkin);
+	TestHands();
+	TestReload();
+	return Report();
+}
