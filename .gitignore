@@ -12,3 +12,5 @@ Build/
 *.VC.db
 Tests/build/
 __pycache__/
+Assets/Downloaded/
+Content/Peak/Real/
