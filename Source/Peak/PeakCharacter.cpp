@@ -280,6 +280,21 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 		}
 	}
 
+	if (bOutOfTheWay == Condition.Conscious)
+	{
+		// A body in a doorway must not close it.
+		const ECollisionResponse Response = Condition.Conscious ? ECR_Block : ECR_Ignore;
+		if (!Condition.Conscious && GetCapsuleComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+		{
+			bOutOfTheWay = true;
+			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, Response);
+		}
+		else if (Condition.Conscious)
+		{
+			bOutOfTheWay = false;
+			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, Response);
+		}
+	}
 	if (Condition.Conscious)
 	{
 		FallSpeed = 0.0;

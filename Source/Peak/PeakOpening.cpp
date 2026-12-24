@@ -202,6 +202,7 @@ void APeakOpening::Restart(APeakCharacter& Player)
 	Clock = 0.0;
 	if (Stage == EStage::Over)
 	{
+		ClearCheckpoint(Player);
 		return;
 	}
 	const bool bGuardBeaten = Stage == EStage::Alarm && (!IsValid(Guard) || !Guard->IsActive());
@@ -224,7 +225,28 @@ void APeakOpening::Restart(APeakCharacter& Player)
 	else
 	{
 		Stage = EStage::Sneak;
+		Shown = EHint::None;
 		SpawnGuard(Place(Places.Guard), 180.0);
+		Story->SetGoal(TEXT("Find a way out."));
+	}
+}
+
+void APeakOpening::ClearCheckpoint(const APeakCharacter& Player)
+{
+	constexpr double Near = 2000.0;
+	TArray<TObjectPtr<APeakCharacter>> Close;
+	for (const TObjectPtr<APeakCharacter>& Person : Game->Characters())
+	{
+		if (IsValid(Person) && Person->Team == 1 && Person->Body().Alive()
+			&& (FVector::Dist(Person->GetActorLocation(), Player.GetActorLocation()) < Near
+				|| APeakBot::ClearLine(GetWorld(), Person->EyeLocation(), Player.ChestLocation(), Person, &Player)))
+		{
+			Close.Add(Person);
+		}
+	}
+	for (TObjectPtr<APeakCharacter>& Person : Close)
+	{
+		Remove(Person);
 	}
 }
 
@@ -266,12 +288,16 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 
 	if (Watch.HasSpotted() || !Guard->IsActive())
 	{
-		Story->Tell(TEXT("Guard: Hey! One's still alive!"), 3.0);
-		Unleash(EStage::Chase);
+		Story->Interrupt(TEXT("Guard: Hey! One's still alive!"), 3.0);
+		if (Guard->IsActive())
+		{
+			Story->SetGoal(TEXT("He saw you. Run! Find a gun."));
+		}
+		Unleash(EStage::Chase, Player);
 	}
 	else if (Watch.IsDoubting() && !bDoubted)
 	{
-		Story->Tell(TEXT("Guard: ...hm?"), 2.0);
+		Story->Interrupt(TEXT("Guard: ...hm?"), 2.0);
 	}
 	bDoubted = Watch.IsDoubting();
 }
@@ -299,9 +325,9 @@ void APeakOpening::Armed(APeakCharacter& Player)
 
 void APeakOpening::Wait(APeakCharacter& Player)
 {
-	if (!IsValid(Guard) || !Guard->IsActive())
+	if (!IsValid(Guard) || !Guard->IsActive() || !Guard->Body().Wounds().empty())
 	{
-		Unleash(EStage::Duel);
+		Unleash(EStage::Duel, Player);
 		return;
 	}
 	const FVector Door = Place(Game->City()->Layout().Places.AmbushDoor);
@@ -316,17 +342,27 @@ void APeakOpening::Wait(APeakCharacter& Player)
 	const bool bThere = Way.Size2D() < 25.0;
 	Guard->SetActorRotation(FRotator(0.0, (bThere ? There - Here : Way).Rotation().Yaw, 0.0));
 	Guard->Intent.Move = FVector2D(bThere ? 0.0 : 1.0, 0.0);
-	if (bThere || APeakBot::ClearLine(GetWorld(), Guard->EyeLocation(), Player.ChestLocation(), Guard, &Player))
+	const bool bSees = GuardSees(Player);
+	if (bThere && !bSees)
+	{
+		Unleash(EStage::Duel, Player); // he comes in to look
+	}
+	else if (bSees)
 	{
 		Guard->SetActorRotation(FRotator(0.0, (There - Here).Rotation().Yaw, 0.0));
 		Guard->Intent.Move = FVector2D::ZeroVector;
-		Story->Tell(TEXT("Guard: There!"), 2.0);
+		Story->Interrupt(TEXT("Guard: There!"), 2.0);
 		Story->SetGoal(TEXT("Shoot!"));
-		Unleash(EStage::Duel);
+		Unleash(EStage::Duel, Player);
 	}
 }
 
-void APeakOpening::Unleash(EStage Next)
+bool APeakOpening::GuardSees(const APeakCharacter& Player) const
+{
+	return APeakBot::ClearLine(GetWorld(), Guard->EyeLocation(), Player.ChestLocation(), Guard, &Player);
+}
+
+void APeakOpening::Unleash(EStage Next, APeakCharacter& Player)
 {
 	Stage = Next;
 	Clock = 0.0;
@@ -340,6 +376,10 @@ void APeakOpening::Unleash(EStage Next)
 	if (APeakBot* Mind = GetWorld()->SpawnActor<APeakBot>())
 	{
 		Mind->Possess(Guard);
+		if (!GuardSees(Player))
+		{
+			Mind->HuntDown(Player); // in view he still has to be surprised, which is the chance to shoot first
+		}
 	}
 }
 
@@ -463,6 +503,7 @@ void APeakOpening::Alarm(APeakCharacter& Player, double Before)
 	if (!Nearest || Clock > PeakOpeningRules::AlarmEnds || bLeft)
 	{
 		Stage = EStage::Over;
+		Clock = 0.0;
 		Story->SetGoal(TEXT("Get down to the street."));
 	}
 }
