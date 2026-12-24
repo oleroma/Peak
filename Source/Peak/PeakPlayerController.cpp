@@ -34,11 +34,16 @@ void APeakPlayerController::BeginPlay()
 	bShowMouseCursor = false;
 	ApplyGyroSettings();
 	PadReader = MakeUnique<FPeakPadReader>();
+	if (bPhoneGyro)
+	{
+		PhoneClient = MakeUnique<FPeakDsuClient>(PhoneGyroHost, PhoneGyroPort);
+	}
 }
 
 void APeakPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	PadReader.Reset(); // joins the reading thread
+	PhoneClient.Reset();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -48,6 +53,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 
 	FPeakFrameInput Input;
+	UpdateGyroSource();
 	ReadMouseAndKeyboard(Input);
 	ReadSonyPad(Input, DeltaTime);
 	if (!bPadConnected)
@@ -55,6 +61,8 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 		// Tools that emulate an Xbox pad for a Sony pad would otherwise deliver every input twice.
 		ReadOtherPad(Input, DeltaTime);
 	}
+	ReadGyroKeys();
+	ReadPhone(Input);
 	UpdateHelp(DeltaTime);
 
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
@@ -76,6 +84,22 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 	Look(*Body, Input.Look, DeltaTime);
 	Act(*Body, Input, DeltaTime);
+}
+
+void APeakPlayerController::UpdateGyroSource()
+{
+	bPadConnected = PadReader && PadReader->IsConnected();
+	// A phone tool may also emulate a Sony pad that repeats the same motion. That pad then only has buttons.
+	const EPeakGyroSource Best = PhoneClient && PhoneClient->IsStreaming() ? EPeakGyroSource::Phone
+		: bPadConnected ? EPeakGyroSource::SonyPad : EPeakGyroSource::None;
+	if (Best != GyroSource)
+	{
+		// Nothing may stay leaning, and every sensor has its own bias and grip.
+		GyroSource = Best;
+		Gyro = GyroAim();
+		GyroLeanDeg = 0.0;
+		ApplyGyroSettings();
+	}
 }
 
 void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
@@ -118,23 +142,14 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 
 void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds)
 {
-	const bool bWasConnected = bPadConnected;
 	PadPressed = 0;
-	bPadConnected = PadReader && PadReader->IsConnected();
 	if (PadReader)
 	{
 		PadReader->Drain(PadSamples);
 	}
 	if (!bPadConnected)
 	{
-		if (bWasConnected)
-		{
-			// Nothing may stay pressed or leaning, and the next pad has its own bias and grip.
-			Pad = PadState();
-			Gyro = GyroAim();
-			GyroLeanDeg = 0.0;
-			ApplyGyroSettings();
-		}
+		Pad = PadState(); // nothing may stay pressed
 		return;
 	}
 
@@ -145,44 +160,19 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 		const uint32 Edges = Sample.State.Buttons & ~Pad.Buttons;
 		Pressed |= Edges;
 		Input.bFirePressed |= Sample.State.RightTrigger > PeakInput::FireThreshold && Pad.RightTrigger <= PeakInput::FireThreshold;
-		if (Edges & PadTouch)
+		PressGyroButtons(Edges);
+		if (GyroSource == EPeakGyroSource::SonyPad)
 		{
-			bGyroOn = !bGyroOn;
-			Gyro.Recenter(); // the present grip becomes upright, instead of resuming an old lean
-			SaveConfig();
+			MotionSample Motion;
+			Motion.GyroDegPerSec = Sample.State.GyroDegPerSec;
+			Motion.AccelG = Sample.State.AccelG;
+			Motion.DeltaSeconds = Sample.DeltaSeconds;
+			FeedGyro(Input, Motion, (Sample.State.Buttons & PadL1) != 0);
 		}
-		if (Edges & PadDown)
-		{
-			bGyroLeanRate = !bGyroLeanRate;
-			ApplyGyroSettings();
-			Gyro.Recenter();
-			SaveConfig();
-		}
-		if (Edges & PadOptions)
-		{
-			Gyro.Recenter();
-		}
-
-		MotionSample Motion;
-		Motion.GyroDegPerSec = Sample.State.GyroDegPerSec;
-		Motion.AccelG = Sample.State.AccelG;
-		Motion.DeltaSeconds = Sample.DeltaSeconds;
-		// Fed even while the gyro is off, so that gravity and bias stay known.
-		const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !(Sample.State.Buttons & PadL1));
-		Input.Look += FVector2D(Turn.YawDeltaDeg, Turn.PitchDeltaDeg);
-		GyroLeanDeg = bGyroOn ? Turn.LeanTargetDeg : 0.0;
 		Pad = Sample.State;
 	}
 
-	const float Step = ((Pressed & PadRight) ? PeakInput::SensitivityStep : 0.0f) - ((Pressed & PadLeft) ? PeakInput::SensitivityStep : 0.0f);
-	if (Step != 0.0f)
-	{
-		GyroYawSensitivity = FMath::Clamp(GyroYawSensitivity + Step, PeakInput::MinSensitivity, PeakInput::MaxSensitivity);
-		GyroPitchSensitivity = FMath::Clamp(GyroPitchSensitivity + Step, PeakInput::MinSensitivity, PeakInput::MaxSensitivity);
-		ApplyGyroSettings();
-		SaveConfig();
-	}
-
+	StepGyroSensitivity(Pressed);
 	AddSticks(Input, FVector2D(Pad.LeftX, Pad.LeftY), FVector2D(Pad.RightX, Pad.RightY), DeltaSeconds);
 	Input.bFireDown |= Pad.RightTrigger > PeakInput::FireThreshold;
 	Input.bAim |= Pad.LeftTrigger > PeakInput::AimThreshold;
@@ -198,7 +188,8 @@ void APeakPlayerController::ReadOtherPad(FPeakFrameInput& Input, double DeltaSec
 {
 	const FVector2D LeftStick(GetInputAnalogKeyState(EKeys::Gamepad_LeftX), GetInputAnalogKeyState(EKeys::Gamepad_LeftY));
 	FVector2D RightStick(GetInputAnalogKeyState(EKeys::Gamepad_RightX), GetInputAnalogKeyState(EKeys::Gamepad_RightY));
-	if (IsInputKeyDown(EKeys::Gamepad_LeftShoulder))
+	const bool bPhoneAims = GyroSource == EPeakGyroSource::Phone && bGyroOn; // then the shoulder is the clutch
+	if (!bPhoneAims && IsInputKeyDown(EKeys::Gamepad_LeftShoulder))
 	{
 		// There is no gyro in these pads: the stick's position is the lean angle.
 		Input.bLeanStick = true;
@@ -216,6 +207,87 @@ void APeakPlayerController::ReadOtherPad(FPeakFrameInput& Input, double DeltaSec
 	Input.bReload |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up);
 	Input.WeaponStep += WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top) ? 1 : 0;
+}
+
+void APeakPlayerController::ReadGyroKeys()
+{
+	if (GyroSource == EPeakGyroSource::None)
+	{
+		return;
+	}
+	const auto Edge = [this](const FKey& Key, uint32 Button) { return WasInputKeyJustPressed(Key) ? Button : 0u; };
+	uint32 Edges = Edge(EKeys::T, PadOptions) | Edge(EKeys::G, PadTouch);
+	if (!bPadConnected)
+	{
+		// Same places as on a Sony pad. View stands in for the touchpad, which these pads do not have.
+		Edges |= Edge(EKeys::Gamepad_Special_Right, PadOptions) | Edge(EKeys::Gamepad_Special_Left, PadTouch)
+			| Edge(EKeys::Gamepad_DPad_Down, PadDown);
+		StepGyroSensitivity(Edge(EKeys::Gamepad_DPad_Left, PadLeft) | Edge(EKeys::Gamepad_DPad_Right, PadRight));
+	}
+	PressGyroButtons(Edges);
+}
+
+void APeakPlayerController::ReadPhone(FPeakFrameInput& Input)
+{
+	if (!PhoneClient)
+	{
+		return;
+	}
+	PhoneClient->Drain(PhoneSamples);
+	if (GyroSource != EPeakGyroSource::Phone)
+	{
+		return;
+	}
+	const bool bClutch = bPadConnected ? (Pad.Buttons & PadL1) != 0 : IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
+	for (const MotionSample& Motion : PhoneSamples)
+	{
+		FeedGyro(Input, Motion, bClutch);
+	}
+}
+
+void APeakPlayerController::PressGyroButtons(uint32 Edges)
+{
+	if (Edges & PadTouch)
+	{
+		bGyroOn = !bGyroOn;
+		if (!bGyroOn)
+		{
+			GyroLeanDeg = 0.0;
+		}
+		Gyro.Recenter(); // the present grip becomes upright, instead of resuming an old lean
+		SaveConfig();
+	}
+	if (Edges & PadDown)
+	{
+		bGyroLeanRate = !bGyroLeanRate;
+		ApplyGyroSettings();
+		Gyro.Recenter();
+		SaveConfig();
+	}
+	if (Edges & PadOptions)
+	{
+		Gyro.Recenter();
+	}
+}
+
+void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
+{
+	const float Step = ((Edges & PadRight) ? PeakInput::SensitivityStep : 0.0f) - ((Edges & PadLeft) ? PeakInput::SensitivityStep : 0.0f);
+	if (Step != 0.0f)
+	{
+		GyroYawSensitivity = FMath::Clamp(GyroYawSensitivity + Step, PeakInput::MinSensitivity, PeakInput::MaxSensitivity);
+		GyroPitchSensitivity = FMath::Clamp(GyroPitchSensitivity + Step, PeakInput::MinSensitivity, PeakInput::MaxSensitivity);
+		ApplyGyroSettings();
+		SaveConfig();
+	}
+}
+
+void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutch)
+{
+	// Fed even while the gyro is off, so that gravity and bias stay known.
+	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch);
+	Input.Look += FVector2D(Turn.YawDeltaDeg, Turn.PitchDeltaDeg);
+	GyroLeanDeg = bGyroOn ? Turn.LeanTargetDeg : 0.0;
 }
 
 void APeakPlayerController::AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const

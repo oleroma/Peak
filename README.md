@@ -23,7 +23,7 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 | Look | gyro, right stick | mouse |
 | Lean | roll the controller | hold Q / E, or hold Alt and move the mouse |
 | Reposition hands without moving | hold L1 | |
-| Recentre gyro / gyro on-off | Options / touchpad click | |
+| Recentre gyro / gyro on-off | Options / touchpad click | T / G |
 | Gyro sensitivity / lean mode | d-pad left, right / d-pad down | |
 | Fire / aim | R2 / L2 | left / right button |
 | Move / sprint | left stick / L3 | WASD / Shift |
@@ -33,6 +33,29 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 | Show controls | | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
+
+## Phone as the gyro (GyroPhone)
+
+A phone running GyroPhone can replace the pad's motion sensors.
+
+1. Start the GyroPhone companion on the PC and connect the phone. It serves motion as "DSU" (cemuhook) on `127.0.0.1:26760`; the game finds it by itself, also when it starts later.
+2. The line in the top left corner reads "motion from phone (DSU)" once motion arrives. F1 tells whether a server was found without a phone.
+3. Hold the phone the way you want to play and press Options, Menu or T to recentre.
+
+Buttons and sticks come from GyroPhone's virtual controller or any other pad. A Sony-style pad keeps all its buttons, and its own motion is ignored while the phone sends. On an Xbox-style pad, only while the phone sends: LB holds the gyro still (with the gyro off it leans with the stick, as without a phone), Menu recentres, View turns the gyro on and off, d-pad left and right set the sensitivity and d-pad down the lean mode.
+
+If the phone goes silent for half a second, a connected Sony pad's own gyro takes over. Each change of source recentres.
+
+To use another address, or none, put this in `Saved/Config/WindowsEditor/GameUserSettings.ini`; the host must be a numeric address:
+
+```ini
+[/Script/Peak.PeakPlayerController]
+bPhoneGyro=True
+PhoneGyroHost=127.0.0.1
+PhoneGyroPort=26760
+```
+
+Without a phone, `python Tests/fake_dsu_server.py` turns right and back, looks up and back, and leans right and back, over and over.
 
 ## Layout
 

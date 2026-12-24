@@ -1,0 +1,315 @@
+// Tests for the DSU (cemuhook) motion protocol: bytes on the wire in, yaw, pitch and lean out.
+#include <limits>
+#include <vector>
+
+#include <string>
+
+#include "Check.h"
+#include "DsuMotion.h"
+
+using namespace PeakCore;
+
+using Bytes = std::vector<uint8_t>;
+
+/** Accelerometer x, y, z, then gyro pitch, yaw, roll, exactly as they stand in the packet. */
+struct WireMotion
+{
+	double Values[6] = {0, -1, 0, 0, 0, 0};
+};
+
+static void Reseal(Bytes& packet)
+{
+	DsuWrite32(packet.data() + 8, DsuCrc(packet.data(), packet.size()));
+}
+
+static Bytes MakeData(uint32_t counter, uint64_t timeUs, const WireMotion& motion = {}, uint32_t server = 7, uint8_t slot = 0)
+{
+	Bytes packet(DsuDataSize);
+	packet[20] = slot;
+	packet[21] = 2;
+	packet[31] = 1;
+	DsuWrite32(packet.data() + 32, counter);
+	DsuWrite32(packet.data() + 68, static_cast<uint32_t>(timeUs & 0xFFFFFFFFu));
+	DsuWrite32(packet.data() + 72, static_cast<uint32_t>(timeUs >> 32));
+	for (size_t i = 0; i < 6; ++i)
+	{
+		const float value = static_cast<float>(motion.Values[i]);
+		uint32_t bits = 0;
+		std::memcpy(&bits, &value, sizeof(bits));
+		DsuWrite32(packet.data() + 76 + 4 * i, bits);
+	}
+	DsuSeal(packet.data(), packet.size(), "DSUS", server, DsuMessage::Data);
+	return packet;
+}
+
+static DsuPacket Parsed(const Bytes& bytes)
+{
+	DsuPacket packet;
+	EXPECT(ParseDsuData(bytes.data(), bytes.size(), packet));
+	return packet;
+}
+
+static void TestChecksum()
+{
+	// zlib's value for eight characters, just short of the field that counts as zero.
+	const char* text = "12345678";
+	EXPECT(DsuCrc(reinterpret_cast<const uint8_t*>(text), 8) == 0x9AE0DAAFu);
+	// A version request computed with Python's zlib: covers the header and the skipped field.
+	const DsuRequest version = MakeDsuRequest(DsuMessage::Version, 0x12345678u);
+	const uint8_t wanted[20] = {'D', 'S', 'U', 'C', 0xE9, 0x03, 0x04, 0x00, 0xC9, 0xBC, 0x7B, 0xB7,
+		0x78, 0x56, 0x34, 0x12, 0x00, 0x00, 0x10, 0x00};
+	EXPECT(version.Size == sizeof(wanted));
+	EXPECT(std::memcmp(version.Bytes.data(), wanted, sizeof(wanted)) == 0);
+}
+
+static void TestRequests()
+{
+	const DsuRequest ports = MakeDsuRequest(DsuMessage::Ports, 1);
+	EXPECT(ports.Size == 28);
+	EXPECT(ports.Bytes[6] == 12 && ports.Bytes[7] == 0); // message type, count and four slots
+	EXPECT(DsuRead32(ports.Bytes.data() + 16) == 0x100001u);
+	EXPECT(DsuRead32(ports.Bytes.data() + 20) == 4u);
+	EXPECT(ports.Bytes[24] == 0 && ports.Bytes[27] == 3);
+	const DsuRequest data = MakeDsuRequest(DsuMessage::Data, 1);
+	EXPECT(data.Size == 28);
+	EXPECT(DsuRead32(data.Bytes.data() + 16) == 0x100002u);
+	EXPECT(DsuRead32(data.Bytes.data() + 20) == 0u && DsuRead32(data.Bytes.data() + 24) == 0u);
+	EXPECT(DsuRead32(data.Bytes.data() + 8) == DsuCrc(data.Bytes.data(), data.Size));
+	// Our own requests must not pass for a server's answers.
+	EXPECT(CheckDsuReply(data.Bytes.data(), data.Size) == DsuMessage::None);
+}
+
+static void TestRoundTrip()
+{
+	const uint64_t time = 0x0000000512345678u;
+	Bytes bytes = MakeData(42, time, {{0.25, -0.5, 0.75, 10.0, 20.0, -30.5}}, 0xCAFEF00Du, 2);
+	const DsuPacket p = Parsed(bytes);
+	EXPECT(p.ServerId == 0xCAFEF00Du && p.Counter == 42 && p.TimeUs == time && p.Slot == 2 && p.Connected);
+	EXPECT_NEAR(Length(p.AccelG - Vec3(-0.25, 0.5, -0.75)), 0, 1e-9);
+	EXPECT_NEAR(Length(p.GyroDegPerSec - Vec3(10.0, -20.0, 30.5)), 0, 1e-9);
+	bytes.resize(120); // padding after the declared length is ignored
+	EXPECT(CheckDsuReply(bytes.data(), bytes.size()) == DsuMessage::Data);
+
+	Bytes version(22);
+	version[20] = 0xE9;
+	version[21] = 0x03;
+	DsuSeal(version.data(), version.size(), "DSUS", 7, DsuMessage::Version);
+	EXPECT(CheckDsuReply(version.data(), version.size()) == DsuMessage::Version);
+	DsuPacket none;
+	EXPECT(!ParseDsuData(version.data(), version.size(), none));
+}
+
+static void TestMalformed()
+{
+	const Bytes good = MakeData(1, 1000);
+	DsuPacket p;
+	for (size_t size = 0; size < good.size(); ++size)
+	{
+		const Bytes cut(good.begin(), good.begin() + static_cast<std::ptrdiff_t>(size)); // its own block, for sanitizers
+		EXPECT(!ParseDsuData(cut.data(), cut.size(), p));
+	}
+	for (size_t i = 0; i < good.size(); ++i)
+	{
+		Bytes flipped = good;
+		flipped[i] = static_cast<uint8_t>(flipped[i] ^ 0x10);
+		EXPECT(!ParseDsuData(flipped.data(), flipped.size(), p));
+	}
+	const auto rejects = [&](auto&& change)
+	{
+		Bytes bad = good;
+		change(bad);
+		Reseal(bad);
+		EXPECT(!ParseDsuData(bad.data(), bad.size(), p));
+	};
+	rejects([](Bytes& b) { b[4] = 0xEA; });              // a later protocol version
+	rejects([](Bytes& b) { b[6] = 0xFF; b[7] = 0xFF; }); // claims to be longer than it is
+	rejects([](Bytes& b) { b[6] = 0; });                 // claims to have no message type
+	rejects([](Bytes& b) { b[20] = 4; });                // no such slot
+	for (const float value : {std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -1e6f})
+	{
+		for (size_t at = 76; at < 100; at += 4)
+		{
+			rejects([&](Bytes& b) { std::memcpy(b.data() + at, &value, 4); });
+		}
+	}
+	// A short packet that declares its length honestly is still no data packet.
+	Bytes brief(60);
+	DsuSeal(brief.data(), brief.size(), "DSUS", 7, DsuMessage::Data);
+	EXPECT(!ParseDsuData(brief.data(), brief.size(), p));
+}
+
+static void TestTimestamps()
+{
+	const auto gyro = [](double pitch) { return WireMotion{{0, -1, 0, pitch, 0, 0}}; };
+	DsuStream stream;
+	MotionSample s;
+	EXPECT(stream.Feed(Parsed(MakeData(1, 1000000)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0, 0);
+	EXPECT(stream.Feed(Parsed(MakeData(2, 1001000, gyro(5))), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0.001, 1e-12);
+	EXPECT_NEAR(s.GyroDegPerSec.x, 5, 1e-9);
+	EXPECT(!stream.Feed(Parsed(MakeData(2, 1001000, gyro(5))), s)); // the same packet twice
+
+	// Number 4 overtakes 3: the time is counted once.
+	EXPECT(stream.Feed(Parsed(MakeData(4, 1003000)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0.002, 1e-12);
+	EXPECT(!stream.Feed(Parsed(MakeData(3, 1002000)), s));
+	EXPECT(stream.Feed(Parsed(MakeData(5, 1004000)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0.001, 1e-12);
+
+	// Nobody knows how the phone moved during a long hole, so it must not turn the view.
+	EXPECT(stream.Feed(Parsed(MakeData(6, 3004000, gyro(300))), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0, 0);
+	EXPECT(stream.Feed(Parsed(MakeData(7, 3005000)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0.001, 1e-12);
+
+	// Restarts: a clock set back, and a new server whose clock happens to be close.
+	EXPECT(stream.Feed(Parsed(MakeData(1, 500)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0, 0);
+	EXPECT(stream.Feed(Parsed(MakeData(1, 1500, {}, 8)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0, 0);
+	EXPECT(stream.Feed(Parsed(MakeData(2, 2500, {}, 8)), s));
+	EXPECT_NEAR(s.DeltaSeconds, 0.001, 1e-12);
+}
+
+static void TestTimestampsOfTheAccelerometerOnly()
+{
+	// Four gyro packets per timestamp. The angle must match the sum of all of them.
+	DsuStream stream;
+	double angle = 0, wanted = 0;
+	uint32_t counter = 0;
+	for (int step = 0; step < 200; ++step)
+	{
+		for (int i = 0; i < 4; ++i)
+		{
+			const double rate = 40.0 * std::sin(++counter * 0.02);
+			MotionSample s;
+			if (stream.Feed(Parsed(MakeData(counter, 1000000u + static_cast<uint64_t>(step) * 5000u, {{0, -1, 0, rate, 0, 0}})), s))
+			{
+				angle += s.GyroDegPerSec.x * s.DeltaSeconds;
+			}
+			wanted += counter > 1 && counter <= 797 ? rate * 0.00125 : 0.0; // the last three still wait for their time
+		}
+	}
+	EXPECT_NEAR(angle, wanted, 0.01);
+}
+
+static void TestSlots()
+{
+	DsuMotion motion;
+	MotionSample s;
+	EXPECT(motion.Feed(Parsed(MakeData(1, 1000, {}, 7, 1)), 10.0, s));
+	EXPECT(!motion.Feed(Parsed(MakeData(1, 1000, {}, 7, 0)), 10.1, s)); // a second pad must not mix in
+	EXPECT(motion.Feed(Parsed(MakeData(2, 2000, {}, 7, 1)), 10.2, s));
+	EXPECT(motion.Feed(Parsed(MakeData(2, 2000, {}, 7, 0)), 11.0, s)); // the first one is gone
+	Bytes unplugged = MakeData(3, 3000);
+	unplugged[31] = 0;
+	Reseal(unplugged);
+	EXPECT(!motion.Feed(Parsed(unplugged), 11.1, s));
+}
+
+/** Drives GyroAim with raw packets of one constant rotation, starting level. Values are what the wire says. */
+struct WirePad
+{
+	DsuMotion Motion;
+	GyroAim Aim;
+	double Yaw = 0, Pitch = 0, Lean = 0;
+	uint32_t Counter = 0;
+
+	WirePad()
+	{
+		Aim.Settings.YawSensitivity = Aim.Settings.PitchSensitivity = Aim.Settings.LeanSensitivity = 1.0;
+		Aim.Settings.LeanDeadzoneDeg = 0.0;
+		Send({}); // level: the wire reads -1 on y
+	}
+	void Send(const WireMotion& wire)
+	{
+		++Counter;
+		MotionSample s;
+		if (Motion.Feed(Parsed(MakeData(Counter, Counter * 1000u, wire)), Counter * 0.001, s))
+		{
+			const GyroOutput o = Aim.Update(s, true);
+			Yaw += o.YawDeltaDeg;
+			Pitch += o.PitchDeltaDeg;
+			Lean = o.LeanTargetDeg;
+		}
+	}
+};
+
+static void TestAxes()
+{
+	// The signs here are Dolphin's names for the raw numbers, not derived from our own conversion:
+	// +pitch "Pitch Up", +yaw "Yaw Right", +roll "Roll Right", +y "Accel Down", +x "Accel Left", +z "Accel Forward".
+	constexpr int steps = 400; // 0.4 s at 50 degrees a second
+	WirePad turn;
+	for (int i = 0; i < steps; ++i) { turn.Send({{0, -1, 0, 0, 50, 0}}); }
+	EXPECT_NEAR(turn.Yaw, 20, 0.3);
+	EXPECT_NEAR(turn.Pitch, 0, 0.1);
+	EXPECT_NEAR(turn.Lean, 0, 0.1);
+
+	// At rest the sensor feels the push upwards. With the front raised by a, that push points a forward of the
+	// controller's own up, so "forward" (+z on the wire) grows. A wrong sign would fight the gyro and show here.
+	WirePad tilt;
+	for (int i = 1; i <= steps; ++i)
+	{
+		const double a = i * 0.05 * DegToRad;
+		tilt.Send({{0, -std::cos(a), std::sin(a), 50, 0, 0}});
+	}
+	EXPECT_NEAR(tilt.Pitch, 20, 0.3);
+	EXPECT_NEAR(tilt.Yaw, 0, 0.1);
+	EXPECT_NEAR(tilt.Lean, 0, 0.1);
+	EXPECT_NEAR(Length(tilt.Aim.GravityUp() - Vec3(0, std::cos(20 * DegToRad), -std::sin(20 * DegToRad))), 0, 0.01);
+
+	// Rolled right, the push upwards points to the controller's left, which is +x on the wire.
+	WirePad roll;
+	for (int i = 1; i <= steps; ++i)
+	{
+		const double a = i * 0.05 * DegToRad;
+		roll.Send({{std::sin(a), -std::cos(a), 0, 0, 0, 50}});
+	}
+	EXPECT_NEAR(roll.Lean, 20, 0.3);
+	EXPECT_NEAR(roll.Yaw, 0, 0.1);
+	EXPECT_NEAR(roll.Pitch, 0, 0.1);
+	// Gravity alone agrees: held there for ten seconds, the lean stays.
+	for (int i = 0; i < 10000; ++i)
+	{
+		roll.Send({{std::sin(20 * DegToRad), -std::cos(20 * DegToRad), 0, 0, 0, 0}});
+	}
+	EXPECT_NEAR(roll.Lean, 20, 0.1);
+}
+
+/** Two packets made by GyroPhone's own server code: flat and still, then rolling right at 90 degrees a second. */
+static void TestGyroPhonePackets()
+{
+	const char* const flat = "44535553e9035400f6060970a8b2bd53020010000002020147500000000105010200000000000000808080800000000000000000000000000000000000000000000000001d0400000000000000000080000080bf00000080000000000000008000000080";
+	const char* const rolling = "44535553e90354007f7c702ea8b2bd53020010000002020147500000000105010300000000000000808080800000000000000000000000000000000000000000000000003a0800000000000000000080000080bf0000008000000000000000800000b442";
+	const auto bytes = [](const std::string& hex)
+	{
+		Bytes out;
+		for (size_t i = 0; i + 1 < hex.size(); i += 2)
+		{
+			out.push_back(static_cast<uint8_t>(std::stoi(hex.substr(i, 2), nullptr, 16)));
+		}
+		return out;
+	};
+	const DsuPacket still = Parsed(bytes(flat)), turn = Parsed(bytes(rolling));
+	EXPECT_NEAR(still.AccelG.y, 1, 1e-6);
+	EXPECT_NEAR(Length(still.GyroDegPerSec), 0, 1e-6);
+	EXPECT_NEAR(turn.GyroDegPerSec.z, -90, 1e-4);
+	EXPECT_NEAR(turn.GyroDegPerSec.x, 0, 1e-6);
+	EXPECT(turn.TimeUs - still.TimeUs == 1053);
+}
+
+int main()
+{
+	TestGyroPhonePackets();
+	TestChecksum();
+	TestRequests();
+	TestRoundTrip();
+	TestMalformed();
+	TestTimestamps();
+	TestTimestampsOfTheAccelerometerOnly();
+	TestSlots();
+	TestAxes();
+	return Report();
+}

@@ -18,7 +18,6 @@ using namespace PeakCore;
 
 namespace PeakBody
 {
-constexpr int32 MaxWeaponParts = 14;
 constexpr double WalkSpeed = 330.0;
 constexpr double SprintSpeed = 620.0;
 constexpr double CrouchSpeed = 170.0;
@@ -76,7 +75,9 @@ APeakCharacter::APeakCharacter()
 		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%dA"), Index), Sphere.Object));
 		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%dB"), Index), Sphere.Object));
 	}
-	for (int32 Index = 0; Index < PeakBody::MaxWeaponParts; ++Index)
+	WeaponBox = Cube.Object;
+	WeaponCylinder = Cylinder.Object;
+	for (int32 Index = 0; Index < MaxWeaponParts; ++Index)
 	{
 		WeaponParts.Add(MakePart(WeaponRoot, FString::Printf(TEXT("Weapon%d"), Index), Cube.Object));
 	}
@@ -109,11 +110,23 @@ void APeakCharacter::BeginPlay()
 		BodyParts[Index]->SetOwnerNoSee(!bLower);
 		BodyParts[Index]->bCastHiddenShadow = true;
 	}
-	static const FLinearColor Finishes[] = {
-		FLinearColor(0.02f, 0.02f, 0.022f), FLinearColor(0.09f, 0.09f, 0.095f), FLinearColor(0.2f, 0.085f, 0.035f), FLinearColor(0.035f, 0.035f, 0.033f)};
-	for (const FLinearColor& Finish : Finishes)
+	// In the order of WeaponPart::Finish. Worn steel is only partly metallic, because full metal goes black without reflections.
+	struct FFinish { FLinearColor Color; float Roughness; float Metallic; };
+	static const FFinish Finishes[] = {
+		{FLinearColor(0.02f, 0.02f, 0.022f), 0.42f, 0.0f},
+		{FLinearColor(0.09f, 0.09f, 0.095f), 0.35f, 0.4f},
+		{FLinearColor(0.2f, 0.085f, 0.035f), 0.5f, 0.0f},
+		{FLinearColor(0.035f, 0.035f, 0.033f), 0.7f, 0.0f},
+		{FLinearColor(0.75f, 0.75f, 0.68f), 0.6f, 0.0f}};
+	for (const FFinish& Finish : Finishes)
 	{
-		WeaponFinishes.Add(Peak::MakeMaterial(this, TEXT("M_Body"), Finish));
+		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, TEXT("M_Body"), Finish.Color);
+		if (Material)
+		{
+			Material->SetScalarParameterValue(TEXT("Roughness"), Finish.Roughness);
+			Material->SetScalarParameterValue(TEXT("Metallic"), Finish.Metallic);
+		}
+		WeaponFinishes.Add(Material);
 	}
 	BuildWeaponMesh();
 	if (APeakGameMode* Game = APeakGameMode::Get(this))
@@ -133,8 +146,19 @@ void APeakCharacter::BuildWeaponMesh()
 		if (bUsed)
 		{
 			const WeaponPart& Part = Parts[static_cast<size_t>(Index)];
-			Block->SetRelativeLocationAndRotation(Peak::ToUnreal(Part.Center), FRotator(Part.PitchDeg, 0.0, 0.0));
-			Block->SetRelativeScale3D(Peak::ToUnreal(Part.Size) / 100.0);
+			FQuat Turn = FRotator(Part.PitchDeg, Part.YawDeg, Part.RollDeg).Quaternion();
+			FVector Size = Peak::ToUnreal(Part.Size);
+			if (Part.Shape == PartShape::Cylinder)
+			{
+				// The engine's cylinder stands on z, the gun's lie along x.
+				Turn = Turn * FRotator(-90.0, 0.0, 0.0).Quaternion();
+				Size = FVector(Size.Z, Size.Y, Size.X);
+			}
+			Block->SetStaticMesh(Part.Shape == PartShape::Cylinder ? WeaponCylinder : WeaponBox);
+			Block->SetRelativeLocationAndRotation(Peak::ToUnreal(Part.Center), Turn);
+			Block->SetRelativeScale3D(Size / 100.0);
+			// Sights, pins and triggers are too small for their shadows to be seen.
+			Block->SetCastShadow(FMath::Max3(Part.Size.x, Part.Size.y, Part.Size.z) > 6.0);
 			if (WeaponFinishes.IsValidIndex(Part.Finish))
 			{
 				Block->SetMaterial(0, WeaponFinishes[Part.Finish]);

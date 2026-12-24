@@ -557,13 +557,14 @@ static void TestCity()
 	EXPECT(reached[static_cast<int>(Region::Bridge)].count(24) == 1);
 
 	// The wreck joins the standing towers: no street and no bridge needed from any tower to any other.
+	// Only the lower part of Birch, under the second fire, is cut off from the rest.
 	for (const Region from : {Region::Alder, Region::Birch, Region::Wreck})
 	{
 		std::vector<bool> seen(city.Nodes.size(), false);
 		std::vector<size_t> open;
 		for (size_t i = 0; i < city.Nodes.size() && open.empty(); ++i)
 		{
-			if (city.Nodes[i].Where == from)
+			if (city.Nodes[i].Where == from && city.Nodes[i].Storey >= (from == Region::Birch ? 13 : 4))
 			{
 				open.push_back(i);
 				seen[i] = true;
@@ -670,11 +671,12 @@ static void TestCity()
 	EXPECT(distance(wake, city.Places.Pistol) < 600);
 	const std::vector<int> out = city.FindPath(wake, street);
 	EXPECT(!out.empty());
-	bool throughWreck = false, pastFire = false, overBridge = false;
+	bool throughWreck = false, throughAlder = false, pastFire = false, overBridge = false;
 	for (size_t i = 0; i < out.size(); ++i)
 	{
 		const NavNode& n = city.Nodes[static_cast<size_t>(out[i])];
 		throughWreck |= n.Where == Region::Wreck;
+		throughAlder |= n.Where == Region::Alder && n.Storey >= 2;
 		overBridge |= n.Where == Region::Bridge;
 		if (i > 0)
 		{
@@ -682,7 +684,7 @@ static void TestCity()
 			pastFire |= last.Where == Region::Birch && n.Where == Region::Birch && last.Storey > CityLayout::BurningStorey && n.Storey <= CityLayout::BurningStorey;
 		}
 	}
-	EXPECT(throughWreck && !pastFire && !overBridge);
+	EXPECT(throughWreck && throughAlder && !pastFire && !overBridge);
 
 	const CityLayout again;
 	EXPECT(again.Blocks.size() == city.Blocks.size() && again.Nodes.size() == city.Nodes.size());

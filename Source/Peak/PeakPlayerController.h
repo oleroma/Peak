@@ -4,10 +4,14 @@
 #include "Core/GyroAim.h"
 #include "Core/PadReports.h"
 #include "GameFramework/PlayerController.h"
+#include "PeakDsuClient.h"
 #include "PeakPadReader.h"
 #include "PeakPlayerController.generated.h"
 
 class APeakCharacter;
+
+/** Where the motion comes from. Only one source drives at a time, or motion would count twice. */
+enum class EPeakGyroSource : uint8 { None, SonyPad, Phone };
 
 /** Everything the devices asked for during one frame, before it is turned into look, lean and intent. */
 struct FPeakFrameInput
@@ -46,6 +50,8 @@ public:
 
 	bool IsPadConnected() const { return bPadConnected; }
 	FString GetPadName() const { return PadReader ? PadReader->GetDeviceName() : FString(); }
+	EPeakGyroSource GetGyroSource() const { return GyroSource; }
+	bool IsPhoneServerFound() const { return PhoneClient && PhoneClient->IsServerFound(); }
 	bool IsGyroOn() const { return bGyroOn; }
 	double GetGyroSensitivity() const { return Gyro.Settings.YawSensitivity; }
 	PeakCore::LeanMode GetLeanMode() const { return Gyro.Settings.Mode; }
@@ -65,11 +71,22 @@ public:
 	UPROPERTY(Config) float GyroLeanSensitivity = 1.25f;
 	UPROPERTY(Config) bool bGyroOn = true;
 	UPROPERTY(Config) bool bGyroLeanRate = false;
+	/** Listen for a phone or another DSU motion server, such as the GyroPhone companion. */
+	UPROPERTY(Config) bool bPhoneGyro = true;
+	/** The DSU server's numeric IP address. */
+	UPROPERTY(Config) FString PhoneGyroHost = TEXT("127.0.0.1");
+	UPROPERTY(Config) int32 PhoneGyroPort = 26760;
 
 private:
+	void UpdateGyroSource();
 	void ReadMouseAndKeyboard(FPeakFrameInput& Input) const;
 	void ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds);
 	void ReadOtherPad(FPeakFrameInput& Input, double DeltaSeconds) const;
+	void ReadGyroKeys();
+	void ReadPhone(FPeakFrameInput& Input);
+	void PressGyroButtons(uint32 Edges);
+	void StepGyroSensitivity(uint32 Edges);
+	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutch);
 	void AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const;
 	void UpdateHelp(double DeltaSeconds);
 	void Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime);
@@ -81,6 +98,9 @@ private:
 
 	TUniquePtr<FPeakPadReader> PadReader;
 	TArray<FPadSample> PadSamples;
+	TUniquePtr<FPeakDsuClient> PhoneClient;
+	TArray<PeakCore::MotionSample> PhoneSamples;
+	EPeakGyroSource GyroSource = EPeakGyroSource::None;
 	PeakCore::PadState Pad;            // the newest report, kept while no new one arrives
 	PeakCore::GyroAim Gyro;
 	uint32 PadPressed = 0;             // buttons that went down this frame

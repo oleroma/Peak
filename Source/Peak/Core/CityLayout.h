@@ -228,12 +228,24 @@ public:
 		Vec3 NeighbourLamp;  // in a window of the tower across
 		Vec3 CedarPivot;     // the edge the standing Cedar falls over
 		Vec3 WakeUp, Pistol; // the top floor of Birch
+		Vec3 Sorting;        // Birch, storey 28: between the lists and the stretchers
+		Vec3 DrilledColumns; // Wreck, storey 17: beside the open tool case, two drilled columns in view
+		Vec3 Tomas;          // Wreck, storey 9: where he sits, behind the fallen beam
+		Vec3 TomasLamp;      // Wreck, storey 9: not on the floor but on his window sill, facing Birch
+		Vec3 MaraEnd;        // Alder, storey 7: against the wall next to the door of the party room
+		Vec3 Proof;          // Alder, storey 7: the open present under the cake table
 	} Places;
 
-	/** Below this storey of Birch the stairs are gone. */
+	/** Fire has taken the stairs from this storey of Birch up to the next. */
 	static constexpr int BurningStorey = 17;
 
-	explicit CityLayout(uint64_t seed = 7) : Rng(seed)
+	/** Storeys with no way further down. Cedar leads round the first, and only Alder leads round the other two. */
+	static bool IsDeadEnd(Region where, int k)
+	{
+		return where == Region::Birch ? k == BurningStorey + 1 || k == 13 : where == Region::Wreck && k == 4;
+	}
+
+	explicit CityLayout(uint64_t seed = 7) : Rng(seed), Extra(seed + 1912)
 	{
 		Birch.Origin = {3690, 0, 0};
 		Alder.Origin = {-2430, 0, 0};
@@ -255,6 +267,7 @@ public:
 		Stage = Moment::Always;
 		BuildBridge();
 		SetPlaces();
+		BuildStoryPlaces();
 		LinkNavigation();
 		KeepFiresOffRoutes();
 	}
@@ -500,6 +513,7 @@ private:
 			EmitStorey(f, plan[static_cast<size_t>(k)], k, where);
 		}
 		EmitRoof(f, storeys, where);
+		Plans[static_cast<int>(where)] = std::move(plan);
 	}
 
 	void OpenPassages(Region where, std::vector<Storey>& plan)
@@ -552,6 +566,11 @@ private:
 			for (int j = 0; j < Tiles; ++j)
 			{
 				const double x0 = TileStart(i), y0 = TileStart(j);
+				if (!s.Slab[i][j] && IsDeadEnd(where, k) && !(upright && IsStair(i, j)))
+				{
+					// Otherwise a jump through a hole would skip a part of the way.
+					Add(f, {x0, y0, z - SlabThickness}, {x0 + Tile, y0 + Tile, z}, Surface::Rubble);
+				}
 				if (s.Slab[i][j])
 				{
 					Add(f, {x0, y0, z - SlabThickness}, {x0 + Tile, y0 + Tile, z}, Surface::Concrete);
@@ -604,9 +623,14 @@ private:
 		}
 		for (int stair = 0; stair < 2 && upright; ++stair)
 		{
-			if (where == Region::Birch && k == BurningStorey)
+			if (where == Region::Birch && IsDeadEnd(where, k + 1))
 			{
+				const Random before = Rng;
 				EmitBurntStairs(f, stair, z);
+				if (k != BurningStorey)
+				{
+					Rng = before; // added later, and the places that follow were laid out by hand for this city
+				}
 				continue;
 			}
 			EmitStairs(f, stair, z, where, k);
@@ -756,10 +780,10 @@ private:
 		const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]);
 		const double up = z + StoreyHeight;
 		Add(f, {x0, y0, up - SlabThickness}, {x0 + Tile, y0 + Tile, up}, Surface::Rubble);
-		Add(f, {x0 + 40, y0 + 30, z - SlabThickness}, {x0 + Tile - 60, y0 + Tile - 50, z + 95}, Surface::Rubble);
+		Add(f, {x0 + 40, y0 + 30, z + 10}, {x0 + Tile - 60, y0 + 196, z + 95}, Surface::Rubble); // the way up from below stays open
 		// Under the upper flight, where nobody has to walk.
 		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 300, up}), 55);
-		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 200, z + 95}), 75);
+		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 110, z + 95}), 60);
 	}
 
 	/** Furniture and barricades. They stay off the centre lines, which are the walking routes. */
@@ -1092,7 +1116,7 @@ private:
 				}
 			}
 			EmitStorey(Wreck, s, k, Region::Wreck);
-			if (k > 0 && k + 1 < WreckStoreys)
+			if (k > 0 && k + 1 < WreckStoreys && !IsDeadEnd(Region::Wreck, k + 1))
 			{
 				EmitHangingSlab(k);
 			}
@@ -1309,6 +1333,695 @@ private:
 		}
 		Add(Birch, {TileCentre(4) + 70, TileCentre(3) - 125, top}, {TileCentre(4) + 120, TileCentre(3) - 65, top + 38}, Surface::White);
 		Stage = Moment::Always;
+	}
+
+	/** A frame standing at a spot of another one, turned by yaw around the vertical. */
+	static Frame Place(const Frame& f, const Vec3& at, double yaw = 0.0)
+	{
+		Frame p;
+		p.Origin = f.ToWorld(at);
+		p.X = f.X * std::cos(yaw) + f.Y * std::sin(yaw);
+		p.Y = f.Y * std::cos(yaw) - f.X * std::sin(yaw);
+		p.Z = f.Z;
+		return p;
+	}
+	/** Tipped over sideways: what pointed up now points along -y. */
+	static Frame OnSide(const Frame& f) { return {f.Origin, f.X, f.Z, f.Y * -1.0}; }
+	/** Tipped over backwards: what pointed up now points along -x. */
+	static Frame OnBack(const Frame& f) { return {f.Origin, f.Z, f.Y, f.X * -1.0}; }
+	/** A wall seen from in front: x to the right, y out of the wall, z up. */
+	static Frame OnWall(const Frame& f, const Vec3& at, const Vec3& out)
+	{
+		return {f.ToWorld(at), Cross(out, f.Z), out, f.Z};
+	}
+
+	/** The middle of a tile on a storey, or a spot off it. */
+	static Vec3 Spot(int i, int j, int k, double dx = 0.0, double dy = 0.0)
+	{
+		return {TileCentre(i) + dx, TileCentre(j) + dy, k * StoreyHeight};
+	}
+
+	/** A wire, pole or beam from one point to another, both in the frame. */
+	void AddLine(const Frame& f, const Vec3& from, const Vec3& to, double half, Surface s)
+	{
+		const Vec3 a = f.ToWorld(from), b = f.ToWorld(to);
+		Frame line;
+		line.Origin = a;
+		line.X = Normalized(b - a);
+		line.Y = Normalized(Cross(std::fabs(line.X.z) > 0.9 ? Vec3{1, 0, 0} : Vec3{0, 0, 1}, line.X));
+		line.Z = Cross(line.X, line.Y);
+		Add(line, {0, -half, -half}, {Length(b - a), half, half}, s);
+	}
+
+	/** Seven strokes, like on a pocket calculator, on a wall frame with x to the right. */
+	void AddDigit(const Frame& f, double x, double z, double w, double h, int digit)
+	{
+		static constexpr int Strokes[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+		const double t = h * 0.08, mid = z + h * 0.5;
+		const auto stroke = [&](int bit, double x0, double z0, double x1, double z1)
+		{
+			if (Strokes[digit] >> bit & 1)
+			{
+				Add(f, {x0 - t, 0, z0 - t}, {x1 + t, 0.4, z1 + t}, Surface::Asphalt);
+			}
+		};
+		stroke(0, x, z + h, x + w, z + h);
+		stroke(1, x + w, mid, x + w, z + h);
+		stroke(2, x + w, z, x + w, mid);
+		stroke(3, x, z, x + w, z);
+		stroke(4, x, z, x, mid);
+		stroke(5, x, mid, x, z + h);
+		stroke(6, x, mid, x + w, mid);
+	}
+
+	/** Upright, on its back or on its side; the frame's origin is on the floor. */
+	enum class Pose { Upright, Back, Side };
+	void AddChair(Frame f, Pose pose)
+	{
+		if (pose != Pose::Upright)
+		{
+			f = pose == Pose::Back ? OnBack(f) : OnSide(f);
+			f.Origin = f.Origin + (pose == Pose::Back ? f.X : f.Y) * 21.0;
+		}
+		Add(f, {-21, -21, 43}, {21, 21, 47}, Surface::Wood);
+		Add(f, {-21, -21, 60}, {-18, 21, 92}, Surface::Wood);
+		for (const double y : {-21.0, 18.0})
+		{
+			Add(f, {-21, y, 0}, {-18, y + 3, 60}, Surface::Wood);
+			Add(f, {18, y, 0}, {21, y + 3, 43}, Surface::Wood);
+		}
+	}
+
+	/** Printed pages. The dark lines are names. */
+	void AddList(const Frame& f, int names)
+	{
+		Add(f, {-10, -14, 0}, {10, 14, 0.6}, Surface::White);
+		for (int n = 0; n < names; ++n)
+		{
+			Add(f, {-7, -10 + n * 4.0, 0.6}, {Extra.Range(1, 7), -8.8 + n * 4.0, 0.9}, Surface::Asphalt);
+		}
+	}
+
+	void AddFoldingTable(const Frame& f)
+	{
+		Add(f, {-75, -30, 71}, {75, 30, 74}, Surface::White);
+		for (const double x : {-62.0, 62.0})
+		{
+			AddLine(f, {x, -26, 0}, {x, 26, 71}, 1.5, Surface::Steel);
+			AddLine(f, {x, 26, 0}, {x, -26, 71}, 1.5, Surface::Steel);
+		}
+	}
+
+	void AddStretcher(const Frame& f, bool blanket)
+	{
+		for (const double x : {-27.0, 27.0})
+		{
+			Add(f, {x - 2, -90, 14}, {x + 2, 90, 18}, Surface::Steel);
+			Add(f, {x - 2, -70, 0}, {x + 2, -64, 14}, Surface::Steel);
+			Add(f, {x - 2, 64, 0}, {x + 2, 70, 14}, Surface::Steel);
+		}
+		Add(f, {-25, -78, 14}, {25, 78, 17}, Surface::DarkConcrete);
+		if (blanket)
+		{
+			Add(f, {-20, -76, 17}, {20, -54, 25}, Surface::White);
+			Add(f, {-26, -30, 17}, {24, 76, 22}, Surface::Fabric);
+		}
+	}
+
+	void AddCrate(const Frame& f)
+	{
+		Add(f, {-38, -26, 0}, {38, 26, 34}, Surface::Wood);
+		Add(f, {-39, -27, 28}, {39, 27, 31}, Surface::Steel);
+		Add(f, {-12, 26, 8}, {12, 26.6, 22}, Surface::White);
+	}
+
+	/** A site lamp on a stand. The glowing side faces the target, and it is big enough for the game to light a room with. */
+	void AddWorkLamp(const Frame& f, const Vec3& foot, const Vec3& target)
+	{
+		const Vec3 head = foot + Vec3{0, 0, 185};
+		AddLine(f, foot, head, 1.8, Surface::Steel);
+		for (int leg = 0; leg < 3; ++leg)
+		{
+			const double yaw = leg * 2.0 * Pi / 3.0;
+			AddLine(f, foot + Vec3{38 * std::cos(yaw), 38 * std::sin(yaw), 1}, foot + Vec3{0, 0, 60}, 1.3, Surface::Steel);
+		}
+		Frame lamp;
+		lamp.Origin = f.ToWorld(head);
+		lamp.Z = Normalized(f.ToWorld(foot) - f.ToWorld(target) + Vec3{0, 0, 185});
+		lamp.X = Normalized(Cross(Vec3{0, 0, 1}, lamp.Z));
+		lamp.Y = Cross(lamp.Z, lamp.X);
+		Add(lamp, {-20, -15, -4}, {20, 15, 6}, Surface::Steel);
+		Add(lamp, {-17, -13, -8}, {17, 13, -4}, Surface::Light);
+	}
+
+	/** The places of the second half of the story. They only add to a finished city, with random numbers of their own. */
+	void BuildStoryPlaces()
+	{
+		Stage = Moment::After;
+		BuildDrilledColumns();
+		BuildTomas();
+		BuildSorting();
+		BuildPartyAfter();
+		Stage = Moment::Always;
+		BuildOrdinaryLife();
+	}
+
+	/** Cedar did not fall by itself: rows of holes for the charges, all wired together and numbered. */
+	void BuildDrilledColumns()
+	{
+		// Columns next to the way down, and the two faces that a person on it sees.
+		struct Drilled { int Storey, A, B; Side First, Second; };
+		static constexpr Drilled Columns[] = {
+			{17, 1, 1, East, North}, {17, 2, 1, West, South}, {17, 1, 0, East, South},
+			{16, 2, 2, East, North}, {16, 2, 3, East, North}, {16, 3, 2, West, South}, {16, 2, 1, East, South},
+			{15, 1, 1, East, South}, {14, 2, 2, East, North}, {13, 2, 1, East, South}, {13, 3, 1, West, South}};
+		const auto at = [](int a, int b, double z)
+		{
+			const double edge = HalfWidth - 25.0;
+			return Vec3{Clamp(-HalfWidth + a * 800.0, -edge, edge), Clamp(-HalfWidth + b * 800.0, -edge, edge), z};
+		};
+		int number = 13;
+		for (const Drilled& c : Columns)
+		{
+			const double z = c.Storey * StoreyHeight;
+			for (const Side side : {c.First, c.Second})
+			{
+				const Vec3 out = side == West ? Vec3{-1, 0, 0} : side == East ? Vec3{1, 0, 0} : side == North ? Vec3{0, -1, 0} : Vec3{0, 1, 0};
+				const Frame face = OnWall(Wreck, at(c.A, c.B, z) + out * 25.0, Wreck.X * out.x + Wreck.Y * out.y);
+				for (int row = 0; row < 5; ++row)
+				{
+					const double h = 62 + row * 26.0;
+					for (const double x : {-15.0, 0.0, 15.0})
+					{
+						Add(face, {x - 3, -1, h - 3}, {x + 3, 0.5, h + 3}, Surface::Asphalt);
+					}
+					Add(face, {-15, 0.5, h - 0.7}, {21, 1.9, h + 0.7}, Surface::Fabric);
+				}
+				Add(face, {20, 0.2, 62}, {21.6, 1.8, 292}, Surface::Fabric);
+				// The number is at eye height, above the holes.
+				Add(face, {-17, 0, 186}, {13, 1, 212}, Surface::White);
+				Frame tag = face;
+				tag.Origin = face.ToWorld({0, 1, 0});
+				AddDigit(tag, -12, 191, 7, 16, number / 10);
+				AddDigit(tag, 1, 191, 7, 16, number % 10);
+			}
+			++number;
+			// Dust from the drill lies on the low side.
+			const Vec3 foot = at(c.A, c.B, z);
+			if (c.A < 3)
+			{
+				Add(Wreck, foot + Vec3{25, -28, 0}, foot + Vec3{46, 22, 3}, Surface::Drywall);
+				Add(Wreck, foot + Vec3{25, -16, 3}, foot + Vec3{36, 12, 7}, Surface::Drywall);
+			}
+		}
+		// From column to column under the ceiling, high enough to walk below.
+		const auto wire = [&](int storey, int a, int b, int a2, int b2)
+		{
+			const Vec3 from = at(a, b, storey * StoreyHeight + 290), to = at(a2, b2, storey * StoreyHeight + 290);
+			Vec3 last = from;
+			for (int n = 1; n <= 6; ++n)
+			{
+				const double t = n / 6.0;
+				const Vec3 next = from + (to - from) * t - Vec3{0, 0, 120.0 * t * (1.0 - t)};
+				AddLine(Wreck, last, next, 1.0, Surface::Fabric);
+				last = next;
+			}
+		};
+		wire(17, 1, 0, 1, 1);
+		wire(17, 1, 1, 2, 1);
+		wire(16, 2, 1, 2, 2);
+		wire(16, 2, 2, 2, 3);
+		wire(16, 3, 1, 3, 2);
+		wire(13, 2, 1, 3, 1);
+
+		// The open tool case slid down the floor until a column stopped it: a drill, two bits and a reel of wire.
+		const Vec3 column = at(2, 1, 17 * StoreyHeight);
+		Places.DrilledColumns = Wreck.ToWorld(column + Vec3{-75, 45, 0});
+		const Frame tools = Place(Wreck, column + Vec3{-62, 0, 0}, 0.2);
+		Add(tools, {-22, -34, 0}, {22, 34, 4}, Surface::Steel);
+		Add(tools, {-22, -34, 4}, {-20, 34, 13}, Surface::Steel);
+		Add(tools, {20, -34, 4}, {22, 34, 13}, Surface::Steel);
+		Add(tools, {-26, -34, 4}, {-24, 34, 46}, Surface::Steel); // the lid
+		Add(tools, {-14, -28, 4}, {-4, 4, 14}, Surface::Fabric);
+		Add(tools, {-12, -14, 4}, {4, -6, 13}, Surface::Fabric);
+		Add(tools, {-10.5, 4, 8}, {-7.5, 30, 11}, Surface::White);
+		Add(tools, {8, -26, 4}, {11, 8, 7}, Surface::White);
+		Add(tools, {2, 14, 4}, {18, 30, 18}, Surface::Fabric);
+		AddList(Place(Wreck, column + Vec3{-110, 55, 0}, 0.5), 5);
+	}
+
+	/** An old man's tidy room, two minutes after the floor became a slope. Everything he owned went to the low wall. */
+	void BuildTomas()
+	{
+		constexpr int K = 9;
+		const double z = K * StoreyHeight, top = z + StoreyHeight - SlabThickness;
+		const double x0 = TileStart(5), low = HalfWidth - WallThickness, y0 = TileStart(2), y1 = TileStart(3);
+		Add(Wreck, {x0, y0 - 6, z}, {HalfWidth, y0 + 6, top}, Surface::Drywall);
+		Add(Wreck, {x0, y1 - 6, z}, {HalfWidth, y1 + 6, top}, Surface::Drywall);
+		// What hangs still hangs straight down, so the room around it looks as crooked as it is.
+		const auto plumb = [&](const Vec3& nail)
+		{
+			Frame f;
+			f.Origin = Wreck.ToWorld(nail);
+			return f;
+		};
+		const double sizes[4][2] = {{17, 44}, {24, 34}, {15, 38}, {21, 30}};
+		for (int n = 0; n < 4; ++n)
+		{
+			const Frame picture = plumb({x0 + 52 + n * 68.0, y0 + 6, z + 212});
+			const double w = sizes[n][0], h = sizes[n][1];
+			Add(picture, {-0.5, 0, -12}, {0.5, 1, 0}, Surface::Steel);
+			Add(picture, {-w, 0, -12 - h}, {w, 3, -12}, Surface::Wood);
+			Add(picture, {-w + 3, 3, -9 - h}, {w - 3, 3.6, -15}, Surface::White);
+			// Two people in the first, one in the others.
+			Add(picture, {-7, 3.6, -9 - h}, {-1, 4, -24}, Surface::DarkConcrete);
+			if (n == 0)
+			{
+				Add(picture, {1, 3.6, -9 - h}, {7, 4, -28}, Surface::Fabric);
+			}
+		}
+		const Frame shade = plumb({x0 + 40, y0 + 200, top});
+		Add(shade, {-1, -1, -70}, {1, 1, 0}, Surface::Steel);
+		Add(shade, {-20, -20, -92}, {20, 20, -70}, Surface::White);
+		// The rug crept downhill and folded up.
+		Add(Wreck, {x0 - 60, y0 + 120, z}, {x0 + 150, y0 + 285, z + 1.2}, Surface::Fabric);
+		Add(Wreck, {x0 - 52, y0 + 128, z + 1.2}, {x0 + 142, y0 + 277, z + 1.6}, Surface::White);
+		Add(Wreck, {x0 - 44, y0 + 136, z + 1.6}, {x0 + 134, y0 + 269, z + 2}, Surface::Fabric);
+		for (int fold = 0; fold < 3; ++fold)
+		{
+			Add(Wreck, {x0 + 150 + fold * 14.0, y0 + 122, z}, {x0 + 158 + fold * 14.0, y0 + 284, z + 5 + fold * 3.0}, Surface::Fabric);
+		}
+
+		// The bookcase lies on its back with its head against the low wall.
+		Frame shelf = OnBack(Place(Wreck, {low - 196, y1 - 62, z}, Pi));
+		shelf.Origin = shelf.Origin + shelf.X * 16.0;
+		Add(shelf, {-16, -52, 0}, {-13, 52, 190}, Surface::Wood);
+		Add(shelf, {-16, -52, 0}, {16, -48, 190}, Surface::Wood);
+		Add(shelf, {-16, 48, 0}, {16, 52, 190}, Surface::Wood);
+		for (int n = 0; n < 5; ++n)
+		{
+			const double h = n * 46.5;
+			Add(shelf, {-13, -48, h}, {16, 48, h + 3}, Surface::Wood);
+			if (n < 4)
+			{
+				const double a = Extra.Range(-46, -20), b = Extra.Range(-10, 20);
+				Add(shelf, {-13, a, h + 3}, {Extra.Range(4, 12), b, h + 30}, n % 2 == 0 ? Surface::Fabric : Surface::White);
+				Add(shelf, {-13, b + 2, h + 3}, {Extra.Range(0, 10), b + 20, h + 27}, Surface::DarkConcrete);
+			}
+		}
+		for (int n = 0; n < 12; ++n)
+		{
+			const Frame book = Place(Wreck, {low - Extra.Range(205, 270), y1 - Extra.Range(15, 110), z}, Extra.Range(0, Pi));
+			Add(book, {-8, -11, 0}, {8, 11, 3}, n % 3 == 0 ? Surface::White : n % 3 == 1 ? Surface::Fabric : Surface::DarkConcrete);
+		}
+
+		// His armchair, still facing the room, with the radio and the tea next to it.
+		const Frame chair = Place(Wreck, {low - 50, y0 + 215, z}, Pi + 0.12);
+		Add(chair, {-34, -34, 8}, {38, 34, 40}, Surface::Fabric);
+		Add(chair, {-44, -40, 0}, {-30, 40, 100}, Surface::Fabric);
+		Add(chair, {-34, -44, 0}, {36, -32, 58}, Surface::Fabric);
+		Add(chair, {-34, 32, 0}, {36, 44, 58}, Surface::Fabric);
+		Add(chair, {-30, -26, 40}, {-18, 26, 66}, Surface::White);
+		const Frame radio = Place(Wreck, {low - 116, y0 + 262, z}, -0.4);
+		Add(radio, {-12, -21, 0}, {12, 21, 26}, Surface::Wood);
+		Add(radio, {-13, -17, 5}, {-12, 3, 21}, Surface::White);
+		Add(radio, {-14, 8, 6}, {-12, 14, 12}, Surface::Steel);
+		Add(radio, {-13.5, 7, 16}, {-12, 17, 20}, Surface::WarmLight); // the dial still glows
+		AddLine(radio, {4, 16, 26}, {-8, 34, 74}, 0.5, Surface::Steel);
+		const Frame tray = Place(Wreck, {low - 128, y0 + 166, z}, 0.3);
+		Add(tray, {-16, -24, 0}, {16, 24, 2}, Surface::Steel);
+		Add(tray, {-6, -14, 2}, {10, 4, 16}, Surface::White);
+		Add(tray, {-1, 4, 7}, {4, 12, 11}, Surface::White);
+		Add(tray, {0, -7, 16}, {4, -3, 19}, Surface::Wood);
+		for (int cup = 0; cup < 3; ++cup)
+		{
+			const double x = low - 98 + cup * 9.0, y = y0 + 148 - cup * 17.0;
+			Add(Wreck, {x, y, z}, {x + 7, y + 8, z + 7}, Surface::White);
+			Add(Wreck, {x - 16, y - 8, z}, {x - 2, y + 6, z + 1.2}, Surface::White);
+		}
+
+		// The beam came down across his corner, and the door behind it closes the gap he could have crawled through.
+		AddLine(Wreck, {low - 196, y0 + 28, z + 26}, {low - 8, y0 + 150, z + 58}, 15, Surface::Concrete);
+		AddLine(Wreck, {low - 250, y0 + 14, z + 20}, {low - 190, y0 + 34, z + 36}, 1.2, Surface::Steel);
+		AddLine(Wreck, {low - 250, y0 + 34, z + 44}, {low - 190, y0 + 30, z + 34}, 1.2, Surface::Steel);
+		Frame door;
+		door.Origin = Wreck.ToWorld({low - 178, y0 + 18, z});
+		door.X = Normalized(Wreck.X * 170.0 + Wreck.Y * 100.0);
+		door.Y = Cross(Wreck.Z, door.X);
+		door.Z = Wreck.Z;
+		Add(door, {4, -7, 0}, {196, -2, 54}, Surface::Wood); // on its long edge
+		Add(door, {180, -2, 24}, {186, 4, 36}, Surface::Steel);
+		Add(door, {20, -2, 10}, {92, -1, 44}, Surface::DarkConcrete);
+		Add(door, {106, -2, 10}, {172, -1, 44}, Surface::DarkConcrete);
+
+		Places.Tomas = Wreck.ToWorld({low - 48, y0 + 52, z});
+		// A cushion to sit on and a blanket.
+		Add(Wreck, {low - 72, y0 + 28, z}, {low - 24, y0 + 76, z + 9}, Surface::Fabric);
+		// The lamp stands on what is left of the wall under the window, wedged level, and can be seen from Birch.
+		Places.TomasLamp = Wreck.ToWorld({low + 12, y0 + 64, z + 57});
+		Frame lamp;
+		lamp.Origin = Places.TomasLamp;
+		Add(lamp, {-10, -10, -8}, {10, 10, -3}, Surface::Wood);
+		Add(lamp, {-9, -9, -3}, {9, 9, 2}, Surface::Steel);
+		Add(lamp, {-6, -6, 2}, {6, 6, 22}, Surface::WarmLight);
+		Add(lamp, {-8, -8, 22}, {8, 8, 26}, Surface::Steel);
+		Add(lamp, {-1, -9, 26}, {1, 9, 35}, Surface::Steel);
+	}
+
+	/** People dressed as rescuers compared everybody they found with a list, in somebody's living room. */
+	void BuildSorting()
+	{
+		const auto belongings = [this](const Frame& table, double x)
+		{
+			// A tray with telephones and keys, and a tag with a number.
+			Add(table, {x - 20, -24, 74}, {x + 20, 10, 76}, Surface::Steel);
+			for (int n = 0; n < 4; ++n)
+			{
+				Add(Place(table, {x - 13 + n % 2 * 20.0, -16 + n / 2 * 16.0, 76}, Extra.Range(-0.5, 0.5)), {-3.5, -6, 0}, {3.5, 6, 1.2},
+					n == 1 ? Surface::White : Surface::Asphalt);
+			}
+			Add(table, {x - 8, 14, 74}, {x + 8, 24, 74.6}, Surface::White);
+		};
+		const auto sign = [this](const Frame& f, Surface s, int strokes)
+		{
+			Add(f, {-2, -2, 0}, {2, 2, 190}, Surface::Steel);
+			Add(f, {-16, -16, 0}, {16, 16, 3}, Surface::Steel);
+			Add(f, {-30, 2, 135}, {30, 4, 185}, s);
+			for (int n = 0; n < strokes; ++n)
+			{
+				const double x = (n - (strokes - 1) * 0.5) * 14.0;
+				Add(f, {x - 3, 4, 143}, {x + 3, 4.6, 177}, s == Surface::White ? Surface::Asphalt : Surface::White);
+			}
+		};
+
+		int k = 28;
+		Places.Sorting = Birch.ToWorld(Spot(4, 3, k));
+		Frame table = Place(Birch, Spot(4, 3, k, -108, -110));
+		AddFoldingTable(table);
+		for (int n = 0; n < 5; ++n)
+		{
+			AddList(Place(table, {-58 + n * 25.0, Extra.Range(-10, 10), 74}, Extra.Range(-0.25, 0.25)), 6);
+		}
+		Add(table, {58, -22, 74}, {66, -14, 94}, Surface::Asphalt); // a radio set
+		Add(table, {60, -20, 94}, {61.5, -18.5, 112}, Surface::Asphalt);
+		// Two rows of stretchers: those on the list under the red sign, everybody else under the white one.
+		for (int n = 0; n < 4; ++n)
+		{
+			const bool wanted = n < 2;
+			AddStretcher(Place(Birch, Spot(5, 3, k, n % 2 == 0 ? -140 : -65, wanted ? -101 : 101), wanted ? 0.0 : Pi), n != 1);
+		}
+		sign(Place(Birch, Spot(5, 3, k, -186, -120), Pi * 0.5), Surface::Fabric, 1);
+		sign(Place(Birch, Spot(5, 3, k, -186, 105), Pi * 0.5), Surface::White, 2);
+		AddCrate(Place(Birch, Spot(3, 3, k, 135, -130)));
+		AddCrate(Place(Birch, Spot(3, 3, k, 130, -72), 0.1));
+		AddCrate(Place(Birch, Spot(3, 3, k, 132, -104) + Vec3{0, 0, 34}, -0.15));
+		AddWorkLamp(Birch, Spot(4, 3, k, -165, 160), Spot(4, 3, k, 40, -60));
+		AddWorkLamp(Birch, Spot(4, 3, k, 170, 165), Spot(5, 3, k, -100, 0));
+		for (int n = 0; n < 5; ++n)
+		{
+			AddList(Place(Birch, Spot(4, 4, k, Extra.Range(-60, 150), Extra.Range(-190, -60)), Extra.Range(0, Pi)), 5);
+		}
+
+		// One floor down, what they took from people.
+		k = 27;
+		table = Place(Birch, Spot(4, 3, k, -108, -110));
+		AddFoldingTable(table);
+		belongings(table, -46);
+		belongings(table, 0);
+		belongings(table, 46);
+		table = Place(Birch, Spot(4, 3, k, 108, -110));
+		AddFoldingTable(table);
+		belongings(table, -46);
+		for (int n = 0; n < 3; ++n)
+		{
+			Add(table, {-10 + n * 24.0, -20, 74}, {10 + n * 24.0, 12, 88 + n % 2 * 8.0}, n % 2 == 0 ? Surface::Fabric : Surface::Wood); // handbags
+			Add(table, {-5 + n * 24.0, -5, 88 + n % 2 * 8.0}, {5 + n * 24.0, -3, 97 + n % 2 * 8.0}, Surface::Asphalt);
+		}
+		// Shoes, in pairs, in a very straight line.
+		for (int pair = 0; pair < 7; ++pair)
+		{
+			const double y = -20 + pair * 28.0;
+			const Surface leather = pair % 3 == 0 ? Surface::Fabric : pair % 3 == 1 ? Surface::Asphalt : Surface::White;
+			const double size = pair == 4 ? 16.0 : 26.0;
+			for (const double side : {0.0, 11.0})
+			{
+				Add(Birch, Spot(4, 3, k, 165 - size, y + side), Spot(4, 3, k, 165, y + side + 8) + Vec3{0, 0, 7}, leather);
+			}
+		}
+		AddCrate(Place(Birch, Spot(4, 3, k, -150, 68), 0.1));
+		AddCrate(Place(Birch, Spot(4, 3, k, -150, 68) + Vec3{0, 0, 34}, -0.1));
+		AddWorkLamp(Birch, Spot(4, 3, k, 172, 178), Spot(4, 3, k, 0, -80));
+
+		// They searched on the way down: a panel at each door, with one stroke for every person found behind it.
+		for (k = 28; k > BurningStorey; --k)
+		{
+			const Storey& s = Plans[static_cast<int>(Region::Birch)][static_cast<size_t>(k)];
+			const auto mark = [this](const Vec3& at, const Vec3& out)
+			{
+				const Frame panel = OnWall(Birch, at, out);
+				Add(panel, {-14, 0, 132}, {14, 1, 172}, Surface::Fabric);
+				const int found = Extra.Index(4);
+				for (int n = 0; n < found; ++n)
+				{
+					Add(panel, {-8.5 + n * 7.0, 1, 140}, {-5.5 + n * 7.0, 1.5, 164}, Surface::White);
+				}
+				if (found == 0)
+				{
+					Add(panel, {-8, 1, 150}, {8, 1.5, 154}, Surface::White);
+				}
+			};
+			if (s.WallSouth[4][3])
+			{
+				mark(Spot(4, 3, k, 88, 206), {0, 1, 0});
+			}
+			if (s.WallSouth[4][4])
+			{
+				mark(Spot(4, 4, k, 88, 194), {0, -1, 0});
+			}
+			if (s.WallEast[4][4])
+			{
+				mark(Spot(4, 4, k, 194, -88), {-1, 0, 0});
+			}
+			if (s.WallSouth[4][2])
+			{
+				mark(Spot(4, 2, k, 88, 206), {0, 1, 0});
+			}
+			if (k < 27 && k % 2 == 0)
+			{
+				for (int n = 0; n < 2; ++n)
+				{
+					AddList(Place(Birch, Spot(4, 4, k, Extra.Range(-90, 20), Extra.Range(-150, 150)), Extra.Range(0, Pi)), 4);
+				}
+			}
+		}
+		AddCrate(Place(Birch, Spot(4, 4, 25, 130, -140), 0.2));
+		AddStretcher(Place(Birch, Spot(4, 4, 23, 118, 60), 0.15), true);
+		AddStretcher(OnBack(Place(Birch, Spot(4, 4, 20, 100, 165) + Vec3{0, 0, 28}, Pi * 0.5)), false);
+	}
+
+	/** The same room as at the start of the evening. Nobody has touched the cake. */
+	void BuildPartyAfter()
+	{
+		constexpr int K = PartyStorey;
+		const Vec3 centre = Spot(4, 2, K);
+		// Mara sits against the wall beside the door, on somebody's coat, with what she found in the bathroom cabinet.
+		const Vec3 seat = centre + Vec3{118, 152, 0};
+		Places.MaraEnd = Alder.ToWorld(seat);
+		Add(Alder, seat + Vec3{-38, -30, 0}, seat + Vec3{34, 36, 3}, Surface::DarkConcrete);
+		Add(Alder, seat + Vec3{-26, 26, 3}, seat + Vec3{26, 41, 34}, Surface::Fabric);
+		Add(Alder, seat + Vec3{40, -18, 0}, seat + Vec3{66, 2, 12}, Surface::White);
+		Add(Alder, seat + Vec3{47, -10, 12}, seat + Vec3{59, -6, 12.6}, Surface::Fabric);
+		Add(Alder, seat + Vec3{51, -14, 12}, seat + Vec3{55, -2, 12.8}, Surface::Fabric);
+		for (int n = 0; n < 4; ++n)
+		{
+			Add(Place(Alder, seat + Vec3{Extra.Range(-60, -36), Extra.Range(-46, 10), 0}, Extra.Range(0, Pi)), {-7, -4, 0}, {7, 4, 2.5}, n == 3 ? Surface::White : Surface::Fabric);
+		}
+		// She held on to the door frame.
+		Add(Alder, centre + Vec3{70, 193, 96}, centre + Vec3{74, 194, 124}, Surface::Fabric);
+		Add(Alder, centre + Vec3{76, 193, 90}, centre + Vec3{80, 194, 118}, Surface::Fabric);
+
+		// The proof: a present under the cake table that was never handed over. The cloth that hid it is half pulled away.
+		Places.Proof = Alder.ToWorld(centre + Vec3{-78, 142, 0});
+		const Frame present = Place(Alder, centre + Vec3{-78, 142, 0}, 0.12);
+		Add(present, {-17, -14, 0}, {17, 14, 2}, Surface::White);
+		Add(present, {-17, -14, 2}, {-16, 14, 20}, Surface::White);
+		Add(present, {16, -14, 2}, {17, 14, 20}, Surface::White);
+		Add(present, {-17, -14, 2}, {17, -13, 20}, Surface::White);
+		Add(present, {-17, 13, 2}, {17, 14, 20}, Surface::White);
+		Add(present, {-2, -14.6, 0}, {2, -14, 20}, Surface::Fabric);
+		Add(present, {17, -2, 0}, {17.6, 2, 20}, Surface::Fabric);
+		Add(present, {-13, -8, 2}, {13, -4, 28}, Surface::Wood);   // the folder with the test reports
+		Add(present, {-11, -4, 2}, {13, -2, 30}, Surface::White);
+		Add(present, {-12, 3, 2}, {12, 9, 8}, Surface::Steel);     // and a piece of the steel itself
+		const Frame lid = Place(Alder, centre + Vec3{-38, 112, 0}, 0.7);
+		Add(lid, {-18, -15, 0}, {18, 15, 4}, Surface::White);
+		Add(lid, {-2, -15.5, 0}, {2, 15.5, 4.6}, Surface::Fabric);
+		Add(Alder, centre + Vec3{-161, 64, 76}, centre + Vec3{-128, 171, 76.8}, Surface::White);
+		Add(Alder, centre + Vec3{-161, 63.5, 20}, centre + Vec3{-128, 64.5, 76}, Surface::White);
+		Add(Alder, centre + Vec3{-128, 63.5, 44}, centre + Vec3{-112, 64.5, 76}, Surface::White);
+		Add(Alder, centre + Vec3{-162, 64, 26}, centre + Vec3{-161, 171, 76}, Surface::White);
+
+		struct Fallen { int I, J; double X, Y, Yaw; Pose How; };
+		static constexpr Fallen Chairs[] = {
+			{4, 2, -120, -70, 0.5, Pose::Back}, {4, 2, 110, -95, 2.4, Pose::Side}, {4, 1, 120, 100, 1.1, Pose::Back},
+			{3, 2, 95, -130, 4.0, Pose::Side}, {5, 1, 70, -110, 5.3, Pose::Back}, {4, 2, -172, 45, 1.6, Pose::Upright}};
+		for (const Fallen& c : Chairs)
+		{
+			AddChair(Place(Alder, Spot(c.I, c.J, K, c.X, c.Y), c.Yaw), c.How);
+		}
+		// The coat stand went over on the way to the door, and nobody came back for the coats.
+		AddLine(Alder, Spot(4, 1, K, -178, 40) + Vec3{0, 0, 5}, Spot(4, 1, K, -178, 170) + Vec3{0, 0, 12}, 2.2, Surface::Wood);
+		Add(Place(Alder, Spot(4, 1, K, -178, 38)), {-22, -3, 0}, {22, 3, 24}, Surface::Wood);
+		static constexpr double Coats[][3] = {{-120, 130, 0}, {-90, 160, 1}, {-60, 110, 2}, {60, 160, 1}, {20, 150, 0}};
+		for (const auto& c : Coats)
+		{
+			const Surface cloth = c[2] < 0.5 ? Surface::Fabric : c[2] < 1.5 ? Surface::DarkConcrete : Surface::Drywall;
+			const Frame coat = Place(Alder, Spot(4, 1, K, c[0], c[1]), Extra.Range(0, 2.0 * Pi));
+			Add(coat, {-24, -34, 0}, {22, 30, 7}, cloth);
+			Add(coat, {-12, -20, 7}, {16, 18, 12}, cloth);
+			Add(Place(coat, {20, -26, 0}, 0.6), {-6, -8, 0}, {34, 8, 6}, cloth);
+			Add(Place(coat, {-20, -24, 0}, 2.7), {-6, -8, 0}, {34, 8, 5}, cloth);
+		}
+		// Cups, and glass everywhere: bottles from the table, and splinters from the windows that face Cedar.
+		for (int n = 0; n < 9; ++n)
+		{
+			const Frame cup = Place(Alder, Spot(4, 2, K, Extra.Range(-185, 185), Extra.Range(-190, 30)), Extra.Range(0, Pi));
+			Add(cup, {-5, -4, 0}, {5, 4, 8}, n % 3 == 0 ? Surface::Fabric : Surface::White);
+		}
+		const auto splinters = [this](const Vec3& at, double reachX, double reachY, int count)
+		{
+			for (int n = 0; n < count; ++n)
+			{
+				const double size = Extra.Range(2, 9);
+				Add(Place(Alder, at + Vec3{Extra.Range(-reachX, reachX), Extra.Range(-reachY, reachY), 0}, Extra.Range(0, Pi)),
+					{-size, -size * 0.45, 0}, {size, size * 0.45, 0.8}, Surface::Glass);
+			}
+		};
+		splinters(centre + Vec3{-40, 20, 0}, 60, 60, 18);
+		for (int j = 0; j < 3; ++j)
+		{
+			splinters(Spot(5, j, K, 125, 0), 45, 180, 14);
+			// The panes held, but only just.
+			const Vec3 hit{HalfWidth - 2.6, TileCentre(j) + Extra.Range(-90, 90), K * StoreyHeight + Extra.Range(170, 260)};
+			for (int crack = 0; crack < 7; ++crack)
+			{
+				const double way = crack * 2.0 * Pi / 7.0 + Extra.Range(-0.3, 0.3);
+				Vec3 to = hit + Vec3{0, std::cos(way), std::sin(way)} * Extra.Range(60, 170);
+				to.y = Clamp(to.y, TileStart(j) + 4, TileStart(j + 1) - 4);
+				to.z = Clamp(to.z, K * StoreyHeight + 92, (K + 1) * StoreyHeight - SlabThickness - 2);
+				AddLine(Alder, hit, to, 0.4, Surface::White);
+			}
+		}
+		// Plaster from the ceiling, and one string of lights that came down with it.
+		for (int n = 0; n < 9; ++n)
+		{
+			const double size = Extra.Range(8, 24);
+			Add(Place(Alder, Spot(4, 0, K, Extra.Range(-160, 500), Extra.Range(-150, 560)), Extra.Range(0, Pi)), {-size, -size * 0.7, 0}, {size, size * 0.7, 4}, Surface::Drywall);
+		}
+		Vec3 last = Spot(5, 2, K, -80, -190) + Vec3{0, 0, 330};
+		for (int n = 1; n <= 9; ++n)
+		{
+			const Vec3 next = n < 6 ? Spot(5, 2, K, -80 + n * 12.0, -190 + n * 6.0) + Vec3{0, 0, 330 - n * 65.0}
+				: Spot(5, 2, K, -20 + (n - 5) * 34.0, -160 + (n % 2) * 26.0) + Vec3{0, 0, 3};
+			AddLine(Alder, last, next, 0.6, Surface::Asphalt);
+			Add(Place(Alder, next), {-3, -3, -3}, {3, 3, 4}, Surface::White);
+			last = next;
+		}
+	}
+
+	/** Small things in flats that nobody touched, for people who stop and look. */
+	void BuildOrdinaryLife()
+	{
+		const auto at = [this](Region where, int i, int j, int k, double dx, double dy, double height, double yaw)
+		{
+			return Place(where == Region::Alder ? Alder : Birch, Spot(i, j, k, dx, dy) + Vec3{0, 0, height}, yaw);
+		};
+		// Alder 6: a child was measured against the door frame every birthday. The last mark is the highest and has a red sticker.
+		const Frame jamb = OnWall(Alder, Spot(4, 4, 6, 72, 194), {0, -1, 0});
+		static constexpr double Heights[] = {76, 87, 96, 103, 110, 116, 121};
+		for (int year = 0; year < 7; ++year)
+		{
+			const double h = Heights[year];
+			Add(jamb, {-5, 0, h - 0.5}, {5, 0.4, h + 0.5}, Surface::Asphalt);
+			AddDigit(jamb, 8, h - 2, 2, 4, year + 1);
+		}
+		Add(jamb, {-11, 0, 118}, {-7, 0.5, 124}, Surface::Fabric);
+
+		// Alder 6: a game of chess on the coffee table. Nobody finished the last move.
+		const Frame board = at(Region::Alder, 5, 4, 6, 175 - 131, 42, 38, 0.0);
+		Add(board, {-16, -16, 0}, {16, 16, 1.4}, Surface::White);
+		for (int n = 0; n < 32; ++n)
+		{
+			const double x = -16 + (n % 4 * 2 + n / 4 % 2) * 4.0, y = -16 + n / 4 * 4.0;
+			Add(board, {x, y, 1.4}, {x + 4, y + 4, 1.6}, Surface::DarkConcrete);
+		}
+		static constexpr int Pieces[][4] = {{6, 0, 9, 0}, {4, 1, 7, 0}, {5, 1, 4, 0}, {6, 1, 4, 0}, {3, 3, 4, 0}, {5, 6, 8, 0},
+			{7, 7, 9, 1}, {6, 6, 4, 1}, {7, 6, 4, 1}, {2, 4, 4, 1}, {1, 6, 6, 1}};
+		for (const auto& p : Pieces)
+		{
+			const double x = -14 + p[0] * 4.0, y = -14 + p[1] * 4.0;
+			Add(board, {x - 1.2, y - 1.2, 1.6}, {x + 1.2, y + 1.2, 1.6 + p[2]}, p[3] == 0 ? Surface::Drywall : Surface::Asphalt);
+		}
+
+		// Alder 3: the cat slept through it.
+		const Frame cat = at(Region::Alder, 5, 4, 3, 175 - 58, 20, 42, 0.5);
+		Add(cat, {-13, -19, 0}, {13, 17, 11}, Surface::Asphalt);
+		Add(cat, {-10, -14, 11}, {10, 12, 14}, Surface::Asphalt);
+		Add(cat, {4, 10, 2}, {17, 23, 13}, Surface::Asphalt);
+		Add(cat, {5, 14, 13}, {8, 18, 17}, Surface::Asphalt);
+		Add(cat, {13, 14, 13}, {16, 18, 17}, Surface::Asphalt);
+		Add(cat, {9, 23, 3}, {13, 25, 7}, Surface::White);
+		Add(cat, {13, -16, 0}, {19, 12, 5}, Surface::Asphalt);
+		Add(cat, {15, 10, 0}, {21, 16, 4}, Surface::White);
+
+		// Alder 3: a jigsaw puzzle on the floor with one piece missing. It lies across the room.
+		const Frame puzzle = at(Region::Alder, 4, 3, 3, 112, -112, 0, 0.1);
+		Add(puzzle, {-46, -34, 0}, {46, 34, 1}, Surface::Wood);
+		for (int n = 0; n < 35; ++n)
+		{
+			if (n == 17)
+			{
+				continue;
+			}
+			const double x = -42 + n % 7 * 12.0, y = -30 + n / 7 * 12.0;
+			const Surface part = n / 7 < 2 ? Surface::White : n / 7 == 2 ? Surface::Drywall : (n % 7 + n / 7) % 3 == 0 ? Surface::Fabric : Surface::DarkConcrete;
+			Add(puzzle, {x + 0.3, y + 0.3, 1}, {x + 11.7, y + 11.7, 2}, part);
+		}
+		Add(at(Region::Alder, 4, 3, 3, -62, 78, 0, 0.7), {-5.7, -5.7, 0}, {5.7, 5.7, 1}, Surface::Drywall);
+
+		// Alder 1: a wooden train stopped just before its station.
+		const Frame rails = at(Region::Alder, 4, 3, 1, 110, 112, 0, 0.0);
+		for (int n = 0; n < 12; ++n)
+		{
+			const double way = n * Pi / 6.0;
+			Add(Place(rails, {58 * std::cos(way), 58 * std::sin(way), 0}, way), {-5, -15.5, 0}, {5, 15.5, 1.5}, Surface::Wood);
+		}
+		for (int n = 0; n < 4; ++n)
+		{
+			const double way = 0.9 + n * 0.36;
+			const Frame wagon = Place(rails, {58 * std::cos(way), 58 * std::sin(way), 1.5}, way);
+			Add(wagon, {-4, -8, 1}, {4, 8, n == 0 ? 7.0 : 6.0}, n == 0 ? Surface::Fabric : n == 2 ? Surface::White : Surface::Steel);
+			if (n == 0)
+			{
+				Add(wagon, {-4, 0, 7}, {4, 8, 13}, Surface::Fabric);
+				Add(wagon, {-1.5, -6, 7}, {1.5, -3, 12}, Surface::Asphalt);
+			}
+		}
+		Add(rails, {-14, -16, 0}, {14, 8, 12}, Surface::White);
+		Add(rails, {-17, -19, 12}, {17, 11, 15}, Surface::Fabric);
+
+		// Birch 22: packed for the morning, the tickets on top and a very small suitcase next to the large one.
+		const Frame luggage = at(Region::Birch, 4, 3, 22, 125, 120, 0, 0.3);
+		Add(luggage, {-34, -13, 3}, {34, 13, 52}, Surface::DarkConcrete);
+		Add(luggage, {-12, -2, 52}, {12, 2, 57}, Surface::Steel);
+		Add(luggage, {-26, -13.6, 3}, {-22, 13.6, 52.6}, Surface::Wood);
+		Add(luggage, {22, -13.6, 3}, {26, 13.6, 52.6}, Surface::Wood);
+		Add(luggage, {-20, -11, 52}, {-13, 5, 52.5}, Surface::White);
+		Add(luggage, {14, -9, 52}, {21, 7, 52.5}, Surface::White);
+		Add(luggage, {-30, -40, 0}, {-2, -26, 27}, Surface::Fabric);
+		Add(luggage, {-20, -34, 27}, {-12, -32, 31}, Surface::White);
+		Add(luggage, {8, -44, 0}, {17, -20, 3}, Surface::White);
+		Add(luggage, {21, -42, 0}, {30, -18, 3}, Surface::White);
 	}
 
 	void BuildStreet()
@@ -1570,6 +2283,8 @@ private:
 
 	Frame Alder, Birch, Wreck;
 	Random Rng;
+	Random Extra; // for the story places, so that they do not change the rest of the city
+	std::vector<Storey> Plans[static_cast<int>(Region::Count)];
 	Moment Stage = Moment::Always;
 };
 }

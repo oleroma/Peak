@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/CityLayout.h"
+#include "Core/CrewSense.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Controller.h"
 #include "PeakBot.generated.h"
@@ -9,7 +10,10 @@
 class APeakCharacter;
 class APeakGameMode;
 
-/** An opponent's mind. It has the player's controls and nothing else: Intent and the control rotation. */
+/**
+ * The mind of one of the crew. It has the player's controls and nothing else: Intent and the control rotation.
+ * How sharp its senses and its aim are is decided in Core/CrewSense.h.
+ */
 UCLASS()
 class PEAK_API APeakBot : public AController
 {
@@ -22,16 +26,29 @@ public:
 	/** True when nothing but window glass is in the way. */
 	static bool ClearLine(const UWorld* World, const FVector& From, const FVector& To, const AActor* IgnoreA, const AActor* IgnoreB = nullptr);
 
+	PeakCore::CrewMood GetMood() const { return Mood; }
+
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 
 private:
 	enum class EErrand : uint8 { Patrol, Search, Hide };
 
+	/** Points on a body to look for and to aim at, the best target first. */
+	enum class EPart : uint8 { Chest, Hip, Head, Knees, Count };
+
 	// Senses
+	static FVector PartLocation(const APeakCharacter& Body, EPart Part);
 	void Sense(APeakCharacter& Me, const APeakGameMode& Mode);
+	/** The enemy most easily noticed. Fills in how fast and which part shows. */
+	APeakCharacter* Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, EPart& OutPart) const;
 	void Listen(const APeakCharacter& Me, APeakCharacter& Other);
+	/** News about where someone is now. Doubt is the error of the guess as a share of the distance. */
 	void Suspect(APeakCharacter& Other, double Doubt);
+	void Learn(APeakCharacter& Other, const FVector& Place, const FVector& Feet, double Doubt);
+	void CallOthers(const APeakCharacter& Me, const APeakGameMode& Mode);
+	void AnswerCall(APeakCharacter& Target, const FVector& Place, const FVector& Feet, const FVector& Caller);
+	void UpdateMood();
 	void Forget();
 	bool Reacted() const { return bVisible && Now >= SpottedAt + Reaction; }
 
@@ -42,8 +59,13 @@ private:
 	void ClearRoute();
 	void Begin(EErrand NewErrand);
 	bool IsFloorAhead(const APeakCharacter& Me, const FVector& Offset) const;
-	void DoPatrol(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** Goes through the rooms floor by floor, or keeps up with a partner. */
+	void DoRounds(const APeakCharacter& Me, const APeakGameMode& Mode);
+	const APeakCharacter* FindLeader(const APeakCharacter& Me, const APeakGameMode& Mode) const;
+	int32 PickRoom(const APeakCharacter& Me, const APeakGameMode& Mode);
 	void DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
+	/** The enemy has just slipped out of sight: stay put and cover the place. */
+	void DoHold(const APeakCharacter& Me);
 	void DoFight(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
 	bool FindHiding(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
 
@@ -60,24 +82,40 @@ private:
 	bool CareForSelf(APeakCharacter& Me);
 	void Aim(APeakCharacter& Me, double DeltaSeconds);
 	bool PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode);
-	bool IsMateInFront(const APeakCharacter& Me, const APeakGameMode& Mode) const;
+	/** False with a mate in the line of fire or enough of them shooting already. */
+	bool MayShoot(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 
 	double Now = 0.0;
 	double NextSense = 0.0;
 	double Phase = 0.0; // makes every bot wander differently
 
 	TWeakObjectPtr<APeakCharacter> Enemy;
-	bool bVisible = false;
-	bool bOnlyHead = false;
+	PeakCore::CrewMood Mood = PeakCore::CrewMood::Searching;
+	double MoodSince = 0.0;
+	double StareUntil = 0.0;  // stops and listens before going to look
+	bool bClue = false;       // news for the next UpdateMood
+	bool bThreat = false;
+	double LastSense = 0.0;
+	TWeakObjectPtr<APeakCharacter> Watched;
+	double Awareness = 0.0;   // 0 to 1, of Watched
+	double InViewTime = -1000.0; // when any part of Watched was last in view, recognised or not
+	double NextSteps = 0.0;
+	double NextCall = 0.0;
+	double LastHit = -1000.0;
+
+	bool bVisible = false;    // in view and recognised
+	EPart Shown = EPart::Chest;
 	bool bFreshTrail = false; // Known changed since the last route was made
 	bool bSearched = false;   // Known was reached and nobody was there
-	FVector Known = FVector::ZeroVector;     // where the enemy was, chest or head
+	double SearchedAt = 0.0;
+	FVector Known = FVector::ZeroVector;     // where the enemy was, the part that showed
 	FVector KnownFeet = FVector::ZeroVector;
 	double KnownTime = -1000.0;    // last news of any kind
 	double LastSeenTime = -1000.0;
 	double SpottedAt = 0.0;
 	double Reaction = 0.5;
 	double TrackTime = 0.0;
+	FVector2D MissSide = FVector2D(1.0, 0.0); // yaw, pitch, of the first shots
 	struct FHeard
 	{
 		PeakCore::WeaponId Gun = PeakCore::WeaponId::Count;
@@ -91,6 +129,10 @@ private:
 	int32 RouteGoal = INDEX_NONE;
 	double NextPath = 0.0;
 	double WaitUntil = 0.0;
+	double PauseSince = 0.0;
+	double FloorHeight = 0.0; // of the storey being searched
+	int32 RoomsLeft = 0;
+	TArray<int32> Rooms;      // searched lately
 	FVector StuckAt = FVector::ZeroVector;
 	double StuckSince = 0.0;
 	double LastWalk = 0.0;

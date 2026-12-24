@@ -1,0 +1,207 @@
+// What the crew sees and hears, how sure they are, and how well they shoot. Pure rules, PeakBot.cpp applies them.
+#pragma once
+
+#include "PeakMath.h"
+
+namespace PeakCore
+{
+/** Difficulty. Making the crew harder or easier should only need these. */
+namespace CrewTuning
+{
+constexpr double NoticeSeconds = 1.1;       // to recognise a whole standing person 10 m ahead
+constexpr double SurpriseSeconds = 0.8;     // from recognising to raising the gun, on average
+constexpr double ReadySeconds = 0.4;        // the same when the enemy was expected there
+constexpr double FirstMissDeg = 4.5;        // how far off the aim starts
+constexpr double FirstMissCm = 55.0;        // and at least this much up close, enough to pass a body by
+constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
+constexpr double AimSettleSeconds = 1.1;    // the first miss shrinks to a third in this time
+constexpr double HearingScale = 1.0;
+constexpr int MaxShooters = 2;              // the others move or wait while this many fire
+constexpr double HuntSeconds = 22.0;        // how long a lost enemy is looked for without any news
+}
+
+enum class CrewMood : uint8_t
+{
+	Searching,  // going from room to room with the guest list
+	Suspicious, // something was heard or glimpsed
+	Fighting,
+	Hunting,    // the enemy is real but out of sight
+	Calming     // back to the rooms, still on edge
+};
+
+/** What happened since the last decision, and how long ago the rest was. */
+struct CrewFacts
+{
+	bool SeesEnemy = false;    // recognised, not merely glimpsed
+	bool Clue = false;         // a sound or a glimpse
+	bool Threat = false;       // was hit, or someone called
+	double SinceSeen = 1e9;
+	double SinceNews = 1e9;
+	double LookedAround = 0.0; // seconds spent at the suspicious place
+	double InMood = 0.0;
+};
+
+inline CrewMood NextMood(CrewMood mood, const CrewFacts& facts)
+{
+	constexpr double HoldSeconds = 3.0, LookSeconds = 5.0, GiveUpSeconds = 35.0, CalmSeconds = 15.0;
+	if (facts.SeesEnemy)
+	{
+		return CrewMood::Fighting;
+	}
+	if (mood == CrewMood::Fighting)
+	{
+		return facts.SinceSeen > HoldSeconds ? CrewMood::Hunting : mood;
+	}
+	if (facts.Threat)
+	{
+		return CrewMood::Hunting;
+	}
+	switch (mood)
+	{
+	case CrewMood::Hunting:
+		return facts.SinceNews > CrewTuning::HuntSeconds ? CrewMood::Calming : mood;
+	case CrewMood::Suspicious:
+		// The second limit is for places that cannot be reached.
+		return !facts.Clue && (facts.LookedAround > LookSeconds || facts.SinceNews > GiveUpSeconds) ? CrewMood::Calming : mood;
+	case CrewMood::Calming:
+		return facts.Clue ? CrewMood::Suspicious : facts.InMood > CalmSeconds ? CrewMood::Searching : mood;
+	default:
+		return facts.Clue ? CrewMood::Suspicious : mood;
+	}
+}
+
+/** Nothing in particular is on their mind. */
+constexpr bool IsCalm(CrewMood mood) { return mood == CrewMood::Searching || mood == CrewMood::Calming; }
+
+// Sight
+
+/** How much of a person can be seen, from lines of sight to four points. Leaning round a corner shows the first two at most. */
+inline double ExposedShare(bool head, bool chest, bool hip, bool knees)
+{
+	return (head ? 0.2 : 0.0) + (chest ? 0.35 : 0.0) + (hip ? 0.25 : 0.0) + (knees ? 0.2 : 0.0);
+}
+
+struct Sighting
+{
+	double DistanceCm = 0.0;
+	double OffAxisDeg = 0.0; // from where the watcher looks
+	double Exposed = 1.0;    // 0 to 1
+	double SpeedCmS = 0.0;
+	bool Low = false;        // crouching
+};
+
+constexpr double SightRangeCm = 12000.0;
+constexpr double SightEdgeDeg = 62.0;
+constexpr double TouchRangeCm = 130.0; // felt without looking
+constexpr double GlimpseAt = 0.4;      // awareness that makes someone go and look; at 1 the enemy is recognised
+
+/** Awareness gained per second. */
+inline double NoticeRate(const Sighting& s, CrewMood mood)
+{
+	const bool touching = s.DistanceCm < TouchRangeCm;
+	if (s.Exposed <= 0.0 || s.DistanceCm > SightRangeCm || (s.OffAxisDeg > SightEdgeDeg && !touching))
+	{
+		return 0.0;
+	}
+	const double alert = mood == CrewMood::Searching ? 1.0 : mood == CrewMood::Calming ? 1.3 : mood == CrewMood::Suspicious ? 1.5 : 2.5;
+	const double angle = touching ? 1.0 : Lerp(1.0, 0.15, Ramp(s.OffAxisDeg, 15.0, SightEdgeDeg));
+	const double distance = std::min(1000.0 / std::max(s.DistanceCm, 1.0), 4.0);
+	const double motion = Lerp(0.7, 1.5, Ramp(s.SpeedCmS, 50.0, 600.0));
+	const double rate = alert * angle * distance * motion * Lerp(0.1, 1.0, s.Exposed) * (s.Low ? 0.6 : 1.0) / CrewTuning::NoticeSeconds;
+	return std::min(rate, 4.0); // nobody recognises anyone in a single frame
+}
+
+/** Unseen is the time since any part of the person was last in view. */
+inline double StepAwareness(double awareness, double rate, double unseen, double dt)
+{
+	if (rate > 0.0)
+	{
+		return std::min(awareness + rate * dt, 1.0);
+	}
+	return unseen < 1.5 ? awareness : MoveTowards(awareness, 0.0, 0.2 * dt);
+}
+
+// Hearing
+
+enum class Noise : uint8_t { Gunshot, Shout, Steps };
+
+/** Floors between two heights. The leaning tower's floors slope, so less than most of a storey does not count. */
+inline int FloorsBetween(double heightA, double heightB, double storeyHeight)
+{
+	return static_cast<int>(std::fabs(heightA - heightB) / storeyHeight + 0.25);
+}
+
+/** How far a noise carries, in cm. The speed only matters for steps. */
+inline double HearingRange(Noise noise, int floors, double speed = 0.0, bool low = false)
+{
+	double range = noise == Noise::Gunshot ? 10000.0 : 2500.0;
+	double throughFloor = noise == Noise::Gunshot ? 0.7 : 0.5;
+	if (noise == Noise::Steps)
+	{
+		range = speed < 60.0 ? 0.0 : Lerp(200.0, 2200.0, Ramp(speed, 60.0, 620.0)) * (low ? 0.25 : 1.0);
+		throughFloor = 0.45;
+	}
+	return range * std::pow(throughFloor, floors) * CrewTuning::HearingScale;
+}
+
+/** 0 when it is not heard, up to 1 right beside it. */
+inline double Loudness(double distance, double range)
+{
+	return distance < range ? 1.0 - distance / range : 0.0;
+}
+
+/** Error in guessing where a noise came from, as a share of the distance. */
+inline double GuessError(double loudness) { return Lerp(0.3, 0.08, loudness); }
+
+// Shooting. Rolls are random numbers from 0 to 1.
+
+inline double ReactionSeconds(bool expected, double roll)
+{
+	return (expected ? CrewTuning::ReadySeconds : CrewTuning::SurpriseSeconds) * Lerp(0.75, 1.25, roll);
+}
+
+/** How far to one side the aim still is. The side is picked once per sighting, so the first shot goes past. */
+inline double MissDeg(double trackSeconds, double rangeCm)
+{
+	const double close = std::atan2(CrewTuning::FirstMissCm, rangeCm) * RadToDeg;
+	return Clamp(close, CrewTuning::FirstMissDeg, 14.0) * std::exp(-trackSeconds / CrewTuning::AimSettleSeconds);
+}
+
+/** The wander that never goes away. Running helps against it. */
+inline double WanderDeg(double rangeCm, double targetSpeed, bool onlyHead)
+{
+	return CrewTuning::SettledErrorDeg * (1.0 + rangeCm / 5000.0) * (1.0 + 0.6 * Ramp(targetSpeed, 100.0, 600.0)) * (onlyHead ? 1.4 : 1.0);
+}
+
+/** What is left of the aim after losing sight. */
+inline double TrackLeft(double trackSeconds, double unseen) { return trackSeconds * std::exp(-unseen); }
+
+inline int BurstRounds(double rangeCm, double roll)
+{
+	const double least = rangeCm < 800.0 ? 4.0 : rangeCm < 2500.0 ? 3.0 : 2.0;
+	const double most = rangeCm < 800.0 ? 7.0 : rangeCm < 2500.0 ? 5.0 : 3.0;
+	return static_cast<int>(std::lround(Lerp(least, most, roll)));
+}
+
+inline double BurstPause(double rangeCm, double roll)
+{
+	return Lerp(0.4, 1.0, Ramp(rangeCm, 500.0, 3000.0)) * Lerp(0.7, 1.4, roll);
+}
+
+// The search
+
+/** The crew works in pairs, in the order they came. Returns whom to follow, or -1 for the one in front. */
+constexpr int LeaderOf(int index) { return index % 2 == 1 ? index - 1 : -1; }
+
+/** The height of the next floor to search. Orders by radio keep them within a few storeys of the player, never closer than by chance. */
+inline double NextFloorHeight(double own, double player, double storeyHeight, double roll)
+{
+	const double gap = (player - own) / storeyHeight;
+	if (std::fabs(gap) > 3.0)
+	{
+		return player - (gap > 0.0 ? 2.0 : -2.0) * storeyHeight;
+	}
+	const double towards = gap >= 0.0 ? 1.0 : -1.0;
+	return own + (roll < 0.65 ? towards : -towards) * storeyHeight;
+}
+}
