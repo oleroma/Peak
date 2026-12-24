@@ -8,6 +8,7 @@
 
 class UCameraComponent;
 class UMaterialInstanceDynamic;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 /** What a player or a bot wants to do this frame. Controllers fill it in, the character does what its body still can. */
@@ -93,6 +94,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WeaponParts;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
+	UPROPERTY() TObjectPtr<UStaticMesh> WeaponBox;
+	UPROPERTY() TObjectPtr<UStaticMesh> WeaponCylinder;
 
 	PeakCore::Physiology Vitals;
 	PeakCore::BodyPose Pose;

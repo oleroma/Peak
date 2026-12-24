@@ -239,13 +239,16 @@ void APeakHud::DrawStatus(const APeakPlayerController* Controls)
 	{
 		Write(FString::Printf(TEXT("Kills  %d"), Game->Kills()), Canvas->ClipX - Top, Top, PeakHudStyle::Body, PeakHudStyle::Ink, 1.0f);
 	}
-	if (Controls && Controls->IsPadConnected())
+	const bool bPhone = Controls && Controls->GetGyroSource() == EPeakGyroSource::Phone;
+	if (Controls && (bPhone || Controls->IsPadConnected()))
 	{
+		const FString Source = !bPhone ? Controls->GetPadName()
+			: Controls->IsPadConnected() ? Controls->GetPadName() + TEXT(", motion from phone (DSU)") : FString(TEXT("Motion from phone (DSU)"));
 		const FString Gyro = Controls->IsGyroOn()
 			? FString::Printf(TEXT("gyro %.2fx, %s lean"), Controls->GetGyroSensitivity(),
 				Controls->GetLeanMode() == LeanMode::Tilt ? TEXT("tilt") : TEXT("rate"))
 			: FString(TEXT("gyro off"));
-		Write(Controls->GetPadName() + TEXT("   ") + Gyro, Top, Top, PeakHudStyle::Body, PeakHudStyle::Faint);
+		Write(Source + TEXT("   ") + Gyro, Top, Top, PeakHudStyle::Body, PeakHudStyle::Faint);
 	}
 }
 
@@ -254,8 +257,8 @@ void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 	struct FHelpRow { const TCHAR* Action; const TCHAR* Keys; const TCHAR* Sony; const TCHAR* Xbox; };
 	static const FHelpRow Rows[] = {
 		{TEXT("Move"), TEXT("W A S D"), TEXT("Left stick"), TEXT("Left stick")},
-		{TEXT("Look"), TEXT("Mouse"), TEXT("Turn and tilt the pad, right stick"), TEXT("Right stick")},
-		{TEXT("Lean"), TEXT("Q / E, or Alt + mouse"), TEXT("Roll the pad"), TEXT("LB + right stick")},
+		{TEXT("Look"), TEXT("Mouse"), TEXT("Turn and tilt the pad, right stick"), TEXT("Right stick, or phone")},
+		{TEXT("Lean"), TEXT("Q / E, or Alt + mouse"), TEXT("Roll the pad"), TEXT("LB + stick, or roll phone")},
 		{TEXT("Fire / aim"), TEXT("Left / right button"), TEXT("R2 / L2"), TEXT("RT / LT")},
 		{TEXT("Sprint"), TEXT("Shift"), TEXT("L3"), TEXT("Left stick press")},
 		{TEXT("Crouch"), TEXT("C or Ctrl, hold"), TEXT("Circle, toggle"), TEXT("B, toggle")},
@@ -263,10 +266,10 @@ void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 		{TEXT("Reload"), TEXT("R"), TEXT("Square"), TEXT("X")},
 		{TEXT("Weapon"), TEXT("1 - 5, wheel"), TEXT("Triangle"), TEXT("Y")},
 		{TEXT("Treat wounds"), TEXT("H"), TEXT("D-pad up"), TEXT("D-pad up")},
-		{TEXT("Hold the gyro still"), TEXT(""), TEXT("L1, hold"), TEXT("")},
-		{TEXT("Recentre / gyro on, off"), TEXT(""), TEXT("Options / touchpad click"), TEXT("")},
-		{TEXT("Gyro sensitivity"), TEXT(""), TEXT("D-pad left / right"), TEXT("")},
-		{TEXT("Lean by tilt or rate"), TEXT(""), TEXT("D-pad down"), TEXT("")},
+		{TEXT("Hold the gyro still"), TEXT(""), TEXT("L1, hold"), TEXT("LB, hold (phone)")},
+		{TEXT("Recentre / gyro on, off"), TEXT("T / G"), TEXT("Options / touchpad click"), TEXT("Menu / View (phone)")},
+		{TEXT("Gyro sensitivity"), TEXT(""), TEXT("D-pad left / right"), TEXT("Same (phone)")},
+		{TEXT("Lean by tilt or rate"), TEXT(""), TEXT("D-pad down"), TEXT("Same (phone)")},
 		{TEXT("This help"), TEXT("F1"), TEXT(""), TEXT("")}};
 	constexpr int32 RowCount = UE_ARRAY_COUNT(Rows);
 
@@ -293,6 +296,8 @@ void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 	{
 		Line(Entry, PeakHudStyle::Ink);
 	}
-	Write(Controls.IsPadConnected() ? Controls.GetPadName() + TEXT(" connected") : FString(TEXT("No DualSense or DualShock 4 found")),
+	const TCHAR* Phone = Controls.GetGyroSource() == EPeakGyroSource::Phone ? TEXT(".  Phone motion connected")
+		: Controls.IsPhoneServerFound() ? TEXT(".  Phone server found, but it sends no motion") : TEXT("");
+	Write((Controls.IsPadConnected() ? Controls.GetPadName() + TEXT(" connected") : FString(TEXT("No DualSense or DualShock 4 found"))) + Phone,
 		Left + Padding, Y, PeakHudStyle::Body, PeakHudStyle::Faint);
 }

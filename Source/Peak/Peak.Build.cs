@@ -7,6 +7,7 @@ public class Peak : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore" });
+		PrivateDependencyModuleNames.Add("Sockets"); // motion from a phone
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
 			// DualSense and DualShock 4 motion sensors are read straight from the HID driver.
