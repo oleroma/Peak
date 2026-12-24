@@ -604,6 +604,9 @@ void APeakStory::SendCrew(const APeakCharacter& Player)
 		return;
 	}
 	NextCrew = Clock + 0.25;
+	// Whoever has just come back finds the guards of this place where they waited, also those in plain view. Later on
+	// nobody appears out of thin air.
+	const bool bJustBack = Score.Deaths > 0 && Player.GetGameTimeSinceCreation() < 1.0f;
 	int32 Alive = 0;
 	for (const TObjectPtr<APeakCharacter>& Person : Game->Characters())
 	{
@@ -624,7 +627,7 @@ void APeakStory::SendCrew(const APeakCharacter& Player)
 		const FVector Gap = Player.GetActorLocation() - PeakScript::At(Stop.Arrive);
 		const bool bComing = Gap.Size2D() < PeakScript::CrewAhead && Gap.Z > -200.0 && Gap.Z < 1.5 * CityLayout::StoreyHeight;
 		const CrewPost& Place = Stop.Crew[static_cast<size_t>(Post.Index)];
-		if ((Post.Stop > Reached && !bComing) || !Game->MayAppear(PeakScript::At(Place.Feet), PeakScript::CrewNear))
+		if ((Post.Stop > Reached && !bComing) || !Game->MayAppear(PeakScript::At(Place.Feet), PeakScript::CrewNear, bJustBack && Post.Stop == Reached))
 		{
 			continue;
 		}

@@ -81,7 +81,7 @@ struct LampLook
 constexpr LampLook CeilingLamp{19.5, 440.0, 1.6, 430.0, 1.0};
 /** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
  *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
-constexpr LampLook StreetLamp{10.5, 800.0, 1.25, 700.0};
+constexpr LampLook StreetLamp{7.8, 800.0, 1.25, 700.0};
 constexpr LampLook PavementLamp{6.0, 480.0, 0.7, 430.0}; // over a shop window or in a bus shelter
 constexpr LampLook VehicleLamp{15.0, 480.0, 1.2, 430.0}; // in the bus and the holds, above dark asphalt
 
