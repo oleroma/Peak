@@ -48,6 +48,8 @@ public:
 
 private:
 	void SpawnBot();
+	/** Someone the player has long passed, who can come back as someone ahead. */
+	bool IsLeftBehind(const APeakCharacter& Bot) const;
 	/** A place to stand on: feet position of a reachable point, at least MinDistance from Avoid. */
 	FVector PickSpawn(const FVector& Avoid, double MinDistance, double MaxDistance) const;
 

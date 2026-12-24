@@ -23,7 +23,9 @@ static TAutoConsoleVariable<int32> CVarPeakStory(TEXT("peak.Story"), 1, TEXT("0 
 
 namespace PeakGameModeDetail
 {
-constexpr double BodySeconds = 12.0;
+constexpr double BodySeconds = 40.0; // time to walk over and take the weapon
+constexpr double LeftBehindDistance = 6500.0;
+constexpr double LeftBehindFloors = 3.6;
 constexpr double PlayerRespawnSeconds = 5.0;
 constexpr double BotReplaceSeconds = 4.0;
 
@@ -325,6 +327,20 @@ FVector APeakGameMode::PickSpawn(const FVector& Avoid, double MinDistance, doubl
 	return Farthest;
 }
 
+bool APeakGameMode::IsLeftBehind(const APeakCharacter& Bot) const
+{
+	const APeakBot* Mind = Cast<APeakBot>(Bot.GetController());
+	const APlayerController* Controls = GetWorld()->GetFirstPlayerController();
+	const APeakCharacter* Player = Controls ? Cast<APeakCharacter>(Controls->GetPawn()) : nullptr;
+	if (!StoryActor || !Mind || !Player || !Player->IsActive() || Mind->GetMood() != PeakCore::CrewMood::Searching)
+	{
+		return false;
+	}
+	const FVector Gap = Bot.GetActorLocation() - Player->GetActorLocation();
+	const bool bFar = Gap.Size() > PeakGameModeDetail::LeftBehindDistance || FMath::Abs(Gap.Z) > PeakGameModeDetail::LeftBehindFloors * PeakCore::CityLayout::StoreyHeight;
+	return bFar && !APeakBot::ClearLine(GetWorld(), Player->EyeLocation(), Bot.ChestLocation(), Player, &Bot);
+}
+
 void APeakGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -338,6 +354,11 @@ void APeakGameMode::Tick(float DeltaSeconds)
 	for (const TObjectPtr<APeakCharacter>& Character : Everyone)
 	{
 		double DeadFor = 0.0;
+		if (Character->Team == 1 && Character->Body().Alive() && IsLeftBehind(*Character))
+		{
+			Expired.Add(Character.Get());
+			continue;
+		}
 		if (!Character->Body().Alive()) // unconscious people may still wake up
 		{
 			if (const double* Since = DeadSince.Find(Character.Get()))
