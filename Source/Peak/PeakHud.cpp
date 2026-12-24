@@ -50,6 +50,11 @@ void APeakHud::DrawHUD()
 	FontScale = 1.0f / FMath::Max(SampleHeight, 1.0f);
 
 	const APeakPlayerController* Controls = Cast<APeakPlayerController>(GetOwningPlayerController());
+	if (Controls && Controls->IsMenuOpen())
+	{
+		DrawMenu(*Controls);
+		return;
+	}
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
 	const APeakStory* Story = Mode ? Mode->Story() : nullptr;
 	if (Story && Story->Black() > 0.002)
@@ -252,6 +257,38 @@ void APeakHud::DrawStatus(const APeakPlayerController* Controls)
 	}
 }
 
+void APeakHud::DrawMenu(const APeakPlayerController& Controls)
+{
+	const TArray<FPeakMenuRow> Rows = Controls.DescribeMenu();
+	const float Padding = 28.0f * Unit;
+	const float RowHeight = 34.0f * Unit;
+	const float Width = FMath::Min(640.0f * Unit, Canvas->ClipX);
+	const float Height = Padding * 2.0f + RowHeight * static_cast<float>(Rows.Num() + 3);
+	const float Left = (Canvas->ClipX - Width) * 0.5f;
+	const float Right = Left + Width - Padding;
+	float Y = (Canvas->ClipY - Height) * 0.5f;
+	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.8f), Left, Y, Width, Height);
+	Y += Padding;
+	Write(TEXT("Settings"), Left + Padding, Y, 26.0f, PeakHudStyle::Ink);
+	Y += RowHeight * 1.5f;
+	for (int32 Index = 0; Index < Rows.Num(); ++Index)
+	{
+		const bool bChosen = Index == Controls.GetMenuRow();
+		if (bChosen)
+		{
+			DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.12f), Left, Y - 6.0f * Unit, Width, RowHeight);
+		}
+		const FLinearColor& Ink = bChosen ? PeakHudStyle::Ink : PeakHudStyle::Faint;
+		Write(Rows[Index].Label, Left + Padding, Y, PeakHudStyle::Body, Ink);
+		const FString& Value = Rows[Index].Value;
+		Write(bChosen && !Value.IsEmpty() ? TEXT("<  ") + Value + TEXT("  >") : Value, Right, Y, PeakHudStyle::Body, Ink, 1.0f);
+		Y += RowHeight;
+	}
+	Y += RowHeight * 0.5f;
+	Write(TEXT("Up, down: choose     Left, right: change     Enter or Cross: press     Esc: back"),
+		Left + Padding, Y, 14.0f, PeakHudStyle::Faint);
+}
+
 void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 {
 	struct FHelpRow { const TCHAR* Action; const TCHAR* Keys; const TCHAR* Sony; const TCHAR* Xbox; };
@@ -267,9 +304,10 @@ void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 		{TEXT("Weapon"), TEXT("1 - 5, wheel"), TEXT("Triangle"), TEXT("Y")},
 		{TEXT("Treat wounds"), TEXT("H"), TEXT("D-pad up"), TEXT("D-pad up")},
 		{TEXT("Hold the gyro still"), TEXT(""), TEXT("L1, hold"), TEXT("LB, hold (phone)")},
-		{TEXT("Recentre / gyro on, off"), TEXT("T / G"), TEXT("Options / touchpad click"), TEXT("Menu / View (phone)")},
+		{TEXT("Recentre / gyro on, off"), TEXT("T / G"), TEXT("Options / touchpad click"), TEXT("Menu / in settings (phone)")},
 		{TEXT("Gyro sensitivity"), TEXT(""), TEXT("D-pad left / right"), TEXT("Same (phone)")},
 		{TEXT("Lean by tilt or rate"), TEXT(""), TEXT("D-pad down"), TEXT("Same (phone)")},
+		{TEXT("Settings, sensitivity"), TEXT("Esc"), TEXT("Share / Create"), TEXT("View")},
 		{TEXT("This help"), TEXT("F1"), TEXT(""), TEXT("")}};
 	constexpr int32 RowCount = UE_ARRAY_COUNT(Rows);
 

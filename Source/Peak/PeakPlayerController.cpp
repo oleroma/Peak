@@ -7,6 +7,8 @@
 #include "PeakGameMode.h"
 #include "PeakStory.h"
 
+#include <initializer_list>
+
 using namespace PeakCore;
 
 namespace PeakInput
@@ -17,6 +19,16 @@ constexpr double MaxPitchDeg = 88.0;
 constexpr float SensitivityStep = 0.25f;
 constexpr float MinSensitivity = 0.5f;
 constexpr float MaxSensitivity = 12.0f;
+constexpr double MenuRepeatDelay = 0.4;
+constexpr double MenuRepeatInterval = 0.07;
+
+/** The lines of the settings menu, from top to bottom. */
+enum EMenuRow : int32
+{
+	RowMouse, RowAimScale, RowGyroYaw, RowGyroPitch, RowGyroLean, RowStick,
+	RowGyroOn, RowLeanMode, RowInvertPitch, RowInvertLean,
+	RowRecentre, RowReset, RowResume, RowQuit, RowCount
+};
 
 /** Radial deadzone, rescaled so that motion starts from zero at its edge. */
 static FVector2D ShapeStick(const FVector2D& Raw, double Deadzone, double Curve)
@@ -32,6 +44,7 @@ void APeakPlayerController::BeginPlay()
 	Super::BeginPlay();
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
+	bShouldPerformFullTickWhenPaused = true; // the settings menu pauses the game and is worked from PlayerTick
 	ApplyGyroSettings();
 	PadReader = MakeUnique<FPeakPadReader>();
 	if (bPhoneGyro)
@@ -53,6 +66,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 
 	FPeakFrameInput Input;
+	const bool bMenuWasOpen = bMenuOpen; // the press that closes the menu must not also do something in the game
 	UpdateGyroSource();
 	ReadMouseAndKeyboard(Input);
 	ReadSonyPad(Input, DeltaTime);
@@ -63,11 +77,12 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 	ReadGyroKeys();
 	ReadPhone(Input);
+	UpdateMenu(DeltaTime);
 	UpdateHelp(DeltaTime);
 
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
 	APeakStory* Story = Mode ? Mode->Story() : nullptr;
-	if (Story && (WasInputKeyJustPressed(EKeys::Enter) || (PadPressed & PadShare)))
+	if (Story && !bMenuOpen && !bMenuWasOpen && (WasInputKeyJustPressed(EKeys::Enter) || (PadPressed & PadShare)))
 	{
 		if (Story->Act() == EPeakAct::End)
 		{
@@ -78,7 +93,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 
 	APeakCharacter* Body = Cast<APeakCharacter>(GetPawn());
-	if (!Body || !Body->IsActive() || (Story && Story->IsHeld()))
+	if (!Body || !Body->IsActive() || bMenuOpen || bMenuWasOpen || (Story && Story->IsHeld()))
 	{
 		StandDown();
 		if (Body)
@@ -224,8 +239,8 @@ void APeakPlayerController::ReadGyroKeys()
 	uint32 Edges = Edge(EKeys::T, PadOptions) | Edge(EKeys::G, PadTouch);
 	if (!bPadConnected)
 	{
-		// Same places as on a Sony pad. View stands in for the touchpad, which these pads do not have.
-		Edges |= Edge(EKeys::Gamepad_Special_Right, PadOptions) | Edge(EKeys::Gamepad_Special_Left, PadTouch)
+		// Same places as on a Sony pad. There is no touchpad: the settings menu turns the gyro on and off.
+		Edges |= Edge(EKeys::Gamepad_Special_Right, PadOptions)
 			| Edge(EKeys::Gamepad_DPad_Down, PadDown);
 		StepGyroSensitivity(Edge(EKeys::Gamepad_DPad_Left, PadLeft) | Edge(EKeys::Gamepad_DPad_Right, PadRight));
 	}
@@ -252,6 +267,10 @@ void APeakPlayerController::ReadPhone(FPeakFrameInput& Input)
 
 void APeakPlayerController::PressGyroButtons(uint32 Edges)
 {
+	if (bMenuOpen)
+	{
+		return; // the same buttons work the menu
+	}
 	if (Edges & PadTouch)
 	{
 		bGyroOn = !bGyroOn;
@@ -277,6 +296,10 @@ void APeakPlayerController::PressGyroButtons(uint32 Edges)
 
 void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
 {
+	if (bMenuOpen)
+	{
+		return;
+	}
 	const float Step = ((Edges & PadRight) ? PeakInput::SensitivityStep : 0.0f) - ((Edges & PadLeft) ? PeakInput::SensitivityStep : 0.0f);
 	if (Step != 0.0f)
 	{
@@ -290,7 +313,7 @@ void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
 void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutch)
 {
 	// Fed even while the gyro is off, so that gravity and bias stay known.
-	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch);
+	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch && !bMenuOpen);
 	Input.Look += FVector2D(Turn.YawDeltaDeg, Turn.PitchDeltaDeg);
 	GyroLeanDeg = bGyroOn ? Turn.LeanTargetDeg : 0.0;
 }
@@ -316,6 +339,177 @@ void APeakPlayerController::UpdateHelp(double DeltaSeconds)
 		HelpSecondsLeft -= DeltaSeconds;
 		bHelpVisible = HelpSecondsLeft > 0.0;
 	}
+}
+
+TArray<FPeakMenuRow> APeakPlayerController::DescribeMenu() const
+{
+	const auto Times = [](float Value) { return FString::Printf(TEXT("%.2f"), Value); };
+	const auto OnOff = [](bool bOn) { return FString(bOn ? TEXT("On") : TEXT("Off")); };
+	TArray<FPeakMenuRow> Rows;
+	Rows.SetNum(PeakInput::RowCount);
+	Rows[PeakInput::RowMouse] = {TEXT("Mouse sensitivity"), Times(MouseSensitivity)};
+	Rows[PeakInput::RowAimScale] = {TEXT("Look speed while aiming"), FString::Printf(TEXT("%.0f %%"), AimSensitivityScale * 100.0f)};
+	Rows[PeakInput::RowGyroYaw] = {TEXT("Gyro, turning"), Times(GyroYawSensitivity)};
+	Rows[PeakInput::RowGyroPitch] = {TEXT("Gyro, up and down"), Times(GyroPitchSensitivity)};
+	Rows[PeakInput::RowGyroLean] = {TEXT("Gyro, leaning"), Times(GyroLeanSensitivity)};
+	Rows[PeakInput::RowStick] = {TEXT("Stick turning speed"), FString::Printf(TEXT("%.0f"), StickYawDegPerSec)};
+	Rows[PeakInput::RowGyroOn] = {TEXT("Gyro"), OnOff(bGyroOn)};
+	Rows[PeakInput::RowLeanMode] = {TEXT("Lean follows"), bGyroLeanRate ? TEXT("Rolling speed") : TEXT("Tilt")};
+	Rows[PeakInput::RowInvertPitch] = {TEXT("Invert gyro up and down"), OnOff(bInvertGyroPitch)};
+	Rows[PeakInput::RowInvertLean] = {TEXT("Invert gyro lean"), OnOff(bInvertGyroLean)};
+	Rows[PeakInput::RowRecentre] = {TEXT("Recentre the gyro"), FString()};
+	Rows[PeakInput::RowReset] = {TEXT("Reset all to default"), FString()};
+	Rows[PeakInput::RowResume] = {TEXT("Back to the game"), FString()};
+	Rows[PeakInput::RowQuit] = {TEXT("Quit"), FString()};
+	return Rows;
+}
+
+void APeakPlayerController::SetMenuOpen(bool bOpen)
+{
+	bMenuOpen = bOpen;
+	MenuRepeatSeconds = 0.0;
+	SetPause(bOpen);
+	if (!bOpen)
+	{
+		SaveConfig();
+	}
+}
+
+void APeakPlayerController::UpdateMenu(double DeltaSeconds)
+{
+	const auto Pressed = [this](std::initializer_list<FKey> Keys, uint32 Buttons)
+	{
+		for (const FKey& Key : Keys)
+		{
+			if (WasInputKeyJustPressed(Key))
+			{
+				return true;
+			}
+		}
+		return (PadPressed & Buttons) != 0;
+	};
+
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	const APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	// While the party or the end is on, Share skips or restarts instead.
+	const bool bShareTaken = Story && (Story->CanSkip() || Story->Act() == EPeakAct::End);
+	if (!bMenuOpen)
+	{
+		if (Pressed({EKeys::Escape, EKeys::Gamepad_Special_Left}, bShareTaken ? 0u : PadShare))
+		{
+			SetMenuOpen(true);
+		}
+		return;
+	}
+	if (Pressed({EKeys::Escape, EKeys::Gamepad_Special_Left, EKeys::Gamepad_FaceButton_Right}, PadShare | PadOptions | PadCircle))
+	{
+		SetMenuOpen(false);
+		return;
+	}
+
+	const int32 Down = (Pressed({EKeys::Down, EKeys::S, EKeys::MouseScrollDown, EKeys::Gamepad_DPad_Down}, PadDown) ? 1 : 0)
+		- (Pressed({EKeys::Up, EKeys::W, EKeys::MouseScrollUp, EKeys::Gamepad_DPad_Up}, PadUp) ? 1 : 0);
+	MenuRow = (MenuRow + Down + PeakInput::RowCount) % PeakInput::RowCount;
+	if (Pressed({EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, PadCross))
+	{
+		PressMenuRow();
+		return;
+	}
+
+	const auto Held = [this](const FKey& Arrow, const FKey& Letter, const FKey& PadKey, uint32 Button)
+	{
+		return IsInputKeyDown(Arrow) || IsInputKeyDown(Letter) || IsInputKeyDown(PadKey) || (Pad.Buttons & Button) != 0;
+	};
+	const int32 Direction = (Held(EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right, PadRight) ? 1 : 0)
+		- (Held(EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left, PadLeft) ? 1 : 0);
+	const bool bFresh = Pressed({EKeys::Left, EKeys::Right, EKeys::A, EKeys::D, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_DPad_Right}, PadLeft | PadRight);
+	MenuRepeatSeconds -= DeltaSeconds;
+	const bool bSlider = MenuRow <= PeakInput::RowStick; // a switch must not flicker while the key is held
+	if (Direction != 0 && (bFresh || (bSlider && MenuRepeatSeconds <= 0.0)))
+	{
+		MenuRepeatSeconds = bFresh ? PeakInput::MenuRepeatDelay : PeakInput::MenuRepeatInterval;
+		ChangeSetting(Direction);
+	}
+}
+
+void APeakPlayerController::ChangeSetting(int32 Direction)
+{
+	const auto Slide = [Direction](float& Value, float Step, float Lowest, float Highest)
+	{
+		Value = FMath::Clamp(FMath::GridSnap(Value + Step * static_cast<float>(Direction), Step), Lowest, Highest);
+	};
+	switch (MenuRow)
+	{
+	case PeakInput::RowMouse: Slide(MouseSensitivity, 0.05f, 0.05f, 10.0f); break;
+	case PeakInput::RowAimScale: Slide(AimSensitivityScale, 0.05f, 0.1f, 1.5f); break;
+	case PeakInput::RowGyroYaw: Slide(GyroYawSensitivity, 0.25f, PeakInput::MinSensitivity, PeakInput::MaxSensitivity); break;
+	case PeakInput::RowGyroPitch: Slide(GyroPitchSensitivity, 0.25f, PeakInput::MinSensitivity, PeakInput::MaxSensitivity); break;
+	case PeakInput::RowGyroLean: Slide(GyroLeanSensitivity, 0.05f, 0.25f, 4.0f); break;
+	case PeakInput::RowStick:
+		Slide(StickYawDegPerSec, 10.0f, 60.0f, 600.0f);
+		StickPitchDegPerSec = StickYawDegPerSec * (PeakDefaults::StickPitchDegPerSec / PeakDefaults::StickYawDegPerSec);
+		break;
+	case PeakInput::RowGyroOn:
+		bGyroOn = !bGyroOn;
+		GyroLeanDeg = 0.0;
+		Gyro.Recenter();
+		break;
+	case PeakInput::RowLeanMode:
+		bGyroLeanRate = !bGyroLeanRate;
+		Gyro.Recenter();
+		break;
+	case PeakInput::RowInvertPitch: bInvertGyroPitch = !bInvertGyroPitch; break;
+	case PeakInput::RowInvertLean:
+		bInvertGyroLean = !bInvertGyroLean;
+		Gyro.Recenter();
+		break;
+	default: break;
+	}
+	ApplyGyroSettings();
+}
+
+void APeakPlayerController::PressMenuRow()
+{
+	switch (MenuRow)
+	{
+	case PeakInput::RowRecentre:
+		Gyro.Recenter();
+		SetMenuOpen(false);
+		break;
+	case PeakInput::RowReset:
+		ResetSettings();
+		break;
+	case PeakInput::RowResume:
+		SetMenuOpen(false);
+		break;
+	case PeakInput::RowQuit:
+		SaveConfig();
+		ConsoleCommand(TEXT("quit"));
+		break;
+	default:
+		if (MenuRow > PeakInput::RowStick)
+		{
+			ChangeSetting(1);
+		}
+		break;
+	}
+}
+
+void APeakPlayerController::ResetSettings()
+{
+	MouseSensitivity = PeakDefaults::MouseSensitivity;
+	AimSensitivityScale = PeakDefaults::AimSensitivityScale;
+	StickYawDegPerSec = PeakDefaults::StickYawDegPerSec;
+	StickPitchDegPerSec = PeakDefaults::StickPitchDegPerSec;
+	GyroYawSensitivity = PeakDefaults::GyroYawSensitivity;
+	GyroPitchSensitivity = PeakDefaults::GyroPitchSensitivity;
+	GyroLeanSensitivity = PeakDefaults::GyroLeanSensitivity;
+	bGyroOn = true;
+	bGyroLeanRate = false;
+	bInvertGyroPitch = false;
+	bInvertGyroLean = false;
+	ApplyGyroSettings();
+	Gyro.Recenter();
 }
 
 void APeakPlayerController::Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime)
@@ -435,6 +629,8 @@ void APeakPlayerController::ApplyGyroSettings()
 	Gyro.Settings.YawSensitivity = GyroYawSensitivity;
 	Gyro.Settings.PitchSensitivity = GyroPitchSensitivity;
 	Gyro.Settings.LeanSensitivity = GyroLeanSensitivity;
+	Gyro.Settings.InvertPitch = bInvertGyroPitch;
+	Gyro.Settings.InvertLean = bInvertGyroLean;
 	Gyro.Settings.Mode = bGyroLeanRate ? LeanMode::Rate : LeanMode::Tilt;
 	Gyro.Settings.MaxLeanDeg = LeanPose::FullLeanDeg;
 }

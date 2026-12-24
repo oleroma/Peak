@@ -10,6 +10,25 @@
 
 class APeakCharacter;
 
+/** The settings a fresh game starts with, and what the settings menu goes back to. */
+namespace PeakDefaults
+{
+constexpr float MouseSensitivity = 1.0f;
+constexpr float AimSensitivityScale = 0.55f;
+constexpr float StickYawDegPerSec = 240.0f;
+constexpr float StickPitchDegPerSec = 160.0f;
+constexpr float GyroYawSensitivity = 3.0f;
+constexpr float GyroPitchSensitivity = 2.5f;
+constexpr float GyroLeanSensitivity = 1.25f;
+}
+
+/** One line of the settings menu. Lines without a value are pressed instead of changed. */
+struct FPeakMenuRow
+{
+	FString Label;
+	FString Value;
+};
+
 /** Where the motion comes from. Only one source drives at a time, or motion would count twice. */
 enum class EPeakGyroSource : uint8 { None, SonyPad, Phone };
 
@@ -56,21 +75,26 @@ public:
 	double GetGyroSensitivity() const { return Gyro.Settings.YawSensitivity; }
 	PeakCore::LeanMode GetLeanMode() const { return Gyro.Settings.Mode; }
 	bool IsHelpVisible() const { return bHelpVisible; }
+	bool IsMenuOpen() const { return bMenuOpen; }
+	int32 GetMenuRow() const { return MenuRow; }
+	TArray<FPeakMenuRow> DescribeMenu() const;
 
 	/** Multiplies the engine's mouse axis, which is 0.07 per count: 1 turns 0.07 degrees per count. */
-	UPROPERTY(Config) float MouseSensitivity = 1.0f;
+	UPROPERTY(Config) float MouseSensitivity = PeakDefaults::MouseSensitivity;
 	/** Look speed when fully aimed, for every device. Lean is never scaled. */
-	UPROPERTY(Config) float AimSensitivityScale = 0.55f;
-	UPROPERTY(Config) float StickYawDegPerSec = 240.0f;
-	UPROPERTY(Config) float StickPitchDegPerSec = 160.0f;
+	UPROPERTY(Config) float AimSensitivityScale = PeakDefaults::AimSensitivityScale;
+	UPROPERTY(Config) float StickYawDegPerSec = PeakDefaults::StickYawDegPerSec;
+	UPROPERTY(Config) float StickPitchDegPerSec = PeakDefaults::StickPitchDegPerSec;
 	UPROPERTY(Config) float StickDeadzone = 0.12f;
 	UPROPERTY(Config) float StickCurve = 1.8f;
 	UPROPERTY(Config) float KeyLeanDegPerSec = 110.0f;
-	UPROPERTY(Config) float GyroYawSensitivity = 3.0f;
-	UPROPERTY(Config) float GyroPitchSensitivity = 2.5f;
-	UPROPERTY(Config) float GyroLeanSensitivity = 1.25f;
+	UPROPERTY(Config) float GyroYawSensitivity = PeakDefaults::GyroYawSensitivity;
+	UPROPERTY(Config) float GyroPitchSensitivity = PeakDefaults::GyroPitchSensitivity;
+	UPROPERTY(Config) float GyroLeanSensitivity = PeakDefaults::GyroLeanSensitivity;
 	UPROPERTY(Config) bool bGyroOn = true;
 	UPROPERTY(Config) bool bGyroLeanRate = false;
+	UPROPERTY(Config) bool bInvertGyroPitch = false;
+	UPROPERTY(Config) bool bInvertGyroLean = false;
 	/** Listen for a phone or another DSU motion server, such as the GyroPhone companion. */
 	UPROPERTY(Config) bool bPhoneGyro = true;
 	/** The DSU server's numeric IP address. */
@@ -89,6 +113,12 @@ private:
 	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutch);
 	void AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const;
 	void UpdateHelp(double DeltaSeconds);
+	void SetMenuOpen(bool bOpen);
+	/** Opens, closes and works the settings menu. */
+	void UpdateMenu(double DeltaSeconds);
+	void ChangeSetting(int32 Direction);
+	void PressMenuRow();
+	void ResetSettings();
 	void Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime);
 	double UpdateLean(const FPeakFrameInput& Input, double DeltaSeconds);
 	bool UpdateTrigger(const FPeakFrameInput& Input);
@@ -107,6 +137,9 @@ private:
 	double GyroLeanDeg = 0.0;
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
 	double HelpSecondsLeft = 6.0; // gone before the first corner, where it would hide the guard
+	int32 MenuRow = 0;
+	double MenuRepeatSeconds = 0.0;    // until a held left or right changes the value again
+	bool bMenuOpen = false;
 	bool bPadConnected = false;
 	bool bHelpVisible = true;
 	bool bCrouchToggled = false;
