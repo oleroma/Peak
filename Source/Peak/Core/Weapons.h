@@ -126,7 +126,7 @@ inline Parts M4A1()
 		Oval(16.6, 18, -3.05, 2.95, 5.5, Polymer), Oval(22.4, 23.8, -3.05, 2.95, 5.5, Polymer),
 		Rod(28.4, 46.2, 0, 1.7, Black), Rod(46.2, 50.5, 0, 2.2, Black),                    // barrel, flash hider
 		Box(29.6, 33.4, -1.3, 1.5, 1.8, Black), Bar(29.4, 1.2, 31, 5.4, .7, 1.1, Black), Bar(33, 1.2, 31.2, 5.4, .7, 1.1, Black),
-		Box(30.4, 31.6, 4.8, 7, .3, Black, .75), Box(30.4, 31.6, 4.8, 7, .3, Black, -.75), Box(30.9, 31.1, 4.8, 6.6, .22, Grey),
+		Box(30.4, 31.6, 4.8, 7, .3, Black, .75), Box(30.4, 31.6, 4.8, 7, .3, Black, -.75), Box(30.9, 31.1, 4.8, 6.6, .22, Grey), Rod(30.78, 30.9, 6.44, .24, Paint),
 		Box(-7.6, -4, 2.8, 4, 2.2, Black), Box(-6.1, -5.5, 4, 6, .9, Black),               // rear sight
 		Rod(-27.5, -9, .1, 2.9, Black),                                                    // buffer tube
 		Oval(-33.3, -16, -2, 2.1, 3.7, Polymer), Bar(-32.4, -7.4, -17.6, -1.6, 3.2, 2.6, Polymer), Box(-33.3, -31.7, -10.6, 1.6, 3.6, Polymer),
@@ -150,7 +150,7 @@ inline Parts AKM()
 		Rod(33, 54.5, 0, 1.55, Black), Rod(34, 53.5, -1.4, .5, Grey),                      // barrel, cleaning rod
 		Rod(54.2, 57, 0, 2.2, Black),                                                      // muzzle brake
 		Box(48.8, 52.6, -1.7, 1.2, 1.7, Black), Bar(50, 1, 50.5, 4.8, 1.9, 1.2, Black),    // front sight
-		Box(49.9, 51.1, 4.2, 7, .3, Black, .8), Box(49.9, 51.1, 4.2, 7, .3, Black, -.8), Box(50.4, 50.6, 4.6, 6, .24, Grey),
+		Box(49.9, 51.1, 4.2, 7, .3, Black, .8), Box(49.9, 51.1, 4.2, 7, .3, Black, -.8), Box(50.4, 50.6, 4.6, 6, .24, Grey), Rod(50.28, 50.4, 5.84, .3, Paint),
 		Bar(-9.6, -1.9, -30.5, -4.2, 3.9, 3.3, Wood), Bar(-10.5, -2.9, -30.5, -9.3, 3.9, 3.3, Wood), Box(-30.6, -20, -7.8, -4, 3.2, Wood),
 		Box(-31, -30.4, -11.6, -2.2, 3.5, Grey),                                           // butt plate
 		Bar(-6.2, -4, -9.7, -12.6, 3.3, 2.7, Polymer), Bar(-1.2, -4, -.5, -6.6, .5, .7, Grey),
@@ -169,7 +169,7 @@ inline Parts MP5A3()
 		Rod(11.5, 28.6, 2.7, 2, Black), Bar(21.8, 2.7, 23.4, 3.3, .8, 2.4, Black, -1.8),   // cocking tube and handle
 		Oval(14, 27, -3.4, 1.9, 4.9, Polymer),                                             // handguard
 		Rod(27, 33, 0, 1.5, Black), Rod(30, 31, 0, 2.1, Black),                            // barrel, lugs
-		Box(26.8, 28.8, -1.2, 4, 1.8, Black), Box(27.7, 27.9, 4, 5.5, .22, Grey),          // front sight
+		Box(26.8, 28.8, -1.2, 4, 1.8, Black), Box(27.7, 27.9, 4, 5.5, .22, Grey), Rod(27.58, 27.7, 5.39, .22, Paint), // front sight
 		Box(-8.6, -3.8, 2, 3.4, 2.4, Black), Box(-7.4, -5, 3.4, 4.9, 1.5, Black),          // rear sight
 		Box(-12, 3.6, -4.9, -1.8, 3.4, Polymer), Box(3.4, 9.6, -4.4, -1.8, 2.8, Black),    // trigger group, magazine well
 		Bar(-6, -4.4, -9, -12.6, 3.6, 3, Polymer), Bar(-1, -4.6, -.3, -7, .5, .8, Grey),

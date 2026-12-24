@@ -120,7 +120,7 @@ void APeakCharacter::BeginPlay()
 		{FLinearColor(0.75f, 0.75f, 0.68f), 0.6f, 0.0f}};
 	for (const FFinish& Finish : Finishes)
 	{
-		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, TEXT("M_Body"), Finish.Color);
+		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, WeaponFinishes.Num() == 4 ? TEXT("M_Glow") : TEXT("M_Body"), Finish.Color); // sight paint glows, or it is lost at night
 		if (Material)
 		{
 			Material->SetScalarParameterValue(TEXT("Roughness"), Finish.Roughness);
