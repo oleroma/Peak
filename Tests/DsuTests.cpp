@@ -300,8 +300,49 @@ static void TestGyroPhonePackets()
 	EXPECT(turn.TimeUs - still.TimeUs == 1053);
 }
 
+/** Bit and byte places from the protocol's description, with a button on the phone for each. */
+static void TestPhonePad()
+{
+	const auto pad = [](auto&& change)
+	{
+		Bytes b = MakeData(1, 1000);
+		b[40] = b[41] = b[42] = b[43] = 128;
+		change(b);
+		Reseal(b);
+		return Parsed(b).Pad;
+	};
+	EXPECT(!IsPadTouched(pad([](Bytes&) {})));
+	EXPECT(!IsPadTouched(pad([](Bytes& b) { b[40] = b[41] = b[42] = b[43] = 0; }))); // a server without sticks
+	const uint32_t first[8] = {PadLeft, PadDown, PadRight, PadUp, PadOptions, PadR3, PadL3, PadShare};
+	const uint32_t second[8] = {PadSquare, PadCross, PadCircle, PadTriangle, PadR1, PadL1, PadR2, PadL2};
+	for (int i = 0; i < 8; ++i)
+	{
+		const uint8_t mask = static_cast<uint8_t>(0x80 >> i);
+		EXPECT(pad([&](Bytes& b) { b[36] = mask; }).Buttons == first[i]);
+		EXPECT(pad([&](Bytes& b) { b[37] = mask; }).Buttons == second[i]);
+	}
+	EXPECT(pad([](Bytes& b) { b[39] = 1; }).Buttons == PadTouch);
+	const PadState sticks = pad([](Bytes& b) { b[40] = 255; b[41] = 255; b[42] = 0; b[43] = 0; });
+	EXPECT(sticks.LeftX == 1 && sticks.LeftY == 1 && sticks.RightX == -1 && sticks.RightY == -1);
+	EXPECT(IsPadTouched(sticks) && !SamePadInput(sticks, PadState()));
+	const PadState analog = pad([](Bytes& b) { b[54] = 255; b[55] = 51; });
+	EXPECT(analog.RightTrigger == 1);
+	EXPECT_NEAR(analog.LeftTrigger, 0.2, 1e-9);
+	EXPECT(pad([](Bytes& b) { b[37] = 0x02; }).RightTrigger == 1); // only the button
+	EXPECT(pad([](Bytes& b) { b[37] = 0x02; b[54] = 102; }).RightTrigger < 0.5);
+
+	// A press between two motion timestamps is no motion, but still a press.
+	DsuMotion motion;
+	MotionSample sample;
+	const DsuPacket p = Parsed(MakeData(1, 1000));
+	EXPECT(!motion.Follows(p));
+	EXPECT(motion.Feed(p, 0.0, sample));
+	EXPECT(!motion.Feed(p, 0.001, sample) && motion.Follows(p));
+}
+
 int main()
 {
+	TestPhonePad();
 	TestGyroPhonePackets();
 	TestChecksum();
 	TestRequests();

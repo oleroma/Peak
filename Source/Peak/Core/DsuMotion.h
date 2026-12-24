@@ -15,7 +15,7 @@
 #include <cstdint>
 #include <cstring>
 
-#include "GyroAim.h"
+#include "PadReports.h"
 
 namespace PeakCore
 {
@@ -132,7 +132,49 @@ struct DsuPacket
 	bool Connected = false;
 	Vec3 GyroDegPerSec; // in the frame of GyroAim.h
 	Vec3 AccelG{0, 1, 0};
+	PadState Pad; // buttons, sticks and triggers only
 };
+
+/** The buttons, sticks and triggers of a data packet. The letters in the protocol stand where Nintendo has them. */
+inline PadState ReadDsuPad(const uint8_t* data)
+{
+	static constexpr PadButton First[8] = {PadShare, PadL3, PadR3, PadOptions, PadUp, PadRight, PadDown, PadLeft};
+	static constexpr PadButton Second[8] = {PadL2, PadR2, PadL1, PadR1, PadTriangle, PadCircle, PadCross, PadSquare};
+	PadState pad;
+	for (size_t bit = 0; bit < 8; ++bit)
+	{
+		pad.Buttons |= (data[36] >> bit) & 1 ? First[bit] : 0u;
+		pad.Buttons |= (data[37] >> bit) & 1 ? Second[bit] : 0u;
+	}
+	pad.Buttons |= data[39] ? PadTouch : 0u;
+	if (data[40] | data[41] | data[42] | data[43]) // all zero comes from motion servers that leave the sticks out
+	{
+		const auto stick = [](uint8_t v) { return v == 128 ? 0.0 : Clamp((v - 127.5) / 127.5, -1.0, 1.0); };
+		pad.LeftX = stick(data[40]);
+		pad.LeftY = stick(data[41]);
+		pad.RightX = stick(data[42]);
+		pad.RightY = stick(data[43]);
+	}
+	// A server without analog triggers only sets the button.
+	const auto trigger = [](uint8_t v, bool pressed) { return v == 0 && pressed ? 1.0 : v / 255.0; };
+	pad.RightTrigger = trigger(data[54], (pad.Buttons & PadR2) != 0);
+	pad.LeftTrigger = trigger(data[55], (pad.Buttons & PadL2) != 0);
+	return pad;
+}
+
+inline bool SamePadInput(const PadState& a, const PadState& b)
+{
+	return a.Buttons == b.Buttons && a.LeftX == b.LeftX && a.LeftY == b.LeftY && a.RightX == b.RightX && a.RightY == b.RightY
+		&& a.LeftTrigger == b.LeftTrigger && a.RightTrigger == b.RightTrigger;
+}
+
+/** Something is pressed or clearly moved, so somebody plays with it. */
+inline bool IsPadTouched(const PadState& p)
+{
+	constexpr double moved = 0.25;
+	return p.Buttons != 0 || p.LeftTrigger > moved || p.RightTrigger > moved || std::hypot(p.LeftX, p.LeftY) > moved
+		|| std::hypot(p.RightX, p.RightY) > moved;
+}
 
 inline bool ParseDsuData(const uint8_t* data, size_t size, DsuPacket& out)
 {
@@ -157,6 +199,7 @@ inline bool ParseDsuData(const uint8_t* data, size_t size, DsuPacket& out)
 	out.TimeUs = static_cast<uint64_t>(DsuRead32(data + 68)) | (static_cast<uint64_t>(DsuRead32(data + 72)) << 32);
 	out.AccelG = {-motion[0], -motion[1], -motion[2]};
 	out.GyroDegPerSec = {motion[3], -motion[4], -motion[5]};
+	out.Pad = ReadDsuPad(data);
 	return true;
 }
 
@@ -239,6 +282,9 @@ public:
 		LastSeconds = nowSeconds;
 		return true;
 	}
+
+	/** Whether the packet is from the controller being followed. Its buttons count even when its motion is old news. */
+	bool Follows(const DsuPacket& p) const { return p.Connected && p.Slot == Active; }
 
 private:
 	std::array<DsuStream, DsuSlots> Streams;

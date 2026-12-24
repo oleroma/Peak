@@ -70,6 +70,8 @@ public:
 	bool IsPadConnected() const { return bPadConnected; }
 	FString GetPadName() const { return PadReader ? PadReader->GetDeviceName() : FString(); }
 	EPeakGyroSource GetGyroSource() const { return GyroSource; }
+	/** The phone sends the buttons and sticks too, so no other controller is needed. */
+	bool IsPhonePad() const { return bPhonePad; }
 	bool IsPhoneServerFound() const { return PhoneClient && PhoneClient->IsServerFound(); }
 	bool IsGyroOn() const { return bGyroOn; }
 	double GetGyroSensitivity() const { return Gyro.Settings.YawSensitivity; }
@@ -104,6 +106,9 @@ public:
 private:
 	void UpdateGyroSource();
 	void ReadMouseAndKeyboard(FPeakFrameInput& Input) const;
+	void CollectPadSamples();
+	/** A pad with the Sony layout, real or on the phone. */
+	bool HasSonyLayout() const { return bPadConnected || bPhonePad; }
 	void ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds);
 	void ReadOtherPad(FPeakFrameInput& Input, double DeltaSeconds) const;
 	void ReadGyroKeys();
@@ -130,6 +135,7 @@ private:
 	TArray<FPadSample> PadSamples;
 	TUniquePtr<FPeakDsuClient> PhoneClient;
 	TArray<PeakCore::MotionSample> PhoneSamples;
+	TArray<PeakCore::PadState> PhonePads;
 	EPeakGyroSource GyroSource = EPeakGyroSource::None;
 	PeakCore::PadState Pad;            // the newest report, kept while no new one arrives
 	PeakCore::GyroAim Gyro;
@@ -141,6 +147,7 @@ private:
 	double MenuRepeatSeconds = 0.0;    // until a held left or right changes the value again
 	bool bMenuOpen = false;
 	bool bPadConnected = false;
+	bool bPhonePad = false;
 	bool bHelpVisible = true;
 	bool bCrouchToggled = false;
 	bool bSprintLatched = false;

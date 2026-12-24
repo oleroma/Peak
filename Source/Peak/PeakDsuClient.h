@@ -11,7 +11,7 @@ class FSocket;
 class ISocketSubsystem;
 
 /**
- * Receives motion from a DSU server, such as the GyroPhone companion, on its own thread. The phone sends
+ * Receives motion and buttons from a DSU server, such as the GyroPhone companion, on its own thread. The phone sends
  * up to 950 samples a second, and every one of them reaches the aim. Without a server it costs three
  * small packets a second.
  */
@@ -29,12 +29,15 @@ public:
 
 	/** Moves out every sample since the last call, oldest first. */
 	void Drain(TArray<PeakCore::MotionSample>& Out);
+	/** Moves out every change of the phone's buttons, sticks and triggers since the last call, oldest first. */
+	void DrainPad(TArray<PeakCore::PadState>& Out);
 
 	virtual uint32 Run() override;
 	virtual void Stop() override { bStopping = true; }
 
 private:
 	void Push(const PeakCore::MotionSample& Sample);
+	void PushPad(const PeakCore::PadState& State);
 
 	const FString Host;
 	const int32 Port;
@@ -46,4 +49,5 @@ private:
 	std::atomic<double> LastReply{-1.0e9};
 	FCriticalSection Lock;
 	TArray<PeakCore::MotionSample> Samples;
+	TArray<PeakCore::PadState> Pads;
 };
