@@ -2,11 +2,13 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Core/EdgeCover.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "PeakAssets.h"
 #include "PeakProps.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
@@ -20,8 +22,10 @@ constexpr int32 Kinds = static_cast<int32>(Surface::Count);
 constexpr int32 Moments = static_cast<int32>(Moment::Count);
 static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
 static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds % Moments); }
-/** The second half of the meshes holds the boxes of furniture, cars and rubble: solid, but drawn by APeakProps. */
-static bool IsDressed(int32 Mesh) { return Mesh >= Kinds * Moments; }
+constexpr int32 PerLayer = Kinds * Moments;
+/** Every surface has three meshes: its usual finish, another one such as floorboards, and the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps. */
+constexpr int32 OtherFinish = PerLayer, Dressed = PerLayer * 2, AllMeshes = PerLayer * 3;
+static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr float LampBrightness = 30.0f; // as bright on the floor as 80 candela
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 }
@@ -41,10 +45,11 @@ APeakCity::APeakCity()
 	CedarRoot->SetMobility(EComponentMobility::Movable);
 	static const TCHAR* const Prefixes[] = {TEXT(""), TEXT("Before"), TEXT("After")};
 	static_assert(UE_ARRAY_COUNT(Prefixes) == static_cast<int32>(Moment::Count), "one prefix per moment");
-	for (int32 Index = 0; Index < PeakCityMeshes::Kinds * PeakCityMeshes::Moments * 2; ++Index)
+	static const TCHAR* const Layers[] = {TEXT(""), TEXT("Other"), TEXT("Dressed")};
+	for (int32 Index = 0; Index < PeakCityMeshes::AllMeshes; ++Index)
 	{
 		const bool bCedar = PeakCityMeshes::MomentOf(Index) == Moment::Before;
-		const FString Name = FString(PeakCityMeshes::IsDressed(Index) ? TEXT("Dressed") : TEXT("")) + Prefixes[Index / PeakCityMeshes::Kinds % PeakCityMeshes::Moments] + Names[Index % PeakCityMeshes::Kinds];
+		const FString Name = FString(Layers[Index / PeakCityMeshes::PerLayer]) + Prefixes[Index / PeakCityMeshes::Kinds % PeakCityMeshes::Moments] + Names[Index % PeakCityMeshes::Kinds];
 		UInstancedStaticMeshComponent* Mesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(*Name);
 		Mesh->SetupAttachment(bCedar ? CedarRoot.Get() : RootComponent.Get());
 		// Panes are removed one by one when they break and faulty lamps switch, everything else never changes.
@@ -84,8 +89,20 @@ void APeakCity::Build()
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.135f, 0.1f, 0.07f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
+	// The real material for each, by its name in Assets/manifest/surfaces.json, with its usual finish and with the other one.
+	static const TCHAR* const Real[] = {
+		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Plaster"), nullptr, TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), nullptr, TEXT("Fabric"), TEXT("White"), nullptr, nullptr,
+		TEXT("FloorTiles"), TEXT("OfficeCarpet"), TEXT("Carpet")};
+	static const TCHAR* const RealOther[] = {
+		TEXT("Concrete"), TEXT("OfficeCarpet"), TEXT("FloorTiles"), nullptr, TEXT("Steel"), TEXT("BlackPlastic"), TEXT("WoodFloor"), TEXT("Wool"), nullptr, TEXT("Carpet"), TEXT("White"), nullptr, nullptr,
+		TEXT("FloorTiles"), TEXT("OfficeCarpet"), TEXT("Carpet")};
+	static_assert(UE_ARRAY_COUNT(Real) == static_cast<int32>(Surface::Count) && UE_ARRAY_COUNT(RealOther) == static_cast<int32>(Surface::Count), "one per surface");
+
 	TArray<TArray<FTransform>> Instances;
+	TArray<TArray<float>> Edges; // six numbers per instance for the real materials
+	const EdgeCover Cover(City->Blocks);
 	Instances.SetNum(Surfaces.Num());
+	Edges.SetNum(Surfaces.Num());
 	CedarRoot->SetWorldLocation(Peak::ToUnreal(City->Places.CedarPivot));
 	FActorSpawnParameters Params;
 	Params.ObjectFlags |= RF_Transient;
@@ -96,8 +113,12 @@ void APeakCity::Build()
 	{
 		FTransform Transform = Peak::ToUnreal(B.Box);
 		Transform.SetScale3D(Peak::ToUnreal(B.Half) / 50.0); // the engine cube is 100 wide
-		const int32 Layer = bModels && B.Prop >= 0 ? PeakCityMeshes::Kinds * PeakCityMeshes::Moments : 0;
-		Instances[Layer + static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material)].Add(Transform);
+		const int32 Layer = bModels && B.Prop >= 0 ? PeakCityMeshes::Dressed : HasOtherFinish(B) ? PeakCityMeshes::OtherFinish : 0;
+		const int32 Mesh = Layer + static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material);
+		Instances[Mesh].Add(Transform);
+		const EdgeData Edge = Cover.Look(B);
+		Edges[Mesh].Append({static_cast<float>(Edge.Open), static_cast<float>(Edge.Corners[0]), static_cast<float>(Edge.Corners[1]),
+			static_cast<float>(Edge.Centre.x), static_cast<float>(Edge.Centre.y), static_cast<float>(Edge.Centre.z)});
 	}
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
@@ -117,6 +138,17 @@ void APeakCity::Build()
 			Surfaces[Index]->SetMaterial(0, Material);
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
+		const TCHAR* RealName = PeakCityMeshes::IsDressed(Index) ? nullptr : (Index < PeakCityMeshes::OtherFinish ? Real : RealOther)[Index % PeakCityMeshes::Kinds];
+		if (UMaterialInterface* RealMaterial = RealName ? PeakAssets::Surface(FString(TEXT("Surfaces/")) + RealName) : nullptr)
+		{
+			Surfaces[Index]->SetMaterial(0, RealMaterial);
+			Surfaces[Index]->SetNumCustomDataFloats(6);
+			for (int32 Item = 0; Item < Instances[Index].Num(); ++Item)
+			{
+				Surfaces[Index]->SetCustomData(Item, MakeArrayView(&Edges[Index][Item * 6], 6), false);
+			}
+			Surfaces[Index]->MarkRenderStateDirty();
+		}
 	}
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{

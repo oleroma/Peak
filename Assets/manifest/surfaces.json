@@ -1,0 +1,1395 @@
+[
+ {
+  "id": "Surfaces/Concrete",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 300,
+  "max_texture": 2048,
+  "title": "Concrete wall 008",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/concrete_wall_008/concrete_wall_008_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_008/concrete_wall_008_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.95,
+    0.96,
+    1.08
+   ],
+   "WearColor": [
+    0.42,
+    0.4,
+    0.37
+   ],
+   "WearCm": 1.6,
+   "Wear": 0.7,
+   "EdgeCm": 0.6,
+   "Blotches": 0.3
+  },
+  "files": [
+   {
+    "path": "Surfaces/concrete_wall_008/concrete_wall_008_diff_2k.jpg",
+    "sha256": "a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846",
+    "bytes": 2666189,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete/aec5170acc4bcfe672a09f5103e2bb5f016db73d/concrete_wall_008/2k/concrete_wall_008_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg",
+    "sha256": "58ce9b818772d37fe16e1154ea0278f3ab423ed34073357e786ef44f9ceef052",
+    "bytes": 2342650,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete/aec5170acc4bcfe672a09f5103e2bb5f016db73d/concrete_wall_008/2k/concrete_wall_008_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_008/concrete_wall_008_arm_2k.jpg",
+    "sha256": "98e5e8f447e2ce92bb0349cb0c8265ca0b67c6fe6f6a1be31c4be8e986aa47c7",
+    "bytes": 2585631,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete/aec5170acc4bcfe672a09f5103e2bb5f016db73d/concrete_wall_008/2k/concrete_wall_008_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/DarkConcrete",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 2048,
+  "title": "Concrete floor worn 001",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+    "normal": "Surfaces/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_floor_worn_001/concrete_floor_worn_001_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.72,
+    0.7,
+    0.67
+   ],
+   "WearColor": [
+    0.3,
+    0.29,
+    0.27
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.6,
+   "EdgeCm": 0.5,
+   "Blotches": 0.3
+  },
+  "files": [
+   {
+    "path": "Surfaces/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg",
+    "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4",
+    "bytes": 482906,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete/aec5170acc4bcfe672a09f5103e2bb5f016db73d/concrete_floor_worn_001/2k/concrete_floor_worn_001_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_2k.jpg",
+    "sha256": "3b782137e34d63fd59b2e92b4e27b2ee4d082caf9dd23f00dc7ab4da5513daef",
+    "bytes": 870609,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete/aec5170acc4bcfe672a09f5103e2bb5f016db73d/concrete_floor_worn_001/2k/concrete_floor_worn_001_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_worn_001/concrete_floor_worn_001_arm_2k.jpg",
+    "sha256": "f239a75b8b816ceb85058933b6115e0fcd92e4709e9210e2b4f834f47d9fa7c6",
+    "bytes": 649883,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete/aec5170acc4bcfe672a09f5103e2bb5f016db73d/concrete_floor_worn_001/2k/concrete_floor_worn_001_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Plaster",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 2048,
+  "title": "Painted plaster wall",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg",
+    "normal": "Surfaces/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg",
+    "orm": "Surfaces/painted_plaster_wall/painted_plaster_wall_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.98,
+    0.99,
+    0.88
+   ],
+   "WearColor": [
+    0.72,
+    0.7,
+    0.66
+   ],
+   "WearCm": 1.0,
+   "Wear": 0.5,
+   "EdgeCm": 0.35,
+   "Blotches": 0.12,
+   "Vary": 0.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg",
+    "sha256": "6fd812ed8dd5be1873c29aeef38ce9bf1fb30a22c6d4b3a12db725e98c26a1be",
+    "bytes": 3132937,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_plaster_wall/2k/painted_plaster_wall_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg",
+    "sha256": "2d601a46ed5ce2af866741c53cafa3cba472620c272e633b6484d4de16a80eb1",
+    "bytes": 4048392,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_plaster_wall/2k/painted_plaster_wall_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/painted_plaster_wall/painted_plaster_wall_arm_2k.jpg",
+    "sha256": "8d6a2e391e87130aabb1dc6fea23e6ebcc80aca6559a0aa82e57b75729055be5",
+    "bytes": 2159906,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_plaster_wall/2k/painted_plaster_wall_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintedConcrete",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Painted concrete 02",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/painted_concrete_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/painted_concrete_02/painted_concrete_02_diff_1k.jpg",
+    "normal": "Surfaces/painted_concrete_02/painted_concrete_02_nor_gl_1k.jpg",
+    "orm": "Surfaces/painted_concrete_02/painted_concrete_02_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.5,
+    1.7,
+    1.75
+   ],
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 1.6,
+   "Wear": 0.8,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "Surfaces/painted_concrete_02/painted_concrete_02_diff_1k.jpg",
+    "sha256": "0f033e1befb147e75140b9af8ce48eaf07cb5d3650c5efe669704aae17c34f18",
+    "bytes": 464745,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_concrete_02/1k/painted_concrete_02_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/painted_concrete_02/painted_concrete_02_nor_gl_1k.jpg",
+    "sha256": "2125b30b6f99b454056d8419dd7eb5956ae555c3f79b18becfc8ea9f657fffb5",
+    "bytes": 714481,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_concrete_02/1k/painted_concrete_02_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/painted_concrete_02/painted_concrete_02_arm_1k.jpg",
+    "sha256": "89a9c4b23d7a5ce3414a879ef8a634de7c01b73addf8b8f8c1d8aba7ca923ad9",
+    "bytes": 669079,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_concrete_02/1k/painted_concrete_02_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WornPlaster",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "White plaster 02",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/white_plaster_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_1k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.1,
+    1.08,
+    1.05
+   ],
+   "WearColor": [
+    0.6,
+    0.57,
+    0.52
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "Dirt": 0.8,
+   "Blotches": 0.3
+  },
+  "files": [
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_1k.jpg",
+    "sha256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+    "bytes": 527219,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/white_plaster_02/1k/white_plaster_02_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+    "sha256": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+    "bytes": 652310,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/white_plaster_02/1k/white_plaster_02_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_1k.jpg",
+    "sha256": "2bb1115821715dfd8bbd1c5a294a5bb43b97d5c46b1aa8aa8f744bcaf5eeeb10",
+    "bytes": 191017,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/white_plaster_02/1k/white_plaster_02_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/ScorchedPlaster",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "White plaster 02",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/white_plaster_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_1k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.16,
+    0.14,
+    0.12
+   ],
+   "WearColor": [
+    0.4,
+    0.37,
+    0.33
+   ],
+   "WearCm": 3.0,
+   "Wear": 0.7,
+   "Dirt": 1.0,
+   "DirtCm": 40.0,
+   "DirtColor": [
+    0.012,
+    0.011,
+    0.01
+   ],
+   "Blotches": 1.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_1k.jpg",
+    "sha256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+    "bytes": 527219,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/white_plaster_02/1k/white_plaster_02_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+    "sha256": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+    "bytes": 652310,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/white_plaster_02/1k/white_plaster_02_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_1k.jpg",
+    "sha256": "2bb1115821715dfd8bbd1c5a294a5bb43b97d5c46b1aa8aa8f744bcaf5eeeb10",
+    "bytes": 191017,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/white_plaster_02/1k/white_plaster_02_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Wallpaper",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 90,
+  "max_texture": 1024,
+  "title": "Carpet016",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Carpet016",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Carpet016/Carpet016_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Carpet016/Carpet016_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Carpet016_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.62,
+    0.66,
+    0.68
+   ],
+   "WearColor": [
+    0.6,
+    0.57,
+    0.5
+   ],
+   "WearCm": 0.8,
+   "Wear": 0.4,
+   "EdgeCm": 0.25,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "NormalStrength": 0.5
+  },
+  "files": [
+   {
+    "path": "Surfaces/Carpet016/Carpet016_1K-JPG_Color.jpg",
+    "sha256": "c6fca66d1d570d27a921d7cb35b1963e83844e2b8ceec70f0193db5e99e04123",
+    "bytes": 1207660,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-carpet/3b19ea9f7dce47798e5509607966ee95d531f368/Carpet016/1K-JPG/Carpet016_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Carpet016/Carpet016_1K-JPG_NormalGL.jpg",
+    "sha256": "2820cad2593d1e1b58ce1fa38cb53e24be05bf935b40393c379be828a35755ea",
+    "bytes": 2179963,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-carpet/3b19ea9f7dce47798e5509607966ee95d531f368/Carpet016/1K-JPG/Carpet016_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Carpet016_ORM.jpg",
+    "sha256": "92445822bf2265f33170aa9885dbbe1afd7545935f3936e7a14821ede9376dbd",
+    "bytes": 170520
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Wood",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 2048,
+  "title": "Walnut veneer",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/walnut_veneer",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/walnut_veneer/walnut_veneer_diff_2k.jpg",
+    "normal": "Surfaces/walnut_veneer/walnut_veneer_nor_gl_2k.jpg",
+    "orm": "Surfaces/walnut_veneer/walnut_veneer_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Grain": 2.0,
+   "Tint": [
+    0.62,
+    0.56,
+    0.52
+   ],
+   "WearColor": [
+    0.36,
+    0.24,
+    0.14
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.5,
+   "EdgeCm": 0.25,
+   "Vary": 0.09,
+   "Dirt": 0.35,
+   "DirtCm": 3.0,
+   "Roughness": 1.0,
+   "PlainRoughness": 0.55
+  },
+  "files": [
+   {
+    "path": "Surfaces/walnut_veneer/walnut_veneer_diff_2k.jpg",
+    "sha256": "66c73defcc62ac090cb838e8455b8c1febbfea29a15c8f40a5e2d398b2ba4733",
+    "bytes": 2060618,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/walnut_veneer/2k/walnut_veneer_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/walnut_veneer/walnut_veneer_nor_gl_2k.jpg",
+    "sha256": "544d3feffd325a0f6f7db5dc94ae99820349bb3d53ce3651e4647d5e66336cba",
+    "bytes": 1891517,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/walnut_veneer/2k/walnut_veneer_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/walnut_veneer/walnut_veneer_arm_2k.jpg",
+    "sha256": "5aa3c05629a8f7172080352608008f2235664fcdc6ee17592c66de8885aa0431",
+    "bytes": 2825925,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/walnut_veneer/2k/walnut_veneer_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WoodFloor",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 180,
+  "max_texture": 2048,
+  "title": "Wood floor",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/wood_floor",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/wood_floor/wood_floor_diff_2k.jpg",
+    "normal": "Surfaces/wood_floor/wood_floor_nor_gl_2k.jpg",
+    "orm": "Surfaces/wood_floor/wood_floor_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Grain": 2.0,
+   "Tint": [
+    0.8,
+    0.78,
+    0.76
+   ],
+   "WearColor": [
+    0.4,
+    0.3,
+    0.2
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.4,
+   "EdgeCm": 0.15,
+   "Dust": 0.35,
+   "PlainRoughness": 0.55
+  },
+  "files": [
+   {
+    "path": "Surfaces/wood_floor/wood_floor_diff_2k.jpg",
+    "sha256": "7c3ff1164c8dd0758ef2c048e9a266d28174120de01052ec40e6ca486177345c",
+    "bytes": 2983667,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/wood_floor/2k/wood_floor_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/wood_floor/wood_floor_nor_gl_2k.jpg",
+    "sha256": "eff2e4db46bab930dc05997faf5085157eec4fd652cdfc6cd01fa11edd56ef10",
+    "bytes": 1863576,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/wood_floor/2k/wood_floor_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/wood_floor/wood_floor_arm_2k.jpg",
+    "sha256": "dc024a5c535c2c513d91d9d0e541f9c4d249b9a4110f3819d60c29631bc98145",
+    "bytes": 1928292,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/wood_floor/2k/wood_floor_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Carpet",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 100,
+  "max_texture": 1024,
+  "title": "Carpet012",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Carpet012",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Carpet012/Carpet012_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Carpet012/Carpet012_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Carpet012_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.1,
+    0.62,
+    0.42
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Dirt": 0.4,
+   "Dust": 0.18,
+   "PlainRoughness": 1.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/Carpet012/Carpet012_1K-JPG_Color.jpg",
+    "sha256": "3c4af04d67ad6803be57c82ba4ee2939c24b437dae903061ec3dd1082d0563c5",
+    "bytes": 1765438,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-carpet/3b19ea9f7dce47798e5509607966ee95d531f368/Carpet012/1K-JPG/Carpet012_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Carpet012/Carpet012_1K-JPG_NormalGL.jpg",
+    "sha256": "a4be6281a932a071ec0388d024119cacefdb64c9f1dae898b5e4331652e4b9d8",
+    "bytes": 2648306,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-carpet/3b19ea9f7dce47798e5509607966ee95d531f368/Carpet012/1K-JPG/Carpet012_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Carpet012_ORM.jpg",
+    "sha256": "18d94629c19d8cac5f05b8572465bdab04add1ac131f9efeafb3785420211b54",
+    "bytes": 401124
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/OfficeCarpet",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 80,
+  "max_texture": 1024,
+  "title": "Carpet012",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Carpet012",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Carpet012/Carpet012_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Carpet012/Carpet012_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Carpet012_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.75,
+    0.68,
+    0.5
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Dirt": 0.4,
+   "Dust": 0.18,
+   "PlainRoughness": 1.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/Carpet012/Carpet012_1K-JPG_Color.jpg",
+    "sha256": "3c4af04d67ad6803be57c82ba4ee2939c24b437dae903061ec3dd1082d0563c5",
+    "bytes": 1765438,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-carpet/3b19ea9f7dce47798e5509607966ee95d531f368/Carpet012/1K-JPG/Carpet012_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Carpet012/Carpet012_1K-JPG_NormalGL.jpg",
+    "sha256": "a4be6281a932a071ec0388d024119cacefdb64c9f1dae898b5e4331652e4b9d8",
+    "bytes": 2648306,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-carpet/3b19ea9f7dce47798e5509607966ee95d531f368/Carpet012/1K-JPG/Carpet012_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Carpet012_ORM.jpg",
+    "sha256": "18d94629c19d8cac5f05b8572465bdab04add1ac131f9efeafb3785420211b54",
+    "bytes": 401124
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/KitchenTiles",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 95,
+  "max_texture": 1024,
+  "title": "Long white tiles",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/long_white_tiles",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/long_white_tiles/long_white_tiles_diff_1k.jpg",
+    "normal": "Surfaces/long_white_tiles/long_white_tiles_nor_gl_1k.jpg",
+    "orm": "Surfaces/long_white_tiles/long_white_tiles_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "WearCm": 0.6,
+   "Wear": 0.5,
+   "WearColor": [
+    0.5,
+    0.45,
+    0.4
+   ],
+   "PlainRoughness": 0.3,
+   "Dirt": 0.5,
+   "Vary": 0.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/long_white_tiles/long_white_tiles_diff_1k.jpg",
+    "sha256": "0aa70e14117e9b1fbf726868675f6afa8fd62a2691f7ba3964f47796df06cd9c",
+    "bytes": 619644,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ceramic/382076081c566400f685327f9fe92f6f1b09d0d8/long_white_tiles/1k/long_white_tiles_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/long_white_tiles/long_white_tiles_nor_gl_1k.jpg",
+    "sha256": "a488ee3a2dbb81f334e191b51a43567f4ee6bb8adce5fd3ed85d5a6958fddfc1",
+    "bytes": 651009,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ceramic/382076081c566400f685327f9fe92f6f1b09d0d8/long_white_tiles/1k/long_white_tiles_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/long_white_tiles/long_white_tiles_arm_1k.jpg",
+    "sha256": "6bbaa09ff62436dd839a211d946ea2b09a07f1b5430408a415fd37bec594f829",
+    "bytes": 572011,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ceramic/382076081c566400f685327f9fe92f6f1b09d0d8/long_white_tiles/1k/long_white_tiles_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BathroomTiles",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Tiles133B",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Tiles133B",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Tiles133B/Tiles133B_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Tiles133B/Tiles133B_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Tiles133B_ORM.jpg"
+   }
+  },
+  "look": {
+   "WearCm": 0.6,
+   "Wear": 0.5,
+   "WearColor": [
+    0.5,
+    0.45,
+    0.4
+   ],
+   "PlainRoughness": 0.25,
+   "Dirt": 0.6,
+   "Vary": 0.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/Tiles133B/Tiles133B_1K-JPG_Color.jpg",
+    "sha256": "4901918924a76166c90001ca0ddf238daaf041f610a04f8726e7b0abe95df4ab",
+    "bytes": 689804,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-tiles-5/c5710beeaddb1af844a26c6bfba9297f5f29ff2b/Tiles133B/1K-JPG/Tiles133B_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Tiles133B/Tiles133B_1K-JPG_NormalGL.jpg",
+    "sha256": "fe9af2d875d12326fcc5ed01e22b15a6dfed5310bf740b51fc39fdaf9d962909",
+    "bytes": 920963,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-tiles-5/c5710beeaddb1af844a26c6bfba9297f5f29ff2b/Tiles133B/1K-JPG/Tiles133B_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Tiles133B_ORM.jpg",
+    "sha256": "9147b29a274c8fd9e192be8f538ad08ff00ff2215c25c096903bcb32dfd86429",
+    "bytes": 230882
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorTiles",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Granite tile",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/granite_tile",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/granite_tile/granite_tile_diff_1k.jpg",
+    "normal": "Surfaces/granite_tile/granite_tile_nor_gl_1k.jpg",
+    "orm": "Surfaces/granite_tile/granite_tile_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.25,
+    1.2,
+    1.15
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.4,
+   "Dust": 0.35,
+   "PlainRoughness": 0.5,
+   "Vary": 0.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/granite_tile/granite_tile_diff_1k.jpg",
+    "sha256": "9df48b66055588708d446e69f37ea6146b8d5d3df54cd1ff088ec688acdca95c",
+    "bytes": 676597,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-stone/23c97006b0473a12d97188c5d9b05d098819091c/granite_tile/1k/granite_tile_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile/granite_tile_nor_gl_1k.jpg",
+    "sha256": "bb9a122e0a1171c52458fc9ac82f588f4e100f1f7b461cc15028bed1c63fe961",
+    "bytes": 592362,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-stone/23c97006b0473a12d97188c5d9b05d098819091c/granite_tile/1k/granite_tile_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile/granite_tile_arm_1k.jpg",
+    "sha256": "3262e58c2f3bd9fff8e374c9aa52ef88c28a4115b550934faa90433dba67470a",
+    "bytes": 718960,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-stone/23c97006b0473a12d97188c5d9b05d098819091c/granite_tile/1k/granite_tile_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingPanels",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Ceiling panels",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/CeilingPanels_Color.jpg",
+    "normal": "Surfaces/CeilingPanels_NormalGL.jpg",
+    "orm": "Surfaces/CeilingPanels_ORM.jpg"
+   }
+  },
+  "look": {
+   "Wear": 0.4,
+   "Dirt": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "PlainRoughness": 0.95
+  },
+  "files": [
+   {
+    "path": "Surfaces/CeilingPanels_Color.jpg",
+    "sha256": "de0d0b917b95bdf7cb6e7df600634c86ed8ef018eb554ba65a8d282be16ffdb8",
+    "bytes": 204937
+   },
+   {
+    "path": "Surfaces/CeilingPanels_NormalGL.jpg",
+    "sha256": "1b60f9b1bec46560845b79e4da8dd6b88051248350723dec39088ce7cd6d41cb",
+    "bytes": 359690
+   },
+   {
+    "path": "Surfaces/CeilingPanels_ORM.jpg",
+    "sha256": "97674cfc9bccf10770b4e07da3e7c451c105083bec0575c5c6febbb31368a747",
+    "bytes": 332584
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Steel",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Green metal rust",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/green_metal_rust",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/green_metal_rust/green_metal_rust_diff_1k.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.05,
+    0.72,
+    1.15
+   ],
+   "WearColor": [
+    0.42,
+    0.41,
+    0.4
+   ],
+   "WearMetallic": 1.0,
+   "WearRoughness": 0.35,
+   "WearCm": 0.35,
+   "Wear": 0.5,
+   "EdgeCm": 0.3,
+   "Dirt": 0.4,
+   "DirtCm": 4.0,
+   "Vary": 0.12,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_diff_1k.jpg",
+    "sha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+    "bytes": 212088,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/green_metal_rust/1k/green_metal_rust_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+    "sha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80",
+    "bytes": 121379,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/green_metal_rust/1k/green_metal_rust_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_1k.jpg",
+    "sha256": "c1a48da0c5bba8f490497bbedadf4cb21d5387de8b3d49988c065e4b16805434",
+    "bytes": 108674,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/green_metal_rust/1k/green_metal_rust_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintedMetal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Green metal rust",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/green_metal_rust",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/green_metal_rust/green_metal_rust_diff_1k.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    7.0,
+    4.6,
+    6.6
+   ],
+   "WearColor": [
+    0.42,
+    0.41,
+    0.4
+   ],
+   "WearMetallic": 1.0,
+   "WearRoughness": 0.35,
+   "WearCm": 0.5,
+   "Wear": 0.6,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_diff_1k.jpg",
+    "sha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+    "bytes": 212088,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/green_metal_rust/1k/green_metal_rust_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+    "sha256": "8ecb28b0ea4026b740ce492e3f606f61a76bdce1f78cb2e29287bf9a56c54a80",
+    "bytes": 121379,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/green_metal_rust/1k/green_metal_rust_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_1k.jpg",
+    "sha256": "c1a48da0c5bba8f490497bbedadf4cb21d5387de8b3d49988c065e4b16805434",
+    "bytes": 108674,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/green_metal_rust/1k/green_metal_rust_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrushedMetal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 60,
+  "max_texture": 1024,
+  "title": "Metal009",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Metal009",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Metal009/Metal009_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Metal009/Metal009_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Metal009_ORM.jpg"
+   }
+  },
+  "look": {
+   "Grain": 1.0,
+   "Tint": [
+    0.95,
+    0.95,
+    0.95
+   ],
+   "WearColor": [
+    0.65,
+    0.64,
+    0.62
+   ],
+   "WearMetallic": 1.0,
+   "WearRoughness": 0.3,
+   "WearCm": 0.3,
+   "Wear": 0.3,
+   "Dirt": 0.3,
+   "PlainRoughness": 0.35,
+   "PlainMetallic": 1.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/Metal009/Metal009_1K-JPG_Color.jpg",
+    "sha256": "e066e240ad0eaab6a73fb0f40fa7caa94365160770331babc91de2e8ce6a986f",
+    "bytes": 616678,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-metal/0a6eece644b53edf934906e2ad4de31463176fc9/Metal009/1K-JPG/Metal009_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Metal009/Metal009_1K-JPG_NormalGL.jpg",
+    "sha256": "45c7c88685e6b44da7e8d25e2cf6d8645d42209793ccc4354e68c16cdae15d62",
+    "bytes": 814572,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-metal/0a6eece644b53edf934906e2ad4de31463176fc9/Metal009/1K-JPG/Metal009_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Metal009_ORM.jpg",
+    "sha256": "5c1c6967b195641f4041a28eafa30d15e802dc9b2c6520d480ec4b83d678ca82",
+    "bytes": 173180
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/RustedMetal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Rusty metal 04",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/rusty_metal_04",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/rusty_metal_04/rusty_metal_04_diff_1k.jpg",
+    "normal": "Surfaces/rusty_metal_04/rusty_metal_04_nor_gl_1k.jpg",
+    "orm": "Surfaces/rusty_metal_04/rusty_metal_04_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "WearColor": [
+    0.16,
+    0.08,
+    0.045
+   ],
+   "WearCm": 2.0,
+   "Wear": 0.9,
+   "Dirt": 0.6,
+   "PlainRoughness": 0.85
+  },
+  "files": [
+   {
+    "path": "Surfaces/rusty_metal_04/rusty_metal_04_diff_1k.jpg",
+    "sha256": "37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288",
+    "bytes": 938338,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/rusty_metal_04/1k/rusty_metal_04_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_04/rusty_metal_04_nor_gl_1k.jpg",
+    "sha256": "9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec",
+    "bytes": 896980,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/rusty_metal_04/1k/rusty_metal_04_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_04/rusty_metal_04_arm_1k.jpg",
+    "sha256": "b040e35ed5e885d04b465761782a5d0ebd241175f562821f8fba35a12dccb789",
+    "bytes": 787679,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-metal/71e052980d6e7ef1adf83dadd58d993af5f93192/rusty_metal_04/1k/rusty_metal_04_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Asphalt",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Asphalt015",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Asphalt015",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Asphalt015/Asphalt015_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Asphalt015/Asphalt015_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Asphalt015_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.36,
+    0.36,
+    0.37
+   ],
+   "WearColor": [
+    0.09,
+    0.09,
+    0.088
+   ],
+   "WearCm": 1.5,
+   "Wear": 0.4,
+   "Dust": 0.12,
+   "Vary": 0.06,
+   "Blotches": 0.35,
+   "PlainRoughness": 0.85
+  },
+  "files": [
+   {
+    "path": "Surfaces/Asphalt015/Asphalt015_1K-JPG_Color.jpg",
+    "sha256": "c794cf96fb2f80457a8c875e2ebbe9cee707f2c79c83806ca1ec8739419b4f77",
+    "bytes": 1475594,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-asphalt/0b3aaed053f6d3e0f4cdd450841546e9e6c470a7/Asphalt015/1K-JPG/Asphalt015_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Asphalt015/Asphalt015_1K-JPG_NormalGL.jpg",
+    "sha256": "7eb01eac5c5c11ae93f07ff9424dca6023a87fbf6d43d0a1e5c4582a7702af34",
+    "bytes": 2178389,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-asphalt/0b3aaed053f6d3e0f4cdd450841546e9e6c470a7/Asphalt015/1K-JPG/Asphalt015_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Asphalt015_ORM.jpg",
+    "sha256": "680a46da41b1306fca66ad18e2fe8c5cbb57cf29c228c8257c3fcfc12a28fa04",
+    "bytes": 214733
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BlackPlastic",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 80,
+  "max_texture": 1024,
+  "title": "Plastic010",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Plastic010",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Plastic010/Plastic010_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Plastic010/Plastic010_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Plastic010_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.09,
+    0.085,
+    0.075
+   ],
+   "WearColor": [
+    0.09,
+    0.088,
+    0.085
+   ],
+   "WearCm": 0.3,
+   "Wear": 0.3,
+   "EdgeCm": 0.25,
+   "Dirt": 0.3,
+   "DirtCm": 3.0,
+   "Dust": 0.35,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Surfaces/Plastic010/Plastic010_1K-JPG_Color.jpg",
+    "sha256": "4a91d8a74184acb5e84fb9ddbfbc12c49102864157c91e2b3b5950133ef05e06",
+    "bytes": 140856,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-plastic/8ac6c87f154ba9428b1d4deaa81bd7354a197ad5/Plastic010/1K-JPG/Plastic010_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Plastic010/Plastic010_1K-JPG_NormalGL.jpg",
+    "sha256": "cc073c8312edd35f42e038c45861e055f511f7f627dcb04f420324e38b5ce861",
+    "bytes": 540914,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-plastic/8ac6c87f154ba9428b1d4deaa81bd7354a197ad5/Plastic010/1K-JPG/Plastic010_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Plastic010_ORM.jpg",
+    "sha256": "c7e4748e6e108659122fe599c4831ea263e6eb1d76233638b29cbd2c114e66e7",
+    "bytes": 124724
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Rubble",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 160,
+  "max_texture": 1024,
+  "title": "Rubble",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/rubble",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/rubble/rubble_diff_1k.jpg",
+    "normal": "Surfaces/rubble/rubble_nor_gl_1k.jpg",
+    "orm": "Surfaces/rubble/rubble_arm_1k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.62,
+    0.6,
+    0.57
+   ],
+   "WearColor": [
+    0.4,
+    0.38,
+    0.35
+   ],
+   "WearCm": 3.0,
+   "Wear": 0.8,
+   "EdgeCm": 1.5,
+   "Vary": 0.15,
+   "Dust": 0.7
+  },
+  "files": [
+   {
+    "path": "Surfaces/rubble/rubble_diff_1k.jpg",
+    "sha256": "a656a0692138c045c9707933cf0551559b316b817e90089abf12b6ba76e5e779",
+    "bytes": 781237,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/rubble/1k/rubble_diff_1k.jpg"
+   },
+   {
+    "path": "Surfaces/rubble/rubble_nor_gl_1k.jpg",
+    "sha256": "e0f1c7d35a3dc994dd0fd3a1e65f469369c5e92172e158ced34e2368d89fccd2",
+    "bytes": 1124135,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/rubble/1k/rubble_nor_gl_1k.jpg"
+   },
+   {
+    "path": "Surfaces/rubble/rubble_arm_1k.jpg",
+    "sha256": "0078618edda9950ebd1b1210cbe4b6e07f3dcccb7b3b1e56ccc1eb4b37cba6df",
+    "bytes": 801973,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-3/77cbdc6791c5789db615f15e0de32d5630d2612e/rubble/1k/rubble_arm_1k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Fabric",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 50,
+  "max_texture": 1024,
+  "title": "Fabric030",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Fabric030",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Fabric030/Fabric030_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Fabric030/Fabric030_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Fabric030_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.1,
+    0.55,
+    0.48
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 1.8,
+   "Dirt": 0.35,
+   "DirtCm": 4.0,
+   "Dust": 0.18,
+   "Vary": 0.12,
+   "PlainRoughness": 1.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/Fabric030/Fabric030_1K-JPG_Color.jpg",
+    "sha256": "6388762708722de48cdbdfb4878b9ae6d8012de5948d564006067b629f0b84ef",
+    "bytes": 1681447,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-fabric-2/558ad21c9a7204f88ad98650f6c2b01c19117206/Fabric030/1K-JPG/Fabric030_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Fabric030/Fabric030_1K-JPG_NormalGL.jpg",
+    "sha256": "c9a8f4ff15527af0b226b8a8840405f944c45a32c2e4462864d3b0136827e6e2",
+    "bytes": 2682952,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-fabric-2/558ad21c9a7204f88ad98650f6c2b01c19117206/Fabric030/1K-JPG/Fabric030_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Fabric030_ORM.jpg",
+    "sha256": "33d80e532c826722ed11c6ac13aa8b1e99d4a98afc0a8e7d7488c56cbd652718",
+    "bytes": 391048
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Wool",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 70,
+  "max_texture": 1024,
+  "title": "Fabric030",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Fabric030",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Fabric030/Fabric030_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Fabric030/Fabric030_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Fabric030_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.95,
+    0.9,
+    0.8
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 1.5,
+   "Dirt": 0.35,
+   "DirtCm": 4.0,
+   "Dust": 0.18,
+   "Vary": 0.25,
+   "PlainRoughness": 1.0
+  },
+  "files": [
+   {
+    "path": "Surfaces/Fabric030/Fabric030_1K-JPG_Color.jpg",
+    "sha256": "6388762708722de48cdbdfb4878b9ae6d8012de5948d564006067b629f0b84ef",
+    "bytes": 1681447,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-fabric-2/558ad21c9a7204f88ad98650f6c2b01c19117206/Fabric030/1K-JPG/Fabric030_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Fabric030/Fabric030_1K-JPG_NormalGL.jpg",
+    "sha256": "c9a8f4ff15527af0b226b8a8840405f944c45a32c2e4462864d3b0136827e6e2",
+    "bytes": 2682952,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-fabric-2/558ad21c9a7204f88ad98650f6c2b01c19117206/Fabric030/1K-JPG/Fabric030_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Fabric030_ORM.jpg",
+    "sha256": "33d80e532c826722ed11c6ac13aa8b1e99d4a98afc0a8e7d7488c56cbd652718",
+    "bytes": 391048
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/Leather",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 60,
+  "max_texture": 1024,
+  "title": "Leather037",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Leather037",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Leather037/Leather037_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Leather037/Leather037_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Leather037_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.55,
+    0.5,
+    0.48
+   ],
+   "WearColor": [
+    0.3,
+    0.17,
+    0.1
+   ],
+   "WearCm": 0.8,
+   "Wear": 0.5,
+   "EdgeCm": 1.5,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "Surfaces/Leather037/Leather037_1K-JPG_Color.jpg",
+    "sha256": "e1033ea8a95a313bdd80ea52aa04b1eee9a8934f1c695430408dacfc8636cc1a",
+    "bytes": 583727,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-leather-2/2bb0d2130238aaf09dc91fb08b9cedd625f6ee72/Leather037/1K-JPG/Leather037_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Leather037/Leather037_1K-JPG_NormalGL.jpg",
+    "sha256": "b0684254670e067d88fa89d04b1dabb832e4652246c7e3878604c713eecd50f7",
+    "bytes": 1820470,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-leather-2/2bb0d2130238aaf09dc91fb08b9cedd625f6ee72/Leather037/1K-JPG/Leather037_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Leather037_ORM.jpg",
+    "sha256": "461678b1dab29adce4ac5830b00e6c4e8be912ac08675e043836101cf0864643",
+    "bytes": 282989
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/White",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 80,
+  "max_texture": 1024,
+  "title": "Plastic010",
+  "author": "ambientCG (Lennart Demes)",
+  "source": "https://ambientcg.com/view?id=Plastic010",
+  "changes": "occlusion, roughness and metal packed into one picture",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/Plastic010/Plastic010_1K-JPG_Color.jpg",
+    "normal": "Surfaces/Plastic010/Plastic010_1K-JPG_NormalGL.jpg",
+    "orm": "Surfaces/Plastic010_ORM.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.95,
+    1.85,
+    1.6
+   ],
+   "WearColor": [
+    0.45,
+    0.42,
+    0.38
+   ],
+   "WearCm": 0.35,
+   "Wear": 0.35,
+   "EdgeCm": 0.35,
+   "Vary": 0.05,
+   "Blotches": 0.08,
+   "Dirt": 0.5,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.5,
+   "Roughness": 1.4
+  },
+  "files": [
+   {
+    "path": "Surfaces/Plastic010/Plastic010_1K-JPG_Color.jpg",
+    "sha256": "4a91d8a74184acb5e84fb9ddbfbc12c49102864157c91e2b3b5950133ef05e06",
+    "bytes": 140856,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-plastic/8ac6c87f154ba9428b1d4deaa81bd7354a197ad5/Plastic010/1K-JPG/Plastic010_1K-JPG_Color.jpg"
+   },
+   {
+    "path": "Surfaces/Plastic010/Plastic010_1K-JPG_NormalGL.jpg",
+    "sha256": "cc073c8312edd35f42e038c45861e055f511f7f627dcb04f420324e38b5ce861",
+    "bytes": 540914,
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-plastic/8ac6c87f154ba9428b1d4deaa81bd7354a197ad5/Plastic010/1K-JPG/Plastic010_1K-JPG_NormalGL.jpg"
+   },
+   {
+    "path": "Surfaces/Plastic010_ORM.jpg",
+    "sha256": "c7e4748e6e108659122fe599c4831ea263e6eb1d76233638b29cbd2c114e66e7",
+    "bytes": 124724
+   }
+  ]
+ }
+]
