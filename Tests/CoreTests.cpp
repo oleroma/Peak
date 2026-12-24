@@ -559,30 +559,67 @@ static void TestCity()
 	storeys(Region::Alder, CityLayout::AlderStoreys, 18);
 	storeys(Region::Birch, CityLayout::BirchStoreys, 10);
 	storeys(Region::Cedar, CityLayout::CedarStoreys, 14);
-	EXPECT(reached[static_cast<int>(Region::Wreck)].size() == 13); // the climb, end to end
-	for (const int bridge : {4, 6, 14, 22})
-	{
-		EXPECT(reached[static_cast<int>(Region::Bridge)].count(bridge) == 1);
-	}
+	EXPECT(reached[static_cast<int>(Region::Wreck)].size() == CityLayout::WreckStoreys); // the climb, end to end
+	EXPECT(reached[static_cast<int>(Region::Bridge)].count(27) == 1);
 
-	// From Cedar's roof into Birch the short way leads through the wreck, not down the stairs.
-	int start = -1, goal = -1;
-	for (size_t i = 0; i < city.Nodes.size(); ++i)
+	// The wreck joins the standing towers: no street and no bridge needed from any tower to any other.
+	for (const Region from : {Region::Alder, Region::Birch, Region::Cedar})
 	{
-		const NavNode& n = city.Nodes[i];
-		if (n.Where == Region::Cedar && n.Storey == CityLayout::CedarStoreys && start < 0) { start = static_cast<int>(i); }
-		if (n.Where == Region::Birch && n.Storey == CityLayout::WreckLandingStorey && goal < 0) { goal = static_cast<int>(i); }
+		std::vector<bool> seen(city.Nodes.size(), false);
+		std::vector<size_t> open;
+		for (size_t i = 0; i < city.Nodes.size() && open.empty(); ++i)
+		{
+			if (city.Nodes[i].Where == from)
+			{
+				open.push_back(i);
+				seen[i] = true;
+			}
+		}
+		int met[static_cast<int>(Region::Count)] = {};
+		while (!open.empty())
+		{
+			const NavNode& n = city.Nodes[open.back()];
+			open.pop_back();
+			++met[static_cast<int>(n.Where)];
+			for (const int link : n.Links)
+			{
+				const Region where = city.Nodes[static_cast<size_t>(link)].Where;
+				if (!seen[static_cast<size_t>(link)] && where != Region::Street && where != Region::Bridge)
+				{
+					seen[static_cast<size_t>(link)] = true;
+					open.push_back(static_cast<size_t>(link));
+				}
+			}
+		}
+		for (const Region to : {Region::Alder, Region::Birch, Region::Cedar})
+		{
+			EXPECT(met[static_cast<int>(to)] > 100);
+		}
 	}
-	EXPECT(start >= 0 && goal >= 0);
-	const std::vector<int> path = city.FindPath(start, goal);
-	int throughWreck = 0;
-	for (size_t i = 0; i < path.size(); ++i)
+	// Every listed passage is usable by itself.
+	const auto linked = [&](Region tower, int towerStorey, int wreckStorey)
 	{
-		const NavNode& n = city.Nodes[static_cast<size_t>(path[i])];
-		throughWreck += n.Where == Region::Wreck;
-		EXPECT(n.Where != Region::Street);
-	}
-	EXPECT(throughWreck >= 6);
+		for (const NavNode& n : city.Nodes)
+		{
+			for (const int link : n.Links)
+			{
+				const NavNode& m = city.Nodes[static_cast<size_t>(link)];
+				if (n.Where == Region::Wreck && n.Storey == wreckStorey && m.Where == tower && m.Storey == towerStorey)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	};
+	EXPECT(linked(Region::Alder, 5, 1));
+	EXPECT(linked(Region::Alder, 9, 4));
+	EXPECT(linked(Region::Birch, 16, 13));
+	EXPECT(linked(Region::Birch, 18, 16));
+	EXPECT(linked(Region::Birch, 21, 19));
+
+	const int street = city.NearestNode({0, 3000, 0}), top = city.NearestNode({-2430, 0, 30 * CityLayout::StoreyHeight});
+	EXPECT(city.FindPath(street, top).size() > 60);
 
 	const CityLayout again;
 	EXPECT(again.Blocks.size() == city.Blocks.size() && again.Nodes.size() == city.Nodes.size());
