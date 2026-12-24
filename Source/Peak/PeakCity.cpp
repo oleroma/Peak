@@ -73,7 +73,7 @@ void APeakCity::Build()
 	static const FLook Looks[] = {
 		{TEXT("M_Concrete"), TEXT("M_Surface"), FLinearColor(0.36f, 0.34f, 0.31f), 0.9f, 0.0f},
 		{TEXT("M_Concrete"), TEXT("M_Surface"), FLinearColor(0.16f, 0.155f, 0.15f), 0.9f, 0.0f},
-		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.58f, 0.55f, 0.48f), 0.95f, 0.0f},
+		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.5f, 0.475f, 0.415f), 0.95f, 0.0f},
 		{TEXT("M_Glass"), TEXT("M_Glass"), FLinearColor(0.32f, 0.45f, 0.47f), 0.06f, 0.0f},
 		{TEXT("M_Metal"), TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
@@ -81,7 +81,7 @@ void APeakCity::Build()
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.5f, 1.25f, 0.9f), 1.0f, 0.0f},
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
-		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.7f, 0.69f, 0.66f), 0.4f, 0.0f},
+		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.52f, 0.51f, 0.49f), 0.4f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.7f, 0.85f, 0.3f), 1.0f, 0.0f},
 		{TEXT("M_Glow"), TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f},
 		{TEXT("M_Tiles"), TEXT("M_Surface"), FLinearColor(0.33f, 0.31f, 0.275f), 0.34f, 0.0f},
@@ -245,9 +245,9 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		Lamp->SetCastShadows(false);
 		// Not by the square of the distance: next to a wall that burns the picture out, and the floor stays dark.
 		Lamp->SetUseInverseSquaredFalloff(false);
-		Lamp->SetLightFalloffExponent(2.0f);
-		// Rooms, the street and what stands in it each have their own brightness. 30 is as bright on a floor as 80 candela.
+		// Rooms, the street and what stands in it each have their own brightness.
 		const LampLook& Shine = LookOfLamp(*City, Peak::ToCore(Tube.GetLocation()), Peak::ToCore(Tube.GetRotation().GetUpVector()));
+		Lamp->SetLightFalloffExponent(static_cast<float>(Shine.Falloff));
 		Lamp->SetIntensity(static_cast<float>(Shine.Brightness));
 		Lamp->SetLightColor(Color);
 		Lamp->SetAttenuationRadius(static_cast<float>(Shine.Reach));

@@ -76,8 +76,9 @@ struct LampLook
 	double Reach;        // of its light, cm
 	double Strength;     // for LightField: the same light on a scale where somebody under a ceiling lamp has all of it
 	double Sight;        // for LightField: how far from the lamp the light still matters
+	double Falloff = 2.0; // how fast it fades on the way: at 1 what is near the lamp gets less than twice what the floor gets
 };
-constexpr LampLook CeilingLamp{30.0, 480.0, 1.6, 430.0};
+constexpr LampLook CeilingLamp{19.5, 440.0, 1.6, 430.0, 1.0};
 /** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
  *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
 constexpr LampLook StreetLamp{10.5, 800.0, 1.25, 700.0};
@@ -106,7 +107,7 @@ inline double LightOnGround(const LampLook& lamp, double below, double aside)
 	const double fade = std::max(1.0 - squared / (lamp.Reach * lamp.Reach), 0.0);
 	const double inner = std::cos(LampInnerDeg * Pi / 180.0), outer = std::cos(LampOuterDeg * Pi / 180.0);
 	const double cone = Clamp((cosine - outer) / (inner - outer), 0.0, 1.0);
-	return lamp.Brightness * fade * fade * cone * cone * cosine;
+	return lamp.Brightness * std::pow(fade, lamp.Falloff) * cone * cone * cosine;
 }
 
 struct FlashState

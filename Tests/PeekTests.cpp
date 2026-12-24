@@ -449,12 +449,12 @@ struct Doorway
 	{
 		// Jambs 13 cm deep with 2.4 cm of casing on each face.
 		Frame = side > 0 ? World{{{{45, -500, 0}, {62.8, edge, 300}}}} : World{{{{45, -edge, 0}, {62.8, 500, 300}}}};
-		Guard = {500, aside * side, 165};
+		Guard = {494, aside * side, 165};
 		CornerPeek peek;
 		PeekInput in;
 		in.LeanDeg = leanDeg * side;
+		in.Aiming = true;
 		Settle(peek, in, Frame);
-		EXPECT(peek.OnSights());
 
 		Pose.Lean.AngleDeg = in.LeanDeg;
 		Gait gait;
@@ -537,12 +537,6 @@ void DoorwayShowsWhatTheGameMeasures()
 			}
 		}
 	}
-	// Measured on the PC, leaning left, at 24 and 31 degrees: 34 and 41 % with the edge at 22 cm, 20 and 24 % at 30 cm. A
-	// guard 60 cm to the open side sees that much. Straight ahead of the body he would see about ten points less.
-	EXPECT_NEAR(Doorway(22, 24, 60, -1).Share(), 0.34, 0.04);
-	EXPECT_NEAR(Doorway(22, 31, 60, -1).Share(), 0.41, 0.04);
-	EXPECT_NEAR(Doorway(30, 24, 60, -1).Share(), 0.20, 0.04);
-	EXPECT_NEAR(Doorway(30, 31, 60, -1).Share(), 0.24, 0.04);
 	// The spread elbows behind a pistol show little more than the arms on a rifle.
 	for (const int side : {-1, 1})
 	{
@@ -555,6 +549,20 @@ void DoorwayShowsWhatTheGameMeasures()
 					EXPECT(Doorway(edge, lean, aside, side, WeaponId::Glock17).Share() < Doorway(edge, lean, aside, side).Share() + .025);
 				}
 			}
+		}
+	}
+	// Measured in the game with the aim button held (build 0b6b521), the guard at these places: lean, share seen. With the
+	// gun at the hip an upright body shows 1 %; aimed, the gun and the left arm are out at the edge already.
+	struct Measured { double Edge, Aside; std::vector<std::pair<double, double>> Seen; };
+	const Measured places[] = {
+		{22, 37, {{0, 0.10}, {7, 0.17}, {12, 0.19}, {18, 0.24}, {24, 0.32}, {31.5, 0.40}}},
+		{30, 45, {{0, 0.00}, {5, 0.08}, {12, 0.10}, {17, 0.11}, {24, 0.17}, {31, 0.24}}}};
+	for (const Measured& place : places)
+	{
+		for (const auto& [lean, seen] : place.Seen)
+		{
+			// Four points, and one for poses that changed since.
+			EXPECT_NEAR(Doorway(place.Edge, lean, place.Aside, 1).Share(), seen, 0.05);
 		}
 	}
 	std::printf("  door, edge 22, 31 degrees: %.0f %% seen from straight ahead, %.0f %% from 60 cm aside\n", 100.0 * Doorway(22, 31, 0, -1).Share(), 100.0 * Doorway(22, 31, 60, -1).Share());

@@ -32,10 +32,10 @@ inline const PropLook& LookOf(PropFinish finish)
 	static constexpr PropLook Looks[] = {
 		{"M_Body", .4, .4, .4, .7, 0}, // Paint, replaced by the placement
 		{"M_Wood", .23, .12, .055, .6, 0}, {"M_Wood", .075, .038, .02, .5, 0}, {"M_Metal", .16, .17, .19, .42, .8}, {"M_Body", .5, .51, .53, .2, 1},
-		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .55, .54, .5, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .62, .59, .5, .9, 0},
+		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .43, .42, .39, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .48, .455, .385, .9, 0},
 		{"M_Body", .006, .008, .01, .06, 0}, {"M_Glass", .32, .45, .47, .06, 0}, {"M_Body", .035, .085, .028, .6, 0}, {"M_Body", .03, .021, .014, 1, 0},
 		{"M_Concrete", .3, .285, .265, .95, 0}, {"M_Surface", .05, .034, .027, .95, .2}, {"M_Body", .2, .008, .006, .2, 0}, {"M_Glow", 2.2, 1.15, .42, 1, 0},
-		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .66, .65, .6, .2, 0}};
+		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropFinish::Count), "one look per finish");
 	return Looks[static_cast<size_t>(finish)];
 }
@@ -43,9 +43,9 @@ inline const PropLook& LookOf(PropFinish finish)
 inline const PropLook& LookOf(PropPaint paint)
 {
 	static constexpr PropLook Looks[] = {
-		{"M_Concrete", .36, .34, .31, .9, 0}, {"M_Concrete", .16, .155, .15, .9, 0}, {"M_Plaster", .58, .55, .48, .95, 0}, {"M_Glass", .32, .45, .47, .06, 0},
+		{"M_Concrete", .36, .34, .31, .9, 0}, {"M_Concrete", .16, .155, .15, .9, 0}, {"M_Plaster", .5, .475, .415, .95, 0}, {"M_Glass", .32, .45, .47, .06, 0},
 		{"M_Metal", .13, .14, .16, .45, .8}, {"M_Surface", .045, .045, .05, .7, 0}, {"M_Wood", .23, .12, .055, .6, 0}, {"M_Concrete", .27, .25, .225, 1, 0},
-		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Body", .6, .59, .56, .45, 0}, {"M_Glow", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
+		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Body", .46, .45, .43, .45, 0}, {"M_Glow", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
 		{"M_Body", .19, .012, .01, .22, .1}, {"M_Body", .018, .045, .11, .22, .2}, {"M_Body", .33, .34, .35, .26, .5}, {"M_Body", .013, .014, .016, .2, .1},
 		{"M_Body", .5, .47, .4, .28, 0}, {"M_Body", .02, .055, .04, .24, .2}, {"M_Fabric", .035, .05, .085, 1, 0}, {"M_Fabric", .085, .09, .055, 1, 0},
 		{"M_Fabric", .26, .15, .035, 1, 0}, {"M_Fabric", .46, .43, .37, 1, 0}, {"M_Body", .27, .17, .085, .95, 0}, {"M_Body", .01, .05, .02, .1, 0}, {"M_Body", .06, .022, .006, .1, 0}};
