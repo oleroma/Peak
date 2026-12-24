@@ -103,6 +103,9 @@ void APeakCity::Build()
 		{
 			Material->SetScalarParameterValue(TEXT("Roughness"), Look.Roughness);
 			Material->SetScalarParameterValue(TEXT("Metallic"), Look.Metallic);
+			// Rain lies in the street. Indoors people lived a few minutes ago, and their floors are dry.
+			const Surface Kind = PeakCityMeshes::KindOf(Index);
+			Material->SetScalarParameterValue(TEXT("Wet"), Kind == Surface::Asphalt || Kind == Surface::Rubble ? 1.0f : 0.0f);
 			Surfaces[Index]->SetMaterial(0, Material);
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);

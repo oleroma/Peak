@@ -132,7 +132,7 @@ inline Parts M4A1()
 		Oval(-33.3, -16, -2, 2.1, 3.7, Polymer), Bar(-32.4, -7.4, -17.6, -1.6, 3.2, 2.6, Polymer), Box(-33.3, -31.7, -10.6, 1.6, 3.6, Polymer),
 		Bar(-4.4, -4, -7.8, -13, 3.5, 2.7, Polymer), Bar(-.3, -4.2, .3, -6.5, .5, .7, Grey), Box(-3.8, 3.6, -7.2, -6.85, 1.1, Black),
 		Box(1.6, 7.8, -.7, 1.1, .2, Grey, 1.55)};                                          // ejection port
-	AddRing(out, -5.8, 6.6, .5, .24, .5, Black);
+	AddRing(out, -5.8, 6.6, .7, .16, .5, Black);
 	AddMagazine(out, 6.6, -6.6, 6, 6.2, 2.3, 3, 10, 2, Grey);
 	return out;
 }
@@ -176,7 +176,7 @@ inline Parts MP5A3()
 		Box(-4.6, 3.4, -7.9, -7.55, 1.4, Polymer), Bar(3.2, -7.8, 3.6, -4.6, .35, 1.4, Polymer),
 		Box(-33.6, -14, .1, 1.5, .6, Grey, 1.75), Box(-33.6, -14, .1, 1.5, .6, Grey, -1.75), Box(-35, -33.4, -9.6, 2.6, 3.8, Polymer),
 		Box(3.6, 9, -.2, 1.7, .2, Grey, 1.72)};                                            // ejection port
-	AddRing(out, -6.2, 5.5, .5, .22, .6, Black);
+	AddRing(out, -6.2, 5.5, .7, .16, .6, Black);
 	AddRing(out, 27.8, 5.5, 1.1, .22, 1.2, Black);
 	AddMagazine(out, 6.6, -4, 5.1, 3.7, 2.2, 3, 8, 3, Grey);
 	return out;
