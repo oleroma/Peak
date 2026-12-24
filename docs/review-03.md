@@ -55,3 +55,21 @@ All 18 test programs pass. `Tests/bar/Repeats.cpp` peeks 20 times at a waiting g
 | # | New finding | Measured | Change | Pass when |
 |---|---|---|---|---|
 | P5 | **A fast jiggle is free.** Coming out counts as a repeat only after more than 0.3 s in cover. Whoever hides for 0.25 s never adds up, and `AnswerCorner` waits for 0.4 s hidden as well | 0.2 s out, 0.25 s in: no shot in 20 peeks in all 400 runs, at 12, 19, 28 and 40 % alike. With 0.35 s in cover the same peeks are shot on the third to fifth. Quick rolls are what a gyro does best, so players will find it | Count from 0.12 s hidden, with credit of hidden time / 0.3 up to 1. Keep the first place as the anchor, so that somebody who walks past posts is not counted. Tried: the same peeks are then shot on the third to fifth. The answer must also come after three looks when no pause is long enough | 0.2 s out at 19 % is shot at by the sixth peek for any time in cover |
+
+## Retest: movement and guns 2681587
+
+All 18 test programs pass. Measured again with `Tests/bar/Body.cpp`.
+
+| Item | Now |
+|---|---|
+| M1 weight | **Accepted in the rules.** Sprint stops in 404 ms and 98 cm, jog in 279 ms and 34 cm; a 60 cm side step is back after 0.88 s, was 1.25. Feel: open |
+| G1 sights | **Fixed.** 0.00 degrees from turning, side steps and leaning |
+| G3 hip | **Fixed.** Rifles settle in 217 to 250 ms with 1.2 degrees past |
+| G4 rounds | **Fixed for a round in the chamber.** New fault below |
+| A1 feet | **Fixed.** 56 degrees, 28 when turning slowly |
+| Q1 level | **Fixed.** 8 GB gets High |
+| G2, G5, A2 | Open until wired and seen in the game |
+
+| # | New finding | Measured | Change | Pass when |
+|---|---|---|---|---|
+| G6 | **Breaking off an empty reload skips the bolt.** Once the magazine is in, `CancelReload()` lets the gun fire at once with an open or uncocked bolt. A tap on sprint then beats the full reload | AKM fires at 1.70 s instead of 2.70, M4 at 1.38 instead of 2.30 | Remember that the chamber is empty. After such a cancel the next trigger pull or a free hand works the bolt first, for the rest of the reload time | A broken off empty reload never fires earlier than a finished one |
