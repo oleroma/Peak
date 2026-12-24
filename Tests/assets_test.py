@@ -124,6 +124,33 @@ class FakeNode:
         self.set[name] = value
 
 
+def closed_volumes(piece):
+    """The volume inside each closed shell of a piece, negative for one that is inside out. Open shells are left out."""
+    number, corners = {}, []
+    for points, _, _, indices in piece.by_material.values():
+        ids = [number.setdefault(tuple(round(v, 6) for v in points[at:at + 3]), len(number)) for at in range(0, len(points), 3)]
+        corners += [tuple(ids[i] for i in indices[at:at + 3]) for at in range(0, len(indices), 3)]
+    corners = [t for t in corners if len(set(t)) == 3]
+    place, above = list(number), list(range(len(number)))
+
+    def top(i):
+        while above[i] != i:
+            above[i] = above[above[i]]
+            i = above[i]
+        return i
+    for a, b, c in corners:
+        above[top(a)] = above[top(b)] = top(c)
+    volume, edges, count = {}, {}, {}
+    for a, b, c in corners:
+        shell, (p, q, r) = top(a), (place[a], place[b], place[c])
+        volume[shell] = volume.get(shell, 0.0) + (p[0] * (q[1] * r[2] - q[2] * r[1]) + p[1] * (q[2] * r[0] - q[0] * r[2]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6.0
+        count[shell] = count.get(shell, 0) + 1
+        for edge in ((a, b), (b, c), (c, a)):
+            edges[edge] = edges.get(edge, 0) + 1
+    open_ones = {top(a) for (a, b), n in edges.items() if edges.get((b, a), 0) != n}
+    return [(volume[shell] * 1e6, count[shell]) for shell in volume if shell not in open_ones]
+
+
 def fake_unreal():
     """Enough of Unreal to run a graph and count what it holds."""
     class Anything(types.ModuleType):
@@ -216,6 +243,27 @@ class Importer(unittest.TestCase):
                 importer.mesh_options = fake_pipeline
                 for name, value in before.items():
                     setattr(importer, name, value)
+
+    def test_no_built_model_is_inside_out(self):
+        closed = 0
+        for path in sorted((ROOT / "Assets" / "Built").rglob("*.glb")):
+            if path.stat().st_size < 1000:
+                self.skipTest("the models are not here: git lfs pull")
+            for name, piece in glb.split(glb.Model(path)).items():
+                volumes = closed_volumes(piece)
+                closed += len(volumes)
+                self.assertGreaterEqual(sum(v for v, _ in volumes), 0.0, f"{path.name} {name}")
+                wrong = with_normals = 0.0
+                for points, normals, _, indices in piece.by_material.values():
+                    for at in range(0, len(indices), 3):
+                        a, b, c = (points[i * 3:i * 3 + 3] for i in indices[at:at + 3])
+                        u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+                        face = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+                        shown = sum(face[k] * sum(normals[i * 3 + k] for i in indices[at:at + 3]) for k in range(3))
+                        with_normals += abs(shown)
+                        wrong += max(-shown, 0.0)
+                self.assertLess(wrong, .02 * with_normals, f"{path.name} {name}: faces and normals disagree")
+        self.assertGreater(closed, 20)
 
     def test_the_signature_ignores_credits(self):
         entry = {"id": "A/B", "kind": "surface", "title": "x", "files": [{"path": "p", "sha256": "1", "bytes": 1}]}

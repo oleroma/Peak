@@ -26,6 +26,7 @@ struct GaitInput
 	bool Conscious = true;
 	double Hold = 0.0;      // 1 with both hands on a gun
 	double Aim = 0.0;       // 1 with the eye at the sights
+	double Corner = 0.0;    // the side of cover whose edge is at hand, -1 the left one, 1 the right one, 0 none
 	double Limp = 0.0;      // 0 sound, 1 can hardly put weight on it
 	double LimpSide = 0.0;  // -1 left, 1 right
 	double Effort = 0.0;    // 1 out of breath or in pain
@@ -282,7 +283,7 @@ private:
 		const double s = side == 0 ? -1.0 : 1.0;
 		yaw = side == 0 ? Lerp(-9, -3, hold) : Lerp(11, 36, hold); // with a gun the firing side stands back and opens
 		const Vec3 easy{side == 0 ? 2.5 : -2.5, 10.0 * s, 0}, ready{side == 0 ? 17.0 : -20.0, 15.0 * s, 0};
-		const Vec3 kneeling{side == 0 ? 25.0 : -29.0, 11.5 * s, 0};
+		const Vec3 kneeling{side == 0 ? 25.0 : -63.0, 11.5 * s, 0};
 		return (easy * (1.0 - hold) + ready * hold) * (1.0 - crouch) + kneeling * crouch;
 	}
 
@@ -691,11 +692,18 @@ private:
 		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) + ChestYaw.X;
 		const double turned = Clamp(Wrap((Feet[0].Yaw + Feet[1].Yaw) * .5 + (std::fabs(Wrap(Feet[0].Yaw - Feet[1].Yaw)) > 180 ? 180.0 : 0.0) - in.YawDeg - Lerp(1, 16.5, hold)), -50.0, 50.0);
 		hips.Yaw = 15.0 * ready + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
+		// Somebody who kneels bows, and with the chest turned right that takes the ribs and the belly out to the left, 5 cm at
+		// the waist. At a left corner the chest turns the other way and the front knee comes in, so that they stay behind it as
+		// they do at a right one. The feet stay where they are.
+		const double tucked = std::max(AtLeft.Step(in.Corner < 0.0 ? 1.0 : 0.0, 14.0, dt), Ramp(-lean, 0, 14)) * crouch * ready * (1.0 - go) * up;
+		chest.Yaw -= 22.0 * tucked;
+		hips.Yaw -= 10.0 * tucked;
 		hips.Roll = .28 * lean - (Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
 		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
+		const double square = 1.0 - std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
-		head.Roll = lean * .94 + 7.0 * in.Aim + HeadRoll.X;
+		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
 
 		// Where the head goes: with the aim, and a little with every step. Over a gun it stays level, because the player
@@ -717,15 +725,17 @@ private:
 		const Vec3 nod = (Vec3{8, 0, 0} - b.Head.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
 		const Vec3 kept = nod * std::min(1.0, 4.0 / std::max(Length(nod), 1e-9));
 		// On the sights the chest comes up behind the stock and the head leans over it, so that the gun ends at a shoulder.
-		// The hips go a quarter of that way with it, the feet none.
-		// Who leans to the left keeps the chest behind the corner instead: there it would be the first thing to be seen.
-		const Vec3 brace = Vec3{1.5, -5.0 * (1.0 - Ramp(-pose.Lean.AngleDeg, 0, 20)), 4.0} * (in.Aim * ready);
+		// The hips hardly go with it, the feet none.
+		// At a left corner, and leaning far to the left anywhere, the chest stays behind instead: there it would be the
+		// first thing to be seen. To the right it goes less than half as far, so that neither side is much the better one to peek from.
+		const double braced = square * in.Aim * ready;
+		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
 			Pin(b.Head, {0, 0, 165}, centre + nod);
 			Pin(b.Chest, neck, b.Head.Point(neck) - kept + b.Chest.Turn(brace));
-			Pin(b.Pelvis, waist, b.Chest.Point(waist) - b.Chest.Turn(brace) * .75 + Vec3{0, sway, 0} - b.Chest.Z * slide);
+			Pin(b.Pelvis, waist, b.Chest.Point(waist) - b.Chest.Turn(brace) * .85 + Vec3{0, sway, 0} - b.Chest.Z * slide);
 		};
 		hang();
 
@@ -804,7 +814,7 @@ private:
 			const Vec3 hip = b.Pelvis.Point({0, 9.0 * s, 92});
 			const Vec3 toeing = Yawed({1, 0, 0}, Feet[i].Yaw - in.YawDeg);
 			// Knees point between hips and toes, out when crouched, and up for someone on the floor.
-			const Vec3 front = b.Pelvis.X * .5 + toeing * .6 + b.Pelvis.Y * (s * (.10 + .22 * crouch * (1.0 - go) + .3 * sit)) + Vec3{0, 0, 1.1 * sit}
+			const Vec3 front = b.Pelvis.X * .5 + toeing * .6 + b.Pelvis.Y * (s * (.10 + (i == 0 ? .16 - .5 * tucked : -.04) * crouch * (1.0 - go) + .3 * sit)) + Vec3{0, 0, 1.1 * sit}
 				+ Vec3{0, 0, 1.2} * Dot(Normalized(soles[i].Ankle - hip), b.Pelvis.X); // up for a leg stretched forwards, down for one kicked back
 			b.Leg[i][0] = hip;
 			b.Leg[i][1] = Knee(hip, soles[i].Ankle, front, leg, calf, b.LegRight[i]);
@@ -814,6 +824,7 @@ private:
 		}
 		b.Body = true;
 		Swing(b, crouch, sit, go, run, sprint, breath * deep);
+		b.Shoulder[1] += b.Chest.Turn({2.5, -1.5, 2.5}) * braced; // comes up to meet the stock
 	}
 
 	/** Arms without a gun: they hang from the shoulders and swing against the legs. */
@@ -1037,7 +1048,7 @@ private:
 			{ShoulderL, ShoulderR, 37, 37}, {ShoulderL, Waist, 40.5, 40.5}, {ShoulderR, Waist, 40.5, 40.5}, {HipL, HipR, 18, 18}, {HipL, Waist, 15.8, 15.8}, {HipR, Waist, 15.8, 15.8},
 			{Skull, ShoulderL, 27, 34}, {Skull, ShoulderR, 27, 34}, {Skull, Waist, 50, 61.5},
 			{ShoulderL, HipL, 42, 51}, {ShoulderR, HipR, 42, 51}, {ShoulderL, HipR, 46, 58.5}, {ShoulderR, HipL, 46, 58.5},
-			{ShoulderL, ElbowL, 26, 26}, {ShoulderR, ElbowR, 26, 26}, {ElbowL, WristL, 25.5, 25.5}, {ElbowR, WristR, 25.5, 25.5}, {ShoulderL, WristL, 21, 50.6}, {ShoulderR, WristR, 21, 50.6},
+			{ShoulderL, ElbowL, 26, 26}, {ShoulderR, ElbowR, 26, 26}, {ElbowL, WristL, 25.5, 25.5}, {ElbowR, WristR, 25.5, 25.5}, {ShoulderL, WristL, 27, 50.6}, {ShoulderR, WristR, 27, 50.6},
 			{HipL, KneeL, 42.1, 42.1}, {HipR, KneeR, 42.1, 42.1}, {KneeL, AnkleL, 42.2, 42.2}, {KneeR, AnkleR, 42.2, 42.2}, {HipL, AnkleL, 30, 83.4}, {HipR, AnkleR, 30, 83.4},
 			{AnkleL, ToesL, 15.5, 15.5}, {AnkleR, ToesR, 15.5, 15.5}, {KneeL, ToesL, 41, 55}, {KneeR, ToesR, 41, 55},
 			// Parts that must not pass through each other.
@@ -1213,6 +1224,14 @@ private:
 		{
 			Heavy[i].At += over;
 		}
+		// Shoulders and hips turn back to each other, both at once, so that nobody ends up wrung.
+		const Vec3 hipsRight = Normalized(Heavy[HipR].At - Heavy[HipL].At, right);
+		const double wrung = std::atan2(Dot(Cross(hipsRight, right), spine), Dot(hipsRight, right)), much = wrung - Clamp(wrung, -.35, .35);
+		const Vec3 turnTop = Cross(spine, right) * (much * push * -3000.0), turnLow = Cross(spine, hipsRight) * (much * push * 3000.0);
+		Heavy[ShoulderR].At += turnTop;
+		Heavy[ShoulderL].At += turnTop * -1.0;
+		Heavy[HipR].At += turnLow;
+		Heavy[HipL].At += turnLow * -1.0;
 		// Nobody stays on elbows and knees either.
 		const double propped = Ramp((Above(ShoulderL) + Above(ShoulderR)) * .5, 26, 36) * Ramp(Falling, .5, .8) * (1.0 - upright);
 		for (const int i : {static_cast<int>(ShoulderL), static_cast<int>(ShoulderR), static_cast<int>(HipL), static_cast<int>(HipR)})
@@ -1298,8 +1317,17 @@ private:
 				wrist.At += fold * ((2.0 - hyper) * .3 * firm);
 				elbow.At += fold * ((2.0 - hyper) * -.15 * firm);
 			}
-			const double aback = -.55 - Dot(upper, chestFront);
+			const double aback = -.25 - Dot(upper, chestFront);
 			elbow.At += chestFront * (std::max(aback, 0.0) * 9.0);
+			// Nor does an arm slip through under the back to the other side.
+			const Vec3 reach = wrist.At - shoulder.At;
+			if (Dot(reach, chestFront) < -4.0)
+			{
+				wrist.At += (chestRight * s + chestFront * .4) * (Clamp(-2.0 - Dot(reach, chestRight) * s, 0.0, 20.0) * .3);
+			}
+			// Hands lie beside a head, not in it.
+			const Vec3 hand = wrist.At + Normalized(wrist.At - elbow.At) * 9.0 - Heavy[Skull].At;
+			wrist.At += Normalized(hand, chestRight * s) * (std::max(18.0 - Length(hand), 0.0) * .5);
 			// Out of the ribs.
 			for (Point* p : {&elbow, &wrist})
 			{
@@ -1359,19 +1387,41 @@ private:
 			constexpr double Thigh = 42.1, Shin = 42.2;
 			const Vec3 leg = at[AnkleL + i] - at[HipL + i], way = Normalized(leg);
 			const double far = Clamp(Length(leg), 12.0, Thigh + Shin - .05), along = (far * far + Thigh * Thigh - Shin * Shin) / (2.0 * far);
-			const Vec3 bent = at[KneeL + i] - at[HipL + i], aside = Normalized(bent - way * Dot(bent, way), b.Pelvis.X);
+			const Vec3 bent = at[KneeL + i] - at[HipL + i], swung = Normalized(bent - way * Dot(bent, way), b.Pelvis.X);
+			const double out = std::sqrt(std::max(Thigh * Thigh - along * along, 0.0));
+			// A hip turns the leg so far around itself and no farther: more would tear the crotch of the trousers open.
+			const Vec3 facing = b.Pelvis.X + b.Pelvis.Z * std::max(Dot(way, b.Pelvis.X), 0.0), straight = Normalized(facing - way * Dot(facing, way), swung);
+			const double rolled = std::atan2(Dot(Cross(straight, swung), way), Dot(straight, swung)), free = Lerp(.35, 1.0, Ramp(out, 4, 16));
+			const Vec3 aside = RotateAround(straight, way, Clamp(rolled, -free, free));
 			at[AnkleL + i] = at[HipL + i] + way * far;
-			at[KneeL + i] = at[HipL + i] + way * along + aside * std::sqrt(std::max(Thigh * Thigh - along * along, 0.0));
+			at[KneeL + i] = at[HipL + i] + way * along + aside * out;
 			b.Leg[i][1] = at[KneeL + i];
 			b.Leg[i][2] = at[AnkleL + i];
-			const Vec3 line = Normalized(at[AnkleL + i] - at[HipL + i]), out = at[KneeL + i] - at[HipL + i];
-			const Vec3 cap = (out - line * Dot(out, line)) * .25 + b.Pelvis.X;
-			b.LegRight[i] = Normalized(Cross(cap, line), b.Pelvis.Y);
+			b.LegRight[i] = Normalized(Cross(aside, way), b.Pelvis.Y);
 			constexpr double Droop = .2606; // the sole is flat while the toes are this much lower than the ankle
 			// An ankle nods and hardly turns aside.
-			const Vec3 fell = at[ToesL + i] - at[AnkleL + i], ahead = Normalized(fell - b.LegRight[i] * (Dot(fell, b.LegRight[i]) * .75), b.Pelvis.X);
+			const Vec3 fell = Normalized(at[ToesL + i] - at[AnkleL + i]), shaft = Normalized(at[KneeL + i] - at[AnkleL + i]);
+			const Vec3 hinge = Normalized(b.LegRight[i] - shaft * Dot(b.LegRight[i], shaft), b.Pelvis.Y);
+			const Vec3 level = Normalized(fell - hinge * Dot(fell, hinge), b.Pelvis.X), front = Cross(hinge, shaft);
+			const double point = std::atan2(-Dot(level, shaft), Dot(level, front));
+			const auto pointed = [&](double angle) { return front * std::cos(angle) - shaft * std::sin(angle); };
+			const auto under = [&](const Vec3& to) { return Heavy[ToesL + i].Under.Z - in.Position.z - at[AnkleL + i].z - to.z * 15.5; };
+			// It hangs forty degrees at most, and more where the floor leaves no room for the toes, with a little turn if it must.
+			Vec3 ahead = pointed(Clamp(point, -.35, .70));
+			if (under(ahead) > 0.0)
+			{
+				const double most = under(pointed(1.25)) < under(pointed(-.35)) ? 1.25 : -.35, start = Clamp(point, -.35, .70);
+				double low = 0.0, high = 1.0;
+				for (int k = 0; k < 6; ++k)
+				{
+					const double middle = (low + high) * .5;
+					(under(pointed(Lerp(start, most, middle))) > 0.0 ? low : high) = middle;
+				}
+				ahead = pointed(Lerp(start, most, high));
+				ahead = Normalized(ahead + (fell - level) * Ramp(under(ahead), 0.0, 3.0) * .5);
+			}
 			b.Leg[i][3] = at[AnkleL + i] + ahead * 15.5;
-			const Vec3 y = Normalized(b.LegRight[i] - ahead * Dot(ahead, b.LegRight[i]), {0, 1, 0});
+			const Vec3 y = Normalized(hinge - ahead * Dot(ahead, hinge), {0, 1, 0});
 			const Vec3 x = RotateAround(ahead, y, -Droop);
 			b.Foot[i] = {at[AnkleL + i], x, y, Cross(x, y)};
 		}
@@ -1388,7 +1438,7 @@ private:
 	Stride Now{95, .67, 0, 0};
 	Vec3 Last, Speed, Pull;
 	Foot Feet[2];
-	GaitFollow RootZ, Moving, HipYaw, Drop;
+	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft;
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{
