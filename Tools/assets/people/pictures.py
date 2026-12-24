@@ -213,6 +213,7 @@ def shoot(path, at, to, lens=None, fov=None, size=(1280, 720), roll=0):
 def studio():
     """Plain grey, soft light from the side: nothing hides here."""
     scene(24, (.10, .105, .115))
+    bpy.context.scene.view_settings.exposure = .9
     box((-600, -600, -10), (600, 600, 0), (.16, .16, .165))
     area((260, 220, 330), (0, 0, 110), 160, 95, (1, .95, .88))
     area((150, -320, 230), (0, 0, 110), 200, 45, (.8, .9, 1))
@@ -249,13 +250,14 @@ def capsules(zones, move=np.eye(4)):
 
 def corridor():
     """Two metres and a half wide, a lamp every six metres, most of them off."""
-    scene(48, (.02, .025, .035), .35)
+    scene(32, (.02, .025, .035), .35)
+    bpy.context.scene.view_settings.exposure = 1.0
     box((-300, -125, -10), (2600, 125, 0), (.10, .095, .09), .45)
     box((-300, -145, 0), (2600, -125, 260), (.34, .33, .31))
     box((-300, 125, 0), (2600, 145, 260), (.34, .33, .31))
     box((-300, -145, 260), (2600, 145, 270), (.4, .4, .4))
     box((2300, -125, 0), (2320, 125, 260), (.22, .20, .18))
-    for x, power in ((350, 9), (1330, 13), (2050, 16)):
+    for x, power in ((350, 24), (1290, 34), (2050, 50)):
         area((x, 0, 257), (x + 1, 0, 0), 60, power, (1, .86, .68))
     for x in (800, 1700):
         box((x, -127, 0), (x + 90, -122, 205), (.12, .075, .045), .5)
@@ -295,10 +297,10 @@ def main():
     def eyes(weapon_name, fov=90, **pose):
         def make(path):
             corridor()
-            area((60, 150, 230), (60, 0, 130), 80, 14, (1, .9, .78))
+            area((-40, 60, 235), (50, 5, 140), 60, 22, (1, .88, .74))
             armed("PlayerArms", weapon_name, **pose)
             lean = np.radians(pose.get("lean", 0))
-            shoot(path, (8, 0, 165), (108, 0, 165), fov=fov, size=(1920, 1080))
+            shoot(path, (8, 0, 165), (108, 0, 165), fov=fov)
         return make
 
     def hit(at, to, lens, **pose):
@@ -312,6 +314,7 @@ def main():
     def far(fov, size):
         def make(path):
             corridor()
+            bpy.context.scene.view_settings.exposure = .2
             armed("Crew", move=turned(180, 1500, 10), **stance)
             shoot(path, (0, 0, 165), (1500, 5, 120 if fov < 40 else 150), fov=fov, size=size)
         return make
@@ -328,12 +331,20 @@ def main():
         standing("GuestWoman", turned(10, 0, -32))
         shoot(path, (170, 0, 166), (0, 0, 158), lens=52)
 
+    def close(path):
+        studio()
+        now, at = r.pose(aim=0)
+        person(Model("PlayerArms"), now)
+        gun("M4A1", at, weapons)
+        c = at[:3, 3]
+        shoot(path, c + [-14, 34, 20], c + [9, 2, -4], lens=40, size=(1920, 1080))
+
     todo = {
         "guard_front": guard((400, 40, 125), (0, 0, 92), 60, **stance), "guard_side": guard((30, -400, 125), (25, 0, 92), 60, **stance),
         "guard_back": guard((-330, 230, 140), (0, 0, 92), 60, aim=0), "guard_stance": guard((300, 200, 150), (10, 0, 98), 60, **stance),
         "guard_close": guard((120, 45, 160), (4, 0, 150), 60, **stance), "guard_low_ready": guard((330, -170, 130), (0, 0, 92), 60, aim=0),
-        "guard_corridor_15m": far(75, (1920, 1080)), "guard_corridor_15m_zoomed": far(13, (1280, 720)),
-        "hands_m4_hip": eyes("M4A1", aim=0, view=1), "hands_m4_aimed": eyes("M4A1", 65, aim=1, view=0), "hands_pistol": eyes("Glock17", 65, aim=.75), "hands_shotgun": eyes("M870", aim=0),
+        "guard_corridor_15m": far(75, (1280, 720)), "guard_corridor_15m_zoomed": far(13, (1280, 720)),
+        "hands_m4_hip": eyes("M4A1", aim=0, view=1), "hands_m4_aimed": eyes("M4A1", 65, aim=1, view=0), "hands_pistol": eyes("Glock17", 65, aim=.75), "hands_shotgun": eyes("M870", aim=0), "hands_close": close,
         "capsules_lean_32": hit((420, 0, 110), (0, 0, 88), 58, lean=32), "capsules_lean_16": hit((420, 0, 110), (0, 0, 88), 58, lean=16), "capsules_upright": hit((420, 0, 110), (0, 0, 88), 58),
         "capsules_crouched": hit((300, 260, 110), (0, 0, 65), 55, crouch=1), "capsules_side": hit((0, -420, 110), (15, 0, 88), 58), "guests": guests, "guests_close": faces}
     for name, make in todo.items():

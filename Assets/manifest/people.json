@@ -41,29 +41,29 @@
     "author": "ambientCG (Lennart Demes)",
     "licence": "CC0-1.0",
     "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745"
+    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
    }
   ],
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "43f056bce8425bf007c7b38e5c25a59cc9ee34442e22ee28400ddf1145aaf2e8",
-    "bytes": 1010072
+    "sha256": "87589584b98a22455c6d410e6321070dc43c0c2366bb01702183c9de921afdfb",
+    "bytes": 1012604
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "d0c3393a5ee2c63043a2b0eaa598610707bc8a9e4cf7b87bc0eab67e0697d293",
-    "bytes": 348742
+    "sha256": "b113ee6e8a7ee115df4fadb03e113d6a985c8f45efe6c692a87bbcb3af3c18a8",
+    "bytes": 346309
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "51fbf671c32f1925e86702517ff831dbe2e8cd65bda490a2b2fa131fd36d42df",
-    "bytes": 1428037
+    "sha256": "92ed71129b037a2e22cfce5510e80254dcd04217e5c9e485e1c560d06155f9e8",
+    "bytes": 1440398
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "abce9b8a6383037b72b68391690acdc3867ccc4f21b04d0e2598bc09c2f37398",
-    "bytes": 718261
+    "sha256": "e7bc3d439d96f8caacc95813500b7855c8c8615860d9cb3b0aedb220f04efa15",
+    "bytes": 731885
    },
    {
     "path": "People/Crew/T_CrewVest_Color.jpg",
@@ -144,9 +144,9 @@
    ]
   },
   "triangles": {
-   "whole": 25860,
-   "shirt": 4036,
-   "gloves": 2379,
+   "whole": 25827,
+   "shirt": 4067,
+   "gloves": 2315,
    "balaclava": 1647,
    "vest": 7799,
    "trousers": 3000,
@@ -202,7 +202,7 @@
     "author": "ambientCG (Lennart Demes)",
     "licence": "CC0-1.0",
     "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745"
+    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
    }
   ],
   "files": [
@@ -355,7 +355,7 @@
     "author": "ambientCG (Lennart Demes)",
     "licence": "CC0-1.0",
     "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745"
+    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
    }
   ],
   "files": [
@@ -494,44 +494,44 @@
     "author": "ambientCG (Lennart Demes)",
     "licence": "CC0-1.0",
     "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745"
+    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
    }
   ],
   "files": [
    {
     "path": "People/PlayerArms/PlayerArms.glb",
-    "sha256": "487ff8d8ccae3f059a460aab6126b4eae9c55624a5d72fc7b86f6abd9967227b",
-    "bytes": 450312
+    "sha256": "22ce57cb64006d7c9ed2539bd09ada04cd83432414f8fb4ee0732b06237c485a",
+    "bytes": 448352
    },
    {
     "path": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
-    "sha256": "890bf776227212a9b977b5d53e46a6707e2c9ca588110904f20b49c2b23c6e83",
-    "bytes": 858194
+    "sha256": "4f10ffa77bdb5bebe62deda0179517069d7713af30017d80632871ebb6620e38",
+    "bytes": 860694
    },
    {
     "path": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
-    "sha256": "c93a3ea6515188834a6d4dad5b8fae1939b45536548626752e106c1f5e4fd9de",
-    "bytes": 1890528
+    "sha256": "37828278543eae7ccd0082a173cd7f7255d3aec92dcd3ee815f5cc27785c646d",
+    "bytes": 1924189
    },
    {
     "path": "People/PlayerArms/T_PlayerSleeves_ORM.jpg",
-    "sha256": "a6578d565d183c971449e7d834fbe0f4ad3506c9c63ce69dd3d5870b6e9a50d3",
-    "bytes": 728892
+    "sha256": "17104ed430d9ae80aa29f0c542599a35067dba4681858e201ebd9f2d38ef0441",
+    "bytes": 754451
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Color.jpg",
-    "sha256": "a0832fab987b0445ffea661bd82a0a6bb0ebc60f6f6bb63a9d5bbb9519b128ef",
-    "bytes": 476212
+    "sha256": "cbb23381c7a759ed215499210080b04f721349b78ee004f42d585a2c20427022",
+    "bytes": 454384
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Normal.jpg",
-    "sha256": "ded7e799b32ed16c8b6c6a0e9d0e17a11e5503a1ff210ede887d7a5bf253c40d",
-    "bytes": 1445994
+    "sha256": "3134205820fac7beaae2058415b8f8e6faae0290da25ba3fba3f862f85c047cf",
+    "bytes": 1465500
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_ORM.jpg",
-    "sha256": "ba55c062c37f24528d65d36ebe743f6ffd237c0da23449f536b1966c6c575f9c",
-    "bytes": 705804
+    "sha256": "558885267160792321a7e67bbafa730069301c3694361fb05f41c8bbbca87078",
+    "bytes": 715284
    }
   ],
   "main": "People/PlayerArms/PlayerArms.glb",
@@ -557,9 +557,9 @@
    ]
   },
   "triangles": {
-   "whole": 13902,
-   "sleeves": 4540,
-   "gloves": 5664,
+   "whole": 13862,
+   "sleeves": 4556,
+   "gloves": 5608,
    "trousers": 2599,
    "shoes": 1099
   },

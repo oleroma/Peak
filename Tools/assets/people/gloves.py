@@ -64,6 +64,10 @@ def gloves(human, triangles, reach=5.0):
     keep = np.zeros(len(share), bool)
     keep[sorted(human.body.groups["body"])] = True
     part = wear.skin_part(human, "gloves", keep & (share > .5) & (along < reach))
+    # The arm has its own place in the texture, far from the hand's.
+    chosen = [i for i, t in enumerate(part.face_uvs) if (part.uvs[t][:, 1] < .21).all()]
+    part.faces, part.face_uvs = [part.faces[i] for i in chosen], [part.face_uvs[i] for i in chosen]
+    part = wear.tidy(part)
     # The nails go, and the hand gets a little stronger.
     end = sum(part.weights[:, INDEX[f"{s}{f}3"]] for s in SIDES for f in FINGERS)
     part.points = soften(part.points, part.faces, .25 + .75 * smooth(end * 1.6), 16)
@@ -123,7 +127,7 @@ def paint_gloves(f, mask, per_cm, fabric, leather, colours):
     detail = fabric[0] / fabric[0].mean((0, 1))
     grain = leather[0] / leather[0].mean((0, 1))
     cloth = 1 - np.maximum(np.maximum(inner, pad), 0)
-    base = base * (1 + (detail - 1) * (.8 * cloth[..., None])) * (1 + (grain - 1) * (.5 * inner[..., None]))
+    base = base * (1 + (detail - 1) * (1.3 * cloth[..., None])) * (1 + (grain - 1) * (.5 * inner[..., None]))
     # Seams: where leather meets cloth, and once along the middle of the palm.
     seam = line(back - .12, .035) * (1 - pad) * (1 - strap)
     stitch = seam * (np.sin((p @ np.float32([1, .6, 1.3])) * 2 * np.pi / .32) > -.2)
@@ -139,10 +143,13 @@ def paint_gloves(f, mask, per_cm, fabric, leather, colours):
         height -= .03 * line(knuckle - r, .035) * pad
     edge = np.maximum(line(wrist + 1.95, .05), line(wrist - .65, .05))
     height += .05 * strap - .03 * edge + .012 * strap * np.sin(wrist * 2 * np.pi / .22)
+    # What goes on into the sleeve is plain cloth, because its texture is the last row of texels here.
+    plain = smooth((wrist - .68) / .1)
+    height *= 1 - plain
     height[~mask] = 0
     n = c.normal_from(height, per_cm)
-    n = c.blend_normals(n, fabric[1], .8 * cloth[..., None])
-    n = c.blend_normals(n, leather[1], .5 * inner[..., None])
+    n = c.blend_normals(n, fabric[1], 1.3 * (cloth * (1 - plain))[..., None])
+    n = c.blend_normals(n, leather[1], .5 * (inner * (1 - plain))[..., None])
     rough = .88 * cloth + .62 * inner + .5 * pad
     # Handled: dark and shiny where the hand grips, pale on the edges.
     grip = smooth((.1 - back) / .3) * smooth(.75 + n2 * 1.2)
@@ -151,8 +158,19 @@ def paint_gloves(f, mask, per_cm, fabric, leather, colours):
     base = base * (1 - .45 * seam + .55 * stitch)[..., None]
     base = base + np.float32([.03, .026, .02]) * (smooth((c.clouds(p, 2.2, 33) - .55) / .3) * (1 - strap))[..., None]
     base *= (1 - .35 * edge)[..., None]
+    base = lay(base, np.float32(colours[3]) * .55, plain)
+    rough = rough * (1 - plain) + .92 * plain
     shade = 1 - .45 * line(joint, .16) * inner - .3 * edge - .25 * seam
     return np.clip(base, .004, 1), n, np.clip(rough, .3, 1), shade
+
+
+def into_sleeve(human, part, deep=4.5, narrow=.80):
+    """The cuff goes on into the sleeve and gets narrower there."""
+    def way(p):
+        m = human.bind[("Left" if p[1] > 0 else "Right") + "Forearm"]
+        q = (p - m[:3, 3]) @ m[:3, :3]
+        return m[:3, :3] @ np.array([q[0] * (narrow - 1), q[1] * (narrow - 1), deep])
+    return wear.add_lips(part, way, 0, 1.0, True)
 
 
 def balaclava(human, triangles):
@@ -214,8 +232,8 @@ def balaclava(human, triangles):
 def neck(part):
     """The mask goes on down into the collar."""
     def way(p):
-        middle = np.array([-1.6, 0])
-        reach = p[:2] - middle
-        inside = middle + reach * min(1, 5.3 / np.linalg.norm(reach))
-        return np.array([*(inside - p[:2]), 145.5 - p[2]]) if p[2] < 168 else np.array([0, 0, .1])
-    return wear.add_lips(part, way, .1, 1.0)
+        # Wide enough to stand clear of the shirt until it goes in where the shoulders begin.
+        reach = p[:2] - [-1.6, 0]
+        inside = reach * min(1.07, 6.9 / np.linalg.norm(reach)) + [-1.9, 0]
+        return np.array([*(inside - p[:2]), 144 - p[2]]) if p[2] < 168 else np.array([0, 0, .1])
+    return wear.add_lips(part, way, .1, 1.0, True)

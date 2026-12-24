@@ -112,7 +112,7 @@ def boundary(ob):
     return out
 
 
-def add_lips(part, inwards, thick=.25, deep=2.5):
+def add_lips(part, inwards, thick=.25, deep=2.5, plain=False):
     """Folds every open edge back into the garment, so that nobody looks through the cloth. inwards gives the way for a point."""
     pairs, normal = {}, vertex_normals(part)
     for f, t in zip(part.faces, part.face_uvs):
@@ -127,6 +127,13 @@ def add_lips(part, inwards, thick=.25, deep=2.5):
     way = np.array([inwards(q) for q in p])
     part.points = np.concatenate([part.points, p - n * thick, p + way * deep - n * (thick + .1)])
     part.weights = np.concatenate([part.weights] + [part.weights[ring]] * 2)
+    if plain:
+        # One small spot of the texture for all of it, where the edge's own row of texels would be drawn out to stripes.
+        at = np.array(sorted({i for _, t in open_edges for i in t}))
+        spot = part.uvs[at[len(at) // 2]]
+        fresh = {i: len(part.uvs) + k for k, i in enumerate(at)}
+        part.uvs = np.concatenate([part.uvs, spot + (part.uvs[at] - spot) * .01])
+        open_edges = [(e, (fresh[a], fresh[b])) for e, (a, b) in open_edges]
     for (a, b), (ta, tb) in open_edges:
         part.faces += [[b, a, first[a], first[b]], [first[b], first[a], second[a], second[b]]]
         part.face_uvs += [[tb, ta, ta, tb]] * 2

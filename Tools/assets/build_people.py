@@ -50,7 +50,7 @@ SOURCES = {
     "tbar": ("loh/data/wardrobe/shoes/cortu_t-bar", "T-bar shoes", "Cortu Johnstone", "CC0-1.0", MH, GIT + "lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f"),
     "skins": ("ffunch/web/assets/textures", "MakeHuman skins and eyes", "MakeHuman team", "CC0-1.0", "http://www.makehumancommunity.org/",
               GIT + "ffunch/vrm-avatar-maker 1435345c66da752e0e7a3b6cbae2c09bb1766c98"),
-    "fabric": ("fab", "Fabric002, Fabric005, Leather026", "ambientCG (Lennart Demes)", "CC0-1.0", "https://ambientcg.com/", GIT + "zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745"),
+    "fabric": ("fab", "Fabric002, Fabric005, Leather026", "ambientCG (Lennart Demes)", "CC0-1.0", "https://ambientcg.com/", GIT + "zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"),
 }
 MAN = {"macrodetails/caucasian-male-young": 1, "macrodetails/universal-male-young-averagemuscle-averageweight": .45, "macrodetails/universal-male-young-maxmuscle-averageweight": .55}
 MAN_GUEST = {"macrodetails/caucasian-male-young": 1, "macrodetails/universal-male-young-averagemuscle-averageweight": 1}
@@ -276,6 +276,9 @@ class Build:
         shade = bake.bake("AO", light, dense, (size, size // 2), 24, .4, .9, distance=2.5)
         drawn, mask = hands.drawn(dense, fields, (size * 2, size))
         drawn = c.spread(drawn, mask)
+        from scipy import ndimage
+        for k in (hands.FIELDS.index("back"), hands.FIELDS.index("tip")):
+            drawn[..., k] = ndimage.gaussian_filter(drawn[..., k], size / 170)  # seams are smooth lines
         part = wear.to_part(light, "gloves")
         per_cm = density(part, np.array([size * 2, size]))
         leather = self.fabric("Leather026", (size * 2, size), 14 * per_cm)
@@ -284,8 +287,7 @@ class Build:
         n = c.blend_normals(gentle(normal, 1.3), n)
         shade = np.clip(resize(shade, (size * 2, size))[..., 0], .25, 1)
         base = base * (.7 + .3 * shade)[..., None]
-        cuffs = [human.bind[s + "Forearm"][:3, 2] for s in SIDES]
-        part = wear.add_lips(part, lambda p: -cuffs[0 if p[1] > 0 else 1], .15, 1.2)
+        part = hands.into_sleeve(human, part)
         return Piece(part, base, n, rough, 0, shade * dark, mask=mask)
 
     # ------------------------------------------------------------ people
@@ -295,7 +297,7 @@ class Build:
         sleeves = self.sewn("sleeves", human, 3900, 2048)
         cloth = self.cloth(*sleeves, (.040, .046, .058), human, 2048)
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        gloves = self.gloves(human, 2700, 1024, [(.060, .062, .064), (.150, .118, .080), (.030, .031, .033), (.036, .037, .038)])
+        gloves = self.gloves(human, 2700, 1024, [(.060, .062, .064), (.106, .102, .080), (.030, .031, .033), (.036, .037, .038)])
         trousers, place, _ = self.trousers(human, 2600, (.052, .049, .043), 1024)
         shoes = self.shoes(human, "shoes04", 1100, 1024)
         return [Material("PlayerSleeves", [(cloth, (0, 0, 2048, 2048))]),
@@ -324,7 +326,7 @@ class Build:
         cloth = self.cloth(*shirt, (.034, .036, .039), human, 2048)
         legs, _, trousers = self.trousers(human, 3000, (.036, .037, .040), 2048)
         boots = self.shoes(human, "shoes04", 1200, 1024, (.9, .85, .78), .62)
-        gloves = self.gloves(human, 1100, 768, [(.050, .050, .046), (.120, .094, .064), (.022, .022, .023), (.03, .03, .03)])
+        gloves = self.gloves(human, 1100, 768, [(.050, .050, .046), (.104, .101, .077), (.022, .022, .023), (.03, .03, .03)])
         cap, light, fields = hands.balaclava(human, 1300)
         box = HEAD
         for ob in (cap, light):
