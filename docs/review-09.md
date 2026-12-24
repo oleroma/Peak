@@ -1,0 +1,37 @@
+# Review 9: build 1876e21, 2026-12-24
+
+Seen: 12 pictures from the PC at 1280 x 720 (`pictures/01-50`). Frame rates and pixel distances are the build thread's. Run by me on the live branch at e8879b6: 22 of 22 test programs and the corner program. I have seen no motion.
+
+**Verdict: peeking works as it should, on the PC as well: eye, sights and body come round the edge together, degree by degree, and the enemy sees little. The guard holds up close. Weakest now: the ground and rubble of the street, light on people, and what happens in motion, which nobody has judged yet.**
+
+## Settled
+
+| Item | Now |
+|---|---|
+| M1 sights at the corner | **Pass on the PC.** 0 pixels between ring and post at 17, 24 and 31 degrees (22 cm edge) and 24 and 31 (30 cm), both sides. It was 73 to 366 |
+| N1 crouched left peek | **Pass** (`crouched_peek_enemy`): head, gun and one arm show, the legs stay behind the frame |
+| Share seen in the game | 1, 7, 7, 10, 19, 24 % at 0 to 31 degrees, 30 cm edge: rises with the lean, as in the rules |
+| M2 burnt-out light | **Pass**: at most 0.2 % in rooms. People in front of light: see O2 |
+| M3 aimed Glock | **Pass.** The hands sit under the gun and the sights are free. I drop the width limit from review 8: straight arms are wide at the bottom of the picture, and that looks right |
+| M4 kneeling guard | **Pass** in the game |
+| M6 frame rate | **Pass, at the bar.** 5060: 158 / 155 / 155 average, 106 / 99 / 98 worst 1 %. Two runs are 1 and 2 under 100; I count that as the bar, not as reserve. 780M: 127 / 125 / 125 and 90 / 100 / 82, far above it. Nothing over 15.9 ms |
+| M7 server room | **Pass** |
+| L3 stock | **Pass** in the game (`guard_aiming_side`) |
+| Gun carried to the corner at a hand's speed (15c5429) | **Pass in the rules.** The muzzle's fastest swing went from 3,500 to 613 cm/s, and it is still past the edge within 0.19 s. My times from seeing to aiming are unchanged. Motion on the PC not seen |
+
+## Findings
+
+| # | Finding | Change | Pass when |
+|---|---|---|---|
+| O1 | **The rubble in the street** (`street_fire`): slabs of one flat colour with cut-out outlines cover the lower right of the picture. It is the most Roblox-like thing left. Puddles have a light line all round like stickers | Broken concrete with thickness, a rough edge, gravel and dust around it. Puddles that fade into wet asphalt, no outline | `street_fire` again, from standing height, at 2 m and 8 m |
+| O2 | A guard in front of a lit wall is still nearly black (`guard_2m`) | A weak light from the camera's side on people only, or more light bounced in rooms. Do not brighten the room | Vest, sleeves and trousers can be told apart in `guard_2m` |
+| O3 | **The front post gets lost.** In `peek_24deg_sights` the post between the two ears can't be told from the guard behind it: grey on grey. Where the shot goes is a guess | Post darker than the ears and a little wider, or a small worn light tip. Same check for AKM and MP5 | Post visible at a glance against a guard, a pale wall and the dark |
+| O4 | Notches in both cuffs, still there (`glock_aimed`), now large and in view | N2 | No dark triangle |
+| O5 | Fallen guard (`dead_from_above`): the arm on the kerb ends in a pinched wrist without a hand, and the trousers have a spike between the legs | Hand on top of the kerb, no spike | The same view. Low priority |
+| K3 | Flanking: still not shown | The fight log | One fight with positions |
+
+## Wanted next: motion
+
+Every open doubt about feel needs moving pictures now. Three clips of 5 to 10 s, or 10 pictures a second in one sheet: a fast peek and back with a shot; running, stopping, turning; a guard hit in the leg and one hit in the chest.
+
+Order: O3, O1, motion, K3, O2, O4, O5.
