@@ -51,15 +51,13 @@ int main()
 
 	EXPECT(Reach(city, p.Sorting, Region::Birch, 28) < 200);
 	EXPECT(Reach(city, p.DrilledColumns, Region::Wreck, 17) < 200);
-	EXPECT(Reach(city, p.Tomas, Region::Wreck, 9) < 200);
-	EXPECT(Reach(city, p.MaraEnd, Region::Alder, 7) < 200);
-	EXPECT(Reach(city, p.Proof, Region::Alder, 7) < 200);
-	EXPECT(Length(p.TomasLamp - p.Tomas) < 100); // within his reach
+	EXPECT(Reach(city, p.ShutRoom, Region::Wreck, 9) < 200);
+	EXPECT(Length(p.ShutRoomLamp - p.ShutRoom) < 100); // on its window sill
 
-	// Nobody but Tomas is walled in, and the spots are on a floor.
+	// Only the shut room is walled in, and the spots are on a floor.
 	BlockIndex index;
 	index.Build(city.Blocks);
-	for (const Vec3& spot : {p.Sorting, p.DrilledColumns, p.Tomas, p.MaraEnd, p.Proof})
+	for (const Vec3& spot : {p.Sorting, p.DrilledColumns, p.ShutRoom})
 	{
 		double ground = 0.0;
 		EXPECT(index.FindGround(spot.x, spot.y, spot.z - 15, spot.z + 15, ground));
@@ -73,17 +71,17 @@ int main()
 	};
 	EXPECT(canWalkTo(p.Sorting));
 	EXPECT(canWalkTo(p.DrilledColumns));
-	EXPECT(!canWalkTo(p.Tomas));
+	EXPECT(!canWalkTo(p.ShutRoom));
 
 	// One walk leads past all of it: down Birch, through the wreck, up to the party room and out.
-	const int wake = city.NearestNode(p.WakeUp), party = city.NearestNode(p.MaraEnd), street = city.NearestNode({0, 3000, 0});
+	const int wake = city.NearestNode(p.WakeUp), party = city.NearestNode(p.PartyCentre), street = city.NearestNode({0, 3000, 0});
 	const std::vector<int> in = city.FindPath(wake, party), out = city.FindPath(party, street);
 	EXPECT(!in.empty());
 	EXPECT(!out.empty());
 	EXPECT(!city.FindPath(wake, street).empty());
 	EXPECT(DistanceToRoute(city, in, p.Sorting) < 500);
 	EXPECT(DistanceToRoute(city, in, p.DrilledColumns) < 300);
-	EXPECT(DistanceToRoute(city, in, p.Tomas) < 1000); // his room opens onto the route, he is at its far end
+	EXPECT(DistanceToRoute(city, in, p.ShutRoom) < 1000); // the room opens onto the route, this is its far end
 	const auto drilled = [&](int storey)
 	{
 		return std::any_of(in.begin(), in.end(), [&](int node)
@@ -94,12 +92,10 @@ int main()
 	};
 	EXPECT(drilled(17) && drilled(16) && drilled(13));
 
-	// All of this happened after the blast. The present is not to be seen during the party.
+	// All of this happened after the blast.
 	EXPECT(Things(city, p.DrilledColumns, 300, Surface::Asphalt, Moment::Always) == 0);
 	EXPECT(Things(city, p.Sorting, 500, Surface::Light, Moment::After) >= 2);
-	EXPECT(Things(city, p.TomasLamp, 40, Surface::WarmLight, Moment::After) == 1);
-	EXPECT(Things(city, p.Proof, 40, Surface::White, Moment::After) > 4);
-	EXPECT(Things(city, p.Proof, 25, Surface::White, Moment::Always) == 0);
+	EXPECT(Things(city, p.ShutRoomLamp, 40, Surface::WarmLight, Moment::After) == 1);
 	EXPECT(Things(city, p.Cake, 110, Surface::WarmLight, Moment::Always) == 3); // the candles still burn
 	return Report();
 }

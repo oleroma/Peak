@@ -230,10 +230,8 @@ public:
 		Vec3 WakeUp, Pistol; // the top floor of Birch
 		Vec3 Sorting;        // Birch, storey 28: between the lists and the stretchers
 		Vec3 DrilledColumns; // Wreck, storey 17: beside the open tool case, two drilled columns in view
-		Vec3 Tomas;          // Wreck, storey 9: where he sits, behind the fallen beam
-		Vec3 TomasLamp;      // Wreck, storey 9: not on the floor but on his window sill, facing Birch
-		Vec3 MaraEnd;        // Alder, storey 7: against the wall next to the door of the party room
-		Vec3 Proof;          // Alder, storey 7: the open present under the cake table
+		Vec3 ShutRoom;       // Wreck, storey 9: a corner nobody can reach, behind the fallen beam
+		Vec3 ShutRoomLamp;   // Wreck, storey 9: still lit, on the window sill of that room, facing Birch
 	} Places;
 
 	/** Fire has taken the stairs from this storey of Birch up to the next. */
@@ -1479,7 +1477,7 @@ private:
 	{
 		Stage = Moment::After;
 		BuildDrilledColumns();
-		BuildTomas();
+		BuildShutRoom();
 		BuildSorting();
 		BuildPartyAfter();
 		Stage = Moment::Always;
@@ -1571,7 +1569,7 @@ private:
 	}
 
 	/** An old man's tidy room, two minutes after the floor became a slope. Everything he owned went to the low wall. */
-	void BuildTomas()
+	void BuildShutRoom()
 	{
 		constexpr int K = 9;
 		const double z = K * StoreyHeight, top = z + StoreyHeight - SlabThickness;
@@ -1674,13 +1672,13 @@ private:
 		Add(door, {20, -2, 10}, {92, -1, 44}, Surface::DarkConcrete);
 		Add(door, {106, -2, 10}, {172, -1, 44}, Surface::DarkConcrete);
 
-		Places.Tomas = Wreck.ToWorld({low - 48, y0 + 52, z});
+		Places.ShutRoom = Wreck.ToWorld({low - 48, y0 + 52, z});
 		// A cushion to sit on and a blanket.
 		Add(Wreck, {low - 72, y0 + 28, z}, {low - 24, y0 + 76, z + 9}, Surface::Fabric);
 		// The lamp stands on what is left of the wall under the window, wedged level, and can be seen from Birch.
-		Places.TomasLamp = Wreck.ToWorld({low + 12, y0 + 64, z + 57});
+		Places.ShutRoomLamp = Wreck.ToWorld({low + 12, y0 + 64, z + 57});
 		Frame lamp;
-		lamp.Origin = Places.TomasLamp;
+		lamp.Origin = Places.ShutRoomLamp;
 		Add(lamp, {-10, -10, -8}, {10, 10, -3}, Surface::Wood);
 		Add(lamp, {-9, -9, -3}, {9, 9, 2}, Surface::Steel);
 		Add(lamp, {-6, -6, 2}, {6, 6, 22}, Surface::WarmLight);
@@ -1824,38 +1822,6 @@ private:
 	{
 		constexpr int K = PartyStorey;
 		const Vec3 centre = Spot(4, 2, K);
-		// Mara sits against the wall beside the door, on somebody's coat, with what she found in the bathroom cabinet.
-		const Vec3 seat = centre + Vec3{118, 152, 0};
-		Places.MaraEnd = Alder.ToWorld(seat);
-		Add(Alder, seat + Vec3{-38, -30, 0}, seat + Vec3{34, 36, 3}, Surface::DarkConcrete);
-		Add(Alder, seat + Vec3{-26, 26, 3}, seat + Vec3{26, 41, 34}, Surface::Fabric);
-		Add(Alder, seat + Vec3{40, -18, 0}, seat + Vec3{66, 2, 12}, Surface::White);
-		Add(Alder, seat + Vec3{47, -10, 12}, seat + Vec3{59, -6, 12.6}, Surface::Fabric);
-		Add(Alder, seat + Vec3{51, -14, 12}, seat + Vec3{55, -2, 12.8}, Surface::Fabric);
-		for (int n = 0; n < 4; ++n)
-		{
-			Add(Place(Alder, seat + Vec3{Extra.Range(-60, -36), Extra.Range(-46, 10), 0}, Extra.Range(0, Pi)), {-7, -4, 0}, {7, 4, 2.5}, n == 3 ? Surface::White : Surface::Fabric);
-		}
-		// She held on to the door frame.
-		Add(Alder, centre + Vec3{70, 193, 96}, centre + Vec3{74, 194, 124}, Surface::Fabric);
-		Add(Alder, centre + Vec3{76, 193, 90}, centre + Vec3{80, 194, 118}, Surface::Fabric);
-
-		// The proof: a present under the cake table that was never handed over. The cloth that hid it is half pulled away.
-		Places.Proof = Alder.ToWorld(centre + Vec3{-78, 142, 0});
-		const Frame present = Place(Alder, centre + Vec3{-78, 142, 0}, 0.12);
-		Add(present, {-17, -14, 0}, {17, 14, 2}, Surface::White);
-		Add(present, {-17, -14, 2}, {-16, 14, 20}, Surface::White);
-		Add(present, {16, -14, 2}, {17, 14, 20}, Surface::White);
-		Add(present, {-17, -14, 2}, {17, -13, 20}, Surface::White);
-		Add(present, {-17, 13, 2}, {17, 14, 20}, Surface::White);
-		Add(present, {-2, -14.6, 0}, {2, -14, 20}, Surface::Fabric);
-		Add(present, {17, -2, 0}, {17.6, 2, 20}, Surface::Fabric);
-		Add(present, {-13, -8, 2}, {13, -4, 28}, Surface::Wood);   // the folder with the test reports
-		Add(present, {-11, -4, 2}, {13, -2, 30}, Surface::White);
-		Add(present, {-12, 3, 2}, {12, 9, 8}, Surface::Steel);     // and a piece of the steel itself
-		const Frame lid = Place(Alder, centre + Vec3{-38, 112, 0}, 0.7);
-		Add(lid, {-18, -15, 0}, {18, 15, 4}, Surface::White);
-		Add(lid, {-2, -15.5, 0}, {2, 15.5, 4.6}, Surface::Fabric);
 		Add(Alder, centre + Vec3{-161, 64, 76}, centre + Vec3{-128, 171, 76.8}, Surface::White);
 		Add(Alder, centre + Vec3{-161, 63.5, 20}, centre + Vec3{-128, 64.5, 76}, Surface::White);
 		Add(Alder, centre + Vec3{-128, 63.5, 44}, centre + Vec3{-112, 64.5, 76}, Surface::White);
