@@ -5,6 +5,8 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -16,6 +18,9 @@ constexpr int32 Holes = 800;
 constexpr int32 Tracers = 128;
 constexpr int32 FlamesPerFire = 9;
 constexpr int32 PuffsPerFire = 9;
+constexpr int32 FireLights = 8;          // small fires that really light their surroundings
+constexpr double FireSight = 6000.0;     // small fires further away than this rest
+constexpr double BigFire = 250.0;        // these are landmarks and never rest
 const FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
 }
 
@@ -54,12 +59,8 @@ void APeakEffects::BeginPlay()
 	BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.02f)));
 	TracerLines->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(40.0f, 18.0f, 5.0f)));
 
-	Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(9.0f, 2.6f, 0.45f)));
+	Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(2.6f, 0.8f, 0.12f)));
 	Smoke->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Smoke"), FLinearColor(0.02f, 0.022f, 0.022f)));
-	// Other streets are burning too. These stand behind the blocks around the arena.
-	AddFire(FVector(-3600.0, -5600.0, 2600.0), 420.0, 5200.0);
-	AddFire(FVector(3300.0, 5900.0, 2300.0), 480.0, 6000.0);
-	AddFire(FVector(8300.0, -1200.0, 2500.0), 450.0, 5600.0);
 
 	Particles.SetNum(PeakEffectLimits::Particles);
 	TArray<FTransform> Hidden;
@@ -148,7 +149,7 @@ void APeakEffects::AddFire(const FVector& At, double RadiusCm, double SmokeHeigh
 	Fire.Radius = RadiusCm;
 	Fire.SmokeHeight = SmokeHeightCm;
 	Fire.Seed = Fires.Num() * 7.31;
-	Fire.Brightness = static_cast<float>(FMath::Square(RadiusCm / 50.0) * 90.0); // candela
+	Fire.Brightness = static_cast<float>(FMath::Pow(RadiusCm / 50.0, 1.3) * 45.0); // candela
 
 	UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
 	Light->SetupAttachment(RootComponent);
@@ -176,10 +177,37 @@ void APeakEffects::AnimateFires()
 		return;
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	TArray<int32> Nearest;
+	for (int32 Index = 0; Index < Fires.Num(); ++Index)
+	{
+		if (Fires[Index].Radius < PeakEffectLimits::BigFire)
+		{
+			Nearest.Add(Index);
+		}
+	}
+	Nearest.Sort([this, &Eye](int32 A, int32 B) { return FVector::DistSquared(Fires[A].At, Eye) < FVector::DistSquared(Fires[B].At, Eye); });
+	Nearest.SetNum(FMath::Min(Nearest.Num(), PeakEffectLimits::FireLights));
+
 	TArray<FTransform> Tongues, Puffs;
 	for (int32 Index = 0; Index < Fires.Num(); ++Index)
 	{
 		const FFire& Fire = Fires[Index];
+		const bool bBig = Fire.Radius >= PeakEffectLimits::BigFire;
+		FireLights[Index]->SetVisibility(bBig || Nearest.Contains(Index));
+		if (!bBig && FVector::DistSquared(Fire.At, Eye) > FMath::Square(PeakEffectLimits::FireSight))
+		{
+			for (int32 Blob = 0; Blob < PeakEffectLimits::FlamesPerFire; ++Blob)
+			{
+				Tongues.Add(PeakEffectLimits::Hidden);
+			}
+			for (int32 Blob = 0; Blob < PeakEffectLimits::PuffsPerFire; ++Blob)
+			{
+				Puffs.Add(PeakEffectLimits::Hidden);
+			}
+			continue;
+		}
 		// Every blob repeats the same short life, each at its own moment, so nothing has to be stored.
 		const auto Life = [&Fire, Now](int32 Blob, int32 Count, double Seconds, double& OutAge, double& OutSide)
 		{
@@ -191,7 +219,7 @@ void APeakEffects::AnimateFires()
 		{
 			double Age, Side;
 			Life(Blob, PeakEffectLimits::FlamesPerFire, 0.9, Age, Side);
-			const double Size = Fire.Radius * 1.1 * FMath::Sin(UE_DOUBLE_PI * FMath::Pow(Age, 0.6));
+			const double Size = Fire.Radius * 0.85 * FMath::Sin(UE_DOUBLE_PI * FMath::Pow(Age, 0.6));
 			const FVector At = Fire.At + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * 0.6 * (1.0 - Age) + FVector(0.0, 0.0, Fire.Radius * 2.6 * Age);
 			Tongues.Add(FTransform(FQuat::Identity, At, FVector(Size, Size, Size * 1.9) / 100.0));
 		}
