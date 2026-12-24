@@ -64,4 +64,5 @@ def triangles(path, place):
 
 def load(name, assets):
     entry = next(e for e in json.loads((pathlib.Path(assets) / "manifest" / "weapons.json").read_text()) if e["id"] == "Weapons/" + name)
-    return triangles(pathlib.Path(assets) / "Downloaded" / entry["main"], entry["place"])
+    folder = "Downloaded" if any("url" in f for f in entry["files"]) else "Built"
+    return triangles(pathlib.Path(assets) / folder / entry["main"], entry["place"])

@@ -8,6 +8,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "PeakAssets.h"
 #include "PeakBallistics.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
@@ -231,7 +232,9 @@ void APeakCharacter::BuildBodyShapes()
 	Person = UPeakPerson::Wear(*this, Wears, BodyModels);
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
 	WeaponShape = AddModel(WeaponRoot, nullptr);
-	for (int32 Index = 0; Team == 0 && Index < GunPartCount; ++Index)
+	// The player's gun always comes in parts, everybody's does when it is a real model.
+	const bool bParts = Team == 0 || PeakAssets::HasGun(WeaponId::M4A1);
+	for (int32 Index = 0; bParts && Index < GunPartCount; ++Index)
 	{
 		GunParts.Add(AddModel(WeaponRoot, nullptr));
 	}
@@ -283,7 +286,7 @@ void APeakCharacter::BuildWeaponMesh()
 {
 	if (WeaponShape)
 	{
-		// The player's own gun comes in parts that move, everybody else's in one piece.
+		// The player's own gun comes in parts that move, everybody else's generated one in one piece.
 		const auto Wear = [this](UStaticMeshComponent* Part, const FPeakShape* Shape)
 		{
 			if (Shape && GunFinish)
@@ -299,7 +302,15 @@ void APeakCharacter::BuildWeaponMesh()
 		for (int32 Index = 0; Index < GunParts.Num(); ++Index)
 		{
 			const GunPart Part = static_cast<GunPart>(Index);
-			Wear(GunParts[Index], GunHasPart(ShownGun, Part) ? PeakShapes::WeaponPart(ShownGun, Part, GunFinish != nullptr) : nullptr);
+			GunParts[Index]->EmptyOverrideMaterials(); // a real model brings its own
+			if (PeakAssets::HasGun(ShownGun) && !KeepsGenerated(ShownGun, Part))
+			{
+				GunParts[Index]->SetStaticMesh(PeakAssets::GunPart(ShownGun, Part));
+			}
+			else
+			{
+				Wear(GunParts[Index], GunHasPart(ShownGun, Part) ? PeakShapes::WeaponPart(ShownGun, Part, GunFinish != nullptr) : nullptr);
+			}
 			GunParts[Index]->SetVisibility(IsArmed() && GunHasPart(ShownGun, Part));
 		}
 		if (GunParts.Num() == 0)

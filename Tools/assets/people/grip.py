@@ -24,7 +24,7 @@ def pillar(p, centre, half, axes, top=None):
 SHAPES = {
     "RifleGrip": dict(side=1, solid=lambda p: pillar(p, [1.6, 0], [2.35, 1.5], [0, 1], 4.6), wrist=[-7.4, 1.2, -2.6], fingers=[.88, .42, .12], palm=[.4, -1, 0], trigger=[5.0, .1, 3.3], thumb=[2.6, -2.5, 3.2], tips=[None, [2.7, -2.1, .9], [2.6, -2.1, -1.0], [2.0, -2.1, -2.8]]),
     "PistolGrip": dict(side=1, solid=lambda p: pillar(p, [-.7, 0], [2.6, 1.5], [0, 1], 4.4), wrist=[-10.0, 1.2, -2.2], fingers=[.88, .42, .12], palm=[.4, -1, 0], trigger=[3.4, .1, 3.2], thumb=[2.2, -2.5, 3.9], tips=[None, [.6, -2.1, 1.0], [.5, -2.1, -.9], [-.2, -2.1, -2.6]]),
-    "Cradle": dict(side=0, solid=lambda p: pillar(p, [0, 0], [2.5, 2.8], [1, 2]), wrist=[-6.0, -6.6, -6.2], fingers=[.50, .84, .22], palm=[0, -.2, 1], trigger=None, thumb=[3.6, -3.4, 1.2], tips=[[3.8, 3.1, 1.2], [1.8, 3.1, 1.6], [-.2, 3.1, 1.4], [-2.1, 3.1, .6]]),
+    "Cradle": dict(side=0, solid=lambda p: pillar(p, [0, 0], [2.5, 2.8], [1, 2]), wrist=[-6.0, -6.6, -6.2], fingers=[.50, .84, .22], palm=[0, -.2, 1], trigger=None, thumb=[6.6, -2.9, .9], thumb_reach=([-55, -10, 0, 0, -45], [28, 45, 50, 45, 45]), tips=[[3.8, 3.1, 1.2], [1.8, 3.1, 1.6], [-.2, 3.1, 1.4], [-2.1, 3.1, .6]]),
     "PistolSupport": dict(side=0, solid=lambda p: pillar(p, [-.2, .1], [3.1, 2.6], [0, 1]), wrist=[-7.4, -4.0, -2.6], fingers=[.95, -.25, -.1], palm=[.25, 1, 0], shift=[-.7, 1.0, 0], trigger=None, thumb=[5.0, -3.0, 2.6], tips=[[2.3, 3.3, 1.2], [2.3, 3.3, -.7], [2.1, 3.3, -2.5], [1.4, 3.3, -4.2]]),
     "StockGrip": dict(side=1, solid=lambda p: pillar(p, [0, 0], [2.0, 1.5], [0, 1]), wrist=[-8.4, 1.4, -3.2], fingers=[.88, .42, .12], palm=[.4, -1, 0], trigger=[6.0, .1, 3.7], thumb=[.8, 2.3, 4.6], tips=[None, [.9, -2.1, .9], [.8, -2.1, -1.0], [.2, -2.1, -2.8]]),
     "Magazine": dict(side=0, solid=lambda p: pillar(p, [0, 0], [3.1, 1.3], [0, 1]), wrist=[-8.8, -1.4, -1.2], fingers=[.88, -.42, .05], palm=[.4, 1, 0], trigger=None, thumb=[-.6, 2.2, 3.0], tips=[[1.2, 2.0, 2.4], [1.2, 2.0, .6], [1.1, 2.0, -1.3], [.5, 2.0, -3.1]]),
@@ -133,7 +133,7 @@ def close(hand, spec):
 
     # How far joints go: spread, three bends, twist.
     low, high = np.tile([-16.0, 0, 2, 0, -5], (5, 1)), np.tile([12.0, 88, 98, 58, 5], (5, 1))
-    low[0], high[0] = [-28, -12, -8, -14, -35], [28, 45, 50, 65, 35]
+    low[0], high[0] = spec.get("thumb_reach", ([-28, -12, -8, -14, -35], [28, 45, 50, 65, 35]))
     reach = [3.0] * 3 + [1.4] * 3
     bounds = [np.concatenate([np.multiply(sign, reach), ((limit - natural) / scale).ravel()]) for sign, limit in ((-1, low), (1, high))]
     found = least_squares(cost, np.zeros(31), max_nfev=80, bounds=bounds)

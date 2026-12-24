@@ -45,8 +45,7 @@ void peak_pose(const double* pose, const double* gun, int weapon, double firmnes
 	else
 	{
 		// Where APeakCharacter holds it, pose[8] being how far it is aimed and pose[9] the view's pitch.
-		const bool pistol = hold.Id == WeaponId::Glock17;
-		const Vec3 hip{pistol ? 38.0 : 26.0, 13, -17}, sighted{pistol ? 48.0 : 30.0, 0, -GetWeapon(hold.Id).SightHeightCm};
+		const Vec3 hip = HipHold(hold.Id), sighted = SightedHold(hold.Id);
 		const Vec3 origin = body.TorsoPoint({}), eye = body.TorsoPoint({8, 0, 165});
 		ShapeFrame view{eye, body.TorsoPoint({1, 0, 0}) - origin, body.TorsoPoint({0, 1, 0}) - origin, body.TorsoPoint({0, 0, 1}) - origin};
 		view = PersonRig::Turned(view, view.Y, -pose[9] * DegToRad);
