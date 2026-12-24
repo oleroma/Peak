@@ -214,6 +214,26 @@ void TestDangerOfPeeking()
 	EXPECT(place.Repeats == 0.0); // another edge
 	place.Appears(watcher, {900, 120, 160}, 60.0);
 	EXPECT(place.Repeats == 0.0); // long ago
+	for (int post = 0; post < 12; ++post)
+	{
+		place.Appears(watcher, {900, 200.0 + 45.0 * post, 160}, 0.4);
+		EXPECT(place.Repeats <= 1.0); // walking past posts
+	}
+	// Any time in cover: no rhythm of 0.2 s looks at 19 % stays free.
+	for (const double in : {0.15, 0.2, 0.25, 0.3, 0.35, 0.6, 1.0})
+	{
+		PlaceMemory rhythm;
+		double danger = 0.0;
+		int answered = 0;
+		for (int peek = 1; peek <= 6 && !answered; ++peek)
+		{
+			rhythm.Appears(watcher, {900, 0, 160}, peek == 1 ? 10.0 : in);
+			for (int i = 0; i < 20; ++i) { danger = StepDanger(danger, DangerRate(0.19, 900.0, rhythm.Repeats), 0.01); }
+			answered = danger >= DangerNeeded(1.0) ? peek : 0;
+			danger = StepDanger(danger, 0.0, in);
+		}
+		EXPECT(answered > 1);
+	}
 
 	EXPECT(DangerRate(0.0, 900.0, 3) == 0.0 && after(Whole, 60.0, 900.0) <= CrewTuning::DangerMost);
 	EXPECT(std::tan(WaitingWanderDeg(1.5, 1200.0, 0.0) * DegToRad) * 1200.0 < 14.0);

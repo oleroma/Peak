@@ -164,6 +164,10 @@ void TestTogether()
 	held = corner;
 	held.SinceSeen = 0.1;
 	EXPECT(AnswerCorner(held, 0.0) == CornerAnswer::Wait);
+	held.SinceSeen = 0.2; // jiggling does not keep the answer away
+	EXPECT(AnswerCorner(held, 0.99) == CornerAnswer::EdgeFire);
+	held.Looks = StaleLooks;
+	EXPECT(AnswerCorner(held, 0.99) == CornerAnswer::Wait);
 
 	EXPECT(PeekRest(0.9, 0.5, false) > PeekRest(0.1, 0.5, false) && PeekRest(0.1, 0.5, true) > PeekRest(0.1, 0.5, false));
 	EXPECT(PeekRest(0.0, 0.0, false) >= 0.5 && PeekRest(1.0, 1.0, true) < 5.0);
