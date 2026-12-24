@@ -599,25 +599,22 @@ private:
 			{
 				Add(f, alongY ? Vec3{at - 9, edge - 5, z} : Vec3{edge - 5, at - 9, z}, alongY ? Vec3{at + 9, edge + 5, z + 219} : Vec3{edge + 5, at + 9, z + 219}, Surface::Wood);
 			}
+			Add(f, alongY ? Vec3{at - 9, a - 5, z + 214} : Vec3{a - 5, at - 9, z + 214}, alongY ? Vec3{at + 9, b + 5, z + 224} : Vec3{b + 5, at + 9, z + 224}, Surface::Wood);
 		};
-		constexpr double North = -316, South = -84, East = 876, PassageWest = 494, PassageEast = 706, RoomTop = 66;
-		wall(false, North, -in, East, 205, 130);
-		wall(false, South, -in, PassageWest);
-		wall(false, South, PassageEast, East);
-		wall(true, PassageWest, South - 6, RoomTop);
-		wall(true, PassageEast, South - 6, RoomTop);
-		wall(false, RoomTop, 414, East, 600, 130);
+		constexpr double NorthWall = -316, SouthWall = -84, EastWall = 876, PassageWest = 494, PassageEast = 706, RoomTop = 66;
+		wall(false, NorthWall, -in, EastWall, 205, 130);
+		wall(false, SouthWall, -in, PassageWest);
+		wall(false, SouthWall, PassageEast, EastWall);
+		wall(true, PassageWest, SouthWall - 6, RoomTop);
+		wall(true, PassageEast, SouthWall - 6, RoomTop);
+		wall(false, RoomTop, 414, EastWall, 600, 130);
 		wall(true, 414, RoomTop, 400);
-		wall(false, 400, 400, East);
+		wall(false, 400, 400, EastWall);
 		wall(true, 414, 800, in);
-		wall(true, 24, -in, North);
-		wall(true, East, -in, North, -700, 130);
-		wall(true, East, North, 400);
-		wall(true, East, 400, in, 600, 130);
-		// The corridor's east end: a door that is locked.
-		Add(f, {East - 10, -250, z}, {East - 5, -150, z + 212}, Surface::Wood);
-		Add(f, {East - 13, -168, z + 98}, {East - 9, -160, z + 106}, Surface::Steel);
-
+		wall(true, 24, -in, NorthWall);
+		wall(true, EastWall, -in, NorthWall, -700, 130);
+		wall(true, EastWall, NorthWall, 400);
+		wall(true, EastWall, 400, in, 600, 130);
 		const auto spot = [&](double x, double y) { return f.ToWorld({x, y, z}); };
 		Places.WakeUp = spot(640, 260);
 		Places.Corner = spot(555, -40);
@@ -634,70 +631,522 @@ private:
 			AddNode(spot(way[0], way[1]), Region::Birch, k);
 		}
 
-		// Somebody's living room. The tea is still warm.
 		Stage = Moment::Always;
-		const Frame sofa = Place(f, {830, 250, z}, Pi);
-		Add(sofa, {-34, -95, 8}, {42, 95, 42}, Surface::Fabric);
+		const Frame floor = Place(f, {0, 0, z});
+		FurnishLivingRoom(floor);
+		FurnishCorridor(floor);
+		FurnishNextRoom(floor);
+		FurnishWindowSide(floor);
+		FurnishLanding(floor);
+		Rng = before;
+	}
+
+	// The furniture of the top floor. Its frames start at floor level, the ceiling is 335 above. The walking
+	// routes (Ways) keep 60 cm to each side, and what the player can hide behind is checked in OpeningTests.
+
+	/** Turned in its own plane: a picture that hangs crooked. */
+	static Frame Crooked(const Frame& f, double angle)
+	{
+		return {f.Origin, f.X * std::cos(angle) + f.Z * std::sin(angle), f.Y, f.Z * std::cos(angle) - f.X * std::sin(angle)};
+	}
+
+	/** One end up or down: x climbs by the angle. */
+	static Frame Sloped(const Frame& f, const Vec3& at, double yaw, double angle)
+	{
+		return Crooked(Place(f, at, yaw), angle);
+	}
+
+	/** A door leaf with panels and handles on both sides. The hinge is at the origin, the leaf runs along x. */
+	void AddDoorLeaf(const Frame& f, double width)
+	{
+		Add(f, {0, -1.8, 1.5}, {width, 1.8, 210}, Surface::White);
+		Add(f, {13, -2.5, 22}, {width - 13, 2.5, 88}, Surface::White);
+		Add(f, {13, -2.5, 112}, {width - 13, 2.5, 196}, Surface::White);
+		Add(f, {width - 19, -6, 99}, {width - 6, 6, 102}, Surface::Steel); // the handles
+	}
+
+	/** The closed or ajar door of another flat, in a deep frame. Behind it is only darkness. The hinge is left (-1) or right (1). */
+	void AddFlatDoor(const Frame& wall, double hinge, double open)
+	{
+		Add(wall, {-47, 0, 0}, {47, 1.2, 212}, Surface::Asphalt);
+		Add(wall, {-56, 0, 0}, {-46, 11, 212}, Surface::Wood);
+		Add(wall, {46, 0, 0}, {56, 11, 212}, Surface::Wood);
+		Add(wall, {-56, 0, 211}, {56, 11, 221}, Surface::Wood);
+		AddDoorLeaf(Place(wall, {hinge * 45.0, 3.6, 0}, hinge < 0.0 ? open : Pi - open), 89);
+	}
+
+	void AddWallLamp(const Frame& wall, bool lit)
+	{
+		Add(wall, {-4, 0, 178}, {4, 5, 196}, Surface::Steel);
+		Add(wall, {-7, 4, 184}, {7, 12, 206}, lit ? Surface::WarmLight : Surface::White);
+	}
+
+	void AddExtinguisher(const Frame& wall)
+	{
+		Add(wall, {-7, 3, 62}, {7, 17, 108}, Surface::Fabric);
+		Add(wall, {-5, 1, 62.5}, {5, 19, 107.5}, Surface::Fabric);
+		Add(wall, {-3, 7, 108}, {3, 13, 114}, Surface::Steel);
+		Add(wall, {-2, 5, 114}, {2, 20, 117}, Surface::Asphalt);
+		AddLine(wall, {3, 10, 112}, {10, 11, 78}, 1.1, Surface::Asphalt);
+	}
+
+	/** Heel at the origin, toe along x. */
+	void AddShoe(const Frame& f, Surface s)
+	{
+		Add(f, {0, -4.5, 0}, {28, 4.5, 6}, s);
+		Add(f, {0.5, -4, 6}, {13, 4, 11}, s);
+	}
+
+	/** A snake plant: stiff upright leaves in a pot. */
+	void AddPlant(const Frame& f, double size)
+	{
+		const double r = 0.17 * size, rim = 0.36 * size;
+		Add(f, {-r, -r, 0}, {r, r, rim}, Surface::White);
+		Add(f, {-r * 0.85, -r * 0.85, rim}, {r * 0.85, r * 0.85, rim + 1}, Surface::Asphalt);
+		for (int leaf = 0; leaf < 6; ++leaf)
+		{
+			const double yaw = leaf * 2.4, width = 0.055 * size;
+			const Frame blade = Sloped(f, {r * 0.4 * std::cos(yaw), r * 0.4 * std::sin(yaw), rim}, yaw, -0.09 - leaf % 3 * 0.09);
+			Add(blade, {-0.01 * size, -width, 0}, {0.01 * size, width, (0.5 + leaf * 5 % 7 * 0.05) * size}, Surface::DarkConcrete);
+		}
+	}
+
+	/** A desk with a computer; the person sits on the side of +y. */
+	void AddWorkplace(const Frame& f)
+	{
+		Add(f, {-70, -35, 71}, {70, 35, 74}, Surface::Wood);
+		Add(f, {-68, -33, 0}, {-65, 33, 71}, Surface::Steel);
+		Add(f, {30, -30, 8}, {68, 32, 71}, Surface::White); // drawers
+		Add(f, {-32, -20, 86}, {26, -17, 120}, Surface::Asphalt);
+		Add(f, {-30, -17, 88}, {24, -16.6, 118}, Surface::Light);
+		Add(f, {-10, -26, 74}, {4, -14, 88}, Surface::Asphalt);
+		Add(f, {-26, 2, 74}, {18, 16, 76}, Surface::DarkConcrete); // keyboard
+		Add(f, {44, 0, 74}, {52, 8, 84}, Surface::White);
+	}
+
+	void AddOfficeChair(const Frame& f)
+	{
+		AddLine(f, {-28, 0, 5}, {28, 0, 5}, 2.5, Surface::Asphalt);
+		AddLine(f, {0, -28, 5}, {0, 28, 5}, 2.5, Surface::Asphalt);
+		Add(f, {-3, -3, 5}, {3, 3, 44}, Surface::Steel);
+		Add(f, {-24, -24, 44}, {24, 24, 52}, Surface::DarkConcrete);
+		Add(f, {-22, 21, 60}, {22, 27, 104}, Surface::DarkConcrete);
+	}
+
+	/** Curtains on a rail, seen from the room: x along the window, y into the room. Each entry is a fold of cloth. */
+	void AddCurtain(const Frame& wall, double from, double to, double bottom, double height, int folds, Surface s)
+	{
+		for (int n = 0; n < folds; ++n)
+		{
+			const double w = (to - from) / folds, x = from + n * w, deep = n % 2 == 0 ? 2.0 : 5.5;
+			Add(wall, {x, deep, bottom}, {x + w, deep + 4.5, height}, s);
+		}
+	}
+
+	/** Dinner for two in front of the television. The hob is still on. */
+	void FurnishLivingRoom(const Frame& g)
+	{
+		Add(g, {420, 72, 0}, {870, 394, 1}, Surface::Wood); // floorboards
+		Add(g, {500, -84, 0}, {700, 72, 1}, Surface::Wood);
+		Add(g, {666, 70, 1}, {870, 72, 10}, Surface::White); // skirting
+		Add(g, {500, -84, 1}, {502, 60, 10}, Surface::White);
+		AddDoorLeaf(Place(g, {534, 76, 0}, Pi - 0.13), 106);
+
+		const Frame sofa = Place(g, {830, 250, 0}, Pi);
+		Add(sofa, {-34, -95, 4}, {42, 0, 42}, Surface::Fabric);
+		Add(sofa, {-34, 1, 4}, {42, 95, 42}, Surface::Fabric);
 		Add(sofa, {-40, -100, 0}, {-22, 100, 84}, Surface::Fabric);
 		Add(sofa, {-34, -106, 0}, {42, -92, 60}, Surface::Fabric);
 		Add(sofa, {-34, 92, 0}, {42, 106, 60}, Surface::Fabric);
-		const Frame tea = Place(f, {720, 330, z}, 0.15);
-		Add(tea, {-40, -26, 36}, {40, 26, 40}, Surface::Wood);
-		Add(tea, {-37, -23, 0}, {-32, 23, 36}, Surface::Wood);
-		Add(tea, {32, -23, 0}, {37, 23, 36}, Surface::Wood);
-		Add(tea, {-20, -8, 40}, {-12, 0, 49}, Surface::White);
-		Add(tea, {6, 4, 40}, {14, 12, 49}, Surface::White);
-		Add(tea, {14, -18, 40}, {30, 2, 42}, Surface::DarkConcrete);
-		Add(f, {432, 90, z}, {470, 330, z + 190}, Surface::Wood); // shelves
-		for (int n = 0; n < 9; ++n)
-		{
-			Add(f, {466, 100 + n * 25.0, z + 50 + n % 3 * 48}, {474, 118 + n * 25.0, z + 76 + n % 3 * 48}, n % 2 == 0 ? Surface::White : Surface::Fabric);
-		}
-		Add(f, {560, 150, z}, {760, 300, z + 1.2}, Surface::Fabric); // the rug
-		Add(f, {600, 380, z + 120}, {690, 393, z + 180}, Surface::Wood); // a picture
-		Add(f, {606, 379, z + 126}, {684, 381, z + 174}, Surface::White);
-		// Only here is the power still on.
-		Add(f, {836, 100, z + 116}, {860, 124, z + 146}, Surface::WarmLight);
-		Add(f, {846, 110, z}, {850, 114, z + 116}, Surface::Steel);
+		Add(Sloped(sofa, {-12, 66, 43}, 0.1, 1.2), {0, -22, -6}, {42, 22, 6}, Surface::White); // cushions
+		Add(Sloped(sofa, {-10, -62, 43}, -0.2, 1.0), {0, -22, -6}, {42, 22, 6}, Surface::Drywall);
+		Add(sofa, {-14, -34, 42}, {47, 24, 45}, Surface::Rubble); // a blanket, thrown off
+		Add(Place(sofa, {60, -4, 1}, 0.3), {-16, -26, 0}, {14, 24, 5}, Surface::Rubble);
 
-		// The corridor: other people's doors, and what they dropped.
-		for (const double x : {-900.0, -420.0, 330.0})
+		Add(g, {588, 145, 1}, {772, 348, 2}, Surface::White); // the rug
+		Add(g, {594, 151, 2}, {766, 342, 2.6}, Surface::Fabric);
+		const Frame tea = Place(g, {738, 262, 2}, Pi * 0.5 + 0.06);
+		Add(tea, {-58, -25, 36}, {58, 25, 40}, Surface::Wood);
+		for (const double x : {-53.0, 49.0})
 		{
-			Add(f, {x - 48, South - 11, z}, {x + 48, South - 5, z + 212}, Surface::Wood);
-			Add(f, {x + 34, South - 14, z + 98}, {x + 42, South - 10, z + 106}, Surface::Steel);
+			Add(tea, {x, -22, 0}, {x + 4, 22, 36}, Surface::Wood);
 		}
-		for (const double x : {-700.0, -100.0})
+		for (const double x : {-34.0, 24.0})
 		{
-			Add(f, {x - 48, North + 5, z}, {x + 48, North + 11, z + 212}, Surface::Wood);
+			Add(tea, {x - 13, -22, 40}, {x + 13, 2, 41.4}, Surface::White);
+			Add(tea, {x - 8, -17, 41.4}, {x + 1, -6, 44}, x < 0.0 ? Surface::Wood : Surface::Fabric);
+			AddLine(tea, {x + 15, -20, 40.5}, {x + (x < 0.0 ? 15.0 : 9.0), 0, x < 0.0 ? 40.5 : 42.5}, 0.6, Surface::Steel);
 		}
+		Add(tea, {-20, 8, 40}, {-13, 15, 53}, Surface::Glass);
+		Add(Place(tea, {38, 12, 40}, 0.6), {-7, -3.5, 0}, {7, 3.5, 7}, Surface::Glass); // the other glass fell over
+		Add(tea, {-2, 6, 40}, {6, 14, 62}, Surface::DarkConcrete); // the bottle
+		Add(tea, {0.5, 8.5, 62}, {3.5, 11.5, 71}, Surface::DarkConcrete);
+
+		// The television has lost its programme.
+		Add(g, {424, 112, 12}, {466, 296, 42}, Surface::Wood);
+		Add(g, {428, 120, 1}, {460, 288, 12}, Surface::Asphalt);
+		Add(g, {432, 184, 42}, {454, 224, 52}, Surface::Asphalt);
+		Add(g, {438, 139, 50}, {443, 269, 124}, Surface::Asphalt);
+		static constexpr Surface Bars[] = {Surface::White, Surface::WarmLight, Surface::Glass, Surface::Light, Surface::Ember, Surface::Fabric, Surface::Steel};
+		for (int n = 0; n < 7; ++n)
+		{
+			Add(g, {443, 142 + n * 17.7, 70}, {443.6, 142 + (n + 1) * 17.7, 121}, Bars[n]);
+		}
+		Add(g, {436, 240, 42}, {460, 270, 47}, Surface::DarkConcrete);
+
+		// The kitchen corner.
+		Add(g, {430, 334, 3}, {490, 392, 182}, Surface::White);
+		Add(g, {430, 333.4, 116}, {490, 334.2, 118}, Surface::Asphalt);
+		Add(g, {483, 330, 70}, {485, 334, 110}, Surface::Steel);
+		Add(g, {483, 330, 124}, {485, 334, 160}, Surface::Steel);
+		Add(Crooked(Place(g, {452, 333, 142}), 0.08), {-9, 0, -12}, {9, 0.8, 12}, Surface::Drywall); // a child's drawing
+		Add(Crooked(Place(g, {452, 333, 142}), 0.08), {-5, -0.4, -6}, {4, 0, 4}, Surface::Fabric);
+		Add(g, {494, 344, 0}, {612, 392, 10}, Surface::Asphalt);
+		Add(g, {494, 338, 10}, {612, 392, 86}, Surface::White);
+		Add(g, {492, 334, 86}, {614, 393, 90}, Surface::Wood);
+		for (const double x : {494.0, 553.0})
+		{
+			Add(g, {x + 58, 337.5, 12}, {x + 59.4, 338.4, 85}, Surface::Asphalt);
+			Add(g, {x + 18, 335, 78}, {x + 40, 338, 80}, Surface::Steel);
+		}
+		Add(g, {498, 342, 90}, {550, 386, 91}, Surface::Asphalt);
+		Add(g, {502, 360, 91}, {524, 382, 104}, Surface::Steel); // the pot
+		Add(g, {524, 369, 99}, {540, 373, 101}, Surface::Asphalt);
+		Add(g, {530, 346, 91}, {546, 362, 91.5}, Surface::Ember);
+		Add(g, {570, 345, 90}, {606, 380, 90.6}, Surface::Steel); // the sink
+		Add(g, {586, 383, 90}, {589, 386, 114}, Surface::Steel);
+		Add(g, {586, 364, 112}, {589, 386, 114}, Surface::Steel);
+		Add(g, {494, 360, 152}, {573, 394, 216}, Surface::White); // cupboards, one of them open
+		Add(g, {533, 359.4, 153}, {534.4, 360.2, 215}, Surface::Asphalt);
+		Add(g, {574, 362, 152}, {612, 394, 216}, Surface::White);
+		Add(g, {576, 361.2, 155}, {610, 362.1, 213}, Surface::Asphalt);
+		Add(g, {577, 360, 156}, {600, 361.4, 172}, Surface::White);
+		Add(Place(g, {612, 361, 152}, -1.9), {0, -1, 0}, {37, 1, 64}, Surface::White);
+
+		const Frame picture = Crooked(OnWall(g, {690, 394, 152}, {0, -1, 0}), 0.09);
+		Add(picture, {-42, 0, -28}, {42, 2.5, 28}, Surface::Wood);
+		Add(picture, {-38, 2.5, -24}, {38, 3, 24}, Surface::White);
+		Add(picture, {-38, 3, -24}, {38, 3.3, -6}, Surface::DarkConcrete);
+		Add(picture, {12, 3, 4}, {22, 3.3, 14}, Surface::Fabric);
+
+		// A bookcase with a few books on the floor.
+		Add(g, {774, 391, 0}, {868, 394, 186}, Surface::Wood);
+		Add(g, {772, 368, 0}, {775, 394, 188}, Surface::Wood);
+		Add(g, {866, 368, 0}, {869, 394, 188}, Surface::Wood);
+		static constexpr Surface Covers[] = {Surface::Fabric, Surface::White, Surface::DarkConcrete, Surface::Drywall};
+		for (int shelf = 0; shelf < 5; ++shelf)
+		{
+			const double h = 4 + shelf * 45.0;
+			Add(g, {775, 369, h}, {866, 391, h + 3}, Surface::Wood);
+			for (int n = 0; n < 2 && shelf < 4; ++n)
+			{
+				const double x = 777 + n * 38.0 + shelf % 2 * 14;
+				Add(g, {x, 373, h + 3}, {x + 34 - n * 8, 391, h + 26 + (n * 5 + shelf * 3) % 9}, Covers[(n + shelf) % 4]);
+			}
+		}
+
+		// Drawn curtains, and the lamp.
+		const Frame window = OnWall(g, {870, 250, 0}, {-1, 0, 0});
+		AddLine(window, {-118, 6, 252}, {118, 6, 252}, 1.4, Surface::Steel);
+		Add(window, {-20, 0, 80}, {26, 1, 246}, Surface::Asphalt);
+		Add(window, {1, 0, 80}, {5, 2, 246}, Surface::White);
+		AddCurtain(window, -110, -20, 64, 250, 3, Surface::White);
+		AddCurtain(window, 26, 110, 64, 250, 3, Surface::White);
+		Add(g, {834, 98, 138}, {862, 126, 164}, Surface::WarmLight);
+		Add(g, {846, 110, 3}, {850, 114, 138}, Surface::Steel);
+		Add(g, {834, 98, 1}, {862, 126, 3}, Surface::Steel);
+		AddPlant(Place(g, {742, 106, 1}), 78);
+
+		// Coats and shoes at the door.
+		Add(g, {697.5, -62, 170}, {700, 44, 178}, Surface::Wood);
+		static constexpr Surface Cloth[] = {Surface::DarkConcrete, Surface::Fabric, Surface::Rubble};
+		for (int n = 0; n < 3; ++n)
+		{
+			const double y = -42 + n * 33.0, low = n == 1 ? 104 : 78;
+			Add(g, {689, y - 13, low}, {697, y + 13, 168}, Cloth[n]);
+			Add(g, {691, y - 18, low + 14}, {698, y + 18, 160}, Cloth[n]); // the sleeves
+		}
+		AddShoe(Place(g, {697, -48, 1}, Pi), Surface::Asphalt);
+		AddShoe(Place(g, {697, -36, 1}, Pi - 0.1), Surface::Asphalt);
+		AddShoe(Place(g, {698, 4, 1}, Pi + 0.3), Surface::Fabric);
+	}
+
+	/** Everybody left this corridor at a run. */
+	void FurnishCorridor(const Frame& g)
+	{
+		constexpr double NorthFace = -310, SouthFace = -90;
+		const auto north = [&](double x) { return OnWall(g, {x, NorthFace, 0}, {0, 1, 0}); };
+		const auto south = [&](double x) { return OnWall(g, {x, SouthFace, 0}, {0, -1, 0}); };
+		Add(g, {-1175, -264, 0}, {870, -136, 0.8}, Surface::Fabric); // the runner
+		Add(g, {-1175, NorthFace, 0}, {135, NorthFace + 2, 11}, Surface::Wood);
+		Add(g, {275, NorthFace, 0}, {870, NorthFace + 2, 11}, Surface::Wood);
+		Add(g, {-1175, SouthFace - 2, 0}, {488, SouthFace, 11}, Surface::Wood);
+		Add(g, {712, SouthFace - 2, 0}, {870, SouthFace, 11}, Surface::Wood);
+		AddFlatDoor(south(-420), 1, 0.42);
+		AddFlatDoor(south(330), -1, 0.0);
+		AddFlatDoor(north(-700), -1, 0.5);
+		AddFlatDoor(north(-100), -1, 0.3);
+		AddFlatDoor(OnWall(g, {870, -200, 0}, {-1, 0, 0}), 1, 0.0); // locked
+		for (const double x : {-560.0, 40.0, 420.0})
+		{
+			AddWallLamp(north(x), x > 0.0);
+		}
+		AddWallLamp(south(-180), true);
+		AddExtinguisher(south(215));
+		Add(g, {290, -130, 0}, {370, -95, 1.5}, Surface::Rubble); // doormats
+		Add(g, {-140, -305, 0}, {-60, -270, 1.5}, Surface::Rubble);
 		for (const double x : {-640.0, 420.0})
 		{
-			Add(f, {x - 70, -214, top - 7}, {x + 70, -186, top - 1}, Surface::Light);
+			Add(g, {x - 70, -214, 328}, {x + 70, -186, 334}, Surface::Light);
 		}
-		Add(Place(f, {40, -110, z}, 0.4), {-28, -18, 0}, {28, 14, 34}, Surface::Fabric); // a suitcase that burst open
-		Add(Place(f, {60, -134, z}, 1.1), {-22, -14, 0}, {22, 14, 3}, Surface::White);
-		AddFire(spot(-930, -170), 60);
 
-		// The next room, turned over by somebody in a hurry.
-		AddFoldingTable(Place(f, {330, -1040, z}, 0.2));
-		const Frame desk = OnSide(Place(f, {470, -880, z + 38}, 0.5));
-		Add(desk, {-75, -38, 0}, {75, 38, 5}, Surface::Wood);
-		Add(f, {40, -760, z}, {86, -560, z + 185}, Surface::Steel); // lockers
-		Add(f, {560, -1165, z}, {760, -1120, z + 75}, Surface::Wood);
-		AddChair(Place(f, {560, -1040, z}, 0.7), Pose::Side);
-		AddChair(Place(f, {330, -520, z}, 2.0), Pose::Back);
+		// A piece of the ceiling came down.
+		Add(g, {60, -262, 333.5}, {186, -138, 335}, Surface::Asphalt);
+		Add(Sloped(g, {186, -200, 333}, Pi, -0.75), {0, -61, 0}, {124, 61, 2}, Surface::White);
+		AddLine(g, {90, -225, 335}, {104, -238, 214}, 0.9, Surface::Asphalt);
+		AddLine(g, {130, -160, 335}, {122, -172, 236}, 0.7, Surface::Steel);
+		Add(Sloped(g, {-24, -302, 1}, 0.03, 0.0), {0, 0, 0}, {60, 14, 2}, Surface::White);
+		Random bits(41);
+		for (int n = 0; n < 5; ++n)
+		{
+			const double r = bits.Range(3, 11);
+			const Vec3 at{bits.Range(40, 230), bits.Range(-280, -120), 0.8};
+			Add(Place(g, at, bits.Range(0, Pi)), {-r, -r * 0.6, 0}, {r, r * 0.6, bits.Range(1, 4)}, Surface::White);
+		}
+
+		// What they dropped: an open suitcase, a shoe, a phone that is still lit.
+		const Frame suitcase = Place(g, {20, -116, 0}, 0.1);
+		Add(suitcase, {-34, -22, 0}, {34, 20, 13}, Surface::DarkConcrete);
+		Add(suitcase, {-34, 17, 13}, {34, 22, 46}, Surface::DarkConcrete);
+		Add(suitcase, {-26, -16, 13}, {20, 12, 19}, Surface::Fabric);
+		Add(Place(g, {74, -122, 0}, 0.7), {-16, -9, 0}, {16, 12, 3}, Surface::White);
+		AddShoe(OnSide(Place(g, {440, -152, 5.3}, 2.5)), Surface::Fabric);
+		const Frame phone = Place(g, {345, -228, 0.8}, 0.5);
+		Add(phone, {-8, -4, 0}, {8, 4, 0.9}, Surface::Asphalt);
+		Add(phone, {-7, -3.5, 0.9}, {7, 3.5, 1.1}, Surface::Light);
+		AddFire(g.ToWorld({-930, -170, 0}), 60);
+	}
+
+	/** An office, turned over by somebody in a hurry. Low drawers, tall cupboards and a tipped desk give cover. */
+	void FurnishNextRoom(const Frame& g)
+	{
+		Add(g, {30, -1150, 0}, {870, -322, 0.6}, Surface::DarkConcrete); // carpet
+		Add(g, {30, -324, 0.6}, {140, -322, 11}, Surface::Wood);
+		Add(g, {270, -324, 0.6}, {870, -322, 11}, Surface::Wood);
+		AddDoorLeaf(Place(g, {137, -328, 0}, -Pi * 0.5 - 0.12), 122);
+		AddDoorLeaf(Place(g, {886, -768, 0}, -Pi * 0.5 + 0.12), 122);
+
+		// Beside the way in: drawers to crouch behind.
+		Add(g, {276, -386, 0}, {374, -326, 104}, Surface::Steel);
+		Add(g, {274, -388, 104}, {375, -326, 107}, Surface::Wood);
+		Add(g, {324, -386.6, 3}, {326, -385.8, 102}, Surface::Asphalt);
+		for (const double h : {34.0, 69.0})
+		{
+			Add(g, {278, -386.6, h}, {372, -385.8, h + 1.2}, Surface::Asphalt);
+		}
+		Add(Place(g, {301, -354, 107}, 0.2), {-18, -13, 0}, {18, 13, 25}, Surface::Drywall); // a box of files
+
+		// Near the far door: tall cupboards that divide the room, one of them emptied.
+		for (int n = 0; n < 3; ++n)
+		{
+			const double y = -617 + n * 46.0;
+			Add(g, {692, y, 0}, {738, y + 45, 196}, Surface::Steel);
+			Add(g, {691.2, y + 38, 92}, {692, y + 40, 108}, Surface::White);
+		}
+		Add(g, {691, -523, 8}, {692.2, -482, 190}, Surface::Asphalt);
+		for (const double h : {70.0, 130.0})
+		{
+			Add(g, {690, -522, h}, {692.4, -483, h + 2.5}, Surface::Steel);
+		}
+		Add(Place(g, {690, -480, 0}, Pi - 0.5), {0, -1, 5}, {42, 1, 193}, Surface::Steel);
+		Add(Place(g, {716, -560, 196}, 0.3), {-19, -26, 0}, {17, 24, 28}, Surface::Drywall);
+
+		// In the middle: a desk on its side, the top towards the far door, and what stood on it.
+		const Frame desk = OnSide(Place(g, {530, -920, 38}, -1.13));
+		Add(desk, {-80, -38, 0}, {80, 52, 5}, Surface::Wood);
+		Add(desk, {-76, -34, 5}, {-72, 48, 68}, Surface::Steel);
+		Add(desk, {72, -34, 5}, {76, 48, 68}, Surface::Steel);
+		const Frame monitor = Sloped(g, {606, -940, 4}, 0.9, 0.12);
+		Add(monitor, {-28, -17, 0}, {28, 17, 3}, Surface::Asphalt);
+		Add(Place(g, {556, -838, 0.6}, 1.9), {-22, -7, 0}, {22, 7, 2.5}, Surface::Asphalt);
+
+		// Along the walls, almost as it was this morning.
+		AddWorkplace(Place(g, {150, -1105, 0}));
+		AddOfficeChair(Place(g, {175, -1020, 0}, 0.5));
+		AddFoldingTable(Place(g, {330, -1040, 0}, 0.2));
+		Add(Place(g, {360, -1040, 74}, 0.4), {-20, -16, 0}, {20, 16, 12}, Surface::White); // a tray of paper
+		Add(g, {40, -760, 0}, {86, -560, 185}, Surface::Steel); // lockers
+		for (int n = 1; n < 4; ++n)
+		{
+			Add(g, {85.8, -760 + n * 50.0 - 0.7, 6}, {86.6, -760 + n * 50.0 + 0.7, 180}, Surface::Asphalt);
+		}
+		Add(Place(g, {87, -600, 0}, 0.6), {0, -1, 6}, {38, 1, 180}, Surface::Steel);
+		Add(g, {560, -1165, 0}, {760, -1120, 75}, Surface::Wood);
+		Add(g, {590, -1160, 75}, {640, -1122, 104}, Surface::White); // the printer
+		Add(g, {596, -1122, 82}, {634, -1104, 84}, Surface::White);
+		AddChair(Place(g, {660, -1040, 0}, 0.7), Pose::Side);
+		AddChair(Place(g, {330, -520, 0}, 2.0), Pose::Back);
+		Add(g, {834, -556, 0}, {868, -522, 98}, Surface::White); // the water cooler
+		Add(g, {838, -552, 98}, {864, -526, 140}, Surface::Glass);
+
+		// Files on the west wall, half of them on the floor.
+		Add(g, {30, -1050, 0}, {33, -800, 192}, Surface::Wood);
+		for (int shelf = 0; shelf < 5; ++shelf)
+		{
+			const double h = 3 + shelf * 46.0, from = -1046 + shelf * 37 % 60;
+			Add(g, {33, -1050, h}, {64, -800, h + 3}, Surface::Wood);
+			if (shelf < 4)
+			{
+				Add(g, {36, from, h + 3}, {62, from + 74, h + 34}, shelf % 2 == 0 ? Surface::White : Surface::DarkConcrete);
+				Add(g, {36, from + 96, h + 3}, {62, from + 136 + shelf * 12, h + 34}, shelf % 2 == 0 ? Surface::Fabric : Surface::White);
+			}
+		}
+		Random spilled(97);
+		for (int n = 0; n < 4; ++n)
+		{
+			const Vec3 at{spilled.Range(84, 170), spilled.Range(-990, -800), 0.6};
+			Add(Place(g, at, spilled.Range(0, Pi)), {-15, -13, 0}, {15, 13, 6}, n % 3 == 0 ? Surface::Fabric : n % 3 == 1 ? Surface::White : Surface::DarkConcrete);
+		}
+
+		// The whiteboard hangs by one corner.
+		const Frame board = Crooked(OnWall(g, {540, -322, 150}, {0, -1, 0}), 0.16);
+		Add(board, {-92, 0, -52}, {92, 2, 52}, Surface::Steel);
+		Add(board, {-89, 2, -49}, {89, 2.6, 49}, Surface::White);
+		Add(board, {-50, 2, -56}, {50, 9, -53}, Surface::Steel);
+		for (int n = 0; n < 3; ++n)
+		{
+			Add(board, {-70 + n * 22.0, 2.6, 8 - n % 2 * 17.0}, {-56 + n * 22.0, 3, 22 - n % 2 * 17.0}, n % 2 == 0 ? Surface::Fabric : Surface::Drywall);
+		}
+		AddLine(board, {24, 2.8, -20}, {48, 2.8, 14}, 0.6, Surface::Asphalt);
+		AddLine(board, {48, 2.8, 14}, {76, 2.8, -8}, 0.6, Surface::Asphalt);
+
 		for (int n = 0; n < 9; ++n)
 		{
-			Add(Place(f, {Extra.Range(420, 800), Extra.Range(-1000, -420), z}, Extra.Range(0, Pi)), {-10, -14, 0}, {10, 14, 0.8}, Surface::White);
+			Add(Place(g, {Extra.Range(420, 800), Extra.Range(-1000, -420), 0.6}, Extra.Range(0, Pi)), {-10, -14, 0}, {10, 14, 0.8}, Surface::White);
 		}
-		Add(f, {500, -760, top - 7}, {640, -732, top - 1}, Surface::Light);
+		Add(g, {500, -760, 328}, {640, -732, 334}, Surface::Light);
+		Add(g, {330, -780, 333.5}, {450, -660, 335}, Surface::Asphalt); // here too a panel came down
+		Add(Sloped(g, {330, -720, 333}, 0.0, -1.1), {0, -59, 0}, {119, 59, 2}, Surface::White);
+		AddLine(g, {420, -690, 335}, {428, -702, 226}, 0.9, Surface::Asphalt);
+		// Blinds, one of them torn off at one end.
+		Add(g, {30, -1172, 230}, {375, -1168, 330}, Surface::Drywall);
+		Add(Crooked(Place(g, {430, -1168, 326}), -0.2), {0, -2, -70}, {330, 1, 0}, Surface::Drywall);
+	}
 
-		// The window side: rubble at the hole, and the landing.
-		Add(Place(f, {1120, -120, z}, 0.3), {-40, -60, 0}, {40, 60, 46}, Surface::Rubble);
-		Add(Place(f, {1110, 330, z}, -0.4), {-50, -40, 0}, {40, 40, 58}, Surface::Rubble);
-		AddFire(spot(930, 1040), 55);
-		Add(f, {560, 586, top - 7}, {700, 614, top - 1}, Surface::Light);
-		Rng = before;
+	/** The gallery along the windows. One bay of the front is gone, with the burning city behind it. */
+	void FurnishWindowSide(const Frame& g)
+	{
+		const Frame front = OnWall(g, {1172, 0, 0}, {-1, 0, 0}); // x runs south
+		// The dark window of the living room, with its curtains drawn.
+		Add(g, {882, 146, 72}, {884, 354, 254}, Surface::Drywall);
+		Add(g, {882, 236, 76}, {884.6, 266, 250}, Surface::Asphalt);
+		for (const double y : {140.0, 354.0})
+		{
+			Add(g, {882, y, 66}, {889, y + 6, 260}, Surface::Wood);
+		}
+		Add(g, {882, 140, 254}, {889, 360, 260}, Surface::Wood);
+		Add(g, {882, 136, 66}, {894, 364, 72}, Surface::Wood);
+		Add(g, {886, 146, 72}, {887, 354, 254}, Surface::Glass);
+
+		// Curtains, still tidy on both sides of the hole.
+		for (const double y : {-800.0, -200.0, 600.0})
+		{
+			const double half = y < -500.0 ? 370.0 : 165.0;
+			AddLine(front, {y - half, 7, 318}, {y + half, 7, 318}, 1.6, Surface::Steel);
+			AddCurtain(front, y - half, y - half + 42, 6, 316, 2, Surface::White);
+			AddCurtain(front, y + half - 42, y + half, 6, 316, 2, Surface::White);
+		}
+		// This rail holds at one end only.
+		AddLine(front, {382, 7, 316}, {138, 28, 128}, 1.6, Surface::Steel);
+		const Frame rag = Crooked(Place(front, {250, 17, 214}), -0.25);
+		Add(rag, {-26, -2, -96}, {-6, 2, 14}, Surface::White);
+		Add(rag, {-6, 1, -74}, {20, 5, 8}, Surface::White);
+
+		// The torn edges, with the steel sticking out.
+		static constexpr double Torn[][5] = { // y, z, half width, half height, turn
+			{8, 60, 22, 62, 0.12}, {2, 170, 15, 58, -0.2}, {14, 285, 24, 52, 0.15}, {60, 322, 48, 14, -0.12}, {170, 330, 70, 9, 0.08},
+			{300, 326, 62, 13, -0.06}, {372, 268, 20, 62, -0.2}, {381, 140, 14, 70, 0.1}, {366, 40, 26, 42, 0.25}, {150, 34, 44, 13, 0.14}};
+		for (const auto& t : Torn)
+		{
+			Add(Crooked(Place(front, {t[0], -14, t[1]}), t[4]), {-t[2], -14, -t[3]}, {t[2], 14, t[3]}, Surface::Rubble);
+		}
+		static constexpr double Bars[][6] = {{26, 210, 1180, 74, 196, 1176}, {24, 246, 1184, 60, 262, 1200}, {376, 200, 1182, 330, 184, 1168}};
+		for (const auto& b : Bars)
+		{
+			AddLine(g, {b[2], b[0], b[1]}, {b[5], b[3], b[4]}, 0.9, Surface::Steel);
+		}
+
+		// Everything the blast threw in.
+		Add(Place(g, {1120, -120, 0}, 0.3), {-40, -50, 0}, {40, 50, 30}, Surface::Rubble);
+		Add(Sloped(g, {1096, -104, 24}, 1.1, 0.35), {-34, -26, 0}, {34, 26, 13}, Surface::Rubble);
+		Add(Place(g, {1120, 335, 0}, -0.4), {-42, -34, 0}, {36, 36, 44}, Surface::Rubble);
+		Add(Sloped(g, {1112, 300, 14}, 2.0, -0.5), {-26, -20, 0}, {34, 20, 11}, Surface::Rubble);
+		Random blown(63);
+		for (int n = 0; n < 6; ++n)
+		{
+			const double r = blown.Range(4, 15);
+			const Vec3 at{blown.Range(900, 1150), blown.Range(-60, 430), 0};
+			Add(Place(g, at, blown.Range(0, Pi)), {-r, -r * 0.7, 0}, {r, r * 0.7, blown.Range(2, 9)}, Surface::Rubble);
+		}
+		for (int n = 0; n < 10; ++n)
+		{
+			const double r = blown.Range(5, 17);
+			const Vec3 at{blown.Range(890, 1150), blown.Range(-140, 470), 0.4};
+			Add(Place(g, at, blown.Range(0, Pi)), {-r, -r * 0.35, 0}, {r, r * 0.35, 0.8}, Surface::Glass);
+		}
+		AddFire(g.ToWorld({1138, 22, 0}), 42);
+
+		// Where people used to sit, and a pram nobody came back for.
+		Add(g, {890, 180, 40}, {930, 320, 45}, Surface::Wood);
+		for (const double y : {190.0, 304.0})
+		{
+			Add(g, {892, y, 0}, {928, y + 6, 40}, Surface::Steel);
+		}
+		const Frame pram = Place(g, {908, -300, 0}, Pi * 0.5 - 0.1);
+		Add(pram, {-34, -19, 42}, {30, 19, 48}, Surface::Fabric);
+		Add(pram, {-34, -19, 48}, {30, -16, 66}, Surface::Fabric);
+		Add(pram, {-34, 16, 48}, {30, 19, 66}, Surface::Fabric);
+		Add(pram, {27, -19, 48}, {30, 19, 66}, Surface::Fabric);
+		Add(pram, {-37, -20, 48}, {-6, 20, 94}, Surface::Fabric); // the hood
+		Add(pram, {-6, -16, 48}, {26, 16, 56}, Surface::White);
+		for (const double y : {-19.0, 19.0})
+		{
+			AddLine(pram, {-26, y, 12}, {24, y, 42}, 1.2, Surface::Steel);
+			AddLine(pram, {28, y, 46}, {52, y, 98}, 1.2, Surface::Steel);
+			for (const double x : {-28.0, 28.0})
+			{
+				Add(pram, {x - 10, y - 2, 2}, {x + 10, y + 2, 22}, Surface::Asphalt);
+			}
+		}
+		AddLine(pram, {52, -20, 98}, {52, 20, 98}, 1.6, Surface::Asphalt);
+	}
+
+	/** The way down. The lift stopped with its doors half open. */
+	void FurnishLanding(const Frame& g)
+	{
+		AddDoorLeaf(Place(g, {866, 533, 0}, -Pi * 0.5 - 0.12), 118);
+		const Frame lift = OnWall(g, {620, 406, 0}, {0, 1, 0});
+		Add(lift, {-62, 0, 0}, {-50, 9, 212}, Surface::Steel);
+		Add(lift, {50, 0, 0}, {62, 9, 212}, Surface::Steel);
+		Add(lift, {-62, 0, 212}, {62, 9, 226}, Surface::Steel);
+		Add(lift, {-50, 0, 0}, {50, 1, 212}, Surface::Asphalt);
+		Add(lift, {-6, 1, 0}, {9, 1.6, 209}, Surface::WarmLight);
+		Add(lift, {-50, 1, 1}, {-6, 4, 211}, Surface::DarkConcrete);
+		Add(lift, {9, 1, 1}, {50, 4, 211}, Surface::DarkConcrete);
+		Add(lift, {74, 0, 96}, {84, 2, 120}, Surface::Steel);
+		Add(lift, {77, 2, 110}, {81, 2.8, 114}, Surface::Ember);
+		AddWallLamp(OnWall(g, {870, 860, 0}, {-1, 0, 0}), true);
+
+		// A bag and a plant that were run over.
+		const Frame bag = Place(g, {760, 470, 0}, 0.4);
+		Add(bag, {-26, -13, 0}, {26, 13, 26}, Surface::Fabric);
+		AddLine(bag, {-22, 0, 27}, {20, 4, 35}, 1.4, Surface::Asphalt);
+		Add(Place(g, {716, 496, 0}, 1.0), {-14, -10, 0}, {14, 10, 3}, Surface::White);
+		AddPlant(OnBack(Place(g, {790, 800, 17}, 0.5)), 80);
+		Add(Place(g, {770, 790, 0}, 0.5), {-24, -20, 0}, {20, 22, 2.5}, Surface::Asphalt);
+		AddShoe(Place(g, {700, 690, 0}, 2.0), Surface::Asphalt);
+		AddFire(g.ToWorld({930, 1040, 0}), 55);
+		Add(g, {560, 586, 328}, {700, 614, 334}, Surface::Light);
 	}
 
 	void OpenPassages(Region where, std::vector<Storey>& plan)

@@ -46,68 +46,133 @@ public:
 		});
 	}
 
-	static Clip Step(uint64_t seed)
+	/** The same shot from another floor: concrete passes the thump and the rumble, never the crack. */
+	static Clip DistantShot(double joules, uint64_t seed)
 	{
 		Random rng(seed);
-		double low = 0.0;
-		return Render(0.16, 0.5, [&](double t)
+		const double size = Clamp(std::sqrt(joules / 1800.0), 0.45, 1.3);
+		double thump = 0.0, knock = 0.0, low = 0.0, lower = 0.0, roll = 1.0;
+		std::vector<double> wave = Sample(2.2, [&](double t)
 		{
-			low += (rng.Range(-1, 1) - low) * 0.12;
-			return low * std::exp(-t * 45.0) + 0.4 * std::sin(2.0 * Pi * 85.0 * t) * std::exp(-t * 60.0);
+			thump += 2.0 * Pi * (46.0 / size + 50.0 * std::exp(-t * 22.0)) / Rate;
+			// Small speakers have nothing below 150 Hz, so the thump also needs a part up here.
+			knock += 2.0 * Pi * (150.0 + 60.0 * std::exp(-t * 30.0)) / Rate;
+			low += (rng.Range(-1, 1) - low) * 0.06;
+			lower += (low - lower) * 0.06;
+			// The rumble rolls from storey to storey instead of just fading.
+			roll += (rng.Range(0.0, 2.0) - roll) * 0.0012;
+			const double attack = std::min(t * 160.0, 1.0);
+			return attack * (std::sin(thump) * std::exp(-t * 11.0 / size) + 0.45 * std::sin(knock) * std::exp(-t * 20.0)
+				+ 8.0 * lower * std::exp(-t * 14.0) + 5.0 * size * lower * std::max(roll, 0.2) * std::exp(-t * 2.4));
 		});
+		Stairwell(wave, 1.6, 0.35);
+		return Finish(wave, 0.95, 32.0);
+	}
+
+	/** A boot on concrete with the stairwell behind it. Running puts the whole weight on it at once. */
+	static Clip Step(uint64_t seed, bool running = false)
+	{
+		Random rng(seed);
+		const double weight = rng.Range(0.92, 1.08), sole = running ? rng.Range(0.018, 0.028) : rng.Range(0.055, 0.075);
+		double thump = 0.0, low = 0.0, band = 0.0;
+		std::vector<double> wave = Sample(running ? 0.46 : 0.34, [&](double t)
+		{
+			const double noise = rng.Range(-1, 1);
+			low += (noise - low) * 0.09;
+			band += (noise - low - band) * 0.35;
+			thump += 2.0 * Pi * ((running ? 68.0 : 88.0) + (running ? 95.0 : 60.0) * std::exp(-t * 55.0)) * weight / Rate;
+			const double heel = std::exp(-t * (running ? 26.0 : 48.0));
+			const double after = t > sole ? std::exp(-(t - sole) * 70.0) * std::min((t - sole) * 600.0, 1.0) : 0.0;
+			return std::min(t * 900.0, 1.0) * (std::sin(thump) * heel * (running ? 1.0 : 0.55)
+				+ (running ? 0.55 : 0.4) * std::sin(2.0 * Pi * 235.0 * weight * t) * std::exp(-t * 60.0) // the slab answers
+				+ low * 1.6 * std::exp(-t * 50.0) + band * 0.35 * std::exp(-t * 130.0))
+				+ after * (low * (running ? 1.5 : 1.0) + band * 0.22); // the sole comes down and grinds the dust
+		});
+		Stairwell(wave, running ? 0.7 : 0.5, running ? 0.35 : 0.25);
+		return Finish(wave, running ? 0.8 : 0.5, 40.0);
 	}
 
 	/** A man shouting through walls: a voice, but no words anybody could make out. */
 	static Clip Shout(uint64_t seed)
 	{
 		Random rng(seed);
-		struct Syllable { double Start, Length, Pitch, First, Second; };
-		static constexpr double Vowels[5][2] = {{730, 1090}, {530, 1840}, {390, 1990}, {570, 840}, {440, 1020}};
+		// Open mouth, so the first formants lie higher than in calm speech.
+		static constexpr double Vowels[5][3] = {{780, 1220, 2550}, {620, 1750, 2500}, {470, 1950, 2600}, {640, 960, 2450}, {500, 1080, 2350}};
+		static constexpr double Loci[3] = {850, 1700, 2100}; // where the second formant starts after b, d and g
+		struct Syllable { double Start, Length, Pitch, Stress; int Vowel; double Locus; };
 		std::vector<Syllable> words;
-		const double voice = rng.Range(125, 175);
-		const int count = 2 + static_cast<int>(rng.Range(0, 2.99));
-		double end = 0.02;
+		const double voice = rng.Range(170, 215); // a man's voice goes up by half when he shouts
+		const int count = 2 + rng.Index(3);
+		double end = 0.03;
 		for (int n = 0; n < count; ++n)
 		{
-			const double* vowel = Vowels[std::min(static_cast<int>(rng.Range(0, 5)), 4)];
-			const double length = n + 1 == count ? rng.Range(0.24, 0.4) : rng.Range(0.12, 0.2);
-			words.push_back({end, length, voice * rng.Range(1.0, 1.35) * (n + 1 == count ? 0.92 : 1.0), vowel[0], vowel[1]});
-			end += length + rng.Range(0.03, 0.09);
+			const bool last = n + 1 == count;
+			// The last syllable is the one he leans on.
+			const double length = last ? rng.Range(0.30, 0.46) : rng.Range(0.13, 0.20);
+			words.push_back({end, length, voice * (last ? rng.Range(1.18, 1.34) : rng.Range(0.95, 1.15)), last ? 1.0 : rng.Range(0.6, 0.85), rng.Index(5), Loci[rng.Index(3)]});
+			end += length + (last ? 0.0 : rng.Range(0.05, 0.10));
 		}
-		double phase = 0.0, muffled = 0.0, softer = 0.0;
-		double state[2][2] = {};
-		return Render(end + 0.15, 0.85, [&, words](double t)
+		double phase = 0.0, flow = 0.0, drift = 0.0, cycle = 1.0, burst = 0.0;
+		bool odd = false;
+		double tract[4][2] = {};
+		double formants[4] = {600, 1300, 2500, 3500};
+		std::vector<double> wave = Sample(end + 0.45, [&](double t)
 		{
-			double loud = 0.0, first = 600.0, second = 1200.0, pitch = voice;
+			double loud = 0.0, breath = 0.0, pitch = voice;
 			for (const Syllable& w : words)
 			{
-				const double u = (t - w.Start) / w.Length;
-				if (u >= 0.0 && u < 1.0)
+				const double in = t - w.Start, u = in / w.Length;
+				if (u < 0.0 || u >= 1.0)
 				{
-					loud = std::min(u * 7.0, 1.0) * std::min((1.0 - u) * 3.5, 1.0);
-					first = w.First;
-					second = w.Second;
-					pitch = w.Pitch * (1.08 - 0.22 * u);
+					continue;
 				}
+				loud = w.Stress * std::min(in * 45.0, 1.0) * std::min((w.Length - in) * 16.0, 1.0);
+				breath = 0.5 * w.Stress * std::exp(-in * 90.0);
+				// Up quickly, then down as the air runs out.
+				pitch = w.Pitch * (0.86 + 0.14 * std::min(u * 4.0, 1.0) - 0.20 * std::max(u - 0.35, 0.0));
+				const double open = 1.0 - std::exp(-in * 38.0);
+				const double* vowel = Vowels[w.Vowel];
+				formants[0] = Lerp(280.0, vowel[0], open);
+				formants[1] = Lerp(w.Locus, vowel[1], open);
+				formants[2] = vowel[2];
 			}
-			phase = std::fmod(phase + pitch / Rate, 1.0);
-			// Rough, because he shouts: a pressed voice with breath in it.
-			const double source = (1.0 - 2.0 * phase + 0.35 * rng.Range(-1, 1)) * loud;
-			double sum = 0.0;
-			const double formants[2] = {first, second};
-			for (int n = 0; n < 2; ++n)
+			phase += pitch * (1.0 + drift) / Rate;
+			if (phase >= 1.0)
 			{
-				const double radius = std::exp(-Pi * (n == 0 ? 110.0 : 170.0) / Rate);
-				const double y = source + 2.0 * radius * std::cos(2.0 * Pi * formants[n] / Rate) * state[n][0] - radius * radius * state[n][1];
-				state[n][1] = state[n][0];
-				state[n][0] = y;
-				sum += y * (n == 0 ? 1.0 : 0.6);
+				phase -= 1.0;
+				// No two cycles alike, and every other one weaker: that is what makes it hoarse and not a buzzer.
+				odd = !odd;
+				drift = 0.7 * drift + rng.Range(-0.016, 0.016);
+				cycle = rng.Range(0.86, 1.0) * (odd ? 0.84 : 1.0);
 			}
-			// The walls take the high tones.
-			muffled += (sum - muffled) * 0.22;
-			softer += (muffled - softer) * 0.35;
-			return softer;
+			// The vocal cords let the air through slowly and shut at once.
+			const double before = flow;
+			flow = cycle * (phase < 0.42 ? 0.5 - 0.5 * std::cos(Pi * phase / 0.42) : phase < 0.50 ? std::cos(0.5 * Pi * (phase - 0.42) / 0.08) : 0.0);
+			const double air = rng.Range(-1, 1);
+			burst += (air - burst) * 0.5;
+			double v = (flow - before + 0.045 * air * (0.25 + flow)) * loud + 0.10 * burst * breath;
+			static constexpr double Widths[4] = {140, 150, 220, 300};
+			for (int n = 0; n < 4; ++n)
+			{
+				v = Resonate(v, formants[n], Widths[n], tract[n]);
+			}
+			return v;
 		});
+		// He overdrives his own throat, then the walls take the high tones.
+		double peak = 1e-9;
+		for (const double v : wave)
+		{
+			peak = std::max(peak, std::fabs(v));
+		}
+		double muffled = 0.0, softer = 0.0;
+		for (double& v : wave)
+		{
+			muffled += (std::tanh(2.2 * v / peak) - muffled) * 0.6;
+			softer += (muffled - softer) * 0.6;
+			v = softer;
+		}
+		Stairwell(wave, 0.9, 0.22);
+		return Finish(wave, 0.85, 110.0);
 	}
 
 	/** Steel and concrete giving way slowly. */
@@ -168,16 +233,25 @@ public:
 	}
 
 private:
-	/** Evaluates wave(t), then scales it so that its highest point reaches the level. */
+	/** Evaluates wave(t) at every sample. */
 	template <typename Wave>
-	static Clip Render(double seconds, double level, Wave&& wave)
+	static std::vector<double> Sample(double seconds, Wave&& wave)
 	{
 		std::vector<double> raw(static_cast<size_t>(seconds * Rate));
-		double peak = 1e-9;
 		for (size_t i = 0; i < raw.size(); ++i)
 		{
 			raw[i] = wave(static_cast<double>(i) / Rate);
-			peak = std::max(peak, std::fabs(raw[i]));
+		}
+		return raw;
+	}
+
+	/** Scales the wave so that its highest point reaches the level. */
+	static Clip Scale(const std::vector<double>& raw, double level)
+	{
+		double peak = 1e-9;
+		for (const double v : raw)
+		{
+			peak = std::max(peak, std::fabs(v));
 		}
 		Clip out(raw.size());
 		for (size_t i = 0; i < raw.size(); ++i)
@@ -185,6 +259,72 @@ private:
 			out[i] = static_cast<int16_t>(raw[i] / peak * level * 32000.0);
 		}
 		return out;
+	}
+
+	template <typename Wave>
+	static Clip Render(double seconds, double level, Wave&& wave)
+	{
+		return Scale(Sample(seconds, wave), level);
+	}
+
+	/** Takes out what is too low to hear, which would only push the speaker, and ends in silence without a click. */
+	static Clip Finish(std::vector<double>& wave, double level, double lowestHz)
+	{
+		const double follow = 1.0 - std::exp(-2.0 * Pi * lowestHz / Rate);
+		const size_t fade = std::min(wave.size(), static_cast<size_t>(Rate / 20));
+		double low = 0.0;
+		for (size_t i = 0; i < wave.size(); ++i)
+		{
+			low += (wave[i] - low) * follow;
+			wave[i] = (wave[i] - low) * std::min(static_cast<double>(wave.size() - 1 - i) / static_cast<double>(fade), 1.0);
+		}
+		return Scale(wave, level);
+	}
+
+	/** One formant: two poles that leave the lowest tones as they are. */
+	static double Resonate(double in, double hz, double width, double (&past)[2])
+	{
+		const double radius = std::exp(-Pi * width / Rate);
+		const double b = 2.0 * radius * std::cos(2.0 * Pi * hz / Rate), c = -radius * radius;
+		const double out = (1.0 - b - c) * in + b * past[0] + c * past[1];
+		past[1] = past[0];
+		past[0] = out;
+		return out;
+	}
+
+	/** Adds the echo of bare concrete, which falls by 60 dB in the given time and loses its high tones first. */
+	static void Stairwell(std::vector<double>& wave, double seconds, double wet)
+	{
+		static constexpr int Paths[4] = {389, 541, 709, 907}; // samples between two walls, without a common factor
+		std::vector<double> echo(wave.size(), 0.0);
+		for (const int path : Paths)
+		{
+			const size_t delay = static_cast<size_t>(path);
+			const double keep = std::pow(10.0, -3.0 * path / Rate / seconds);
+			std::vector<double> line(wave.size(), 0.0);
+			double soft = 0.0;
+			for (size_t i = delay; i < wave.size(); ++i)
+			{
+				soft += (wave[i - delay] + keep * line[i - delay] - soft) * 0.45;
+				line[i] = soft;
+				echo[i] += soft;
+			}
+		}
+		// Smears the single echoes into one tail.
+		for (const size_t delay : {size_t{127}, size_t{43}})
+		{
+			std::vector<double> line(wave.size(), 0.0);
+			for (size_t i = 0; i < wave.size(); ++i)
+			{
+				const double past = i >= delay ? line[i - delay] : 0.0;
+				line[i] = echo[i] + 0.6 * past;
+				echo[i] = past - 0.6 * line[i];
+			}
+		}
+		for (size_t i = 0; i < wave.size(); ++i)
+		{
+			wave[i] += wet * echo[i];
+		}
 	}
 };
 }
