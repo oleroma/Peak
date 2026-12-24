@@ -1,6 +1,7 @@
 #include "PeakEffects.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -13,6 +14,8 @@ constexpr int32 Particles = 400;
 constexpr int32 Stains = 1500;
 constexpr int32 Holes = 800;
 constexpr int32 Tracers = 128;
+constexpr int32 FlamesPerFire = 9;
+constexpr int32 PuffsPerFire = 9;
 const FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
 }
 
@@ -37,6 +40,8 @@ APeakEffects::APeakEffects()
 	BloodStains = MakeMesh(TEXT("BloodStains"), Cylinder.Object);
 	BulletHoles = MakeMesh(TEXT("BulletHoles"), Cylinder.Object);
 	TracerLines = MakeMesh(TEXT("TracerLines"), Cylinder.Object);
+	Flames = MakeMesh(TEXT("Flames"), Sphere.Object);
+	Smoke = MakeMesh(TEXT("Smoke"), Sphere.Object);
 }
 
 void APeakEffects::BeginPlay()
@@ -48,6 +53,13 @@ void APeakEffects::BeginPlay()
 	DustGrains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.45f, 0.42f, 0.37f)));
 	BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.02f)));
 	TracerLines->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(40.0f, 18.0f, 5.0f)));
+
+	Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(9.0f, 2.6f, 0.45f)));
+	Smoke->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Smoke"), FLinearColor(0.02f, 0.022f, 0.022f)));
+	// Other streets are burning too. These stand behind the blocks around the arena.
+	AddFire(FVector(-3600.0, -5600.0, 2600.0), 420.0, 5200.0);
+	AddFire(FVector(3300.0, 5900.0, 2300.0), 480.0, 6000.0);
+	AddFire(FVector(8300.0, -1200.0, 2500.0), 450.0, 5600.0);
 
 	Particles.SetNum(PeakEffectLimits::Particles);
 	TArray<FTransform> Hidden;
@@ -129,9 +141,84 @@ void APeakEffects::SetTracers(const TArray<FTransform>& Tracers)
 	}
 }
 
+void APeakEffects::AddFire(const FVector& At, double RadiusCm, double SmokeHeightCm)
+{
+	FFire& Fire = Fires.AddDefaulted_GetRef();
+	Fire.At = At;
+	Fire.Radius = RadiusCm;
+	Fire.SmokeHeight = SmokeHeightCm;
+	Fire.Seed = Fires.Num() * 7.31;
+	Fire.Brightness = static_cast<float>(FMath::Square(RadiusCm / 50.0) * 90.0); // candela
+
+	UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
+	Light->SetupAttachment(RootComponent);
+	Light->SetMobility(EComponentMobility::Movable);
+	Light->SetWorldLocation(At + FVector(0.0, 0.0, RadiusCm * 1.2));
+	Light->SetCastShadows(false);
+	Light->SetIntensityUnits(ELightUnits::Candelas);
+	Light->SetIntensity(Fire.Brightness);
+	Light->SetLightColor(FLinearColor(1.0f, 0.36f, 0.08f));
+	Light->SetAttenuationRadius(static_cast<float>(RadiusCm * 12.0));
+	Light->RegisterComponent();
+	FireLights.Add(Light);
+
+	TArray<FTransform> Hidden;
+	Hidden.Init(PeakEffectLimits::Hidden, PeakEffectLimits::FlamesPerFire);
+	Flames->AddInstances(Hidden, false, true);
+	Hidden.SetNum(PeakEffectLimits::PuffsPerFire);
+	Smoke->AddInstances(Hidden, false, true);
+}
+
+void APeakEffects::AnimateFires()
+{
+	if (Fires.IsEmpty())
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	TArray<FTransform> Tongues, Puffs;
+	for (int32 Index = 0; Index < Fires.Num(); ++Index)
+	{
+		const FFire& Fire = Fires[Index];
+		// Every blob repeats the same short life, each at its own moment, so nothing has to be stored.
+		const auto Life = [&Fire, Now](int32 Blob, int32 Count, double Seconds, double& OutAge, double& OutSide)
+		{
+			const double Cycle = Now / Seconds + static_cast<double>(Blob) / Count + Fire.Seed;
+			OutAge = FMath::Frac(Cycle);
+			OutSide = FMath::Frac(FMath::Sin(FMath::Floor(Cycle) * 12.9898 + Blob * 78.233 + Fire.Seed) * 43758.5453) * 2.0 * UE_DOUBLE_PI;
+		};
+		for (int32 Blob = 0; Blob < PeakEffectLimits::FlamesPerFire; ++Blob)
+		{
+			double Age, Side;
+			Life(Blob, PeakEffectLimits::FlamesPerFire, 0.9, Age, Side);
+			const double Size = Fire.Radius * 1.1 * FMath::Sin(UE_DOUBLE_PI * FMath::Pow(Age, 0.6));
+			const FVector At = Fire.At + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * 0.6 * (1.0 - Age) + FVector(0.0, 0.0, Fire.Radius * 2.6 * Age);
+			Tongues.Add(FTransform(FQuat::Identity, At, FVector(Size, Size, Size * 1.9) / 100.0));
+		}
+		for (int32 Blob = 0; Blob < PeakEffectLimits::PuffsPerFire; ++Blob)
+		{
+			double Age, Side;
+			Life(Blob, PeakEffectLimits::PuffsPerFire, 6.0 + Fire.SmokeHeight / 400.0, Age, Side);
+			if (Fire.SmokeHeight <= 0.0)
+			{
+				Puffs.Add(PeakEffectLimits::Hidden);
+				continue;
+			}
+			const double Size = FMath::Min(Fire.Radius, Fire.SmokeHeight) * (1.2 + 4.0 * Age) * FMath::Min(1.0, 6.0 * FMath::Min(Age, 1.0 - Age));
+			const FVector Drift(0.25 * Fire.SmokeHeight * Age * Age, 0.0, Fire.Radius * 1.5 + Fire.SmokeHeight * Age);
+			Puffs.Add(FTransform(FQuat::Identity, Fire.At + Drift + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * Age, FVector(Size / 100.0)));
+		}
+		const double Flicker = 0.8 + 0.13 * FMath::Sin(Now * 11.0 + Fire.Seed) + 0.09 * FMath::Sin(Now * 23.7 + Fire.Seed * 2.0);
+		FireLights[Index]->SetIntensity(Fire.Brightness * static_cast<float>(Flicker));
+	}
+	Flames->BatchUpdateInstancesTransforms(0, Tongues, true, true, true);
+	Smoke->BatchUpdateInstancesTransforms(0, Puffs, true, true, true);
+}
+
 void APeakEffects::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	AnimateFires();
 	TArray<FTransform> Blood, Dirt;
 	Blood.Init(PeakEffectLimits::Hidden, Particles.Num());
 	Dirt.Init(PeakEffectLimits::Hidden, Particles.Num());

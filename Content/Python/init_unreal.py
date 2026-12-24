@@ -70,10 +70,35 @@ def build_glow(material):
     LIB.connect_material_property(colour(material, -400, -100, (40.0, 18.0, 5.0, 1.0)), "", PROP.MP_EMISSIVE_COLOR)
 
 
+def build_blob(material, blend_mode, target, opacity):
+    """Soft-edged and unlit: spheres that fade towards their outline read as flames and smoke."""
+    material.set_editor_property("blend_mode", blend_mode)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    edge = node(material, unreal.MaterialExpressionFresnel, -900, 100, exponent=1.0, base_reflect_fraction=0.0)
+    middle = node(material, unreal.MaterialExpressionOneMinus, -700, 100)
+    LIB.connect_material_expressions(edge, "", middle, "")
+    soft = node(material, unreal.MaterialExpressionPower, -520, 100, const_exponent=2.5)
+    LIB.connect_material_expressions(middle, "", soft, "Base")
+    fade = node(material, unreal.MaterialExpressionMultiply, -300, 100)
+    LIB.connect_material_expressions(soft, "", fade, "A")
+    LIB.connect_material_expressions(scalar(material, -520, 260, "Opacity", opacity), "", fade, "B")
+    LIB.connect_material_property(fade, "", PROP.MP_OPACITY)
+    LIB.connect_material_property(colour(material, -400, -100, target), "", PROP.MP_EMISSIVE_COLOR)
+
+
+def build_fire(material):
+    build_blob(material, unreal.BlendMode.BLEND_ADDITIVE, (9.0, 2.6, 0.45, 1.0), 0.6)
+
+
+def build_smoke(material):
+    build_blob(material, unreal.BlendMode.BLEND_TRANSLUCENT, (0.02, 0.022, 0.022, 1.0), 0.55)
+
+
 def main():
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     for name, build in (("M_Surface", build_surface), ("M_Glass", build_glass),
-                        ("M_Blood", build_blood), ("M_Glow", build_glow)):
+                        ("M_Blood", build_blood), ("M_Glow", build_glow),
+                        ("M_Fire", build_fire), ("M_Smoke", build_smoke)):
         path = f"{FOLDER}/{name}"
         if unreal.EditorAssetLibrary.does_asset_exist(path):
             continue

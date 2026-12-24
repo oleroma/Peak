@@ -6,6 +6,7 @@
 #include "PeakCity.generated.h"
 
 class UInstancedStaticMeshComponent;
+class USpotLightComponent;
 struct FHitResult;
 
 /** The three towers, drawn and collided as instanced boxes from PeakCore::CityLayout. */
@@ -16,6 +17,8 @@ class PEAK_API APeakCity : public AActor
 
 public:
 	APeakCity();
+
+	virtual void Tick(float DeltaSeconds) override;
 
 	void Build();
 
@@ -28,6 +31,20 @@ public:
 	void Shatter(const FHitResult& Hit);
 
 private:
+	/** A lamp whose supply was damaged. Light and tube go dark together. */
+	struct FFaultyLamp
+	{
+		int32 Index = 0; // of the lamp's instance and light
+		FTransform Tube;
+		double NextSwitch = 0.0;
+		bool bOn = true;
+	};
+
+	void AddLamps(const TArray<FTransform>& Tubes);
+
+	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Lamps; // one per instance of Surface::Light
+	TArray<FFaultyLamp> FaultyLamps;
+
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface
 
