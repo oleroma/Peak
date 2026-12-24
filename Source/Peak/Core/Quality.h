@@ -117,7 +117,8 @@ inline QualityLevel QualityFor(const std::string& gpu, double videoMemoryGb)
 	{
 		return QualityLevel::Low;
 	}
-	return videoMemoryGb < 5.5 ? QualityLevel::Medium : videoMemoryGb < 7.5 ? QualityLevel::High : QualityLevel::Ultra;
+	// Cards with 8 GB can be set to Ultra by hand. They get it by themselves once it is measured to be fast enough.
+	return videoMemoryGb < 5.5 ? QualityLevel::Medium : videoMemoryGb < 9.0 ? QualityLevel::High : QualityLevel::Ultra;
 }
 
 /** What the settings hold: a level, or anything else for "never chosen". The choice always wins. */

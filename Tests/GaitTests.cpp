@@ -186,6 +186,24 @@ void TestTurning()
 	EXPECT(w.Pose.Bones.Leg[0][2].y < -5.0 && w.Pose.Bones.Leg[1][2].y > 5.0);
 }
 
+/** The head and the gun lead. The feet follow after about 50 degrees, at any speed, and once the turn has stopped. */
+void TestFirstStep()
+{
+	for (const double speed : {60.0, 120.0, 240.0})
+	{
+		Walker w;
+		w.In.Hold = 1;
+		w.Step(1.0 / 120.0);
+		const double from = w.In.YawDeg;
+		w.Turning = speed;
+		while (w.Body.FootPlanted(0) && w.Body.FootPlanted(1) && w.In.YawDeg - from < 180.0)
+		{
+			w.Step(1.0 / 120.0);
+		}
+		EXPECT(w.In.YawDeg - from > 42.0 && w.In.YawDeg - from < 65.0);
+	}
+}
+
 void TestFalls()
 {
 	double furthest = 0.0, highest = 0.0, slowest = 0.0;
@@ -384,6 +402,7 @@ int main()
 	TestSteps();
 	TestFrameRates();
 	TestTurning();
+	TestFirstStep();
 	TestFalls();
 	TestHitsWhatIsSeen();
 	TestReactions();

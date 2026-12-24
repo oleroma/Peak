@@ -71,16 +71,16 @@ static void TestStartAndStop()
 	{
 		Runner jog;
 		jog.Go({Pace::Jog, 0, 0}, 0.1, rate);
-		EXPECT(jog.Velocity.x > 55 && jog.Velocity.x < 130); // felt at once, but no more than a push
+		EXPECT(jog.Velocity.x > 90 && jog.Velocity.x < 200); // felt at once, but no more than a push
 		const double start = 0.1 + jog.Until({Pace::Jog, 0, 0}, 0.9 * Pace::Jog, rate);
-		EXPECT(start > 0.3 && start < 0.55);
+		EXPECT(start > 0.15 && start < 0.3);
 		jog.Go({Pace::Jog, 0, 0}, 2.0, rate);
 		EXPECT_NEAR(jog.Velocity.x, Pace::Jog, 1.0);
 		EXPECT(jog.Fastest <= Pace::Jog + 0.5);
 		const double from = jog.At.x;
 		const double stop = jog.Until({}, 1.0, rate);
-		EXPECT(stop > 0.4 && stop < 0.95);
-		EXPECT_NEAR(jog.At.x - from, 78, 8); // under a metre
+		EXPECT(stop > 0.16 && stop < 0.45);
+		EXPECT_NEAR(jog.At.x - from, 32, 5); // one short step
 		const double rest = jog.At.x;
 		jog.Go({}, 1.0, rate);
 		EXPECT_NEAR(jog.At.x, rest, 1e-9); // stands
@@ -90,11 +90,11 @@ static void TestStartAndStop()
 		const double top = Pace::Sprint * Pace::Load(RifleKg);
 		EXPECT_NEAR(top, 600, 5);
 		const double up = sprint.Until({top, 0, 0}, 0.9 * top, rate);
-		EXPECT(up > 0.65 && up < 1.1);
+		EXPECT(up > 0.35 && up < 0.7);
 		sprint.Go({top, 0, 0}, 3.0, rate);
 		const double run = sprint.At.x;
 		sprint.Go({}, 2.0, rate);
-		EXPECT_NEAR(sprint.At.x - run, 206, 15);
+		EXPECT_NEAR(sprint.At.x - run, 97, 10);
 	}
 }
 
@@ -120,7 +120,7 @@ static void TestTurning()
 		Runner back;
 		back.Go({0, 300, 0}, 2.0, rate);
 		const double turn = back.At.y;
-		back.Go({0, -300, 0}, 0.25, rate);
+		back.Go({0, -300, 0}, 0.1, rate);
 		EXPECT(back.Velocity.y > 0.0); // still sliding the old way
 		back.Go({0, -300, 0}, 1.5, rate);
 		EXPECT(back.Velocity.y > -300.5 && back.Velocity.y < -295);

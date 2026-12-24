@@ -75,7 +75,7 @@ static void Cards()
 	{
 		EXPECT(!IsIntegratedGpu(name));
 	}
-	EXPECT(QualityFor("NVIDIA GeForce RTX 5060 Laptop GPU", 7.8) == QualityLevel::Ultra);
+	EXPECT(QualityFor("NVIDIA GeForce RTX 5060 Laptop GPU", 7.8) == QualityLevel::High);
 	EXPECT(QualityFor("NVIDIA GeForce RTX 2060", 5.9) == QualityLevel::High);
 	EXPECT(QualityFor("NVIDIA GeForce GTX 1650", 3.9) == QualityLevel::Medium);
 	EXPECT(QualityFor("NVIDIA GeForce GT 1030", 1.9) == QualityLevel::Low);

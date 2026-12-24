@@ -6,6 +6,7 @@
 #include <string>
 
 #include "Check.h"
+#include "Exposure.h"
 #include "CityLayout.h"
 #include "Synth.h"
 #include "HitReaction.h"
@@ -568,35 +569,25 @@ static void TestLimbDamageHinders()
 	EXPECT_NEAR(rested.BloodMl(), 5000, 1e-9);
 }
 
-/** Every few degrees of a lean show a little more, and nothing of a person standing behind the edge shows. */
+/** Every degree of a lean shows a little more, never much at once. */
 static void TestLeanShowsGradually()
 {
 	const auto shown = [](double angle)
 	{
 		BodyPose pose;
 		pose.Lean.AngleDeg = angle;
-		double share = 0;
-		for (const BodySample& s : BodySamples(pose))
-		{
-			share += s.At.y > 22 ? s.Weight : 0;
-		}
-		return share;
+		return ExposedOutline(BodyZones(pose), {900, 0, 160}, [](const Vec3& p) { return p.y > 26; });
 	};
-	double all = 0, last = 0;
-	for (const BodySample& s : BodySamples(BodyPose()))
+	EXPECT_NEAR(ExposedOutline(BodyZones(BodyPose()), {900, 0, 160}, [](const Vec3&) { return true; }), 1, 1e-9);
+	EXPECT(shown(0) < 0.05);
+	double last = shown(0);
+	for (double angle = 1; angle <= LeanPose::FullLeanDeg; angle += 1)
 	{
-		all += s.Weight;
-	}
-	EXPECT_NEAR(all, 1, 1e-9);
-	EXPECT(shown(0) == 0);
-	int steps = 0;
-	for (double angle = 0; angle <= LeanPose::FullLeanDeg; angle += 1)
-	{
-		EXPECT(shown(angle) >= last);
-		steps += shown(angle) > last ? 1 : 0;
+		EXPECT(shown(angle) > last - 0.0005 && shown(angle) < last + 0.04); // the hips coming out behind the edge are the steepest part
+		EXPECT(angle < 6 || shown(angle) > shown(angle - 2));
 		last = shown(angle);
 	}
-	EXPECT(steps >= 3 && last > 0.2 && last < 0.5);
+	EXPECT(last > 0.2 && last < 0.5);
 }
 
 /** Sitting on the floor keeps every joint above it and the head within reach of a low wall. */

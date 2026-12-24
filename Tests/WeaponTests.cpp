@@ -192,10 +192,56 @@ void TestSights()
 }
 }
 
+static void Run(WeaponAction& gun, double seconds)
+{
+	for (double t = 0.0; t < seconds - 1e-9; t += .005)
+	{
+		gun.Update(.005, false, 1.0);
+	}
+}
+
+/** The rounds count when the magazine clicks in, whatever happens afterwards, and not before. */
+static void TestSeat()
+{
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17})
+	{
+		const int full = GetWeapon(id).MagazineSize;
+		for (const bool empty : {false, true})
+		{
+			WeaponAction gun;
+			gun.Equip(id);
+			while (gun.Ammo() > (empty ? 0 : 5))
+			{
+				gun.Update(.2, true, 1.0);
+				gun.Update(.2, false, 1.0);
+			}
+			const int left = gun.Ammo();
+			const double seat = SeatShare(id, empty) * GetWeapon(id).ReloadSeconds;
+			gun.StartReload();
+			Run(gun, seat - .03);
+			EXPECT(gun.Reloading() && gun.Ammo() == left);
+			WeaponAction stopped = gun;
+			stopped.CancelReload();
+			EXPECT(!stopped.Reloading() && stopped.Ammo() == left);
+			gun.Update(.005, true, 1.0);
+			gun.Update(.005, false, 1.0);
+			EXPECT(gun.Reloading() && gun.Ammo() == left); // the trigger does not help while the hand holds the magazine
+			Run(gun, .04);
+			EXPECT(gun.Reloading() && gun.Ammo() == full + (empty ? 0 : 1));
+			// A round in the chamber can go at once. After an empty magazine the bolt has to close first.
+			EXPECT(gun.Update(.005, true, 1.0) == (empty ? 0 : 1));
+			EXPECT(gun.Reloading() == empty);
+			Run(gun, 3.0);
+			EXPECT(!gun.Reloading());
+		}
+	}
+}
+
 int main()
 {
 	TestParts();
 	TestLengths();
 	TestSights();
+	TestSeat();
 	return Report();
 }

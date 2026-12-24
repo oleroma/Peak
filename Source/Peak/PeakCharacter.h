@@ -2,8 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
+#include "Core/Exposure.h"
 #include "Core/HitReaction.h"
 #include "Core/Motion.h"
+#include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
@@ -90,6 +92,8 @@ public:
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }
+	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
+	const PeakCore::CornerPeek& Peeking() const { return Corner; }
 	/** How the body moves: velocity, acceleration, distance walked, phase of the steps, feet that landed this frame, landing. */
 	const PeakCore::BodyMotion& BodyInMotion() const { return Motion; }
 	/** Hands this frame's wish to walk to the movement component, just before it moves. */
@@ -97,6 +101,8 @@ public:
 
 	/** The frame of the body: origin between the feet, x forward, y right, z up. */
 	FTransform BodyFrame() const;
+	/** The gun as others see it. Only means something while armed. */
+	PeakCore::HeldGun GunInBody() const;
 	FVector EyeLocation() const;
 	/** Where the eye would be at another lean angle, for deciding which way to peek. */
 	FVector EyeLocationAtLean(double AngleDeg) const;
@@ -113,6 +119,8 @@ public:
 private:
 	void UpdateMovement(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
+	void WorkCorner(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** Steps, landing, crouch, and what they do to the head and the gun. */
 	void UpdateMotion(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
@@ -157,6 +165,8 @@ private:
 	PeakCore::HitReaction Reaction;
 	PeakCore::BodyPose Pose;
 	PeakCore::LeanMotion Lean;
+	PeakCore::CornerPeek Corner;
+	PeakCore::LeanWeight GunWeight;
 	PeakCore::BodyMotion Motion;
 	PeakCore::SprintBreath Breath;
 	bool bSprinting = false;
@@ -170,6 +180,9 @@ private:
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
 	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
+	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
+	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins
+	double CrouchKept = 1.0;                       // less when aiming over low cover
 	double SwayTime = 0.0;
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
 	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering

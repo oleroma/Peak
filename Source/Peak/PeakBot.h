@@ -28,6 +28,10 @@ public:
 	/** True when nothing but window glass is in the way. */
 	static bool ClearLine(const UWorld* World, const FVector& From, const FVector& To, const AActor* IgnoreA, const AActor* IgnoreB = nullptr);
 
+	/** How much of somebody's outline shows to me, arms and gun included. Fewer strips cost fewer traces. */
+	static double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips = NoticeStrips, double Phase = 0.5);
+	static constexpr int32 NoticeStrips = 12;
+
 	PeakCore::CrewMood GetMood() const { return Mood; }
 
 	/** An order: this person is there, run. Has to be repeated, because people move. */
@@ -40,13 +44,13 @@ private:
 	enum class EErrand : uint8 { Patrol, Search, Hide, Flank, Check };
 
 	/** Points on a body to look for and to aim at, the best target first. */
-	enum class EPart : uint8 { Chest, Hip, Head, Knees, Count };
+	enum class EPart : uint8 { Chest, Hip, Head, Knees, Hands, Count };
 
 	// Senses
 	static FVector PartLocation(const APeakCharacter& Body, EPart Part);
 	void Sense(APeakCharacter& Me, const APeakGameMode& Mode);
 	/** The enemy most easily noticed. Fills in how fast and which part shows. */
-	APeakCharacter* Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, EPart& OutPart) const;
+	APeakCharacter* Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, double& OutShare, EPart& OutPart) const;
 	void Listen(const APeakCharacter& Me, APeakCharacter& Other);
 	/** News about where someone is now. Doubt is the error of the guess as a share of the distance. */
 	void Suspect(APeakCharacter& Other, double Doubt);
@@ -64,8 +68,6 @@ private:
 	void UpdateMood();
 	void Forget();
 	bool Reacted() const { return bVisible && (bWaiting ? Danger >= DangerLimit : Now >= SpottedAt + Reaction); }
-	/** How much of somebody shows from here. */
-	double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other) const;
 
 	// Walking
 	void SetCourse(const APeakCharacter& Me, const PeakCore::CityLayout& Layout, int32 Goal);
@@ -94,10 +96,18 @@ private:
 	void KeepPost(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
 	void DoCheck(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
 	void ConsiderFlank(const APeakCharacter& Me, const APeakGameMode& Mode);
+	bool StartFlank(const APeakCharacter& Me, const APeakGameMode& Mode);
+	PeakCore::FlankFacts FlankChance(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 	void DoFlank(const APeakCharacter& Me);
-	bool MateGoesRound(const APeakCharacter& Me, const APeakGameMode& Mode) const;
-	/** Where the shots go that only keep a head down. */
-	FVector SuppressMark() const { return FVector(Known.X, Known.Y, KnownFeet.Z + PeakCore::SuppressHeight); }
+	/** The enemy keeps coming out at one place: fire at that edge, another angle, or straight up to it. */
+	void AnswerLooks(const APeakCharacter& Me, const APeakGameMode& Mode);
+	bool IsPushing() const { return Now < PushUntil; }
+	bool HasRoundsToSpare(const APeakCharacter& Me) const;
+	/** Round the side or straight at the enemy, while the others keep his head down. */
+	bool MateMoves(const APeakCharacter& Me, const APeakGameMode& Mode) const;
+	/** Where the shots go that only keep a head down, or wait for it at the edge. */
+	bool FiresAtEdge() const { return Now >= EdgeFrom && Now < EdgeUntil; }
+	FVector SuppressMark() const { return FiresAtEdge() ? Edge : FVector(Known.X, Known.Y, KnownFeet.Z + PeakCore::SuppressHeight); }
 	const APeakCharacter* FindLeader(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 	int32 PickRoom(const APeakCharacter& Me, const APeakGameMode& Mode);
 	void DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
@@ -158,8 +168,15 @@ private:
 	bool bWaiting = false;                    // and that still helps the aim
 	double Danger = 0.0;                      // to that enemy, see PeakCore::DangerRate
 	double DangerLimit = 1.0;                 // where this finger moves
-	FVector LastHead = FVector::ZeroVector;   // where the enemy's head came out the last time
-	int32 Repeats = 0;                        // and how often in a row
+	PeakCore::PlaceMemory Places;             // where Watched came out, and how often
+	double Share = 0.0;                       // of Watched that shows
+	double HalfShare = 0.0;                   // the last look alone
+	bool bOddLook = false;                    // two looks go over different lines, together they are one good look
+	FVector Edge = FVector::ZeroVector;       // where something of the enemy was in view the last time
+	bool bAnswered = true;                    // the last look, see AnswerLooks
+	double EdgeFrom = 0.0;
+	double EdgeUntil = 0.0;
+	double PushUntil = 0.0;
 	bool bMuzzleBlocked = false;              // the eye sees more than the gun can hit
 	double ClearSide = 0.0;                   // the way to step then
 	double BlockedSince = 0.0;

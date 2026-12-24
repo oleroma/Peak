@@ -125,6 +125,46 @@ void TestTogether()
 	EXPECT(!KeepsHeadsDown(2.0, 8, 30, true) && !KeepsHeadsDown(0.0, 30, 30, true) && !KeepsHeadsDown(20.0, 30, 30, true));
 	EXPECT(SuppressHeight > 200.0); // over the head of somebody who stands
 
+	// The same place again: two looks are free, then something happens, and not always the same.
+	FlankFacts alone;
+	alone.SinceSeen = 0.5;
+	alone.SinceNews = 0.5;
+	alone.WayToGo = 900.0;
+	alone.PostToEnemy = 900.0;
+	EXPECT(!GoesRound(alone));
+	alone.Looks = StaleLooks;
+	EXPECT(GoesRound(alone));
+	CornerFacts corner;
+	corner.SinceSeen = 0.5;
+	corner.DistanceCm = 900.0;
+	corner.Rounds = corner.CanGoRound = corner.SameFloor = true;
+	for (int looks = 1; looks <= 6; ++looks)
+	{
+		corner.Looks = looks;
+		int answers[4] = {};
+		for (int i = 0; i < 100; ++i)
+		{
+			++answers[static_cast<int>(AnswerCorner(corner, (i + 0.5) / 100.0))];
+		}
+		EXPECT(answers[0] == (looks < StaleLooks ? 100 : 0));
+		EXPECT(looks < StaleLooks || (answers[1] >= 30 && answers[2] >= 15 && answers[3] >= 10));
+	}
+	CornerFacts held = corner;
+	held.SomebodyMoves = true; // the others keep the edge under fire
+	EXPECT(AnswerCorner(held, 0.0) == CornerAnswer::EdgeFire);
+	held = corner;
+	held.Hurt = true;
+	EXPECT(AnswerCorner(held, 0.0) == CornerAnswer::EdgeFire);
+	held = corner;
+	held.CanGoRound = held.SameFloor = false;
+	EXPECT(AnswerCorner(held, 0.0) == CornerAnswer::EdgeFire);
+	held = corner;
+	held.Rounds = false;
+	EXPECT(AnswerCorner(held, 0.0) == CornerAnswer::Wait);
+	held = corner;
+	held.SinceSeen = 0.1;
+	EXPECT(AnswerCorner(held, 0.0) == CornerAnswer::Wait);
+
 	EXPECT(PeekRest(0.9, 0.5, false) > PeekRest(0.1, 0.5, false) && PeekRest(0.1, 0.5, true) > PeekRest(0.1, 0.5, false));
 	EXPECT(PeekRest(0.0, 0.0, false) >= 0.5 && PeekRest(1.0, 1.0, true) < 5.0);
 	EXPECT(PeekStay(0.0) >= 1.0 && PeekStay(1.0) < 3.0);

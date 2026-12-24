@@ -166,6 +166,8 @@ public:
 		}
 		Feet[0].Landed = Feet[1].Landed = 0.0;
 		SinceBlow += dt;
+		Spin += (std::min(std::fabs(Wrap(in.YawDeg - LastYaw)) / dt, 720.0) - Spin) * (1.0 - std::exp(-dt / .08));
+		LastYaw = in.YawDeg;
 		if (!in.Conscious)
 		{
 			if (!Fallen)
@@ -433,8 +435,8 @@ private:
 			const Foot& other = Feet[1 - i];
 			double otherYaw = 0.0;
 			const Vec3 otherPlace = in.Position + Yawed(StandingAt(1 - i, in.Hold, crouch, otherYaw), in.YawDeg);
-			const double otherAway = std::hypot(otherPlace.x - other.At.x, otherPlace.y - other.At.y) + .35 * std::fabs(Wrap(in.YawDeg + otherYaw - other.Yaw));
-			const double error = away + .35 * turned;
+			const double otherAway = std::hypot(otherPlace.x - other.At.x, otherPlace.y - other.At.y) + TurnCost(std::fabs(Wrap(in.YawDeg + otherYaw - other.Yaw)));
+			const double error = away + TurnCost(turned);
 			const bool loose = Settling && error > 5.0;
 			if (resting && ((!other.Swing && error >= otherAway - 1e-9 && (error > 17.0 || loose)) || away > 70.0))
 			{
@@ -465,6 +467,8 @@ private:
 		PushY.Step(5.5, .85, dt);
 	}
 
+	/** A twisted foot, in cm out of place. The hips take up the first 50 degrees of a turn, and give them back when it stops. */
+	double TurnCost(double degrees) const { return .35 * (1.0 - Ramp(Spin, 15, 45)) * degrees; }
 	static double Fraction(double v) { return v - std::floor(v); }
 	/** The hurt leg is stood on for a shorter time, and the other one comes down early to relieve it. */
 	static bool Hurt(int side, const GaitInput& in) { return in.Limp > 0.0 && (in.LimpSide < 0.0 ? 0 : 1) == side; }
@@ -1259,6 +1263,7 @@ private:
 		Vec3 Way;
 	} Blow;
 	double SinceBlow = 1e9;
+	double Spin = 0.0, LastYaw = 0.0; // how fast the body turns, degrees a second
 
 	Point Heavy[Joints];
 	Vec3 Trail[Joints], Rates[Joints];
