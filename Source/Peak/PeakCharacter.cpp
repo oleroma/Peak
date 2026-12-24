@@ -492,7 +492,7 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 	Feel.CanRest = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && GetCharacterMovement()->IsMovingOnGround();
 	Corner.Update(Feel, DeltaSeconds, Free);
 	Pose.Lean.SideShift = Corner.HipsCm();
-	CrouchKept = bIsCrouched && Condition.CanStand && Intent.bAim && Feel.CanRest ? CrouchToShootOver(Pose.AimPitchDeg, Free) : 1.0;
+	CrouchKept = bIsCrouched && Condition.CanStand && Intent.bAim && Feel.CanRest ? CrouchToShootOver(Pose.AimPitchDeg, Lean.AngleDeg, Free) : 1.0;
 
 	if (Corner.JustTouched())
 	{
@@ -535,7 +535,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const FQuat Aim = View.Quaternion() * GunOffset();
 
 	// Pull the gun back when a wall is closer than its muzzle.
-	const double Eased = FMath::InterpEaseInOut(0.0, 1.0, Ads, 2.0);
+	const double Eased = FMath::InterpEaseInOut(0.0, 1.0, static_cast<float>(Ads), 2.0f);
 	const bool bPistol = Held == WeaponId::Glock17;
 	const FVector Hip(bPistol ? 38.0 : 26.0, 13.0, -17.0);
 	const FVector Sighted(bPistol ? PeakBody::PistolForward : PeakBody::RifleForward, 0.0, -Spec.SightHeightCm);
@@ -543,14 +543,15 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const double Reach = Held3D.X + Spec.MuzzleForwardCm + 4.0;
 	// At a corner the gun goes to the edge ahead of the eye, and the hands with it.
 	const FTransform Frame = BodyFrame();
-	const FVector Aside = Aim.GetRightVector() * Held3D.Y;
-	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(Eye + Aside).Y);
+	const FVector SightLine = Eye + Aim.RotateVector(FVector(0.0, Held3D.Y, Held3D.Z + Spec.SightHeightCm)); // the eye itself when aimed
+	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y);
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
-	const FVector Line = Eye + GunAside + Aside;
+	GunLine = Eye + GunAside + Aim.RotateVector(FVector(0.0, Held3D.Y, Held3D.Z));
 	FHitResult Wall;
-	const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Wall, Line, Line + Aim.GetForwardVector() * Reach, ECC_Visibility);
-	const double Needed = bBlocked ? Reach - Wall.Distance : 0.0;
-	Retract = FMath::FInterpTo(Retract, Needed, DeltaSeconds, Needed > Retract ? 45.0 : 25.0); // out of a wall at once
+	const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * Reach, ECC_Visibility);
+	const double Needed = FMath::Max(bBlocked ? Reach - Wall.Distance : 0.0, Corner.OnTheWay() ? Retract : 0.0);
+	// A gun that leaves its corner has to be back before it is behind the wall.
+	Retract = Needed > Retract && Corner.TucksAtOnce() ? Needed : FMath::FInterpTo(Retract, Needed, DeltaSeconds, Needed > Retract ? 45.0 : 25.0);
 
 	const double Kick = FMath::Min(Recoil.Size() * 1.6, 7.0);
 	const double Back = FMath::Min(Retract, 34.0);
@@ -606,8 +607,8 @@ void APeakCharacter::Fire(const Function& Condition)
 
 	FHitResult Wall;
 	const auto Blocked = [this, &Wall](const FVector& From, const FVector& To) { return GetWorld()->LineTraceSingleByChannel(Wall, From, To, ECC_Visibility); };
-	const FVector Beside = Eye + GunAside; // the arms reach round a corner, the straight line does not
-	if (Blocked(Eye, Muzzle) && (GunAside.IsNearlyZero() || Blocked(Eye, Beside) || Blocked(Beside, Muzzle)))
+	// The arms reach round a corner, the straight line from the eye does not.
+	if (Blocked(Eye, Muzzle) && (GunAside.IsNearlyZero() || Blocked(Eye, GunLine) || Blocked(GunLine, Muzzle)))
 	{
 		Bore = (Muzzle - Eye).GetSafeNormal(); // the muzzle is inside something, so that is what gets hit
 		Muzzle = Eye;

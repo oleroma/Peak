@@ -144,6 +144,7 @@ private:
 	double Ads = 0.0;
 	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
 	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
+	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins
 	double CrouchKept = 1.0;                       // less when aiming over low cover
 	double SwayTime = 0.0;
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees

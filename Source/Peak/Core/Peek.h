@@ -13,8 +13,9 @@ namespace PeakCore
 {
 namespace PeekTuning
 {
-constexpr double LaneStep = 8.0;       // between the lines that look for an edge
-constexpr int LanesPerSide = 9;
+constexpr double LaneStep = 4.0;       // between the lines that look for an edge
+constexpr int LanesPerSide = 18;
+constexpr double BelowEye = 10.0;      // the lines run where the gun is
 constexpr double LaneLength = 140.0;
 constexpr double LeastStep = 25.0;     // an edge is where the wall falls back by this much
 constexpr double GunHalfWidth = 4.0;   // with the hand on it
@@ -28,6 +29,7 @@ constexpr double BlindSway = 3.0;      // and with the gun held out at arm's len
 constexpr double BlindKick = 1.8;
 constexpr double BlindSpreadDeg = 1.6;
 constexpr double SightsAtCm = 10.0;    // this close to the gun the eye goes behind the sights by itself
+constexpr double FollowCmPerSecond = 250.0;
 constexpr double SightsLeanDeg = 4.0;  // and it leaves them when the body is upright again
 }
 
@@ -66,7 +68,7 @@ CornerEdge FindCorner(const PeekInput& in, int previousSide, TraceFunction&& tra
 {
 	using namespace PeekTuning;
 	constexpr int Lanes = LanesPerSide * 2 + 1;
-	const Vec3 eye = LeanPose{0.0, in.Posture}.Eye();
+	const Vec3 eye{LeanPose{}.Eye().x, 0.0, LeanPose{in.LeanDeg, in.Posture}.Eye().z - BelowEye};
 	const double pitch = in.AimPitchDeg * DegToRad;
 	const Vec3 along{std::cos(pitch), 0.0, std::sin(pitch)};
 	const double roomLeft = trace(eye, Vec3{0, -1, 0}, LanesPerSide * LaneStep);
@@ -104,7 +106,7 @@ CornerEdge FindCorner(const PeekInput& in, int previousSide, TraceFunction&& tra
 		{
 			continue; // the wall beside the body, or one that the muzzle does not get past
 		}
-		for (int step = 0; step < 5; ++step)
+		for (int step = 0; step < 9; ++step)
 		{
 			const double middle = (blocked + open) * 0.5, there = depthAt(middle);
 			if (there < beyond - LeastStep * 0.5)
@@ -116,6 +118,10 @@ CornerEdge FindCorner(const PeekInput& in, int previousSide, TraceFunction&& tra
 			{
 				open = middle;
 			}
+		}
+		if (depthAt(open) - depthAt(blocked) < LeastStep * 0.5)
+		{
+			continue; // a plain wall seen at a slant falls back too, but nowhere at once
 		}
 		const bool leansAway = in.LeanDeg * side < -4.0;
 		const double score = std::fabs(open - eyeNow) + (leansAway ? 30.0 : 0.0) - (side == previousSide ? 6.0 : 0.0) + (side < 0 ? 0.5 : 0.0);
@@ -136,34 +142,39 @@ public:
 	void Update(const PeekInput& in, double dt, TraceFunction&& trace)
 	{
 		using namespace PeekTuning;
-		const bool wasRested = Rest > 0.6;
 		CornerEdge found;
-		if (in.CanRest && (in.Aiming || std::fabs(in.LeanDeg) > 2.0))
+		if (in.CanRest && (in.Aiming || Sights || std::fabs(in.LeanDeg) > 2.0))
 		{
-			found = FindCorner(in, Edge.Side, trace);
+			found = FindCorner(in, LastSide, trace);
 		}
+		LastSide = found.Side != 0 ? found.Side : LastSide;
+		const double eye = EyeSide(in.LeanDeg, in.Posture);
+		PutSightsUp(in, found, eye);
+
 		// The gun lets go of one edge before it goes to another.
-		const bool same = found.Side == Edge.Side && std::fabs(found.Y - Edge.Y) < 14.0;
-		if (found.Side != 0 && (same || Rest < 0.02))
+		if (found.Side != 0 && Rest < 0.02)
 		{
 			Edge = found;
 		}
-		else if (found.Side != 0)
+		else if (found.Side != 0 && found.Side == Edge.Side && std::fabs(found.Y - Edge.Y) < 14.0)
+		{
+			Edge = {found.Side, MoveTowards(Edge.Y, found.Y, FollowCmPerSecond * dt), found.Depth};
+		}
+		else
 		{
 			found.Side = 0;
 		}
-		const bool aiming = in.Aiming || Sights;
-		const double eye = EyeSide(in.LeanDeg, in.Posture);
 		const double out = Edge.Side * (eye - GunLine());
-		double wanted = 0.0;
-		if (found.Side != 0)
-		{
-			const double meant = aiming ? 1.0 : Ramp(in.LeanDeg * Edge.Side, 3.0, 7.0);
-			const double still = 1.0 - Ramp(in.SpeedCmS, 160.0, 280.0);
-			const double inReach = out < 0.0 ? 1.0 - Ramp(-out, ReachCm - 8.0, ReachCm) : 1.0 - Ramp(out, HoldBackCm + 3.0, HoldBackCm + 13.0);
-			wanted = meant * still * inReach;
-		}
+
+		// Each of these is a yes or a no with a gap between, so the gun is never left half way, inside the wall.
+		const auto keep = [](bool was, double value, double yes, double no) { return value < (was ? no : yes); };
+		Meant = in.Aiming || Sights || keep(Meant, -in.LeanDeg * Edge.Side, -5.0, -3.0);
+		Still = keep(Still, in.SpeedCmS, 110.0, 170.0);
+		Reachable = keep(Reachable, -out, ReachCm - 4.0, ReachCm - 1.0) && keep(Reachable, out, HoldBackCm + 11.0, HoldBackCm + 13.0);
+		const double wanted = found.Side != 0 && Meant && Still && Reachable ? 1.0 : 0.0;
 		Rest = MoveTowards(Rest, wanted, (wanted > Rest ? TakeUpPerSecond : LetGoPerSecond) * dt);
+		Touched = Armed && Rest > 0.6;
+		Armed = !Touched && (Armed || Rest < 0.1);
 		if (Rest <= 0.0)
 		{
 			Edge = {};
@@ -173,23 +184,16 @@ public:
 		else
 		{
 			// Past the point where the eye is behind the sights the hips give way, so the gun stays on the edge a little
-			// longer. Farther out they come back, and the rest is over. The eye never moves against the lean.
-			const double giveWay = Clamp(out, 0.0, HoldBackCm) * (1.0 - Ramp(out, HoldBackCm + 3.0, HoldBackCm + 13.0));
-			SideShift = -Edge.Side * giveWay * Smooth(Rest);
+			// longer. Farther out they come back, and the rest is over. They only take from a lean that is under way: the
+			// view never moves by itself, nor against the lean.
+			const double most = Clamp(out, 0.0, HoldBackCm) * (1.0 - Ramp(out, HoldBackCm + 3.0, HoldBackCm + 13.0)) * Smooth(Rest);
+			const double before = std::fabs(SideShift), outwards = std::max(Edge.Side * (eye - LastEye), 0.0);
+			SideShift = -Edge.Side * std::min(most, before + outwards);
 			Out = out + Edge.Side * SideShift;
 		}
-		// Roll alone is enough: the head comes round and is behind the sights. Farther out they stay up, until the body
-		// goes back behind the edge, stands upright or walks off.
-		if (Edge.Side != 0 && Rest > 0.5 && in.LeanDeg * Edge.Side > SightsLeanDeg)
-		{
-			Sights = Out > (Sights ? -SightsAtCm - 4.0 : -SightsAtCm);
-		}
-		else if (std::fabs(in.LeanDeg) < SightsLeanDeg || in.SpeedCmS > 240.0 || !in.CanRest)
-		{
-			Sights = false;
-		}
+		LastEye = eye;
+		SinceEdge = Edge.Side != 0 ? 0.0 : SinceEdge + dt;
 		FeelBelow(in, dt, trace);
-		Touched = !wasRested && Rest > 0.6;
 	}
 
 	/** How far to push the gun sideways, given where its line of sight would be without a corner. */
@@ -217,6 +221,10 @@ public:
 	const CornerEdge& Corner() const { return Edge; }
 	/** The lean has brought the eye to the sights, so the gun is aimed without the aim button. */
 	bool OnSights() const { return Sights; }
+	/** At a corner, or only just off it: a gun that has to go back must not take its time and pass through the wall. */
+	bool TucksAtOnce() const { return SinceEdge < 0.15; }
+	/** On its way to the edge. A gun drawn back from the wall is not pushed out before it is there. */
+	bool OnTheWay() const { return Edge.Side != 0 && Rest < 1.0 && Ahead() > 0.0; }
 	/** The gun came to rest in this frame. */
 	bool JustTouched() const { return Touched; }
 
@@ -250,6 +258,34 @@ private:
 	/** 1 while the head is behind the gun's line, 0 when it has come round and carries the gun. */
 	double Ahead() const { return 1.0 - Ramp(Out, -2.0, 3.0); }
 
+	/**
+	 * Roll alone is enough: when the head comes round, it is behind the sights. Only the place and the angle decide, so
+	 * a fast lean ends as a slow one does. They stay up until the body is upright or back behind the edge, or walks off.
+	 */
+	void PutSightsUp(const PeekInput& in, const CornerEdge& found, double eye)
+	{
+		using namespace PeekTuning;
+		if (!in.CanRest || in.SpeedCmS > 150.0 || in.LeanDeg * SightsSide < SightsLeanDeg)
+		{
+			Sights = false;
+		}
+		if (found.Side == 0 || in.LeanDeg * found.Side < SightsLeanDeg || !in.CanRest || in.SpeedCmS > 110.0)
+		{
+			return;
+		}
+		const double line = found.Y + found.Side * GunHalfWidth;
+		const double out = found.Side * (eye - line), upright = -found.Side * line;
+		if (Sights && found.Side == SightsSide)
+		{
+			Sights = out > -SightsAtCm - 4.0;
+		}
+		else if (!Sights && out > -SightsAtCm && upright < 12.0) // not for somebody who stood in the open already
+		{
+			Sights = true;
+			SightsSide = found.Side;
+		}
+	}
+
 	template <typename TraceFunction>
 	void FeelBelow(const PeekInput& in, double dt, TraceFunction&& trace)
 	{
@@ -260,32 +296,40 @@ private:
 			const double pitch = in.AimPitchDeg * DegToRad, ahead = in.GunForwardCm + in.MuzzleForwardCm * 0.4;
 			const Vec3 eye = pose.Eye();
 			const Vec3 along{std::cos(pitch), 0.0, std::sin(pitch)};
-			constexpr double Near = 13.0, Far = 19.0; // below the line of sight: sights, barrel, hand
+			constexpr double Least = 8.5, Near = 13.0, Far = 19.0; // below the line of sight: barrel, hand
 			if (trace(eye, along, ahead) >= ahead)
 			{
-				wanted = (1.0 - Ramp(trace(eye + along * ahead, Vec3{0, 0, -1}, Far + 1.0), Near, Far)) * (1.0 - Ramp(in.SpeedCmS, 60.0, 160.0));
+				const double gap = trace(eye + along * ahead, Vec3{0, 0, -1}, Far + 1.0);
+				wanted = gap < Least ? 0.0 : (1.0 - Ramp(gap, Near, Far)) * (1.0 - Ramp(in.SpeedCmS, 60.0, 160.0));
 			}
 		}
 		Below = MoveTowards(Below, wanted, (wanted > Below ? PeekTuning::TakeUpPerSecond : PeekTuning::LetGoPerSecond) * dt);
 	}
 
 	CornerEdge Edge;
+	int LastSide = 0;
+	int SightsSide = 0;
 	double Rest = 0.0;
+	double LastEye = 0.0;
+	double SinceEdge = 1.0;
 	double SideShift = 0.0;
 	double Out = 0.0; // the eye past the gun's line; negative is behind cover
 	double Below = 0.0;
+	bool Meant = false, Still = true, Reachable = false;
 	bool Sights = false;
 	bool Touched = false;
+	bool Armed = true; // the next contact is a new one
 };
 
 /**
  * Behind cover lower than a standing man: how much of the crouch is left when somebody who aims comes up just far
- * enough to shoot over it. 1 stays down.
+ * enough to shoot over it, also while leaning, which lowers the head. 1 stays down.
  */
 template <typename TraceFunction>
-double CrouchToShootOver(double aimPitchDeg, TraceFunction&& trace)
+double CrouchToShootOver(double aimPitchDeg, double leanDeg, TraceFunction&& trace)
 {
-	constexpr double Ahead = 95.0, EyeOverTop = 10.0; // the barrel is lower than the eye and has to clear it too
+	constexpr double Ahead = 95.0;
+	const double EyeOverTop = 10.0 + LeanPose{}.Eye().z - LeanPose{leanDeg, {}}.Eye().z; // the barrel is lower than the eye and has to clear it too
 	const Vec3 down = LeanPose{0.0, Stance{1.0, 0.0}}.Eye(), up = LeanPose{0.0, Stance{}}.Eye();
 	const double wall = trace(down - Vec3{0, 0, EyeOverTop}, Vec3{1, 0, 0}, Ahead);
 	if (wall >= Ahead || aimPitchDeg > 40.0)
