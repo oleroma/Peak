@@ -20,7 +20,7 @@ class SkinSurface
 public:
 	void Add(const std::vector<Slice>& slices, const Vec3& hint, bool digit)
 	{
-		Part part{slices, hint, digit, {1e9, 1e9, 1e9}, {-1e9, -1e9, -1e9}, {}};
+		Part part{slices, hint, digit, {1e9, 1e9, 1e9}, {-1e9, -1e9, -1e9}, {}, {}};
 		for (const Slice& s : slices)
 		{
 			const double r = std::max(s.Side, s.Front) * 1.1;
@@ -28,6 +28,13 @@ public:
 			part.High = {std::max(part.High.x, s.At.x + r), std::max(part.High.y, s.At.y + r), std::max(part.High.z, s.At.z + r)};
 		}
 		const size_t n = slices.size();
+		for (size_t i = 0; i + 1 < n; ++i)
+		{
+			const Vec3 axis = slices[i + 1].At - slices[i].At;
+			const double length = Length(axis);
+			const Vec3 facing = axis * (1.0 / length), front = Normalized(hint - facing * Dot(hint, facing), {1, 0, 0});
+			part.Legs.push_back({facing, front, Cross(front, facing), length});
+		}
 		if (digit && n >= 3)
 		{
 			const Vec3 last = Normalized(slices[n - 1].At - slices[n - 2].At), before = Normalized(slices[n - 2].At - slices[n - 3].At);
@@ -53,7 +60,7 @@ public:
 		const auto index = [&](int x, int y, int z) { return static_cast<size_t>((z * ny + y) * nx + x); };
 		const auto place = [&](int x, int y, int z) { return low + Vec3{x * size, y * size, z * size}; };
 		std::vector<float> field(static_cast<size_t>(nx) * static_cast<size_t>(ny) * static_cast<size_t>(nz));
-		const double half = (Block - 1) * size * .5, far = half * 1.733 * 1.5 + .3;
+		const double half = (Block - 1) * size * .5, far = half * 1.733 * 1.25 + .3;
 		for (int z = 0; z < nz; z += Block)
 		{
 			for (int y = 0; y < ny; y += Block)
@@ -102,8 +109,10 @@ public:
 					if (crossings > 0)
 					{
 						Vec3 p = sum * (1.0 / crossings);
-						const Vec3 slope = Slope(p);
-						p = p - slope * (Distance(p) / std::max(Dot(slope, slope), .2));
+						constexpr double E = .05;
+						const double here = Distance(p);
+						const Vec3 slope = Vec3{Distance({p.x + E, p.y, p.z}) - here, Distance({p.x, p.y + E, p.z}) - here, Distance({p.x, p.y, p.z + E}) - here} * (1.0 / E);
+						p = p - slope * (here / std::max(Dot(slope, slope), .2));
 						// Each corner stays well inside its cell, or two could meet and leave a triangle without a surface.
 						const Vec3 corner = place(x, y, z);
 						const double least = size * .08, most = size * .92;
@@ -208,6 +217,7 @@ public:
 	}
 
 private:
+	struct Leg { Vec3 Facing, Front, Side; double Length; };
 	struct Part
 	{
 		std::vector<Slice> Slices;
@@ -215,6 +225,7 @@ private:
 		bool Digit;
 		Vec3 Low, High;
 		Vec3 Back; // the side of the nail
+		std::vector<Leg> Legs; // between two slices
 	};
 
 	/** How far a point is from one part, and how far along the part from 0 to 1. */
@@ -225,12 +236,14 @@ private:
 		for (size_t i = 0; i + 1 < n; ++i)
 		{
 			const Slice &a = part.Slices[i], &b = part.Slices[i + 1];
-			const Vec3 axis = b.At - a.At;
-			const double length = Length(axis);
-			const Vec3 facing = axis * (1.0 / length);
+			const auto& [facing, front, side, length] = part.Legs[i];
 			const double t = std::clamp(Dot(p - a.At, facing) / length, 0.0, 1.0);
-			const Vec3 front = Normalized(part.Hint - facing * Dot(part.Hint, facing), {1, 0, 0}), side = Cross(front, facing);
-			const Vec3 q = p - (a.At + axis * t);
+			const Vec3 q = p - (a.At + facing * (length * t));
+			const double widest = std::max({a.Side, a.Front, b.Side, b.Front}) * 1.2;
+			if (best < 1e8 && Dot(q, q) > (best + widest) * (best + widest))
+			{
+				continue; // cannot be nearer
+			}
 			const double wide = a.Side + (b.Side - a.Side) * t, deep = a.Front + (b.Front - a.Front) * t, power = a.Power + (b.Power - a.Power) * t;
 			const double thin = std::min(wide, deep), end = thin * .9;
 			const double u = Dot(q, side) / wide, v = Dot(q, front) / deep, w = Dot(q, facing) / end;
@@ -254,7 +267,7 @@ private:
 		{
 			const Vec3 out{std::max({part.Low.x - p.x, p.x - part.High.x, 0.0}), std::max({part.Low.y - p.y, p.y - part.High.y, 0.0}), std::max({part.Low.z - p.z, p.z - part.High.z, 0.0})};
 			const double away = Length(out);
-			if (away > 1.5 && away > total + 1.5)
+			if (away > 1.2 && away > total + 1.2)
 			{
 				continue;
 			}
@@ -266,13 +279,6 @@ private:
 			total = std::min(total, d) - h * h * melt * .25;
 		}
 		return total;
-	}
-
-	Vec3 Slope(const Vec3& p) const
-	{
-		constexpr double E = .05;
-		return Vec3{Distance({p.x + E, p.y, p.z}) - Distance({p.x - E, p.y, p.z}), Distance({p.x, p.y + E, p.z}) - Distance({p.x, p.y - E, p.z}),
-			Distance({p.x, p.y, p.z + E}) - Distance({p.x, p.y, p.z - E})} * (.5 / E);
 	}
 
 	/** The edge of a nail is at one half. A fold is 1 in the middle of a joint. Both fall evenly, so few corners do. */
