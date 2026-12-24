@@ -14,7 +14,7 @@ APeakCity::APeakCity()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent->SetMobility(EComponentMobility::Static);
 	static const TCHAR* const Names[] = {
-		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble")};
+		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), TEXT("Light")};
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(Surface::Count), "one name per surface");
 	for (int32 Index = 0; Index < static_cast<int32>(Surface::Count); ++Index)
 	{
@@ -24,7 +24,7 @@ APeakCity::APeakCity()
 		Mesh->SetMobility(static_cast<Surface>(Index) == Surface::Glass ? EComponentMobility::Movable : EComponentMobility::Static);
 		Mesh->SetStaticMesh(Cube.Object);
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-		Mesh->SetCastShadow(static_cast<Surface>(Index) != Surface::Glass);
+		Mesh->SetCastShadow(static_cast<Surface>(Index) != Surface::Glass && static_cast<Surface>(Index) != Surface::Light);
 		Surfaces.Add(Mesh);
 	}
 }
@@ -42,7 +42,8 @@ void APeakCity::Build()
 		{TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
 		{TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
 		{TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f}};
+		{TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
+		{TEXT("M_Glow"), FLinearColor(5.0f, 6.0f, 5.0f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	TArray<TArray<FTransform>> Instances;

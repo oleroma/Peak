@@ -65,13 +65,13 @@ FVector WreckEntrance(const PeakCore::CityLayout& Layout)
 	return Lowest ? Peak::ToUnreal(Lowest->Position) : FVector(1200.0, 0.0, 3600.0);
 }
 
-/** A random place on the upper storeys of Cedar, one flight or two below the wreck. */
+/** A random place in the stump of Cedar, just below the leaning tower. */
 bool PickCedar(const PeakCore::CityLayout& Layout, FVector& OutFeet)
 {
 	TArray<FVector> Places;
 	for (const PeakCore::NavNode& Node : Layout.Nodes)
 	{
-		if (Node.Where == PeakCore::Region::Cedar && Node.Storey >= 7 && Node.Storey <= 9)
+		if (Node.Where == PeakCore::Region::Cedar && Node.Storey >= 1 && Node.Storey <= 2)
 		{
 			Places.Add(Peak::ToUnreal(Node.Position));
 		}

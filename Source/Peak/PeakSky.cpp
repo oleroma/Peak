@@ -10,13 +10,14 @@ APeakSky::APeakSky()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
-	UDirectionalLightComponent* Sun = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Sun"));
-	Sun->SetupAttachment(RootComponent);
-	Sun->SetMobility(EComponentMobility::Movable);
-	Sun->SetRelativeRotation(FRotator(-24.0, 52.0, 0.0)); // low enough to reach deep into the floors
-	Sun->Intensity = 9.0f;
-	Sun->SetAtmosphereSunLight(true);
-	Sun->DynamicShadowDistanceMovableLight = 9000.0f;
+	UDirectionalLightComponent* Moon = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
+	Moon->SetupAttachment(RootComponent);
+	Moon->SetMobility(EComponentMobility::Movable);
+	Moon->SetRelativeRotation(FRotator(-32.0, 52.0, 0.0)); // low enough to reach into the floors
+	Moon->Intensity = 1.6f;
+	Moon->LightColor = FColor(150, 225, 215);
+	Moon->SetAtmosphereSunLight(true);
+	Moon->DynamicShadowDistanceMovableLight = 9000.0f;
 
 	USkyAtmosphereComponent* Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"));
 	Atmosphere->SetupAttachment(RootComponent);
@@ -29,7 +30,8 @@ APeakSky::APeakSky()
 
 	UExponentialHeightFogComponent* Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
 	Haze->SetupAttachment(RootComponent);
-	Haze->FogDensity = 0.012f;
+	Haze->FogDensity = 0.03f;
+	Haze->SetFogInscatteringColor(FLinearColor(0.006f, 0.032f, 0.03f));
 	Haze->FogHeightFalloff = 0.05f;
 
 	UPostProcessComponent* Camera = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Camera"));
@@ -39,6 +41,9 @@ APeakSky::APeakSky()
 	Camera->Settings.MotionBlurAmount = 0.0f;
 	Camera->Settings.bOverride_FilmGrainIntensity = true;
 	Camera->Settings.FilmGrainIntensity = 0.15f;
+	// Without a limit the camera would brighten the night until it looks like day.
+	Camera->Settings.bOverride_AutoExposureBias = true;
+	Camera->Settings.AutoExposureBias = -0.7f;
 	Camera->Settings.bOverride_AutoExposureSpeedUp = true;
 	Camera->Settings.AutoExposureSpeedUp = 4.0f;
 }
