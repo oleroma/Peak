@@ -3881,7 +3881,7 @@ private:
 		}
 		if (doorOpen)
 		{
-			Add(Place(f, {52, -88, 0}, -1.9), {0, -3, 34}, {104, 3, 88}, body);
+			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {94, 3, 88}, body); // where the opening of the model is
 		}
 		DressCar(from, f, body, lit, doorOpen, -1.0, Luck(f.Origin) * 3.0);
 	}
@@ -3911,14 +3911,24 @@ private:
 			return;
 		}
 		Show(panes, Panes[which], f, PropPaint::White);
+		static constexpr PropKind Left[] = {PropKind::SedanDoor, PropKind::HatchDoor, PropKind::OffroadDoor}, Right[] = {PropKind::SedanDoorRight, PropKind::HatchDoorRight, PropKind::OffroadDoorRight};
+		if (!doorOpen || side > 0.0)
+		{
+			Show(set, Left[which], f, paint);
+		}
+		if (!doorOpen || side < 0.0)
+		{
+			Show(set, Right[which], f, paint);
+		}
 		if (lit)
 		{
 			Show(set, PropKind::CarLights, Place(f, {0, 0, which == 2 ? 5.0 : -7.0}));
 		}
 		if (doorOpen)
 		{
-			Show(set, PropKind::CarDoor, side < 0 ? Place(f, {52, -87, 0}, -1.9) : Place(f, {40, 87, 0}, 1.72), paint);
-			Show(set, PropKind::CarDoorway, Place(f, {side < 0 ? 0.0 : -12.0, 0, 0}, side < 0 ? 0.0 : Pi));
+			const double up = which == 2 ? 9.0 : 0.0; // it stands higher on its wheels
+			Show(set, side < 0 ? PropKind::CarDoor : PropKind::CarDoorRight, side < 0 ? Place(f, {76, -87, up}, -2.0) : Place(f, {76, 87, up}, 1.85), paint);
+			Show(set, PropKind::CarDoorway, Place(f, {side < 0 ? 0.0 : 62.0, 0, up}, side < 0 ? 0.0 : Pi));
 		}
 	}
 
@@ -4849,6 +4859,7 @@ private:
 		}
 		// A bus with its lights on and its doors open, and a delivery van: tall enough to stand behind.
 		const Frame bus = Place(street, {-2500, -2100, 0});
+		const size_t busFrom = Blocks.size();
 		Add(bus, {-560, -118, 32}, {560, 118, 120}, Surface::Fabric);
 		Add(bus, {-556, -114, 120}, {556, 114, 236}, Surface::Glass);
 		Add(bus, {-560, -118, 236}, {560, 118, 300}, Surface::White);
@@ -4865,7 +4876,9 @@ private:
 		Add(bus, {-460, -13, 228}, {460, 13, 234}, Surface::Light); // wide enough to count as a lamp
 		Add(bus, {558, -96, 60}, {562, -60, 80}, Surface::WarmLight);
 		Add(bus, {558, 60, 60}, {562, 96, 80}, Surface::WarmLight);
+		DressBus(busFrom, bus);
 		const Frame van = Place(street, {-1690, -2110, 0}, 0.1);
+		const size_t vanFrom = Blocks.size();
 		// Its side door is open and the light in the hold is on: whoever stands before it stands out.
 		Add(van, {-240, -98, 30}, {130, 98, 62}, Surface::White);
 		Add(van, {-240, -98, 216}, {130, 98, 232}, Surface::White);
@@ -4886,7 +4899,70 @@ private:
 		{
 			Add(van, {x - 36, -100, 0}, {x + 36, 100, 70}, Surface::Asphalt);
 		}
+		const int metal = DressVehicle(vanFrom, van, PropKind::VanBody, PropPaint::White, PropKind::VanWindows);
+		Show(metal, PropKind::VanTrim, van, PropPaint::White);
+		ShowWheels(metal, van, {-150.0, 150.0}, 98, 33);
 		LightTheLastPost(street);
+	}
+
+	/** The boxes since then get a body, and those of glass among them panes that can break. Returns the set of the body. */
+	int DressVehicle(size_t from, const Frame& at, PropKind body, PropPaint paint, PropKind windows)
+	{
+		const int set = Dress(from), panes = SetCount++;
+		for (size_t i = from; i < Blocks.size(); ++i)
+		{
+			if (Blocks[i].Material == Surface::Glass)
+			{
+				Blocks[i].Prop = panes;
+				++SetSizes[panes];
+			}
+		}
+		Show(set, body, at, paint);
+		Show(panes, windows, at);
+		return set;
+	}
+	/** Two wheels to an axle, their outer faces this far from the middle. */
+	void ShowWheels(int set, const Frame& f, std::initializer_list<double> axles, double out, double radius)
+	{
+		const double size = radius / 46.0;
+		for (const double x : axles)
+		{
+			Show(set, PropKind::HeavyWheel, Place(f, {x, out, radius}), PropPaint::White, {size, size, size});
+			Show(set, PropKind::HeavyWheel, Place(f, {x, -out, radius}, Pi), PropPaint::White, {size, size, size});
+		}
+	}
+	/** One sees and shoots through it at the height of the windows; the seats end where the box below them does. */
+	void DressBus(size_t from, const Frame& bus)
+	{
+		const int set = DressVehicle(from, bus, PropKind::BusBody, PropPaint::CarRed, PropKind::BusWindows);
+		Show(set, PropKind::BusTrim, bus);
+		Show(set, PropKind::BusSign, bus);
+		Show(set, PropKind::BusCab, bus);
+		for (int bay = 0; bay < 6; ++bay)
+		{
+			// The first and the last window are shorter, there the corners are round.
+			const double a = std::max(-556 + bay * 185.0, -530.0), b = std::min(-371 + bay * 185.0, 530.0), x = (a + b) * 0.5, wide = (b - a) / 185.0;
+			const bool door = bay == 3 || bay == 5;
+			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}), PropPaint::White, {wide, 1, 1});
+			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}, Pi), PropPaint::White, {wide, 1, 1});
+			if (door)
+			{
+				const double left = bay == 5 ? 437.0 : x - 83.0, right = bay == 5 ? 527.0 : x + 83.0;
+				Show(set, PropKind::BusDoor, Place(bus, {(left + right) * 0.5, 0, 0}), PropPaint::White, {(right - left) / 166.0, 1, 1});
+			}
+			for (const double at : {-44.0, 42.0})
+			{
+				if (!door)
+				{
+					Show(set, PropKind::BusSeats, Place(bus, {x + at, 0, 0}), PropPaint::Mustard);
+				}
+				if (bay < 5) // the driver has the last window to himself
+				{
+					Show(set, PropKind::BusSeats, Place(bus, {x - at, 0, 0}, Pi), PropPaint::Mustard);
+				}
+			}
+		}
+		ShowWheels(set, bus, {-400.0, 380.0}, 116, 46);
 	}
 
 	/**
@@ -4909,6 +4985,8 @@ private:
 			Add(lorry, {x - 42, -112, 0}, {x + 42, 112, 70}, Surface::Asphalt);
 		}
 		DressAs(from, PropKind::Lorry, lorry, PropPaint::CarBlue);
+		Show(Blocks.back().Prop, PropKind::LorryCab, lorry, PropPaint::CarBlue);
+		ShowWheels(Blocks.back().Prop, lorry, {-190.0, 222.0}, 112, 46);
 		Add(lorry, {-200, -14, 312}, {-60, 14, 318}, Surface::Light);
 		AddFire({-890, -2100, 150}, 90);
 
@@ -5308,7 +5386,7 @@ private:
 				// Left with the lights on and the driver's door open.
 				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
 				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
-				Add(car, {30, 90, 30}, {36, 175, 125}, body);
+				Add(car, {58, 90, 30}, {64, 175, 125}, body);
 			}
 			// The ground of the street lies two centimetres lower than the floors.
 			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, 1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
