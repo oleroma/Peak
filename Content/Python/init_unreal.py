@@ -607,8 +607,8 @@ return edge;
                    Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
     LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
     # Thin at the rim and so brighter, almost black where it stands.
-    tone = custom(material, -500, -100, "return Color * lerp(1.5, 0.45, smoothstep(0.0, 0.16, Edge));", FLOAT3,
-                  Color=colour(material, -900, -200, (0.11, 0.003, 0.002, 1.0)), Edge=shape)
+    tone = custom(material, -500, -100, "return Color * lerp(1.25, 0.4, smoothstep(0.0, 0.14, Edge));", FLOAT3,
+                  Color=colour(material, -900, -200, (0.04, 0.0012, 0.0008, 1.0)), Edge=shape)
     LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.45, 0.10, smoothstep(0.0, 0.08, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
 
@@ -905,7 +905,7 @@ MATERIALS = (
     ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
-    ("M_Stain", 1, build_stain),
+    ("M_Stain", 2, build_stain),
     ("M_Hole", 1, build_hole),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),

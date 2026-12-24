@@ -122,7 +122,7 @@ void APeakEffects::BeginPlay()
 	if (bMarkCards)
 	{
 		BloodStains->SetStaticMesh(Card);
-		BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Stain"), Blood));
+		BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f)));
 		BulletHoles->SetStaticMesh(Card);
 		BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Hole"), FLinearColor(0.26f, 0.25f, 0.235f)));
 	}

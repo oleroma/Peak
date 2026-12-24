@@ -120,7 +120,7 @@ void APeakCharacter::BeginPlay()
 	Super::BeginPlay();
 	Wears = Team == 0 ? Attire::Player : Team == 1 ? Attire::Crew : FMath::RandBool() ? Attire::GuestLongHair : Attire::Guest;
 	LookIndex = FMath::RandRange(0, PeakShapes::LooksOf(Wears) - 1);
-	const BodyLook& Person = LookOf(LookIndex);
+	const BodyLook& Looked = LookOf(LookIndex);
 	const auto ColorOf = [](const Vec3& Color) { return FLinearColor(static_cast<float>(Color.x), static_cast<float>(Color.y), static_cast<float>(Color.z)); };
 	// In the order of BodySlot: first what the crew wears, then what everybody else shows.
 	struct FLook { FLinearColor Color; float Roughness; };
@@ -131,11 +131,11 @@ void APeakCharacter::BeginPlay()
 		Looks.Add({FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)), static_cast<float>(Look.Roughness)});
 	}
 	static_assert(static_cast<int32>(GearFinish::Count) == static_cast<int32>(BodySlot::Skin), "the gear's finishes come first");
-	Looks.Add({ColorOf(Person.Skin), 0.6f});
-	Looks.Add({ColorOf(Person.Hair), 0.7f});
+	Looks.Add({ColorOf(Looked.Skin), 0.6f});
+	Looks.Add({ColorOf(Looked.Hair), 0.7f});
 	Looks.Add({FLinearColor(0.6f, 0.58f, 0.54f), 0.3f});     // eyes
-	Looks.Add({Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : ColorOf(Person.Shirt), 0.85f});
-	Looks.Add({ColorOf(Person.Trousers), 0.85f});
+	Looks.Add({Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : ColorOf(Looked.Shirt), 0.85f});
+	Looks.Add({ColorOf(Looked.Trousers), 0.85f});
 	Looks.Add({FLinearColor(0.03f, 0.02f, 0.015f), 0.45f});  // shoes
 	for (int32 Index = 0; Index < Looks.Num(); ++Index)
 	{

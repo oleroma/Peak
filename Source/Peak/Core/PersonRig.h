@@ -40,7 +40,7 @@ inline const char* Name(int bone)
 /** Degrees. Bend closes the finger towards the palm, Spread moves it towards the thumb. */
 struct FingerPose
 {
-	double Spread, Bend1, Bend2, Bend3, Twist;
+	double Spread = 0.0, Bend1 = 0.0, Bend2 = 0.0, Bend3 = 0.0, Twist = 0.0;
 };
 
 /**
