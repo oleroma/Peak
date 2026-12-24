@@ -35,3 +35,7 @@ J1 to J3 and the new bus and van are not judged in the game yet. The previews of
 | K6 | Guards still stand straight-legged and face on in the corridor and by the sofa, not in the new bladed stance | `a2_guard_close`, `f_0before` | Use that stance whenever the gun is up | |
 
 Still first for looks: **people** (I8).
+
+## Retest of K1 at c68bbf3
+
+**Fixed**, measured by me: light 0.12, 0.2 s out and 1 s in. At 10 m the 12, 19 and 28 % cases are shot at on peek 6, 5 and 4, with no free run in 400. At 20 m 19 and 28 % are shot at on peek 7 and 6. 12 % at 20 m stays free, as it does in full light: that is distance, and I accept it. Peeks in light are unchanged, and a first look in the dark is as safe as before. 18 of 18 test programs pass. Not on the PC yet.

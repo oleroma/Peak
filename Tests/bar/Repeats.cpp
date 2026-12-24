@@ -38,7 +38,7 @@ int main(int count, char** words)
 									if (hidden > CrewTuning::HiddenFully) limit = DangerNeeded(dice.Range(0, 1));
 									inView = look; seen = true;
 								}
-								danger = StepDanger(danger, shows ? clear * DangerRate(share, distance, places.Repeats) : 0.0, elapsed);
+								danger = StepDanger(danger, shows ? WatchedClearness(clear, places.Repeats) * DangerRate(share, distance, places.Repeats) : 0.0, elapsed);
 								if (shows && danger >= limit) shot = n + 1;
 								look += shows ? .04 : .05;
 							}
