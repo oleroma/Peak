@@ -25,7 +25,7 @@ APeakSky::APeakSky()
 	USkyLightComponent* SkyLight = CreateDefaultSubobject<USkyLightComponent>(TEXT("SkyLight"));
 	SkyLight->SetupAttachment(RootComponent);
 	SkyLight->SetMobility(EComponentMobility::Movable);
-	SkyLight->Intensity = 3.2f; // stands in for bounced light, so rooms stay readable under a dark sky
+	SkyLight->Intensity = 4.6f; // stands in for bounced light, so rooms stay readable under a dark sky
 	SkyLight->LightColor = FColor(255, 205, 195); // takes some of the teal back, or every surface has one colour
 	SkyLight->bRealTimeCapture = true;
 

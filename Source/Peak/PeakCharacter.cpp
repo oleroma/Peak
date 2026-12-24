@@ -87,8 +87,8 @@ APeakCharacter::APeakCharacter()
 void APeakCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : FLinearColor(0.16f, 0.13f, 0.08f));
-	UMaterialInstanceDynamic* Trousers = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.05f, 0.05f, 0.045f));
+	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : FLinearColor(0.46f, 0.37f, 0.23f));
+	UMaterialInstanceDynamic* Trousers = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.2f, 0.18f, 0.14f));
 	UMaterialInstanceDynamic* Skin = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.42f, 0.24f, 0.16f));
 	const auto Zones = BodyZones(Pose);
 	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
