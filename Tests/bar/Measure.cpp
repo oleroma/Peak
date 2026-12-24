@@ -5,6 +5,7 @@
 
 #include "Anatomy.h"
 #include "CrewSense.h"
+#include "Exposure.h"
 #include "GyroAim.h"
 #include "Weapons.h"
 
@@ -51,14 +52,10 @@ double Silhouette(const BodyPose& pose, double edge, bool all, bool arms)
 	return seen;
 }
 
+/** What the enemy's own rule makes of it. */
 double Samples(const BodyPose& pose, double edge)
 {
-	double share = 0;
-	for (const BodySample& s : BodySamples(pose))
-	{
-		share += AtCorner(s.At, edge) > edge ? s.Weight : 0;
-	}
-	return share;
+	return ExposedOutline(BodyZones(pose), {EnemyAt, edge, 165}, [&](const Vec3& p) { return AtCorner(p, edge) > edge; });
 }
 
 /** Unreal's walking rule: friction turns the velocity, braking stops it. */
@@ -90,7 +87,7 @@ int main()
 {
 	std::puts("LEAN, standing, body hidden upright behind a right-hand corner 40 cm ahead, enemy 9 m away");
 	std::puts("edge = how far the wall's edge is to the right of the body's middle");
-	std::puts("edge  angle  eye y  drop   eye past  body(caps) +arms  samples  first shot after");
+	std::puts("edge  angle  eye y  drop   eye past  body(caps) +arms  by rule  first shot after");
 	for (const double edge : {22.0, 30.0, 38.0})
 	{
 		for (double a = 0; a <= 32; a += 4)

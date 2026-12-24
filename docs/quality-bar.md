@@ -14,11 +14,11 @@ Matching Siege fails. Siege's lean is a key with fixed positions. Peak's roll is
 
 | | Pass when | How |
 |---|---|---|
-| 1.1 Every degree counts | What the enemy sees rises with each degree from 0 to 32, in steps of at most 2 % of the body per degree. Head, arms and gun included | T |
+| 1.1 Every degree counts | Past the edge, each degree moves the eye outwards by 0.7 to 2 cm and never lowers what the enemy sees. The enemy's figure stays within 3 points of the real outline. Head, arms and gun included. (Changed in review 2: the first text capped the step at 2 % per degree, but a head coming round an edge really adds about 3 %) | T |
 | 1.2 Roll is enough | Hidden, first sight of the enemy, shot, hidden again, with roll and trigger alone | T, P |
 | 1.3 Less body, more time | Showing 10 % buys at least twice the time before the first shot of showing 40 %, on one smooth curve | T |
 | 1.4 Better than stepping out | With the same view past the edge, a lean shows at most a third of what a step shows. Now 18 % against 63 % | T |
-| 1.5 No free peek | The same peek three times in a row at one corner is answered: fire at the edge, a new angle, or a push. A first fast peek stays cheap | T |
+| 1.5 No free peek | The same peek three times in a row at one corner is answered: fire at the edge, a new angle, or a push. A first fast peek stays cheap. Out for 0.2 s and in for 1 s, ten times, counts too | T |
 | 1.6 No ghost peek | Whoever can shoot can be seen and shot. Drawn body, hit body and noticed body agree within 2 cm, gun and arms included. Siege had to move its camera to the middle of the head for this (**ref 1**) | T, S |
 | 1.7 No added lag | Roll reaches the picture in the frame its sample arrives. No smoothing on the lean itself | T |
 | 1.8 Steady | A resting pad drifts less than 1 degree of lean a minute. A held half lean stays within 0.5 degrees | T |
