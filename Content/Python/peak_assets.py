@@ -582,6 +582,8 @@ def main(arguments):
     STAGING.mkdir(parents=True, exist_ok=True)
     # Without a window there is no content browser to show the new assets in, and asking for it ends the program.
     unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.SyncToBrowser 0")
+    # It brings the StaticMeshEditorSubsystem, and only the open editor has loaded it by itself.
+    unreal.load_module("StaticMeshEditor")
     with unreal.ScopedSlowTask(max(len(entries), 1), "Importing real models") as progress:
         for entry in entries:
             progress.enter_progress_frame(1, entry["id"])
