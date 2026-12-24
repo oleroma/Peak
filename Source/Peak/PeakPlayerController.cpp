@@ -104,6 +104,8 @@ void APeakPlayerController::UpdateGyroSource()
 		Gyro = GyroAim();
 		GyroLeanDeg = 0.0;
 		ApplyGyroSettings();
+		UE_LOG(LogTemp, Display, TEXT("Peak: motion now comes from %s"), Best == EPeakGyroSource::Phone ? TEXT("the phone")
+			: Best == EPeakGyroSource::SonyPad ? TEXT("the pad") : TEXT("nothing"));
 	}
 }
 

@@ -65,4 +65,6 @@ private:
 
 	TMap<TWeakObjectPtr<APeakCharacter>, double> DeadSince;
 	int32 KillCount = 0;
+	double LogSeconds = 0.0; // since the last line about how the game runs
+	int32 LogFrames = 0;
 };

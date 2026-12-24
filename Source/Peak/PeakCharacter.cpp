@@ -286,7 +286,7 @@ void APeakCharacter::Tick(float DeltaSeconds)
 
 void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Condition)
 {
-	const bool bLow = Intent.bCrouch || !Condition.CanStand;
+	const bool bLow = Condition.Conscious ? Intent.bCrouch || !Condition.CanStand : bIsCrouched; // a body falls from the posture it had
 	if (bLow && !bIsCrouched)
 	{
 		Crouch();
@@ -295,8 +295,10 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	{
 		UnCrouch();
 	}
-	Pose.Lean.Posture.Down = FMath::FInterpTo(Pose.Lean.Posture.Down, Condition.Conscious && !Condition.CanStand ? 1.0 : 0.0, DeltaSeconds, 7.0);
-	if (Pose.Lean.Posture.Down > 0.0)
+	double& Down = Pose.Lean.Posture.Down;
+	// Stretched legs would end up under the floor, so sitting ends as the body tips over, and no sooner.
+	Down = Condition.Conscious ? FMath::FInterpTo(Down, Condition.CanStand ? 0.0 : 1.0, DeltaSeconds, 7.0) : FMath::Min(Down, 1.0 - Pose.FallDeg / 88.0);
+	if (Down > 0.0)
 	{
 		constexpr double Bent = 30.0, Stretched = 85.0;
 		const FVector Hip = BodyFrame().TransformPosition(FVector(0.0, 0.0, 24.0));

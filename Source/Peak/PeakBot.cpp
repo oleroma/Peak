@@ -322,7 +322,9 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 
 	if (Seen && Awareness >= 1.0)
 	{
-		if (!bVisible || Enemy.Get() != Seen)
+		// Gone behind a post for a blink is still the same sighting.
+		constexpr double Blink = 0.3;
+		if (Enemy.Get() != Seen || (!bVisible && Now - LastSeenTime > Blink))
 		{
 			bWaiting = bExpected;
 			SpottedAt = Now;
@@ -337,22 +339,25 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		TrackTime = bWaiting ? FMath::Max(Danger - DangerLimit, 0.0) : TrackTime;
 		const FVector Mark = PartLocation(*Seen, Part), Muzzle = Me.MuzzleLocation();
 		const bool bWasBlocked = bMuzzleBlocked;
-		bMuzzleBlocked = !ClearLine(GetWorld(), Muzzle, Mark, &Me, Seen);
+		// The barrel itself may be past the edge of a wall. The eye sees round it, the bullet does not.
+		const FVector Eye = Me.EyeLocation();
+		bMuzzleBlocked = !ClearLine(GetWorld(), Eye, Muzzle, &Me, Seen) || !ClearLine(GetWorld(), Muzzle, Mark, &Me, Seen);
 		if (bMuzzleBlocked)
 		{
-			BlockedSince = bWasBlocked ? BlockedSince : Now;
+			BlockedSince = bWasBlocked && Reacted() ? BlockedSince : Now; // nobody steps aside before he has reacted
 			const FVector Side = PeakBotDetail::RightOf(*this) * 35.0;
-			const bool bRight = ClearLine(GetWorld(), Muzzle + Side, Mark, &Me, Seen), bLeft = ClearLine(GetWorld(), Muzzle - Side, Mark, &Me, Seen);
+			const auto Clears = [&](const FVector& Step) { return ClearLine(GetWorld(), Eye + Step, Muzzle + Step, &Me, Seen) && ClearLine(GetWorld(), Muzzle + Step, Mark, &Me, Seen); };
+			const bool bRight = Clears(Side), bLeft = Clears(-Side);
 			ClearSide = bRight == bLeft ? PeekSide : bRight ? 1.0 : -1.0;
 		}
 		Shown = Part;
-		bSeenThisPeek |= bExposed;
+		bSeenThisPeek |= bExposed && !bMuzzleBlocked; // a look without a shot is no reason to come back here
 		LastSeenTime = Now;
 		Suspect(*Seen, 0.0);
 	}
 	else
 	{
-		bVisible = false;
+		bVisible = bMuzzleBlocked = false;
 		if (Seen && Awareness >= PeakCore::GlimpseAt)
 		{
 			Suspect(*Seen, 0.05);
@@ -620,7 +625,7 @@ double APeakBot::RouteLeft(const APeakCharacter& Me) const
 bool APeakBot::IsRunning(const APeakCharacter& Me) const
 {
 	constexpr double LastSteps = 550.0; // taken slowly, with the gun up
-	return bRushing && !bVisible && PeekSide == 0.0 && RouteLeft(Me) > LastSteps;
+	return bRushing && !bVisible && Mood != PeakCore::CrewMood::Fighting && PeekSide == 0.0 && RouteLeft(Me) > LastSteps;
 }
 
 int32 APeakBot::NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const
@@ -931,7 +936,7 @@ void APeakBot::DoFight(const APeakCharacter& Me, const PeakCore::CityLayout& Lay
 			return;
 		}
 		// A step to the side did not help, so round the door frame and closer.
-		if (Now >= NextPath && (HasArrived() || Now - BlockedSince < 2.0 * SideStepSeconds))
+		if (Now >= NextPath && (RouteIndex >= Route.Num() || Now - BlockedSince < 2.0 * SideStepSeconds))
 		{
 			SetCourse(Me, Layout, NodeFacing(Layout, KnownFeet));
 			BlockedSince = Now - 2.0 * SideStepSeconds;

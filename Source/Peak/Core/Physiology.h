@@ -161,7 +161,7 @@ public:
 		if (t.Struck(Organ::LumbarSpine))
 		{
 			LegsParalysed = true;
-			wound.Internal += 14.0; // nobody walks away from this one, so it does not last long either
+			wound.Internal += 60.0; // nobody walks away from this one, so it does not last long either
 		}
 		WoundList.push_back(wound);
 		if (t.Struck(Organ::Heart))
