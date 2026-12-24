@@ -16,7 +16,11 @@ One entry:
 | `main` | the path of the `.glb` or `.gltf` |
 | `parts` | node name in the file to part name: `{"mag": "Magazine"}` becomes `SM_M4A1_Magazine`, same origin as the whole |
 | `materials` | material name in the file to `{"color", "normal", "orm"}` paths, plus optional `mask`, `emissive`. Normal maps are in the OpenGL form. `orm` is occlusion, roughness, metallic in red, green, blue. A `surface` has one, named `surface` |
-| `place` | `scale`, `yaw_deg`, `offset_cm`, applied on import so that the origin and axes are the ones the game expects: x forward, z up |
+| `place` | `scale`, `yaw_deg`, `offset_cm`, applied on import so that the origin and axes are the ones the game expects: x forward, z up. They act after Unreal's own conversion of glTF, (x, z, y) × 100: first scale, then yaw in Unreal's sense, then the offset |
 | `lods` | share of triangles for each level of detail, such as `[1.0, 0.45, 0.15]` |
+| `triangles`, `texture_size` | of the source, for information. `whole` is everything that is not one of the `parts` |
 | `max_texture` | largest side in pixels on high settings |
 | `tile_cm` | for a `surface`: how many centimetres one repeat covers |
+
+Images inside the `.glb`: the material has `"embedded": true`, and its slots name images of the file. `"#1"` is the second image, for
+files whose images have no names. `factors` are glTF's numbers, multiplied with the image, or the whole material when it has no image.

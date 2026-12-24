@@ -10,6 +10,7 @@
 
 class UCameraComponent;
 class UMaterialInstanceDynamic;
+class UPeakWeaponMesh;
 class UStaticMesh;
 class UStaticMeshComponent;
 struct FPeakShape;
@@ -108,6 +109,7 @@ private:
 	UPROPERTY() TObjectPtr<USceneComponent> WeaponRoot;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyModels;  // in the order of PeakCore::BodyPiece, empty when boxes are drawn
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> WeaponShape;
+	UPROPERTY() TObjectPtr<UPeakWeaponMesh> RealWeapon; // draws nothing while the real models are not installed
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyFinishes; // in the order of PeakCore::BodySlot
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
 

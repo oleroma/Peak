@@ -14,6 +14,7 @@
 #include "PeakShapes.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
+#include "PeakWeaponMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
 using namespace PeakCore;
@@ -226,9 +227,16 @@ void APeakCharacter::WearGear()
 
 void APeakCharacter::BuildWeaponMesh()
 {
+	if (!RealWeapon)
+	{
+		RealWeapon = NewObject<UPeakWeaponMesh>(this);
+		RealWeapon->SetupAttachment(WeaponRoot);
+		RealWeapon->RegisterComponent();
+	}
+	const bool bReal = RealWeapon->Show(Held, IsArmed());
 	if (WeaponShape)
 	{
-		const FPeakShape* Shape = IsArmed() ? PeakShapes::Weapon(Held) : nullptr;
+		const FPeakShape* Shape = IsArmed() && !bReal ? PeakShapes::Weapon(Held) : nullptr;
 		WeaponShape->SetVisibility(Shape != nullptr);
 		if (Shape)
 		{
@@ -245,7 +253,7 @@ void APeakCharacter::BuildWeaponMesh()
 	for (int32 Index = 0; Index < WeaponParts.Num(); ++Index)
 	{
 		UStaticMeshComponent* Block = WeaponParts[Index];
-		const bool bUsed = IsArmed() && Index < static_cast<int32>(Parts.size());
+		const bool bUsed = IsArmed() && !bReal && Index < static_cast<int32>(Parts.size());
 		Block->SetVisibility(bUsed);
 		if (bUsed)
 		{
@@ -303,7 +311,7 @@ FVector APeakCharacter::HeadLocation() const
 
 FVector APeakCharacter::MuzzleLocation() const
 {
-	return WeaponRoot->GetComponentTransform().TransformPosition(FVector(Weapon().Spec().MuzzleForwardCm, 0.0, 0.0));
+	return WeaponRoot->GetComponentTransform().TransformPosition(FVector(UPeakWeaponMesh::MuzzleForwardCm(Held), 0.0, 0.0));
 }
 
 FRotator APeakCharacter::ViewRotation() const
@@ -491,9 +499,9 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const double Eased = FMath::InterpEaseInOut(0.0, 1.0, Ads, 2.0);
 	const bool bPistol = Held == WeaponId::Glock17;
 	const FVector Hip(bPistol ? 38.0 : 26.0, 13.0, -17.0);
-	const FVector Sighted(bPistol ? 48.0 : 30.0, 0.0, -Spec.SightHeightCm);
+	const FVector Sighted(bPistol ? 48.0 : 30.0, 0.0, -UPeakWeaponMesh::SightHeightCm(Held));
 	const FVector Held3D = FMath::Lerp(Hip, Sighted, Eased);
-	const double Reach = Held3D.X + Spec.MuzzleForwardCm + 4.0;
+	const double Reach = Held3D.X + UPeakWeaponMesh::MuzzleForwardCm(Held) + 4.0;
 	FHitResult Wall;
 	const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Wall, Eye, Eye + Aim.GetForwardVector() * Reach, ECC_Visibility);
 	Retract = FMath::FInterpTo(Retract, bBlocked ? Reach - Wall.Distance : 0.0, DeltaSeconds, 18.0);
