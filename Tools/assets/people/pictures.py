@@ -275,7 +275,7 @@ def main():
     out, weapons, only = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
     out.mkdir(parents=True, exist_ok=True)
     r = rig.Rig()
-    stance = dict(stride=.55, phase=1.4)  # one foot in front
+    stance = {}  # standing, aiming
 
     def armed(who, weapon_name="M4A1", move=np.eye(4), **pose):
         now, at = r.pose(weapon=weapon_name, gait=1, **pose)

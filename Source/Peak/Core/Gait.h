@@ -717,13 +717,15 @@ private:
 		const Vec3 nod = (Vec3{8, 0, 0} - b.Head.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
 		const Vec3 kept = nod * std::min(1.0, 4.0 / std::max(Length(nod), 1e-9));
 		// On the sights the chest comes up behind the stock and the head leans over it, so that the gun ends at a shoulder.
-		const Vec3 brace = Vec3{1.5, -5.0, 4.0} * (in.Aim * ready);
+		// The hips go a quarter of that way with it, the feet none.
+		// Who leans to the left keeps the chest behind the corner instead: there it would be the first thing to be seen.
+		const Vec3 brace = Vec3{1.5, -5.0 * (1.0 - Ramp(-pose.Lean.AngleDeg, 0, 20)), 4.0} * (in.Aim * ready);
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
 			Pin(b.Head, {0, 0, 165}, centre + nod);
 			Pin(b.Chest, neck, b.Head.Point(neck) - kept + b.Chest.Turn(brace));
-			Pin(b.Pelvis, waist, b.Chest.Point(waist) + Vec3{0, sway, 0} - b.Chest.Z * slide);
+			Pin(b.Pelvis, waist, b.Chest.Point(waist) - b.Chest.Turn(brace) * .75 + Vec3{0, sway, 0} - b.Chest.Z * slide);
 		};
 		hang();
 
@@ -1353,9 +1355,15 @@ private:
 			b.FreeElbow[i] = at[ElbowL + i];
 			b.FreeHand[i] = Hanging(at[WristL + i], at[ElbowL + i], b.Chest);
 			b.Leg[i][0] = at[HipL + i];
+			// Points that floor, joints and bones pull at may lie a little apart. Bones do not stretch.
+			constexpr double Thigh = 42.1, Shin = 42.2;
+			const Vec3 leg = at[AnkleL + i] - at[HipL + i], way = Normalized(leg);
+			const double far = Clamp(Length(leg), 12.0, Thigh + Shin - .05), along = (far * far + Thigh * Thigh - Shin * Shin) / (2.0 * far);
+			const Vec3 bent = at[KneeL + i] - at[HipL + i], aside = Normalized(bent - way * Dot(bent, way), b.Pelvis.X);
+			at[AnkleL + i] = at[HipL + i] + way * far;
+			at[KneeL + i] = at[HipL + i] + way * along + aside * std::sqrt(std::max(Thigh * Thigh - along * along, 0.0));
 			b.Leg[i][1] = at[KneeL + i];
 			b.Leg[i][2] = at[AnkleL + i];
-			b.Leg[i][3] = at[ToesL + i];
 			const Vec3 line = Normalized(at[AnkleL + i] - at[HipL + i]), out = at[KneeL + i] - at[HipL + i];
 			const Vec3 cap = (out - line * Dot(out, line)) * .25 + b.Pelvis.X;
 			b.LegRight[i] = Normalized(Cross(cap, line), b.Pelvis.Y);
