@@ -445,7 +445,7 @@ struct Doorway
 	HeldGun Gun;
 	Vec3 Guard;
 
-	Doorway(double edge, double leanDeg, double aside, int side)
+	Doorway(double edge, double leanDeg, double aside, int side, WeaponId Id = WeaponId::M4A1)
 	{
 		// Jambs 13 cm deep with 2.4 cm of casing on each face.
 		Frame = side > 0 ? World{{{{45, -500, 0}, {62.8, edge, 300}}}} : World{{{{45, -edge, 0}, {62.8, 500, 300}}}};
@@ -456,7 +456,6 @@ struct Doorway
 		Settle(peek, in, Frame);
 		EXPECT(peek.OnSights());
 
-		constexpr WeaponId Id = WeaponId::M4A1;
 		Pose.Lean.AngleDeg = in.LeanDeg;
 		Gait gait;
 		GaitInput stand;
@@ -544,6 +543,20 @@ void DoorwayShowsWhatTheGameMeasures()
 	EXPECT_NEAR(Doorway(22, 31, 60, -1).Share(), 0.41, 0.04);
 	EXPECT_NEAR(Doorway(30, 24, 60, -1).Share(), 0.20, 0.04);
 	EXPECT_NEAR(Doorway(30, 31, 60, -1).Share(), 0.24, 0.04);
+	// The spread elbows behind a pistol show little more than the arms on a rifle.
+	for (const int side : {-1, 1})
+	{
+		for (const double edge : {22.0, 30.0})
+		{
+			for (const double lean : {24.0, 31.0})
+			{
+				for (const double aside : {0.0, 60.0})
+				{
+					EXPECT(Doorway(edge, lean, aside, side, WeaponId::Glock17).Share() < Doorway(edge, lean, aside, side).Share() + .025);
+				}
+			}
+		}
+	}
 	std::printf("  door, edge 22, 31 degrees: %.0f %% seen from straight ahead, %.0f %% from 60 cm aside\n", 100.0 * Doorway(22, 31, 0, -1).Share(), 100.0 * Doorway(22, 31, 60, -1).Share());
 }
 }

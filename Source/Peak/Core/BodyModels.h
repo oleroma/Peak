@@ -820,8 +820,11 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			const double upper = UpperArmLength * 1.04, fore = ForearmLength * 1.06;
 			const double far = std::max(Length(held - slid), 12.0), stretch = std::max(far / (.985 * (upper + fore)), 1.0);
 			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);
-			// Elbows hang under the gun, the firing one a little further out.
-			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * (i == 0 ? .28 : .62)) - chest.X * .25;
+			// Elbows hang under the gun, the firing one a little further out. Those of a pistol spread, so that the shooter sees
+			// it between the forearms and not behind them.
+			const bool pistol = hold.Id == WeaponId::Glock17;
+			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : .62;
+			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * spread) - chest.X * .25;
 			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
 			elbow = elbow * (1.0 - firm) + bent * firm;
