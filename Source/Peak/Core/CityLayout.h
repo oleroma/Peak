@@ -3509,6 +3509,7 @@ private:
 		BuildParkingDeck();
 		BuildLobby();
 		BuildLastStretch();
+		LightThePosts();
 		PlanWay();
 		Rng = before;
 	}
@@ -3881,7 +3882,7 @@ private:
 		}
 		if (doorOpen)
 		{
-			Add(Place(f, {52, -88, 0}, -1.9), {0, -3, 34}, {104, 3, 88}, body);
+			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {94, 3, 88}, body); // where the opening of the model is
 		}
 		DressCar(from, f, body, lit, doorOpen, -1.0, Luck(f.Origin) * 3.0);
 	}
@@ -3911,14 +3912,24 @@ private:
 			return;
 		}
 		Show(panes, Panes[which], f, PropPaint::White);
+		static constexpr PropKind Left[] = {PropKind::SedanDoor, PropKind::HatchDoor, PropKind::OffroadDoor}, Right[] = {PropKind::SedanDoorRight, PropKind::HatchDoorRight, PropKind::OffroadDoorRight};
+		if (!doorOpen || side > 0.0)
+		{
+			Show(set, Left[which], f, paint);
+		}
+		if (!doorOpen || side < 0.0)
+		{
+			Show(set, Right[which], f, paint);
+		}
 		if (lit)
 		{
 			Show(set, PropKind::CarLights, Place(f, {0, 0, which == 2 ? 5.0 : -7.0}));
 		}
 		if (doorOpen)
 		{
-			Show(set, PropKind::CarDoor, side < 0 ? Place(f, {52, -87, 0}, -1.9) : Place(f, {40, 87, 0}, 1.72), paint);
-			Show(set, PropKind::CarDoorway, Place(f, {side < 0 ? 0.0 : -12.0, 0, 0}, side < 0 ? 0.0 : Pi));
+			const double up = which == 2 ? 9.0 : 0.0; // it stands higher on its wheels
+			Show(set, side < 0 ? PropKind::CarDoor : PropKind::CarDoorRight, side < 0 ? Place(f, {76, -87, up}, -2.0) : Place(f, {76, 87, up}, 1.85), paint);
+			Show(set, PropKind::CarDoorway, Place(f, {side < 0 ? 0.0 : 62.0, 0, up}, side < 0 ? 0.0 : Pi));
 		}
 	}
 
@@ -4463,13 +4474,17 @@ private:
 		// The security desk and the gates in front of the way out.
 		Add(g, {-720, 10, 0}, {-470, 70, 74}, Surface::White);
 		Add(g, {-730, 0, 0}, {-460, 10, 112}, Surface::Wood);
-		Add(g, {-710, 20, 80}, {-650, 24, 110}, Surface::Light);
-		Add(g, {-640, 20, 80}, {-580, 24, 110}, Surface::Light);
+		for (const double x : {-710.0, -640.0}) // the pictures of the cameras
+		{
+			Add(g, {x - 1.5, 19, 78.5}, {x + 61.5, 23, 111.5}, Surface::Asphalt);
+			Add(g, {x, 23, 80}, {x + 60, 23.6, 110}, Surface::Light);
+			Add(g, {x + 26, 19, 74}, {x + 34, 22, 78.5}, Surface::Asphalt);
+		}
 		AddOfficeChair(Place(g, {-600, 140, 0}, 2.8));
 		for (const double y : {-300.0, -20.0, 180.0})
 		{
 			Add(g, {-900, y - 12, 0}, {-780, y + 12, 104}, Surface::Steel);
-			Add(g, {-880, y - 13, 96}, {-860, y + 13, 105}, y < -200 ? Surface::Ember : Surface::Light);
+			Add(g, {-895, y - 1.2, 103}, {-865, y + 1.2, 104.6}, y < -200 ? Surface::Ember : Surface::Light); // a strip in the lid says who may pass
 		}
 		Add(g, {-330, 300, 0}, {-160, 392, 190}, Surface::Steel); // lockers
 		AddPlant(Place(g, {-1090, 330, 0}), 130);
@@ -4849,6 +4864,7 @@ private:
 		}
 		// A bus with its lights on and its doors open, and a delivery van: tall enough to stand behind.
 		const Frame bus = Place(street, {-2500, -2100, 0});
+		const size_t busFrom = Blocks.size();
 		Add(bus, {-560, -118, 32}, {560, 118, 120}, Surface::Fabric);
 		Add(bus, {-556, -114, 120}, {556, 114, 236}, Surface::Glass);
 		Add(bus, {-560, -118, 236}, {560, 118, 300}, Surface::White);
@@ -4865,7 +4881,9 @@ private:
 		Add(bus, {-460, -13, 228}, {460, 13, 234}, Surface::Light); // wide enough to count as a lamp
 		Add(bus, {558, -96, 60}, {562, -60, 80}, Surface::WarmLight);
 		Add(bus, {558, 60, 60}, {562, 96, 80}, Surface::WarmLight);
+		DressBus(busFrom, bus);
 		const Frame van = Place(street, {-1690, -2110, 0}, 0.1);
+		const size_t vanFrom = Blocks.size();
 		// Its side door is open and the light in the hold is on: whoever stands before it stands out.
 		Add(van, {-240, -98, 30}, {130, 98, 62}, Surface::White);
 		Add(van, {-240, -98, 216}, {130, 98, 232}, Surface::White);
@@ -4886,7 +4904,70 @@ private:
 		{
 			Add(van, {x - 36, -100, 0}, {x + 36, 100, 70}, Surface::Asphalt);
 		}
+		const int metal = DressVehicle(vanFrom, van, PropKind::VanBody, PropPaint::White, PropKind::VanWindows);
+		Show(metal, PropKind::VanTrim, van, PropPaint::White);
+		ShowWheels(metal, van, {-150.0, 150.0}, 98, 33);
 		LightTheLastPost(street);
+	}
+
+	/** The boxes since then get a body, and those of glass among them panes that can break. Returns the set of the body. */
+	int DressVehicle(size_t from, const Frame& at, PropKind body, PropPaint paint, PropKind windows)
+	{
+		const int set = Dress(from), panes = SetCount++;
+		for (size_t i = from; i < Blocks.size(); ++i)
+		{
+			if (Blocks[i].Material == Surface::Glass)
+			{
+				Blocks[i].Prop = panes;
+				++SetSizes[panes];
+			}
+		}
+		Show(set, body, at, paint);
+		Show(panes, windows, at);
+		return set;
+	}
+	/** Two wheels to an axle, their outer faces this far from the middle. */
+	void ShowWheels(int set, const Frame& f, std::initializer_list<double> axles, double out, double radius)
+	{
+		const double size = radius / 46.0;
+		for (const double x : axles)
+		{
+			Show(set, PropKind::HeavyWheel, Place(f, {x, out, radius}), PropPaint::White, {size, size, size});
+			Show(set, PropKind::HeavyWheel, Place(f, {x, -out, radius}, Pi), PropPaint::White, {size, size, size});
+		}
+	}
+	/** One sees and shoots through it at the height of the windows; the seats end where the box below them does. */
+	void DressBus(size_t from, const Frame& bus)
+	{
+		const int set = DressVehicle(from, bus, PropKind::BusBody, PropPaint::CarRed, PropKind::BusWindows);
+		Show(set, PropKind::BusTrim, bus);
+		Show(set, PropKind::BusSign, bus);
+		Show(set, PropKind::BusCab, bus);
+		for (int bay = 0; bay < 6; ++bay)
+		{
+			// The first and the last window are shorter, there the corners are round.
+			const double a = std::max(-556 + bay * 185.0, -530.0), b = std::min(-371 + bay * 185.0, 530.0), x = (a + b) * 0.5, wide = (b - a) / 185.0;
+			const bool door = bay == 3 || bay == 5;
+			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}), PropPaint::White, {wide, 1, 1});
+			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}, Pi), PropPaint::White, {wide, 1, 1});
+			if (door)
+			{
+				const double left = bay == 5 ? 437.0 : x - 83.0, right = bay == 5 ? 527.0 : x + 83.0;
+				Show(set, PropKind::BusDoor, Place(bus, {(left + right) * 0.5, 0, 0}), PropPaint::White, {(right - left) / 166.0, 1, 1});
+			}
+			for (const double at : {-44.0, 42.0})
+			{
+				if (!door)
+				{
+					Show(set, PropKind::BusSeats, Place(bus, {x + at, 0, 0}), PropPaint::Mustard);
+				}
+				if (bay < 5) // the driver has the last window to himself
+				{
+					Show(set, PropKind::BusSeats, Place(bus, {x - at, 0, 0}, Pi), PropPaint::Mustard);
+				}
+			}
+		}
+		ShowWheels(set, bus, {-400.0, 380.0}, 116, 46);
 	}
 
 	/**
@@ -4909,6 +4990,8 @@ private:
 			Add(lorry, {x - 42, -112, 0}, {x + 42, 112, 70}, Surface::Asphalt);
 		}
 		DressAs(from, PropKind::Lorry, lorry, PropPaint::CarBlue);
+		Show(Blocks.back().Prop, PropKind::LorryCab, lorry, PropPaint::CarBlue);
+		ShowWheels(Blocks.back().Prop, lorry, {-190.0, 222.0}, 112, 46);
 		Add(lorry, {-200, -14, 312}, {-60, 14, 318}, Surface::Light);
 		AddFire({-890, -2100, 150}, 90);
 
@@ -4927,6 +5010,158 @@ private:
 		Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
 		Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
 		Add(stop, {-60, -76, 226}, {60, -48, 231}, Surface::Light);
+	}
+
+	/** A box on a wall with a lit front, as advertising has it: a headline, a row of houses, small print. It is no white hole. */
+	void AddLightBox(const Frame& wall, double half, double low, double high, Surface glow)
+	{
+		Add(wall, {-half - 4, 0, low - 4}, {half + 4, 7, high + 4}, Surface::Asphalt);
+		Add(wall, {-half, 7, low}, {half, 8, high}, glow);
+		Add(wall, {-half * 0.8, 8, high - 22}, {half * 0.35, 8.6, high - 12}, Surface::DarkConcrete);
+		Add(wall, {-half * 0.8, 8, high - 33}, {half * 0.05, 8.6, high - 28}, Surface::DarkConcrete);
+		for (int n = 0; n < 6; ++n)
+		{
+			const double x = -half + n * half / 3.0;
+			const double tall = 8 + 26 * Luck(wall.ToWorld({x, 8, low}));
+			Add(wall, {x, 8, low}, {x + half / 3.0, 8.6, low + tall}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Fabric);
+		}
+		for (int n = 0; n < 4; ++n)
+		{
+			Add(wall, {half * 0.45, 8, high - 40 - n * 9.0}, {half * (n == 3 ? 0.65 : 0.88), 8.6, high - 37 - n * 9.0}, Surface::DarkConcrete);
+		}
+	}
+
+	/** A cooler or a machine with a glass front, its back at y = 0. What is for sale stands dark before the light. */
+	void AddLitCabinet(const Frame& f, double half, double height, Surface glow)
+	{
+		Add(f, {-half, 0, 0}, {half, 50, height}, Surface::Asphalt);
+		Add(f, {-half + 6, 50, 34}, {half - 6, 51, height - 12}, glow);
+		int shelf = 0;
+		for (double z = 34; z < height - 40; z += 38, ++shelf)
+		{
+			Add(f, {-half + 6, 51, z - 2}, {half - 6, 54, z + 1}, Surface::Steel);
+			for (double x = -half + 12; x < half - 14; x += 11)
+			{
+				const double luck = Luck(f.ToWorld({x, 51, z}));
+				if (luck < 0.45) // much of it fell down when the ground shook
+				{
+					Add(f, {x, 51, z + 1}, {x + 7, 53.5, z + 11 + luck * 14}, luck < 0.15 ? Surface::Fabric : luck < 0.3 ? Surface::DarkConcrete : Surface::Wood);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Indoors too the guards themselves get no light: from where the player comes there is something light behind each post, or just
+	 * beside it. The lamps hang between him and a pale wall, so his front stays dark. Most of it is glowing panes,
+	 * which cost nothing. The lamps are warm ones because those never fail, and because one more cold tube would deal
+	 * out the failures of all the others anew.
+	 */
+	void LightThePosts()
+	{
+		const Surface warm = Surface::WarmLight, cold = Surface::Light;
+		{
+			// The office: the plan of the week behind the first, the machine at the end of the aisle, the files behind the second.
+			const Frame g = FloorOf(Region::Birch, 26);
+			Add(g, {-372, -393, 66}, {-6, -389, 204}, Surface::White);
+			for (int n = 0; n < 9; ++n)
+			{
+				const double x = -350 + n * 37.0;
+				Add(g, {x, -389, 180 - n % 3 * 34.0}, {x + 26, -388.4, 190 - n % 3 * 34.0}, n % 3 == 0 ? Surface::Fabric : Surface::DarkConcrete);
+			}
+			AddCeilingLamp(g, -190, -318, false, warm);
+			AddLitCabinet(OnWall(g, {-1168, -215, 0}, {1, 0, 0}), 55, 190, cold);
+			AddCeilingLamp(g, 175, -1050, false, warm);
+		}
+		{
+			// The hotel: drinks at the end of the corridor, and in the room the lamp over the wardrobe wall.
+			const Frame g = FloorOf(Region::Birch, 24);
+			AddLitCabinet(OnWall(g, {1168, -306, 0}, {-1, 0, 0}), 66, 204, cold);
+			AddCeilingLamp(g, 316, 40, true, warm);
+		}
+		{
+			// The flats: the lamp over the sideboard with the photographs. The one in the middle of the room lights his face.
+			const Frame g = FloorOf(Region::Birch, 22);
+			AddCeilingLamp(g, -330, 318, false, warm);
+		}
+		{
+			// The restaurant: coolers for the cakes and the wine, and the menu on the wall of the stairs.
+			const Frame g = FloorOf(Region::Birch, 20);
+			AddLitCabinet(OnWall(g, {1168, -566, 0}, {-1, 0, 0}), 46, 186, warm);
+			AddLitCabinet(Place(g, {190, -798, 0}), 52, 186, warm);
+			Add(g, {6, -700, 74}, {9, -500, 206}, Surface::White);
+			for (int n = 0; n < 12; ++n)
+			{
+				const double y = n < 6 ? -688 : -592, z = 182 - n % 6 * 18.0;
+				Add(g, {9, y, z}, {9.6, y + 40 + 36 * Luck(g.ToWorld({9, y, z})), z + 4}, n % 6 == 0 ? Surface::Fabric : Surface::DarkConcrete);
+			}
+			AddCeilingLamp(g, 92, -600, true, warm);
+		}
+		{
+			// The ruin: one lamp of the flat behind him still burns.
+			const Frame g = FloorOf(Region::Birch, 15);
+			AddCeilingLamp(g, 712, 230, true, warm);
+		}
+		{
+			// The server room: the gate he stands before is framed with light.
+			const Frame g = FloorOf(Region::Birch, 13);
+			for (const double y : {-207.0, -79.0})
+			{
+				Add(g, {-144, y, 20}, {-140, y + 16, 214}, cold);
+			}
+		}
+		Stage = Moment::After;
+		{
+			// The bar: the jukebox and a poster, bottles along the low wall and in the room, and the cooler that slid away and still runs.
+			const Frame g = FloorOf(Region::Wreck, 10);
+			AddLitCabinet(OnWall(g, {-850, 1168, 0}, {0, -1, 0}), 48, 150, warm);
+			AddLightBox(OnWall(g, {-1040, 1166, 0}, {0, -1, 0}), 50, 60, 170, warm);
+			AddCeilingLamp(g, -1080, 640, true, warm);
+			for (const double y : {-130.0, 200.0, 288.0, 376.0})
+			{
+				AddLitCabinet(OnWall(g, {-1168, y, 0}, g.X), 36, 170, warm);
+			}
+			for (const double y : {5.0, 83.0}) // these stand in the room, screwed to the floor
+			{
+				AddLitCabinet(OnWall(g, {-790, y, 0}, g.X), 38, 196, warm);
+			}
+			AddLitCabinet(Place(g, {66, -346, 0}, 0.75), 98, 186, cold);
+		}
+		{
+			// The shop: coolers along the low wall and across the aisle, and the offers of the week behind the tills.
+			const Frame g = FloorOf(Region::Wreck, 6);
+			for (const double y : {-60.0, -240.0})
+			{
+				AddLitCabinet(OnWall(g, {-1168, y, 0}, g.X), 80, 190, cold);
+			}
+			AddLitCabinet(Place(g, {60, -480, 0}), 110, 190, cold);
+			AddLightBox(OnWall(g, {-1166, 500, 0}, g.X), 82, 34, 198, warm);
+			AddLightBox(OnWall(g, {-820, 1166, 0}, {0, -1, 0}), 75, 50, 190, warm);
+		}
+		Stage = Moment::Always;
+		{
+			// The quiet crossing: somebody left the light on in the room behind him.
+			const Frame g = FloorOf(Region::Alder, 4);
+			AddCeilingLamp(g, -1010, -200, true, warm);
+		}
+		{
+			// The parking deck: the machine for the tickets, the way out on the wall, and the white band round the garage.
+			const Frame g = FloorOf(Region::Alder, 2);
+			AddLitCabinet(OnWall(g, {225, -1055, 0}, {-1, 0, 0}), 40, 180, cold);
+			AddLightBox(OnWall(g, {-150, -1168, 0}, {0, 1, 0}), 65, 60, 190, warm);
+			Add(g, {572, 391.5, 60}, {944, 394, 200}, Surface::White);
+			AddCeilingLamp(g, 850, 352, false, warm);
+		}
+		{
+			// The lobby: the boards with the names of the firms, and what the house wants to sell.
+			const Frame g = FloorOf(Region::Alder, 0);
+			AddLightBox(OnWall(g, {-1166, -245, 0}, {1, 0, 0}), 75, 50, 200, warm);
+			const Frame board = OnWall(g, {-684, -440, 0}, {0, 1, 0}); // it stands free, its back to the doors
+			Add(board, {-46, -10, 0}, {46, 14, 36}, Surface::DarkConcrete);
+			AddLightBox(board, 40, 40, 200, warm);
+			AddLightBox(OnWall(g, {-612, 1171, 0}, {0, -1, 0}), 80, 60, 200, warm);
+			AddLightBox(OnWall(g, {-1166, 1000, 0}, {1, 0, 0}), 75, 40, 190, cold);
+		}
 	}
 
 	/** The story of the way in one table. Spots are local to their floor. */
@@ -5308,7 +5543,7 @@ private:
 				// Left with the lights on and the driver's door open.
 				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
 				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
-				Add(car, {30, 90, 30}, {36, 175, 125}, body);
+				Add(car, {58, 90, 30}, {64, 175, 125}, body);
 			}
 			// The ground of the street lies two centimetres lower than the floors.
 			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, 1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);

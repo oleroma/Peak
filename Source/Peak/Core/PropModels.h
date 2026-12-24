@@ -71,6 +71,10 @@ enum class PropKind : uint8_t
 	RockA, RockB, SlabPiece, BrokenWall, BrokenEdge,
 	// The houses across the street, and what stands on their pavement
 	HouseWindow, HouseBlind, HouseDoor, ShopFront, ShopShutter, Awning, AirUnit, Manhole, Drain, LitterBin, BusStop, Lorry,
+	// The large ones in the street, each made of several models
+	BusBody, BusBay, BusSeats, BusDoor, BusTrim, BusWindows, HeavyWheel, VanBody, VanTrim, VanWindows, LorryCab, BusSign, BusCab,
+	// Front doors of the cars, closed ones and the open one of the right side
+	SedanDoor, HatchDoor, OffroadDoor, SedanDoorRight, HatchDoorRight, OffroadDoorRight, CarDoorRight,
 	Count
 };
 
@@ -82,9 +86,11 @@ inline double PropSight(PropKind kind)
 	case PropKind::Sedan: case PropKind::Hatch: case PropKind::Offroad: case PropKind::BurntCar:
 	case PropKind::SedanWindows: case PropKind::HatchWindows: case PropKind::OffroadWindows: case PropKind::StreetLamp: case PropKind::RoofUnit:
 	case PropKind::HouseWindow: case PropKind::HouseBlind: case PropKind::HouseDoor: case PropKind::ShopFront: case PropKind::ShopShutter: case PropKind::Lorry:
+	case PropKind::BusBody: case PropKind::BusBay: case PropKind::BusTrim: case PropKind::BusWindows: case PropKind::VanBody: case PropKind::VanWindows: case PropKind::LorryCab: case PropKind::BusSign: case PropKind::BusCab:
+	case PropKind::SedanDoor: case PropKind::HatchDoor: case PropKind::OffroadDoor: case PropKind::SedanDoorRight: case PropKind::HatchDoorRight: case PropKind::OffroadDoorRight:
 		return 14000;
-	case PropKind::CarDoor: case PropKind::CarLights: case PropKind::RockA: case PropKind::RockB: case PropKind::SlabPiece:
-	case PropKind::Awning: case PropKind::BusStop:
+	case PropKind::CarDoor: case PropKind::CarDoorRight: case PropKind::CarDoorway: case PropKind::CarLights: case PropKind::RockA: case PropKind::RockB: case PropKind::SlabPiece:
+	case PropKind::Awning: case PropKind::BusStop: case PropKind::BusSeats: case PropKind::BusDoor: case PropKind::HeavyWheel: case PropKind::VanTrim:
 		return 9000;
 	case PropKind::BrokenEdge: case PropKind::WindowFrame: case PropKind::Curtain: case PropKind::PendantLamp: case PropKind::TableLamp:
 		return 6000;
@@ -102,7 +108,8 @@ inline double PropSight(PropKind kind)
 /** Only what is as large as a car is worth a shadow. */
 inline bool PropShadow(PropKind kind)
 {
-	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry;
+	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry
+		|| kind == PropKind::BusBody || kind == PropKind::VanBody || kind == PropKind::LorryCab;
 }
 
 namespace PropShapes
@@ -342,7 +349,16 @@ inline Vec3 CarFlank(const CarShape& s, double x, double level)
 	return {x, Lerp(slice[i].u, slice[i + 1].u, t), Lerp(slice[i].v, slice[i + 1].v, t)};
 }
 
-inline Solid CarShell(const CarShape& s, bool fine)
+constexpr double DoorRear = -16.0, DoorFore = 78.0; // the opening of the front doors
+
+/** The slice where the front doors are: a sill, the floor and a tunnel in the middle. The doors are models of their own. */
+inline Outline CarCabin(const CarShape& s, double x)
+{
+	const double w = CarSide(x), low = s.Sill + 2.0, sill = s.Sill + 9.0;
+	return {{0, low}, {w - 10, low}, {w - 3, low + 2.5}, {w - 3.5, sill}, {w - 12, sill + 0.4}, {14, sill + 1}, {12, sill + 17}, {8, sill + 19}, {4, sill + 19.4}, {0, sill + 19.6}};
+}
+
+inline Solid CarShell(const CarShape& s, bool fine, bool cabin)
 {
 	const double arch = s.Wheel + 5.0;
 	std::vector<double> stations = {-CarEnd};
@@ -357,8 +373,10 @@ inline Solid CarShell(const CarShape& s, bool fine)
 		stations.push_back(axle + arch + 0.4);
 		if (axle < 0.0)
 		{
-			stations.push_back(-40.0);
-			stations.push_back(40.0);
+			for (const double x : cabin ? std::vector<double>{DoorRear - 0.2, DoorRear + 0.2, DoorFore - 0.2, DoorFore + 0.2} : std::vector<double>{-40.0, 40.0})
+			{
+				stations.push_back(x);
+			}
 		}
 	}
 	stations.push_back(CarEnd);
@@ -367,7 +385,7 @@ inline Solid CarShell(const CarShape& s, bool fine)
 	{
 		const double away = std::min(std::fabs(x - CarAxle), std::fabs(x + CarAxle));
 		const double low = away < arch ? std::max(s.Sill + 2.0, s.Wheel + std::sqrt(arch * arch - away * away)) : s.Sill + 2.0;
-		Outline half = CarSlice(s, x, low);
+		Outline half = cabin && x > DoorRear && x < DoorFore ? CarCabin(s, x) : CarSlice(s, x, low);
 		if (!fine)
 		{
 			half = {half[0], {half[3].u, half[1].v}, half[5], half[7], half[9]};
@@ -467,7 +485,7 @@ inline void CarWheel(Maker& m, PropKind kind, double x, double side)
 	const auto place = [&](Solid solid) { return solid.Warp([&](const Vec3& p) { return Vec3{x + p.y, side * (63.0 + p.x), r + p.z}; }); };
 	if (!m.Fine)
 	{
-		m.Add(place(Lathe({{0, r}, {21, r - 1}, {21.5, rim}, {13, rim * 0.9}}, 8)), burnt ? PropFinish::Rust : PropFinish::Black);
+		m.Add(place(Lathe({{0, r}, {21, r - 1}, {21.5, rim}, {13, rim * 0.9}}, 7)), burnt ? PropFinish::Rust : PropFinish::Black);
 		if (!burnt)
 		{
 			m.Add(place(Lathe({{12, rim * 0.8}, {17, rim * 0.8}}, 5)), PropFinish::Steel);
@@ -501,8 +519,17 @@ inline void Car(Maker& m, PropKind kind)
 	const CarShape& s = ShapeOf(kind);
 	const bool burnt = kind == PropKind::BurntCar, sedan = kind == PropKind::Sedan, rough = kind == PropKind::Offroad;
 	const PropFinish paint = burnt ? PropFinish::Rust : PropFinish::Paint, black = PropFinish::Black, trim = burnt ? PropFinish::Rust : PropFinish::Black;
-	m.Add(CarShell(s, m.Fine), paint, 46);
-	m.Box(black, {-205, -64, s.Sill - 3}, {205, 64, s.Sill + 32}, 0);
+	m.Add(CarShell(s, m.Fine, !burnt), paint, 46);
+	if (burnt)
+	{
+		m.Box(black, {-205, -64, s.Sill - 3}, {205, 64, s.Sill + 32}, 0);
+	}
+	else
+	{
+		m.Box(black, {-205, -64, s.Sill - 3}, {DoorRear - 1, 64, s.Sill + 32}, 0);
+		m.Small(black, {DoorFore + 1, -64, s.Sill - 3}, {205, 64, s.Sill + 32});
+		m.Small(black, {DoorRear + 0.5, -76, s.Sill}, {DoorFore - 0.5, 76, s.Sill + 11}); // the carpet
+	}
 	const auto nose = [&](double turn, double level) { return CarCap(s, 1, turn, level); };
 	const auto tail = [&](double turn, double level) { return CarCap(s, -1, turn, level); };
 	const auto house = [&](double k, double up) { return CarGlass(s, k, up); };
@@ -602,12 +629,21 @@ inline void Car(Maker& m, PropKind kind)
 
 	// What shows through the glass: seats, dashboard and wheel in front of a dark floor.
 	const PropFinish seat = trim;
-	m.Box(black, {s.GlassRear + 24, -66, s.Belt - 3}, {s.GlassFront - 18, 66, s.Deck + 2}, 0);
+	m.Box(black, {s.GlassRear + 24, -66, s.Belt - 3}, {burnt ? s.GlassFront - 18 : DoorRear, 66, s.Deck + 2}, 0);
 	for (const double x : {4.0, -76.0})
 	{
+		if (x < 0.0 && !m.Fine && !burnt)
+		{
+			break; // nobody makes out the rear seats from that far
+		}
 		for (const double y : {-33.0, 33.0})
 		{
-			Solid back = SharpBox({x - 9, y - 23, s.Belt}, {x + 2, y + 23, s.Belt + 25});
+			const bool whole = !burnt && x > 0.0; // the front seats can be seen from the door
+			Solid back = SharpBox({x - 9, y - 23, whole ? s.Sill + 22 : s.Belt}, {x + 2, y + 23, s.Belt + 25});
+			if (whole && m.Fine)
+			{
+				m.Add(SharpBox({x + 2, y - 23, s.Sill + 14}, {x + 53, y + 23, s.Sill + 27}).Warp([&](const Vec3& p) { return Vec3{p.x, p.y, p.z + 0.06 * (p.x - x)}; }), seat);
+			}
 			m.Add(back.Warp([&](const Vec3& p) { return Vec3{p.x - 0.25 * (p.z - s.Belt), y + (p.y - y) * Lerp(1.0, 0.8, Ramp(p.z, s.Belt, s.Belt + 25)), p.z}; }), seat);
 			m.Small(seat, {x - 13, y - 11, s.Belt + 27}, {x - 6, y + 11, s.Belt + 38});
 		}
@@ -628,7 +664,7 @@ inline void Car(Maker& m, PropKind kind)
 		m.Add(Panel(nose, {5.1, 6.9, 5.1, 6}, 1, 1, 0.5, 2), black);
 		return;
 	}
-	m.Box(black, {s.GlassFront - 46, -66, s.Belt}, {s.GlassFront - 20, 66, s.Belt + 8}, 0);
+	m.Box(black, {s.GlassFront - 46, -66, burnt ? s.Belt : s.Belt - 24}, {s.GlassFront - 20, 66, s.Belt + 8}, 0);
 	Solid steer = Lathe({{-1.2, 16.5}, {0, 17.7}, {1.2, 16.5}, {0, 15.3}}, 9, true);
 	m.Add(steer.Pitch(24).Move({s.GlassFront - 56, -33, s.Belt + 7}), black, 80);
 
@@ -662,8 +698,11 @@ inline void Car(Maker& m, PropKind kind)
 	m.Add(Panel(nose, {5.02, 6.98, 5, 6}, 2, 1, 0.3, 2), black, 60);
 	m.Add(Panel(nose, {4, 8, 1.2, 1.95, 4.2, 7.8}, 4, 1, 0.3, 2), black, 60);
 	const auto line = [&](double x0, double x1, double level0, double level1) { m.Pair(Panel(flank, {x0 - 0.3, x0 + 0.3, level0, level1, x1 - 0.3, x1 + 0.3}, 1, 4, 0.3, 1), black); };
-	line(78, 80, 3, 7);
-	line(-16, -16, 3, 7);
+	if (burnt)
+	{
+		line(78, 80, 3, 7);
+		line(-16, -16, 3, 7);
+	}
 	line(-93, -99, 3, 7);
 	m.Add(Panel(tail, {3, 9, 4.0, 4.12}, 6, 1, 0.3, 1), black, 60);
 	if (burnt)
@@ -675,11 +714,8 @@ inline void Car(Maker& m, PropKind kind)
 		m.Add(Panel(nose, {5.06, 6.94, level, level + 0.09}, 2, 1, 0.9, 1.2), PropFinish::Steel);
 	}
 	m.Add(Panel(nose, {5, 7, 5.94, 6}, 2, 1, 1.2, 1.6), PropFinish::Chrome);
-	for (const double x : {2.0, -78.0})
-	{
-		m.Pair(Panel(flank, {x - 9, x + 9, 5.1, 5.55}, 1, 1, 0.15, 1), black);
-		m.Pair(Panel(flank, {x - 10, x + 7, 5.28, 5.5}, 1, 1, 2.4, 1.2), paint);
-	}
+	m.Pair(Panel(flank, {-87, -69, 5.1, 5.55}, 1, 1, 0.15, 1), black);
+	m.Pair(Panel(flank, {-88, -71, 5.28, 5.5}, 1, 1, 2.4, 1.2), paint);
 	// Two reflectors behind a clear lens.
 	for (const auto& lamp : {std::array<double, 2>{4.3, 5.4}, {3.3, 4.6}})
 	{
@@ -714,14 +750,82 @@ inline void Car(Maker& m, PropKind kind)
 	}
 }
 
-/** An open door: hinge at the origin, the leaf runs along x with its window. */
-inline void CarDoor(Maker& m)
+/** A closed front door, a sheet that lies in the opening of its car. Side 1 is the right one. */
+inline void ClosedDoor(Maker& m, PropKind car, double side)
 {
-	const Outline side = {{0, 32}, {96, 32}, {103, 48}, {104, 88}, {0, 88}};
-	m.Add(Plate(side, -3.4, 3.4, m.Fine ? 1.6 : 0), PropFinish::Paint);
-	m.Pair(m.Block({8, 2.6, 40}, {94, 4.6, 80}, 1.5), PropFinish::Cloth);
-	m.Path(PropFinish::Black, {{2, 0, 88}, {42, 0, 134}, {92, 0, 137}, {103, 0, 88}}, 1.8, {0, 1, 0}, 6);
-	m.Small(PropFinish::Chrome, {82, -5.2, 76}, {97, 5.2, 79}, 0.8);
+	const CarShape& s = ShapeOf(car);
+	const auto flank = [&](double x, double level) { return CarFlank(s, x, level); };
+	const auto put = [&](Solid solid, PropFinish finish) { m.Add(side > 0.0 ? solid : solid.Mirror(), finish, 46); };
+	std::vector<ShapeRing> outer, inner;
+	for (const double level : m.Fine ? std::vector<double>{2.4, 3, 4, 5, 6, 7, 7.3} : std::vector<double>{2.4, 5, 7.3})
+	{
+		ShapeRing o, i;
+		for (const double x : m.Fine ? std::vector<double>{DoorRear + 0.3, 14, 46, DoorFore - 0.3} : std::vector<double>{DoorRear, DoorFore})
+		{
+			o.push_back(flank(x, level) + Vec3{0, 0.1, 0});
+			i.push_back(o.back() - Vec3{0, 6, 0});
+		}
+		outer.push_back(o);
+		inner.push_back(i);
+	}
+	put(Skin(outer, inner), PropFinish::Paint);
+	put(SharpBox({DoorRear + 6, 74, s.Sill + 20}, {DoorFore - 6, 80, s.Belt - 6}), PropFinish::Cloth);
+	if (m.Fine)
+	{
+		for (const double x : {DoorRear + 0.1, DoorFore - 0.1}) // the gap around it
+		{
+			put(Panel(flank, {x - 0.3, x + 0.3, 2.6, 7}, 1, 4, 0.3, 1), PropFinish::Black);
+		}
+		put(Panel(flank, {-7, 11, 5.1, 5.55}, 1, 1, 0.25, 1), PropFinish::Black);
+		put(Panel(flank, {-8, 9, 5.28, 5.5}, 1, 1, 2.5, 1.2), PropFinish::Paint);
+	}
+}
+
+/** An open door: hinge at the origin, the leaf runs along x with its window. The left one has its outside at +y. */
+inline void CarDoor(Maker& m, double out)
+{
+	const auto put = [&](Solid solid, PropFinish finish, double crease = 50.0) { m.Add(out > 0.0 ? solid : solid.Mirror(), finish, crease); };
+	// The sheet follows the flank of the car: hollow above the sill, a shoulder below the window.
+	std::vector<ShapeRing> rings;
+	for (const double x : m.Fine ? std::vector<double>{0, 1.2, 46, 91.8, 93} : std::vector<double>{0, 93})
+	{
+		const double in = m.Fine && (x < 1.0 || x > 92.0) ? 1.0 : 0.0;
+		rings.push_back({{x, -3.5, 33 + in}, {x, 1.5 - in, 33 + in}, {x, 3.6 - in, 45}, {x, 2.2 - in, 60}, {x, 4.2 - in, 74}, {x, 2.0 - in, 82}, {x, -1.5, 88}, {x, -3.5, 88}});
+	}
+	put(Loft(rings), PropFinish::Paint, 40);
+	// The card inside: cloth over plastic, an armrest with the pull, a pocket and the loudspeaker.
+	put(SharpBox({4, -5.2, 36}, {89, -3, 87}), PropFinish::Black);
+	put(m.Block({8, -6.6, 62}, {86, -4.6, 82}, 0.8), PropFinish::Cloth);
+	std::vector<Vec3> frame = {{3, -1, 87}, {40, -3, 131}, {50, -3.6, 135}, {84, -3.6, 136}, {91, -1, 87}};
+	put(Wire(frame, {1.8}, {0, 1, 0}, m.Round(6)), PropFinish::Black, 60);
+	if (!m.Fine)
+	{
+		return;
+	}
+	put(m.Block({22, -12, 58}, {72, -4.6, 64}, 1.6), PropFinish::Black);
+	put(m.Block({12, -9.5, 38}, {58, -4.6, 48}, 1.2), PropFinish::Black);
+	put(Lathe({{0, 8}, {1.6, 7.4}, {1.0, 5}, {0.4, 0}}, 12).Warp([](const Vec3& p) { return Vec3{74 + p.y, -5.2 - p.x, 46 + p.z}; }).FaceOutwards(), PropFinish::Steel);
+	put(SharpBox({28, -8, 70}, {38, -6.4, 73}), PropFinish::Chrome);
+	put(SharpBox({72, 2.5, 76}, {88, 6.4, 78.6}), PropFinish::Paint);
+	put(SharpBox({92.6, -2, 58}, {93.6, 1, 68}), PropFinish::Chrome); // the lock
+	put(SharpBox({0.4, -2.6, 86.5}, {92, -0.2, 89.2}), PropFinish::Black);
+}
+
+/** What shows around the opening when the door is open: the sill with its plate and the seals. The same from both ends,
+ *  so that it serves for either side. */
+inline void CarDoorway(Maker& m)
+{
+	m.Box(PropFinish::Steel, {DoorRear + 8, -84.6, 31}, {DoorFore - 8, -77, 32}, 0);
+	for (const double x : {DoorRear + 0.2, DoorFore - 1.8})
+	{
+		m.Box(PropFinish::Black, {x, -83.6, 32}, {x + 1.6, -80, 84}, 0);
+	}
+	m.Small(PropFinish::Black, {DoorRear + 1, -80.6, 31}, {DoorFore - 1, -79, 33.4});
+	for (const double z : {46.0, 72.0})
+	{
+		m.Small(PropFinish::Chrome, {DoorRear + 0.2, -82, z - 2}, {DoorRear + 2.4, -78, z + 2});
+		m.Small(PropFinish::Chrome, {DoorFore - 2.4, -82, z - 2}, {DoorFore - 0.2, -78, z + 2});
+	}
 }
 
 // ---------------------------------------------------------------- seats, tables, beds
@@ -2473,44 +2577,763 @@ inline void BusStop(Maker& m)
 	}
 }
 
-/** A delivery lorry, 620 long, nose to +x. The back stands open and one looks into the white hold. */
-inline void Lorry(Maker& m)
+// ---------------------------------------------------------------- bus, van and lorry
+// Large things made of several models, so that each stays light. They stand on the road with the nose to +x; the boxes
+// they fill are in BuildLastStretch and LightTheLastPost. Where a box stops a bullet the model is sheet metal or black
+// glass, where nothing but glass stands in the way it is clear.
+
+/** One height of a front or rear: how far it reaches out and half its width. */
+struct HullLevel
 {
-	const PropFinish skin = PropFinish::White, dark = PropFinish::Black;
-	m.Box(PropFinish::Paint, {-310, -120, 92}, {130, 120, 100}, 0);
-	m.Box(skin, {-310, -120, 100}, {130, -115, 320}, 0);
-	m.Box(skin, {-310, 115, 100}, {130, 120, 320}, 0);
-	m.Box(skin, {-310, -120, 320}, {130, 120, 326}, 0);
-	m.Box(skin, {124, -115, 100}, {130, 115, 320}, 0);
-	// The frame of the opening, rails along the walls and the doors, swung right back
-	for (const double side : {-1.0, 1.0})
+	double Z, X, Half;
+};
+
+/** A front (Way 1) or rear (-1) with rounded corners. Its running number across goes from -1 to 1 over the flat face,
+ *  to 2 around the corner and to 3 back along the side; the other number is the height. */
+struct Hull
+{
+	std::vector<HullLevel> Levels;
+	double Way, Radius, Bow, Back;
+	bool Fine = true;
+
+	static constexpr double Many[] = {-3, -2, -1.67, -1.33, -1, 0, 1, 1.33, 1.67, 2, 3}, Few[] = {-3, -2, -1.2, 1.2, 2, 3};
+
+	/** Straight between the columns of the mesh, or what lies on it would sink in. */
+	Vec3 operator()(double across, double z) const
 	{
-		m.Box(PropFinish::Steel, {-314, side > 0 ? 112.0 : -122.0, 90}, {-308, side > 0 ? 122.0 : -112.0, 328}, 0.6);
-		m.Box(skin, {-306, side > 0 ? 122.0 : -126.0, 100}, {-192, side > 0 ? 126.0 : -122.0, 320}, 0.6);
-		m.Small(PropFinish::Steel, {-300, side > 0 ? 112.5 : -115.0, 168}, {120, side > 0 ? 115.0 : -112.5, 174});
-		m.Small(PropFinish::Steel, {-250, side > 0 ? 126.0 : -128.0, 108}, {-247, side > 0 ? 128.0 : -126.0, 312});
-		m.Box(PropFinish::RedLamp, {-315, side > 0 ? 88.0 : -110.0, 74}, {-309, side > 0 ? 110.0 : -88.0, 84}, 0.8);
-	}
-	m.Box(PropFinish::Steel, {-314, -112, 320}, {-308, 112, 328}, 0);
-	m.Box(dark, {-314, -112, 70}, {-300, 112, 88}, 1.0);
-	m.Box(dark, {-300, -38, 62}, {270, 38, 92}, 0);
-	// The cab
-	m.Add(Plate({{138, 48}, {306, 48}, {310, 128}, {282, 226}, {262, 242}, {138, 242}}, -108, 108, m.Fine ? 5.0 : 0.0), PropFinish::Paint, 30);
-	m.Add(Plate({{308.5, 134}, {314.5, 134}, {287, 222}, {281, 222}}, -94, 94, 0), PropFinish::Window);
-	for (const double side : {-1.0, 1.0})
-	{
-		const double y0 = side > 0 ? 106.0 : -109.5, y1 = side > 0 ? 109.5 : -106.0;
-		m.Add(Plate({{182, 136}, {290, 136}, {268, 220}, {182, 220}}, y0, y1, 0), PropFinish::Window);
-		m.Small(dark, {176, side > 0 ? 107.0 : -108.8, 58}, {178, side > 0 ? 108.8 : -107.0, 224});
-		m.Small(dark, {292, side > 0 ? 110.0 : -128.0, 150}, {300, side > 0 ? 128.0 : -110.0, 192}, 1.5);
-		m.Box(PropFinish::Glow, {306, side > 0 ? 66.0 : -96.0, 72}, {311.5, side > 0 ? 96.0 : -66.0, 88}, 1.0);
-		for (const double x : {-190.0, 222.0})
+		const double* columns = Fine ? Many : Few;
+		const size_t count = Fine ? std::size(Many) : std::size(Few);
+		size_t i = 0;
+		while (i + 2 < count && columns[i + 1] < across)
 		{
-			m.Pole(dark, {x, side * 78, 46}, {x, side * 112, 46}, 46, 46, 18);
-			m.Pole(PropFinish::Steel, {x, side * 111, 46}, {x, side * 114, 46}, 25, 21, 12);
+			++i;
+		}
+		const double t = Ramp(across, columns[i], columns[i + 1]);
+		return Round(columns[i], z) * (1.0 - t) + Round(columns[i + 1], z) * t;
+	}
+	Vec3 Round(double across, double z) const
+	{
+		size_t i = 0;
+		while (i + 2 < Levels.size() && Levels[i + 1].Z < z)
+		{
+			++i;
+		}
+		const double t = (z - Levels[i].Z) / (Levels[i + 1].Z - Levels[i].Z), x = Lerp(Levels[i].X, Levels[i + 1].X, t), half = Lerp(Levels[i].Half, Levels[i + 1].Half, t);
+		const double a = std::fabs(across), turn = Clamp(a - 1.0, 0.0, 1.0) * Pi * 0.5, flat = Clamp(a, 0.0, 1.0), corner = x - Bow - Radius;
+		double out = x - Bow * flat * flat - Radius * (1.0 - std::cos(turn));
+		out = a > 2.0 ? Lerp(corner, std::min(Back, corner - 2.0), a - 2.0) : out;
+		return {Way * out, std::copysign(flat * (half - Radius) + Radius * std::sin(turn), across), z};
+	}
+	ShapeRing Row(double z) const
+	{
+		ShapeRing row;
+		for (size_t n = 0; n < (Fine ? std::size(Many) : std::size(Few)); ++n)
+		{
+			row.push_back(Round(Fine ? Many[n] : Few[n], z));
+		}
+		return row;
+	}
+	/** The part between these heights as a solid, flat at its back. */
+	Solid Mass(const std::vector<double>& heights) const
+	{
+		std::vector<ShapeRing> rows;
+		for (const double z : heights)
+		{
+			rows.push_back(Row(z));
+		}
+		return Loft(rows);
+	}
+	/** A sheet that lies on it: lamps, grilles, windows and the black around them. */
+	Solid Sheet(double from, double to, double low, double high, double out, double thick) const
+	{
+		std::vector<double> columns = {from}, rows = {low};
+		for (size_t n = 0; n < (Fine ? std::size(Many) : std::size(Few)); ++n)
+		{
+			const double column = Fine ? Many[n] : Few[n];
+			if (column > from + 0.02 && column < to - 0.02)
+			{
+				columns.push_back(column);
+			}
+		}
+		for (const HullLevel& level : Levels)
+		{
+			if (Fine && level.Z > low + 0.5 && level.Z < high - 0.5)
+			{
+				rows.push_back(level.Z);
+			}
+		}
+		columns.push_back(to);
+		rows.push_back(high);
+		out += Fine ? 0.0 : 1.2; // the far mesh has fewer rows to lie on
+		std::vector<ShapeRing> outer, inner;
+		for (const double z : rows)
+		{
+			ShapeRing o, i;
+			for (const double column : columns)
+			{
+				const Vec3 p = (*this)(column, z);
+				const double turn = Clamp(std::fabs(column) - 1.0, 0.0, 1.0) * Pi * 0.5; // straight out of the corner
+				const Vec3 away{Way * std::cos(turn), std::copysign(std::sin(turn), column), 0};
+				o.push_back(p + away * out);
+				i.push_back(p + away * (out - thick));
+			}
+			outer.push_back(o);
+			inner.push_back(i);
+		}
+		return Skin(outer, inner);
+	}
+};
+
+/** One place along a side wall: the wall stands between these heights there. */
+struct WallStation
+{
+	double X, Low, High;
+};
+
+/** A side wall between two ends with round openings for the wheels. The caller lowers its upper edge where a door is. */
+inline std::vector<WallStation> WallAlong(double from, double to, double low, double high, const std::vector<double>& axles, double wheel, double arch, bool fine)
+{
+	std::vector<WallStation> way = {{from, low, high}};
+	const int steps = fine ? 10 : 4;
+	for (const double axle : axles)
+	{
+		const double foot = std::sqrt(std::max(arch * arch - (wheel - low) * (wheel - low), 1.0));
+		way.push_back({axle - foot - 0.3, low, high});
+		for (int n = 0; n <= steps; ++n)
+		{
+			const double x = -foot * std::cos(Pi * n / steps);
+			way.push_back({axle + x, wheel + std::sqrt(std::max(arch * arch - x * x, 0.0)), high});
+		}
+		way.push_back({axle + foot + 0.3, low, high});
+	}
+	way.push_back({to, low, high});
+	return way;
+}
+
+/** The sheet itself on the right side: y by height gives it its belly. */
+template <typename Belly>
+Solid Wall(const std::vector<WallStation>& way, const Belly& belly, int rows, double thick)
+{
+	std::vector<ShapeRing> rings;
+	for (const WallStation& s : way)
+	{
+		ShapeRing ring;
+		for (int n = 0; n < 2 * rows + 2; ++n)
+		{
+			const bool out = n <= rows;
+			const double z = Lerp(s.Low, std::max(s.High, s.Low + 0.8), static_cast<double>(out ? n : 2 * rows + 1 - n) / rows);
+			ring.push_back({s.X, belly(z) - (out ? 0.0 : thick), z});
+		}
+		rings.push_back(ring);
+	}
+	return Loft(rings);
+}
+
+/** The rim of a wheel arch: a round lip of black plastic, which hides that the opening has corners. */
+inline void ArchLip(Maker& m, double axle, double wheel, double arch, double y, double wide = 3.0, double from = 0.04)
+{
+	std::vector<ShapeRing> lip;
+	const int steps = m.Fine ? 9 : 5;
+	for (int n = 0; n <= steps; ++n)
+	{
+		const double a = Pi * (from + (1.0 - 2.0 * from) * n / steps), c = -std::cos(a), d = std::sin(a);
+		const auto at = [&](double r, double out) { return Vec3{axle + c * r, y + out, wheel + d * r}; };
+		lip.push_back({at(arch - 0.8, -8), at(arch - 0.8, 1.0), at(arch + wide * 0.6, 1.0), at(arch + wide, -1.5)});
+	}
+	m.Pair(Loft(lip), PropFinish::Black, 50);
+}
+
+/** The dark box a wheel turns in, open to the outside and below. */
+inline void WheelWell(Maker& m, double axle, double arch, double low, double top, double inner, double outer)
+{
+	for (const auto& [lo, hi] : {std::pair<Vec3, Vec3>{{axle - arch, inner - 2, low}, {axle + arch, inner, top}}, {{axle - arch, inner, top - 2}, {axle + arch, outer, top}},
+		{{axle - arch - 2, inner, low}, {axle - arch, outer, top}}, {{axle + arch, inner, low}, {axle + arch + 2, outer, top}}})
+	{
+		m.Pair(SharpBox(lo, hi), PropFinish::Black);
+	}
+}
+
+/** The wheel of a bus or a lorry, 92 high: its middle at the origin, the outer face at y = 0 looks towards +y. */
+inline void HeavyWheel(Maker& m)
+{
+	const auto place = [](Solid solid) { return solid.Warp([](const Vec3& p) { return Vec3{p.y, p.x, p.z}; }); };
+	const int around = m.Fine ? 22 : 10;
+	if (!m.Fine)
+	{
+		m.Add(place(Lathe({{-30, 44}, {-28, 46}, {-3, 46}, {0, 40}, {-1.5, 28}}, around)), PropFinish::Black);
+		m.Add(place(Lathe({{-8, 27}, {-1, 27}, {-1, 24}, {-6, 12}, {1, 11}}, around)), PropFinish::Steel);
+		return;
+	}
+	m.Add(place(Lathe({{-30, 41}, {-28, 46}, {-4, 46}, {-1.4, 44}, {0, 39}, {-0.4, 33}, {-2, 28.4}, {-14, 27}}, around)), PropFinish::Black, 40);
+	for (const double x : {-10.0, -16.0, -22.0}) // grooves around the tread
+	{
+		m.Add(place(Lathe({{x - 0.8, 46.05}, {x + 0.8, 46.05}, {x + 0.8, 45}, {x - 0.8, 45}}, around, true)), PropFinish::Black);
+	}
+	// A dished steel rim with its ring, a hub that stands out and ten nuts.
+	m.Add(place(Lathe({{-13, 28.5}, {-0.6, 28.8}, {-0.6, 26.4}, {-7, 24.5}, {-9.5, 17}, {-5, 13.5}, {-5, 8.5}, {1.2, 7.8}, {2.6, 5}}, around)), PropFinish::Steel, 40);
+	for (int n = 0; n < 10; ++n)
+	{
+		const double a = n * Pi / 5.0;
+		m.Add(place(Rod(-6, -3.2, 1.35, 0, 6).Move({0, 11.2 * std::cos(a), 11.2 * std::sin(a)})), PropFinish::Chrome);
+		if (n % 2 == 0)
+		{
+			m.Add(place(Rod(-10.5, -7.5, 2.6, 0, 7).Move({0, 21 * std::cos(a + 0.3), 21 * std::sin(a + 0.3)})), PropFinish::Black);
 		}
 	}
-	m.Box(dark, {300, -100, 44}, {313, 100, 66}, 2.0);
+}
+
+constexpr double BusRear = -400.0, BusFore = 380.0, BusWheel = 46.0, BusArch = 53.0;
+
+inline Hull BusEnd(double way, bool fine)
+{
+	return {{{34, 552, 114}, {44, 557.5, 117}, {70, 560, 118}, {120, 560, 118}, {236, way > 0 ? 552.0 : 556.0, 117.4}}, way, 26, way > 0 ? 6.0 : 3.0, 528, fine};
+}
+/** Above the windows it goes on straight and then turns over into the roof. */
+inline Hull BusBrow(double way, bool fine)
+{
+	const double x = way > 0 ? 552.0 : 556.0;
+	return {{{236, x, 117.8}, {266, x - 1, 117.6}, {282, x - 4, 114.5}, {292, x - 10, 108}, {298, x - 20, 97}, {301, x - 42, 74}}, way, 26, way > 0 ? 6.0 : 3.0, 0, fine};
+}
+
+/** Skirts with wheel arches, front and rear below the windows, the roof with its round edge, and the floor inside. */
+inline void BusBody(Maker& m)
+{
+	const auto belly = [](double z) { return z < 44 ? Lerp(114.0, 117.0, (z - 34) / 10.0) : z < 70 ? Lerp(117.0, 118.0, (z - 44) / 26.0) : 118.0; };
+	m.Pair(Wall(WallAlong(-528, 528, 34, 120, {BusRear, BusFore}, BusWheel, BusArch, m.Fine), belly, m.Fine ? 3 : 1, 5), PropFinish::Paint, 40);
+	for (const double way : {1.0, -1.0})
+	{
+		m.Add(BusEnd(way, m.Fine).Mass(m.Fine ? std::vector<double>{34, 44, 70, 120} : std::vector<double>{34, 60, 120}), PropFinish::Paint, 40);
+	}
+	std::vector<ShapeRing> roof;
+	for (const double z : m.Fine ? std::vector<double>{236, 266, 275, 282, 288, 292, 298, 301} : std::vector<double>{236, 268, 292, 301})
+	{
+		ShapeRing front = BusBrow(1, m.Fine).Row(z), rear = BusBrow(-1, m.Fine).Row(z), ring(front.begin() + 1, front.end() - 1);
+		ring.insert(ring.end(), rear.rbegin() + 1, rear.rend() - 1);
+		roof.push_back(ring);
+	}
+	m.Add(Loft(roof), PropFinish::White, 40);
+	// A cooler on the roof and a thin line around it in the colour of the skirts.
+	m.Box(PropFinish::Steel, {-330, -66, 299}, {-120, 66, 311}, 3.0);
+	m.Pair(SharpBox({-528, 117, 262}, {528, 118.6, 266}), PropFinish::Paint);
+	m.Add(BusBrow(-1, m.Fine).Sheet(-2, 2, 262, 266, 0.8, 1.5), PropFinish::Paint);
+	// The floor is low, as in every city bus, and the wheels stand in boxes that reach up into the room.
+	for (const auto& part : {std::array<double, 3>{-528, BusRear - BusArch, 113}, {BusRear - BusArch, BusRear + BusArch, 62}, {BusRear + BusArch, BusFore - BusArch, 113}, {BusFore - BusArch, BusFore + BusArch, 62}, {BusFore + BusArch, 528, 113}})
+	{
+		m.Box(PropFinish::Steel, {part[0], -part[2], 28}, {part[1], part[2], 35}, 0);
+	}
+	for (const double axle : {BusRear, BusFore})
+	{
+		WheelWell(m, axle, BusArch, 28, 102, 62, 113);
+	}
+}
+
+/** One window of the side, 185 wide: a black surround with round corners, a sash above it and the pillar at each end. */
+inline void BusBay(Maker& m)
+{
+	const double wide = 92.5, y = 118.4;
+	const auto ring = [&](double inset, double low, double high, double r, double at)
+	{
+		ShapeRing out;
+		for (int corner = 0; corner < 4; ++corner)
+		{
+			const double sx = corner == 0 || corner == 3 ? 1 : -1, sz = corner < 2 ? 1 : -1, x = wide - inset, z = sz > 0 ? high : low;
+			const Vec3 a{sx * x, at, z - sz * r}, b{sx * (x - r * 0.29), at, z - sz * r * 0.29}, c{sx * (x - r), at, z};
+			for (const Vec3& p : corner % 2 == 0 ? std::array<Vec3, 3>{a, b, c} : std::array<Vec3, 3>{c, b, a})
+			{
+				out.push_back(p);
+			}
+		}
+		return out;
+	};
+	if (m.Fine)
+	{
+		m.Add(Loft({ring(0, 117, 238, 0.6, y - 5), ring(0, 117, 238, 0.6, y), ring(5.0, 125, 230, 9, y + 0.3), ring(6.0, 126, 229, 9, y - 5)}, true), PropFinish::Black, 40);
+	}
+	else
+	{
+		m.Box(PropFinish::Black, {-wide, y - 5, 119}, {-wide + 6, y, 238}, 0);
+		m.Box(PropFinish::Black, {wide - 6, y - 5, 119}, {wide, y, 238}, 0);
+		m.Box(PropFinish::Black, {-wide, y - 5, 230}, {wide, y, 238}, 0);
+	}
+	m.Box(PropFinish::Black, {-86, y - 3, 197}, {86, y, 199.5}, 0);
+	m.Small(PropFinish::Black, {-1, y - 3, 199}, {1, y - 0.5, 229});
+	m.Small(PropFinish::Black, {-8, y - 4.5, 195.5}, {8, y - 2.5, 198});
+	m.Box(PropFinish::Black, {-wide - 0.35, y - 1, 46}, {-wide + 0.35, y + 0.1, 119}, 0); // the joint between two sheets below
+}
+
+/** Two seats side by side against the right wall, looking to +x. Their backs end where the box does
+ *  that stops a bullet. The paint is that of the grips on them. */
+inline void BusSeats(Maker& m)
+{
+	for (const double y : {48.0, 91.0})
+	{
+		Solid back = m.Fine ? m.Cushion({-24, y - 20, 76}, {-17, y + 20, 125}, 4.5, 12, 5) : SharpBox({-24, y - 20, 76}, {-17, y + 20, 125});
+		m.Add(back.Warp([](const Vec3& p) { return Vec3{p.x - 0.14 * (p.z - 76), p.y, p.z}; }), PropFinish::Cloth, 70);
+		m.Add(m.Fine ? m.Cushion({-22, y - 20, 72}, {24, y + 20, 80}, 4.5, 12, 4) : SharpBox({-22, y - 20, 72}, {24, y + 20, 80}), PropFinish::Cloth, 70);
+		m.Small(PropFinish::Black, {-26, y - 18, 66}, {22, y + 18, 73});
+		m.Small(PropFinish::Paint, {-33, y - 8, 122.5}, {-29.5, y + 8, 124.5}); // the yellow grip on the back
+	}
+	m.Box(PropFinish::Steel, {-6, 54, 35}, {4, 84, 67}, 0);
+}
+
+/** A door of two leaves, 166 wide, on the right side. Black glass below, where the body of the bus stops a bullet. */
+inline void BusDoor(Maker& m)
+{
+	const double y = 116.5;
+	m.Box(PropFinish::Black, {-83, y, 37}, {83, y + 2.6, 122}, 0);
+	for (const double side : {-1.0, 1.0})
+	{
+		const double a = side > 0 ? 2.0 : -81.0, b = a + 79.0;
+		m.Box(PropFinish::Window, {a + 5, y + 2, 46}, {b - 5, y + 3.1, 118}, 0);
+		// A frame of its own for each leaf up to the lintel.
+		for (const double x : {a, b - 4.5})
+		{
+			m.Box(PropFinish::Black, {x, y, 38}, {x + 4.5, y + 4, 234}, 1.0);
+		}
+		m.Box(PropFinish::Black, {a, y, 38}, {b, y + 4, 45}, 0);
+		m.Box(PropFinish::Black, {a, y, 228}, {b, y + 4, 235}, 0);
+		if (m.Fine)
+		{
+			const double x = side > 0 ? 11.0 : -11.0;
+			m.Path(PropFinish::Chrome, {{x, y + 1, 88}, {x, y - 5, 92}, {x, y - 5, 150}, {x, y + 1, 154}}, 1.3, {1, 0, 0}, 5);
+			m.Small(PropFinish::RedLamp, {a + 32, y + 3, 124}, {a + 47, y + 4.4, 126});
+		}
+	}
+	m.Small(PropFinish::Steel, {-83, y - 2, 33}, {83, y + 5, 37}); // the step
+	m.Small(PropFinish::GreenGlow, {-4, y + 3.8, 238.5}, {4, y + 5, 240.5});
+}
+
+/** What makes the two ends of it: pillars, lamps, the display, grille, mirrors, wipers and the driver's place. */
+inline void BusTrim(Maker& m)
+{
+	const PropFinish black = PropFinish::Black;
+	for (const double axle : {BusRear, BusFore})
+	{
+		ArchLip(m, axle, BusWheel, BusArch, 118.2);
+	}
+	const Hull front = BusEnd(1, m.Fine), rear = BusEnd(-1, m.Fine);
+	// Pillars around the corners, and the black field the windscreen and the rear window lie in.
+	m.Pair(front.Sheet(1.35, 3, 119, 237, 0.5, 4), black, 60);
+	m.Pair(rear.Sheet(0.93, 3, 119, 237, 0.5, 4), black, 60);
+	m.Add(rear.Sheet(-0.95, 0.95, 119, 128, 0.5, 4), black);
+	m.Add(front.Sheet(-1.35, 1.35, 116, 124, 0.6, 4), black, 60);
+	m.Pair(SharpBox({-528, 117.5, 114}, {528, 119.2, 118.5}), black); // the rail all windows stand on
+	// Lamps: twin eyes in a dark field, a tower of round red ones behind.
+	m.Pair(front.Sheet(0.72, 1.7, 56, 82, 0.5, 3), black, 60);
+	m.Add(rear.Sheet(-0.7, 0.7, 52, 88, 0.6, 3), black);
+	for (const double side : {-1.0, 1.0})
+	{
+		for (const double y : {70.0, 88.0})
+		{
+			const double x = front(y / 92.0, 70).x;
+			m.Add(Rod(-2, 1.4, 7.6, 0, m.Round(12)).Move({x, side * y, 70}), PropFinish::Glow);
+			if (m.Fine)
+			{
+				m.Add(Lathe({{0, 9.2}, {2, 9.2}, {2, 7.4}, {0, 7.4}}, 12, true).Move({x, side * y, 70}), PropFinish::Chrome);
+			}
+		}
+		for (const double z : {66.0, 84.0, 102.0})
+		{
+			m.Add(Rod(-1.8, 3, 7.4, 0, m.Round(12)).Move({rear(0.95, z).x, side * 92, z}), z == 66.0 ? PropFinish::Dish : PropFinish::RedLamp);
+		}
+	}
+}
+
+/** The display over the windscreen, the number at the rear, plates, bumpers and louvres. */
+inline void BusSign(Maker& m)
+{
+	const PropFinish black = PropFinish::Black;
+	const Hull front = BusEnd(1, m.Fine), rear = BusEnd(-1, m.Fine);
+	m.Add(front.Sheet(-2, 2, 36, 47, 0.8, 3), black, 60);
+	m.Add(rear.Sheet(-2, 2, 36, 47, 0.8, 3), black, 60);
+	const Hull brow = BusBrow(1, m.Fine), brim = BusBrow(-1, m.Fine);
+	m.Add(brow.Sheet(-1.6, 1.6, 236, 270, 0.5, 2), PropFinish::Black, 60);
+	m.Add(brim.Sheet(-0.98, -0.55, 240, 263, 0.9, 2), PropFinish::Black, 60);
+	// The number and where it goes. Strokes of light, 3 across and 5 high to a letter.
+	static constexpr int Shapes[] = {0b111100111001111, 0b111101101101111, 0, 0b111100100100111, 0b010010010010010, 0b111010010010010, 0b101101010010010}; // "50 CITY"
+	const auto write = [&](const Hull& at, double way, double left, double dot, double foot, size_t letters)
+	{
+		for (size_t n = 0; n < letters; ++n)
+		{
+			for (int row = 0; row < 5; ++row)
+			{
+				for (int from = 0; from < 3; ++from)
+				{
+					const auto on = [&](int k) { return k >= 0 && k < 3 && (Shapes[n] >> (14 - row * 3 - k) & 1) != 0; };
+					if (!on(from) || on(from - 1))
+					{
+						continue;
+					}
+					const int to = on(from + 1) ? (on(from + 2) ? 3 : 2) : from + 1;
+					const double y0 = way * (left - (static_cast<double>(n) * 4.2 + from) * dot), y1 = way * (left - (static_cast<double>(n) * 4.2 + to) * dot + 0.5), z = foot + (4 - row) * dot;
+					const double x = at((y0 + y1) / 184.0, z + dot * 0.5).x;
+					m.Add(SharpBox({x - 1.5, std::min(y0, y1), z + 0.25}, {x + 1.5, std::max(y0, y1), z + dot - 0.25}), PropFinish::Glow);
+				}
+			}
+		}
+	};
+	if (!m.Fine)
+	{
+		m.Add(brow.Sheet(-0.6, 0.72, 246, 260, 0.9, 1), PropFinish::Glow);
+		return;
+	}
+	write(brow, 1, 60, 4.3, 243, 7);
+	write(brim, -1, 88, 3.6, 244, 2);
+	// The engine breathes through louvres, the front has a thin mouth and a plate.
+	for (int n = 0; n < 6; ++n)
+	{
+		m.Add(rear.Sheet(-0.66, 0.66, 55.0 + n * 5.2, 57.2 + n * 5.2, 1.8, 1.8), PropFinish::Steel);
+	}
+	m.Add(front.Sheet(-0.6, 0.6, 62, 65, 0.6, 2), black);
+	m.Add(front.Sheet(-0.6, 0.6, 69, 72, 0.6, 2), black);
+	m.Add(SharpBox({558, -26, 48}, {561.6, 26, 59}), PropFinish::White);
+	m.Add(SharpBox({-561.6, -26, 98}, {-558, 26, 109}), PropFinish::White);
+	for (const double y : {-16.0, -5.0, 6.0, 17.0})
+	{
+		m.Add(SharpBox({561, y - 3.6, 50.6}, {561.9, y + 3.6, 56.4}), black);
+		m.Add(SharpBox({-561.9, y - 3.6, 100.6}, {-561, y + 3.6, 106.4}), black);
+	}
+}
+
+/** Mirrors and wipers, the driver's place, and what one holds on to inside. */
+inline void BusCab(Maker& m)
+{
+	const PropFinish black = PropFinish::Black;
+	const Hull front = BusEnd(1, m.Fine);
+	// Mirrors hang from the brow like ears.
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Path(black, {{536, side * 112, 246}, {562, side * 124, 244}, {568, side * 128, 226}}, 2.0, {0, 0, 1}, 6);
+		m.Box(black, {562, side * 128 - 9, 180}, {570, side * 128 + 9, 224}, 3.0);
+		m.Pole(black, {front(side * 0.2, 126).x + 1.5, side * 16, 126}, {front(side * 0.7, 172).x + 1.5, side * 66, 166}, 0.9, 0.6, 5);
+		// Rails under the ceiling to hold on to.
+		m.Pole(PropFinish::Chrome, {-500, side * 27, 212}, {470, side * 27, 212}, 1.6, 1.6, 6);
+	}
+	// The driver sits on the left.
+	m.Box(black, {500, -108, 88}, {532, 108, 116}, 2.0);
+	m.Add(Lathe({{-1.3, 21}, {0, 22.4}, {1.3, 21}, {0, 19.6}}, 14, true).Pitch(55).Move({490, -62, 112}), black, 80);
+	m.Soft(PropFinish::Cloth, {438, -86, 66}, {448, -40, 126});
+	m.Box(PropFinish::Steel, {425, -112, 35}, {430, -34, 118}, 0);
+	for (const double x : {-416.0, -230.0, -46.0, 50.0, 230.0, 424.0})
+	{
+		m.Pole(PropFinish::Chrome, {x, x < 100 && x > -100 ? 60.0 : 27.0, 35}, {x, x < 100 && x > -100 ? 60.0 : 27.0, 236}, 1.7, 1.7, 8);
+	}
+}
+
+/** All panes of the bus as clear sheets; they go together when one is hit, as the box they stand for does. */
+inline void BusWindows(Maker& m)
+{
+	m.Add(BusEnd(1, m.Fine).Sheet(-1.36, 1.36, 123, 236, 0, 0.8), PropFinish::Glass, 60);
+	m.Add(BusEnd(-1, m.Fine).Sheet(-0.95, 0.95, 127, 236, 0, 0.8), PropFinish::Glass, 60);
+	m.Pair(SharpBox({-530, 115.4, 121}, {530, 116.2, 236}), PropFinish::Glass);
+}
+
+constexpr double VanWheel = 33.0, VanArch = 36.0;
+
+inline Hull VanNose(bool fine)
+{
+	return {{{32, 226, 92}, {44, 234, 95.5}, {64, 236.5, 97.6}, {84, 234.5, 97.8}, {97, 228, 97.2}, {105, 215, 95.8}, {111, 199, 93}, {115, 186, 89}}, 1, 20, 6, 192, fine};
+}
+inline double VanBelly(double z) { return z < 44 ? Lerp(93.0, 97.0, (z - 30) / 14.0) : z < 110 ? Lerp(97.0, 98.0, (z - 44) / 66.0) : 98.0 - 5.4 * std::pow((z - 110) / 95.0, 2.0); }
+
+/** The sheet metal: right side whole, left side with the opening, roof, nose, bulkhead and rear doors. The walls of the
+ *  hold are as light as the outside, for whoever stands before the open door has to stand out. */
+inline void VanBody(Maker& m)
+{
+	const PropFinish paint = PropFinish::Paint;
+	const auto wall = [&](bool open)
+	{
+		std::vector<WallStation> way;
+		for (const WallStation& s : WallAlong(-238, 194, 32, 205, {-150, 150}, VanWheel, VanArch, m.Fine))
+		{
+			const auto at = [&](double x) // steps in the upper edge need two stations, one on each side
+			{
+				if (!way.empty() && way.back().X < x - 0.4 && s.X > x + 0.4)
+				{
+					const WallStation& w = way.back();
+					const double axle = x < 0 ? -150.0 : 150.0, off = std::fabs(x - axle), low = off < VanArch ? VanWheel + std::sqrt(VanArch * VanArch - off * off) : w.Low;
+					way.push_back({x - 0.15, low, w.High});
+					way.push_back({x + 0.15, low, w.High});
+				}
+			};
+			at(-130);
+			at(50);
+			at(130);
+			way.push_back(s);
+		}
+		for (WallStation& s : way)
+		{
+			s.High = s.X > 130 ? 111 : open && s.X > -130 && s.X < 50 ? 62 : 205;
+		}
+		return Wall(way, VanBelly, m.Fine ? 5 : 2, 4);
+	};
+	m.Add(wall(false), paint, 40);
+	m.Add(wall(true).Mirror(), paint, 40);
+	// The roof turns down over the walls and falls towards the windscreen.
+	const Outline half = m.Fine ? Outline{{0, 215.5}, {88, 215.5}, {88.8, 203}, {93.4, 203}, {92, 212}, {88.5, 221}, {81, 227.5}, {66, 231}, {0, 233.5}} : Outline{{0, 215.5}, {88, 215.5}, {88.8, 203}, {93.4, 203}, {87, 223}, {66, 231}, {0, 233.5}};
+	std::vector<ShapeRing> roof;
+	for (const Corner& at : m.Fine ? std::vector<Corner>{{-240, 4}, {-236, 0}, {-60, 0}, {112, 0}, {126, 2.5}, {137, 9}, {143, 17}} : std::vector<Corner>{{-240, 2}, {112, 0}, {130, 6}, {143, 17}})
+	{
+		ShapeRing ring;
+		for (const Corner& c : Symmetric(half))
+		{
+			ring.push_back({at.u, c.u * (1.0 - at.v * 0.003), c.v > 215.6 ? std::max(c.v - at.v, 215.5 + (c.v - 215.5) * 0.05) : c.v});
+		}
+		roof.push_back(ring);
+	}
+	m.Add(Loft(roof), paint, 40);
+	m.Add(VanNose(m.Fine).Mass(m.Fine ? std::vector<double>{32, 44, 64, 84, 97, 105, 111, 115} : std::vector<double>{32, 64, 97, 115}), paint, 40);
+	m.Pair(Wire({{190, 90, 109}, {166, 88.6, 160}, {139, 84, 212}}, {4.2, 3.6, 3.6}, {0, 1, 0}, m.Round(7)), paint, 60);
+	m.Box(paint, {124, -93, 40}, {130, 93, 216}, 0);
+	m.Box(paint, {-240, -94, 34}, {-235, 94, 216.5}, 0);
+	m.Box(PropFinish::Wood, {-235, -94, 56}, {124, 94, 62}, 0);
+	m.Box(PropFinish::Black, {-232, -60, 28}, {205, 60, 56}, 0);
+	for (const double axle : {-150.0, 150.0})
+	{
+		m.Pair(SharpBox({axle - VanArch, 58, 70}, {axle + VanArch, 93.6, 73}), axle < 0 ? paint : PropFinish::Black);
+	}
+}
+
+/** The door that is slid back, lamps, bumpers, rails, the rear doors' windows and what shows of the cab. */
+inline void VanTrim(Maker& m)
+{
+	const PropFinish black = PropFinish::Black, paint = PropFinish::Paint;
+	const Hull nose = VanNose(m.Fine);
+	// The open door stands a hand's breadth off the wall, in front of the rear wheel arch.
+	const auto outer = [](double z) { return VanBelly(z) + 6.4; };
+	const auto plain = [](double x, double low) { return WallStation{x, low, 203}; };
+	std::vector<WallStation> leaf = {plain(-232, 64)};
+	for (int n = 0; n <= (m.Fine ? 6 : 2); ++n)
+	{
+		const double x = -36.0 + 72.0 * n / (m.Fine ? 6 : 2);
+		leaf.push_back(plain(-150 + x, std::max(64.0, VanWheel + std::sqrt(std::max(39.0 * 39.0 - x * x, 0.0)))));
+	}
+	leaf.push_back(plain(-108, 44));
+	leaf.push_back(plain(-60, 44));
+	m.Add(Wall(leaf, outer, m.Fine ? 4 : 1, 3.4).Mirror(), paint, 40);
+	m.Box(black, {-236, -99, 128}, {-128, -96.5, 133}, 0); // the rail it runs in
+	// A red band runs along both sides and over the door: the colours of the company.
+	const auto band = [&](double x0, double x1, double side, double out)
+	{
+		m.Add(Plate({{x0, 96}, {x1, 96}, {x1 + 6, 110}, {x0, 110}}, side > 0 ? 97 + out : -98.3 - out, side > 0 ? 98.3 + out : -97 - out, 0), PropFinish::RedLamp);
+	};
+	band(-236, 124, 1, 0);
+	band(-230, -68, -1, 6.4);
+	band(54, 124, -1, 0);
+	// Bumpers, mouth and lamps.
+	m.Add(nose.Sheet(-3, 3, 34, 58, 0.8, 3), black, 60);
+	m.Add(nose.Sheet(-0.8, 0.8, 74, 88, 0.5, 3), black, 60);
+	m.Pair(nose.Sheet(0.92, 1.95, 70, 92, 0.5, 3), black, 60);
+	m.Pair(nose.Sheet(1.0, 1.55, 74, 88, 1.2, 2), PropFinish::Glow, 60);
+	m.Box(black, {-245, -92, 36}, {-238, 92, 52}, 0);
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Box(PropFinish::RedLamp, {-242, side > 0 ? 82.0 : -93.5, 84}, {-237, side > 0 ? 93.5 : -82.0, 128}, 1.0);
+		m.Box(PropFinish::Window, {-241, side > 0 ? 10.0 : -72.0, 142}, {-239, side > 0 ? 72.0 : -10.0, 196}, 0);
+	}
+	// The cab ends at the bulkhead: what stands before it is flat, and the seats lean on it.
+	m.Box(black, {131, -88, 104}, {184, 88, 114}, 0);
+	for (const double y : {-46.0, 46.0})
+	{
+		m.Add(m.Fine ? m.Cushion({130, y - 24, 100}, {142, y + 24, 164}, 4.5, 10, 5) : SharpBox({130, y - 24, 100}, {142, y + 24, 164}), PropFinish::Cloth, 70);
+		m.Small(PropFinish::Cloth, {131, y - 13, 168}, {139, y + 13, 186});
+	}
+	// The windows of the doors go on in black glass where the bulkhead is.
+	const auto sheet = [&](PropFinish finish, double x0, double x1, double low, double high, double out)
+	{
+		m.Pair(Wall({{x0, low, high}, {x1, low, high}}, [out](double z) { return VanBelly(z) + out; }, m.Fine ? static_cast<int>((high - low) / 34.0) + 1 : 1, 2), finish);
+	};
+	sheet(PropFinish::Window, 90, 128, 116, 196, m.Fine ? 0.6 : 1.6);
+	sheet(black, 126, 134, 112, 206, 0.9);
+	if (!m.Fine)
+	{
+		return;
+	}
+	sheet(black, 90, 186, 111, 115, 0.9);
+	for (const double x : {86.0, 190.0})
+	{
+		sheet(black, x - 0.35, x + 0.35, 72, x < 100 ? 203 : 110, 0.3);
+	}
+	sheet(black, 92, 108, 101, 104.5, 2.4);
+	m.Add(SharpBox({-78, -107, 118}, {-73, -103, 140}), black);
+	m.Box(black, {-240.8, -0.5, 50}, {-239.5, 0.5, 212}, 0);
+	m.Box(black, {-242.5, 4, 112}, {-239, 9, 134}, 0);
+	for (const double z : {76.0, 190.0})
+	{
+		m.Pair(SharpBox({-243, 90, z - 4}, {-238, 95.5, z + 4}), black); // hinges
+	}
+	m.Add(SharpBox({-242, -58, 92}, {-239, -10, 103}), PropFinish::White);
+	m.Add(SharpBox({234, -26, 58}, {238.4, 26, 69}), PropFinish::White);
+	for (const double y : {-17.0, -6.0, 6.0, 17.0})
+	{
+		m.Add(SharpBox({238, y - 3.6, 60.6}, {238.8, y + 3.6, 66.4}), black);
+		m.Add(SharpBox({-242.4, y * 0.95 - 37.6, 94.6}, {-241.6, y * 0.95 - 31, 100.4}), black);
+	}
+	for (const double z : {76.0, 80.0, 84.0})
+	{
+		m.Add(nose.Sheet(-0.77, 0.77, z, z + 1.2, 1.2, 1.4), PropFinish::Steel);
+	}
+	m.Add(Rod(-1, 1.6, 6.5, 0.5, 11).Move({234.5, 0, 81}), PropFinish::Chrome);
+	for (const double way : {-1.0, 1.0})
+	{
+		ArchLip(m, way * 150, VanWheel, VanArch, 97.2, 3.4, 0.08);
+		m.Pole(black, {187, way * 10, 116}, {168, way * 58, 146}, 0.8, 0.6, 5);
+		m.Box(black, {166, way > 0 ? 97.0 : -120.0, 126}, {176, way > 0 ? 120.0 : -97.0, 160}, 3.0);
+		m.Pole(black, {172, way * 88, 124}, {171, way * 100, 132}, 2.4, 2.0, 6);
+	}
+	m.Add(Lathe({{-1.2, 17}, {0, 18.2}, {1.2, 17}, {0, 15.8}}, 12, true).Pitch(35).Move({158, -46, 122}), black, 80);
+	// Ribs in the hold, a rail to tie things to and the frame of the opening.
+	for (const double x : {-190.0, -120.0, -50.0, 20.0, 90.0})
+	{
+		m.Add(SharpBox({x - 3, 90, 74}, {x + 3, 95, 206}).Warp([](const Vec3& p) { return Vec3{p.x, p.y - (98.0 - VanBelly(p.z)) , p.z}; }), paint);
+	}
+	m.Add(SharpBox({-232, 91, 118}, {122, 94.6, 123}), PropFinish::Steel);
+	m.Add(SharpBox({-130.5, -98.6, 62}, {-128, -90, 206}).Warp([](const Vec3& p) { return Vec3{p.x, p.y + (98.0 - VanBelly(p.z)), p.z}; }), black);
+	m.Add(SharpBox({48, -98.6, 62}, {50.5, -90, 206}).Warp([](const Vec3& p) { return Vec3{p.x, p.y + (98.0 - VanBelly(p.z)), p.z}; }), black);
+	m.Add(SharpBox({-130, -98.6, 60.5}, {50, -88, 63}), black);
+}
+
+inline void VanWindows(Maker& m)
+{
+	std::vector<ShapeRing> outer, inner;
+	for (int row = 0; row <= 2; ++row)
+	{
+		ShapeRing o, i;
+		const int across = m.Fine ? 6 : 2;
+		for (int n = 0; n <= across; ++n)
+		{
+			const double t = row * 0.5, y = 2.0 * n / across - 1.0;
+			o.push_back({Lerp(191, 142, t) - 5.0 * y * y + 3.0 * t * (1.0 - t), y * Lerp(87, 82, t), Lerp(113, 215, t)});
+			i.push_back(o.back() - Vec3{0.8, 0, 0});
+		}
+		outer.push_back(o);
+		inner.push_back(i);
+	}
+	m.Add(Skin(outer, inner), PropFinish::Glass, 60);
+	Solid side = Plate({{133, 113}, {187, 113}, {143, 205}, {133, 205}}, -1.4, -0.7, 0);
+	m.Pair(side.Warp([](const Vec3& p) { return Vec3{p.x, Lerp(94.0, 87.5, Ramp(p.z, 113, 205)) + p.y, p.z}; }), PropFinish::Glass);
+}
+
+inline Hull CabNose(bool fine)
+{
+	return {{{48, 303, 104}, {60, 310, 107}, {100, 312, 108}, {130, 310.5, 108}, {204, 300, 106.5}, {224, 292, 104}, {236, 280, 98}, {243, 258, 86}}, 1, 24, 6, 139, fine};
+}
+
+/** The cab of the lorry: rounded, with its wheel arch, windscreen, steps, mirrors and lamps. No bullet goes through it,
+ *  so its windows are black. */
+inline void LorryCab(Maker& m)
+{
+	const PropFinish black = PropFinish::Black, paint = PropFinish::Paint;
+	const Hull cab = CabNose(m.Fine);
+	Hull chin = cab;
+	chin.Back = 274;
+	m.Add(cab.Mass(m.Fine ? std::vector<double>{100, 130, 204, 216, 224, 230, 236, 240, 243} : std::vector<double>{100, 204, 228, 243}), paint, 40);
+	m.Add(chin.Mass(m.Fine ? std::vector<double>{48, 60, 101} : std::vector<double>{48, 101}), paint, 40);
+	const auto belly = [](double z) { return z < 60 ? Lerp(104.0, 107.0, (z - 48) / 12.0) : Lerp(107.0, 108.0, (z - 60) / 41.0); };
+	m.Pair(Wall(WallAlong(139, 276, 48, 104, {222}, BusWheel, 52, m.Fine), belly, m.Fine ? 2 : 1, 5), paint, 40);
+	m.Box(black, {139, -70, 44}, {290, 70, 101}, 0);
+	m.Add(cab.Sheet(-1.62, 1.62, 134, 208, 0.6, 3), PropFinish::Window, 60);
+	m.Pair(cab.Sheet(2.05, 2.62, 138, 204, 0.6, 3), PropFinish::Window);
+	m.Add(cab.Sheet(-1.0, 1.0, 84, 122, 0.5, 3), black, 60);
+	m.Add(cab.Sheet(-2.2, 2.2, 49, 66, 1.0, 3), black, 60);
+	m.Pair(cab.Sheet(0.62, 1.6, 68, 86, 0.6, 3), black, 60);
+	m.Pair(cab.Sheet(0.68, 1.15, 71, 83, 1.3, 2), PropFinish::Glow, 60);
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Box(black, {300, side > 0 ? 112.0 : -130.0, 150}, {309, side > 0 ? 130.0 : -112.0, 200}, 2.5);
+	}
+	if (!m.Fine)
+	{
+		return;
+	}
+	for (int n = 0; n < 4; ++n)
+	{
+		m.Add(cab.Sheet(-0.95, 0.95, 88.0 + n * 8.6, 92.0 + n * 8.6, 2.0, 2.4), paint, 60);
+	}
+	m.Pair(cab.Sheet(1.2, 1.55, 71, 83, 1.0, 2), PropFinish::Glass, 60);
+	ArchLip(m, 222, BusWheel, 52, 107.6, 4);
+	for (const double a : {2.0, 2.68}) // the door
+	{
+		m.Pair(cab.Sheet(a, a + 0.007, 102, 226, 0.2, 1), black);
+	}
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Path(black, {{292, side * 104, 206}, {303, side * 120, 208}, {304, side * 121, 144}, {294, side * 106, 142}}, 1.4, {0, 0, 1}, 5);
+		m.Box(black, {188, side > 0 ? 107.0 : -111.0, 124}, {204, side > 0 ? 111.0 : -107.0, 128}, 0.8);
+		m.Pole(black, {cab(side * 0.15, 136).x + 1.6, side * 12, 136}, {cab(side * 0.7, 166).x + 1.6, side * 58, 164}, 0.9, 0.6, 5);
+		m.Small(PropFinish::Glow, {286, side * 60 - 6, 234}, {291, side * 60 + 6, 237});
+	}
+	m.Add(cab.Sheet(-1.25, 1.25, 206, 212, 5.0, 5.5), black, 60); // the visor
+	m.Add(SharpBox({309, -26, 53}, {314, 26, 64}), PropFinish::White);
+	for (const double y : {-17.0, -6.0, 6.0, 17.0})
+	{
+		m.Add(SharpBox({313.4, y - 3.6, 55.6}, {314.4, y + 3.6, 61.4}), black);
+	}
+	m.Pole(PropFinish::Steel, {146, -88, 100}, {146, -88, 262}, 5, 5, 8); // the exhaust, between cab and box
+}
+
+/** The box of the lorry, open at the back, on its frame. One looks into the white hold with its lamp. */
+inline void Lorry(Maker& m)
+{
+	const PropFinish skin = PropFinish::White, dark = PropFinish::Black, steel = PropFinish::Steel;
+	m.Box(PropFinish::Wood, {-306, -116, 94}, {126, 116, 100}, 0);
+	m.Box(steel, {-308, -120, 88}, {130, 120, 94}, 0);
+	m.Pair(SharpBox({-308, 115.4, 100}, {130, 119, 322}), skin);
+	m.Box(skin, {-308, -119, 320}, {130, 119, 325}, 0);
+	m.Box(skin, {125, -116, 100}, {129, 116, 321}, 0);
+	m.Box(dark, {-300, -38, 62}, {270, 38, 88}, 0);
+	// Rounded rails close the edges of the box, as they do on every one of them.
+	for (const double side : {-1.0, 1.0})
+	{
+		for (const auto& [a, b, r] : {std::tuple<Vec3, Vec3, double>{{-311, side * 118, 324}, {132, side * 118, 324}, 4.0}, {{-311, side * 118, 91}, {132, side * 118, 91}, 4.0}, {{130, side * 118, 90}, {130, side * 118, 325}, 3.4}, {{-311, side * 118, 88}, {-311, side * 118, 327}, 5.0}})
+		{
+			m.Pole(steel, a, b, r, r, 8);
+		}
+		// The doors are swung right back against the sides.
+		m.Box(skin, {-306, side > 0 ? 121.5 : -125.0, 98}, {-192, side > 0 ? 125.0 : -121.5, 319}, 0.6);
+		m.Small(dark, {-307, side > 0 ? 121.0 : -125.6, 97}, {-304, side > 0 ? 125.6 : -121.0, 320});
+		m.Small(dark, {-194, side > 0 ? 121.0 : -125.6, 97}, {-191, side > 0 ? 125.6 : -121.0, 320});
+		m.Box(dark, {-316, side > 0 ? 82.0 : -114.0, 66}, {-310, side > 0 ? 114.0 : -82.0, 84}, 1.0);
+		m.Box(PropFinish::RedLamp, {-317.5, side > 0 ? 94.0 : -112.0, 69}, {-315, side > 0 ? 112.0 : -94.0, 81}, 0.8);
+		if (m.Fine)
+		{
+			m.Pole(steel, {-222, side * 127, 106}, {-222, side * 127, 312}, 1.3, 1.3, 6);
+			m.Small(steel, {-226, side > 0 ? 125.0 : -129.0, 160}, {-218, side > 0 ? 129.0 : -125.0, 176}, 0.8);
+			for (const double z : {120.0, 210.0, 300.0})
+			{
+				m.Small(steel, {-312, side > 0 ? 120.0 : -126.5, z - 5}, {-296, side > 0 ? 126.5 : -120.0, z + 5}, 0.8);
+			}
+			m.Small(PropFinish::Glow, {-316.8, side > 0 ? 84.0 : -92.0, 70}, {-314.5, side > 0 ? 92.0 : -84.0, 80});
+			m.Small(steel, {-300, side > 0 ? 113.2 : -115.6, 150}, {122, side > 0 ? 115.6 : -113.2, 157});
+			m.Small(steel, {-300, side > 0 ? 113.2 : -115.6, 226}, {122, side > 0 ? 115.6 : -113.2, 233});
+			for (int n = 0; n < 6; ++n) // the ribs of the walls
+			{
+				m.Small(skin, {-258.0 + n * 66, side > 0 ? 112.4 : -115.6, 100}, {-254.0 + n * 66, side > 0 ? 115.6 : -112.4, 320});
+			}
+			m.Small(PropFinish::Glow, {-60, side > 0 ? 122.0 : -123.6, 88}, {-54, side > 0 ? 123.6 : -122.0, 91});
+		}
+		// Bars between the axles and behind keep cars from sliding under it.
+		for (const double z : {48.0, 66.0})
+		{
+			m.Box(steel, {-128, side > 0 ? 106.0 : -109.0, z}, {132, side > 0 ? 109.0 : -106.0, z + 9}, 0.8);
+		}
+		for (const double x : {-120.0, 2.0, 124.0})
+		{
+			m.Small(dark, {x - 3, side > 0 ? 100.0 : -106.0, 46}, {x + 3, side > 0 ? 106.0 : -100.0, 90});
+		}
+		// Flaps behind the wheels
+		m.Box(dark, {-243, side > 0 ? 82.0 : -114.0, 22}, {-241, side > 0 ? 114.0 : -82.0, 88}, 0);
+	}
+	m.Pole(steel, {-309, -118, 323}, {-309, 118, 323}, 5, 5, 8);
+	m.Box(steel, {-314, -116, 86}, {-306, 116, 98}, 1.0);
+	m.Box(steel, {-314, -112, 48}, {-309, 112, 60}, 1.2);
+	m.Pair(m.Block({-308, 46, 50}, {-298, 54, 92}, 0), dark);
+	m.Small(PropFinish::White, {-316, -26, 70}, {-313, 26, 81});
+	m.Pole(dark, {-190, -80, 46}, {-190, 80, 46}, 7, 7, 8);
+	for (int n = 0; n < 4; ++n)
+	{
+		m.Small(dark, {-316.6, -20.0 + n * 11, 72.6}, {-315.6, -13.0 + n * 11, 78.4});
+	}
 }
 }
 
@@ -2523,8 +3346,8 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	{
 	case PropKind::Sedan: case PropKind::Hatch: case PropKind::Offroad: case PropKind::BurntCar: Car(m, kind); break;
 	case PropKind::SedanWindows: case PropKind::HatchWindows: case PropKind::OffroadWindows: CarWindows(m, kind); break;
-	case PropKind::CarDoor: PropShapes::CarDoor(m); break;
-	case PropKind::CarDoorway: m.Add(Plate({{-52, 30}, {52, 30}, {52, 84}, {-48, 84}}, -88.7, -83, 0), PropFinish::Black); break;
+	case PropKind::CarDoor: PropShapes::CarDoor(m, 1); break;
+	case PropKind::CarDoorway: PropShapes::CarDoorway(m); break;
 	case PropKind::CarLights:
 		for (const double y : {-59.0, 59.0})
 		{
@@ -2620,6 +3443,26 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::LitterBin: PropShapes::LitterBin(m); break;
 	case PropKind::BusStop: PropShapes::BusStop(m); break;
 	case PropKind::Lorry: PropShapes::Lorry(m); break;
+	case PropKind::BusBody: PropShapes::BusBody(m); break;
+	case PropKind::BusBay: PropShapes::BusBay(m); break;
+	case PropKind::BusSeats: PropShapes::BusSeats(m); break;
+	case PropKind::BusDoor: PropShapes::BusDoor(m); break;
+	case PropKind::BusTrim: PropShapes::BusTrim(m); break;
+	case PropKind::BusWindows: PropShapes::BusWindows(m); break;
+	case PropKind::HeavyWheel: PropShapes::HeavyWheel(m); break;
+	case PropKind::VanBody: PropShapes::VanBody(m); break;
+	case PropKind::VanTrim: PropShapes::VanTrim(m); break;
+	case PropKind::VanWindows: PropShapes::VanWindows(m); break;
+	case PropKind::LorryCab: PropShapes::LorryCab(m); break;
+	case PropKind::BusSign: PropShapes::BusSign(m); break;
+	case PropKind::BusCab: PropShapes::BusCab(m); break;
+	case PropKind::SedanDoor: ClosedDoor(m, PropKind::Sedan, -1); break;
+	case PropKind::SedanDoorRight: ClosedDoor(m, PropKind::Sedan, 1); break;
+	case PropKind::HatchDoor: ClosedDoor(m, PropKind::Hatch, -1); break;
+	case PropKind::HatchDoorRight: ClosedDoor(m, PropKind::Hatch, 1); break;
+	case PropKind::OffroadDoor: ClosedDoor(m, PropKind::Offroad, -1); break;
+	case PropKind::OffroadDoorRight: ClosedDoor(m, PropKind::Offroad, 1); break;
+	case PropKind::CarDoorRight: PropShapes::CarDoor(m, -1); break;
 	case PropKind::Count: break;
 	}
 	return m.Mesh.Result();
