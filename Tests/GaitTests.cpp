@@ -293,7 +293,7 @@ void TestFalls()
 			const Vec3 now = w.World(w.Pose.Bones.Chest.Point({0, 0, 130}));
 			EXPECT(Length(now - last) < 22.0); // falls, and never jumps
 			last = now;
-			if (seconds < 1.2)
+			if (seconds < (w.Slope > 0.0 ? 1.4 : 1.2)) // who runs down a slope is still falling after the first second
 			{
 				downAt = now;
 			}

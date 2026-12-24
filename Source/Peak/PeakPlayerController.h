@@ -39,6 +39,14 @@ struct FPeakMenuRow
 	FString Heading;     // stands above this line
 };
 
+/** A work by somebody else that the game shows. */
+struct FPeakCredit
+{
+	FString Title;
+	FString Terms; // who made it, under which licence, and what we changed
+	FString Link;
+};
+
 /** Widens or narrows the character's view by the setting. Aiming keeps the magnification it has over the hip. */
 UCLASS()
 class PEAK_API APeakCamera : public APlayerCameraManager
@@ -104,6 +112,10 @@ public:
 	bool IsHelpVisible() const { return bHelpVisible; }
 	bool IsMenuOpen() const { return bMenuOpen; }
 	int32 GetMenuRow() const { return MenuRow; }
+	/** The credits stand in front of the settings while they are open. The first line shown can be moved. */
+	bool AreCreditsOpen() const { return bCreditsOpen; }
+	int32 GetFirstCredit() const { return FirstCredit; }
+	const TArray<FPeakCredit>& GetCredits() const { return Credits; }
 	TArray<FPeakMenuRow> DescribeMenu() const;
 
 	/** Multiplies the engine's mouse axis, which is 0.07 per count: 1 turns 0.07 degrees per count. */
@@ -156,6 +168,7 @@ private:
 	void UpdateMenu(double DeltaSeconds);
 	void ChangeSetting(int32 Direction);
 	void PressMenuRow();
+	void OpenCredits();
 	void ResetSettings();
 	void Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime);
 	double UpdateLean(const FPeakFrameInput& Input, double DeltaSeconds);
@@ -182,6 +195,9 @@ private:
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
 	double HelpSecondsLeft = 6.0; // gone before the first corner, where it would hide the guard
 	int32 MenuRow = 0;
+	TArray<FPeakCredit> Credits; // read when they are first opened
+	int32 FirstCredit = 0;
+	bool bCreditsOpen = false;
 	double MenuRepeatSeconds = 0.0;    // until a held left or right changes the value again
 	bool bMenuOpen = false;
 	bool bPadConnected = false;

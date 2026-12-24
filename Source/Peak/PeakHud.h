@@ -38,6 +38,9 @@ private:
 	void DrawStatus(const APeakPlayerController* Controls);
 	void DrawStory(const APeakStory& Story);
 	void DrawMenu(const APeakPlayerController& Controls);
+	void DrawCredits(const APeakPlayerController& Controls);
+	/** Breaks a line between words, so that none gets wider than this many screen pixels. */
+	TArray<FString> Wrap(const FString& Line, float Pixels, float Widest);
 	void DrawHelp(const APeakPlayerController& Controls);
 
 	float Unit = 1.0f;      // screen pixels per pixel at 1080

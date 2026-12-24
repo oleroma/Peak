@@ -280,8 +280,8 @@ private:
 	static Vec3 StandingAt(int side, double hold, double crouch, double& yaw)
 	{
 		const double s = side == 0 ? -1.0 : 1.0;
-		yaw = side == 0 ? Lerp(-9, -5, hold) : Lerp(11, 27, hold); // with a gun the firing side stands back and opens
-		const Vec3 easy{side == 0 ? 2.5 : -2.5, 10.0 * s, 0}, ready{side == 0 ? 12.0 : -13.0, 12.5 * s, 0};
+		yaw = side == 0 ? Lerp(-9, -3, hold) : Lerp(11, 36, hold); // with a gun the firing side stands back and opens
+		const Vec3 easy{side == 0 ? 2.5 : -2.5, 10.0 * s, 0}, ready{side == 0 ? 17.0 : -20.0, 15.0 * s, 0};
 		const Vec3 kneeling{side == 0 ? 25.0 : -29.0, 11.5 * s, 0};
 		return (easy * (1.0 - hold) + ready * hold) * (1.0 - crouch) + kneeling * crouch;
 	}
@@ -464,7 +464,7 @@ private:
 			const double otherAway = std::hypot(otherPlace.x - other.At.x, otherPlace.y - other.At.y) + TurnCost(std::fabs(Wrap(in.YawDeg + otherYaw - other.Yaw)));
 			const double error = away + TurnCost(turned);
 			const bool loose = Settling && error > 5.0;
-			if (resting && ((!other.Swing && error >= otherAway - 1e-9 && (error > 17.0 || loose)) || away > (Level > .5 && other.Done > .15 ? 26.0 : 70.0)))
+			if (resting && ((!other.Swing && error >= otherAway - 1e-9 && (error > Lerp(17.0, 20.0, in.Hold) || loose)) || away > (Level > .5 && other.Done > .15 ? 26.0 : 70.0)))
 			{
 				Settling = true;
 				Lift(foot, 0.0, Lerp(.40, .24, Ramp(error, 20, 60)));
@@ -688,12 +688,12 @@ private:
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
 			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X;
 		chest.Roll = lean + (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 3.5 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
-		chest.Yaw = 13.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) + ChestYaw.X;
-		const double turned = Clamp(Wrap((Feet[0].Yaw + Feet[1].Yaw) * .5 + (std::fabs(Wrap(Feet[0].Yaw - Feet[1].Yaw)) > 180 ? 180.0 : 0.0) - in.YawDeg - Lerp(1, 11, hold)), -50.0, 50.0);
-		hips.Yaw = 7.0 * ready + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
+		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) + ChestYaw.X;
+		const double turned = Clamp(Wrap((Feet[0].Yaw + Feet[1].Yaw) * .5 + (std::fabs(Wrap(Feet[0].Yaw - Feet[1].Yaw)) > 180 ? 180.0 : 0.0) - in.YawDeg - Lerp(1, 16.5, hold)), -50.0, 50.0);
+		hips.Yaw = 15.0 * ready + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
 		hips.Roll = .28 * lean - (Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
-		chest.Yaw += (hips.Yaw - 7.0 * ready) * .22;
+		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
 		head.Roll = lean * .94 + 7.0 * in.Aim + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
@@ -788,9 +788,9 @@ private:
 		}
 		Drop.Step(std::min(drop, 12.0), 34.0, dt);
 		// The waist gives way before the head does: the hips sink between two steps and the eyes stay where they look from.
-		// Standing they are a little lower too, so that the knees are never locked.
+		// Standing they are lower too: nobody waits for a fight on locked knees.
 		constexpr double Loin = 10.0, Soft = 2.0;
-		const double sink = Drop.X + 2.0 * ready * (1.0 - crouch), near = std::max(Soft - std::fabs(sink - Loin), 0.0);
+		const double sink = Drop.X + (2.0 + 3.0 * (1.0 - go) * Clamp(1.0 - Drop.X / 5.0, 0.0, 1.0)) * ready * (1.0 - crouch), near = std::max(Soft - std::fabs(sink - Loin), 0.0);
 		const double give = (std::min(sink, Loin) - near * near / (4.0 * Soft)) * ready;
 		centre.z -= (sink - give) * up;
 		slide = give * up / std::max(b.Chest.Z.z, .5);

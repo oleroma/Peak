@@ -65,7 +65,7 @@ void APeakHud::DrawHUD()
 	const APeakPlayerController* Controls = Cast<APeakPlayerController>(GetOwningPlayerController());
 	if (Controls && Controls->IsMenuOpen())
 	{
-		DrawMenu(*Controls);
+		Controls->AreCreditsOpen() ? DrawCredits(*Controls) : DrawMenu(*Controls);
 		return;
 	}
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
@@ -364,6 +364,72 @@ void APeakHud::DrawMenu(const APeakPlayerController& Controls)
 	Y += RowHeight * 0.35f;
 	Write(TEXT("Up, down: choose     Left, right: change     Enter or Cross: press     Esc: back"),
 		Left + Padding, Y, 15.0f, PeakHudStyle::Faint);
+}
+
+TArray<FString> APeakHud::Wrap(const FString& Line, float Pixels, float Widest)
+{
+	TArray<FString> Words;
+	Line.ParseIntoArray(Words, TEXT(" "));
+	TArray<FString> Lines;
+	for (const FString& Word : Words)
+	{
+		const FString Longer = Lines.Num() > 0 ? Lines.Last() + TEXT(" ") + Word : Word;
+		float Width = 0.0f;
+		float Height = 0.0f;
+		GetTextSize(Longer, Width, Height, GEngine->GetLargeFont(), Pixels * Unit * FontScale);
+		if (Lines.Num() > 0 && Width <= Widest)
+		{
+			Lines.Last() = Longer;
+		}
+		else
+		{
+			Lines.Add(Word);
+		}
+	}
+	return Lines;
+}
+
+void APeakHud::DrawCredits(const APeakPlayerController& Controls)
+{
+	constexpr float Title = 21.0f, Small = 18.0f; // 14 and 12 pixels high at 720p
+	const TArray<FPeakCredit>& Credits = Controls.GetCredits();
+	const float Padding = 30.0f * Unit;
+	const float Width = FMath::Min(1300.0f * Unit, Canvas->ClipX);
+	const float Height = FMath::Min(960.0f * Unit, Canvas->ClipY);
+	const float Left = (Canvas->ClipX - Width) * 0.5f + Padding;
+	const float Top = (Canvas->ClipY - Height) * 0.5f;
+	const float Bottom = Top + Height - Padding * 2.0f;
+	const float Inner = Width - Padding * 2.0f;
+	DrawRect(FLinearColor(0.004f, 0.006f, 0.007f, 0.94f), Left - Padding, Top, Width, Height);
+	float Y = Top + Padding * 0.6f;
+	Write(TEXT("Models and textures by other people"), Left, Y, 15.0f, PeakHudStyle::Warning);
+	Y += 34.0f * Unit;
+	int32 Index = Controls.GetFirstCredit();
+	for (; Index < Credits.Num(); ++Index)
+	{
+		const FPeakCredit& Entry = Credits[Index];
+		const TArray<FString> Head = Wrap(Entry.Title, Title, Inner), Terms = Wrap(Entry.Terms, Small, Inner);
+		const float Needed = (27.0f * static_cast<float>(Head.Num()) + 23.0f * static_cast<float>(Terms.Num() + 1)) * Unit;
+		if (Y + Needed > Bottom)
+		{
+			break;
+		}
+		for (const FString& Line : Head)
+		{
+			Write(Line, Left, Y, Title, PeakHudStyle::Ink);
+			Y += 27.0f * Unit;
+		}
+		for (const FString& Line : Terms)
+		{
+			Write(Line, Left, Y, Small, PeakHudStyle::Faint);
+			Y += 23.0f * Unit;
+		}
+		Write(Entry.Link, Left, Y, Small, PeakHudStyle::Faint);
+		Y += 37.0f * Unit;
+	}
+	const FString Place = Credits.Num() == 0 ? TEXT("Assets/CREDITS.md is missing")
+		: FString::Printf(TEXT("%d to %d of %d     Up, down: move     Left, right: faster     Esc: back"), Controls.GetFirstCredit() + 1, Index, Credits.Num());
+	Write(Place, Left, Top + Height - Padding * 1.3f, 15.0f, PeakHudStyle::Faint);
 }
 
 void APeakHud::DrawHelp(const APeakPlayerController& Controls)
