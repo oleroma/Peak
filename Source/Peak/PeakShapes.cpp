@@ -57,6 +57,7 @@ UStaticMesh* Build(const PeakCore::ShapeMesh& Source, bool bOneSlot)
 		Normals[Instance] = ToFloat(Point.Normal);
 		Tangents[Instance] = ToFloat(PeakCore::Normalized(PeakCore::Cross(Across, Point.Normal)));
 		BinormalSigns[Instance] = 1.0f;
+		Places.Set(Instance, 0, FVector2f(static_cast<float>(Point.Nail), static_cast<float>(Point.Fold)));
 		Instances.Add(Instance);
 	}
 

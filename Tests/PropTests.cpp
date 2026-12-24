@@ -1,7 +1,11 @@
 // The generated furniture, cars and trims: closed, lit from the right side, light enough, as large as the boxes that
 // stop people and bullets, and placed without moving any of these boxes.
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
+#include <string>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
@@ -9,6 +13,7 @@
 
 #include "Check.h"
 #include "CityLayout.h"
+#include "PropRig.h"
 
 using namespace PeakCore;
 
@@ -220,6 +225,84 @@ void TestPlacement(const CityLayout& city)
 	EXPECT(astray * 100 <= static_cast<int>(boxes.size())); // the rear windows of some cars reach further than their glass boxes
 }
 
+/** Pictures, switches and boards lie flat on a wall, off its edges, and nothing stands or hangs in the same place. */
+void TestWalls(const CityLayout& city)
+{
+	struct Hung { const PropPlace* Place; Vec3 Low, High; };
+	std::vector<Hung> all;
+	const auto overlap = [](const Vec3& low, const Vec3& high, const Vec3& low2, const Vec3& high2)
+	{
+		return std::min({high.x - low2.x, high2.x - low.x, high.y - low2.y, high2.y - low.y, high.z - low2.z, high2.z - low.z}) > 0.3;
+	};
+	int loose = 0, edges = 0, deep = 0, blocked = 0, crossed = 0;
+	for (const PropPlace& p : city.Props)
+	{
+		if (p.Kind < PropKind::WallSwitch)
+		{
+			continue;
+		}
+		const Extent& e = Extents[static_cast<size_t>(p.Kind)];
+		Extent world;
+		for (int c = 0; c < 8; ++c)
+		{
+			world.Take(p.At.ToWorld({(c & 1 ? e.High.x : e.Low.x) * p.Scale.x, c & 2 ? e.High.y : e.Low.y, (c & 4 ? e.High.z : e.Low.z) * p.Scale.z}));
+		}
+		std::vector<const Block*> near;
+		const Vec3 around{40, 40, 40};
+		for (const Block& b : city.Blocks)
+		{
+			const Vec3 d = b.Box.Origin - p.At.Origin;
+			const double far = Length(b.Half) + 140.0;
+			if (b.When == Moment::Before || Dot(d, d) > far * far)
+			{
+				continue;
+			}
+			near.push_back(&b);
+			if (p.At.Z.z < 0.95 || b.Box.Z.z < 0.95)
+			{
+				continue; // the fallen tower is measured in its own frame by the layout
+			}
+			Extent box;
+			for (int c = 0; c < 8; ++c)
+			{
+				box.Take(b.Box.ToWorld({c & 1 ? b.Half.x : -b.Half.x, c & 2 ? b.Half.y : -b.Half.y, c & 4 ? b.Half.z : -b.Half.z}));
+			}
+			blocked += overlap(world.Low, world.High, box.Low, box.High) ? 1 : 0;
+		}
+		const auto wallAt = [&](const Vec3& at)
+		{
+			return std::any_of(near.begin(), near.end(), [&](const Block* b)
+			{
+				const Vec3 q = b->Box.ToLocal(at);
+				return (b->Material == Surface::Drywall || b->Material == Surface::DarkConcrete) && std::fabs(q.x) < b->Half.x + 0.05 && std::fabs(q.y) < b->Half.y + 0.05 && std::fabs(q.z) < b->Half.z + 0.05;
+			});
+		};
+		int held = 0, clear = 0;
+		const double off = p.Kind == PropKind::WallSwitch ? 7.0 : 23.0;
+		for (int c = 0; c < 4; ++c)
+		{
+			const double x = (c & 1 ? e.High.x : e.Low.x) * p.Scale.x, z = (c & 2 ? e.High.z : e.Low.z) * p.Scale.z;
+			held += wallAt(p.At.ToWorld({x, -1.0, z})) ? 1 : 0;
+			clear += wallAt(p.At.ToWorld({x + (c & 1 ? off : -off), -5.5, z * 0.9})) ? 1 : 0;
+		}
+		loose += held < 2 ? 1 : 0; // what fell leans on the wall with its upper edge
+		edges += clear < 4 ? 1 : 0;
+		deep += e.High.y - std::min(e.Low.y, 0.0) > (p.Kind == PropKind::WallSwitch ? 1.0 : 6.0) ? 1 : 0;
+		for (const Hung& other : all)
+		{
+			crossed += overlap(world.Low, world.High, other.Low, other.High) ? 1 : 0;
+		}
+		all.push_back({&p, world.Low, world.High});
+	}
+	std::printf("  %zu things on walls: %d loose, %d at an edge, %d too deep, %d behind something, %d over each other\n", all.size(), loose, edges, deep, blocked, crossed);
+	EXPECT(all.size() > 1000);
+	EXPECT(loose == 0);
+	EXPECT(edges == 0);
+	EXPECT(deep == 0);
+	EXPECT(blocked == 0);
+	EXPECT(crossed == 0);
+}
+
 /** What the graphics card gets at the worst spot, before it leaves out what is behind the player. */
 void TestLoad(const CityLayout& city)
 {
@@ -247,6 +330,62 @@ void TestLoad(const CityLayout& city)
 	EXPECT(worst < 900000);
 	EXPECT(batches < 260);
 }
+/** The box that a model fills, as Assets/manifest/props.json says. */
+bool ManifestBox(const std::string& text, const std::string& asset, Extent& box)
+{
+	const size_t entry = text.find("\"" + asset + "\"");
+	size_t at = entry == std::string::npos ? entry : text.find("\"box_cm\"", entry);
+	double value[6];
+	for (double& v : value)
+	{
+		at = at == std::string::npos ? at : text.find_first_of("-0123456789", at);
+		if (at == std::string::npos)
+		{
+			return false;
+		}
+		size_t used = 0;
+		v = std::stod(text.substr(at, 24), &used);
+		at += used;
+	}
+	box.Take({value[0], value[1], value[2]});
+	box.Take({value[3], value[4], value[5]});
+	return true;
+}
+
+/** Real furniture stands where the generated stands: what is put on it, and what stops people, was made for that. */
+void TestRealModels()
+{
+	std::ifstream file(std::filesystem::path(__FILE__).parent_path() / "../Assets/manifest/props.json");
+	const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	for (int index = 0; index < PropRigCount; ++index)
+	{
+		const PropRig& rig = GetPropRig(index);
+		Extent real, drawn, made;
+		const bool listed = ManifestBox(text, rig.Asset, real);
+		EXPECT(listed);
+		EXPECT(FindPropRig(rig.Kind, rig.Only) == index);
+		if (!listed)
+		{
+			continue;
+		}
+		const double turn = rig.HalfTurn ? -1 : 1;
+		for (const Vec3& p : {real.Low, real.High})
+		{
+			drawn.Take(Vec3{p.x * rig.Scale.x * turn, p.y * rig.Scale.y * turn, p.z * rig.Scale.z} + rig.Offset);
+		}
+		CheckMesh(MakePropModel(rig.Kind, true), made);
+		const Vec3 low = drawn.Low - made.Low, high = drawn.High - made.High;
+		// Leaves, chair legs and an open drawer may differ more than a top on which things stand.
+		const bool near = std::abs(low.x) < 7 && std::abs(high.x) < 7.5 && std::abs(low.y) < 17 && std::abs(high.y) < 7 && std::abs(low.z) < 3 && std::abs(high.z) < 5;
+		EXPECT(near);
+		if (!near)
+		{
+			std::printf("%s: low %.1f %.1f %.1f, high %.1f %.1f %.1f off\n", rig.Asset, low.x, low.y, low.z, high.x, high.y, high.z);
+		}
+	}
+	EXPECT(FindPropRig(PropKind::Cupboard, PropPaint::Wood) == -1);
+	EXPECT(FindPropRig(PropKind::Sedan, PropPaint::CarRed) == -1);
+}
 }
 
 int main()
@@ -255,9 +394,11 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 1090334241120620835ull);
+	EXPECT(Fingerprint(city) == 12319239011898486419ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
+	TestWalls(city);
 	TestLoad(city);
+	TestRealModels();
 	return Report();
 }

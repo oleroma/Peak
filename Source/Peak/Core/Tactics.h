@@ -1,6 +1,11 @@
 // How the crew moves, looks about and works together, and how much light there is on somebody. Pure rules, PeakBot.cpp applies them.
 #pragma once
 
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <queue>
+#include <utility>
 #include <vector>
 
 #include "CityLayout.h"
@@ -156,16 +161,85 @@ struct FlankFacts
 	double WayToGo = 0.0;     // straight, to the other side
 	double PostToEnemy = 1e9; // the way round was planned for an enemy at this place
 	bool MateBusy = false;    // he sees the enemy or was just hit
+	bool EdgeHeld = false;    // a mate keeps his gun on the place where the enemy went out of sight
 	bool SomebodyGoes = false;
 	bool Hurt = false;
 };
+constexpr double IdleSeconds = 6.0; // out of sight for this long while a mate holds the edge, a man is of more use elsewhere
 
 /** To go round while a mate has the enemy's attention. One at a time, or nobody holds the front. */
 inline bool GoesRound(const FlankFacts& f)
 {
 	// Somebody who always comes out at one place holds himself there, no mate has to do it.
 	const bool stale = f.Looks >= StaleLooks;
-	return (f.MateBusy || stale) && !f.SomebodyGoes && !f.Hurt && f.SinceSeen > (stale ? 0.4 : 1.2) && f.SinceNews < 12.0 && f.WayToGo > 250.0 && f.PostToEnemy < 2200.0;
+	const bool idle = f.EdgeHeld && f.SinceSeen > IdleSeconds;
+	return (f.MateBusy || stale || idle) && !f.SomebodyGoes && !f.Hurt && f.SinceSeen > (stale ? 0.4 : 1.2) && f.SinceNews < 12.0 && f.WayToGo > 250.0 && f.PostToEnemy < 2200.0;
+}
+
+/**
+ * A way to the side or the back of an enemy who looks along the front, a level direction of length 1. It keeps out of his
+ * sight as well as a map can tell: never nearer to him in front than the start is. Empty when there is none worth walking.
+ */
+inline std::vector<int> WayRound(const std::vector<NavNode>& nodes, int from, const Vec3& enemy, const Vec3& front)
+{
+	constexpr double Longest = 4500.0, Nearest = 220.0, Reach = 900.0;
+	std::vector<int> path;
+	if (from < 0 || from >= static_cast<int>(nodes.size()))
+	{
+		return path;
+	}
+	const auto place = [&](int i) -> const Vec3& { return nodes[static_cast<size_t>(i)].Position; };
+	const auto ahead = [&](const Vec3& p, double& distance) // 1 right in front of him, -1 at his back
+	{
+		const Vec3 way{p.x - enemy.x, p.y - enemy.y, 0.0};
+		distance = Length(way);
+		return distance > 1.0 ? Dot(way, front) / distance : 1.0;
+	};
+	double begin = 0.0;
+	ahead(place(from), begin);
+	std::vector<double> cost(nodes.size(), 1e30);
+	std::vector<int> previous(nodes.size(), -1);
+	using Entry = std::pair<double, int>;
+	std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> open;
+	cost[static_cast<size_t>(from)] = 0.0;
+	open.push({0.0, from});
+	while (!open.empty())
+	{
+		const auto [length, node] = open.top();
+		open.pop();
+		if (length > cost[static_cast<size_t>(node)])
+		{
+			continue;
+		}
+		double distance = 0.0;
+		const double facing = ahead(place(node), distance);
+		if (node != from && facing < 0.1 && distance < Reach && std::fabs(place(node).z - enemy.z) < 120.0)
+		{
+			for (int i = node; i >= 0; i = previous[static_cast<size_t>(i)])
+			{
+				path.push_back(i);
+			}
+			std::reverse(path.begin(), path.end());
+			return path;
+		}
+		for (const int next : nodes[static_cast<size_t>(node)].Links)
+		{
+			double there = 0.0;
+			const double inView = ahead(place(next), there);
+			const double total = length + Length(place(next) - place(node));
+			if (total > Longest || (std::fabs(place(next).z - enemy.z) < 200.0 && (there < Nearest || (inView > 0.5 && there < begin * 0.85))))
+			{
+				continue;
+			}
+			if (total < cost[static_cast<size_t>(next)])
+			{
+				cost[static_cast<size_t>(next)] = total;
+				previous[static_cast<size_t>(next)] = node;
+				open.push({total, next});
+			}
+		}
+	}
+	return path;
 }
 
 /** Fire that keeps a head down while a mate moves. It goes over the place, not into it: somebody who stays there or peeks shortly is not hit by chance. */

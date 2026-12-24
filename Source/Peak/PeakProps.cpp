@@ -1,10 +1,12 @@
 #include "PeakProps.h"
 
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Core/PropRig.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "MeshDescription.h"
+#include "PeakAssets.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "StaticMeshAttributes.h"
@@ -168,6 +170,12 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 	return Material;
 }
 
+int32 APeakProps::RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint)
+{
+	const int32 Rig = PeakCore::FindPropRig(Kind, Paint);
+	return Rig >= 0 && PeakAssets::Mesh(UTF8_TO_TCHAR(PeakCore::GetPropRig(Rig).Asset)) ? Rig : INDEX_NONE;
+}
+
 bool APeakProps::Build(const PeakCore::CityLayout& City)
 {
 	using namespace PeakCore;
@@ -186,7 +194,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 	// A model that cannot be built would leave a hole where something solid stands. Then all of the city stays boxes.
 	for (const PropPlace& Place : City.Props)
 	{
-		if (!ModelOf(Place.Kind))
+		if (RealOf(Place.Kind, Place.Paint) == INDEX_NONE && !ModelOf(Place.Kind))
 		{
 			return false;
 		}
@@ -200,16 +208,20 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			GlassSets.Add(B.Prop);
 		}
 	}
-	TMap<int32, int32> BatchOf; // kind, colour and moment
+	constexpr int32 PaintCount = static_cast<int32>(PropPaint::Count);
+	TMap<int32, int32> BatchOf; // kind, colour or real model, and moment
 	TArray<TArray<FTransform>> Places;
 	TArray<bool> Changes;
 	TArray<PropKind> Kinds;
 	TArray<int32> Paints;
+	TArray<int32> Reals; // the line of PropRig.h, INDEX_NONE for a generated model
 	for (const PropPlace& Place : City.Props)
 	{
-		const bool bPainted = Finishes[static_cast<int32>(Place.Kind)].Contains(static_cast<int32>(PropFinish::Paint));
+		const int32 Real = RealOf(Place.Kind, Place.Paint);
+		const bool bPainted = Real == INDEX_NONE && Finishes[static_cast<int32>(Place.Kind)].Contains(static_cast<int32>(PropFinish::Paint));
 		const int32 Paint = bPainted ? static_cast<int32>(Place.Paint) : 0;
-		const int32 Key = (static_cast<int32>(Place.Kind) * static_cast<int32>(PropPaint::Count) + Paint) * static_cast<int32>(Moment::Count) + static_cast<int32>(Place.When);
+		const int32 Dress = Real == INDEX_NONE ? Paint : PaintCount + Real;
+		const int32 Key = (static_cast<int32>(Place.Kind) * (PaintCount + PropRigCount) + Dress) * static_cast<int32>(Moment::Count) + static_cast<int32>(Place.When);
 		int32& Batch = BatchOf.FindOrAdd(Key, INDEX_NONE);
 		if (Batch == INDEX_NONE)
 		{
@@ -217,10 +229,17 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			Changes.Add(false);
 			Kinds.Add(Place.Kind);
 			Paints.Add(Paint);
+			Reals.Add(Real);
 			Moments.Add(Place.When);
 		}
 		FTransform Transform = Peak::ToUnreal(Place.At);
 		Transform.SetScale3D(Peak::ToUnreal(Place.Scale));
+		if (Real != INDEX_NONE)
+		{
+			const PropRig& Rig = GetPropRig(Real);
+			const FRotator Turn(0.0, Rig.HalfTurn ? 180.0 : 0.0, 0.0);
+			Transform = FTransform(Turn, Peak::ToUnreal(Rig.Offset), Peak::ToUnreal(Rig.Scale)) * Transform;
+		}
 		const int32 Instance = Places[Batch].Add(Transform);
 		if (Place.Set >= 0 && GlassSets.Contains(Place.Set))
 		{
@@ -236,14 +255,15 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		UHierarchicalInstancedStaticMeshComponent* Mesh = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
 		Mesh->SetupAttachment(RootComponent);
 		Mesh->SetMobility(Changes[Batch] ? EComponentMobility::Movable : EComponentMobility::Static);
-		Mesh->SetStaticMesh(Models[static_cast<int32>(Kind)]);
+		const bool bReal = Reals[Batch] != INDEX_NONE;
+		Mesh->SetStaticMesh(bReal ? PeakAssets::Mesh(UTF8_TO_TCHAR(GetPropRig(Reals[Batch]).Asset)) : Models[static_cast<int32>(Kind)].Get());
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Mesh->SetCanEverAffectNavigation(false);
 		Mesh->SetCastShadow(PropShadow(Kind));
 		const int32 Sight = static_cast<int32>(PropSight(Kind) * Reach);
 		Mesh->SetCullDistances(Sight * 9 / 10, Sight);
 		const TArray<int32>& Slots = Finishes[static_cast<int32>(Kind)];
-		for (int32 Slot = 0; Slot < Slots.Num(); ++Slot)
+		for (int32 Slot = 0; !bReal && Slot < Slots.Num(); ++Slot) // a real model brings its own materials
 		{
 			Mesh->SetMaterial(Slot, Slots[Slot] == static_cast<int32>(PropFinish::Paint) ? PaintMaterials[Paints[Batch]] : FinishMaterials[Slots[Slot]]);
 		}

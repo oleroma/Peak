@@ -1,0 +1,122 @@
+#include "PeakPerson.h"
+
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "GameFramework/Actor.h"
+#include "PeakAssets.h"
+#include "PeakTypes.h"
+#include "ReferenceSkeleton.h"
+
+using namespace PeakCore;
+
+DEFINE_LOG_CATEGORY_STATIC(LogPeakPerson, Log, All);
+
+namespace PeakPersonDetail
+{
+FMatrix ToMatrix(const PersonBone& Bone)
+{
+	// Only limbs are stretched, and only along themselves.
+	return FMatrix(Peak::ToUnreal(Bone.At.X), Peak::ToUnreal(Bone.At.Y), Peak::ToUnreal(Bone.At.Z) * Bone.Stretch, Peak::ToUnreal(Bone.At.Origin));
+}
+
+const TCHAR* IdOf(Attire Outfit)
+{
+	switch (Outfit)
+	{
+	case Attire::Player: return TEXT("People/PlayerArms");
+	case Attire::Crew: return TEXT("People/Crew");
+	case Attire::GuestLongHair: return TEXT("People/GuestWoman");
+	default: return TEXT("People/GuestMan");
+	}
+}
+}
+
+UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces)
+{
+	USkeletalMesh* Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit));
+	if (!Mesh)
+	{
+		return nullptr;
+	}
+	UPeakPerson* Person = NewObject<UPeakPerson>(&Owner);
+	Person->SetupAttachment(Owner.GetRootComponent());
+	Person->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Person->SetGenerateOverlapEvents(false);
+	Person->SetCanEverAffectNavigation(false);
+	Person->SetSkinnedAssetAndUpdate(Mesh);
+	if (!Person->FindBones())
+	{
+		UE_LOG(LogPeakPerson, Warning, TEXT("%s does not have the bones of PersonRig.h, the generated shapes are drawn instead"), *Mesh->GetName());
+		Person->DestroyComponent();
+		return nullptr;
+	}
+	Person->SetBoundsScale(2.0f); // the bounds are those of somebody standing, and people also lie down
+	Person->RegisterComponent();
+	for (int32 Index = 0; Index < Pieces.Num(); ++Index)
+	{
+		// The player's model has no head and trunk, because the camera is in there. Their shadow still needs them.
+		const BodyPiece Piece = static_cast<BodyPiece>(Index);
+		if (Outfit != Attire::Player || (Piece != BodyPiece::Head && Piece != BodyPiece::Torso))
+		{
+			Pieces[Index]->SetCastHiddenShadow(false);
+			Pieces[Index]->SetVisibility(false);
+		}
+	}
+	return Person;
+}
+
+bool UPeakPerson::FindBones()
+{
+	const FReferenceSkeleton& Skeleton = GetSkinnedAsset()->GetRefSkeleton();
+	const TArray<FTransform>& Rest = Skeleton.GetRefBonePose();
+	TArray<FTransform> InMesh;
+	int32 Found = 0;
+	for (int32 Index = 0; Index < Skeleton.GetNum(); ++Index)
+	{
+		FBone Bone;
+		Bone.Parent = Skeleton.GetParentIndex(Index);
+		Bone.Local = Rest[Index];
+		InMesh.Add(Bone.Parent == INDEX_NONE ? Rest[Index] : Rest[Index] * InMesh[Bone.Parent]);
+		for (int32 Ours = 0; Ours < PersonBones::Count; ++Ours)
+		{
+			if (Skeleton.GetBoneName(Index) == FName(PersonBones::Name(Ours)))
+			{
+				Bone.Ours = Ours;
+				Bone.FromBind = InMesh[Index].ToMatrixWithScale() * PeakPersonDetail::ToMatrix({PersonData::Bind()[Ours], 1.0}).Inverse();
+				++Found;
+			}
+		}
+		Bones.Add(Bone);
+	}
+	Placed.SetNum(Bones.Num());
+	return Found == PersonBones::Count;
+}
+
+void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, const GunHold& Hold, LeftGrip Grip, double DeltaSeconds, bool bArms)
+{
+	LeftHand.Step(Grip, DeltaSeconds);
+	SetWorldTransform(Frame);
+	if (BoneSpaceTransforms.Num() != Bones.Num())
+	{
+		return; // not registered yet
+	}
+	const PersonPose Person = PosePerson(Places, Hold, LeftHand);
+	for (int32 Index = 0; Index < Bones.Num(); ++Index)
+	{
+		const FBone& Bone = Bones[Index];
+		const FTransform Parent = Bone.Parent == INDEX_NONE ? FTransform::Identity : Placed[Bone.Parent];
+		if (Bone.Ours == INDEX_NONE)
+		{
+			Placed[Index] = Bone.Local * Parent;
+			BoneSpaceTransforms[Index] = Bone.Local;
+			continue;
+		}
+		Placed[Index] = FTransform(Bone.FromBind * PeakPersonDetail::ToMatrix(Person[Bone.Ours]));
+		if (!bArms && PersonBones::OfArm(Bone.Ours))
+		{
+			Placed[Index].SetScale3D(FVector(0.001));
+		}
+		BoneSpaceTransforms[Index] = Placed[Index].GetRelativeTransform(Parent);
+	}
+	RefreshBoneTransforms();
+}

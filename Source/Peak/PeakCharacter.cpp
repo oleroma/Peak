@@ -8,9 +8,11 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "PeakAssets.h"
 #include "PeakBallistics.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
+#include "PeakPerson.h"
 #include "PeakShapes.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
@@ -119,7 +121,7 @@ void APeakCharacter::BeginPlay()
 	Super::BeginPlay();
 	Wears = Team == 0 ? Attire::Player : Team == 1 ? Attire::Crew : FMath::RandBool() ? Attire::GuestLongHair : Attire::Guest;
 	LookIndex = FMath::RandRange(0, PeakShapes::LooksOf(Wears) - 1);
-	const BodyLook& Person = LookOf(LookIndex);
+	const BodyLook& Looked = LookOf(LookIndex);
 	const auto ColorOf = [](const Vec3& Color) { return FLinearColor(static_cast<float>(Color.x), static_cast<float>(Color.y), static_cast<float>(Color.z)); };
 	// In the order of BodySlot: first what the crew wears, then what everybody else shows.
 	struct FLook { FLinearColor Color; float Roughness; };
@@ -130,11 +132,11 @@ void APeakCharacter::BeginPlay()
 		Looks.Add({FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)), static_cast<float>(Look.Roughness)});
 	}
 	static_assert(static_cast<int32>(GearFinish::Count) == static_cast<int32>(BodySlot::Skin), "the gear's finishes come first");
-	Looks.Add({ColorOf(Person.Skin), 0.6f});
-	Looks.Add({ColorOf(Person.Hair), 0.7f});
+	Looks.Add({ColorOf(Looked.Skin), 0.6f});
+	Looks.Add({ColorOf(Looked.Hair), 0.7f});
 	Looks.Add({FLinearColor(0.6f, 0.58f, 0.54f), 0.3f});     // eyes
-	Looks.Add({Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : ColorOf(Person.Shirt), 0.85f});
-	Looks.Add({ColorOf(Person.Trousers), 0.85f});
+	Looks.Add({Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : ColorOf(Looked.Shirt), 0.85f});
+	Looks.Add({ColorOf(Looked.Trousers), 0.85f});
 	Looks.Add({FLinearColor(0.03f, 0.02f, 0.015f), 0.45f});  // shoes
 	for (int32 Index = 0; Index < Looks.Num(); ++Index)
 	{
@@ -227,9 +229,12 @@ void APeakCharacter::BuildBodyShapes()
 		Part->bCastHiddenShadow = true;
 		BodyModels.Add(Part);
 	}
+	Person = UPeakPerson::Wear(*this, Wears, BodyModels);
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
 	WeaponShape = AddModel(WeaponRoot, nullptr);
-	for (int32 Index = 0; Team == 0 && Index < GunPartCount; ++Index)
+	// The player's gun always comes in parts, everybody's does when it is a real model.
+	const bool bParts = Team == 0 || PeakAssets::HasGun(WeaponId::M4A1);
+	for (int32 Index = 0; bParts && Index < GunPartCount; ++Index)
 	{
 		GunParts.Add(AddModel(WeaponRoot, nullptr));
 	}
@@ -281,7 +286,7 @@ void APeakCharacter::BuildWeaponMesh()
 {
 	if (WeaponShape)
 	{
-		// The player's own gun comes in parts that move, everybody else's in one piece.
+		// The player's own gun comes in parts that move, everybody else's generated one in one piece.
 		const auto Wear = [this](UStaticMeshComponent* Part, const FPeakShape* Shape)
 		{
 			if (Shape && GunFinish)
@@ -297,7 +302,15 @@ void APeakCharacter::BuildWeaponMesh()
 		for (int32 Index = 0; Index < GunParts.Num(); ++Index)
 		{
 			const GunPart Part = static_cast<GunPart>(Index);
-			Wear(GunParts[Index], GunHasPart(ShownGun, Part) ? PeakShapes::WeaponPart(ShownGun, Part, GunFinish != nullptr) : nullptr);
+			GunParts[Index]->EmptyOverrideMaterials(); // a real model brings its own
+			if (PeakAssets::HasGun(ShownGun) && !KeepsGenerated(ShownGun, Part))
+			{
+				GunParts[Index]->SetStaticMesh(PeakAssets::GunPart(ShownGun, Part));
+			}
+			else
+			{
+				Wear(GunParts[Index], GunHasPart(ShownGun, Part) ? PeakShapes::WeaponPart(ShownGun, Part, GunFinish != nullptr) : nullptr);
+			}
 			GunParts[Index]->SetVisibility(IsArmed() && GunHasPart(ShownGun, Part));
 		}
 		if (GunParts.Num() == 0)
@@ -1044,6 +1057,10 @@ void APeakCharacter::UpdateBodyMeshes()
 			const BodyPlacement& Place = Places.Pieces[Index];
 			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
 			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, 1.0, Place.Length)));
+		}
+		if (Person)
+		{
+			Person->Follow(Frame, Places, Grip, Gunwork.Grip, GetWorld()->GetDeltaSeconds(), IsArmed() || Team != 0);
 		}
 		return;
 	}

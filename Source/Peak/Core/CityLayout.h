@@ -19,6 +19,7 @@
 
 #include <cstdint>
 #include <queue>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -299,6 +300,7 @@ public:
 		DressSmallThings();
 		DressBuilding();
 		LayFloors();
+		DressWalls();
 	}
 
 	/** Shortest walking route between two nodes, both included. Empty when there is none. */
@@ -1087,6 +1089,575 @@ private:
 				// Plaster hides the slab above. It ends above the lamps, whose tops are 1 cm below the slab, and between the rails of a hung ceiling.
 				keepOff(above, storey + 1, false);
 				Lay(g, StoreyHeight - SlabThickness - Thick, StoreyHeight - SlabThickness, above);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- what hangs on the walls
+
+	/** What a wall belongs to decides what hangs on it. */
+	enum class WallUse : uint8_t { Flat, WetRoom, Hall, HotelRoom, HotelCorridor, Restaurant, Office, Lobby, Service, Shaft, Ruin };
+
+	static WallUse WallUseAt(Region where, int k, double x, double y, bool home)
+	{
+		const auto within = [x, y](double x0, double y0, double x1, double y1) { return x > x0 && x < x1 && y > y0 && y < y1; };
+		if (x > -HalfWidth && y > -HalfWidth && x < HalfWidth && y < HalfWidth && IsStair(static_cast<int>((x + HalfWidth) / Tile), static_cast<int>((y + HalfWidth) / Tile)))
+		{
+			return WallUse::Shaft;
+		}
+		if (where == Region::Birch)
+		{
+			switch (k)
+			{
+			case 29: return within(-HalfWidth, -316, 876, -84) || y > 400 ? WallUse::Hall : WallUse::Flat;
+			case 28: case 27: case 26: return WallUse::Office;
+			case 24: return within(-HalfWidth, -400, HalfWidth, -190) || y < -400 || y > 400 ? WallUse::HotelCorridor : WallUse::HotelRoom;
+			case 22: return within(250, -700, HalfWidth, -200) ? WallUse::WetRoom : within(0, -800, 250, 400) || y > 400 || (x < -400 && y < -400) ? WallUse::Hall : WallUse::Flat;
+			case 20: return within(330, -520, 850, -40) ? WallUse::Service : WallUse::Restaurant;
+			case 13: return y > 400 && x < 400 ? WallUse::Office : WallUse::Service;
+			case 15: case 16: case 17: case 18: case 19: return WallUse::Ruin;
+			default: break;
+			}
+		}
+		if (where == Region::Alder && k == 0)
+		{
+			return y < -400 && x > 0 ? WallUse::Service : WallUse::Lobby;
+		}
+		if (where == Region::Alder && k == 2)
+		{
+			return WallUse::Service;
+		}
+		return home ? WallUse::Flat : WallUse::Office;
+	}
+
+	/** One side of a wall from end to end, seen from the room, with everything that already covers a part of it. */
+	struct WallFace
+	{
+		struct Patch { double U0, U1, Z0, Z1, Room = 0.0; }; // Room is what is kept clear on both sides of it
+
+		Frame Floor; // of the storey
+		bool AlongY = false;
+		double Face = 0.0, Out = 1.0; // where the surface lies, and which way the room is
+		std::vector<std::array<double, 2>> Solid, Doors;
+		std::vector<Patch> Taken;
+
+		static constexpr double Edge = 25.0; // guns rest on edges, so nothing hangs there
+
+		/** x to the right for whoever looks at it, y into the room. */
+		Frame At(double u, double z) const
+		{
+			const Vec3 out = AlongY ? Vec3{Out, 0, 0} : Vec3{0, Out, 0};
+			return {Floor.ToWorld(AlongY ? Vec3{Face, u, z} : Vec3{u, Face, z}), Floor.X * (AlongY ? 0.0 : Out) + Floor.Y * (AlongY ? -Out : 0.0), Floor.X * out.x + Floor.Y * out.y, Floor.Z};
+		}
+		double Right() const { return AlongY ? -Out : Out; }
+		bool Free(double u0, double u1, double z0, double z1, double edge = Edge) const
+		{
+			bool solid = false;
+			for (const auto& s : Solid)
+			{
+				solid = solid || (u0 >= s[0] + edge && u1 <= s[1] - edge);
+			}
+			for (const Patch& t : Taken)
+			{
+				const double room = std::min(t.Room, edge);
+				solid = solid && (u1 <= t.U0 - room || u0 >= t.U1 + room || z1 <= t.Z0 || z0 >= t.Z1);
+			}
+			return solid;
+		}
+		void Take(double u0, double u1, double z0, double z1) { Taken.push_back({u0 - 5, u1 + 5, z0 - 5, z1 + 5}); }
+		/** The stretches where nothing is in the way between two heights. */
+		std::vector<std::array<double, 2>> Stretches(double z0, double z1, double least) const
+		{
+			std::vector<std::array<double, 2>> out;
+			for (const auto& s : Solid)
+			{
+				double from = s[0] + Edge;
+				std::vector<std::array<double, 2>> cuts;
+				for (const Patch& t : Taken)
+				{
+					if (z1 > t.Z0 && z0 < t.Z1)
+					{
+						cuts.push_back({t.U0 - t.Room, t.U1 + t.Room});
+					}
+				}
+				std::sort(cuts.begin(), cuts.end());
+				cuts.push_back({s[1] - Edge, 1e9});
+				for (const auto& cut : cuts)
+				{
+					const double to = std::min(cut[0], s[1] - Edge);
+					if (to - from >= least)
+					{
+						out.push_back({from, to});
+					}
+					from = std::max(from, cut[1]);
+				}
+			}
+			return out;
+		}
+	};
+
+	/** Every full wall of the storeys with both its sides. Walls in one line are one, or something would hang across a joint. */
+	std::vector<WallFace> FindWalls(Region where, int k) const
+	{
+		constexpr double Top = StoreyHeight - SlabThickness, Thin = 6.0;
+		constexpr double Reach = 14.0; // whatever stands this close hides the wall
+		struct Near { Vec3 Low, High; };
+		struct Line { bool AlongY; double Middle; std::vector<std::array<double, 2>> Solid, Doors; };
+		std::vector<Near> near;
+		std::vector<Line> lines;
+		const Frame g = FloorOf(where, k);
+		for (const Block& b : Blocks)
+		{
+			const Vec3 middle = g.ToLocal(b.Box.Origin);
+			if (b.When == Moment::Before || std::fabs(middle.x) > HalfWidth + 300 || std::fabs(middle.y) > HalfWidth + 300 || std::fabs(middle.z - Top * 0.5) > 400)
+			{
+				continue;
+			}
+			const auto reach = [&b](const Vec3& way) { return std::fabs(Dot(b.Box.X, way)) * b.Half.x + std::fabs(Dot(b.Box.Y, way)) * b.Half.y + std::fabs(Dot(b.Box.Z, way)) * b.Half.z; };
+			const Vec3 half{reach(g.X), reach(g.Y), reach(g.Z)}, low = middle - half, high = middle + half;
+			if (high.z < 2.0 || low.z > Top - 1.0)
+			{
+				continue;
+			}
+			near.push_back({low, high});
+			const bool alongY = half.y > half.x;
+			const double thin = alongY ? half.x : half.y;
+			if ((b.Material != Surface::Drywall && b.Material != Surface::DarkConcrete) || std::fabs(thin - Thin) > 0.05 || std::fabs(high.z - Top) > 0.5)
+			{
+				continue;
+			}
+			const bool full = low.z < 0.5;
+			if (!full && std::fabs(low.z - 215) > 1.0)
+			{
+				continue;
+			}
+			const double line = alongY ? middle.x : middle.y;
+			auto found = std::find_if(lines.begin(), lines.end(), [&](const Line& l) { return l.AlongY == alongY && std::fabs(l.Middle - line) < 0.05; });
+			if (found == lines.end())
+			{
+				lines.push_back({alongY, line, {}, {}});
+				found = lines.end() - 1;
+			}
+			(full ? found->Solid : found->Doors).push_back(alongY ? std::array<double, 2>{low.y, high.y} : std::array<double, 2>{low.x, high.x});
+		}
+		std::vector<WallFace> faces;
+		for (Line& line : lines)
+		{
+			std::sort(line.Solid.begin(), line.Solid.end());
+			std::vector<std::array<double, 2>> solid;
+			for (const auto& s : line.Solid)
+			{
+				if (!solid.empty() && s[0] < solid.back()[1] + 0.5)
+				{
+					solid.back()[1] = std::max(solid.back()[1], s[1]);
+				}
+				else
+				{
+					solid.push_back(s);
+				}
+			}
+			for (const double out : {-1.0, 1.0})
+			{
+				WallFace face{g, line.AlongY, line.Middle + out * Thin, out, solid, line.Doors, {}};
+				for (const Near& n : near)
+				{
+					const double a = line.AlongY ? n.Low.x : n.Low.y, b = line.AlongY ? n.High.x : n.High.y;
+					if ((out > 0 ? b : -a) <= face.Face * out + 0.05 || (out > 0 ? a : -b) >= face.Face * out + Reach)
+					{
+						continue;
+					}
+					// Beside what reaches the ceiling or frames a door is a corner to lean round as well.
+					const double room = n.High.z - n.Low.z > 200 ? WallFace::Edge : 5.0;
+					face.Taken.push_back({line.AlongY ? n.Low.y : n.Low.x, line.AlongY ? n.High.y : n.High.x, n.Low.z - 4, n.High.z + 4, room});
+				}
+				faces.push_back(std::move(face));
+			}
+		}
+		return faces;
+	}
+
+	/** A number in the seven strokes of AddDigit, but only to look at. Its middle is the frame. */
+	void ShowNumber(const Frame& f, int number, double high, PropPaint paint)
+	{
+		static constexpr int Strokes[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+		const std::string text = std::to_string(number);
+		const double wide = high * 0.5, t = high * 0.13, step = wide + high * 0.34;
+		for (size_t n = 0; n < text.size(); ++n)
+		{
+			const double x = (static_cast<double>(n) - (static_cast<double>(text.size()) - 1.0) * 0.5) * step, w = wide * 0.5, h = high * 0.5;
+			const double bars[7][4] = {{x, h, wide + t, t}, {x + w, h * 0.5, t, h - t}, {x + w, -h * 0.5, t, h - t}, {x, -h, wide + t, t}, {x - w, -h * 0.5, t, h - t}, {x - w, h * 0.5, t, h - t}, {x, 0, wide - t, t}};
+			for (int bit = 0; bit < 7; ++bit)
+			{
+				if (Strokes[text[n] - '0'] >> bit & 1)
+				{
+					Show(-1, PropKind::Plank, Place(f, {bars[bit][0], 0.2, bars[bit][1]}), paint, {bars[bit][2], 0.4, bars[bit][3]});
+				}
+			}
+		}
+	}
+
+	/**
+	 * Plain walls get what people hang on them, so that a doorway is part of a home, a hotel or an office and not a hole in a
+	 * cream surface. All of it is only looked at: it lies flat on the wall, and stays off every edge that somebody can lean
+	 * round. Switches are the exception, they belong beside doors and are thinner than the door frame.
+	 */
+	void DressWalls()
+	{
+		for (const Region where : {Region::Alder, Region::Birch})
+		{
+			const std::vector<Storey>& plan = Plans[static_cast<int>(where)];
+			for (int k = 0; k < static_cast<int>(plan.size()); ++k)
+			{
+				for (WallFace& face : FindWalls(where, k))
+				{
+					DressWall(face, where, k, plan[static_cast<size_t>(k)]);
+				}
+			}
+		}
+		// In the fallen tower hardly anything is left on its nail, and what is hangs the way down is now.
+		Stage = Moment::After;
+		for (int k = 5; k < WreckStoreys; k += 1)
+		{
+			for (WallFace& face : FindWalls(Region::Wreck, k))
+			{
+				for (const auto& s : face.Solid)
+				{
+					const double u = (s[0] + s[1]) * 0.5;
+					const Frame at = face.At(u, 160);
+					if (!face.AlongY && Luck(at.Origin, 60) < 0.3 && face.Free(u - 46, u + 46, 120, 200))
+					{
+						const double turn = std::asin(Clamp(at.X.z, -1.0, 1.0));
+						Show(-1, PropKind::Landscape, Crooked(at, -turn), PropPaint::Wood);
+					}
+				}
+			}
+		}
+		Stage = Moment::Always;
+	}
+
+	void DressWall(WallFace& face, Region where, int k, const Storey& s)
+	{
+		// Rooms that were laid out by hand are on the way. Elsewhere a few things have to do.
+		const bool byHand = !CoveringsOf(where, k).empty();
+		const auto useAt = [&](double u)
+		{
+			const double off = face.Face + face.Out * 30.0, x = face.AlongY ? off : u, y = face.AlongY ? u : off;
+			const int i = static_cast<int>(Clamp((x + HalfWidth) / Tile, 0.0, Tiles - 1.0)), j = static_cast<int>(Clamp((y + HalfWidth) / Tile, 0.0, Tiles - 1.0));
+			return std::fabs(x) > HalfWidth || std::fabs(y) > HalfWidth ? WallUse::Ruin : WallUseAt(where, k, x, y, !byHand && s.Home[i][j]);
+		};
+		for (const Fire& fire : Fires)
+		{
+			const Vec3 p = face.Floor.ToLocal(fire.Position);
+			const double off = (face.AlongY ? p.x : p.y) - face.Face, u = face.AlongY ? p.y : p.x;
+			if (std::fabs(off) < 170 && p.z > -50 && p.z < 200)
+			{
+				face.Take(u - 150, u + 150, 0, StoreyHeight); // burnt
+			}
+		}
+		const auto luck = [&](double u, int salt) { return Luck(face.At(u, 100).Origin, salt); };
+		const PropPaint frames = luck(0, 70) < 0.45 ? PropPaint::CarBlack : PropPaint::Wood;
+		// Hangs something with its middle at u and z, when all of it fits.
+		const auto hang = [&](PropKind kind, double u, double z, double halfWide, double halfHigh, PropPaint paint, double scale = 1.0, double edge = WallFace::Edge)
+		{
+			halfWide *= scale;
+			halfHigh *= scale;
+			if (!face.Free(u - halfWide, u + halfWide, z - halfHigh, z + halfHigh, edge))
+			{
+				return false;
+			}
+			Frame at = face.At(u, z);
+			const bool framed = kind == PropKind::Landscape || kind == PropKind::Seaside || kind == PropKind::Portrait || kind == PropKind::Abstract;
+			const double chance = luck(u, 71);
+			if (framed && chance < 0.05 && halfHigh < 40 && face.Free(u - halfWide, u + halfWide, 12, halfHigh * 2 + 6))
+			{
+				// It fell, and leans where it landed. Only the nail is missed.
+				const double lean = std::asin(3.4 / (halfHigh * 2.0));
+				at = face.At(u, halfHigh * std::cos(lean) + 0.6);
+				at = {at.Origin + at.Y * 1.75, at.X, at.Y * std::cos(lean) + at.Z * std::sin(lean), at.Z * std::cos(lean) - at.Y * std::sin(lean)};
+				face.Take(u - halfWide, u + halfWide, 0, halfHigh * 2 + 6);
+			}
+			else if (framed && chance < 0.2 && face.Free(u - halfWide - 5, u + halfWide + 5, z - halfHigh - 3, z + halfHigh + 3, edge))
+			{
+				at = Crooked(at, (chance < 0.12 ? -1.0 : 1.0) * (0.035 + 0.5 * std::fabs(chance - 0.12)));
+			}
+			Show(-1, kind, at, paint, {scale, 1, scale});
+			face.Take(u - halfWide, u + halfWide, z - halfHigh, z + halfHigh);
+			return true;
+		};
+		// Nobody buys the same picture twice, or hangs two clocks on one wall.
+		std::array<int, static_cast<size_t>(PropKind::Count)> hung{};
+		PropKind last = PropKind::Count;
+		const auto near = [&](PropKind kind, double u, double z, double halfWide, double halfHigh, PropPaint paint, double scale = 1.0)
+		{
+			if (hung[static_cast<size_t>(kind)] > 0 && (kind == PropKind::WallClock || kind == PropKind::Whiteboard || kind == PropKind::HoseCabinet || kind == PropKind::WallMirror))
+			{
+				return false;
+			}
+			if (kind == PropKind::Abstract && last == kind)
+			{
+				return false;
+			}
+			if (hung[static_cast<size_t>(kind)] % 2 == 1 && (kind == PropKind::Landscape || kind == PropKind::Seaside))
+			{
+				++hung[static_cast<size_t>(kind)];
+				kind = kind == PropKind::Seaside ? PropKind::Landscape : PropKind::Seaside;
+			}
+			for (const double off : {0.0, -25.0, 25.0, -50.0, 50.0, -80.0, 80.0})
+			{
+				if (hang(kind, u + off, z, halfWide, halfHigh, paint, scale))
+				{
+					++hung[static_cast<size_t>(kind)];
+					last = kind;
+					return true;
+				}
+			}
+			return false;
+		};
+
+		// Beside the doors.
+		for (const auto& door : face.Doors)
+		{
+			const double middle = (door[0] + door[1]) * 0.5, side = luck(middle, 72) < 0.5 ? -1.0 : 1.0;
+			const WallUse use = useAt(middle);
+			if (use == WallUse::Ruin || (!byHand && luck(middle, 73) > 0.36))
+			{
+				continue;
+			}
+			for (const double way : {side, -side})
+			{
+				if (hang(PropKind::WallSwitch, middle + way * ((door[1] - door[0]) * 0.5 + 19.0), 105, 4.2, 4.2, PropPaint::White, 1.0, 8.0))
+				{
+					const double beside = middle + way * ((door[1] - door[0]) * 0.5 + 40.0);
+					if ((use == WallUse::Flat || use == WallUse::HotelRoom || use == WallUse::Office) && luck(middle, 74) < (byHand ? 0.4 : 0.12))
+					{
+						hang(PropKind::Thermostat, beside, 148, 4.4, 5.4, PropPaint::White);
+					}
+					break;
+				}
+			}
+			const double plate = middle - side * ((door[1] - door[0]) * 0.5 + 35.0);
+			if (use == WallUse::HotelCorridor)
+			{
+				if (face.Free(plate - 13, plate + 13, 142, 168))
+				{
+					const Frame at = face.At(plate, 160);
+					Show(-1, PropKind::DoorPlate, Place(at, {0, 0, -12}), PropPaint::Steel);
+					ShowNumber(at, k * 100 + 1 + static_cast<int>((middle + HalfWidth) / 300.0), 7, PropPaint::Wood);
+					face.Take(plate - 13, plate + 13, 142, 168);
+				}
+			}
+			else if ((use == WallUse::Office || use == WallUse::Service) && (byHand || luck(middle, 81) < 0.4))
+			{
+				hang(PropKind::DoorPlate, plate, 158, 8, 3.5, PropPaint::Steel);
+			}
+			if (use == WallUse::Flat && where == Region::Birch && luck(middle, 75) < 0.5)
+			{
+				near(PropKind::CoatRack, middle + side * ((door[1] - door[0]) * 0.5 + 78.0), 134, 48, 42, frames);
+			}
+		}
+
+		// Panels first: pictures hang above them.
+		for (const auto& part : face.Stretches(10, 100, 80))
+		{
+			const WallUse use = useAt((part[0] + part[1]) * 0.5);
+			if (use != WallUse::HotelCorridor && use != WallUse::Restaurant && use != WallUse::Lobby)
+			{
+				continue;
+			}
+			const double length = part[1] - part[0];
+			const int count = std::max(static_cast<int>(std::lround(length / 105.0)), 1);
+			for (int n = 0; n < count; ++n)
+			{
+				Show(-1, PropKind::WallPanel, face.At(part[0] + (n + 0.5) * length / count, 10), use == WallUse::HotelCorridor ? PropPaint::White : PropPaint::Wood, {length / count / 100.0, 1, 1});
+			}
+			face.Take(part[0] + 5, part[1] - 5, 10, 96);
+		}
+
+		for (const auto& part : face.Solid)
+		{
+			const double usable = part[1] - part[0] - 2.0 * WallFace::Edge;
+			if (usable < 16)
+			{
+				continue;
+			}
+			const WallUse whole = useAt((part[0] + part[1]) * 0.5);
+			const double spacing = whole == WallUse::Flat ? 215.0 : whole == WallUse::Restaurant || whole == WallUse::HotelRoom ? 230.0 : 270.0;
+			const int bays = std::max(static_cast<int>(std::lround(usable / spacing)), 1);
+			for (int bay = 0; bay < bays; ++bay)
+			{
+				const double wide = usable / bays, u = part[0] + WallFace::Edge + (bay + 0.5) * wide, chance = luck(u, 76), other = luck(u, 77);
+				const WallUse use = useAt(u);
+				const double socket = u + (other < 0.5 ? -0.32 : 0.32) * wide;
+				if (use != WallUse::Ruin && use != WallUse::Shaft && luck(u, 78) < (byHand ? 0.65 : 0.06))
+				{
+					hang(PropKind::WallSocket, socket, 28, 7.8, 4.2, PropPaint::White);
+				}
+				if (luck(u, 79) < (use == WallUse::Ruin ? 0.4 : 0.035) && near(PropKind::WallCrack, u, 190, 44, 62, PropPaint::White, wide < 100 ? 0.6 : 1.0))
+				{
+					continue;
+				}
+				if (!byHand && luck(u, 82) < 0.75)
+				{
+					continue;
+				}
+				const auto gallery = [&]
+				{
+					// One wide picture and photographs of the family beside it, the way they collect over the years.
+					if (wide > 170 && near(luck(u, 83) < 0.5 ? PropKind::Landscape : PropKind::Seaside, u - 22, 160, 35, 25, frames, 1.15))
+					{
+						const double from = face.Taken.back().U1; // beside where it ended up
+						hang(PropKind::Portrait, from + 20, 172, 15, 20, frames, 0.85);
+						hang(PropKind::Portrait, from + 17, 136, 15, 20, frames, 0.62);
+						hang(PropKind::Portrait, from + 48, 158, 15, 20, frames, 1.0);
+						return true;
+					}
+					return false;
+				};
+				switch (use)
+				{
+				case WallUse::Flat:
+					if (byHand ? chance < 0.55 : chance < 0.3)
+					{
+						if (gallery())
+						{
+							break;
+						}
+					}
+					else if (chance < 0.72)
+					{
+						if (near(PropKind::WallMirror, u, 142, 25, 60, frames))
+						{
+							break;
+						}
+					}
+					else if (!byHand && chance > 0.85)
+					{
+						break;
+					}
+					if (wide < 75 || !near(chance < 0.5 ? PropKind::Abstract : other < 0.5 ? PropKind::Landscape : PropKind::Seaside, u, 158, 35, chance < 0.5 ? 50 : 25, frames, chance < 0.5 ? 0.8 : 1.0))
+					{
+						if (near(PropKind::Portrait, u, 160, 15, 20, frames) && wide > 60)
+						{
+							hang(PropKind::Portrait, face.Taken.back().U1 + 14, 154, 15, 20, frames, 0.7);
+						}
+					}
+					break;
+				case WallUse::WetRoom:
+					near(chance < 0.5 ? PropKind::WallMirror : PropKind::WallClock, u, chance < 0.5 ? 145 : 205, chance < 0.5 ? 25 : 16, chance < 0.5 ? 60 : 16, PropPaint::White);
+					break;
+				case WallUse::HotelRoom:
+					if (chance < 0.4 && near(PropKind::WallMirror, u, 142, 25, 60, PropPaint::Wood))
+					{
+						break;
+					}
+					if (!near(PropKind::Abstract, u, 164, 35, 50, PropPaint::Wood, 0.9))
+					{
+						near(PropKind::Seaside, u, 170, 35, 25, PropPaint::Wood);
+					}
+					break;
+				case WallUse::HotelCorridor: case WallUse::Restaurant: case WallUse::Lobby:
+					if (wide > 200 && chance < 0.6 && near(PropKind::Landscape, u, 164, 35, 25, PropPaint::Wood, 1.6))
+					{
+						break;
+					}
+					if (wide < 84 || !near(PropKind::Abstract, u, 164, 35, 50, PropPaint::CarBlack, 1.05))
+					{
+						near(PropKind::Portrait, u, 162, 15, 20, PropPaint::Wood, 1.2);
+					}
+					break;
+				case WallUse::Hall:
+					if (chance < 0.35 && near(PropKind::NoticeBoard, u, 155, 60, 45, PropPaint::Wood, 0.85))
+					{
+						break;
+					}
+					if (chance < 0.6 && near(PropKind::HoseCabinet, u, 125, 35, 40, PropPaint::White))
+					{
+						hang(PropKind::WallSign, face.Taken.back().U0 + 40, 188, 18, 9, PropPaint::CarRed);
+						break;
+					}
+					if (!near(PropKind::Landscape, u, 160, 35, 25, frames, 1.2))
+					{
+						near(PropKind::WallSign, u, 175, 18, 9, PropPaint::CarGreen);
+					}
+					break;
+				case WallUse::Office:
+					if (chance < (byHand ? 0.28 : 0.14) && face.Out > 0 && wide > 190 && near(PropKind::Whiteboard, u, 150, 90, 57, PropPaint::Steel))
+					{
+						break;
+					}
+					if (chance < (byHand ? 0.52 : 0.3) && near(PropKind::NoticeBoard, u, 152, 60, 45, PropPaint::Steel))
+					{
+						if (other < 0.5)
+						{
+							hang(PropKind::WallClock, (face.Taken.back().U0 + face.Taken.back().U1) * 0.5, 226, 16, 16, PropPaint::CarBlack);
+						}
+						break;
+					}
+					if (chance < 0.64 && near(PropKind::HoseCabinet, u, 125, 35, 40, PropPaint::White))
+					{
+						hang(PropKind::WallSign, face.Taken.back().U0 + 40, 188, 18, 9, PropPaint::CarRed);
+						break;
+					}
+					if (chance < 0.72)
+					{
+						near(PropKind::WallClock, u, 214, 16, 16, PropPaint::CarBlack);
+					}
+					else if ((byHand || chance > 0.84) && !near(PropKind::Abstract, u, 158, 35, 50, PropPaint::CarBlack))
+					{
+						near(PropKind::WallSign, u, 175, 18, 9, PropPaint::CarGreen);
+					}
+					break;
+				case WallUse::Service:
+					if (chance < 0.4 && near(PropKind::HoseCabinet, u, 125, 35, 40, PropPaint::White))
+					{
+						hang(PropKind::WallSign, face.Taken.back().U0 + 40, 188, 18, 9, PropPaint::CarRed);
+					}
+					else if (chance < 0.6)
+					{
+						near(PropKind::NoticeBoard, u, 152, 60, 45, PropPaint::Steel, 0.8);
+					}
+					else
+					{
+						near(PropKind::WallSign, u, 175, 18, 9, chance < 0.8 ? PropPaint::CarGreen : PropPaint::Navy, 1.3);
+					}
+					break;
+				case WallUse::Shaft: case WallUse::Ruin:
+					break;
+				}
+			}
+			if (whole == WallUse::Shaft && !face.AlongY)
+			{
+				// The number of the storey, where the flight up begins.
+				for (const double u : {part[0] + 60, part[1] - 60})
+				{
+					if (face.Free(u - 34, u + 34, 120, 172) && !face.Free(u - 34, u + 34, 8, 60))
+					{
+						ShowNumber(face.At(u, 146), k, 38, PropPaint::White);
+						face.Take(u - 34, u + 34, 120, 172);
+						break;
+					}
+				}
+			}
+		}
+
+		// Cables on the wall, where nobody minds: a tray below the ceiling with drops to whatever needs them.
+		for (const auto& part : face.Stretches(262, 280, 120))
+		{
+			const double middle = (part[0] + part[1]) * 0.5, length = part[1] - part[0];
+			if (useAt(middle) != WallUse::Service)
+			{
+				continue;
+			}
+			Show(-1, PropKind::Plank, Place(face.At(middle, 270), {0, 2.5, 0}), PropPaint::Steel, {length, 5, 9});
+			for (int n = 0; n < static_cast<int>(length / 260.0) + 1; ++n)
+			{
+				const double u = part[0] + 30 + luck(part[0] + n * 40.0, 80) * (length - 60);
+				if (face.Free(u - 8, u + 8, 100, 262))
+				{
+					Show(-1, PropKind::Plank, Place(face.At(u, 192), {0, 1.2, 0}), PropPaint::Steel, {3, 2.4, 147});
+					Show(-1, PropKind::Plank, Place(face.At(u, 112), {0, 2.4, 0}), PropPaint::White, {13, 4.8, 17});
+					face.Take(u - 8, u + 8, 100, 262);
+				}
 			}
 		}
 	}
@@ -3709,10 +4280,11 @@ private:
 			if (level)
 			{
 				piece(a, b, 6, 215, Top, s);
-				for (const double jamb : {a, b}) // the frame shows where the opening is
-				{
-					piece(jamb - 5, jamb + 5, 9, 0, 219, Surface::Wood);
-				}
+				// The frame shows where the opening is. It ends where the drawn one does (PropShapes::DoorFrame, 2.5 of 65 inwards),
+				// or guns would rest on air and shots past the edge would hit nothing that can be seen.
+				const double lip = gap.Width * 2.5 / 130.0;
+				piece(a + lip - 10, a + lip, 9, 0, 219, Surface::Wood);
+				piece(b - lip, b - lip + 10, 9, 0, 219, Surface::Wood);
 				piece(a - 5, b + 5, 9, 214, 224, Surface::Wood);
 			}
 			start = b;

@@ -413,22 +413,49 @@ def build_body(material):
         "Roughness": scalar(material, -1200, -100, "Roughness", 0.75),
         "Metallic": scalar(material, -1200, 0, "Metallic", 0.0),
         "Spot": spot,
+        # From Core/SkinSurface.h: how near a fingernail, how near the fold of a joint. Zero on everything but the player's hands.
+        "Mark": node(material, unreal.MaterialExpressionTextureCoordinate, -1200, 640),
     }
+    grain = noise(material, -1200, 720, here, footprint, scale=1.7, levels=2, output_min=0.0, output_max=1.0)
+    facing = node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 820)
     kinds = """
 float cloth = saturate((Roughness - 0.74) * 12.0) * (1.0 - Metallic);
 float skin = step(0.5, Roughness) * step(Roughness, 0.66) * step(0.25, Color.r) * step(Color.b * 1.7, Color.r) * (1.0 - Metallic);
+float nail = skin * smoothstep(0.46, 0.54, Mark.x);
+float cuticle = skin * smoothstep(0.30, 0.46, Mark.x) * (1.0 - nail);
+float fold = skin * saturate(Mark.y) * (1.0 - nail);
 """
-    paint = custom(material, -700, -200, kinds + """
+    # Folds run around the finger in a few uneven lines.
+    lines = "float crease = fold * pow(saturate(0.5 + 0.5 * sin(Mark.y * 17.0 + Spot * 9.0)), 5.0) * saturate(1.6 - Pixel * 7.0);\n"
+    paint = custom(material, -700, -200, kinds + lines + """
 float side = 1.0 - saturate(dot(Facing, Eye));
 float weave = sin(Here.x * 23.0 + Here.y * 23.0) * sin(Here.z * 27.0) * saturate(1.0 - Pixel * 5.0);
 float3 tone = Color * lerp(0.86, 1.14, Spot);
 // Blood shows through where skin is thin and where light grazes it.
 tone *= lerp(float3(1.0, 1.0, 1.0), float3(1.12, 0.9, 0.86), skin * saturate(side * side * 0.8 + (Spot - 0.5)));
+tone *= lerp(float3(1.0, 1.0, 1.0), float3(1.0, 0.78, 0.74), 0.55 * fold);
+tone *= 1.0 - 0.42 * crease - 0.35 * cuticle;
+tone *= lerp(1.0, lerp(0.86, 1.10, Grain), skin * saturate(1.5 - Pixel * 5.0));
+tone = lerp(tone, tone * float3(1.12, 1.10, 1.12) + 0.015, nail);
 // Loose fibres catch the light along the outline.
 return tone * (1.0 + cloth * (0.22 * weave + 0.9 * side * side * side));
 """, FLOAT3, **inputs, Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 340),
-                   Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 420), Here=here, Pixel=footprint)
+                   Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 420), Here=here, Pixel=footprint, Grain=grain)
     LIB.connect_material_property(paint, "", PROP.MP_BASE_COLOR)
+    # Pores, folds and threads as real relief. The slope comes from the neighbouring pixels, so it needs no texture.
+    relief = custom(material, -700, 860, kinds + lines + """
+float close = saturate(1.5 - Pixel * 6.0);
+float weave = sin(Here.x * 23.0 + Here.y * 23.0) * sin(Here.z * 27.0) * saturate(1.0 - Pixel * 5.0);
+float height = close * (skin * (1.0 - nail) * 0.045 * Grain + cloth * (0.012 * weave + 0.05 * Grain)) - 0.05 * crease - 0.05 * cuticle;
+float3 place = Parameters.WorldPosition_CamRelative;
+float3 dx = ddx(place), dy = ddy(place);
+float3 a = cross(dy, Facing), b = cross(Facing, dx);
+float area = dot(dx, a);
+float3 slope = sign(area) * (ddx(height) * a + ddy(height) * b);
+return normalize(max(abs(area), 1.0e-9) * Facing - slope);
+""", FLOAT3, **inputs, Facing=facing, Here=here, Pixel=footprint, Grain=grain)
+    material.set_editor_property("tangent_space_normal", False)
+    LIB.connect_material_property(relief, "", PROP.MP_NORMAL)
     # People have to be told from the dark behind them at fifteen metres. What little light a night has, their outline catches.
     rim = custom(material, -700, 420, """
 float side = 1.0 - saturate(dot(Facing, Eye));
@@ -437,7 +464,7 @@ return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1
                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 600), Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 680))
     LIB.connect_material_property(rim, "", PROP.MP_EMISSIVE_COLOR)
     # Fingers and sweat leave no surface evenly dull.
-    rough = custom(material, -700, 60, kinds + "return Roughness * lerp(0.84, 1.16, lerp(Spot, 1.0 - Spot, skin));", FLOAT1, **inputs)
+    rough = custom(material, -700, 60, kinds + "return lerp(Roughness * lerp(0.84, 1.16, lerp(Spot, 1.0 - Spot, skin)), 0.32, nail);", FLOAT1, **inputs)
     LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
     # At the usual half, cloth and skin shine like plastic.
     shine = custom(material, -700, 220, kinds + "return lerp(lerp(0.5, 0.18, cloth), 0.34, skin);", FLOAT1, **inputs)
@@ -527,6 +554,89 @@ def build_blood(material):
     LIB.connect_material_property(scalar(material, -400, 120, "Roughness", 0.18), "", PROP.MP_ROUGHNESS)
 
 
+SPLAT = """
+struct Splat
+{
+    float dice(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+    float value(float2 p)
+    {
+        float2 cell = floor(p), f = p - cell;
+        f = f * f * (3.0 - 2.0 * f);
+        return lerp(lerp(dice(cell), dice(cell + float2(1, 0)), f.x), lerp(dice(cell + float2(0, 1)), dice(cell + float2(1, 1)), f.x), f.y);
+    }
+};
+Splat splat;
+float seed = floor(Share * 512.0);
+float2 at = Card * 2.0 - 1.0;
+"""
+
+
+def build_stain(material):
+    """Blood where it landed: a ragged blot with drops around it, and runs below it on a wall. Down the wall is down the card."""
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    code = SPLAT + """
+float wall = step(abs(Facing.z), 0.6);
+float2 blot = at + float2(0.0, 0.35 * wall);
+float edge = 0.36 + 0.12 * (Share - 0.5) - length(blot * float2(1.0, lerp(0.8, 1.2, splat.dice(float2(seed, 1.0)))));
+edge += 0.34 * (splat.value(blot * 3.1 + seed * 1.37) - 0.5) + 0.12 * (splat.value(blot * 9.0 + seed) - 0.5);
+for (int i = 0; i < 7; ++i)
+{
+    float2 lot = float2(splat.dice(float2(seed, i + 2.0)), splat.dice(float2(i + 9.0, seed)));
+    float turn = lot.x * 6.2832, away = lerp(0.42, 0.62, lot.y) + 0.03 * i * wall;
+    float2 off = blot - away * float2(cos(turn), sin(turn));
+    // Drops thrown outwards are longer that way.
+    float2 along = float2(cos(turn), sin(turn));
+    off = float2(dot(off, along) * 0.55, dot(off, float2(-along.y, along.x)));
+    edge = max(edge, 0.018 + 0.05 * lot.x * lot.y - length(off));
+}
+for (int k = 0; k < 3; ++k)
+{
+    float2 lot = float2(splat.dice(float2(seed + k, 21.0)), splat.dice(float2(33.0, seed + k)));
+    float x = (lot.x - 0.5) * 0.45, end = -0.15 + 0.95 * lot.y;
+    float bend = 0.02 * sin(at.y * 9.0 + seed + k);
+    float run = 0.022 + 0.012 * lot.x - abs(at.x - x - bend);
+    run = min(run, min(end - at.y, at.y + 0.45));
+    run = max(run, 0.035 + 0.012 * lot.x - length((at - float2(x + bend, end)) * float2(1.0, 0.7)));
+    edge = lerp(edge, max(edge, run), wall * step(0.35, Share + 0.3 * (2 - k)));
+}
+return edge;
+"""
+    shape = custom(material, -900, 0, code, FLOAT1,
+                   Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
+                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100),
+                   Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
+    LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
+    # Thin at the rim and so brighter, almost black where it stands.
+    tone = custom(material, -500, -100, "return Color * lerp(1.25, 0.4, smoothstep(0.0, 0.14, Edge));", FLOAT3,
+                  Color=colour(material, -900, -200, (0.04, 0.0012, 0.0008, 1.0)), Edge=shape)
+    LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.45, 0.10, smoothstep(0.0, 0.08, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
+
+
+def build_hole(material):
+    """Where a bullet went in: a small black hole with a chipped, paler rim and cracks."""
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    code = SPLAT + """
+float r = length(at), turn = atan2(at.y, at.x);
+float chips = splat.value(at * 3.7 + seed) - 0.5, teeth = splat.value(at * 8.0 - seed) - 0.5;
+float rim = 0.52 + 0.55 * chips + 0.22 * teeth - r;
+float crack = 0.012 - abs(sin(turn * 1.5 + seed + 1.2 * chips)) * r * 0.5;
+crack = min(crack, 0.75 + 0.5 * chips - r);
+float hole = 0.24 + 0.10 * chips - r;
+return float3(max(rim, crack * 3.0), hole, max(crack * 3.0 - rim, 0.0));
+"""
+    shape = custom(material, -900, 0, code, FLOAT3,
+                   Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
+                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100))
+    LIB.connect_material_property(custom(material, -500, 200, "return Shape.x > 0.0 ? 1.0 : 0.0;", FLOAT1, Shape=shape), "", PROP.MP_OPACITY_MASK)
+    tone = custom(material, -500, -100, """
+float3 broken = Color * lerp(0.55, 1.15, saturate(Shape.x * 3.5));
+return lerp(broken, float3(0.004, 0.004, 0.004), saturate(max(smoothstep(-0.05, 0.03, Shape.y), Shape.z * 40.0)));
+""", FLOAT3, Color=colour(material, -900, -200, (0.26, 0.25, 0.235, 1.0)), Shape=shape)
+    LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(node(material, unreal.MaterialExpressionConstant, -500, 320, r=0.95), "", PROP.MP_ROUGHNESS)
+
+
 def build_glow(material):
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     LIB.connect_material_property(colour(material, -400, -100, (40.0, 18.0, 5.0, 1.0)), "", PROP.MP_EMISSIVE_COLOR)
@@ -553,6 +663,54 @@ def build_blob(material, blend_mode, target, opacity, soft_against_walls=False):
 
 def build_fire(material):
     build_blob(material, unreal.BlendMode.BLEND_ADDITIVE, (9.0, 2.6, 0.45, 1.0), 0.6)
+
+
+def build_flame(material):
+    """A sheet of fire that faces the eye. It is torn by noise that rises through it, dark where it is thin, with sparks above."""
+    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
+    code = """
+struct Fire
+{
+    float dice(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+    float value(float2 p)
+    {
+        float2 cell = floor(p), f = p - cell;
+        f = f * f * (3.0 - 2.0 * f);
+        return lerp(lerp(dice(cell), dice(cell + float2(1, 0)), f.x), lerp(dice(cell + float2(0, 1)), dice(cell + float2(1, 1)), f.x), f.y);
+    }
+    float torn(float2 p) { return 0.55 * value(p) + 0.29 * value(p * 2.1 + 7.3) + 0.16 * value(p * 4.3 + 3.1); }
+};
+Fire fire;
+float seed = floor(Share * 64.0) * 1.7;
+float clock = fmod(Clock, 600.0) * lerp(0.85, 1.15, Share) + seed;
+float x = Card.x * 2.0 - 1.0, y = 1.0 - Card.y;
+// The whole flame sways more the higher it gets.
+float bent = x + (fire.value(float2(y * 1.7 - clock * 1.3, seed)) - 0.5) * 1.1 * y + (Share - 0.5) * 0.35 * y;
+float coarse = fire.torn(float2(bent * 2.3 + seed, y * 1.9 - clock * 1.55));
+float fine = fire.torn(float2(bent * 5.5 - seed, y * 3.4 - clock * 2.5));
+float tall = 0.72 + 0.5 * (fire.value(float2(bent * 2.6 + seed, clock * 1.1)) - 0.5);
+float wide = 0.62 * sqrt(saturate(1.0 - y / tall)) * smoothstep(-0.06, 0.10, y);
+float body = wide - abs(bent) * 0.9;
+float heat = saturate((body + (coarse - 0.52) * (0.35 + 1.5 * y) + (fine - 0.5) * 0.45) * 2.1);
+heat *= smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.86, abs(x)) * smoothstep(1.0, 0.9, y);
+float3 tone = lerp(float3(0.42, 0.045, 0.004), float3(1.0, 0.30, 0.028), smoothstep(0.08, 0.45, heat));
+tone = lerp(tone, float3(1.7, 0.86, 0.22), smoothstep(0.5, 1.0, heat) * (1.0 - 0.6 * y));
+float3 look = tone * smoothstep(0.02, 0.35, heat) * lerp(0.55, 1.15, fine);
+// Sparks ride up faster than the flame and go out on the way.
+float2 grid = float2(x * 7.0 + 0.8 * sin(y * 5.0 + clock), y * 8.0 - clock * 3.4);
+float2 cell = floor(grid);
+float lot = fire.dice(cell + seed);
+float2 spot = grid - cell - 0.5 - 0.3 * float2(fire.dice(cell + 3.1) - 0.5, fire.dice(cell + 5.7) - 0.5);
+look += float3(2.4, 0.75, 0.10) * step(0.90, lot) * smoothstep(0.10, 0.02, length(spot * float2(1.0, 0.55))) * smoothstep(0.15, 0.4, y) * smoothstep(1.0, 0.6, y) * smoothstep(0.85, 0.5, abs(x));
+return look * Color * Behind;
+"""
+    look = custom(material, -400, 0, code, FLOAT3,
+                  Color=colour(material, -800, -200, (4.0, 4.0, 4.0, 1.0)),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 80),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 160),
+                  Behind=node(material, unreal.MaterialExpressionDepthFade, -800, 260, opacity_default=1.0, fade_distance_default=25.0))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
 def build_smoke(material):
@@ -737,7 +895,7 @@ def clear(material):
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
     ("M_Surface", 4, build_surface),
-    ("M_Body", 4, build_body),
+    ("M_Body", 5, build_body),
     ("M_Gun", 1, build_gun),
     ("M_Concrete", 3, build_concrete),
     ("M_Plaster", 3, build_plaster),
@@ -747,8 +905,11 @@ MATERIALS = (
     ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
+    ("M_Stain", 2, build_stain),
+    ("M_Hole", 1, build_hole),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
+    ("M_Flame", 1, build_flame),
     ("M_Smoke", 2, build_smoke),
     ("M_LitPane", 2, build_lit_pane),
     ("M_City", 1, build_city),

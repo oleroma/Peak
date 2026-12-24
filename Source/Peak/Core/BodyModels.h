@@ -25,7 +25,7 @@ struct BodyLook
 	double Jaw = 0.0, Nose = 0.0, Brow = 0.0, Cheeks = 0.0, Skull = 0.0; // -1 to 1
 	int HairCut = 0;       // 0 full, 1 cropped, 2 combed up
 	double Stature = 0.0;  // cm, for GaitInput
-	Vec3 Skin{.42, .24, .16}, Hair{.03, .018, .012}, Shirt{.05, .12, .30}, Trousers{.20, .18, .14}; // linear colours
+	Vec3 Skin{.33, .19, .135}, Hair{.03, .018, .012}, Shirt{.05, .12, .30}, Trousers{.20, .18, .14}; // linear colours
 };
 
 /** What a hand is doing. The fingers are part of the mesh, so each of these is a mesh of its own. */
@@ -415,13 +415,13 @@ inline ShapeMesh UpperArm(bool crew, double side)
 	return body.Result();
 }
 
-inline ShapeMesh Forearm(bool crew)
+inline ShapeMesh Forearm(bool crew, bool fine)
 {
 	using namespace BodySlot;
 	ShapeBuilder body;
 	const int cloth = crew ? static_cast<int>(Cloth) : static_cast<int>(Shirt);
 	const double z = ForearmLength;
-	body.Add(Creased(Limb({{{0, 0, 1.6}, 2.9, 2.7}, {{0, 0, 2.0}, 3.3, 3.1}, {{0, 0, 4.8}, 3.35, 3.15}, {{0, 0, 7}, 3.4, 3.25}, {{0, 0, z - 12}, 4.25, 4.1}, {{0, 0, z - 7}, 4.6, 4.45}, {{0, 0, z - 4}, 4.65, 4.6}, {{0, 0, z - 1.8}, 4.6, 4.6}, {{0, 0, z}, 4.6, 4.6}}, {1, 0, 0}, crew ? 9 : 11, 0, .75), z, 13, .5, 1), cloth, 80);
+	body.Add(Creased(Limb({{{0, 0, 1.6}, 2.9, 2.7}, {{0, 0, 2.0}, 3.3, 3.1}, {{0, 0, 4.8}, 3.35, 3.15}, {{0, 0, 7}, 3.4, 3.25}, {{0, 0, z - 12}, 4.25, 4.1}, {{0, 0, z - 7}, 4.6, 4.45}, {{0, 0, z - 4}, 4.65, 4.6}, {{0, 0, z - 1.8}, 4.6, 4.6}, {{0, 0, z}, 4.6, 4.6}}, {1, 0, 0}, fine ? 22 : crew ? 9 : 11, 0, .75), z, 13, .5, 1), cloth, 80);
 	return body.Result();
 }
 
@@ -507,37 +507,29 @@ inline ShapeMesh Foot(bool crew, double side)
 // A gripping hand is drawn around what it holds: the origin is in the middle of the grip or handguard.
 
 /** One finger through its joints. */
-inline Solid Finger(const std::vector<Vec3>& joints, double radius, const Vec3& hint, bool fine)
+inline void Finger(HandParts& hand, const std::vector<Vec3>& joints, double radius, const Vec3& hint)
 {
 	std::vector<double> radii;
 	for (size_t i = 0; i < joints.size(); ++i)
 	{
 		radii.push_back(radius * Lerp(1.08, .84, static_cast<double>(i) / static_cast<double>(joints.size() - 1)));
 	}
-	return Wire(joints, radii, hint, fine ? 7 : 5, 0, .8);
+	hand.Digit(joints, radii, hint);
 }
 
 /** A right fist around a grip that is 2a deep and 2b wide. The first finger lies on the trigger, or closes like the others. */
 inline ShapeMesh Fist(int slot, bool fine, double a, double b, bool trigger, double side)
 {
-	ShapeBuilder body;
-	const auto add = [&](Solid solid)
-	{
-		if (side < 0.0)
-		{
-			solid.Mirror();
-		}
-		body.Add(solid, slot, 80);
-	};
+	HandParts body(slot, fine, side);
 	// Heel of the hand behind the grip, the back of the hand on its right.
-	add(Limb({{{-a - 7.4, 2.2, -1.4}, 2.0, 2.6, 2.3}, {{-a - 5.2, 1.9, -1.0}, 2.05, 2.9, 2.4}, {{-a - 2.6, 1.5, -.3}, 2.1, 3.9, 2.6}, {{-a - .4, b + .7, .1}, 1.65, 4.3, 2.8}, {{.1, b + 1.35, .2}, 1.35, 4.2, 2.8}, {{a * .75, b + 1.2, .2}, 1.0, 3.9, 2.8}}, {0, 0, 1}, fine ? 12 : 8, fine ? .3 : 0, .3));
+	body.Palm({{{-a - 7.4, 2.2, -1.4}, 2.0, 2.6, 2.3}, {{-a - 5.2, 1.9, -1.0}, 2.05, 2.9, 2.4}, {{-a - 2.6, 1.5, -.3}, 2.1, 3.9, 2.6}, {{-a - .4, b + .7, .1}, 1.65, 4.3, 2.8}, {{.1, b + 1.35, .2}, 1.35, 4.2, 2.8}, {{a * .75, b + 1.2, .2}, 1.0, 3.9, 2.8}}, {0, 0, 1}, 8, 0, .3);
 	static constexpr double Radii[] = {.92, .95, .9, .8};
 	for (int i = 0; i < 4; ++i)
 	{
 		const double r = Radii[i], z = 2.95 - 1.95 * i, x = a + r, y = b + r;
 		if (i == 0 && trigger)
 		{
-			add(Finger({{a * .3, b + 1.35, z}, {a * .8 + .6, b + 1.5, z + .15}, {a + 1.8, b + 1.0, z + .35}, {a + 2.9, b * .55, z + .4}, {a + 3.1, -.5, z + .4}}, r, {0, 0, 1}, fine));
+			Finger(body, {{a * .3, b + 1.35, z}, {a * .8 + .6, b + 1.5, z + .15}, {a + 1.8, b + 1.0, z + .35}, {a + 2.9, b * .55, z + .4}, {a + 3.1, -.5, z + .4}}, r, {0, 0, 1});
 			continue;
 		}
 		std::vector<Vec3> joints{{a * .3, b + 1.3, z}};
@@ -548,18 +540,18 @@ inline ShapeMesh Fist(int slot, bool fine, double a, double b, bool trigger, dou
 			const double out = degrees == 38.0 || degrees == -42.0 || degrees == -30.0 ? 1.08 : 1.0;
 			joints.push_back({x * std::cos(degrees * DegToRad) * out, y * std::sin(degrees * DegToRad) * out, z - .1 * i});
 		}
-		add(Finger(joints, r, {0, 0, 1}, fine));
+		Finger(body, joints, r, {0, 0, 1});
 	}
 	// Thumb over the web and forward along the other side.
-	add(Wire({{-a - 2.6, .9, .6}, {-a - 1.5, -.6, 3.0}, {-a * .5, -b - .75, 3.5}, {a * .5, -b - .95, 3.45}, {a + .7, -b - .8, 3.1}}, {1.6, 1.35, 1.05, .98, .8}, {0, 0, 1}, fine ? 8 : 5, 0, .8));
+	body.Digit({{-a - 2.6, .9, .6}, {-a - 1.5, -.6, 3.0}, {-a * .5, -b - .75, 3.5}, {a * .5, -b - .95, 3.45}, {a + .7, -b - .8, 3.1}}, {1.6, 1.35, 1.05, .98, .8}, {0, 0, 1});
 	return body.Result();
 }
 
 /** The left hand under a handguard with half sizes b across and c up and down. */
 inline ShapeMesh Cradle(int slot, bool fine, double b, double c)
 {
-	ShapeBuilder body;
-	body.Add(Limb({{{-5.6, -6.6, -c - 3.6}, 2.6, 2.0, 2.3}, {{-4.2, -5.0, -c - 3.0}, 3.0, 2.0, 2.4}, {{-2.0, -2.4, -c - 1.7}, 4.0, 1.75, 2.7}, {{-.4, -.2, -c - 1.05}, 4.3, 1.3, 2.8}, {{.5, 1.7, -c - .7}, 4.1, 1.1, 2.8}}, {0, 0, 1}, fine ? 12 : 8, fine ? .3 : 0, .3), slot, 80);
+	HandParts body(slot, fine, 1.0);
+	body.Palm({{{-5.6, -6.6, -c - 3.6}, 2.6, 2.0, 2.3}, {{-4.2, -5.0, -c - 3.0}, 3.0, 2.0, 2.4}, {{-2.0, -2.4, -c - 1.7}, 4.0, 1.75, 2.7}, {{-.4, -.2, -c - 1.05}, 4.3, 1.3, 2.8}, {{.5, 1.7, -c - .7}, 4.1, 1.1, 2.8}}, {0, 0, 1}, 8, 0, .3);
 	static constexpr double Radii[] = {.92, .95, .9, .8};
 	for (int i = 0; i < 4; ++i)
 	{
@@ -570,32 +562,24 @@ inline ShapeMesh Cradle(int slot, bool fine, double b, double c)
 			const double out = degrees == 64.0 || degrees == 92.0 ? 1.05 : 1.0;
 			joints.push_back({x + .012 * degrees, y * std::sin(degrees * DegToRad) * out, -z * std::cos(degrees * DegToRad) * out});
 		}
-		body.Add(Finger(joints, r, {1, 0, 0}, fine), slot, 80);
+		Finger(body, joints, r, {1, 0, 0});
 	}
-	body.Add(Wire({{-2.4, -2.6, -c - 1.4}, {-.6, -b - 1.2, -c + .6}, {1.0, -b - 1.05, -c * .3}, {2.6, -b - .95, c * .25}, {3.6, -b - .7, c * .55}}, {1.6, 1.3, 1.05, .95, .8}, {1, 0, 0}, fine ? 8 : 5, 0, .8), slot, 80);
+	body.Digit({{-2.4, -2.6, -c - 1.4}, {-.6, -b - 1.2, -c + .6}, {1.0, -b - 1.05, -c * .3}, {2.6, -b - .95, c * .25}, {3.6, -b - .7, c * .55}}, {1.6, 1.3, 1.05, .95, .8}, {1, 0, 0});
 	return body.Result();
 }
 
 /** An empty hand hanging from the wrist: the fingers point down, the palm faces the body. */
 inline ShapeMesh RelaxedHand(int slot, bool fine, double side)
 {
-	ShapeBuilder body;
-	const auto add = [&](Solid solid)
-	{
-		if (side < 0.0)
-		{
-			solid.Mirror();
-		}
-		body.Add(solid, slot, 80);
-	};
-	add(Limb({{{0, 0, 2.5}, 2.1, 2.7, 2.2}, {{0, 0, -.5}, 2.0, 2.7, 2.3}, {{.2, 0, -3}, 1.75, 3.6, 2.6}, {{.3, 0, -6}, 1.5, 4.2, 2.7}, {{.3, -.1, -8.6}, 1.15, 4.0, 2.7}}, {1, 0, 0}, fine ? 12 : 8, fine ? .9 : 0, .4));
+	HandParts body(slot, fine, side);
+	body.Palm({{{0, 0, 2.5}, 2.1, 2.7, 2.2}, {{0, 0, -.5}, 2.0, 2.7, 2.3}, {{.2, 0, -3}, 1.75, 3.6, 2.6}, {{.3, 0, -6}, 1.5, 4.2, 2.7}, {{.3, -.1, -8.6}, 1.15, 4.0, 2.7}}, {1, 0, 0}, 8, 0, .4);
 	static constexpr double Lengths[] = {7.0, 7.8, 7.2, 5.8}, Radii[] = {.88, .92, .88, .78};
 	for (int i = 0; i < 4; ++i)
 	{
 		const double x = 3.2 - 1.95 * i, l = Lengths[i];
-		add(Finger({{x, 0, -7.6}, {x * 1.03, -.1, -9.4}, {x * 1.0, -1.3, -9.4 - l * .36}, {x * .96, -3.0, -9.4 - l * .58}, {x * .92, -4.7, -9.4 - l * .62}}, Radii[i], {1, 0, 0}, fine));
+		Finger(body, {{x, 0, -7.6}, {x * 1.03, -.1, -9.4}, {x * 1.0, -1.3, -9.4 - l * .36}, {x * .96, -3.0, -9.4 - l * .58}, {x * .92, -4.7, -9.4 - l * .62}}, Radii[i], {1, 0, 0});
 	}
-	add(Wire({{1.4, -.5, -2.4}, {3.6, -1.4, -4.4}, {4.9, -2.2, -6.6}, {5.3, -2.9, -8.6}}, {1.5, 1.3, 1.0, .8}, {0, 1, 0}, fine ? 8 : 5, 0, .8));
+	body.Digit({{1.4, -.5, -2.4}, {3.6, -1.4, -4.4}, {4.9, -2.2, -6.6}, {5.3, -2.9, -8.6}}, {1.5, 1.3, 1.0, .8}, {0, 1, 0});
 	return body.Result();
 }
 }
@@ -612,7 +596,7 @@ inline ShapeMesh PlainBodyModel(BodyPiece piece, Attire outfit, HandShape hand, 
 	case BodyPiece::Pelvis: return Pelvis(crew);
 	case BodyPiece::LeftUpperArm: return UpperArm(crew, -1);
 	case BodyPiece::RightUpperArm: return UpperArm(crew, 1);
-	case BodyPiece::LeftForearm: case BodyPiece::RightForearm: return Forearm(crew);
+	case BodyPiece::LeftForearm: case BodyPiece::RightForearm: return Forearm(crew, fine);
 	case BodyPiece::LeftThigh: return Thigh(crew, -1);
 	case BodyPiece::RightThigh: return Thigh(crew, 1);
 	case BodyPiece::LeftShin: case BodyPiece::RightShin: return Shin(crew);

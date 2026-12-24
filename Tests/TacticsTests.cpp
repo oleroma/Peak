@@ -95,6 +95,33 @@ void TestGlances()
 	EXPECT(NextGlance(CrewMood::Hunting, false, 1.0, 0.5).Seconds < NextGlance(CrewMood::Searching, false, 1.0, 0.5).Seconds);
 }
 
+void TestWayRound()
+{
+	std::printf("the way round\n");
+	// He stands at 0 and looks along x to somebody at 900. One way leads straight to him, one around through y = 800.
+	std::vector<NavNode> nodes;
+	const auto add = [&](double x, double y, std::vector<int> links) { NavNode n{}; n.Position = {x, y, 0}; n.Links = std::move(links); nodes.push_back(n); };
+	add(900, 0, {1, 2});     // 0, the start
+	add(400, 0, {0, 6});     // 1, straight at him
+	add(900, 800, {0, 3});   // 2
+	add(0, 800, {2, 4});     // 3, at his side
+	add(-600, 800, {3, 5});  // 4
+	add(-600, 0, {4, 6});    // 5
+	add(-300, 0, {5, 1});    // 6
+	const std::vector<int> way = WayRound(nodes, 0, {0, 0, 0}, {1, 0, 0});
+	EXPECT(way == (std::vector<int>{0, 2, 3}));
+	for (const int node : way)
+	{
+		EXPECT(node != 1);
+	}
+	nodes[2].Links = {0};
+	EXPECT(WayRound(nodes, 0, {0, 0, 0}, {1, 0, 0}).empty()); // only the way through his sight is left
+	nodes[2].Links = {0, 3};
+	nodes[2].Position.y = 4000;
+	EXPECT(WayRound(nodes, 0, {0, 0, 0}, {1, 0, 0}).empty()); // too far
+	EXPECT(WayRound(nodes, -1, {0, 0, 0}, {1, 0, 0}).empty());
+}
+
 void TestTogether()
 {
 	std::printf("together\n");
@@ -121,6 +148,15 @@ void TestTogether()
 		no.SinceNews = n == 3 ? 30.0 : no.SinceNews;
 		EXPECT(!GoesRound(no));
 	}
+	// Six seconds without a sight of him while a mate holds the edge.
+	FlankFacts idle = f;
+	idle.MateBusy = false;
+	idle.EdgeHeld = true;
+	EXPECT(!GoesRound(idle));
+	idle.SinceSeen = IdleSeconds + 0.5;
+	EXPECT(GoesRound(idle));
+	idle.EdgeHeld = false;
+	EXPECT(!GoesRound(idle));
 	EXPECT(KeepsHeadsDown(2.0, 25, 30, true) && !KeepsHeadsDown(2.0, 25, 30, false));
 	EXPECT(!KeepsHeadsDown(2.0, 8, 30, true) && !KeepsHeadsDown(0.0, 30, 30, true) && !KeepsHeadsDown(20.0, 30, 30, true));
 	EXPECT(SuppressHeight > 200.0); // over the head of somebody who stands
@@ -182,5 +218,6 @@ int main()
 	TestTurning();
 	TestGlances();
 	TestTogether();
+	TestWayRound();
 	return Report();
 }

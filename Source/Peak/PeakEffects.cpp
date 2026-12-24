@@ -48,6 +48,8 @@ APeakEffects::APeakEffects()
 	PrimaryActorTick.bCanEverTick = true;
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+	Card = Plane.Object;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	const auto MakeMesh = [this](const TCHAR* Name, UStaticMesh* Shape)
@@ -115,7 +117,26 @@ void APeakEffects::BeginPlay()
 	BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.02f)));
 	TracerLines->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(40.0f, 18.0f, 5.0f)));
 
-	Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(2.6f, 0.8f, 0.12f)));
+	// Marks on cards have ragged shapes of their own. Without the materials they stay plain discs.
+	bMarkCards = Card && APeakSkyline::HasMaterial(TEXT("M_Stain")) && APeakSkyline::HasMaterial(TEXT("M_Hole"));
+	if (bMarkCards)
+	{
+		BloodStains->SetStaticMesh(Card);
+		BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f)));
+		BulletHoles->SetStaticMesh(Card);
+		BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Hole"), FLinearColor(0.26f, 0.25f, 0.235f)));
+	}
+
+	bFlameCards = Card && APeakSkyline::HasMaterial(TEXT("M_Flame"));
+	if (bFlameCards)
+	{
+		Flames->SetStaticMesh(Card);
+		Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Flame"), FLinearColor(2.8f, 2.8f, 2.8f)));
+	}
+	else
+	{
+		Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(2.6f, 0.8f, 0.12f)));
+	}
 	Smoke->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Smoke"), FLinearColor(0.02f, 0.022f, 0.022f)));
 
 	Particles.SetNum(PeakEffectLimits::Particles);
@@ -492,7 +513,14 @@ void APeakEffects::Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32
 {
 	// A disc a millimetre thick. Each lies at a slightly different height so overlapping ones do not flicker.
 	const double Lift = 0.05 + 0.0004 * (Next % 200);
-	const FTransform Disc(FRotationMatrix::MakeFromZ(Normal).ToQuat(), At + Normal * Lift, FVector(RadiusCm / 50.0, RadiusCm / 50.0, 0.001));
+	FTransform Disc(FRotationMatrix::MakeFromZ(Normal).ToQuat(), At + Normal * Lift, FVector(RadiusCm / 50.0, RadiusCm / 50.0, 0.001));
+	if (bMarkCards)
+	{
+		// The mark itself covers the middle of its card. On a wall the card hangs straight, so that blood runs down.
+		const FVector Down = FMath::Abs(Normal.Z) > 0.8 ? FVector(FMath::Cos(Next * 2.4), FMath::Sin(Next * 2.4), 0.0) : -FVector::UpVector;
+		Disc.SetRotation(FRotationMatrix::MakeFromZY(Normal, Down).ToQuat());
+		Disc.SetScale3D(FVector(RadiusCm * 2.4 / 50.0, RadiusCm * 2.4 / 50.0, 1.0));
+	}
 	if (Mesh->GetInstanceCount() < Limit)
 	{
 		Mesh->AddInstance(Disc, true);
@@ -610,7 +638,19 @@ void APeakEffects::AnimateFires()
 			OutAge = FMath::Frac(Cycle);
 			OutSide = FMath::Frac(FMath::Sin(FMath::Floor(Cycle) * 12.9898 + Blob * 78.233 + Fire.Seed) * 43758.5453) * 2.0 * UE_DOUBLE_PI;
 		};
-		for (int32 Blob = 0; Blob < Allowed.FlamesPerFire; ++Blob)
+		// Sheets of uneven height side by side. They turn with the eye, and lean back a little when it looks down on them.
+		const int32 Sheets = !bFlameCards ? 0 : bBig || Allowed.FlamesPerFire > 9 ? 4 : 3;
+		for (int32 Sheet = 0; Sheet < Sheets; ++Sheet)
+		{
+			const double Share = FMath::Frac(FMath::Sin(Sheet * 78.233 + Fire.Seed) * 43758.5453), Turn = Sheet * 2.4 + Fire.Seed;
+			const double Tall = Fire.Radius * (Sheet == 0 ? 4.6 : FMath::Lerp(2.0, 3.8, Share)), Wide = Tall * FMath::Lerp(0.55, 0.8, Share);
+			const FVector Foot = Fire.At + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0.0) * (Sheet == 0 ? 0.0 : Fire.Radius * 0.55);
+			const FVector Towards = (View - Foot).GetSafeNormal(1.0e-4, FVector::ForwardVector);
+			const FVector Up = (FVector::UpVector - Towards * Towards.Z * 0.5).GetSafeNormal();
+			const FVector Right = FVector::CrossProduct(Up, Towards).GetSafeNormal(1.0e-4, FVector::RightVector);
+			Tongues.Add(FTransform(FRotationMatrix::MakeFromXY(Right, -Up).ToQuat(), Foot + Up * Tall * 0.47, FVector(Wide, Tall, 100.0) / 100.0));
+		}
+		for (int32 Blob = 0; !bFlameCards && Blob < Allowed.FlamesPerFire; ++Blob)
 		{
 			double Age, Side;
 			Life(Blob, Allowed.FlamesPerFire, 0.9, Age, Side);
@@ -758,7 +798,9 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 		FTransform& Place = Shown[static_cast<int32>(P.Kind)][Index];
 		if (P.Kind == EBit::Blood)
 		{
-			Place = FTransform(FQuat::Identity, Next, FVector(P.Size / 50.0));
+			// Fast drops are drawn out along their way.
+			const double Long = 1.0 + FMath::Min(P.Velocity.Size() / 160.0, 3.5);
+			Place = FTransform(FRotationMatrix::MakeFromX(P.Velocity).ToQuat(), Next, FVector(Long, 0.75, 0.75) * P.Size / 60.0);
 		}
 		else if (P.Kind == EBit::Spark)
 		{
