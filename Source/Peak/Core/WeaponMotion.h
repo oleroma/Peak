@@ -361,18 +361,19 @@ inline Script MagazineReload(WeaponId id, bool empty)
 	// When things happen. A dropped magazine saves the way back to the pouch, an open bolt has to be closed.
 	const bool drops = pistol || (m4 && empty);
 	const double cock = mp5 && empty ? .17 : 0.0; // the MP5's bolt is locked back first
-	double take, away, fetch, seat;
+	double take, away, fetch;
+	const double seat = SeatShare(id, empty); // the rounds count from here on
 	if (pistol)
 	{
-		take = 0, away = 0, fetch = .30, seat = empty ? .69 : .74;
+		take = 0, away = 0, fetch = .30;
 	}
 	else if (drops)
 	{
-		take = 0, away = 0, fetch = .29, seat = .60;
+		take = 0, away = 0, fetch = .29;
 	}
 	else
 	{
-		take = (empty ? .13 : .16) + cock, away = (empty ? .34 : .41) + cock * .7, fetch = away, seat = mp5 && empty ? .73 : empty ? .63 : .73;
+		take = (empty ? .13 : .16) + cock, away = (empty ? .34 : .41) + cock * .7, fetch = away;
 	}
 
 	s.Hand.push_back(AtRest(id, 0, .015));
@@ -698,7 +699,7 @@ private:
 		}
 		if (Ready())
 		{
-			if (in.Reloading && (Doing != Action::Reload || in.Ammo != ReloadFrom))
+			if (in.Reloading && (Doing != Action::Reload || (Now == WeaponId::M870 && in.Ammo != ReloadFrom)))
 			{
 				ReloadFrom = in.Ammo;
 				Begin(Action::Reload, GunHandling::Reload(Now, in.Ammo));
@@ -883,9 +884,9 @@ private:
 		at += layer.At;
 		turn += layer.Turn;
 
-		// Its inertia: it hangs back when the view turns and swings a little past when that stops. On the sights both
-		// arms and the cheek hold it, so almost nothing of this is left there.
-		const double loose = Lerp(1.0, .1, aim.Share), slow = 15.0 / std::sqrt(Clamp(mass / 3.5, .35, 1.2));
+		// Its inertia: it hangs back when the view turns and swings a little past when that stops. On the sights the
+		// bore has to stay on the line of sight, so there only cant and shift show the weight.
+		const double loose = 1.0 - aim.Share, slow = 22.0 / std::sqrt(Clamp(mass / 3.5, .35, 1.2));
 		if (!Fresh)
 		{
 			const auto turned = [](double from, double to) { return std::remainder(to - from, 360.0); };
@@ -898,11 +899,11 @@ private:
 		}
 		for (DampedSpring& spring : Lag)
 		{
-			spring.Step(0.0, slow, .6, dt);
+			spring.Step(0.0, slow, .65, dt);
 		}
 		const double lagPitch = SoftLimit(Lag[0].At, 7.0) * loose, lagYaw = SoftLimit(Lag[1].At, 8.0) * loose;
 		at += Vec3{SoftLimit(Lag[2].At, 4.0), SoftLimit(Lag[3].At, 4.0), SoftLimit(Lag[4].At, 5.0)} * Lerp(1.0, .3, aim.Share);
-		turn += Vec3{lagPitch, lagYaw, lagYaw * .7 + SoftLimit(Lag[3].At, 4.0) * 1.2 * loose};
+		turn += Vec3{lagPitch, lagYaw, SoftLimit(Lag[1].At, 8.0) * .7 * Lerp(1.0, .25, aim.Share) + SoftLimit(Lag[3].At, 4.0) * 1.2 * loose};
 
 		// Recoil: the shoulder is a stiff spring, the wrists behind a pistol a softer one.
 		const double stiff = pistol ? 24.0 : 28.0;
