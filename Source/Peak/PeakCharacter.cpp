@@ -9,6 +9,7 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "PeakBallistics.h"
+#include "PeakBodyMesh.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
 #include "PeakSound.h"
@@ -69,13 +70,11 @@ APeakCharacter::APeakCharacter()
 		Part->SetCanEverAffectNavigation(false);
 		return Part;
 	};
-	const int32 CapsuleCount = static_cast<int32>(BodyZones(BodyPose()).size());
-	for (int32 Index = 0; Index < CapsuleCount; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(BodyPiece::Count); ++Index)
 	{
-		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%d"), Index), Cylinder.Object));
-		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%dA"), Index), Sphere.Object));
-		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%dB"), Index), Sphere.Object));
+		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%d"), Index), nullptr));
 	}
+	GearBall = Sphere.Object;
 	WeaponBox = Cube.Object;
 	WeaponCylinder = Cylinder.Object;
 	for (int32 Index = 0; Index < MaxWeaponParts; ++Index)
@@ -91,25 +90,7 @@ APeakCharacter::APeakCharacter()
 void APeakCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	static const FLinearColor Dresses[] = {
-		FLinearColor(0.35f, 0.05f, 0.06f), FLinearColor(0.05f, 0.12f, 0.3f), FLinearColor(0.6f, 0.58f, 0.52f),
-		FLinearColor(0.06f, 0.24f, 0.16f), FLinearColor(0.45f, 0.3f, 0.06f)};
-	const FLinearColor ClothColor = Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f)
-		: Dresses[FMath::RandRange(0, static_cast<int32>(UE_ARRAY_COUNT(Dresses)) - 1)];
-	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), ClothColor);
-	UMaterialInstanceDynamic* Trousers = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.2f, 0.18f, 0.14f));
-	UMaterialInstanceDynamic* Skin = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.42f, 0.24f, 0.16f));
-	const auto Zones = BodyZones(Pose);
-	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
-	{
-		const Zone Id = Zones[static_cast<size_t>(Index / 3)].Id;
-		const bool bSkin = Id == Zone::Head || Id == Zone::Neck;
-		const bool bLower = Id == Zone::Pelvis || Id == Zone::LeftLeg || Id == Zone::RightLeg;
-		BodyParts[Index]->SetMaterial(0, bSkin ? Skin : bLower ? Trousers : Cloth);
-		// The camera sits inside the head. The player still sees their own legs and shadow.
-		BodyParts[Index]->SetOwnerNoSee(!bLower);
-		BodyParts[Index]->bCastHiddenShadow = true;
-	}
+	Dress();
 	if (Team == 1)
 	{
 		WearGear();
@@ -139,6 +120,49 @@ void APeakCharacter::BeginPlay()
 	}
 }
 
+/** Civilian clothes, and which of the pieces this person has at all. */
+void APeakCharacter::Dress()
+{
+	static const FLinearColor Shirts[] = {
+		FLinearColor(0.16f, 0.028f, 0.03f), FLinearColor(0.035f, 0.07f, 0.16f), FLinearColor(0.38f, 0.37f, 0.33f),
+		FLinearColor(0.04f, 0.11f, 0.08f), FLinearColor(0.2f, 0.13f, 0.05f)};
+	static const FLinearColor HairColors[] = {FLinearColor(0.012f, 0.009f, 0.007f), FLinearColor(0.045f, 0.024f, 0.013f), FLinearColor(0.14f, 0.085f, 0.04f), FLinearColor(0.16f, 0.155f, 0.15f)};
+	const auto Any = [](const auto& Colors) { return Colors[FMath::RandRange(0, static_cast<int32>(UE_ARRAY_COUNT(Colors)) - 1)]; };
+	// In the order of BodyFabric.
+	const FLinearColor Colors[] = {FLinearColor(0.42f, 0.24f, 0.16f), Any(HairColors), Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : Any(Shirts),
+		FLinearColor(0.055f, 0.06f, 0.075f), FLinearColor(0.03f, 0.024f, 0.02f)};
+	static constexpr float Roughness[] = {0.55f, 0.7f, 0.92f, 0.95f, 0.5f};
+	TArray<UMaterialInstanceDynamic*> Fabrics;
+	for (int32 Index = 0; Index < static_cast<int32>(BodyFabric::Count); ++Index)
+	{
+		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, TEXT("M_Body"), Colors[Index]);
+		if (Material)
+		{
+			Material->SetScalarParameterValue(TEXT("Roughness"), Roughness[Index]);
+		}
+		Fabrics.Add(Material);
+	}
+	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
+	{
+		const BodyPiece Piece = static_cast<BodyPiece>(Index);
+		// Masks and helmets need a head without a nose or hair, or both would come through.
+		const bool bMissing = Team == 1 ? Piece == BodyPiece::Head || Piece == BodyPiece::Hair : Piece == BodyPiece::HoodedHead;
+		if (bMissing)
+		{
+			BodyParts[Index]->SetVisibility(false);
+			continue;
+		}
+		BodyParts[Index]->SetStaticMesh(Peak::BodyMesh(Piece));
+		for (int32 Slot = 0; Slot < BodyParts[Index]->GetNumMaterials(); ++Slot)
+		{
+			BodyParts[Index]->SetMaterial(Slot, Fabrics[Peak::FabricOf(Piece, Slot)]);
+		}
+		// The camera sits inside the head. The player still sees their own legs and shadow.
+		BodyParts[Index]->SetOwnerNoSee(Piece < BodyPiece::Hips || Piece == BodyPiece::Arms);
+		BodyParts[Index]->bCastHiddenShadow = true;
+	}
+}
+
 void APeakCharacter::WearGear()
 {
 	constexpr int32 ShadowParts = 7; // the small ones are inside the shadow of the big ones
@@ -155,13 +179,17 @@ void APeakCharacter::WearGear()
 	}
 	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
 	{
-		BodyParts[Index]->SetMaterial(0, Finishes[static_cast<int32>(BodyFinish(Index / 3, Index % 3))]);
+		for (int32 Slot = 0; Slot < BodyParts[Index]->GetNumMaterials(); ++Slot)
+		{
+			const int32 Fabric = Peak::FabricOf(static_cast<BodyPiece>(Index), Slot);
+			BodyParts[Index]->SetMaterial(Slot, Finishes[static_cast<int32>(BodyFinish(static_cast<BodyPiece>(Index), static_cast<BodyFabric>(Fabric)))]);
+		}
 	}
 	for (const GearPart& Part : GearParts())
 	{
 		UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this);
 		Piece->SetupAttachment(GetCapsuleComponent());
-		Piece->SetStaticMesh(Part.Shape == GearShape::Box ? WeaponBox : Part.Shape == GearShape::Cylinder ? WeaponCylinder : BodyParts[1]->GetStaticMesh());
+		Piece->SetStaticMesh(Part.Shape == GearShape::Box ? WeaponBox : Part.Shape == GearShape::Cylinder ? WeaponCylinder : GearBall);
 		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Piece->SetGenerateOverlapEvents(false);
 		Piece->SetCanEverAffectNavigation(false);
@@ -517,17 +545,14 @@ void APeakCharacter::Fire(const Function& Condition)
 void APeakCharacter::UpdateBodyMeshes()
 {
 	const FTransform Frame = BodyFrame();
-	const auto Zones = BodyZones(Pose);
-	for (size_t Index = 0; Index < Zones.size(); ++Index)
+	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
 	{
-		const BodyCapsule<Zone>& Part = Zones[Index];
-		const FVector A = Frame.TransformPosition(Peak::ToUnreal(Part.A)), B = Frame.TransformPosition(Peak::ToUnreal(Part.B));
-		const double Width = Part.Radius / 50.0;
-		const FQuat Along = FRotationMatrix::MakeFromZ(B - A).ToQuat();
-		const int32 First = static_cast<int32>(Index) * 3;
-		BodyParts[First]->SetWorldTransform(FTransform(Along, (A + B) * 0.5, FVector(Width, Width, FMath::Max((B - A).Size() / 100.0, 0.001))));
-		BodyParts[First + 1]->SetWorldTransform(FTransform(Along, A, FVector(Width)));
-		BodyParts[First + 2]->SetWorldTransform(FTransform(Along, B, FVector(Width)));
+		if (BodyParts[Index]->GetStaticMesh())
+		{
+			const PieceFrame At = FrameOf(static_cast<BodyPiece>(Index), Pose);
+			const FQuat Turn = FMatrix(Peak::ToUnreal(At.X), Peak::ToUnreal(At.Y), Peak::ToUnreal(At.Z), FVector::ZeroVector).ToQuat();
+			BodyParts[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(At.Origin)), FVector(1.0, 1.0, At.Stretch)));
+		}
 	}
 	if (Gear.Num() > 0)
 	{

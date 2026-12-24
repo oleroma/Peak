@@ -90,6 +90,7 @@ private:
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateBodyMeshes();
+	void Dress();
 	void WearGear();
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
@@ -97,10 +98,11 @@ private:
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY() TObjectPtr<USceneComponent> WeaponRoot;
-	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // in the order of PeakCore::BodyPiece, null where there is none
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WeaponParts;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Gear;        // of the crew only, in the order of PeakCore::GearParts
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
+	UPROPERTY() TObjectPtr<UStaticMesh> GearBall;
 	UPROPERTY() TObjectPtr<UStaticMesh> WeaponBox;
 	UPROPERTY() TObjectPtr<UStaticMesh> WeaponCylinder;
 

@@ -313,21 +313,11 @@ void TestLooks()
 	EXPECT(apart(GearFinish::Cloth, GearFinish::Rubber) > 1.33);
 	EXPECT(apart(GearFinish::Pouch, GearFinish::Cloth) < 3); // slight, not a pattern
 
-	// The capsule numbers in BodyFinish have to match the order of BodyZones.
-	const BodyPose pose;
-	const auto zones = BodyZones(pose);
-	EXPECT(zones.size() == 16);
-	for (size_t i = 0; i < zones.size(); ++i)
-	{
-		const int index = static_cast<int>(i);
-		const bool face = zones[i].Id == Zone::Head || zones[i].Id == Zone::Neck;
-		const bool foot = zones[i].A.z < 10 && zones[i].B.z < 10;
-		const bool hand = IsArm(zones[i].Id) && zones[i].B.x > 21;
-		EXPECT((BodyFinish(index, 0) == GearFinish::Knit) == face);
-		EXPECT((BodyFinish(index, 0) == GearFinish::Rubber) == foot);
-		EXPECT((BodyFinish(index, 2) == GearFinish::Rubber) == (foot || hand));
-		EXPECT((BodyFinish(index, 1) == GearFinish::Rubber) == foot);
-	}
+	// Under the gear nothing of the civilian shows: no skin, no hair.
+	EXPECT(BodyFinish(BodyPiece::HoodedHead, BodyFabric::Skin) == GearFinish::Knit);
+	EXPECT(BodyFinish(BodyPiece::Arms, BodyFabric::Skin) == GearFinish::Rubber);
+	EXPECT(BodyFinish(BodyPiece::Arms, BodyFabric::Shirt) == GearFinish::Cloth);
+	EXPECT(BodyFinish(BodyPiece::LeftFoot, BodyFabric::Shoe) == GearFinish::Rubber);
 }
 
 // ---------------------------------------------------------------- armour

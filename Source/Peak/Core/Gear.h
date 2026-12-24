@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "Anatomy.h"
+#include "BodyShape.h"
 
 namespace PeakCore
 {
@@ -69,19 +70,14 @@ inline const GearLook& LookOf(GearFinish finish)
 	return Looks[static_cast<int>(finish)];
 }
 
-/**
- * The finish of the body itself under the gear, so that no skin shows. The capsule is an index into BodyZones, the
- * piece is 0 for its middle, 1 for the cap at A and 2 for the cap at B, as APeakCharacter builds them.
- */
-inline GearFinish BodyFinish(int capsule, int piece)
+/** The finish of the body itself under the gear, so that no skin shows. */
+inline GearFinish BodyFinish(BodyPiece piece, BodyFabric fabric)
 {
-	constexpr int Neck = 1, FirstLimb = 6, PerSide = 5, Forearm = 1, Foot = 4;
-	if (capsule <= Neck)
+	if (piece <= BodyPiece::Hair)
 	{
 		return GearFinish::Knit;
 	}
-	const int limb = capsule < FirstLimb ? -1 : (capsule - FirstLimb) % PerSide;
-	return limb == Foot || (limb == Forearm && piece == 2) ? GearFinish::Rubber : GearFinish::Cloth;
+	return fabric == BodyFabric::Skin || fabric == BodyFabric::Shoe ? GearFinish::Rubber : GearFinish::Cloth; // gloves and boots
 }
 
 /** The big pieces first, so a renderer that runs short drops the small ones. */
