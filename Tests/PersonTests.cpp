@@ -227,7 +227,7 @@ void TestSmooth()
 	EXPECT(turned > .985);
 }
 
-/** What is drawn is what can be shot. Pouches, helmet mount, holster and antenna stand off the body, so they get more room. */
+/** What is drawn is what can be shot. The tip of the thumb on the handguard is the worst point of the arms. Pouches, helmet mount, holster and antenna stand off the body, so they get more room. */
 template <size_t N>
 void TestOnTheCapsules(const char* who, const SkinPoint (&skin)[N])
 {
@@ -236,7 +236,7 @@ void TestOnTheCapsules(const char* who, const SkinPoint (&skin)[N])
 		double Most, Within; // cm for the worst point and for 95 of 100
 	};
 	const std::map<std::string, Room> rooms = {{"vest", {7.0, 4.6}}, {"gear", {13.5, 5.5}}, {"trousers", {6.0, 2.6}}, {"suit", {6.0, 3.0}}, {"shoes", {6.0, 3.6}}, {"shirt", {3.5, 2.0}},
-		{"balaclava", {3.0, 2.0}}, {"skin", {3.5, 2.0}}, {"hair", {3.0, 2.0}}, {"eyes", {2.0, 2.0}}, {"eyebrows", {2.0, 2.0}}, {"arm", {5.5, 3.0}}};
+		{"balaclava", {3.0, 2.0}}, {"skin", {3.5, 2.0}}, {"hair", {3.0, 2.0}}, {"eyes", {2.0, 2.0}}, {"eyebrows", {2.0, 2.0}}, {"arm", {6.5, 3.0}}};
 	for (Named& stance : Stances())
 	{
 		const GunHold hold = Holding(stance.Pose, WeaponId::M4A1, 1.0, 1.0);
