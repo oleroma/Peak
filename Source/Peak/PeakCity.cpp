@@ -3,6 +3,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Core/EdgeCover.h"
+#include "Core/Skyline.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
@@ -26,7 +27,6 @@ constexpr int32 PerLayer = Kinds * Moments;
 /** Every surface has three meshes: its usual finish, another one such as floorboards, and the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps. */
 constexpr int32 OtherFinish = PerLayer, Dressed = PerLayer * 2, AllMeshes = PerLayer * 3;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
-constexpr float LampBrightness = 30.0f; // as bright on the floor as 80 candela
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 }
 
@@ -246,19 +246,13 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		// Not by the square of the distance: next to a wall that burns the picture out, and the floor stays dark.
 		Lamp->SetUseInverseSquaredFalloff(false);
 		Lamp->SetLightFalloffExponent(2.0f);
-		Lamp->SetIntensity(PeakCityMeshes::LampBrightness);
+		// Rooms, the street and what stands in it each have their own brightness. 30 is as bright on a floor as 80 candela.
+		const LampLook& Shine = LookOfLamp(*City, Peak::ToCore(Tube.GetLocation()), Peak::ToCore(Tube.GetRotation().GetUpVector()));
+		Lamp->SetIntensity(static_cast<float>(Shine.Brightness));
 		Lamp->SetLightColor(Color);
-		// A lamp over the street hangs twice as high as one under a ceiling.
-		const auto Under = [&Tube](const Frame& Tower)
-		{
-			const FVector Away = Tube.GetLocation() - Peak::ToUnreal(Tower.Origin);
-			return FMath::Max(FMath::Abs(Away.X), FMath::Abs(Away.Y)) < CityLayout::HalfWidth;
-		};
-		const bool bStreet = Tube.GetLocation().Z > 400.0 && Tube.GetLocation().Z < 700.0 && Tube.GetRotation().GetUpVector().Z > 0.99
-			&& !Under(City->FrameOf(Region::Alder)) && !Under(City->FrameOf(Region::Birch));
-		Lamp->SetAttenuationRadius(bStreet ? 1000.0f : 480.0f);
-		Lamp->SetInnerConeAngle(30.0f);
-		Lamp->SetOuterConeAngle(76.0f);
+		Lamp->SetAttenuationRadius(static_cast<float>(Shine.Reach));
+		Lamp->SetInnerConeAngle(static_cast<float>(LampInnerDeg));
+		Lamp->SetOuterConeAngle(static_cast<float>(LampOuterDeg));
 		Lamp->SetSpecularScale(0.3f);
 		Lamp->MaxDrawDistance = 9000.0f; // from the far side of the plot the glowing tube is enough
 		Lamp->MaxDistanceFadeRange = 1500.0f;
@@ -288,6 +282,7 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 			Faulty.Tube = Tube;
 			Faulty.Fault = Fault;
 			Faulty.Seed = Seed;
+			Faulty.Brightness = static_cast<float>(Shine.Brightness);
 		}
 	}
 }
@@ -318,7 +313,7 @@ void APeakCity::Tick(float DeltaSeconds)
 		Lamp.Level = Level;
 		if (bOn)
 		{
-			Lamps[Lamp.Lamp]->SetIntensity(PeakCityMeshes::LampBrightness * Level);
+			Lamps[Lamp.Lamp]->SetIntensity(Lamp.Brightness * Level);
 		}
 		if (bOn == bWasOn)
 		{

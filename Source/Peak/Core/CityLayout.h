@@ -5909,7 +5909,8 @@ private:
 		bandage({-160, 300}, 115);
 
 		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, -1500}, {-2700, -2300}, {StreetEndX, StreetEndY});
-		crew(M4A1, {-1900, -2300}, {-3100, -1500}, {-1900, -2700}, {-1500, -1900});
+		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
+		crew(M4A1, {-1150, -1950}, {-3100, -1500}, {-1100, -1500}, {-1900, -2300});
 		bandage({-2500, -1500}, 0);
 	}
 
