@@ -69,6 +69,8 @@ enum class PropKind : uint8_t
 	DoorLeaf, DoorFrame, WindowFrame, Radiator, StairRail, CeilingServices, CeilingGrid, ExitSign, StreetLamp, Rod, Plank,
 	// What broke
 	RockA, RockB, SlabPiece, BrokenWall, BrokenEdge,
+	// The houses across the street, and what stands on their pavement
+	HouseWindow, HouseBlind, HouseDoor, ShopFront, ShopShutter, Awning, AirUnit, Manhole, Drain, LitterBin, BusStop, Lorry,
 	Count
 };
 
@@ -79,8 +81,10 @@ inline double PropSight(PropKind kind)
 	{
 	case PropKind::Sedan: case PropKind::Hatch: case PropKind::Offroad: case PropKind::BurntCar:
 	case PropKind::SedanWindows: case PropKind::HatchWindows: case PropKind::OffroadWindows: case PropKind::StreetLamp: case PropKind::RoofUnit:
+	case PropKind::HouseWindow: case PropKind::HouseBlind: case PropKind::HouseDoor: case PropKind::ShopFront: case PropKind::ShopShutter: case PropKind::Lorry:
 		return 14000;
 	case PropKind::CarDoor: case PropKind::CarLights: case PropKind::RockA: case PropKind::RockB: case PropKind::SlabPiece:
+	case PropKind::Awning: case PropKind::BusStop:
 		return 9000;
 	case PropKind::BrokenEdge: case PropKind::WindowFrame: case PropKind::Curtain: case PropKind::PendantLamp: case PropKind::TableLamp:
 		return 6000;
@@ -98,7 +102,7 @@ inline double PropSight(PropKind kind)
 /** Only what is as large as a car is worth a shadow. */
 inline bool PropShadow(PropKind kind)
 {
-	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit;
+	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry;
 }
 
 namespace PropShapes
@@ -1811,6 +1815,229 @@ inline void BrokenEdge(Maker& m)
 		m.Path(PropFinish::Rust, {{x, -4, -10}, {x, out * 0.5, -10}, {x + tear.Range(-7, 7), out * 0.85, -10 + drop * 0.35}, {x + tear.Range(-12, 12), out, -10 + drop}}, 0.8, {1, 0, 0}, 5);
 	}
 }
+
+// ---------------------------------------------------------------- the houses across the street
+// All of them stand on a wall at y = 0 with the street at -y, so they fit the hollows CityLayout leaves in its fronts.
+// There are a thousand windows: every box counts, and nobody gets close to most of them.
+
+/** 110 wide and 150 high from the sill up. The glass is so thin that a lit pane in front of it hides it. */
+inline void HouseWindow(Maker& m)
+{
+	m.Box(PropFinish::Window, {-55, -0.8, 0}, {55, 0.2, 150}, 0);
+	m.Box(PropFinish::Paint, {-2.5, -7, 0}, {2.5, -0.5, 150}, 0);
+	m.Box(PropFinish::Paint, {-55, -7, 104}, {55, -0.5, 109}, 0);
+	m.Box(PropFinish::Concrete, {-63, -27, -8}, {63, 0, 0}, 0);
+	for (const double x : {-55.0, 50.0})
+	{
+		m.Small(PropFinish::Paint, {x, -8, 0}, {x + 5, -0.5, 150});
+	}
+	m.Small(PropFinish::Paint, {-50, -8, 145}, {50, -0.5, 150});
+	m.Small(PropFinish::Paint, {-50, -8, 0}, {50, -0.5, 6});
+}
+
+/** Hangs down from z = 0, one high, for a window of the width above. */
+inline void HouseBlind(Maker& m)
+{
+	m.Box(PropFinish::Paint, {-50, -3.6, -1}, {50, -2.6, 0}, 0);
+}
+
+/** The bays of a ground floor are 320 wide and 270 high. This one has the way up to the flats and a window with bars. */
+inline void HouseDoor(Maker& m)
+{
+	m.Box(PropFinish::Concrete, {-160, -14, 0}, {-122, 0, 270}, 0);
+	m.Box(PropFinish::Concrete, {-6, -14, 0}, {160, 0, 95}, 0);
+	m.Box(PropFinish::Concrete, {-6, -14, 215}, {160, 0, 270}, 0);
+	m.Box(PropFinish::Concrete, {-6, -14, 95}, {28, 0, 215}, 0);
+	m.Box(PropFinish::Concrete, {132, -14, 95}, {160, 0, 215}, 0);
+	m.Box(PropFinish::Concrete, {-122, -14, 252}, {-6, 0, 270}, 0);
+	m.Box(PropFinish::Concrete, {-132, -44, 0}, {4, -14, 11}, 1.0); // the step
+	m.Box(PropFinish::Paint, {-116, -4, 6}, {-12, 0, 206}, 0);
+	m.Box(PropFinish::Window, {-116, -2, 212}, {-12, 0, 246}, 0);
+	m.Box(PropFinish::Window, {28, -2, 95}, {132, 0, 215}, 0);
+	m.Box(PropFinish::Concrete, {22, -20, 88}, {138, -12, 95}, 0);
+	m.Small(PropFinish::White, {-122, -12, 0}, {-116, 0, 252});
+	m.Small(PropFinish::White, {-12, -12, 0}, {-6, 0, 252});
+	m.Small(PropFinish::White, {-116, -10, 206}, {-12, 0, 212});
+	m.Small(PropFinish::White, {-116, -10, 246}, {-12, 0, 252});
+	for (const double x : {-108.0, -60.0})
+	{
+		m.Small(PropFinish::Paint, {x, -7, 20}, {x + 40, -4, 88}, 1.2);
+		m.Small(PropFinish::Paint, {x, -7, 100}, {x + 40, -4, 192}, 1.2);
+	}
+	m.Small(PropFinish::Chrome, {-26, -11, 92}, {-22, -4, 112}, 0.6);
+	m.Small(PropFinish::Chrome, {6, -16, 128}, {20, -14, 164}, 0.4); // the bells
+	for (int bar = 0; bar < 8; ++bar)
+	{
+		m.Small(PropFinish::Black, {34.0 + bar * 13, -11, 95}, {36.0 + bar * 13, -9, 215});
+	}
+	m.Box(PropFinish::Glow, {-72, -24, 256}, {-56, -14, 268}, 2.0);
+}
+
+/** Glass from the low wall to the sign, and a glass door on one side. A shop that is still lit has its bright pane right behind the goods. */
+inline void ShopFront(Maker& m)
+{
+	const PropFinish metal = PropFinish::Black;
+	m.Box(PropFinish::Window, {-160, -0.8, 0}, {160, 0.2, 222}, 0);
+	m.Box(PropFinish::Paint, {-160, -20, 0}, {62, -4, 42}, 0.8);
+	m.Box(PropFinish::Paint, {-160, -28, 222}, {160, 0, 262}, 0.8); // the board with the name
+	m.Box(PropFinish::Paint, {-160, -33, 262}, {160, 0, 270}, 0);
+	m.Box(metal, {-160, -18, 42}, {62, -4, 47}, 0);
+	m.Box(metal, {-160, -18, 215}, {160, -4, 222}, 0);
+	for (const double x : {-160.0, -52.0, 56.0, 150.0})
+	{
+		m.Box(metal, {x, -18, x > 0 ? 0.0 : 42.0}, {x + (x > 100 ? 10.0 : 6.0), -4, 216}, 0);
+	}
+	m.Box(metal, {62, -14, 0}, {150, -6, 16}, 0);
+	m.Small(metal, {62, -14, 16}, {69, -6, 215});
+	m.Small(metal, {143, -14, 16}, {150, -6, 215});
+	m.Small(PropFinish::Chrome, {72, -19, 85}, {75, -16, 135}, 0.6);
+	// Goods in the window: nothing but shapes against the light behind them.
+	m.Box(PropFinish::Wood, {-154, -14, 96}, {-52, -3.5, 99}, 0);
+	static constexpr double Goods[][4] = {{-146, 47, 24, 30}, {-116, 47, 18, 22}, {-92, 47, 30, 38}, {-148, 99, 14, 26}, {-128, 99, 22, 17}, {-98, 99, 12, 31}, {-80, 99, 20, 21}, {-34, 47, 34, 28}, {12, 47, 30, 44}};
+	for (const auto& g : Goods)
+	{
+		m.Box(static_cast<int>(g[0]) % 4 == 0 ? PropFinish::Wood : PropFinish::Cloth, {g[0], -13, g[1]}, {g[0] + g[2], -4, g[1] + g[3]}, 0);
+	}
+	// A board with offers on the glass, and the net that hides the shop behind the goods.
+	m.Box(PropFinish::Paper, {-160, -3.9, 47}, {-46, -3.4, 92}, 0);
+	m.Box(PropFinish::Wood, {-46, -3.9, 47}, {56, -3.4, 110}, 0);
+	m.Box(PropFinish::Cloth, {69, -5, 16}, {143, -3.4, 74}, 0);
+	m.Box(PropFinish::Paper, {84, -7, 132}, {120, -5, 178}, 0);
+	if (m.Fine)
+	{
+		m.Turn(PropFinish::Cloth, {-18, -8.5, 75}, {{0, 1.5}, {30, 2}, {32, 4.4}, {48, 3.8}, {70, 4.4}, {78, 2}, {84, 1.4}}, 8); // a dress on its stand
+	}
+}
+
+/** Let down for the night. */
+inline void ShopShutter(Maker& m)
+{
+	m.Box(PropFinish::Paint, {-160, -6, 0}, {160, 0, 222}, 0);
+	m.Box(PropFinish::Paint, {-160, -26, 222}, {160, 0, 270}, 1.0);
+	m.Box(PropFinish::Black, {-160, -15, 0}, {-151, 0, 222}, 0);
+	m.Box(PropFinish::Black, {151, -15, 0}, {160, 0, 222}, 0);
+	m.Box(PropFinish::Steel, {-151, -13, 0}, {151, -6, 9}, 0);
+	for (int slat = 0; slat < 17; ++slat)
+	{
+		m.Small(PropFinish::Paint, {-151, -9.5, 13.0 + slat * 12.2}, {151, -6, 21.5 + slat * 12.2});
+	}
+}
+
+/** Canvas over a shop window, 320 wide: its upper edge is at the wall. */
+inline void Awning(Maker& m)
+{
+	m.Add(Bar({{-105, -45}, {0, -4}, {0, 0}, {-105, -42}}, -150, 150, 0), PropFinish::Paint);
+	m.Box(PropFinish::Paint, {-150, -106.5, -62}, {150, -104.5, -42}, 0);
+	for (const double x : {-140.0, 137.0})
+	{
+		m.Small(PropFinish::Steel, {x, -102, -47}, {x + 3, 0, -44.5});
+	}
+}
+
+/** On its brackets below a window. */
+inline void AirUnit(Maker& m)
+{
+	m.Box(PropFinish::White, {-40, -44, 8}, {40, -14, 62}, 1.6);
+	m.Pole(PropFinish::Black, {-10, -44.8, 35}, {-10, -43, 35}, 21, 21, m.Fine ? 16 : 8);
+	m.Small(PropFinish::Steel, {-32, -45.6, 34}, {12, -44.6, 36});
+	m.Small(PropFinish::Steel, {-11, -45.6, 13}, {-9, -44.6, 57});
+	m.Box(PropFinish::Black, {-32, -42, 3}, {-28, 0, 8}, 0);
+	m.Box(PropFinish::Black, {28, -42, 3}, {32, 0, 8}, 0);
+	m.Small(PropFinish::Black, {36, -14, 20}, {39, 0, 23});
+}
+
+/** Lies in the road, a few millimetres proud. */
+inline void Manhole(Maker& m)
+{
+	m.Pole(PropFinish::Black, {0, 0, -1}, {0, 0, 0.5}, 39, 39, 20);
+	m.Pole(PropFinish::Steel, {0, 0, -1}, {0, 0, 0.9}, 33, 33, 20);
+	for (int bar = -2; bar <= 2; ++bar)
+	{
+		m.Small(PropFinish::Black, {-22, bar * 10.0 - 1.6, 0}, {22, bar * 10.0 + 1.6, 1.3});
+	}
+}
+
+inline void Drain(Maker& m)
+{
+	m.Box(PropFinish::Black, {-30, -20, -1}, {30, 20, 0.5}, 0);
+	for (int bar = 0; bar < 7; ++bar)
+	{
+		m.Small(PropFinish::Steel, {-27.0 + bar * 8, -18, 0}, {-22.0 + bar * 8, 18, 1.4});
+	}
+	m.Box(PropFinish::Steel, {-30, -20, -1}, {30, -17, 1.2}, 0);
+	m.Box(PropFinish::Steel, {-30, 17, -1}, {30, 20, 1.2}, 0);
+}
+
+inline void LitterBin(Maker& m)
+{
+	m.Turn(PropFinish::Paint, {0, 0, 0}, {{0, 21}, {5, 22}, {70, 25}, {74, 27}, {80, 27}, {84, 22}}, 14);
+	m.Turn(PropFinish::Black, {0, 0, 84}, {{0, 19}, {1.5, 17}}, 12);
+	m.Small(PropFinish::Steel, {-9, -26, 42}, {9, -22, 60}, 0.6);
+}
+
+/** 300 long with its back at y = 0. The glass and the bright poster are boxes of their own. */
+inline void BusStop(Maker& m)
+{
+	const PropFinish metal = PropFinish::Steel;
+	m.Box(metal, {-155, -125, 232}, {155, 5, 242}, 1.5);
+	for (const double x : {-150.0, -3.0, 144.0})
+	{
+		m.Box(metal, {x, -4, 0}, {x + 6, 2, 232}, 0.6);
+	}
+	m.Box(metal, {-147, -3, 26}, {147, 1, 31}, 0);
+	m.Box(metal, {-147, -3, 206}, {147, 1, 211}, 0);
+	// Around the poster at one end
+	m.Box(metal, {140, -118, 20}, {154, -4, 34}, 0.6);
+	m.Box(metal, {140, -118, 206}, {154, -4, 220}, 0.6);
+	m.Box(metal, {140, -118, 0}, {154, -110, 232}, 0.6);
+	m.Box(metal, {140, -12, 20}, {154, -4, 220}, 0.6);
+	// The bench
+	m.Box(PropFinish::Wood, {-125, -48, 42}, {90, -14, 47}, 0.8);
+	for (const double x : {-105.0, 65.0})
+	{
+		m.Box(metal, {x, -42, 0}, {x + 5, -20, 42}, 0);
+	}
+}
+
+/** A delivery lorry, 620 long, nose to +x. The back stands open and one looks into the white hold. */
+inline void Lorry(Maker& m)
+{
+	const PropFinish skin = PropFinish::White, dark = PropFinish::Black;
+	m.Box(PropFinish::Paint, {-310, -120, 92}, {130, 120, 100}, 0);
+	m.Box(skin, {-310, -120, 100}, {130, -115, 320}, 0);
+	m.Box(skin, {-310, 115, 100}, {130, 120, 320}, 0);
+	m.Box(skin, {-310, -120, 320}, {130, 120, 326}, 0);
+	m.Box(skin, {124, -115, 100}, {130, 115, 320}, 0);
+	// The frame of the opening, rails along the walls and the doors, swung right back
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Box(PropFinish::Steel, {-314, side > 0 ? 112.0 : -122.0, 90}, {-308, side > 0 ? 122.0 : -112.0, 328}, 0.6);
+		m.Box(skin, {-306, side > 0 ? 122.0 : -126.0, 100}, {-192, side > 0 ? 126.0 : -122.0, 320}, 0.6);
+		m.Small(PropFinish::Steel, {-300, side > 0 ? 112.5 : -115.0, 168}, {120, side > 0 ? 115.0 : -112.5, 174});
+		m.Small(PropFinish::Steel, {-250, side > 0 ? 126.0 : -128.0, 108}, {-247, side > 0 ? 128.0 : -126.0, 312});
+		m.Box(PropFinish::RedLamp, {-315, side > 0 ? 88.0 : -110.0, 74}, {-309, side > 0 ? 110.0 : -88.0, 84}, 0.8);
+	}
+	m.Box(PropFinish::Steel, {-314, -112, 320}, {-308, 112, 328}, 0);
+	m.Box(dark, {-314, -112, 70}, {-300, 112, 88}, 1.0);
+	m.Box(dark, {-300, -38, 62}, {270, 38, 92}, 0);
+	// The cab
+	m.Add(Plate({{138, 48}, {306, 48}, {310, 128}, {282, 226}, {262, 242}, {138, 242}}, -108, 108, m.Fine ? 5.0 : 0.0), PropFinish::Paint, 30);
+	m.Add(Plate({{308.5, 134}, {314.5, 134}, {287, 222}, {281, 222}}, -94, 94, 0), PropFinish::Window);
+	for (const double side : {-1.0, 1.0})
+	{
+		const double y0 = side > 0 ? 106.0 : -109.5, y1 = side > 0 ? 109.5 : -106.0;
+		m.Add(Plate({{182, 136}, {290, 136}, {268, 220}, {182, 220}}, y0, y1, 0), PropFinish::Window);
+		m.Small(dark, {176, side > 0 ? 107.0 : -108.8, 58}, {178, side > 0 ? 108.8 : -107.0, 224});
+		m.Small(dark, {292, side > 0 ? 110.0 : -128.0, 150}, {300, side > 0 ? 128.0 : -110.0, 192}, 1.5);
+		m.Box(PropFinish::Glow, {306, side > 0 ? 66.0 : -96.0, 72}, {311.5, side > 0 ? 96.0 : -66.0, 88}, 1.0);
+		for (const double x : {-190.0, 222.0})
+		{
+			m.Pole(dark, {x, side * 78, 46}, {x, side * 112, 46}, 46, 46, 18);
+			m.Pole(PropFinish::Steel, {x, side * 111, 46}, {x, side * 114, 46}, 25, 21, 12);
+		}
+	}
+	m.Box(dark, {300, -100, 44}, {313, 100, 66}, 2.0);
+}
 }
 
 /** Builds one model. The far level has the same outline and the same finishes with a fraction of the triangles. */
@@ -1907,6 +2134,18 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::SlabPiece: PropShapes::SlabPiece(m); break;
 	case PropKind::BrokenWall: PropShapes::BrokenWall(m); break;
 	case PropKind::BrokenEdge: PropShapes::BrokenEdge(m); break;
+	case PropKind::HouseWindow: PropShapes::HouseWindow(m); break;
+	case PropKind::HouseBlind: PropShapes::HouseBlind(m); break;
+	case PropKind::HouseDoor: PropShapes::HouseDoor(m); break;
+	case PropKind::ShopFront: PropShapes::ShopFront(m); break;
+	case PropKind::ShopShutter: PropShapes::ShopShutter(m); break;
+	case PropKind::Awning: PropShapes::Awning(m); break;
+	case PropKind::AirUnit: PropShapes::AirUnit(m); break;
+	case PropKind::Manhole: PropShapes::Manhole(m); break;
+	case PropKind::Drain: PropShapes::Drain(m); break;
+	case PropKind::LitterBin: PropShapes::LitterBin(m); break;
+	case PropKind::BusStop: PropShapes::BusStop(m); break;
+	case PropKind::Lorry: PropShapes::Lorry(m); break;
 	case PropKind::Count: break;
 	}
 	return m.Mesh.Result();
