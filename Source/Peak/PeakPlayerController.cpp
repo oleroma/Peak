@@ -1,12 +1,15 @@
 #include "PeakPlayerController.h"
 
 #include "AudioDevice.h"
+#include "Core/Credits.h"
 #include "Core/Lean.h"
 #include "Core/Quality.h"
 #include "Core/Weapons.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
 #include "PeakQuality.h"
@@ -33,7 +36,7 @@ enum EMenuRow : int32
 	RowGraphics, RowBrightness, RowFov, RowCameraMotion, RowVolume,
 	RowMouse, RowAimScale, RowStick,
 	RowGyroOn, RowGyroYaw, RowGyroPitch, RowGyroLean, RowLeanMode, RowInvertPitch, RowInvertLean,
-	RowRecentre, RowReset, RowResume, RowQuit, RowCount
+	RowRecentre, RowReset, RowCredits, RowResume, RowQuit, RowCount
 };
 
 /** A line whose value slides, and keeps sliding while the key is held. */
@@ -425,6 +428,7 @@ TArray<FPeakMenuRow> APeakPlayerController::DescribeMenu() const
 	Rows[PeakInput::RowInvertLean] = {TEXT("Invert lean"), OnOff(bInvertGyroLean)};
 	Rows[PeakInput::RowRecentre] = {TEXT("Recentre the gyro"), FString()};
 	Rows[PeakInput::RowReset] = {TEXT("Reset all to default"), FString(), -1.0f, TEXT("Game")};
+	Rows[PeakInput::RowCredits] = {TEXT("Credits"), FString()};
 	Rows[PeakInput::RowResume] = {TEXT("Back to the game"), FString()};
 	Rows[PeakInput::RowQuit] = {TEXT("Quit"), FString()};
 	return Rows;
@@ -433,6 +437,7 @@ TArray<FPeakMenuRow> APeakPlayerController::DescribeMenu() const
 void APeakPlayerController::SetMenuOpen(bool bOpen)
 {
 	bMenuOpen = bOpen;
+	bCreditsOpen = false;
 	MenuRepeatSeconds = 0.0;
 	SetPause(bOpen);
 	if (!bOpen)
@@ -467,7 +472,14 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 		}
 		return;
 	}
-	if (Pressed({EKeys::Escape, EKeys::Gamepad_Special_Left, EKeys::Gamepad_FaceButton_Right}, PadShare | PadOptions | PadCircle))
+	const bool bBack = Pressed({EKeys::Escape, EKeys::Gamepad_Special_Left, EKeys::Gamepad_FaceButton_Right}, PadShare | PadOptions | PadCircle);
+	const bool bPress = Pressed({EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, PadCross);
+	if (bCreditsOpen && (bBack || bPress))
+	{
+		bCreditsOpen = false; // back to the settings, not to the game
+		return;
+	}
+	if (bBack)
 	{
 		SetMenuOpen(false);
 		return;
@@ -475,8 +487,16 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 
 	const int32 Down = (Pressed({EKeys::Down, EKeys::S, EKeys::MouseScrollDown, EKeys::Gamepad_DPad_Down}, PadDown) ? 1 : 0)
 		- (Pressed({EKeys::Up, EKeys::W, EKeys::MouseScrollUp, EKeys::Gamepad_DPad_Up}, PadUp) ? 1 : 0);
+	if (bCreditsOpen)
+	{
+		constexpr int32 Leap = 5;
+		const int32 Across = (Pressed({EKeys::Right, EKeys::D, EKeys::PageDown, EKeys::Gamepad_DPad_Right}, PadRight) ? Leap : 0)
+			- (Pressed({EKeys::Left, EKeys::A, EKeys::PageUp, EKeys::Gamepad_DPad_Left}, PadLeft) ? Leap : 0);
+		FirstCredit = FMath::Clamp(FirstCredit + Down + Across, 0, FMath::Max(Credits.Num() - 1, 0));
+		return;
+	}
 	MenuRow = (MenuRow + Down + PeakInput::RowCount) % PeakInput::RowCount;
-	if (Pressed({EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, PadCross))
+	if (bPress)
 	{
 		PressMenuRow();
 		return;
@@ -553,6 +573,9 @@ void APeakPlayerController::PressMenuRow()
 	case PeakInput::RowReset:
 		ResetSettings();
 		break;
+	case PeakInput::RowCredits:
+		OpenCredits();
+		break;
 	case PeakInput::RowResume:
 		SetMenuOpen(false);
 		break;
@@ -567,6 +590,22 @@ void APeakPlayerController::PressMenuRow()
 		}
 		break;
 	}
+}
+
+void APeakPlayerController::OpenCredits()
+{
+	if (Credits.Num() == 0)
+	{
+		TArray<uint8> Bytes;
+		FFileHelper::LoadFileToArray(Bytes, *(FPaths::ProjectDir() / TEXT("Assets/CREDITS.md")));
+		for (const CreditLine& Entry : ReadCredits(std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()))))
+		{
+			const FString Changes = Entry.Changes.empty() ? FString() : TEXT(" Changed: ") + FString(UTF8_TO_TCHAR(Entry.Changes.c_str()));
+			Credits.Add({UTF8_TO_TCHAR(Entry.Title.c_str()), FString(TEXT("By ")) + UTF8_TO_TCHAR(Entry.Author.c_str()) + TEXT(". ") + UTF8_TO_TCHAR(Entry.Licence.c_str()) + TEXT(".") + Changes, UTF8_TO_TCHAR(Entry.Link.c_str())});
+		}
+	}
+	FirstCredit = 0;
+	bCreditsOpen = true;
 }
 
 void APeakPlayerController::ResetSettings()
