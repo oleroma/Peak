@@ -216,7 +216,15 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		Lamp->SetLightFalloffExponent(2.0f);
 		Lamp->SetIntensity(PeakCityMeshes::LampBrightness);
 		Lamp->SetLightColor(Color);
-		Lamp->SetAttenuationRadius(480.0f);
+		// A lamp over the street hangs twice as high as one under a ceiling.
+		const auto Under = [&Tube](const Frame& Tower)
+		{
+			const FVector Away = Tube.GetLocation() - Peak::ToUnreal(Tower.Origin);
+			return FMath::Max(FMath::Abs(Away.X), FMath::Abs(Away.Y)) < CityLayout::HalfWidth;
+		};
+		const bool bStreet = Tube.GetLocation().Z > 400.0 && Tube.GetLocation().Z < 700.0 && Tube.GetRotation().GetUpVector().Z > 0.99
+			&& !Under(City->FrameOf(Region::Alder)) && !Under(City->FrameOf(Region::Birch));
+		Lamp->SetAttenuationRadius(bStreet ? 1000.0f : 480.0f);
 		Lamp->SetInnerConeAngle(30.0f);
 		Lamp->SetOuterConeAngle(76.0f);
 		Lamp->SetSpecularScale(0.3f);
