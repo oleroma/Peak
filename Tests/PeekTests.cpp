@@ -502,6 +502,7 @@ struct Doorway
 		Gait gait;
 		GaitInput stand;
 		stand.Hold = stand.Aim = 1.0;
+		stand.Corner = peek.Side();
 		for (int i = 0; i < 120; ++i)
 		{
 			gait.Update(Pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
