@@ -619,7 +619,12 @@ void APeakStory::MovePlayer(const FVector& Feet, double Yaw)
 
 bool APeakStory::EnemiesAllowed() const
 {
-	return Now == EPeakAct::Descent && Opening && Opening->IsOver();
+	return Now == EPeakAct::Descent && Opening && Opening->IsQuietOver();
+}
+
+bool APeakStory::WalksSlowly() const
+{
+	return Now == EPeakAct::Waking && !(Opening && Opening->IsChase());
 }
 
 FVector APeakStory::Checkpoint(double& OutYaw) const
@@ -631,7 +636,7 @@ FVector APeakStory::Checkpoint(double& OutYaw) const
 		OutYaw = PeakScript::YawTo(Start, PeakScript::At(Places.PartyCentre));
 		return Start;
 	}
-	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Now < EPeakAct::Descent ? Places.Corner : EnemiesAllowed() ? Places.CedarPivot : Places.AmbushDoor));
+	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Now < EPeakAct::Descent ? Places.Corner : Opening && Opening->IsOver() ? Places.CedarPivot : Places.AmbushDoor));
 	return SafePlace;
 }
 

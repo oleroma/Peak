@@ -50,7 +50,7 @@ public:
 	/** Not before the opening on the top floor is over. */
 	bool EnemiesAllowed() const;
 	/** Still dazed. */
-	bool WalksSlowly() const { return Now == EPeakAct::Waking; }
+	bool WalksSlowly() const;
 	/** The player can neither move nor look. */
 	bool IsHeld() const { return Now == EPeakAct::Blasts || Now == EPeakAct::Silence || Now == EPeakAct::End; }
 	bool CanSkip() const { return Now < EPeakAct::Silence; }
@@ -59,6 +59,8 @@ public:
 	const FString& Subtitle() const { return Line; }
 	const FString& Objective() const { return Goal; }
 	void Tell(const TCHAR* Text, double Seconds) { Say(Text, Seconds); }
+	/** Does not wait for the radio to finish. */
+	void Interrupt(const TCHAR* Text, double Seconds) { Speech.Empty(); Say(Text, Seconds); }
 	void SetGoal(const TCHAR* Text) { Goal = Text; }
 
 private:

@@ -30,6 +30,10 @@ public:
 
 	/** The crew searches the towers from here on. */
 	bool IsOver() const { return Stage == EStage::Over; }
+	/** After a breather. */
+	bool IsQuietOver() const { return IsOver() && Clock > 15.0; }
+	/** He is after an unarmed player: time to run. */
+	bool IsChase() const { return Stage == EStage::Chase; }
 
 private:
 	enum class EStage : uint8
@@ -49,7 +53,10 @@ private:
 	void Wait(APeakCharacter& Player);
 	void Alarm(APeakCharacter& Player, double Before);
 	/** From now on the guard thinks for himself. */
-	void Unleash(EStage Next);
+	void Unleash(EStage Next, APeakCharacter& Player);
+	bool GuardSees(const APeakCharacter& Player) const;
+	/** Whoever killed the player must not wait where they start again. */
+	void ClearCheckpoint(const APeakCharacter& Player);
 	void SpawnSquad(const APeakCharacter& Player);
 	void Remove(TObjectPtr<APeakCharacter>& Person);
 	void AimLamp();

@@ -111,5 +111,6 @@ private:
 	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
 	FVector2D RecoilShown = FVector2D::ZeroVector;
 	double FallSpeed = 0.0;
+	bool bOutOfTheWay = false;                     // lying down, others walk over
 	double UnsteadyBlood = 0.0;                    // ml waiting to drip
 };
