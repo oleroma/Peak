@@ -273,7 +273,7 @@ void TestFirstStep()
 void TestFalls()
 {
 	double furthest = 0.0, highest = 0.0, slowest = 0.0;
-	int upright = 0, raised = 0, folded = 0;
+	int upright = 0, raised = 0, folded = 0, wrung = 0;
 	for (int k = 0; k < 60; ++k)
 	{
 		Walker w = Make(Cases[static_cast<size_t>(k) % Cases.size()]);
@@ -319,6 +319,8 @@ void TestFalls()
 		}
 		raised += limb > 32.0 ? 1 : 0;
 		upright += head > 45.0 ? 1 : 0;
+		const Vec3 along = Normalized(b.Chest.Z + b.Pelvis.Z);
+		wrung += std::fabs(std::atan2(Dot(Cross(b.Pelvis.Y, b.Chest.Y), along), Dot(b.Pelvis.Y, b.Chest.Y))) > 1.15 ? 1 : 0;
 		EXPECT(b.Limp == 1.0);
 		for (int i = 0; i < 2; ++i)
 		{
@@ -333,10 +335,11 @@ void TestFalls()
 		HoldGun(w.Pose, {});
 		EXPECT(HandShapeOf({}, true) == HandShape::Relaxed);
 	}
-	std::printf("  falls: %.0f cm at most, heads up to %.0f cm above the floor, %d propped up, %d with a limb in the air, at rest after %.1f s\n", furthest, highest, upright, raised, slowest);
+	std::printf("  falls: %.0f cm at most, heads up to %.0f cm above the floor, %d propped up, %d with a limb in the air, %d wrung, at rest after %.1f s\n", furthest, highest, upright, raised, wrung, slowest);
 	EXPECT(furthest < 600.0); // a sprinter
 	EXPECT(upright <= 4);
 	EXPECT(raised <= 6);
+	EXPECT(wrung <= 6); // the hips turned right away from the shoulders
 	EXPECT(folded <= 1); // a thigh beside the ribs or bent far back tears the skin at the hip
 	EXPECT(slowest < 6.1);
 }

@@ -98,7 +98,13 @@ def material(folder, name, factor=None):
     n = t.nodes.new("ShaderNodeNormalMap")
     t.links.new(tex("Normal", True).outputs[0], n.inputs["Color"])
     t.links.new(n.outputs[0], b.inputs["Normal"])
-    if (folder / f"T_{name}_Mask.jpg").exists():
+    if not (folder / f"T_{name}_Mask.jpg").exists():
+        # The game does not draw the inside of clothes: what shows as a hole there is a hole here.
+        front = t.nodes.new("ShaderNodeMath")
+        front.operation, front.inputs[0].default_value = "SUBTRACT", 1
+        t.links.new(t.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], front.inputs[1])
+        t.links.new(front.outputs[0], b.inputs["Alpha"])
+    else:
         # Cut out, as the game does it.
         cut = t.nodes.new("ShaderNodeMath")
         cut.operation, cut.inputs[1].default_value = "GREATER_THAN", .4
@@ -359,7 +365,7 @@ def main():
         "hands_m4_hip": eyes("M4A1", aim=0, view=1), "hands_m4_aimed": eyes("M4A1", 65, aim=1, view=0), "hands_pistol": eyes("Glock17", 65, aim=.75), "hands_shotgun": eyes("M870", aim=0), "hands_close": close("M4A1"), "hands_close_shotgun": close("M870"),
         "capsules_lean_32": hit((420, 0, 110), (0, 0, 88), 58, lean=32), "capsules_lean_16": hit((420, 0, 110), (0, 0, 88), 58, lean=16), "capsules_upright": hit((420, 0, 110), (0, 0, 88), 58),
         "capsules_crouched": hit((300, 260, 110), (0, 0, 65), 55, crouch=1), "capsules_side": hit((0, -420, 110), (15, 0, 88), 58), "guests": guests,
-        "fallen_2": fallen(2, 30), "fallen_3": fallen(3, 30), "fallen_4": fallen(4, 30), "fallen_2_close": fallen(2), "fallen_4_close": fallen(4), "fallen_14": fallen(14, 30), "guests_close": faces}
+        "fallen_2": fallen(2, 30), "fallen_3": fallen(3, 30), "fallen_4": fallen(4, 30), "fallen_2_close": fallen(2), "fallen_4_close": fallen(4), "fallen_14": fallen(14, 30), **{f"fallen_{k}": fallen(k, 30) for k in (0, 1, 5, 6, 7, 8, 9)}, "guests_close": faces}
     for name, make in todo.items():
         if not only or name in only:
             make(out / f"{name}.png")

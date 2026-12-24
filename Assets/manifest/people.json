@@ -47,23 +47,23 @@
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "5cebc81d0cfa946e7a21260cf75eea18a7076cb61ecd7148fcd2e81898466b9f",
-    "bytes": 1121076
+    "sha256": "d3d4827fbd9cd5f94f88bfa44df5bce880458107f204d5f933fced3be8ff8b02",
+    "bytes": 1136852
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "3c0a3d1a9698ecf28ff62b8ff74e77f30667c61a71b6d0a14e3f4b9709d6f5ee",
-    "bytes": 344756
+    "sha256": "861fbdb9d87885b6ac00633a64cf95a1924144aa7c189e506df6b908e1bc85a4",
+    "bytes": 345845
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "57f633b773fe5f34d8c5e1317439eef50c35271eec5d6310a18d364cf9e2238f",
-    "bytes": 1424089
+    "sha256": "c0d08ccd4f6d14891439cc2e30c9aaf575ad8042b9ef24c1cb91b974759039fe",
+    "bytes": 1424314
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "1d8d4f2492ec8ce5f5f1e7af9542c8945d41433e5d34bcf6dd9b1df5828d6b34",
-    "bytes": 740983
+    "sha256": "2189a4bbe82d5f45d157352e833c8070b03fc1a8769082e52a50411fe1590f98",
+    "bytes": 740922
    },
    {
     "path": "People/Crew/T_CrewVest_Color.jpg",
@@ -97,18 +97,18 @@
    },
    {
     "path": "People/Crew/T_CrewGear_Color.jpg",
-    "sha256": "8b736aeca2194bc6014e0307ff521c5f9fb1be3bf32a15758599aad1c292ed5c",
-    "bytes": 580429
+    "sha256": "00c426ee6563df027db0ec25633f5be8244e2e508ec45b014828c653b5789a88",
+    "bytes": 574197
    },
    {
     "path": "People/Crew/T_CrewGear_Normal.jpg",
-    "sha256": "cc6ea062ca11c3a16eec20660413115b7fdc0c2d4632f153b2306f446efd01af",
-    "bytes": 1761031
+    "sha256": "8f2d480f0006f36ccd4edb4f4ad615cbe31e3042397bc57f5d543906c0b71917",
+    "bytes": 1734852
    },
    {
     "path": "People/Crew/T_CrewGear_ORM.jpg",
-    "sha256": "6db84ab1f87bd2c4b4e55ab8f8c66692cbf0f4df89b3b033d018ac703c36c160",
-    "bytes": 1331110
+    "sha256": "9fd4420df848ffa7722b78865c2501feef8144dc3757a335fd20f71199e5d3f5",
+    "bytes": 1310276
    }
   ],
   "main": "People/Crew/Crew.glb",
@@ -144,13 +144,13 @@
    ]
   },
   "triangles": {
-   "whole": 27582,
+   "whole": 28202,
    "shirt": 4022,
    "gloves": 2315,
    "balaclava": 1647,
    "vest": 7799,
-   "trousers": 3000,
-   "gear": 7599,
+   "trousers": 3619,
+   "gear": 7600,
    "shoes": 1200
   },
   "lods": [

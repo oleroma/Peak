@@ -322,6 +322,7 @@ class Build:
             into_boots(part)
         light = wear.reduce(part, triangles)
         piece, place, mask = self.dyed(light, f / "M_Trousers_02.png", f / "M_Trousers_02_NRM.png", colour, size, contrast=.5, step=16)
+        piece.part = lined(light, lambda p: (abs(p[1]) < 11) & (p[2] > 66) & (p[2] < 97))
         return self.dirt(piece, place, 38, .55), place, part
 
     def crew(self):
@@ -571,9 +572,21 @@ def tuck(shirt, vest):
         if hit[0] is None:
             continue
         room = hit[3] - 4
-        if room < .7:
-            shirt.points[i] = p + way * (room - .7)
+        if room < 1.0:
+            shirt.points[i] = p + way * (room - 1.0)
         hidden[i] = not (p[2] > 138 and abs(p[1]) < 10)  # one sees into the collar
+    # What the vest covers stays below it when an arm goes up or back.
+    joined = [np.zeros(0, int) for _ in shirt.points]
+    for f in shirt.faces:
+        for i in f:
+            joined[i] = np.union1d(joined[i], f)
+    stay = hidden.astype(float)
+    for _ in range(3):
+        stay = np.maximum(hidden, [stay[j].mean() if len(j) else 0 for j in joined])
+    arms = [i for name, i in INDEX.items() if "Arm" in name or "Forearm" in name or "Elbow" in name]
+    moved = shirt.weights[:, arms] * stay[:, None]
+    shirt.weights[:, arms] -= moved
+    shirt.weights[:, INDEX["Torso"]] += moved.sum(1)
     # Below the vest it is tucked into the trousers.
     low = trunk & (shirt.points[:, 2] < 106)
     shirt.points[low, :2] *= (1 - .3 * smooth((106 - shirt.points[low, 2]) / 8))[:, None]
@@ -588,6 +601,14 @@ def tuck(shirt, vest):
     chosen = [i for i, f in enumerate(shirt.faces) if not all(near[f]) and max(shirt.points[f, 2]) > 98]
     shirt.faces, shirt.face_uvs = [shirt.faces[i] for i in chosen], [shirt.face_uvs[i] for i in chosen]
     return wear.tidy(shirt)
+
+
+def lined(part, where):
+    """Draws the inside of some of it as well: a crotch folds over when a thigh turns far, and would show a hole."""
+    chosen = [i for i, f in enumerate(part.faces) if where(part.points[f].mean(0))]
+    first = len(part.points)
+    return wear.tidy(wear.Part(part.name, np.concatenate([part.points, part.points - wear.vertex_normals(part) * .3]), part.faces + [[int(v) + first for v in part.faces[i]][::-1] for i in chosen],
+                               part.uvs, part.face_uvs + [list(part.face_uvs[i])[::-1] for i in chosen], np.concatenate([part.weights, part.weights])))
 
 
 def into_boots(part):

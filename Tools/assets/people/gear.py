@@ -449,9 +449,9 @@ def scarf(gear):
 
 def laces(gear, boots):
     """Crossed laces, and a padded rim at the top of the boots."""
-    for side, foot, shin in ((1, "LeftFoot", "LeftShin"), (-1, "RightFoot", "RightShin")):
+    for side, shin in ((1, "LeftShin"), (-1, "RightShin")):
         middle = np.array([-2.4, side * 10.6])
-        for k, height in enumerate(np.linspace(9.0, 20.5, 7)):
+        for k, height in enumerate(np.linspace(11.6, 20.5, 6)):
             for way in (-1, 1):
                 path, out = [], []
                 for u in np.linspace(-1, 1, 9):
@@ -461,7 +461,7 @@ def laces(gear, boots):
                     hit = boots.towards(start + o * 14, -o, start + o * 4.6)
                     path.append(hit + o * .22)
                     out.append(o)
-                gear.add(*ribbon(path, out, .55, .35), PLASTIC, foot if height < 12 else shin)
+                gear.add(*ribbon(path, out, .55, .35), PLASTIC, shin)
         rim, around = [], np.linspace(0, 2 * np.pi, 40, endpoint=False)
         for a in around:
             o = np.array([np.cos(a), np.sin(a), 0])

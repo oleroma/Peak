@@ -671,6 +671,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
 	In.Aim = Ads;
+	In.Corner = Corner.Side();
 	In.Limp = Condition.Limp;
 	In.LimpSide = Condition.LimpSide;
 	In.Effort = FMath::Max(Ramp(Vitals.HeartRate(), 75.0, 160.0), 1.0 - Breath.Left);

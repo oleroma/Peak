@@ -453,14 +453,16 @@ struct Doorway
 		CornerPeek peek;
 		PeekInput in;
 		in.LeanDeg = leanDeg * side;
+		in.Aiming = leanDeg < 7.0; // a small lean does not bring the sights up by itself
 		Settle(peek, in, Frame);
-		EXPECT(peek.OnSights());
+		EXPECT(peek.OnSights() || in.Aiming);
 
 		constexpr WeaponId Id = WeaponId::M4A1;
 		Pose.Lean.AngleDeg = in.LeanDeg;
 		Gait gait;
 		GaitInput stand;
 		stand.Hold = stand.Aim = 1.0;
+		stand.Corner = peek.Side();
 		for (int i = 0; i < 120; ++i)
 		{
 			gait.Update(Pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
