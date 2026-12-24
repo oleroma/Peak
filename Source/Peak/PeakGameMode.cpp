@@ -1,0 +1,326 @@
+#include "PeakGameMode.h"
+
+#include "Components/CapsuleComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "PeakBallistics.h"
+#include "PeakBot.h"
+#include "PeakCharacter.h"
+#include "PeakCity.h"
+#include "PeakEffects.h"
+#include "PeakHud.h"
+#include "PeakPlayerController.h"
+#include "PeakSky.h"
+#include "PeakTypes.h"
+
+static TAutoConsoleVariable<int32> CVarPeakBots(TEXT("peak.Bots"), 4, TEXT("How many opponents are kept in play."));
+
+namespace PeakGameModeDetail
+{
+constexpr double BodySeconds = 12.0;
+constexpr double PlayerRespawnSeconds = 5.0;
+constexpr double BotReplaceSeconds = 4.0;
+
+template <typename ActorType>
+ActorType* SpawnFixture(UWorld* World)
+{
+	FActorSpawnParameters Params;
+	Params.ObjectFlags |= RF_Transient;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	return World->SpawnActor<ActorType>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+}
+
+/** The body is finished by hand so that its team is known in BeginPlay. */
+APeakCharacter* SpawnBody(UWorld* World, UClass* Class, const FVector& Feet, double Yaw, int32 Team)
+{
+	const double HalfHeight = GetDefault<APeakCharacter>(Class)->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FTransform At(FRotator(0.0, Yaw, 0.0), Feet + FVector(0.0, 0.0, HalfHeight + 3.0));
+	APeakCharacter* Body = World->SpawnActorDeferred<APeakCharacter>(
+		Class, At, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
+	if (Body)
+	{
+		Body->Team = Team;
+		Body->FinishSpawning(At);
+	}
+	return Body;
+}
+
+double YawTowards(const FVector& From, const FVector& To)
+{
+	return (To - From).Rotation().Yaw;
+}
+
+/** The foot of the climb through the fallen tower. */
+FVector WreckEntrance(const PeakCore::CityLayout& Layout)
+{
+	const PeakCore::NavNode* Lowest = nullptr;
+	for (const PeakCore::NavNode& Node : Layout.Nodes)
+	{
+		if (Node.Where == PeakCore::Region::Wreck && (!Lowest || Node.Position.z < Lowest->Position.z))
+		{
+			Lowest = &Node;
+		}
+	}
+	return Lowest ? Peak::ToUnreal(Lowest->Position) : FVector(1200.0, 0.0, 3600.0);
+}
+
+/** A random place on the upper storeys of Cedar, one flight or two below the wreck. */
+bool PickCedar(const PeakCore::CityLayout& Layout, FVector& OutFeet)
+{
+	TArray<FVector> Places;
+	for (const PeakCore::NavNode& Node : Layout.Nodes)
+	{
+		if (Node.Where == PeakCore::Region::Cedar && Node.Storey >= 7 && Node.Storey <= 9)
+		{
+			Places.Add(Peak::ToUnreal(Node.Position));
+		}
+	}
+	if (Places.IsEmpty())
+	{
+		return false;
+	}
+	OutFeet = Places[FMath::RandRange(0, Places.Num() - 1)];
+	return true;
+}
+}
+
+APeakGameMode::APeakGameMode()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	DefaultPawnClass = APeakCharacter::StaticClass();
+	PlayerControllerClass = APeakPlayerController::StaticClass();
+	HUDClass = APeakHud::StaticClass();
+}
+
+APeakGameMode* APeakGameMode::Get(const UObject* WorldContext)
+{
+	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	return World ? World->GetAuthGameMode<APeakGameMode>() : nullptr;
+}
+
+void APeakGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+	Super::InitGame(MapName, Options, ErrorMessage);
+	// The player is spawned before BeginPlay and needs a floor by then.
+	UWorld* World = GetWorld();
+	PeakGameModeDetail::SpawnFixture<APeakSky>(World);
+	CityActor = PeakGameModeDetail::SpawnFixture<APeakCity>(World);
+	if (CityActor)
+	{
+		CityActor->Build();
+	}
+	EffectsActor = PeakGameModeDetail::SpawnFixture<APeakEffects>(World);
+	BallisticsActor = PeakGameModeDetail::SpawnFixture<APeakBallistics>(World);
+}
+
+void APeakGameMode::StartPlay()
+{
+	Super::StartPlay();
+	const int32 Wanted = CVarPeakBots.GetValueOnGameThread();
+	for (int32 Index = 0; Index < Wanted; ++Index)
+	{
+		SpawnBot();
+	}
+}
+
+void APeakGameMode::Register(APeakCharacter* Character)
+{
+	if (Character)
+	{
+		Everyone.AddUnique(Character);
+	}
+}
+
+void APeakGameMode::Unregister(APeakCharacter* Character)
+{
+	Everyone.Remove(Character);
+	DeadSince.Remove(Character);
+}
+
+void APeakGameMode::RestartPlayer(AController* NewPlayer)
+{
+	if (!NewPlayer || NewPlayer->IsPendingKillPending() || !CityActor)
+	{
+		return;
+	}
+	const PeakCore::CityLayout& Layout = CityActor->Layout();
+	APawn* OldPawn = NewPlayer->GetPawn();
+	FVector Feet;
+	if (OldPawn)
+	{
+		Feet = PickSpawn(OldPawn->GetActorLocation(), 2000.0, 8000.0);
+		NewPlayer->UnPossess();
+		// A corpse stays where it fell. A living body without a mind would only be in the way.
+		APeakCharacter* OldBody = Cast<APeakCharacter>(OldPawn);
+		if (!OldBody || OldBody->Body().Alive())
+		{
+			Unregister(OldBody);
+			OldPawn->Destroy();
+		}
+	}
+	else if (!PeakGameModeDetail::PickCedar(Layout, Feet))
+	{
+		Feet = PickSpawn(FVector::ZeroVector, 0.0, 1.0e6);
+	}
+
+	const double Yaw = PeakGameModeDetail::YawTowards(Feet, PeakGameModeDetail::WreckEntrance(Layout));
+	// The stock spawn refuses to place a pawn that touches anything, so the body is made here and handed over.
+	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(GetWorld(), APeakCharacter::StaticClass(), Feet, Yaw, 0);
+	if (Body)
+	{
+		Register(Body);
+		NewPlayer->SetPawn(Body);
+		RestartPlayerAtTransform(NewPlayer, Body->GetActorTransform());
+	}
+}
+
+void APeakGameMode::SpawnBot()
+{
+	if (!CityActor)
+	{
+		return;
+	}
+	FVector Player(0.0, 0.0, 8.0 * PeakCore::CityLayout::StoreyHeight);
+	for (const TObjectPtr<APeakCharacter>& Character : Everyone)
+	{
+		if (IsValid(Character) && Character->Team == 0)
+		{
+			Player = Character->GetActorLocation(); // the newest one is last, so an old corpse does not count
+		}
+	}
+	const FVector Feet = PickSpawn(Player, 1500.0, 6000.0);
+	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(
+		GetWorld(), APeakCharacter::StaticClass(), Feet, FMath::FRandRange(-180.0, 180.0), 1);
+	if (!Body)
+	{
+		return;
+	}
+	Register(Body);
+	Body->Equip(static_cast<PeakCore::WeaponId>(FMath::RandRange(0, static_cast<int32>(PeakCore::WeaponId::Count) - 1)));
+	if (APeakBot* Mind = PeakGameModeDetail::SpawnFixture<APeakBot>(GetWorld()))
+	{
+		Mind->Possess(Body);
+	}
+}
+
+FVector APeakGameMode::PickSpawn(const FVector& Avoid, double MinDistance, double MaxDistance) const
+{
+	const std::vector<PeakCore::NavNode>& Nodes = CityActor->Layout().Nodes;
+	if (Nodes.empty())
+	{
+		return Avoid;
+	}
+	const UWorld* World = GetWorld();
+	const auto IsTaken = [this, World](const FVector& Feet)
+	{
+		for (const TObjectPtr<APeakCharacter>& Character : Everyone)
+		{
+			if (!IsValid(Character) || !Character->Body().Alive())
+			{
+				continue;
+			}
+			if (FVector::DistSquared(Character->GetActorLocation(), Feet) < FMath::Square(400.0))
+			{
+				return true;
+			}
+			// Nobody may see a person appear, whichever way they happen to look.
+			const FVector Eye = Character->EyeLocation();
+			if (APeakBot::ClearLine(World, Eye, Feet + FVector(0.0, 0.0, 165.0), Character.Get())
+				|| APeakBot::ClearLine(World, Eye, Feet + FVector(0.0, 0.0, 60.0), Character.Get()))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+
+	// Give up the preferences one at a time: first the height, then the distance.
+	const double Rise = 3.0 * PeakCore::CityLayout::StoreyHeight + 100.0;
+	for (int32 Pass = 0; Pass < 3; ++Pass)
+	{
+		int32 Checks = 0;
+		for (int32 Try = 0; Try < 1500 && Checks < 60; ++Try)
+		{
+			const FVector Feet = Peak::ToUnreal(Nodes[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Nodes.size()) - 1))].Position);
+			const double Distance = FVector::Dist(Feet, Avoid);
+			if (Distance < MinDistance || (Pass < 2 && Distance > MaxDistance) || (Pass == 0 && FMath::Abs(Feet.Z - Avoid.Z) > Rise))
+			{
+				continue;
+			}
+			++Checks;
+			if (!IsTaken(Feet))
+			{
+				return Feet;
+			}
+		}
+	}
+	// Practically unreachable: the far end of the city is always out of sight.
+	FVector Farthest = Avoid;
+	for (const PeakCore::NavNode& Node : Nodes)
+	{
+		const FVector Feet = Peak::ToUnreal(Node.Position);
+		if (FVector::DistSquared(Feet, Avoid) > FVector::DistSquared(Farthest, Avoid))
+		{
+			Farthest = Feet;
+		}
+	}
+	return Farthest;
+}
+
+void APeakGameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const double Now = GetWorld()->GetTimeSeconds();
+
+	// Spawning and clearing change the list, so the loop only decides.
+	TArray<APeakCharacter*> Expired;
+	TArray<AController*> Waiting;
+	int32 Bots = 0;
+	Everyone.RemoveAll([](const TObjectPtr<APeakCharacter>& Character) { return !IsValid(Character); });
+	for (const TObjectPtr<APeakCharacter>& Character : Everyone)
+	{
+		double DeadFor = 0.0;
+		if (!Character->Body().Alive()) // unconscious people may still wake up
+		{
+			if (const double* Since = DeadSince.Find(Character.Get()))
+			{
+				DeadFor = Now - *Since;
+			}
+			else
+			{
+				DeadSince.Add(Character.Get(), Now);
+				const APeakCharacter* Killer = Character->LastAttacker.Get();
+				KillCount += Character->Team == 1 && Killer && Killer->Team == 0 ? 1 : 0;
+			}
+		}
+		Bots += Character->Team == 1 && DeadFor < PeakGameModeDetail::BotReplaceSeconds ? 1 : 0;
+		if (DeadFor > PeakGameModeDetail::PlayerRespawnSeconds && Cast<APlayerController>(Character->GetController()))
+		{
+			Waiting.Add(Character->GetController());
+		}
+		else if (DeadFor > PeakGameModeDetail::BodySeconds)
+		{
+			Expired.Add(Character.Get());
+		}
+	}
+
+	for (APeakCharacter* Corpse : Expired)
+	{
+		AController* Mind = Corpse->GetController();
+		Unregister(Corpse);
+		Corpse->Destroy();
+		if (IsValid(Mind))
+		{
+			Mind->Destroy();
+		}
+	}
+	for (AController* Player : Waiting)
+	{
+		RestartPlayer(Player);
+	}
+	if (Bots < CVarPeakBots.GetValueOnGameThread())
+	{
+		SpawnBot(); // one a frame is enough
+	}
+}

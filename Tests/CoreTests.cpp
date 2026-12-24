@@ -1,0 +1,649 @@
+// Tests for the engine-independent game rules. Build with CMake; no Unreal installation needed.
+#include <cstdio>
+#include <cstring>
+#include <set>
+#include <string>
+
+#include "CityLayout.h"
+#include "PadReports.h"
+#include "Physiology.h"
+#include "Weapons.h"
+
+using namespace PeakCore;
+
+static int Failures = 0;
+static int Checks = 0;
+
+static void Expect(bool ok, const char* what, int line)
+{
+	++Checks;
+	if (!ok)
+	{
+		++Failures;
+		std::printf("  FAILED line %d: %s\n", line, what);
+	}
+}
+#define EXPECT(cond) Expect((cond), #cond, __LINE__)
+
+static void ExpectNear(double value, double wanted, double tolerance, const char* what, int line)
+{
+	++Checks;
+	if (!(std::fabs(value - wanted) <= tolerance))
+	{
+		++Failures;
+		std::printf("  FAILED line %d: %s = %.4f, wanted %.4f +- %.4f\n", line, what, value, wanted, tolerance);
+	}
+}
+#define EXPECT_NEAR(value, wanted, tolerance) ExpectNear((value), (wanted), (tolerance), #value, __LINE__)
+
+// ---------------------------------------------------------------- gyro
+
+/** A simulated controller: turns by world or body rotations and reports what its sensors would read. */
+struct FakePad
+{
+	Vec3 X{1, 0, 0}, Y{0, 1, 0}, Z{0, 0, 1}; // controller axes in a world where y is up
+	GyroAim Aim;
+	double Yaw = 0, Pitch = 0, Lean = 0;
+	bool Engaged = true;
+
+	void Feed(const Vec3& worldOmega, double dt)
+	{
+		MotionSample s;
+		s.GyroDegPerSec = {Dot(worldOmega, X), Dot(worldOmega, Y), Dot(worldOmega, Z)};
+		s.AccelG = {X.y, Y.y, Z.y};
+		s.DeltaSeconds = dt;
+		const GyroOutput o = Aim.Update(s, Engaged);
+		Yaw += o.YawDeltaDeg;
+		Pitch += o.PitchDeltaDeg;
+		Lean = o.LeanTargetDeg;
+	}
+	void Rotate(const Vec3& worldAxis, double degrees, double seconds = 0.4)
+	{
+		const double dt = 0.004;
+		const int steps = static_cast<int>(std::lround(seconds / dt));
+		for (int i = 0; i < steps; ++i)
+		{
+			const double angle = degrees / steps * DegToRad;
+			Feed(worldAxis * (degrees / seconds), dt);
+			X = RotateAround(X, worldAxis, angle);
+			Y = RotateAround(Y, worldAxis, angle);
+			Z = RotateAround(Z, worldAxis, angle);
+		}
+		Feed({}, dt);
+	}
+	/** Holds the pad tilted up by this angle and makes that the neutral grip. */
+	void Grip(double pitchDeg)
+	{
+		Aim.Settings.YawSensitivity = Aim.Settings.PitchSensitivity = Aim.Settings.LeanSensitivity = 1.0;
+		Aim.Settings.LeanDeadzoneDeg = 0.0;
+		const double a = pitchDeg * DegToRad;
+		Y = RotateAround({0, 1, 0}, {1, 0, 0}, a);
+		Z = RotateAround({0, 0, 1}, {1, 0, 0}, a);
+		Aim.Recenter();
+		Feed({}, 0.004);
+		Yaw = Pitch = Lean = 0;
+	}
+};
+
+static void TestGyroAxes()
+{
+	const Vec3 up{0, 1, 0}, right{1, 0, 0}, forward{0, 0, -1};
+	for (const double grip : {0.0, 25.0, 50.0, 70.0})
+	{
+		FakePad turn;
+		turn.Grip(grip);
+		turn.Rotate(up, -20); // clockwise from above is a right turn
+		EXPECT_NEAR(turn.Yaw, 20, 0.3);
+		EXPECT_NEAR(turn.Pitch, 0, 0.1);
+		EXPECT_NEAR(turn.Lean, 0, 0.1);
+
+		FakePad tilt;
+		tilt.Grip(grip);
+		tilt.Rotate(right, 15);
+		EXPECT_NEAR(tilt.Pitch, 15, 0.3);
+		EXPECT_NEAR(tilt.Yaw, 0, 0.1);
+		EXPECT_NEAR(tilt.Lean, 0, 0.1);
+
+		FakePad roll;
+		roll.Grip(grip);
+		roll.Rotate(forward, 20); // clockwise as the player sees it
+		EXPECT_NEAR(roll.Lean, 20, 0.3);
+		EXPECT_NEAR(roll.Yaw, 0, 0.1);
+		EXPECT_NEAR(roll.Pitch, 0, 0.1);
+		roll.Rotate(forward, -35);
+		EXPECT_NEAR(roll.Lean, -15, 0.3);
+	}
+	// Turning while leaning keeps both: the crosshair stays level with the horizon.
+	FakePad both;
+	both.Grip(30);
+	both.Rotate(forward, 20);
+	both.Rotate(up, -30);
+	EXPECT_NEAR(both.Yaw, 30, 0.6);
+	EXPECT_NEAR(both.Pitch, 0, 0.6);
+	EXPECT_NEAR(both.Lean, 20, 0.6);
+}
+
+static void TestLeanIsContinuous()
+{
+	const Vec3 forward{0, 0, -1};
+	FakePad pad;
+	pad.Grip(30);
+	double last = 0, biggestJump = 0;
+	std::set<int> levels;
+	for (int i = 0; i < 100; ++i)
+	{
+		pad.Rotate(forward, 0.25, 0.02);
+		biggestJump = std::max(biggestJump, std::fabs(pad.Lean - last));
+		last = pad.Lean;
+		levels.insert(static_cast<int>(std::lround(pad.Lean * 10)));
+	}
+	EXPECT_NEAR(pad.Lean, 25, 0.4);
+	EXPECT(biggestJump < 0.4);
+	EXPECT(levels.size() > 90);
+	pad.Rotate(forward, 60);
+	EXPECT_NEAR(pad.Lean, LeanPose::FullLeanDeg, 1e-9);
+}
+
+static void TestClutchAndRateMode()
+{
+	const Vec3 forward{0, 0, -1}, up{0, 1, 0};
+	for (const LeanMode mode : {LeanMode::Tilt, LeanMode::Rate})
+	{
+		FakePad pad;
+		pad.Aim.Settings.Mode = mode;
+		pad.Grip(20);
+		pad.Aim.Settings.LeanDeadzoneDeg = 1.5;
+		pad.Rotate(forward, 15);
+		const double held = pad.Lean, yaw = pad.Yaw;
+		pad.Engaged = false;
+		pad.Rotate(forward, -25);
+		pad.Rotate(up, 40);
+		pad.Rotate(up, -40);
+		EXPECT_NEAR(pad.Lean, held, 1e-9);
+		EXPECT_NEAR(pad.Yaw, yaw, 1e-9);
+		pad.Engaged = true;
+		pad.Feed({}, 0.004);
+		EXPECT_NEAR(pad.Lean, held, 0.2);
+		pad.Rotate(forward, 8);
+		EXPECT_NEAR(pad.Lean, held + 8, 0.5);
+	}
+}
+
+static void TestSensorBias()
+{
+	GyroAim aim;
+	const Vec3 bias{1.4, -0.9, 0.6};
+	double yaw = 0;
+	for (int i = 0; i < 250 * 12; ++i)
+	{
+		const double noise = 0.05 * std::sin(i * 1.7);
+		MotionSample s{bias + Vec3{noise, -noise, noise}, {0, 1, 0}, 0.004};
+		const GyroOutput o = aim.Update(s, true);
+		if (i > 250 * 2)
+		{
+			yaw += o.YawDeltaDeg;
+		}
+	}
+	EXPECT_NEAR(Length(aim.GyroBias() - bias), 0, 0.03);
+	EXPECT_NEAR(yaw, 0, 0.1);
+
+	// A steady slow turn by hand must not be mistaken for sensor bias.
+	GyroAim tracking;
+	for (int i = 0; i < 250 * 4; ++i)
+	{
+		const double tremor = 0.7 * std::sin(i * 0.2);
+		tracking.Update({{tremor, -4.0 + tremor, 0}, {0, 1, 0}, 0.004}, true);
+	}
+	EXPECT_NEAR(Length(tracking.GyroBias()), 0, 1e-9);
+}
+
+static void PutS16(uint8_t* p, int v)
+{
+	p[0] = static_cast<uint8_t>(v & 0xFF);
+	p[1] = static_cast<uint8_t>((v >> 8) & 0xFF);
+}
+
+static void TestPadReports()
+{
+	uint8_t report[78] = {};
+	report[0] = 0x01;
+	uint8_t* r = report + 1;
+	r[0] = 255; r[1] = 0; r[2] = 128; r[3] = 127;
+	r[4] = 0; r[5] = 255;
+	r[7] = 0x20 | 0x08; // cross, hat released
+	r[8] = 0x01 | 0x08; // L1 and R2
+	PutS16(r + 15, 100); PutS16(r + 17, -200); PutS16(r + 19, 300);
+	PutS16(r + 21, 0); PutS16(r + 23, 8192); PutS16(r + 25, 0);
+	r[27] = 0x80; r[28] = 0x01;
+	PadCalibration cal;
+	for (int i = 0; i < 3; ++i)
+	{
+		cal.GyroScale[i] = 0.0625;
+		cal.AccelScale[i] = 1.0 / 8192;
+	}
+	PadState s;
+	EXPECT(ParsePadReport(PadModel::DualSense, cal, report, 64, s));
+	EXPECT_NEAR(s.LeftX, 1, 1e-9);
+	EXPECT_NEAR(s.LeftY, 1, 1e-9);
+	EXPECT_NEAR(s.RightTrigger, 1, 1e-9);
+	EXPECT(s.Buttons == (PadCross | PadL1 | PadR2));
+	EXPECT_NEAR(s.GyroDegPerSec.x, 6.25, 1e-9);
+	EXPECT_NEAR(s.GyroDegPerSec.y, -12.5, 1e-9);
+	EXPECT_NEAR(s.AccelG.y, 1, 1e-9);
+	EXPECT(s.SensorTicks == 0x180);
+
+	uint8_t bluetooth[78] = {};
+	bluetooth[0] = 0x31;
+	std::memcpy(bluetooth + 2, r, 40);
+	PadState b;
+	EXPECT(ParsePadReport(PadModel::DualSense, cal, bluetooth, 78, b));
+	EXPECT_NEAR(b.GyroDegPerSec.z, 18.75, 1e-9);
+	EXPECT(b.Buttons == s.Buttons);
+	EXPECT(!ParsePadReport(PadModel::DualSense, cal, report, 10, b)); // short Bluetooth report
+
+	uint8_t four[78] = {};
+	four[0] = 0x11;
+	uint8_t* d = four + 3;
+	d[4] = 0x02; // hat right
+	d[8] = 255;
+	PutS16(d + 12, 160);
+	PutS16(d + 20, 8192);
+	EXPECT(ParsePadReport(PadModel::DualShock4, cal, four, 78, b));
+	EXPECT_NEAR(b.GyroDegPerSec.x, 10, 1e-9);
+	EXPECT_NEAR(b.AccelG.y, 1, 1e-9);
+	EXPECT_NEAR(b.RightTrigger, 1, 1e-9);
+	EXPECT(b.Buttons == PadRight);
+
+	EXPECT_NEAR(SensorSeconds(PadModel::DualSense, 0xFFFFFFF0u, 12000 - 16), 0.004, 1e-9);
+	EXPECT_NEAR(SensorSeconds(PadModel::DualShock4, 0xFF00, 0x01EE), 0.004, 1e-5);
+
+	uint8_t calibration[41] = {};
+	for (int axis = 0; axis < 3; ++axis)
+	{
+		PutS16(calibration + 7 + axis * 4, 8640);
+		PutS16(calibration + 9 + axis * 4, -8640);
+		PutS16(calibration + 23 + axis * 4, 8200);
+		PutS16(calibration + 25 + axis * 4, -8184);
+	}
+	PutS16(calibration + 19, 540);
+	PutS16(calibration + 21, 540);
+	const PadCalibration read = PadCalibration::FromReport(calibration, 41, false);
+	EXPECT_NEAR(read.GyroScale[1], 0.0625, 1e-9);
+	EXPECT_NEAR(read.AccelScale[2], 1.0 / 8192, 1e-9);
+	EXPECT_NEAR(read.AccelBias[0], 8, 1e-9);
+	EXPECT_NEAR(PadCalibration::FromReport(four, 0, false).GyroScale[0], 0.0625, 1e-4);
+}
+
+// ---------------------------------------------------------------- lean
+
+static void TestLeanGeometry()
+{
+	LeanPose pose;
+	const Vec3 upright = pose.Eye();
+	pose.AngleDeg = 30;
+	const Vec3 right = pose.Eye();
+	EXPECT(right.y > 35 && right.y < 48); // the eye clears a corner
+	EXPECT(right.z < upright.z);
+	pose.AngleDeg = -30;
+	EXPECT_NEAR(pose.Eye().y, -right.y, 1e-9);
+	const Vec3 hip = pose.Torso({0, 0, 100});
+	EXPECT_NEAR(hip.z, 100, 1e-9); // the pivot only shifts sideways
+	pose.Posture.Crouch = 1;
+	EXPECT(pose.Eye().z < upright.z - 40);
+
+	LeanMotion motion;
+	motion.Update(12, -32, 32, 400, 1.0 / 30);
+	EXPECT_NEAR(motion.AngleDeg, 12, 1e-9); // no lag at normal speeds
+	motion.Update(90, -32, 18, 400, 1);
+	EXPECT_NEAR(motion.AngleDeg, 18, 1e-9);
+}
+
+// ---------------------------------------------------------------- ballistics
+
+static BulletState Fly(const Cartridge& c, double metres, double angle = 0)
+{
+	BulletState b{{0, 0, 0}, {c.MuzzleVelocity * std::cos(angle), 0, c.MuzzleVelocity * std::sin(angle)}};
+	while (b.Position.x < metres)
+	{
+		StepBullet(c, b, 0.0005);
+	}
+	return b;
+}
+
+static void TestBallistics()
+{
+	const Cartridge& m4 = GetWeapon(WeaponId::M4A1).Round;
+	const Cartridge& ak = GetWeapon(WeaponId::AKM).Round;
+	const Cartridge& pistol = GetWeapon(WeaponId::Glock17).Round;
+	EXPECT_NEAR(Length(Fly(m4, 300).Velocity), 605, 20);
+	EXPECT_NEAR(Length(Fly(ak, 300).Velocity), 465, 30);
+	EXPECT_NEAR(Length(Fly(pistol, 50).Velocity), 328, 12);
+	EXPECT(Fly(ak, 300).Position.z < Fly(m4, 300).Position.z);
+
+	const double angle = ZeroAngleRad(m4, 0.066, 50);
+	BulletState b{{0, 0, -0.066}, {m4.MuzzleVelocity * std::cos(angle), 0, m4.MuzzleVelocity * std::sin(angle)}};
+	while (b.Position.x < 50)
+	{
+		StepBullet(m4, b, 0.0001);
+	}
+	EXPECT_NEAR(b.Position.z, 0, 0.002);
+
+	EXPECT(SpeedAfterPenetration(pistol, 360, Surface::Drywall, 0.012) > 340);
+	EXPECT(SpeedAfterPenetration(m4, 890, Surface::Drywall, 0.12) > 750);
+	EXPECT(SpeedAfterPenetration(m4, 890, Surface::Concrete, 0.25) == 0.0);
+	EXPECT(SpeedAfterPenetration(ak, 715, Surface::Wood, 0.20) > 200);
+	EXPECT(SpeedAfterPenetration(pistol, 360, Surface::Steel, 0.01) == 0.0);
+	EXPECT(Ricochets(Surface::Concrete, Normalized({1, 0, -0.1}), {0, 0, 1}));
+	EXPECT(!Ricochets(Surface::Concrete, Normalized({1, 0, -1}), {0, 0, 1}));
+	EXPECT(!Ricochets(Surface::Drywall, Normalized({1, 0, -0.1}), {0, 0, 1}));
+}
+
+static void TestWeapons()
+{
+	EXPECT(GetWeapon(WeaponId::AKM).MuzzleRiseDeg() > GetWeapon(WeaponId::M4A1).MuzzleRiseDeg());
+	EXPECT(GetWeapon(WeaponId::MP5A3).MuzzleRiseDeg() < GetWeapon(WeaponId::M4A1).MuzzleRiseDeg());
+	// The rate of fire must not depend on the frame rate.
+	for (const double fps : {24.0, 60.0, 144.0})
+	{
+		WeaponAction gun;
+		gun.Equip(WeaponId::M4A1);
+		int shots = 0;
+		for (int i = 0; i < static_cast<int>(fps * 1.5); ++i)
+		{
+			shots += gun.Update(1 / fps, true, 1);
+		}
+		EXPECT(shots >= 20 && shots <= 21);
+	}
+	WeaponAction semi;
+	semi.Equip(WeaponId::Glock17);
+	EXPECT(semi.Update(0.01, true, 1) == 1);
+	EXPECT(semi.Update(0.5, true, 1) == 0);
+	semi.Update(0.01, false, 1);
+	EXPECT(semi.Update(0.01, true, 1) == 1);
+	semi.StartReload();
+	for (int i = 0; i < 300; ++i)
+	{
+		semi.Update(0.01, false, 1);
+	}
+	EXPECT(semi.Ammo() == 18); // one stays in the chamber
+
+	WeaponAction pump;
+	pump.Equip(WeaponId::M870);
+	pump.Update(0.01, true, 1);
+	pump.Update(1.0, false, 1);
+	pump.Update(0.01, true, 1);
+	EXPECT(pump.Ammo() == 5);
+	pump.StartReload();
+	for (int i = 0; i < 400; ++i)
+	{
+		pump.Update(0.01, false, 1);
+	}
+	EXPECT(pump.Ammo() == 7);
+}
+
+// ---------------------------------------------------------------- body
+
+static Physiology ShootAt(const BodyPose& pose, const Vec3& target, WeaponId weapon, TissueTrack* out = nullptr)
+{
+	const Cartridge& c = GetWeapon(weapon).Round;
+	const TissueTrack t = TraceBody(pose, target + Vec3{500, 0, 0}, {-1, 0, 0}, 2000, c, c.MuzzleVelocity);
+	if (out)
+	{
+		*out = t;
+	}
+	Physiology p;
+	p.ApplyGunshot(t);
+	return p;
+}
+
+/** Seconds until the condition holds, or -1 when it does not within the limit. */
+template <typename Condition>
+static double TimeUntil(Physiology& p, double limit, Condition&& done)
+{
+	for (double t = 0; t < limit; t += 0.05)
+	{
+		if (done(p))
+		{
+			return t;
+		}
+		p.Update(0.05, 0);
+	}
+	return -1;
+}
+static bool IsOut(const Physiology& p) { return !p.Conscious(); }
+static bool IsDead(const Physiology& p) { return !p.Alive(); }
+
+static void TestWounds()
+{
+	const BodyPose pose;
+	Physiology head = ShootAt(pose, pose.TorsoPoint({0, 0, 168}), WeaponId::Glock17);
+	EXPECT(head.Death() == CauseOfDeath::BrainDestroyed);
+
+	Physiology heart = ShootAt(pose, pose.TorsoPoint({0, -3, 127}), WeaponId::M4A1);
+	EXPECT(heart.Conscious()); // even a heart hit leaves a few seconds
+	const double out = TimeUntil(heart, 60, IsOut);
+	EXPECT(out > 3 && out < 15);
+	EXPECT(TimeUntil(heart, 90, IsDead) > 0);
+
+	TissueTrack artery;
+	Physiology thigh = ShootAt(pose, pose.LegPoint(0, 1) * 0.6 + pose.LegPoint(1, 1) * 0.4 + Vec3{0, -2.6, 0}, WeaponId::AKM, &artery);
+	EXPECT(artery.Struck(Organ::RightFemoral));
+	Physiology untreated = thigh, treated = thigh;
+	const double bleedOut = TimeUntil(untreated, 600, IsOut);
+	EXPECT(bleedOut > 60 && bleedOut < 300);
+	EXPECT(TimeUntil(untreated, 300, IsDead) >= 0);
+	EXPECT(treated.StartTreatment());
+	EXPECT(TimeUntil(treated, 600, IsOut) < 0);
+	EXPECT(treated.BleedingMlPerSec() < 0.5);
+	EXPECT(treated.BloodMl() > 4000);
+
+	TissueTrack lung;
+	Physiology chest = ShootAt(pose, pose.TorsoPoint({0, 11, 134}), WeaponId::AKM, &lung);
+	EXPECT(lung.Struck(Organ::RightLung) && !lung.Struck(Organ::Heart));
+	TimeUntil(chest, 90, IsOut);
+	EXPECT(chest.Oxygen() < 0.95);
+}
+
+static void TestLimbDamageHinders()
+{
+	const BodyPose pose;
+	const Function healthy = Physiology().GetFunction();
+	EXPECT(healthy.CanSprint && healthy.MoveSpeed > 0.99 && healthy.LeanLimit > 0.99);
+
+	const Function leg = ShootAt(pose, (pose.LegPoint(0, -1) + pose.LegPoint(1, -1)) * 0.5, WeaponId::AKM).GetFunction();
+	EXPECT(!leg.CanSprint && leg.CanStand);
+	EXPECT(leg.MoveSpeed < 0.65);
+	EXPECT(leg.LimpSide < 0);
+	EXPECT_NEAR(leg.LeanLimit, 1, 0.1);
+
+	const Vec3 upperArm = (pose.ArmPoint({0, 20, 142}) + pose.ArmPoint({4, 24, 117})) * 0.5;
+	const Function arm = ShootAt(pose, upperArm, WeaponId::M4A1).GetFunction();
+	EXPECT(arm.Handling < 0.7 * healthy.Handling);
+	EXPECT(arm.SwayDeg > 2 * healthy.SwayDeg);
+	EXPECT(arm.MoveSpeed > leg.MoveSpeed);
+
+	const Function belly = ShootAt(pose, pose.TorsoPoint({0, -3, 106}), WeaponId::AKM).GetFunction();
+	EXPECT(belly.LeanLimit < 0.95);
+
+	Physiology fall;
+	fall.ApplyFall(5);
+	EXPECT(fall.GetFunction().CanSprint);
+	fall.ApplyFall(11);
+	EXPECT(!fall.GetFunction().CanSprint && fall.Alive());
+	fall.ApplyFall(25);
+	EXPECT(fall.Death() == CauseOfDeath::Fall);
+
+	Physiology rested;
+	EXPECT(TimeUntil(rested, 600, IsOut) < 0);
+	EXPECT_NEAR(rested.BloodMl(), 5000, 1e-9);
+}
+
+/** Leaning past a corner exposes the head and shoulder, and nothing that stays behind the wall. */
+static void TestLeanExposure()
+{
+	const Cartridge& c = GetWeapon(WeaponId::M4A1).Round;
+	const auto exposed = [&](double lean, double lateral, double height)
+	{
+		BodyPose pose;
+		pose.Lean.AngleDeg = lean;
+		return TraceBody(pose, {500, lateral, height}, {-1, 0, 0}, 2000, c, 800).Hit;
+	};
+	const double corner = 32;
+	EXPECT(!exposed(0, corner, 158));
+	EXPECT(exposed(30, corner + 8, 158));
+	EXPECT(!exposed(30, corner, 50)); // the legs stay in cover
+	EXPECT(!exposed(-30, corner, 158));
+}
+
+static void TestArmShieldsChest()
+{
+	// A gap of air between an arm and the chest costs no speed, tissue does.
+	const BodyPose pose;
+	const Cartridge& c = GetWeapon(WeaponId::Glock17).Round;
+	const TissueTrack side = TraceBody(pose, {0, 300, 137}, {0, -1, 0}, 2000, c, c.MuzzleVelocity);
+	EXPECT(side.Hit && side.EntryZone == Zone::RightArm);
+	EXPECT(side.Struck(Organ::RightLung));
+	EXPECT(side.ExitSpeed < 200);
+	EXPECT(!TraceBody(pose, {500, 0, 137}, {1, 0, 0}, 2000, c, 360).Hit);
+	EXPECT(!TraceBody(pose, {500, 0, 137}, {-1, 0, 0}, 300, c, 360).Hit);
+}
+
+// ---------------------------------------------------------------- map
+
+static void TestWalkProbe()
+{
+	std::vector<Block> blocks;
+	const auto add = [&](Vec3 lo, Vec3 hi)
+	{
+		Block b;
+		b.Box.Origin = (lo + hi) * 0.5;
+		b.Half = (hi - lo) * 0.5;
+		b.Material = Surface::Concrete;
+		blocks.push_back(b);
+	};
+	add({-1000, -1000, -20}, {1000, 1000, 0});
+	add({200, -1000, 0}, {220, 0, 300});
+	BlockIndex index;
+	index.Build(blocks);
+	EXPECT(index.CanWalk({0, 500, 0}, {500, 500, 0}));
+	EXPECT(!index.CanWalk({0, -500, 0}, {500, -500, 0})); // a wall
+	EXPECT(!index.CanWalk({900, 500, 0}, {1100, 500, 0})); // an edge
+	EXPECT(!index.CanWalk({0, 10, 0}, {500, 10, 0})); // too close to the wall's end to fit
+}
+
+static void TestCity()
+{
+	const CityLayout city;
+	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 20000);
+
+	std::set<int> reached[static_cast<int>(Region::Count)];
+	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};
+	for (const NavNode& n : city.Nodes)
+	{
+		reached[static_cast<int>(n.Where)].insert(n.Storey);
+		++perTowerStorey[static_cast<int>(n.Where)][n.Storey];
+	}
+	const auto storeys = [&](Region r, int roof, int minimum)
+	{
+		for (int k = 0; k <= roof; ++k)
+		{
+			if (perTowerStorey[static_cast<int>(r)][k] < minimum)
+			{
+				std::printf("  region %d storey %d has only %d reachable points\n", static_cast<int>(r), k, perTowerStorey[static_cast<int>(r)][k]);
+			}
+			EXPECT(perTowerStorey[static_cast<int>(r)][k] >= minimum);
+		}
+	};
+	storeys(Region::Alder, CityLayout::AlderStoreys, 18);
+	storeys(Region::Birch, CityLayout::BirchStoreys, 10);
+	storeys(Region::Cedar, CityLayout::CedarStoreys, 14);
+	EXPECT(reached[static_cast<int>(Region::Wreck)].size() == 13); // the climb, end to end
+	for (const int bridge : {4, 6, 14, 22})
+	{
+		EXPECT(reached[static_cast<int>(Region::Bridge)].count(bridge) == 1);
+	}
+
+	// From Cedar's roof into Birch the short way leads through the wreck, not down the stairs.
+	int start = -1, goal = -1;
+	for (size_t i = 0; i < city.Nodes.size(); ++i)
+	{
+		const NavNode& n = city.Nodes[i];
+		if (n.Where == Region::Cedar && n.Storey == CityLayout::CedarStoreys && start < 0) { start = static_cast<int>(i); }
+		if (n.Where == Region::Birch && n.Storey == CityLayout::WreckLandingStorey && goal < 0) { goal = static_cast<int>(i); }
+	}
+	EXPECT(start >= 0 && goal >= 0);
+	const std::vector<int> path = city.FindPath(start, goal);
+	int throughWreck = 0;
+	for (size_t i = 0; i < path.size(); ++i)
+	{
+		const NavNode& n = city.Nodes[static_cast<size_t>(path[i])];
+		throughWreck += n.Where == Region::Wreck;
+		EXPECT(n.Where != Region::Street);
+	}
+	EXPECT(throughWreck >= 6);
+
+	const CityLayout again;
+	EXPECT(again.Blocks.size() == city.Blocks.size() && again.Nodes.size() == city.Nodes.size());
+	for (const Block& b : city.Blocks)
+	{
+		if (!(b.Half.x > 0 && b.Half.y > 0 && b.Half.z > 0))
+		{
+			EXPECT(false && "block with no volume");
+			break;
+		}
+	}
+}
+
+/** Writes the map as JSON for a viewer: centre, half size, axes, material. */
+static void ExportCity(const char* file)
+{
+	const CityLayout city;
+	std::FILE* f = std::fopen(file, "w");
+	if (!f)
+	{
+		std::printf("cannot write %s\n", file);
+		return;
+	}
+	std::fprintf(f, "{\"blocks\":[");
+	const char* comma = "";
+	for (const Block& b : city.Blocks)
+	{
+		const Frame& x = b.Box;
+		std::fprintf(f, "%s[%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d]", comma, x.Origin.x, x.Origin.y, x.Origin.z,
+			b.Half.x, b.Half.y, b.Half.z, x.X.x, x.X.y, x.X.z, x.Z.x, x.Z.y, x.Z.z, static_cast<int>(b.Material));
+		comma = ",";
+	}
+	std::fprintf(f, "],\"nodes\":[");
+	comma = "";
+	for (const NavNode& n : city.Nodes)
+	{
+		std::fprintf(f, "%s[%.1f,%.1f,%.1f,%d,%d]", comma, n.Position.x, n.Position.y, n.Position.z, static_cast<int>(n.Where), n.Storey);
+		comma = ",";
+	}
+	std::fprintf(f, "]}\n");
+	std::fclose(f);
+}
+
+int main(int argc, char** argv)
+{
+	if (argc == 3 && std::string(argv[1]) == "--export-map")
+	{
+		ExportCity(argv[2]);
+		return 0;
+	}
+	struct Test { const char* Name; void (*Run)(); };
+	const Test tests[] = {
+		{"gyro axes are independent", TestGyroAxes}, {"lean is continuous", TestLeanIsContinuous},
+		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
+		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
+		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
+		{"walk probe", TestWalkProbe}, {"city", TestCity}};
+	for (const Test& t : tests)
+	{
+		std::printf("%s\n", t.Name);
+		t.Run();
+	}
+	std::printf("%d checks, %d failed\n", Checks, Failures);
+	return Failures == 0 ? 0 : 1;
+}

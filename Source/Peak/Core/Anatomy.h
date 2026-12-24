@@ -1,0 +1,326 @@
+// The body as it is hit: outer zones, and the organs, bones and arteries inside them.
+// The visible body is drawn from the same capsules, so what you see leaning out is exactly what can be shot.
+// Body frame: origin between the feet, x forward, y right, z up, centimetres.
+#pragma once
+
+#include <vector>
+
+#include "Ballistics.h"
+#include "Lean.h"
+
+namespace PeakCore
+{
+enum class Zone : uint8_t { Head, Neck, Thorax, Abdomen, Pelvis, LeftArm, RightArm, LeftLeg, RightLeg, Count };
+
+enum class Organ : uint8_t
+{
+	Brain, Airway, CervicalSpine, LeftCarotid, RightCarotid,
+	Heart, Aorta, LeftLung, RightLung, ThoracicSpine,
+	Liver, Spleen, Gut, LeftKidney, RightKidney, LumbarSpine,
+	LeftHumerus, RightHumerus, LeftBrachial, RightBrachial,
+	LeftFemur, RightFemur, LeftTibia, RightTibia, LeftFemoral, RightFemoral, Count
+};
+
+struct BodyPose
+{
+	LeanPose Lean;
+	double AimPitchDeg = 0.0;
+	double StridePhase = 0.0;  // radians
+	double StrideAmount = 0.0; // 0 standing still, 1 running
+	double FallDeg = 0.0;      // 0 upright, 90 lying on the ground
+
+	Vec3 TorsoPoint(const Vec3& standing) const
+	{
+		return Fallen(Lean.Torso({standing.x, standing.y, standing.z - Lean.Posture.TorsoDrop()}));
+	}
+
+	Vec3 ArmPoint(const Vec3& standing) const
+	{
+		const Vec3 shoulder{0, standing.y, 143};
+		const Vec3 raised = shoulder + RotateAround(standing - shoulder, {0, -1, 0}, AimPitchDeg * DegToRad);
+		return TorsoPoint(raised);
+	}
+
+	/** Joint 0 is the hip, 1 the knee, 2 the ankle, 3 the toes. Side is -1 left, 1 right. */
+	Vec3 LegPoint(int joint, double side) const
+	{
+		static constexpr Vec3 Standing[] = {{0, 9, 92}, {2, 10, 50}, {-2, 10, 8}, {13, 11, 4}};
+		static constexpr Vec3 Crouched[] = {{-2, 9, 44}, {36, 12, 50}, {12, 11, 8}, {27, 12, 4}};
+		static constexpr double Swing[] = {0, 16, 34, 34};
+		const double crouch = Lean.Posture.Crouch;
+		Vec3 p = Standing[joint] * (1.0 - crouch) + Crouched[joint] * crouch;
+		const double step = std::sin(StridePhase) * side * StrideAmount;
+		p.x += Swing[joint] * step;
+		p.z += joint >= 2 ? 10.0 * std::max(std::cos(StridePhase) * side, 0.0) * StrideAmount : 0.0;
+		p.y = p.y * side + (joint == 0 ? Lean.HipShift() : 0.0);
+		return Fallen(p);
+	}
+
+private:
+	Vec3 Fallen(const Vec3& p) const
+	{
+		if (FallDeg <= 0.0)
+		{
+			return p;
+		}
+		const Vec3 hinge{0, 0, 13};
+		return hinge + RotateAround(p - hinge, {0, 1, 0}, FallDeg * DegToRad);
+	}
+};
+
+template <typename Part>
+struct BodyCapsule
+{
+	Vec3 A, B;
+	double Radius;
+	Part Id;
+};
+
+inline std::vector<BodyCapsule<Zone>> BodyZones(const BodyPose& pose)
+{
+	std::vector<BodyCapsule<Zone>> z;
+	z.reserve(20);
+	const auto torso = [&](Vec3 a, Vec3 b, double r, Zone id) { z.push_back({pose.TorsoPoint(a), pose.TorsoPoint(b), r, id}); };
+	torso({1, 0, 162}, {0, 0, 169}, 9.5, Zone::Head);
+	torso({-1, 0, 147}, {0, 0, 156}, 6.0, Zone::Neck);
+	torso({-1, -10, 139}, {-1, 10, 139}, 10.5, Zone::Thorax);
+	torso({0, -8, 127}, {0, 8, 127}, 12.0, Zone::Thorax);
+	torso({0, -6, 112}, {0, 6, 112}, 11.5, Zone::Abdomen);
+	torso({0, -7, 98}, {0, 7, 98}, 12.0, Zone::Pelvis);
+	for (const double side : {-1.0, 1.0})
+	{
+		const Zone arm = side < 0 ? Zone::LeftArm : Zone::RightArm;
+		const Vec3 shoulder = pose.ArmPoint({0, 20 * side, 142});
+		const Vec3 elbow = pose.ArmPoint(side < 0 ? Vec3{20, -17, 126} : Vec3{4, 24, 117});
+		const Vec3 hand = pose.ArmPoint(side < 0 ? Vec3{42, 6, 140} : Vec3{22, 10, 138});
+		z.push_back({shoulder, elbow, 5.2, arm});
+		z.push_back({elbow, hand, 4.0, arm});
+		const Zone leg = side < 0 ? Zone::LeftLeg : Zone::RightLeg;
+		z.push_back({pose.LegPoint(0, side), pose.LegPoint(1, side), 7.8, leg});
+		z.push_back({pose.LegPoint(1, side), pose.LegPoint(2, side), 5.4, leg});
+		z.push_back({pose.LegPoint(2, side), pose.LegPoint(3, side), 4.0, leg});
+	}
+	return z;
+}
+
+inline std::vector<BodyCapsule<Organ>> BodyOrgans(const BodyPose& pose)
+{
+	std::vector<BodyCapsule<Organ>> o;
+	o.reserve(32);
+	const auto torso = [&](Vec3 a, Vec3 b, double r, Organ id) { o.push_back({pose.TorsoPoint(a), pose.TorsoPoint(b), r, id}); };
+	torso({-2, 0, 167}, {2, 0, 168}, 6.6, Organ::Brain);
+	torso({3, 0, 146}, {3, 0, 156}, 1.3, Organ::Airway);
+	torso({-3, 0, 146}, {-2, 0, 159}, 1.5, Organ::CervicalSpine);
+	torso({2, -3.2, 146}, {2, -3.2, 157}, .8, Organ::LeftCarotid);
+	torso({2, 3.2, 146}, {2, 3.2, 157}, .8, Organ::RightCarotid);
+	torso({4, -3, 125}, {3, -1, 131}, 4.3, Organ::Heart);
+	torso({-4, -1, 102}, {-4, -1, 136}, 1.2, Organ::Aorta);
+	torso({0, -9, 122}, {-1, -8, 139}, 6.2, Organ::LeftLung);
+	torso({0, 9, 122}, {-1, 8, 139}, 6.4, Organ::RightLung);
+	torso({-8, 0, 120}, {-8, 0, 146}, 1.9, Organ::ThoracicSpine);
+	torso({3, 2, 115}, {2, 9, 116}, 5.2, Organ::Liver);
+	torso({-3, -10, 116}, {-2, -10, 119}, 3.2, Organ::Spleen);
+	torso({4, -6, 103}, {4, 6, 105}, 6.2, Organ::Gut);
+	torso({-5, -6, 109}, {-5, -6, 114}, 2.7, Organ::LeftKidney);
+	torso({-5, 6, 108}, {-5, 6, 113}, 2.7, Organ::RightKidney);
+	torso({-8, 0, 96}, {-8, 0, 120}, 2.1, Organ::LumbarSpine);
+	for (const double side : {-1.0, 1.0})
+	{
+		const bool left = side < 0;
+		const Vec3 shoulder = pose.ArmPoint({0, 20 * side, 142});
+		const Vec3 elbow = pose.ArmPoint(left ? Vec3{20, -17, 126} : Vec3{4, 24, 117});
+		const Vec3 inward = pose.TorsoPoint({0, -2.4 * side, 142}) - pose.TorsoPoint({0, 0, 142});
+		o.push_back({shoulder, elbow, 1.3, left ? Organ::LeftHumerus : Organ::RightHumerus});
+		o.push_back({shoulder + inward, elbow + inward, .7, left ? Organ::LeftBrachial : Organ::RightBrachial});
+		const Vec3 hip = pose.LegPoint(0, side), knee = pose.LegPoint(1, side), ankle = pose.LegPoint(2, side);
+		const Vec3 medial{1.5, -3.2 * side, 0};
+		o.push_back({hip, knee, 1.7, left ? Organ::LeftFemur : Organ::RightFemur});
+		o.push_back({knee, ankle, 1.5, left ? Organ::LeftTibia : Organ::RightTibia});
+		o.push_back({hip + medial, knee + medial * .6, .8, left ? Organ::LeftFemoral : Organ::RightFemoral});
+	}
+	return o;
+}
+
+struct Interval
+{
+	double Enter = 1e30, Exit = -1e30;
+	bool Valid() const { return Exit > Enter; }
+	void Include(double a, double b) { Enter = std::min(Enter, a); Exit = std::max(Exit, b); }
+};
+
+/** Where a ray with unit direction runs inside a capsule. */
+inline Interval IntersectCapsule(const Vec3& origin, const Vec3& dir, const Vec3& a, const Vec3& b, double radius)
+{
+	Interval result;
+	for (const Vec3& centre : {a, b})
+	{
+		const Vec3 m = origin - centre;
+		const double half = Dot(m, dir);
+		const double disc = half * half - (Dot(m, m) - radius * radius);
+		if (disc > 0.0)
+		{
+			result.Include(-half - std::sqrt(disc), -half + std::sqrt(disc));
+		}
+	}
+	const Vec3 ab = b - a;
+	const double len = Length(ab);
+	if (len > 1e-6)
+	{
+		const Vec3 axis = ab * (1.0 / len);
+		const Vec3 m = origin - a;
+		const double along0 = Dot(m, axis), alongRate = Dot(dir, axis);
+		const Vec3 mp = m - axis * along0, dp = dir - axis * alongRate;
+		const double qa = Dot(dp, dp), qb = Dot(mp, dp), qc = Dot(mp, mp) - radius * radius;
+		double enter = -1e30, exit = 1e30;
+		if (qa > 1e-12)
+		{
+			const double disc = qb * qb - qa * qc;
+			if (disc <= 0.0)
+			{
+				return result;
+			}
+			enter = (-qb - std::sqrt(disc)) / qa;
+			exit = (-qb + std::sqrt(disc)) / qa;
+		}
+		else if (qc > 0.0)
+		{
+			return result;
+		}
+		if (std::fabs(alongRate) > 1e-12)
+		{
+			const double t0 = -along0 / alongRate, t1 = (len - along0) / alongRate;
+			enter = std::max(enter, std::min(t0, t1));
+			exit = std::min(exit, std::max(t0, t1));
+		}
+		else if (along0 < 0.0 || along0 > len)
+		{
+			return result;
+		}
+		if (exit > enter)
+		{
+			result.Include(enter, exit);
+		}
+	}
+	return result;
+}
+
+struct TissueTrack
+{
+	bool Hit = false;
+	double EntryDistance = 0.0;
+	double ExitDistance = 0.0;
+	Vec3 EntryPoint, ExitPoint;
+	Zone EntryZone = Zone::Thorax;
+	double ExitSpeed = 0.0;
+	/** Tissue destroyed per zone and per organ, in cubic centimetres. */
+	double ZoneDamage[static_cast<int>(Zone::Count)] = {};
+	double OrganDamage[static_cast<int>(Organ::Count)] = {};
+	bool OrganHit[static_cast<int>(Organ::Count)] = {};
+
+	double In(Organ o) const { return OrganDamage[static_cast<int>(o)]; }
+	bool Struck(Organ o) const { return OrganHit[static_cast<int>(o)]; }
+};
+
+inline bool IsBone(Organ o)
+{
+	switch (o)
+	{
+	case Organ::CervicalSpine: case Organ::ThoracicSpine: case Organ::LumbarSpine:
+	case Organ::LeftHumerus: case Organ::RightHumerus: case Organ::LeftFemur: case Organ::RightFemur:
+	case Organ::LeftTibia: case Organ::RightTibia:
+		return true;
+	default:
+		return false;
+	}
+}
+
+/** Organs without elastic give are torn by the pressure wave of a rifle bullet passing close by. */
+inline bool IsInelastic(Organ o)
+{
+	return o == Organ::Brain || o == Organ::Liver || o == Organ::Spleen || o == Organ::LeftKidney || o == Organ::RightKidney;
+}
+
+/** Follows one projectile through the body until it stops or leaves. Speed is in m/s, distances in cm. */
+inline TissueTrack TraceBody(const BodyPose& pose, const Vec3& origin, const Vec3& dir, double maxDistance,
+	const Cartridge& round, double speed)
+{
+	constexpr double StopSpeed = 60.0, Step = 0.25;
+	TissueTrack track;
+	const auto zones = BodyZones(pose);
+	std::vector<Interval> zoneSpans(zones.size());
+	Interval body;
+	for (size_t i = 0; i < zones.size(); ++i)
+	{
+		zoneSpans[i] = IntersectCapsule(origin, dir, zones[i].A, zones[i].B, zones[i].Radius);
+		if (zoneSpans[i].Valid() && zoneSpans[i].Exit > 0.0 && zoneSpans[i].Enter < maxDistance)
+		{
+			body.Include(std::max(zoneSpans[i].Enter, 0.0), zoneSpans[i].Exit);
+		}
+	}
+	if (!body.Valid())
+	{
+		return track;
+	}
+
+	const auto organs = BodyOrgans(pose);
+	const double pressureReach = 2.5 * Ramp(speed, 550.0, 850.0);
+	std::vector<Interval> organSpans(organs.size());
+	for (size_t i = 0; i < organs.size(); ++i)
+	{
+		const double reach = round.CavityCm * 0.5 + (IsInelastic(organs[i].Id) ? pressureReach : 0.0);
+		organSpans[i] = IntersectCapsule(origin, dir, organs[i].A, organs[i].B, organs[i].Radius + reach);
+	}
+
+	const bool fragments = round.FragmentVelocity > 0.0 && speed > round.FragmentVelocity;
+	const double decay = std::log(round.MuzzleVelocity / StopSpeed) / round.GelPenetrationCm;
+	double depth = 0.0;
+	double t = body.Enter;
+	for (; t < body.Exit && speed > StopSpeed; t += Step)
+	{
+		const double mid = t + Step * 0.5;
+		int zone = -1;
+		for (size_t i = 0; i < zones.size() && zone < 0; ++i)
+		{
+			if (zoneSpans[i].Enter <= mid && mid <= zoneSpans[i].Exit)
+			{
+				zone = static_cast<int>(zones[i].Id);
+			}
+		}
+		if (zone < 0)
+		{
+			continue; // air between an arm and the chest
+		}
+		if (!track.Hit)
+		{
+			track.Hit = true;
+			track.EntryDistance = t;
+			track.EntryPoint = origin + dir * t;
+			track.EntryZone = static_cast<Zone>(zone);
+		}
+		depth += Step;
+		double cavity = round.CavityCm * Lerp(0.5, 1.0, Ramp(speed, StopSpeed, 350.0));
+		if (fragments && depth > 4.0)
+		{
+			cavity *= 2.4;
+		}
+		const double volume = Pi * 0.25 * cavity * cavity * Step;
+		track.ZoneDamage[zone] += volume;
+		double resistance = 1.0;
+		for (size_t i = 0; i < organs.size(); ++i)
+		{
+			if (organSpans[i].Enter <= mid && mid <= organSpans[i].Exit)
+			{
+				const int id = static_cast<int>(organs[i].Id);
+				track.OrganHit[id] = true;
+				track.OrganDamage[id] += volume;
+				resistance = std::max(resistance, IsBone(organs[i].Id) ? 6.0 : 1.0);
+			}
+		}
+		speed *= std::exp(-decay * resistance * Step);
+	}
+	track.ExitDistance = std::min(t, body.Exit);
+	track.ExitPoint = origin + dir * track.ExitDistance;
+	track.ExitSpeed = t >= body.Exit && speed > StopSpeed ? speed : 0.0;
+	return track;
+}
+}

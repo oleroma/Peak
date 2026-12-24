@@ -1,0 +1,105 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Core/Physiology.h"
+#include "Core/Weapons.h"
+#include "GameFramework/Character.h"
+#include "PeakCharacter.generated.h"
+
+class UCameraComponent;
+class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
+
+/** What a player or a bot wants to do this frame. Controllers fill it in, the character does what its body still can. */
+struct FPeakIntent
+{
+	FVector2D Move = FVector2D::ZeroVector; // x forward, y right, length up to 1
+	double LeanTargetDeg = 0.0;             // positive right, up to PeakCore::LeanPose::FullLeanDeg
+	bool bSprint = false;
+	bool bCrouch = false;
+	bool bAim = false;
+	bool bTrigger = false;
+};
+
+/** A body with a gun. Used by the player and by the bots, with exactly the same rules. */
+UCLASS()
+class PEAK_API APeakCharacter : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	APeakCharacter();
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void Landed(const FHitResult& Hit) override;
+
+	/** Written by the controller every tick. View direction comes from the control rotation. */
+	FPeakIntent Intent;
+
+	/** 0 is the player, 1 the opponents. */
+	int32 Team = 0;
+
+	void Equip(PeakCore::WeaponId Weapon);
+	void EquipNext(int32 Step);
+	void Reload();
+	void ToggleTreatment();
+
+	/** Applies a projectile's path through the body. Direction is the bullet's, in world space. */
+	void TakeBullet(const PeakCore::TissueTrack& Track, const FVector& WorldDirection, APeakCharacter* Shooter);
+
+	/** Runs a ray in world space (cm, unit direction) through the body in its present pose. */
+	PeakCore::TissueTrack Probe(const FVector& Start, const FVector& Direction, double LengthCm, const PeakCore::Cartridge& Round, double SpeedMps) const;
+
+	const PeakCore::Physiology& Body() const { return Vitals; }
+	const PeakCore::WeaponAction& Weapon() const { return Guns[static_cast<int32>(Held)]; }
+	double LeanDeg() const { return Lean.AngleDeg; }
+	/** 0 at the hip, 1 fully aimed. */
+	double AimAlpha() const { return Ads; }
+	bool IsActive() const { return Vitals.Conscious(); }
+
+	/** The frame of the body: origin between the feet, x forward, y right, z up. */
+	FTransform BodyFrame() const;
+	FVector EyeLocation() const;
+	/** Where the eye would be at another lean angle, for deciding which way to peek. */
+	FVector EyeLocationAtLean(double AngleDeg) const;
+	/** A point on the body worth aiming at. */
+	FVector ChestLocation() const;
+	FVector HeadLocation() const;
+	/** The present view including recoil. */
+	FRotator ViewRotation() const;
+
+	/** The last character that hit this one. */
+	TWeakObjectPtr<APeakCharacter> LastAttacker;
+
+private:
+	void UpdateMovement(double DeltaSeconds, const PeakCore::Function& Condition);
+	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
+	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
+	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
+	void UpdateBodyMeshes();
+	void Fire(const PeakCore::Function& Condition);
+	void Bleed(double DeltaSeconds);
+	void BuildWeaponMesh();
+
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
+	UPROPERTY() TObjectPtr<USceneComponent> WeaponRoot;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WeaponParts;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
+
+	PeakCore::Physiology Vitals;
+	PeakCore::BodyPose Pose;
+	PeakCore::LeanMotion Lean;
+	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
+	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
+
+	double Ads = 0.0;
+	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
+	double SwayTime = 0.0;
+	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
+	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
+	FVector2D RecoilShown = FVector2D::ZeroVector;
+	double FallSpeed = 0.0;
+	double UnsteadyBlood = 0.0;                    // ml waiting to drip
+};
