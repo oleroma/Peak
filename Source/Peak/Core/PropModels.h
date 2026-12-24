@@ -75,6 +75,8 @@ enum class PropKind : uint8_t
 	BusBody, BusBay, BusSeats, BusDoor, BusTrim, BusWindows, HeavyWheel, VanBody, VanTrim, VanWindows, LorryCab, BusSign, BusCab,
 	// Front doors of the cars, closed ones and the open one of the right side
 	SedanDoor, HatchDoor, OffroadDoor, SedanDoorRight, HatchDoorRight, OffroadDoorRight, CarDoorRight,
+	// What hangs on walls: flat, never to be bumped into. WallSwitch stays the first of them.
+	WallSwitch, WallSocket, Thermostat, Landscape, Portrait, Abstract, WallMirror, CoatRack, Whiteboard, NoticeBoard, WallClock, HoseCabinet, WallSign, DoorPlate, WallPanel, WallCrack, Seaside,
 	Count
 };
 
@@ -96,6 +98,12 @@ inline double PropSight(PropKind kind)
 		return 6000;
 	case PropKind::WineGlass: case PropKind::Mug: case PropKind::PlaceSetting: case PropKind::Bottle: case PropKind::Candle: case PropKind::Laptop: case PropKind::Shoe: case PropKind::Books: case PropKind::Pot:
 		return 1500;
+	case PropKind::WallSwitch: case PropKind::WallSocket: case PropKind::Thermostat: case PropKind::DoorPlate:
+		return 1100;
+	case PropKind::Portrait: case PropKind::WallClock: case PropKind::CoatRack: case PropKind::WallSign: case PropKind::WallCrack: case PropKind::WallMirror:
+		return 1700;
+	case PropKind::Landscape: case PropKind::Seaside: case PropKind::Abstract: case PropKind::Whiteboard: case PropKind::NoticeBoard: case PropKind::HoseCabinet: case PropKind::WallPanel:
+		return 2200;
 	case PropKind::Rod: case PropKind::Bulb:
 		return 4000;
 	case PropKind::StairRail: case PropKind::CeilingServices: case PropKind::CeilingGrid: case PropKind::ExitSign: case PropKind::Radiator: case PropKind::Plank: case PropKind::DoorFrame:
@@ -3335,6 +3343,428 @@ inline void Lorry(Maker& m)
 		m.Small(dark, {-316.6, -20.0 + n * 11, 72.6}, {-315.6, -13.0 + n * 11, 78.4});
 	}
 }
+
+// ---------------------------------------------------------------- on the walls
+// The wall is the plane y = 0, the room at +y, x to the right for whoever looks at it. Nothing reaches further than 6 cm.
+
+/** The middle at the origin, as all that hangs at eye height. One rocker, slightly pressed. */
+inline void WallSwitch(Maker& m)
+{
+	m.Box(PropFinish::Dish, {-4.2, 0, -4.2}, {4.2, 0.55, 4.2}, 0.25);
+	m.Small(PropFinish::Black, {-2.9, 0.4, -2.9}, {2.9, 0.6, 2.9});
+	m.Add(Plate({{-2.7, -2.7}, {2.7, -2.7}, {2.7, 2.7}, {-2.7, 2.7}}, 0.5, 0.9, m.Fine ? 0.2 : 0.0), PropFinish::White);
+}
+inline void WallSocket(Maker& m)
+{
+	m.Box(PropFinish::Dish, {-7.8, 0, -4.2}, {7.8, 0.6, 4.2}, 0.25);
+	for (const double x : {-3.7, 3.7})
+	{
+		const auto disc = [&](double r, double y0, double y1, int around) { return Lathe({{y0, r}, {y1, r}}, m.Round(around)).Warp([x](const Vec3& p) { return Vec3{x - p.y, p.x, p.z}; }); };
+		m.Add(disc(2.9, 0.5, 0.95, 14), PropFinish::Dish);
+		if (m.Fine)
+		{
+			m.Add(disc(2.2, 0.8, 1.0, 12), PropFinish::Cloth);
+			for (const double hole : {-0.95, 0.95})
+			{
+				m.Box(PropFinish::Black, {x + hole - 0.3, 0.9, -0.3}, {x + hole + 0.3, 1.05, 0.3}, 0);
+			}
+		}
+	}
+}
+/** The only thing on the walls that shines by itself, two by one centimetres of it. */
+inline void Thermostat(Maker& m)
+{
+	m.Box(PropFinish::Dish, {-4.4, 0, -5.4}, {4.4, 2.2, 5.4}, 0.6);
+	m.Box(PropFinish::Black, {-3, 2, 0.4}, {3, 2.35, 3.8}, 0);
+	m.Box(PropFinish::GreenGlow, {-1.1, 2.2, 1.6}, {1.1, 2.45, 2.6}, 0);
+	m.Small(PropFinish::Steel, {-2.6, 2, -3.4}, {-0.6, 2.5, -2.2}, 0.1);
+	m.Small(PropFinish::Steel, {0.6, 2, -3.4}, {2.6, 2.5, -2.2}, 0.1);
+}
+
+/** Four mitred strips around a sheet. The middle is the origin. */
+inline void PictureFrame(Maker& m, double w, double h, double strip, double thick)
+{
+	const auto side = [&](double ax, double az, double bx, double bz) // the outer corners of one strip
+	{
+		const auto in = [strip](double v) { return v - std::copysign(strip, v); };
+		m.Add(Plate({{ax, az}, {bx, bz}, {in(bx), in(bz)}, {in(ax), in(az)}}, 0, thick, m.Fine ? 0.4 : 0.0), PropFinish::Paint);
+	};
+	side(-w, -h, w, -h);
+	side(w, -h, w, h);
+	side(w, h, -w, h);
+	side(-w, h, -w, -h);
+}
+/** Flat colours over each other, the way a print is made. */
+inline void Print(Maker& m, PropFinish finish, const Outline& shape, double layer) { m.Add(Plate(shape, layer - 0.12, layer, 0), finish); }
+inline Outline Oval(double x, double z, double rx, double rz, int around)
+{
+	Outline out;
+	for (int n = 0; n < around; ++n)
+	{
+		out.push_back({x + rx * std::cos(2.0 * Pi * n / around), z + rz * std::sin(2.0 * Pi * n / around)});
+	}
+	return out;
+}
+
+/** 70 by 50: hills behind a lake, under a pale sun. */
+inline void Landscape(Maker& m)
+{
+	PictureFrame(m, 35, 25, 2.2, 2.4);
+	m.Box(PropFinish::Paper, {-33, 0, -23}, {33, 0.9, 23}, 0);
+	const double w = 28, h = 18;
+	Print(m, PropFinish::Concrete, {{-w, -h}, {w, -h}, {w, h}, {-w, h}}, 1.05);
+	Print(m, PropFinish::Dish, Oval(11, 9, 3, 3, m.Round(14)), 1.17);
+	const auto ridge = [&](PropFinish finish, uint64_t seed, double foot, double height, double rough, double layer)
+	{
+		Random hill(seed);
+		Outline shape{{-w, foot}, {w, foot}};
+		const int steps = m.Fine ? 14 : 5;
+		const double phase = hill.Range(0, 6);
+		for (int n = steps; n >= 0; --n)
+		{
+			const double u = static_cast<double>(n) / steps;
+			shape.push_back({-w + 2 * w * u, height + rough * (std::sin(phase + u * 5.0) + 0.45 * std::sin(phase * 2 + u * 13.0))});
+		}
+		Print(m, finish, shape, layer);
+	};
+	ridge(PropFinish::Steel, 5, -8, 4, 3.4, 1.29);
+	ridge(PropFinish::Cloth, 8, -8, -2, 2.2, 1.41);
+	ridge(PropFinish::Leaf, 11, -h, -11.5, 1.8, 1.53);
+	for (const double x : {-19.0, -16.2, 21.0}) // trees on the near shore
+	{
+		if (m.Fine)
+		{
+			Print(m, PropFinish::Leaf, {{x - 1.6, -11}, {x + 1.6, -11}, {x + 0.2, -1.5 - x * 0.05}, {x - 0.2, -1.5 - x * 0.05}}, 1.64);
+		}
+	}
+}
+
+/** 70 by 50 as well: two boats before a row of houses, and a bare shore. */
+inline void Seaside(Maker& m)
+{
+	PictureFrame(m, 35, 25, 2.2, 2.4);
+	m.Box(PropFinish::Dish, {-33, 0, -23}, {33, 0.9, 23}, 0);
+	Print(m, PropFinish::Paper, {{-29, -19}, {29, -19}, {29, 19}, {-29, 19}}, 1.05);
+	Print(m, PropFinish::Steel, {{-29, -9}, {29, -9}, {29, 0}, {-29, 0}}, 1.17);
+	Print(m, PropFinish::Wood, {{-29, -19}, {29, -19}, {29, -12}, {6, -8.4}, {-29, -10}}, 1.29);
+	Random row(17);
+	double x = -29;
+	for (int n = 0; n < 5; ++n) // the houses, with their gables
+	{
+		const double w = row.Range(4, 6), h = row.Range(3.6, 6);
+		Print(m, n % 2 ? PropFinish::Rust : PropFinish::Concrete, {{x, -0.4}, {x + w, -0.4}, {x + w, h}, {x + w * 0.5, h + 2.6}, {x, h}}, 1.41);
+		x += w;
+	}
+	const auto boat = [&](double at, double foot, double size)
+	{
+		Print(m, PropFinish::Black, {{at - 5 * size, foot + 1.6 * size}, {at - 3.6 * size, foot}, {at + 3.8 * size, foot}, {at + 5.4 * size, foot + 2 * size}}, 1.53);
+		Print(m, PropFinish::Dish, {{at + 0.4 * size, foot + 2.6 * size}, {at + 4.8 * size, foot + 3 * size}, {at + 0.4 * size, foot + 14 * size}}, 1.53);
+		Print(m, PropFinish::Rust, {{at - 4 * size, foot + 3 * size}, {at - 0.2 * size, foot + 2.6 * size}, {at - 0.2 * size, foot + 12 * size}}, 1.53);
+	};
+	boat(13, -6.5, 1.25);
+	boat(-9, -3.4, 0.6);
+}
+
+/** 30 by 40, black and white: two people and a child, from the chest up. */
+inline void Portrait(Maker& m)
+{
+	PictureFrame(m, 15, 20, 1.3, 1.9);
+	m.Box(PropFinish::Dish, {-13.8, 0, -18.8}, {13.8, 0.8, 18.8}, 0);
+	Print(m, PropFinish::Concrete, {{-10, -14}, {10, -14}, {10, 14}, {-10, 14}}, 0.95);
+	const auto person = [&](double x, double head, double size, PropFinish clothes, PropFinish hair, double layer)
+	{
+		const double foot = -14, neck = head - 3.1 * size, wide = 4.4 * size;
+		Print(m, clothes, {{std::max(x - wide, -10.0), foot}, {std::min(x + wide, 10.0), foot}, {std::min(x + wide, 10.0), neck - 3.2 * size}, {x + 1.3 * size, neck - 0.4 * size}, {x - 1.3 * size, neck - 0.4 * size}, {std::max(x - wide, -10.0), neck - 3.2 * size}}, layer);
+		Print(m, hair, Oval(x, head + 0.7 * size, 2.5 * size, 2.9 * size, m.Round(12)), layer + 0.1);
+		if (m.Fine)
+		{
+			Print(m, PropFinish::Paper, {{x - 0.8 * size, neck - 1.0 * size}, {x + 0.8 * size, neck - 1.0 * size}, {x + 0.8 * size, head - 1.6 * size}, {x - 0.8 * size, head - 1.6 * size}}, layer + 0.2);
+			Print(m, PropFinish::Paper, Oval(x, head - 0.4 * size, 1.9 * size, 2.4 * size, 12), layer + 0.3);
+		}
+	};
+	person(-4.6, 5.8, 1.15, PropFinish::Cloth, PropFinish::Black, 1.08);
+	person(4.4, 4.0, 1.05, PropFinish::Dish, PropFinish::Cloth, 1.14);
+	person(0.2, -3.4, 0.8, PropFinish::Steel, PropFinish::Black, 1.5);
+}
+
+/** 70 by 100: a print of large quiet shapes, for halls and offices. */
+inline void Abstract(Maker& m)
+{
+	PictureFrame(m, 35, 50, 1.6, 2.6);
+	m.Box(PropFinish::Dish, {-33.6, 0, -48.6}, {33.6, 0.9, 48.6}, 0);
+	Print(m, PropFinish::Paper, {{-26, -38}, {26, -38}, {26, 40}, {-26, 40}}, 1.05);
+	Print(m, PropFinish::Rust, Oval(7, 15, 14, 14, m.Round(26)), 1.17);
+	Print(m, PropFinish::Cloth, {{-26, -38}, {26, -38}, {26, -14}, {4, -6}, {-26, -19}}, 1.29);
+	Print(m, PropFinish::Wood, {{-20, -31}, {-7, -31}, {-7, 21}, {-20, 21}}, 1.41);
+	Print(m, PropFinish::Black, {{-26, 1.2}, {26, 6.2}, {26, 7}, {-26, 2}}, 1.53);
+	if (m.Fine)
+	{
+		Print(m, PropFinish::Cloth, {{16, -43.4}, {26, -43.4}, {26, -42.6}, {16, -42.6}}, 1.0); // signed
+	}
+}
+
+/** 50 by 120, with a bevelled edge. */
+inline void WallMirror(Maker& m)
+{
+	PictureFrame(m, 25, 60, 2.6, 2.8);
+	m.Add(Plate({{-22.8, -57.8}, {22.8, -57.8}, {22.8, 57.8}, {-22.8, 57.8}}, 0, 1.5, m.Fine ? 1.1 : 0.0), PropFinish::Chrome, 5);
+}
+
+/** 80 wide. What hangs on it is thin: a scarf, a cloth bag and a jacket pressed against the wall. */
+inline void CoatRack(Maker& m)
+{
+	const double up = 37; // the rail, so that rack and clothes have their middle at the origin
+	m.Box(PropFinish::Paint, {-40, 0, up - 4.5}, {40, 1.8, up + 4.5}, 0.5);
+	for (int n = 0; n < 5; ++n)
+	{
+		const double x = -32 + n * 16.0;
+		m.Path(PropFinish::Chrome, {{x, 1.4, up + 1}, {x, 4.2, up + 0.2}, {x, 5.2, up + 1.4}, {x, 5.2, up + 3.2}}, 0.55, {1, 0, 0}, 6);
+		m.Small(PropFinish::Chrome, {x - 1, 1.6, up - 2.8}, {x + 1, 2.1, up + 2.2}, 0.2);
+	}
+	// Cloth hangs in folds: rings from the hook down, each wavy in its own way.
+	const auto hang = [&](PropFinish finish, double x, double shoulder, double hem, double top, double bottom, double deep, double phase)
+	{
+		const int around = m.Fine ? 20 : 8, rows = m.Fine ? 7 : 3;
+		std::vector<ShapeRing> rings;
+		for (int row = 0; row <= rows; ++row)
+		{
+			const double t = static_cast<double>(row) / rows, wide = Lerp(shoulder, hem, 1.0 - std::pow(t, 0.7)) * (row == rows ? 0.35 : 1.0);
+			ShapeRing ring;
+			for (int i = 0; i < around; ++i)
+			{
+				const double a = 2.0 * Pi * i / around, c = std::cos(a), s = std::sin(a);
+				const double fold = m.Fine ? 0.6 * std::sin(c * 9.0 + phase + t * 1.5) * (1.0 - t * 0.6) : 0.0;
+				ring.push_back({x + wide * c, 0.35 + std::max(0.0, deep * 0.5 * (1.0 + s) + (s > 0 ? fold * s : 0.0)), up + Lerp(bottom, top, t) + (row == 0 ? 0.8 * std::sin(c * 5.0 + phase) : 0.0)});
+			}
+			rings.push_back(ring);
+		}
+		m.Add(Loft(rings), finish, 65);
+	};
+	hang(PropFinish::Cloth, -31, 13, 16, 0.5, -78, 4.4, 0.4);
+	hang(PropFinish::Wood, 1, 4, 5, 1.0, -62, 3.2, 2.0);
+	hang(PropFinish::Paper, 32, 9, 14, -14, -47, 3.0, 4.1);
+	for (const double side : {-1.0, 1.0}) // the straps of the bag
+	{
+		m.Path(PropFinish::Paper, {{32 + side * 1.0, 4.4, up + 1}, {32 + side * 5.5, 2.4, up - 15}}, 0.6, {0, 1, 0}, 5);
+	}
+}
+
+/** 180 by 110, half wiped, with a tray for the pens. */
+inline void Whiteboard(Maker& m)
+{
+	m.Box(PropFinish::White, {-89, 0, -54}, {89, 1.4, 54}, 0);
+	PictureFrame(m, 90, 55, 1.6, 2.0);
+	m.Box(PropFinish::Steel, {-42, 0, -57}, {42, 5.6, -55.6}, 0.3);
+	const double y = 1.52;
+	const auto line = [&](PropFinish ink, double x0, double z0, double x1, double z1, double w = 0.45)
+	{
+		const double l = std::hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l * w, nz = (x1 - x0) / l * w;
+		Print(m, ink, {{x0 - nx, z0 - nz}, {x1 - nx, z1 - nz}, {x1 + nx, z1 + nz}, {x0 + nx, z0 + nz}}, y);
+	};
+	// A plan with boxes and arrows, and a list beside it.
+	for (const auto& b : {std::array<double, 4>{-78, 18, -50, 36}, {-34, 18, -6, 36}, {-56, -22, -28, -4}})
+	{
+		line(PropFinish::Cloth, b[0], b[1], b[2], b[1]);
+		line(PropFinish::Cloth, b[0], b[3], b[2], b[3]);
+		line(PropFinish::Cloth, b[0], b[1], b[0], b[3]);
+		line(PropFinish::Cloth, b[2], b[1], b[2], b[3]);
+	}
+	if (m.Fine)
+	{
+		line(PropFinish::RedLamp, -49, 27, -36, 27);
+		line(PropFinish::RedLamp, -39, 29.5, -35.5, 27);
+		line(PropFinish::RedLamp, -39, 24.5, -35.5, 27);
+		line(PropFinish::RedLamp, -20, 17, -36, -3);
+		Random hand(33);
+		for (int row = 0; row < 7; ++row) // words, not letters
+		{
+			double x = 14;
+			const double z = 38 - row * 8.5, end = hand.Range(38, 78);
+			line(PropFinish::RedLamp, x, z, x + 2.4, z, 0.9);
+			x += 5;
+			while (x < end)
+			{
+				const double word = hand.Range(4, 11);
+				for (double at = x; at < x + word; at += 3.0)
+				{
+					line(PropFinish::Black, at, z - 1.3 + hand.Range(-0.3, 0.3), at + 2.6, z + 1.2 + hand.Range(-0.4, 0.8), 0.22);
+				}
+				x += word + 2.4;
+			}
+		}
+		for (const auto& b : {std::array<double, 2>{-72, 27}, {-28, 27}, {-50, -13}})
+		{
+			line(PropFinish::Black, b[0], b[1] + 2, b[0] + 15, b[1] + 2.6, 0.5);
+			line(PropFinish::Black, b[0], b[1] - 3, b[0] + 10, b[1] - 2.6, 0.5);
+		}
+		m.Box(PropFinish::Dish, {58, 1.3, -40}, {72, 1.7, -26}, 0); // a note under a magnet
+		m.Box(PropFinish::RedLamp, {64, 1.6, -29}, {66, 2.4, -27}, 0.2);
+		for (int n = 0; n < 3; ++n)
+		{
+			m.Pole(n == 1 ? PropFinish::RedLamp : PropFinish::Black, {-30.0 + n * 15, 4, -54.9}, {-18.0 + n * 15, 3.4, -54.9}, 0.7, 0.7, 6);
+		}
+	}
+}
+
+/** 120 by 90: cork, and everything that nobody takes down. */
+inline void NoticeBoard(Maker& m)
+{
+	m.Box(PropFinish::Wood, {-59, 0, -44}, {59, 1, 44}, 0);
+	PictureFrame(m, 60, 45, 2, 2.2);
+	Random pin(71);
+	for (int n = 0; n < 11; ++n)
+	{
+		const double x = -46 + n % 4 * 29.0 + pin.Range(-3, 3), z = 25 - n / 4 * 26.0 + pin.Range(-2, 2), turn = pin.Range(-0.09, 0.09);
+		const double w = n % 3 == 0 ? 7.4 : 10.5, h = n % 3 == 0 ? 10.5 : n % 3 == 1 ? 7.4 : 11.0, c = std::cos(turn), s = std::sin(turn);
+		const auto sheet = [&](PropFinish finish, double x0, double z0, double x1, double z1, double layer)
+		{
+			const auto at = [&](double u, double v) { return Corner{x + u * c - v * s, z + u * s + v * c}; };
+			Print(m, finish, {at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)}, layer);
+		};
+		const double up = 1.15 + n % 2 * 0.1;
+		sheet(n % 5 == 2 ? PropFinish::Paper : PropFinish::Dish, -w, -h, w, h, up);
+		if (m.Fine)
+		{
+			sheet(n % 4 == 1 ? PropFinish::RedLamp : PropFinish::Black, -w * 0.75, h * 0.62, w * pin.Range(0.1, 0.7), h * 0.76, up + 0.13);
+			for (int row = 0; row < (n % 3 == 1 ? 3 : 5); ++row)
+			{
+				sheet(PropFinish::Steel, -w * 0.75, h * 0.36 - row * 2.6, w * pin.Range(0.2, 0.78), h * 0.36 - row * 2.6 + 0.8, up + 0.13);
+			}
+			m.Box(n % 2 ? PropFinish::RedLamp : PropFinish::Chrome, {x - 0.5, 1, z + h - 1.7}, {x + 0.5, 2.2, z + h - 0.7}, 0.2);
+		}
+	}
+}
+
+/** 32 across. It is twenty to eleven everywhere tonight. */
+inline void WallClock(Maker& m)
+{
+	const auto disc = [&](PropFinish finish, const Outline& outline, int around) { m.Add(Lathe(outline, m.Round(around)).Warp([](const Vec3& p) { return Vec3{-p.y, p.x, p.z}; }), finish, 40); };
+	disc(PropFinish::Paint, {{0, 16}, {2.8, 16}, {3.6, 15}, {3.6, 14.2}, {2.4, 14}}, 28);
+	disc(PropFinish::Dish, {{1, 14}, {2.6, 14}}, 28);
+	const auto hand = [&](PropFinish finish, double hour, double from, double to, double wide, double layer)
+	{
+		const double a = hour * Pi / 6.0, x = std::sin(a), z = std::cos(a);
+		Print(m, finish, {{x * from - z * wide, z * from + x * wide}, {x * from + z * wide, z * from - x * wide}, {x * to + z * wide * 0.6, z * to - x * wide * 0.6}, {x * to - z * wide * 0.6, z * to + x * wide * 0.6}}, layer);
+	};
+	for (int n = 0; n < 12 && m.Fine; ++n)
+	{
+		hand(PropFinish::Black, n, n % 3 == 0 ? 10 : 11.4, 13, n % 3 == 0 ? 0.55 : 0.3, 2.72);
+	}
+	hand(PropFinish::Black, 10.67, -1.6, 7.4, 0.55, 2.86);
+	hand(PropFinish::Black, 8, -2, 11.6, 0.4, 3.0);
+}
+
+/** 70 by 80, let into the wall: a red door with a pane, the reel and the bottle behind it. */
+inline void HoseCabinet(Maker& m)
+{
+	m.Box(PropFinish::RedLamp, {-35, 0, -40}, {35, 3.6, 40}, 0.6);
+	m.Box(PropFinish::Black, {-28, 3.2, -14}, {28, 3.75, 33}, 0);
+	const auto ring = [&](PropFinish finish, double r0, double r1, double y)
+	{
+		m.Add(Lathe({{3.6, r0}, {y, r0}, {y, r1}, {3.6, r1}}, m.Round(24), true).Warp([](const Vec3& p) { return Vec3{-p.y - 9, p.x, p.z + 9.5}; }), finish, 50);
+	};
+	ring(PropFinish::Dish, 11, 17.5, 4.3);
+	ring(PropFinish::RedLamp, 4, 7, 4.5);
+	m.Box(PropFinish::RedLamp, {13, 3.6, -12}, {23, 4.5, 20}, 0.4); // the bottle
+	m.Small(PropFinish::Dish, {13.6, 4.3, -2}, {22.4, 4.7, 9});
+	m.Small(PropFinish::Steel, {15.6, 3.6, 20}, {20.4, 4.4, 26}, 0.3);
+	for (const double x : {-28.0, 26.6}) // the rim of the pane
+	{
+		m.Box(PropFinish::Steel, {x, 3.4, -14}, {x + 1.4, 4.9, 33}, 0);
+	}
+	m.Box(PropFinish::Steel, {-26.6, 3.4, -14}, {26.6, 4.9, -12.6}, 0);
+	m.Box(PropFinish::Steel, {-26.6, 3.4, 31.6}, {26.6, 4.9, 33}, 0);
+	m.Box(PropFinish::Chrome, {27, 3.4, -28}, {30, 5.4, -20}, 0.4);
+	m.Box(PropFinish::Dish, {-26, 3.4, -33}, {-6, 3.8, -19}, 0);
+	m.Small(PropFinish::RedLamp, {-24, 3.7, -24}, {-8, 3.95, -21.5});
+	m.Small(PropFinish::RedLamp, {-24, 3.7, -29}, {-13, 3.95, -27});
+}
+
+/** 36 by 18: a white arrow, a figure in a doorway and a line of words, on whatever colour is asked for. */
+inline void WallSign(Maker& m)
+{
+	m.Box(PropFinish::Paint, {-18, 0, -9}, {18, 0.7, 9}, 0.2);
+	const double y = 0.84;
+	Print(m, PropFinish::Dish, {{-15.5, -6.5}, {-5.5, -6.5}, {-5.5, 6.5}, {-15.5, 6.5}}, y);
+	Print(m, PropFinish::Dish, {{-1, 1.7}, {8, 1.7}, {8, -0.7}, {13.5, 3}, {8, 6.7}, {8, 4.3}, {-1, 4.3}}, y);
+	Print(m, PropFinish::Dish, {{-1, -5.6}, {13.5, -5.6}, {13.5, -4.0}, {-1, -4.0}}, y);
+	if (m.Fine)
+	{
+		Print(m, PropFinish::Paint, Oval(-9.8, 3.8, 1.3, 1.3, 9), y + 0.12);
+		Print(m, PropFinish::Paint, {{-12.6, -5.4}, {-11.2, -5.6}, {-9.9, -2.4}, {-8.4, -5.4}, {-7, -5}, {-8.7, -0.4}, {-7, 0.2}, {-7.2, 1.3}, {-9.4, 2}, {-11.4, 1.8}, {-13.6, -0.6}, {-12.8, -1.5}, {-11.2, 0.0}}, y + 0.12);
+	}
+}
+
+/** 16 by 7, screwed on beside a door: a name and what is done there. */
+inline void DoorPlate(Maker& m)
+{
+	m.Box(PropFinish::Paint, {-8, 0, -3.5}, {8, 0.5, 3.5}, 0.15);
+	Print(m, PropFinish::Black, {{-6, 0.5}, {3.4, 0.5}, {3.4, 1.9}, {-6, 1.9}}, 0.6);
+	Print(m, PropFinish::Black, {{-6, -1.9}, {5.2, -1.9}, {5.2, -1.2}, {-6, -1.2}}, 0.6);
+	for (const double x : {-7.2, 7.2})
+	{
+		m.Small(PropFinish::Chrome, {x - 0.3, 0.4, -0.3}, {x + 0.3, 0.75, 0.3});
+	}
+}
+
+/** 100 along x, from the skirting at z = 0 up to the chair rail at 88: a raised field in a frame. Stretched to fit. */
+inline void WallPanel(Maker& m)
+{
+	m.Box(PropFinish::Paint, {-50, 0, 0}, {50, 0.8, 84}, 0);
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Box(PropFinish::Paint, {side > 0 ? 44.0 : -50.0, 0.6, 0}, {side > 0 ? 50.0 : -44.0, 2, 82}, m.Fine ? 0.35 : 0.0);
+	}
+	m.Box(PropFinish::Paint, {-44, 0.6, 0}, {44, 2, 10}, 0.35);
+	m.Box(PropFinish::Paint, {-44, 0.6, 72}, {44, 2, 82}, 0.35);
+	if (m.Fine)
+	{
+		m.Add(Plate({{-38, 16}, {38, 16}, {38, 66}, {-38, 66}}, 0.4, 1.9, 1.4), PropFinish::Paint, 5);
+	}
+	m.Add(Bar(m.Fine ? Outline{{0, 81}, {2.4, 81}, {2.8, 83}, {4.2, 84.4}, {4.6, 86}, {4.2, 87.4}, {3.2, 88}, {0, 88}} : Outline{{0, 81}, {2.8, 82}, {4.6, 86}, {3.2, 88}, {0, 88}}, -50, 50, 0), PropFinish::Paint, 35);
+}
+
+/** 110 by 130: plaster that came off when the house shook, and what runs from there through the wall. */
+inline void WallCrack(Maker& m)
+{
+	Outline patch = Jagged(47, m.Fine ? 17 : 9, 0.4), rim = patch;
+	for (size_t n = 0; n < patch.size(); ++n)
+	{
+		patch[n] = {patch[n].u * 15 - 6, patch[n].v * 11 + 8};
+		rim[n] = {rim[n].u * 16.6 - 6, rim[n].v * 12.4 + 8};
+	}
+	Print(m, PropFinish::Paint, rim, 0.3);
+	Print(m, PropFinish::Concrete, patch, 0.4);
+	const auto crack = [&](uint64_t seed, double x, double z, double way, double length, double wide)
+	{
+		Random split(seed);
+		const int steps = m.Fine ? 9 : 4;
+		Outline one, other;
+		for (int n = 0; n <= steps; ++n)
+		{
+			const double w = wide * (1.0 - 0.85 * n / steps);
+			one.push_back({x - std::sin(way) * w, z + std::cos(way) * w});
+			other.push_back({x + std::sin(way) * w, z - std::cos(way) * w});
+			const double bend = way + split.Range(-0.75, 0.75);
+			x += std::cos(bend) * length / steps;
+			z += std::sin(bend) * length / steps;
+		}
+		for (int n = 0; n < steps; ++n) // short straight pieces, so that no sharp bend folds over
+		{
+			const size_t a = static_cast<size_t>(n), b = a + 1;
+			Print(m, PropFinish::Soil, {other[a], other[b], one[b], one[a]}, 0.2);
+		}
+	};
+	crack(3, 4, 15, 1.0, 58, 0.55);
+	crack(4, 6, 6, -0.35, 50, 0.45);
+	crack(6, -14, 0, -1.9, 62, 0.6);
+	crack(9, -18, 13, 2.75, 36, 0.4);
+	if (m.Fine)
+	{
+		crack(12, 24, 44, 0.2, 26, 0.3);
+		crack(15, -28, -28, -2.8, 24, 0.3);
+	}
+}
 }
 
 /** Builds one model. The far level has the same outline and the same finishes with a fraction of the triangles. */
@@ -3463,6 +3893,23 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::OffroadDoor: ClosedDoor(m, PropKind::Offroad, -1); break;
 	case PropKind::OffroadDoorRight: ClosedDoor(m, PropKind::Offroad, 1); break;
 	case PropKind::CarDoorRight: PropShapes::CarDoor(m, -1); break;
+	case PropKind::WallSwitch: PropShapes::WallSwitch(m); break;
+	case PropKind::WallSocket: PropShapes::WallSocket(m); break;
+	case PropKind::Thermostat: PropShapes::Thermostat(m); break;
+	case PropKind::Landscape: PropShapes::Landscape(m); break;
+	case PropKind::Portrait: PropShapes::Portrait(m); break;
+	case PropKind::Abstract: PropShapes::Abstract(m); break;
+	case PropKind::WallMirror: PropShapes::WallMirror(m); break;
+	case PropKind::CoatRack: PropShapes::CoatRack(m); break;
+	case PropKind::Whiteboard: PropShapes::Whiteboard(m); break;
+	case PropKind::NoticeBoard: PropShapes::NoticeBoard(m); break;
+	case PropKind::WallClock: PropShapes::WallClock(m); break;
+	case PropKind::HoseCabinet: PropShapes::HoseCabinet(m); break;
+	case PropKind::WallSign: PropShapes::WallSign(m); break;
+	case PropKind::DoorPlate: PropShapes::DoorPlate(m); break;
+	case PropKind::WallPanel: PropShapes::WallPanel(m); break;
+	case PropKind::WallCrack: PropShapes::WallCrack(m); break;
+	case PropKind::Seaside: PropShapes::Seaside(m); break;
 	case PropKind::Count: break;
 	}
 	return m.Mesh.Result();

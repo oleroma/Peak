@@ -219,6 +219,24 @@ void TestDangerOfPeeking()
 		place.Appears(watcher, {900, 200.0 + 45.0 * post, 160}, 0.4);
 		EXPECT(place.Repeats <= 1.0); // walking past posts
 	}
+	// In the dark the first look is as safe as ever, but not the same edge again and again.
+	const double dark = Clearness({0.12}, 1000.0);
+	EXPECT(WatchedClearness(dark, 0.0) == dark && WatchedClearness(1.1, 3.0) == 1.1);
+	for (const bool knows : {false, true})
+	{
+		PlaceMemory edge;
+		double danger = 0.0;
+		int answered = 0;
+		for (int peek = 1; peek <= 20 && !answered; ++peek)
+		{
+			edge.Appears(watcher, {1000, 0, 160}, 1.0);
+			const double clear = knows ? WatchedClearness(dark, edge.Repeats) : dark;
+			for (int i = 0; i < 20; ++i) { danger = StepDanger(danger, clear * DangerRate(0.19, 1000.0, edge.Repeats), 0.01); }
+			answered = danger >= DangerNeeded(1.0) ? peek : 0;
+			danger = StepDanger(danger, 0.0, 1.0);
+		}
+		EXPECT(knows ? answered > 3 && answered <= 8 : answered == 0);
+	}
 	// Any time in cover: no rhythm of 0.2 s looks at 19 % stays free.
 	for (const double in : {0.15, 0.2, 0.25, 0.3, 0.35, 0.6, 1.0})
 	{

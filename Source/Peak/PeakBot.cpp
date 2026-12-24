@@ -523,7 +523,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	}
 	Awareness = Seen && bExpected ? 1.0 : PeakCore::StepAwareness(Awareness, Rate, Now - InViewTime, Elapsed);
 	Danger = PeakCore::StepDanger(Danger, Seen && bExpected
-		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * SightClear : 0.0, Elapsed);
+		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * PeakCore::WatchedClearness(SightClear, Places.Repeats) : 0.0, Elapsed);
 
 	if (Seen && Awareness >= 1.0)
 	{

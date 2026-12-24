@@ -192,6 +192,13 @@ inline double Clearness(const Lighting& l, double distanceCm)
 	return std::max(outlined, Lerp(outlined, Flash, l.Flash));
 }
 
+/** The dark hides somebody who comes out for the first time. At an edge that is already watched, anything that moves is him. */
+inline double WatchedClearness(double clearness, double repeats)
+{
+	constexpr double Known = 1.0, AfterRepeats = 3.0;
+	return Lerp(clearness, std::max(clearness, Known), Ramp(repeats, 0.0, AfterRepeats));
+}
+
 /** How much worse the aim is at somebody who hardly shows. */
 inline double DarkAim(double clearness) { return Lerp(1.7, 1.0, Ramp(clearness, 0.42, 1.0)); }
 
