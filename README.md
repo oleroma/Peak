@@ -66,4 +66,4 @@ Without a phone, `python Tests/fake_dsu_server.py` turns right and back, looks u
 
 ## Graphics
 
-`Config/DefaultEngine.ini` holds a light profile for integrated graphics, with Lumen and virtual shadows off. The comment there says what to change for a discrete GPU. Weapons and bodies are blocks built from real dimensions; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.
+`Config/DefaultEngine.ini` holds a light profile for integrated graphics, with Lumen and virtual shadows off. The comment there says what to change for a discrete GPU. Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.

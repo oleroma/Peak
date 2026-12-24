@@ -190,7 +190,7 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 		NewPlayer->UnPossess();
 		// A corpse stays where it fell. A living body without a mind would only be in the way.
 		APeakCharacter* OldBody = Cast<APeakCharacter>(OldPawn);
-		if (!OldBody || OldBody->Body().Alive())
+		if (!OldBody || (OldBody->Body().Alive() && !OldBody->Body().Dying()))
 		{
 			Unregister(OldBody);
 			OldPawn->Destroy();
@@ -438,6 +438,12 @@ void APeakGameMode::Tick(float DeltaSeconds)
 			{
 				DeadSince.Add(Character.Get(), Now);
 				const APeakCharacter* Killer = Character->LastAttacker.Get();
+				if (Character->Team == 0)
+				{
+					const FVector Feet = Character->GetActorLocation();
+					UE_LOG(LogTemp, Display, TEXT("Peak: the player dies at %s, %d wounds, cause %d, last hit from %.0f cm"), *Feet.ToCompactString(),
+						static_cast<int32>(Character->Body().Wounds().size()), static_cast<int32>(Character->Body().Death()), Killer ? FVector::Dist(Feet, Killer->GetActorLocation()) : -1.0);
+				}
 				KillCount += Character->Team == 1 && Killer && Killer->Team == 0 ? 1 : 0;
 			}
 		}
@@ -470,5 +476,13 @@ void APeakGameMode::Tick(float DeltaSeconds)
 	if ((!StoryActor || StoryActor->EnemiesAllowed()) && Bots < (StoryActor ? FMath::Min(Most, StoryActor->Wanderers()) : Most))
 	{
 		SpawnBot(); // one a frame is enough
+	}
+	LogSeconds += DeltaSeconds;
+	++LogFrames;
+	if (LogSeconds >= 30.0)
+	{
+		UE_LOG(LogTemp, Display, TEXT("Peak: %.0f frames a second, %d enemies in play, %d kills"), LogFrames / LogSeconds, Bots, KillCount);
+		LogSeconds = 0.0;
+		LogFrames = 0;
 	}
 }
