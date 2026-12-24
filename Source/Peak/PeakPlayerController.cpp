@@ -1,10 +1,15 @@
 #include "PeakPlayerController.h"
 
+#include "AudioDevice.h"
 #include "Core/Lean.h"
+#include "Core/Quality.h"
 #include "Core/Weapons.h"
+#include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
+#include "PeakQuality.h"
 #include "PeakStory.h"
 
 #include <initializer_list>
@@ -25,10 +30,17 @@ constexpr double MenuRepeatInterval = 0.07;
 /** The lines of the settings menu, from top to bottom. */
 enum EMenuRow : int32
 {
-	RowMouse, RowAimScale, RowGyroYaw, RowGyroPitch, RowGyroLean, RowStick,
-	RowGyroOn, RowLeanMode, RowInvertPitch, RowInvertLean,
+	RowGraphics, RowBrightness, RowFov, RowCameraMotion, RowVolume,
+	RowMouse, RowAimScale, RowStick,
+	RowGyroOn, RowGyroYaw, RowGyroPitch, RowGyroLean, RowLeanMode, RowInvertPitch, RowInvertLean,
 	RowRecentre, RowReset, RowResume, RowQuit, RowCount
 };
+
+/** A line whose value slides, and keeps sliding while the key is held. */
+static bool IsSlider(int32 Row)
+{
+	return (Row >= RowBrightness && Row <= RowStick) || (Row >= RowGyroYaw && Row <= RowGyroLean);
+}
 
 /** Radial deadzone, rescaled so that motion starts from zero at its edge. */
 static FVector2D ShapeStick(const FVector2D& Raw, double Deadzone, double Curve)
@@ -39,9 +51,25 @@ static FVector2D ShapeStick(const FVector2D& Raw, double Deadzone, double Curve)
 }
 }
 
+void APeakCamera::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
+{
+	Super::UpdateViewTarget(OutVT, DeltaTime);
+	const float Zoom = FMath::Tan(FMath::DegreesToRadians(FieldOfView * 0.5f)) / FMath::Tan(FMath::DegreesToRadians(PeakDefaults::FieldOfView * 0.5f));
+	OutVT.POV.FOV = FMath::RadiansToDegrees(2.0f * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(OutVT.POV.FOV * 0.5f)) * Zoom));
+}
+
+APeakPlayerController::APeakPlayerController()
+{
+	PlayerCameraManagerClass = APeakCamera::StaticClass();
+}
+
 void APeakPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	FActorSpawnParameters Params;
+	Params.ObjectFlags |= RF_Transient;
+	Graphics = GetWorld()->SpawnActor<APeakQuality>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	ApplyDisplaySettings();
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
 	bShouldPerformFullTickWhenPaused = true; // the settings menu pauses the game and is worked from PlayerTick
@@ -373,21 +401,30 @@ void APeakPlayerController::UpdateHelp(double DeltaSeconds)
 TArray<FPeakMenuRow> APeakPlayerController::DescribeMenu() const
 {
 	const auto Times = [](float Value) { return FString::Printf(TEXT("%.2f"), Value); };
+	const auto Percent = [](float Value) { return FString::Printf(TEXT("%.0f %%"), Value * 100.0f); };
 	const auto OnOff = [](bool bOn) { return FString(bOn ? TEXT("On") : TEXT("Off")); };
+	const auto Along = [](float Value, float Lowest, float Highest) { return FMath::Clamp((Value - Lowest) / (Highest - Lowest), 0.0f, 1.0f); };
+	const auto GyroAlong = [&Along](float Value) { return Along(Value, PeakInput::MinSensitivity, PeakInput::MaxSensitivity); };
 	TArray<FPeakMenuRow> Rows;
 	Rows.SetNum(PeakInput::RowCount);
-	Rows[PeakInput::RowMouse] = {TEXT("Mouse sensitivity"), Times(MouseSensitivity)};
-	Rows[PeakInput::RowAimScale] = {TEXT("Look speed while aiming"), FString::Printf(TEXT("%.0f %%"), AimSensitivityScale * 100.0f)};
-	Rows[PeakInput::RowGyroYaw] = {TEXT("Gyro, turning"), Times(GyroYawSensitivity)};
-	Rows[PeakInput::RowGyroPitch] = {TEXT("Gyro, up and down"), Times(GyroPitchSensitivity)};
-	Rows[PeakInput::RowGyroLean] = {TEXT("Gyro, leaning"), Times(GyroLeanSensitivity)};
-	Rows[PeakInput::RowStick] = {TEXT("Stick turning speed"), FString::Printf(TEXT("%.0f"), StickYawDegPerSec)};
-	Rows[PeakInput::RowGyroOn] = {TEXT("Gyro"), OnOff(bGyroOn)};
+	const FString Level = ANSI_TO_TCHAR(QualityName(QualityToUse(GraphicsLevel, Peak::AutomaticQuality())));
+	Rows[PeakInput::RowGraphics] = {TEXT("Graphics"), GraphicsLevel < 0 ? Level + TEXT(" (automatic)") : Level, -1.0f, TEXT("Picture and sound")};
+	Rows[PeakInput::RowBrightness] = {TEXT("Brightness"), Percent(Brightness), Along(Brightness, 0.8f, 1.5f)};
+	Rows[PeakInput::RowFov] = {TEXT("Field of view"), FString::Printf(TEXT("%.0f\u00b0"), FieldOfView), Along(FieldOfView, 70.0f, 110.0f)};
+	Rows[PeakInput::RowCameraMotion] = {TEXT("Camera motion"), Percent(CameraMotion), CameraMotion};
+	Rows[PeakInput::RowVolume] = {TEXT("Volume"), Percent(SoundVolume), SoundVolume};
+	Rows[PeakInput::RowMouse] = {TEXT("Mouse sensitivity"), Times(MouseSensitivity), Along(MouseSensitivity, 0.05f, 10.0f), TEXT("Aiming")};
+	Rows[PeakInput::RowAimScale] = {TEXT("Look speed while aiming"), Percent(AimSensitivityScale), Along(AimSensitivityScale, 0.1f, 1.5f)};
+	Rows[PeakInput::RowStick] = {TEXT("Stick turning speed"), FString::Printf(TEXT("%.0f"), StickYawDegPerSec), Along(StickYawDegPerSec, 60.0f, 600.0f)};
+	Rows[PeakInput::RowGyroOn] = {TEXT("Gyro"), OnOff(bGyroOn), -1.0f, TEXT("Gyro")};
+	Rows[PeakInput::RowGyroYaw] = {TEXT("Turning"), Times(GyroYawSensitivity), GyroAlong(GyroYawSensitivity)};
+	Rows[PeakInput::RowGyroPitch] = {TEXT("Up and down"), Times(GyroPitchSensitivity), GyroAlong(GyroPitchSensitivity)};
+	Rows[PeakInput::RowGyroLean] = {TEXT("Leaning"), Times(GyroLeanSensitivity), Along(GyroLeanSensitivity, 0.25f, 4.0f)};
 	Rows[PeakInput::RowLeanMode] = {TEXT("Lean follows"), bGyroLeanRate ? TEXT("Rolling speed") : TEXT("Tilt")};
-	Rows[PeakInput::RowInvertPitch] = {TEXT("Invert gyro up and down"), OnOff(bInvertGyroPitch)};
-	Rows[PeakInput::RowInvertLean] = {TEXT("Invert gyro lean"), OnOff(bInvertGyroLean)};
+	Rows[PeakInput::RowInvertPitch] = {TEXT("Invert up and down"), OnOff(bInvertGyroPitch)};
+	Rows[PeakInput::RowInvertLean] = {TEXT("Invert lean"), OnOff(bInvertGyroLean)};
 	Rows[PeakInput::RowRecentre] = {TEXT("Recentre the gyro"), FString()};
-	Rows[PeakInput::RowReset] = {TEXT("Reset all to default"), FString()};
+	Rows[PeakInput::RowReset] = {TEXT("Reset all to default"), FString(), -1.0f, TEXT("Game")};
 	Rows[PeakInput::RowResume] = {TEXT("Back to the game"), FString()};
 	Rows[PeakInput::RowQuit] = {TEXT("Quit"), FString()};
 	return Rows;
@@ -453,7 +490,7 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 		- (Held(EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left, PadLeft) ? 1 : 0);
 	const bool bFresh = Pressed({EKeys::Left, EKeys::Right, EKeys::A, EKeys::D, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_DPad_Right}, PadLeft | PadRight);
 	MenuRepeatSeconds -= DeltaSeconds;
-	const bool bSlider = MenuRow <= PeakInput::RowStick; // a switch must not flicker while the key is held
+	const bool bSlider = PeakInput::IsSlider(MenuRow); // a switch must not flicker while the key is held
 	if (Direction != 0 && (bFresh || (bSlider && MenuRepeatSeconds <= 0.0)))
 	{
 		MenuRepeatSeconds = bFresh ? PeakInput::MenuRepeatDelay : PeakInput::MenuRepeatInterval;
@@ -469,6 +506,13 @@ void APeakPlayerController::ChangeSetting(int32 Direction)
 	};
 	switch (MenuRow)
 	{
+	case PeakInput::RowGraphics:
+		GraphicsLevel = (static_cast<int32>(QualityToUse(GraphicsLevel, Peak::AutomaticQuality())) + Direction + QualityLevels) % QualityLevels;
+		break;
+	case PeakInput::RowBrightness: Slide(Brightness, 0.05f, 0.8f, 1.5f); break;
+	case PeakInput::RowFov: Slide(FieldOfView, 1.0f, 70.0f, 110.0f); break;
+	case PeakInput::RowCameraMotion: Slide(CameraMotion, 0.05f, 0.0f, 1.0f); break;
+	case PeakInput::RowVolume: Slide(SoundVolume, 0.05f, 0.0f, 1.0f); break;
 	case PeakInput::RowMouse: Slide(MouseSensitivity, 0.05f, 0.05f, 10.0f); break;
 	case PeakInput::RowAimScale: Slide(AimSensitivityScale, 0.05f, 0.1f, 1.5f); break;
 	case PeakInput::RowGyroYaw: Slide(GyroYawSensitivity, 0.25f, PeakInput::MinSensitivity, PeakInput::MaxSensitivity); break;
@@ -495,6 +539,7 @@ void APeakPlayerController::ChangeSetting(int32 Direction)
 	default: break;
 	}
 	ApplyGyroSettings();
+	ApplyDisplaySettings();
 }
 
 void APeakPlayerController::PressMenuRow()
@@ -516,7 +561,7 @@ void APeakPlayerController::PressMenuRow()
 		ConsoleCommand(TEXT("quit"));
 		break;
 	default:
-		if (MenuRow > PeakInput::RowStick)
+		if (!PeakInput::IsSlider(MenuRow))
 		{
 			ChangeSetting(1);
 		}
@@ -537,7 +582,13 @@ void APeakPlayerController::ResetSettings()
 	bGyroLeanRate = false;
 	bInvertGyroPitch = false;
 	bInvertGyroLean = false;
+	GraphicsLevel = PeakDefaults::GraphicsLevel;
+	Brightness = PeakDefaults::Brightness;
+	FieldOfView = PeakDefaults::FieldOfView;
+	CameraMotion = PeakDefaults::CameraMotion;
+	SoundVolume = PeakDefaults::SoundVolume;
 	ApplyGyroSettings();
+	ApplyDisplaySettings();
 	Gyro.Recenter();
 }
 
@@ -667,4 +718,25 @@ void APeakPlayerController::ApplyGyroSettings()
 	Gyro.Settings.InvertLean = bInvertGyroLean;
 	Gyro.Settings.Mode = bGyroLeanRate ? LeanMode::Rate : LeanMode::Tilt;
 	Gyro.Settings.MaxLeanDeg = LeanPose::FullLeanDeg;
+}
+
+void APeakPlayerController::ApplyDisplaySettings()
+{
+	if (Graphics)
+	{
+		Graphics->Choose(GraphicsLevel);
+		Graphics->SetBrightness(Brightness);
+	}
+	if (APeakCamera* Eye = Cast<APeakCamera>(PlayerCameraManager))
+	{
+		Eye->FieldOfView = FMath::Clamp(FieldOfView, 70.0f, 110.0f); // the file can hold anything
+	}
+	if (IConsoleVariable* Motion = IConsoleManager::Get().FindConsoleVariable(TEXT("peak.CameraMotion")))
+	{
+		Motion->Set(CameraMotion, ECVF_SetByGameOverride);
+	}
+	if (FAudioDeviceHandle Speakers = GetWorld()->GetAudioDevice())
+	{
+		Speakers->SetTransientPrimaryVolume(SoundVolume);
+	}
 }

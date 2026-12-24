@@ -220,7 +220,7 @@ void APeakOpening::Restart(APeakCharacter& Player)
 	if (Player.IsArmed())
 	{
 		Stage = EStage::Waiting;
-		Clock = -2.0;
+		Clock = -5.0; // so that he comes six seconds after a new life at the earliest
 		SpawnGuard(Place(Places.Ambush), 200.0);
 		Story->SetGoal(TEXT("Get away from him, through the other door."));
 	}
@@ -347,17 +347,19 @@ void APeakOpening::Wait(APeakCharacter& Player)
 	}
 	const FVector Way = Door - Here;
 	const bool bThere = Way.Size2D() < 25.0;
-	Guard->SetActorRotation(FRotator(0.0, (bThere ? There - Here : Way).Rotation().Yaw, 0.0));
-	Guard->Intent.Move = FVector2D(bThere ? 0.0 : 1.0, 0.0);
 	const bool bSees = GuardSees(Player);
+	const bool bStops = bThere || bSees;
+	const FRotator Facing = FMath::RInterpTo(Guard->GetActorRotation(), FRotator(0.0, (bStops ? There - Here : Way).Rotation().Yaw, 0.0), GetWorld()->GetDeltaSeconds(), 12.0f);
+	Guard->SetActorRotation(Facing);
+	// Still turning, he walks to the door all the same.
+	const FVector Move = bStops ? FVector::ZeroVector : Facing.UnrotateVector(Way.GetSafeNormal2D());
+	Guard->Intent.Move = FVector2D(Move.X, Move.Y);
 	if (bThere && !bSees)
 	{
 		Unleash(EStage::Duel, Player); // he comes in to look
 	}
-	else if (bSees)
+	else if (bSees && FMath::Abs(FRotator::NormalizeAxis((There - Here).Rotation().Yaw - Facing.Yaw)) < 12.0) // a quarter of a second at most
 	{
-		Guard->SetActorRotation(FRotator(0.0, (There - Here).Rotation().Yaw, 0.0));
-		Guard->Intent.Move = FVector2D::ZeroVector;
 		Story->Interrupt(TEXT("Guard: There!"), 2.0);
 		Story->SetGoal(TEXT("Shoot!"));
 		Unleash(EStage::Duel, Player);

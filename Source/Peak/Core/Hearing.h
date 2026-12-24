@@ -48,6 +48,238 @@ inline Muffle MuffleThrough(double floors, bool wall, double carry = 0.0)
 	return m;
 }
 
+/**
+ * The same with something between: hidden is 0 in view, 1 behind a closed wall, and about a half when the sound can
+ * come round a corner or through an open door.
+ */
+inline Muffle MuffleBehind(double floors, double hidden, double carry = 0.0)
+{
+	const Muffle wall = MuffleThrough(floors, true, carry);
+	Muffle m;
+	m.Volume = Lerp(1.0, wall.Volume, hidden);
+	m.CutoffHz = Muffle::OpenHz * std::pow(wall.CutoffHz / Muffle::OpenHz, hidden); // tones are heard in ratios
+	return m;
+}
+
+/** Air and dust take the high tones on a long way: a shot three streets away has no crack left. */
+inline double CutoffAfter(double metres)
+{
+	return metres < 12.0 ? Muffle::OpenHz : std::max(Muffle::OpenHz * std::pow(12.0 / metres, 0.75), 900.0);
+}
+
+constexpr double SoundMps = 343.0;
+
+/** Where a bullet's step comes closest to the ear. False when it does not pass: it starts here, or goes on beyond. */
+inline bool PassesEar(const Vec3& from, const Vec3& to, const Vec3& ear, double reach, Vec3& closest)
+{
+	const Vec3 way = to - from;
+	const double squared = Dot(way, way), t = squared > 1e-9 ? Dot(ear - from, way) / squared : 0.0;
+	if (t <= 0.0 || t > 1.0)
+	{
+		return false;
+	}
+	closest = from + way * t;
+	return Length(ear - closest) < reach;
+}
+
+enum class RoomKind : uint8_t { Closet, Room, Corridor, Hall, Stairwell, Street, Count };
+
+/** Feels out the space around the ear, one trace after another, to know how it echoes and where the wind comes in. */
+class RoomProbe
+{
+public:
+	static constexpr int Around = 8, Directions = Around + 1; // the last one is up
+	static constexpr double Reach = 30.0; // metres. Nothing within that is open air
+
+	/** To be traced next, as a unit vector. */
+	Vec3 Direction() const
+	{
+		// Some degrees off the axes of the houses, or a trace could run along a wall.
+		const double angle = Next * 2.0 * Pi / Around + 0.12;
+		return Next == Around ? Vec3{0, 0, 1} : Vec3{std::cos(angle), std::sin(angle), 0};
+	}
+
+	/** Metres to what the trace hit, or Reach. Bare stone or steel throws sound back, plaster does not. */
+	void Report(double metres, bool hard)
+	{
+		Metres[Next] = metres;
+		Hard[Next] = hard;
+		Next = (Next + 1) % Directions;
+		Known = std::min(Known + 1, Directions);
+	}
+
+	/** The share of the horizon that is open. */
+	double Openness() const
+	{
+		int open = 0;
+		for (int n = 0; n < Around; ++n)
+		{
+			open += Metres[n] >= Reach ? 1 : 0;
+		}
+		return static_cast<double>(open) / Around;
+	}
+
+	/** Towards the open side, or zero. */
+	Vec3 Hole() const
+	{
+		Vec3 sum;
+		for (int n = 0; n < Around; ++n)
+		{
+			const double angle = n * 2.0 * Pi / Around + 0.12;
+			sum += Vec3{std::cos(angle), std::sin(angle), 0} * (Metres[n] >= Reach ? 1.0 : 0.0);
+		}
+		return Normalized(sum, {});
+	}
+
+	RoomKind Kind() const
+	{
+		if (Known < Directions)
+		{
+			return RoomKind::Room;
+		}
+		if (Metres[Around] > 12.0)
+		{
+			return RoomKind::Street;
+		}
+		double sum = 0.0, narrow = 1e9, wide = 0.0;
+		int bare = 0;
+		for (int n = 0; n < Around; ++n)
+		{
+			sum += Metres[n];
+			bare += Hard[n] ? 1 : 0;
+		}
+		for (int n = 0; n < Around / 2; ++n)
+		{
+			const double across = Metres[n] + Metres[n + Around / 2];
+			narrow = std::min(narrow, across);
+			wide = std::max(wide, across);
+		}
+		const double mean = sum / Around;
+		if (bare >= Around - 1 && wide < 6.0)
+		{
+			return RoomKind::Stairwell; // small and all of concrete
+		}
+		return narrow < 3.2 && wide > 9.0 ? RoomKind::Corridor : mean > 7.0 ? RoomKind::Hall : mean < 1.4 ? RoomKind::Closet : RoomKind::Room;
+	}
+
+private:
+	double Metres[Directions] = {};
+	bool Hard[Directions] = {};
+	int Next = 0, Known = 0;
+};
+
+/** The player's ears after a shot between walls: dull for some seconds, with a thin ringing. */
+class EarStrain
+{
+public:
+	/** Loud is 1 for a rifle at the shoulder. Walls keep the blast in, open air lets it go. */
+	void Blast(double loud, RoomKind room)
+	{
+		const double walls = room == RoomKind::Street ? 0.015 : room == RoomKind::Hall ? 0.04 : room == RoomKind::Room ? 0.08 : 0.11;
+		Strain += (1.0 - Strain) * Clamp(loud * walls, 0.0, 1.0);
+	}
+	void Stun() { Strain = 1.0; }
+	void Update(double dt) { Strain *= std::exp(-dt / 4.5); }
+	/** The highest tone that still gets through. Never so low that steps are lost. */
+	double CutoffHz() const { return Muffle::OpenHz * std::pow(2200.0 / Muffle::OpenHz, Ramp(Strain, 0.05, 0.9)); }
+	double Ring() const { const double r = Ramp(Strain, 0.15, 1.0); return r * r; }
+
+private:
+	double Strain = 0.0;
+};
+
+/** A near shot pushes everything else aside for a moment. */
+class Ducker
+{
+public:
+	void Push(double loud) { Depth = std::max(Depth, 0.65 * Clamp(loud, 0.0, 1.0)); Hold = 0.09; }
+	void Update(double dt)
+	{
+		const double over = std::max(dt - Hold, 0.0);
+		Hold = std::max(Hold - dt, 0.0);
+		Depth *= std::exp(-over / 0.28);
+	}
+	double Gain() const { return 1.0 - Depth; }
+
+private:
+	double Depth = 0.0, Hold = 0.0;
+};
+
+/** Volume for everything, so that even all peaks at the same instant stay below the top. */
+inline double SafeGain(double sumOfPeaks) { return sumOfPeaks > 0.95 ? 0.95 / sumOfPeaks : 1.0; }
+
+/** When the player breathes audibly and when his heart is heard. */
+class BodyClock
+{
+public:
+	enum Event { None = 0, In = 1, Out = 2, Beat = 4 };
+
+	/** Exertion from 0 to 1, heart in beats a minute, hurt from 0 to 1. Returns the events of this moment, or-ed. */
+	int Update(double dt, double exertion, double heartRate, double hurt)
+	{
+		int events = None;
+		Effort = Clamp(std::max(exertion, 0.55 * hurt), 0.0, 1.0);
+		Fear = Clamp(std::max(hurt, Ramp(heartRate, 135.0, 185.0)), 0.0, 1.0);
+		const double was = Breath;
+		Breath += dt * (14.0 + 28.0 * Effort) / 60.0; // breaths a minute: 14 at rest, 42 after a sprint
+		if (Effort > 0.22)
+		{
+			events |= Breath >= 1.0 ? In : was < 0.45 && Breath >= 0.45 ? Out : None;
+		}
+		Breath -= std::floor(Breath);
+		Pulse += dt * heartRate / 60.0;
+		if (Pulse >= 1.0)
+		{
+			Pulse -= std::floor(Pulse);
+			events |= Fear > 0.25 ? Beat : None;
+		}
+		return events;
+	}
+	double BreathVolume() const { return 0.05 + 0.30 * Effort * Effort; }
+	double BeatVolume() const { return 0.55 * Ramp(Fear, 0.15, 1.0); }
+	double Level() const { return Effort; }
+
+private:
+	double Breath = 0.0, Pulse = 0.0, Effort = 0.0, Fear = 0.0;
+};
+
+/** What the ruined city does by itself, one thing at a time, with long silences between. */
+class PlaceClock
+{
+public:
+	enum class Event { None, Siren, Alarm, Thud, Creak, Debris };
+
+	explicit PlaceClock(uint64_t seed) : Rng(seed), Wait(Rng.Range(8.0, 16.0)) {}
+	/** A shot: the city holds its breath, and whoever survives hears the silence. */
+	void Hush() { Wait = std::max(Wait, 11.0); }
+
+	Event Update(double dt)
+	{
+		Age += dt;
+		Wait -= dt;
+		if (Wait > 0.0)
+		{
+			return Event::None;
+		}
+		// The first minutes are full of sirens. Nobody comes to switch them off, so the batteries do.
+		const double alive = std::exp(-Age / 420.0);
+		const double pick = Rng.Unit() * (1.0 + 1.4 * alive);
+		Event next = pick < 0.22 ? Event::Thud : pick < 0.62 ? Event::Creak : pick < 1.0 ? Event::Debris : pick < 1.0 + 0.9 * alive ? Event::Siren : Event::Alarm;
+		if (next == Last)
+		{
+			next = next == Event::Creak ? Event::Debris : Event::Creak;
+		}
+		Last = next;
+		Wait = Rng.Range(14.0, 38.0) + (next == Event::Siren ? 16.0 : next == Event::Alarm ? 9.0 : 0.0) + (Rng.Chance(0.2) ? 30.0 : 0.0);
+		return next;
+	}
+
+private:
+	Random Rng;
+	double Wait, Age = 0.0;
+	Event Last = Event::None;
+};
+
 /** Looking for walls costs a trace. Ten a second are allowed, and a few more at once after a quiet moment. */
 class TraceBudget
 {
@@ -73,7 +305,7 @@ private:
 };
 
 /** In order of importance: nobody may take the voice of a later one. */
-enum class SoundKind : uint8_t { Step, Ambience, Shot, Voice, Ringing };
+enum class SoundKind : uint8_t { Step, Impact, Ambience, Shot, Body, Voice, Ringing };
 
 struct VoiceUse
 {
@@ -86,7 +318,7 @@ inline int PickVoice(const VoiceUse* voices, int count, double now, SoundKind ki
 {
 	// A squad on the stairs or a machine gun would otherwise fill every voice with its echoes.
 	constexpr int mostOfAKind = 9;
-	const bool limited = kind == SoundKind::Step || kind == SoundKind::Shot;
+	const bool limited = kind == SoundKind::Step || kind == SoundKind::Impact || kind == SoundKind::Shot;
 	int idle = -1, same = 0, oldest = -1, victim = -1;
 	for (int n = 0; n < count; ++n)
 	{

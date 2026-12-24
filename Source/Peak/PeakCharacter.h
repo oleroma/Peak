@@ -4,10 +4,12 @@
 #include "Core/BodyModels.h"
 #include "Core/Exposure.h"
 #include "Core/HitReaction.h"
+#include "Core/Motion.h"
 #include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "PeakCharacter.generated.h"
 
 class UCameraComponent;
@@ -27,6 +29,24 @@ struct FPeakIntent
 	bool bTrigger = false;
 };
 
+/** Walks like 85 kg when a person plays, and as the engine does for the bots, whose routes were tuned that way. */
+UCLASS()
+class PEAK_API UPeakMovement : public UCharacterMovementComponent
+{
+	GENERATED_BODY()
+
+public:
+	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
+
+	/** Both are written by the character every tick. */
+	bool bHeavy = false;
+	double GunKg = 0.0;
+
+private:
+	PeakCore::LegDrive Legs;
+};
+
 /** A body with a gun. Used by the player and by the bots, with exactly the same rules. */
 UCLASS()
 class PEAK_API APeakCharacter : public ACharacter
@@ -34,7 +54,7 @@ class PEAK_API APeakCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	APeakCharacter();
+	APeakCharacter(const FObjectInitializer& ObjectInitializer);
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -74,6 +94,10 @@ public:
 	bool IsActive() const { return Vitals.Conscious(); }
 	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
 	const PeakCore::CornerPeek& Peeking() const { return Corner; }
+	/** How the body moves: velocity, acceleration, distance walked, phase of the steps, feet that landed this frame, landing. */
+	const PeakCore::BodyMotion& BodyInMotion() const { return Motion; }
+	/** Hands this frame's wish to walk to the movement component, just before it moves. */
+	void PushWalk();
 
 	/** The frame of the body: origin between the feet, x forward, y right, z up. */
 	FTransform BodyFrame() const;
@@ -97,6 +121,8 @@ private:
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
 	void WorkCorner(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Steps, landing, crouch, and what they do to the head and the gun. */
+	void UpdateMotion(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateBodyMeshes();
@@ -130,12 +156,20 @@ private:
 	/** Where the gun points relative to the view: sway, and whatever a hit does to it. */
 	FQuat GunOffset() const { return FRotator(Sway.Y + Reaction.PitchDeg(), Sway.X + Reaction.YawDeg(), 0.0).Quaternion(); }
 
+	/** The eye with the body's movement in it. The camera, the gun and the shot all start here, so they always agree. */
+	FVector ViewPoint() const;
+	/** The line of sight of ViewRotation, with the head tilted around it by a turn. */
+	FRotator ViewTilted() const;
+
 	PeakCore::Physiology Vitals;
 	PeakCore::HitReaction Reaction;
 	PeakCore::BodyPose Pose;
 	PeakCore::LeanMotion Lean;
 	PeakCore::CornerPeek Corner;
 	PeakCore::LeanWeight GunWeight;
+	PeakCore::BodyMotion Motion;
+	PeakCore::SprintBreath Breath;
+	bool bSprinting = false;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
 

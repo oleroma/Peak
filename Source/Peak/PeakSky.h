@@ -5,9 +5,15 @@
 #include "PeakSky.generated.h"
 
 class UExponentialHeightFogComponent;
+class UPostProcessComponent;
 class USkyLightComponent;
 
-/** Moonlit night with teal haze and camera settings. Kept cheap enough for integrated graphics. */
+namespace PeakCore
+{
+struct QualityProfile;
+}
+
+/** Moonlit night with teal haze and camera settings. Cheap enough for integrated graphics on the Low level. */
 UCLASS()
 class PEAK_API APeakSky : public AActor
 {
@@ -19,8 +25,16 @@ public:
 	/** Something flashes on the horizon, 0 to 1. The haze and, faintly, the rooms answer. */
 	void SetFlash(double Strength);
 
+	void SetQuality(const PeakCore::QualityProfile& Profile);
+	/** The gamma of the picture. It lifts the dark parts and leaves black and white alone. */
+	void SetBrightness(float Brightness);
+
 private:
+	void ShowFlash();
+
 	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Haze;
 	UPROPERTY() TObjectPtr<USkyLightComponent> SkyLight;
+	UPROPERTY() TObjectPtr<UPostProcessComponent> Lens;
 	double ShownFlash = 0.0;
+	float Ambient = 4.6f; // stands in for bounced light, so rooms stay readable under a dark sky
 };

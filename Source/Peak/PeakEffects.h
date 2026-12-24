@@ -25,7 +25,10 @@ public:
 	/** A drop straight down from a bleeding body. Volume is in millilitres. */
 	void DripBlood(const FVector& From, double VolumeMl);
 	void BulletMark(const FVector& At, const FVector& Normal, double RadiusCm);
+	/** What a bullet throws out of a surface: dust, splinters, shards or sparks, whichever the surface there is made of. */
 	void Dust(const FVector& At, const FVector& Normal);
+	/** Fire at the muzzle that lights the room for a frame, then a thread of smoke. Joules is the energy of the shot. */
+	void MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun);
 	/** A fire that burns for the rest of the game. Smoke rises to SmokeHeight above it, or not at all at 0. */
 	void AddFire(const FVector& At, double RadiusCm, double SmokeHeightCm);
 	/** Fires neither show nor light anything until the blast has happened. */
@@ -34,13 +37,34 @@ public:
 	void SetTracers(const TArray<FTransform>& Tracers);
 
 private:
+	enum class EBit : uint8 { Blood, Grit, Splinter, Shard, Spark, Count };
+
 	struct FParticle
 	{
 		FVector Position = FVector::ZeroVector;
 		FVector Velocity = FVector::ZeroVector;
 		double Life = 0.0;
 		double Size = 0.0;
-		bool bBlood = false;
+		EBit Kind = EBit::Grit;
+	};
+
+	/** A soft ball of dust or powder smoke that spreads and thins. */
+	struct FPuff
+	{
+		FVector Position = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		double Age = 0.0;
+		double Seconds = 0.0;
+		double Size = 0.0;   // radius at the start, cm
+		double Growth = 0.0; // cm per second
+	};
+
+	/** A light that is there for a moment. */
+	struct FGlint
+	{
+		double Age = 1.0;
+		float Brightness = 0.0f; // candela
+		bool bMuzzle = false;
 	};
 
 	struct FFire
@@ -57,11 +81,19 @@ private:
 	void AnimateHoles();
 	void HangWires();
 	FVector Eye() const;
-	void Emit(const FVector& From, const FVector& Velocity, double Size, bool bBlood);
+	/** Dim red strips on the landings of the stairs. They run on batteries, so they outlast the power. */
+	void HangEmergencyStrips();
+	void AnimateStrips();
+	void AnimateBits(double DeltaSeconds);
+	void AnimatePuffs(double DeltaSeconds);
+	void AnimateGlints(double DeltaSeconds);
+	void Emit(const FVector& From, const FVector& Velocity, double Size, EBit Kind);
+	void Puff(bool bWisp, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds);
+	/** Lights up for a moment. The oldest one gives way. */
+	void Glint(const FVector& At, const FLinearColor& Color, float Brightness, float Radius, bool bMuzzle);
 	void Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32 Limit, const FVector& At, const FVector& Normal, double RadiusCm);
 
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BloodDrops;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> DustGrains;
+	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Bits; // one per EBit
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BloodStains;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BulletHoles;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> TracerLines;
@@ -69,6 +101,11 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Flames;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
+	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> PuffMeshes; // dust, then powder smoke
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> MuzzleFire;
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> GlintLights;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Strips;
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> StripLights;
 
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Paper;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Ash;
@@ -83,6 +120,14 @@ private:
 	TArray<FParticle> Particles;
 	bool bParticlesShown = false;
 	int32 NextParticle = 0;
+	TArray<FPuff> Puffs[2]; // in the order of PuffMeshes
+	int32 NextPuff[2] = {0, 0};
+	bool bPuffsShown[2] = {false, false};
+	TArray<FGlint> Glints;  // one per GlintLights
+	int32 NextGlint = 0;
+	bool bFlameShown = false;
+	TArray<FVector> Landings;
+	double StripWait = 0.0;
 	int32 NextStain = 0;
 	int32 NextHole = 0;
 };

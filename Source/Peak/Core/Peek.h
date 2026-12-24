@@ -215,6 +215,8 @@ public:
 	bool OnSights() const { return Sights; }
 	/** At a corner, or only just off it: a gun that has to go back must not take its time and pass through the wall. */
 	bool TucksAtOnce() const { return SinceEdge < 0.15; }
+	/** 1 with the gun held at an edge, whether the head is behind it or not. */
+	double Holding() const { return Smooth(Rest); }
 	/** On its way to the edge. A gun drawn back from the wall is not pushed out before it is there. */
 	bool OnTheWay() const { return Edge.Side != 0 && Rest < 1.0 && Ahead() > 0.0; }
 	/** The gun came to rest in this frame. */

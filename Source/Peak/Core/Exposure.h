@@ -25,7 +25,7 @@ struct HeldGun
 };
 
 /** Cuts the outline into level strips. The eye is in the body frame. */
-inline std::vector<OutlinePiece> Outline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, int strips)
+inline std::vector<OutlinePiece> OutlineStrips(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, int strips)
 {
 	const Vec3 towards = Normalized({eye.x, eye.y, 0}, {1, 0, 0}), across{-towards.y, towards.x, 0};
 	double low = 1e9, high = -1e9;
@@ -90,7 +90,7 @@ template <typename SeesFunction>
 double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, SeesFunction&& sees, const HeldGun* gun = nullptr, int strips = 18)
 {
 	double all = 0.0, shown = 0.0;
-	for (const OutlinePiece& piece : Outline(zones, eye, strips))
+	for (const OutlinePiece& piece : OutlineStrips(zones, eye, strips))
 	{
 		const auto at = [&](double t) { return piece.Left * (1.0 - t) + piece.Right * t; };
 		// How much is free between a point that shows and one that does not.
