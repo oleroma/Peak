@@ -95,9 +95,10 @@ def place_for_code(material, x, y, position):
     return times(material, x + 600, y, back, const_b=period)
 
 
-FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
-FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
-FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
+if unreal.is_editor():  # the running game has no such type
+    FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
+    FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
 
 
 def build_surface(material):

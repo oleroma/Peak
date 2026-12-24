@@ -71,6 +71,7 @@ public:
 	static constexpr double StepUp = 46.0;
 	static constexpr double BodyRadius = 28.0;
 	static constexpr double BodyHeight = 178.0;
+	static constexpr double StepLength = 5.0; // well below the thinnest wall, or a way leads straight through it
 
 	void Build(const std::vector<Block>& blocks)
 	{
@@ -136,7 +137,7 @@ public:
 	bool CanWalk(const Vec3& from, const Vec3& to) const
 	{
 		const double distance = std::hypot(to.x - from.x, to.y - from.y);
-		const int steps = std::max(static_cast<int>(std::ceil(distance / 15.0)), 1);
+		const int steps = std::max(static_cast<int>(std::ceil(distance / StepLength)), 1);
 		double z = from.z;
 		for (int i = 0; i <= steps; ++i)
 		{
