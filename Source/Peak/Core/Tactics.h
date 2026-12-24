@@ -10,6 +10,7 @@
 
 #include "CityLayout.h"
 #include "CrewSense.h"
+#include "Skyline.h"
 
 namespace PeakCore
 {
@@ -25,14 +26,15 @@ class LightField
 {
 public:
 	static constexpr double Moonlight = 0.12;
-	static constexpr double LampReach = 430.0;
-	static constexpr double FireReach = 12.0; // times its size
+	/** A fire four times as big shines eight times as strong in PeakEffects.cpp, so it is felt less than three times as far. */
+	static double FireReach(double size) { return size <= 90.0 ? 12.0 * size : 1080.0 * std::pow(size / 90.0, 0.65); }
 
 	struct Source
 	{
 		Vec3 At;
 		Vec3 Down; // where a lamp shines. Zero for a fire
 		double Reach;
+		double Strength;
 	};
 	std::vector<Source> Lamps, Fires;
 
@@ -46,16 +48,17 @@ public:
 			if ((b.Material == Surface::Light || b.Material == Surface::WarmLight) && b.When != Moment::Before
 				&& b.Half.z <= 7.5 && std::min(b.Half.x, b.Half.y) >= 12.5)
 			{
-				Lamps.push_back({b.Box.Origin, -b.Box.Z, LampReach});
+				const LampLook& look = LookOfLamp(city, b.Box.Origin, b.Box.Z);
+				Lamps.push_back({b.Box.Origin, -b.Box.Z, look.Sight, look.Strength});
 			}
 		}
 		for (const Fire& fire : city.Fires)
 		{
-			Fires.push_back({fire.Position + Vec3{0, 0, 0.5 * fire.Size}, {}, FireReach * fire.Size});
+			Fires.push_back({fire.Position + Vec3{0, 0, 0.5 * fire.Size}, {}, FireReach(fire.Size), 1.2});
 		}
 	}
 
-	/** From 0 in the dark to 1 under a lamp. */
+	/** From 0 in the dark to 1 under a lamp in a room. Under a street lamp it is about 0.6. */
 	double At(const Vec3& spot) const
 	{
 		double light = Moonlight;
@@ -72,7 +75,7 @@ public:
 				const double distance = std::sqrt(squared);
 				const bool lamp = list == &Lamps;
 				const double cone = lamp ? Ramp(Dot(way, s.Down) / std::max(distance, 1.0), 0.24, 0.6) : 1.0;
-				light += (lamp ? 1.6 : 1.2) * cone * (1.0 - distance / s.Reach);
+				light += s.Strength * cone * (1.0 - distance / s.Reach);
 			}
 		}
 		return std::min(light, 1.0);

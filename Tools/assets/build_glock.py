@@ -2,9 +2,10 @@
 polymer in textures. Writes Assets/Built/Weapons/Glock17.glb and its entry in Assets/manifest/weapons.json.
 
     pip install bpy numpy
-    python Tools/assets/build_glock.py [--size 1024]
+    python Tools/assets/build_glock.py [--size 1024] [--shapes FILE]
 
-No model of this pistol with a licence we may use was found. Everything here is made by us, so it is CC0. Needs g++.
+No model of this pistol with a licence we may use was found. Everything here is made by us, so it is CC0. Needs g++, or with --shapes
+what gun_shapes.cpp printed when another compiler built it.
 """
 import argparse
 import hashlib
@@ -32,11 +33,17 @@ FINISHES = {
     "Hole": ((.004, .004, .004), .9, 0.0, (.004, .004, .004), 0.0, 0.0)}
 
 
-def shapes():
+def shapes(printed):
+    if printed:
+        return triangles(pathlib.Path(printed).read_text())
     with tempfile.TemporaryDirectory() as folder:
         tool = pathlib.Path(folder) / "shapes"
         subprocess.run(["g++", "-std=c++20", "-O1", "-I", str(ROOT / "Source/Peak/Core"), str(pathlib.Path(__file__).with_name("gun_shapes.cpp")), "-o", str(tool)], check=True)
-        rows = np.array([[float(v) for v in line.split()] for line in subprocess.run([str(tool), "3"], capture_output=True, text=True, check=True).stdout.splitlines()])
+        return triangles(subprocess.run([str(tool), "3"], capture_output=True, text=True, check=True).stdout)
+
+
+def triangles(text):
+    rows = np.array([[float(v) for v in line.split()] for line in text.splitlines()])
     return rows[:, 0].astype(int), rows[:, 1].astype(int), rows[:, 2:].reshape(-1, 3, 3)
 
 
@@ -110,17 +117,19 @@ def finish(name, want):
     return material
 
 
-def meshes():
+def meshes(printed):
     """One object a part, in Blender's frame, where (x, -y, z) is the game's (x, y, z), all unwrapped onto one picture."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    parts, slots, corners = shapes()
+    parts, slots, corners = shapes(printed)
     made = []
     for part, name in PARTS.items():
         mine = parts == part
         points, index = np.unique((corners[mine].reshape(-1, 3) * (.01, -.01, .01)).round(7), axis=0, return_inverse=True)
-        tris = index.reshape(-1, 3)
+        tris = index.reshape(-1, 3)[:, ::-1]  # the game draws the other side of a triangle than Blender
         whole = (tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])
         mesh = bpy.data.meshes.new(name)
+        a, b, c = (points[tris[whole][:, i]] for i in range(3))
+        assert np.einsum("ij,ij->", a, np.cross(b, c)) > 0, f"{name} is inside out"
         mesh.from_pydata(points.tolist(), [], tris[whole].tolist())
         for _ in FINISHES:
             mesh.materials.append(None)
@@ -173,8 +182,10 @@ def picture(name, pixels, folder, colour=False):
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--size", type=int, default=1024)
-    size = ask.parse_args().size
-    objects = meshes()
+    ask.add_argument("--shapes", help="a file with what gun_shapes.cpp prints")
+    given = ask.parse_args()
+    size = given.size
+    objects = meshes(given.shapes)
     maps = {want: bake(objects, want, size) for want in ("colour", "shade", "bumps", "shadow")}
     maps["shade"][..., 0] = .35 + .65 * maps["shadow"][..., 0]  # occlusion, roughness, metal
     with tempfile.TemporaryDirectory() as folder:

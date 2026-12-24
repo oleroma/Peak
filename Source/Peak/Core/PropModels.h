@@ -32,10 +32,10 @@ inline const PropLook& LookOf(PropFinish finish)
 	static constexpr PropLook Looks[] = {
 		{"M_Body", .4, .4, .4, .7, 0}, // Paint, replaced by the placement
 		{"M_Wood", .23, .12, .055, .6, 0}, {"M_Wood", .075, .038, .02, .5, 0}, {"M_Metal", .16, .17, .19, .42, .8}, {"M_Body", .5, .51, .53, .2, 1},
-		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .55, .54, .5, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .62, .59, .5, .9, 0},
+		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .43, .42, .39, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .48, .455, .385, .9, 0},
 		{"M_Body", .006, .008, .01, .06, 0}, {"M_Glass", .32, .45, .47, .06, 0}, {"M_Body", .035, .085, .028, .6, 0}, {"M_Body", .03, .021, .014, 1, 0},
 		{"M_Concrete", .3, .285, .265, .95, 0}, {"M_Surface", .05, .034, .027, .95, .2}, {"M_Body", .2, .008, .006, .2, 0}, {"M_Glow", 2.2, 1.15, .42, 1, 0},
-		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .66, .65, .6, .2, 0}};
+		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropFinish::Count), "one look per finish");
 	return Looks[static_cast<size_t>(finish)];
 }
@@ -43,9 +43,9 @@ inline const PropLook& LookOf(PropFinish finish)
 inline const PropLook& LookOf(PropPaint paint)
 {
 	static constexpr PropLook Looks[] = {
-		{"M_Concrete", .36, .34, .31, .9, 0}, {"M_Concrete", .16, .155, .15, .9, 0}, {"M_Plaster", .58, .55, .48, .95, 0}, {"M_Glass", .32, .45, .47, .06, 0},
+		{"M_Concrete", .36, .34, .31, .9, 0}, {"M_Concrete", .16, .155, .15, .9, 0}, {"M_Plaster", .5, .475, .415, .95, 0}, {"M_Glass", .32, .45, .47, .06, 0},
 		{"M_Metal", .13, .14, .16, .45, .8}, {"M_Surface", .045, .045, .05, .7, 0}, {"M_Wood", .23, .12, .055, .6, 0}, {"M_Concrete", .27, .25, .225, 1, 0},
-		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Body", .6, .59, .56, .45, 0}, {"M_Glow", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
+		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Body", .46, .45, .43, .45, 0}, {"M_Glow", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
 		{"M_Body", .19, .012, .01, .22, .1}, {"M_Body", .018, .045, .11, .22, .2}, {"M_Body", .33, .34, .35, .26, .5}, {"M_Body", .013, .014, .016, .2, .1},
 		{"M_Body", .5, .47, .4, .28, 0}, {"M_Body", .02, .055, .04, .24, .2}, {"M_Fabric", .035, .05, .085, 1, 0}, {"M_Fabric", .085, .09, .055, 1, 0},
 		{"M_Fabric", .26, .15, .035, 1, 0}, {"M_Fabric", .46, .43, .37, 1, 0}, {"M_Body", .27, .17, .085, .95, 0}, {"M_Body", .01, .05, .02, .1, 0}, {"M_Body", .06, .022, .006, .1, 0}};
@@ -75,6 +75,8 @@ enum class PropKind : uint8_t
 	BusBody, BusBay, BusSeats, BusDoor, BusTrim, BusWindows, HeavyWheel, VanBody, VanTrim, VanWindows, LorryCab, BusSign, BusCab,
 	// Front doors of the cars, closed ones and the open one of the right side
 	SedanDoor, HatchDoor, OffroadDoor, SedanDoorRight, HatchDoorRight, OffroadDoorRight, CarDoorRight,
+	// Work places and bathrooms, continued
+	SpeedGate, GuardDesk, Bathtub, Washstand,
 	// What hangs on walls: flat, never to be bumped into. WallSwitch stays the first of them.
 	WallSwitch, WallSocket, Thermostat, Landscape, Portrait, Abstract, WallMirror, CoatRack, Whiteboard, NoticeBoard, WallClock, HoseCabinet, WallSign, DoorPlate, WallPanel, WallCrack, Seaside,
 	// More pictures, so that no room has the same one twice: two of 70 by 50, three of 70 by 100, three of 30 by 40
@@ -1657,6 +1659,156 @@ inline void Reception(Maker& m)
 	}
 	m.Box(PropFinish::Dish, {-50, -36, 110}, {50, 36, 115}, 0);
 	m.Box(PropFinish::Chrome, {-50, -27.4, 104.6}, {50, -25, 106.4}, 0);
+}
+
+/** A gate that opens to a pass: 120 along x, 24 across and 104 high, one lane on either side. The lit strip in the lid is a box of its own at x -55 to -25. */
+inline void SpeedGate(Maker& m)
+{
+	m.Box(PropFinish::Black, {-58.6, -10.6, 0}, {58.6, 10.6, 99}, 0);
+	m.Box(PropFinish::Steel, {-60, -12, 98.4}, {60, 12, 104}, 1.4);
+	for (const double end : {-1.0, 1.0})
+	{
+		// The ends are lids of steel around a dark pane for the sensors.
+		m.Box(PropFinish::Paint, {end * 58.6 - 1.4, -12, 8}, {end * 58.6 + 1.4, 12, 72}, 0.7);
+		m.Box(PropFinish::Window, {end * 58.3 - 1.4, -11.4, 72.8}, {end * 58.3 + 1.4, 11.4, 97.6}, 0.4);
+		for (const double side : {-1.0, 1.0})
+		{
+			const auto plate = [&](PropFinish finish, double x0, double x1, double z0, double z1, double out)
+			{
+				m.Box(finish, {std::min(end * x0, end * x1), side * (out - 0.8) - 0.8, z0}, {std::max(end * x0, end * x1), side * (out - 0.8) + 0.8, z1}, 0.5);
+			};
+			plate(PropFinish::Paint, 8.6, 56.6, 8, 60, 12);
+			plate(PropFinish::Window, 8.6, 56.6, 60.8, 72, 11.6);
+			plate(PropFinish::Paint, 8.6, 56.6, 72.8, 97.6, 12);
+			for (int n = 0; n < 4; ++n)
+			{
+				const double x = end * (15 + n * 11.5);
+				m.Small(PropFinish::RedLamp, {x - 0.9, side * 11.8 - 0.3, 65.5}, {x + 0.9, side * 11.8 + 0.3, 67.3});
+			}
+			for (int n = 0; n < 6 && end > 0; ++n)
+			{
+				m.Small(PropFinish::Black, {34, side * 12 - 0.15, 14 + n * 2.6}, {52, side * 12 + 0.15, 15.2 + n * 2.6});
+			}
+			if (end < 0)
+			{
+				m.Small(PropFinish::Chrome, {-53, side * 12 - 0.5, 52}, {-50.4, side * 12 + 0.5, 54.6}, 0.4); // the lock of the hatch
+			}
+		}
+	}
+	// The wings of glass are drawn back into their slot, only the edges look out.
+	for (const double side : {-1.0, 1.0})
+	{
+		for (const double x : {-5.6, 5.6})
+		{
+			m.Box(PropFinish::Chrome, {x - 1.8, side * 11 - 1.2, 8}, {x + 1.8, side * 11 + 1.2, 97.6}, 0.6);
+		}
+		m.Box(PropFinish::Glass, {-0.8, side * 13 - 2.6, 20}, {0.8, side * 13 + 2.6, 94}, 0);
+	}
+	m.Small(PropFinish::Window, {-57, -5, 103.6}, {-23, 5, 104.2}, 0.2);
+	m.Small(PropFinish::Window, {20, -9, 103.6}, {52, 9, 104.5}, 0.4);
+	m.Small(PropFinish::Dish, {30, -3.6, 104.3}, {42, 3.6, 104.7}, 0.2); // a card shows where to hold the card
+	m.Small(PropFinish::Steel, {30, -2.6, 104.5}, {42, -1.2, 104.8});
+}
+
+/** Where the guard sits, at +y: 270 along x and 70 deep, the desk 74 high behind a front of 112 whose face is at y = 0. */
+inline void GuardDesk(Maker& m)
+{
+	m.Box(PropFinish::DarkWood, {-134, 1.6, 8}, {134, 10, 109}, 0);
+	m.Box(PropFinish::Black, {-133, 2.6, 0}, {133, 9, 8}, 0);
+	m.Box(PropFinish::Steel, {-135, -0.6, 109}, {135, 11, 112}, 0.7);
+	for (int n = 0; n < 5; ++n)
+	{
+		const double x = -108 + n * 54.0;
+		m.Box(PropFinish::Wood, {x - 26.5, 0, 9}, {x + 26.5, 1.8, 72}, 0.5);
+		m.Box(PropFinish::Wood, {x - 26.5, 0, 76}, {x + 26.5, 1.8, 108}, 0.5);
+	}
+	m.Small(PropFinish::Chrome, {-134.4, 0.6, 72.8}, {134.4, 1.9, 75.2});
+	m.Box(PropFinish::White, {-125, 10, 70.4}, {125, 70, 74}, 0.7);
+	m.Box(PropFinish::Black, {-122, 10, 0}, {122, 64, 7}, 0);
+	m.Box(PropFinish::Steel, {-124, 10, 7}, {124, 67, 70.4}, 0);
+	// Drawers at both ends, between them doors for the recorders with slots for the air.
+	for (const double side : {-1.0, 1.0})
+	{
+		for (int n = 0; n < 3; ++n)
+		{
+			const double z = 8 + n * 20.8, x = side * 101;
+			m.Box(PropFinish::White, {x - 22.4, 67, z}, {x + 22.4, 69, z + 20}, 0.5);
+			m.Small(PropFinish::Chrome, {x - 8, 69, z + 14}, {x + 8, 70.4, z + 15.4}, 0.4);
+		}
+		const double x = side * 38.6;
+		m.Box(PropFinish::White, {x - 38, 67, 8}, {x + 38, 68.6, 69.6}, 0.5);
+		m.Small(PropFinish::Chrome, {side * 5 - 0.7, 68.6, 34}, {side * 5 + 0.7, 70, 48}, 0.4);
+		for (int n = 0; n < 7; ++n)
+		{
+			m.Small(PropFinish::Black, {x - 20, 68.4, 14 + n * 2.8}, {x + 20, 68.8, 15.4 + n * 2.8});
+		}
+	}
+	// What a night needs: keys to type on, a telephone, the book in which nobody has signed out.
+	m.Small(PropFinish::Black, {-66, 36, 74}, {-22, 50, 75.8}, 0.4);
+	for (int row = 0; row < 4; ++row)
+	{
+		m.Small(PropFinish::Steel, {-64.6, 37.4 + row * 3.0, 75.6}, {-23.4, 39.8 + row * 3.0, 76.3});
+	}
+	m.Small(PropFinish::Paper, {52, 32, 74}, {92, 58, 75.2}, 0);
+	m.Small(PropFinish::Black, {71.7, 32, 75}, {72.3, 58, 75.4});
+	m.Small(PropFinish::Black, {20, 30, 74}, {38, 50, 77.5}, 0.8);
+	m.Small(PropFinish::Black, {20.6, 28.6, 77.5}, {25.4, 51, 80.5}, 1.2);
+	m.Small(PropFinish::Dish, {28.6, 34, 77.2}, {36, 43, 78}, 0.2);
+}
+
+/** A ring of a round-cornered tray, for tubs and basins. */
+inline ShapeRing TrayRing(const Maker& m, const Vec3& middle, double hx, double hy, double round)
+{
+	ShapeRing ring;
+	const int steps = m.Fine ? 5 : 1;
+	for (int corner = 0; corner < 4; ++corner)
+	{
+		const double sx = corner == 0 || corner == 3 ? 1 : -1, sy = corner < 2 ? 1 : -1;
+		for (int n = 0; n <= steps; ++n)
+		{
+			const double a = Pi * 0.5 * (corner + static_cast<double>(n) / steps);
+			ring.push_back(middle + Vec3{sx * (hx - round) + round * std::cos(a), sy * (hy - round) + round * std::sin(a), 0});
+		}
+	}
+	return ring;
+}
+
+/** 72 by 170 and 56 high, its long side along y and the taps at -y. The water is a box of its own. */
+inline void Bathtub(Maker& m)
+{
+	const auto ring = [&m](double hx, double hy, double round, double z) { return TrayRing(m, {0, 0, z}, hx, hy, round); };
+	m.Box(PropFinish::Black, {-32, -81, 0}, {32, 81, 5}, 0);
+	m.Add(Loft({ring(34.6, 83.6, 2.5, 4), ring(34.6, 83.6, 2.5, 50), ring(36, 85, 3.5, 50.6), ring(36, 85, 3.5, 55), ring(35, 84, 3.5, 56), ring(28, 77, 13, 56), ring(26.6, 75.6, 13, 54.4), ring(22, 68, 13, 22), ring(17, 62, 11, 15)}), PropFinish::Dish, 40);
+	for (const double side : {-1.0, 1.0}) // the panels of the apron
+	{
+		for (const double y : {-41.5, 41.5})
+		{
+			m.Small(PropFinish::Dish, {side * 34.8 - 0.7, y - 40, 7}, {side * 34.8 + 0.7, y + 40, 47}, 0.6);
+		}
+	}
+	m.Path(PropFinish::Chrome, {{0, -81, 55}, {0, -81, 70}, {0, -78, 75}, {0, -70, 76}, {0, -65, 73}, {0, -64, 69}}, 1.5, {1, 0, 0}, 8);
+	for (const double x : {-9.0, 9.0})
+	{
+		m.Turn(PropFinish::Chrome, {x, -81, 56}, {{0, 2.4}, {3, 1.4}, {4, 2.6}, {7, 2.6}, {7.6, 0}}, 10);
+	}
+}
+
+/** A basin on its cupboard: 70 by 70 and 84 high, the doors at -y and the tap at the wall. */
+inline void Washstand(Maker& m)
+{
+	const auto ring = [&m](double y, double hx, double hy, double round, double z) { return TrayRing(m, {0, y, z}, hx, hy, round); };
+	m.Box(PropFinish::Black, {-32, -29, 0}, {32, 34, 7}, 0);
+	m.Box(PropFinish::White, {-34, -32, 7}, {34, 35, 72}, 0.6);
+	for (const double side : {-1.0, 1.0})
+	{
+		m.Box(PropFinish::White, {side * 17 - 16.7, -34, 8}, {side * 17 + 16.7, -32, 71.4}, 0.6);
+		m.Small(PropFinish::Chrome, {side * 4 - 0.6, -35.6, 46}, {side * 4 + 0.6, -34, 60}, 0.4);
+	}
+	m.Add(Loft({ring(0, 33, 33, 3, 72), ring(0, 35, 35, 4, 74), ring(0, 35, 35, 4, 83), ring(0, 34.2, 34.2, 4, 84), ring(-5, 28.5, 24.5, 12, 84), ring(-5, 27.4, 23.4, 12, 82.6), ring(-5, 21, 17, 11, 75.6), ring(-5, 12, 9, 6, 74)}), PropFinish::Dish, 40);
+	m.Turn(PropFinish::Chrome, {0, -5, 73.9}, {{0, 3}, {0.5, 2.6}, {0.5, 0}}, 10);
+	m.Path(PropFinish::Chrome, {{0, 27, 83}, {0, 27, 98}, {0, 24, 102}, {0, 15, 102}, {0, 11, 99}}, 1.3, {1, 0, 0}, 8);
+	m.Pole(PropFinish::Chrome, {0, 27, 92}, {8, 27, 95}, 0.8, 0.6, 6);
+	m.Small(PropFinish::Leaf, {20, 23.5, 84}, {29, 29.5, 87}, 1.2); // soap
 }
 
 /** 420 along x, 60 deep, 114 high; the guests stand at -y. */
@@ -4022,6 +4174,10 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::Shoe: PropShapes::Shoe(m); break;
 	case PropKind::ServerRack: PropShapes::ServerRack(m); break;
 	case PropKind::Reception: PropShapes::Reception(m); break;
+	case PropKind::SpeedGate: PropShapes::SpeedGate(m); break;
+	case PropKind::GuardDesk: PropShapes::GuardDesk(m); break;
+	case PropKind::Bathtub: PropShapes::Bathtub(m); break;
+	case PropKind::Washstand: PropShapes::Washstand(m); break;
 	case PropKind::BarCounter: PropShapes::BarCounter(m); break;
 	case PropKind::PoolTable: PropShapes::PoolTable(m); break;
 	case PropKind::ShopShelf: PropShapes::ShopShelf(m); break;

@@ -695,7 +695,7 @@ private:
 		hips.Roll = .28 * lean - (Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
 		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
-		const double square = (1.0 - Ramp(-lean, 0, 14)) * (1.0 - AtLeftEdge.Step(Clamp(-in.Corner, 0.0, 1.0), 14.0, dt)); // 1 with the gun in the shoulder as it should be
+		const double square = 1.0 - std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
 		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
@@ -721,7 +721,7 @@ private:
 		// On the sights the chest comes up behind the stock and the head leans over it, so that the gun ends at a shoulder.
 		// The hips hardly go with it, the feet none.
 		// At a left corner, and leaning far to the left anywhere, the chest stays behind instead: there it would be the
-		// first thing to be seen.
+		// first thing to be seen. To the right it goes less than half as far, so that neither side is much the better one to peek from.
 		const double braced = square * in.Aim * ready;
 		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
@@ -1432,7 +1432,7 @@ private:
 	Stride Now{95, .67, 0, 0};
 	Vec3 Last, Speed, Pull;
 	Foot Feet[2];
-	GaitFollow RootZ, Moving, HipYaw, Drop, AtLeftEdge;
+	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge;
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{

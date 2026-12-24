@@ -50,6 +50,7 @@ private:
 		FTransform Tube;
 		PeakCore::LampFault Fault = PeakCore::LampFault::None;
 		double Seed = 0.0;
+		float Brightness = 0.0f; // of the light when nothing is wrong
 		float Level = 1.0f; // of the light, 0 when it is out
 	};
 

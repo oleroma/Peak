@@ -4874,8 +4874,10 @@ private:
 		ShowUnits(Dress(Blocks.size() - 1), Place(g, {646, -210, 0}, -Pi * 0.5), 190, 56);
 		Add(g, {654, -330, 92}, {690, -290, 112}, Surface::Wood);
 		Add(g, {258, -400, 0}, {330, -230, 56}, Surface::White); // the bath
+		DressAs(Blocks.size() - 1, PropKind::Bathtub, Place(g, {294, -315, 0}));
 		Add(g, {266, -392, 50}, {322, -238, 57}, Surface::Glass);
 		Add(g, {560, -300, 0}, {630, -230, 84}, Surface::White);
+		DressAs(Blocks.size() - 1, PropKind::Washstand, Place(g, {595, -265, 0}));
 		AddCeilingLamp(g, 880, -450);
 
 		// Behind the kitchen everything burns.
@@ -4913,6 +4915,11 @@ private:
 		Add(g, {-985, 30, 38}, {-955, 60, 40}, Surface::White);
 		AddNightLamp(Place(g, {-1130, 230, 0}), true);
 		Add(g, {-480, 330, 0}, {-60, 392, 78}, Surface::Wood); // a sideboard with photographs
+		const int sideboard = Dress(Blocks.size() - 1);
+		for (int n = 0; n < 4; ++n)
+		{
+			Show(sideboard, PropKind::Sideboard, Place(g, {-427.5 + n * 105.0, 361, 0}), PropPaint::Wood, {105 / 90.0, 62 / 45.0, 78 / 75.0});
+		}
 		for (const double x : {-430.0, -360.0, -200.0})
 		{
 			Add(Sloped(g, {x, 370, 78}, Pi * 0.5, 0.2), {-1, -11, 0}, {1, 11, 28}, Surface::White);
@@ -5075,6 +5082,10 @@ private:
 		{
 			const double x = 120 + n * 150.0;
 			Add(g, {x, -760, 0}, {x + 110, -680, 170}, n == 1 ? Surface::DarkConcrete : Surface::Steel);
+			if (n == 1)
+			{
+				DressAs(Blocks.size() - 1, PropKind::Cupboard, Place(g, {x + 55, -720, 0}, Pi), PropPaint::DarkConcrete, {110 / 90.0, 1.6, 0.85}); // black from the fire, otherwise like the others
+			}
 			Add(g, {x + 10, -761, 120}, {x + 100, -759.5, 140}, n == 3 ? Surface::Light : Surface::Asphalt);
 		}
 		AddFire(g.ToWorld({330, -640, 0}), 70);
@@ -5086,6 +5097,7 @@ private:
 		// The security desk and the gates in front of the way out.
 		Add(g, {-720, 10, 0}, {-470, 70, 74}, Surface::White);
 		Add(g, {-730, 0, 0}, {-460, 10, 112}, Surface::Wood);
+		DressAs(Blocks.size() - 2, PropKind::GuardDesk, Place(g, {-595, 0, 0}));
 		for (const double x : {-710.0, -640.0}) // the pictures of the cameras
 		{
 			Add(g, {x - 1.5, 19, 78.5}, {x + 61.5, 23, 111.5}, Surface::Asphalt);
@@ -5096,6 +5108,7 @@ private:
 		for (const double y : {-300.0, -20.0, 180.0})
 		{
 			Add(g, {-900, y - 12, 0}, {-780, y + 12, 104}, Surface::Steel);
+			DressAs(Blocks.size() - 1, PropKind::SpeedGate, Place(g, {-840, y, 0}), PropPaint::CarSilver);
 			Add(g, {-895, y - 1.2, 103}, {-865, y + 1.2, 104.6}, y < -200 ? Surface::Ember : Surface::Light); // a strip in the lid says who may pass
 		}
 		Add(g, {-330, 300, 0}, {-160, 392, 190}, Surface::Steel); // lockers
@@ -5896,7 +5909,8 @@ private:
 		bandage({-160, 300}, 115);
 
 		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, -1500}, {-2700, -2300}, {StreetEndX, StreetEndY});
-		crew(M4A1, {-1900, -2300}, {-3100, -1500}, {-1900, -2700}, {-1500, -1900});
+		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
+		crew(M4A1, {-1150, -1950}, {-3100, -1500}, {-1100, -1500}, {-1900, -2300});
 		bandage({-2500, -1500}, 0);
 	}
 

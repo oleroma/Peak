@@ -5,6 +5,8 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "PeakBallistics.h"
@@ -144,13 +146,24 @@ void APeakGameMode::StartPlay()
 	if (StoryActor && CityActor && EffectsActor && SoundActor)
 	{
 		StoryActor->Begin(); // opponents come when it is time for them
-		return;
 	}
-	const int32 Wanted = CVarPeakBots.GetValueOnGameThread();
-	for (int32 Index = 0; Index < Wanted; ++Index)
+	else
 	{
-		SpawnBot();
+		const int32 Wanted = CVarPeakBots.GetValueOnGameThread();
+		for (int32 Index = 0; Index < Wanted; ++Index)
+		{
+			SpawnBot();
+		}
 	}
+#if WITH_EDITOR
+	// Without a packaged game Unreal prepares a material when it is first seen, so the first shot had no flame.
+	if (FApp::CanEverRender())
+	{
+		const double From = FPlatformTime::Seconds();
+		UMaterialInterface::SubmitRemainingJobsForWorld(GetWorld(), EMaterialShaderPrecompileMode::Synchronous);
+		UE_LOG(LogTemp, Display, TEXT("Materials ready after %.1f s"), FPlatformTime::Seconds() - From);
+	}
+#endif
 }
 
 void APeakGameMode::Register(APeakCharacter* Character)

@@ -595,6 +595,7 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 	Feel.AimPitchDeg = Pose.AimPitchDeg;
 	Feel.GunForwardCm = Held == WeaponId::Glock17 ? PeakBody::PistolForward : PeakBody::RifleForward;
 	Feel.MuzzleForwardCm = Gun.Spec().MuzzleForwardCm;
+	Feel.SightHeightCm = Gun.Spec().SightHeightCm;
 	Feel.SpeedCmS = GetVelocity().Size2D();
 	Feel.Aiming = Intent.bAim;
 	Feel.CanRest = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && GetCharacterMovement()->IsMovingOnGround();
@@ -717,7 +718,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const WeaponSpec& Spec = Gun.Spec();
 	const bool bBusy = Vitals.Treating() || Gun.Reloading() || (IsArmed() && !Handling.Ready());
 	const double AimRate = DeltaSeconds * FMath::Max(Condition.Handling, 0.2) / Spec.AdsSeconds;
-	Ads = FMath::Clamp(Ads + ((Intent.bAim || Corner.OnSights()) && IsArmed() && !bBusy ? AimRate : -AimRate), 0.0, 1.0);
+	const double AimGoal = (Intent.bAim || Corner.OnSights()) && IsArmed() && !bBusy ? (IsPlayerControlled() ? Corner.AimLimit() : 1.0) : 0.0;
+	Ads = MoveTowards(Ads, AimGoal, AimRate);
 
 	const bool bClamped = Reaction.FingerClamped() && (Condition.Conscious || Vitals.Dying());
 	// Whoever goes down lets go of the gun, unless the finger is clamped on it.
@@ -742,16 +744,17 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 
 	const FVector Eye = ViewPoint();
 	const FQuat Aim = EyeTurn() * GunOffset();
+	const FQuat Canted = Aim * FRotator(0.0, 0.0, IsPlayerControlled() ? Corner.CantDeg() : 0.0).Quaternion();
 	const FTransform Frame = BodyFrame();
 
 	// At a corner the gun goes to the edge ahead of the eye, and the hands with it.
 	const AimPath Path = AimPathAt(ShownGun, Ads);
 	const Vec3 Carry = HipHold(ShownGun) * (1.0 - Path.Share) + SightedHold(ShownGun) * Path.Share;
 	const WeaponSpec& Shown = GetWeapon(ShownGun);
-	const FVector SightLine = Eye + Aim.RotateVector(FVector(0.0, Carry.y, Carry.z + Shown.SightHeightCm)); // the eye itself when aimed
+	const FVector SightLine = Eye + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z + Shown.SightHeightCm)); // the eye itself when aimed
 	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y);
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
-	GunLine = Eye + GunAside + Aim.RotateVector(FVector(0.0, Carry.y, Carry.z));
+	GunLine = Eye + GunAside + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z));
 
 	// How far it is to a wall along the barrel. At a corner the gun only goes straight back, everywhere else it is raised.
 	const double Reach = Carry.x + Shown.MuzzleForwardCm + 4.0;
@@ -812,7 +815,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 			Carried += FRotator(Motion.GunPitchDeg, Motion.GunYawDeg, Motion.GunRollDeg) * Loose;
 		}
 		// An aimed gun cants about the line of sight as the body leans, which never moves what the sights cover.
-		const FQuat Hold = Aim * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Corner.Holding())).Quaternion();
+		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Corner.Holding())).Quaternion();
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Carried.Quaternion() * InView.GetRotation());
 	}
 	ShowHandling();

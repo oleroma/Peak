@@ -695,6 +695,33 @@ void APeakEffects::Tick(float DeltaSeconds)
 	AnimateGlints(DeltaSeconds);
 	AnimatePuffs(DeltaSeconds);
 	AnimateBits(DeltaSeconds);
+	Rehearse(DeltaSeconds);
+}
+
+void APeakEffects::Rehearse(double DeltaSeconds)
+{
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (RehearsalSeconds <= 0.0 || !Player || !Player->PlayerCameraManager)
+	{
+		return;
+	}
+	RehearsalSeconds -= DeltaSeconds;
+	const APlayerCameraManager* Camera = Player->PlayerCameraManager;
+	const FTransform Speck(FQuat::Identity, Camera->GetCameraLocation() + Camera->GetCameraRotation().Vector() * 60.0, FVector(1.0e-4));
+	TArray<UInstancedStaticMeshComponent*> Troupe = {TracerLines};
+	Troupe.Append(Bits);
+	Troupe.Append(PuffMeshes);
+	if (!bFlameShown)
+	{
+		Troupe.Add(MuzzleFire);
+	}
+	for (UInstancedStaticMeshComponent* Mesh : Troupe)
+	{
+		if (Mesh->GetInstanceCount() > 0)
+		{
+			Mesh->UpdateInstanceTransform(0, RehearsalSeconds > 0.0 ? Speck : PeakEffectLimits::Hidden, true, true, true);
+		}
+	}
 }
 
 void APeakEffects::AnimateGlints(double DeltaSeconds)
