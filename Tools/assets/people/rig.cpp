@@ -1,5 +1,6 @@
 // The game's own rules for posing people, as a library for build_people.py, so that cloth, fingers and pictures are made
 // with exactly what the game does. Matrices are row by row, in the game's body frame.
+#include "Gait.h"
 #include "PersonRig.h"
 
 using namespace PeakCore;
@@ -17,6 +18,74 @@ void Write(const ShapeFrame& f, double stretch, double* m)
 		f.X.z, f.Y.z, f.Z.z * stretch, f.Origin.z, 0, 0, 0, 1};
 	std::copy(out, out + 16, m);
 }
+
+void Run(Gait& gait, BodyPose& body, GaitInput& in, double seconds)
+{
+	for (int frame = 0; frame < static_cast<int>(seconds * 60.0); ++frame)
+	{
+		in.Position += in.Velocity * (1.0 / 60.0);
+		gait.Update(body, in, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0, {0, 0, 1}}; });
+	}
+}
+
+/** With the last number set, posed by the gait as in the game: the stride amount is a share of 330 cm/s, the phase a time. */
+BodyPose BodyFor(const double* pose, double firmness)
+{
+	BodyPose body;
+	body.Lean.AngleDeg = pose[0];
+	body.Lean.Posture = {pose[1], pose[2]};
+	body.FallDeg = pose[3];
+	body.LegRoom = pose[4];
+	body.AimPitchDeg = pose[5];
+	if (pose[10] > 0.0)
+	{
+		Gait gait;
+		GaitInput in;
+		in.Hold = firmness;
+		in.Aim = pose[8];
+		in.Velocity = {330.0 * pose[7], 0, 0};
+		Run(gait, body, in, 1.0 + pose[6] * .1);
+		return body;
+	}
+	body.StridePhase = pose[6];
+	body.StrideAmount = pose[7];
+	return body;
+}
+
+GunHold HoldFor(const BodyPose& body, const double* pose, const double* gun, int weapon, double firmness)
+{
+	GunHold hold;
+	hold.Id = static_cast<WeaponId>(weapon);
+	hold.Firmness = firmness;
+	if (gun)
+	{
+		hold.Gun = Read(gun);
+		return hold;
+	}
+	// Where APeakCharacter holds it, pose[8] being how far it is aimed and pose[9] the view's pitch.
+	const Vec3 hip = HipHold(hold.Id), sighted = SightedHold(hold.Id);
+	const Vec3 origin = body.AimPoint({}), eye = body.AimPoint({8, 0, 165});
+	ShapeFrame view{eye, body.AimPoint({1, 0, 0}) - origin, body.AimPoint({0, 1, 0}) - origin, body.AimPoint({0, 0, 1}) - origin};
+	view = PersonRig::Turned(view, view.Y, -pose[9] * DegToRad);
+	hold.Gun = view;
+	hold.Gun.Origin = view.Point(hip * (1.0 - pose[8]) + sighted * pose[8]);
+	return hold;
+}
+
+BodyPose Holding(BodyPose body, const GunHold& hold)
+{
+	HoldGun(body, hold);
+	return body;
+}
+
+void WritePose(const BodyPose& body, const GunHold& hold, double* bones)
+{
+	const PersonPose person = PosePerson(PlaceBody(body, hold), hold);
+	for (size_t i = 0; i < person.size(); ++i)
+	{
+		Write(person[i].At, person[i].Stretch, bones + 16 * i);
+	}
+}
 }
 
 extern "C"
@@ -24,54 +93,36 @@ extern "C"
 int peak_bones() { return PersonBones::Count; }
 const char* peak_bone_name(int bone) { return PersonBones::Name(bone); }
 
-/** pose: lean, crouch, down, fall, leg room, aim pitch, stride phase, stride amount. gun: a matrix, for example from peak_gun. */
+/** pose: lean, crouch, down, fall, leg room, aim pitch, stride phase, stride amount, aimed, pitch of the view, gait. gun: a matrix, for example from peak_gun. */
 void peak_pose(const double* pose, const double* gun, int weapon, double firmness, double* bones, double* gunPlace)
 {
-	BodyPose body;
-	body.Lean.AngleDeg = pose[0];
-	body.Lean.Posture = {pose[1], pose[2]};
-	body.FallDeg = pose[3];
-	body.LegRoom = pose[4];
-	body.AimPitchDeg = pose[5];
-	body.StridePhase = pose[6];
-	body.StrideAmount = pose[7];
-	GunHold hold;
-	hold.Id = static_cast<WeaponId>(weapon);
-	hold.Firmness = firmness;
-	if (gun)
-	{
-		hold.Gun = Read(gun);
-	}
-	else
-	{
-		// Where APeakCharacter holds it, pose[8] being how far it is aimed and pose[9] the view's pitch.
-		const Vec3 hip = HipHold(hold.Id), sighted = SightedHold(hold.Id);
-		const Vec3 origin = body.TorsoPoint({}), eye = body.TorsoPoint({8, 0, 165});
-		ShapeFrame view{eye, body.TorsoPoint({1, 0, 0}) - origin, body.TorsoPoint({0, 1, 0}) - origin, body.TorsoPoint({0, 0, 1}) - origin};
-		view = PersonRig::Turned(view, view.Y, -pose[9] * DegToRad);
-		hold.Gun = view;
-		hold.Gun.Origin = view.Point(hip * (1.0 - pose[8]) + sighted * pose[8]);
-	}
-	const PersonPose person = PosePerson(PlaceBody(body, hold), hold);
-	for (size_t i = 0; i < person.size(); ++i)
-	{
-		Write(person[i].At, person[i].Stretch, bones + 16 * i);
-	}
+	const GunHold hold = HoldFor(BodyFor(pose, firmness), pose, gun, weapon, firmness);
+	WritePose(Holding(BodyFor(pose, firmness), hold), hold, bones);
 	Write(hold.Gun, 1.0, gunPlace);
 }
 
-/** Six numbers and the zone for each capsule. Returns how many there are. */
-int peak_zones(const double* pose, double* out)
+/** Somebody shot at a stand, `seconds` later. fall picks where and from which side. Returns how much the pelvis faces up: 1 on the back. */
+double peak_fall(int fall, double seconds, double* bones)
 {
+	Gait gait;
 	BodyPose body;
-	body.Lean.AngleDeg = pose[0];
-	body.Lean.Posture = {pose[1], pose[2]};
-	body.FallDeg = pose[3];
-	body.LegRoom = pose[4];
-	body.AimPitchDeg = pose[5];
-	body.StridePhase = pose[6];
-	body.StrideAmount = pose[7];
-	const auto zones = BodyZones(body);
+	GaitInput in;
+	in.Hold = 1.0;
+	Run(gait, body, in, .5);
+	gait.Hit(static_cast<Zone>(fall % static_cast<int>(Zone::Count)), {std::cos(fall * 1.3), std::sin(fall * 1.3), 0}, 1.0);
+	in.Conscious = false;
+	Run(gait, body, in, seconds);
+	GunHold hold;
+	hold.Firmness = 0.0;
+	WritePose(body, hold, bones);
+	return body.Bones.Pelvis.X.z;
+}
+
+/** Six numbers and the zone for each capsule, with the arms on the gun. Returns how many there are. */
+int peak_zones(const double* pose, int weapon, double firmness, double* out)
+{
+	const BodyPose body = BodyFor(pose, firmness);
+	const auto zones = BodyZones(Holding(body, HoldFor(body, pose, nullptr, weapon, firmness)));
 	for (const auto& zone : zones)
 	{
 		const double row[] = {zone.A.x, zone.A.y, zone.A.z, zone.B.x, zone.B.y, zone.B.z, zone.Radius, static_cast<double>(zone.Id)};

@@ -275,16 +275,16 @@ def main():
     out, weapons, only = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
     out.mkdir(parents=True, exist_ok=True)
     r = rig.Rig()
-    stance = dict(stride=.55, phase=1.4)  # one foot in front
+    stance = {}  # standing, aiming
 
     def armed(who, weapon_name="M4A1", move=np.eye(4), **pose):
-        now, at = r.pose(weapon=weapon_name, **pose)
+        now, at = r.pose(weapon=weapon_name, gait=1, **pose)
         person(Model(who), now, move)
         gun(weapon_name, at, weapons, move)
 
     def standing(who, move):
         # Hands empty, as the game holds them up.
-        now, _ = r.pose(aim=0, firmness=0)
+        now, _ = r.pose(aim=0, firmness=0, gait=1)
         person(Model(who), now, move)
 
     def guard(at, to, lens, **pose):
@@ -307,7 +307,7 @@ def main():
         def make(path):
             studio()
             armed("Crew", **pose)
-            capsules(r.zones(**pose))
+            capsules(r.zones(gait=1, **pose))
             shoot(path, at, to, lens=lens, size=(960, 1080))
         return make
 
@@ -317,6 +317,16 @@ def main():
             bpy.context.scene.view_settings.exposure = .2
             armed("Crew", move=turned(180, 1500, 10), **stance)
             shoot(path, (0, 0, 165), (1500, 5, 120 if fov < 40 else 150), fov=fov, size=size)
+        return make
+
+    def fallen(which, lens=60):
+        def make(path):
+            studio()
+            now, _ = r.fall(which)
+            person(Model("Crew"), now)
+            hips, up = now[1][:3, 3], now[1][:3, 2]
+            feet = np.array([-up[0], -up[1], 0]) / np.hypot(*up[:2])
+            shoot(path, hips + feet * 130 + [0, 0, 170], hips, lens=lens, size=(1080, 960))
         return make
 
     def guests(path):
@@ -334,7 +344,7 @@ def main():
     def close(weapon_name):
         def make(path):
             studio()
-            now, at = r.pose(weapon=weapon_name, aim=0)
+            now, at = r.pose(weapon=weapon_name, aim=0, gait=1)
             person(Model("PlayerArms"), now)
             gun(weapon_name, at, weapons)
             c = at[:3, 3]
@@ -348,7 +358,8 @@ def main():
         "guard_corridor_15m": far(75, (1280, 720)), "guard_corridor_15m_zoomed": far(13, (1280, 720)),
         "hands_m4_hip": eyes("M4A1", aim=0, view=1), "hands_m4_aimed": eyes("M4A1", 65, aim=1, view=0), "hands_pistol": eyes("Glock17", 65, aim=.75), "hands_shotgun": eyes("M870", aim=0), "hands_close": close("M4A1"), "hands_close_shotgun": close("M870"),
         "capsules_lean_32": hit((420, 0, 110), (0, 0, 88), 58, lean=32), "capsules_lean_16": hit((420, 0, 110), (0, 0, 88), 58, lean=16), "capsules_upright": hit((420, 0, 110), (0, 0, 88), 58),
-        "capsules_crouched": hit((300, 260, 110), (0, 0, 65), 55, crouch=1), "capsules_side": hit((0, -420, 110), (15, 0, 88), 58), "guests": guests, "guests_close": faces}
+        "capsules_crouched": hit((300, 260, 110), (0, 0, 65), 55, crouch=1), "capsules_side": hit((0, -420, 110), (15, 0, 88), 58), "guests": guests,
+        "fallen_2": fallen(2, 30), "fallen_3": fallen(3, 30), "fallen_4": fallen(4, 30), "fallen_2_close": fallen(2), "fallen_4_close": fallen(4), "fallen_14": fallen(14, 30), "guests_close": faces}
     for name, make in todo.items():
         if not only or name in only:
             make(out / f"{name}.png")

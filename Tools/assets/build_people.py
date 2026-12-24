@@ -267,7 +267,7 @@ class Build:
         normal = gentle(c.load(next(folder.glob("*norm*")), size, True), 1.2)
         place, mask = c.raster(light.uvs, corner_triangles(light), points_by_corner(light), (size, size))
         if boot:
-            sock = smooth((c.luminance(colour) - .16) / .12) * smooth((place[..., 2] - 5) / 1.5)
+            sock = smooth((c.luminance(colour) - .16) / .12) * smooth((place[..., 2] - 3) / 1.5)
             sock = np.maximum(sock, smooth((place[..., 2] - 11) / 1.5))[..., None]
             leather = self.fabric("Leather026", (size, size), 9 * density(light, size))
             colour = colour * (1 - sock) + np.float32([.030, .028, .026]) * (.75 + .5 * c.clouds(place, 2.5, 67))[..., None] * sock
@@ -602,6 +602,10 @@ def into_boots(part):
     low = p[:, 2] < 36
     p[low, 0], p[low, 1] = way[low, 0] * 1.15 - 2.4, way[low, 1] + side[low] * 10.6
     p[:, 2] = np.where(p[:, 2] < 21, 21 - (21 - p[:, 2]) * .35, p[:, 2])
+    # What hides in the shaft stays there when the foot bends.
+    for name in ("Left", "Right"):
+        part.weights[:, INDEX[name + "Shin"]] += part.weights[:, INDEX[name + "Foot"]]
+        part.weights[:, INDEX[name + "Foot"]] = 0
 
 
 # What a person is made of, and what was done to it.

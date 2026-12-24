@@ -273,7 +273,7 @@ void TestFirstStep()
 void TestFalls()
 {
 	double furthest = 0.0, highest = 0.0, slowest = 0.0;
-	int upright = 0, raised = 0;
+	int upright = 0, raised = 0, folded = 0;
 	for (int k = 0; k < 60; ++k)
 	{
 		Walker w = Make(Cases[static_cast<size_t>(k) % Cases.size()]);
@@ -324,6 +324,8 @@ void TestFalls()
 		{
 			EXPECT_NEAR(Length(b.Leg[i][0] - b.Leg[i][1]), 42.1, 2.0);
 			EXPECT_NEAR(Length(b.Shoulder[i] - b.Elbow[i]), 26.0, 2.0);
+			const Vec3 thigh = Normalized(b.Leg[i][1] - b.Leg[i][0]);
+			folded += Dot(thigh, b.Pelvis.Z) > .6 || Dot(thigh, b.Pelvis.X) < -.5 ? 1 : 0;
 			const Vec3 toes = w.World(b.Leg[i][3]);
 			EXPECT(toes.z > w.Floor(toes.x).Z - (w.Tread > 0.0 ? 40.0 : 3.0));
 		}
@@ -335,6 +337,7 @@ void TestFalls()
 	EXPECT(furthest < 600.0); // a sprinter
 	EXPECT(upright <= 4);
 	EXPECT(raised <= 6);
+	EXPECT(folded <= 1); // a thigh beside the ribs or bent far back tears the skin at the hip
 	EXPECT(slowest < 6.1);
 }
 

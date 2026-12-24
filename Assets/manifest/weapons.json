@@ -162,5 +162,47 @@
    0.15
   ],
   "max_texture": 2048
+ },
+ {
+  "id": "Weapons/Glock17",
+  "kind": "static_mesh",
+  "title": "Glock 17",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_glock.py",
+  "changes": "Made by us: the shape of Core/WeaponModels.h with baked steel and polymer",
+  "files": [
+   {
+    "path": "Weapons/Glock17.glb",
+    "sha256": "5fd3c9d5112e99ec9babbebc9d3e3096dca1061b3e07af8bc5d180ebd8ddee5f",
+    "bytes": 3594256
+   }
+  ],
+  "main": "Weapons/Glock17.glb",
+  "parts": {
+   "Bolt": "Bolt",
+   "Magazine": "Magazine",
+   "Trigger": "Trigger"
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 2268,
+   "Bolt": 1056,
+   "Magazine": 150,
+   "Trigger": 60
+  },
+  "lods": [
+   1.0,
+   0.5
+  ],
+  "max_texture": 1024
  }
 ]

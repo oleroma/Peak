@@ -322,18 +322,25 @@ def make_instance(path, parent, textures, scalars, vectors, switches=None):
     LIB.set_material_instance_parent(instance, parent)
     LIB.clear_all_material_instance_parameters(instance)
 
-    def check(worked, parameter):
-        # Some versions answer False although the value is set, so this is only said, not raised.
-        if not worked:
-            unreal.log(f"Peak: {name}: Unreal did not confirm {parameter}")
+    # The setters may answer False although the value is set (UE-291403), so the value is read back instead.
     for parameter, value in textures.items():
-        check(LIB.set_material_instance_texture_parameter_value(instance, parameter, value), parameter)
+        LIB.set_material_instance_texture_parameter_value(instance, parameter, value)
+        if LIB.get_material_instance_texture_parameter_value(instance, parameter) != value:
+            unreal.log_warning(f"Peak: {name} did not take the texture {parameter}")
     for parameter, value in scalars.items():
-        check(LIB.set_material_instance_scalar_parameter_value(instance, parameter, float(value)), parameter)
+        LIB.set_material_instance_scalar_parameter_value(instance, parameter, float(value))
+        if abs(LIB.get_material_instance_scalar_parameter_value(instance, parameter) - value) > 1e-3:
+            unreal.log_warning(f"Peak: {name} did not take {parameter} = {value}")
     for parameter, value in vectors.items():
-        check(LIB.set_material_instance_vector_parameter_value(instance, parameter, unreal.LinearColor(*[float(v) for v in value][:3], 1.0)), parameter)
+        wanted = [float(v) for v in value][:3]
+        LIB.set_material_instance_vector_parameter_value(instance, parameter, unreal.LinearColor(*wanted, 1.0))
+        now = LIB.get_material_instance_vector_parameter_value(instance, parameter)
+        if max(abs(a - b) for a, b in zip((now.r, now.g, now.b), wanted)) > 1e-3:
+            unreal.log_warning(f"Peak: {name} did not take {parameter} = {wanted}")
     for parameter, value in (switches or {}).items():
-        check(LIB.set_material_instance_static_switch_parameter_value(instance, parameter, bool(value)), parameter)
+        LIB.set_material_instance_static_switch_parameter_value(instance, parameter, bool(value))
+        if bool(LIB.get_material_instance_static_switch_parameter_value(instance, parameter)) != bool(value):
+            unreal.log_warning(f"Peak: {name} did not take {parameter} = {value}")
     LIB.update_material_instance(instance)
     ASSETS.save_loaded_asset(instance, False)
     return instance
@@ -582,6 +589,8 @@ def main(arguments):
     STAGING.mkdir(parents=True, exist_ok=True)
     # Without a window there is no content browser to show the new assets in, and asking for it ends the program.
     unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.SyncToBrowser 0")
+    # It brings the StaticMeshEditorSubsystem, and only the open editor has loaded it by itself.
+    unreal.load_module("StaticMeshEditor")
     with unreal.ScopedSlowTask(max(len(entries), 1), "Importing real models") as progress:
         for entry in entries:
             progress.enter_progress_frame(1, entry["id"])

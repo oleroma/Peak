@@ -716,12 +716,16 @@ private:
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
 		const Vec3 nod = (Vec3{8, 0, 0} - b.Head.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
 		const Vec3 kept = nod * std::min(1.0, 4.0 / std::max(Length(nod), 1e-9));
+		// On the sights the chest comes up behind the stock and the head leans over it, so that the gun ends at a shoulder.
+		// The hips go a quarter of that way with it, the feet none.
+		// Who leans to the left keeps the chest behind the corner instead: there it would be the first thing to be seen.
+		const Vec3 brace = Vec3{1.5, -5.0 * (1.0 - Ramp(-pose.Lean.AngleDeg, 0, 20)), 4.0} * (in.Aim * ready);
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
 			Pin(b.Head, {0, 0, 165}, centre + nod);
-			Pin(b.Chest, neck, b.Head.Point(neck) - kept);
-			Pin(b.Pelvis, waist, b.Chest.Point(waist) + Vec3{0, sway, 0} - b.Chest.Z * slide);
+			Pin(b.Chest, neck, b.Head.Point(neck) - kept + b.Chest.Turn(brace));
+			Pin(b.Pelvis, waist, b.Chest.Point(waist) - b.Chest.Turn(brace) * .75 + Vec3{0, sway, 0} - b.Chest.Z * slide);
 		};
 		hang();
 
@@ -1277,9 +1281,11 @@ private:
 				ankle.At += ahead * (-(bend + 3.0) * .35);
 				knee.At += ahead * ((bend + 3.0) * .20);
 			}
-			// Thighs neither go far behind the body nor across each other.
-			const double behind = -.30 - Dot(thigh, front), across = -.18 - Dot(thigh, pelvisRight) * s, apart = Dot(thigh, pelvisRight) * s - .62;
-			knee.At += front * (std::max(behind, 0.0) * 14.0) + pelvisRight * (s * (std::max(across, 0.0) - std::max(apart, 0.0)) * 14.0);
+			// Thighs neither go far behind the body, nor across each other, nor up beside the ribs, where the skin of a hip has no
+			// shape. All but the crossed ones go back downwards: pushed forwards or inwards, a leg that is too high rises further.
+			const Vec3 down = pelvisUp * -1.0, inwards = Normalized(down - pelvisRight * s);
+			const double behind = -.30 - Dot(thigh, front), across = -.18 - Dot(thigh, pelvisRight) * s, apart = Dot(thigh, pelvisRight) * s - .62, high = Dot(thigh, pelvisUp) - .10;
+			knee.At += (down * (std::max(behind, 0.0) + std::max(high, 0.0)) + inwards * std::max(apart, 0.0) + pelvisRight * (s * std::max(across, 0.0))) * 14.0;
 			// Forearms fold to the front.
 			Point &shoulder = Heavy[ShoulderL + i], &elbow = Heavy[ElbowL + i], &wrist = Heavy[WristL + i];
 			const Vec3 upper = Normalized(elbow.At - shoulder.At);
@@ -1349,14 +1355,23 @@ private:
 			b.FreeElbow[i] = at[ElbowL + i];
 			b.FreeHand[i] = Hanging(at[WristL + i], at[ElbowL + i], b.Chest);
 			b.Leg[i][0] = at[HipL + i];
+			// Points that floor, joints and bones pull at may lie a little apart. Bones do not stretch.
+			constexpr double Thigh = 42.1, Shin = 42.2;
+			const Vec3 leg = at[AnkleL + i] - at[HipL + i], way = Normalized(leg);
+			const double far = Clamp(Length(leg), 12.0, Thigh + Shin - .05), along = (far * far + Thigh * Thigh - Shin * Shin) / (2.0 * far);
+			const Vec3 bent = at[KneeL + i] - at[HipL + i], aside = Normalized(bent - way * Dot(bent, way), b.Pelvis.X);
+			at[AnkleL + i] = at[HipL + i] + way * far;
+			at[KneeL + i] = at[HipL + i] + way * along + aside * std::sqrt(std::max(Thigh * Thigh - along * along, 0.0));
 			b.Leg[i][1] = at[KneeL + i];
 			b.Leg[i][2] = at[AnkleL + i];
-			b.Leg[i][3] = at[ToesL + i];
 			const Vec3 line = Normalized(at[AnkleL + i] - at[HipL + i]), out = at[KneeL + i] - at[HipL + i];
 			const Vec3 cap = (out - line * Dot(out, line)) * .25 + b.Pelvis.X;
 			b.LegRight[i] = Normalized(Cross(cap, line), b.Pelvis.Y);
 			constexpr double Droop = .2606; // the sole is flat while the toes are this much lower than the ankle
-			const Vec3 ahead = Normalized(at[ToesL + i] - at[AnkleL + i]), y = Normalized(b.LegRight[i] - ahead * Dot(ahead, b.LegRight[i]), {0, 1, 0});
+			// An ankle nods and hardly turns aside.
+			const Vec3 fell = at[ToesL + i] - at[AnkleL + i], ahead = Normalized(fell - b.LegRight[i] * (Dot(fell, b.LegRight[i]) * .75), b.Pelvis.X);
+			b.Leg[i][3] = at[AnkleL + i] + ahead * 15.5;
+			const Vec3 y = Normalized(b.LegRight[i] - ahead * Dot(ahead, b.LegRight[i]), {0, 1, 0});
 			const Vec3 x = RotateAround(ahead, y, -Droop);
 			b.Foot[i] = {at[AnkleL + i], x, y, Cross(x, y)};
 		}

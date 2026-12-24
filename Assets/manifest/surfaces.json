@@ -524,9 +524,11 @@
    ],
    "Wear": 0.0,
    "EdgeCm": 0.3,
-   "Dirt": 0.4,
-   "Dust": 0.18,
-   "PlainRoughness": 1.0
+   "Dirt": 0.25,
+   "Dust": 0.08,
+   "PlainRoughness": 1.0,
+   "Blotches": 0.0,
+   "Vary": 0.0
   },
   "files": [
    {
@@ -573,9 +575,11 @@
    ],
    "Wear": 0.0,
    "EdgeCm": 0.3,
-   "Dirt": 0.4,
-   "Dust": 0.18,
-   "PlainRoughness": 1.0
+   "Dirt": 0.25,
+   "Dust": 0.08,
+   "PlainRoughness": 1.0,
+   "Blotches": 0.0,
+   "Vary": 0.0
   },
   "files": [
    {
