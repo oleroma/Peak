@@ -1327,12 +1327,52 @@ private:
 					if (!face.AlongY && Luck(at.Origin, 60) < 0.3 && face.Free(u - 46, u + 46, 120, 200))
 					{
 						const double turn = std::asin(Clamp(at.X.z, -1.0, 1.0));
-						Show(-1, PropKind::Landscape, Crooked(at, -turn), PropPaint::Wood);
+						if (const PropKind picture = PickPicture(PropKind::Landscape, at); picture != PropKind::Count)
+						{
+							Show(-1, picture, Crooked(at, -turn), PropPaint::Wood);
+						}
 					}
 				}
 			}
 		}
 		Stage = Moment::Always;
+	}
+
+	/**
+	 * Of the pictures of one size the one whose last copy hangs furthest away, so that no room has the same one twice.
+	 * None (Count) where all of them are in sight already.
+	 */
+	PropKind PickPicture(PropKind kind, const Frame& at)
+	{
+		PropKind best = PropKind::Count;
+		double furthest = -1.0;
+		for (const PropKind other : PicturesLike(kind))
+		{
+			double nearest = 1e9;
+			for (const auto& hung : Pictures)
+			{
+				const Vec3 apart = hung.second.Origin - at.Origin;
+				if (hung.first == other && std::fabs(apart.z) < 200.0 && Dot(at.Y, apart) > -2.0 && Dot(hung.second.Y, apart) < 2.0) // they face each other or the same way
+				{
+					nearest = std::min(nearest, Length(apart));
+				}
+			}
+			if (nearest < 650.0)
+			{
+				continue;
+			}
+			nearest = std::min(nearest, 3000.0) + 200.0 * Luck(at.Origin, 90 + static_cast<int>(other)); // far enough is far enough
+			if (nearest > furthest)
+			{
+				furthest = nearest;
+				best = other;
+			}
+		}
+		if (best != PropKind::Count)
+		{
+			Pictures.push_back({best, at});
+		}
+		return best;
 	}
 
 	void DressWall(WallFace& face, Region where, int k, const Storey& s)
@@ -1366,7 +1406,7 @@ private:
 				return false;
 			}
 			Frame at = face.At(u, z);
-			const bool framed = kind == PropKind::Landscape || kind == PropKind::Seaside || kind == PropKind::Portrait || kind == PropKind::Abstract;
+			const bool framed = !PicturesLike(kind).empty();
 			const double chance = luck(u, 71);
 			if (framed && chance < 0.05 && halfHigh < 40 && face.Free(u - halfWide, u + halfWide, 12, halfHigh * 2 + 6))
 			{
@@ -1379,6 +1419,10 @@ private:
 			else if (framed && chance < 0.2 && face.Free(u - halfWide - 5, u + halfWide + 5, z - halfHigh - 3, z + halfHigh + 3, edge))
 			{
 				at = Crooked(at, (chance < 0.12 ? -1.0 : 1.0) * (0.035 + 0.5 * std::fabs(chance - 0.12)));
+			}
+			if (framed && (kind = PickPicture(kind, at)) == PropKind::Count)
+			{
+				return false;
 			}
 			Show(-1, kind, at, paint, {scale, 1, scale});
 			face.Take(u - halfWide, u + halfWide, z - halfHigh, z + halfHigh);
@@ -1396,11 +1440,6 @@ private:
 			if (kind == PropKind::Abstract && last == kind)
 			{
 				return false;
-			}
-			if (hung[static_cast<size_t>(kind)] % 2 == 1 && (kind == PropKind::Landscape || kind == PropKind::Seaside))
-			{
-				++hung[static_cast<size_t>(kind)];
-				kind = kind == PropKind::Seaside ? PropKind::Landscape : PropKind::Seaside;
 			}
 			for (const double off : {0.0, -25.0, 25.0, -50.0, 50.0, -80.0, 80.0})
 			{
@@ -6299,6 +6338,7 @@ private:
 	Random Extra; // for the story places, so that they do not change the rest of the city
 	std::vector<Storey> Plans[static_cast<int>(Region::Count)];
 	Moment Stage = Moment::Always;
+	std::vector<std::pair<PropKind, Frame>> Pictures; // hung so far, and where
 	int SetCount = 0;
 	std::unordered_map<int, int> SetSizes; // boxes in each set when it was made
 };
