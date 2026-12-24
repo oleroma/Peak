@@ -1,11 +1,11 @@
 // Builds the map: three towers on a small plot, joined high above the street.
 //
-//   Alder   30 storeys, standing, in the west.
-//   Cedar   in the middle. It broke three storeys above the street and stuck between the others: its foot
-//           slid west into Alder, its top fell east into Birch.
-//   Birch   28 storeys, standing, in the east.
+//   Alder   27 storeys, standing, in the west.
+//   Cedar   in the middle. It snapped at street level and stuck between the others: its foot is jammed
+//           against Alder, and its top, 22 storeys up, rests on Birch. This is Region::Wreck.
+//   Birch   30 storeys, standing, in the east.
 //
-// The stuck part is the same tower code in a frame tilted by 15 degrees. Its stairwells are useless at
+// Cedar is the same tower code in a frame tilted by 15 degrees. Its stairwells are useless at
 // that angle, so the way up is over floor slabs that broke loose and hang down to the storey below.
 // Passages lists the openings through which it can be entered from both neighbours.
 //
@@ -42,7 +42,7 @@ struct Block
 	Surface Material;
 };
 
-enum class Region : uint8_t { Street, Alder, Birch, Cedar, Wreck, Bridge, Count };
+enum class Region : uint8_t { Street, Alder, Birch, Wreck, Bridge, Count };
 
 struct NavNode
 {
@@ -195,9 +195,8 @@ public:
 	static constexpr double SlabThickness = 25.0;
 	static constexpr double WallThickness = 25.0;
 
-	static constexpr int AlderStoreys = 30;
-	static constexpr int BirchStoreys = 28;
-	static constexpr int CedarStoreys = 3;
+	static constexpr int AlderStoreys = 27;
+	static constexpr int BirchStoreys = 30;
 	static constexpr int WreckStoreys = 22;
 	static constexpr double WreckTiltDeg = 15.0;
 
@@ -206,22 +205,20 @@ public:
 
 	explicit CityLayout(uint64_t seed = 7) : Rng(seed)
 	{
-		Cedar.Origin = {0, 0, 0};
 		Birch.Origin = {3690, 0, 0};
 		Alder.Origin = {-2430, 0, 0};
 		const double tilt = WreckTiltDeg * DegToRad;
 		Wreck.X = {std::cos(tilt), 0, -std::sin(tilt)};
 		Wreck.Z = {std::sin(tilt), 0, std::cos(tilt)};
-		// The wreck stands on its lower edge, on the roof of what is left of Cedar.
-		const Vec3 lip{1000, 0, CedarStoreys * StoreyHeight};
+		// The wreck stands on the lower edge of its base.
+		const Vec3 lip{1000, 0, 0};
 		Wreck.Origin = lip - Wreck.X * HalfWidth;
 
 		BuildStreet();
-		BuildTower(Region::Cedar, Cedar, CedarStoreys);
 		BuildTower(Region::Birch, Birch, BirchStoreys);
 		BuildTower(Region::Alder, Alder, AlderStoreys);
-		Carve(Birch, 18);
-		Carve(Alder, 5);
+		Carve(Birch, 15);
+		Carve(Alder, 2);
 		BuildWreck();
 		BuildBridge();
 		LinkNavigation();
@@ -307,8 +304,8 @@ private:
 		int J;
 	};
 	static constexpr Passage Passages[5] = {
-		{1, Region::Alder, 5, 0}, {4, Region::Alder, 9, 3},
-		{13, Region::Birch, 16, 2}, {16, Region::Birch, 18, 2}, {19, Region::Birch, 21, 2}};
+		{1, Region::Alder, 2, 0}, {4, Region::Alder, 6, 3},
+		{13, Region::Birch, 13, 2}, {16, Region::Birch, 15, 2}, {19, Region::Birch, 18, 2}};
 
 	struct Storey
 	{
@@ -353,8 +350,7 @@ private:
 		switch (where)
 		{
 		case Region::Alder: return 0.03;
-		case Region::Birch: return k >= 18 && k <= 24 ? 0.2 : 0.06 + 0.005 * k;
-		case Region::Cedar: return 0.12 + 0.08 * k;
+		case Region::Birch: return k >= 15 && k <= 21 ? 0.2 : 0.06 + 0.005 * k;
 		default: return 0.35;
 		}
 	}
@@ -389,7 +385,7 @@ private:
 			}
 		}
 		// Slabs that dropped at one end make extra ways up through the damaged towers.
-		const bool canDrop = where == Region::Birch || where == Region::Cedar;
+		const bool canDrop = where == Region::Birch;
 		if (canDrop && k + 1 < storeys && k % 3 == 1)
 		{
 			s.RampTile = 3;
@@ -433,10 +429,7 @@ private:
 	void OpenPassages(Region where, std::vector<Storey>& plan)
 	{
 		const auto at = [&plan](int k) -> Storey& { return plan[static_cast<size_t>(k)]; };
-		if (where != Region::Cedar)
-		{
-			at(BridgeStorey).Outer[where == Region::Alder ? East : West][BridgeTile] = Facade::Open;
-		}
+		at(BridgeStorey).Outer[where == Region::Alder ? East : West][BridgeTile] = Facade::Open;
 		for (const Passage& p : Passages)
 		{
 			if (p.Tower != where)
@@ -679,12 +672,11 @@ private:
 	void EmitRoof(const Frame& f, int storeys, Region where)
 	{
 		const double z = storeys * StoreyHeight;
-		const bool broken = where == Region::Cedar;
 		for (int i = 0; i < Tiles; ++i)
 		{
 			for (int j = 0; j < Tiles; ++j)
 			{
-				if (IsStair(i, j) || (broken && !IsProtected(i, j) && Rng.Chance(0.2)))
+				if (IsStair(i, j))
 				{
 					continue;
 				}
@@ -701,17 +693,6 @@ private:
 			Add(f, {x0, y0 + Tile - 6, z}, {x0 + Tile, y0 + Tile + 6, z + 110}, Surface::DarkConcrete);
 			Add(f, {back - 6, y0, z}, {back + 6, y0 + Tile, z + 110}, Surface::DarkConcrete);
 			Add(f, {front - 6, y0, z}, {front + 6, y0 + 200, z + 110}, Surface::DarkConcrete);
-		}
-		if (broken)
-		{
-			for (int n = 0; n < 14; ++n)
-			{
-				// Stubs of the columns that snapped.
-				const double x = -HalfWidth + 800.0 * Rng.Index(4), y = -HalfWidth + 800.0 * Rng.Index(4);
-				const double cx = Clamp(x, -1175, 1175), cy = Clamp(y, -1175, 1175);
-				Add(f, {cx - 25, cy - 25, z}, {cx + 25, cy + 25, z + Rng.Range(30, 200)}, Surface::Rubble);
-			}
-			return;
 		}
 		for (int side = 0; side < 4; ++side)
 		{
@@ -823,16 +804,16 @@ private:
 			}
 		}
 
-		const double roof = CedarStoreys * StoreyHeight;
-		// Up from Cedar's roof to the first floor that is still there.
-		const Vec3 foot{50, 0, roof}, head = Wreck.ToWorld({TileStart(5) + 4.0, 0, StoreyHeight});
+		// Up from the street to the first floor that is still there.
+		const Vec3 foot{50, 0, 0}, head = Wreck.ToWorld({TileStart(5) + 4.0, 0, StoreyHeight});
 		const double angle = std::atan2(head.z - foot.z, head.x - foot.x);
 		Frame ramp;
 		ramp.Origin = foot;
 		ramp.X = {std::cos(angle), 0, std::sin(angle)};
 		ramp.Z = {-std::sin(angle), 0, std::cos(angle)};
 		Add(ramp, {0, 40, -SlabThickness}, {Length(head - foot), Tile - 40, 0}, Surface::DarkConcrete);
-		AddNode({foot.x + 40, Tile * 0.5, roof + 40 * std::tan(angle)}, Region::Wreck, 0);
+		AddNode({foot.x - 120, Tile * 0.5, 0}, Region::Street, 0);
+		AddNode({foot.x + 40, Tile * 0.5, 40 * std::tan(angle)}, Region::Wreck, 0);
 		AddNode({(foot.x + head.x) * 0.5, Tile * 0.5, (foot.z + head.z) * 0.5}, Region::Wreck, 0);
 		for (const Passage& p : Passages)
 		{
@@ -922,7 +903,7 @@ private:
 				continue;
 			}
 			const double size = Rng.Range(25, 130);
-			const Vec3 at{Birch.Origin.x - HalfWidth + Rng.Range(-60, 160) + up * 0.27, y, 18 * StoreyHeight + up};
+			const Vec3 at{Birch.Origin.x - HalfWidth + Rng.Range(-60, 160) + up * 0.27, y, 15 * StoreyHeight + up};
 			Add(turned(at), {-size, -size * 0.7, -size * 0.12}, {size, size * 0.7, size * 0.12}, Surface::Rubble);
 		}
 	}
@@ -979,7 +960,7 @@ private:
 		}
 		const auto outdoors = [this](double x, double y, double margin)
 		{
-			for (const Frame* tower : {&Alder, &Birch, &Cedar})
+			for (const Frame* tower : {&Alder, &Birch})
 			{
 				if (std::fabs(x - tower->Origin.x) < HalfWidth + margin && std::fabs(y - tower->Origin.y) < HalfWidth + margin)
 				{
@@ -991,7 +972,8 @@ private:
 		for (int n = 0; n < 34; ++n)
 		{
 			const double x = Rng.Range(x0 + 400, x1 - 400), y = Rng.Range(y0 + 400, y1 - 400), yaw = Rng.Range(0, Pi);
-			if (!outdoors(x, y, 420))
+			const bool underWreck = std::fabs(x) < 1700 && std::fabs(y) < 1500;
+			if (underWreck || !outdoors(x, y, 420))
 			{
 				continue;
 			}
@@ -1003,10 +985,15 @@ private:
 			Add(car, {-120, -78, 85}, {95, 78, 145}, Surface::Glass);
 			Add(car, {-110, -80, 145}, {80, 80, 150}, Surface::Steel);
 		}
-		// Debris under the fallen tower.
+		// Debris around the foot of the leaning tower.
 		for (int n = 0; n < 90; ++n)
 		{
-			const double x = Rng.Range(HalfWidth + 150, Birch.Origin.x - HalfWidth - 150), y = Rng.Range(-1500, 1500);
+			const double x = Rng.Range(-1150, Birch.Origin.x - HalfWidth - 150), y = Rng.Range(-1700, 1700);
+			const bool wayIn = x < 1100 && y > -100 && y < 500;
+			if (wayIn)
+			{
+				continue;
+			}
 			const double size = Rng.Range(25, 150), yaw = Rng.Range(0, Pi), pitch = Rng.Range(-0.6, 0.6);
 			Frame chunk;
 			chunk.X = {std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch)};
@@ -1114,10 +1101,10 @@ private:
 		Nodes = std::move(kept);
 	}
 
-	static constexpr int BridgeStorey = 27;
+	static constexpr int BridgeStorey = 24;
 	static constexpr int BridgeTile = 2;
 
-	Frame Alder, Birch, Cedar, Wreck;
+	Frame Alder, Birch, Wreck;
 	Random Rng;
 };
 }
