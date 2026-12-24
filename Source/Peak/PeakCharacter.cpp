@@ -597,6 +597,8 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 	Feel.MuzzleForwardCm = Gun.Spec().MuzzleForwardCm;
 	Feel.SightHeightCm = Gun.Spec().SightHeightCm;
 	Feel.SpeedCmS = GetVelocity().Size2D();
+	Feel.GunSideCm = GunSide;
+	Feel.GunRoomCm = Handling.RoomCm();
 	Feel.Aiming = Intent.bAim;
 	Feel.CanRest = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && GetCharacterMovement()->IsMovingOnGround();
 	Corner.Update(Feel, DeltaSeconds, Free);
@@ -749,23 +751,22 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 
 	// At a corner the gun goes to the edge ahead of the eye, and the hands with it.
 	const AimPath Path = AimPathAt(ShownGun, Ads);
-	const Vec3 Carry = HipHold(ShownGun) * (1.0 - Path.Share) + SightedHold(ShownGun) * Path.Share;
+	const double Share = Path.Share * Handling.Level();
+	const Vec3 Carry = HipHold(ShownGun) * (1.0 - Share) + SightedHold(ShownGun) * Share;
+	GunSide = Carry.y;
 	const WeaponSpec& Shown = GetWeapon(ShownGun);
 	const FVector SightLine = Eye + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z + Shown.SightHeightCm)); // the eye itself when aimed
 	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y);
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
 	GunLine = Eye + GunAside + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z));
 
-	// How far it is to a wall along the barrel. At a corner the gun only goes straight back, everywhere else it is raised.
+	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
 	const double Reach = Carry.x + Shown.MuzzleForwardCm + 4.0;
 	constexpr double Beyond = 40.0;
 	FHitResult Wall;
 	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + Beyond), ECC_Visibility);
 	const double Free = bWall ? static_cast<double>(Wall.Distance) : 1e6;
-	const bool bCorner = Corner.Holding() > 0.0 || Corner.TucksAtOnce();
-	const double Needed = bCorner ? FMath::Max(Reach - Free, Corner.OnTheWay() ? Retract : 0.0) : 0.0;
-	// A gun that leaves its corner has to be back before it is behind the wall.
-	Retract = FMath::Max(Needed > Retract && Corner.TucksAtOnce() ? Needed : FMath::FInterpTo(Retract, FMath::Max(Needed, 0.0), DeltaSeconds, Needed > Retract ? 45.0 : 25.0), 0.0);
+	CornerWay.Update(Corner, Reach, Free, Shown.MuzzleForwardCm, DeltaSeconds);
 
 	const FRotator View = ViewTilted();
 	GunInput Now;
@@ -781,7 +782,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AimAlpha = Ads;
 	Now.Handling = Condition.Handling;
 	Now.Crouch = bIsCrouched ? 1.0 : 0.0;
-	Now.FreeCm = bCorner ? 1e6 : Free;
+	Now.FreeCm = CornerWay.RoomCm;
+	Now.AtEdge = CornerWay.AtEdge;
 	Now.YawDeg = View.Yaw;
 	Now.PitchDeg = View.Pitch;
 	Now.RollDeg = View.Roll;
@@ -801,12 +803,9 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	else
 	{
 		bGunDropped = false;
-		// What the arms cannot take back at a corner, the muzzle does by pointing down.
-		const double Back = FMath::Min(Retract, 34.0);
-		const double Dip = -FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(1.0 - (Retract - Back) / Shown.MuzzleForwardCm, 0.2, 1.0)));
 		FTransform InView = PeakBody::ToTransform(Held3D.Gun);
-		FVector Offset = InView.GetLocation() - FVector(Back, 0.0, 0.0);
-		FRotator Carried(Dip, 0.0, 0.0);
+		FVector Offset = InView.GetLocation() - FVector(CornerWay.BackCm, 0.0, 0.0);
+		FRotator Carried(CornerWay.DipDeg, 0.0, 0.0);
 		if (IsPlayerControlled())
 		{
 			// Steps, landing and the run. At the eye this is zero, and a gun that lies on a corner does not swing.

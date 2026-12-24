@@ -57,6 +57,114 @@ void Settle(CornerPeek& peek, const PeekInput& in, const World& world, double se
 
 double EyeY(const PeekInput& in) { return EyeSide(in.LeanDeg, in.Posture); }
 
+/** The player's gun as APeakCharacter::UpdateWeapon carries it, beside the wall of a corner. */
+struct Carrier
+{
+	World Around;
+	WeaponId Id = WeaponId::M4A1;
+	CornerPeek Peek;
+	CornerCarry Way;
+	WeaponMotion Handling;
+	double Ads = 0.0, Lean = 0.0, Side = 13.0;
+	bool Aiming = false;
+	Vec3 Grip, Muzzle;
+
+	void Step(double dt)
+	{
+		const WeaponSpec& spec = GetWeapon(Id);
+		PeekInput in;
+		in.LeanDeg = Lean;
+		in.MuzzleForwardCm = spec.MuzzleForwardCm;
+		in.SightHeightCm = spec.SightHeightCm;
+		in.GunSideCm = Side;
+		in.GunRoomCm = Handling.RoomCm();
+		in.Aiming = Aiming;
+		Peek.Update(in, dt, Around);
+		Ads = MoveTowards(Ads, Aiming || Peek.OnSights() ? Peek.AimLimit() : 0.0, dt / spec.AdsSeconds);
+
+		const double share = AimPathAt(Id, Ads).Share * Handling.Level();
+		const Vec3 carry = HipHold(Id) * (1.0 - share) + SightedHold(Id) * share, eye = LeanPose{Lean, {}}.Eye();
+		Side = carry.y;
+		const ShapeFrame canted = TurnedFrame({}, {0, 0, Lean + Peek.CantDeg()});
+		const Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y), 0};
+		const Vec3 line = eye + aside + canted.Turn({0, carry.y, carry.z});
+		const double reach = carry.x + spec.MuzzleForwardCm + 4.0, ahead = Around(line, {1, 0, 0}, reach + 40.0);
+		Way.Update(Peek, reach, ahead < reach + 40.0 ? ahead : 1e6, spec.MuzzleForwardCm, dt);
+		GunInput now;
+		now.Wanted = Id;
+		now.AimAlpha = Ads;
+		now.FreeCm = Way.RoomCm;
+		now.AtEdge = Way.AtEdge;
+		now.RollDeg = Lean;
+		const ShapeFrame held = Handling.Update(now, dt).Gun;
+		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg, 0, 0});
+		Grip = eye + aside + canted.Turn(held.Origin - Vec3{Way.BackCm, 0, 0});
+		Muzzle = Grip + canted.Turn(dip.Turn(held.X * spec.MuzzleForwardCm));
+	}
+
+	/** How deep the barrel's middle is in the wall. */
+	double Inside() const
+	{
+		double most = 0.0;
+		for (int i = 0; i <= 20; ++i)
+		{
+			const Vec3 p = Grip + (Muzzle - Grip) * (i / 20.0);
+			for (const Block& b : Around.Blocks)
+			{
+				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y}));
+			}
+		}
+		return most;
+	}
+};
+
+/**
+ * Out and back at every edge, slowly and as fast as a lean goes. Beside what the lean itself does, the gun moves no
+ * faster than hands move it, and the barrel stays out of the wall.
+ */
+void HandsCarryTheGun()
+{
+	constexpr WeaponId Guns[] = {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870};
+	constexpr double Least[] = {30.0, 60.0, 144.0};
+	double fastest = 0.0, swing = 0.0, deepest = 0.0, slowest = 0.0;
+	for (const WeaponId id : Guns) for (const double hz : Least) for (const double speed : {10.0, 60.0, 400.0}) for (const int side : {1, -1})
+	{
+		for (const double edge : {4.0, 8.0, 15.0, 22.0, 30.0, 36.0}) for (const bool aiming : {true, false})
+		{
+			Carrier c;
+			c.Around = Wall(edge * side, side);
+			c.Id = id;
+			c.Aiming = aiming;
+			const double dt = 1.0 / hz;
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			double lean = 0.0, clearAt = 0.0;
+			for (const double goal : {32.0, 0.0})
+			{
+				for (double t = 0.0; t < 32.0 / speed + 1.0; t += dt)
+				{
+					const Vec3 grip = c.Grip, muzzle = c.Muzzle, eye = LeanPose{c.Lean, {}}.Eye();
+					lean = MoveTowards(lean, goal, speed * dt);
+					c.Lean = lean * side;
+					c.Step(dt);
+					const double carried = Length(LeanPose{c.Lean, {}}.Eye() - eye);
+					fastest = std::max(fastest, (Length(c.Grip - grip) - carried) / dt);
+					swing = std::max(swing, (Length(c.Muzzle - muzzle) - carried) / dt);
+					deepest = std::max(deepest, c.Inside());
+					if (goal > 0.0 && c.Muzzle.x < 45.0) { clearAt = t; }
+				}
+				// It gets there all the same: past the edge and under the eye, to the side by what the lean tilts it.
+				if (goal > 0.0 && aiming) { EXPECT(c.Inside() == 0.0 && std::fabs(c.Muzzle.y - LeanPose{c.Lean, {}}.Eye().y) < 5.0); }
+			}
+			slowest = speed == 400.0 ? std::max(slowest, clearAt) : slowest;
+		}
+	}
+	std::printf("  gun carried round edges: at most %.0f cm/s, its muzzle %.0f, %.1f cm into the wall, muzzle past it within %.2f s of a fast lean\n", fastest, swing, deepest, slowest);
+	EXPECT(fastest < 700.0); // a pistol on its way to the eye while the lean ends, a rifle stays under 600
+	EXPECT(swing < 750.0); // it was 3,500 when the gun was drawn back in one frame
+	EXPECT(deepest < 2.5);
+	EXPECT(slowest < 0.25);
+}
+
 void FindsEdges()
 {
 	for (const int side : {-1, 1})
@@ -656,6 +764,7 @@ int main()
 	DoorwayShowsWhatTheGameMeasures();
 	KneelingFeetStay();
 	FindsEdges();
+	HandsCarryTheGun();
 	GunGoesFirst();
 	SightsComeToTheEye();
 	OneContinuousAxis();
