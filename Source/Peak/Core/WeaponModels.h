@@ -5,6 +5,7 @@
 #pragma once
 
 #include "Shapes.h"
+#include "SkinSurface.h"
 #include "Weapons.h"
 
 namespace PeakCore
@@ -644,14 +645,14 @@ using namespace Shapes;
 class HandBuilder
 {
 public:
-	HandBuilder(int slot, bool fine, double side) : Slot(slot), Fine(fine), Side(side) {}
+	HandBuilder(int slot, bool fine, double side) : Parts(slot, fine, side), Fine(fine) {}
 
 	/** The hand from the wrist to the knuckles: a slab that stands on its edge. */
-	HandBuilder& Palm(const std::vector<Slice>& slices, const Vec3& edge) { return Add(Limb(slices, edge, Fine ? 12 : 7, Fine ? .9 : 0.0, Fine ? .8 : 0.0)); }
+	HandBuilder& Palm(const std::vector<Slice>& slices, const Vec3& edge) { Parts.Palm(slices, edge, 7, 0, 0); return *this; }
 	/** More of the palm, whose lower end is inside the wrist. */
-	HandBuilder& Heel(const std::vector<Slice>& slices) { return Add(Limb(slices, {1, 0, 0}, Fine ? 10 : 6, 0.0, Fine ? .8 : 0.0)); }
-	/** A finger or thumb. Thumbs are nearest to the eye and get more sides. */
-	HandBuilder& Finger(const std::vector<Vec3>& joints, const std::vector<double>& radii, const Vec3& hint = {0, 0, 1}) { return Add(Wire(joints, radii, hint, Fine ? (radii[1] > 1.2 ? 9 : 6) : 5, 0, .8)); }
+	HandBuilder& Heel(const std::vector<Slice>& slices) { Parts.Palm(slices, {1, 0, 0}, 6, 0, 0); return *this; }
+	/** A finger or thumb. */
+	HandBuilder& Finger(const std::vector<Vec3>& joints, const std::vector<double>& radii, const Vec3& hint = {0, 0, 1}) { Parts.Digit(joints, radii, hint); return *this; }
 	/** The other fingers closed around something 2a deep and 2b wide, the first of them at the given height. */
 	HandBuilder& Around(double a, double b, double top, double drop, int first)
 	{
@@ -674,23 +675,11 @@ public:
 		}
 		return *this;
 	}
-	ShapeMesh Result() const { return Mesh.Result(); }
+	ShapeMesh Result() const { return Parts.Result(); }
 
 private:
-	HandBuilder& Add(Solid solid)
-	{
-		if (Side < 0.0)
-		{
-			solid.Mirror();
-		}
-		Mesh.Add(solid, Slot, 80);
-		return *this;
-	}
-
-	ShapeBuilder Mesh;
-	int Slot;
+	HandParts Parts;
 	bool Fine;
-	double Side;
 };
 
 /** The firing hand high on a pistol, wrist below the slide, thumb forward along the frame. */

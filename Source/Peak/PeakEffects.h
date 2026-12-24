@@ -99,6 +99,9 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> TracerLines;
 
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Flames;
+	UPROPERTY() TObjectPtr<UStaticMesh> Card;
+	bool bMarkCards = false;
+	bool bFlameCards = false; // sheets of fire, or plain blobs without their material
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> PuffMeshes; // dust, then powder smoke

@@ -99,6 +99,7 @@ private:
 	void DoCheck(const APeakCharacter& Me, const PeakCore::CityLayout& Layout);
 	void ConsiderFlank(const APeakCharacter& Me, const APeakGameMode& Mode);
 	bool StartFlank(const APeakCharacter& Me, const APeakGameMode& Mode);
+	bool HasPlannedFlank() const;
 	PeakCore::FlankFacts FlankChance(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 	void DoFlank(const APeakCharacter& Me);
 	/** The enemy keeps coming out at one place: fire at that edge, another angle, or straight up to it. */
