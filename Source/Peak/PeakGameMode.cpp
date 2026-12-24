@@ -65,13 +65,13 @@ FVector WreckEntrance(const PeakCore::CityLayout& Layout)
 	return Lowest ? Peak::ToUnreal(Lowest->Position) : FVector(1200.0, 0.0, 3600.0);
 }
 
-/** A random place in the stump of Cedar, just below the leaning tower. */
-bool PickCedar(const PeakCore::CityLayout& Layout, FVector& OutFeet)
+/** A random place on the lower storeys of the leaning tower. */
+bool PickLeaningTower(const PeakCore::CityLayout& Layout, FVector& OutFeet)
 {
 	TArray<FVector> Places;
 	for (const PeakCore::NavNode& Node : Layout.Nodes)
 	{
-		if (Node.Where == PeakCore::Region::Cedar && Node.Storey >= 1 && Node.Storey <= 2)
+		if (Node.Where == PeakCore::Region::Wreck && Node.Storey >= 2 && Node.Storey <= 5)
 		{
 			Places.Add(Peak::ToUnreal(Node.Position));
 		}
@@ -159,7 +159,7 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 			OldPawn->Destroy();
 		}
 	}
-	else if (!PeakGameModeDetail::PickCedar(Layout, Feet))
+	else if (!PeakGameModeDetail::PickLeaningTower(Layout, Feet))
 	{
 		Feet = PickSpawn(FVector::ZeroVector, 0.0, 1.0e6);
 	}

@@ -558,12 +558,11 @@ static void TestCity()
 	};
 	storeys(Region::Alder, CityLayout::AlderStoreys, 18);
 	storeys(Region::Birch, CityLayout::BirchStoreys, 10);
-	storeys(Region::Cedar, CityLayout::CedarStoreys, 14);
 	EXPECT(reached[static_cast<int>(Region::Wreck)].size() == CityLayout::WreckStoreys); // the climb, end to end
-	EXPECT(reached[static_cast<int>(Region::Bridge)].count(27) == 1);
+	EXPECT(reached[static_cast<int>(Region::Bridge)].count(24) == 1);
 
 	// The wreck joins the standing towers: no street and no bridge needed from any tower to any other.
-	for (const Region from : {Region::Alder, Region::Birch, Region::Cedar})
+	for (const Region from : {Region::Alder, Region::Birch, Region::Wreck})
 	{
 		std::vector<bool> seen(city.Nodes.size(), false);
 		std::vector<size_t> open;
@@ -591,7 +590,7 @@ static void TestCity()
 				}
 			}
 		}
-		for (const Region to : {Region::Alder, Region::Birch, Region::Cedar})
+		for (const Region to : {Region::Alder, Region::Birch, Region::Wreck})
 		{
 			EXPECT(met[static_cast<int>(to)] > 100);
 		}
@@ -612,13 +611,13 @@ static void TestCity()
 		}
 		return false;
 	};
-	EXPECT(linked(Region::Alder, 5, 1));
-	EXPECT(linked(Region::Alder, 9, 4));
-	EXPECT(linked(Region::Birch, 16, 13));
-	EXPECT(linked(Region::Birch, 18, 16));
-	EXPECT(linked(Region::Birch, 21, 19));
+	EXPECT(linked(Region::Alder, 2, 1));
+	EXPECT(linked(Region::Alder, 6, 4));
+	EXPECT(linked(Region::Birch, 13, 13));
+	EXPECT(linked(Region::Birch, 15, 16));
+	EXPECT(linked(Region::Birch, 18, 19));
 
-	const int street = city.NearestNode({0, 3000, 0}), top = city.NearestNode({-2430, 0, 30 * CityLayout::StoreyHeight});
+	const int street = city.NearestNode({0, 3000, 0}), top = city.NearestNode({-2430, 0, 27 * CityLayout::StoreyHeight});
 	EXPECT(city.FindPath(street, top).size() > 60);
 
 	const CityLayout again;
