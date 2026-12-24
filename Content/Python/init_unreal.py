@@ -271,10 +271,14 @@ bare = 0.62; // the board under the paint
 WOOD = """
 float2 board = level ? at : at.yx;
 float row = floor(board.y / 14.0);
-float tone = frac(sin(row * 12.9898 + 4.1) * 43758.5453);
+// On a floor every row is laid from boards of 2.2 m, and no two rows end at the same place.
+bool laid = level && boxed && min(scale.x, scale.y) > 1.5;
+float reach = laid ? board.x / 220.0 + frac(sin(row * 78.233) * 9341.7) : 0.0;
+float tone = frac(sin(row * 12.9898 + 4.1 + floor(reach) * 7.7) * 43758.5453);
 float across = board.y + 2.2 * sin(board.x * 0.021 + tone * 6.3) + 0.7 * sin(board.x * 0.09 + tone * 17.0);
 float ring = sin(across * 2.1 + 1.6 * sin(across * 0.63 + tone * 9.0)) * saturate(1.6 - Pixel);
 float gap = saturate(1.4 - (board.y - row * 14.0) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
+gap = laid ? max(gap, saturate(1.4 - frac(reach) * 220.0 / max(0.3, Pixel)) * saturate(0.6 / max(Pixel, 0.01))) : gap;
 shade = lerp(0.82, 1.14, tone) * (1.0 + 0.13 * ring) * (1.0 - 0.45 * gap);
 rough = 1.0 + 0.12 * ring;
 wear = 0.7;
@@ -299,6 +303,23 @@ FABRIC = """
 float weave = sin(at.x * 9.0) * sin(at.y * 9.0) * saturate(1.0 - Pixel * 3.0);
 float fold = sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel * 0.1);
 shade = 1.0 + 0.28 * weave + 0.07 * fold;
+"""
+
+# Glazed tiles in grey grout: 30 cm in kitchens and halls, and clouded slabs of stone on the ground floor.
+TILES = """
+bool stone = level && Place.z < 200.0;
+float size = stone ? 80.0 : 30.0;
+float2 cell = floor(at / size);
+float2 inside = at - cell * size;
+float tone = frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+float2 rim = min(inside, size - inside);
+float grout = saturate((0.2 - min(rim.x, rim.y)) / max(0.15, Pixel) + 0.5) * saturate(0.8 / max(Pixel, 0.01));
+float2 turned = (tone < 0.5 ? at : at.yx) + tone * 700.0; // no slab goes on where the next one ends
+float cloud = sin(dot(turned, float2(0.047, 0.029)) + 1.7 * sin(dot(turned, float2(-0.036, 0.061)))) + 0.5 * sin(dot(turned, float2(0.13, -0.11)) + 2.0 * sin(turned.x * 0.09));
+cloud *= stone ? 0.035 : 0.01;
+shade = lerp(0.95, 1.04, tone) * (1.0 + cloud);
+shade = lerp(shade, 0.42, grout);
+rough = lerp(lerp(0.85, 1.15, tone) + 0.35 * saturate(Grime * 1.6 - 0.4), 2.5, grout); // dull where people walk
 """
 
 
@@ -364,6 +385,10 @@ def build_metal(material):
 
 def build_fabric(material):
     build_patterned(material, FABRIC, (0.8, 0.8, 0.82, 0.0), (1.1, 1.08, 1.06, 0.0), 0.16)
+
+
+def build_tiles(material):
+    build_patterned(material, TILES, (0.8, 0.78, 0.74, 0.0), (1.06, 1.05, 1.04, 0.0), 0.02)
 
 
 def build_body(material):
@@ -692,9 +717,10 @@ MATERIALS = (
     ("M_Gun", 1, build_gun),
     ("M_Concrete", 3, build_concrete),
     ("M_Plaster", 3, build_plaster),
-    ("M_Wood", 3, build_wood),
+    ("M_Wood", 4, build_wood),
     ("M_Metal", 3, build_metal),
     ("M_Fabric", 3, build_fabric),
+    ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Glow", 1, build_glow),

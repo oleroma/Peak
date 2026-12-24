@@ -443,6 +443,8 @@ void APeakEffects::Dust(const FVector& At, const FVector& Normal)
 		break;
 	case PeakCore::Surface::Wood:
 	case PeakCore::Surface::Fabric:
+	case PeakCore::Surface::Carpet:
+	case PeakCore::Surface::WarmCarpet:
 		Throw(EBit::Splinter, 8.0, 80.0, 420.0, 0.6, 2.2, 0.7f);
 		Cloud = 0.5;
 		break;

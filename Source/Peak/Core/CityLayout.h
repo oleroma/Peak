@@ -298,6 +298,7 @@ public:
 		KeepWholeSets();
 		DressSmallThings();
 		DressBuilding();
+		LayFloors();
 	}
 
 	/** Shortest walking route between two nodes, both included. Empty when there is none. */
@@ -473,7 +474,8 @@ private:
 		Props.push_back({kind, paint, at, {b.Half.x, b.Half.y, b.Half.z * (onFoot ? 2.0 : 1.0)}, b.When, b.Prop});
 	}
 
-	static PropPaint PaintOf(Surface s) { return static_cast<PropPaint>(s); }
+	static_assert(static_cast<int>(Surface::Ember) == static_cast<int>(PropPaint::Ember), "paints start with the surfaces");
+	static PropPaint PaintOf(Surface s) { return s < Surface::TileFloor ? static_cast<PropPaint>(s) : PropPaint::Linen; } // no thing is made of flooring
 	/** Chance without touching the random numbers that place things: the same spot always gives the same answer. */
 	static double Luck(const Vec3& at, int salt = 0)
 	{
@@ -812,6 +814,277 @@ private:
 						Props.push_back({PropKind::CeilingServices, PropPaint::Steel, Place(below, {0, -110, 0}), {1, 1, 1}, when, -1});
 					}
 				}
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- floors and ceilings
+
+	/** A part of a storey and what lies on it, in centimetres from the middle. Concrete is the bare slab. */
+	struct Covering
+	{
+		double X0, Y0, X1, Y1;
+		Surface Kind;
+	};
+
+	/** What people walked on in the storeys that were laid out by hand. Later entries lie over earlier ones. Empty for all others. */
+	static std::vector<Covering> CoveringsOf(Region where, int k)
+	{
+		constexpr double W = HalfWidth;
+		using enum Surface;
+		const auto is = [&](Region tower, int storey) { return where == tower && k == storey; };
+		const Covering northLanding{-W, -800, -400, -400, TileFloor}, southLanding{400, 400, W, 800, TileFloor};
+		if (is(Region::Birch, 29)) // the corridor, the flat, the room next door and the side with the windows
+		{
+			return {{-W, -W, W, W, Carpet}, {-W, -316, 876, -84, TileFloor}, {-W, -84, 876, 400, Wood}, {876, -W, W, W, Wood}, {414, 400, 876, W, TileFloor}};
+		}
+		if (is(Region::Birch, 28) || is(Region::Birch, 27)) // where the lists were kept, somebody tidied up first
+		{
+			return {{-W, -W, W, W, Carpet}, southLanding};
+		}
+		if (is(Region::Birch, 26))
+		{
+			return {{-W, -W, W, W, Carpet}, {400, -W, W, -400, TileFloor}, {-W, 800, W, W, WarmCarpet}, northLanding, southLanding};
+		}
+		if (is(Region::Birch, 24))
+		{
+			return {{-W, -W, W, W, WarmCarpet}, northLanding, southLanding};
+		}
+		if (is(Region::Birch, 22)) // kitchen and bathroom lie side by side, the hall is everybody's
+		{
+			return {{-W, -W, W, W, Wood}, {250, -700, W, -200, TileFloor}, {0, -W, 250, 400, WarmCarpet}, northLanding, southLanding};
+		}
+		if (is(Region::Birch, 20)) // where Cedar tore the edge off, nothing is left on the slab
+		{
+			return {{-335, -W, W, W, Wood}, {330, -520, 850, -40, TileFloor}, {-335, 400, 400, W, Wood}, southLanding};
+		}
+		if (is(Region::Birch, 13)) // machines stand on concrete, the guard and the night shift do not
+		{
+			return {{-W, -400, -150, 400, TileFloor}, {-W, 400, 400, W, Carpet}, northLanding, southLanding};
+		}
+		if (k == 0)
+		{
+			return {{-W, -W, W, W, TileFloor}, {0, -W, W, -400, Concrete}}; // the post room is none of the guests' business
+		}
+		if (is(Region::Alder, 2))
+		{
+			return {{-W, -W, W, W, Concrete}}; // cars
+		}
+		return {};
+	}
+
+	/** Cuts overlapping parts into as few boxes as a simple search finds, so that no two faces lie in one plane. */
+	void Lay(const Frame& f, double low, double high, const std::vector<Covering>& parts)
+	{
+		std::vector<double> xs, ys;
+		for (const Covering& c : parts)
+		{
+			xs.insert(xs.end(), {c.X0, c.X1});
+			ys.insert(ys.end(), {c.Y0, c.Y1});
+		}
+		for (std::vector<double>* cuts : {&xs, &ys})
+		{
+			std::sort(cuts->begin(), cuts->end());
+			cuts->erase(std::unique(cuts->begin(), cuts->end(), [](double a, double b) { return b - a < 0.01; }), cuts->end());
+		}
+		if (xs.size() < 2 || ys.size() < 2)
+		{
+			return;
+		}
+		const size_t wide = xs.size() - 1, deep = ys.size() - 1;
+		std::vector<Surface> cells(wide * deep, Surface::Concrete);
+		const auto at = [&](size_t x, size_t y) -> Surface& { return cells[x * deep + y]; };
+		for (const Covering& c : parts)
+		{
+			for (size_t x = 0; x < wide; ++x)
+			{
+				for (size_t y = 0; y < deep; ++y)
+				{
+					const double mx = (xs[x] + xs[x + 1]) * 0.5, my = (ys[y] + ys[y + 1]) * 0.5;
+					if (mx > c.X0 && mx < c.X1 && my > c.Y0 && my < c.Y1)
+					{
+						at(x, y) = c.Kind;
+					}
+				}
+			}
+		}
+		for (;;)
+		{
+			// The largest rectangle of one kind that is left.
+			size_t from[2] = {}, to[2] = {};
+			double most = 0.0;
+			for (size_t x = 0; x < wide; ++x)
+			{
+				for (size_t y = 0; y < deep; ++y)
+				{
+					const Surface kind = at(x, y);
+					size_t end = deep;
+					for (size_t x2 = x; x2 < wide && kind != Surface::Concrete && at(x2, y) == kind; ++x2)
+					{
+						size_t y2 = y;
+						while (y2 < end && at(x2, y2) == kind)
+						{
+							++y2;
+						}
+						end = y2;
+						const double area = (xs[x2 + 1] - xs[x]) * (ys[end] - ys[y]);
+						if (area > most)
+						{
+							most = area;
+							from[0] = x, from[1] = y, to[0] = x2 + 1, to[1] = end;
+						}
+					}
+				}
+			}
+			if (most <= 0.0)
+			{
+				return;
+			}
+			Add(f, {xs[from[0]], ys[from[1]], low}, {xs[to[0]], ys[to[1]], high}, at(from[0], from[1]));
+			for (size_t x = from[0]; x < to[0]; ++x)
+			{
+				for (size_t y = from[1]; y < to[1]; ++y)
+				{
+					at(x, y) = Surface::Concrete;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Boards, carpets and tiles in the standing towers, and plaster under the slabs above. The bare slab stays where nobody lived
+	 * or worked: in stairwells, between machines and cars, and along everything that broke off. Everything here is flatter than
+	 * the rugs and papers that lie at 0.5 cm and more, so it never shows through them, and nobody feels a step.
+	 */
+	void LayFloors()
+	{
+		constexpr double Thick = 0.4;
+		constexpr int Levels = 32;
+		const auto cell = [](int k, int i, int j) { return static_cast<size_t>((k * Tiles + i) * Tiles + j); };
+		BlockIndex index;
+		index.Build(Blocks);
+		for (const Region where : {Region::Alder, Region::Birch})
+		{
+			const Frame& f = FrameOf(where);
+			const std::vector<Storey>& plan = Plans[static_cast<int>(where)];
+			const auto tileAt = [&](const Vec3& world, int& i, int& j, int& k)
+			{
+				const Vec3 p = f.ToLocal(world);
+				i = static_cast<int>(std::floor((p.x + HalfWidth) / Tile));
+				j = static_cast<int>(std::floor((p.y + HalfWidth) / Tile));
+				k = static_cast<int>(std::floor((p.z + SlabThickness) / StoreyHeight));
+				return i >= 0 && i < Tiles && j >= 0 && j < Tiles && k >= 0 && k < Levels;
+			};
+			std::vector<char> whole(cell(Levels, 0, 0), 0), kitchen = whole, burnt = whole;
+			int i = 0, j = 0, k = 0;
+			for (const Block& b : Blocks)
+			{
+				// Slabs of rubble fill holes and stay as they are.
+				if (b.When != Moment::Before && b.Material == Surface::Concrete && b.Box.Z.z > 0.999 && std::fabs(b.Half.x - Tile * 0.5) < 0.1 && std::fabs(b.Half.y - Tile * 0.5) < 0.1
+					&& std::fabs(b.Half.z - SlabThickness * 0.5) < 0.1 && tileAt(b.Box.Origin, i, j, k))
+				{
+					whole[cell(k, i, j)] = 1;
+				}
+			}
+			for (const PropPlace& p : Props)
+			{
+				if (p.Kind == PropKind::KitchenUnit && tileAt(p.At.Origin + Vec3{0, 0, 5}, i, j, k))
+				{
+					kitchen[cell(k, i, j)] = 1;
+				}
+			}
+			for (const Fire& fire : Fires)
+			{
+				if (tileAt(fire.Position + Vec3{0, 0, 5}, i, j, k))
+				{
+					burnt[cell(k, i, j)] = 1;
+				}
+			}
+			const auto isWhole = [&](int storey, int x, int y) { return x >= 0 && x < Tiles && y >= 0 && y < Tiles && whole[cell(storey, x, y)]; };
+			// Where a slab ends in the open, its covering is torn off a little earlier. Under a wall it may go on.
+			const auto keepOff = [&](std::vector<Covering>& parts, int storey, bool stairsToo)
+			{
+				for (int n = 0; n < Tiles * Tiles; ++n)
+				{
+					const int x = n / Tiles, y = n % Tiles;
+					const double x0 = TileStart(x), y0 = TileStart(y), x1 = x0 + Tile, y1 = y0 + Tile;
+					if (!isWhole(storey, x, y))
+					{
+						parts.push_back({x0, y0, x1, y1, Surface::Concrete});
+						continue;
+					}
+					for (int side = 0; side < 4; ++side)
+					{
+						const int di = side == West ? -1 : side == East ? 1 : 0, dj = side == North ? -1 : side == South ? 1 : 0;
+						if (isWhole(storey, x + di, y + dj))
+						{
+							continue;
+						}
+						const Vec3 centre{(x0 + x1) * 0.5, (y0 + y1) * 0.5, storey * StoreyHeight};
+						double off = Luck(centre, side + 20) < 0.5 ? 22.0 : 48.0;
+						if (IsStair(x + di, y + dj))
+						{
+							off = stairsToo ? 8.0 : 0.0;
+						}
+						else if (IsOuter(static_cast<Side>(side), x, y))
+						{
+							int walled = 0;
+							for (const double along : {-120.0, 0.0, 120.0})
+							{
+								const Vec3 p = f.ToWorld(centre + Vec3{di * 188.0 + dj * along, dj * 188.0 + di * along, 0});
+								walled += index.SegmentBlocked(p.x, p.y, p.z + 6, p.z + 60) ? 1 : 0;
+							}
+							off = walled == 3 ? 12.0 : off;
+						}
+						if (off > 0.0)
+						{
+							parts.push_back({di > 0 ? x1 - off : x0, dj > 0 ? y1 - off : y0, di < 0 ? x0 + off : x1, dj < 0 ? y0 + off : y1, Surface::Concrete});
+						}
+					}
+				}
+			};
+			for (int storey = 0; storey < static_cast<int>(plan.size()); ++storey)
+			{
+				const Storey& s = plan[static_cast<size_t>(storey)];
+				const Frame g = FloorOf(where, storey);
+				const bool ruin = where == Region::Birch && storey >= 15 && storey <= 19;
+				std::vector<Covering> parts = CoveringsOf(where, storey), above;
+				const bool byHand = !parts.empty();
+				// Whoever rented a storey chose one floor for all its rooms; homes have boards.
+				const double taste = Luck({0, 0, storey * StoreyHeight}, static_cast<int>(where) + 30);
+				const Surface common = taste < 0.35 ? Surface::Carpet : taste < 0.65 ? Surface::WarmCarpet : taste < 0.8 ? Surface::TileFloor : Surface::Wood;
+				const bool plastered = where == Region::Birch && (storey == 20 || storey == 22);
+				const bool hung = where == Region::Birch ? storey == 29 || storey == 26 || storey == 24 : storey == 0;
+				for (int n = 0; n < Tiles * Tiles; ++n)
+				{
+					const int x = n / Tiles, y = n % Tiles;
+					const double x0 = TileStart(x), y0 = TileStart(y), x1 = x0 + Tile, y1 = y0 + Tile;
+					const bool home = !byHand && s.Home[x][y];
+					if (home || plastered || hung)
+					{
+						above.push_back({x0, y0, x1, y1, Surface::Drywall});
+					}
+					if (byHand)
+					{
+						continue;
+					}
+					const auto gone = [&](int x2, int y2) { return x2 >= 0 && x2 < Tiles && y2 >= 0 && y2 < Tiles && !IsStair(x2, y2) && !isWhole(storey, x2, y2); };
+					const bool torn = gone(x - 1, y) || gone(x + 1, y) || gone(x, y - 1) || gone(x, y + 1);
+					const bool bare = !home && (burnt[cell(storey, x, y)] || Luck({x0, y0, storey * StoreyHeight}, 40) < (ruin ? 0.55 : torn ? 0.3 : 0.0));
+					parts.push_back({x0, y0, x1, y1, bare ? Surface::Concrete : home ? Surface::Wood : common});
+					if (home && kitchen[cell(storey, x, y)])
+					{
+						// Tiles in front of the units, which stand at the first outer wall EmitHome finds.
+						constexpr double Deep = 200.0;
+						parts.push_back(x == 0 ? Covering{x0, y0, x0 + Deep, y1, Surface::TileFloor} : x == Tiles - 1 ? Covering{x1 - Deep, y0, x1, y1, Surface::TileFloor}
+							: y == 0 ? Covering{x0, y0, x1, y0 + Deep, Surface::TileFloor} : Covering{x0, y1 - Deep, x1, y1, Surface::TileFloor});
+					}
+				}
+				keepOff(parts, storey, true);
+				Lay(g, 0.0, Thick, parts);
+				// Plaster hides the slab above. It ends above the lamps, whose tops are 1 cm below the slab, and between the rails of a hung ceiling.
+				keepOff(above, storey + 1, false);
+				Lay(g, StoreyHeight - SlabThickness - Thick, StoreyHeight - SlabThickness, above);
 			}
 		}
 	}
@@ -1329,7 +1602,7 @@ private:
 		constexpr double NorthFace = -310, SouthFace = -90;
 		const auto north = [&](double x) { return OnWall(g, {x, NorthFace, 0}, {0, 1, 0}); };
 		const auto south = [&](double x) { return OnWall(g, {x, SouthFace, 0}, {0, -1, 0}); };
-		Add(g, {-1175, -264, 0}, {870, -136, 0.8}, Surface::Fabric); // the runner
+		Add(g, {-1175, -264, 0}, {870, -136, 0.8}, Surface::WarmCarpet); // the runner
 		Add(g, {-1175, NorthFace, 0}, {135, NorthFace + 2, 11}, Surface::Wood);
 		Add(g, {275, NorthFace, 0}, {870, NorthFace + 2, 11}, Surface::Wood);
 		Add(g, {-1175, SouthFace - 2, 0}, {488, SouthFace, 11}, Surface::Wood);
@@ -1382,7 +1655,7 @@ private:
 	/** An office, turned over by somebody in a hurry. Low drawers, tall cupboards and a tipped desk give cover. */
 	void FurnishNextRoom(const Frame& g)
 	{
-		Add(g, {30, -1150, 0}, {870, -322, 0.6}, Surface::DarkConcrete); // carpet
+		Add(g, {30, -1150, 0}, {870, -322, 0.6}, Surface::Carpet);
 		Add(g, {30, -324, 0.6}, {140, -322, 11}, Surface::Wood);
 		Add(g, {270, -324, 0.6}, {870, -322, 11}, Surface::Wood);
 		AddDoorLeaf(Place(g, {137, -328, 0}, -Pi * 0.5 - 0.12), 122);
@@ -3698,8 +3971,8 @@ private:
 			{-540, -985}, {-600, -700}, {-650, -480}, {-650, -290}, {220, 260}, {-90, 240}, {-90, 0}, {-90, -260}, {220, -270}, {-400, -270}, {-400, 260}, {-730, 270}, {-730, 0}, {800, 700}, {800, 960}, {480, 895},
 			{110, 895}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1060, 600}, {-1080, -100}, {-1000, 400}});
 
-		Add(g, {-1170, -392, 0}, {1170, 392, 0.6}, Surface::DarkConcrete); // carpet
-		Add(g, {-1170, 808, 0}, {1170, 1170, 0.6}, Surface::Drywall);
+		Add(g, {-1170, -392, 0}, {1170, 392, 0.6}, Surface::Carpet);
+		Add(g, {-1170, 808, 0}, {1170, 1170, 0.6}, Surface::WarmCarpet);
 		AddDeskGroup(Place(g, {800, 0, 0}), 0b1110);
 		AddDeskGroup(Place(g, {220, 0, 0}), 0b1001);
 		AddDeskGroup(Place(g, {-400, 0, 0}), 0b0111);
@@ -3814,7 +4087,7 @@ private:
 		AddFire(g.ToWorld({1060, 215, 0}), 45);
 
 		// The corridor: numbers, a lamp at every other door, trays, the trolley of whoever was cleaning.
-		Add(g, {-1160, -340, 0}, {1000, -250, 0.8}, Surface::Fabric);
+		Add(g, {-1160, -340, 0}, {1000, -250, 0.8}, Surface::Carpet);
 		int number = 1;
 		for (const double x : {150.0, 480.0, 960.0})
 		{
@@ -3853,9 +4126,9 @@ private:
 		painting({60, 394, 165}, {0, -1, 0}, Surface::Drywall, Surface::Fabric);
 		painting({894, 40, 165}, {-1, 0, 0}, Surface::White, Surface::Glass);
 		painting({-900, -794, 160}, {0, 1, 0}, Surface::Drywall, Surface::Wood);
-		Add(g, {-1160, 70, 0}, {-410, 390, 0.6}, Surface::DarkConcrete);
-		Add(g, {-390, 70, 0}, {390, 390, 0.6}, Surface::DarkConcrete);
-		Add(g, {410, -180, 0}, {890, 390, 0.6}, Surface::DarkConcrete);
+		Add(g, {-1160, 70, 0}, {-410, 390, 0.6}, Surface::WarmCarpet);
+		Add(g, {-390, 70, 0}, {390, 390, 0.6}, Surface::WarmCarpet);
+		Add(g, {410, -180, 0}, {890, 390, 0.6}, Surface::WarmCarpet);
 
 		// Three rooms. In the first the suitcase is packed, in the second somebody was asleep, the third was just being made.
 		AddBed(Place(g, {-1000, 394, 0}, Pi), 88, false);
@@ -4021,7 +4294,7 @@ private:
 			Add(Sloped(g, {x, 370, 78}, Pi * 0.5, 0.2), {-1, -11, 0}, {1, 11, 28}, Surface::White);
 		}
 		AddCeilingLamp(g, -300, 0, false, Surface::WarmLight);
-		Add(g, {-460, -60, 0}, {-120, 200, 1}, Surface::Fabric);
+		Add(g, {-460, -60, 0}, {-120, 200, 1}, Surface::Carpet);
 
 		// The bedroom, with a tent of blankets in it. The gun was on top of the wardrobe.
 		AddBed(Place(g, {-1168, 660, 0}, -Pi * 0.5), 88, true);
@@ -4066,9 +4339,9 @@ private:
 		}
 		AddFire(g.ToWorld({-340, -200, 0}), 35);
 
-		Add(g, {-330, -390, 0}, {324, 394, 0.6}, Surface::DarkConcrete); // carpet, but not in the kitchen
-		Add(g, {856, -740, 0}, {1170, 394, 0.6}, Surface::DarkConcrete);
-		Add(g, {330, -34, 0}, {850, 394, 0.6}, Surface::DarkConcrete);
+		Add(g, {-330, -390, 0}, {324, 394, 0.6}, Surface::Wood); // boards, but not in the kitchen
+		Add(g, {856, -740, 0}, {1170, 394, 0.6}, Surface::Wood);
+		Add(g, {330, -34, 0}, {850, 394, 0.6}, Surface::Wood);
 		static constexpr double Tables[][3] = {{120, -150, 0}, {-120, -140, 1}, {-90, 200, 0}, {140, 200, 0}, {420, 200, 0}, {1080, 200, 1}, {1085, -90, 0}, {1085, -400, 0}, {120, -640, 0}, {440, -700, 1}, {1090, -700, 0}};
 		for (const auto& t : Tables)
 		{

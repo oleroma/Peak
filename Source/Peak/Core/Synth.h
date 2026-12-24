@@ -24,6 +24,8 @@ inline StepGround GroundOf(Surface s)
 {
 	switch (s)
 	{
+	case Surface::Carpet:
+	case Surface::WarmCarpet:
 	case Surface::Fabric: return StepGround::Carpet;
 	case Surface::Wood: return StepGround::Wood;
 	case Surface::Steel: return StepGround::Metal;
@@ -48,6 +50,8 @@ inline ImpactKind ImpactOf(Surface s)
 	case Surface::White: return ImpactKind::Glass;
 	case Surface::Steel: return ImpactKind::Metal;
 	case Surface::Wood: return ImpactKind::Wood;
+	case Surface::Carpet:
+	case Surface::WarmCarpet:
 	case Surface::Fabric: return ImpactKind::Cloth;
 	default: return ImpactKind::Stone;
 	}
