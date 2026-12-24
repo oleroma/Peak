@@ -1,5 +1,6 @@
 #include "PeakBot.h"
 
+#include "Algo/MinElement.h"
 #include "CollisionQueryParams.h"
 #include "Core/Exposure.h"
 #include "Engine/HitResult.h"
@@ -243,19 +244,42 @@ FVector APeakBot::PartLocation(const APeakCharacter& Body, EPart Part)
 	return Feet + FVector(0.0, 0.0, (Part == EPart::Hip ? 92.0 : 45.0) * Tall);
 }
 
-double APeakBot::VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips, double Phase)
+FVector APeakBot::MarkOn(const APeakCharacter& Body, EPart Part) const
+{
+	return Part == EPart::Glimpse ? Body.BodyFrame().TransformPosition(Glimpse) : PartLocation(Body, Part);
+}
+
+double APeakBot::VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips, double Phase, FVector* OutMiddle)
 {
 	const UWorld* World = Me.GetWorld();
 	const FVector Eye = Me.EyeLocation();
 	const FTransform Frame = Other.BodyFrame();
 	const PeakCore::HeldGun Gun = Other.GunInBody();
-	return PeakCore::ExposedOutline(PeakCore::BodyZones(Other.BodyPosture()), Peak::ToCore(Frame.InverseTransformPosition(Eye)), [&](const PeakCore::Vec3& Point)
+	TArray<FVector, TInlineAllocator<64>> Free;
+	const double Shows = PeakCore::ExposedOutline(PeakCore::BodyZones(Other.BodyPosture()), Peak::ToCore(Frame.InverseTransformPosition(Eye)), [&](const PeakCore::Vec3& Point)
 	{
-		return ClearLine(World, Eye, Frame.TransformPosition(Peak::ToUnreal(Point)), &Me, &Other);
+		const FVector Local = Peak::ToUnreal(Point);
+		const bool bFree = ClearLine(World, Eye, Frame.TransformPosition(Local), &Me, &Other);
+		if (bFree && OutMiddle)
+		{
+			Free.Add(Local);
+		}
+		return bFree;
 	}, Other.IsArmed() ? &Gun : nullptr, Strips, Phase);
+	if (Free.Num() > 0)
+	{
+		// A point that was seen, not the mean itself: that may lie behind the wall.
+		FVector Mean = FVector::ZeroVector;
+		for (const FVector& Point : Free)
+		{
+			Mean += Point / Free.Num();
+		}
+		*OutMiddle = *Algo::MinElementBy(Free, [&](const FVector& Point) { return FVector::DistSquared(Point, Mean); });
+	}
+	return Shows;
 }
 
-APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, double& OutShare, EPart& OutPart) const
+APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, double& OutShare, EPart& OutPart, FVector& OutGlimpse) const
 {
 	const FVector Eye = Me.EyeLocation();
 	const FVector Forward = Me.ViewRotation().Vector();
@@ -287,14 +311,16 @@ APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mo
 				First = Part;
 			}
 		}
-		const double Shows = VisibleShare(Me, *Other, NoticeStrips / 2, bOddLook ? 0.75 : 0.25);
+		FVector Middle = FVector::ZeroVector;
+		const double Shows = VisibleShare(Me, *Other, NoticeStrips / 2, bOddLook ? 0.75 : 0.25, First == EPart::Count ? &Middle : nullptr);
 		View.Exposed = PeakCore::Noticeable(Shows);
 		const double Rate = PeakCore::NoticeRate(View, Mood) * ClearnessOf(Me, *Other);
 		if (Rate > OutRate)
 		{
 			OutRate = Rate;
 			OutShare = Shows;
-			OutPart = First == EPart::Count ? EPart::Hands : First; // an elbow or the gun
+			OutPart = First;
+			OutGlimpse = Middle;
 			Best = Other;
 		}
 	}
@@ -453,7 +479,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	double Rate = 0.0, Shows = 0.0;
 	bOddLook = !bOddLook;
 	EPart Part = EPart::Chest;
-	APeakCharacter* Seen = Look(Me, Mode, Rate, Shows, Part);
+	APeakCharacter* Seen = Look(Me, Mode, Rate, Shows, Part, Glimpse);
 	if (Seen)
 	{
 		const bool bNewFace = Watched.Get() != Seen;
@@ -469,7 +495,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 			Backlit = FindBacklight(Me, *Seen);
 		}
 		SightClear = ClearnessOf(Me, *Seen);
-		Edge = PartLocation(*Seen, Part);
+		Edge = MarkOn(*Seen, Part);
 		const double Hidden = Now - InViewTime;
 		// Longer than one look apart, or somebody who never left would come out again and again.
 		const bool bComesOut = bNewFace || (Hidden > PeakCore::CrewTuning::HiddenLeast && Hidden > Elapsed + 0.01);
@@ -479,7 +505,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		if (bAppears)
 		{
 			// Decided the moment they appear: everything after that counts as news.
-			const FRotator Off = (PartLocation(*Seen, Part) - Me.EyeLocation()).Rotation() - GetControlRotation();
+			const FRotator Off = (MarkOn(*Seen, Part) - Me.EyeLocation()).Rotation() - GetControlRotation();
 			const double OffAim = FVector2D(FRotator::NormalizeAxis(Off.Yaw), FRotator::NormalizeAxis(Off.Pitch)).Size();
 			bExpected = Enemy.Get() == Seen && !bGunDown && PeakCore::IsExpected(Mood, Now - KnownTime, OffAim);
 			DangerLimit = PeakCore::DangerNeeded(FMath::FRand());
@@ -516,7 +542,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		bVisible = true;
 		bGunDown = false;
 		TrackTime = bWaiting ? FMath::Max(Danger - DangerLimit, 0.0) : TrackTime;
-		const FVector Mark = PartLocation(*Seen, Part), Muzzle = Me.MuzzleLocation();
+		const FVector Mark = MarkOn(*Seen, Part), Muzzle = Me.MuzzleLocation();
 		const bool bWasBlocked = bMuzzleBlocked;
 		// The barrel itself may be past the edge of a wall. The eye sees round it, the bullet does not.
 		const FVector Eye = Me.EyeLocation();
@@ -672,7 +698,7 @@ void APeakBot::Listen(const APeakCharacter& Me, APeakCharacter& Other)
 
 void APeakBot::Suspect(APeakCharacter& Other, double Doubt)
 {
-	Learn(Other, PartLocation(Other, bVisible ? Shown : EPart::Chest), PeakBotDetail::FeetOf(Other), Doubt);
+	Learn(Other, MarkOn(Other, bVisible ? Shown : EPart::Chest), PeakBotDetail::FeetOf(Other), Doubt);
 }
 
 void APeakBot::Learn(APeakCharacter& Other, const FVector& Place, const FVector& Feet, double Doubt)
@@ -1743,7 +1769,7 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 	const bool bTrack = bVisible && Enemy.IsValid();
 	if (bTrack)
 	{
-		FVector Point = PartLocation(*Enemy, Shown);
+		FVector Point = MarkOn(*Enemy, Shown);
 		const double Range = FVector::Dist(Eye, Point);
 		Point += Enemy->GetVelocity() * (Range / 100.0 / Me.Weapon().Spec().Round.MuzzleVelocity);
 		// The barrel sits below the eye. Up close it has to be held higher, or every shot meant for the chest lands in the belly.
