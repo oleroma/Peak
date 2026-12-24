@@ -21,6 +21,20 @@ enum SideBone
 };
 inline constexpr int Count = FirstSide + 2 * PerSide;
 constexpr int Of(SideBone bone, int side) { return FirstSide + side * PerSide + bone; }
+constexpr bool OfArm(int bone) { return bone >= FirstSide && (bone - FirstSide) % PerSide <= Pinky3; }
+
+/** As the bones are called in the files. */
+inline const char* Name(int bone)
+{
+#define PEAK_SIDE_BONES(side) \
+	side "UpperArm", side "UpperArmTwist", side "Elbow", side "Forearm", side "ForearmTwist", side "Hand", \
+	side "Thumb1", side "Thumb2", side "Thumb3", side "Index1", side "Index2", side "Index3", side "Middle1", side "Middle2", side "Middle3", \
+	side "Ring1", side "Ring2", side "Ring3", side "Pinky1", side "Pinky2", side "Pinky3", side "Thigh", side "Knee", side "Shin", side "Foot"
+	static const char* const Names[] = {"Root", "Hips", "Torso", "Neck", "Head", PEAK_SIDE_BONES("Left"), PEAK_SIDE_BONES("Right")};
+#undef PEAK_SIDE_BONES
+	static_assert(sizeof(Names) / sizeof(Names[0]) == Count);
+	return Names[bone];
+}
 }
 
 /** Degrees. Bend closes the finger towards the palm, Spread moves it towards the thumb. */

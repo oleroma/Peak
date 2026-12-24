@@ -14,15 +14,15 @@ SHAPES = ("Relaxed", "RifleGrip", "PistolGrip", "Cradle", "PistolSupport")
 WEAPONS = ("M4A1", "AKM", "MP5A3", "Glock17", "M870")
 
 
-def number(v):
-    text = f"{v:.4f}".rstrip("0").rstrip(".")
+def number(v, digits=4):
+    text = f"{v:.{digits}f}".rstrip("0").rstrip(".")
     return "0" if text in ("-0", "") else text
 
 
 def frame_text(m):
     """A matrix of the work frame as a ShapeFrame of the game."""
     m = flip(m)
-    return "{" + ", ".join("{" + ", ".join(number(v) for v in m[:3, c]) + "}" for c in (3, 0, 1, 2)) + "}"
+    return "{" + ", ".join("{" + ", ".join(number(v, 4 if c == 3 else 8) for v in m[:3, c]) + "}" for c in (3, 0, 1, 2)) + "}"
 
 
 def write_data(bind, hands, path=CORE / "PersonData.h"):
@@ -51,7 +51,8 @@ class Rig:
         subprocess.run(["g++", "-std=c++20", "-O2", "-shared", "-fPIC", "-I", str(CORE), str(pathlib.Path(__file__).with_name("rig.cpp")), "-o", str(out)], check=True)
         self.lib = ctypes.CDLL(str(out))
         self.lib.peak_pose.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_void_p, ctypes.c_void_p]
-        assert self.lib.peak_bones() == len(BONES)
+        self.lib.peak_bone_name.restype = ctypes.c_char_p
+        assert [self.lib.peak_bone_name(i).decode() for i in range(self.lib.peak_bones())] == BONES
 
     @staticmethod
     def numbers(lean=0, crouch=0, down=0, fall=0, room=1, pitch=0, phase=0, stride=0, aim=1, view=0):

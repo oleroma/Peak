@@ -95,7 +95,7 @@ class Body:
                 reading = True
             elif reading and (word[0].lstrip("-").isdigit()) and len(word) in (1, 6, 9):
                 rows.append([float(a) for a in word] if len(word) > 1 else [float(word[0])] * 3 + [1, 0, 0, 0, 0, 0])
-            elif reading:
+            elif reading and rows:
                 reading = False
         rows = np.array([row + [0.0] * (9 - len(row)) for row in rows])
         near, share, offset = rows[:, :3].astype(int), rows[:, 3:6], rows[:, 6:9]

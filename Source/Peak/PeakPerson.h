@@ -1,0 +1,36 @@
+#pragma once
+
+#include "Components/PoseableMeshComponent.h"
+#include "Core/PersonRig.h"
+#include "CoreMinimal.h"
+#include "PeakPerson.generated.h"
+
+class UStaticMeshComponent;
+
+/** A real, skinned person. It has no animation of its own: every bone goes where PosePerson puts it, which follows the same
+	placements as the generated pieces, so what is drawn stays what can be hit. */
+UCLASS()
+class UPeakPerson : public UPoseableMeshComponent
+{
+	GENERATED_BODY()
+
+public:
+	/** Puts the imported person on a character in place of its generated pieces. Null, and nothing changes, when there is none. */
+	static UPeakPerson* Wear(AActor& Owner, PeakCore::Attire Outfit, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces);
+
+	/** Frame is the body's in the world. Without arms the player does not see their own empty hands. */
+	void Follow(const FTransform& Frame, const PeakCore::BodyPlacements& Places, const PeakCore::GunHold& Hold, bool bArms);
+
+private:
+	bool FindBones();
+
+	struct FBone
+	{
+		int32 Parent = INDEX_NONE;
+		int32 Ours = INDEX_NONE;            // in PeakCore::PersonBones, or none for what an importer adds
+		FTransform Local;                   // in the reference pose, for bones that are not ours
+		FMatrix FromBind = FMatrix::Identity; // the reference pose seen from our bind pose
+	};
+	TArray<FBone> Bones; // in the order of the mesh
+	TArray<FTransform> Placed;
+};

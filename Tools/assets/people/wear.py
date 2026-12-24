@@ -294,7 +294,7 @@ def finish(human, light, now, name, most=3.0):
     return add_lips(part, way)
 
 
-def snug(points, zones, legs=.35, trunk=.35, room=1.4):
+def snug(points, zones, legs=.35, trunk=.35, room=1.4, arms=0.0):
     """Clothes stay close to what can be hit: what stands further off than room is pulled in to a share of that. Legs all
     around, the trunk to the sides and less to the front and back, where a shot that seems to hit a pouch hits what is behind."""
     p = points.copy()
@@ -323,4 +323,5 @@ def snug(points, zones, legs=.35, trunk=.35, room=1.4):
     deep = np.interp(p[:, 2], height, [10, 11, 12, 11.6, 11.5, 11.7, 12, 11, 10, 9]) + 2
     x = np.abs(p[:, 0])
     p[:, 0] -= np.sign(p[:, 0]) * np.maximum(x - deep, 0) * .4 * high
-    return p
+    # Arms hang free here and are somewhere else in the game.
+    return points + (p - points) * (1 - np.clip(np.asarray(arms, float) * 1.5, 0, 1)).reshape(-1, 1)

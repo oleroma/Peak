@@ -1,4 +1,5 @@
-"""Renders the finished people in the poses of the game: python pictures.py OUT [names]. Reads what build_people.py wrote."""
+"""Renders the finished people in the poses of the game: python pictures.py OUT WEAPONS [names of pictures]. WEAPONS is the Assets
+folder that has the guns. Reads what build_people.py wrote."""
 import json
 import math
 import pathlib
@@ -216,3 +217,129 @@ def studio():
     area((260, 220, 330), (0, 0, 110), 160, 95, (1, .95, .88))
     area((150, -320, 230), (0, 0, 110), 200, 45, (.8, .9, 1))
     area((-300, 60, 290), (0, 0, 120), 120, 70)
+
+
+def capsules(zones, move=np.eye(4)):
+    """What a bullet can hit, as glass."""
+    m = bpy.data.materials.new("glass")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = b.inputs["Emission Color"].default_value = (1, .25, .05, 1)
+    b.inputs["Emission Strength"].default_value, b.inputs["Alpha"].default_value = .5, .16
+    for z in zones:
+        a, e, r = z[:3], z[3:6], z[6]
+        axis = (e - a) / np.linalg.norm(e - a)
+        x = np.cross(axis, [1, 0, 0] if abs(axis[0]) < .9 else [0, 1, 0])
+        x /= np.linalg.norm(x)
+        y, angle, rings = np.cross(axis, x), np.linspace(0, 2 * np.pi, 33)[:-1], []
+        for t in np.linspace(-np.pi / 2, 0, 9):
+            rings.append(a + axis * np.sin(t) * r + np.cos(t) * r * (np.cos(angle)[:, None] * x + np.sin(angle)[:, None] * y))
+        for t in np.linspace(0, np.pi / 2, 9):
+            rings.append(e + axis * np.sin(t) * r + np.cos(t) * r * (np.cos(angle)[:, None] * x + np.sin(angle)[:, None] * y))
+        n, p = 32, np.concatenate(rings)
+        quads = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(len(rings) - 1) for j in range(n)]
+        mesh = bpy.data.meshes.new("capsule")
+        mesh.from_pydata(((p @ move[:3, :3].T + move[:3, 3]) / 100).tolist(), [], quads)
+        mesh.shade_smooth()
+        mesh.materials.append(m)
+        ob = bpy.data.objects.new("capsule", mesh)
+        ob.visible_shadow = False
+        bpy.context.scene.collection.objects.link(ob)
+
+
+def corridor():
+    """Two metres and a half wide, a lamp every six metres, most of them off."""
+    scene(48, (.02, .025, .035), .35)
+    box((-300, -125, -10), (2600, 125, 0), (.10, .095, .09), .45)
+    box((-300, -145, 0), (2600, -125, 260), (.34, .33, .31))
+    box((-300, 125, 0), (2600, 145, 260), (.34, .33, .31))
+    box((-300, -145, 260), (2600, 145, 270), (.4, .4, .4))
+    box((2300, -125, 0), (2320, 125, 260), (.22, .20, .18))
+    for x, power in ((350, 9), (1330, 13), (2050, 16)):
+        area((x, 0, 257), (x + 1, 0, 0), 60, power, (1, .86, .68))
+    for x in (800, 1700):
+        box((x, -127, 0), (x + 90, -122, 205), (.12, .075, .045), .5)
+
+
+def turned(degrees, x=0, y=0):
+    a = np.radians(degrees)
+    m = np.eye(4)
+    m[:2, :2] = [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
+    m[:2, 3] = x, y
+    return m
+
+
+def main():
+    out, weapons, only = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3:]
+    out.mkdir(parents=True, exist_ok=True)
+    r = rig.Rig()
+    stance = dict(stride=.55, phase=1.4)  # one foot in front
+
+    def armed(who, weapon_name="M4A1", move=np.eye(4), **pose):
+        now, at = r.pose(weapon=weapon_name, **pose)
+        person(Model(who), now, move)
+        gun(weapon_name, at, weapons, move)
+
+    def standing(who, move):
+        # Hands empty, as the game holds them up.
+        now, _ = r.pose(aim=0, firmness=0)
+        person(Model(who), now, move)
+
+    def guard(at, to, lens, **pose):
+        def make(path):
+            studio()
+            armed("Crew", **pose)
+            shoot(path, at, to, lens=lens, size=(960, 1080))
+        return make
+
+    def eyes(weapon_name, fov=90, **pose):
+        def make(path):
+            corridor()
+            area((60, 150, 230), (60, 0, 130), 80, 14, (1, .9, .78))
+            armed("PlayerArms", weapon_name, **pose)
+            lean = np.radians(pose.get("lean", 0))
+            shoot(path, (8, 0, 165), (108, 0, 165), fov=fov, size=(1920, 1080))
+        return make
+
+    def hit(at, to, lens, **pose):
+        def make(path):
+            studio()
+            armed("Crew", **pose)
+            capsules(r.zones(**pose))
+            shoot(path, at, to, lens=lens, size=(960, 1080))
+        return make
+
+    def far(fov, size):
+        def make(path):
+            corridor()
+            armed("Crew", move=turned(180, 1500, 10), **stance)
+            shoot(path, (0, 0, 165), (1500, 5, 120 if fov < 40 else 150), fov=fov, size=size)
+        return make
+
+    def guests(path):
+        studio()
+        standing("GuestMan", turned(-8, 0, 45))
+        standing("GuestWoman", turned(10, 0, -55))
+        shoot(path, (420, 0, 140), (0, -5, 95), lens=52, size=(1280, 1080))
+
+    def faces(path):
+        studio()
+        standing("GuestMan", turned(-8, 0, 32))
+        standing("GuestWoman", turned(10, 0, -32))
+        shoot(path, (170, 0, 166), (0, 0, 158), lens=52)
+
+    todo = {
+        "guard_front": guard((400, 40, 125), (0, 0, 92), 60, **stance), "guard_side": guard((30, -400, 125), (25, 0, 92), 60, **stance),
+        "guard_back": guard((-330, 230, 140), (0, 0, 92), 60, aim=0), "guard_stance": guard((300, 200, 150), (10, 0, 98), 60, **stance),
+        "guard_close": guard((120, 45, 160), (4, 0, 150), 60, **stance), "guard_low_ready": guard((330, -170, 130), (0, 0, 92), 60, aim=0),
+        "guard_corridor_15m": far(75, (1920, 1080)), "guard_corridor_15m_zoomed": far(13, (1280, 720)),
+        "hands_m4_hip": eyes("M4A1", aim=0, view=1), "hands_m4_aimed": eyes("M4A1", 65, aim=1, view=0), "hands_pistol": eyes("Glock17", 65, aim=.75), "hands_shotgun": eyes("M870", aim=0),
+        "capsules_lean_32": hit((420, 0, 110), (0, 0, 88), 58, lean=32), "capsules_lean_16": hit((420, 0, 110), (0, 0, 88), 58, lean=16), "capsules_upright": hit((420, 0, 110), (0, 0, 88), 58),
+        "capsules_crouched": hit((300, 260, 110), (0, 0, 65), 55, crouch=1), "capsules_side": hit((0, -420, 110), (15, 0, 88), 58), "guests": guests, "guests_close": faces}
+    for name, make in todo.items():
+        if not only or name in only:
+            make(out / f"{name}.png")
+
+
+if __name__ == "__main__":
+    main()

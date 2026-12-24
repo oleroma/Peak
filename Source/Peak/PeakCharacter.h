@@ -107,6 +107,7 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY() TObjectPtr<USceneComponent> WeaponRoot;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyModels;  // in the order of PeakCore::BodyPiece, empty when boxes are drawn
+	UPROPERTY() TObjectPtr<class UPeakPerson> Person;                 // the real model, drawn instead of BodyModels when it was imported
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> WeaponShape;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyFinishes; // in the order of PeakCore::BodySlot
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;

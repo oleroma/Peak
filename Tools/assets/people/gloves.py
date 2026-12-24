@@ -216,6 +216,6 @@ def neck(part):
     def way(p):
         middle = np.array([-1.6, 0])
         reach = p[:2] - middle
-        inside = middle + reach * min(1, 6.2 / np.linalg.norm(reach))
+        inside = middle + reach * min(1, 5.3 / np.linalg.norm(reach))
         return np.array([*(inside - p[:2]), 145.5 - p[2]]) if p[2] < 168 else np.array([0, 0, .1])
     return wear.add_lips(part, way, .1, 1.0)

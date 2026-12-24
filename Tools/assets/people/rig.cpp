@@ -22,6 +22,7 @@ void Write(const ShapeFrame& f, double stretch, double* m)
 extern "C"
 {
 int peak_bones() { return PersonBones::Count; }
+const char* peak_bone_name(int bone) { return PersonBones::Name(bone); }
 
 /** pose: lean, crouch, down, fall, leg room, aim pitch, stride phase, stride amount. gun: a matrix, for example from peak_gun. */
 void peak_pose(const double* pose, const double* gun, int weapon, double firmness, double* bones, double* gunPlace)

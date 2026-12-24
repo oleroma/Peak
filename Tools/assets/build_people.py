@@ -4,7 +4,7 @@
     python Tools/assets/build_people.py --sources DIR [--work DIR] [--only Crew PlayerArms GuestMan GuestWoman] [--fresh]
 
 Everything is made in the bind pose of Core/PersonRig.h, which this script also writes (Core/PersonData.h, with the finger
-poses it finds by laying the hand around the real guns), together with a sample of the skin for Tests/PersonTests.cpp.
+poses that --grips finds by laying the hand around the grips of the real guns), together with a sample of the skin for Tests/PersonTests.cpp.
 What DIR has to contain is listed in SOURCES below, with the pages and commits it came from. Cloth takes some minutes, so
 its result is kept in --work until --fresh.
 """
@@ -53,6 +53,9 @@ SOURCES = {
     "fabric": ("fab", "Fabric002, Fabric005, Leather026", "ambientCG (Lennart Demes)", "CC0-1.0", "https://ambientcg.com/", GIT + "zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745"),
 }
 MAN = {"macrodetails/caucasian-male-young": 1, "macrodetails/universal-male-young-averagemuscle-averageweight": .45, "macrodetails/universal-male-young-maxmuscle-averageweight": .55}
+MAN_GUEST = {"macrodetails/caucasian-male-young": 1, "macrodetails/universal-male-young-averagemuscle-averageweight": 1}
+WOMAN = {"macrodetails/caucasian-female-young": 1, "macrodetails/universal-female-young-averagemuscle-averageweight": 1}
+HEAD, HANDS = (.632, .132, 1.0, .838), (.355, .003, .771, .205)  # where MakeHuman has them in its skin
 FORM = 95  # of a .jpg
 
 
@@ -104,11 +107,6 @@ def crop_object(ob, box):
     layer.data.foreach_set("uv", uv.astype(np.float32).ravel())
 
 
-def cut_picture(image, box):
-    h, w = image.shape[:2]
-    return image[int(round((1 - box[3]) * h)):int(round((1 - box[1]) * h)), int(round(box[0] * w)):int(round(box[2] * w))]
-
-
 def resize(image, size):
     from PIL import Image
     if (image.shape[1], image.shape[0]) == tuple(size):
@@ -156,17 +154,17 @@ class Material:
         return *(np.concatenate(a) for a in out), np.concatenate(tris)
 
 
-def gentle(normal, most=1.0):
+def gentle(normal, most=1.0, gain=1.0):
     """Baked slopes, none of them steeper than most (1 is 45 degrees)."""
     n = c.unpack(normal)
-    slope = np.linalg.norm(n[..., :2], axis=-1, keepdims=True) / np.maximum(n[..., 2:], .02)
+    slope = gain * np.linalg.norm(n[..., :2], axis=-1, keepdims=True) / np.maximum(n[..., 2:], .02)
     n = np.concatenate([n[..., :2] / np.maximum(np.linalg.norm(n[..., :2], axis=-1, keepdims=True), 1e-6) * np.minimum(slope, most), np.ones_like(slope)], -1)
     return (n / np.linalg.norm(n, axis=-1, keepdims=True)).astype(np.float32)
 
 
 class Build:
-    def __init__(self, sources, work, guns, fresh):
-        self.sources, self.work, self.guns, self.fresh = sources, work, guns, fresh
+    def __init__(self, sources, work, fresh):
+        self.sources, self.work, self.fresh = sources, work, fresh
         self.rig = None
         work.mkdir(parents=True, exist_ok=True)
 
@@ -202,7 +200,7 @@ class Build:
 
     def cloth(self, part, normal, shade, colour, human, size, collar=False, worn=1.0):
         """Twill with seams, stitches, wear on the folds and dust."""
-        n = gentle(normal.astype(np.float32), .9)
+        n = gentle(normal.astype(np.float32), 1.0, 1.35)
         shade = np.clip(resize(shade.astype(np.float32)[..., None], (size, size))[..., 0], .3, 1)
         mask = coverage(part, (size, size))
         place, _ = c.raster(part.uvs, corner_triangles(part), points_by_corner(part), (size, size))
@@ -270,7 +268,7 @@ class Build:
 
     def gloves(self, human, triangles, size, colours, fabric_step=5.0):
         """size: of one hand; the picture is twice as wide."""
-        box = (.355, .003, .771, .205)
+        box = HANDS
         dense, light, fields = hands.gloves(human, triangles * 2)
         for ob in (dense, light):
             crop_object(ob, box)
@@ -328,7 +326,7 @@ class Build:
         boots = self.shoes(human, "shoes04", 1200, 1024, (.9, .85, .78), .62)
         gloves = self.gloves(human, 1100, 768, [(.050, .050, .046), (.120, .094, .064), (.022, .022, .023), (.03, .03, .03)])
         cap, light, fields = hands.balaclava(human, 1300)
-        box = (.632, .132, 1.0, .838)
+        box = HEAD
         for ob in (cap, light):
             crop_object(ob, box)
         normal = bake.bake("NORMAL", light, cap, (640, 1280), 1, .5, 1.0)
@@ -348,6 +346,106 @@ class Build:
                 Material("CrewVest", [(armour, (0, 0, 2048, 2048))]),
                 Material("CrewLegs", [(legs, (0, 0, 2048, 2048))]),
                 Material("CrewGear", [(kit, (0, 0, 1536, 2048)), (boots, (1536, 0, 512, 512))])]
+
+    def skin(self, part, picture, size, tone=(1, 1, 1), rough=.52):
+        """Bare skin with its own picture; pores and creases come from what is dark in it."""
+        from scipy import ndimage
+        colour = c.load(picture, size) * np.float32(tone)
+        light = c.luminance(colour)
+        fine = light - ndimage.gaussian_filter(light, 4)
+        n = c.normal_from(ndimage.gaussian_filter(np.clip(fine / .2, -1, 1), .6) * .05, density(part, size))
+        noise = np.random.default_rng(4).normal(size=light.shape).astype(np.float32)
+        n = c.blend_normals(n, c.normal_from(ndimage.gaussian_filter(noise, 1.1) * .012, density(part, size)))
+        return Piece(part, colour, n, np.clip(rough + fine * -1.2 + .05 * (ndimage.gaussian_filter(noise, 6) * 12), .3, .8))
+
+    def bare(self, human, name, keep):
+        body = np.zeros(len(human.rest), bool)
+        body[sorted(human.body.groups["body"])] = True
+        part = wear.skin_part(human, name, body & keep)
+        # The inside of the mouth is never seen.
+        chosen = [i for i, t in enumerate(part.face_uvs) if not (part.uvs[t][:, 0].max() < .16 and .53 < part.uvs[t].mean(0)[1] < .65) and part.uvs[t].mean(0)[1] > 0]
+        part.faces, part.face_uvs = [part.faces[i] for i in chosen], [part.face_uvs[i] for i in chosen]
+        return wear.tidy(part)
+
+    def worn(self, human, folder, name, triangles, size, weave=.35, step=7, snug=True, tint=None, rough=.85):
+        """Clothes that keep the colours they came with."""
+        part = wear.item(human, next(folder.glob("*.mhclo")), next(folder.glob("*.obj")), name)
+        if snug:
+            part.points = wear.snug(part.points, self.rig.zones(), trunk=.5, arms=wear.arm_share(part.weights, "Left") + wear.arm_share(part.weights, "Right"))
+        whole, light = part, wear.reduce(part, triangles)
+        pictures = sorted(folder.glob("*.webp"))
+        colour = c.load(next(p for p in pictures if "norm" not in p.name), size)
+        if tint:
+            tone = c.luminance(colour)
+            colour = np.float32(tint) * np.clip(tone / np.median(tone[coverage(light, (size, size))]), .4, 1.8)[..., None]
+        bumps = [p for p in pictures if "norm" in p.name]
+        n = gentle(c.load(bumps[0], size, True), 1) if bumps else None
+        twill = self.fabric("Fabric005", (size, size), step * density(light, size))
+        n = twill[1] * 1.0 if n is None else c.blend_normals(n, twill[1], weave)
+        if not bumps:
+            n = c.blend_normals(np.zeros_like(n) + np.float32([0, 0, 1]), twill[1], weave)
+        place, mask = c.raster(light.uvs, corner_triangles(light), points_by_corner(light), (size, size))
+        tone = 1 + .25 * (c.clouds(place, 12, 15) - .5) + .25 * (c.luminance(twill[0]) / c.luminance(twill[0]).mean() - 1)
+        return Piece(light, colour * tone[..., None], n, rough, mask=mask), whole
+
+    def cards(self, human, kind, name, triangles, size, tint, strength=1.0):
+        """Hair and eyebrows: strands painted on sheets, cut out where there are none."""
+        folder = self.at("wardrobe") / kind / name
+        part = wear.item(human, next(folder.glob("*.mhclo")), next(folder.glob("*.obj")), kind)
+        if part.triangles > triangles:
+            part = wear.reduce(part, triangles)
+        picture = next(folder.glob("*.webp"))
+        rgba = c.load(picture, size, True, "RGBA")
+        solid = np.clip(rgba[..., 3] * strength, 0, 1)
+        colour = c.to_linear(rgba[..., :3])
+        tone = c.luminance(colour)
+        seen = solid > .5
+        colour = np.float32(tint) * np.clip(tone / np.median(tone[seen]), .25, 2.5)[..., None]
+        colour = c.spread(colour, seen)
+        from scipy import ndimage
+        n = c.normal_from(ndimage.gaussian_filter(np.where(seen, tone / tone[seen].mean(), 1), .7) * .025, density(part, size))
+        return Piece(part, colour, n, .55, solid=solid)
+
+    def eyes(self, human, size=512):
+        folder = self.at("wardrobe") / "eyes" / "high-poly"
+        part = wear.item(human, folder / "high-poly.mhclo", folder / "high-poly.obj", "eyes")
+        # A shell of clear cornea lies over the ball, in a corner of the picture; the ball is enough.
+        chosen = [i for i, t in enumerate(part.face_uvs) if not (part.uvs[t][:, 0].min() > .85 and part.uvs[t][:, 1].max() < .15)]
+        part.faces, part.face_uvs = [part.faces[i] for i in chosen], [part.face_uvs[i] for i in chosen]
+        part = wear.tidy(part)
+        colour = c.load(self.at("skins") / "eye_brown.jpg", size) * .75
+        return Piece(wear.reduce(part, 500), colour, rough=.12)
+
+    def man(self):
+        human = self.human(MAN_GUEST)
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        suit, _ = self.worn(human, self.at("suit"), "suit", 8200, 1536)
+        shoes = self.shoes(human, "shoes04", 1200, 512, (.8, .7, .6), .4)
+        skins = self.at("skins") / "skin_middleage_caucasian_male.jpg"
+        p = human.rest
+        arms = wear.arm_share(human.weights, "Left") + wear.arm_share(human.weights, "Right")
+        along = np.where(p[:, 1] > 0, *(wear.local(human, s + "Forearm", p)[:, 2] for s in SIDES))
+        bare = wear.reduce(self.bare(human, "skin", ((p[:, 2] > 143) & (np.abs(p[:, 1]) < 9)) | ((arms > .5) & (along < 5))), 5600)
+        red = suit.colour[..., 0] > 2.5 * suit.colour[..., 1]
+        suit.colour[red] *= np.float32([.30, .22, .30])  # a quieter tie
+        return [Material("GuestManSkin", [(self.skin(bare, skins, 2048), (0, 0, 2048, 2048))]),
+                Material("GuestManClothes", [(suit, (0, 0, 2048, 1536)), (shoes, (0, 1536, 512, 512)), (self.eyes(human), (512, 1536, 512, 512))]),
+                Material("GuestManHair", [(self.cards(human, "hair", "short02", 3000, 768, (.040, .030, .024), 1.3), (0, 0, 1024, 768)), (self.cards(human, "eyebrows", "eyebrow001", 300, 256, (.035, .026, .02)), (0, 768, 256, 256))], 1024)]
+
+    def woman(self):
+        human = self.human(WOMAN)
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        dress, whole = self.worn(human, self.at("dress"), "dress", 6000, 1536, snug=False, tint=(.050, .008, .014), weave=.3, rough=.7)
+        waisted(dress.part)
+        waisted(whole)
+        shoes = self.shoes(human, self.at("tbar"), 1200, 512, 1.0, .35)
+        body = self.bare(human, "body", np.ones(len(human.rest), bool))
+        waisted(body)
+        body = wear.reduce(uncovered(body, whole), 8200)
+        skin = self.skin(body, self.at("skins") / "skin_young_caucasian_female.jpg", 2048)
+        return [Material("GuestWomanSkin", [(skin, (0, 0, 2048, 2048))]),
+                Material("GuestWomanClothes", [(dress, (0, 0, 2048, 1536)), (shoes, (0, 1536, 512, 512)), (self.eyes(human), (512, 1536, 512, 512))]),
+                Material("GuestWomanHair", [(self.cards(human, "hair", "ponytail01", 5000, 768, (.060, .036, .022), 1.3), (0, 0, 1024, 768)), (self.cards(human, "eyebrows", "eyebrow001", 300, 256, (.05, .032, .022)), (0, 768, 256, 256))], 1024)]
 
     def gear(self, human, face, clothes, triangles):
         skull = wear.to_part(face, "face")
@@ -418,6 +516,29 @@ def points_by_corner(part):
     return out
 
 
+def waisted(part):
+    part.points[:, 1] *= 1 - .13 * np.exp(-((part.points[:, 2] - 113) / 10) ** 2)
+
+
+def uncovered(skin, clothes):
+    """Drops the skin that lies well inside the clothes."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([tuple(p) for p in clothes.points], [list(map(int, f)) for f in clothes.faces])
+    normal = wear.vertex_normals(skin)
+    near = np.array([tree.ray_cast(Vector(p - n * .5), Vector(n), 14)[0] is not None for p, n in zip(skin.points, normal)])
+    near &= skin.points[:, 2] < 145
+    for _ in range(3):
+        safe = near.copy()
+        for f in skin.faces:
+            if not all(near[f]):
+                safe[f] = False
+        near = safe
+    chosen = [i for i, f in enumerate(skin.faces) if not all(near[f])]
+    skin.faces, skin.face_uvs = [skin.faces[i] for i in chosen], [skin.face_uvs[i] for i in chosen]
+    return wear.tidy(skin)
+
+
 def tuck(shirt, vest):
     """Pushes the shirt below the vest and drops what is far inside it."""
     from mathutils import Vector
@@ -454,28 +575,88 @@ def tuck(shirt, vest):
     return wear.tidy(shirt)
 
 
+# What a person is made of, and what was done to it.
+MADE_OF = {
+    "Crew": ("Armed guard", ["vest", "trousers", "body", "wardrobe", "fabric"],
+             "vest and trousers fitted to the game's skeleton, simplified, recoloured without any marks. Peak: shirt, gloves, mask, helmet, goggles, ear protection, belt, holster, knee pads and radio made for the game"),
+    "PlayerArms": ("The player's arms and legs", ["trousers", "body", "wardrobe", "fabric"], "trousers fitted, simplified, recoloured. Peak: sleeves and gloves made for the game"),
+    "GuestMan": ("Guest in a suit", ["suit", "body", "wardrobe", "skins", "fabric"], "fitted to the game's skeleton, simplified, tie and hair recoloured, normal maps added"),
+    "GuestWoman": ("Guest in a dress", ["dress", "tbar", "body", "wardrobe", "skins", "fabric"], "fitted to the game's skeleton, simplified, dress and hair recoloured, normal maps added"),
+}
+
+
+def entry(name, folder, materials):
+    built = ROOT / "Assets" / "Built"
+    title, parts, changes = MADE_OF[name]
+    sources = [dict(zip(("title", "author", "licence", "source", "taken_from"), SOURCES[p][1:])) for p in parts]
+    by = [s for s in sources if s["licence"] != "CC0-1.0"]
+    lead = by or sources
+    files = [folder / f"{name}.glb"] + [f for m in materials for f in m.files.values()]
+    path = lambda f: f.relative_to(built).as_posix()
+    count = {p.name: p.triangles for m in materials for p in m.parts}
+    return {
+        "id": f"People/{name}", "kind": "skeletal_mesh", "title": f"{title}, with {', '.join(dict.fromkeys(s['title'] for s in lead))}",
+        "author": ", ".join(dict.fromkeys(s["author"] for s in sources)), "licence": "CC-BY-4.0" if by else "CC0-1.0", "source": lead[0]["source"], "changes": changes,
+        "sources": sources,
+        "files": [{"path": path(f), "sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "bytes": f.stat().st_size} for f in files],
+        "main": path(files[0]), "materials": {m.name: {kind: path(f) for kind, f in m.files.items()} for m in materials},
+        "place": {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0.0, 0.0, 0.0]}, "triangles": {"whole": sum(count.values()), **count},
+        "lods": [1.0, .4, .1], "max_texture": 2048}
+
+
+def samples(name, materials, count=90):
+    """Some points of the skin for the tests, spread evenly, in the game's frame."""
+    rows = []
+    rng = np.random.default_rng(1)
+    for m in materials:
+        for p in m.parts:
+            used = p.points[np.unique(np.concatenate([np.ravel(f) for f in p.faces]))]
+            weights = p.weights[np.unique(np.concatenate([np.ravel(f) for f in p.faces]))]
+            chosen = [int(rng.integers(len(used)))]
+            far = np.linalg.norm(used - used[chosen[0]], axis=1)
+            for _ in range(min(count, len(used)) - 1):
+                chosen.append(int(far.argmax()))
+                far = np.minimum(far, np.linalg.norm(used - used[chosen[-1]], axis=1))
+            for i in chosen:
+                order = np.argsort(-weights[i])[:4]
+                x, y, z = used[i] * [1, -1, 1]
+                bones = ", ".join(str(int(b)) for b in order)
+                shares = ", ".join(rig.number(w) for w in weights[i][order])
+                rows.append(f"\t{{\"{p.name}\", {{{x:.2f}, {y:.2f}, {z:.2f}}}, {{{bones}}}, {{{shares}}}}},")
+    return [f"inline const SkinPoint {name}Skin[] = {{", *rows, "};", ""]
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--sources", type=pathlib.Path, required=True)
     a.add_argument("--work", type=pathlib.Path, default=pathlib.Path("/tmp/peak-people"))
-    a.add_argument("--guns", type=pathlib.Path, default=ROOT / "Assets", help="folder with Downloaded/weapons, for the finger poses")
     a.add_argument("--only", nargs="*", default=["Crew", "PlayerArms", "GuestMan", "GuestWoman"])
     a.add_argument("--fresh", action="store_true")
+    a.add_argument("--grips", action="store_true", help="find the finger poses again and write Core/PersonData.h")
     o = a.parse_args()
-    b = Build(o.sources, o.work, o.guns, o.fresh)
+    b = Build(o.sources, o.work, o.fresh)
     base = b.human()
-
+    if o.grips:
+        # The bind pose has to be written first, because the hands are bent with the game's own code.
+        rig.write_data(base.bones, {shape: (np.eye(4), grip.RELAXED) for shape in rig.SHAPES})
+        body = sorted(base.body.groups["body"])
+        rig.write_data(base.bones, grip.all_hands(rig.Rig(), base.rest[body], base.weights[body], base.bones))
     b.rig = rig.Rig()
-    makers = {"Crew": b.crew, "PlayerArms": b.player}
+    makers = {"Crew": b.crew, "PlayerArms": b.player, "GuestMan": b.man, "GuestWoman": b.woman}
+    manifest = ROOT / "Assets" / "manifest" / "people.json"
+    known = {e["id"]: e for e in json.loads(manifest.read_text(encoding="utf-8"))} if manifest.exists() else {}
     for name in o.only:
         materials = makers[name]()
         folder = ROOT / "Assets" / "Built" / "People" / name
         for m in materials:
             m.save(folder)
-        sections = {m.name: m.section() for m in materials}
-        glb.write(folder / f"{name}.glb", name, sections, base.bones)
-        count = {m.name: {p.name: p.triangles for p in m.parts} for m in materials}
-        print(name, sum(sum(v.values()) for v in count.values()), count, flush=True)
+        glb.write(folder / f"{name}.glb", name, {m.name: m.section() for m in materials}, base.bones)
+        known[f"People/{name}"] = made = entry(name, folder, materials)
+        if name in ("Crew", "GuestMan"):
+            (ROOT / "Tests" / f"{name}Skin.inl").write_text("\n".join(["// Written by Tools/assets/build_people.py: points of the drawn skin in the bind pose, their bones and weights."] + samples(name, materials)), encoding="utf-8", newline="\n")
+        print(name, made["triangles"], flush=True)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps([known[k] for k in sorted(known)], indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
