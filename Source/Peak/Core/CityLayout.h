@@ -1078,7 +1078,13 @@ private:
 	{
 		const double way = p.Tower == Region::Alder ? -1.0 : 1.0;
 		const double face = p.Tower == Region::Alder ? Alder.Origin.x + HalfWidth : Birch.Origin.x - HalfWidth;
-		const Vec3 from = WreckEdge(p);
+		Vec3 from = WreckEdge(p);
+		AddNode(from, Region::Wreck, p.WreckStorey);
+		if (p.Tower == Region::Alder)
+		{
+			// The floor rises towards its western edge, which would stand out of a slope that begins further in.
+			from = Wreck.ToWorld({-HalfWidth, TileCentre(p.J), p.WreckStorey * StoreyHeight});
+		}
 		const double height = p.TowerStorey * StoreyHeight, gap = (face - from.x) * way;
 		const double run = std::max(gap + 25.0, std::fabs(from.z - height) / 0.62);
 		const Vec3 to{from.x + way * run, from.y, height};
@@ -1088,7 +1094,6 @@ private:
 		slope.Y = {0, way, 0};
 		slope.Z = Cross(slope.X, slope.Y);
 		Add(slope, {0, -165, -SlabThickness}, {Length(to - from), 165, 0}, Surface::Rubble);
-		AddNode(from, Region::Wreck, p.WreckStorey);
 		AddNode((from + to) * 0.5, Region::Wreck, p.WreckStorey);
 		AddNode(to + Vec3{way * 25.0, 0, 0}, p.Tower, p.TowerStorey);
 	}

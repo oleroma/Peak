@@ -617,6 +617,31 @@ static void TestCity()
 	EXPECT(linked(Region::Birch, 15, 16));
 	EXPECT(linked(Region::Birch, 18, 19));
 
+	// The slopes into Alder meet the raised edge of the tilted floor without a kerb to catch on.
+	BlockIndex index;
+	index.Build(city.Blocks);
+	for (const NavNode& n : city.Nodes)
+	{
+		for (const int link : n.Links)
+		{
+			if (n.Where != Region::Wreck || city.Nodes[static_cast<size_t>(link)].Where != Region::Alder)
+			{
+				continue;
+			}
+			double before = n.Position.z, highestStep = 0.0;
+			for (double along = 5.0; along < 260.0; along += 5.0)
+			{
+				double ground = 0.0;
+				if (index.FindGround(n.Position.x + along, n.Position.y, before - 40, before + 45, ground))
+				{
+					highestStep = std::max(highestStep, ground - before);
+					before = ground;
+				}
+			}
+			EXPECT(highestStep < 8.0);
+		}
+	}
+
 	const int street = city.NearestNode({0, 3000, 0}), top = city.NearestNode({-2430, 0, 27 * CityLayout::StoreyHeight});
 	EXPECT(city.FindPath(street, top).size() > 60);
 
