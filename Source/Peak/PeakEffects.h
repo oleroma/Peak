@@ -87,6 +87,8 @@ private:
 	void AnimateBits(double DeltaSeconds);
 	void AnimatePuffs(double DeltaSeconds);
 	void AnimateGlints(double DeltaSeconds);
+	/** Unreal leaves out what it draws for the first time, so every effect is drawn once at the start, too small to see. */
+	void Rehearse(double DeltaSeconds);
 	void Emit(const FVector& From, const FVector& Velocity, double Size, EBit Kind);
 	void Puff(bool bWisp, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds);
 	/** Lights up for a moment. The oldest one gives way. */
@@ -129,6 +131,7 @@ private:
 	TArray<FGlint> Glints;  // one per GlintLights
 	int32 NextGlint = 0;
 	bool bFlameShown = false;
+	double RehearsalSeconds = 2.0; // left of the start, see Rehearse
 	TArray<FVector> Landings;
 	double StripWait = 0.0;
 	int32 NextStain = 0;
