@@ -40,6 +40,18 @@ UStaticMesh* PeakAssets::Mesh(const FString& Id, const FString& Part)
 	return PeakAssetsDetail::Find<UStaticMesh>(TEXT("SM_"), Id, Part);
 }
 
+bool PeakAssets::HasGun(PeakCore::WeaponId Id)
+{
+	return GunPart(Id, PeakCore::GunPart::Body) != nullptr;
+}
+
+UStaticMesh* PeakAssets::GunPart(PeakCore::WeaponId Id, PeakCore::GunPart Part)
+{
+	const PeakCore::WeaponRig& Rig = PeakCore::GetWeaponRig(Id);
+	const char* Piece = Rig.Pieces[static_cast<int32>(Part)];
+	return Rig.Asset && Piece ? Mesh(UTF8_TO_TCHAR(Rig.Asset), UTF8_TO_TCHAR(Piece)) : nullptr;
+}
+
 USkeletalMesh* PeakAssets::Person(const FString& Id)
 {
 	return PeakAssetsDetail::Find<USkeletalMesh>(TEXT("SK_"), Id, FString());

@@ -1,0 +1,166 @@
+[
+ {
+  "id": "Weapons/M4A1",
+  "kind": "static_mesh",
+  "title": "Classic M4",
+  "author": "SpatialNeglect",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/classic-m4-31a6d8c46eae4750bcf3458dee2d4b45",
+  "changes": "fc-weapons (zees-games): optic and sling left out, tan paint made black, edges worn in the maps, split into body, magazine and bolt. Peak: 30 round magazine, longer barrel, new sights, scaled, moved and turned, simpler levels of detail",
+  "files": [
+   {
+    "path": "Weapons/M4A1.glb",
+    "sha256": "417dc1feae2ed0de9298a948912be6ccfd0464e0fc259dd1b99c5f9bdd1b5e90",
+    "bytes": 2996628
+   }
+  ],
+  "main": "Weapons/M4A1.glb",
+  "parts": {
+   "magazine": "Magazine",
+   "bolt": "Bolt"
+  },
+  "place": {
+   "scale": 0.92,
+   "yaw_deg": 90,
+   "offset_cm": [
+    -4.2,
+    0.0,
+    -4.702
+   ]
+  },
+  "triangles": {
+   "whole": 17241,
+   "Bolt": 504,
+   "Magazine": 4062
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "Weapons/AKM",
+  "kind": "static_mesh",
+  "title": "High-poly AK-47",
+  "author": "Lamoot",
+  "licence": "CC0-1.0",
+  "source": "https://opengameart.org/content/high-poly-ak-47",
+  "changes": "fc-weapons (zees-games): decimated, split into body, furniture, magazine and bolt, textured with its own procedural maps, rear notch and front post raised. Peak: scaled, moved and turned, simpler levels of detail",
+  "files": [
+   {
+    "path": "weapons/AKM.glb",
+    "url": "https://raw.githubusercontent.com/zees-games/fc-weapons/f2f78b772cb64f67e0cf89e1690ba11d94f6e683/addons/fc_weapons/assets/models/rifle.glb",
+    "sha256": "65e7e07e61fc9b511cb1404091f7f1be90c8f23af59d400978f854799ce584da",
+    "bytes": 2893988
+   }
+  ],
+  "main": "weapons/AKM.glb",
+  "parts": {
+   "magazine": "Magazine",
+   "bolt": "Bolt"
+  },
+  "place": {
+   "scale": 1.03,
+   "yaw_deg": 90,
+   "offset_cm": [
+    -1.969,
+    0.0,
+    -2.499
+   ]
+  },
+  "triangles": {
+   "whole": 32217,
+   "Bolt": 480,
+   "Magazine": 7347
+  },
+  "lods": [
+   1.0,
+   0.3,
+   0.08
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "Weapons/MP5A3",
+  "kind": "static_mesh",
+  "title": "MP5 Submachine Gun",
+  "author": "Rotuma",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/mp5-submachine-gun-a73b61932a0e4eecb5db5c63c158aa24",
+  "changes": "fc-weapons (zees-games): maps at 2K, split into body, magazine and bolt. Peak: moved and turned, simpler levels of detail",
+  "files": [
+   {
+    "path": "weapons/MP5A3.glb",
+    "url": "https://raw.githubusercontent.com/zees-games/fc-weapons/0bd7b741b3a416927d84bd214ec0dfa2d4907e3f/addons/fc_weapons/assets/models/smg.glb",
+    "sha256": "3de128b05d8e6b00ceef6f421fc9a8dff5b9dcf1d939b670ba61f0046cddfe30",
+    "bytes": 2901236
+   }
+  ],
+  "main": "weapons/MP5A3.glb",
+  "parts": {
+   "magazine": "Magazine",
+   "bolt": "Bolt"
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 90,
+   "offset_cm": [
+    -5.697,
+    0.0,
+    -6.946
+   ]
+  },
+  "triangles": {
+   "whole": 13568,
+   "Bolt": 124,
+   "Magazine": 556
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "Weapons/M870",
+  "kind": "static_mesh",
+  "title": "Remington 870 Police Magnum 12 Gauge Shotgun",
+  "author": "8sianDude",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb",
+  "changes": "fc-weapons (zees-games): maps at 2K, two loose shells left out, forend cut into its own piece. Peak: pistol grip removed, new sights, scaled, moved and turned, simpler levels of detail",
+  "files": [
+   {
+    "path": "Weapons/M870.glb",
+    "sha256": "c0331cad842e9d9aa415e7d0d2de095848d01b411c44fd64561c00f4345fae07",
+    "bytes": 1453604
+   }
+  ],
+  "main": "Weapons/M870.glb",
+  "parts": {
+   "shotgunpomp": "Pump"
+  },
+  "place": {
+   "scale": 0.92,
+   "yaw_deg": 90,
+   "offset_cm": [
+    1.362,
+    0.0,
+    -5.129
+   ]
+  },
+  "triangles": {
+   "whole": 13204,
+   "Pump": 2672
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048
+ }
+]
