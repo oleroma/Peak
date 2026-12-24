@@ -591,6 +591,7 @@ struct GunInput
 	double Handling = 1.0;
 	double Crouch = 0.0;
 	double FreeCm = 1e6;      // clear distance ahead of the eye along the aim
+	bool AtEdge = false;      // beside a corner the gun is raised without haste
 	double YawDeg = 0.0, PitchDeg = 0.0, RollDeg = 0.0; // the view with its recoil
 	Vec3 Velocity;            // of the body, in the view's frame, cm/s
 };
@@ -620,6 +621,10 @@ public:
 	/** The gun to draw now. It changes behind the player's back, between putting one away and taking the next. */
 	WeaponId Shown() const { return Now; }
 	bool InHand() const { return Out; }
+	/** It is held short enough for something this far ahead of the eye. */
+	double RoomCm() const { return Space.At; }
+	/** How much of the way to the eye it may go: 1 when it is level, 0 when it is raised in front of a wall. */
+	double Level() const { return LevelShare; }
 	/** In both hands and up: only then can it fire or be reloaded. */
 	bool Ready() const { return Out && Doing != Action::Draw && Doing != Action::Holster; }
 	const GunPose& Pose() const { return Result; }
@@ -891,13 +896,19 @@ private:
 			Space.At = free;
 		}
 		// Room that is suddenly gone counts faster than room that is back.
-		Space.Step(free, free < Space.At ? 26.0 : 9.0, 1.0, dt);
+		Space.Step(free, free < Space.At ? (in.AtEdge ? 17.0 : 26.0) : 9.0, 1.0, dt);
 		const ReadyPose level = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At);
-		aim.Share *= 1.0 - HandEase(level.PitchDeg / 30.0);
+		// The first centimetres that a level gun is too long take 20 degrees. The wrists need a moment for them, and the arms
+		// for the way back.
+		const double haste = in.AtEdge ? 1.0 : 2.0;
+		Pitch = Fresh ? level.PitchDeg : MoveTowards(Pitch, level.PitchDeg, (level.PitchDeg < Pitch ? 1.0 : haste) * 450.0 * dt);
+		LevelShare = 1.0 - HandEase(Pitch / 30.0);
+		aim.Share *= LevelShare;
 		const ReadyPose ready = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At);
-		const double raised = ready.PitchDeg / 64.0;
-		Vec3 at = hip * (1.0 - aim.Share) + sighted * aim.Share + Vec3{-ready.BackCm, -3.0 * raised, -aim.DipCm - 5.0 * raised};
-		Vec3 turn{ready.PitchDeg - aim.DipCm * 1.4, 7.0 * raised, aim.RollDeg - 14.0 * raised};
+		Back = Fresh ? ready.BackCm : MoveTowards(Back, ready.BackCm, haste * 300.0 * dt);
+		const double raised = Pitch / 64.0;
+		Vec3 at = hip * (1.0 - aim.Share) + sighted * aim.Share + Vec3{-Back, -3.0 * raised, -aim.DipCm - 5.0 * raised};
+		Vec3 turn{Pitch - aim.DipCm * 1.4, 7.0 * raised, aim.RollDeg - 14.0 * raised};
 
 		Low.Step(in.Lowered && Doing != Action::Reload ? 1.0 : 0.0, 11.0, 1.0, dt);
 		at += Vec3{-2, 0, -10} * Low.At;
@@ -1027,6 +1038,7 @@ private:
 	DampedSpring Recoil[6]; // x, y, z, pitch, yaw, roll
 	DampedSpring Lag[5];    // pitch, yaw, x, y, z
 	DampedSpring Squeeze, Low, Space;
+	double LevelShare = 1.0, Pitch = 0.0, Back = 0.0;
 	double LastYaw = 0.0, LastPitch = 0.0;
 	Vec3 LastVelocity;
 	Vec3 ShownAt, ShownTurn;
