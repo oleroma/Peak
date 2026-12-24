@@ -4280,10 +4280,11 @@ private:
 			if (level)
 			{
 				piece(a, b, 6, 215, Top, s);
-				for (const double jamb : {a, b}) // the frame shows where the opening is
-				{
-					piece(jamb - 5, jamb + 5, 9, 0, 219, Surface::Wood);
-				}
+				// The frame shows where the opening is. It ends where the drawn one does (PropShapes::DoorFrame, 2.5 of 65 inwards),
+				// or guns would rest on air and shots past the edge would hit nothing that can be seen.
+				const double lip = gap.Width * 2.5 / 130.0;
+				piece(a + lip - 10, a + lip, 9, 0, 219, Surface::Wood);
+				piece(b - lip, b - lip + 10, 9, 0, 219, Surface::Wood);
 				piece(a - 5, b + 5, 9, 214, 224, Surface::Wood);
 			}
 			start = b;

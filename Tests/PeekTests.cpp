@@ -2,8 +2,12 @@
 #include <vector>
 
 #include "Anatomy.h"
+#include "BodyModels.h"
 #include "Check.h"
+#include "Exposure.h"
+#include "Gait.h"
 #include "Peek.h"
+#include "WeaponMotion.h"
 
 using namespace PeakCore;
 
@@ -429,10 +433,124 @@ void HandsCanBeHit()
 	EXPECT_NEAR(after[7].B.y, before[7].B.y + 30.0, 0.01); // left hand
 	EXPECT_NEAR(after[0].A.y, before[0].A.y, 1e-9);        // head
 }
+
+/**
+ * How much of somebody at a door frame a guard 5 m away sees, with the body and the arms as the game poses them. The
+ * edge is so far from the middle of the body, the guard stands so far to the open side of the middle.
+ */
+struct Doorway
+{
+	World Frame;
+	BodyPose Pose;
+	HeldGun Gun;
+	Vec3 Guard;
+
+	Doorway(double edge, double leanDeg, double aside, int side)
+	{
+		// Jambs 13 cm deep with 2.4 cm of casing on each face.
+		Frame = side > 0 ? World{{{{45, -500, 0}, {62.8, edge, 300}}}} : World{{{{45, -edge, 0}, {62.8, 500, 300}}}};
+		Guard = {500, aside * side, 165};
+		CornerPeek peek;
+		PeekInput in;
+		in.LeanDeg = leanDeg * side;
+		Settle(peek, in, Frame);
+		EXPECT(peek.OnSights());
+
+		constexpr WeaponId Id = WeaponId::M4A1;
+		Pose.Lean.AngleDeg = in.LeanDeg;
+		Gait gait;
+		GaitInput stand;
+		stand.Hold = stand.Aim = 1.0;
+		for (int i = 0; i < 120; ++i)
+		{
+			gait.Update(Pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+		}
+		const double lean = in.LeanDeg * DegToRad;
+		const Vec3 eye = Pose.EyePoint(), y{0, std::cos(lean), -std::sin(lean)}, z{0, std::sin(lean), std::cos(lean)}, held = SightedHold(Id);
+		GunHold hold;
+		hold.Id = Id;
+		hold.Firmness = 1.0;
+		hold.Gun = {eye + Vec3{held.x, peek.GunSlide(eye.y), 0} + y * held.y + z * held.z, {1, 0, 0}, y, z};
+		HoldGun(Pose, hold);
+		Gun = {hold.Gun.Origin, hold.Gun.Origin + Vec3{GetWeapon(Id).MuzzleForwardCm, 0, 0}};
+	}
+
+	bool Sees(const Vec3& point) const
+	{
+		const Vec3 way = point - Guard;
+		const double length = Length(way);
+		return Frame(Guard, way * (1.0 / length), length) >= length - 1e-6;
+	}
+
+	/** Two looks as PeakBot takes them. */
+	double Share() const
+	{
+		const auto sees = [this](const Vec3& p) { return Sees(p); };
+		const auto zones = BodyZones(Pose);
+		return 0.5 * (ExposedOutline(zones, Guard, sees, &Gun, 6, 0.25) + ExposedOutline(zones, Guard, sees, &Gun, 6, 0.75));
+	}
+
+	/** Counted another way: a ray through every square centimetre, against the shapes that bullets hit. */
+	double Counted() const
+	{
+		auto zones = BodyZones(Pose);
+		zones.push_back({Gun.Grip, Gun.Muzzle, HeldGun::Radius, Zone::RightArm});
+		int all = 0, seen = 0;
+		for (double y = -110.0; y < 110.0; y += 1.0)
+		{
+			for (double z = 0.0; z < 190.0; z += 1.0)
+			{
+				const Vec3 way = Normalized(Vec3{0, y, z} - Guard);
+				double nearest = 1e9;
+				for (const auto& part : zones)
+				{
+					const Interval in = IntersectCapsule(Guard, way, part.A, part.B, part.Radius);
+					nearest = in.Valid() ? std::min(nearest, in.Enter) : nearest;
+				}
+				if (nearest < 1e8)
+				{
+					++all;
+					seen += Frame(Guard, way, nearest) >= nearest - 1e-6 ? 1 : 0;
+				}
+			}
+		}
+		return static_cast<double>(seen) / all;
+	}
+};
+
+void DoorwayShowsWhatTheGameMeasures()
+{
+	for (const int side : {-1, 1})
+	{
+		for (const double edge : {22.0, 30.0})
+		{
+			for (const double lean : {24.0, 31.0})
+			{
+				double before = 0.0;
+				for (const double aside : {0.0, 30.0, 60.0, 90.0})
+				{
+					const Doorway door(edge, lean, aside, side);
+					const double share = door.Share();
+					EXPECT_NEAR(share, door.Counted(), 0.04);
+					EXPECT(share >= before - 0.01); // the farther he stands to the open side, the more he sees
+					before = share;
+				}
+			}
+		}
+	}
+	// Measured on the PC, leaning left, at 24 and 31 degrees: 34 and 41 % with the edge at 22 cm, 20 and 24 % at 30 cm. A
+	// guard 60 cm to the open side sees that much. Straight ahead of the body he would see about ten points less.
+	EXPECT_NEAR(Doorway(22, 24, 60, -1).Share(), 0.34, 0.04);
+	EXPECT_NEAR(Doorway(22, 31, 60, -1).Share(), 0.41, 0.04);
+	EXPECT_NEAR(Doorway(30, 24, 60, -1).Share(), 0.20, 0.04);
+	EXPECT_NEAR(Doorway(30, 31, 60, -1).Share(), 0.24, 0.04);
+	std::printf("  door, edge 22, 31 degrees: %.0f %% seen from straight ahead, %.0f %% from 60 cm aside\n", 100.0 * Doorway(22, 31, 0, -1).Share(), 100.0 * Doorway(22, 31, 60, -1).Share());
+}
 }
 
 int main()
 {
+	DoorwayShowsWhatTheGameMeasures();
 	FindsEdges();
 	GunGoesFirst();
 	OneContinuousAxis();
