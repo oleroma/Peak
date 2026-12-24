@@ -157,7 +157,7 @@ def build_surface(material):
     LIB.connect_material_expressions(times(material, -1000, 140, upward, const_b=12.0), "", steep, "A")
     flat = node(material, unreal.MaterialExpressionSaturate, -800, 140)
     LIB.connect_material_expressions(steep, "", flat, "")
-    wet = times(material, -650, 60, times(material, -720, 60, pool, flat), scalar(material, -800, 0, "Wet", 1.0))
+    wet = times(material, -650, 60, times(material, -720, 60, pool, flat), scalar(material, -800, 0, "Wet", 0.0))
     darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.5)
     LIB.connect_material_expressions(wet, "", darker, "Alpha")
     LIB.connect_material_property(times(material, -350, -160, base, darker), "", PROP.MP_BASE_COLOR)
@@ -205,7 +205,7 @@ PATTERN_START = """
 bool level = abs(Facing.z) > 0.6;
 float2 at = level ? Place.xy : float2(abs(Facing.x) > abs(Facing.y) ? Place.y : Place.x, Place.z);
 float3 scale = float3(length(AxisX), length(AxisY), length(AxisZ));
-bool boxed = scale.z > 0.0001;
+bool boxed = Cube > 0.5 && scale.z > 0.0001; // a model has no such edges, and only a box says where they are
 float3 rim3 = boxed ? (50.0 - abs(Inside)) * scale : float3(1000.0, 1000.0, 1000.0);
 float edge = max(min(rim3.x, rim3.y), min(max(rim3.x, rim3.y), rim3.z)); // the smallest is the face itself, the next the edge
 float foot = boxed && !level && scale.z > 1.5 ? (50.0 + Inside.z) * scale.z : 1000.0;
@@ -313,7 +313,8 @@ def build_patterned(material, pattern, low, high, unevenness):
                   scale=0.006, levels=3, output_min=0.0, output_max=1.0)
     look = custom(material, -1000, 200, PATTERN_START + pattern + PATTERN_END, FLOAT4,
                   Place=place_for_code(material, -1900, 260, position), Facing=facing, Pixel=footprint, Grime=grime,
-                  Wet=scalar(material, -1200, 340, "Wet", 1.0), **box_inputs(material, -1900, 900, position))
+                  Wet=scalar(material, -1200, 340, "Wet", 0.0),
+                  Cube=scalar(material, -1200, 400, "Cube", 1.0), **box_inputs(material, -1900, 900, position))
 
     tint = times(material, -700, -100, blend(material, -1000, -100, low, high, grime), mask(material, -850, 140, look, r=True))
     clean = times(material, -550, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), tint)
@@ -686,14 +687,14 @@ def clear(material):
 
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
-    ("M_Surface", 3, build_surface),
+    ("M_Surface", 4, build_surface),
     ("M_Body", 4, build_body),
     ("M_Gun", 1, build_gun),
-    ("M_Concrete", 2, build_concrete),
-    ("M_Plaster", 2, build_plaster),
-    ("M_Wood", 2, build_wood),
-    ("M_Metal", 2, build_metal),
-    ("M_Fabric", 2, build_fabric),
+    ("M_Concrete", 3, build_concrete),
+    ("M_Plaster", 3, build_plaster),
+    ("M_Wood", 3, build_wood),
+    ("M_Metal", 3, build_metal),
+    ("M_Fabric", 3, build_fabric),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Glow", 1, build_glow),

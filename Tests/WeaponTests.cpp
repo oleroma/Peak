@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "Check.h"
-#include "Weapons.h"
+#include "WeaponMotion.h"
 
 using namespace PeakCore;
 
@@ -84,7 +84,7 @@ bool Hits(const WeaponPart& part, const Vec3& from, const Vec3& direction, doubl
 /** Where the aiming eye sits relative to the gun, as in APeakCharacter::UpdateWeapon. */
 Vec3 EyeOf(WeaponId id)
 {
-	return {id == WeaponId::Glock17 ? -48.0 : -30.0, 0, GetWeapon(id).SightHeightCm};
+	return {-SightedHold(id).x, 0, GetWeapon(id).SightHeightCm};
 }
 
 /** The first part seen in a direction given in degrees right of and above the sight line, or null for a clear view. */
@@ -174,7 +174,7 @@ void TestSights()
 		// Light on both sides of the tip, between it and the rear sight.
 		EXPECT(Seen(gun.Id, .24, -.03) == nullptr && Seen(gun.Id, -.24, -.03) == nullptr);
 		// Further out the rear sight: a whole ring around the target, or a notch open at the top.
-		const double out = gun.Aperture ? 1.45 : .75;
+		const double out = gun.Aperture ? 2.45 : .75;
 		const WeaponPart* rear = Seen(gun.Id, out, -.05);
 		EXPECT(rear != nullptr && Seen(gun.Id, -out, -.05) != nullptr);
 		if (rear)
@@ -184,7 +184,7 @@ void TestSights()
 		for (int i = 0; i < 24; ++i)
 		{
 			const double angle = i * Pi / 12;
-			const double right = 1.45 * std::sin(angle), up = 1.45 * std::cos(angle);
+			const double around = gun.Aperture ? 2.45 : 1.45, right = around * std::sin(angle), up = around * std::cos(angle);
 			EXPECT(!gun.Aperture || Seen(gun.Id, right, up) != nullptr);
 			EXPECT(gun.Aperture || up < 0.9 || std::fabs(right) > .5 || Seen(gun.Id, right, up) == nullptr);
 		}

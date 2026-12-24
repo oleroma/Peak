@@ -337,8 +337,8 @@ inline GunModel M4A1()
 	gun.Add(Strip({{30.2, -1.2}, {29.9, -2.0}, {30.6, -2.6}, {31.6, -2.6}, {32.2, -2.0}, {31.9, -1.2}}, .28, -.2, .2), Black); // sling swivel
 	// Rear sight.
 	gun.Add(Plate({{-7.7, 2.7}, {-3.9, 2.7}, {-4.2, 3.6}, {-4.9, 4.0}, {-6.9, 4.0}, {-7.6, 3.4}}, -1.1, 1.1, .15), Black);
-	gun.Add(BevelBox({-6.15, -.45, 3.8}, {-5.45, .45, 6.0}, .1).Warp([](const Vec3& p) { return Vec3{p.x, p.y * (p.z < 5 ? 1.7 : .9), p.z}; }), Black);
-	gun.Add(Aperture(-5.8, 6.6, .5, .24, .5, 20), Black, 40);
+	gun.Add(BevelBox({-6.15, -.45, 3.8}, {-5.45, .45, 5.85}, .1).Warp([](const Vec3& p) { return Vec3{p.x, p.y * (p.z < 5 ? 1.7 : .9), p.z}; }), Black);
+	gun.Add(Aperture(-5.8, 6.6, .7, .16, .5, 28), Black, 40);
 	gun.Add(Pin(-5.6, 3.5, 1.0, 1.75, .5, 12), Black);                                            // windage knob
 	// Buffer tube, castle nut and the sliding stock.
 	gun.Add(Rod(-27.5, -9.4, 1.45, .15, 16).Move({0, 0, .1}), Black);
@@ -483,7 +483,7 @@ inline GunModel MP5A3()
 	gun.Add(Plate({{-9.0, 2.1}, {-3.4, 2.1}, {-3.9, 3.2}, {-4.6, 3.5}, {-8.0, 3.5}, {-8.6, 3.0}}, -1.15, 1.15, .18), Black);
 	gun.Add(Lathe({{-1.0, .95}, {-.8, 1.12}, {.8, 1.12}, {1.0, .95}}, 16).Warp([](const Vec3& p) { return Vec3{-6.2 + p.y, p.x, 3.75 + p.z}; }), Black);
 	gun.Add(BevelBox({-6.5, -.4, 4.3}, {-5.9, .4, 4.95}, .08), Black);
-	gun.Add(Aperture(-6.2, 5.5, .5, .22, .6, 20), Black, 40);
+	gun.Add(Aperture(-6.2, 5.5, .7, .16, .6, 28), Black, 40);
 	// Trigger group with the grip in one piece.
 	gun.Add(Plate({{-12.4, -1.8}, {3.6, -1.8}, {3.6, -4.6}, {2.4, -4.9}, {-7.6, -4.9}, {-9.4, -4.4}, {-12.4, -3.2}}, -1.65, 1.65, .3), Polymer);
 	gun.Add(Grip({{-5.6, -4.3, 1.95, 1.45}, {-6.1, -5.6, 1.75, 1.4}, {-6.7, -7.2, 1.75, 1.5}, {-7.8, -9.8, 1.85, 1.55}, {-8.8, -12.2, 1.95, 1.5}, {-9.1, -12.8, 1.8, 1.4}}, 2.5, .2), Polymer);
