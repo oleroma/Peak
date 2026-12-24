@@ -29,7 +29,7 @@ public:
 	static bool ClearLine(const UWorld* World, const FVector& From, const FVector& To, const AActor* IgnoreA, const AActor* IgnoreB = nullptr);
 
 	/** How much of somebody's outline shows to me, arms and gun included. Fewer strips cost fewer traces. */
-	static double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips = NoticeStrips, double Phase = 0.5);
+	static double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips = NoticeStrips, double Phase = 0.5, FVector* OutMiddle = nullptr);
 	static constexpr int32 NoticeStrips = 12;
 
 	PeakCore::CrewMood GetMood() const { return Mood; }
@@ -44,13 +44,15 @@ private:
 	enum class EErrand : uint8 { Patrol, Search, Hide, Flank, Check };
 
 	/** Points on a body to look for and to aim at, the best target first. */
-	enum class EPart : uint8 { Chest, Hip, Head, Knees, Hands, Count };
+	enum class EPart : uint8 { Chest, Hip, Head, Knees, Hands, Count, Glimpse = Count }; // Glimpse: whatever else sticks out, a shoulder or an elbow
 
 	// Senses
 	static FVector PartLocation(const APeakCharacter& Body, EPart Part);
 	void Sense(APeakCharacter& Me, const APeakGameMode& Mode);
 	/** The enemy most easily noticed. Fills in how fast and which part shows. */
-	APeakCharacter* Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, double& OutShare, EPart& OutPart) const;
+	APeakCharacter* Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, double& OutShare, EPart& OutPart, FVector& OutGlimpse) const;
+	/** Where to aim for that part. */
+	FVector MarkOn(const APeakCharacter& Body, EPart Part) const;
 	void Listen(const APeakCharacter& Me, APeakCharacter& Other);
 	/** News about where someone is now. Doubt is the error of the guess as a share of the distance. */
 	void Suspect(APeakCharacter& Other, double Doubt);
@@ -153,6 +155,7 @@ private:
 
 	bool bVisible = false;    // in view and recognised
 	EPart Shown = EPart::Chest;
+	FVector Glimpse = FVector::ZeroVector;    // in the enemy's own frame, in the middle of what shows of him
 	bool bRushing = false;    // ordered to run
 	bool bFreshTrail = false; // Known changed since the last route was made
 	bool bSearched = false;   // Known was reached and nobody was there
