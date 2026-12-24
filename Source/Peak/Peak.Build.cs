@@ -8,6 +8,8 @@ public class Peak : ModuleRules
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore" });
 		PrivateDependencyModuleNames.Add("Sockets"); // motion from a phone
+		// Guns and people are generated and turned into static meshes at start-up.
+		PrivateDependencyModuleNames.AddRange(new[] { "MeshDescription", "StaticMeshDescription", "RenderCore", "RHI" });
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
 			// DualSense and DualShock 4 motion sensors are read straight from the HID driver.

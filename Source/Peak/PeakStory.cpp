@@ -22,6 +22,8 @@
 
 using namespace PeakCore;
 
+// Laying them out while guns never run dry would promise something that is not so.
+static TAutoConsoleVariable<int32> CVarPeakSupplies(TEXT("peak.Supplies"), 0, TEXT("1 lays out cartridges and bandages. For when reloading and bandaging take from the story's bag."));
 static TAutoConsoleVariable<int32> CVarPeakParty(TEXT("peak.Party"), 0, TEXT("1 opens with the party. Otherwise the story starts with waking up. -PeakParty on the command line does the same as 1."));
 
 namespace PeakScript
@@ -34,7 +36,16 @@ constexpr double CedarTilt[3] = {0.0, 5.0, 12.0};
 constexpr double BlastsEnd = 6.6;
 constexpr double PanicLead = 0.35;     // people are in full flight by the second flash
 constexpr double SilenceSeconds = 7.0;
-constexpr double CheckpointDrop = 5.0 * CityLayout::StoreyHeight; // never more floors than this to do again
+constexpr double CrewAhead = 1500.0;   // they are in their places before the player comes down the stairs
+constexpr double CrewNear = 600.0;     // and never appear closer than this
+constexpr int32 CrewAlive = 6;         // more than this at once is no fight any more
+constexpr double ReachAcross = 130.0;  // to pick something up
+constexpr double StreetQuiet = 1500.0; // from the end of the way
+constexpr double StreetEnd = 350.0;
+constexpr double StreetFar = 5500.0;   // walked in the street. Whoever takes another direction gets away too
+constexpr double DarkAfter = 2.5;
+constexpr double LastSeconds = 7.0;
+constexpr double BlackSeconds = 3.5;   // before anything is written on it
 
 static FVector At(const Vec3& Place) { return Peak::ToUnreal(Place); }
 static uint32 Bit(WeaponId Weapon) { return 1u << static_cast<uint32>(Weapon); }
@@ -99,6 +110,17 @@ void APeakStory::Begin()
 	NeighbourLight->SetWorldLocation(PeakScript::At(Places.NeighbourLamp) - FVector(60.0, 0.0, 0.0));
 	Pistol->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.022f)));
 	Pistol->SetWorldLocationAndRotation(PeakScript::At(Places.Pistol) + FVector(0.0, 0.0, 1.6), FRotator(0.0, 35.0, 90.0)); // flat on the floor
+	LayOutFinds();
+	for (int32 Stop = 0; Stop < static_cast<int32>(Way().size()); ++Stop)
+	{
+		for (int32 Index = 0; Index < static_cast<int32>(Way()[static_cast<size_t>(Stop)].Crew.size()); ++Index)
+		{
+			FPost Post;
+			Post.Stop = Stop;
+			Post.Index = Index;
+			Posts.Add(Post);
+		}
+	}
 
 	if (Now != EPeakAct::Party)
 	{
@@ -294,17 +316,7 @@ void APeakStory::Enter(EPeakAct Next)
 		{
 			Opening->Begin(*Game, *this);
 		}
-		const CityLayout& City = Game->City()->Layout();
-		const std::vector<int> Path = City.FindPath(City.NearestNode(Places.Pistol), City.NearestNode({0.0, 3000.0, 0.0}));
-		for (const int Index : Path)
-		{
-			const NavNode& Node = City.Nodes[static_cast<size_t>(Index)];
-			if (Node.Where == Region::Street)
-			{
-				break;
-			}
-			Trail.Add(Peak::ToUnreal(Node.Position));
-		}
+		PlanTrail();
 		break;
 	}
 
@@ -324,20 +336,14 @@ void APeakStory::Enter(EPeakAct Next)
 		break;
 
 	case EPeakAct::End:
-		for (APeakCharacter* Person : TArray<TObjectPtr<APeakCharacter>>(Game->Characters()))
-		{
-			if (IsValid(Person) && Person->Team == 1)
-			{
-				if (AController* Mind = Person->GetController())
-				{
-					Mind->Destroy();
-				}
-				Game->Dismiss(Person); // nobody shoots into the last lines
-			}
-		}
-		Say(TEXT("You're out."), 5.0);
-		Say(TEXT("PEAK          Enter or Share: play again"), 1.0e6);
+	{
+		Game->ClearCrew(false); // nobody shoots into the last lines
+		const int32 Seconds = FMath::FloorToInt32(Score.Seconds);
+		Say(TEXT(""), PeakScript::BlackSeconds);
+		Say(*FString::Printf(TEXT("time %d:%02d     shots %d     hits %d     deaths %d          Enter or Share: play again"),
+			Seconds / 60, Seconds % 60, Score.Shots(), Score.Hits(), Score.Deaths), 1.0e6);
 		break;
+	}
 	}
 }
 
@@ -364,6 +370,19 @@ void APeakStory::Tick(float DeltaSeconds)
 	const double Before = Clock;
 	Clock += DeltaSeconds;
 	UpdateSpeech(DeltaSeconds);
+	if (Now == EPeakAct::Waking || Now == EPeakAct::Descent)
+	{
+		Score.Seconds += DeltaSeconds;
+		if (LastPlayer.Get() != Player)
+		{
+			const bool bFirst = LastPlayer.IsExplicitlyNull();
+			LastPlayer = Player;
+			if (!bFirst)
+			{
+				StartAgain();
+			}
+		}
+	}
 	if (Opening && Now != EPeakAct::End)
 	{
 		Opening->Advance(*Player, DeltaSeconds);
@@ -430,7 +449,8 @@ void APeakStory::Tick(float DeltaSeconds)
 		break;
 
 	case EPeakAct::Descent:
-		UpdateDescent(*Player);
+		UpdateDescent(*Player, DeltaSeconds);
+		Wanted = (QuietFor - PeakScript::DarkAfter) / (PeakScript::LastSeconds - PeakScript::DarkAfter - 1.0);
 		break;
 
 	case EPeakAct::End:
@@ -506,25 +526,41 @@ void APeakStory::UpdateBlasts(double Before)
 	}
 }
 
-void APeakStory::UpdateDescent(APeakCharacter& Player)
+void APeakStory::UpdateDescent(APeakCharacter& Player, double DeltaSeconds)
 {
 	const CityLayout& City = Game->City()->Layout();
 	const FVector Here = Player.GetActorLocation();
 	LayBlood(Here);
 	TakeWeapons(Player);
+	TakeFinds(Player);
+	Count(Player);
 	if (Player.IsActive())
 	{
 		LastHeld = Player.HasWeapon(Player.Weapon().Current()) ? Player.Weapon().Current() : LastHeld;
 	}
 
-	if (Clock > NextGroan)
+	const bool bInStreet = Reached >= 0 && Reached == static_cast<int32>(Way().size()) - 1;
+	if (Clock > NextGroan && !bInStreet)
 	{
 		NextGroan = Clock + FMath::FRandRange(18.0, 45.0);
 		Game->Sound()->Groan(FVector(600.0, 0.0, Here.Z + FMath::FRandRange(-800.0, 1200.0)), 0.8f);
 	}
+	if (!Opening || !Opening->IsOver())
+	{
+		return; // the opening has its own goals, people and place to start again
+	}
 
+	SendCrew(Player);
+	if (bInStreet)
+	{
+		UpdateLastSteps(Player, DeltaSeconds);
+		if (Now != EPeakAct::Descent)
+		{
+			return;
+		}
+	}
 	const int32 Nearest = City.NearestNode(Peak::ToCore(Here - FVector(0.0, 0.0, 90.0)));
-	if (Nearest < 0)
+	if (Nearest < 0 || !Player.IsActive())
 	{
 		return;
 	}
@@ -533,32 +569,319 @@ void APeakStory::UpdateDescent(APeakCharacter& Player)
 	{
 		return; // falling, or somewhere odd
 	}
-	const double FromAlder = FMath::Max(FMath::Abs(Here.X + 2430.0), FMath::Abs(Here.Y));
-	if (Player.IsActive() && Node.Where == Region::Street && Here.Z < 250.0 && FromAlder > CityLayout::HalfWidth + 350.0)
+	Where = Node.Where;
+	Storey = Node.Storey;
+	const int32 Next = ReachedStop(Way(), Reached, Where, Storey);
+	if (Next != Reached)
 	{
-		Enter(EPeakAct::End);
+		Arrive(Next);
+	}
+}
+
+const std::vector<WayStop>& APeakStory::Way() const
+{
+	return Game->City()->Layout().Way;
+}
+
+void APeakStory::Arrive(int32 Next)
+{
+	const WayStop& Stop = Way()[static_cast<size_t>(Next)];
+	Reached = Next;
+	SafePlace = PeakScript::At(Stop.Arrive);
+	Goal = ANSI_TO_TCHAR(Stop.Goal);
+	BagAtCheckpoint = Bag;
+	for (FFind& Find : Finds)
+	{
+		Find.bKept = Find.bTaken;
+	}
+	NextCrew = 0.0;
+}
+
+void APeakStory::SendCrew(const APeakCharacter& Player)
+{
+	if (Clock < NextCrew || bLastSteps || !Player.IsActive())
+	{
 		return;
 	}
-	const FVector Floor = Peak::ToUnreal(Node.Position);
-	if (Player.IsActive() && Node.Where != Region::Bridge && SafePlace.Z - Floor.Z > PeakScript::CheckpointDrop)
+	NextCrew = Clock + 0.25;
+	int32 Alive = 0;
+	for (const TObjectPtr<APeakCharacter>& Person : Game->Characters())
 	{
-		SafePlace = Floor;
+		Alive += IsValid(Person) && Person->Team == 1 && Person->Body().Alive() ? 1 : 0;
 	}
-	if (Node.Where == Region::Birch && !bSeenCedar && Node.Storey == CityLayout::BurningStorey + 1)
+	for (FPost& Post : Posts)
 	{
-		Goal = TEXT("The stairs are burning. Cross into the tower that fell.");
+		if (Post.bSent && !Post.bBeaten)
+		{
+			const APeakCharacter* Person = Post.Person.Get();
+			Post.bBeaten = !Person || !Person->Body().Alive() || Person->Body().Dying();
+		}
+		if (Post.bSent || Post.bBeaten || Alive >= PeakScript::CrewAlive || Post.Stop < Reached || Post.Stop > Reached + 1)
+		{
+			continue;
+		}
+		const WayStop& Stop = Way()[static_cast<size_t>(Post.Stop)];
+		const FVector Gap = Player.GetActorLocation() - PeakScript::At(Stop.Arrive);
+		const bool bComing = Gap.Size2D() < PeakScript::CrewAhead && Gap.Z > -200.0 && Gap.Z < 1.5 * CityLayout::StoreyHeight;
+		const CrewPost& Place = Stop.Crew[static_cast<size_t>(Post.Index)];
+		if ((Post.Stop > Reached && !bComing) || !Game->MayAppear(PeakScript::At(Place.Feet), PeakScript::CrewNear))
+		{
+			continue;
+		}
+		if (APeakCharacter* Person = Game->SpawnPost(Place))
+		{
+			Post.Person = Person;
+			Post.bSent = true;
+			++Alive;
+		}
 	}
-	else if (Node.Where == Region::Wreck && !bSeenCedar)
+}
+
+void APeakStory::StartAgain()
+{
+	++Score.Deaths;
+	Score.Forget();
+	StreetWalked = QuietFor = 0.0;
+	LastStep = FVector::ZeroVector;
+	bLastSteps = false;
+	if (!Opening || !Opening->IsOver())
 	{
-		bSeenCedar = true;
-		SafePlace = Floor;
-		Goal = TEXT("Climb down through the fallen tower.");
+		return;
 	}
-	else if (Node.Where == Region::Alder && bSeenCedar && !bSeenAlder)
+	// Whoever is left goes back to where they waited. Nobody has to be beaten twice.
+	for (FPost& Post : Posts)
 	{
-		bSeenAlder = true;
-		SafePlace = Floor;
-		Goal = TEXT("Get down to the street. Six floors to go.");
+		const APeakCharacter* Person = Post.Person.Get();
+		Post.bBeaten = Post.bBeaten || (Post.bSent && (!Person || !Person->Body().Alive() || Person->Body().Dying()));
+		Post.bSent = false;
+		Post.Person = nullptr;
+	}
+	Game->ClearCrew(false);
+	Bag = BagAtCheckpoint;
+	for (FFind& Find : Finds)
+	{
+		if (Find.bTaken && !Find.bKept && SupplyOf(Find).Kind != SupplyKind::Weapon) // guns stay with the player
+		{
+			Find.bTaken = false;
+			ShowFind(Find, true);
+		}
+	}
+	NextCrew = 0.0;
+}
+
+void APeakStory::Count(const APeakCharacter& Player)
+{
+	if (Player.IsActive() && Player.IsArmed())
+	{
+		Score.Watch(Player.Weapon().Current(), Player.Weapon().Ammo());
+	}
+	for (const TObjectPtr<APeakCharacter>& Person : Game->Characters())
+	{
+		if (!IsValid(Person) || Person->Team != 1)
+		{
+			continue;
+		}
+		const int32 Wounds = static_cast<int32>(Person->Body().Wounds().size());
+		int32& Seen = WoundsSeen.FindOrAdd(TWeakObjectPtr<APeakCharacter>(Person.Get()));
+		const APeakCharacter* Attacker = Person->LastAttacker.Get();
+		if (Wounds > Seen && Attacker && Attacker->Team == 0)
+		{
+			Score.Hit(); // a load of shot is one hit
+		}
+		Seen = Wounds;
+	}
+}
+
+void APeakStory::UpdateLastSteps(const APeakCharacter& Player, double DeltaSeconds)
+{
+	if (!Player.IsActive())
+	{
+		QuietFor = 0.0;
+		return;
+	}
+	const FVector Here = Player.GetActorLocation();
+	const double Step = FVector::Dist2D(Here, LastStep);
+	StreetWalked += LastStep.IsZero() || Step > 200.0 ? 0.0 : Step;
+	LastStep = Here;
+	const double Left = FVector::Dist2D(Here, PeakScript::At(Way().back().Leave));
+	if (!bLastSteps && (Left < PeakScript::StreetQuiet || StreetWalked > PeakScript::StreetFar - PeakScript::StreetQuiet))
+	{
+		bLastSteps = true;
+		Goal.Empty();
+	}
+	if (bLastSteps)
+	{
+		Game->ClearCrew(true); // nobody follows, and nobody is seen to vanish
+	}
+	if (QuietFor > 0.0 || Left < PeakScript::StreetEnd || StreetWalked > PeakScript::StreetFar)
+	{
+		QuietFor += DeltaSeconds; // the player still walks while it gets dark
+	}
+	if (QuietFor > PeakScript::LastSeconds)
+	{
+		Enter(EPeakAct::End);
+	}
+}
+
+void APeakStory::PlanTrail()
+{
+	const CityLayout& City = Game->City()->Layout();
+	int From = City.NearestNode(City.Places.Pistol);
+	for (const WayStop& Stop : Way())
+	{
+		for (const Vec3& Spot : {Stop.Arrive, Stop.Leave}) // through every place, as the player is meant to go
+		{
+			const int To = City.NearestNode(Spot);
+			for (const int Index : City.FindPath(From, To))
+			{
+				const NavNode& Node = City.Nodes[static_cast<size_t>(Index)];
+				if (Node.Where == Region::Street)
+				{
+					return;
+				}
+				const FVector Point = Peak::ToUnreal(Node.Position);
+				if (Trail.IsEmpty() || !Trail.Last().Equals(Point, 1.0))
+				{
+					Trail.Add(Point);
+				}
+			}
+			From = To;
+		}
+	}
+}
+
+// ---------------------------------------------------------------- things to pick up
+
+bool APeakStory::SuppliesCount()
+{
+	return CVarPeakSupplies.GetValueOnGameThread() != 0;
+}
+
+const Supply& APeakStory::SupplyOf(const FFind& Find) const
+{
+	return Way()[static_cast<size_t>(Find.Stop)].Supplies[static_cast<size_t>(Find.Index)];
+}
+
+void APeakStory::LayOutFinds()
+{
+	UMaterialInstanceDynamic* Dark = Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.022f));
+	UMaterialInstanceDynamic* Wood = Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.16f, 0.07f, 0.03f));
+	UMaterialInstanceDynamic* Card = Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.35f, 0.22f, 0.08f));
+	UMaterialInstanceDynamic* Linen = Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.75f, 0.73f, 0.68f));
+	for (int32 Stop = 0; Stop < static_cast<int32>(Way().size()); ++Stop)
+	{
+		const WayStop& Place = Way()[static_cast<size_t>(Stop)];
+		for (int32 Index = 0; Index < static_cast<int32>(Place.Supplies.size()); ++Index)
+		{
+			const Supply& Thing = Place.Supplies[static_cast<size_t>(Index)];
+			if (Thing.Kind != SupplyKind::Weapon && !SuppliesCount())
+			{
+				continue;
+			}
+			FFind Find;
+			Find.Stop = Stop;
+			Find.Index = Index;
+			Find.First = FindModels.Num();
+			// Flat on whatever it lies on, each turned another way.
+			const FVector Up = Peak::ToUnreal(Place.Up);
+			const double Turn = 1.9 * Finds.Num();
+			const FQuat Lying = FRotationMatrix::MakeFromZX(Up, FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0.0)).ToQuat();
+			const auto Box = [&](const FVector& Size, const FVector& Middle, UMaterialInterface* Finish)
+			{
+				UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
+				Part->SetupAttachment(RootComponent);
+				Part->SetStaticMesh(Pistol->GetStaticMesh());
+				Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Part->SetCastShadow(false);
+				Part->SetCullDistance(3000.0f);
+				Part->SetMaterial(0, Finish);
+				Part->SetWorldTransform(FTransform(Lying, PeakScript::At(Thing.Position) + Lying.RotateVector(Middle), Size / 100.0));
+				Part->RegisterComponent();
+				FindModels.Add(Part);
+			};
+			switch (Thing.Kind)
+			{
+			case SupplyKind::Weapon:
+			{
+				UMaterialInterface* Stock = Thing.Gun == WeaponId::M4A1 ? Dark : Wood;
+				Box(FVector(34.0, 6.0, 4.5), FVector(4.0, 0.0, 2.5), Dark);     // receiver
+				Box(FVector(40.0, 2.4, 2.4), FVector(40.0, 1.0, 2.5), Dark);    // barrel
+				Box(FVector(20.0, 4.6, 4.0), FVector(30.0, 0.0, 2.3), Stock);    // fore-end
+				Box(FVector(26.0, 9.0, 3.6), FVector(-25.0, -2.5, 2.2), Stock);
+				Box(FVector(4.0, 10.0, 3.0), FVector(-7.0, -7.0, 2.0), Stock);   // grip
+				if (Thing.Gun != WeaponId::M870)
+				{
+					Box(FVector(6.0, 17.0, 2.6), FVector(11.0, -10.0, 2.0), Dark); // magazine
+				}
+				break;
+			}
+			case SupplyKind::Rounds:
+				Box(FVector(12.0, 8.0, 6.0), FVector(0.0, 0.0, 3.0), Card);
+				Box(FVector(12.4, 8.4, 1.5), FVector(0.0, 0.0, 5.2), Dark);
+				break;
+			case SupplyKind::Bandage:
+				Box(FVector(13.0, 7.0, 7.0), FVector(0.0, 0.0, 3.5), Linen);
+				break;
+			}
+			Find.Parts = FindModels.Num() - Find.First;
+			Finds.Add(Find);
+		}
+	}
+}
+
+void APeakStory::ShowFind(const FFind& Find, bool bShow)
+{
+	for (int32 Part = Find.First; Part < Find.First + Find.Parts; ++Part)
+	{
+		FindModels[Part]->SetVisibility(bShow);
+	}
+}
+
+void APeakStory::TakeFinds(APeakCharacter& Player)
+{
+	if (!Player.IsActive())
+	{
+		return;
+	}
+	const FVector Feet = Player.BodyFrame().GetLocation();
+	for (FFind& Find : Finds)
+	{
+		const Supply& Thing = SupplyOf(Find);
+		const FVector Gap = PeakScript::At(Thing.Position) - Feet;
+		if (Find.bTaken || Gap.Size2D() > PeakScript::ReachAcross || Gap.Z < -60.0 || Gap.Z > 170.0)
+		{
+			continue;
+		}
+		const bool bWeapon = Thing.Kind == SupplyKind::Weapon;
+		const bool bNew = bWeapon && !(Owned & PeakScript::Bit(Thing.Gun));
+		if (bNew)
+		{
+			Owned |= PeakScript::Bit(Thing.Gun);
+			Player.Give(Thing.Gun);
+			Say(*FString::Printf(TEXT("You take the %s."), ANSI_TO_TCHAR(GetWeapon(Thing.Gun).Name)), 3.0);
+		}
+		else if (!SuppliesCount() || (Thing.Kind == SupplyKind::Bandage ? Bag.Bandages() >= SupplyBag::MostBandages : Bag.Rounds(Thing.Gun) >= SupplyBag::MostRounds))
+		{
+			continue; // no use for it, so it stays where it is
+		}
+		else if (Thing.Kind == SupplyKind::Bandage)
+		{
+			Say(TEXT("A bandage."), 2.0);
+		}
+		else
+		{
+			Say(*FString::Printf(TEXT("%d cartridges."), Thing.Count), 2.0);
+		}
+		if (bWeapon)
+		{
+			Bag.AddRounds(Thing.Gun, Thing.Count);
+		}
+		else
+		{
+			Bag.Add(Thing);
+		}
+		Find.bTaken = true;
+		ShowFind(Find, false);
 	}
 }
 
@@ -619,7 +942,25 @@ void APeakStory::MovePlayer(const FVector& Feet, double Yaw)
 
 bool APeakStory::EnemiesAllowed() const
 {
-	return Now == EPeakAct::Descent && Opening && Opening->IsQuietOver();
+	return Now == EPeakAct::Descent && Opening && Opening->IsQuietOver() && !bLastSteps;
+}
+
+int32 APeakStory::Wanderers() const
+{
+	return WanderersWanted(Way(), Reached, Where, Storey);
+}
+
+WeaponId APeakStory::WandererGun() const
+{
+	for (size_t Stop = static_cast<size_t>(FMath::Max(Reached, 0)); Stop < Way().size(); ++Stop)
+	{
+		const std::vector<CrewPost>& Crew = Way()[Stop].Crew;
+		if (!Crew.empty())
+		{
+			return Crew[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Crew.size()) - 1))].Gun;
+		}
+	}
+	return WeaponId::Glock17;
 }
 
 bool APeakStory::WalksSlowly() const
@@ -635,6 +976,11 @@ FVector APeakStory::Checkpoint(double& OutYaw) const
 		const FVector Start = PeakScript::At(Places.PartyStart);
 		OutYaw = PeakScript::YawTo(Start, PeakScript::At(Places.PartyCentre));
 		return Start;
+	}
+	if (Reached >= 0)
+	{
+		OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Way()[static_cast<size_t>(Reached)].LookAt));
+		return SafePlace;
 	}
 	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Now < EPeakAct::Descent ? Places.Corner : Opening && Opening->IsOver() ? Places.CedarPivot : Places.AmbushDoor));
 	return SafePlace;

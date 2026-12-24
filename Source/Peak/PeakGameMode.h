@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Encounters.h"
 #include "Core/Weapons.h"
 #include "GameFramework/GameModeBase.h"
 #include "PeakGameMode.generated.h"
@@ -41,6 +42,14 @@ public:
 	void Dismiss(APeakCharacter* Character);
 	/** One of the opponents, armed and searching. */
 	APeakCharacter* SpawnCrew(const FVector& Feet, double Yaw, PeakCore::WeaponId Weapon);
+	/** The same for somebody who waits at a place on the way. Null with peak.Bots 0. */
+	APeakCharacter* SpawnPost(const PeakCore::CrewPost& Post);
+	/** Where this person waits and walks, or null for those who wander. For the bot, whose body is made before the post is known: ask in Tick. */
+	const PeakCore::CrewPost* PostOf(APeakCharacter* Body) const;
+	/** Out of the player's sight and at least this far away. */
+	bool MayAppear(const FVector& Feet, double Distance) const;
+	/** Takes all living opponents out of play. */
+	void ClearCrew(bool bOnlyUnseen);
 
 	/** Everyone in play, dead bodies included until they are cleared. */
 	const TArray<TObjectPtr<APeakCharacter>>& Characters() const { return Everyone; }
@@ -51,6 +60,7 @@ public:
 
 private:
 	void SpawnBot();
+	APeakCharacter* FindPlayer() const;
 	/** Someone the player has long passed, who can come back as someone ahead. */
 	bool IsLeftBehind(const APeakCharacter& Bot) const;
 	/** A place to stand on: feet position of a reachable point, at least MinDistance from Avoid. */
@@ -64,5 +74,6 @@ private:
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Everyone;
 
 	TMap<TWeakObjectPtr<APeakCharacter>, double> DeadSince;
+	TMap<TWeakObjectPtr<APeakCharacter>, PeakCore::CrewPost> Posts;
 	int32 KillCount = 0;
 };

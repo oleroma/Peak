@@ -1,0 +1,450 @@
+// The way from the top floor to the street, place by place: can it be walked, are there two ways, does leaning pay, does the ammunition last?
+#include <algorithm>
+#include <cstring>
+
+#include "Check.h"
+#include "CityLayout.h"
+#include "Lean.h"
+
+using namespace PeakCore;
+
+namespace
+{
+/** Blocks sorted into cells, because thousands of lines of sight are checked here. */
+class SightLines
+{
+public:
+	explicit SightLines(const CityLayout& city) : City(city)
+	{
+		for (size_t i = 0; i < city.Blocks.size(); ++i)
+		{
+			const Block& b = city.Blocks[i];
+			if (b.When == Moment::Before)
+			{
+				continue;
+			}
+			const double r = Length(b.Half);
+			Low.push_back(b.Box.Origin.z - r);
+			High.push_back(b.Box.Origin.z + r);
+			Index.push_back(i);
+		}
+	}
+	bool Clear(const Vec3& from, const Vec3& to) const
+	{
+		const Vec3 way = to - from;
+		const double lo = std::min(from.z, to.z), hi = std::max(from.z, to.z), length = Length(way);
+		for (size_t n = 0; n < Index.size(); ++n)
+		{
+			if (Low[n] > hi || High[n] < lo)
+			{
+				continue;
+			}
+			const Block& b = City.Blocks[Index[n]];
+			const double along = Clamp(Dot(b.Box.Origin - from, way) / (length * length), 0.0, 1.0);
+			if (Length(from + way * along - b.Box.Origin) > Length(b.Half))
+			{
+				continue;
+			}
+			if (Hits(b, from, to))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+private:
+	static bool Hits(const Block& b, const Vec3& from, const Vec3& to)
+	{
+		const Vec3 a = b.Box.ToLocal(from), d = b.Box.ToLocal(to) - a;
+		const double start[3] = {a.x, a.y, a.z}, step[3] = {d.x, d.y, d.z}, half[3] = {b.Half.x, b.Half.y, b.Half.z};
+		double low = 0.0, high = 1.0;
+		for (int n = 0; n < 3; ++n)
+		{
+			if (std::fabs(step[n]) < 1e-9)
+			{
+				if (std::fabs(start[n]) > half[n])
+				{
+					return false;
+				}
+				continue;
+			}
+			const double p = (-half[n] - start[n]) / step[n], q = (half[n] - start[n]) / step[n];
+			low = std::max(low, std::min(p, q));
+			high = std::min(high, std::max(p, q));
+		}
+		return high > low;
+	}
+
+	const CityLayout& City;
+	std::vector<double> Low, High;
+	std::vector<size_t> Index;
+};
+
+const Vec3 Eye{0, 0, 165}, Chest{0, 0, 130};
+
+const NavNode& At(const CityLayout& city, int node) { return city.Nodes[static_cast<size_t>(node)]; }
+
+double GapTo(const CityLayout& city, const Vec3& spot) { return Length(At(city, city.NearestNode(spot)).Position - spot); }
+
+double LengthOf(const CityLayout& city, const std::vector<int>& path)
+{
+	double length = 0.0;
+	for (size_t n = 1; n < path.size(); ++n)
+	{
+		length += Length(At(city, path[n]).Position - At(city, path[n - 1]).Position);
+	}
+	return length;
+}
+
+/** Can one get there without using certain points? */
+template <typename Forbidden>
+bool Reaches(const CityLayout& city, int from, int to, Forbidden&& forbidden)
+{
+	std::vector<bool> seen(city.Nodes.size(), false);
+	std::vector<int> open{from};
+	seen[static_cast<size_t>(from)] = true;
+	while (!open.empty())
+	{
+		const int node = open.back();
+		open.pop_back();
+		if (node == to)
+		{
+			return true;
+		}
+		for (const int next : At(city, node).Links)
+		{
+			if (!seen[static_cast<size_t>(next)] && !forbidden(At(city, next)))
+			{
+				seen[static_cast<size_t>(next)] = true;
+				open.push_back(next);
+			}
+		}
+	}
+	return false;
+}
+
+bool Near(const NavNode& n, const Vec3& spot, double within)
+{
+	return std::fabs(n.Position.z - spot.z) < 170 && std::hypot(n.Position.x - spot.x, n.Position.y - spot.y) < within;
+}
+
+void Named(bool ok, const WayStop& stop, const char* what, int line)
+{
+	if (!ok)
+	{
+		std::printf("  %s:\n", stop.Name);
+	}
+	Expect(ok, what, line);
+}
+#define EXPECT_AT(stop, cond) Named((cond), (stop), #cond, __LINE__)
+
+void TestTheWholeWay(const CityLayout& city)
+{
+	const int wake = city.NearestNode(city.Places.WakeUp);
+	const std::vector<int> all = city.FindPath(wake, city.NearestNode(city.Way.back().Leave));
+	EXPECT(!all.empty());
+	double total = 0.0;
+	int from = wake;
+	for (const WayStop& stop : city.Way)
+	{
+		const int in = city.NearestNode(stop.Arrive), out = city.NearestNode(stop.Leave);
+		EXPECT_AT(stop, GapTo(city, stop.Arrive) < 160);
+		EXPECT_AT(stop, GapTo(city, stop.Leave) < 160);
+		const std::vector<int> there = city.FindPath(from, in), through = city.FindPath(in, out);
+		EXPECT_AT(stop, !there.empty());
+		EXPECT_AT(stop, !through.empty());
+		const double before = LengthOf(city, there), inside = LengthOf(city, through);
+		std::printf("  %-16s storey %2d  %5.0f m to it, %4.0f m through, %zu crew, %zu supplies\n", stop.Name, stop.Storey, before / 100, inside / 100, stop.Crew.size(), stop.Supplies.size());
+		total += before + inside;
+		from = out;
+		// The shortest way leads through every place. Only the lobby has an alternative, over the foot of the fallen tower.
+		if (std::strcmp(stop.Name, "lobby") != 0)
+		{
+			EXPECT_AT(stop, stop.Where == Region::Street || std::any_of(all.begin(), all.end(), [&](int n) { return Near(At(city, n), stop.Arrive, 500); }));
+			EXPECT_AT(stop, std::any_of(all.begin(), all.end(), [&](int n) { return Near(At(city, n), stop.Leave, 500); }));
+		}
+	}
+	std::printf("  %.0f m in all, %.0f m at the shortest\n", total / 100, LengthOf(city, all) / 100);
+	EXPECT(total > 90000 && total < 160000);
+	EXPECT(city.Way.back().Where == Region::Street);
+}
+
+void TestNoWayRound(const CityLayout& city)
+{
+	const int street = city.NearestNode(city.Way.back().Leave);
+	for (const WayStop& stop : city.Way)
+	{
+		if (stop.Where != Region::Birch && stop.Where != Region::Alder)
+		{
+			continue;
+		}
+		// Without the middle of its floor nobody gets down, so the floor has to be crossed.
+		const bool crossed = stop.Storey != 28 && stop.Storey != 6 && stop.Storey != 0;
+		const Vec3 middle = (stop.Arrive + stop.Leave) * 0.5;
+		const auto onFloor = [&](const NavNode& n)
+		{
+			return n.Where == stop.Where && std::fabs(n.Position.z - middle.z) < 60 && Length(n.Position - stop.Arrive) > 330 && Length(n.Position - stop.Leave) > 330;
+		};
+		if (crossed)
+		{
+			EXPECT_AT(stop, !Reaches(city, city.NearestNode(stop.Arrive), street, onFloor));
+		}
+		if (Length(stop.Ways[0]) > 0.0)
+		{
+			for (int way = 0; way < 2; ++way)
+			{
+				EXPECT_AT(stop, GapTo(city, stop.Ways[way]) < 80);
+				EXPECT_AT(stop, Reaches(city, city.NearestNode(stop.Arrive), city.NearestNode(stop.Leave), [&](const NavNode& n) { return Near(n, stop.Ways[way], 190); }));
+			}
+		}
+	}
+	// A hole in a floor would be a shortcut. A slab hangs down through the ones that are meant.
+	BlockIndex index;
+	index.Build(city.Blocks);
+	const auto holes = [&](double originX, int k, double fromX)
+	{
+		int count = 0;
+		for (double x = fromX; x < 1150; x += 100)
+		{
+			for (double y = -1150; y < 1150; y += 100)
+			{
+				const bool stairs = (x > -410 && x < 10 && y > -810 && y < -390) || (x > -10 && x < 410 && y > 390 && y < 810);
+				const bool hangs = originX > 0 && ((k == 23 && y > 790 && x > -10 && x < 810) || (k == 22 && y < -790 && std::fabs(x) < 410) || (k == 20 && y < -790 && x > -10 && x < 810));
+				double ground = 0.0;
+				count += !stairs && !hangs && !index.FindGround(originX + x, y, k * 360.0 - 60, k * 360.0 + 340, ground) ? 1 : 0;
+			}
+		}
+		return count;
+	};
+	for (int k = 20; k <= 27; ++k)
+	{
+		EXPECT(holes(3690, k, k > 21 ? -1150 : -350) == 0);
+	}
+	EXPECT(holes(3690, 19, -350) == 0);
+	EXPECT(holes(3690, 13, -1100) == 0);
+	for (int k = 0; k <= 5; ++k)
+	{
+		EXPECT(holes(-2430, k, -1150) == 0);
+	}
+}
+
+/** Spots where an upright body is hidden from somebody and a lean shows him, at this distance or more. */
+int LeaningSpots(const SightLines& sight, const BlockIndex& index, const CityLayout& city, const WayStop& stop, const Vec3& threat)
+{
+	int spots = 0;
+	for (const NavNode& n : city.Nodes)
+	{
+		if (n.Where != stop.Where || std::fabs(n.Position.z - threat.z) > 330 || Length(n.Position - threat) < 250 || Length(n.Position - threat) > 1600)
+		{
+			continue;
+		}
+		bool found = false;
+		for (int step = 0; step < 48 && !found; ++step)
+		{
+			const double angle = step % 8 * Pi / 4, reach = 35.0 * (step / 8);
+			Vec3 feet = n.Position + Vec3{reach * std::cos(angle), reach * std::sin(angle), 0};
+			if (!index.FindGround(feet.x, feet.y, feet.z - 60, feet.z + 60, feet.z) || !index.CanWalk(n.Position, feet) || sight.Clear(feet + Eye, threat + Chest) || sight.Clear(feet + Chest, threat + Eye))
+			{
+				continue;
+			}
+			for (const double side : {-1.0, 1.0})
+			{
+				LeanPose pose;
+				pose.AngleDeg = side * LeanPose::FullLeanDeg;
+				const Vec3 e = pose.Eye(0.0), way = Normalized(Vec3{threat.x - feet.x, threat.y - feet.y, 0});
+				const Vec3 out = feet + Vec3{-way.y * e.y, way.x * e.y, e.z};
+				found |= sight.Clear(feet + Eye, out) && sight.Clear(out, threat + Chest);
+			}
+		}
+		spots += found ? 1 : 0;
+	}
+	return spots;
+}
+
+void TestCrew(const CityLayout& city)
+{
+	const SightLines sight(city);
+	BlockIndex index;
+	index.Build(city.Blocks);
+	int all = 0;
+	for (const WayStop& stop : city.Way)
+	{
+		EXPECT_AT(stop, stop.Crew.size() <= 3);
+		EXPECT_AT(stop, (stop.Mood == Tension::Quiet) == stop.Crew.empty());
+		all += static_cast<int>(stop.Crew.size());
+		for (const CrewPost& post : stop.Crew)
+		{
+			const int here = city.NearestNode(post.Feet);
+			EXPECT_AT(stop, GapTo(city, post.Feet) < 80 && index.CanStand(At(city, here).Position));
+			for (const Vec3& to : {post.RoundsTo, post.Flank})
+			{
+				EXPECT_AT(stop, GapTo(city, to) < 80 && !city.FindPath(here, city.NearestNode(to)).empty());
+			}
+			EXPECT_AT(stop, Length(post.Feet - stop.Arrive) > 500);
+			EXPECT_AT(stop, stop.Where == Region::Street || !sight.Clear(stop.Arrive + Eye, post.Feet + Eye)); // nobody shoots at a new life
+			const int spots = LeaningSpots(sight, index, city, stop, post.Feet);
+			std::printf("  %-14s %zu: %d spots to lean from\n", stop.Name, static_cast<size_t>(&post - stop.Crew.data()), spots);
+			EXPECT_AT(stop, spots >= 3);
+		}
+	}
+	EXPECT(all >= 20 && all <= 30);
+	// It gets worse and it lets go again: never three hard places in a row, and quiet ones among them.
+	int hard = 0, quiet = 0;
+	for (const WayStop& stop : city.Way)
+	{
+		hard = stop.Mood >= Tension::Fight ? hard + 1 : 0;
+		quiet += stop.Mood == Tension::Quiet ? 1 : 0;
+		EXPECT_AT(stop, hard < 3);
+	}
+	EXPECT(quiet >= 4);
+}
+
+/** Walks the shortest way and asks at every point where the story thinks the player is. */
+void TestProgress(const CityLayout& city)
+{
+	const std::vector<WayStop>& way = city.Way;
+	const std::vector<int> path = city.FindPath(city.NearestNode(city.Places.WakeUp), city.NearestNode(way.back().Leave));
+	int current = -1;
+	size_t seen = 0;
+	for (const int n : path)
+	{
+		const NavNode& node = city.Nodes[static_cast<size_t>(n)];
+		const int next = ReachedStop(way, current, node.Where, node.Storey);
+		EXPECT(next >= current);
+		if (next != current)
+		{
+			// The new life starts on this very floor, not somewhere the player has yet to get to.
+			const WayStop& stop = way[static_cast<size_t>(next)];
+			EXPECT_AT(stop, next == current + 1 || std::strcmp(stop.Name, "street") == 0);
+			EXPECT_AT(stop, node.Storey == stop.Storey);
+			++seen;
+		}
+		current = next;
+	}
+	EXPECT(seen >= way.size() - 1); // the lobby is the only one that can be left out
+	EXPECT(current == static_cast<int>(way.size()) - 1);
+	for (size_t i = 0; i < way.size(); ++i)
+	{
+		const NavNode& start = city.Nodes[static_cast<size_t>(city.NearestNode(way[i].Arrive))];
+		EXPECT_AT(way[i], ReachedStop(way, static_cast<int>(i) - 1, start.Where, start.Storey) == static_cast<int>(i));
+		const int wanderers = WanderersWanted(way, static_cast<int>(i), way[i].Where, way[i].Storey);
+		EXPECT_AT(way[i], way[i].Mood == Tension::Quiet || way[i].Where == Region::Street ? wanderers == 0 : wanderers > 0);
+	}
+	EXPECT(WanderersWanted(way, -1, Region::Birch, 30) == 2 && WanderersWanted(way, 0, Region::Birch, 27) == 1);
+}
+
+void TestTally()
+{
+	Tally tally;
+	tally.Watch(WeaponId::Glock17, 18);
+	tally.Watch(WeaponId::Glock17, 17);
+	tally.Watch(WeaponId::Glock17, 18); // reloaded
+	tally.Watch(WeaponId::M870, 7);     // another gun is not eleven shots
+	tally.Watch(WeaponId::M870, 6);
+	tally.Forget();
+	tally.Watch(WeaponId::M870, 2);
+	EXPECT(tally.Shots() == 2);
+	tally.Hit();
+	EXPECT(tally.Hits() == 1);
+	tally.Hit();
+	tally.Hit();
+	EXPECT(tally.Hits() == 2);
+}
+
+void TestSupplies(const CityLayout& city)
+{
+	BlockIndex index;
+	index.Build(city.Blocks);
+	SupplyBag bag;
+	bool owned[static_cast<int>(WeaponId::Count)] = {};
+	owned[static_cast<int>(WeaponId::Glock17)] = true;
+	const auto usable = [&]
+	{
+		int most = 0;
+		for (const WeaponId gun : {WeaponId::Glock17, WeaponId::M870, WeaponId::M4A1, WeaponId::AKM})
+		{
+			most += owned[static_cast<int>(gun)] ? bag.Rounds(gun) : 0;
+		}
+		return most;
+	};
+	for (const WayStop& stop : city.Way)
+	{
+		for (const Supply& s : stop.Supplies)
+		{
+			// Within reach of an arm from where one can walk.
+			bool reached = false;
+			for (const NavNode& n : city.Nodes)
+			{
+				if (reached || n.Where != stop.Where || Length(n.Position - s.Position) > 500 || std::fabs(n.Position.z - s.Position.z) > 200)
+				{
+					continue;
+				}
+				for (int step = 0; step < 24 && !reached; ++step)
+				{
+					const double angle = step % 8 * Pi / 4, reach = 45.0 * (step / 8 + 1);
+					Vec3 feet{s.Position.x + reach * std::cos(angle), s.Position.y + reach * std::sin(angle), n.Position.z};
+					reached = index.FindGround(feet.x, feet.y, s.Position.z - 160, s.Position.z + 25, feet.z) && index.CanStand(feet) && index.CanWalk(n.Position, feet);
+				}
+			}
+			if (!reached)
+			{
+				std::printf("  out of reach: kind %d of %s\n", static_cast<int>(s.Kind), stop.Name);
+			}
+			EXPECT_AT(stop, reached);
+			double under = 0.0;
+			EXPECT_AT(stop, index.FindGround(s.Position.x, s.Position.y, s.Position.z - 6, s.Position.z + 6, under)); // it lies on something
+			bag.Add(s);
+			if (s.Kind == SupplyKind::Weapon)
+			{
+				owned[static_cast<int>(s.Gun)] = true;
+				bag.AddRounds(s.Gun, s.Count);
+			}
+		}
+		// Somebody who misses three times out of four still gets through, without a single gun from the dead.
+		const int needed = 7 * static_cast<int>(stop.Crew.size());
+		if (usable() < needed)
+		{
+			std::printf("  %s: %d rounds for %d\n", stop.Name, usable(), needed);
+		}
+		EXPECT_AT(stop, usable() >= needed);
+		const int before = usable();
+		int left = needed;
+		for (const WeaponId gun : {WeaponId::Glock17, WeaponId::M870, WeaponId::M4A1, WeaponId::AKM})
+		{
+			left -= owned[static_cast<int>(gun)] ? bag.TakeRounds(gun, left) : 0;
+		}
+		std::printf("  %-16s %2d rounds, %2d of them needed\n", stop.Name, before, needed);
+		EXPECT_AT(stop, usable() <= 75); // and is never rich
+	}
+	EXPECT(owned[static_cast<int>(WeaponId::M870)] && owned[static_cast<int>(WeaponId::M4A1)] && owned[static_cast<int>(WeaponId::AKM)]);
+}
+
+void TestBag()
+{
+	SupplyBag bag;
+	bag.Add({SupplyKind::Rounds, {}, WeaponId::Glock17, 17});
+	EXPECT(bag.Rounds(WeaponId::MP5A3) == 17); // the same cartridge
+	EXPECT(bag.TakeRounds(WeaponId::MP5A3, 30) == 17 && bag.TakeRounds(WeaponId::Glock17, 1) == 0);
+	bag.AddRounds(WeaponId::AKM, 500);
+	EXPECT(bag.Rounds(WeaponId::AKM) == SupplyBag::MostRounds && bag.Rounds(WeaponId::M4A1) == 0);
+	EXPECT(!bag.TakeBandage());
+	bag.Add({SupplyKind::Bandage, {}, WeaponId::Count, 1});
+	EXPECT(bag.Bandages() == 1 && bag.TakeBandage() && !bag.TakeBandage());
+}
+}
+
+int main()
+{
+	const CityLayout city;
+	std::printf("%zu blocks, %zu points, %zu fires\n", city.Blocks.size(), city.Nodes.size(), city.Fires.size());
+	EXPECT(city.Blocks.size() < 24102 * 5 / 4);
+	TestTheWholeWay(city);
+	TestNoWayRound(city);
+	TestCrew(city);
+	TestProgress(city);
+	TestTally();
+	TestSupplies(city);
+	TestBag();
+	return Report();
+}

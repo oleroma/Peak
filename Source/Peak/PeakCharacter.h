@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/BodyModels.h"
 #include "Core/HitReaction.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
@@ -11,6 +12,7 @@ class UCameraComponent;
 class UMaterialInstanceDynamic;
 class UStaticMesh;
 class UStaticMeshComponent;
+struct FPeakShape;
 
 /** What a player or a bot wants to do this frame. Controllers fill it in, the character does what its body still can. */
 struct FPeakIntent
@@ -90,19 +92,32 @@ private:
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateBodyMeshes();
+	void BuildBodyShapes();
+	/** The body as boxes and balls, for when the engine cannot build the generated meshes. */
+	void BuildBodyBoxes();
 	void WearGear();
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
 	void BuildWeaponMesh();
+	/** Everything drawn on a character starts here: it touches nothing and can be seen by all. */
+	UStaticMeshComponent* AddModel(USceneComponent* Parent, UStaticMesh* Model);
+	/** Gives a generated mesh to a component, each of its finishes from the list. */
+	void Dress(UStaticMeshComponent* Part, const FPeakShape& Shape, const TArray<TObjectPtr<UMaterialInstanceDynamic>>& Finishes);
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY() TObjectPtr<USceneComponent> WeaponRoot;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyModels;  // in the order of PeakCore::BodyPiece, empty when boxes are drawn
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> WeaponShape;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyFinishes; // in the order of PeakCore::BodySlot
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
+
+	// The boxes. All of these stay empty while the generated meshes work.
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WeaponParts;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Gear;        // of the crew only, in the order of PeakCore::GearParts
-	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
-	UPROPERTY() TObjectPtr<UStaticMesh> WeaponBox;
-	UPROPERTY() TObjectPtr<UStaticMesh> WeaponCylinder;
+	UPROPERTY() TObjectPtr<UStaticMesh> BoxModel;
+	UPROPERTY() TObjectPtr<UStaticMesh> CylinderModel;
+	UPROPERTY() TObjectPtr<UStaticMesh> BallModel;
 
 	/** Where the gun points relative to the view: sway, and whatever a hit does to it. */
 	FQuat GunOffset() const { return FRotator(Sway.Y + Reaction.PitchDeg(), Sway.X + Reaction.YawDeg(), 0.0).Quaternion(); }
@@ -113,6 +128,10 @@ private:
 	PeakCore::LeanMotion Lean;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
+
+	PeakCore::Attire Wears = PeakCore::Attire::Guest;
+	PeakCore::HandShape Hands[2] = {PeakCore::HandShape::Count, PeakCore::HandShape::Count}; // left and right, as drawn now
+	double Grasp = 0.0;                            // 1 with both hands on the gun, 0 when they have let go
 
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;

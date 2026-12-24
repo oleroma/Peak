@@ -7,8 +7,13 @@
 #include "Engine/World.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "PeakCity.h"
+#include "PeakGameMode.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
+
+static TAutoConsoleVariable<int32> CVarPeakDrift(TEXT("peak.Drift"), 1, TEXT("0 turns off paper, ash and sparks at the holes in the facades."));
 
 namespace PeakEffectLimits
 {
@@ -21,6 +26,14 @@ constexpr int32 PuffsPerFire = 9;
 constexpr int32 FireLights = 8;          // small fires that really light their surroundings
 constexpr double FireSight = 6000.0;     // small fires further away than this rest
 constexpr double BigFire = 250.0;        // these are landmarks and never rest
+constexpr int32 OpenHoles = 5;           // the nearest ones have something blowing in
+constexpr int32 PapersPerHole = 5;
+constexpr int32 AshPerHole = 16;
+constexpr double HoleSight = 3200.0;
+constexpr int32 LiveWires = 3;
+constexpr int32 SparksPerWire = 9;
+constexpr double WireSight = 2400.0;
+constexpr double WireLength = 95.0;
 const FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
 }
 
@@ -47,6 +60,19 @@ APeakEffects::APeakEffects()
 	TracerLines = MakeMesh(TEXT("TracerLines"), Cylinder.Object);
 	Flames = MakeMesh(TEXT("Flames"), Sphere.Object);
 	Smoke = MakeMesh(TEXT("Smoke"), Sphere.Object);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	Paper = MakeMesh(TEXT("Paper"), Cube.Object);
+	Ash = MakeMesh(TEXT("Ash"), Cube.Object);
+	Wires = MakeMesh(TEXT("Wires"), Cube.Object);
+	Sparks = MakeMesh(TEXT("Sparks"), Cube.Object);
+	SparkLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("SparkLight"));
+	SparkLight->SetupAttachment(RootComponent);
+	SparkLight->SetMobility(EComponentMobility::Movable);
+	SparkLight->SetCastShadows(false);
+	SparkLight->SetIntensityUnits(ELightUnits::Candelas);
+	SparkLight->SetLightColor(FLinearColor(0.75f, 0.87f, 1.0f));
+	SparkLight->SetAttenuationRadius(700.0f);
+	SparkLight->SetVisibility(false);
 }
 
 void APeakEffects::BeginPlay()
@@ -69,6 +95,153 @@ void APeakEffects::BeginPlay()
 	DustGrains->AddInstances(Hidden, false, true);
 	Hidden.SetNum(PeakEffectLimits::Tracers);
 	TracerLines->AddInstances(Hidden, false, true);
+	HangWires();
+}
+
+void APeakEffects::HangWires()
+{
+	Paper->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.6f, 0.58f, 0.53f)));
+	Ash->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.4f, 0.38f, 0.35f)));
+	Wires->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.015f, 0.015f, 0.015f)));
+	Sparks->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(14.0f, 9.0f, 4.0f)));
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (!Game || !Game->City())
+	{
+		return;
+	}
+	for (const PeakCore::Hole& Hole : PeakCore::FindHoles(Game->City()->Layout()))
+	{
+		Holes.Add(Hole);
+		if (Hole.Wire)
+		{
+			// From the ceiling just inside, straight down whichever way the floor leans.
+			const FVector Top = Peak::ToUnreal(Hole.At.ToWorld({90.0, 55.0, 334.0}));
+			Wires->AddInstance(FTransform(FQuat::Identity, Top - FVector(0.0, 0.0, PeakEffectLimits::WireLength * 0.5), FVector(0.016, 0.016, PeakEffectLimits::WireLength / 100.0)), true);
+		}
+	}
+	TArray<FTransform> Nothing;
+	Nothing.Init(PeakEffectLimits::Hidden, PeakEffectLimits::OpenHoles * PeakEffectLimits::PapersPerHole);
+	Paper->AddInstances(Nothing, false, true);
+	Nothing.Init(PeakEffectLimits::Hidden, PeakEffectLimits::OpenHoles * PeakEffectLimits::AshPerHole);
+	Ash->AddInstances(Nothing, false, true);
+	Nothing.Init(PeakEffectLimits::Hidden, PeakEffectLimits::LiveWires * PeakEffectLimits::SparksPerWire);
+	Sparks->AddInstances(Nothing, false, true);
+}
+
+FVector APeakEffects::Eye() const
+{
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	return Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+}
+
+void APeakEffects::AnimateHoles()
+{
+	const bool bWanted = bFiresBurn && CVarPeakDrift.GetValueOnGameThread() != 0;
+	if (bWanted != bHolesShown)
+	{
+		bHolesShown = bWanted;
+		for (UInstancedStaticMeshComponent* Mesh : {Paper.Get(), Ash.Get(), Wires.Get(), Sparks.Get()})
+		{
+			Mesh->SetVisibility(bWanted);
+		}
+		SparkLight->SetVisibility(false);
+	}
+	if (!bWanted || Holes.IsEmpty())
+	{
+		return;
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	const FVector View = Eye();
+	const auto Gap = [this, &View](int32 Index) { return FVector::DistSquared(Peak::ToUnreal(Holes[Index].At.Origin), View); };
+	TArray<int32> Near;
+	for (int32 Index = 0; Index < Holes.Num(); ++Index)
+	{
+		if (Gap(Index) < FMath::Square(PeakEffectLimits::HoleSight))
+		{
+			Near.Add(Index);
+		}
+	}
+	Near.Sort([&Gap](int32 A, int32 B) { return Gap(A) < Gap(B); });
+
+	// What a hole shows depends only on its seed and the clock, so it does not matter which slots it gets.
+	TArray<FTransform> Sheets, Flakes, Bright;
+	const auto Place = [](const PeakCore::Hole& Hole, const PeakCore::Drift& Drift, const FVector& Size)
+	{
+		const FQuat Turn = FQuat(FVector::UpVector, Drift.Yaw) * FQuat(FVector::ForwardVector, Drift.Tilt);
+		return FTransform(Peak::ToUnreal(Hole.At).GetRotation() * Turn, Peak::ToUnreal(Hole.At.ToWorld(Drift.Offset)), Size * Drift.Size / 100.0);
+	};
+	const auto Life = [Now](double Seconds, double Seed, int32 Slot, double& OutSeed)
+	{
+		const double Cycle = Now / Seconds + PeakCore::Chance01(Seed, Slot);
+		OutSeed = Seed + Slot * 0.37 + FMath::Fmod(FMath::FloorToDouble(Cycle), 1000.0) * 0.113;
+		return FMath::Frac(Cycle);
+	};
+	for (int32 Rank = 0; Rank < FMath::Min(Near.Num(), PeakEffectLimits::OpenHoles); ++Rank)
+	{
+		const PeakCore::Hole& Hole = Holes[Near[Rank]];
+		double Seed = 0.0;
+		for (int32 Slot = 0; Slot < PeakEffectLimits::PapersPerHole; ++Slot)
+		{
+			const double Age = Life(17.0, Hole.Seed, Slot, Seed);
+			Sheets.Add(Place(Hole, PeakCore::PaperDrift(Seed, Age), FVector(21.0, 29.7, 0.15)));
+		}
+		for (int32 Slot = 0; Slot < PeakEffectLimits::AshPerHole; ++Slot)
+		{
+			const double Age = Life(11.0, Hole.Seed + 5.0, Slot, Seed);
+			Flakes.Add(Place(Hole, PeakCore::DustDrift(Seed, Age), FVector(1.1, 0.9, 0.25)));
+		}
+	}
+
+	bool bArc = false;
+	for (const int32 Index : Near)
+	{
+		const PeakCore::Hole& Hole = Holes[Index];
+		if (!Hole.Wire || Gap(Index) > FMath::Square(PeakEffectLimits::WireSight))
+		{
+			continue;
+		}
+		if (Bright.Num() >= PeakEffectLimits::LiveWires * PeakEffectLimits::SparksPerWire)
+		{
+			break;
+		}
+		double Slice = 0.0;
+		const double Age = PeakCore::SparkAge(Hole.Seed, Now, Slice);
+		if (Age < 0.0)
+		{
+			continue;
+		}
+		const FVector Tip = Peak::ToUnreal(Hole.At.ToWorld({90.0, 55.0, 334.0})) - FVector(0.0, 0.0, PeakEffectLimits::WireLength);
+		if (!bArc) // the nearest one lights the room
+		{
+			bArc = true;
+			SparkLight->SetWorldLocation(Tip);
+			SparkLight->SetIntensity(static_cast<float>(45.0 * FMath::Exp(-Age * 7.0) * (0.5 + 0.5 * PeakCore::Chance01(Hole.Seed, FMath::FloorToDouble(Now * 30.0)))));
+		}
+		const double Burst = Hole.Seed + FMath::Fmod(Slice, 1000.0) * 0.271;
+		for (int32 Slot = 0; Slot < PeakEffectLimits::SparksPerWire; ++Slot)
+		{
+			const double Side = PeakCore::Chance01(Burst, Slot) * 2.0 * UE_DOUBLE_PI, Push = 40.0 + 150.0 * PeakCore::Chance01(Burst + 1.0, Slot);
+			const FVector Start(FMath::Cos(Side) * Push, FMath::Sin(Side) * Push, 130.0 * PeakCore::Chance01(Burst + 2.0, Slot) - 30.0);
+			const FVector Speed = Start - FVector(0.0, 0.0, 980.665 * Age);
+			const FVector At = Tip + Start * Age - FVector(0.0, 0.0, 0.5 * 980.665 * Age * Age);
+			const double Left = 1.0 - Age / (PeakCore::SparkSeconds * (0.5 + 0.5 * PeakCore::Chance01(Burst + 3.0, Slot)));
+			const bool bAbove = Hole.At.ToLocal(Peak::ToCore(At)).z > 0.0;
+			Bright.Add(Left > 0.0 && bAbove ? FTransform(FRotationMatrix::MakeFromX(Speed).ToQuat(), At, FVector(0.05 + 0.0002 * Speed.Size(), 0.007, 0.007) * Left) : PeakEffectLimits::Hidden);
+		}
+	}
+	SparkLight->SetVisibility(bArc);
+
+	const auto Show = [](UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown)
+	{
+		while (Shown.Num() < Mesh->GetInstanceCount())
+		{
+			Shown.Add(PeakEffectLimits::Hidden);
+		}
+		Mesh->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
+	};
+	Show(Paper, Sheets);
+	Show(Ash, Flakes);
+	Show(Sparks, Bright);
 }
 
 void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Size, bool bBlood)
@@ -188,8 +361,7 @@ void APeakEffects::AnimateFires()
 		return;
 	}
 	const double Now = GetWorld()->GetTimeSeconds();
-	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
-	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	const FVector View = Eye();
 	TArray<int32> Nearest;
 	for (int32 Index = 0; Index < Fires.Num(); ++Index)
 	{
@@ -198,7 +370,7 @@ void APeakEffects::AnimateFires()
 			Nearest.Add(Index);
 		}
 	}
-	Nearest.Sort([this, &Eye](int32 A, int32 B) { return FVector::DistSquared(Fires[A].At, Eye) < FVector::DistSquared(Fires[B].At, Eye); });
+	Nearest.Sort([this, &View](int32 A, int32 B) { return FVector::DistSquared(Fires[A].At, View) < FVector::DistSquared(Fires[B].At, View); });
 	Nearest.SetNum(FMath::Min(Nearest.Num(), PeakEffectLimits::FireLights));
 
 	TArray<FTransform> Tongues, Puffs;
@@ -207,7 +379,7 @@ void APeakEffects::AnimateFires()
 		const FFire& Fire = Fires[Index];
 		const bool bBig = Fire.Radius >= PeakEffectLimits::BigFire;
 		FireLights[Index]->SetVisibility(bBig || Nearest.Contains(Index));
-		if (!bBig && FVector::DistSquared(Fire.At, Eye) > FMath::Square(PeakEffectLimits::FireSight))
+		if (!bBig && FVector::DistSquared(Fire.At, View) > FMath::Square(PeakEffectLimits::FireSight))
 		{
 			for (int32 Blob = 0; Blob < PeakEffectLimits::FlamesPerFire; ++Blob)
 			{
@@ -247,8 +419,7 @@ void APeakEffects::AnimateFires()
 			const FVector Drift(0.25 * Fire.SmokeHeight * Age * Age, 0.0, Fire.Radius * 1.5 + Fire.SmokeHeight * Age);
 			Puffs.Add(FTransform(FQuat::Identity, Fire.At + Drift + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * Age, FVector(Size / 100.0)));
 		}
-		const double Flicker = 0.8 + 0.13 * FMath::Sin(Now * 11.0 + Fire.Seed) + 0.09 * FMath::Sin(Now * 23.7 + Fire.Seed * 2.0);
-		FireLights[Index]->SetIntensity(Fire.Brightness * static_cast<float>(Flicker));
+		FireLights[Index]->SetIntensity(Fire.Brightness * static_cast<float>(PeakCore::FireFlicker(Fire.Seed, Now)));
 	}
 	Flames->BatchUpdateInstancesTransforms(0, Tongues, true, true, true);
 	Smoke->BatchUpdateInstancesTransforms(0, Puffs, true, true, true);
@@ -258,6 +429,13 @@ void APeakEffects::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	AnimateFires();
+	AnimateHoles();
+	const bool bAnyParticle = Particles.ContainsByPredicate([](const FParticle& P) { return P.Life > 0.0; });
+	if (!bAnyParticle && !bParticlesShown)
+	{
+		return; // most of the time nothing is in the air
+	}
+	bParticlesShown = bAnyParticle; // one more pass after the last one hides it
 	TArray<FTransform> Blood, Dirt;
 	Blood.Init(PeakEffectLimits::Hidden, Particles.Num());
 	Dirt.Init(PeakEffectLimits::Hidden, Particles.Num());

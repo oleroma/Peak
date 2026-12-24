@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "Ballistics.h"
+#include "Encounters.h"
 
 namespace PeakCore
 {
@@ -54,8 +55,6 @@ struct Fire
 	Vec3 Position; // at the base of the flames
 	double Size;   // rough radius
 };
-
-enum class Region : uint8_t { Street, Alder, Birch, Wreck, Bridge, Count };
 
 struct NavNode
 {
@@ -241,6 +240,9 @@ public:
 		Vec3 ShutRoomLamp;   // Wreck, storey 9: still lit, on the window sill of that room, facing Birch
 	} Places;
 
+	/** The way from the top floor to the street, place by place: checkpoints, crew and supplies. */
+	std::vector<WayStop> Way;
+
 	/** Fire has taken the stairs from this storey of Birch up to the next. */
 	static constexpr int BurningStorey = 17;
 
@@ -273,6 +275,7 @@ public:
 		BuildBridge();
 		SetPlaces();
 		BuildStoryPlaces();
+		BuildWay();
 		LinkNavigation();
 		KeepFiresOffRoutes();
 	}
@@ -2612,6 +2615,1432 @@ private:
 		Add(luggage, {8, -44, 0}, {17, -20, 3}, Surface::White);
 		Add(luggage, {21, -42, 0}, {30, -18, 3}, Surface::White);
 	}
+
+	// ---------------------------------------------------------------- the way down
+	//
+	// Fire closes one stairwell and then the other, so whole floors have to be crossed. From the top:
+	//
+	//   Birch 28  the lists (quiet)            down by the southern stairs only
+	//   Birch 26  open-plan office             across to the northern stairs
+	//   Birch 24  hotel                        back to the southern ones
+	//   Birch 22  flats                        across, and down a slab that broke loose, because Cedar tore
+	//                                          the northern stairs open below; 21 leads back to the southern ones
+	//   Birch 20  restaurant                   across and down a second slab; 19 and 18 lead into Cedar
+	//   Cedar 19-16  the drilled columns (quiet), 16 leads out to Birch 15, a ruin
+	//   Birch 13  server room                  and into Cedar again, below its own fire
+	//   Cedar 10  bar
+	//   Cedar 9   the shut room (quiet)
+	//   Cedar 6   shop                         4 leads out to Alder 6
+	//   Alder 6   untouched flats (quiet)
+	//   Alder 2   parking deck                 out over Cedar's foot, or down to
+	//   Alder 0   lobby, and the street
+	//
+	// All of it replaces finished floors and uses random numbers of its own, so nothing else moves.
+
+	struct Gap { double At, Width; };
+	struct FlatPoint { double X, Y; };
+
+	void BuildWay()
+	{
+		const Random before = Rng; // AddFire draws from it
+		// From, down to: the stairs between them are gone.
+		struct Burnt { Region Where; int Stair, From, To; };
+		static constexpr Burnt Shafts[] = {
+			{Region::Birch, 0, 28, 26}, {Region::Birch, 1, 26, 24}, {Region::Birch, 0, 24, 22}, {Region::Birch, 0, 22, 21}, {Region::Birch, 1, 22, 21}, {Region::Birch, 1, 20, 19},
+			{Region::Birch, 0, 19, 18}, {Region::Birch, 0, 15, 13}, {Region::Alder, 0, 6, 4}, {Region::Alder, 1, 4, 2}, {Region::Alder, 0, 2, 0}};
+		for (const Burnt& shaft : Shafts)
+		{
+			for (int k = shaft.From - 1; k >= shaft.To; --k)
+			{
+				BlockStairs(shaft.Where, shaft.Stair, k);
+			}
+		}
+		// The slabs that hang below the office and the restaurant would lead round them.
+		RemoveRamp(25);
+		RemoveRamp(19);
+		CloseCedar();
+		for (const int k : {27, 25, 23, 21, 19, 14})
+		{
+			FillHoles(Region::Birch, k, Surface::Rubble); // a jump through a hole would skip a part of the way
+		}
+		for (const int k : {5, 4, 3, 1})
+		{
+			FillHoles(Region::Alder, k, Surface::Rubble);
+		}
+
+		BuildOffice();
+		BuildHotel();
+		BuildFlats();
+		BuildRestaurant();
+		BuildServerRoom();
+		BuildBar();
+		BuildShop();
+		BuildParkingDeck();
+		BuildLobby();
+		BuildLastStretch();
+		PlanWay();
+		Rng = before;
+	}
+
+	const Frame& FrameOf(Region where) const { return where == Region::Alder ? Alder : where == Region::Birch ? Birch : Wreck; }
+	/** A storey, seen from the middle of its floor. */
+	Frame FloorOf(Region where, int k) const { return Place(FrameOf(where), {0, 0, k * StoreyHeight}); }
+
+	static bool InStairwell(const Vec3& p, double margin)
+	{
+		for (int stair = 0; stair < 2; ++stair)
+		{
+			const double x = p.x - TileStart(StairI[stair]), y = p.y - TileStart(StairJ[stair]);
+			if (x > -margin && x < Tile + margin && y > -margin && y < Tile + margin)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Takes one flight out and leaves what EmitBurntStairs leaves. */
+	void BlockStairs(Region where, int stair, int k)
+	{
+		const Frame& f = FrameOf(where);
+		const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]), z = k * StoreyHeight;
+		const auto inFlight = [&](const Vec3& world)
+		{
+			const Vec3 p = f.ToLocal(world);
+			return p.x > x0 + 10 && p.x < x0 + Tile - 10 && p.y > y0 + 10 && p.y < y0 + Tile - 10 && p.z > z - 1 && p.z < z + StoreyHeight - 1;
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.When != Moment::Before && inFlight(b.Box.Origin); }), Blocks.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return inFlight(n.Position); }), Nodes.end());
+		EmitBurntStairs(f, stair, z);
+		Fires.pop_back(); // one fire for each landing is enough
+	}
+
+	/** The slab in Birch that hangs from the storey above this one. */
+	void RemoveRamp(int k)
+	{
+		const double z = k * StoreyHeight;
+		const auto onRamp = [&](const Vec3& world)
+		{
+			const Vec3 p = Birch.ToLocal(world);
+			return p.y > 800 && p.x > 0 && p.x < 800 && p.z > z + 5 && p.z < z + StoreyHeight - 5;
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return std::fabs(b.Box.X.z) > 0.1 && onRamp(b.Box.Origin); }), Blocks.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return onRamp(n.Position); }), Nodes.end());
+	}
+
+	/** Where a slab hangs down from this storey to the one below. */
+	static bool IsWayHole(Region where, int k, int i, int j)
+	{
+		return where == Region::Wreck ? k != ClosedStorey && IsWreckHole(k, i, j) : where == Region::Birch
+			&& ((k == 23 && j == 5 && (i == 3 || i == 4)) || (k == 22 && j == 0 && (i == 2 || i == 3)) || (k == 20 && j == 0 && (i == 3 || i == 4)));
+	}
+
+	/** Below this storey Cedar burns too, so one has to go back into Birch for three floors. */
+	static constexpr int ClosedStorey = 16;
+
+	void CloseCedar()
+	{
+		const double z = (ClosedStorey - 1) * StoreyHeight;
+		const auto hangs = [&](const Block& b)
+		{
+			const Vec3 p = Wreck.ToLocal(b.Box.Origin);
+			return b.Material == Surface::DarkConcrete && std::fabs(b.Half.x - (Tile * 0.5 - 30)) < 1 && b.Half.y > Tile && p.z > z && p.z < z + StoreyHeight;
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), hangs), Blocks.end());
+		Stage = Moment::After;
+		FillHoles(Region::Wreck, ClosedStorey, Surface::Rubble);
+		const Frame g = FloorOf(Region::Wreck, ClosedStorey);
+		AddCollapse(g, {-760, -560, 0}, {-440, -300, 0}, 591);
+		AddFire(g.ToWorld({-600, -240, 0}), 70);
+		AddFire(g.ToWorld({-560, -640, 0}), 60);
+		Stage = Moment::Always;
+	}
+
+	/** Breaks two slabs in the northern row of Birch loose and hangs them down to storey k. Everything that stood below them goes. */
+	void DropSlab(int k, double lowX, double highX)
+	{
+		const double z = k * StoreyHeight, from = std::min(lowX, highX), to = std::max(lowX, highX);
+		const auto goes = [&](const Vec3& world)
+		{
+			const Vec3 p = Birch.ToLocal(world);
+			return p.x > from - 10 && p.x < to + 10 && p.y < -810 && p.y > -HalfWidth + 35 && p.z > z - 2 && p.z < z + StoreyHeight - 1;
+		};
+		const auto isColumn = [](const Block& b) { return b.Material == Surface::Concrete && b.Half.z > 100; };
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.When != Moment::Before && !isColumn(b) && goes(b.Box.Origin); }), Blocks.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return goes(n.Position); }), Nodes.end());
+		Fires.erase(std::remove_if(Fires.begin(), Fires.end(), [&](const Fire& fire) { return goes(fire.Position); }), Fires.end());
+		const double run = highX - lowX, length = std::hypot(run, StoreyHeight);
+		Frame slab;
+		slab.Origin = Birch.ToWorld({lowX, 0, z});
+		slab.X = Normalized({run, 0, StoreyHeight});
+		slab.Y = {0, run > 0 ? 1.0 : -1.0, 0};
+		slab.Z = Cross(slab.X, slab.Y);
+		const double a = run > 0 ? -1170 : 830;
+		Add(slab, {0, a, -SlabThickness}, {length, a + 340, 0}, Surface::DarkConcrete);
+		const double step = run > 0 ? 40.0 : -40.0;
+		for (const double x : {lowX - step, lowX + step, lowX + run * 0.33, lowX + run * 0.66, highX - step, highX + step})
+		{
+			AddNode(Birch.ToWorld({x, -1000, z + Clamp((x - lowX) / run, 0.0, 1.0) * StoreyHeight}), Region::Birch, k);
+		}
+	}
+
+	/** Lays the missing slabs of a storey, except where Cedar went through and where a slab hangs down on purpose. */
+	void FillHoles(Region where, int k, Surface s)
+	{
+		const Frame& f = FrameOf(where);
+		bool there[Tiles][Tiles] = {};
+		for (const Block& b : Blocks)
+		{
+			const Vec3 p = f.ToLocal(b.Box.Origin);
+			if (std::fabs(b.Half.x - Tile * 0.5) < 1 && std::fabs(b.Half.y - Tile * 0.5) < 1 && std::fabs(p.z - k * StoreyHeight + SlabThickness * 0.5) < 1
+				&& std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth && b.When != Moment::Before)
+			{
+				there[static_cast<int>((p.x + HalfWidth) / Tile)][static_cast<int>((p.y + HalfWidth) / Tile)] = true;
+			}
+		}
+		for (int i = 0; i < Tiles; ++i)
+		{
+			for (int j = 0; j < Tiles; ++j)
+			{
+				if (there[i][j] || IsWayHole(where, k, i, j) || (where != Region::Wreck && IsStair(i, j)))
+				{
+					continue;
+				}
+				const Vec3 lo{TileStart(i), TileStart(j), k * StoreyHeight - SlabThickness}, hi = lo + Vec3{Tile, Tile, SlabThickness};
+				bool crushed = false;
+				for (int n = 0; n < 9 && where != Region::Wreck; ++n)
+				{
+					crushed |= InsideWreck(f.ToWorld({Lerp(lo.x, hi.x, n % 3 * 0.5), Lerp(lo.y, hi.y, n / 3 * 0.5), hi.z}), 5.0);
+				}
+				if (!crushed)
+				{
+					Add(f, lo, hi, s);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Empties a floor and leaves the shell: outer walls, columns, stairs, hanging slabs and everything that fell in at an angle.
+	 * What stands within 70 cm of the spot to keep stays too. Then the floor is whole again.
+	 */
+	void ClearFloor(Region where, int k, const Vec3& keep = {0, 0, -1e6})
+	{
+		const Frame& f = FrameOf(where);
+		const double z = k * StoreyHeight, edge = HalfWidth - 35.0;
+		const auto inside = [&](const Vec3& world, double low)
+		{
+			const Vec3 p = f.ToLocal(world);
+			return std::fabs(p.x) < edge && std::fabs(p.y) < edge && p.z > z + low && p.z < z + StoreyHeight - SlabThickness - 0.5
+				&& !(where != Region::Wreck && InStairwell(p, 8.0)) && Length(world - keep) > 70.0;
+		};
+		const auto goes = [&](const Block& b)
+		{
+			const bool column = b.Material == Surface::Concrete && std::fabs(b.Half.x - 25) < 0.1 && std::fabs(b.Half.y - 25) < 0.1;
+			return b.When != Moment::Before && !column && Dot(b.Box.Z, f.Z) > 0.999 && inside(b.Box.Origin, 0.0);
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), goes), Blocks.end());
+		Fires.erase(std::remove_if(Fires.begin(), Fires.end(), [&](const Fire& fire) { return inside(fire.Position, -2.0); }), Fires.end());
+		const auto tileNode = [&](const NavNode& n)
+		{
+			const Vec3 p = f.ToLocal(n.Position);
+			const double i = (p.x + HalfWidth) / Tile - 0.5, j = (p.y + HalfWidth) / Tile - 0.5;
+			return n.Where == where && n.Storey == k && std::fabs(p.z - z) < 1 && std::fabs(i - std::round(i)) < 0.001 && std::fabs(j - std::round(j)) < 0.001;
+		};
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), tileNode), Nodes.end());
+		const auto gone = [&](const Block& b)
+		{
+			const Vec3 p = f.ToLocal(b.Box.Origin);
+			return std::fabs(b.Half.x - Tile * 0.5) < 1 && std::fabs(b.Half.y - Tile * 0.5) < 1 && std::fabs(p.z - z + SlabThickness * 0.5) < 1 && std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth
+				&& b.When != Moment::Before && IsWayHole(where, k, static_cast<int>((p.x + HalfWidth) / Tile), static_cast<int>((p.y + HalfWidth) / Tile));
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), gone), Blocks.end());
+		FillHoles(where, k, Surface::Concrete);
+	}
+
+	/** A wall up to the ceiling, along x at y or along y at x. The gaps are doorways, or whole missing pieces when it leans: a lintel would be too low there. */
+	void AddWall(const Frame& g, bool alongY, double at, double from, double to, std::initializer_list<Gap> gaps = {}, Surface s = Surface::Drywall)
+	{
+		constexpr double Top = StoreyHeight - SlabThickness;
+		const bool level = g.Z.z > 0.999;
+		const auto piece = [&](double a, double b, double thick, double lo, double hi, Surface what)
+		{
+			if (b > a)
+			{
+				Add(g, alongY ? Vec3{at - thick, a, lo} : Vec3{a, at - thick, lo}, alongY ? Vec3{at + thick, b, hi} : Vec3{b, at + thick, hi}, what);
+			}
+		};
+		double start = from;
+		for (const Gap& gap : gaps)
+		{
+			const double a = gap.At - gap.Width * 0.5, b = gap.At + gap.Width * 0.5;
+			piece(start, a, 6, 0, Top, s);
+			if (level)
+			{
+				piece(a, b, 6, 215, Top, s);
+				for (const double jamb : {a, b}) // the frame shows where the opening is
+				{
+					piece(jamb - 5, jamb + 5, 9, 0, 219, Surface::Wood);
+				}
+				piece(a - 5, b + 5, 9, 214, 224, Surface::Wood);
+			}
+			start = b;
+		}
+		piece(start, to, 6, 0, Top, s);
+	}
+
+	void AddWalk(const Frame& g, Region where, int k, std::initializer_list<FlatPoint> spots)
+	{
+		for (const FlatPoint& p : spots)
+		{
+			AddNode(g.ToWorld({p.X, p.Y, 0}), where, k);
+		}
+	}
+
+	void AddCeilingLamp(const Frame& g, double x, double y, bool alongY = false, Surface s = Surface::Light)
+	{
+		const double a = alongY ? 14 : 70, b = alongY ? 70 : 14;
+		Add(g, {x - a, y - b, 328}, {x + a, y + b, 334}, s);
+	}
+
+	/** A piece of ceiling with its ducts, down to the floor and too high to climb. */
+	void AddCollapse(const Frame& g, const Vec3& lo, const Vec3& hi, uint64_t seed)
+	{
+		Random fall(seed);
+		const Vec3 middle = (lo + hi) * 0.5, half = (hi - lo) * 0.5;
+		Add(g, lo, {hi.x, hi.y, 70}, Surface::Rubble);
+		// Broken slabs lie on the heap, every one a little smaller and turned further.
+		for (int n = 0; n < 5; ++n)
+		{
+			const double size = 0.9 - n * 0.1;
+			const Vec3 at{middle.x + fall.Range(-0.35, 0.35) * half.x, middle.y + fall.Range(-0.35, 0.35) * half.y, 78 + n * 27.0};
+			Add(Sloped(g, at, fall.Range(-0.7, 0.7), fall.Range(-0.35, 0.35)), {-half.x * size, -half.y * size, -14}, {half.x * size, half.y * size, 16}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Rubble);
+		}
+		// And the one that still hangs from the ceiling leans on them.
+		const bool wide = half.x > half.y;
+		const double reach = std::hypot(wide ? half.x * 1.8 : half.y * 1.8, 140.0), climb = std::atan2(140.0, (wide ? half.x : half.y) * 1.8);
+		const Frame hung = Sloped(g, {wide ? lo.x : middle.x, wide ? middle.y : lo.y, 194}, wide ? 0.0 : Pi * 0.5, climb);
+		const double across = (wide ? half.y : half.x) * 0.8;
+		Add(hung, {0, -across, -10}, {reach, across, 4}, Surface::Concrete);
+		AddLine(g, {lo.x, middle.y, 332}, {middle.x, middle.y + 20, 200}, 2.5, Surface::Steel);
+		AddLine(g, {hi.x, middle.y - 30, 332}, {middle.x + 30, middle.y, 190}, 1, Surface::Asphalt);
+	}
+
+	/** Pages, cups, clothes: flat things that show in which direction people ran. */
+	void AddLitter(const Frame& g, const Vec3& lo, const Vec3& hi, int count, uint64_t seed)
+	{
+		Random spilled(seed);
+		static constexpr Surface Kinds[] = {Surface::White, Surface::White, Surface::Drywall, Surface::Fabric, Surface::DarkConcrete};
+		for (int n = 0; n < count; ++n)
+		{
+			const Vec3 at{spilled.Range(lo.x, hi.x), spilled.Range(lo.y, hi.y), 0.5};
+			const double size = spilled.Range(7, 15);
+			Add(Place(g, at, spilled.Range(0, Pi)), {-size * 0.7, -size, 0}, {size * 0.7, size, 0.8 + n % 5}, Kinds[n % 5]);
+		}
+	}
+
+	/** Head at the origin against a wall, feet along y. */
+	void AddBed(const Frame& f, double half, bool slept)
+	{
+		Add(f, {-half, 0, 0}, {half, 6, 96}, Surface::Wood);
+		Add(f, {-half, 6, 0}, {half, 200, 26}, Surface::Wood);
+		Add(f, {-half + 2, 8, 26}, {half - 2, 198, 48}, Surface::White);
+		for (const double side : {-0.5, 0.5})
+		{
+			Add(f, {side * half - 32, 12, 48}, {side * half + 32, 52, 60}, Surface::White);
+		}
+		Add(slept ? Place(f, {12, 14, 0}, 0.07) : f, {-half, 70, 47}, {half, 202, 55}, Surface::Fabric);
+	}
+
+	/** A bedside table with its lamp. */
+	void AddNightLamp(const Frame& f, bool lit)
+	{
+		Add(f, {-20, -18, 0}, {20, 18, 50}, Surface::Wood);
+		Add(f, {-2, -2, 50}, {2, 2, 72}, Surface::Steel);
+		Add(f, {-13, -13, 72}, {13, 13, 96}, lit ? Surface::WarmLight : Surface::White);
+	}
+
+	void AddCandle(const Frame& f, double height)
+	{
+		Add(f, {-1.6, -1.6, 0}, {1.6, 1.6, height}, Surface::White);
+		Add(f, {-0.9, -0.9, height}, {0.9, 0.9, height + 4}, Surface::WarmLight);
+	}
+
+	/** A plate, a glass and cutlery on a table top; the guest sits at -y. */
+	void AddCover(const Frame& f)
+	{
+		Add(f, {-12, -12, 0}, {12, 12, 1.4}, Surface::White);
+		Add(f, {-7, -6, 1.4}, {6, 5, 3.6}, Surface::Fabric);
+		Add(f, {15, 6, 0}, {21, 12, 14}, Surface::Glass);
+		Add(f, {-17, -10, 0}, {-15, 10, 0.6}, Surface::Steel);
+	}
+
+	/** A small restaurant table under its cloth, laid for two. */
+	void AddCandleTable(const Frame& f, bool knockedOver)
+	{
+		Add(f, {-42, -42, 72}, {42, 42, 75}, Surface::White);
+		Add(f, {-43, -43, 48}, {43, 43, 74}, Surface::White);
+		Add(f, {-5, -5, 0}, {5, 5, 72}, Surface::Steel);
+		Add(f, {-24, -24, 0}, {24, 24, 3}, Surface::Steel);
+		AddCandle(Place(f, {4, 2, 75}), 16);
+		AddCover(Place(f, {0, -26, 75}));
+		AddCover(Place(f, {0, 26, 75}, Pi));
+		AddChair(Place(f, {0, -70, 0}, Pi * 0.5), Pose::Upright);
+		AddChair(Place(f, {6, 84, 0}, knockedOver ? 0.6 : -Pi * 0.5), knockedOver ? Pose::Back : Pose::Upright);
+	}
+
+	/** Four desks around a cross of screens, high enough to crouch behind. The mask says who left the computer on. */
+	void AddDeskGroup(const Frame& f, int filled)
+	{
+		Add(f, {-160, -3, 0}, {160, 3, 142}, Surface::Fabric);
+		Add(f, {-3, -84, 0}, {3, 84, 142}, Surface::Fabric);
+		for (int n = 0; n < 4; ++n)
+		{
+			const double side = n < 2 ? 1.0 : -1.0, x = n % 2 == 0 ? -80.0 : 80.0;
+			const Frame desk = Place(f, {x, side * 40, 0}, side > 0 ? 0.0 : Pi);
+			if (filled >> n & 1)
+			{
+				AddWorkplace(desk);
+				AddOfficeChair(Place(desk, {n * 9.0 - 12, 62, 0}, n * 0.7 - 0.8));
+			}
+			else
+			{
+				Add(desk, {-70, -35, 71}, {70, 35, 74}, Surface::Wood);
+				Add(desk, {-68, -33, 0}, {-65, 33, 71}, Surface::Steel);
+				Add(desk, {30, -30, 8}, {68, 32, 71}, Surface::White);
+				Add(Place(desk, {-20, 4, 74}, 0.3), {-20, -15, 0}, {20, 15, 6}, Surface::White);
+			}
+		}
+	}
+
+	/** Front along x. Somebody got out and ran, or never got in. */
+	void AddCar(const Frame& f, Surface body, bool lit, bool doorOpen)
+	{
+		Add(f, {-222, -88, 30}, {222, 88, 88}, body);
+		Add(f, {-125, -78, 88}, {92, 78, 138}, Surface::Glass);
+		Add(f, {-112, -80, 138}, {78, 80, 144}, body);
+		Add(f, {-24, -79, 88}, {-14, 79, 138}, body);
+		for (const double x : {-140.0, 140.0})
+		{
+			Add(f, {x - 32, -91, 0}, {x + 32, 91, 62}, Surface::Asphalt);
+		}
+		for (const double y : {-68.0, 68.0})
+		{
+			Add(f, {221, y - 16, 58}, {224, y + 16, 72}, lit ? Surface::WarmLight : Surface::White);
+			Add(f, {-224, y - 16, 62}, {-221, y + 16, 74}, lit ? Surface::Ember : Surface::Fabric);
+		}
+		if (doorOpen)
+		{
+			Add(Place(f, {52, -88, 0}, -1.9), {0, -3, 34}, {104, 3, 88}, body);
+		}
+	}
+
+	void AddSofa(const Frame& f, double half)
+	{
+		Add(f, {-half, 0, 6}, {half, 84, 42}, Surface::Fabric);
+		Add(f, {-half, 0, 0}, {half, 20, 84}, Surface::Fabric);
+		Add(f, {-half - 12, 0, 0}, {-half, 84, 60}, Surface::Fabric);
+		Add(f, {half, 0, 0}, {half + 12, 84, 60}, Surface::Fabric);
+	}
+
+	/** Shelves with goods on both sides, along x. */
+	void AddShopShelf(const Frame& f, double half, uint64_t seed)
+	{
+		Random goods(seed);
+		static constexpr Surface Kinds[] = {Surface::White, Surface::Fabric, Surface::DarkConcrete, Surface::Drywall, Surface::Wood};
+		Add(f, {-half, -3, 0}, {half, 3, 190}, Surface::Steel);
+		for (int shelf = 0; shelf < 4; ++shelf)
+		{
+			const double h = 8 + shelf * 46.0;
+			Add(f, {-half, -36, h}, {half, 36, h + 3}, Surface::White);
+			const double split = goods.Range(-0.5, 0.4) * half;
+			Add(f, {-half + 4, -32, h + 3}, {split, 32, h + goods.Range(20, 36)}, Kinds[goods.Index(5)]);
+			if (shelf % 2 == 0)
+			{
+				Add(f, {split + 6, -30, h + 3}, {half - goods.Range(4, 40), 30, h + goods.Range(18, 34)}, Kinds[goods.Index(5)]);
+			}
+		}
+	}
+
+	/** Birch 26. Down one stair and across to the other: straight through between the desks, by the kitchen and copy room, or by the meeting rooms. */
+	void BuildOffice()
+	{
+		constexpr int K = 26;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		AddWall(g, false, 400, 400, 1175, {{600, 130}});
+		AddWall(g, false, 800, 400, 1175, {{800, 130}});
+		AddWall(g, false, 800, -1175, 0, {{-850, 130}});
+		AddWall(g, true, 250, 806, 1175, {{895, 110}}, Surface::Glass); // the meeting rooms
+		AddWall(g, true, -350, 806, 1175, {{1070, 110}}, Surface::Glass);
+		AddWall(g, false, -400, 0, 1175, {{900, 130}});
+		AddWall(g, false, -400, -1175, -400, {{-650, 130}});
+		AddWall(g, true, 400, -1175, -406, {{-600, 130}});
+		AddWall(g, true, -400, -1175, -800, {{-985, 130}});
+		AddWalk(g, Region::Birch, K, {{600, 600}, {600, 440}, {600, 260}, {540, 0}, {540, -260}, {900, -290}, {900, -500}, {820, -700}, {500, -600}, {250, -600}, {200, -985}, {-200, -985},
+			{-540, -985}, {-600, -700}, {-650, -480}, {-650, -290}, {220, 260}, {-90, 240}, {-90, 0}, {-90, -260}, {220, -270}, {-400, -270}, {-400, 260}, {-730, 270}, {-730, 0}, {800, 700}, {800, 960}, {480, 895},
+			{110, 895}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1060, 600}, {-1080, -100}, {-1000, 400}});
+
+		Add(g, {-1170, -392, 0}, {1170, 392, 0.6}, Surface::DarkConcrete); // carpet
+		Add(g, {-1170, 808, 0}, {1170, 1170, 0.6}, Surface::Drywall);
+		AddDeskGroup(Place(g, {800, 0, 0}), 0b1110);
+		AddDeskGroup(Place(g, {220, 0, 0}), 0b1001);
+		AddDeskGroup(Place(g, {-400, 0, 0}), 0b0111);
+		AddDeskGroup(Place(g, {-920, 130, 0}), 0b0100);
+		// Tall cupboards at the ends of the aisles, to stand behind.
+		for (const double x : {30.0, -600.0})
+		{
+			Add(g, {x - 24, -392, 0}, {x + 24, -308, 196}, Surface::Steel);
+			Add(g, {x - 25, -350.8, 6}, {x + 25, -349.2, 190}, Surface::Asphalt);
+		}
+		Add(g, {440, 330, 0}, {520, 392, 196}, Surface::Steel);
+		for (const double x : {800.0, 220.0, -400.0})
+		{
+			AddCeilingLamp(g, x, -200);
+		}
+		AddCeilingLamp(g, -90, 240);
+		AddCeilingLamp(g, 700, 600);
+
+		// Outside the window is a fire, and the ceiling came down in front of it.
+		AddCollapse(g, {1010, -390, 0}, {1170, -180, 0}, 501);
+		AddFire(g.ToWorld({1120, -150, 0}), 55);
+
+		// The kitchen: the coffee is still hot.
+		Add(g, {560, -1169, 0}, {980, -1108, 86}, Surface::White);
+		Add(g, {558, -1170, 86}, {982, -1104, 90}, Surface::Wood);
+		Add(g, {600, -1160, 90}, {640, -1118, 128}, Surface::Asphalt);
+		Add(g, {612, -1128, 92}, {628, -1112, 104}, Surface::Glass);
+		Add(g, {1090, -1169, 0}, {1160, -1100, 184}, Surface::White);
+		for (const double x : {700.0, 720.0, 744.0})
+		{
+			Add(g, {x, -1132, 90}, {x + 9, -1123, 100}, Surface::White);
+		}
+		Add(g, {960, -920, 104}, {1040, -840, 108}, Surface::Wood); // a table to stand at
+		Add(g, {996, -884, 0}, {1004, -876, 104}, Surface::Steel);
+		Add(Place(g, {1000, -880, 108}, 0.3), {-22, -16, 0}, {22, 16, 7}, Surface::Wood); // a cake for somebody, one piece gone
+		Add(g, {1100, -640, 0}, {1168, -480, 190}, Surface::Steel); // the snack machine
+		Add(g, {1099, -630, 40}, {1100.5, -510, 180}, Surface::Light);
+		AddPlant(Place(g, {450, -460, 0}), 110);
+
+		// The copy room.
+		Add(g, {60, -780, 0}, {150, -690, 112}, Surface::White);
+		Add(g, {150, -760, 74}, {186, -712, 77}, Surface::White);
+		Add(g, {20, -1168, 0}, {330, -1120, 200}, Surface::Wood);
+		for (const double h : {40.0, 84.0, 128.0, 172.0})
+		{
+			Add(g, {26, -1119.5, h}, {324, -1118, h + 30}, Surface::White);
+		}
+		Add(g, {-396, -860, 0}, {-250, -808, 110}, Surface::Steel);
+		AddLitter(g, {60, -1060, 0}, {360, -480, 0}, 12, 502);
+
+		// The meeting rooms. In one the slide is still up.
+		Add(g, {440, 1035, 72}, {1000, 1125, 76}, Surface::Wood);
+		Add(g, {500, 1070, 0}, {940, 1090, 72}, Surface::Steel);
+		for (const double x : {520.0, 700.0, 900.0})
+		{
+			AddOfficeChair(Place(g, {x, 1000, 0}, x * 0.01));
+		}
+		Add(g, {1166, 880, 90}, {1169, 1110, 220}, Surface::Light);
+		Add(g, {-150, 1080, 72}, {180, 1165, 76}, Surface::Wood);
+		Add(g, {-130, 1110, 0}, {160, 1130, 72}, Surface::Steel);
+		AddOfficeChair(Place(g, {60, 1040, 0}, 2.4));
+		AddOfficeChair(OnSide(Place(g, {-20, 860, 26}, 1.0)));
+		AddSofa(Place(g, {-1168, 1000, 0}, -Pi * 0.5), 100);
+		AddPlant(Place(g, {-460, 860, 0}), 120);
+		AddLitter(g, {-1050, 420, 0}, {-60, 780, 0}, 10, 503);
+
+		// The landing, with the coats of a whole department.
+		AddLine(g, {1100, 470, 170}, {1100, 730, 170}, 2, Surface::Steel);
+		for (int n = 0; n < 6; ++n)
+		{
+			Add(g, {1090, 486 + n * 40.0, 72}, {1112, 512 + n * 40.0, 166}, n % 3 == 0 ? Surface::Fabric : n % 3 == 1 ? Surface::DarkConcrete : Surface::Asphalt);
+		}
+		AddExtinguisher(OnWall(g, {420, 406, 0}, {0, 1, 0}));
+	}
+
+	/** Birch 24. A corridor that can be watched from end to end, and next to it a row of rooms with doors between them. */
+	void BuildHotel()
+	{
+		constexpr int K = 24;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		constexpr double DoorSide = -400, RoomSide = -190, Gallery = 900;
+		AddWall(g, false, -800, -1175, -400);
+		AddWall(g, false, DoorSide, -1175, -400, {{-650, 130}});
+		AddWall(g, false, DoorSide, 0, 1175);
+		AddWall(g, false, RoomSide, -1175, Gallery, {{-800, 110}, {-60, 110}, {640, 110}});
+		AddWall(g, true, -1169, RoomSide, 60); // the window beside the bridge
+		AddWall(g, true, -400, RoomSide, 400, {{270, 110}});
+		AddWall(g, true, 400, RoomSide, 400, {{-100, 110}});
+		AddWall(g, true, Gallery, RoomSide, 800, {{280, 110}, {600, 130}});
+		AddWall(g, false, 400, -1175, 0);
+		AddWall(g, false, 400, 400, Gallery, {{640, 110}});
+		AddWall(g, false, 800, 400, 1175);
+		// Bathrooms make every room a corner to look round.
+		AddWall(g, true, -920, RoomSide, 60);
+		AddWall(g, false, 60, -1175, -920);
+		AddWall(g, true, -150, RoomSide, 60);
+		AddWall(g, false, 60, -400, -150);
+		AddFlatDoor(OnWall(g, {-914, -10, 0}, {1, 0, 0}), 1, 0.7);
+		AddFlatDoor(OnWall(g, {-144, 0, 0}, {1, 0, 0}), -1, 0.2);
+		AddWalk(g, Region::Birch, K, {{-600, -600}, {-650, -460}, {-650, -295}, {-1000, -300}, {-800, -295}, {-300, -270}, {-60, -270}, {200, -295}, {480, -320}, {640, -300}, {850, -300}, {1040, -300}, {1040, -120},
+			{-800, -100}, {-760, 100}, {-620, 270}, {-440, 270}, {-320, 270}, {-200, 130}, {-60, 100}, {-60, -110}, {200, -60}, {350, -100}, {460, -100}, {640, -110}, {600, 80}, {620, 290}, {820, 280}, {980, 280},
+			{1040, 450}, {960, 600}, {640, 460}, {650, 600}, {1050, 720}});
+
+		// The bend by the windows has fallen in.
+		AddCollapse(g, {910, 20, 0}, {1170, 190, 0}, 511);
+		AddFire(g.ToWorld({1060, 215, 0}), 45);
+
+		// The corridor: numbers, a lamp at every other door, trays, the trolley of whoever was cleaning.
+		Add(g, {-1160, -340, 0}, {1000, -250, 0.8}, Surface::Fabric);
+		int number = 1;
+		for (const double x : {150.0, 480.0, 960.0})
+		{
+			const Frame door = OnWall(g, {x, DoorSide + 6, 0}, {0, 1, 0});
+			AddFlatDoor(door, 1, x > 400 ? 0.0 : 0.25);
+			AddDigit(Place(door, {0, 6, 0}), -9, 150, 6, 11, 2);
+			AddDigit(Place(door, {0, 6, 0}), 3, 150, 6, 11, number++);
+		}
+		AddWallLamp(OnWall(g, {300, DoorSide + 6, 0}, {0, 1, 0}), true);
+		AddWallLamp(OnWall(g, {760, DoorSide + 6, 0}, {0, 1, 0}), true);
+		AddWallLamp(OnWall(g, {-450, RoomSide - 6, 0}, {0, -1, 0}), true);
+		AddCeilingLamp(g, 150, -295);
+		AddCeilingLamp(g, -900, -295);
+		const Frame trolley = Place(g, {-260, -366, 0});
+		Add(trolley, {-52, -24, 14}, {52, 24, 18}, Surface::Steel);
+		Add(trolley, {-52, -24, 18}, {-30, 24, 98}, Surface::Fabric); // the laundry sack
+		Add(trolley, {-28, -22, 18}, {50, 22, 60}, Surface::White);
+		Add(trolley, {-28, -24, 62}, {52, 24, 65}, Surface::Steel);
+		Add(trolley, {-24, -18, 65}, {10, 18, 96}, Surface::White);
+		Add(trolley, {16, -16, 65}, {44, 16, 84}, Surface::Drywall);
+		Add(g, {330, -240, 0}, {420, -197, 188}, Surface::Wood); // the linen cupboard, to stand behind
+		Add(g, {329, -241, 60}, {421, -239.5, 62}, Surface::Asphalt);
+		const Frame tray = Place(g, {760, -376, 0}, 0.1);
+		Add(tray, {-26, -16, 0}, {26, 16, 2}, Surface::Steel);
+		AddCover(Place(tray, {-6, 0, 2}));
+		Add(tray, {8, -12, 2}, {22, 2, 12}, Surface::White);
+
+		const auto painting = [&](const Vec3& at, const Vec3& out, Surface sky, Surface land)
+		{
+			const Frame frame = OnWall(g, at, out);
+			Add(frame, {-46, 0, -30}, {46, 3, 30}, Surface::Wood);
+			Add(frame, {-41, 3, -25}, {41, 3.5, 25}, sky);
+			Add(frame, {-41, 3.5, -25}, {41, 3.8, -4}, land);
+		};
+		painting({-1000, 394, 165}, {0, -1, 0}, Surface::White, Surface::DarkConcrete);
+		painting({60, 394, 165}, {0, -1, 0}, Surface::Drywall, Surface::Fabric);
+		painting({894, 40, 165}, {-1, 0, 0}, Surface::White, Surface::Glass);
+		painting({-900, -794, 160}, {0, 1, 0}, Surface::Drywall, Surface::Wood);
+		Add(g, {-1160, 70, 0}, {-410, 390, 0.6}, Surface::DarkConcrete);
+		Add(g, {-390, 70, 0}, {390, 390, 0.6}, Surface::DarkConcrete);
+		Add(g, {410, -180, 0}, {890, 390, 0.6}, Surface::DarkConcrete);
+
+		// Three rooms. In the first the suitcase is packed, in the second somebody was asleep, the third was just being made.
+		AddBed(Place(g, {-1000, 394, 0}, Pi), 88, false);
+		AddNightLamp(Place(g, {-1115, 368, 0}), true);
+		AddNightLamp(Place(g, {-885, 368, 0}), true);
+		Add(Place(g, {-1000, 250, 55}, 0.2), {-34, -22, 0}, {34, 22, 20}, Surface::DarkConcrete);
+		Add(g, {-480, -180, 0}, {-410, 60, 74}, Surface::Wood);
+		Add(g, {-436, -150, 80}, {-430, -40, 142}, Surface::Asphalt);
+		Add(g, {-1172, 100, 6}, {-1166, 160, 300}, Surface::White);
+
+		AddBed(Place(g, {60, 394, 0}, Pi), 88, true);
+		AddNightLamp(Place(g, {-60, 368, 0}), true);
+		AddShoe(Place(g, {-40, 160, 0}, 0.4), Surface::Asphalt);
+		AddShoe(OnSide(Place(g, {-12, 130, 5}, 1.7)), Surface::Asphalt);
+		Add(g, {250, 330, 0}, {392, 394, 74}, Surface::Wood);
+		Add(g, {270, 386, 80}, {380, 391, 142}, Surface::Asphalt);
+		Add(g, {271, 385, 82}, {379, 386, 140}, Surface::Light); // the television runs on
+		Add(g, {180, 100, 0}, {250, 170, 42}, Surface::Fabric);
+		Add(g, {180, 150, 42}, {250, 170, 90}, Surface::Fabric);
+
+		AddBed(Place(g, {894, 40, 0}, Pi * 0.5), 88, false);
+		AddNightLamp(Place(g, {870, 160, 0}), false);
+		Add(g, {420, 160, 0}, {490, 380, 74}, Surface::Wood);
+		Add(g, {410, 200, 80}, {416, 330, 146}, Surface::Asphalt);
+		AddChair(Place(g, {520, 180, 0}, 2.2), Pose::Side);
+		for (int n = 0; n < 3; ++n)
+		{
+			Add(g, {430, 170 + n * 26.0, 74}, {470, 192 + n * 26.0, 82 + n * 3.0}, Surface::White);
+		}
+
+		// The landing: the lift, two chairs and a table with this morning's papers.
+		AddSofa(Place(g, {-1168, -600, 0}, -Pi * 0.5), 90);
+		Add(g, {-1040, -650, 36}, {-960, -560, 40}, Surface::Wood);
+		Add(g, {-1010, -615, 0}, {-990, -595, 36}, Surface::Wood);
+		Add(Place(g, {-1000, -610, 40}, 0.3), {-14, -20, 0}, {14, 20, 1.5}, Surface::White);
+		AddPlant(Place(g, {-1110, -460, 0}), 130);
+		AddCeilingLamp(g, -700, -600);
+		AddCeilingLamp(g, 700, 600);
+		AddPlant(Place(g, {450, 450, 0}), 120);
+		AddLitter(g, {-900, -350, 0}, {900, -240, 0}, 10, 512);
+	}
+
+	/** Birch 22. Two flats knocked into the way: dinner in one, a child's bedroom in the other. */
+	void BuildFlats()
+	{
+		constexpr int K = 22;
+		ClearFloor(Region::Birch, K, Birch.ToWorld(Spot(4, 3, K, 125, 120))); // the luggage stays
+		const Frame g = FloorOf(Region::Birch, K);
+		AddWall(g, false, 400, 400, 1175, {{580, 110}});
+		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, true, 876, 400, 800);
+		AddWall(g, true, 250, -800, 400, {{-600, 100}, {60, 110}});
+		AddWall(g, false, -794, 0, 250);
+		AddWall(g, false, -200, 250, 1175, {{390, 100}, {980, 110}});
+		AddWall(g, true, 640, -700, -200, {{-560, 100}});
+		AddWall(g, false, -700, 250, 1175, {{800, 100}});
+		AddWall(g, true, 0, -400, 400, {{-250, 120}});
+		AddWall(g, false, 400, -1175, 0, {{-850, 120}});
+		AddWall(g, false, -400, -1175, -400, {{-700, 120}});
+		AddWall(g, true, -400, -1175, -800, {{-985, 120}});
+		AddWalk(g, Region::Birch, K, {{640, 600}, {580, 460}, {580, 330}, {580, 60}, {330, 60}, {190, 60}, {390, -130}, {390, -290}, {470, -540}, {580, -560}, {700, -560}, {900, -400}, {980, -270}, {980, -120}, {620, -120},
+			{310, -600}, {190, -600}, {125, -250}, {60, -250}, {-480, -985}, {-600, -760}, {-620, -560}, {-700, -460}, {-700, -330}, {-640, -260}, {-300, -260}, {-60, -250}, {-300, 120}, {-250, 270},
+			{-760, 220}, {-850, 340}, {-850, 470}, {-700, 600}, {-350, 700}, {-150, 950}, {-800, 950}, {1060, 160}, {980, 330}});
+
+		// Dinner. Five chairs, one of them on the floor, and the candles have hardly burnt down.
+		Add(g, {260, -190, 0}, {1165, 390, 1}, Surface::Wood);
+		const Frame table = Place(g, {830, 110, 1}, 0.0);
+		Add(table, {-115, -48, 72}, {115, 48, 77}, Surface::Wood);
+		for (const double x : {-104.0, 98.0})
+		{
+			Add(table, {x, -40, 0}, {x + 6, -34, 72}, Surface::Wood);
+			Add(table, {x, 34, 0}, {x + 6, 40, 72}, Surface::Wood);
+		}
+		for (const double x : {-65.0, 25.0})
+		{
+			AddCover(Place(table, {x, -32, 77}));
+			AddCover(Place(table, {x + 10, 32, 77}, Pi));
+		}
+		AddCover(Place(table, {95, 0, 77}, Pi * 0.5));
+		Add(table, {-30, -10, 77}, {2, 14, 92}, Surface::Steel); // the roast, and bread
+		Add(table, {-24, -5, 92}, {-4, 9, 97}, Surface::Wood);
+		Add(table, {48, -8, 77}, {74, 8, 85}, Surface::Wood);
+		Add(table, {-52, -4, 77}, {-45, 3, 104}, Surface::Glass);
+		AddCandle(Place(table, {14, 2, 77}), 22);
+		AddCandle(Place(table, {-38, 4, 77}), 19);
+		AddChair(Place(g, {760, 26, 1}, Pi * 0.5), Pose::Upright);
+		AddChair(Place(g, {862, 20, 1}, Pi * 0.5 + 0.3), Pose::Upright);
+		AddChair(Place(g, {775, 196, 1}, -Pi * 0.5), Pose::Upright);
+		AddChair(Place(g, {890, 240, 1}, 0.8), Pose::Back);
+		AddChair(Place(g, {1000, 112, 1}, Pi), Pose::Upright);
+		Add(Place(g, {700, 210, 1}, 0.9), {-16, -22, 0}, {16, 22, 2}, Surface::White); // a napkin, and a doll
+		Add(OnBack(Place(g, {650, 170, 4}, 0.4)), {-3, -4, 0}, {3, 4, 26}, Surface::Fabric);
+		AddSofa(Place(g, {700, -192, 1}), 92);
+		Add(g, {1130, -60, 1}, {1168, 60, 60}, Surface::Wood);
+		Add(g, {1146, -58, 64}, {1150, 58, 130}, Surface::Asphalt);
+		Add(g, {1144, -55, 67}, {1146, 55, 127}, Surface::Light);
+		Add(g, {260, 200, 1}, {300, 390, 190}, Surface::Wood); // the bookcase beside the door
+		Add(g, {300, 206, 100}, {303, 384, 130}, Surface::Fabric);
+		Add(g, {300, 206, 146}, {303, 340, 174}, Surface::White);
+		AddCeilingLamp(g, 830, 110, false, Surface::WarmLight);
+		AddPlant(Place(g, {1110, 340, 1}), 100);
+
+		// The kitchen, where something is still on the hob, and the bathroom between it and the hall.
+		Add(g, {1105, -690, 0}, {1168, -330, 86}, Surface::White);
+		Add(g, {1102, -692, 86}, {1169, -328, 90}, Surface::Wood);
+		Add(g, {1112, -480, 90}, {1160, -420, 91}, Surface::Asphalt);
+		Add(g, {1118, -468, 91}, {1142, -444, 106}, Surface::Steel);
+		Add(g, {1140, -474, 91}, {1154, -460, 91.6}, Surface::Ember);
+		Add(g, {930, -692, 0}, {1000, -625, 184}, Surface::White);
+		Add(g, {648, -400, 0}, {700, -210, 92}, Surface::White);
+		Add(g, {654, -330, 92}, {690, -290, 112}, Surface::Wood);
+		Add(g, {258, -400, 0}, {330, -230, 56}, Surface::White); // the bath
+		Add(g, {266, -392, 50}, {322, -238, 57}, Surface::Glass);
+		Add(g, {560, -300, 0}, {630, -230, 84}, Surface::White);
+		AddCeilingLamp(g, 880, -450);
+
+		// Behind the kitchen everything burns.
+		AddCollapse(g, {730, -900, 0}, {900, -715, 0}, 521);
+		AddFire(g.ToWorld({980, -980, 0}), 90);
+		AddFire(g.ToWorld({560, -980, 0}), 75);
+
+		// The hall between the flats.
+		AddWallLamp(OnWall(g, {244, -300, 0}, {-1, 0, 0}), true);
+		AddExtinguisher(OnWall(g, {6, 200, 0}, {1, 0, 0}));
+		const Frame pram = Place(g, {60, -760, 0}, 1.2);
+		Add(pram, {-34, -19, 40}, {30, 19, 64}, Surface::Fabric);
+		Add(pram, {-37, -20, 64}, {-6, 20, 92}, Surface::Fabric);
+		Add(pram, {-30, -19, 0}, {26, 19, 22}, Surface::Asphalt);
+		AddLitter(g, {20, -760, 0}, {230, 350, 0}, 9, 522);
+		DropSlab(K - 1, 400, -400);
+
+		// The other flat: a bookcase divides the room, and one can lean round both ends of it.
+		Add(g, {-560, -120, 0}, {-520, 150, 192}, Surface::Wood);
+		for (const double h : {10.0, 56.0, 102.0, 148.0})
+		{
+			Add(g, {-562, -112, h}, {-518, 60 + h * 0.4, h + 30}, h > 50 && h < 110 ? Surface::White : Surface::Fabric);
+		}
+		AddSofa(Place(g, {-1165, 60, 0}, -Pi * 0.5), 105);
+		Add(g, {-1010, -30, 34}, {-930, 130, 38}, Surface::Wood);
+		Add(g, {-1000, -20, 0}, {-940, 120, 34}, Surface::Wood);
+		Add(g, {-985, 30, 38}, {-955, 60, 40}, Surface::White);
+		AddNightLamp(Place(g, {-1130, 230, 0}), true);
+		Add(g, {-480, 330, 0}, {-60, 392, 78}, Surface::Wood); // a sideboard with photographs
+		for (const double x : {-430.0, -360.0, -200.0})
+		{
+			Add(Sloped(g, {x, 370, 78}, Pi * 0.5, 0.2), {-1, -11, 0}, {1, 11, 28}, Surface::White);
+		}
+		AddCeilingLamp(g, -300, 0, false, Surface::WarmLight);
+		Add(g, {-460, -60, 0}, {-120, 200, 1}, Surface::Fabric);
+
+		// The bedroom, with a tent of blankets in it. The gun was on top of the wardrobe.
+		AddBed(Place(g, {-1168, 660, 0}, -Pi * 0.5), 88, true);
+		AddNightLamp(Place(g, {-1140, 800, 0}), true);
+		Add(g, {-950, 520, 0}, {-640, 860, 1}, Surface::Drywall);
+		Add(g, {-560, 410, 0}, {-300, 470, 206}, Surface::Wood);
+		Add(g, {-432, 470, 6}, {-428, 471, 200}, Surface::Asphalt);
+		Add(Sloped(g, {-560, 1010, 0}, 0.0, 0.0), {-70, -2, 0}, {70, 2, 4}, Surface::Wood);
+		Add(OnWall(g, {-560, 1140, 0}, {0, -1, 0}), {-90, 0, 0}, {90, 4, 120}, Surface::White);
+		Add(Sloped(g, {-560, 1075, 118}, Pi * 0.5, -1.05), {0, -85, 0}, {4, 85, 128}, Surface::Fabric);
+		Add(g, {-640, 1090, 0}, {-480, 1138, 14}, Surface::White);
+		Add(g, {-566, 1104, 14}, {-552, 1118, 26}, Surface::WarmLight); // a night light
+		AddLitter(g, {-900, 500, 0}, {-400, 950, 0}, 8, 523);
+	}
+
+	/** Birch 20. Every table is laid and every candle burns, and where the western windows were is another tower. */
+	void BuildRestaurant()
+	{
+		constexpr int K = 20;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		AddWall(g, false, 400, 400, 1175, {{600, 130}});
+		AddWall(g, false, 800, -400, 1175);
+		// The kitchen stands in the middle: the guests' tables on both sides of it, and a short cut through it.
+		AddWall(g, false, -40, 330, 850, {{460, 120}});
+		AddWall(g, false, -520, 330, 850, {{720, 120}});
+		AddWall(g, true, 330, -520, -40);
+		AddWall(g, true, 850, -520, -40);
+		AddWalk(g, Region::Birch, K, {{640, 600}, {600, 460}, {600, 330}, {600, 60}, {930, 60}, {930, -250}, {930, -560}, {930, -800}, {262, 60}, {262, -280}, {262, -600}, {600, -600}, {460, 40}, {460, -110}, {600, -280}, {720, -440}, {720, -600},
+			{20, 60}, {20, -340}, {-200, -330}, {-220, 60}, {-240, 330}, {60, 330}, {330, 330}, {900, 330}, {1080, 600}, {-150, 600}});
+
+		// Where Cedar came through: the edge of the floor, heaped high enough that nobody walks off it.
+		Random torn(531);
+		for (int n = 0; n < 10; ++n)
+		{
+			const double y = -370 + n * 160.0;
+			Add(Sloped(g, {-368 + torn.Range(-8, 8), y, 22}, torn.Range(-0.2, 0.2), torn.Range(-0.2, 0.2)), {-32, -torn.Range(78, 95), -26}, {32, torn.Range(78, 95), torn.Range(30, 58)}, n % 4 == 0 ? Surface::DarkConcrete : Surface::Rubble);
+		}
+		for (const double y : {-250.0, 80.0, 330.0})
+		{
+			AddLine(g, {-360, y, 60}, {-450, y + 60, 130}, 1.2, Surface::Steel);
+		}
+		AddFire(g.ToWorld({-340, -200, 0}), 35);
+
+		Add(g, {-330, -390, 0}, {324, 394, 0.6}, Surface::DarkConcrete); // carpet, but not in the kitchen
+		Add(g, {856, -740, 0}, {1170, 394, 0.6}, Surface::DarkConcrete);
+		Add(g, {330, -34, 0}, {850, 394, 0.6}, Surface::DarkConcrete);
+		static constexpr double Tables[][3] = {{120, -150, 0}, {-120, -140, 1}, {-90, 200, 0}, {140, 200, 0}, {420, 200, 0}, {1080, 200, 1}, {1085, -90, 0}, {1085, -400, 0}, {120, -640, 0}, {440, -700, 1}, {1090, -700, 0}};
+		for (const auto& t : Tables)
+		{
+			AddCandleTable(Place(g, {t[0], t[1], 0}, t[2] > 0.5 ? 0.3 : 0.0), t[2] > 0.5);
+		}
+		// Benches back to back are for crouching, the wine shelves for standing.
+		Add(g, {-10, 70, 0}, {10, 330, 118}, Surface::Wood);
+		Add(g, {-13, 68, 118}, {13, 332, 122}, Surface::Fabric);
+		Add(g, {990, -250, 0}, {1168, -234, 118}, Surface::Wood);
+		Add(g, {988, -253, 118}, {1169, -231, 122}, Surface::Fabric);
+		Add(g, {700, 250, 0}, {740, 393, 200}, Surface::Wood);
+		Add(g, {560, -790, 0}, {800, -750, 200}, Surface::Wood);
+		for (const double h : {40.0, 100.0, 160.0})
+		{
+			Add(g, {698, 256, h}, {742, 388, h + 10}, Surface::DarkConcrete);
+			Add(g, {566, -792, h}, {794, -748, h + 10}, Surface::DarkConcrete);
+		}
+
+		// The desk where one waited to be seated, with the book still open.
+		Add(g, {490, 300, 0}, {550, 360, 108}, Surface::Wood);
+		Add(Place(g, {520, 330, 108}, 0.2), {-15, -22, 0}, {15, 22, 2}, Surface::White);
+		Add(g, {494, 304, 108}, {502, 312, 122}, Surface::WarmLight);
+		AddCeilingLamp(g, 620, 600);
+		AddCeilingLamp(g, 120, -20, false, Surface::WarmLight);
+		AddCeilingLamp(g, 1000, -20, true, Surface::WarmLight);
+		AddCeilingLamp(g, 600, -660, false, Surface::WarmLight);
+
+		// The kitchen: steel, steam and a knife stopped halfway through an onion.
+		Add(g, {337, -513, 0}, {600, -450, 88}, Surface::Steel);
+		for (const double x : {380.0, 460.0, 540.0})
+		{
+			Add(g, {x - 14, -500, 88}, {x + 14, -472, 110}, Surface::Steel);
+			Add(g, {x - 10, -466, 88}, {x + 10, -458, 89}, Surface::Ember);
+		}
+		Add(g, {337, -513, 200}, {600, -440, 250}, Surface::Steel); // the hood
+		Add(g, {540, -200, 0}, {760, -140, 88}, Surface::Steel);
+		Add(g, {560, -190, 88}, {610, -155, 91}, Surface::Wood);
+		Add(g, {578, -180, 91}, {588, -170, 98}, Surface::White);
+		Add(g, {780, -510, 0}, {843, -200, 196}, Surface::Steel); // the cold store
+		Add(g, {337, -400, 0}, {380, -180, 190}, Surface::Steel);
+		AddCeilingLamp(g, 600, -300);
+
+		// The corner beyond the last table burns.
+		AddFire(g.ToWorld({1100, -1080, 0}), 60);
+		AddLitter(g, {40, -700, 0}, {1100, 350, 0}, 14, 533);
+		// Whoever sat here pushed the table over.
+		const Frame turned = OnSide(Place(g, {840, 190, 42}, -0.3));
+		Add(turned, {-62, -42, 0}, {62, 42, 5}, Surface::Wood);
+		Add(turned, {-5, -5, 5}, {5, 5, 66}, Surface::Steel);
+		DropSlab(K - 1, 0, 800);
+	}
+
+	/** Birch 13. Everything else in the city is dark, but these fans still run. */
+	void BuildServerRoom()
+	{
+		constexpr int K = 13;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		AddWall(g, false, 400, 400, 1175, {{620, 120}});
+		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, true, -150, -400, 400, {{-135, 120}, {105, 120}}, Surface::DarkConcrete);
+		AddWall(g, false, -400, 0, 1175, {{1000, 120}}, Surface::DarkConcrete);
+		AddWall(g, false, -400, -1175, -400, {{-700, 120}});
+		AddWall(g, true, -400, -1175, -800, {{-985, 120}});
+		AddWall(g, false, 400, -1175, 0, {{-850, 120}});
+		AddWalk(g, Region::Birch, K, {{640, 600}, {620, 460}, {620, 332}, {1080, 332}, {1080, 105}, {1080, -135}, {1080, -340}, {620, 105}, {405, 332}, {405, 105}, {405, -135}, {60, 332}, {60, 105}, {60, -135}, {-90, 332}, {-90, 105},
+			{-90, -135}, {-215, 105}, {-215, -135}, {620, -135}, {620, -345}, {405, -345}, {-90, -345}, {1000, -470}, {960, -700}, {960, -960}, {560, -1050}, {200, -1050}, {-200, -985}, {-460, -985}, {-600, -700}, {-700, -460}, {-700, -340},
+			{-400, 0}, {-400, 220}, {-700, 250}, {-1000, 60}, {-1000, 300}, {-850, 340}, {-850, 470}, {-700, 700}, {-200, 700}, {-150, 950}, {-1000, -200}, {-700, -120}});
+
+		// Three rows with a gap in the middle: two long aisles, and corners everywhere.
+		Random blink(541);
+		for (const double y : {222.0, -15.0, -245.0})
+		{
+			for (int n = 0; n < 8; ++n)
+			{
+				const double x = n < 4 ? -40 + n * 95.0 : 470 + (n - 4) * 125.0, w = n < 4 ? 92 : 122;
+				if (n == 6 && y < -200)
+				{
+					continue; // taken out for repair
+				}
+				Add(g, {x, y - 46, 0}, {x + w, y + 46, 208}, Surface::Asphalt);
+				for (const double side : {-1.0, 1.0})
+				{
+					Add(g, {x + 8, y + side * 46.6 - 0.6, 14}, {x + w - 8, y + side * 46.6 + 0.6, 196}, Surface::DarkConcrete);
+					const double h = 30 + blink.Index(9) * 18.0;
+					Add(g, {x + 14, y + side * 47.4 - 0.5, h}, {x + 16.5, y + side * 47.4 + 0.5, h + 44}, blink.Chance(0.8) ? Surface::Light : Surface::Ember);
+				}
+			}
+			Add(g, {-40, y - 30, 290}, {970, y + 30, 296}, Surface::Steel); // the cable tray
+		}
+		AddLine(g, {700, 0, 292}, {735, -238, 150}, 1.4, Surface::Asphalt);
+		// A technician's laptop on a crate, in the row he was working on.
+		AddCrate(Place(g, {810, -262, 0}));
+		Add(g, {792, -274, 34}, {826, -250, 36}, Surface::Asphalt);
+		Add(Sloped(g, {792, -262, 36}, 0.0, 0.2), {0, -12, 0}, {1, 12, 22}, Surface::Light);
+		AddCeilingLamp(g, 640, 600);
+		AddCeilingLamp(g, 405, 105, true);
+		AddCeilingLamp(g, 1080, -20, true);
+
+		// The batteries burn. Past them is the way round.
+		for (int n = 0; n < 4; ++n)
+		{
+			const double x = 120 + n * 150.0;
+			Add(g, {x, -760, 0}, {x + 110, -680, 170}, n == 1 ? Surface::DarkConcrete : Surface::Steel);
+			Add(g, {x + 10, -761, 120}, {x + 100, -759.5, 140}, n == 3 ? Surface::Light : Surface::Asphalt);
+		}
+		AddFire(g.ToWorld({330, -640, 0}), 70);
+		AddCollapse(g, {20, -640, 0}, {200, -440, 0}, 542);
+		AddWall(g, true, 760, -1175, -820);
+		AddCeilingLamp(g, 980, -700, true);
+		Add(g, {480, -1168, 0}, {720, -1118, 190}, Surface::Steel);
+
+		// The security desk and the gates in front of the way out.
+		Add(g, {-720, 10, 0}, {-470, 70, 74}, Surface::White);
+		Add(g, {-730, 0, 0}, {-460, 10, 112}, Surface::Wood);
+		Add(g, {-710, 20, 80}, {-650, 24, 110}, Surface::Light);
+		Add(g, {-640, 20, 80}, {-580, 24, 110}, Surface::Light);
+		AddOfficeChair(Place(g, {-600, 140, 0}, 2.8));
+		for (const double y : {-300.0, -20.0, 180.0})
+		{
+			Add(g, {-900, y - 12, 0}, {-780, y + 12, 104}, Surface::Steel);
+			Add(g, {-880, y - 13, 96}, {-860, y + 13, 105}, y < -200 ? Surface::Ember : Surface::Light);
+		}
+		Add(g, {-330, 300, 0}, {-160, 392, 190}, Surface::Steel); // lockers
+		AddPlant(Place(g, {-1090, 330, 0}), 130);
+		AddCeilingLamp(g, -500, -120);
+		AddCeilingLamp(g, -950, -190, true);
+
+		// The night shift's room.
+		AddFoldingTable(Place(g, {-500, 560, 0}, 0.1));
+		Add(g, {-530, 545, 74}, {-498, 575, 78}, Surface::Drywall); // pizza
+		AddChair(Place(g, {-500, 630, 0}, -1.4), Pose::Upright);
+		AddChair(Place(g, {-590, 480, 0}, 0.4), Pose::Side);
+		AddSofa(Place(g, {-700, 1168, 0}, Pi), 100);
+		AddCeilingLamp(g, -500, 700);
+		AddLitter(g, {-1050, -350, 0}, {-200, 330, 0}, 9, 543);
+	}
+
+	/** Cedar 10. The counter was bolted to the floor and everything that was not lies along the lower wall. */
+	void BuildBar()
+	{
+		constexpr int K = 10;
+		Stage = Moment::After;
+		ClearFloor(Region::Wreck, K);
+		const Frame g = FloorOf(Region::Wreck, K);
+		AddWall(g, true, 60, 130, 740);
+		AddWall(g, false, 740, -330, 60);
+		AddWall(g, false, 130, -120, 60);
+		AddWall(g, true, 860, 250, 700);
+		AddWall(g, true, -400, 560, 1175, {{960, 170}});
+		AddWall(g, false, 0, 100, 400, {}, Surface::Drywall);
+		AddWalk(g, Region::Wreck, K, {{600, 1000}, {200, 1000}, {-150, 960}, {-340, 960}, {-460, 960}, {-600, 800}, {-600, 480}, {-600, 200}, {-300, 480}, {-300, 200}, {-290, 692}, {-160, 692}, {-50, 690}, {-50, 500}, {-240, 60}, {-20, 60}, {200, 80}, {250, 400}, {230, 740}, {1000, 900}, {1000, 500}, {1000, 100},
+			{820, -120}, {500, -120}, {100, -160}, {-200, -160}, {-300, 0}, {-900, 200}, {-900, 700}, {-900, -300}, {200, -600}, {-200, -600}, {600, -600}});
+
+		// Counter, shelves behind it, the last lamps above it hanging plumb.
+		Add(g, {-190, 220, 0}, {-130, 640, 108}, Surface::Wood);
+		Add(g, {-204, 210, 108}, {-120, 650, 114}, Surface::DarkConcrete);
+		Add(g, {-196, 220, 18}, {-192, 640, 22}, Surface::Steel);
+		Random bottles(551);
+		for (const double h : {90.0, 135.0, 180.0})
+		{
+			Add(g, {16, 230, h}, {54, 640, h + 4}, Surface::Wood);
+			for (int n = 0; n < 5; ++n)
+			{
+				const double y = 250 + n * 78.0 + bottles.Range(-20, 20);
+				Add(g, {42, y, h + 4}, {50, y + 9, h + 32}, n % 3 == 0 ? Surface::DarkConcrete : Surface::Glass);
+			}
+		}
+		for (const double y : {280.0, 430.0, 580.0})
+		{
+			Frame lamp;
+			lamp.Origin = g.ToWorld({-160, y, 334});
+			Add(lamp, {-0.8, -0.8, -95}, {0.8, 0.8, 0}, Surface::Asphalt);
+			Add(lamp, {-13, -13, -115}, {13, 13, -95}, Surface::WarmLight);
+		}
+		// A pool table stopped against the wall below it, the balls in its lowest corner.
+		const Frame pool = Place(g, {745, -560, 0}, Pi * 0.5 + 0.06);
+		Add(pool, {-130, -72, 58}, {130, 72, 84}, Surface::Wood);
+		Add(pool, {-118, -60, 84}, {118, 60, 85}, Surface::DarkConcrete);
+		for (const double x : {-112.0, 112.0})
+		{
+			Add(pool, {x - 9, -58, 0}, {x + 9, -40, 58}, Surface::Wood);
+			Add(pool, {x - 9, 40, 0}, {x + 9, 58, 58}, Surface::Wood);
+		}
+		for (int n = 0; n < 7; ++n)
+		{
+			Add(pool, {60 + n % 4 * 8.0, -56 + n / 4 * 8.0, 85}, {66 + n % 4 * 8.0, -50 + n / 4 * 8.0, 91}, n % 3 == 0 ? Surface::White : n % 3 == 1 ? Surface::Fabric : Surface::Asphalt);
+		}
+		// Tables, stools, glasses and people's coats, all of it at the lower wall.
+		for (int n = 0; n < 9; ++n)
+		{
+			const double x = 1110 - bottles.Range(0, 60), y = 200 + n * 95.0;
+			const Frame heap = Sloped(g, {x, y, 30}, bottles.Range(0, Pi), bottles.Range(-0.6, 0.6));
+			if (n % 3 == 0)
+			{
+				Add(heap, {-45, -45, 0}, {45, 45, 5}, Surface::Wood);
+				Add(heap, {-4, -4, 5}, {4, 4, 70}, Surface::Steel);
+			}
+			else if (n % 3 == 1)
+			{
+				AddChair(heap, Pose::Side);
+			}
+			else
+			{
+				Add(heap, {-40, -26, -10}, {38, 30, 4}, Surface::Fabric);
+			}
+		}
+		for (int n = 0; n < 14; ++n)
+		{
+			const Vec3 at{1168 - bottles.Range(8, 90), bottles.Range(130, 1100), 3};
+			Add(Place(g, at, bottles.Range(0, Pi)), {-14, -4, -3}, {14, 4, 5}, n % 2 == 0 ? Surface::Glass : Surface::DarkConcrete);
+		}
+		// Benches along the wall that is up now: they were screwed down.
+		for (const double y : {850.0, 1070.0})
+		{
+			Add(g, {-1160, y - 90, 0}, {-1105, y + 90, 46}, Surface::Fabric);
+			Add(g, {-1172, y - 90, 46}, {-1150, y + 90, 110}, Surface::Fabric);
+			Add(g, {-1040, y - 45, 70}, {-960, y + 45, 75}, Surface::Wood);
+			Add(g, {-1008, y - 8, 0}, {-992, y + 8, 70}, Surface::Steel);
+		}
+		Add(g, {-460, 250, 0}, {-420, 440, 122}, Surface::Wood); // a bench end, chest high
+		AddFire(g.ToWorld({330, 200, 0}), 50);
+		AddCeilingLamp(g, -300, 860);
+		AddCeilingLamp(g, 900, -120, true);
+		Stage = Moment::Always;
+	}
+
+	/** Cedar 6. Shelves that fell against each other like dominoes, with room to crawl between and to look round. */
+	void BuildShop()
+	{
+		constexpr int K = 6;
+		Stage = Moment::After;
+		ClearFloor(Region::Wreck, K);
+		const Frame g = FloorOf(Region::Wreck, K);
+		AddWall(g, true, -380, 330, 1175, {{990, 180}});
+		AddWall(g, false, 60, -300, 330);
+		AddWall(g, true, 850, 200, 700);
+		AddWalk(g, Region::Wreck, K, {{600, 1000}, {250, 1010}, {-100, 1010}, {-300, 990}, {-460, 990}, {-600, 750}, {-600, 450}, {-600, 200}, {-440, 180}, {-300, 180}, {0, 160}, {250, 170}, {400, 860}, {1000, 900}, {1000, 500}, {1000, 60},
+			{820, -120}, {450, -120}, {100, -120}, {-250, -120}, {-420, 0}, {-900, 200}, {-900, 700}, {-900, -300}, {200, -600}, {-200, -600}, {600, -600}});
+
+		// They fell towards the low side. The first leans on the second, and the last lies on the floor.
+		static constexpr double Rows[][3] = {{-290, 640, 0.0}, {-130, 560, 0.34}, {10, 600, 0.52}, {150, 560, 0.66}};
+		uint64_t seed = 560;
+		for (const auto& r : Rows)
+		{
+			// Along y, tipped towards +x.
+			const Frame shelf = Place(g, {r[0], r[1], 0}, Pi * 0.5);
+			Frame tipped = shelf;
+			tipped.Y = shelf.Y * std::cos(r[2]) + shelf.Z * std::sin(r[2]);
+			tipped.Z = shelf.Z * std::cos(r[2]) - shelf.Y * std::sin(r[2]);
+			AddShopShelf(tipped, 160, seed++);
+		}
+		Random goods(566);
+		for (int n = 0; n < 20; ++n)
+		{
+			const double size = goods.Range(5, 14);
+			const Vec3 at{goods.Range(-250, 420), goods.Range(300, 900), 1};
+			Add(Place(g, at, goods.Range(0, Pi)), {-size, -size * 0.7, 0}, {size, size * 0.7, size * 0.8}, n % 4 == 0 ? Surface::Fabric : n % 4 == 1 ? Surface::White : n % 4 == 2 ? Surface::Wood : Surface::Drywall);
+		}
+		// The tills held. The conveyor of one still runs up to a loaf of bread.
+		for (const double y : {420.0, 640.0, 860.0})
+		{
+			Add(g, {-760, y - 28, 0}, {-650, y + 28, 88}, Surface::White);
+			Add(g, {-756, y - 20, 88}, {-690, y + 20, 90}, Surface::Asphalt);
+			Add(g, {-686, y - 14, 88}, {-656, y + 14, 122}, Surface::DarkConcrete);
+			Add(g, {-657, y - 11, 100}, {-655.5, y + 11, 120}, Surface::Light);
+		}
+		Add(g, {-716, 636, 90}, {-698, 664, 100}, Surface::Wood);
+		// Trolleys rolled down until the wall stopped them.
+		for (int n = 0; n < 5; ++n)
+		{
+			const Frame trolley = Place(g, {1105 - n % 2 * 20.0, 160 + n * 130.0, 0}, n * 0.6 - 1.0);
+			for (const double side : {-26.0, 24.0})
+			{
+				Add(trolley, {-44, side, 46}, {44, side + 2, 96}, Surface::Steel);
+				Add(trolley, {-40, side, 6}, {40, side + 2, 12}, Surface::Steel);
+			}
+			Add(trolley, {-44, -26, 44}, {44, 26, 47}, Surface::Steel);
+			Add(trolley, {42, -26, 46}, {44, 26, 96}, Surface::Steel);
+			Add(trolley, {-20, -18, 47}, {16, 14, 70}, n % 2 == 0 ? Surface::Fabric : Surface::White);
+			AddLine(trolley, {-40, -24, 10}, {-46, -24, 98}, 1.2, Surface::Steel);
+		}
+		// Freezers, open and lit.
+		for (const double x : {150.0, 420.0})
+		{
+			Add(g, {x - 110, -330, 0}, {x + 110, -240, 86}, Surface::White);
+			Add(g, {x - 100, -322, 86}, {x + 100, -248, 88}, Surface::Light);
+		}
+		AddFire(g.ToWorld({1000, -350, 0}), 60);
+		AddCeilingLamp(g, 250, 1000);
+		AddCeilingLamp(g, -520, 600, true);
+		Stage = Moment::Always;
+	}
+
+	/** Alder 2. Bonnets to crouch behind, headlights in the eyes, and no wall that helps for long. */
+	void BuildParkingDeck()
+	{
+		constexpr int K = 2;
+		ClearFloor(Region::Alder, K);
+		const Frame g = FloorOf(Region::Alder, K);
+		AddWall(g, false, 400, 400, 1175, {{500, 130}, {1020, 140}}, Surface::DarkConcrete);
+		AddWall(g, false, -400, -1175, -400, {{-650, 130}}, Surface::DarkConcrete);
+		AddWall(g, true, -400, -1175, -800, {{-985, 130}}, Surface::DarkConcrete);
+		AddWalk(g, Region::Alder, K, {{-600, -600}, {-650, -460}, {-650, -300}, {-600, -760}, {-540, -985}, {-300, -985}, {-60, -985}, {68, -880}, {68, -640}, {68, -300}, {-300, -250}, {-60, -230}, {300, -230}, {430, -620}, {430, -960}, {430, -210}, {620, -125}, {800, -125}, {1000, -650},
+			{1080, -230}, {1040, 0}, {840, 200}, {840, 330}, {400, 100}, {400, 330}, {500, 330}, {500, 470}, {640, 600}, {1020, 320}, {1020, 480}, {900, 640}, {750, -980}, {860, -720}, {900, -480}, {-1080, -230}, {-800, -230}, {-420, 100},
+			{-420, 520}, {-420, 760}, {-1090, 300}, {-1000, 700}, {-200, 600}, {-200, 1000}, {380, 1000}, {900, 1000}});
+		const Frame down = Place(g, {}, Pi * 0.5); // cars that face south
+		struct Parked { double X, Y, Turn; Surface Body; bool Lit, Open; };
+		static constexpr Parked Cars[] = {
+			{-960, 130, 0.0, Surface::White, false, false}, {-660, 140, 0.03, Surface::Steel, true, true}, {-190, 130, -0.02, Surface::Fabric, false, false}, {150, 120, 0.0, Surface::DarkConcrete, false, true},
+			{650, 165, 0.02, Surface::White, false, false}, {220, -600, Pi, Surface::Steel, false, false}, {640, -720, Pi + 0.05, Surface::Fabric, true, true},
+			{-700, 960, 0.0, Surface::Asphalt, false, false}, {60, 1040, -1.5, Surface::Steel, false, false}};
+		for (const Parked& c : Cars)
+		{
+			AddCar(Place(down, {c.Y, -c.X, 0}, c.Turn), c.Body, c.Lit, c.Open);
+		}
+		// Two that met in the middle on the way out. One burns.
+		AddCar(Place(g, {640, -335, 0}, 0.25), Surface::White, true, true);
+		for (const double x : {-810.0, -520.0, -40.0, 290.0, 500.0, 790.0})
+		{
+			Add(g, {x - 4, -80, 0}, {x + 4, 370, 0.5}, Surface::White);
+		}
+		AddCollapse(g, {920, 30, 0}, {1000, 230, 0}, 571);
+		AddFire(g.ToWorld({1120, 130, 0}), 65);
+		AddFire(g.ToWorld({-60, 1120, 0}), 60);
+		for (const double x : {-900.0, 60.0, 860.0})
+		{
+			AddCeilingLamp(g, x, -230);
+		}
+		AddCeilingLamp(g, 640, 600);
+		AddCeilingLamp(g, 100, -985);
+		// The pay machine, a pillar guard and shopping that rolled out of a boot.
+		Add(g, {-1168, -380, 0}, {-1110, -320, 170}, Surface::Fabric);
+		Add(g, {-1110, -372, 110}, {-1108.5, -330, 140}, Surface::Light);
+		for (const double x : {-400.0, 400.0})
+		{
+			for (const double y : {-400.0, 400.0})
+			{
+				Add(g, {x - 27, y - 27, 40}, {x + 27, y + 27, 70}, Surface::WarmLight);
+				Add(g, {x - 27.5, y - 27.5, 50}, {x + 27.5, y + 27.5, 60}, Surface::Asphalt);
+			}
+		}
+		Add(Place(g, {300, 380, 0}, 0.4), {-20, -14, 0}, {20, 14, 34}, Surface::Wood);
+		AddLitter(g, {200, -350, 0}, {1000, -60, 0}, 9, 572);
+	}
+
+	/** Alder 0. The near doors are shut or buried, so the hall has to be crossed. */
+	void BuildLobby()
+	{
+		constexpr int K = 0;
+		ClearFloor(Region::Alder, K);
+		const Frame g = FloorOf(Region::Alder, K);
+		// Six of the eight ways out.
+		const auto shutter = [&](const Vec3& at, const Vec3& out)
+		{
+			const Frame front = OnWall(g, at, out);
+			Add(front, {-200, -6, 0}, {200, 0, 335}, Surface::Steel);
+			for (int n = 0; n < 6; ++n)
+			{
+				Add(front, {-198, 0, 20 + n * 52.0}, {198, 2, 26 + n * 52.0}, Surface::Asphalt);
+			}
+		};
+		shutter({-600, 1180, 0}, {0, -1, 0});
+		shutter({600, 1180, 0}, {0, -1, 0});
+		shutter({1180, 600, 0}, {-1, 0, 0});
+		shutter({1180, -600, 0}, {-1, 0, 0});
+		shutter({-1180, 600, 0}, {1, 0, 0});
+		AddCollapse(g, {410, -1190, 0}, {790, -1040, 0}, 581);
+		AddFire(g.ToWorld({600, -1010, 0}), 45);
+
+		AddWall(g, false, 400, 400, 876, {{600, 130}});
+		AddWall(g, false, 800, 400, 876, {{640, 130}});
+		AddWall(g, true, 876, 400, 800);
+		AddWall(g, false, -400, 0, 1175, {{250, 130}});  // the post room and the way behind it
+		AddWall(g, true, 0, -1175, -800, {{-985, 130}});
+		AddWalk(g, Region::Alder, K, {{640, 600}, {600, 470}, {600, 320}, {640, 730}, {640, 880}, {640, 1040}, {200, 960}, {-200, 960}, {-560, 960}, {-900, 800}, {-1000, 400}, {-1000, 0}, {-1000, -320}, {-960, -600}, {-600, -960}, {-720, -720}, {-560, -480},
+			{-600, -200}, {-560, 200}, {-560, 560}, {300, 230}, {300, -80}, {250, -330}, {250, -480}, {200, -700}, {130, -985}, {-140, -985}, {-380, -985}, {0, -240}, {-280, -300}, {-120, 640}, {700, 0}, {1000, 200}, {1000, -200}, {1040, 600}, {980, 980}});
+
+		// The reception desk, an L with a lamp and a cup that still steams.
+		Add(g, {-330, -60, 0}, {-280, 330, 110}, Surface::Wood);
+		Add(g, {-280, 280, 0}, {-60, 330, 110}, Surface::Wood);
+		Add(g, {-344, -70, 110}, {-268, 340, 115}, Surface::White);
+		Add(g, {-268, 268, 110}, {-54, 340, 115}, Surface::White);
+		Add(g, {-316, 120, 115}, {-294, 142, 146}, Surface::WarmLight);
+		Add(g, {-316, 40, 115}, {-308, 48, 125}, Surface::White);
+		Add(g, {-270, 60, 86}, {-262, 130, 124}, Surface::Light);
+		AddOfficeChair(Place(g, {-200, 90, 0}, 1.2));
+		// Behind it the wall with the keys and the letter boxes.
+		AddWall(g, true, 60, -60, 330);
+		for (int row = 0; row < 3; ++row)
+		{
+			for (int n = 0; n < 5; ++n)
+			{
+				Add(g, {50, 20 + n * 52.0, 90 + row * 40.0}, {53, 66 + n * 52.0, 124 + row * 40.0}, (row * 5 + n) % 7 == 3 ? Surface::WarmLight : Surface::Steel);
+			}
+		}
+		// Seats, planters to crouch behind, and luggage that nobody will fetch.
+		AddSofa(Place(g, {-820, 300, 0}, Pi * 0.5), 110);
+		AddSofa(Place(g, {-1165, 300, 0}, -Pi * 0.5), 110);
+		Add(g, {-1040, 240, 34}, {-960, 340, 38}, Surface::Glass);
+		Add(g, {-1010, 280, 0}, {-990, 300, 34}, Surface::Steel);
+		for (const FlatPoint& p : {FlatPoint{-780, -120}, FlatPoint{-420, 480}, FlatPoint{480, 60}, FlatPoint{-300, 820}})
+		{
+			Add(g, {p.X - 70, p.Y - 26, 0}, {p.X + 70, p.Y + 26, 72}, Surface::DarkConcrete);
+			AddPlant(Place(g, {p.X - 32, p.Y, 50}), 90);
+			AddPlant(Place(g, {p.X + 30, p.Y, 50}, 1.1), 80);
+		}
+		for (int n = 0; n < 4; ++n)
+		{
+			Add(Place(g, {-700 + n * 58.0, 640 + n % 2 * 46.0, 0}, n * 0.5), {-26, -13, 0}, {26, 13, 48 + n * 9.0}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Fabric);
+		}
+		// The doors to the street: glass, one leaf broken.
+		for (const double x : {-790.0, -410.0})
+		{
+			Add(g, {x - 8, -1190, 0}, {x + 8, -1160, 300}, Surface::Steel);
+		}
+		Add(g, {-782, -1178, 4}, {-690, -1172, 290}, Surface::Glass);
+		Add(g, {-510, -1178, 4}, {-418, -1172, 290}, Surface::Glass);
+		Add(g, {-800, -1185, 300}, {-400, -1160, 335}, Surface::Steel);
+		Add(g, {-760, -1150, 0}, {-440, -1040, 1.5}, Surface::Rubble);
+		// The post room: parcels to the ceiling.
+		Random post(582);
+		for (int n = 0; n < 8; ++n)
+		{
+			const double x = 420 + n % 4 * 110.0, s = post.Range(28, 48);
+			Add(Place(g, {x, -470 - n / 4 * 95.0, n / 4 * 0.0}, post.Range(-0.2, 0.2)), {-s, -36, 0}, {s, 36, post.Range(50, 150)}, n % 3 == 0 ? Surface::Drywall : Surface::Wood);
+		}
+		Add(g, {40, -640, 0}, {90, -450, 190}, Surface::Steel);
+		for (const FlatPoint& p : {FlatPoint{600, 600}, FlatPoint{-600, -240}, FlatPoint{-560, 760}, FlatPoint{240, -620}, FlatPoint{700, 100}})
+		{
+			AddCeilingLamp(g, p.X, p.Y);
+		}
+		AddLitter(g, {-1000, -900, 0}, {-400, 700, 0}, 12, 583);
+		AddShoe(Place(g, {-560, -820, 0}, 1.9), Surface::Fabric);
+	}
+
+	/** From either door to the cafe at the far end: cars to go between, the last lamps, and then nothing more to get past. */
+	void BuildLastStretch()
+	{
+		struct Stopped { double X, Y, Turn; Surface Body; bool Lit, Open; };
+		static constexpr Stopped Cars[] = {
+			{-2900, -1710, 0.4, Surface::White, true, true}, {-3110, -2110, -0.2, Surface::Steel, false, false}, {-2110, -2490, 2.9, Surface::Fabric, false, true},
+			{-1310, -2510, 0.1, Surface::DarkConcrete, true, true}, {-890, -2100, -0.4, Surface::Steel, false, false}};
+		const Frame street{{0, 0, -2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+		const auto free = [&](const Vec3& at)
+		{
+			return std::none_of(Blocks.begin(), Blocks.end(), [&](const Block& b)
+			{
+				return b.When != Moment::Before && b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && std::hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 250;
+			});
+		};
+		for (const Stopped& c : Cars)
+		{
+			if (free({c.X, c.Y, 0}))
+			{
+				AddCar(Place(street, {c.X, c.Y, 0}, c.Turn), c.Body, c.Lit, c.Open);
+			}
+		}
+		// A bus with its lights on and its doors open, and a delivery van: tall enough to stand behind.
+		const Frame bus = Place(street, {-2500, -2100, 0});
+		Add(bus, {-560, -118, 32}, {560, 118, 120}, Surface::Fabric);
+		Add(bus, {-556, -114, 120}, {556, 114, 236}, Surface::Glass);
+		Add(bus, {-560, -118, 236}, {560, 118, 300}, Surface::White);
+		for (int post = 0; post < 7; ++post)
+		{
+			const double x = -556 + post * 185.0;
+			Add(bus, {x - 5, -119, 120}, {x + 5, 119, 236}, Surface::DarkConcrete);
+		}
+		for (const double x : {-400.0, 380.0})
+		{
+			Add(bus, {x - 50, -120, 0}, {x + 50, 120, 90}, Surface::Asphalt);
+		}
+		Add(bus, {-460, -8, 228}, {460, 8, 234}, Surface::Light);
+		Add(bus, {558, -96, 60}, {562, -60, 80}, Surface::WarmLight);
+		Add(bus, {558, 60, 60}, {562, 96, 80}, Surface::WarmLight);
+		const Frame van = Place(street, {-1690, -2110, 0}, 0.1);
+		Add(van, {-240, -98, 30}, {130, 98, 232}, Surface::White);
+		Add(van, {130, -94, 30}, {235, 94, 112}, Surface::White);
+		Add(van, {130, -90, 112}, {180, 90, 205}, Surface::Glass);
+		for (const double x : {-150.0, 150.0})
+		{
+			Add(van, {x - 36, -100, 0}, {x + 36, 100, 70}, Surface::Asphalt);
+		}
+	}
+
+	/** The story of the way in one table. Spots are local to their floor. */
+	void PlanWay()
+	{
+		const auto stop = [this](const char* name, const char* goal, Region where, int k, Tension mood, FlatPoint arrive, FlatPoint look, FlatPoint leave,
+			FlatPoint first = {}, FlatPoint second = {})
+		{
+			const Frame g = where == Region::Street ? Frame{} : FloorOf(where, k);
+			const auto at = [&](const FlatPoint& p) { return g.ToWorld({p.X, p.Y, where == Region::Street ? -2.0 : 0.0}); };
+			const bool two = first.X != 0.0 || first.Y != 0.0;
+			Way.push_back({name, goal, where, k, mood, at(arrive), at(look), at(leave), {two ? at(first) : Vec3{}, two ? at(second) : Vec3{}}, {}, {}, g.Z});
+		};
+		const auto on = [this](FlatPoint p, double height)
+		{
+			const WayStop& last = Way.back();
+			return last.Where == Region::Street ? Vec3{p.X, p.Y, height - 2} : FloorOf(last.Where, last.Storey).ToWorld({p.X, p.Y, height});
+		};
+		const auto crew = [&](WeaponId gun, FlatPoint feet, FlatPoint look, FlatPoint rounds, FlatPoint flank)
+		{
+			Way.back().Crew.push_back({on(feet, 0), on(look, 0), on(rounds, 0), on(flank, 0), gun});
+		};
+		const auto rounds = [&](WeaponId gun, int count, FlatPoint p, double height)
+		{
+			Way.back().Supplies.push_back({SupplyKind::Rounds, on(p, height), gun, count});
+		};
+		const auto bandage = [&](FlatPoint p, double height)
+		{
+			Way.back().Supplies.push_back({SupplyKind::Bandage, on(p, height), WeaponId::Count, 1});
+		};
+		const auto weapon = [&](WeaponId gun, int loaded, FlatPoint p, double height)
+		{
+			Way.back().Supplies.push_back({SupplyKind::Weapon, on(p, height), gun, loaded});
+		};
+		using enum WeaponId;
+
+		stop("lists", "Get down to the street.", Region::Birch, 28, Tension::Quiet, {600, 480}, {600, 200}, {445, 698});
+		rounds(Glock17, 17, {492, 90}, 75);
+		bandage({530, 60}, 75);
+
+		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, 26, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
+		crew(MP5A3, {-90, -260}, {540, -260}, {-730, 0}, {220, 260});
+		crew(Glock17, {200, -985}, {500, -600}, {820, -700}, {900, -290});
+		rounds(Glock17, 10, {860, -1130}, 90);
+		bandage({480, 1080}, 76);
+
+		stop("hotel", "This way is blocked too. Cross over.", Region::Birch, 24, Tension::Fight, {-560, -680}, {-650, -295}, {445, 698}, {200, -295}, {-200, 130});
+		crew(MP5A3, {850, -300}, {-650, -295}, {200, -295}, {600, 80});
+		crew(MP5A3, {200, -60}, {-60, -110}, {-320, 270}, {-800, -100});
+		rounds(MP5A3, 20, {-950, 300}, 55);
+		bandage({460, 330}, 74);
+
+		stop("flats", "Go through the flats.", Region::Birch, 22, Tension::Uneasy, {620, 560}, {580, 330}, {-480, -985}, {330, 60}, {310, -600});
+		crew(Glock17, {-300, 120}, {-60, -250}, {-760, 220}, {125, -250});
+		weapon(M870, 6, {-430, 520}, 0);
+		rounds(M870, 6, {-480, 500}, 0);
+		bandage({600, -250}, 84);
+
+		stop("restaurant", "Get to the other side.", Region::Birch, 20, Tension::Worst, {620, 560}, {600, 330}, {930, -800}, {930, -250}, {262, -280});
+		crew(M870, {930, -560}, {600, 60}, {930, 60}, {262, 60});
+		crew(MP5A3, {600, -280}, {460, 40}, {720, -440}, {20, 60});
+		crew(MP5A3, {262, -600}, {262, 60}, {600, -600}, {600, 60});
+		rounds(MP5A3, 20, {700, -170}, 88);
+		rounds(M870, 6, {-110, 176}, 75);
+		bandage({360, -480}, 88);
+
+		stop("fallen tower", "Cross into the tower that fell.", Region::Birch, 18, Tension::Quiet, {600, 600}, {600, 200}, {-600, -200});
+		bandage({700, 560}, 0);
+
+		stop("columns", "Climb down through the fallen tower.", Region::Wreck, 17, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
+		rounds(M4A1, 10, {300, -480}, 0);
+
+		stop("ruin", "Back out again. Find stairs that still stand.", Region::Birch, 15, Tension::Uneasy, {-921, -200}, {-200, -200}, {445, 698});
+		crew(M4A1, {600, 200}, {-200, 200}, {200, -200}, {200, 200});
+		bandage({-560, -650}, 0);
+
+		stop("server room", "Out through the west side.", Region::Birch, 13, Tension::Fight, {620, 560}, {620, 332}, {-1000, -200}, {60, 105}, {200, -1050});
+		crew(M4A1, {60, -135}, {1080, -135}, {-215, -135}, {60, 105});
+		crew(MP5A3, {-400, 0}, {-215, 105}, {-700, 250}, {200, -1050});
+		weapon(M4A1, 20, {-520, 40}, 74);
+		rounds(M4A1, 10, {-600, 50}, 74);
+		bandage({-470, 560}, 74);
+
+		stop("bar", "Keep going down.", Region::Wreck, 10, Tension::Fight, {600, 1000}, {200, 1000}, {-600, 200}, {-340, 960}, {500, -120});
+		crew(AKM, {-600, 800}, {-340, 960}, {-600, 200}, {-300, 200});
+		crew(M4A1, {-240, 60}, {200, 80}, {-300, 480}, {100, -160});
+		rounds(AKM, 15, {-60, 600}, 0);
+		weapon(AKM, 15, {-80, 520}, 0);
+		bandage({-160, 330}, 114);
+
+		stop("shut room", "Keep going down.", Region::Wreck, 9, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
+		bandage({560, -300}, 0);
+
+		stop("shop", "Keep going down.", Region::Wreck, 6, Tension::Fight, {600, 1000}, {250, 1010}, {-600, 200}, {-100, 1010}, {450, -120});
+		crew(M870, {-600, 750}, {-300, 990}, {-600, 200}, {-300, 180});
+		crew(AKM, {-250, -120}, {450, -120}, {-600, 200}, {0, 160});
+		rounds(M870, 6, {-720, 430}, 90);
+		bandage({-670, 640}, 0);
+
+		stop("untouched flats", "The other tower still stands. Go down there.", Region::Alder, 6, Tension::Quiet, {1080, 200}, {1000, 600}, {445, 698});
+		rounds(MP5A3, 10, {700, 700}, 0);
+		bandage({1000, 600}, 0);
+
+		stop("quiet crossing", "Blocked again. Cross over.", Region::Alder, 4, Tension::Uneasy, {620, 560}, {600, 200}, {-445, -502});
+		crew(MP5A3, {-600, -200}, {200, -200}, {-600, 200}, {200, 200});
+
+		stop("parking deck", "Get out of here.", Region::Alder, 2, Tension::Worst, {-600, -640}, {-650, -300}, {445, 698}, {-300, -250}, {-60, -985});
+		crew(M4A1, {430, -210}, {-650, -230}, {400, 100}, {430, -960});
+		crew(M870, {-60, -985}, {-540, -985}, {68, -640}, {-650, -300});
+		crew(AKM, {840, 330}, {430, -210}, {1040, 0}, {500, 470});
+		rounds(M4A1, 10, {300, 330}, 0);
+		rounds(M870, 4, {-660, -110}, 0);
+		rounds(AKM, 10, {1080, -300}, 0);
+		bandage({620, 640}, 0);
+
+		stop("lobby", "Out through the front door.", Region::Alder, 0, Tension::Fight, {600, 520}, {600, 320}, {-600, -960}, {300, -80}, {200, 960});
+		crew(MP5A3, {-600, -200}, {300, -80}, {-560, 560}, {-280, -300});
+		crew(M4A1, {-560, 960}, {200, 960}, {-900, 800}, {-600, -200});
+		rounds(MP5A3, 10, {-300, 90}, 115);
+		bandage({-160, 300}, 115);
+
+		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, -1500}, {-2700, -2300}, {StreetEndX, StreetEndY});
+		crew(M4A1, {-1900, -2300}, {-3100, -1500}, {-1900, -2700}, {-1500, -1900});
+		bandage({-2500, -1500}, 0);
+	}
+
+	/** Where it is over: past the last tables of the cafe, under a lamp. */
+	static constexpr double StreetEndX = 500.0, StreetEndY = -2700.0;
 
 	void BuildStreet()
 	{

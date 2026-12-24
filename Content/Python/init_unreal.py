@@ -59,6 +59,47 @@ def times(material, x, y, a, b=None, **properties):
     return product
 
 
+def custom(material, x, y, code, output, **inputs):
+    """A node with shader code. Inputs are named after the arguments, and a missing connection is an error: the game
+    then falls back to a simpler material instead of showing a broken one."""
+    pins = []
+    for name in inputs:
+        pin = unreal.CustomInput()
+        pin.set_editor_property("input_name", name)
+        pins.append(pin)
+    expression = node(material, unreal.MaterialExpressionCustom, x, y, code=code, output_type=output, inputs=pins)
+    for name, source in inputs.items():
+        if not LIB.connect_material_expressions(source, "", expression, name):
+            raise RuntimeError(f"{name} could not be connected")
+    return expression
+
+
+def mask(material, x, y, source, **channels):
+    channels = {channel: channel in channels for channel in "rgba"}
+    expression = node(material, unreal.MaterialExpressionComponentMask, x, y, **channels)
+    LIB.connect_material_expressions(source, "", expression, "")
+    return expression
+
+
+def place_for_code(material, x, y, position):
+    """The world position as a plain float3. World positions have a type of their own that shader code cannot take;
+    the fraction of one is ordinary. It repeats every 5 km, far outside the city."""
+    period = 524288.0
+    parts = times(material, x, y, position, const_b=1.0 / period)
+    centred = node(material, unreal.MaterialExpressionAdd, x + 150, y, const_b=0.5)
+    LIB.connect_material_expressions(parts, "", centred, "A")
+    fraction = node(material, unreal.MaterialExpressionFrac, x + 300, y)
+    LIB.connect_material_expressions(centred, "", fraction, "")
+    back = node(material, unreal.MaterialExpressionAdd, x + 450, y, const_b=-0.5)
+    LIB.connect_material_expressions(fraction, "", back, "A")
+    return times(material, x + 600, y, back, const_b=period)
+
+
+FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
+FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
+FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
+
+
 def build_surface(material):
     """Concrete, plaster, metal and wood: grime, grain and a slightly uneven face, all in world space, so blocks never repeat."""
     position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
@@ -105,6 +146,125 @@ def build_surface(material):
     LIB.connect_material_property(unit, "", PROP.MP_NORMAL)
 
 
+# Each pattern gives the brightness of the paint, the roughness, and how much dust lies there. Facing is the normal,
+# Pixel the width of a pixel in centimetres: detail finer than that fades out, or it would flicker.
+PATTERN_START = """
+bool level = abs(Facing.z) > 0.6;
+float2 at = level ? Place.xy : float2(abs(Facing.x) > abs(Facing.y) ? Place.y : Place.x, Place.z);
+float shade = 1.0;
+float rough = 1.0;
+"""
+PATTERN_END = """
+float dust = Facing.z > 0.7 ? saturate(Grime * 1.7 - 0.5) * 0.6 : 0.0;
+return float3(shade, rough + dust * 0.2, dust);
+"""
+
+# Cast in panels: seams, the holes of the formwork ties, and no two panels quite the same grey.
+CONCRETE = """
+float2 size = level ? float2(400.0, 400.0) : float2(240.0, 120.0);
+float2 cell = floor(at / size);
+float2 inside = at - cell * size;
+float tone = frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+float2 rim = min(inside, size - inside);
+float seam = saturate(1.6 - min(rim.x, rim.y) / max(1.0, Pixel)) * saturate(1.5 / max(Pixel, 0.01));
+float tie = level ? 0.0 : saturate(2.6 - length(float2(abs(inside.x - 120.0) - 70.0, inside.y - 60.0))) * saturate(2.0 - Pixel);
+shade = lerp(0.88, 1.08, tone) * (1.0 - 0.4 * seam) * (1.0 - 0.6 * tie);
+rough = lerp(0.92, 1.05, tone);
+"""
+
+# Rolled paint: nearly even, a little darker towards the floor where hands and shoes reach it.
+PLASTER = """
+float roll = sin(at.x * 0.31 + 2.0 * sin(at.y * 0.013)) * saturate(1.5 - Pixel * 0.2);
+shade = 1.0 + 0.018 * roll;
+"""
+
+# Boards with their own tone, and rings that wander along them.
+WOOD = """
+float2 board = level ? at : at.yx;
+float row = floor(board.y / 14.0);
+float tone = frac(sin(row * 12.9898 + 4.1) * 43758.5453);
+float across = board.y + 2.2 * sin(board.x * 0.021 + tone * 6.3) + 0.7 * sin(board.x * 0.09 + tone * 17.0);
+float ring = sin(across * 2.1 + 1.6 * sin(across * 0.63 + tone * 9.0)) * saturate(1.6 - Pixel);
+float gap = saturate(1.4 - (board.y - row * 14.0) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
+shade = lerp(0.82, 1.14, tone) * (1.0 + 0.13 * ring) * (1.0 - 0.45 * gap);
+rough = 1.0 + 0.12 * ring;
+"""
+
+# Brushed in one direction, with worn patches that shine.
+METAL = """
+float strip = floor(at.x * 2.5);
+float brush = (frac(sin(strip * 12.9898) * 43758.5453) - 0.5) * saturate(1.0 - Pixel * 1.5);
+float worn = saturate(Grime * 2.0 - 0.9);
+shade = 1.0 + 0.16 * brush + 0.35 * worn;
+rough = 1.0 + 0.3 * brush - 0.3 * worn;
+"""
+
+# A plain weave. It is gone two metres away, and the pile then only looks uneven.
+FABRIC = """
+float weave = sin(at.x * 9.0) * sin(at.y * 9.0) * saturate(1.0 - Pixel * 3.0);
+float fold = sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel * 0.1);
+shade = 1.0 + 0.28 * weave + 0.07 * fold;
+"""
+
+
+def build_patterned(material, pattern, low, high, unevenness):
+    """What the city is built and furnished with. Grime between the colours low and high lies over a pattern in shader
+    code. It costs no more than M_Surface, which has a texture lookup more for its grain."""
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
+    footprint = times(material, -1700, 500, node(material, unreal.MaterialExpressionPixelDepth, -1900, 500), const_b=0.002)
+    facing = node(material, unreal.MaterialExpressionVertexNormalWS, -1400, 420)
+    stretch = node(material, unreal.MaterialExpressionConstant3Vector, -1900, -60, constant=unreal.LinearColor(1.0, 1.0, 0.4, 0.0))
+    grime = noise(material, -1400, -60, times(material, -1650, -60, position, stretch), footprint,
+                  scale=0.006, levels=3, output_min=0.0, output_max=1.0)
+    look = custom(material, -1000, 200, PATTERN_START + pattern + PATTERN_END, FLOAT3,
+                  Place=place_for_code(material, -1900, 260, position), Facing=facing, Pixel=footprint, Grime=grime)
+
+    tint = times(material, -700, -100, blend(material, -1000, -100, low, high, grime), mask(material, -850, 140, look, r=True))
+    clean = times(material, -550, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), tint)
+    base = node(material, unreal.MaterialExpressionLinearInterpolate, -350, -160)
+    LIB.connect_material_expressions(clean, "", base, "A")
+    LIB.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, -550, -20,
+                                          constant=unreal.LinearColor(0.3, 0.28, 0.25, 0.0)), "", base, "B")
+    LIB.connect_material_expressions(times(material, -550, 80, mask(material, -850, 320, look, b=True),
+                                           scalar(material, -750, 400, "Dust", 1.0)), "", base, "Alpha")
+    LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
+    rough = times(material, -550, 240, scalar(material, -750, 500, "Roughness", 0.85), mask(material, -850, 230, look, g=True))
+    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(scalar(material, -550, 420, "Metallic", 0.0), "", PROP.MP_METALLIC)
+
+    # One slow noise tips the surface, so a lamp does not draw a perfect circle on it.
+    tilt = noise(material, -1400, 640, position, footprint, scale=0.035, levels=1, output_min=-1.0, output_max=1.0)
+    axis = node(material, unreal.MaterialExpressionConstant3Vector, -1200, 760, constant=unreal.LinearColor(0.75, 0.6, -0.35, 0.0))
+    bend = times(material, -800, 640, times(material, -1000, 640, tilt, axis), scalar(material, -1000, 800, "Unevenness", unevenness))
+    normal = node(material, unreal.MaterialExpressionAdd, -600, 640)
+    LIB.connect_material_expressions(facing, "", normal, "A")
+    LIB.connect_material_expressions(bend, "", normal, "B")
+    unit = node(material, unreal.MaterialExpressionNormalize, -400, 640)
+    LIB.connect_material_expressions(normal, "", unit, "")
+    material.set_editor_property("tangent_space_normal", False)
+    LIB.connect_material_property(unit, "", PROP.MP_NORMAL)
+
+
+def build_concrete(material):
+    build_patterned(material, CONCRETE, (0.52, 0.49, 0.45, 0.0), (1.17, 1.16, 1.15, 0.0), 0.13)
+
+
+def build_plaster(material):
+    build_patterned(material, PLASTER, (0.8, 0.77, 0.72, 0.0), (1.07, 1.06, 1.05, 0.0), 0.05)
+
+
+def build_wood(material):
+    build_patterned(material, WOOD, (0.78, 0.76, 0.74, 0.0), (1.12, 1.1, 1.06, 0.0), 0.05)
+
+
+def build_metal(material):
+    build_patterned(material, METAL, (0.72, 0.66, 0.6, 0.0), (1.08, 1.09, 1.1, 0.0), 0.04)
+
+
+def build_fabric(material):
+    build_patterned(material, FABRIC, (0.8, 0.8, 0.82, 0.0), (1.1, 1.08, 1.06, 0.0), 0.16)
+
+
 def build_body(material):
     """People and guns. They move, so a pattern fixed in the world would slide over them."""
     LIB.connect_material_property(colour(material, -400, -100, (0.4, 0.4, 0.4, 1.0)), "", PROP.MP_BASE_COLOR)
@@ -113,11 +273,22 @@ def build_body(material):
 
 
 def build_glass(material):
+    """Clear in the middle, dusty in streaks, and more of a mirror from the side."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     material.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1500, 200)
+    footprint = times(material, -1300, 420, node(material, unreal.MaterialExpressionPixelDepth, -1500, 420), const_b=0.002)
+    stretch = node(material, unreal.MaterialExpressionConstant3Vector, -1500, 320, constant=unreal.LinearColor(1.0, 1.0, 0.25, 0.0))
+    streaks = noise(material, -1050, 200, times(material, -1250, 200, position, stretch), footprint,
+                    scale=0.02, levels=2, output_min=0.0, output_max=1.0)
+    side = node(material, unreal.MaterialExpressionFresnel, -1050, 500, exponent=4.0, base_reflect_fraction=0.0)
+    cover = custom(material, -700, 200, "return saturate(Opacity * (0.5 + 1.4 * Streaks * Streaks) + 0.35 * Side);", FLOAT1,
+                   Opacity=scalar(material, -1050, 360, "Opacity", 0.2), Streaks=streaks, Side=side)
     LIB.connect_material_property(colour(material, -400, -100, (0.32, 0.45, 0.47, 1.0)), "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(scalar(material, -400, 120, "Opacity", 0.22), "", PROP.MP_OPACITY)
-    LIB.connect_material_property(scalar(material, -400, 220, "Roughness", 0.06), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(cover, "", PROP.MP_OPACITY)
+    rough = custom(material, -700, 400, "return Roughness + 0.3 * Streaks * Streaks;", FLOAT1,
+                   Roughness=scalar(material, -1050, 620, "Roughness", 0.06), Streaks=streaks)
+    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
 
 
 def build_blood(material):
@@ -154,6 +325,152 @@ def build_smoke(material):
     build_blob(material, unreal.BlendMode.BLEND_TRANSLUCENT, (0.02, 0.022, 0.022, 1.0), 0.55)
 
 
+def unlit(material, blend_mode=None):
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    if blend_mode is not None:
+        material.set_editor_property("blend_mode", blend_mode)
+        material.set_editor_property("two_sided", True)
+
+
+def build_lit_pane(material):
+    """Lamps and lit windows. No two are equally bright, and upright panes have a blind, a curtain or a frame."""
+    unlit(material)
+    code = """
+float share = floor(Share * 64.0) / 64.0;
+float light = lerp(0.6, 1.25, share);
+if (abs(Facing.z) < 0.5)
+{
+    float bar = share > 0.5 ? smoothstep(0.03, 0.05, abs(Card.x - 0.5)) : 1.0;
+    float curtain = share < 0.3 ? 0.75 + 0.25 * sin(Card.x * 40.0) : 1.0;
+    light *= lerp(0.35, 1.0, bar) * curtain * lerp(1.1, 0.7, Card.y);
+}
+return Color * light;
+"""
+    look = custom(material, -400, 0, code, FLOAT3,
+                  Color=colour(material, -800, -200, (1.5, 1.35, 1.05, 1.0)),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
+                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -800, 120),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 240))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+
+
+def build_city(material):
+    """The buildings behind the arena: a silhouette in moonlight with windows in it. Unlit, so it costs no light pass."""
+    unlit(material)
+    code = """
+float share = floor(Share * 64.0) / 64.0;
+float3 body = Color * (float3(0.10, 0.15, 0.15) + float3(0.20, 0.33, 0.31) * saturate(dot(Facing, float3(-0.522, -0.668, 0.530)))) * lerp(0.6, 1.3, share);
+if (Facing.z > 0.6)
+{
+    return body;
+}
+float2 size = float2(310.0, 350.0);
+bool sideways = abs(Facing.x) > abs(Facing.y);
+float2 at = float2(sideways ? Place.y : Place.x, Place.z) / size;
+float2 cell = floor(at);
+float2 inside = at - cell;
+float2 wide = max(Pixel / size, 0.0001);
+// How much of the pixel the pane covers. Far away, where pixels are larger than windows, all of it turns into an even shimmer.
+float2 cover = saturate((min(inside + wide * 0.5, float2(0.82, 0.74)) - max(inside - wide * 0.5, float2(0.18, 0.28))) / wide);
+float pane = cover.x * cover.y;
+float distant = smoothstep(0.5, 1.3, wide.y);
+float dice = frac(sin(dot(cell, float2(12.9898, 78.233)) + share * 40.0 + (sideways ? 3.0 : 0.0)) * 43758.5453);
+float kind = frac(dice * 997.0);
+float3 tone = lerp(Window, float3(0.75, 0.95, 1.0) * dot(Window, float3(0.4, 0.4, 0.2)), step(0.8, kind) * (1.0 - Fire));
+float burn = lerp(1.0, 0.6 + 0.4 * sin(Clock * (5.0 + 6.0 * kind) + kind * 40.0), Fire);
+float lit = lerp(step(dice, Lit) * pane * (0.4 + kind), Lit * 0.27, distant);
+float3 result = body * (1.0 - 0.45 * pane * (1.0 - distant)) + tone * lit * burn;
+// Streets on fire light the walls from below.
+return result + Window * Fire * 0.10 * exp(-max(Place.z, 0.0) / 1600.0);
+"""
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
+    look = custom(material, -400, 0, code, FLOAT3,
+                  Color=colour(material, -800, -300, (0.1, 0.1, 0.1, 1.0)),
+                  Window=node(material, unreal.MaterialExpressionVectorParameter, -800, -120,
+                              parameter_name="Window", default_value=unreal.LinearColor(1.3, 0.75, 0.32, 1.0)),
+                  Lit=scalar(material, -800, 60, "Lit", 0.1),
+                  Fire=scalar(material, -800, 140, "Fire", 0.0),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 220),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 300),
+                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -800, 380),
+                  Place=place_for_code(material, -1700, 100, position),
+                  Pixel=times(material, -800, 560, node(material, unreal.MaterialExpressionPixelDepth, -1000, 560), const_b=0.002))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+
+
+def build_column(material):
+    """A smoke column with the glow of its fire, on one card: both at once cost one layer instead of two."""
+    unlit(material, unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
+    code = """
+float up = saturate((Place.z - BaseZ) / Height);
+float x = Card.x * 2.0 - 1.0;
+float middle = Lean * 0.5 * up * sqrt(up);
+float spread = lerp(0.10, 0.44, sqrt(up));
+float2 p = float2((x - middle) * 3.2, up * 9.0 - Clock * 0.10) + Seed;
+float puff = 0.0;
+float weight = 0.55;
+for (int octave = 0; octave < 3; octave++)
+{
+    float2 cell = floor(p);
+    float2 f = p - cell;
+    f = f * f * (3.0 - 2.0 * f);
+    float2 next = cell + 1.0; // computed the same way in both cells that share a corner, or a seam shows
+    float4 dice = frac(sin(float4(cell.x, next.x, cell.x, next.x) * 12.9898 + float4(cell.y, cell.y, next.y, next.y) * 78.233) * 43758.5453);
+    puff += weight * lerp(lerp(dice.x, dice.y, f.x), lerp(dice.z, dice.w, f.x), f.y);
+    weight *= 0.5;
+    p = p * 2.03 + 17.3;
+}
+float off = (x - middle) / spread;
+float cover = smoothstep(0.0, 0.45, puff + 0.12 - 0.62 * off * off) * (1.0 - smoothstep(0.55, 1.0, up)) * smoothstep(1.0, 0.85, abs(x)) * Opacity;
+float flicker = 0.85 + 0.1 * sin(Clock * 7.0 + Seed) + 0.05 * sin(Clock * 17.0 + Seed * 3.0);
+float3 hot = float3(1.0, 0.34, 0.07) * Heat * flicker;
+float3 smoke = Color * (0.5 + puff) + hot * (0.2 + puff * puff * 1.8) * exp(-up * 9.0) * 1.2;
+smoke += float3(0.75, 0.85, 1.0) * Flash * (0.15 + puff * puff) * exp(-up * 2.0);
+float2 glow = float2(x * 2.6, up * 6.0);
+float edge = 1.0 - x * x;
+return float4(smoke * cover + hot * 0.55 * exp(-dot(glow, glow)) * edge * edge, cover);
+"""
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
+    look = custom(material, -400, 0, code, FLOAT4,
+                  Color=colour(material, -800, -300, (0.012, 0.014, 0.015, 1.0)),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -120),
+                  Place=place_for_code(material, -1700, 100, position),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 0),
+                  **{name: scalar(material, -800, 80 + 80 * index, name, default) for index, (name, default) in enumerate((
+                      ("BaseZ", 0.0), ("Height", 40000.0), ("Lean", 0.6), ("Seed", 0.0), ("Heat", 1.0), ("Flash", 0.0), ("Opacity", 0.9)))})
+    LIB.connect_material_property(mask(material, -150, 0, look, r=True, g=True, b=True), "", PROP.MP_EMISSIVE_COLOR)
+    LIB.connect_material_property(mask(material, -150, 120, look, a=True), "", PROP.MP_OPACITY)
+
+
+def build_horizon(material):
+    """Light in the haze above something that burns or flashes. The engine's fog would hide it, and it is that fog."""
+    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
+    material.set_editor_property("use_translucency_vertex_fog", False)
+    code = """
+float2 at = float2(Card.x * 2.0 - 1.0, saturate((Place.z - BaseZ) / Height));
+float edge = saturate(1.0 - at.x * at.x);
+return Color * edge * edge * exp(-at.y * 4.5) * saturate((1.0 - at.y) * 3.0);
+"""
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
+    look = custom(material, -400, 0, code, FLOAT3,
+                  Color=colour(material, -800, -200, (0.12, 0.04, 0.01, 1.0)),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 0),
+                  Place=place_for_code(material, -1700, 100, position),
+                  BaseZ=scalar(material, -800, 160, "BaseZ", 0.0),
+                  Height=scalar(material, -800, 240, "Height", 40000.0))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+
+
+def build_blink(material):
+    """Hazard lights. Each car keeps its own time, and the processor has nothing to do with it."""
+    unlit(material)
+    look = custom(material, -400, 0, "return Color * step(frac(Clock * 1.4 + floor(Share * 64.0) / 64.0), 0.5);", FLOAT3,
+                  Color=colour(material, -800, -100, (3.0, 1.1, 0.1, 1.0)),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 100),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 200))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+
+
 def version_of(material):
     """Materials from before versions were kept have no tag and count as the first."""
     tag = str(unreal.EditorAssetLibrary.get_metadata_tag(material, VERSION_TAG))
@@ -173,11 +490,21 @@ def clear(material):
 MATERIALS = (
     ("M_Surface", 2, build_surface),
     ("M_Body", 1, build_body),
-    ("M_Glass", 1, build_glass),
+    ("M_Concrete", 1, build_concrete),
+    ("M_Plaster", 1, build_plaster),
+    ("M_Wood", 1, build_wood),
+    ("M_Metal", 1, build_metal),
+    ("M_Fabric", 1, build_fabric),
+    ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
     ("M_Smoke", 1, build_smoke),
+    ("M_LitPane", 1, build_lit_pane),
+    ("M_City", 1, build_city),
+    ("M_Column", 1, build_column),
+    ("M_Horizon", 1, build_horizon),
+    ("M_Blink", 1, build_blink),
 )
 
 
@@ -194,6 +521,10 @@ def main():
             else:
                 material = tools.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
             material.set_editor_property("used_with_instanced_static_meshes", True)
+            try:
+                material.set_editor_property("used_with_static_mesh", True)
+            except Exception:  # older engines have no such switch and need none
+                pass
             build(material)
             errors = LIB.recompile_material(material)
             if errors:

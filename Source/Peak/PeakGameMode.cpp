@@ -28,6 +28,7 @@ constexpr double LeftBehindDistance = 6500.0;
 constexpr double LeftBehindFloors = 3.6;
 constexpr double PlayerRespawnSeconds = 5.0;
 constexpr double BotReplaceSeconds = 4.0;
+constexpr double StoryReplaceSeconds = 20.0; // a breather after a fight on the way down
 
 template <typename ActorType>
 ActorType* SpawnFixture(UWorld* World)
@@ -163,6 +164,7 @@ void APeakGameMode::Unregister(APeakCharacter* Character)
 {
 	Everyone.Remove(Character);
 	DeadSince.Remove(Character);
+	Posts.Remove(Character);
 }
 
 void APeakGameMode::RestartPlayer(AController* NewPlayer)
@@ -250,6 +252,67 @@ APeakCharacter* APeakGameMode::SpawnCrew(const FVector& Feet, double Yaw, PeakCo
 	return Body;
 }
 
+APeakCharacter* APeakGameMode::SpawnPost(const PeakCore::CrewPost& Post)
+{
+	if (CVarPeakBots.GetValueOnGameThread() <= 0)
+	{
+		return nullptr;
+	}
+	const FVector Feet = Peak::ToUnreal(Post.Feet);
+	APeakCharacter* Body = SpawnCrew(Feet, PeakGameModeDetail::YawTowards(Feet, Peak::ToUnreal(Post.LookAt)), Post.Gun);
+	if (Body)
+	{
+		Posts.Add(Body, Post);
+	}
+	return Body;
+}
+
+const PeakCore::CrewPost* APeakGameMode::PostOf(APeakCharacter* Body) const
+{
+	return Posts.Find(Body);
+}
+
+APeakCharacter* APeakGameMode::FindPlayer() const
+{
+	const APlayerController* Controls = GetWorld()->GetFirstPlayerController();
+	return Controls ? Cast<APeakCharacter>(Controls->GetPawn()) : nullptr;
+}
+
+bool APeakGameMode::MayAppear(const FVector& Feet, double Distance) const
+{
+	const APeakCharacter* Player = FindPlayer();
+	if (!Player || FVector::Dist(Player->GetActorLocation(), Feet) < Distance)
+	{
+		return false;
+	}
+	const FVector Eye = Player->EyeLocation();
+	return !APeakBot::ClearLine(GetWorld(), Eye, Feet + FVector(0.0, 0.0, 165.0), Player)
+		&& !APeakBot::ClearLine(GetWorld(), Eye, Feet + FVector(0.0, 0.0, 60.0), Player);
+}
+
+void APeakGameMode::ClearCrew(bool bOnlyUnseen)
+{
+	const APeakCharacter* Player = FindPlayer();
+	TArray<APeakCharacter*> Leaving; // clearing changes the list
+	for (const TObjectPtr<APeakCharacter>& Character : Everyone)
+	{
+		if (IsValid(Character) && Character->Team == 1 && Character->Body().Alive()
+			&& !(bOnlyUnseen && Player && APeakBot::ClearLine(GetWorld(), Player->EyeLocation(), Character->ChestLocation(), Player, Character.Get())))
+		{
+			Leaving.Add(Character.Get());
+		}
+	}
+	for (APeakCharacter* Character : Leaving)
+	{
+		AController* Mind = Character->GetController();
+		Dismiss(Character);
+		if (IsValid(Mind))
+		{
+			Mind->Destroy();
+		}
+	}
+}
+
 void APeakGameMode::SpawnBot()
 {
 	if (!CityActor)
@@ -265,7 +328,8 @@ void APeakGameMode::SpawnBot()
 		}
 	}
 	const FVector Feet = PickSpawn(Player, 1500.0, 6000.0);
-	SpawnCrew(Feet, FMath::FRandRange(-180.0, 180.0), static_cast<PeakCore::WeaponId>(FMath::RandRange(0, static_cast<int32>(PeakCore::WeaponId::Count) - 1)));
+	const PeakCore::WeaponId Any = static_cast<PeakCore::WeaponId>(FMath::RandRange(0, static_cast<int32>(PeakCore::WeaponId::Count) - 1));
+	SpawnCrew(Feet, FMath::FRandRange(-180.0, 180.0), StoryActor ? StoryActor->WandererGun() : Any);
 }
 
 FVector APeakGameMode::PickSpawn(const FVector& Avoid, double MinDistance, double MaxDistance) const
@@ -335,8 +399,7 @@ FVector APeakGameMode::PickSpawn(const FVector& Avoid, double MinDistance, doubl
 bool APeakGameMode::IsLeftBehind(const APeakCharacter& Bot) const
 {
 	const APeakBot* Mind = Cast<APeakBot>(Bot.GetController());
-	const APlayerController* Controls = GetWorld()->GetFirstPlayerController();
-	const APeakCharacter* Player = Controls ? Cast<APeakCharacter>(Controls->GetPawn()) : nullptr;
+	const APeakCharacter* Player = FindPlayer();
 	if (!StoryActor || !Mind || !Player || !Player->IsActive() || Mind->GetMood() != PeakCore::CrewMood::Searching)
 	{
 		return false;
@@ -355,6 +418,7 @@ void APeakGameMode::Tick(float DeltaSeconds)
 	TArray<APeakCharacter*> Expired;
 	TArray<AController*> Waiting;
 	int32 Bots = 0;
+	const double ReplaceSeconds = StoryActor ? PeakGameModeDetail::StoryReplaceSeconds : PeakGameModeDetail::BotReplaceSeconds;
 	Everyone.RemoveAll([](const TObjectPtr<APeakCharacter>& Character) { return !IsValid(Character); });
 	for (const TObjectPtr<APeakCharacter>& Character : Everyone)
 	{
@@ -377,7 +441,7 @@ void APeakGameMode::Tick(float DeltaSeconds)
 				KillCount += Character->Team == 1 && Killer && Killer->Team == 0 ? 1 : 0;
 			}
 		}
-		Bots += Character->Team == 1 && DeadFor < PeakGameModeDetail::BotReplaceSeconds ? 1 : 0;
+		Bots += Character->Team == 1 && DeadFor < ReplaceSeconds ? 1 : 0;
 		if (DeadFor > PeakGameModeDetail::PlayerRespawnSeconds && Cast<APlayerController>(Character->GetController()))
 		{
 			Waiting.Add(Character->GetController());
@@ -402,7 +466,8 @@ void APeakGameMode::Tick(float DeltaSeconds)
 	{
 		RestartPlayer(Player);
 	}
-	if ((!StoryActor || StoryActor->EnemiesAllowed()) && Bots < CVarPeakBots.GetValueOnGameThread())
+	const int32 Most = CVarPeakBots.GetValueOnGameThread();
+	if ((!StoryActor || StoryActor->EnemiesAllowed()) && Bots < (StoryActor ? FMath::Min(Most, StoryActor->Wanderers()) : Most))
 	{
 		SpawnBot(); // one a frame is enough
 	}

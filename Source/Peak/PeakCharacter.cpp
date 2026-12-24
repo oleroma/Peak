@@ -11,6 +11,7 @@
 #include "PeakBallistics.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
+#include "PeakShapes.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -59,29 +60,9 @@ APeakCharacter::APeakCharacter()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	const auto MakePart = [this](USceneComponent* Parent, const FString& Name, UStaticMesh* Shape)
-	{
-		UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(*Name);
-		Part->SetupAttachment(Parent);
-		Part->SetStaticMesh(Shape);
-		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Part->SetGenerateOverlapEvents(false);
-		Part->SetCanEverAffectNavigation(false);
-		return Part;
-	};
-	const int32 CapsuleCount = static_cast<int32>(BodyZones(BodyPose()).size());
-	for (int32 Index = 0; Index < CapsuleCount; ++Index)
-	{
-		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%d"), Index), Cylinder.Object));
-		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%dA"), Index), Sphere.Object));
-		BodyParts.Add(MakePart(Capsule, FString::Printf(TEXT("Body%dB"), Index), Sphere.Object));
-	}
-	WeaponBox = Cube.Object;
-	WeaponCylinder = Cylinder.Object;
-	for (int32 Index = 0; Index < MaxWeaponParts; ++Index)
-	{
-		WeaponParts.Add(MakePart(WeaponRoot, FString::Printf(TEXT("Weapon%d"), Index), Cube.Object));
-	}
+	BoxModel = Cube.Object;
+	CylinderModel = Cylinder.Object;
+	BallModel = Sphere.Object;
 	for (int32 Index = 0; Index < static_cast<int32>(WeaponId::Count); ++Index)
 	{
 		Guns[Index].Equip(static_cast<WeaponId>(Index));
@@ -96,23 +77,40 @@ void APeakCharacter::BeginPlay()
 		FLinearColor(0.06f, 0.24f, 0.16f), FLinearColor(0.45f, 0.3f, 0.06f)};
 	const FLinearColor ClothColor = Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f)
 		: Dresses[FMath::RandRange(0, static_cast<int32>(UE_ARRAY_COUNT(Dresses)) - 1)];
-	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), ClothColor);
-	UMaterialInstanceDynamic* Trousers = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.2f, 0.18f, 0.14f));
-	UMaterialInstanceDynamic* Skin = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.42f, 0.24f, 0.16f));
-	const auto Zones = BodyZones(Pose);
-	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
+	// In the order of BodySlot: first what the crew wears, then what everybody else shows.
+	struct FLook { FLinearColor Color; float Roughness; };
+	TArray<FLook> Looks;
+	for (int32 Index = 0; Index < static_cast<int32>(GearFinish::Count); ++Index)
 	{
-		const Zone Id = Zones[static_cast<size_t>(Index / 3)].Id;
-		const bool bSkin = Id == Zone::Head || Id == Zone::Neck;
-		const bool bLower = Id == Zone::Pelvis || Id == Zone::LeftLeg || Id == Zone::RightLeg;
-		BodyParts[Index]->SetMaterial(0, bSkin ? Skin : bLower ? Trousers : Cloth);
-		// The camera sits inside the head. The player still sees their own legs and shadow.
-		BodyParts[Index]->SetOwnerNoSee(!bLower);
-		BodyParts[Index]->bCastHiddenShadow = true;
+		const GearLook& Look = LookOf(static_cast<GearFinish>(Index));
+		Looks.Add({FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)), static_cast<float>(Look.Roughness)});
 	}
-	if (Team == 1)
+	static_assert(static_cast<int32>(GearFinish::Count) == static_cast<int32>(BodySlot::Skin), "the gear's finishes come first");
+	Looks.Add({FLinearColor(0.42f, 0.24f, 0.16f), 0.6f});    // skin
+	Looks.Add({FLinearColor(0.03f, 0.018f, 0.012f), 0.7f});  // hair
+	Looks.Add({FLinearColor(0.6f, 0.58f, 0.54f), 0.3f});     // eyes
+	Looks.Add({ClothColor, 0.85f});
+	Looks.Add({FLinearColor(0.2f, 0.18f, 0.14f), 0.85f});    // trousers
+	Looks.Add({FLinearColor(0.03f, 0.02f, 0.015f), 0.45f});  // shoes
+	for (int32 Index = 0; Index < Looks.Num(); ++Index)
 	{
-		WearGear();
+		const bool bNeeded = (Team == 1) == (Index < static_cast<int32>(BodySlot::Skin));
+		UMaterialInstanceDynamic* Material = bNeeded ? Peak::MakeMaterial(this, TEXT("M_Body"), Looks[Index].Color) : nullptr;
+		if (Material)
+		{
+			Material->SetScalarParameterValue(TEXT("Roughness"), Looks[Index].Roughness);
+		}
+		BodyFinishes.Add(Material);
+	}
+	Wears = Team == 0 ? Attire::Player : Team == 1 ? Attire::Crew : FMath::RandBool() ? Attire::GuestLongHair : Attire::Guest;
+	static const bool bShapes = PeakShapes::BuildAll();
+	if (bShapes)
+	{
+		BuildBodyShapes();
+	}
+	else
+	{
+		BuildBodyBoxes();
 	}
 	// In the order of WeaponPart::Finish. Worn steel is only partly metallic, because full metal goes black without reflections.
 	struct FFinish { FLinearColor Color; float Roughness; float Metallic; };
@@ -139,42 +137,110 @@ void APeakCharacter::BeginPlay()
 	}
 }
 
+// ---------------------------------------------------------------- what is drawn
+
+UStaticMeshComponent* APeakCharacter::AddModel(USceneComponent* Parent, UStaticMesh* Model)
+{
+	UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this);
+	Part->SetupAttachment(Parent);
+	Part->SetStaticMesh(Model);
+	Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Part->SetGenerateOverlapEvents(false);
+	Part->SetCanEverAffectNavigation(false);
+	Part->RegisterComponent();
+	return Part;
+}
+
+void APeakCharacter::Dress(UStaticMeshComponent* Part, const FPeakShape& Shape, const TArray<TObjectPtr<UMaterialInstanceDynamic>>& Finishes)
+{
+	Part->SetStaticMesh(Shape.Model);
+	for (int32 Index = 0; Index < Shape.Finishes.Num(); ++Index)
+	{
+		if (Finishes.IsValidIndex(Shape.Finishes[Index]))
+		{
+			Part->SetMaterial(Index, Finishes[Shape.Finishes[Index]]);
+		}
+	}
+}
+
+void APeakCharacter::BuildBodyShapes()
+{
+	for (int32 Index = 0; Index < static_cast<int32>(BodyPiece::Count); ++Index)
+	{
+		const BodyPiece Piece = static_cast<BodyPiece>(Index);
+		UStaticMeshComponent* Part = AddModel(GetCapsuleComponent(), nullptr);
+		if (const FPeakShape* Shape = PeakShapes::Body(Piece, Wears, HandShape::Relaxed))
+		{
+			Dress(Part, *Shape, BodyFinishes);
+		}
+		// The camera sits inside the head. The player still sees their own arms, legs and shadow.
+		Part->SetOwnerNoSee(Piece == BodyPiece::Head || Piece == BodyPiece::Torso);
+		Part->bCastHiddenShadow = true;
+		BodyModels.Add(Part);
+	}
+	Hands[0] = Hands[1] = HandShape::Relaxed;
+	WeaponShape = AddModel(WeaponRoot, nullptr);
+}
+
+void APeakCharacter::BuildBodyBoxes()
+{
+	const auto Zones = BodyZones(Pose);
+	for (size_t Index = 0; Index < Zones.size(); ++Index)
+	{
+		const Zone Id = Zones[Index].Id;
+		const bool bSkin = Id == Zone::Head || Id == Zone::Neck;
+		const bool bLower = Id == Zone::Pelvis || Id == Zone::LeftLeg || Id == Zone::RightLeg;
+		for (int32 Piece = 0; Piece < 3; ++Piece)
+		{
+			UStaticMeshComponent* Part = AddModel(GetCapsuleComponent(), Piece == 0 ? CylinderModel : BallModel);
+			Part->SetMaterial(0, BodyFinishes[Team == 1 ? static_cast<int32>(BodyFinish(static_cast<int>(Index), Piece))
+				: static_cast<int32>(bSkin ? BodySlot::Skin : bLower ? BodySlot::Trousers : BodySlot::Shirt)]);
+			// The camera sits inside the head. The player still sees their own legs and shadow.
+			Part->SetOwnerNoSee(!bLower);
+			Part->bCastHiddenShadow = true;
+			BodyParts.Add(Part);
+		}
+	}
+	if (Team == 1)
+	{
+		WearGear();
+	}
+	for (int32 Index = 0; Index < MaxWeaponParts; ++Index)
+	{
+		WeaponParts.Add(AddModel(WeaponRoot, BoxModel));
+	}
+}
+
 void APeakCharacter::WearGear()
 {
 	constexpr int32 ShadowParts = 7; // the small ones are inside the shadow of the big ones
-	TArray<UMaterialInstanceDynamic*> Finishes;
-	for (int32 Index = 0; Index < static_cast<int32>(GearFinish::Count); ++Index)
-	{
-		const GearLook& Look = LookOf(static_cast<GearFinish>(Index));
-		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)));
-		if (Material)
-		{
-			Material->SetScalarParameterValue(TEXT("Roughness"), static_cast<float>(Look.Roughness));
-		}
-		Finishes.Add(Material);
-	}
-	for (int32 Index = 0; Index < BodyParts.Num(); ++Index)
-	{
-		BodyParts[Index]->SetMaterial(0, Finishes[static_cast<int32>(BodyFinish(Index / 3, Index % 3))]);
-	}
 	for (const GearPart& Part : GearParts())
 	{
-		UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this);
-		Piece->SetupAttachment(GetCapsuleComponent());
-		Piece->SetStaticMesh(Part.Shape == GearShape::Box ? WeaponBox : Part.Shape == GearShape::Cylinder ? WeaponCylinder : BodyParts[1]->GetStaticMesh());
-		Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Piece->SetGenerateOverlapEvents(false);
-		Piece->SetCanEverAffectNavigation(false);
+		UStaticMeshComponent* Piece = AddModel(GetCapsuleComponent(), Part.Shape == GearShape::Box ? BoxModel : Part.Shape == GearShape::Cylinder ? CylinderModel : BallModel);
 		Piece->SetOwnerNoSee(true);
 		Piece->SetCastShadow(Gear.Num() < ShadowParts);
-		Piece->SetMaterial(0, Finishes[static_cast<int32>(Part.Finish)]);
-		Piece->RegisterComponent();
+		Piece->SetMaterial(0, BodyFinishes[static_cast<int32>(Part.Finish)]);
 		Gear.Add(Piece);
 	}
 }
 
 void APeakCharacter::BuildWeaponMesh()
 {
+	if (WeaponShape)
+	{
+		const FPeakShape* Shape = IsArmed() ? PeakShapes::Weapon(Held) : nullptr;
+		WeaponShape->SetVisibility(Shape != nullptr);
+		if (Shape)
+		{
+			Dress(WeaponShape, *Shape, WeaponFinishes);
+		}
+		// Empty hands are held up like the capsules that stand for them. The player would only see them as in the way.
+		for (int32 Index = static_cast<int32>(BodyPiece::LeftUpperArm); Index <= static_cast<int32>(BodyPiece::RightHand); ++Index)
+		{
+			BodyModels[Index]->SetOwnerNoSee(!IsArmed());
+		}
+		return;
+	}
 	const std::vector<WeaponPart>& Parts = Weapon().Spec().Parts;
 	for (int32 Index = 0; Index < WeaponParts.Num(); ++Index)
 	{
@@ -192,7 +258,7 @@ void APeakCharacter::BuildWeaponMesh()
 				Turn = Turn * FRotator(-90.0, 0.0, 0.0).Quaternion();
 				Size = FVector(Size.Z, Size.Y, Size.X);
 			}
-			Block->SetStaticMesh(Part.Shape == PartShape::Cylinder ? WeaponCylinder : WeaponBox);
+			Block->SetStaticMesh(Part.Shape == PartShape::Cylinder ? CylinderModel : BoxModel);
 			Block->SetRelativeLocationAndRotation(Peak::ToUnreal(Part.Center), Turn);
 			Block->SetRelativeScale3D(Size / 100.0);
 			// Sights, pins and triggers are too small for their shadows to be seen.
@@ -445,6 +511,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	WeaponRoot->SetWorldLocationAndRotation(Eye + Aim.RotateVector(Offset), Aim * FRotator(Dip, 0.0, 0.0).Quaternion());
 
 	const bool bClamped = Reaction.FingerClamped() && (Condition.Conscious || Vitals.Dying());
+	// Whoever goes down lets go of the gun, unless the finger is clamped on it.
+	Grasp = FMath::FInterpTo(Grasp, IsArmed() && (Condition.Conscious || bClamped) ? 1.0 : 0.0, DeltaSeconds, 8.0);
 	const bool bTrigger = IsArmed() && ((Intent.bTrigger && Condition.Conscious) || bClamped);
 	if (bTrigger && Vitals.Treating())
 	{
@@ -515,6 +583,35 @@ void APeakCharacter::Fire(const Function& Condition)
 void APeakCharacter::UpdateBodyMeshes()
 {
 	const FTransform Frame = BodyFrame();
+	if (BodyModels.Num() > 0)
+	{
+		const FTransform Gun = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
+		GunHold Grip;
+		Grip.Gun = {Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
+		Grip.Id = Held;
+		Grip.Firmness = Grasp;
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const HandShape Wanted = HandShapeOf(Grip, Side == 0);
+			if (Wanted != Hands[Side])
+			{
+				const int32 Piece = static_cast<int32>(BodyPiece::LeftHand) + Side;
+				if (const FPeakShape* Shape = PeakShapes::Body(static_cast<BodyPiece>(Piece), Wears, Wanted))
+				{
+					Dress(BodyModels[Piece], *Shape, BodyFinishes);
+				}
+				Hands[Side] = Wanted;
+			}
+		}
+		const BodyPlacements Places = PlaceBody(Pose, Grip);
+		for (int32 Index = 0; Index < BodyModels.Num(); ++Index)
+		{
+			const BodyPlacement& Place = Places.Pieces[Index];
+			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
+			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, 1.0, Place.Length)));
+		}
+		return;
+	}
 	const auto Zones = BodyZones(Pose);
 	for (size_t Index = 0; Index < Zones.size(); ++Index)
 	{

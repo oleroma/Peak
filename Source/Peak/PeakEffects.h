@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Skyline.h"
 #include "GameFramework/Actor.h"
 #include "PeakEffects.generated.h"
 
@@ -8,7 +9,7 @@ class UInstancedStaticMeshComponent;
 class UPointLightComponent;
 class UStaticMesh;
 
-/** Blood in the air and on surfaces, bullet marks, dust and tracers. Instanced, with fixed limits. */
+/** Blood in the air and on surfaces, bullet marks, dust, tracers, fires, and what blows in through the holes. Instanced, with fixed limits. */
 UCLASS()
 class PEAK_API APeakEffects : public AActor
 {
@@ -52,6 +53,10 @@ private:
 	};
 
 	void AnimateFires();
+	/** Paper and ash in the holes near the player, and sparks where cables were cut. */
+	void AnimateHoles();
+	void HangWires();
+	FVector Eye() const;
 	void Emit(const FVector& From, const FVector& Velocity, double Size, bool bBlood);
 	void Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32 Limit, const FVector& At, const FVector& Normal, double RadiusCm);
 
@@ -65,9 +70,18 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
 
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Paper;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Ash;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Wires;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Sparks;
+	UPROPERTY() TObjectPtr<UPointLightComponent> SparkLight;
+	TArray<PeakCore::Hole> Holes;
+	bool bHolesShown = true;
+
 	TArray<FFire> Fires;
 	bool bFiresBurn = true;
 	TArray<FParticle> Particles;
+	bool bParticlesShown = false;
 	int32 NextParticle = 0;
 	int32 NextStain = 0;
 	int32 NextHole = 0;

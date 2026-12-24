@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Encounters.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Actor.h"
 #include "PeakStory.generated.h"
@@ -49,6 +50,13 @@ public:
 	EPeakAct Act() const { return Now; }
 	/** Not before the opening on the top floor is over. */
 	bool EnemiesAllowed() const;
+	/** How many opponents there may be here before somebody new wanders in. */
+	int32 Wanderers() const;
+	/** One of the guns of the place the player is at, or of the next one with people in it. */
+	PeakCore::WeaponId WandererGun() const;
+	/** Cartridges and bandages the player carries. Only filled with peak.Supplies 1. */
+	PeakCore::SupplyBag& Supplies() { return Bag; }
+	static bool SuppliesCount();
 	/** Still dazed. */
 	bool WalksSlowly() const;
 	/** The player can neither move nor look. */
@@ -70,18 +78,52 @@ private:
 		FString Text;
 	};
 
+	/** One of the crew at a place on the way. */
+	struct FPost
+	{
+		int32 Stop = 0;
+		int32 Index = 0;
+		bool bSent = false;
+		bool bBeaten = false; // and stays so when the player dies
+		TWeakObjectPtr<APeakCharacter> Person;
+	};
+	/** Something lying about, drawn as Parts models from First on. */
+	struct FFind
+	{
+		int32 Stop = 0;
+		int32 Index = 0;
+		int32 First = 0;
+		int32 Parts = 0;
+		bool bTaken = false;
+		bool bKept = false; // taken before the checkpoint
+	};
+
 	void Enter(EPeakAct Next);
 	void Say(const TCHAR* Text, double Seconds);
 	void UpdateSpeech(double DeltaSeconds);
 	void UpdateParty(APeakCharacter& Player);
 	void UpdateBlasts(double Before);
-	void UpdateDescent(APeakCharacter& Player);
+	void UpdateDescent(APeakCharacter& Player, double DeltaSeconds);
 	void UpdateGuests();
 	void ScatterGuests();
 	void PlaceGuests();
 	void MovePlayer(const FVector& Feet, double Yaw);
 	void LayBlood(const FVector& Player);
 	void TakeWeapons(APeakCharacter& Player);
+	void LayOutFinds();
+	void ShowFind(const FFind& Find, bool bShow);
+	void TakeFinds(APeakCharacter& Player);
+	const PeakCore::Supply& SupplyOf(const FFind& Find) const;
+	void PlanTrail();
+	/** The place the player has got to: a checkpoint and the next short goal. */
+	void Arrive(int32 Next);
+	void SendCrew(const APeakCharacter& Player);
+	/** The player died and starts again at the checkpoint. */
+	void StartAgain();
+	void Count(const APeakCharacter& Player);
+	/** The end of the street: nobody follows any more, and it slowly gets dark. */
+	void UpdateLastSteps(const APeakCharacter& Player, double DeltaSeconds);
+	const std::vector<PeakCore::WayStop>& Way() const;
 	void SendTo(APeakCharacter& Person, const FVector& Target, const FVector& LookAt) const;
 	bool Passed(double Before, double Moment) const { return Before < Moment && Clock >= Moment; }
 	APeakCharacter* FindPlayer() const;
@@ -109,8 +151,24 @@ private:
 	uint32 Owned = 0;        // one bit per weapon
 	PeakCore::WeaponId LastHeld = PeakCore::WeaponId::Glock17;
 	FVector SafePlace = FVector::ZeroVector;
-	bool bSeenCedar = false;
-	bool bSeenAlder = false;
+	int32 Reached = -1;      // the place on the way, -1 on the top floors
+	PeakCore::Region Where = PeakCore::Region::Birch; // the player's floor
+	int32 Storey = 0;
+	TArray<FPost> Posts;
+	double NextCrew = 0.0;
+	TWeakObjectPtr<APeakCharacter> LastPlayer;
+
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FindModels;
+	TArray<FFind> Finds;
+	PeakCore::SupplyBag Bag;
+	PeakCore::SupplyBag BagAtCheckpoint;
+
+	PeakCore::Tally Score;
+	TMap<TWeakObjectPtr<APeakCharacter>, int32> WoundsSeen;
+	FVector LastStep = FVector::ZeroVector;
+	double StreetWalked = 0.0;
+	double QuietFor = 0.0;
+	bool bLastSteps = false;
 
 	TArray<FVector> Trail;   // somebody's blood, from the top floor to the street
 	int32 TrailLaid = 0;

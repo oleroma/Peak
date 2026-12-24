@@ -2,9 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Core/CityLayout.h"
+#include "Core/Skyline.h"
 #include "GameFramework/Actor.h"
 #include "PeakCity.generated.h"
 
+class APeakSkyline;
 class UInstancedStaticMeshComponent;
 class USpotLightComponent;
 struct FHitResult;
@@ -45,8 +47,9 @@ private:
 		int32 Index = 0; // of the instance
 		int32 Lamp = 0;  // in Lamps
 		FTransform Tube;
-		double NextSwitch = 0.0;
-		bool bOn = true;
+		PeakCore::LampFault Fault = PeakCore::LampFault::None;
+		double Seed = 0.0;
+		float Level = 1.0f; // of the light, 0 when it is out
 	};
 
 	/** Real light under the ceiling lamps among these instances. Windows and small bulbs only glow. */
@@ -62,6 +65,7 @@ private:
 	bool bPower = true;
 
 	UPROPERTY() TObjectPtr<USceneComponent> CedarRoot;
+	UPROPERTY() TObjectPtr<APeakSkyline> Horizon; // the rest of the city
 
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn

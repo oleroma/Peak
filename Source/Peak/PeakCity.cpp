@@ -2,9 +2,12 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -16,6 +19,8 @@ constexpr int32 Kinds = static_cast<int32>(Surface::Count);
 constexpr int32 Moments = static_cast<int32>(Moment::Count);
 static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
 static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds); }
+constexpr float LampBrightness = 80.0f; // candela
+constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 }
 
 APeakCity::APeakCity()
@@ -54,21 +59,22 @@ void APeakCity::Build()
 {
 	City = MakeUnique<CityLayout>();
 
-	struct FLook { const TCHAR* Material; FLinearColor Color; float Roughness; float Metallic; };
+	// The second material stands in when init_unreal.py has not made the first yet.
+	struct FLook { const TCHAR* Material; const TCHAR* Spare; FLinearColor Color; float Roughness; float Metallic; };
 	static const FLook Looks[] = {
-		{TEXT("M_Surface"), FLinearColor(0.36f, 0.34f, 0.31f), 0.9f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.16f, 0.155f, 0.15f), 0.9f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.58f, 0.55f, 0.48f), 0.95f, 0.0f},
-		{TEXT("M_Glass"), FLinearColor(0.32f, 0.45f, 0.47f), 0.06f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
-		{TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
-		{TEXT("M_Glow"), FLinearColor(1.5f, 1.35f, 1.05f), 1.0f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
-		{TEXT("M_Surface"), FLinearColor(0.7f, 0.69f, 0.66f), 0.4f, 0.0f},
-		{TEXT("M_Glow"), FLinearColor(1.7f, 0.85f, 0.3f), 1.0f, 0.0f},
-		{TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f}};
+		{TEXT("M_Concrete"), TEXT("M_Surface"), FLinearColor(0.36f, 0.34f, 0.31f), 0.9f, 0.0f},
+		{TEXT("M_Concrete"), TEXT("M_Surface"), FLinearColor(0.16f, 0.155f, 0.15f), 0.9f, 0.0f},
+		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.58f, 0.55f, 0.48f), 0.95f, 0.0f},
+		{TEXT("M_Glass"), TEXT("M_Glass"), FLinearColor(0.32f, 0.45f, 0.47f), 0.06f, 0.0f},
+		{TEXT("M_Metal"), TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
+		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
+		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
+		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
+		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.5f, 1.25f, 0.9f), 1.0f, 0.0f},
+		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
+		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.7f, 0.69f, 0.66f), 0.4f, 0.0f},
+		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.7f, 0.85f, 0.3f), 1.0f, 0.0f},
+		{TEXT("M_Glow"), TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	TArray<TArray<FTransform>> Instances;
@@ -83,7 +89,7 @@ void APeakCity::Build()
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
 		const FLook& Look = Looks[Index % PeakCityMeshes::Kinds];
-		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, Look.Material, Look.Color);
+		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, APeakSkyline::HasMaterial(Look.Material) ? Look.Material : Look.Spare, Look.Color);
 		if (Material)
 		{
 			Material->SetScalarParameterValue(TEXT("Roughness"), Look.Roughness);
@@ -96,12 +102,20 @@ void APeakCity::Build()
 	{
 		if (PeakCityMeshes::KindOf(Index) == Surface::Light)
 		{
-			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.84f, 0.64f), true);
+			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.78f, 0.52f), true);
 		}
 		else if (PeakCityMeshes::KindOf(Index) == Surface::WarmLight)
 		{
 			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.6f, 0.28f), false);
 		}
+	}
+	FActorSpawnParameters Params;
+	Params.ObjectFlags |= RF_Transient;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Horizon = GetWorld()->SpawnActor<APeakSkyline>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Horizon)
+	{
+		Horizon->Build(*City);
 	}
 	Refresh();
 }
@@ -127,7 +141,7 @@ void APeakCity::Refresh()
 	}
 	for (const FFaultyLamp& Lamp : FaultyLamps)
 	{
-		Lamps[Lamp.Lamp]->SetVisibility(bPower && Lamp.bOn && IsPresent(Lamp.Mesh));
+		Lamps[Lamp.Lamp]->SetVisibility(bPower && Lamp.Level > 0.0f && IsPresent(Lamp.Mesh));
 	}
 }
 
@@ -135,12 +149,20 @@ void APeakCity::SetAfterBlast(bool bAfter)
 {
 	bAfterBlast = bAfter;
 	Refresh();
+	if (Horizon)
+	{
+		Horizon->SetAfterBlast(bAfter);
+	}
 }
 
 void APeakCity::SetPower(bool bOn)
 {
 	bPower = bOn;
 	Refresh();
+	if (Horizon)
+	{
+		Horizon->SetPower(bOn);
+	}
 }
 
 void APeakCity::SetCedarTilt(double Degrees)
@@ -167,21 +189,40 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		Lamp->SetWorldLocationAndRotation(Tube.GetLocation() + Down * 8.0, Down.Rotation());
 		Lamp->SetCastShadows(false);
 		Lamp->SetIntensityUnits(ELightUnits::Candelas);
-		Lamp->SetIntensity(80.0f);
+		Lamp->SetIntensity(PeakCityMeshes::LampBrightness);
 		Lamp->SetLightColor(Color);
 		Lamp->SetAttenuationRadius(430.0f);
 		Lamp->SetInnerConeAngle(30.0f);
 		Lamp->SetOuterConeAngle(76.0f);
 		Lamp->SetSpecularScale(0.3f);
+		Lamp->MaxDrawDistance = 9000.0f; // from the far side of the plot the glowing tube is enough
+		Lamp->MaxDistanceFadeRange = 1500.0f;
 		Lamp->RegisterComponent();
 		Lamps.Add(Lamp);
 		LampMeshes.Add(Mesh);
 
 		// Most lamps in the leaning tower are failing, few in the standing ones.
 		const bool bTilted = Tube.GetRotation().GetUpVector().Z < 0.99;
-		if (bCanFail && Random.FRand() < (bTilted ? 0.6f : 0.08f))
+		const float Luck = Random.FRand();
+		const double Seed = Random.FRandRange(0.0f, 50.0f);
+		LampFault Fault = bTilted
+			? (Luck < 0.15f ? LampFault::Dead : Luck < 0.3f ? LampFault::Dying : Luck < 0.55f ? LampFault::Stutter : Luck < 0.65f ? LampFault::Buzzing : LampFault::None)
+			: (Luck < 0.04f ? LampFault::Dead : Luck < 0.07f ? LampFault::Dying : Luck < 0.13f ? LampFault::Stutter : Luck < 0.17f ? LampFault::Buzzing : LampFault::None);
+		// The story was lit by hand: around the guard, and wherever somebody set up lamps after the blast, they work.
+		const bool bNeeded = PeakCityMeshes::MomentOf(Mesh) != Moment::Always || FVector::Dist(Tube.GetLocation(), Peak::ToUnreal(City->Places.Guard)) < 1500.0;
+		if (bNeeded && (Fault == LampFault::Dead || Fault == LampFault::Dying))
 		{
-			FaultyLamps.Add({Mesh, Index, Lamps.Num() - 1, Tube, Random.FRandRange(0.0f, 4.0f), true});
+			Fault = LampFault::Stutter;
+		}
+		if (bCanFail && Fault != LampFault::None)
+		{
+			FFaultyLamp& Faulty = FaultyLamps.AddDefaulted_GetRef();
+			Faulty.Mesh = Mesh;
+			Faulty.Index = Index;
+			Faulty.Lamp = Lamps.Num() - 1;
+			Faulty.Tube = Tube;
+			Faulty.Fault = Fault;
+			Faulty.Seed = Seed;
 		}
 	}
 }
@@ -194,19 +235,33 @@ void APeakCity::Tick(float DeltaSeconds)
 	{
 		return;
 	}
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	TArray<int32, TInlineAllocator<4>> Switched;
 	for (FFaultyLamp& Lamp : FaultyLamps)
 	{
-		if (Now < Lamp.NextSwitch || !IsPresent(Lamp.Mesh))
+		if (!IsPresent(Lamp.Mesh) || FVector::DistSquared(Lamp.Tube.GetLocation(), Eye) > FMath::Square(PeakCityMeshes::FlickerSight))
 		{
 			continue;
 		}
-		Lamp.bOn = !Lamp.bOn;
-		// A few quick stutters, then a longer spell in either state.
-		Lamp.NextSwitch = Now + (FMath::FRand() < 0.7f ? FMath::FRandRange(0.04, 0.2) : FMath::FRandRange(1.0, 7.0));
-		Lamps[Lamp.Lamp]->SetVisibility(Lamp.bOn);
+		const float Level = static_cast<float>(LampLevel(Lamp.Fault, Lamp.Seed, Now));
+		if (Level == Lamp.Level)
+		{
+			continue;
+		}
+		const bool bOn = Level > 0.0f, bWasOn = Lamp.Level > 0.0f;
+		Lamp.Level = Level;
+		if (bOn)
+		{
+			Lamps[Lamp.Lamp]->SetIntensity(PeakCityMeshes::LampBrightness * Level);
+		}
+		if (bOn == bWasOn)
+		{
+			continue;
+		}
+		Lamps[Lamp.Lamp]->SetVisibility(bOn);
 		FTransform Tube = Lamp.Tube;
-		if (!Lamp.bOn)
+		if (!bOn)
 		{
 			Tube.SetScale3D(FVector(1.0e-3));
 		}
