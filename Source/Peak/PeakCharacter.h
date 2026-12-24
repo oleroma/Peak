@@ -37,10 +37,16 @@ public:
 	/** Written by the controller every tick. View direction comes from the control rotation. */
 	FPeakIntent Intent;
 
-	/** 0 is the player, 1 the opponents. */
+	/** 0 is the player, 1 the opponents, 2 the guests, who have no mind of their own. */
 	int32 Team = 0;
 
+	/** Does nothing with a weapon this person does not have. */
 	void Equip(PeakCore::WeaponId Weapon);
+	/** Everyone starts with every weapon. The story takes them away and hands them out. */
+	void Disarm();
+	void Give(PeakCore::WeaponId Weapon);
+	bool HasWeapon(PeakCore::WeaponId Weapon) const { return (Owned & (1u << static_cast<uint32>(Weapon))) != 0; }
+	bool IsArmed() const { return HasWeapon(Held); }
 	void EquipNext(int32 Step);
 	void Reload();
 	void ToggleTreatment();
@@ -94,6 +100,7 @@ private:
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
 
+	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
 	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
 	double SwayTime = 0.0;

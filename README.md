@@ -12,6 +12,8 @@ First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** a
 
 There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens. Without them the game uses a plain engine material.
 
+The game opens with the story, *The Guest List*. Enter (Share on a pad) skips the party. `-PeakArena` on the command line starts in the leaning tower with every weapon and no story.
+
 Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.ScreenPercentage` trades sharpness for speed, `stat fps` shows the frame rate.
 
 ## Controls
@@ -40,4 +42,4 @@ Turn off Steam Input, DS4Windows and similar tools if the game shows no controll
 
 ## Graphics
 
-`Config/DefaultEngine.ini` holds a light profile for integrated graphics, with Lumen and virtual shadows off. The comment there says what to change for a discrete GPU. Weapons and bodies are blocks built from real dimensions; there are no art assets or sounds yet.
+`Config/DefaultEngine.ini` holds a light profile for integrated graphics, with Lumen and virtual shadows off. The comment there says what to change for a discrete GPU. Weapons and bodies are blocks built from real dimensions; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.

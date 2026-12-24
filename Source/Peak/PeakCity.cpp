@@ -10,6 +10,14 @@
 
 using namespace PeakCore;
 
+namespace PeakCityMeshes
+{
+constexpr int32 Kinds = static_cast<int32>(Surface::Count);
+constexpr int32 Moments = static_cast<int32>(Moment::Count);
+static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
+static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds); }
+}
+
 APeakCity::APeakCity()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -20,13 +28,20 @@ APeakCity::APeakCity()
 		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), TEXT("Light"),
 		TEXT("Fabric"), TEXT("White"), TEXT("WarmLight"), TEXT("Ember")};
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(Surface::Count), "one name per surface");
-	for (int32 Index = 0; Index < static_cast<int32>(Surface::Count); ++Index)
+	CedarRoot = CreateDefaultSubobject<USceneComponent>(TEXT("CedarRoot"));
+	CedarRoot->SetupAttachment(RootComponent);
+	CedarRoot->SetMobility(EComponentMobility::Movable);
+	static const TCHAR* const Prefixes[] = {TEXT(""), TEXT("Before"), TEXT("After")};
+	static_assert(UE_ARRAY_COUNT(Prefixes) == static_cast<int32>(Moment::Count), "one prefix per moment");
+	for (int32 Index = 0; Index < PeakCityMeshes::Kinds * PeakCityMeshes::Moments; ++Index)
 	{
-		UInstancedStaticMeshComponent* Mesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(Names[Index]);
-		Mesh->SetupAttachment(RootComponent);
+		const bool bCedar = PeakCityMeshes::MomentOf(Index) == Moment::Before;
+		const FString Name = FString(Prefixes[Index / PeakCityMeshes::Kinds]) + Names[Index % PeakCityMeshes::Kinds];
+		UInstancedStaticMeshComponent* Mesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(*Name);
+		Mesh->SetupAttachment(bCedar ? CedarRoot.Get() : RootComponent.Get());
 		// Panes are removed one by one when they break and faulty lamps switch, everything else never changes.
-		const Surface Kind = static_cast<Surface>(Index);
-		const bool bChanges = Kind == Surface::Glass || Kind == Surface::Light;
+		const Surface Kind = PeakCityMeshes::KindOf(Index);
+		const bool bChanges = bCedar || Kind == Surface::Glass || Kind == Surface::Light;
 		Mesh->SetMobility(bChanges ? EComponentMobility::Movable : EComponentMobility::Static);
 		Mesh->SetStaticMesh(Cube.Object);
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
@@ -57,16 +72,17 @@ void APeakCity::Build()
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	TArray<TArray<FTransform>> Instances;
-	Instances.SetNum(static_cast<int32>(Surface::Count));
+	Instances.SetNum(Surfaces.Num());
+	CedarRoot->SetWorldLocation(Peak::ToUnreal(City->Places.CedarPivot));
 	for (const Block& B : City->Blocks)
 	{
 		FTransform Transform = Peak::ToUnreal(B.Box);
 		Transform.SetScale3D(Peak::ToUnreal(B.Half) / 50.0); // the engine cube is 100 wide
-		Instances[static_cast<int32>(B.Material)].Add(Transform);
+		Instances[static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material)].Add(Transform);
 	}
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
-		const FLook& Look = Looks[Index];
+		const FLook& Look = Looks[Index % PeakCityMeshes::Kinds];
 		UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, Look.Material, Look.Color);
 		if (Material)
 		{
@@ -76,11 +92,63 @@ void APeakCity::Build()
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
 	}
-	AddLamps(Instances[static_cast<int32>(Surface::Light)], FLinearColor(1.0f, 0.84f, 0.64f), true);
-	AddLamps(Instances[static_cast<int32>(Surface::WarmLight)], FLinearColor(1.0f, 0.6f, 0.28f), false);
+	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
+	{
+		if (PeakCityMeshes::KindOf(Index) == Surface::Light)
+		{
+			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.84f, 0.64f), true);
+		}
+		else if (PeakCityMeshes::KindOf(Index) == Surface::WarmLight)
+		{
+			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.6f, 0.28f), false);
+		}
+	}
+	Refresh();
 }
 
-void APeakCity::AddLamps(const TArray<FTransform>& Instances, const FLinearColor& Color, bool bCanFail)
+bool APeakCity::IsPresent(int32 Mesh) const
+{
+	const Moment When = PeakCityMeshes::MomentOf(Mesh);
+	return When == Moment::Always || (When == Moment::After) == bAfterBlast;
+}
+
+void APeakCity::Refresh()
+{
+	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
+	{
+		const Surface Kind = PeakCityMeshes::KindOf(Index);
+		const bool bLamp = Kind == Surface::Light || Kind == Surface::WarmLight;
+		Surfaces[Index]->SetVisibility(IsPresent(Index) && (bPower || !bLamp));
+		Surfaces[Index]->SetCollisionEnabled(IsPresent(Index) ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	}
+	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
+	{
+		Lamps[Index]->SetVisibility(bPower && IsPresent(LampMeshes[Index]));
+	}
+	for (const FFaultyLamp& Lamp : FaultyLamps)
+	{
+		Lamps[Lamp.Lamp]->SetVisibility(bPower && Lamp.bOn && IsPresent(Lamp.Mesh));
+	}
+}
+
+void APeakCity::SetAfterBlast(bool bAfter)
+{
+	bAfterBlast = bAfter;
+	Refresh();
+}
+
+void APeakCity::SetPower(bool bOn)
+{
+	bPower = bOn;
+	Refresh();
+}
+
+void APeakCity::SetCedarTilt(double Degrees)
+{
+	CedarRoot->SetWorldRotation(FRotator(-Degrees, 0.0, 0.0)); // the top goes east
+}
+
+void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const FLinearColor& Color, bool bCanFail)
 {
 	FRandomStream Random(11);
 	for (int32 Index = 0; Index < Instances.Num(); ++Index)
@@ -107,12 +175,13 @@ void APeakCity::AddLamps(const TArray<FTransform>& Instances, const FLinearColor
 		Lamp->SetSpecularScale(0.3f);
 		Lamp->RegisterComponent();
 		Lamps.Add(Lamp);
+		LampMeshes.Add(Mesh);
 
 		// Most lamps in the leaning tower are failing, few in the standing ones.
 		const bool bTilted = Tube.GetRotation().GetUpVector().Z < 0.99;
 		if (bCanFail && Random.FRand() < (bTilted ? 0.6f : 0.08f))
 		{
-			FaultyLamps.Add({Index, Lamp, Tube, Random.FRandRange(0.0f, 4.0f), true});
+			FaultyLamps.Add({Mesh, Index, Lamps.Num() - 1, Tube, Random.FRandRange(0.0f, 4.0f), true});
 		}
 	}
 }
@@ -121,29 +190,32 @@ void APeakCity::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWorld()->GetTimeSeconds();
-	UInstancedStaticMeshComponent* Tubes = Surfaces[static_cast<int32>(Surface::Light)];
-	bool bSwitched = false;
+	if (!bPower)
+	{
+		return;
+	}
+	TArray<int32, TInlineAllocator<4>> Switched;
 	for (FFaultyLamp& Lamp : FaultyLamps)
 	{
-		if (Now < Lamp.NextSwitch)
+		if (Now < Lamp.NextSwitch || !IsPresent(Lamp.Mesh))
 		{
 			continue;
 		}
 		Lamp.bOn = !Lamp.bOn;
 		// A few quick stutters, then a longer spell in either state.
 		Lamp.NextSwitch = Now + (FMath::FRand() < 0.7f ? FMath::FRandRange(0.04, 0.2) : FMath::FRandRange(1.0, 7.0));
-		Lamp.Light->SetVisibility(Lamp.bOn);
+		Lamps[Lamp.Lamp]->SetVisibility(Lamp.bOn);
 		FTransform Tube = Lamp.Tube;
 		if (!Lamp.bOn)
 		{
 			Tube.SetScale3D(FVector(1.0e-3));
 		}
-		Tubes->UpdateInstanceTransform(Lamp.Index, Tube, true, false, true);
-		bSwitched = true;
+		Surfaces[Lamp.Mesh]->UpdateInstanceTransform(Lamp.Index, Tube, true, false, true);
+		Switched.AddUnique(Lamp.Mesh);
 	}
-	if (bSwitched)
+	for (const int32 Mesh : Switched)
 	{
-		Tubes->MarkRenderStateDirty();
+		Surfaces[Mesh]->MarkRenderStateDirty();
 	}
 }
 
@@ -156,7 +228,7 @@ bool APeakCity::Inspect(const FHitResult& Hit, const FVector& Direction, Surface
 	{
 		return false;
 	}
-	OutSurface = static_cast<Surface>(Index);
+	OutSurface = PeakCityMeshes::KindOf(Index);
 	const FVector Half = Box.GetScale3D() * 50.0;
 	const FVector Local = Box.GetRotation().UnrotateVector(Hit.ImpactPoint - Box.GetLocation());
 	const FVector Ray = Box.GetRotation().UnrotateVector(Direction);
@@ -175,9 +247,13 @@ bool APeakCity::Inspect(const FHitResult& Hit, const FVector& Direction, Surface
 
 void APeakCity::Shatter(const FHitResult& Hit)
 {
-	UInstancedStaticMeshComponent* Glass = Surfaces[static_cast<int32>(Surface::Glass)];
-	if (Hit.GetComponent() == Glass && Glass->IsValidInstance(Hit.Item))
+	for (int32 Index = static_cast<int32>(Surface::Glass); Index < Surfaces.Num(); Index += PeakCityMeshes::Kinds)
 	{
-		Glass->RemoveInstance(Hit.Item);
+		UInstancedStaticMeshComponent* Glass = Surfaces[Index];
+		if (Hit.GetComponent() == Glass && Glass->IsValidInstance(Hit.Item))
+		{
+			Glass->RemoveInstance(Hit.Item);
+			return;
+		}
 	}
 }

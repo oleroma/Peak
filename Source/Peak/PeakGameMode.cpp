@@ -4,6 +4,8 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "PeakBallistics.h"
 #include "PeakBot.h"
 #include "PeakCharacter.h"
@@ -12,9 +14,12 @@
 #include "PeakHud.h"
 #include "PeakPlayerController.h"
 #include "PeakSky.h"
+#include "PeakSound.h"
+#include "PeakStory.h"
 #include "PeakTypes.h"
 
 static TAutoConsoleVariable<int32> CVarPeakBots(TEXT("peak.Bots"), 4, TEXT("How many opponents are kept in play."));
+static TAutoConsoleVariable<int32> CVarPeakStory(TEXT("peak.Story"), 1, TEXT("0 starts in the leaning tower with every weapon and no story. So does -PeakArena on the command line."));
 
 namespace PeakGameModeDetail
 {
@@ -121,11 +126,22 @@ void APeakGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 		}
 	}
 	BallisticsActor = PeakGameModeDetail::SpawnFixture<APeakBallistics>(World);
+	SoundActor = PeakGameModeDetail::SpawnFixture<APeakSound>(World);
+	if (CVarPeakStory.GetValueOnGameThread() != 0 && !FParse::Param(FCommandLine::Get(), TEXT("PeakArena")))
+	{
+		StoryActor = PeakGameModeDetail::SpawnFixture<APeakStory>(World);
+		StoryActor->Attach(*this);
+	}
 }
 
 void APeakGameMode::StartPlay()
 {
 	Super::StartPlay();
+	if (StoryActor && CityActor && EffectsActor && SoundActor)
+	{
+		StoryActor->Begin(); // opponents come when it is time for them
+		return;
+	}
 	const int32 Wanted = CVarPeakBots.GetValueOnGameThread();
 	for (int32 Index = 0; Index < Wanted; ++Index)
 	{
@@ -156,9 +172,17 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 	const PeakCore::CityLayout& Layout = CityActor->Layout();
 	APawn* OldPawn = NewPlayer->GetPawn();
 	FVector Feet;
+	double StoryYaw = 0.0;
+	if (StoryActor)
+	{
+		Feet = StoryActor->Checkpoint(StoryYaw);
+	}
 	if (OldPawn)
 	{
-		Feet = PickSpawn(OldPawn->GetActorLocation(), 2000.0, 8000.0);
+		if (!StoryActor)
+		{
+			Feet = PickSpawn(OldPawn->GetActorLocation(), 2000.0, 8000.0);
+		}
 		NewPlayer->UnPossess();
 		// A corpse stays where it fell. A living body without a mind would only be in the way.
 		APeakCharacter* OldBody = Cast<APeakCharacter>(OldPawn);
@@ -168,19 +192,43 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 			OldPawn->Destroy();
 		}
 	}
-	else if (!PeakGameModeDetail::PickLeaningTower(Layout, Feet))
+	else if (!StoryActor && !PeakGameModeDetail::PickLeaningTower(Layout, Feet))
 	{
 		Feet = PickSpawn(FVector::ZeroVector, 0.0, 1.0e6);
 	}
 
-	const double Yaw = PeakGameModeDetail::YawTowards(Feet, PeakGameModeDetail::WreckEntrance(Layout));
+	const double Yaw = StoryActor ? StoryYaw : PeakGameModeDetail::YawTowards(Feet, PeakGameModeDetail::WreckEntrance(Layout));
 	// The stock spawn refuses to place a pawn that touches anything, so the body is made here and handed over.
 	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(GetWorld(), APeakCharacter::StaticClass(), Feet, Yaw, 0);
 	if (Body)
 	{
 		Register(Body);
+		if (StoryActor)
+		{
+			StoryActor->Outfit(*Body);
+		}
 		NewPlayer->SetPawn(Body);
 		RestartPlayerAtTransform(NewPlayer, Body->GetActorTransform());
+	}
+}
+
+APeakCharacter* APeakGameMode::SpawnPerson(const FVector& Feet, double Yaw, int32 Team)
+{
+	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(GetWorld(), APeakCharacter::StaticClass(), Feet, Yaw, Team);
+	if (Body)
+	{
+		Register(Body);
+		Body->Disarm();
+	}
+	return Body;
+}
+
+void APeakGameMode::Dismiss(APeakCharacter* Character)
+{
+	if (IsValid(Character))
+	{
+		Unregister(Character);
+		Character->Destroy();
 	}
 }
 
@@ -328,7 +376,7 @@ void APeakGameMode::Tick(float DeltaSeconds)
 	{
 		RestartPlayer(Player);
 	}
-	if (Bots < CVarPeakBots.GetValueOnGameThread())
+	if ((!StoryActor || StoryActor->EnemiesAllowed()) && Bots < CVarPeakBots.GetValueOnGameThread())
 	{
 		SpawnBot(); // one a frame is enough
 	}

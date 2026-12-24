@@ -27,6 +27,8 @@ public:
 	void Dust(const FVector& At, const FVector& Normal);
 	/** A fire that burns for the rest of the game. Smoke rises to SmokeHeight above it, or not at all at 0. */
 	void AddFire(const FVector& At, double RadiusCm, double SmokeHeightCm);
+	/** Fires neither show nor light anything until the blast has happened. */
+	void SetFiresBurning(bool bBurning);
 	/** Tracers are drawn for one frame, so they are set again on every tick. */
 	void SetTracers(const TArray<FTransform>& Tracers);
 
@@ -64,6 +66,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
 
 	TArray<FFire> Fires;
+	bool bFiresBurn = true;
 	TArray<FParticle> Particles;
 	int32 NextParticle = 0;
 	int32 NextStain = 0;

@@ -83,6 +83,7 @@ private:
 	TArray<FPadSample> PadSamples;
 	PeakCore::PadState Pad;            // the newest report, kept while no new one arrives
 	PeakCore::GyroAim Gyro;
+	uint32 PadPressed = 0;             // buttons that went down this frame
 	double GyroLeanDeg = 0.0;
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
 	double HelpSecondsLeft = 12.0;

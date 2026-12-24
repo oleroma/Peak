@@ -170,9 +170,20 @@ void APeakEffects::AddFire(const FVector& At, double RadiusCm, double SmokeHeigh
 	Smoke->AddInstances(Hidden, false, true);
 }
 
+void APeakEffects::SetFiresBurning(bool bBurning)
+{
+	bFiresBurn = bBurning;
+	Flames->SetVisibility(bBurning);
+	Smoke->SetVisibility(bBurning);
+	for (const TObjectPtr<UPointLightComponent>& Light : FireLights)
+	{
+		Light->SetVisibility(bBurning); // the next frame picks the ones that stay on
+	}
+}
+
 void APeakEffects::AnimateFires()
 {
-	if (Fires.IsEmpty())
+	if (Fires.IsEmpty() || !bFiresBurn)
 	{
 		return;
 	}

@@ -4,6 +4,8 @@
 #include "Core/Weapons.h"
 #include "InputCoreTypes.h"
 #include "PeakCharacter.h"
+#include "PeakGameMode.h"
+#include "PeakStory.h"
 
 using namespace PeakCore;
 
@@ -55,8 +57,15 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 	UpdateHelp(DeltaTime);
 
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	if (Story && Story->CanSkip() && (WasInputKeyJustPressed(EKeys::Enter) || (PadPressed & PadShare)))
+	{
+		Story->SkipParty();
+	}
+
 	APeakCharacter* Body = Cast<APeakCharacter>(GetPawn());
-	if (!Body || !Body->IsActive())
+	if (!Body || !Body->IsActive() || (Story && Story->IsHeld()))
 	{
 		StandDown();
 		if (Body)
@@ -110,6 +119,7 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds)
 {
 	const bool bWasConnected = bPadConnected;
+	PadPressed = 0;
 	bPadConnected = PadReader && PadReader->IsConnected();
 	if (PadReader)
 	{
@@ -128,7 +138,7 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 		return;
 	}
 
-	uint32 Pressed = 0;
+	uint32& Pressed = PadPressed;
 	for (const FPadSample& Sample : PadSamples)
 	{
 		// Comparing neighbouring reports finds presses that begin and end within one frame.

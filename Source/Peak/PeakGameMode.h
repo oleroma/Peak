@@ -8,6 +8,8 @@ class APeakBallistics;
 class APeakCharacter;
 class APeakCity;
 class APeakEffects;
+class APeakSound;
+class APeakStory;
 
 /** Builds the world on any empty map, then keeps the player and the opponents in play. */
 UCLASS()
@@ -29,6 +31,13 @@ public:
 	APeakCity* City() const { return CityActor; }
 	APeakBallistics* Ballistics() const { return BallisticsActor; }
 	APeakEffects* Effects() const { return EffectsActor; }
+	APeakSound* Sound() const { return SoundActor; }
+	/** Null when the game runs without the story. */
+	APeakStory* Story() const { return StoryActor; }
+
+	/** Someone without a mind and without a weapon. */
+	APeakCharacter* SpawnPerson(const FVector& Feet, double Yaw, int32 Team);
+	void Dismiss(APeakCharacter* Character);
 
 	/** Everyone in play, dead bodies included until they are cleared. */
 	const TArray<TObjectPtr<APeakCharacter>>& Characters() const { return Everyone; }
@@ -45,6 +54,8 @@ private:
 	UPROPERTY() TObjectPtr<APeakCity> CityActor;
 	UPROPERTY() TObjectPtr<APeakBallistics> BallisticsActor;
 	UPROPERTY() TObjectPtr<APeakEffects> EffectsActor;
+	UPROPERTY() TObjectPtr<APeakSound> SoundActor;
+	UPROPERTY() TObjectPtr<APeakStory> StoryActor;
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Everyone;
 
 	TMap<TWeakObjectPtr<APeakCharacter>, double> DeadSince;

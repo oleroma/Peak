@@ -10,6 +10,7 @@
 #include "PeakBallistics.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
+#include "PeakSound.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -45,6 +46,7 @@ APeakCharacter::APeakCharacter()
 	Movement->GroundFriction = 7.0f;
 	Movement->JumpZVelocity = 380.0f;
 	Movement->AirControl = 0.15f;
+	Movement->bRunPhysicsWithNoController = true; // guests walk and the dead fall without one
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Capsule);
@@ -87,7 +89,13 @@ APeakCharacter::APeakCharacter()
 void APeakCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f) : FLinearColor(0.46f, 0.37f, 0.23f));
+	static const FLinearColor Dresses[] = {
+		FLinearColor(0.35f, 0.05f, 0.06f), FLinearColor(0.05f, 0.12f, 0.3f), FLinearColor(0.6f, 0.58f, 0.52f),
+		FLinearColor(0.06f, 0.24f, 0.16f), FLinearColor(0.45f, 0.3f, 0.06f)};
+	// The crew passes for rescuers.
+	const FLinearColor ClothColor = Team == 0 ? FLinearColor(0.07f, 0.09f, 0.12f)
+		: Team == 1 ? FLinearColor(0.62f, 0.2f, 0.04f) : Dresses[FMath::RandRange(0, static_cast<int32>(UE_ARRAY_COUNT(Dresses)) - 1)];
+	UMaterialInstanceDynamic* Cloth = Peak::MakeMaterial(this, TEXT("M_Body"), ClothColor);
 	UMaterialInstanceDynamic* Trousers = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.2f, 0.18f, 0.14f));
 	UMaterialInstanceDynamic* Skin = Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.42f, 0.24f, 0.16f));
 	const auto Zones = BodyZones(Pose);
@@ -120,7 +128,7 @@ void APeakCharacter::BuildWeaponMesh()
 	for (int32 Index = 0; Index < WeaponParts.Num(); ++Index)
 	{
 		UStaticMeshComponent* Block = WeaponParts[Index];
-		const bool bUsed = Index < static_cast<int32>(Parts.size());
+		const bool bUsed = IsArmed() && Index < static_cast<int32>(Parts.size());
 		Block->SetVisibility(bUsed);
 		if (bUsed)
 		{
@@ -235,8 +243,18 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 
 	const double Moving = GetVelocity().Size2D();
 	Pose.StrideAmount = FMath::FInterpTo(Pose.StrideAmount, FMath::Clamp(Moving / 450.0, 0.0, 1.0), DeltaSeconds, 10.0);
+	const bool bLeftFoot = Pose.StridePhase < UE_DOUBLE_PI;
 	Pose.StridePhase = FMath::Fmod(Pose.StridePhase + Moving * DeltaSeconds * 0.028, 2.0 * UE_DOUBLE_PI);
 	Pose.AimPitchDeg = FRotator::NormalizeAxis(GetControlRotation().Pitch);
+	if (bLeftFoot != (Pose.StridePhase < UE_DOUBLE_PI) && Moving > 60.0 && GetCharacterMovement()->IsMovingOnGround())
+	{
+		const APeakGameMode* Game = APeakGameMode::Get(this);
+		if (Game && Game->Sound())
+		{
+			// Crouching is quiet, sprinting is not.
+			Game->Sound()->Step(BodyFrame().GetLocation(), static_cast<float>(FMath::Clamp(Moving / 620.0, 0.1, 1.0)) * (bIsCrouched ? 0.25f : 0.6f));
+		}
+	}
 
 	if (Condition.Conscious)
 	{
@@ -296,7 +314,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const WeaponSpec& Spec = Gun.Spec();
 	const bool bBusy = Vitals.Treating() || Gun.Reloading();
 	const double AimRate = DeltaSeconds * FMath::Max(Condition.Handling, 0.2) / Spec.AdsSeconds;
-	Ads = FMath::Clamp(Ads + (Intent.bAim && !bBusy ? AimRate : -AimRate), 0.0, 1.0);
+	Ads = FMath::Clamp(Ads + (Intent.bAim && IsArmed() && !bBusy ? AimRate : -AimRate), 0.0, 1.0);
 
 	const FVector Eye = EyeLocation();
 	const FRotator View = ViewRotation();
@@ -327,7 +345,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	}
 	WeaponRoot->SetWorldLocationAndRotation(Eye + Aim.RotateVector(Offset), Aim * FRotator(Dip, 0.0, 0.0).Quaternion());
 
-	const bool bTrigger = Intent.bTrigger && Condition.Conscious && Condition.Handling > 0.0;
+	const bool bTrigger = Intent.bTrigger && IsArmed() && Condition.Conscious && Condition.Handling > 0.0;
 	if (bTrigger && Vitals.Treating())
 	{
 		Vitals.CancelTreatment();
@@ -367,6 +385,10 @@ void APeakCharacter::Fire(const Function& Condition)
 	const double Spread = Spec.DispersionMoa / 60.0 * 0.5 * (1.0 + 0.8 * (1.0 - Ads)) * UE_DOUBLE_PI / 180.0;
 	if (APeakGameMode* Game = APeakGameMode::Get(this))
 	{
+		if (Game->Sound())
+		{
+			Game->Sound()->Shot(Held, Muzzle);
+		}
 		for (int32 Index = 0; Index < Round.Projectiles; ++Index)
 		{
 			Game->Ballistics()->Launch(this, Held, Muzzle, FMath::VRandCone(Bore, static_cast<float>(Spread)), Round.MuzzleVelocity * FMath::FRandRange(0.99, 1.01));
@@ -471,7 +493,7 @@ void APeakCharacter::Landed(const FHitResult& Hit)
 
 void APeakCharacter::Equip(WeaponId NewWeapon)
 {
-	if (NewWeapon != Held && NewWeapon < WeaponId::Count)
+	if (NewWeapon != Held && NewWeapon < WeaponId::Count && HasWeapon(NewWeapon))
 	{
 		Held = NewWeapon;
 		Ads = 0.0;
@@ -482,12 +504,40 @@ void APeakCharacter::Equip(WeaponId NewWeapon)
 void APeakCharacter::EquipNext(int32 Step)
 {
 	const int32 Count = static_cast<int32>(WeaponId::Count);
-	Equip(static_cast<WeaponId>((static_cast<int32>(Held) + Step % Count + Count) % Count));
+	const int32 Way = Step < 0 ? -1 : 1;
+	int32 Next = static_cast<int32>(Held);
+	for (int32 Try = 0; Try < Count; ++Try)
+	{
+		Next = (Next + Way + Count) % Count;
+		if (HasWeapon(static_cast<WeaponId>(Next)))
+		{
+			Equip(static_cast<WeaponId>(Next));
+			return;
+		}
+	}
+}
+
+void APeakCharacter::Disarm()
+{
+	Owned = 0;
+	Ads = 0.0;
+	BuildWeaponMesh();
+}
+
+void APeakCharacter::Give(WeaponId NewWeapon)
+{
+	const bool bEmptyHanded = !IsArmed();
+	Owned |= 1u << static_cast<uint32>(NewWeapon);
+	if (bEmptyHanded)
+	{
+		Held = NewWeapon;
+		BuildWeaponMesh();
+	}
 }
 
 void APeakCharacter::Reload()
 {
-	if (IsActive())
+	if (IsActive() && IsArmed())
 	{
 		Guns[static_cast<int32>(Held)].StartReload();
 	}

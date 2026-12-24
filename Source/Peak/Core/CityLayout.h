@@ -38,11 +38,15 @@ struct Frame
 	}
 };
 
+/** Most of the city is always there. The leaning tower exists after the blast, the standing one before it. */
+enum class Moment : uint8_t { Always, Before, After, Count };
+
 struct Block
 {
 	Frame Box; // origin is the centre
 	Vec3 Half;
 	Surface Material;
+	Moment When = Moment::Always;
 };
 
 struct Fire
@@ -76,6 +80,10 @@ public:
 		for (size_t i = 0; i < blocks.size(); ++i)
 		{
 			const Block& b = blocks[i];
+			if (b.When == Moment::Before)
+			{
+				continue; // people only have to find their way after the blast
+			}
 			const Vec3 e{
 				std::fabs(b.Box.X.x) * b.Half.x + std::fabs(b.Box.Y.x) * b.Half.y + std::fabs(b.Box.Z.x) * b.Half.z,
 				std::fabs(b.Box.X.y) * b.Half.x + std::fabs(b.Box.Y.y) * b.Half.y + std::fabs(b.Box.Z.y) * b.Half.z,
@@ -213,6 +221,18 @@ public:
 	std::vector<NavNode> Nodes;
 	std::vector<Fire> Fires;
 
+	/** Spots the story needs, all on the floor. */
+	struct Scene
+	{
+		Vec3 PartyStart, PartyCentre, Cake, Doorway, PhoneCall;
+		Vec3 NeighbourLamp;  // in a window of the tower across
+		Vec3 CedarPivot;     // the edge the standing Cedar falls over
+		Vec3 WakeUp, Pistol; // the top floor of Birch
+	} Places;
+
+	/** Below this storey of Birch the stairs are gone. */
+	static constexpr int BurningStorey = 17;
+
 	explicit CityLayout(uint64_t seed = 7) : Rng(seed)
 	{
 		Birch.Origin = {3690, 0, 0};
@@ -229,8 +249,12 @@ public:
 		BuildTower(Region::Alder, Alder, AlderStoreys);
 		Carve(Birch, 15);
 		Carve(Alder, 2);
+		BuildStandingCedar();
+		Stage = Moment::After;
 		BuildWreck();
+		Stage = Moment::Always;
 		BuildBridge();
+		SetPlaces();
 		LinkNavigation();
 		KeepFiresOffRoutes();
 	}
@@ -353,6 +377,7 @@ private:
 		b.Box.Origin = f.ToWorld((lo + hi) * 0.5);
 		b.Half = (hi - lo) * 0.5;
 		b.Material = s;
+		b.When = Stage;
 		Blocks.push_back(b);
 	}
 
@@ -420,8 +445,9 @@ private:
 				if (party)
 				{
 					// One big room.
-					s.WallEast[i][j] = s.WallEast[i][j] && i == 2;
-					s.WallSouth[i][j] = false;
+					s.WallEast[i][j] = false;
+					s.WallSouth[i][j] = j == 2;
+					s.WallEast[2][j] = true;
 				}
 				for (int side = 0; side < 4; ++side)
 				{
@@ -532,7 +558,7 @@ private:
 					AddNode(f.ToWorld({x0 + Tile * 0.5, y0 + Tile * 0.5, z}), where, k);
 					if (s.Home[i][j])
 					{
-						if (where == Region::Alder && k == PartyStorey && i < 3 && j >= 3)
+						if (where == Region::Alder && k == PartyStorey && i >= 3 && j < 3)
 						{
 							EmitParty(f, i, j, z);
 						}
@@ -578,6 +604,11 @@ private:
 		}
 		for (int stair = 0; stair < 2 && upright; ++stair)
 		{
+			if (where == Region::Birch && k == BurningStorey)
+			{
+				EmitBurntStairs(f, stair, z);
+				continue;
+			}
 			EmitStairs(f, stair, z, where, k);
 		}
 		if (s.RampTile >= 0)
@@ -717,6 +748,18 @@ private:
 		node(337, 102, 180, k);
 		node(337, 298, 180, k);
 		node(-45, 298, StoreyHeight, k + 1);
+	}
+
+	/** The flights fell down the shaft, and what is left of the next landing burns. */
+	void EmitBurntStairs(const Frame& f, int stair, double z)
+	{
+		const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]);
+		const double up = z + StoreyHeight;
+		Add(f, {x0, y0, up - SlabThickness}, {x0 + Tile, y0 + Tile, up}, Surface::Rubble);
+		Add(f, {x0 + 40, y0 + 30, z - SlabThickness}, {x0 + Tile - 60, y0 + Tile - 50, z + 95}, Surface::Rubble);
+		// Under the upper flight, where nobody has to walk.
+		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 300, up}), 55);
+		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 200, z + 95}), 75);
 	}
 
 	/** Furniture and barricades. They stay off the centre lines, which are the walking routes. */
@@ -1168,7 +1211,7 @@ private:
 		}
 	}
 
-	/** The one bridge that survived, high above the top of the wreck. */
+	/** The bridge high above the top of the wreck. The blast took its middle, so it leads nowhere. */
 	void BuildBridge()
 	{
 		const double start = Alder.Origin.x + HalfWidth, end = Birch.Origin.x - HalfWidth;
@@ -1187,6 +1230,10 @@ private:
 		const int storey = static_cast<int>(std::lround(start.z / StoreyHeight));
 		for (int n = 0; n < pieces; ++n)
 		{
+			if (n > 2 && n < pieces - 3)
+			{
+				continue;
+			}
 			const double a = n * piece, b = a + piece;
 			Add(f, {a, -150, -SlabThickness}, {b, 150, 0}, Surface::Concrete);
 			for (const double side : {-1.0, 1.0})
@@ -1198,6 +1245,70 @@ private:
 			}
 			AddNode(f.ToWorld({(a + b) * 0.5, 0, 0}), Region::Bridge, storey);
 		}
+	}
+
+	/** Cedar as it looked from outside before the blast. Nobody gets in, so there is only a shell with lit windows. */
+	void BuildStandingCedar()
+	{
+		Stage = Moment::Before;
+		Frame cedar;
+		cedar.Origin = {CedarX, 0, 0};
+		for (int k = 0; k <= WreckStoreys; ++k)
+		{
+			const double z = k * StoreyHeight;
+			Add(cedar, {-HalfWidth, -HalfWidth, z - SlabThickness}, {HalfWidth, HalfWidth, z}, Surface::Concrete);
+			if (k == WreckStoreys)
+			{
+				break;
+			}
+			Add(cedar, {-400, -400, z}, {400, 400, z + StoreyHeight - SlabThickness}, Surface::DarkConcrete);
+			for (int side = 0; side < 4; ++side)
+			{
+				for (int n = 0; n < Tiles; ++n)
+				{
+					EmitFacade(cedar, static_cast<Side>(side), n, z, Facade::Window, Region::Alder, true);
+					if (!Rng.Chance(0.4))
+					{
+						continue;
+					}
+					const double c = TileCentre(n), at = HalfWidth - 60;
+					const double lo = z + 110, hi = z + 300;
+					const auto pane = Rng.Chance(0.8) ? Surface::WarmLight : Surface::Light;
+					switch (static_cast<Side>(side))
+					{
+					case West: Add(cedar, {-at, c - 90, lo}, {-at + 4, c + 90, hi}, pane); break;
+					case East: Add(cedar, {at - 4, c - 90, lo}, {at, c + 90, hi}, pane); break;
+					case North: Add(cedar, {c - 90, -at, lo}, {c + 90, -at + 4, hi}, pane); break;
+					case South: Add(cedar, {c - 90, at - 4, lo}, {c + 90, at, hi}, pane); break;
+					}
+				}
+			}
+		}
+		Stage = Moment::Always;
+	}
+
+	void SetPlaces()
+	{
+		const auto alder = [this](double i, double j) { return Alder.ToWorld({TileStart(0) + i * Tile, TileStart(0) + j * Tile, PartyStorey * StoreyHeight}); };
+		Places.PartyStart = alder(3.5, 0.5);
+		Places.PartyCentre = alder(4.5, 1.5);
+		Places.Cake = alder(4.5, 2.5) + Vec3{-107, 117, 0};
+		Places.Doorway = alder(4.5, 3.0);
+		Places.PhoneCall = alder(4.85, 3.5);
+		Places.NeighbourLamp = {CedarX - HalfWidth + 40, Alder.Origin.y + TileCentre(1), PartyStorey * StoreyHeight + 130};
+		Places.CedarPivot = {CedarX + HalfWidth, 0, 0};
+		const double top = (BirchStoreys - 1) * StoreyHeight;
+		Places.WakeUp = Birch.ToWorld({TileCentre(4), TileCentre(2), top});
+		Places.Pistol = Birch.ToWorld({TileCentre(4) + 95, TileCentre(3) - 95, top});
+		// A row of blankets and first aid boxes, laid out for people who were told to wait for a helicopter.
+		for (int n = 0; n < 5; ++n)
+		{
+			const double y = TileStart(2) + 45 + n * 62.0;
+			Stage = Moment::After;
+			Add(Birch, {TileCentre(3) - 150, y, top}, {TileCentre(3) - 55, y + 45, top + 3}, n % 2 == 0 ? Surface::Fabric : Surface::White);
+		}
+		Add(Birch, {TileCentre(4) + 70, TileCentre(3) - 125, top}, {TileCentre(4) + 120, TileCentre(3) - 65, top + 38}, Surface::White);
+		Stage = Moment::Always;
 	}
 
 	void BuildStreet()
@@ -1452,11 +1563,13 @@ private:
 		Nodes = std::move(kept);
 	}
 
+	static constexpr double CedarX = 400.0; // where Cedar stood
 	static constexpr int BridgeStorey = 24;
 	static constexpr int BridgeTile = 2;
-	static constexpr int PartyStorey = 7, PartyCorner = 2;
+	static constexpr int PartyStorey = 7, PartyCorner = 1; // faces Cedar
 
 	Frame Alder, Birch, Wreck;
 	Random Rng;
+	Moment Stage = Moment::Always;
 };
 }

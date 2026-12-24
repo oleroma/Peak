@@ -6,6 +6,7 @@
 
 class APeakCharacter;
 class APeakPlayerController;
+class APeakStory;
 
 /** Plain readings on the edge of the view. Everything is sized for a 1080 pixel high screen and scaled. */
 UCLASS()
@@ -24,6 +25,7 @@ private:
 	void DrawLean(const APeakCharacter& Body);
 	void DrawCollapse(const APeakCharacter& Body);
 	void DrawStatus(const APeakPlayerController* Controls);
+	void DrawStory(const APeakStory& Story);
 	void DrawHelp(const APeakPlayerController& Controls);
 
 	float Unit = 1.0f;      // screen pixels per pixel at 1080

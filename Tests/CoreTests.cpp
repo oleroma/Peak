@@ -6,6 +6,7 @@
 #include <string>
 
 #include "CityLayout.h"
+#include "Synth.h"
 #include "PadReports.h"
 #include "Physiology.h"
 #include "Weapons.h"
@@ -532,11 +533,29 @@ static void TestWalkProbe()
 	EXPECT(!index.CanWalk({0, 10, 0}, {500, 10, 0})); // too close to the wall's end to fit
 }
 
+static void TestSynth()
+{
+	const std::vector<Synth::Clip> clips = {Synth::Thud(1), Synth::Shot(1800, 1), Synth::Shot(500, 1), Synth::Step(1), Synth::Groan(1), Synth::Ringing(), Synth::PartyMusic()};
+	for (const Synth::Clip& clip : clips)
+	{
+		int peak = 0;
+		double sum = 0.0;
+		for (const int16_t v : clip)
+		{
+			peak = std::max(peak, std::abs(static_cast<int>(v)));
+			sum += v;
+		}
+		EXPECT(clip.size() > 3000);
+		EXPECT(peak > 5000 && peak <= 32000);
+		EXPECT(std::fabs(sum / static_cast<double>(clip.size())) < 900.0); // no constant offset, which would click
+	}
+}
+
 static void TestCity()
 {
 	const CityLayout city;
 	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
-	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 26000);
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 28000);
 
 	std::set<int> reached[static_cast<int>(Region::Count)];
 	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};
@@ -664,6 +683,31 @@ static void TestCity()
 	}
 	EXPECT(walkableFires == 0);
 
+	// The story: the way down through Birch ends at the fire, and Cedar leads out to the street.
+	const auto near = [&](const Vec3& p) { return city.NearestNode(p); };
+	const auto distance = [&](int node, const Vec3& p) { return Length(city.Nodes[static_cast<size_t>(node)].Position - p); };
+	const int wake = near(city.Places.WakeUp), party = near(city.Places.PartyCentre), call = near(city.Places.PhoneCall);
+	EXPECT(distance(wake, city.Places.WakeUp) < 100);
+	EXPECT(distance(party, city.Places.PartyCentre) < 100);
+	EXPECT(distance(near(city.Places.PartyStart), city.Places.PartyStart) < 100);
+	EXPECT(city.FindPath(party, call).size() < 6 && !city.FindPath(party, call).empty()); // through the door she stands behind
+	EXPECT(distance(wake, city.Places.Pistol) < 600);
+	const std::vector<int> out = city.FindPath(wake, street);
+	EXPECT(!out.empty());
+	bool throughWreck = false, pastFire = false, overBridge = false;
+	for (size_t i = 0; i < out.size(); ++i)
+	{
+		const NavNode& n = city.Nodes[static_cast<size_t>(out[i])];
+		throughWreck |= n.Where == Region::Wreck;
+		overBridge |= n.Where == Region::Bridge;
+		if (i > 0)
+		{
+			const NavNode& last = city.Nodes[static_cast<size_t>(out[i - 1])];
+			pastFire |= last.Where == Region::Birch && n.Where == Region::Birch && last.Storey > CityLayout::BurningStorey && n.Storey <= CityLayout::BurningStorey;
+		}
+	}
+	EXPECT(throughWreck && !pastFire && !overBridge);
+
 	const CityLayout again;
 	EXPECT(again.Blocks.size() == city.Blocks.size() && again.Nodes.size() == city.Nodes.size());
 	for (const Block& b : city.Blocks)
@@ -692,8 +736,8 @@ static void ExportCity(const char* file)
 	for (const Block& b : city.Blocks)
 	{
 		const Frame& x = b.Box;
-		std::snprintf(line, sizeof(line), "%s[%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d]", comma, x.Origin.x, x.Origin.y, x.Origin.z,
-			b.Half.x, b.Half.y, b.Half.z, x.X.x, x.X.y, x.X.z, x.Z.x, x.Z.y, x.Z.z, static_cast<int>(b.Material));
+		std::snprintf(line, sizeof(line), "%s[%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d,%d]", comma, x.Origin.x, x.Origin.y, x.Origin.z,
+			b.Half.x, b.Half.y, b.Half.z, x.X.x, x.X.y, x.X.z, x.Z.x, x.Z.y, x.Z.z, static_cast<int>(b.Material), static_cast<int>(b.When));
 		f << line;
 		comma = ",";
 	}
@@ -729,7 +773,7 @@ int main(int argc, char** argv)
 		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
 		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
 		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
-		{"walk probe", TestWalkProbe}, {"city", TestCity}};
+		{"walk probe", TestWalkProbe}, {"sounds", TestSynth}, {"city", TestCity}};
 	for (const Test& t : tests)
 	{
 		std::printf("%s\n", t.Name);

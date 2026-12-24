@@ -8,6 +8,7 @@
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
 #include "PeakPlayerController.h"
+#include "PeakStory.h"
 
 using namespace PeakCore;
 
@@ -49,6 +50,22 @@ void APeakHud::DrawHUD()
 	FontScale = 1.0f / FMath::Max(SampleHeight, 1.0f);
 
 	const APeakPlayerController* Controls = Cast<APeakPlayerController>(GetOwningPlayerController());
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	const APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	if (Story && Story->Black() > 0.002)
+	{
+		DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, static_cast<float>(Story->Black())), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+	}
+	if (Story && Story->Act() < EPeakAct::Waking)
+	{
+		// A party needs no heart rate on the screen.
+		DrawStory(*Story);
+		if (Controls && Controls->IsHelpVisible() && !Story->IsHeld())
+		{
+			DrawHelp(*Controls);
+		}
+		return;
+	}
 	if (const APeakCharacter* Character = Cast<APeakCharacter>(GetOwningPawn()))
 	{
 		const float Darkness = static_cast<float>(1.0 - Character->Body().GetFunction().Vision);
@@ -60,7 +77,10 @@ void APeakHud::DrawHUD()
 		{
 			DrawLean(*Character);
 			DrawVitals(*Character);
-			DrawWeapon(*Character);
+			if (Character->IsArmed())
+			{
+				DrawWeapon(*Character);
+			}
 		}
 		else
 		{
@@ -68,6 +88,10 @@ void APeakHud::DrawHUD()
 		}
 	}
 	DrawStatus(Controls);
+	if (Story)
+	{
+		DrawStory(*Story);
+	}
 	if (Controls && Controls->IsHelpVisible())
 	{
 		DrawHelp(*Controls);
@@ -93,6 +117,18 @@ void APeakHud::Write(const FString& Line, float X, float Y, float Pixels, const 
 	Item.Scale = FVector2D(Scale, Scale);
 	Item.EnableShadow(FLinearColor(0.0f, 0.0f, 0.0f, 0.6f * Ink.A)); // readable against the sky
 	Canvas->DrawItem(Item);
+}
+
+void APeakHud::DrawStory(const APeakStory& Story)
+{
+	const float Middle = Canvas->ClipX * 0.5f;
+	Write(Story.Subtitle(), Middle, Canvas->ClipY * 0.80f, 24.0f, PeakHudStyle::Ink, 0.5f);
+	const float Left = PeakHudStyle::Margin * Unit;
+	Write(Story.Objective(), Left, Left + 32.0f * Unit, 20.0f, PeakHudStyle::Ink);
+	if (Story.CanSkip())
+	{
+		Write(TEXT("Enter or Share: skip"), Canvas->ClipX - Left, Canvas->ClipY - Left, 14.0f, PeakHudStyle::Faint, 1.0f);
+	}
 }
 
 void APeakHud::DrawVitals(const APeakCharacter& Body)
