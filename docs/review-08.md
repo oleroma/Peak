@@ -40,3 +40,23 @@ Order: M1, M2, M4, M6, then the rest. L7 (left peeks show more) is still open an
 Still wanted from the PC: the held peeks at 10, 17, 24 and 31 degrees, and one close look at 1 to 4 cm past the edge, where the hand may go up to 3 cm into the frame. A hand visibly inside the frame doesn't pass.
 
 L7 (left peeks show more) isn't fixed in this branch; the numbers are the same as at 1c52ad4.
+
+## Retest at 8e7d2a9 (models branch, 23:30 UTC)
+
+22 of 22 test programs pass here. The pictures are from Blender, not the game.
+
+| # | Now |
+|---|---|
+| L7 left peeks | **Fixed.** I get the values of 7c679d8 again (42.9 % at the 8 cm edge and 8 degrees; 20.4 % at 15 cm and 10 degrees). The right side keeps its gain. The small dip at the 30 cm edge was there before and is accepted |
+| L3 stock | **Pass.** It ends beside the scarf with the head tilted to it. It reads as a man who aims |
+| L8 cut-off arm, L9 shoes | **Pass** in ten falls |
+| M4 crouch | **Pass**: one knee down, hips over it. The hit shapes follow |
+| Movement | Unchanged |
+
+New:
+
+| # | Finding | Change | Pass when |
+|---|---|---|---|
+| N1 | **Crouched, the left side now shows clearly more than the right.** Guard straight ahead at 5 m, edge at 15 cm, 17 degrees: left 41.2 %, right 31.0 % (before the new crouch 41.1 and 37.1). Edge at 8 cm, 11 degrees: 54.8 against 40.3. The right gained, the left didn't | At a left corner kneel the other way round, so that the wide leg stays behind the wall | Crouched left within 4 points of right, and neither worse than now |
+| N2 | A black notch in the left cuff (`guard_close`). It is on the player's own sleeve too, in the middle of the picture with the Glock aimed (`00-55/glock_aimed`) | Close the hole in the sleeve | Both pictures again |
+| N3 | Nine of ten fallen guards lie on their back, legs together and nearly straight | More on the side and the front, a bent knee, legs apart | Ten falls: at most five on the back with straight legs. Low priority |

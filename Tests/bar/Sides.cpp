@@ -1,5 +1,6 @@
 // Prints how much of an aiming player a guard sees at a door frame, per degree of lean, left against right. Passes or fails nothing.
 // g++ -std=c++20 -O2 -I Source/Peak/Core -I Tests Tests/bar/Sides.cpp -o sides && ./sides
+// For a crouching player set Posture.Crouch = 1 in the two places of Doorway where the lean is set, in a copy of PeekTests.cpp.
 #define main PeekTestsMain
 #include "PeekTests.cpp"
 #undef main
