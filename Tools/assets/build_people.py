@@ -254,13 +254,24 @@ class Build:
         piece.colour = piece.colour * (1 - low[..., None]) + np.float32(colour) * low[..., None]
         return piece
 
-    def shoes(self, human, folder, triangles, size, tint=1.0, rough=.55):
+    def shoes(self, human, folder, triangles, size, tint=1.0, rough=.55, boot=False):
         folder = self.at("wardrobe") / "shoes" / folder if isinstance(folder, str) else folder
         part = wear.item(human, next(folder.glob("*.mhclo")), next(folder.glob("*.obj")), "shoes")
+        if boot:
+            # The sock becomes the shaft of a boot, as wide as the shoe it comes out of.
+            shaft = smooth((part.points[:, 2] - 7.5) / 2.5)
+            part.points[:, 0] = part.points[:, 0] + (part.points[:, 0] + 2.4) * .16 * shaft
+            part.points[:, 1] = part.points[:, 1] + (part.points[:, 1] - np.sign(part.points[:, 1]) * 10.6) * .22 * shaft
         light = wear.reduce(part, triangles)
         colour = c.load(next(folder.glob("*diff*")), size) * np.float32(tint)
         normal = gentle(c.load(next(folder.glob("*norm*")), size, True), 1.2)
         place, mask = c.raster(light.uvs, corner_triangles(light), points_by_corner(light), (size, size))
+        if boot:
+            sock = smooth((c.luminance(colour) - .16) / .12) * smooth((place[..., 2] - 5) / 1.5)
+            sock = np.maximum(sock, smooth((place[..., 2] - 11) / 1.5))[..., None]
+            leather = self.fabric("Leather026", (size, size), 9 * density(light, size))
+            colour = colour * (1 - sock) + np.float32([.030, .028, .026]) * (.75 + .5 * c.clouds(place, 2.5, 67))[..., None] * sock
+            normal = normal * (1 - sock) + leather[1] * sock
         grey = c.luminance(colour)
         dust = smooth((c.clouds(place, 3, 61) - .5) / .3) * .3 + smooth((3.4 - place[..., 2]) / 3) * .35
         colour = colour * (1 - dust[..., None]) + np.float32([.06, .052, .04]) * dust[..., None]
@@ -303,10 +314,12 @@ class Build:
         return [Material("PlayerSleeves", [(cloth, (0, 0, 2048, 2048))]),
                 Material("PlayerHands", [(gloves, (0, 0, 2048, 1024)), (trousers, (0, 1024, 1024, 1024)), (shoes, (1024, 1024, 1024, 1024))])]
 
-    def trousers(self, human, triangles, colour, size, name="trousers"):
+    def trousers(self, human, triangles, colour, size, name="trousers", tucked=False):
         f = self.at("trousers")
         part = wear.item(human, f / "m_trousers_02.mhclo", f / "m_trousers_02.obj", name)
         part.points = wear.snug(part.points, self.rig.zones())
+        if tucked:
+            into_boots(part)
         light = wear.reduce(part, triangles)
         piece, place, mask = self.dyed(light, f / "M_Trousers_02.png", f / "M_Trousers_02_NRM.png", colour, size, contrast=.5, step=16)
         return self.dirt(piece, place, 38, .55), place, part
@@ -324,8 +337,8 @@ class Build:
         armour, place, _ = self.dyed(vest, f / "Tactical_Vest.png", f / "Tactical_Vest_NRM.png", (.098, .098, .058), 2048, contrast=.45, step=9, worn=.9)
         shirt = (tuck(shirt[0], whole), *shirt[1:])
         cloth = self.cloth(*shirt, (.034, .036, .039), human, 2048)
-        legs, _, trousers = self.trousers(human, 3000, (.036, .037, .040), 2048)
-        boots = self.shoes(human, "shoes04", 1200, 1024, (.9, .85, .78), .62)
+        legs, _, trousers = self.trousers(human, 3000, (.036, .037, .040), 2048, tucked=True)
+        boots = self.shoes(human, "shoes04", 1200, 1024, (.9, .85, .78), .62, boot=True)
         gloves = self.gloves(human, 1100, 768, [(.050, .050, .046), (.104, .101, .077), (.022, .022, .023), (.03, .03, .03)])
         cap, light, fields = hands.balaclava(human, 1300)
         box = HEAD
@@ -343,7 +356,7 @@ class Build:
         crease = .10 * (c.clouds(place * np.float32([1, .45, 1.6]), 2.6, 77) - .5)
         normal = c.pack(c.blend_normals(gentle(normal, 1), c.normal_from(np.where(solid, rib + crease, 0), per_cm)))
         head = Piece(mask_part, np.float32([.030, .031, .032]) * tone[..., None] * (.6 + .4 * shade)[..., None], c.blend_normals(gentle(normal, 1), knit[1], .7), .93, 0, shade, mask=solid)
-        kit = self.gear(human, light, [trousers, whole], 5800)
+        kit = self.gear(human, light, [trousers, whole], boots.part, 7600)
         return [Material("CrewCloth", [(cloth, (0, 0, 1408, 1408)), (gloves, (0, 1408, 1280, 640)), (head, (1408, 0, 640, 1280))]),
                 Material("CrewVest", [(armour, (0, 0, 2048, 2048))]),
                 Material("CrewLegs", [(legs, (0, 0, 2048, 2048))]),
@@ -449,9 +462,9 @@ class Build:
                 Material("GuestWomanClothes", [(dress, (0, 0, 2048, 1536)), (shoes, (0, 1536, 512, 512)), (self.eyes(human), (512, 1536, 512, 512))]),
                 Material("GuestWomanHair", [(self.cards(human, "hair", "ponytail01", 5000, 768, (.060, .036, .022), 1.3), (0, 0, 1024, 768)), (self.cards(human, "eyebrows", "eyebrow001", 300, 256, (.05, .032, .022)), (0, 768, 256, 256))], 1024)]
 
-    def gear(self, human, face, clothes, triangles):
+    def gear(self, human, face, clothes, boots, triangles):
         skull = wear.to_part(face, "face")
-        dense = hard.dress(hard.Surface([skull]), hard.Surface(clothes)).object()
+        dense = hard.dress(hard.Surface([skull]), hard.Surface(clothes), hard.Surface([boots])).object()
         light = dense.copy()
         light.data = dense.data.copy()
         bpy.context.scene.collection.objects.link(light)
@@ -575,6 +588,20 @@ def tuck(shirt, vest):
     chosen = [i for i, f in enumerate(shirt.faces) if not all(near[f]) and max(shirt.points[f, 2]) > 98]
     shirt.faces, shirt.face_uvs = [shirt.faces[i] for i in chosen], [shirt.face_uvs[i] for i in chosen]
     return wear.tidy(shirt)
+
+
+def into_boots(part):
+    """The legs end in the boots, whose rim is 22 cm up, and hang over it a little."""
+    p = part.points
+    side = np.where(p[:, 1] > 0, 1.0, -1.0)
+    way = np.stack([(p[:, 0] + 2.4) / 1.15, p[:, 1] - side * 10.6], 1)
+    r = np.linalg.norm(way, axis=1)
+    folds = .35 * np.sin(4 * np.arctan2(way[:, 1], way[:, 0]) + side) * np.exp(-((p[:, 2] - 25) / 3) ** 2)
+    most = np.interp(p[:, 2], [20.5, 22.5, 24.5, 28, 33, 36], [2.9, 4.4, 5.7, 5.9, 6.4, 99]) + folds
+    way *= (np.minimum(r, most) / np.maximum(r, 1e-6))[:, None]
+    low = p[:, 2] < 36
+    p[low, 0], p[low, 1] = way[low, 0] * 1.15 - 2.4, way[low, 1] + side[low] * 10.6
+    p[:, 2] = np.where(p[:, 2] < 21, 21 - (21 - p[:, 2]) * .35, p[:, 2])
 
 
 # What a person is made of, and what was done to it.
