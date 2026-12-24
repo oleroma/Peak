@@ -106,7 +106,8 @@ void APeakStory::Begin()
 	if (Now != EPeakAct::Party)
 	{
 		Enter(EPeakAct::Silence);
-		Say(TEXT("Mara's birthday. Everyone was there. Then the lights went out."), 6.0);
+		Say(TEXT("Your friend Mara's birthday. At midnight she had something to tell everyone."), 4.0);
+		Say(TEXT("Then the lights went out."), 2.6);
 		return;
 	}
 	Game->City()->SetAfterBlast(false);
@@ -315,9 +316,9 @@ void APeakStory::Enter(EPeakAct Next)
 
 	case EPeakAct::Descent:
 		Pistol->SetVisibility(false);
-		Say(TEXT("Mara's handwriting: They think you're dead. Stay dead."), 6.0);
-		Say(TEXT("There is blood on the floor. It isn't yours."), 5.0);
-		Goal = TEXT("Follow the blood down.");
+		Say(TEXT("A note from Mara: They think you're dead. Stay dead. I'm going back for the proof."), 7.0);
+		Say(TEXT("There is blood on the floor. It isn't yours. It must be hers."), 5.0);
+		Goal = TEXT("Find Mara. Follow the blood down.");
 		Owned |= PeakScript::Bit(WeaponId::Glock17);
 		LastHeld = WeaponId::Glock17;
 		if (APeakCharacter* Player = FindPlayer())

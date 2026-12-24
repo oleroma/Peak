@@ -158,7 +158,7 @@ void APeakFinale::VisitMara(APeakCharacter& Player, double DeltaSeconds)
 		// Her bandage has held until now. From here on her life runs on the same rules as the player's.
 		Mara->Hurt(Zone::LeftLeg, 0.5, PeakEndgame::FirstBleedingMlPerSec, 700.0);
 		Story->Tell(TEXT("Mara: You were supposed to stay dead."), 4.0);
-		Story->Tell(TEXT("Mara: The steel is fake. In all three towers. It's in the present under the cake."), 6.0);
+		Story->Tell(TEXT("Mara: They built all three towers with cheap steel and faked the tests. The proof is in the present under the cake."), 6.0);
 		Story->Tell(TEXT("Mara: Read the last page. Then decide what to do with me."), 5.0);
 		Story->SetGoal(TEXT("Stop Mara's bleeding (treat). Take the proof from under the cake table."));
 	}
