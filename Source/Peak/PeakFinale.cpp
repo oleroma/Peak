@@ -22,7 +22,7 @@ constexpr double Near = 230.0;            // close enough to help her
 constexpr double Reach = 160.0;           // close enough to take something, and not through a wall
 constexpr double Together = 1500.0;       // she counts as with the player
 constexpr double LeftBehind = 3600.0;     // from the middle of Alder: nobody waits this far away
-constexpr double FirstBleedingMlPerSec = 5.0;
+constexpr double FirstBleedingMlPerSec = 13.0;
 constexpr double LaterBleedingMlPerSec = 3.5;
 }
 

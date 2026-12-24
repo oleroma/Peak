@@ -463,19 +463,20 @@ static void TestStoryWound()
 	Physiology alone, helped;
 	for (Physiology* p : {&alone, &helped})
 	{
-		p->StartHurt(Zone::LeftLeg, 0.5, 5.0, 700.0);
+		p->StartHurt(Zone::LeftLeg, 0.5, 13.0, 700.0);
 	}
 	EXPECT(helped.GetFunction().CanStand && !helped.GetFunction().CanSprint);
 	EXPECT(helped.StartTreatment());
-	double lasted = 0.0;
+	double lasted = 0.0, lived = 0.0;
 	for (int i = 0; i < 20 * 60 * 20; ++i)
 	{
 		alone.Update(0.05, 0.3);
 		helped.Update(0.05, 0.3);
 		lasted += alone.Conscious() ? 0.05 : 0.0;
+		lived += alone.Alive() ? 0.05 : 0.0;
 	}
-	std::printf("  untreated she stays conscious for %.0f s\n", lasted);
-	EXPECT(lasted > 120 && lasted < 900);
+	std::printf("  untreated she stays conscious for %.0f s and lives %.0f s\n", lasted, lived);
+	EXPECT(lasted > 120 && lived < 330);
 	EXPECT(!alone.Alive());
 	EXPECT(helped.Conscious());
 }
