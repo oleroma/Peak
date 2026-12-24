@@ -3509,6 +3509,7 @@ private:
 		BuildParkingDeck();
 		BuildLobby();
 		BuildLastStretch();
+		LightThePosts();
 		PlanWay();
 		Rng = before;
 	}
@@ -4927,6 +4928,158 @@ private:
 		Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
 		Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
 		Add(stop, {-60, -76, 226}, {60, -48, 231}, Surface::Light);
+	}
+
+	/** A box on a wall with a lit front, as advertising has it: a headline, a row of houses, small print. It is no white hole. */
+	void AddLightBox(const Frame& wall, double half, double low, double high, Surface glow)
+	{
+		Add(wall, {-half - 4, 0, low - 4}, {half + 4, 7, high + 4}, Surface::Asphalt);
+		Add(wall, {-half, 7, low}, {half, 8, high}, glow);
+		Add(wall, {-half * 0.8, 8, high - 22}, {half * 0.35, 8.6, high - 12}, Surface::DarkConcrete);
+		Add(wall, {-half * 0.8, 8, high - 33}, {half * 0.05, 8.6, high - 28}, Surface::DarkConcrete);
+		for (int n = 0; n < 6; ++n)
+		{
+			const double x = -half + n * half / 3.0;
+			const double tall = 8 + 26 * Luck(wall.ToWorld({x, 8, low}));
+			Add(wall, {x, 8, low}, {x + half / 3.0, 8.6, low + tall}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Fabric);
+		}
+		for (int n = 0; n < 4; ++n)
+		{
+			Add(wall, {half * 0.45, 8, high - 40 - n * 9.0}, {half * (n == 3 ? 0.65 : 0.88), 8.6, high - 37 - n * 9.0}, Surface::DarkConcrete);
+		}
+	}
+
+	/** A cooler or a machine with a glass front, its back at y = 0. What is for sale stands dark before the light. */
+	void AddLitCabinet(const Frame& f, double half, double height, Surface glow)
+	{
+		Add(f, {-half, 0, 0}, {half, 50, height}, Surface::Asphalt);
+		Add(f, {-half + 6, 50, 34}, {half - 6, 51, height - 12}, glow);
+		int shelf = 0;
+		for (double z = 34; z < height - 40; z += 38, ++shelf)
+		{
+			Add(f, {-half + 6, 51, z - 2}, {half - 6, 54, z + 1}, Surface::Steel);
+			for (double x = -half + 12; x < half - 14; x += 11)
+			{
+				const double luck = Luck(f.ToWorld({x, 51, z}));
+				if (luck < 0.45) // much of it fell down when the ground shook
+				{
+					Add(f, {x, 51, z + 1}, {x + 7, 53.5, z + 11 + luck * 14}, luck < 0.15 ? Surface::Fabric : luck < 0.3 ? Surface::DarkConcrete : Surface::Wood);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Indoors too the guards themselves get no light: from where the player comes there is something light behind each post, or just
+	 * beside it. The lamps hang between him and a pale wall, so his front stays dark. Most of it is glowing panes,
+	 * which cost nothing. The lamps are warm ones because those never fail, and because one more cold tube would deal
+	 * out the failures of all the others anew.
+	 */
+	void LightThePosts()
+	{
+		const Surface warm = Surface::WarmLight, cold = Surface::Light;
+		{
+			// The office: the plan of the week behind the first, the machine at the end of the aisle, the files behind the second.
+			const Frame g = FloorOf(Region::Birch, 26);
+			Add(g, {-372, -393, 66}, {-6, -389, 204}, Surface::White);
+			for (int n = 0; n < 9; ++n)
+			{
+				const double x = -350 + n * 37.0;
+				Add(g, {x, -389, 180 - n % 3 * 34.0}, {x + 26, -388.4, 190 - n % 3 * 34.0}, n % 3 == 0 ? Surface::Fabric : Surface::DarkConcrete);
+			}
+			AddCeilingLamp(g, -190, -318, false, warm);
+			AddLitCabinet(OnWall(g, {-1168, -215, 0}, {1, 0, 0}), 55, 190, cold);
+			AddCeilingLamp(g, 175, -1050, false, warm);
+		}
+		{
+			// The hotel: drinks at the end of the corridor, and in the room the lamp over the wardrobe wall.
+			const Frame g = FloorOf(Region::Birch, 24);
+			AddLitCabinet(OnWall(g, {1168, -306, 0}, {-1, 0, 0}), 66, 204, cold);
+			AddCeilingLamp(g, 316, 40, true, warm);
+		}
+		{
+			// The flats: the lamp over the sideboard with the photographs. The one in the middle of the room lights his face.
+			const Frame g = FloorOf(Region::Birch, 22);
+			AddCeilingLamp(g, -330, 318, false, warm);
+		}
+		{
+			// The restaurant: coolers for the cakes and the wine, and the menu on the wall of the stairs.
+			const Frame g = FloorOf(Region::Birch, 20);
+			AddLitCabinet(OnWall(g, {1168, -566, 0}, {-1, 0, 0}), 46, 186, warm);
+			AddLitCabinet(Place(g, {190, -798, 0}), 52, 186, warm);
+			Add(g, {6, -700, 74}, {9, -500, 206}, Surface::White);
+			for (int n = 0; n < 12; ++n)
+			{
+				const double y = n < 6 ? -688 : -592, z = 182 - n % 6 * 18.0;
+				Add(g, {9, y, z}, {9.6, y + 40 + 36 * Luck(g.ToWorld({9, y, z})), z + 4}, n % 6 == 0 ? Surface::Fabric : Surface::DarkConcrete);
+			}
+			AddCeilingLamp(g, 92, -600, true, warm);
+		}
+		{
+			// The ruin: one lamp of the flat behind him still burns.
+			const Frame g = FloorOf(Region::Birch, 15);
+			AddCeilingLamp(g, 712, 230, true, warm);
+		}
+		{
+			// The server room: the gate he stands before is framed with light.
+			const Frame g = FloorOf(Region::Birch, 13);
+			for (const double y : {-207.0, -79.0})
+			{
+				Add(g, {-144, y, 20}, {-140, y + 16, 214}, cold);
+			}
+		}
+		Stage = Moment::After;
+		{
+			// The bar: the jukebox and a poster, bottles along the low wall and in the room, and the cooler that slid away and still runs.
+			const Frame g = FloorOf(Region::Wreck, 10);
+			AddLitCabinet(OnWall(g, {-850, 1168, 0}, {0, -1, 0}), 48, 150, warm);
+			AddLightBox(OnWall(g, {-1040, 1166, 0}, {0, -1, 0}), 50, 60, 170, warm);
+			AddCeilingLamp(g, -1080, 640, true, warm);
+			for (const double y : {-130.0, 200.0, 288.0, 376.0})
+			{
+				AddLitCabinet(OnWall(g, {-1168, y, 0}, g.X), 36, 170, warm);
+			}
+			for (const double y : {5.0, 83.0}) // these stand in the room, screwed to the floor
+			{
+				AddLitCabinet(OnWall(g, {-790, y, 0}, g.X), 38, 196, warm);
+			}
+			AddLitCabinet(Place(g, {66, -346, 0}, 0.75), 98, 186, cold);
+		}
+		{
+			// The shop: coolers along the low wall and across the aisle, and the offers of the week behind the tills.
+			const Frame g = FloorOf(Region::Wreck, 6);
+			for (const double y : {-60.0, -240.0})
+			{
+				AddLitCabinet(OnWall(g, {-1168, y, 0}, g.X), 80, 190, cold);
+			}
+			AddLitCabinet(Place(g, {60, -480, 0}), 110, 190, cold);
+			AddLightBox(OnWall(g, {-1166, 500, 0}, g.X), 82, 34, 198, warm);
+			AddLightBox(OnWall(g, {-820, 1166, 0}, {0, -1, 0}), 75, 50, 190, warm);
+		}
+		Stage = Moment::Always;
+		{
+			// The quiet crossing: somebody left the light on in the room behind him.
+			const Frame g = FloorOf(Region::Alder, 4);
+			AddCeilingLamp(g, -1010, -200, true, warm);
+		}
+		{
+			// The parking deck: the machine for the tickets, the way out on the wall, and the white band round the garage.
+			const Frame g = FloorOf(Region::Alder, 2);
+			AddLitCabinet(OnWall(g, {225, -1055, 0}, {-1, 0, 0}), 40, 180, cold);
+			AddLightBox(OnWall(g, {-150, -1168, 0}, {0, 1, 0}), 65, 60, 190, warm);
+			Add(g, {572, 391.5, 60}, {944, 394, 200}, Surface::White);
+			AddCeilingLamp(g, 850, 352, false, warm);
+		}
+		{
+			// The lobby: the boards with the names of the firms, and what the house wants to sell.
+			const Frame g = FloorOf(Region::Alder, 0);
+			AddLightBox(OnWall(g, {-1166, -245, 0}, {1, 0, 0}), 75, 50, 200, warm);
+			const Frame board = OnWall(g, {-684, -440, 0}, {0, 1, 0}); // it stands free, its back to the doors
+			Add(board, {-46, -10, 0}, {46, 14, 36}, Surface::DarkConcrete);
+			AddLightBox(board, 40, 40, 200, warm);
+			AddLightBox(OnWall(g, {-612, 1171, 0}, {0, -1, 0}), 80, 60, 200, warm);
+			AddLightBox(OnWall(g, {-1166, 1000, 0}, {1, 0, 0}), 75, 40, 190, cold);
+		}
 	}
 
 	/** The story of the way in one table. Spots are local to their floor. */
