@@ -635,6 +635,123 @@ inline GunModel M870()
 }
 }
 
+/** Hands that are made for one gun. Right hands, mirrored for the left; z runs up the grip and x to the muzzle. */
+namespace HandModels
+{
+using namespace Shapes;
+
+/** Adds the pieces of a hand to one mesh, on the side asked for. */
+class HandBuilder
+{
+public:
+	HandBuilder(int slot, bool fine, double side) : Slot(slot), Fine(fine), Side(side) {}
+
+	/** The hand from the wrist to the knuckles: a slab that stands on its edge. */
+	HandBuilder& Palm(const std::vector<Slice>& slices, const Vec3& edge) { return Add(Limb(slices, edge, Fine ? 12 : 7, Fine ? .9 : 0.0, Fine ? .8 : 0.0)); }
+	/** More of the palm, whose lower end is inside the wrist. */
+	HandBuilder& Heel(const std::vector<Slice>& slices) { return Add(Limb(slices, {1, 0, 0}, Fine ? 10 : 6, 0.0, Fine ? .8 : 0.0)); }
+	/** A finger or thumb. Thumbs are nearest to the eye and get more sides. */
+	HandBuilder& Finger(const std::vector<Vec3>& joints, const std::vector<double>& radii, const Vec3& hint = {0, 0, 1}) { return Add(Wire(joints, radii, hint, Fine ? (radii[1] > 1.2 ? 9 : 6) : 5, 0, .8)); }
+	/** The other fingers closed around something 2a deep and 2b wide, the first of them at the given height. */
+	HandBuilder& Around(double a, double b, double top, double drop, int first)
+	{
+		static constexpr double Radii[] = {.92, .95, .9, .8};
+		for (int i = first; i < 4; ++i)
+		{
+			const double r = Radii[i], z = top - 1.9 * i;
+			std::vector<Vec3> joints{{a * .1, b + .9, z + drop * .5}}; // starts inside the hand
+			std::vector<double> thick{r};
+			static const std::vector<double> All{40.0, 0.0, -42.0, -100.0}, Few{35.0, -45.0};
+			const std::vector<double>& angles = Fine ? All : Few;
+			for (size_t k = 0; k < angles.size(); ++k)
+			{
+				// The joints are corners, and the finger slopes down on its way around.
+				const double angle = angles[k] * DegToRad, share = std::min((40.0 - angles[k]) / 152.0, 1.0), bend = k % 2 == 0 ? 1.09 : 1.03;
+				joints.push_back({(a + r) * std::cos(angle) * bend, (b + r) * std::sin(angle) * bend, z + drop * (.5 - share)});
+				thick.push_back(r * (k % 2 == 0 ? 1.05 : .98) * Lerp(1.0, .86, share));
+			}
+			Finger(joints, thick);
+		}
+		return *this;
+	}
+	ShapeMesh Result() const { return Mesh.Result(); }
+
+private:
+	HandBuilder& Add(Solid solid)
+	{
+		if (Side < 0.0)
+		{
+			solid.Mirror();
+		}
+		Mesh.Add(solid, Slot, 80);
+		return *this;
+	}
+
+	ShapeBuilder Mesh;
+	int Slot;
+	bool Fine;
+	double Side;
+};
+
+/** The firing hand high on a pistol, wrist below the slide, thumb forward along the frame. */
+inline constexpr Vec3 PistolWrist{-7.4, 2.7, -6.2};
+inline ShapeMesh PistolGrip(int slot, bool fine, double side)
+{
+	constexpr double A = 2.55, B = 1.45;
+	HandBuilder hand(slot, fine, side);
+	hand.Palm({{PistolWrist, 1.95, 2.5, 2.2}, {{-6.0, 2.6, -4.2}, 1.85, 2.8, 2.3}, {{-4.1, 2.6, -1.9}, 1.7, 3.5, 2.5}, {{-1.9, B + 1.15, -.5}, 1.35, 4.0, 2.7}, {{.3, B + 1.25, .1}, 1.1, 4.0, 2.8}, {{1.9, B + 1.05, .3}, .85, 3.7, 2.7}}, {0, 0, 1});
+	hand.Finger({{A * .1, B + 1.0, 2.95}, {A * .8 + .6, B + 1.5, 3.1}, {A + 1.8, B + 1.0, 3.3}, {A + 2.9, B * .55, 3.35}, {A + 3.1, -.5, 3.35}}, {1.0, .98, .9, .84, .74});
+	hand.Around(A, B, 2.95, -.2, 1);
+	// The heel of the hand closes the back of the grip up to the web under the tang.
+	hand.Heel({{{-7.0, 2.5, -5.7}, 1.9, 1.9, 2.1}, {{-5.4, 1.9, -3.2}, 2.8, 1.8, 2.2}, {{-4.2, 1.1, -.6}, 3.0, 1.6, 2.3}, {{-3.9, .6, 1.3}, 2.6, 1.25, 2.3}, {{-3.9, .3, 2.5}, 1.9, .8, 2.2}});
+	// The thumb goes over the web and along the frame.
+	hand.Finger({{-3.4, 2.0, -3.2}, {-4.5, -.3, .1}, {-3.5, -B - .6, 1.9}, {-1.7, -B - .95, 2.8}, {.1, -B - .95, 3.15}, {1.8, -B - .95, 3.3}, {3.4, -B - .8, 3.35}}, {.5, 1.6, 1.4, 1.14, 1.0, .98, .78});
+	return hand.Result();
+}
+
+/** The firing hand on the slim wrist of a stock, from below: the thumb stays on its own side, so the wood is free under the sights. */
+inline constexpr Vec3 StockWrist{-4.4, 3.8, -6.6};
+inline ShapeMesh StockGrip(int slot, bool fine, double side)
+{
+	constexpr double A = 2.0, B = 1.5;
+	HandBuilder hand(slot, fine, side);
+	hand.Palm({{StockWrist, 1.95, 2.5, 2.2}, {{-3.5, 3.5, -4.7}, 1.8, 2.8, 2.3}, {{-2.4, 3.1, -2.4}, 1.6, 3.3, 2.5}, {{-1.0, B + 1.3, -.5}, 1.3, 3.8, 2.7}, {{.7, B + 1.3, .4}, 1.05, 3.8, 2.8}, {{1.8, B + 1.1, .8}, .85, 3.5, 2.7}}, {-.6, 0, 1});
+	hand.Finger({{A * .1, B + 1.0, 2.95}, {A * .8 + .6, B + 1.5, 3.2}, {A + 1.9, B + 1.1, 3.5}, {A + 3.4, B * .7, 3.7}, {A + 4.4, -.2, 3.7}}, {1.0, .98, .9, .84, .74});
+	hand.Around(A, B, 2.95, -.2, 1);
+	hand.Finger({{-3.4, 3.2, -2.8}, {-3.0, 2.9, -.6}, {-2.1, 2.7, 1.5}, {-.6, 2.55, 3.4}, {.6, 2.5, 4.9}, {1.4, 2.4, 6.0}}, {1.5, 1.6, 1.35, 1.05, 1.0, .78});
+	return hand.Result();
+}
+
+/** The other hand of a pistol: its palm on the free side of the grip, its fingers over those of the firing hand, its thumb below the other. */
+inline constexpr Vec3 PistolSupportWrist{-6.4, -4.4, -6.8};
+inline ShapeMesh PistolSupport(int slot, bool fine, double side)
+{
+	constexpr double A = 3.9, B = 2.9;
+	HandBuilder hand(slot, fine, side);
+	hand.Palm({{{PistolSupportWrist.x, -PistolSupportWrist.y, PistolSupportWrist.z}, 1.95, 2.4, 2.2}, {{-5.1, 4.1, -4.8}, 1.9, 2.7, 2.3}, {{-3.3, 3.8, -3.2}, 1.7, 3.2, 2.5}, {{-1.0, 3.7, -2.1}, 1.35, 3.5, 2.6}, {{1.4, 3.8, -1.4}, 1.1, 3.5, 2.6}, {{3.0, 3.4, -.9}, .85, 3.3, 2.5}}, {0, 0, 1});
+	// Its heel fills what the firing hand leaves free behind the grip.
+	hand.Heel({{{-6.0, 4.1, -6.3}, 1.8, 1.9, 2.1}, {{-4.7, 3.1, -4.0}, 2.2, 1.8, 2.2}, {{-3.5, 2.5, -1.9}, 1.7, 1.6, 2.4}, {{-2.9, 2.7, -.4}, 1.3, 1.3, 2.3}});
+	hand.Around(A, B, 2.5, -1.4, 0);
+	hand.Finger({{-4.2, 3.3, -3.4}, {-3.4, 3.2, -1.0}, {-1.5, 3.2, 1.0}, {1.2, 3.0, 2.3}, {3.6, 2.7, 2.9}, {5.4, 2.4, 3.2}}, {1.7, 1.8, 1.45, 1.05, 1.0, .78});
+	return hand.Result();
+}
+
+/** A left hand with a shell between two fingers and the thumb, which leaves its front free to see. In the shell's frame: x to its crimp, the base at 0. */
+inline constexpr Vec3 ShellWrist{-10.6, -2.4, -7.4};
+inline ShapeMesh ShellHand(int slot, bool fine)
+{
+	HandBuilder hand(slot, fine, 1.0);
+	hand.Palm({{ShellWrist, 2.5, 1.9, 2.2}, {{-8.8, -1.9, -6.5}, 2.7, 1.8, 2.3}, {{-6.4, -.6, -5.4}, 3.4, 1.5, 2.5}, {{-4.2, .5, -4.6}, 3.8, 1.2, 2.6}, {{-2.6, 1.1, -4.1}, 3.6, .95, 2.6}}, {0, 0, 1});
+	// The shell lies in the furrow between the first two fingers, the other two are curled in.
+	hand.Finger({{-4.4, -1.2, -4.6}, {-1.2, -1.3, -2.9}, {.5, -1.15, -1.95}, {1.7, -1.35, -1.25}, {2.6, -1.5, -.7}}, {1.0, .98, .9, .86, .72});
+	hand.Finger({{-4.4, .5, -4.6}, {-.9, .8, -2.9}, {1.0, 1.05, -1.8}, {2.3, 1.45, -1.0}, {3.1, 1.6, -.4}}, {1.02, 1.0, .92, .88, .74});
+	hand.Finger({{-4.4, 2.1, -4.6}, {-1.0, 2.8, -3.4}, {.4, 2.95, -2.1}, {-.2, 2.85, -.7}, {-1.2, 2.7, -.5}}, {.98, .96, .88, .84, .7});
+	hand.Finger({{-4.6, 3.3, -4.6}, {-1.7, 4.4, -3.7}, {-.5, 4.5, -2.5}, {-1.0, 4.3, -1.3}, {-1.9, 4.1, -1.1}}, {.88, .86, .78, .74, .64});
+	hand.Finger({{-7.6, -.8, -6.0}, {-6.2, -2.6, -3.6}, {-4.5, -2.8, -1.3}, {-2.8, -2.1, .4}, {-1.2, -1.1, 1.5}, {-.1, -.5, 1.8}}, {.6, 1.5, 1.2, .98, .95, .72});
+	return hand.Result();
+}
+}
+
 /** All the parts of a gun, and the gun in one piece. The 870's magazine part is the shell that the hand brings. */
 inline WeaponModels::GunModel MakeGunModel(WeaponId id)
 {

@@ -133,6 +133,72 @@ void TestSteps()
 	}
 }
 
+/** Cover that hides the drawn and hit head hides the view: with a gun the eyes of the body are where the player looks from. */
+void TestEyes()
+{
+	double still = 0.0, stepping = 0.0, sideways = 0.0, longest = 0.0, slid = 0.0, bounce = 0.0;
+	double straightest = 180.0;
+	for (const double speed : {0.0, 60.0, 150.0, 330.0})
+	{
+		for (int way = 0; way < (speed > 0.0 ? 8 : 1); ++way)
+		{
+			for (const double crouch : {0.0, 1.0})
+			{
+				for (int k = 0; k < 10; ++k)
+				{
+					Walker w;
+					w.In.Hold = 1;
+					w.In.Aim = k % 2;
+					w.In.Stature = k % 3 - 2.0; // a crowd differs in height, their guns do not
+					w.Pose.Lean.AngleDeg = -32.0 + 16.0 * (k / 2);
+					w.Pose.Lean.Posture.Crouch = crouch;
+					const Vec3 along{std::cos(way * Pi / 4), std::sin(way * Pi / 4), 0};
+					const Vec3 eye = w.Pose.EyePoint();
+					Vec3 last[2];
+					bool planted[2] = {};
+					for (int i = 0; i < 480; ++i)
+					{
+						constexpr double Dt = 1.0 / 120.0;
+						w.Going = i < 360 ? along * speed : Vec3{}; // a stop is a step as well
+						// The stride of Motion.h, which the game always gives.
+						const double now = Length(w.In.Velocity);
+						w.In.StrideCm = (75.0 + .47 * now) * Lerp(1.0, .75, crouch);
+						w.In.StridePhase = std::fmod(w.In.StridePhase + 2.0 * Pi * now * Dt / w.In.StrideCm, 2.0 * Pi);
+						w.Step(Dt);
+						const BodyBones& b = w.Pose.Bones;
+						const Vec3 off = b.Head.Point({8, 0, 165}) - w.Pose.EyePoint();
+						(speed > 0.0 ? stepping : still) = std::max(speed > 0.0 ? stepping : still, std::fabs(off.z));
+						sideways = std::max(sideways, std::fabs(off.y));
+						bounce = std::max(bounce, Length(w.Pose.EyePoint() - eye));
+						for (int side = 0; side < 2; ++side)
+						{
+							if (planted[side] && w.Body.FootPlanted(side))
+							{
+								slid = std::max(slid, Length(w.Body.FootAt(side) - last[side]));
+							}
+							planted[side] = w.Body.FootPlanted(side);
+							last[side] = w.Body.FootAt(side);
+							if (i >= 120 && i < 360)
+							{
+								straightest = std::min(straightest, KneeDeg(b, side));
+								longest = std::max(longest, (Length(b.Leg[side][0] - b.Leg[side][1]) + Length(b.Leg[side][1] - b.Leg[side][2])) / 84.3);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	std::printf("  eyes: %.1f cm off standing, %.1f stepping, %.1f sideways; knees never under %.0f deg, legs %.3f\n", still, stepping, sideways, straightest, longest);
+	EXPECT(still < 2.0);
+	EXPECT(stepping < 4.0);
+	EXPECT(sideways < 1.0);
+	EXPECT(straightest > 8.0);
+	EXPECT(longest < 1.10);
+	EXPECT(slid < .05);
+	EXPECT(bounce < 1e-9); // the steps stay in the body, the view and the aim do not feel them
+}
+
 /** Thirty frames a second or two hundred: the same body in the same place. */
 void TestFrameRates()
 {
@@ -406,6 +472,7 @@ void TestCost()
 int main()
 {
 	TestSteps();
+	TestEyes();
 	TestFrameRates();
 	TestTurning();
 	TestFirstStep();

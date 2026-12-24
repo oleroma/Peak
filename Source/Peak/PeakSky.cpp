@@ -9,6 +9,7 @@
 
 namespace PeakSkyLook
 {
+const FLinearColor FloorColor(0.026f, 0.0235f, 0.021f);
 // Brighter than the buildings in it, so that they stand out as silhouettes, with a little of the fires' brown in the teal.
 const FLinearColor HazeColor(0.010f, 0.030f, 0.028f);
 const FLinearColor FlashColor(0.060f, 0.075f, 0.085f);
@@ -36,6 +37,9 @@ APeakSky::APeakSky()
 	SkyLight->Intensity = Ambient;
 	SkyLight->LightColor = FColor(255, 205, 195); // takes some of the teal back, or every surface has one colour
 	SkyLight->bRealTimeCapture = true;
+	// Whatever faces down gets what floors throw back. Left black, as it comes, ceilings vanish and people lose their chins.
+	SkyLight->bLowerHemisphereIsBlack = true; // the engine means one colour, that of the next line
+	SkyLight->LowerHemisphereColor = PeakSkyLook::FloorColor;
 
 	Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
 	Haze->SetupAttachment(RootComponent);

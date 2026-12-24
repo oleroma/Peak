@@ -361,6 +361,12 @@ private:
 		{
 			Now.Length = in.StrideCm;
 		}
+		// Behind a gun the feet stay under the body: they leave the ground sooner, so that the hips need not sink between
+		// two far feet. Aside and backwards a foot reaches less far than ahead.
+		Level = in.Hold * (1.0 - .8 * crouch) * (1.0 - Now.Sprint);
+		Aside = HipShare * pose.Lean.HipShift() * Level;
+		const double cover = Lerp(TravelAhead, TravelAside, std::max(sideways, Ramp(-forwards, 0, .7)));
+		Now.Duty = Lerp(Now.Duty, std::min(Now.Duty, std::max(cover / Now.Length, .24)), Level * Ramp(flat, 14, 40));
 		if (going && !Going)
 		{
 			// Off with the foot that is already behind, or with the good one's support if one is hurt.
@@ -374,8 +380,11 @@ private:
 			Cycle = Fraction(Cycle + flat / Now.Length * dt);
 			if (in.StrideCm > 0.0)
 			{
-				const double late = in.StridePhase / (2.0 * Pi) - .25 - Cycle;
-				Cycle = Fraction(Cycle + (late - std::round(late)) * (1.0 - std::exp(-12.0 * dt)));
+				// The legs catch up or wait, they never step backwards in time: that would leave a foot far behind.
+				double late = in.StridePhase / (2.0 * Pi) - .25 - Cycle;
+				late -= std::floor(late + .2);
+				const double pace = flat / Now.Length * dt;
+				Cycle = Fraction(Cycle + Clamp(late * (1.0 - std::exp(-12.0 * dt)), -.7 * pace, 1.5 * pace));
 			}
 		}
 
@@ -413,9 +422,9 @@ private:
 			if (going)
 			{
 				const double behind = Dot(in.Position - foot.At, {in.Velocity.x / flat, in.Velocity.y / flat, 0});
-				const bool stretched = (behind > Now.Length * duty * .5 + 24.0 && !Feet[1 - i].Swing) || behind > 68.0;
+				const bool stretched = (behind > Now.Length * duty * .5 + Lerp(24, 14, Level) && !Feet[1 - i].Swing) || behind > Lerp(68, cover * .5 + 12.0, Level);
 				foot.Early = foot.Early && at > duty;
-				if (!foot.Swing && !foot.Early && ((at > duty && at < duty + (1.0 - duty) * .6) || stretched))
+				if (!foot.Swing && (!foot.Early || (stretched && Level > .5)) && ((at > duty && at < duty + (1.0 - duty) * .6) || stretched))
 				{
 					Lift(foot, at > duty ? (at - duty) / (1.0 - duty) : 0.0, 0.0);
 				}
@@ -431,7 +440,7 @@ private:
 				}
 				else
 				{
-					Stand(foot, Clamp(at / duty, 0.0, 1.0), behind, crouch, dt);
+					Stand(foot, Clamp(at / duty, 0.0, 1.0), behind, Dot(in.Position - foot.At, Yawed({1, 0, 0}, foot.Yaw)), crouch, dt);
 				}
 				continue;
 			}
@@ -447,7 +456,7 @@ private:
 				Carry(foot, i, in, foot.Done + dt / foot.Seconds, -1.0, crouch, dt, ground);
 				continue;
 			}
-			Stand(foot, .3, Dot(in.Position - foot.At, Yawed({1, 0, 0}, foot.Yaw)), crouch, dt);
+			Stand(foot, .3, Dot(in.Position - foot.At, Yawed({1, 0, 0}, foot.Yaw)), 0.0, crouch, dt);
 			const double away = std::hypot(place.x - foot.At.x, place.y - foot.At.y), turned = std::fabs(Wrap(in.YawDeg + yaw - foot.Yaw));
 			const Foot& other = Feet[1 - i];
 			double otherYaw = 0.0;
@@ -455,7 +464,7 @@ private:
 			const double otherAway = std::hypot(otherPlace.x - other.At.x, otherPlace.y - other.At.y) + TurnCost(std::fabs(Wrap(in.YawDeg + otherYaw - other.Yaw)));
 			const double error = away + TurnCost(turned);
 			const bool loose = Settling && error > 5.0;
-			if (resting && ((!other.Swing && error >= otherAway - 1e-9 && (error > 17.0 || loose)) || away > 70.0))
+			if (resting && ((!other.Swing && error >= otherAway - 1e-9 && (error > 17.0 || loose)) || away > (Level > .5 && other.Done > .15 ? 26.0 : 70.0)))
 			{
 				Settling = true;
 				Lift(foot, 0.0, Lerp(.40, .24, Ramp(error, 20, 60)));
@@ -496,8 +505,11 @@ private:
 		return side == 1 ? (Hurt(0, in) ? 1.0 - early : 0.0) : .5 - (Hurt(1, in) ? early : 0.0);
 	}
 
+	/** Whoever keeps their head level over a gun lifts the heel of a foot behind them instead of sinking down to it. */
+	double HeelUp(double rear) const { return 58.0 * Ramp(rear, 12, 50) * Level; }
+
 	/** A foot on the ground: rolls from the heel over the ball. Its place does not change. */
-	void Stand(Foot& foot, double share, double behind, double crouch, double dt)
+	void Stand(Foot& foot, double share, double behind, double rear, double crouch, double dt)
 	{
 		foot.Fly = share;
 		const double walk = 1.0 - Now.Run, back = Ramp(-Forwards, .3, 1.0);
@@ -517,6 +529,10 @@ private:
 		{
 			pitch = std::max(pitch, 62.0 * Ramp(behind, 34, 72)); // far behind, only the toes still reach the ground
 		}
+		if (Going)
+		{
+			pitch = std::max(pitch, HeelUp(rear));
+		}
 		foot.Pitch += (pitch - foot.Pitch) * (1.0 - std::exp(-(Going || behind > 34.0 ? 38.0 : 12.0) * dt));
 	}
 
@@ -534,7 +550,8 @@ private:
 			const double duty = DutyOf(side, in), left = (1.0 - share) * (1.0 - duty) * Now.Length;
 			const Vec3 dir{in.Velocity.x / flat, in.Velocity.y / flat, 0};
 			const double narrow = Lerp(Lerp(8.5, 6.0, Now.Run), 4.0, Now.Sprint) + 4.0 * crouch + 3.0 * in.Limp;
-			target = in.Position + dir * (left + Now.Length * Now.Duty * Lerp(Lerp(.46, .36, Now.Run), .29, Now.Sprint)) + Yawed({0, narrow * s, 0}, in.YawDeg + HipYaw.X);
+			const double before = Lerp(Lerp(Lerp(.46, .36, Now.Run), .29, Now.Sprint), .5, Level * (1.0 - std::max(Forwards, 0.0)));
+			target = in.Position + dir * (left + Now.Length * Now.Duty * before) + Yawed({0, narrow * s, 0}, in.YawDeg + HipYaw.X) + Yawed({-6.0 * Level, Aside, 0}, in.YawDeg); // under the hips, which a gun in front pushes back
 			yaw = in.YawDeg + HipYaw.X * 1.15 + 6.0 * s * (1.0 - Now.Sprint);
 		}
 		else
@@ -591,8 +608,10 @@ private:
 		const double way = std::max(Forwards, 0.0), fast = share >= 0.0 ? 1.0 : .3;
 		const double trail = Lerp(Lerp(52, 72, run), 96, sprint) * fast * way * (1.0 - .35 * crouch) + 14.0 * (1.0 - way);
 		const double land = share >= 0.0 ? Lerp(Lerp(-19, -7, run), 3, sprint) * way * (1.0 - Ramp(-Slope, .1, .3)) * (1.0 - crouch) + 24.0 * Ramp(-Slope, .15, .5) * way + 22.0 * Ramp(-Forwards, .3, 1.0) : 0.0;
-		const double pitch = t < .28 ? Lerp(foot.FromPitch, std::max(trail, foot.FromPitch), Smooth(t / .28)) : Lerp(std::max(trail, foot.FromPitch), land, Smooth((t - .28) / Lerp(.5, .62, run)));
-		foot.Pitch = pitch * (Hurt(side, in) ? 1.0 - .5 * in.Limp : 1.0);
+		const double on = share >= 0.0 ? std::max(land, HeelUp(Dot(in.Position - target, Yawed({1, 0, 0}, yaw)) + (1.0 - share) * (1.0 - DutyOf(side, in)) * Now.Length * Forwards)) : land;
+		const double pitch = t < .28 ? Lerp(foot.FromPitch, std::max(trail, foot.FromPitch), Smooth(t / .28)) : Lerp(std::max(trail, foot.FromPitch), on, Smooth((t - .28) / Lerp(.5, .62, run)));
+		const double held = pitch * (Hurt(side, in) ? 1.0 - .5 * in.Limp : 1.0);
+		foot.Pitch = share >= 0.0 ? held : foot.Pitch + (held - foot.Pitch) * (1.0 - std::exp(-25.0 * dt)); // a stride that ends halfway
 		if (t >= 1.0)
 		{
 			foot.At = target;
@@ -649,6 +668,8 @@ private:
 	{
 		const double crouch = pose.Lean.Posture.Crouch, sit = pose.Lean.Posture.Down, up = 1.0 - sit;
 		const double go = Moving.X * up, run = Now.Run * go, sprint = Now.Sprint * go, lean = pose.Lean.AngleDeg, hold = in.Hold;
+		// All guns are drawn at one height, so whoever holds one brings their eyes to it, tall or short.
+		const double stature = in.Stature * (1.0 - hold);
 		const double turn = 2.0 * Pi, right = std::cos(turn * (Cycle + .02)); // 1 with the right leg in front, -1 with the left
 		const double stand = std::cos(turn * (Cycle - Now.Duty * .5));        // 1 over the right foot, -1 over the left
 		const double twice = std::cos(2.0 * turn * (Cycle - Now.Duty * .5));   // 1 over either foot
@@ -665,7 +686,7 @@ private:
 		Tilt chest, hips, head;
 		const double steady = 1.0 - .75 * std::max(ready, in.Aim);
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
-			+ 7.0 * limp + 9.0 * sit - .32 * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X;
+			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X;
 		chest.Roll = lean + (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 3.5 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
 		chest.Yaw = 13.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) + ChestYaw.X;
 		const double turned = Clamp(Wrap((Feet[0].Yaw + Feet[1].Yaw) * .5 + (std::fabs(Wrap(Feet[0].Yaw - Feet[1].Yaw)) > 180 ? 180.0 : 0.0) - in.YawDeg - Lerp(1, 11, hold)), -50.0, 50.0);
@@ -673,15 +694,16 @@ private:
 		hips.Roll = .28 * lean - (Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
 		chest.Yaw += (hips.Yaw - 7.0 * ready) * .22;
-		head.Bow = -.85 * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
+		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
 		head.Roll = lean * .94 + 7.0 * in.Aim + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
 
-		// Where the head goes: with the aim, and a little with every step.
+		// Where the head goes: with the aim, and a little with every step. Over a gun it stays level, because the player
+		// looks from there: what hides these eyes from others has to hide the others from the player.
 		const double low = RootZ.X - in.Position.z;
-		const double wave = (1.5 * (1.0 - Now.Run) - 3.4 * Now.Run - .6 * Now.Sprint) * go * twice * (1.0 - .4 * crouch);
-		const double sag = Lerp(1.0, 2.8, hold) * up * (1.0 - crouch) + (1.2 + 2.2 * Now.Run + 1.8 * Now.Sprint) * go * (1.0 - .5 * crouch) + 2.4 * limp * up;
-		double height = low + wave - sag - 3.6 * onBad + .25 * breath * deep * up + (Dip.X < 0.0 ? Dip.X : Dip.X * .3) * up + in.Stature * (1.0 - .5 * crouch) * up;
+		const double wave = (1.5 * (1.0 - Now.Run) - 3.4 * Now.Run - .6 * Now.Sprint) * go * twice * (1.0 - .4 * crouch) * (1.0 - .85 * ready);
+		const double sag = (Lerp(1.0, 2.8, sprint) * up * (1.0 - crouch) + (1.2 + 2.2 * Now.Run + 1.8 * Now.Sprint) * go * (1.0 - .5 * crouch)) * (1.0 - ready) + 2.4 * limp * up;
+		double height = low + wave - sag - 3.6 * onBad + .25 * breath * deep * up + (Dip.X < 0.0 ? Dip.X : Dip.X * .3) * up + stature * (1.0 - .5 * crouch) * up;
 		height -= (Buckle[0].X + Buckle[1].X) * 5.0 * up;
 		const Vec3 eye = pose.AimPoint({0, 0, 165});
 		Vec3 centre = eye + Vec3{3.0 * in.Aim + 2.5 * ahead * up + 2.0 * sprint, (.9 * go * stand + .7 * idle * shift) * steady + 2.0 * onBad * bad, height};
@@ -691,16 +713,20 @@ private:
 		b.Pelvis = FrameOf(hips);
 		const Vec3 neck{-1.5, 0, 150}, waist{-1.5, 0, 106};
 		const double sway = (1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad);
+		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
+		const Vec3 nod = (Vec3{8, 0, 0} - b.Head.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
+		const Vec3 kept = nod * std::min(1.0, 4.0 / std::max(Length(nod), 1e-9));
+		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
-			Pin(b.Head, {0, 0, 165}, centre);
-			Pin(b.Chest, neck, b.Head.Point(neck));
-			Pin(b.Pelvis, waist, b.Chest.Point(waist) + Vec3{0, sway, 0});
+			Pin(b.Head, {0, 0, 165}, centre + nod);
+			Pin(b.Chest, neck, b.Head.Point(neck) - kept);
+			Pin(b.Pelvis, waist, b.Chest.Point(waist) + Vec3{0, sway, 0} - b.Chest.Z * slide);
 		};
 		hang();
 
 		// Feet into the body frame, and the body down to where both of its legs still reach.
-		const double leg = 42.1 + in.Stature * .5, calf = 42.2 + in.Stature * .5;
+		const double leg = 42.1 + stature * .5, calf = 42.2 + stature * .5;
 		Sole soles[2];
 		double drop = 0.0;
 		for (int i = 0; i < 2; ++i)
@@ -725,6 +751,22 @@ private:
 			}
 			const Vec3 hip = b.Pelvis.Point({0, 9.0 * s, 92});
 			Vec3 gap = soles[i].Ankle - hip;
+			const double full = (leg + calf) * (foot.Swing ? 1.03 : Lerp(.985, 1.0, ready * go));
+			const double weight = foot.Swing ? std::max(Smooth(foot.Done * 2.0 - 1.0), 1.0 - Smooth(foot.Done * Lerp(3.0, 5.0, Level))) : 1.0;
+			if (ready > 0.0 && sit <= 0.0)
+			{
+				// Starting, stopping and turning round leave a foot far off. What the waist cannot give then, the heel does.
+				const double most = std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 400.0));
+				const double lack = std::max(-gap.z - most - WaistGives, 0.0) * weight * ready, base = std::max(foot.Pitch, 0.0) * DegToRad;
+				if (lack > 0.0 && base < 1.0)
+				{
+					// The ankle turns over the toes on a radius of 17 cm, and lies 28 degrees up on it with a flat sole.
+					const double high = 17.0 * std::sin(base + .49), room = 16.95 - high;
+					const double raised = std::asin((high + room * (1.0 - std::exp(-1.3 * lack / room))) / 17.0) - .49 - base;
+					soles[i] = SoleAt(at, normal, foot.Yaw - in.YawDeg, foot.Pitch + raised * RadToDeg);
+					gap = soles[i].Ankle - hip;
+				}
+			}
 			if (foot.Swing && sit <= 0.0)
 			{
 				// In the air a foot only goes as far as the leg does.
@@ -739,13 +781,17 @@ private:
 					gap += back;
 				}
 			}
-			const double reach = (leg + calf) * (foot.Swing ? 1.03 : .985), away = std::hypot(gap.x, gap.y);
-			const double most = std::sqrt(std::max(reach * reach - away * away, 400.0));
-			const double weight = foot.Swing ? std::max(Smooth(foot.Done * 2.0 - 1.0), 1.0 - Smooth(foot.Done * 3.0)) : 1.0;
+			const double most = std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 400.0));
 			drop = std::max(drop, (-gap.z - most) * weight);
 		}
 		Drop.Step(std::min(drop, 12.0), 34.0, dt);
-		centre.z -= Drop.X * up;
+		// The waist gives way before the head does: the hips sink between two steps and the eyes stay where they look from.
+		// Standing they are a little lower too, so that the knees are never locked.
+		constexpr double Loin = 10.0, Soft = 2.0;
+		const double sink = Drop.X + 2.0 * ready * (1.0 - crouch), near = std::max(Soft - std::fabs(sink - Loin), 0.0);
+		const double give = (std::min(sink, Loin) - near * near / (4.0 * Soft)) * ready;
+		centre.z -= (sink - give) * up;
+		slide = give * up / std::max(b.Chest.Z.z, .5);
 		hang();
 
 		for (int i = 0; i < 2; ++i)
@@ -951,7 +997,9 @@ private:
 		{
 			NextLook = (NextLook + 1) % Joints;
 			Point& p = Heavy[NextLook];
+			const double was = p.Under.Z;
 			p.Under = ground(p.At.x, p.At.y, std::min(p.At.z, in.Position.z + 60.0));
+			p.Under.Z = Falling > .3 ? std::min(p.Under.Z, was + (NextLook <= HipR ? 8.0 : 1e9)) : p.Under.Z; // the edge of a stair lifts who rolls onto it, it does not throw them
 		}
 		if (Falling <= 0.0)
 		{
@@ -1318,6 +1366,10 @@ private:
 
 	bool Started = false, Going = false, Settling = false, Airborne = false, Fallen = false, Asleep = false, Known = false;
 	double Time = 0.0, Cycle = 0.0, Breath = 0.0, Tired = 0.0, Forwards = 1.0, Slope = 0.0, FallSpeed = 0.0;
+	double Level = 0.0;  // 1 upright with a gun, the head kept level
+	double Aside = 0.0;  // cm that the feet go to the side with the hips of somebody who leans
+	static constexpr double TravelAhead = 66.0, TravelAside = 50.0; // cm that a foot stays behind while the body goes on
+	static constexpr double HipShare = .9, WaistGives = 3.0;
 	Stride Now{95, .67, 0, 0};
 	Vec3 Last, Speed, Pull;
 	Foot Feet[2];
