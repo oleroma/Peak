@@ -7,7 +7,7 @@
 
 namespace PeakCore
 {
-/** Asset is null for a gun that has no real model and stays generated. */
+/** Asset is null for a gun that stays generated. */
 struct WeaponRig
 {
 	const char* Asset;
@@ -20,7 +20,7 @@ inline const WeaponRig& GetWeaponRig(WeaponId id)
 		{"Weapons/M4A1", {"", "Bolt", "Magazine", nullptr, nullptr}},
 		{"Weapons/AKM", {"", "Bolt", "Magazine", nullptr, nullptr}},
 		{"Weapons/MP5A3", {"", "Bolt", "Magazine", nullptr, nullptr}},
-		{nullptr, {}}, // the generated one looks more like a Glock than anything that may be used
+		{"Weapons/Glock17", {"", "Bolt", "Magazine", nullptr, "Trigger"}}, // the generated shape, see build_glock.py
 		{"Weapons/M870", {"", nullptr, nullptr, "Pump", nullptr}}};
 	return Rigs[static_cast<int>(id)];
 }
