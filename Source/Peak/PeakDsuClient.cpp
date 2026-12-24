@@ -77,6 +77,24 @@ void FPeakDsuClient::Push(const MotionSample& Sample)
 	Samples.Add(Sample);
 }
 
+void FPeakDsuClient::DrainPad(TArray<PadState>& Out)
+{
+	Out.Reset();
+	FScopeLock Guard(&Lock);
+	Swap(Out, Pads);
+}
+
+void FPeakDsuClient::PushPad(const PadState& State)
+{
+	constexpr int32 MaxQueued = 2048;
+	FScopeLock Guard(&Lock);
+	if (Pads.Num() >= MaxQueued)
+	{
+		Pads.RemoveAt(0, MaxQueued / 4);
+	}
+	Pads.Add(State);
+}
+
 uint32 FPeakDsuClient::Run()
 {
 	const TSharedRef<FInternetAddr> Server = Sockets->CreateInternetAddr();
@@ -94,6 +112,7 @@ uint32 FPeakDsuClient::Run()
 	};
 
 	DsuMotion Motion;
+	PadState LastPad;
 	uint8 Buffer[1024];
 	double NextRequest = 0.0;
 	while (!bStopping)
@@ -134,10 +153,20 @@ uint32 FPeakDsuClient::Run()
 		LastReply = Arrived;
 		DsuPacket Packet;
 		MotionSample Sample;
-		if (ParseDsuData(Buffer, Size, Packet) && Motion.Feed(Packet, Arrived, Sample))
+		if (!ParseDsuData(Buffer, Size, Packet))
+		{
+			continue;
+		}
+		const bool bAnew = !IsStreaming(); // the game let go of everything when the stream stopped
+		if (Motion.Feed(Packet, Arrived, Sample))
 		{
 			Push(Sample);
 			LastMotion = Arrived;
+		}
+		if (Motion.Follows(Packet) && (bAnew || !SamePadInput(Packet.Pad, LastPad)))
+		{
+			LastPad = Packet.Pad;
+			PushPad(LastPad);
 		}
 	}
 	return 0;

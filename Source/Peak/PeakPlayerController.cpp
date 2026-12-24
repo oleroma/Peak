@@ -70,7 +70,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	UpdateGyroSource();
 	ReadMouseAndKeyboard(Input);
 	ReadSonyPad(Input, DeltaTime);
-	if (!bPadConnected)
+	if (!HasSonyLayout())
 	{
 		// Tools that emulate an Xbox pad for a Sony pad would otherwise deliver every input twice.
 		ReadOtherPad(Input, DeltaTime);
@@ -162,14 +162,41 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 	Input.WeaponStep -= WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0;
 }
 
-void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds)
+void APeakPlayerController::CollectPadSamples()
 {
-	PadPressed = 0;
+	PadSamples.Reset();
 	if (PadReader)
 	{
 		PadReader->Drain(PadSamples);
 	}
-	if (!bPadConnected)
+	PhonePads.Reset();
+	if (PhoneClient)
+	{
+		PhoneClient->DrainPad(PhonePads);
+	}
+	const bool bWasPhonePad = bPhonePad;
+	// The first touch hands the controls to the phone, until it stops sending. A virtual pad that the same
+	// phone feeds would otherwise repeat every press. A phone that only sends motion never takes over.
+	bPhonePad = GyroSource == EPeakGyroSource::Phone && (bPhonePad || PhonePads.ContainsByPredicate(IsPadTouched));
+	if (bPhonePad != bWasPhonePad)
+	{
+		Pad = PadState(); // nothing stays pressed on the pad that was left
+	}
+	if (bPhonePad)
+	{
+		PadSamples.Reset();
+		for (const PadState& State : PhonePads)
+		{
+			PadSamples.Add({State, 0.0});
+		}
+	}
+}
+
+void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds)
+{
+	PadPressed = 0;
+	CollectPadSamples();
+	if (!HasSonyLayout())
 	{
 		Pad = PadState(); // nothing may stay pressed
 		return;
@@ -239,7 +266,7 @@ void APeakPlayerController::ReadGyroKeys()
 	}
 	const auto Edge = [this](const FKey& Key, uint32 Button) { return WasInputKeyJustPressed(Key) ? Button : 0u; };
 	uint32 Edges = Edge(EKeys::T, PadOptions) | Edge(EKeys::G, PadTouch);
-	if (!bPadConnected)
+	if (!HasSonyLayout())
 	{
 		// Same places as on a Sony pad. There is no touchpad: the settings menu turns the gyro on and off.
 		Edges |= Edge(EKeys::Gamepad_Special_Right, PadOptions)
@@ -260,7 +287,7 @@ void APeakPlayerController::ReadPhone(FPeakFrameInput& Input)
 	{
 		return;
 	}
-	const bool bClutch = bPadConnected ? (Pad.Buttons & PadL1) != 0 : IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
+	const bool bClutch = HasSonyLayout() ? (Pad.Buttons & PadL1) != 0 : IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
 	for (const MotionSample& Motion : PhoneSamples)
 	{
 		FeedGyro(Input, Motion, bClutch);

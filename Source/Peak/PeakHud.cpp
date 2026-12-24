@@ -248,6 +248,7 @@ void APeakHud::DrawStatus(const APeakPlayerController* Controls)
 	if (Controls && (bPhone || Controls->IsPadConnected()))
 	{
 		const FString Source = !bPhone ? Controls->GetPadName()
+			: Controls->IsPhonePad() ? FString(TEXT("Phone: motion and buttons"))
 			: Controls->IsPadConnected() ? Controls->GetPadName() + TEXT(", motion from phone (DSU)") : FString(TEXT("Motion from phone (DSU)"));
 		const FString Gyro = Controls->IsGyroOn()
 			? FString::Printf(TEXT("gyro %.2fx, %s lean"), Controls->GetGyroSensitivity(),
