@@ -1,0 +1,122 @@
+// How much of a person somebody sees: the share of the outline that is not behind anything, arms included.
+// It is measured on the same capsules that bullets hit, so whatever can be seen can be shot and the other way round.
+#pragma once
+
+#include <algorithm>
+#include <vector>
+
+#include "Anatomy.h"
+
+namespace PeakCore
+{
+/** One stretch of the outline at one height, from its left end to its right end as the watcher sees it. */
+struct OutlinePiece
+{
+	Vec3 Left, Right;
+	double Width = 0.0;
+};
+
+/** Cuts the outline into level strips. The eye is in the body frame. */
+inline std::vector<OutlinePiece> Outline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye)
+{
+	constexpr int Strips = 24;
+	const Vec3 towards = Normalized({eye.x, eye.y, 0}, {1, 0, 0}), across{-towards.y, towards.x, 0};
+	double low = 1e9, high = -1e9;
+	for (const auto& part : zones)
+	{
+		low = std::min({low, part.A.z - part.Radius, part.B.z - part.Radius});
+		high = std::max({high, part.A.z + part.Radius, part.B.z + part.Radius});
+	}
+	struct Span { double From, To, DepthFrom, DepthTo; };
+	std::vector<OutlinePiece> pieces;
+	std::vector<Span> spans;
+	for (int strip = 0; strip < Strips; ++strip)
+	{
+		const double z = Lerp(low, high, (strip + .5) / Strips);
+		spans.clear();
+		for (const auto& part : zones)
+		{
+			// The capsule seen flat: a few balls along it are close enough, and never miss a level one.
+			constexpr int Balls = 7;
+			Span span{1e9, -1e9, 0, 0};
+			for (int i = 0; i < Balls; ++i)
+			{
+				const Vec3 at = part.A + (part.B - part.A) * (i / (Balls - 1.0));
+				const double up = z - at.z, half = part.Radius * part.Radius - up * up;
+				if (half <= 0.0)
+				{
+					continue;
+				}
+				const double side = Dot(at, across), wide = std::sqrt(half), depth = Dot(at, towards);
+				if (side - wide < span.From) { span.From = side - wide; span.DepthFrom = depth; }
+				if (side + wide > span.To) { span.To = side + wide; span.DepthTo = depth; }
+			}
+			if (span.To > span.From)
+			{
+				spans.push_back(span);
+			}
+		}
+		std::sort(spans.begin(), spans.end(), [](const Span& a, const Span& b) { return a.From < b.From; });
+		for (size_t i = 0; i < spans.size();)
+		{
+			Span whole = spans[i];
+			for (++i; i < spans.size() && spans[i].From <= whole.To; ++i)
+			{
+				if (spans[i].To > whole.To)
+				{
+					whole.To = spans[i].To;
+					whole.DepthTo = spans[i].DepthTo;
+				}
+			}
+			const auto point = [&](double side, double depth) { return across * side + towards * depth + Vec3{0, 0, z}; };
+			pieces.push_back({point(whole.From, whole.DepthFrom), point(whole.To, whole.DepthTo), whole.To - whole.From});
+		}
+	}
+	return pieces;
+}
+
+/**
+ * 0 hidden, 1 all of it. Sees(point) tells whether the watcher's line to a point of the body is free. Where an edge cuts
+ * a strip, the cut is searched for, so the share grows with every degree of a lean instead of from point to point.
+ */
+template <typename SeesFunction>
+double ExposedOutline(const std::vector<BodyCapsule<Zone>>& zones, const Vec3& eye, SeesFunction&& sees)
+{
+	double all = 0.0, shown = 0.0;
+	for (const OutlinePiece& piece : Outline(zones, eye))
+	{
+		const auto at = [&](double t) { return piece.Left * (1.0 - t) + piece.Right * t; };
+		// How much is free between a point that shows and one that does not.
+		const auto cut = [&](double seen, double hidden)
+		{
+			const double from = seen;
+			for (int step = 0; step < 4; ++step)
+			{
+				const double middle = (seen + hidden) * .5;
+				(sees(at(middle)) ? seen : hidden) = middle;
+			}
+			return std::fabs((seen + hidden) * .5 - from);
+		};
+		all += piece.Width;
+		const bool left = sees(at(0.0)), right = sees(at(1.0));
+		if (left != right)
+		{
+			shown += piece.Width * cut(left ? 0.0 : 1.0, left ? 1.0 : 0.0);
+		}
+		else if (piece.Width < 14.0)
+		{
+			shown += left ? piece.Width : 0.0;
+		}
+		else if (sees(at(.5)) == left)
+		{
+			shown += left ? piece.Width : 0.0;
+		}
+		else
+		{
+			// A post in front of the middle, or a gap that shows only the middle.
+			shown += piece.Width * (left ? cut(0.0, .5) + cut(1.0, .5) : cut(.5, 0.0) + cut(.5, 1.0));
+		}
+	}
+	return all > 0.0 ? shown / all : 0.0;
+}
+}

@@ -1,0 +1,433 @@
+// Corners made of boxes: finding the edge, resting the gun, bringing the head round.
+#include <vector>
+
+#include "Anatomy.h"
+#include "Check.h"
+#include "Peek.h"
+
+using namespace PeakCore;
+
+namespace
+{
+struct Block { Vec3 Low, High; };
+
+/** The free distance to the nearest box, as the game's line trace gives it. */
+struct World
+{
+	std::vector<Block> Blocks;
+	double operator()(const Vec3& from, const Vec3& dir, double length) const
+	{
+		double nearest = length;
+		for (const Block& b : Blocks)
+		{
+			double enter = 0.0, leave = length;
+			const double o[] = {from.x, from.y, from.z}, d[] = {dir.x, dir.y, dir.z};
+			const double lo[] = {b.Low.x, b.Low.y, b.Low.z}, hi[] = {b.High.x, b.High.y, b.High.z};
+			for (int i = 0; i < 3; ++i)
+			{
+				if (std::fabs(d[i]) < 1e-12)
+				{
+					if (o[i] < lo[i] || o[i] > hi[i]) { leave = -1.0; }
+					continue;
+				}
+				const double t0 = (lo[i] - o[i]) / d[i], t1 = (hi[i] - o[i]) / d[i];
+				enter = std::max(enter, std::min(t0, t1));
+				leave = std::min(leave, std::max(t0, t1));
+			}
+			if (enter <= leave) { nearest = std::min(nearest, enter); }
+		}
+		return nearest;
+	}
+};
+
+/** A wall 45 cm ahead whose edge is at y, open to the right (side 1) or left (-1). */
+World Wall(double y, int side)
+{
+	return side > 0 ? World{{{{45, -500, 0}, {65, y, 300}}}} : World{{{{45, y, 0}, {65, 500, 300}}}};
+}
+
+void Settle(CornerPeek& peek, const PeekInput& in, const World& world, double seconds = 1.0)
+{
+	for (double t = 0.0; t < seconds; t += 0.01) { peek.Update(in, 0.01, world); }
+}
+
+double EyeY(const CornerPeek& peek, const PeekInput& in) { return LeanPose{in.LeanDeg, in.Posture, peek.HipsCm()}.Eye().y; }
+
+void FindsEdges()
+{
+	for (const int side : {-1, 1})
+	{
+		for (const double y : {-30.0, -3.0, 0.0, 7.7, 21.0, 40.0})
+		{
+			const CornerEdge edge = FindCorner(PeekInput{}, 0, Wall(y * side, side));
+			EXPECT(edge.Side == side);
+			EXPECT_NEAR(edge.Y, y * side, 0.3);
+			EXPECT_NEAR(edge.Depth, 37.0, 0.01);
+		}
+	}
+	EXPECT(FindCorner(PeekInput{}, 0, World{}).Side == 0);
+	EXPECT(FindCorner(PeekInput{}, 0, World{{{{45, -500, 0}, {65, 500, 300}}}}).Side == 0); // a plain wall
+	EXPECT(FindCorner(PeekInput{}, 0, World{{{{100, -500, 0}, {120, 10, 300}}}}).Side == 0); // out of the gun's reach
+	// A wall close beside the body is no edge.
+	EXPECT(FindCorner(PeekInput{}, 0, World{{{{-200, 35, 0}, {300, 60, 300}}}}).Side == 0);
+	// A post: the lean says which side is meant.
+	const World post{{{{45, -20, 0}, {65, 20, 300}}}};
+	PeekInput in;
+	in.LeanDeg = 10;
+	EXPECT(FindCorner(in, 0, post).Side == 1);
+	in.LeanDeg = -10;
+	EXPECT(FindCorner(in, 0, post).Side == -1);
+	// Looking down a stairwell or up at a gallery works the same.
+	in = {};
+	in.AimPitchDeg = -25;
+	EXPECT_NEAR(FindCorner(in, 0, Wall(20, 1)).Y, 20.0, 0.3);
+}
+
+void GunGoesFirst()
+{
+	for (const int side : {-1, 1})
+	{
+		const World world = Wall(30.0 * side, side);
+		const double line = 34.0 * side;
+		CornerPeek peek;
+		PeekInput in;
+		in.LeanDeg = 10.0 * side;
+		Settle(peek, in, world);
+		EXPECT(peek.Side() == side);
+		const double eye = EyeY(peek, in);
+		EXPECT(eye * side < 30.0); // the head is behind the wall
+		EXPECT_NEAR(eye + peek.GunSlide(eye), line, 0.3); // the gun is not
+		EXPECT(peek.Blind() > 0.5);
+		// From the hip it is held to the right of the eye. That must not put it into the wall on either side.
+		for (const double hip : {-13.0, 13.0}) { EXPECT((eye + hip + peek.GunSlide(eye + hip)) * side > 33.5); }
+		EXPECT(peek.ExtraSpreadDeg() > 0.5);
+		EXPECT(peek.SwayScale() > 1.0);
+
+		// Leaning on brings the eye to the gun, which stays where it is.
+		in.Aiming = true;
+		for (double lean = 10.0; lean <= peek.SightLeanDeg(in.Posture) * side; lean += 0.25)
+		{
+			in.LeanDeg = lean * side;
+			peek.Update(in, 0.01, world);
+			const double at = EyeY(peek, in);
+			EXPECT_NEAR(at + peek.GunSlide(at), line, 1.5);
+		}
+		in.LeanDeg = peek.SightLeanDeg(in.Posture);
+		Settle(peek, in, world);
+		EXPECT_NEAR(EyeY(peek, in), line, 0.3);
+		EXPECT_NEAR(peek.Blind(), 0.0, 1e-9);
+		EXPECT(peek.Rested() > 0.99);
+		EXPECT(peek.SwayScale() < 0.35);
+		EXPECT(peek.KickScale() < 0.65);
+	}
+}
+
+/** From cover to full view the eye only ever moves the way the player leans, without steps. */
+void OneContinuousAxis()
+{
+	for (const double y : {-6.0, 5.0, 18.0, 30.0})
+	{
+		const World world = Wall(y, 1);
+		PeekInput in;
+		in.Aiming = true;
+		in.LeanDeg = -10.0;
+		CornerPeek peek;
+		Settle(peek, in, world);
+		int side0 = peek.Side();
+		double eye = EyeY(peek, in), gun = eye + peek.GunSlide(eye), most = 0.0, mostGun = 0.0;
+		for (; in.LeanDeg < 32.0; in.LeanDeg += 0.1)
+		{
+			for (int i = 0; i < 30; ++i) { peek.Update(in, 0.01, world); } // the settled state for every angle
+			const double now = EyeY(peek, in), nowGun = now + peek.GunSlide(now);
+			EXPECT(now >= eye - 1e-6);
+			most = std::max(most, now - eye);
+			if (peek.Side() == side0) { mostGun = std::max(mostGun, std::fabs(nowGun - gun)); } // but for going to the edge and letting go
+			side0 = peek.Side();
+			eye = now;
+			gun = nowGun;
+		}
+		EXPECT(most < 0.6);
+		EXPECT(mostGun < 1.6);
+	}
+	// All the way out nothing holds the body back.
+	CornerPeek peek;
+	PeekInput in;
+	in.Aiming = true;
+	in.LeanDeg = 32.0;
+	Settle(peek, in, Wall(5, 1));
+	EXPECT_NEAR(peek.HipsCm(), 0.0, 1e-9);
+	EXPECT_NEAR(peek.Rested(), 0.0, 1e-9);
+}
+
+void LeavesWalkersAlone()
+{
+	const World door{{{{45, -500, 0}, {65, -45, 300}}, {{45, 45, 0}, {65, 500, 300}}}};
+	CornerPeek peek;
+	PeekInput in;
+	Settle(peek, in, door);
+	EXPECT(peek.Side() == 0);
+	in.Aiming = true; // in the middle of a doorway, nothing to rest on
+	Settle(peek, in, door);
+	EXPECT_NEAR(peek.Rested(), 0.0, 1e-9);
+	EXPECT_NEAR(peek.GunSlide(0.0), 0.0, 1e-9);
+
+	Settle(peek, in, Wall(5, 1));
+	EXPECT(peek.Rested() > 0.99);
+	in.SpeedCmS = 330.0;
+	Settle(peek, in, Wall(5, 1), 0.15);
+	EXPECT(peek.Side() == 0);
+	in.SpeedCmS = 0.0;
+	in.CanRest = false; // reloading
+	Settle(peek, in, Wall(5, 1));
+	EXPECT(peek.Side() == 0);
+	EXPECT_NEAR(peek.HipsCm(), 0.0, 1e-9);
+}
+
+void TouchesOnce()
+{
+	int touches = 0;
+	CornerPeek peek;
+	PeekInput in;
+	in.Aiming = true;
+	for (int i = 0; i < 200; ++i)
+	{
+		peek.Update(in, 0.01, Wall(5, 1));
+		touches += peek.JustTouched();
+	}
+	EXPECT(touches == 1);
+	// To the other side of a post without teleporting the gun.
+	const World post{{{{45, -20, 0}, {65, 20, 300}}}};
+	in.LeanDeg = 14.0;
+	Settle(peek, in, post);
+	EXPECT(peek.Side() == 1);
+	double last = peek.GunSlide(0.0), most = 0.0;
+	in.LeanDeg = -14.0;
+	for (int i = 0; i < 100; ++i)
+	{
+		peek.Update(in, 0.01, post);
+		most = std::max(most, std::fabs(peek.GunSlide(0.0) - last));
+		last = peek.GunSlide(0.0);
+	}
+	EXPECT(peek.Side() == -1);
+	EXPECT(most < 9.0);
+	// A trembling hand does not make it knock again and again, whatever the angle.
+	for (double lean = 0.0; lean <= 32.0; lean += 0.25)
+	{
+		CornerPeek held;
+		touches = 0;
+		for (int i = 0; i < 300; ++i)
+		{
+			in.Aiming = false;
+			in.LeanDeg = lean + 0.3 * std::sin(i * 0.9);
+			held.Update(in, 1.0 / 60, Wall(15, 1));
+			touches += held.JustTouched();
+		}
+		EXPECT(touches <= 1);
+	}
+}
+
+void RestsOnSills()
+{
+	CornerPeek peek;
+	PeekInput in;
+	in.Aiming = true;
+	const auto sill = [](double top) { return World{{{{45, -500, 0}, {75, 500, top}}}}; };
+	Settle(peek, in, sill(155));
+	EXPECT(peek.Rested() > 0.99);
+	Settle(peek, in, sill(130));
+	EXPECT_NEAR(peek.Rested(), 0.0, 1e-9);
+}
+
+void ComesUpBehindLowCover()
+{
+	const auto cover = [](double top) { return World{{{{45, -500, 0}, {75, 500, top}}}}; };
+	const auto eyeAt = [](double crouch) { return Stance{crouch, 0.0}.EyeHeight(); };
+	for (const double top : {112.0, 125.0, 140.0, 150.0})
+	{
+		EXPECT_NEAR(eyeAt(CrouchToShootOver(0.0, 0.0, cover(top))), top + 10.0, 0.5);
+	}
+	EXPECT_NEAR(CrouchToShootOver(0.0, 0.0, cover(90)), 1.0, 1e-9);  // already over it
+	EXPECT_NEAR(CrouchToShootOver(0.0, 0.0, cover(300)), 1.0, 1e-9); // a wall
+	EXPECT_NEAR(CrouchToShootOver(0.0, 0.0, World{}), 1.0, 1e-9);
+	World low = cover(140);
+	low.Blocks.push_back({{-100, -100, 155}, {40, 100, 170}}); // something over the head
+	EXPECT_NEAR(CrouchToShootOver(0.0, 0.0, low), 1.0, 1e-9);
+	// The gun then lies on the cover.
+	PeekInput in;
+	in.Aiming = true;
+	in.Posture.Crouch = CrouchToShootOver(0.0, 0.0, cover(140));
+	CornerPeek peek;
+	Settle(peek, in, cover(140));
+	EXPECT(peek.Rested() > 0.99);
+}
+
+/** Out and back by lean alone, without the aim button. */
+void RollIsEnough()
+{
+	for (const int side : {-1, 1})
+	{
+		const World world = Wall(18.0 * side, side);
+		CornerPeek peek;
+		PeekInput in;
+		in.LeanDeg = 5.0 * side;
+		Settle(peek, in, world);
+		EXPECT(!peek.OnSights());
+		in.LeanDeg = 18.0 * side;
+		Settle(peek, in, world);
+		EXPECT(peek.OnSights());
+		in.LeanDeg = 32.0 * side; // the hips have let go, the sights are still up
+		Settle(peek, in, world);
+		EXPECT(peek.OnSights());
+		EXPECT_NEAR(peek.HipsCm(), 0.0, 1e-9);
+		in.LeanDeg = 5.0 * side;
+		Settle(peek, in, world);
+		EXPECT(!peek.OnSights());
+		in.LeanDeg = 24.0 * side;
+		Settle(peek, in, world);
+		in.LeanDeg = 0.0;
+		Settle(peek, in, world);
+		EXPECT(!peek.OnSights() && peek.Side() == 0);
+	}
+}
+
+/** On the edge in under 200 ms, off it in under 100, and what the sights cover 9 m away moves by less than 0.3 degrees. */
+void TakesUpQuickly()
+{
+	for (const double y : {-6.0, -3.0, 0.0})
+	{
+		CornerPeek peek;
+		PeekInput in;
+		in.Aiming = true;
+		double seconds = 0.0, eyeMost = 0.0;
+		while (peek.Rested() < 0.95 && seconds < 1.0)
+		{
+			peek.Update(in, 1.0 / 60, Wall(y, 1));
+			seconds += 1.0 / 60;
+			eyeMost = std::max(eyeMost, std::fabs(peek.HipsCm()));
+		}
+		EXPECT(seconds < 0.2);
+		EXPECT(std::atan(eyeMost / 900.0) * RadToDeg < 0.3);
+		in.SpeedCmS = 330.0;
+		for (seconds = 0.0; peek.Rested() > 0.0 && seconds < 1.0; seconds += 1.0 / 60) { peek.Update(in, 1.0 / 60, Wall(y, 1)); }
+		EXPECT(seconds < 0.1);
+	}
+}
+
+/** Looking along a wall at a slant. Traced as a plane, since the boxes here are square. */
+void PlainWallsAreNoCorners()
+{
+	for (double degrees = 5.0; degrees <= 60.0; degrees += 5.0)
+	{
+		const double s = std::sin(degrees * DegToRad), c = std::cos(degrees * DegToRad);
+		const auto wall = [&](const Vec3& from, const Vec3& dir, double length)
+		{
+			const double gap = 31.0 - (from.x * s - from.y * c), speed = dir.x * s - dir.y * c;
+			return gap <= 0.0 ? 0.0 : speed <= 0.0 ? length : std::min(gap / speed, length);
+		};
+		EXPECT(FindCorner(PeekInput{}, 0, wall).Side == 0);
+	}
+}
+
+/** The same place and angle end the same way, however fast the lean was. */
+void FastAndSlowEndAlike()
+{
+	for (const double y : {-5.0, 5.0, 15.0, 25.0})
+	{
+		for (const double speed : {40.0, 230.0, 420.0})
+		{
+			CornerPeek peek;
+			PeekInput in;
+			for (; in.LeanDeg < 32.0; in.LeanDeg = std::min(in.LeanDeg + speed / 30, 32.0)) { peek.Update(in, 1.0 / 30, Wall(y, 1)); }
+			double last = EyeY(peek, in);
+			for (int i = 0; i < 30; ++i)
+			{
+				peek.Update(in, 1.0 / 30, Wall(y, 1));
+				EXPECT(EyeY(peek, in) >= last - 1e-9);
+				last = EyeY(peek, in);
+			}
+			EXPECT(peek.OnSights());
+			in.SpeedCmS = 198.0; // walking off with the sights up
+			Settle(peek, in, Wall(y, 1), 0.2);
+			EXPECT(!peek.OnSights() && peek.Side() == 0);
+		}
+	}
+}
+
+void TheGunTrails()
+{
+	for (const double hz : {30.0, 144.0})
+	{
+		LeanWeight gun;
+		double lean = 0.0, least = 0.0, most = 0.0;
+		for (double t = 0.0; t < 1.0; t += 1.0 / hz)
+		{
+			lean = std::min(lean + 130.0 / hz, 25.0);
+			gun.Update(lean, 1.0 / hz);
+			least = std::min(least, gun.TrailDeg);
+			most = std::max(most, gun.TrailDeg);
+		}
+		EXPECT(least < -3.0 && least >= -7.0); // behind the head
+		EXPECT(most > 0.2 && most < 2.0);      // a little past it
+		EXPECT_NEAR(gun.TrailDeg, 0.0, 0.02);
+	}
+}
+
+void KeysMoveABody()
+{
+	for (const double hz : {30.0, 60.0, 144.0, 240.0})
+	{
+		KeyLean key;
+		double angle = 0.0, seconds = 0.0, last = 0.0;
+		while (angle < 31.99 && seconds < 2.0)
+		{
+			angle = key.Step(angle, 32.0, 230.0, 1.0 / hz);
+			seconds += 1.0 / hz;
+			EXPECT(angle >= last && angle <= 32.0);
+			last = angle;
+		}
+		EXPECT(seconds > 0.19 && seconds < 0.3);
+		for (int i = 0; i < static_cast<int>(hz); ++i) { angle = key.Step(angle, 0.0, 230.0, 1.0 / hz); }
+		EXPECT_NEAR(angle, 0.0, 1e-6);
+	}
+	// Turned round half way it swings on a little, then goes back.
+	KeyLean key;
+	double angle = 0.0;
+	for (int i = 0; i < 15; ++i) { angle = key.Step(angle, 32.0, 200.0, 0.01); }
+	const double turned = angle;
+	angle = key.Step(angle, -32.0, 200.0, 0.01);
+	EXPECT(angle > turned);
+	for (int i = 0; i < 100; ++i) { angle = key.Step(angle, -32.0, 200.0, 0.01); }
+	EXPECT_NEAR(angle, -32.0, 1e-6);
+}
+
+/** Hands that go round a corner can be shot there. */
+void HandsCanBeHit()
+{
+	BodyPose pose;
+	const auto before = BodyZones(pose);
+	pose.HandsAside = 30.0;
+	const auto after = BodyZones(pose);
+	EXPECT_NEAR(after[6].A.y, before[6].A.y, 1.0);         // left shoulder
+	EXPECT_NEAR(after[7].B.y, before[7].B.y + 30.0, 0.01); // left hand
+	EXPECT_NEAR(after[0].A.y, before[0].A.y, 1e-9);        // head
+}
+}
+
+int main()
+{
+	FindsEdges();
+	GunGoesFirst();
+	OneContinuousAxis();
+	LeavesWalkersAlone();
+	TouchesOnce();
+	RestsOnSills();
+	ComesUpBehindLowCover();
+	RollIsEnough();
+	TakesUpQuickly();
+	TheGunTrails();
+	PlainWallsAreNoCorners();
+	FastAndSlowEndAlike();
+	KeysMoveABody();
+	HandsCanBeHit();
+	return Report();
+}

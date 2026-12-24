@@ -560,9 +560,13 @@ double APeakPlayerController::UpdateLean(const FPeakFrameInput& Input, double De
 	const double Lowest = -Full - GyroLeanDeg;
 	const double Highest = Full - GyroLeanDeg;
 	ManualLeanDeg += Input.LeanMouseDeg;
+	if (Input.LeanKeys == 0.0 && (Input.bLeanStick || Input.bLeanMouse))
+	{
+		KeyLeaning = KeyLean();
+	}
 	if (Input.LeanKeys != 0.0)
 	{
-		ManualLeanDeg = MoveTowards(ManualLeanDeg, Input.LeanKeys > 0.0 ? Highest : Lowest, KeyLeanDegPerSec * DeltaSeconds);
+		ManualLeanDeg = KeyLeaning.Step(ManualLeanDeg, Input.LeanKeys > 0.0 ? Highest : Lowest, KeyLeanSpeed, DeltaSeconds);
 	}
 	else if (Input.bLeanStick)
 	{
@@ -570,7 +574,7 @@ double APeakPlayerController::UpdateLean(const FPeakFrameInput& Input, double De
 	}
 	else if (!Input.bLeanMouse)
 	{
-		ManualLeanDeg = MoveTowards(ManualLeanDeg, 0.0, KeyLeanDegPerSec * DeltaSeconds);
+		ManualLeanDeg = KeyLeaning.Step(ManualLeanDeg, 0.0, KeyLeanSpeed, DeltaSeconds);
 	}
 	ManualLeanDeg = Clamp(ManualLeanDeg, Lowest, Highest);
 	return Clamp(GyroLeanDeg + ManualLeanDeg, -Full, Full);
@@ -646,6 +650,7 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 
 void APeakPlayerController::StandDown()
 {
+	KeyLeaning = KeyLean();
 	ManualLeanDeg = 0.0;
 	bCrouchToggled = false;
 	bSprintLatched = false;

@@ -23,8 +23,9 @@ struct LeanPose
 
 	double AngleDeg = 0.0; // positive leans right
 	Stance Posture;
+	double SideShift = 0.0; // the hips giving way to a corner, see Peek.h
 
-	double HipShift() const { return FullHipShift * AngleDeg / FullLeanDeg; }
+	double HipShift() const { return FullHipShift * AngleDeg / FullLeanDeg + SideShift; }
 
 	/** Carries a point of the upright torso to where the lean puts it. */
 	Vec3 Torso(const Vec3& upright) const
