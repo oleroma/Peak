@@ -298,6 +298,14 @@ static void TestGyroPhonePackets()
 	EXPECT_NEAR(turn.GyroDegPerSec.z, -90, 1e-4);
 	EXPECT_NEAR(turn.GyroDegPerSec.x, 0, 1e-6);
 	EXPECT(turn.TimeUs - still.TimeUs == 1053);
+
+	// Its Peak preset, with the phone lying still: nothing pressed, then the ratchet held and the trigger pulled.
+	const DsuPacket neutral = Parsed(bytes("44535553e903540007fd840781f1243602001000000202014750000000010501000000000000000080808080000000000000000000000000000000000000000000000000000000000000000000000080000080bf00000080000000000000008000000080"));
+	const DsuPacket pressed = Parsed(bytes("44535553e90354007401e9aa81f1243602001000000202014750000000010501010000000006000080808080000000000000000000ffff00000000000000000000000000000000000000000000000080000080bf00000080000000000000008000000080"));
+	EXPECT(!IsPadTouched(neutral.Pad));
+	EXPECT(pressed.Pad.Buttons == (PadL1 | PadR2));
+	EXPECT(pressed.Pad.RightTrigger == 1 && pressed.Pad.LeftTrigger == 0);
+	EXPECT(std::hypot(pressed.Pad.LeftX, pressed.Pad.LeftY) == 0);
 }
 
 /** Bit and byte places from the protocol's description, with a button on the phone for each. */
