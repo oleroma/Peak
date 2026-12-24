@@ -120,10 +120,11 @@ void TestShooting()
 	// The first shot passes a body by at any range, a long look finds it.
 	for (const double range : {250.0, 500.0, 1000.0, 3000.0})
 	{
-		const double first = std::tan(MissDeg(0.0, range) * DegToRad) * range;
+		const double first = std::tan(MissDeg(0.0, range, false) * DegToRad) * range;
 		EXPECT(first > 50.0);
-		EXPECT(std::tan(MissDeg(5.0, range) * DegToRad) * range < 10.0);
-		EXPECT(MissDeg(0.5, range) < MissDeg(0.0, range));
+		EXPECT(std::tan(MissDeg(5.0, range, false) * DegToRad) * range < 10.0);
+		EXPECT(MissDeg(0.5, range, false) < MissDeg(0.0, range, false));
+		EXPECT(MissDeg(0.0, range, true) < 0.5 * MissDeg(0.0, range, false));
 	}
 	EXPECT(WanderDeg(1000.0, 600.0, false) > WanderDeg(1000.0, 0.0, false));
 	EXPECT(WanderDeg(3000.0, 0.0, false) > WanderDeg(1000.0, 0.0, false));
@@ -133,11 +134,26 @@ void TestShooting()
 	// Walking into an unaware man's view at 10 m: over two seconds before a bullet can hit, and not for ever.
 	const double seen = TimeTo(1.0, {1000.0, 0.0, 1.0, 330.0, false}, CrewMood::Searching) + ReactionSeconds(false, 0.5);
 	double track = 0.0;
-	while (std::tan(MissDeg(track, 1000.0) * DegToRad) * 1000.0 > 25.0)
+	while (std::tan(MissDeg(track, 1000.0, false) * DegToRad) * 1000.0 > 25.0)
 	{
 		track += 0.05;
 	}
 	EXPECT(seen + track > 2.0 && seen + track < 5.0);
+
+	// A corner they already aim at: half a second is safe from the settled aim, a whole one is not.
+	EXPECT(IsExpected(CrewMood::Hunting, 3.0, 5.0) && IsExpected(CrewMood::Fighting, 1.0, 5.0));
+	EXPECT(!IsExpected(CrewMood::Searching, 0.0, 0.0) && !IsExpected(CrewMood::Suspicious, 0.0, 0.0));
+	EXPECT(!IsExpected(CrewMood::Hunting, 60.0, 0.0) && !IsExpected(CrewMood::Hunting, 1.0, 60.0));
+	for (const double range : {600.0, 900.0, 1200.0})
+	{
+		const double early = std::max(0.5 - ReactionSeconds(true, 0.5), 0.0), late = 1.2 - ReactionSeconds(true, 0.5);
+		EXPECT(std::tan(MissDeg(early, range, true) * DegToRad) * range > 15.0);
+		EXPECT(std::tan(MissDeg(late, range, true) * DegToRad) * range < 6.0);
+		// A head at that corner is recognised at a glance, and the settled gun stays on it.
+		EXPECT(ExpectedRate(NoticeRate({range, 0.0, 0.2, 0.0, false}, CrewMood::Hunting), range) * 0.17 > 1.0);
+		EXPECT(std::tan(WaitingWanderDeg(1.0, range, 0.0) * DegToRad) * range < 12.0);
+		EXPECT(WaitingWanderDeg(0.0, range, 0.0) == WanderDeg(range, 0.0, false));
+	}
 
 	EXPECT(BurstRounds(500.0, 0.0) == 4 && BurstRounds(500.0, 1.0) == 7);
 	EXPECT(BurstRounds(5000.0, 1.0) == 3);

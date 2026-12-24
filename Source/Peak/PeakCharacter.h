@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/HitReaction.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
@@ -60,6 +61,8 @@ public:
 
 	const PeakCore::Physiology& Body() const { return Vitals; }
 	const PeakCore::WeaponAction& Weapon() const { return Guns[static_cast<int32>(Held)]; }
+	/** Just hit: the aim is gone for a moment. */
+	bool InShock() const { return Reaction.Shocked(); }
 	double LeanDeg() const { return Lean.AngleDeg; }
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
@@ -97,7 +100,11 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> WeaponBox;
 	UPROPERTY() TObjectPtr<UStaticMesh> WeaponCylinder;
 
+	/** Where the gun points relative to the view: sway, and whatever a hit does to it. */
+	FQuat GunOffset() const { return FRotator(Sway.Y + Reaction.PitchDeg(), Sway.X + Reaction.YawDeg(), 0.0).Quaternion(); }
+
 	PeakCore::Physiology Vitals;
+	PeakCore::HitReaction Reaction;
 	PeakCore::BodyPose Pose;
 	PeakCore::LeanMotion Lean;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];

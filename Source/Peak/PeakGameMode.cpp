@@ -364,7 +364,7 @@ void APeakGameMode::Tick(float DeltaSeconds)
 			Expired.Add(Character.Get());
 			continue;
 		}
-		if (!Character->Body().Alive()) // unconscious people may still wake up
+		if (!Character->Body().Alive() || Character->Body().Dying()) // unconscious people may still wake up, these will not
 		{
 			if (const double* Since = DeadSince.Find(Character.Get()))
 			{

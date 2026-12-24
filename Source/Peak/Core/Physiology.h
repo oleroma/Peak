@@ -1,7 +1,9 @@
 // What happens to a body after it is hit: bleeding, blood pressure, breathing, consciousness and function.
-// Rates are real where that plays well. The one deliberate compression is BrainSurvivalSeconds.
+// Rates are real where that plays well. Bleeding and dying are quicker than in reality, so that a fight ends in seconds.
+// One bullet through the brain kills at once, and one through the heart, a lung, the aorta or the upper spine within seconds.
 #pragma once
 
+#include <algorithm>
 #include <vector>
 
 #include "Anatomy.h"
@@ -16,7 +18,6 @@ struct Wound
 	double External = 0.0; // ml/s at normal blood pressure
 	double Internal = 0.0; // cannot be reached with a bandage
 	bool Arterial = false;
-	bool ChestOpen = false;
 	bool Treated = false;
 };
 
@@ -25,7 +26,7 @@ struct Function
 {
 	double MoveSpeed = 1.0;     // multiplier
 	bool CanSprint = true;
-	bool CanStand = true;
+	bool CanStand = true;       // otherwise sitting on the floor, still able to shoot
 	double Limp = 0.0;          // 0..1
 	double LimpSide = 0.0;      // -1 left leg, 1 right leg
 	double SwayDeg = 0.25;      // aim wander
@@ -50,7 +51,10 @@ public:
 	double Pressure() const { return PressureFactor() * 93.0; } // mean arterial, mmHg
 	bool Alive() const { return Cause == CauseOfDeath::None; }
 	bool Conscious() const { return Alive() && Awake; }
-	CauseOfDeath Death() const { return Cause; }
+	/** Hit in the chest: out of the fight, with seconds to live. */
+	bool Dying() const { return Alive() && Mortal != CauseOfDeath::None; }
+	/** What it was, or what it will be within seconds. */
+	CauseOfDeath Death() const { return Alive() ? Mortal : Cause; }
 	bool Treating() const { return TreatIndex >= 0; }
 	double TreatmentProgress() const { return Treating() ? 1.0 - TreatLeft / TreatDuration : 0.0; }
 	double LimbDamage(Zone limb) const { return Muscle[LimbIndex(limb)]; }
@@ -58,7 +62,7 @@ public:
 
 	double HeartRate() const
 	{
-		if (!Alive() || HeartFunction <= 0.02)
+		if (!Alive())
 		{
 			return 0.0;
 		}
@@ -130,36 +134,22 @@ public:
 				wound.Internal += rate * Severity(t.In(o));
 			}
 		};
-		vessel(Organ::LeftCarotid, 15, false);
-		vessel(Organ::RightCarotid, 15, false);
-		vessel(Organ::LeftBrachial, 6, false);
-		vessel(Organ::RightBrachial, 6, false);
-		vessel(Organ::LeftFemoral, 12, false);
-		vessel(Organ::RightFemoral, 12, false);
+		vessel(Organ::LeftCarotid, 50, false);
+		vessel(Organ::RightCarotid, 50, false);
+		vessel(Organ::LeftBrachial, 14, false);
+		vessel(Organ::RightBrachial, 14, false);
+		vessel(Organ::LeftFemoral, 65, false);
+		vessel(Organ::RightFemoral, 65, false);
 		vessel(Organ::Aorta, 70, true);
 		organ(Organ::Heart, 35);
-		organ(Organ::LeftLung, 3);
-		organ(Organ::RightLung, 3);
-		organ(Organ::Liver, 8);
-		organ(Organ::Spleen, 6);
-		organ(Organ::LeftKidney, 4);
-		organ(Organ::RightKidney, 4);
-		organ(Organ::Gut, 1.5);
+		organ(Organ::LeftLung, 12);
+		organ(Organ::RightLung, 12);
+		organ(Organ::Liver, 16);
+		organ(Organ::Spleen, 12);
+		organ(Organ::LeftKidney, 8);
+		organ(Organ::RightKidney, 8);
+		organ(Organ::Gut, 3);
 
-		if (t.Struck(Organ::Heart))
-		{
-			HeartFunction = std::max(HeartFunction - 0.45 - 0.12 * t.In(Organ::Heart), 0.0);
-		}
-		for (int side = 0; side < 2; ++side)
-		{
-			const Organ lung = side == 0 ? Organ::LeftLung : Organ::RightLung;
-			if (t.Struck(lung))
-			{
-				Lung[side] = std::max(Lung[side] - 0.06 * t.In(lung), 0.0);
-				LungLeak[side] += 0.012; // air fills the chest and the lung keeps collapsing
-				wound.ChestOpen = true;
-			}
-		}
 		if (t.Struck(Organ::Airway))
 		{
 			Airway = std::max(Airway - 0.7, 0.05);
@@ -168,17 +158,28 @@ public:
 		Fracture[LimbIndex(Zone::RightArm)] |= t.Struck(Organ::RightHumerus);
 		Fracture[LimbIndex(Zone::LeftLeg)] |= t.Struck(Organ::LeftFemur) || t.Struck(Organ::LeftTibia);
 		Fracture[LimbIndex(Zone::RightLeg)] |= t.Struck(Organ::RightFemur) || t.Struck(Organ::RightTibia);
-		if (t.Struck(Organ::ThoracicSpine) || t.Struck(Organ::LumbarSpine))
+		if (t.Struck(Organ::LumbarSpine))
 		{
 			LegsParalysed = true;
-		}
-		if (t.Struck(Organ::CervicalSpine))
-		{
-			LegsParalysed = ArmsParalysed = true;
-			Airway = 0.0; // the diaphragm no longer gets a signal
-			Consciousness = std::min(Consciousness, 0.1);
+			wound.Internal += 14.0; // nobody walks away from this one, so it does not last long either
 		}
 		WoundList.push_back(wound);
+		if (t.Struck(Organ::Heart))
+		{
+			StartDying(CauseOfDeath::HeartFailure, 3.0);
+		}
+		if (t.Struck(Organ::Aorta))
+		{
+			StartDying(CauseOfDeath::BloodLoss, 3.0);
+		}
+		if (t.Struck(Organ::CervicalSpine) || t.Struck(Organ::ThoracicSpine))
+		{
+			StartDying(CauseOfDeath::Suffocation, 4.0);
+		}
+		if (t.Struck(Organ::LeftLung) || t.Struck(Organ::RightLung))
+		{
+			StartDying(CauseOfDeath::Suffocation, 7.0);
+		}
 		if (t.Struck(Organ::Brain))
 		{
 			Die(CauseOfDeath::BrainDestroyed);
@@ -200,6 +201,13 @@ public:
 		}
 		Fracture[LimbIndex(Zone::RightLeg)] |= severity > 0.25;
 		Fracture[LimbIndex(Zone::LeftLeg)] |= severity > 0.45;
+		if (severity > 0.25)
+		{
+			Wound leg; // the break has to be splinted before anyone stands on it
+			leg.Where = Zone::RightLeg;
+			leg.External = 0.2;
+			WoundList.push_back(leg);
+		}
 		if (severity > 0.5)
 		{
 			Wound internal;
@@ -216,7 +224,7 @@ public:
 	/** Starts on the wound that bleeds most among those hands can reach. */
 	bool StartTreatment()
 	{
-		if (!Conscious() || Treating() || ArmsParalysed)
+		if (!Conscious() || Treating())
 		{
 			return false;
 		}
@@ -224,10 +232,9 @@ public:
 		for (size_t i = 0; i < WoundList.size(); ++i)
 		{
 			const Wound& w = WoundList[i];
-			const double urgency = w.External + (w.ChestOpen ? 4.0 : 0.0);
-			if (!w.Treated && urgency > worst)
+			if (!w.Treated && w.External > worst)
 			{
-				worst = urgency;
+				worst = w.External;
 				TreatIndex = static_cast<int>(i);
 			}
 		}
@@ -245,8 +252,17 @@ public:
 	{
 		if (!Alive())
 		{
-			HeartFunction = 0.0;
 			return;
+		}
+		if (Dying())
+		{
+			Consciousness = std::max(Consciousness - dt / 1.5, 0.0);
+			DyingLeft -= dt;
+			if (DyingLeft <= 0.0)
+			{
+				Die(Mortal);
+				return;
+			}
 		}
 		Exertion += (effort - Exertion) * (1.0 - std::exp(-dt / (effort > Exertion ? 6.0 : 18.0)));
 		Adrenaline *= std::exp(-dt / 45.0);
@@ -263,7 +279,10 @@ public:
 		}
 		UpdateTreatment(dt);
 		UpdateOxygen(dt);
-		UpdateBrain(dt);
+		if (!Dying())
+		{
+			UpdateBrain(dt);
+		}
 	}
 
 	Function GetFunction() const
@@ -272,11 +291,13 @@ public:
 		f.Alive = Alive();
 		f.Conscious = Conscious();
 		const double pain = Pain * (1.0 - 0.7 * Adrenaline);
-		const double shock = 1.0 - Ramp(PressureFactor(), 0.35, 0.85);
+		const double shock = 1.0 - Ramp(PressureFactor(), 0.4, 1.0);
 
 		const double left = LimbFunction(Zone::LeftLeg), right = LimbFunction(Zone::RightLeg);
 		const double worst = std::min(left, right), best = std::max(left, right);
-		f.CanStand = !LegsParalysed && best > 0.3;
+		// A shot leg gives way until it is bandaged. After that the other one carries most of the weight.
+		const bool down = LegsParalysed || LegWoundOpen();
+		f.CanStand = !down && best > 0.3;
 		f.MoveSpeed = f.CanStand ? Lerp(0.28, 1.0, 0.75 * worst + 0.25 * best) : 0.14;
 		f.MoveSpeed *= (1.0 - 0.25 * pain) * (1.0 - 0.5 * shock);
 		f.CanSprint = worst > 0.7 && shock < 0.3 && OxygenLevel > 0.85 && Core > 0.4;
@@ -284,23 +305,45 @@ public:
 		f.LimpSide = std::fabs(left - right) < 0.02 ? 0.0 : (left < right ? -1.0 : 1.0);
 
 		const double support = LimbFunction(Zone::LeftArm), trigger = LimbFunction(Zone::RightArm);
-		f.Handling = ArmsParalysed ? 0.0 : std::max(0.5 * support + 0.5 * trigger, 0.2) * (1.0 - 0.35 * pain) * (1.0 - 0.4 * shock);
-		f.SwayDeg = 0.18 + 0.55 * Exertion + 0.9 * (1.0 - support) + 0.9 * (1.0 - trigger) + 0.8 * pain + 1.4 * shock + 0.12 * Adrenaline;
-		f.LeanLimit = LegsParalysed ? 0.25 : Lerp(0.35, 1.0, Core) * (1.0 - 0.2 * pain);
+		f.Handling = std::max(0.5 * support + 0.5 * trigger, 0.2) * (1.0 - 0.35 * pain) * (1.0 - 0.4 * shock) * (f.CanStand ? 1.0 : 0.75);
+		f.SwayDeg = 0.18 + 0.55 * Exertion + 0.9 * (1.0 - support) + 0.9 * (1.0 - trigger) + 0.8 * pain + 1.4 * shock + 0.12 * Adrenaline + (f.CanStand ? 0.0 : 0.6);
+		f.LeanLimit = down ? 0.5 * Core : Lerp(0.35, 1.0, Core) * (1.0 - 0.2 * pain);
 		f.LeanSpeed = Lerp(0.3, 1.0, Core) * (1.0 - 0.4 * pain) * (1.0 - 0.4 * shock);
-		f.Vision = f.Conscious ? Ramp(Consciousness, 0.1, 0.75) : 0.0;
+		f.Vision = f.Conscious || Dying() ? Ramp(Consciousness, 0.1, 0.75) : 0.0;
 		return f;
 	}
 
 private:
+	void StartDying(CauseOfDeath cause, double seconds)
+	{
+		if (Mortal != CauseOfDeath::None)
+		{
+			DyingLeft = std::min(DyingLeft, seconds);
+			return;
+		}
+		Mortal = cause;
+		DyingLeft = seconds;
+		Awake = false;
+		CancelTreatment();
+	}
+
+	static bool IsLeg(Zone z) { return z == Zone::LeftLeg || z == Zone::RightLeg; }
 	static bool IsLimb(Zone z) { return z >= Zone::LeftArm && z <= Zone::RightLeg; }
 	static int LimbIndex(Zone z) { return static_cast<int>(z) - static_cast<int>(Zone::LeftArm); }
 	static double Severity(double cubicCm) { return Lerp(0.6, 1.6, Ramp(cubicCm, 0.0, 12.0)); }
 
+	bool LegWoundOpen() const
+	{
+		return std::any_of(WoundList.begin(), WoundList.end(), [](const Wound& w)
+		{
+			return !w.Treated && IsLeg(w.Where);
+		});
+	}
+
 	double LimbFunction(Zone limb) const
 	{
 		const int i = LimbIndex(limb);
-		return Clamp(1.0 - Muscle[i] * 0.8 - (Fracture[i] ? 0.75 : 0.0), 0.0, 1.0);
+		return Clamp(1.0 - Muscle[i] * 0.8 - (Fracture[i] ? 0.75 : 0.0), IsLeg(limb) && LegsSplinted ? 0.35 : 0.0, 1.0);
 	}
 
 	double PainFloor() const
@@ -331,7 +374,7 @@ private:
 				break;
 			}
 		}
-		return volume * HeartFunction;
+		return Alive() ? volume : 0.0;
 	}
 
 	void UpdateTreatment(double dt)
@@ -351,25 +394,30 @@ private:
 			return;
 		}
 		Wound& w = WoundList[static_cast<size_t>(TreatIndex)];
-		// A tourniquet stops a limb almost completely. On the neck and trunk there is only pressure.
-		w.External *= IsLimb(w.Where) ? 0.02 : 0.2;
-		if (w.ChestOpen)
+		// A tourniquet stops a limb almost completely, whatever the number of holes. On the neck and trunk there is only pressure.
+		if (IsLimb(w.Where))
 		{
-			LungLeak[0] = LungLeak[1] = 0.0;
-			w.ChestOpen = false;
+			for (Wound& other : WoundList)
+			{
+				if (other.Where == w.Where && !other.Treated)
+				{
+					other.External *= 0.005;
+					other.Treated = true;
+				}
+			}
 		}
+		else
+		{
+			w.External *= 0.2;
+		}
+		LegsSplinted |= IsLeg(w.Where);
 		w.Treated = true;
 		TreatIndex = -1;
 	}
 
 	void UpdateOxygen(double dt)
 	{
-		for (int i = 0; i < 2; ++i)
-		{
-			Lung[i] = std::max(Lung[i] - LungLeak[i] * dt, 0.0);
-		}
-		const double breathing = 0.5 * (Lung[0] + Lung[1]) * Airway;
-		const double target = breathing >= 0.5 ? Lerp(0.90, 0.98, breathing * 2.0 - 1.0) : 1.8 * breathing;
+		const double target = Airway >= 0.5 ? Lerp(0.90, 0.98, Airway * 2.0 - 1.0) : 1.8 * Airway;
 		OxygenLevel += (target - OxygenLevel) * (1.0 - std::exp(-dt / (target < OxygenLevel ? 35.0 : 10.0)));
 	}
 
@@ -381,10 +429,10 @@ private:
 		Consciousness = Clamp(Consciousness, 0.0, 1.0);
 		Awake = Consciousness > (Awake ? 0.1 : 0.4);
 		Anoxia = std::max(Anoxia + (delivery < 0.35 ? dt * (1.0 - delivery / 0.35) : -dt * 0.5), 0.0);
-		if (Anoxia > BrainSurvivalSeconds)
+		Blackout = !Awake && delivery < 0.6 ? Blackout + dt : 0.0;
+		if (Anoxia > BrainSurvivalSeconds || Blackout > BrainSurvivalSeconds) // nobody comes round from too little blood
 		{
-			Die(HeartFunction < 0.4 ? CauseOfDeath::HeartFailure
-				: Blood < 0.65 * FullBloodMl ? CauseOfDeath::BloodLoss : CauseOfDeath::Suffocation);
+			Die(Blood < 0.65 * FullBloodMl ? CauseOfDeath::BloodLoss : CauseOfDeath::Suffocation);
 		}
 	}
 
@@ -401,18 +449,18 @@ private:
 	double OxygenLevel = 0.98;
 	double Consciousness = 1.0;
 	double Anoxia = 0.0;
+	double Blackout = 0.0;
 	double Pain = 0.0;
 	double Adrenaline = 0.0;
 	double Exertion = 0.0;
-	double HeartFunction = 1.0;
+	double DyingLeft = 0.0;
+	CauseOfDeath Mortal = CauseOfDeath::None;
 	double Airway = 1.0;
 	double Core = 1.0;
-	double Lung[2] = {1.0, 1.0};
-	double LungLeak[2] = {0.0, 0.0};
 	double Muscle[4] = {};
 	bool Fracture[4] = {};
 	bool LegsParalysed = false;
-	bool ArmsParalysed = false;
+	bool LegsSplinted = false;
 	bool Awake = true;
 	CauseOfDeath Cause = CauseOfDeath::None;
 	int TreatIndex = -1;

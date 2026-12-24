@@ -119,6 +119,8 @@ private:
 	double SpottedAt = 0.0;
 	double Reaction = 0.5;
 	double TrackTime = 0.0;
+	bool bExpected = false;                   // the enemy came into view where the gun already pointed
+	bool bWaiting = false;                    // and that still helps the aim
 	FVector2D MissSide = FVector2D(1.0, 0.0); // yaw, pitch, of the first shots
 	struct FHeard
 	{

@@ -11,10 +11,16 @@ namespace CrewTuning
 constexpr double NoticeSeconds = 1.1;       // to recognise a whole standing person 10 m ahead
 constexpr double SurpriseSeconds = 0.8;     // from recognising to raising the gun, on average
 constexpr double ReadySeconds = 0.4;        // the same when the enemy was expected there
-constexpr double FirstMissDeg = 4.5;        // how far off the aim starts
-constexpr double FirstMissCm = 55.0;        // and at least this much up close, enough to pass a body by
+/** How far off the aim starts, at least how far that is up close, and how long it takes to shrink to a third. */
+struct AimStart { double MissDeg, MissCm, SettleSeconds; };
+constexpr AimStart Surprised{4.5, 55.0, 1.1}; // the first burst passes a body by
+constexpr AimStart Waiting{1.6, 24.0, 0.35};  // the gun already points at that corner
+constexpr double ExpectedSeconds = 10.0;      // news older than this no longer keeps a gun on the spot
+constexpr double ExpectedDeg = 20.0;          // and it has to be about where they look
+constexpr double ExpectedRangeCm = 3000.0;
+constexpr double ExpectedNotice = 8.0;        // awareness per second for whoever appears there
+constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
-constexpr double AimSettleSeconds = 1.1;    // the first miss shrinks to a third in this time
 constexpr double HearingScale = 1.0;
 constexpr int MaxShooters = 2;              // the others move or wait while this many fire
 constexpr double HuntSeconds = 22.0;        // how long a lost enemy is looked for without any news
@@ -111,6 +117,12 @@ inline double NoticeRate(const Sighting& s, CrewMood mood)
 	return std::min(rate, 4.0); // nobody recognises anyone in a single frame
 }
 
+/** Somebody appears where a gun is already waiting: a glance is enough. */
+inline double ExpectedRate(double rate, double distanceCm)
+{
+	return rate > 0.0 && distanceCm < CrewTuning::ExpectedRangeCm ? std::max(rate, CrewTuning::ExpectedNotice) : rate;
+}
+
 /** Unseen is the time since any part of the person was last in view. */
 inline double StepAwareness(double awareness, double rate, double unseen, double dt)
 {
@@ -155,22 +167,35 @@ inline double GuessError(double loudness) { return Lerp(0.3, 0.08, loudness); }
 
 // Shooting. Rolls are random numbers from 0 to 1.
 
+/** Someone who knows the enemy is behind that corner has the gun on it already. A guard who suspects nothing does not. */
+inline bool IsExpected(CrewMood mood, double sinceNews, double offAimDeg)
+{
+	return (mood == CrewMood::Fighting || mood == CrewMood::Hunting) && sinceNews < CrewTuning::ExpectedSeconds && offAimDeg < CrewTuning::ExpectedDeg;
+}
+
 inline double ReactionSeconds(bool expected, double roll)
 {
 	return (expected ? CrewTuning::ReadySeconds : CrewTuning::SurpriseSeconds) * Lerp(0.75, 1.25, roll);
 }
 
 /** How far to one side the aim still is. The side is picked once per sighting, so the first shot goes past. */
-inline double MissDeg(double trackSeconds, double rangeCm)
+inline double MissDeg(double trackSeconds, double rangeCm, bool expected)
 {
-	const double close = std::atan2(CrewTuning::FirstMissCm, rangeCm) * RadToDeg;
-	return Clamp(close, CrewTuning::FirstMissDeg, 14.0) * std::exp(-trackSeconds / CrewTuning::AimSettleSeconds);
+	const CrewTuning::AimStart& start = expected ? CrewTuning::Waiting : CrewTuning::Surprised;
+	const double close = std::atan2(start.MissCm, rangeCm) * RadToDeg;
+	return Clamp(close, start.MissDeg, 14.0) * std::exp(-trackSeconds / start.SettleSeconds);
 }
 
 /** The wander that never goes away. Running helps against it. */
 inline double WanderDeg(double rangeCm, double targetSpeed, bool onlyHead)
 {
 	return CrewTuning::SettledErrorDeg * (1.0 + rangeCm / 5000.0) * (1.0 + 0.6 * Ramp(targetSpeed, 100.0, 600.0)) * (onlyHead ? 1.4 : 1.0);
+}
+
+/** The same for a gun that was waiting: it settles as the first miss does, and a head alone is no harder. */
+inline double WaitingWanderDeg(double trackSeconds, double rangeCm, double targetSpeed)
+{
+	return Lerp(WanderDeg(rangeCm, targetSpeed, false), CrewTuning::WaitingErrorDeg, 1.0 - std::exp(-trackSeconds / CrewTuning::Waiting.SettleSeconds));
 }
 
 /** What is left of the aim after losing sight. */

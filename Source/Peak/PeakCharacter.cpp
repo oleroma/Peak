@@ -199,7 +199,7 @@ FVector APeakCharacter::HeadLocation() const
 
 FRotator APeakCharacter::ViewRotation() const
 {
-	const FRotator Control = GetControlRotation();
+	const FRotator Control = Controller ? GetControlRotation() : GetActorRotation();
 	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + RecoilShown.Y, -89.0, 89.0);
 	return FRotator(Pitch, Control.Yaw + RecoilShown.X, Lean.AngleDeg);
 }
@@ -219,10 +219,18 @@ void APeakCharacter::Tick(float DeltaSeconds)
 	const double Dt = DeltaSeconds;
 	const double Speed = GetVelocity().Size2D();
 	Vitals.Update(Dt, FMath::Clamp((Speed - 150.0) / (PeakBody::SprintSpeed - 150.0), 0.0, 1.0));
-	const Function Condition = Vitals.GetFunction();
+	Reaction.Update(Dt);
+	Function Condition = Vitals.GetFunction();
 	if (!Condition.Conscious)
 	{
 		Intent = FPeakIntent();
+	}
+	if (Reaction.Shocked())
+	{
+		Condition.CanSprint = false;
+		Condition.MoveSpeed *= 0.5;
+		Condition.Handling *= 0.4;
+		Intent.bAim = false;
 	}
 
 	UpdateMovement(Dt, Condition);
@@ -243,6 +251,15 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	else if (!bLow && bIsCrouched)
 	{
 		UnCrouch();
+	}
+	Pose.Lean.Posture.Down = FMath::FInterpTo(Pose.Lean.Posture.Down, Condition.Conscious && !Condition.CanStand ? 1.0 : 0.0, DeltaSeconds, 7.0);
+	if (Pose.Lean.Posture.Down > 0.0)
+	{
+		constexpr double Bent = 30.0, Stretched = 85.0;
+		const FVector Hip = BodyFrame().TransformPosition(FVector(0.0, 0.0, 24.0));
+		FHitResult Wall;
+		const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, Hip, Hip + GetActorForwardVector() * Stretched, ECC_Visibility);
+		Pose.LegRoom = FMath::FInterpTo(Pose.LegRoom, bWall ? FMath::Clamp((Wall.Distance - Bent) / (Stretched - Bent), 0.0, 1.0) : 1.0, DeltaSeconds, 10.0);
 	}
 	Pose.Lean.Posture.Crouch = FMath::FInterpTo(Pose.Lean.Posture.Crouch, bIsCrouched ? 1.0 : 0.0, DeltaSeconds, 12.0);
 
@@ -269,7 +286,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	Pose.StrideAmount = FMath::FInterpTo(Pose.StrideAmount, FMath::Clamp(Moving / 450.0, 0.0, 1.0), DeltaSeconds, 10.0);
 	const bool bLeftFoot = Pose.StridePhase < UE_DOUBLE_PI;
 	Pose.StridePhase = FMath::Fmod(Pose.StridePhase + Moving * DeltaSeconds * 0.028, 2.0 * UE_DOUBLE_PI);
-	Pose.AimPitchDeg = FRotator::NormalizeAxis(GetControlRotation().Pitch);
+	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
 	if (bLeftFoot != (Pose.StridePhase < UE_DOUBLE_PI) && Moving > 60.0 && GetCharacterMovement()->IsMovingOnGround())
 	{
 		const APeakGameMode* Game = APeakGameMode::Get(this);
@@ -357,7 +374,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 
 	const FVector Eye = EyeLocation();
 	const FRotator View = ViewRotation();
-	const FQuat Aim = View.Quaternion() * FRotator(Sway.Y, Sway.X, 0.0).Quaternion();
+	const FQuat Aim = View.Quaternion() * GunOffset();
 
 	// Pull the gun back when a wall is closer than its muzzle.
 	const double Eased = FMath::InterpEaseInOut(0.0, 1.0, Ads, 2.0);
@@ -380,11 +397,12 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	}
 	if (!Condition.Conscious)
 	{
-		Offset.Z -= 60.0;
+		Offset.Z -= 60.0 * Pose.FallDeg / 88.0;
 	}
 	WeaponRoot->SetWorldLocationAndRotation(Eye + Aim.RotateVector(Offset), Aim * FRotator(Dip, 0.0, 0.0).Quaternion());
 
-	const bool bTrigger = Intent.bTrigger && IsArmed() && Condition.Conscious && Condition.Handling > 0.0;
+	const bool bClamped = Reaction.FingerClamped() && (Condition.Conscious || Vitals.Dying());
+	const bool bTrigger = IsArmed() && ((Intent.bTrigger && Condition.Conscious) || bClamped);
 	if (bTrigger && Vitals.Treating())
 	{
 		Vitals.CancelTreatment();
@@ -405,7 +423,7 @@ void APeakCharacter::Fire(const Function& Condition)
 	const WeaponSpec& Spec = Weapon().Spec();
 	const Cartridge& Round = Spec.Round;
 	const FVector Eye = EyeLocation();
-	const FQuat View = ViewRotation().Quaternion() * FRotator(Sway.Y, Sway.X, 0.0).Quaternion();
+	const FQuat View = ViewRotation().Quaternion() * GunOffset();
 	FVector Muzzle = WeaponRoot->GetComponentTransform().TransformPosition(FVector(Spec.MuzzleForwardCm, 0.0, 0.0));
 
 	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
@@ -478,6 +496,25 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 	}
 	LastAttacker = Shooter;
 	Vitals.ApplyGunshot(Track);
+	const auto Roll = [] { return static_cast<double>(FMath::FRand()); };
+	if (!Vitals.Alive())
+	{
+		Reaction.Stop();
+	}
+	else if (Vitals.Dying())
+	{
+		Reaction.Die(Roll);
+	}
+	else
+	{
+		double Flesh = 0.0;
+		for (const double Damage : Track.ZoneDamage)
+		{
+			Flesh += Damage;
+		}
+		// The player keeps their own finger. Only death takes it from them.
+		Reaction.Shock(Flesh, IsArmed() && !IsPlayerControlled(), Roll);
+	}
 	if (const APeakGameMode* Game = APeakGameMode::Get(this))
 	{
 		const FTransform Frame = BodyFrame();
@@ -487,8 +524,8 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 			Game->Effects()->SprayBlood(Frame.TransformPosition(Peak::ToUnreal(Track.ExitPoint)), WorldDirection, 16, 520.0);
 		}
 	}
-	// A hit knocks the aim off, more so when it is already hard to hold.
-	Recoil += FVector2D(FMath::FRandRange(-2.5, 2.5), FMath::FRandRange(-1.0, 3.0));
+	// The head jerks too, a little.
+	Recoil += FVector2D(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
 }
 
 void APeakCharacter::Bleed(double DeltaSeconds)

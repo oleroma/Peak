@@ -8,6 +8,7 @@
 #include "Check.h"
 #include "CityLayout.h"
 #include "Synth.h"
+#include "HitReaction.h"
 #include "PadReports.h"
 #include "Physiology.h"
 #include "Weapons.h"
@@ -398,28 +399,133 @@ static void TestWounds()
 	EXPECT(head.Death() == CauseOfDeath::BrainDestroyed);
 
 	Physiology heart = ShootAt(pose, pose.TorsoPoint({0, -3, 127}), WeaponId::M4A1);
-	EXPECT(heart.Conscious()); // even a heart hit leaves a few seconds
-	const double out = TimeUntil(heart, 60, IsOut);
-	EXPECT(out > 3 && out < 15);
-	EXPECT(TimeUntil(heart, 90, IsDead) > 0);
+	EXPECT(heart.Dying() && !heart.Conscious() && heart.Alive());
+	const double end = TimeUntil(heart, 60, IsDead);
+	EXPECT(end > 1 && end < 5);
+	EXPECT(heart.Death() == CauseOfDeath::HeartFailure);
 
 	TissueTrack artery;
 	Physiology thigh = ShootAt(pose, pose.LegPoint(0, 1) * 0.6 + pose.LegPoint(1, 1) * 0.4 + Vec3{0, -2.6, 0}, WeaponId::AKM, &artery);
 	EXPECT(artery.Struck(Organ::RightFemoral));
 	Physiology untreated = thigh, treated = thigh;
 	const double bleedOut = TimeUntil(untreated, 600, IsOut);
-	EXPECT(bleedOut > 60 && bleedOut < 300);
-	EXPECT(TimeUntil(untreated, 300, IsDead) >= 0);
+	EXPECT(bleedOut > 20 && bleedOut < 70);
+	EXPECT(TimeUntil(untreated, 200, IsDead) >= 0);
 	EXPECT(treated.StartTreatment());
 	EXPECT(TimeUntil(treated, 600, IsOut) < 0);
 	EXPECT(treated.BleedingMlPerSec() < 0.5);
-	EXPECT(treated.BloodMl() > 4000);
+	EXPECT(treated.BloodMl() > 3700);
 
 	TissueTrack lung;
 	Physiology chest = ShootAt(pose, pose.TorsoPoint({0, 11, 134}), WeaponId::AKM, &lung);
 	EXPECT(lung.Struck(Organ::RightLung) && !lung.Struck(Organ::Heart));
-	TimeUntil(chest, 90, IsOut);
-	EXPECT(chest.Oxygen() < 0.95);
+	EXPECT(chest.Dying() && !chest.Conscious() && !chest.StartTreatment());
+	const double breath = TimeUntil(chest, 90, IsDead);
+	EXPECT(breath > 4 && breath < 10);
+
+	// Between the ribs and the hips a man fights on, worse and worse, until he passes out.
+	Physiology belly = ShootAt(pose, pose.TorsoPoint({0, 6, 115}), WeaponId::AKM);
+	EXPECT(belly.Conscious() && !belly.Dying() && belly.GetFunction().CanStand);
+	TimeUntil(belly, 40, IsOut);
+	EXPECT(belly.Conscious());
+	EXPECT(belly.GetFunction().SwayDeg > 0.6);
+	const double faint = TimeUntil(belly, 600, IsOut);
+	EXPECT(faint > 10 && faint < 300);
+}
+
+/** Whoever passes out either comes round or dies. Nobody lies there for ever. */
+static void TestBlackoutEnds()
+{
+	const BodyPose pose;
+	for (double wait = 0; wait < 90; wait += 5)
+	{
+		Physiology p = ShootAt(pose, pose.LegPoint(0, 1) * 0.6 + pose.LegPoint(1, 1) * 0.4 + Vec3{0, -2.6, 0}, WeaponId::AKM);
+		TimeUntil(p, wait, IsDead);
+		p.StartTreatment();
+		double out = 0, longest = 0;
+		TimeUntil(p, 900, [&](const Physiology& body)
+		{
+			out = body.Alive() && !body.Conscious() ? out + 0.05 : 0;
+			longest = std::max(longest, out);
+			return !body.Alive();
+		});
+		EXPECT(longest < 60);
+	}
+}
+
+/** Shock passes and leaves the shooter able to fight. Dying does not, and only it moves the finger of the player. */
+static void TestHitReaction()
+{
+	const auto always = [](double value) { return [value] { return value; }; };
+	HitReaction light;
+	light.Shock(3, true, always(0.99)); // no blind shots with this roll
+	EXPECT(light.Shocked() && !light.FingerClamped());
+	EXPECT(std::hypot(light.YawDeg(), light.PitchDeg()) > 8);
+	light.Update(0.35);
+	EXPECT(light.Shocked());
+	for (int i = 0; i < 150; ++i)
+	{
+		light.Update(0.01);
+		EXPECT(!light.FingerClamped());
+	}
+	EXPECT(!light.Shocked() && std::hypot(light.YawDeg(), light.PitchDeg()) < 0.5);
+
+	HitReaction wild, player;
+	wild.Shock(3, true, always(0.1));
+	player.Shock(3, false, always(0.1));
+	bool fired = false;
+	for (int i = 0; i < 100; ++i)
+	{
+		wild.Update(0.01);
+		player.Update(0.01);
+		fired |= wild.FingerClamped();
+		EXPECT(!player.FingerClamped());
+	}
+	EXPECT(fired && !wild.FingerClamped());
+
+	// Nine pellets are one hit: one flinch, one roll for the finger.
+	HitReaction pellets, bullet;
+	int rolls = 0;
+	const auto counting = [&rolls] { ++rolls; return 0.5; };
+	bullet.Shock(3, true, counting);
+	const int once = rolls;
+	pellets.Shock(3, true, counting);
+	for (int i = 0; i < 8; ++i)
+	{
+		pellets.Shock(3, true, counting);
+	}
+	EXPECT_NEAR(pellets.YawDeg(), bullet.YawDeg(), 1e-9);
+	EXPECT(rolls == 2 * once + 8);
+	for (int i = 0; i < 20; ++i)
+	{
+		pellets.Update(0.11);
+		pellets.Shock(3, true, always(0.99));
+		EXPECT(std::hypot(pellets.YawDeg(), pellets.PitchDeg()) <= HitReaction::LargestFlinchDeg + 1e-9);
+	}
+
+	for (const double roll : {0.0, 0.3, 0.59})
+	{
+		HitReaction dying;
+		dying.Die(always(roll));
+		double clamped = 0;
+		for (int i = 0; i < 300; ++i)
+		{
+			dying.Update(0.01);
+			clamped += dying.FingerClamped() ? 0.01 : 0;
+			EXPECT(std::fabs(dying.YawDeg()) <= HitReaction::LargestThrowDeg);
+		}
+		EXPECT(clamped > 0.25 && clamped < 1.55);
+		EXPECT(std::hypot(dying.YawDeg(), dying.PitchDeg()) > 10);
+	}
+	HitReaction limp;
+	limp.Die(always(0.9));
+	limp.Update(0.5);
+	EXPECT(!limp.FingerClamped());
+	HitReaction head;
+	head.Die(always(0.3));
+	head.Stop();
+	head.Update(0.5);
+	EXPECT(!head.FingerClamped());
 }
 
 static void TestLimbDamageHinders()
@@ -428,7 +534,13 @@ static void TestLimbDamageHinders()
 	const Function healthy = Physiology().GetFunction();
 	EXPECT(healthy.CanSprint && healthy.MoveSpeed > 0.99 && healthy.LeanLimit > 0.99);
 
-	const Function leg = ShootAt(pose, (pose.LegPoint(0, -1) + pose.LegPoint(1, -1)) * 0.5, WeaponId::AKM).GetFunction();
+	// A shot leg puts anyone on the floor, able to shoot and to bandage. Bandaged, they limp.
+	Physiology shot = ShootAt(pose, (pose.LegPoint(0, -1) + pose.LegPoint(1, -1)) * 0.5, WeaponId::AKM);
+	EXPECT(shot.Conscious() && !shot.GetFunction().CanStand && shot.GetFunction().Handling > 0.3);
+	EXPECT_NEAR(shot.GetFunction().LeanLimit, 0.5, 0.1);
+	EXPECT(shot.StartTreatment());
+	TimeUntil(shot, 60, [](const Physiology& p) { return !p.Treating(); });
+	const Function leg = shot.GetFunction();
 	EXPECT(!leg.CanSprint && leg.CanStand);
 	EXPECT(leg.MoveSpeed < 0.65);
 	EXPECT(leg.LimpSide < 0);
@@ -454,6 +566,20 @@ static void TestLimbDamageHinders()
 	Physiology rested;
 	EXPECT(TimeUntil(rested, 600, IsOut) < 0);
 	EXPECT_NEAR(rested.BloodMl(), 5000, 1e-9);
+}
+
+/** Sitting on the floor keeps every joint above it and the head within reach of a low wall. */
+static void TestSittingPose()
+{
+	BodyPose down;
+	down.Lean.Posture.Down = 1.0;
+	EXPECT_NEAR(down.TorsoPoint({8, 0, 165}).z, 83, 1);
+	for (const BodyCapsule<Zone>& part : BodyZones(down))
+	{
+		EXPECT(part.A.z - part.Radius > -1 && part.B.z - part.Radius > -1);
+	}
+	down.Lean.AngleDeg = LeanPose::FullLeanDeg;
+	EXPECT(down.TorsoPoint({8, 0, 165}).y > 30);
 }
 
 /** Leaning past a corner exposes the head and shoulder, and nothing that stays behind the wall. */
@@ -749,6 +875,7 @@ int main(int argc, char** argv)
 		{"gyro axes are independent", TestGyroAxes}, {"lean is continuous", TestLeanIsContinuous},
 		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
 		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
+		{"hit reaction", TestHitReaction}, {"blackouts end", TestBlackoutEnds}, {"sitting on the floor", TestSittingPose},
 		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
 		{"walk probe", TestWalkProbe}, {"sounds", TestSynth}, {"city", TestCity}};
 	for (const Test& t : tests)

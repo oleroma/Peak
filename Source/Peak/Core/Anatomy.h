@@ -28,6 +28,7 @@ struct BodyPose
 	double StridePhase = 0.0;  // radians
 	double StrideAmount = 0.0; // 0 standing still, 1 running
 	double FallDeg = 0.0;      // 0 upright, 90 lying on the ground
+	double LegRoom = 1.0;      // 1 when somebody sitting can stretch their legs, 0 at a wall
 
 	Vec3 TorsoPoint(const Vec3& standing) const
 	{
@@ -46,10 +47,14 @@ struct BodyPose
 	{
 		static constexpr Vec3 Standing[] = {{0, 9, 92}, {2, 10, 50}, {-2, 10, 8}, {13, 11, 4}};
 		static constexpr Vec3 Crouched[] = {{-2, 9, 44}, {36, 12, 50}, {12, 11, 8}, {27, 12, 4}};
+		static constexpr Vec3 Stretched[] = {{-2, 9, 14}, {38, 13, 27}, {74, 14, 7}, {77, 15, 22}};
+		static constexpr Vec3 Bent[] = {{-2, 9, 14}, {19, 13, 47}, {13, 14, 7}, {24, 15, 4}}; // with a wall in front
 		static constexpr double Swing[] = {0, 16, 34, 34};
 		const double crouch = Lean.Posture.Crouch;
 		Vec3 p = Standing[joint] * (1.0 - crouch) + Crouched[joint] * crouch;
-		const double step = std::sin(StridePhase) * side * StrideAmount;
+		const Vec3 sitting = Stretched[joint] * LegRoom + Bent[joint] * (1.0 - LegRoom);
+		p = p * (1.0 - Lean.Posture.Down) + sitting * Lean.Posture.Down;
+		const double step = std::sin(StridePhase) * side * StrideAmount * (1.0 - 0.7 * Lean.Posture.Down);
 		p.x += Swing[joint] * step;
 		p.z += joint >= 2 ? 10.0 * std::max(std::cos(StridePhase) * side, 0.0) * StrideAmount : 0.0;
 		p.y = p.y * side + (joint == 0 ? Lean.HipShift() : 0.0);

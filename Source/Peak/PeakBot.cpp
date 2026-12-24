@@ -135,8 +135,9 @@ void APeakBot::Tick(float DeltaSeconds)
 	Wish.Move = FVector2D(Local.X, Local.Y);
 	Wish.LeanTargetDeg = LeanWish;
 	Wish.bCrouch = bTreating || Now < CrouchUntil;
-	Wish.bAim = !bTreating && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Now - KnownTime < 4.0 && FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
-	Wish.bSprint = (!Enemy.IsValid() && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || (bRushing && !bVisible && Route.Num() - RouteIndex > 3);
+	const bool bRunning = bRushing && !bVisible && Route.Num() - RouteIndex > 3; // nobody sprints with the gun at the eye
+	Wish.bAim = !bTreating && !bRunning && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Now - KnownTime < 4.0 && FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
+	Wish.bSprint = (!Enemy.IsValid() && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || bRunning;
 	Wish.bTrigger = bTrigger;
 	Me->Intent = Wish;
 }
@@ -253,7 +254,10 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	{
 		if (!Wound.Treated)
 		{
-			WoundUrgency = FMath::Max(WoundUrgency, Wound.External + (Wound.ChestOpen ? 4.0 : 0.0));
+			WoundUrgency = FMath::Max(WoundUrgency, Wound.External);
+			// A shot leg keeps them on the floor until it is bandaged.
+			const bool bLeg = Wound.Where == PeakCore::Zone::LeftLeg || Wound.Where == PeakCore::Zone::RightLeg;
+			WoundUrgency = FMath::Max(WoundUrgency, bLeg ? PeakBotDetail::SeriousWound + 0.1 : 0.0);
 		}
 	}
 	const bool bHit = static_cast<int32>(Wounds.size()) > WoundCount;
@@ -280,11 +284,20 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	APeakCharacter* Seen = Look(Me, Mode, Rate, Part);
 	if (Seen)
 	{
-		if (Watched.Get() != Seen)
+		const bool bNewFace = Watched.Get() != Seen;
+		if (bNewFace)
 		{
 			Watched = Seen;
 			Awareness = 0.0;
 		}
+		if (Now - InViewTime > 0.3 || bNewFace)
+		{
+			// Decided the moment they appear: everything after that counts as news.
+			const FRotator Off = (PartLocation(*Seen, Part) - Me.EyeLocation()).Rotation() - GetControlRotation();
+			const double OffAim = FVector2D(FRotator::NormalizeAxis(Off.Yaw), FRotator::NormalizeAxis(Off.Pitch)).Size();
+			bExpected = Enemy.Get() == Seen && PeakCore::IsExpected(Mood, Now - KnownTime, OffAim);
+		}
+		Rate = bExpected ? PeakCore::ExpectedRate(Rate, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation())) : Rate;
 		InViewTime = Now;
 	}
 	Awareness = PeakCore::StepAwareness(Awareness, Rate, Now - InViewTime, Elapsed);
@@ -293,11 +306,10 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	{
 		if (!bVisible || Enemy.Get() != Seen)
 		{
-			// Someone who comes back into view where they were expected is dealt with sooner.
-			const bool bExpected = Enemy.Get() == Seen && Now - LastSeenTime < 4.0;
+			bWaiting = bExpected;
 			SpottedAt = Now;
-			Reaction = PeakCore::ReactionSeconds(bExpected, FMath::FRand());
-			TrackTime = bExpected ? TrackTime : 0.0;
+			Reaction = PeakCore::ReactionSeconds(bWaiting, FMath::FRand());
+			TrackTime = bWaiting ? TrackTime : 0.0;
 			MissSide = FVector2D(PeakBotDetail::RandomSide(), FMath::FRandRange(-0.3, 0.15));
 			NextCall = FMath::Max(NextCall, SpottedAt + Reaction + 1.0);
 		}
@@ -324,6 +336,10 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	if (bHit)
 	{
 		LastHit = Now;
+		TrackTime = 0.0; // the shock threw the aim off, so it starts again
+		bExpected = bWaiting = false;
+		// Fight first and bandage later.
+		NextTreatment = FMath::Max(NextTreatment, Now + FMath::FRandRange(4.0, 7.0));
 		APeakCharacter* Attacker = Me.LastAttacker.Get();
 		if (!bVisible && IsValid(Attacker) && PeakBotDetail::AreEnemies(Me, *Attacker) && Attacker->IsActive())
 		{
@@ -338,9 +354,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		}
 		if (bExposed)
 		{
-			bExposed = false;
-			HiddenSince = Now;
-			PhaseUntil = Now + FMath::FRandRange(1.0, 2.0);
+			PhaseUntil = Now + FMath::FRandRange(2.0, 3.5); // stay out and answer
 		}
 	}
 
@@ -971,7 +985,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	if (bExposed)
 	{
 		// Back behind the corner after every burst, and never stay out with nothing to shoot.
-		if (bBurstDone || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
+		if ((bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
 		{
 			bExposed = false;
 			HiddenSince = Now;
@@ -1069,10 +1083,11 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 		const double Range = FVector::Dist(Eye, Point);
 		Point += Enemy->GetVelocity() * (Range / 100.0 / Me.Weapon().Spec().Round.MuzzleVelocity);
 		Want = (Point - Eye).Rotation();
-		TrackTime += Reacted() ? DeltaSeconds : 0.0;
+		TrackTime += Reacted() && !Me.InShock() ? DeltaSeconds : 0.0;
 		// Sway, slow hands and a weak grip come from the body. This is only the judgement of the eye.
-		const double Miss = PeakCore::MissDeg(TrackTime, Range);
-		const double Wander = PeakCore::WanderDeg(Range, Enemy->GetVelocity().Size(), Shown == EPart::Head);
+		const double Miss = PeakCore::MissDeg(TrackTime, Range, bWaiting);
+		const double Pace = Enemy->GetVelocity().Size();
+		const double Wander = bWaiting ? PeakCore::WaitingWanderDeg(TrackTime, Range, Pace) : PeakCore::WanderDeg(Range, Pace, Shown == EPart::Head);
 		const double Clock = Now + Phase;
 		Want.Yaw += Miss * MissSide.X + Wander * (0.7 * FMath::Sin(Clock * 1.9) + 0.3 * FMath::Sin(Clock * 4.7));
 		Want.Pitch += Miss * MissSide.Y + 0.7 * Wander * (0.7 * FMath::Sin(Clock * 2.3 + 1.0) + 0.3 * FMath::Sin(Clock * 5.3));
@@ -1157,7 +1172,7 @@ bool APeakBot::PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode)
 	const PeakCore::WeaponSpec& Spec = Gun.Spec();
 	// A pump gun shoots in the middle of loading, but it should have a few shells by then.
 	const bool bReady = Gun.Ammo() > 0 && (!Gun.Reloading() || (Spec.Mode == PeakCore::FireMode::Pump && Gun.Ammo() >= 3));
-	if (!Reacted() || !Enemy.IsValid() || !bReady)
+	if (!Reacted() || !Enemy.IsValid() || !bReady || Me.InShock())
 	{
 		bBurstDone |= bBursting;
 		bBursting = false;

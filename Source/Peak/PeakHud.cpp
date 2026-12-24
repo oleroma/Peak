@@ -222,7 +222,7 @@ void APeakHud::DrawCollapse(const APeakCharacter& Body)
 {
 	const float X = Canvas->ClipX * 0.5f;
 	const float Y = Canvas->ClipY * 0.42f;
-	if (Body.Body().Alive())
+	if (Body.Body().Alive() && !Body.Body().Dying())
 	{
 		Write(TEXT("UNCONSCIOUS"), X, Y, 40.0f, PeakHudStyle::Ink, 0.5f);
 		Write(TEXT("You come round if enough blood and oxygen still reach the brain."), X, Y + 56.0f * Unit, PeakHudStyle::Body, PeakHudStyle::Faint, 0.5f);
