@@ -57,6 +57,59 @@ public:
 		});
 	}
 
+	/** A man shouting through walls: a voice, but no words anybody could make out. */
+	static Clip Shout(uint64_t seed)
+	{
+		Random rng(seed);
+		struct Syllable { double Start, Length, Pitch, First, Second; };
+		static constexpr double Vowels[5][2] = {{730, 1090}, {530, 1840}, {390, 1990}, {570, 840}, {440, 1020}};
+		std::vector<Syllable> words;
+		const double voice = rng.Range(125, 175);
+		const int count = 2 + static_cast<int>(rng.Range(0, 2.99));
+		double end = 0.02;
+		for (int n = 0; n < count; ++n)
+		{
+			const double* vowel = Vowels[std::min(static_cast<int>(rng.Range(0, 5)), 4)];
+			const double length = n + 1 == count ? rng.Range(0.24, 0.4) : rng.Range(0.12, 0.2);
+			words.push_back({end, length, voice * rng.Range(1.0, 1.35) * (n + 1 == count ? 0.92 : 1.0), vowel[0], vowel[1]});
+			end += length + rng.Range(0.03, 0.09);
+		}
+		double phase = 0.0, muffled = 0.0, softer = 0.0;
+		double state[2][2] = {};
+		return Render(end + 0.15, 0.85, [&, words](double t)
+		{
+			double loud = 0.0, first = 600.0, second = 1200.0, pitch = voice;
+			for (const Syllable& w : words)
+			{
+				const double u = (t - w.Start) / w.Length;
+				if (u >= 0.0 && u < 1.0)
+				{
+					loud = std::min(u * 7.0, 1.0) * std::min((1.0 - u) * 3.5, 1.0);
+					first = w.First;
+					second = w.Second;
+					pitch = w.Pitch * (1.08 - 0.22 * u);
+				}
+			}
+			phase = std::fmod(phase + pitch / Rate, 1.0);
+			// Rough, because he shouts: a pressed voice with breath in it.
+			const double source = (1.0 - 2.0 * phase + 0.35 * rng.Range(-1, 1)) * loud;
+			double sum = 0.0;
+			const double formants[2] = {first, second};
+			for (int n = 0; n < 2; ++n)
+			{
+				const double radius = std::exp(-Pi * (n == 0 ? 110.0 : 170.0) / Rate);
+				const double y = source + 2.0 * radius * std::cos(2.0 * Pi * formants[n] / Rate) * state[n][0] - radius * radius * state[n][1];
+				state[n][1] = state[n][0];
+				state[n][0] = y;
+				sum += y * (n == 0 ? 1.0 : 0.6);
+			}
+			// The walls take the high tones.
+			muffled += (sum - muffled) * 0.22;
+			softer += (muffled - softer) * 0.35;
+			return softer;
+		});
+	}
+
 	/** Steel and concrete giving way slowly. */
 	static Clip Groan(uint64_t seed)
 	{

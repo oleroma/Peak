@@ -7,6 +7,7 @@
 
 class APeakCharacter;
 class APeakGameMode;
+class APeakOpening;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
@@ -46,7 +47,10 @@ public:
 	void Outfit(APeakCharacter& Body) const;
 
 	EPeakAct Act() const { return Now; }
-	bool EnemiesAllowed() const { return Now == EPeakAct::Descent && Clock > QuietSeconds; }
+	/** Not before the opening on the top floor is over. */
+	bool EnemiesAllowed() const;
+	/** Still dazed. */
+	bool WalksSlowly() const { return Now == EPeakAct::Waking; }
 	/** The player can neither move nor look. */
 	bool IsHeld() const { return Now == EPeakAct::Blasts || Now == EPeakAct::Silence || Now == EPeakAct::End; }
 	bool CanSkip() const { return Now < EPeakAct::Silence; }
@@ -54,6 +58,8 @@ public:
 	double Black() const { return Blackness; }
 	const FString& Subtitle() const { return Line; }
 	const FString& Objective() const { return Goal; }
+	void Tell(const TCHAR* Text, double Seconds) { Say(Text, Seconds); }
+	void SetGoal(const TCHAR* Text) { Goal = Text; }
 
 private:
 	struct FLine
@@ -61,7 +67,6 @@ private:
 		double Seconds = 0.0; // on screen
 		FString Text;
 	};
-	static constexpr double QuietSeconds = 14.0; // after the pistol, before anyone comes
 
 	void Enter(EPeakAct Next);
 	void Say(const TCHAR* Text, double Seconds);
@@ -80,6 +85,7 @@ private:
 	APeakCharacter* FindPlayer() const;
 
 	UPROPERTY() TObjectPtr<APeakGameMode> Game;
+	UPROPERTY() TObjectPtr<APeakOpening> Opening;
 	UPROPERTY() TObjectPtr<UPointLightComponent> Flash;
 	UPROPERTY() TObjectPtr<UPointLightComponent> NeighbourLight;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> NeighbourLamp;
@@ -93,8 +99,6 @@ private:
 	double FlashLeft = 0.0;
 	bool bOverheard = false;
 	double CallClock = -1.0;
-	bool bShotHeard = false;
-	int32 PistolRounds = 0;
 
 	TArray<FLine> Speech;    // the first one is on screen
 	FString Line;

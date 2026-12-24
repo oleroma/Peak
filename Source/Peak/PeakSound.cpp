@@ -31,6 +31,10 @@ void APeakSound::BeginPlay()
 	{
 		Steps.Add(Synth::Step(static_cast<uint64>(Index) + 1));
 	}
+	for (int32 Index = 0; Index < 6; ++Index)
+	{
+		Shouts.Add(Synth::Shout(static_cast<uint64>(Index) + 1));
+	}
 	ThudClip = Synth::Thud(1);
 	GroanClip = Synth::Groan(1);
 	RingClip = Synth::Ringing();
@@ -154,6 +158,14 @@ void APeakSound::Thud(const FVector& At, float Volume)
 void APeakSound::Groan(const FVector& At, float Volume)
 {
 	PlayFree(GroanClip, At, Volume, FMath::FRandRange(0.8f, 1.2f));
+}
+
+void APeakSound::Shout(const FVector& At, float Volume)
+{
+	if (!Shouts.IsEmpty())
+	{
+		PlayFree(Shouts[FMath::RandRange(0, Shouts.Num() - 1)], At, Volume, FMath::FRandRange(0.92f, 1.06f));
+	}
 }
 
 void APeakSound::Ringing()

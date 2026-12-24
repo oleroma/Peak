@@ -227,7 +227,14 @@ public:
 		Vec3 PartyStart, PartyCentre, Cake, Doorway, PhoneCall;
 		Vec3 NeighbourLamp;  // in a window of the tower across
 		Vec3 CedarPivot;     // the edge the standing Cedar falls over
-		Vec3 WakeUp, Pistol; // the top floor of Birch
+		// The top floor of Birch, in the order the player gets to them.
+		Vec3 WakeUp;
+		Vec3 Corner;         // the last place out of the guard's sight
+		Vec3 Guard;          // where he stands in the corridor
+		Vec3 RoomDoor;       // the way past him, into the next room
+		Vec3 Pistol;         // beside the body
+		Vec3 Ambush;         // out of sight behind the far door
+		Vec3 AmbushDoor;     // in that door
 		Vec3 Sorting;        // Birch, storey 28: between the lists and the stretchers
 		Vec3 DrilledColumns; // Wreck, storey 17: beside the open tool case, two drilled columns in view
 		Vec3 ShutRoom;       // Wreck, storey 9: a corner nobody can reach, behind the fallen beam
@@ -508,10 +515,189 @@ private:
 		}
 		for (int k = 0; k < storeys; ++k)
 		{
+			const size_t blocks = Blocks.size(), nodes = Nodes.size(), fires = Fires.size();
 			EmitStorey(f, plan[static_cast<size_t>(k)], k, where);
+			if (where == Region::Birch && k == storeys - 1)
+			{
+				// Laid out by hand. The random one is only made so that everything after it stays the same.
+				Blocks.resize(blocks);
+				Nodes.resize(nodes);
+				Fires.resize(fires);
+				BuildTopFloor(k);
+			}
 		}
 		EmitRoof(f, storeys, where);
 		Plans[static_cast<int>(where)] = std::move(plan);
+	}
+
+	/**
+	 * The first minutes of the game. A room, a corridor with somebody in it, and only one way on:
+	 *
+	 *      y -1175 +------------+---------------+-----+
+	 *              |  (closed)  |  next room  body door
+	 *         -316 +------------+--door---------+     |
+	 *              | corridor     guard   |     | win |
+	 *          -84 +----------------------+ P +-+ dow |
+	 *              |  (closed)            |room | side|
+	 *          400 +---------+ stairs +---------+     |
+	 *              |         |        <- landing door |
+	 *              +---------+----------------+-------+
+	 */
+	void BuildTopFloor(int k)
+	{
+		const double z = k * StoreyHeight, top = z + StoreyHeight - SlabThickness, in = HalfWidth - WallThickness;
+		const Frame& f = Birch;
+		const Random before = Rng;
+		for (int i = 0; i < Tiles; ++i)
+		{
+			for (int j = 0; j < Tiles; ++j)
+			{
+				if (!IsStair(i, j))
+				{
+					Add(f, {TileStart(i), TileStart(j), z - SlabThickness}, {TileStart(i + 1), TileStart(j + 1), z}, Surface::Concrete);
+				}
+			}
+		}
+		EmitColumns(f, z, top);
+		for (int side = 0; side < 4; ++side)
+		{
+			for (int n = 0; n < Tiles; ++n)
+			{
+				// One hole in the outer wall, beside the way down: the first look at the burning city.
+				EmitFacade(f, static_cast<Side>(side), n, z, side == East && n == 3 ? Facade::Missing : Facade::Window, Region::Birch, side != South);
+			}
+		}
+		for (int stair = 0; stair < 2; ++stair)
+		{
+			const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]), back = stair == 0 ? x0 + Tile : x0;
+			Add(f, {x0, y0 - 6, z}, {x0 + Tile, y0 + 6, top}, Surface::DarkConcrete);
+			Add(f, {x0, y0 + Tile - 6, z}, {x0 + Tile, y0 + Tile + 6, top}, Surface::DarkConcrete);
+			Add(f, {back - 6, y0, z}, {back + 6, y0 + Tile, top}, Surface::DarkConcrete);
+			EmitStairs(f, stair, z, Region::Birch, k);
+		}
+
+		// Walls along x at y, and along y at x, each with one doorway or none.
+		const auto wall = [&](bool alongY, double at, double from, double to, double door = 0.0, double width = 0.0)
+		{
+			const auto piece = [&](double a, double b, double lo, Surface s)
+			{
+				if (b > a)
+				{
+					Add(f, alongY ? Vec3{at - 6, a, lo} : Vec3{a, at - 6, lo}, alongY ? Vec3{at + 6, b, top} : Vec3{b, at + 6, top}, s);
+				}
+			};
+			if (width <= 0.0)
+			{
+				piece(from, to, z, Surface::Drywall);
+				return;
+			}
+			const double a = door - width * 0.5, b = door + width * 0.5;
+			piece(from, a, z, Surface::Drywall);
+			piece(b, to, z, Surface::Drywall);
+			piece(a, b, z + 215, Surface::Drywall);
+			for (const double edge : {a, b}) // the frame shows where the opening is
+			{
+				Add(f, alongY ? Vec3{at - 9, edge - 5, z} : Vec3{edge - 5, at - 9, z}, alongY ? Vec3{at + 9, edge + 5, z + 219} : Vec3{edge + 5, at + 9, z + 219}, Surface::Wood);
+			}
+		};
+		constexpr double North = -316, South = -84, East = 876, PassageWest = 494, PassageEast = 706, RoomTop = 66;
+		wall(false, North, -in, East, 205, 130);
+		wall(false, South, -in, PassageWest);
+		wall(false, South, PassageEast, East);
+		wall(true, PassageWest, South - 6, RoomTop);
+		wall(true, PassageEast, South - 6, RoomTop);
+		wall(false, RoomTop, 414, East, 600, 130);
+		wall(true, 414, RoomTop, 400);
+		wall(false, 400, 400, East);
+		wall(true, 414, 800, in);
+		wall(true, 24, -in, North);
+		wall(true, East, -in, North, -700, 130);
+		wall(true, East, North, 400);
+		wall(true, East, 400, in, 600, 130);
+		// The corridor's east end: a door that is locked.
+		Add(f, {East - 10, -250, z}, {East - 5, -150, z + 212}, Surface::Wood);
+		Add(f, {East - 13, -168, z + 98}, {East - 9, -160, z + 106}, Surface::Steel);
+
+		const auto spot = [&](double x, double y) { return f.ToWorld({x, y, z}); };
+		Places.WakeUp = spot(640, 260);
+		Places.Corner = spot(555, -40);
+		Places.Guard = spot(-150, -200);
+		Places.RoomDoor = spot(205, -330);
+		Places.Pistol = spot(690, -700);
+		Places.Ambush = spot(1010, -540);
+		Places.AmbushDoor = spot(915, -700);
+		static constexpr double Ways[][2] = {
+			{640, 200}, {600, 0}, {600, -200}, {205, -200}, {-150, -200}, {-650, -200}, {205, -430}, {520, -640}, {760, -700}, {1010, -700},
+			{1010, -300}, {1010, 150}, {1010, 600}, {660, 600}, {600, 700}, {1010, -1000}, {300, -950}};
+		for (const auto& way : Ways)
+		{
+			AddNode(spot(way[0], way[1]), Region::Birch, k);
+		}
+
+		// Somebody's living room. The tea is still warm.
+		Stage = Moment::Always;
+		const Frame sofa = Place(f, {830, 250, z}, Pi);
+		Add(sofa, {-34, -95, 8}, {42, 95, 42}, Surface::Fabric);
+		Add(sofa, {-40, -100, 0}, {-22, 100, 84}, Surface::Fabric);
+		Add(sofa, {-34, -106, 0}, {42, -92, 60}, Surface::Fabric);
+		Add(sofa, {-34, 92, 0}, {42, 106, 60}, Surface::Fabric);
+		const Frame tea = Place(f, {720, 330, z}, 0.15);
+		Add(tea, {-40, -26, 36}, {40, 26, 40}, Surface::Wood);
+		Add(tea, {-37, -23, 0}, {-32, 23, 36}, Surface::Wood);
+		Add(tea, {32, -23, 0}, {37, 23, 36}, Surface::Wood);
+		Add(tea, {-20, -8, 40}, {-12, 0, 49}, Surface::White);
+		Add(tea, {6, 4, 40}, {14, 12, 49}, Surface::White);
+		Add(tea, {14, -18, 40}, {30, 2, 42}, Surface::DarkConcrete);
+		Add(f, {432, 90, z}, {470, 330, z + 190}, Surface::Wood); // shelves
+		for (int n = 0; n < 9; ++n)
+		{
+			Add(f, {466, 100 + n * 25.0, z + 50 + n % 3 * 48}, {474, 118 + n * 25.0, z + 76 + n % 3 * 48}, n % 2 == 0 ? Surface::White : Surface::Fabric);
+		}
+		Add(f, {560, 150, z}, {760, 300, z + 1.2}, Surface::Fabric); // the rug
+		Add(f, {600, 380, z + 120}, {690, 393, z + 180}, Surface::Wood); // a picture
+		Add(f, {606, 379, z + 126}, {684, 381, z + 174}, Surface::White);
+		// Only here is the power still on.
+		Add(f, {836, 100, z + 116}, {860, 124, z + 146}, Surface::WarmLight);
+		Add(f, {846, 110, z}, {850, 114, z + 116}, Surface::Steel);
+
+		// The corridor: other people's doors, and what they dropped.
+		for (const double x : {-900.0, -420.0, 330.0})
+		{
+			Add(f, {x - 48, South - 11, z}, {x + 48, South - 5, z + 212}, Surface::Wood);
+			Add(f, {x + 34, South - 14, z + 98}, {x + 42, South - 10, z + 106}, Surface::Steel);
+		}
+		for (const double x : {-700.0, -100.0})
+		{
+			Add(f, {x - 48, North + 5, z}, {x + 48, North + 11, z + 212}, Surface::Wood);
+		}
+		for (const double x : {-640.0, 420.0})
+		{
+			Add(f, {x - 70, -214, top - 7}, {x + 70, -186, top - 1}, Surface::Light);
+		}
+		Add(Place(f, {40, -110, z}, 0.4), {-28, -18, 0}, {28, 14, 34}, Surface::Fabric); // a suitcase that burst open
+		Add(Place(f, {60, -134, z}, 1.1), {-22, -14, 0}, {22, 14, 3}, Surface::White);
+		AddFire(spot(-930, -170), 60);
+
+		// The next room, turned over by somebody in a hurry.
+		AddFoldingTable(Place(f, {330, -1040, z}, 0.2));
+		const Frame desk = OnSide(Place(f, {470, -880, z + 38}, 0.5));
+		Add(desk, {-75, -38, 0}, {75, 38, 5}, Surface::Wood);
+		Add(f, {40, -760, z}, {86, -560, z + 185}, Surface::Steel); // lockers
+		Add(f, {560, -1165, z}, {760, -1120, z + 75}, Surface::Wood);
+		AddChair(Place(f, {560, -1040, z}, 0.7), Pose::Side);
+		AddChair(Place(f, {330, -520, z}, 2.0), Pose::Back);
+		for (int n = 0; n < 9; ++n)
+		{
+			Add(Place(f, {Extra.Range(420, 800), Extra.Range(-1000, -420), z}, Extra.Range(0, Pi)), {-10, -14, 0}, {10, 14, 0.8}, Surface::White);
+		}
+		Add(f, {500, -760, top - 7}, {640, -732, top - 1}, Surface::Light);
+
+		// The window side: rubble at the hole, and the landing.
+		Add(Place(f, {1120, -120, z}, 0.3), {-40, -60, 0}, {40, 60, 46}, Surface::Rubble);
+		Add(Place(f, {1110, 330, z}, -0.4), {-50, -40, 0}, {40, 40, 58}, Surface::Rubble);
+		AddFire(spot(930, 1040), 55);
+		Add(f, {560, 586, top - 7}, {700, 614, top - 1}, Surface::Light);
+		Rng = before;
 	}
 
 	void OpenPassages(Region where, std::vector<Storey>& plan)
@@ -1319,18 +1505,6 @@ private:
 		Places.PhoneCall = alder(4.85, 3.5);
 		Places.NeighbourLamp = {CedarX - HalfWidth + 40, Alder.Origin.y + TileCentre(1), PartyStorey * StoreyHeight + 130};
 		Places.CedarPivot = {CedarX + HalfWidth, 0, 0};
-		const double top = (BirchStoreys - 1) * StoreyHeight;
-		Places.WakeUp = Birch.ToWorld({TileCentre(4), TileCentre(2), top});
-		Places.Pistol = Birch.ToWorld({TileCentre(4) + 95, TileCentre(3) - 95, top});
-		// A row of blankets and first aid boxes, laid out for people who were told to wait for a helicopter.
-		for (int n = 0; n < 5; ++n)
-		{
-			const double y = TileStart(2) + 45 + n * 62.0;
-			Stage = Moment::After;
-			Add(Birch, {TileCentre(3) - 150, y, top}, {TileCentre(3) - 55, y + 45, top + 3}, n % 2 == 0 ? Surface::Fabric : Surface::White);
-		}
-		Add(Birch, {TileCentre(4) + 70, TileCentre(3) - 125, top}, {TileCentre(4) + 120, TileCentre(3) - 65, top + 38}, Surface::White);
-		Stage = Moment::Always;
 	}
 
 	/** A frame standing at a spot of another one, turned by yaw around the vertical. */

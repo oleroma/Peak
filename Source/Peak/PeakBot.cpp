@@ -136,7 +136,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	Wish.LeanTargetDeg = LeanWish;
 	Wish.bCrouch = bTreating || Now < CrouchUntil;
 	Wish.bAim = !bTreating && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Now - KnownTime < 4.0 && FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
-	Wish.bSprint = !Enemy.IsValid() && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16;
+	Wish.bSprint = (!Enemy.IsValid() && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || (bRushing && !bVisible && Route.Num() - RouteIndex > 3);
 	Wish.bTrigger = bTrigger;
 	Me->Intent = Wish;
 }
@@ -472,8 +472,19 @@ void APeakBot::AnswerCall(APeakCharacter& Target, const FVector& Place, const FV
 	}
 }
 
+void APeakBot::HuntDown(APeakCharacter& Target)
+{
+	bRushing = true;
+	if (!bVisible)
+	{
+		Learn(Target, PartLocation(Target, EPart::Chest), PeakBotDetail::FeetOf(Target), 0.0);
+		bThreat = true;
+	}
+}
+
 void APeakBot::Forget()
 {
+	bRushing = false;
 	Enemy.Reset();
 	bVisible = false;
 	bSearched = false;
@@ -716,7 +727,7 @@ void APeakBot::DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& La
 		SetCourse(Me, Layout, Layout.NearestNode(Peak::ToCore(KnownFeet)));
 	}
 	// Slow near the last sighting: rushing round the corner would waste the chance to peek it.
-	const bool bNear = FVector::DistSquared(PeakBotDetail::FeetOf(Me), KnownFeet) < FMath::Square(1500.0);
+	const bool bNear = bRushing ? Route.Num() - RouteIndex <= 3 : FVector::DistSquared(PeakBotDetail::FeetOf(Me), KnownFeet) < FMath::Square(1500.0);
 	if (Walk(Me, bNear || bSuspicious ? PeakBotDetail::SearchPace : 0.8) || (Now < NextPath && !HasArrived()))
 	{
 		return;

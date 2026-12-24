@@ -15,6 +15,7 @@
 #include "PeakCity.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
+#include "PeakOpening.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -97,8 +98,7 @@ void APeakStory::Begin()
 	NeighbourLamp->SetWorldLocation(PeakScript::At(Places.NeighbourLamp));
 	NeighbourLight->SetWorldLocation(PeakScript::At(Places.NeighbourLamp) - FVector(60.0, 0.0, 0.0));
 	Pistol->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.022f)));
-	const FVector Box = PeakScript::At(Places.Pistol) + FVector(0.0, 0.0, 38.0);
-	Pistol->SetWorldLocationAndRotation(Box + FVector(0.0, -12.0, 1.6), FRotator(0.0, 35.0, 90.0));
+	Pistol->SetWorldLocationAndRotation(PeakScript::At(Places.Pistol) + FVector(0.0, 0.0, 1.6), FRotator(0.0, 35.0, 90.0)); // flat on the floor
 
 	if (Now != EPeakAct::Party)
 	{
@@ -282,14 +282,18 @@ void APeakStory::Enter(EPeakAct Next)
 		Game->Effects()->SetFiresBurning(true);
 		Pistol->SetVisibility(true);
 		SafePlace = PeakScript::At(Places.WakeUp);
-		MovePlayer(SafePlace, PeakScript::YawTo(SafePlace, PeakScript::At(Places.Pistol)));
+		MovePlayer(SafePlace, PeakScript::YawTo(SafePlace, PeakScript::At(Places.Corner)));
 		break;
 
 	case EPeakAct::Waking:
 	{
 		Say(TEXT("Radio: Floor thirty, clear."), 4.0);
 		Say(TEXT("Radio: Keep going down. Nobody leaves."), 5.0);
-		Goal = TEXT("Take the pistol.");
+		Opening = GetWorld()->SpawnActor<APeakOpening>();
+		if (Opening)
+		{
+			Opening->Begin(*Game, *this);
+		}
 		const CityLayout& City = Game->City()->Layout();
 		const std::vector<int> Path = City.FindPath(City.NearestNode(Places.Pistol), City.NearestNode({0.0, 3000.0, 0.0}));
 		for (const int Index : Path)
@@ -306,13 +310,16 @@ void APeakStory::Enter(EPeakAct Next)
 
 	case EPeakAct::Descent:
 		Pistol->SetVisibility(false);
-		Goal = TEXT("Get down to the street.");
+		SafePlace = PeakScript::At(Places.Pistol);
 		Owned |= PeakScript::Bit(WeaponId::Glock17);
 		LastHeld = WeaponId::Glock17;
 		if (APeakCharacter* Player = FindPlayer())
 		{
 			Outfit(*Player);
-			PistolRounds = Player->Weapon().Ammo();
+			if (Opening)
+			{
+				Opening->Armed(*Player);
+			}
 		}
 		break;
 
@@ -357,6 +364,10 @@ void APeakStory::Tick(float DeltaSeconds)
 	const double Before = Clock;
 	Clock += DeltaSeconds;
 	UpdateSpeech(DeltaSeconds);
+	if (Opening && Now != EPeakAct::End)
+	{
+		Opening->Advance(*Player, DeltaSeconds);
+	}
 	UpdateGuests();
 
 	FlashLeft -= DeltaSeconds;
@@ -412,7 +423,7 @@ void APeakStory::Tick(float DeltaSeconds)
 	case EPeakAct::Waking:
 		// The eyes open, close once more, and stay open.
 		Wanted = Clock < 5.0 ? 0.5 + 0.5 * FMath::Cos(Clock * 2.2) * (1.0 - Clock / 5.0) - 0.1 * Clock : 0.0;
-		if (Clock > 1.0 && FVector::Dist(Player->GetActorLocation(), Pistol->GetComponentLocation()) < 170.0)
+		if (Clock > 1.0 && FVector::Dist(Player->GetActorLocation(), Pistol->GetComponentLocation()) < 210.0) // the doorway is within reach, so nobody leaves without it
 		{
 			Enter(EPeakAct::Descent);
 		}
@@ -506,11 +517,6 @@ void APeakStory::UpdateDescent(APeakCharacter& Player)
 		LastHeld = Player.HasWeapon(Player.Weapon().Current()) ? Player.Weapon().Current() : LastHeld;
 	}
 
-	if (!bShotHeard && Player.IsActive() && Player.Weapon().Current() == WeaponId::Glock17 && Player.Weapon().Ammo() < PistolRounds)
-	{
-		bShotHeard = true;
-		Say(TEXT("Radio: Shots upstairs. That's not us."), 5.0);
-	}
 	if (Clock > NextGroan)
 	{
 		NextGroan = Clock + FMath::FRandRange(18.0, 45.0);
@@ -611,6 +617,11 @@ void APeakStory::MovePlayer(const FVector& Feet, double Yaw)
 	}
 }
 
+bool APeakStory::EnemiesAllowed() const
+{
+	return Now == EPeakAct::Descent && Opening && Opening->IsOver();
+}
+
 FVector APeakStory::Checkpoint(double& OutYaw) const
 {
 	const CityLayout::Scene& Places = Game->City()->Layout().Places;
@@ -620,7 +631,7 @@ FVector APeakStory::Checkpoint(double& OutYaw) const
 		OutYaw = PeakScript::YawTo(Start, PeakScript::At(Places.PartyCentre));
 		return Start;
 	}
-	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Now < EPeakAct::Descent ? Places.Pistol : Places.CedarPivot));
+	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Now < EPeakAct::Descent ? Places.Corner : EnemiesAllowed() ? Places.CedarPivot : Places.AmbushDoor));
 	return SafePlace;
 }
 

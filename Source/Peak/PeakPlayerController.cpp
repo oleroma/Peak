@@ -390,9 +390,11 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	// A pad sprint lasts until the stick is let go, so the thumb does not have to keep pressing it in.
 	bSprintLatched = bSprintLatched && Move.X > 0.3 && !Input.bAim && !bCrouchToggled;
 
-	Body.Intent.Move = Move;
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	const bool bDazed = Mode && Mode->Story() && Mode->Story()->WalksSlowly();
+	Body.Intent.Move = bDazed && !Body.bIsCrouched ? Move * 0.5 : Move;
 	Body.Intent.LeanTargetDeg = UpdateLean(Input, DeltaSeconds);
-	Body.Intent.bSprint = Input.bSprint || bSprintLatched;
+	Body.Intent.bSprint = !bDazed && (Input.bSprint || bSprintLatched);
 	Body.Intent.bCrouch = Input.bCrouch || bCrouchToggled;
 	Body.Intent.bAim = Input.bAim;
 	Body.Intent.bTrigger = UpdateTrigger(Input);

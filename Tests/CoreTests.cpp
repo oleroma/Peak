@@ -511,7 +511,7 @@ static void TestWalkProbe()
 
 static void TestSynth()
 {
-	const std::vector<Synth::Clip> clips = {Synth::Thud(1), Synth::Shot(1800, 1), Synth::Shot(500, 1), Synth::Step(1), Synth::Groan(1), Synth::Ringing(), Synth::PartyMusic()};
+	const std::vector<Synth::Clip> clips = {Synth::Thud(1), Synth::Shot(1800, 1), Synth::Shot(500, 1), Synth::Step(1), Synth::Groan(1), Synth::Shout(1), Synth::Shout(2), Synth::Ringing(), Synth::PartyMusic()};
 	for (const Synth::Clip& clip : clips)
 	{
 		int peak = 0;
@@ -668,7 +668,6 @@ static void TestCity()
 	EXPECT(distance(party, city.Places.PartyCentre) < 100);
 	EXPECT(distance(near(city.Places.PartyStart), city.Places.PartyStart) < 100);
 	EXPECT(city.FindPath(party, call).size() < 6 && !city.FindPath(party, call).empty()); // through the door she stands behind
-	EXPECT(distance(wake, city.Places.Pistol) < 600);
 	const std::vector<int> out = city.FindPath(wake, street);
 	EXPECT(!out.empty());
 	bool throughWreck = false, throughAlder = false, pastFire = false, overBridge = false;

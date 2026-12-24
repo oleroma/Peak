@@ -28,6 +28,9 @@ public:
 
 	PeakCore::CrewMood GetMood() const { return Mood; }
 
+	/** An order: this person is there, run. Has to be repeated, because people move. */
+	void HuntDown(APeakCharacter& Target);
+
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 
@@ -105,6 +108,7 @@ private:
 
 	bool bVisible = false;    // in view and recognised
 	EPart Shown = EPart::Chest;
+	bool bRushing = false;    // ordered to run
 	bool bFreshTrail = false; // Known changed since the last route was made
 	bool bSearched = false;   // Known was reached and nobody was there
 	double SearchedAt = 0.0;

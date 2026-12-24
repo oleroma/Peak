@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Weapons.h"
 #include "GameFramework/GameModeBase.h"
 #include "PeakGameMode.generated.h"
 
@@ -38,6 +39,8 @@ public:
 	/** Someone without a mind and without a weapon. */
 	APeakCharacter* SpawnPerson(const FVector& Feet, double Yaw, int32 Team);
 	void Dismiss(APeakCharacter* Character);
+	/** One of the opponents, armed and searching. */
+	APeakCharacter* SpawnCrew(const FVector& Feet, double Yaw, PeakCore::WeaponId Weapon);
 
 	/** Everyone in play, dead bodies included until they are cleared. */
 	const TArray<TObjectPtr<APeakCharacter>>& Characters() const { return Everyone; }

@@ -25,6 +25,8 @@ public:
 	void Step(const FVector& At, float Volume);
 	void Thud(const FVector& At, float Volume);
 	void Groan(const FVector& At, float Volume);
+	/** One of the crew, in no language. */
+	void Shout(const FVector& At, float Volume);
 	/** Inside the player's own head. */
 	void Ringing();
 	void StartMusic(const FVector& At);
@@ -52,6 +54,7 @@ private:
 
 	TArray<PeakCore::Synth::Clip> Shots; // one per weapon
 	TArray<PeakCore::Synth::Clip> Steps;
+	TArray<PeakCore::Synth::Clip> Shouts;
 	PeakCore::Synth::Clip ThudClip;
 	PeakCore::Synth::Clip GroanClip;
 	PeakCore::Synth::Clip RingClip;

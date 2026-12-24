@@ -234,6 +234,22 @@ void APeakGameMode::Dismiss(APeakCharacter* Character)
 	}
 }
 
+APeakCharacter* APeakGameMode::SpawnCrew(const FVector& Feet, double Yaw, PeakCore::WeaponId Weapon)
+{
+	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(GetWorld(), APeakCharacter::StaticClass(), Feet, Yaw, 1);
+	if (!Body)
+	{
+		return nullptr;
+	}
+	Register(Body);
+	Body->Equip(Weapon);
+	if (APeakBot* Mind = PeakGameModeDetail::SpawnFixture<APeakBot>(GetWorld()))
+	{
+		Mind->Possess(Body);
+	}
+	return Body;
+}
+
 void APeakGameMode::SpawnBot()
 {
 	if (!CityActor)
@@ -249,18 +265,7 @@ void APeakGameMode::SpawnBot()
 		}
 	}
 	const FVector Feet = PickSpawn(Player, 1500.0, 6000.0);
-	APeakCharacter* Body = PeakGameModeDetail::SpawnBody(
-		GetWorld(), APeakCharacter::StaticClass(), Feet, FMath::FRandRange(-180.0, 180.0), 1);
-	if (!Body)
-	{
-		return;
-	}
-	Register(Body);
-	Body->Equip(static_cast<PeakCore::WeaponId>(FMath::RandRange(0, static_cast<int32>(PeakCore::WeaponId::Count) - 1)));
-	if (APeakBot* Mind = PeakGameModeDetail::SpawnFixture<APeakBot>(GetWorld()))
-	{
-		Mind->Possess(Body);
-	}
+	SpawnCrew(Feet, FMath::FRandRange(-180.0, 180.0), static_cast<PeakCore::WeaponId>(FMath::RandRange(0, static_cast<int32>(PeakCore::WeaponId::Count) - 1)));
 }
 
 FVector APeakGameMode::PickSpawn(const FVector& Avoid, double MinDistance, double MaxDistance) const
@@ -377,7 +382,7 @@ void APeakGameMode::Tick(float DeltaSeconds)
 		{
 			Waiting.Add(Character->GetController());
 		}
-		else if (DeadFor > PeakGameModeDetail::BodySeconds)
+		else if (DeadFor > PeakGameModeDetail::BodySeconds && Character->Team != 2) // the story's dead stay where they are
 		{
 			Expired.Add(Character.Get());
 		}
