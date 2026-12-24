@@ -580,6 +580,8 @@ def main(arguments):
     if only:
         entries = [entry for entry in entries if any(entry["id"] == word or entry["id"].startswith(word.rstrip("/") + "/") for word in only)]
     STAGING.mkdir(parents=True, exist_ok=True)
+    # Without a window there is no content browser to show the new assets in, and asking for it ends the program.
+    unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.SyncToBrowser 0")
     with unreal.ScopedSlowTask(max(len(entries), 1), "Importing real models") as progress:
         for entry in entries:
             progress.enter_progress_frame(1, entry["id"])

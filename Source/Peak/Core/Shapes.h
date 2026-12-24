@@ -17,6 +17,7 @@ struct ShapeVertex
 {
 	Vec3 At;
 	Vec3 Normal;
+	double Nail = 0.0, Fold = 0.0; // see SkinSurface.h
 };
 
 /** Triangles of one finish, three indices each. */

@@ -45,11 +45,11 @@ APeakCity::APeakCity()
 	CedarRoot->SetMobility(EComponentMobility::Movable);
 	static const TCHAR* const Prefixes[] = {TEXT(""), TEXT("Before"), TEXT("After")};
 	static_assert(UE_ARRAY_COUNT(Prefixes) == static_cast<int32>(Moment::Count), "one prefix per moment");
-	static const TCHAR* const Layers[] = {TEXT(""), TEXT("Other"), TEXT("Dressed")};
+	static const TCHAR* const LayerNames[] = {TEXT(""), TEXT("Other"), TEXT("Dressed")};
 	for (int32 Index = 0; Index < PeakCityMeshes::AllMeshes; ++Index)
 	{
 		const bool bCedar = PeakCityMeshes::MomentOf(Index) == Moment::Before;
-		const FString Name = FString(Layers[Index / PeakCityMeshes::PerLayer]) + Prefixes[Index / PeakCityMeshes::Kinds % PeakCityMeshes::Moments] + Names[Index % PeakCityMeshes::Kinds];
+		const FString Name = FString(LayerNames[Index / PeakCityMeshes::PerLayer]) + Prefixes[Index / PeakCityMeshes::Kinds % PeakCityMeshes::Moments] + Names[Index % PeakCityMeshes::Kinds];
 		UInstancedStaticMeshComponent* Mesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(*Name);
 		Mesh->SetupAttachment(bCedar ? CedarRoot.Get() : RootComponent.Get());
 		// Panes are removed one by one when they break and faulty lamps switch, everything else never changes.

@@ -1260,18 +1260,22 @@ void APeakBot::ConsiderFlank(const APeakCharacter& Me, const APeakGameMode& Mode
 	}
 }
 
+/** The way round that belongs to his post counts as long as the enemy is on that floor. */
+bool APeakBot::HasPlannedFlank() const
+{
+	return bPosted && FMath::Abs(KnownFeet.Z - Peak::ToUnreal(MyPost.Feet).Z) <= 250.0;
+}
+
 PeakCore::FlankFacts APeakBot::FlankChance(const APeakCharacter& Me, const APeakGameMode& Mode) const
 {
 	PeakCore::FlankFacts Facts;
 	const FVector Home = Peak::ToUnreal(MyPost.Feet);
-	if (!bPosted || FMath::Abs(KnownFeet.Z - Home.Z) > 250.0)
-	{
-		return Facts; // no way round is known
-	}
+	const bool bPlanned = HasPlannedFlank();
 	Facts.SinceSeen = Now - LastSeenTime;
 	Facts.SinceNews = Now - KnownTime;
-	Facts.WayToGo = FVector::Dist(Peak::ToUnreal(MyPost.Flank), PeakBotDetail::FeetOf(Me));
-	Facts.PostToEnemy = FVector::Dist(Home, KnownFeet);
+	// Without a plan StartFlank looks for a way on the map, and whoever is that near needs none.
+	Facts.WayToGo = FVector::Dist(bPlanned ? Peak::ToUnreal(MyPost.Flank) : KnownFeet, PeakBotDetail::FeetOf(Me));
+	Facts.PostToEnemy = FVector::Dist(bPlanned ? Home : PeakBotDetail::FeetOf(Me), KnownFeet);
 	Facts.Hurt = WoundUrgency > PeakBotDetail::SeriousWound;
 	Facts.SomebodyGoes = MateMoves(Me, Mode);
 	for (const TObjectPtr<APeakCharacter>& Person : Mode.Characters())
@@ -1280,6 +1284,7 @@ PeakCore::FlankFacts APeakBot::FlankChance(const APeakCharacter& Me, const APeak
 		{
 			const APeakBot* Mate = Cast<APeakBot>(Person->GetController());
 			Facts.MateBusy |= Mate && Mate->Enemy == Enemy && (Now - Mate->LastSeenTime < 1.5 || Now - Mate->LastHit < 3.0);
+			Facts.EdgeHeld |= Mate && Mate->Enemy == Enemy && (Mate->PeekSide != 0.0 || Mate->FiresAtEdge()) && Now - Mate->LastSeenTime < 8.0;
 		}
 	}
 	return Facts;
@@ -1292,6 +1297,28 @@ bool APeakBot::StartFlank(const APeakCharacter& Me, const APeakGameMode& Mode)
 		return false;
 	}
 	const PeakCore::CityLayout& Layout = Mode.City()->Layout();
+	if (!HasPlannedFlank())
+	{
+		const FVector Feet = PeakBotDetail::FeetOf(Me);
+		const std::vector<int> Way = PeakCore::WayRound(Layout.Nodes, Layout.NearestNode(Peak::ToCore(Feet)), Peak::ToCore(KnownFeet), Peak::ToCore((Feet - KnownFeet).GetSafeNormal2D()));
+		if (Way.size() < 2)
+		{
+			NextFlank = Now + 4.0; // he stays where he is of some use
+			return false;
+		}
+		EndPeek(0.0);
+		Begin(EErrand::Flank);
+		ClearRoute();
+		for (const int Node : Way)
+		{
+			Route.Add(Peak::ToUnreal(Layout.Nodes[static_cast<size_t>(Node)].Position));
+		}
+		RouteGoal = Way.back();
+		RouteIndex = 1;
+		NextPath = Now + 1.0;
+		NextFlank = Now + 20.0;
+		return true;
+	}
 	EndPeek(0.0);
 	Begin(EErrand::Flank);
 	SetCourse(Me, Layout, Layout.NearestNode(MyPost.Flank));

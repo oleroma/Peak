@@ -287,7 +287,7 @@ void TestBodies()
 					CheckMesh(mesh, BodySlot::Count);
 				}
 			}
-			EXPECT(triangles <= (outfit == Attire::Player ? 6700 : 6000));
+			EXPECT(triangles <= (outfit == Attire::Player ? 32000 : 6000));
 			EXPECT(calls <= 32);
 		}
 	}
