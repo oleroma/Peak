@@ -126,9 +126,10 @@ def box_inputs(material, x, y, position):
     return pins
 
 
-FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
-FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
-FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
+if unreal.is_editor():  # the running game has no such type
+    FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
+    FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
 
 
 def build_surface(material):
@@ -420,6 +421,64 @@ def build_glass(material):
     LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
 
 
+GUN = """
+// Side: x and z on the gun in cm. Across: y and the finish. Pixel: width of a pixel in cm.
+float3 At = float3(Side.x, Across.x, Side.y);
+int kind = int(Across.y + 0.5);
+float close = saturate(1.6 - Pixel * 9.0);
+float speck = (frac(sin(dot(floor(At * 9.0), float3(12.9898, 78.233, 37.719))) * 43758.5453) - 0.5) * close;
+float worn = 0.5 + 0.25 * (sin(At.x * 0.61 + 2.1 * sin(At.z * 0.9)) + sin(At.x * 0.23 - At.z * 1.3 + At.y));
+float3 tone = float3(0.048, 0.049, 0.054);          // blued or phosphated steel
+float rough = 0.50 - 0.10 * worn + 0.10 * speck;
+float metal = 0.55;
+if (kind == 1)                                      // bare steel, brushed along the gun
+{
+    float brush = (frac(sin(floor(At.z * 14.0) * 12.9898 + floor(At.y * 14.0) * 4.1) * 43758.5453) - 0.5) * close;
+    tone = float3(0.175, 0.175, 0.185) * (1.0 + 0.25 * brush);
+    rough = 0.36 + 0.12 * brush;
+    metal = 0.85;
+}
+else if (kind == 2)                                 // oiled wood with its grain along the gun
+{
+    float across = At.z + 0.35 * sin(At.x * 0.17 + 0.6) + 0.12 * sin(At.x * 0.55 + At.z) + 0.5 * At.y;
+    float ring = sin(across * 5.0 + 1.6 * sin(across * 1.7 + At.x * 0.04));
+    float pore = frac(sin(floor(At.x * 0.9) * 12.9898 + floor(across * 13.0) * 78.233) * 43758.5453) * close;
+    tone = lerp(float3(0.105, 0.036, 0.013), float3(0.165, 0.060, 0.021), 0.5 + 0.5 * ring) * (1.0 - 0.3 * pore * pore);
+    rough = 0.44 - 0.06 * ring + 0.10 * pore;
+    metal = 0.0;
+}
+else if (kind == 3)                                 // moulded polymer, finely stippled
+{
+    tone = float3(0.026, 0.026, 0.025) * (1.0 + 0.5 * speck);
+    rough = 0.74 + 0.16 * speck;
+    metal = 0.0;
+}
+else if (kind == 4) { tone = float3(0.75, 0.75, 0.68); rough = 0.6; metal = 0.0; }    // sight paint
+else if (kind == 5) { tone = float3(0.62, 0.40, 0.14); rough = 0.30; metal = 1.0; }   // brass
+else if (kind == 6) { tone = float3(0.33, 0.018, 0.013); rough = 0.42; metal = 0.0; } // shotgun hull
+else if (kind == 7) { tone = float3(0.004, 0.004, 0.004); rough = 1.0; metal = 0.0; } // inside
+float glow = kind == 4 ? 0.6 : 0.0;
+float3 shine = float3(saturate(rough), metal, glow);
+return tone;
+"""
+
+
+def build_gun(material):
+    """The guns of Core/WeaponModels.h in one draw call a part: the mesh carries the place on the gun and the finish."""
+    side = node(material, unreal.MaterialExpressionTextureCoordinate, -1400, 0, coordinate_index=0)
+    across = node(material, unreal.MaterialExpressionTextureCoordinate, -1400, 160, coordinate_index=1)
+    footprint = times(material, -1400, 320, node(material, unreal.MaterialExpressionPixelDepth, -1600, 320), const_b=0.002)
+
+    def look(y, last):
+        return custom(material, -900, y, GUN.replace("return tone;", last), FLOAT3,
+                      Side=side, Across=across, Pixel=footprint)
+    base, shine = look(-100, "return tone;"), look(250, "return shine;")
+    LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(mask(material, -500, 200, shine, r=True), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(mask(material, -500, 300, shine, g=True), "", PROP.MP_METALLIC)
+    LIB.connect_material_property(times(material, -300, 400, base, mask(material, -500, 400, shine, b=True)), "", PROP.MP_EMISSIVE_COLOR)
+
+
 def build_blood(material):
     LIB.connect_material_property(colour(material, -400, -100, (0.11, 0.003, 0.002, 1.0)), "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(scalar(material, -400, 120, "Roughness", 0.18), "", PROP.MP_ROUGHNESS)
@@ -622,6 +681,7 @@ def clear(material):
 MATERIALS = (
     ("M_Surface", 3, build_surface),
     ("M_Body", 2, build_body),
+    ("M_Gun", 1, build_gun),
     ("M_Concrete", 2, build_concrete),
     ("M_Plaster", 2, build_plaster),
     ("M_Wood", 2, build_wood),

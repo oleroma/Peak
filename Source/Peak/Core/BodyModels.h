@@ -697,6 +697,7 @@ struct GunHold
 	ShapeFrame Gun;
 	WeaponId Id = WeaponId::M4A1;
 	double Firmness = 0.0;
+	const struct HandHold* Left = nullptr; // where the left hand is while it works on the gun, else on the handguard
 };
 
 struct HandHold
@@ -800,7 +801,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 		Vec3 wrist = hand.Origin, palm = hand.Point({0, 0, -4});
 		if (firm > 0.0)
 		{
-			const HandHold grip = HoldOf(hold.Id, i == 0);
+			const HandHold grip = i == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, i == 0);
 			const ShapeFrame holding = hold.Gun.Inside(grip.At);
 			const Vec3 held = holding.Point(grip.Wrist);
 			// The shoulder blade slides forward after a far hand.

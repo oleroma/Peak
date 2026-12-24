@@ -139,6 +139,34 @@ void Named(bool ok, const WayStop& stop, const char* what, int line)
 }
 #define EXPECT_AT(stop, cond) Named((cond), (stop), #cond, __LINE__)
 
+/** The walls are thinner than a stride: a way that is only checked now and then can lead through one. */
+void TestNoWayThroughWalls(const CityLayout& city)
+{
+	BlockIndex index;
+	index.Build(city.Blocks);
+	int links = 0, through = 0;
+	for (const NavNode& from : city.Nodes)
+	{
+		for (const int next : from.Links)
+		{
+			const Vec3 a = from.Position, b = city.Nodes[static_cast<size_t>(next)].Position;
+			const int steps = std::max(static_cast<int>(std::hypot(b.x - a.x, b.y - a.y) / 3.0), 1);
+			double z = a.z;
+			bool hit = false;
+			for (int i = 0; i <= steps && !hit; ++i)
+			{
+				const double t = static_cast<double>(i) / steps, x = Lerp(a.x, b.x, t), y = Lerp(a.y, b.y, t);
+				index.FindGround(x, y, z - BlockIndex::StepUp, z + BlockIndex::StepUp, z);
+				hit = index.SegmentBlocked(x, y, z + 100, z + 120);
+			}
+			++links;
+			through += hit;
+		}
+	}
+	std::printf("%d links, %d of them through a wall\n", links, through);
+	EXPECT(links > 10000 && through == 0);
+}
+
 void TestTheWholeWay(const CityLayout& city)
 {
 	const int wake = city.NearestNode(city.Places.WakeUp);
@@ -439,6 +467,7 @@ int main()
 	const CityLayout city;
 	std::printf("%zu blocks, %zu points, %zu fires\n", city.Blocks.size(), city.Nodes.size(), city.Fires.size());
 	EXPECT(city.Blocks.size() < 24102 * 5 / 4);
+	TestNoWayThroughWalls(city);
 	TestTheWholeWay(city);
 	TestNoWayRound(city);
 	TestCrew(city);
