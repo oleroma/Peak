@@ -1,6 +1,7 @@
 #include "PeakBot.h"
 
 #include "CollisionQueryParams.h"
+#include "Core/Exposure.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "PeakCharacter.h"
@@ -192,6 +193,11 @@ FVector APeakBot::PartLocation(const APeakCharacter& Body, EPart Part)
 	{
 		return Body.HeadLocation();
 	}
+	if (Part == EPart::Hands)
+	{
+		// Zones 6 and 7 are the left arm, which holds the gun farthest out.
+		return Body.BodyFrame().TransformPosition(Peak::ToUnreal(PeakCore::BodyZones(Body.BodyPosture())[7].B));
+	}
 	// The legs stay planted in a lean, which is what makes leaning safer than stepping out.
 	const FVector Feet = PeakBotDetail::FeetOf(Body);
 	const double Tall = FMath::Clamp((Body.HeadLocation().Z - Feet.Z) / 166.0, 0.2, 1.0);
@@ -202,12 +208,10 @@ double APeakBot::VisibleShare(const APeakCharacter& Me, const APeakCharacter& Ot
 {
 	const FVector Eye = Me.EyeLocation();
 	const FTransform Frame = Other.BodyFrame();
-	double Share = 0.0;
-	for (const PeakCore::BodySample& Sample : PeakCore::BodySamples(Other.BodyPosture()))
+	return PeakCore::ExposedOutline(PeakCore::BodyZones(Other.BodyPosture()), Peak::ToCore(Frame.InverseTransformPosition(Eye)), [&](const PeakCore::Vec3& Point)
 	{
-		Share += ClearLine(GetWorld(), Eye, Frame.TransformPosition(Peak::ToUnreal(Sample.At)), &Me, &Other) ? Sample.Weight : 0.0;
-	}
-	return Share;
+		return ClearLine(GetWorld(), Eye, Frame.TransformPosition(Peak::ToUnreal(Point)), &Me, &Other);
+	});
 }
 
 APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, EPart& OutPart) const
@@ -246,6 +250,10 @@ APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mo
 		}
 		View.Exposed = PeakCore::ExposedShare(bShows[static_cast<int32>(EPart::Head)], bShows[static_cast<int32>(EPart::Chest)],
 			bShows[static_cast<int32>(EPart::Hip)], bShows[static_cast<int32>(EPart::Knees)]);
+		if (bShows[static_cast<int32>(EPart::Hands)])
+		{
+			View.Exposed = FMath::Max(View.Exposed, 0.05); // a gun held round a corner
+		}
 		const double Rate = PeakCore::NoticeRate(View, Mood);
 		if (Rate > OutRate)
 		{

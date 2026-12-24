@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
 #include "Core/HitReaction.h"
+#include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
@@ -70,6 +71,8 @@ public:
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }
+	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
+	const PeakCore::CornerPeek& Peeking() const { return Corner; }
 
 	/** The frame of the body: origin between the feet, x forward, y right, z up. */
 	FTransform BodyFrame() const;
@@ -89,6 +92,8 @@ public:
 private:
 	void UpdateMovement(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
+	void WorkCorner(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateBodyMeshes();
@@ -126,6 +131,8 @@ private:
 	PeakCore::HitReaction Reaction;
 	PeakCore::BodyPose Pose;
 	PeakCore::LeanMotion Lean;
+	PeakCore::CornerPeek Corner;
+	PeakCore::LeanWeight GunWeight;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
 
@@ -136,6 +143,8 @@ private:
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
 	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
+	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
+	double CrouchKept = 1.0;                       // less when aiming over low cover
 	double SwayTime = 0.0;
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
 	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering

@@ -35,6 +35,18 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
 
+## Working a corner
+
+Nothing here has a button. It follows from the lean, one continuous movement from cover to full view.
+
+1. Stand close behind an edge and roll towards it. The gun goes to the edge first and rests there while your head is still hidden. Pull the trigger now and you fire blind: wide, with a hard kick, and only your arms can be hit.
+2. Roll on. The gun stays on the edge and your head comes round to the sights. Aimed at rest, the gun sways and kicks much less.
+3. Roll farther to see and show more. Roll back and you are hidden again.
+
+Holding aim near an edge or over a sill rests the gun too. Crouched behind low cover, aiming brings you up just far enough to shoot over it. Walking, reloading or being hit takes the gun off the edge.
+
+What enemies react to is the share of your outline that they can see, arms included, and for how long. Coming out at the same place again and again gets you shot.
+
 ## Phone as the gyro (GyroPhone)
 
 A phone running GyroPhone can replace the pad's motion sensors.

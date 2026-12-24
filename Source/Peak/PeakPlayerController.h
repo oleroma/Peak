@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Core/GyroAim.h"
 #include "Core/PadReports.h"
+#include "Core/Peek.h"
 #include "GameFramework/PlayerController.h"
 #include "PeakDsuClient.h"
 #include "PeakPadReader.h"
@@ -89,7 +90,8 @@ public:
 	UPROPERTY(Config) float StickPitchDegPerSec = PeakDefaults::StickPitchDegPerSec;
 	UPROPERTY(Config) float StickDeadzone = 0.12f;
 	UPROPERTY(Config) float StickCurve = 1.8f;
-	UPROPERTY(Config) float KeyLeanDegPerSec = 110.0f;
+	/** The fastest a lean by key gets. It takes a moment to reach and to stop. */
+	UPROPERTY(Config) float KeyLeanSpeed = 230.0f;
 	UPROPERTY(Config) float GyroYawSensitivity = PeakDefaults::GyroYawSensitivity;
 	UPROPERTY(Config) float GyroPitchSensitivity = PeakDefaults::GyroPitchSensitivity;
 	UPROPERTY(Config) float GyroLeanSensitivity = PeakDefaults::GyroLeanSensitivity;
@@ -141,6 +143,7 @@ private:
 	PeakCore::GyroAim Gyro;
 	uint32 PadPressed = 0;             // buttons that went down this frame
 	double GyroLeanDeg = 0.0;
+	PeakCore::KeyLean KeyLeaning;
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
 	double HelpSecondsLeft = 6.0; // gone before the first corner, where it would hide the guard
 	int32 MenuRow = 0;

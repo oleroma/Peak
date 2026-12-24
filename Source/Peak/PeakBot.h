@@ -38,7 +38,7 @@ private:
 	enum class EErrand : uint8 { Patrol, Search, Hide };
 
 	/** Points on a body to look for and to aim at, the best target first. */
-	enum class EPart : uint8 { Chest, Hip, Head, Knees, Count };
+	enum class EPart : uint8 { Chest, Hip, Head, Knees, Hands, Count };
 
 	// Senses
 	static FVector PartLocation(const APeakCharacter& Body, EPart Part);
