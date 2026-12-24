@@ -26,8 +26,11 @@ constexpr double AimBehindEdge = 0.35; // how far the gun is raised while the ey
 constexpr double ReachCm = 32.0;       // how far beside the eye the arms still hold a gun
 constexpr double TakeUpPerSecond = 7.0;
 constexpr double LetGoPerSecond = 16.0;
+constexpr double HandCmPerSecond = 300.0; // the fastest that arms swing four kilograms sideways and stop them again
+constexpr double HipSide = 14.0;         // the gun at the hip, to the right of the eye
 constexpr double SteadyCm = 4.0;       // past the edge the hand still steadies the gun on it, this far fully
 constexpr double LetGoCm = 13.0;       // and from here on not at all
+constexpr double WatchCm = 20.0;       // the edge is kept in mind for this long, so that the gun is out of the wall when a fast lean comes back
 constexpr double RestedSway = 0.3;     // what is left of the sway and the kick with the gun rested
 constexpr double RestedKick = 0.6;
 constexpr double BlindSway = 3.0;      // and with the gun held out at arm's length, unseen
@@ -56,6 +59,8 @@ struct PeekInput
 	double MuzzleForwardCm = 46.0;
 	double SightHeightCm = 6.6; // over the barrel
 	double SpeedCmS = 0.0;
+	double GunSideCm = 13.0;    // how far right of the eye the gun is by itself: less on its way to the sights
+	double GunRoomCm = 0.0;     // the gun is held short enough for something this far ahead of the eye
 	bool Aiming = false;        // the player holds the aim button
 	bool CanRest = true;        // both hands free, on the ground, not sprinting
 };
@@ -155,6 +160,7 @@ public:
 			found = FindCorner(in, LastSide, trace);
 		}
 		LastSide = found.Side != 0 ? found.Side : LastSide;
+		LastFound = found.Side != 0;
 		const double eye = EyeSide(in.LeanDeg, in.Posture);
 		PutSightsUp(in, found, eye);
 
@@ -178,8 +184,9 @@ public:
 		// The gun hangs on the right. At a right corner it is out as soon as the eye is, at a left one it has to be brought.
 		SeesPast = Edge.Side < 0 && keep(SeesPast, Edge.Side * (Edge.Y - eye), 0.0, 1.5);
 		Meant = in.Aiming || Sights || SeesPast || keep(Meant, -in.LeanDeg * Edge.Side, -5.0, -3.0);
+		const double carried = Edge.Side < 0 ? HipSide : 0.0; // a gun at the hip comes past a left edge that much later
 		Still = keep(Still, in.SpeedCmS, 110.0, 170.0);
-		Reachable = keep(Reachable, -out, ReachCm - 4.0, ReachCm - 1.0) && keep(Reachable, out, LetGoCm, LetGoCm + 2.0);
+		Reachable = keep(Reachable, -out, ReachCm - 4.0, ReachCm - 1.0) && keep(Reachable, out, WatchCm + carried, WatchCm + carried + 2.0);
 		const double wanted = found.Side != 0 && Meant && Still && Reachable ? 1.0 : 0.0;
 		// The sights are of use from where the eye looks past the edge.
 		const double past = Edge.Side * (eye - Edge.Y);
@@ -191,7 +198,24 @@ public:
 		const double bears = std::asin(Clamp((past - BarrelHalfWidth - 0.3) / height, 0.0, 1.0)) * RadToDeg;
 		Cant += ((Joined ? -Edge.Side * std::max(towards - bears, 0.0) : 0.0) - Cant) * (1.0 - std::exp(-CantPerSecond * dt));
 		Narrow = BarrelHalfWidth + height * std::sin(std::max(towards + Cant * Edge.Side, 0.0) * DegToRad);
-		Rest = MoveTowards(Rest, wanted, (wanted > Rest ? TakeUpPerSecond : LetGoPerSecond) * dt);
+		// Behind the wall there is only room for a raised gun. So it goes to an edge raised and is levelled there, and to
+		// come back it is raised first.
+		LettingGo = Edge.Side != 0 && wanted < Rest;
+		if (LettingGo)
+		{
+			const double pitch = in.AimPitchDeg * DegToRad, reach = in.GunForwardCm + in.MuzzleForwardCm + 4.0;
+			HomeRoom = trace(LeanPose{in.LeanDeg, in.Posture}.Eye() + Vec3{0, in.GunSideCm, -BelowEye}, Vec3{std::cos(pitch), 0.0, std::sin(pitch)}, reach);
+			HomeRoom = HomeRoom < reach ? HomeRoom : 1e6;
+		}
+		if (out > carried + 3.0)
+		{
+			Rest = wanted; // the head has carried the gun past the edge: there is nothing to move
+		}
+		else if (!LettingGo || in.GunRoomCm <= HomeRoom + 3.0)
+		{
+			const double way = std::fabs(GunLine() - eye) + HipSide; // Smooth() is half as fast again in the middle
+			Rest = MoveTowards(Rest, wanted, std::min(wanted > Rest ? TakeUpPerSecond : LetGoPerSecond, HandCmPerSecond / (1.5 * way)) * dt);
+		}
 		Touched = Armed && Rest > 0.6;
 		Armed = !Touched && (Armed || Rest < 0.1);
 		if (Rest <= 0.0)
@@ -204,7 +228,7 @@ public:
 		{
 			Out = out;
 		}
-		SinceEdge = Edge.Side != 0 ? 0.0 : SinceEdge + dt;
+		SinceEdge = LastFound || Edge.Side != 0 ? 0.0 : SinceEdge + dt;
 		FeelBelow(in, dt, trace);
 	}
 
@@ -219,7 +243,7 @@ public:
 		// has come round and carries it.
 		const double off = GunLine() - gunY;
 		const double hold = Smooth(Rest) * (off * Edge.Side > 0.0 ? 1.0 : Ahead());
-		return Clamp(off * hold, -PeekTuning::ReachCm - 13.0, PeekTuning::ReachCm + 13.0);
+		return Clamp(off * hold, -PeekTuning::ReachCm - 25.0, PeekTuning::ReachCm + 25.0);
 	}
 
 	/** 0 free, 1 the gun lies on something: an edge beside it or a sill below. */
@@ -228,6 +252,8 @@ public:
 	double Blind() const { return Edge.Side == 0 ? 0.0 : Smooth(Rest) * Ramp(-Out, 6.0, 18.0); }
 	/** The side of the corner that is worked, 0 for none. */
 	int Side() const { return Edge.Side; }
+	/** There is an edge in reach, held or not, or there was one a moment ago. */
+	bool Near() const { return SinceEdge < 0.5; }
 	const CornerEdge& Corner() const { return Edge; }
 	/** The lean has brought the eye to the sights, so the gun is aimed without the aim button. */
 	bool OnSights() const { return Sights; }
@@ -235,12 +261,12 @@ public:
 	double CantDeg() const { return Cant; }
 	/** How far aiming may raise the gun, 0 to 1. With the head still behind the edge there is nothing to look at through the sights. */
 	double AimLimit() const { return Edge.Side != 0 && Rest > 0.0 && !Joined ? PeekTuning::AimBehindEdge : 1.0; }
-	/** At a corner, or only just off it: a gun that has to go back must not take its time and pass through the wall. */
-	bool TucksAtOnce() const { return SinceEdge < 0.15; }
 	/** 1 with the gun held at an edge, whether the head is behind it or not. */
 	double Holding() const { return Smooth(Rest); }
-	/** On its way to the edge. A gun drawn back from the wall is not pushed out before it is there. */
-	bool OnTheWay() const { return Edge.Side != 0 && Rest < 1.0 && Ahead() > 0.0; }
+	/** Lies at the edge and stays: whatever is still in front of it there, it is only drawn back from. */
+	bool Settled() const { return Edge.Side != 0 && Rest >= 1.0 && !LettingGo; }
+	/** The room to hold the gun short for, given what is free ahead of it where it is now. */
+	double RoomFor(double freeCm) const { return LettingGo ? std::min(freeCm, HomeRoom) : freeCm; }
 	/** The gun came to rest in this frame. */
 	bool JustTouched() const { return Touched; }
 
@@ -309,10 +335,9 @@ private:
 	template <typename TraceFunction>
 	static bool GunBehindWall(const PeekInput& in, TraceFunction&& trace)
 	{
-		constexpr double HipSide = 14.0;
 		const double pitch = in.AimPitchDeg * DegToRad, reach = in.GunForwardCm + in.MuzzleForwardCm;
 		const Vec3 along{std::cos(pitch), 0.0, std::sin(pitch)}, eye = LeanPose{in.LeanDeg, in.Posture}.Eye() - Vec3{0, 0, PeekTuning::BelowEye};
-		return trace(eye + Vec3{0, HipSide, 0}, along, reach) < reach && trace(eye, along, reach) >= reach;
+		return trace(eye + Vec3{0, PeekTuning::HipSide, 0}, along, reach) < reach && trace(eye, along, reach) >= reach;
 	}
 
 	template <typename TraceFunction>
@@ -337,20 +362,52 @@ private:
 
 	CornerEdge Edge;
 	int LastSide = 0;
+	bool LastFound = false;
+	double SinceEdge = 1.0;
 	int SightsSide = 0;
 	double Rest = 0.0;
-	double SinceEdge = 1.0;
 	double Join = 0.0; // 1 with the sights at the eye
 	double Cant = 0.0;
 	double Narrow = PeekTuning::GunHalfWidth; // what the barrel needs between the sights and the edge
 	double Out = 0.0; // the eye past the gun's line; negative is behind cover
 	double Below = 0.0;
+	double HomeRoom = 1e6; // ahead of the gun where it goes back to
+	bool LettingGo = false;
 	bool Meant = false, Still = true, Reachable = false;
 	bool SeesPast = false;
 	bool Joined = false;
 	bool Sights = false;
 	bool Touched = false;
 	bool Armed = true; // the next contact is a new one
+};
+
+/** Keeps the gun out of the wall on its way to an edge, at it and back. Fed once a frame, after CornerPeek. */
+struct CornerCarry
+{
+	double RoomCm = 1e6; // for the high ready
+	bool AtEdge = false; // which it then takes calmly: nothing pushes the gun, it waits at the edge until it is up
+	double BackCm = 0.0; // drawn straight back
+	double DipDeg = 0.0; // and what the arms cannot take back, the muzzle does by pointing down
+
+	/** The muzzle would end at reach ahead of the eye, and the line of the barrel is free for so much. */
+	void Update(const CornerPeek& corner, double reachCm, double freeCm, double muzzleForwardCm, double dt)
+	{
+		constexpr double Most = 34.0, PerSecond = 25.0;
+		const bool settled = corner.Settled();
+		// Not more than a gun needs to be level, or raising it again begins late.
+		RoomCm = settled ? reachCm + 25.0 : std::min(corner.RoomFor(freeCm), reachCm + 25.0);
+		AtEdge = corner.Near();
+		const double need = settled ? std::max(reachCm - freeCm, 0.0) : 0.0, back = std::min(need, Most);
+		// Along the way of the muzzle, so that it is no faster while it dips.
+		const double wanted = back + muzzleForwardCm * std::acos(Clamp(1.0 - (need - back) / muzzleForwardCm, 0.2, 1.0));
+		const double most = PeekTuning::HandCmPerSecond * dt;
+		Way += Clamp((wanted - Way) * (1.0 - std::exp(-PerSecond * dt)), -most, most);
+		BackCm = std::min(Way, Most);
+		DipDeg = -(Way - BackCm) / muzzleForwardCm * RadToDeg;
+	}
+
+private:
+	double Way = 0.0;
 };
 
 /**

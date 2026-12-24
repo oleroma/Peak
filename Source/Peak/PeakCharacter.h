@@ -217,7 +217,8 @@ private:
 
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
-	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
+	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right
+	PeakCore::CornerCarry CornerWay;               // keeps the gun out of the wall beside a corner
 	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
 	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins
 	double CrouchKept = 1.0;                       // less when aiming over low cover

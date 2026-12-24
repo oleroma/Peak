@@ -46,8 +46,8 @@ public:
 	APeakCharacter* SpawnPost(const PeakCore::CrewPost& Post);
 	/** Where this person waits and walks, or null for those who wander. For the bot, whose body is made before the post is known: ask in Tick. */
 	const PeakCore::CrewPost* PostOf(APeakCharacter* Body) const;
-	/** Out of the player's sight and at least this far away. */
-	bool MayAppear(const FVector& Feet, double Distance) const;
+	/** Out of the player's sight, unless that does not matter, and at least this far away. */
+	bool MayAppear(const FVector& Feet, double Distance, bool bInView = false) const;
 	/** Takes all living opponents out of play. */
 	void ClearCrew(bool bOnlyUnseen);
 

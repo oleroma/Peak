@@ -28,6 +28,7 @@ inline constexpr EngineSetting EngineSettings[] = {
 	// Sharpness. 1 is FXAA, 2 TAA, 4 TSR, which also rebuilds detail from earlier frames.
 	{"r.ScreenPercentage", {75, 80, 85, 100}},
 	{"r.AntiAliasingMethod", {1, 2, 4, 4}},
+	{"r.TSR.History.ScreenPercentage", {100, 100, 100, 200}}, // 200 cost a third of the frame on an RTX 5060
 	{"r.Tonemapper.Sharpen", {0, 0.35, 0.25, 0.25}},
 	// Shadows of the moon, then of lamps.
 	{"r.Shadow.CSM.MaxCascades", {2, 2, 3, 3}},
