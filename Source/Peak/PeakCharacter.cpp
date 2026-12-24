@@ -143,6 +143,7 @@ void APeakCharacter::BeginPlay()
 		if (Material)
 		{
 			Material->SetScalarParameterValue(TEXT("Roughness"), Looks[Index].Roughness);
+			Material->SetScalarParameterValue(TEXT("Night"), Team == 1 ? 1.0f : 0.0f);
 		}
 		BodyFinishes.Add(Material);
 	}

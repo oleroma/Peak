@@ -22,7 +22,7 @@ static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
 static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds % Moments); }
 /** The second half of the meshes holds the boxes of furniture, cars and rubble: solid, but drawn by APeakProps. */
 static bool IsDressed(int32 Mesh) { return Mesh >= Kinds * Moments; }
-constexpr float LampBrightness = 80.0f; // candela
+constexpr float LampBrightness = 30.0f; // as bright on the floor as 80 candela
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 }
 
@@ -200,10 +200,12 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		const FVector Down = -Tube.GetRotation().GetUpVector();
 		Lamp->SetWorldLocationAndRotation(Tube.GetLocation() + Down * 8.0, Down.Rotation());
 		Lamp->SetCastShadows(false);
-		Lamp->SetIntensityUnits(ELightUnits::Candelas);
+		// Not by the square of the distance: next to a wall that burns the picture out, and the floor stays dark.
+		Lamp->SetUseInverseSquaredFalloff(false);
+		Lamp->SetLightFalloffExponent(2.0f);
 		Lamp->SetIntensity(PeakCityMeshes::LampBrightness);
 		Lamp->SetLightColor(Color);
-		Lamp->SetAttenuationRadius(430.0f);
+		Lamp->SetAttenuationRadius(480.0f);
 		Lamp->SetInnerConeAngle(30.0f);
 		Lamp->SetOuterConeAngle(76.0f);
 		Lamp->SetSpecularScale(0.3f);
