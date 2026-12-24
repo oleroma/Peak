@@ -109,12 +109,13 @@ void GunGoesFirst()
 
 		// Leaning on brings the eye to the gun, which stays where it is.
 		in.Aiming = true;
-		for (double lean = 10.0; lean <= peek.SightLeanDeg(in.Posture) * side; lean += 0.25)
+		for (double lean = 10.0; EyeSide(lean, in.Posture) < 30.5; lean += 0.25)
 		{
 			in.LeanDeg = lean * side;
 			peek.Update(in, 0.01, world);
 			const double at = EyeY(in);
 			EXPECT_NEAR(at + peek.GunSlide(at), line, 1.5);
+			EXPECT(peek.AimLimit() < 0.5);
 		}
 		in.LeanDeg = peek.SightLeanDeg(in.Posture);
 		Settle(peek, in, world);
@@ -123,6 +124,43 @@ void GunGoesFirst()
 		EXPECT(peek.Rested() > 0.99);
 		EXPECT(peek.SwayScale() < 0.35);
 		EXPECT(peek.KickScale() < 0.65);
+	}
+}
+
+/** With aim held, the front post stands in the ring wherever the eye looks past the edge, and the gun is never in the wall. */
+void SightsComeToTheEye()
+{
+	constexpr double Ring = 0.7; // cm, the M4's
+	const double rear = SightedHold(WeaponId::M4A1).x - 5.8, front = rear + 37.0;
+	for (const int side : {-1, 1})
+	{
+		for (const double edge : {8.0, 15.0, 22.0, 30.0, 36.0})
+		{
+			const World world = Wall(edge * side, side);
+			int clear = 0;
+			for (double lean = 0.0; lean <= 32.0; lean += 0.5)
+			{
+				for (const bool button : {true, false})
+				{
+					CornerPeek peek;
+					PeekInput in;
+					in.Aiming = button;
+					// Rolled there at the speed of a hand, then held for a second.
+					for (double at = 0.0; at < lean; at += 2.0) { in.LeanDeg = at * side; peek.Update(in, 1.0 / 60, world); }
+					in.LeanDeg = lean * side;
+					Settle(peek, in, world);
+					const double eye = EyeY(in), off = peek.GunSlide(eye), past = side * eye - edge;
+					// Where the barrel is: below the sights, tilted with the gun. A gun on its way in may still be beside the eye.
+					const double barrel = eye + off - in.SightHeightCm * std::sin((in.LeanDeg + peek.CantDeg()) * DegToRad);
+					if (past > 0.0) { EXPECT(side * barrel - edge > 0.5); }
+					if (past < 1.0 || (!button && !peek.OnSights())) { continue; }
+					++clear;
+					EXPECT(std::fabs(off) * (1.0 - rear / front) < Ring);
+					EXPECT(peek.AimLimit() == 1.0);
+				}
+			}
+			EXPECT(clear > 0);
+		}
 	}
 }
 
@@ -151,7 +189,7 @@ void OneContinuousAxis()
 			gun = nowGun;
 		}
 		EXPECT(most < 0.6);
-		EXPECT(mostGun < 1.6);
+		EXPECT(mostGun < 3.4); // once, when the sights come to the eye
 	}
 	// All the way out nothing holds the body back.
 	CornerPeek peek;
@@ -361,16 +399,20 @@ void SightsDoNotFlicker()
 		{
 			CornerPeek peek;
 			PeekInput in;
-			int changes = 0;
+			int changes = 0, limits = 0;
 			bool up = false;
+			double limit = 1.0;
 			for (int i = 0; i < 240; ++i)
 			{
 				in.LeanDeg = lean + 0.5 * std::sin(i * 0.9) + 0.4 * std::sin(i * 0.03);
 				peek.Update(in, 1.0 / 60, Wall(y, 1));
 				changes += peek.OnSights() != up;
 				up = peek.OnSights();
+				limits += peek.AimLimit() != limit;
+				limit = peek.AimLimit();
 			}
 			EXPECT(changes <= 1);
+			EXPECT(limits <= 2); // down behind the edge, up at it
 		}
 	}
 }
@@ -464,7 +506,7 @@ struct Doorway
 		{
 			gait.Update(Pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
 		}
-		const double lean = in.LeanDeg * DegToRad;
+		const double lean = (in.LeanDeg + peek.CantDeg()) * DegToRad;
 		const Vec3 eye = Pose.EyePoint(), y{0, std::cos(lean), -std::sin(lean)}, z{0, std::sin(lean), std::cos(lean)}, held = SightedHold(Id);
 		GunHold hold;
 		hold.Id = Id;
@@ -574,6 +616,7 @@ int main()
 	DoorwayShowsWhatTheGameMeasures();
 	FindsEdges();
 	GunGoesFirst();
+	SightsComeToTheEye();
 	OneContinuousAxis();
 	LeavesWalkersAlone();
 	TouchesOnce();
