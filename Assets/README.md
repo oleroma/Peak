@@ -20,9 +20,13 @@ One entry:
 | `lods` | share of triangles for each level of detail, such as `[1.0, 0.45, 0.15]`. A skeletal mesh only takes their number, each has half the triangles of the one before |
 | `lod_sizes` | optional: share of the screen's height below which each level takes over, `[1.0, 0.25, 0.08, 0.03]` if absent |
 | `collision` | optional: `box` or `convex`. Without it the mesh has none |
+| `triangles`, `box_cm` | for props: the size of the whole model in triangles, and the box it fills (lowest and highest corner) |
 | `max_texture` | largest side in pixels on high settings |
 | `tile_cm` | for a `surface`: how many centimetres one repeat covers |
 | `look` | optional, for a `surface`: wear, dirt, tint and more, by the names in `Content/Python/peak_surface.py` |
+
+`Tools/assets/build_props.py` makes `Built/Props` and `manifest/props.json`, `props_sources.json` beside it lists what it downloads.
+`Source/Peak/Core/PropRig.h` says which of these models stands in for which generated furniture, and how it is fitted.
 
 ## Materials of models
 

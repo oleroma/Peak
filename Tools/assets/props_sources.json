@@ -1,0 +1,1002 @@
+{
+ "cardboard": {
+  "title": "Cardboard Box 01",
+  "author": "Rahul Chaudhary",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/cardboard_box_01",
+  "files": [
+   {
+    "path": "cardboard_box_01.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/cardboard_box_01/1k/cardboard_box_01.bin",
+    "sha256": "7212d43b4cb56459e46d31ab34dc7c310fcfbe170f4a588416dea07ae5628a4b",
+    "bytes": 381936
+   },
+   {
+    "path": "cardboard_box_01_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/cardboard_box_01/1k/cardboard_box_01_1k.gltf",
+    "sha256": "6038bcc5bba5a08a5f6643a265977e37e3d14553e62981e144c33a89f10b78e1",
+    "bytes": 2903
+   },
+   {
+    "path": "textures/cardboard_box_01_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/cardboard_box_01/1k/textures/cardboard_box_01_arm_1k.jpg",
+    "sha256": "5db63828d0f904c6a8d9c83afc912260b2a27261c15a28d06360519384574d2b",
+    "bytes": 398433
+   },
+   {
+    "path": "textures/cardboard_box_01_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/cardboard_box_01/1k/textures/cardboard_box_01_diff_1k.jpg",
+    "sha256": "122c7ba8c5935e289804a730b480677a4bffdf74a45c91970cba682df92e171c",
+    "bytes": 567741
+   },
+   {
+    "path": "textures/cardboard_box_01_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/cardboard_box_01/1k/textures/cardboard_box_01_nor_gl_1k.jpg",
+    "sha256": "d2d1f529a851966b65411b5094510dd9eba03cd5c0a89921f79325c377a8e8eb",
+    "bytes": 817424
+   }
+  ]
+ },
+ "crate": {
+  "title": "Plastic Crate 02",
+  "author": "Fabi_G",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/plastic_crate_02",
+  "files": [
+   {
+    "path": "plastic_crate_02.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/plastic_crate_02/1k/plastic_crate_02.bin",
+    "sha256": "f51696aa04643b5c1948da88be8ce1d4e92596ae4908b0132cd690f8fb8e0b63",
+    "bytes": 186848
+   },
+   {
+    "path": "plastic_crate_02_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/plastic_crate_02/1k/plastic_crate_02_1k.gltf",
+    "sha256": "531f7ba7d4b501759b04fb704db1948bcaab34d8342e71e3f5877d9f0340dba7",
+    "bytes": 2947
+   },
+   {
+    "path": "textures/plastic_crate_02_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/plastic_crate_02/1k/textures/plastic_crate_02_arm_1k.jpg",
+    "sha256": "f0c667358c7afd46be37b40c30435b63ae3dba8432b45c507f3298fc6f163418",
+    "bytes": 597561
+   },
+   {
+    "path": "textures/plastic_crate_02_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/plastic_crate_02/1k/textures/plastic_crate_02_diff_1k.jpg",
+    "sha256": "f153478d5f44f39ab27a967850caac27b35ee8f04185d0d4eaf7ad501742fb15",
+    "bytes": 492862
+   },
+   {
+    "path": "textures/plastic_crate_02_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-containers-and-storage/d89e0a55fbf5f46f4991ac72221ac9cef963e1aa/plastic_crate_02/1k/textures/plastic_crate_02_nor_gl_1k.jpg",
+    "sha256": "492b4cb03b043fb30a21b5de1cdf91dfbcd9bb7d080957af69a333d622050f30",
+    "bytes": 558561
+   }
+  ]
+ },
+ "picture": {
+  "title": "Hanging Picture Frame 02",
+  "author": "James Ray Cock",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+  "files": [
+   {
+    "path": "hanging_picture_frame_02.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/hanging_picture_frame_02.bin",
+    "sha256": "0ed5813c8b30f63807ffac962e47135d3248b3804e07cb93862c13e29bed83d8",
+    "bytes": 115080
+   },
+   {
+    "path": "hanging_picture_frame_02_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/hanging_picture_frame_02_1k.gltf",
+    "sha256": "ea9a1d44e8d794e224a5342204669a328b57d64d5df629d1d5d86e60e27245e5",
+    "bytes": 6433
+   },
+   {
+    "path": "textures/hanging_picture_frame_02_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/textures/hanging_picture_frame_02_arm_1k.jpg",
+    "sha256": "67378630bc6bb69799f8ee0fde4ab11ecd9e7a43ed3dfef402fdd784d8c2cea3",
+    "bytes": 113780
+   },
+   {
+    "path": "textures/hanging_picture_frame_02_artwork_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/textures/hanging_picture_frame_02_artwork_diff_1k.jpg",
+    "sha256": "7e26aee962965fb201975ef5a99e2751a24c4b461b48e8348cea9f31cde027c2",
+    "bytes": 138383
+   },
+   {
+    "path": "textures/hanging_picture_frame_02_artwork_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/textures/hanging_picture_frame_02_artwork_nor_gl_1k.jpg",
+    "sha256": "8a700c0d7d3f464177ead95879d60a8bf43ef77c034881379b2c036406ab9e27",
+    "bytes": 45035
+   },
+   {
+    "path": "textures/hanging_picture_frame_02_artwork_roughness_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/textures/hanging_picture_frame_02_artwork_roughness_1k.jpg",
+    "sha256": "305018ab800cbd02d61c08f9c5a422c2777f2b5cbb20579f671be56a1fb21853",
+    "bytes": 74142
+   },
+   {
+    "path": "textures/hanging_picture_frame_02_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/textures/hanging_picture_frame_02_diff_1k.jpg",
+    "sha256": "575f2b6481b9e02474750ded776a0b490744228cb64d9b346f28bd78b9cf5897",
+    "bytes": 146402
+   },
+   {
+    "path": "textures/hanging_picture_frame_02_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-decor-and-art/3f9d80e2759c8f0940d39aef55d6408c13c379e7/hanging_picture_frame_02/1k/textures/hanging_picture_frame_02_nor_gl_1k.jpg",
+    "sha256": "79367cf9d7e4981263dd1439297585148d6c93500acaffa7afeb534351e68b86",
+    "bytes": 56776
+   }
+  ]
+ },
+ "wine": {
+  "title": "Wine Bottles 01",
+  "author": "Jurita Burger, Rico Cilliers",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wine_bottles_01",
+  "files": [
+   {
+    "path": "textures/wine_bottles_01_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_arm_1k.jpg",
+    "sha256": "c3deadf0db4c9c98ad39f389e95fe2b09d8df0e3abb95a47f01478f31fd261a9",
+    "bytes": 464325
+   },
+   {
+    "path": "textures/wine_bottles_01_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_diff_1k.jpg",
+    "sha256": "f440b6364c87eb440c9ca201759cfdaf2735e3147488eadc24be334f1e457a09",
+    "bytes": 110230
+   },
+   {
+    "path": "textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg",
+    "sha256": "67041443fc09702bc93c9481d1492aeaad659cdb9a5a5dab478a86f41017e83c",
+    "bytes": 148023
+   },
+   {
+    "path": "textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg",
+    "sha256": "fca5e598c73d877c636e3c28345254fb9f6320e765fdd0b923fdb4ead5769ccf",
+    "bytes": 148172
+   },
+   {
+    "path": "textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg",
+    "sha256": "5808aed6b27b1812bbead8c6d733d412c1ed56adf587770dedf5f5e9d2e5310f",
+    "bytes": 214807
+   },
+   {
+    "path": "textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg",
+    "sha256": "3d1f02a201c8d573b155b2ea2265b31bf1d532e4c9a7baf2dfe54e2633e5e9c0",
+    "bytes": 323568
+   },
+   {
+    "path": "textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg",
+    "sha256": "c07bcbd4cde7bf713b0512d52345b949c4684ec0735c5798ac79a0fb4719b92c",
+    "bytes": 152387
+   },
+   {
+    "path": "textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg",
+    "sha256": "5a35e83b08e3be62ae42773727d94d5c41da3df55b79fd7e53fca3fadc382a17",
+    "bytes": 207588
+   },
+   {
+    "path": "textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg",
+    "sha256": "712d20fa4caabdf830e454ddc240643319700843e3bda349ae0c3c98dccbd582",
+    "bytes": 104730
+   },
+   {
+    "path": "textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg",
+    "sha256": "e5571a24e0f025361dfeecd7a09f4c3ee9be36dadf817177ee75919078002513",
+    "bytes": 143130
+   },
+   {
+    "path": "textures/wine_bottles_01_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_nor_gl_1k.jpg",
+    "sha256": "ed92387b827b7aebf4602e655c8e9cbaf53bbed24b7228106b04b3456e2d779c",
+    "bytes": 194721
+   },
+   {
+    "path": "textures/wine_bottles_01_paper_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/textures/wine_bottles_01_paper_nor_gl_1k.jpg",
+    "sha256": "b05b6f021b942032d45f23e46066da715c4f9624acea7d8db77928a90076a049",
+    "bytes": 980529
+   },
+   {
+    "path": "wine_bottles_01.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/wine_bottles_01.bin",
+    "sha256": "a520b717c7f9d15b7f114d1be5f454f18b2cfd056757fb4d4c5f5054de5db6d6",
+    "bytes": 688000
+   },
+   {
+    "path": "wine_bottles_01_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wine_bottles_01/1k/wine_bottles_01_1k.gltf",
+    "sha256": "70a8a5eabeac24cf298774aca78bbcf39145ca6bf5ebdf2f296edab73fbce039",
+    "bytes": 29107
+   }
+  ]
+ },
+ "cafe": {
+  "title": "Outdoor Table Chair Set 01",
+  "author": "James Ray Cock",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+  "files": [
+   {
+    "path": "outdoor_table_chair_set_01.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/outdoor_table_chair_set_01.bin",
+    "sha256": "d62458c79c6c902d1195bff875e42bf7579c6b309c6b96f9cd7543af43170220",
+    "bytes": 456856
+   },
+   {
+    "path": "outdoor_table_chair_set_01_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/outdoor_table_chair_set_01_1k.gltf",
+    "sha256": "1b718deb56a9f07b260a5f95926fb7caa5fd27918cacca283414c840e46415f2",
+    "bytes": 6826
+   },
+   {
+    "path": "textures/outdoor_table_chair_set_01_chair_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/textures/outdoor_table_chair_set_01_chair_arm_1k.jpg",
+    "sha256": "71ac20bb124af45c3ff2fc5eee11d7c9d277ac245ac14ee4ba87291bb768937d",
+    "bytes": 179920
+   },
+   {
+    "path": "textures/outdoor_table_chair_set_01_chair_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/textures/outdoor_table_chair_set_01_chair_diff_1k.jpg",
+    "sha256": "60ed02a2c36098069235ad82937b2602e8940346f1d6a75c6386e78e03dbacb3",
+    "bytes": 155372
+   },
+   {
+    "path": "textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+    "sha256": "9b57cd67775146b0865f3e5409b54661080625789042846569f7f65ab37258b3",
+    "bytes": 46772
+   },
+   {
+    "path": "textures/outdoor_table_chair_set_01_table_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/textures/outdoor_table_chair_set_01_table_arm_1k.jpg",
+    "sha256": "fecbe0e42db83d6f0ee8186afece1fd5c3a5834ff07926c00ac18468757d4377",
+    "bytes": 201642
+   },
+   {
+    "path": "textures/outdoor_table_chair_set_01_table_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/textures/outdoor_table_chair_set_01_table_diff_1k.jpg",
+    "sha256": "7743a55a3a646ebdd9969e72594cb8b94e318d38956f2172a5e6934609a68bf4",
+    "bytes": 151897
+   },
+   {
+    "path": "textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/outdoor_table_chair_set_01/1k/textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+    "sha256": "e30e3f639bea22013149e73bcbaeb95805bf831c7b93b80ab83a33e42672b044",
+    "bytes": 43095
+   }
+  ]
+ },
+ "extinguisher": {
+  "title": "Korean Fire Extinguisher 01",
+  "author": "UM JOORIN",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+  "files": [
+   {
+    "path": "korean_fire_extinguisher_01.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/korean_fire_extinguisher_01.bin",
+    "sha256": "a460dd65b63477bb641196d77393258af0c8a6e2a64728156cb45d92658c86bd",
+    "bytes": 279480
+   },
+   {
+    "path": "korean_fire_extinguisher_01_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/korean_fire_extinguisher_01_1k.gltf",
+    "sha256": "565f9e41909165c2bead24b722746e29ba55e8eb5e541f61fe0d1ef7e66d2ecf",
+    "bytes": 7450
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_body_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_body_arm_1k.jpg",
+    "sha256": "2c8fa0a85d5acc5f4e784ecefd8bfd16e1aafd112e553bfcece0c81c9b129eea",
+    "bytes": 209865
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_body_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_body_diff_1k.jpg",
+    "sha256": "2d874513cfb6d7485b67e936ee32e7af14992da6a5eedf980dbdfc32a2119987",
+    "bytes": 127270
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_body_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_body_nor_gl_1k.jpg",
+    "sha256": "b6ba7a7cafa04557c93dc63b44260b635863f0a95f8ba1445b75758dac3443d3",
+    "bytes": 95607
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_glass_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_glass_arm_1k.jpg",
+    "sha256": "412712fddc3654d801949889f78c9ee92d8855624a1fe1057be29a38e766bda0",
+    "bytes": 61925
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_glass_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_glass_diff_1k.jpg",
+    "sha256": "ca7e49959126aa51e2d4ab440aeb9f7ff17a8a6d025b116f6327f2343ee041af",
+    "bytes": 150097
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_glass_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_glass_nor_gl_1k.jpg",
+    "sha256": "3b299c54cb9b6f72d4f79e6ecd2f8cfcc618292c87881de1d17892b5ca668896",
+    "bytes": 36344
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_paper_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_paper_arm_1k.jpg",
+    "sha256": "542b45184bb0ea66cdd2f180792148c45d45862a12f1ac341f798e53029015b9",
+    "bytes": 221117
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_paper_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_paper_diff_1k.jpg",
+    "sha256": "2d56948aa72a9bad6133db3e6b17fa0df1a56cdf25db4b7e21e6ceb21999a038",
+    "bytes": 161849
+   },
+   {
+    "path": "textures/korean_fire_extinguisher_01_paper_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure/776f9d5712af8b4dd8244cf9b6006f5d42157de8/korean_fire_extinguisher_01/1k/textures/korean_fire_extinguisher_01_paper_nor_gl_1k.jpg",
+    "sha256": "caaa26dd438e827e994c69605091d58ecc6a152813ece776cc561e0b24a8433a",
+    "bytes": 267306
+   }
+  ]
+ },
+ "cabinet": {
+  "title": "Modern Wooden Cabinet",
+  "author": "Patrik Pangerl",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/modern_wooden_cabinet",
+  "files": [
+   {
+    "path": "modern_wooden_cabinet.bin",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/modern_wooden_cabinet/1k/modern_wooden_cabinet.bin",
+    "sha256": "04e664a95f52c48d0caa8c3148ab7e4ad4a0554b37a2a5c0e39dc6ed6c46cafe",
+    "bytes": 1170136
+   },
+   {
+    "path": "modern_wooden_cabinet_1k.gltf",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/modern_wooden_cabinet/1k/modern_wooden_cabinet_1k.gltf",
+    "sha256": "9c0765063297018e854d11bc27da3cbab3c33904a3be2f5c15f46635df7e857f",
+    "bytes": 10960
+   },
+   {
+    "path": "textures/modern_wooden_cabinet_arm_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/modern_wooden_cabinet/1k/textures/modern_wooden_cabinet_arm_1k.jpg",
+    "sha256": "fad6df227ec6d431387b10bd244a0d087e89e6dce0b1c732df5c87f0a1def3f5",
+    "bytes": 574020
+   },
+   {
+    "path": "textures/modern_wooden_cabinet_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/modern_wooden_cabinet/1k/textures/modern_wooden_cabinet_diff_1k.jpg",
+    "sha256": "e494b67439da73775413d6aaea369ae05a8ebd7705be8df08dbcd2ee4fd545e4",
+    "bytes": 670353
+   },
+   {
+    "path": "textures/modern_wooden_cabinet_nor_gl_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/modern_wooden_cabinet/1k/textures/modern_wooden_cabinet_nor_gl_1k.jpg",
+    "sha256": "f08b3d0619a60e2eac19c9d9c0d7dc0e3eb75af2692d84b32ddfd12d857c15ab",
+    "bytes": 430053
+   }
+  ]
+ },
+ "oak_veneer_01": {
+  "title": "Oak Veneer 01",
+  "author": "Jenelle van Heerden",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/oak_veneer_01",
+  "files": [
+   {
+    "path": "1k/oak_veneer_01_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-2/a6394e320168c8dc6dd5b69386483dc3645e7da5/oak_veneer_01/1k/oak_veneer_01_diff_1k.jpg",
+    "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7",
+    "bytes": 641756
+   },
+   {
+    "path": "1k/oak_veneer_01_rough_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-2/a6394e320168c8dc6dd5b69386483dc3645e7da5/oak_veneer_01/1k/oak_veneer_01_rough_1k.jpg",
+    "sha256": "ca2af5649b628ef05f196793d68cdca874c12ceb6e9ae566976546d9dd5a2604",
+    "bytes": 865194
+   }
+  ]
+ },
+ "walnut_veneer": {
+  "title": "Walnut Veneer",
+  "author": "Jenelle van Heerden",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/walnut_veneer",
+  "files": [
+   {
+    "path": "1k/walnut_veneer_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/walnut_veneer/1k/walnut_veneer_diff_1k.jpg",
+    "sha256": "d8c971e403b185b5c350d1e6fa75c3e7fcc36130781c7686263f6bcd23ac4db1",
+    "bytes": 496596
+   },
+   {
+    "path": "1k/walnut_veneer_rough_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/walnut_veneer/1k/walnut_veneer_rough_1k.jpg",
+    "sha256": "5cb9d78ec685155d2b66a1db01abc61049d00953d783d0c78d829512de9ab0b4",
+    "bytes": 556628
+   }
+  ]
+ },
+ "white_oak_veneer": {
+  "title": "White Oak Veneer",
+  "author": "Jenelle van Heerden",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/white_oak_veneer",
+  "files": [
+   {
+    "path": "1k/white_oak_veneer_diff_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/white_oak_veneer/1k/white_oak_veneer_diff_1k.jpg",
+    "sha256": "8fdec14fd3c06de907693c9c3241037dc93327ad907296371a2f74a0becd8187",
+    "bytes": 595257
+   },
+   {
+    "path": "1k/white_oak_veneer_rough_1k.jpg",
+    "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-3/208f39d27b7abf79417849e0a599b229f82e6198/white_oak_veneer/1k/white_oak_veneer_rough_1k.jpg",
+    "sha256": "a8670e80f203bd031ac3c80f0f606383be51a0ee108e016fa19cad6b9bd373e7",
+    "bytes": 520649
+   }
+  ]
+ },
+ "sofa": {
+  "title": "Sofa",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07VQSW39Z",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07VQSW39Z.glb",
+    "sha256": "3ebcd508022c4462c941d0a01c73e93dd844c8bfad4b32fde0a64f5eecd801ff",
+    "bytes": 40943984
+   }
+  ]
+ },
+ "sofa_leather": {
+  "title": "Leather sofa",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X2WN11",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/1/B075X2WN11.glb",
+    "sha256": "c18c6483bb390b655c49b7b184e947dc8f6ef05726eba5976e3dcb79e50230cf",
+    "bytes": 3908568
+   }
+  ]
+ },
+ "armchair": {
+  "title": "Armchair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07P6JVMJ2",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07P6JVMJ2.glb",
+    "sha256": "b793873d8a08722e22e6b57f9d494505f947d4cbd459a410525dcc3100cd96ed",
+    "bytes": 55104244
+   }
+  ]
+ },
+ "bed": {
+  "title": "Bed",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075QFCHM9",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/9/B075QFCHM9.glb",
+    "sha256": "795af49a982743975774a95afcf12dd2354b2c56f95ad8c5ba759a1720ef444d",
+    "bytes": 2467084
+   }
+  ]
+ },
+ "office_chair": {
+  "title": "Office chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B016ID34BO",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/O/B016ID34BO.glb",
+    "sha256": "21e34d98f0abd975e4b6f7a2dd4f1ac59aa403464eadccfc681eb02274cbac27",
+    "bytes": 37849448
+   }
+  ]
+ },
+ "chair": {
+  "title": "Dining chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07K7LVRMZ",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Z/B07K7LVRMZ.glb",
+    "sha256": "3681b10384e68b97a55fa11fbb4d0a18bd670909737d1c19593f07df7b92293b",
+    "bytes": 15870192
+   }
+  ]
+ },
+ "folding_table": {
+  "title": "Folding table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B087CQ3FTY",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B087CQ3FTY.glb",
+    "sha256": "6d67dacada1e52c2e87822240609ab2254182842f68fe5da0fd51d8537450870",
+    "bytes": 15731568
+   }
+  ]
+ },
+ "nightstand": {
+  "title": "Nightstand",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07RMZ83ZY",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B07RMZ83ZY.glb",
+    "sha256": "1e0b93352d130c057967a16ab336cb62b7f07643e84e78b2e2090aac3b33f4bd",
+    "bytes": 25744160
+   }
+  ]
+ },
+ "table_lamp": {
+  "title": "Table lamp",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QJLF9XP",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/P/B07QJLF9XP.glb",
+    "sha256": "bc65ec13099d94316326c9815c221a6f2a45ef3dc7d753033c79c26a1805c7cd",
+    "bytes": 54081952
+   }
+  ]
+ },
+ "floor_lamp": {
+  "title": "Floor lamp",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07MBFDWNM",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B07MBFDWNM.glb",
+    "sha256": "a80c97053335015d7f5d66b8b8024325e9d260eb702e65583e1677ab40e75e9e",
+    "bytes": 14754780
+   }
+  ]
+ },
+ "wall_lamp": {
+  "title": "Wall lamp",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07HKFRV55",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B07HKFRV55.glb",
+    "sha256": "5ee4ffd3ef0493162bc3652a24f839c68b2cf239dfaa573dcdd7cbcea7302a4c",
+    "bytes": 15687636
+   }
+  ]
+ },
+ "coffee_table": {
+  "title": "Coffee table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07TP5LKB4",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B07TP5LKB4.glb",
+    "sha256": "4c533894fd9dae0e6efd3edc427793e2e012ff304185b4b14d9a1db3101556b7",
+    "bytes": 12591184
+   }
+  ]
+ },
+ "dining_table": {
+  "title": "Dining table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075Z9QB8P",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/P/B075Z9QB8P.glb",
+    "sha256": "2a4fabdf93aa66a46702383e329b74d82bb3d02fdc8e618b3c3cf9db8fd5a23e",
+    "bytes": 3084004
+   }
+  ]
+ },
+ "desk": {
+  "title": "Desk",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07JXXR83F",
+  "files": [
+   {
+    "path": "model.glb",
+    "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B07JXXR83F.glb",
+    "sha256": "f4799431a5ab630cbd511edf78cea123c3b1d0f16814fc607ba2766664becf1b",
+    "bytes": 22493672
+   }
+  ]
+ },
+ "sedan": {
+  "title": "Generic Sedan Car",
+  "author": "Márcio Meireles",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/generic-sedan-car-58c33766470d46e7b2aed542650494e5",
+  "files": [
+   {
+    "path": "generic_sedan_car.glb",
+    "url": "https://raw.githubusercontent.com/timo-hoen/sls-racing/dd94713a5a5712e9ce87b2e917972f13da0853bc/assets-src/cars/sedan/generic_sedan_car.glb",
+    "sha256": "38d945860d5b25deb1ec6bc2dfb82e945234bf6d4c1e39358b6333adf1e3b6e4",
+    "bytes": 16732884
+   }
+  ]
+ },
+ "van": {
+  "title": "European Delivery Van",
+  "author": "Evan Hiltz",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/european-delivery-van-0b2f1ad95a79419f9a092420024d329c",
+  "files": [
+   {
+    "path": "scene.bin",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/scene.bin",
+    "sha256": "077a1c28a1b1818f938171b9a6370fc65eda54414c0127cf397cd6a05100bdfe",
+    "bytes": 1256844
+   },
+   {
+    "path": "scene.gltf",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/scene.gltf",
+    "sha256": "dbaa0482d8cc23d8ccfca69d641d7474278306f4e90d0e503e72942d45c303c7",
+    "bytes": 131374
+   },
+   {
+    "path": "textures/van_european_delivery_body_shd_baseColor.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_body_shd_baseColor.png",
+    "sha256": "6a5b997351c1ea04504d9791fa144015fa90e566bdb303e167978452c2c4a478",
+    "bytes": 1139511
+   },
+   {
+    "path": "textures/van_european_delivery_body_shd_emissive.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_body_shd_emissive.png",
+    "sha256": "7b75021cab5687efe10ea097070cfda30884dc6c7fa607ff5625affa5e6b5f35",
+    "bytes": 431914
+   },
+   {
+    "path": "textures/van_european_delivery_body_shd_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_body_shd_metallicRoughness.png",
+    "sha256": "4d30e986655efb2c5e2397c5fec9ae318f1e7d0b5b64bb44f6b6bc8cfd48a5a0",
+    "bytes": 8584300
+   },
+   {
+    "path": "textures/van_european_delivery_body_shd_normal.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_body_shd_normal.png",
+    "sha256": "66b282ba56b680999c721ad09e08c1e5b6698a492afcd78c9c36a9238df9b19b",
+    "bytes": 9081035
+   },
+   {
+    "path": "textures/van_european_delivery_trim_shd_baseColor.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_trim_shd_baseColor.png",
+    "sha256": "02dec6212fc4cf136fc168449905a7574f54aea33dedbfcc1828068109c6ded6",
+    "bytes": 944781
+   },
+   {
+    "path": "textures/van_european_delivery_trim_shd_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_trim_shd_metallicRoughness.png",
+    "sha256": "a139550b963e347b49e92faf04886f5eaac345c4e81c8b8fc692687937f8b6aa",
+    "bytes": 2369283
+   },
+   {
+    "path": "textures/van_european_delivery_trim_shd_normal.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_trim_shd_normal.png",
+    "sha256": "8f59fe5b1ea32b7bd4e8f621dd77567b21d68226f4c571c73b7f6d54509ab825",
+    "bytes": 2572350
+   },
+   {
+    "path": "textures/van_european_delivery_undercarriage_shd_baseColor.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_undercarriage_shd_baseColor.png",
+    "sha256": "79483233b864111ecc7dc10d666cfbc7edc87d9132b5459ae1a4a850aed93fc9",
+    "bytes": 955517
+   },
+   {
+    "path": "textures/van_european_delivery_undercarriage_shd_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_undercarriage_shd_metallicRoughness.png",
+    "sha256": "4566dfb3874367cd413fa839cc4ad433b672ad74ccf2fefb1262f805d637c569",
+    "bytes": 1472468
+   },
+   {
+    "path": "textures/van_european_delivery_undercarriage_shd_normal.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_undercarriage_shd_normal.png",
+    "sha256": "88a3398af390d9b7d1fc9b968ce500fc0e2ff36657d54e8c074d177dbb0b5611",
+    "bytes": 1034009
+   },
+   {
+    "path": "textures/van_european_delivery_wheels_shd_baseColor.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_wheels_shd_baseColor.png",
+    "sha256": "8136a7f86e310e74c04e571728e48efedae8c2d6fd7a166e67c74226851f91f5",
+    "bytes": 932444
+   },
+   {
+    "path": "textures/van_european_delivery_wheels_shd_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_wheels_shd_metallicRoughness.png",
+    "sha256": "43e20f506d3f76295cf0e120152bdce91a9caa8a45c45bc5cd8d026a27a44f1b",
+    "bytes": 926861
+   },
+   {
+    "path": "textures/van_european_delivery_wheels_shd_normal.png",
+    "url": "https://raw.githubusercontent.com/manojtharindu11/Truck-drive/9a8757aee493298f3e9cef7f926065dd45d29a39/models/van/textures/van_european_delivery_wheels_shd_normal.png",
+    "sha256": "c9009e5b4a13bcd9e0cd9495a068fc40bac4504913eaf325c4078684001adf1b",
+    "bytes": 3969423
+   }
+  ]
+ },
+ "cars": {
+  "title": "Generic passenger car pack",
+  "author": "Comrade1280",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+  "files": [
+   {
+    "path": "scene.bin",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/scene.bin",
+    "sha256": "86cdd984e73272afba89709a05b28bc5e319d1d8d4d3c034075ca4512b8c3130",
+    "bytes": 3160928
+   },
+   {
+    "path": "scene.gltf",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/scene.gltf",
+    "sha256": "b9de172ca112f922c49d559dd6391c100dee8ac0352703a3514e9f02e4438334",
+    "bytes": 149985
+   },
+   {
+    "path": "textures/Body_1_baseColor.png",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Body_1_baseColor.png",
+    "sha256": "95c92cf1cd9fd9601e33676035e5d21f68881f9fa1b2a0eba8aebb7eeb438ed1",
+    "bytes": 1115799
+   },
+   {
+    "path": "textures/Body_1_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Body_1_metallicRoughness.png",
+    "sha256": "c1fdab7e495a125a42090914c319963f9d6530ae6aee58bbb14d828572fd9b48",
+    "bytes": 18349
+   },
+   {
+    "path": "textures/Body_7_baseColor.png",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Body_7_baseColor.png",
+    "sha256": "a4ec196beb29768e113ff9c51e6abae089064048e5bd47ea12d26ff77f7c0abf",
+    "bytes": 397053
+   },
+   {
+    "path": "textures/Body_7_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Body_7_metallicRoughness.png",
+    "sha256": "7aad8d6980a652cca2ad9d2028714c2b84f6e43d5e1bc3e9f62cdd0b2cfdb643",
+    "bytes": 15031
+   },
+   {
+    "path": "textures/Optics_baseColor.jpeg",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Optics_baseColor.jpeg",
+    "sha256": "e0c55a368fd21490c78d9c3f3e49341d5675a22659b06153c7c47e0afe03d6f8",
+    "bytes": 818702
+   },
+   {
+    "path": "textures/Wheek_baseColor.png",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Wheek_baseColor.png",
+    "sha256": "8b0445e70fdcd6b378875f593243803b798285ca633fb2e14f610176d03977c6",
+    "bytes": 1580677
+   },
+   {
+    "path": "textures/Wheek_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/rizkipgt/AR-App/8672d09195de1b7de5aad5a4ea72703e10985357/assets/generic_passenger_car_pack/textures/Wheek_metallicRoughness.png",
+    "sha256": "fef1e925322343f996511694d6828320b5f2b9e805b6a9032d3916d04d5d8f81",
+    "bytes": 68488
+   }
+  ]
+ },
+ "rack": {
+  "title": "Data Center Server Rack",
+  "author": "EntropyNine",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/data-center-server-rack-01b49d9d1f694ba5b41e4b2b0e10d16e",
+  "files": [
+   {
+    "path": "rack.glb",
+    "url": "https://raw.githubusercontent.com/AYA-B25/data-center-management-game/9ace66ae33296a4ae13eef8c917a378dfb3b3d2b/public/models/rack.glb",
+    "sha256": "091e86c9ff698bf823eb92d6b1bb6d24d8b7a00492f8380498e3e0c7361232fe",
+    "bytes": 3427068
+   }
+  ]
+ },
+ "pool": {
+  "title": "Pool Table",
+  "author": "Pieter Ferreira",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/pool-table-4dcb0e9d6802443fb4f8ea8ff79c2dc4",
+  "files": [
+   {
+    "path": "scene.bin",
+    "url": "https://raw.githubusercontent.com/leolee0209/finalPD/2cd8eaee27932328c1c8e1bd7c5425d532f3074c/resources/decorations/tables/pool_table/scene.bin",
+    "sha256": "d42331cd98110a4cdabf7cc9b0eff8205906602b9b607e165d4b470065abdb00",
+    "bytes": 358008
+   },
+   {
+    "path": "scene.gltf",
+    "url": "https://raw.githubusercontent.com/leolee0209/finalPD/2cd8eaee27932328c1c8e1bd7c5425d532f3074c/resources/decorations/tables/pool_table/scene.gltf",
+    "sha256": "679931f8a2e29078a18a65282063ed1fa22c95e5a8fb02bbce9b29f84919d5b0",
+    "bytes": 4123
+   },
+   {
+    "path": "textures/None_baseColor.png",
+    "url": "https://raw.githubusercontent.com/leolee0209/finalPD/2cd8eaee27932328c1c8e1bd7c5425d532f3074c/resources/decorations/tables/pool_table/textures/None_baseColor.png",
+    "sha256": "a817d61a54252b16fef028395a363707ccf45e0c10f4ced41a55ce07897a3b6b",
+    "bytes": 3641479
+   },
+   {
+    "path": "textures/None_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/leolee0209/finalPD/2cd8eaee27932328c1c8e1bd7c5425d532f3074c/resources/decorations/tables/pool_table/textures/None_metallicRoughness.png",
+    "sha256": "00333af72aa5b3a4152358b00ae393ba05da0a0cfe7ad4e4b778df938970badb",
+    "bytes": 626094
+   },
+   {
+    "path": "textures/None_normal.png",
+    "url": "https://raw.githubusercontent.com/leolee0209/finalPD/2cd8eaee27932328c1c8e1bd7c5425d532f3074c/resources/decorations/tables/pool_table/textures/None_normal.png",
+    "sha256": "132e4b3b1fc8b5a33b5b5a71dc6c14aef6cade02cd9a8af95959dfdbd20a1d02",
+    "bytes": 1680730
+   }
+  ]
+ },
+ "suitcase": {
+  "title": "Suitcase",
+  "author": "moh1t",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/suitcase-af389b9c83c146dd88c3f91246f1fb97",
+  "files": [
+   {
+    "path": "scene.bin",
+    "url": "https://raw.githubusercontent.com/MateusS0ares/VR-Elevator/0fd39f8b63c38d8344f2ae4e630dc2598c82f678/Assets/Props/Suitcases/Suitcase/scene.bin",
+    "sha256": "88a53ede03b05b1b47cec941f991a48bb715adbdfa178628c42d31d4b408ad21",
+    "bytes": 5343984
+   },
+   {
+    "path": "scene.gltf",
+    "url": "https://raw.githubusercontent.com/MateusS0ares/VR-Elevator/0fd39f8b63c38d8344f2ae4e630dc2598c82f678/Assets/Props/Suitcases/Suitcase/scene.gltf",
+    "sha256": "20687282ef1ad800c92989da7e770d2e183f5b00686871dc1461ad735821cfec",
+    "bytes": 250619
+   }
+  ]
+ },
+ "locker": {
+  "title": "Metal Locker - Game Ready (PBR)",
+  "author": "Ropez3D",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/metal-locker-game-ready-pbr-08e3957589cd4d219854de3651f6ec21",
+  "files": [
+   {
+    "path": "sf_locker.bin",
+    "url": "https://raw.githubusercontent.com/Therenery/Backrooms/8894e18829a85ca254362f7103797fb91ee6fe3a/game-godot/assets/models/imported/props/sf_locker/sf_locker.bin",
+    "sha256": "b93f86fa133c1ea3eb27145e85c4c7bc105c28ce2bd9e459e6f05c1f0d1cf7a2",
+    "bytes": 424472
+   },
+   {
+    "path": "sf_locker.gltf",
+    "url": "https://raw.githubusercontent.com/Therenery/Backrooms/8894e18829a85ca254362f7103797fb91ee6fe3a/game-godot/assets/models/imported/props/sf_locker/sf_locker.gltf",
+    "sha256": "8e25c6f1d65b22dbfc960be7659cf15ef52233ec4b72d47fa9aa9b5dd52a5f55",
+    "bytes": 20842
+   },
+   {
+    "path": "textures/M_Locker_Metal_baseColor.png",
+    "url": "https://raw.githubusercontent.com/Therenery/Backrooms/8894e18829a85ca254362f7103797fb91ee6fe3a/game-godot/assets/models/imported/props/sf_locker/textures/M_Locker_Metal_baseColor.png",
+    "sha256": "428bcc4134413fd38a5d07a4f814a13530fb7e3ac53901bef08ec841c60fce93",
+    "bytes": 9169340
+   },
+   {
+    "path": "textures/M_Locker_Metal_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/Therenery/Backrooms/8894e18829a85ca254362f7103797fb91ee6fe3a/game-godot/assets/models/imported/props/sf_locker/textures/M_Locker_Metal_metallicRoughness.png",
+    "sha256": "33bea15fc2692bf52f13c5956b161a35c4de1182e87cc52a2196a822ab9529d5",
+    "bytes": 7399175
+   },
+   {
+    "path": "textures/M_Locker_Metal_normal.png",
+    "url": "https://raw.githubusercontent.com/Therenery/Backrooms/8894e18829a85ca254362f7103797fb91ee6fe3a/game-godot/assets/models/imported/props/sf_locker/textures/M_Locker_Metal_normal.png",
+    "sha256": "9dd2b4f44e9a4e19686056a885430a141601743e122a65b72ddd637dc1a70aba",
+    "bytes": 2739129
+   }
+  ]
+ },
+ "bus": {
+  "title": "City Bus - rigged | РоАЗ-5236",
+  "author": "Yo.Ri",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/city-bus-rigged-5236-36646fcf41da498ca24a02f4b6fb1d95",
+  "files": [
+   {
+    "path": "scene.bin",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/scene.bin",
+    "sha256": "73f0cb43cfae153800c752c23de55a280e8df3b6a809e1ead4d3d28ec341c002",
+    "bytes": 431516
+   },
+   {
+    "path": "scene.gltf",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/scene.gltf",
+    "sha256": "2fca7e11139aedfc1f3fb6fe767a7c2a6cf618a895a26d14ce58d0ac1dad0410",
+    "bytes": 30073
+   },
+   {
+    "path": "textures/BusWheel_baseColor.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/BusWheel_baseColor.png",
+    "sha256": "204fcf9462c0eb6cf46e8ee031fdf99db8c661d5c96e58cea69da72e69a1058e",
+    "bytes": 346839
+   },
+   {
+    "path": "textures/RoAZ_5236_Shadow_baseColor.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/RoAZ_5236_Shadow_baseColor.png",
+    "sha256": "9f35af25971e26d5b40a276857aea8a354403cf3d890d9ac62fea76c530a02bb",
+    "bytes": 58961
+   },
+   {
+    "path": "textures/RoAZ_5236_baseColor.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/RoAZ_5236_baseColor.png",
+    "sha256": "69cddea4664640c9a863fe8fa5342559754ee3d3f852b3ff61366e9bf7abab9b",
+    "bytes": 1086024
+   },
+   {
+    "path": "textures/RoAZ_5236_emissive.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/RoAZ_5236_emissive.png",
+    "sha256": "4d47c64f1df4355b9652f95193cbdc9b77df9bf96c0c8bac7c08466f56cebab7",
+    "bytes": 28845
+   },
+   {
+    "path": "textures/RoAZ_5236_metallicRoughness.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/RoAZ_5236_metallicRoughness.png",
+    "sha256": "e15c36a2f8f6aef8d481d187ba5ed2ddfe2256902d9163ec09637d6dbc8a7d67",
+    "bytes": 2877
+   },
+   {
+    "path": "textures/RoAZ_5236_transmission.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/RoAZ_5236_transmission.png",
+    "sha256": "59f990aca4749a8f16657a0a14735c4f3c0a22f04a204063d27bbc4d4bd9e9df",
+    "bytes": 3174
+   },
+   {
+    "path": "textures/Roaz5236_Interior_baseColor.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/Roaz5236_Interior_baseColor.png",
+    "sha256": "0fb0b5ffff64df96d416984c9f8cf36acf6d7e7115f399fa503dd99e7ffdf03e",
+    "bytes": 875752
+   },
+   {
+    "path": "textures/Roaz5236_Interior_emissive.png",
+    "url": "https://raw.githubusercontent.com/AdilBasri/Sphenks_Godot/74461b27d45cf551122b83981e961f191f22bddf/Assets/Models/bus/textures/Roaz5236_Interior_emissive.png",
+    "sha256": "cf7582e1e7b54307f41045b97662280b0e1e9bf53ac0bdbc4e202ca7516de195",
+    "bytes": 1020596
+   }
+  ]
+ }
+}

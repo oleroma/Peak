@@ -1,0 +1,1244 @@
+[
+ {
+  "id": "Props/Sofa",
+  "kind": "static_mesh",
+  "title": "Sofa",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07VQSW39Z",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Sofa/Sofa.glb",
+    "sha256": "1a4eae3812b779d7dd3d19f9ba8d52782c239d9863e3987fa1922620c42a170b",
+    "bytes": 186528
+   },
+   {
+    "path": "Props/Sofa/color.jpg",
+    "sha256": "e5ee09d35b66e799213ccfdc303d33b413dbf6f6dd7c983922f85adc3e40530a",
+    "bytes": 202393
+   },
+   {
+    "path": "Props/Sofa/normal.jpg",
+    "sha256": "1cd3f7ff2c5e4f6406951b665c6144b54e6bbf60bb9ee384cd25ae1fd3d3b2e0",
+    "bytes": 164135
+   },
+   {
+    "path": "Props/Sofa/orm.jpg",
+    "sha256": "cda1cabbc0260283041d94f0cb1ea21c14d4f4a34f10e9c599dd8b2ec5fb42f1",
+    "bytes": 8689
+   }
+  ],
+  "main": "Props/Sofa/Sofa.glb",
+  "materials": {
+   "B07VQSW39Z_MAT_MR": {
+    "color": "Props/Sofa/color.jpg",
+    "orm": "Props/Sofa/orm.jpg",
+    "normal": "Props/Sofa/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6000,
+  "box_cm": [
+   [
+    -112.0,
+    0.0,
+    0.0
+   ],
+   [
+    112.0,
+    84.0,
+    84.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/SofaLeather",
+  "kind": "static_mesh",
+  "title": "Leather sofa",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X2WN11",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/SofaLeather/SofaLeather.glb",
+    "sha256": "effcd66e34dd73d90eb347e86fe654c050ebb8dd53767b961b8ea298f2838f7c",
+    "bytes": 194748
+   },
+   {
+    "path": "Props/SofaLeather/color.jpg",
+    "sha256": "628d3031798f83832b6636c54bbf463e90c35063982abd99b0b58e304561496b",
+    "bytes": 199590
+   },
+   {
+    "path": "Props/SofaLeather/normal.jpg",
+    "sha256": "58bd071b0c65930fb5ebe5f52aaf0f042d51c81cabfdbd925b31707b904e8f78",
+    "bytes": 94735
+   },
+   {
+    "path": "Props/SofaLeather/orm.jpg",
+    "sha256": "53ef4394428cf5c5a792b265d96975113b1ce1857c2352bb8a0a95b49413667c",
+    "bytes": 101899
+   }
+  ],
+  "main": "Props/SofaLeather/SofaLeather.glb",
+  "materials": {
+   "_AGOALBOBMOBAAAAAFMBAAAAAAAAAHLIHPDON_": {
+    "color": "Props/SofaLeather/color.jpg",
+    "orm": "Props/SofaLeather/orm.jpg",
+    "normal": "Props/SofaLeather/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6000,
+  "box_cm": [
+   [
+    -112.0,
+    0.0,
+    0.0
+   ],
+   [
+    112.0,
+    84.0,
+    84.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Armchair",
+  "kind": "static_mesh",
+  "title": "Armchair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07P6JVMJ2",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Armchair/Armchair.glb",
+    "sha256": "fd34f079b0ea0eb3aff7656e6af286ece30c786a3cd08df5c2bd9a045737164a",
+    "bytes": 148728
+   },
+   {
+    "path": "Props/Armchair/color.jpg",
+    "sha256": "eda54389584d7e50ebe10b4b15c2f7331affe27541135964bfa82b10c1c947a6",
+    "bytes": 151308
+   },
+   {
+    "path": "Props/Armchair/normal.jpg",
+    "sha256": "672e104c1ae94284bf16194ba4fa53e4b9f1cfdb2cfb8b3c6aa81bae46e56800",
+    "bytes": 184918
+   },
+   {
+    "path": "Props/Armchair/orm.jpg",
+    "sha256": "8756eaf1d3da48face7786bbea42d127637c18150959c2c7c4699ecf3cbb02bf",
+    "bytes": 47873
+   }
+  ],
+  "main": "Props/Armchair/Armchair.glb",
+  "materials": {
+   "_B07P6JVMJ2_TRB_MDL_MR_": {
+    "color": "Props/Armchair/color.jpg",
+    "orm": "Props/Armchair/orm.jpg",
+    "normal": "Props/Armchair/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5000,
+  "box_cm": [
+   [
+    -40.0,
+    0.0,
+    0.0
+   ],
+   [
+    40.0,
+    72.0,
+    86.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Bed",
+  "kind": "static_mesh",
+  "title": "Bed",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075QFCHM9",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Bed/Bed.glb",
+    "sha256": "3c7903a5abe11b55583c0eb5ec042ad8ef66dcd04a74ee973e51521b0f0a6aaa",
+    "bytes": 261420
+   },
+   {
+    "path": "Props/Bed/bedding_color.jpg",
+    "sha256": "466b1edb8c2ea1fd5deccd55cabbbc71c94028c5d7fe9ea916f5be3d9b85a7ea",
+    "bytes": 155415
+   },
+   {
+    "path": "Props/Bed/bedding_normal.jpg",
+    "sha256": "5a07b24b063fc8dff0ad0bbe4b49b0ff3f1e2832a35c5ddddb7f6474e87c656b",
+    "bytes": 146447
+   },
+   {
+    "path": "Props/Bed/bedding_orm.jpg",
+    "sha256": "c3e2c4706ba9382782a13c98e8097ef7decb25464dded7df6a955b6e24f29223",
+    "bytes": 117496
+   },
+   {
+    "path": "Props/Bed/color.jpg",
+    "sha256": "20c5a293d286bcc8670b6e4e8b543359333bc27fa8abd36092f1e19ae5665b01",
+    "bytes": 136396
+   },
+   {
+    "path": "Props/Bed/normal.jpg",
+    "sha256": "6ea8024d0ff9f2f4bec3393fd8e7ea2bef7ff711dde2305d8021a597643fd0e0",
+    "bytes": 116249
+   },
+   {
+    "path": "Props/Bed/orm.jpg",
+    "sha256": "ffd03a2b62cc58eeb598f27cac714426f1e9b6b9e42d37509b1d2b5c87a65e19",
+    "bytes": 19109
+   }
+  ],
+  "main": "Props/Bed/Bed.glb",
+  "materials": {
+   "_AEKOIJIHJDCAAAAAFMBAAAAAAAAAEPMPCFPM_": {
+    "color": "Props/Bed/color.jpg",
+    "orm": "Props/Bed/orm.jpg",
+    "normal": "Props/Bed/normal.jpg"
+   },
+   "bedding": {
+    "color": "Props/Bed/bedding_color.jpg",
+    "orm": "Props/Bed/bedding_orm.jpg",
+    "normal": "Props/Bed/bedding_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 9216,
+  "box_cm": [
+   [
+    -88.0,
+    0.0,
+    0.0
+   ],
+   [
+    88.0,
+    202.0,
+    96.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Nightstand",
+  "kind": "static_mesh",
+  "title": "Nightstand",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07RMZ83ZY",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Nightstand/Nightstand.glb",
+    "sha256": "011be55692c106ea272171741d7c84374b79c8b075dbf62b8bb57e447a3ff042",
+    "bytes": 61512
+   },
+   {
+    "path": "Props/Nightstand/color.jpg",
+    "sha256": "80868ccab7980899a8eb5eb83c652534eb6a65a3d8513c95c63b66027019acd5",
+    "bytes": 33785
+   },
+   {
+    "path": "Props/Nightstand/normal.jpg",
+    "sha256": "c583dd1a1a0611daf9d5e169c3edbc745843db6b9443a37ad5cbd74f5fabf622",
+    "bytes": 5102
+   },
+   {
+    "path": "Props/Nightstand/orm.jpg",
+    "sha256": "a90231f50ef97a472f870fb421c42628a8306ddf2e67ba14010de5c53b123f42",
+    "bytes": 4629
+   }
+  ],
+  "main": "Props/Nightstand/Nightstand.glb",
+  "materials": {
+   "B07RMZ83ZY_MAT_MR": {
+    "color": "Props/Nightstand/color.jpg",
+    "orm": "Props/Nightstand/orm.jpg",
+    "normal": "Props/Nightstand/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1499,
+  "box_cm": [
+   [
+    -20.0,
+    -18.0,
+    0.0
+   ],
+   [
+    20.0,
+    18.0,
+    50.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Chair",
+  "kind": "static_mesh",
+  "title": "Dining chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07K7LVRMZ",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Chair/Chair.glb",
+    "sha256": "313d910835e7e403a73d6fb6ff7b1f14bd24346c23f87de1eb221db1f46d1fcb",
+    "bytes": 115072
+   },
+   {
+    "path": "Props/Chair/color.jpg",
+    "sha256": "80ca74392b2c6e8f052a04280b220d4fa402aa6e73b977e3f673a183e44c879e",
+    "bytes": 115468
+   },
+   {
+    "path": "Props/Chair/normal.jpg",
+    "sha256": "329d6cd900c809e251b4279d0de9a59bc0b9686e48d9096d8df9251dd0ada5ca",
+    "bytes": 12575
+   },
+   {
+    "path": "Props/Chair/orm.jpg",
+    "sha256": "d1fc046e4bf85579bc6c68a4d84687d4a611964312f5b3d8608c3356a5fd2f4a",
+    "bytes": 68884
+   }
+  ],
+  "main": "Props/Chair/Chair.glb",
+  "materials": {
+   "B07K7LVRMZ_MAT_MR": {
+    "color": "Props/Chair/color.jpg",
+    "orm": "Props/Chair/orm.jpg",
+    "normal": "Props/Chair/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -21.0,
+    -21.0,
+    0.0
+   ],
+   [
+    21.0,
+    21.0,
+    92.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Bookcase",
+  "kind": "static_mesh",
+  "title": "Bookcase",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/props_shapes.py",
+  "changes": "Made by us, with the CC0 textures oak_veneer_01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Props/Bookcase/Bookcase.glb",
+    "sha256": "0084a4209b94e4b275e82b8998526666a6de4b2988e24b23483a28055325b3d6",
+    "bytes": 191128
+   },
+   {
+    "path": "Props/Bookcase/Bookcase_color.jpg",
+    "sha256": "10cec3c8b5b7a6760ac3156f2c2b16b344b0a2850c708879d0c01c866b8fdc54",
+    "bytes": 658854
+   },
+   {
+    "path": "Props/Bookcase/Bookcase_normal.jpg",
+    "sha256": "926bdea957faa0e80b4c4bb66c85faf1653621b7a8b873d100826e4b09475b65",
+    "bytes": 440354
+   },
+   {
+    "path": "Props/Bookcase/Bookcase_orm.jpg",
+    "sha256": "fd91ca3580d001f2ec91f0da7aed9eb1ae675ba731f0d0ba7151d3abccdad749",
+    "bytes": 719916
+   }
+  ],
+  "main": "Props/Bookcase/Bookcase.glb",
+  "materials": {
+   "Bookcase": {
+    "color": "Props/Bookcase/Bookcase_color.jpg",
+    "orm": "Props/Bookcase/Bookcase_orm.jpg",
+    "normal": "Props/Bookcase/Bookcase_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3804,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   [
+    60.0,
+    28.0,
+    190.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Plant",
+  "kind": "static_mesh",
+  "title": "Plant",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/props_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Props/Plant/Plant.glb",
+    "sha256": "f9793271255c7735585ef6540c7cc9ef999bbf01cd7f78ae6a04c614bd5b481d",
+    "bytes": 103012
+   },
+   {
+    "path": "Props/Plant/Plant_color.jpg",
+    "sha256": "93ba9008738764a85ccc433a6c32659dd2e0fdeee2b0ea5b7cb142a60715073e",
+    "bytes": 127318
+   },
+   {
+    "path": "Props/Plant/Plant_normal.jpg",
+    "sha256": "c3ee27c2507edbc8f91eec61f0bd1b63841e1c26d1aa5a268decc479c1f24dc3",
+    "bytes": 103155
+   },
+   {
+    "path": "Props/Plant/Plant_orm.jpg",
+    "sha256": "e24467a28a8dbaff7c64c10b0a5e600479da968cad44cc4aa3f83885d0ddd25f",
+    "bytes": 158413
+   }
+  ],
+  "main": "Props/Plant/Plant.glb",
+  "materials": {
+   "Plant": {
+    "color": "Props/Plant/Plant_color.jpg",
+    "orm": "Props/Plant/Plant_orm.jpg",
+    "normal": "Props/Plant/Plant_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2866,
+  "box_cm": [
+   [
+    -24.0,
+    -24.0,
+    0.0
+   ],
+   [
+    24.0,
+    24.0,
+    100.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Fridge",
+  "kind": "static_mesh",
+  "title": "Fridge",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/props_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Props/Fridge/Fridge.glb",
+    "sha256": "681f01819607632a363fab51ceab58ff0c578cb5b6b2819b7fd9d2664573d7de",
+    "bytes": 46628
+   },
+   {
+    "path": "Props/Fridge/Fridge_color.jpg",
+    "sha256": "44ac9afe41412fe4fac67eaa43931a36983c34010540859554ffb812385d64f0",
+    "bytes": 48595
+   },
+   {
+    "path": "Props/Fridge/Fridge_normal.jpg",
+    "sha256": "a7d96bdd108022dc17187b535b17d66bf5b0ae8c9e0e8793a1c383fa0f085ee9",
+    "bytes": 133103
+   },
+   {
+    "path": "Props/Fridge/Fridge_orm.jpg",
+    "sha256": "725efdf0b1b017ac461b845e209961919624048fc93e4a4bb080eb92c4027ed6",
+    "bytes": 120740
+   }
+  ],
+  "main": "Props/Fridge/Fridge.glb",
+  "materials": {
+   "Fridge": {
+    "color": "Props/Fridge/Fridge_color.jpg",
+    "orm": "Props/Fridge/Fridge_orm.jpg",
+    "normal": "Props/Fridge/Fridge_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1210,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   [
+    30.0,
+    62.0,
+    182.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/OfficeDesk",
+  "kind": "static_mesh",
+  "title": "Desk",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07JXXR83F",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/OfficeDesk/OfficeDesk.glb",
+    "sha256": "9447dd5508f707bf54156058c8626e79c6ef481a7a4f66be5056d08de837d9bc",
+    "bytes": 110472
+   },
+   {
+    "path": "Props/OfficeDesk/color.jpg",
+    "sha256": "83bad63eecd7a1f2759284c9b28f94aedb14d55912a2100bd6f9fb5c7b4e7a8a",
+    "bytes": 188488
+   },
+   {
+    "path": "Props/OfficeDesk/normal.jpg",
+    "sha256": "550488fd86cddf0425bb85b6ae738527a00b81a5cb7052e14b4de3fdce19146c",
+    "bytes": 24937
+   },
+   {
+    "path": "Props/OfficeDesk/orm.jpg",
+    "sha256": "962926974609b6505206de6c3713d7505e190390feba4b5f3dd9592f46b31aa2",
+    "bytes": 58630
+   }
+  ],
+  "main": "Props/OfficeDesk/OfficeDesk.glb",
+  "materials": {
+   "B07JXXR83F_MAT_MR": {
+    "color": "Props/OfficeDesk/color.jpg",
+    "orm": "Props/OfficeDesk/orm.jpg",
+    "normal": "Props/OfficeDesk/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3499,
+  "box_cm": [
+   [
+    -70.0,
+    -35.0,
+    0.0
+   ],
+   [
+    70.0,
+    35.0,
+    74.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/OfficeChair",
+  "kind": "static_mesh",
+  "title": "Office chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B016ID34BO",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/OfficeChair/OfficeChair.glb",
+    "sha256": "9c44166ba37644a1c16f3df7936f5c6d2343042c3c97f70c8b62be0f04feac52",
+    "bytes": 224204
+   },
+   {
+    "path": "Props/OfficeChair/color.jpg",
+    "sha256": "5c968a2d0e165f34e3b1cc5f8d1ecd5ba3c65cffc91fc3a79e99fffde3628188",
+    "bytes": 88358
+   },
+   {
+    "path": "Props/OfficeChair/normal.jpg",
+    "sha256": "6a5f5dc55331c9172ed308b5127cc27fd50f69735a036caacce7789dd9d28223",
+    "bytes": 214396
+   },
+   {
+    "path": "Props/OfficeChair/orm.jpg",
+    "sha256": "c86f6b1fb9319a55972a0e8ce2e0e3fba671bf34681de667755db2b38a4518dc",
+    "bytes": 141370
+   }
+  ],
+  "main": "Props/OfficeChair/OfficeChair.glb",
+  "materials": {
+   "B016ID34BO_MAT_MR": {
+    "color": "Props/OfficeChair/color.jpg",
+    "orm": "Props/OfficeChair/orm.jpg",
+    "normal": "Props/OfficeChair/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6000,
+  "box_cm": [
+   [
+    -28.0,
+    -28.0,
+    0.0
+   ],
+   [
+    28.0,
+    28.0,
+    104.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/FoldingTable",
+  "kind": "static_mesh",
+  "title": "Folding table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B087CQ3FTY",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/FoldingTable/FoldingTable.glb",
+    "sha256": "d059f2bf0f07f044aac7ef36b93871f747b808a692f03f103f62fbf6ef272040",
+    "bytes": 147416
+   },
+   {
+    "path": "Props/FoldingTable/color.jpg",
+    "sha256": "2bae5424d52ed669e4c49dc77ac26817cc1c8d75415dce4668efc3327e884cb0",
+    "bytes": 41757
+   },
+   {
+    "path": "Props/FoldingTable/normal.jpg",
+    "sha256": "468785e2ff579d4a563e9468d3736a7a544c8690d6de14988fdf6995bc2ee827",
+    "bytes": 25623
+   },
+   {
+    "path": "Props/FoldingTable/orm.jpg",
+    "sha256": "d5f5619e8a2fe97909ad16f1d9b24aafa7ba4274229df7b487a95ecc759a28d9",
+    "bytes": 16552
+   }
+  ],
+  "main": "Props/FoldingTable/FoldingTable.glb",
+  "materials": {
+   "_B087CQ3FTY_TRB_MDL_MR_": {
+    "color": "Props/FoldingTable/color.jpg",
+    "orm": "Props/FoldingTable/orm.jpg",
+    "normal": "Props/FoldingTable/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2999,
+  "box_cm": [
+   [
+    -75.0,
+    -30.0,
+    0.0
+   ],
+   [
+    75.0,
+    30.0,
+    74.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/FilingCabinet",
+  "kind": "static_mesh",
+  "title": "Filing cabinet",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/props_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Props/FilingCabinet/FilingCabinet.glb",
+    "sha256": "1f859a84fa0e3c52d4841ccc75a77fe5f32a498fb0b6d887a199381f3de598c3",
+    "bytes": 117424
+   },
+   {
+    "path": "Props/FilingCabinet/FilingCabinet_color.jpg",
+    "sha256": "586334c66628d3bfd9061887225253ae7a4b949cbce746b4ada1921758339fd2",
+    "bytes": 86782
+   },
+   {
+    "path": "Props/FilingCabinet/FilingCabinet_normal.jpg",
+    "sha256": "23621fc37901bf68e85964351e346abb1085a42c48fe814c7f40dc8fe50a7811",
+    "bytes": 88800
+   },
+   {
+    "path": "Props/FilingCabinet/FilingCabinet_orm.jpg",
+    "sha256": "be07195a1432fd4cbbeae48add927a62c895b5b839de3d78e4032525dce93edf",
+    "bytes": 154903
+   }
+  ],
+  "main": "Props/FilingCabinet/FilingCabinet.glb",
+  "materials": {
+   "FilingCabinet": {
+    "color": "Props/FilingCabinet/FilingCabinet_color.jpg",
+    "orm": "Props/FilingCabinet/FilingCabinet_orm.jpg",
+    "normal": "Props/FilingCabinet/FilingCabinet_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2760,
+  "box_cm": [
+   [
+    -45.0,
+    -25.0,
+    0.0
+   ],
+   [
+    45.0,
+    25.0,
+    135.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/SteelCupboard",
+  "kind": "static_mesh",
+  "title": "Steel cupboard",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/props_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Props/SteelCupboard/SteelCupboard.glb",
+    "sha256": "664c994c365e0d13807ac0cea2b99f7ca538b70b807ae4e9084e62aad355f118",
+    "bytes": 106404
+   },
+   {
+    "path": "Props/SteelCupboard/SteelCupboard_color.jpg",
+    "sha256": "816ad95c12a2dc6d9d844d8eb61b8b87bda9c71f85d79912e8706c968128ab65",
+    "bytes": 86026
+   },
+   {
+    "path": "Props/SteelCupboard/SteelCupboard_normal.jpg",
+    "sha256": "500b3f6b633e11e78b2d1aea8a7dbce6a915c225852b7c9ad4b9f61d689bb7d7",
+    "bytes": 78783
+   },
+   {
+    "path": "Props/SteelCupboard/SteelCupboard_orm.jpg",
+    "sha256": "cd398c5473e5f936a2e95c2259351564af8577ed0a92947d6036934e18ac6569",
+    "bytes": 142300
+   }
+  ],
+  "main": "Props/SteelCupboard/SteelCupboard.glb",
+  "materials": {
+   "SteelCupboard": {
+    "color": "Props/SteelCupboard/SteelCupboard_color.jpg",
+    "orm": "Props/SteelCupboard/SteelCupboard_orm.jpg",
+    "normal": "Props/SteelCupboard/SteelCupboard_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 2316,
+  "box_cm": [
+   [
+    -42.0,
+    0.0,
+    0.0
+   ],
+   [
+    42.0,
+    48.0,
+    196.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Crate",
+  "kind": "static_mesh",
+  "title": "Plastic Crate 02",
+  "author": "Fabi_G",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/plastic_crate_02",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Crate/Crate.glb",
+    "sha256": "5f3e107f9103ccebec6f3355abc8452cf07348bec5a3b37fef8fce51780cd526",
+    "bytes": 121864
+   },
+   {
+    "path": "Props/Crate/color.jpg",
+    "sha256": "2d7ffb2e3f51bf967438413b041f0917b9ee16198c82c828c82a8a89dd09ea48",
+    "bytes": 157126
+   },
+   {
+    "path": "Props/Crate/normal.jpg",
+    "sha256": "5c048f768169a3dcacae7a80383f908fd9fde70f87795199e44d284e6915bdfc",
+    "bytes": 273154
+   },
+   {
+    "path": "Props/Crate/orm.jpg",
+    "sha256": "34d729b2826e849549b6cce6a90c965cf80501bbddc9d4ac7c66feaf13399bcc",
+    "bytes": 108920
+   }
+  ],
+  "main": "Props/Crate/Crate.glb",
+  "materials": {
+   "plastic_crate_02": {
+    "color": "Props/Crate/color.jpg",
+    "orm": "Props/Crate/orm.jpg",
+    "normal": "Props/Crate/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -39.0,
+    -27.0,
+    0.0
+   ],
+   [
+    39.0,
+    27.0,
+    34.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/Extinguisher",
+  "kind": "static_mesh",
+  "title": "Korean Fire Extinguisher 01",
+  "author": "UM JOORIN",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/Extinguisher/Extinguisher.glb",
+    "sha256": "ab90ec3e57dd2960ce13c80492fa81f1f861a8ae53357b9bd5bc6892d7767de1",
+    "bytes": 92464
+   },
+   {
+    "path": "Props/Extinguisher/korean_fire_extinguisher_01_body_color.jpg",
+    "sha256": "30b2f2bce5ae5f9531002cd699148005d69fdd0d1c17879073e4c91bdc8365ce",
+    "bytes": 43577
+   },
+   {
+    "path": "Props/Extinguisher/korean_fire_extinguisher_01_body_normal.jpg",
+    "sha256": "1c5025c6f41fbe67d603a3de328e1662669661b6de8fe2adf3922a8d7dd255f7",
+    "bytes": 44858
+   },
+   {
+    "path": "Props/Extinguisher/korean_fire_extinguisher_01_body_orm.jpg",
+    "sha256": "6707c1066b4edcc2dcaf4db1498159d57a89c92544d114302f196600f09053cc",
+    "bytes": 44882
+   },
+   {
+    "path": "Props/Extinguisher/korean_fire_extinguisher_01_paper_color.jpg",
+    "sha256": "a40ee770f656652cda27ea96263beaaac5b27ddae826cbf10155893dcc00d3de",
+    "bytes": 47328
+   },
+   {
+    "path": "Props/Extinguisher/korean_fire_extinguisher_01_paper_normal.jpg",
+    "sha256": "802cfac31939d4ecb89578d50980ac6d6780b16b61f5c5931963419e329c4393",
+    "bytes": 59508
+   },
+   {
+    "path": "Props/Extinguisher/korean_fire_extinguisher_01_paper_orm.jpg",
+    "sha256": "739218ad289f423d791a469442f4e5a515a8e28cb17df68b2c063ef3550ec4a7",
+    "bytes": 40316
+   }
+  ],
+  "main": "Props/Extinguisher/Extinguisher.glb",
+  "materials": {
+   "korean_fire_extinguisher_01_body": {
+    "color": "Props/Extinguisher/korean_fire_extinguisher_01_body_color.jpg",
+    "orm": "Props/Extinguisher/korean_fire_extinguisher_01_body_orm.jpg",
+    "normal": "Props/Extinguisher/korean_fire_extinguisher_01_body_normal.jpg"
+   },
+   "korean_fire_extinguisher_01_paper": {
+    "color": "Props/Extinguisher/korean_fire_extinguisher_01_paper_color.jpg",
+    "orm": "Props/Extinguisher/korean_fire_extinguisher_01_paper_orm.jpg",
+    "normal": "Props/Extinguisher/korean_fire_extinguisher_01_paper_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 2521,
+  "box_cm": [
+   [
+    -8.0,
+    0.0,
+    0.0
+   ],
+   [
+    10.0,
+    20.0,
+    55.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/ShopShelf",
+  "kind": "static_mesh",
+  "title": "Shop shelf",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/props_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Props/ShopShelf/ShopShelf.glb",
+    "sha256": "1a7b791b081b0d0d7e4d92bbf5c3c08d255e600287e41d9e3b0abeecd33b10cb",
+    "bytes": 500204
+   },
+   {
+    "path": "Props/ShopShelf/ShopShelf_color.jpg",
+    "sha256": "54b04135d372b4b817a5b9104e6a77644c5e098579803da18678beb2255a51ec",
+    "bytes": 1014586
+   },
+   {
+    "path": "Props/ShopShelf/ShopShelf_normal.jpg",
+    "sha256": "a133959bfd061117c95d9e881814da68a4bc605657afd0fec710c18f0e29a776",
+    "bytes": 390022
+   },
+   {
+    "path": "Props/ShopShelf/ShopShelf_orm.jpg",
+    "sha256": "32f569b175ba2e3177ffd15f928ec9f0c3d714c6d1a525903fa2d1338a8633cc",
+    "bytes": 899491
+   }
+  ],
+  "main": "Props/ShopShelf/ShopShelf.glb",
+  "materials": {
+   "ShopShelf": {
+    "color": "Props/ShopShelf/ShopShelf_color.jpg",
+    "orm": "Props/ShopShelf/ShopShelf_orm.jpg",
+    "normal": "Props/ShopShelf/ShopShelf_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 11888,
+  "box_cm": [
+   [
+    -160.0,
+    -36.0,
+    0.0
+   ],
+   [
+    160.0,
+    36.0,
+    190.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/PoolTable",
+  "kind": "static_mesh",
+  "title": "Pool Table",
+  "author": "Pieter Ferreira",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/pool-table-4dcb0e9d6802443fb4f8ea8ff79c2dc4",
+  "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Props/PoolTable/PoolTable.glb",
+    "sha256": "d0c0afec17ed9b169f4c2c68685f2bdacc0978a923155f684e6e6496a50b312d",
+    "bytes": 204364
+   },
+   {
+    "path": "Props/PoolTable/color.jpg",
+    "sha256": "18377b071f640bc183fa52491d8279b15621677ded6248680b3eaceb9b375314",
+    "bytes": 149232
+   },
+   {
+    "path": "Props/PoolTable/normal.jpg",
+    "sha256": "6dc3b9f36463b2c236c56f9faf73b0381c722141c791f5f0ff38d78b2ed0640b",
+    "bytes": 249548
+   },
+   {
+    "path": "Props/PoolTable/orm.jpg",
+    "sha256": "eef17fcea7e8b8c087501f0b8f6902869ed81788d70d8b609e17cd613a8ee450",
+    "bytes": 93593
+   }
+  ],
+  "main": "Props/PoolTable/PoolTable.glb",
+  "materials": {
+   "None": {
+    "color": "Props/PoolTable/color.jpg",
+    "orm": "Props/PoolTable/orm.jpg",
+    "normal": "Props/PoolTable/normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6000,
+  "box_cm": [
+   [
+    -130.0,
+    -72.0,
+    0.0
+   ],
+   [
+    130.0,
+    72.0,
+    90.0
+   ]
+  ]
+ }
+]

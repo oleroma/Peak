@@ -1,7 +1,11 @@
 // The generated furniture, cars and trims: closed, lit from the right side, light enough, as large as the boxes that
 // stop people and bullets, and placed without moving any of these boxes.
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
+#include <string>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
@@ -9,6 +13,7 @@
 
 #include "Check.h"
 #include "CityLayout.h"
+#include "PropRig.h"
 
 using namespace PeakCore;
 
@@ -325,6 +330,62 @@ void TestLoad(const CityLayout& city)
 	EXPECT(worst < 900000);
 	EXPECT(batches < 260);
 }
+/** The box that a model fills, as Assets/manifest/props.json says. */
+bool ManifestBox(const std::string& text, const std::string& asset, Extent& box)
+{
+	const size_t entry = text.find("\"" + asset + "\"");
+	size_t at = entry == std::string::npos ? entry : text.find("\"box_cm\"", entry);
+	double value[6];
+	for (double& v : value)
+	{
+		at = at == std::string::npos ? at : text.find_first_of("-0123456789", at);
+		if (at == std::string::npos)
+		{
+			return false;
+		}
+		size_t used = 0;
+		v = std::stod(text.substr(at, 24), &used);
+		at += used;
+	}
+	box.Take({value[0], value[1], value[2]});
+	box.Take({value[3], value[4], value[5]});
+	return true;
+}
+
+/** Real furniture stands where the generated stands: what is put on it, and what stops people, was made for that. */
+void TestRealModels()
+{
+	std::ifstream file(std::filesystem::path(__FILE__).parent_path() / "../Assets/manifest/props.json");
+	const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	for (int index = 0; index < PropRigCount; ++index)
+	{
+		const PropRig& rig = GetPropRig(index);
+		Extent real, drawn, made;
+		const bool listed = ManifestBox(text, rig.Asset, real);
+		EXPECT(listed);
+		EXPECT(FindPropRig(rig.Kind, rig.Only) == index);
+		if (!listed)
+		{
+			continue;
+		}
+		const double turn = rig.HalfTurn ? -1 : 1;
+		for (const Vec3& p : {real.Low, real.High})
+		{
+			drawn.Take(Vec3{p.x * rig.Scale.x * turn, p.y * rig.Scale.y * turn, p.z * rig.Scale.z} + rig.Offset);
+		}
+		CheckMesh(MakePropModel(rig.Kind, true), made);
+		const Vec3 low = drawn.Low - made.Low, high = drawn.High - made.High;
+		// Leaves, chair legs and an open drawer may differ more than a top on which things stand.
+		const bool near = std::abs(low.x) < 7 && std::abs(high.x) < 7.5 && std::abs(low.y) < 17 && std::abs(high.y) < 7 && std::abs(low.z) < 3 && std::abs(high.z) < 5;
+		EXPECT(near);
+		if (!near)
+		{
+			std::printf("%s: low %.1f %.1f %.1f, high %.1f %.1f %.1f off\n", rig.Asset, low.x, low.y, low.z, high.x, high.y, high.z);
+		}
+	}
+	EXPECT(FindPropRig(PropKind::Cupboard, PropPaint::Wood) == -1);
+	EXPECT(FindPropRig(PropKind::Sedan, PropPaint::CarRed) == -1);
+}
 }
 
 int main()
@@ -338,5 +399,6 @@ int main()
 	TestPlacement(city);
 	TestWalls(city);
 	TestLoad(city);
+	TestRealModels();
 	return Report();
 }
