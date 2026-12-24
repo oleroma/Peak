@@ -1,6 +1,7 @@
 // Tests for the engine-independent game rules. Build with CMake; no Unreal installation needed.
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <set>
 #include <string>
 
@@ -599,30 +600,32 @@ static void TestCity()
 static void ExportCity(const char* file)
 {
 	const CityLayout city;
-	std::FILE* f = std::fopen(file, "w");
+	std::ofstream f(file);
+	char line[256];
 	if (!f)
 	{
 		std::printf("cannot write %s\n", file);
 		return;
 	}
-	std::fprintf(f, "{\"blocks\":[");
+	f << "{\"blocks\":[";
 	const char* comma = "";
 	for (const Block& b : city.Blocks)
 	{
 		const Frame& x = b.Box;
-		std::fprintf(f, "%s[%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d]", comma, x.Origin.x, x.Origin.y, x.Origin.z,
+		std::snprintf(line, sizeof(line), "%s[%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%d]", comma, x.Origin.x, x.Origin.y, x.Origin.z,
 			b.Half.x, b.Half.y, b.Half.z, x.X.x, x.X.y, x.X.z, x.Z.x, x.Z.y, x.Z.z, static_cast<int>(b.Material));
+		f << line;
 		comma = ",";
 	}
-	std::fprintf(f, "],\"nodes\":[");
+	f << "],\"nodes\":[";
 	comma = "";
 	for (const NavNode& n : city.Nodes)
 	{
-		std::fprintf(f, "%s[%.1f,%.1f,%.1f,%d,%d]", comma, n.Position.x, n.Position.y, n.Position.z, static_cast<int>(n.Where), n.Storey);
+		std::snprintf(line, sizeof(line), "%s[%.1f,%.1f,%.1f,%d,%d]", comma, n.Position.x, n.Position.y, n.Position.z, static_cast<int>(n.Where), n.Storey);
+		f << line;
 		comma = ",";
 	}
-	std::fprintf(f, "]}\n");
-	std::fclose(f);
+	f << "]}\n";
 }
 
 int main(int argc, char** argv)
