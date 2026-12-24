@@ -17,18 +17,20 @@ APeakCity::APeakCity()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent->SetMobility(EComponentMobility::Static);
 	static const TCHAR* const Names[] = {
-		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), TEXT("Light")};
+		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), TEXT("Light"),
+		TEXT("Fabric"), TEXT("White"), TEXT("WarmLight"), TEXT("Ember")};
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(Surface::Count), "one name per surface");
 	for (int32 Index = 0; Index < static_cast<int32>(Surface::Count); ++Index)
 	{
 		UInstancedStaticMeshComponent* Mesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(Names[Index]);
 		Mesh->SetupAttachment(RootComponent);
 		// Panes are removed one by one when they break and faulty lamps switch, everything else never changes.
-		const bool bChanges = static_cast<Surface>(Index) == Surface::Glass || static_cast<Surface>(Index) == Surface::Light;
+		const Surface Kind = static_cast<Surface>(Index);
+		const bool bChanges = Kind == Surface::Glass || Kind == Surface::Light;
 		Mesh->SetMobility(bChanges ? EComponentMobility::Movable : EComponentMobility::Static);
 		Mesh->SetStaticMesh(Cube.Object);
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-		Mesh->SetCastShadow(static_cast<Surface>(Index) != Surface::Glass && static_cast<Surface>(Index) != Surface::Light);
+		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember);
 		Surfaces.Add(Mesh);
 	}
 }
@@ -47,7 +49,11 @@ void APeakCity::Build()
 		{TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
 		{TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
 		{TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
-		{TEXT("M_Glow"), FLinearColor(9.0f, 5.4f, 2.6f), 1.0f, 0.0f}};
+		{TEXT("M_Glow"), FLinearColor(1.5f, 1.35f, 1.05f), 1.0f, 0.0f},
+		{TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
+		{TEXT("M_Surface"), FLinearColor(0.7f, 0.69f, 0.66f), 0.4f, 0.0f},
+		{TEXT("M_Glow"), FLinearColor(1.7f, 0.85f, 0.3f), 1.0f, 0.0f},
+		{TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	TArray<TArray<FTransform>> Instances;
@@ -70,15 +76,21 @@ void APeakCity::Build()
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
 	}
-	AddLamps(Instances[static_cast<int32>(Surface::Light)]);
+	AddLamps(Instances[static_cast<int32>(Surface::Light)], FLinearColor(1.0f, 0.84f, 0.64f), true);
+	AddLamps(Instances[static_cast<int32>(Surface::WarmLight)], FLinearColor(1.0f, 0.6f, 0.28f), false);
 }
 
-void APeakCity::AddLamps(const TArray<FTransform>& Tubes)
+void APeakCity::AddLamps(const TArray<FTransform>& Instances, const FLinearColor& Color, bool bCanFail)
 {
 	FRandomStream Random(11);
-	for (int32 Index = 0; Index < Tubes.Num(); ++Index)
+	for (int32 Index = 0; Index < Instances.Num(); ++Index)
 	{
-		const FTransform& Tube = Tubes[Index];
+		const FTransform& Tube = Instances[Index];
+		const FVector Size = Tube.GetScale3D();
+		if (Size.Z > 0.15 || FMath::Min(Size.X, Size.Y) < 0.25)
+		{
+			continue;
+		}
 		USpotLightComponent* Lamp = NewObject<USpotLightComponent>(this);
 		Lamp->SetupAttachment(RootComponent);
 		Lamp->SetMobility(EComponentMobility::Movable);
@@ -88,7 +100,7 @@ void APeakCity::AddLamps(const TArray<FTransform>& Tubes)
 		Lamp->SetCastShadows(false);
 		Lamp->SetIntensityUnits(ELightUnits::Candelas);
 		Lamp->SetIntensity(80.0f);
-		Lamp->SetLightColor(FLinearColor(1.0f, 0.68f, 0.38f));
+		Lamp->SetLightColor(Color);
 		Lamp->SetAttenuationRadius(430.0f);
 		Lamp->SetInnerConeAngle(30.0f);
 		Lamp->SetOuterConeAngle(76.0f);
@@ -98,9 +110,9 @@ void APeakCity::AddLamps(const TArray<FTransform>& Tubes)
 
 		// Most lamps in the leaning tower are failing, few in the standing ones.
 		const bool bTilted = Tube.GetRotation().GetUpVector().Z < 0.99;
-		if (Random.FRand() < (bTilted ? 0.6f : 0.08f))
+		if (bCanFail && Random.FRand() < (bTilted ? 0.6f : 0.08f))
 		{
-			FaultyLamps.Add({Index, Tube, Random.FRandRange(0.0f, 4.0f), true});
+			FaultyLamps.Add({Index, Lamp, Tube, Random.FRandRange(0.0f, 4.0f), true});
 		}
 	}
 }
@@ -120,7 +132,7 @@ void APeakCity::Tick(float DeltaSeconds)
 		Lamp.bOn = !Lamp.bOn;
 		// A few quick stutters, then a longer spell in either state.
 		Lamp.NextSwitch = Now + (FMath::FRand() < 0.7f ? FMath::FRandRange(0.04, 0.2) : FMath::FRandRange(1.0, 7.0));
-		Lamps[Lamp.Index]->SetVisibility(Lamp.bOn);
+		Lamp.Light->SetVisibility(Lamp.bOn);
 		FTransform Tube = Lamp.Tube;
 		if (!Lamp.bOn)
 		{

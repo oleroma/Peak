@@ -34,15 +34,17 @@ private:
 	/** A lamp whose supply was damaged. Light and tube go dark together. */
 	struct FFaultyLamp
 	{
-		int32 Index = 0; // of the lamp's instance and light
+		int32 Index = 0; // of the instance
+		TObjectPtr<USpotLightComponent> Light; // kept alive by Lamps
 		FTransform Tube;
 		double NextSwitch = 0.0;
 		bool bOn = true;
 	};
 
-	void AddLamps(const TArray<FTransform>& Tubes);
+	/** Real light under the ceiling lamps among these instances. Windows and small bulbs only glow. */
+	void AddLamps(const TArray<FTransform>& Instances, const FLinearColor& Color, bool bCanFail);
 
-	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Lamps; // one per instance of Surface::Light
+	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Lamps;
 	TArray<FFaultyLamp> FaultyLamps;
 
 	UPROPERTY()
