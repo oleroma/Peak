@@ -128,7 +128,7 @@ inline const GunWorks& WorksOf(WeaponId id)
 			{-1.2, 0, -3.8}, 14, {-29, 0, -6.5}, 5.0, 1.5, 28, .66},
 		{5.2, .072, false, 8.4, {6.4, 1.8, .7}, {130, 390, 170}, {-.05, 0, -.9987}, {6.7, 0, -4}, 0, {8.3, 0, -12.4}, 13,
 			{-1.0, 0, -4.4}, 13, {-31, 0, -3.5}, 3.0, 1.5, 27, .56},
-		{3.9, .055, true, 0.0, {4.7, 1.0, 1.1}, {-90, 210, 190}, {-.243, 0, -.970}, {-3.0, 0, -7}, 0, {-3.9, 0, -12.1}, -14,
+		{3.9, .055, true, 0.0, {4.7, 1.0, 1.1}, {-90, 210, 190}, {-.243, 0, -.970}, {-3.0, 0, -7}, 0, {-3.0, 0, -9.6}, -14,
 			{4.0, 0, -2.8}, 15, {-7, 0, -5}, 5.0, 1.9, 10.5, .42},
 		{7.9, .32, true, 7.9, {8.0, 1.7, .4}, {-30, 190, 60}, {0, 0, -1}, {0, 0, 0}, 0, {0, 0, 0}, 0,
 			{-1.2, 0, -4.4}, 13, {-32, 0, -7}, 6.5, 1.5, 30, .68}};
@@ -210,14 +210,18 @@ struct GripSize
 };
 inline GripSize MagazineGripSize(WeaponId id)
 {
-	return id == WeaponId::MP5A3 ? GripSize{1.95, 1.2} : id == WeaponId::AKM ? GripSize{3.35, 1.4} : GripSize{3.1, 1.3};
+	return id == WeaponId::Glock17 ? GripSize{2.1, 1.05} : id == WeaponId::MP5A3 ? GripSize{1.95, 1.2} : id == WeaponId::AKM ? GripSize{3.35, 1.4} : GripSize{3.1, 1.3};
 }
 
-/** The mesh for LeftGrip::Magazine. The other two are HandShape's: as HoldOf says, and relaxed. */
+/** The mesh for LeftGrip::Magazine, for the 870 around a shell. The other two are HandShape's: as HoldOf says, and relaxed. */
 inline ShapeMesh MakeMagazineHand(WeaponId id, Attire outfit)
 {
 	const GripSize size = MagazineGripSize(id);
 	const int skin = outfit == Attire::Crew ? static_cast<int>(BodySlot::Rubber) : static_cast<int>(BodySlot::Skin);
+	if (id == WeaponId::M870)
+	{
+		return HandModels::ShellHand(skin, outfit == Attire::Player);
+	}
 	return BodyShapes::Fist(skin, outfit == Attire::Player, size.Deep, size.Wide, false, -1.0);
 }
 
@@ -238,7 +242,12 @@ inline HandPoint MeshHand(WeaponId id, LeftGrip grip)
 	const HandHold hold = HoldOf(id, true);
 	switch (grip)
 	{
-	case LeftGrip::Magazine: return {{-MagazineGripSize(id).Deep - 5.7, -2.4, -1.2}, {1, 0, 0}, {0, 1, 0}, grip};
+	case LeftGrip::Magazine:
+		if (id == WeaponId::M870)
+		{
+			return {HandModels::ShellWrist, {1, 0, 0}, {0, 0, 1}, grip};
+		}
+		return {{-MagazineGripSize(id).Deep - 5.7, -2.4, -1.2}, {1, 0, 0}, {0, 1, 0}, grip};
 	case LeftGrip::Open: return {{0, 0, 0}, {0, 0, -1}, {0, 1, 0}, grip};
 	default: break;
 	}
@@ -272,18 +281,21 @@ inline HandPoint RestHand(WeaponId id)
 	return MeshHand(id, LeftGrip::Hold).In(HoldOf(id, true).At);
 }
 
-/** The left hand around the magazine, coming from behind and the left. A pistol's stands on the open palm. */
+/** Where a place in the view is for a gun held like this, for what comes from the belt. */
+inline Vec3 FromView(const Vec3& inView, const Vec3& gunAt, const Vec3& gunTurn)
+{
+	const ShapeFrame gun = TurnedFrame(gunAt, gunTurn);
+	const Vec3 way = inView - gunAt;
+	return {Dot(way, gun.X), Dot(way, gun.Y), Dot(way, gun.Z)};
+}
+
+/** The left hand around the magazine, coming from behind and the left, or with a shell between its fingers. */
 inline HandPoint MagazineHand(WeaponId id)
 {
 	const GunWorks& works = WorksOf(id);
-	if (id == WeaponId::Glock17)
-	{
-		return {works.MagazineGrip + Vec3{-5.4, -2.0, -1.8}, {.93, .25, .2}, {-.2, .1, .97}, LeftGrip::Open};
-	}
 	if (id == WeaponId::M870)
 	{
-		// The shell lies along the fingers, its base against the thumb.
-		return {{-7.2, -1.2, -2.9}, {.98, .12, .12}, {-.1, .3, .95}, LeftGrip::Open};
+		return MeshHand(id, LeftGrip::Magazine);
 	}
 	const double yaw = 22.0 * DegToRad;
 	const ShapeFrame at = TurnedFrame(works.MagazineGrip, {works.MagazineLeanDeg, 0, 0});
@@ -355,26 +367,19 @@ inline Script MagazineReload(WeaponId id, bool empty)
 	const HandPoint grip = MagazineHand(id);
 	const Vec3 out = works.MagazineOut;
 	const double rock = works.MagazineRockDeg;
-	// Where the pouch is, seen from a gun that is held up for the reload.
-	const MotionKey pouch{0, pistol ? Vec3{-13, -19, -17} : Vec3{-24, -21, -16}, {pistol ? -10.0 : -20.0, 0, 0}};
+	// The gun comes up and towards the middle and lies on its right side, so that well and magazine look at the eye.
+	const Vec3 up = pistol ? Vec3{-3, -8, 15.5} : Vec3{7, -9, 11}, lean = pistol ? Vec3{16, -14, 46} : Vec3{13, -13, 50};
+	const MotionKey pouch{0, FromView(pistol ? Vec3{16, -13, -27} : Vec3{14, -16, -30}, HipHold(id) + up, lean) - (pistol ? works.MagazineGrip : works.MagazineGrip * .8), {-10, 0, 0}};
 	const auto key = [](double t, const Vec3& at, double pitch) { return MotionKey{t, at, {pitch, 0, 0}}; };
 
-	// When things happen. A dropped magazine saves the way back to the pouch, an open bolt has to be closed.
-	const bool drops = pistol || (m4 && empty);
+	// When things happen. The pistol lets its magazine fall while the hand is on its way to the next. An empty magazine
+	// is pulled out and thrown away in plain view, one with rounds left goes back to the pouch.
 	const double cock = mp5 && empty ? .17 : 0.0; // the MP5's bolt is locked back first
-	double take, away, fetch;
+	double take = 0.0, away = 0.0, fetch = .30;
 	const double seat = SeatShare(id, empty); // the rounds count from here on
-	if (pistol)
+	if (!pistol)
 	{
-		take = 0, away = 0, fetch = .30;
-	}
-	else if (drops)
-	{
-		take = 0, away = 0, fetch = .29;
-	}
-	else
-	{
-		take = (empty ? .13 : .16) + cock, away = (empty ? .34 : .41) + cock * .7, fetch = away;
+		take = (empty ? .13 : .15) + cock, away = (empty ? .33 : .40) + cock * .85, fetch = away;
 	}
 
 	s.Hand.push_back(AtRest(id, 0, .015));
@@ -387,28 +392,49 @@ inline Script MagazineReload(WeaponId id, bool empty)
 		s.Events.push_back({.15, GunSound::BoltBack, {-22, 0, 4}, {12, 0, -10}});
 		s.Events.push_back({.86, GunSound::BoltForward, {24, 6, -18}, {-26, 10, 0}});
 	}
-	if (drops)
+	if (pistol)
 	{
-		s.DropAt = pistol && !empty ? .22 : .06;
+		s.DropAt = empty ? .12 : .14;
 		s.Events.push_back({s.DropAt, GunSound::MagazineOut, {0, 0, 10}, {6, 0, 0}});
 	}
 	else
 	{
-		s.Old = {key(take + .02, {}, 0), key(take + .07, rock > 0 ? Vec3{} : out * 3.5, rock), key(take + .11, out * (rock > 0 ? 4.0 : 9.5) + Vec3{0, -1.5, 0}, rock * .8), key(away, pouch.At, pouch.Turn.x)};
+		const Vec3 clear = out * (rock > 0 ? 6.0 : 11.0) + Vec3{-1, -3, 0};
+		s.Old = {key(take + .02, {}, 0), key(take + .06, rock > 0 ? Vec3{} : out * 3.5, rock), key(take + .115, clear, rock * .8), key(away, pouch.At, pouch.Turn.x)};
 		s.Events.push_back({take + .04, GunSound::MagazineOut, {0, -6, -26}, {rock > 0 ? 24.0 : -10.0, 0, 8}});
+		if (empty)
+		{
+			s.DropAt = take + .115;
+		}
 	}
 	s.SwapAt = fetch + .015;
 	const double way = seat - fetch;
-	s.New = {key(fetch + .03, pouch.At, pouch.Turn.x), key(fetch + .03 + way * .46, out * 11.0 + Vec3{-2.5, -5, 0}, rock > 0 ? rock * .8 : -7.0), key(seat - way * .19, rock > 0 ? out * 1.5 : out * 7.0, rock),
+	s.New = {key(fetch + .03, pouch.At, pouch.Turn.x), key(fetch + .03 + way * .40, out * 12.0 + Vec3{-2, -4, 0}, rock > 0 ? rock * .8 : -7.0), key(seat - way * .19, rock > 0 ? out * 1.5 : out * 7.0, rock),
 		key(seat - way * .13, rock > 0 ? Vec3{} : out * 6.2, rock), key(seat, {}, 0)};
-	s.Hand.push_back({drops ? fetch : take, seat + .03, grip, GunPart::Magazine, drops ? Vec3{0, -4, -5} : Vec3{0, -4, -3}});
+	const Vec3 swing{0, -4, -3};
+	if (pistol)
+	{
+		// In with the fingers, and home with the flat hand below it: the fist would not fit past the grip.
+		const HandPoint push{Vec3{-4.6, 0, -12.6} + Vec3{-5.2, -3.6, -2.6}, {.86, .45, .22}, {-.22, -.05, .97}, LeftGrip::Open};
+		s.Hand.push_back({fetch, seat - way * .19, grip, GunPart::Magazine, swing});
+		s.Hand.push_back({seat - way * .06, seat + .03, push, GunPart::Magazine, {-1, -1, -3}});
+	}
+	else if (empty)
+	{
+		s.Hand.push_back({take, s.DropAt, grip, GunPart::Magazine, swing});
+		s.Hand.push_back({fetch, seat + .03, grip, GunPart::Magazine, {}});
+	}
+	else
+	{
+		s.Hand.push_back({take, seat + .03, grip, GunPart::Magazine, swing});
+	}
 	s.Events.push_back({seat - .008, GunSound::MagazineIn, {4, 3, pistol ? 34.0 : 26.0}, {pistol ? 60.0 : rock > 0 ? -34.0 : 22.0, 0, -12}});
 
 	double back = seat + (empty && !pistol ? .30 : .20);
 	if (empty && m4)
 	{
 		// The palm slaps the bolt catch on the left of the receiver.
-		s.Hand.push_back({.715, .75, {{-5.6, -5.0, -4.6}, {.88, .3, .37}, {-.25, .96, .05}, LeftGrip::Open}, GunPart::Body, {0, -5, -1}});
+		s.Hand.push_back({.715, .75, {{-5.6, -5.0, -4.6}, {.70, .32, .63}, {-.25, .96, -.1}, LeftGrip::Open}, GunPart::Body, {0, -5, -1}});
 		s.TakesBolt = true;
 		s.Bolt = {0, 0, .728, .018};
 		s.Events.push_back({.74, GunSound::BoltForward, {26, 10, 0}, {-14, 16, 8}});
@@ -438,23 +464,23 @@ inline Script MagazineReload(WeaponId id, bool empty)
 	}
 	s.Hand.push_back(AtRest(id, std::min(back, .975), 1.0, {0, -3, -3}));
 
-	// The gun comes up into view and leans over, so that the well looks at the hand.
-	const Vec3 up = pistol ? Vec3{-9, -10, 15.5} : Vec3{1, -8, 13}, lean = pistol ? Vec3{25, 9, 30} : Vec3{12, 10, akm ? 22.0 : 30.0};
 	const auto also = [&](double t, const Vec3& at, const Vec3& turn) { return MotionKey{t, up + at, lean + turn}; };
-	s.Gun = {{0, {}, {}}, also(std::max(take, .15), {}, {}), also((take + fetch) / 2 + .08, {0, .6, -.8}, {-3, 1, 3}), also(seat - way * .2, {0, 0, .8}, {2, -1, 0}), also(seat, {.5, 0, 1.0}, {2, 0, -2})};
+	const auto held = [](double t, const Vec3& at, const Vec3& turn) { return MotionKey{t, at, turn}; };
+	s.Gun = {{0, {}, {}}, also(std::max(take, .12), {}, {}), also((take + fetch) / 2 + .08, {0, .6, -.8}, {-3, 1, 3}), also(seat - way * .2, {0, 0, .8}, {2, -1, 0}), also(seat, {.5, 0, 1.0}, {2, 0, -2})};
+	// For the bolt it rolls back, until the side that is worked can be seen.
 	if (empty && m4)
 	{
-		s.Gun.push_back(also(.74, {0, 1, -1}, {-5, -3, 4}));
+		s.Gun.push_back(held(.74, {4, -7, 11}, {8, -8, 30}));
 	}
 	if (empty && akm)
 	{
-		s.Gun.push_back(also(.74, {-1, 2, -3.5}, {-8, -4, -30}));
-		s.Gun.push_back(also(.85, {-2, 2, -3.5}, {-7, -4, -32}));
+		s.Gun.push_back(held(.74, {4, -11, 10}, {6, 5, -14}));
+		s.Gun.push_back(held(.85, {3, -11, 10}, {7, 5, -16}));
 	}
 	if (empty && mp5)
 	{
-		s.Gun.insert(s.Gun.begin() + 1, also(.09, {0, 1, -3.5}, {-6, -5, -14}));
-		s.Gun.push_back(also(.84, {0, 1, -3.5}, {-7, -5, -20}));
+		s.Gun.insert(s.Gun.begin() + 1, held(.09, {3, -7, 9.5}, {6, -2, 16}));
+		s.Gun.push_back(held(.84, {3, -7, 9.5}, {5, -2, 10}));
 	}
 	s.Gun.push_back({pistol ? .93 : .98, {}, {}});
 	return s;
@@ -469,25 +495,27 @@ inline Script ShellReload(int rounds)
 	s.Seconds = GetWeapon(id).ReloadSeconds;
 	s.Magazine = false;
 	HandPoint shell = MagazineHand(id);
-	const Vec3 up{0, -7, 11.5}, lean{14, 9, chamber ? -16.0 : 24.0};
-	const Vec3 belt{-22, -17, -21};
+	// The side that is fed looks at the eye: the open ejection port, or the way into the tube below.
+	const Vec3 up = chamber ? Vec3{4, -16, 10} : Vec3{5, -6, 11.5}, lean = chamber ? Vec3{9, 12, -34} : Vec3{9, -17, 64};
+	const Vec3 belt = FromView({14, -17, -30}, HipHold(id) + up, lean);
 	const auto at = [&](double t, const Vec3& more = {}, const Vec3& turn = {}) { return MotionKey{t, up + more, lean + turn}; };
-	const auto key = [](double t, const Vec3& place, double pitch, double yaw = 0.0) { return MotionKey{t, place, {pitch, yaw, 0}}; };
+	const auto key = [](double t, const Vec3& place, double pitch, double roll = 0.0) { return MotionKey{t, place, {pitch, 0, roll}}; };
 	s.SwapAt = .30;
 	if (chamber)
 	{
-		s.New = {key(.32, belt, 20), key(.50, {.5, 2.6, -6.5}, 18), key(.60, {4.2, 2.6, .2}, 2), key(.66, {4.6, 1.0, .4}, 0)};
+		s.New = {key(.32, belt, 20), key(.48, {-1.0, 4.6, -3.2}, 16, -25), key(.59, {3.6, 3.4, .5}, 4, -30), key(.66, {4.5, 1.0, .4}, 0, -30)};
 		s.GoneAt = .72;
-		s.Hand = {AtRest(id, 0, .01), {.30, .66, shell, GunPart::Magazine, {-4, -4, -6}}, AtRest(id, .84, 1.0, {4, -3, -5})};
+		s.Hand = {AtRest(id, 0, .01), {.30, .62, shell, GunPart::Magazine, {-4, -4, -6}}, AtRest(id, .84, 1.0, {4, -3, -5})};
 		s.TakesBolt = true;
 		s.Bolt = s.Handle = {0, 0, .85, .12};
 		s.Events = {{.64, GunSound::ShellIn, {0, -10, -8}, {0, 0, 8}}, {.965, GunSound::BoltForward, {36, 0, 0}, {-26, 0, 0}}};
-		s.Gun = {{0, {}, {}}, at(.25), at(.66, {0, 0, .4}), at(.84, {-1, 1, -2}, {-6, -3, 10}), at(1.0, {0, 1, -3}, {-8, -4, 14})};
+		s.Gun = {{0, {}, {}}, at(.25), at(.66, {0, 0, .4}), at(.84, {-4, 1, -1}, {-3, -2, 6}), at(1.0, {-4, 1, -1.5}, {-4, -3, 10})};
 		return s;
 	}
-	s.New = {key(.32, belt, 24), key(.54, {-3.2, -.6, -7.6}, 17), key(.62, {.6, 0, -4.9}, 11), key(.80, {7.4, 0, -2.9}, 0)};
+	// The hand comes from below in the view, so the shell is seen going in and not the back of the hand.
+	s.New = {key(.32, belt, 24, -46), key(.50, {-1.6, -2.2, -11.5}, 14, -46), key(.63, {.4, 0, -5.6}, 12, -42), key(.80, {7.4, 0, -2.9}, 0, -36)};
 	s.GoneAt = .80;
-	const HandPoint pocket = shell.In(TurnedFrame(belt, {24, 0, 0}));
+	const HandPoint pocket = shell.In(TurnedFrame(belt, {24, 0, -46}));
 	const auto waiting = [&](double arrive, double leave) { return HandStop{arrive, leave, pocket, GunPart::Body, {-3, -4, -3}}; };
 	s.Hand = {first ? AtRest(id, 0, .01) : waiting(0, .01), {.30, .78, shell, GunPart::Magazine, first ? Vec3{-4, -4, -6} : Vec3{}}, last ? AtRest(id, .99, 1.0, {2, -4, -5}) : waiting(1.0, 1.01)};
 	s.Events = {{.70, GunSound::ShellIn, {12, 0, 14}, {12, 0, -5}}};
@@ -806,25 +834,26 @@ private:
 		Carried = {};
 		if (Doing == Action::Reload)
 		{
-			const auto on = [&](const std::vector<MotionKey>& way)
+			const auto on = [&](const std::vector<MotionKey>& way, double time)
 			{
-				const MotionKey key = AlongKeys(way, Clock);
+				const MotionKey key = AlongKeys(way, time);
 				ShapeFrame frame = Around(pump ? Vec3{} : works.MagazinePivot, key.Turn);
 				frame.Origin += key.At;
 				return frame;
 			};
-			magazine = on(Clock < Plan.SwapAt ? Plan.Old : Plan.New);
+			magazine = on(Clock < Plan.SwapAt ? Plan.Old : Plan.New, Clock);
 			// The hand does not run after one that falls, it goes for the next.
-			Carried = Clock < Plan.SwapAt && !Plan.Old.empty() ? magazine : on(Plan.New);
+			Carried = Clock < Plan.SwapAt && !Plan.Old.empty() ? magazine : on(Plan.New, Clock);
 			if (Clock >= Plan.DropAt && Clock < Plan.SwapAt)
 			{
-				// Down the well first, then straight down, whichever way the gun is held.
+				// Out of the well first if it is still in there, rubbing on its walls, then straight down, whichever way the gun is held.
 				Fallen += dt;
-				const double fall = 490.0 * Fallen * Fallen + 25.0 * Fallen;
+				const double well = Plan.Old.empty() ? 7.0 : 0.0, slide = well > 0.0 ? .2 : 0.0, free = std::max(Fallen - slide, 0.0);
+				const double inWell = well > 0.0 ? well * std::pow(std::min(Fallen / slide, 1.0), 1.7) : 0.0, fall = 490.0 * free * free + (well > 0.0 ? 50.0 : 0.0) * free;
 				const ShapeFrame view = TurnedFrame({}, {in.PitchDeg, 0, in.RollDeg});
 				const Vec3 inView = -Vec3{view.X.z, view.Y.z, view.Z.z}, down{Dot(inView, Result.Gun.X), Dot(inView, Result.Gun.Y), Dot(inView, Result.Gun.Z)};
-				const double inWell = std::min(fall, 7.0);
-				magazine.Origin += works.MagazineOut * inWell + down * (fall - inWell);
+				magazine = on(Plan.Old, Plan.DropAt);
+				magazine.Origin += works.MagazineOut * inWell + down * fall;
 				seen = seen && fall < 110.0;
 			}
 		}
@@ -944,6 +973,10 @@ private:
 				const LeftGrip grip = u < .3 ? hand.Grip : u > .72 ? to.Grip : LeftGrip::Open;
 				hand = {hand.Wrist * (1.0 - share) + to.Wrist * share + next.Arc * (4.0 * share * (1.0 - share)), hand.Fingers * (1.0 - share) + to.Fingers * share,
 					hand.Palm * (1.0 - share) + to.Palm * share, grip};
+			}
+			if (Clock >= Plan.DropAt && Clock < Plan.SwapAt)
+			{
+				hand.Grip = LeftGrip::Open; // the falling magazine was let go
 			}
 		}
 		if (Fresh)
