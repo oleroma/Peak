@@ -146,6 +146,71 @@ void TestGuard(const CityLayout& city)
 	EXPECT(seconds(0.55) > SentryWatch::Watching * 0.9);
 	EXPECT(seconds(1.0) > 0.6 && seconds(1.0) < 2.0);
 }
+
+/** The room for the fight: what hides the player, and what a lean out of it shows. */
+void TestCover(const CityLayout& city)
+{
+	const Vec3 floor = city.Places.WakeUp - Vec3{640, 260, 0};
+	const Vec3 door = city.Places.AmbushDoor, gallery = floor + Vec3{1010, -300, 0};
+	struct Cover { Vec3 Stand, Threat; double Side; };
+	const Cover covers[] = {
+		{{225, -405, 0}, door, -1},   // the drawers and the column, inside the first doorway
+		{{640, -560, 0}, door, -1},   // tall cupboards near the far door
+		{{810, -770, 0}, gallery, -1}}; // the far doorway itself, against somebody coming along the windows
+	BlockIndex index;
+	index.Build(city.Blocks);
+	const auto leaning = [&](const Cover& c, double degrees, double crouch)
+	{
+		LeanPose pose;
+		pose.AngleDeg = degrees * c.Side;
+		pose.Posture.Crouch = crouch;
+		const Vec3 e = pose.Eye(0.0), feet = floor + c.Stand, way = Normalized(c.Threat - feet);
+		return feet + Vec3{-way.y * e.y, way.x * e.y, e.z};
+	};
+	for (const Cover& c : covers)
+	{
+		EXPECT(index.CanStand(floor + c.Stand));
+		for (const double height : {130.0, 165.0})
+		{
+			EXPECT(!Clear(city, leaning(c, 0, 0), c.Threat + Vec3{0, 0, height}));
+			EXPECT(!Clear(city, floor + c.Stand + Vec3{0, 0, 130}, c.Threat + Vec3{0, 0, height}));
+			EXPECT(Clear(city, leaning(c, LeanPose::FullLeanDeg, 0), c.Threat + Vec3{0, 0, height}));
+		}
+	}
+
+	// Behind the tipped desk one can crouch, and shoot over it.
+	const Vec3 behind = floor + Vec3{489, -939, 0};
+	EXPECT(index.CanStand(behind));
+	EXPECT(!Clear(city, behind + Vec3{0, 0, 80}, door + Vec3{0, 0, 130}));
+	EXPECT(Clear(city, behind + Vec3{0, 0, 117}, door + Vec3{0, 0, 130}));
+}
+
+/** All the furniture leaves a metre or more free along the routes, not only the width of one body. */
+void TestRoutesAreWide(const CityLayout& city)
+{
+	const Vec3 floor = city.Places.WakeUp - Vec3{640, 260, 0};
+	BlockIndex index;
+	index.Build(city.Blocks);
+	static constexpr double Legs[][4] = {
+		{640, 200, 600, 0}, {600, 0, 600, -200}, {600, -200, 205, -200}, {205, -200, -150, -200}, {-150, -200, -650, -200}, {205, -200, 205, -430},
+		{205, -430, 520, -640}, {520, -640, 760, -700}, {760, -700, 1010, -700}, {1010, -700, 1010, -300}, {1010, -300, 1010, 150},
+		{1010, 150, 1010, 600}, {1010, 600, 660, 600}, {520, -640, 300, -950}, {1010, -700, 1010, -1000}};
+	for (const auto& leg : Legs)
+	{
+		const Vec3 from = floor + Vec3{leg[0], leg[1], 0}, to = floor + Vec3{leg[2], leg[3], 0}, way = Normalized(to - from);
+		const double aside = leg[0] < 700 && leg[1] > 100 ? 15.0 : 27.0; // plus the radius of a body; the living room door is narrower
+		const Vec3 across{-way.y * aside, way.x * aside, 0};
+		EXPECT(index.CanWalk(from, to));
+		EXPECT(index.CanWalk(from + across, to + across));
+		EXPECT(index.CanWalk(from - across, to - across));
+	}
+	int nodes = 0;
+	for (const NavNode& n : city.Nodes)
+	{
+		nodes += n.Where == Region::Birch && n.Storey == CityLayout::BirchStoreys - 1 ? 1 : 0;
+	}
+	EXPECT(nodes == 25);
+}
 }
 
 int main()
@@ -153,5 +218,7 @@ int main()
 	const CityLayout city;
 	TestPlaces(city);
 	TestGuard(city);
+	TestCover(city);
+	TestRoutesAreWide(city);
 	return Report();
 }
