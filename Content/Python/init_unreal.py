@@ -393,6 +393,13 @@ return tone * (1.0 + cloth * (0.22 * weave + 0.9 * side * side * side));
 """, FLOAT3, **inputs, Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 340),
                    Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 420), Here=here, Pixel=footprint)
     LIB.connect_material_property(paint, "", PROP.MP_BASE_COLOR)
+    # People have to be told from the dark behind them at fifteen metres. What little light a night has, their outline catches.
+    rim = custom(material, -700, 420, """
+float side = 1.0 - saturate(dot(Facing, Eye));
+return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night;
+""", FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0),
+                 Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 600), Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 680))
+    LIB.connect_material_property(rim, "", PROP.MP_EMISSIVE_COLOR)
     # Fingers and sweat leave no surface evenly dull.
     rough = custom(material, -700, 60, kinds + "return Roughness * lerp(0.84, 1.16, lerp(Spot, 1.0 - Spot, skin));", FLOAT1, **inputs)
     LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
@@ -680,7 +687,7 @@ def clear(material):
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
     ("M_Surface", 3, build_surface),
-    ("M_Body", 2, build_body),
+    ("M_Body", 4, build_body),
     ("M_Gun", 1, build_gun),
     ("M_Concrete", 2, build_concrete),
     ("M_Plaster", 2, build_plaster),

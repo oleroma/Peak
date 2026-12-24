@@ -466,12 +466,12 @@ void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, doub
 	Glint(At + Direction * 12.0, FLinearColor(1.0f, 0.62f, 0.3f), static_cast<float>(130.0 * Power * Luck), 1300.0f, true);
 	if (MuzzleFire->GetInstanceCount() > 0)
 	{
-		// A long tongue and a round bloom, soft at the edges.
+		// A thin tongue and a small bloom: the hider on the muzzle does its work, and the light on the walls does the rest.
 		const int32 Slot = ((NextGlint + PeakEffectLimits::Glints - 1) % PeakEffectLimits::Glints) * 2;
 		const double Size = Power * Luck * (bOwnGun ? 0.8 : 1.3); // one's own is close to the eye
 		const FQuat Along = FRotationMatrix::MakeFromX(Direction).ToQuat();
-		MuzzleFire->UpdateInstanceTransform(Slot, FTransform(Along, At + Direction * 11.0 * Size, FVector(0.26, 0.06, 0.06) * Size), true, false, true);
-		MuzzleFire->UpdateInstanceTransform(Slot + 1, FTransform(Along, At + Direction * 3.0 * Size, FVector(0.1, 0.12, 0.12) * Size), true, true, true);
+		MuzzleFire->UpdateInstanceTransform(Slot, FTransform(Along, At + Direction * 11.0 * Size, FVector(0.2, 0.034, 0.034) * Size), true, false, true);
+		MuzzleFire->UpdateInstanceTransform(Slot + 1, FTransform(Along, At + Direction * 3.0 * Size, FVector(0.07, 0.055, 0.055) * Size), true, true, true);
 		bFlameShown = true;
 	}
 	Puff(true, At + Direction * 14.0, Direction * 120.0, 3.0, 24.0, 0.5);
