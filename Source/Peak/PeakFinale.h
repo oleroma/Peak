@@ -43,6 +43,7 @@ private:
 	void Follow(const APeakCharacter& Player, double DeltaSeconds);
 	void WatchExit(const APeakCharacter& Player);
 	bool MaraLives() const;
+	bool SeesMara(const APeakCharacter& Player) const;
 	double DistanceToMara(const APeakCharacter& Player) const;
 
 	UPROPERTY() TObjectPtr<APeakGameMode> Game;

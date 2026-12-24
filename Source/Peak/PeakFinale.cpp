@@ -18,7 +18,8 @@ namespace PeakEndgame
 {
 constexpr double TalkSeconds = 17.0;
 constexpr double BandageHolds = 70.0;     // seconds of walking before it slips
-constexpr double Near = 230.0;            // close enough to help or to take something
+constexpr double Near = 230.0;            // close enough to help her
+constexpr double Reach = 160.0;           // close enough to take something, and not through a wall
 constexpr double Together = 1500.0;       // she counts as with the player
 constexpr double LeftBehind = 3600.0;     // from the middle of Alder: nobody waits this far away
 constexpr double FirstBleedingMlPerSec = 5.0;
@@ -77,6 +78,15 @@ double APeakFinale::DistanceToMara(const APeakCharacter& Player) const
 	return IsValid(Mara) ? FVector::Dist(Player.GetActorLocation(), Mara->GetActorLocation()) : 1.0e9;
 }
 
+bool APeakFinale::SeesMara(const APeakCharacter& Player) const
+{
+	FHitResult Hit;
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(&Player);
+	Params.AddIgnoredActor(Mara);
+	return !GetWorld()->LineTraceSingleByChannel(Hit, Player.EyeLocation(), Mara->EyeLocation(), ECC_Visibility, Params);
+}
+
 void APeakFinale::Advance(APeakCharacter& Player, double DeltaSeconds)
 {
 	if (!Game || !Story || Result != EPeakEnding::None)
@@ -89,7 +99,7 @@ void APeakFinale::Advance(APeakCharacter& Player, double DeltaSeconds)
 	// Two short, one long: he has not stopped saying goodnight.
 	const double Beat = FMath::Fmod(Clock, 5.0);
 	const bool bLit = Beat < 0.35 || (Beat > 0.7 && Beat < 1.05) || (Beat > 1.4 && Beat < 3.4);
-	Lamp->SetIntensity(bLit ? 40.0f : 0.0f);
+	Lamp->SetIntensity(bLit ? 8.0f : 0.0f);
 	LampShade->SetVisibility(bLit);
 
 	if (!Player.IsActive())
@@ -141,7 +151,7 @@ void APeakFinale::VisitMara(APeakCharacter& Player, double DeltaSeconds)
 			Story->SetGoal(bHasProof ? TEXT("Get the proof out.") : TEXT("Get out."));
 		}
 	}
-	else if (MaraState == EMara::Waiting && Distance < 380.0)
+	else if (MaraState == EMara::Waiting && Distance < 380.0 && SeesMara(Player))
 	{
 		MaraState = EMara::Talking;
 		TalkLeft = PeakEndgame::TalkSeconds;
@@ -158,17 +168,17 @@ void APeakFinale::VisitMara(APeakCharacter& Player, double DeltaSeconds)
 		MaraState = TalkLeft > 0.0 ? EMara::Talking : EMara::Resting;
 	}
 
-	if (MaraLives() && MaraState != EMara::Waiting && Mara->Body().BleedingMlPerSec() > 1.0 && !Mara->Body().Treating() && Clock > NextWarning)
+	if (MaraLives() && MaraState != EMara::Waiting && Mara->Body().BleedingMlPerSec() > 1.0 && !Mara->Body().Treating() && MaraState != EMara::Talking && Clock > NextWarning)
 	{
-		NextWarning = Clock + 14.0;
-		Story->Tell(TEXT("Mara: I'm bleeding again..."), 3.0);
+		NextWarning = Clock + 30.0;
+		Story->TellNow(TEXT("Mara: I'm bleeding again..."), 3.0);
 	}
 	if (MaraState == EMara::Following && MaraLives())
 	{
 		Follow(Player, DeltaSeconds);
 	}
 
-	const bool bByProof = !bHasProof && MaraState != EMara::Waiting && FVector::Dist2D(Player.GetActorLocation(), Peak::ToUnreal(Places.Proof)) < PeakEndgame::Near
+	const bool bByProof = !bHasProof && (MaraState > EMara::Talking || !MaraLives()) && FVector::Dist2D(Player.GetActorLocation(), Peak::ToUnreal(Places.Proof)) < PeakEndgame::Reach
 		&& FMath::Abs(Player.GetActorLocation().Z - Places.Proof.z) < 200.0;
 	if (bByProof)
 	{
@@ -178,7 +188,7 @@ void APeakFinale::VisitMara(APeakCharacter& Player, double DeltaSeconds)
 	{
 		Prompt = Mara->Body().BleedingMlPerSec() > 1.0 ? TEXT("Treat: stop her bleeding.  Use: help her up") : TEXT("Use: help her up");
 	}
-	else if (MaraLives() && Mara->IsActive() && Distance < PeakEndgame::Near && MaraState == EMara::Following)
+	else if (MaraLives() && Mara->IsActive() && Distance < PeakEndgame::Near && (MaraState == EMara::Following || MaraState == EMara::Talking))
 	{
 		Prompt = Mara->Body().BleedingMlPerSec() > 1.0 ? TEXT("Treat: stop her bleeding") : TEXT("");
 	}
@@ -190,8 +200,7 @@ void APeakFinale::Use(APeakCharacter& Player)
 	{
 		return;
 	}
-	const FVector Proof = Peak::ToUnreal(Game->City()->Layout().Places.Proof);
-	if (!bHasProof && FVector::Dist2D(Player.GetActorLocation(), Proof) < PeakEndgame::Near)
+	if (!bHasProof && Prompt.Contains(TEXT("proof")))
 	{
 		bHasProof = true;
 		Story->Tell(TEXT("Test reports. Invoices. On the last page, the safety certificate."), 5.0);
@@ -201,14 +210,14 @@ void APeakFinale::Use(APeakCharacter& Player)
 		{
 			Story->Tell(TEXT("Mara: That's why I invited you. You can still leave me here. I'd understand."), 6.0);
 		}
-		Story->SetGoal(MaraLives() ? TEXT("Help Mara up, or leave without her. The way out is the street.") : TEXT("Get the proof out."));
+		Story->SetGoal(MaraLives() && MaraState == EMara::Following ? TEXT("Bring Mara down to the street.") : MaraLives() ? TEXT("Help Mara up, or leave without her. The way out is the street.") : TEXT("Get the proof out."));
 		Game->Sound()->Thud(Player.GetActorLocation() + FVector(0.0, 0.0, -1500.0), 0.9f);
 	}
 	else if (MaraState == EMara::Resting && MaraLives() && DistanceToMara(Player) < PeakEndgame::Near)
 	{
 		MaraState = EMara::Following;
 		Mara->Intent.bCrouch = false;
-		Story->Tell(TEXT("Mara: Slowly. Don't let me out of your sight."), 4.0);
+		Story->TellNow(TEXT("Mara: Slowly. Don't let me out of your sight."), 4.0);
 		Story->SetGoal(bHasProof ? TEXT("Bring Mara down to the street.") : TEXT("Bring Mara down to the street. The proof is still under the cake."));
 	}
 }
@@ -226,7 +235,7 @@ bool APeakFinale::TreatMara(const APeakCharacter& Player)
 	}
 	Mara->ToggleTreatment();
 	WalkedSeconds = 0.0;
-	Story->Tell(TEXT("You press the bandage down and tie it tight. Mara holds still."), 5.0);
+	Story->TellNow(TEXT("You press the bandage down and tie it tight. Mara holds still."), 5.0);
 	return true;
 }
 

@@ -206,6 +206,15 @@ void APeakStory::Say(const TCHAR* Text, double Seconds)
 	Speech.Add({Seconds, FString(Text)});
 }
 
+void APeakStory::TellNow(const TCHAR* Text, double Seconds)
+{
+	if (!Speech.IsEmpty() && Speech[0].Seconds < 2.5)
+	{
+		Speech.RemoveAt(0);
+	}
+	Speech.Insert({Seconds, FString(Text)}, 0);
+}
+
 void APeakStory::UpdateSpeech(double DeltaSeconds)
 {
 	if (!Speech.IsEmpty())

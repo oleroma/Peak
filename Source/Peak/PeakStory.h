@@ -62,6 +62,8 @@ public:
 
 	/** For the second half, which is told by APeakFinale. */
 	void Tell(const TCHAR* Text, double Seconds) { Say(Text, Seconds); }
+	/** Said at once, because it answers what just happened. An interrupted line goes on afterwards, unless it was nearly over. */
+	void TellNow(const TCHAR* Text, double Seconds);
 	void SetGoal(const TCHAR* Text) { Goal = Text; }
 
 private:
