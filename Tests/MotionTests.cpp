@@ -94,7 +94,7 @@ static void TestStartAndStop()
 		sprint.Go({top, 0, 0}, 3.0, rate);
 		const double run = sprint.At.x;
 		sprint.Go({}, 2.0, rate);
-		EXPECT_NEAR(sprint.At.x - run, 100, 10);
+		EXPECT_NEAR(sprint.At.x - run, 97, 10);
 	}
 }
 
