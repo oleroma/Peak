@@ -132,7 +132,7 @@ inline Parts M4A1()
 		Oval(-33.3, -16, -2, 2.1, 3.7, Polymer), Bar(-32.4, -7.4, -17.6, -1.6, 3.2, 2.6, Polymer), Box(-33.3, -31.7, -10.6, 1.6, 3.6, Polymer),
 		Bar(-4.4, -4, -7.8, -13, 3.5, 2.7, Polymer), Bar(-.3, -4.2, .3, -6.5, .5, .7, Grey), Box(-3.8, 3.6, -7.2, -6.85, 1.1, Black),
 		Box(1.6, 7.8, -.7, 1.1, .2, Grey, 1.55)};                                          // ejection port
-	AddRing(out, -5.8, 6.6, .5, .24, .5, Black);
+	AddRing(out, -5.8, 6.6, .7, .16, .5, Black);
 	AddMagazine(out, 6.6, -6.6, 6, 6.2, 2.3, 3, 10, 2, Grey);
 	return out;
 }
@@ -176,7 +176,7 @@ inline Parts MP5A3()
 		Box(-4.6, 3.4, -7.9, -7.55, 1.4, Polymer), Bar(3.2, -7.8, 3.6, -4.6, .35, 1.4, Polymer),
 		Box(-33.6, -14, .1, 1.5, .6, Grey, 1.75), Box(-33.6, -14, .1, 1.5, .6, Grey, -1.75), Box(-35, -33.4, -9.6, 2.6, 3.8, Polymer),
 		Box(3.6, 9, -.2, 1.7, .2, Grey, 1.72)};                                            // ejection port
-	AddRing(out, -6.2, 5.5, .5, .22, .6, Black);
+	AddRing(out, -6.2, 5.5, .7, .16, .6, Black);
 	AddRing(out, 27.8, 5.5, 1.1, .22, 1.2, Black);
 	AddMagazine(out, 6.6, -4, 5.1, 3.7, 2.2, 3, 8, 3, Grey);
 	return out;
@@ -239,6 +239,19 @@ inline const WeaponSpec& GetWeapon(WeaponId id)
 }
 
 /** Trigger, chamber and magazine. Reports how many cartridges go off during a tick. */
+/** The share of a reload after which the new magazine sits and its rounds count. Before a shell is in, nothing counts. */
+inline double SeatShare(WeaponId id, bool empty)
+{
+	switch (id)
+	{
+	case WeaponId::M4A1: return empty ? .60 : .73;
+	case WeaponId::AKM: return empty ? .63 : .73;
+	case WeaponId::MP5A3: return .73;
+	case WeaponId::Glock17: return empty ? .69 : .74;
+	default: return 1.0;
+	}
+}
+
 class WeaponAction
 {
 public:
@@ -246,7 +259,7 @@ public:
 	{
 		Id = id;
 		Rounds = GetWeapon(id).MagazineSize + 1;
-		Cooldown = ReloadLeft = 0.0;
+		Cooldown = ReloadLeft = BoltLeft = 0.0;
 	}
 	WeaponId Current() const { return Id; }
 	const WeaponSpec& Spec() const { return GetWeapon(Id); }
@@ -255,11 +268,29 @@ public:
 
 	void StartReload()
 	{
-		if (!Reloading() && Rounds < Spec().MagazineSize + (Rounds > 0 ? 1 : 0))
+		if (BoltLeft > 0.0)
+		{
+			ReloadLeft = BoltLeft; // the magazine sits, the bolt is still to be worked
+			BoltLeft = 0.0;
+		}
+		else if (!Reloading() && Rounds < Spec().MagazineSize + (Rounds > 0 ? 1 : 0))
 		{
 			ReloadLeft = Spec().ReloadSeconds;
+			WasEmpty = Rounds == 0;
+			Seated = false;
 		}
 	}
+
+	/** Breaks a reload off, to run, to fight or to change guns. A magazine that sits already stays in. */
+	void CancelReload()
+	{
+		BoltLeft = Reloading() && Seated && WasEmpty ? ReloadLeft : 0.0;
+		ReloadLeft = 0.0;
+	}
+	/** The chamber was empty when this reload began, so it ends with the bolt. */
+	bool Chambering() const { return Reloading() && WasEmpty; }
+	/** How far the reload is, from 0 to 1. One that goes on after a break begins behind the seat. */
+	double ReloadShare() const { return Reloading() ? 1.0 - ReloadLeft / Spec().ReloadSeconds : 0.0; }
 
 	/** Handling below 1 slows reloading: a wounded arm works the gun badly. */
 	int Update(double dt, bool triggerDown, double handling)
@@ -268,15 +299,28 @@ public:
 		const bool pulled = triggerDown && !TriggerWasDown;
 		TriggerWasDown = triggerDown;
 		Cooldown -= dt;
+		if (BoltLeft > 0.0 && pulled)
+		{
+			StartReload(); // nothing is in the chamber yet
+		}
 		if (Reloading())
 		{
 			if (spec.Mode == FireMode::Pump && pulled && Rounds > 0)
 			{
 				ReloadLeft = 0.0; // stop feeding shells and shoot
 			}
+			else if (Seated && !WasEmpty && pulled)
+			{
+				ReloadLeft = 0.0; // loaded and a round in the chamber: only the hand is still on its way
+			}
 			else
 			{
 				ReloadLeft -= dt * handling;
+				if (!Seated && spec.Mode != FireMode::Pump && ReloadLeft <= spec.ReloadSeconds * (1.0 - SeatShare(Id, WasEmpty)))
+				{
+					Seated = true;
+					Rounds = spec.MagazineSize + (WasEmpty ? 0 : 1);
+				}
 				if (ReloadLeft <= 0.0)
 				{
 					FinishReload(spec);
@@ -286,7 +330,7 @@ public:
 			}
 		}
 		int shots = 0;
-		const bool wantsFire = spec.Mode == FireMode::Auto ? triggerDown : pulled;
+		const bool wantsFire = BoltLeft <= 0.0 && (spec.Mode == FireMode::Auto ? triggerDown : pulled);
 		if (wantsFire)
 		{
 			const double interval = 60.0 / spec.RoundsPerMinute;
@@ -318,16 +362,15 @@ private:
 			++Rounds;
 			StartReload();
 		}
-		else
-		{
-			Rounds = spec.MagazineSize + (Rounds > 0 ? 1 : 0);
-		}
 	}
 
 	WeaponId Id = WeaponId::M4A1;
 	int Rounds = 31;
 	double Cooldown = 0.0;
 	double ReloadLeft = 0.0;
+	double BoltLeft = 0.0; // of an empty reload that was broken off after the magazine
+	bool WasEmpty = false; // when the reload began
+	bool Seated = false;
 	bool TriggerWasDown = false;
 };
 }

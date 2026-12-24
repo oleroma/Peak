@@ -1,0 +1,419 @@
+// How a heavy body moves: what the legs can push, brake and turn, and what every step does to the head and the gun.
+// The body is 85 kg with its gear and an M4. Centimetres, seconds, degrees.
+// Nothing here turns the view. Yaw and pitch belong to the hands; the head only shifts and tilts around the line of sight.
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+
+#include "PeakMath.h"
+
+namespace PeakCore
+{
+/** Critically damped: gets there as fast as it can without passing it. Solved exactly, so any frame rate gives the same path. */
+struct MassSpring
+{
+	double X = 0.0, V = 0.0;
+
+	void Update(double target, double omega, double dt)
+	{
+		const double fade = std::exp(-omega * dt), away = X - target, push = V + omega * away;
+		X = target + (away + push * dt) * fade;
+		V = (V - omega * push * dt) * fade;
+	}
+	/** The speed that takes a resting spring this far before it turns back. */
+	static double KickFor(double distance, double omega) { return distance * omega * std::exp(1.0); }
+};
+
+/** All of these are a second long at most and small, so slow frames are cut into steps instead of being solved. */
+constexpr double MotionStep = 1.0 / 240.0;
+inline int MotionSteps(double dt) { return std::max(static_cast<int>(std::ceil(dt / MotionStep - 1e-6)), 1); }
+
+namespace Pace
+{
+constexpr double Walk = 180.0; // half a stick, or aiming
+constexpr double Jog = 330.0;
+constexpr double Sprint = 620.0; // with empty hands and fresh lungs
+constexpr double Crouch = 170.0;
+constexpr double Sideways = 0.85;
+constexpr double Backwards = 0.70;
+constexpr double BodyKg = 81.5; // without the gun
+
+/** Share of the full speed towards x forward, y right. Changes smoothly on the way round. */
+inline double Direction(double x, double y)
+{
+	const double size = std::sqrt(x * x + y * y);
+	if (size < 1e-6)
+	{
+		return 1.0;
+	}
+	const double along = x / size * (x < 0.0 ? Backwards : 1.0), across = y / size * Sideways;
+	return std::sqrt(along * along + across * across);
+}
+
+/** The gun takes its share of a sprint. An M4 leaves 6.0 m/s of the 6.2. */
+inline double Load(double gunKg) { return 1.0 - 0.01 * std::max(gunKg, 0.0); }
+
+/** Two steps, one with each foot. 1.6 m at a walk, 2.4 at a jog, 3.6 at a sprint. */
+inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * speed) * Lerp(1.0, 0.75, crouch); }
+}
+
+/**
+ * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 20 ms, so the
+ * answer to the stick is immediate and only the speed is late.
+ */
+struct LegDrive
+{
+	static constexpr double PushOff = 1700.0; // from a standstill, falling as the legs have to move faster
+	static constexpr double Brake = 2100.0;
+	static constexpr double Coast = 520.0;    // only slowing down
+	static constexpr double Grip = 1050.0;    // sideways, about what a boot holds on concrete
+	static constexpr double PushDelay = 0.02; // how long muscles take
+	static constexpr double Settle = 0.08;    // four times PushDelay, or it would swing past the wanted speed
+
+	Vec3 Push; // cm/s2, on the ground plane
+
+	/** The new velocity. Heights are left alone. */
+	Vec3 Update(const Vec3& velocity, const Vec3& wanted, double gunKg, double dt)
+	{
+		const int steps = MotionSteps(dt);
+		const double h = dt / steps, blend = 1.0 - std::exp(-h / PushDelay);
+		const double strength = (Pace::BodyKg + 3.5) / (Pace::BodyKg + std::max(gunKg, 0.0));
+		Vec3 v = velocity;
+		for (int n = 0; n < steps; ++n)
+		{
+			const Vec3 missing{wanted.x - v.x, wanted.y - v.y, 0.0};
+			const Vec3 pull = Limit(missing * (1.0 / Settle), v, wanted, strength);
+			const Vec3 before = Push;
+			Push += (pull - Push) * blend;
+			v += (before + Push) * (0.5 * h);
+		}
+		if (std::hypot(wanted.x, wanted.y) < 1.0 && std::hypot(v.x, v.y) < 4.0)
+		{
+			v.x = v.y = 0.0; // both feet are down
+			Push = {};
+		}
+		return v;
+	}
+	void Reset() { Push = {}; }
+
+private:
+	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength)
+	{
+		const double speed = std::hypot(v.x, v.y);
+		const double size = std::hypot(pull.x, pull.y);
+		if (size < 1e-6)
+		{
+			return pull;
+		}
+		// From a standstill every direction is forward.
+		const Vec3 ahead = speed > 1.0 ? Vec3{v.x / speed, v.y / speed, 0.0} : pull * (1.0 / size);
+		const double along = Dot(pull, ahead);
+		const Vec3 across = pull - ahead * along;
+		const double kept = Clamp(Dot(wanted, ahead) / std::max(speed, 1.0), 0.0, 1.0);
+		const double most = along >= 0.0 ? PushOff * (1.0 - 0.72 * std::min(speed / Pace::Sprint, 1.0)) : Lerp(Brake, Coast, kept);
+		// One pair of legs does both, so whoever turns hard has less left to speed up or stop with.
+		const double use = std::hypot(along / (most * strength), Length(across) / (Grip * strength));
+		return use > 1.0 ? pull * (1.0 / use) : pull;
+	}
+};
+
+/** Breath for sprinting. It never takes the sprint away, a tired runner is only slower. */
+struct SprintBreath
+{
+	double Left = 1.0;
+
+	void Update(bool sprinting, double dt)
+	{
+		Rest = sprinting ? 0.0 : Rest + dt;
+		// About a hundred metres. Breath comes back once the first gasps are over.
+		Left = Clamp(Left + (sprinting ? -dt / 16.0 : Rest > 0.8 ? dt / 11.0 : 0.0), 0.0, 1.0);
+	}
+	double Speed() const { return Lerp(0.85, 1.0, Ramp(Left, 0.0, 0.4)); }
+
+private:
+	double Rest = 10.0;
+};
+
+/** What the body did this frame. */
+struct MotionInput
+{
+	double DeltaSeconds = 0.0;
+	Vec3 Velocity;              // in the world
+	double FeetHeight = 0.0;    // in the world
+	double YawDeg = 0.0;        // of the view and the body
+	double PitchDeg = 0.0;
+	double LeanDeg = 0.0;
+	bool Grounded = true;
+	bool Crouched = false;
+	bool Sprinting = false;
+	bool Ready = false;         // the gun is wanted at the front, now
+	double Aim = 0.0;           // 0 at the hip, 1 at the eye
+	double Strain = 0.0;        // 0 rested, 1 gasping
+	double GunKg = 3.5;
+	double CameraMotion = 1.0;  // 0 keeps the head still, for those it makes sick
+	bool GunTrails = true; // off for whoever has Core/WeaponMotion.h, which knows the weight of every gun
+};
+
+struct FootPlant
+{
+	double Side = 0.0;     // -1 left, 1 right, 0 both after a jump
+	double Strength = 0.0; // 0..1, 1 at a full sprint
+};
+
+/**
+ * Follows the walking body and says where that puts the head, the torso and the gun.
+ * Steps come from the distance walked: whoever stands still does not step, at any frame rate.
+ */
+class BodyMotion
+{
+public:
+	static constexpr int MaxPlants = 4;
+	static constexpr double LandingOmega = 9.0;
+	static constexpr double DeepestLanding = 38.0;
+
+	// The walk. Everything that moves legs should take its phase from here.
+	Vec3 Velocity;                // in the world
+	Vec3 Acceleration;            // body frame: x forward, y right
+	double Speed = 0.0;           // over the ground
+	double Distance = 0.0;        // walked so far
+	double StridePhase = 0.0;     // radians, one turn is two steps. The right foot lands at half pi, the left one at one and a half
+	double StrideAmount = 0.0;    // 0 standing, 1 running
+	double StrideLength = 75.0;
+	bool Grounded = true;
+	double AirSeconds = 0.0;
+	FootPlant Plants[MaxPlants];  // of this frame
+	int PlantCount = 0;
+
+	// The posture
+	double Crouch = 0.0;          // 0 standing, 1 crouched
+	double Landing = 0.0;         // how far the legs have given way after a fall
+	double TorsoPitchDeg = 0.0;   // forwards while speeding up, back while braking
+	double TorsoRollDeg = 0.0;    // into the turn, positive right
+
+	// The view. The head's shift is along the body's axes, the gun's along the view's.
+	Vec3 HeadShift;
+	double ViewRollDeg = 0.0;     // around the line of sight
+	Vec3 GunShift;                // all of the gun's go to zero at the eye, where the sights must not lag
+	double GunYawDeg = 0.0, GunPitchDeg = 0.0, GunRollDeg = 0.0;
+
+	/** To be called when the feet touch down, with the speed of the fall. The legs take it, the injury is somebody else's rule. */
+	void Land(double fallSpeed)
+	{
+		const double depth = LandingDepth(fallSpeed);
+		if (depth > 0.0)
+		{
+			Give.V += MassSpring::KickFor(depth, LandingOmega);
+			GunDrop.V -= MassSpring::KickFor(0.3 * depth, GunDropOmega);
+			LandedWith = Clamp(fallSpeed / 700.0, 0.1, 1.0);
+		}
+	}
+	/** 2 cm for a kerb, 13 after a jump on the spot, 30 from two and a half metres. */
+	static double LandingDepth(double fallSpeed)
+	{
+		return fallSpeed < 100.0 ? 0.0 : std::min(2.35 * std::pow(fallSpeed / 100.0, 1.3), DeepestLanding);
+	}
+	/** Legs that absorb a fall cannot run at the same time. */
+	double LandingSpeed() const { return 1.0 - 0.6 * Clamp(Give.X / DeepestLanding, 0.0, 1.0); }
+
+	void Update(const MotionInput& in)
+	{
+		PlantCount = 0;
+		if (in.DeltaSeconds <= 0.0)
+		{
+			return;
+		}
+		if (!Started)
+		{
+			Started = true;
+			Crouch = CrouchMass.X = in.Crouched ? 1.0 : 0.0;
+			Velocity = in.Velocity;
+			Remember(in);
+		}
+		const double dt = in.DeltaSeconds;
+		const int steps = MotionSteps(dt);
+		const double h = dt / steps;
+
+		// A wall stops the body within one frame. What the head feels of it has a limit.
+		Vec3 rate = (in.Velocity - Velocity) * (1.0 / dt);
+		rate.z = 0.0;
+		const double size = Length(rate);
+		rate = rate * (size > HardestShove ? HardestShove / size : 1.0);
+		const double yaw = in.YawDeg * DegToRad, c = std::cos(yaw), s = std::sin(yaw);
+		Acceleration = in.Grounded ? Vec3{rate.x * c + rate.y * s, rate.y * c - rate.x * s, 0.0} : Vec3{};
+
+		const Turn turned{Wrap(in.YawDeg - LastYaw) / dt, (in.PitchDeg - LastPitch) / dt, (in.LeanDeg - LastLean) / dt};
+		const double climbed = in.FeetHeight - LastHeight;
+		if (std::fabs(climbed) > 60.0)
+		{
+			Stairs = {}; // carried somewhere else
+		}
+		const double climb = in.Grounded && Grounded && std::fabs(climbed) <= 60.0 ? climbed / dt : 0.0;
+		AirSeconds = in.Grounded ? 0.0 : AirSeconds + dt;
+		Grounded = in.Grounded;
+		if (LandedWith > 0.0)
+		{
+			AddPlant(0.0, LandedWith);
+			LandedWith = 0.0;
+		}
+		const Vec3 from = Velocity;
+		for (int n = 1; n <= steps; ++n)
+		{
+			const double share = static_cast<double>(n) / steps;
+			Speed = std::hypot(Lerp(from.x, in.Velocity.x, share), Lerp(from.y, in.Velocity.y, share));
+			Walk(in, h);
+			Carry(in, turned, climb, h);
+		}
+		Velocity = in.Velocity;
+		Remember(in);
+		Show(in);
+	}
+
+private:
+	static constexpr double HardestShove = 1400.0;
+	static constexpr double GunDropOmega = 7.0;
+	struct Turn { double Yaw, Pitch, Lean; }; // degrees a second
+
+	static double Wrap(double degrees) { return std::remainder(degrees, 360.0); }
+
+	void Remember(const MotionInput& in)
+	{
+		LastYaw = in.YawDeg;
+		LastPitch = in.PitchDeg;
+		LastLean = in.LeanDeg;
+		LastHeight = in.FeetHeight;
+	}
+
+	void AddPlant(double side, double strength)
+	{
+		if (PlantCount < MaxPlants)
+		{
+			Plants[PlantCount++] = {side, strength};
+		}
+	}
+
+	void Walk(const MotionInput& in, double h)
+	{
+		CrouchMass.Update(in.Crouched ? 1.0 : 0.0, in.Crouched ? 13.0 : 10.5, h); // down is easier than up
+		Crouch = Clamp(CrouchMass.X, 0.0, 1.0);
+		StrideLength = Pace::StrideCm(Speed, Crouch);
+		Amount.Update(Grounded ? Clamp(Speed / 450.0, 0.0, 1.0) : 0.0, 14.0, h);
+		StrideAmount = Clamp(Amount.X, 0.0, 1.0);
+		if (!Grounded)
+		{
+			return;
+		}
+		Distance += Speed * h;
+		const double before = StridePhase + Pi / 2.0; // now a foot lands at every whole pi
+		const double after = before + 2.0 * Pi * Speed * h / StrideLength;
+		StridePhase = std::fmod(after - Pi / 2.0, 2.0 * Pi);
+		if (std::floor(after / Pi) > std::floor(before / Pi) && Speed > 40.0)
+		{
+			const double side = static_cast<int>(std::floor(after / Pi)) % 2 != 0 ? 1.0 : -1.0;
+			const double strength = Clamp(Speed / Pace::Sprint, 0.1, 1.0);
+			AddPlant(side, strength);
+			Jolt.V -= MassSpring::KickFor(Lerp(0.25, 0.9, strength), JoltOmega);
+			Open = true;
+		}
+		// Whoever stops in the middle of a step brings the other foot down beside the first one.
+		Still = Speed < 20.0 ? Still + h : 0.0;
+		if (Open && Still > 0.12)
+		{
+			const double part = after / Pi - std::floor(after / Pi);
+			if (part > 0.25)
+			{
+				AddPlant(static_cast<int>(std::floor(after / Pi)) % 2 != 0 ? -1.0 : 1.0, 0.1);
+			}
+			Open = false;
+		}
+	}
+
+	void Carry(const MotionInput& in, const Turn& turned, double climb, double h)
+	{
+		const double loose = 1.0 - Clamp(in.Aim, 0.0, 1.0);
+		const Vec3& push = Acceleration;
+		Shown += (Clamp(in.CameraMotion, 0.0, 1.0) - Shown) * (1.0 - std::exp(-10.0 * h));
+
+		// The feet start first and the head follows. On stopping it is the other way round.
+		HeadX.Update(-0.0022 * push.x, 13.0, h);
+		HeadY.Update(-0.0016 * push.y, 13.0, h);
+		HeadZ.Update(-0.0009 * std::hypot(push.x, push.y), 12.0, h);
+		Roll.Update(0.0014 * push.y, 11.0, h);
+		TorsoX.Update(0.008 * push.x + 0.012 * Speed, 10.0, h);
+		TorsoY.Update(0.009 * push.y, 10.0, h);
+		Jolt.Update(0.0, JoltOmega, h);
+		Give.Update(0.0, LandingOmega, h);
+		GunDrop.Update(0.0, GunDropOmega, h);
+
+		// The steps of a stair come all at once, and the knees make a slope of them.
+		Stairs.X = Clamp(Stairs.X - climb * h, -22.0, 22.0);
+		Stairs.Update(0.0, 20.0, h);
+
+		const double strain = Clamp(in.Strain, 0.0, 1.0);
+		Tired.Update(strain, 1.5, h);
+		Breath = std::fmod(Breath + 2.0 * Pi * Lerp(13.0, 40.0, Tired.X) / 60.0 * h, 2.0 * Pi);
+		Idle += h;
+
+		// The hands let the gun trail behind the view. A heavier one takes longer to come round.
+		const double wrist = 18.0 - 1.2 * Clamp(in.GunKg, 0.5, 6.0);
+		const auto trail = [&](MassSpring& gun, double rate, double most)
+		{
+			gun.X = Clamp(gun.X - 0.2 * rate * h, -most, most);
+			gun.Update(0.0, wrist, h);
+		};
+		const double trails = in.GunTrails ? 1.0 : 0.0;
+		trail(GunYaw, trails * turned.Yaw, 9.0);
+		trail(GunPitch, trails * turned.Pitch, 7.0);
+		trail(GunRoll, trails * turned.Lean, 9.0);
+		GunX.Update(-0.0026 * trails * push.x, 9.0, h);
+		GunY.Update(-0.0028 * trails * push.y, 9.0, h);
+		GunFall.Update(Grounded ? 0.0 : 1.6, 8.0, h); // floats up a little in the air
+		Low.Update(in.Sprinting && !in.Ready && Grounded ? loose : 0.0, in.Ready || in.Aim > 0.0 ? 28.0 : 9.0, h);
+	}
+
+	void Show(const MotionInput& in)
+	{
+		const double loose = 1.0 - Clamp(in.Aim, 0.0, 1.0);
+		const double pace = Clamp(Speed / Pace::Sprint, 0.0, 1.0);
+		const double stepping = Ramp(Amount.X, 0.0, 0.35) * Lerp(0.5, 1.0, loose); // aimed steps are careful ones
+		const double sinceRight = StridePhase - Pi / 2.0;
+		// A walker's head is lowest as the foot lands, a runner's when the knee has given way.
+		const double bob = -std::cos(2.0 * sinceRight - Lerp(0.35, 1.1, pace)) * stepping;
+		const double side = -std::cos(StridePhase) * stepping; // over the foot that carries
+
+		const double still = 1.0 - 0.7 * Clamp(Amount.X, 0.0, 1.0);
+		const double breath = std::sin(Breath) * Lerp(0.2, 1.0, Clamp(Tired.X, 0.0, 1.0)) * still;
+		const double swayX = (0.6 * std::sin(Idle * 0.83) + 0.4 * std::sin(Idle * 1.71 + 1.0)) * 0.3 * still;
+		const double swayY = (0.6 * std::sin(Idle * 0.67 + 2.0) + 0.4 * std::sin(Idle * 1.37)) * 0.4 * still;
+
+		const double on = Shown;
+		HeadShift.x = on * (HeadX.X + swayX);
+		HeadShift.y = on * (HeadY.X + swayY + Lerp(0.8, 1.2, pace) * side);
+		HeadShift.z = on * (HeadZ.X + Jolt.X + breath * 0.8 + Lerp(0.7, 1.8, pace) * bob) + Stairs.X; // smooth stairs make nobody sick
+		ViewRollDeg = on * (Roll.X + 0.2 * side);
+		Landing = on * Clamp(Give.X, 0.0, DeepestLanding);
+		TorsoPitchDeg = TorsoX.X;
+		TorsoRollDeg = TorsoY.X;
+
+		const double free = on * loose, low = on * Clamp(Low.X, 0.0, 1.0);
+		GunShift.x = free * GunX.X - 3.0 * low;
+		GunShift.y = free * (GunY.X + 0.9 * pace * side) - 2.0 * low;
+		// The arms answer the step a little later than the head does.
+		GunShift.z = free * (GunDrop.X + GunFall.X + 0.25 * breath - 0.7 * std::cos(2.0 * sinceRight - 1.9) * stepping * Lerp(0.5, 1.5, pace)) - 4.0 * low;
+		GunYawDeg = free * Soft(GunYaw.X, 4.5) - 14.0 * low;
+		GunPitchDeg = free * (Soft(GunPitch.X, 3.5) + 0.35 * breath) - 12.0 * low;
+		GunRollDeg = free * (Soft(GunRoll.X, 4.0) + 0.8 * side * pace) - 6.0 * low;
+	}
+
+	/** Never more than the limit, and no edge on the way there. */
+	static double Soft(double value, double limit) { return limit * std::tanh(value / limit); }
+
+	static constexpr double JoltOmega = 26.0;
+	MassSpring CrouchMass, Amount, HeadX, HeadY, HeadZ, Roll, TorsoX, TorsoY, Jolt, Give, GunDrop, Stairs, Tired;
+	MassSpring GunYaw, GunPitch, GunRoll, GunX, GunY, GunFall, Low;
+	double LastYaw = 0.0, LastPitch = 0.0, LastLean = 0.0, LastHeight = 0.0;
+	double Breath = 0.0, Idle = 0.0, Shown = 0.0, Still = 0.0, LandedWith = 0.0;
+	bool Started = false;
+	bool Open = false; // a step has been taken that needs the other foot to follow
+};
+}

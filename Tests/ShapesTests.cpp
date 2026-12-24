@@ -9,6 +9,7 @@
 #include "BodyModels.h"
 #include "Check.h"
 #include "WeaponModels.h"
+#include "WeaponMotion.h"
 
 using namespace PeakCore;
 using namespace PeakCore::Shapes;
@@ -142,7 +143,7 @@ struct Seen
 /** The first surface seen from the aiming eye, as in APeakCharacter::UpdateWeapon, in degrees right of and above the sight line. */
 Seen Look(const ShapeMesh& mesh, WeaponId id, double rightDeg, double upDeg)
 {
-	const Vec3 eye{id == WeaponId::Glock17 ? -48.0 : -30.0, 0, GetWeapon(id).SightHeightCm};
+	const Vec3 eye{-SightedHold(id).x, 0, GetWeapon(id).SightHeightCm};
 	const Vec3 direction{1, std::tan(rightDeg * DegToRad), std::tan(upDeg * DegToRad)};
 	Seen seen;
 	EachTriangle(mesh, [&](int a, int b, int c, int)
@@ -217,14 +218,14 @@ void TestWeapons()
 		EXPECT_NEAR(tip.Point.z, spec.SightHeightCm, .1);
 		EXPECT(Clear(Look(mesh, gun.Id, .24, -.03)) && Clear(Look(mesh, gun.Id, -.24, -.03)));
 		// Around it the rear sight: a whole ring, or a notch open at the top.
-		const double out = gun.Aperture ? 1.45 : .75;
+		const double out = gun.Aperture ? 2.45 : .75;
 		const Seen rear = Look(mesh, gun.Id, out, -.05);
 		EXPECT(!Clear(rear) && !Clear(Look(mesh, gun.Id, -out, -.05)));
 		EXPECT_NEAR(tip.Point.x - rear.Point.x, gun.SightRadiusCm, 1.0);
 		for (int i = 0; i < 24; ++i)
 		{
 			const double angle = i * Pi / 12;
-			const Seen seen = Look(mesh, gun.Id, 1.45 * std::sin(angle), 1.45 * std::cos(angle));
+			const Seen seen = Look(mesh, gun.Id, (gun.Aperture ? 2.45 : 1.45) * std::sin(angle), (gun.Aperture ? 2.45 : 1.45) * std::cos(angle));
 			EXPECT(!gun.Aperture || !Clear(seen));
 			EXPECT(gun.Aperture || 1.45 * std::cos(angle) < .9 || std::fabs(1.45 * std::sin(angle)) > .5 || Clear(seen));
 		}
@@ -286,7 +287,7 @@ void TestBodies()
 					CheckMesh(mesh, BodySlot::Count);
 				}
 			}
-			EXPECT(triangles <= (outfit == Attire::Player ? 6200 : 5500));
+			EXPECT(triangles <= (outfit == Attire::Player ? 6700 : 6000));
 			EXPECT(calls <= 32);
 		}
 	}
@@ -355,7 +356,7 @@ void TestHolds()
 			for (const double aim : {0.0, 1.0})
 			{
 				const bool pistol = id == WeaponId::Glock17;
-				const Vec3 hip{pistol ? 38.0 : 26.0, 13, -17}, sighted{pistol ? 48.0 : 30.0, 0, -GetWeapon(id).SightHeightCm};
+				const Vec3 hip{pistol ? 38.0 : 26.0, 13, -17}, sighted = SightedHold(id);
 				GunHold hold;
 				hold.Id = id;
 				hold.Gun.Origin = pose.TorsoPoint({8, 0, 165}) + hip * (1.0 - aim) + sighted * aim;
@@ -404,7 +405,7 @@ void TestClearSights()
 		hold.Id = static_cast<WeaponId>(w);
 		hold.Firmness = 1.0;
 		const Vec3 eye = pose.TorsoPoint({8, 0, 165});
-		hold.Gun.Origin = eye + Vec3{hold.Id == WeaponId::Glock17 ? 48.0 : 30.0, 0, -GetWeapon(hold.Id).SightHeightCm};
+		hold.Gun.Origin = eye + SightedHold(hold.Id);
 		const BodyPlacements places = PlaceBody(pose, hold);
 		double highest = -1e9;
 		for (const BodyPiece piece : {BodyPiece::LeftForearm, BodyPiece::RightForearm, BodyPiece::LeftHand, BodyPiece::RightHand})

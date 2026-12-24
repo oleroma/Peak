@@ -5,10 +5,11 @@
 #include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Core/Quality.h"
 
 namespace PeakSkyLook
 {
-constexpr float Ambient = 4.6f; // stands in for bounced light, so rooms stay readable under a dark sky
+const FLinearColor FloorColor(0.026f, 0.0235f, 0.021f);
 // Brighter than the buildings in it, so that they stand out as silhouettes, with a little of the fires' brown in the teal.
 const FLinearColor HazeColor(0.010f, 0.030f, 0.028f);
 const FLinearColor FlashColor(0.060f, 0.075f, 0.085f);
@@ -33,9 +34,12 @@ APeakSky::APeakSky()
 	SkyLight = CreateDefaultSubobject<USkyLightComponent>(TEXT("SkyLight"));
 	SkyLight->SetupAttachment(RootComponent);
 	SkyLight->SetMobility(EComponentMobility::Movable);
-	SkyLight->Intensity = PeakSkyLook::Ambient;
+	SkyLight->Intensity = Ambient;
 	SkyLight->LightColor = FColor(255, 205, 195); // takes some of the teal back, or every surface has one colour
 	SkyLight->bRealTimeCapture = true;
+	// Whatever faces down gets what floors throw back. Left black, as it comes, ceilings vanish and people lose their chins.
+	SkyLight->bLowerHemisphereIsBlack = true; // the engine means one colour, that of the next line
+	SkyLight->LowerHemisphereColor = PeakSkyLook::FloorColor;
 
 	Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
 	Haze->SetupAttachment(RootComponent);
@@ -46,18 +50,63 @@ APeakSky::APeakSky()
 	Haze->FogHeightFalloff = 0.05f;
 	Haze->FogMaxOpacity = 0.96f;
 
-	UPostProcessComponent* Camera = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Camera"));
-	Camera->SetupAttachment(RootComponent);
-	Camera->bUnbound = true;
-	Camera->Settings.bOverride_MotionBlurAmount = true;
-	Camera->Settings.MotionBlurAmount = 0.0f;
-	Camera->Settings.bOverride_FilmGrainIntensity = true;
-	Camera->Settings.FilmGrainIntensity = 0.15f;
-	// Fixed at EV 0. An adapting camera would brighten the night until it looks like day.
-	Camera->Settings.bOverride_AutoExposureMinBrightness = true;
-	Camera->Settings.AutoExposureMinBrightness = 0.0f;
-	Camera->Settings.bOverride_AutoExposureMaxBrightness = true;
-	Camera->Settings.AutoExposureMaxBrightness = 0.0f;
+	// What the volumetric fog of the higher levels scatters: concrete dust, which throws light mostly onwards.
+	Haze->VolumetricFogAlbedo = FColor(205, 200, 190);
+	Haze->VolumetricFogScatteringDistribution = 0.45f;
+	Haze->VolumetricFogDistance = 4500.0f;
+	Haze->VolumetricFogExtinctionScale = 1.6f;
+
+	Lens = CreateDefaultSubobject<UPostProcessComponent>(TEXT("Lens"));
+	Lens->SetupAttachment(RootComponent);
+	Lens->bUnbound = true;
+	FPostProcessSettings& Look = Lens->Settings;
+	Look.bOverride_MotionBlurAmount = true;
+	Look.MotionBlurAmount = 0.0f;
+	Look.bOverride_FilmGrainIntensity = true;
+	Look.FilmGrainIntensity = 0.12f;
+	Look.bOverride_VignetteIntensity = true;
+	Look.VignetteIntensity = 0.5f;
+	// Fixed at EV 0 until a level says otherwise. A freely adapting camera would brighten the night until it looks like day.
+	Look.bOverride_AutoExposureMinBrightness = true;
+	Look.AutoExposureMinBrightness = 0.0f;
+	Look.bOverride_AutoExposureMaxBrightness = true;
+	Look.AutoExposureMaxBrightness = 0.0f;
+	Look.bOverride_AutoExposureSpeedUp = true;
+	Look.AutoExposureSpeedUp = 2.0f;
+	Look.bOverride_AutoExposureSpeedDown = true;
+	Look.AutoExposureSpeedDown = 0.7f; // eyes take longer to get used to the dark
+	Look.bOverride_BloomIntensity = true;
+	Look.BloomIntensity = 0.0f;
+	// The grade ends up in one small lookup table, so it costs the same on every level: nothing.
+	// Cold shadows under warm lamps, a little less colour, and shadows that go down before they go black.
+	Look.bOverride_ColorSaturation = true;
+	Look.ColorSaturation = FVector4(1.0, 1.0, 1.0, 0.93);
+	Look.bOverride_ColorContrast = true;
+	Look.ColorContrast = FVector4(1.0, 1.0, 1.0, 1.05);
+	Look.bOverride_ColorGainShadows = true;
+	Look.ColorGainShadows = FVector4(0.93, 1.0, 1.06, 1.0);
+	Look.bOverride_ColorGainHighlights = true;
+	Look.ColorGainHighlights = FVector4(1.04, 1.0, 0.95, 1.0);
+	// Lumen shuts the sky out of closed rooms. This much still gets in, or they would be pitch black.
+	Look.bOverride_LumenSkylightLeaking = true;
+	Look.LumenSkylightLeaking = 0.35f;
+}
+
+void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile)
+{
+	Ambient = Profile.Ambient;
+	ShowFlash();
+	Haze->SetVolumetricFog(Profile.Haze);
+	FPostProcessSettings& Look = Lens->Settings;
+	Look.BloomIntensity = Profile.Bloom;
+	Look.AutoExposureMinBrightness = Profile.DarkestEv;
+	Look.AutoExposureMaxBrightness = Profile.BrightestEv;
+}
+
+void APeakSky::SetBrightness(float Brightness)
+{
+	Lens->Settings.bOverride_ColorGamma = true;
+	Lens->Settings.ColorGamma = FVector4(1.0, 1.0, 1.0, Brightness);
 }
 
 void APeakSky::SetFlash(double Strength)
@@ -67,7 +116,12 @@ void APeakSky::SetFlash(double Strength)
 		return; // each change rebuilds the fog, and nearly always there is none
 	}
 	ShownFlash = Strength;
-	const float Amount = static_cast<float>(Strength);
+	ShowFlash();
+}
+
+void APeakSky::ShowFlash()
+{
+	const float Amount = static_cast<float>(ShownFlash);
 	Haze->SetFogInscatteringColor(PeakSkyLook::HazeColor + PeakSkyLook::FlashColor * Amount);
-	SkyLight->SetIntensity(PeakSkyLook::Ambient * (1.0f + 0.25f * Amount));
+	SkyLight->SetIntensity(Ambient * (1.0f + 0.25f * Amount));
 }

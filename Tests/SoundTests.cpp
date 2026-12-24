@@ -1,4 +1,5 @@
 // What the player hears through walls and floors, and whether the computed sounds are what they claim to be.
+#include <chrono>
 #include <complex>
 #include <vector>
 
@@ -278,8 +279,313 @@ static void TestShout()
 	}
 }
 
+/** Milliseconds until the loudness of 10 ms has fallen by that many dB for good. */
+static double FallsIn(const Synth::Clip& clip, double db)
+{
+	double top = 0.0, last = 0.0, at = 0.0;
+	for (double t = 0.0; t + 0.01 < static_cast<double>(clip.size()) / Synth::Rate; t += 0.005)
+	{
+		const double loud = Loud(clip, t, t + 0.01);
+		if (loud > top)
+		{
+			top = loud;
+			at = t;
+		}
+		if (loud > top * std::pow(10.0, -db / 20.0))
+		{
+			last = t;
+		}
+	}
+	return (last - at) * 1000.0;
+}
+
+static double Share(const Synth::Clip& clip, double fromHz, double toHz) { return Energy(clip, fromHz, toHz) / Energy(clip, 30, 11000); }
+
+static void TestBank()
+{
+	SoundBank bank;
+	const auto start = std::chrono::steady_clock::now();
+	const std::vector<std::function<void()>> jobs = bank.Plan();
+	for (const std::function<void()>& job : jobs)
+	{
+		job();
+	}
+	const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+	size_t samples = 0;
+	const auto check = [&samples](const Synth::Clip& clip)
+	{
+		samples += clip.size();
+		int peak = 0;
+		double sum = 0.0;
+		for (const int16_t v : clip)
+		{
+			peak = std::max(peak, std::abs(static_cast<int>(v)));
+			sum += v;
+		}
+		EXPECT(clip.size() > 3000 && peak > 3500 && peak <= 32000);
+		EXPECT(std::fabs(sum / static_cast<double>(clip.size())) < 40.0);
+	};
+	const auto single = [&check](const SoundBank::Clips& clips)
+	{
+		for (const Synth::Clip& clip : clips)
+		{
+			check(clip);
+			EXPECT(std::abs(static_cast<int>(clip.front())) < 1500 && std::abs(static_cast<int>(clip.back())) < 60); // no click
+		}
+		EXPECT(clips.size() < 2 || clips[0] != clips[1]);
+	};
+	for (int n = 0; n < SoundBank::Guns; ++n)
+	{
+		single(bank.Shots[n]);
+		single(bank.DistantShots[n]);
+		single(bank.Handling[n]);
+		single(bank.Cases[n]);
+	}
+	for (int n = 0; n < SoundBank::Rooms; ++n)
+	{
+		single(bank.ShotTails[n]);
+		single(bank.StepTails[n]);
+	}
+	for (const auto& ground : bank.Steps)
+	{
+		for (const SoundBank::Clips& gait : ground)
+		{
+			single(gait);
+		}
+	}
+	for (const SoundBank::Clips& hits : bank.Hits)
+	{
+		single(hits);
+	}
+	for (const SoundBank::Clips* clips : {&bank.Cracks, &bank.Whizzes, &bank.Ricochets, &bank.Shouts, &bank.Groans, &bank.Creaks, &bank.Debris, &bank.Sirens, &bank.Alarms})
+	{
+		single(*clips);
+	}
+	for (const auto& way : bank.Breaths)
+	{
+		for (const SoundBank::Clips& breaths : way)
+		{
+			single(breaths);
+		}
+	}
+	for (const Synth::Clip* clip : {&bank.Thud, &bank.Ringing, &bank.Music, &bank.Heart})
+	{
+		check(*clip);
+	}
+	// A loop goes on where it began: its seam is no bigger a step than those inside it.
+	for (const Synth::Clip* clip : {&bank.Wind, &bank.Fire, &bank.Hum, &bank.Tinnitus})
+	{
+		check(*clip);
+		int largest = 0;
+		for (size_t i = 1; i < clip->size(); ++i)
+		{
+			largest = std::max(largest, std::abs((*clip)[i] - (*clip)[i - 1]));
+		}
+		EXPECT(std::abs(clip->front() - clip->back()) <= largest);
+	}
+	const double megabytes = static_cast<double>(samples * sizeof(int16_t)) / 1048576.0;
+	std::printf("  %zu sounds, %.1f MB, %.2f s on one core\n", jobs.size(), megabytes, seconds);
+	EXPECT(megabytes < 40.0);
+	EXPECT(seconds < 5.0); // side by side on a player's machine it is a fraction of that
+}
+
+static void TestShots()
+{
+	const auto shot = [](WeaponId id) { return Synth::Shot(VoiceOf(id), 1); };
+	for (int n = 0; n < SoundBank::Guns; ++n)
+	{
+		const Synth::Clip clip = Synth::Shot(VoiceOf(static_cast<WeaponId>(n)), 1);
+		size_t top = 0;
+		for (size_t i = 0; i < clip.size(); ++i)
+		{
+			top = std::abs(static_cast<int>(clip[i])) > std::abs(static_cast<int>(clip[top])) ? i : top;
+		}
+		EXPECT(static_cast<double>(top) / Synth::Rate < 0.012); // a blast is there at once
+		EXPECT(FallsIn(clip, 20.0) < 190.0); // the rest belongs to the room
+		EXPECT(Share(clip, 500, 6000) > 0.3); // and it cracks instead of only booming
+	}
+	// The bigger the charge, the deeper and longer. The M4 is the sharpest rifle.
+	EXPECT(Share(shot(WeaponId::M870), 30, 150) > Share(shot(WeaponId::AKM), 30, 150));
+	EXPECT(Share(shot(WeaponId::AKM), 30, 150) > Share(shot(WeaponId::M4A1), 30, 150));
+	EXPECT(Share(shot(WeaponId::M4A1), 2000, 11000) > Share(shot(WeaponId::AKM), 2000, 11000));
+	EXPECT(FallsIn(shot(WeaponId::M870), 20.0) > FallsIn(shot(WeaponId::Glock17), 20.0));
+
+	EXPECT(FallsIn(Synth::Tail(RoomKind::Closet, 1), 30.0) < FallsIn(Synth::Tail(RoomKind::Room, 1), 30.0));
+	EXPECT(FallsIn(Synth::Tail(RoomKind::Room, 1), 30.0) < FallsIn(Synth::Tail(RoomKind::Hall, 1), 30.0));
+
+	// A full shot on a full tail bends and never wraps round.
+	Synth::Clip out;
+	Synth::Blend(Synth::Clip(100, 31000), Synth::Clip(200, 31000), 1.0, out);
+	EXPECT(out.size() == 200 && out[0] > 28000 && out[0] < 32001 && out[150] > 28000);
+	Synth::Blend(Synth::Clip(100, -20000), Synth::Clip(200, 1000), 0.5, out);
+	EXPECT(out[0] == -19500 && out[150] == 500);
+}
+
+static void TestFootsteps()
+{
+	const auto step = [](StepGround ground, StepGait gait, uint64_t seed = 1) { return Synth::Footstep(ground, gait, seed); };
+	for (int n = 0; n < SoundBank::Grounds; ++n)
+	{
+		const StepGround ground = static_cast<StepGround>(n);
+		const double creep = Loud(step(ground, StepGait::Creep), 0.0, 0.2), walk = Loud(step(ground, StepGait::Walk), 0.0, 0.2);
+		const double run = Loud(step(ground, StepGait::Run), 0.0, 0.2), land = Loud(step(ground, StepGait::Land), 0.0, 0.2);
+		EXPECT(creep < 0.75 * walk && walk < 0.8 * run && run < land);
+		EXPECT(Share(step(ground, StepGait::Run), 150, 6000) > 0.3); // small speakers have no bass
+		EXPECT(Share(step(ground, StepGait::Land), 30, 150) > 0.2);  // and big ones have the weight
+	}
+	// Heel and sole are two knocks when walking, a tenth of a second apart.
+	const Synth::Clip walk = step(StepGround::Concrete, StepGait::Walk);
+	EXPECT(Loud(walk, 0.0, 0.02) > 2.0 * Loud(walk, 0.05, 0.075));
+	EXPECT(Loud(walk, 0.08, 0.13) > 1.5 * Loud(walk, 0.05, 0.075));
+	// One can hear what it is.
+	for (uint64_t seed = 1; seed <= 5; ++seed)
+	{
+		const Synth::Clip carpet = step(StepGround::Carpet, StepGait::Walk, seed), concrete = step(StepGround::Concrete, StepGait::Walk, seed);
+		const Synth::Clip glass = step(StepGround::Glass, StepGait::Walk, seed), metal = step(StepGround::Metal, StepGait::Walk, seed);
+		EXPECT(Share(carpet, 1500, 11000) < 0.4 * Share(concrete, 1500, 11000));
+		EXPECT(Share(glass, 5000, 11000) > 1.5 * Share(concrete, 5000, 11000));
+		EXPECT(Loud(metal, 0.25, 0.4) > 2.0 * Loud(concrete, 0.25, 0.4)); // rings on
+	}
+}
+
+static void TestSpace()
+{
+	// Out of a doorway, step by step: never a jump.
+	Muffle last = MuffleBehind(0.0, 1.0);
+	for (double hidden = 1.0; hidden >= 0.0; hidden -= 0.05)
+	{
+		const Muffle now = MuffleBehind(0.0, hidden);
+		EXPECT(now.Volume >= last.Volume && now.CutoffHz >= last.CutoffHz && now.CutoffHz < 1.2 * last.CutoffHz);
+		last = now;
+	}
+	EXPECT_NEAR(MuffleBehind(2.0, 1.0, 0.4).Volume, MuffleThrough(2.0, true, 0.4).Volume, 1e-9);
+	EXPECT(MuffleBehind(0.0, 0.0).CutoffHz == Muffle::OpenHz);
+	EXPECT(CutoffAfter(5.0) == Muffle::OpenHz && CutoffAfter(100.0) < 6000.0 && CutoffAfter(5000.0) >= 900.0);
+
+	Vec3 at;
+	EXPECT(PassesEar({0, 100, 0}, {1000, 100, 0}, {500, 0, 0}, 300.0, at) && std::fabs(at.x - 500.0) < 1e-9);
+	EXPECT(!PassesEar({0, 10, 0}, {1000, 10, 0}, {-5, 0, 0}, 300.0, at)); // the player's own bullet leaves
+	EXPECT(!PassesEar({0, 100, 0}, {400, 100, 0}, {500, 0, 0}, 300.0, at) && PassesEar({400, 100, 0}, {800, 100, 0}, {500, 0, 0}, 300.0, at)); // once, not twice
+	EXPECT(!PassesEar({0, 400, 0}, {1000, 400, 0}, {500, 0, 0}, 300.0, at));
+
+	// A box of width x depth around the ear, height above it.
+	const auto room = [](double width, double depth, double above, bool hard, int open = 0)
+	{
+		RoomProbe probe;
+		EXPECT(probe.Kind() == RoomKind::Room); // nothing known yet
+		for (int n = 0; n < RoomProbe::Directions; ++n)
+		{
+			const Vec3 d = probe.Direction();
+			const double metres = d.z > 0.5 ? above : std::min(0.5 * width / std::max(std::fabs(d.x), 1e-6), 0.5 * depth / std::max(std::fabs(d.y), 1e-6));
+			probe.Report(n < open ? RoomProbe::Reach : std::min(metres, RoomProbe::Reach), hard);
+		}
+		return probe;
+	};
+	EXPECT(room(2.0, 2.0, 1.7, false).Kind() == RoomKind::Closet);
+	EXPECT(room(5.0, 6.0, 1.7, false).Kind() == RoomKind::Room);
+	EXPECT(room(2.0, 20.0, 1.7, false).Kind() == RoomKind::Corridor);
+	EXPECT(room(20.0, 22.0, 1.7, true).Kind() == RoomKind::Hall);
+	EXPECT(room(3.7, 3.7, 1.7, true).Kind() == RoomKind::Stairwell);
+	EXPECT(room(60.0, 20.0, 30.0, true).Kind() == RoomKind::Street);
+	EXPECT(room(5.0, 6.0, 1.7, false).Openness() == 0.0 && Length(room(5.0, 6.0, 1.7, false).Hole()) == 0.0);
+	EXPECT(room(5.0, 6.0, 1.7, false, 2).Openness() == 0.25 && room(5.0, 6.0, 1.7, false, 2).Hole().x > 0.7);
+}
+
+static void TestEars()
+{
+	EarStrain ears;
+	EXPECT(ears.CutoffHz() == Muffle::OpenHz && ears.Ring() == 0.0);
+	ears.Blast(1.0, RoomKind::Street);
+	EXPECT(ears.CutoffHz() == Muffle::OpenHz); // one shot in the open does nothing
+	for (int n = 0; n < 30; ++n)
+	{
+		ears.Blast(1.0, RoomKind::Corridor);
+		ears.Update(0.075);
+	}
+	EXPECT(ears.CutoffHz() < 6000.0 && ears.CutoffHz() > 2000.0 && ears.Ring() > 0.2); // a magazine in a corridor
+	ears.Update(20.0);
+	EXPECT(ears.CutoffHz() == Muffle::OpenHz && ears.Ring() == 0.0);
+
+	Ducker duck;
+	duck.Push(1.0);
+	EXPECT(duck.Gain() < 0.4);
+	duck.Update(0.05);
+	EXPECT(duck.Gain() < 0.4);
+	duck.Update(1.5);
+	EXPECT(duck.Gain() > 0.95);
+
+	EXPECT(SafeGain(0.5) == 1.0 && SafeGain(4.0) * 4.0 < 1.0);
+}
+
+static void TestBody()
+{
+	const auto count = [](double exertion, double heart, double hurt, int event)
+	{
+		BodyClock body;
+		int total = 0;
+		for (int n = 0; n < 60 * 60; ++n)
+		{
+			total += body.Update(1.0 / 60.0, exertion, heart, hurt) & event ? 1 : 0;
+		}
+		return total;
+	};
+	EXPECT(count(0.0, 70, 0.0, BodyClock::In) == 0 && count(0.0, 70, 0.0, BodyClock::Beat) == 0); // at rest one hears neither
+	EXPECT(count(1.0, 140, 0.0, BodyClock::In) >= 40 && count(1.0, 140, 0.0, BodyClock::In) <= 43);
+	EXPECT(std::abs(count(1.0, 140, 0.0, BodyClock::Out) - count(1.0, 140, 0.0, BodyClock::In)) <= 1);
+	EXPECT(count(0.2, 120, 0.8, BodyClock::Beat) >= 118 && count(0.2, 120, 0.8, BodyClock::Beat) <= 120);
+}
+
+static void TestPlace()
+{
+	PlaceClock place(5);
+	int events[6] = {}, early = 0, late = 0;
+	double last = 0.0, quietest = 1e9, longest = 0.0;
+	for (double t = 0.0; t < 1800.0; t += 0.05)
+	{
+		const PlaceClock::Event event = place.Update(0.05);
+		if (event != PlaceClock::Event::None)
+		{
+			++events[static_cast<int>(event)];
+			(t < 600.0 ? early : late) += event == PlaceClock::Event::Siren ? 1 : 0;
+			quietest = last > 0.0 ? std::min(quietest, t - last) : quietest;
+			longest = std::max(longest, t - last);
+			last = t;
+		}
+	}
+	std::printf("  half an hour: %d sirens, %d alarms, %d thuds, %d creaks, %d falls\n", events[1], events[2], events[3], events[4], events[5]);
+	EXPECT(early > 0 && early > late); // they die out
+	EXPECT(events[3] > 0 && events[4] > 0 && events[5] > 0);
+	EXPECT(quietest > 10.0 && longest > 40.0);
+}
+
+static void TestReload()
+{
+	for (int n = 0; n < SoundBank::Guns; ++n)
+	{
+		const WeaponId id = static_cast<WeaponId>(n);
+		std::vector<GunStage> heard;
+		for (int frame = 0; frame < 100; ++frame)
+		{
+			const GunStage stage = ReloadStage(id, frame / 100.0, (frame + 1) / 100.0);
+			if (stage != GunStage::Count)
+			{
+				heard.push_back(stage);
+			}
+		}
+		EXPECT(id == WeaponId::M870 ? heard == std::vector<GunStage>{GunStage::ShellIn} : heard.size() >= 3 && heard[0] == GunStage::MagOut && heard[1] == GunStage::MagIn);
+	}
+}
+
 int main()
 {
+	TestBank();
+	TestShots();
+	TestFootsteps();
+	TestSpace();
+	TestEars();
+	TestBody();
+	TestPlace();
+	TestReload();
 	TestMuffle();
 	TestTraceBudget();
 	TestVoices();

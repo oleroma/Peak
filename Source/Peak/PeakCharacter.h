@@ -2,14 +2,21 @@
 
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
+#include "Core/Exposure.h"
+#include "Core/Gait.h"
+#include "Core/WeaponMotion.h"
 #include "Core/HitReaction.h"
+#include "Core/Motion.h"
+#include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "PeakCharacter.generated.h"
 
 class UCameraComponent;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
 struct FPeakShape;
@@ -25,6 +32,24 @@ struct FPeakIntent
 	bool bTrigger = false;
 };
 
+/** Walks like 85 kg when a person plays, and as the engine does for the bots, whose routes were tuned that way. */
+UCLASS()
+class PEAK_API UPeakMovement : public UCharacterMovementComponent
+{
+	GENERATED_BODY()
+
+public:
+	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
+
+	/** Both are written by the character every tick. */
+	bool bHeavy = false;
+	double GunKg = 0.0;
+
+private:
+	PeakCore::LegDrive Legs;
+};
+
 /** A body with a gun. Used by the player and by the bots, with exactly the same rules. */
 UCLASS()
 class PEAK_API APeakCharacter : public ACharacter
@@ -32,7 +57,7 @@ class PEAK_API APeakCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	APeakCharacter();
+	APeakCharacter(const FObjectInitializer& ObjectInitializer);
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -70,9 +95,17 @@ public:
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }
+	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
+	const PeakCore::CornerPeek& Peeking() const { return Corner; }
+	/** How the body moves: velocity, acceleration, distance walked, phase of the steps, feet that landed this frame, landing. */
+	const PeakCore::BodyMotion& BodyInMotion() const { return Motion; }
+	/** Hands this frame's wish to walk to the movement component, just before it moves. */
+	void PushWalk();
 
 	/** The frame of the body: origin between the feet, x forward, y right, z up. */
 	FTransform BodyFrame() const;
+	/** The gun as others see it. Only means something while armed. */
+	PeakCore::HeldGun GunInBody() const;
 	FVector EyeLocation() const;
 	/** Where the eye would be at another lean angle, for deciding which way to peek. */
 	FVector EyeLocationAtLean(double AngleDeg) const;
@@ -89,8 +122,19 @@ public:
 private:
 	void UpdateMovement(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
+	void WorkCorner(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Steps, landing, crouch, and what they do to the head and the gun. */
+	void UpdateMotion(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** The legs, the trunk and the arms: steps, hits and falls. */
+	void UpdateGait(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateView(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateWeapon(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** Clicks, empty cases and the moving parts, after the gun has been placed. */
+	void ShowHandling();
+	void FlyCases(double DeltaSeconds);
+	/** A gun that nobody holds falls and lies there. */
+	void DropGun(double DeltaSeconds);
 	void UpdateBodyMeshes();
 	void BuildBodyShapes();
 	/** The body as boxes and balls, for when the engine cannot build the generated meshes. */
@@ -110,6 +154,9 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> WeaponShape;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyFinishes; // in the order of PeakCore::BodySlot
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> GunParts;  // of the player, in the order of PeakCore::GunPart
+	UPROPERTY() TObjectPtr<UMaterialInterface> GunFinish;           // M_Gun; without it the parts wear WeaponFinishes
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CaseModels; // in the order of Cases
 
 	// The boxes. All of these stay empty while the generated meshes work.
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BodyParts;   // cylinder, cap, cap for each body capsule
@@ -122,25 +169,61 @@ private:
 	/** Where the gun points relative to the view: sway, and whatever a hit does to it. */
 	FQuat GunOffset() const { return FRotator(Sway.Y + Reaction.PitchDeg(), Sway.X + Reaction.YawDeg(), 0.0).Quaternion(); }
 
+	/** The eye with the body's movement in it. The camera, the gun and the shot all start here, so they always agree. */
+	FVector ViewPoint() const;
+	/** The line of sight of ViewRotation, with the head tilted around it by a turn. */
+	FRotator ViewTilted() const;
+	/** The same, or the turn of the head of somebody who collapses. */
+	FQuat EyeTurn() const;
+
 	PeakCore::Physiology Vitals;
 	PeakCore::HitReaction Reaction;
 	PeakCore::BodyPose Pose;
 	PeakCore::LeanMotion Lean;
+	PeakCore::CornerPeek Corner;
+	PeakCore::LeanWeight GunWeight;
+	PeakCore::BodyMotion Motion;
+	PeakCore::Gait Stride;
+	PeakCore::WeaponMotion Handling;
+	PeakCore::WeaponId ShownGun = PeakCore::WeaponId::M4A1; // differs from Held while one is put away for the other
+	bool bGunOut = true;
+	bool bTriggerWas = false;
+	bool bGunDropped = false;
+	bool bGunLies = false;
+	FTransform GunFell;
+	FVector GunFallSpeed = FVector::ZeroVector;
+
+	struct FCase
+	{
+		FVector At = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		FRotator Spin = FRotator::ZeroRotator; // degrees a second
+		PeakCore::WeaponId From = PeakCore::WeaponId::M4A1;
+		bool bFlying = false;
+		bool bHeard = false;
+	};
+	TArray<FCase> Cases;
+	int32 NextCase = 0;
+	PeakCore::SprintBreath Breath;
+	bool bSprinting = false;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
 
 	PeakCore::Attire Wears = PeakCore::Attire::Guest;
-	PeakCore::HandShape Hands[2] = {PeakCore::HandShape::Count, PeakCore::HandShape::Count}; // left and right, as drawn now
+	int32 LookIndex = 0;                           // of PeakCore::LookOf
+	int32 Hands[2] = {-1, -1};                     // left and right, as drawn now: a HandShape, or 100 and the gun for a hand with its magazine
 	double Grasp = 0.0;                            // 1 with both hands on the gun, 0 when they have let go
 
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
 	double Retract = 0.0;                          // gun pulled back from a wall in front, cm
+	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
+	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins
+	double CrouchKept = 1.0;                       // less when aiming over low cover
 	double SwayTime = 0.0;
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
 	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
 	FVector2D RecoilShown = FVector2D::ZeroVector;
-	double FallSpeed = 0.0;
 	bool bOutOfTheWay = false;                     // lying down, others walk over
 	double UnsteadyBlood = 0.0;                    // ml waiting to drip
 };

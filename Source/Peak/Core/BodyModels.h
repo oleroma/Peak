@@ -5,7 +5,7 @@
 
 #include "Gear.h"
 #include "Shapes.h"
-#include "Weapons.h"
+#include "WeaponModels.h"
 
 namespace PeakCore
 {
@@ -18,8 +18,18 @@ enum class BodyPiece : uint8_t
 /** The player is dressed like a guest, with finer hands: their own fill the lower half of the screen. */
 enum class Attire : uint8_t { Player, Guest, GuestLongHair, Crew, Count };
 
+/** What makes one person differ from the next. Few enough kinds that each mesh is built once: see LookOf. */
+struct BodyLook
+{
+	double Build = 0.0;    // -1 slight, 1 heavy
+	double Jaw = 0.0, Nose = 0.0, Brow = 0.0, Cheeks = 0.0, Skull = 0.0; // -1 to 1
+	int HairCut = 0;       // 0 full, 1 cropped, 2 combed up
+	double Stature = 0.0;  // cm, for GaitInput
+	Vec3 Skin{.42, .24, .16}, Hair{.03, .018, .012}, Shirt{.05, .12, .30}, Trousers{.20, .18, .14}; // linear colours
+};
+
 /** What a hand is doing. The fingers are part of the mesh, so each of these is a mesh of its own. */
-enum class HandShape : uint8_t { Relaxed, RifleGrip, PistolGrip, Cradle, PistolSupport, Count };
+enum class HandShape : uint8_t { Relaxed, RifleGrip, PistolGrip, Cradle, PistolSupport, StockGrip, Count };
 
 /** Finishes of a body: those of the gear in the order of GearFinish, then what a guest shows. */
 namespace BodySlot
@@ -123,7 +133,7 @@ inline Solid Skull(int around, double features, double upTo = 200.0)
 }
 
 /** Hair as a shell over the skull. Its edge runs from the forehead over the ears to the nape. */
-inline Solid HairCap(bool longHair)
+inline Solid HairCap(bool longHair, int cut = 0)
 {
 	constexpr int Around = 18, Rows = 5;
 	std::vector<ShapeRing> rings;
@@ -140,6 +150,14 @@ inline Solid HairCap(bool longHair)
 			{
 				edge = Lerp(166.5, 150.5, Ramp(side, 60, 84));
 				thick = row == 0 ? .3 : Lerp(1.9, .9, t);
+			}
+			else if (cut == 1 && row > 0)
+			{
+				thick = .32; // cropped
+			}
+			else if (cut == 2 && row > 0)
+			{
+				thick += 1.1 * t * (1.0 - Ramp(side, 60, 170)) - .35 * Ramp(side, 60, 90) * (1.0 - t); // up from the forehead, short at the sides
 			}
 			const double z = Lerp(edge, Crown - .4, std::sin(t * Pi / 2));
 			HeadRow at = HeadRowAt(std::max(z, 163.0)); // below the ears long hair hangs straight
@@ -173,7 +191,7 @@ inline void AddNeck(ShapeBuilder& body, int slot)
 	body.Add(Limb({{{-1.6, 0, 143}, 7.4, 6.8}, {{-1.4, 0, 147}, 5.9, 5.9}, {{-.2, 0, 155}, 5.4, 5.7}, {{.2, 0, 159}, 5.4, 5.8}}, {1, 0, 0}, 9), slot, 80);
 }
 
-inline ShapeMesh GuestHead(bool longHair)
+inline ShapeMesh GuestHead(bool longHair, int cut = 0)
 {
 	using namespace BodySlot;
 	ShapeBuilder body;
@@ -193,7 +211,7 @@ inline ShapeMesh GuestHead(bool longHair)
 		body.Add(Wire({{8.0, 1.75 * side, EyeLine + .25}, {8.6, 2.5 * side, EyeLine + .85}, {8.35, 3.7 * side, EyeLine + .85}, {7.3, 4.6 * side, EyeLine + .1}}, {.28, .42, .42, .25}, {0, 0, 1}, 6, .5, .5), Skin, 80);
 		body.Add(Limb({{{9.55, 1.4 * side, 168.0}, .2, .38}, {{9.35, 3.0 * side, 168.5}, .22, .4}, {{8.1, 4.9 * side, 168.0}, .18, .2}}, {0, 0, 1}, 6, .5, .5), Hair, 80);
 	}
-	body.Add(HairCap(longHair), Hair, 80);
+	body.Add(HairCap(longHair, cut), Hair, 80);
 	return body.Result();
 }
 
@@ -281,13 +299,20 @@ inline ShapeMesh GuestTorso()
 	using namespace BodySlot;
 	ShapeBuilder body;
 	// Open below the waist like a shirt worn loose, with a little fullness over the belt.
-	body.Add(Trunk({{96.5, 18.0, 11.9, 12.4}, {97.0, 18.9, 12.7, 13.2}, {103, 18.2, 12.2, 12.2}, {108, 17.2, 11.6, 11.0}, {114, 17.0, 11.5, 10.6}, {121, 17.9, 11.9, 11.2}, {128, 19.2, 12.4, 12.0}, {134, 20.2, 12.2, 12.3},
-		{139, 21.0, 11.0, 12.0}, {143, 20.4, 9.2, 11.2}, {146, 17.0, 7.6, 10.0}, {148.2, 12.0, 6.4, 8.6}, {149.6, 7.6, 5.6, 7.6}}, 16), Shirt, 80);
+	Solid shirt = Trunk({{97.4, 18.2, 12.1, 12.7}, {98.0, 19.1, 13.2, 13.7}, {100.5, 18.9, 13.1, 13.3}, {103, 18.3, 12.7, 12.7}, {105.5, 18.2, 12.6, 12.4}, {109, 17.2, 11.7, 11.2}, {114, 17.0, 11.6, 10.7}, {121, 17.9, 12.0, 11.3}, {128, 19.1, 12.5, 12.0},
+		{134, 19.8, 12.2, 12.3}, {138.5, 20.1, 11.2, 12.0}, {142.2, 19.3, 9.6, 11.2}, {145.4, 16.2, 8.2, 10.1}, {148.2, 11.6, 7.0, 8.8}, {151.0, 7.6, 6.0, 7.4}}, 16, 2.25);
+	// Cloth hangs from the shoulders and is pulled around the waist: a few soft folds that run aslant.
+	body.Add(shirt.Warp([](const Vec3& p)
+	{
+		const double around = std::atan2(p.y, p.x), waist = Hill(p.z, 106, 9), hem = Hill(p.z, 98, 4), arms = Hill(p.z, 131, 7) * Ramp(std::fabs(p.y), 9, 17);
+		const double fold = .42 * waist * std::sin(5.0 * around + p.z * .55) + .30 * hem * std::sin(7.0 * around + 1.0) + .38 * arms * std::sin(p.z * .8 + std::fabs(p.y) * .5);
+		return Vec3{p.x * (1.0 + fold / 13.0), p.y * (1.0 + fold / 18.0), p.z};
+	}), Shirt, 80);
 	// Collar, the strip with the buttons, a breast pocket.
 	body.Add(Arc({-1.3, 0, 149.6}, 7.4, 7.3, 172, 10, .9, [](double d) { return Lerp(1.0, 2.0, Ramp(std::fabs(d), 0, 90)); })
 		.Warp([](const Vec3& p) { return Vec3{p.x, p.y, p.z - .28 * std::max(p.x + 1.3, 0.0)}; }), Shirt, 60);
 	body.Add(Limb({{{6.6, 0, 147.0}, 1.0, .35}, {{9.6, 0, 142.5}, 1.3, .4}, {{11.2, 0, 139}, 1.4, .4}, {{12.5, 0, 131}, 1.4, .4}, {{11.95, 0, 119}, 1.4, .4},
-		{{11.65, 0, 112}, 1.4, .4}, {{12.3, 0, 103}, 1.4, .4}, {{12.75, 0, 97.2}, 1.4, .4}}, {1, 0, 0}, 6), Shirt, 40);
+		{{11.65, 0, 112}, 1.4, .4}, {{12.75, 0, 103}, 1.4, .4}, {{13.2, 0, 98.4}, 1.4, .4}}, {1, 0, 0}, 6), Shirt, 40);
 	body.Add(BevelBox({-.3, -4.6, -4.8}, {.35, 4.6, 4.8}, .25).Warp([](const Vec3& p) { return Vec3{11.6 + p.x - .035 * p.y * p.y - .12 * (p.y + p.z * .4), 8.6 + p.y * .95, 132.5 + p.z}; }), Shirt);
 	return body.Result();
 }
@@ -304,8 +329,9 @@ inline ShapeMesh CrewTorso()
 {
 	using namespace BodySlot;
 	ShapeBuilder body;
-	body.Add(Trunk({{100, 16.6, 11, 11}, {130, 19.6, 11.9, 11.9}, {136, 20.5, 11.4, 12.0}, {140, 20.8, 10.4, 11.6},
-		{143.5, 19.8, 8.8, 10.8}, {146.2, 16.2, 7.2, 9.6}, {149.6, 7.4, 5.4, 7.4}}, 14), Cloth, 80);
+	// Down into the belt, so that somebody who leans or steps shows no gap at the waist.
+	body.Add(Trunk({{89.5, 12.5, 8.4, 9.0}, {100, 16.5, 10.6, 10.9}, {130, 19.6, 11.9, 11.9}, {136, 20.5, 11.4, 12.0}, {140, 20.7, 10.4, 11.6},
+		{143.6, 18.8, 8.8, 10.7}, {147.2, 13.4, 7.4, 9.3}, {151.6, 7.0, 5.9, 7.0}}, 14), Cloth, 80);
 	body.Add(PlateBag(10.6, 14.6, 113, 143, 12.5, 8.6), Carrier);
 	body.Add(PlateBag(-15.0, -11.0, 113, 143, 12.5, 9.4), Carrier);
 	body.Add(Trunk({{106.8, 17.8, 11.9, 12.0}, {107.4, 18.5, 12.7, 12.8}, {120.2, 18.7, 12.9, 12.9}, {120.9, 18.0, 12.1, 12.1}}, 14, 2.6), Carrier, 60); // side straps
@@ -338,7 +364,9 @@ inline ShapeMesh Pelvis(bool crew)
 	using namespace BodySlot;
 	ShapeBuilder body;
 	const int cloth = crew ? static_cast<int>(Cloth) : static_cast<int>(Trousers);
-	body.Add(Trunk({{83.5, 3.0, 3.0, 4.0}, {86, 7.5, 5.4, 7.4}, {90, 13.2, 8.2, 10.4}, {94.5, 17.0, 10.3, 12.0}, {99, 17.7, 11.4, 12.0}, {104.5, 16.6, 11.0, 11.0}}, 14), cloth, 80);
+	// The top is a dome inside the shirt, so the waist can bend without showing a gap.
+	body.Add(Trunk({{83.5, 3.0, 3.0, 4.0}, {86, 7.5, 5.4, 7.4}, {90, 13.2, 8.2, 10.6}, {94.5, 16.8, 9.3, 10.9}, {98, 17.0, 10.3, 11.3}, {102.5, 15.4, 9.9, 10.3}, {107, 12.0, 8.3, 8.6}, {110, 7.0, 5.0, 5.0}}, 14), cloth, 80);
+	body.AddBoth(Ball({-.2, 8.8, 92.0}, {8.7, 8.7, 8.7}, 10, 5), cloth, 80); // round the hip joint, whichever way the thigh goes
 	if (crew)
 	{
 		body.Add(Arc({0, 0, 102}, 13.2, 19.6, 180, 10, 2.2, [](double) { return 2.3; }), Rubber, 60);
@@ -352,6 +380,25 @@ inline ShapeMesh Pelvis(bool crew)
 // ---------------------------------------------------------------- limbs
 // Drawn along their own bone: z runs up it, from the wrist to the elbow or from the ankle to the knee, x is the front.
 
+// Two pieces meet in a joint with the same ring, and only the upper one ends in a full ball, so a bent elbow or knee stays one sleeve and one trouser leg.
+
+/** Creases that run aslant around cloth near a joint, deepest inside the bend. They fade out where the next piece begins. */
+inline Solid Creased(Solid cloth, double joint, double reach, double depth, double inside)
+{
+	return cloth.Warp([=](const Vec3& p)
+	{
+		const double away = std::fabs(p.z - joint) / reach;
+		if (away >= 1.0)
+		{
+			return p;
+		}
+		const double size = std::hypot(p.x, p.y), around = std::atan2(p.y, p.x);
+		const double fold = depth * std::sin(Pi * away) * (.6 + .4 * inside * std::cos(around)) * std::sin(p.z * 1.15 + 1.6 * std::sin(around));
+		const double wide = size > .5 ? 1.0 + fold / size : 1.0;
+		return Vec3{p.x * wide, p.y * wide, p.z};
+	});
+}
+
 inline constexpr double UpperArmLength = 26.0, ForearmLength = 26.0, ThighLength = 42.1, ShinLength = 42.2;
 
 inline ShapeMesh UpperArm(bool crew, double side)
@@ -359,10 +406,11 @@ inline ShapeMesh UpperArm(bool crew, double side)
 	using namespace BodySlot;
 	ShapeBuilder body;
 	const int cloth = crew ? static_cast<int>(Cloth) : static_cast<int>(Shirt);
-	body.Add(Limb({{{0, 0, 0}, 4.35, 4.5}, {{.3, 0, 8}, 4.7, 5.1}, {{.4, .1 * side, 14}, 5.0, 5.5}, {{.1, .3 * side, 20}, 5.7, 6.1}, {{0, .1 * side, 23}, 5.8, 6.1}, {{-.2, -.5 * side, 26}, 5.1, 5.7}}, {1, 0, 0}, crew ? 9 : 11, .9, .7), cloth, 80);
+	// The top leans into the shoulder of the shirt and ends on the slope from the neck, so there is no ball at the joint.
+	body.Add(Creased(Limb({{{0, 0, 0}, 4.65, 4.65}, {{.1, 0, 3.4}, 4.7, 4.75}, {{.2, 0, 7}, 4.75, 4.95}, {{.3, .1 * side, 12}, 5.0, 5.3}, {{.2, .1 * side, 18}, 5.5, 5.7}, {{.1, -.7 * side, 23}, 5.9, 6.0}, {{0, -2.4 * side, 27}, 5.7, 5.6}, {{-.2, -4.7 * side, 30}, 4.3, 4.6}}, {1, 0, 0}, crew ? 9 : 11, 1.0, .5), 0, 14, .5, 1), cloth, 80);
 	if (crew)
 	{
-		body.Add(Limb({{{-.8, 0, -2.4}, 3.0, 3.1}, {{-1.5, 0, 1.0}, 4.4, 4.5}, {{-1.0, 0, 4.4}, 3.4, 3.6}}, {1, 0, 0}, 7, .4, .3), Rubber, 80); // elbow pad
+		body.Add(Limb({{{-1.2, 0, -3.0}, 3.2, 3.2}, {{-1.0, 0, 1.0}, 4.3, 4.2}, {{-1.2, 0, 6.0}, 3.9, 3.8}}, {1, 0, 0}, 7, .3, .2), Rubber, 80); // elbow pad
 	}
 	return body.Result();
 }
@@ -373,7 +421,7 @@ inline ShapeMesh Forearm(bool crew)
 	ShapeBuilder body;
 	const int cloth = crew ? static_cast<int>(Cloth) : static_cast<int>(Shirt);
 	const double z = ForearmLength;
-	body.Add(Limb({{{0, 0, 1.6}, 2.9, 2.7}, {{0, 0, 2.0}, 3.3, 3.1}, {{0, 0, 4.8}, 3.35, 3.15}, {{0, 0, 5.4}, 3.2, 3.0}, {{0, 0, z - 9}, 4.5, 4.4}, {{0, 0, z - 4}, 4.7, 4.6}, {{0, 0, z}, 4.4, 4.5}}, {1, 0, 0}, crew ? 10 : 12, 0, .9), cloth, 80);
+	body.Add(Creased(Limb({{{0, 0, 1.6}, 2.9, 2.7}, {{0, 0, 2.0}, 3.3, 3.1}, {{0, 0, 4.8}, 3.35, 3.15}, {{0, 0, 7}, 3.4, 3.25}, {{0, 0, z - 12}, 4.25, 4.1}, {{0, 0, z - 7}, 4.6, 4.45}, {{0, 0, z - 4}, 4.65, 4.6}, {{0, 0, z - 1.8}, 4.6, 4.6}, {{0, 0, z}, 4.6, 4.6}}, {1, 0, 0}, crew ? 9 : 11, 0, .75), z, 13, .5, 1), cloth, 80);
 	return body.Result();
 }
 
@@ -383,7 +431,7 @@ inline ShapeMesh Thigh(bool crew, double side)
 	ShapeBuilder body;
 	const double z = ThighLength;
 	const int cloth = crew ? static_cast<int>(Cloth) : static_cast<int>(Trousers);
-	body.Add(Limb({{{0, 0, 0}, 5.7, 5.8}, {{.5, .2 * side, 12}, 6.7, 7.0}, {{.7, .4 * side, 22}, 7.6, 8.0}, {{.5, .3 * side, 32}, 8.4, 8.8}, {{0, 0, z - 2}, 8.7, 9.4}, {{-.3, 0, z + 2}, 8.1, 9.2}}, {1, 0, 0}, crew ? 10 : 12, .85, .6), cloth, 80);
+	body.Add(Creased(Limb({{{0, 0, 0}, 6.0, 6.0}, {{.1, 0, 3.6}, 6.05, 6.1}, {{.3, 0, 7.5}, 6.3, 6.4}, {{.5, .2 * side, 13}, 6.8, 7.0}, {{.7, .3 * side, 22}, 7.6, 7.9}, {{.5, .2 * side, 32}, 8.5, 8.7}, {{.1, 0, z - 4}, 9.0, 9.1}, {{0, 0, z}, 9.0, 9.1}}, {1, 0, 0}, 10, 1.0, .95), 0, 17, .7, -1), cloth, 80);
 	if (crew && side > 0.0)
 	{
 		// Drop holster with the pistol's grip out at the back, a strap around the leg.
@@ -405,14 +453,18 @@ inline ShapeMesh Shin(bool crew)
 	const double z = ShinLength;
 	if (crew)
 	{
-		body.Add(Limb({{{0, 0, 11.6}, 4.9, 4.9}, {{0, 0, 12.4}, 5.6, 5.6}, {{-.4, 0, 17}, 5.7, 5.9}, {{-1.0, 0, 26}, 5.7, 6.3}, {{0, 0, z}, 5.6, 5.7}}, {1, 0, 0}, 10, 0, .9), Cloth, 80);
+		body.Add(Creased(Limb({{{0, 0, 11.6}, 4.9, 4.9}, {{-.1, 0, 13}, 5.8, 5.8}, {{-.7, 0, 24}, 5.8, 6.2}, {{-.4, 0, z - 7}, 5.8, 6.0}, {{0, 0, z}, 5.95, 5.95}}, {1, 0, 0}, 10, 0, .75), z, 20, .6, -1), Cloth, 80);
 		body.Add(Limb({{{.4, 0, -4}, 4.2, 4.8}, {{.2, 0, 2}, 4.3, 4.6}, {{-.1, 0, 12.6}, 5.0, 5.3}}, {1, 0, 0}, 10), Rubber, 60); // boot shaft
-		// Kneecap: a hard shell.
-		body.Add(Ball({3.9, 0, z - 1.2}, {4.4, 6.2, 8.2}, 8, 5).Warp([](const Vec3& p) { return Vec3{p.x > 6.6 ? 6.6 + (p.x - 6.6) * .6 : p.x, p.y, p.z}; }), Rubber, 80);
+		// Kneepad: a flat shell with corners, lying close to the knee.
+		body.Add(Ball({}, {3.4, 5.4, 7.6}, 8, 5).Warp([z](const Vec3& p)
+		{
+			const double square = 1.0 + .12 * Ramp(std::fabs(p.y * p.z), 2, 20);
+			return Vec3{3.7 + std::min(p.x, 2.1 + p.x * .3) - .035 * p.y * p.y, p.y * square, z - 1.6 + p.z * square * .92};
+		}), Rubber, 80);
 	}
 	else
 	{
-		body.Add(Limb({{{.4, 0, -3.2}, 5.1, 5.5}, {{.3, 0, -2.8}, 5.4, 5.9}, {{0, 0, 6}, 5.0, 5.4}, {{-.5, 0, 16}, 5.1, 5.6}, {{-.8, 0, 27}, 5.4, 6.0}, {{-.4, 0, 35}, 5.4, 5.8}, {{0, 0, z}, 5.6, 5.7}}, {1, 0, 0}, 12, 0, .9), Trousers, 80);
+		body.Add(Creased(Limb({{{.4, 0, -3.2}, 5.1, 5.5}, {{.3, 0, -2.8}, 5.5, 6.0}, {{.4, 0, .4}, 5.25, 5.65}, {{.1, 0, 3.4}, 5.35, 5.75}, {{0, 0, 8}, 5.2, 5.5}, {{-.5, 0, 17}, 5.3, 5.7}, {{-.7, 0, 27}, 5.6, 6.0}, {{-.4, 0, 33}, 5.75, 6.0}, {{-.2, 0, 37}, 5.85, 5.95}, {{0, 0, 39.8}, 5.95, 5.95}, {{0, 0, z}, 5.95, 5.95}}, {1, 0, 0}, 10, 0, .75), z, 18, .6, -1), Trousers, 80);
 	}
 	return body.Result();
 }
@@ -536,7 +588,7 @@ inline ShapeMesh RelaxedHand(int slot, bool fine, double side)
 		}
 		body.Add(solid, slot, 80);
 	};
-	add(Limb({{{0, 0, 2.5}, 2.1, 2.7, 2.2}, {{0, 0, -.5}, 2.0, 2.7, 2.3}, {{.2, 0, -3}, 1.75, 3.6, 2.6}, {{.3, 0, -6}, 1.5, 4.2, 2.7}, {{.3, -.1, -8.6}, 1.15, 4.0, 2.7}}, {1, 0, 0}, fine ? 12 : 8, 0, .4));
+	add(Limb({{{0, 0, 2.5}, 2.1, 2.7, 2.2}, {{0, 0, -.5}, 2.0, 2.7, 2.3}, {{.2, 0, -3}, 1.75, 3.6, 2.6}, {{.3, 0, -6}, 1.5, 4.2, 2.7}, {{.3, -.1, -8.6}, 1.15, 4.0, 2.7}}, {1, 0, 0}, fine ? 12 : 8, fine ? .9 : 0, .4));
 	static constexpr double Lengths[] = {7.0, 7.8, 7.2, 5.8}, Radii[] = {.88, .92, .88, .78};
 	for (int i = 0; i < 4; ++i)
 	{
@@ -548,15 +600,14 @@ inline ShapeMesh RelaxedHand(int slot, bool fine, double side)
 }
 }
 
-/** One piece of a body. The hand shape matters for the hands alone. */
-inline ShapeMesh MakeBodyModel(BodyPiece piece, Attire outfit, HandShape hand)
+inline ShapeMesh PlainBodyModel(BodyPiece piece, Attire outfit, HandShape hand, int cut)
 {
 	using namespace BodyShapes;
 	const bool crew = outfit == Attire::Crew, fine = outfit == Attire::Player;
 	const int skin = crew ? static_cast<int>(BodySlot::Rubber) : static_cast<int>(BodySlot::Skin); // gloves
 	switch (piece)
 	{
-	case BodyPiece::Head: return crew ? CrewHead() : GuestHead(outfit == Attire::GuestLongHair);
+	case BodyPiece::Head: return crew ? CrewHead() : GuestHead(outfit == Attire::GuestLongHair, cut);
 	case BodyPiece::Torso: return crew ? CrewTorso() : GuestTorso();
 	case BodyPiece::Pelvis: return Pelvis(crew);
 	case BodyPiece::LeftUpperArm: return UpperArm(crew, -1);
@@ -573,11 +624,88 @@ inline ShapeMesh MakeBodyModel(BodyPiece piece, Attire outfit, HandShape hand)
 	switch (hand)
 	{
 	case HandShape::RifleGrip: return Fist(skin, fine, 1.75, 1.35, true, side);
-	case HandShape::PistolGrip: return Fist(skin, fine, 2.55, 1.45, true, side);
+	case HandShape::PistolGrip: return HandModels::PistolGrip(skin, fine, side);
+	case HandShape::StockGrip: return HandModels::StockGrip(skin, fine, side);
 	case HandShape::Cradle: return Cradle(skin, fine, 2.45, 2.85);
-	case HandShape::PistolSupport: return Fist(skin, fine, 3.9, 2.9, false, side);
+	case HandShape::PistolSupport: return HandModels::PistolSupport(skin, fine, side);
 	default: return RelaxedHand(skin, fine, side);
 	}
+}
+
+namespace BodyShapes
+{
+/** Moves every point of a finished mesh and turns its normals along. */
+template <typename Change>
+inline void Reshape(ShapeMesh& mesh, const Change& change)
+{
+	for (ShapeVertex& v : mesh.Vertices)
+	{
+		const Vec3 n = v.Normal, a = Normalized(Cross(n, std::fabs(n.z) < .8 ? Vec3{0, 0, 1} : Vec3{1, 0, 0})), b = Cross(n, a);
+		constexpr double Near = .05;
+		const Vec3 to = change(v.At);
+		v.Normal = Normalized(Cross(change(v.At + a * Near) - to, change(v.At + b * Near) - to), n);
+		v.At = to;
+	}
+}
+
+inline Vec3 FaceOf(const BodyLook& look, const Vec3& p)
+{
+	const double front = Ramp(p.x, 2, 7), y = std::fabs(p.y), below = 1.0 - Ramp(p.z, 150, 155); // the neck stays
+	Vec3 out = p;
+	const double jaw = Hill(p.z, 157.5, 4.0) * (1.0 - below);
+	out.y *= 1.0 + .10 * look.Jaw * jaw + .045 * look.Skull * Ramp(p.z, 156, 164) + .05 * look.Cheeks * Hill(p.z, 162.5, 2.5);
+	out.x += front * (.75 * look.Jaw * Hill(p.z, 156.5, 2.6) * Hill(y, 0, 4) * (1.0 - below) + .75 * look.Nose * Hill(p.z, 163, 1.7) * Hill(y, 0, 1.6)
+		+ .35 * look.Brow * Hill(p.z, 168.2, 1.3) + .45 * look.Cheeks * Hill(p.z, 162.0, 2.2) * Hill(y, 4.6, 2.2));
+	out.z += (p.z > 166.5 ? .9 * look.Skull * Ramp(p.z, 168, 177) * -1.0 : 0.0) - .45 * look.Nose * front * Hill(p.z, 162.2, .9) * Hill(y, 0, 1.4)
+		- .8 * look.Jaw * Hill(p.z, 155.2, 1.4) * front * .5;
+	return out;
+}
+}
+
+/** One piece of a body. The hand shape matters for the hands alone. */
+inline ShapeMesh MakeBodyModel(BodyPiece piece, Attire outfit, HandShape hand, const BodyLook& look = {})
+{
+	using namespace BodyShapes;
+	ShapeMesh mesh = PlainBodyModel(piece, outfit, hand, look.HairCut);
+	if (piece == BodyPiece::Head)
+	{
+		if (outfit != Attire::Crew)
+		{
+			Reshape(mesh, [&](const Vec3& p) { return FaceOf(look, p); });
+		}
+	}
+	else if (look.Build != 0.0 && piece != BodyPiece::LeftHand && piece != BodyPiece::RightHand && piece != BodyPiece::LeftFoot && piece != BodyPiece::RightFoot)
+	{
+		const bool trunk = piece == BodyPiece::Torso || piece == BodyPiece::Pelvis;
+		Reshape(mesh, [&](const Vec3& p)
+		{
+			if (!trunk)
+			{
+				return Vec3{p.x * (1.0 + .07 * look.Build), p.y * (1.0 + .07 * look.Build), p.z};
+			}
+			// The belly gains more than the shoulders, which have to meet the arms.
+			const double belly = 1.0 - Ramp(p.z, 112, 140), wide = 1.0 + .055 * look.Build * belly;
+			return Vec3{p.x * (1.0 + (p.x > 0.0 ? .12 : .05) * look.Build * belly), p.y * wide, p.z};
+		});
+	}
+	return mesh;
+}
+
+inline constexpr int LookCount = 8;
+
+/** A person out of a crowd. Eight looks, so eight sets of meshes at most; the colours are only for the materials. */
+inline BodyLook LookOf(int index)
+{
+	static const BodyLook Looks[LookCount] = {
+		{},
+		{.8, .7, .4, .6, -.2, .6, 1, 0.5, {.30, .15, .085}, {.012, .009, .008}, {.30, .29, .26}, {.045, .05, .07}},
+		{-.8, -.7, .6, -.3, .7, -.6, 2, -2.0, {.50, .31, .22}, {.16, .085, .035}, {.22, .045, .04}, {.05, .055, .06}},
+		{.3, .3, -.8, .3, .3, .2, 0, -3.5, {.13, .065, .038}, {.008, .007, .007}, {.42, .33, .12}, {.09, .075, .06}},
+		{-.3, 1.0, .9, 1.0, -.6, -.2, 2, 1.0, {.45, .27, .19}, {.10, .095, .09}, {.06, .15, .12}, {.16, .14, .11}},
+		{1.0, -.2, -.4, -.5, 1.0, 1.0, 0, -1.5, {.36, .20, .12}, {.02, .012, .008}, {.55, .55, .52}, {.03, .035, .05}},
+		{-.6, -1.0, -.7, -.8, .4, -.3, 1, -4.0, {.20, .10, .058}, {.010, .008, .007}, {.13, .09, .22}, {.12, .115, .11}},
+		{.1, .4, 1.0, .2, -.8, -.9, 0, -1.0, {.52, .33, .25}, {.28, .16, .07}, {.035, .05, .09}, {.22, .19, .14}}};
+	return Looks[((index % LookCount) + LookCount) % LookCount];
 }
 
 // ---------------------------------------------------------------- where the pieces go
@@ -595,6 +723,7 @@ struct GunHold
 	ShapeFrame Gun;
 	WeaponId Id = WeaponId::M4A1;
 	double Firmness = 0.0;
+	const struct HandHold* Left = nullptr; // where the left hand is while it works on the gun, else on the handguard
 };
 
 struct HandHold
@@ -612,7 +741,7 @@ inline HandHold HoldOf(WeaponId id, bool left)
 		const double s = std::sin(degrees * DegToRad), c = std::cos(degrees * DegToRad);
 		return ShapeFrame{{x, 0, z}, {c, 0, -s}, {0, 1, 0}, {s, 0, c}};
 	};
-	const Vec3 rifle{-8.0, 2.2, -1.2}, pistol{-8.8, 2.2, -1.2}, under{-4.8, -5.7, -6.0};
+	const Vec3 rifle{-8.0, 2.2, -1.2}, pistol = HandModels::PistolWrist, under{-4.8, -5.7, -6.0};
 	if (!left)
 	{
 		switch (id)
@@ -620,7 +749,7 @@ inline HandHold HoldOf(WeaponId id, bool left)
 		case WeaponId::AKM: return {leaning(-7.5, -7.9, 20), HandShape::RifleGrip, rifle};
 		case WeaponId::MP5A3: return {leaning(-7.0, -8.1, 19), HandShape::RifleGrip, rifle};
 		case WeaponId::Glock17: return {leaning(-2.5, -6.3, 14), HandShape::PistolGrip, pistol};
-		case WeaponId::M870: return {leaning(-10.2, -5.6, 30), HandShape::RifleGrip, rifle}; // low on the wrist of the stock, clear of the sights
+		case WeaponId::M870: return {leaning(-10.2, -5.6, 30), HandShape::StockGrip, HandModels::StockWrist}; // low on the wrist of the stock, clear of the sights
 		default: return {leaning(-5.8, -7.9, 20), HandShape::RifleGrip, rifle};
 		}
 	}
@@ -628,7 +757,7 @@ inline HandHold HoldOf(WeaponId id, bool left)
 	{
 	case WeaponId::AKM: return {{{19.4, 0, -.7}}, HandShape::Cradle, under};
 	case WeaponId::MP5A3: return {{{18.4, 0, -.6}}, HandShape::Cradle, under};
-	case WeaponId::Glock17: return {leaning(-2.2, -7.2, 14), HandShape::PistolSupport, {-9.6, -2.4, -1.2}};
+	case WeaponId::Glock17: return {leaning(-2.2, -7.2, 14), HandShape::PistolSupport, HandModels::PistolSupportWrist};
 	case WeaponId::M870: return {{{25.2, 0, -2.4}}, HandShape::Cradle, under};
 	default: return {{{14.9, 0, .1}}, HandShape::Cradle, under};
 	}
@@ -658,25 +787,6 @@ inline ShapeFrame Along(const Vec3& from, const Vec3& to, const Vec3& front)
 	return {from, Cross(y, z), y, z};
 }
 
-/** Where the elbow is drawn: on its capsule while the forearm reaches the wrist from there, otherwise as near as an arm can bend. */
-inline Vec3 Elbow(const Vec3& shoulder, const Vec3& capsule, const Vec3& wrist)
-{
-	constexpr double Longest = 29.5;
-	if (Length(wrist - capsule) <= Longest)
-	{
-		return capsule;
-	}
-	const double upper = Length(capsule - shoulder), reach = Length(wrist - shoulder);
-	const Vec3 along = Normalized(wrist - shoulder);
-	if (reach >= upper + Longest)
-	{
-		return shoulder + along * (reach * upper / (upper + Longest)); // stretched out, and a little longer than real
-	}
-	const double x = (upper * upper - Longest * Longest + reach * reach) / (2.0 * reach);
-	const Vec3 out = capsule - shoulder, away = Normalized(out - along * Dot(out, along));
-	return shoulder + along * x + away * std::sqrt(std::max(upper * upper - x * x, 0.0));
-}
-
 inline ShapeFrame Mix(const ShapeFrame& a, const ShapeFrame& b, double t)
 {
 	const Vec3 z = Normalized(a.Z * (1.0 - t) + b.Z * t);
@@ -684,6 +794,108 @@ inline ShapeFrame Mix(const ShapeFrame& a, const ShapeFrame& b, double t)
 	const Vec3 y = Normalized(Cross(z, front), a.Y);
 	return {a.Origin * (1.0 - t) + b.Origin * t, Cross(y, z), y, z};
 }
+}
+
+/** Puts the hands on the gun, or lets the arms hang, and sets the joints that can be hit accordingly. Call it before BodyZones. */
+inline void HoldGun(BodyPose& pose, const GunHold& hold)
+{
+	using namespace BodyShapes;
+	BodyBones& bones = pose.Bones;
+	const BoneFrame chest = bones.Body ? bones.Chest : BoneFrame{pose.TorsoPoint({}), pose.TorsoPoint({1, 0, 0}) - pose.TorsoPoint({}),
+		pose.TorsoPoint({0, 1, 0}) - pose.TorsoPoint({}), pose.TorsoPoint({0, 0, 1}) - pose.TorsoPoint({})};
+	const double firm = Clamp(hold.Firmness, 0.0, 1.0);
+	if (!bones.Swinging)
+	{
+		bones.Arms = false; // so that the joints below are the plain ones
+	}
+	for (int i = 0; i < 2; ++i)
+	{
+		const double side = i == 0 ? -1.0 : 1.0;
+		Vec3 shoulder = chest.Point(bones.Body ? Vec3{0, 18.5 * side, 141} : Vec3{0, 20 * side, 142}), elbow;
+		ShapeFrame hand;
+		if (bones.Swinging)
+		{
+			elbow = bones.FreeElbow[i];
+			hand = {bones.FreeHand[i].Origin, bones.FreeHand[i].X, bones.FreeHand[i].Y, bones.FreeHand[i].Z};
+		}
+		else
+		{
+			elbow = pose.ArmJoint(1, side);
+			const Vec3 end = pose.ArmJoint(2, side);
+			hand = Along(end - Normalized(end - elbow) * 4.0, elbow, chest.X * .3 + chest.Z);
+		}
+		Vec3 wrist = hand.Origin, palm = hand.Point({0, 0, -4});
+		if (firm > 0.0)
+		{
+			const HandHold grip = i == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, i == 0);
+			const ShapeFrame holding = hold.Gun.Inside(grip.At);
+			const Vec3 held = holding.Point(grip.Wrist);
+			// The shoulder blade slides forward after a far hand.
+			const Vec3 out = held - shoulder;
+			const Vec3 slid = shoulder + Normalized(out) * Clamp((Length(out) - 46.0) * .5, 0.0, 5.0);
+			const double upper = UpperArmLength * 1.04, fore = ForearmLength * 1.06;
+			const double far = std::max(Length(held - slid), 12.0), stretch = std::max(far / (.985 * (upper + fore)), 1.0);
+			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);
+			// Elbows hang under the gun, the firing one a little further out.
+			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * (i == 0 ? .28 : .62)) - chest.X * .25;
+			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));
+			shoulder = shoulder * (1.0 - firm) + slid * firm;
+			elbow = elbow * (1.0 - firm) + bent * firm;
+			wrist = wrist * (1.0 - firm) + held * firm;
+			hand = Mix(hand, holding, firm);
+			palm = palm * (1.0 - firm) + (holding.Origin + held * .35) * (firm / 1.35);
+		}
+		bones.Shoulder[i] = shoulder;
+		bones.Elbow[i] = elbow;
+		bones.Wrist[i] = wrist;
+		bones.Hand[i] = {hand.Origin, hand.X, hand.Y, hand.Z};
+		bones.Palm[i] = palm;
+	}
+	bones.Arms = true;
+}
+
+/** The pieces on the joints that Gait.h and HoldGun have set. */
+inline void PlaceBones(const BodyPose& pose, const GunHold& hold, BodyPlacements& out)
+{
+	using namespace BodyShapes;
+	BodyPose copy;
+	const BodyBones* bones = &pose.Bones;
+	if (!bones->Arms)
+	{
+		copy = pose;
+		HoldGun(copy, hold);
+		bones = &copy.Bones;
+	}
+	const Vec3 origin = pose.TorsoPoint({});
+	const Vec3 front = pose.TorsoPoint({1, 0, 0}) - origin, up = pose.TorsoPoint({0, 0, 1}) - origin;
+	for (int i = 0; i < 2; ++i)
+	{
+		const auto of = [&](BodyPiece leftPiece) -> BodyPlacement& { return out.Pieces[static_cast<int>(leftPiece) + i]; };
+		const Vec3 shoulder = bones->Shoulder[i], elbow = bones->Elbow[i], wrist = bones->Wrist[i];
+		of(BodyPiece::LeftUpperArm) = {Along(elbow, shoulder, front), Length(shoulder - elbow) / UpperArmLength};
+		of(BodyPiece::LeftForearm) = {Along(wrist, elbow, front * .6 + up * .4), Length(elbow - wrist) / ForearmLength};
+		of(BodyPiece::LeftHand) = {{bones->Hand[i].Origin, bones->Hand[i].X, bones->Hand[i].Y, bones->Hand[i].Z}, 1.0};
+		if (!bones->Body)
+		{
+			continue;
+		}
+		const Vec3* leg = bones->Leg[i];
+		const auto bone = [&](const Vec3& low, const Vec3& high)
+		{
+			const Vec3 along = Normalized(high - low), right = Normalized(bones->LegRight[i] - along * Dot(along, bones->LegRight[i]), {0, 1, 0});
+			return ShapeFrame{low, Cross(right, along), right, along};
+		};
+		of(BodyPiece::LeftThigh) = {bone(leg[1], leg[0]), Length(leg[0] - leg[1]) / ThighLength};
+		of(BodyPiece::LeftShin) = {bone(leg[2], leg[1]), Length(leg[1] - leg[2]) / ShinLength};
+		of(BodyPiece::LeftFoot) = {{bones->Foot[i].Origin, bones->Foot[i].X, bones->Foot[i].Y, bones->Foot[i].Z}, 1.0};
+	}
+	if (bones->Body)
+	{
+		const auto frame = [](const BoneFrame& f) { return ShapeFrame{f.Origin, f.X, f.Y, f.Z}; };
+		out.Of(BodyPiece::Head).At = frame(bones->Head);
+		out.Of(BodyPiece::Torso).At = frame(bones->Chest);
+		out.Of(BodyPiece::Pelvis).At = frame(bones->Pelvis);
+	}
 }
 
 /** Everything that UpdateBodyMeshes needs for one person and frame. */
@@ -697,36 +909,18 @@ inline BodyPlacements PlaceBody(const BodyPose& pose, const GunHold& hold)
 	{
 		out.Of(piece).At = torso;
 	}
-	const auto zones = BodyZones(pose);
-	constexpr size_t FirstLimb = 6, PerSide = 5;
+	PlaceBones(pose, hold, out);
+	if (pose.Bones.Body)
+	{
+		return out;
+	}
 	for (int i = 0; i < 2; ++i)
 	{
-		const bool left = i == 0;
-		const size_t first = FirstLimb + PerSide * static_cast<size_t>(i);
+		const double side = i == 0 ? -1.0 : 1.0;
 		const auto of = [&](BodyPiece leftPiece) -> BodyPlacement& { return out.Pieces[static_cast<int>(leftPiece) + i]; };
 
-		// Arms: the capsules say where the shoulder is and which way the elbow points.
-		const Vec3 shoulder = zones[first].A, handEnd = zones[first + 1].B;
-		Vec3 elbow = zones[first].B;
-		const Vec3 reach = Normalized(handEnd - elbow);
-		const ShapeFrame relaxed = Along(handEnd - reach * 4.0, elbow, torso.X * .3 + torso.Z);
-		ShapeFrame hand = relaxed;
-		Vec3 wrist = relaxed.Origin;
-		if (hold.Firmness > 0.0)
-		{
-			const HandHold grip = HoldOf(hold.Id, left);
-			const ShapeFrame holding = hold.Gun.Inside(grip.At);
-			hand = Mix(relaxed, holding, hold.Firmness);
-			wrist = wrist * (1.0 - hold.Firmness) + holding.Point(grip.Wrist) * hold.Firmness;
-			elbow = Elbow(shoulder, elbow, wrist);
-		}
-		const Vec3 bend = torso.X * .6 + torso.Z * .4;
-		of(BodyPiece::LeftUpperArm) = {Along(elbow, shoulder, torso.X), Length(shoulder - elbow) / UpperArmLength};
-		of(BodyPiece::LeftForearm) = {Along(wrist, elbow, bend), Length(elbow - wrist) / ForearmLength};
-		of(BodyPiece::LeftHand) = {hand, 1.0};
-
 		// Legs only bend forwards and backwards, so the body's right fixes their twist, as it does for the gear.
-		const Vec3 hip = zones[first + 2].A, knee = zones[first + 2].B, ankle = zones[first + 3].B, toes = zones[first + 4].B;
+		const Vec3 hip = pose.LegPoint(0, side), knee = pose.LegPoint(1, side), ankle = pose.LegPoint(2, side), toes = pose.LegPoint(3, side);
 		const auto leg = [&](const Vec3& low, const Vec3& high)
 		{
 			const Vec3 up = Normalized(high - low), right = Normalized(Vec3{0, 1, 0} - up * up.y);

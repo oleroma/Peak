@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "Check.h"
-#include "Weapons.h"
+#include "WeaponMotion.h"
 
 using namespace PeakCore;
 
@@ -84,7 +84,7 @@ bool Hits(const WeaponPart& part, const Vec3& from, const Vec3& direction, doubl
 /** Where the aiming eye sits relative to the gun, as in APeakCharacter::UpdateWeapon. */
 Vec3 EyeOf(WeaponId id)
 {
-	return {id == WeaponId::Glock17 ? -48.0 : -30.0, 0, GetWeapon(id).SightHeightCm};
+	return {-SightedHold(id).x, 0, GetWeapon(id).SightHeightCm};
 }
 
 /** The first part seen in a direction given in degrees right of and above the sight line, or null for a clear view. */
@@ -174,7 +174,7 @@ void TestSights()
 		// Light on both sides of the tip, between it and the rear sight.
 		EXPECT(Seen(gun.Id, .24, -.03) == nullptr && Seen(gun.Id, -.24, -.03) == nullptr);
 		// Further out the rear sight: a whole ring around the target, or a notch open at the top.
-		const double out = gun.Aperture ? 1.45 : .75;
+		const double out = gun.Aperture ? 2.45 : .75;
 		const WeaponPart* rear = Seen(gun.Id, out, -.05);
 		EXPECT(rear != nullptr && Seen(gun.Id, -out, -.05) != nullptr);
 		if (rear)
@@ -184,7 +184,7 @@ void TestSights()
 		for (int i = 0; i < 24; ++i)
 		{
 			const double angle = i * Pi / 12;
-			const double right = 1.45 * std::sin(angle), up = 1.45 * std::cos(angle);
+			const double around = gun.Aperture ? 2.45 : 1.45, right = around * std::sin(angle), up = around * std::cos(angle);
 			EXPECT(!gun.Aperture || Seen(gun.Id, right, up) != nullptr);
 			EXPECT(gun.Aperture || up < 0.9 || std::fabs(right) > .5 || Seen(gun.Id, right, up) == nullptr);
 		}
@@ -192,10 +192,71 @@ void TestSights()
 }
 }
 
+static void Run(WeaponAction& gun, double seconds)
+{
+	for (double t = 0.0; t < seconds - 1e-9; t += .005)
+	{
+		gun.Update(.005, false, 1.0);
+	}
+}
+
+/** The rounds count when the magazine clicks in, whatever happens afterwards, and not before. */
+static void TestSeat()
+{
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17})
+	{
+		const int full = GetWeapon(id).MagazineSize;
+		for (const bool empty : {false, true})
+		{
+			WeaponAction gun;
+			gun.Equip(id);
+			while (gun.Ammo() > (empty ? 0 : 5))
+			{
+				gun.Update(.2, true, 1.0);
+				gun.Update(.2, false, 1.0);
+			}
+			const int left = gun.Ammo();
+			const double seat = SeatShare(id, empty) * GetWeapon(id).ReloadSeconds;
+			gun.StartReload();
+			Run(gun, seat - .03);
+			EXPECT(gun.Reloading() && gun.Ammo() == left);
+			WeaponAction stopped = gun;
+			stopped.CancelReload();
+			EXPECT(!stopped.Reloading() && stopped.Ammo() == left);
+			gun.Update(.005, true, 1.0);
+			gun.Update(.005, false, 1.0);
+			EXPECT(gun.Reloading() && gun.Ammo() == left); // the trigger does not help while the hand holds the magazine
+			Run(gun, .04);
+			EXPECT(gun.Reloading() && gun.Ammo() == full + (empty ? 0 : 1));
+			if (empty)
+			{
+				// Breaking off does not work the bolt: the first shot comes no sooner than after the whole reload.
+				WeaponAction early = gun;
+				early.CancelReload();
+				EXPECT(!early.Reloading() && early.Ammo() == full);
+				double t = seat + .01;
+				int shots = 0;
+				for (bool down = true; shots == 0 && t < 10.0; t += .005, down = !down)
+				{
+					shots = early.Update(.005, down, 1.0);
+				}
+				EXPECT(shots == 1 && early.Ammo() == full - 1);
+				EXPECT(t > GetWeapon(id).ReloadSeconds - .02 && t < GetWeapon(id).ReloadSeconds + .05);
+			}
+			// A round in the chamber can go at once. After an empty magazine the bolt has to close first.
+			EXPECT(gun.Update(.005, true, 1.0) == (empty ? 0 : 1));
+			EXPECT(gun.Reloading() == empty);
+			Run(gun, 3.0);
+			EXPECT(!gun.Reloading());
+		}
+	}
+}
+
 int main()
 {
 	TestParts();
 	TestLengths();
 	TestSights();
+	TestSeat();
 	return Report();
 }

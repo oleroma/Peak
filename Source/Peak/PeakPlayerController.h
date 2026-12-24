@@ -1,14 +1,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Core/GyroAim.h"
 #include "Core/PadReports.h"
+#include "Core/Peek.h"
 #include "GameFramework/PlayerController.h"
 #include "PeakDsuClient.h"
 #include "PeakPadReader.h"
 #include "PeakPlayerController.generated.h"
 
 class APeakCharacter;
+class APeakQuality;
 
 /** The settings a fresh game starts with, and what the settings menu goes back to. */
 namespace PeakDefaults
@@ -20,6 +23,11 @@ constexpr float StickPitchDegPerSec = 160.0f;
 constexpr float GyroYawSensitivity = 3.0f;
 constexpr float GyroPitchSensitivity = 2.5f;
 constexpr float GyroLeanSensitivity = 1.25f;
+constexpr int32 GraphicsLevel = -1; // chosen from the graphics card at every start
+constexpr float Brightness = 1.0f;
+constexpr float FieldOfView = 90.0f;
+constexpr float CameraMotion = 1.0f;
+constexpr float SoundVolume = 1.0f;
 }
 
 /** One line of the settings menu. Lines without a value are pressed instead of changed. */
@@ -27,6 +35,22 @@ struct FPeakMenuRow
 {
 	FString Label;
 	FString Value;
+	float Share = -1.0f; // how far a slider is along its way, 0 to 1. Negative: it is not one
+	FString Heading;     // stands above this line
+};
+
+/** Widens or narrows the character's view by the setting. Aiming keeps the magnification it has over the hip. */
+UCLASS()
+class PEAK_API APeakCamera : public APlayerCameraManager
+{
+	GENERATED_BODY()
+
+public:
+	/** Degrees across, from the hip. */
+	float FieldOfView = PeakDefaults::FieldOfView;
+
+protected:
+	virtual void UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime) override;
 };
 
 /** Where the motion comes from. Only one source drives at a time, or motion would count twice. */
@@ -63,6 +87,7 @@ class PEAK_API APeakPlayerController : public APlayerController
 	GENERATED_BODY()
 
 public:
+	APeakPlayerController();
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PlayerTick(float DeltaTime) override;
@@ -89,7 +114,8 @@ public:
 	UPROPERTY(Config) float StickPitchDegPerSec = PeakDefaults::StickPitchDegPerSec;
 	UPROPERTY(Config) float StickDeadzone = 0.12f;
 	UPROPERTY(Config) float StickCurve = 1.8f;
-	UPROPERTY(Config) float KeyLeanDegPerSec = 110.0f;
+	/** The fastest a lean by key gets. It takes a moment to reach and to stop. */
+	UPROPERTY(Config) float KeyLeanSpeed = 230.0f;
 	UPROPERTY(Config) float GyroYawSensitivity = PeakDefaults::GyroYawSensitivity;
 	UPROPERTY(Config) float GyroPitchSensitivity = PeakDefaults::GyroPitchSensitivity;
 	UPROPERTY(Config) float GyroLeanSensitivity = PeakDefaults::GyroLeanSensitivity;
@@ -97,6 +123,13 @@ public:
 	UPROPERTY(Config) bool bGyroLeanRate = false;
 	UPROPERTY(Config) bool bInvertGyroPitch = false;
 	UPROPERTY(Config) bool bInvertGyroLean = false;
+	/** A PeakCore::QualityLevel, or -1 while nobody has chosen one. */
+	UPROPERTY(Config) int32 GraphicsLevel = PeakDefaults::GraphicsLevel;
+	UPROPERTY(Config) float Brightness = PeakDefaults::Brightness;
+	UPROPERTY(Config) float FieldOfView = PeakDefaults::FieldOfView;
+	/** How much the head moves with the steps, 0 to 1. */
+	UPROPERTY(Config) float CameraMotion = PeakDefaults::CameraMotion;
+	UPROPERTY(Config) float SoundVolume = PeakDefaults::SoundVolume;
 	/** Listen for a phone or another DSU motion server, such as the GyroPhone companion. */
 	UPROPERTY(Config) bool bPhoneGyro = true;
 	/** The DSU server's numeric IP address. */
@@ -130,6 +163,10 @@ private:
 	void Act(APeakCharacter& Body, const FPeakFrameInput& Input, double DeltaSeconds);
 	void StandDown();
 	void ApplyGyroSettings();
+	/** Picture, sound and camera. */
+	void ApplyDisplaySettings();
+
+	UPROPERTY() TObjectPtr<APeakQuality> Graphics;
 
 	TUniquePtr<FPeakPadReader> PadReader;
 	TArray<FPadSample> PadSamples;
@@ -141,6 +178,7 @@ private:
 	PeakCore::GyroAim Gyro;
 	uint32 PadPressed = 0;             // buttons that went down this frame
 	double GyroLeanDeg = 0.0;
+	PeakCore::KeyLean KeyLeaning;
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
 	double HelpSecondsLeft = 6.0; // gone before the first corner, where it would hide the guard
 	int32 MenuRow = 0;

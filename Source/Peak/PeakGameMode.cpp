@@ -1,6 +1,7 @@
 #include "PeakGameMode.h"
 
 #include "Components/CapsuleComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
@@ -213,6 +214,10 @@ void APeakGameMode::RestartPlayer(AController* NewPlayer)
 		}
 		NewPlayer->SetPawn(Body);
 		RestartPlayerAtTransform(NewPlayer, Body->GetActorTransform());
+		if (OldPawn && GEngine)
+		{
+			GEngine->ForceGarbageCollection(false); // a long frame that nobody notices now, see DefaultEngine.ini
+		}
 	}
 }
 

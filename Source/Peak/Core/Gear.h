@@ -59,12 +59,12 @@ inline constexpr int MaxGearParts = 26;
 inline const GearLook& LookOf(GearFinish finish)
 {
 	static constexpr GearLook Looks[] = {
-		{.042, .045, .050, .95}, // cloth, a cold charcoal
-		{.024, .025, .027, 1.0}, // balaclava
-		{.068, .071, .066, .85}, // carrier nylon
-		{.104, .104, .092, .90}, // pouches, faded by handling
-		{.060, .064, .066, .55}, // painted helmet
-		{.026, .026, .027, .50}, // rubber and moulded plastic: mask, muffs, knees, gloves, boots
+		{.061, .064, .070, .95}, // cloth, a cold grey: charcoal is right by day, and nobody sees it at night
+		{.040, .042, .045, 1.0}, // balaclava
+		{.084, .088, .080, .85}, // carrier nylon
+		{.120, .119, .104, .90}, // pouches, faded by handling
+		{.092, .098, .100, .55}, // painted helmet
+		{.034, .034, .036, .50}, // rubber and moulded plastic: mask, muffs, knees, gloves, boots
 		{.010, .012, .015, .08}};
 	return Looks[static_cast<int>(finish)];
 }

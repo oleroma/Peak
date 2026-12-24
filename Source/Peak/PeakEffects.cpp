@@ -10,6 +10,8 @@
 #include "HAL/IConsoleManager.h"
 #include "PeakCity.h"
 #include "PeakGameMode.h"
+#include "PeakQuality.h"
+#include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -21,9 +23,12 @@ constexpr int32 Particles = 400;
 constexpr int32 Stains = 1500;
 constexpr int32 Holes = 800;
 constexpr int32 Tracers = 128;
-constexpr int32 FlamesPerFire = 9;
-constexpr int32 PuffsPerFire = 9;
-constexpr int32 FireLights = 8;          // small fires that really light their surroundings
+constexpr int32 Puffs = 48;
+constexpr int32 Glints = 4;              // lights for muzzle flashes and sparks
+constexpr double GlintSeconds = 0.05;    // gone after two or three frames
+constexpr double FlameSeconds = 0.02;
+constexpr int32 StripLights = 3;
+constexpr double StripSight = 1600.0;
 constexpr double FireSight = 6000.0;     // small fires further away than this rest
 constexpr double BigFire = 250.0;        // these are landmarks and never rest
 constexpr int32 OpenHoles = 5;           // the nearest ones have something blowing in
@@ -34,6 +39,7 @@ constexpr int32 LiveWires = 3;
 constexpr int32 SparksPerWire = 9;
 constexpr double WireSight = 2400.0;
 constexpr double WireLength = 95.0;
+const FLinearColor StripColor(1.0f, 0.13f, 0.04f);
 const FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
 }
 
@@ -53,35 +59,59 @@ APeakEffects::APeakEffects()
 		Mesh->SetCastShadow(false);
 		return Mesh;
 	};
-	BloodDrops = MakeMesh(TEXT("BloodDrops"), Sphere.Object);
-	DustGrains = MakeMesh(TEXT("DustGrains"), Sphere.Object);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static const TCHAR* const BitNames[] = {TEXT("BloodDrops"), TEXT("Grit"), TEXT("Splinters"), TEXT("Shards"), TEXT("HitSparks")};
+	static_assert(UE_ARRAY_COUNT(BitNames) == static_cast<int32>(EBit::Count), "one name per kind of bit");
+	for (int32 Index = 0; Index < static_cast<int32>(EBit::Count); ++Index)
+	{
+		Bits.Add(MakeMesh(BitNames[Index], Index == static_cast<int32>(EBit::Blood) ? Sphere.Object : Cube.Object));
+	}
 	BloodStains = MakeMesh(TEXT("BloodStains"), Cylinder.Object);
 	BulletHoles = MakeMesh(TEXT("BulletHoles"), Cylinder.Object);
 	TracerLines = MakeMesh(TEXT("TracerLines"), Cylinder.Object);
 	Flames = MakeMesh(TEXT("Flames"), Sphere.Object);
 	Smoke = MakeMesh(TEXT("Smoke"), Sphere.Object);
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	PuffMeshes.Add(MakeMesh(TEXT("DustPuffs"), Sphere.Object));
+	PuffMeshes.Add(MakeMesh(TEXT("Wisps"), Sphere.Object));
+	MuzzleFire = MakeMesh(TEXT("MuzzleFire"), Sphere.Object);
+	Strips = MakeMesh(TEXT("Strips"), Cube.Object);
 	Paper = MakeMesh(TEXT("Paper"), Cube.Object);
 	Ash = MakeMesh(TEXT("Ash"), Cube.Object);
 	Wires = MakeMesh(TEXT("Wires"), Cube.Object);
 	Sparks = MakeMesh(TEXT("Sparks"), Cube.Object);
-	SparkLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("SparkLight"));
-	SparkLight->SetupAttachment(RootComponent);
-	SparkLight->SetMobility(EComponentMobility::Movable);
-	SparkLight->SetCastShadows(false);
-	SparkLight->SetIntensityUnits(ELightUnits::Candelas);
-	SparkLight->SetLightColor(FLinearColor(0.75f, 0.87f, 1.0f));
-	SparkLight->SetAttenuationRadius(700.0f);
-	SparkLight->SetVisibility(false);
+	const auto MakeLight = [this](const TCHAR* Name, const FLinearColor& Color, float Radius)
+	{
+		UPointLightComponent* Light = CreateDefaultSubobject<UPointLightComponent>(Name);
+		Light->SetupAttachment(RootComponent);
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetCastShadows(false);
+		Light->SetIntensityUnits(ELightUnits::Candelas);
+		Light->SetLightColor(Color);
+		Light->SetAttenuationRadius(Radius);
+		Light->SetVisibility(false);
+		return Light;
+	};
+	SparkLight = MakeLight(TEXT("SparkLight"), FLinearColor(0.75f, 0.87f, 1.0f), 700.0f);
+	for (int32 Index = 0; Index < PeakEffectLimits::Glints; ++Index)
+	{
+		GlintLights.Add(MakeLight(*FString::Printf(TEXT("Glint%d"), Index), FLinearColor(1.0f, 0.6f, 0.3f), 1000.0f));
+	}
+	for (int32 Index = 0; Index < PeakEffectLimits::StripLights; ++Index)
+	{
+		StripLights.Add(MakeLight(*FString::Printf(TEXT("StripLight%d"), Index), PeakEffectLimits::StripColor, 420.0f));
+	}
 }
 
 void APeakEffects::BeginPlay()
 {
 	Super::BeginPlay();
 	const FLinearColor Blood(0.11f, 0.003f, 0.002f);
-	BloodDrops->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Blood"), Blood));
+	Bits[static_cast<int32>(EBit::Blood)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Blood"), Blood));
+	Bits[static_cast<int32>(EBit::Grit)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.45f, 0.42f, 0.37f)));
+	Bits[static_cast<int32>(EBit::Splinter)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.34f, 0.2f, 0.1f)));
+	Bits[static_cast<int32>(EBit::Shard)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glass"), FLinearColor(0.5f, 0.6f, 0.6f)));
+	Bits[static_cast<int32>(EBit::Spark)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(16.0f, 8.0f, 2.4f)));
 	BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Blood"), Blood));
-	DustGrains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.45f, 0.42f, 0.37f)));
 	BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.02f)));
 	TracerLines->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(40.0f, 18.0f, 5.0f)));
 
@@ -89,13 +119,36 @@ void APeakEffects::BeginPlay()
 	Smoke->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Smoke"), FLinearColor(0.02f, 0.022f, 0.022f)));
 
 	Particles.SetNum(PeakEffectLimits::Particles);
+	Glints.SetNum(PeakEffectLimits::Glints);
 	TArray<FTransform> Hidden;
 	Hidden.Init(PeakEffectLimits::Hidden, PeakEffectLimits::Particles);
-	BloodDrops->AddInstances(Hidden, false, true);
-	DustGrains->AddInstances(Hidden, false, true);
-	Hidden.SetNum(PeakEffectLimits::Tracers);
+	for (const TObjectPtr<UInstancedStaticMeshComponent>& Mesh : Bits)
+	{
+		Mesh->AddInstances(Hidden, false, true);
+	}
+	// The engine's grey instead of these would be solid balls in the air, so without their materials there are none.
+	if (APeakSkyline::HasMaterial(TEXT("M_Smoke")) && APeakSkyline::HasMaterial(TEXT("M_Fire")))
+	{
+		// They are not lit, so they stay darker than a wall in the light.
+		static const FLinearColor Tones[] = {FLinearColor(0.055f, 0.052f, 0.047f), FLinearColor(0.05f, 0.053f, 0.056f)};
+		static const float Covers[] = {0.32f, 0.13f};
+		Hidden.SetNum(PeakEffectLimits::Puffs);
+		for (int32 Index = 0; Index < PuffMeshes.Num(); ++Index)
+		{
+			UMaterialInstanceDynamic* Look = Peak::MakeMaterial(this, TEXT("M_Smoke"), Tones[Index]);
+			Look->SetScalarParameterValue(TEXT("Opacity"), Covers[Index]);
+			PuffMeshes[Index]->SetMaterial(0, Look);
+			PuffMeshes[Index]->AddInstances(Hidden, false, true);
+			Puffs[Index].SetNum(PeakEffectLimits::Puffs);
+		}
+		MuzzleFire->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(14.0f, 6.0f, 1.8f)));
+		Hidden.SetNum(PeakEffectLimits::Glints * 2);
+		MuzzleFire->AddInstances(Hidden, false, true);
+	}
+	Hidden.Init(PeakEffectLimits::Hidden, PeakEffectLimits::Tracers);
 	TracerLines->AddInstances(Hidden, false, true);
 	HangWires();
+	HangEmergencyStrips();
 }
 
 void APeakEffects::HangWires()
@@ -126,6 +179,60 @@ void APeakEffects::HangWires()
 	Ash->AddInstances(Nothing, false, true);
 	Nothing.Init(PeakEffectLimits::Hidden, PeakEffectLimits::LiveWires * PeakEffectLimits::SparksPerWire);
 	Sparks->AddInstances(Nothing, false, true);
+}
+
+void APeakEffects::HangEmergencyStrips()
+{
+	Strips->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), PeakEffectLimits::StripColor * 1.6f));
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (!Game || !Game->City())
+	{
+		return;
+	}
+	for (const PeakCore::Block& Slab : Game->City()->Layout().Blocks)
+	{
+		// CityLayout::EmitStairs makes a slab of just this size half-way up every storey.
+		if (Slab.Material != PeakCore::Surface::Concrete || Slab.When == PeakCore::Moment::Before
+			|| FMath::Abs(Slab.Half.x - 57.0) > 0.5 || FMath::Abs(Slab.Half.y - 192.0) > 0.5 || FMath::Abs(Slab.Half.z - 10.0) > 0.5)
+		{
+			continue;
+		}
+		const FQuat Turn = Peak::ToUnreal(Slab.Box).GetRotation();
+		for (const double Side : {-1.0, 1.0}) // at the foot of the walls at both ends
+		{
+			Strips->AddInstance(FTransform(Turn, Peak::ToUnreal(Slab.Box.ToWorld({0.0, Side * 191.0, 24.0})), FVector(0.7, 0.012, 0.025)), true);
+		}
+		Landings.Add(Peak::ToUnreal(Slab.Box.ToWorld({0.0, 0.0, 45.0})));
+	}
+}
+
+void APeakEffects::AnimateStrips()
+{
+	if (Landings.IsEmpty() || GetWorld()->GetTimeSeconds() < StripWait)
+	{
+		return;
+	}
+	StripWait = GetWorld()->GetTimeSeconds() + 0.3;
+	const FVector View = Eye();
+	TArray<FVector> Near;
+	for (const FVector& Landing : Landings)
+	{
+		if (bFiresBurn && FVector::DistSquared(Landing, View) < FMath::Square(PeakEffectLimits::StripSight))
+		{
+			Near.Add(Landing);
+		}
+	}
+	Near.Sort([&View](const FVector& A, const FVector& B) { return FVector::DistSquared(A, View) < FVector::DistSquared(B, View); });
+	for (int32 Index = 0; Index < StripLights.Num(); ++Index)
+	{
+		const bool bUsed = Index < Near.Num();
+		StripLights[Index]->SetVisibility(bUsed);
+		if (bUsed)
+		{
+			StripLights[Index]->SetWorldLocation(Near[Index]);
+			StripLights[Index]->SetIntensity(3.5f);
+		}
+	}
 }
 
 FVector APeakEffects::Eye() const
@@ -244,7 +351,7 @@ void APeakEffects::AnimateHoles()
 	Show(Sparks, Bright);
 }
 
-void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Size, bool bBlood)
+void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Size, EBit Kind)
 {
 	if (Particles.IsEmpty())
 	{
@@ -255,28 +362,124 @@ void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Siz
 	P.Position = From;
 	P.Velocity = Velocity;
 	P.Size = Size;
-	P.Life = bBlood ? 4.0 : 0.7;
-	P.bBlood = bBlood;
+	P.Life = Kind == EBit::Blood ? 4.0 : Kind == EBit::Spark ? FMath::FRandRange(0.12, 0.45) : 0.7;
+	P.Kind = Kind;
+}
+
+void APeakEffects::Puff(bool bWisp, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds)
+{
+	const int32 Kind = bWisp ? 1 : 0;
+	if (Puffs[Kind].IsEmpty())
+	{
+		return;
+	}
+	Puffs[Kind][NextPuff[Kind]] = {From, Velocity, 0.0, Seconds, Size, Growth};
+	NextPuff[Kind] = (NextPuff[Kind] + 1) % Puffs[Kind].Num();
+}
+
+void APeakEffects::Glint(const FVector& At, const FLinearColor& Color, float Brightness, float Radius, bool bMuzzle)
+{
+	if (Glints.IsEmpty())
+	{
+		return;
+	}
+	UPointLightComponent* Light = GlintLights[NextGlint];
+	Light->SetWorldLocation(At);
+	Light->SetLightColor(Color);
+	Light->SetAttenuationRadius(Radius);
+	Light->SetIntensity(Brightness);
+	Light->SetCastShadows(bMuzzle && Peak::Quality().FlashShadows);
+	Light->SetVisibility(true);
+	Glints[NextGlint] = {0.0, Brightness, bMuzzle};
+	NextGlint = (NextGlint + 1) % Glints.Num();
 }
 
 void APeakEffects::SprayBlood(const FVector& From, const FVector& Direction, int32 Count, double Speed)
 {
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		Emit(From, FMath::VRandCone(Direction, 0.45f) * Speed * FMath::FRandRange(0.3, 1.0), FMath::FRandRange(0.5, 1.6), true);
+		Emit(From, FMath::VRandCone(Direction, 0.45f) * Speed * FMath::FRandRange(0.3, 1.0), FMath::FRandRange(0.5, 1.6), EBit::Blood);
 	}
 }
 
 void APeakEffects::DripBlood(const FVector& From, double VolumeMl)
 {
-	Emit(From, FVector(FMath::FRandRange(-20.0, 20.0), FMath::FRandRange(-20.0, 20.0), 0.0), 0.9 * FMath::Pow(FMath::Max(VolumeMl, 0.2), 0.5), true);
+	Emit(From, FVector(FMath::FRandRange(-20.0, 20.0), FMath::FRandRange(-20.0, 20.0), 0.0), 0.9 * FMath::Pow(FMath::Max(VolumeMl, 0.2), 0.5), EBit::Blood);
 }
 
 void APeakEffects::Dust(const FVector& At, const FVector& Normal)
 {
-	for (int32 Index = 0; Index < 7; ++Index)
+	PeakCore::Surface Made = PeakCore::Surface::Concrete;
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	FHitResult Hit;
+	if (Game && Game->City() && GetWorld()->LineTraceSingleByChannel(Hit, At + Normal * 2.0, At - Normal * 2.0, ECC_Visibility))
 	{
-		Emit(At + Normal * 2.0, FMath::VRandCone(Normal, 0.7f) * FMath::FRandRange(80.0, 420.0), FMath::FRandRange(0.6, 2.2), false);
+		double Thickness = 0.0;
+		PeakCore::Surface Found = Made;
+		if (Game->City()->Inspect(Hit, -Normal, Found, Thickness))
+		{
+			Made = Found;
+		}
+	}
+	const double Share = Peak::Quality().HitDebris;
+	const auto Throw = [&](EBit Kind, double Count, double Slowest, double Fastest, double Smallest, double Largest, float Cone)
+	{
+		for (int32 Index = 0; Index < FMath::RoundToInt32(Count * Share); ++Index)
+		{
+			Emit(At + Normal * 2.0, FMath::VRandCone(Normal, Cone) * FMath::FRandRange(Slowest, Fastest), FMath::FRandRange(Smallest, Largest), Kind);
+		}
+	};
+	double Cloud = 0.0;
+	switch (Made)
+	{
+	case PeakCore::Surface::Steel:
+		Throw(EBit::Spark, 10.0, 250.0, 1100.0, 0.5, 1.0, 1.1f);
+		Glint(At + Normal * 8.0, FLinearColor(1.0f, 0.72f, 0.42f), 9.0f, 320.0f, false);
+		break;
+	case PeakCore::Surface::Glass:
+	case PeakCore::Surface::Light:
+	case PeakCore::Surface::WarmLight:
+		Throw(EBit::Shard, 11.0, 60.0, 380.0, 0.8, 3.0, 0.9f);
+		break;
+	case PeakCore::Surface::Wood:
+	case PeakCore::Surface::Fabric:
+	case PeakCore::Surface::Carpet:
+	case PeakCore::Surface::WarmCarpet:
+		Throw(EBit::Splinter, 8.0, 80.0, 420.0, 0.6, 2.2, 0.7f);
+		Cloud = 0.5;
+		break;
+	default:
+		Throw(EBit::Grit, 8.0, 80.0, 420.0, 0.5, 1.9, 0.7f);
+		Cloud = 1.0;
+		break;
+	}
+	if (Cloud > 0.0)
+	{
+		// First a jet away from the wall, then a cloud that hangs there.
+		Puff(false, At + Normal * 4.0, Normal * 260.0, 3.0, 55.0 * Cloud, 0.45);
+		Puff(false, At + Normal * 3.0, Normal * 90.0 + FVector(0.0, 0.0, 8.0), 4.0, 22.0 * Cloud, 1.1);
+	}
+}
+
+void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun)
+{
+	const double Power = FMath::Clamp(FMath::Pow(Joules / 1700.0, 0.4), 0.5, 1.4); // 1 for an M4
+	const double Luck = FMath::FRandRange(0.7, 1.15); // no two shots burn alike
+	Glint(At + Direction * 12.0, FLinearColor(1.0f, 0.62f, 0.3f), static_cast<float>(32.0 * Power * Luck), 1300.0f, true);
+	if (MuzzleFire->GetInstanceCount() > 0)
+	{
+		// A thin tongue and a small bloom: the hider on the muzzle does its work, and the light on the walls does the rest.
+		const int32 Slot = ((NextGlint + PeakEffectLimits::Glints - 1) % PeakEffectLimits::Glints) * 2;
+		const double Size = Power * Luck * (bOwnGun ? 0.8 : 1.3); // one's own is close to the eye
+		const FQuat Along = FRotationMatrix::MakeFromX(Direction).ToQuat();
+		MuzzleFire->UpdateInstanceTransform(Slot, FTransform(Along, At + Direction * 11.0 * Size, FVector(0.2, 0.034, 0.034) * Size), true, false, true);
+		MuzzleFire->UpdateInstanceTransform(Slot + 1, FTransform(Along, At + Direction * 3.0 * Size, FVector(0.07, 0.055, 0.055) * Size), true, true, true);
+		bFlameShown = true;
+	}
+	Puff(true, At + Direction * 14.0, Direction * 120.0, 3.0, 24.0, 0.5);
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		Puff(true, At + Direction * 2.0, FVector(FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(14.0, 26.0)), 0.8, 4.5, FMath::FRandRange(0.8, 1.5));
 	}
 }
 
@@ -337,15 +540,17 @@ void APeakEffects::AddFire(const FVector& At, double RadiusCm, double SmokeHeigh
 	FireLights.Add(Light);
 
 	TArray<FTransform> Hidden;
-	Hidden.Init(PeakEffectLimits::Hidden, PeakEffectLimits::FlamesPerFire);
+	Hidden.Init(PeakEffectLimits::Hidden, PeakCore::MostFlames);
 	Flames->AddInstances(Hidden, false, true);
-	Hidden.SetNum(PeakEffectLimits::PuffsPerFire);
+	Hidden.Init(PeakEffectLimits::Hidden, PeakCore::MostPuffs);
 	Smoke->AddInstances(Hidden, false, true);
 }
 
 void APeakEffects::SetFiresBurning(bool bBurning)
 {
 	bFiresBurn = bBurning;
+	Strips->SetVisibility(bBurning); // before the blast the ordinary lamps are on
+	StripWait = 0.0;
 	Flames->SetVisibility(bBurning);
 	Smoke->SetVisibility(bBurning);
 	for (const TObjectPtr<UPointLightComponent>& Light : FireLights)
@@ -371,23 +576,30 @@ void APeakEffects::AnimateFires()
 		}
 	}
 	Nearest.Sort([this, &View](int32 A, int32 B) { return FVector::DistSquared(Fires[A].At, View) < FVector::DistSquared(Fires[B].At, View); });
-	Nearest.SetNum(FMath::Min(Nearest.Num(), PeakEffectLimits::FireLights));
+	const PeakCore::QualityProfile& Allowed = Peak::Quality();
+	Nearest.SetNum(FMath::Min(Nearest.Num(), Allowed.FireLights));
 
-	TArray<FTransform> Tongues, Puffs;
+	TArray<FTransform> Tongues, Clouds;
 	for (int32 Index = 0; Index < Fires.Num(); ++Index)
 	{
 		const FFire& Fire = Fires[Index];
 		const bool bBig = Fire.Radius >= PeakEffectLimits::BigFire;
-		FireLights[Index]->SetVisibility(bBig || Nearest.Contains(Index));
+		const int32 Rank = Nearest.Find(Index);
+		FireLights[Index]->SetVisibility(bBig || Rank != INDEX_NONE);
+		const bool bShadows = Rank != INDEX_NONE && Rank < Allowed.ShadowedFires;
+		if (FireLights[Index]->CastShadows != bShadows)
+		{
+			FireLights[Index]->SetCastShadows(bShadows);
+		}
 		if (!bBig && FVector::DistSquared(Fire.At, View) > FMath::Square(PeakEffectLimits::FireSight))
 		{
-			for (int32 Blob = 0; Blob < PeakEffectLimits::FlamesPerFire; ++Blob)
+			for (int32 Blob = 0; Blob < PeakCore::MostFlames; ++Blob)
 			{
 				Tongues.Add(PeakEffectLimits::Hidden);
 			}
-			for (int32 Blob = 0; Blob < PeakEffectLimits::PuffsPerFire; ++Blob)
+			for (int32 Blob = 0; Blob < PeakCore::MostPuffs; ++Blob)
 			{
-				Puffs.Add(PeakEffectLimits::Hidden);
+				Clouds.Add(PeakEffectLimits::Hidden);
 			}
 			continue;
 		}
@@ -398,31 +610,40 @@ void APeakEffects::AnimateFires()
 			OutAge = FMath::Frac(Cycle);
 			OutSide = FMath::Frac(FMath::Sin(FMath::Floor(Cycle) * 12.9898 + Blob * 78.233 + Fire.Seed) * 43758.5453) * 2.0 * UE_DOUBLE_PI;
 		};
-		for (int32 Blob = 0; Blob < PeakEffectLimits::FlamesPerFire; ++Blob)
+		for (int32 Blob = 0; Blob < Allowed.FlamesPerFire; ++Blob)
 		{
 			double Age, Side;
-			Life(Blob, PeakEffectLimits::FlamesPerFire, 0.9, Age, Side);
+			Life(Blob, Allowed.FlamesPerFire, 0.9, Age, Side);
 			const double Size = Fire.Radius * 0.85 * FMath::Sin(UE_DOUBLE_PI * FMath::Pow(Age, 0.6));
 			const FVector At = Fire.At + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * 0.6 * (1.0 - Age) + FVector(0.0, 0.0, Fire.Radius * 2.6 * Age);
 			Tongues.Add(FTransform(FQuat::Identity, At, FVector(Size, Size, Size * 1.9) / 100.0));
 		}
-		for (int32 Blob = 0; Blob < PeakEffectLimits::PuffsPerFire; ++Blob)
+		for (int32 Blob = 0; Blob < Allowed.PuffsPerFire; ++Blob)
 		{
 			double Age, Side;
-			Life(Blob, PeakEffectLimits::PuffsPerFire, 6.0 + Fire.SmokeHeight / 400.0, Age, Side);
+			Life(Blob, Allowed.PuffsPerFire, 6.0 + Fire.SmokeHeight / 400.0, Age, Side);
 			if (Fire.SmokeHeight <= 0.0)
 			{
-				Puffs.Add(PeakEffectLimits::Hidden);
+				Clouds.Add(PeakEffectLimits::Hidden);
 				continue;
 			}
 			const double Size = FMath::Min(Fire.Radius, Fire.SmokeHeight) * (1.2 + 4.0 * Age) * FMath::Min(1.0, 6.0 * FMath::Min(Age, 1.0 - Age));
 			const FVector Drift(0.25 * Fire.SmokeHeight * Age * Age, 0.0, Fire.Radius * 1.5 + Fire.SmokeHeight * Age);
-			Puffs.Add(FTransform(FQuat::Identity, Fire.At + Drift + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * Age, FVector(Size / 100.0)));
+			Clouds.Add(FTransform(FQuat::Identity, Fire.At + Drift + FVector(FMath::Cos(Side), FMath::Sin(Side), 0.0) * Fire.Radius * Age, FVector(Size / 100.0)));
+		}
+		// Every fire keeps the instances of the highest level, and the unused ones stay hidden.
+		while (Tongues.Num() < (Index + 1) * PeakCore::MostFlames)
+		{
+			Tongues.Add(PeakEffectLimits::Hidden);
+		}
+		while (Clouds.Num() < (Index + 1) * PeakCore::MostPuffs)
+		{
+			Clouds.Add(PeakEffectLimits::Hidden);
 		}
 		FireLights[Index]->SetIntensity(Fire.Brightness * static_cast<float>(PeakCore::FireFlicker(Fire.Seed, Now)));
 	}
 	Flames->BatchUpdateInstancesTransforms(0, Tongues, true, true, true);
-	Smoke->BatchUpdateInstancesTransforms(0, Puffs, true, true, true);
+	Smoke->BatchUpdateInstancesTransforms(0, Clouds, true, true, true);
 }
 
 void APeakEffects::Tick(float DeltaSeconds)
@@ -430,15 +651,88 @@ void APeakEffects::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	AnimateFires();
 	AnimateHoles();
+	AnimateStrips();
+	AnimateGlints(DeltaSeconds);
+	AnimatePuffs(DeltaSeconds);
+	AnimateBits(DeltaSeconds);
+}
+
+void APeakEffects::AnimateGlints(double DeltaSeconds)
+{
+	bool bFlame = false;
+	for (int32 Index = 0; Index < Glints.Num(); ++Index)
+	{
+		FGlint& Now = Glints[Index];
+		if (Now.Brightness <= 0.0f)
+		{
+			continue;
+		}
+		// Shots may come before or after this tick, so the first frame always shows the full flash.
+		const bool bFirst = Now.Age <= 0.0;
+		Now.Age += FMath::Max(DeltaSeconds, 1.0e-4);
+		bFlame |= Now.bMuzzle && (bFirst || Now.Age < PeakEffectLimits::FlameSeconds);
+		if (!bFirst && Now.Age > PeakEffectLimits::GlintSeconds)
+		{
+			Now.Brightness = 0.0f;
+			GlintLights[Index]->SetVisibility(false);
+		}
+		else if (!bFirst)
+		{
+			GlintLights[Index]->SetIntensity(Now.Brightness * static_cast<float>(FMath::Exp(-Now.Age / 0.018)));
+		}
+	}
+	if (bFlameShown && !bFlame)
+	{
+		bFlameShown = false;
+		TArray<FTransform> Nothing;
+		Nothing.Init(PeakEffectLimits::Hidden, MuzzleFire->GetInstanceCount());
+		MuzzleFire->BatchUpdateInstancesTransforms(0, Nothing, true, true, true);
+	}
+}
+
+void APeakEffects::AnimatePuffs(double DeltaSeconds)
+{
+	for (int32 Kind = 0; Kind < PuffMeshes.Num(); ++Kind)
+	{
+		const bool bAny = Puffs[Kind].ContainsByPredicate([](const FPuff& P) { return P.Age < P.Seconds; });
+		if (!bAny && !bPuffsShown[Kind])
+		{
+			continue;
+		}
+		bPuffsShown[Kind] = bAny; // one more pass after the last one hides it
+		TArray<FTransform> Balls;
+		for (FPuff& P : Puffs[Kind])
+		{
+			P.Age += DeltaSeconds;
+			if (P.Age >= P.Seconds)
+			{
+				Balls.Add(PeakEffectLimits::Hidden);
+				continue;
+			}
+			P.Velocity *= FMath::Exp(-(Kind == 0 ? 5.0 : 1.2) * DeltaSeconds);
+			P.Position += P.Velocity * DeltaSeconds;
+			// All share one material, so instead of fading they shrink away at the end.
+			const double Left = 1.0 - P.Age / P.Seconds;
+			const double Radius = (P.Size + P.Growth * P.Age) * FMath::Sqrt(FMath::Min(1.0, 2.5 * Left));
+			Balls.Add(FTransform(FQuat::Identity, P.Position, Kind == 0 ? FVector(Radius / 50.0) : FVector(Radius, Radius, Radius * 2.2) / 50.0));
+		}
+		PuffMeshes[Kind]->BatchUpdateInstancesTransforms(0, Balls, true, true, true);
+	}
+}
+
+void APeakEffects::AnimateBits(double DeltaSeconds)
+{
 	const bool bAnyParticle = Particles.ContainsByPredicate([](const FParticle& P) { return P.Life > 0.0; });
 	if (!bAnyParticle && !bParticlesShown)
 	{
 		return; // most of the time nothing is in the air
 	}
 	bParticlesShown = bAnyParticle; // one more pass after the last one hides it
-	TArray<FTransform> Blood, Dirt;
-	Blood.Init(PeakEffectLimits::Hidden, Particles.Num());
-	Dirt.Init(PeakEffectLimits::Hidden, Particles.Num());
+	TArray<FTransform> Shown[static_cast<int32>(EBit::Count)];
+	for (TArray<FTransform>& List : Shown)
+	{
+		List.Init(PeakEffectLimits::Hidden, Particles.Num());
+	}
 	for (int32 Index = 0; Index < Particles.Num(); ++Index)
 	{
 		FParticle& P = Particles[Index];
@@ -448,21 +742,40 @@ void APeakEffects::Tick(float DeltaSeconds)
 		}
 		P.Life -= DeltaSeconds;
 		P.Velocity.Z -= 980.665 * DeltaSeconds;
-		if (!P.bBlood)
+		if (P.Kind != EBit::Blood)
 		{
 			P.Velocity *= FMath::Exp(-3.0 * DeltaSeconds);
 		}
 		const FVector Next = P.Position + P.Velocity * DeltaSeconds;
 		FHitResult Hit;
-		if (P.bBlood && GetWorld()->LineTraceSingleByChannel(Hit, P.Position, Next, ECC_Visibility))
+		if (P.Kind == EBit::Blood && GetWorld()->LineTraceSingleByChannel(Hit, P.Position, Next, ECC_Visibility))
 		{
 			P.Life = 0.0;
 			Stamp(BloodStains, NextStain, PeakEffectLimits::Stains, Hit.ImpactPoint, Hit.ImpactNormal, P.Size * FMath::FRandRange(2.0, 4.5));
 			continue;
 		}
 		P.Position = Next;
-		(P.bBlood ? Blood : Dirt)[Index] = FTransform(FQuat::Identity, Next, FVector(P.Size / 50.0));
+		FTransform& Place = Shown[static_cast<int32>(P.Kind)][Index];
+		if (P.Kind == EBit::Blood)
+		{
+			Place = FTransform(FQuat::Identity, Next, FVector(P.Size / 50.0));
+		}
+		else if (P.Kind == EBit::Spark)
+		{
+			// Drawn as long as it flies in a sixtieth of a second, as an eye would see it.
+			const double Thin = 0.004 * FMath::Min(1.0, P.Life * 8.0) * P.Size;
+			Place = FTransform(FRotationMatrix::MakeFromX(P.Velocity).ToQuat(), Next, FVector(0.02 + P.Velocity.Size() / 6000.0, Thin, Thin));
+		}
+		else
+		{
+			// Flat, long or blocky, and tumbling. The slot in the array serves as chance.
+			const FVector Shape = P.Kind == EBit::Splinter ? FVector(2.4, 0.35, 0.3) : P.Kind == EBit::Shard ? FVector(1.3, 0.9, 0.1) : FVector(1.0, 0.7, 0.55);
+			const FQuat Tumble = FQuat(FVector::UpVector, Index * 1.7 + P.Life * 9.0) * FQuat(FVector::ForwardVector, Index * 2.3 + P.Life * 13.0);
+			Place = FTransform(Tumble, Next, Shape * P.Size / 100.0);
+		}
 	}
-	BloodDrops->BatchUpdateInstancesTransforms(0, Blood, true, true, true);
-	DustGrains->BatchUpdateInstancesTransforms(0, Dirt, true, true, true);
+	for (int32 Kind = 0; Kind < Bits.Num(); ++Kind)
+	{
+		Bits[Kind]->BatchUpdateInstancesTransforms(0, Shown[Kind], true, true, true);
+	}
 }

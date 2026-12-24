@@ -21,8 +21,11 @@ constexpr double DangerPerSecond = 2.8;       // with the whole body in view 9 m
 constexpr double DangerShareExponent = 0.5;   // half of the body is more than half as dangerous
 constexpr double DangerFades = 0.3;           // seconds in cover until a third is left
 constexpr double DangerMost = 4.0;
-constexpr double SamePlaceCm = 45.0;          // a head that comes out here again was waited for
-constexpr double DangerPerRepeat = 0.25;      // and each time makes the next one quicker
+constexpr double SamePlaceCm = 60.0;          // across. A head that comes out at the same edge again was waited for
+constexpr double SamePlaceSeconds = 20.0;     // and this long nobody forgets it
+constexpr double HiddenLeast = 0.12;          // out of view for less than this is no new look
+constexpr double HiddenFully = 0.3;           // and from here on it is a whole one
+constexpr double DangerPerRepeat = 0.9;       // the first fast peek is cheap, the third at the same place is not
 constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
 constexpr double HearingScale = 1.0;
@@ -85,11 +88,11 @@ constexpr bool IsCalm(CrewMood mood) { return mood == CrewMood::Searching || moo
 
 // Sight
 
-/** How much of a person can be seen, from lines of sight to four points. Leaning round a corner shows the first two at most. */
-inline double ExposedShare(bool head, bool chest, bool hip, bool knees)
-{
-	return (head ? 0.2 : 0.0) + (chest ? 0.35 : 0.0) + (hip ? 0.25 : 0.0) + (knees ? 0.2 : 0.0);
-}
+/**
+ * How noticeable a share of the outline is. A head round a corner is a small part of a body but most of what the eye
+ * looks for, so little counts for more than its size.
+ */
+inline double Noticeable(double outlineShare) { return std::sqrt(Clamp(outlineShare, 0.0, 1.0)); }
 
 struct Sighting
 {
@@ -121,11 +124,35 @@ inline double NoticeRate(const Sighting& s, CrewMood mood)
 	return std::min(rate, 4.0); // nobody recognises anyone in a single frame
 }
 
+/** How often somebody came out at the same edge. High or low, it is the same edge, but a new height is half a surprise. */
+struct PlaceMemory
+{
+	double Repeats = 0.0;
+
+	/** The enemy comes into view, after so many seconds out of it. */
+	void Appears(const Vec3& watcher, const Vec3& head, double sinceLast)
+	{
+		const Vec3 way = Normalized({head.x - watcher.x, head.y - watcher.y, 0.0}, {1, 0, 0}), moved = head - Anchor;
+		const double along = std::fabs(Dot(moved, way)), across = std::fabs(moved.x * way.y - moved.y * way.x), up = std::fabs(head.z - LastHeight);
+		const bool same = Known && sinceLast < CrewTuning::SamePlaceSeconds && across < CrewTuning::SamePlaceCm && along < 200.0 && std::fabs(moved.z) < 150.0;
+		Repeats = same ? Repeats + (up < 25.0 ? 1.0 : 0.5) * std::min(sinceLast / CrewTuning::HiddenFully, 1.0) : 0.0;
+		Anchor = same ? Anchor : head; // it does not move along with somebody who walks past posts
+		LastHeight = head.z;
+		Known = true;
+	}
+	void Forget() { *this = {}; }
+
+private:
+	Vec3 Anchor;
+	double LastHeight = 0.0;
+	bool Known = false;
+};
+
 /**
  * The rule of peeking. A gun already waits at the corner. How much of the body shows, and for how long, add up to one
  * danger: it decides both when the first shot comes and how well it is aimed. Cover makes it fade quickly.
  */
-inline double DangerRate(double share, double distanceCm, int repeats)
+inline double DangerRate(double share, double distanceCm, double repeats)
 {
 	if (share <= 0.0)
 	{
@@ -133,13 +160,47 @@ inline double DangerRate(double share, double distanceCm, int repeats)
 	}
 	const double distance = Clamp(std::sqrt(900.0 / std::max(distanceCm, 1.0)), 0.5, 1.2);
 	return CrewTuning::DangerPerSecond * std::pow(share, CrewTuning::DangerShareExponent) * distance
-		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 3));
+		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 5.0));
 }
 
 inline double StepDanger(double danger, double rate, double dt)
 {
 	return rate > 0.0 ? std::min(danger + rate * dt, CrewTuning::DangerMost) : danger * std::exp(-dt / CrewTuning::DangerFades);
 }
+
+/** What the light does for the watcher. 0 to 1 each. */
+struct Lighting
+{
+	double Light = 1.0;   // on the person
+	double Flash = 0.0;   // of a shot just fired
+	double Backlit = 0.0; // a fire or the open sky behind them
+};
+
+/** The light a muzzle leaves in the eye. */
+inline double FlashLeft(double sinceShot) { return sinceShot < 0.0 ? 0.0 : 1.0 - Ramp(sinceShot, 0.15, 0.7); }
+
+/**
+ * How well somebody stands out: multiplies how fast they are noticed and the danger of peeking. 1 is an ordinary lit room.
+ * The dark helps at a distance, not face to face, and a shot gives everyone away.
+ */
+inline double Clearness(const Lighting& l, double distanceCm)
+{
+	constexpr double Dark = 0.42, Bright = 1.08, Outline = 1.0, Flash = 1.25;
+	const double lit = Lerp(Dark, Bright, Ramp(l.Light, 0.1, 0.8));
+	const double shown = Lerp(std::max(lit, 1.0), lit, Ramp(distanceCm, 200.0, 700.0));
+	const double outlined = std::max(shown, Lerp(shown, Outline, l.Backlit));
+	return std::max(outlined, Lerp(outlined, Flash, l.Flash));
+}
+
+/** The dark hides somebody who comes out for the first time. At an edge that is already watched, anything that moves is him. */
+inline double WatchedClearness(double clearness, double repeats)
+{
+	constexpr double Known = 1.0, AfterRepeats = 3.0;
+	return Lerp(clearness, std::max(clearness, Known), Ramp(repeats, 0.0, AfterRepeats));
+}
+
+/** How much worse the aim is at somebody who hardly shows. */
+inline double DarkAim(double clearness) { return Lerp(1.7, 1.0, Ramp(clearness, 0.42, 1.0)); }
 
 /** The danger at which this person fires, a little different every time. */
 inline double DangerNeeded(double roll) { return Lerp(0.85, 1.2, roll); }

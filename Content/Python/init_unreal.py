@@ -95,9 +95,41 @@ def place_for_code(material, x, y, position):
     return times(material, x + 600, y, back, const_b=period)
 
 
-FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
-FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
-FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
+own_space = True  # main() turns it off for a second try when a material fails with it
+
+
+def place_in(material, x, y, position, space):
+    """The world position as seen from the thing it belongs to, as a plain float3."""
+    own = node(material, unreal.MaterialExpressionTransformPosition, x, y,
+                   transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+                   transform_type=getattr(unreal.MaterialPositionTransformSource, f"TRANSFORMPOSSOURCE_{space}"))
+    LIB.connect_material_expressions(position, "", own, "")
+    return own
+
+
+def box_inputs(material, x, y, position):
+    """Where in its box a point lies, from -50 to 50 along each axis, and those axes in the world, as long as the box is
+    scaled. All zero when the engine cannot say, and the patterns then do without edges."""
+    if not own_space:
+        nothing = node(material, unreal.MaterialExpressionConstant3Vector, x, y, constant=unreal.LinearColor(0.0, 0.0, 0.0, 0.0))
+        return {"Inside": nothing, "AxisX": nothing, "AxisY": nothing, "AxisZ": nothing}
+    pins = {"Inside": place_in(material, x + 200, y, position, "INSTANCE")}
+    for index, name in enumerate(("AxisX", "AxisY", "AxisZ")):
+        axis = [0.0, 0.0, 0.0, 0.0]
+        axis[index] = 1.0
+        turned = node(material, unreal.MaterialExpressionTransform, x + 200, y + 90 * (index + 1),
+                      transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE,
+                      transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+        LIB.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, x, y + 90 * (index + 1),
+                                              constant=unreal.LinearColor(*axis)), "", turned, "")
+        pins[name] = turned
+    return pins
+
+
+if unreal.is_editor():  # the running game has no such type
+    FLOAT1 = unreal.CustomMaterialOutputType.CMOT_FLOAT1
+    FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
 
 
 def build_surface(material):
@@ -114,12 +146,29 @@ def build_surface(material):
 
     tint = blend(material, -1000, -100, (0.55, 0.51, 0.46, 0.0), (1.17, 1.16, 1.15, 0.0), grime)
     base = times(material, -600, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), times(material, -800, -60, tint, grain))
-    LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
+
+    # Puddles in the dirtiest places of whatever lies level: dark, smooth, and full of the fires' light.
+    low = node(material, unreal.MaterialExpressionAdd, -1000, 60, const_b=5.0)
+    LIB.connect_material_expressions(times(material, -1150, 60, grime, const_b=-12.0), "", low, "A")
+    pool = node(material, unreal.MaterialExpressionSaturate, -900, 60)
+    LIB.connect_material_expressions(low, "", pool, "")
+    upward = mask(material, -1150, 140, node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 140), b=True)
+    steep = node(material, unreal.MaterialExpressionAdd, -900, 140, const_b=-11.0)
+    LIB.connect_material_expressions(times(material, -1000, 140, upward, const_b=12.0), "", steep, "A")
+    flat = node(material, unreal.MaterialExpressionSaturate, -800, 140)
+    LIB.connect_material_expressions(steep, "", flat, "")
+    wet = times(material, -650, 60, times(material, -720, 60, pool, flat), scalar(material, -800, 0, "Wet", 0.0))
+    darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.5)
+    LIB.connect_material_expressions(wet, "", darker, "Alpha")
+    LIB.connect_material_property(times(material, -350, -160, base, darker), "", PROP.MP_BASE_COLOR)
 
     # Dirty places shine a little more, as if still damp.
     damp = node(material, unreal.MaterialExpressionLinearInterpolate, -1000, 260, const_a=0.78, const_b=1.08)
     LIB.connect_material_expressions(grime, "", damp, "Alpha")
-    rough = times(material, -600, 260, scalar(material, -900, 380, "Roughness", 0.85), times(material, -800, 200, damp, grain))
+    dry = times(material, -600, 260, scalar(material, -900, 380, "Roughness", 0.85), times(material, -800, 200, damp, grain))
+    rough = node(material, unreal.MaterialExpressionLinearInterpolate, -400, 260, const_b=0.1)
+    LIB.connect_material_expressions(dry, "", rough, "A")
+    LIB.connect_material_expressions(wet, "", rough, "Alpha")
     LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
     LIB.connect_material_property(scalar(material, -600, 420, "Metallic", 0.0), "", PROP.MP_METALLIC)
 
@@ -139,24 +188,60 @@ def build_surface(material):
     LIB.connect_material_expressions(directions[1], "", bend, "B")
     normal = node(material, unreal.MaterialExpressionAdd, -400, 640)
     LIB.connect_material_expressions(node(material, unreal.MaterialExpressionVertexNormalWS, -600, 560), "", normal, "A")
-    LIB.connect_material_expressions(times(material, -600, 700, bend, scalar(material, -800, 860, "Unevenness", 0.12)), "", normal, "B")
+    smooth = node(material, unreal.MaterialExpressionLinearInterpolate, -700, 800, const_a=1.0, const_b=0.12)
+    LIB.connect_material_expressions(wet, "", smooth, "Alpha")
+    LIB.connect_material_expressions(times(material, -600, 700, bend, times(material, -650, 860, smooth,
+                                           scalar(material, -800, 860, "Unevenness", 0.12))), "", normal, "B")
     unit = node(material, unreal.MaterialExpressionNormalize, -250, 640)
     LIB.connect_material_expressions(normal, "", unit, "")
     material.set_editor_property("tangent_space_normal", False)
     LIB.connect_material_property(unit, "", PROP.MP_NORMAL)
 
 
-# Each pattern gives the brightness of the paint, the roughness, and how much dust lies there. Facing is the normal,
-# Pixel the width of a pixel in centimetres: detail finer than that fades out, or it would flicker.
+# Each pattern gives the brightness of the paint, the roughness, how much dust lies there and how wet it is. Facing is
+# the normal, Pixel the width of a pixel in centimetres: detail finer than that fades out, or it would flicker.
+# Everything in the city is a box, so the shader knows how far the nearest edge and the foot of a wall are.
 PATTERN_START = """
 bool level = abs(Facing.z) > 0.6;
 float2 at = level ? Place.xy : float2(abs(Facing.x) > abs(Facing.y) ? Place.y : Place.x, Place.z);
+float3 scale = float3(length(AxisX), length(AxisY), length(AxisZ));
+bool boxed = Cube > 0.5 && scale.z > 0.0001; // a model has no such edges, and only a box says where they are
+float3 rim3 = boxed ? (50.0 - abs(Inside)) * scale : float3(1000.0, 1000.0, 1000.0);
+float edge = max(min(rim3.x, rim3.y), min(max(rim3.x, rim3.y), rim3.z)); // the smallest is the face itself, the next the edge
+float foot = boxed && !level && scale.z > 1.5 ? (50.0 + Inside.z) * scale.z : 1000.0;
+if (boxed && AxisZ.z < 0.998 * scale.z)
+{
+    // In a leaning tower the pattern leans along.
+    float3 own = Inside * scale;
+    at = level ? own.xy : float2(rim3.x < rim3.y ? own.y : own.x, own.z);
+}
+// Two waves that push each other about never repeat visibly, and cost far less than a noise.
+float ragged = 0.5 + 0.3 * sin(dot(Place, float3(0.17, 0.21, 0.13)) + 4.0 * sin(dot(Place, float3(0.071, -0.053, 0.093))))
+    + 0.2 * sin(dot(Place, float3(-0.81, 0.67, 0.73)) + 3.0 * sin(dot(Place, float3(0.23, 0.31, -0.19))));
 float shade = 1.0;
 float rough = 1.0;
+float wear = 0.0; // how far from an edge it is chipped or rubbed, cm
+float bare = 1.0; // brightness of what shows there
+float bareRough = 1.0;
+float soak = 0.0; // whether water stays on it
+float settle = 1.0; // how much of the dust shows
 """
 PATTERN_END = """
-float dust = Facing.z > 0.7 ? saturate(Grime * 1.7 - 0.5) * 0.6 : 0.0;
-return float3(shade, rough + dust * 0.2, dust);
+float up = saturate((Facing.z - 0.9) * 12.0);
+// Most of an edge is only rubbed. A few places are really chipped.
+float bite = wear * (0.12 + 1.3 * smoothstep(0.74, 1.0, ragged) * (1.0 - smoothstep(0.45, 0.58, Grime)));
+float chip = saturate((bite - edge) / max(0.2, Pixel) + 0.5) * saturate(wear / max(Pixel, 0.01));
+chip = wear > 0.0 ? chip : 0.0;
+shade = lerp(shade, bare, chip);
+rough = lerp(rough, bareRough, chip);
+// Shoes, mops and rising damp darken the foot of a wall.
+float low = exp(-max(foot, 0.0) / 20.0) * saturate(1.25 - Grime);
+shade *= 1.0 - 0.5 * low;
+float damp = Wet * soak * up * (1.0 - smoothstep(0.37, 0.47, Grime));
+float wet = Wet * soak * up * (1.0 - smoothstep(0.36, 0.39, Grime));
+shade *= 1.0 - 0.32 * damp - 0.18 * wet;
+float dust = Facing.z > 0.7 ? saturate(Grime * 1.7 - 0.5) * 0.6 * settle : 0.0;
+return float4(shade, lerp(rough + dust * 0.2, 0.1, wet), dust * (1.0 - damp), wet);
 """
 
 # Cast in panels: seams, the holes of the formwork ties, and no two panels quite the same grey.
@@ -170,24 +255,38 @@ float seam = saturate(1.6 - min(rim.x, rim.y) / max(1.0, Pixel)) * saturate(1.5 
 float tie = level ? 0.0 : saturate(2.6 - length(float2(abs(inside.x - 120.0) - 70.0, inside.y - 60.0))) * saturate(2.0 - Pixel);
 shade = lerp(0.88, 1.08, tone) * (1.0 - 0.4 * seam) * (1.0 - 0.6 * tie);
 rough = lerp(0.92, 1.05, tone);
+wear = 2.4;
+bare = 1.22;
+soak = 1.0;
 """
 
 # Rolled paint: nearly even, a little darker towards the floor where hands and shoes reach it.
 PLASTER = """
 float roll = sin(at.x * 0.31 + 2.0 * sin(at.y * 0.013)) * saturate(1.5 - Pixel * 0.2);
-shade = 1.0 + 0.018 * roll;
+shade = 1.0 + 0.007 * roll;
+wear = 1.1;
+bare = 0.62; // the board under the paint
 """
 
 # Boards with their own tone, and rings that wander along them.
 WOOD = """
 float2 board = level ? at : at.yx;
 float row = floor(board.y / 14.0);
-float tone = frac(sin(row * 12.9898 + 4.1) * 43758.5453);
-float across = board.y + 2.2 * sin(board.x * 0.021 + tone * 6.3) + 0.7 * sin(board.x * 0.09 + tone * 17.0);
-float ring = sin(across * 2.1 + 1.6 * sin(across * 0.63 + tone * 9.0)) * saturate(1.6 - Pixel);
+// On a floor every row is laid from boards of 2.2 m, and no two rows end at the same place.
+bool laid = level && boxed && min(scale.x, scale.y) > 1.5;
+float reach = laid ? board.x / 220.0 + frac(sin(row * 78.233) * 9341.7) : 0.0;
+float tone = frac(sin(row * 12.9898 + 4.1 + floor(reach) * 7.7) * 43758.5453);
+float across = board.y + 1.6 * sin(board.x * 0.012 + tone * 6.3) + 0.22 * sin(board.x * 0.047 + tone * 17.0);
+// Rings of half a centimetre to two, strong and weak by turns, and fibres finer than a millimetre between them.
+float ring = sin(across * 4.7 + 2.4 * sin(across * 0.83 + tone * 9.0)) * (0.55 + 0.45 * sin(across * 0.57 + tone * 31.0)) * saturate(1.3 - Pixel * 2.0);
+float fibre = sin(board.y * 31.0 + 3.0 * sin(board.x * 0.31 + board.y * 1.7)) * saturate(1.0 - Pixel * 9.0);
 float gap = saturate(1.4 - (board.y - row * 14.0) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
-shade = lerp(0.82, 1.14, tone) * (1.0 + 0.13 * ring) * (1.0 - 0.45 * gap);
+gap = laid ? max(gap, saturate(1.4 - frac(reach) * 220.0 / max(0.3, Pixel)) * saturate(0.6 / max(Pixel, 0.01))) : gap;
+shade = lerp(0.82, 1.14, tone) * (1.0 + 0.1 * ring + 0.05 * fibre) * (1.0 - 0.45 * gap);
 rough = 1.0 + 0.12 * ring;
+wear = 0.7;
+bare = 1.7;
+bareRough = 1.15;
 """
 
 # Brushed in one direction, with worn patches that shine.
@@ -197,13 +296,40 @@ float brush = (frac(sin(strip * 12.9898) * 43758.5453) - 0.5) * saturate(1.0 - P
 float worn = saturate(Grime * 2.0 - 0.9);
 shade = 1.0 + 0.16 * brush + 0.35 * worn;
 rough = 1.0 + 0.3 * brush - 0.3 * worn;
+wear = 0.6;
+bare = 2.4;
+bareRough = 0.65;
 """
 
 # A plain weave. It is gone two metres away, and the pile then only looks uneven.
 FABRIC = """
 float weave = sin(at.x * 9.0) * sin(at.y * 9.0) * saturate(1.0 - Pixel * 3.0);
-float fold = sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel * 0.1);
-shade = 1.0 + 0.28 * weave + 0.07 * fold;
+// A carpet lies flat: no folds, but tufts of half a centimetre that do not all take the light alike. Pale dust on dark pile
+// would read as fog, so hardly any of it shows.
+float2 tuft = floor(at / 0.6);
+float2 clump = floor(at / 2.6);
+float pile = (frac(sin(dot(tuft, float2(12.9898, 78.233))) * 43758.5453) - 0.5) * saturate(1.7 - Pixel * 2.0)
+    + 0.3 * (frac(sin(dot(clump, float2(39.346, 11.135))) * 24634.6345) - 0.5) * saturate(1.4 - Pixel * 0.55);
+float fold = level ? 0.0 : sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel * 0.1);
+shade = 1.0 + 0.28 * weave + 0.07 * fold + (level ? 0.26 * pile : 0.0);
+settle = 0.1;
+"""
+
+# Glazed tiles in grey grout: 30 cm in kitchens and halls, and clouded slabs of stone on the ground floor.
+TILES = """
+bool stone = level && Place.z < 200.0;
+float size = stone ? 80.0 : 30.0;
+float2 cell = floor(at / size);
+float2 inside = at - cell * size;
+float tone = frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+float2 rim = min(inside, size - inside);
+float grout = saturate((0.2 - min(rim.x, rim.y)) / max(0.15, Pixel) + 0.5) * saturate(0.8 / max(Pixel, 0.01));
+float2 turned = (tone < 0.5 ? at : at.yx) + tone * 700.0; // no slab goes on where the next one ends
+float cloud = sin(dot(turned, float2(0.047, 0.029)) + 1.7 * sin(dot(turned, float2(-0.036, 0.061)))) + 0.5 * sin(dot(turned, float2(0.13, -0.11)) + 2.0 * sin(turned.x * 0.09));
+cloud *= stone ? 0.035 : 0.01;
+shade = lerp(0.95, 1.04, tone) * (1.0 + cloud);
+shade = lerp(shade, 0.42, grout);
+rough = lerp(lerp(0.85, 1.15, tone) + 0.35 * saturate(Grime * 1.6 - 0.4), 2.5, grout); // dull where people walk
 """
 
 
@@ -216,8 +342,10 @@ def build_patterned(material, pattern, low, high, unevenness):
     stretch = node(material, unreal.MaterialExpressionConstant3Vector, -1900, -60, constant=unreal.LinearColor(1.0, 1.0, 0.4, 0.0))
     grime = noise(material, -1400, -60, times(material, -1650, -60, position, stretch), footprint,
                   scale=0.006, levels=3, output_min=0.0, output_max=1.0)
-    look = custom(material, -1000, 200, PATTERN_START + pattern + PATTERN_END, FLOAT3,
-                  Place=place_for_code(material, -1900, 260, position), Facing=facing, Pixel=footprint, Grime=grime)
+    look = custom(material, -1000, 200, PATTERN_START + pattern + PATTERN_END, FLOAT4,
+                  Place=place_for_code(material, -1900, 260, position), Facing=facing, Pixel=footprint, Grime=grime,
+                  Wet=scalar(material, -1200, 340, "Wet", 0.0),
+                  Cube=scalar(material, -1200, 400, "Cube", 1.0), **box_inputs(material, -1900, 900, position))
 
     tint = times(material, -700, -100, blend(material, -1000, -100, low, high, grime), mask(material, -850, 140, look, r=True))
     clean = times(material, -550, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), tint)
@@ -236,6 +364,10 @@ def build_patterned(material, pattern, low, high, unevenness):
     tilt = noise(material, -1400, 640, position, footprint, scale=0.035, levels=1, output_min=-1.0, output_max=1.0)
     axis = node(material, unreal.MaterialExpressionConstant3Vector, -1200, 760, constant=unreal.LinearColor(0.75, 0.6, -0.35, 0.0))
     bend = times(material, -800, 640, times(material, -1000, 640, tilt, axis), scalar(material, -1000, 800, "Unevenness", unevenness))
+    # Standing water is level, whatever lies under it.
+    calm = node(material, unreal.MaterialExpressionLinearInterpolate, -800, 780, const_a=1.0, const_b=0.12)
+    LIB.connect_material_expressions(mask(material, -950, 880, look, a=True), "", calm, "Alpha")
+    bend = times(material, -700, 700, bend, calm)
     normal = node(material, unreal.MaterialExpressionAdd, -600, 640)
     LIB.connect_material_expressions(facing, "", normal, "A")
     LIB.connect_material_expressions(bend, "", normal, "B")
@@ -262,14 +394,55 @@ def build_metal(material):
 
 
 def build_fabric(material):
-    build_patterned(material, FABRIC, (0.8, 0.8, 0.82, 0.0), (1.1, 1.08, 1.06, 0.0), 0.16)
+    build_patterned(material, FABRIC, (0.88, 0.88, 0.89, 0.0), (1.06, 1.05, 1.04, 0.0), 0.05)
+
+
+def build_tiles(material):
+    build_patterned(material, TILES, (0.8, 0.78, 0.74, 0.0), (1.06, 1.05, 1.04, 0.0), 0.02)
 
 
 def build_body(material):
-    """People and guns. They move, so a pattern fixed in the world would slide over them."""
-    LIB.connect_material_property(colour(material, -400, -100, (0.4, 0.4, 0.4, 1.0)), "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(scalar(material, -400, 120, "Roughness", 0.75), "", PROP.MP_ROUGHNESS)
-    LIB.connect_material_property(scalar(material, -400, 220, "Metallic", 0.0), "", PROP.MP_METALLIC)
+    """People and guns. Everything is measured from the thing itself, or the pattern would slide over it as it moves.
+    Which kind of surface it is follows from the roughness and the metal it is given, so one material does for all."""
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1700, 200)
+    footprint = times(material, -1500, 420, node(material, unreal.MaterialExpressionPixelDepth, -1700, 420), const_b=0.002)
+    here = place_in(material, -1500, 200, position, "LOCAL") if own_space else place_for_code(material, -1500, 200, position)
+    spot = noise(material, -1200, 200, here, footprint, scale=0.16, levels=2, output_min=0.0, output_max=1.0)
+    inputs = {
+        "Color": colour(material, -1200, -300, (0.4, 0.4, 0.4, 1.0)),
+        "Roughness": scalar(material, -1200, -100, "Roughness", 0.75),
+        "Metallic": scalar(material, -1200, 0, "Metallic", 0.0),
+        "Spot": spot,
+    }
+    kinds = """
+float cloth = saturate((Roughness - 0.74) * 12.0) * (1.0 - Metallic);
+float skin = step(0.5, Roughness) * step(Roughness, 0.66) * step(0.25, Color.r) * step(Color.b * 1.7, Color.r) * (1.0 - Metallic);
+"""
+    paint = custom(material, -700, -200, kinds + """
+float side = 1.0 - saturate(dot(Facing, Eye));
+float weave = sin(Here.x * 23.0 + Here.y * 23.0) * sin(Here.z * 27.0) * saturate(1.0 - Pixel * 5.0);
+float3 tone = Color * lerp(0.86, 1.14, Spot);
+// Blood shows through where skin is thin and where light grazes it.
+tone *= lerp(float3(1.0, 1.0, 1.0), float3(1.12, 0.9, 0.86), skin * saturate(side * side * 0.8 + (Spot - 0.5)));
+// Loose fibres catch the light along the outline.
+return tone * (1.0 + cloth * (0.22 * weave + 0.9 * side * side * side));
+""", FLOAT3, **inputs, Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 340),
+                   Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 420), Here=here, Pixel=footprint)
+    LIB.connect_material_property(paint, "", PROP.MP_BASE_COLOR)
+    # People have to be told from the dark behind them at fifteen metres. What little light a night has, their outline catches.
+    rim = custom(material, -700, 420, """
+float side = 1.0 - saturate(dot(Facing, Eye));
+return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night;
+""", FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0),
+                 Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 600), Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 680))
+    LIB.connect_material_property(rim, "", PROP.MP_EMISSIVE_COLOR)
+    # Fingers and sweat leave no surface evenly dull.
+    rough = custom(material, -700, 60, kinds + "return Roughness * lerp(0.84, 1.16, lerp(Spot, 1.0 - Spot, skin));", FLOAT1, **inputs)
+    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
+    # At the usual half, cloth and skin shine like plastic.
+    shine = custom(material, -700, 220, kinds + "return lerp(lerp(0.5, 0.18, cloth), 0.34, skin);", FLOAT1, **inputs)
+    LIB.connect_material_property(shine, "", PROP.MP_SPECULAR)
+    LIB.connect_material_property(inputs["Metallic"], "", PROP.MP_METALLIC)
 
 
 def build_glass(material):
@@ -291,6 +464,64 @@ def build_glass(material):
     LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
 
 
+GUN = """
+// Side: x and z on the gun in cm. Across: y and the finish. Pixel: width of a pixel in cm.
+float3 At = float3(Side.x, Across.x, Side.y);
+int kind = int(Across.y + 0.5);
+float close = saturate(1.6 - Pixel * 9.0);
+float speck = (frac(sin(dot(floor(At * 9.0), float3(12.9898, 78.233, 37.719))) * 43758.5453) - 0.5) * close;
+float worn = 0.5 + 0.25 * (sin(At.x * 0.61 + 2.1 * sin(At.z * 0.9)) + sin(At.x * 0.23 - At.z * 1.3 + At.y));
+float3 tone = float3(0.048, 0.049, 0.054);          // blued or phosphated steel
+float rough = 0.50 - 0.10 * worn + 0.10 * speck;
+float metal = 0.55;
+if (kind == 1)                                      // bare steel, brushed along the gun
+{
+    float brush = (frac(sin(floor(At.z * 14.0) * 12.9898 + floor(At.y * 14.0) * 4.1) * 43758.5453) - 0.5) * close;
+    tone = float3(0.175, 0.175, 0.185) * (1.0 + 0.25 * brush);
+    rough = 0.36 + 0.12 * brush;
+    metal = 0.85;
+}
+else if (kind == 2)                                 // oiled wood with its grain along the gun
+{
+    float across = At.z + 0.35 * sin(At.x * 0.17 + 0.6) + 0.12 * sin(At.x * 0.55 + At.z) + 0.5 * At.y;
+    float ring = sin(across * 5.0 + 1.6 * sin(across * 1.7 + At.x * 0.04));
+    float pore = frac(sin(floor(At.x * 0.9) * 12.9898 + floor(across * 13.0) * 78.233) * 43758.5453) * close;
+    tone = lerp(float3(0.105, 0.036, 0.013), float3(0.165, 0.060, 0.021), 0.5 + 0.5 * ring) * (1.0 - 0.3 * pore * pore);
+    rough = 0.44 - 0.06 * ring + 0.10 * pore;
+    metal = 0.0;
+}
+else if (kind == 3)                                 // moulded polymer, finely stippled
+{
+    tone = float3(0.026, 0.026, 0.025) * (1.0 + 0.5 * speck);
+    rough = 0.74 + 0.16 * speck;
+    metal = 0.0;
+}
+else if (kind == 4) { tone = float3(0.75, 0.75, 0.68); rough = 0.6; metal = 0.0; }    // sight paint
+else if (kind == 5) { tone = float3(0.62, 0.40, 0.14); rough = 0.30; metal = 1.0; }   // brass
+else if (kind == 6) { tone = float3(0.33, 0.018, 0.013); rough = 0.42; metal = 0.0; } // shotgun hull
+else if (kind == 7) { tone = float3(0.004, 0.004, 0.004); rough = 1.0; metal = 0.0; } // inside
+float glow = kind == 4 ? 0.6 : 0.0;
+float3 shine = float3(saturate(rough), metal, glow);
+return tone;
+"""
+
+
+def build_gun(material):
+    """The guns of Core/WeaponModels.h in one draw call a part: the mesh carries the place on the gun and the finish."""
+    side = node(material, unreal.MaterialExpressionTextureCoordinate, -1400, 0, coordinate_index=0)
+    across = node(material, unreal.MaterialExpressionTextureCoordinate, -1400, 160, coordinate_index=1)
+    footprint = times(material, -1400, 320, node(material, unreal.MaterialExpressionPixelDepth, -1600, 320), const_b=0.002)
+
+    def look(y, last):
+        return custom(material, -900, y, GUN.replace("return tone;", last), FLOAT3,
+                      Side=side, Across=across, Pixel=footprint)
+    base, shine = look(-100, "return tone;"), look(250, "return shine;")
+    LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(mask(material, -500, 200, shine, r=True), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(mask(material, -500, 300, shine, g=True), "", PROP.MP_METALLIC)
+    LIB.connect_material_property(times(material, -300, 400, base, mask(material, -500, 400, shine, b=True)), "", PROP.MP_EMISSIVE_COLOR)
+
+
 def build_blood(material):
     LIB.connect_material_property(colour(material, -400, -100, (0.11, 0.003, 0.002, 1.0)), "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(scalar(material, -400, 120, "Roughness", 0.18), "", PROP.MP_ROUGHNESS)
@@ -301,7 +532,7 @@ def build_glow(material):
     LIB.connect_material_property(colour(material, -400, -100, (40.0, 18.0, 5.0, 1.0)), "", PROP.MP_EMISSIVE_COLOR)
 
 
-def build_blob(material, blend_mode, target, opacity):
+def build_blob(material, blend_mode, target, opacity, soft_against_walls=False):
     """Soft-edged and unlit: spheres that fade towards their outline read as flames and smoke."""
     material.set_editor_property("blend_mode", blend_mode)
     material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
@@ -313,6 +544,9 @@ def build_blob(material, blend_mode, target, opacity):
     fade = node(material, unreal.MaterialExpressionMultiply, -300, 100)
     LIB.connect_material_expressions(soft, "", fade, "A")
     LIB.connect_material_expressions(scalar(material, -520, 260, "Opacity", opacity), "", fade, "B")
+    if soft_against_walls:
+        behind = node(material, unreal.MaterialExpressionDepthFade, -300, 260, opacity_default=1.0, fade_distance_default=14.0)
+        fade = times(material, -150, 100, fade, behind)
     LIB.connect_material_property(fade, "", PROP.MP_OPACITY)
     LIB.connect_material_property(colour(material, -400, -100, target), "", PROP.MP_EMISSIVE_COLOR)
 
@@ -322,7 +556,7 @@ def build_fire(material):
 
 
 def build_smoke(material):
-    build_blob(material, unreal.BlendMode.BLEND_TRANSLUCENT, (0.02, 0.022, 0.022, 1.0), 0.55)
+    build_blob(material, unreal.BlendMode.BLEND_TRANSLUCENT, (0.02, 0.022, 0.022, 1.0), 0.55, soft_against_walls=True)
 
 
 def unlit(material, blend_mode=None):
@@ -333,11 +567,24 @@ def unlit(material, blend_mode=None):
 
 
 def build_lit_pane(material):
-    """Lamps and lit windows. No two are equally bright, and upright panes have a blind, a curtain or a frame."""
+    """Lamps, lit windows and screens. No two are equally bright. Windows have a blind, a curtain or a frame, screens a dim
+    picture: a white one would be the brightest thing in a dark room."""
     unlit(material)
     code = """
 float share = floor(Share * 64.0) / 64.0;
 float light = lerp(0.6, 1.25, share);
+float3 size = 100.0 * float3(length(AxisX), length(AxisY), length(AxisZ));
+float wide = max(size.x, size.y);
+if (abs(Facing.z) < 0.6 && min(size.x, size.y) < 1.7 && size.z > 18.0 && size.z < 62.0 && wide > 28.0 && wide < 130.0)
+{
+    float2 at = saturate(Card);
+    float row = floor(at.y * 22.0);
+    float text = step(frac(at.y * 22.0), 0.45) * step(0.24, at.x) * step(at.x, 0.3 + 0.62 * frac(sin(row * 12.9898 + share * 9.0) * 43758.5453)) * step(0.14, at.y);
+    float3 shown = float3(0.10, 0.13, 0.17) + 0.16 * text;
+    shown = at.x < 0.2 ? float3(0.05, 0.07, 0.10) : shown;
+    shown = at.y < 0.09 ? float3(0.06, 0.12, 0.2) : shown;
+    return shown * lerp(0.8, 1.2, share);
+}
 if (abs(Facing.z) < 0.5)
 {
     float bar = share > 0.5 ? smoothstep(0.03, 0.05, abs(Card.x - 0.5)) : 1.0;
@@ -350,7 +597,8 @@ return Color * light;
                   Color=colour(material, -800, -200, (1.5, 1.35, 1.05, 1.0)),
                   Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
                   Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -800, 120),
-                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 240))
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 240),
+                  **box_inputs(material, -1200, 400, node(material, unreal.MaterialExpressionWorldPosition, -1400, 400)))
     LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
@@ -488,19 +736,21 @@ def clear(material):
 
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
-    ("M_Surface", 2, build_surface),
-    ("M_Body", 1, build_body),
-    ("M_Concrete", 1, build_concrete),
-    ("M_Plaster", 1, build_plaster),
-    ("M_Wood", 1, build_wood),
-    ("M_Metal", 1, build_metal),
-    ("M_Fabric", 1, build_fabric),
+    ("M_Surface", 4, build_surface),
+    ("M_Body", 4, build_body),
+    ("M_Gun", 1, build_gun),
+    ("M_Concrete", 3, build_concrete),
+    ("M_Plaster", 3, build_plaster),
+    ("M_Wood", 5, build_wood),
+    ("M_Metal", 3, build_metal),
+    ("M_Fabric", 4, build_fabric),
+    ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
-    ("M_Smoke", 1, build_smoke),
-    ("M_LitPane", 1, build_lit_pane),
+    ("M_Smoke", 2, build_smoke),
+    ("M_LitPane", 2, build_lit_pane),
     ("M_City", 1, build_city),
     ("M_Column", 1, build_column),
     ("M_Horizon", 1, build_horizon),
@@ -508,7 +758,23 @@ MATERIALS = (
 )
 
 
+def make(material, path, version, build):
+    material.set_editor_property("used_with_instanced_static_meshes", True)
+    try:
+        material.set_editor_property("used_with_static_mesh", True)
+    except Exception:  # older engines have no such switch and need none
+        pass
+    build(material)
+    errors = LIB.recompile_material(material)
+    if errors:
+        raise RuntimeError("; ".join(str(error) for error in errors))
+    unreal.EditorAssetLibrary.set_metadata_tag(material, VERSION_TAG, str(version))
+    unreal.EditorAssetLibrary.save_asset(path)
+    unreal.log(f"Peak: created {path}, version {version}")
+
+
 def main():
+    global own_space
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     for name, version, build in MATERIALS:
         path = f"{FOLDER}/{name}"
@@ -520,18 +786,14 @@ def main():
                 clear(material)
             else:
                 material = tools.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
-            material.set_editor_property("used_with_instanced_static_meshes", True)
+            own_space = True
             try:
-                material.set_editor_property("used_with_static_mesh", True)
-            except Exception:  # older engines have no such switch and need none
-                pass
-            build(material)
-            errors = LIB.recompile_material(material)
-            if errors:
-                raise RuntimeError("; ".join(str(error) for error in errors))
-            unreal.EditorAssetLibrary.set_metadata_tag(material, VERSION_TAG, str(version))
-            unreal.EditorAssetLibrary.save_asset(path)
-            unreal.log(f"Peak: created {path}, version {version}")
+                make(material, path, version, build)
+            except Exception as error:
+                unreal.log_warning(f"Peak: {path} is made without worn edges: {error}")
+                own_space = False
+                clear(material)
+                make(material, path, version, build)
         except Exception as error:  # the game still runs on its fallback material
             unreal.EditorAssetLibrary.delete_asset(path)
             unreal.log_warning(f"Peak: could not create {path}: {error}")

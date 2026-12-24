@@ -7,6 +7,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "PeakProps.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -18,8 +19,10 @@ namespace PeakCityMeshes
 constexpr int32 Kinds = static_cast<int32>(Surface::Count);
 constexpr int32 Moments = static_cast<int32>(Moment::Count);
 static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
-static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds); }
-constexpr float LampBrightness = 80.0f; // candela
+static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds % Moments); }
+/** The second half of the meshes holds the boxes of furniture, cars and rubble: solid, but drawn by APeakProps. */
+static bool IsDressed(int32 Mesh) { return Mesh >= Kinds * Moments; }
+constexpr float LampBrightness = 30.0f; // as bright on the floor as 80 candela
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 }
 
@@ -31,17 +34,17 @@ APeakCity::APeakCity()
 	RootComponent->SetMobility(EComponentMobility::Static);
 	static const TCHAR* const Names[] = {
 		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), TEXT("Light"),
-		TEXT("Fabric"), TEXT("White"), TEXT("WarmLight"), TEXT("Ember")};
+		TEXT("Fabric"), TEXT("White"), TEXT("WarmLight"), TEXT("Ember"), TEXT("TileFloor"), TEXT("Carpet"), TEXT("WarmCarpet")};
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(Surface::Count), "one name per surface");
 	CedarRoot = CreateDefaultSubobject<USceneComponent>(TEXT("CedarRoot"));
 	CedarRoot->SetupAttachment(RootComponent);
 	CedarRoot->SetMobility(EComponentMobility::Movable);
 	static const TCHAR* const Prefixes[] = {TEXT(""), TEXT("Before"), TEXT("After")};
 	static_assert(UE_ARRAY_COUNT(Prefixes) == static_cast<int32>(Moment::Count), "one prefix per moment");
-	for (int32 Index = 0; Index < PeakCityMeshes::Kinds * PeakCityMeshes::Moments; ++Index)
+	for (int32 Index = 0; Index < PeakCityMeshes::Kinds * PeakCityMeshes::Moments * 2; ++Index)
 	{
 		const bool bCedar = PeakCityMeshes::MomentOf(Index) == Moment::Before;
-		const FString Name = FString(Prefixes[Index / PeakCityMeshes::Kinds]) + Names[Index % PeakCityMeshes::Kinds];
+		const FString Name = FString(PeakCityMeshes::IsDressed(Index) ? TEXT("Dressed") : TEXT("")) + Prefixes[Index / PeakCityMeshes::Kinds % PeakCityMeshes::Moments] + Names[Index % PeakCityMeshes::Kinds];
 		UInstancedStaticMeshComponent* Mesh = CreateDefaultSubobject<UInstancedStaticMeshComponent>(*Name);
 		Mesh->SetupAttachment(bCedar ? CedarRoot.Get() : RootComponent.Get());
 		// Panes are removed one by one when they break and faulty lamps switch, everything else never changes.
@@ -50,7 +53,8 @@ APeakCity::APeakCity()
 		Mesh->SetMobility(bChanges ? EComponentMobility::Movable : EComponentMobility::Static);
 		Mesh->SetStaticMesh(Cube.Object);
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember);
+		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember
+			&& Kind < Surface::TileFloor && !PeakCityMeshes::IsDressed(Index)); // what lies flat on a floor throws none
 		Surfaces.Add(Mesh);
 	}
 }
@@ -74,17 +78,26 @@ void APeakCity::Build()
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
 		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.7f, 0.69f, 0.66f), 0.4f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.7f, 0.85f, 0.3f), 1.0f, 0.0f},
-		{TEXT("M_Glow"), TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f}};
+		{TEXT("M_Glow"), TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f},
+		{TEXT("M_Tiles"), TEXT("M_Surface"), FLinearColor(0.33f, 0.31f, 0.275f), 0.34f, 0.0f},
+		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.07f, 0.08f, 0.092f), 1.0f, 0.0f},
+		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.135f, 0.1f, 0.07f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	TArray<TArray<FTransform>> Instances;
 	Instances.SetNum(Surfaces.Num());
 	CedarRoot->SetWorldLocation(Peak::ToUnreal(City->Places.CedarPivot));
+	FActorSpawnParameters Params;
+	Params.ObjectFlags |= RF_Transient;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Props = GetWorld()->SpawnActor<APeakProps>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	const bool bModels = Props && Props->Build(*City);
 	for (const Block& B : City->Blocks)
 	{
 		FTransform Transform = Peak::ToUnreal(B.Box);
 		Transform.SetScale3D(Peak::ToUnreal(B.Half) / 50.0); // the engine cube is 100 wide
-		Instances[static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material)].Add(Transform);
+		const int32 Layer = bModels && B.Prop >= 0 ? PeakCityMeshes::Kinds * PeakCityMeshes::Moments : 0;
+		Instances[Layer + static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material)].Add(Transform);
 	}
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
@@ -94,12 +107,20 @@ void APeakCity::Build()
 		{
 			Material->SetScalarParameterValue(TEXT("Roughness"), Look.Roughness);
 			Material->SetScalarParameterValue(TEXT("Metallic"), Look.Metallic);
+			// Rain lies in the street. Indoors people lived a few minutes ago, and their floors are dry.
+			const Surface Kind = PeakCityMeshes::KindOf(Index);
+			Material->SetScalarParameterValue(TEXT("Wet"), Kind == Surface::Asphalt || Kind == Surface::Rubble ? 1.0f : 0.0f);
+			if (Kind >= Surface::TileFloor)
+			{
+				Material->SetScalarParameterValue(TEXT("Dust"), 0.25f); // somebody cleaned here this morning
+			}
 			Surfaces[Index]->SetMaterial(0, Material);
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
 	}
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
+		// What is drawn as a model is lit by its shade alone, as it was when it was a box.
 		if (PeakCityMeshes::KindOf(Index) == Surface::Light)
 		{
 			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.78f, 0.52f), true);
@@ -109,9 +130,6 @@ void APeakCity::Build()
 			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.6f, 0.28f), false);
 		}
 	}
-	FActorSpawnParameters Params;
-	Params.ObjectFlags |= RF_Transient;
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	Horizon = GetWorld()->SpawnActor<APeakSkyline>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	if (Horizon)
 	{
@@ -132,8 +150,13 @@ void APeakCity::Refresh()
 	{
 		const Surface Kind = PeakCityMeshes::KindOf(Index);
 		const bool bLamp = Kind == Surface::Light || Kind == Surface::WarmLight;
-		Surfaces[Index]->SetVisibility(IsPresent(Index) && (bPower || !bLamp));
+		Surfaces[Index]->SetVisibility(IsPresent(Index) && (bPower || !bLamp) && !PeakCityMeshes::IsDressed(Index));
 		Surfaces[Index]->SetCollisionEnabled(IsPresent(Index) ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	}
+	if (Props)
+	{
+		Props->SetAfterBlast(bAfterBlast);
+		Props->SetPower(bPower);
 	}
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
@@ -188,10 +211,20 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		const FVector Down = -Tube.GetRotation().GetUpVector();
 		Lamp->SetWorldLocationAndRotation(Tube.GetLocation() + Down * 8.0, Down.Rotation());
 		Lamp->SetCastShadows(false);
-		Lamp->SetIntensityUnits(ELightUnits::Candelas);
+		// Not by the square of the distance: next to a wall that burns the picture out, and the floor stays dark.
+		Lamp->SetUseInverseSquaredFalloff(false);
+		Lamp->SetLightFalloffExponent(2.0f);
 		Lamp->SetIntensity(PeakCityMeshes::LampBrightness);
 		Lamp->SetLightColor(Color);
-		Lamp->SetAttenuationRadius(430.0f);
+		// A lamp over the street hangs twice as high as one under a ceiling.
+		const auto Under = [&Tube](const Frame& Tower)
+		{
+			const FVector Away = Tube.GetLocation() - Peak::ToUnreal(Tower.Origin);
+			return FMath::Max(FMath::Abs(Away.X), FMath::Abs(Away.Y)) < CityLayout::HalfWidth;
+		};
+		const bool bStreet = Tube.GetLocation().Z > 400.0 && Tube.GetLocation().Z < 700.0 && Tube.GetRotation().GetUpVector().Z > 0.99
+			&& !Under(City->FrameOf(Region::Alder)) && !Under(City->FrameOf(Region::Birch));
+		Lamp->SetAttenuationRadius(bStreet ? 1000.0f : 480.0f);
 		Lamp->SetInnerConeAngle(30.0f);
 		Lamp->SetOuterConeAngle(76.0f);
 		Lamp->SetSpecularScale(0.3f);
@@ -307,6 +340,19 @@ void APeakCity::Shatter(const FHitResult& Hit)
 		UInstancedStaticMeshComponent* Glass = Surfaces[Index];
 		if (Hit.GetComponent() == Glass && Glass->IsValidInstance(Hit.Item))
 		{
+			FTransform Box;
+			if (PeakCityMeshes::IsDressed(Index) && Props && Glass->GetInstanceTransform(Hit.Item, Box, true))
+			{
+				// The numbers of the instances change with every broken pane, their places do not.
+				for (const Block& B : City->Blocks)
+				{
+					if (B.Prop >= 0 && B.Material == Surface::Glass && FVector::DistSquared(Peak::ToUnreal(B.Box.Origin), Box.GetLocation()) < 0.25)
+					{
+						Props->Break(B.Prop);
+						break;
+					}
+				}
+			}
 			Glass->RemoveInstance(Hit.Item);
 			return;
 		}
