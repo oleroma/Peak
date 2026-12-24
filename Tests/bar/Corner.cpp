@@ -15,9 +15,9 @@ struct W{double y;int s;double front=45,back=65;
 static double eyeY(const CornerPeek&p,const PeekInput&in){return LeanPose{in.LeanDeg,in.Posture}.Eye().y;}
 static bool sees(const W&w,const Vec3&eye,const Vec3&p){Vec3 d=p-eye;double n=Length(d);return w(eye,d*(1/n),n)>=n-1e-6;}
 static BodyPose poseOf(const CornerPeek&p,const PeekInput&in,double ads){BodyPose b;b.Lean={in.LeanDeg,in.Posture};double e=b.Lean.Eye().y;b.HandsAside=p.GunSlide(e+13*(1-ads));return b;}
-int calls;
+int calls, odd;
 static HeldGun gunOf(const BodyPose&b){Vec3 e=b.Lean.Eye();double y=e.y+b.HandsAside;return {{e.x+30,y,e.z-8},{e.x+76,y,e.z-8}};}
-static double share(const W&w,const BodyPose&b,const Vec3&eye){calls=0;const HeldGun gun=gunOf(b);return ExposedOutline(BodyZones(b),eye,[&](const Vec3&q){++calls;return sees(w,eye,q);},&gun);}
+static double share(const W&w,const BodyPose&b,const Vec3&eye){calls=0;const HeldGun gun=gunOf(b);return ExposedOutline(BodyZones(b),eye,[&](const Vec3&q){++calls;return sees(w,eye,q);},&gun,6,++odd%2?.25:.75);}
 // independent: grid of rays over capsules
 static double grid(const W&w,const BodyPose&b,const Vec3&eye){auto z=BodyZones(b);int all=0,sh=0;for(double y=-90;y<90;y+=1)for(double h=0;h<190;h+=1){for(auto&c:z){Vec3 A{0,c.A.y,c.A.z},B{0,c.B.y,c.B.z},P{0,y,h},AB=B-A;double t=Dot(AB,AB)>0?Clamp(Dot(P-A,AB)/Dot(AB,AB),0.,1.):0;if(Length(P-(A+AB*t))<c.Radius){++all;double x=c.A.x+(c.B.x-c.A.x)*t;sh+=sees(w,eye,{x,y,h});break;}}}return double(sh)/all;}
 int main(){

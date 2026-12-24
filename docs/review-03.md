@@ -40,3 +40,18 @@ Passes in the rules: the view never moves the aim by itself; speed changes in th
 ## Needed from the PC
 
 Guard at 5, 10 and 20 m in the dark; gun at hip and aimed; the frame of a shot; a corner peek from both sides; a dead guard; a furnished room. Average and 1 % low frame rate in a five-man fight at 1080p on both chips. Milliseconds a frame for sight checks.
+
+## Retest: corner peeking c2c44e4
+
+All 18 test programs pass. `Tests/bar/Repeats.cpp` peeks 20 times at a waiting guard, 400 runs a case, with looks timed as in `PeakBot::Sense`.
+
+| Item | Now |
+|---|---|
+| P1 mixed heights | **Fixed** for 0.3 s out and longer: fifth peek at 19 %, third at 40 %. At 0.2 s and 19 % it takes 8, against 5 at one height |
+| P2 missed peeks | **Fixed**: none of the 0.1 s peeks fell between two looks |
+| P3 answers | **In the rules and the code.** In a fight: open |
+| Cost | 34 to 40 sight lines a look, was about 100. Two looks averaged stay within 3 points of my separate count. Milliseconds: open |
+
+| # | New finding | Measured | Change | Pass when |
+|---|---|---|---|---|
+| P5 | **A fast jiggle is free.** Coming out counts as a repeat only after more than 0.3 s in cover. Whoever hides for 0.25 s never adds up, and `AnswerCorner` waits for 0.4 s hidden as well | 0.2 s out, 0.25 s in: no shot in 20 peeks in all 400 runs, at 12, 19, 28 and 40 % alike. With 0.35 s in cover the same peeks are shot on the third to fifth. Quick rolls are what a gyro does best, so players will find it | Count from 0.12 s hidden, with credit of hidden time / 0.3 up to 1. Keep the first place as the anchor, so that somebody who walks past posts is not counted. Tried: the same peeks are then shot on the third to fifth. The answer must also come after three looks when no pause is long enough | 0.2 s out at 19 % is shot at by the sixth peek for any time in cover |
