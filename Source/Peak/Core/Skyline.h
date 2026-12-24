@@ -6,6 +6,7 @@
 // All timing is a pure function of a seed and the clock, so nothing has to be stored or kept in step.
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -64,6 +65,48 @@ inline double LampLevel(LampFault fault, double seed, double time)
 	default:
 		return 1.0;
 	}
+}
+
+constexpr double LampInnerDeg = 30.0, LampOuterDeg = 76.0; // the cone of every lamp
+
+/** How a lamp of the city is drawn, and what the rules make of it. */
+struct LampLook
+{
+	double Brightness;   // of the spot light in PeakCity.cpp
+	double Reach;        // of its light, cm
+	double Strength;     // for LightField: the same light on a scale where somebody under a ceiling lamp has all of it
+	double Sight;        // for LightField: how far from the lamp the light still matters
+};
+constexpr LampLook CeilingLamp{30.0, 480.0, 1.6, 430.0};
+/** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
+ *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
+constexpr LampLook StreetLamp{10.5, 800.0, 1.25, 700.0};
+constexpr LampLook PavementLamp{6.0, 480.0, 0.7, 430.0}; // over a shop window or in a bus shelter
+constexpr LampLook VehicleLamp{15.0, 480.0, 1.2, 430.0}; // in the bus and the holds, above dark asphalt
+
+/** Everything that hangs level and low, outside the standing towers, is in the street. The third tower leans. */
+inline const LampLook& LookOfLamp(const CityLayout& city, const Vec3& at, const Vec3& up)
+{
+	const auto under = [&at](const Frame& tower)
+	{
+		return std::max(std::fabs(at.x - tower.Origin.x), std::fabs(at.y - tower.Origin.y)) < CityLayout::HalfWidth;
+	};
+	if (at.z > 700.0 || up.z < 0.99 || under(city.FrameOf(Region::Alder)) || under(city.FrameOf(Region::Birch)))
+	{
+		return CeilingLamp;
+	}
+	constexpr double Pavement = 3130.0; // the long ones start here, measured from the middle of the plot
+	return at.z > 400.0 ? StreetLamp : std::fabs(at.y) > Pavement ? PavementLamp : VehicleLamp;
+}
+
+/** What falls on level ground below a lamp and to the side of it, as the engine works it out for the spot lights in PeakCity.cpp. */
+inline double LightOnGround(const LampLook& lamp, double below, double aside)
+{
+	const double squared = below * below + aside * aside, cosine = below / std::sqrt(squared);
+	const double fade = std::max(1.0 - squared / (lamp.Reach * lamp.Reach), 0.0);
+	const double inner = std::cos(LampInnerDeg * Pi / 180.0), outer = std::cos(LampOuterDeg * Pi / 180.0);
+	const double cone = Clamp((cosine - outer) / (inner - outer), 0.0, 1.0);
+	return lamp.Brightness * fade * fade * cone * cone * cosine;
 }
 
 struct FlashState

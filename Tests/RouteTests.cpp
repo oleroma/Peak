@@ -53,8 +53,8 @@ public:
 		return true;
 	}
 
-private:
-	static bool Hits(const Block& b, const Vec3& from, const Vec3& to)
+	/** How far along the line it meets the block, 0 to 1. More than 1 if it misses. */
+	static double Distance(const Block& b, const Vec3& from, const Vec3& to)
 	{
 		const Vec3 a = b.Box.ToLocal(from), d = b.Box.ToLocal(to) - a;
 		const double start[3] = {a.x, a.y, a.z}, step[3] = {d.x, d.y, d.z}, half[3] = {b.Half.x, b.Half.y, b.Half.z};
@@ -65,7 +65,7 @@ private:
 			{
 				if (std::fabs(start[n]) > half[n])
 				{
-					return false;
+					return 2.0;
 				}
 				continue;
 			}
@@ -73,8 +73,11 @@ private:
 			low = std::max(low, std::min(p, q));
 			high = std::min(high, std::max(p, q));
 		}
-		return high > low;
+		return high > low ? low : 2.0;
 	}
+
+private:
+	static bool Hits(const Block& b, const Vec3& from, const Vec3& to) { return Distance(b, from, to) <= 1.0; }
 
 	const CityLayout& City;
 	std::vector<double> Low, High;
@@ -328,6 +331,87 @@ void TestCrew(const CityLayout& city)
 	EXPECT(quiet >= 4);
 }
 
+/**
+ * The guard in the street has to be found at a glance by whoever comes along the way, from 20 m on, with something light behind him.
+ * TestCrew does not ask that: it wants places from which he is hidden. A window counts as a wall here, because behind the
+ * panes of a bus nobody is made out.
+ */
+void TestFoundAtAGlance(const CityLayout& city)
+{
+	const SightLines sight(city);
+	const WayStop& stop = city.Way.back();
+	const CrewPost& post = stop.Crew.front();
+	std::vector<Vec3> steps;
+	const std::vector<int> path = city.FindPath(city.NearestNode(stop.Arrive), city.NearestNode(stop.Leave));
+	for (size_t n = 1; n < path.size(); ++n)
+	{
+		const Vec3 from = At(city, path[n - 1]).Position, way = At(city, path[n]).Position - from;
+		for (double t = 0.0; t < 1.0; t += 50.0 / Length(way))
+		{
+			steps.push_back(from + way * t);
+		}
+	}
+	const auto whole = [&](const Vec3& eye, const Vec3& feet)
+	{
+		const Vec3 side = Normalized(Vec3{eye.y - feet.y, feet.x - eye.x, 0}) * 18.0;
+		return sight.Clear(eye, feet + Eye) && sight.Clear(eye, feet + Chest + side) && sight.Clear(eye, feet + Chest - side) && sight.Clear(eye, feet + Vec3{0, 0, 95});
+	};
+	const auto lightBehind = [&](const Vec3& eye, const Vec3& body)
+	{
+		const Vec3 way = Normalized(body - eye);
+		for (const Fire& fire : city.Fires)
+		{
+			const Vec3 to = fire.Position + Vec3{0, 0, 0.6 * fire.Size} - eye;
+			const double along = Dot(to, way);
+			if (along > Length(body - eye) && along < 4000 && Length(to - way * along) < fire.Size * 1.5)
+			{
+				return true;
+			}
+		}
+		const Block* first = nullptr;
+		double nearest = 4000.0;
+		for (const Block& b : city.Blocks)
+		{
+			if (b.When != Moment::Before && Length(b.Box.Origin - eye) < 4000.0 + Length(b.Half))
+			{
+				const double at = SightLines::Distance(b, eye, eye + way * 4000.0) * 4000.0;
+				if (at < nearest)
+				{
+					nearest = at;
+					first = &b;
+				}
+			}
+		}
+		return first && (first->Material == Surface::White || first->Material == Surface::Light || first->Material == Surface::WarmLight);
+	};
+	const auto look = [&](const char* name, const Vec3& feet, double seenShare, double litShare)
+	{
+		int all = 0, seen = 0, lit = 0;
+		double first = 0.0;
+		for (const Vec3& step : steps)
+		{
+			const double away = Length(step - feet);
+			if (away < 500 || away > 2000)
+			{
+				continue;
+			}
+			++all;
+			if (whole(step + Eye, feet))
+			{
+				++seen;
+				first = std::max(first, away);
+				lit += lightBehind(step + Eye, feet + Chest) ? 1 : 0;
+			}
+		}
+		std::printf("  street guard %s: seen from %d of %d steps, first at %.0f m, light behind him %d times\n", name, seen, all, first / 100, lit);
+		EXPECT(all > 20 && seen >= seenShare * all && first > 1900 && lit >= litShare * all);
+	};
+	look("at his post", post.Feet, 0.85, 0.4);
+	look("on his rounds", post.RoundsTo, 0.85, 0.0);
+	// From where the player starts there is a clear line, but he is far enough away.
+	EXPECT(whole(stop.Arrive + Eye, post.Feet) && Length(stop.Arrive - post.Feet) > 1800);
+}
+
 /** Walks the shortest way and asks at every point where the story thinks the player is. */
 void TestProgress(const CityLayout& city)
 {
@@ -471,6 +555,7 @@ int main()
 	TestTheWholeWay(city);
 	TestNoWayRound(city);
 	TestCrew(city);
+	TestFoundAtAGlance(city);
 	TestProgress(city);
 	TestTally();
 	TestSupplies(city);
