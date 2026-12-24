@@ -6,7 +6,6 @@
 #include "PeakStory.generated.h"
 
 class APeakCharacter;
-class APeakFinale;
 class APeakGameMode;
 class UPointLightComponent;
 class UStaticMeshComponent;
@@ -24,7 +23,7 @@ enum class EPeakAct : uint8
 	End      // black, with the last lines
 };
 
-/** Directs the opening of The Guest List: who stands where, what is said and what the player has to do. */
+/** Directs the way from waking up to the street, and the party before it: what is said, where to go and where to start again. */
 UCLASS()
 class PEAK_API APeakStory : public AActor
 {
@@ -55,16 +54,6 @@ public:
 	double Black() const { return Blackness; }
 	const FString& Subtitle() const { return Line; }
 	const FString& Objective() const { return Goal; }
-	/** What the use button does here, for the player to read. */
-	FString Prompt() const;
-	void Use(APeakCharacter& Player);
-	bool TreatOther(const APeakCharacter& Player);
-
-	/** For the second half, which is told by APeakFinale. */
-	void Tell(const TCHAR* Text, double Seconds) { Say(Text, Seconds); }
-	/** Said at once, because it answers what just happened. An interrupted line goes on afterwards, unless it was nearly over. */
-	void TellNow(const TCHAR* Text, double Seconds);
-	void SetGoal(const TCHAR* Text) { Goal = Text; }
 
 private:
 	struct FLine
@@ -91,13 +80,11 @@ private:
 	APeakCharacter* FindPlayer() const;
 
 	UPROPERTY() TObjectPtr<APeakGameMode> Game;
-	UPROPERTY() TObjectPtr<APeakFinale> Finale;
 	UPROPERTY() TObjectPtr<UPointLightComponent> Flash;
 	UPROPERTY() TObjectPtr<UPointLightComponent> NeighbourLight;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> NeighbourLamp;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Pistol;
-	UPROPERTY() TObjectPtr<UStaticMeshComponent> Note;
-	UPROPERTY() TObjectPtr<APeakCharacter> Mara;
+	UPROPERTY() TObjectPtr<APeakCharacter> Host;
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Guests;
 
 	EPeakAct Now = EPeakAct::Party;
@@ -119,7 +106,7 @@ private:
 	bool bSeenCedar = false;
 	bool bSeenAlder = false;
 
-	TArray<FVector> Trail;   // Mara's blood, from the top floor to Cedar
+	TArray<FVector> Trail;   // somebody's blood, from the top floor to the street
 	int32 TrailLaid = 0;
 	double NextGroan = 20.0;
 };

@@ -22,7 +22,7 @@ constexpr double HuntSeconds = 22.0;        // how long a lost enemy is looked f
 
 enum class CrewMood : uint8_t
 {
-	Searching,  // going from room to room with the guest list
+	Searching,  // going from room to room
 	Suspicious, // something was heard or glimpsed
 	Fighting,
 	Hunting,    // the enemy is real but out of sight

@@ -12,7 +12,7 @@ First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** a
 
 There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens. Without them the game uses a plain engine material.
 
-The game opens with the story, *The Guest List*, at the moment you wake up on the top floor. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon and no story.
+The game starts when you wake up on the top floor. Find the pistol, cross into the fallen tower and get down to the street. Dying puts you back at most five floors. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon.
 
 Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.ScreenPercentage` trades sharpness for speed, `stat fps` shows the frame rate.
 
@@ -29,8 +29,7 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.Screen
 | Move / sprint | left stick / L3 | WASD / Shift |
 | Crouch / jump | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
-| Treat the worst wound, yours or the person's next to you | d-pad up | H |
-| Use | R1 | F |
+| Treat the worst wound | d-pad up | H |
 | Show controls | | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
