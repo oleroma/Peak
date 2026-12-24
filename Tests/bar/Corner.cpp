@@ -12,21 +12,22 @@ struct W{double y;int s;double front=45,back=65;
  double operator()(const Vec3&f,const Vec3&d,double L)const{ // box: s>0: y in(-500,y)
   double e=0,l=L; auto ax=[&](double o,double v,double a,double b){ if(std::fabs(v)<1e-12){ if(o<a||o>b) l=-1; return;} double t0=(a-o)/v,t1=(b-o)/v; e=std::max(e,std::min(t0,t1)); l=std::min(l,std::max(t0,t1));};
   ax(f.x,d.x,front,back); s>0?ax(f.y,d.y,-500,y):ax(f.y,d.y,y,500); ax(f.z,d.z,0,300); return e<=l?e:L;}};
-static double eyeY(const CornerPeek&p,const PeekInput&in){return LeanPose{in.LeanDeg,in.Posture,p.HipsCm()}.Eye().y;}
+static double eyeY(const CornerPeek&p,const PeekInput&in){return LeanPose{in.LeanDeg,in.Posture}.Eye().y;}
 static bool sees(const W&w,const Vec3&eye,const Vec3&p){Vec3 d=p-eye;double n=Length(d);return w(eye,d*(1/n),n)>=n-1e-6;}
-static BodyPose poseOf(const CornerPeek&p,const PeekInput&in,double ads){BodyPose b;b.Lean={in.LeanDeg,in.Posture,p.HipsCm()};double e=b.Lean.Eye().y;b.HandsAside=p.GunSlide(e+13*(1-ads));return b;}
+static BodyPose poseOf(const CornerPeek&p,const PeekInput&in,double ads){BodyPose b;b.Lean={in.LeanDeg,in.Posture};double e=b.Lean.Eye().y;b.HandsAside=p.GunSlide(e+13*(1-ads));return b;}
 int calls;
-static double share(const W&w,const BodyPose&b,const Vec3&eye){calls=0;return ExposedOutline(BodyZones(b),eye,[&](const Vec3&q){++calls;return sees(w,eye,q);});}
+static HeldGun gunOf(const BodyPose&b){Vec3 e=b.Lean.Eye();double y=e.y+b.HandsAside;return {{e.x+30,y,e.z-8},{e.x+76,y,e.z-8}};}
+static double share(const W&w,const BodyPose&b,const Vec3&eye){calls=0;const HeldGun gun=gunOf(b);return ExposedOutline(BodyZones(b),eye,[&](const Vec3&q){++calls;return sees(w,eye,q);},&gun);}
 // independent: grid of rays over capsules
 static double grid(const W&w,const BodyPose&b,const Vec3&eye){auto z=BodyZones(b);int all=0,sh=0;for(double y=-90;y<90;y+=1)for(double h=0;h<190;h+=1){for(auto&c:z){Vec3 A{0,c.A.y,c.A.z},B{0,c.B.y,c.B.z},P{0,y,h},AB=B-A;double t=Dot(AB,AB)>0?Clamp(Dot(P-A,AB)/Dot(AB,AB),0.,1.):0;if(Length(P-(A+AB*t))<c.Radius){++all;double x=c.A.x+(c.B.x-c.A.x)*t;sh+=sees(w,eye,{x,y,h});break;}}}return double(sh)/all;}
 int main(){
  const Vec3 foe{900,0,165};
  puts("== slow roll 20 deg/s at 144 Hz, no aim button: eye cm per degree, share, independent share, blind");
  for(double e:{8.,15.,22.,30.,38.}){W w{e,1};CornerPeek p;PeekInput in;double last=0,ls=0,ms=0,flat=0,fast=0;double lastE=0;printf("edge %.0f\n deg:",e);
-  double prevDeg=0;std::vector<double> ds,ee,gg,bl,hp;
+  double prevDeg=0;std::vector<double> ds,ee,gg,bl;
   for(double t=0;in.LeanDeg<32;t+=1/144.){in.LeanDeg=std::min(32.,t*20);p.Update(in,1/144.,w);
    if(in.LeanDeg>=prevDeg+1||in.LeanDeg>=32){prevDeg+=1;double y=eyeY(p,in);BodyPose b=poseOf(p,in,p.OnSights()?1:0);double s=share(w,b,foe),g=grid(w,b,foe);
-     double de=y-lastE;if(de<.7)++flat;if(de>2.0)++fast;ms=std::max(ms,s-ls);ds.push_back(s);ee.push_back(de);gg.push_back(g);bl.push_back(p.Blind());hp.push_back(p.HipsCm());ls=s;lastE=y;}}
+     double de=y-lastE;if(de<.7)++flat;if(de>2.0)++fast;ms=std::max(ms,s-ls);ds.push_back(s);ee.push_back(de);gg.push_back(g);bl.push_back(p.Blind());ls=s;lastE=y;}}
   puts("");printf(" eye/deg ");for(double v:ee)printf("%5.1f",v);printf("\n share%%  ");for(double v:ds)printf("%5.1f",v*100);printf("\n indep%%  ");for(double v:gg)printf("%5.1f",v*100);printf("\n blind   ");for(double v:bl)printf("%5.1f",v);printf("\n flat degrees (<0.7 cm): %.0f, fast (>2 cm): %.0f, biggest share step %.1f%%\n",flat,fast,ms*100);(void)last;}
  puts("== mirror: left corner, share and eye at 8,16,24,32");
  for(double e:{15.,30.}){for(double d:{8.,16.,24.,32.}){double r[2],b[2];int i=0;for(int s:{1,-1}){W w{e*s,s};CornerPeek p;PeekInput in;in.LeanDeg=d*s;for(int k=0;k<200;++k)p.Update(in,.01,w);r[i]=share(w,poseOf(p,in,p.OnSights()?1:0),foe);b[i++]=p.Blind();}printf(" edge %.0f lean %.0f: right %.1f%% left %.1f%%  blind %.1f %.1f\n",e,d,r[0]*100,r[1]*100,b[0],b[1]);}}
