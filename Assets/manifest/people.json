@@ -47,23 +47,23 @@
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "87589584b98a22455c6d410e6321070dc43c0c2366bb01702183c9de921afdfb",
-    "bytes": 1012604
+    "sha256": "59ae8e2bc2f6bf19e60c40654a134ba340484cfa9b442b0f19085f51e63eb616",
+    "bytes": 1121076
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "b113ee6e8a7ee115df4fadb03e113d6a985c8f45efe6c692a87bbcb3af3c18a8",
-    "bytes": 346309
+    "sha256": "3c0a3d1a9698ecf28ff62b8ff74e77f30667c61a71b6d0a14e3f4b9709d6f5ee",
+    "bytes": 344756
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "92ed71129b037a2e22cfce5510e80254dcd04217e5c9e485e1c560d06155f9e8",
-    "bytes": 1440398
+    "sha256": "57f633b773fe5f34d8c5e1317439eef50c35271eec5d6310a18d364cf9e2238f",
+    "bytes": 1424089
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "e7bc3d439d96f8caacc95813500b7855c8c8615860d9cb3b0aedb220f04efa15",
-    "bytes": 731885
+    "sha256": "1d8d4f2492ec8ce5f5f1e7af9542c8945d41433e5d34bcf6dd9b1df5828d6b34",
+    "bytes": 740983
    },
    {
     "path": "People/Crew/T_CrewVest_Color.jpg",
@@ -82,33 +82,33 @@
    },
    {
     "path": "People/Crew/T_CrewLegs_Color.jpg",
-    "sha256": "bbdfd238e6962ec7345e60d3e1661847e0f0b60cba51523e6e3c1d6c7ac51fb4",
-    "bytes": 247892
+    "sha256": "5da8e094094e3216611b2212268c9973930a73ddef8a9b8461bd3e93b828dd21",
+    "bytes": 251662
    },
    {
     "path": "People/Crew/T_CrewLegs_Normal.jpg",
-    "sha256": "b3eed08d450ad552c499d92e4a9a9fa7519f731425a4ebd0eda7323690c98cdc",
-    "bytes": 2319014
+    "sha256": "59d248a419f7a2bf84bffce266157cf60f61b9d05798e8831d0671b5a3493582",
+    "bytes": 2430588
    },
    {
     "path": "People/Crew/T_CrewLegs_ORM.jpg",
-    "sha256": "023bff5cc89bd6568682dd8a9baff230c369d5114b29d576a541ef547296693a",
-    "bytes": 228353
+    "sha256": "834a08ac1de3ed8c7d2686bbf80ce81edc9d584632fb27bf7f67a9c689fe3579",
+    "bytes": 218185
    },
    {
     "path": "People/Crew/T_CrewGear_Color.jpg",
-    "sha256": "7e35bf3e877c4b3ee6066e45cf5cc817db19717fc0c56c048ae63a1638366b8d",
-    "bytes": 595176
+    "sha256": "f5507badf6e1aff97e1896f06b08c45fe8fb5b86591ce68b4b3a379db7023e52",
+    "bytes": 581230
    },
    {
     "path": "People/Crew/T_CrewGear_Normal.jpg",
-    "sha256": "74cd1c1226c7c119e5383a8e246ff9bd59d5e4163f4ec79bafcd23b44c1f0d51",
-    "bytes": 1621096
+    "sha256": "0382b3ae8bb7de43cda522193b2d8cc34583aa842b56acb9055211ebd00927e9",
+    "bytes": 1761041
    },
    {
     "path": "People/Crew/T_CrewGear_ORM.jpg",
-    "sha256": "0796772d97284c0e8a22d0bc8fb4798edf6b60e50b60bef5fcbdb2c6e279cec9",
-    "bytes": 1361350
+    "sha256": "c181c2fa25f866d04838a150d7a4d73a5da36ea8d64317d0678bfa5e167fad04",
+    "bytes": 1331336
    }
   ],
   "main": "People/Crew/Crew.glb",
@@ -144,13 +144,13 @@
    ]
   },
   "triangles": {
-   "whole": 25827,
-   "shirt": 4067,
+   "whole": 27582,
+   "shirt": 4022,
    "gloves": 2315,
    "balaclava": 1647,
    "vest": 7799,
    "trousers": 3000,
-   "gear": 5799,
+   "gear": 7599,
    "shoes": 1200
   },
   "lods": [

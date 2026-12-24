@@ -429,7 +429,48 @@ def radio(gear, clothes):
     gear.add(*turned([(0, .6), (1.0, .6), (1.1, .4)], centre + [0, -1.6, 8.6], [0, 0, 1], [1, 0, 0], around=16), PLASTIC, "Torso")
 
 
-def dress(face, clothes):
+def scarf(gear):
+    """A shemagh wound around the neck: it closes the gap between mask and collar in loose folds."""
+    count, rings = 96, []
+    angle = np.linspace(0, 2 * np.pi, count, endpoint=False)
+    front = np.cos(angle)
+    for t in np.linspace(0, 1, 44):
+        height = 143.0 + 12.6 * t
+        # Three turns, none of them level, each sagging in front.
+        turn = t * 3.1 + .16 * np.sin(angle + .7) + .07 * np.sin(2 * angle + 2.1)
+        bulge = np.abs(np.sin(np.pi * turn)) ** .55
+        crease = .22 * np.sin(5 * angle + 9 * turn + 1.5 * np.sin(3 * angle)) + .13 * np.sin(11 * angle - 14 * turn)
+        radius = 8.7 + 1.1 * np.sin(np.pi * min(t * 1.25 + .12, 1)) + .95 * bulge + crease * bulge
+        radius = radius * (1 - .16 * max(t - .82, 0) / .18)
+        rings.append(np.stack([-1.4 + front * radius * (1.0 + .10 * (front > 0) * front), np.sin(angle) * radius * .98,
+                               height - 1.7 * front * (1 - .45 * t) + .5 * np.sin(2 * angle + 1)], 1))
+    gear.add(*loft(rings, caps=False), COVER, "Neck")
+
+
+def laces(gear, boots):
+    """Crossed laces, and a padded rim at the top of the boots."""
+    for side, foot, shin in ((1, "LeftFoot", "LeftShin"), (-1, "RightFoot", "RightShin")):
+        middle = np.array([-2.4, side * 10.6])
+        for k, height in enumerate(np.linspace(9.0, 20.5, 7)):
+            for way in (-1, 1):
+                path, out = [], []
+                for u in np.linspace(-1, 1, 9):
+                    a = u * np.radians(34)
+                    o = np.array([np.cos(a), np.sin(a), 0])
+                    start = np.array([*middle, height + way * u * .75])
+                    hit = boots.towards(start + o * 14, -o, start + o * 4.6)
+                    path.append(hit + o * .22)
+                    out.append(o)
+                gear.add(*ribbon(path, out, .55, .35), PLASTIC, foot if height < 12 else shin)
+        rim, around = [], np.linspace(0, 2 * np.pi, 40, endpoint=False)
+        for a in around:
+            o = np.array([np.cos(a), np.sin(a), 0])
+            start = np.array([*middle, 21.2])
+            rim.append(boots.towards(start + o * 14, -o, start + o * 4.2) + o * .1)
+        gear.add(*ribbon(rim, np.stack([np.cos(around), np.sin(around), 0 * around], 1), 2.2, .9, closed=True), PLASTIC, shin)
+
+
+def dress(face, clothes, boots):
     gear = Gear()
     helmet(gear)
     goggles(gear, face)
@@ -439,4 +480,6 @@ def dress(face, clothes):
     thigh_gear(gear, clothes)
     knees(gear, clothes)
     radio(gear, clothes)
+    scarf(gear)
+    laces(gear, boots)
     return gear

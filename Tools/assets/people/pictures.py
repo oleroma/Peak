@@ -344,7 +344,7 @@ def main():
     todo = {
         "guard_front": guard((400, 40, 125), (0, 0, 92), 60, **stance), "guard_side": guard((30, -400, 125), (25, 0, 92), 60, **stance),
         "guard_back": guard((-330, 230, 140), (0, 0, 92), 60, aim=0), "guard_stance": guard((300, 200, 150), (10, 0, 98), 60, **stance),
-        "guard_close": guard((120, 45, 160), (4, 0, 150), 60, **stance), "guard_low_ready": guard((330, -170, 130), (0, 0, 92), 60, aim=0),
+        "guard_boots": guard((150, 90, 50), (0, 0, 22), 60, **stance), "guard_close": guard((120, 45, 160), (4, 0, 150), 60, **stance), "guard_low_ready": guard((330, -170, 130), (0, 0, 92), 60, aim=0),
         "guard_corridor_15m": far(75, (1280, 720)), "guard_corridor_15m_zoomed": far(13, (1280, 720)),
         "hands_m4_hip": eyes("M4A1", aim=0, view=1), "hands_m4_aimed": eyes("M4A1", 65, aim=1, view=0), "hands_pistol": eyes("Glock17", 65, aim=.75), "hands_shotgun": eyes("M870", aim=0), "hands_close": close("M4A1"), "hands_close_shotgun": close("M870"),
         "capsules_lean_32": hit((420, 0, 110), (0, 0, 88), 58, lean=32), "capsules_lean_16": hit((420, 0, 110), (0, 0, 88), 58, lean=16), "capsules_upright": hit((420, 0, 110), (0, 0, 88), 58),
