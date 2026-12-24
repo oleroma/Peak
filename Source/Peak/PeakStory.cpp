@@ -8,6 +8,9 @@
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "PeakCharacter.h"
 #include "PeakCity.h"
 #include "PeakEffects.h"
@@ -18,6 +21,8 @@
 #include "UObject/ConstructorHelpers.h"
 
 using namespace PeakCore;
+
+static TAutoConsoleVariable<int32> CVarPeakParty(TEXT("peak.Party"), 0, TEXT("1 opens with the party. Otherwise the story starts with waking up. -PeakParty on the command line does the same as 1."));
 
 namespace PeakScript
 {
@@ -78,14 +83,17 @@ APeakStory::APeakStory()
 void APeakStory::Attach(APeakGameMode& Mode)
 {
 	Game = &Mode;
+	if (CVarPeakParty.GetValueOnGameThread() == 0 && !FParse::Param(FCommandLine::Get(), TEXT("PeakParty")))
+	{
+		Now = EPeakAct::Silence;
+		Blackness = 1.0;
+		SafePlace = PeakScript::At(Mode.City()->Layout().Places.WakeUp);
+	}
 }
 
 void APeakStory::Begin()
 {
 	const CityLayout::Scene& Places = Game->City()->Layout().Places;
-	Game->City()->SetAfterBlast(false);
-	Game->Effects()->SetFiresBurning(false);
-
 	NeighbourLamp->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(3.0f, 1.7f, 0.7f)));
 	NeighbourLamp->SetWorldLocation(PeakScript::At(Places.NeighbourLamp));
 	NeighbourLight->SetWorldLocation(PeakScript::At(Places.NeighbourLamp) - FVector(60.0, 0.0, 0.0));
@@ -95,6 +103,14 @@ void APeakStory::Begin()
 	Pistol->SetWorldLocationAndRotation(Box + FVector(0.0, -12.0, 1.6), FRotator(0.0, 35.0, 90.0));
 	Note->SetWorldLocationAndRotation(Box + FVector(4.0, 16.0, 0.4), FRotator(0.0, -14.0, 0.0));
 
+	if (Now != EPeakAct::Party)
+	{
+		Enter(EPeakAct::Silence);
+		Say(TEXT("Mara's birthday. Everyone was there. Then the lights went out."), 6.0);
+		return;
+	}
+	Game->City()->SetAfterBlast(false);
+	Game->Effects()->SetFiresBurning(false);
 	PlaceGuests();
 	Enter(EPeakAct::Party);
 }
@@ -308,6 +324,17 @@ void APeakStory::Enter(EPeakAct Next)
 		break;
 
 	case EPeakAct::End:
+		for (APeakCharacter* Person : TArray<TObjectPtr<APeakCharacter>>(Game->Characters()))
+		{
+			if (IsValid(Person) && Person->Team == 1)
+			{
+				if (AController* Mind = Person->GetController())
+				{
+					Mind->Destroy();
+				}
+				Game->Dismiss(Person); // nobody shoots into the last lines
+			}
+		}
 		switch (Finale ? Finale->Ending() : EPeakEnding::Alone)
 		{
 		case EPeakEnding::WithMara:
@@ -636,7 +663,7 @@ FVector APeakStory::Checkpoint(double& OutYaw) const
 		OutYaw = PeakScript::YawTo(Start, PeakScript::At(Places.PartyCentre));
 		return Start;
 	}
-	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Places.CedarPivot));
+	OutYaw = PeakScript::YawTo(SafePlace, PeakScript::At(Now < EPeakAct::Descent ? Places.Pistol : Places.CedarPivot));
 	return SafePlace;
 }
 

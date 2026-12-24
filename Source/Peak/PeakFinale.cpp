@@ -119,7 +119,8 @@ void APeakFinale::VisitTomas(const FVector& Here)
 	{
 		bMetTomas = true;
 		Tomas->SetActorRotation(FRotator(0.0, (Here - Tomas->GetActorLocation()).Rotation().Yaw, 0.0));
-		Story->Tell(TEXT("Tomas: Mara? ...No. She came through here before you. She was holding her leg."), 6.5);
+		Story->Tell(TEXT("Tomas: Mara? ...No. I'm Tomas. I blink her goodnight from here, every evening."), 6.0);
+		Story->Tell(TEXT("Tomas: She came through before you. She was holding her leg."), 5.0);
 		Story->Tell(TEXT("Tomas: She went back for something she hid at the party. I told her to run."), 6.0);
 		Story->Tell(TEXT("Tomas: That beam won't move, so I keep the lamp going. Send somebody, will you?"), 6.0);
 		Story->SetGoal(TEXT("Mara went back to the party. Seventh floor of Alder."));
@@ -251,7 +252,7 @@ void APeakFinale::Follow(const APeakCharacter& Player, double DeltaSeconds)
 	{
 		NextRoute = Clock + 0.8;
 		Route.Reset();
-		const Vec3 Feet(0.0, 0.0, 90.0);
+		const Vec3 Feet{0.0, 0.0, 90.0};
 		const int32 From = City.NearestNode(Peak::ToCore(Here) - Feet), To = City.NearestNode(Peak::ToCore(Goal) - Feet);
 		if (From >= 0 && To >= 0)
 		{

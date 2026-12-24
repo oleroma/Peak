@@ -12,7 +12,7 @@ First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** a
 
 There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens. Without them the game uses a plain engine material.
 
-The game opens with the story, *The Guest List*. Enter (Share on a pad) skips the party. `-PeakArena` on the command line starts in the leaning tower with every weapon and no story.
+The game opens with the story, *The Guest List*, at the moment you wake up on the top floor. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon and no story.
 
 Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `r.ScreenPercentage` trades sharpness for speed, `stat fps` shows the frame rate.
 
