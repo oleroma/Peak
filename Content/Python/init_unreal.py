@@ -89,4 +89,6 @@ def main():
             unreal.log_warning(f"Peak: could not create {path}: {error}")
 
 
-main()
+# "UnrealEditor.exe -game" runs this file too, and the asset functions crash there.
+if unreal.is_editor():
+    main()
