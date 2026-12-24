@@ -85,11 +85,11 @@ constexpr bool IsCalm(CrewMood mood) { return mood == CrewMood::Searching || moo
 
 // Sight
 
-/** How much of a person can be seen, from lines of sight to four points. Leaning round a corner shows the first two at most. */
-inline double ExposedShare(bool head, bool chest, bool hip, bool knees)
-{
-	return (head ? 0.2 : 0.0) + (chest ? 0.35 : 0.0) + (hip ? 0.25 : 0.0) + (knees ? 0.2 : 0.0);
-}
+/**
+ * How noticeable a share of the outline is. A head round a corner is a small part of a body but most of what the eye
+ * looks for, so little counts for more than its size.
+ */
+inline double Noticeable(double outlineShare) { return std::sqrt(Clamp(outlineShare, 0.0, 1.0)); }
 
 struct Sighting
 {
@@ -133,7 +133,7 @@ inline double DangerRate(double share, double distanceCm, int repeats)
 	}
 	const double distance = Clamp(std::sqrt(900.0 / std::max(distanceCm, 1.0)), 0.5, 1.2);
 	return CrewTuning::DangerPerSecond * std::pow(share, CrewTuning::DangerShareExponent) * distance
-		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 3));
+		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 5));
 }
 
 inline double StepDanger(double danger, double rate, double dt)

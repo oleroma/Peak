@@ -26,6 +26,10 @@ public:
 	/** True when nothing but window glass is in the way. */
 	static bool ClearLine(const UWorld* World, const FVector& From, const FVector& To, const AActor* IgnoreA, const AActor* IgnoreB = nullptr);
 
+	/** How much of somebody's outline shows to me, arms and gun included. Fewer strips cost fewer traces. */
+	static double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips = 18);
+	static constexpr int32 NoticeStrips = 10; // for whoever is not waiting for them
+
 	PeakCore::CrewMood GetMood() const { return Mood; }
 
 	/** An order: this person is there, run. Has to be repeated, because people move. */
@@ -54,8 +58,6 @@ private:
 	void UpdateMood();
 	void Forget();
 	bool Reacted() const { return bVisible && (bWaiting ? Danger >= DangerLimit : Now >= SpottedAt + Reaction); }
-	/** How much of somebody shows from here. */
-	double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other) const;
 
 	// Walking
 	void SetCourse(const APeakCharacter& Me, const PeakCore::CityLayout& Layout, int32 Goal);

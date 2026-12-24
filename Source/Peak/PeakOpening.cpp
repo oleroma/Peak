@@ -91,14 +91,12 @@ double APeakOpening::SeenBy(const APeakCharacter& Watcher, const APeakCharacter&
 	const FVector Eye = Watcher.EyeLocation(), Feet = Player.BodyFrame().GetLocation();
 	const FVector Offset = Player.ChestLocation() - Eye;
 	const double Tall = FMath::Clamp((Player.HeadLocation().Z - Feet.Z) / 166.0, 0.2, 1.0);
-	const auto Shows = [&](const FVector& Point) { return APeakBot::ClearLine(GetWorld(), Eye, Point, &Watcher, &Player); };
 	Sighting View;
 	View.DistanceCm = Offset.Size();
 	View.OffAxisDeg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Offset.GetSafeNormal(), Watcher.GetActorForwardVector()), -1.0, 1.0)));
 	View.SpeedCmS = Player.GetVelocity().Size();
 	View.Low = Tall < 0.85;
-	View.Exposed = ExposedShare(Shows(Player.HeadLocation()), Shows(Player.ChestLocation()),
-		Shows(Feet + FVector(0.0, 0.0, 92.0 * Tall)), Shows(Feet + FVector(0.0, 0.0, 45.0 * Tall)));
+	View.Exposed = Noticeable(APeakBot::VisibleShare(Watcher, Player, APeakBot::NoticeStrips));
 	return SentryWatch::Rate(View);
 }
 

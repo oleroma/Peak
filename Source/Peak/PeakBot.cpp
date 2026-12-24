@@ -204,14 +204,16 @@ FVector APeakBot::PartLocation(const APeakCharacter& Body, EPart Part)
 	return Feet + FVector(0.0, 0.0, (Part == EPart::Hip ? 92.0 : 45.0) * Tall);
 }
 
-double APeakBot::VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other) const
+double APeakBot::VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips)
 {
+	const UWorld* World = Me.GetWorld();
 	const FVector Eye = Me.EyeLocation();
 	const FTransform Frame = Other.BodyFrame();
+	const PeakCore::HeldGun Gun = Other.GunInBody();
 	return PeakCore::ExposedOutline(PeakCore::BodyZones(Other.BodyPosture()), Peak::ToCore(Frame.InverseTransformPosition(Eye)), [&](const PeakCore::Vec3& Point)
 	{
-		return ClearLine(GetWorld(), Eye, Frame.TransformPosition(Peak::ToUnreal(Point)), &Me, &Other);
-	});
+		return ClearLine(World, Eye, Frame.TransformPosition(Peak::ToUnreal(Point)), &Me, &Other);
+	}, Other.IsArmed() ? &Gun : nullptr, Strips);
 }
 
 APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mode, double& OutRate, EPart& OutPart) const
@@ -237,28 +239,21 @@ APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mo
 		{
 			continue; // not in view at all, or harder to notice than the last one: no traces needed
 		}
-		bool bShows[static_cast<int32>(EPart::Count)] = {};
 		EPart First = EPart::Count;
-		for (int32 Index = 0; Index < static_cast<int32>(EPart::Count); ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EPart::Count) && First == EPart::Count; ++Index)
 		{
 			const EPart Part = static_cast<EPart>(Index);
-			bShows[Index] = ClearLine(GetWorld(), Eye, PartLocation(*Other, Part), &Me, Other);
-			if (bShows[Index] && First == EPart::Count)
+			if (ClearLine(GetWorld(), Eye, PartLocation(*Other, Part), &Me, Other))
 			{
 				First = Part;
 			}
 		}
-		View.Exposed = PeakCore::ExposedShare(bShows[static_cast<int32>(EPart::Head)], bShows[static_cast<int32>(EPart::Chest)],
-			bShows[static_cast<int32>(EPart::Hip)], bShows[static_cast<int32>(EPart::Knees)]);
-		if (bShows[static_cast<int32>(EPart::Hands)])
-		{
-			View.Exposed = FMath::Max(View.Exposed, 0.05); // a gun held round a corner
-		}
+		View.Exposed = PeakCore::Noticeable(VisibleShare(Me, *Other, NoticeStrips));
 		const double Rate = PeakCore::NoticeRate(View, Mood);
 		if (Rate > OutRate)
 		{
 			OutRate = Rate;
-			OutPart = First;
+			OutPart = First == EPart::Count ? EPart::Hands : First; // an elbow or the gun
 			Best = Other;
 		}
 	}

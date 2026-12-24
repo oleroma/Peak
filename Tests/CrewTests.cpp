@@ -60,8 +60,19 @@ void TestSight()
 	EXPECT(NoticeRate(s, CrewMood::Fighting) == 0.0);
 
 	// Leaning out to look at someone 15 m away leaves time for it, and a glimpse comes well before being recognised.
-	EXPECT_NEAR(ExposedShare(true, true, true, true), 1.0, 1e-9);
-	const Sighting leaning{1500.0, 0.0, ExposedShare(true, true, false, false), 0.0, false};
+	EXPECT_NEAR(Noticeable(1.0), 1.0, 1e-9);
+	// Popping out for a moment at the same place, over and over, is answered. The first two times are not.
+	double danger = 0.0;
+	int shot = 0;
+	for (int peek = 1; peek <= 6 && shot == 0; ++peek)
+	{
+		for (int i = 0; i < 20; ++i) { danger = StepDanger(danger, DangerRate(0.19, 900.0, peek - 1), 0.01); }
+		shot = danger >= DangerNeeded(0.5) ? peek : 0;
+		for (int i = 0; i < 100; ++i) { danger = StepDanger(danger, 0.0, 0.01); }
+	}
+	EXPECT(shot >= 3 && shot <= 5);
+	EXPECT(Noticeable(0.0) == 0.0);
+	const Sighting leaning{1500.0, 0.0, Noticeable(0.3), 0.0, false};
 	Sighting standing = leaning;
 	standing.Exposed = 1.0;
 	EXPECT(TimeTo(1.0, leaning, calm) > 3.0);
@@ -69,7 +80,7 @@ void TestSight()
 	EXPECT(TimeTo(GlimpseAt, leaning, calm) > 1.0);
 	EXPECT(TimeTo(1.0, leaning, calm) - TimeTo(GlimpseAt, leaning, calm) > 1.0);
 	Sighting peeking = leaning;
-	peeking.Exposed = ExposedShare(true, false, false, false);
+	peeking.Exposed = Noticeable(0.05);
 	EXPECT(TimeTo(1.0, peeking, calm) > TimeTo(1.0, leaning, calm));
 
 	// An alarmed crew is quicker, but never instant, not even face to face.

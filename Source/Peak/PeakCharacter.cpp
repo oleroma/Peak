@@ -275,6 +275,12 @@ void APeakCharacter::BuildWeaponMesh()
 
 // ---------------------------------------------------------------- geometry
 
+HeldGun APeakCharacter::GunInBody() const
+{
+	const FTransform Frame = BodyFrame();
+	return {Peak::ToCore(Frame.InverseTransformPosition(WeaponRoot->GetComponentLocation())), Peak::ToCore(Frame.InverseTransformPosition(MuzzleLocation()))};
+}
+
 FTransform APeakCharacter::BodyFrame() const
 {
 	const FVector Feet = GetActorLocation() - FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
@@ -491,7 +497,6 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 	Feel.Aiming = Intent.bAim;
 	Feel.CanRest = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && GetCharacterMovement()->IsMovingOnGround();
 	Corner.Update(Feel, DeltaSeconds, Free);
-	Pose.Lean.SideShift = Corner.HipsCm();
 	CrouchKept = bIsCrouched && Condition.CanStand && Intent.bAim && Feel.CanRest ? CrouchToShootOver(Pose.AimPitchDeg, Lean.AngleDeg, Free) : 1.0;
 
 	if (Corner.JustTouched())

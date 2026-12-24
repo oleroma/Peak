@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
+#include "Core/Exposure.h"
 #include "Core/HitReaction.h"
 #include "Core/Peek.h"
 #include "Core/Physiology.h"
@@ -76,6 +77,8 @@ public:
 
 	/** The frame of the body: origin between the feet, x forward, y right, z up. */
 	FTransform BodyFrame() const;
+	/** The gun as others see it. Only means something while armed. */
+	PeakCore::HeldGun GunInBody() const;
 	FVector EyeLocation() const;
 	/** Where the eye would be at another lean angle, for deciding which way to peek. */
 	FVector EyeLocationAtLean(double AngleDeg) const;
