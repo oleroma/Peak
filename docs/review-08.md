@@ -1,0 +1,34 @@
+# Review 8: real people and furniture in the game (0b6b521), 2026-12-24
+
+Seen: 19 pictures from the PC, 1280 x 720, in `pictures/00-55`. Frame rates are the build thread's. I have seen no motion. The new stock, joints and Glock surfaces (1c52ad4) are not in this build.
+
+**Verdict: this is the first build that looks like a shooter and not like blocks. Guard, office, flat and street hold up at 2 to 20 m. It isn't at Siege level: light burns out large surfaces, and close hands and a few poses give it away.**
+
+## Settled
+
+| Item | Now |
+|---|---|
+| L1 cost of real models | **Pass, with nothing to spare on the 5060.** 5060: 147 / 100, longest 13.2 ms, 1,116 MB. 780M: 132 / 105, 14.0 ms, 719 MB. An earlier 60 s run gave the 5060 136 / 92, below the bar of 144 / 100, so one good run doesn't close it: see M6 |
+| K2 | **Closed.** Logged: the guard stands 37 cm aside at 494 cm. My 60 cm was too much, the direction was right |
+| K4 one-piece hands | **Pass** on M4 and 870. Glock: see M3 |
+| K6 stance | **Pass** standing: feet apart, one side back, knees soft (`guard_2m`, `guard_side`) |
+| K5 flames | **Pass** at 20 m and more. Blood: not passed, too red and with scalloped edges; the build thread is on it |
+| I8 / guard at 5, 10, 20 m | **Pass.** Readable at 20 m on the street beside a fire |
+| L4 pictures | **Pass** in the game |
+| L6 credits page | **Pass.** 41 works, names, licences, links, changes |
+| L5 carpet | **Pass** in `flat`: grey weave, no smears |
+| K3 flanking | **Open.** No picture or log shows it |
+
+## Findings
+
+| # | Finding | Change | Pass when |
+|---|---|---|---|
+| M1 | **Peek at 17 degrees: the player isn't looking through his sights.** In `peek_17deg_you` the rear ring is on the left and the front post a quarter of the picture to the right; the gun fills the lower left. The enemy sees only a sliver, which is excellent. I can't tell if this is a moment on the way or how it stays | Say which. If it stays, sights must come to the eye once the eye is clear of the frame, or the gun must rest lower and out of the view | The same peek held still for one second, at 10, 17, 24 and 31 degrees, both sides, player's and enemy's view |
+| M2 | **Light burns out.** White without detail: pavement under the lamps, the panels in `guard_2m`, the table in `glock_aimed`. A guard in front of such a wall is a black cut-out | Lower the lamps or the exposure, keep pale surfaces under white. Some light from the side on people | No surface over 5 % of the picture is pure white, except lamps and fire |
+| M3 | Aimed Glock: the wrists and one sleeve fill the lower middle, larger than the gun (known, being changed) | Hands lower and further forward, arms straighter | Gun and hands together below a quarter of the picture's width |
+| M4 | **A crouching guard sits on air** (`five_men_street`): thighs level, both feet under the knees, hips far behind the feet | One knee down or near the ground, hips over the feet | Side view at 5 m |
+| M5 | The top beam of door frames shows the wood in square tiles like bricks (`hotel`, `peek_17deg_enemy`) | Grain along the beam, one piece | `hotel` again |
+| M6 | The 5060 has no reserve: 100 in one run, 92 in another. One frame of 58 ms on the 780M | The upscaler costs 3.0 of 7.1 ms: try the next cheaper setting and compare a still and a moving picture. Log what loaded in a frame over 33 ms | Three 60 s runs in a row at 144 / 100 or better, no frame over 33 ms |
+| M7 | The server room is plain dark boxes (known, being changed) | Doors, handles, lights, vents, as in the racks in the next room | `server_room` again |
+
+Order: M1, M2, M4, M6, then the rest. L7 (left peeks show more) is still open and comes with the models thread's fix.
