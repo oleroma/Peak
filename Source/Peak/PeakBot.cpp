@@ -442,11 +442,11 @@ void APeakBot::DoPatrol(const APeakCharacter& Me, const APeakGameMode& Mode)
 	// Patrols gravitate to where the player is, or the two would never meet in 70 storeys.
 	const FVector Feet = PeakBotDetail::FeetOf(Me);
 	FVector Centre = Feet;
-	for (const TObjectPtr<APeakCharacter>& Character : Mode.Characters())
+	for (const TObjectPtr<APeakCharacter>& Person : Mode.Characters())
 	{
-		if (IsValid(Character) && Character->Team != Me.Team && Character->Body().Alive())
+		if (IsValid(Person) && Person->Team != Me.Team && Person->Body().Alive())
 		{
-			Centre = PeakBotDetail::FeetOf(*Character);
+			Centre = PeakBotDetail::FeetOf(*Person);
 		}
 	}
 	const std::vector<PeakCore::NavNode>& Nodes = Mode.City()->Layout().Nodes;
@@ -836,13 +836,13 @@ bool APeakBot::IsMateInFront(const APeakCharacter& Me, const APeakGameMode& Mode
 	const FVector Eye = Me.EyeLocation();
 	const FVector Direction = Me.ViewRotation().Vector();
 	const double Reach = FVector::Dist(Eye, Known) + 800.0; // bullets go through people
-	for (const TObjectPtr<APeakCharacter>& Character : Mode.Characters())
+	for (const TObjectPtr<APeakCharacter>& Person : Mode.Characters())
 	{
-		if (!IsValid(Character) || Character.Get() == &Me || Character->Team != Me.Team || !Character->Body().Alive())
+		if (!IsValid(Person) || Person.Get() == &Me || Person->Team != Me.Team || !Person->Body().Alive())
 		{
 			continue;
 		}
-		const FVector Offset = Character->ChestLocation() - Eye;
+		const FVector Offset = Person->ChestLocation() - Eye;
 		const double Along = FVector::DotProduct(Offset, Direction);
 		if (Along > 0.0 && Along < Reach && (Offset - Direction * Along).SizeSquared() < FMath::Square(60.0 + 0.02 * Along))
 		{

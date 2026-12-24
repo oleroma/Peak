@@ -57,11 +57,11 @@ APeakCharacter::APeakCharacter()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	const auto MakePart = [this](USceneComponent* Parent, const FString& Name, UStaticMesh* Mesh)
+	const auto MakePart = [this](USceneComponent* Parent, const FString& Name, UStaticMesh* Shape)
 	{
 		UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(*Name);
 		Part->SetupAttachment(Parent);
-		Part->SetStaticMesh(Mesh);
+		Part->SetStaticMesh(Shape);
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Part->SetGenerateOverlapEvents(false);
 		Part->SetCanEverAffectNavigation(false);
@@ -119,17 +119,17 @@ void APeakCharacter::BuildWeaponMesh()
 	const std::vector<WeaponPart>& Parts = Weapon().Spec().Parts;
 	for (int32 Index = 0; Index < WeaponParts.Num(); ++Index)
 	{
-		UStaticMeshComponent* Mesh = WeaponParts[Index];
+		UStaticMeshComponent* Block = WeaponParts[Index];
 		const bool bUsed = Index < static_cast<int32>(Parts.size());
-		Mesh->SetVisibility(bUsed);
+		Block->SetVisibility(bUsed);
 		if (bUsed)
 		{
 			const WeaponPart& Part = Parts[static_cast<size_t>(Index)];
-			Mesh->SetRelativeLocationAndRotation(Peak::ToUnreal(Part.Center), FRotator(Part.PitchDeg, 0.0, 0.0));
-			Mesh->SetRelativeScale3D(Peak::ToUnreal(Part.Size) / 100.0);
+			Block->SetRelativeLocationAndRotation(Peak::ToUnreal(Part.Center), FRotator(Part.PitchDeg, 0.0, 0.0));
+			Block->SetRelativeScale3D(Peak::ToUnreal(Part.Size) / 100.0);
 			if (WeaponFinishes.IsValidIndex(Part.Finish))
 			{
-				Mesh->SetMaterial(0, WeaponFinishes[Part.Finish]);
+				Block->SetMaterial(0, WeaponFinishes[Part.Finish]);
 			}
 		}
 	}
