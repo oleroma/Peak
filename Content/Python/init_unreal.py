@@ -157,7 +157,7 @@ def build_surface(material):
     LIB.connect_material_expressions(times(material, -1000, 140, upward, const_b=12.0), "", steep, "A")
     flat = node(material, unreal.MaterialExpressionSaturate, -800, 140)
     LIB.connect_material_expressions(steep, "", flat, "")
-    wet = times(material, -650, 60, times(material, -720, 60, pool, flat), scalar(material, -800, 0, "Wet", 1.0))
+    wet = times(material, -650, 60, times(material, -720, 60, pool, flat), scalar(material, -800, 0, "Wet", 0.0))
     darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.5)
     LIB.connect_material_expressions(wet, "", darker, "Alpha")
     LIB.connect_material_property(times(material, -350, -160, base, darker), "", PROP.MP_BASE_COLOR)
@@ -205,7 +205,7 @@ PATTERN_START = """
 bool level = abs(Facing.z) > 0.6;
 float2 at = level ? Place.xy : float2(abs(Facing.x) > abs(Facing.y) ? Place.y : Place.x, Place.z);
 float3 scale = float3(length(AxisX), length(AxisY), length(AxisZ));
-bool boxed = scale.z > 0.0001;
+bool boxed = Cube > 0.5 && scale.z > 0.0001; // a model has no such edges, and only a box says where they are
 float3 rim3 = boxed ? (50.0 - abs(Inside)) * scale : float3(1000.0, 1000.0, 1000.0);
 float edge = max(min(rim3.x, rim3.y), min(max(rim3.x, rim3.y), rim3.z)); // the smallest is the face itself, the next the edge
 float foot = boxed && !level && scale.z > 1.5 ? (50.0 + Inside.z) * scale.z : 1000.0;
@@ -271,10 +271,14 @@ bare = 0.62; // the board under the paint
 WOOD = """
 float2 board = level ? at : at.yx;
 float row = floor(board.y / 14.0);
-float tone = frac(sin(row * 12.9898 + 4.1) * 43758.5453);
+// On a floor every row is laid from boards of 2.2 m, and no two rows end at the same place.
+bool laid = level && boxed && min(scale.x, scale.y) > 1.5;
+float reach = laid ? board.x / 220.0 + frac(sin(row * 78.233) * 9341.7) : 0.0;
+float tone = frac(sin(row * 12.9898 + 4.1 + floor(reach) * 7.7) * 43758.5453);
 float across = board.y + 2.2 * sin(board.x * 0.021 + tone * 6.3) + 0.7 * sin(board.x * 0.09 + tone * 17.0);
 float ring = sin(across * 2.1 + 1.6 * sin(across * 0.63 + tone * 9.0)) * saturate(1.6 - Pixel);
 float gap = saturate(1.4 - (board.y - row * 14.0) / max(0.4, Pixel)) * saturate(0.8 / max(Pixel, 0.01));
+gap = laid ? max(gap, saturate(1.4 - frac(reach) * 220.0 / max(0.3, Pixel)) * saturate(0.6 / max(Pixel, 0.01))) : gap;
 shade = lerp(0.82, 1.14, tone) * (1.0 + 0.13 * ring) * (1.0 - 0.45 * gap);
 rough = 1.0 + 0.12 * ring;
 wear = 0.7;
@@ -301,6 +305,23 @@ float fold = sin(at.x * 0.11 + 3.0 * sin(at.y * 0.017)) * saturate(1.5 - Pixel *
 shade = 1.0 + 0.28 * weave + 0.07 * fold;
 """
 
+# Glazed tiles in grey grout: 30 cm in kitchens and halls, and clouded slabs of stone on the ground floor.
+TILES = """
+bool stone = level && Place.z < 200.0;
+float size = stone ? 80.0 : 30.0;
+float2 cell = floor(at / size);
+float2 inside = at - cell * size;
+float tone = frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+float2 rim = min(inside, size - inside);
+float grout = saturate((0.2 - min(rim.x, rim.y)) / max(0.15, Pixel) + 0.5) * saturate(0.8 / max(Pixel, 0.01));
+float2 turned = (tone < 0.5 ? at : at.yx) + tone * 700.0; // no slab goes on where the next one ends
+float cloud = sin(dot(turned, float2(0.047, 0.029)) + 1.7 * sin(dot(turned, float2(-0.036, 0.061)))) + 0.5 * sin(dot(turned, float2(0.13, -0.11)) + 2.0 * sin(turned.x * 0.09));
+cloud *= stone ? 0.035 : 0.01;
+shade = lerp(0.95, 1.04, tone) * (1.0 + cloud);
+shade = lerp(shade, 0.42, grout);
+rough = lerp(lerp(0.85, 1.15, tone) + 0.35 * saturate(Grime * 1.6 - 0.4), 2.5, grout); // dull where people walk
+"""
+
 
 def build_patterned(material, pattern, low, high, unevenness):
     """What the city is built and furnished with. Grime between the colours low and high lies over a pattern in shader
@@ -313,7 +334,8 @@ def build_patterned(material, pattern, low, high, unevenness):
                   scale=0.006, levels=3, output_min=0.0, output_max=1.0)
     look = custom(material, -1000, 200, PATTERN_START + pattern + PATTERN_END, FLOAT4,
                   Place=place_for_code(material, -1900, 260, position), Facing=facing, Pixel=footprint, Grime=grime,
-                  Wet=scalar(material, -1200, 340, "Wet", 1.0), **box_inputs(material, -1900, 900, position))
+                  Wet=scalar(material, -1200, 340, "Wet", 0.0),
+                  Cube=scalar(material, -1200, 400, "Cube", 1.0), **box_inputs(material, -1900, 900, position))
 
     tint = times(material, -700, -100, blend(material, -1000, -100, low, high, grime), mask(material, -850, 140, look, r=True))
     clean = times(material, -550, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), tint)
@@ -363,6 +385,10 @@ def build_metal(material):
 
 def build_fabric(material):
     build_patterned(material, FABRIC, (0.8, 0.8, 0.82, 0.0), (1.1, 1.08, 1.06, 0.0), 0.16)
+
+
+def build_tiles(material):
+    build_patterned(material, TILES, (0.8, 0.78, 0.74, 0.0), (1.06, 1.05, 1.04, 0.0), 0.02)
 
 
 def build_body(material):
@@ -686,14 +712,15 @@ def clear(material):
 
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
-    ("M_Surface", 3, build_surface),
+    ("M_Surface", 4, build_surface),
     ("M_Body", 4, build_body),
     ("M_Gun", 1, build_gun),
-    ("M_Concrete", 2, build_concrete),
-    ("M_Plaster", 2, build_plaster),
-    ("M_Wood", 2, build_wood),
-    ("M_Metal", 2, build_metal),
-    ("M_Fabric", 2, build_fabric),
+    ("M_Concrete", 3, build_concrete),
+    ("M_Plaster", 3, build_plaster),
+    ("M_Wood", 4, build_wood),
+    ("M_Metal", 3, build_metal),
+    ("M_Fabric", 3, build_fabric),
+    ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Glow", 1, build_glow),

@@ -158,6 +158,7 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 	{
 		Material->SetScalarParameterValue(TEXT("Roughness"), static_cast<float>(Look.Roughness));
 		Material->SetScalarParameterValue(TEXT("Metallic"), static_cast<float>(Look.Metallic));
+		Material->SetScalarParameterValue(TEXT("Cube"), 0.0f); // the patterns must not look for the edges of a box here
 		if (Name == TEXT("M_Glow"))
 		{
 			Glowing.Add(Material);

@@ -34,7 +34,7 @@ APeakCity::APeakCity()
 	RootComponent->SetMobility(EComponentMobility::Static);
 	static const TCHAR* const Names[] = {
 		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Drywall"), TEXT("Glass"), TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), TEXT("Light"),
-		TEXT("Fabric"), TEXT("White"), TEXT("WarmLight"), TEXT("Ember")};
+		TEXT("Fabric"), TEXT("White"), TEXT("WarmLight"), TEXT("Ember"), TEXT("TileFloor"), TEXT("Carpet"), TEXT("WarmCarpet")};
 	static_assert(UE_ARRAY_COUNT(Names) == static_cast<int32>(Surface::Count), "one name per surface");
 	CedarRoot = CreateDefaultSubobject<USceneComponent>(TEXT("CedarRoot"));
 	CedarRoot->SetupAttachment(RootComponent);
@@ -53,7 +53,8 @@ APeakCity::APeakCity()
 		Mesh->SetMobility(bChanges ? EComponentMobility::Movable : EComponentMobility::Static);
 		Mesh->SetStaticMesh(Cube.Object);
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember && !PeakCityMeshes::IsDressed(Index));
+		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember
+			&& Kind < Surface::TileFloor && !PeakCityMeshes::IsDressed(Index)); // what lies flat on a floor throws none
 		Surfaces.Add(Mesh);
 	}
 }
@@ -77,7 +78,10 @@ void APeakCity::Build()
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
 		{TEXT("M_Plaster"), TEXT("M_Surface"), FLinearColor(0.7f, 0.69f, 0.66f), 0.4f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.7f, 0.85f, 0.3f), 1.0f, 0.0f},
-		{TEXT("M_Glow"), TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f}};
+		{TEXT("M_Glow"), TEXT("M_Glow"), FLinearColor(2.0f, 0.35f, 0.04f), 1.0f, 0.0f},
+		{TEXT("M_Tiles"), TEXT("M_Surface"), FLinearColor(0.33f, 0.31f, 0.275f), 0.34f, 0.0f},
+		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.07f, 0.08f, 0.092f), 1.0f, 0.0f},
+		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.135f, 0.1f, 0.07f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	TArray<TArray<FTransform>> Instances;
@@ -103,6 +107,13 @@ void APeakCity::Build()
 		{
 			Material->SetScalarParameterValue(TEXT("Roughness"), Look.Roughness);
 			Material->SetScalarParameterValue(TEXT("Metallic"), Look.Metallic);
+			// Rain lies in the street. Indoors people lived a few minutes ago, and their floors are dry.
+			const Surface Kind = PeakCityMeshes::KindOf(Index);
+			Material->SetScalarParameterValue(TEXT("Wet"), Kind == Surface::Asphalt || Kind == Surface::Rubble ? 1.0f : 0.0f);
+			if (Kind >= Surface::TileFloor)
+			{
+				Material->SetScalarParameterValue(TEXT("Dust"), 0.25f); // somebody cleaned here this morning
+			}
 			Surfaces[Index]->SetMaterial(0, Material);
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
@@ -205,7 +216,15 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		Lamp->SetLightFalloffExponent(2.0f);
 		Lamp->SetIntensity(PeakCityMeshes::LampBrightness);
 		Lamp->SetLightColor(Color);
-		Lamp->SetAttenuationRadius(480.0f);
+		// A lamp over the street hangs twice as high as one under a ceiling.
+		const auto Under = [&Tube](const Frame& Tower)
+		{
+			const FVector Away = Tube.GetLocation() - Peak::ToUnreal(Tower.Origin);
+			return FMath::Max(FMath::Abs(Away.X), FMath::Abs(Away.Y)) < CityLayout::HalfWidth;
+		};
+		const bool bStreet = Tube.GetLocation().Z > 400.0 && Tube.GetLocation().Z < 700.0 && Tube.GetRotation().GetUpVector().Z > 0.99
+			&& !Under(City->FrameOf(Region::Alder)) && !Under(City->FrameOf(Region::Birch));
+		Lamp->SetAttenuationRadius(bStreet ? 1000.0f : 480.0f);
 		Lamp->SetInnerConeAngle(30.0f);
 		Lamp->SetOuterConeAngle(76.0f);
 		Lamp->SetSpecularScale(0.3f);

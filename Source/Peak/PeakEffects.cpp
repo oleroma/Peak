@@ -443,6 +443,8 @@ void APeakEffects::Dust(const FVector& At, const FVector& Normal)
 		break;
 	case PeakCore::Surface::Wood:
 	case PeakCore::Surface::Fabric:
+	case PeakCore::Surface::Carpet:
+	case PeakCore::Surface::WarmCarpet:
 		Throw(EBit::Splinter, 8.0, 80.0, 420.0, 0.6, 2.2, 0.7f);
 		Cloud = 0.5;
 		break;
@@ -463,7 +465,7 @@ void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, doub
 {
 	const double Power = FMath::Clamp(FMath::Pow(Joules / 1700.0, 0.4), 0.5, 1.4); // 1 for an M4
 	const double Luck = FMath::FRandRange(0.7, 1.15); // no two shots burn alike
-	Glint(At + Direction * 12.0, FLinearColor(1.0f, 0.62f, 0.3f), static_cast<float>(130.0 * Power * Luck), 1300.0f, true);
+	Glint(At + Direction * 12.0, FLinearColor(1.0f, 0.62f, 0.3f), static_cast<float>(32.0 * Power * Luck), 1300.0f, true);
 	if (MuzzleFire->GetInstanceCount() > 0)
 	{
 		// A thin tongue and a small bloom: the hider on the muzzle does its work, and the light on the walls does the rest.

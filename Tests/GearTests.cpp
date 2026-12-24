@@ -4,7 +4,7 @@
 
 #include "Check.h"
 #include "Gear.h"
-#include "Weapons.h"
+#include "WeaponMotion.h"
 
 using namespace PeakCore;
 
@@ -209,7 +209,7 @@ void TestGunIsFree()
 		const bool pistol = static_cast<WeaponId>(id) == WeaponId::Glock17;
 		for (const bool aimed : {false, true})
 		{
-			const Vec3 grip = eye + (aimed ? Vec3{pistol ? 48.0 : 30.0, 0, -gun.SightHeightCm} : Vec3{pistol ? 38.0 : 26.0, 13, -17});
+			const Vec3 grip = eye + (aimed ? SightedHold(static_cast<WeaponId>(id)) : Vec3{pistol ? 38.0 : 26.0, 13, -17});
 			for (const GearPart& part : GearParts())
 			{
 				const GearPlacement place = PlaceGear(part, pose);
