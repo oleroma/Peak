@@ -70,6 +70,7 @@ struct BodyPose
 	double StrideAmount = 0.0; // 0 standing still, 1 running
 	double FallDeg = 0.0;      // 0 upright, 90 lying on the ground
 	double LegRoom = 1.0;      // 1 when somebody sitting can stretch their legs, 0 at a wall
+	double HandsAside = 0.0;   // cm to the right that a gun rested on a corner takes the hands
 	BodyBones Bones;           // empty unless somebody animates this body
 
 	/** The chest and what is strapped to it. */
@@ -114,7 +115,9 @@ struct BodyPose
 	{
 		const Vec3 shoulder{0, standing.y, 143};
 		const Vec3 raised = shoulder + RotateAround(standing - shoulder, {0, -1, 0}, AimPitchDeg * DegToRad);
-		return TorsoPoint(raised);
+		// The shoulder stays, the hand goes all the way with the gun.
+		const double along = Clamp(Length(standing - shoulder) / 40.0, 0.0, 1.0);
+		return TorsoPoint(raised) + Vec3{0, HandsAside * along, 0};
 	}
 
 	/** Joint 0 is the hip, 1 the knee, 2 the ankle, 3 the toes. Side is -1 left, 1 right. */
@@ -151,31 +154,6 @@ private:
 		return hinge + RotateAround(p - hinge, {0, 1, 0}, FallDeg * DegToRad);
 	}
 };
-
-/** A point of the body and the share of its outline that it stands for. Whoever looks at someone tests which of these show. */
-struct BodySample
-{
-	Vec3 At;
-	double Weight;
-};
-
-/** Thirteen points, side by side in pairs, so that every few degrees of a lean show one more. The weights add up to 1. */
-inline std::vector<BodySample> BodySamples(const BodyPose& pose)
-{
-	std::vector<BodySample> samples;
-	samples.reserve(13);
-	samples.push_back({pose.TrunkPoint({0, 0, 166}), .10});
-	for (const double side : {-1.0, 1.0})
-	{
-		samples.push_back({pose.TrunkPoint({0, 17 * side, 143}), .09});
-		samples.push_back({pose.TrunkPoint({0, 8 * side, 130}), .10});
-		samples.push_back({pose.TrunkPoint({0, 8 * side, 112}), .08});
-		samples.push_back({pose.TrunkPoint({0, 8 * side, 97}), .06});
-		samples.push_back({(pose.LegPoint(0, side) + pose.LegPoint(1, side)) * .5, .07});
-		samples.push_back({(pose.LegPoint(1, side) + pose.LegPoint(2, side)) * .5, .05});
-	}
-	return samples;
-}
 
 template <typename Part>
 struct BodyCapsule

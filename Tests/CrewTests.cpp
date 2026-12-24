@@ -60,8 +60,19 @@ void TestSight()
 	EXPECT(NoticeRate(s, CrewMood::Fighting) == 0.0);
 
 	// Leaning out to look at someone 15 m away leaves time for it, and a glimpse comes well before being recognised.
-	EXPECT_NEAR(ExposedShare(true, true, true, true), 1.0, 1e-9);
-	const Sighting leaning{1500.0, 0.0, ExposedShare(true, true, false, false), 0.0, false};
+	EXPECT_NEAR(Noticeable(1.0), 1.0, 1e-9);
+	// Popping out for a moment at the same place, over and over, is answered. The first two times are not.
+	double danger = 0.0;
+	int shot = 0;
+	for (int peek = 1; peek <= 6 && shot == 0; ++peek)
+	{
+		for (int i = 0; i < 20; ++i) { danger = StepDanger(danger, DangerRate(0.19, 900.0, peek - 1), 0.01); }
+		shot = danger >= DangerNeeded(0.5) ? peek : 0;
+		for (int i = 0; i < 100; ++i) { danger = StepDanger(danger, 0.0, 0.01); }
+	}
+	EXPECT(shot >= 3 && shot <= 5);
+	EXPECT(Noticeable(0.0) == 0.0);
+	const Sighting leaning{1500.0, 0.0, Noticeable(0.3), 0.0, false};
 	Sighting standing = leaning;
 	standing.Exposed = 1.0;
 	EXPECT(TimeTo(1.0, leaning, calm) > 3.0);
@@ -69,7 +80,7 @@ void TestSight()
 	EXPECT(TimeTo(GlimpseAt, leaning, calm) > 1.0);
 	EXPECT(TimeTo(1.0, leaning, calm) - TimeTo(GlimpseAt, leaning, calm) > 1.0);
 	Sighting peeking = leaning;
-	peeking.Exposed = ExposedShare(true, false, false, false);
+	peeking.Exposed = Noticeable(0.05);
 	EXPECT(TimeTo(1.0, peeking, calm) > TimeTo(1.0, leaning, calm));
 
 	// An alarmed crew is quicker, but never instant, not even face to face.
@@ -179,6 +190,31 @@ void TestDangerOfPeeking()
 	EXPECT(after(Lean, 0.5, 600.0) > after(Lean, 0.5, 1200.0));
 	EXPECT(after(Lean, 0.5, 900.0, 2) > 1.3 * after(Lean, 0.5, 900.0)); // the same corner again
 	EXPECT(StepDanger(1.0, 0.0, 1.0) < 0.05);
+	// Standing, crouched, standing again at one edge is no way out: the fifth look is answered at the latest.
+	const Vec3 watcher{0, 0, 160};
+	for (const double low : {112.0, 160.0})
+	{
+		PlaceMemory place;
+		double danger = 0.0;
+		int answered = 0;
+		for (int peek = 1; peek <= 5 && !answered; ++peek)
+		{
+			place.Appears(watcher, {900, peek % 2 ? 0.0 : 15.0, peek % 2 ? 160.0 : low}, 1.0);
+			for (int i = 0; i < 40; ++i) { danger = StepDanger(danger, DangerRate(0.4, 900.0, place.Repeats), 0.01); }
+			answered = danger >= DangerNeeded(1.0) ? peek : 0;
+			danger = StepDanger(danger, 0.0, 1.0);
+		}
+		EXPECT(answered > 1);
+	}
+	PlaceMemory place;
+	place.Appears(watcher, {900, 0, 160}, 1.0);
+	place.Appears(watcher, {900, 0, 160}, 1.0);
+	EXPECT(place.Repeats == 1.0);
+	place.Appears(watcher, {900, 120, 160}, 1.0);
+	EXPECT(place.Repeats == 0.0); // another edge
+	place.Appears(watcher, {900, 120, 160}, 60.0);
+	EXPECT(place.Repeats == 0.0); // long ago
+
 	EXPECT(DangerRate(0.0, 900.0, 3) == 0.0 && after(Whole, 60.0, 900.0) <= CrewTuning::DangerMost);
 	EXPECT(std::tan(WaitingWanderDeg(1.5, 1200.0, 0.0) * DegToRad) * 1200.0 < 14.0);
 	EXPECT(WaitingWanderDeg(0.0, 900.0, 0.0) == WanderDeg(900.0, 0.0, false));
