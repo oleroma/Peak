@@ -145,7 +145,7 @@ public:
 	{
 		using namespace PeekTuning;
 		CornerEdge found;
-		if (in.CanRest && (in.Aiming || Sights || std::fabs(in.LeanDeg) > 2.0))
+		if (in.CanRest && (in.Aiming || Sights || std::fabs(in.LeanDeg) > 2.0 || Edge.Side != 0 || GunBehindWall(in, trace)))
 		{
 			found = FindCorner(in, LastSide, trace);
 		}
@@ -170,7 +170,9 @@ public:
 
 		// Each of these is a yes or a no with a gap between, so the gun is never left half way, inside the wall.
 		const auto keep = [](bool was, double value, double yes, double no) { return value < (was ? no : yes); };
-		Meant = in.Aiming || Sights || keep(Meant, -in.LeanDeg * Edge.Side, -5.0, -3.0);
+		// The gun hangs on the right. At a right corner it is out as soon as the eye is, at a left one it has to be brought.
+		SeesPast = Edge.Side < 0 && keep(SeesPast, Edge.Side * (Edge.Y - eye), 0.0, 1.5);
+		Meant = in.Aiming || Sights || SeesPast || keep(Meant, -in.LeanDeg * Edge.Side, -5.0, -3.0);
 		Still = keep(Still, in.SpeedCmS, 110.0, 170.0);
 		Reachable = keep(Reachable, -out, ReachCm - 4.0, ReachCm - 1.0) && keep(Reachable, out, LetGoCm, LetGoCm + 2.0);
 		const double wanted = found.Side != 0 && Meant && Still && Reachable ? 1.0 : 0.0;
@@ -280,6 +282,16 @@ private:
 		}
 	}
 
+	/** The eye looks past an edge and the gun at the hip does not. Two lines, so that nobody pays for a corner search who stands nowhere near one. */
+	template <typename TraceFunction>
+	static bool GunBehindWall(const PeekInput& in, TraceFunction&& trace)
+	{
+		constexpr double HipSide = 14.0;
+		const double pitch = in.AimPitchDeg * DegToRad, reach = in.GunForwardCm + in.MuzzleForwardCm;
+		const Vec3 along{std::cos(pitch), 0.0, std::sin(pitch)}, eye = LeanPose{in.LeanDeg, in.Posture}.Eye() - Vec3{0, 0, PeekTuning::BelowEye};
+		return trace(eye + Vec3{0, HipSide, 0}, along, reach) < reach && trace(eye, along, reach) >= reach;
+	}
+
 	template <typename TraceFunction>
 	void FeelBelow(const PeekInput& in, double dt, TraceFunction&& trace)
 	{
@@ -308,6 +320,7 @@ private:
 	double Out = 0.0; // the eye past the gun's line; negative is behind cover
 	double Below = 0.0;
 	bool Meant = false, Still = true, Reachable = false;
+	bool SeesPast = false;
 	bool Sights = false;
 	bool Touched = false;
 	bool Armed = true; // the next contact is a new one

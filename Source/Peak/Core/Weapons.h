@@ -239,6 +239,19 @@ inline const WeaponSpec& GetWeapon(WeaponId id)
 }
 
 /** Trigger, chamber and magazine. Reports how many cartridges go off during a tick. */
+/** The share of a reload after which the new magazine sits and its rounds count. Before a shell is in, nothing counts. */
+inline double SeatShare(WeaponId id, bool empty)
+{
+	switch (id)
+	{
+	case WeaponId::M4A1: return empty ? .60 : .73;
+	case WeaponId::AKM: return empty ? .63 : .73;
+	case WeaponId::MP5A3: return .73;
+	case WeaponId::Glock17: return empty ? .69 : .74;
+	default: return 1.0;
+	}
+}
+
 class WeaponAction
 {
 public:
@@ -258,8 +271,13 @@ public:
 		if (!Reloading() && Rounds < Spec().MagazineSize + (Rounds > 0 ? 1 : 0))
 		{
 			ReloadLeft = Spec().ReloadSeconds;
+			WasEmpty = Rounds == 0;
+			Seated = false;
 		}
 	}
+
+	/** Breaks a reload off, to run, to fight or to change guns. A magazine that sits already stays in. */
+	void CancelReload() { ReloadLeft = 0.0; }
 
 	/** Handling below 1 slows reloading: a wounded arm works the gun badly. */
 	int Update(double dt, bool triggerDown, double handling)
@@ -274,9 +292,18 @@ public:
 			{
 				ReloadLeft = 0.0; // stop feeding shells and shoot
 			}
+			else if (Seated && !WasEmpty && pulled)
+			{
+				ReloadLeft = 0.0; // loaded and a round in the chamber: only the hand is still on its way
+			}
 			else
 			{
 				ReloadLeft -= dt * handling;
+				if (!Seated && spec.Mode != FireMode::Pump && ReloadLeft <= spec.ReloadSeconds * (1.0 - SeatShare(Id, WasEmpty)))
+				{
+					Seated = true;
+					Rounds = spec.MagazineSize + (WasEmpty ? 0 : 1);
+				}
 				if (ReloadLeft <= 0.0)
 				{
 					FinishReload(spec);
@@ -318,16 +345,14 @@ private:
 			++Rounds;
 			StartReload();
 		}
-		else
-		{
-			Rounds = spec.MagazineSize + (Rounds > 0 ? 1 : 0);
-		}
 	}
 
 	WeaponId Id = WeaponId::M4A1;
 	int Rounds = 31;
 	double Cooldown = 0.0;
 	double ReloadLeft = 0.0;
+	bool WasEmpty = false; // when the reload began
+	bool Seated = false;
 	bool TriggerWasDown = false;
 };
 }

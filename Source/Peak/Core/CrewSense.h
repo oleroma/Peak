@@ -23,6 +23,8 @@ constexpr double DangerFades = 0.3;           // seconds in cover until a third 
 constexpr double DangerMost = 4.0;
 constexpr double SamePlaceCm = 60.0;          // across. A head that comes out at the same edge again was waited for
 constexpr double SamePlaceSeconds = 20.0;     // and this long nobody forgets it
+constexpr double HiddenLeast = 0.12;          // out of view for less than this is no new look
+constexpr double HiddenFully = 0.3;           // and from here on it is a whole one
 constexpr double DangerPerRepeat = 0.9;       // the first fast peek is cheap, the third at the same place is not
 constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
@@ -130,17 +132,19 @@ struct PlaceMemory
 	/** The enemy comes into view, after so many seconds out of it. */
 	void Appears(const Vec3& watcher, const Vec3& head, double sinceLast)
 	{
-		const Vec3 way = Normalized({head.x - watcher.x, head.y - watcher.y, 0.0}, {1, 0, 0}), moved = head - Last;
-		const double along = std::fabs(Dot(moved, way)), across = std::fabs(moved.x * way.y - moved.y * way.x), up = std::fabs(moved.z);
-		const bool same = Known && sinceLast < CrewTuning::SamePlaceSeconds && across < CrewTuning::SamePlaceCm && along < 200.0 && up < 150.0;
-		Repeats = same ? Repeats + (up < 25.0 ? 1.0 : 0.5) : 0.0;
-		Last = head;
+		const Vec3 way = Normalized({head.x - watcher.x, head.y - watcher.y, 0.0}, {1, 0, 0}), moved = head - Anchor;
+		const double along = std::fabs(Dot(moved, way)), across = std::fabs(moved.x * way.y - moved.y * way.x), up = std::fabs(head.z - LastHeight);
+		const bool same = Known && sinceLast < CrewTuning::SamePlaceSeconds && across < CrewTuning::SamePlaceCm && along < 200.0 && std::fabs(moved.z) < 150.0;
+		Repeats = same ? Repeats + (up < 25.0 ? 1.0 : 0.5) * std::min(sinceLast / CrewTuning::HiddenFully, 1.0) : 0.0;
+		Anchor = same ? Anchor : head; // it does not move along with somebody who walks past posts
+		LastHeight = head.z;
 		Known = true;
 	}
 	void Forget() { *this = {}; }
 
 private:
-	Vec3 Last;
+	Vec3 Anchor;
+	double LastHeight = 0.0;
 	bool Known = false;
 };
 

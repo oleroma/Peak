@@ -32,7 +32,7 @@ inline int MotionSteps(double dt) { return std::max(static_cast<int>(std::ceil(d
 namespace Pace
 {
 constexpr double Walk = 180.0; // half a stick, or aiming
-constexpr double Jog = 360.0;
+constexpr double Jog = 330.0;
 constexpr double Sprint = 620.0; // with empty hands and fresh lungs
 constexpr double Crouch = 170.0;
 constexpr double Sideways = 0.85;
@@ -59,17 +59,17 @@ inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * spee
 }
 
 /**
- * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 30 ms, so the
+ * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 20 ms, so the
  * answer to the stick is immediate and only the speed is late.
  */
 struct LegDrive
 {
-	static constexpr double PushOff = 1150.0; // from a standstill, falling as the legs have to move faster
-	static constexpr double Brake = 950.0;
+	static constexpr double PushOff = 1700.0; // from a standstill, falling as the legs have to move faster
+	static constexpr double Brake = 2100.0;
 	static constexpr double Coast = 520.0;    // only slowing down
 	static constexpr double Grip = 1050.0;    // sideways, about what a boot holds on concrete
-	static constexpr double PushDelay = 0.03; // how long muscles take
-	static constexpr double Settle = 0.13;    // over four times PushDelay, or it would swing past the wanted speed
+	static constexpr double PushDelay = 0.02; // how long muscles take
+	static constexpr double Settle = 0.08;    // four times PushDelay, or it would swing past the wanted speed
 
 	Vec3 Push; // cm/s2, on the ground plane
 

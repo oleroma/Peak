@@ -8,7 +8,9 @@
 #include "HAL/IConsoleManager.h"
 #include "PeakCity.h"
 #include "PeakSky.h"
+#include "RHI.h"
 #include "RHIGlobals.h"
+#include "RHIStats.h"
 
 static TAutoConsoleVariable<int32> CVarPeakQuality(TEXT("peak.Quality"), -1, TEXT("0 Low, 1 Medium, 2 High, 3 Ultra. -1 leaves it to the settings menu."));
 
@@ -30,7 +32,9 @@ PeakCore::QualityLevel Peak::AutomaticQuality()
 	static const PeakCore::QualityLevel Level = []
 	{
 		const FString& Card = GRHIGlobals.GpuInfo.AdapterName;
-		const double Memory = static_cast<double>(GRHIGlobals.GpuInfo.DedicatedVideoMemory) / (1024.0 * 1024.0 * 1024.0);
+		FTextureMemoryStats Stats;
+		RHIGetTextureMemoryStats(Stats);
+		const double Memory = FMath::Max(static_cast<double>(Stats.DedicatedVideoMemory), 0.0) / (1024.0 * 1024.0 * 1024.0);
 		const PeakCore::QualityLevel Found = PeakCore::QualityFor(TCHAR_TO_UTF8(*Card), Memory);
 		UE_LOG(LogTemp, Display, TEXT("Peak: graphics card %s with %.1f GB gets %s"), *Card, Memory, ANSI_TO_TCHAR(PeakCore::QualityName(Found)));
 		return Found;

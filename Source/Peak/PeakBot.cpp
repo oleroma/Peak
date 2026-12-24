@@ -470,7 +470,10 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		}
 		SightClear = ClearnessOf(Me, *Seen);
 		Edge = PartLocation(*Seen, Part);
-		const bool bAppears = Now - InViewTime > 0.3 || bNewFace;
+		const double Hidden = Now - InViewTime;
+		// Longer than one look apart, or somebody who never left would come out again and again.
+		const bool bComesOut = bNewFace || (Hidden > PeakCore::CrewTuning::HiddenLeast && Hidden > Elapsed + 0.01);
+		const bool bAppears = bNewFace || Hidden > PeakCore::CrewTuning::HiddenFully;
 		Share = bAppears ? Shows : 0.5 * (Shows + HalfShare);
 		HalfShare = Shows;
 		if (bAppears)
@@ -479,13 +482,16 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 			const FRotator Off = (PartLocation(*Seen, Part) - Me.EyeLocation()).Rotation() - GetControlRotation();
 			const double OffAim = FVector2D(FRotator::NormalizeAxis(Off.Yaw), FRotator::NormalizeAxis(Off.Pitch)).Size();
 			bExpected = Enemy.Get() == Seen && !bGunDown && PeakCore::IsExpected(Mood, Now - KnownTime, OffAim);
+			DangerLimit = PeakCore::DangerNeeded(FMath::FRand());
+		}
+		if (bComesOut)
+		{
 			if (bNewFace)
 			{
 				Places.Forget();
 			}
-			Places.Appears(Peak::ToCore(Me.EyeLocation()), Peak::ToCore(Seen->HeadLocation()), Now - InViewTime);
+			Places.Appears(Peak::ToCore(Me.EyeLocation()), Peak::ToCore(Seen->HeadLocation()), Hidden);
 			bAnswered = false;
-			DangerLimit = PeakCore::DangerNeeded(FMath::FRand());
 		}
 		InViewTime = Now;
 	}
@@ -1286,9 +1292,9 @@ void APeakBot::AnswerLooks(const APeakCharacter& Me, const APeakGameMode& Mode)
 	PeakCore::CornerFacts Facts;
 	Facts.Looks = 1 + FMath::FloorToInt32(Places.Repeats);
 	Facts.SinceSeen = Now - InViewTime;
-	if (Facts.Looks < PeakCore::StaleLooks || Facts.SinceSeen < 0.4)
+	if (Facts.Looks < PeakCore::StaleLooks)
 	{
-		return;
+		return; // spares the rest of the work
 	}
 	PeakCore::FlankFacts Round = FlankChance(Me, Mode);
 	Round.Looks = Facts.Looks;

@@ -200,7 +200,9 @@ struct CornerFacts
 /** Asked once after every look. The first two cost nothing but danger, then the place itself is no longer safe. */
 inline CornerAnswer AnswerCorner(const CornerFacts& f, double roll)
 {
-	if (f.Looks < StaleLooks || f.SinceSeen < 0.4 || !f.Rounds)
+	// Normally he waits a moment whether it goes on. Somebody who never stays in for that long gets it at once.
+	const double pause = f.Looks > StaleLooks ? CrewTuning::HiddenLeast : 0.4;
+	if (f.Looks < StaleLooks || f.SinceSeen < pause || !f.Rounds)
 	{
 		return CornerAnswer::Wait;
 	}
