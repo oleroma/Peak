@@ -180,7 +180,10 @@ void TestStances()
 			{
 				const double bow = std::asin(b.Chest.Z.x) * RadToDeg;
 				EXPECT(bow > 17.0 && bow < 27.0); // into the gun, as people do who expect it to kick
-				EXPECT(b.Shoulder[1].z > b.Chest.Point({0, 18.5, 141}).z + 6.0 && b.Head.Point({-1.5, 0, 150}).x > b.Chest.Point({-1.5, 0, 150}).x + (pistol ? -2.0 : 2.0)); // shoulders up, head out in front of them
+				// Only the shoulder behind the stock comes up, and never to the ear. The other one stays down and goes forward after its hand.
+				const double rest = Dot(b.Shoulder[0] - b.Chest.Point({0, -18.5, 141}), b.Chest.Z), firing = Dot(b.Shoulder[1] - b.Chest.Point({0, 18.5, 141}), b.Chest.Z);
+				EXPECT(firing < 7.5 && (pistol ? rest < 6.0 : rest > -2.0 && rest < 3.0 && firing > rest + 3.0));
+				EXPECT(b.Head.Point({-1.5, 0, 150}).x > b.Chest.Point({-1.5, 0, 150}).x + (pistol ? -2.0 : 2.0)); // the head comes forward to the stock
 			}
 		}
 		std::printf("  gun %d aimed in every posture: wrists %.0f %.0f deg\n", w, wrist[0], wrist[1]);

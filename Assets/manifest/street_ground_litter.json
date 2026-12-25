@@ -1,0 +1,2990 @@
+[
+ {
+  "id": "Street/BagsA",
+  "kind": "static_mesh",
+  "title": "Rubbish bags at the kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BagsA/BagsA.glb",
+    "sha256": "bb5d0d88583221c590849b957a1bcee1b358e6be0b002855bfb683017bf125f4",
+    "bytes": 549112
+   },
+   {
+    "path": "Street/Bags/Trashbag_color.jpg",
+    "sha256": "00d74236d41f1ea1e3ecc7fabc625c8621bc4a44a9d3fc9871f68f70a18cfeb3",
+    "bytes": 299347
+   },
+   {
+    "path": "Street/Bags/Trashbag_normal.jpg",
+    "sha256": "e92ef99972c85f719b8fc16d5919d09101338e2e9f8db75bf2fb4cd732d1d3cb",
+    "bytes": 740962
+   },
+   {
+    "path": "Street/Bags/Trashbag_orm.jpg",
+    "sha256": "8794a77077ee7293def225282657da78ad0ce1316491d99221c103985a4c3647",
+    "bytes": 567038
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/BagsA/BagsA.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Trashbag": {
+    "color": "Street/Bags/Trashbag_color.jpg",
+    "normal": "Street/Bags/Trashbag_normal.jpg",
+    "orm": "Street/Bags/Trashbag_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 18904,
+  "box_cm": [
+   [
+    -81.9,
+    0.5,
+    -0.4
+   ],
+   [
+    131.5,
+    96.5,
+    77.5
+   ]
+  ],
+  "sources": [
+   {
+    "title": "Trashbag",
+    "author": "Poly Haven",
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/trashbag",
+    "taken_from": "https://polyhaven.com"
+   }
+  ]
+ },
+ {
+  "id": "Street/BagsB",
+  "kind": "static_mesh",
+  "title": "Rubbish bags at the kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BagsB/BagsB.glb",
+    "sha256": "ccafae3cba06a45e2da154d10ffbb465d141822857588932679226d336268a7c",
+    "bytes": 324600
+   },
+   {
+    "path": "Street/Bags/Trashbag_color.jpg",
+    "sha256": "00d74236d41f1ea1e3ecc7fabc625c8621bc4a44a9d3fc9871f68f70a18cfeb3",
+    "bytes": 299347
+   },
+   {
+    "path": "Street/Bags/Trashbag_normal.jpg",
+    "sha256": "e92ef99972c85f719b8fc16d5919d09101338e2e9f8db75bf2fb4cd732d1d3cb",
+    "bytes": 740962
+   },
+   {
+    "path": "Street/Bags/Trashbag_orm.jpg",
+    "sha256": "8794a77077ee7293def225282657da78ad0ce1316491d99221c103985a4c3647",
+    "bytes": 567038
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/BagsB/BagsB.glb",
+  "materials": {
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Trashbag": {
+    "color": "Street/Bags/Trashbag_color.jpg",
+    "normal": "Street/Bags/Trashbag_normal.jpg",
+    "orm": "Street/Bags/Trashbag_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11064,
+  "box_cm": [
+   [
+    -127.8,
+    0.5,
+    -0.4
+   ],
+   [
+    48.5,
+    97.4,
+    63.0
+   ]
+  ],
+  "sources": [
+   {
+    "title": "Trashbag",
+    "author": "Poly Haven",
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/trashbag",
+    "taken_from": "https://polyhaven.com"
+   }
+  ]
+ },
+ {
+  "id": "Street/ButtsA",
+  "kind": "static_mesh",
+  "title": "Cigarette ends",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ButtsA/ButtsA.glb",
+    "sha256": "8386769de399db72cf760808a9d709eecbec616303d637e61c7ec23d2e1271a4",
+    "bytes": 234180
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ButtsA/ButtsA.glb",
+  "materials": {
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3768,
+  "box_cm": [
+   [
+    -60.9,
+    -58.3,
+    -0.1
+   ],
+   [
+    58.9,
+    57.0,
+    1.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/GlassCubesA",
+  "kind": "static_mesh",
+  "title": "Broken car window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/GlassCubesA/GlassCubesA.glb",
+    "sha256": "bc7a765ef04425c4c15ba0c1fa141e93968e39234c98b391b0ed1b56c01184bc",
+    "bytes": 1080180
+   }
+  ],
+  "main": "Street/GlassCubesA/GlassCubesA.glb",
+  "materials": {
+   "GlassEdge": {
+    "tint": [
+     0.2747,
+     0.4621,
+     0.3916
+    ],
+    "roughness": 0.22,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 15400,
+  "box_cm": [
+   [
+    -145.0,
+    -144.2,
+    -0.0
+   ],
+   [
+    143.0,
+    142.8,
+    4.2
+   ]
+  ],
+  "pieces": 1540
+ },
+ {
+  "id": "Street/GlassCubesB",
+  "kind": "static_mesh",
+  "title": "Broken car window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/GlassCubesB/GlassCubesB.glb",
+    "sha256": "a0264d7fbd5682c80f3b4017c9b3969aa859fff146d8f35a3cd8f3b026c85a19",
+    "bytes": 828180
+   }
+  ],
+  "main": "Street/GlassCubesB/GlassCubesB.glb",
+  "materials": {
+   "GlassEdge": {
+    "tint": [
+     0.2747,
+     0.4621,
+     0.3916
+    ],
+    "roughness": 0.22,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11800,
+  "box_cm": [
+   [
+    -143.9,
+    -144.1,
+    -0.0
+   ],
+   [
+    144.7,
+    142.6,
+    2.6
+   ]
+  ],
+  "pieces": 1180
+ },
+ {
+  "id": "Street/GlassShardsA",
+  "kind": "static_mesh",
+  "title": "Broken facade glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/GlassShardsA/GlassShardsA.glb",
+    "sha256": "8b2c12b523fb1130070784277670913a35e464ff049abd3c8f9fcd67bd94ec4b",
+    "bytes": 200604
+   }
+  ],
+  "main": "Street/GlassShardsA/GlassShardsA.glb",
+  "materials": {
+   "GlassEdge": {
+    "tint": [
+     0.2747,
+     0.4621,
+     0.3916
+    ],
+    "roughness": 0.22,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2608,
+  "box_cm": [
+   [
+    -117.4,
+    -109.5,
+    -0.0
+   ],
+   [
+    120.1,
+    119.3,
+    4.8
+   ]
+  ],
+  "pieces": 40
+ },
+ {
+  "id": "Street/GlassShardsB",
+  "kind": "static_mesh",
+  "title": "Broken facade glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/GlassShardsB/GlassShardsB.glb",
+    "sha256": "c95ad55fea2aa7a3ec41ff21bcda79c11c9596347203606b35b5fef67ad6478b",
+    "bytes": 315176
+   }
+  ],
+  "main": "Street/GlassShardsB/GlassShardsB.glb",
+  "materials": {
+   "GlassEdge": {
+    "tint": [
+     0.2747,
+     0.4621,
+     0.3916
+    ],
+    "roughness": 0.22,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4136,
+  "box_cm": [
+   [
+    -97.7,
+    -98.7,
+    -0.0
+   ],
+   [
+    96.5,
+    97.1,
+    11.4
+   ]
+  ],
+  "pieces": 87
+ },
+ {
+  "id": "Street/LeavesA",
+  "kind": "static_mesh",
+  "title": "Autumn leaves",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/LeavesA/LeavesA.glb",
+    "sha256": "60a014651ad89f5113dfd7b1b978d88f66bf883ae04013f8f17fd33064ea2946",
+    "bytes": 335176
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   }
+  ],
+  "main": "Street/LeavesA/LeavesA.glb",
+  "materials": {
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8680,
+  "box_cm": [
+   [
+    -108.0,
+    -110.1,
+    0.0
+   ],
+   [
+    103.2,
+    107.4,
+    4.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/LeavesB",
+  "kind": "static_mesh",
+  "title": "Autumn leaves",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/LeavesB/LeavesB.glb",
+    "sha256": "ddf75cc5b91aade99facec0b6cccb1ac02139e78e1ab1c7daa51357cc7b7c34c",
+    "bytes": 247536
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   }
+  ],
+  "main": "Street/LeavesB/LeavesB.glb",
+  "materials": {
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6500,
+  "box_cm": [
+   [
+    -129.4,
+    -74.1,
+    0.0
+   ],
+   [
+    130.0,
+    67.9,
+    4.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterA",
+  "kind": "static_mesh",
+  "title": "Street litter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterA/LitterA.glb",
+    "sha256": "76acdd4685c57464d8df8297f165e5d7260fcfd9ddf7fc0455a5dd8aa13a9520",
+    "bytes": 269816
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterA/LitterA.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7256,
+  "box_cm": [
+   [
+    -100.1,
+    -98.5,
+    -0.1
+   ],
+   [
+    85.9,
+    87.2,
+    12.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterB",
+  "kind": "static_mesh",
+  "title": "Street litter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterB/LitterB.glb",
+    "sha256": "5f1733f5cc8e431549dbbcd09c6609512345b0fd8fcbf162358759cccbd23aba",
+    "bytes": 271456
+   },
+   {
+    "path": "Street/Pages/Bag_Color.jpg",
+    "sha256": "8bb58df2b3cfa7223a2dc914a49268dfd259da428f9d2c8af4ffc22647e93453",
+    "bytes": 48844
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterB/LitterB.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Film": {
+    "color": "Street/Pages/Bag_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.86,
+     0.87,
+     0.87
+    ],
+    "roughness": 0.36,
+    "metallic": 0.0,
+    "normal_strength": 1.3
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7776,
+  "box_cm": [
+   [
+    -79.5,
+    -83.1,
+    -0.1
+   ],
+   [
+    88.2,
+    86.7,
+    8.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterC",
+  "kind": "static_mesh",
+  "title": "Street litter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterC/LitterC.glb",
+    "sha256": "a9bfdc8c493882b2371e75ef37f1814941a1e55c495d1fa3ac422eff353a4c03",
+    "bytes": 241172
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterC/LitterC.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6744,
+  "box_cm": [
+   [
+    -103.3,
+    -103.4,
+    -0.1
+   ],
+   [
+    103.2,
+    105.2,
+    8.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterD",
+  "kind": "static_mesh",
+  "title": "Street litter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterD/LitterD.glb",
+    "sha256": "c2497d9591d557026c9d4691e6b34ffffc17d13fdafbc98a8cc460f5555e9a84",
+    "bytes": 114068
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterD/LitterD.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2826,
+  "box_cm": [
+   [
+    -54.4,
+    -62.7,
+    -0.1
+   ],
+   [
+    53.6,
+    64.7,
+    8.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterGutterA",
+  "kind": "static_mesh",
+  "title": "Litter in the gutter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterGutterA/LitterGutterA.glb",
+    "sha256": "ba6956eb8ca1ff4acc11e5ade08f2e81987e664e47bb721128d83e3afa481cf4",
+    "bytes": 387748
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterGutterA/LitterGutterA.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 9968,
+  "box_cm": [
+   [
+    -100.0,
+    0.1,
+    -0.1
+   ],
+   [
+    100.0,
+    37.7,
+    9.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterGutterB",
+  "kind": "static_mesh",
+  "title": "Litter in the gutter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterGutterB/LitterGutterB.glb",
+    "sha256": "68dde9e38662c761c54537304ef84d4c08343f292d21ce5ad086c613bb33eb1d",
+    "bytes": 429200
+   },
+   {
+    "path": "Street/Pages/Bag_Color.jpg",
+    "sha256": "8bb58df2b3cfa7223a2dc914a49268dfd259da428f9d2c8af4ffc22647e93453",
+    "bytes": 48844
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterGutterB/LitterGutterB.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Film": {
+    "color": "Street/Pages/Bag_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.86,
+     0.87,
+     0.87
+    ],
+    "roughness": 0.36,
+    "metallic": 0.0,
+    "normal_strength": 1.3
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11496,
+  "box_cm": [
+   [
+    -100.0,
+    0.1,
+    -0.1
+   ],
+   [
+    100.0,
+    34.2,
+    9.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/LitterGutterC",
+  "kind": "static_mesh",
+  "title": "Litter in the gutter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LitterGutterC/LitterGutterC.glb",
+    "sha256": "dd8f9193ae8116974588b24a14ad0dd1203824c064215690a9eada77cd99cb9b",
+    "bytes": 468396
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LitterGutterC/LitterGutterC.glb",
+  "materials": {
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   },
+   "Silt": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.34,
+     0.33,
+     0.32
+    ],
+    "roughness": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11150,
+  "box_cm": [
+   [
+    -101.5,
+    0.1,
+    -0.1
+   ],
+   [
+    100.0,
+    33.8,
+    12.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostBriefcase",
+  "kind": "static_mesh",
+  "title": "Briefcase",
+  "author": "Bryan",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/2b576e4feafc42cb9064d0e8724dc54e",
+  "changes": "Lying flat with papers of our own beside it, smaller pictures.",
+  "files": [
+   {
+    "path": "Street/LostBriefcase/LostBriefcase.glb",
+    "sha256": "5c2a673a926d14eda92720195ad5a5fd01778001d579ddc1104e5b46c2537b00",
+    "bytes": 208220
+   },
+   {
+    "path": "Street/LostBriefcase/Leather_color.jpg",
+    "sha256": "a8c41d82f1b577a2dab3cc0669a8795ef009cd545fa75511757abfb1c6077ea3",
+    "bytes": 69838
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/LostBriefcase/LostBriefcase.glb",
+  "materials": {
+   "Leather": {
+    "color": "Street/LostBriefcase/Leather_color.jpg",
+    "tint": [
+     0.0688,
+     0.0688,
+     0.0688
+    ],
+    "roughness": 0.498,
+    "metallic": 0.0
+   },
+   "Locks": {
+    "tint": [
+     0.7411,
+     0.5723,
+     0.0289
+    ],
+    "roughness": 0.25,
+    "metallic": 1.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 7080,
+  "box_cm": [
+   [
+    -64.1,
+    -22.9,
+    -0.2
+   ],
+   [
+    56.6,
+    71.9,
+    12.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostCupTray",
+  "kind": "static_mesh",
+  "title": "Coffee for four",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/LostCupTray/LostCupTray.glb",
+    "sha256": "93cff3e36760d6f2d8ce7ea2585a867253070fc2b0ca7e27727b2e0bf625bdab",
+    "bytes": 187948
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   }
+  ],
+  "main": "Street/LostCupTray/LostCupTray.glb",
+  "materials": {
+   "Coffee": {
+    "tint": [
+     0.0103,
+     0.0048,
+     0.0024
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Pulp": {
+    "tint": [
+     0.2582,
+     0.2159,
+     0.1683
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5896,
+  "box_cm": [
+   [
+    -49.9,
+    -14.4,
+    -0.1
+   ],
+   [
+    35.0,
+    34.2,
+    13.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostFolder",
+  "kind": "static_mesh",
+  "title": "A folder whose papers slid out",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/LostFolder/LostFolder.glb",
+    "sha256": "d2cb213adb3153f333a818a7d91a308938951a2b566c476a43086f4c89be15c2",
+    "bytes": 21564
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/LostFolder/LostFolder.glb",
+  "materials": {
+   "Manila": {
+    "tint": [
+     0.5457,
+     0.3515,
+     0.1329
+    ],
+    "roughness": 0.72,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 588,
+  "box_cm": [
+   [
+    -26.5,
+    -20.3,
+    0.0
+   ],
+   [
+    66.3,
+    38.6,
+    8.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostHandbag",
+  "kind": "static_mesh",
+  "title": "purse",
+  "author": "gunoghlu",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/794260e00fa44910b073f89fbcab2885",
+  "changes": "Lying on its back with things of our own spilled in front of it, fewer triangles, smaller pictures.",
+  "files": [
+   {
+    "path": "Street/LostHandbag/LostHandbag.glb",
+    "sha256": "415b4c22abcd8ba66186dbf74f86efd874fd204927168be7a12d5ae483923921",
+    "bytes": 316760
+   },
+   {
+    "path": "Street/LostHandbag/Handbag_color.jpg",
+    "sha256": "a87af88204379409b36a68f0e507690537d8cd06b930754cf3a97331f25097a8",
+    "bytes": 139935
+   },
+   {
+    "path": "Street/Pages/Packaging_Color.jpg",
+    "sha256": "6255939e95b0e62585128467939461380eb17abcbacf4d64a8c6d6eecf5bebe9",
+    "bytes": 201623
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/LostHandbag/LostHandbag.glb",
+  "materials": {
+   "Aluminium": {
+    "tint": [
+     0.4564,
+     0.4678,
+     0.4793
+    ],
+    "roughness": 0.34,
+    "metallic": 1.0
+   },
+   "Handbag": {
+    "color": "Street/LostHandbag/Handbag_color.jpg",
+    "tint": [
+     0.62,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "Packaging": {
+    "color": "Street/Pages/Packaging_Color.jpg",
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 11216,
+  "box_cm": [
+   [
+    -37.5,
+    -18.9,
+    -0.1
+   ],
+   [
+    31.4,
+    52.3,
+    16.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostPhone",
+  "kind": "static_mesh",
+  "title": "A phone that still rings",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/LostPhone/LostPhone.glb",
+    "sha256": "b213f9dd494571f237141d45532b19dfe0b6ff526776af6778f39592cd615a8d",
+    "bytes": 8968
+   },
+   {
+    "path": "Street/Pages/Screen_Color.jpg",
+    "sha256": "e849a004546082f16974554b6e6422d514df26b6056d8711f8dc795428052cb5",
+    "bytes": 64029
+   }
+  ],
+  "main": "Street/LostPhone/LostPhone.glb",
+  "materials": {
+   "PhoneBody": {
+    "tint": [
+     0.011,
+     0.0123,
+     0.0144
+    ],
+    "roughness": 0.32,
+    "metallic": 0.0
+   },
+   "Screen": {
+    "color": "Street/Pages/Screen_Color.jpg",
+    "emissive": "Street/Pages/Screen_Color.jpg",
+    "glow": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "roughness": 0.08,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 214,
+  "box_cm": [
+   [
+    -3.7,
+    -7.7,
+    0.0
+   ],
+   [
+    3.7,
+    7.7,
+    0.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostPram",
+  "kind": "static_mesh",
+  "title": "Stroller \"Malvina\" (USSR)",
+  "author": "finirpar",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/2d5a44bcd0f64721a1aee3f1ab4f278f",
+  "changes": "Tipped over on its side, smaller pictures.",
+  "files": [
+   {
+    "path": "Street/LostPram/LostPram.glb",
+    "sha256": "43f60549a3b831e350cf604812564ddcdd436199836eb2123807904a047a28d9",
+    "bytes": 242872
+   },
+   {
+    "path": "Street/LostPram/Pram_color.jpg",
+    "sha256": "382c553c0846782ab7eed3784fece1c4da472a7f71f7b1996cd33ebbc4321b62",
+    "bytes": 208258
+   },
+   {
+    "path": "Street/LostPram/Pram_normal.jpg",
+    "sha256": "79bfbbf326da97338fb3c210bc0700de779a321d10c5a7419ac64fabc3bf78c0",
+    "bytes": 334572
+   },
+   {
+    "path": "Street/LostPram/Pram_orm.jpg",
+    "sha256": "752ac221bef7d43c51b97ef6acf27fbb276b30948147c89ad64b8addf7c2d830",
+    "bytes": 208928
+   }
+  ],
+  "main": "Street/LostPram/LostPram.glb",
+  "materials": {
+   "Pram": {
+    "color": "Street/LostPram/Pram_color.jpg",
+    "normal": "Street/LostPram/Pram_normal.jpg",
+    "orm": "Street/LostPram/Pram_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 1.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5830,
+  "box_cm": [
+   [
+    -45.2,
+    -67.1,
+    -0.2
+   ],
+   [
+    38.8,
+    64.2,
+    46.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostShoe",
+  "kind": "static_mesh",
+  "title": "Worn Vagabond women Leather Boot",
+  "author": "Lassi Kaukonen",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/a77f8c86090042c1973db829e3fb8b1e",
+  "changes": "One boot lying on its side, its leather brown, fewer triangles, smaller pictures.",
+  "files": [
+   {
+    "path": "Street/LostShoe/LostShoe.glb",
+    "sha256": "0f46f44a268fff87c8e5ff7f93e3e3828efe2ea264bc02276c649559f9e8bde5",
+    "bytes": 187712
+   },
+   {
+    "path": "Street/LostShoe/Shoe_color.jpg",
+    "sha256": "10ab4a3732c433ea1fd91bbe9c8abbba240241ec421de299814afefaa926d09b",
+    "bytes": 207843
+   },
+   {
+    "path": "Street/LostShoe/Shoe_normal.jpg",
+    "sha256": "de16cec77bdfa50a65b14b15084ca72f0ca6c45fd4eb49cfeb9112607b272cea",
+    "bytes": 239144
+   },
+   {
+    "path": "Street/LostShoe/Shoe_orm.jpg",
+    "sha256": "98cbda857d976fcccd9ff851f37baaaf1a563fd89b6fc1d08bf52ddfc412b109",
+    "bytes": 6428
+   }
+  ],
+  "main": "Street/LostShoe/LostShoe.glb",
+  "materials": {
+   "Shoe": {
+    "color": "Street/LostShoe/Shoe_color.jpg",
+    "normal": "Street/LostShoe/Shoe_normal.jpg",
+    "orm": "Street/LostShoe/Shoe_orm.jpg",
+    "tint": [
+     0.8502,
+     0.8502,
+     0.8502
+    ],
+    "roughness": 0.559,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5196,
+  "box_cm": [
+   [
+    -16.2,
+    -16.7,
+    -0.1
+   ],
+   [
+    9.4,
+    16.5,
+    9.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/LostUmbrella",
+  "kind": "static_mesh",
+  "title": "Elegant umbrella",
+  "author": "Araon",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/ca9bb8c8ffc640c6a9be8ad5f341c9c4",
+  "changes": "Blown inside out and lying on its rim.",
+  "files": [
+   {
+    "path": "Street/LostUmbrella/LostUmbrella.glb",
+    "sha256": "e5869ed7584d11362c5fdc2348c0c95414ef1db7d84190ba846c51680ccccfbf",
+    "bytes": 140280
+   },
+   {
+    "path": "Street/LostUmbrella/Umbrella_color.jpg",
+    "sha256": "e5c45c83948180fd56d25751e8024a36480b5c48ade1ff8c74e2e31778ed09af",
+    "bytes": 80181
+   },
+   {
+    "path": "Street/LostUmbrella/Umbrella_normal.jpg",
+    "sha256": "c0d389b6f98510ed71e4a6f274f4da6c6b62d610947247030e781689337dddce",
+    "bytes": 122147
+   },
+   {
+    "path": "Street/LostUmbrella/Umbrella_orm.jpg",
+    "sha256": "04b13dce7139bec096063d56c817b0677c4f65d0ce2d392cbcddc4b95cd5a7c3",
+    "bytes": 42117
+   }
+  ],
+  "main": "Street/LostUmbrella/LostUmbrella.glb",
+  "materials": {
+   "Umbrella": {
+    "color": "Street/LostUmbrella/Umbrella_color.jpg",
+    "normal": "Street/LostUmbrella/Umbrella_normal.jpg",
+    "orm": "Street/LostUmbrella/Umbrella_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4292,
+  "box_cm": [
+   [
+    -52.3,
+    -42.5,
+    -0.1
+   ],
+   [
+    52.3,
+    42.5,
+    78.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/PapersA",
+  "kind": "static_mesh",
+  "title": "Office paper on the road",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersA/PapersA.glb",
+    "sha256": "ea6dd496ff10bb53182601b3626bddf6798b83c6727c45ae767c661056228dc9",
+    "bytes": 209964
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersA/PapersA.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5580,
+  "box_cm": [
+   [
+    -115.6,
+    -179.2,
+    -0.1
+   ],
+   [
+    139.6,
+    151.1,
+    8.9
+   ]
+  ],
+  "sheets": 62
+ },
+ {
+  "id": "Street/PapersB",
+  "kind": "static_mesh",
+  "title": "Office paper on the road",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersB/PapersB.glb",
+    "sha256": "3c79c39840c789bed999c260764c0636630d6f95406e00f5a17e4838b9a42b4b",
+    "bytes": 89216
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersB/PapersB.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2160,
+  "box_cm": [
+   [
+    -107.6,
+    -108.9,
+    -0.1
+   ],
+   [
+    64.3,
+    99.9,
+    6.6
+   ]
+  ],
+  "sheets": 26
+ },
+ {
+  "id": "Street/PapersC",
+  "kind": "static_mesh",
+  "title": "Office paper on the road",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersC/PapersC.glb",
+    "sha256": "887b7aa07502e6b562f674fd0dedfe8556a3566a64a81af645dd8c0f6ed3fd44",
+    "bytes": 145292
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersC/PapersC.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3400,
+  "box_cm": [
+   [
+    -127.1,
+    -144.2,
+    -0.1
+   ],
+   [
+    136.4,
+    123.1,
+    8.9
+   ]
+  ],
+  "sheets": 24
+ },
+ {
+  "id": "Street/PapersD",
+  "kind": "static_mesh",
+  "title": "Office paper on the road",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersD/PapersD.glb",
+    "sha256": "5a0a4a5fcb679967eef7564b1453b31cee34222d88541b836fa55e8c496d0a87",
+    "bytes": 38372
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersD/PapersD.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1272,
+  "box_cm": [
+   [
+    -46.1,
+    -96.8,
+    0.0
+   ],
+   [
+    39.6,
+    67.6,
+    8.6
+   ]
+  ],
+  "sheets": 17
+ },
+ {
+  "id": "Street/PapersDriftA",
+  "kind": "static_mesh",
+  "title": "Office paper against a kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersDriftA/PapersDriftA.glb",
+    "sha256": "81311d2380ed3edcf116676336637bc10d27a1f75cab118bafd6dde4cdcdd6c7",
+    "bytes": 323528
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersDriftA/PapersDriftA.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8872,
+  "box_cm": [
+   [
+    -100.5,
+    0.1,
+    -0.1
+   ],
+   [
+    98.5,
+    69.7,
+    13.0
+   ]
+  ],
+  "sheets": 70
+ },
+ {
+  "id": "Street/PapersDriftB",
+  "kind": "static_mesh",
+  "title": "Office paper against a kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersDriftB/PapersDriftB.glb",
+    "sha256": "77d0551797fc9dff4653005755e0ceab1649280a9e0025378eb89559e58797a2",
+    "bytes": 224972
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersDriftB/PapersDriftB.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5268,
+  "box_cm": [
+   [
+    -93.5,
+    0.4,
+    -0.1
+   ],
+   [
+    86.5,
+    67.7,
+    12.9
+   ]
+  ],
+  "sheets": 45
+ },
+ {
+  "id": "Street/PapersDriftC",
+  "kind": "static_mesh",
+  "title": "Office paper against a kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersDriftC/PapersDriftC.glb",
+    "sha256": "c44b96b9508c161d5e9aaa37b54f103d65e55ae0d7f900469d9a8f2f2cf00f01",
+    "bytes": 326756
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersDriftC/PapersDriftC.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8856,
+  "box_cm": [
+   [
+    -103.3,
+    0.2,
+    -0.1
+   ],
+   [
+    103.8,
+    69.7,
+    13.0
+   ]
+  ],
+  "sheets": 92
+ },
+ {
+  "id": "Street/PapersE",
+  "kind": "static_mesh",
+  "title": "Office paper on the road",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersE/PapersE.glb",
+    "sha256": "b23eb46bb995375fb49670073434618acfb35c81aa59b1f7e52a0e8bf1d4ddb5",
+    "bytes": 500548
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersE/PapersE.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 14200,
+  "box_cm": [
+   [
+    -153.9,
+    -142.6,
+    -0.1
+   ],
+   [
+    137.2,
+    146.3,
+    8.9
+   ]
+  ],
+  "sheets": 150
+ },
+ {
+  "id": "Street/PapersF",
+  "kind": "static_mesh",
+  "title": "Office paper on the road",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_litter.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PapersF/PapersF.glb",
+    "sha256": "be7bdca698c17dc26ab35c28d0369ec22d9db4f59066c2dac7aebaa4317e36f7",
+    "bytes": 118776
+   },
+   {
+    "path": "Street/Pages/Pages_Color.jpg",
+    "sha256": "5b53d81a0734551c830ba65b7ab1d4b8729ce88f1d21d840148779555e8192ae",
+    "bytes": 1040018
+   },
+   {
+    "path": "Street/Pages/Pages_Normal.jpg",
+    "sha256": "d0552c10e6e5905a34c9678ba508e0fb55d3739ad93a75c6a6fd0880a84f8414",
+    "bytes": 53007
+   }
+  ],
+  "main": "Street/PapersF/PapersF.glb",
+  "materials": {
+   "Paper": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.92,
+     0.92,
+     0.91
+    ],
+    "roughness": 0.78,
+    "metallic": 0.0,
+    "normal_strength": 1.0
+   },
+   "PaperWet": {
+    "color": "Street/Pages/Pages_Color.jpg",
+    "normal": "Street/Pages/Pages_Normal.jpg",
+    "tint": [
+     0.68,
+     0.68,
+     0.66
+    ],
+    "roughness": 0.26,
+    "metallic": 0.0,
+    "normal_strength": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3268,
+  "box_cm": [
+   [
+    -102.0,
+    -55.0,
+    -0.1
+   ],
+   [
+    130.4,
+    56.3,
+    8.7
+   ]
+  ],
+  "sheets": 30
+ }
+]

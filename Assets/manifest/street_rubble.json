@@ -97,8 +97,8 @@
   "files": [
    {
     "path": "Street/RubbleBeam/RubbleBeam.glb",
-    "sha256": "664593f9f7fde3e3bb746d7b7171d216d7da2b8c82c67fdf71cf012976155d8d",
-    "bytes": 957316
+    "sha256": "fd30530a4e97c422bdb5d15bc49033f48327cb1f29b91c40a62468ff694fa0cb",
+    "bytes": 884888
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -166,9 +166,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -187,7 +187,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 30850,
+  "triangles": 30863,
   "box_cm": [
    [
     -277.3,
@@ -197,7 +197,7 @@
    [
     295.6,
     65.7,
-    58.1
+    58.0
    ]
   ]
  },
@@ -212,8 +212,8 @@
   "files": [
    {
     "path": "Street/RubbleBeamShort/RubbleBeamShort.glb",
-    "sha256": "73cc5e78eb76d09b683b4974743bd99f6aec678bfb146c893aa569942814e3c2",
-    "bytes": 803148
+    "sha256": "f348a8a3b928b9fe87c88ddd88d3d781a19aa123164a727150dc104859584fc1",
+    "bytes": 737280
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -281,9 +281,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -302,7 +302,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 25750,
+  "triangles": 25753,
   "box_cm": [
    [
     -192.8,
@@ -317,6 +317,80 @@
   ]
  },
  {
+  "id": "Street/RubbleCeiling",
+  "kind": "static_mesh",
+  "title": "RubbleCeiling",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleCeiling/RubbleCeiling.glb",
+    "sha256": "e491421ed8eb1e63f21352227f87b4e115baf1d94086f70be4d7d41bc395d3b5",
+    "bytes": 282724
+   }
+  ],
+  "main": "Street/RubbleCeiling/RubbleCeiling.glb",
+  "materials": {
+   "Grid": {
+    "tint": [
+     0.4851,
+     0.4969,
+     0.4793
+    ],
+    "roughness": 0.5,
+    "metallic": 0.3
+   },
+   "Lamp": {
+    "tint": [
+     0.5841,
+     0.5972,
+     0.5841
+    ],
+    "roughness": 0.35,
+    "metallic": 0.2
+   },
+   "Tile": {
+    "tint": [
+     0.4564,
+     0.4452,
+     0.402
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7068,
+  "box_cm": [
+   [
+    -154.5,
+    -145.8,
+    0.0
+   ],
+   [
+    159.8,
+    140.5,
+    47.2
+   ]
+  ]
+ },
+ {
   "id": "Street/RubbleColumn",
   "kind": "static_mesh",
   "title": "RubbleColumn",
@@ -327,8 +401,8 @@
   "files": [
    {
     "path": "Street/RubbleColumn/RubbleColumn.glb",
-    "sha256": "8e79cc2953bfa2cecd10ae0b869bd5e43813cd845f43b23182e283e6ed183b6d",
-    "bytes": 856564
+    "sha256": "ca15d2c481a06dc1898383115c9f45a347f59e553af0f585c6b3bce22d79a36f",
+    "bytes": 769344
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -396,9 +470,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -417,7 +491,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 26590,
+  "triangles": 26614,
   "box_cm": [
    [
     -217.7,
@@ -427,7 +501,7 @@
    [
     210.3,
     51.6,
-    46.1
+    46.0
    ]
   ]
  },
@@ -442,8 +516,8 @@
   "files": [
    {
     "path": "Street/RubbleCore/RubbleCore.glb",
-    "sha256": "849b37ea62ad99ed2188f52b59b6595995ff23f5ad8764d06163e841060bdc85",
-    "bytes": 3544248
+    "sha256": "7b0da12798cbe3e48e9164c1be1dfb9352f6736d8200fa6ca30d28845c0da2ab",
+    "bytes": 1972800
    },
    {
     "path": "Street/RubblePictures/break_color.jpg",
@@ -496,9 +570,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -517,17 +591,17 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 71220,
+  "triangles": 43610,
   "box_cm": [
    [
     -103.0,
-    -103.0,
+    -105.6,
     -3.0
    ],
    [
-    103.0,
-    103.9,
-    103.1
+    105.7,
+    104.1,
+    103.0
    ]
   ]
  },
@@ -591,9 +665,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -686,9 +760,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -842,6 +916,71 @@
   ]
  },
  {
+  "id": "Street/RubbleDuct",
+  "kind": "static_mesh",
+  "title": "RubbleDuct",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleDuct/RubbleDuct.glb",
+    "sha256": "68d4ad079d0ed88e9c88190ce586da02500cc35e22e66641d009bebfeed773d3",
+    "bytes": 257308
+   }
+  ],
+  "main": "Street/RubbleDuct/RubbleDuct.glb",
+  "materials": {
+   "Duct": {
+    "tint": [
+     0.2747,
+     0.2961,
+     0.305
+    ],
+    "roughness": 0.42,
+    "metallic": 0.8
+   },
+   "Frame": {
+    "tint": [
+     0.147,
+     0.159,
+     0.1651
+    ],
+    "roughness": 0.55,
+    "metallic": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 9760,
+  "box_cm": [
+   [
+    -125.1,
+    -38.6,
+    0.0
+   ],
+   [
+    125.1,
+    55.7,
+    47.6
+   ]
+  ]
+ },
+ {
   "id": "Street/RubbleField",
   "kind": "static_mesh",
   "title": "Interior Debris Scan",
@@ -857,8 +996,8 @@
    },
    {
     "path": "Street/RubbleField/RubbleField_color.jpg",
-    "sha256": "4f187179708d3190008861a03728cfc6b9bb0aff1d4762d7090ccafbcf4c6106",
-    "bytes": 978414
+    "sha256": "a70fb2eb7ce5af9ed5b8acf63b4b592991367e5d0f4a8a3d81ec7809d64251e0",
+    "bytes": 842194
    },
    {
     "path": "Street/RubbleField/RubbleField_normal.jpg",
@@ -905,6 +1044,121 @@
     275.6,
     264.9,
     31.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleFillBeam",
+  "kind": "static_mesh",
+  "title": "RubbleFillBeam",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleFillBeam/RubbleFillBeam.glb",
+    "sha256": "b832afda4eab93770e3ed8a68e6cb4b6a85bae2aae033396396c4a49f3d491df",
+    "bytes": 600876
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleFillBeam/RubbleFillBeam.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.74,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 17907,
+  "box_cm": [
+   [
+    -120.7,
+    -58.6,
+    -0.1
+   ],
+   [
+    115.0,
+    60.2,
+    60.0
    ]
   ]
  },
@@ -988,9 +1242,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1103,9 +1357,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1218,9 +1472,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1333,9 +1587,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1448,9 +1702,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1563,9 +1817,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1678,9 +1932,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1793,9 +2047,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1908,9 +2162,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -1954,8 +2208,8 @@
   "files": [
    {
     "path": "Street/RubbleFloorA/RubbleFloorA.glb",
-    "sha256": "eb193a509fd747ce1e2efd9b5c72b03081922580a00853010ec10bf6e4cdc68d",
-    "bytes": 2383240
+    "sha256": "678fc1455afeb01de514f29a20c48d35832e05bf3c8e3729dfdc776816cab2a5",
+    "bytes": 1780728
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -2023,9 +2277,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2044,7 +2298,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 68980,
+  "triangles": 57016,
   "box_cm": [
    [
     -509.1,
@@ -2069,8 +2323,8 @@
   "files": [
    {
     "path": "Street/RubbleFloorB/RubbleFloorB.glb",
-    "sha256": "96868b68f1dfd67339a71f549b88c219fd7d49834c6919246064a254d14c6417",
-    "bytes": 2190332
+    "sha256": "f8bc145ca3215312c04cb55c1feaf867865ad29a58ed5097ad2407999dc0c1f7",
+    "bytes": 1682636
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -2138,9 +2392,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2159,7 +2413,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 60062,
+  "triangles": 52245,
   "box_cm": [
    [
     -382.8,
@@ -2184,8 +2438,8 @@
   "files": [
    {
     "path": "Street/RubbleFloorC/RubbleFloorC.glb",
-    "sha256": "b268f4be11b8f990ed21b6f0a65d3930909a814c0543720885c504ce9c97ecc5",
-    "bytes": 1680040
+    "sha256": "c54481465f390c674e2fd0c88a76a20544197aeb08bf7f327e581c5cc1c9ecac",
+    "bytes": 1256228
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -2253,9 +2507,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2274,7 +2528,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 44891,
+  "triangles": 39040,
   "box_cm": [
    [
     -280.1,
@@ -2284,7 +2538,435 @@
    [
     336.0,
     281.2,
-    25.2
+    25.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleFrameFoot",
+  "kind": "static_mesh",
+  "title": "RubbleFrameFoot",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleFrameFoot/RubbleFrameFoot.glb",
+    "sha256": "b544e25fb8eb805cd9ee903c0c3b9793a4957c0fa5232b23969359869d6afb83",
+    "bytes": 513336
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/RubbleFrameFoot/RubbleFrameFoot.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 16590,
+  "box_cm": [
+   [
+    -79.5,
+    -99.2,
+    -6.8
+   ],
+   [
+    127.4,
+    99.2,
+    29.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleFrameHead",
+  "kind": "static_mesh",
+  "title": "RubbleFrameHead",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleFrameHead/RubbleFrameHead.glb",
+    "sha256": "c0120dc353f9ecaf5bf0afba0c34e0b96f0aad3d117a552c1b0467a2f537ecff",
+    "bytes": 427064
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/RubbleFrameHead/RubbleFrameHead.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 16590,
+  "box_cm": [
+   [
+    -109.1,
+    -99.2,
+    0.0
+   ],
+   [
+    119.1,
+    99.2,
+    29.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleFrameLeg",
+  "kind": "static_mesh",
+  "title": "RubbleFrameLeg",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleFrameLeg/RubbleFrameLeg.glb",
+    "sha256": "7bb609729b86c258389a73d20652bccd3247a3d2ed67748909be4818f50943ea",
+    "bytes": 482880
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/RubbleFrameLeg/RubbleFrameLeg.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 15956,
+  "box_cm": [
+   [
+    -179.2,
+    -45.5,
+    0.0
+   ],
+   [
+    181.3,
+    90.1,
+    42.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleFrameWhole",
+  "kind": "static_mesh",
+  "title": "RubbleFrameWhole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleFrameWhole/RubbleFrameWhole.glb",
+    "sha256": "5886add1d74c3b98d005db2a1aff8bc2bf7921db3bd81d0297110eb04688eacd",
+    "bytes": 636076
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/RubbleFrameWhole/RubbleFrameWhole.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 21200,
+  "box_cm": [
+   [
+    -193.0,
+    -99.2,
+    -2.0
+   ],
+   [
+    179.2,
+    109.3,
+    29.6
    ]
   ]
  },
@@ -2304,8 +2986,8 @@
    },
    {
     "path": "Street/RubbleHeap/RubbleHeap_color.jpg",
-    "sha256": "87df3237b1a89727c601dc8325c152cbeab96ee558ed12b7de45b6f12bff959f",
-    "bytes": 3476777
+    "sha256": "4d165999a9b2b9ee4c0700158c12423804d2c115eec544c6b987c942c3b316f1",
+    "bytes": 3105343
    },
    {
     "path": "Street/RubbleHeap/RubbleHeap_normal.jpg",
@@ -2435,9 +3117,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2568,9 +3250,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    },
    "Wall": {
@@ -2693,9 +3375,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2788,9 +3470,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2883,9 +3565,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -2978,9 +3660,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3093,9 +3775,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3208,9 +3890,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3259,8 +3941,8 @@
    },
    {
     "path": "Street/RubbleMixed/RubbleMixed_color.jpg",
-    "sha256": "4f8a7425fd4e6f56b9b3d6f9f801b7cf009a870336f64e0465310bac969bfafd",
-    "bytes": 1287435
+    "sha256": "bfde2536c093532697e994c2571fae7acff3f9817c09e4aad78f360e643e9571",
+    "bytes": 1060584
    },
    {
     "path": "Street/RubbleMixed/RubbleMixed_normal.jpg",
@@ -3311,6 +3993,440 @@
   ]
  },
  {
+  "id": "Street/RubblePapers",
+  "kind": "static_mesh",
+  "title": "RubblePapers",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubblePapers/RubblePapers.glb",
+    "sha256": "4201787dedf739327105cd7cf2f57631eab24df5d20a53963ecbcc7984951f98",
+    "bytes": 223348
+   }
+  ],
+  "main": "Street/RubblePapers/RubblePapers.glb",
+  "materials": {
+   "Paper": {
+    "tint": [
+     0.624,
+     0.6105,
+     0.552
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   },
+   "PaperOld": {
+    "tint": [
+     0.4508,
+     0.4072,
+     0.2874
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6144,
+  "box_cm": [
+   [
+    -194.7,
+    -218.9,
+    0.3
+   ],
+   [
+    156.5,
+    131.6,
+    7.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleRoadA",
+  "kind": "static_mesh",
+  "title": "RubbleRoadA",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures asphalt_02, concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleRoadA/RubbleRoadA.glb",
+    "sha256": "bc29e0d81d82805cb3286d74ccb19f8a77cbe3b5520fa39c90e70d3d9c279a93",
+    "bytes": 760968
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_arm_2k.jpg",
+    "sha256": "ed70e88640e4ed51cf1c3e57cb20db26983599b20b867c2526439e3a2c849fea",
+    "bytes": 1299186,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_diff_2k.jpg",
+    "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c",
+    "bytes": 3075676,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+    "bytes": 4943950,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleRoadA/RubbleRoadA.glb",
+  "materials": {
+   "Asphalt": {
+    "color": "Surfaces/asphalt_02/asphalt_02_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_02/asphalt_02_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.62,
+     0.64
+    ]
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.74,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 19938,
+  "box_cm": [
+   [
+    -151.3,
+    -109.8,
+    -0.2
+   ],
+   [
+    149.8,
+    101.2,
+    22.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleRoadB",
+  "kind": "static_mesh",
+  "title": "RubbleRoadB",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures asphalt_02, concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleRoadB/RubbleRoadB.glb",
+    "sha256": "4aef668a6996517c90e11be4c46257263ce01c47eb31c747eb6259b9f7f95b43",
+    "bytes": 604424
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_arm_2k.jpg",
+    "sha256": "ed70e88640e4ed51cf1c3e57cb20db26983599b20b867c2526439e3a2c849fea",
+    "bytes": 1299186,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_diff_2k.jpg",
+    "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c",
+    "bytes": 3075676,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+    "bytes": 4943950,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleRoadB/RubbleRoadB.glb",
+  "materials": {
+   "Asphalt": {
+    "color": "Surfaces/asphalt_02/asphalt_02_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_02/asphalt_02_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.62,
+     0.64
+    ]
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.74,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 15955,
+  "box_cm": [
+   [
+    -97.9,
+    -81.5,
+    -0.1
+   ],
+   [
+    101.1,
+    81.2,
+    22.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleRoadC",
+  "kind": "static_mesh",
+  "title": "RubbleRoadC",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures asphalt_02, concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleRoadC/RubbleRoadC.glb",
+    "sha256": "4dfee9a2194b400cdf1783a300508ef13519769608004bcbc9e6912fe5df1d82",
+    "bytes": 451396
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_arm_2k.jpg",
+    "sha256": "ed70e88640e4ed51cf1c3e57cb20db26983599b20b867c2526439e3a2c849fea",
+    "bytes": 1299186,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_diff_2k.jpg",
+    "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c",
+    "bytes": 3075676,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+    "bytes": 4943950,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleRoadC/RubbleRoadC.glb",
+  "materials": {
+   "Asphalt": {
+    "color": "Surfaces/asphalt_02/asphalt_02_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_02/asphalt_02_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.62,
+     0.64
+    ]
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.74,
+     0.8,
+     1.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11970,
+  "box_cm": [
+   [
+    -66.5,
+    -51.3,
+    -0.2
+   ],
+   [
+    62.9,
+    51.6,
+    22.1
+   ]
+  ]
+ },
+ {
   "id": "Street/RubbleSlab",
   "kind": "static_mesh",
   "title": "RubbleSlab",
@@ -3321,8 +4437,8 @@
   "files": [
    {
     "path": "Street/RubbleSlab/RubbleSlab.glb",
-    "sha256": "9550657cb3fb559d4beedb8515813de99d572cbb9dc5a147fc6d76c490e90d54",
-    "bytes": 990184
+    "sha256": "53db1675da5d2b0f1bda79762e27012c62da63b899f28c07613e3df15ad896fe",
+    "bytes": 866284
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -3390,9 +4506,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3411,7 +4527,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 27725,
+  "triangles": 27854,
   "box_cm": [
    [
     -142.3,
@@ -3436,8 +4552,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabDeck/RubbleSlabDeck.glb",
-    "sha256": "b1c19d68dba454a5ac2dca8368b4683a38968b28a2ea82768bcef93e830cfde3",
-    "bytes": 1390416
+    "sha256": "2addbb8b5e825be543cc700e9502ff587da9c58dfa6d2d022176327e30dbdbe1",
+    "bytes": 1278096
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -3534,9 +4650,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3555,7 +4671,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 42672,
+  "triangles": 42747,
   "box_cm": [
    [
     -184.1,
@@ -3580,8 +4696,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabFold/RubbleSlabFold.glb",
-    "sha256": "339addfb2b009caee5a960ac99ea1b0502dd968d87c264ab56943668b26b50e4",
-    "bytes": 1535876
+    "sha256": "4c5da57a8619229f9c1a270f6669c957c18ceaeb7754689e76c972d01b904647",
+    "bytes": 1362984
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -3649,9 +4765,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3670,7 +4786,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 43194,
+  "triangles": 43404,
   "box_cm": [
    [
     -177.8,
@@ -3678,9 +4794,9 @@
     -195.8
    ],
    [
-    207.6,
+    205.7,
     139.1,
-    8.7
+    8.6
    ]
   ]
  },
@@ -3695,8 +4811,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabHuge/RubbleSlabHuge.glb",
-    "sha256": "1902ac377a4c8126837fb90fc61a5efba7b284701859e6b6ae521ffadbff40ca",
-    "bytes": 2296796
+    "sha256": "1235c34bf9183fc5851b0896c744afc1036b5b0c6074c6c6bd6c21339794db1f",
+    "bytes": 1867684
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -3764,9 +4880,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3785,7 +4901,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 72881,
+  "triangles": 65007,
   "box_cm": [
    [
     -377.9,
@@ -3795,7 +4911,7 @@
    [
     378.7,
     309.2,
-    22.3
+    22.2
    ]
   ]
  },
@@ -3810,8 +4926,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabLong/RubbleSlabLong.glb",
-    "sha256": "b15d13dcd512c475b645d3ff2661756747831afa12ac6404e8a640c6ac6d1115",
-    "bytes": 1152360
+    "sha256": "4c6576960951a33b0f80f89596bdccd549fccc74af5bd2c1fd3bce26ad4c2462",
+    "bytes": 1019276
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -3879,9 +4995,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -3900,7 +5016,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 32651,
+  "triangles": 32791,
   "box_cm": [
    [
     -190.2,
@@ -3910,7 +5026,7 @@
    [
     172.3,
     108.2,
-    18.2
+    18.1
    ]
   ]
  },
@@ -3925,8 +5041,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabSmall/RubbleSlabSmall.glb",
-    "sha256": "7eeb1349da81525fa517ba8c0516a7cddd283bd592f96bcbc794d42d5f4b79dd",
-    "bytes": 527156
+    "sha256": "faf5c4933a89006a8d10d07179987993bdc4c8f777376418a48db44ea705e40e",
+    "bytes": 452160
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -3994,9 +5110,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -4015,7 +5131,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 14286,
+  "triangles": 14401,
   "box_cm": [
    [
     -79.0,
@@ -4025,7 +5141,7 @@
    [
     82.1,
     71.2,
-    14.1
+    14.0
    ]
   ]
  },
@@ -4040,8 +5156,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabStub/RubbleSlabStub.glb",
-    "sha256": "a72d663988f7e2f1a947a6c5b436295707271cae1a66057f886d7f34fafc3ea5",
-    "bytes": 1596836
+    "sha256": "a5cd04717d912454ab61b4c3d0b3789bf550c923556be816e7dfb493ffc707b1",
+    "bytes": 1399644
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -4109,9 +5225,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -4130,7 +5246,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 45454,
+  "triangles": 45635,
   "box_cm": [
    [
     -213.9,
@@ -4155,8 +5271,8 @@
   "files": [
    {
     "path": "Street/RubbleSlabTiles/RubbleSlabTiles.glb",
-    "sha256": "4f0244fb4425627d2259b5c697492fbc6ecad1149ec9d3b96ab12a988b8ee7f4",
-    "bytes": 1570208
+    "sha256": "844be34eeb1d5e7ba9e408b3f26d35b866a4b58f8c89885aa42725c19126c816",
+    "bytes": 1191168
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -4242,9 +5358,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    },
    "Tiles": {
@@ -4273,7 +5389,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 44739,
+  "triangles": 38895,
   "box_cm": [
    [
     -213.8,
@@ -4298,8 +5414,8 @@
   "files": [
    {
     "path": "Street/RubbleStairs/RubbleStairs.glb",
-    "sha256": "cfc824e6634bfb3b37d8135502ea974e6ccdd07cfd2c60505df0c55d7dcb2b9c",
-    "bytes": 1068196
+    "sha256": "223377624be04f5a5a85252506e42f28d6c9a2cb745963a8f30acbda63790926",
+    "bytes": 934268
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -4367,9 +5483,9 @@
     "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
     "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
     "tint": [
-     0.83,
-     0.86,
-     0.9
+     0.74,
+     0.8,
+     1.0
     ]
    }
   },
@@ -4388,7 +5504,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 31446,
+  "triangles": 31498,
   "box_cm": [
    [
     -179.7,
@@ -4548,8 +5664,8 @@
    },
    {
     "path": "Street/RubbleStones/RubbleStones_color.jpg",
-    "sha256": "744b6bd210b86fc80bc2c997e97820187c5a7b810ab81b62dac68fbaf8429020",
-    "bytes": 1237678
+    "sha256": "ca7d41371e2164d6adff8eb7871c6df4c446d32f9ec27af9314d7f4e252fc794",
+    "bytes": 1039656
    },
    {
     "path": "Street/RubbleStones/RubbleStones_normal.jpg",
@@ -4596,6 +5712,80 @@
     207.5,
     284.1,
     135.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleTray",
+  "kind": "static_mesh",
+  "title": "RubbleTray",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/RubbleTray/RubbleTray.glb",
+    "sha256": "4efc0aaa623e5cafa86d0e5a54703edacdc458d6d2d6df969ff8bf4497303c08",
+    "bytes": 638712
+   }
+  ],
+  "main": "Street/RubbleTray/RubbleTray.glb",
+  "materials": {
+   "Cable": {
+    "tint": [
+     0.007,
+     0.007,
+     0.008
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0
+   },
+   "CableGrey": {
+    "tint": [
+     0.159,
+     0.1651,
+     0.1746
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0
+   },
+   "Tray": {
+    "tint": [
+     0.2542,
+     0.2705,
+     0.2789
+    ],
+    "roughness": 0.45,
+    "metallic": 0.75
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 16340,
+  "box_cm": [
+   [
+    -216.5,
+    -65.0,
+    0.0
+   ],
+   [
+    212.1,
+    74.5,
+    39.2
    ]
   ]
  }

@@ -3,12 +3,14 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/Cheats.h"
 #include "Core/Gear.h"
 #include "Core/Outline.h"
 #include "Engine/HitResult.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -40,6 +42,41 @@ constexpr double PistolForward = 48.0;
 FTransform ToTransform(const ShapeFrame& Frame)
 {
 	return FTransform(FMatrix(Peak::ToUnreal(Frame.X), Peak::ToUnreal(Frame.Y), Peak::ToUnreal(Frame.Z), FVector::ZeroVector).ToQuat(), Peak::ToUnreal(Frame.Origin));
+}
+
+/** The boxes of the city around a body that falls: floors, walls, stairs, furniture. Nobody gets caught on the rods, dead or alive. */
+SolidBoxes SolidsNear(const UWorld& World, const FVector& Middle, double Reach)
+{
+	SolidBoxes Solids;
+	const auto Add = [&Solids](const UInstancedStaticMeshComponent& Mesh, int32 Index)
+	{
+		FTransform Box;
+		if (Mesh.GetInstanceTransform(Index, Box, true))
+		{
+			Solids.Boxes.push_back({Peak::ToCore(Box.GetLocation()), Peak::ToCore(Box.GetScale3D() * 50.0), // the engine cube is 100 wide
+				Peak::ToCore(Box.GetUnitAxis(EAxis::X)), Peak::ToCore(Box.GetUnitAxis(EAxis::Y)), Peak::ToCore(Box.GetUnitAxis(EAxis::Z))});
+		}
+	};
+	TArray<FOverlapResult> Found;
+	World.OverlapMultiByObjectType(Found, Middle, FQuat::Identity, FCollisionObjectQueryParams(ECC_WorldStatic), FCollisionShape::MakeSphere(static_cast<float>(Reach)));
+	for (const FOverlapResult& Each : Found)
+	{
+		const UInstancedStaticMeshComponent* Mesh = Cast<UInstancedStaticMeshComponent>(Each.GetComponent());
+		if (!Mesh || Mesh->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block)
+		{
+			continue;
+		}
+		if (Each.ItemIndex != INDEX_NONE)
+		{
+			Add(*Mesh, Each.ItemIndex);
+			continue;
+		}
+		for (const int32 Index : Mesh->GetInstancesOverlappingSphere(Middle, static_cast<float>(Reach), true))
+		{
+			Add(*Mesh, Index);
+		}
+	}
+	return Solids;
 }
 
 static TAutoConsoleVariable<float> CameraMotion(TEXT("peak.CameraMotion"), 1.0f,
@@ -871,22 +908,33 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Nurses = !IsPlayerControlled();
 	In.Weak = 1.0 - Condition.Vision;
 	In.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
-	// Joints of a falling body ask from up to 60 cm above the floor they will lie on.
 	const double Below = Condition.Conscious ? Motion.FootReach() : 160.0;
 	const bool bFalls = !Condition.Conscious;
-	Stride.Update(Pose, In, DeltaSeconds, [this, Below, bFalls](double X, double Y, double Near)
+	const auto Ground = [this, Below, bFalls](double X, double Y, double Near)
 	{
-		constexpr double Above = 60.0;
-		GroundPoint Ground;
-		Ground.Z = bFalls ? Near - Below : Near;
+		// A foot may find a step that is higher than itself. What falls lies on what is under it, and not on the table above.
+		const double Above = bFalls ? 5.0 : 60.0;
+		GroundPoint Under;
+		Under.Z = bFalls ? Near - Below : Near;
 		FHitResult Hit;
 		if (GetWorld()->LineTraceSingleByObjectType(Hit, FVector(X, Y, Near + Above), FVector(X, Y, Near - Below), FCollisionObjectQueryParams(ECC_WorldStatic)) && !Hit.bStartPenetrating)
 		{
-			Ground.Z = Hit.ImpactPoint.Z;
-			Ground.Normal = Peak::ToCore(Hit.ImpactNormal);
+			Under.Z = Hit.ImpactPoint.Z;
+			Under.Normal = Peak::ToCore(Hit.ImpactNormal);
 		}
-		return Ground;
-	});
+		return Under;
+	};
+	if (bFalls && !Stride.AtRest())
+	{
+		const FVector Hips = BodyFrame().TransformPosition(Peak::ToUnreal(Pose.Bones.Pelvis.Point({0.0, 0.0, 92.0})));
+		const SolidBoxes Solids = PeakBody::SolidsNear(*GetWorld(), Hips, 170.0);
+		if (!Solids.Boxes.empty())
+		{
+			Stride.Update(Pose, In, DeltaSeconds, Ground, Solids);
+			return;
+		}
+	}
+	Stride.Update(Pose, In, DeltaSeconds, Ground);
 }
 
 void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
@@ -1412,7 +1460,7 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 			All += Track.ZoneDamage[Index];
 			Where = Track.ZoneDamage[Index] > Track.ZoneDamage[Where] ? Index : Where;
 		}
-		Stride.Hit(static_cast<Zone>(Where), Peak::ToCore(BodyFrame().InverseTransformVectorNoScale(WorldDirection)), FMath::Clamp(0.3 + All / 40.0, 0.3, 1.3));
+		Stride.Hit(static_cast<Zone>(Where), Peak::ToCore(BodyFrame().InverseTransformVectorNoScale(WorldDirection)), FMath::Clamp(0.3 + All / 40.0, 0.3, 1.3), CutBy(Track));
 	}
 	const auto Roll = [] { return static_cast<double>(FMath::FRand()); };
 	if (!Vitals.Alive())

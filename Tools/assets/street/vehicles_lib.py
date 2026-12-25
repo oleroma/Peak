@@ -154,6 +154,18 @@ def islands(o):
     return numpy.array([number[r] for r in roots])
 
 
+def flat(o):
+    """Presses an emblem into a plain disc."""
+    p = points(o)
+    middle = p.mean(0)
+    _, _, axes = numpy.linalg.svd(p - middle, full_matrices=False)
+    n = axes[2] * numpy.sign(axes[2] @ middle)
+    p = p - numpy.outer((p - middle) @ n, n)
+    o.data.vertices.foreach_set("co", p.astype(numpy.float32).reshape(-1))
+    o.data.update()
+    o.data.normals_split_custom_set([tuple(float(x) for x in n)] * len(o.data.loops))
+
+
 def solid(o, thickness):
     """A sheet becomes a closed pane, `thickness` in cm, growing inwards. Sheets that had a second one for their back lose it first."""
     whole(o)
@@ -177,6 +189,7 @@ def solid(o, thickness):
     m = o.modifiers.new("solid", "SOLIDIFY")
     m.thickness, m.offset, m.use_even_offset, m.use_rim = thickness / 100, -1, False, True
     bpy.ops.object.modifier_apply(modifier="solid")
+    lib.weigh(o)
 
 
 def fewer(o, target):
@@ -189,6 +202,30 @@ def fewer(o, target):
         m.ratio, m.use_collapse_triangulate = target / now, True
         bpy.ops.object.modifier_apply(modifier="slim")
     lib.weigh(o)
+
+
+def slim(o, ratio):
+    """Fewer triangles for a mesh that keeps its shading: every corner takes its normal along."""
+    if ratio >= 1:
+        return
+    n = numpy.empty(len(o.data.loops) * 3, numpy.float32)
+    o.data.corner_normals.foreach_get("vector", n)
+    kept = o.data.attributes.new("kept", "FLOAT_VECTOR", "CORNER")
+    kept.data.foreach_set("vector", n)
+    b = bmesh.new()
+    b.from_mesh(o.data)
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.00005)
+    b.to_mesh(o.data)
+    b.free()
+    lib.select([o])
+    m = o.modifiers.new("slim", "DECIMATE")
+    m.ratio, m.use_collapse_triangulate = ratio, True
+    bpy.ops.object.modifier_apply(modifier="slim")
+    n = numpy.empty(len(o.data.loops) * 3, numpy.float32)
+    o.data.attributes["kept"].data.foreach_get("vector", n)
+    o.data.attributes.remove(o.data.attributes["kept"])
+    n = n.reshape(-1, 3)
+    o.data.normals_split_custom_set((n / numpy.maximum(numpy.linalg.norm(n, axis=1, keepdims=True), 1e-9)).tolist())
 
 
 class Vehicle:
@@ -262,6 +299,12 @@ class Vehicle:
             each = iter(number.tolist())
             out += self.cut([o], lambda centre, normal, material: next(each) in wanted, name)
         return out
+
+    def within(self, lo, hi, objects=None):
+        """Whole loose pieces that lie inside a box, in the layout's cm, as objects of their own."""
+        a, b = (min(lo[0], hi[0]), min(-lo[1], -hi[1]), min(lo[2], hi[2])), (max(lo[0], hi[0]), max(-lo[1], -hi[1]), max(lo[2], hi[2]))
+        inside = lambda p, q, n: all(p[k] * 100 >= a[k] and q[k] * 100 <= b[k] for k in range(3))
+        return self.loose(objects or self.objects, inside, "piece")
 
     def adopt(self, shape):
         """What a props_lib.Shape has built, in the layout's cm, joins this vehicle."""
@@ -372,14 +415,22 @@ class Vehicle:
         self.parts.setdefault(name, []).extend(objects)
         return objects
 
-    def shine(self, slot, objects, choose=None, out=0.4):
+    def shine(self, slot, objects, choose=None, out=0.4, between=None):
         """A copy of lenses, `out` cm in front of them, that shines: it goes to the part Lamps, so a place can leave it out. `choose(centre,
-        normal, colour)` narrows it down to some faces; the colour is that of the maker's picture there, 0 to 1."""
+        normal, colour)` narrows it down to some faces; the colour is that of the maker's picture there, 0 to 1. `between` two heights in cm
+        cuts a field out of a lens with several colours."""
         made = []
         for o in objects:
             q = o.copy()
             q.data, q.name = o.data.copy(), "lamp"
             bpy.context.scene.collection.objects.link(q)
+            if between:
+                b = bmesh.new()
+                b.from_mesh(q.data)
+                for z, way in zip(between, (-1, 1)):
+                    bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, z / 100), plane_no=(0, 0, way), clear_outer=True)
+                b.to_mesh(q.data)
+                b.free()
             if choose:
                 colours = self._colours(q)
                 b = bmesh.new()
@@ -399,23 +450,45 @@ class Vehicle:
             made.append(q)
         return self.part("Lamps", made)
 
+    def seen(self, o):
+        """Red, green, blue and alpha of the maker's picture in the middle of each face, 0 to 1."""
+        n = len(o.data.polygons)
+        count, slot, corner = (numpy.empty(k, numpy.int32) for k in (n, n, len(o.data.loops)))
+        o.data.polygons.foreach_get("loop_total", count)
+        o.data.polygons.foreach_get("material_index", slot)
+        out, middle = numpy.full((n, 4), 0.5, numpy.float32), numpy.zeros((n, 2))
+        if o.data.uv_layers:
+            uv = numpy.empty(len(corner) * 2, numpy.float32)
+            o.data.uv_layers[0].data.foreach_get("uv", uv)
+            of = numpy.repeat(numpy.arange(n), count)
+            middle = numpy.stack([numpy.bincount(of, uv.reshape(-1, 2)[:, k], n) / count for k in (0, 1)], 1) % 1
+        for i, s in enumerate(o.material_slots):
+            known, mine = lib.source_textures(s.material), slot == i
+            if known["color"] is None or not o.data.uv_layers:
+                out[mine] = (*known["base"][:3], 1)
+                continue
+            image = numpy.asarray(lib.pixels(known["color"]))
+            h, w = image.shape[:2]
+            out[mine] = image[((1 - middle[mine, 1]) * h).astype(int).clip(0, h - 1), (middle[mine, 0] * w).astype(int).clip(0, w - 1)] / 255
+        return out
+
     def _colours(self, o):
         """The colour of the maker's picture in the middle of each face."""
-        pictures = []
-        for s in o.material_slots:
-            known = lib.source_textures(s.material)
-            pictures.append((numpy.asarray(lib.pixels(known["color"]).convert("RGB")), None) if known["color"] else (None, known["base"]))
-        uv = o.data.uv_layers[0].data if o.data.uv_layers else None
+        return [tuple(float(x) for x in c) for c in self.seen(o)[:, :3]]
+
+    def pick(self, objects, mask, name):
+        """Faces become objects of their own: `mask(o)` gives a truth value for each face of an object."""
         out = []
-        for f in o.data.polygons:
-            image, base = pictures[f.material_index]
-            if image is None or uv is None:
-                out.append(tuple(base or (0.5, 0.5, 0.5)))
-                continue
-            u, v = (sum(uv[l].uv[k] for l in f.loop_indices) / f.loop_total % 1 for k in (0, 1))
-            h, w = image.shape[:2]
-            out.append(tuple(image[min(h - 1, int((1 - v) * h)), min(w - 1, int(u * w))] / 255))
+        for o in list(objects):
+            each = iter(numpy.asarray(mask(o)).tolist())
+            out += self.cut([o], lambda centre, normal, material: next(each), name)
         return out
+
+    def whole(self, name):
+        """All objects as one, for sources that come in random pieces."""
+        o = lib.join(self.objects, name)
+        self.objects = [o]
+        return o
 
     CELLS, PALETTE = 8, 256  # colours in a row of the palette and its size in pixels
 
@@ -542,11 +615,14 @@ class Vehicle:
         out = []
         for name, objects in self.parts.items():
             for o in objects:
+                o.data.validate()  # some makers left faces lying on each other
                 self._dress(o)
             o = lib.join(objects, name or self.name)
             st.tidy(o)
             weld(o)
             out.append(o)
+        count = sum(lib.triangles(o) for o in out)  # a jam has hundreds of cars: from afar each is a handful
+        lods = lods or [1.0, round(min(0.4, 30000 / count), 3), round(min(0.12, 2800 / count), 4)]
         files, materials = {}, {}
         if self.tiles:
             materials["Body"] = {}

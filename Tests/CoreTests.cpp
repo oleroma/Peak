@@ -788,7 +788,7 @@ static void TestCity()
 {
 	const CityLayout city;
 	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
-	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 42000);
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 46000);
 
 	std::set<int> reached[static_cast<int>(Region::Count)];
 	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};
@@ -910,7 +910,7 @@ static void TestCity()
 		lamps += b.Material == Surface::WarmLight ? 1 : 0;
 	}
 	EXPECT(lamps > 200);
-	EXPECT(city.Fires.size() > 20 && city.Fires.size() < 120);
+	EXPECT(city.Fires.size() > 20 && city.Fires.size() < 140);
 	int walkableFires = 0;
 	for (const Fire& fire : city.Fires)
 	{

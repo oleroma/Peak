@@ -2,9 +2,10 @@
 
     PEAK_CACHE=... python Tools/assets/street/build_rubble.py [names]       all of them without names
 
-The shapes come from rubble_concrete.py (distance fields, so the breaks have real stones and chips), the pictures of the breaks and the
-bars from rubble_pictures.py. The whole heaps from photo scans are in rubble_scans.py. Every piece lies flat with its middle over the
-origin and its lowest concrete at z = 0; bars may reach lower. Core/RubblePiles.h has the sizes of all of them: change both together.
+The shapes come from rubble_concrete.py (distance fields, so the breaks have real stones and chips), the pictures of the breaks
+and the bars from rubble_pictures.py. Ducts, ceilings and paper are in rubble_office.py, whole heaps from photo scans in
+rubble_scans.py. Every piece lies flat with its middle over the origin and its lowest concrete at z = 0; bars may reach lower.
+Core/RubblePiles.h has the sizes of all of them: change both together.
 """
 import pathlib
 import sys
@@ -14,6 +15,8 @@ import numpy as np
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import street_lib as s  # noqa: E402
 import rubble_concrete as rc  # noqa: E402
+import rubble_office as office  # noqa: E402
+import towers_cedar_broken as cedar  # noqa: E402
 
 PICTURES = s.BUILT / "Street" / "RubblePictures"
 OUT = {}
@@ -21,7 +24,7 @@ OUT = {}
 
 def kit(name, seed=1):
     k = s.Kit(name, seed)
-    k.use("Face", "concrete_wall_007", tile=216, tint=(.83, .86, .90))
+    k.use("Face", "concrete_wall_007", tile=216, tint=(.74, .80, 1.0))
     k.own("Break", {r: PICTURES / f"break_{r}.jpg" for r in ("color", "normal", "orm")}, tile=140)
     k.own("Bar", {r: PICTURES / f"bar_{r}.jpg" for r in ("color", "normal", "orm")}, tile=20)
     return k
@@ -31,6 +34,10 @@ def lifted(z):
     m = np.eye(4)
     m[2, 3] = z
     return m
+
+
+# How a thin plate or a beam breaks: runs of a hand's length that are nearly flat, and small chips along the edges.
+BREAK = {"rough": .5, "facet": 24, "stone": .45, "bumps": .45}
 
 
 def raised(runs, z):
@@ -61,7 +68,7 @@ def slab(name, size, thick, seed, step=.8, triangles=22000, lean=(.2, .15), chan
         floor = broken
         broken = lambda x, y, z: np.maximum(floor(x, y, z), z - high - .35 * (x - cx) + .2 * (y - cy))
     p = rc.Piece((-size[0] / 2 - 9, -size[1] / 2 - 9, -h), (size[0] / 2 + 9, size[1] / 2 + 9, high + (2 if tiles else 12 if stub else 0)), step=step, seed=seed)
-    p.solve(broken, cast, spall=spall, rough=1.0 + .15 * (thick > 18))
+    p.solve(broken, cast, spall=spall, **BREAK)
     split = (lambda mid, way, flat: np.where(flat & (way[:, 2] > .5) & (mid[:, 2] > h + 1), "Tiles", "")) if tiles else None
     p.put(k, triangles, turn=lifted(h), split=split)
     radius = .65 if thick < 18 else .8
@@ -77,6 +84,18 @@ def slab(name, size, thick, seed, step=.8, triangles=22000, lean=(.2, .15), chan
     return k.finish("rubble", sharp=58)
 
 
+def road(name, size, seed, top=9.0, below=13.0, step=.95, triangles=20000):
+    """A plate of the street that was pushed up: asphalt on a bed of concrete, which broke farther in or out than the asphalt did."""
+    k, h = kit(name, seed), top + below
+    k.use("Asphalt", "asphalt_02", tile=300, tint=(.62, .62, .64))
+    out, under = rc.slab_outline(size, seed, 7, .2), rc.slab_outline((size[0] * .95, size[1] * .93), seed + 3, 7, .22)
+    p = rc.Piece((-size[0] / 2 - 9, -size[1] / 2 - 9, 0), (size[0] / 2 + 9, size[1] / 2 + 9, h), step=step, seed=seed)
+    broken = lambda x, y, z: np.where(z > below, rc.polygon(x + (z - below) * .3, y, out), rc.polygon(x, y - (z - below) * .35, under))
+    p.solve(broken, lambda x, y, z: np.maximum(z - h, -z), spall=2.0, rough=.6, facet=18, stone=.6, bumps=.5)
+    p.put(k, triangles, split=lambda mid, way, flat: np.where(mid[:, 2] > below - .3, "Asphalt", ""))
+    return k.finish("rubble", sharp=50)
+
+
 def deck(name, size, seed):
     """Floor of an office tower: thin concrete poured on corrugated steel, whose sheet comes off at the edges."""
     k, h = kit(name, seed), 5.5
@@ -84,7 +103,7 @@ def deck(name, size, seed):
     out = rc.slab_outline(size, seed, 6, .12)
     wave = lambda x: np.clip(np.abs((x / 30) % 1 - .5) * 5.2 - .8, 0, 1) * 6.0
     p = rc.Piece((-size[0] / 2 - 9, -size[1] / 2 - 9, -h - 6), (size[0] / 2 + 9, size[1] / 2 + 9, h), step=.85, seed=seed)
-    p.solve(lambda x, y, z: rc.polygon(x + z * .3, y - z * .2, out), lambda x, y, z: np.maximum(z - h, (-h - 6 + wave(x) - z) * .8), spall=2.4)
+    p.solve(lambda x, y, z: rc.polygon(x + z * .3, y - z * .2, out), lambda x, y, z: np.maximum(z - h, (-h - 6 + wave(x) - z) * .8), spall=2.0, **BREAK)
     p.put(k, 22000, turn=lifted(h + 6))
     # The sheet: under the concrete, a little larger than it, bent down where nothing holds it.
     far = rc.crooked([a * [1.05, 1.07] for a in rc.slab_outline(size, seed, 6, .12)[::4]], seed + 9, .02, 1)
@@ -115,7 +134,7 @@ def fold(name, size, thick, seed, angle=62):
     hinge = np.array([edge + 6, 0, -4.0])
     for side, (o, wide) in enumerate(((left, size[0]), (right, size[0] * .7))):
         p = rc.Piece((-wide / 2 - 9, -size[1] / 2 - 9, -h), (wide / 2 + 9, size[1] / 2 + 9, h), step=.8, seed=seed + side)
-        p.solve(lambda x, y, z, o=o: rc.polygon(x + z * .25, y - z * .1, o), lambda x, y, z: np.abs(z) - h)
+        p.solve(lambda x, y, z, o=o: rc.polygon(x + z * .25, y - z * .1, o), lambda x, y, z: np.abs(z) - h, **BREAK)
         m = np.eye(4)
         if side:
             m[:3, :3] = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
@@ -153,7 +172,7 @@ def beam(name, long, wide, high, seed, across=4, step=.9, triangles=22000, ends=
         out[near] = np.maximum(out[near], chips(np.abs(Y[near]) - w, np.abs(Z[near]) - h, q, seed + 3))
         return out
 
-    p.solve(broken, lambda x, y, z: np.maximum(np.abs(y) - w, np.abs(z) - h), spall=2.6)
+    p.solve(broken, lambda x, y, z: np.maximum(np.abs(y) - w, np.abs(z) - h), spall=2.4, **BREAK)
     p.put(k, triangles, turn=lifted(h))
     rows = [(y, -h + 5) for y in np.linspace(-w + 5, w - 5, across)] + [(y, h - 5) for y in np.linspace(-w + 5, w - 5, max(across - 1, 2))] + [(-w + 5, 0), (w - 5, 0)]
     runs = []
@@ -190,7 +209,7 @@ def stairs(name, steps, wide, seed):
     L, w = (hi[0] - lo[0]) / 2 - 12, wide / 2
     middle = (hi[0] + lo[0]) / 2
     p = rc.Piece((lo[0] - 1, -w - 1, lo[1] - 1), (hi[0] + 1, w + 1, hi[1] + 1), step=.85, seed=seed)
-    p.solve(lambda x, y, z: np.maximum(np.abs(x - middle + z * .3) - L + 5 * np.sin(y * .09), np.abs(y) - w - 2 + 6 * np.sin(x * .05 + 2) * (y > 0)), lambda x, y, z: np.maximum(rc.polygon(x, z, ring), np.abs(y) - w), spall=2.4)
+    p.solve(lambda x, y, z: np.maximum(np.abs(x - middle + z * .3) - L + 5 * np.sin(y * .09), np.abs(y) - w - 2 + 6 * np.sin(x * .05 + 2) * (y > 0)), lambda x, y, z: np.maximum(rc.polygon(x, z, ring), np.abs(y) - w), spall=2.2, **BREAK)
     p.put(k, 26000, turn=lifted(-lo[1]))
     runs = []
     for y in np.arange(-w + 8, w - 4, 14):
@@ -499,7 +518,7 @@ def floor(name, size, seed, ribs=0, stubs=(), step=1.6, triangles=42000, thick=2
         return d
 
     p = rc.Piece((-size[0] / 2 - 10, -size[1] / 2 - 10, -deep), (size[0] / 2 + 10, size[1] / 2 + 10, high), step=step, seed=seed)
-    p.solve(broken, cast, spall=4.0, rough=1.35, facet=20, stone=0, bumps=.8)
+    p.solve(broken, cast, spall=4.0, rough=.7, facet=36, stone=0, bumps=.5)
     p.put(k, triangles, turn=lifted(deep))
     runs = raised(rc.net(out, h * .24, seed, spacing=20, long=(20, 90), chance=.55), deep) + raised(rc.net(out, h * .76, seed + 1, spacing=24, long=(12, 60), chance=.35), deep)
     r = np.random.default_rng(seed + 5)
@@ -547,13 +566,21 @@ def stone_soup(kit, places, sizes, seed, slot="Break", faces=.25):
     rc.put(kit, np.concatenate(vs), np.concatenate(fs), np.array(sl, object), seed=seed)
 
 
-def core(name, seed, stones=2600):
+def frame(name, seed, away, face_up=True, count=20000, **more):
+    """A window frame of the tower, or what is left of one, lying on its back or on its face."""
+    k = kit(name, seed)
+    k.own("Precast", {r: cedar.PICTURES / f"precast_{r}.jpg" for r in ("color", "normal", "orm")}, tile=200)
+    cedar.Broken(seed, away, **more).put(k, count, turn=cedar.lying(face_up), centred=True)
+    OUT[name] = k.finish("rubble", sharp=45)
+
+
+def core(name, seed, stones=1700):
     """The inside of every pile: a mound of gravel, radius 100 and 100 high, drawn to size by the game. Seen in the gaps only."""
     r, k = np.random.default_rng(seed), s.Kit(name, seed)
     k.own("Break", {c: PICTURES / f"break_{c}.jpg" for c in ("color", "normal", "orm")}, tile=30, tint=(.8, .78, .74))
-    k.use("Face", "concrete_wall_007", tile=60, tint=(.83, .86, .90))
+    k.use("Face", "concrete_wall_007", tile=60, tint=(.74, .80, 1.0))
     tall = lambda far: np.where(far >= 1, 0, (np.sqrt(1.08) - np.sqrt(np.minimum(far, 1) ** 2 + .08)) / (np.sqrt(1.08) - np.sqrt(.08)))
-    turn, far = np.linspace(0, 2 * np.pi, 181)[:-1], np.linspace(0, 1.03, 64)[1:]
+    turn, far = np.linspace(0, 2 * np.pi, 133)[:-1], np.linspace(0, 1.03, 46)[1:]
     a, d = np.meshgrid(turn, far)
     p = np.stack([np.cos(a) * d * 100, np.sin(a) * d * 100, tall(d) * 100], -1)
     p[..., 2] += 3.6 * rc.noise(p, 21, seed, 5, .62) * np.clip((1.03 - d) * 8, 0, 1) - 2.5 * np.clip(d - .97, 0, 1) * 20
@@ -599,13 +626,16 @@ def bundle(name, seed, count=17, long=240):
 
 
 PIECES = {
-    "RubbleSlabHuge": lambda n: slab(n, (640, 350), 22, 21, step=1.25, triangles=34000, corners=6, wild=.12, long=(20, 95)),
-    "RubbleSlabTiles": lambda n: slab(n, (330, 230), 19, 12, step=.95, triangles=30000, tiles=30),
+    "RubbleSlabHuge": lambda n: slab(n, (640, 350), 22, 21, step=1.25, triangles=26000, corners=6, wild=.12, long=(20, 95)),
+    "RubbleSlabTiles": lambda n: slab(n, (330, 230), 19, 12, step=.95, triangles=24000, tiles=30),
     "RubbleSlabStub": lambda n: slab(n, (340, 250), 20, 33, step=1.0, triangles=28000, stub=(40, 10, 42, 74)),
     "RubbleSlabLong": lambda n: slab(n, (300, 130), 18, 14, step=.8, triangles=22000),
     "RubbleSlab": lambda n: slab(n, (190, 130), 17, 5, step=.7, triangles=20000),
     "RubbleSlabSmall": lambda n: slab(n, (110, 80), 14, 8, step=.55, triangles=12000, long=(10, 40), chance=.45),
     "RubbleSlabDeck": lambda n: deck(n, (300, 210), 41),
+    "RubbleRoadA": lambda n: road(n, (290, 210), 131, step=1.05),
+    "RubbleRoadB": lambda n: road(n, (190, 150), 133, triangles=16000),
+    "RubbleRoadC": lambda n: road(n, (120, 95), 137, step=.8, triangles=12000),
     "RubbleSlabFold": lambda n: fold(n, (230, 170), 17, 51),
     "RubbleBeam": lambda n: beam(n, 420, 40, 58, 4, across=4),
     "RubbleBeamShort": lambda n: beam(n, 210, 32, 46, 9, across=3, step=.75, triangles=18000, bar=1.0, ends=((.8, 7), (.5, 4))),
@@ -619,14 +649,22 @@ PIECES = {
     "RubbleLumpF": lambda n: lump(n, (30, 26, 17), 44, corners=5, cast=1, triangles=6000, bars=0),
     "RubbleLumpG": lambda n: lump(n, (104, 70, 24), 57, corners=6, cast=1, triangles=11000, bars=3, tilt=.2, thick=True),
     "RubbleLumpH": lambda n: lump(n, (62, 54, 20), 63, corners=5, cast=1, triangles=8000, bars=1, tilt=.22, thick=True),
-    "RubbleFloorA": lambda n: floor(n, (780, 520), 71, stubs=((-130, 40, 50, 120),), step=1.9, triangles=46000),
-    "RubbleFloorB": lambda n: floor(n, (560, 400), 74, ribs=2, step=1.6, triangles=42000),
-    "RubbleFloorC": lambda n: floor(n, (430, 370), 79, step=1.35, triangles=32000, corners=8, wild=.2),
+    "RubbleFloorA": lambda n: floor(n, (780, 520), 71, stubs=((-130, 40, 50, 120),), step=1.9, triangles=34000),
+    "RubbleFloorB": lambda n: floor(n, (560, 400), 74, ribs=2, step=1.6, triangles=34000),
+    "RubbleFloorC": lambda n: floor(n, (430, 370), 79, step=1.35, triangles=26000, corners=8, wild=.2),
     "RubbleSteelA": lambda n: steel(n, 640, 56, 24, 81),
     "RubbleSteelB": lambda n: steel(n, 380, 40, 20, 86, kink=.35, turn=-34, dip=-8, twist=-22),
     "RubbleCurtain": lambda n: curtain(n, 3, 3, 91),
     "RubbleCurtainSmall": lambda n: curtain(n, 2, 1, 97, bent=(45, 22)),
     "RubbleBars": lambda n: bundle(n, 93),
+    "RubbleDuct": lambda n: office.duct(n, 141, sheet, member),
+    "RubbleTray": lambda n: office.tray(n, 143, member),
+    "RubbleCeiling": lambda n: office.ceiling(n, 147, sheet, member),
+    "RubblePapers": lambda n: office.papers(n, 149, sheet),
+    "RubbleFrameWhole": lambda n: frame(n, 161, [cedar.both(cedar.plane((40, 15, 300), (-.6, .1, .75)), cedar.plane((9, 0, 0), (-1, 0, .1))), cedar.plane((184, 15, -6), (.75, .1, -.7))]),
+    "RubbleFrameHead": lambda n: frame(n, 163, [cedar.both(cedar.plane((100, 15, 205), (.35, .1, -1)), cedar.plane((100, 0, 0), (-1, 0, 0))), cedar.both(cedar.plane((100, 15, 150), (-.3, 0, -1)), cedar.plane((100, 0, 0), (1, 0, 0)))], face_up=False, lo=(0, 0, 110), count=16000),
+    "RubbleFrameFoot": lambda n: frame(n, 167, [cedar.both(cedar.plane((10, 15, 128), (.2, -.2, 1)), cedar.plane((100, 0, 0), (-1, 0, 0))), cedar.both(cedar.plane((190, 15, 86), (-.2, .3, 1)), cedar.plane((100, 0, 0), (1, 0, 0)))], hi=(200, 30, 170), count=16000),
+    "RubbleFrameLeg": lambda n: frame(n, 171, [cedar.both(cedar.plane((74, 15, 20), (1, .2, .35)), cedar.plane((0, 0, 200), (0, 0, -1))), cedar.both(cedar.plane((52, 15, 320), (1, 0, .3)), cedar.plane((0, 0, 200), (0, 0, 1)))], face_up=False, hi=(130, 30, 335), count=15000),
     "RubbleCore": lambda n: core(n, 99),
     "RubbleCrumbsA": lambda n: crumbs(n, 130, 101),
     "RubbleCrumbsB": lambda n: crumbs(n, 75, 103, 260),
@@ -637,6 +675,7 @@ PIECES = {
     "RubbleFillLump": lambda n: cover(n, (170, 125, 74), 114),
     "RubbleFillSmall": lambda n: cover(n, (80, 60, 11), 115, 9000),
     "RubbleFillBlock": lambda n: cover(n, (80, 60, 22), 116, 9000),
+    "RubbleFillBeam": lambda n: cover(n, (200, 74, 60), 120),
     "RubbleFillLow": lambda n: cover(n, (200, 25, 29), 117, top=True),
     "RubbleFillWall": lambda n: cover(n, (200, 25, 55), 118, top=True, triangles=17000),
     "RubbleFillHigh": lambda n: cover(n, (130, 28, 110), 119, top=True, triangles=18000),

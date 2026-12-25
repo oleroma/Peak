@@ -28,7 +28,7 @@ def model(f):
 def concrete(kit, bar=True):
     """The slots of a broken floor. Cast faces are the grey of the game's slabs, breaks a little lighter."""
     p = s.BUILT / "Street" / "RubblePictures"
-    kit.use("Face", "concrete_wall_007", tile=216, tint=(.80, .86, .94))
+    kit.use("Face", "concrete_wall_007", tile=216, tint=(.74, .80, 1.0))
     kit.own("Break", {r: p / f"break_{r}.jpg" for r in ("color", "normal", "orm")}, tile=140)
     if bar:
         kit.own("Bar", {r: p / f"bar_{r}.jpg" for r in ("color", "normal", "orm")}, tile=20)

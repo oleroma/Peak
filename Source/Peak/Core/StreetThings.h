@@ -14,6 +14,7 @@
 #include "GroundDress.h"
 
 #include <algorithm>
+#include <cstring>
 #include <iterator>
 #include <string_view>
 #include <utility>
@@ -33,6 +34,42 @@ struct ThingSpec
 
 inline constexpr ThingSpec StreetThingTable[] = {
 	// The table begins, written by Tools/assets/street/furniture_table.py
+	{"Street/AlderDoor", {0, -1, 0}, {35, 22, 335}, true, {200, 145, 290}, true, Surface::Concrete},
+	{"Street/AlderDoor", {365, -1, 0}, {400, 22, 335}, true, {200, 145, 290}, true, Surface::Concrete},
+	{"Street/AlderDoor", {35, -2, 0}, {110, 0, 335}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderDoor", {290, -2, 0}, {365, 0, 335}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderDoor", {110, -2, 240}, {290, 0, 335}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderDoor", {101, 5, 0}, {105, 92, 236}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderDoor", {0, 1, 296}, {400, 285, 321}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderDoor", {292, 5, 0}, {304, 38, 13}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderDoor", {302, 36, 0}, {316, 70, 13}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderDoor", {292, 5, 102}, {304, 38, 108}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderDoor", {302, 36, 102}, {316, 70, 108}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderDoor", {318, 80, 0}, {326, 88, 230}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderDoorTerrace", {0, -20, 0}, {103, 0, 90}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/AlderDoorTerrace", {297, -20, 0}, {400, 0, 90}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/AlderDoorTerrace", {103, -10, 0}, {110, 9, 335}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/AlderDoorTerrace", {290, -10, 0}, {297, 9, 335}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/AlderDoorTerrace", {110, -10, 240}, {290, 7, 248}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/AlderDoorTerrace", {0, -4, 90}, {103, -2, 335}, true, {0, 0, 0}, false, Surface::Glass},
+	{"Street/AlderDoorTerrace", {297, -4, 90}, {400, -2, 335}, true, {0, 0, 0}, false, Surface::Glass},
+	{"Street/AlderDoorTerrace", {110, -4, 248}, {290, -2, 335}, true, {0, 0, 0}, false, Surface::Glass},
+	{"Street/AlderEdge", {0, -1.9, -26}, {400, 27.1, 334.7}, false, {200, 13, -29}, true, Surface::Steel},
+	{"Street/AlderEdgeCornerLeft", {-27, -1.9, -26}, {400, 27.1, 334.7}, false, {200, 13, -29}, true, Surface::Steel},
+	{"Street/AlderEdgeCornerRight", {0, -1.9, -26}, {427, 27.1, 334.7}, false, {200, 13, -29}, true, Surface::Steel},
+	{"Street/AlderFoot", {0, -1, 0}, {35, 22, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/AlderFoot", {365, -1, 0}, {400, 22, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/AlderFootCornerLeft", {-22, -1, 0}, {35, 22, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/AlderFootCornerLeft", {365, -1, 0}, {400, 22, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/AlderFootCornerRight", {0, -1, 0}, {35, 22, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/AlderFootCornerRight", {365, -1, 0}, {422, 22, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/AlderShut", {0, -1, 0}, {35, 22, 335}, true, {200, 145, 290}, true, Surface::Concrete},
+	{"Street/AlderShut", {365, -1, 0}, {400, 22, 335}, true, {200, 145, 290}, true, Surface::Concrete},
+	{"Street/AlderShut", {108, -69, 0}, {111, 63, 232}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderShut", {289, -69, 0}, {292, 63, 232}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderShut", {198, -87, 0}, {201, 81, 228}, true, {200, 145, 290}, true, Surface::Glass},
+	{"Street/AlderShut", {107, -96, 232}, {293, 90, 253}, true, {200, 145, 290}, true, Surface::Steel},
+	{"Street/AlderShut", {0, 1, 296}, {400, 285, 321}, true, {200, 145, 290}, true, Surface::Steel},
 	{"Street/Barrel", {-24, -24, 0}, {24, 24, 97}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/BarrierJersey", {-150, -30, 0}, {150, 30, 10}, true, {0, 0, 0}, false, Surface::Concrete},
 	{"Street/BarrierJersey", {-150, -20, 10}, {150, 20, 33}, true, {0, 0, 0}, false, Surface::Concrete},
@@ -45,6 +82,11 @@ inline constexpr ThingSpec StreetThingTable[] = {
 	{"Street/BasketFull", {-28, -28, 0}, {28, 28, 92}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/Bench", {-96, -37, 0}, {96, 30, 86.7}, true, {0, 0, 0}, false, Surface::Wood},
 	{"Street/BikeRack", {-45, -5, 0}, {45, 14, 92}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BirchDoor", {35, -25, 0}, {108, 0, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/BirchDoor", {292, -25, 0}, {365, 0, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/BirchDoor", {108, -25, 243}, {292, 0, 335}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/BirchDoor", {88, 0, 0}, {108, 24, 262}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/BirchDoor", {292, 0, 0}, {312, 24, 262}, true, {0, 0, 0}, false, Surface::Concrete},
 	{"Street/Bollard", {-13, -13, 0}, {13, 13, 99.6}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/BusShelter", {-155, -5, 232}, {155, 125, 242}, true, {-60, 60, 130}, true, Surface::Steel},
 	{"Street/BusShelter", {-150, -2, 0}, {-144, 4, 232}, true, {-60, 60, 130}, true, Surface::Steel},

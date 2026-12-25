@@ -7,6 +7,7 @@
 #include "SkinAlder.h"
 #include "SkinBirch.h"
 #include "SkinCedar.h"
+#include "TowerTorn.h"
 
 namespace PeakCore
 {
@@ -14,6 +15,11 @@ inline void DressTowers(const std::vector<WallTile>& walls, const std::vector<De
 {
 	for (const WallTile& tile : walls)
 	{
+		if (tile.Is == WallTile::State::Torn)
+		{
+			TornTile(tile, out);
+			continue;
+		}
 		switch (tile.Look)
 		{
 		case TowerLook::Alder: SkinAlder::Dress(tile, out); break;

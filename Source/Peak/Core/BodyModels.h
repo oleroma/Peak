@@ -885,8 +885,11 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 				outside *= 1.0 - Ramp(Length(grip.At.Origin - HoldOf(hold.Id, true).At.Origin), 0.0, 6.0); // a hand at work is where the work is
 			}
 			const double tucked = i == 1 && !pistol ? outside : 0.0;
-			shoulder += (chest.X * 3.0 + chest.Z * 5.5) * (tucked * firm); // comes forward and up to the stock
-			shoulder += (i == 0 || pistol ? chest.X * 2.5 + chest.Z * 8.0 : chest.X * -3.0 + chest.Y * -1.0 + chest.Z * 7.0) * (bones.Shrug * firm);
+			// Only the shoulder behind the stock comes up, and only as far as the butt needs to sit under the collar bone: the more he
+			// aims, the more. The other one hangs and goes forward after its hand. A pistol is held out by both alike. After photographs
+			// of soldiers and FM 3-22.9, 7-23: butt firmly in the shoulder, elbow close to the body, shoulders not rolled over.
+			shoulder += (chest.X * (3.0 + bones.Shrug) - chest.Y * bones.Shrug + chest.Z * (3.0 + 3.5 * bones.Shrug)) * (tucked * firm);
+			shoulder += pistol ? (chest.X * 2.0 + chest.Z * 2.0) * (bones.Shrug * firm) : i == 0 ? chest.Z * (-2.0 * outside * firm) : Vec3{};
 			if (outside > 0.0 && turn.Up != 0.0)
 			{
 				// The wrist sinks behind the grip and comes round it towards the elbow.
@@ -895,10 +898,11 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 				holding = {holding.Origin, RotateAround(x, y, rise), y, RotateAround(holding.Z, y, rise)};
 				held = holding.Point(grip.Wrist);
 			}
-			// The shoulder blade slides forward after a far hand, more so in a chest that stands square behind a stock.
+			// The shoulder blade slides forward after a far hand, more so in a chest that stands square behind a stock, and hardly up.
 			const double reach = i == 0 && hold.Id != WeaponId::Glock17 ? hold.Shouldered * (1.0 - hold.Carried) : 0.0;
 			const Vec3 out = held - shoulder;
-			const Vec3 slid = shoulder + Normalized(out) * (Clamp((Length(out) - 46.0) * (.5 + .2 * reach), 0.0, 5.0 + 3.0 * reach) + Clamp((Length(out) - 56.0) * .7, 0.0, 4.0));
+			const Vec3 slid = shoulder + Normalized(out - chest.Z * (.7 * reach * Dot(out, chest.Z)))
+				* (Clamp((Length(out) - 46.0) * (.5 + .2 * reach), 0.0, 5.0 + 3.0 * reach) + Clamp((Length(out) - 56.0) * .7, 0.0, 6.0));
 			const double upper = UpperArmLength * 1.04, fore = ForearmLength * 1.06;
 			const double far = std::max(Length(held - slid), 12.0), stretch = std::max(far / (.985 * (upper + fore)), 1.0);
 			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);

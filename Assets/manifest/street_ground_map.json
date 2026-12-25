@@ -1,0 +1,24 @@
+[
+ {
+  "id": "Surfaces/StreetMap",
+  "kind": "surface",
+  "title": "Map of the road around the towers",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/ground_map.py",
+  "changes": "Made by us.",
+  "tile_cm": 15564.8,
+  "materials": {
+   "surface": {
+    "street": "Street/Maps/StreetMap.png"
+   }
+  },
+  "files": [
+   {
+    "path": "Street/Maps/StreetMap.png",
+    "sha256": "cb74d3ab64fe9d9a1de0b2b489e892f5824f1acd0cb80d47f00156e3811b3f38",
+    "bytes": 7524274
+   }
+  ]
+ }
+]
