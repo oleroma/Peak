@@ -1380,16 +1380,22 @@ def pendant_metal(tex):
     return s, {"enamel": Look("#232527", 0.36, vary=0.04, dirt=0.15, smudge=0.12, grit=0.04), "brass": BRASS_WARM, "inside": Look("#d2cfc6", 0.45), "bulb": Look("#d8d4c8", 0.4), "cable": CABLE}, (1024, 1024)
 
 
-def ceiling_lamp_flat(tex):
+def ceiling_lamp_flat(tex, lit=True):
     """A flat round lamp under the ceiling, 45 across, 9 high."""
     s = Soft(210, False)
     s.lathe((0, 0, 0), [(0, 0), (22.2, 0), (22.5, -0.4), (22.5, -5.0), (22.2, -5.5), (21.4, -5.5)], "metal", 56)
-    s.lathe((0, 0, 0), [(21.5, -4.8), (21.3, -6.4), (19.6, -7.6), (15, -8.5), (8, -9), (0, -9.1)], "opal", 56, node="Glow")
-    s.light["opal"] = {"at": (0, 0, 2), "near": 11.0, "least": 0.35, "most": 0.8, "power": 1.6}
+    s.lathe((0, 0, 0), [(21.5, -4.8), (21.3, -6.4), (19.6, -7.6), (15, -8.5), (8, -9), (0, -9.1)], "opal", 56, node="Glow" if lit else "")
+    if lit:
+        s.light["opal"] = {"at": (0, 0, 2), "near": 11.0, "least": 0.35, "most": 0.8, "power": 1.6}
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.5
         s.box((21.3, -1.1, -7.0), (23.0, 1.1, -4.6), "metal", 0.3, 2, turn=("z", math.degrees(a), (0, 0, 0)))
     return s, {"metal": Look("#a9a8a4", 0.32, 1.0, vary=0.03, dirt=0.2, smudge=0.14), "opal": Look("#dad7cf", 0.3, vary=0.02, dirt=0.1)}, (512, 512)
+
+
+def ceiling_lamp_off(tex):
+    """The same one, switched off: in the evening the small lamps are enough."""
+    return ceiling_lamp_flat(tex, False)
 
 
 def lamp_wall(tex):

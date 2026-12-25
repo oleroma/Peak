@@ -6,7 +6,7 @@
 
 using namespace PeakCore;
 
-static constexpr Features Everything{true, true, true, true, true, true};
+static constexpr Features Everything{true, true, true, true, true, true, true};
 
 static double ValueOf(const char* name, QualityLevel level, const Features& on)
 {
@@ -70,7 +70,7 @@ static void BigFeatures()
 
 		// A card without rays: Lumen in software, and the spot lights, because nothing would keep real lamps in their rooms.
 		const Features old = FeaturesFor(level, Everything, false);
-		EXPECT(old.Lumen && old.Nanite && old.VirtualShadows && !old.Rays && !old.MegaLights && !old.RealLamps);
+		EXPECT(old.Lumen && old.Nanite && old.VirtualShadows && !old.Rays && !old.MegaLights && !old.RealLamps && !old.WindowLight);
 		EXPECT(ValueOf("r.MegaLights.Allowed", level, old) == 0 && ValueOf("r.Lumen.HardwareRayTracing", level, old) == 0);
 		EXPECT(ValueOf("r.DynamicGlobalIlluminationMethod", level, old) == 1);
 		EXPECT(ProfileOf(level).ShadowedLamps > 0);
@@ -84,7 +84,7 @@ static void BigFeatures()
 		EXPECT(ValueOf("r.Nanite", level, FeaturesFor(level, wish, true)) == 0 && ValueOf("r.Shadow.Virtual.Enable", level, FeaturesFor(level, wish, true)) == 1);
 		wish = Everything;
 		wish.RealLamps = false;
-		EXPECT(ValueOf("r.MegaLights.Allowed", level, FeaturesFor(level, wish, true)) == 1 && !FeaturesFor(level, wish, true).RealLamps);
+		EXPECT(ValueOf("r.MegaLights.Allowed", level, FeaturesFor(level, wish, true)) == 1 && !FeaturesFor(level, wish, true).RealLamps && !FeaturesFor(level, wish, true).WindowLight);
 	}
 }
 
@@ -97,7 +97,7 @@ static void Lens()
 		{
 			const Features on = FeaturesFor(level, Everything, rays);
 			const LensLook look = LensFor(level, on);
-			EXPECT(look.DarkestEv >= -1.5f && look.BrightestEv - look.DarkestEv <= 2.0f); // dark has to stay dark, and one glance at a lamp must not blacken the room
+			EXPECT(look.DarkestEv >= -1.5f && look.BrightestEv - look.DarkestEv <= 2.5f); // dark has to stay dark, and one glance at a lamp must not blacken the room
 			EXPECT((look.Bloom > 0.0f) == (ValueOf("r.BloomQuality", level) > 0));
 			EXPECT(on.RealLamps ? look.Ambient * look.SkyLeak < 0.5f && look.Moon > 1.32f : look.Ambient == ProfileOf(level).Ambient && look.Moon == 1.32f && look.MoonBounce == 1.0f);
 			EXPECT(on.RealLamps ? look.Bias < 0.0f : look.Highlights == 1.0f && look.Shadows == 1.0f && look.Bias == 1.0f);

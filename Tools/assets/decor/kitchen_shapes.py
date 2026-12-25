@@ -976,8 +976,8 @@ def table_dark(tex):
     return s, {"top": stuff(tex["wood"], 100, "#ffffff", 0.34, **wood), "post": stuff(tex["wood"], 100, "#d8d0c8", 0.45, **wood)}, (1024, 1024)
 
 
-def _pedestal(s, high, foot=24.0):
-    s.lathe((0, 0, 0), [(0, 0.2), (foot, 0.0), (foot, 1.0), (foot - 1.2, 1.7), (8, 3.0), (4.4, 4.4), (3.7, 6.5), (3.7, high)], "iron", 28, fine=0.6)
+def _pedestal(s, high, foot=24.0, x=0.0):
+    s.lathe((x, 0, 0), [(0, 0.2), (foot, 0.0), (foot, 1.0), (foot - 1.2, 1.7), (8, 3.0), (4.4, 4.4), (3.7, 6.5), (3.7, high)], "iron", 28, fine=0.6)
 
 
 def _corner_round(size, z0, z1, r, inset=0.0):
@@ -990,6 +990,16 @@ def table_cloth(tex):
     top = s.loft(_corner_round(80, 70, 74.6, 3), "wood", fine=0.3)
     s.drape(139, 139, 1.7, (0.8, -0.5, 77), [top], "cloth", frames=70, turn=1.6, tris=5200, thick=0.35, bend=0.5)
     _pedestal(s, 70.5)
+    return s, {"cloth": cloth(tex["linen"], 27, "#d9d6ce", 0.88, 0.7, dirt=0.1), "wood": Look("#5a4634", 0.6), "iron": IRON}, (1024, 1024)
+
+
+def table_cloth_long(tex):
+    """The same cloth over a table for four, on two feet."""
+    s = Shape(118)
+    top = s.loft([[(x, y, z) for x, y in oblong(-70 + i, 70 - i, -40 + i, 40 - i, 3, 4)] for z, i in ((70, 0), (73.8, 0), (74.4, 0.25), (74.6, 0.9))], "wood", fine=0.3)
+    s.drape(196, 137, 1.9, (0.7, -0.6, 77), [top], "cloth", frames=75, turn=1.1, tris=6800, thick=0.35, bend=0.5)
+    for x in (-40, 40):
+        _pedestal(s, 70.5, 21, x)
     return s, {"cloth": cloth(tex["linen"], 27, "#d9d6ce", 0.88, 0.7, dirt=0.1), "wood": Look("#5a4634", 0.6), "iron": IRON}, (1024, 1024)
 
 
@@ -1202,6 +1212,53 @@ def thicken(o, cm):
     return o
 
 
+def cake(tex):
+    """A round one with cream and cherries on a glass plate, one piece gone, the candles just blown out."""
+    s = Shape(118)
+    r = random.Random(12)
+    first, last = math.radians(-26), math.radians(278)
+    steps = 40
+    turns = [first + (last - first) * k / steps for k in range(steps + 1)]
+    arc = lambda q, z: [(q * math.cos(a), q * math.sin(a), z) for a in turns]
+    wedge = lambda q, z: arc(q, z) + [(0, 0, z)]
+    z = 1.6
+    s.lathe((0, 0, 0), [(6.5, 0), (6.5, 0.5), (2.2, 1.0), (2.2, 1.1), (16.4, 1.2), (16.8, 1.5), (16.4, 1.6), (0, 1.6)], "china", 40, fine=0.7)
+    for high, word in ((2.3, "sponge"), (0.55, "cream"), (2.2, "dark"), (0.55, "cream"), (2.1, "sponge")):
+        s.loft([wedge(11.5, z), wedge(11.5, z + high)], word, fine=1.5)
+        z += high
+    top = z + 0.7
+    s.loft([wedge(12.0, z - 0.02), wedge(12.1, z + 0.35), wedge(11.7, top)], "cream", fine=1.2)
+    s.grid([[p for p in arc(q, h)] for q, h in ((12.0, 1.6), (12.25, 3.4), (12.05, 5.2), (12.2, 7.4), (12.0, z + 0.05))], "cream", fine=1.2)
+    for edge in (first, last):  # the coat has a thickness where the knife went through
+        c, q = math.cos(edge), math.sin(edge)
+        s.grid([[(11.4 * c, 11.4 * q, h), (12.1 * c, 12.1 * q, h)] for h in (1.6, z)], "cream")
+    n = 13
+    for k in range(n):
+        a = first + (last - first) * (k + 0.5) / n
+        x, y = 10.2 * math.cos(a), 10.2 * math.sin(a)
+        s.lathe((x, y, top - 0.1), [(1.45, 0), (1.6, 0.35), (1.3, 0.75), (1.35, 1.05), (0.95, 1.45), (0.9, 1.7), (0.35, 2.2), (0, 2.35)], "cream", 10, fine=1.1)
+        if k % 2 == 0:
+            s.lump((x, y, top + 2.5), (0.95, 0.95, 0.9), "cherry", k, 0.05, 0.6, 2)
+            s.pipe([(x, y, top + 3.2), (x + 0.5, y + 0.2, top + 4.6), (x + 1.3, y + 0.3, top + 5.6)], 0.07, "stalk", 5)
+    for k in range(9):  # chocolate shaved over the middle
+        a, q = r.uniform(first + 0.2, last - 0.2), r.uniform(1.5, 7.6)
+        s.lump((q * math.cos(a), q * math.sin(a), top + 0.12), (r.uniform(0.5, 1.1), 0.22, 0.16), "dark", k, 0.3, 0.6, 1, turn=r.uniform(0, 180))
+    for k in range(7):
+        a = first + (last - first) * (k + 0.5) / 7
+        x, y = 5.6 * math.cos(a), 5.6 * math.sin(a)
+        lean = (r.uniform(-0.25, 0.25), r.uniform(-0.25, 0.25))
+        high = r.uniform(3.6, 5.4)
+        s.rod((x, y, top - 0.3), (x + lean[0], y + lean[1], top + high), 0.28, "candle", 10, 0.06, tint=r.choice(((0.75, 0.75, 0.72), (0.55, 0.10, 0.10), (0.12, 0.28, 0.50))))
+        s.rod((x + lean[0], y + lean[1], top + high), (x + lean[0] * 1.3, y + lean[1] * 1.3, top + high + 0.75), 0.05, "wick", 5, 0)
+    for k in range(16):  # crumbs where the piece was
+        a, q = math.radians(r.uniform(284, 328)), r.uniform(3, 14)
+        s.lump((q * math.cos(a), q * math.sin(a), 1.7), (r.uniform(0.15, 0.4),) * 3, "sponge" if k % 3 else "dark", k, 0.3, 0.6, 1)
+    knife(s, 14.0, -13.5, 1.75, 38)
+    looks = {"china": CHINA, "steel": steel("y", "#c4c6c8", 0.2, brushed=None), "cream": Look("#e6dcc8", 0.5, vary=0.05, grit=0.25, grit_size=0.5, dirt=0.12), "sponge": Look("#c99a52", 0.9, vary=0.16, speckle=("#8f6428", 0.5, 0.42), grit=1.2, grit_size=0.3, dirt=0.2),
+             "dark": Look("#3a1d10", 0.85, vary=0.2, speckle=("#1f0e07", 0.5, 0.45), grit=1.2, grit_size=0.3, dirt=0.2), "cherry": Look("#8c0f14", 0.12, vary=0.1, dirt=0.1), "stalk": Look("#4a5a24", 0.6), "candle": Look("#ffffff", 0.4, dirt=0.05), "wick": BLACK}
+    return s, looks, (512, 512)
+
+
 def bread_basket(tex):
     """A small basket lined with a napkin whose tips hang over the rim, rolls and croissants in it."""
     s = Shape(111)
@@ -1358,15 +1415,15 @@ def wine_shelf(tex):
             if r.random() < 0.09:
                 continue
             x, z = x0 + (i + 0.5) * cw + r.uniform(-0.6, 0.6), z0 + j * ch + 4.5
-            foil = r.choice(((0.20, 0.02, 0.03), (0.38, 0.27, 0.09), (0.03, 0.03, 0.035), (0.05, 0.11, 0.05), (0.35, 0.33, 0.30), (0.06, 0.05, 0.16), (0.20, 0.02, 0.03)))
+            foil = r.choice(((0.075, 0.008, 0.012), (0.075, 0.008, 0.012), (0.014, 0.014, 0.016), (0.014, 0.014, 0.016), (0.014, 0.014, 0.016), (0.015, 0.032, 0.016), (0.016, 0.018, 0.035), (0.17, 0.115, 0.04), (0.10, 0.095, 0.09)))
             out = r.uniform(-1.4, 0.8)
-            s.lathe((x, 4 + out, z), [(3.7, 15.0), (1.55, 19.6), (1.5, 20.4)], "glass", 7, "y", tint=(0.02, 0.035, 0.012) if r.random() < 0.7 else (0.10, 0.09, 0.03), fine=0.8)
-            s.lathe((x, 4 + out, z), [(1.55, 20.0), (1.7, 27.3), (0, 27.4)], "cap", 7, "y", tint=foil, fine=1.3)
+            s.lathe((x, 4 + out, z), [(3.7, 15.0), (1.55, 19.6), (1.5, 20.4)], "glass", 8, "y", tint=(0.02, 0.035, 0.012) if r.random() < 0.7 else (0.10, 0.09, 0.03), fine=0.8)
+            s.lathe((x, 4 + out, z), [(1.55, 20.0), (1.7, 26.2), (1.7, 27.0), (1.35, 27.5), (0, 27.3)], "cap", 12, "y", tint=foil, fine=1.3)
     x = -52.0
     for kind in ("bordeaux", "burgundy", "bordeaux", "sparkling", "burgundy", "bordeaux", "bordeaux", "sparkling", "burgundy", "bordeaux"):
         bottle(s, x, 20 + r.uniform(-3, 3), 47, kind, (0.02, 0.035, 0.012) if r.random() < 0.75 else (0.14, 0.12, 0.03), r.randrange(LABELS), r.choice(((0.20, 0.02, 0.03), (0.40, 0.28, 0.09), (0.03, 0.03, 0.035))), 10)
         x += 11.4 + r.uniform(-0.8, 0.8)
-    looks = {**bottle_looks(), "wood": stuff(tex["wood"], 110, "#cdbdb2", 0.4, 0.6, across=True, dirt=0.5), "back": stuff(tex["wood"], 110, "#7d6f66", 0.55, 0.4, across=True, dirt=0.5), "brass": BRASS}
+    looks = {**bottle_looks(), "wood": stuff(tex["wood"], 110, "#83898a", 0.46, 0.6, across=True, dirt=0.5), "back": stuff(tex["wood"], 110, "#565a5a", 0.55, 0.4, across=True, dirt=0.5), "brass": BRASS}
     return s, looks, (1024, 2048)
 
 

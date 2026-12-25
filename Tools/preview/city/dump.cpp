@@ -592,6 +592,20 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		WriteLight(w, lamp.Light, 1.0);
 		w.Close('}');
 	}
+	for (const WindowLight& window : WindowLightsOf(city))
+	{
+		const double share = WindowShare(window.At, window.In, spot.Eye);
+		if (share <= 0.0 || Length(window.At - spot.Eye) > 4500.0)
+		{
+			continue;
+		}
+		w.Open('{');
+		w.KeyPlace("at", window.At);
+		w.KeyWay("down", window.In);
+		w.KeyWay("along", window.Along);
+		WriteLight(w, window.Light, LookOfHour(hour).Windows * share);
+		w.Close('}');
+	}
 	for (const PropPlace& place : city.Props)
 	{
 		if (place.When == Moment::Before || !IsShade(place.Kind) || place.Paint != PropPaint::WarmLight || Length(place.At.Origin - spot.Eye) > reach + LightOfShade().Reach)
@@ -617,7 +631,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	w.Open('[');
 	for (const Fire& fire : city.Fires)
 	{
-		const FireLight light = LightOfFire(fire.Size);
+		const FireLight light = LightOfFire(fire.Size, RoomAbove(city, fire.Position, 2600.0));
 		if (Length(fire.Position - spot.Eye) > reach + light.Reach)
 		{
 			continue;

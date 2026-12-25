@@ -270,7 +270,8 @@ class Graph:
 
 def build_model(graph, cut_out=False):
     """Everything with its own texture coordinates: guns, people, furniture. Three texture samples, a fourth only for
-    materials that are cut out by a mask or that glow."""
+    materials that are cut out by a mask or that glow, and two more for the damp ground outdoors."""
+    import peak_surface
     colour, normal, orm = graph.texture("ColorMap", "color"), graph.texture("NormalMap", "normal"), graph.texture("OrmMap", "orm")
     # One model in many colours, such as the parts of a house front. The random number keeps two of the same colour apart.
     own = graph.code("return Colour * (1.0 + TintVary * (2.0 * Share - 1.0));", "FLOAT3", Colour=graph.instance_data(0, (1.0, 1.0, 1.0)),
@@ -284,9 +285,19 @@ def build_model(graph, cut_out=False):
                       Metallic=graph.scalar("Metallic", 1.0))
     bent = graph.code("return normalize(float3(Normal.xy * Strength, max(Normal.z, 0.05)));", "FLOAT3",
                       Normal=(normal, "RGB"), Strength=graph.scalar("NormalStrength", 1.0))
-    graph.out(base, "MP_BASE_COLOR")
+    # What lies out in the rain is damp in patches, which are laid over the city and not over the model.
+    over = graph.mask(graph.node(unreal.MaterialExpressionWorldPosition), "rg")
+    patches = {name: (graph.texture("WearMap", "mask", graph.link(over, graph.node(unreal.MaterialExpressionMultiply, const_b=1.0 / size), "A")), "RGB")
+               for name, size in (("Near", 97.0), ("Far", 421.7))}
+    film = graph.best(graph.code(peak_surface.RAIN_FILM, "FLOAT1", **patches, Up=graph.mask(graph.node(unreal.MaterialExpressionVertexNormalWS), "b"), Film=graph.scalar("Film", peak_surface.RAIN)),
+                      graph.constant(0.0))
+    rained = graph.code(peak_surface.RAIN_SHADE, "FLOAT2", Rain=film, Rough=graph.mask(rest, "g"))
+    damp = graph.node(unreal.MaterialExpressionStaticSwitchParameter, parameter_name="Rained", default_value=False)
+    graph.link(rained, damp, "True", "A")
+    graph.link(graph.code("return float2(1.0, Rough);", "FLOAT2", Rough=graph.mask(rest, "g")), damp, "False", "B")
+    graph.out(graph.code("return Base * Damp.x;", "FLOAT3", Base=base, Damp=damp), "MP_BASE_COLOR")
     graph.out(graph.mask(rest, "r"), "MP_AMBIENT_OCCLUSION")
-    graph.out(graph.mask(rest, "g"), "MP_ROUGHNESS")
+    graph.out(graph.mask(damp, "g"), "MP_ROUGHNESS")
     graph.out(graph.mask(rest, "b"), "MP_METALLIC")
     graph.out(bent, "MP_NORMAL")
     glow = graph.code("return Texel * Glow;", "FLOAT3", Texel=(graph.texture("EmissiveMap", "emissive"), "RGB"),
@@ -343,7 +354,7 @@ def build_mark_cover(graph):
     peak_marks.build_cover(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (3, build_surface), "M_RealStreet": (2, build_street),
+MASTER_BUILDERS = {"M_RealModel": (4, build_model), "M_RealModelCutOut": (4, build_model_cut_out), "M_RealSurface": (4, build_surface), "M_RealStreet": (3, build_street),
                    "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke),
                    "M_RealMark": (1, build_mark), "M_RealMarkCover": (1, build_mark_cover)}
 MADE = {}
@@ -443,6 +454,7 @@ def paint_material(entry, name, path, folder):
 
 def model_material(entry, name, given, own, folder):
     """An instance for one material: pictures from the manifest, and what it doesn't name from the model file itself."""
+    import peak_surface
     unknown = set(given) - {"color", "normal", "orm", "mask", "emissive", "tint", "tinted", "roughness", "metallic", "occlusion", "glow", "normal_strength"}
     if unknown:
         raise ValueError(f"material {name} has unknown fields {sorted(unknown)}")
@@ -470,7 +482,9 @@ def model_material(entry, name, given, own, folder):
     in_alpha = given.get("mask") == "alpha" or (own.get("cut_out", False) and "mask" not in given)
     cut_out = in_alpha or "mask" in given
     vectors = {"Tint": given.get("tint", own.get("tint", (1.0, 1.0, 1.0))), "Emissive": glow}
-    switches = {"Glows": glows, "TintPerInstance": bool(given.get("tinted"))}
+    switches = {"Glows": glows, "TintPerInstance": bool(given.get("tinted")), "Rained": peak_surface.is_rained(entry)}
+    if switches["Rained"]:
+        textures["WearMap"] = import_texture(peak_surface.WEAR_MAP.read_bytes(), ".png", "Wear", "mask")
     if cut_out:
         switches["MaskInColorAlpha"] = in_alpha
     asset = f"{folder}/MI_{entry['id'].rsplit('/', 1)[-1]}_{clean(name)}"
@@ -689,11 +703,14 @@ PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "fli
 
 def signature_of(entry):
     """Changes with everything that can change the asset, but not with its credits."""
+    import peak_surface
     kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "sources", "changes", "files", "decor")}
     files = list(entry["files"])
     if "street" in entry.get("materials", {}).get("surface", {}):
         files += (street_map() or {"files": []})["files"]
     recipe = f"{VERSION}.{MESH_VERSION}" if entry["kind"] == "static_mesh" else VERSION
+    if entry["kind"] == "static_mesh" and peak_surface.is_rained(entry):
+        recipe += " rained on"
     return digest(recipe, kept, sorted((file["path"], file["sha256"]) for file in files))
 
 
