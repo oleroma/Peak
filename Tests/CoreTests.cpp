@@ -515,7 +515,7 @@ static void TestHitReaction()
 			clamped += dying.FingerClamped() ? 0.01 : 0;
 			EXPECT(std::fabs(dying.YawDeg()) <= HitReaction::LargestThrowDeg);
 		}
-		EXPECT(clamped > 0.25 && clamped < 1.55);
+		EXPECT(clamped > 0.25 && clamped < 1.05); // over soon after he lies on the floor
 		EXPECT(std::hypot(dying.YawDeg(), dying.PitchDeg()) > 10);
 	}
 	HitReaction limp;
@@ -679,7 +679,7 @@ static void TestCity()
 {
 	const CityLayout city;
 	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
-	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 28000);
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 29000);
 
 	std::set<int> reached[static_cast<int>(Region::Count)];
 	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};

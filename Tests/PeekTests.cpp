@@ -19,9 +19,14 @@ struct Block { Vec3 Low, High; };
 struct World
 {
 	std::vector<Block> Blocks;
+	double Plane = 1e9, SlantDeg = 0.0; // and a long wall this far off, square to the view or turned
+
+	double Behind(const Vec3& p) const { return p.x * std::cos(SlantDeg * DegToRad) + p.y * std::sin(SlantDeg * DegToRad) - Plane; }
 	double operator()(const Vec3& from, const Vec3& dir, double length) const
 	{
 		double nearest = length;
+		const double closing = Behind(from + dir) - Behind(from);
+		if (closing > 1e-9) { nearest = Clamp(-Behind(from) / closing, 0.0, length); }
 		for (const Block& b : Blocks)
 		{
 			double enter = 0.0, leave = length;
@@ -66,6 +71,7 @@ struct Carrier
 	CornerCarry Way;
 	WeaponMotion Handling;
 	double Ads = 0.0, Lean = 0.0, Side = 13.0;
+	Vec3 Velocity;
 	bool Aiming = false;
 	Vec3 Grip, Muzzle;
 
@@ -76,6 +82,7 @@ struct Carrier
 		in.LeanDeg = Lean;
 		in.MuzzleForwardCm = spec.MuzzleForwardCm;
 		in.SightHeightCm = spec.SightHeightCm;
+		in.SpeedCmS = Length(Velocity);
 		in.GunSideCm = Side;
 		in.GunRoomCm = Handling.RoomCm();
 		in.Aiming = Aiming;
@@ -88,8 +95,12 @@ struct Carrier
 		const ShapeFrame canted = TurnedFrame({}, {0, 0, Lean + Peek.CantDeg()});
 		const Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y), 0};
 		const Vec3 line = eye + aside + canted.Turn({0, carry.y, carry.z});
-		const double reach = carry.x + spec.MuzzleForwardCm + 4.0, ahead = Around(line, {1, 0, 0}, reach + 40.0);
-		Way.Update(Peek, reach, ahead < reach + 40.0 ? ahead : 1e6, spec.MuzzleForwardCm, dt);
+		const double reach = carry.x + spec.MuzzleForwardCm + 4.0, far = reach + CornerCarry::SeesCm, ahead = Around(line, {1, 0, 0}, far);
+		const Vec3 normal{-std::cos(Around.SlantDeg * DegToRad), -std::sin(Around.SlantDeg * DegToRad), 0};
+		const bool plane = ahead < far && Around.Plane < 1e8;
+		const double hip = HipHold(Id).y, atEye = hip * (1.0 - AimPathAt(Id, Ads).Share), atHip = Handling.Level() < 1.0 ? hip : carry.y;
+		const double room = plane ? CornerCarry::Narrowest(ahead, atEye - carry.y, atHip - carry.y, canted.Y, {1, 0, 0}, normal) : ahead < far ? ahead : 1e6;
+		Way.Update(Peek, reach, room, plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0, spec.MuzzleForwardCm, dt);
 		GunInput now;
 		now.Wanted = Id;
 		now.AimAlpha = Ads;
@@ -109,6 +120,7 @@ struct Carrier
 		for (int i = 0; i <= 20; ++i)
 		{
 			const Vec3 p = Grip + (Muzzle - Grip) * (i / 20.0);
+			most = std::max(most, Around.Behind(p));
 			for (const Block& b : Around.Blocks)
 			{
 				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y}));
@@ -159,10 +171,78 @@ void HandsCarryTheGun()
 		}
 	}
 	std::printf("  gun carried round edges: at most %.0f cm/s, its muzzle %.0f, %.1f cm into the wall, muzzle past it within %.2f s of a fast lean\n", fastest, swing, deepest, slowest);
-	EXPECT(fastest < 700.0); // a pistol on its way to the eye while the lean ends, a rifle stays under 600
+	EXPECT(fastest < 600.0);
 	EXPECT(swing < 750.0); // it was 3,500 when the gun was drawn back in one frame
 	EXPECT(deepest < 2.5);
 	EXPECT(slowest < 0.25);
+}
+
+/** Walking and running into walls, square and at a slant: the gun is up in time, and no faster than arms are. */
+void SeesTheWallComing()
+{
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const bool aiming : {false, true})
+	{
+		double fastest = 0.0, deepest = 0.0, still = 0.0, restless = 0.0;
+		for (const double hz : {30.0, 60.0, 144.0}) for (const double speed : {150.0, 330.0, 600.0}) for (const double slant : {0.0, 45.0, -45.0}) for (const double from : {60.0, 110.0, 400.0})
+		{
+			Carrier c;
+			c.Id = id;
+			c.Aiming = aiming;
+			c.Around.Plane = from;
+			c.Around.SlantDeg = slant;
+			const double dt = 1.0 / hz;
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			double standing = 0.0;
+			for (double t = 0.0; t < 5.0; t += dt)
+			{
+				const Vec3 grip = c.Grip;
+				c.Velocity.x = MoveTowards(c.Velocity.x, c.Around.Plane > 34.0 ? speed : 0.0, 1400.0 * dt);
+				c.Around.Plane = std::max(c.Around.Plane - c.Velocity.x * dt * std::cos(slant * DegToRad), 34.0);
+				c.Step(dt);
+				fastest = std::max(fastest, Length(c.Grip - grip) / dt);
+				deepest = std::max(deepest, c.Inside());
+				// It does not go to and fro in front of the wall either.
+				standing = c.Velocity.x <= 0.0 && t > 0.1 ? standing + dt : 0.0;
+				restless = standing > 1.0 ? std::max(restless, Length(c.Grip - grip) / dt) : restless;
+			}
+			still = std::max(still, c.Inside());
+		}
+		std::printf("  walking into a wall, %-14s %s: gun at most %.0f cm/s, %.1f cm into it, %.1f when standing\n", GetWeapon(id).Name, aiming ? "aimed" : "held ", fastest, deepest, still);
+		EXPECT(fastest < 400.0);
+		EXPECT(deepest < 0.5);
+		EXPECT(restless < 3.0);
+	}
+}
+
+/** Turning to a wall with room for a level gun leaves it level and at the eye, standing still or walking along the wall. */
+void TurningKeepsTheGunLevel()
+{
+	double most = 0.0, least = 1.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double off : {130.0, 160.0, 200.0, 250.0})
+	{
+		for (const double turning : {60.0, 120.0, 200.0, 360.0, 720.0}) for (const int side : {1, -1}) for (const double walking : {0.0, 330.0})
+		{
+			Carrier c;
+			c.Id = id;
+			c.Aiming = true;
+			c.Around.Plane = off;
+			c.Around.SlantDeg = 80.0 * side;
+			constexpr double dt = 1.0 / 144;
+			for (double t = 0.0; t < 3.0; t += dt)
+			{
+				c.Around.SlantDeg = t < 1.5 ? c.Around.SlantDeg : MoveTowards(c.Around.SlantDeg, 0.0, turning * dt);
+				c.Velocity = Vec3{std::sin(c.Around.SlantDeg * DegToRad), -std::cos(c.Around.SlantDeg * DegToRad), 0} * (walking * side);
+				c.Step(dt);
+				if (t > 1.0)
+				{
+					most = std::max(most, std::fabs(c.Muzzle.z - c.Grip.z));
+					least = std::min(least, c.Handling.Level());
+				}
+			}
+		}
+	}
+	std::printf("  turning to a wall: muzzle at most %.2f cm up\n", most);
+	EXPECT(most < 0.1 && least > 0.999);
 }
 
 void FindsEdges()
@@ -765,6 +845,8 @@ int main()
 	KneelingFeetStay();
 	FindsEdges();
 	HandsCarryTheGun();
+	SeesTheWallComing();
+	TurningKeepsTheGunLevel();
 	GunGoesFirst();
 	SightsComeToTheEye();
 	OneContinuousAxis();
