@@ -293,7 +293,7 @@ inline std::string Write(bool all, bool onlySaved = false)
 			++written;
 		}
 	}
-	return "Peak tuning, " + std::to_string(written) + (all ? " values, " + std::to_string(CountChanged()) + " changed\n" : written == 1 ? " value changed\n" : " values changed\n") + lines;
+	return "Off Kilter tuning, " + std::to_string(written) + (all ? " values, " + std::to_string(CountChanged()) + " changed\n" : written == 1 ? " value changed\n" : " values changed\n") + lines;
 }
 
 struct ReadResult

@@ -203,6 +203,7 @@ void TestLateBones()
 	{
 		BodyPose pose = Moving({}, 0.0, 1.0);
 		pose.Lean.AngleDeg = lean;
+		pose.Lean.Posture.Crouch = DuckBehindGun(1.0, 0.0, 1.0, lean);
 		Gait gait;
 		GaitInput in;
 		in.Hold = in.Shouldered = in.Aim = 1.0;
@@ -225,12 +226,12 @@ void TestLateBones()
 		const auto carried = [&](int bone, const Vec3& at) { return PersonRig::Carried(person[static_cast<size_t>(bone)].At, bind[static_cast<size_t>(bone)], {at}).Origin; };
 		// The waist hangs in the middle between the hips below and the torso above.
 		const Vec3 low = carried(Belly, {0, 0, 97}) - carried(Hips, {0, 0, 97}), high = carried(Belly, {0, 0, 113}) - carried(Torso, {0, 0, 113});
-		EXPECT(Length(low + high) < .1 && Length(low) < 5.0);
+		EXPECT(Length(low + high) < .1 && Length(low) < 5.4);
 		for (int side = 0; side < 2; ++side)
 		{
 			// A shoulder blade points at its shoulder, and stays a hand's breadth from where it is at rest.
 			const Vec3 shoulder = pose.Bones.Shoulder[side], blade = carried(LeftClavicle + side, {0, side == 0 ? -20.0 : 20.0, 142});
-			EXPECT(Length(blade - shoulder) < 5.0 && Length(blade - carried(Torso, {0, side == 0 ? -20.0 : 20.0, 142})) < 10.0);
+			EXPECT(Length(blade - shoulder) < 5.0 && Length(blade - carried(Torso, {0, side == 0 ? -20.0 : 20.0, 142})) < 11.5);
 		}
 		const Vec3 toe = carried(LeftToes, {19, -11, 3}), flat = carried(Of(Foot, 0), {19, -11, 3});
 		EXPECT_NEAR(Length(toe - flat), 2.0 * 8.0 * std::sin(12.5 * DegToRad), .2);

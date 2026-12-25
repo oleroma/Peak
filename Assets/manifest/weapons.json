@@ -6,7 +6,7 @@
   "author": "SpatialNeglect",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/classic-m4-31a6d8c46eae4750bcf3458dee2d4b45",
-  "changes": "fc-weapons (zees-games): optic and sling left out, tan paint made black, edges worn in the maps, split into body, magazine and bolt. Peak: 30 round magazine, longer barrel, new sights, scaled, moved and turned, simpler levels of detail",
+  "changes": "fc-weapons (zees-games): optic and sling left out, tan paint made black, edges worn in the maps, split into body, magazine and bolt. Off Kilter: 30 round magazine, longer barrel, new sights, scaled, moved and turned, simpler levels of detail",
   "files": [
    {
     "path": "Weapons/M4A1.glb",
@@ -47,7 +47,7 @@
   "author": "Lamoot",
   "licence": "CC0-1.0",
   "source": "https://opengameart.org/content/high-poly-ak-47",
-  "changes": "fc-weapons (zees-games): decimated, split into body, furniture, magazine and bolt, textured with its own procedural maps, rear notch and front post raised. Peak: scaled, moved and turned, simpler levels of detail",
+  "changes": "fc-weapons (zees-games): decimated, split into body, furniture, magazine and bolt, textured with its own procedural maps, rear notch and front post raised. Off Kilter: scaled, moved and turned, simpler levels of detail",
   "files": [
    {
     "path": "weapons/AKM.glb",
@@ -89,7 +89,7 @@
   "author": "Rotuma",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/mp5-submachine-gun-a73b61932a0e4eecb5db5c63c158aa24",
-  "changes": "fc-weapons (zees-games): maps at 2K, split into body, magazine and bolt. Peak: moved and turned, simpler levels of detail",
+  "changes": "fc-weapons (zees-games): maps at 2K, split into body, magazine and bolt. Off Kilter: moved and turned, simpler levels of detail",
   "files": [
    {
     "path": "weapons/MP5A3.glb",
@@ -131,7 +131,7 @@
   "author": "8sianDude",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/remington-870-police-magnum-12-gauge-shotgun-eea11de7e9d24b6683962b8388c319eb",
-  "changes": "fc-weapons (zees-games): maps at 2K, two loose shells left out, forend cut into its own piece. Peak: pistol grip removed, new sights, scaled, moved and turned, simpler levels of detail",
+  "changes": "fc-weapons (zees-games): maps at 2K, two loose shells left out, forend cut into its own piece. Off Kilter: pistol grip removed, new sights, scaled, moved and turned, simpler levels of detail",
   "files": [
    {
     "path": "Weapons/M870.glb",
@@ -167,7 +167,7 @@
   "id": "Weapons/Glock17",
   "kind": "static_mesh",
   "title": "Glock 17",
-  "author": "Peak",
+  "author": "Off Kilter",
   "licence": "CC0-1.0",
   "source": "Tools/assets/build_glock.py",
   "changes": "Made by us: the shape of Core/WeaponModels.h with baked steel and polymer",

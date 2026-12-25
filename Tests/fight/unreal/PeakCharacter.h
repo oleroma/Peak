@@ -2,6 +2,7 @@
 #include "PeakTypes.h"
 #include "Core/Anatomy.h"
 #include "Core/Exposure.h"
+#include "Core/HandSwap.h"
 #include "Core/HitReaction.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
@@ -11,6 +12,7 @@ struct FPeakIntent
 	FVector2D Move;
 	double LeanTargetDeg = 0.0;
 	bool bSprint = false, bCrouch = false, bAim = false, bTrigger = false, bGunUp = false;
+	int32 HandSide = 0;
 };
 
 /** A body that walks, leans, shoots and is hit by the rules of Core, without anything that is only drawn. */
@@ -38,12 +40,14 @@ public:
 	bool IsPlayerControlled() const { return Team == 0; }
 	FVector GetVelocity() const { return Velocity; }
 	FTransform BodyFrame() const { return FTransform(FRotator(0.0, Rotation.Yaw, 0.0), Feet); }
-	PeakCore::HeldGun GunInBody() const { return {{25, 8, 138 - Pose.Lean.Posture.TorsoDrop()}, Peak::ToCore(BodyFrame().InverseTransformPosition(MuzzleLocation()))}; }
+	PeakCore::HeldGun GunInBody() const { return {{25, 8 * Swap.Side(), 138 - Pose.Lean.Posture.TorsoDrop()}, Peak::ToCore(BodyFrame().InverseTransformPosition(MuzzleLocation()))}; }
 	FVector EyeLocation() const { return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.EyePoint())); }
 	FVector EyeLocationAtLean(double Deg) const { PeakCore::LeanPose Other = Pose.Lean; Other.AngleDeg = Deg; return BodyFrame().TransformPosition(Peak::ToUnreal(Other.Eye())); }
 	FVector ChestLocation() const { return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TorsoPoint({0, 0, 130}))); }
 	FVector HeadLocation() const { return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0, 0, 166}))); }
 	FVector MuzzleLocation() const;
+	const PeakCore::HandSwap& GunHands() const { return Swap; }
+	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
 	FRotator ViewRotation() const;
 
 	void Place(const FVector& At) { Feet = At; Location = At + FVector(0, 0, 90); }
@@ -52,6 +56,7 @@ public:
 	PeakCore::HitReaction Reaction;
 	PeakCore::BodyPose Pose;
 	PeakCore::WeaponAction Gun;
+	PeakCore::HandSwap Swap;
 	FVector Feet, Velocity;
 	FVector2D Recoil, Sway;
 	bool bUnhurt = false;

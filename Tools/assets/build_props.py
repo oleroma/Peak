@@ -525,7 +525,7 @@ def build(name):
         credit = {"title": s["title"], "author": s["author"], "licence": s["licence"], "source": s["source"], "changes": "Fitted to our size, fewer triangles, smaller textures, parts grouped by material."}
     else:
         used = [WOODS[w] for w in MADE_WITH.get(name, [])]
-        credit = {"title": re.sub(r"(?<!^)([A-Z])", lambda m: " " + m[1].lower(), name), "author": "Peak", "licence": "CC0-1.0", "source": "Tools/assets/props_shapes.py",
+        credit = {"title": re.sub(r"(?<!^)([A-Z])", lambda m: " " + m[1].lower(), name), "author": "Off Kilter", "licence": "CC0-1.0", "source": "Tools/assets/props_shapes.py",
                   "changes": "Made by us" + (f", with the CC0 textures {', '.join(used)} from polyhaven.com." if used else ".")}
     entry = {"id": f"Props/{name}", "kind": "static_mesh", **credit, "files": files, "main": rel(main)}
     parts = {o.name: o.name for o in objects if o.name != name}
