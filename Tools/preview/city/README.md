@@ -13,7 +13,7 @@ z up. `--draft` is 480 x 270 in under a minute, without it the picture is 1280 x
 | Option | |
 | --- | --- |
 | `--fov 90` | degrees across. 90 is what the player has |
-| `--ev 0.2` | exposure, one more is half as bright. Without it the picture gets what the camera of the game would settle on, between the two limits of `Quality.h` |
+| `--ev 0.2` | exposure, one more is half as bright. Without it the picture gets what the camera of the game would settle on, with the two limits and the bias of `Quality.h` |
 | `--hour 0` | 0 is deep night, 1 the blue hour, as `peak.Hour` in the game |
 | `--beside game.jpg` | also writes `<picture>_beside.jpg`: the game on the left, the preview on the right |
 | `--reach 4000` | how far around the eye boxes, models and lamps are drawn, cm |

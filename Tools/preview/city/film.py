@@ -91,12 +91,12 @@ def bloom(light, strength):
     return light + strength * np.maximum(soft[pad:-pad, pad:-pad], 0.0)
 
 
-def exposure(light, darkest, brightest):
+def exposure(light, darkest, brightest, bias=0.0):
     """The EV that the camera settles on: the engine brings the middle of what it sees to a grey of 18 percent, without the darkest
-    and the brightest tenth, and stays between the two limits."""
+    and the brightest tenth, and stays between the two limits. What it settles on is then made brighter by the bias."""
     luma = np.sort((np.maximum(light[..., :3], 0.0) @ (0.2126, 0.7152, 0.0722)).ravel())
     middle = np.log2(np.maximum(luma[len(luma) // 10:len(luma) * 9 // 10], 2.0 ** -10)).mean()
-    return float(np.clip(middle - np.log2(0.18 * 1.2), darkest, brightest))
+    return float(np.clip(middle - np.log2(0.18 * 1.2), darkest, brightest)) - bias
 
 
 def local_exposure(colour, highlights, shadows):

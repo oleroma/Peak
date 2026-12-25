@@ -213,6 +213,9 @@ void WriteLight(Writer& w, const LampLight& light, double level)
 	w.KeyNumber("length", light.Length);
 	w.KeyNumber("radius", light.Radius);
 	w.KeyNumber("reach", light.Reach);
+	w.KeyNumber("door", light.DoorDeg);
+	w.KeyNumber("door_length", light.DoorLength);
+	w.KeyNumber("bounce", light.Bounce);
 	w.KeyWay("colour", light.Colour);
 }
 
