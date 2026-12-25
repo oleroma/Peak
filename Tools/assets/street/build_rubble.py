@@ -637,6 +637,7 @@ PIECES = {
     "RubbleFillLump": lambda n: cover(n, (170, 125, 74), 114),
     "RubbleFillSmall": lambda n: cover(n, (80, 60, 11), 115, 9000),
     "RubbleFillBlock": lambda n: cover(n, (80, 60, 22), 116, 9000),
+    "RubbleFillBeam": lambda n: cover(n, (200, 74, 60), 120),
     "RubbleFillLow": lambda n: cover(n, (200, 25, 29), 117, top=True),
     "RubbleFillWall": lambda n: cover(n, (200, 25, 55), 118, top=True, triangles=17000),
     "RubbleFillHigh": lambda n: cover(n, (130, 28, 110), 119, top=True, triangles=18000),

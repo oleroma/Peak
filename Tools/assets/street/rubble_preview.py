@@ -27,12 +27,12 @@ using namespace PeakCore;
 int main()
 {
 	PlacedList out;
-	const Frame foot;
+	[[maybe_unused]] const Frame foot;
 	%s
-	for (const Placed& p : out)
+	for (const Placed& each : out)
 	{
-		std::printf("%%s", p.Model);
-		for (const Vec3& v : {p.At.Origin, p.At.X, p.At.Y, p.At.Z, p.Scale, p.Tint})
+		std::printf("%%s", each.Model);
+		for (const Vec3& v : {each.At.Origin, each.At.X, each.At.Y, each.At.Z, each.Scale, each.Tint})
 			std::printf(" %%.5f %%.5f %%.5f", v.x, v.y, v.z);
 		std::printf("\\n");
 	}

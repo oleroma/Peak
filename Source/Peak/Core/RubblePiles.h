@@ -305,8 +305,8 @@ private:
 /** Pieces that fill the boxes of the game. They stay at most 5 cm behind the sides of these sizes. */
 inline constexpr Piece Fillers[] = {
 	{"Street/RubbleFillThin", 200, 150, 19}, {"Street/RubbleFillFlat", 200, 150, 32}, {"Street/RubbleFillThick", 200, 150, 54}, {"Street/RubbleFillLump", 170, 125, 74},
-	{"Street/RubbleFillSmall", 80, 60, 11}, {"Street/RubbleFillBlock", 80, 60, 22}, {"Street/RubbleFillLow", 200, 25, 29}, {"Street/RubbleFillWall", 200, 25, 55}, {"Street/RubbleFillHigh", 130, 28, 110}};
-inline constexpr std::size_t FirstWall = 6; // from here on they stand, and are broken on top
+	{"Street/RubbleFillSmall", 80, 60, 11}, {"Street/RubbleFillBlock", 80, 60, 22}, {"Street/RubbleFillBeam", 200, 74, 60}, {"Street/RubbleFillLow", 200, 25, 29}, {"Street/RubbleFillWall", 200, 25, 55}, {"Street/RubbleFillHigh", 130, 28, 110}};
+inline constexpr std::size_t FirstWall = 7; // from here on they stand, and are broken on top
 
 /** The piece that has to be stretched least to become as large as this, and by how much one axis is stretched against another. */
 inline std::size_t Nearest(const Vec3& size, double& stretch, Vec3& scale, bool walls = true)
