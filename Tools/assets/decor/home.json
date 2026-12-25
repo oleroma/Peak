@@ -2426,6 +2426,13 @@
     ]
    }
   },
+  "CeilingLampFlatOff": {
+   "from": "own",
+   "shape": "ceiling_lamp_off",
+   "title": "Flat ceiling lamp, switched off",
+   "anchor": "keep",
+   "texture": 512
+  },
   "LampWall": {
    "from": "own",
    "shape": "lamp_wall",

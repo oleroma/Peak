@@ -1862,6 +1862,79 @@
   }
  },
  {
+  "id": "Interior/CakeBirthday",
+  "kind": "static_mesh",
+  "title": "Birthday cake with one piece gone",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CakeBirthday/CakeBirthday.glb",
+    "sha256": "986f979c09dab8778a40ed37add60cab86140894672803f8b9dd6ce837c04745",
+    "bytes": 233480
+   },
+   {
+    "path": "Interior/CakeBirthday/CakeBirthday_color.jpg",
+    "sha256": "620690f2bf63a1c4ecf000a90ef1fa52935e6e654259fa5eb70a74b8310836d5",
+    "bytes": 75710
+   },
+   {
+    "path": "Interior/CakeBirthday/CakeBirthday_normal.jpg",
+    "sha256": "f444fdf7d339436eaac27722f53ed1285cdfea0c48794f5dc9da4a52a9eeb953",
+    "bytes": 85164
+   },
+   {
+    "path": "Interior/CakeBirthday/CakeBirthday_orm.jpg",
+    "sha256": "05edc339418273a044c56381d219d43ff8c784b120d0c267eae496816ddca4e8",
+    "bytes": 43423
+   }
+  ],
+  "main": "Interior/CakeBirthday/CakeBirthday.glb",
+  "materials": {
+   "CakeBirthday": {
+    "color": "Interior/CakeBirthday/CakeBirthday_color.jpg",
+    "normal": "Interior/CakeBirthday/CakeBirthday_normal.jpg",
+    "orm": "Interior/CakeBirthday/CakeBirthday_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 5588,
+  "box_cm": [
+   [
+    -16.8,
+    -22.3,
+    0.0
+   ],
+   [
+    21.4,
+    16.8,
+    15.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1300,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/CandleGlass",
   "kind": "static_mesh",
   "title": "Candle glass",
@@ -8511,6 +8584,119 @@
   }
  },
  {
+  "id": "Interior/TableClothLong",
+  "kind": "static_mesh",
+  "title": "Table cloth long",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TableClothLong/TableClothLong.glb",
+    "sha256": "9722fa2a4eec80a0f7bc445c3b578b8eddfa37efe5e421c8ad120dd5ef618f4d",
+    "bytes": 265608
+   },
+   {
+    "path": "Interior/TableClothLong/TableClothLong_color.jpg",
+    "sha256": "f1a91ffb78b9b75b63d26f938057083d05e2b261a9a5652afec16821edb0b49d",
+    "bytes": 107309
+   },
+   {
+    "path": "Interior/TableClothLong/TableClothLong_normal.jpg",
+    "sha256": "f01b2fbc40245fe7ee2d1d095970e84d9104b38cadd03a95e48f8b21b7de9b55",
+    "bytes": 92009
+   },
+   {
+    "path": "Interior/TableClothLong/TableClothLong_orm.jpg",
+    "sha256": "c6b9f8e3d64f53b33c5c93688b6c04d70626f3be2b897f13a06df275f6a54d6b",
+    "bytes": 112426
+   }
+  ],
+  "main": "Interior/TableClothLong/TableClothLong.glb",
+  "materials": {
+   "TableClothLong": {
+    "color": "Interior/TableClothLong/TableClothLong_color.jpg",
+    "normal": "Interior/TableClothLong/TableClothLong_normal.jpg",
+    "orm": "Interior/TableClothLong/TableClothLong_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7704,
+  "box_cm": [
+   [
+    -78.5,
+    -48.8,
+    0.0
+   ],
+   [
+    76.8,
+    49.6,
+    75.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -70.0,
+      -40.0,
+      70.0
+     ],
+     [
+      70.0,
+      40.0,
+      75.2
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -44.0,
+      -4.0,
+      0.0
+     ],
+     [
+      -36.0,
+      4.0,
+      70.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      36.0,
+      -4.0,
+      0.0
+     ],
+     [
+      44.0,
+      4.0,
+      70.0
+     ]
+    ]
+   ],
+   "sight": 5400,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/TableClothRound",
   "kind": "static_mesh",
   "title": "Table cloth round",
@@ -9738,23 +9924,23 @@
   "files": [
    {
     "path": "Interior/WineShelf/WineShelf.glb",
-    "sha256": "8073dfa4d73023aaf6f55e0e47e4776b88be21f84c95e60e7b182955a83c8ab5",
-    "bytes": 330276
+    "sha256": "3d08d089b03e90de53104afe40b6ccaab1051286371b660a3da73d9a93ee28df",
+    "bytes": 460796
    },
    {
     "path": "Interior/WineShelf/WineShelf_color.jpg",
-    "sha256": "45cb6cc2174044b2f80669c8f6eca46392a101715938e3063d7ba50244e3df29",
-    "bytes": 368673
+    "sha256": "79001ffe8f63acd05f3665625835a8081fe5737863bdecd60f692bc98cb5c1f0",
+    "bytes": 306590
    },
    {
     "path": "Interior/WineShelf/WineShelf_normal.jpg",
-    "sha256": "1e8d0b69882a783b0e794122060c43323b9699f1be0fa9c56835fecef6537430",
-    "bytes": 29432
+    "sha256": "7702d9df8a8825ee1ed44867d37c717c7de8d6b1b18eb23457f9508203b5e58a",
+    "bytes": 30236
    },
    {
     "path": "Interior/WineShelf/WineShelf_orm.jpg",
-    "sha256": "1c6acc3b3c572371febb4d1c39a570471432511dd386e47503182ca2cb64aced",
-    "bytes": 305767
+    "sha256": "278c92642e787faf8e0a38b81a6be7e5f5dbb1b9738a6d2ca395c571f48e84fb",
+    "bytes": 306393
    }
   ],
   "main": "Interior/WineShelf/WineShelf.glb",
@@ -9777,11 +9963,11 @@
   },
   "lods": [
    1.0,
-   0.45,
-   0.15
+   0.4,
+   0.12
   ],
   "max_texture": 2048,
-  "triangles": 7037,
+  "triangles": 12214,
   "box_cm": [
    [
     -60.0,

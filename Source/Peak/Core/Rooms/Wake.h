@@ -149,7 +149,7 @@ inline void WakeCorridor(RoomKit& r)
 	r.Hang("Interior/SocketDouble", 640, North, 28, Way::East);
 
 	// The ceiling came down between the sentry and the door that leads on.
-	r.Board("BlackPlastic", {60, -262, 334.2}, {186, -138, 334.8});
+	CeilingHole(r, 123, -200, 150);
 	r.Put("Interior/CeilingPanelBroken", RoomKit::Leaning(RoomKit::Turned(r.Floor, {150, -196, 300}, 0.1), 38));
 	r.Put("Interior/PlasterSheet", 60, -268, Way::East, 20);
 	r.Put("Interior/PlasterChunks", 150, -160, Way::East, 60);
@@ -211,7 +211,7 @@ inline void WakeOffice(RoomKit& r)
 	r.Put("Interior/PaperStack", 660, -470, Way::South, 20);
 
 	// In the middle a table on its side, the top towards the far door.
-	r.Stand("Interior/DiningTableWood", RoomKit::Tipped(RoomKit::Turned(r.Floor, {465, -957, 45.5}, 2.09), 90));
+	r.Stand("Interior/DiningTableWood", RoomKit::Tipped(RoomKit::Turned(r.Floor, {465, -957, 45.5}, 2.09), 90), {0.52, 0.56, 0.56});
 	r.Put("Interior/MonitorCracked", RoomKit::Tipped(r.At(606, -944, 12, Way::North, 50), 90)); // on its back, still lit
 	r.Put("Interior/Keyboard", 556, -838, Way::South, 30);
 	r.Put("Interior/PapersLoose", 600, -850, Way::South, 70);
@@ -220,7 +220,7 @@ inline void WakeOffice(RoomKit& r)
 	// Two places to work at under the windows.
 	for (const double x : {170.0, 360.0})
 	{
-		const Frame desk = r.Stand("Interior/DeskBench", x, -1132, Way::East);
+		const Frame desk = r.Stand("Interior/DeskBench", x, -1109, Way::East); // clear of the column
 		r.On(desk, x > 200 ? "Interior/MonitorOn" : "Interior/MonitorOff", -10, -12, 74);
 		r.On(desk, "Interior/Keyboard", -10, 16, 74, r.Some(-6, 6));
 		r.On(desk, "Interior/Mouse", 20, 18, 74);
@@ -230,8 +230,8 @@ inline void WakeOffice(RoomKit& r)
 		r.On(desk, x > 200 ? "Interior/MugA" : "Interior/LampOffice", 34, -16, 74, 20);
 		r.Put("Interior/PcTower", RoomKit::Turned(desk, {-52, -10, RoomKit::Ground}, 0));
 	}
-	r.Stand("Interior/ChairOffice", 182, -1050, Way::West, 24);
-	r.Put("Interior/ChairOffice", RoomKit::Tipped(r.At(400, -1010, 26, Way::West, 60), 90));
+	r.Stand("Interior/ChairOffice", 182, -1026, Way::West, 24);
+	r.Put("Interior/ChairOffice", RoomKit::Tipped(r.At(404, -992, 26, Way::West, 60), 90));
 	r.Stand("Interior/PrinterFloor", 640, -1128, Way::East);
 	const Frame board = r.Stand("Interior/CabinetOffice", 790, -1168, Way::East);
 	r.On(board, "Interior/BinderRow", -10, 22, 200);
