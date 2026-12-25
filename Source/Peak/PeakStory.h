@@ -37,6 +37,12 @@ public:
 	/** Before the player spawns, who asks for the first Checkpoint. */
 	void Attach(APeakGameMode& Mode);
 	void Begin();
+	/** Behind the start screen nothing happens yet, but the city burns. */
+	bool IsAtTitle() const { return bAtTitle; }
+	/** Leaves the start screen. */
+	void Start();
+	/** The next level that is loaded begins without the start screen. */
+	static void SkipTitleOnce(bool bSkip);
 	virtual void Tick(float DeltaSeconds) override;
 
 	/** Jumps to waking up. */
@@ -48,6 +54,12 @@ public:
 	void Outfit(APeakCharacter& Body) const;
 
 	EPeakAct Act() const { return Now; }
+	double ActSeconds() const { return Clock; }
+	const PeakCore::Tally& Result() const { return Score; }
+	/** 1 on the floor, 0 on one's feet. Only the picture knows. */
+	double Lying() const;
+	/** The next new life was the player's wish and counts as no death. */
+	void GaveUp() { bGaveUp = true; }
 	/** Not before the opening on the top floor is over. */
 	bool EnemiesAllowed() const;
 	/** How many opponents there may be here before somebody new wanders in. */
@@ -60,8 +72,8 @@ public:
 	/** Still dazed. */
 	bool WalksSlowly() const;
 	/** The player can neither move nor look. */
-	bool IsHeld() const { return Now == EPeakAct::Blasts || Now == EPeakAct::Silence || Now == EPeakAct::End; }
-	bool CanSkip() const { return Now < EPeakAct::Silence; }
+	bool IsHeld() const { return bAtTitle || Now == EPeakAct::Blasts || Now == EPeakAct::Silence || Now == EPeakAct::End; }
+	bool CanSkip() const { return !bAtTitle && Now < EPeakAct::Silence; }
 
 	double Black() const { return Blackness; }
 	const FString& Subtitle() const { return Line; }
@@ -70,6 +82,9 @@ public:
 	/** Does not wait for the radio to finish. */
 	void Interrupt(const TCHAR* Text, double Seconds) { Speech.Empty(); Say(Text, Seconds); }
 	void SetGoal(const TCHAR* Text) { Goal = Text; }
+	/** What to press now, with the actions in braces, see Core/Prompts.h. Without a time it stays until the next one. */
+	void SetHint(const TCHAR* Text, double Seconds = 1.0e6) { Advice = Text; AdviceLeft = Seconds; }
+	const FString& Hint() const { return Advice; }
 
 private:
 	struct FLine
@@ -147,6 +162,12 @@ private:
 	TArray<FLine> Speech;    // the first one is on screen
 	FString Line;
 	FString Goal;
+	FString Advice;
+	double AdviceLeft = 0.0;
+	bool bAtTitle = false;
+	bool bGaveUp = false;
+	bool bCameBack = false;   // this is not the first life
+	bool bBlastShown = false; // the city already looks as it does afterwards
 
 	uint32 Owned = 0;        // one bit per weapon
 	PeakCore::WeaponId LastHeld = PeakCore::WeaponId::Glock17;

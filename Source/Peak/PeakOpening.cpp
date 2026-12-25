@@ -7,7 +7,6 @@
 #include "PeakCharacter.h"
 #include "PeakCity.h"
 #include "PeakGameMode.h"
-#include "PeakPlayerController.h"
 #include "PeakSound.h"
 #include "PeakStory.h"
 #include "PeakTypes.h"
@@ -16,6 +15,7 @@ using namespace PeakCore;
 
 namespace PeakOpeningRules
 {
+constexpr double WalkHintAfter = 5.0;    // for whoever has not found out how to walk
 constexpr double AmbushAfter = 7.0;      // seconds with the gun before he comes anyway
 constexpr double AmbushDistance = 430.0; // from the doorway
 constexpr int32 SquadSize = 3;
@@ -112,18 +112,19 @@ void APeakOpening::Hint(EHint Next)
 	{
 	case EHint::Hide:
 		Story->SetGoal(TEXT("He hasn't seen you. Get back behind the corner."));
+		Story->SetHint(TEXT(""));
 		break;
 	case EHint::Lean:
-	{
-		const APeakPlayerController* Player = Cast<APeakPlayerController>(GetWorld()->GetFirstPlayerController());
-		Story->SetGoal(*(TEXT("Lean right to watch him round the corner: ") + (Player ? Player->LeanKeys() : FString(TEXT("hold E"))) + TEXT(".")));
+		Story->SetGoal(TEXT("Watch him from behind the corner."));
+		Story->SetHint(TEXT("{lean right} Lean out"));
 		break;
-	}
 	case EHint::Pass:
-		Story->SetGoal(TEXT("When he looks away, slip through the door on the right. Crouch to be quiet."));
+		Story->SetGoal(TEXT("When he looks away, slip through the door on the right."));
+		Story->SetHint(TEXT("{crouch} Crouch to be quiet"));
 		break;
 	case EHint::Body:
 		Story->SetGoal(TEXT("Somebody is lying there. Take the gun."));
+		Story->SetHint(TEXT(""));
 		break;
 	default:
 		break;
@@ -220,6 +221,8 @@ void APeakOpening::Restart(APeakCharacter& Player)
 	}
 	Remove(Guard);
 	bStepsOut = bDoubted = false;
+	StoodFor = 0.0;
+	Story->SetHint(TEXT(""));
 	Watch = SentryWatch();
 	if (Player.IsArmed())
 	{
@@ -269,6 +272,16 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 		&& APeakBot::ClearLine(GetWorld(), Eye, Guard->ChestLocation(), &Player, Guard);
 	const bool bInNextRoom = Here.Y < Places.RoomDoor.y - 30.0;
 
+	if (Shown == EHint::None)
+	{
+		const bool bWaited = StoodFor > PeakOpeningRules::WalkHintAfter;
+		StoodFor = Player.GetVelocity().Size2D() > 20.0 ? 0.0 : StoodFor + DeltaSeconds;
+		const bool bWaits = StoodFor > PeakOpeningRules::WalkHintAfter;
+		if (bWaits != bWaited)
+		{
+			Story->SetHint(bWaits ? TEXT("{move} Walk   {look} Look") : TEXT(""));
+		}
+	}
 	if (bLooksAtHim)
 	{
 		Watch.Begin();
@@ -298,6 +311,7 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 		if (Guard->IsActive())
 		{
 			Story->SetGoal(TEXT("He saw you. Run! Find a gun."));
+			Story->SetHint(TEXT("{sprint} Run"), 5.0);
 		}
 		Unleash(EStage::Chase, Player);
 	}
@@ -315,6 +329,7 @@ void APeakOpening::Armed(APeakCharacter& Player)
 	{
 		Stage = EStage::Duel;
 		Story->SetGoal(TEXT("Shoot him before he shoots you."));
+		Story->SetHint(TEXT("{aim} Aim   {fire} Fire"), 6.0);
 		return;
 	}
 	if (Stage != EStage::Sneak)
@@ -332,6 +347,7 @@ void APeakOpening::Armed(APeakCharacter& Player)
 	Stage = EStage::Waiting;
 	Clock = 0.0;
 	Story->SetGoal(TEXT("Get away from him, through the other door."));
+	Story->SetHint(TEXT("{aim} Aim   {fire} Fire"), 6.0);
 }
 
 void APeakOpening::Wait(APeakCharacter& Player)
@@ -469,7 +485,8 @@ void APeakOpening::Alarm(APeakCharacter& Player, double Before)
 	if (Passed(PeakOpeningRules::SquadComes))
 	{
 		SpawnSquad(Player);
-		Story->SetGoal(TEXT("They're running up the stairs. Lean out, shoot, get back. Quickly."));
+		Story->SetGoal(TEXT("They're running up the stairs. Lean out, shoot, get back."));
+		Story->SetHint(TEXT("{lean} Lean   {aim} Aim"), 8.0);
 	}
 	if (Clock < PeakOpeningRules::SquadComes)
 	{

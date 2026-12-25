@@ -77,6 +77,7 @@ private:
 	EHint Shown = EHint::None;
 	double Clock = 0.0;       // in this stage
 	bool bDoubted = false;
+	double StoodFor = 0.0;    // without taking a step, before he has seen anything
 	bool bStepsOut = false;   // he is on his way into the doorway
 	int32 PlayerRounds = 0;
 	int32 GuardRounds = 0;
