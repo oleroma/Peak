@@ -100,14 +100,12 @@ struct MenuView
 	double TrialLean = 0.0, TrialX = 0.0, TrialY = 0.0; // -1 to 1
 };
 
-/** The name of the game. OFF hangs crooked before it, and tips as the player's hands do. */
-inline void DrawName(Sheet& sheet, double x, double y, double size, double lean, const Tint& ink)
+inline void DrawName(Sheet& sheet, double x, double y, double size, const Tint& ink)
 {
-	const double small = size * 0.46;
-	double at = x + sheet.Write("OFF", x, y + size * 0.34, small, Ember.Faded(ink.A), 0.0, Face::Bold, -14.0 + 12.0 * lean) + size * 0.17;
-	for (const char* letter : {"K", "I", "L", "T", "E", "R"})
+	double at = x;
+	for (const char* letter : {"O", "F", "F", " ", "K", "I", "L", "T", "E", "R"})
 	{
-		at += sheet.Write(letter, at, y, size, ink, 0.0, Face::Bold) + size * 0.045;
+		at += letter[0] == ' ' ? size * 0.22 : sheet.Write(letter, at, y, size, ink, 0.0, Face::Bold) + size * 0.045;
 	}
 }
 
@@ -158,7 +156,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 	double y = home ? 330.0 : 178.0;
 	if (home)
 	{
-		DrawName(sheet, left - 6.0, 118.0, 150.0, view.TrialLean, Ink);
+		DrawName(sheet, left - 6.0, 118.0, 150.0, Ink);
 		sheet.Box(left, 288.0, 64.0, 4.0, Ember);
 	}
 	else
