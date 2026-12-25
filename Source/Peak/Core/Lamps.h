@@ -8,6 +8,8 @@
 // The colours are what a camera shows that is set between lamplight and daylight, or every room would drown in orange.
 #pragma once
 
+#include <string_view>
+
 #include "Fires.h"
 #include "Skyline.h"
 
@@ -96,6 +98,17 @@ struct ShadeLamp
 	Moment When;
 };
 
+/** Puts the lamp into a dome that lets nothing through: all of its light goes down, and none of it further out than the edge of the shade allows.
+ *  A table below has its own pool of light then, and between two tables the floor is dark. */
+inline void UnderDome(LampLight& light, double width, double doorDeg, double doorLength, double stronger)
+{
+	light.Form = LampLight::Shape::Panel;
+	light.Width = light.Length = width;
+	light.DoorDeg = doorDeg;
+	light.DoorLength = doorLength;
+	light.Candela *= stronger;
+}
+
 /** The light of a model of the interiors (DecorModels.h). Its strength is 0 when nothing in it shines. */
 inline ShadeLamp LampIn(const Placed& place)
 {
@@ -104,6 +117,15 @@ inline ShadeLamp LampIn(const Placed& place)
 	lamp.Light.Candela *= model ? model->Light.Share : 0.0;
 	if (lamp.Light.Candela > 0.0)
 	{
+		const std::string_view id = model->Id;
+		if (id == "Interior/PendantMetal")
+		{
+			UnderDome(lamp.Light, 16.0, 40.0, 18.0, 1.7); // its bulb hangs 10 cm above an edge 39 cm wide, so at 63 degrees the light ends
+		}
+		else if (id == "Interior/PendantDrum")
+		{
+			UnderDome(lamp.Light, 38.0, 88.0, 0.0, 1.0); // a white disc closes the cloth at its lower end and gives less and less light to the sides
+		}
 		const Vec3 at = model->Light.At;
 		lamp.Light.Reach = model->Light.Reach > 0.0 ? model->Light.Reach : lamp.Light.Reach;
 		lamp.Light.Colour = model->Light.Colour;
@@ -141,11 +163,7 @@ inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
 			break;
 		case PropKind::PendantLamp:
 			at = {0, 0, -118}; // the shade is black metal, so all of the light goes down
-			light.Form = LampLight::Shape::Panel;
-			light.Width = light.Length = 22.0;
-			light.DoorDeg = 45.0;
-			light.DoorLength = 20.0;
-			light.Candela *= 2.0;
+			UnderDome(light, 22.0, 45.0, 20.0, 2.0);
 			break;
 		default: continue;
 		}

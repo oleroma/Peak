@@ -149,6 +149,7 @@ struct LensLook
 	float Moon;                  // lux
 	float MoonBounce;            // times what floors and walls throw back of it. Where a wall is gone it is all the light there is
 	float Bias;                  // EV, how much brighter than a middle grey the eye shows what it got used to. The engine's own number is 1, a night looks like one below 0
+	float Contrast;              // of the grade: what is darker than a middle grey gets darker, and what is brighter brighter. 1: as the light left it
 };
 
 /** Real lamps are far brighter close by than on the floor, and Lumen lights the rooms. So the sky lets in no more than it takes to tell a shape from the dark behind it. */
@@ -157,9 +158,9 @@ inline LensLook LensFor(QualityLevel level, const Features& on)
 	const QualityProfile& profile = ProfileOf(level);
 	if (!on.RealLamps)
 	{
-		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f, 1.32f, 1.0f, 1.0f};
+		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f, 1.32f, 1.0f, 1.0f, 1.05f};
 	}
-	return {4.5f, 0.1f, 0.4f, -1.4f, 1.0f, 0.75f, 0.7f, 0.32f, 1.6f, 4.5f, -0.8f};
+	return {4.5f, 0.1f, 0.4f, -1.7f, 1.0f, 0.75f, 0.7f, 0.32f, 1.6f, 4.5f, -0.8f, 1.13f};
 }
 
 /** Graphics built into the processor. The memory says nothing: some of them claim 8 GB of the PC's own. */

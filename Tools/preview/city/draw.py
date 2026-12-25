@@ -480,6 +480,7 @@ def turned(at, down, along):
 
 def draw_lamps(level, made):
     """With the numbers of Core/Lamps.h, whose candela the picture takes for lumen per steradian."""
+    strongest = near_the_eye(level)
     for lamp in level["lamps"]:
         at, down, along = (np.array(lamp[name]) * FLIP for name in ("at", "down", "along"))
         if lamp["form"] == "panel":
@@ -487,7 +488,26 @@ def draw_lamps(level, made):
             light = light_like(made, "AREA", lamp["candela"], lamp["colour"], lamp["reach"], lamp["bounce"], doors, shape="RECTANGLE", size=lamp["width"] * 0.01, size_y=lamp["length"] * 0.01)
         else:
             light = light_like(made, "POINT", lamp["candela"], lamp["colour"], lamp["reach"], lamp["bounce"], shadow_soft_size=lamp["radius"] * 0.01, use_soft_falloff=False)
-        show(light.name, light, turned(at, down, along)).visible_camera = False
+        thing = show(light.name, light, turned(at, down, along))
+        thing.visible_camera = False
+        belongs_to(thing, lamp["of"] if lamp["of"] in strongest else "others")
+
+
+def near_the_eye(level, most=8):
+    """The kinds of lamps that give the most light around the eye."""
+    given = {}
+    for lamp in level["lamps"]:
+        lamp["of"] = lamp["of"].split("/")[-1]
+        given[lamp["of"]] = given.get(lamp["of"], 0.0) + lamp["candela"] / (1.0e4 + np.sum((np.array(lamp["at"]) - level["eye"]) ** 2.0))
+    return sorted(given, key=given.get)[-most:]
+
+
+def belongs_to(thing, group):
+    """With --groups the picture keeps the light of each kind of lamp apart, for mix.py."""
+    groups = bpy.context.view_layer.lightgroups
+    if group not in groups:
+        groups.add(name=group)
+    thing.lightgroup = group
 
 
 def draw_fires(level, shelf, made):
@@ -496,6 +516,7 @@ def draw_fires(level, shelf, made):
         light = light_like(made, "POINT", fire["candela"], fire["colour"], fire["reach"], shadow_soft_size=fire["radius"] * 0.01, use_soft_falloff=False)
         thing = show("Fire", light, Matrix.Translation(foot + (0.0, 0.0, fire["height"] * 0.01)))
         thing.visible_camera = False
+        belongs_to(thing, "fires")
     draw_burning(level, shelf)
 
 
@@ -535,7 +556,7 @@ def draw_moon(shelf):
     s.finish(s.emission((1.0, 1.0, 1.0), s.lerp(shelf.moon_bounce, 1.0, s.calc("LESS_THAN", s.ray("Ray Depth"), 1.5))), "ShaderNodeOutputLight")
     pitch, yaw = math.radians(-32.0), math.radians(52.0)
     way = Vector((math.cos(pitch) * math.cos(yaw), -math.cos(pitch) * math.sin(yaw), math.sin(pitch)))
-    show("Moon", light, way.to_track_quat("-Z", "Y").to_matrix().to_4x4())
+    belongs_to(show("Moon", light, way.to_track_quat("-Z", "Y").to_matrix().to_4x4()), "moon")
 
 
 # ---------------------------------------------------------------- the lights of the cars
@@ -603,13 +624,41 @@ def render(options, size):
         scene.render.use_simplify = True
         cycles.texture_limit_render = "1024"
     with tempfile.TemporaryDirectory() as folder:
-        scene.render.filepath = str(pathlib.Path(folder) / "light.exr")
+        folder = pathlib.Path(folder)
+        scene.render.filepath = str(folder / "light.exr")
+        kinds = keep_groups(folder) if options.groups else []
         bpy.ops.render.render(write_still=True)
-        picture = bpy.data.images.load(scene.render.filepath)
-        picture.colorspace_settings.name = "Non-Color"
-        pixels = np.empty(size[0] * size[1] * picture.channels, np.float32)
-        picture.pixels.foreach_get(pixels)
-        return pixels.reshape(size[1], size[0], -1)[::-1, :, :3].astype(np.float64)
+        light = read_light(folder / "light.exr", size)
+        if options.groups:
+            parts = {name: read_light(folder / f"of_{name}.exr", size).astype(np.float16) for name in kinds}
+            np.savez_compressed(pathlib.Path(options.picture).with_suffix(".npz"), all=light.astype(np.float32), **parts)
+        return light
+
+
+def read_light(file, size):
+    picture = bpy.data.images.load(str(file))
+    picture.colorspace_settings.name = "Non-Color"
+    pixels = np.empty(size[0] * size[1] * picture.channels, np.float32)
+    picture.pixels.foreach_get(pixels)
+    return pixels.reshape(size[1], size[0], -1)[::-1, :, :3].astype(np.float64)
+
+
+def keep_groups(folder):
+    """Has the light of every kind of lamp written into a file of its own, each through the noise filter."""
+    scene, kinds = bpy.context.scene, [group.name for group in bpy.context.view_layer.lightgroups]
+    scene.render.compositor_device = "CPU"
+    bpy.context.view_layer.cycles.denoising_store_passes = True
+    tree = scene.compositing_node_group = bpy.data.node_groups.new("Groups", "CompositorNodeTree")
+    layers, out = tree.nodes.new("CompositorNodeRLayers"), tree.nodes.new("CompositorNodeOutputFile")
+    out.directory, out.file_name, out.format.media_type = str(folder), "of_", "IMAGE"
+    out.format.file_format, out.format.color_mode, out.format.color_depth = "OPEN_EXR", "RGB", "16"
+    for name in kinds:
+        clean = tree.nodes.new("CompositorNodeDenoise")
+        for source, target in ((f"Combined_{name}", "Image"), ("Denoising Albedo", "Albedo"), ("Denoising Normal", "Normal")):
+            tree.links.new(layers.outputs[source], clean.inputs[target])
+        out.file_output_items.new("RGBA", name)
+        tree.links.new(clean.outputs[0], out.inputs[name])
+    return kinds
 
 
 def main():
@@ -629,6 +678,7 @@ def main():
     parser.add_argument("--ev", type=float, help="exposure as EV100, higher is darker; otherwise what the camera of the game settles on")
     parser.add_argument("--noisy", action="store_true", help="without the noise filter")
     parser.add_argument("--keep", action="store_true", help="also saves the light in cd/m2 as <picture>.npy, for other exposures later")
+    parser.add_argument("--groups", action="store_true", help="also saves the light of each kind of lamp apart as <picture>.npz, to try other strengths with mix.py")
     parser.add_argument("--guard", action="append", nargs="+", default=[], metavar=("X Y YAW", "POSE"),
                         help="a guard on the floor below the height of the eye, cm, turned by degrees from east towards south or, with the word eye, to the camera. POSE is aim, carry, walk, leanleft or leanright")
     parser.add_argument("--guard-ahead", action="append", nargs="+", default=[], metavar=("METRES", "SIDE POSE"), help="a guard before the camera, SIDE metres to the right, who looks at it")

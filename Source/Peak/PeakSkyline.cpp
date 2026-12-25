@@ -275,33 +275,15 @@ UStaticMeshComponent* APeakSkyline::AddCard(const FVector& Foot, double Width, d
 
 void APeakSkyline::AddCars(const PeakCore::CityLayout& Layout)
 {
-	const auto Bulb = [this](const PeakCore::ParkedCar& Car, const PeakCore::Vec3& At, const PeakCore::Vec3& Size, PeakCore::CarLight Kind)
-	{
-		FTransform Place = Peak::ToUnreal(Car.At);
-		Place.SetLocation(Peak::ToUnreal(Car.At.ToWorld(At)));
-		Place.SetScale3D(Peak::ToUnreal(Size) / 100.0);
-		CarLights[static_cast<int32>(Kind)]->AddInstance(Place, true);
-	};
 	int32 Number = 0;
 	for (const PeakCore::ParkedCar& Car : PeakCore::FindCars(Layout))
 	{
-		++Number;
-		if (Car.Burning)
+		for (const PeakCore::CarBulb& Bulb : PeakCore::BulbsOf(Car, ++Number % 2 == 0))
 		{
-			continue;
-		}
-		if (Car.LightsOn || Number % 2 == 0)
-		{
-			for (const double End : {-222.0, 222.0})
-			{
-				Bulb(Car, {End, -84.0, 72.0}, {10.0, 14.0, 9.0}, PeakCore::CarLight::Hazard);
-				Bulb(Car, {End, 84.0, 72.0}, {10.0, 14.0, 9.0}, PeakCore::CarLight::Hazard);
-			}
-		}
-		if (Car.LightsOn)
-		{
-			Bulb(Car, {-226.0, -62.0, 62.0}, {4.0, 30.0, 12.0}, PeakCore::CarLight::Red);
-			Bulb(Car, {-226.0, 62.0, 62.0}, {4.0, 30.0, 12.0}, PeakCore::CarLight::Red);
+			FTransform Place = Peak::ToUnreal(Car.At);
+			Place.SetLocation(Peak::ToUnreal(Car.At.ToWorld(Bulb.At)));
+			Place.SetScale3D(Peak::ToUnreal(Bulb.Size) / 100.0);
+			CarLights[static_cast<int32>(Bulb.Kind)]->AddInstance(Place, true);
 		}
 	}
 	for (const PeakCore::Frame& Lamp : PeakCore::FindBeams(Layout))

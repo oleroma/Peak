@@ -58,9 +58,16 @@ static void Panels(const CityLayout& city)
 static void Shades(const CityLayout& city)
 {
 	const std::vector<ShadeLamp> lamps = ShadeLampsOf(city);
-	int buried = 0;
+	int buried = 0, domes = 0;
 	for (const ShadeLamp& lamp : lamps)
 	{
+		if (lamp.Light.Form == LampLight::Shape::Panel && lamp.Light.DoorLength > 0.0) // under a dome that lets nothing through
+		{
+			const double edge = lamp.Light.DoorDeg * DegToRad, beside = lamp.Light.Width + lamp.Light.DoorLength * std::sin(edge), below = lamp.Light.DoorLength * std::cos(edge);
+			EXPECT(std::atan2(beside, below) < 72.0 * DegToRad); // steps away from the table the floor is dark
+			EXPECT(lamp.Down.z < -0.9);
+			++domes;
+		}
 		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach >= 200.0); // a candle or a screen lights its table and the faces round it
 		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
 		// The glowing box of the lamp itself is around the light. Nothing else may be.
@@ -73,8 +80,9 @@ static void Shades(const CityLayout& city)
 		}
 	}
 	EXPECT(lamps.size() > 100);
+	EXPECT(domes >= 10); // most of them over the tables of the restaurant
 	EXPECT(buried <= static_cast<int>(lamps.size()) / 50);
-	std::printf("%d lamps with a shade, %d behind something\n", static_cast<int>(lamps.size()), buried);
+	std::printf("%d lamps with a shade, %d of them domes, %d behind something\n", static_cast<int>(lamps.size()), domes, buried);
 }
 
 /** The night comes in through every window, from outside of the wall into the room behind it. */
