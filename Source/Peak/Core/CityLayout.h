@@ -32,6 +32,7 @@
 #include "Placed.h"
 #include "PropModels.h"
 #include "Rooms/Flats.h"
+#include "Rooms/Office.h"
 #include "Rooms/Restaurant.h"
 #include "Rooms/Wake.h"
 #include "StreetPlan.h"
@@ -5010,89 +5011,15 @@ private:
 		AddWall(g, true, 400, -1175, -406, {{-600, 130}});
 		AddWall(g, true, -400, -1175, -800, {{-985, 130}});
 		AddWalk(g, Region::Birch, K, {{600, 600}, {600, 440}, {600, 260}, {540, 0}, {540, -260}, {900, -290}, {900, -500}, {820, -700}, {500, -600}, {250, -600}, {200, -985}, {-200, -985},
-			{-540, -985}, {-600, -700}, {-650, -480}, {-650, -290}, {220, 260}, {-90, 240}, {-90, 0}, {-90, -260}, {220, -270}, {-400, -270}, {-400, 260}, {-730, 270}, {-730, 0}, {800, 700}, {800, 960}, {480, 895},
-			{110, 895}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1060, 600}, {-1080, -100}, {-1000, 400}});
-
-		Add(g, {-1170, -392, 0}, {1170, 392, 0.6}, Surface::Carpet);
-		Add(g, {-1170, 808, 0}, {1170, 1170, 0.6}, Surface::WarmCarpet);
-		AddDeskGroup(Place(g, {800, 0, 0}), 0b1110);
-		AddDeskGroup(Place(g, {220, 0, 0}), 0b1001);
-		AddDeskGroup(Place(g, {-400, 0, 0}), 0b0111);
-		AddDeskGroup(Place(g, {-920, 130, 0}), 0b0100);
-		// Tall cupboards at the ends of the aisles, to stand behind.
-		for (const double x : {30.0, -600.0})
-		{
-			Add(g, {x - 24, -392, 0}, {x + 24, -308, 196}, Surface::Steel);
-			Add(g, {x - 25, -350.8, 6}, {x + 25, -349.2, 190}, Surface::Asphalt);
-		}
-		Add(g, {440, 330, 0}, {520, 392, 196}, Surface::Steel);
-		for (const double x : {800.0, 220.0, -400.0})
-		{
-			AddCeilingLamp(g, x, -200);
-		}
-		AddCeilingLamp(g, -90, 240);
-		AddCeilingLamp(g, 700, 600);
+			{-540, -985}, {-600, -700}, {-650, -480}, {-650, -290}, {220, 260}, {-90, 240}, {-90, 0}, {-90, -260}, {220, -270}, {-400, -270}, {-400, 260}, {-730, 270}, {-730, 0}, {800, 700}, {800, 882}, {480, 882},
+			{110, 890}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1100, 640}, {-1080, -100}, {-1000, 400}, {1080, -700}, {1060, -900}, {850, -1060}, {560, -1060}});
 
 		// Outside the window is a fire, and the ceiling came down in front of it.
 		AddCollapse(g, {1010, -390, 0}, {1170, -180, 0}, 501);
 		AddFire(g.ToWorld({1120, -150, 0}), 55);
 
-		// The kitchen: the coffee is still hot.
-		Add(g, {560, -1169, 0}, {980, -1108, 86}, Surface::White);
-		Add(g, {558, -1170, 86}, {982, -1104, 90}, Surface::Wood);
-		ShowUnits(Dress(Blocks.size() - 2), Place(g, {559, -1172, 0}), 422, 66);
-		Add(g, {600, -1160, 90}, {640, -1118, 128}, Surface::Asphalt);
-		Add(g, {612, -1128, 92}, {628, -1112, 104}, Surface::Glass);
-		Add(g, {1090, -1169, 0}, {1160, -1100, 184}, Surface::White);
-		for (const double x : {700.0, 720.0, 744.0})
-		{
-			Add(g, {x, -1132, 90}, {x + 9, -1123, 100}, Surface::White);
-		}
-		Add(g, {960, -920, 104}, {1040, -840, 108}, Surface::Wood); // a table to stand at
-		Add(g, {996, -884, 0}, {1004, -876, 104}, Surface::Steel);
-		DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(g, {1000, -880, 0}), PropPaint::Wood, {0.92, 0.92, 1.44});
-		Add(Place(g, {1000, -880, 108}, 0.3), {-22, -16, 0}, {22, 16, 7}, Surface::Wood); // a cake for somebody, one piece gone
-		Add(g, {1100, -640, 0}, {1168, -480, 190}, Surface::Steel); // the snack machine
-		Add(g, {1099, -630, 40}, {1100.5, -510, 180}, Surface::Light);
-		AddPlant(Place(g, {450, -460, 0}), 110);
-
-		// The copy room.
-		Add(g, {60, -780, 0}, {150, -690, 112}, Surface::White);
-		Add(g, {150, -760, 74}, {186, -712, 77}, Surface::White);
-		Add(g, {20, -1168, 0}, {330, -1120, 200}, Surface::Wood);
-		for (const double h : {40.0, 84.0, 128.0, 172.0})
-		{
-			Add(g, {26, -1119.5, h}, {324, -1118, h + 30}, Surface::White);
-		}
-		Add(g, {-396, -860, 0}, {-250, -808, 110}, Surface::Steel);
-		AddLitter(g, {60, -1060, 0}, {360, -480, 0}, 12, 502);
-
-		// The meeting rooms. In one the slide is still up.
-		Add(g, {440, 1035, 72}, {1000, 1125, 76}, Surface::Wood);
-		Add(g, {500, 1070, 0}, {940, 1090, 72}, Surface::Steel);
-		ShowTables(Dress(Blocks.size() - 2), g, {440, 1035, 0}, {1000, 1125, 76});
-		for (const double x : {520.0, 700.0, 900.0})
-		{
-			AddOfficeChair(Place(g, {x, 1000, 0}, x * 0.01));
-		}
-		Add(g, {1166, 880, 90}, {1169, 1110, 220}, Surface::Light);
-		Add(g, {-150, 1080, 72}, {180, 1165, 76}, Surface::Wood);
-		Add(g, {-130, 1110, 0}, {160, 1130, 72}, Surface::Steel);
-		ShowTables(Dress(Blocks.size() - 2), g, {-150, 1080, 0}, {180, 1165, 76});
-		AddOfficeChair(Place(g, {60, 1040, 0}, 2.4));
-		AddOfficeChair(OnSide(Place(g, {-20, 860, 26}, 1.0)));
-		AddSofa(Place(g, {-1168, 1000, 0}, -Pi * 0.5), 100);
-		AddPlant(Place(g, {-460, 860, 0}), 120);
-		AddLitter(g, {-1050, 420, 0}, {-60, 780, 0}, 10, 503);
-
-		// The landing, with the coats of a whole department.
-		AddLine(g, {1100, 470, 170}, {1100, 730, 170}, 2, Surface::Steel);
-		for (int n = 0; n < 6; ++n)
-		{
-			Add(g, {1090, 486 + n * 40.0, 72}, {1112, 512 + n * 40.0, 166}, n % 3 == 0 ? Surface::Fabric : n % 3 == 1 ? Surface::DarkConcrete : Surface::Asphalt);
-			Soften(Blocks.size() - 1);
-		}
-		AddExtinguisher(OnWall(g, {420, 406, 0}, {0, 1, 0}));
+		RoomKit kit = KitFor(Region::Birch, K);
+		Rooms::FurnishOffice(kit);
 	}
 
 	/** Birch 24. A corridor that can be watched from end to end, and next to it a row of rooms with doors between them. */
@@ -5311,7 +5238,7 @@ private:
 		{
 			for (int n = 0; n < 8; ++n)
 			{
-				const double x = n < 4 ? -40 + n * 95.0 : 470 + (n - 4) * 125.0, w = n < 4 ? 92 : 122;
+				const double x = n < 4 ? -20 + n * 95.0 : 470 + (n - 4) * 125.0, w = n < 4 ? 92 : 122; // room to pass between the wall and the first one
 				if (n == 6 && y < -200)
 				{
 					continue; // taken out for repair
@@ -5326,7 +5253,7 @@ private:
 				}
 				DressAs(from, PropKind::ServerRack, Place(g, {x + w * 0.5, y, 0}), PropPaint::White, {w / 92.0, 1, 1});
 			}
-			Add(g, {-40, y - 30, 290}, {970, y + 30, 296}, Surface::Steel); // the cable tray
+			Add(g, {-20, y - 30, 290}, {970, y + 30, 296}, Surface::Steel); // the cable tray
 		}
 		AddLine(g, {700, 0, 292}, {735, -238, 150}, 1.4, Surface::Asphalt);
 		// A technician's laptop on a crate, in the row he was working on.
@@ -5790,19 +5717,6 @@ private:
 	{
 		const Surface warm = Surface::WarmLight, cold = Surface::Light;
 		{
-			// The office: the plan of the week behind the first, the machine at the end of the aisle, the files behind the second.
-			const Frame g = FloorOf(Region::Birch, OfficeStorey);
-			Add(g, {-372, -393, 66}, {-6, -389, 204}, Surface::White);
-			for (int n = 0; n < 9; ++n)
-			{
-				const double x = -350 + n * 37.0;
-				Add(g, {x, -389, 180 - n % 3 * 34.0}, {x + 26, -388.4, 190 - n % 3 * 34.0}, n % 3 == 0 ? Surface::Fabric : Surface::DarkConcrete);
-			}
-			AddCeilingLamp(g, -190, -318, false, warm);
-			AddLitCabinet(OnWall(g, {-1168, -215, 0}, {1, 0, 0}), 55, 190, cold);
-			AddCeilingLamp(g, 175, -1050, false, warm);
-		}
-		{
 			// The hotel: drinks at the end of the corridor, and in the room the lamp over the wardrobe wall.
 			const Frame g = FloorOf(Region::Birch, HotelStorey);
 			AddLitCabinet(OnWall(g, {1168, -306, 0}, {-1, 0, 0}), 66, 204, cold);
@@ -5917,8 +5831,8 @@ private:
 		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, OfficeStorey, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
 		crew(MP5A3, {-90, 0}, {540, -260}, {-730, 0}, {220, 260});
 		crew(Glock17, {200, -985}, {500, -600}, {820, -700}, {900, -290});
-		rounds(Glock17, 10, {860, -1130}, 90);
-		bandage({480, 1080}, 76);
+		rounds(Glock17, 10, {852, -1130}, 91.5);
+		bandage({470, 1062}, 75.5);
 
 		stop("hotel", "This way is blocked too. Cross over.", Region::Birch, HotelStorey, Tension::Fight, {-560, -680}, {-650, -295}, {445, 698}, {200, -295}, {-200, 130});
 		crew(MP5A3, {460, -100}, {-650, -295}, {200, -295}, {600, 80});

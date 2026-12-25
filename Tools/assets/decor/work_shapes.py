@@ -2067,7 +2067,7 @@ def _scribbles(w=1536, h=1020):
     for k, (x, y, a, b) in enumerate(boxes):
         c = (black, blue, blue, red, black)[k]
         shaky([(x, y), (x + a, y + 4), (x + a - 4, y + b), (x + 3, y + b - 3), (x - 2, y - 6)], c)
-        note(x + 24, y + 26, f"{word(r, True)} {word(r)}", c)
+        note(x + 24, y + 26, ("Ceiling, west", "Kitchen", "Permit ?", "Move in, 3 May", "Lifts (again)")[k], c)
     for a, b in (((452, 222), (556, 186)), ((452, 240), (556, 380)), ((866, 190), (974, 268)), ((866, 382), (974, 308)), ((280, 290), (284, 424))):
         shaky([a, b], black, 4)
         q = math.atan2(b[1] - a[1], b[0] - a[0])
