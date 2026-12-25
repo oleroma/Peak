@@ -565,7 +565,7 @@ inline Script DrawScript(WeaponId id)
 	if (id == WeaponId::Glock17)
 	{
 		// Straight up out of the holster, together at the chest, then pressed out.
-		s.Gun = {{0, {-32, 8, -25}, {-58, 4, 6}}, {.20, {-27, 3, -12}, {-22, 0, 10}}, {.52, {-17, -4, 1}, {9, -2, 5}}, {.92, {.6, 0, .5}, {1.5, 0, 0}}, {1, {}, {}}};
+		s.Gun = {{0, {-32, 8, -25}, {-58, 4, 6}}, {.14, {-25, 3, -11}, {-20, 0, 10}}, {.42, {-15, -4, 1}, {9, -2, 5}}, {.92, {.6, 0, .5}, {1.5, 0, 0}}, {1, {}, {}}};
 		s.Hand = {{0, .12, free, GunPart::Body, {}}, AtRest(id, .56, 1, {0, -2, 0})};
 	}
 	else
@@ -583,7 +583,9 @@ inline Script HolsterScript(WeaponId id)
 {
 	Script s;
 	s.Seconds = WorksOf(id).DrawSeconds * .5;
-	s.Gun = {{0, {}, {}}, id == WeaponId::Glock17 ? MotionKey{1, {-30, 8, -25}, {-55, 4, 6}} : MotionKey{1, {-12, -4, -26}, {-42, -30, 22}}};
+	// It turns over in the hands first and then drops away, so that the eye can follow it.
+	s.Gun = id == WeaponId::Glock17 ? std::vector<MotionKey>{{0, {}, {}}, {.45, {-7, 1, -2.5}, {8, 1, 8}}, {1, {-30, 8, -25}, {-55, 4, 6}}}
+		: std::vector<MotionKey>{{0, {}, {}}, {.45, {-2, -1.5, -1.5}, {4, -13, 14}}, {1, {-12, -4, -26}, {-42, -30, 22}}};
 	s.Hand = {AtRest(id, 0, .1), {.8, 1, {{-16, -17, -12}, {.8, .3, .5}, {0, .7, .7}, LeftGrip::Open}, GunPart::Body, {}}};
 	return s;
 }
