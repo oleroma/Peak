@@ -186,14 +186,15 @@ def build_surface(material):
     base = times(material, -600, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), times(material, -800, -60, tint, grain))
 
     # Puddles in the dirtiest places of whatever lies level: dark, smooth, and full of the fires' light. Around them the
-    # ground is damp: already dark, still rough. It darkens first and gets smooth later, over the width of a hand.
+    # ground is damp: a little darker, still rough. It dries out slowly over a step or two. A narrow, dark band looked like an
+    # ink line drawn around every puddle.
     upward = mask(material, -1150, 140, node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 140), b=True)
     flat = ramp(material, -900, 140, upward, 12.0, -11.0)
     wetness = scalar(material, -800, 0, "Wet", 0.0)
     level = times(material, -700, 100, flat, wetness)
-    damp = times(material, -600, 60, ease(material, -800, 60, ramp(material, -1000, 60, grime, *between(0.48, 0.38))), level)
-    wet = times(material, -600, 160, ease(material, -800, 160, ramp(material, -1000, 160, grime, *between(0.42, 0.34))), level)
-    darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.46)
+    damp = times(material, -600, 60, ease(material, -800, 60, ramp(material, -1000, 60, grime, *between(0.46, 0.24))), level)
+    wet = times(material, -600, 160, ease(material, -800, 160, ramp(material, -1000, 160, grime, *between(0.32, 0.22))), level)
+    darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.66)
     LIB.connect_material_expressions(damp, "", darker, "Alpha")
     LIB.connect_material_property(times(material, -350, -160, base, darker), "", PROP.MP_BASE_COLOR)
     # Half smooth ground would mirror the whole sky in a pale blur, and that drew a light line around every puddle. So the
@@ -1205,7 +1206,7 @@ def clear(material):
 
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
-    ("M_Surface", 5, build_surface),
+    ("M_Surface", 6, build_surface),
     ("M_Body", 6, build_body),
     ("M_Gun", 2, build_gun),
     ("M_Concrete", 4, build_concrete),

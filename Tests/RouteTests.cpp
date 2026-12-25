@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
+#include "Bars.h"
 #include "Check.h"
 #include "CityLayout.h"
 #include "Lean.h"
@@ -544,6 +545,33 @@ void TestBag()
 	bag.Add({SupplyKind::Bandage, {}, WeaponId::Count, 1});
 	EXPECT(bag.Bandages() == 1 && bag.TakeBandage() && !bag.TakeBandage());
 }
+/** One pushes past loose rods. Whatever carries, closes or covers something stays solid. */
+void TestRodsGiveWay(const CityLayout& city)
+{
+	int rods = 0;
+	for (const Block& b : city.Blocks)
+	{
+		if (GivesWay(b))
+		{
+			++rods;
+			EXPECT(b.Prop >= 0 && b.Material == Surface::Steel);
+			// Never as wide as a hand in two directions: nobody could stand on it or hide behind it.
+			EXPECT((b.Half.x < 2.2) + (b.Half.y < 2.2) + (b.Half.z < 2.2) >= 2);
+		}
+	}
+	EXPECT(rods > 50);
+	Block rod;
+	rod.Half = {140, 1.6, 1.6};
+	rod.Material = Surface::Steel;
+	EXPECT(!GivesWay(rod)); // drawn as the box it is
+	rod.Prop = 1;
+	EXPECT(GivesWay(rod));
+	rod.Half = {140, 1.6, 20};
+	EXPECT(!GivesWay(rod));
+	rod.Half = {140, 5, 5};
+	EXPECT(!GivesWay(rod));
+	std::printf("  %d rods one can push past\n", rods);
+}
 }
 
 int main()
@@ -560,5 +588,6 @@ int main()
 	TestTally();
 	TestSupplies(city);
 	TestBag();
+	TestRodsGiveWay(city);
 	return Report();
 }
