@@ -80,7 +80,7 @@ public:
 			const Vec3 to = muzzle + way * far;
 			const double depth = .5 * (from.x + to.x);
 			out.push_back({scale * from.y / from.x, -scale * from.z / from.x, scale * to.y / to.x, -scale * to.z / to.x,
-				Clamp(scale * ThickCm / depth, Thinnest, Thickest), Brightest * Shown * Ramp(middle, -6.0, 10.0) * std::pow(1.0 - middle / LengthCm, 1.5)});
+				Clamp(scale * ThickCm / depth, Thinnest, Thickest), Brightest * Shown * Ramp(middle, -6.0, 10.0) * std::pow(1.0 - middle / LengthCm, 1.8)});
 			from = to;
 		}
 		return out;
