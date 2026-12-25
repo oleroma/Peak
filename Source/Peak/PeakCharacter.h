@@ -143,6 +143,10 @@ private:
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
 	void BuildWeaponMesh();
+	/** Puts the glowing dot and its black blade on the front sight of the gun in hand. */
+	void PlaceSightMark();
+	/** Light that the room throws back at people, for their materials. */
+	void UpdateFill(double DeltaSeconds);
 	/** Everything drawn on a character starts here: it touches nothing and can be seen by all. */
 	UStaticMeshComponent* AddModel(USceneComponent* Parent, UStaticMesh* Model);
 	/** Gives a generated mesh to a component, each of its finishes from the list. */
@@ -156,6 +160,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> BodyFinishes; // in the order of PeakCore::BodySlot
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> WeaponFinishes;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> GunParts;  // of the player, in the order of PeakCore::GunPart
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SightPieces; // of the player: the blade, then the dot. Nobody else sees them
 	UPROPERTY() TObjectPtr<UMaterialInterface> GunFinish;           // M_Gun; without it the parts wear WeaponFinishes
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> CaseModels; // in the order of Cases
 
@@ -227,5 +232,7 @@ private:
 	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
 	FVector2D RecoilShown = FVector2D::ZeroVector;
 	bool bOutOfTheWay = false;                     // lying down, others walk over
+	double Fill = 0.0;                             // of PeakCore::FillLight, as drawn
+	double FillWait = 0.0;                         // seconds until it is looked up again
 	double UnsteadyBlood = 0.0;                    // ml waiting to drip
 };

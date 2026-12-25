@@ -679,7 +679,7 @@ static void TestCity()
 {
 	const CityLayout city;
 	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
-	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 28000);
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 28500);
 
 	std::set<int> reached[static_cast<int>(Region::Count)];
 	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};

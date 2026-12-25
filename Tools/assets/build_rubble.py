@@ -2,8 +2,8 @@
 
     python Tools/assets/build_rubble.py [--out FOLDER] [names]
 
-Needs what build_props.py needs and scipy and scikit-image. A piece is worked out as a solid in a fine grid, planes and
-bites cut it, and the breaks are roughened. The light mesh comes from the same solid with the lost detail in its normal
+Needs what build_props.py needs and scipy and scikit-image. A piece is worked out as a solid in a fine grid: the
+boxes that stop bullets in the game (SlabParts in PropModels.h), with corners broken off and roughened breaks. The light mesh comes from the same solid with the lost detail in its normal
 map. The colours use two photographs by Poly Haven (CC0) that Tools/assets/fetch.py brings. Results go where those of
 build_props.py go, with their entries in Assets/manifest/props.json.
 """
@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -32,6 +33,14 @@ HALF = np.array([75.0, 55.0, 17.0])
 PIECES = {"ConcreteSlabA": 3, "ConcreteSlabB": 11, "ConcreteSlabC": 27}
 
 
+def hit_boxes():
+    """For each piece the boxes that stop bullets, in cm: low and high corners. The game's code has them from -1 to 1."""
+    code = (ROOT / "Source" / "Peak" / "Core" / "PropModels.h").read_text(encoding="utf-8")
+    code = code[code.index("Parts[SlabShapes] = {"):code.index("return Parts[shape]")]
+    numbers = np.array(re.findall(r"-?\d+(?:\.\d+)?", code), float)
+    return dict(zip(PIECES, numbers.reshape(3, 3, 2, 3) * HALF))
+
+
 def bumps(p, scale, seed, octaves=3):
     return (c.clouds(p.astype(np.float32), scale, seed, octaves) - .5) * 2
 
@@ -39,36 +48,44 @@ def bumps(p, scale, seed, octaves=3):
 class Slab:
     """Distances to the surface of a piece, negative inside, in cm."""
 
-    def __init__(self, seed):
+    def __init__(self, seed, boxes):
         r = np.random.default_rng(seed)
         self.seed = seed
-        turn = np.cumsum(r.uniform(.6, 1.4, 8))
-        turn = turn / turn[-1] * 2 * np.pi + r.uniform(0, 1)
-        steep = r.uniform(-.55, .55, 8)
-        self.planes = np.stack([np.cos(turn) * np.cos(steep), np.sin(turn) * np.cos(steep), np.sin(steep)], 1)
-        box = np.abs(np.cos(turn)) * HALF[0] + np.abs(np.sin(turn)) * HALF[1]
-        self.off = box * r.uniform(.70, .86, 8)
-        # Steps in the rim: a corner between two or three flat breaks is gone, some only from the upper or the lower edge.
-        a = turn[r.integers(0, 8, 6)] + r.uniform(-.5, .5, 6)
-        out = np.stack([np.cos(a), np.sin(a), np.zeros(6)], 1)
-        along = np.stack([-np.sin(a), np.cos(a), np.zeros(6)], 1) * r.choice([-1, 1], (6, 1))
-        level = r.choice([-1, 0, 0, 1], (6, 1)) * np.array([[0, 0, 1.0]])
-        self.at = out * HALF * r.uniform(.52, .74, (6, 1)) + level * r.uniform(-9, 3, (6, 1))
-        self.cuts = [n / np.linalg.norm(n, axis=1, keepdims=True) for n in (out + r.normal(0, .3, (6, 3)), along + r.normal(0, .35, (6, 3)))]
-        self.level = level
+        self.middle, self.half = boxes.mean(1), (boxes[:, 1] - boxes[:, 0]) / 2
+        # Breaks lean a little, each side of each box its own way.
+        self.lean = r.uniform(-.13, .13, (len(boxes), 2, 2))
+        self.turn = r.uniform(-.045, .045, (len(boxes), 2, 2))
+        # Corners that stand out alone are broken off.
+        self.corners = []
+        solid = lambda x, y: bool(((boxes[:, 0, 0] < x) & (x < boxes[:, 1, 0]) & (boxes[:, 0, 1] < y) & (y < boxes[:, 1, 1])).any())
+        for x, y in sorted({(x, y) for box in boxes for x in box[:, 0] for y in box[:, 1]}):
+            full = [(i, j) for i in (-1, 1) for j in (-1, 1) if solid(x + i, y + j)]
+            if len(full) == 1:
+                out = -np.array(full[0], float) * r.uniform(.55, 1.45, 2)
+                n = np.array([*out, r.uniform(-.7, .7)])
+                self.corners.append((np.array([x, y, 0]), n / np.linalg.norm(n), r.uniform(5, 14)))
 
     def rim(self, p):
-        wobble = 3.4 * bumps(p, 30, self.seed, 2) + 2.6 * bumps(p, 11, self.seed + 5, 2)
+        wobble = 1.5 * bumps(p, 30, self.seed, 2) + 1.5 * bumps(p, 11, self.seed + 5, 2)
         # Breaks go in steps, flat for a hand's width and then over a sharp edge.
         step = (c.noise(p.astype(np.float32), 17, self.seed + 31) * 4 + .2 * bumps(p, 8, self.seed + 32, 2)) % 1
-        wobble += 2.6 * step
-        d = np.max(p @ self.planes.T - self.off, -1) * .92 + wobble
-        for k in range(len(self.at)):
-            q = p - self.at[k]
-            gone = np.minimum(q @ self.cuts[0][k], q @ self.cuts[1][k])
-            if self.level[k, 2]:
-                gone = np.minimum(gone, q @ self.level[k])
-            d = np.maximum(d, gone + .5 * wobble)
+        wobble += 2.2 * (step - .5) + .5
+        d = np.full(p.shape[:-1], 1e9)
+        for k in range(len(self.half)):
+            q = p - self.middle[k]
+            sides = []
+            for axis in (0, 1):
+                for sign in (0, 1):
+                    # Where two boxes meet nothing leans, or a gap would open.
+                    face = self.middle[k] + self.half[k] * np.eye(3)[axis] * (2 * sign - 1)
+                    free = np.all(np.any(np.abs(face - self.middle)[:, :2] > self.half[:, :2] + .5, 1) | (np.arange(len(self.half)) == k))
+                    tilt = (self.lean[k, axis, sign] * q[..., 2] + self.turn[k, axis, sign] * q[..., 1 - axis]) if free else -1.0
+                    sides.append(q[..., axis] * (2 * sign - 1) - self.half[k, axis] + tilt)
+            d = np.minimum(d, np.max(sides, 0))
+        d = d + wobble
+        for at, n, deep in self.corners:
+            away = np.linalg.norm((p - at)[..., :2], axis=-1)
+            d = np.maximum(d, np.minimum((p - at) @ n + deep + wobble, 34 - away))
         # Stones stand out of a break, and small ones have left holes.
         return d + 1.3 * bumps(p, 4.2, self.seed + 9, 2) - 1.5 * np.clip(c.noise(p.astype(np.float32), 5.5, self.seed + 13) - .62, 0, 1)
 
@@ -83,14 +100,17 @@ class Slab:
 
 
 def solid(shape, step):
-    axes = [np.arange(-h - 4, h + 4 + step, step) for h in HALF]
+    axes = [np.arange(-h - 5, h + 5 + step, step) for h in HALF]
     p = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
     d = np.stack([shape(q) for q in p])  # one layer at a time
     keep, _ = ndimage.label(d < 0)
     main = np.argmax(np.bincount(keep[keep > 0]))
     d = np.where((d < 0) & (keep != main), .1, d)
     v, f, _, _ = measure.marching_cubes(d.astype(np.float32), 0.0, spacing=(step,) * 3)
-    return v + [a[0] for a in axes], f[:, ::-1]
+    v = v + [a[0] for a in axes]
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    assert np.einsum("ij,ij->", a, np.cross(b, c)) > 0  # Blender shows a piece that is inside out just as well, and the game does not
+    return v, f
 
 
 def tube(way, radius, around=6):
@@ -253,13 +273,10 @@ def finish(name, low, size, high, broken_at, steel_from, seed, folder):
 
 
 def slab(name, seed, folder, size=1024, triangles=3000):
-    shape = Slab(seed)
+    boxes = np.sort(hit_boxes()[name] * [1, -1, 1], axis=1)  # Blender's y points the other way, as in props_lib.py
+    shape = Slab(seed, boxes)
     points, faces = solid(shape, .7)
-    # The box is filled exactly, whatever was broken off.
-    low, high = points.min(0), points.max(0)
-    middle, k = (low + high) / 2, HALF * 2 / (high - low)
-    fill = lambda p: (p - middle) * k
-    dense = g.new_object("dense", fill(points), faces)
+    dense = g.new_object("dense", points, faces)
     for poly in dense.data.polygons:
         poly.use_smooth = True
     light = dense.copy()
@@ -268,12 +285,11 @@ def slab(name, seed, folder, size=1024, triangles=3000):
     g.apply(light, "DECIMATE", decimate_type="COLLAPSE", ratio=triangles / len(faces), use_collapse_triangulate=True)
     light.data.calc_loop_triangles()
     p, f = g.points_of(light), np.array([list(t.vertices) for t in light.data.loop_triangles])
-    steel = [(fill(q), t) for q, t in bars(shape, seed)]
+    steel = bars(shape, seed)
     ob = g.new_object(name, *joined([(p, f), *steel]))
 
     def broken(q):
-        inside = q / k + middle
-        return np.clip((HALF[2] * .94 - .9 - np.abs(inside[..., 2])) / .8, 0, 1)
+        return np.clip((HALF[2] * .94 - .9 - np.abs(q[..., 2])) / .8, 0, 1)
 
     return finish(name, ob, size, dense, broken, len(p), seed, folder)
 
@@ -310,7 +326,8 @@ def crumbs(name, folder, size=512):
 
 
 def entry(name, count, p, folder):
-    lo, hi = p.min(0), p.max(0)
+    q = p * [1, -1, 1]
+    lo, hi = q.min(0), q.max(0)
     files = [folder / f"{name}.glb", *(folder / f"{name}_{k}.jpg" for k in ("color", "normal", "orm"))]
     at = lambda f: f"Props/{name}/{f.name}"
     flat = name == "ConcreteCrumbs"
@@ -320,6 +337,7 @@ def entry(name, count, p, folder):
             "materials": {name: {k: at(f) for k, f in zip(("color", "normal", "orm"), files[1:])}}, "place": {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]},
             "lods": [1.0, .45, .15] if count > 1500 else [1.0, .4], "max_texture": 512 if flat else 1024, "triangles": count,
             # Bars stick out and stop nobody: the box is that of the concrete.
+            **({} if flat else {"hit_boxes_cm": hit_boxes()[name].round(2).tolist()}),
             "box_cm": [lo.round(1).tolist(), hi.round(1).tolist()] if flat else [(-HALF).tolist(), HALF.tolist()]}
 
 

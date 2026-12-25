@@ -34,6 +34,7 @@ public:
 	void SetAfterBlast(bool bAfter);
 	/** Every lamp and lit window in the city. */
 	void SetPower(bool bOn);
+	bool HasPower() const { return bPower; }
 	/** Tips the standing Cedar over its eastern edge. */
 	void SetCedarTilt(double Degrees);
 

@@ -89,6 +89,21 @@ double TurnSeconds(double degrees, double top, double acceleration, double dt)
 	return 10.0;
 }
 
+/** Lifts people in lit rooms, and gives nobody away whom the rules hide. */
+void TestFillLight()
+{
+	EXPECT(FillLight(LightField::Moonlight, 200) == 0.0 && FillLight(.3, 200) == 0.0);
+	EXPECT_NEAR(FillLight(1, 200), .6, 1e-9);
+	double before = 0.0;
+	for (double light = 0.0; light <= 1.0; light += .05)
+	{
+		const double fill = FillLight(light, 200);
+		EXPECT(fill >= before && fill <= .6 * light);
+		EXPECT(FillLight(light, 2000) <= .31 * fill + 1e-9 && FillLight(light, 900) <= fill);
+		before = fill;
+	}
+}
+
 void TestTurning()
 {
 	std::printf("turning\n");
@@ -123,6 +138,16 @@ void TestGlances()
 	EXPECT(NextGlance(CrewMood::Searching, false, 0.5, 0.5).YawDeg == 0.0);
 	EXPECT(NextGlance(CrewMood::Searching, false, 0.0, 0.5).YawDeg < 0.0 && NextGlance(CrewMood::Searching, false, 1.0, 0.5).YawDeg > 0.0);
 	EXPECT(NextGlance(CrewMood::Hunting, false, 1.0, 0.5).Seconds < NextGlance(CrewMood::Searching, false, 1.0, 0.5).Seconds);
+}
+
+void TestFront()
+{
+	// Two mates to the east hold him there, whoever comes from the north is already at his side.
+	const Vec3 front = FrontOf({0, 0, 0}, {0, 900, 0}, {{500, 40, 0}, {900, -60, 0}});
+	EXPECT(front.x > 0.99 && std::fabs(front.y) < 0.1);
+	EXPECT(FrontOf({0, 0, 0}, {0, 900, 0}, {}).y > 0.99);                            // alone: from him
+	EXPECT(FrontOf({0, 0, 0}, {0, 900, 0}, {{500, 0, 0}, {-500, 0, 0}}).y > 0.99);     // they stand on both sides
+	EXPECT(IsSpared(1.0, false) && !IsSpared(1.0, true) && !IsSpared(6.5, false));
 }
 
 void TestWayRound()
@@ -245,9 +270,11 @@ int main()
 {
 	const CityLayout city;
 	TestLightField(city);
+	TestFillLight();
 	TestTurning();
 	TestGlances();
 	TestTogether();
+	TestFront();
 	TestWayRound();
 	return Report();
 }
