@@ -40,7 +40,7 @@ def dump_tool():
     """The compiled dump.cpp. It is built again when it or a header of Core has changed."""
     CACHE.mkdir(parents=True, exist_ok=True)
     seen = hashlib.sha256()
-    for path in (HERE / "dump.cpp", *sorted(CORE.glob("*.h"))):
+    for path in (HERE / "dump.cpp", *sorted(CORE.rglob("*.h"))):
         seen.update(path.name.encode())
         seen.update(path.read_bytes())
     tool = CACHE / f"dump_{seen.hexdigest()[:16]}"
@@ -341,14 +341,40 @@ def matrix_in_blender(turn, move):
     return Matrix(matrix.tolist())
 
 
-def draw_outdoor(level, models):
-    """CityLayout::Outdoor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
-    for name, *numbers in level.get("outdoor", ()):
+def draw_placed(places, models):
+    """CityLayout::Outdoor and Decor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
+    for name, *numbers in places:
         mesh = models.placed(name)
         if mesh:
             numbers = np.array(numbers)
             thing = show(name, mesh, matrix_in_blender(numbers[3:12].reshape(3, 3).T * numbers[12:15], numbers[:3]))
             thing.color = numbers[15:19]
+
+
+def draw_covers(level, shelf):
+    """CityLayout::Linings and Marks: the paint, paper and floors of Core/Indoors.h and the soot, cracks and stains on them."""
+    sheets = {}
+    for finish, *numbers in level.get("linings", ()):
+        sheets.setdefault(finish, []).append([0, 0, *numbers, 0, 0, 0])
+    for finish, rows in sheets.items():
+        entry = shelf.surfaces[finish]
+        boxes_to_mesh(finish, rows, shelf.real_surface(finish), entry["tile_cm"], entry.get("look", {}).get("Grain", 0.0))
+    marks = {}
+    for name, *numbers in level.get("marks", ()):
+        marks.setdefault(name, []).append(numbers)
+    for name, rows in marks.items():
+        rows = np.array(rows)
+        right, up = rows[:, 3:6] * rows[:, 12, None] * 0.5, rows[:, 9:12] * rows[:, 13, None] * 0.5
+        middle = rows[:, :3]
+        mesh = quads(name, (np.stack([middle + right - up, middle - right - up, middle - right + up, middle + right + up], 1) * FLIP * 0.01).reshape(-1, 3))
+        along = rows[:, 14]
+        # Seen from the front the frame's x points to the left, because y comes out of the surface and the axes are left-handed.
+        corner_layer(mesh, "Card", np.stack([np.stack([along * u, np.full(len(rows), v)], 1) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))], 1).reshape(-1, 2))
+        corner_layer(mesh, "Strength", np.repeat(rows[:, 15], 4))
+        corner_layer(mesh, "Tint", np.repeat(rows[:, 16:19], 4, 0))
+        mesh.materials.append(shelf.mark(name))
+        thing = show(name, mesh)
+        thing.visible_shadow = False
 
 
 def draw_props(level, shelf, models):
@@ -602,7 +628,9 @@ def main():
     draw_blocks(level, shelf)
     models = Models(level, shelf)
     draw_props(level, shelf, models)
-    draw_outdoor(level, models)
+    draw_placed(level.get("outdoor", ()), models)
+    draw_placed(level.get("decor", ()), models)
+    draw_covers(level, shelf)
     lights = {}
     draw_lamps(level, lights)
     draw_fires(level, shelf, lights)

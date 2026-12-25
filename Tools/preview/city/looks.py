@@ -44,9 +44,10 @@ class Shelf:
             raise RuntimeError("PeakCity.cpp has other surfaces than looks.py knows")
         self.real_names, self.looks = names, [(row[0], *(float(value) for value in row[1:])) for row in looks]
         manifest = root / "Assets" / "manifest"
-        self.surfaces = {entry["id"].split("/")[1]: entry for entry in json.loads((manifest / "surfaces.json").read_text(encoding="utf-8"))}
-        self.props = {entry["id"]: entry for file in (manifest / "props.json", *sorted(manifest.glob("street_*.json")))
+        self.surfaces = {entry["id"].split("/")[1]: entry for file in ("surfaces.json", "finishes.json") for entry in json.loads((manifest / file).read_text(encoding="utf-8"))}
+        self.props = {entry["id"]: entry for file in (manifest / "props.json", *sorted(manifest.glob("street_*.json")), *sorted(manifest.glob("interior_*.json")))
                       for entry in json.loads(file.read_text(encoding="utf-8"))}
+        self.marks = {entry["id"]: entry for entry in json.loads((manifest / "marks.json").read_text(encoding="utf-8"))}
         source = (root / "Content" / "Python" / "peak_surface.py").read_text(encoding="utf-8")
         space = {}
         exec(source[source.index("NUMBERS = {"):source.index("# Sorts out")], space)  # our own two tables, without importing unreal
@@ -329,6 +330,22 @@ class Shelf:
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
             s.finish(surface)
         return self.once(f"{entry['id']} {name}", build)
+
+    def mark(self, name):
+        """M_Mark and M_MarkCover: soot and cracks darken what lies under them, torn plaster hides it."""
+        entry = self.marks[name]
+        given = entry["materials"]["mark"]
+
+        def build(s):
+            uv, strength = s.attribute("Card")[0], s.attribute("Strength")[2]
+            colour = s.image(self.path(entry, given["color"]), uv, True)[0] * s.attribute("Tint")[0]
+            cover = s.image(self.path(entry, given["mask"]), uv)[0][0] * strength
+            if entry["how"] == "cover":
+                s.finish(s.mix(s.clear(), self.seen(s, s.principled(colour, given.get("roughness", 0.95), 0.0, None), colour), s.above(cover, 0.3333)))
+            else:
+                left = colour * cover + (1.0 - cover)
+                s.finish(s.node("ShaderNodeBsdfTransparent", {"Color": left}).outputs[0])
+        return self.once(name, build)
 
     # ------------------------------------------------------------ slots that every place colours for itself
 

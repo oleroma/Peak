@@ -76,10 +76,33 @@ struct ShadeLamp
 	Moment When;
 };
 
+/** The light of a model of the interiors (DecorModels.h). Its strength is 0 when nothing in it shines. */
+inline ShadeLamp LampIn(const Placed& place)
+{
+	ShadeLamp lamp{LightOfShade(), place.At.Origin, place.At.Z * -1.0, Moment::Always};
+	const DecorModel* model = FindDecor(place.Model);
+	lamp.Light.Candela *= model ? model->Light.Share : 0.0;
+	if (lamp.Light.Candela > 0.0)
+	{
+		const Vec3 at = model->Light.At;
+		lamp.Light.Reach = model->Light.Reach > 0.0 ? model->Light.Reach : lamp.Light.Reach;
+		lamp.Light.Colour = model->Light.Colour;
+		lamp.At = place.At.ToWorld({at.x * place.Scale.x, at.y * place.Scale.y, at.z * place.Scale.z});
+	}
+	return lamp;
+}
+
 /** Every lit one of them. The heights are those of the shades in PropModels.h. */
 inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
 {
 	std::vector<ShadeLamp> lamps;
+	for (const Placed& place : city.Decor)
+	{
+		if (const ShadeLamp lamp = LampIn(place); lamp.Light.Candela > 0.0)
+		{
+			lamps.push_back(lamp);
+		}
+	}
 	for (const PropPlace& prop : city.Props)
 	{
 		if (prop.Paint != PropPaint::WarmLight)
