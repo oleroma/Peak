@@ -996,18 +996,18 @@
   "files": [
    {
     "path": "Street/DeliveryVan/DeliveryVan.glb",
-    "sha256": "53b14f4834d59972e299f973cbd68bb25fa3dd3a5e22f8d9be29f28fc6cae7bc",
-    "bytes": 5416068
+    "sha256": "0b3a73bd1160920d2f675bb730a2736db7ae6356d3ec83023ee5bf116b415106",
+    "bytes": 5367040
    },
    {
     "path": "Street/DeliveryVan/DeliveryVan_color.jpg",
-    "sha256": "43fb03350d8ec6c23a32968b5952319b8ecc217c43ceac48529e1c3d1a1e3912",
-    "bytes": 794
+    "sha256": "890e9184d8e3673e6b7583a18cfec0a5740fcdc5112d206210069eaf4b30aa49",
+    "bytes": 803
    },
    {
     "path": "Street/DeliveryVan/DeliveryVan_orm.jpg",
-    "sha256": "fe4e2eafa959346dc84cfb037de9b3477996573f459682ae67c930e919770f1d",
-    "bytes": 811
+    "sha256": "956536bfd37545bf7743088ff280763244155df6af31bf52c4872d03b4ee49b9",
+    "bytes": 824
    }
   ],
   "main": "Street/DeliveryVan/DeliveryVan.glb",
@@ -1088,11 +1088,11 @@
   },
   "lods": [
    1.0,
-   0.296,
-   0.0276
+   0.3,
+   0.028
   ],
   "max_texture": 4096,
-  "triangles": 101509,
+  "triangles": 100047,
   "box_cm": [
    [
     -250.0,

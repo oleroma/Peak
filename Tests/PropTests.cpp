@@ -267,7 +267,7 @@ void TestWalls(const CityLayout& city)
 		const Extent& e = Extents[static_cast<size_t>(p.Kind)];
 		// Along the axes of its own tower, because not all of them are those of the world.
 		const Region where = city.TowerAt(p.At.Origin);
-		const Frame tower = where == Region::Street ? Frame{} : city.FrameOf(where);
+		const Frame tower = where != Region::Street ? city.FrameOf(where) : p.At.Z.z < 0.999 ? city.PartOf(p.At.Z) : Frame{};
 		Extent world;
 		for (int c = 0; c < 8; ++c)
 		{
@@ -460,7 +460,7 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 17807711092373120251ull);
+	EXPECT(Fingerprint(city) == 659511452090460164ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);

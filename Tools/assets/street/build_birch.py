@@ -41,13 +41,18 @@ def model(f):
 
 def look(kit, *slots):
     known = {"Brick": lambda: kit.use("Brick", "brick_wall_13", tile=26 * ROW, tint=[1.72, 1.40, 1.02]),
-             "Stone": lambda: kit.use("Stone", "white_plaster_02", tile=190, tint=[2.3, 2.15, 1.85], normal_strength=0.55),
+             "Stone": lambda: kit.use("Stone", "white_plaster_02", tile=190, tint=[2.75, 2.62, 2.32], normal_strength=0.55),
              "Relief": lambda: kit.use("Relief", "white_plaster_02", tile=120, tint=[0.36, 0.23, 0.14], roughness=0.62, metallic=0.35),
              "Frame": lambda: kit.plain("Frame", "#23282a", 0.42, 0.3),
              "Common": lambda: kit.use("Common", "medieval_red_brick", tile=30 * ROW, tint=[0.95, 0.80, 0.70]),
              "Mortar": lambda: kit.use("Mortar", "white_plaster_02", tile=60, tint=[1.35, 1.22, 1.02]),
              "Plaster": lambda: kit.use("Plaster", "white_plaster_02", tile=150, tint=[2.1, 2.0, 1.75], normal_strength=0.4),
-             "Glass": lambda: None}
+             "Glass": lambda: None,
+             "Dark": lambda: kit.plain("Dark", "#0b0d0f", 0.18),
+             "Glow": lambda: kit.plain("Glow", "#ffdca6", 0.5, glow=(3.2, 2.0, 0.95)),
+             "Red": lambda: kit.plain("Red", "#ff5a3c", 0.4, glow=(9.0, 0.8, 0.4)),
+             "Copper": lambda: kit.use("Copper", "white_plaster_02", tile=150, tint=[0.62, 0.98, 0.80], roughness=0.8),
+             "Cloth": lambda: kit.paint("Cloth", "#d8d2c0", rough=0.9)}
     for s in slots:
         known[s]()
         if s == "Brick":
@@ -87,6 +92,7 @@ def masonry(kit, path, begins, z0=LOW, z1=TOP, first=False, last=False, chamfer=
             strip(b, V(path[i + 1]) + way[i + 1] * chamfer, ub, ub + 0.02)
     # Closed above, below and where the path goes on: seen only where the next tile is gone.
     ring = [*path, (path[-1][0], 0.0), (path[0][0], 0.0)] if min(path[0][1], path[-1][1]) > 0 else [(x, max(y, 0.0)) for x, y in path] + [(path[0][0] if path[0][1] > path[-1][1] else path[-1][0], 0.0)]
+    ring = [q for q, before in zip(ring, ring[-1:] + ring[:-1]) if math.dist(q, before) > 0.01]
     for z, up in ((z0, False), (z1, True)):
         f = bm.faces.new([bm.verts.new((x, y, z)) for x, y in ring])
         f.normal_update()
@@ -112,17 +118,23 @@ HALF_LEFT = ([(15, FACE), (15, STEP), (25, STEP), (25, SHOULDER), (EDGE_L, SHOUL
 HALF_RIGHT = ([(EDGE_R, BACK), (EDGE_R, SHOULDER), (375, SHOULDER), (375, STEP), (385, STEP), (385, FACE)], [-2.48, -1, 0, 1, 2])
 
 
-def pier_left(kit, z0=LOW, z1=TOP, corner=False):
-    """The right half of the pier between two tiles, or the whole one at the corner of the tower, with a notch in its edge."""
+COLUMN = 50.0 + SKIN  # at a corner of the tower the game has a column this wide, more than the pier
+
+
+def pier_left(kit, z0=LOW, z1=TOP, corner=False, column=False):
+    """The right half of the pier between two tiles, or the whole one at the corner of the tower, with a notch in its edge. `column`: wide
+    enough to hide the column behind it."""
     if corner:
-        masonry(kit, [(-15, STEP), (-15, FACE), *HALF_LEFT[0]], [2, 3, *HALF_LEFT[1]], z0, z1)
+        inner = [(x + COLUMN - EDGE_L if x == EDGE_L else x, y) for x, y in HALF_LEFT[0]] if column else HALF_LEFT[0]
+        masonry(kit, [(0, 0), (-15, STEP), (-15, FACE), *inner], [0.5, 2, 3, 5, 6, 7, 8.22 if column else 8, 10 if column else 9], z0, z1)
     else:
         masonry(kit, [(0, FACE), *HALF_LEFT[0]], [3.75, *HALF_LEFT[1]], z0, z1, first=True)
 
 
-def pier_right(kit, z0=LOW, z1=TOP, corner=False):
+def pier_right(kit, z0=LOW, z1=TOP, corner=False, column=False):
     if corner:
-        masonry(kit, [*HALF_RIGHT[0], (415, FACE), (415, STEP)], [*HALF_RIGHT[1], 3, 5], z0, z1)
+        inner = [(x - COLUMN + EDGE_L if x == EDGE_R else x, y) for x, y in HALF_RIGHT[0]] if column else HALF_RIGHT[0]
+        masonry(kit, [*inner, (415, FACE), (415, STEP), (400, 0)], [-3.48 if column else -2.48, -2 if column else -1, 0, 1, 2, 3, 5, 6.5], z0, z1)
     else:
         masonry(kit, [*HALF_RIGHT[0], (400, FACE)], [*HALF_RIGHT[1], 3], z0, z1, last=True)
 
@@ -212,9 +224,9 @@ def lintel(kit, x0):
 
 def tile(kit, left=False, right=False):
     look(kit, "Brick", "Stone", "Relief")
-    pier_left(kit, corner=left)
+    pier_left(kit, corner=left, column=left)
     pier_middle(kit)
-    pier_right(kit, corner=right)
+    pier_right(kit, corner=right, column=right)
     for x in (LEFT, RIGHT):
         spandrel(kit, x)
         sill(kit, x)
@@ -683,6 +695,125 @@ def blocks(rows):
 SOLID = {"BirchDoor": blocks([  # the wall beside and over the way through, and the stone round it
     ("Concrete", [35, -25, 0], [108, 0, 335]), ("Concrete", [292, -25, 0], [365, 0, 335]), ("Concrete", [108, -25, 243], [292, 0, 335]),
     ("Concrete", [88, 0, 0], [108, 24, 262]), ("Concrete", [292, 0, 0], [312, 24, 262])])}
+
+
+# ---------------------------------------------------------------- the crown
+
+def stone_box(kit, lo, hi, bevel=1.5, slot="Stone"):
+    kit.box(lo, hi, slot, bevel=bevel)
+
+
+def crown_wall(kit, length, z0, z1, fins, turn, face, lift):
+    """One wall of a tier of the crown, from the middle axis of the tower to its corner: upright fins of stone, and between them tall slots with
+    a grille. `face`: how far it is from the middle. `turn` True builds the wall that looks along x. `lift`: how much higher the fins get
+    towards the middle."""
+    at = (lambda u, v, z: (-400 + v, -400 + u, z)) if turn else (lambda u, v, z: (-400 + u, -400 + v, z))
+
+    def block(u0, u1, v0, v1, lo, hi, slot="Stone", bevel=1.5):
+        a, b = at(u0, v0, lo), at(u1, v1, hi)
+        kit.box(tuple(min(p, q) for p, q in zip(a, b)), tuple(max(p, q) for p, q in zip(a, b)), slot, bevel=bevel)
+
+    step = length / fins
+    wide = step * 0.36
+    block(0, length, face - 46, face - 40, z0, z1 - 30, "Dark", 0)
+    block(0, length, face - 40, face, z0, z0 + 46)
+    block(0, length, face - 40, face, z1 - 62, z1)
+    block(0, length, face - 40, face + 5, z1 - 14, z1 + 4)
+    for i in range(fins + 1):
+        c = i * step
+        a, b = max(c - wide / 2, 0), min(c + wide / 2, length)
+        top = z1 + 22 + lift * (1 - i / fins) + (18 if i == fins else 0)
+        block(a, b, face - 40, face + 16, z0, top)
+        block(max(c - wide * 0.28, 0), min(c + wide * 0.28, length), face - 34, face + 24, z0, top - 46)
+        block(max(c - wide * 0.3, 0), min(c + wide * 0.3, length), face - 34, face + 9, top - 2, top + 26)
+    rows = max(2, round((z1 - z0 - 108) / 62))
+    high = (z1 - z0 - 108) / rows
+    for i in range(fins):
+        a, b = i * step + wide / 2 - 1, (i + 1) * step - wide / 2 + 1
+        for k in range(rows + 1):  # a grille: small square holes, as if it were lace
+            z = z0 + 46 + k * high
+            block(a, b, face - 30, face - 12, z - 7, z + 7, bevel=0.8)
+        m = (a + b) / 2
+        block(m - 5, m + 5, face - 31, face - 10, z0 + 40, z1 - 58, bevel=0.8)
+
+
+@model
+def Crown(kit):
+    """A quarter of what stands on the highest roof: three tiers of pale stone like lace, for the bay whose edges towards +x and +y are open.
+    Its origin is the middle of the bay on the slab, the axis of the tower stands at -400, -400."""
+    look(kit, "Stone", "Dark", "Copper", "Relief", "Glow")
+    tiers = ((670, 0, 640, 6, 70), (470, 640, 1090, 4, 60), (280, 1090, 1480, 3, 50))
+    for size, z0, z1, fins, lift in tiers:
+        crown_wall(kit, size, z0, z1, fins, False, size, lift)
+        crown_wall(kit, size, z0, z1, fins, True, size, lift)
+        kit.box((-400, -400, z1 - 40), (-400 + size - 20, -400 + size - 20, z1 - 6), "Stone", bevel=0)
+        # The corner is cut into steps, like everything on this tower.
+        for d, more in ((0, 0), (26, 34)):
+            kit.box((-400 + size - 44, -400 + size - 44, z0), (-400 + size + 14 - d, -400 + size + 14 - d, z1 + 30 + more), "Stone", bevel=1.5)
+        # The light behind the grille.
+        for side in (0, 1):
+            a, b = (-400, -400 + size - 45.5), (-400 + size - 50, -400 + size - 45)
+            lo, hi = ((a[0], a[1], z0 + 60), (b[0], b[1], z1 - 70)) if side == 0 else ((a[1], a[0], z0 + 60), (b[1], b[0], z1 - 70))
+            points = [(lo[0], hi[1] + 5.4, lo[2]), (hi[0], hi[1] + 5.4, lo[2]), (hi[0], hi[1] + 5.4, hi[2]), (lo[0], hi[1] + 5.4, hi[2])] if side == 0 else \
+                     [(hi[0] + 5.4, lo[1], lo[2]), (hi[0] + 5.4, hi[1], lo[2]), (hi[0] + 5.4, hi[1], hi[2]), (hi[0] + 5.4, lo[1], hi[2])]
+            kit.quad(points, (0, 1, 0) if side == 0 else (1, 0, 0), "Glow", node="Lamps")
+    z = 1480
+    for size, high in ((236, 70), (190, 90), (140, 110), (92, 120), (54, 120)):  # a roof of green copper in steps
+        kit.box((-400, -400, z - 4), (-400 + size, -400 + size, z + high), "Copper", bevel=2.5)
+        kit.box((-400, -400, z + high - 9), (-400 + size + 5, -400 + size + 5, z + high + 2), "Copper", bevel=1.5)
+        z += high
+
+
+@model
+def Mast(kit):
+    """On the tip of the crown, with a red light for aeroplanes. Its origin is the axis of the tower on the slab of the highest roof."""
+    look(kit, "Relief", "Red")
+    z = 1980.0
+    for radius, high in ((34, 70), (24, 120), (15, 330), (9, 360), (4.5, 300)):
+        kit.lathe((0, 0, z), [(0, 0), (radius, 0), (radius, high - 8), (radius * 0.8, high), (0, high)], "Relief", sides=16)
+        kit.lathe((0, 0, z + high - 14), [(radius + 4, 0), (radius + 4, 7), (radius, 11), (0, 11)], "Relief", sides=16)
+        z += high
+    for q in range(4):
+        t = math.pi / 4 + q * math.pi / 2
+        kit.rod((math.cos(t) * 46, math.sin(t) * 46, 1975), (math.cos(t) * 13, math.sin(t) * 13, 2440), 3.2, "Relief", sides=8)
+    kit.lathe((0, 0, z), [(0, 0), (9, 0), (10, 6), (10, 18), (6, 25), (0, 27)], "Red", sides=14, node="Lamps")
+
+
+# ---------------------------------------------------------------- behind the panes
+
+@model
+def Shade(kit):
+    """A roller blind, 100 long, to be stretched. It hangs from z 0 behind the window whose left edge is at x 0."""
+    look(kit, "Cloth", "Frame")
+    n, bm = 26, bmesh.new()
+    rows = []
+    for z in (0.0, -30.0, -65.0, -98.8):
+        rows.append([bm.verts.new((-3 + 156 * i / n, -27 + math.sin(i * 0.9 + z * 0.02) * 0.35 * (-z / 100) + math.sin(i * 0.23) * 0.5, z)) for i in range(n + 1)])
+    for back in (False, True):
+        for a, b in zip(rows, rows[1:]):
+            for i in range(n):
+                q = (a[i], a[i + 1], b[i + 1], b[i])
+                f = bm.faces.new([bm.verts.new(v.co + V((0, -0.25 if back else 0.0, 0))) for v in q])
+                f.normal_update()
+                if (f.normal.y < 0) != back:
+                    f.normal_flip()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    street._add_open(kit, bm, "Cloth", smooth=False)
+    kit.box((-3, -27.9, -100), (153, -26.1, -97.4), "Cloth", bevel=0.5, grain="x")
+    kit.rod((-4, -28.6, 0.5), (154, -28.6, 0.5), 2.2, "Cloth", sides=10)
+
+
+# ---------------------------------------------------------------- terraces
+
+@model
+def Deck(kit):
+    """The floor of a terrace, 8 x 8 m: quarry tiles with a joint every 4 m, a shade above the slab."""
+    kit.use("Tiles", "floor_tiles_08", tile=400 / 3, tint=[0.95, 0.84, 0.76])
+    look(kit, "Mortar")
+    kit.quad([(-400, -400, 0.35), (400, -400, 0.35), (400, 400, 0.35), (-400, 400, 0.35)], (0, 0, 1), "Mortar")
+    for x in (-400, 0):
+        for y in (-400, 0):
+            kit.quad([(x + 1, y + 1, 0.7), (x + 399, y + 1, 0.7), (x + 399, y + 399, 0.7), (x + 1, y + 399, 0.7)], (0, 0, 1), "Tiles")
 
 
 def build(name):
