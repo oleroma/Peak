@@ -43,6 +43,7 @@ static bool Load(const string& n, Dump& d)
 	fread(&magic, 4, 1, f); fread(&d.Team, 4, 1, f); fread(&d.Gun, 4, 1, f); part(&d.Pose, sizeof d.Pose); part(&d.Bones, sizeof d.Bones); part(&d.Places, sizeof d.Places); part(&d.GunAt, sizeof d.GunAt);
 	int c; fread(&c, 4, 1, f); d.Skin.resize(c * 3); fread(d.Skin.data(), 4, d.Skin.size(), f); fclose(f); return true;
 }
+static string GuardName = "Crew"; // which of the guards
 enum Part { Head, Neck, Trunk, Hips, UpperArmP, ForearmP, HandP, ThighP, ShinP, FootP, Extra, Parts };
 static const char* PartName[] = {"head", "neck", "trunk", "hips", "upper arm", "forearm", "hand", "thigh", "shin", "foot", "gear"};
 static int PartOf(int b)
@@ -53,7 +54,7 @@ static int PartOf(int b)
 struct Tri { Vec3 P[3]; int Part, Side; };
 static vector<Tri> Drawn(const Dump& d, const string& name, double& off)
 {
-	static std::map<string, Mesh> cache; const string file = d.Team == 1 ? "Crew" : d.Team == 0 ? "PlayerArms" : name[0] == 'w' ? "GuestWoman" : "GuestMan";
+	static std::map<string, Mesh> cache; const string file = d.Team == 1 ? GuardName : d.Team == 0 ? "PlayerArms" : name[0] == 'w' ? "GuestWoman" : "GuestMan";
 	if (!cache.count(file)) cache[file] = Load(file);
 	const Mesh& m = cache[file]; vector<int> ours; for (const auto& j : m.Joints) { int k = 0; while (k < PersonBones::Count && j != PersonBones::Name(k)) ++k; ours.push_back(k); }
 	vector<Vec3> v(m.Nv); vector<int> bone(m.Nv);
@@ -65,13 +66,12 @@ static vector<Tri> Drawn(const Dump& d, const string& name, double& off)
 	}
 	// how far the game's own skinning is from this one: every 7th of its points to the nearest of ours
 	off = 0; for (size_t i = 0; i < d.Skin.size() / 3; i += 97) { const Vec3 p{d.Skin[i * 3], d.Skin[i * 3 + 1], d.Skin[i * 3 + 2]}; double best = 1e9; for (const Vec3& q : v) best = std::min(best, Dot(p - q, p - q)); off = std::max(off, std::sqrt(best)); }
-	std::map<int, int> pieceBone, pieceCount; for (int t = 0; t < m.Nf; ++t) { pieceBone[m.Piece[t]] = bone[m.F[t * 3]]; ++pieceCount[m.Piece[t]]; }
-	vector<Tri> out;
+		vector<Tri> out;
 	for (int t = 0; t < m.Nf; ++t)
 	{
 		Tri T; int b = 0; for (int k = 0; k < 3; ++k) { T.P[k] = v[m.F[t * 3 + k]]; b = bone[m.F[t * 3]]; }
 		T.Part = PartOf(b); T.Side = b < PersonBones::FirstSide ? -1 : (b - PersonBones::FirstSide) / PersonBones::PerSide;
-		if (d.Team == 1) { const int pb = pieceBone[m.Piece[t]], pc = m.Piece[t]; if ((m.M[t] == 1 && pc != 13) || (m.M[t] == 3 && (pb == PersonBones::Hips || pb == PersonBones::Torso) && pc != 114) || (m.M[t] == 3 && pb == PersonBones::Of(PersonBones::Thigh, 1) && pc != 120 && pc != 121)) T.Part = Extra; }
+		if (m.M[t] >= 1000) T.Part = Extra; // pouches and what else hangs from a guard, marked by meshes.py
 		if (file == "GuestWoman" && m.M[t] == 2 && m.P[m.F[t * 3] * 3] < -10.3f) T.Part = Extra; // the tail of hair
 		out.push_back(T);
 	}

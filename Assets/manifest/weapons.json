@@ -166,23 +166,23 @@
  {
   "id": "Weapons/Glock17",
   "kind": "static_mesh",
-  "title": "Glock 17",
-  "author": "Off Kilter",
-  "licence": "CC0-1.0",
-  "source": "Tools/assets/build_glock.py",
-  "changes": "Made by us: the shape of Core/WeaponModels.h with baked steel and polymer",
+  "title": "Glock 17 Gen5",
+  "author": "Cryptopiy",
+  "licence": "CC-BY-4.0",
+  "source": "https://github.com/Cryptopiy/Claude-Opus-5.5-Guns-3D-Models/tree/main/models/Glock%2017%20Gen5",
+  "changes": "Off Kilter: only the shapes are used, without the maker's marks; new worn steel and stippled polymer in one set of textures, magazine added, sights raised, trigger moved, hidden faces removed, fewer triangles, split into body, slide, magazine and trigger, scaled and moved",
   "files": [
    {
     "path": "Weapons/Glock17.glb",
-    "sha256": "558cff840c0ba3cb374ba58fb44465a1edfba3c52e720c778aa6b39d7cc59a6d",
-    "bytes": 3510292
+    "sha256": "cc43bbea1fdbe3f9947217f0d7f470147945bd37541c056ae7486b93acb48a7f",
+    "bytes": 2680736
    }
   ],
   "main": "Weapons/Glock17.glb",
   "parts": {
    "Bolt": "Bolt",
-   "Magazine": "Magazine",
-   "Trigger": "Trigger"
+   "Trigger": "Trigger",
+   "Magazine": "Magazine"
   },
   "place": {
    "scale": 1.0,
@@ -194,15 +194,16 @@
    ]
   },
   "triangles": {
-   "whole": 2268,
-   "Bolt": 1056,
-   "Magazine": 150,
-   "Trigger": 60
+   "whole": 13337,
+   "Bolt": 2378,
+   "Trigger": 1098,
+   "Magazine": 720
   },
   "lods": [
    1.0,
-   0.5
+   0.5,
+   0.2
   ],
-  "max_texture": 1024
+  "max_texture": 2048
  }
 ]
