@@ -82,10 +82,11 @@ MODELS = {
     "Suitcase": dict(source="suitcase", file="scene.gltf", tris=4000, size=512, drop=r"^Sweep_2|^Cube_Mat", recolour={"Mat.1": (0.018, 0.026, 0.045, 1.0)}),
     "Locker": dict(source="locker", file="sf_locker.gltf", tris=3500, size=1024),
     "CarSedan": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=20000, size=512, car=True),
-    "CarSedanOpen": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=20000, size=512, car=True, share="CarSedan"),
-    "CarDoor": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=3000, size=512, car=True, share="CarSedan"),
+    "CarSedanOpen": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=14000, size=512, car=True),
+    "CarDoor": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=2000, size=512, car=True, share="CarSedanOpen"),
     "CarHatchback": dict(source="cars", file="scene.gltf", yaw=55, tris=9000, size=1024, car=True, pick=r"^Hatchback", silver=True),
-    "CarSuv": dict(source="cars", file="scene.gltf", yaw=162, tris=9000, size=1024, car=True, pick=r"^SUV"),
+    "CarBurnt": dict(source="cars", file="scene.gltf", yaw=55, tris=6000, size=1024, car=True, pick=r"^Hatchback", burnt=True),
+    "CarSuv": dict(source="cars", file="scene.gltf", yaw=162, tris=9000, size=1024, car=True, pick=r"^SUV", recolour={"Wheel_6": (0.012, 0.012, 0.0125, 1.0)}, sheen=0.85),
     "Bus": dict(source="bus", file="scene.gltf", yaw=90, tris=9000, size=1024, car=True, drop="Shadow", about="BusWheel", recolour={"Roaz5236_IntDoors": (0.02, 0.02, 0.022, 1.0)}),
     "Van": dict(source="van", file="scene.gltf", yaw=90, tris=16000, size=1024, car=True),
 }
@@ -196,6 +197,7 @@ def convert(name, how):
         assert len(door) == 3, [o.name for o in door]
         full = BOXES["CarSedan"]
         fit_car(lib, objects, *full)
+        print(f"  {name}: the closed door fills", [[round(float(v), 1) for v in c] for c in lib.bounds(door)])
         if name == "CarSedanOpen":
             for o in door:
                 objects.remove(o)
@@ -270,7 +272,7 @@ def convert(name, how):
             o["cell"] = key if rule != "Paint" else "Paint"
         else:
             slots[slot] = look
-        node = rule if rule in ("Glass", "Glow", "Tail") else ""
+        node = "Glass" if rule == "Glass" and name != "CarDoor" else rule if rule == "Glow" and not how.get("car") else ""  # windows of cars break
         groups.setdefault((node, slot), []).append(o)
     if any("cell" in o.keys() for g in groups.values() for o in g):
         files, where = cells(shared, colours)
@@ -298,11 +300,6 @@ def convert(name, how):
         lib.slim(o, max(60, before / total * how["tris"] * weight if total > how["tris"] else before))
         out.setdefault(node, []).append(o)
     objects = [lib.join(g, node or name) for node, g in out.items()]
-    if how.get("car") and name != "CarDoor":  # each window breaks alone: to the sides, and one behind
-        side = lambda c, n: "GlassLeft" if n.y > 0.55 else "GlassRight" if n.y < -0.55 else "GlassRear" if c.x < 0 else "Glass"
-        for pane in ("GlassRear", "GlassLeft", "GlassRight"):
-            glass = next((o for o in objects if o.name == "Glass"), None)
-            objects += [] if glass is None else split(lib, glass, None, pane, name, lambda f, p=pane: side(f.center, f.normal) == p)
     if how.get("cut"):
         for o in split(lib, objects[0], how["cut"], "cut", name):
             objects[0].data.update()
@@ -332,6 +329,8 @@ def convert(name, how):
             h, sat, v = colour.convert("HSV").split()
             loud = ImageChops.multiply(h.point(lambda x: 255 if 25 < x < 55 else 0), sat.point(lambda x: 255 if x > 60 else 0))
             colour = Image.composite(Image.merge("HSV", (h.point(lambda x: 150), sat.point(lambda x: 14), v.point(lambda x: round(x * 0.62)))).convert("RGB"), colour.convert("RGB"), loud)
+        if how.get("burnt"):
+            colour = charred(colour)
         entry = {"color": lib.save(colour, shared, f"{stem}color", 86, how["size"])}
         if look["alpha"] != "OPAQUE" and colour.mode == "RGBA":
             entry["mask"] = lib.save(colour.split()[3].convert("RGB"), shared, f"{stem}mask", 80, how["size"])
@@ -370,6 +369,25 @@ def convert(name, how):
             o.data.uv_layers[0].name = "UVMap"
         objects[0] = lib.join([objects[0], extra], name)
     return objects, materials
+
+
+def charred(colour):
+    """What fire leaves of a painted car: soot, bare steel that starts to rust, and grey ash."""
+    import numpy as np
+    from PIL import Image
+
+    r = np.random.default_rng(4)
+    w, h = colour.size
+    noise = lambda n: np.asarray(Image.fromarray(r.integers(0, 256, (n, n), np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
+    cloud = noise(12) * .45 + noise(40) * .3 + noise(150) * .25
+    grain = noise(400)[..., None]
+    old = np.asarray(colour.convert("L"), np.float32)[..., None] / 255
+    step = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)[..., None]
+    out = np.full((h, w, 3), (.10, .095, .09), np.float32)
+    out += step(cloud, .5, .62) * (np.float32([.36, .2, .12]) - out)  # rust
+    out += step(noise(18) * .6 + noise(90) * .4, .58, .72) * (np.float32([.42, .4, .38]) - out)  # ash
+    out *= (.55 + .6 * old) * (.75 + .5 * grain)
+    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
 
 
 def spread(colour, size):
@@ -470,7 +488,7 @@ def model(name):
 
 
 # What may stick out of the box, in centimetres: mirrors, taps, handles, feet. Nobody hides behind these. The jamb reaches up into the head.
-STICKS_OUT = {"KitchenSink": 34, "KitchenDrawers": 29, "KitchenWall": 3, "KitchenHob": 3, "DeskScreen": 14.5, "CarDoor": 18, "Fridge": 3, "SteelCupboard": 3, "Door": 1.5, "DoorJamb": 2, "CarSedan": 12, "CarSedanOpen": 12, "CarHatchback": 14, "CarSuv": 14, "Van": 26, "Bus": 34, "StreetLamp": 4, "Plant": 3, "Extinguisher": 5}
+STICKS_OUT = {"KitchenSink": 34, "KitchenDrawers": 29, "KitchenWall": 3, "KitchenHob": 3, "DeskScreen": 14.5, "CarDoor": 18, "Fridge": 3, "SteelCupboard": 3, "Door": 1.5, "DoorJamb": 2, "CarSedan": 12, "CarSedanOpen": 12, "CarHatchback": 14, "CarSuv": 14, "CarBurnt": 14, "Van": 26, "Bus": 34, "StreetLamp": 4, "Plant": 3, "Extinguisher": 5}
 
 
 def build(name):
@@ -521,7 +539,7 @@ def write_manifest():
         known[e["id"]] = e
     order = {f"Props/{n}": i for i, n in enumerate(BOXES)}
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    entries = sorted((e for e in known.values() if e["id"] in order), key=lambda e: order[e["id"]])
+    entries = sorted((e for e in known.values() if e["files"] and (e["id"] in order or e["id"].startswith("Props/Picture"))), key=lambda e: order.get(e["id"], len(order)))  # pictures: build_pictures.py
     MANIFEST.write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     listed = {f["path"] for e in entries for f in e["files"]}
     for path in (BUILT / "Props").rglob("*"):  # what an earlier version of a model left behind

@@ -15,10 +15,12 @@ struct PropRig
 	Vec3 Offset{0, 0, 0};
 	Vec3 Scale{1, 1, 1};
 	PropPaint Only = PropPaint::Count; // drawn for this paint alone. Count stands for any
+	const char* Part = "";             // a part of the asset, such as the windows, which break on their own
+	bool Nothing = false;              // the asset has this already: when it is there, nothing more is drawn
 };
 
 /** The first line that fits a kind and its paint counts. */
-inline constexpr int PropRigCount = 23;
+inline constexpr int PropRigCount = 55;
 inline const PropRig& GetPropRig(int index)
 {
 	static const PropRig Rigs[PropRigCount] = {
@@ -44,7 +46,41 @@ inline const PropRig& GetPropRig(int index)
 		{PropKind::SlabPiece, "Props/ConcreteSlabA", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}},
 		{PropKind::SlabPieceB, "Props/ConcreteSlabB", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}},
 		{PropKind::SlabPieceC, "Props/ConcreteSlabC", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}},
-		{PropKind::Crumbs, "Props/ConcreteCrumbs"}};
+		{PropKind::Crumbs, "Props/ConcreteCrumbs"},
+		// Cars. Only the sedan has a door that opens, the left one, so CityLayout leaves only sedans standing open.
+		{PropKind::Sedan, "Props/CarSedanOpen"},
+		{PropKind::SedanWindows, "Props/CarSedanOpen", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "Glass"},
+		{PropKind::CarDoor, "Props/CarDoor"},
+		{PropKind::SedanDoor, "Props/CarDoor", true, {109, -65.8, 2.1}, {1.086, 2.17, 0.969}},
+		{PropKind::SedanDoorRight, "Props/CarSedanOpen", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::CarDoorway, "Props/CarSedanOpen", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::Hatch, "Props/CarHatchback"},
+		{PropKind::HatchWindows, "Props/CarBurnt", false, {0, 0, 2}, {1, 1, 1}, PropPaint::CarBlack, "Glass"}, // black with soot
+		{PropKind::HatchWindows, "Props/CarHatchback", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "Glass"},
+		{PropKind::HatchDoor, "Props/CarHatchback", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::HatchDoorRight, "Props/CarHatchback", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::Offroad, "Props/CarSuv"},
+		{PropKind::OffroadWindows, "Props/CarSuv", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "Glass"},
+		{PropKind::OffroadDoor, "Props/CarSuv", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::OffroadDoorRight, "Props/CarSuv", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::BurntCar, "Props/CarBurnt"},
+		{PropKind::Television, "Props/Television", false, {0, -11, 0}},
+		{PropKind::DoorLeaf, "Props/Door", false, {0, 0, 0}, {100 / 89.0, 1, 1}},
+		{PropKind::StreetLamp, "Props/StreetLamp", false, {0, 0, -2}},
+		{PropKind::Suitcase, "Props/Suitcase", false, {0, 0, 0}, {1.3, 1, 0.865}, PropPaint::Navy},
+		// Paintings of the Metropolitan Museum, each in a frame as large as the drawn one
+		{PropKind::Landscape, "Props/PictureOxbow"},
+		{PropKind::Seaside, "Props/PictureNortheaster"},
+		{PropKind::Bridge, "Props/PictureVenice"},
+		{PropKind::Plains, "Props/PictureEjiri"},
+		{PropKind::Abstract, "Props/PictureMatterhorn"},
+		{PropKind::Arches, "Props/PictureRouen"},
+		{PropKind::Blocks, "Props/PictureCypresses"},
+		{PropKind::Stem, "Props/PictureSunflowers"},
+		{PropKind::Portrait, "Props/PictureWaterLilies"},
+		{PropKind::Couple, "Props/PictureChrysanthemums"},
+		{PropKind::Dog, "Props/PictureIrises"},
+		{PropKind::Cottage, "Props/PictureHarvesters"}};
 	return Rigs[index];
 }
 
