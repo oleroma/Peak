@@ -25,4 +25,11 @@ on the crossing differs from the road behind him by only 11 steps (12 wanted).
 - RTX 5060 High: fights 89 on average, 62 in the slow moments. Limit is 60: passes, with nothing to spare.
 - Radeon Low: street fight 63 and 45, office fight 95 and 55.
 
-Still open: five clean starts, control back within 3 s after death, a guard aiming seen from the side at 2 m.
+The second number is the slowest 1 percent, over 1,800 frames with a warm card.
+
+## Starts and restart (reported by the build thread from the PC, 23:20 UTC)
+
+- Starts: five in the test copy and one from the game folder, no crash, no errors. Passes.
+- After death: a key press at 1.0 s starts the new life at 1.02 s, 5.0 s without a press. Limit is 3 s with a press. Passes.
+
+Still open: a guard aiming, seen from the side at 2 m, with the newer posture.
