@@ -5,64 +5,16 @@
 //     dresser.Keep(foot, 60);   // something stands there already
 //     dresser.Dress();
 //
-// Only what one sees is made here. SolidsOf() has the boxes of a model that stop people and bullets, StreetLayout.h adds them.
+// Only what one sees is made here. StreetThings.h knows which boxes of a model stop people and bullets, StreetLayout.h adds them.
 #pragma once
 
-#include "Ballistics.h"
 #include "GroundDress.h"
 
-#include <cstring>
+#include <algorithm>
+#include <vector>
 
 namespace PeakCore
 {
-/** A box of a model in its own frame, as "boxes" in its entry in Assets/manifest or, where that has none, its size. */
-struct StreetSolid
-{
-	const char* Model;
-	Vec3 Low, High;
-	Surface Material;
-};
-inline constexpr StreetSolid StreetSolids[] = {
-	{"Street/BasketFallen", {-40, -40, 0}, {60, 40, 58}, Surface::Steel},
-	{"Street/BasketFull", {-28, -28, 0}, {28, 28, 92}, Surface::Steel},
-	{"Street/Bench", {-96, -30, 0}, {96, 30, 46}, Surface::Wood},
-	{"Street/Bench", {-96, -37, 46}, {96, -20, 86}, Surface::Wood},
-	{"Street/BikeRack", {-45, -5, 0}, {45, 14, 92}, Surface::Steel},
-	{"Street/Bollard", {-13, -13, 0}, {13, 13, 99}, Surface::Steel},
-	{"Street/BusStop", {-11, -11, 0}, {11, 11, 12}, Surface::Steel},
-	{"Street/BusStop", {-5, -5, 12}, {5, 5, 312}, Surface::Steel},
-	{"Street/Hydrant", {-16, -14, 0}, {16, 19, 80}, Surface::Steel},
-	{"Street/Hydrant", {-58, 0, 0}, {-46, 12, 94}, Surface::Steel},
-	{"Street/Hydrant", {48, -2, 0}, {60, 10, 91}, Surface::Steel},
-	{"Street/HydrantTorn", {-16, -16, 0}, {16, 16, 9}, Surface::Steel},
-	{"Street/HydrantTorn", {0, 20, 0}, {70, 85, 30}, Surface::Steel},
-	{"Street/HydrantTorn", {-62, -6, 0}, {-40, 30, 94}, Surface::Steel},
-	{"Street/LinkKiosk", {-20, -50, 0}, {20, 50, 292}, Surface::Steel},
-	{"Street/LinkKioskDark", {-20, -50, 0}, {20, 50, 292}, Surface::Steel},
-	{"Street/MailBox", {-27, -25, 0}, {27, 28, 122}, Surface::Steel},
-	{"Street/MuniMeter", {-20, -16, 0}, {20, 16, 190}, Surface::Steel},
-	{"Street/NewsBoxes", {-69, -24, 0}, {70, 24, 121}, Surface::Steel},
-	{"Street/ParkingMeter", {-5, -5, 0}, {5, 5, 137}, Surface::Steel},
-	{"Street/Planter", {-80, -25, 0}, {80, 25, 62}, Surface::Concrete},
-	{"Street/RelayBox", {-27, -25, 0}, {27, 26, 122}, Surface::Steel},
-	{"Street/SignBent", {-6, -5, 0}, {6, 60, 90}, Surface::Steel},
-	{"Street/SignLoading", {-5, -5, 0}, {5, 5, 230}, Surface::Steel},
-	{"Street/SignNoStanding", {-5, -5, 0}, {5, 5, 230}, Surface::Steel},
-	{"Street/SignOneWay", {-5, -5, 0}, {5, 5, 230}, Surface::Steel},
-	{"Street/SignParking", {-5, -5, 0}, {5, 5, 230}, Surface::Steel},
-	{"Street/SignStop", {-5, -5, 0}, {5, 5, 230}, Surface::Steel},
-	{"Street/SignStreetNames", {-5, -5, 0}, {5, 5, 334}, Surface::Steel},
-	{"Street/SignalCabinet", {-46, -29, 0}, {46, 29, 178}, Surface::Steel},
-	{"Street/SignalMast", {-20, -20, 0}, {20, 20, 90}, Surface::Steel},
-	{"Street/SignalMast", {-10, -10, 90}, {10, 10, 690}, Surface::Steel},
-	{"Street/SignalPole", {-10, -10, 0}, {10, 10, 350}, Surface::Steel},
-	{"Street/SteamStack", {-32, -32, 0}, {32, 32, 240}, Surface::Steel},
-	{"Street/TreePearA", {-14, -14, 0}, {14, 14, 205}, Surface::Wood},
-	{"Street/TreePearB", {-10, -10, 0}, {10, 10, 195}, Surface::Wood},
-	{"Street/TreePlaneA", {-19, -19, 0}, {19, 19, 270}, Surface::Wood},
-	{"Street/UtilityBox", {-31, -26, 0}, {31, 27, 117}, Surface::Steel},
-};
-
 class StreetDresser
 {
 public:
@@ -107,7 +59,7 @@ private:
 		double Radius;
 	};
 
-	/** Puts a model where nothing else stands yet. */
+	/** Puts a model where nothing else stands yet. `radius` is what it needs at its foot. */
 	bool Stand(const char* model, const Frame& at, double radius, const Vec3& tint = {1, 1, 1})
 	{
 		const Vec3 foot{at.Origin.x, at.Origin.y, 0};
@@ -228,13 +180,13 @@ private:
 		}
 		// Some stretches are lined with trees, others have none. Pears where the pavement is narrow, planes where it is wide.
 		const double leafy = GroundDress::Slowly(kerb((from + to) * 0.5).Origin, 6000.0, 45);
-		for (double s = from + dice.Range(150.0, 500.0); s < to - 100.0 && !square; s += dice.Range(720.0, 980.0))
+		for (double s = from + dice.Range(150.0, 500.0); s < to - 100.0 && !square; s += dice.Range(620.0, 860.0))
 		{
-			const double chance = (avenue ? 0.25 : 0.2) + 0.6 * leafy;
+			const double chance = (avenue ? 0.2 : 0.3) + 0.65 * leafy;
 			const char* tree = walk < 300.0 || dice.Next() < 0.35 ? "Street/TreePearB" : "Street/TreePearA";
 			if (dice.Next() < chance && !Shaken(kerb(s).Origin))
 			{
-				Stand(tree, kerb(s, 62.0, dice.Range(0.0, 2.0 * Pi)), 230);
+				Stand(tree, kerb(s, 62.0, dice.Range(0.0, 2.0 * Pi)), 90);
 			}
 		}
 		if (dice.Next() < 0.4 && to - from > 900.0)

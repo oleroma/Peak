@@ -39,7 +39,7 @@ public:
 	/** A thread of smoke from a hot barrel or an open breech. */
 	void GunSmoke(const FVector& At, const FVector& Velocity, double Size);
 	/** A fire that burns for the rest of the game. Its smoke fills the room above it, or rises into the open. */
-	void AddFire(const FVector& At, double RadiusCm, double RoomAboveCm);
+	void AddFire(const PeakCore::CityLayout& City, const PeakCore::Fire& Fire);
 	/** Fires neither show nor light anything until the blast has happened. */
 	void SetFiresBurning(bool bBurning);
 	/** Tracers are drawn for one frame, so they are set again on every tick. */
@@ -81,6 +81,8 @@ private:
 		FVector At = FVector::ZeroVector;
 		double Radius = 0.0;
 		double Seed = 0.0;
+		PeakCore::FireRoom Room;
+		PeakCore::FireCard Main; // its tallest flames, whose beat the light follows
 		PeakCore::Plume Smoke;
 		PeakCore::FireShine Shine;
 		float Lit = 0.0f; // its light comes and goes softly, 0 to 1
@@ -96,6 +98,11 @@ private:
 	};
 
 	void AnimateFires(double DeltaSeconds);
+	/** The burnt flipbooks of flames and smoke, on cards around each fire that is drawn. */
+	void ShowSheets(const FVector& View);
+	void AnimateFireSparks(const TArray<int32>& Nearest);
+	/** Sets up the lamp of a fire for the present graphics level. */
+	void DressFireLight(int32 Index);
 	void AnimateAsh(double DeltaSeconds);
 	/** The shock of a blast far away: dust comes off the ceilings. */
 	void AnimateTremor();
@@ -127,6 +134,10 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> Card;
 	bool bMarkCards = false;
 	bool bFlameCards = false; // sheets of fire, or plain blobs without their material
+	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Sheets; // one per PeakCore::FireSheet
+	bool bSheets = false; // the flipbooks are imported. They then stand in for Flames and Smoke
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FireSparks;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> EmberBeds; // what lies at the foot of a fire and glows
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FallingAsh;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
@@ -149,6 +160,10 @@ private:
 	TArray<FFire> Fires;
 	PeakCore::FireRoster Roster; // which of them are drawn
 	double RosterWait = 0.0;
+	int32 Drawn[PeakCore::FireSlots]; // the fire whose numbers the cards of a slot carry
+	bool bSheetShown[static_cast<int32>(PeakCore::FireSheet::Count)] = {};
+	bool bFireSparksShown = false;
+	bool bRealLight = false; // the lamps of the fires are those of Core/Lamps.h
 	TArray<FFlake> Flakes;
 	bool bFlakesShown = false;
 	double LastTremor = -1.0; // the slot of the last one

@@ -9,6 +9,7 @@
 #include "GroundDress.h"
 #include "RubblePiles.h"
 #include "StreetDress.h"
+#include "StreetThings.h"
 #include "Vehicles.h"
 
 namespace PeakCore
@@ -191,9 +192,11 @@ inline void CityLayout::BuildHouses()
 			h.Lot.Height = lot.Height;
 			h.Lot.Kit = lot.Kit;
 			h.Lot.Seed = lot.Seed;
-			// The way ends between shops that are still lit, on the left, so that whoever stands there is seen against them.
+			// It was an ordinary evening until a few minutes ago, so most shops are open. The way ends between lit ones on the left,
+			// where whoever stands there is seen against them, and shut ones on the right.
 			const Vec3 along = Plan.Last.ToLocal(h.Lot.Foot.Origin);
-			h.Lot.LitShops = along.y < 0 && along.y > -2000 && along.x > -3500 && along.x < 1500;
+			const bool ends = along.x > -3500 && along.x < 1500 && std::fabs(along.y) < 2000;
+			h.Lot.LitShops = ends ? along.y < 0 : Luck(h.Lot.Foot.Origin, 6) < 0.62;
 			h.Depth = Plan.HouseBehind(block, row.Side, h.From, h.To).Depth;
 			houses.push_back(h);
 		}
@@ -463,7 +466,7 @@ inline void CityLayout::DressStreets()
 	{
 		if (std::strncmp(p.Model, "Street/Lamp", 11) == 0)
 		{
-			dresser.Keep(p.At.Origin, 90);
+			dresser.Keep(p.At.Origin, 110);
 		}
 	}
 	for (const Frame& first : Plan.Cafes)
@@ -475,16 +478,15 @@ inline void CityLayout::DressStreets()
 	}
 	const size_t from = Outdoor.size(), hidden = Blocks.size();
 	dresser.Dress();
-	for (size_t i = from; i < Outdoor.size(); ++i)
+	DressCourt(Plan, Outdoor);
+	EachSolid(Outdoor, from, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
+	EachLight(Outdoor, from, [this](const Vec3& at, const Placed& p)
 	{
-		for (const StreetSolid& s : StreetSolids)
+		if (std::strcmp(p.Model, "Street/CourtLight") == 0) // the small ones at the way only glow
 		{
-			if (std::strcmp(s.Model, Outdoor[i].Model) == 0)
-			{
-				Add(Outdoor[i].At, s.Low, s.High, s.Material);
-			}
+			Add(Place({}, at), {-14, -14, -3}, {14, 14, 3}, Surface::WarmLight);
 		}
-	}
+	});
 	Hide(hidden);
 }
 
@@ -596,7 +598,7 @@ inline void CityLayout::PileUp()
 }
 
 /** A vehicle from Vehicles.h. Its boxes stop people and bullets, its lamps light the road. */
-inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit)
+inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit, double paint)
 {
 	const size_t from = Blocks.size();
 	EachVehicleBox(v, at, open, [this](const Frame& f, const Vec3& half, Surface s, bool) { Add(f, half * -1.0, half, s); });
@@ -610,7 +612,7 @@ inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool o
 		}
 	}
 	Hide(from);
-	PlaceVehicle(v, at, Vehicles::Paint(Luck(at.Origin, 8)), open, Outdoor, lit);
+	PlaceVehicle(v, at, Vehicles::Paint(paint), open, Outdoor, lit);
 }
 
 /** One car of the jam. Fate says what became of it: burnt, left with the lamps on and a door open, or just left. */
@@ -629,7 +631,7 @@ inline void CityLayout::AddStoppedCar(const Frame& at, double fate, bool parked)
 		return;
 	}
 	const VehicleSpec& v = kind < (parked ? 0.04 : 0.30) ? Vehicles::CarTaxi : kind > (parked ? 0.70 : 0.90) ? Vehicles::DeliveryVan : !parked && kind > 0.86 ? Vehicles::CarPolice : Vehicles::CarSaloon;
-	AddVehicle(v, at, open, lit);
+	AddVehicle(v, at, open, lit, Luck(at.Origin, 8));
 }
 
 /** Everyone tried to leave at once. The cars stand in their lanes as they stopped, some on the crossings. */
@@ -716,8 +718,8 @@ inline void CityLayout::BuildLastStretch()
 		}
 	}
 	// A bus with its lights on, and a delivery van with its hold open and lit: tall enough to stand behind.
-	AddVehicle(Vehicles::CityBus, Place(street, {-2500, 175, 0}), false, true);
-	AddVehicle(Vehicles::DeliveryVan, Place(street, {-1640, 165, 0}, 0.1), false, true);
+	AddVehicle(Vehicles::CityBus, Place(street, {-2500, 175, 0}), false, true, 0);
+	AddVehicle(Vehicles::DeliveryVan, Place(street, {-1640, 165, 0}, 0.1), false, true, 0); // 0 is white, and whoever stands before it stands out
 	LightTheLastPost();
 }
 
@@ -730,7 +732,7 @@ inline void CityLayout::LightTheLastPost()
 {
 	const Frame& street = Plan.Last;
 	const double fronts = -Plan.Streets[static_cast<size_t>(Plan.StreetAt(street.Origin))].Half, pavement = StreetPlan::Pavement - StreetPlan::Ground;
-	AddVehicle(Vehicles::BoxLorry, Place(street, {-690, -85, 0}), false, true);
+	AddVehicle(Vehicles::BoxLorry, Place(street, {-690, -85, 0}), false, true, 0);
 	AddFire(street.ToWorld({-890, 175, 0}), 90);
 
 	// What falls out of three shop windows. The lamps themselves hang inside, so nothing is seen here.
