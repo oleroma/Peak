@@ -1767,23 +1767,23 @@
   "files": [
    {
     "path": "Interior/BreadBasket/BreadBasket.glb",
-    "sha256": "12df8a0d6485d96f374cf5cc5a8206370080b798ac9c735264b41018e8ea3c9f",
-    "bytes": 122948
+    "sha256": "60db9bf12716749ac78289c39cb549bee13479316637f32b6c8f13a8c80fe619",
+    "bytes": 120836
    },
    {
     "path": "Interior/BreadBasket/BreadBasket_color.jpg",
-    "sha256": "8479ab2a2372200f281a69b01ee8cb78073bd3808adb7b732e2a7d0c1b513d43",
-    "bytes": 66354
+    "sha256": "d84a64987870aea57f6e155734a33a8376b57fef0b34a041b42db08c21a69d92",
+    "bytes": 62584
    },
    {
     "path": "Interior/BreadBasket/BreadBasket_normal.jpg",
-    "sha256": "342f613d8eeac3f925040ac22f6f4c603ea8c40b4e841dfa6cc37a09decdd799",
-    "bytes": 61185
+    "sha256": "48f5e1c9c217facc951ad9f9143c9c66e3b898e7646b10ffef12d83aa4b31ba0",
+    "bytes": 55450
    },
    {
     "path": "Interior/BreadBasket/BreadBasket_orm.jpg",
-    "sha256": "03aff6d18faf076847452f53231ae23243beb193af7e5e53728a69a94084595a",
-    "bytes": 43420
+    "sha256": "6d0021c924b50c85306b472603a50c48443ab3cfb58c295d94d96e7975b1ee11",
+    "bytes": 44084
    }
   ],
   "main": "Interior/BreadBasket/BreadBasket.glb",
@@ -1809,7 +1809,7 @@
    0.15
   ],
   "max_texture": 512,
-  "triangles": 3184,
+  "triangles": 3232,
   "box_cm": [
    [
     -16.8,
@@ -2068,8 +2068,8 @@
    },
    {
     "path": "Interior/CerealBox/CerealBox_color.jpg",
-    "sha256": "82aa081f089ac1e0a558384a7a0abb9ef2837515644fd20abf4b4e68a90b45fe",
-    "bytes": 24626
+    "sha256": "96385ce28fd99248a29127736fbb5642dede57e99b857d605db3649685cc12ba",
+    "bytes": 24607
    },
    {
     "path": "Interior/CerealBox/CerealBox_normal.jpg",
@@ -2677,23 +2677,23 @@
   "files": [
    {
     "path": "Interior/FridgeOpen/FridgeOpen.glb",
-    "sha256": "8a708dc94a9ec04732ce4518f5b7961af72cc0aa4884dc3a4f5a03b319e32f2a",
-    "bytes": 331968
+    "sha256": "a230be3737fffcf51b4b892b18336a43751f02c477982add888ccd7b4e61b9f8",
+    "bytes": 326472
    },
    {
     "path": "Interior/FridgeOpen/FridgeOpen_color.jpg",
-    "sha256": "9ca5b7c7642925864bb04e0595d5628183da7d663071646dcbc7101484121092",
-    "bytes": 193225
+    "sha256": "b266984baee2e4f75168de82bba81052e13a6ac52cc30a6ffcd99284b68a100c",
+    "bytes": 193260
    },
    {
     "path": "Interior/FridgeOpen/FridgeOpen_normal.jpg",
-    "sha256": "fd9ca3403282d7ce34530fbfb6d805966ad65239e7fce15aa6d534f5851f5866",
-    "bytes": 12838
+    "sha256": "43693a71c1c2cd86c9038be5a3a9442c93dfbb1fdcbed82a36a78a43daa83f5e",
+    "bytes": 12852
    },
    {
     "path": "Interior/FridgeOpen/FridgeOpen_orm.jpg",
-    "sha256": "897578e01b51776714bdff73cc978074fcbd083848392dd7abc40ed1e80976e7",
-    "bytes": 186982
+    "sha256": "a71fd33c900d8b03f8e9c9624ad7c7185803b7390e09addc2f45462708a3b07b",
+    "bytes": 185260
    }
   ],
   "main": "Interior/FridgeOpen/FridgeOpen.glb",
@@ -2741,7 +2741,7 @@
    0.12
   ],
   "max_texture": 1024,
-  "triangles": 8372,
+  "triangles": 8192,
   "box_cm": [
    [
     -39.8,
@@ -3299,23 +3299,23 @@
   "files": [
    {
     "path": "Interior/GlassShort/GlassShort.glb",
-    "sha256": "a2c1dd895ddf68ff7d481d1bbdc6a3db5d2a49e347a633edb20090fc791ccdfb",
-    "bytes": 21092
+    "sha256": "0c08d0e827ea7cd174db2e27aec6c2c4d4db258fa7a07aea44c1b78ed43bd0fb",
+    "bytes": 19852
    },
    {
     "path": "Interior/GlassShort/GlassShort_color.jpg",
-    "sha256": "541ba8a46292a813d1862050b9366b71b39658d78084c3b9ad0811f4b808a3d9",
-    "bytes": 1347
+    "sha256": "679ea09b6df44fd7c87a72a54a78777bc19b4a17ca2a3fba222a2a8f11662827",
+    "bytes": 2982
    },
    {
     "path": "Interior/GlassShort/GlassShort_normal.jpg",
-    "sha256": "1044bf19ab0e9b6efc6bba4aac9e2b0fe36f6baf82088a8f118055d8013608d5",
-    "bytes": 479
+    "sha256": "777d0978d4747676975eb2f2935e6691101b1f957ee1a015dd80d1c0d503080a",
+    "bytes": 3172
    },
    {
     "path": "Interior/GlassShort/GlassShort_orm.jpg",
-    "sha256": "07d747a80344c4b1db2200e9a223f771951fb9d80f815b0a09d6f6a4cefb804a",
-    "bytes": 2207
+    "sha256": "2e20d9ce0129bb13e26723fc2588d57f1716c578df0e9e2d323cd545f843f942",
+    "bytes": 1697
    }
   ],
   "main": "Interior/GlassShort/GlassShort.glb",
@@ -3378,8 +3378,8 @@
   "files": [
    {
     "path": "Interior/GlassWater/GlassWater.glb",
-    "sha256": "52e2d60ad28c22ec5e8973a2f27402701157af34ab2fa589ad733e59fab49411",
-    "bytes": 22936
+    "sha256": "2622f2510295f1270882dd6953660e97c85ed461990bd77ed09a156aa3673935",
+    "bytes": 21068
    },
    {
     "path": "Interior/GlassWater/GlassWater_color.jpg",
@@ -3427,7 +3427,7 @@
    1.0
   ],
   "max_texture": 128,
-  "triangles": 324,
+  "triangles": 306,
   "box_cm": [
    [
     -3.7,
@@ -4674,23 +4674,23 @@
   "files": [
    {
     "path": "Interior/KitchenOpen60/KitchenOpen60.glb",
-    "sha256": "548abd73231cd5f316a918a3705039ebf9389ffe2abd8ceac177367c9da0794c",
-    "bytes": 235060
+    "sha256": "49719b493abec41ea2d3874f66c9fb2c329ba7ccc5932733c689d261a3180aa0",
+    "bytes": 221312
    },
    {
     "path": "Interior/KitchenOpen60/KitchenOpen60_color.jpg",
-    "sha256": "a5746f5fa3b5984b8f64f7b87a43b5bb84a42c1a489093aa7a2cae6a2c6b9b65",
-    "bytes": 190891
+    "sha256": "7afb2dd58ba53f219f988e4be44a1d5f795caae9138ebe7a8ab2ba5f35d04b80",
+    "bytes": 182364
    },
    {
     "path": "Interior/KitchenOpen60/KitchenOpen60_normal.jpg",
-    "sha256": "ed4de8c868b1a4d1c92289b082ba08736ebaec45a46e93a5ea8120ac33b63617",
-    "bytes": 13863
+    "sha256": "d6a64104bc827e0594148189297543164b0a9e1445847934577bb348802c574c",
+    "bytes": 13904
    },
    {
     "path": "Interior/KitchenOpen60/KitchenOpen60_orm.jpg",
-    "sha256": "e7cc6574425a85840b2c64e235197cdf8141d93b9597734bf040900a0033f8fe",
-    "bytes": 161072
+    "sha256": "ce3f7f7622ea52cf73e9fe5d868c0ed5323c2d813922c018c87322f6e6234a8e",
+    "bytes": 151130
    }
   ],
   "main": "Interior/KitchenOpen60/KitchenOpen60.glb",
@@ -4716,7 +4716,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 6099,
+  "triangles": 5765,
   "box_cm": [
    [
     -35.2,
@@ -5149,8 +5149,8 @@
    },
    {
     "path": "Interior/KitchenWall60Open/KitchenWall60Open_color.jpg",
-    "sha256": "0536a4e6e7628d137881706176c2d32864a4298554e151301fb96e058ec066f8",
-    "bytes": 150894
+    "sha256": "76710372947f5d721410991343857c210ad6ff88ddc45679ccc6576fcd061828",
+    "bytes": 151092
    },
    {
     "path": "Interior/KitchenWall60Open/KitchenWall60Open_normal.jpg",
@@ -5728,8 +5728,8 @@
    },
    {
     "path": "Interior/MilkCarton/MilkCarton_color.jpg",
-    "sha256": "597a32dc855b55384f8cb57043ea3326a21137d486be061f6a8d1d9df3f648f6",
-    "bytes": 16586
+    "sha256": "3b35f20485a582475ee2449488afeea4864d12f0d17824f97ed38f7e40eeb09c",
+    "bytes": 16855
    },
    {
     "path": "Interior/MilkCarton/MilkCarton_normal.jpg",
@@ -6567,23 +6567,23 @@
   "files": [
    {
     "path": "Interior/PizzaBox/PizzaBox.glb",
-    "sha256": "9b826229903cbec06625c4440b53eedba026def72705b2addbdc35df5b96e260",
-    "bytes": 55716
+    "sha256": "ff98f3e8bc6dbd31d4a0bce6232970c47f5ff890ad98f855be1f351990a5b7f8",
+    "bytes": 55828
    },
    {
     "path": "Interior/PizzaBox/PizzaBox_color.jpg",
-    "sha256": "d3cc74742da64fde40a9ff589eeba8bb3014edf0b9bea44f62d667fbc3d22862",
-    "bytes": 37435
+    "sha256": "09432bdf985f0884a1dbc2bbe9c3afede48e243ad24b6e1151b36b732ff2298d",
+    "bytes": 43492
    },
    {
     "path": "Interior/PizzaBox/PizzaBox_normal.jpg",
-    "sha256": "1e8297d20118a2d60ffc90ea14a6880c1a3576d59ad8c89c6b49f3aadd21efcf",
-    "bytes": 33881
+    "sha256": "e3224d598a794265b0fcbb7ce3ab2efa4e31b69082b7b138aba20d5a844dd9ac",
+    "bytes": 38164
    },
    {
     "path": "Interior/PizzaBox/PizzaBox_orm.jpg",
-    "sha256": "6e322b80cd197c0205984f8fc712c804b5fa14b2739ab5bf9987e716902cd71c",
-    "bytes": 36276
+    "sha256": "a7de1c81540d23403f332f39e97d4ece15f083eb2820c96f4ff1061735cfe943",
+    "bytes": 40696
    }
   ],
   "main": "Interior/PizzaBox/PizzaBox.glb",
@@ -6608,7 +6608,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1382,
+  "triangles": 1246,
   "box_cm": [
    [
     -16.6,
@@ -6800,8 +6800,8 @@
   "files": [
    {
     "path": "Interior/PlaceSettingUsed/PlaceSettingUsed.glb",
-    "sha256": "d0d86285d9c2641a4d92b71220322345719ca8de6231aaffe4fc02a4b8df68ed",
-    "bytes": 219576
+    "sha256": "9a3f7268682d0a64191d146364e5be00930951091c9a4f9a19439810d37f0ed4",
+    "bytes": 218424
    },
    {
     "path": "Interior/PlaceSettingUsed/PlaceSettingUsed_color.jpg",
@@ -6851,7 +6851,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 4216,
+  "triangles": 4200,
   "box_cm": [
    [
     -35.5,
@@ -7025,23 +7025,23 @@
   "files": [
    {
     "path": "Interior/PotLarge/PotLarge.glb",
-    "sha256": "4b0f01aec565dca8d42a9e20197ab995cd58f72cff16f09d66914089df99d97f",
-    "bytes": 50260
+    "sha256": "7271b1ca4a25998151a6769baf4fe261ecb184fd2db15757bbc95cd4cf0b51f0",
+    "bytes": 41940
    },
    {
     "path": "Interior/PotLarge/PotLarge_color.jpg",
-    "sha256": "900306ebd25f3ecec59fd78e4bb45f3fa5d939bd1573c61c7b17d7449beaf9b1",
-    "bytes": 32504
+    "sha256": "5a1eb60f0309bef238122798ae5ccf08accbb387c2887aad18b36bf68d0c8a0c",
+    "bytes": 29254
    },
    {
     "path": "Interior/PotLarge/PotLarge_normal.jpg",
-    "sha256": "e3010f8528e0914f214d025bd10e659170b999f1c9bbf9fdf4d3f6d97ab5770d",
-    "bytes": 4186
+    "sha256": "5b2fb2520f4f07553ddcbfedab5e11f3bf0c0e10dce2f8934c94b16ea715e076",
+    "bytes": 4594
    },
    {
     "path": "Interior/PotLarge/PotLarge_orm.jpg",
-    "sha256": "08fcbecc1221e5bb89b8e590930497499665e01503cdf672a727a3e9568ca001",
-    "bytes": 35136
+    "sha256": "25587c7a074690bc24b07ba8f5ca567853bc1eaef827f9758a2814f76e9c14ff",
+    "bytes": 29699
    }
   ],
   "main": "Interior/PotLarge/PotLarge.glb",
@@ -7066,7 +7066,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1294,
+  "triangles": 1070,
   "box_cm": [
    [
     -15.2,
@@ -7831,23 +7831,23 @@
   "files": [
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots.glb",
-    "sha256": "976c7560dc644ccd4108a3e67985cfcd760148860b5dfc8c8513e7ce45b5d7c8",
-    "bytes": 457784
+    "sha256": "053468dbdfaa2a2205156c57eb1ef72ad8b1df7cd8f881ad02e18e6cc0cc9787",
+    "bytes": 331848
    },
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots_color.jpg",
-    "sha256": "7655ea7a99a66c15c396f8ef7e87fcad6e9e1d3c8436d78448c79ad093d65120",
-    "bytes": 234842
+    "sha256": "515b933a6e4019e5b78ff31d0d1f4b151fcb0ad73e4c52d973b637cd147f21df",
+    "bytes": 219463
    },
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots_normal.jpg",
-    "sha256": "8947328ca1c34db86da3162c31b28e9ed3caec21727726f962f2b381beba0cb1",
-    "bytes": 12746
+    "sha256": "5896b67d5d94a85500721d8875b99ae1c5be9682d420b937cb69b706aa5b9414",
+    "bytes": 12806
    },
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots_orm.jpg",
-    "sha256": "0f4cf3026b3c161b14286185d84757efc26ead7417b715bcb8d9782c98a4c889",
-    "bytes": 220979
+    "sha256": "3d6659cb02e114111ca0ed0fdc4e5456ea3f4d5baac8f369b1e3c1d16d1564ba",
+    "bytes": 210645
    }
   ],
   "main": "Interior/SteelShelfPots/SteelShelfPots.glb",
@@ -7873,7 +7873,7 @@
    0.12
   ],
   "max_texture": 1024,
-  "triangles": 12096,
+  "triangles": 8360,
   "box_cm": [
    [
     -70.0,
@@ -8185,13 +8185,13 @@
   "files": [
    {
     "path": "Interior/StockPots/StockPots.glb",
-    "sha256": "45314a3673bd8a3aa81045671d3f6469b103bde78adfad40cc6d5ca2cad8b150",
-    "bytes": 90068
+    "sha256": "fa27ac9f8835ede7ff1646d42b4ad21749e649b97a0a936f221d67dfc23c25ab",
+    "bytes": 81876
    },
    {
     "path": "Interior/StockPots/StockPots_color.jpg",
-    "sha256": "bd0c19b515c5d349f87206a32f07761939a86fca063609c7340ec6657f4ae294",
-    "bytes": 36873
+    "sha256": "b5c24040f9d4107bf497726f9154bf691b361414269de05bb727bf6e2c78131c",
+    "bytes": 34919
    },
    {
     "path": "Interior/StockPots/StockPots_normal.jpg",
@@ -8200,8 +8200,8 @@
    },
    {
     "path": "Interior/StockPots/StockPots_orm.jpg",
-    "sha256": "9f30efc8b54fe3b2a3aabe1eeac6190528b86719cccb33b63ed37a57bae1b5a8",
-    "bytes": 41012
+    "sha256": "13f0e72a0ca185ffac7b8106de80922355243814d68b839febcba6869ae9778d",
+    "bytes": 38001
    }
   ],
   "main": "Interior/StockPots/StockPots.glb",
@@ -8226,7 +8226,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 2360,
+  "triangles": 2136,
   "box_cm": [
    [
     -39.7,

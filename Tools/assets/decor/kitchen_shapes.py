@@ -765,7 +765,7 @@ def tumbler(s, x, y, z=0.0, high=10.0, r=3.6, fill=0.0, liquid="water", sides=16
     if fill:
         top = 1.2 + fill * (high - 1.4)
         clear = liquid == "water"  # drawn like the glass itself
-        s.lathe((x, y, z), [(0, 1.06), (at(1.2) - 0.26, 1.26), (at(top) - 0.26, top), (0, top - 0.02)], liquid, sides, node=node if clear else "")
+        s.lathe((x, y, z), [(at(top) - 0.2, top + 0.12), (at(top) - 0.5, top), (0, top - 0.02)] if clear else [(0, 1.06), (at(1.2) - 0.26, 1.26), (at(top) - 0.26, top), (0, top - 0.02)], liquid, sides, node=node if clear else "")  # of water one sees only its surface
 
 
 WINE = Look("#3a0510", 0.07, vary=0.02, dirt=0, smudge=0)
@@ -1207,8 +1207,9 @@ def bread_basket(tex):
     s = Shape(111)
     colour, height = wicker(9, 9)
     ring = lambda k, z: [(x, y, z) for x, y in oblong(-15 * k, 15 * k, -10.5 * k, 10.5 * k, 4.5 * k, 5)]
-    s.loft([ring(0.80, 0), ring(0.83, 0.8), ring(0.92, 4.5), ring(1.0, 8.4)], "wicker", follow=True, fine=1.2)
+    s.loft([ring(0.80, 0), ring(0.83, 0.8), ring(0.92, 4.5), ring(1.0, 8.4)], "wicker", caps=False, follow=True, fine=1.2)
     s.loft([ring(0.97, 8.4), ring(0.89, 4.5), ring(0.80, 1.2)], "wicker", caps=False, follow=True, fine=0.6)
+    s.loft([ring(0.80, 0), ring(0.80, 1.2)], "wicker", fine=0.3)
     for k, z, q in ((0.985, 8.5, 0.55), (0.815, 0.4, 0.5)):
         edge = ring(k, z)
         s.pipe(edge + edge[:1], q, "band", 6)
@@ -1231,7 +1232,7 @@ def bread_basket(tex):
     s.scan(tex["croissant"], (-3.0, 3.9, 3.6), 420, scale=0.70, yaw=-12, fine=1.6)
     s.lump((7.4, 2.4, 5.4), (4.3, 3.9, 2.9), "roll", 5, 0.08, 1.2, 2, fine=1.5)
     s.lump((5.6, -4.2, 5.2), (3.9, 3.6, 2.7), "roll", 6, 0.08, 1.2, 2, fine=1.5)
-    return s, {**s.looks, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), "roll": Look("#a8682c", 0.55, vary=0.3, speckle=("#7a4218", 3.0, 0.45), grit=0.6, grit_size=0.6, dirt=0.3), "wicker": Look("#a5835a", 0.75, picture=colour, picture_cm=26, relief=height, deep=0.3, dirt=0.5, vary=0.06), "band": Look("#80603c", 0.7, vary=0.15, dirt=0.4, grit=0.8)}, (512, 512)
+    return s, {**s.looks, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), "roll": Look("#a8682c", 0.55, vary=0.3, speckle=("#7a4218", 3.0, 0.45), grit=0.6, grit_size=0.6, dirt=0.3), "wicker": Look("#a5835a", 0.75, picture=colour, picture_cm=13, relief=height, deep=0.2, dirt=0.5, vary=0.06), "band": Look("#80603c", 0.7, vary=0.15, dirt=0.4, grit=0.8)}, (512, 512)
 
 
 def wine_bucket(tex):
@@ -1560,6 +1561,21 @@ def _print(image, x, y, high, count, colour, r, face="Inter-Black.otf"):
     image.paste(Image.new("RGB", line.size, colour), (round(x - line.width / 2), round(y - line.height / 2)), line)
 
 
+def _scrawl(d, cx, cy, wide, high, letters, ink, thick, r):
+    """A name in flowing handwriting that is only loops: it looks like a trade name and is none."""
+    points, x = [], 0.0
+    for n in range(letters):
+        tall = 1.9 if n == 0 else r.choice((1, 1, 1, 1.75, -0.8))
+        for q in range(12):
+            a = 2 * math.pi * q / 12
+            up = (1 - math.cos(a)) / 2
+            y = up * tall if tall > 0 else up * 0.95 - max(0.0, math.sin(a * 0.5 + 0.4)) * 0.9 * (q > 6)
+            points.append((x + q / 12 * 0.72 - 0.42 * math.sin(a) + 0.28 * y, y))
+        x += 0.72 * (1.5 if n == 0 else r.uniform(0.85, 1.15))
+    low, far = min(p[0] for p in points), max(p[0] for p in points)
+    d.line([(cx - wide / 2 + (p - low) / (far - low) * wide, cy + high * (0.5 - q)) for p, q in points], fill=ink, width=thick, joint="curve")
+
+
 def packs():
     """Sixteen fronts of boxes, bags and cartons in two rows: colours, a simple picture and print that nobody can read."""
     r, w, h, k = random.Random(31), 160, 240, 3
@@ -1615,11 +1631,12 @@ def packs():
                 x, y, a, c = cx + r.uniform(-50, 50), cy + r.uniform(-40, 44), r.uniform(0, 3), blend(ink, paper, r.uniform(0, 0.4))
                 d.ellipse((x - 8, y - 5, x + 8, y + 5), fill=c)
                 d.line((x - 6, y, x + 6, y + r.uniform(-2, 2)), fill=blend(c, "#1a100a", 0.5), width=1)
-        _print(i, w * k / 2, 34 * k, 20 * k, r.randint(5, 7), ink, r)
-        _print(i, w * k / 2, 57 * k, 7 * k, r.randint(11, 15), ink, r, "Inter-Medium.otf")
+        _scrawl(d, w / 2, 40, 104, 17, r.randint(5, 7), ink, 5, r)
+        d.line((w / 2 - 34, 62, w / 2 + 34, 62), fill=blend(ink, paper, 0.25), width=2)
         for j in range(3):
             _print(i, (24 + r.uniform(18, 26)) * k, (h - 21 + j * 6) * k, 3.2 * k, r.randint(16, 24), ink, r, "Inter-Regular.otf")
-        _print(i, (w - 24) * k, (h - 15) * k, 8 * k, 4, ink, r)
+        d.ellipse((w - 32, h - 24, w - 16, h - 8), fill=blend(ink, paper, 0.2))
+        d.ellipse((w - 28, h - 20, w - 20, h - 12), fill=paper)
         whole.paste(i.filter(ImageFilter.GaussianBlur(0.8)), (n % 8 * w * k, n // 8 * h * k))
     return keep("packs", whole)
 
@@ -1682,21 +1699,21 @@ def bowl(s, x, y, z=0.0, r=7.5, h=6.2, tint=(0.72, 0.71, 0.68), sides=24, materi
 def pot(s, x, y, z=0.0, r=11.0, h=12.5, lid=True, turn=0, material="pot", sides=28, knob="black", fine=1.0):
     """A pan with two ears and a lid."""
     first = marks(s)
-    s.lathe((x, y, z), [(0, 0), (r - 0.9, 0), (r - 0.1, 0.7), (r, 1.6), (r, h - 0.3), (r + 0.35, h), (r + 0.3, h + 0.25), (r - 0.25, h + 0.1), (r - 0.3, 1.6), (r - 1.2, 0.8), (0, 0.75)], material, sides, fine=fine)
+    s.lathe((x, y, z), [(0, 0), (r - 0.9, 0), (r - 0.1, 0.7), (r, 1.6), (r, h - 0.3), (r + 0.35, h), (r + 0.3, h + 0.25)] + ([] if lid else [(r - 0.25, h + 0.1), (r - 0.3, 1.6), (r - 1.2, 0.8), (0, 0.75)]), material, sides, fine=fine)
     for side in (-1, 1):
         ear = [(x + side * (r - 0.2), y - 3.4, z + h * 0.80), (x + side * (r + 2.4), y - 3.0, z + h * 0.84), (x + side * (r + 3.3), y, z + h * 0.85), (x + side * (r + 2.4), y + 3.0, z + h * 0.84), (x + side * (r - 0.2), y + 3.4, z + h * 0.80)]
         s.pipe(bent(ear, 3 if sides > 24 else 2), 0.48, material, 6 if sides > 24 else 5, fine=fine)
     if lid:
         s.lathe((x, y, z + h), [(r + 0.15, 0.2), (r + 0.4, 0.35), (r + 0.35, 0.6), (r * 0.86, 1.4), (r * 0.5, 2.3), (0, 2.7)], material, sides, fine=fine)
-        s.lathe((x, y, z + h + 2.6), [(0.8, 0), (0.7, 0.9), (1.9, 1.5), (2.1, 2.1), (1.6, 2.7), (0, 2.9)], knob, 14, fine=fine)
+        s.lathe((x, y, z + h + 2.6), [(0.8, 0), (0.7, 0.9), (1.9, 1.5), (2.1, 2.1), (1.6, 2.7), (0, 2.9)], knob, 14 if sides > 20 else 8, fine=fine)
     if turn:
         swing(s, first, turn, (x, y, z))
 
 
-def pan(s, x, y, z=0.0, r=13.0, h=4.8, turn=0, tip=0.0, sides=30, long=18.0, fine=1.0):
-    """A frying pan, black inside, its handle towards +x."""
+def pan(s, x, y, z=0.0, r=13.0, h=4.8, turn=0, tip=0.0, sides=30, long=18.0, fine=1.0, covered=False):
+    """A frying pan, black inside, its handle towards +x. A `covered` one has another in it that hides its floor."""
     first = marks(s)
-    s.lathe((x, y, z), [(0, 0.0), (r * 0.74, 0), (r * 0.80, 0.35), (r * 0.97, h * 0.8), (r, h), (r - 0.2, h + 0.15), (r - 0.42, h - 0.1), (r * 0.78, 0.7), (r * 0.72, 0.42), (0, 0.4)], "coat", sides, fine=fine)
+    s.lathe((x, y, z), [(r * 0.74, 0), (r, h), (r - 0.42, h - 0.1), (r * 0.80, 0.9)] if covered else [(0, 0.0), (r * 0.74, 0), (r * 0.80, 0.35), (r * 0.97, h * 0.8), (r, h), (r - 0.2, h + 0.15), (r - 0.42, h - 0.1), (r * 0.78, 0.7), (r * 0.72, 0.42), (0, 0.4)], "coat", sides, fine=fine)
     s.loft([[(x + u, y + a * wide, z + q + b * thick) for a, b in ((1, 0), (0.7, 0.7), (-0.7, 0.7), (-1, 0), (-0.7, -0.7), (0.7, -0.7))] for u, wide, thick, q in ((r - 1.0, 1.5, 0.35, h * 0.62), (r + 3.0, 1.2, 0.55, h * 0.9), (r + 7, 1.35, 0.8, h + 0.9), (r + long - 1.5, 1.6, 0.85, h + 1.9), (r + long, 1.2, 0.6, h + 2.0))], "black", fine=fine)
     if tip:
         swing(s, first, tip, (x, y, z), "Y")
@@ -1714,13 +1731,13 @@ def jar(s, x, y, z=0.0, r=4.4, h=13.0, what=(0.55, 0.36, 0.14), lid="beech", ful
         _band(s, x, y, z + h * 0.28, z + h * 0.62, r, label, spread=50, steps=6, fine=fine * 1.6)
 
 
-def tin(s, x, y, z=0.0, r=3.8, h=11.0, cell=0, sides=16, fine=1.2):
+def tin(s, x, y, z=0.0, r=3.8, h=11.0, cell=0, sides=16, fine=1.2, plain=False):
     """A can with a printed paper round it."""
-    s.lathe((x, y, z), [(r - 0.2, 0), (r, 0.3), (r - 0.12, 0.7), (r - 0.12, h - 0.7), (r, h - 0.4), (r - 0.2, h), (r - 0.5, h - 0.4), (0, h - 0.4)], "pot", sides, fine=0.6)
+    s.lathe((x, y, z), [(r, 0), (r, h), (r - 0.5, h - 0.4), (0, h - 0.4)] if plain else [(r - 0.2, 0), (r, 0.3), (r - 0.12, 0.7), (r - 0.12, h - 0.7), (r, h - 0.4), (r - 0.2, h), (r - 0.5, h - 0.4), (0, h - 0.4)], "pot", sides, fine=0.6)
     _band(s, x, y, z + 0.8, z + h - 0.8, r - 0.12, cell, spread=100, steps=9, fine=fine)
 
 
-def tub(s, x, y, z=0.0, r=4.6, h=5.0, tint=(0.70, 0.70, 0.68), lid=(0.10, 0.28, 0.45), sides=18):
+def tub(s, x, y, z=0.0, r=4.6, h=5.0, tint=(0.70, 0.70, 0.68), lid=(0.10, 0.28, 0.45), sides=14):
     s.lathe((x, y, z), [(0, 0.1), (r * 0.82, 0), (r * 0.86, 0.4), (r, h - 0.6)], "plastic", sides, tint=tint)
     s.lathe((x, y, z), [(r + 0.15, h - 0.8), (r + 0.2, h - 0.1), (r - 0.2, h), (0, h - 0.15)], "plastic", sides, tint=lid)
 
@@ -2712,8 +2729,8 @@ def glass_short(tex):
     tumbler(s, 0, 0, 0, 9.0, 4.2, 0.0, sides=16, slope=0.94)
     s.lathe((0, 0, 0), [(0, 1.1), (3.7, 1.3), (3.78, 3.9), (0, 3.92)], "whisky", 16)
     for x, y, z, a in ((-1.2, 0.6, 3.6, 24), (1.3, -0.8, 3.3, 70)):
-        s.box((x - 1.25, y - 1.25, z - 1.25), (x + 1.25, y + 1.25, z + 1.25), "ice", 0.35, 1, turn=("z", a, (x, y, z)), node="Glass")
-    return s, {"whisky": Look("#a3520d", 0.05, vary=0.03, dirt=0, smudge=0)}, (128, 128)
+        s.box((x - 1.25, y - 1.25, z - 1.25), (x + 1.25, y + 1.25, z + 1.25), "ice", 0.35, 1, turn=("z", a, (x, y, z)))
+    return s, {"whisky": Look("#8f4a10", 0.05, vary=0.03, dirt=0, smudge=0), "ice": Look("#c9b18a", 0.08, vary=0.18, grit=0.6, grit_size=0.7, dirt=0, smudge=0)}, (128, 128)
 
 
 def shaker_set(tex):
@@ -3206,21 +3223,31 @@ def pizza_box(tex):
     swing(s, first, -106, (0, 0, 0), "X")
     for o in s.parts[""][first[""]:]:
         o.data.transform(mathutils.Matrix.Translation(props_lib.place((0, -16.4, 4.2))))
-    for turn, x, y in ((18, -5.2, 4.0), (66, -3.6, -1.0)):
-        first = marks(s)
-        n = 6
-        outer = [(15.0 * math.cos(math.radians(-22 + 44 * k / n)), 15.0 * math.sin(math.radians(-22 + 44 * k / n))) for k in range(n + 1)]
-        s.loft([[(0.3, 0, h)] + [(u * k, v * k, h) for u, v in outer] for h, k in ((0, 0.90), (0.75, 0.90))], "crust2")
-        s.loft([[(0.6, 0, h)] + [(u * k, v * k, h) for u, v in outer] for h, k in ((0.74, 0.885), (1.0, 0.86))], "cheese", fine=1.3)
-        s.pipe([(u * 0.945, v * 0.945, 0.95) for u, v in outer], [0.7, 0.95, 1.0, 1.05, 0.98, 1.0, 0.7], "crust2", 8)
-        for u, v in ((9.6, 1.6), (6.4, -1.0), (10.6, -2.8)):
-            s.lathe((u, v, 0.95), [(1.45, 0), (1.35, 0.25), (1.0, 0.2), (0, 0.16)], "salami", 12)
-        for u, v, a in ((4.4, 0.6, 10), (8.0, 3.0, 80)):
-            s.cushion((u - 0.9, v - 0.5, 1.0), (u + 0.9, v + 0.5, 1.2), "leaf", 0.08, 0.12, 0.4, 1, turn=props_lib.around(("z", a, (u, v, 1))))
-        turned(s, first, x, y, 0.42, turn)
+    def crust(first, last, out, seed):  # the raised edge of a round of 15 cm between two directions
+        q = random.Random(seed)
+        rings, n = [], max(3, round((last - first) / 7))
+        for j in range(n + 1):
+            a, puff = math.radians(first + (last - first) * j / n), q.uniform(0.85, 1.12)
+            rings.append([((u + out) * math.cos(a), (u + out) * math.sin(a), 0.42 + v * (puff if v > 1 else 1)) for u, v in ((12.6, 0), (12.7, 0.7), (13.3, 1.15), (14.1, 1.85), (14.8, 1.6), (15.2, 0.75), (14.8, 0))])
+        s.loft(rings, "crust2", fine=1.2)
+    for first, last, out, seed in ((52, 95, 0.5, 1), (98, 142, 1.3, 2)):  # two of eight slices where they always lay
+        arc = [math.radians(first + (last - first) * j / 6) for j in range(7)]
+        ring = lambda q, z: [((0.4 + out) * math.cos(arc[3]), (0.4 + out) * math.sin(arc[3]), z)] + [((q + out) * math.cos(a), (q + out) * math.sin(a), z) for a in arc]
+        s.loft([ring(12.9, 0.42), ring(12.9, 1.0)], "crust2")
+        s.loft([ring(12.95, 1.0), ring(12.8, 1.28)], "cheese", fine=1.4)
+        crust(first, last, out, seed)
+        for q, a in ((10.6, 0.25), (10.4, 0.76), (6.6, 0.5)):
+            a = math.radians(first + (last - first) * a)
+            s.lathe(((q + out) * math.cos(a), (q + out) * math.sin(a), 1.24), [(1.75, 0), (1.65, 0.28), (1.25, 0.2), (0, 0.15)], "salami", 14, fine=1.3)
+        for q, a, turn in ((8.5, 0.62, 20), (11.6, 0.5, 100), (4.4, 0.4, 60)):
+            a = math.radians(first + (last - first) * a)
+            s.lump(((q + out) * math.cos(a), (q + out) * math.sin(a), 1.4), (1.25, 0.75, 0.22), "leaf", turn, 0.25, 0.6, 1, turn=turn)
+    first = marks(s)
+    crust(-20, 16, 0, 5)  # and the crust of an eaten one
+    turned(s, first, -17.5, 1.5, 0, 14)
     s.lathe((11.6, 11.6, 0.4), [(0, 0), (2.6, 0), (3.0, 2.2), (2.8, 2.2), (2.4, 0.6), (0, 0.6)], "plastic", 14, tint=(0.62, 0.62, 0.58))
     s.lathe((11.6, 11.6, 0.4), [(2.66, 1.5), (0, 1.52)], "dip", 14)
-    return s, {**things(), "card": Look("#a98a60", 0.9, vary=0.05, dirt=0.3, grit=0.3), "inner": Look("#ffffff", 0.88, picture=keep("grease", inside), dirt=0.25), "print": Look("#8f3324", 0.8, vary=0.05), "crust2": Look("#c48b45", 0.75, vary=0.2, speckle=("#6d3d17", 1.3, 0.38), grit=0.9, grit_size=0.4), "cheese": Look("#d9a63c", 0.3, vary=0.2, speckle=("#a33718", 1.5, 0.42), grit=0.9, grit_size=0.5, dirt=0.1), "salami": Look("#8f2a1c", 0.32, vary=0.2, speckle=("#c98a78", 0.35, 0.36)), "dip": Look("#d8ccaa", 0.25)}, (512, 512)
+    return s, {**things(), "card": Look("#a98a60", 0.9, vary=0.05, dirt=0.3, grit=0.3), "inner": Look("#ffffff", 0.88, picture=keep("grease", inside), dirt=0.25), "print": Look("#8f3324", 0.8, vary=0.05), "crust2": Look("#c48b45", 0.75, vary=0.2, speckle=("#6d3d17", 1.3, 0.38), grit=0.9, grit_size=0.4), "cheese": Look("#d3a03f", 0.32, vary=0.2, speckle=("#a5421c", 1.1, 0.40), grit=1.0, grit_size=0.6, dirt=0.1), "salami": Look("#8f2a1c", 0.32, vary=0.2, speckle=("#c98a78", 0.35, 0.36)), "dip": Look("#d8ccaa", 0.25)}, (512, 512)
 
 
 def takeaway_box(tex):
@@ -3389,12 +3416,13 @@ def _steel_top(s, x0, x1, deep, z=90.0, upstand=10.0, holes=()):
         s.box((x0, 0, z), (x1, 1.6, z + upstand), "sheet", 0.3, 1, grain="x", skip="-z")
 
 
-def _tray(s, x, y, z, w, d, h, lip=1.0, full=None, turn=0):
-    """A deep tray of steel as every restaurant kitchen has them, `full` is the material of what is in it."""
+def _tray(s, x, y, z, w, d, h, lip=1.0, full=None, turn=0, covered=False):
+    """A deep tray of steel as every restaurant kitchen has them, `full` is the material of what is in it, a `covered` one shows only its edge."""
     first = marks(s)
     ring = lambda i, q, r: [(x + u, y + v, q) for u, v in oblong(-w / 2 + i, w / 2 - i, -d / 2 + i, d / 2 - i, r, 2)]
-    s.loft([ring(1.6, z, 2.5), ring(1.2, z + 0.6, 2.8), ring(0.9, z + h - 0.3, 2.8), ring(-lip + 0.9, z + h, 3.2), ring(-lip + 0.9, z + h + 0.25, 3.2), ring(1.15, z + h + 0.1, 2.7), ring(1.5, z + (h * 0.62 if full else 0.9), 2.6)], "gn", caps=False)
-    s.loft([ring(1.45, z + (h * 0.62 if full else 0.9), 2.6), ring(w * 0.3, z + (h * 0.62 if full else 0.9) + (0.9 if full else 0), 2.0)], full or "gn")
+    s.loft([ring(1.2, z, 2.6), ring(-lip + 0.9, z + h, 3.2), ring(-lip + 0.9, z + h + 0.25, 3.2), ring(1.15, z + h + 0.1, 2.7)] if covered else [ring(1.6, z, 2.5), ring(1.2, z + 0.6, 2.8), ring(0.9, z + h - 0.3, 2.8), ring(-lip + 0.9, z + h, 3.2), ring(-lip + 0.9, z + h + 0.25, 3.2), ring(1.15, z + h + 0.1, 2.7), ring(1.5, z + (h * 0.62 if full else 0.9), 2.6)], "gn", caps=False)
+    if not covered:
+        s.loft([ring(1.45, z + (h * 0.62 if full else 0.9), 2.6), ring(w * 0.3, z + (h * 0.62 if full else 0.9) + (0.9 if full else 0), 2.0)], full or "gn")
     if turn:
         swing(s, first, turn, (x, y, z))
 
@@ -3551,35 +3579,34 @@ def steel_shelf_pots(tex):
             s.lathe((x, y, 0), [(0, 0), (2.0, 0), (2.0, 1.4), (1.2, 3.2)], "dark", 10)
     for z in (22, 67, 112, 157):
         s.box((-70, 1, z), (70, 49, z + 3), "sheet", 0.35, 1, grain="x")
-    pot(s, -48, 26, 25, 17.5, 26, True, 20, sides=20, knob="pot")
-    pot(s, -8, 25, 25, 16, 21, True, -15, sides=20, knob="pot")
-    pot(s, 27, 26, 25, 13, 16, True, 40, sides=18, knob="pot")
-    pot(s, 54, 24, 25, 10, 12, False, 10, sides=16)
+    pot(s, -48, 26, 25, 17.5, 26, True, 20, sides=17, knob="pot")
+    pot(s, -8, 25, 25, 16, 21, True, -15, sides=17, knob="pot")
+    pot(s, 27, 26, 25, 13, 16, True, 40, sides=15, knob="pot")
+    pot(s, 54, 24, 25, 10, 12, False, 10, sides=14)
     for k in range(4):
-        _tray(s, -40 + 0.5 * (k % 2), 25, 70 + k * 3.2, 53, 32.5, 9.5 if k == 3 else 3.0)
+        _tray(s, -40 + 0.5 * (k % 2), 25, 70 + k * 3.2, 53, 32.5, 9.5 if k == 3 else 3.0, covered=k < 3)
     for k in range(3):
-        _tray(s, 6.0, 25 + 0.4 * (k % 3), 70 + k * 3.2, 32.5, 26.5, 14 if k == 2 else 3.0, turn=90)
+        _tray(s, 6.0, 25 + 0.4 * (k % 3), 70 + k * 3.2, 32.5, 26.5, 14 if k == 2 else 3.0, turn=90, covered=k < 2)
     for k, m in enumerate(("board_green", "board_red", "board_white", "board_white")):
         s.box((30 + k * 2.6, 4, 70), (31.8 + k * 2.6, 44, 98 - (k == 3) * 4), m, 0.3, 1, turn=("y", 5, (30 + k * 2.6, 24, 70)))
     _colander(s, 55, 24, 70)
     for k in range(4):  # bowls inside each other
         q = 20 - k * 2.4
-        s.lathe((-46, 25, 115 + k * 1.6), [(0, 0.2), (q * 0.35, 0), (q * 0.7, q * 0.16), (q * 0.94, q * 0.42), (q, q * 0.62), (q + 0.6, q * 0.63), (q - 0.3, q * 0.60)] + ([(q * 0.9, q * 0.42), (q * 0.6, q * 0.14), (0, 0.8)] if k == 3 else []), "bowl", 22)
+        s.lathe((-46, 25, 115 + k * 1.6), ([(0, 0.2), (q * 0.35, 0), (q * 0.7, q * 0.16)] if k == 0 else []) + [(q * 0.94, q * 0.42), (q, q * 0.62), (q + 0.6, q * 0.63), (q - 0.3, q * 0.60), (q * 0.9, q * 0.42)] + ([(q * 0.6, q * 0.14), (0, 0.8)] if k == 3 else [(q * 0.74, q * 0.24)]), "bowl", 17)
     pan_at = marks(s)
     for k in range(4):
         first = marks(s)
-        pan(s, 0, 0, 0, 14 - k * 0.9, 4.4, sides=16, long=19)
+        pan(s, 0, 0, 0, 14 - k * 0.9, 4.4, sides=14, long=19, covered=k < 3)
         turned(s, first, 2 + k * 0.6, 22, 115 + k * 2.2, -62 + 5 * k)
-    pile(s, 37, 24, 115, 11, 13.6, seed=9, sides=20)
-    pile(s, 37, 24, 115 + 11 * 1.05 + 1.3, 5, 11, seed=10, sides=18)
+    pile(s, 37, 24, 115, 12, 13.6, seed=9, sides=18)
     for k in range(3):
-        jar(s, 57 + (k % 2) * 1.5, 11 + k * 13, 115, 5.2, 19 - k, ((0.55, 0.42, 0.20), (0.32, 0.10, 0.04), (0.60, 0.57, 0.50))[k], "pot", 0.8, 14, label=(3, 9, 6)[k])
+        jar(s, 57 + (k % 2) * 1.5, 11 + k * 13, 115, 5.2, 19 - k, ((0.55, 0.42, 0.20), (0.32, 0.10, 0.04), (0.60, 0.57, 0.50))[k], "pot", 0.8, 12, label=(3, 9, 6)[k])
     for x, w, h, cell in ((-52, 30, 24, 8), (-19, 28, 20, 12)):
         s.box((x - w / 2, 8, 160), (x + w / 2, 42, 160 + h), "card", 0.3, 1)
         s.box((x - 2.6, 7.95, 160 + h - 0.02), (x + 2.6, 42.05, 160 + h + 0.08), "tape", 0, skip="-z")
-    pot(s, 19, 25, 160, 14, 17, False, 70, sides=18)
+    pot(s, 19, 25, 160, 14, 17, False, 70, sides=16)
     for k in range(6):
-        tin(s, 44 + (k % 3) * 9.4, 14 + (k // 3) * 11 + (k % 2), 160, 4.6, 11.5, (3, 3, 11)[k % 3], 12)
+        tin(s, 44 + (k % 3) * 9.4, 14 + (k // 3) * 11 + (k % 2), 160, 4.6, 11.5, (3, 3, 11)[k % 3], 12, plain=True)
     return s, {**pro_looks(tex), "holes": Look("#b9bbbd", 0.24, 1.0, speckle=("#1a1b1c", 0.7, 0.36), dirt=0.2), "card": Look("#a8865a", 0.9, vary=0.06, dirt=0.3, grit=0.2), "tape": Look("#c2a877", 0.3)}, (1024, 1024)
 
 
