@@ -250,7 +250,7 @@ class Models:
             path = entry and self.shelf.path(entry, entry["main"])
             if not path or not path.is_file() or path.stat().st_size < 300:  # a file that Git LFS has not brought yet is that small
                 self.files[asset] = None
-                print(f"{asset} is not there, its generated shape stands in", file=sys.stderr)
+                print(f"{asset} is not there, nothing or its generated shape stands in", file=sys.stderr)
             else:
                 model = glb.Model(path)
                 self.files[asset] = (entry, model, glb.split(model, entry.get("parts"), entry.get("place")))
@@ -266,26 +266,45 @@ class Models:
         paint = prop["paint"] if "Paint" in names else -1
         key = (prop["asset"], prop["part"], paint, prop["one_paint"], prop["kind"] == self.shelf.car_lights)
         if key not in self.made:
-            points, normals, uvs, faces, slots, materials, first = [], [], [], [], [], [], 0
-            for index, (at, way, uv, corners) in pieces[prop["part"]].by_material.items():
-                name = glb.material_name(model, index)
-                at, way = np.array(at).reshape(-1, 3), np.array(way).reshape(-1, 3)
-                points.append(np.stack([at[:, 0], -at[:, 2], at[:, 1]], 1))  # glTF has y up and is right-handed, as Blender is
-                normals.append(np.stack([way[:, 0], -way[:, 2], way[:, 1]], 1))
-                uvs.append(np.array(uv).reshape(-1, 2) * (1.0, -1.0) + (0.0, 1.0))
-                faces.append(np.array(corners, np.int32).reshape(-1, 3) + first)
-                slots.append(np.full(len(faces[-1]), len(materials)))
-                first += len(at)
+            def material_of(name):
                 if name == "Paint":
-                    materials.append(self.shelf.paint(self.level["paints"][paint]))
-                elif name == "Glass" and not prop["one_paint"]:
-                    materials.append(self.shelf.paint(self.level["finishes"][self.shelf.glass_finish]))
-                elif key[-1]:
-                    materials.append(self.shelf.paint(self.level["finishes"][self.shelf.glow_finish]))
-                else:
-                    materials.append(self.shelf.model_material(entry, name, glb.looks(model)[name]))
-            self.made[key] = mesh_of(prop["asset"] + prop["part"], np.concatenate(points), np.concatenate(normals), np.concatenate(uvs),
-                                     np.concatenate(faces), np.concatenate(slots), materials)
+                    return self.shelf.paint(self.level["paints"][paint])
+                if name == "Glass" and not prop["one_paint"]:
+                    return self.shelf.paint(self.level["finishes"][self.shelf.glass_finish])
+                if key[-1]:
+                    return self.shelf.paint(self.level["finishes"][self.shelf.glow_finish])
+                return self.shelf.model_material(entry, name, glb.looks(model)[name])
+            self.made[key] = self.join(prop["asset"] + prop["part"], model, pieces[prop["part"]], material_of)
+        return self.made[key]
+
+    @staticmethod
+    def join(title, model, piece, material_of):
+        """One mesh of a part of a model, with a material for each of its slots."""
+        points, normals, uvs, faces, slots, materials, first = [], [], [], [], [], [], 0
+        for index, (at, way, uv, corners) in piece.by_material.items():
+            at, way = np.array(at).reshape(-1, 3), np.array(way).reshape(-1, 3)
+            points.append(np.stack([at[:, 0], -at[:, 2], at[:, 1]], 1))  # glTF has y up and is right-handed, as Blender is
+            normals.append(np.stack([way[:, 0], -way[:, 2], way[:, 1]], 1))
+            uvs.append(np.array(uv).reshape(-1, 2) * (1.0, -1.0) + (0.0, 1.0))
+            faces.append(np.array(corners, np.int32).reshape(-1, 3) + first)
+            slots.append(np.full(len(faces[-1]), len(materials)))
+            first += len(at)
+            materials.append(material_of(glb.material_name(model, index)))
+        return mesh_of(title, np.concatenate(points), np.concatenate(normals), np.concatenate(uvs), np.concatenate(faces), np.concatenate(slots), materials)
+
+    def placed(self, name):
+        """The mesh behind a name such as "Street/CityBus" or "Street/CityBus:Windows", None when its file is missing."""
+        key = ("placed", name)
+        if key not in self.made:
+            asset, _, part = name.partition(":")
+            found = self.pieces(asset)
+            self.made[key] = None
+            if found and part in found[2]:
+                entry, model, pieces = found
+                own = {"Paint": self.shelf.own_paint, "Room": self.shelf.room,
+                       "Glass": lambda: self.shelf.paint(self.level["finishes"][self.shelf.glass_finish])}
+                self.made[key] = self.join(name, model, pieces[part],
+                                           lambda slot: own[slot]() if slot in own else self.shelf.model_material(entry, slot, glb.looks(model)[slot]))
         return self.made[key]
 
     def generated(self, prop):
@@ -313,8 +332,17 @@ def matrix_in_blender(turn, move):
     return Matrix(matrix.tolist())
 
 
-def draw_props(level, shelf):
-    models = Models(level, shelf)
+def draw_outdoor(level, models):
+    """CityLayout::Outdoor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
+    for name, *numbers in level.get("outdoor", ()):
+        mesh = models.placed(name)
+        if mesh:
+            numbers = np.array(numbers)
+            thing = show(name, mesh, matrix_in_blender(numbers[3:12].reshape(3, 3).T * numbers[12:15], numbers[:3]))
+            thing.color = numbers[15:19]
+
+
+def draw_props(level, shelf, models):
     for prop in level["props"]:
         frame = np.array(prop["frame"])
         turn, move = frame[3:].reshape(3, 3).T * np.array(prop["scale"]), frame[:3]
@@ -464,7 +492,9 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     shelf = looks.Shelf(ROOT, level)
     draw_blocks(level, shelf)
-    draw_props(level, shelf)
+    models = Models(level, shelf)
+    draw_props(level, shelf, models)
+    draw_outdoor(level, models)
     draw_lamps(level)
     draw_fires(level, shelf)
     draw_moon()

@@ -244,6 +244,28 @@ void WriteModel(Writer& w, const ShapeMesh& mesh)
 	w.Close('}');
 }
 
+/** What stands in the streets and on the houses by the name of its model: name, frame, scale, tint, chance. */
+void WriteOutdoor(Writer& w, const CityLayout& city, const Spot& spot, double reach)
+{
+	w.Key("outdoor");
+	w.Open('[');
+	for (const Placed& place : city.Outdoor)
+	{
+		if (Length(place.At.Origin - spot.Eye) > reach + 1000.0)
+		{
+			continue;
+		}
+		w.Open('[');
+		w.Text(place.Model);
+		w.Axes(place.At);
+		w.Way(place.Scale);
+		w.Way(place.Tint);
+		w.Number(place.Seed);
+		w.Close(']');
+	}
+	w.Close(']');
+}
+
 void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 {
 	Writer w;
@@ -343,6 +365,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		w.Close('}');
 	}
 	w.Close(']');
+
+	WriteOutdoor(w, city, spot, reach);
 
 	w.Key("models");
 	w.Open('{');

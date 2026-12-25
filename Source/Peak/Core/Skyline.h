@@ -252,17 +252,17 @@ inline std::vector<ParkedCar> FindCars(const CityLayout& city)
 	std::vector<ParkedCar> cars;
 	for (const Block& b : city.Blocks)
 	{
-		if (b.Material == Surface::Glass && std::fabs(b.Half.x - 107.5) < 0.1 && std::fabs(b.Half.y - 78.0) < 0.1 && std::fabs(b.Half.z - 25.5) < 0.1)
+		if (b.Material == Surface::Glass && std::fabs(b.Half.x - 108.5) < 0.1 && std::fabs(b.Half.y - 78.0) < 0.1 && std::fabs(b.Half.z - 25.0) < 0.1)
 		{
 			ParkedCar car;
 			car.At = b.Box;
-			car.At.Origin = b.Box.ToWorld({12.5, 0, -112.5});
+			car.At.Origin = b.Box.ToWorld({16.5, 0, -113});
 			cars.push_back(car);
 		}
 	}
 	for (ParkedCar& car : cars)
 	{
-		const Vec3 lamp = car.At.ToWorld({226.5, -65, 62.5});
+		const Vec3 lamp = car.At.ToWorld({222.5, -68, 65});
 		for (const Block& b : city.Blocks)
 		{
 			car.LightsOn = car.LightsOn || (b.Material == Surface::WarmLight && Length(b.Box.Origin - lamp) < 5.0);
