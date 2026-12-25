@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstring>
 #include <iterator>
 
 namespace PeakCore
@@ -191,31 +192,24 @@ inline void TornColumns(const DeckTile& bay, const Column& column)
 }
 
 /** The floor of a bay from below, where the storey under it is gone: coffers, the ends of burst columns, pipes, ducts and cables that
- *  still hang there. `bay` as for a roof: its middle on top of the floor, and the sides on which that floor ends. */
-inline void TornBelow(const DeckTile& bay, PlacedList& out)
+ *  still hang there. `bay` as for a roof: its middle on top of the floor, and the sides on which that floor ends. Where people
+ *  pass close below, `low` keeps the ribs shallow. */
+inline void TornBelow(const DeckTile& bay, PlacedList& out, bool low = false)
 {
 	using namespace TornParts;
-	constexpr double Ribs = -61.0; // how deep the coffers are
+	const double ribs = low ? -31.0 : -61.0; // how deep the coffers are
 	const unsigned seed = SeedOf(bay.Seed, 2u);
 	const double quarter = std::floor(Luck(seed, 1u) * 4.0) * 1.5707963;
-	Put(out, Luck(seed, 2u) < 0.5 ? "Street/CedarFloorBelowBroken" : "Street/CedarFloorBelow", On(bay.At, {0, 0, 0}, quarter), seed, 3u);
-	TornColumns(bay, [&](const Vec3& at, unsigned n) { TornColumnEnd(On(bay.At, at + Vec3{0, 0, Ribs}), true, seed + n, out); });
+	const char* floor = Luck(seed, 2u) < 0.5 && !low ? "Street/CedarFloorBelowBroken" : "Street/CedarFloorBelow";
+	Put(out, floor, On(bay.At, {0, 0, low ? -19.6 : 0.0}, quarter), seed, 3u, {1, 1, low ? 0.2 : 1.0});
+	TornColumns(bay, [&](const Vec3& at, unsigned n) { TornColumnEnd(On(bay.At, at + Vec3{0, 0, ribs}), true, seed + n, out); });
 	static constexpr const char* Hanging[] = {"Street/TornDuct", "Street/TornTray", "Street/TornPipe", "Street/TornCables", "Street/TornCeiling", "Street/TornBars", "Street/TornPipe", "Street/TornCables"};
 	for (unsigned k = 0; k < 4u; ++k)
 	{
-		const Vec3 at{(k % 2u ? 1.0 : -1.0) * (60.0 + 240.0 * Luck(seed, 20u + k)), (k / 2u ? 1.0 : -1.0) * (60.0 + 240.0 * Luck(seed, 30u + k)), Ribs + 25.0};
+		const Vec3 at{(k % 2u ? 1.0 : -1.0) * (60.0 + 240.0 * Luck(seed, 20u + k)), (k / 2u ? 1.0 : -1.0) * (60.0 + 240.0 * Luck(seed, 30u + k)), ribs + 25.0};
 		const Frame place = On(bay.At, at, Luck(seed, 40u + k) * 6.283);
 		const int kind = static_cast<int>(Luck(seed, 50u + k) * 7.999);
 		Put(out, Hanging[kind], kind == 4 ? place : Plumb(place), seed, 60u + k * 3u);
-	}
-	for (int n = 0; n < 4; ++n)
-	{
-		if (bay.Edge[static_cast<std::size_t>(n)])
-		{
-			const Frame edge = On(On(bay.At, {0, 0, 0}, (n - 1) * 1.5707963), {0, 400.0, -22.0});
-			double open = 5.0;
-			Hang(FromFloor, Plumb(edge), 800.0, seed + 100u + static_cast<unsigned>(n), open, out);
-		}
 	}
 }
 
@@ -250,5 +244,23 @@ inline void TornWalk(const Frame& at, double length, double half, unsigned seed,
 inline void TornFoot(const Frame& at, double half, unsigned seed, PlacedList& out)
 {
 	TornParts::Put(out, "Street/TornWalkFoot", TornParts::On(at, {0, 0, 0}), seed, 80u, {1, half / 170.0, 1});
+}
+
+/** How far down each hanging piece reaches from where it hangs, cm. 0 for everything else. */
+inline double HangsDown(const char* model)
+{
+	struct Reach { const char* Model; double Far; };
+	static constexpr Reach Pieces[] = {
+		{"Street/TornSlabHang110", 182}, {"Street/TornSlabHang180", 182}, {"Street/TornSlabHang280", 209}, {"Street/TornBars", 132}, {"Street/TornCables", 202},
+		{"Street/TornInsulation", 163}, {"Street/TornDuct", 158}, {"Street/TornTray", 160}, {"Street/TornPipe", 135}, {"Street/TornFrame", 220}, {"Street/TornCurtain", 186},
+		{"Street/TornBlind", 201}, {"Street/TornCeiling", 147}, {"Street/TornMonitor", 122}, {"Street/TornRadiator", 134}, {"Street/CedarFrameHung", 348}, {"Street/TornEdge400B", 92}, {"Street/TornEdge200B", 104}};
+	for (const Reach& piece : Pieces)
+	{
+		if (std::strcmp(piece.Model, model) == 0)
+		{
+			return piece.Far;
+		}
+	}
+	return 0.0;
 }
 }
