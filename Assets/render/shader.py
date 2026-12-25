@@ -176,6 +176,8 @@ def stand_in():
         create_material_expression=lambda material, kind, x, y: kind(), connect_material_expressions=connect,
         connect_material_property=lambda node, output, name: outputs.__setitem__(name, (node, output)) or True,
         get_material_expression_input_names=lambda node: list(PINS.get(node.kind, ())))
+    unreal.PeakBake = types.SimpleNamespace(
+        connect_coat=lambda node, output, rough: outputs.__setitem__("MP_CUSTOM_DATA1" if rough else "MP_CUSTOM_DATA0", (node, output)) or True)
     return unreal, outputs
 
 
@@ -183,7 +185,7 @@ class Loaded:
     """A module of Content/Python together with the importer whose Graph it draws with. `folder` may hold another version of both."""
 
     def __init__(self, name, folder=None):
-        names = ("unreal", "peak_assets", name)
+        names = dict.fromkeys(("unreal", "peak_assets", "peak_shine", name))  # peak_assets asks peak_shine to connect the outputs
         kept = {each: sys.modules.pop(each, None) for each in names}
         unreal, self.outputs = stand_in()
         sys.modules["unreal"] = unreal
@@ -192,6 +194,7 @@ class Loaded:
         sys.path[:0] = paths
         try:
             self.assets, self.module = importlib.import_module("peak_assets"), importlib.import_module(name)
+            self.shine = importlib.import_module("peak_shine")
         finally:
             sys.path[:] = before
             for each, value in kept.items():
@@ -203,7 +206,13 @@ class Loaded:
     def graph(self, function):
         """{output: (node, name)}"""
         self.outputs.clear()
-        getattr(self.module, function)(self.assets.Graph(Node()))
+        kept, sys.modules["peak_shine"] = sys.modules.get("peak_shine"), self.shine
+        try:
+            getattr(self.module, function)(self.assets.Graph(Node()))
+        finally:
+            del sys.modules["peak_shine"]
+            if kept is not None:
+                sys.modules["peak_shine"] = kept
         return dict(self.outputs)
 
 
