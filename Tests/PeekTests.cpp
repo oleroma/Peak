@@ -200,6 +200,117 @@ void PlaysRoundACorner()
 	EXPECT_NEAR(open.Lean, 10.0, 1e-6);
 }
 
+/** Behind something low the same button brings the gun over it: head hidden, barrel clear, picture still, and all of it goes back. */
+void PlaysOverLowCover()
+{
+	CornerTuning::Start.Set(0);
+	double gunFast = 0.0, headFast = 0.0, turnFast = 0.0, moved = 0.0, deepest = 0.0, ready = 0.0, back = 0.0, highest = -1e9, lowest = 1e9;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double hz : {30.0, 144.0})
+	{
+		for (const double top : {108.0, 115.0, 130.0, 145.0, 165.0}) for (const double ahead : {36.0, 45.0, 60.0}) for (const double crouch : {0.0, 1.0}) for (const double view : {-25.0, 0.0, 10.0})
+		{
+			Carrier c;
+			c.Plays = true;
+			c.Around = Counter(top, ahead);
+			c.Id = id;
+			c.OwnCrouch = crouch;
+			c.View = view;
+			const double dt = 1.0 / hz;
+			const auto eye = [&] { return LeanPose{c.Lean, c.Posture()}.Eye(); };
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			const double before = c.Inside(); // a long gun has no room at the closest walls, with or without this
+			Vec3 bore;
+			const auto play = [&](double seconds, double roll, bool button, bool aiming, double yaw, double pitch, bool still)
+			{
+				for (double t = 0.0; t < seconds; t += dt)
+				{
+					const Vec3 grip = c.Grip, from = eye();
+					c.Roll = MoveTowards(c.Roll, roll, 120.0 * dt);
+					c.Button = button;
+					c.Aiming = aiming;
+					if (c.Shot.Steers()) { c.Shot.Turn(yaw * dt, pitch * dt); }
+					c.Step(dt);
+					const Vec3 now = Normalized(c.Muzzle - c.Grip);
+					const double head = Length(eye() - from);
+					if (Length(bore) > 0.0)
+					{
+						gunFast = std::max(gunFast, (Length(c.Grip - grip) - head) / dt);
+						headFast = std::max(headFast, head / dt);
+						turnFast = std::max(turnFast, std::asin(Clamp(Length(Cross(bore, now)), 0.0, 1.0)) * RadToDeg / dt);
+					}
+					bore = now;
+					moved = still ? std::max(moved, head) : moved;
+					deepest = std::max(deepest, c.Inside() - before);
+				}
+			};
+			double t = 0.0;
+			for (; t < 2.0 && !(c.Shot.Top().Settled() && c.Handling.Level() > .95 && top - eye().z > CoverTuning::HideCm - 1.0); t += dt) { play(dt * .5, 0, true, false, 0, 0, false); }
+			ready = std::max(ready, t);
+			EXPECT(c.Shot.OverTop() && c.Shot.Top().Settled());
+			play(.6, 0, true, false, 0, 0, false);
+			const double under = top - eye().z;
+			EXPECT(under > CoverTuning::HideCm - .3 && under < CoverTuning::FarthestUnder + .3);
+			EXPECT(!c.Hands.LeftHanded());
+			// All round, wherever the picture looks: the barrel stays clear of the top, and the head does not notice.
+			play(1.0, 25, true, false, 200, 150, true);
+			EXPECT_NEAR(c.Shot.YawDeg(), CornerTuning::MostIn, 1e-6);
+			play(1.2, 0, true, false, -200, -150, true);
+			EXPECT(c.Shot.OverTop());
+			play(1.0, 0, true, false, 60, 10, true);
+			const double lift = c.Grip.z - eye().z;
+			highest = std::max(highest, lift);
+			lowest = std::min(lowest, lift);
+			// Aim gives the view back, and a button still held takes the gun up again.
+			play(.9, 0, true, true, 0, 0, false); // it is raised first
+			EXPECT(!c.Shot.Steers() && std::fabs(c.Shot.YawDeg()) + std::fabs(c.Shot.PitchDeg()) < .1);
+			play(1.2, 0, true, false, 0, 0, false);
+			EXPECT(c.Shot.Top().Settled());
+			double down = 0.0;
+			for (; down < 2.0 && (c.Shot.Top().Near() || std::fabs(c.Shot.Top().DuckBy()) > .01); down += dt) { play(dt * .5, 0, false, false, 0, 0, false); }
+			back = std::max(back, down);
+			play(.5, 0, false, false, 0, 0, false);
+			EXPECT(!c.Shot.Top().Near() && std::fabs(c.Posture().Crouch - crouch) < .01);
+		}
+	}
+	std::printf("  over low cover: ready to fire within %.2f s, picture moves %.3f cm a frame while the hand turns, head %.0f cm/s, gun %.0f cm/s, turning %.0f deg/s, %.1f cm into it, gun %.0f to %.0f cm over the eye, back within %.2f s\n",
+		ready, moved, headFast, gunFast, turnFast, deepest, lowest, highest, back);
+	EXPECT(ready < .9 && back < .9 && moved < .03);
+	EXPECT(headFast < 200.0 && gunFast < 500.0 && turnFast < 950.0);
+	EXPECT(deepest < 4.5); // the muzzle brushes the top when somebody who looks steeply down gets up to aim
+	EXPECT(highest < 32.0); // from there on the forearms would have to grow
+
+	// What hides nobody is no cover, and neither is a wall without an end. Nothing happens there.
+	for (const World& around : {Counter(80, 45), Counter(300, 45), Counter(120, 120), World{}, World{{{{45, -300, 0}, {65, 300, 120}}, {{45, -300, 135}, {65, 300, 300}}}}})
+	{
+		Carrier c;
+		c.Plays = c.Button = true;
+		c.Around = around;
+		for (int i = 0; i < 200; ++i) { c.Step(1.0 / 60); }
+		EXPECT(!c.Shot.Steers() && c.Posture().Crouch == 0.0);
+	}
+	// At the end of low cover roll decides: level goes over it, leaning goes round it.
+	for (const double roll : {0.0, 12.0})
+	{
+		Carrier c;
+		c.Plays = true;
+		c.Around = World{{{{45, -300, 0}, {65, 20, 135}}}};
+		c.OwnCrouch = 1.0;
+		c.Roll = roll;
+		for (int i = 0; i < 120; ++i) { c.Step(1.0 / 60); }
+		c.Button = true;
+		for (int i = 0; i < 90; ++i) { c.Step(1.0 / 60); }
+		EXPECT(c.Shot.Steers() && c.Shot.OverTop() == (roll == 0.0));
+		EXPECT(roll == 0.0 || c.Peek.Settled());
+	}
+	CoverTuning::Over.Set(false);
+	Carrier c;
+	c.Plays = c.Button = true;
+	c.Around = Counter(130, 45);
+	for (int i = 0; i < 100; ++i) { c.Step(1.0 / 60); }
+	EXPECT(!c.Shot.Steers());
+	CoverTuning::Over.Set(true);
+}
+
 /** Walking and running into walls, square and at a slant: the gun is up in time, and no faster than arms are. */
 void SeesTheWallComing()
 {
@@ -902,6 +1013,7 @@ int main()
 	HandsCarryTheGun();
 	HandsChangeAtTheEdge();
 	PlaysRoundACorner();
+	PlaysOverLowCover();
 	SeesTheWallComing();
 	TurningKeepsTheGunLevel();
 	GunGoesFirst();

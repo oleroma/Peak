@@ -190,6 +190,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	Wish.bSprint = (!Enemy.IsValid() && !bPosted && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || bRunning;
 	Wish.bTrigger = bTrigger;
 	Wish.bGunUp = !bRunning && (bVisible || Mood == PeakCore::CrewMood::Suspicious || PeekSide != 0.0 || (Enemy.IsValid() && Errand != EErrand::Flank)); // whoever may meet somebody at any step
+	Wish.HandSide = Hands.Update(PeekSide < 0.0 ? -1 : PeekSide > 0.0 ? 1 : 0, bVisible, DeltaSeconds);
 	Me->Intent = Wish;
 }
 
@@ -2240,6 +2241,10 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	{
 		EndPeek(FMath::FRandRange(0.8, 2.0)); // where he came out so often, a gun waits for him by now
 		return;
+	}
+	if (!Me.HandsReadyFor(PeekSide < 0.0 ? -1 : 1) && Now - HiddenSince < 1.5)
+	{
+		return; // the gun goes to the shoulder on that side first, out of sight
 	}
 	const double Needed = LeanNeeded(Me, PeekSide, FVector::ZeroVector);
 	PeekLean = FMath::Min((Needed > 0.0 ? Needed : PeakBotDetail::PeekDeg) + 4.0, PeakCore::LeanPose::FullLeanDeg.Now());

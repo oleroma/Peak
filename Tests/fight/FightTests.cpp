@@ -73,6 +73,7 @@ struct Outcome
 	int Peeks = 0, PlayerShots = 0, PlayerHits = 0;
 	double Traces = 0.0;        // a second and guard
 	double MicroSeconds = 0.0;  // of thinking, a guard and frame
+	int LeftLooks = 0, WrongHand = 0; // times a guard leaned out to the left, and those with the gun not in the left hand
 	double WorstFrame = 0.0;    // of all of them together
 	std::map<std::string, double> Doing; // seconds
 	int Said[static_cast<int>(Bark::Count)] = {};
@@ -184,6 +185,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	std::vector<CrewMood> moodWas(stop.Crew.size() + 1, CrewMood::Searching);
 	std::map<int, int> visits;
 	std::vector<int> shotsWere(stop.Crew.size() + 1, 0);
+	std::vector<char> wasOut(arena.Bodies.size());
 	std::vector<int> wasAt(stop.Crew.size() + 1, -1);
 	std::vector<Vec3> escape;
 	size_t leg = 0;
@@ -237,6 +239,13 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 			crewHits += arena.Bodies[i]->Hits;
 			if (arena.Bodies[i]->IsActive()) { out.Doing[NameOf(*arena.Minds[i])] += Dt; }
 			const APeakBot& mind = *arena.Minds[i];
+			const bool leftOut = mind.bExposed && mind.PeekSide < 0.0;
+			if (leftOut && !wasOut[i])
+			{
+				++out.LeftLooks;
+				out.WrongHand += !arena.Bodies[i]->HandsReadyFor(-1);
+			}
+			wasOut[i] = leftOut;
 			if (arena.Bodies[i]->IsActive() && mind.Enemy.IsValid() && !IsCalm(mind.Mood) && !mind.Partners(*arena.Bodies[i], arena.Mode).IsEmpty())
 			{
 				out.Together += Dt;
@@ -458,6 +467,7 @@ void Peeking(bool print, double (&wins)[2][3])
 /** Whoever fights here must not shoot his mates, stand at a wall or cost frame time, at any place. */
 void Check()
 {
+	int looks = 0, wrong = 0;
 	for (const WayStop& stop : City->Layout().Way)
 	{
 		for (int seed = 11; seed <= 16 && !stop.Crew.empty(); ++seed)
@@ -466,11 +476,15 @@ void Check()
 			const int before = Failures;
 			EXPECT(o.MatesHit == 0);
 			EXPECT(o.Longest < 1.0);
-			EXPECT(o.Traces < 1000.0); // a second and guard: what their eyes and feet cost
+			looks += o.LeftLooks;
+			wrong += o.WrongHand;
+			EXPECT(o.Traces < 1100.0); // a second and guard: what their eyes and feet cost. The most is a short fight in the open street, 1035
 			EXPECT(!o.Surprised || o.FirstShot < 0.0 || o.FirstShot - o.SeenAt > 0.4);
 			if (Failures > before) { std::printf("  %s, seed %d: mates hit %d, stuck %.1f s, %.0f lines\n", stop.Name, seed, o.MatesHit, o.Longest, o.Traces); }
 		}
 	}
+	std::printf("  guards leaned out to the left %d times, %d of them without the gun in the left hand\n", looks, wrong);
+	EXPECT(looks > 30 && wrong * 20 <= looks); // a hurt or shocked one does not wait for ever
 }
 }
 

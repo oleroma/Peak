@@ -5,6 +5,7 @@
 #include "Core/CrewCalls.h"
 #include "Core/CrewSense.h"
 #include "Core/Encounters.h"
+#include "Core/HandSwap.h"
 #include "Core/Tactics.h"
 #include "Core/Teamwork.h"
 #include "Core/Weapons.h"
@@ -308,6 +309,7 @@ private:
 	FVector PeekSpot = FVector::ZeroVector;
 	bool bExposed = false;
 	bool bSeenThisPeek = false;
+	PeakCore::GuardHands Hands;
 	double PhaseUntil = 0.0;
 	double HiddenSince = 0.0;
 	double PeekGiveUp = 0.0;

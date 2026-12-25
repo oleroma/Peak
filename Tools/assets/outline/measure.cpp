@@ -33,7 +33,7 @@ static bool Load(const string& n, Dump& d)
 	if (n[0] == 's') // made here with Gait.h: s,lean,crouch,aim,speed,down
 	{
 		double lean = 0, crouch = 0, aim = 0, speed = 0, down = 0, held = 1, gun = 0, carry = 0; sscanf(n.c_str(), "s,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &lean, &crouch, &aim, &speed, &down, &held, &gun, &carry);
-		Gait gait; BodyPose& pose = d.Pose; pose.Lean.AngleDeg = lean; pose.Lean.Posture.Crouch = crouch; pose.Lean.Posture.Down = down; GaitInput in; in.Hold = held; in.Aim = aim; in.Carry = carry; in.Shouldered = Outside ? 1.0 : 0.0; in.Stance = GunStance(WeaponId((int)gun)); in.Velocity = {speed, 0, 0};
+		Gait gait; BodyPose& pose = d.Pose; pose.Lean.AngleDeg = lean; pose.Lean.Posture.Crouch = crouch + (Outside ? DuckBehindGun(held, carry, aim, lean) * (1.0 - crouch) : 0.0); pose.Lean.Posture.Down = down; GaitInput in; in.Hold = held; in.Aim = aim; in.Carry = carry; in.Shouldered = Outside ? 1.0 : 0.0; in.Stance = GunStance(WeaponId((int)gun)); in.Velocity = {speed, 0, 0};
 		for (int i = 0; i < 250; ++i) { in.Position += in.Velocity * (1 / 120.0); gait.Update(pose, in, 1 / 120.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; }); }
 		const Vec3 o = pose.AimPoint({}); GunHold hold; hold.Firmness = held; hold.Id = WeaponId((int)gun); hold.Shouldered = in.Shouldered; hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - o, pose.AimPoint({0, 1, 0}) - o, pose.AimPoint({0, 0, 1}) - o};
 		hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim) * hold.Shouldered); HoldGun(pose, hold); d.Team = 1; d.Gun = (int)gun; d.Places = PlaceBody(pose, hold); d.Bones = PosePerson(d.Places, hold); d.GunAt = hold.Gun; d.Skin.clear(); return true;

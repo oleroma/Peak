@@ -1,7 +1,7 @@
 // Shooting round a corner as a film, through the player's eyes and from behind them, with the rules and shapes of the game but without Unreal:
 //   g++ -std=c++20 -O2 -pthread -I Source/Peak/Core -I Tests Tools/preview/corner_view.cpp -o corner_view
 //   corner_view 0 1 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1280x720 -r 30 -i - -pix_fmt yuv420p OUT.mp4
-// The first number is the gun, the second the side of the corner, 1 right or -1 left. Bare shapes, a plain room, one lamp.
+// The first number is the gun, the second the side of the corner, 1 right or -1 left, or 0 for low cover, 112 cm high. Bare shapes, a plain room, one lamp.
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -55,9 +55,12 @@ void Room(Picture& out, const World& walls)
 				const double at = n.x < 0 ? b.Low.x : n.x > 0 ? b.High.x : n.y > 0 ? b.High.y : b.Low.y;
 				const double d = n.x != 0 ? (at - from.x) / way.x : (at - from.y) / way.y;
 				const Vec3 p = from + way * d;
-				const bool on = p.z < 300 && (n.x != 0 ? p.y > b.Low.y && p.y < b.High.y : p.x > b.Low.x && p.x < b.High.x);
+				const bool on = p.z < b.High.z && (n.x != 0 ? p.y > b.Low.y && p.y < b.High.y : p.x > b.Low.x && p.x < b.High.x);
 				if (on) { plane(d, {.42, .33, .25}, n); }
 			}
+			const double above = (b.High.z - from.z) / way.z;
+			const Vec3 top = from + way * above;
+			if (top.x > b.Low.x && top.x < b.High.x && top.y > b.Low.y && top.y < b.High.y) { plane(above, {.46, .37, .29}, {0, 0, 1}); }
 		}
 		const Vec3 p = from + way * t;
 		const double a = normal.y != 0 ? p.x : p.y, b = normal.z != 0 ? p.x : p.z;
@@ -197,10 +200,11 @@ GroundPoint Floor(double, double, double) { return {0.0, {0, 0, 1}}; }
 int main(int count, char** given)
 {
 	const WeaponId id = static_cast<WeaponId>(count > 1 ? std::atoi(given[1]) : 0);
-	const int side = count > 2 ? std::atoi(given[2]) : 1, only = count > 3 ? std::atoi(given[3]) : -1; // one frame of it
+	const bool low = count > 2 && std::atoi(given[2]) == 0;
+	const int side = count > 2 && !low ? std::atoi(given[2]) : 1, only = count > 3 ? std::atoi(given[3]) : -1; // one frame of it
 	Carrier c;
 	c.Plays = true;
-	c.Around = Wall(22.0 * side, side);
+	c.Around = low ? Counter(112.0, 45.0) : Wall(22.0 * side, side);
 	c.Id = id;
 	constexpr double Dt = 1.0 / 240;
 	for (int i = 0; i < 360; ++i) { c.Step(Dt); }
@@ -224,7 +228,10 @@ int main(int count, char** given)
 
 	struct Act { double Until, Roll; bool Button, Aim; double Yaw, Pitch; bool Fire; };
 	// The hand is steered towards these angles against the view, right and up.
-	const Act acts[] = {
+	const std::vector<Act> over = {
+		{1.2, 0, false, false, 0, 0, false}, {2.6, 0, true, false, 0, 0, false}, {3.5, 0, true, false, 28, 8, false}, {4.5, 0, true, false, -24, -8, false}, {5.2, 0, true, false, 8, 0, false},
+		{5.8, 0, true, false, 8, 0, true}, {6.2, 0, true, false, 8, 0, false}, {7.6, 0, true, true, 0, 0, false}, {8.8, 0, true, false, 8, 0, false}, {10.0, 0, false, false, 0, 0, false}};
+	const std::vector<Act> round = {
 		{1.2, 0, false, false, 0, 0, false}, {2.4, 0, true, false, 0, 0, false}, {3.3, 18, true, false, 33, 6, false}, {4.3, -8, true, false, -18, -6, false}, {5.0, 4, true, false, 9, 1, false},
 		{5.6, 4, true, false, 9, 1, true}, {6.0, 4, true, false, 9, 1, false}, {7.6, 27, true, true, 0, 0, false}, {8.8, 27, true, false, 9, 1, false}, {10.0, 0, false, false, 0, 0, false}};
 	std::vector<Moment> film;
@@ -232,24 +239,25 @@ int main(int count, char** given)
 	BodyPose pose;
 	HandLine line;
 	double sinceShot = 1.0, time = 0.0;
-	for (const Act& act : acts)
+	for (const Act& act : low ? over : round)
 	{
 		for (; time < act.Until; time += Dt)
 		{
 			c.Roll += Clamp(act.Roll * side - c.Roll, -70.0 * Dt, 70.0 * Dt);
 			c.Button = act.Button;
 			c.Aiming = act.Aim;
-			if (c.Shot.Steers() && c.Peek.Settled())
+			if (c.Shot.Steers() && (c.Peek.Settled() || c.Shot.Top().Settled()))
 			{
 				const double speed = CornerTuning::HandSpeed, most = 70.0 * Dt;
 				c.Shot.Turn(Clamp((act.Yaw * side - c.Shot.YawDeg()) * 6.0 * Dt, -most, most) / speed, Clamp((act.Pitch - c.Shot.PitchDeg()) * 6.0 * Dt, -most, most) / speed);
 			}
 			sinceShot += Dt;
-			c.Shots = act.Fire && sinceShot > .1 && c.Peek.Settled() && c.Hands.CanFire() ? 1 : 0;
+			c.Shots = act.Fire && sinceShot > .1 && (c.Peek.Settled() || c.Shot.Top().Settled()) && c.Hands.CanFire() ? 1 : 0;
 			if (c.Shots) { sinceShot = 0.0; c.Shot.Kick(.5, 1.3); }
 			c.Step(Dt);
-			line.Update(c.Peek.Blind(), c.Aiming, Dt);
+			line.Update(std::max(c.Peek.Blind(), c.Shot.Top().Share()), c.Aiming, Dt);
 			pose.Lean.AngleDeg = c.Lean;
+			pose.Lean.Posture = c.Posture();
 			pose.HandsAside = c.Aside;
 			GaitInput in;
 			in.Hold = 1.0;
@@ -260,7 +268,7 @@ int main(int count, char** given)
 			if (std::floor(time * Fps) == std::floor((time + Dt) * Fps)) { continue; }
 			Moment now;
 			const ShapeFrame tilt = TurnedFrame({}, {0, 0, c.Lean});
-			now.Eye = {LeanPose{c.Lean, {}}.Eye(), tilt.X, tilt.Y, tilt.Z};
+			now.Eye = {LeanPose{c.Lean, c.Posture()}.Eye(), tilt.X, tilt.Y, tilt.Z};
 			now.Fov = Lerp(90.0, 65.0, AimPathAt(id, c.Ads).Share);
 			now.Gun = c.Gun;
 			now.Pose = c.Handling.Pose();

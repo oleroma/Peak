@@ -273,6 +273,9 @@ class Importer(unittest.TestCase):
 
     def test_manifests_fit_the_importer(self):
         for entry in fetch.entries():
+            if entry["kind"] == "motion":  # only for the credits, the importer passes it over
+                self.assertEqual(entry["files"], [], entry["id"])
+                continue
             self.assertIn(entry["kind"], self.importer.IMPORTERS, entry["id"])
             paths = {file["path"] for file in entry["files"]}
             for material in entry.get("materials", {}).values():

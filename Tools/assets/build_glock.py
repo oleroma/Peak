@@ -476,7 +476,7 @@ def main():
         return
     entry = {
         "id": "Weapons/Glock17", "kind": "static_mesh", "title": "Glock 17 Gen5", "author": "Cryptopiy", "licence": "CC-BY-4.0", "source": PAGE,
-        "changes": "Peak: only the shapes are used, without the maker's marks; new worn steel and stippled polymer in one set of textures, magazine added, "
+        "changes": "Off Kilter: only the shapes are used, without the maker's marks; new worn steel and stippled polymer in one set of textures, magazine added, "
                    "sights raised, trigger moved, hidden faces removed, fewer triangles, split into body, slide, magazine and trigger, scaled and moved",
         "files": [{"path": "Weapons/Glock17.glb", "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}], "main": "Weapons/Glock17.glb",
         "parts": {name: name for name in count if name != "Glock17"},

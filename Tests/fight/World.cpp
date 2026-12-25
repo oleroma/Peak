@@ -124,7 +124,7 @@ FRotator APeakCharacter::ViewRotation() const
 
 FVector APeakCharacter::MuzzleLocation() const
 {
-	const Vec3 Hold = Vec3{18.0, 13.0 * (1.0 - Ads), -Lerp(17.0, Gun.Spec().SightHeightCm, Ads)};
+	const Vec3 Hold = Vec3{18.0, 13.0 * (1.0 - Ads) * Swap.Side(), -Lerp(17.0, Gun.Spec().SightHeightCm, Ads)};
 	const double a = Pose.Lean.AngleDeg * DegToRad; // the gun cants with the head
 	return EyeLocation() + ViewRotation().RotateVector(FVector(Hold.x + Gun.Spec().MuzzleForwardCm, Hold.y * std::cos(a) + Hold.z * -std::sin(a), Hold.z * std::cos(a) - Hold.y * std::sin(a)));
 }
@@ -282,11 +282,17 @@ void APeakCharacter::Step(double Dt)
 	// Hands.
 	const bool bBusy = Vitals.Treating() || Gun.Reloading();
 	Ads = MoveTowards(Ads, Intent.bAim && !bBusy ? 1.0 : 0.0, Dt * std::max(Can.Handling, 0.2) / Gun.Spec().AdsSeconds);
+	HandInput Holds;
+	Holds.Gun = Gun.Current();
+	Holds.Handling = Can.Handling;
+	Holds.Asked = Intent.HandSide != 0 ? Intent.HandSide : 1;
+	Holds.Free = Can.Conscious && !Reaction.Shocked() && !bBusy;
+	Swap.Update(Holds, Dt);
 	SwayTime += Dt;
 	Sway = FVector2D(Can.SwayDeg * std::sin(SwayTime * 1.3), 0.7 * Can.SwayDeg * std::sin(SwayTime * 1.9 + 1.0));
 	Recoil.X *= std::exp(-Dt / 0.12);
 	Recoil.Y *= std::exp(-Dt / 0.12);
-	const bool bTrigger = (Intent.bTrigger && Can.Conscious) || (Reaction.FingerClamped() && (Can.Conscious || Vitals.Dying()));
+	const bool bTrigger = (Intent.bTrigger && Can.Conscious && Swap.CanFire()) || (Reaction.FingerClamped() && (Can.Conscious || Vitals.Dying()));
 	if (bTrigger && Vitals.Treating()) { Vitals.CancelTreatment(); }
 	const int Fired = Gun.Update(Dt, bTrigger, Can.Handling);
 	for (int i = 0; i < Fired; ++i) { Shoot(*this); }
