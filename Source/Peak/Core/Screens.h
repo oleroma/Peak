@@ -451,11 +451,13 @@ inline void DrawBody(Sheet& sheet, const BodyView& body, double shown, double be
 		return;
 	}
 	const double x = Margin, foot = Sheet::Height - Margin, unit = 1.32;
-	constexpr int columns = 8;
-	for (int n = 0; n < columns; ++n) // soft towards the top and towards the right
+	const Tint dark = Night.Faded(0.66 * shown);
+	const double solid = 190.0, across = 480.0, step = 9.0;
+	sheet.Shade(0.0, foot - solid, across, solid + Margin, dark, 1, 0);
+	constexpr int soft = 10;
+	for (int n = 0; n < soft; ++n) // and no hard edge above
 	{
-		const double left = 1.0 - (n + 0.5) / columns, step = 480.0 / columns;
-		sheet.Shade(step * n, foot - 300.0, step, 300.0 + Margin, Night.Faded(0.72 * shown * left * left * (3.0 - 2.0 * left)), 0, -1);
+		sheet.Shade(0.0, foot - solid - step * (n + 1), across, step, dark.Faded(1.0 - (n + 0.5) / soft), 1, 0);
 	}
 	const auto part = [&](Zone zone, double left, double top, double wide, double high)
 	{
