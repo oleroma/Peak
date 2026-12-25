@@ -101,11 +101,12 @@ inline constexpr EngineSetting EngineSettings[] = {
 	{"r.RayTracing.Culling.Angle", {1, 1, 0.5, 0.5}},
 	{"r.DistanceFieldAO", {0, 0, 0, 0}}, // it would switch itself on together with the distance fields
 	{"r.SSR.Quality", {0, 1, 2, 2}},
-	{"r.AmbientOcclusionLevels", {1, 2, 3, 3}},
+	{"r.AmbientOcclusionLevels", {0, 2, 3, 3}}, // its dots need several frames to blur, which FXAA on Low does not have
 	{"r.VolumetricFog", {0, 0, 1, 1}},
 	{"r.VolumetricFog.GridPixelSize", {16, 16, 16, 8}},
 	{"r.VolumetricFog.GridSizeZ", {64, 64, 64, 128}},
 	{"r.BloomQuality", {0, 3, 4, 5}},
+	{"r.InstanceCulling.OcclusionCull", {1, 0, 0, 0}}, // leaves out models behind walls: 1 to 2.4 ms on the 780M. It looks at the last frame, so take it out if things pop in at corners
 	{"r.ViewDistanceScale", {0.8, 0.9, 1, 1.2}}, // of small things that have a distance at which they vanish
 	{"r.StaticMeshLODDistanceScale", {2, 1.4, 1, 1}}, // the higher, the sooner a model gets simpler. Nanite does not ask
 };

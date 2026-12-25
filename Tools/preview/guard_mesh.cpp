@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "Guard.h"
+#include "Lamps.h"
 #include "Models.h"
 
 using namespace Preview;
@@ -238,7 +239,7 @@ int main(int count, char** words)
 		// He may have walked away from there.
 		const Vec3 shift = feet - guard.Frame().Origin, chest = shift + guard.Frame().Point(guard.Body().TorsoPoint({0.0, 0.0, 130.0}));
 		const double lit = light.At(chest), far = Length(chest - eye);
-		const Figure figure{guard, shift, FillLight(lit, far)};
+		const Figure figure{guard, shift, FillLight(lit, far) * RealRoomFill};
 		std::printf("guard %d, %s: on the floor at %.0f %.0f %.0f, %.1f m from the eye. The rules call the light there %.2f, so his fill is %.3f\n", number + 1, pose->Name, feet.x, feet.y, feet.z, far * 0.01, lit, figure.Fill);
 		WriteBody(out, figure, crew);
 		WriteGun(out, figure, rifle);

@@ -42,7 +42,9 @@ static void Panels(const CityLayout& city)
 		EXPECT(light.Form == LampLight::Shape::Panel && light.Width > 0.0 && light.Length >= light.Width);
 		EXPECT((light.Candela > 200.0) == outdoors);
 		// At the edge of its reach a lamp is dimmer than moonlight, or one would see where its light is cut off.
-		EXPECT(light.Candela * 1.0e4 / (light.Reach * light.Reach) < 1.0);
+		// Where it is cut off there is next to nothing left. Rooms are 3 m high, so a lamp with doors shines that far only past their edge.
+		const double aside = light.DoorLength > 0.0 ? std::cos(light.DoorDeg * DegToRad) : 1.0;
+		EXPECT(light.Candela * aside * 1.0e4 / (light.Reach * light.Reach) < 1.0);
 	}
 	EXPECT(lamps > 300 && street > 10);
 	EXPECT(buried <= lamps / 50);
@@ -70,6 +72,10 @@ static void Shades(const CityLayout& city)
 		}
 		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach >= 200.0); // a candle or a screen lights its table and the faces round it
 		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
+		// Without shadows it must not reach through more than one floor, and it stays weaker than two ceiling lamps.
+		const SimpleLamp simple = SimpleOf(lamp.Light);
+		EXPECT(simple.Reach <= 330.0 && simple.Brightness > 1.0 && simple.Brightness < 2.0 * CeilingLamp.Brightness);
+		EXPECT((simple.ConeDeg > 0.0) == (lamp.Light.Form == LampLight::Shape::Panel) && simple.ConeDeg < 80.0);
 		// The glowing box of the lamp itself is around the light. Nothing else may be.
 		for (const Block& b : city.Blocks)
 		{

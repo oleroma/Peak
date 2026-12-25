@@ -40,7 +40,7 @@ static void Settings()
 	EXPECT(ValueOf("r.ScreenPercentage", QualityLevel::Low) == 67);
 	EXPECT(ValueOf("r.AntiAliasingMethod", QualityLevel::Low) == 1);
 	EXPECT(ValueOf("r.MaterialQualityLevel", QualityLevel::Low) == 0 && ValueOf("r.MaterialQualityLevel", QualityLevel::High) == 1); // the engine's own number is 1
-	for (const char* off : {"r.DynamicGlobalIlluminationMethod", "r.DistanceFieldAO", "r.SSR.Quality", "r.VolumetricFog", "r.BloomQuality"})
+	for (const char* off : {"r.DynamicGlobalIlluminationMethod", "r.DistanceFieldAO", "r.SSR.Quality", "r.VolumetricFog", "r.BloomQuality", "r.AmbientOcclusionLevels"})
 	{
 		EXPECT(ValueOf(off, QualityLevel::Low) == 0);
 	}

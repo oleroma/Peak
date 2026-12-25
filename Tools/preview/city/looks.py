@@ -16,7 +16,7 @@ KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wo
          "TileFloor", "Carpet", "WarmCarpet"]  # Surface in Core/Ballistics.h
 
 
-SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (255, 205, 195))
+SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (230, 226, 240))
 
 
 def table_of(code, name):
@@ -50,6 +50,7 @@ class Shelf:
         self.fire_numbers = {name: ast.literal_eval(re.search(rf"^{name} = (\{{.*?\}})", source, re.M | re.S).group(1)) for name in ("FLAMES", "SMOKE")}
         source = (root / "Content" / "Python" / "peak_surface.py").read_text(encoding="utf-8")
         self.rained, self.rain = (ast.literal_eval(re.search(rf"^{name} = (\(.*?\)|[\d.]+)", source, re.M | re.S).group(1)) for name in ("RAINED", "RAIN"))
+        self.lift = float(re.search(r"^LIFT = ([\d.]+)", source, re.M).group(1))
         self.car_lights, self.shades = level["car_lights"], level["shades"]
         self.glass_finish, self.glow_finish = level["glass_finish"], level["glow_finish"]
         self.eye = level["eye"]
@@ -262,6 +263,9 @@ class Shelf:
             orm = s.image(pictures["orm"], uv)[0] if "orm" in pictures else None
             if given.get("tinted"):
                 colour = s.calc("MULTIPLY", colour, self.place_tint(s))
+            if entry["id"].startswith("People/"):  # LIFT_DARK of peak_surface.py
+                lift = s.calc("ADD", 1.0, s.calc("DIVIDE", self.lift, s.calc("ADD", s.dot(colour, (0.2126, 0.7152, 0.0722)), 0.02)))
+                colour = s.calc("MULTIPLY", colour, s.join(lift, lift, lift))
             rough = given.get("roughness", own.get("roughness", 1.0 if orm else 0.7))
             metal = given.get("metallic", own.get("metallic", 1.0 if orm else 0.0))
             if orm:

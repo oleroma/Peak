@@ -337,6 +337,37 @@ void APeakCity::SetRealLamps(bool bReal, bool bWindows)
 	Refresh();
 }
 
+ULocalLightComponent* APeakCity::MakeSimpleLight(const FLamp& Lamp, const PeakCore::SimpleLamp& Simple)
+{
+	UPointLightComponent* Light = nullptr;
+	if (Simple.ConeDeg > 0.0)
+	{
+		USpotLightComponent* Cone = NewObject<USpotLightComponent>(this, MakeUniqueObjectName(this, USpotLightComponent::StaticClass(), TEXT("SmallLampCone")));
+		Cone->SetInnerConeAngle(static_cast<float>(Simple.ConeDeg * 0.5));
+		Cone->SetOuterConeAngle(static_cast<float>(Simple.ConeDeg));
+		Light = Cone;
+	}
+	else
+	{
+		Light = NewObject<UPointLightComponent>(this, MakeUniqueObjectName(this, UPointLightComponent::StaticClass(), TEXT("SmallLamp")));
+	}
+	Light->SetupAttachment(RootComponent);
+	Light->SetMobility(EComponentMobility::Movable);
+	Light->SetWorldTransform(Lamp.Place);
+	Light->SetCastShadows(false);
+	Light->SetUseInverseSquaredFalloff(false);
+	Light->SetLightFalloffExponent(1.5f);
+	Light->SetIntensity(Lamp.Brightness);
+	Light->SetLightColor(FLinearColor(static_cast<float>(Lamp.Real.Colour.x), static_cast<float>(Lamp.Real.Colour.y), static_cast<float>(Lamp.Real.Colour.z)));
+	Light->SetAttenuationRadius(static_cast<float>(Simple.Reach));
+	Light->SetSpecularScale(0.3f);
+	Light->MaxDrawDistance = 1800.0f; // further away the glowing shade is enough
+	Light->MaxDistanceFadeRange = 500.0f;
+	Light->SetVisibility(false);
+	Light->RegisterComponent();
+	return Light;
+}
+
 ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 {
 	ULocalLightComponent* Light = nullptr;
@@ -489,8 +520,11 @@ void APeakCity::AddShadeLamps()
 		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
 		Lamp.When = Shade.When;
 		Lamp.Real = Shade.Light;
-		Lamp.Place = FTransform(FRotationMatrix::MakeFromX(Peak::ToUnreal(Shade.Down)).ToQuat(), Peak::ToUnreal(Shade.At));
-		SpotLights.Add(nullptr);
+		const FVector Down = Peak::ToUnreal(Shade.Down), Along = Peak::ToUnreal(Shade.Along);
+		Lamp.Place = FTransform((Along.IsNearlyZero() ? FRotationMatrix::MakeFromX(Down) : FRotationMatrix::MakeFromXZ(Down, Along)).ToQuat(), Peak::ToUnreal(Shade.At));
+		const SimpleLamp Simple = SimpleOf(Shade.Light);
+		Lamp.Brightness = static_cast<float>(Simple.Brightness);
+		SpotLights.Add(MakeSimpleLight(Lamp, Simple));
 	}
 }
 

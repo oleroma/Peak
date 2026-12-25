@@ -143,6 +143,16 @@ def is_rained(entry):
     return entry["id"].startswith(RAINED)
 
 
+# Photographed clothes are often as dark as coal, and a man in them is a black hole in a lit room. Worn cloth throws back 4 to 8 % of the light.
+# This brings the darkest up to there and leaves alone what is pale. It keeps the colour.
+LIFT_DARK = "return Plain * (1.0 + Lift / (dot(Plain, float3(0.2126, 0.7152, 0.0722)) + 0.02));"
+LIFT = 0.045
+
+
+def lift_of(entry):
+    return LIFT if entry["id"].startswith("People/") else 0.0
+
+
 # Slow waves that push each other about. The whole part says which two places of the photograph are laid, the rest how far
 # the second has taken over.
 WAVE = """
