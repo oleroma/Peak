@@ -244,6 +244,120 @@ void WriteModel(Writer& w, const ShapeMesh& mesh)
 	w.Close('}');
 }
 
+/** The city behind the arena, its traffic and its smoke, as APeakSkyline shows them after the blast. */
+void WriteFar(Writer& w, const CityLayout& city)
+{
+	const Skyline plan;
+	w.Key("far");
+	w.Open('{');
+	w.KeyPlace("middle", {Skyline::PlotX, 0, Skyline::GroundZ});
+	w.KeyNumber("reach", Skyline::Reach);
+	w.Key("blocks"); // kind, centre (3), half (3), degrees about X, about Y and about Z
+	w.Open('[');
+	const auto block = [&w](const auto& b)
+	{
+		if (b.Kind == District::Whole)
+		{
+			return; // stands only before the blast
+		}
+		w.Open('[');
+		w.Whole(static_cast<long>(b.Kind));
+		w.Place(b.Centre);
+		w.Way(b.Half);
+		w.Number(b.Lean);
+		w.Number(b.LeanToo);
+		if constexpr (requires { b.Yaw; })
+		{
+			w.Number(b.Yaw);
+		}
+		else
+		{
+			w.Number(0.0);
+		}
+		w.Close(']');
+	};
+	for (const SkyBlock& b : plan.Blocks)
+	{
+		block(b);
+	}
+	w.Close(']');
+	w.Key("fires"); // foot (3), width, height, heat, seed
+	w.Open('[');
+	for (const SkyFire& fire : plan.Fires)
+	{
+		w.Open('[');
+		w.Place(fire.Base);
+		w.Number(fire.Width);
+		w.Number(fire.Height);
+		w.Number(fire.Heat);
+		w.Number(fire.Seed);
+		w.Close(']');
+	}
+	w.Close(']');
+	w.Key("lights"); // kind, frame (12), size (3)
+	w.Open('[');
+	const auto light = [&w](CarLight kind, const Frame& at, const Vec3& size)
+	{
+		w.Open('[');
+		w.Whole(static_cast<long>(kind));
+		w.Axes(at);
+		w.Way(size);
+		w.Close(']');
+	};
+	for (const SkyLamp& lamp : plan.Lamps)
+	{
+		light(lamp.Kind, {lamp.At, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, {lamp.Size, lamp.Size, lamp.Size * 0.5});
+	}
+	std::vector<Frame> beams;
+	int number = 0;
+	for (const ParkedCar& car : FindCars(city)) // APeakSkyline::AddCars
+	{
+		++number;
+		const auto bulb = [&light, &car](const Vec3& at, const Vec3& size, CarLight kind)
+		{
+			Frame place = car.At;
+			place.Origin = car.At.ToWorld(at);
+			light(kind, place, size);
+		};
+		if (car.Burning)
+		{
+			continue;
+		}
+		if (car.LightsOn || number % 2 == 0)
+		{
+			for (const double end : {-222.0, 222.0})
+			{
+				bulb({end, -84, 72}, {10, 14, 9}, CarLight::Hazard);
+				bulb({end, 84, 72}, {10, 14, 9}, CarLight::Hazard);
+			}
+		}
+		if (car.LightsOn)
+		{
+			bulb({-226, -62, 62}, {4, 30, 12}, CarLight::Red);
+			bulb({-226, 62, 62}, {4, 30, 12}, CarLight::Red);
+			if (beams.size() < 4)
+			{
+				Frame beam = car.At;
+				beam.Origin = car.At.ToWorld({240, 0, 62});
+				beam.X = Normalized(car.At.X - car.At.Z * 0.06);
+				beams.push_back(beam);
+			}
+		}
+	}
+	w.Close(']');
+	w.Key("beams"); // of headlights that really light the street: from where and which way
+	w.Open('[');
+	for (const Frame& beam : beams)
+	{
+		w.Open('[');
+		w.Place(beam.Origin);
+		w.Way(beam.X);
+		w.Close(']');
+	}
+	w.Close(']');
+	w.Close('}');
+}
+
 void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 {
 	Writer w;
@@ -423,6 +537,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		w.Close('}');
 	}
 	w.Close(']');
+	WriteFar(w, city);
 	w.Close('}');
 }
 }

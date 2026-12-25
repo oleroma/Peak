@@ -1,6 +1,7 @@
 """The materials of the game for Blender: the scanned surfaces, the pictures of the real models, and near relatives of the
 materials that Content/Python/init_unreal.py draws in shader code."""
 import json
+import math
 import re
 
 import bpy
@@ -9,6 +10,16 @@ from sheet import Sheet
 
 KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wood", "Rubble", "Light", "Fabric", "White", "WarmLight", "Ember",
          "TileFloor", "Carpet", "WarmCarpet"]  # Surface in Core/Ballistics.h
+
+
+# The haze of PeakSky.cpp and in it the engine's own air in moonlight, which is brighter. Measured in pictures of the game: over
+# the roofs where nothing burns, and on walls that only the sky lights.
+HAZE = (0.050, 0.090, 0.118)
+FOGS = ((0.022, 0.05), (0.05, 0.25))  # density and falloff, both per 1000 cm as the engine has them
+MOST_FOG = 0.96
+FLOOR_LIGHT = (0.0185, 0.0265, 0.0252)  # what comes from below, where no surface is hit
+SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (255, 205, 195))
+LEAK = 0.35  # of the sky's light that Lumen lets into closed rooms, all of it from surfaces 10 m away
 
 
 def table_of(code, name):
@@ -40,6 +51,10 @@ class Shelf:
         self.numbers, self.colours = space["NUMBERS"], space["COLOURS"]
         self.car_lights, self.shades = level["car_lights"], level["shades"]
         self.glass_finish, self.glow_finish = level["glass_finish"], level["glow_finish"]
+        self.eye = level["eye"]
+        # The sky light as strong as on the level with bounced light, which is the last.
+        quality = (root / "Source" / "Peak" / "Core" / "Quality.h").read_text(encoding="utf-8")
+        self.ambient = float(re.findall(r"(?:true|false), ([\d.]+)f,", quality)[-1])
 
     def path(self, entry, name):
         for file in entry["files"]:
@@ -115,8 +130,35 @@ class Shelf:
             # The texture's second way runs down the picture, and its normals are in the form of OpenGL, where that is up.
             bent = s.normalize(facing * s.most(tilt[2], 0.2) + s.attribute("Along")[0] * (tilt[0] * strength + ramps[0] - ramps[1])
                                + s.attribute("Across")[0] * (ramps[2] - ramps[3] - tilt[1] * strength))
-            s.finish(s.principled(colour, rough, metal, bent))
+            s.finish(self.seen(s, s.principled(colour, rough, metal, bent), texel * tuple(look["Tint"])))
         return self.once(name, build)
+
+    def seen(self, s, surface, colour):
+        """The whole surface for the eye, and for bounced light and mirrors only its colour. Lumen does the same, and it saves
+        half of the time. Bounced light also finds a little of the sky on every surface, so that no room is quite black."""
+        s.owner.cycles.emission_sampling = "NONE"
+        plain = s.node("ShaderNodeBsdfDiffuse", {"Color": colour}).outputs[0]
+        leak = tuple(LEAK * self.ambient * sky * tint for sky, tint in zip(HAZE, SKY_TINT))
+        plain = s.add(plain, s.emission(leak, s.saturate(s.ray("Ray Length") * 0.1) * s.ray("Is Diffuse Ray")))
+        return s.mix(plain, self.fogged(s, surface), s.ray("Is Camera Ray"))
+
+    def clearness(self, s):
+        """How much of what lies here the haze lets through to the eye, as HeightFogCommon.ush reckons it."""
+        def make():
+            height = s.place()[2] - self.eye[2]
+            far = s.out(s.node("ShaderNodeCameraData"), "View Distance") * 100.0
+            thick = 0.0
+            for density, falloff in FOGS:
+                fall = height * (falloff * 0.001)
+                even = s.calc("LESS_THAN", s.size(fall), 0.01)
+                fall = fall + even * 0.02  # not to divide by nothing
+                here = density * 0.001 * 2.0 ** (-falloff * 0.001 * self.eye[2])
+                thick = thick + s.lerp((1.0 - s.power(2.0, -fall)) / fall, math.log(2.0), even) * here
+            return s.most(s.power(2.0, -(thick * far)), 1.0 - MOST_FOG)
+        return s.shared("clearness", make)
+
+    def fogged(self, s, surface):
+        return s.mix(s.emission(HAZE), surface, self.clearness(s))
 
     @staticmethod
     def solid(s, colour):
@@ -136,36 +178,111 @@ class Shelf:
         return self.once(f"{name} {colour} {roughness} {metallic} {lamp}", lambda s: self.pattern(s, name, tuple(colour), roughness, metallic, 0.0, own_light=lamp))
 
     def pattern(self, s, name, colour, roughness, metallic, wet, boxed=False, own_light=False):
+        if name == "M_LitPane":
+            colour = self.lit_pane(s, colour, boxed)
         if name in ("M_Glow", "M_LitPane"):
             return self.glow(s, colour, own_light)
+        if name == "M_Surface" and wet:
+            return self.street(s, colour, roughness)
+        if name == "M_Tiles":
+            return self.tiles(s, colour, roughness)
         if name == "M_Glass":
             return self.glass(s, colour, roughness)
         if name == "M_Paint":
             side = s.out(s.node("ShaderNodeLayerWeight", {"Blend": 0.5}), "Facing")
-            return s.finish(s.principled(colour, s.most((1.0 - s.power(side, 3.0) * 0.45) * roughness, 0.08), metallic, specular=0.6))
-        place = s.place()
-        grime = s.saturate((s.noise(place * (1.0, 1.0, 0.4), 0.006, 2.0) - 0.5) * 1.6 + 0.5)
+            return s.finish(self.seen(s, s.principled(colour, s.most((1.0 - s.power(side, 3.0) * 0.45) * roughness, 0.08), metallic, specular=0.6), colour))
+        grime = self.grime(s)
         low, high = {"M_Concrete": ((0.52, 0.49, 0.45), (1.17, 1.16, 1.15)), "M_Break": ((0.72, 0.69, 0.65), (1.16, 1.15, 1.13)),
                      "M_Plaster": ((0.8, 0.77, 0.72), (1.07, 1.06, 1.05)), "M_Wood": ((0.78, 0.76, 0.74), (1.12, 1.1, 1.06)),
                      "M_Metal": ((0.72, 0.66, 0.6), (1.08, 1.09, 1.1)), "M_Fabric": ((0.88, 0.88, 0.89), (1.06, 1.05, 1.04)),
                      "M_Tiles": ((0.8, 0.78, 0.74), (1.06, 1.05, 1.04)), "M_Body": ((0.86, 0.86, 0.86), (1.14, 1.14, 1.14))}.get(name, ((0.55, 0.51, 0.46), (1.17, 1.16, 1.15)))
         tint = s.lerp(self.solid(s, low), self.solid(s, high), grime)
-        s.finish(s.principled(tint * colour, roughness, metallic, specular=0.18 if name == "M_Fabric" else 0.5))
+        s.finish(self.seen(s, s.principled(tint * colour, roughness, metallic, specular=0.18 if name == "M_Fabric" else 0.5), colour))
 
     def glow(self, s, colour, own_light):
         """Where a lamp has a light of its own, its mesh is there for the eye and for mirrors, and lets that light pass."""
-        shine = s.emission(colour)
+        shine = s.mix(s.emission(colour), self.fogged(s, s.emission(colour)), s.ray("Is Camera Ray"))
         if own_light:
+            s.owner.cycles.emission_sampling = "NONE"
             seen = s.saturate(s.ray("Is Camera Ray") + s.ray("Is Glossy Ray") + s.ray("Is Transmission Ray"))
             shine = s.mix(s.clear(), shine, seen)
         s.finish(shine)
+
+    def lit_pane(self, s, colour, boxed):
+        """Lamps, lit windows and screens. No two are equally bright. Windows have a blind, a curtain or a frame, screens a dim picture."""
+        share = s.attribute("Share")[2] if boxed else s.out(s.node("ShaderNodeObjectInfo"), "Random")
+        share = s.calc("FLOOR", share * 64.0) / 64.0
+        light = s.lerp(0.6, 1.25, share)
+        upright = s.calc("LESS_THAN", s.size(s.facing()[2]), 0.5)
+        if not boxed:
+            return s.calc("MULTIPLY", colour, light * s.lerp(1.0, 1.1, upright))
+        card = s.attribute("Card")[0]
+        x, y = card[0], card[1]
+        bar = s.lerp(1.0, s.lerp(0.35, 1.0, s.smoothstep(0.03, 0.05, s.size(x - 0.5))), s.above(share, 0.5))
+        curtain = s.lerp(1.0, s.sin(x * 40.0) * 0.25 + 0.75, s.calc("LESS_THAN", share, 0.3))
+        window = s.lerp(1.0, bar * curtain * s.lerp(1.1, 0.7, y), upright)
+        row = s.calc("FLOOR", y * 22.0)
+        text = (s.calc("LESS_THAN", s.calc("FRACT", y * 22.0), 0.45) * s.above(x, 0.24) * s.above(y, 0.14)
+                * s.calc("LESS_THAN", x, s.dice(row * 12.9898 + share * 9.0) * 0.62 + 0.3))
+        shown = self.solid(s, (0.10, 0.13, 0.17)) + text * 0.16
+        shown = s.lerp(shown, self.solid(s, (0.05, 0.07, 0.10)), s.calc("LESS_THAN", x, 0.2))
+        shown = s.lerp(shown, self.solid(s, (0.06, 0.12, 0.2)), s.calc("LESS_THAN", y, 0.09))
+        shown = shown * s.lerp(0.8, 1.2, share)
+        return s.lerp(s.calc("MULTIPLY", colour, light * window), shown, s.attribute("Screen")[2])
+
+    def bumpy(self, s, unevenness):
+        """Two slow noises tilt the ground, so that a lamp does not draw a perfect circle on it."""
+        place = s.place()
+        ways = [self.solid(s, way) * ((s.noise(place + offset, 0.035) - 0.5) * 3.2 * unevenness) for way, offset in (((0.8, 0.5, 0.33), 37.0), ((0.45, -0.8, -0.4), 91.0))]
+        return s.normalize(s.facing() + ways[0] + ways[1])
+
+    def grime(self, s):
+        return s.saturate((s.noise(s.place() * (1.0, 1.0, 0.4), 0.006, 2.0) - 0.5) * 1.6 + 0.5)
+
+    def street(self, s, colour, roughness):
+        """Puddles in the dirtiest places of whatever lies level, with damp ground around them."""
+        def ramp(value, start, end):
+            t = s.saturate((value - start) / (end - start))
+            return t * t * (3.0 - t * 2.0)
+        grime, grain = self.grime(s), s.noise(s.place(), 0.09, 1.0) * 0.26 + 0.84
+        flat = s.saturate(s.facing()[2] * 12.0 - 11.0)
+        damp, wet = ramp(grime, 0.46, 0.24) * flat, ramp(grime, 0.32, 0.22) * flat
+        tint = s.lerp(self.solid(s, (0.55, 0.51, 0.46)), self.solid(s, (1.17, 1.16, 1.15)), grime) * (grain * (1.0 - damp * 0.34))
+        dry = (grime * 0.3 + 0.78) * grain * roughness
+        rough = s.lerp(dry, 0.1, s.saturate(wet / 0.65))
+        shine = s.lerp(0.5 - damp * 0.48, 0.3, s.saturate((wet - 0.65) / 0.35))
+        bent = self.bumpy(s, (1.0 - wet * 0.88) * 0.12)
+        s.finish(self.seen(s, s.principled(tint * colour, rough, 0.0, bent, specular=shine), colour))
+
+    def tiles(self, s, colour, roughness):
+        """Glazed tiles in grey grout: 30 cm in kitchens and halls, and clouded slabs of stone on the ground floor."""
+        place, facing, pixel, grime = s.place(), s.facing(), s.pixel(), self.grime(s)
+        level = s.above(s.size(facing[2]), 0.6)
+        across = s.lerp(s.lerp(place[0], place[1], s.above(s.size(facing[0]), s.size(facing[1]))), place[0], level)
+        down = s.lerp(place[2], place[1], level)
+        stone = level * s.calc("LESS_THAN", place[2], 200.0)
+        size = stone * 50.0 + 30.0
+        cu, cv = s.calc("FLOOR", across / size), s.calc("FLOOR", down / size)
+        iu, iv = across - cu * size, down - cv * size
+        tone = s.dice(cu * 12.9898 + cv * 78.233)
+        grout = s.saturate((0.2 - s.least(iu, size - iu, iv, size - iv)) / s.most(pixel, 0.15) + 0.5) * s.saturate(0.8 / s.most(pixel, 0.01))
+        swap = s.calc("LESS_THAN", tone, 0.5)
+        tu, tv = s.lerp(down, across, swap) + tone * 700.0, s.lerp(across, down, swap) + tone * 700.0
+        cloud = (s.sin(tu * 0.047 + tv * 0.029 + s.sin(tv * 0.061 - tu * 0.036) * 1.7)
+                 + s.sin(tu * 0.13 - tv * 0.11 + s.sin(tu * 0.09) * 2.0) * 0.5) * (stone * 0.025 + 0.01)
+        shade = s.lerp((tone * 0.09 + 0.95) * (cloud + 1.0), 0.42, grout)
+        dust = s.saturate(grime * 1.7 - 0.5) * 0.6 * s.above(facing[2], 0.7)
+        tint = s.lerp(self.solid(s, (0.8, 0.78, 0.74)), self.solid(s, (1.06, 1.05, 1.04)), grime) * shade * colour
+        rough = s.lerp(tone * 0.3 + 0.85 + s.saturate(grime * 1.6 - 0.4) * 0.35, 2.5, grout) + dust * 0.2
+        s.finish(self.seen(s, s.principled(s.lerp(tint, self.solid(s, (0.3, 0.28, 0.25)), dust), s.saturate(rough * roughness), 0.0, self.bumpy(s, 0.02)), colour))
 
     def glass(self, s, colour, roughness):
         """Clear in the middle, dusty in streaks, and more of a mirror from the side."""
         streaks = s.noise(s.place() * (1.0, 1.0, 0.25), 0.02, 1.0)
         side = s.power(s.out(s.node("ShaderNodeLayerWeight", {"Blend": 0.5}), "Facing"), 4.0)
         cover = s.saturate((streaks * streaks * 1.4 + 0.5) * 0.2 + side * 0.35) * (1.0 - s.ray("Is Shadow Ray"))
-        s.finish(s.mix(s.clear(), s.principled(colour, streaks * streaks * 0.3 + roughness), cover))
+        s.owner.cycles.emission_sampling = "NONE"
+        s.finish(s.mix(s.clear(), self.fogged(s, s.principled(colour, streaks * streaks * 0.3 + roughness)), cover))
 
     # ------------------------------------------------------------ real models
 
@@ -197,6 +314,8 @@ class Shelf:
             elif not any(glow):
                 glow = None
             surface = s.principled(colour, rough, metal, normal, glow=glow)
+            if glow is None:
+                surface = self.seen(s, surface, colour)
             if "mask" in given or own.get("cut_out"):
                 hole = s.image(pictures["mask"], uv)[0][0] if "mask" in pictures else alpha
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
@@ -216,7 +335,98 @@ class Shelf:
         return self.once("Flames", build)
 
     def sky(self):
+        """The haze for the eye. Everything else gets the light of PeakSky.cpp's sky light, which is stronger and tinted."""
         world = bpy.data.worlds.new("Night")
         bpy.context.scene.world = world
         s = Sheet(world)
-        s.finish(s.node("ShaderNodeBackground", {"Color": (0.018, 0.0275, 0.0275), "Strength": 1.0}).outputs[0], "ShaderNodeOutputWorld")
+        up = s.above(s.out(s.node("ShaderNodeTexCoord"), "Generated", True)[2], 0.0)
+        light = s.lerp(self.solid(s, FLOOR_LIGHT), self.solid(s, HAZE), up) * tuple(self.ambient * v for v in SKY_TINT)
+        colour = s.lerp(light, self.solid(s, HAZE), s.ray("Is Camera Ray"))
+        s.finish(s.node("ShaderNodeBackground", {"Color": colour, "Strength": 1.0}).outputs[0], "ShaderNodeOutputWorld")
+
+    # ------------------------------------------------------------ the city behind the arena
+
+    def far(self, name, build):
+        """Unlit, only for the eye."""
+        def drawn(s):
+            s.owner.cycles.emission_sampling = "NONE"
+            build(s)
+        return self.once(name, drawn)
+
+    def district(self, name, colour, window, lit, fire):
+        """M_City: a silhouette in moonlight with windows in it."""
+        def build(s):
+            facing, place, pixel = s.facing(), s.place(), s.pixel()
+            share = s.calc("FLOOR", s.attribute("Share")[2] * 64.0) / 64.0
+            moonlit = s.saturate(s.dot(facing, (-0.522, 0.668, 0.530)))
+            body = (self.solid(s, (0.22, 0.31, 0.345)) * moonlit + (0.11, 0.145, 0.16)) * colour * (share * 0.7 + 0.6)
+            sideways = s.above(s.size(facing[0]), s.size(facing[1]))
+            at = [s.lerp(place[0], place[1], sideways) / 310.0, place[2] / 350.0]
+            cell = [s.calc("FLOOR", way) for way in at]
+            inside = [way - corner for way, corner in zip(at, cell)]
+            wide = [s.most(pixel / size, 0.0001) for size in (310.0, 350.0)]
+            cover = [s.saturate((s.least(inside[n] + wide[n] * 0.5, high) - s.most(inside[n] - wide[n] * 0.5, low)) / wide[n]) for n, (low, high) in enumerate(((0.18, 0.82), (0.28, 0.74)))]
+            pane, distant = cover[0] * cover[1], s.smoothstep(0.5, 1.3, wide[1])
+            dice = s.dice(cell[0] * 12.9898 + cell[1] * 78.233 + share * 40.0 + sideways * 3.0)
+            kind = s.calc("FRACT", dice * 997.0)
+            cold = tuple(v * (0.4 * window[0] + 0.4 * window[1] + 0.2 * window[2]) for v in (0.75, 0.95, 1.0))
+            tone = s.lerp(self.solid(s, window), self.solid(s, cold), s.above(kind, 0.8) * (1.0 - fire))
+            burn = 1.0 - fire * 0.4 * (1.0 - s.sin(kind * 40.0))
+            on = s.lerp(s.calc("LESS_THAN", dice, lit) * pane * (kind + 0.4), lit * 0.27, distant)
+            walls = body * (1.0 - pane * (1.0 - distant) * 0.45) + tone * (on * burn)
+            if fire:
+                walls = walls + self.solid(s, window) * (s.exp(s.most(place[2], 0.0) / -1600.0) * 0.1)
+            s.finish(self.fogged(s, s.emission(s.lerp(walls, body, s.above(facing[2], 0.6)))))
+        return self.far(name, build)
+
+    def bulb(self, name, colour):
+        return self.far(name, lambda s: s.finish(self.fogged(s, s.emission(colour))))
+
+    def column(self, number, foot, height, heat, seed, lean):
+        """M_Column: smoke with the glow of its fire at the foot."""
+        def build(s):
+            x, up = s.attribute("Card")[0][0] * 2.0 - 1.0, s.saturate((s.place()[2] - foot) / height)
+            root = s.power(up, 0.5)
+            off = (x - up * root * lean * 0.5)
+            u, v, puff, weight = off * 3.2 + seed, up * 9.0 + seed, 0.0, 0.55
+            for _ in range(3):
+                puff, weight = s.value(u, v) * weight + puff, weight * 0.5
+                u, v = u * 2.03 + 17.3, v * 2.03 + 17.3
+            off = off / (root * 0.34 + 0.10)
+            cover = (s.smoothstep(0.0, 0.45, puff + 0.12 - off * off * 0.62) * (1.0 - s.smoothstep(0.55, 1.0, up)) * s.smoothstep(1.0, 0.85, s.size(x))) * 0.9
+            hot = tuple(v * heat * 0.88 for v in (1.0, 0.34, 0.07))
+            smoke = self.solid(s, (0.012, 0.014, 0.015)) * (puff + 0.5) + self.solid(s, hot) * ((puff * puff * 1.8 + 0.2) * s.exp(up * -9.0) * 1.2)
+            edge = 1.0 - x * x
+            shine = s.exp(-((x * 2.6) * (x * 2.6) + (up * 6.0) * (up * 6.0))) * edge * edge * 0.55 * self.clearness(s)
+            s.finish(s.add(s.mix(s.clear(), self.fogged(s, s.emission(smoke)), cover), s.emission(hot, shine)))
+        return self.far(f"Column{number}", build)
+
+    def horizon(self, number, colour, foot, height):
+        """M_Horizon: light in the haze above whole quarters that burn. It is that haze, so none lies in front of it."""
+        def build(s):
+            x, y = s.attribute("Card")[0][0] * 2.0 - 1.0, s.saturate((s.place()[2] - foot) / height)
+            edge = s.saturate(1.0 - x * x)
+            s.finish(s.add(s.clear(), s.emission(colour, edge * edge * s.exp(y * -4.5) * s.saturate((1.0 - y) * 3.0))))
+        return self.far(f"Horizon{number}", build)
+
+    def pall(self, middle, fires):
+        """M_Pall: the smoke of the whole city hangs over it as one sheet, lit from below where something burns."""
+        def build(s):
+            place = s.place()
+            x, y = (place[0] - middle[0]) * 0.01, (place[1] - middle[1]) * 0.01
+            u, v = x / 310.0 + 200.0, y / 310.0 + 200.0
+            u, v = u + (s.value(u * 0.8 + 3.1, v * 0.8 + 3.1) - 0.5) * 0.9, v + (s.value(u * 0.8 + 41.7, v * 0.8 + 41.7) - 0.5) * 0.9
+            away = x * x + y * y
+            distant = s.saturate(s.power(away, 0.5) / 2600.0)
+            puff = s.value(u, v) * 0.52 + s.value(u * 2.2 + 5.2, v * 2.2 + 5.2) * 0.30 + s.lerp(s.value(u * 4.9 + 9.1, v * 4.9 + 9.1), 0.5, distant) * 0.18
+            hang = s.smoothstep(0.30, 0.72, puff)
+            glow = 0.0
+            for foot_x, foot_y, _, _, height, heat, _ in fires:
+                dx, dy, wide = x - (foot_x - middle[0]) * 0.01, y - foot_y * 0.01, 170.0 + height / 250.0
+                reach = 1.0 / ((dx * dx + dy * dy) / (wide * wide) + 1.0)
+                glow = reach * reach * heat + glow
+            slant = s.power(away + 810000.0, 0.5) / 900.0
+            glow = glow * s.least(s.exp((slant - 1.0) * 0.36), 9.0) * 0.93
+            colour = self.solid(s, (0.012, 0.0135, 0.0145)) * (hang * 1.1 + 0.45) + self.solid(s, (0.34, 0.112, 0.03)) * (glow * (hang * hang * 1.25 + 0.10))
+            s.finish(self.fogged(s, s.emission(colour)))
+        return self.far("Pall", build)
