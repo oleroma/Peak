@@ -830,10 +830,16 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 		return; // most of the time nothing is in the air
 	}
 	bParticlesShown = bAnyParticle; // one more pass after the last one hides it
-	TArray<FTransform> Shown[static_cast<int32>(EBit::Count)];
-	for (TArray<FTransform>& List : Shown)
+	// A moved mesh is made anew for the renderer, so only those with something in the air are touched, and once more to clear them.
+	constexpr int32 KindCount = static_cast<int32>(EBit::Count);
+	TArray<FTransform> Shown[KindCount];
+	bool bDrawn[KindCount] = {};
+	for (int32 Kind = 0; Kind < KindCount; ++Kind)
 	{
-		List.Init(PeakEffectLimits::Hidden, Particles.Num());
+		if (bKindShown[Kind])
+		{
+			Shown[Kind].Init(PeakEffectLimits::Hidden, Particles.Num());
+		}
 	}
 	for (int32 Index = 0; Index < Particles.Num(); ++Index)
 	{
@@ -857,7 +863,13 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 			continue;
 		}
 		P.Position = Next;
-		FTransform& Place = Shown[static_cast<int32>(P.Kind)][Index];
+		const int32 Drawn = static_cast<int32>(P.Kind);
+		bDrawn[Drawn] = true;
+		if (Shown[Drawn].IsEmpty())
+		{
+			Shown[Drawn].Init(PeakEffectLimits::Hidden, Particles.Num());
+		}
+		FTransform& Place = Shown[Drawn][Index];
 		if (P.Kind == EBit::Blood)
 		{
 			// Fast drops are drawn out along their way.
@@ -880,6 +892,10 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 	}
 	for (int32 Kind = 0; Kind < Bits.Num(); ++Kind)
 	{
-		Bits[Kind]->BatchUpdateInstancesTransforms(0, Shown[Kind], true, true, true);
+		if (!Shown[Kind].IsEmpty())
+		{
+			Bits[Kind]->BatchUpdateInstancesTransforms(0, Shown[Kind], true, true, true);
+		}
+		bKindShown[Kind] = bDrawn[Kind];
 	}
 }
