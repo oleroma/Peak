@@ -1,8 +1,10 @@
 """The materials of the game for Blender: what its own shaders have worked out (pixels.py), the pictures of the real models, and near
 relatives of the plain materials that Content/Python/init_unreal.py draws in shader code."""
 import ast
+import hashlib
 import json
 import math
+import pathlib
 import re
 
 import bpy
@@ -40,7 +42,7 @@ class Shelf:
         self.real_names, self.looks = names, [(row[0], *(float(value) for value in row[1:])) for row in looks]
         manifest = root / "Assets" / "manifest"
         self.surfaces = {entry["id"].split("/")[1]: entry for entry in json.loads((manifest / "surfaces.json").read_text(encoding="utf-8"))}
-        self.props = {entry["id"]: entry for file in (manifest / "props.json", *sorted(manifest.glob("street_*.json")))
+        self.props = {entry["id"]: entry for file in (*(manifest / f"{kind}.json" for kind in ("props", "people", "weapons")), *sorted(manifest.glob("street_*.json")))
                       for entry in json.loads(file.read_text(encoding="utf-8"))}
         self.fires = json.loads((manifest / "fire.json").read_text(encoding="utf-8"))
         source = (root / "Content" / "Python" / "peak_fire.py").read_text(encoding="utf-8")
@@ -230,12 +232,21 @@ class Shelf:
 
     # ------------------------------------------------------------ real models
 
-    def model_material(self, entry, name, own):
-        """Pictures and factors as peak_assets.py puts them together."""
+    @staticmethod
+    def unpacked(data, extension):
+        """A picture from inside a model as a file of its own, which Blender keeps until it ends."""
+        path = pathlib.Path(bpy.app.tempdir) / (hashlib.sha256(data).hexdigest()[:16] + extension)
+        path.write_bytes(data)
+        return path
+
+    def model_material(self, entry, name, own, fill=0.0):
+        """Pictures and factors as peak_assets.py puts them together. Fill is the light that PeakCharacter.cpp gives people."""
         given = entry.get("materials", {}).get(name, {})
         pictures = {role: self.path(entry, given[role]) for role in ("color", "normal", "orm", "mask", "emissive") if given.get(role, "alpha") != "alpha"}
         if pictures:
             own = {}
+        else:
+            pictures = {role: self.unpacked(*picture) for role, picture in own["pictures"].items()}
 
         def build(s):
             uv = s.out(s.node("ShaderNodeUVMap"), 0, True)
@@ -260,13 +271,17 @@ class Shelf:
             elif not any(glow):
                 glow = None
             surface = s.principled(colour, rough, metal, normal, glow=glow)
+            if fill > 0.0:
+                place = s.node("ShaderNodeNewGeometry").outputs
+                front = s.saturate(s.dot(normal or place["Normal"], place["Incoming"]))
+                surface = s.add(surface, s.emission(s.calc("MULTIPLY", colour, front * fill * (orm[0] if orm else 1.0))))
             if glow is None:
                 surface = self.seen(s, surface, colour)
             if "mask" in given or own.get("cut_out"):
                 hole = s.image(pictures["mask"], uv)[0][0] if "mask" in pictures else alpha
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
             s.finish(surface)
-        return self.once(f"{entry['id']} {name}", build)
+        return self.once(f"{entry['id']} {name} {fill:.3f}", build)
 
     # ------------------------------------------------------------ slots that every place colours for itself
 

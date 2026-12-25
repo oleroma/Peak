@@ -15,6 +15,8 @@ z up. `--draft` is 480 x 270 in under a minute, without it the picture is 1280 x
 | `--fov 90` | degrees across. 90 is what the player has |
 | `--ev 0.2` | exposure, one more is half as bright. Without it the picture gets what the camera of the game would settle on, between the two limits of `Quality.h` |
 | `--hour 0` | 0 is deep night, 1 the blue hour, as `peak.Hour` in the game |
+| `--guard 4290 260 90 aim` | a guard at x and y, on the floor below the height of the eye, turned by degrees from east towards south. `aim`, `carry`, `walk`, `leanleft` or `leanright`. More than once for more of them |
+| `--guard-ahead 10 -1.5 walk` | a guard so many metres before the camera and to the right of it, who looks at it. Both also say how bright he is and how bright what he stands before |
 | `--beside game.jpg` | also writes `<picture>_beside.jpg`: the game on the left, the preview on the right |
 | `--reach 4000` | how far around the eye boxes, models and lamps are drawn, cm |
 | `--keep` | also writes the light itself as `<picture>.npy`, in cd/m², to develop it again with another exposure |
@@ -46,6 +48,9 @@ temporary folder, and built again by itself when a header of `Core` changes.
    `Assets/render/shader.py` and `shaders.py`. A change in a shader shows without a change here.
 3. The results are pictures as large as the view. In the picture itself a material (`looks.py`) looks itself up in them where the camera
    sees it, but only where they show the same number, or edges would bleed. Bounced light and mirrors find the mean colour of the surface.
+
+Guards come from `../guard_mesh.cpp`: `Guard.h` moves one as the game does for two seconds, then the skin of the real model and of his gun
+is written down. They get the fill light of `Tactics.h`, as in the game.
 
 Models keep the textures of their manifests. Near relatives stand in for the plain materials of `init_unreal.py` (`M_Body`, `M_Fabric`,
 ...), which only generated models wear.
