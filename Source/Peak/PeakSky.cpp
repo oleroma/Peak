@@ -80,7 +80,6 @@ APeakSky::APeakSky()
 	Look.bOverride_ColorSaturation = true;
 	Look.ColorSaturation = FVector4(1.0, 1.0, 1.0, 0.93);
 	Look.bOverride_ColorContrast = true;
-	Look.ColorContrast = FVector4(1.0, 1.0, 1.0, 1.05);
 	Look.bOverride_ColorGainShadows = true;
 	Look.ColorGainShadows = FVector4(0.93, 1.0, 1.06, 1.0);
 	Look.bOverride_ColorGainHighlights = true;
@@ -109,6 +108,7 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	Look.AutoExposureMinBrightness = Eye.DarkestEv;
 	Look.AutoExposureMaxBrightness = Eye.BrightestEv;
 	Look.AutoExposureBias = Eye.Bias;
+	Look.ColorContrast = FVector4(1.0, 1.0, 1.0, Eye.Contrast);
 	Look.LumenSkylightLeaking = Eye.SkyLeak;
 	Look.LocalExposureHighlightContrastScale = Eye.Highlights;
 	Look.LocalExposureShadowContrastScale = Eye.Shadows;

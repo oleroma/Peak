@@ -12,6 +12,7 @@ vectors behave like those of HLSL, and compiled. Needs numpy, Pillow and clang++
 import ctypes
 import hashlib
 import importlib
+import os
 import pathlib
 import re
 import subprocess
@@ -380,6 +381,27 @@ class Picture:
         self.mean = [float(value) for value in now.reshape(-1, 4).mean(0)]
 
 
+def stored(file, role):
+    """Picture(file, role), which takes a fifth of a second, out of a folder that all previews share. A change of the file makes a new one."""
+    file = pathlib.Path(file).resolve()
+    about = file.stat()
+    name = hashlib.sha256(f"{file} {role} {about.st_size} {about.st_mtime_ns}".encode()).hexdigest()[:24]
+    kept = pathlib.Path(os.environ.get("PEAK_PREVIEW_CACHE") or pathlib.Path(tempfile.gettempdir()) / "peak_preview") / "pictures" / f"{name}.npz"
+    if not kept.exists():
+        made = Picture(file, role)
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        partial = kept.with_name(f"{name}_{os.getpid()}.npz")
+        numpy.savez(partial, data=made.data, curve=made.curve, size=[made.height, made.width, made.levels], mean=made.mean)
+        partial.replace(kept)
+        return made
+    made = Picture.__new__(Picture)
+    with numpy.load(kept) as found:
+        made.data, made.curve = found["data"], found["curve"]
+        made.height, made.width, made.levels = (int(value) for value in found["size"])
+        made.mean = [float(value) for value in found["mean"]]
+    return made
+
+
 class CTexture(ctypes.Structure):
     _fields_ = [("data", ctypes.c_void_p), ("curve", ctypes.c_void_p), ("width", ctypes.c_int32), ("height", ctypes.c_int32), ("levels", ctypes.c_int32), ("least", ctypes.c_int32)]
 
@@ -495,7 +517,7 @@ def surface(entry, loaded, quality="epic", numbers=None):
         key = str(files[given[role]]) if role in given else kind
         if (key, kind) not in KEPT:
             grey = {"color": (255, 255, 255), "normal": (128, 128, 255), "orm": (255, 255, 255), "mask": (255, 255, 255)}[kind]
-            KEPT[key, kind] = Picture(key if role in given else Image.new("RGB", (4, 4), grey), kind)
+            KEPT[key, kind] = stored(key, kind) if role in given else Picture(Image.new("RGB", (4, 4), grey), kind)
         textures[name] = KEPT[key, kind]
     if "wear" not in KEPT:
         KEPT["wear"] = Picture(ROOT / "Assets" / "Built" / "Surfaces" / "Wear.png", "mask")

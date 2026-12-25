@@ -198,8 +198,10 @@ Vec3 MiddleOfShade(PropKind kind)
 	return (low + high) * 0.5;
 }
 
-void WriteLight(Writer& w, const LampLight& light, double level)
+/** Of is the kind of lamp, by which draw.py --groups keeps the light apart. */
+void WriteLight(Writer& w, const LampLight& light, double level, const std::string& of)
 {
+	w.KeyText("of", of);
 	w.KeyText("form", light.Form == LampLight::Shape::Panel ? "panel" : "bulb");
 	w.KeyNumber("candela", light.Candela * level);
 	w.KeyNumber("width", light.Width);
@@ -302,33 +304,15 @@ void WriteCars(Writer& w, const CityLayout& city)
 	int number = 0;
 	for (const ParkedCar& car : FindCars(city))
 	{
-		++number;
-		const auto bulb = [&w, &car](const Vec3& at, const Vec3& size, CarLight kind)
+		for (const CarBulb& bulb : BulbsOf(car, ++number % 2 == 0))
 		{
 			Frame place = car.At;
-			place.Origin = car.At.ToWorld(at);
+			place.Origin = car.At.ToWorld(bulb.At);
 			w.Open('[');
-			w.Whole(static_cast<long>(kind));
+			w.Whole(static_cast<long>(bulb.Kind));
 			w.Axes(place);
-			w.Way(size);
+			w.Way(bulb.Size);
 			w.Close(']');
-		};
-		if (car.Burning)
-		{
-			continue;
-		}
-		if (car.LightsOn || number % 2 == 0)
-		{
-			for (const double end : {-222.0, 222.0})
-			{
-				bulb({end, -84, 72}, {10, 14, 9}, CarLight::Hazard);
-				bulb({end, 84, 72}, {10, 14, 9}, CarLight::Hazard);
-			}
-		}
-		if (car.LightsOn)
-		{
-			bulb({-226, -62, 62}, {4, 30, 12}, CarLight::Red);
-			bulb({-226, 62, 62}, {4, 30, 12}, CarLight::Red);
 		}
 	}
 	w.Close(']');
@@ -575,7 +559,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		w.KeyPlace("at", lamp.At);
 		w.KeyWay("down", lamp.Down);
 		w.KeyWay("along", lamp.Along);
-		WriteLight(w, lamp.Light, lamp.Level);
+		WriteLight(w, lamp.Light, lamp.Level, lamp.Light.Reach > 2000.0 ? "street" : lamp.Light.Bounce >= 1.0 ? "outdoors" : lamp.Light.Colour.z < 0.6 ? "cosy" : "ceiling");
 		w.Close('}');
 	}
 	for (const Placed& place : city.Decor)
@@ -589,7 +573,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		w.KeyPlace("at", lamp.At);
 		w.KeyWay("down", lamp.Down);
 		w.KeyWay("along", place.At.X);
-		WriteLight(w, lamp.Light, 1.0);
+		WriteLight(w, lamp.Light, 1.0, place.Model);
 		w.Close('}');
 	}
 	for (const WindowLight& window : WindowLightsOf(city))
@@ -600,10 +584,10 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 			continue;
 		}
 		w.Open('{');
-		w.KeyPlace("at", window.At);
+		w.KeyPlace("at", window.At - window.In * window.Back);
 		w.KeyWay("down", window.In);
 		w.KeyWay("along", window.Along);
-		WriteLight(w, window.Light, LookOfHour(hour).Windows * share);
+		WriteLight(w, window.Light, LookOfHour(hour).Windows * share, "windows");
 		w.Close('}');
 	}
 	for (const PropPlace& place : city.Props)
@@ -622,7 +606,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		w.KeyPlace("at", place.At.ToWorld({in.x * place.Scale.x, in.y * place.Scale.y, in.z * place.Scale.z}));
 		w.KeyWay("down", -place.At.Z);
 		w.KeyWay("along", place.At.X);
-		WriteLight(w, LightOfShade(), 1.0);
+		WriteLight(w, LightOfShade(), 1.0, "shades");
 		w.Close('}');
 	}
 	w.Close(']');

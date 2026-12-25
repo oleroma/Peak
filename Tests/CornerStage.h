@@ -93,6 +93,8 @@ struct Carrier
 			out.LeanDeg = Lean;
 			out.MuzzleForwardCm = spec.MuzzleForwardCm;
 			out.Posture = Posture();
+			out.HandSide = 1.0 - 2.0 * HandSwap::Crossed(Change);
+			out.GunLevel = Handling.Level();
 			out.Gun = Id;
 			out.OwnCrouch = OwnCrouch;
 			out.ViewPitchDeg = View;
@@ -133,6 +135,7 @@ struct Carrier
 		Side = carry.y;
 		const ShapeFrame canted = TurnedFrame({}, {View, 0, Lean + Peek.CantDeg()});
 		Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y) + Shot.PastCm() * Peek.Holding(), 0};
+		aside += Shot.Raised(Posture());
 		aside += Shot.Top().Lifted(eye + aside + canted.Turn(carry), Id);
 		const ShapeFrame turned = TurnedFrame({}, {Shot.PitchDeg(), Shot.YawDeg(), Shot.RollDeg()});
 		const Vec3 bore = canted.Turn(turned.X), line = eye + aside + canted.Turn(carry) - bore * carry.x;
@@ -151,6 +154,7 @@ struct Carrier
 		now.AtEdge = Way.AtEdge;
 		now.RollDeg = Lean;
 		now.Shots = Shots;
+		now.KickScale = KickHeld();
 		now.Side = hand;
 		const ShapeFrame held = CarriedOver(Handling.Update(now, dt).Gun, Id, Change, Peek.Holding());
 		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg, 0, 0});
@@ -161,7 +165,8 @@ struct Carrier
 		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
 	}
 
-	Stance Posture() const { return {OwnCrouch + Shot.Top().DuckBy(), 0.0}; }
+	double KickHeld() const { return Lerp(Peek.KickScale(Id != WeaponId::Glock17), PeekTuning::KickHeldOut(Id != WeaponId::Glock17), Shot.Top().Share()); }
+	Stance Posture() const { return {OwnCrouch + Shot.DuckBy(), 0.0}; }
 
 	/** How deep the barrel's middle is in the wall. */
 	double Inside() const
