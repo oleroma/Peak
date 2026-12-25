@@ -77,21 +77,6 @@ struct GroundDress
 		double Basins = 0.0; // where the last one may be. They begin at the corner of the block, not at From
 	};
 
-	/** The spot around which the kerb turns at a corner of a block, as in BuildPavements. */
-	static Vec3 Pivot(const StreetPlan& plan, const StreetPlan::CityBlock& block, int corner)
-	{
-		const int before = block.Before(corner);
-		const Vec3 a = Outwards(block.Along(before)), b = Outwards(block.Along(corner));
-		const double da = WalkOf(plan, block, before) - StreetPlan::Bend, db = WalkOf(plan, block, corner) - StreetPlan::Bend, whole = a.x * b.y - a.y * b.x;
-		const Vec3& at = block.At(corner);
-		return {at.x + (da * b.y - db * a.y) / whole, at.y + (a.x * db - b.x * da) / whole, StreetPlan::Pavement};
-	}
-	static double WalkOf(const StreetPlan& plan, const StreetPlan::CityBlock& block, int side)
-	{
-		const int street = block.StreetOf(side);
-		return street < 0 ? 0.0 : plan.Streets[static_cast<size_t>(street)].Walk;
-	}
-
 	/** Rows of flags, as many as fit the depth, about as long as they are wide. They lie as far as `near` says yes. */
 	template <class Near>
 	static void LayFlags(const StreetPlan& plan, const Walk& walk, const Near& near, PlacedList& out)
@@ -219,9 +204,9 @@ inline void LayPavements(const StreetPlan& plan, PlacedList& out, double reach =
 			const bool bendsLeft = block.StreetOf(block.Before(side)) >= 0, bendsRight = block.StreetOf(block.After(side)) >= 0;
 			GroundDress::Walk walk;
 			walk.Wall = block.Axes(side);
-			walk.Depth = GroundDress::WalkOf(plan, block, side);
-			walk.From = bendsLeft ? walk.Wall.ToLocal(GroundDress::Pivot(plan, block, side)).x : 0.0;
-			walk.To = bendsRight ? walk.Wall.ToLocal(GroundDress::Pivot(plan, block, block.After(side))).x : block.LengthOf(side);
+			walk.Depth = plan.WalkOf(block, side);
+			walk.From = bendsLeft ? walk.Wall.ToLocal(plan.Pivot(block, side)).x : 0.0;
+			walk.To = bendsRight ? walk.Wall.ToLocal(plan.Pivot(block, block.After(side))).x : block.LengthOf(side);
 			walk.Basins = block.LengthOf(side) - 400.0;
 			const Vec3 first = Outwards(block.Along(block.Before(side)));
 			const double turn = std::acos(Clamp(Dot(first, walk.Wall.Y), -1.0, 1.0));
@@ -230,11 +215,11 @@ inline void LayPavements(const StreetPlan& plan, PlacedList& out, double reach =
 			GroundDress::LayKerb(plan, walk, near, out);
 			for (const bool atEnd : {false, true})
 			{
-				GroundDress::FillNook(walk.Wall, walk.Wall.ToLocal(GroundDress::Pivot(plan, block, atEnd ? block.After(side) : side)), atEnd ? block.LengthOf(side) : 0.0, atEnd ? bendsRight : bendsLeft, near, out);
+				GroundDress::FillNook(walk.Wall, walk.Wall.ToLocal(plan.Pivot(block, atEnd ? block.After(side) : side)), atEnd ? block.LengthOf(side) : 0.0, atEnd ? bendsRight : bendsLeft, near, out);
 			}
-			if (bendsLeft && near(GroundDress::Pivot(plan, block, side)))
+			if (bendsLeft && near(plan.Pivot(block, side)))
 			{
-				GroundDress::LayCorner(GroundDress::Pivot(plan, block, side) - Vec3{0, 0, Apart * 0.5}, first, turn, out);
+				GroundDress::LayCorner(plan.Pivot(block, side) - Vec3{0, 0, Apart * 0.5}, first, turn, out);
 			}
 		}
 	}

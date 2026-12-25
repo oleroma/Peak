@@ -321,17 +321,8 @@ inline void CityLayout::BuildPavements()
 {
 	using P = StreetPlan;
 	constexpr double Low = P::Ground - 10.0, Apart = 0.4; // faces nearer to each other than that flicker
-	const auto walk = [this](const P::CityBlock& block, int side) { return block.StreetOf(side) < 0 ? 0.0 : Plan.Streets[static_cast<size_t>(block.StreetOf(side))].Walk; };
 	for (const P::CityBlock& block : Plan.Blocks)
 	{
-		// The kerb turns around one spot at each corner. It lies as far behind both kerbs as the bend is wide.
-		const auto pivot = [&](int corner)
-		{
-			const int before = block.Before(corner);
-			const Vec3 a = Outwards(block.Along(before)), b = Outwards(block.Along(corner));
-			const double da = walk(block, before) - P::Bend, db = walk(block, corner) - P::Bend, whole = a.x * b.y - a.y * b.x;
-			return block.At(corner) + Vec3{(da * b.y - db * a.y) / whole, (a.x * db - b.x * da) / whole, 0};
-		};
 		for (int side = 0; side < block.Sides(); ++side)
 		{
 			if (block.StreetOf(side) < 0)
@@ -340,15 +331,25 @@ inline void CityLayout::BuildPavements()
 			}
 			const bool bendsLeft = block.StreetOf(block.Before(side)) >= 0, bendsRight = block.StreetOf(block.After(side)) >= 0;
 			const Frame f = block.Axes(side);
-			const double wide = walk(block, side), length = block.LengthOf(side);
-			const double from = bendsLeft ? f.ToLocal(pivot(side)).x : 0.0, to = bendsRight ? f.ToLocal(pivot(block.After(side))).x : length;
+			const double wide = Plan.WalkOf(block, side), length = block.LengthOf(side);
+			const Vec3 left = f.ToLocal(Plan.Pivot(block, side)), right = f.ToLocal(Plan.Pivot(block, block.After(side)));
+			const double from = bendsLeft ? left.x : 0.0, to = bendsRight ? right.x : length;
 			// Where two sides meet the pavements overlap, so neighbours never lie at the same height.
 			const double top = -Apart * (side + 1 == block.Sides() ? 2 : side % 2);
 			Add(f, {from, 0, Low - P::Pavement}, {to, wide, top}, Surface::Concrete);
 			Add(f, {from, wide, Low - P::Pavement}, {to, wide + P::Kerb, top}, Surface::DarkConcrete);
+			// Where a narrow pavement meets a wide one, neither reaches the corner of the house.
+			if (bendsLeft && from > 1.0 && left.y > 1.0)
+			{
+				Add(f, {0, 0, Low - P::Pavement}, {from, left.y, -Apart * 5}, Surface::Concrete);
+			}
+			if (bendsRight && to < length - 1.0 && right.y > 1.0)
+			{
+				Add(f, {to, 0, Low - P::Pavement}, {length, right.y, -Apart * 5}, Surface::Concrete);
+			}
 			if (bendsLeft)
 			{
-				const Vec3 middle = pivot(side), first = Outwards(block.Along(block.Before(side)));
+				const Vec3 middle = Plan.Pivot(block, side), first = Outwards(block.Along(block.Before(side)));
 				const double turn = std::acos(Clamp(Dot(first, f.Y), -1.0, 1.0));
 				const int parts = std::max(static_cast<int>(std::ceil(turn / (Pi / 8.0))), 1);
 				for (int n = 0; n < parts; ++n)

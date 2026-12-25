@@ -493,15 +493,44 @@ struct StreetPlan
 		}
 		return -1;
 	}
-	/** The top of the road or of the pavement. */
-	double HeightAt(const Vec3& p) const
+	/** The pavement before a side of a block, 0 where no street runs. */
+	double WalkOf(const CityBlock& block, int side) const { return block.StreetOf(side) < 0 ? 0.0 : Streets[static_cast<size_t>(block.StreetOf(side))].Walk; }
+	/** The spot around which the kerb turns at a corner of a block. It lies as far behind both kerbs as the bend is wide. */
+	Vec3 Pivot(const CityBlock& block, int corner) const
 	{
-		return std::any_of(Streets.begin(), Streets.end(), [&](const Street& street)
-		{
-			const Vec3 at = street.Axes().ToLocal(p);
-			return at.x > 0.0 && at.x < street.Length() && std::fabs(at.y) < street.Road();
-		}) ? Ground : Pavement;
+		const int before = block.Before(corner);
+		const Vec3 a = Outwards(block.Along(before)), b = Outwards(block.Along(corner));
+		const double da = WalkOf(block, before) - Bend, db = WalkOf(block, corner) - Bend, whole = a.x * b.y - a.y * b.x;
+		return {block.At(corner).x + (da * b.y - db * a.y) / whole, block.At(corner).y + (a.x * db - b.x * da) / whole, Pavement};
 	}
+	/** On a block or on the pavement around it, up to the kerb. */
+	bool OnPavement(const Vec3& p) const
+	{
+		return std::any_of(Blocks.begin(), Blocks.end(), [&](const CityBlock& block)
+		{
+			for (int side = 0; side < block.Sides(); ++side)
+			{
+				const Frame f = block.Axes(side);
+				const double walk = WalkOf(block, side);
+				if (f.ToLocal(p).y > walk)
+				{
+					return false;
+				}
+				if (walk > 0.0 && WalkOf(block, block.Before(side)) > 0.0)
+				{
+					// Beyond the pivot, on the way to the corner, only what the bend leaves.
+					const Vec3 pivot = Pivot(block, side), off{p.x - pivot.x, p.y - pivot.y, 0}, before = block.Along(block.Before(side));
+					if (Dot(off, before) > 0.0 && Dot(off, f.X) < 0.0 && Length(off) > Bend)
+					{
+						return false;
+					}
+				}
+			}
+			return true;
+		});
+	}
+	/** The top of the road or of the pavement. */
+	double HeightAt(const Vec3& p) const { return OnStreet(p) && !OnPavement(p) ? Ground : Pavement; }
 	/** On a street, on a square, or between the houses and a tower. */
 	bool IsOpen(const Vec3& p) const
 	{
