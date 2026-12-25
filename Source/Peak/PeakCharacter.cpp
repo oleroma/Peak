@@ -616,6 +616,11 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 		if (!Condition.Conscious && GetCapsuleComponent()->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
 		{
 			bOutOfTheWay = true;
+			const APeakGameMode* Game = APeakGameMode::Get(this);
+			if (Game && Game->Sound() && GetGameTimeSinceCreation() > 2.0f) // the dead who lie there from the start make no noise
+			{
+				Game->Sound()->Collapse(BodyFrame().GetLocation());
+			}
 			GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, Response);
 		}
 		else if (Condition.Conscious)
@@ -747,6 +752,10 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 			const StepGait Kind = bIsCrouched ? StepGait::Creep : Speed > 420.0 ? StepGait::Run : StepGait::Walk;
 			const double Hurt = Plant.Side == Condition.LimpSide ? 0.45 * Condition.Limp : 0.0;
 			Game->Sound()->Footstep(Feet, Kind, static_cast<float>((Speed < 60.0 ? 0.5 : 1.0) * (1.0 - Hurt)));
+		}
+		if (Vitals.Treating())
+		{
+			Game->Sound()->Bandage(ChestLocation(), Vitals.TreatmentProgress());
 		}
 		if (IsPlayerControlled())
 		{
@@ -1092,7 +1101,7 @@ void APeakCharacter::DropGun(double DeltaSeconds)
 				const APeakGameMode* Game = APeakGameMode::Get(this);
 				if (Game && Game->Sound())
 				{
-					Game->Sound()->Thud(To, 0.3f);
+					Game->Sound()->GunDrop(Held, To);
 				}
 			}
 			else
@@ -1273,6 +1282,11 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 	else if (Vitals.Dying())
 	{
 		Reaction.Die(Roll);
+		const APeakGameMode* Game = APeakGameMode::Get(this);
+		if (Game && Game->Sound() && !IsPlayerControlled())
+		{
+			Game->Sound()->Speak(Bark::Dying, HeadLocation(), 0.8f, GetUniqueID());
+		}
 	}
 	else
 	{

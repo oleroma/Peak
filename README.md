@@ -105,4 +105,4 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 
-Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.
+Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`; `Core/SoundPaths.h` finds the door or stair they are heard through, and `Tools/sound/render.cpp` writes them to WAV files.
