@@ -80,7 +80,7 @@ private:
 	UPROPERTY() TObjectPtr<APeakSkyline> Horizon; // the rest of the city
 
 	UPROPERTY()
-	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn, then all again for what is drawn as a model
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn, then again for the other finish, for what is drawn as a model and for rods
 
 	TUniquePtr<PeakCore::CityLayout> City;
 };

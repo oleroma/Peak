@@ -2,6 +2,7 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Core/Bars.h"
 #include "Core/EdgeCover.h"
 #include "Core/Fires.h"
 #include "Core/Skyline.h"
@@ -25,8 +26,8 @@ constexpr int32 Moments = static_cast<int32>(Moment::Count);
 static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
 static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds % Moments); }
 constexpr int32 PerLayer = Kinds * Moments;
-/** Every surface has three meshes: its usual finish, another one such as floorboards, and the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps. */
-constexpr int32 OtherFinish = PerLayer, Dressed = PerLayer * 2, AllMeshes = PerLayer * 3;
+/** Every surface has four meshes: its usual finish, another one such as floorboards, the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps, and the rods among those, which nobody gets caught on. */
+constexpr int32 OtherFinish = PerLayer, Dressed = PerLayer * 2, Rods = PerLayer * 3, AllMeshes = PerLayer * 4;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
@@ -47,7 +48,7 @@ APeakCity::APeakCity()
 	CedarRoot->SetMobility(EComponentMobility::Movable);
 	static const TCHAR* const Prefixes[] = {TEXT(""), TEXT("Before"), TEXT("After")};
 	static_assert(UE_ARRAY_COUNT(Prefixes) == static_cast<int32>(Moment::Count), "one prefix per moment");
-	static const TCHAR* const LayerNames[] = {TEXT(""), TEXT("Other"), TEXT("Dressed")};
+	static const TCHAR* const LayerNames[] = {TEXT(""), TEXT("Other"), TEXT("Dressed"), TEXT("Rods")};
 	for (int32 Index = 0; Index < PeakCityMeshes::AllMeshes; ++Index)
 	{
 		const bool bCedar = PeakCityMeshes::MomentOf(Index) == Moment::Before;
@@ -62,6 +63,10 @@ APeakCity::APeakCity()
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
 		Mesh->SetGenerateOverlapEvents(false);
 		Mesh->SetCanEverAffectNavigation(false); // the bots have their own nodes in CityLayout
+		if (Index >= PeakCityMeshes::Rods)
+		{
+			Mesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+		}
 		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember
 			&& Kind < Surface::TileFloor && !PeakCityMeshes::IsDressed(Index)); // what lies flat on a floor throws none
 		Surfaces.Add(Mesh);
@@ -118,7 +123,7 @@ void APeakCity::Build()
 	{
 		FTransform Transform = Peak::ToUnreal(B.Box);
 		Transform.SetScale3D(Peak::ToUnreal(B.Half) / 50.0); // the engine cube is 100 wide
-		const int32 Layer = bModels && B.Prop >= 0 ? PeakCityMeshes::Dressed : HasOtherFinish(B) ? PeakCityMeshes::OtherFinish : 0;
+		const int32 Layer = bModels && GivesWay(B) ? PeakCityMeshes::Rods : bModels && B.Prop >= 0 ? PeakCityMeshes::Dressed : HasOtherFinish(B) ? PeakCityMeshes::OtherFinish : 0;
 		const int32 Mesh = Layer + static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material);
 		Instances[Mesh].Add(Transform);
 		const EdgeData Edge = Cover.Look(B);
