@@ -50,6 +50,10 @@ def source(name):
 
 # ---------------------------------------------------------------- models made by others
 
+# The steel and chrome of the sedan, without pictures: each material is a draw call.
+BRIGHT = dict.fromkeys(("MetalStainlessSteelBrushedElongated005_2K", "MetalStainlessSteelBrushedElongated005_2K.001", "Metal_-_Chrome_-_Rough"), (0.45, 0.46, 0.47, 1.0))
+
+
 # file: which file of the source. yaw: degrees that turn its front to where Props.h wants it. tris: the budget.
 # rules: material name pattern -> what becomes of it: "keep" (its own textures), "flat" (one colour of the palette),
 # "drop", or a part: "Glass", "Glow", "Tail". budget: share of triangles by material pattern, before the common reduction.
@@ -82,8 +86,8 @@ MODELS = {
     "Suitcase": dict(source="suitcase", file="scene.gltf", tris=4000, size=512, drop=r"^Sweep_2|^Cube_Mat", recolour={"Mat.1": (0.018, 0.026, 0.045, 1.0)}),
     "Locker": dict(source="locker", file="sf_locker.gltf", tris=3500, size=1024),
     "CarSedan": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=20000, size=512, car=True),
-    "CarSedanOpen": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=14000, size=512, car=True),
-    "CarDoor": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=2000, size=512, car=True, share="CarSedanOpen"),
+    "CarSedanOpen": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=11000, size=512, car=True, recolour=BRIGHT, metal=1.0, sheen=0.3),
+    "CarDoor": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=2000, size=512, car=True, recolour=BRIGHT, metal=1.0, sheen=0.3, share="CarSedanOpen"),
     "CarHatchback": dict(source="cars", file="scene.gltf", yaw=55, tris=9000, size=1024, car=True, pick=r"^Hatchback", silver=True),
     "CarBurnt": dict(source="cars", file="scene.gltf", yaw=55, tris=6000, size=1024, car=True, pick=r"^Hatchback", burnt=True),
     "CarSuv": dict(source="cars", file="scene.gltf", yaw=162, tris=9000, size=1024, car=True, pick=r"^SUV", recolour={"Wheel_6": (0.012, 0.012, 0.0125, 1.0)}, sheen=0.85),
@@ -92,7 +96,7 @@ MODELS = {
 }
 
 SEDAN = {
-    r"Car_Paint": "Paint", r"Glass_ext|Glass_-_Clear$": "Glass", r"Glass_-_Red": "Tail", r"Clear_-_Bumps": "Glow",
+    r"Car_Paint": "Paint", r"Glass_ext|Glass_-_Clear$": "Glass", r"Glass_-_Red|MetalStainless|Chrome": "flat", r"Clear_-_Bumps": "Glow",
     r"engine|suspension|car-bottom": "flat", r"": "auto",
 }
 
@@ -186,7 +190,7 @@ def convert(name, how):
             bpy.data.objects.remove(o)
     looks = gltf_materials(path)
     for key, colour in how.get("recolour", {}).items():
-        looks[key].update(base=colour, rough=how.get("sheen", 0.4), metal=0.0)
+        looks[key].update(base=colour, rough=how.get("sheen", 0.4), metal=how.get("metal", 0.0))
     lo, hi = BOXES[name]
     lib.turn(objects, how.get("yaw", 0))
     if how.get("about"):  # parts that the rig of the source would have turned

@@ -35,7 +35,7 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	pose.Lean.Posture = {crouch, down};
 	Gait gait;
 	GaitInput in;
-	in.Hold = 1.0;
+	in.Hold = in.Shouldered = 1.0;
 	in.Aim = aim;
 	in.Velocity = {speed, 0, 0};
 	constexpr double Dt = 1.0 / 120.0;
@@ -47,9 +47,10 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	}
 	GunHold hold;
 	hold.Firmness = conscious ? 1.0 : 0.0;
+	hold.Shouldered = 1.0;
 	const Vec3 origin = pose.AimPoint({});
 	hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - origin, pose.AimPoint({0, 1, 0}) - origin, pose.AimPoint({0, 0, 1}) - origin};
-	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim);
+	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim));
 	HoldGun(pose, hold);
 	out.Bones = PosePerson(PlaceBody(pose, hold), hold);
 	return out;
