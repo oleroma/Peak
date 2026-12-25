@@ -37,9 +37,9 @@ struct WallPlan
 
 /**
  * Two windows in a tile where the wall has piers in its middle, one where it has none. Bars between panes are thin and stop no bullet.
- * The hall at the foot of Alder (storey 0) is glass down to the floor between granite piers.
+ * The hall at the foot of Alder, two storeys high, is glass down to the floor between granite piers.
  */
-constexpr WallPlan WallPlanOf(TowerLook look, int storey = 1)
+constexpr WallPlan WallPlanOf(TowerLook look, int storey = 2)
 {
 	switch (look)
 	{
@@ -47,11 +47,17 @@ constexpr WallPlan WallPlanOf(TowerLook look, int storey = 1)
 	case TowerLook::Cedar: return {90.0, 305.0, 6.0, 3, {{{0.0, 20.0}, {185.0, 215.0}, {380.0, 400.0}}}};
 	case TowerLook::Alder: break;
 	}
-	return storey == 0 ? WallPlan{10.0, WallPlan::Ceiling, 2.0, 2, {{{0.0, 35.0}, {365.0, 400.0}, {}}}} : WallPlan{};
+	return storey < 2 ? WallPlan{10.0, WallPlan::Ceiling, 2.0, 2, {{{0.0, 35.0}, {365.0, 400.0}, {}}}} : WallPlan{};
 }
 
 /** The wall round roofs and terraces, above the top of their slab. Its outer face lies in the plane of the wall below. */
 inline constexpr double RoofWallHeight = 105.0, RoofWallThickness = 20.0;
+
+/** What stays free in a tile with a door, along the tile and above the floor. */
+struct DoorWay
+{
+	static constexpr double From = 110.0, To = 290.0, Height = 240.0;
+};
 
 /** 4 m of the outer wall of one storey. */
 struct WallTile
@@ -63,7 +69,9 @@ struct WallTile
 		Stump, // so are the piers, and what is left of the parapet has a ragged top
 		Torn,  // no wall at all: the floor ends at a broken edge
 		Blind, // a wall without a window
-		Door   // the way leads through it, at the foot of a tower or onto a terrace
+		Door,  // the way leads through it, at the foot of a tower or onto a terrace. CityLayout.h leaves it open from pier to pier;
+		       // the model brings its own boxes (StreetThings.h) and keeps out of DoorWay
+		Shut   // a door as well, to the left or right of that one, but it does not open. Its boxes are those of a whole tile
 	};
 	enum class End : uint8_t
 	{
