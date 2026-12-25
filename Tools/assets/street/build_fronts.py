@@ -1172,11 +1172,30 @@ def common_brick(kit):
     return kit
 
 
+def bare(kit, wide, high):
+    common_brick(kit)
+    kit.quad([(-wide / 2, 0, 0), (wide / 2, 0, 0), (wide / 2, 0, high), (-wide / 2, 0, high)], (0, 1, 0), "Brick")
+
+
 @model
 def SideWall(kit):
     """Plain brick, 600 long and one storey high."""
-    common_brick(kit)
-    kit.quad([(-W_SIDE / 2, 0, 0), (W_SIDE / 2, 0, 0), (W_SIDE / 2, 0, H_SIDE), (-W_SIDE / 2, 0, H_SIDE)], (0, 1, 0), "Brick")
+    bare(kit, W_SIDE, H_SIDE)
+
+
+@model
+def SideWallFlat(kit):
+    bare(kit, W_SIDE, H_SIDE / 3)
+
+
+@model
+def SideWallNarrow(kit):
+    bare(kit, W_SIDE / 3, H_SIDE)
+
+
+@model
+def SideWallSmall(kit):
+    bare(kit, W_SIDE / 3, H_SIDE / 3)
 
 
 @model
@@ -1190,6 +1209,11 @@ def SideWallWindows(kit):
         kit.arch(x0, x1, z1, rise, 2 * R, -3, 1.0, "Brick", stones=11, stand=True)
         stone_sill(kit, B * 2.3, z0, x=(x0 + x1) / 2)
         kit.sash(x0, z0, x1, z1, PANE, grid=(2, 1), rise=rise)
+        for i in range(6):  # bars against burglars
+            x = x0 + 7 + i * (x1 - x0 - 14) / 5
+            kit.rod((x, 4, z0 - 4), (x, 4, z1 + 4), 0.9, "Frame", sides=6)
+        for z in (z0 + 10, z1 - 12):
+            kit.box((x0 - 6, 2.4, z), (x1 + 6, 5.2, z + 3), "Frame", bevel=0.4, grain="x")
 
 
 @model

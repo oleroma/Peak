@@ -3406,6 +3406,213 @@
   ]
  },
  {
+  "id": "Street/FrontSideWallFlat",
+  "kind": "static_mesh",
+  "title": "SideWallFlat",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_10 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontSideWallFlat/FrontSideWallFlat.glb",
+    "sha256": "133f94f3bcbb0070215735271b1cb7f9d3e5c95bae3cb61d121875230c2e4ec7",
+    "bytes": 1268
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "sha256": "4c25ab8541cedd28f07672970e5e8eecd25c506f5e4a9d53d1b0a636e35a2946",
+    "bytes": 2417827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "sha256": "7a01acd1f4ecd0de5e7755bc411e7f43278327513a0712002c2ead3aa24c8444",
+    "bytes": 2984617,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "sha256": "8303f532dbe633e6ac10dcbbafd14ffc23d0c3a07de8a399beb5eab3d8491e3e",
+    "bytes": 3630070,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontSideWallFlat/FrontSideWallFlat.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 2,
+  "box_cm": [
+   [
+    -300.0,
+    0.0,
+    0.0
+   ],
+   [
+    300.0,
+    0.0,
+    101.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSideWallNarrow",
+  "kind": "static_mesh",
+  "title": "SideWallNarrow",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_10 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontSideWallNarrow/FrontSideWallNarrow.glb",
+    "sha256": "63670769d9f230cd9b20b885cf77b509aa1c1a4128f6088f5c6edc923f8e32ef",
+    "bytes": 1268
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "sha256": "4c25ab8541cedd28f07672970e5e8eecd25c506f5e4a9d53d1b0a636e35a2946",
+    "bytes": 2417827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "sha256": "7a01acd1f4ecd0de5e7755bc411e7f43278327513a0712002c2ead3aa24c8444",
+    "bytes": 2984617,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "sha256": "8303f532dbe633e6ac10dcbbafd14ffc23d0c3a07de8a399beb5eab3d8491e3e",
+    "bytes": 3630070,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontSideWallNarrow/FrontSideWallNarrow.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 2,
+  "box_cm": [
+   [
+    -100.0,
+    0.0,
+    0.0
+   ],
+   [
+    100.0,
+    0.0,
+    304.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSideWallSmall",
+  "kind": "static_mesh",
+  "title": "SideWallSmall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_10 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontSideWallSmall/FrontSideWallSmall.glb",
+    "sha256": "73051dc7755cff6352e80918374475af1f1b09c013e179e4b861b467878fc09f",
+    "bytes": 1268
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "sha256": "4c25ab8541cedd28f07672970e5e8eecd25c506f5e4a9d53d1b0a636e35a2946",
+    "bytes": 2417827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "sha256": "7a01acd1f4ecd0de5e7755bc411e7f43278327513a0712002c2ead3aa24c8444",
+    "bytes": 2984617,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "sha256": "8303f532dbe633e6ac10dcbbafd14ffc23d0c3a07de8a399beb5eab3d8491e3e",
+    "bytes": 3630070,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontSideWallSmall/FrontSideWallSmall.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 2,
+  "box_cm": [
+   [
+    -100.0,
+    0.0,
+    0.0
+   ],
+   [
+    100.0,
+    0.0,
+    101.6
+   ]
+  ]
+ },
+ {
   "id": "Street/FrontSideWallWindows",
   "kind": "static_mesh",
   "title": "SideWallWindows",
@@ -3416,8 +3623,8 @@
   "files": [
    {
     "path": "Street/FrontSideWallWindows/FrontSideWallWindows.glb",
-    "sha256": "287cca6ff8fb26928bbd53a02147710b802794aa585095e2bafea1c9aa46d216",
-    "bytes": 123304
+    "sha256": "570cadcf07236cb80ff8e81ec46d1049e6fc8478af198dd13b72971eee2c6550",
+    "bytes": 153256
    },
    {
     "path": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
@@ -3480,7 +3687,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2772,
+  "triangles": 3476,
   "box_cm": [
    [
     -300.0,

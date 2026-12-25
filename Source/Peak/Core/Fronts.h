@@ -167,38 +167,39 @@ public:
 		}
 	}
 
-	/** Brick on both sides, from the height at which they can be seen. */
-	void Sides(double depth, double left, double right)
+	/** Brick on a bare wall of the house, with a few small windows and a chimney. */
+	void Side(const Frame& wall, double length, double low, double high)
 	{
-		const double high = Lot.Height - Deck;
-		const int rows = std::max(static_cast<int>(std::lround(high / 304.8)), 1), columns = std::max(static_cast<int>(std::lround(depth / 600.0)), 1);
-		const double tall = high / rows, wide = depth / columns;
 		const Vec3& brick = Pick(CommonBricks, 81);
-		for (const double side : {-1.0, 1.0})
+		const std::vector<Strip> across = Strips(length, 600.0, 200.0), up = Strips(high - low, 304.8, 101.6);
+		const unsigned own = Lot.Seed * 7u + static_cast<unsigned>(std::lround(std::fabs(wall.Origin.x) + std::fabs(wall.Origin.y)));
+		const int flue = high - low > 500.0 && Luck(own, 82) < 0.5 ? static_cast<int>(Luck(own, 83) * static_cast<double>(across.size())) : -1;
+		const auto put = [&](const char* model, double x, double z, const Vec3& scale, double seed)
 		{
-			const double from = side < 0.0 ? left : right;
-			const unsigned which = side < 0.0 ? 0u : 1u;
-			const int flue = Luck(Lot.Seed, 82, which) < 0.45 && Lot.Height > 1200.0 ? static_cast<int>(Luck(Lot.Seed, 83, which) * columns) : -1;
-			for (int row = 0; row < rows; ++row)
+			Placed p;
+			p.Model = model;
+			p.At = wall;
+			p.At.Origin = wall.ToWorld({x, 0.4, z});
+			p.Scale = scale;
+			p.Tint = brick;
+			p.Seed = seed;
+			Out.push_back(p);
+		};
+		for (size_t i = 0; i < across.size(); ++i)
+		{
+			const Strip& a = across[i];
+			const bool holed = static_cast<int>(i) != flue && a.Large && Luck(own, 84, static_cast<unsigned>(i)) < 0.45;
+			for (size_t j = 0; j < up.size(); ++j)
 			{
-				if ((row + 1) * tall <= from)
-				{
-					continue;
-				}
-				for (int column = 0; column < columns; ++column)
-				{
-					const Frame f = SideFrame(side, {side * (Lot.Width * 0.5 + 0.4), -(column + 0.5) * wide, row * tall});
-					const bool windows = column != flue && row > 1 && row * tall > from + 100.0 && Luck(Lot.Seed, 84, which * 64 + static_cast<unsigned>(column)) < 0.5;
-					PutAt(windows ? "Street/FrontSideWallWindows" : "Street/FrontSideWall", f, {wide / 600.0, 1, tall / 304.8}, brick, Luck(Lot.Seed, 85, static_cast<unsigned>(row * 8 + column), which));
-					if (column == flue)
-					{
-						PutAt("Street/FrontSideFlue", f, {1, 1, tall / 304.8}, brick);
-					}
-				}
+				const Strip& u = up[j];
+				const char* model = !a.Large ? (u.Large ? "Street/FrontSideWallNarrow" : "Street/FrontSideWallSmall") : !u.Large ? "Street/FrontSideWallFlat"
+					: holed && low + u.Middle - u.Size * 0.5 > 500.0 && u.Middle - u.Size * 0.5 > 60.0 ? "Street/FrontSideWallWindows" : "Street/FrontSideWall";
+				put(model, a.Middle, low + u.Middle - u.Size * 0.5, {a.Scale, 1, u.Scale}, Luck(own, 85, static_cast<unsigned>(i), static_cast<unsigned>(j)));
 			}
-			if (flue >= 0 && from < high)
+			if (static_cast<int>(i) == flue)
 			{
-				PutAt("Street/FrontSideFlueTop", SideFrame(side, {side * Lot.Width * 0.5, -(flue + 0.5) * wide, high}), {1, 1, 1}, brick);
+				put("Street/FrontSideFlue", a.Middle, low, {1, 1, (high - low) / 304.8}, 0.0);
+				put("Street/FrontSideFlueTop", a.Middle, high, {1, 1, 1}, 0.0);
 			}
 		}
 	}
@@ -262,7 +263,31 @@ private:
 		double At, Stretch;
 	};
 
-	enum { DoorA, DoorB, DoorC, Shut380, Wood380, Shut380B, Metal380, Shut480, Metal480, Shut480B, Wood480, Metal600, Coffee380, Bar480, Deli600,
+	/** A length cut into large and small pieces that are hardly stretched. */
+	struct Strip
+	{
+		double Middle, Size, Scale;
+		bool Large;
+	};
+	static std::vector<Strip> Strips(double length, double large, double small)
+	{
+		std::vector<Strip> strips;
+		const int many = static_cast<int>(length / large + 0.08);
+		const double left = length - many * large;
+		const int few = many > 0 && left < small * 0.5 ? 0 : std::max(static_cast<int>(std::lround(left / small)), 1);
+		const double scale = few > 0 ? 1.0 : length / (many * large), rest = few > 0 ? left / few : 0.0;
+		double at = 0.0;
+		for (int n = 0; n < many + few; ++n)
+		{
+			const double size = n < many ? large * scale : rest;
+			strips.push_back({at + size * 0.5, size, n < many ? scale : rest / small, n < many});
+			at += size;
+		}
+		return strips;
+	}
+
+	enum { DoorA, DoorB, DoorC, Shut380, Wood380, Shut380B, Metal380, Shut480, Metal480, Shut480B, Wood480, Metal600,
+		Deli600, Coffee380, Laundry480, Bank600, Pizza380, Bar480, Pharmacy600, Nails380, Hardware480,
 		IronBay, IronDoor, OfficeBay, OfficeDoor, LoftBay, LoftGate, WhiteBay, WhiteDoor, BrownBay, BrownDoor };
 	static const Unit& UnitOf(int n)
 	{
@@ -279,9 +304,16 @@ private:
 			{"Street/FrontShopShut480B", 480},
 			{"Street/FrontShopWood480", 480, Unit::Wood, 316},
 			{"Street/FrontShopMetal600", 600, Unit::Tile, 314},
-			{"Street/FrontShopCoffee380", 380, Unit::Own, 0, 130, 296, true, {{{-135, 38, 0}, {-65, 86, 93}, Surface::Wood}, {{-60, 26, 0}, {50, 52, 46}, Surface::Wood}}},
-			{"Street/FrontShopBar480", 480, Unit::Own, 0, 160, 296, true},
+			// Those with their lights on, in the order in which they follow each other down a street.
 			{"Street/FrontShopDeli600", 600, Unit::Own, 0, 220, 262, false, {{{-272, 0, 0}, {-64, 82, 97}, Surface::Wood}, {{60, 0, 0}, {192, 70, 105}, Surface::Steel}, {{194, 0, 0}, {262, 38, 130}, Surface::Wood}}},
+			{"Street/FrontShopCoffee380", 380, Unit::Own, 0, 130, 296, true, {{{-135, 38, 0}, {-65, 86, 93}, Surface::Wood}, {{-60, 26, 0}, {50, 52, 46}, Surface::Wood}}},
+			{"Street/FrontShopLaundry480", 480, Unit::Own, 0, 215, 303, false},
+			{"Street/FrontShopBank600", 600, Unit::Own, 0, 240, 288, false},
+			{"Street/FrontShopPizza380", 380, Unit::Own, 0, 150, 285, true, {{{-61, 0, 88}, {178, 26, 94}, Surface::Steel}}},
+			{"Street/FrontShopBar480", 480, Unit::Own, 0, 160, 296, true},
+			{"Street/FrontShopPharmacy600", 600, Unit::Own, 0, 230, 296, false},
+			{"Street/FrontShopNails380", 380, Unit::Own, 0, 150, 280, true},
+			{"Street/FrontShopHardware480", 480, Unit::Own, 0, 200, 290, true, {{{-222, 6, 0}, {-168, 62, 66}, Surface::Steel}, {{-159, 7, 0}, {-121, 45, 60}, Surface::Steel}, {{174, 8, 0}, {231, 54, 196}, Surface::Wood}}},
 			{"Street/FrontGroundIron", 274.32, Unit::House},
 			{"Street/FrontGroundIronDoor", 274.32, Unit::House, 0, 0, 0, true, {{{-116, 0, 0}, {116, 34, 14}, Surface::Concrete}}},
 			{"Street/FrontGroundOffice", 304.8, Unit::House},
@@ -327,41 +359,70 @@ private:
 		}
 		return parts;
 	}
+	/**
+	 * Which shops have their lights on, from left to right. The street is cut into stretches of 7 m, each with one of nine shops, so
+	 * the same one comes again after 63 m. Across the street they are shifted by half as much.
+	 */
+	std::vector<int> LitUnits() const
+	{
+		std::vector<int> lit;
+		if (!Lot.LitShops)
+		{
+			return lit;
+		}
+		constexpr double Stretch = 700.0;
+		constexpr int Kinds = Hardware480 - Deli600 + 1;
+		const Frame& foot = Lot.Foot;
+		const bool turned = foot.X.x < -0.01 || (foot.X.x < 0.01 && foot.X.y < 0.0);
+		const double middle = Dot(foot.Origin, foot.X), half = Lot.Width * 0.5;
+		double sum = Lot.Width < 520.0 ? 0.0 : 140.0;
+		for (int n = static_cast<int>(std::ceil((middle - half) / Stretch - 0.5)); (n + 0.5) * Stretch < middle + half; ++n)
+		{
+			const int place = turned ? -1 - n + Kinds / 2 : n, unit = Deli600 + ((place % Kinds) + Kinds) % Kinds;
+			if (sum + UnitOf(unit).Width < Lot.Width * 1.09)
+			{
+				sum += UnitOf(unit).Width;
+				lit.push_back(unit);
+			}
+		}
+		return lit;
+	}
+
 	std::vector<Part> ShopGround() const
 	{
-		// Lights are on in one shop, in two if the house is wide. The houses next door have others.
-		const int first = static_cast<int>(Lot.Seed % 3u), second = Lot.Width > 1100.0 ? (first + 1) % 3 : first;
-		const auto lit = [&](int kind) { return Lot.LitShops && (kind == first || kind == second); };
-		const bool deli = lit(0);
+		const std::vector<int> lit = LitUnits();
+		double given = 0.0;
+		for (const int unit : lit)
+		{
+			given += UnitOf(unit).Width;
+		}
+		// Doors and shut shops fill the rest. All ways to do it that come close are as good as each other.
 		double best = 1e9;
 		int doors = 0, small = 0, middle = 0, large = 0;
 		const int most = static_cast<int>(Lot.Width / 380.0) + 1;
-		for (int d = Lot.Width < 520.0 ? 0 : 1; d <= (Lot.Width > 1300.0 ? 2 : 1); ++d)
+		for (int d = Lot.Width < 520.0 ? 0 : 1; d <= (Lot.Width > 1100.0 ? 2 : 1); ++d)
 		{
 			for (int a = 0; a <= most; ++a)
 			{
 				for (int b = 0; b <= most; ++b)
 				{
-					for (int c = deli ? 1 : 0; c <= 1; ++c)
+					for (int c = 0; c <= 1; ++c)
 					{
-						const double sum = 140.0 * d + 380.0 * a + 480.0 * b + 600.0 * c;
-						if (sum <= 0.0)
+						const double sum = given + 140.0 * d + 380.0 * a + 480.0 * b + 600.0 * c;
+						if (sum > 0.0)
 						{
-							continue;
-						}
-						// All that come close are as good as each other, but a light should not be left out.
-						const double off = std::max(std::fabs(sum / Lot.Width - 1.0), 0.05) + 0.03 * Luck(Lot.Seed, 31, static_cast<unsigned>(a * 16 + b), static_cast<unsigned>(d * 2 + c))
-							+ (lit(1) && b == 0 ? 0.04 : 0.0) + (lit(2) && a == 0 ? 0.04 : 0.0);
-						if (off < best)
-						{
-							best = off;
-							doors = d, small = a, middle = b, large = c;
+							const double off = std::max(std::fabs(sum / Lot.Width - 1.0), 0.05) + 0.03 * Luck(Lot.Seed, 31, static_cast<unsigned>(a * 16 + b), static_cast<unsigned>(d * 2 + c));
+							if (off < best)
+							{
+								best = off;
+								doors = d, small = a, middle = b, large = c;
+							}
 						}
 					}
 				}
 			}
 		}
-		const double stretch = Lot.Width / (140.0 * doors + 380.0 * small + 480.0 * middle + 600.0 * large);
+		const double stretch = Lot.Width / (given + 140.0 * doors + 380.0 * small + 480.0 * middle + 600.0 * large);
 		double x = -Lot.Width * 0.5;
 		std::vector<Part> parts;
 		const auto take = [&](int unit)
@@ -378,26 +439,29 @@ private:
 		}
 		// No two shops of a house are alike.
 		int smalls = static_cast<int>(Luck(Lot.Seed, 35) * 4.0), middles = static_cast<int>(Luck(Lot.Seed, 36) * 4.0);
-		bool coffee = lit(2), bar = lit(1);
-		while (small + middle + large > 0)
+		size_t next = 0;
+		while (small + middle + large + static_cast<int>(lit.size() - next) > 0)
 		{
-			const int pick = static_cast<int>(Luck(Lot.Seed, 34, static_cast<unsigned>(small * 64 + middle * 8 + large)) * (small + middle + large));
-			if (pick < small)
+			const int left = static_cast<int>(lit.size() - next);
+			int pick = static_cast<int>(Luck(Lot.Seed, 34, static_cast<unsigned>(small * 64 + middle * 8 + large), static_cast<unsigned>(left)) * (small + middle + large + left));
+			if ((pick -= left) < 0)
+			{
+				take(lit[next++]);
+			}
+			else if ((pick -= small) < 0)
 			{
 				--small;
-				take(coffee ? Coffee380 : Shut380 + smalls++ % 4);
-				coffee = false;
+				take(Shut380 + smalls++ % 4);
 			}
-			else if (pick < small + middle)
+			else if ((pick -= middle) < 0)
 			{
 				--middle;
-				take(bar ? Bar480 : Shut480 + middles++ % 4);
-				bar = false;
+				take(Shut480 + middles++ % 4);
 			}
 			else
 			{
 				--large;
-				take(deli ? Deli600 : Metal600);
+				take(Metal600);
 			}
 		}
 		if (doors > 0 && !atLeft)
@@ -911,11 +975,17 @@ inline void BuildRoof(const FrontLot& lot, double depth, PlacedList& out)
 	FrontBuilder(lot, out).Roof(depth);
 }
 
-/** Brick on the side walls. `left` and `right` say from which height above the foot one can see them, such as that of the roof next door.
-	Something like 1e9 leaves a side out. */
-inline void BuildSides(const FrontLot& lot, double depth, double left, double right, PlacedList& out)
+/**
+ * Dresses a bare wall of the house `lot`: a side above a lower neighbour or beside a gap, or its back. `wall` lies in the plane of
+ * that wall, with its origin at the left end as seen from outside, x along the wall and y out of it. `low` and `high` are heights
+ * above that origin, and `high` is where the low wall round the roof begins.
+ */
+inline void BuildSide(const Frame& wall, double length, double low, double high, const FrontLot& lot, PlacedList& out)
 {
-	FrontBuilder(lot, out).Sides(depth, left, right);
+	if (length > 20.0 && high - low > 20.0)
+	{
+		FrontBuilder(lot, out).Side(wall, length, low, high);
+	}
 }
 
 inline void FrontSolids(const FrontLot& lot, std::vector<FrontSolid>& solids)
