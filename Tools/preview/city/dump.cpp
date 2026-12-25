@@ -175,13 +175,6 @@ double SootAt(const CityLayout& city, const Vec3& place)
 	return std::min(most, 1.0);
 }
 
-/** APeakProps::PaintOf: white cars shine, white doors do not. */
-PropPaint LacquerOf(PropKind kind, PropPaint paint)
-{
-	const bool car = kind <= PropKind::CarLights || kind >= PropKind::SedanDoor;
-	return IsVehicle(kind) && car && paint == PropPaint::White ? PropPaint::CarCream : paint;
-}
-
 bool IsShade(PropKind kind) { return kind == PropKind::TableLamp || kind == PropKind::FloorLamp || kind == PropKind::PendantLamp || kind == PropKind::WallLamp; }
 
 /** The middle of the shade or bulb, which is the part in the colour of the placement. */
@@ -213,6 +206,9 @@ void WriteLight(Writer& w, const LampLight& light, double level)
 	w.KeyNumber("length", light.Length);
 	w.KeyNumber("radius", light.Radius);
 	w.KeyNumber("reach", light.Reach);
+	w.KeyNumber("door", light.DoorDeg);
+	w.KeyNumber("door_length", light.DoorLength);
+	w.KeyNumber("bounce", light.Bounce);
 	w.KeyWay("colour", light.Colour);
 }
 
@@ -243,6 +239,16 @@ void WriteModel(Writer& w, const ShapeMesh& mesh)
 	for (const ShapeVertex& v : mesh.Vertices)
 	{
 		w.Way(v.Normal);
+	}
+	w.Close(']');
+	w.Key("parts");
+	w.Open('[');
+	for (const ShapeVertex& v : mesh.Vertices)
+	{
+		for (const double beside : PartOf(v))
+		{
+			w.Number(beside);
+		}
 	}
 	w.Close(']');
 	w.Key("sections");
@@ -371,11 +377,11 @@ void WriteCards(Writer& w, const CityLayout& city, const Fire& fire, double seed
 }
 
 /** What stands in the streets and on the houses by the name of its model: name, frame, scale, tint, chance. */
-void WriteOutdoor(Writer& w, const CityLayout& city, const Spot& spot, double reach)
+void WritePlaced(Writer& w, const char* key, const PlacedList& list, const Spot& spot, double reach)
 {
-	w.Key("outdoor");
+	w.Key(key);
 	w.Open('[');
-	for (const Placed& place : city.Outdoor)
+	for (const Placed& place : list)
 	{
 		if (Length(place.At.Origin - spot.Eye) > reach + 1000.0)
 		{
@@ -387,6 +393,50 @@ void WriteOutdoor(Writer& w, const CityLayout& city, const Spot& spot, double re
 		w.Way(place.Scale);
 		w.Way(place.Tint);
 		w.Number(place.Seed);
+		w.Close(']');
+	}
+	w.Close(']');
+}
+
+/** Paint, paper and floors, and what use and fire left on them, see Core/Indoors.h. */
+void WriteCovers(Writer& w, const CityLayout& city, const Spot& spot, double reach)
+{
+	const Soil dirt(city);
+	w.Key("linings"); // finish, frame (12), half (3), centre (3), soil
+	w.Open('[');
+	for (const Lining& sheet : city.Linings)
+	{
+		if (AwayFrom(spot.Eye, sheet.Box, sheet.Half) > reach)
+		{
+			continue;
+		}
+		const Block like{sheet.Box, sheet.Half, Surface::White};
+		const Vec3 at = sheet.Box.Origin - dirt.ZeroOf(like);
+		w.Open('[');
+		w.Text(sheet.Finish);
+		w.Axes(sheet.Box);
+		w.Way(sheet.Half);
+		w.Place({Dot(at, sheet.Box.X), Dot(at, sheet.Box.Y), Dot(at, sheet.Box.Z)});
+		w.Number(dirt.Of(like));
+		w.Close(']');
+	}
+	w.Close(']');
+	w.Key("marks"); // name, frame (12), width, height, repeats, strength, tint (3)
+	w.Open('[');
+	for (const Blemish& mark : city.Marks)
+	{
+		if (Length(mark.At.Origin - spot.Eye) > reach + 300.0)
+		{
+			continue;
+		}
+		w.Open('[');
+		w.Text(mark.Id);
+		w.Axes(mark.At);
+		w.Number(mark.Wide);
+		w.Number(mark.High);
+		w.Number(mark.Along);
+		w.Number(mark.Strength);
+		w.Way(mark.Tint);
 		w.Close(']');
 	}
 	w.Close(']');
@@ -470,7 +520,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		}
 		w.Open('{');
 		w.KeyNumber("kind", static_cast<double>(place.Kind));
-		w.KeyNumber("paint", static_cast<double>(LacquerOf(place.Kind, place.Paint)));
+		w.Key("paint");
+		WriteLook(w, LookOf(place.Paint, place.Kind));
 		w.KeyNumber("vehicle", IsVehicle(place.Kind));
 		w.Key("frame");
 		w.Open('[');
@@ -492,7 +543,9 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	}
 	w.Close(']');
 
-	WriteOutdoor(w, city, spot, reach);
+	WritePlaced(w, "outdoor", city.Outdoor, spot, reach);
+	WritePlaced(w, "decor", city.Decor, spot, reach);
+	WriteCovers(w, city, spot, reach);
 
 	w.Key("models");
 	w.Open('{');
@@ -509,13 +562,6 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		WriteLook(w, LookOf(static_cast<PropFinish>(n)));
 	}
 	w.Close(']');
-	w.Key("paints");
-	w.Open('[');
-	for (int n = 0; n < static_cast<int>(PropPaint::Count); ++n)
-	{
-		WriteLook(w, LookOf(static_cast<PropPaint>(n)));
-	}
-	w.Close(']');
 
 	w.Key("lamps");
 	w.Open('[');
@@ -530,6 +576,34 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		w.KeyWay("down", lamp.Down);
 		w.KeyWay("along", lamp.Along);
 		WriteLight(w, lamp.Light, lamp.Level);
+		w.Close('}');
+	}
+	for (const Placed& place : city.Decor)
+	{
+		const ShadeLamp lamp = LampIn(place);
+		if (lamp.Light.Candela <= 0.0 || Length(lamp.At - spot.Eye) > reach + lamp.Light.Reach)
+		{
+			continue;
+		}
+		w.Open('{');
+		w.KeyPlace("at", lamp.At);
+		w.KeyWay("down", lamp.Down);
+		w.KeyWay("along", place.At.X);
+		WriteLight(w, lamp.Light, 1.0);
+		w.Close('}');
+	}
+	for (const WindowLight& window : WindowLightsOf(city))
+	{
+		const double share = WindowShare(window.At, window.In, spot.Eye);
+		if (share <= 0.0 || Length(window.At - spot.Eye) > 4500.0)
+		{
+			continue;
+		}
+		w.Open('{');
+		w.KeyPlace("at", window.At);
+		w.KeyWay("down", window.In);
+		w.KeyWay("along", window.Along);
+		WriteLight(w, window.Light, LookOfHour(hour).Windows * share);
 		w.Close('}');
 	}
 	for (const PropPlace& place : city.Props)
@@ -557,7 +631,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	w.Open('[');
 	for (const Fire& fire : city.Fires)
 	{
-		const FireLight light = LightOfFire(fire.Size);
+		const FireLight light = LightOfFire(fire.Size, RoomAbove(city, fire.Position, 2600.0));
 		if (Length(fire.Position - spot.Eye) > reach + light.Reach)
 		{
 			continue;

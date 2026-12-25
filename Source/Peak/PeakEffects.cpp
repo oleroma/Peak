@@ -715,7 +715,7 @@ void APeakEffects::BulletMark(const FVector& At, const FVector& Normal, PeakCore
 void APeakEffects::Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32 Limit, const FVector& At, const FVector& Normal, double RadiusCm)
 {
 	// A disc a millimetre thick. Each lies at a slightly different height so overlapping ones do not flicker.
-	const double Lift = 0.05 + 0.0004 * (Next % 200);
+	const double Lift = 0.55 + 0.0004 * (Next % 200); // above paint and floorboards (Core/Indoors.h), which are thinner than that and stop no bullet
 	FTransform Disc(FRotationMatrix::MakeFromZ(Normal).ToQuat(), At + Normal * Lift, FVector(RadiusCm / 50.0, RadiusCm / 50.0, 0.001));
 	if (bMarkCards)
 	{
@@ -788,7 +788,7 @@ void APeakEffects::DressFireLight(int32 Index)
 	Light->SetIntensityUnits(bRealLight ? ELightUnits::Candelas : ELightUnits::Unitless);
 	if (bRealLight)
 	{
-		const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius);
+		const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius, Fire.Room.Above);
 		Light->SetSourceRadius(static_cast<float>(Real.Radius));
 		Light->SetSoftSourceRadius(static_cast<float>(Real.Radius));
 		Light->SetLightColor(FLinearColor(static_cast<float>(Real.Colour.x), static_cast<float>(Real.Colour.y), static_cast<float>(Real.Colour.z)));
@@ -888,7 +888,7 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 		if (bRealLight)
 		{
 			// The lamp gets brighter with the flames one sees and rises with them, and all shadows go with it.
-			const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius);
+			const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius, Fire.Room.Above);
 			const PeakCore::FireBeat Beat = PeakCore::BeatOf(Fire.Main, Now);
 			const double Sway = 0.05 * FMath::Min(Fire.Radius, 120.0);
 			Light->SetWorldLocation(Fire.At + FVector(Sway * FMath::Sin(Now * 5.3 + Fire.Seed), Sway * FMath::Sin(Now * 4.1 + Fire.Seed * 2.0), Real.Height * (0.6 + 0.4 * Beat.Middle)));

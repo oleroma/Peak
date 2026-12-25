@@ -1,13 +1,15 @@
 """The materials of the game for Blender: what its own shaders have worked out (pixels.py), the pictures of the real models, and near
-relatives of the plain materials that Content/Python/init_unreal.py draws in shader code."""
+relatives of the few plain materials that Content/Python/init_unreal.py draws in shader code."""
 import ast
+import hashlib
 import json
 import math
+import pathlib
 import re
 
 import bpy
 
-from pixels import SLOTS, STAGE
+from pixels import SLOTS, STAGE, peak_stuff
 from sheet import Sheet
 
 KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wood", "Rubble", "Light", "Fabric", "White", "WarmLight", "Ember",
@@ -15,7 +17,6 @@ KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wo
 
 
 SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (255, 205, 195))
-LEAK = 0.35  # how much of 1.5 times the sky's light Lumen lets into closed rooms, all of it from surfaces 10 m away
 
 
 def table_of(code, name):
@@ -39,12 +40,16 @@ class Shelf:
             raise RuntimeError("PeakCity.cpp has other surfaces than looks.py knows")
         self.real_names, self.looks = names, [(row[0], *(float(value) for value in row[1:])) for row in looks]
         manifest = root / "Assets" / "manifest"
-        self.surfaces = {entry["id"].split("/")[1]: entry for entry in json.loads((manifest / "surfaces.json").read_text(encoding="utf-8"))}
-        self.props = {entry["id"]: entry for file in (manifest / "props.json", *sorted(manifest.glob("street_*.json")))
+        self.surfaces = {entry["id"].split("/")[1]: entry for file in ("surfaces.json", "finishes.json") for entry in json.loads((manifest / file).read_text(encoding="utf-8"))}
+        self.finishes = {}  # which kinds of block are linings, and of what
+        self.marks = {entry["id"]: entry for entry in json.loads((manifest / "marks.json").read_text(encoding="utf-8"))}
+        self.props = {entry["id"]: entry for file in (*(manifest / f"{kind}.json" for kind in ("props", "people", "weapons")), *sorted(manifest.glob("street_*.json")), *sorted(manifest.glob("interior_*.json")))
                       for entry in json.loads(file.read_text(encoding="utf-8"))}
         self.fires = json.loads((manifest / "fire.json").read_text(encoding="utf-8"))
         source = (root / "Content" / "Python" / "peak_fire.py").read_text(encoding="utf-8")
         self.fire_numbers = {name: ast.literal_eval(re.search(rf"^{name} = (\{{.*?\}})", source, re.M | re.S).group(1)) for name in ("FLAMES", "SMOKE")}
+        source = (root / "Content" / "Python" / "peak_surface.py").read_text(encoding="utf-8")
+        self.rained, self.rain = (ast.literal_eval(re.search(rf"^{name} = (\(.*?\)|[\d.]+)", source, re.M | re.S).group(1)) for name in ("RAINED", "RAIN"))
         self.car_lights, self.shades = level["car_lights"], level["shades"]
         self.glass_finish, self.glow_finish = level["glass_finish"], level["glow_finish"]
         self.eye = level["eye"]
@@ -52,8 +57,9 @@ class Shelf:
         quality = (root / "Source" / "Peak" / "Core" / "Quality.h").read_text(encoding="utf-8")
         lens = [float(number) for number in re.findall(r"-?[\d.]+(?=f)", re.findall(r"return \{([^}]*)\}", quality[quality.index("LensFor"):])[1])]
         self.air = level["sky"]
-        self.ambient, self.leak, self.moon = lens[0] * self.air["sky_light"], LEAK * 1.5 / lens[0], lens[-1] * self.air["moon"]
-        self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]))
+        self.ambient, self.leak = lens[0] * self.air["sky_light"], lens[1]  # the leak is what Lumen lets into closed rooms, all of it from surfaces 10 m away
+        self.moon, self.moon_bounce = lens[8] * self.air["moon"], lens[9]
+        self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]), bias=lens[10])
 
     def path(self, entry, name):
         for file in entry["files"]:
@@ -72,8 +78,8 @@ class Shelf:
 
     def on_blocks(self, kind, other, own_light, which):
         """The material of these blocks, all of one kind, and what each of them glows for bounced light where it does."""
-        surface = self.real_names[other][kind]
-        name, *colour, roughness, _ = self.looks[kind]
+        surface = self.finishes.get(kind) or self.real_names[other][kind]
+        name, *colour, roughness, _ = self.looks[kind if kind < len(self.looks) else 0]
         if surface:
             run, shine = self.pixels.surface(self.surfaces[surface]), None
             base, _ = self.pixels.mean(run, which[::max(1, len(which) // 300)], 24)
@@ -212,30 +218,39 @@ class Shelf:
             return self.skinned(title, self.pixels.shine(name, **given), colour, lacquer=True)[0]
         if name == "M_Shade":
             return self.skinned(title, self.pixels.shine(name, Color=colour), (0.52, 0.46, 0.36), tuple(value * 0.9 for value in colour), lamp)[0]
+        if name in peak_stuff.SHADERS:
+            return self.skinned(title, self.pixels.shine(name, Color=colour, Roughness=roughness, Metallic=metallic, Cube=0.0), colour)[0]
         return self.once(title, lambda s: self.pattern(s, name, colour, roughness, metallic, lamp))
 
     def pattern(self, s, name, colour, roughness, metallic, own_light=False):
         if name == "M_Glow":
             return s.finish(self.seen(s, s.emission(colour), (0.05, 0.05, 0.05), colour, own_light))
         grime = self.grime(s)
-        low, high = {"M_Concrete": ((0.52, 0.49, 0.45), (1.17, 1.16, 1.15)), "M_Break": ((0.72, 0.69, 0.65), (1.16, 1.15, 1.13)),
-                     "M_Plaster": ((0.8, 0.77, 0.72), (1.07, 1.06, 1.05)), "M_Wood": ((0.78, 0.76, 0.74), (1.12, 1.1, 1.06)),
-                     "M_Metal": ((0.72, 0.66, 0.6), (1.08, 1.09, 1.1)), "M_Fabric": ((0.88, 0.88, 0.89), (1.06, 1.05, 1.04)),
+        low, high = {"M_Plaster": ((0.8, 0.77, 0.72), (1.07, 1.06, 1.05)), "M_Tiles": ((0.8, 0.78, 0.74), (1.06, 1.05, 1.04)),
                      "M_Body": ((0.86, 0.86, 0.86), (1.14, 1.14, 1.14))}.get(name, ((0.55, 0.51, 0.46), (1.17, 1.16, 1.15)))
         tint = s.lerp(self.solid(s, low), self.solid(s, high), grime)
-        s.finish(self.seen(s, s.principled(tint * colour, roughness, metallic, specular=0.18 if name == "M_Fabric" else 0.5), colour))
+        s.finish(self.seen(s, s.principled(tint * colour, roughness, metallic), colour))
 
     def grime(self, s):
         return s.saturate((s.noise(s.place() * (1.0, 1.0, 0.4), 0.006, 2.0) - 0.5) * 1.6 + 0.5)
 
     # ------------------------------------------------------------ real models
 
-    def model_material(self, entry, name, own):
-        """Pictures and factors as peak_assets.py puts them together."""
+    @staticmethod
+    def unpacked(data, extension):
+        """A picture from inside a model as a file of its own, which Blender keeps until it ends."""
+        path = pathlib.Path(bpy.app.tempdir) / (hashlib.sha256(data).hexdigest()[:16] + extension)
+        path.write_bytes(data)
+        return path
+
+    def model_material(self, entry, name, own, fill=0.0):
+        """Pictures and factors as peak_assets.py puts them together. Fill is the light that PeakCharacter.cpp gives people."""
         given = entry.get("materials", {}).get(name, {})
         pictures = {role: self.path(entry, given[role]) for role in ("color", "normal", "orm", "mask", "emissive") if given.get(role, "alpha") != "alpha"}
         if pictures:
             own = {}
+        else:
+            pictures = {role: self.unpacked(*picture) for role, picture in own["pictures"].items()}
 
         def build(s):
             uv = s.out(s.node("ShaderNodeUVMap"), 0, True)
@@ -251,6 +266,8 @@ class Shelf:
             metal = given.get("metallic", own.get("metallic", 1.0 if orm else 0.0))
             if orm:
                 rough, metal = s.saturate(orm[1] * rough), s.saturate(orm[2] * metal)
+            if entry["id"].startswith(self.rained):
+                colour, rough = self.rained_on(s, colour, rough)
             normal = None
             if "normal" in pictures:
                 normal = s.node("ShaderNodeNormalMap", {"Color": s.image(pictures["normal"], uv)[0], "Strength": given.get("normal_strength", 1.0)}).outputs[0]
@@ -260,13 +277,41 @@ class Shelf:
             elif not any(glow):
                 glow = None
             surface = s.principled(colour, rough, metal, normal, glow=glow)
+            if fill > 0.0:
+                place = s.node("ShaderNodeNewGeometry").outputs
+                front = s.saturate(s.dot(normal or place["Normal"], place["Incoming"]))
+                surface = s.add(surface, s.emission(s.calc("MULTIPLY", colour, front * fill * (orm[0] if orm else 1.0))))
             if glow is None:
                 surface = self.seen(s, surface, colour)
             if "mask" in given or own.get("cut_out"):
                 hole = s.image(pictures["mask"], uv)[0][0] if "mask" in pictures else alpha
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
             s.finish(surface)
-        return self.once(f"{entry['id']} {name}", build)
+        return self.once(f"{entry['id']} {name} {fill:.3f}", build)
+
+    def rained_on(self, s, colour, rough):
+        """RAIN_FILM and RAIN_SHADE of peak_surface.py: what lies flat outdoors is damp in patches that are laid over the city."""
+        place = s.node("ShaderNodeNewGeometry")
+        wear, at = self.root / "Assets" / "Built" / "Surfaces" / "Wear.png", s.out(place, "Position", True)
+        near, far = (s.image(wear, at * ((1.0 / size,) * 3))[0][0] for size in (0.97, 4.217))
+        film = s.saturate(1.15 - 4.0 * (far - 0.5) - 1.4 * (near - 0.5)) * s.saturate(s.out(place, "Normal", True)[2] * 5.0 - 3.5) * self.rain
+        dark = s.lerp(1.0, 0.5, film)
+        return s.calc("MULTIPLY", colour, s.join(dark, dark, dark)), s.lerp(rough, 0.45, 0.85 * film)
+
+    def mark(self, name):
+        """M_Mark and M_MarkCover of peak_assets.py: soot and cracks darken what lies under them, torn plaster hides it."""
+        entry = self.marks[name]
+        given = entry["materials"]["mark"]
+
+        def build(s):
+            uv, strength = s.attribute("Card")[0], s.attribute("Strength")[2]
+            colour = s.image(self.path(entry, given["color"]), uv, True)[0] * s.attribute("Tint")[0]
+            cover = s.image(self.path(entry, given["mask"]), uv)[0][0] * strength
+            if entry["how"] == "cover":
+                s.finish(s.mix(s.clear(), self.seen(s, s.principled(colour, given.get("roughness", 0.95)), colour), s.saturate(cover)))
+            else:
+                s.finish(s.node("ShaderNodeBsdfTransparent", {"Color": colour * cover + (1.0 - cover)}).outputs[0])
+        return self.once(name, build)
 
     # ------------------------------------------------------------ slots that every place colours for itself
 
@@ -276,7 +321,7 @@ class Shelf:
 
     def own_paint(self):
         """Car paint in the tint of its place, with the numbers of PeakOutdoor.cpp."""
-        given = {"Color": (1.0, 1.0, 1.0), "Roughness": 0.3, "Metallic": 0.0, "Dirt": 0.0, "Ash": 0.0, "Wet": 0.0, "Own": (0.0, 1.0, 0.0)}
+        given = {"Color": (1.0, 1.0, 1.0), "Roughness": 0.3, "Metallic": 0.0, "Dirt": 1.0, "Ash": 1.0, "Wet": 0.5, "Own": (0.0, 1.0, 0.0)}
         return self.skinned("Own paint", self.pixels.shine("M_Paint", **given), self.place_tint, lacquer=True)[0]
 
     def room(self, colour):

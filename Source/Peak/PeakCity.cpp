@@ -8,6 +8,7 @@
 #include "Core/Bars.h"
 #include "Core/EdgeCover.h"
 #include "Core/Fires.h"
+#include "Core/Hour.h"
 #include "Core/Skyline.h"
 #include "Core/Soil.h"
 #include "Camera/PlayerCameraManager.h"
@@ -17,6 +18,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/Material.h"
 #include "PeakAssets.h"
+#include "PeakIndoors.h"
 #include "PeakOutdoor.h"
 #include "PeakProps.h"
 #include "PeakQuality.h"
@@ -37,6 +39,7 @@ constexpr int32 PerLayer = Kinds * Moments;
 constexpr int32 OtherFinish = PerLayer, Panels = PerLayer * 2, Dressed = PerLayer * 3, Rods = PerLayer * 4, AllMeshes = PerLayer * 5;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
+constexpr double WindowSight = 4500.0;  // the cold light of a window is not worth its price from further away
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 
 /** How much soot the nearest fire has left on a pane, 0 to 1. It rises, so panes above a fire get more than those beside it. */
@@ -108,7 +111,7 @@ void APeakCity::Build()
 		{TEXT("M_Glass"), TEXT("M_Glass"), FLinearColor(0.32f, 0.45f, 0.47f), 0.06f, 0.0f},
 		{TEXT("M_Metal"), TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
-		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
+		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.14f, 0.09f, 0.058f), 0.7f, 0.0f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.5f, 1.25f, 0.9f), 1.0f, 0.0f},
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
@@ -223,10 +226,21 @@ void APeakCity::Build()
 		}
 	}
 	AddShadeLamps();
+	AddWindowLights();
 	Outdoor = GetWorld()->SpawnActor<APeakOutdoor>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	if (Outdoor)
 	{
-		Outdoor->Build(*City);
+		Outdoor->Build(City->Outdoor, TEXT("outdoor"));
+	}
+	Decor = GetWorld()->SpawnActor<APeakOutdoor>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Decor)
+	{
+		Decor->Build(City->Decor, TEXT("indoor"));
+	}
+	Indoors = GetWorld()->SpawnActor<APeakIndoors>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Indoors)
+	{
+		Indoors->Build(*City, Dirt);
 	}
 	for (const Block& B : City->Fences) // only people stop here, bullets and glances pass
 	{
@@ -248,7 +262,7 @@ void APeakCity::Build()
 	{
 		Horizon->Build(*City);
 	}
-	SetRealLamps(Peak::Features().RealLamps);
+	SetRealLamps(Peak::Features().RealLamps, Peak::Features().WindowLight);
 }
 
 bool APeakCity::IsPresent(Moment When) const
@@ -279,6 +293,10 @@ void APeakCity::Refresh()
 		Props->SetAfterBlast(bAfterBlast);
 		Props->SetPower(bPower);
 	}
+	if (Decor)
+	{
+		Decor->SetPower(bPower);
+	}
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
 		ShowLamp(Index);
@@ -289,7 +307,7 @@ void APeakCity::ShowLamp(int32 Index)
 {
 	const FLamp& Lamp = Lamps[Index];
 	const float Share = Lamp.Fault * Lamp.Sag;
-	const auto Show = [bLit = bPower && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
+	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
 	{
 		if (Light)
 		{
@@ -304,9 +322,10 @@ void APeakCity::ShowLamp(int32 Index)
 	Show(RealLights.IsValidIndex(Index) ? RealLights[Index].Get() : nullptr, bRealLamps, static_cast<float>(Lamp.Real.Candela) * Share);
 }
 
-void APeakCity::SetRealLamps(bool bReal)
+void APeakCity::SetRealLamps(bool bReal, bool bWindows)
 {
 	bRealLamps = bReal;
+	bWindowLight = bWindows;
 	for (int32 Index = RealLights.Num(); bReal && Index < Lamps.Num(); ++Index)
 	{
 		RealLights.Add(MakeRealLight(Lamps[Index]));
@@ -326,7 +345,8 @@ ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 		URectLightComponent* Panel = NewObject<URectLightComponent>(this, MakeUniqueObjectName(this, URectLightComponent::StaticClass(), TEXT("LampPanel")));
 		Panel->SetSourceWidth(static_cast<float>(Lamp.Real.Width));
 		Panel->SetSourceHeight(static_cast<float>(Lamp.Real.Length));
-		Panel->SetBarnDoorLength(0.0f); // it hangs below its tray, so nothing cuts its light off at the sides
+		Panel->SetBarnDoorAngle(static_cast<float>(Lamp.Real.DoorDeg));
+		Panel->SetBarnDoorLength(static_cast<float>(Lamp.Real.DoorLength));
 		Light = Panel;
 	}
 	else
@@ -343,9 +363,14 @@ ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 	Light->SetIntensity(static_cast<float>(Lamp.Real.Candela));
 	Light->SetLightColor(FLinearColor(static_cast<float>(Lamp.Real.Colour.x), static_cast<float>(Lamp.Real.Colour.y), static_cast<float>(Lamp.Real.Colour.z)));
 	Light->SetAttenuationRadius(static_cast<float>(Lamp.Real.Reach));
+	Light->SetIndirectLightingIntensity(static_cast<float>(Lamp.Real.Bounce)); // Lumen reads it
 	Light->SetCastShadows(true);
-	Light->MaxDrawDistance = 12000.0f; // the pools of light down the street belong to the picture
-	Light->MaxDistanceFadeRange = 2000.0f;
+	Light->MaxDrawDistance = Lamp.bWindow ? static_cast<float>(PeakCityMeshes::WindowSight) : 12000.0f; // the pools of light down the street belong to the picture
+	Light->MaxDistanceFadeRange = Lamp.bWindow ? 1000.0f : 2000.0f;
+	if (Lamp.bWindow)
+	{
+		Light->SetSpecularScale(0.3f); // on polished floors it would be brighter than the window one sees
+	}
 	Light->SetVisibility(false);
 	Light->RegisterComponent();
 	return Light;
@@ -458,6 +483,45 @@ void APeakCity::AddShadeLamps()
 	}
 }
 
+void APeakCity::AddWindowLights()
+{
+	FirstWindow = Lamps.Num();
+	for (const WindowLight& Window : WindowLightsOf(*City))
+	{
+		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
+		Lamp.Real = Window.Light;
+		Lamp.Place = FTransform(FRotationMatrix::MakeFromXZ(Peak::ToUnreal(Window.In), Peak::ToUnreal(Window.Along)).ToQuat(), Peak::ToUnreal(Window.At));
+		Lamp.bWindow = true;
+		SpotLights.Add(nullptr);
+	}
+}
+
+void APeakCity::LightWindows(double Now, const FVector& Eye)
+{
+	const FlashState Flash = bAfterBlast ? DistantFlash(Now, FlashSiteCount) : FlashState();
+	const float Dusk = static_cast<float>(LookOfHour(Horizon ? Horizon->GetHour() : 0.0).Windows);
+	if (!bWindowLight || (Flash.Strength <= 0.0 && ShownFlash <= 0.0 && Dusk == ShownDusk && FVector::DistSquared(Eye, ShownFrom) < 400.0))
+	{
+		return; // whenever nobody moves
+	}
+	ShownFlash = Flash.Strength;
+	ShownDusk = Dusk;
+	ShownFrom = Eye;
+	for (int32 Index = FirstWindow; Index < Lamps.Num(); ++Index)
+	{
+		FLamp& Window = Lamps[Index];
+		const FVector At = Window.Place.GetLocation();
+		const Vec3 In = Peak::ToCore(Window.Place.GetRotation().GetAxisX());
+		const double Share = FVector::DistSquared(At, Eye) < FMath::Square(PeakCityMeshes::WindowSight) ? WindowShare(Peak::ToCore(At), In, Peak::ToCore(Eye)) : 0.0;
+		const float Level = Share > 0.0 ? static_cast<float>(Dusk * Share * FlashInWindow(In, Flash)) : 0.0f;
+		if (FMath::Abs(Level - Window.Sag) > 0.01f || (Level > 0.0f) != (Window.Sag > 0.0f))
+		{
+			Window.Sag = Level;
+			ShowLamp(Index);
+		}
+	}
+}
+
 void APeakCity::DimLamps(float Power, const FVector& Eye)
 {
 	if (FMath::IsNearlyEqual(Power, ShownPower, 0.01f) && (Power < 1.0f || ShownPower >= 1.0f))
@@ -465,7 +529,7 @@ void APeakCity::DimLamps(float Power, const FVector& Eye)
 		return; // nearly always
 	}
 	ShownPower = Power;
-	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
+	for (int32 Index = 0; Index < FirstWindow; ++Index)
 	{
 		// Those further away only show their tubes, which all dim together.
 		const bool bNear = FVector::DistSquared(Lamps[Index].Place.GetLocation(), Eye) < FMath::Square(PeakCityMeshes::SagSight);
@@ -499,6 +563,7 @@ void APeakCity::Tick(float DeltaSeconds)
 	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	double Shock = 0.0;
 	DimLamps(bAfterBlast ? static_cast<float>(PowerInTremor(TremorAge(Now, FlashSiteCount, Shock))) : 1.0f, Eye);
+	LightWindows(Now, Eye);
 	if (!bPower)
 	{
 		return;

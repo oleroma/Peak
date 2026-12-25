@@ -270,7 +270,8 @@ class Graph:
 
 def build_model(graph, cut_out=False):
     """Everything with its own texture coordinates: guns, people, furniture. Three texture samples, a fourth only for
-    materials that are cut out by a mask or that glow."""
+    materials that are cut out by a mask or that glow, and two more for the damp ground outdoors."""
+    import peak_surface
     colour, normal, orm = graph.texture("ColorMap", "color"), graph.texture("NormalMap", "normal"), graph.texture("OrmMap", "orm")
     # One model in many colours, such as the parts of a house front. The random number keeps two of the same colour apart.
     own = graph.code("return Colour * (1.0 + TintVary * (2.0 * Share - 1.0));", "FLOAT3", Colour=graph.instance_data(0, (1.0, 1.0, 1.0)),
@@ -284,9 +285,19 @@ def build_model(graph, cut_out=False):
                       Metallic=graph.scalar("Metallic", 1.0))
     bent = graph.code("return normalize(float3(Normal.xy * Strength, max(Normal.z, 0.05)));", "FLOAT3",
                       Normal=(normal, "RGB"), Strength=graph.scalar("NormalStrength", 1.0))
-    graph.out(base, "MP_BASE_COLOR")
+    # What lies out in the rain is damp in patches, which are laid over the city and not over the model.
+    over = graph.mask(graph.node(unreal.MaterialExpressionWorldPosition), "rg")
+    patches = {name: (graph.texture("WearMap", "mask", graph.link(over, graph.node(unreal.MaterialExpressionMultiply, const_b=1.0 / size), "A")), "RGB")
+               for name, size in (("Near", 97.0), ("Far", 421.7))}
+    film = graph.best(graph.code(peak_surface.RAIN_FILM, "FLOAT1", **patches, Up=graph.mask(graph.node(unreal.MaterialExpressionVertexNormalWS), "b"), Film=graph.scalar("Film", peak_surface.RAIN)),
+                      graph.constant(0.0))
+    rained = graph.code(peak_surface.RAIN_SHADE, "FLOAT2", Rain=film, Rough=graph.mask(rest, "g"))
+    damp = graph.node(unreal.MaterialExpressionStaticSwitchParameter, parameter_name="Rained", default_value=False)
+    graph.link(rained, damp, "True", "A")
+    graph.link(graph.code("return float2(1.0, Rough);", "FLOAT2", Rough=graph.mask(rest, "g")), damp, "False", "B")
+    graph.out(graph.code("return Base * Damp.x;", "FLOAT3", Base=base, Damp=damp), "MP_BASE_COLOR")
     graph.out(graph.mask(rest, "r"), "MP_AMBIENT_OCCLUSION")
-    graph.out(graph.mask(rest, "g"), "MP_ROUGHNESS")
+    graph.out(graph.mask(damp, "g"), "MP_ROUGHNESS")
     graph.out(graph.mask(rest, "b"), "MP_METALLIC")
     graph.out(bent, "MP_NORMAL")
     glow = graph.code("return Texel * Glow;", "FLOAT3", Texel=(graph.texture("EmissiveMap", "emissive"), "RGB"),
@@ -333,8 +344,19 @@ def build_smoke(graph):
     peak_fire.build_smoke(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (3, build_surface), "M_RealStreet": (2, build_street),
-                   "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke)}
+def build_mark(graph):
+    import peak_marks
+    peak_marks.build_stain(graph)
+
+
+def build_mark_cover(graph):
+    import peak_marks
+    peak_marks.build_cover(graph)
+
+
+MASTER_BUILDERS = {"M_RealModel": (4, build_model), "M_RealModelCutOut": (4, build_model_cut_out), "M_RealSurface": (4, build_surface), "M_RealStreet": (3, build_street),
+                   "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke),
+                   "M_RealMark": (1, build_mark), "M_RealMarkCover": (1, build_mark_cover)}
 MADE = {}
 
 
@@ -360,7 +382,7 @@ def master(name):
             if name.startswith("M_RealModel"):
                 material.set_editor_property("used_with_skeletal_mesh", True)
                 material.set_editor_property("used_with_morph_targets", True)
-            optional(material, used_with_static_mesh=True, used_with_nanite=name not in ("M_RealFlames", "M_RealSmoke"))
+            optional(material, used_with_static_mesh=True, used_with_nanite=name not in ("M_RealFlames", "M_RealSmoke", "M_RealMark"))
             build(Graph(material))
             LIB.recompile_material(material)
             finish(material, signature)
@@ -432,6 +454,7 @@ def paint_material(entry, name, path, folder):
 
 def model_material(entry, name, given, own, folder):
     """An instance for one material: pictures from the manifest, and what it doesn't name from the model file itself."""
+    import peak_surface
     unknown = set(given) - {"color", "normal", "orm", "mask", "emissive", "tint", "tinted", "roughness", "metallic", "occlusion", "glow", "normal_strength"}
     if unknown:
         raise ValueError(f"material {name} has unknown fields {sorted(unknown)}")
@@ -459,7 +482,9 @@ def model_material(entry, name, given, own, folder):
     in_alpha = given.get("mask") == "alpha" or (own.get("cut_out", False) and "mask" not in given)
     cut_out = in_alpha or "mask" in given
     vectors = {"Tint": given.get("tint", own.get("tint", (1.0, 1.0, 1.0))), "Emissive": glow}
-    switches = {"Glows": glows, "TintPerInstance": bool(given.get("tinted"))}
+    switches = {"Glows": glows, "TintPerInstance": bool(given.get("tinted")), "Rained": peak_surface.is_rained(entry)}
+    if switches["Rained"]:
+        textures["WearMap"] = import_texture(peak_surface.WEAR_MAP.read_bytes(), ".png", "Wear", "mask")
     if cut_out:
         switches["MaskInColorAlpha"] = in_alpha
     asset = f"{folder}/MI_{entry['id'].rsplit('/', 1)[-1]}_{clean(name)}"
@@ -564,6 +589,9 @@ def import_static(entry, folder, name):
         nanite.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
         nanite.set_editor_property("fallback_percent_triangles", min(1.0, 20000.0 / max(piece.triangles, 1)))
         nanite.set_editor_property("fallback_relative_error", 0.0)
+        if entry.get("keep_area"):  # leaves, which would thin out with the distance
+            shapes = getattr(unreal, "NaniteShapePreservation", None)
+            optional(nanite, **({"shape_preservation": shapes.PRESERVE_AREA} if shapes else {"preserve_area": True}))
         tools.set_nanite_settings(mesh, nanite, True)
         shares = entry.get("lods", [1.0])
         # Small parts gain nothing from levels of detail, each level is a draw call of its own.
@@ -656,17 +684,33 @@ def import_flipbook(entry, folder, name):
     return [make_instance(f"{folder}/MI_{name}", master(parent), textures, scalars, {})]
 
 
-IMPORTERS = {"static_mesh": import_static, "skeletal_mesh": import_skeletal, "surface": import_surface, "flipbook": import_flipbook}
-PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "flipbook": "MI_"}
+def import_mark(entry, folder, name):
+    import peak_marks
+    parent, scalars = peak_marks.parameters(entry)
+    textures = {}
+    for role, path in entry["materials"]["mark"].items():
+        if role in ROLES:
+            picture = file_at(entry, path)
+            textures[f"{role.capitalize()}Map"] = import_texture(picture.read_bytes(), picture.suffix.lower(), picture.stem, role, "WORLD", entry.get("max_texture", 0))
+    if parent == "M_RealMark":
+        textures.pop("NormalMap", None)
+    return [make_instance(f"{folder}/MI_{name}", master(parent), textures, scalars, {})]
+
+
+IMPORTERS = {"static_mesh": import_static, "skeletal_mesh": import_skeletal, "surface": import_surface, "flipbook": import_flipbook, "mark": import_mark}
+PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "flipbook": "MI_", "mark": "MI_"}
 
 
 def signature_of(entry):
     """Changes with everything that can change the asset, but not with its credits."""
-    kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "changes", "files")}
+    import peak_surface
+    kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "sources", "changes", "files", "decor")}
     files = list(entry["files"])
     if "street" in entry.get("materials", {}).get("surface", {}):
         files += (street_map() or {"files": []})["files"]
     recipe = f"{VERSION}.{MESH_VERSION}" if entry["kind"] == "static_mesh" else VERSION
+    if entry["kind"] == "static_mesh" and peak_surface.is_rained(entry):
+        recipe += " rained on"
     return digest(recipe, kept, sorted((file["path"], file["sha256"]) for file in files))
 
 

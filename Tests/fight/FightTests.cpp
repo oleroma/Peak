@@ -396,11 +396,13 @@ void Numbers(int only)
 /** How soon a crew that waits for him fires at somebody who comes out of his corner, and how soon it hits. */
 struct Danger { double Shot[4], Hit[4]; int Looks; };
 constexpr double DangerAt[4] = {0.5, 1.0, 1.5, 2.5};
-Danger Looks(bool print, bool first)
+/** At one place, or at all of them. */
+Danger Looks(bool print, bool first, const WayStop* only = nullptr)
 {
 	Danger d{};
 	for (const WayStop& stop : City->Layout().Way)
 	{
+		if (only && only != &stop) { continue; }
 		for (int seed = 1; seed <= 36 && !stop.Crew.empty(); ++seed)
 		{
 			const Outcome o = Run(stop, seed, Player::Stares, 40.0, false);
@@ -416,7 +418,7 @@ Danger Looks(bool print, bool first)
 	for (int i = 0; i < 4; ++i) { d.Shot[i] *= 100.0 / std::max(d.Looks, 1); d.Hit[i] *= 100.0 / std::max(d.Looks, 1); }
 	if (print)
 	{
-		std::printf("  %s, %d of them:", first ? "the first look" : "later looks", d.Looks);
+		std::printf("  %s, %s, %d of them:", only ? only->Name : "everywhere", first ? "the first look" : "later looks", d.Looks);
 		for (int i = 0; i < 4; ++i) { std::printf("  %.1f s: shot at %.0f%%, hit %.0f%%", DangerAt[i], d.Shot[i], d.Hit[i]); }
 		std::printf("\n");
 	}
@@ -505,8 +507,16 @@ int main(int argc, char** argv)
 	Check();
 	// A short look stays cheap, a long one kills.
 	const Danger first = Looks(true, true);
-	// Indoors nine of ten are hit within 2.5 s. In the restaurant it is less than half, because many guards there notice nothing for
-	// seconds, and in the street, from behind a car, one in six. All together that is 78 to 80, and with only 12 fights a place chance decided.
-	EXPECT(first.Looks > 180 && first.Hit[0] < 25.0 && first.Hit[2] > 60.0 && first.Hit[3] > 75.0);
+	// Whoever stands out for long is hit, at every single place: an average would hide the one where nothing happens.
+	Danger all{};
+	for (const WayStop& stop : City->Layout().Way)
+	{
+		if (stop.Crew.empty()) { continue; }
+		const Danger here = Looks(true, true, &stop);
+		EXPECT(here.Looks >= 20 && here.Hit[3] >= (stop.Where == Region::Street ? 60.0 : 80.0));
+		all.Looks += here.Looks;
+		for (int i = 0; i < 4; ++i) { all.Hit[i] += here.Hit[i] * here.Looks; }
+	}
+	EXPECT(all.Looks > 200 && all.Hit[0] < 25.0 * all.Looks && all.Hit[2] > 60.0 * all.Looks);
 	return Report();
 }

@@ -49,8 +49,12 @@ public:
 		}
 		std::vector<Spot> found;
 		const FVector was = Me.Feet;
-		for (const PeakCore::NavNode& node : City.Layout().Nodes)
+		// In the building he is in. From a neighbour one may see in as well, but nobody fights there.
+		const std::vector<PeakCore::NavNode>& nodes = City.Layout().Nodes;
+		const PeakCore::Region where = nodes[static_cast<size_t>(City.Layout().NearestNode(Peak::ToCore(was)))].Where;
+		for (const PeakCore::NavNode& node : nodes)
 		{
+			if (node.Where != where) { continue; }
 			const FVector at = Peak::ToUnreal(node.Position);
 			const double gap = FVector::Dist(at, Nearest(at)->Head);
 			if (gap < 500.0 || gap > 2200.0 || std::fabs(at.Z - Nearest(at)->Head.Z + 166.0) > 120.0) { continue; }

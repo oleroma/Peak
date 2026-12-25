@@ -68,6 +68,7 @@ APeakSky::APeakSky()
 	Look.AutoExposureMinBrightness = 0.0f;
 	Look.bOverride_AutoExposureMaxBrightness = true;
 	Look.AutoExposureMaxBrightness = 0.0f;
+	Look.bOverride_AutoExposureBias = true;
 	Look.bOverride_AutoExposureSpeedUp = true;
 	Look.AutoExposureSpeedUp = 2.0f;
 	Look.bOverride_AutoExposureSpeedDown = true;
@@ -99,6 +100,7 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	SkyLight->SetVolumetricScatteringIntensity(Profile.Ambient / Eye.Ambient);
 	// Beside real lamps the moon has to be stronger. The haze keeps its brightness here too.
 	MoonLux = Eye.Moon;
+	Moon->SetIndirectLightingIntensity(Eye.MoonBounce);
 	Moon->SetVolumetricScatteringIntensity(PeakSkyLook::NightMoon / Eye.Moon);
 	ShowLight();
 	Haze->SetVolumetricFog(Profile.Haze);
@@ -106,6 +108,7 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	Look.BloomIntensity = Eye.Bloom;
 	Look.AutoExposureMinBrightness = Eye.DarkestEv;
 	Look.AutoExposureMaxBrightness = Eye.BrightestEv;
+	Look.AutoExposureBias = Eye.Bias;
 	Look.LumenSkylightLeaking = Eye.SkyLeak;
 	Look.LocalExposureHighlightContrastScale = Eye.Highlights;
 	Look.LocalExposureShadowContrastScale = Eye.Shadows;

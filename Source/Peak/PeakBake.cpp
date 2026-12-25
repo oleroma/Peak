@@ -11,7 +11,7 @@
 namespace PeakModels
 {
 static const TCHAR* const Folder = TEXT("/Game/Peak/Shapes/");
-constexpr uint64 Recipe = 1; // of these assets. Raising it bakes all of them again
+constexpr uint64 Recipe = 2; // of these assets. Raising it bakes all of them again
 
 FShape::FShape(PeakCore::PropKind Kind)
 	: Levels{PeakCore::MakePropModel(Kind, true), PeakCore::MakePropModel(Kind, false)}
@@ -47,6 +47,7 @@ void Describe(const PeakCore::ShapeMesh& Source, FMeshDescription& Description)
 	TVertexInstanceAttributesRef<FVector3f> Normals = Attributes.GetVertexInstanceNormals();
 	TVertexInstanceAttributesRef<FVector3f> Tangents = Attributes.GetVertexInstanceTangents();
 	TVertexInstanceAttributesRef<float> BinormalSigns = Attributes.GetVertexInstanceBinormalSigns();
+	TVertexInstanceAttributesRef<FVector2f> Parts = Attributes.GetVertexInstanceUVs();
 	TPolygonGroupAttributesRef<FName> SlotNames = Attributes.GetPolygonGroupMaterialSlotNames();
 	TArray<FVertexInstanceID> Corners;
 	Corners.Reserve(VertexCount);
@@ -60,6 +61,8 @@ void Describe(const PeakCore::ShapeMesh& Source, FMeshDescription& Description)
 		Normals[Corner] = ToFloat(Point.Normal);
 		Tangents[Corner] = ToFloat(PeakCore::Normalized(PeakCore::Cross(Across, Point.Normal)));
 		BinormalSigns[Corner] = 1.0f;
+		const std::array<double, 2> Part = PeakCore::PartOf(Point);
+		Parts.Set(Corner, 0, FVector2f(static_cast<float>(Part[0]), static_cast<float>(Part[1])));
 		Corners.Add(Corner);
 	}
 	for (const PeakCore::ShapeSection& Section : Source.Sections)

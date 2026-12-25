@@ -50,7 +50,7 @@ static void Panels(const CityLayout& city)
 
 	// Straight under a street lamp there is as much light as under a ceiling lamp, from twice as high.
 	const LampLight office = LightOfLamp(CeilingLamp, {70, 14, 3}), road = LightOfLamp(StreetLamp, {14, 25, 4}), wide = LightOfLamp(TallStreetLamp, {14, 25, 4});
-	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 9.5, 2.5);
+	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 12.5, 2.5);
 	EXPECT_NEAR(road.Candela * 1.0e4 / (540.0 * 540.0), 11.0, 2.5);
 	EXPECT_NEAR(wide.Candela * 1.0e4 / (850.0 * 850.0), 11.0, 2.5);
 }
@@ -61,7 +61,7 @@ static void Shades(const CityLayout& city)
 	int buried = 0;
 	for (const ShadeLamp& lamp : lamps)
 	{
-		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach > 300.0);
+		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach >= 200.0); // a candle or a screen lights its table and the faces round it
 		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
 		// The glowing box of the lamp itself is around the light. Nothing else may be.
 		for (const Block& b : city.Blocks)
@@ -75,6 +75,40 @@ static void Shades(const CityLayout& city)
 	EXPECT(lamps.size() > 100);
 	EXPECT(buried <= static_cast<int>(lamps.size()) / 50);
 	std::printf("%d lamps with a shade, %d behind something\n", static_cast<int>(lamps.size()), buried);
+}
+
+/** The night comes in through every window, from the plane of the wall into the room behind it. */
+static void Windows(const CityLayout& city)
+{
+	const std::vector<WindowLight> lights = WindowLightsOf(city);
+	int astray = 0, shaded = 0;
+	for (const WindowLight& window : lights)
+	{
+		const LampLight& light = window.Light;
+		EXPECT(light.Form == LampLight::Shape::Panel && light.Candela > 0.0 && light.Candela <= NightGlow * light.Width * light.Length * 1.0e-4 + 1.0e-9);
+		EXPECT(light.Length >= light.Width && light.Length <= 800.0 && light.Reach > light.Length);
+		EXPECT_NEAR(Length(window.In), 1.0, 1.0e-6);
+		EXPECT_NEAR(Dot(window.In, window.Along), 0.0, 1.0e-6);
+		if (window.Along.z == 0.0 && window.In.z == 0.0) // of a tower that stands upright
+		{
+			astray += city.TowerAt(window.At + window.In * 60.0) == Region::Street ? 1 : 0;
+		}
+		shaded += light.Candela < NightGlow * light.Width * light.Length * 0.35e-4 ? 1 : 0;
+		// Right behind the window there is a tenth of what lies under a ceiling lamp.
+		EXPECT(light.Candela * 1.0e4 / (200.0 * 200.0) < 13.0);
+	}
+	EXPECT(lights.size() > 600 && lights.size() < 1500);
+	EXPECT(astray == 0);
+	EXPECT(shaded > 20); // another tower stands before them
+	const FlashState quiet, blast{1.0, 2};
+	const Vec3 towards{-std::cos(FlashBearings[2]), -std::sin(FlashBearings[2]), 0.0}; // into a room whose window looks at it
+	EXPECT(FlashInWindow(towards, quiet) == 1.0);
+	EXPECT_NEAR(FlashInWindow(towards, blast), 10.0, 1.0e-6);
+	EXPECT(FlashInWindow(towards * -1.0, blast) < 1.5);
+	const Vec3 at{0, 0, 5000}, in{1, 0, 0};
+	EXPECT(WindowShare(at, in, {50, 900, 5160}) == 1.0 && WindowShare(at, in, {400, 0, 4640}) == 1.0); // in the room, and one storey below
+	EXPECT(WindowShare(at, in, {-310, 0, 5000}) == 0.0 && WindowShare(at, in, {900, 0, 150}) == 0.0); // outside before it, and in the street behind the tower
+	std::printf("%d windows let the night in, %d of them with a tower before them\n", static_cast<int>(lights.size()), shaded);
 }
 
 static void Shadows()
@@ -107,6 +141,7 @@ int main()
 	const CityLayout city;
 	Panels(city);
 	Shades(city);
+	Windows(city);
 	Shadows();
 	Burning();
 	return Report();

@@ -1,8 +1,9 @@
-"""Draws the small pictures of the torn storeys that no photo set has: zinc-coated tin, a ceiling tile, printed office paper.
+"""Draws the small pictures of the torn storeys that no photo set has: zinc-coated tin, a ceiling tile, printed office paper,
+glass wool and the brown paper on its back.
 
-    python Tools/assets/street/towers_torn_pictures.py
+    python Tools/assets/street/towers_torn_pictures.py [names]
 
-They are made of noise and lines only (CC0) and go to Assets/Built/Street/TornPictures.
+They are made of noise and lines only and go to Assets/Built/Street/TornPictures.
 """
 import pathlib
 import sys
@@ -115,6 +116,60 @@ def paper():
     sheet.save(OUT / "paper_color.jpg", quality=86)
 
 
+def wool(size=1024):
+    """36 cm of glass wool: threads that lie in all directions of the sheet, combed into swirls, with hollows between them, and ash."""
+    r = np.random.default_rng(6)
+    y, x = np.mgrid[0:size, 0:size].astype(np.float32)
+    way = (cloud(size, 70, 21, 3) - .5) * 9 + (cloud(size, 17, 22, 2) - .5) * 5
+    combed = np.zeros((size, size))
+    for fine, reach, share in ((3.2, 34, .62), (1.1, 20, .38)):  # noise smeared along the threads
+        grain = ndimage.gaussian_filter(r.normal(size=(size, size)), fine, mode="wrap").astype(np.float32)
+        out, at_y, at_x = np.zeros_like(grain), [y.copy(), y.copy()], [x.copy(), x.copy()]
+        for step in range(reach):
+            for k, sign in enumerate((1, -1)):
+                out += ndimage.map_coordinates(grain, [at_y[k], at_x[k]], order=1, mode="grid-wrap") * (1 - step / reach)
+                here = ndimage.map_coordinates(way, [at_y[k], at_x[k]], order=0, mode="grid-wrap")
+                at_y[k] += sign * np.sin(here) * fine * .8
+                at_x[k] += sign * np.cos(here) * fine * .8
+        combed += out / out.std() * share
+    lumps, hollow = cloud(size, 30, 23, 3) - .5, np.clip(.42 - cloud(size, 11, 24, 3), 0, 1)
+    height = combed * .30 + lumps * 1.6 - hollow * 1.1
+    height = (height - height.mean()) / height.std()
+    light = np.clip(.62 + .15 * height, 0, 1)[..., None]
+    deep, pale = np.array([.60, .49, .28]), np.array([.88, .81, .59])
+    c = deep + (pale - deep) * light
+    ash = np.clip(cloud(size, 60, 25, 4) * .8 - .22, 0, .36)[..., None]
+    c = c * (1 - ash) + np.array([.52, .48, .41]) * (.75 + .5 * light) * ash
+    save("wool_color.jpg", c)
+    save("wool_orm.jpg", np.stack([np.clip(.80 + .16 * height, .3, 1), np.full((size, size), .96), np.zeros((size, size))], -1))
+    save("wool_normal.jpg", normal(ndimage.gaussian_filter(height, .7, mode="wrap"), 1.5))
+
+
+def kraft(size=512):
+    """60 cm of the brown paper that is glued to glass wool: creases between small flat places, long fibres, glue that came through."""
+    r = np.random.default_rng(7)
+    y, x = np.mgrid[0:size, 0:size].astype(float)
+    p = np.stack([y, x], -1).reshape(-1, 2) + np.stack([(cloud(size, 22, 31 + n, 2) - .5).ravel() * 26 for n in range(2)], -1)
+    height = np.zeros((size, size))
+    for count, tilt in ((46, .115), (230, .075)):
+        g = r.random((count, 2)) * size
+        q = np.concatenate([g + [i, j] for i in (-size, 0, size) for j in (-size, 0, size)])
+        slope = np.tile(r.normal(0, tilt, (count, 2)), (9, 1))
+        far, near = cKDTree(q).query(p, k=4)
+        share = 1 / (far + 1.5) ** 5
+        height += ((np.einsum("ijk,ijk->ij", p[:, None] - q[near], slope[near]) * share).sum(1) / share.sum(1)).reshape(size, size)
+    fibre = ndimage.gaussian_filter1d(r.normal(size=(size, size)), 9, axis=0, mode="wrap")
+    fibre /= fibre.std()
+    glue = np.clip(cloud(size, 46, 33, 4) * 2.2 - 1.35, 0, 1)[..., None]
+    edges = np.clip(np.abs(ndimage.laplace(ndimage.gaussian_filter(height, 1.2, mode="wrap"))) * 7, 0, 1)[..., None]
+    c = np.array([.63, .525, .385]) * (1 + .035 * fibre[..., None]) * (.86 + .28 * cloud(size, 60, 34)[..., None])
+    c = c * (1 - glue * np.array([.24, .27, .30])) * (1 + .16 * edges)
+    save("kraft_color.jpg", c)
+    save("kraft_orm.jpg", np.stack([np.ones((size, size)), .82 - .30 * glue[..., 0], np.zeros((size, size))], -1))
+    save("kraft_normal.jpg", normal(ndimage.gaussian_filter(height, .8, mode="wrap") + fibre * .02, 1.6))
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    tin(), tile(), paper()
+    for name in sys.argv[1:] or ("tin", "tile", "paper", "wool", "kraft"):
+        globals()[name]()

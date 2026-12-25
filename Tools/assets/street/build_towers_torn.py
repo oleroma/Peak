@@ -334,7 +334,8 @@ def TornEdge400C():
 
 def main(models=MODELS):
     for name in sys.argv[1:] or list(models):
-        models[name]().finish(PACKAGE, sharp=58)
+        kit = models[name]()
+        kit.finish(PACKAGE, sharp=58, credit=getattr(kit, "credit", None))
 
 
 if __name__ == "__main__":

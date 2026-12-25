@@ -151,9 +151,9 @@
   },
   "look": {
    "WearColor": [
-    0.68,
-    0.66,
-    0.62
+    0.56,
+    0.54,
+    0.5
    ],
    "WearCm": 1.0,
    "Wear": 0.4,
@@ -168,9 +168,9 @@
    "DetailRough": 0.08,
    "PlainRoughness": 0.75,
    "Tint": [
-    1.058,
-    1.074,
-    1.041
+    0.846,
+    0.859,
+    0.833
    ]
   },
   "files": [
@@ -570,9 +570,9 @@
    "Unevenness": 0.004,
    "PlainRoughness": 0.5,
    "Tint": [
-    0.943,
-    1.062,
-    1.315
+    0.773,
+    0.871,
+    1.078
    ]
   },
   "files": [
@@ -960,9 +960,9 @@
    "JointCm": 2.4,
    "JointDeep": -0.35,
    "JointColor": [
-    0.74,
-    0.74,
-    0.73
+    0.592,
+    0.592,
+    0.584
    ],
    "JointRoughness": 0.4,
    "BevelCm": 0.35,
@@ -975,7 +975,12 @@
    "Vary": 0.0,
    "Blotches": 0.1,
    "RoughVary": 0.0,
-   "PlainRoughness": 0.95
+   "PlainRoughness": 0.95,
+   "Tint": [
+    0.8,
+    0.8,
+    0.8
+   ]
   },
   "files": [
    {
@@ -1576,9 +1581,9 @@
   },
   "look": {
    "Tint": [
-    1.95,
-    1.85,
-    1.6
+    1.657,
+    1.573,
+    1.36
    ],
    "WearColor": [
     0.45,
@@ -1708,6 +1713,7 @@
    }
   },
   "look": {
+   "Film": 0.8,
    "CellX": 50.0,
    "CellY": 50.0,
    "CellTurn": 1,

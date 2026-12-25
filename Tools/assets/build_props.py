@@ -501,6 +501,9 @@ def model(name):
 # What may stick out of the box, in centimetres: mirrors, taps, handles, feet. Nobody hides behind these. The jamb reaches up into the head.
 STICKS_OUT = {"KitchenSink": 34, "KitchenDrawers": 29, "KitchenWall": 3, "KitchenHob": 3, "DeskScreen": 14.5, "CarDoor": 18, "Fridge": 3, "SteelCupboard": 3, "Door": 1.5, "DoorJamb": 2, "CarSedan": 12, "CarSedanOpen": 12, "CarHatchback": 14, "CarSuv": 14, "CarBurnt": 14, "Van": 26, "Bus": 34, "StreetLamp": 4, "Plant": 3, "Extinguisher": 5}
 
+# What the colour of a picture is multiplied with, linear. These two show oak as orange as a toy.
+TINTS = {"Chair": [0.61, 0.83, 1.12], "Bookcase": [0.95, 1.1, 1.3]}
+
 
 def build(name):
     import bpy
@@ -532,7 +535,7 @@ def build(name):
     if parts:
         entry["parts"] = parts
     slots = {s.material.name for o in objects for s in o.material_slots}
-    entry["materials"] = {k: {n: rel(p) for n, p in m.items()} for k, m in sorted(materials.items()) if k in slots}
+    entry["materials"] = {k: {n: rel(p) for n, p in m.items()} | ({"tint": TINTS[name]} if name in TINTS else {}) for k, m in sorted(materials.items()) if k in slots}
     entry["place"] = {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]}
     entry["lods"] = [1.0, 0.4, 0.12] if count > 12000 else [1.0, 0.45, 0.15] if count > 2500 else [1.0, 0.4] if count > 700 else [1.0]
     entry["max_texture"] = 2048 if name not in MODELS else MODELS[name]["size"]

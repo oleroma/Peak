@@ -4,7 +4,7 @@
 //
 // The scale is that of the picture and not of a real night, but what stands beside each other is as in a real one: under a street
 // lamp there is about as much light as under a ceiling lamp, a fire of a metre gives a little more than a lamp, a shade on a table
-// a seventh of it, and all of them far more than the moon. At EV -0.6 a pale wall in a lit room looks as it does in a photo.
+// a seventh of it, and all of them far more than the moon. At EV -0.4 a pale wall under a lamp looks as it does in a photo.
 // The colours are what a camera shows that is set between lamplight and daylight, or every room would drown in orange.
 #pragma once
 
@@ -22,6 +22,9 @@ struct LampLight
 	double Radius = 0.0;             // of a bulb, cm
 	double Reach = 0.0;              // where the light is cut off, cm
 	Vec3 Colour{1, 1, 1};            // linear
+	double DoorDeg = 88.0;           // of the four doors around a panel: from this angle on they take its light away, and a little further out all of it
+	double DoorLength = 0.0;         // cm. 0: it has none
+	double Bounce = 1.0;             // how much of its light walls and floors throw back. 1 is a real room, less leaves the corners dark
 };
 
 /** Whether a glowing box is a lamp that hangs level and shines down. Windows, screens and small bulbs only glow. */
@@ -29,6 +32,9 @@ inline bool IsPanelLamp(const Block& b)
 {
 	return (b.Material == Surface::Light || b.Material == Surface::WarmLight) && b.Half.z <= 7.5 && std::min(b.Half.x, b.Half.y) >= 12.5;
 }
+
+/** What rooms keep of the light that their walls throw back. In a real one with white walls no corner is dark. */
+constexpr double RoomBounce = 0.5;
 
 /** The light under a lamp that is drawn as a box of this size. Flats and hotels have cosy ones. */
 inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy = false)
@@ -55,8 +61,14 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 	}
 	else
 	{
-		light.Candela = 105.0;
+		light.Candela = cosy ? 75.0 : 115.0;
+		light.Reach = cosy ? 1050.0 : 1200.0;
 		light.Colour = cosy ? Vec3{1.0, 0.76, 0.48} : Vec3{1.0, 0.92, 0.80};
+		// Like office lamps with a grid: a pool of light under each, and an edge on the wall above which it gets dark. LightField has it dark
+		// from the same angles on, 53 to 76 degrees.
+		light.DoorDeg = 50.0;
+		light.DoorLength = light.Length * 0.55;
+		light.Bounce = RoomBounce;
 	}
 	return light;
 }
@@ -65,7 +77,14 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 constexpr double ShadeCandela = 15.0;
 inline LampLight LightOfShade()
 {
-	return {LampLight::Shape::Bulb, ShadeCandela, 0.0, 0.0, 6.0, 900.0, {1.0, 0.70, 0.40}};
+	LampLight light;
+	light.Form = LampLight::Shape::Bulb;
+	light.Candela = ShadeCandela;
+	light.Radius = 6.0;
+	light.Reach = 900.0;
+	light.Colour = {1.0, 0.70, 0.40};
+	light.Bounce = RoomBounce;
+	return light;
 }
 
 /** A lamp that is a model of its own, with the place of its light. */
@@ -77,10 +96,33 @@ struct ShadeLamp
 	Moment When;
 };
 
+/** The light of a model of the interiors (DecorModels.h). Its strength is 0 when nothing in it shines. */
+inline ShadeLamp LampIn(const Placed& place)
+{
+	ShadeLamp lamp{LightOfShade(), place.At.Origin, place.At.Z * -1.0, Moment::Always};
+	const DecorModel* model = FindDecor(place.Model);
+	lamp.Light.Candela *= model ? model->Light.Share : 0.0;
+	if (lamp.Light.Candela > 0.0)
+	{
+		const Vec3 at = model->Light.At;
+		lamp.Light.Reach = model->Light.Reach > 0.0 ? model->Light.Reach : lamp.Light.Reach;
+		lamp.Light.Colour = model->Light.Colour;
+		lamp.At = place.At.ToWorld({at.x * place.Scale.x, at.y * place.Scale.y, at.z * place.Scale.z});
+	}
+	return lamp;
+}
+
 /** Every lit one of them. The heights are those of the shades in PropModels.h. */
 inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
 {
 	std::vector<ShadeLamp> lamps;
+	for (const Placed& place : city.Decor)
+	{
+		if (const ShadeLamp lamp = LampIn(place); lamp.Light.Candela > 0.0)
+		{
+			lamps.push_back(lamp);
+		}
+	}
 	for (const PropPlace& prop : city.Props)
 	{
 		if (prop.Paint != PropPaint::WarmLight)
@@ -101,6 +143,8 @@ inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
 			at = {0, 0, -118}; // the shade is black metal, so all of the light goes down
 			light.Form = LampLight::Shape::Panel;
 			light.Width = light.Length = 22.0;
+			light.DoorDeg = 45.0;
+			light.DoorLength = 20.0;
 			light.Candela *= 2.0;
 			break;
 		default: continue;
@@ -111,16 +155,153 @@ inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
 	return lamps;
 }
 
-/** A fire of this radius in cm, as one soft ball of light above its foot. */
+/** The night that comes in where the outer wall is open or has a window. */
+struct WindowLight
+{
+	LampLight Light; // a flat one as large as the opening, along its long side
+	Vec3 At, In, Along;
+};
+
+/**
+ * What an open window gives off, cd/m2. The clouds and the city behind it are a tenth as bright: films light their nights the same way,
+ * so that a dark room has a cold edge of light on its floor, and a man in front of a window an outline. A ceiling lamp makes a pool
+ * twenty times as bright.
+ */
+constexpr double NightGlow = 1.2;
+constexpr double WindowReach = 1100.0; // three or four steps into the room there is something to see by, and nothing beyond
+
+/** How much of it burns for an eye that is here: all of it on its own storey and the next ones, nothing three metres outside the wall. Seen from the
+ *  street its light would lie on the blinds behind the panes, as if there were power. */
+inline double WindowShare(const Vec3& at, const Vec3& in, const Vec3& eye)
+{
+	return Clamp(1.0 + Dot(eye - at, in) / 300.0, 0.0, 1.0) * Clamp((900.0 - std::fabs(eye.z - at.z)) / 200.0, 0.0, 1.0);
+}
+
+/** How much of the sky and of the city's glow a spot in an outer wall has before it, 1 for all of it. The towers stand close to each other. */
+inline double OpenView(const CityLayout& city, const Vec3& at, const Vec3& out)
+{
+	const auto built = [&city](const Vec3& p)
+	{
+		if (city.TowerAt(p) != Region::Street)
+		{
+			return true;
+		}
+		for (const int part : {0, CityLayout::WreckBreak})
+		{
+			const Vec3 in = city.FrameOf(Region::Wreck, part).ToLocal(p);
+			const int k = static_cast<int>(std::floor(in.z / CityLayout::StoreyHeight));
+			const int i = static_cast<int>(std::floor((in.x + CityLayout::HalfWidth) / CityLayout::Tile)), j = static_cast<int>(std::floor((in.y + CityLayout::HalfWidth) / CityLayout::Tile));
+			if ((k >= CityLayout::WreckBreak) == (part > 0) && CityLayout::Stands(Region::Wreck, k, i, j))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	int open = 0, rays = 0;
+	for (const double turn : {-0.7, 0.0, 0.7})
+	{
+		for (const double rise : {0.0, 0.5})
+		{
+			const Vec3 side = Cross({0, 0, 1}, out), way = Normalized(out * std::cos(turn) + side * std::sin(turn) + Vec3{0, 0, rise});
+			bool free = true;
+			for (double far = 150.0; far < 4000.0 && free; far *= 1.5)
+			{
+				free = !built(at + way * far);
+			}
+			open += free ? 1 : 0;
+			++rays;
+		}
+	}
+	return static_cast<double>(open) / rays;
+}
+
+/** How many times as bright a window is while something blows up on the horizon, most of all when it looks that way. */
+inline double FlashInWindow(const Vec3& in, const FlashState& flash)
+{
+	const double bearing = FlashBearings[flash.Site], facing = -(in.x * std::cos(bearing) + in.y * std::sin(bearing));
+	return 1.0 + 9.0 * flash.Strength * Clamp(0.2 + 0.8 * facing, 0.0, 1.0);
+}
+
+/** One for every opening of 4 m, or for two beside each other. */
+inline std::vector<WindowLight> WindowLightsOf(const CityLayout& city)
+{
+	const auto share = [](const WallTile& tile) // of the light outside that the wall lets in
+	{
+		switch (tile.Is)
+		{
+		case WallTile::State::Whole: return tile.Home ? 0.5 : 0.7; // dusty panes, and blinds or curtains beside them
+		case WallTile::State::Open: case WallTile::State::Stump: case WallTile::State::Torn: return 1.0;
+		case WallTile::State::Door: return 0.4;
+		default: return 0.0;
+		}
+	};
+	std::vector<WindowLight> lights;
+	for (size_t n = 0; n < city.Walls.size(); ++n)
+	{
+		const WallTile& tile = city.Walls[n];
+		double glow = share(tile);
+		if (glow <= 0.0)
+		{
+			continue;
+		}
+		Vec3 left = tile.At.Origin;
+		double wide = WallPlan::Tile;
+		if (n + 1 < city.Walls.size())
+		{
+			const WallTile& next = city.Walls[n + 1];
+			const Vec3 step = next.At.Origin - left;
+			if (next.Storey == tile.Storey && share(next) > 0.0 && Dot(next.At.Y, tile.At.Y) > 0.999 && std::fabs(Length(step) - WallPlan::Tile) < 1.0 && std::fabs(Dot(step, tile.At.Y)) < 1.0)
+			{
+				glow = (glow + share(next)) * 0.5;
+				left = Dot(step, tile.At.X) < 0.0 ? next.At.Origin : left;
+				wide *= 2.0;
+				++n;
+			}
+		}
+		const WallPlan plan = WallPlanOf(tile.Look, tile.Storey);
+		const bool gone = tile.Is == WallTile::State::Stump || tile.Is == WallTile::State::Torn;
+		const double low = gone ? 0.0 : plan.Sill, high = gone ? WallPlan::Ceiling : plan.Head;
+		WindowLight light;
+		light.At = left + tile.At.X * (wide * 0.5) + tile.At.Z * ((low + high) * 0.5) - tile.At.Y * 1.0;
+		light.In = -tile.At.Y;
+		light.Along = tile.At.X;
+		glow *= OpenView(city, light.At, tile.At.Y);
+		light.Light.Width = high - low;
+		light.Light.Length = wide;
+		light.Light.Candela = NightGlow * glow * light.Light.Width * light.Light.Length * 1.0e-4;
+		light.Light.Reach = WindowReach;
+		light.Light.Colour = {0.50, 0.70, 1.0};
+		if (glow > 0.05)
+		{
+			lights.push_back(light);
+		}
+	}
+	return lights;
+}
+
+constexpr double OpenFire = 3.0; // times as much light as the same fire in a room, whose eyes are used to less
+
+/** A fire of this radius in cm, as one soft ball of light in the upper half of its flames: any lower, and it burns the ground white. Under a ceiling, which is `above` over it, it stays below it. */
 struct FireLight
 {
 	double Candela, Radius, Height, Reach;
 	Vec3 Colour;
 };
 
-inline FireLight LightOfFire(double radius)
+inline FireLight LightOfFire(double radius, double above = LowRoom)
 {
 	const double size = radius / 90.0;
-	return {130.0 * std::pow(size, 1.6), radius * 0.45, radius * 0.9, std::min(900.0 + 900.0 * size, 6000.0), {1.0, 0.42, 0.12}};
+	FireLight fire{130.0 * std::pow(size, 1.6), radius * 0.45, std::max(std::min(radius * 1.6, 200.0), radius * 0.9), 900.0 + 900.0 * size, {1.0, 0.42, 0.12}};
+	if (above > LowRoom)
+	{
+		// In the open the flames stand twice as high, and the wet road, the cars and the smoke take up their light from far away.
+		fire.Candela *= OpenFire;
+		fire.Radius *= 1.5;
+		fire.Height *= 1.25;
+		fire.Reach *= 2.2;
+	}
+	fire.Reach = std::min(fire.Reach, 6000.0);
+	return fire;
 }
 }

@@ -1,0 +1,7483 @@
+[
+ {
+  "id": "Interior/ArmchairCosy",
+  "kind": "static_mesh",
+  "title": "Wing chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B073G7BVCT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ArmchairCosy/ArmchairCosy.glb",
+    "sha256": "c86250c929a2b330880818d5c9e579abf974f342bccd805868dcd7f6cb6ab397",
+    "bytes": 134868
+   },
+   {
+    "path": "Interior/ArmchairCosy/color.jpg",
+    "sha256": "7044f9f9e624e25d2caa6ef558191b9f119e28dac6014bcd2af3a56d09cc6e77",
+    "bytes": 277971
+   },
+   {
+    "path": "Interior/ArmchairCosy/normal.jpg",
+    "sha256": "2d0920a56d9a461b6205172112b896f5b0260f1b1d2894ca833dac9c98b5c59d",
+    "bytes": 358487
+   },
+   {
+    "path": "Interior/ArmchairCosy/orm.jpg",
+    "sha256": "5d37a47d563453c22ee07108366173bb73f4e10a78539a66688260fe859d8087",
+    "bytes": 10755
+   }
+  ],
+  "main": "Interior/ArmchairCosy/ArmchairCosy.glb",
+  "materials": {
+   "AIMODCEIDDCAAAAAFMBAAAAAAAAAELGKFINH": {
+    "color": "Interior/ArmchairCosy/color.jpg",
+    "normal": "Interior/ArmchairCosy/normal.jpg",
+    "orm": "Interior/ArmchairCosy/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4500,
+  "box_cm": [
+   [
+    -38.0,
+    -46.0,
+    0.0
+   ],
+   [
+    38.0,
+    46.0,
+    101.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -37.0,
+      -33.0,
+      15.0
+     ],
+     [
+      37.0,
+      46.0,
+      46.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37.0,
+      -46.0,
+      58.0
+     ],
+     [
+      37.0,
+      -13.0,
+      101.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37.0,
+      -36.0,
+      44.0
+     ],
+     [
+      -28.0,
+      33.0,
+      56.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28.0,
+      -36.0,
+      44.0
+     ],
+     [
+      37.0,
+      33.0,
+      56.0
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ArmchairHotel",
+  "kind": "static_mesh",
+  "title": "Upholstered tub chair with a wooden frame",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07124WCZY",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ArmchairHotel/ArmchairHotel.glb",
+    "sha256": "6acf7d87fe1681ed67c25be619a25abab832b7aaf810d9713718c0a9a5cc181b",
+    "bytes": 164636
+   },
+   {
+    "path": "Interior/ArmchairHotel/color.jpg",
+    "sha256": "aea25a56828088f772ba7c56d92b3d8aebbb3c9f3b8b870808118bb9ecdbc7af",
+    "bytes": 170351
+   },
+   {
+    "path": "Interior/ArmchairHotel/normal.jpg",
+    "sha256": "89d42fe3ac3bf4275028991e9046d0adc496e934fc80a776b71407e514fae542",
+    "bytes": 200396
+   },
+   {
+    "path": "Interior/ArmchairHotel/orm.jpg",
+    "sha256": "f0d711fca8118f4f5d3af3ae47d49edad9dbb9e6190a8ec3ec76e10b037d8aac",
+    "bytes": 25310
+   }
+  ],
+  "main": "Interior/ArmchairHotel/ArmchairHotel.glb",
+  "materials": {
+   "B07124WCZY_TRB_MDL_MR": {
+    "color": "Interior/ArmchairHotel/color.jpg",
+    "normal": "Interior/ArmchairHotel/normal.jpg",
+    "orm": "Interior/ArmchairHotel/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4999,
+  "box_cm": [
+   [
+    -38.0,
+    -36.0,
+    0.0
+   ],
+   [
+    38.0,
+    36.0,
+    84.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -38.0,
+      -35.0,
+      24.0
+     ],
+     [
+      38.0,
+      35.0,
+      43.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37.0,
+      -36.0,
+      62.0
+     ],
+     [
+      37.0,
+      -2.0,
+      83.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -38.0,
+      -26.0,
+      42.0
+     ],
+     [
+      -28.0,
+      25.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28.0,
+      -26.0,
+      42.0
+     ],
+     [
+      38.0,
+      25.0,
+      62.0
+     ]
+    ]
+   ],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ArmchairLeather",
+  "kind": "static_mesh",
+  "title": "Leather wing chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTSN",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ArmchairLeather/ArmchairLeather.glb",
+    "sha256": "8c4d53f5ff30f5e78a2d624d65870aa0bd19a4c88b05f78d6a451497e1931056",
+    "bytes": 125120
+   },
+   {
+    "path": "Interior/ArmchairLeather/color.jpg",
+    "sha256": "1d1b8a584bcef00347790eb87093d3dd36be84342efd04283b8d535f05ebfcdb",
+    "bytes": 138798
+   },
+   {
+    "path": "Interior/ArmchairLeather/normal.jpg",
+    "sha256": "772462de07749720f8f7790ef0608e885d0b48ecfa618f2e4b7af06ac97b1e0b",
+    "bytes": 289256
+   },
+   {
+    "path": "Interior/ArmchairLeather/orm.jpg",
+    "sha256": "9b49585914b10602c0d53fea1e3adbb0865a5a685c6a68874e3b7bb8f6bf3ef7",
+    "bytes": 142375
+   }
+  ],
+  "main": "Interior/ArmchairLeather/ArmchairLeather.glb",
+  "materials": {
+   "B075X4PTSN_TRB_MDL_MR": {
+    "color": "Interior/ArmchairLeather/color.jpg",
+    "normal": "Interior/ArmchairLeather/normal.jpg",
+    "orm": "Interior/ArmchairLeather/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5000,
+  "box_cm": [
+   [
+    -41.0,
+    -45.0,
+    0.0
+   ],
+   [
+    41.0,
+    45.0,
+    95.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -38.0,
+      -29.0,
+      16.0
+     ],
+     [
+      38.0,
+      45.0,
+      47.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -36.0,
+      -45.0,
+      62.0
+     ],
+     [
+      36.0,
+      -15.0,
+      95.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -41.0,
+      -34.0,
+      44.0
+     ],
+     [
+      -27.0,
+      33.0,
+      58.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      27.0,
+      -34.0,
+      44.0
+     ],
+     [
+      41.0,
+      33.0,
+      58.0
+     ]
+    ]
+   ],
+   "sight": 3300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BedChild",
+  "kind": "static_mesh",
+  "title": "Child's bed",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedChild/BedChild.glb",
+    "sha256": "0ddea28c72f7a840890687da62f0cb70e61b67533ed62c8b6d4d2a5e47480cee",
+    "bytes": 97860
+   },
+   {
+    "path": "Interior/BedChild/BedChild_normal.jpg",
+    "sha256": "36c23a989a7c97220d757b9c8aeba8f6f796d1f42fce1954facaf501bfb30dd7",
+    "bytes": 149184
+   },
+   {
+    "path": "Interior/BedChild/BedChild_color.jpg",
+    "sha256": "a6c6bdfb7618c953ee28d4ce6bb77a06363b276316256c7801fdd60a6c062547",
+    "bytes": 134233
+   },
+   {
+    "path": "Interior/BedChild/BedChild_orm.jpg",
+    "sha256": "40a1476131d1b0b0261d4e226f42fd090cd3bb0d49288c3884231911b43f664c",
+    "bytes": 100806
+   }
+  ],
+  "main": "Interior/BedChild/BedChild.glb",
+  "materials": {
+   "BedChild": {
+    "normal": "Interior/BedChild/BedChild_normal.jpg",
+    "color": "Interior/BedChild/BedChild_color.jpg",
+    "orm": "Interior/BedChild/BedChild_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3444,
+  "box_cm": [
+   [
+    -44.0,
+    0.0,
+    0.0
+   ],
+   [
+    50.6,
+    173.4,
+    68.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -44.0,
+      0.0,
+      0.0
+     ],
+     [
+      44.0,
+      3.4,
+      68.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -44.0,
+      170.0,
+      0.0
+     ],
+     [
+      44.0,
+      173.4,
+      48.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -44.0,
+      3.4,
+      14.0
+     ],
+     [
+      44.0,
+      170.0,
+      42.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BedDoubleMade",
+  "kind": "static_mesh",
+  "title": "Double bed, made",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade.glb",
+    "sha256": "33be382700bab23a3b76de51baa67808907f71f01eab79d286109e7421ad0fc2",
+    "bytes": 149056
+   },
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade_normal.jpg",
+    "sha256": "39a7c408a01a2ca979e1ab755d21a90f2afa8a9f78e168f37725ba1558a7a0aa",
+    "bytes": 777633
+   },
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade_color.jpg",
+    "sha256": "63cddbd66c72879506c24ae9819411f6c43c98674617b9adeaa92771636a3b12",
+    "bytes": 680187
+   },
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg",
+    "sha256": "7212ffea3671bee25dba4661bd34258edeb95e9c25ab296f1167b0b9dc1b6cf6",
+    "bytes": 367103
+   }
+  ],
+  "main": "Interior/BedDoubleMade/BedDoubleMade.glb",
+  "materials": {
+   "BedDoubleMade": {
+    "normal": "Interior/BedDoubleMade/BedDoubleMade_normal.jpg",
+    "color": "Interior/BedDoubleMade/BedDoubleMade_color.jpg",
+    "orm": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5426,
+  "box_cm": [
+   [
+    -93.7,
+    -0.2,
+    0.0
+   ],
+   [
+    97.5,
+    231.2,
+    98.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -84.5,
+      -0.3,
+      0.0
+     ],
+     [
+      84.5,
+      5.6,
+      98.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -92.0,
+      5.6,
+      14.0
+     ],
+     [
+      92.0,
+      222.0,
+      55.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BedDoubleMessy",
+  "kind": "static_mesh",
+  "title": "Double bed somebody just got out of",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy.glb",
+    "sha256": "19ba85604f390922f65354e6f6e57a56344b7dc917e9aaf24da133f2a2691ff8",
+    "bytes": 133268
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg",
+    "sha256": "49359ab45cf56146c500bcfeff553a45fdf1cec176c15c9c2bf25d72788077d0",
+    "bytes": 878688
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
+    "sha256": "65abd4b7f7ed2e06493142eda5aa0d800331ff77bf3163ccb1ebaca7137f80e3",
+    "bytes": 613409
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
+    "sha256": "22116445cb3054f39d488a60192b6644e04aa4d1081080c11eb23b3fd96268ab",
+    "bytes": 280988
+   }
+  ],
+  "main": "Interior/BedDoubleMessy/BedDoubleMessy.glb",
+  "materials": {
+   "BedDoubleMessy": {
+    "normal": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg",
+    "color": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
+    "orm": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4958,
+  "box_cm": [
+   [
+    -102.5,
+    0.0,
+    0.0
+   ],
+   [
+    88.1,
+    232.6,
+    108.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -86.0,
+      0.0,
+      6.0
+     ],
+     [
+      86.0,
+      9.0,
+      108.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -86.0,
+      9.0,
+      12.0
+     ],
+     [
+      86.0,
+      216.0,
+      53.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BedHotel",
+  "kind": "static_mesh",
+  "title": "Hotel bed",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedHotel/BedHotel.glb",
+    "sha256": "93ea6987bb533780f6b9081b0020f3bae42fe94b6140320ec23dd9ff55b276c6",
+    "bytes": 200800
+   },
+   {
+    "path": "Interior/BedHotel/BedHotel_normal.jpg",
+    "sha256": "2288c98a7eed9a5e2cb61149b6053910eadb560643af56748bad668d516a2508",
+    "bytes": 774198
+   },
+   {
+    "path": "Interior/BedHotel/BedHotel_color.jpg",
+    "sha256": "122447a036b3abb26025fdb14c59a1e623f22af8c13231afbccd08a278c7598b",
+    "bytes": 546112
+   },
+   {
+    "path": "Interior/BedHotel/BedHotel_orm.jpg",
+    "sha256": "429309c9dc18adab76be34aa24c15ef466c40472ac1419c4af7ebae4b9319663",
+    "bytes": 330311
+   }
+  ],
+  "main": "Interior/BedHotel/BedHotel.glb",
+  "materials": {
+   "BedHotel": {
+    "normal": "Interior/BedHotel/BedHotel_normal.jpg",
+    "color": "Interior/BedHotel/BedHotel_color.jpg",
+    "orm": "Interior/BedHotel/BedHotel_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 7293,
+  "box_cm": [
+   [
+    -119.5,
+    0.0,
+    0.0
+   ],
+   [
+    119.5,
+    211.6,
+    124.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -118.0,
+      0.0,
+      22.0
+     ],
+     [
+      118.0,
+      8.6,
+      124.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -92.0,
+      8.6,
+      4.0
+     ],
+     [
+      92.0,
+      212.0,
+      62.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BedSingle",
+  "kind": "static_mesh",
+  "title": "Single bed, slept in",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedSingle/BedSingle.glb",
+    "sha256": "b1e245c924e699b7674bf4f3d638106cd0134fb0f3ccc24fb5bf8dc1df9b93f2",
+    "bytes": 144872
+   },
+   {
+    "path": "Interior/BedSingle/BedSingle_normal.jpg",
+    "sha256": "b961717a82defc3ed6387e4e4edbc82450ead3de7a2584a6b1cfb9a44dfdb20f",
+    "bytes": 410408
+   },
+   {
+    "path": "Interior/BedSingle/BedSingle_color.jpg",
+    "sha256": "411b9f4a91528aa197038c3f762f9fc17f891db2b0555de76d858587d0002830",
+    "bytes": 356529
+   },
+   {
+    "path": "Interior/BedSingle/BedSingle_orm.jpg",
+    "sha256": "e6099cf0d26ee897d52b9ff50d9e0a87fb8bc90a361ca3ac6129be99d5e295be",
+    "bytes": 225948
+   }
+  ],
+  "main": "Interior/BedSingle/BedSingle.glb",
+  "materials": {
+   "BedSingle": {
+    "normal": "Interior/BedSingle/BedSingle_normal.jpg",
+    "color": "Interior/BedSingle/BedSingle_color.jpg",
+    "orm": "Interior/BedSingle/BedSingle_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4667,
+  "box_cm": [
+   [
+    -63.1,
+    0.1,
+    0.0
+   ],
+   [
+    70.3,
+    211.9,
+    96.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -49.0,
+      1.0,
+      30.0
+     ],
+     [
+      49.0,
+      4.0,
+      92.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -49.0,
+      208.0,
+      20.0
+     ],
+     [
+      49.0,
+      211.0,
+      58.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -49.0,
+      4.0,
+      20.0
+     ],
+     [
+      49.0,
+      208.0,
+      50.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BenchHall",
+  "kind": "static_mesh",
+  "title": "Hall bench with a cushion",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DBDZ4SG",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/BenchHall/BenchHall.glb",
+    "sha256": "362eb537af95e74d2d1f0c5927349b00827745be07e83a1bfd62a8f14e0a6bf9",
+    "bytes": 78504
+   },
+   {
+    "path": "Interior/BenchHall/color.jpg",
+    "sha256": "92d5f4285bc5db9e0732c2f5a3155386e18c7be57d7cd16ab4d5244c898cfbb6",
+    "bytes": 52357
+   },
+   {
+    "path": "Interior/BenchHall/normal.jpg",
+    "sha256": "528fe0730fa3874664e06dcb666473f6b5b0056d68e948f8019db4b9abd94332",
+    "bytes": 47193
+   },
+   {
+    "path": "Interior/BenchHall/orm.jpg",
+    "sha256": "d78b7a38eb73e2a49ae912f9a0535a65954b6696b8be1f4e747213ad475a9b13",
+    "bytes": 12948
+   }
+  ],
+  "main": "Interior/BenchHall/BenchHall.glb",
+  "materials": {
+   "ADCCMLDJFECAAAAAFMBAAAAAAAAABPMKPMJO": {
+    "color": "Interior/BenchHall/color.jpg",
+    "normal": "Interior/BenchHall/normal.jpg",
+    "orm": "Interior/BenchHall/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2499,
+  "box_cm": [
+   [
+    -59.8,
+    0.0,
+    -0.0
+   ],
+   [
+    59.8,
+    36.3,
+    45.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     [
+      60.0,
+      36.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BlanketFolded",
+  "kind": "static_mesh",
+  "title": "Blanket, folded",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BlanketFolded/BlanketFolded.glb",
+    "sha256": "70823214f6e065484de66653e0506a45c3fa9f02a45a92e215e21fdff995b536",
+    "bytes": 50048
+   },
+   {
+    "path": "Interior/BlanketFolded/BlanketFolded_normal.jpg",
+    "sha256": "e9822576c7956250f0d9c1dd250a9429471fda77b41c088be3cfb9cdf41dba20",
+    "bytes": 306867
+   },
+   {
+    "path": "Interior/BlanketFolded/BlanketFolded_color.jpg",
+    "sha256": "3840e0b3c78e44f9e7589e5dccd2d749ebe70d92ac43f0f9d52057e8b7605dbc",
+    "bytes": 151732
+   },
+   {
+    "path": "Interior/BlanketFolded/BlanketFolded_orm.jpg",
+    "sha256": "8913451ad5a2f504e2cc54fb6bb1a81b93453e364f3e56ff3c981c98156a105b",
+    "bytes": 90427
+   }
+  ],
+  "main": "Interior/BlanketFolded/BlanketFolded.glb",
+  "materials": {
+   "BlanketFolded": {
+    "normal": "Interior/BlanketFolded/BlanketFolded_normal.jpg",
+    "color": "Interior/BlanketFolded/BlanketFolded_color.jpg",
+    "orm": "Interior/BlanketFolded/BlanketFolded_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1305,
+  "box_cm": [
+   [
+    -24.9,
+    -18.2,
+    -0.0
+   ],
+   [
+    24.8,
+    18.2,
+    11.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BlanketThrown",
+  "kind": "static_mesh",
+  "title": "Blanket, thrown down",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BlanketThrown/BlanketThrown.glb",
+    "sha256": "7dc97786655b2e6597eb71b0be8f2a83fd1868395edb9d5a7089afc8c804e1dd",
+    "bytes": 59292
+   },
+   {
+    "path": "Interior/BlanketThrown/BlanketThrown_normal.jpg",
+    "sha256": "6c504c7ba7e68140cde5e7a674cfb32137872c1fc53b261e1ca250fd6a741fbc",
+    "bytes": 484073
+   },
+   {
+    "path": "Interior/BlanketThrown/BlanketThrown_color.jpg",
+    "sha256": "5bb50a4bbd583d6f2f1b9b654681430cc2443914cf72c962caa8bb603e7432dd",
+    "bytes": 162445
+   },
+   {
+    "path": "Interior/BlanketThrown/BlanketThrown_orm.jpg",
+    "sha256": "8718f60ce9cb4f3bad161e1ce372592a7755d53322e134d3b5246459346d5a87",
+    "bytes": 69692
+   }
+  ],
+  "main": "Interior/BlanketThrown/BlanketThrown.glb",
+  "materials": {
+   "BlanketThrown": {
+    "normal": "Interior/BlanketThrown/BlanketThrown_normal.jpg",
+    "color": "Interior/BlanketThrown/BlanketThrown_color.jpg",
+    "orm": "Interior/BlanketThrown/BlanketThrown_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2228,
+  "box_cm": [
+   [
+    -53.0,
+    -52.4,
+    0.2
+   ],
+   [
+    41.6,
+    50.6,
+    15.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BlindRoller",
+  "kind": "static_mesh",
+  "title": "Roller blind, half down",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BlindRoller/BlindRoller.glb",
+    "sha256": "1d36c7633fefd93a90bd86c3ad007a91751dd04caeb62d5e04c4c2d87a0d4cb9",
+    "bytes": 162168
+   },
+   {
+    "path": "Interior/BlindRoller/BlindRoller_color.jpg",
+    "sha256": "77518b1cdce36d3c6f069ebd4052670392892a11322ba277492aa3cb477b88ae",
+    "bytes": 142581
+   },
+   {
+    "path": "Interior/BlindRoller/BlindRoller_orm.jpg",
+    "sha256": "ab12605be9b7e88bc3d0b040390ec0ff980a73198d6b292f9d8f6db174567c5a",
+    "bytes": 61684
+   },
+   {
+    "path": "Interior/BlindRoller/BlindRoller_normal.jpg",
+    "sha256": "6247f3e60ae87e2944c76cd32eb241563664a4a739bb03dc554e8694b56848f0",
+    "bytes": 156345
+   }
+  ],
+  "main": "Interior/BlindRoller/BlindRoller.glb",
+  "materials": {
+   "BlindRoller": {
+    "color": "Interior/BlindRoller/BlindRoller_color.jpg",
+    "orm": "Interior/BlindRoller/BlindRoller_orm.jpg",
+    "normal": "Interior/BlindRoller/BlindRoller_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3730,
+  "box_cm": [
+   [
+    -61.4,
+    0.0,
+    164.6
+   ],
+   [
+    61.4,
+    8.4,
+    270.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BlindVenetian",
+  "kind": "static_mesh",
+  "title": "Venetian blind",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BlindVenetian/BlindVenetian.glb",
+    "sha256": "17de704a26b9c78e1b70e280bc1d7093d3ed73aa6df2e4af1333962a8c2b6e5c",
+    "bytes": 99824
+   },
+   {
+    "path": "Interior/BlindVenetian/BlindVenetian_color.jpg",
+    "sha256": "7e3ba7770553ed5f748823cb7faf93b3ba79f231f44c84c4f3126d354bccf0d1",
+    "bytes": 61178
+   },
+   {
+    "path": "Interior/BlindVenetian/BlindVenetian_orm.jpg",
+    "sha256": "93c5bdb3f7ec2da03113bc0ad82c8eeb2e7a49e83c6d40612a071881d47d944b",
+    "bytes": 170167
+   },
+   {
+    "path": "Interior/BlindVenetian/BlindVenetian_normal.jpg",
+    "sha256": "216a2ff750215f63278c18a30c3d49ff75fec1e92bb3c35a2db3184eaac49903",
+    "bytes": 32882
+   }
+  ],
+  "main": "Interior/BlindVenetian/BlindVenetian.glb",
+  "materials": {
+   "BlindVenetian": {
+    "color": "Interior/BlindVenetian/BlindVenetian_color.jpg",
+    "orm": "Interior/BlindVenetian/BlindVenetian_orm.jpg",
+    "normal": "Interior/BlindVenetian/BlindVenetian_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2262,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    128.8
+   ],
+   [
+    60.0,
+    9.1,
+    270.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BookcaseLow",
+  "kind": "static_mesh",
+  "title": "Low bookcase, white",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BookcaseLow/BookcaseLow.glb",
+    "sha256": "5eea50511065eeb1fafc0fdabe858672a4e86471f687c2911ea81de74eeaa0e5",
+    "bytes": 48696
+   },
+   {
+    "path": "Interior/BookcaseLow/BookcaseLow_color.jpg",
+    "sha256": "25072f30f172ce50403e8a041d75f4da898c117e72465b2db2f33a771ba8e190",
+    "bytes": 63430
+   },
+   {
+    "path": "Interior/BookcaseLow/BookcaseLow_orm.jpg",
+    "sha256": "16442c4206823eb9ae609ad928c8ffdee6ac2992768bb219d128736b64e957d8",
+    "bytes": 129458
+   },
+   {
+    "path": "Interior/BookcaseLow/BookcaseLow_normal.jpg",
+    "sha256": "2c5f4fa4ad6003bbd2a12aff8c4116aa3fa1341a965f985fb049cc96225b4fcf",
+    "bytes": 70088
+   }
+  ],
+  "main": "Interior/BookcaseLow/BookcaseLow.glb",
+  "materials": {
+   "BookcaseLow": {
+    "color": "Interior/BookcaseLow/BookcaseLow_color.jpg",
+    "orm": "Interior/BookcaseLow/BookcaseLow_orm.jpg",
+    "normal": "Interior/BookcaseLow/BookcaseLow_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 880,
+  "box_cm": [
+   [
+    -50.0,
+    0.0,
+    0.0
+   ],
+   [
+    50.0,
+    30.0,
+    85.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -50.0,
+      0.0,
+      0.0
+     ],
+     [
+      -47.8,
+      30.0,
+      85.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      47.8,
+      0.0,
+      0.0
+     ],
+     [
+      50.0,
+      30.0,
+      85.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -47.8,
+      0.0,
+      0.0
+     ],
+     [
+      47.8,
+      1.0,
+      85.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -47.8,
+      1.0,
+      0.0
+     ],
+     [
+      47.8,
+      30.0,
+      8.2
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -47.8,
+      1.0,
+      44.3
+     ],
+     [
+      47.8,
+      30.0,
+      46.5
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -47.8,
+      1.0,
+      82.8
+     ],
+     [
+      47.8,
+      30.0,
+      85.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -1.1,
+      1.0,
+      8.2
+     ],
+     [
+      1.1,
+      29.4,
+      82.8
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BookcaseTall",
+  "kind": "static_mesh",
+  "title": "Bookcase, empty",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BookcaseTall/BookcaseTall.glb",
+    "sha256": "ffe6242094b8b5d10c96c8b7d4ddb9cd45862d4c2d645aef0cf7e4564b8e1ec8",
+    "bytes": 143396
+   },
+   {
+    "path": "Interior/BookcaseTall/BookcaseTall_color.jpg",
+    "sha256": "cacb3912d1046d371c8ab193cebc9cfd16d5ad2e3727ae1c560f17d903ebd57c",
+    "bytes": 182450
+   },
+   {
+    "path": "Interior/BookcaseTall/BookcaseTall_orm.jpg",
+    "sha256": "47f16a1e392144bd0d2923f197996a891d5f997d4b37d1af5858b639ccc830b2",
+    "bytes": 145443
+   },
+   {
+    "path": "Interior/BookcaseTall/BookcaseTall_normal.jpg",
+    "sha256": "e210b8b1b1df639df85a0c721ca1ce47449b95cd1e2bf293bdda18654e50395f",
+    "bytes": 85290
+   }
+  ],
+  "main": "Interior/BookcaseTall/BookcaseTall.glb",
+  "materials": {
+   "BookcaseTall": {
+    "color": "Interior/BookcaseTall/BookcaseTall_color.jpg",
+    "orm": "Interior/BookcaseTall/BookcaseTall_orm.jpg",
+    "normal": "Interior/BookcaseTall/BookcaseTall_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2580,
+  "box_cm": [
+   [
+    -40.0,
+    0.0,
+    0.0
+   ],
+   [
+    40.0,
+    30.0,
+    200.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.0,
+      0.0,
+      0.0
+     ],
+     [
+      -37.8,
+      30.0,
+      200.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      37.8,
+      0.0,
+      0.0
+     ],
+     [
+      40.0,
+      30.0,
+      200.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      0.0,
+      0.0
+     ],
+     [
+      37.8,
+      1.0,
+      200.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      0.0
+     ],
+     [
+      37.8,
+      30.0,
+      8.2
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      43.8
+     ],
+     [
+      37.8,
+      30.0,
+      46.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      78.8
+     ],
+     [
+      37.8,
+      30.0,
+      81.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      111.8
+     ],
+     [
+      37.8,
+      30.0,
+      114.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      142.8
+     ],
+     [
+      37.8,
+      30.0,
+      145.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      170.8
+     ],
+     [
+      37.8,
+      30.0,
+      173.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -37.8,
+      1.0,
+      197.8
+     ],
+     [
+      37.8,
+      30.0,
+      200.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CeilingLampFlat",
+  "kind": "static_mesh",
+  "title": "Flat ceiling lamp",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat.glb",
+    "sha256": "b48f7c88a25a5a6d0f10f920baf3bf108e800e43be320b077725e26720dbbf11",
+    "bytes": 43996
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
+    "sha256": "cac2a51e033ebce8e879adf06bbbf0c352a1a935448fc4f592b92b0c36409781",
+    "bytes": 7129
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
+    "sha256": "53f7ceadb4c5ef6177744076922065a9cfe9e7fedc8035bce4a3907678f43ac8",
+    "bytes": 22489
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "sha256": "60d639fc21c7a46e09bdb0a9a243a7d535a9868581e872d89583520da1c5134d",
+    "bytes": 32442
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_emissive.jpg",
+    "sha256": "4e5a68550a162e3e90a156d3bcbc461fb7f24196a29e835264580e604471a4a2",
+    "bytes": 13088
+   }
+  ],
+  "main": "Interior/CeilingLampFlat/CeilingLampFlat.glb",
+  "materials": {
+   "CeilingLampFlat": {
+    "normal": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
+    "color": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
+    "orm": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
+    "color": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
+    "orm": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "emissive": "Interior/CeilingLampFlat/CeilingLampFlat_emissive.jpg",
+    "glow": [
+     4.8,
+     3.84,
+     2.64
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1332,
+  "box_cm": [
+   [
+    -22.5,
+    -23.0,
+    -9.1
+   ],
+   [
+    22.5,
+    22.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -13
+    ],
+    "share": 1.3,
+    "reach": 798,
+    "color": [
+     1,
+     0.74,
+     0.48
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/CeilingLampFlatOff",
+  "kind": "static_mesh",
+  "title": "Flat ceiling lamp, switched off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff.glb",
+    "sha256": "e1d69f8517f72ac491a10b0761a34214f68b4cb34acdf0262b4a758516156d4a",
+    "bytes": 41976
+   },
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_normal.jpg",
+    "sha256": "04ae29f0d9e46dd7c33bfc11bef9ea47f2f895f65e0629da40df3d86e910b666",
+    "bytes": 6980
+   },
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_color.jpg",
+    "sha256": "3b2776f6f9a748925809c956eefde56bdbfe07beb7e8f4053109e764202b2634",
+    "bytes": 22737
+   },
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_orm.jpg",
+    "sha256": "d6a85bea639f3f5800fba01be2d87ea327c72d5889aafc68311ada83047f46ca",
+    "bytes": 33107
+   }
+  ],
+  "main": "Interior/CeilingLampFlatOff/CeilingLampFlatOff.glb",
+  "materials": {
+   "CeilingLampFlatOff": {
+    "normal": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_normal.jpg",
+    "color": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_color.jpg",
+    "orm": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1284,
+  "box_cm": [
+   [
+    -22.5,
+    -23.0,
+    -9.1
+   ],
+   [
+    22.5,
+    22.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairDesk",
+  "kind": "static_mesh",
+  "title": "Swivel chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QF9Y248",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairDesk/ChairDesk.glb",
+    "sha256": "8a58fe93aa2a3363b5978d8344308da89c2e430d5878b4a4cd558f939ee920d1",
+    "bytes": 195668
+   },
+   {
+    "path": "Interior/ChairDesk/color.jpg",
+    "sha256": "0f2b874bba6f2819baa55b7eb40696ba938266bfcd1e545fffad6241096f6662",
+    "bytes": 97387
+   },
+   {
+    "path": "Interior/ChairDesk/normal.jpg",
+    "sha256": "6a0d0d2b2cb8de932945f79b59d95e25035395892de33019637b9b121bf55884",
+    "bytes": 51593
+   },
+   {
+    "path": "Interior/ChairDesk/orm.jpg",
+    "sha256": "f5cec4f4e155638fc1f498184731773f4b9e04dc82361b837b7472386ffe30b1",
+    "bytes": 44078
+   }
+  ],
+  "main": "Interior/ChairDesk/ChairDesk.glb",
+  "materials": {
+   "B07QF9Y248_TRB_MDL_MR": {
+    "color": "Interior/ChairDesk/color.jpg",
+    "normal": "Interior/ChairDesk/normal.jpg",
+    "orm": "Interior/ChairDesk/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4999,
+  "box_cm": [
+   [
+    -31.8,
+    -28.6,
+    -0.0
+   ],
+   [
+    31.8,
+    28.7,
+    83.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -31.0,
+      -22.0,
+      38.0
+     ],
+     [
+      31.0,
+      28.0,
+      52.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31.0,
+      -28.0,
+      56.0
+     ],
+     [
+      31.0,
+      20.0,
+      83.0
+     ]
+    ]
+   ],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoatRack",
+  "kind": "static_mesh",
+  "title": "Coat stand",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CoatRack/CoatRack.glb",
+    "sha256": "45a9bda4a63c7bf4dbeb5848dfde4ad0047c50197ce4e6406575db61c1f0b82c",
+    "bytes": 106252
+   },
+   {
+    "path": "Interior/CoatRack/CoatRack_color.jpg",
+    "sha256": "d9278003e2446f2597eb3269ee05c797fc2c7154d4f8ce26ce7036f0f53cd780",
+    "bytes": 167887
+   },
+   {
+    "path": "Interior/CoatRack/CoatRack_orm.jpg",
+    "sha256": "4f7f32f75e33db090cda3c26c9f90ceb9fb0cfae845b238688df4a6a21d2ba3e",
+    "bytes": 152702
+   },
+   {
+    "path": "Interior/CoatRack/CoatRack_normal.jpg",
+    "sha256": "32be795dda1ad038f41ad8447183a10ce6bd530032fed598328443302027d646",
+    "bytes": 43770
+   }
+  ],
+  "main": "Interior/CoatRack/CoatRack.glb",
+  "materials": {
+   "CoatRack": {
+    "color": "Interior/CoatRack/CoatRack_color.jpg",
+    "orm": "Interior/CoatRack/CoatRack_orm.jpg",
+    "normal": "Interior/CoatRack/CoatRack_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2660,
+  "box_cm": [
+   [
+    -25.1,
+    -25.1,
+    0.4
+   ],
+   [
+    25.1,
+    25.1,
+    182.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -2.5,
+      -2.5,
+      0.0
+     ],
+     [
+      2.5,
+      2.5,
+      182.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoffeeTableRound",
+  "kind": "static_mesh",
+  "title": "Round coffee table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GDSF3MR",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CoffeeTableRound/CoffeeTableRound.glb",
+    "sha256": "8d2e0a6e85639493948e78ee2a94915e4e0eaf84d10a16c64f507e026ca8404c",
+    "bytes": 81116
+   },
+   {
+    "path": "Interior/CoffeeTableRound/color.jpg",
+    "sha256": "6b70ca2c9da1145be528ffc374d933bca8100054c390217e85b9611415bf9734",
+    "bytes": 155042
+   },
+   {
+    "path": "Interior/CoffeeTableRound/normal.jpg",
+    "sha256": "002a986b222b596fc7295d32c26d73f36ae100eefd0aa9bf3142c0f4ce31b39f",
+    "bytes": 13847
+   },
+   {
+    "path": "Interior/CoffeeTableRound/orm.jpg",
+    "sha256": "206e65913406ab66333a4574b8a3566e39573a7a25d9a7e9e8c1d146d594fc60",
+    "bytes": 36190
+   }
+  ],
+  "main": "Interior/CoffeeTableRound/CoffeeTableRound.glb",
+  "materials": {
+   "B07GDSF3MR_MAT_MR": {
+    "color": "Interior/CoffeeTableRound/color.jpg",
+    "normal": "Interior/CoffeeTableRound/normal.jpg",
+    "orm": "Interior/CoffeeTableRound/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2999,
+  "box_cm": [
+   [
+    -40.0,
+    -40.0,
+    -0.0
+   ],
+   [
+    40.0,
+    40.0,
+    36.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -34.0,
+      -34.0,
+      30.0
+     ],
+     [
+      34.0,
+      34.0,
+      36.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoffeeTableWood",
+  "kind": "static_mesh",
+  "title": "Coffee table with a shelf",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GF51SLB",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CoffeeTableWood/CoffeeTableWood.glb",
+    "sha256": "5660573af5dee933978da67ab07a75fb2ccc94efd05386425808b3d68347ef74",
+    "bytes": 76320
+   },
+   {
+    "path": "Interior/CoffeeTableWood/color.jpg",
+    "sha256": "fe299aec89338eecbb166889ca2376624baeae25691584805b2a8482469856ae",
+    "bytes": 105165
+   },
+   {
+    "path": "Interior/CoffeeTableWood/normal.jpg",
+    "sha256": "dffa60bd82e0de711705df56341d26af61d28319b5f92c401ad9828f6e12cc22",
+    "bytes": 58513
+   },
+   {
+    "path": "Interior/CoffeeTableWood/orm.jpg",
+    "sha256": "87fe188f57236ec940ee421ffa1962e407b908b0c9bfa19233a61b0343f939d2",
+    "bytes": 17156
+   }
+  ],
+  "main": "Interior/CoffeeTableWood/CoffeeTableWood.glb",
+  "materials": {
+   "ALHAPBNBHEBAAAAAFMBAAAAAAAAAPJNDGAAH": {
+    "color": "Interior/CoffeeTableWood/color.jpg",
+    "normal": "Interior/CoffeeTableWood/normal.jpg",
+    "orm": "Interior/CoffeeTableWood/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -59.8,
+    -32.6,
+    0.0
+   ],
+   [
+    59.8,
+    32.6,
+    34.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      -33.0,
+      32.0
+     ],
+     [
+      60.0,
+      33.0,
+      35.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -58.0,
+      -29.0,
+      10.0
+     ],
+     [
+      59.0,
+      30.0,
+      18.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ConsoleTable",
+  "kind": "static_mesh",
+  "title": "Console table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YQ46KX",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ConsoleTable/ConsoleTable.glb",
+    "sha256": "4963e9c6801e0e9d838ee0b99d7283713b05699f77921270021f3444a91e7ca4",
+    "bytes": 65180
+   },
+   {
+    "path": "Interior/ConsoleTable/color.jpg",
+    "sha256": "9fd8066ad2172a06169d1f61e3b2261c10c2ac528c824a5b2ac18c7ed3c5f676",
+    "bytes": 112155
+   },
+   {
+    "path": "Interior/ConsoleTable/normal.jpg",
+    "sha256": "f9c56e6acf9f00d193f77496704c6e62b27388ab8c2f7e3729b18cecb81c87bc",
+    "bytes": 14159
+   },
+   {
+    "path": "Interior/ConsoleTable/orm.jpg",
+    "sha256": "53b58948e2fbcc95a353942b6a66eb3770c5355c8c818189530a8df0c08a2246",
+    "bytes": 15163
+   }
+  ],
+  "main": "Interior/ConsoleTable/ConsoleTable.glb",
+  "materials": {
+   "AOLFBIDJKJBAAAAAFMBAAAAAAAAAOAFIHGLC": {
+    "color": "Interior/ConsoleTable/color.jpg",
+    "normal": "Interior/ConsoleTable/normal.jpg",
+    "orm": "Interior/ConsoleTable/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2000,
+  "box_cm": [
+   [
+    -60.2,
+    0.0,
+    -0.0
+   ],
+   [
+    60.2,
+    40.8,
+    74.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      70.0
+     ],
+     [
+      60.0,
+      41.0,
+      74.0
+     ]
+    ]
+   ],
+   "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainOpen",
+  "kind": "static_mesh",
+  "title": "Curtain, drawn aside",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen.glb",
+    "sha256": "ba254945e60f21e940372996ce20fa90043c2a4839a5ee11fac85cb3acae0a9c",
+    "bytes": 136196
+   },
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen_normal.jpg",
+    "sha256": "ab6e2fe3deb28b28a96d03c5dbd15cec3c7fdb1a8e7cf618a534bf6023e2b4fc",
+    "bytes": 178107
+   },
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen_color.jpg",
+    "sha256": "2bca1ea457a24f7b9f82a7bf8256399f3c5ab4f42dae595d64c09daae4f888e3",
+    "bytes": 125499
+   },
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen_orm.jpg",
+    "sha256": "cc5da0fa407708c334bc015fd0fadadbee51b05f92ceb0cb2f9cd4090b7a0801",
+    "bytes": 75556
+   }
+  ],
+  "main": "Interior/CurtainOpen/CurtainOpen.glb",
+  "materials": {
+   "CurtainOpen": {
+    "normal": "Interior/CurtainOpen/CurtainOpen_normal.jpg",
+    "color": "Interior/CurtainOpen/CurtainOpen_color.jpg",
+    "orm": "Interior/CurtainOpen/CurtainOpen_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4694,
+  "box_cm": [
+   [
+    -24.1,
+    0.7,
+    0.3
+   ],
+   [
+    23.1,
+    13.1,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainRail",
+  "kind": "static_mesh",
+  "title": "Curtain rail",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainRail/CurtainRail.glb",
+    "sha256": "bcac8c14a8a1ab68ac14d14bb17ccadfb3f1a08e17ba5d6f827ebeb6703b1b65",
+    "bytes": 97684
+   },
+   {
+    "path": "Interior/CurtainRail/CurtainRail_color.jpg",
+    "sha256": "3ad346193ba8497fdcad3883dd2aa266e616a50024b91f1c184944d2472ed81a",
+    "bytes": 1852
+   },
+   {
+    "path": "Interior/CurtainRail/CurtainRail_orm.jpg",
+    "sha256": "9409cb63d4def78288e37bef68734e31b8deb165398eb6091fd08105e3f673dd",
+    "bytes": 6777
+   },
+   {
+    "path": "Interior/CurtainRail/CurtainRail_normal.jpg",
+    "sha256": "0a423d4cefab5472c4a6805b76fb601f59149aa1c06b7c2b6c752ebe828d735a",
+    "bytes": 5705
+   }
+  ],
+  "main": "Interior/CurtainRail/CurtainRail.glb",
+  "materials": {
+   "CurtainRail": {
+    "color": "Interior/CurtainRail/CurtainRail_color.jpg",
+    "orm": "Interior/CurtainRail/CurtainRail_orm.jpg",
+    "normal": "Interior/CurtainRail/CurtainRail_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2196,
+  "box_cm": [
+   [
+    -126.6,
+    -0.0,
+    264.0
+   ],
+   [
+    126.6,
+    10.5,
+    272.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainSheer",
+  "kind": "static_mesh",
+  "title": "Thin curtain",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainSheer/CurtainSheer.glb",
+    "sha256": "eeebab26a1690dd4a596d5265b77895b9f9a7dce80e5b3320c9e8fb14539a3c1",
+    "bytes": 241264
+   },
+   {
+    "path": "Interior/CurtainSheer/CurtainSheer_normal.jpg",
+    "sha256": "2386a2103f6a5cc66e4a547f16a5bf9b192fb18af31dbfdff09e760f69302c79",
+    "bytes": 301964
+   },
+   {
+    "path": "Interior/CurtainSheer/CurtainSheer_color.jpg",
+    "sha256": "af92c14721f5cd2a01698fe5e95d4c506a40442dc958b6f27dffcd3e7326b92b",
+    "bytes": 198793
+   },
+   {
+    "path": "Interior/CurtainSheer/CurtainSheer_orm.jpg",
+    "sha256": "0bc302340ce75d1e718b831076a0f6874f00c27eadacbbcd603d167605ffe759",
+    "bytes": 128356
+   }
+  ],
+  "main": "Interior/CurtainSheer/CurtainSheer.glb",
+  "materials": {
+   "CurtainSheer": {
+    "normal": "Interior/CurtainSheer/CurtainSheer_normal.jpg",
+    "color": "Interior/CurtainSheer/CurtainSheer_color.jpg",
+    "orm": "Interior/CurtainSheer/CurtainSheer_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7575,
+  "box_cm": [
+   [
+    -51.1,
+    3.5,
+    0.3
+   ],
+   [
+    50.3,
+    11.9,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainShut",
+  "kind": "static_mesh",
+  "title": "Curtain, drawn",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainShut/CurtainShut.glb",
+    "sha256": "5b21463ebe3579be3e15cb3715dc54c8cf51dfa1d7eb4399191a3baac3d8f3da",
+    "bytes": 205980
+   },
+   {
+    "path": "Interior/CurtainShut/CurtainShut_normal.jpg",
+    "sha256": "9ff8d5275ee41de74cbda4fe637cf467cbbc77065eeeffc1798782d8e572f01b",
+    "bytes": 252892
+   },
+   {
+    "path": "Interior/CurtainShut/CurtainShut_color.jpg",
+    "sha256": "c9b4d5cb8088a18cb7b9d2e19a6d90302f7b3b253f5a5cf9970994af8a43f71a",
+    "bytes": 208526
+   },
+   {
+    "path": "Interior/CurtainShut/CurtainShut_orm.jpg",
+    "sha256": "e80c8d4b695a226604ce468eb64ca81b826b04dd18d6bdb240442dbedb1920b4",
+    "bytes": 113957
+   }
+  ],
+  "main": "Interior/CurtainShut/CurtainShut.glb",
+  "materials": {
+   "CurtainShut": {
+    "normal": "Interior/CurtainShut/CurtainShut_normal.jpg",
+    "color": "Interior/CurtainShut/CurtainShut_color.jpg",
+    "orm": "Interior/CurtainShut/CurtainShut_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6842,
+  "box_cm": [
+   [
+    -65.3,
+    1.0,
+    0.3
+   ],
+   [
+    65.4,
+    13.6,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainTorn",
+  "kind": "static_mesh",
+  "title": "Curtain, torn down",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn.glb",
+    "sha256": "264fcffa08a0ac26b10dffe18c87214a9344ef0cc5c3a80589bfef8902188db7",
+    "bytes": 132876
+   },
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn_normal.jpg",
+    "sha256": "4f93a51fd94c06672454c192b162acb3cea2d37fbb5932630634e7c04de47e86",
+    "bytes": 182400
+   },
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn_color.jpg",
+    "sha256": "449cdfee3db0dbb215f0b1447c369a185d84fa66a0f92d69623914230f5d0f8f",
+    "bytes": 153144
+   },
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn_orm.jpg",
+    "sha256": "da690cae9d810a789f9c8ef71c4c6a9a293a3ebe5015ab60040445c3ce354126",
+    "bytes": 64437
+   }
+  ],
+  "main": "Interior/CurtainTorn/CurtainTorn.glb",
+  "materials": {
+   "CurtainTorn": {
+    "normal": "Interior/CurtainTorn/CurtainTorn_normal.jpg",
+    "color": "Interior/CurtainTorn/CurtainTorn_color.jpg",
+    "orm": "Interior/CurtainTorn/CurtainTorn_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5224,
+  "box_cm": [
+   [
+    -48.1,
+    1.3,
+    33.1
+   ],
+   [
+    48.7,
+    21.5,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CushionA",
+  "kind": "static_mesh",
+  "title": "Cushion, woven, ivory",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BMTXHZS",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CushionA/CushionA.glb",
+    "sha256": "6cf67d791abcc88f0aff591dbfc5102d3d1769cf4216d2065268dd752325fcfe",
+    "bytes": 22760
+   },
+   {
+    "path": "Interior/CushionA/color.jpg",
+    "sha256": "ebe22d5e03df6582e4bff555380f128aa40862da2d2cf93b7946816e827dff5d",
+    "bytes": 51828
+   },
+   {
+    "path": "Interior/CushionA/normal.jpg",
+    "sha256": "f93c9e55b9c283e4692a2ccea6b65a1820d203e17cf452f93144611488cb9f42",
+    "bytes": 62423
+   },
+   {
+    "path": "Interior/CushionA/orm.jpg",
+    "sha256": "9619cbfb49e84a341711c296b1a2066450495b22bb5bf1a303a9639eacd8b635",
+    "bytes": 1824
+   }
+  ],
+  "main": "Interior/CushionA/CushionA.glb",
+  "materials": {
+   "ACMFDGJPPICAAAAAFMBAAAAAAAAAJIFKGNAE": {
+    "color": "Interior/CushionA/color.jpg",
+    "normal": "Interior/CushionA/normal.jpg",
+    "orm": "Interior/CushionA/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 900,
+  "box_cm": [
+   [
+    -22.9,
+    -0.0,
+    -0.0
+   ],
+   [
+    22.9,
+    24.4,
+    40.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CushionPattern",
+  "kind": "static_mesh",
+  "title": "Cushion with a drawn pattern",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074VJYSKZ",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CushionPattern/CushionPattern.glb",
+    "sha256": "594232acf1c461bc3950bc5b5bd98fc70e21719ef933cd3ee45c9c544aefaca0",
+    "bytes": 24772
+   },
+   {
+    "path": "Interior/CushionPattern/color.jpg",
+    "sha256": "d1bec7d26e408eb3c032958e7006c06f830ea53f64ad89627853d94b9effc2f3",
+    "bytes": 102802
+   },
+   {
+    "path": "Interior/CushionPattern/normal.jpg",
+    "sha256": "ebb29e943bb9a20093238d81992d4b2cb124148182d5f9e31bbb3672cbdd4a93",
+    "bytes": 138682
+   },
+   {
+    "path": "Interior/CushionPattern/orm.jpg",
+    "sha256": "e85e317400523e4336e60c83fbcec14a51b340afdfb1a86c795aa5884b454ecd",
+    "bytes": 1824
+   }
+  ],
+  "main": "Interior/CushionPattern/CushionPattern.glb",
+  "materials": {
+   "ANDNHIJDOOBAAAAAFMBAAAAAAAAANHGLPCNF": {
+    "color": "Interior/CushionPattern/color.jpg",
+    "normal": "Interior/CushionPattern/normal.jpg",
+    "orm": "Interior/CushionPattern/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 898,
+  "box_cm": [
+   [
+    -24.8,
+    0.0,
+    -0.0
+   ],
+   [
+    24.9,
+    35.4,
+    37.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CushionStriped",
+  "kind": "static_mesh",
+  "title": "Striped cushion, lying",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07JKJKH43",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CushionStriped/CushionStriped.glb",
+    "sha256": "593c3da22960b89568fcbccd6e0ff448a28b9a10c394f0710bc2c3ed78112bdc",
+    "bytes": 23916
+   },
+   {
+    "path": "Interior/CushionStriped/color.jpg",
+    "sha256": "d547376f42a54feb77e061ac4ba04b9a405d6403726b572a246cf17a7c1962e0",
+    "bytes": 50296
+   },
+   {
+    "path": "Interior/CushionStriped/normal.jpg",
+    "sha256": "721a40892fd4efea9c5ed28705f8b66bc67303c8031f8ca92e9a2084f8f556da",
+    "bytes": 75156
+   },
+   {
+    "path": "Interior/CushionStriped/orm.jpg",
+    "sha256": "c88e2c4e618ddf7476a298a4777f6bd1c7e612e89abc3298757253cb5010c374",
+    "bytes": 5130
+   }
+  ],
+  "main": "Interior/CushionStriped/CushionStriped.glb",
+  "materials": {
+   "ALEMHFKLFCBAAAAAFMBAAAAAAAAAGMPEMGAD": {
+    "color": "Interior/CushionStriped/color.jpg",
+    "normal": "Interior/CushionStriped/normal.jpg",
+    "orm": "Interior/CushionStriped/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 900,
+  "box_cm": [
+   [
+    -23.0,
+    -23.5,
+    0.0
+   ],
+   [
+    23.0,
+    23.6,
+    14.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DeskHome",
+  "kind": "static_mesh",
+  "title": "Writing desk",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075ZBVZST",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DeskHome/DeskHome.glb",
+    "sha256": "5be1cc91c20296e99e5180fa34261e0c8bb31715f054e331cfe5d61974b35667",
+    "bytes": 120004
+   },
+   {
+    "path": "Interior/DeskHome/color.jpg",
+    "sha256": "c0b6e3af59b635a497ba5c0da0cf8a9ec280cc2c0aeb7e5398c4f120979a43c2",
+    "bytes": 161636
+   },
+   {
+    "path": "Interior/DeskHome/normal.jpg",
+    "sha256": "90dc2e4b894b94f89794142edfb8728ba7c3c6d501e45e588ed89e6fbaa6d1a8",
+    "bytes": 32445
+   },
+   {
+    "path": "Interior/DeskHome/orm.jpg",
+    "sha256": "485e172c34d2c024d8516c786d1aaba771ac3587e9c899824f2e567641c1f504",
+    "bytes": 34720
+   }
+  ],
+  "main": "Interior/DeskHome/DeskHome.glb",
+  "materials": {
+   "AFJDDHPOMPBAAAAAFMBAAAAAAAAAJPNBJDGA": {
+    "color": "Interior/DeskHome/color.jpg",
+    "normal": "Interior/DeskHome/normal.jpg",
+    "orm": "Interior/DeskHome/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -62.8,
+    -0.0,
+    -0.0
+   ],
+   [
+    62.8,
+    48.6,
+    80.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -63.0,
+      0.0,
+      63.0
+     ],
+     [
+      63.0,
+      49.0,
+      73.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -63.0,
+      0.0,
+      73.0
+     ],
+     [
+      63.0,
+      3.0,
+      80.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningChairPadded",
+  "kind": "static_mesh",
+  "title": "Padded dining chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BTRTC76",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningChairPadded/DiningChairPadded.glb",
+    "sha256": "59ea4c79c41a994332c747d9c8c185c5e333c21039b2e8f07b585579884a0c40",
+    "bytes": 94060
+   },
+   {
+    "path": "Interior/DiningChairPadded/color.jpg",
+    "sha256": "c2ed4f51aa66dd3e267b79683d3f8b09a79aad79513e46c40a21343ba9f98ad1",
+    "bytes": 246352
+   },
+   {
+    "path": "Interior/DiningChairPadded/normal.jpg",
+    "sha256": "268be44baae85333ae697ea10eb13e22a0644a48cac7f6c310ff010558f42bb1",
+    "bytes": 335996
+   },
+   {
+    "path": "Interior/DiningChairPadded/orm.jpg",
+    "sha256": "0912675e923a2cb78d720ee517e4ef720daed5230b67d1a1b1ef1b92948dbf12",
+    "bytes": 111832
+   }
+  ],
+  "main": "Interior/DiningChairPadded/DiningChairPadded.glb",
+  "materials": {
+   "ACPEHBNCGPBAAAAAFMBAAAAAAAAAHKBEPFOG": {
+    "color": "Interior/DiningChairPadded/color.jpg",
+    "normal": "Interior/DiningChairPadded/normal.jpg",
+    "orm": "Interior/DiningChairPadded/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -27.4,
+    -31.8,
+    0.0
+   ],
+   [
+    27.4,
+    31.8,
+    91.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27.0,
+      -20.0,
+      35.0
+     ],
+     [
+      27.0,
+      32.0,
+      50.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -24.0,
+      -31.0,
+      54.0
+     ],
+     [
+      24.0,
+      -3.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningChairShell",
+  "kind": "static_mesh",
+  "title": "Shell chair on a steel frame",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07H37HWNR",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningChairShell/DiningChairShell.glb",
+    "sha256": "9bbf22ec60a3d97a81a970deba45cc797984f044d6744a9ca43d04c98d7bf201",
+    "bytes": 105180
+   },
+   {
+    "path": "Interior/DiningChairShell/color.jpg",
+    "sha256": "c904e2d84ea50eb4090fab3d9516c8efc0d9b7501898bddf6506db8a8097e52f",
+    "bytes": 181689
+   },
+   {
+    "path": "Interior/DiningChairShell/normal.jpg",
+    "sha256": "21c2a41746eea1cd54372d0a582f12a6eedda663f75aa876c3dc8744a6a1897f",
+    "bytes": 157079
+   },
+   {
+    "path": "Interior/DiningChairShell/orm.jpg",
+    "sha256": "ead517cc96392ddcf294e5010abab65f0fb81e46a980002749ffcdb417b369e4",
+    "bytes": 102338
+   }
+  ],
+  "main": "Interior/DiningChairShell/DiningChairShell.glb",
+  "materials": {
+   "B07H37HWNR_MAT_MR": {
+    "color": "Interior/DiningChairShell/color.jpg",
+    "normal": "Interior/DiningChairShell/normal.jpg",
+    "orm": "Interior/DiningChairShell/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -23.0,
+    -27.5,
+    0.0
+   ],
+   [
+    23.0,
+    27.5,
+    78.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -22.0,
+      -22.0,
+      38.0
+     ],
+     [
+      23.0,
+      22.0,
+      50.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -20.0,
+      -27.0,
+      52.0
+     ],
+     [
+      21.0,
+      -14.0,
+      78.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningChairWood",
+  "kind": "static_mesh",
+  "title": "Wooden dining chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B83KVGK",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningChairWood/DiningChairWood.glb",
+    "sha256": "46b92ceb71b5126cb636b6d8a544f5428a1ca0e2da69f592f34d7ea539c790c3",
+    "bytes": 101772
+   },
+   {
+    "path": "Interior/DiningChairWood/color.jpg",
+    "sha256": "e90130bfde4c3e2a8b0953587989aa234f3d51f09995be87c0f0855543d3bb1b",
+    "bytes": 152274
+   },
+   {
+    "path": "Interior/DiningChairWood/normal.jpg",
+    "sha256": "9a5409e513536026925eaab14578b45ab4540fb8faa4c999c31e7d0febfb2a70",
+    "bytes": 76045
+   },
+   {
+    "path": "Interior/DiningChairWood/orm.jpg",
+    "sha256": "5641a59bf11edfcc62c519539dca0e8e7a349cf7da4b2c84a1cece681c83860b",
+    "bytes": 87712
+   }
+  ],
+  "main": "Interior/DiningChairWood/DiningChairWood.glb",
+  "materials": {
+   "ALKAMOGLMJBAAAAAFMBAAAAAAAAALKAEIPDM": {
+    "color": "Interior/DiningChairWood/color.jpg",
+    "normal": "Interior/DiningChairWood/normal.jpg",
+    "orm": "Interior/DiningChairWood/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -25.6,
+    -25.0,
+    -0.0
+   ],
+   [
+    25.6,
+    24.9,
+    79.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -24.0,
+      -16.0,
+      38.0
+     ],
+     [
+      24.0,
+      24.0,
+      46.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -25.0,
+      -24.0,
+      62.0
+     ],
+     [
+      25.0,
+      -6.0,
+      79.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningTableRound",
+  "kind": "static_mesh",
+  "title": "Round dining table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0853Q3Z93",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningTableRound/DiningTableRound.glb",
+    "sha256": "7a98e895c74c0b944bc9a811c49c864091970504796208d64c4fcbd6889cdd3d",
+    "bytes": 81908
+   },
+   {
+    "path": "Interior/DiningTableRound/color.jpg",
+    "sha256": "f63abdfa1c400a3c0c9889700ffd46d2670fc87c35d9d3357724f403e09c7d27",
+    "bytes": 111621
+   },
+   {
+    "path": "Interior/DiningTableRound/normal.jpg",
+    "sha256": "97dc139a440bdb68d6c0fa453562a7da386502c788960b3921e5e104f0312b2b",
+    "bytes": 35744
+   },
+   {
+    "path": "Interior/DiningTableRound/orm.jpg",
+    "sha256": "59cc31d0dbb14264764e3c89c79f6854d311df5f7c0a6d9329cd522e10d813fe",
+    "bytes": 8686
+   }
+  ],
+  "main": "Interior/DiningTableRound/DiningTableRound.glb",
+  "materials": {
+   "AKLKGLOCKDCAAAAAFMBAAAAAAAAAIEONGIBE": {
+    "color": "Interior/DiningTableRound/color.jpg",
+    "normal": "Interior/DiningTableRound/normal.jpg",
+    "orm": "Interior/DiningTableRound/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2998,
+  "box_cm": [
+   [
+    -54.0,
+    -54.0,
+    -0.0
+   ],
+   [
+    54.0,
+    54.0,
+    75.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -47.0,
+      -47.0,
+      71.0
+     ],
+     [
+      47.0,
+      47.0,
+      75.0
+     ]
+    ]
+   ],
+   "sight": 3700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningTableWood",
+  "kind": "static_mesh",
+  "title": "Dining table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YMXWZC",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningTableWood/DiningTableWood.glb",
+    "sha256": "aaded3442e1d613f8a887c9c21c41e2395b4253347c122c0c26a0cf94d03db9d",
+    "bytes": 34248
+   },
+   {
+    "path": "Interior/DiningTableWood/color.jpg",
+    "sha256": "15df0d61c2f6829e425c5fe36f651559830fd78729bf0ad966f913812af365bc",
+    "bytes": 190828
+   },
+   {
+    "path": "Interior/DiningTableWood/normal.jpg",
+    "sha256": "b5e9684cc38258c8f1cfb095a2e90f7e3c097aaf8fc735f74418e8711c8dfc11",
+    "bytes": 93156
+   },
+   {
+    "path": "Interior/DiningTableWood/orm.jpg",
+    "sha256": "819ab1b1ad2520e2c4988597dac63c950ca992a0915ea4c35afdd747a9a55f5c",
+    "bytes": 55710
+   }
+  ],
+  "main": "Interior/DiningTableWood/DiningTableWood.glb",
+  "materials": {
+   "AGOCJBLAKJBAAAAAFMBAAAAAAAAANALKELPH": {
+    "color": "Interior/DiningTableWood/color.jpg",
+    "normal": "Interior/DiningTableWood/normal.jpg",
+    "orm": "Interior/DiningTableWood/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1000,
+  "box_cm": [
+   [
+    -90.0,
+    -45.0,
+    0.0
+   ],
+   [
+    90.0,
+    45.0,
+    75.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -90.0,
+      -45.0,
+      70.0
+     ],
+     [
+      90.0,
+      45.0,
+      75.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -83.0,
+      -45.0,
+      0.0
+     ],
+     [
+      -74.0,
+      -33.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      74.0,
+      -45.0,
+      0.0
+     ],
+     [
+      83.0,
+      -33.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -83.0,
+      33.0,
+      0.0
+     ],
+     [
+      -74.0,
+      45.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      74.0,
+      33.0,
+      0.0
+     ],
+     [
+      83.0,
+      45.0,
+      70.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DoorMat",
+  "kind": "static_mesh",
+  "title": "Door mat of coconut fibre",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DoorMat/DoorMat.glb",
+    "sha256": "9cdd2cd044023fcbd8cc5f590882907f12eb3af8b1ca4b754d00a2fda125b277",
+    "bytes": 4824
+   },
+   {
+    "path": "Interior/DoorMat/DoorMat_color.jpg",
+    "sha256": "2b2d4561c34c5738babf50db7d29ee34a63fafc858a7e45f84006e778e2332f4",
+    "bytes": 137500
+   },
+   {
+    "path": "Interior/DoorMat/DoorMat_normal.jpg",
+    "sha256": "637e0f960b98d1f54823931195bbdc9b8e7bfec6925b3e8b95948cf446be2567",
+    "bytes": 465539
+   },
+   {
+    "path": "Interior/DoorMat/DoorMat_orm.jpg",
+    "sha256": "34f6674d57dbe19c6b66961105915c2b5f8487f31da31d20bc56f687d1624501",
+    "bytes": 13826
+   }
+  ],
+  "main": "Interior/DoorMat/DoorMat.glb",
+  "materials": {
+   "DoorMat": {
+    "color": "Interior/DoorMat/DoorMat_color.jpg",
+    "normal": "Interior/DoorMat/DoorMat_normal.jpg",
+    "orm": "Interior/DoorMat/DoorMat_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 768,
+  "triangles": 98,
+  "box_cm": [
+   [
+    -37.6,
+    -22.6,
+    0.0
+   ],
+   [
+    37.8,
+    22.8,
+    1.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2600,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/DresserTall",
+  "kind": "static_mesh",
+  "title": "Tall chest of drawers",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YZYJQN",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DresserTall/DresserTall.glb",
+    "sha256": "b4c9084cf10ef27ecf061fb304da419e019771effd828a678d140c245e756042",
+    "bytes": 135880
+   },
+   {
+    "path": "Interior/DresserTall/color.jpg",
+    "sha256": "9461f021fa50b1ac2aed8e707592ebb75d16bae0999f8c5b1424a9f1606f0be2",
+    "bytes": 175496
+   },
+   {
+    "path": "Interior/DresserTall/normal.jpg",
+    "sha256": "9e4f59c9df8f1b1a15b51d233fd532c24472f532ff2fbd016f920f5deb9e0515",
+    "bytes": 23495
+   },
+   {
+    "path": "Interior/DresserTall/orm.jpg",
+    "sha256": "87936f17cde097414a51119d4eb39091475a4527ebd816f3adc595f743ed6436",
+    "bytes": 44469
+   }
+  ],
+  "main": "Interior/DresserTall/DresserTall.glb",
+  "materials": {
+   "AIICGLEHNFCAAAAAFMBAAAAAAAAAMLJGGEGD": {
+    "color": "Interior/DresserTall/color.jpg",
+    "normal": "Interior/DresserTall/normal.jpg",
+    "orm": "Interior/DresserTall/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2999,
+  "box_cm": [
+   [
+    -38.1,
+    -0.0,
+    -0.0
+   ],
+   [
+    38.1,
+    47.9,
+    124.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -38.0,
+      0.0,
+      16.0
+     ],
+     [
+      38.0,
+      46.0,
+      124.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DresserWide",
+  "kind": "static_mesh",
+  "title": "Oak dresser with six drawers",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071P9WJBT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DresserWide/DresserWide.glb",
+    "sha256": "799363d66a6c8cea2a9fd19efe68e4ff339eb6ba964ca4116fcf2f1afa3a62fc",
+    "bytes": 136444
+   },
+   {
+    "path": "Interior/DresserWide/color.jpg",
+    "sha256": "9ba19fe2e5ab633dca9b8f441fd79f50b6bd2e0008a35ed64101f7748c0d178b",
+    "bytes": 278120
+   },
+   {
+    "path": "Interior/DresserWide/normal.jpg",
+    "sha256": "03bf4584c1187d8ae27d6716c1e4312420ca36c51aacfa4aee3536b4dd6b74aa",
+    "bytes": 43024
+   },
+   {
+    "path": "Interior/DresserWide/orm.jpg",
+    "sha256": "e713a899def102ea02770e6dedbb55f40d12aed91ffed10ad19d2fb3e1a63e9c",
+    "bytes": 131792
+   }
+  ],
+  "main": "Interior/DresserWide/DresserWide.glb",
+  "materials": {
+   "AKJLJKAFKHBAAAAAFMBAAAAAAAAAPAKMAGNE": {
+    "color": "Interior/DresserWide/color.jpg",
+    "normal": "Interior/DresserWide/normal.jpg",
+    "orm": "Interior/DresserWide/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3499,
+  "box_cm": [
+   [
+    -77.5,
+    0.0,
+    0.0
+   ],
+   [
+    77.5,
+    50.0,
+    85.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -76.0,
+      1.0,
+      1.0
+     ],
+     [
+      76.0,
+      47.0,
+      85.0
+     ]
+    ]
+   ],
+   "sight": 5400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LampArc",
+  "kind": "static_mesh",
+  "title": "Arc lamp on a block of marble",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampArc/LampArc.glb",
+    "sha256": "c9ee50fc82822a69769a84befb25200b2711ac003b0ef135f6b7418a8bc39964",
+    "bytes": 84964
+   },
+   {
+    "path": "Interior/LampArc/LampArc_normal.jpg",
+    "sha256": "54da3d829e816287177157492d717ac425c4511dfc572af3c32b5ac41b5b2355",
+    "bytes": 27799
+   },
+   {
+    "path": "Interior/LampArc/LampArc_color.jpg",
+    "sha256": "887e956c6b39b55bff9889fdb5149c15cde249a8876d612c722994e1e75a11cc",
+    "bytes": 86376
+   },
+   {
+    "path": "Interior/LampArc/LampArc_orm.jpg",
+    "sha256": "8d03ae605a32aa5bbbee2701108f836fa3ce01ae19d8bff86e352be834cc3c24",
+    "bytes": 114850
+   },
+   {
+    "path": "Interior/LampArc/LampArc_emissive.jpg",
+    "sha256": "f91b994416c8ca27fbcb541260bb78732addefc1c8370ea9e6b051b889689338",
+    "bytes": 13058
+   }
+  ],
+  "main": "Interior/LampArc/LampArc.glb",
+  "materials": {
+   "LampArc": {
+    "normal": "Interior/LampArc/LampArc_normal.jpg",
+    "color": "Interior/LampArc/LampArc_color.jpg",
+    "orm": "Interior/LampArc/LampArc_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampArc/LampArc_normal.jpg",
+    "color": "Interior/LampArc/LampArc_color.jpg",
+    "orm": "Interior/LampArc/LampArc_orm.jpg",
+    "emissive": "Interior/LampArc/LampArc_emissive.jpg",
+    "glow": [
+     5.72,
+     3.52,
+     1.71
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2506,
+  "box_cm": [
+   [
+    -17.0,
+    -58.1,
+    0.0
+   ],
+   [
+    17.0,
+    131.3,
+    195.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Concrete",
+     [
+      -17.0,
+      -12.0,
+      0.0
+     ],
+     [
+      17.0,
+      12.0,
+      14.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -2.2,
+      -2.2,
+      14.0
+     ],
+     [
+      2.2,
+      2.2,
+      110.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     114,
+     124
+    ],
+    "share": 1.6,
+    "reach": 885,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampBedside",
+  "kind": "static_mesh",
+  "title": "Bedside lamp, ball of opal glass",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LampBedside/LampBedside.glb",
+    "sha256": "590e8b235fe72a0c0ccfd28426f9396d1e24bc417bb8d1edd8d996852356da5b",
+    "bytes": 60392
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_normal.jpg",
+    "sha256": "53a5e04e8c56738a16a67a0b9434166fb40117dda78ae9744fb8b5859a2fe584",
+    "bytes": 7534
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_color.jpg",
+    "sha256": "4369cc32b77be324d557a83e2934d90a1cee90c650b0dce298d447839be729fd",
+    "bytes": 36821
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_orm.jpg",
+    "sha256": "e0306a2350ddcb060c78d9c4c2ac8d143b9c2d559c5104118d3d121a4dc822de",
+    "bytes": 39311
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_emissive.jpg",
+    "sha256": "8a5d8e9c58bd8ef765e365cbdce82838688f74c293708d7afd6c51d1100b2381",
+    "bytes": 21151
+   }
+  ],
+  "main": "Interior/LampBedside/LampBedside.glb",
+  "materials": {
+   "LampBedside": {
+    "normal": "Interior/LampBedside/LampBedside_normal.jpg",
+    "color": "Interior/LampBedside/LampBedside_color.jpg",
+    "orm": "Interior/LampBedside/LampBedside_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampBedside/LampBedside_normal.jpg",
+    "color": "Interior/LampBedside/LampBedside_color.jpg",
+    "orm": "Interior/LampBedside/LampBedside_orm.jpg",
+    "emissive": "Interior/LampBedside/LampBedside_emissive.jpg",
+    "glow": [
+     4.68,
+     2.88,
+     1.4
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1736,
+  "box_cm": [
+   [
+    -9.0,
+    -24.2,
+    0.0
+   ],
+   [
+    9.0,
+    9.0,
+    26.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     18
+    ],
+    "share": 0.5,
+    "reach": 495,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampDesk",
+  "kind": "static_mesh",
+  "title": "Jointed desk lamp",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampDesk/LampDesk.glb",
+    "sha256": "f84d1b664dd35051b9992c14f4228293b0f7bcb3712401ce9f3d7255534160b3",
+    "bytes": 89668
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_normal.jpg",
+    "sha256": "7739a280d0ce230143f482818cc6283d9a419d1e7ca07e8487b845f4e6ebcfa3",
+    "bytes": 39606
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_color.jpg",
+    "sha256": "6f7c2a7ce56334da842c52035230078fe054aff278f8f78a8fe348936a8b49fb",
+    "bytes": 103131
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_orm.jpg",
+    "sha256": "6eb2b5797be8aad027154ea480f1acc139ab266df7971c918fc4a357932611fd",
+    "bytes": 146886
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_emissive.jpg",
+    "sha256": "9d1513706350fc984980069b84df423ebca57967800a86919d1cf9e2c9a7ab5e",
+    "bytes": 16072
+   }
+  ],
+  "main": "Interior/LampDesk/LampDesk.glb",
+  "materials": {
+   "LampDesk": {
+    "normal": "Interior/LampDesk/LampDesk_normal.jpg",
+    "color": "Interior/LampDesk/LampDesk_color.jpg",
+    "orm": "Interior/LampDesk/LampDesk_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampDesk/LampDesk_normal.jpg",
+    "color": "Interior/LampDesk/LampDesk_color.jpg",
+    "orm": "Interior/LampDesk/LampDesk_orm.jpg",
+    "emissive": "Interior/LampDesk/LampDesk_emissive.jpg",
+    "glow": [
+     7.2,
+     5.52,
+     3.6
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2366,
+  "box_cm": [
+   [
+    -9.4,
+    -38.2,
+    0.0
+   ],
+   [
+    9.4,
+    19.4,
+    60.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     11,
+     41
+    ],
+    "share": 0.8,
+    "reach": 626,
+    "color": [
+     1,
+     0.72,
+     0.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampFloor",
+  "kind": "static_mesh",
+  "title": "Floor lamp with a fabric shade",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampFloor/LampFloor.glb",
+    "sha256": "78dcd7066e522958103d4c0e3763ee7cabe5493a5d999efed35db14ce5391971",
+    "bytes": 107248
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_normal.jpg",
+    "sha256": "6b722924d4528a6b8285138ffbac18de16f36691f8ce5ee0cd377104f9774526",
+    "bytes": 99475
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_color.jpg",
+    "sha256": "46bbf5d325d6ff60afb8d8e4a3580d39643bcaa907790fb21850c577e1a4d37d",
+    "bytes": 169317
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_orm.jpg",
+    "sha256": "329140d98e7d0c139b1391b14fcdfe9c96a32843b60a9512655556ed1fa4f8e5",
+    "bytes": 120834
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_emissive.jpg",
+    "sha256": "d7dc112a0f81673f82cb4a5cf6994570ec6f2df450a85d1b70b64b678724464a",
+    "bytes": 23552
+   }
+  ],
+  "main": "Interior/LampFloor/LampFloor.glb",
+  "materials": {
+   "LampFloor": {
+    "normal": "Interior/LampFloor/LampFloor_normal.jpg",
+    "color": "Interior/LampFloor/LampFloor_color.jpg",
+    "orm": "Interior/LampFloor/LampFloor_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampFloor/LampFloor_normal.jpg",
+    "color": "Interior/LampFloor/LampFloor_color.jpg",
+    "orm": "Interior/LampFloor/LampFloor_orm.jpg",
+    "emissive": "Interior/LampFloor/LampFloor_emissive.jpg",
+    "glow": [
+     5.2,
+     3.2,
+     1.55
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2926,
+  "box_cm": [
+   [
+    -23.2,
+    -59.6,
+    0.0
+   ],
+   [
+    23.2,
+    23.2,
+    155.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -14.0,
+      -14.0,
+      0.0
+     ],
+     [
+      14.0,
+      14.0,
+      2.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -2.0,
+      -2.0,
+      2.5
+     ],
+     [
+      2.0,
+      2.0,
+      126.0
+     ]
+    ]
+   ],
+   "sight": 5400,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     5,
+     138
+    ],
+    "share": 1.4,
+    "reach": 828,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampTable",
+  "kind": "static_mesh",
+  "title": "Table lamp, glazed vase",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampTable/LampTable.glb",
+    "sha256": "f33de841334e010b0b2063160a76a824b5a7ca616c68dfd6397ca4588f96758f",
+    "bytes": 109292
+   },
+   {
+    "path": "Interior/LampTable/LampTable_normal.jpg",
+    "sha256": "943c7911d7dd58a0911ee79fa47013f51d421c05b655152c8defd9db1e0668fc",
+    "bytes": 108003
+   },
+   {
+    "path": "Interior/LampTable/LampTable_color.jpg",
+    "sha256": "2e4e74dfd47c9379df766f21689eb917b0bcfe96c05d221d5bd6433f192ab2c4",
+    "bytes": 155115
+   },
+   {
+    "path": "Interior/LampTable/LampTable_orm.jpg",
+    "sha256": "51bedcee3a69a303055ffbd4ed1dc4aa2b52ee192f7a65fe736f5fa2ee525aa7",
+    "bytes": 104559
+   },
+   {
+    "path": "Interior/LampTable/LampTable_emissive.jpg",
+    "sha256": "fc1bed7a7b492c3ecded64320cab9f50327b1b5a36e9b113ae1f031effe3b93c",
+    "bytes": 21051
+   }
+  ],
+  "main": "Interior/LampTable/LampTable.glb",
+  "materials": {
+   "LampTable": {
+    "normal": "Interior/LampTable/LampTable_normal.jpg",
+    "color": "Interior/LampTable/LampTable_color.jpg",
+    "orm": "Interior/LampTable/LampTable_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampTable/LampTable_normal.jpg",
+    "color": "Interior/LampTable/LampTable_color.jpg",
+    "orm": "Interior/LampTable/LampTable_orm.jpg",
+    "emissive": "Interior/LampTable/LampTable_emissive.jpg",
+    "glow": [
+     5.2,
+     3.2,
+     1.55
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3198,
+  "box_cm": [
+   [
+    -20.2,
+    -26.2,
+    0.0
+   ],
+   [
+    20.2,
+    20.2,
+    57.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     4,
+     44
+    ],
+    "share": 1.0,
+    "reach": 700,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampTableB",
+  "kind": "static_mesh",
+  "title": "Table lamp on three legs",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LampTableB/LampTableB.glb",
+    "sha256": "4276b647bfc1a09632daf48d61401247ba8e5728a0a0f4d3802a10be9d26758d",
+    "bytes": 100216
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_normal.jpg",
+    "sha256": "097d0792f40816a7f2c5b04afb461f32e4f17da9e37febe5f8a15c29e2272752",
+    "bytes": 121872
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_color.jpg",
+    "sha256": "d164262b56b2f9aaf69ea31555735b205e67f069763bb117f733986292d099f0",
+    "bytes": 168310
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_orm.jpg",
+    "sha256": "cd734a561a2cd5e6ea4588c51101b5ed407d77e5f0e5cb91248b711ea5ab2c23",
+    "bytes": 110591
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_emissive.jpg",
+    "sha256": "0e20cd404751377c1f85a680f84642fda6f3b79e44db8053158fc1c9e382ea44",
+    "bytes": 21094
+   }
+  ],
+  "main": "Interior/LampTableB/LampTableB.glb",
+  "materials": {
+   "LampTableB": {
+    "normal": "Interior/LampTableB/LampTableB_normal.jpg",
+    "color": "Interior/LampTableB/LampTableB_color.jpg",
+    "orm": "Interior/LampTableB/LampTableB_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampTableB/LampTableB_normal.jpg",
+    "color": "Interior/LampTableB/LampTableB_color.jpg",
+    "orm": "Interior/LampTableB/LampTableB_orm.jpg",
+    "emissive": "Interior/LampTableB/LampTableB_emissive.jpg",
+    "glow": [
+     5.2,
+     3.2,
+     1.55
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2698,
+  "box_cm": [
+   [
+    -17.2,
+    -26.2,
+    0.0
+   ],
+   [
+    17.2,
+    17.2,
+    49.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     4,
+     38.5
+    ],
+    "share": 0.9,
+    "reach": 664,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampWall",
+  "kind": "static_mesh",
+  "title": "Wall lamp with half a shade",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampWall/LampWall.glb",
+    "sha256": "6c6dbd0f49eb8568f3cfd8898777133abd728710d5a4c3813b604b3fede64554",
+    "bytes": 51752
+   },
+   {
+    "path": "Interior/LampWall/LampWall_normal.jpg",
+    "sha256": "d98aa4e6a3c91c1b6db0bf563470268edf4a51b2aee29ff6dff90ab75381a288",
+    "bytes": 30920
+   },
+   {
+    "path": "Interior/LampWall/LampWall_color.jpg",
+    "sha256": "d681953ca147e9141b7c9c2819fe131fa0cb2008123537d9531124d7358ecc0f",
+    "bytes": 47934
+   },
+   {
+    "path": "Interior/LampWall/LampWall_orm.jpg",
+    "sha256": "22e3b3572289cf0933bf4466769c09f2b9cf2c9fd09919d4917447096bfb980b",
+    "bytes": 34435
+   },
+   {
+    "path": "Interior/LampWall/LampWall_emissive.jpg",
+    "sha256": "851a8a5e135a85129886b4530064f66fb8ad2f72ed075a39e46f68b3afea32c3",
+    "bytes": 30321
+   }
+  ],
+  "main": "Interior/LampWall/LampWall.glb",
+  "materials": {
+   "LampWall": {
+    "normal": "Interior/LampWall/LampWall_normal.jpg",
+    "color": "Interior/LampWall/LampWall_color.jpg",
+    "orm": "Interior/LampWall/LampWall_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/LampWall/LampWall_normal.jpg",
+    "color": "Interior/LampWall/LampWall_color.jpg",
+    "orm": "Interior/LampWall/LampWall_orm.jpg",
+    "emissive": "Interior/LampWall/LampWall_emissive.jpg",
+    "glow": [
+     5.2,
+     3.2,
+     1.55
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1380,
+  "box_cm": [
+   [
+    -13.2,
+    0.0,
+    -13.0
+   ],
+   [
+    13.1,
+    14.9,
+    11.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false,
+   "light": {
+    "at": [
+     0,
+     8,
+     13
+    ],
+    "share": 0.6,
+    "reach": 542,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LoungeChair",
+  "kind": "static_mesh",
+  "title": "Lounge chair with wooden arms",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071J7Q9X4",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/LoungeChair/LoungeChair.glb",
+    "sha256": "4eb849ec131a844dc2feddba855fe47cef030453d7fe9e96813c940511c444f2",
+    "bytes": 136868
+   },
+   {
+    "path": "Interior/LoungeChair/color.jpg",
+    "sha256": "c04f6bab6521df8d69a644cf20c05fd6777ab0b23df5eac0e2aac8820b2b300c",
+    "bytes": 236959
+   },
+   {
+    "path": "Interior/LoungeChair/normal.jpg",
+    "sha256": "c6d404c56956e1b9491a0063624d6c9bf25b06595470cbf3284a9f72b135a5af",
+    "bytes": 469927
+   },
+   {
+    "path": "Interior/LoungeChair/orm.jpg",
+    "sha256": "b60f4768912db2cc7bd03bf1be8c93ab77fad013cd363467066ed8cad73a0f0c",
+    "bytes": 37171
+   }
+  ],
+  "main": "Interior/LoungeChair/LoungeChair.glb",
+  "materials": {
+   "B071J7Q9X4_TRB_MDL_MR": {
+    "color": "Interior/LoungeChair/color.jpg",
+    "normal": "Interior/LoungeChair/normal.jpg",
+    "orm": "Interior/LoungeChair/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -35.2,
+    -42.9,
+    -0.0
+   ],
+   [
+    35.2,
+    42.9,
+    84.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -28.0,
+      -31.0,
+      28.0
+     ],
+     [
+      28.0,
+      43.0,
+      45.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -28.0,
+      -43.0,
+      47.0
+     ],
+     [
+      28.0,
+      -13.0,
+      85.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -35.0,
+      -33.0,
+      50.0
+     ],
+     [
+      -31.0,
+      38.0,
+      60.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      31.0,
+      -33.0,
+      50.0
+     ],
+     [
+      35.0,
+      38.0,
+      60.0
+     ]
+    ]
+   ],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LuggageRack",
+  "kind": "static_mesh",
+  "title": "Luggage rack",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LuggageRack/LuggageRack.glb",
+    "sha256": "9fbdb46232c3cb0b6af57198aee278495b72bd85b188bcf3a1af428e31feb2a5",
+    "bytes": 52224
+   },
+   {
+    "path": "Interior/LuggageRack/LuggageRack_color.jpg",
+    "sha256": "fdbc0054e8e68133a1ce806ea3031ad852ed73c2e3a4799be305131099ac6fea",
+    "bytes": 74403
+   },
+   {
+    "path": "Interior/LuggageRack/LuggageRack_orm.jpg",
+    "sha256": "26df3c5fb9c31bf6df5c13d94092f8a0931c4837a16222f6e29b15c6d1e97860",
+    "bytes": 73510
+   },
+   {
+    "path": "Interior/LuggageRack/LuggageRack_normal.jpg",
+    "sha256": "f1ddc1bf4b74ea325c4dbecf470fc586799c038aac43c50ffa959b73b57a4868",
+    "bytes": 48286
+   }
+  ],
+  "main": "Interior/LuggageRack/LuggageRack.glb",
+  "materials": {
+   "LuggageRack": {
+    "color": "Interior/LuggageRack/LuggageRack_color.jpg",
+    "orm": "Interior/LuggageRack/LuggageRack_orm.jpg",
+    "normal": "Interior/LuggageRack/LuggageRack_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1264,
+  "box_cm": [
+   [
+    -32.0,
+    -18.1,
+    0.2
+   ],
+   [
+    32.0,
+    18.1,
+    51.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -33.0,
+      -19.0,
+      40.0
+     ],
+     [
+      33.0,
+      19.0,
+      50.0
+     ]
+    ]
+   ],
+   "sight": 2200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MediaCabinet",
+  "kind": "static_mesh",
+  "title": "Media cabinet",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07VHNMRY8",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/MediaCabinet/MediaCabinet.glb",
+    "sha256": "6bd16a4de792151cbc98a84f3f7fbde0bcae56f48c41c39cba07436287f6a650",
+    "bytes": 96860
+   },
+   {
+    "path": "Interior/MediaCabinet/color.jpg",
+    "sha256": "516129b2b3ab680679e8dbed41f17e88b317daf912d705d815f6f168b036a268",
+    "bytes": 101611
+   },
+   {
+    "path": "Interior/MediaCabinet/normal.jpg",
+    "sha256": "fc7163b59463450c02a723f3cc2597de638079830c1a502b61d2d50d1cc92b27",
+    "bytes": 17238
+   },
+   {
+    "path": "Interior/MediaCabinet/orm.jpg",
+    "sha256": "005eeb3d4f7edfdedd79d8f90453c2335e5291e2aa3140f343a66427df5d3416",
+    "bytes": 9649
+   }
+  ],
+  "main": "Interior/MediaCabinet/MediaCabinet.glb",
+  "materials": {
+   "B07VHNMRY8_MAT_MR": {
+    "color": "Interior/MediaCabinet/color.jpg",
+    "normal": "Interior/MediaCabinet/normal.jpg",
+    "orm": "Interior/MediaCabinet/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -88.0,
+    -0.0,
+    -0.0
+   ],
+   [
+    88.0,
+    40.0,
+    58.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -88.0,
+      0.0,
+      17.0
+     ],
+     [
+      88.0,
+      37.0,
+      58.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MirrorHall",
+  "kind": "static_mesh",
+  "title": "Mirror with a small shelf",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/MirrorHall/MirrorHall.glb",
+    "sha256": "82a7273c874723e0e3ce5105a799dde52805af957c8bc7bcf40583a77b4004a4",
+    "bytes": 39232
+   },
+   {
+    "path": "Interior/MirrorHall/MirrorHall_normal.jpg",
+    "sha256": "da27ee131aec9a20d14814462e201787650295c6d0f1f42f0d878f377b25d1b4",
+    "bytes": 30506
+   },
+   {
+    "path": "Interior/MirrorHall/MirrorHall_color.jpg",
+    "sha256": "5d6bc9937e890046aeca15fcca7025345a18d863fffa0935a6cb8ba03c5a84a2",
+    "bytes": 38056
+   },
+   {
+    "path": "Interior/MirrorHall/MirrorHall_orm.jpg",
+    "sha256": "b0f2a9cd7a4bdc001bab03f661a9b5c4126321ddd34a8eec86db6495ad6ace1b",
+    "bytes": 45259
+   }
+  ],
+  "main": "Interior/MirrorHall/MirrorHall.glb",
+  "materials": {
+   "MirrorHall": {
+    "normal": "Interior/MirrorHall/MirrorHall_normal.jpg",
+    "color": "Interior/MirrorHall/MirrorHall_color.jpg",
+    "orm": "Interior/MirrorHall/MirrorHall_orm.jpg",
+    "tinted": true
+   },
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 819,
+  "box_cm": [
+   [
+    -27.0,
+    0.0,
+    -46.8
+   ],
+   [
+    27.0,
+    13.0,
+    46.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MirrorRound",
+  "kind": "static_mesh",
+  "title": "Round mirror",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MirrorRound/MirrorRound.glb",
+    "sha256": "cb0a0f057dfead165610c75e458d2d2a6a26741405cecb6d19d4b73a8389f5d2",
+    "bytes": 42196
+   },
+   {
+    "path": "Interior/MirrorRound/MirrorRound_normal.jpg",
+    "sha256": "cc1d841427dc3e7f358a99b8492ddc6c32ba26efa35a4350c58c35a584fa306e",
+    "bytes": 7851
+   },
+   {
+    "path": "Interior/MirrorRound/MirrorRound_color.jpg",
+    "sha256": "10151fdfba0564711bb5a2d645dad1faa2ef4616a7f47fc190d4e40e2afb7145",
+    "bytes": 21192
+   },
+   {
+    "path": "Interior/MirrorRound/MirrorRound_orm.jpg",
+    "sha256": "a0a2afe66133e2004e4b90940ddd0235c61c7dba3699ec9a8b55609aae243435",
+    "bytes": 27633
+   }
+  ],
+  "main": "Interior/MirrorRound/MirrorRound.glb",
+  "materials": {
+   "MirrorRound": {
+    "normal": "Interior/MirrorRound/MirrorRound_normal.jpg",
+    "color": "Interior/MirrorRound/MirrorRound_color.jpg",
+    "orm": "Interior/MirrorRound/MirrorRound_orm.jpg",
+    "tinted": true
+   },
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1148,
+  "box_cm": [
+   [
+    -35.0,
+    -0.0,
+    -35.0
+   ],
+   [
+    35.0,
+    3.0,
+    35.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MirrorTall",
+  "kind": "static_mesh",
+  "title": "Tall mirror, leaning",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/MirrorTall/MirrorTall.glb",
+    "sha256": "5eac624eecde1dff9615bff54991f97d643be43971e3567173d8e3de67152346",
+    "bytes": 17236
+   },
+   {
+    "path": "Interior/MirrorTall/MirrorTall_normal.jpg",
+    "sha256": "ccd7fb457de5681e907ea78df2d183297abb53f079d619fbe833112defbe3d9e",
+    "bytes": 27136
+   },
+   {
+    "path": "Interior/MirrorTall/MirrorTall_color.jpg",
+    "sha256": "9f52be3b03313573064f5773ea4a74cd5333deb349b016d103a50a18516d3652",
+    "bytes": 28416
+   },
+   {
+    "path": "Interior/MirrorTall/MirrorTall_orm.jpg",
+    "sha256": "3ec0a3eb99e795660548adc2edb091cbe9e88ff2392b3f1d5e744f987b6cf13d",
+    "bytes": 35220
+   }
+  ],
+  "main": "Interior/MirrorTall/MirrorTall.glb",
+  "materials": {
+   "MirrorTall": {
+    "normal": "Interior/MirrorTall/MirrorTall_normal.jpg",
+    "color": "Interior/MirrorTall/MirrorTall_color.jpg",
+    "orm": "Interior/MirrorTall/MirrorTall_orm.jpg",
+    "tinted": true
+   },
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 404,
+  "box_cm": [
+   [
+    -30.0,
+    0.1,
+    -0.3
+   ],
+   [
+    30.0,
+    20.7,
+    158.9
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      22.0,
+      158.0
+     ]
+    ]
+   ],
+   "sight": 5500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Nightstand",
+  "kind": "static_mesh",
+  "title": "Nightstand with two drawers",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B4W2FFY",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/Nightstand/Nightstand.glb",
+    "sha256": "53d968f99f04ecb7c823f66aff1c13244e4c2876f215bcd3fb87a59eb9ebc52b",
+    "bytes": 98540
+   },
+   {
+    "path": "Interior/Nightstand/color.jpg",
+    "sha256": "b458eab59b9ffb001b846e8f3188e2eca7f1c79465e6a1aeee11c30466fb0514",
+    "bytes": 161369
+   },
+   {
+    "path": "Interior/Nightstand/normal.jpg",
+    "sha256": "9c926c30821ea6666ebec6ef9c79ab4ae742e79dd67b0fdb010784cd7cf7d2a8",
+    "bytes": 93122
+   },
+   {
+    "path": "Interior/Nightstand/orm.jpg",
+    "sha256": "57309ecab37abfbcb1ff291e97e2cb2959d1a650bcd58384d18ac8f4d93b760a",
+    "bytes": 52185
+   }
+  ],
+  "main": "Interior/Nightstand/Nightstand.glb",
+  "materials": {
+   "AKPDAJNCLDBAAAAAFMBAAAAAAAAAKKNBFFEP": {
+    "color": "Interior/Nightstand/color.jpg",
+    "normal": "Interior/Nightstand/normal.jpg",
+    "orm": "Interior/Nightstand/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -26.1,
+    0.0,
+    0.0
+   ],
+   [
+    26.1,
+    44.5,
+    60.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -26.0,
+      0.0,
+      30.0
+     ],
+     [
+      26.0,
+      43.0,
+      61.0
+     ]
+    ]
+   ],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/NightstandHotel",
+  "kind": "static_mesh",
+  "title": "Nightstand of dark oak",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07177355J",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/NightstandHotel/NightstandHotel.glb",
+    "sha256": "2b325ddf18790650e782000df60f45ace574d8925064911591152c39cbed3a8b",
+    "bytes": 57112
+   },
+   {
+    "path": "Interior/NightstandHotel/color.jpg",
+    "sha256": "8f13c46808a3d1c6eb615a45cce9c67d60adc6537e309b82bb2052ca3ee536a7",
+    "bytes": 98754
+   },
+   {
+    "path": "Interior/NightstandHotel/normal.jpg",
+    "sha256": "b7446e55cd0f65c6bc9c5e0181c3f473ee2ad549e0ddb4b0c224b02345dc7cfd",
+    "bytes": 348513
+   },
+   {
+    "path": "Interior/NightstandHotel/orm.jpg",
+    "sha256": "1f9f2262e97349ebfdc2380c4cb717e8fc5502b79c6ebd76293700bc1892017f",
+    "bytes": 71219
+   }
+  ],
+  "main": "Interior/NightstandHotel/NightstandHotel.glb",
+  "materials": {
+   "AGMECNHAGMCAAAAAFMBAAAAAAAAABDFJENAP": {
+    "color": "Interior/NightstandHotel/color.jpg",
+    "normal": "Interior/NightstandHotel/normal.jpg",
+    "orm": "Interior/NightstandHotel/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2000,
+  "box_cm": [
+   [
+    -28.0,
+    -0.0,
+    0.0
+   ],
+   [
+    28.0,
+    43.9,
+    58.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -28.0,
+      0.0,
+      0.0
+     ],
+     [
+      28.0,
+      41.0,
+      58.0
+     ]
+    ]
+   ],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/OttomanRound",
+  "kind": "static_mesh",
+  "title": "Round ottoman",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DB8XJZH",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/OttomanRound/OttomanRound.glb",
+    "sha256": "7c1e414e3c43f00b2554f694b72ed068b101706f0672c5670e799275d1b0dd49",
+    "bytes": 82228
+   },
+   {
+    "path": "Interior/OttomanRound/color.jpg",
+    "sha256": "2ce964fce87533e009db2e8fb86bf87684056b196586edb304a80b642afd742f",
+    "bytes": 159395
+   },
+   {
+    "path": "Interior/OttomanRound/normal.jpg",
+    "sha256": "8afdcda523c39f4e10b4098c902e13d8462f5571414406a652b687392df15f94",
+    "bytes": 239585
+   },
+   {
+    "path": "Interior/OttomanRound/orm.jpg",
+    "sha256": "37e41dd904f37aa819df8e3d1f737ca677ff42fe6867c2a63d9525f8f4235268",
+    "bytes": 120516
+   }
+  ],
+  "main": "Interior/OttomanRound/OttomanRound.glb",
+  "materials": {
+   "AJBCEHEJFCCAAAAAFMBAAAAAAAAAGKEDDBKL": {
+    "color": "Interior/OttomanRound/color.jpg",
+    "normal": "Interior/OttomanRound/normal.jpg",
+    "orm": "Interior/OttomanRound/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -30.0,
+    -30.0,
+    -0.0
+   ],
+   [
+    29.9,
+    29.9,
+    45.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -26.0,
+      -26.0,
+      0.0
+     ],
+     [
+      26.0,
+      26.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PendantDrum",
+  "kind": "static_mesh",
+  "title": "Hanging lamp, fabric drum",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantDrum/PendantDrum.glb",
+    "sha256": "62c54dd23d53bd41efeac71c7731ad4292dfbc860b4ff9321795bb2a1510badd",
+    "bytes": 83780
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_normal.jpg",
+    "sha256": "ddb35bdb450803e487bbf32c9ba2b88c4c1e32e10e3562e215f4bacfde73b36e",
+    "bytes": 116726
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_color.jpg",
+    "sha256": "55fa01d1d7b7ac559c75545b164793c59266eab6e318b42c749b57d6242649b8",
+    "bytes": 148204
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "sha256": "9f39707028ef4284f2d0199043bfb61e2e1fb86e1cfc0663cc8f0ac9d8d37268",
+    "bytes": 88286
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_emissive.jpg",
+    "sha256": "a16343be41aca47ed95b843674fb92b012469985fb540c335d43b2ead67fb912",
+    "bytes": 19623
+   }
+  ],
+  "main": "Interior/PendantDrum/PendantDrum.glb",
+  "materials": {
+   "PendantDrum": {
+    "normal": "Interior/PendantDrum/PendantDrum_normal.jpg",
+    "color": "Interior/PendantDrum/PendantDrum_color.jpg",
+    "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/PendantDrum/PendantDrum_normal.jpg",
+    "color": "Interior/PendantDrum/PendantDrum_color.jpg",
+    "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "emissive": "Interior/PendantDrum/PendantDrum_emissive.jpg",
+    "glow": [
+     5.2,
+     3.2,
+     1.55
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2428,
+  "box_cm": [
+   [
+    -23.2,
+    -23.2,
+    -92.1
+   ],
+   [
+    23.2,
+    23.2,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -95
+    ],
+    "share": 1.2,
+    "reach": 767,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PendantGlass",
+  "kind": "static_mesh",
+  "title": "Hanging lamp, ball of opal glass",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantGlass/PendantGlass.glb",
+    "sha256": "c5b8d802e552882f43502453675bf743120a0a941422eaedb8dc4513b8479871",
+    "bytes": 60820
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_normal.jpg",
+    "sha256": "961b680b649b0933adc4fdc5192fb04389212d82655cafa505395e402566a4bc",
+    "bytes": 8592
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_color.jpg",
+    "sha256": "ae6d42bb5e462a2c2f3e79829d4df6ce21f79b7e95f02e63614b88183ce29981",
+    "bytes": 32867
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "sha256": "38181bf63fa526f282aaa877c4fe849a5f9ad71cc4a3029e72aa090749c98d4d",
+    "bytes": 40716
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_emissive.jpg",
+    "sha256": "9162a1ced5ce0ddbadd6eccb00d844ab6a5e5907459d54cf84f7c91ab8af404c",
+    "bytes": 18017
+   }
+  ],
+  "main": "Interior/PendantGlass/PendantGlass.glb",
+  "materials": {
+   "PendantGlass": {
+    "normal": "Interior/PendantGlass/PendantGlass_normal.jpg",
+    "color": "Interior/PendantGlass/PendantGlass_color.jpg",
+    "orm": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/PendantGlass/PendantGlass_normal.jpg",
+    "color": "Interior/PendantGlass/PendantGlass_color.jpg",
+    "orm": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "emissive": "Interior/PendantGlass/PendantGlass_emissive.jpg",
+    "glow": [
+     4.94,
+     3.04,
+     1.47
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1828,
+  "box_cm": [
+   [
+    -14.0,
+    -14.0,
+    -94.2
+   ],
+   [
+    14.0,
+    14.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -97
+    ],
+    "share": 1.1,
+    "reach": 734,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PendantMetal",
+  "kind": "static_mesh",
+  "title": "Hanging lamp, enamelled dome",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantMetal/PendantMetal.glb",
+    "sha256": "20e9a2963293768ddd0e12d872fa39f40d7f29fd0c7683b15d709ec28f6420a2",
+    "bytes": 72064
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_normal.jpg",
+    "sha256": "cd02d9c59faf89f15895ca309f26ff766b099c3e216d9e55d168a08134308468",
+    "bytes": 30808
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_color.jpg",
+    "sha256": "d400e1639abc9b2156b07c4cd0bd19f8a3f6a03d2da81b01b0ef73f8321aa558",
+    "bytes": 110143
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "sha256": "5fd1ce431a5d13b96dc94ca23566fcccd174e0bb82db848084d898d8643f4137",
+    "bytes": 121083
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_emissive.jpg",
+    "sha256": "5165542b7c09ca793af9d5eed1bf3472a9be9269b4d71b84763be3327d736641",
+    "bytes": 16368
+   }
+  ],
+  "main": "Interior/PendantMetal/PendantMetal.glb",
+  "materials": {
+   "PendantMetal": {
+    "normal": "Interior/PendantMetal/PendantMetal_normal.jpg",
+    "color": "Interior/PendantMetal/PendantMetal_color.jpg",
+    "orm": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "normal": "Interior/PendantMetal/PendantMetal_normal.jpg",
+    "color": "Interior/PendantMetal/PendantMetal_color.jpg",
+    "orm": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "emissive": "Interior/PendantMetal/PendantMetal_emissive.jpg",
+    "glow": [
+     6.24,
+     3.84,
+     1.86
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2144,
+  "box_cm": [
+   [
+    -19.5,
+    -19.5,
+    -89.9
+   ],
+   [
+    19.5,
+    19.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -86
+    ],
+    "share": 1.1,
+    "reach": 734,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/RadiatorPanel",
+  "kind": "static_mesh",
+  "title": "Radiator",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/RadiatorPanel/RadiatorPanel.glb",
+    "sha256": "5c83fd0707946e2d5d02432daa62e0c511a416fc54b8c016fb0fe928b53cf17c",
+    "bytes": 152372
+   },
+   {
+    "path": "Interior/RadiatorPanel/RadiatorPanel_color.jpg",
+    "sha256": "0929f4de249285a16ee84613c92680412be9ed4c9134953473974885baf08787",
+    "bytes": 95483
+   },
+   {
+    "path": "Interior/RadiatorPanel/RadiatorPanel_orm.jpg",
+    "sha256": "d89a8444f4cffbbf463b150dd3d0a2d8555c3f18dd2d7dc486587fd2dd873a58",
+    "bytes": 157585
+   },
+   {
+    "path": "Interior/RadiatorPanel/RadiatorPanel_normal.jpg",
+    "sha256": "8f3a4315007dfbf26f270d423df804e207bdbae41a4e89d45755820c6d6af74e",
+    "bytes": 55806
+   }
+  ],
+  "main": "Interior/RadiatorPanel/RadiatorPanel.glb",
+  "materials": {
+   "RadiatorPanel": {
+    "color": "Interior/RadiatorPanel/RadiatorPanel_color.jpg",
+    "orm": "Interior/RadiatorPanel/RadiatorPanel_orm.jpg",
+    "normal": "Interior/RadiatorPanel/RadiatorPanel_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3198,
+  "box_cm": [
+   [
+    -51.4,
+    0.0,
+    0.0
+   ],
+   [
+    56.7,
+    16.5,
+    72.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -50.0,
+      3.4,
+      12.0
+     ],
+     [
+      50.0,
+      10.6,
+      72.0
+     ]
+    ]
+   ],
+   "sight": 3700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/RugBerber",
+  "kind": "static_mesh",
+  "title": "Berber rug, white wool with dark lines",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B07Q9CTQ2K",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07Q9CTQ2K",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugBerber/RugBerber.glb",
+    "sha256": "3520fa43fd6b01686f88385bdd8d40bf13b359b14ceeafe9e68b6abaf958bfc8",
+    "bytes": 20520
+   },
+   {
+    "path": "Interior/RugBerber/RugBerber_color.jpg",
+    "sha256": "7cf1a8eeabc90d59feb99218a089b6d97131e2a771f41ad21c9d8b1e0c1a5987",
+    "bytes": 551930
+   },
+   {
+    "path": "Interior/RugBerber/RugBerber_normal.jpg",
+    "sha256": "340d383a15faba948e83f1e562dc5111702c72e0735e27ecbffc384dcb296c8b",
+    "bytes": 1109935
+   },
+   {
+    "path": "Interior/RugBerber/RugBerber_orm.jpg",
+    "sha256": "4b41ed9ce9c1d0280113642ca57b2e74a7b11afcadc0dddf742b1a9e059620c8",
+    "bytes": 74601
+   }
+  ],
+  "main": "Interior/RugBerber/RugBerber.glb",
+  "materials": {
+   "RugBerber": {
+    "color": "Interior/RugBerber/RugBerber_color.jpg",
+    "normal": "Interior/RugBerber/RugBerber_normal.jpg",
+    "orm": "Interior/RugBerber/RugBerber_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1448,
+  "triangles": 706,
+  "box_cm": [
+   [
+    -85.3,
+    -120.3,
+    0.0
+   ],
+   [
+    85.3,
+    120.3,
+    1.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugFloral",
+  "kind": "static_mesh",
+  "title": "Light rug with flowers",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B075Z99LDZ",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075Z99LDZ",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugFloral/RugFloral.glb",
+    "sha256": "995b9b031bd598b995461219306694df3be19e4b234e540b91890790d0a80b27",
+    "bytes": 18696
+   },
+   {
+    "path": "Interior/RugFloral/RugFloral_color.jpg",
+    "sha256": "56f29f404a02ab9576efd920f08408ca6380e891592f8c8ced4a9407635bca11",
+    "bytes": 728326
+   },
+   {
+    "path": "Interior/RugFloral/RugFloral_normal.jpg",
+    "sha256": "008b22d97c0d4cb735bda94394ac64680832c9f1614714ed3d1d98e0c0905d11",
+    "bytes": 574513
+   },
+   {
+    "path": "Interior/RugFloral/RugFloral_orm.jpg",
+    "sha256": "69d850c8638e4d5d6241186cbbfcdec3ed264b74bbaf7c6581b41dec5cf0e29e",
+    "bytes": 33884
+   }
+  ],
+  "main": "Interior/RugFloral/RugFloral.glb",
+  "materials": {
+   "RugFloral": {
+    "color": "Interior/RugFloral/RugFloral_color.jpg",
+    "normal": "Interior/RugFloral/RugFloral_normal.jpg",
+    "orm": "Interior/RugFloral/RugFloral_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1536,
+  "triangles": 632,
+  "box_cm": [
+   [
+    -77.8,
+    -116.2,
+    0.0
+   ],
+   [
+    77.8,
+    116.3,
+    1.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugModern",
+  "kind": "static_mesh",
+  "title": "Grey rug, abstract",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B0732D26B2",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0732D26B2",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugModern/RugModern.glb",
+    "sha256": "6ee88e4645ffcb9047d92a663025b823b590a7b6924f989e75d7b1bd88e63249",
+    "bytes": 33824
+   },
+   {
+    "path": "Interior/RugModern/RugModern_color.jpg",
+    "sha256": "edb0be210f5cacaac98fcb75fcf9b283f4023a4b20aaf33d7e398d7e6b00c147",
+    "bytes": 390886
+   },
+   {
+    "path": "Interior/RugModern/RugModern_normal.jpg",
+    "sha256": "904c066a31a3997e776272b3d920309e3653f849852b70a5501a57f104c3eaa5",
+    "bytes": 535328
+   },
+   {
+    "path": "Interior/RugModern/RugModern_orm.jpg",
+    "sha256": "5924fa7288916c663de1e008123ff685446cd42f14ebf6c7aa1ff783edf71efc",
+    "bytes": 18699
+   }
+  ],
+  "main": "Interior/RugModern/RugModern.glb",
+  "materials": {
+   "RugModern": {
+    "color": "Interior/RugModern/RugModern_color.jpg",
+    "normal": "Interior/RugModern/RugModern_normal.jpg",
+    "orm": "Interior/RugModern/RugModern_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1472,
+  "triangles": 1260,
+  "box_cm": [
+   [
+    -80.3,
+    -115.3,
+    0.0
+   ],
+   [
+    80.3,
+    115.3,
+    6.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugPersian",
+  "kind": "static_mesh",
+  "title": "Persian rug, red, with fringes",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B0723DGNGY",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0723DGNGY",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugPersian/RugPersian.glb",
+    "sha256": "f375d4c66d4656b34747877e1a03fafe0d35a61ee38a2ddba19a88051441ae89",
+    "bytes": 82492
+   },
+   {
+    "path": "Interior/RugPersian/RugPersian_color.jpg",
+    "sha256": "daaa325db059c905d514b21ef3e2572bc6b21d87a896aeac53bdd808fae8208d",
+    "bytes": 792402
+   },
+   {
+    "path": "Interior/RugPersian/RugPersian_normal.jpg",
+    "sha256": "fa35afc83e89e81410d1325b6973f05fbded785bd7c4811c3da32e66ec5987a4",
+    "bytes": 457842
+   },
+   {
+    "path": "Interior/RugPersian/RugPersian_orm.jpg",
+    "sha256": "3e7676ff073257c8d2efbfdd2bd12b77cf531bf4aeb945e54f5523ac08559a9b",
+    "bytes": 29350
+   }
+  ],
+  "main": "Interior/RugPersian/RugPersian.glb",
+  "materials": {
+   "RugPersian": {
+    "color": "Interior/RugPersian/RugPersian_color.jpg",
+    "normal": "Interior/RugPersian/RugPersian_normal.jpg",
+    "orm": "Interior/RugPersian/RugPersian_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1536,
+  "triangles": 1742,
+  "box_cm": [
+   [
+    -98.3,
+    -150.3,
+    0.0
+   ],
+   [
+    98.3,
+    150.3,
+    1.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugPersianBlue",
+  "kind": "static_mesh",
+  "title": "Persian rug, blue and worn",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B07HSN8783",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07HSN8783",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugPersianBlue/RugPersianBlue.glb",
+    "sha256": "2a4e9365def66a76952263e2d87d54860be352211b69ea55da04419c5a75382f",
+    "bytes": 84208
+   },
+   {
+    "path": "Interior/RugPersianBlue/RugPersianBlue_color.jpg",
+    "sha256": "185da062a72902383bf0b49f20f36a7c55ddf7a1e002e10640af063ce685a1e9",
+    "bytes": 719308
+   },
+   {
+    "path": "Interior/RugPersianBlue/RugPersianBlue_normal.jpg",
+    "sha256": "9f003bba33c29914f2b09e82b53c2b8e74edc220991359c1b54c45d45af8cab6",
+    "bytes": 464124
+   },
+   {
+    "path": "Interior/RugPersianBlue/RugPersianBlue_orm.jpg",
+    "sha256": "436969b4150a75412211786f512fad2af014c5f8c7d3dacbd044fc67b2f9f67e",
+    "bytes": 24597
+   }
+  ],
+  "main": "Interior/RugPersianBlue/RugPersianBlue.glb",
+  "materials": {
+   "RugPersianBlue": {
+    "color": "Interior/RugPersianBlue/RugPersianBlue_color.jpg",
+    "normal": "Interior/RugPersianBlue/RugPersianBlue_normal.jpg",
+    "orm": "Interior/RugPersianBlue/RugPersianBlue_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1456,
+  "triangles": 1776,
+  "box_cm": [
+   [
+    -100.3,
+    -144.7,
+    0.0
+   ],
+   [
+    100.3,
+    144.7,
+    1.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugRound",
+  "kind": "static_mesh",
+  "title": "Round rug",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B07QB8JS2N",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QB8JS2N",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugRound/RugRound.glb",
+    "sha256": "d7b0cd3e0e9d0d736602143bf995ff24d1215b4cd0af5abc67fe396cdeb1995d",
+    "bytes": 22104
+   },
+   {
+    "path": "Interior/RugRound/RugRound_color.jpg",
+    "sha256": "4637a34a19e20b5620ede287ab8ffe8a996b57a5d79ce10eaaa7a8bbb6c1a20a",
+    "bytes": 243613
+   },
+   {
+    "path": "Interior/RugRound/RugRound_normal.jpg",
+    "sha256": "e18422931e42f5800ed45f9ea4c5d98f4cb48379f34da2911b73f451a092d6f8",
+    "bytes": 354166
+   },
+   {
+    "path": "Interior/RugRound/RugRound_orm.jpg",
+    "sha256": "1c4d22e2a930d2491188bc847f6d43a9b91b451ec67e45d1fc5195ac57990efa",
+    "bytes": 15008
+   }
+  ],
+  "main": "Interior/RugRound/RugRound.glb",
+  "materials": {
+   "RugRound": {
+    "color": "Interior/RugRound/RugRound_color.jpg",
+    "normal": "Interior/RugRound/RugRound_normal.jpg",
+    "orm": "Interior/RugRound/RugRound_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 784,
+  "box_cm": [
+   [
+    -74.9,
+    -75.2,
+    0.0
+   ],
+   [
+    75.1,
+    74.8,
+    1.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugRunner",
+  "kind": "static_mesh",
+  "title": "Long narrow rug for a hallway",
+  "author": "Amazon.com (Amazon Berkeley Objects), Off Kilter",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B075Z8HXFM",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075Z8HXFM",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugRunner/RugRunner.glb",
+    "sha256": "0958ead23e572524407808f9d89934f53bbe328e27137550c0b3713a7592afa5",
+    "bytes": 31132
+   },
+   {
+    "path": "Interior/RugRunner/RugRunner_color.jpg",
+    "sha256": "c0cf869fd65716cf9213f8914b88d8c2480805403983abb5afbe995b3b5417b7",
+    "bytes": 364474
+   },
+   {
+    "path": "Interior/RugRunner/RugRunner_normal.jpg",
+    "sha256": "d4671ae2d9ea2c2d643d3448b109767d5a53736d3da8fa0311dc616a274e1eef",
+    "bytes": 322335
+   },
+   {
+    "path": "Interior/RugRunner/RugRunner_orm.jpg",
+    "sha256": "b3d68c3b785151dd611717697ac0467f79c3efc12d20a36fd21b4d0bc6a04855",
+    "bytes": 15460
+   }
+  ],
+  "main": "Interior/RugRunner/RugRunner.glb",
+  "materials": {
+   "RugRunner": {
+    "color": "Interior/RugRunner/RugRunner_color.jpg",
+    "normal": "Interior/RugRunner/RugRunner_normal.jpg",
+    "orm": "Interior/RugRunner/RugRunner_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1536,
+  "triangles": 608,
+  "box_cm": [
+   [
+    -35.3,
+    -110.1,
+    0.0
+   ],
+   [
+    35.3,
+    110.1,
+    1.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ShelfWall",
+  "kind": "static_mesh",
+  "title": "Shelf on two brackets",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ShelfWall/ShelfWall.glb",
+    "sha256": "0e0b7fc49e39db9b0298027245323148af73ef54f20830781eacf91a4eb91085",
+    "bytes": 22900
+   },
+   {
+    "path": "Interior/ShelfWall/ShelfWall_color.jpg",
+    "sha256": "3bdc126508e07dd6102fc60459267208630083c8e14cca6ac6df7ce6ee0ce5ed",
+    "bytes": 59218
+   },
+   {
+    "path": "Interior/ShelfWall/ShelfWall_orm.jpg",
+    "sha256": "7322a7301eb9893f001a952ed276c12306000658b4db4bd2c24bf2f12cb5bedf",
+    "bytes": 42201
+   },
+   {
+    "path": "Interior/ShelfWall/ShelfWall_normal.jpg",
+    "sha256": "fea1c744f67c13131f0f304e760654bded3e47f2122af73e4b6b6adb5d41b204",
+    "bytes": 40599
+   }
+  ],
+  "main": "Interior/ShelfWall/ShelfWall.glb",
+  "materials": {
+   "ShelfWall": {
+    "color": "Interior/ShelfWall/ShelfWall_color.jpg",
+    "orm": "Interior/ShelfWall/ShelfWall_orm.jpg",
+    "normal": "Interior/ShelfWall/ShelfWall_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 524,
+  "box_cm": [
+   [
+    -45.0,
+    -0.0,
+    -19.0
+   ],
+   [
+    45.0,
+    22.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShoeRack",
+  "kind": "static_mesh",
+  "title": "Shoe rack",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ShoeRack/ShoeRack.glb",
+    "sha256": "810e3826f144ecbb50e7388463549e4c3b5fab3fa715dcf7f534841e86181ca8",
+    "bytes": 67100
+   },
+   {
+    "path": "Interior/ShoeRack/ShoeRack_color.jpg",
+    "sha256": "e629f1866159e8e8754539e369857c6f0438dde28fea23b38d0e49efb680a53e",
+    "bytes": 99257
+   },
+   {
+    "path": "Interior/ShoeRack/ShoeRack_orm.jpg",
+    "sha256": "a52716b7e958a881652e49a5d0cfe7e23350100edc263dbeaf18ed655b119958",
+    "bytes": 87345
+   },
+   {
+    "path": "Interior/ShoeRack/ShoeRack_normal.jpg",
+    "sha256": "6f6203f096268a65f4f3600c05f7766b96e7d4bfb8db2dd6a3b38a1aaa820044",
+    "bytes": 59373
+   }
+  ],
+  "main": "Interior/ShoeRack/ShoeRack.glb",
+  "materials": {
+   "ShoeRack": {
+    "color": "Interior/ShoeRack/ShoeRack_color.jpg",
+    "orm": "Interior/ShoeRack/ShoeRack_orm.jpg",
+    "normal": "Interior/ShoeRack/ShoeRack_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1764,
+  "box_cm": [
+   [
+    -39.0,
+    -0.6,
+    0.0
+   ],
+   [
+    39.0,
+    30.2,
+    47.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -39.0,
+      0.0,
+      41.0
+     ],
+     [
+      39.0,
+      30.0,
+      47.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -38.0,
+      0.0,
+      0.0
+     ],
+     [
+      -34.8,
+      30.0,
+      41.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      34.8,
+      0.0,
+      0.0
+     ],
+     [
+      38.0,
+      30.0,
+      41.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SideTableWood",
+  "kind": "static_mesh",
+  "title": "Oak side table with a drawer",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074KLFZRM",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SideTableWood/SideTableWood.glb",
+    "sha256": "484fdadde0d7400e06b2bb4fd7d11a079baa6297b2ed6a0ecb9962ce07980245",
+    "bytes": 100016
+   },
+   {
+    "path": "Interior/SideTableWood/color.jpg",
+    "sha256": "bef25f54f24ba8017efb74d272225d418211e16a20e9368186e4790c2ea5d0ad",
+    "bytes": 186322
+   },
+   {
+    "path": "Interior/SideTableWood/normal.jpg",
+    "sha256": "c934557c7c8b0794bf9ebef8ae4f54b3c4b2e5ee10ee6d94a0bd8ae0abc6ceff",
+    "bytes": 59842
+   },
+   {
+    "path": "Interior/SideTableWood/orm.jpg",
+    "sha256": "805013d261e0f878aaae0250e1a8588b93cc606c3ae26187d91b34a04955a409",
+    "bytes": 24495
+   }
+  ],
+  "main": "Interior/SideTableWood/SideTableWood.glb",
+  "materials": {
+   "AJPAPABLAICAAAAAFMBAAAAAAAAAKNPOEGCM": {
+    "color": "Interior/SideTableWood/color.jpg",
+    "normal": "Interior/SideTableWood/normal.jpg",
+    "orm": "Interior/SideTableWood/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2499,
+  "box_cm": [
+   [
+    -30.8,
+    -30.6,
+    0.0
+   ],
+   [
+    30.8,
+    30.6,
+    59.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -31.0,
+      -30.0,
+      42.0
+     ],
+     [
+      31.0,
+      30.0,
+      59.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -29.0,
+      -30.0,
+      0.0
+     ],
+     [
+      30.0,
+      28.0,
+      15.0
+     ]
+    ]
+   ],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SideboardWood",
+  "kind": "static_mesh",
+  "title": "Sideboard",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B79WSKT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SideboardWood/SideboardWood.glb",
+    "sha256": "60e5313280692fefef552ffb7baabf1bb6783f0188954701e8e0917a1f40460d",
+    "bytes": 198592
+   },
+   {
+    "path": "Interior/SideboardWood/color.jpg",
+    "sha256": "feeba9d92f0829e70cfd962d8cdacf870aa3f1ecdee6a00a7d8f50a5a333f519",
+    "bytes": 159918
+   },
+   {
+    "path": "Interior/SideboardWood/normal.jpg",
+    "sha256": "7b6ead73f1966800ccd73de30f9cc6daea9db792458dc6942fbba9c527282992",
+    "bytes": 105036
+   },
+   {
+    "path": "Interior/SideboardWood/orm.jpg",
+    "sha256": "e67e81f35905c44c6fee07abe295d4deffd7e65a0c09df92b00f2631f5cc1bb8",
+    "bytes": 12249
+   }
+  ],
+  "main": "Interior/SideboardWood/SideboardWood.glb",
+  "materials": {
+   "ACHEMNPCEFCAAAAAFMBAAAAAAAAANEPDFMGD": {
+    "color": "Interior/SideboardWood/color.jpg",
+    "normal": "Interior/SideboardWood/normal.jpg",
+    "orm": "Interior/SideboardWood/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -78.7,
+    0.0,
+    0.0
+   ],
+   [
+    78.7,
+    50.5,
+    94.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -79.0,
+      0.0,
+      22.0
+     ],
+     [
+      79.0,
+      48.0,
+      94.0
+     ]
+    ]
+   ],
+   "sight": 5500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaCorner",
+  "kind": "static_mesh",
+  "title": "Corner sofa with a chaise",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BW8MJR2",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaCorner/SofaCorner.glb",
+    "sha256": "abd3f2cdbcc329774d178214fec8ba39336fdc0458e00be2d9fff19038855909",
+    "bytes": 287240
+   },
+   {
+    "path": "Interior/SofaCorner/color.jpg",
+    "sha256": "808251510456996488a1a0e5a1d0c9a822b51b100724a9699a40f2e5ab20acdf",
+    "bytes": 128381
+   },
+   {
+    "path": "Interior/SofaCorner/normal.jpg",
+    "sha256": "f251df8b0d9c36e0b69a82eb2f36a71d3c7cebd83a80305a991e92e5940cc9b3",
+    "bytes": 104851
+   },
+   {
+    "path": "Interior/SofaCorner/orm.jpg",
+    "sha256": "298b25d6363d420823348dfa25bad33ad99b39220772fa4944bb42dc953b733c",
+    "bytes": 76829
+   }
+  ],
+  "main": "Interior/SofaCorner/SofaCorner.glb",
+  "materials": {
+   "B07BW8MJR2_TRB_MDL_MR": {
+    "color": "Interior/SofaCorner/color.jpg",
+    "normal": "Interior/SofaCorner/normal.jpg",
+    "orm": "Interior/SofaCorner/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7999,
+  "box_cm": [
+   [
+    -143.0,
+    0.0,
+    0.0
+   ],
+   [
+    143.0,
+    150.0,
+    77.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -132.0,
+      0.0,
+      12.0
+     ],
+     [
+      131.0,
+      92.0,
+      47.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -141.0,
+      90.0,
+      12.0
+     ],
+     [
+      -61.0,
+      150.0,
+      48.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -131.0,
+      0.0,
+      47.0
+     ],
+     [
+      131.0,
+      38.0,
+      77.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -143.0,
+      0.0,
+      12.0
+     ],
+     [
+      -134.0,
+      94.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      134.0,
+      0.0,
+      12.0
+     ],
+     [
+      143.0,
+      92.0,
+      62.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaGrey",
+  "kind": "static_mesh",
+  "title": "Sofa with three seats",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B072PZ4LVN",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaGrey/SofaGrey.glb",
+    "sha256": "be4b6c63e4c81db6f41f37a96269b99b8cad946dfab76d5c111e07af21979054",
+    "bytes": 220888
+   },
+   {
+    "path": "Interior/SofaGrey/color.jpg",
+    "sha256": "b3b29f419cc39e02b19c79e3e101458732f7be1163bc866f9adc232ce582d3a0",
+    "bytes": 159407
+   },
+   {
+    "path": "Interior/SofaGrey/normal.jpg",
+    "sha256": "bca5d486f0621347009fc260bb1834a6ae7e00328394ad70a0980208dfa988a3",
+    "bytes": 293145
+   },
+   {
+    "path": "Interior/SofaGrey/orm.jpg",
+    "sha256": "2056db494e5622f3a3196d2313742fc228724655e372cd1c1b762f6546e12e58",
+    "bytes": 51990
+   }
+  ],
+  "main": "Interior/SofaGrey/SofaGrey.glb",
+  "materials": {
+   "B072PZ4LVN_TRB_MDL_MR": {
+    "color": "Interior/SofaGrey/color.jpg",
+    "normal": "Interior/SofaGrey/normal.jpg",
+    "orm": "Interior/SofaGrey/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7998,
+  "box_cm": [
+   [
+    -107.0,
+    -0.0,
+    0.0
+   ],
+   [
+    107.0,
+    94.0,
+    84.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -107.0,
+      0.0,
+      18.0
+     ],
+     [
+      -97.0,
+      90.0,
+      66.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      97.0,
+      0.0,
+      18.0
+     ],
+     [
+      107.0,
+      90.0,
+      66.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -93.0,
+      0.0,
+      18.0
+     ],
+     [
+      93.0,
+      93.0,
+      47.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -93.0,
+      0.0,
+      50.0
+     ],
+     [
+      93.0,
+      40.0,
+      84.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaLeather",
+  "kind": "static_mesh",
+  "title": "Leather sofa",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4R6CT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaLeather/SofaLeather.glb",
+    "sha256": "227009bb2b315d42f6f5a60d47d7f352b9c916d5689cf80725f9b8f1f3c58494",
+    "bytes": 207896
+   },
+   {
+    "path": "Interior/SofaLeather/color.jpg",
+    "sha256": "bf23bd9c75794d8218994ed4795acbc5f7a241ecaf5dae6ff16b9c947bd223e6",
+    "bytes": 98417
+   },
+   {
+    "path": "Interior/SofaLeather/normal.jpg",
+    "sha256": "839435c1ab978b0ff674d4824a1a59d2f0c7e864e69b5aade9fe7601f73cf56d",
+    "bytes": 107061
+   },
+   {
+    "path": "Interior/SofaLeather/orm.jpg",
+    "sha256": "2745a372cce4c14dd23e128198884e775d7db36f4eb80c91e4c5bc6ddac15841",
+    "bytes": 44055
+   }
+  ],
+  "main": "Interior/SofaLeather/SofaLeather.glb",
+  "materials": {
+   "AEDACJDAGIBAAAAAFMBAAAAAAAAAKLJJEDGM": {
+    "color": "Interior/SofaLeather/color.jpg",
+    "normal": "Interior/SofaLeather/normal.jpg",
+    "orm": "Interior/SofaLeather/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7999,
+  "box_cm": [
+   [
+    -112.0,
+    -0.0,
+    0.0
+   ],
+   [
+    112.0,
+    96.0,
+    87.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -112.0,
+      0.0,
+      6.0
+     ],
+     [
+      -95.0,
+      95.0,
+      55.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      95.0,
+      0.0,
+      6.0
+     ],
+     [
+      112.0,
+      95.0,
+      55.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95.0,
+      0.0,
+      6.0
+     ],
+     [
+      95.0,
+      96.0,
+      49.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95.0,
+      0.0,
+      49.0
+     ],
+     [
+      95.0,
+      42.0,
+      87.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaTwo",
+  "kind": "static_mesh",
+  "title": "Velvet sofa with two seats",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4F3PF",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaTwo/SofaTwo.glb",
+    "sha256": "57a8baa937419c1a2e3e0f5fc70b61bfe271874eef4045ae7752445112f9423d",
+    "bytes": 223492
+   },
+   {
+    "path": "Interior/SofaTwo/color.jpg",
+    "sha256": "d896433977f80b8d2fc4847cbae668517f5c9ccdad3d59ffa7d58f4b08435cda",
+    "bytes": 67670
+   },
+   {
+    "path": "Interior/SofaTwo/normal.jpg",
+    "sha256": "9cee1caf123206a000dff70676f11f967ada195160cdea6fffbe14c901495732",
+    "bytes": 395083
+   },
+   {
+    "path": "Interior/SofaTwo/orm.jpg",
+    "sha256": "f7ab95da01f59acac2a3fb511b4986342fb415caaaad184921043f8d3e6b2f5d",
+    "bytes": 111600
+   }
+  ],
+  "main": "Interior/SofaTwo/SofaTwo.glb",
+  "materials": {
+   "AHPIACEDKKCAAAAAFMBAAAAAAAAAPLHIKJIE": {
+    "color": "Interior/SofaTwo/color.jpg",
+    "normal": "Interior/SofaTwo/normal.jpg",
+    "orm": "Interior/SofaTwo/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7000,
+  "box_cm": [
+   [
+    -85.9,
+    0.0,
+    -0.0
+   ],
+   [
+    85.9,
+    89.0,
+    80.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -86.0,
+      0.0,
+      15.0
+     ],
+     [
+      -74.0,
+      86.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      74.0,
+      0.0,
+      15.0
+     ],
+     [
+      86.0,
+      86.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -71.0,
+      1.0,
+      15.0
+     ],
+     [
+      71.0,
+      89.0,
+      42.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -71.0,
+      1.0,
+      46.0
+     ],
+     [
+      71.0,
+      35.0,
+      79.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallHooks",
+  "kind": "static_mesh",
+  "title": "Board with five hooks",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WallHooks/WallHooks.glb",
+    "sha256": "40c9e6c322f15dd8d2c5a9cdfdedb57958b4878932cb0955f7cb7544103cc367",
+    "bytes": 78780
+   },
+   {
+    "path": "Interior/WallHooks/WallHooks_color.jpg",
+    "sha256": "68f69909513354b081e9d5e1246ca3fe1c105a9c6c0e3aea32e16538b50ef035",
+    "bytes": 18860
+   },
+   {
+    "path": "Interior/WallHooks/WallHooks_orm.jpg",
+    "sha256": "8bda275541b0d6da9b9e87acf91699f2787fe2583f19f1640f095432bc374a49",
+    "bytes": 28660
+   },
+   {
+    "path": "Interior/WallHooks/WallHooks_normal.jpg",
+    "sha256": "5526b2e7c2307f87f501c34ff363d900ca4a1b45352f70525c31ecf35f9efb43",
+    "bytes": 20621
+   }
+  ],
+  "main": "Interior/WallHooks/WallHooks.glb",
+  "materials": {
+   "WallHooks": {
+    "color": "Interior/WallHooks/WallHooks_color.jpg",
+    "orm": "Interior/WallHooks/WallHooks_orm.jpg",
+    "normal": "Interior/WallHooks/WallHooks_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1828,
+  "box_cm": [
+   [
+    -32.0,
+    -0.0,
+    -4.6
+   ],
+   [
+    32.0,
+    8.6,
+    6.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WardrobeOpen",
+  "kind": "static_mesh",
+  "title": "Wardrobe, one door open",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WardrobeOpen/WardrobeOpen.glb",
+    "sha256": "d110763c982440ba267d86a157f6aae1427c3deac11e2814e311d8923c2f177a",
+    "bytes": 98608
+   },
+   {
+    "path": "Interior/WardrobeOpen/WardrobeOpen_color.jpg",
+    "sha256": "a41324025517fa87db33d1a13e86d78902d8c2a9c86e7358d0ca2779e8ded0b9",
+    "bytes": 74787
+   },
+   {
+    "path": "Interior/WardrobeOpen/WardrobeOpen_orm.jpg",
+    "sha256": "04ee619e9517ef21d42ceb549928ee1cb4e324d5ee8595dd20d5ab57d20422c4",
+    "bytes": 160855
+   },
+   {
+    "path": "Interior/WardrobeOpen/WardrobeOpen_normal.jpg",
+    "sha256": "c4b23d0b355d7ec223d3e4cd31b39b009d5197ba29715a9f2acbd55efcb16c56",
+    "bytes": 68692
+   }
+  ],
+  "main": "Interior/WardrobeOpen/WardrobeOpen.glb",
+  "materials": {
+   "WardrobeOpen": {
+    "color": "Interior/WardrobeOpen/WardrobeOpen_color.jpg",
+    "orm": "Interior/WardrobeOpen/WardrobeOpen_orm.jpg",
+    "normal": "Interior/WardrobeOpen/WardrobeOpen_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2388,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   [
+    77.8,
+    115.8,
+    210.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     [
+      -58.1,
+      58.0,
+      210.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      58.1,
+      0.0,
+      0.0
+     ],
+     [
+      60.0,
+      58.0,
+      210.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -58.1,
+      0.0,
+      0.0
+     ],
+     [
+      58.1,
+      1.0,
+      210.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -58.1,
+      1.0,
+      0.0
+     ],
+     [
+      58.1,
+      58.0,
+      10.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -58.1,
+      1.0,
+      208.0
+     ],
+     [
+      58.1,
+      58.0,
+      210.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -60.0,
+      58.0,
+      8.6
+     ],
+     [
+      0.0,
+      60.0,
+      209.6
+     ]
+    ],
+    [
+     "Wood",
+     [
+      0.0,
+      1.0,
+      10.0
+     ],
+     [
+      58.1,
+      54.0,
+      52.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WardrobeShut",
+  "kind": "static_mesh",
+  "title": "Wardrobe, shut",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WardrobeShut/WardrobeShut.glb",
+    "sha256": "2b23c9c77990d563253b985626c26953b03afb0b4cffa1e150d6eec6789d6dc1",
+    "bytes": 72040
+   },
+   {
+    "path": "Interior/WardrobeShut/WardrobeShut_color.jpg",
+    "sha256": "b1d8a416acf87f72e7d00fb101f43d386b81a7ca6cc4ae68d1c8370e97110771",
+    "bytes": 63381
+   },
+   {
+    "path": "Interior/WardrobeShut/WardrobeShut_orm.jpg",
+    "sha256": "c95a8a9a64b11711e0aed3cbd6f1da40ecbd92b20154b9ef8372001bc75a2e72",
+    "bytes": 141810
+   },
+   {
+    "path": "Interior/WardrobeShut/WardrobeShut_normal.jpg",
+    "sha256": "fa882bb0ac8444a276a2843346fd440838d17eb547732a983a22efbabdb38986",
+    "bytes": 68845
+   }
+  ],
+  "main": "Interior/WardrobeShut/WardrobeShut.glb",
+  "materials": {
+   "WardrobeShut": {
+    "color": "Interior/WardrobeShut/WardrobeShut_color.jpg",
+    "orm": "Interior/WardrobeShut/WardrobeShut_orm.jpg",
+    "normal": "Interior/WardrobeShut/WardrobeShut_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1864,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   [
+    60.0,
+    62.9,
+    210.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     [
+      60.0,
+      60.0,
+      210.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ }
+]

@@ -431,9 +431,16 @@ rough = lerp(lerp(0.85, 1.15, tone) + 0.35 * saturate(Grime * 1.6 - 0.4), 2.5, g
 """
 
 
-def build_patterned(material, pattern, low, high, unevenness):
-    """What the city is built and furnished with. Grime between the colours low and high lies over a pattern in shader
-    code. It costs no more than M_Surface, which has a texture lookup more for its grain."""
+def connect(material, results):
+    """The nodes of a recipe that gives one for each result."""
+    for key, result in results.items():
+        LIB.connect_material_property(result, "", getattr(PROP, peak_shine.PROPERTIES[key]))
+    material.set_editor_property("tangent_space_normal", False)
+
+
+def patterned(material, pattern, low, high, unevenness):
+    """What the city is built and furnished with where it has no photographs. Grime between the colours low and high lies over a
+    pattern in shader code. It costs no more than M_Surface, which has a texture lookup more for its grain."""
     position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
     footprint = times(material, -1700, 500, node(material, unreal.MaterialExpressionPixelDepth, -1900, 500), const_b=0.002)
     facing = node(material, unreal.MaterialExpressionVertexNormalWS, -1400, 420)
@@ -453,10 +460,7 @@ def build_patterned(material, pattern, low, high, unevenness):
                                           constant=unreal.LinearColor(0.3, 0.28, 0.25, 0.0)), "", base, "B")
     LIB.connect_material_expressions(times(material, -550, 80, mask(material, -850, 320, look, b=True),
                                            scalar(material, -750, 400, "Dust", 1.0)), "", base, "Alpha")
-    LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
     rough = times(material, -550, 240, scalar(material, -750, 500, "Roughness", 0.85), mask(material, -850, 230, look, g=True))
-    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
-    LIB.connect_material_property(scalar(material, -550, 420, "Metallic", 0.0), "", PROP.MP_METALLIC)
 
     # One slow noise tips the surface, so a lamp does not draw a perfect circle on it.
     tilt = noise(material, -1400, 640, position, footprint, scale=0.035, levels=1, output_min=-1.0, output_max=1.0)
@@ -471,40 +475,39 @@ def build_patterned(material, pattern, low, high, unevenness):
     LIB.connect_material_expressions(bend, "", normal, "B")
     unit = node(material, unreal.MaterialExpressionNormalize, -400, 640)
     LIB.connect_material_expressions(normal, "", unit, "")
-    material.set_editor_property("tangent_space_normal", False)
-    LIB.connect_material_property(unit, "", PROP.MP_NORMAL)
+    return {"Base": base, "Rough": rough, "Metal": scalar(material, -550, 420, "Metallic", 0.0), "Bend": unit}
 
 
-def build_concrete(material):
-    build_patterned(material, CONCRETE, (0.52, 0.49, 0.45, 0.0), (1.17, 1.16, 1.15, 0.0), 0.13)
+def plain_concrete(material):
+    return patterned(material, CONCRETE, (0.52, 0.49, 0.45, 0.0), (1.17, 1.16, 1.15, 0.0), 0.13)
 
 
-def build_break(material):
-    build_patterned(material, BREAK, (0.72, 0.69, 0.65, 0.0), (1.16, 1.15, 1.13, 0.0), 0.3)
+def plain_break(material):
+    return patterned(material, BREAK, (0.72, 0.69, 0.65, 0.0), (1.16, 1.15, 1.13, 0.0), 0.3)
 
 
 def build_plaster(material):
-    build_patterned(material, PLASTER, (0.8, 0.77, 0.72, 0.0), (1.07, 1.06, 1.05, 0.0), 0.05)
+    connect(material, patterned(material, PLASTER, (0.8, 0.77, 0.72, 0.0), (1.07, 1.06, 1.05, 0.0), 0.05))
 
 
-def build_wood(material):
-    build_patterned(material, WOOD, (0.78, 0.76, 0.74, 0.0), (1.12, 1.1, 1.06, 0.0), 0.05)
+def plain_wood(material):
+    return patterned(material, WOOD, (0.78, 0.76, 0.74, 0.0), (1.12, 1.1, 1.06, 0.0), 0.05)
 
 
-def build_metal(material):
-    build_patterned(material, METAL, (0.72, 0.66, 0.6, 0.0), (1.08, 1.09, 1.1, 0.0), 0.04)
+def plain_metal(material):
+    return patterned(material, METAL, (0.72, 0.66, 0.6, 0.0), (1.08, 1.09, 1.1, 0.0), 0.04)
 
 
-def build_fabric(material):
-    build_patterned(material, FABRIC, (0.88, 0.88, 0.89, 0.0), (1.06, 1.05, 1.04, 0.0), 0.05)
+def plain_fabric(material):
+    return patterned(material, FABRIC, (0.88, 0.88, 0.89, 0.0), (1.06, 1.05, 1.04, 0.0), 0.05)
 
 
 def build_tiles(material):
-    build_patterned(material, TILES, (0.8, 0.78, 0.74, 0.0), (1.06, 1.05, 1.04, 0.0), 0.02)
+    connect(material, patterned(material, TILES, (0.8, 0.78, 0.74, 0.0), (1.06, 1.05, 1.04, 0.0), 0.02))
 
 
-def build_body(material):
-    """People and guns. Everything is measured from the thing itself, or the pattern would slide over it as it moves.
+def plain_body(material):
+    """People, guns, and what else is small. Everything is measured from the thing itself, or the pattern would slide over it as it moves.
     Which kind of surface it is follows from the roughness and the metal it is given, so one material does for all."""
     position = node(material, unreal.MaterialExpressionWorldPosition, -1700, 200)
     footprint = times(material, -1500, 420, node(material, unreal.MaterialExpressionPixelDepth, -1700, 420), const_b=0.002)
@@ -543,7 +546,6 @@ tone = lerp(tone, tone * float3(1.12, 1.10, 1.12) + 0.015, nail);
 return tone * (1.0 + cloth * (0.22 * weave + 0.9 * side * side * side));
 """, FLOAT3, **inputs, Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 340),
                    Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 420), Here=here, Pixel=footprint, Grain=grain)
-    LIB.connect_material_property(paint, "", PROP.MP_BASE_COLOR)
     # Pores, folds and threads as real relief. The slope comes from the neighbouring pixels, so it needs no texture.
     relief = custom(material, -700, 860, kinds + lines + """
 float close = saturate(1.5 - Pixel * 6.0);
@@ -556,22 +558,21 @@ float area = dot(dx, a);
 float3 slope = sign(area) * (ddx(height) * a + ddy(height) * b);
 return normalize(max(abs(area), 1.0e-9) * Facing - slope);
 """, FLOAT3, **inputs, Facing=facing, Here=here, Pixel=footprint, Grain=grain)
-    material.set_editor_property("tangent_space_normal", False)
-    LIB.connect_material_property(relief, "", PROP.MP_NORMAL)
     # People have to be told from the dark behind them at fifteen metres. What little light a night has, their outline catches.
     rim = custom(material, -700, 420, """
 float side = 1.0 - saturate(dot(Facing, Eye));
 return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night + Color * Fill * (1.0 - side);
 """, FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0), Fill=fill_light(material, -1200, 580),
                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 600), Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 680))
-    LIB.connect_material_property(rim, "", PROP.MP_EMISSIVE_COLOR)
     # Fingers and sweat leave no surface evenly dull.
     rough = custom(material, -700, 60, kinds + "return lerp(Roughness * lerp(0.84, 1.16, lerp(Spot, 1.0 - Spot, skin)), 0.32, nail);", FLOAT1, **inputs)
-    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
     # At the usual half, cloth and skin shine like plastic.
     shine = custom(material, -700, 220, kinds + "return lerp(lerp(0.5, 0.18, cloth), 0.34, skin);", FLOAT1, **inputs)
-    LIB.connect_material_property(shine, "", PROP.MP_SPECULAR)
-    LIB.connect_material_property(inputs["Metallic"], "", PROP.MP_METALLIC)
+    return {"Base": paint, "Bend": relief, "Glow": rim, "Rough": rough, "Shine": shine, "Metal": inputs["Metallic"]}
+
+
+def build_body(material):
+    connect(material, plain_body(material))
 
 
 GUN = """
@@ -1025,34 +1026,36 @@ def clear(material):
     raise RuntimeError("old nodes could not be removed")
 
 
-# Raise a version to replace the materials that older copies of this script left on someone's disk.
-MATERIALS = (
-    ("M_Surface", 6, build_surface),
-    ("M_Body", 6, build_body),
-    ("M_Gun", 2, build_gun),
-    ("M_Concrete", 4, build_concrete),
-    ("M_Break", 1, build_break),
-    ("M_Plaster", 3, build_plaster),
-    ("M_Wood", 6, build_wood),
-    ("M_Metal", 3, build_metal),
-    ("M_Fabric", 4, build_fabric),
-    ("M_Tiles", 1, build_tiles),
-    ("M_Blood", 2, build_blood),
-    ("M_Stain", 6, build_stain),
-    ("M_Hole", 3, build_hole),
-    ("M_Flash", 1, build_flash),
-    ("M_Glow", 1, build_glow),
-    ("M_Fire", 1, build_fire),
-    ("M_Flame", 2, build_flame),
-    ("M_Plume", 1, build_plume),
-    ("M_Smoke", 2, build_smoke),
-    ("M_City", 3, skyline("build_city")),
-    ("M_NightSky", 1, skyline("build_sky")),
-    ("M_Column", 2, skyline("build_column")),
-    ("M_Horizon", 1, build_horizon),
-    ("M_Blink", 2, skyline("build_blink")),
-    *peak_shine.materials(),
-)
+def materials():
+    """Name, version and recipe of all. Raise a version to replace the materials that older copies of this script left on someone's disk."""
+    photographed = (("M_Wood", 7, plain_wood), ("M_Metal", 4, plain_metal), ("M_Fabric", 5, plain_fabric), ("M_Concrete", 5, plain_concrete),
+                    ("M_Break", 2, plain_break), ("M_Plastic", 2, plain_body))
+    return (
+        ("M_Surface", 6, build_surface),
+        ("M_Body", 6, build_body),
+        ("M_Gun", 2, build_gun),
+        ("M_Plaster", 3, build_plaster),
+        ("M_Tiles", 1, build_tiles),
+        ("M_Blood", 2, build_blood),
+        ("M_Stain", 6, build_stain),
+        ("M_Hole", 3, build_hole),
+        ("M_Flash", 1, build_flash),
+        ("M_Glow", 1, build_glow),
+        ("M_Fire", 1, build_fire),
+        ("M_Flame", 2, build_flame),
+        ("M_Plume", 1, build_plume),
+        ("M_Smoke", 2, build_smoke),
+        ("M_City", 3, skyline("build_city")),
+        ("M_NightSky", 1, skyline("build_sky")),
+        ("M_Column", 2, skyline("build_column")),
+        ("M_Horizon", 1, build_horizon),
+        ("M_Blink", 2, skyline("build_blink")),
+        *peak_shine.materials(),
+        *(peak_shine.aged(name, version, peak_shine.over(name, recipe)) for name, version, recipe in photographed),
+    )
+
+
+MATERIALS = materials()
 
 
 def make(material, path, version, build):

@@ -1,0 +1,3094 @@
+[
+ {
+  "id": "Surfaces/PaintWhite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint white",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.94,
+    0.925,
+    0.885
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperDiamond",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 85,
+  "max_texture": 1024,
+  "title": "Wallpaper diamond",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperDiamond_color.jpg",
+    "normal": "Finishes/WallpaperDiamond_normal.jpg",
+    "orm": "Finishes/WallpaperDiamond_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperDiamond_color.jpg",
+    "sha256": "ea1333fd6c29c6a050d507180c4346848d7cf508c09505da4a660009cf71b972",
+    "bytes": 128758
+   },
+   {
+    "path": "Finishes/WallpaperDiamond_normal.jpg",
+    "sha256": "3cdd14ff8e9f274385cc9270de18e390590de472f97c3fac1a5828321a8b4d5d",
+    "bytes": 171020
+   },
+   {
+    "path": "Finishes/WallpaperDiamond_orm.jpg",
+    "sha256": "bd52cc1637cc37b13a562d127ff53ac3b5fe6c97046ce3664f0fc0b8673f5d08",
+    "bytes": 194303
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperStripe",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper stripe",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperStripe_color.jpg",
+    "normal": "Finishes/WallpaperStripe_normal.jpg",
+    "orm": "Finishes/WallpaperStripe_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperStripe_color.jpg",
+    "sha256": "04cbcf79e159fa6c7f30cd24af6ce9166836dba0e2a9f135c1b4e23ba3de699e",
+    "bytes": 121054
+   },
+   {
+    "path": "Finishes/WallpaperStripe_normal.jpg",
+    "sha256": "7dbea1143ca6857d89abbb8a791e2683af19c43941fa5d2a0e84a2cb9623e9e5",
+    "bytes": 147158
+   },
+   {
+    "path": "Finishes/WallpaperStripe_orm.jpg",
+    "sha256": "c93964c8dec739c93c2cc37e5617d950fa375724789ea07d14692c9294031906",
+    "bytes": 161708
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperDamask",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper damask",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperDamask_color.jpg",
+    "normal": "Finishes/WallpaperDamask_normal.jpg",
+    "orm": "Finishes/WallpaperDamask_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperDamask_color.jpg",
+    "sha256": "4d960cc3f07dd7b4f84ba6f2eaf7d07ed0c35fe89e34532508ef1eead66753d8",
+    "bytes": 236445
+   },
+   {
+    "path": "Finishes/WallpaperDamask_normal.jpg",
+    "sha256": "6c7f15e19c7b9b2e25db11d2e867003c872de5c94370811bf2ebf5f6af6d6551",
+    "bytes": 164678
+   },
+   {
+    "path": "Finishes/WallpaperDamask_orm.jpg",
+    "sha256": "820692348b10c9d55dd44c72dd93ec2467b0b2ba532477dd0cb96b27f88dac7e",
+    "bytes": 287630
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperDamaskRed",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper damask red",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperDamask_color.jpg",
+    "normal": "Finishes/WallpaperDamask_normal.jpg",
+    "orm": "Finishes/WallpaperDamask_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.4,
+    0.34,
+    0.28
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.62,
+   "Tint": [
+    0.17,
+    0.034,
+    0.03
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperDamask_color.jpg",
+    "sha256": "4d960cc3f07dd7b4f84ba6f2eaf7d07ed0c35fe89e34532508ef1eead66753d8",
+    "bytes": 236445
+   },
+   {
+    "path": "Finishes/WallpaperDamask_normal.jpg",
+    "sha256": "6c7f15e19c7b9b2e25db11d2e867003c872de5c94370811bf2ebf5f6af6d6551",
+    "bytes": 164678
+   },
+   {
+    "path": "Finishes/WallpaperDamask_orm.jpg",
+    "sha256": "820692348b10c9d55dd44c72dd93ec2467b0b2ba532477dd0cb96b27f88dac7e",
+    "bytes": 287630
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperLeaves",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper leaves",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperLeaves_color.jpg",
+    "normal": "Finishes/WallpaperLeaves_normal.jpg",
+    "orm": "Finishes/WallpaperLeaves_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperLeaves_color.jpg",
+    "sha256": "320fde0e3051bce4f11feb0730bc35037d41b971ab1c7a20578cf50a980d867a",
+    "bytes": 181735
+   },
+   {
+    "path": "Finishes/WallpaperLeaves_normal.jpg",
+    "sha256": "da2501a32f454bb2a9bb81fd7b344ad8589e0ad31bd8130c75e89a927e512034",
+    "bytes": 101830
+   },
+   {
+    "path": "Finishes/WallpaperLeaves_orm.jpg",
+    "sha256": "86339c1f76ad4e2e39945a8b7c25437bf1c8e16789d94a733a5e78943c7c3060",
+    "bytes": 168351
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperGrass",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 90,
+  "max_texture": 1024,
+  "title": "Wallpaper grass",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperGrass_color.jpg",
+    "normal": "Finishes/WallpaperGrass_normal.jpg",
+    "orm": "Finishes/WallpaperGrass_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperGrass_color.jpg",
+    "sha256": "38bdf43edc99ee908a8d559f5d0136e8355daa8233cbd086e06e1227752bbfe8",
+    "bytes": 175708
+   },
+   {
+    "path": "Finishes/WallpaperGrass_normal.jpg",
+    "sha256": "137f9dd3929e19ae8359f5036d68902aed2fbcb17e7255cae287200f3f0b1c6f",
+    "bytes": 435906
+   },
+   {
+    "path": "Finishes/WallpaperGrass_orm.jpg",
+    "sha256": "7a0d971e0d96b99dba75f05487872ebc8507ee98f6173f76f07153445fd35f52",
+    "bytes": 187584
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrickWhite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Brick white",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BrickWhite_color.jpg",
+    "normal": "Finishes/BrickWhite_normal.jpg",
+    "orm": "Finishes/BrickWhite_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.36,
+    0.2,
+    0.14
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.5,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 8.0,
+   "PlainRoughness": 0.7
+  },
+  "files": [
+   {
+    "path": "Finishes/BrickWhite_color.jpg",
+    "sha256": "a64387734818a4e095192ec80bccd66ea63450085ae2e0c245c44f7300e2a40a",
+    "bytes": 346263
+   },
+   {
+    "path": "Finishes/BrickWhite_normal.jpg",
+    "sha256": "5723cb2cddfe453994af900d6a3ca5abe160ce04275e881832abd49520e3148d",
+    "bytes": 638796
+   },
+   {
+    "path": "Finishes/BrickWhite_orm.jpg",
+    "sha256": "e2d2898e92520ef6f81fb7c546c15109b9447ff4017adab312210e1d12bc3d63",
+    "bytes": 320967
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrickCharcoal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Brick charcoal",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BrickWhite_color.jpg",
+    "normal": "Finishes/BrickWhite_normal.jpg",
+    "orm": "Finishes/BrickWhite_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.24,
+    0.15,
+    0.11
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.35,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.2,
+   "DirtCm": 8.0,
+   "PlainRoughness": 0.55,
+   "Tint": [
+    0.15,
+    0.155,
+    0.16
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/BrickWhite_color.jpg",
+    "sha256": "a64387734818a4e095192ec80bccd66ea63450085ae2e0c245c44f7300e2a40a",
+    "bytes": 346263
+   },
+   {
+    "path": "Finishes/BrickWhite_normal.jpg",
+    "sha256": "5723cb2cddfe453994af900d6a3ca5abe160ce04275e881832abd49520e3148d",
+    "bytes": 638796
+   },
+   {
+    "path": "Finishes/BrickWhite_orm.jpg",
+    "sha256": "e2d2898e92520ef6f81fb7c546c15109b9447ff4017adab312210e1d12bc3d63",
+    "bytes": 320967
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrickRed",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Brick red",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Patio Tiles by Dario Barresi (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BrickRed_color.jpg",
+    "normal": "Finishes/BrickRed_normal.jpg",
+    "orm": "Finishes/BrickRed_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.4,
+    0.2,
+    0.13
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.5,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.3,
+   "DirtCm": 8.0,
+   "PlainRoughness": 0.9,
+   "Tint": [
+    0.92,
+    0.97,
+    0.95
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/BrickRed_color.jpg",
+    "sha256": "b62d7764d8fe937da7729823668d60707fd51420d46d83c5636ba4bf016925a5",
+    "bytes": 366298
+   },
+   {
+    "path": "Finishes/BrickRed_normal.jpg",
+    "sha256": "84698796ab995bf90c03a8d4f0cd1a3c45c5653c69c7ad445acffd34566cd323",
+    "bytes": 615736
+   },
+   {
+    "path": "Finishes/BrickRed_orm.jpg",
+    "sha256": "57076544c4d66da24765570136f400581f76ac44e56f431462a059ebd0ee58c4",
+    "bytes": 295779
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PanelOak",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Panel oak",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Oak Veneer 01 by Jenelle van Heerden (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PanelOak_color.jpg",
+    "normal": "Finishes/PanelOak_normal.jpg",
+    "orm": "Finishes/PanelOak_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Tint": [
+    1.05,
+    1.0,
+    0.92
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.7
+  },
+  "files": [
+   {
+    "path": "Finishes/PanelOak_color.jpg",
+    "sha256": "e6796f3207c526620dc2fcf52e9482b75d7bec451721f5203e17ea3b366f4c52",
+    "bytes": 259878
+   },
+   {
+    "path": "Finishes/PanelOak_normal.jpg",
+    "sha256": "b70c31ed562957217f7ebd9ba62a3caa927a4d8dff4aa58e08e3ef2a9606391f",
+    "bytes": 259367
+   },
+   {
+    "path": "Finishes/PanelOak_orm.jpg",
+    "sha256": "742390078186bb7748611d6021762317d0a3bb0db2243fba1212ddc3bf43bb73",
+    "bytes": 269717
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PanelWalnut",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Panel walnut",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Walnut Veneer by Jenelle van Heerden (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PanelWalnut_color.jpg",
+    "normal": "Finishes/PanelWalnut_normal.jpg",
+    "orm": "Finishes/PanelWalnut_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Tint": [
+    0.67,
+    0.62,
+    0.57
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/PanelWalnut_color.jpg",
+    "sha256": "046f62c9dc12d1eeb75fb5f13ae4aae30f190f1696486b2f307824274ea7c3d8",
+    "bytes": 561378
+   },
+   {
+    "path": "Finishes/PanelWalnut_normal.jpg",
+    "sha256": "056e92b18febb1e99f1a23ab42d8f60daac6b2e4dac4e20ba7613819bab7d6e0",
+    "bytes": 541840
+   },
+   {
+    "path": "Finishes/PanelWalnut_orm.jpg",
+    "sha256": "db073320e67925b24fe3248eadd10e92e62db6cc1fd3c735e40d10256458e298",
+    "bytes": 489097
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorTerracotta",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Floor terracotta",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Patio Tiles by Dario Barresi (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorTerracotta_color.jpg",
+    "normal": "Finishes/FloorTerracotta_normal.jpg",
+    "orm": "Finishes/FloorTerracotta_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.42,
+    0.2,
+    0.11
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.4,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.3,
+   "Dust": 0.1,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorTerracotta_color.jpg",
+    "sha256": "1760c3eb34912105de60409c643394089809f243cced0bf19d0e908619e97489",
+    "bytes": 830536
+   },
+   {
+    "path": "Finishes/FloorTerracotta_normal.jpg",
+    "sha256": "bb372eaaaab69cbaeb7672b65046c6b94ffece4f5b0e4524582ebaa8041addc8",
+    "bytes": 376247
+   },
+   {
+    "path": "Finishes/FloorTerracotta_orm.jpg",
+    "sha256": "51c1512d265f9bd5e04b847328bfc0af09cd5dd92a9a72705f13d9acf8c405fe",
+    "bytes": 541165
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorOak",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 207,
+  "max_texture": 2048,
+  "title": "Laminate Floor 03",
+  "author": "Dario Barresi, Charlotte Baglioni (Poly Haven)",
+  "source": "https://polyhaven.com/a/laminate_floor_03",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Grain": 2.0,
+   "Tint": [
+    1.12,
+    1.08,
+    1.02
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "sha256": "20d64107c22a29a1c2739619235d8c575c0865ef541ea1c70781567142a5d846",
+    "bytes": 2986237
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "sha256": "77cd6840c2f11a2a5931dcc1a38460095bcfaf909df6e724ec8a1a9e58c7ad7e",
+    "bytes": 2092418
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "sha256": "e7c4842a92f2c4e3189575e93847fc5b1002ce4754723564908f9f18a9bd1718",
+    "bytes": 2099361
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintWarm",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint warm",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.92,
+    0.79,
+    0.575
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintSage",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint sage",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.5,
+    0.555,
+    0.415
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintBlueGrey",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint blue grey",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.345,
+    0.43,
+    0.505
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintClay",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint clay",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.655,
+    0.36,
+    0.25
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintGreenDeep",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint green deep",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.062,
+    0.115,
+    0.085
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86,
+   "Roughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintGrey",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint grey",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.6,
+    0.585,
+    0.55
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintCharcoal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint charcoal",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.066,
+    0.071,
+    0.078
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86,
+   "Roughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorHerringbone",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 340,
+  "max_texture": 2048,
+  "title": "Herringbone Parquet",
+  "author": "Jenelle van Heerden, Sergej Majboroda (Poly Haven)",
+  "source": "https://polyhaven.com/a/herringbone_parquet",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Roughness": 4.4,
+   "Mixed": 0,
+   "Tint": [
+    1.0,
+    0.95,
+    0.88
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+    "sha256": "8305c12adf1da61f4d267611948bfdc9293c9b9915da64e41cc1ab68c0167ff1",
+    "bytes": 3482793
+   },
+   {
+    "path": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_nor_gl_2k.jpg",
+    "sha256": "8891325197ab8a77689506118fade7bc812944a03bcce47b802e4b8742e590cd",
+    "bytes": 1854683
+   },
+   {
+    "path": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_arm_2k.jpg",
+    "sha256": "300b8df5e0aeec4133722b64d271bfac91a965c4a42cdfa46dff82562e471916",
+    "bytes": 2504350
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorLaminate",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 169,
+  "max_texture": 2048,
+  "title": "Laminate Floor 02",
+  "author": "Dario Barresi, Charlotte Baglioni (Poly Haven)",
+  "source": "https://polyhaven.com/a/laminate_floor_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Grain": 1.0,
+   "Tint": [
+    1.0,
+    1.1,
+    1.22
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+    "sha256": "2a1e6519309b369f749f06aaf241ac67ea762c686b6a848c1a79331b18a30521",
+    "bytes": 3225117
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+    "sha256": "49aa58c34c6770d209e63f9bdb4d16326f5dab24474cfeb18433e63fc54456de",
+    "bytes": 2420220
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_arm_2k.jpg",
+    "sha256": "d646acf8dede6ee1dc0c8a6bc3436f1742cfa65468bf8ad8985aea9edbb91ecb",
+    "bytes": 2793448
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorPlanksDark",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 202,
+  "max_texture": 2048,
+  "title": "Old Wooden Floor 02",
+  "author": "Charlotte Baglioni, Jenelle van Heerden (Poly Haven)",
+  "source": "https://polyhaven.com/a/old_wooden_floor_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Grain": 1.0,
+   "Tint": [
+    1.3,
+    1.35,
+    1.6
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.14,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_02/old_wooden_floor_02_diff_2k.jpg",
+    "sha256": "3865f2bed4cf95fae06ce740bf659161dfdc075b80c70f87179f185fede5a68b",
+    "bytes": 3473257
+   },
+   {
+    "path": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_02/old_wooden_floor_02_nor_gl_2k.jpg",
+    "sha256": "2161e373f1965fd082cc3adde86a1624dcb28bcbd5e83743a679a263f267c874",
+    "bytes": 2455839
+   },
+   {
+    "path": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_02/old_wooden_floor_02_arm_2k.jpg",
+    "sha256": "f3b49a9acf5371b53fa4a3f967d421759797fa3ef7466544ed540b469dec76a0",
+    "bytes": 1849709
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingWood",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 188,
+  "max_texture": 2048,
+  "title": "Hinoki Planks",
+  "author": "Charlotte Baglioni (Poly Haven)",
+  "source": "https://polyhaven.com/a/hinoki_planks",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Grain": 1.0,
+   "Tint": [
+    1.25,
+    1.0,
+    0.72
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.15,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.65
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hinoki_planks/hinoki_planks_diff_2k.jpg",
+    "sha256": "e21f0bd9a5fb1ecaf1d363a8a6e0fb36f4dfb2c43dda7be3a6c2a4cb5ccda587",
+    "bytes": 2117798
+   },
+   {
+    "path": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hinoki_planks/hinoki_planks_nor_gl_2k.jpg",
+    "sha256": "d068ba2c76222280bd54b12dd9bfae7e768ed1c353c184b04826ea844e553762",
+    "bytes": 2213410
+   },
+   {
+    "path": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hinoki_planks/hinoki_planks_arm_2k.jpg",
+    "sha256": "1f78e84cfe03fbe4e7b4bf3acf15bb4cfe0ae268e1c2b30b1547c39392ed3506",
+    "bytes": 1852913
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingWhite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Ceiling white",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.98,
+    0.97,
+    0.945
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.1,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.92,
+   "Roughness": 1.08
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CarpetBeige",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Carpet beige",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CarpetBeige_color.jpg",
+    "normal": "Finishes/CarpetBeige_normal.jpg",
+    "orm": "Finishes/CarpetBeige_orm.jpg"
+   }
+  },
+  "look": {
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.25,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.97
+  },
+  "files": [
+   {
+    "path": "Finishes/CarpetBeige_color.jpg",
+    "sha256": "0a64717e098f62f99f64d3e50f812c37f5cb366c96bac0bd86edfebe832db959",
+    "bytes": 317621
+   },
+   {
+    "path": "Finishes/CarpetBeige_normal.jpg",
+    "sha256": "099ed16720d31d1a39b009d86bdb2dcca32327847f2ce10fc46d89e958028c22",
+    "bytes": 628808
+   },
+   {
+    "path": "Finishes/CarpetBeige_orm.jpg",
+    "sha256": "7ed8d79e3190f535768f358ea18523e1faa879ffd5985d636781e205b5e8979e",
+    "bytes": 243215
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CarpetHotel",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Carpet hotel",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CarpetHotel_color.jpg",
+    "normal": "Finishes/CarpetHotel_normal.jpg",
+    "orm": "Finishes/CarpetHotel_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.25,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.97
+  },
+  "files": [
+   {
+    "path": "Finishes/CarpetHotel_color.jpg",
+    "sha256": "c69b5ddb918db33b718aa41b35c12e2f74743ae26c561e1c7ae297164ad3e30d",
+    "bytes": 326027
+   },
+   {
+    "path": "Finishes/CarpetHotel_normal.jpg",
+    "sha256": "0dc74d7b693bdc7abb0553e9f611d04f1bff601c0ab65bc360c9761b43f28d73",
+    "bytes": 693338
+   },
+   {
+    "path": "Finishes/CarpetHotel_orm.jpg",
+    "sha256": "ea576734677bb1ec822179078da851a63d9d4465b2446607d7f3f9500bc239dc",
+    "bytes": 160897
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CarpetCorridor",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Carpet corridor",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CarpetCorridor_color.jpg",
+    "normal": "Finishes/CarpetCorridor_normal.jpg",
+    "orm": "Finishes/CarpetCorridor_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.25,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.97
+  },
+  "files": [
+   {
+    "path": "Finishes/CarpetCorridor_color.jpg",
+    "sha256": "18c2cf8573605a4c0bafe7bf3137e06d043ff662682f68ec324e1d7e0dc17f8a",
+    "bytes": 205404
+   },
+   {
+    "path": "Finishes/CarpetCorridor_normal.jpg",
+    "sha256": "160e6003cfefe0ccf86dceb485be888cc35861a3e1af2450de83481c1b220091",
+    "bytes": 557917
+   },
+   {
+    "path": "Finishes/CarpetCorridor_orm.jpg",
+    "sha256": "d891c0c41ef319b0e2793dd357b6fe69b4a77c9fea8afaa3226c96f9762f60af",
+    "bytes": 161847
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CarpetOfficeTiles",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Carpet office tiles",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CarpetOfficeTiles_color.jpg",
+    "normal": "Finishes/CarpetOfficeTiles_normal.jpg",
+    "orm": "Finishes/CarpetOfficeTiles_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.25,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.97
+  },
+  "files": [
+   {
+    "path": "Finishes/CarpetOfficeTiles_color.jpg",
+    "sha256": "30d49a8d3576cfe3dd58262b2e8a27756262f04f7aebd8f7d20ca0fccffa51c4",
+    "bytes": 210930
+   },
+   {
+    "path": "Finishes/CarpetOfficeTiles_normal.jpg",
+    "sha256": "03783bd75d5aed16c8ac6b223b303da45c75daefe314dab8dcf97894c8dc6a27",
+    "bytes": 269966
+   },
+   {
+    "path": "Finishes/CarpetOfficeTiles_orm.jpg",
+    "sha256": "b5c135e7d06a959485a26f77f026276e633f1ea400bb959783ac0667e3ef98ff",
+    "bytes": 208587
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorVinyl",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Floor vinyl",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorVinyl_color.jpg",
+    "normal": "Finishes/FloorVinyl_normal.jpg",
+    "orm": "Finishes/FloorVinyl_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.3,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorVinyl_color.jpg",
+    "sha256": "29abc2c07300d5096e1fcca051201e0ba6b1605192faaf55f9ee2a7d4b99febd",
+    "bytes": 228457
+   },
+   {
+    "path": "Finishes/FloorVinyl_normal.jpg",
+    "sha256": "a879fa5958bf2d8d9efd80b6bdc1c6bf28afb697fba2cd491af92528e755dde4",
+    "bytes": 20559
+   },
+   {
+    "path": "Finishes/FloorVinyl_orm.jpg",
+    "sha256": "0be2f3283bb07febf6a593faf4932528ff478c74b24bf1c97c23ebb41c536b2c",
+    "bytes": 197441
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorTerrazzo",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 160,
+  "max_texture": 1024,
+  "title": "Floor terrazzo",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorTerrazzo_color.jpg",
+    "normal": "Finishes/FloorTerrazzo_normal.jpg",
+    "orm": "Finishes/FloorTerrazzo_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.3,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.35
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorTerrazzo_color.jpg",
+    "sha256": "e586bb6d70f837cf12817b7607870c249e4c03ec7282eb00548ad9c595b8c7df",
+    "bytes": 381158
+   },
+   {
+    "path": "Finishes/FloorTerrazzo_normal.jpg",
+    "sha256": "1a485bf4cfc204500c95a3f38b56812327a5cb751dc5eaa293315a0ad506a02f",
+    "bytes": 33421
+   },
+   {
+    "path": "Finishes/FloorTerrazzo_orm.jpg",
+    "sha256": "b8e59f0e3fc9b4483c912fd919140ceae835aef4d2e792f25fd3b35649366be5",
+    "bytes": 164006
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorMarble",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Floor marble",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Marble001 by ambientCG (Lennart Demes) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorMarble_color.jpg",
+    "normal": "Finishes/FloorMarble_normal.jpg",
+    "orm": "Finishes/FloorMarble_orm.jpg"
+   }
+  },
+  "look": {
+   "Roughness": 1.5,
+   "Mixed": 0,
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.3,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.2
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorMarble_color.jpg",
+    "sha256": "04bf855854fa184233ccf2827abb4fc57b7245cea4729be53317f2e453072272",
+    "bytes": 517970
+   },
+   {
+    "path": "Finishes/FloorMarble_normal.jpg",
+    "sha256": "4d2f333a90092a7fc64852d47dd0d29d45267af0087e077f81e8cac4e394a781",
+    "bytes": 80982
+   },
+   {
+    "path": "Finishes/FloorMarble_orm.jpg",
+    "sha256": "f67d2190223cb8c1257a86d01696f6cc58607a2dbd1ff7fac43b4643cfeea7a0",
+    "bytes": 356356
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorTilesGrey",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 180,
+  "max_texture": 1024,
+  "title": "Floor tiles grey",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorTilesGrey_color.jpg",
+    "normal": "Finishes/FloorTilesGrey_normal.jpg",
+    "orm": "Finishes/FloorTilesGrey_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.3,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorTilesGrey_color.jpg",
+    "sha256": "f14493dd167eb5203b64a0d8a05320eef8f573e59df973aad4413bb810bb126c",
+    "bytes": 88901
+   },
+   {
+    "path": "Finishes/FloorTilesGrey_normal.jpg",
+    "sha256": "126cb8b00793ca8a5e7a3f0bb442f14a73732be62f4e4c5bf26b0e470e30c889",
+    "bytes": 24302
+   },
+   {
+    "path": "Finishes/FloorTilesGrey_orm.jpg",
+    "sha256": "8740a409c924b9b330adff4900bcb92f175a55afdefe88b770c7f01386c3b3db",
+    "bytes": 203677
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorHexagon",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Floor hexagon",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorHexagon_color.jpg",
+    "normal": "Finishes/FloorHexagon_normal.jpg",
+    "orm": "Finishes/FloorHexagon_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.3,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.4
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorHexagon_color.jpg",
+    "sha256": "82dbde176bafcc359f6eba23d4e6617d11ce4c5d27ad1722d8f3bd216bd6967a",
+    "bytes": 239890
+   },
+   {
+    "path": "Finishes/FloorHexagon_normal.jpg",
+    "sha256": "e556de447700867b3f41a3a470d7b044a02be92fb291a4cbf3e60649e4bf07c2",
+    "bytes": 237636
+   },
+   {
+    "path": "Finishes/FloorHexagon_orm.jpg",
+    "sha256": "e9aac910383554e70243e0ccee6f8ecf6f6261f744d9e3511e0cfe288021fd25",
+    "bytes": 365643
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorMosaicOld",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Floor mosaic old",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorHexagon_color.jpg",
+    "normal": "Finishes/FloorHexagon_normal.jpg",
+    "orm": "Finishes/FloorHexagon_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.3,
+    0.28,
+    0.24
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.5,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.4,
+   "Tint": [
+    0.43,
+    0.41,
+    0.37
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorHexagon_color.jpg",
+    "sha256": "82dbde176bafcc359f6eba23d4e6617d11ce4c5d27ad1722d8f3bd216bd6967a",
+    "bytes": 239890
+   },
+   {
+    "path": "Finishes/FloorHexagon_normal.jpg",
+    "sha256": "e556de447700867b3f41a3a470d7b044a02be92fb291a4cbf3e60649e4bf07c2",
+    "bytes": 237636
+   },
+   {
+    "path": "Finishes/FloorHexagon_orm.jpg",
+    "sha256": "e9aac910383554e70243e0ccee6f8ecf6f6261f744d9e3511e0cfe288021fd25",
+    "bytes": 365643
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorQuarry",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 150,
+  "max_texture": 1024,
+  "title": "Floor quarry",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorQuarry_color.jpg",
+    "normal": "Finishes/FloorQuarry_normal.jpg",
+    "orm": "Finishes/FloorQuarry_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.4,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.55
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorQuarry_color.jpg",
+    "sha256": "bf9a453632e831c82635339af075d6374838d984bb9040f3b6deb071c14dd020",
+    "bytes": 125996
+   },
+   {
+    "path": "Finishes/FloorQuarry_normal.jpg",
+    "sha256": "8abd6ba4dade94a1f67c58ff22b8886f29ee02f645a0e48107a4d7dbee591471",
+    "bytes": 145094
+   },
+   {
+    "path": "Finishes/FloorQuarry_orm.jpg",
+    "sha256": "5f61aea1cf3dffcdec06a0c8401244c0239cc92079720f233a4b7e78759c4462",
+    "bytes": 220971
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorRaised",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Floor raised",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorRaised_color.jpg",
+    "normal": "Finishes/FloorRaised_normal.jpg",
+    "orm": "Finishes/FloorRaised_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.2,
+   "DirtCm": 5.0,
+   "Dust": 0.06,
+   "PlainRoughness": 0.42
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorRaised_color.jpg",
+    "sha256": "9d3d6fe5349a41e7f4f15a033aa754dde9c505d2cac74cb5742b5a43388215f9",
+    "bytes": 213826
+   },
+   {
+    "path": "Finishes/FloorRaised_normal.jpg",
+    "sha256": "53f61b262fe34fe40e35fbeb496f094ca6e579a9ed850ea82dbc857ae57386db",
+    "bytes": 35302
+   },
+   {
+    "path": "Finishes/FloorRaised_orm.jpg",
+    "sha256": "fa446fbd834c4c8b982ede9f859356867d13919102a21f4396f24e6bbe1ef631",
+    "bytes": 51337
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorEpoxy",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Floor epoxy",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorEpoxy_color.jpg",
+    "normal": "Finishes/FloorEpoxy_normal.jpg",
+    "orm": "Finishes/FloorEpoxy_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.3,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.38
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorEpoxy_color.jpg",
+    "sha256": "03bc8057bdd29e42188bc86a7370a9ee286f9fb7b57031d860e9031ea0d51b1b",
+    "bytes": 61795
+   },
+   {
+    "path": "Finishes/FloorEpoxy_normal.jpg",
+    "sha256": "4ae73e241fb068b39eefe8689d26158ebe4a938d73e8f31910af6b14d574f237",
+    "bytes": 97357
+   },
+   {
+    "path": "Finishes/FloorEpoxy_orm.jpg",
+    "sha256": "65fec60f51b4aced935bffe8020741b5a4e3bb41b19c0ac9804a80d3c8f26220",
+    "bytes": 188602
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/TilesMetro",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Tiles metro",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/TilesMetro_color.jpg",
+    "normal": "Finishes/TilesMetro_normal.jpg",
+    "orm": "Finishes/TilesMetro_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.6,
+    0.55,
+    0.5
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.35,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.2
+  },
+  "files": [
+   {
+    "path": "Finishes/TilesMetro_color.jpg",
+    "sha256": "a0788fe3a3f145273b45770a415d1792c888553100dc2c6423f0c8985df5ca15",
+    "bytes": 90113
+   },
+   {
+    "path": "Finishes/TilesMetro_normal.jpg",
+    "sha256": "a069db5dc7756928535d0c7b1c0d5a3ca6b024b5fe593029197cd9063b3ab384",
+    "bytes": 109290
+   },
+   {
+    "path": "Finishes/TilesMetro_orm.jpg",
+    "sha256": "549e0800036115db734f55e9188e9f0741058fa47b15d55635cfcc8c0a903c5f",
+    "bytes": 150539
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/TilesHandmade",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Tiles handmade",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/TilesHandmade_color.jpg",
+    "normal": "Finishes/TilesHandmade_normal.jpg",
+    "orm": "Finishes/TilesHandmade_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.6,
+    0.55,
+    0.5
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.35,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.2
+  },
+  "files": [
+   {
+    "path": "Finishes/TilesHandmade_color.jpg",
+    "sha256": "c0bb8882ec1424d042ba7e1f93641ed876740ee1ecaee6897765e26f50c5b715",
+    "bytes": 97011
+   },
+   {
+    "path": "Finishes/TilesHandmade_normal.jpg",
+    "sha256": "3883a0d25c44e9864c5797c8db03805977857cd9dfa3e3b4c9d203862b8734af",
+    "bytes": 215880
+   },
+   {
+    "path": "Finishes/TilesHandmade_orm.jpg",
+    "sha256": "db68fca323f8961b4c5342f0a5f6e59ef75a0fb141b84010e602a019479f04b4",
+    "bytes": 170214
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/TilesBath",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 180,
+  "max_texture": 1024,
+  "title": "Tiles bath",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Marble001 by ambientCG (Lennart Demes) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/TilesBath_color.jpg",
+    "normal": "Finishes/TilesBath_normal.jpg",
+    "orm": "Finishes/TilesBath_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.6,
+    0.55,
+    0.5
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.35,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.4
+  },
+  "files": [
+   {
+    "path": "Finishes/TilesBath_color.jpg",
+    "sha256": "95b08bcef74e1350272be8d62026b35bade3e6060f634069db9f42215307a27b",
+    "bytes": 113114
+   },
+   {
+    "path": "Finishes/TilesBath_normal.jpg",
+    "sha256": "484226bc0a697664b47b3e5044878b37721128c50339e4c396d54f473e72bd6a",
+    "bytes": 33938
+   },
+   {
+    "path": "Finishes/TilesBath_orm.jpg",
+    "sha256": "dcfcdee418165281b558ae12a9a7689ff2c2305a2168f2eaeee83d6b7edb7d80",
+    "bytes": 114552
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/TilesMosaic",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 80,
+  "max_texture": 1024,
+  "title": "Tiles mosaic",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/TilesMosaic_color.jpg",
+    "normal": "Finishes/TilesMosaic_normal.jpg",
+    "orm": "Finishes/TilesMosaic_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.6,
+    0.55,
+    0.5
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.35,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.2
+  },
+  "files": [
+   {
+    "path": "Finishes/TilesMosaic_color.jpg",
+    "sha256": "6b7ce284be4e5a724daa0c6e566733bf6a88ec0009cfab6b2d77190b450095bf",
+    "bytes": 309183
+   },
+   {
+    "path": "Finishes/TilesMosaic_normal.jpg",
+    "sha256": "8c01b535239335439be8d61de2c314a8799e5242b490c3987741d88f68315141",
+    "bytes": 258541
+   },
+   {
+    "path": "Finishes/TilesMosaic_orm.jpg",
+    "sha256": "fb114b778544d481e12fff5d5ebda6ee8463f9fbdb7ddb3fb0a1b6a94b6c071d",
+    "bytes": 374005
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/StoneLobby",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Stone lobby",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/StoneLobby_color.jpg",
+    "normal": "Finishes/StoneLobby_normal.jpg",
+    "orm": "Finishes/StoneLobby_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.6,
+    0.55,
+    0.5
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.35,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.35
+  },
+  "files": [
+   {
+    "path": "Finishes/StoneLobby_color.jpg",
+    "sha256": "6781847e1cba424bd572455ebed3f1a247a70f325e4a05acf1e9dac37f313a54",
+    "bytes": 415874
+   },
+   {
+    "path": "Finishes/StoneLobby_normal.jpg",
+    "sha256": "91cd539b5835ead6519ba57218356e436cbe2140fc566b121e7b73d3fc73fc96",
+    "bytes": 240992
+   },
+   {
+    "path": "Finishes/StoneLobby_orm.jpg",
+    "sha256": "ecb77b8eb6b7c7f63dcaf526decadfc719a15e759a23325e9473d73b53040d43",
+    "bytes": 332889
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/ConcreteFair",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 360,
+  "max_texture": 2048,
+  "title": "Concrete fair",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/ConcreteFair_color.jpg",
+    "normal": "Finishes/ConcreteFair_normal.jpg",
+    "orm": "Finishes/ConcreteFair_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.42,
+    0.4,
+    0.37
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.4,
+   "EdgeCm": 0.4,
+   "Vary": 0.0,
+   "Blotches": 0.06,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.65
+  },
+  "files": [
+   {
+    "path": "Finishes/ConcreteFair_color.jpg",
+    "sha256": "a266ad4d87c5e5ed3462c77f4b6887017953cb1ee0bc05f7f28665395d5dd28b",
+    "bytes": 353414
+   },
+   {
+    "path": "Finishes/ConcreteFair_normal.jpg",
+    "sha256": "1b9b7dc5665b58cdd09d2f0f9c944cd7351a9f64bec7ff288977fd19cb2ddbb4",
+    "bytes": 317485
+   },
+   {
+    "path": "Finishes/ConcreteFair_orm.jpg",
+    "sha256": "796b8607a0c6decf8fe0230dfb7446f94a37fc3891428725e0a996b7f3092dc9",
+    "bytes": 346042
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FabricPanel",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Fabric panel",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FabricPanel_color.jpg",
+    "normal": "Finishes/FabricPanel_normal.jpg",
+    "orm": "Finishes/FabricPanel_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.12,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.95,
+   "Tint": [
+    0.92,
+    0.94,
+    0.98
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/FabricPanel_color.jpg",
+    "sha256": "42d86bb437e3a49b2ea1d10c7cd4b322295ad4f0cc369f6766dd18cc87841557",
+    "bytes": 215185
+   },
+   {
+    "path": "Finishes/FabricPanel_normal.jpg",
+    "sha256": "ab851da51b779474dc3aee21a791ca84d0e2257881cd5d272b935f2fac826bd7",
+    "bytes": 321777
+   },
+   {
+    "path": "Finishes/FabricPanel_orm.jpg",
+    "sha256": "86bd6e0c7f15f2f6d49ab74e397c8bc23473bf4d7523f7d9c3a02dcfe5c07b47",
+    "bytes": 38945
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintOffice",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Paint office",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PaintOffice_color.jpg",
+    "normal": "Finishes/PaintOffice_normal.jpg",
+    "orm": "Finishes/PaintOffice_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.88,
+    0.86,
+    0.81
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.35,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.22,
+   "DirtCm": 6.0,
+   "PlainRoughness": 0.85
+  },
+  "files": [
+   {
+    "path": "Finishes/PaintOffice_color.jpg",
+    "sha256": "01daf863830b389b84180ed98d624dc936c52364f69201217e415bbf0b76d276",
+    "bytes": 85483
+   },
+   {
+    "path": "Finishes/PaintOffice_normal.jpg",
+    "sha256": "46363c46ed6fb2e0290edfe173efa78ab004392694d1beb49d3108f20db4c68d",
+    "bytes": 516354
+   },
+   {
+    "path": "Finishes/PaintOffice_orm.jpg",
+    "sha256": "7ad8ffdabbd468d80f714a71edee2832ead2ce9b9e9263c1328d018ae0743776",
+    "bytes": 393056
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/SteelPanel",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Steel panel",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/SteelPanel_color.jpg",
+    "normal": "Finishes/SteelPanel_normal.jpg",
+    "orm": "Finishes/SteelPanel_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.5,
+    0.5,
+    0.49
+   ],
+   "WearMetallic": 1.0,
+   "WearRoughness": 0.35,
+   "WearCm": 0.3,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.03,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.32,
+   "PlainMetallic": 1.0
+  },
+  "files": [
+   {
+    "path": "Finishes/SteelPanel_color.jpg",
+    "sha256": "6938ac89ae6691ece6363ae0c2a6729008d95d0b8e9cc89dfd9d72e8f32f707c",
+    "bytes": 95203
+   },
+   {
+    "path": "Finishes/SteelPanel_normal.jpg",
+    "sha256": "7790fdefdff4d641b94ad0735bf386e8b05baf9a0dcf7988835a97d190f25c1c",
+    "bytes": 33975
+   },
+   {
+    "path": "Finishes/SteelPanel_orm.jpg",
+    "sha256": "837d7d3ab80e917c0e65ed00069020c815cb2d05c90b37c4eb0c1be8ebaf9d65",
+    "bytes": 146254
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingPanelsClean",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Ceiling panels clean",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CeilingPanelsClean_color.jpg",
+    "normal": "Finishes/CeilingPanelsClean_normal.jpg",
+    "orm": "Finishes/CeilingPanelsClean_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.3,
+   "Dirt": 0.1,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/CeilingPanelsClean_color.jpg",
+    "sha256": "1acd1a06f1f0296b4259cd0e6d10d99139b74905b069a330c5e8f66aff557d6b",
+    "bytes": 251776
+   },
+   {
+    "path": "Finishes/CeilingPanelsClean_normal.jpg",
+    "sha256": "66e5e81ae6bb3dbca89228935481856634f5ae084a751d953f2fd718288b8fd3",
+    "bytes": 400886
+   },
+   {
+    "path": "Finishes/CeilingPanelsClean_orm.jpg",
+    "sha256": "3176983202ac0063b4b16e59b43a25e3a13be6ef7cc11a1fd69f1d32be1df555",
+    "bytes": 220389
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingPanelsStained",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Ceiling panels stained",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CeilingPanelsStained_color.jpg",
+    "normal": "Finishes/CeilingPanelsStained_normal.jpg",
+    "orm": "Finishes/CeilingPanelsStained_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.3,
+   "Dirt": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/CeilingPanelsStained_color.jpg",
+    "sha256": "6879a01a4f35b81865cb8a3dfc303789575bd6e2bdab8aadf5ca95d0c47d601b",
+    "bytes": 741891
+   },
+   {
+    "path": "Finishes/CeilingPanelsStained_normal.jpg",
+    "sha256": "311cce17d78d4d1208428e5cb752df3f7182d3fe2d7132260568636a70b6fdbc",
+    "bytes": 1072843
+   },
+   {
+    "path": "Finishes/CeilingPanelsStained_orm.jpg",
+    "sha256": "1a9157a3868720d947af32788743e87f7a8e7078374a5a05b41d5da11f0f9b52",
+    "bytes": 618063
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingMetal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 60,
+  "max_texture": 1024,
+  "title": "Ceiling metal",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CeilingMetal_color.jpg",
+    "normal": "Finishes/CeilingMetal_normal.jpg",
+    "orm": "Finishes/CeilingMetal_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.3,
+   "Dirt": 0.1,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/CeilingMetal_color.jpg",
+    "sha256": "ffe3cd3b47a6d98dfbca859d924c06fe374c98e489a2faa8b63d190d2348d76f",
+    "bytes": 488225
+   },
+   {
+    "path": "Finishes/CeilingMetal_normal.jpg",
+    "sha256": "551206ab8e116c48e1b8f5f4c3fbd57f19885a5f2d7ffd863627f65d838c9d44",
+    "bytes": 375892
+   },
+   {
+    "path": "Finishes/CeilingMetal_orm.jpg",
+    "sha256": "6c3243511d9fdc5eda34ed771eb6d7a0e83e88772bf0e4c9cc2752b32a92b748",
+    "bytes": 235402
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingTinDark",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 60,
+  "max_texture": 1024,
+  "title": "Ceiling tin dark",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CeilingMetal_color.jpg",
+    "normal": "Finishes/CeilingMetal_normal.jpg",
+    "orm": "Finishes/CeilingMetal_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.3,
+   "Dirt": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "PlainRoughness": 0.45,
+   "Tint": [
+    0.13,
+    0.15,
+    0.125
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/CeilingMetal_color.jpg",
+    "sha256": "ffe3cd3b47a6d98dfbca859d924c06fe374c98e489a2faa8b63d190d2348d76f",
+    "bytes": 488225
+   },
+   {
+    "path": "Finishes/CeilingMetal_normal.jpg",
+    "sha256": "551206ab8e116c48e1b8f5f4c3fbd57f19885a5f2d7ffd863627f65d838c9d44",
+    "bytes": 375892
+   },
+   {
+    "path": "Finishes/CeilingMetal_orm.jpg",
+    "sha256": "6c3243511d9fdc5eda34ed771eb6d7a0e83e88772bf0e4c9cc2752b32a92b748",
+    "bytes": 235402
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingConcrete",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Ceiling concrete",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CeilingConcrete_color.jpg",
+    "normal": "Finishes/CeilingConcrete_normal.jpg",
+    "orm": "Finishes/CeilingConcrete_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Grain": 1.0,
+   "WearColor": [
+    0.42,
+    0.4,
+    0.37
+   ],
+   "WearCm": 1.6,
+   "Wear": 0.6,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.2,
+   "PlainRoughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Finishes/CeilingConcrete_color.jpg",
+    "sha256": "dd0ffa88c5872091d01dd22dbfcb1ae365471ee0f8aaefe06b987e3e790d84cc",
+    "bytes": 135083
+   },
+   {
+    "path": "Finishes/CeilingConcrete_normal.jpg",
+    "sha256": "ce2b0360c6004e8708b06f4494c36853541ebe34abcbff93012c1d77fc902a52",
+    "bytes": 275368
+   },
+   {
+    "path": "Finishes/CeilingConcrete_orm.jpg",
+    "sha256": "7655eb4c2ed51dfafe95efb8f2ceab0baa1f6fe87b7de9f801a22481c7a436f4",
+    "bytes": 133418
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PlasterCracked",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Plaster cracked",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PlasterCracked_color.jpg",
+    "normal": "Finishes/PlasterCracked_normal.jpg",
+    "orm": "Finishes/PlasterCracked_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.55,
+    0.52,
+    0.47
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 10.0,
+   "PlainRoughness": 0.92,
+   "Tint": [
+    0.93,
+    0.91,
+    0.87
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/PlasterCracked_color.jpg",
+    "sha256": "51fdc040ebf5c5f54e28fe91fa5cba15ca06194b5af5ef34e2ae29ba6a7d899f",
+    "bytes": 163965
+   },
+   {
+    "path": "Finishes/PlasterCracked_normal.jpg",
+    "sha256": "790a47cbe1d2fb56537502c568b2479c0d168682b941d07d92fdfc69ffdd7ddb",
+    "bytes": 543578
+   },
+   {
+    "path": "Finishes/PlasterCracked_orm.jpg",
+    "sha256": "ce40a4512b82e1f5a3a0736891e2672b4fb726e600c7ab1dd649d0730450dd36",
+    "bytes": 287380
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PlasterPeeling",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 180,
+  "max_texture": 1024,
+  "title": "Plaster peeling",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Peeling Painted Wall by Dimitrios Savva (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PlasterPeeling_color.jpg",
+    "normal": "Finishes/PlasterPeeling_normal.jpg",
+    "orm": "Finishes/PlasterPeeling_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.55,
+    0.52,
+    0.47
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.4,
+   "DirtCm": 10.0,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/PlasterPeeling_color.jpg",
+    "sha256": "9cd4ad394736a6677e55c59d394ba1b6ff9e09cb40d9d9f76f0a80b4100d5280",
+    "bytes": 135098
+   },
+   {
+    "path": "Finishes/PlasterPeeling_normal.jpg",
+    "sha256": "63a9730193ce00e4b7db2ab171484fd2f4a8ac810c0b0f354ac85aa8d73fa031",
+    "bytes": 411015
+   },
+   {
+    "path": "Finishes/PlasterPeeling_orm.jpg",
+    "sha256": "e2b5b0c8d49ee6f808260d7bbacdb06721270af99d01295b11ec176f6488d6d4",
+    "bytes": 181801
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BlockworkBare",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Blockwork bare",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BlockworkBare_color.jpg",
+    "normal": "Finishes/BlockworkBare_normal.jpg",
+    "orm": "Finishes/BlockworkBare_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.55,
+    0.52,
+    0.47
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.4,
+   "DirtCm": 10.0,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/BlockworkBare_color.jpg",
+    "sha256": "d0dcdf1c25df8119ecce0fce423040f5f7f4f7f897aee337b9db42e42feee0d7",
+    "bytes": 221502
+   },
+   {
+    "path": "Finishes/BlockworkBare_normal.jpg",
+    "sha256": "923d3dffcb6eae323c93987e3297457ab36e6454a8c92cca40a14aeeee5077f8",
+    "bytes": 563571
+   },
+   {
+    "path": "Finishes/BlockworkBare_orm.jpg",
+    "sha256": "63c9fae17343898f3da9a6179dba4f07a1e4f5ab1c6191bb818cc95b3f9d9f83",
+    "bytes": 166288
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/GypsumBroken",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 90,
+  "max_texture": 1024,
+  "title": "Gypsum broken",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/GypsumBroken_color.jpg",
+    "normal": "Finishes/GypsumBroken_normal.jpg",
+    "orm": "Finishes/GypsumBroken_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.55,
+    0.52,
+    0.47
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.2,
+   "DirtCm": 10.0,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/GypsumBroken_color.jpg",
+    "sha256": "51c95bd4b57cb4a127374d04e3c5821864dc1069c7042f0dfe9de2d80c8a562a",
+    "bytes": 170363
+   },
+   {
+    "path": "Finishes/GypsumBroken_normal.jpg",
+    "sha256": "57ea469af9f3c7f7286eada18de7f22299633562d37184da2fe2e3474d7970b8",
+    "bytes": 642265
+   },
+   {
+    "path": "Finishes/GypsumBroken_orm.jpg",
+    "sha256": "6f8b871a0dcbeb15b63741dd19796ff15351fac32b873d8fd4b5ba9fd93bf407",
+    "bytes": 124836
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/ConcreteFracture",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Concrete fracture",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/ConcreteFracture_color.jpg",
+    "normal": "Finishes/ConcreteFracture_normal.jpg",
+    "orm": "Finishes/ConcreteFracture_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.4,
+    0.38,
+    0.35
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.4,
+   "DirtCm": 10.0,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/ConcreteFracture_color.jpg",
+    "sha256": "2c1a53998e4ae6347ce10216f42db107c71bfc2ef3356e5106a31393585e1f62",
+    "bytes": 217748
+   },
+   {
+    "path": "Finishes/ConcreteFracture_normal.jpg",
+    "sha256": "55b3e824885067164a336c1351a7c941f9e1ef40a7b5c4a5f173117f328eef57",
+    "bytes": 894612
+   },
+   {
+    "path": "Finishes/ConcreteFracture_orm.jpg",
+    "sha256": "09d9cf57d0cba2acfe06bfa854d0424aa7acf441895579c777a83e5ba8a3d93e",
+    "bytes": 252566
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PlasterSooty",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 300,
+  "max_texture": 2048,
+  "title": "Plaster sooty",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PlasterSooty_color.jpg",
+    "normal": "Finishes/PlasterSooty_normal.jpg",
+    "orm": "Finishes/PlasterSooty_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.55,
+    0.52,
+    0.47
+   ],
+   "WearCm": 2.5,
+   "Wear": 0.9,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.15,
+   "Dirt": 0.3,
+   "DirtCm": 10.0,
+   "PlainRoughness": 0.92
+  },
+  "files": [
+   {
+    "path": "Finishes/PlasterSooty_color.jpg",
+    "sha256": "8b331b718112e1291e8b008d425ad516eb96f1228d3c45450b23063632471140",
+    "bytes": 371695
+   },
+   {
+    "path": "Finishes/PlasterSooty_normal.jpg",
+    "sha256": "c8a0fc68bfaf39886c94f5ece1bcea94edade33a2d2ba15eaffba0322bc21343",
+    "bytes": 340453
+   },
+   {
+    "path": "Finishes/PlasterSooty_orm.jpg",
+    "sha256": "64f440f8a3bfbaa7de2cf4124736b6d312ab9db20721a98690e74828e0fea289",
+    "bytes": 220661
+   }
+  ]
+ }
+]
