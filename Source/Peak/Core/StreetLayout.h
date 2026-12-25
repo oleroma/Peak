@@ -12,6 +12,8 @@
 #include "StreetThings.h"
 #include "Vehicles.h"
 
+#include <cstring>
+
 namespace PeakCore
 {
 inline void CityLayout::BuildStreet()
@@ -432,6 +434,10 @@ inline void CityLayout::AddStreetLamp(const Frame& foot, bool tall, bool lit)
 	Add(foot, {-14, reach - 25, high - 17}, {14, reach + 25, high - 9}, lit ? Surface::WarmLight : Surface::Steel);
 	Hide(from);
 	Outdoor.push_back({tall ? "Street/LampCobraTall" : "Street/LampCobra", foot});
+	if (lit)
+	{
+		Outdoor.push_back({tall ? "Street/LampCobraTall:Lamps" : "Street/LampCobra:Lamps", foot});
+	}
 }
 
 /** Lamps stand every 22 m on both sides of a street, those of one side between those of the other. Most still burn. */
@@ -482,7 +488,7 @@ inline void CityLayout::DressStreets()
 	EachSolid(Outdoor, from, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
 	EachLight(Outdoor, from, [this](const Vec3& at, const Placed& p)
 	{
-		if (std::strcmp(p.Model, "Street/CourtLight") == 0) // the small ones at the way only glow
+		if (std::strcmp(p.Model, "Street/CourtLight:Lamps") == 0) // the small ones at the way only glow
 		{
 			Add(Place({}, at), {-14, -14, -3}, {14, 14, 3}, Surface::WarmLight);
 		}
@@ -742,27 +748,13 @@ inline void CityLayout::LightTheLastPost()
 		Add(street, {x - 70, fronts + 30, pavement + 214}, {x + 70, fronts + 57, pavement + 219}, Surface::WarmLight);
 	}
 	Hide(shops);
-	const Frame stop = OnWall(street, {-1370, fronts + 60, pavement}, street.Y * -1.0);
-	const size_t shelter = Blocks.size();
-	Add(stop, {-155, -125, 232}, {155, 5, 242}, Surface::Steel);
-	for (const double x : {-150.0, -3.0, 144.0})
+	const Frame stop = OnWall(street, {-1370, fronts + 60, pavement}, street.Y);
+	const size_t shelter = Blocks.size(), from = Outdoor.size();
+	for (const char* part : {"Street/BusShelter", "Street/BusShelter:Windows", "Street/BusShelter:Lamps"})
 	{
-		Add(stop, {x, -4, 0}, {x + 6, 2, 232}, Surface::Steel);
+		Outdoor.push_back({part, stop});
 	}
-	Add(stop, {-147, -3, 26}, {147, 1, 31}, Surface::Steel);
-	Add(stop, {-147, -3, 206}, {147, 1, 211}, Surface::Steel);
-	Add(stop, {140, -118, 20}, {154, -4, 34}, Surface::Steel); // around the poster
-	Add(stop, {140, -118, 206}, {154, -4, 220}, Surface::Steel);
-	Add(stop, {140, -118, 0}, {154, -110, 232}, Surface::Steel);
-	Add(stop, {140, -12, 20}, {154, -4, 220}, Surface::Steel);
-	Add(stop, {-125, -48, 42}, {90, -14, 47}, Surface::Wood);
-	for (const double x : {-105.0, 65.0})
-	{
-		Add(stop, {x, -42, 0}, {x + 5, -20, 42}, Surface::Steel);
-	}
-	DressAs(shelter, PropKind::BusStop, stop);
-	Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
-	Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
-	Add(stop, {-60, -76, 226}, {60, -48, 231}, Surface::Light);
+	EachSolid(Outdoor, from, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
+	Hide(shelter);
 }
 }
