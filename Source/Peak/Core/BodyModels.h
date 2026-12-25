@@ -851,7 +851,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 	{
 		const double side = i == 0 ? -1.0 : 1.0, firm = hold.Firm(i == 0);
 		Vec3 shoulder = chest.Point(bones.Body ? Vec3{0, 18.5 * side, 141} : Vec3{0, 20 * side, 142}), elbow;
-		shoulder += chest.Z * (-hold.Shouldered * Lerp(hold.Id == WeaponId::Glock17 ? 0.0 : 3.0, 5.5, hold.Carried)); // people who are used to a gun let their shoulders hang
+		shoulder += chest.Z * (-hold.Shouldered * Lerp(hold.Id == WeaponId::Glock17 ? 0.0 : 3.0, 3.5, hold.Carried)); // people who are used to a gun let their shoulders hang
 		ShapeFrame hand;
 		if (bones.Swinging)
 		{
