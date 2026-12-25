@@ -1,7 +1,10 @@
 // The values that can be changed while the game runs, and the window that changes them.
 #include "Check.h"
 #include "Cheats.h"
+#include "CornerShot.h"
 #include "CrewSense.h"
+#include "HandLine.h"
+#include "HandSwap.h"
 #include "HitReaction.h"
 #include "Motion.h"
 #include "Physiology.h"

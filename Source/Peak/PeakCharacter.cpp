@@ -452,8 +452,8 @@ FVector APeakCharacter::MuzzleLocation() const
 FRotator APeakCharacter::ViewRotation() const
 {
 	const FRotator Control = Controller ? GetControlRotation() : GetActorRotation();
-	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + Recoil.PitchDeg(), -89.0, 89.0);
-	return FRotator(Pitch, Control.Yaw + Recoil.YawDeg(), Lean.AngleDeg);
+	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + Recoil.PitchDeg() * (1.0 - KickToHand), -89.0, 89.0);
+	return FRotator(Pitch, Control.Yaw + Recoil.YawDeg() * (1.0 - KickToHand), Lean.AngleDeg);
 }
 
 FRotator APeakCharacter::ViewTilted() const
@@ -462,7 +462,7 @@ FRotator APeakCharacter::ViewTilted() const
 	View.Roll += Motion.ViewRollDeg;
 	if (IsPlayerControlled())
 	{
-		View.Roll += Recoil.RollDeg() * PeakBody::CameraMotion.GetValueOnGameThread(); // around the line of sight, so nothing goes astray
+		View.Roll += Recoil.RollDeg() * (1.0 - KickToHand) * PeakBody::CameraMotion.GetValueOnGameThread(); // around the line of sight, so nothing goes astray
 	}
 	return View;
 }
@@ -656,9 +656,27 @@ void APeakCharacter::PushWalk()
 
 void APeakCharacter::UpdateLean(double DeltaSeconds, const Function& Condition)
 {
+	if (IsPlayerControlled())
+	{
+		// Against the edge and the posture of the last frame: both change slowly, and the lean has to be known before the body moves.
+		CornerShotInput Out;
+		Out.Held = Intent.bRound;
+		Out.Aiming = Intent.bAim;
+		Out.Able = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Weapon().Reloading() && !Vitals.Treating() && GetCharacterMovement()->IsMovingOnGround();
+		Out.Edge = Corner.Seen();
+		Out.Blind = Corner.Blind();
+		Out.SpeedCmS = GetVelocity().Size2D();
+		Out.RollDeg = Intent.LeanTargetDeg;
+		Out.LeanDeg = Lean.AngleDeg;
+		Out.MostLeanDeg = LeanPose::FullLeanDeg * Condition.LeanLimit;
+		Out.Posture = Pose.Lean.Posture;
+		Out.MuzzleForwardCm = GetWeapon(Held).MuzzleForwardCm;
+		Outreach.Update(Out, DeltaSeconds);
+		KickToHand = MoveTowards(KickToHand, Outreach.Steers() ? 1.0 : 0.0, DeltaSeconds / 0.12);
+	}
 	double Least = -LeanPose::FullLeanDeg * Condition.LeanLimit;
 	double Most = -Least;
-	const double Wanted = FMath::Clamp(Intent.LeanTargetDeg, Least, Most);
+	const double Wanted = FMath::Clamp(IsPlayerControlled() ? Outreach.LeanDeg() : Intent.LeanTargetDeg, Least, Most);
 	// The head may only go where there is room for it.
 	if (FMath::Abs(Wanted) > 0.1)
 	{
@@ -707,12 +725,28 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 	Feel.SightHeightCm = Gun.Spec().SightHeightCm;
 	Feel.SpeedCmS = GetVelocity().Size2D();
 	Feel.GunSideCm = GunSide;
+	Feel.HandSide = Swap.Side();
 	Feel.GunRoomCm = Handling.RoomCm();
 	Feel.Aiming = Intent.bAim;
+	Feel.Round = Outreach.Steers() || (Intent.bRound && !Intent.bAim && CornerTuning::Start == 0);
 	Feel.CanRest = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && GetCharacterMovement()->IsMovingOnGround();
 	Corner.Update(Feel, DeltaSeconds, Free);
 	const bool bOver = bIsCrouched && Condition.CanStand && Intent.bAim && Feel.CanRest;
 	CrouchKept = FMath::FInterpTo(CrouchKept, bOver ? CrouchToShootOver(Pose.AimPitchDeg, Lean.AngleDeg, Free) : 1.0, DeltaSeconds, 12.0);
+
+	HandInput Holds;
+	Holds.Gun = Held;
+	Holds.Handling = Condition.Handling;
+	Holds.Corner = Corner.Side();
+	Holds.Blind = Corner.Blind();
+	Holds.Round = Outreach.Steers();
+	Holds.Aiming = Intent.bAim;
+	Holds.Trigger = Intent.bTrigger;
+	Holds.LeanDegPerSec = DeltaSeconds > 0.0 ? (Lean.AngleDeg - LastLean) / DeltaSeconds : 0.0;
+	Holds.Free = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && Handling.Ready();
+	LastLean = Lean.AngleDeg;
+	Swap.Update(Holds, DeltaSeconds);
+	Felt.Update(IsArmed() && Condition.Conscious ? Corner.Blind() : 0.0, Intent.bAim, DeltaSeconds);
 
 	if (Corner.JustTouched())
 	{
@@ -837,11 +871,20 @@ void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 		FRotator Looks = Controller->GetControlRotation();
 		if (bPlayer)
 		{
-			const ShotKick::Turn Kept = Recoil.Answer(FRotator::NormalizeAxis(Looks.Yaw - LookedAt.Yaw), FRotator::NormalizeAxis(Looks.Pitch - LookedAt.Pitch));
-			Looks.Yaw += Kept.Yaw;
-			Looks.Pitch += Kept.Pitch;
+			const bool bHand = Outreach.Steers();
+			const ShotKick::Turn Kept = bHand ? Recoil.Answer(HandTurned.X, HandTurned.Y)
+				: Recoil.Answer(FRotator::NormalizeAxis(Looks.Yaw - LookedAt.Yaw), FRotator::NormalizeAxis(Looks.Pitch - LookedAt.Pitch));
+			HandTurned = FVector2D::ZeroVector;
+			Outreach.Kick(Kept.Yaw, Kept.Pitch); // does nothing while the eyes have the controller
+			Looks.Yaw += bHand ? 0.0 : Kept.Yaw;
+			Looks.Pitch += bHand ? 0.0 : Kept.Pitch;
 		}
-		const ShotKick::Turn Thrown = Recoil.Update(DeltaSeconds);
+		ShotKick::Turn Thrown = Recoil.Update(DeltaSeconds);
+		if (bPlayer && Outreach.Steers())
+		{
+			Outreach.Kick(Thrown.Yaw, Thrown.Pitch); // the picture stands still, the gun climbs in the hand
+			Thrown = ShotKick::Turn();
+		}
 		if (FMath::Abs(Thrown.Pitch) + FMath::Abs(Thrown.Yaw) > 1.0e-6 || !Looks.Equals(Controller->GetControlRotation(), 1.0e-6))
 		{
 			Looks.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Looks.Pitch) + Thrown.Pitch, -88.0, 88.0);
@@ -882,7 +925,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	// Whoever goes down lets go of the gun, unless the finger is clamped on it.
 	const bool bHolds = IsArmed() && (Condition.Conscious || (Vitals.Dying() && Reaction.Gripping()));
 	Grasp = FMath::FInterpTo(Grasp, bHolds && Handling.InHand() ? 1.0 : 0.0, DeltaSeconds, 8.0);
-	const bool bTrigger = IsArmed() && Handling.Ready() && ((Intent.bTrigger && Condition.Conscious && Across.AtShoulder()) || bClamped);
+	const bool bMine = Swap.CanFire() && !Corner.WaitsForTheEye(Intent.bAim) && (!Outreach.Steers() || Corner.Settled()); // a held trigger fires as soon as this is over
+	const bool bTrigger = IsArmed() && Handling.Ready() && ((bMine && Intent.bTrigger && Condition.Conscious && Across.AtShoulder()) || bClamped);
 	if (bTrigger && Vitals.Treating())
 	{
 		Vitals.CancelTreatment();
@@ -906,20 +950,25 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	bTriggerWas = bTrigger;
 
 	const FVector Eye = ViewPoint();
-	const FQuat Aim = EyeTurn() * GunOffset();
-	const FQuat Canted = Aim * FRotator(0.0, 0.0, IsPlayerControlled() ? Corner.CantDeg() : 0.0).Quaternion();
+	const FQuat Straight = EyeTurn() * GunOffset();
+	const FQuat Turned = IsPlayerControlled() ? HandTurn() : FQuat::Identity;
+	const FQuat Aim = Straight * Turned;
+	const FQuat Canted = Straight * FRotator(0.0, 0.0, IsPlayerControlled() ? Corner.CantDeg() : 0.0).Quaternion();
 	const FTransform Frame = BodyFrame();
 
 	// At a corner the gun goes to the edge ahead of the eye, and the hands with it.
 	const AimPath Path = AimPathAt(ShownGun, Ads);
 	const double Share = Path.Share * Handling.Level();
-	const Vec3 Carry = HipHold(ShownGun) * (1.0 - Share) + SightedHold(ShownGun) * Share;
+	Vec3 Carry = HipHold(ShownGun) * (1.0 - Share) + SightedHold(ShownGun) * Share;
+	const double Hand = Swap.Side(), HipSide = HipHold(ShownGun).y * Hand;
+	Carry.y *= Hand;
 	GunSide = Carry.y;
 	const WeaponSpec& Shown = GetWeapon(ShownGun);
 	const FVector SightLine = Eye + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z + Shown.SightHeightCm)); // the eye itself when aimed
-	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y);
+	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y) + Outreach.PastCm() * Corner.Holding();
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
-	GunLine = Eye + GunAside + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z));
+	// The hand turns about the grip, and the line of the barrel is followed back from there to beside the eye.
+	GunLine = Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry)) - Aim.GetForwardVector() * Carry.x;
 
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
 	const Vec3 Outside = IsPlayerControlled() ? Vec3{} : ShoulderedHold(ShownGun, Share); // the player holds a gun closer, for their own eyes only
@@ -930,7 +979,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	if (bWall)
 	{
 		const Vec3 Along = Peak::ToCore(Aim.GetForwardVector()), Normal = Peak::ToCore(Wall.ImpactNormal);
-		const double AtEye = HipHold(ShownGun).y * (1.0 - Path.Share), AtHip = Handling.Level() < 1.0 ? HipHold(ShownGun).y : Carry.y;
+		const double AtEye = HipSide * (1.0 - Path.Share), AtHip = Handling.Level() < 1.0 ? HipSide : Carry.y;
 		Free = CornerCarry::Narrowest(Wall.Distance, AtEye - Carry.y, AtHip - Carry.y, Peak::ToCore(Canted.GetRightVector()), Along, Normal);
 		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
 	}
@@ -972,15 +1021,15 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	else
 	{
 		bGunDropped = false;
-		FTransform InView = PeakBody::ToTransform(Held3D.Gun);
+		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), Corner.Holding()));
 		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm, 0.0, 0.0);
 		FRotator Carried(CornerWay.DipDeg, 0.0, 0.0);
 		if (IsPlayerControlled())
 		{
 			// Steps, landing and the run. At the eye this is zero, and a gun that lies on a corner does not swing.
 			const double Loose = 1.0 - Corner.Holding();
-			Offset += Peak::ToUnreal(Motion.GunShift) * Loose;
-			Carried += FRotator(Motion.GunPitchDeg, Motion.GunYawDeg, Motion.GunRollDeg) * Loose;
+			Offset += Peak::ToUnreal(Vec3{Motion.GunShift.x, Motion.GunShift.y * Hand, Motion.GunShift.z}) * Loose;
+			Carried += FRotator(Motion.GunPitchDeg, Motion.GunYawDeg * Hand, Motion.GunRollDeg * Hand) * Loose;
 		}
 		else if (Condition.Conscious)
 		{
@@ -991,7 +1040,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		}
 		// An aimed gun cants about the line of sight as the body leans, which never moves what the sights cover.
 		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Corner.Holding())).Quaternion();
-		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Carried.Quaternion() * InView.GetRotation());
+		Offset = Peak::ToUnreal(Carry) + Turned.RotateVector(Offset - Peak::ToUnreal(Carry));
+		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Turned * Carried.Quaternion() * InView.GetRotation());
 		if (Across.Share() > 0.0)
 		{
 			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
@@ -1002,7 +1052,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		if (Cramped > 0.0)
 		{
 			// Whoever falls dying does not aim any more: the gun goes where the hand goes.
-			const ShapeFrame Fist = GunInHand(Pose.Bones, ShownGun, Reaction.YawDeg(), Reaction.PitchDeg());
+			const ShapeFrame Fist = Swap.LeftHanded() ? Mirrored(GunInHand(Mirrored(Pose).Bones, ShownGun, -Reaction.YawDeg(), Reaction.PitchDeg()))
+				: GunInHand(Pose.Bones, ShownGun, Reaction.YawDeg(), Reaction.PitchDeg());
 			const FQuat FistTurn = Frame.GetRotation() * FMatrix(Peak::ToUnreal(Fist.X), Peak::ToUnreal(Fist.Y), Peak::ToUnreal(Fist.Z), FVector::ZeroVector).ToQuat();
 			const FVector FistAt = Frame.TransformPosition(Peak::ToUnreal(Fist.Origin));
 			WeaponRoot->SetWorldLocationAndRotation(FMath::Lerp(WeaponRoot->GetComponentLocation(), FistAt, Cramped), FQuat::Slerp(WeaponRoot->GetComponentQuat(), FistTurn, Cramped));
@@ -1170,27 +1221,31 @@ void APeakCharacter::DropGun(double DeltaSeconds)
 	WeaponRoot->SetWorldTransform(GunFell);
 }
 
+FVector APeakCharacter::BoreDirection() const
+{
+	const WeaponSpec& Spec = Weapon().Spec();
+	// In a burst the barrel is still up from the shot before. The bullet goes where the player sees the sights, not where they will settle.
+	const GunPose& Held3D = Handling.Pose();
+	const FRotator Astray = IsPlayerControlled() ? FRotator(Held3D.AimOffPitch, Held3D.AimOffYaw, 0.0) : FRotator::ZeroRotator;
+	const FQuat View = ViewTilted().Quaternion() * GunOffset() * HandTurn() * Astray.Quaternion();
+
+	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
+	// Leaning cants the gun while gravity stays put, so a canted shot lands low and to the side, as it does in reality.
+	const FVector Zero = ViewPoint() + GunAside + View.GetForwardVector() * Spec.ZeroRangeM * 100.0;
+	const double Rise = ZeroAngleRad(Spec.Round, 0.0, Spec.ZeroRangeM);
+	if (!Vitals.Conscious() || (IsPlayerControlled() && Handling.Raised()))
+	{
+		return WeaponRoot->GetForwardVector(); // nobody aims, or a wall is too close to: it goes where the barrel points
+	}
+	return FQuat(View.GetRightVector(), -Rise).RotateVector((Zero - MuzzleLocation()).GetSafeNormal());
+}
+
 void APeakCharacter::Fire(const Function& Condition)
 {
 	const WeaponSpec& Spec = Weapon().Spec();
 	const Cartridge& Round = Spec.Round;
 	const FVector Eye = ViewPoint();
-	// In a burst the barrel is still up from the shot before. The bullet goes where the player sees the sights, not where they will settle.
-	const GunPose& Held3D = Handling.Pose();
-	const FRotator Astray = IsPlayerControlled() ? FRotator(Held3D.AimOffPitch, Held3D.AimOffYaw, 0.0) : FRotator::ZeroRotator;
-	const FQuat View = ViewTilted().Quaternion() * GunOffset() * Astray.Quaternion();
-	FVector Muzzle = MuzzleLocation();
-
-	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
-	// Leaning cants the gun while gravity stays put, so a canted shot lands low and to the side, as it does in reality.
-	const FVector Zero = Eye + GunAside + View.GetForwardVector() * Spec.ZeroRangeM * 100.0;
-	const double Rise = ZeroAngleRad(Round, 0.0, Spec.ZeroRangeM);
-	FVector Bore = (Zero - Muzzle).GetSafeNormal();
-	Bore = FQuat(View.GetRightVector(), -Rise).RotateVector(Bore);
-	if (!Condition.Conscious || (IsPlayerControlled() && Handling.Raised()))
-	{
-		Bore = WeaponRoot->GetForwardVector(); // nobody aims, or a wall is too close to: it goes where the barrel points
-	}
+	FVector Muzzle = MuzzleLocation(), Bore = BoreDirection();
 
 	FHitResult Wall;
 	const auto Blocked = [this, &Wall](const FVector& From, const FVector& To) { return GetWorld()->LineTraceSingleByChannel(Wall, From, To, ECC_Visibility); };
@@ -1241,24 +1296,29 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Left = &Gunwork.Left;
 		Grip.Carried = Across.Share();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
-		HoldGun(Pose, Grip);
+		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
+		bool bTurned[2] = {false, false};
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
-			const bool bWorks = Side == 0 && Grasp > 0.5 && Gunwork.Grip != LeftGrip::Hold;
+			// A hand that does the other one's work shows the other one's mesh in a mirror.
+			bTurned[Side] = HandSwap::HandShare(Side, Swap.Change()) >= 0.5;
+			const bool bFront = (Side == 0) != bTurned[Side];
+			const bool bWorks = bFront && Grasp > 0.5 && Gunwork.Grip != LeftGrip::Hold;
 			const bool bMagazine = bWorks && Gunwork.Grip == LeftGrip::Magazine;
-			const HandShape Wanted = bWorks ? HandShape::Relaxed : HandShapeOf(Grip, Side == 0);
-			const int32 Drawn = bMagazine ? 100 + static_cast<int32>(ShownGun) : static_cast<int32>(Wanted);
+			const HandShape Wanted = bWorks ? HandShape::Relaxed : HandShapeOf(Grip, bFront);
+			const int32 Drawn = (bMagazine ? 100 + static_cast<int32>(ShownGun) : static_cast<int32>(Wanted)) + (bTurned[Side] ? 1000 : 0);
 			if (Drawn != Hands[Side])
 			{
+				const int32 Made = static_cast<int32>(BodyPiece::LeftHand) + (bFront ? 0 : 1);
 				const int32 Piece = static_cast<int32>(BodyPiece::LeftHand) + Side;
-				if (const FPeakShape* Shape = bMagazine ? PeakShapes::MagazineHand(ShownGun, Wears) : PeakShapes::Body(static_cast<BodyPiece>(Piece), Wears, Wanted, LookIndex))
+				if (const FPeakShape* Shape = bMagazine ? PeakShapes::MagazineHand(ShownGun, Wears) : PeakShapes::Body(static_cast<BodyPiece>(Made), Wears, Wanted, LookIndex))
 				{
 					Dress(BodyModels[Piece], *Shape, BodyFinishes);
 				}
 				Hands[Side] = Drawn;
 			}
 		}
-		const BodyPlacements Places = PlaceBody(Pose, Grip);
+		const BodyPlacements& Places = Both.Places;
 		for (int32 Index = 0; Index < BodyModels.Num(); ++Index)
 		{
 			if (!BodyModels[Index]->GetAttachParent())
@@ -1266,12 +1326,14 @@ void APeakCharacter::UpdateBodyMeshes()
 				continue; // the real person is drawn instead, see UPeakPerson::Wear
 			}
 			const BodyPlacement& Place = Places.Pieces[Index];
+			const int32 HandSide = Index - static_cast<int32>(BodyPiece::LeftHand);
+			const bool bMirrors = (HandSide == 0 || HandSide == 1) && bTurned[HandSide];
 			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
-			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, 1.0, Place.Length)));
+			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, bMirrors ? -1.0 : 1.0, Place.Length)));
 		}
 		if (Person)
 		{
-			Person->Follow(Frame, Places, Grip, Gunwork.Grip, GetWorld()->GetDeltaSeconds(), IsArmed() || Team != 0);
+			Person->Follow(Frame, Both, Gunwork.Grip, GetWorld()->GetDeltaSeconds(), IsArmed() || Team != 0);
 		}
 		return;
 	}
@@ -1512,13 +1574,21 @@ void APeakCharacter::Give(WeaponId NewWeapon)
 
 void APeakCharacter::Reload()
 {
-	if (IsActive() && IsArmed())
+	if (IsActive() && IsArmed() && !Swap.Changing()) // two hands cannot do both
 	{
 		Guns[static_cast<int32>(Held)].StartReload();
 		if (Weapon().Reloading())
 		{
 			Vitals.CancelTreatment(); // both hands are needed for one or the other
 		}
+	}
+}
+
+void APeakCharacter::SwapHands()
+{
+	if (IsActive() && IsArmed())
+	{
+		Swap.Press();
 	}
 }
 

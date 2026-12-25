@@ -4,6 +4,7 @@
 #include "Cheats.h"
 #include "CityLayout.h"
 #include "Coach.h"
+#include "CornerShot.h"
 #include "CrewSense.h"
 #include "Motion.h"
 #include "ShotKick.h"
@@ -140,9 +141,17 @@ Screens::BodyView Hurt()
 /** The tuning window with two values changed, in hand or left open beside the game. */
 void DrawTuning(Sheet& sheet, const HandsOn& hands, bool inHand)
 {
+	TuneWindow window;
+	if (inHand)
+	{
+		CornerTuning::HandSpeed.Set(0.8);
+		window.Take();
+		window.Draw(sheet, hands, 0.0);
+		Tuning::ResetAll();
+		return;
+	}
 	Pace::Jog.Set(360.0);
 	LegDrive::BrakeRun.Set(900.0);
-	TuneWindow window;
 	window.Take();
 	TuneHands keys;
 	keys.PageWidth = sheet.Width;
@@ -156,7 +165,10 @@ void DrawTuning(Sheet& sheet, const HandsOn& hands, bool inHand)
 		window.Update(keys, changed);
 	};
 	keys.Leap = 1;
-	window.Update(keys, changed); // to Movement
+	while (window.GetRows().empty() || window.GetRows()[static_cast<size_t>(window.GetIndex())].Label != "Movement")
+	{
+		window.Update(keys, changed);
+	}
 	keys.Leap = 0;
 	keys.Press = true;
 	window.Update(keys, changed);
@@ -165,10 +177,7 @@ void DrawTuning(Sheet& sheet, const HandsOn& hands, bool inHand)
 	{
 		down(1);
 	}
-	if (!inHand)
-	{
-		window.LetGo();
-	}
+	window.LetGo();
 	window.Draw(sheet, hands, 0.0);
 	Tuning::ResetAll();
 }
@@ -227,6 +236,23 @@ void TestScreensFit()
 	const Spot& mouse = sheet.Spots[0];
 	EXPECT(mouse.SlideW > 0.0 && mouse.Has(mouse.SlideX, mouse.Y + 5.0));
 	EXPECT_NEAR(mouse.Along(mouse.SlideX + 0.25 * mouse.SlideW), 0.25, 1e-9);
+}
+
+/** Every name stays left of its bar and every note is shown to its end. */
+void TestTuningFits()
+{
+	const Sheet sheet(1920.0, Rule);
+	Tunable::Each([&](const Tunable& one)
+	{
+		const double name = TuneWindow::Pad + 20.0 + sheet.WidthOf(one.Name, Screens::Smallest), value = sheet.WidthOf(one.TextOf(one.Default) + " " + one.Unit, Screens::Smallest);
+		const size_t lines = sheet.Wrap("Default " + one.TextOf(one.Default) + " " + one.Unit + ". " + one.Note, Screens::Smallest, TuneWindow::Wide - 2.0 * TuneWindow::Pad).size();
+		const bool fits = one.Slides() ? name < TuneWindow::BarFrom - 8.0 && value < TuneWindow::Wide - TuneWindow::BarFrom - TuneWindow::BarWide - TuneWindow::Pad - 8.0 : name + value < TuneWindow::Wide - 30.0;
+		if (!fits || lines > 3)
+		{
+			std::printf("  too long: %s / %s\n", one.Section, one.Name);
+			EXPECT(false);
+		}
+	});
 }
 
 void TestMenuReachesEverything()
@@ -478,6 +504,7 @@ int main(int argc, char** argv)
 	}
 	TestScreensFit();
 	TestMenuReachesEverything();
+	TestTuningFits();
 	TestPrompts();
 	TestClearView();
 	TestCoach();

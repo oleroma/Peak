@@ -1,0 +1,162 @@
+// A wall with an edge and somebody with a gun at it, as APeakCharacter moves them, for tests and for Tools/preview/corner_view.cpp.
+#pragma once
+
+#include <vector>
+
+#include "CornerShot.h"
+#include "HandSwap.h"
+#include "WeaponMotion.h"
+
+namespace PeakCore
+{
+struct Block { Vec3 Low, High; };
+
+/** The free distance to the nearest box, as the game's line trace gives it. */
+struct World
+{
+	std::vector<Block> Blocks;
+	double Plane = 1e9, SlantDeg = 0.0; // and a long wall this far off, square to the view or turned
+
+	double Behind(const Vec3& p) const { return p.x * std::cos(SlantDeg * DegToRad) + p.y * std::sin(SlantDeg * DegToRad) - Plane; }
+	double operator()(const Vec3& from, const Vec3& dir, double length) const
+	{
+		double nearest = length;
+		const double closing = Behind(from + dir) - Behind(from);
+		if (closing > 1e-9) { nearest = Clamp(-Behind(from) / closing, 0.0, length); }
+		for (const Block& b : Blocks)
+		{
+			double enter = 0.0, leave = length;
+			const double o[] = {from.x, from.y, from.z}, d[] = {dir.x, dir.y, dir.z};
+			const double lo[] = {b.Low.x, b.Low.y, b.Low.z}, hi[] = {b.High.x, b.High.y, b.High.z};
+			for (int i = 0; i < 3; ++i)
+			{
+				if (std::fabs(d[i]) < 1e-12)
+				{
+					if (o[i] < lo[i] || o[i] > hi[i]) { leave = -1.0; }
+					continue;
+				}
+				const double t0 = (lo[i] - o[i]) / d[i], t1 = (hi[i] - o[i]) / d[i];
+				enter = std::max(enter, std::min(t0, t1));
+				leave = std::min(leave, std::max(t0, t1));
+			}
+			if (enter <= leave) { nearest = std::min(nearest, enter); }
+		}
+		return nearest;
+	}
+};
+
+/** A wall 45 cm ahead whose edge is at y, open to the right (side 1) or left (-1). */
+inline World Wall(double y, int side)
+{
+	return side > 0 ? World{{{{45, -500, 0}, {65, y, 300}}}} : World{{{{45, y, 0}, {65, 500, 300}}}};
+}
+
+/** The player's gun as APeakCharacter::UpdateWeapon carries it, beside the wall of a corner. */
+struct Carrier
+{
+	World Around;
+	WeaponId Id = WeaponId::M4A1;
+	CornerPeek Peek;
+	CornerCarry Way;
+	WeaponMotion Handling;
+	double Ads = 0.0, Lean = 0.0, Side = 13.0;
+	Vec3 Velocity;
+	bool Aiming = false;
+	double Change = 0.0; // 1 with the gun in the left hand
+	Vec3 Grip, Muzzle;
+	ShapeFrame Gun;      // all of it, in the body frame
+	double Aside = 0.0;  // BodyPose::HandsAside
+	int Shots = 0;       // in this step
+	bool Plays = false;  // a player with a controller, who leans by Roll and may hold the button for round the corner
+	bool Button = false;
+	double Roll = 0.0;
+	CornerShot Shot;
+	HandSwap Hands;
+
+	void Step(double dt)
+	{
+		const WeaponSpec& spec = GetWeapon(Id);
+		PeekInput in;
+		if (Plays)
+		{
+			CornerShotInput out;
+			out.Held = Button;
+			out.Aiming = Aiming;
+			out.Edge = Peek.Seen();
+			out.Blind = Peek.Blind();
+			out.SpeedCmS = Length(Velocity);
+			out.RollDeg = Roll;
+			out.LeanDeg = Lean;
+			out.MuzzleForwardCm = spec.MuzzleForwardCm;
+			Shot.Update(out, dt);
+			Lean = MoveTowards(Lean, Clamp(Shot.LeanDeg(), -32.0, 32.0), 400.0 * dt);
+			HandInput hands;
+			hands.Gun = Id;
+			hands.Corner = Peek.Side();
+			hands.Blind = Peek.Blind();
+			hands.Round = Shot.Steers();
+			hands.Aiming = Aiming;
+			Hands.Update(hands, dt);
+			Change = Hands.Change();
+			in.Round = Shot.Steers() || (Button && !Aiming && CornerTuning::Start == 0);
+		}
+		in.LeanDeg = Lean;
+		in.MuzzleForwardCm = spec.MuzzleForwardCm;
+		in.SightHeightCm = spec.SightHeightCm;
+		in.SpeedCmS = Length(Velocity);
+		in.GunSideCm = Side;
+		const double hand = 1.0 - 2.0 * HandSwap::Crossed(Change);
+		in.HandSide = hand;
+		in.GunRoomCm = Handling.RoomCm();
+		in.Aiming = Aiming;
+		Peek.Update(in, dt, Around);
+		Ads = MoveTowards(Ads, Aiming || Peek.OnSights() ? Peek.AimLimit() : 0.0, dt / spec.AdsSeconds);
+
+		const double share = AimPathAt(Id, Ads).Share * Handling.Level();
+		Vec3 carry = HipHold(Id) * (1.0 - share) + SightedHold(Id) * share;
+		carry.y *= hand;
+		const Vec3 eye = LeanPose{Lean, {}}.Eye();
+		Side = carry.y;
+		const ShapeFrame canted = TurnedFrame({}, {0, 0, Lean + Peek.CantDeg()});
+		const Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y) + Shot.PastCm() * Peek.Holding(), 0};
+		const ShapeFrame turned = TurnedFrame({}, {Shot.PitchDeg(), Shot.YawDeg(), Shot.RollDeg()});
+		const Vec3 bore = canted.Turn(turned.X), line = eye + aside + canted.Turn(carry) - bore * carry.x;
+		const double reach = carry.x + spec.MuzzleForwardCm + 4.0, far = reach + CornerCarry::SeesCm, ahead = Around(line, bore, far);
+		const Vec3 normal{-std::cos(Around.SlantDeg * DegToRad), -std::sin(Around.SlantDeg * DegToRad), 0};
+		const bool plane = ahead < far && Around.Plane < 1e8;
+		const double hip = HipHold(Id).y * hand, atEye = hip * (1.0 - AimPathAt(Id, Ads).Share), atHip = Handling.Level() < 1.0 ? hip : carry.y;
+		const double room = plane ? CornerCarry::Narrowest(ahead, atEye - carry.y, atHip - carry.y, canted.Y, {1, 0, 0}, normal) : ahead < far ? ahead : 1e6;
+		Way.Update(Peek, reach, room, plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0, spec.MuzzleForwardCm, dt);
+		GunInput now;
+		now.Wanted = Id;
+		now.AimAlpha = Ads;
+		now.FreeCm = Way.RoomCm;
+		now.AtEdge = Way.AtEdge;
+		now.RollDeg = Lean;
+		now.Shots = Shots;
+		const ShapeFrame held = CarriedOver(Handling.Update(now, dt).Gun, Id, Change, Peek.Holding());
+		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg, 0, 0});
+		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm, 0, 0} - carry));
+		const auto held3 = [&](const Vec3& axis) { return canted.Turn(turned.Turn(dip.Turn(axis))); };
+		Gun = {Grip, held3(held.X), held3(held.Y), held3(held.Z)};
+		Aside = aside.y;
+		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
+	}
+
+	/** How deep the barrel's middle is in the wall. */
+	double Inside() const
+	{
+		double most = 0.0;
+		for (int i = 0; i <= 20; ++i)
+		{
+			const Vec3 p = Grip + (Muzzle - Grip) * (i / 20.0);
+			most = std::max(most, Around.Behind(p));
+			for (const Block& b : Around.Blocks)
+			{
+				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y}));
+			}
+		}
+		return most;
+	}
+};
+}

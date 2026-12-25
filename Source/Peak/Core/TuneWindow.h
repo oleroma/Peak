@@ -32,7 +32,7 @@ enum class TuneAsk { None, CopyChanged, CopyAll, Paste, LetGo, Close };
 class TuneWindow
 {
 public:
-	static constexpr double Wide = 640.0, TitleHigh = 44.0, RowHigh = 34.0, NoteHigh = 118.0, Edge = 24.0, Pad = 16.0;
+	static constexpr double Wide = 640.0, TitleHigh = 44.0, RowHigh = 34.0, NoteHigh = 143.0, Edge = 24.0, Pad = 16.0;
 	static constexpr double BarFrom = 318.0, BarWide = 128.0;
 	static constexpr int MostRows = 12;
 	static constexpr double RepeatAfter = 0.35, RepeatEvery = 0.05, HurryAfter = 1.6;
@@ -571,7 +571,7 @@ private:
 			note = row.Kind == RowKind::Title ? "Left and right move the window, pressing folds it. A mouse can drag it." : "";
 		}
 		const auto lines = sheet.Wrap(note, Smallest, Wide - 2.0 * Pad);
-		for (size_t n = 0; n < lines.size() && n < 2; ++n)
+		for (size_t n = 0; n < lines.size() && n < 3; ++n)
 		{
 			sheet.Write(lines[n], X + Pad, top + 13.0 + 25.0 * static_cast<double>(n), Smallest, NewsLeft > 0.0 ? Ember.Faded(strong) : Quiet.Faded(strong));
 		}
