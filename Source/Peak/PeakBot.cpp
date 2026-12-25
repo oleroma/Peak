@@ -2044,7 +2044,7 @@ const APeakCharacter* APeakBot::MateInLine(const APeakCharacter& Me, const APeak
 		{
 			continue;
 		}
-		for (const EPart Part : {EPart::Chest, EPart::Knees}) // a shot down at somebody close goes through the legs of whoever stands behind
+		for (const EPart Part : {EPart::Chest, EPart::Head, EPart::Knees}) // a shot down at somebody close goes through the legs of whoever stands behind
 		{
 			const FVector Offset = PartLocation(*Person, Part) - Eye;
 			const double Along = FVector::DotProduct(Offset, Direction);
