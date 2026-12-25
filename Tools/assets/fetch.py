@@ -23,6 +23,7 @@ LICENCES = {
     "MIT": "https://opensource.org/license/mit",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
 }
+OWN = "none granted"  # made for this game, and nobody else may use it
 REQUIRED = ("id", "kind", "title", "author", "licence", "source", "files")
 
 
@@ -34,7 +35,7 @@ def entries():
             missing = [key for key in REQUIRED if key not in entry]
             if missing:
                 raise ValueError(f"{manifest.name}: {entry.get('id', '?')} has no {', '.join(missing)}")
-            if entry["licence"] not in LICENCES:
+            if entry["licence"] not in LICENCES and entry["licence"] != OWN:
                 raise ValueError(f"{entry['id']}: licence {entry['licence']} is not one we accept")
             if entry["id"] in seen:
                 raise ValueError(f"{entry['id']} is listed twice")
@@ -89,8 +90,8 @@ def credits(found):
     lines = ["# Credits", "", "Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by hand.", "",
              "| Used as | Work | Author | Licence | Changes |", "| --- | --- | --- | --- | --- |"]
     for entry in sorted(found, key=lambda entry: entry["id"]):
-        lines.append(f"| {entry['id']} | [{entry['title']}]({entry['source']}) | {entry['author']} | "
-                     f"[{entry['licence']}]({LICENCES[entry['licence']]}) | {entry.get('changes', 'none')} |")
+        licence = entry["licence"] if entry["licence"] == OWN else f"[{entry['licence']}]({LICENCES[entry['licence']]})"
+        lines.append(f"| {entry['id']} | [{entry['title']}]({entry['source']}) | {entry['author']} | {licence} | {entry.get('changes', 'none')} |")
     # An asset put together from several works names every one of them, and where the copy that was used came from.
     parts = {}
     for entry in found:
