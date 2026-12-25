@@ -3,19 +3,15 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PostProcessComponent.h"
-#include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Core/Hour.h"
 #include "Core/Quality.h"
 
 namespace PeakSkyLook
 {
-// The tint of the sky light is multiplied with it, so there is less red in it than in what arrives: a warm grey. With the
-// same red as the rest, every ceiling in the city was salmon.
-const FLinearColor FloorColor(0.0185f, 0.0265f, 0.0252f);
-// Brighter than the buildings in it, so that they stand out as silhouettes. Concrete dust in moonlight: grey, hardly blue.
-// As bright as the teal it was before.
-const FLinearColor HazeColor(0.018f, 0.0275f, 0.0275f);
 const FLinearColor FlashColor(0.060f, 0.075f, 0.085f);
+constexpr float NightMoon = 1.32f; // lux on the lower levels, and what the haze gets on every level
+FLinearColor Colour(const PeakCore::Vec3& Light) { return FLinearColor(static_cast<float>(Light.x), static_cast<float>(Light.y), static_cast<float>(Light.z)); }
 }
 
 APeakSky::APeakSky()
@@ -26,32 +22,30 @@ APeakSky::APeakSky()
 	Moon->SetupAttachment(RootComponent);
 	Moon->SetMobility(EComponentMobility::Movable);
 	Moon->SetRelativeRotation(FRotator(-32.0, 52.0, 0.0)); // low enough to reach into the floors
-	Moon->Intensity = 1.32f;
-	Moon->LightColor = FColor(168, 208, 230); // cold against the fires, but no longer green
-	Moon->SetAtmosphereSunLight(true);
+	Moon->Intensity = PeakSkyLook::NightMoon;
+	Moon->LightColor = FColor(168, 208, 230); // cold against the fires
+	Moon->SetAtmosphereSunLight(false); // the dome is the whole sky, the engine draws none
 	Moon->DynamicShadowDistanceMovableLight = 9000.0f;
-
-	USkyAtmosphereComponent* Atmosphere = CreateDefaultSubobject<USkyAtmosphereComponent>(TEXT("Atmosphere"));
-	Atmosphere->SetupAttachment(RootComponent);
 
 	SkyLight = CreateDefaultSubobject<USkyLightComponent>(TEXT("SkyLight"));
 	SkyLight->SetupAttachment(RootComponent);
 	SkyLight->SetMobility(EComponentMobility::Movable);
 	SkyLight->Intensity = Ambient;
 	SkyLight->LightColor = FColor(255, 205, 195); // takes some of the teal back, or every surface has one colour
-	SkyLight->bRealTimeCapture = true;
+	SkyLight->bRealTimeCapture = true; // of the haze and of the dome, whose material is marked as sky. Without either it would be black
 	// Whatever faces down gets what floors throw back. Left black, as it comes, ceilings vanish and people lose their chins.
 	SkyLight->bLowerHemisphereIsBlack = true; // the engine means one colour, that of the next line
-	SkyLight->LowerHemisphereColor = PeakSkyLook::FloorColor;
+	const PeakCore::HourLook Night = PeakCore::LookOfHour(0.0);
+	SkyLight->LowerHemisphereColor = PeakSkyLook::Colour(Night.Floor);
 
 	Haze = CreateDefaultSubobject<UExponentialHeightFogComponent>(TEXT("Haze"));
 	Haze->SetupAttachment(RootComponent);
-	Haze->FogDensity = 0.022f; // thin enough to see the fires a kilometre away
-	Haze->SecondFogData.FogDensity = 0.05f; // dust that still hangs over the street
-	Haze->SecondFogData.FogHeightFalloff = 0.25f;
-	Haze->SetFogInscatteringColor(PeakSkyLook::HazeColor);
-	Haze->FogHeightFalloff = 0.05f;
-	Haze->FogMaxOpacity = 0.96f;
+	Haze->FogDensity = static_cast<float>(PeakCore::CityAir::Density);
+	Haze->FogHeightFalloff = static_cast<float>(PeakCore::CityAir::Falloff);
+	Haze->SecondFogData.FogDensity = static_cast<float>(PeakCore::CityAir::DustDensity); // dust that still hangs over the street
+	Haze->SecondFogData.FogHeightFalloff = static_cast<float>(PeakCore::CityAir::DustFalloff);
+	Haze->FogMaxOpacity = static_cast<float>(PeakCore::CityAir::Most);
+	Haze->SetFogInscatteringColor(FogColor(0.0));
 
 	// What the volumetric fog of the higher levels scatters: concrete dust, which throws light mostly onwards.
 	Haze->VolumetricFogAlbedo = FColor(205, 200, 190);
@@ -104,9 +98,9 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	// The haze in the street keeps its brightness, however little the sky gives to the rooms.
 	SkyLight->SetVolumetricScatteringIntensity(Profile.Ambient / Eye.Ambient);
 	// Beside real lamps the moon has to be stronger. The haze keeps its brightness here too.
-	Moon->SetIntensity(Eye.Moon);
-	Moon->SetVolumetricScatteringIntensity(1.32f / Eye.Moon);
-	ShowFlash();
+	MoonLux = Eye.Moon;
+	Moon->SetVolumetricScatteringIntensity(PeakSkyLook::NightMoon / Eye.Moon);
+	ShowLight();
 	Haze->SetVolumetricFog(Profile.Haze);
 	FPostProcessSettings& Look = Lens->Settings;
 	Look.BloomIntensity = Eye.Bloom;
@@ -131,12 +125,26 @@ void APeakSky::SetFlash(double Strength)
 		return; // each change rebuilds the fog, and nearly always there is none
 	}
 	ShownFlash = Strength;
-	ShowFlash();
+	ShowLight();
 }
 
-void APeakSky::ShowFlash()
+void APeakSky::SetHour(double Hour)
 {
-	const float Amount = static_cast<float>(ShownFlash);
-	Haze->SetFogInscatteringColor(PeakSkyLook::HazeColor + PeakSkyLook::FlashColor * Amount);
-	SkyLight->SetIntensity(Ambient * (1.0f + 0.25f * Amount));
+	ShownHour = Hour;
+	ShowLight();
+}
+
+FLinearColor APeakSky::FogColor(double Hour, double Flash)
+{
+	return PeakSkyLook::Colour(PeakCore::LookOfHour(Hour).Haze) + PeakSkyLook::FlashColor * static_cast<float>(Flash);
+}
+
+void APeakSky::ShowLight()
+{
+	const PeakCore::HourLook Now = PeakCore::LookOfHour(ShownHour);
+	Haze->SetFogInscatteringColor(FogColor(ShownHour, ShownFlash));
+	SkyLight->SetIntensity(Ambient * static_cast<float>(Now.SkyLight * (1.0 + 0.25 * ShownFlash)));
+	SkyLight->SetLowerHemisphereColor(PeakSkyLook::Colour(Now.Floor));
+	Moon->SetIntensity(MoonLux * static_cast<float>(Now.Moon));
+	Moon->SetVisibility(Now.Moon > 0.001); // its shadows cost as much without any light
 }
