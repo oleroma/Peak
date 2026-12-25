@@ -431,6 +431,8 @@ def bookcase(tex):
                 h, d = min(space, r.choice((19, 21, 21.5, 24, 27, 30)) + r.random()), r.uniform(13, 21)
                 c = r.choice(covers)
                 k = r.uniform(0.7, 1.25)
+                grey = sum(c) / 3
+                c = tuple(0.55 * (0.6 * q + 0.4 * grey) for q in c)  # old spines, not a toy shop
                 front = 24 - r.random() * 1.6
                 s.box((x, front - d, z), (x + w, front, z + h), "book", 0.18, tint=tuple(q * k for q in c), skip="-y-z", fit=(0, x, x + w, 2, z, z + h) if r.random() < 0.85 else None)
                 x += w + 0.08

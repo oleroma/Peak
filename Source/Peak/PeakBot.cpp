@@ -177,6 +177,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	// The legs follow the wish: a calm man sets off and stops softly, a corner or a fight needs exact steps.
 	const double Ease = PeekSide != 0.0 || bVisible || bRushing ? 9.0 : Errand == EErrand::Hide ? 7.0 : 3.5;
 	Stride += (MoveWish - Stride).GetClampedToMaxSize(Ease * DeltaSeconds);
+	GetUnstuck(*Me, DeltaSeconds);
 	const FVector Local = FRotator(0.0, GetControlRotation().Yaw, 0.0).UnrotateVector(Stride);
 	FPeakIntent Wish;
 	Wish.Move = FVector2D(Local.X, Local.Y);
@@ -384,6 +385,20 @@ bool APeakBot::MateMoves(const APeakCharacter& Me, const APeakGameMode& Mode) co
 			{
 				return true;
 			}
+		}
+	}
+	return false;
+}
+
+bool APeakBot::NeedsCover(const APeakCharacter& Me, const APeakGameMode& Mode) const
+{
+	for (const APeakBot* Mate : Partners(Me, Mode))
+	{
+		const APeakCharacter* Body = Cast<APeakCharacter>(Mate->GetPawn());
+		const bool bRuns = (Mate->Errand == EErrand::Flank || Mate->Errand == EErrand::Hide || Mate->IsPushing()) && Mate->RouteIndex < Mate->Route.Num();
+		if (bRuns || (Body && (Body->Weapon().Reloading() || Body->Body().Treating())))
+		{
+			return true;
 		}
 	}
 	return false;
@@ -631,11 +646,21 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		LookForFallen(Me, Mode);
 	}
 	AnswerLooks(Me, Mode);
+	UseHisReload(Me, Mode);
 	ConsiderFlank(Me, Mode);
+	bCoversMate = Enemy.IsValid() && !bVisible && !PeakCore::IsCalm(Mood) && NeedsCover(Me, Mode);
+	if (bCoversMate && Now >= NextCovering && Now >= EdgeUntil && !bSearched && !IsPushing() && Errand != EErrand::Hide && Errand != EErrand::Flank && !Nerves.Ducks()
+		&& Watched == Enemy && Now - LastSeenTime < PeakCore::CoverMemorySeconds && HasRoundsToSpare(Me))
+	{
+		// Rounds into the edge where he himself saw him last keep the enemy behind it for as long as the mate needs.
+		EdgeFrom = Now + FMath::FRandRange(0.1, 0.4);
+		EdgeUntil = EdgeFrom + PeakCore::EdgeFireSeconds(FMath::FRand()) + (PeekSide != 0.0 ? 0.5 : 0.0);
+		NextCovering = EdgeUntil + FMath::FRandRange(0.6, 1.6);
+	}
 	const bool bAtEdge = FiresAtEdge();
-	bSuppress = (bPosted || bAtEdge) && Enemy.IsValid() && !bVisible && !PeakCore::IsCalm(Mood) && Errand != EErrand::Hide && Errand != EErrand::Flank && !IsPushing() && !bSearched && !Me.Weapon().Reloading()
+	bSuppress = Enemy.IsValid() && !bVisible && !PeakCore::IsCalm(Mood) && Errand != EErrand::Hide && Errand != EErrand::Flank && !IsPushing() && !bSearched && !Me.Weapon().Reloading()
 		&& FMath::Abs(Known.Z - Me.EyeLocation().Z) < 250.0
-		&& (bAtEdge ? HasRoundsToSpare(Me) : PeakCore::KeepsHeadsDown(Now - LastSeenTime, Me.Weapon().Ammo(), Me.Weapon().Spec().MagazineSize, MateMoves(Me, Mode)))
+		&& (bAtEdge ? HasRoundsToSpare(Me) : PeakCore::KeepsHeadsDown(Now - LastSeenTime, Me.Weapon().Ammo(), Me.Weapon().Spec().MagazineSize, bCoversMate))
 		&& ClearLine(GetWorld(), Me.EyeLocation(), FMath::Lerp(Me.EyeLocation(), SuppressMark(), bAtEdge ? 1.0 : 0.7), &Me, Enemy.Get());
 
 	// The moment a corner is reached: upright nothing is visible yet, but a lean would already show it.
@@ -722,7 +747,7 @@ void APeakBot::Say(const APeakCharacter& Me, PeakCore::CrewCall What)
 {
 	static TWeakObjectPtr<const UWorld> Where; // a new game starts its clock again
 	static double LastShout = 0.0;
-	if (Where.Get() != GetWorld())
+	if (Where.Get() != GetWorld() || Now < LastShout)
 	{
 		Where = GetWorld();
 		LastShout = -1000.0;
@@ -733,7 +758,20 @@ void APeakBot::Say(const APeakCharacter& Me, PeakCore::CrewCall What)
 		return;
 	}
 	LastShout = Now;
-	Mode->Sound()->Shout(Me.HeadLocation(), PeakCore::LoudnessOf(What));
+	const auto Voice = [What]()
+	{
+		switch (What)
+		{
+		case PeakCore::CrewCall::Contact: return PeakCore::Bark::Contact;
+		case PeakCore::CrewCall::Lost: return PeakCore::Bark::Doubt;
+		case PeakCore::CrewCall::CoverMe: return PeakCore::Bark::Reloading;
+		case PeakCore::CrewCall::Moving: return PeakCore::Bark::Moving;
+		case PeakCore::CrewCall::ManDown: return PeakCore::Bark::ManDown;
+		case PeakCore::CrewCall::Hit: return PeakCore::Bark::Hurt;
+		default: return PeakCore::Bark::Order;
+		}
+	};
+	Mode->Sound()->Speak(Voice(), Me.HeadLocation(), PeakCore::LoudnessOf(What), Me.GetUniqueID());
 }
 
 void APeakBot::UpdateMood()
@@ -761,6 +799,17 @@ void APeakBot::UpdateMood()
 	{
 		StareUntil = 0.0;
 	}
+	const APeakCharacter* Me = Cast<APeakCharacter>(GetPawn());
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	if (Next == PeakCore::CrewMood::Hunting && Me && Mode)
+	{
+		LookedPlaces.Reset();
+		if (Mood == PeakCore::CrewMood::Fighting)
+		{
+			PlanHold(*Me, *Mode);
+			Say(*Me, PeakCore::CrewCall::Lost);
+		}
+	}
 	Mood = Next;
 	MoodSince = Now;
 	if (PeakCore::IsCalm(Next) && Enemy.IsValid())
@@ -783,6 +832,18 @@ void APeakBot::Listen(const APeakCharacter& Me, APeakCharacter& Other)
 	if (!bShot && bFreshStart)
 	{
 		return; // the first steps of a new life bring nobody
+	}
+	const bool bReloads = Other.Weapon().Reloading(), bBegins = bReloads && !Last.bReloads;
+	Last.bReloads = bReloads;
+	if (bBegins)
+	{
+		const double Gap = FVector::Dist(PeakBotDetail::FeetOf(Other), PeakBotDetail::FeetOf(Me));
+		const double Clicks = PeakCore::Loudness(Gap, PeakCore::HearingRange(PeakCore::Noise::Reload, PeakCore::FloorsBetween(PeakBotDetail::FeetOf(Other).Z, PeakBotDetail::FeetOf(Me).Z, PeakBotDetail::StoreyHeight)));
+		if (Clicks > 0.0 && !bVisible)
+		{
+			Suspect(Other, PeakCore::GuessError(Clicks));
+			ReloadFrom = PeakCore::IsCalm(Mood) || Mood == PeakCore::CrewMood::Suspicious ? -1.0 : Now + PeakCore::ReloadHeardAfter(FMath::FRand());
+		}
 	}
 	if (Now - LastSeenTime < 1.0 || (!bShot && Now < NextSteps))
 	{
@@ -870,7 +931,9 @@ void APeakBot::Forget()
 {
 	bRushing = false;
 	bAnswered = true;
-	EdgeUntil = PushUntil = 0.0;
+	EdgeUntil = PushUntil = HoldUntil = 0.0;
+	ReloadFrom = -1.0;
+	LookedPlaces.Reset();
 	Enemy.Reset();
 	bVisible = false;
 	bSearched = false;
@@ -1135,6 +1198,14 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 		{
 			break;
 		}
+		if (Enemy.IsValid())
+		{
+			LookedPlaces.Add({Route[RouteIndex], Now});
+			if (LookedPlaces.Num() > 40)
+			{
+				LookedPlaces.RemoveAt(0);
+			}
+		}
 		++RouteIndex;
 		StuckCount = 0;
 	}
@@ -1149,7 +1220,7 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 	}
 	LastWalk = Now;
 	const FVector Offset = Route[RouteIndex] - Feet;
-	if (Now - StuckSince > 1.5 || FMath::Abs(Offset.Z) > 450.0) // blocked, or fell off
+	if (Now - StuckSince > 1.2 || FMath::Abs(Offset.Z) > 450.0) // blocked, or fell off
 	{
 		++StuckCount;
 		SidestepUntil = Now + 0.5;
@@ -1171,6 +1242,96 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 	}
 	MoveWish = Way * Pace;
 	return true;
+}
+
+bool APeakBot::HasRoom(const APeakCharacter& Me, const APeakGameMode& Mode, const FVector& Way) const
+{
+	constexpr double Step = 45.0, Body = 32.0;
+	const FVector Hip = Me.GetActorLocation();
+	for (const TObjectPtr<APeakCharacter>& Person : Mode.Characters())
+	{
+		if (IsValid(Person) && Person.Get() != &Me && Person->IsActive() && FMath::Abs(Person->GetActorLocation().Z - Hip.Z) < 150.0)
+		{
+			const double Then = FVector::Dist2D(Person->GetActorLocation(), Hip + Way * Step);
+			if (Then < 2.0 * Body + 4.0 && Then < FVector::Dist2D(Person->GetActorLocation(), Hip))
+			{
+				return false;
+			}
+		}
+	}
+	// Both shoulders have to fit past the edge, not only the middle of him.
+	const FVector Across = FVector(-Way.Y, Way.X, 0.0) * (Body - 4.0);
+	const FVector Reach = Way * (Step + Body);
+	const FVector Shin = PeakBotDetail::FeetOf(Me) + FVector(0.0, 0.0, 54.0); // over what he can step on
+	for (const FVector& From : {Hip + Across, Hip - Across, Shin + Across, Shin - Across})
+	{
+		if (!ClearLine(GetWorld(), From, From + Reach, &Me))
+		{
+			return false;
+		}
+	}
+	return IsFloorAhead(Me, Way * Step);
+}
+
+void APeakBot::GetUnstuck(const APeakCharacter& Me, double DeltaSeconds)
+{
+	constexpr double Notices = 0.25, Detour = 0.35, Again = 1.2;
+	const bool bDetour = Now < DetourUntil;
+	if (bDetour)
+	{
+		Stride = DetourWay * 0.7;
+	}
+	const bool bPushes = (bDetour || MoveWish.Size() > 0.12) && Stride.Size() > 0.12 && Me.GetVelocity().Size2D() < 60.0 * Stride.Size() * Me.Body().GetFunction().MoveSpeed * (Me.InShock() ? 0.5 : 1.0);
+	BlockedFor = bPushes ? BlockedFor + DeltaSeconds : 0.0;
+	const APeakGameMode* Mode = BlockedFor > (bDetour ? 0.5 : 1.0) * Notices ? APeakGameMode::Get(this) : nullptr;
+	if (!Mode)
+	{
+		return;
+	}
+	BlockedFor = 0.0;
+	const bool bAgain = Now - DetourUntil < Again;
+	DetourTries = bAgain ? DetourTries + 1 : 0;
+	if (bAgain)
+	{
+		// The way round did not help, so whatever he wanted there, he drops it.
+		StrafeSide = 0.0;
+		DoorUntil = 0.0;
+		if (PeekSide != 0.0)
+		{
+			EndPeek(2.0);
+		}
+		if (Errand == EErrand::Hide && DetourTries >= 2)
+		{
+			// The way back is shut, so it has to be fought out here.
+			NextHide = Now + 2.5;
+			Begin(EErrand::Search);
+		}
+		else if (Route.Num() > 0 && Errand != EErrand::Hide)
+		{
+			++StuckCount;
+			ClearRoute();
+			bFreshTrail = !bSearched;
+		}
+	}
+	// Every further try begins with another direction than the last one.
+	const FVector Way = (bDetour ? DetourWay : MoveWish).GetSafeNormal2D();
+	const double First = PeakBotDetail::RandomSide();
+	const double Turns[] = {50.0 * First, -50.0 * First, 90.0 * First, -90.0 * First, 135.0 * First, -135.0 * First, 180.0};
+	for (int32 Try = 0; Try < 7; ++Try)
+	{
+		const FVector Round = FRotator(0.0, Turns[(Try + 2 * DetourTries) % 7], 0.0).RotateVector(Way);
+		if (HasRoom(Me, *Mode, Round))
+		{
+			DetourWay = Round;
+			DetourUntil = Now + Detour;
+			Stride = DetourWay * 0.7;
+			return;
+		}
+	}
+	// No room at all: stand still for a moment instead of walking on the spot.
+	DetourWay = FVector::ZeroVector;
+	DetourUntil = Now + Detour;
+	Stride = FVector::ZeroVector;
 }
 
 bool APeakBot::IsFloorAhead(const APeakCharacter& Me, const FVector& Offset) const
@@ -1452,6 +1613,7 @@ bool APeakBot::StartFlank(const APeakCharacter& Me, const APeakGameMode& Mode)
 			NextFlank = Now + 4.0; // he stays where he is of some use
 			return false;
 		}
+		Say(Me, PeakCore::CrewCall::Moving);
 		EndPeek(0.0);
 		Begin(EErrand::Flank);
 		ClearRoute();
@@ -1465,6 +1627,7 @@ bool APeakBot::StartFlank(const APeakCharacter& Me, const APeakGameMode& Mode)
 		NextFlank = Now + 20.0;
 		return true;
 	}
+	Say(Me, PeakCore::CrewCall::Moving);
 	EndPeek(0.0);
 	Begin(EErrand::Flank);
 	SetCourse(Me, Layout, Layout.NearestNode(MyPost.Flank));
@@ -1515,11 +1678,7 @@ void APeakBot::AnswerLooks(const APeakCharacter& Me, const APeakGameMode& Mode)
 	}
 	if (Answer == PeakCore::CornerAnswer::Push)
 	{
-		EndPeek(2.5);
-		Begin(EErrand::Search);
-		bFreshTrail = true;
-		PushUntil = Now + PeakCore::PushSeconds;
-		EdgeUntil = 0.0;
+		StartPush(Me);
 		return;
 	}
 	EdgeFrom = Now + PeakCore::EdgeFireDelay(FMath::FRand());
@@ -1529,6 +1688,154 @@ void APeakBot::AnswerLooks(const APeakCharacter& Me, const APeakGameMode& Mode)
 		PhaseUntil = FMath::Min(PhaseUntil, EdgeFrom); // out for it, he fires from his own corner
 		EdgeUntil += 0.5;
 	}
+}
+
+void APeakBot::StartPush(const APeakCharacter& Me)
+{
+	constexpr double Gathers = 0.35; // he calls, and then he goes
+	Say(Me, PeakCore::CrewCall::Moving);
+	EndPeek(2.5);
+	Begin(EErrand::Search);
+	bFreshTrail = true;
+	bSearched = false;
+	HoldUntil = EdgeUntil = 0.0;
+	StareUntil = Now + Gathers;
+	PushUntil = StareUntil + PeakCore::PushSeconds;
+}
+
+void APeakBot::UseHisReload(const APeakCharacter& Me, const APeakGameMode& Mode)
+{
+	if (ReloadFrom < 0.0 || Now < ReloadFrom)
+	{
+		return;
+	}
+	const bool bTooLate = Now > ReloadFrom + PeakCore::ReloadUsefulSeconds;
+	ReloadFrom = -1.0;
+	if (bTooLate || bVisible || !Enemy.IsValid() || Errand == EErrand::Hide || Errand == EErrand::Flank || IsPushing())
+	{
+		return;
+	}
+	Say(Me, PeakCore::CrewCall::HeReloads);
+	PeakCore::ReloadFacts Facts;
+	Facts.DistanceCm = FVector::Dist(KnownFeet, PeakBotDetail::FeetOf(Me));
+	Facts.Stress = Nerves.Stress();
+	Facts.SameFloor = FMath::Abs(KnownFeet.Z - PeakBotDetail::FeetOf(Me).Z) < 100.0;
+	Facts.Rounds = HasRoundsToSpare(Me);
+	Facts.Hurt = WoundUrgency > PeakBotDetail::SeriousWound;
+	Facts.SomebodyMoves = MateMoves(Me, Mode);
+	if (PeakCore::RushesReload(Facts, FMath::FRand()))
+	{
+		StartPush(Me);
+	}
+	else if (PeekSide != 0.0 && !bExposed)
+	{
+		PhaseUntil = Now;
+	}
+}
+
+TArray<APeakBot*> APeakBot::Partners(const APeakCharacter& Me, const APeakGameMode& Mode) const
+{
+	TArray<APeakBot*> Found;
+	for (const TObjectPtr<APeakCharacter>& Person : Mode.Characters())
+	{
+		if (IsValid(Person) && Person.Get() != &Me && Person->Team == Me.Team && Person->IsActive())
+		{
+			APeakBot* Mate = Cast<APeakBot>(Person->GetController());
+			if (Mate && Mate->Enemy == Enemy && !PeakCore::IsCalm(Mate->Mood))
+			{
+				Found.Add(Mate);
+			}
+		}
+	}
+	return Found;
+}
+
+void APeakBot::AskForCover(const APeakCharacter& Me, const APeakGameMode& Mode)
+{
+	const TArray<APeakBot*> Mates = Partners(Me, Mode);
+	if (Mates.Num() == 0)
+	{
+		return;
+	}
+	Say(Me, PeakCore::CrewCall::CoverMe);
+	for (APeakBot* Mate : Mates)
+	{
+		const APeakCharacter* Body = Cast<APeakCharacter>(Mate->GetPawn());
+		// He fires where he saw the enemy himself, not where somebody else did.
+		if (Body && !Mate->bVisible && !Mate->FiresAtEdge() && Mate->Errand != EErrand::Hide && Mate->Errand != EErrand::Flank && Now - Mate->LastSeenTime < 8.0 && Mate->HasRoundsToSpare(*Body))
+		{
+			Mate->EdgeFrom = Now + FMath::FRandRange(0.25, 0.6);
+			Mate->EdgeUntil = Mate->EdgeFrom + PeakCore::EdgeFireSeconds(FMath::FRand());
+			if (Mate->PeekSide != 0.0 && !Mate->bExposed)
+			{
+				Mate->PhaseUntil = FMath::Min(Mate->PhaseUntil, Mate->EdgeFrom);
+			}
+			return;
+		}
+	}
+}
+
+void APeakBot::PlanHold(const APeakCharacter& Me, const APeakGameMode& Mode)
+{
+	const TArray<APeakBot*> Mates = Partners(Me, Mode);
+	const auto Weigh = [this](const APeakBot& Mind)
+	{
+		return PeakCore::Candidate{Mind.GetPawn() ? FVector::Dist(Mind.GetPawn()->GetActorLocation(), Known) : 1.0e6, Mind.Nerves.Stress(), Mind.WoundUrgency > PeakBotDetail::SeriousWound};
+	};
+	std::vector<PeakCore::Candidate> Others;
+	for (const APeakBot* Mate : Mates)
+	{
+		Others.push_back(Weigh(*Mate));
+	}
+	PeakCore::HoldFacts Facts;
+	Facts.Alone = Others.empty();
+	Facts.First = !Facts.Alone && PeakCore::GoesFirst(Weigh(*this), Others);
+	Facts.HasLine = ClearLine(GetWorld(), Me.EyeLocation(), Known, &Me, Enemy.Get());
+	Facts.Stress = Nerves.Stress();
+	HoldUntil = Now + PeakCore::HoldSeconds(Facts, FMath::FRand());
+}
+
+int32 APeakBot::PickSearch(const APeakCharacter& Me, const APeakGameMode& Mode)
+{
+	const PeakCore::CityLayout& Layout = Mode.City()->Layout();
+	const int32 Here = Layout.NearestNode(Peak::ToCore(PeakBotDetail::FeetOf(Me)));
+	if (Here >= 0)
+	{
+		// What lies open from here needs nobody to walk there.
+		for (const int Link : Layout.Nodes[static_cast<size_t>(Here)].Links)
+		{
+			const FVector Place = Peak::ToUnreal(Layout.Nodes[static_cast<size_t>(Link)].Position);
+			if (ClearLine(GetWorld(), Me.EyeLocation(), Place + FVector(0.0, 0.0, 60.0), &Me, Enemy.Get()))
+			{
+				LookedPlaces.Add({Place, Now});
+			}
+		}
+		while (LookedPlaces.Num() > 40)
+		{
+			LookedPlaces.RemoveAt(0);
+		}
+	}
+	std::vector<PeakCore::LookedAt> Seen;
+	std::vector<PeakCore::Vec3> Taken;
+	const auto Remember = [&](const APeakBot& Mind)
+	{
+		for (const FLookedAt& Look : Mind.LookedPlaces)
+		{
+			Seen.push_back({Peak::ToCore(Look.Place), Now - Look.Time});
+		}
+	};
+	Remember(*this);
+	for (const APeakBot* Mate : Partners(Me, Mode))
+	{
+		Remember(*Mate);
+		if (Mate->Route.Num() > Mate->RouteIndex)
+		{
+			Taken.push_back(Peak::ToCore(Mate->Route[Mate->Route.Num() - 1]));
+		}
+		Taken.push_back(Peak::ToCore(PeakBotDetail::FeetOf(*CastChecked<APeakCharacter>(Mate->GetPawn()))));
+	}
+	return PeakCore::NextPlace(Layout.Nodes, Layout.NearestNode(Peak::ToCore(KnownFeet)), Now - KnownTime, Peak::ToCore(PeakBotDetail::FeetOf(Me)), Seen, Taken,
+		[]() { return static_cast<double>(FMath::FRand()); });
 }
 
 void APeakBot::DoFlank(const APeakCharacter& Me)
@@ -1550,6 +1857,16 @@ void APeakBot::DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& La
 		return;
 	}
 	const bool bSuspicious = Mood == PeakCore::CrewMood::Suspicious;
+	if (Now < HoldUntil && Mood == PeakCore::CrewMood::Hunting && !bRushing && !IsPushing() && !bSearched)
+	{
+		DoHold(Me);
+		return;
+	}
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	if (!Mode)
+	{
+		return;
+	}
 	if (bFreshTrail && Now >= NextPath && Now >= SidestepUntil)
 	{
 		if (!TakesTurn())
@@ -1557,7 +1874,27 @@ void APeakBot::DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& La
 			return;
 		}
 		bFreshTrail = bSearched = false;
-		SetCourse(Me, Layout, NodeFacing(Layout, KnownFeet));
+		// One man looks at the place itself. Whoever else hunts him looks where he can have gone from there.
+		bool bTaken = false;
+		for (const APeakBot* Mate : bSuspicious || IsPushing() ? TArray<APeakBot*>() : Partners(Me, *Mode))
+		{
+			bTaken |= Mate->Errand == EErrand::Search && Mate->Route.Num() > Mate->RouteIndex && !Mate->bSearched && FVector::DistSquared(Mate->Route[Mate->Route.Num() - 1], KnownFeet) < FMath::Square(500.0);
+		}
+		if (bTaken)
+		{
+			bSearched = true;
+			SearchedAt = Now;
+			WaitUntil = Now;
+			SetCourse(Me, Layout, PickSearch(Me, *Mode));
+		}
+		else
+		{
+			if (!bSuspicious && !bRushing && !IsPushing())
+			{
+				Say(Me, PeakCore::CrewCall::Moving);
+			}
+			SetCourse(Me, Layout, NodeFacing(Layout, KnownFeet));
+		}
 	}
 	// Slow near the last sighting: rushing round the corner would waste the chance to peek it.
 	const bool bNear = bRushing ? !IsRunning(Me) : FVector::DistSquared(PeakBotDetail::FeetOf(Me), KnownFeet) < FMath::Square(1500.0);
@@ -1582,16 +1919,7 @@ void APeakBot::DoSearch(const APeakCharacter& Me, const PeakCore::CityLayout& La
 		return;
 	}
 	WaitUntil = 0.0;
-	int32 Goal = HasArrived() ? RouteGoal : Layout.NearestNode(Peak::ToCore(PeakBotDetail::FeetOf(Me)));
-	for (int32 Hop = 0; Hop < 4 && Goal >= 0; ++Hop)
-	{
-		const std::vector<int>& Links = Layout.Nodes[static_cast<size_t>(Goal)].Links;
-		if (!Links.empty())
-		{
-			Goal = Links[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Links.size()) - 1))];
-		}
-	}
-	SetCourse(Me, Layout, Goal);
+	SetCourse(Me, Layout, PickSearch(Me, *Mode));
 }
 
 void APeakBot::DoHold(const APeakCharacter& Me)
@@ -1852,6 +2180,11 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 		{
 			PeekLean = FMath::Min(PeekLean + 3.0, PeakCore::LeanPose::FullLeanDeg); // the gun has to come round the corner too
 		}
+		// Nobody there: a second is enough to know, unless a mate counts on him.
+		if (!bSeenThisPeek && !bCoversMate && !bSuppress && InViewTime < ExposedAt && Now - ExposedAt > PeakCore::EmptyLookSeconds && !bBursting)
+		{
+			PhaseUntil = FMath::Min(PhaseUntil, Now);
+		}
 		// Back behind the corner after every burst, and never stay out with nothing to shoot.
 		if ((bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
 		{
@@ -1890,7 +2223,9 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 		EndPeek(0.2); // seen while upright: this corner no longer covers anything
 		return;
 	}
-	if (Now < PhaseUntil || bEmpty || Gun.Reloading() || bWounded)
+	// A mate who runs or reloads does not wait until this one feels like it.
+	const bool bHelps = bCoversMate && !Nerves.Ducks() && Now - HiddenSince > PeakCore::HelpsAfterSeconds && Now - LastSeenTime < 12.0;
+	if ((Now < PhaseUntil && !bHelps) || bEmpty || Gun.Reloading() || bWounded)
 	{
 		return;
 	}
@@ -1902,6 +2237,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	const double Needed = LeanNeeded(Me, PeekSide, FVector::ZeroVector);
 	PeekLean = FMath::Min((Needed > 0.0 ? Needed : PeakBotDetail::PeekDeg) + 4.0, PeakCore::LeanPose::FullLeanDeg);
 	bExposed = true;
+	ExposedAt = Now;
 	bSeenThisPeek = false;
 	PhaseUntil = Now + PeakCore::PeekStay(FMath::FRand()) * Nerves.Stay();
 }
@@ -1939,7 +2275,24 @@ bool APeakBot::CareForSelf(APeakCharacter& Me)
 	const bool bSafe = !bVisible && !bExposed && Unseen > (PeekSide != 0.0 ? 0.4 : 2.0);
 	if (!Gun.Reloading() && (Gun.Ammo() == 0 || (bSafe && Gun.Ammo() * 2 < Magazine)))
 	{
-		Me.Reload();
+		const APeakGameMode* Mode = APeakGameMode::Get(this);
+		bool bMateReloads = false; // two empty guns at once are a gift
+		if (Mode && Enemy.IsValid() && Gun.Ammo() > 0)
+		{
+			for (const APeakBot* Mate : Partners(Me, *Mode))
+			{
+				const APeakCharacter* Body = Cast<APeakCharacter>(Mate->GetPawn());
+				bMateReloads |= Body && Body->Weapon().Reloading();
+			}
+		}
+		if (!bMateReloads)
+		{
+			Me.Reload();
+			if (Mode && Enemy.IsValid() && Gun.Reloading())
+			{
+				AskForCover(Me, *Mode);
+			}
+		}
 	}
 	return false;
 }

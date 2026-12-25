@@ -49,7 +49,7 @@ Screens::MenuView View(MenuPage page, bool title, const HandsOn& hands)
 	Screens::MenuView view;
 	view.Title = title;
 	view.Hands = hands;
-	view.Device = hands.Pad == InputDevice::SonyPad ? "DualSense, gyro on" : "Keyboard and mouse";
+	view.Device = hands.Phone ? "Phone: gyro and buttons" : hands.Pad == InputDevice::SonyPad ? "DualSense, gyro on" : "Keyboard and mouse";
 	view.Heading = page == MenuPage::Aim ? "Sensitivity and gyro" : page == MenuPage::Picture ? "Picture and sound" : "";
 	view.Trial = page == MenuPage::Aim;
 	view.TrialLean = page == MenuPage::Home ? 0.35 : 0.4;
@@ -66,7 +66,7 @@ Screens::MenuView View(MenuPage page, bool title, const HandsOn& hands)
 		line.Share = IsSlider(item) ? 0.4 : -1.0;
 		view.Lines.push_back(line);
 	}
-	view.Note = page == MenuPage::Home ? "" : "Turn the controller 10\u00b0 and you turn 30\u00b0. To turn round once (360\u00b0) your hand turns 120\u00b0. At x 1.00 both turn the same.";
+	view.Note = page == MenuPage::Home ? "" : "Turn the controller 10\u00b0 and you turn 30\u00b0: a full turn takes 120\u00b0 of your hand.";
 	return view;
 }
 
@@ -142,12 +142,12 @@ std::vector<std::pair<std::string, Painter>> AllScreens(const HandsOn& hands)
 		{"pause", [=](Sheet& s) { DrawMenu(s, View(MenuPage::Home, false, hands)); }},
 		{"sensitivity", [=](Sheet& s) { DrawMenu(s, View(MenuPage::Aim, false, hands)); }},
 		{"picture", [=](Sheet& s) { DrawMenu(s, View(MenuPage::Picture, false, hands)); }},
-		{"controls", [=](Sheet& s) { DrawControls(s, hands, "DualSense, gyro on", true); }},
+		{"controls", [=](Sheet& s) { DrawControls(s, hands, hands.Phone ? "Phone: gyro and buttons" : hands.Pad == InputDevice::SonyPad ? "DualSense, gyro on" : "Keyboard and mouse", true); }},
 		{"credits", [=](Sheet& s) { DrawCredits(s, names, 0, hands); }},
 		{"playing", [=](Sheet& s)
 			{
-				DrawGoal(s, "He hasn't seen you.", 1.0);
-				DrawHint(s, "{lean right} Lean out and watch him", hands, 1.0);
+				DrawGoal(s, "Watch him from behind the corner.", 1.0);
+				DrawHint(s, "{lean right} Lean out", hands, 1.0);
 				DrawLean(s, 0.5, 1.0);
 			}},
 		{"hurt", [=](Sheet& s)
@@ -156,7 +156,7 @@ std::vector<std::pair<std::string, Painter>> AllScreens(const HandsOn& hands)
 				DrawBody(s, Hurt(), 1.0, 1.0);
 				DrawGun(s, {"M4A1", 7, 30, false, -1}, 1.0);
 				DrawHint(s, LessonText(Lesson::Leg), hands, 1.0);
-				DrawSpeech(s, "Voice, close: This floor. Check the rooms.", 850.0);
+				DrawSpeech(s, "They are on this floor.", 940.0);
 				DrawDot(s, 1.0);
 			}},
 		{"death", [=](Sheet& s) { DrawDeath(s, Death(hands)); }},
@@ -228,6 +228,31 @@ void TestPrompts()
 	for (const WayStop& stop : city.Way)
 	{
 		EXPECT(std::string(stop.Goal).size() < 60); // read in passing
+	}
+}
+
+/** While playing nothing is drawn over what the player looks at. */
+void TestClearView()
+{
+	using namespace Screens;
+	const Sheet::Ruler ruler = [](const std::string& words, double size, Face) { return 0.55 * size * static_cast<double>(words.size()); };
+	for (const HandsOn& hands : AllHands)
+	{
+		for (const double width : {1440.0, 1920.0, 2520.0})
+		{
+			Sheet sheet(width, ruler);
+			DrawGoal(sheet, "When he looks away, slip through the door on the right.", 1.0);
+			DrawHint(sheet, "Hold {ratchet} to bring your hands back without turning", hands, 1.0);
+			DrawHint(sheet, "{lean right} Lean out", hands, 1.0);
+			DrawSpeech(sheet, "They are on this floor.", 940.0);
+			DrawBody(sheet, Hurt(), 1.0, 1.0);
+			DrawLean(sheet, 1.0, 1.0);
+			for (const Mark& mark : sheet.Marks)
+			{
+				const double x = std::clamp(width * 0.5, mark.X, mark.X + mark.W) - width * 0.5, y = std::clamp(540.0, mark.Y, mark.Y + mark.H) - 540.0;
+				EXPECT(std::hypot(x, y) > 0.2 * Sheet::Height);
+			}
+		}
 	}
 }
 
@@ -411,6 +436,7 @@ int main(int argc, char** argv)
 	TestScreensFit();
 	TestMenuReachesEverything();
 	TestPrompts();
+	TestClearView();
 	TestCoach();
 	TestWatched();
 	TestCredits();

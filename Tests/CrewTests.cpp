@@ -102,6 +102,9 @@ void TestHearing()
 	EXPECT(FloorsBetween(360.0, 0.0, 360.0) == 1);
 	EXPECT(FloorsBetween(0.0, 1080.0, 360.0) == 3);
 
+	EXPECT(Hears(Noise::Reload, 600.0, 0.0));
+	EXPECT(!Hears(Noise::Reload, 1200.0, 0.0));
+	EXPECT(!Hears(Noise::Reload, 200.0, 360.0));          // not through a floor
 	EXPECT(Hears(Noise::Gunshot, 8000.0, 0.0));
 	EXPECT(Hears(Noise::Gunshot, 1000.0, 1080.0));
 	EXPECT(!Hears(Noise::Gunshot, 0.0, 10.0 * 360.0));

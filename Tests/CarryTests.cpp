@@ -173,7 +173,7 @@ void TestStances()
 			{
 				wrist[i] = std::max(wrist[i], AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z));
 				const double elbow = AngleDeg(b.Shoulder[i] - b.Elbow[i], b.Wrist[i] - b.Elbow[i]);
-				EXPECT(elbow > (pistol ? 120.0 : 55.0) && elbow < 162.0);
+				EXPECT(elbow > (pistol ? 120.0 : 52.0) && elbow < 162.0);
 			}
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{

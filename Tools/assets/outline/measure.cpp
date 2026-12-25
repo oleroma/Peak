@@ -27,15 +27,16 @@ static Mesh Load(const string& n)
 	fread(m.P.data(), 4, m.P.size(), f); fread(m.J.data(), 4, m.J.size(), f); fread(m.W.data(), 4, m.W.size(), f); fread(m.F.data(), 4, m.F.size(), f); fread(m.M.data(), 4, m.M.size(), f); fread(m.Piece.data(), 4, m.Piece.size(), f); fclose(f); return m;
 }
 struct Dump { int Team, Gun; BodyPose Pose; PersonPose Bones; BodyPlacements Places; ShapeFrame GunAt; vector<float> Skin; };
+static bool Outside = true; // a guard holds a gun as others see it, the player as they see it themselves
 static bool Load(const string& n, Dump& d)
 {
 	if (n[0] == 's') // made here with Gait.h: s,lean,crouch,aim,speed,down
 	{
 		double lean = 0, crouch = 0, aim = 0, speed = 0, down = 0, held = 1, gun = 0, carry = 0; sscanf(n.c_str(), "s,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &lean, &crouch, &aim, &speed, &down, &held, &gun, &carry);
-		Gait gait; BodyPose& pose = d.Pose; pose.Lean.AngleDeg = lean; pose.Lean.Posture.Crouch = crouch; pose.Lean.Posture.Down = down; GaitInput in; in.Hold = held; in.Aim = aim; in.Carry = carry; in.Velocity = {speed, 0, 0};
+		Gait gait; BodyPose& pose = d.Pose; pose.Lean.AngleDeg = lean; pose.Lean.Posture.Crouch = crouch; pose.Lean.Posture.Down = down; GaitInput in; in.Hold = held; in.Aim = aim; in.Carry = carry; in.Shouldered = Outside ? 1.0 : 0.0; in.Stance = GunStance(WeaponId((int)gun)); in.Velocity = {speed, 0, 0};
 		for (int i = 0; i < 250; ++i) { in.Position += in.Velocity * (1 / 120.0); gait.Update(pose, in, 1 / 120.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; }); }
-		const Vec3 o = pose.AimPoint({}); GunHold hold; hold.Firmness = held; hold.Id = WeaponId((int)gun); hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - o, pose.AimPoint({0, 1, 0}) - o, pose.AimPoint({0, 0, 1}) - o};
-		hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1 - aim) + SightedHold(hold.Id) * aim); HoldGun(pose, hold); d.Team = 1; d.Gun = (int)gun; d.Places = PlaceBody(pose, hold); d.Bones = PosePerson(d.Places, hold); d.GunAt = hold.Gun; d.Skin.clear(); return true;
+		const Vec3 o = pose.AimPoint({}); GunHold hold; hold.Firmness = held; hold.Id = WeaponId((int)gun); hold.Shouldered = in.Shouldered; hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - o, pose.AimPoint({0, 1, 0}) - o, pose.AimPoint({0, 0, 1}) - o};
+		hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim) * hold.Shouldered); HoldGun(pose, hold); d.Team = 1; d.Gun = (int)gun; d.Places = PlaceBody(pose, hold); d.Bones = PosePerson(d.Places, hold); d.GunAt = hold.Gun; d.Skin.clear(); return true;
 	}
 	FILE* f = fopen((Home + "dump/" + n + ".bin").c_str(), "rb"); if (!f) { printf("no %s\n", n.c_str()); return false; }
 	int magic, size; const auto part = [&](void* to, size_t want) { fread(&size, 4, 1, f); if (size != (int)want) { printf("%s: size %d, want %d\n", n.c_str(), size, (int)want); exit(1); } fread(to, 1, want, f); };

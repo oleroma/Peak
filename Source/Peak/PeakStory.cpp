@@ -346,8 +346,6 @@ void APeakStory::Enter(EPeakAct Next)
 
 	case EPeakAct::Waking:
 	{
-		Say(TEXT("Radio: Floor thirty, clear."), 4.0);
-		Say(TEXT("Radio: Keep going down. Nobody leaves."), 5.0);
 		Opening = GetWorld()->SpawnActor<APeakOpening>();
 		if (Opening)
 		{

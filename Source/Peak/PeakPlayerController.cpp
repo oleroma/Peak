@@ -567,7 +567,7 @@ FString APeakPlayerController::NoteOn(MenuItem Item) const
 		return GyroSource == EPeakGyroSource::None ? FString(TEXT("Aim by moving the controller. Needs a DualSense, a DualShock 4 or a phone with GyroPhone. None is connected now."))
 			: FString::Printf(TEXT("Turn or tilt the %s to look, roll it to lean. Off: hold the shoulder button and use the right stick to lean."), Hand);
 	case MenuItem::GyroYaw:
-		return FString::Printf(TEXT("Turn the %s 10\u00b0 and you turn %.0f\u00b0. To turn round once (360\u00b0) your hand turns %.0f\u00b0. At x 1.00 both turn the same."), Hand, 10.0f * GyroYawSensitivity, HandDegPerTurn(GyroYawSensitivity));
+		return FString::Printf(TEXT("Turn the %s 10\u00b0 and you turn %.0f\u00b0: a full turn takes %.0f\u00b0 of your hand."), Hand, 10.0f * GyroYawSensitivity, HandDegPerTurn(GyroYawSensitivity));
 	case MenuItem::GyroPitch:
 		return FString::Printf(TEXT("Tilt the %s 10\u00b0 and you look %.0f\u00b0 up or down."), Hand, 10.0f * GyroPitchSensitivity);
 	case MenuItem::GyroLean:

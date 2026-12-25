@@ -58,5 +58,7 @@ public:
 	double Ads = 0.0, SwayTime = 0.0;
 	int32 Shots = 0, Hits = 0, MatesHit = 0;
 	double Blocked = 0.0; // seconds of wanting to walk and standing still
+	FVector StuckPlace;
+	double StuckAtTime = 0.0;
 	double LongestBlocked = 0.0, Walked = 0.0;
 };
