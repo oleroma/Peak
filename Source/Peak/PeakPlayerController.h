@@ -207,6 +207,8 @@ private:
 	/** The start screen: the burning city from above the roofs, which leans with the hands. */
 	void UpdateTitle(double DeltaSeconds);
 	void StartPlaying();
+	bool bWantsToPlay = false; // has pressed Play while shaders were still being prepared
+	double WaitedToPlay = 0.0;
 	void StartOver(bool bAtOnce);
 	/** In the menu the hands may show what they would do in the game. */
 	bool IsTrying() const;
