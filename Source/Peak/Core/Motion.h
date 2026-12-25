@@ -247,6 +247,7 @@ public:
 		if (std::fabs(climbed) > 60.0)
 		{
 			Stairs = {}; // carried somewhere else
+			Slope = 0.0;
 		}
 		const double climb = in.Grounded && Grounded && std::fabs(climbed) <= 60.0 ? climbed / dt : 0.0;
 		AirSeconds = in.Grounded ? 0.0 : AirSeconds + dt;
@@ -272,6 +273,7 @@ public:
 private:
 	static constexpr double HardestShove = 1400.0;
 	static constexpr double GunDropOmega = 7.0;
+	static constexpr double SlopeSeconds = 0.25;
 	struct Turn { double Yaw, Pitch, Lean; }; // degrees a second
 
 	static double Wrap(double degrees) { return std::remainder(degrees, 360.0); }
@@ -346,8 +348,10 @@ private:
 		GunDrop.Update(0.0, GunDropOmega, h);
 
 		// The steps of a stair come all at once, and the knees make a slope of them.
-		Stairs.X = Clamp(Stairs.X - climb * h, -22.0, 22.0);
-		Stairs.Update(0.0, 20.0, h);
+		// The eye goes on at the climb of the last steps, so on a long stair it does not fall behind and only the unevenness is left to take up.
+		Slope += (climb - Slope) * (1.0 - std::exp(-h / SlopeSeconds));
+		Stairs.X = Clamp(Stairs.X - (climb - Slope) * h, -40.0, 40.0);
+		Stairs.Update(0.0, 15.0, h);
 
 		const double strain = Clamp(in.Strain, 0.0, 1.0);
 		Tired.Update(strain, 1.5, h);
@@ -409,6 +413,7 @@ private:
 	static double Soft(double value, double limit) { return limit * std::tanh(value / limit); }
 
 	static constexpr double JoltOmega = 26.0;
+	double Slope = 0.0; // cm a second that the ground has been rising lately
 	MassSpring CrouchMass, Amount, HeadX, HeadY, HeadZ, Roll, TorsoX, TorsoY, Jolt, Give, GunDrop, Stairs, Tired;
 	MassSpring GunYaw, GunPitch, GunRoll, GunX, GunY, GunFall, Low;
 	double LastYaw = 0.0, LastPitch = 0.0, LastLean = 0.0, LastHeight = 0.0;

@@ -341,6 +341,30 @@ static void TestCrouchAndStairs()
 	}
 }
 
+/** Down a stair at a jog, 18 cm every 27 cm. The eye goes down about as evenly as on a ramp, and stays near the body. */
+static void TestLongStair()
+{
+	for (const double rate : Rates)
+	{
+		Walked down;
+		down.Go(0.5, rate, {});
+		const double steady = 330.0 / 27.0 * 18.0 / rate;
+		double last = 0.0, fastest = 0.0, furthest = 0.0, way = 0.0;
+		for (int n = 0; n < static_cast<int>(rate * 2.0); ++n)
+		{
+			way += 330.0 / rate;
+			down.In.FeetHeight = -18.0 * std::floor(way / 27.0);
+			down.Go(1.0 / rate, rate, {});
+			const double eye = down.In.FeetHeight + down.Body.HeadShift.z;
+			fastest = n > 0 ? std::max(fastest, std::fabs(eye - last)) : 0.0;
+			furthest = std::max(furthest, std::fabs(down.Body.HeadShift.z));
+			last = eye;
+		}
+		EXPECT(fastest < 1.5 * steady + 0.5);
+		EXPECT(furthest < 30.0);
+	}
+}
+
 static void TestLeanFollows()
 {
 	for (const double rate : Rates)
@@ -426,6 +450,7 @@ int main(int argc, char** argv)
 	TestLanding();
 	TestHeadAndGun();
 	TestCrouchAndStairs();
+	TestLongStair();
 	TestLeanFollows();
 	return Report();
 }
