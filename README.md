@@ -90,6 +90,8 @@ Hold **R1** (RB, mouse 4 or V) behind an edge, without aiming, and only the gun 
 
 Let go and the view is yours again from where it stood, or press aim and your head comes round as far as you roll. It is slower than a peek, wide and hard to hold, and arms and gun can be hit. A long gun turns less far in, because its barrel meets the wall. While you reload, walk off or are hit, the gyro turns the view; if you still hold the button, the gun goes out again afterwards. Under "Corners" in the tuning window (F2) it can also start by itself.
 
+You hunch there with your head down behind your arms, the gun tilts towards you, and without a shoulder behind it a long gun kicks far harder. "Body hunches", "Gun tilts" and "Gun jumps" under "Corners" set how much.
+
 Behind something low, from about chest height up to your own, the same button goes over the top: you duck until your head is hidden and lift the gun over it. Leaning to an end of it goes round that end instead. "Shoot over low cover" under "Corners" turns it off.
 
 What enemies react to is the share of your outline that they can see, arms included, and for how long. Coming out at the same place again and again gets you shot.
@@ -144,7 +146,7 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 | Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
 
-A card that traces no rays gets Lumen in software on High and Ultra, spot lights, and shadows from the 4 or 8 nearest lamps. Every large feature can be switched off alone in the console, to see what it costs or whether it is what broke: `peak.Lumen`, `peak.Rays`, `peak.MegaLights`, `peak.Nanite`, `peak.VirtualShadows` and `peak.RealLamps`, each 0 or 1. The log says after "Peak: graphics" what really runs.
+A card that traces no rays gets Lumen in software on High and Ultra, spot lights, and shadows from the 4 or 8 nearest lamps. Every large feature can be switched off alone in the console, to see what it costs or whether it is what broke: `peak.Lumen`, `peak.Rays`, `peak.MegaLights`, `peak.Nanite`, `peak.VirtualShadows`, `peak.RealLamps` and `peak.WindowLight`, each 0 or 1. The log says after "Peak: graphics" what really runs.
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 

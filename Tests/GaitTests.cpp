@@ -238,7 +238,7 @@ void TestStops()
 				w.In.Position += w.In.Velocity * Dt;
 				w.In.StrideCm = Pace::StrideCm(speed, 0.0);
 				w.In.StridePhase = std::fmod(w.In.StridePhase + 2.0 * Pi * speed * Dt / w.In.StrideCm, 2.0 * Pi);
-				carry.Update(CarriesAcross(speed, up, carry.Share() > .5), w.Body.Phase(), speed, Dt);
+				carry.Update(CarriesAcross(up ? GunWish::Used : GunWish::Ready, speed, w.Body.Brakes(), carry.Share() > .5), w.Body.Phase(), speed, Dt);
 				w.In.Carry = carry.Share();
 				w.Body.Update(w.Pose, w.In, Dt, [](double, double, double) { return GroundPoint{}; });
 				const BodyBones& b = w.Pose.Bones;
@@ -782,6 +782,26 @@ void TestCost()
 	}
 }
 
+/** Round a corner the back bends and the hips go back under it. The head stays where the eyes are, and the feet on the floor. */
+void TestHunches()
+{
+	Walker w, upright;
+	w.In.Hold = upright.In.Hold = 1.0;
+	w.In.Hunch = 1.0;
+	w.Pose.Lean.Posture.Crouch = upright.Pose.Lean.Posture.Crouch = 18.0 / 48.0;
+	for (int i = 0; i < 120; ++i)
+	{
+		w.Step(1.0 / 60);
+		upright.Step(1.0 / 60);
+	}
+	const BodyBones& bent = w.Pose.Bones;
+	const Vec3 chest = bent.Chest.Point({0, 0, 128}), hips = bent.Pelvis.Point({0, 0, 95});
+	const double bow = std::atan2(chest.x - hips.x, chest.z - hips.z) * RadToDeg;
+	EXPECT(bow > 20.0 && bow < 55.0);
+	EXPECT(hips.z > 60.0 && hips.z < 90.0);
+	EXPECT(Length(bent.Head.Point({8, 0, 165}) - upright.Pose.Bones.Head.Point({8, 0, 165})) < 4.0);
+}
+
 /** Somebody left-handed is the same person in a mirror. While the gun changes shoulders they step round, and nothing slides or jumps. */
 void TestLeftHanded()
 {
@@ -829,14 +849,14 @@ void TestLeftHanded()
 			constexpr double Dt = 1.0 / 120;
 			hands.Update(change, Dt);
 			w.In.Side = hands.Side();
-			const Vec3 feet[] = {w.Body.FootAt(0), w.Body.FootAt(1)};
+			const Vec3 feet[] = {w.Body.BallAt(0), w.Body.BallAt(1)};
 			const bool stood[] = {w.Body.FootPlanted(0), w.Body.FootPlanted(1)};
 			w.Step(Dt);
 			const BodyBones& now = w.Pose.Bones;
 			EXPECT(w.Body.FootPlanted(0) || w.Body.FootPlanted(1)); // a step for each foot, and no hop
 			for (int side = 0; side < 2; ++side)
 			{
-				slides = std::max(slides, stood[side] && w.Body.FootPlanted(side) ? Length(w.Body.FootAt(side) - feet[side]) / Dt : 0.0);
+				slides = std::max(slides, stood[side] && w.Body.FootPlanted(side) ? Length(w.Body.BallAt(side) - feet[side]) / Dt : 0.0);
 			}
 			fastest = std::max({fastest, Length(now.Chest.Point({0, 0, 128}) - before.Chest.Point({0, 0, 128})) / Dt, Length(now.Pelvis.Point({0, 0, 95}) - before.Pelvis.Point({0, 0, 95})) / Dt});
 			before = now;
@@ -856,6 +876,7 @@ int main()
 {
 	TestSteps();
 	TestLeftHanded();
+	TestHunches();
 	TestEyes();
 	TestStops();
 	TestFrameRates();

@@ -97,7 +97,7 @@ static void SwitchesOfTheRepo()
 	text << file.rdbuf();
 	const SwitchList list = ReadSwitches(text.str());
 	EXPECT(list.Problems.empty());
-	EXPECT(list.Spots.size() == 3);
+	EXPECT(list.Spots.size() == 5);
 	EXPECT(list.Switches.size() > 20);
 	for (const TourSwitch& one : list.Switches)
 	{

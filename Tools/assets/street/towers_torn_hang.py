@@ -330,22 +330,176 @@ def TornCeiling():
     return k
 
 
+def batt(k, seed, at, wide, long, start=50.0, soft=17.0, thick=9.0, over=0.0, twist=0.0, lean=0.0, cup=1.6, paper=1, papered=(.55, .95), torn=.15, bare=0.0, peel=None):
+    """A sheet of glass wool with cut sides and brown paper on one face. It comes out from under the floor at `at`, bends over in one
+    soft curve and hangs; below, the wool came apart in layers. All in cm and degrees.
+
+    start: how steeply it leaves the floor. soft: how much of its length the bend takes. over: how far the lower end swings out again.
+    paper: 1 on the face that looks out, -1 on the other. papered: how much of the length still has its paper, at least and at most.
+    bare: so much of the paper is empty at the top, because the wool slid down. peel: (across, along, way, radius) curls the paper off."""
+    r = np.random.default_rng(seed)
+    line = np.linspace(-6, long + 90, 500)
+    fall = np.radians(90 - (90 - start) * np.exp(-np.maximum(line, 0) / soft) - over * np.clip(line / long, 0, 1.2) ** 2)
+    step = line[1] - line[0]
+    zero = np.searchsorted(line, 0)
+    cy, cz = np.cumsum(np.cos(fall)) * step, -np.cumsum(np.sin(fall)) * step
+    cy, cz = cy - cy[zero], cz - cz[zero]
+    tilt, half = math.radians(lean), wide / 2
+
+    def place(u, down, w):
+        """From across, along and through the sheet to where that is."""
+        a, turn = np.interp(down, line, fall), math.radians(twist) * np.clip(down / long, 0, 1.3) ** 1.3
+        w = w + cup * ((u / half) ** 2 - .4) * np.clip(down / 40, 0, 1) + 2.0 * rc.noise(np.stack([u * .7, down, u * 0 + seed], -1), 38, seed + 1, 2)
+        across, out = u * np.cos(turn) - w * np.sin(turn), u * np.sin(turn) + w * np.cos(turn)
+        x, y = across, np.interp(down, line, cy) + out * np.sin(a)
+        z = np.interp(down, line, cz) + out * np.cos(a)
+        px, pz = x + half * np.sign(lean or 1), z  # a sheet that lost hold on one side turns about the corner that still has it
+        return np.stack([at[0] - half * np.sign(lean or 1) + px * math.cos(tilt) + pz * math.sin(tilt), at[1] + y, at[2] - px * math.sin(tilt) + pz * math.cos(tilt)], -1)
+
+    def rag(u, size, n):
+        return .5 + .5 * np.clip(rc.noise(np.stack([u, u * 0 + n, u * 0], -1), size, seed + 20 + n, 3, .6) * 1.5, -1, 1)
+
+    def end(u):  # where the wool stops, a torn line
+        return long * (1 - torn * rag(u, 30, 0)) - 7 + 4 * u / half
+
+    knots = np.sort(np.concatenate([[-half - 2], r.uniform(-half, half, int(wide / 13)), [half + 2]]))
+    tears = long * r.uniform(*papered, len(knots))
+
+    def paper_end(u):  # torn in straight steps
+        return np.interp(u, knots, tears) + 1.1 * rc.noise(np.stack([u, u * 0, u * 0], -1), 4, seed + 60, 2)
+
+    # The sheet itself: a ring of points around it, drawn along its length.
+    h, edge = thick / 2, 1.1
+    face, side = np.linspace(-half + edge, half - edge, int(wide / 3.1)), np.linspace(h - edge, -h + edge, 8)
+    bow = np.radians([30, 60])
+    loop = [(u, h, 0) for u in face] + [(half - edge + edge * math.sin(a), h - edge + edge * math.cos(a), 1) for a in bow] + [(half, w, 1) for w in side]
+    loop += [(half - edge + edge * math.cos(a), -h + edge - edge * math.sin(a), 1) for a in bow] + [(u, -h, 2) for u in face[::-1]]
+    loop += [(-half + edge - edge * math.sin(a), -h + edge - edge * math.cos(a), 1) for a in bow] + [(-half, w, 1) for w in side[::-1]]
+    loop += [(-half + edge - edge * math.cos(a), h - edge + edge * math.sin(a), 1) for a in bow]
+    loop = np.array(loop)
+    ru, rw, kind = loop[:, 0], loop[:, 1], loop[:, 2]
+    rows, n = int(long / 3.6), len(loop)
+    stop = end(ru) + 1.6 * rc.noise(np.stack([ru, rw * 2, ru * 0], -1), 5, seed + 3, 2)
+
+    def skin(u, down, w, on_side):
+        """Soft lumps on the faces; the cut sides show the layers the sheet is made of."""
+        p = np.stack([u, down, w * 1.5], -1)
+        flat = (1 - .42 * np.exp(-np.maximum(down - bare, 0) / 8)) * (1 - .30 * np.clip(1 - (stop - down) / 14, 0, 1))
+        layer = rc.noise(np.stack([w * 5.2, down * .20, np.sign(u) * 9], -1), 6, seed + 5, 3, .7)
+        deep = np.where(on_side, 1.0, 0.0)
+        return u + deep * np.sign(u) * (.62 * layer + .5 * rc.noise(p, 15, seed + 6, 2) - .2), w * flat * (1 + .09 * rc.noise(p, 24, seed + 7, 2)) + (1 - deep) * np.sign(w) * (.50 * rc.noise(p, 9, seed + 8, 3) - .1)
+
+    down = bare + np.linspace(0, 1, rows)[:, None] * (stop - bare)
+    u, w = skin(np.broadcast_to(ru, down.shape), down, np.broadcast_to(rw, down.shape), np.broadcast_to(kind == 1, down.shape))
+    v = place(u, down, w)
+    tile = k.slots["Wool"]["tile"]
+    far = np.concatenate([[0], np.cumsum(np.hypot(np.diff(ru), np.diff(rw)))])
+    k0 = np.arange(rows * n).reshape(rows, n)
+    f, uv = [], []
+    for i in range(n):
+        j = (i + 1) % n
+        cut = kind[i] == 1 and kind[j] == 1
+        a, b = far[i], far[j] if j else far[-1] + 1.0
+        q = [k0[:-1, i], k0[:-1, j], k0[1:, j], k0[1:, i]]
+        along = 4.0 if cut else 1.0  # threads lie along the sheet, so the picture is stretched on its sides
+        spot = [np.stack([np.full(rows - 1, e), g / along], -1) / tile for e, g in ((a, down[:-1, i]), (b, down[:-1, j]), (b, down[1:, j]), (a, down[1:, i]))]
+        for c in ((0, 1, 2), (0, 2, 3)):
+            f.append(np.stack([q[m] for m in c], -1))
+            uv.append(np.stack([spot[m] for m in c], 1))
+    f, uv = np.concatenate(f), np.concatenate(uv)
+    # Both ends are closed; the upper one shows only where the wool slid down.
+    v, caps = v.reshape(-1, 3), []
+    m = len(face)
+    front, back = np.arange(m), np.arange(m + len(side) + 4, 2 * m + len(side) + 4)[::-1]
+    for row, lower in ((0, False), (rows - 1, True)):
+        lines = [v[k0[row, front]]]
+        for each in (.25, .5, .75):
+            uu, ww, dd = ru[front], rw[front] * (1 - each) + rw[back] * each, down[row, front] * (1 - each) + down[row, back] * each
+            dd = dd + (1 if lower else -.6) * (1.2 + 2.2 * rc.noise(np.stack([uu, ww * 3, uu * 0], -1), 6, seed + 9, 2))
+            lines.append(place(uu, dd, ww))
+        lines.append(v[k0[row, back]])
+        g = np.stack(lines)
+        start_at = len(v) + sum(len(c[0]) for c in caps)
+        c = start_at + np.arange(g.shape[0] * m).reshape(g.shape[0], m)
+        a, b, d, e = c[:-1, :-1].ravel(), c[:-1, 1:].ravel(), c[1:, 1:].ravel(), c[1:, :-1].ravel()
+        q = np.concatenate([np.stack([a, b, d], -1), np.stack([a, d, e], -1)])
+        flat = np.stack([np.broadcast_to(face, (g.shape[0], m)), np.broadcast_to(np.linspace(0, thick, g.shape[0])[:, None], (g.shape[0], m))], -1).reshape(-1, 2) / tile
+        # The two cut ends of the ring itself, left and right of the grid.
+        ring = []
+        for few in (np.concatenate([[m - 1], np.arange(m, m + len(side) + 4), [back[-1]]]), np.concatenate([[back[0]], np.arange(2 * m + len(side) + 4, n), [0]])):
+            few = k0[row, few]
+            ring.append(np.stack([np.full(len(few) - 2, few[0]), few[1:-1], few[2:]], -1))
+        ring = np.concatenate(ring)
+        q, ring = (q[:, ::-1], ring[:, ::-1]) if lower else (q, ring)
+        caps.append((g.reshape(-1, 3), np.concatenate([q, ring]), np.concatenate([flat[q - start_at], np.tile(np.array([[[.1, .1], [.2, .1], [.2, .2]]]), (len(ring), 1, 1))])))
+    v = np.concatenate([v] + [c[0] for c in caps])
+    f = np.concatenate([f] + [c[1] for c in caps])
+    uv = np.concatenate([uv] + [c[2] for c in caps])
+    # Which way round is outside? The front face looks along +w.
+    probe = rc.normals(v, f[:2 * (rows - 1)])
+    if (probe @ (place(np.zeros(1), np.full(1, long / 2), np.ones(1)) - place(np.zeros(1), np.full(1, long / 2), np.zeros(1)))[0]).mean() < 0:
+        f, uv = f[:, ::-1], uv[:, ::-1]
+    rc.solid(k, v, f, np.zeros(len(f), int), ["Wool"], uv)
+
+    # Layers that came apart, each torn off somewhere else. Wool does not break, it is pulled apart: no points, but thin soft lobes.
+    ends = []
+    for layer, w0 in enumerate(np.linspace(-.66, .66, 6) * h):
+        uu, share = np.meshgrid(np.linspace(-half + .4 + r.uniform(0, 3), half - .4 - r.uniform(0, 3), int(wide / 2.0)), np.linspace(0, 1, 6))
+        reach = r.uniform(0, 10) + 15 * rag(uu[0], 26, 2 + layer) + 3.4 * rag(uu[0], 7, 12 + layer) + r.uniform(-.5, .5, uu.shape[1])
+        dd = end(uu) - 11 + share * (reach + 11)
+        ww = w0 * .84 + (w0 / h * r.uniform(1.5, 6.5) + r.uniform(-2.0, 2.0)) * np.clip(share - .4, 0, 1) ** 1.5 * 2 + 1.5 * rc.noise(np.stack([uu, dd, uu * 0 + layer * 7], -1), 9, seed + 40 + layer, 2) * np.clip(share * 2 - .8, 0, 1)
+        ww = np.minimum(ww * paper, h * .70 + .4 * np.maximum(dd - paper_end(uu), 0)) * paper  # the paper holds them back
+        t.sheet(k, place(uu, dd, ww), 1.5 * (1 - share[..., None] ** 2.5) + .12, "Wool", uv=np.stack([uu, dd], -1) / tile)
+        ends.append((uu[-1], dd[-1], ww[-1]))
+    # Loose threads at the torn end and here and there on the sides.
+    for wisp in range(int(wide * 1.1)):
+        if wisp % 6:
+            which = ends[r.integers(len(ends))]
+            c = r.integers(len(which[0]))
+            at_u, at_d, at_w, way, far_out = which[0][c], which[1][c] - 1.0, which[2][c], r.normal(0, .8), r.uniform(1.5, 6)
+        else:
+            edge_side = r.choice([-1, 1])
+            at_u, at_w, way, far_out = edge_side * (half - .5), r.uniform(-.8, .8) * h, edge_side * r.uniform(.5, 1.5), r.uniform(1.2, 3.0)
+            at_d = r.uniform(bare + 6, end(np.array([at_u]))[0])
+        share = np.linspace(0, 1, 5)
+        bend = way + r.normal(0, 1.3) * share
+        middle_u, middle_d = at_u + np.cumsum(np.sin(bend)) * far_out / 5, at_d + np.cumsum(np.cos(bend)) * far_out / 5
+        broad = (.30 * (1 - share) ** .6 + .03) * r.uniform(.4, 1.6)
+        uu = np.stack([middle_u - broad, middle_u + broad], -1)
+        ww = np.broadcast_to((at_w + r.normal(0, 2.0) * share ** 1.5)[:, None], uu.shape)
+        t.sheet(k, place(uu, np.stack([middle_d] * 2, -1), ww), .08, "Wool")
+
+    # The paper, a little wider than the wool.
+    uu = np.linspace(-half - 1.8, half + 1.8, int(wide / 3.0))
+    stop = paper_end(uu)
+    dd = np.linspace(0, 1, int(long / 3.6))[:, None] * stop
+    uu = np.broadcast_to(uu, dd.shape)
+    lift = h * (1 - .42 * np.exp(-np.maximum(dd - bare, 0) / 8)) * np.where(dd < bare, np.clip(dd / max(bare, 1), 0, 1) * .6 + .2, 1)
+    ww = lift + .55 + .35 * rc.noise(np.stack([uu, dd, uu * 0], -1), 12, seed + 61, 3) + .8 * np.clip(np.abs(uu) - half, 0, 9)
+    ww = ww + 2.6 * np.clip(1 - (stop - dd) / 9, 0, 1) ** 2 * rag(uu, 12, 9)
+    if peel:
+        u0, d0, way, radius = peel
+        e = np.array([math.sin(math.radians(way)), math.cos(math.radians(way))])
+        d = np.maximum((uu - u0) * e[0] + (dd - d0) * e[1], 0)
+        angle = np.minimum(d / radius, 2.7)
+        rest = d - angle * radius
+        flat_, up_ = radius * np.sin(angle) + rest * np.cos(angle), radius * (1 - np.cos(angle)) + rest * np.sin(angle)
+        uu, dd, ww = uu + (flat_ - d) * e[0], dd + (flat_ - d) * e[1], ww + up_
+    t.sheet(k, place(uu, dd, ww * paper), .12, "Paper")
+
+
 @model
 def TornInsulation():
-    """Batts of glass wool that peeled off under the floor and hang out like tongues."""
+    """Sheets of glass wool that were fixed under the floor and hang out of the break. One lost its hold on the right, one slid out of
+    its paper."""
     k = s.Kit("TornInsulation", 32)
-    k.use("Wool", "curly_teddy_natural", tile=30, tint=(.92, .74, .40), normal_strength=1.0)
-    for n, (x0, wide, long, out, lean) in enumerate(((-62, 58, 128, 26, .10), (6, 58, 84, 10, -.18), (66, 40, 52, 34, .22))):
-        a = np.linspace(0, 1, 60)
-        cy, cz = 2 + out * np.sin(a * 2.6 + n) + 6 * a, -30 - long * a
-
-        def far(x, y, z):
-            y0 = np.interp(-z, -cz, cy)
-            return np.broadcast_to(np.maximum(np.abs(y - y0) - 4.6, np.maximum(np.abs(x - x0 - lean * (z + 30)) - wide / 2, np.maximum(z + 27, cz[-1] - z))), np.broadcast_shapes(x.shape, y.shape, z.shape))
-
-        p = rc.Piece((x0 - wide / 2 - 26, -30, -34 - long), (x0 + wide / 2 + 26, 50, -26), step=1.25, seed=40 + n)
-        p.solve(far, lambda x, y, z: z + 26 + 0 * x * y, rough=.8, spall=0, stone=0, facet=16, bumps=1.1, coarse=1.6)
-        p.put(k, 4200, "Wool", "Wool")
+    k.credit = {"title": "TornInsulation", "author": "Peak", "licence": "none granted", "source": "Tools/assets/street/towers_torn_hang.py", "changes": "Own work."}
+    p = s.BUILT / "Street" / "TornPictures"
+    k.own("Wool", {role: p / f"wool_{role}.jpg" for role in ("color", "normal", "orm")}, tile=36)
+    k.own("Paper", {role: p / f"kraft_{role}.jpg" for role in ("color", "normal", "orm")}, tile=60, normal_strength=.45)
+    batt(k, 41, (-61, -5, -17), 60, 134, twist=9, over=7, paper=-1, papered=(.66, .94))
+    batt(k, 52, (8, -4, -17), 58, 92, start=42, soft=20, lean=11, twist=-14, over=12, paper=1, papered=(.84, .97), peel=(6, 42, 36, 7.5))
+    batt(k, 63, (67, -5, -17), 40, 70, start=56, twist=6, paper=1, papered=(.92, 1.1), bare=17, torn=.18)
     return k
 
 

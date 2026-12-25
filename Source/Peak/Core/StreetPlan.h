@@ -75,7 +75,7 @@ struct StreetPlan
 		double Lamps = 550.0;  // the first lamp on the left. Those on the right stand between those on the left
 
 		Vec3 Along() const { return Normalized({To.x - From.x, To.y - From.y, 0}, {1, 0, 0}); }
-		double Length() const { return std::hypot(To.x - From.x, To.y - From.y); }
+		double Length() const { return Exact::Hypot(To.x - From.x, To.y - From.y); }
 		/** From its middle to the kerb. */
 		double Road() const { return Half - Walk; }
 		/** The middles of its lanes, seen from its own middle, from left to right. The first and the last are for parking. */
@@ -237,7 +237,7 @@ struct StreetPlan
 		street(besideSouth + along * ((junction.x - besideSouth.x) / along.x), besideSouth + along * ((Rim - besideSouth.x) / along.x), 1560, 330, 1.0);
 		street({Rim, Cross, 0}, {-Rim, Cross, 0}, 1600, 330, 1.0);
 		street(crossing, {crossing.x, Rim, 0}, 2250, 250, 1.0);                                         // the avenue
-		street(slant, slant + Vec3{-std::sin(Slant), std::cos(Slant), 0} * ((Rim - Cross) / std::cos(Slant)), 1800, 360, 1.0);
+		street(slant, slant + Vec3{-Exact::Sin(Slant), Exact::Cos(Slant), 0} * ((Rim - Cross) / Exact::Cos(Slant)), 1800, 360, 1.0);
 		// The rest of the grid.
 		street({-7800, Rim, 0}, {-7800, -Rim, 0}, 2400, 450, 1.0);
 		street({6500, -Rim, 0}, {6500, Rim, 0}, 2400, 450, 1.0);
@@ -646,7 +646,7 @@ private:
 			{
 				continue;
 			}
-			const double sharp = std::acos(Clamp(-Dot(in, out), -1.0, 1.0)), back = Nose * 0.5 / std::sin(sharp * 0.5);
+			const double sharp = Exact::Acos(Clamp(-Dot(in, out), -1.0, 1.0)), back = Nose * 0.5 / Exact::Sin(sharp * 0.5);
 			if (back < block.LengthOf(i) * 0.6 && back < block.LengthOf(before) * 0.6)
 			{
 				block = Without(block, block.At(i) + out * back, Normalized(in - out), block.StreetOf(i));

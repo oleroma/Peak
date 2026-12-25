@@ -714,15 +714,24 @@ def hose_cabinet(tex):
 # ---------------------------------------------------------------- light
 
 
-def _panel_light(s):
+DEAD = Look("#aeb0ac", 0.42, vary=0.02, dirt=0.15)  # the cover of a lamp without power
+
+
+def _panel_light(s, lit=True):
     slab(s, (-29.8, -29.8, 29.8, 29.8), 0.15, 0, -1.15, "white", axis="z", soft=0.12, n=1, hole=(-28.4, -28.4, 28.4, 28.4))
-    s.box((-28.5, -28.5, -0.85), (28.5, 28.5, -0.5), "x", 0, node="Glow", skip="+z")
+    s.box((-28.5, -28.5, -0.85), (28.5, 28.5, -0.5), "x" if lit else "dead", 0, node="Glow" if lit else "", skip="+z")
 
 
 def light_panel(tex):
     s = Shape(151)
     _panel_light(s)
     return s, {"white": coat("#d6d6d2", 0.4), "x": BLACK}, (256, 256)
+
+
+def light_panel_off(tex):
+    s = Shape(157)
+    _panel_light(s, False)
+    return s, {"white": coat("#d6d6d2", 0.4), "dead": DEAD}, (256, 256)
 
 
 def light_panel_hanging(tex):
@@ -751,13 +760,13 @@ def light_panel_hanging(tex):
     return s, looks, (512, 512)
 
 
-def _batten(s):
+def _batten(s, lit=True):
     s.profile([(-3.0, 0), (3.0, 0), (3.0, -3.2), (2.2, -4.4), (-2.2, -4.4), (-3.0, -3.2)], -75, 75, "white", "x", 0.12)
     for k in (-1, 1):
         x0, x1 = sorted((k * 75, k * 72.4))
         s.profile([(y, z) for y, z in rounded((-1.75, -8.7, 1.75, -4.3), 1.2, 3)], x0, x1, "socket", "x", 0.1)
         s.lathe((k * 72.4, 0, -7.0), [(1.32, 0), (1.32, -k * 1.7), (1.2, -k * 1.8)], "steel", 14, "x")
-    s.lathe((0, 0, -7.0), [(1.28, -70.8), (1.28, 70.8)], "x", 14, "x", node="Glow")
+    s.lathe((0, 0, -7.0), [(1.28, -70.8), (1.28, 70.8)], "x" if lit else "dead", 14, "x", node="Glow" if lit else "")
     s.box((-9, -1.6, -4.5), (-1, 1.6, -4.38), "label", 0, skip="+z")
 
 
@@ -768,6 +777,12 @@ def light_tube(tex):
     s = Shape(153)
     _batten(s)
     return s, BATTEN, (1024, 256)
+
+
+def light_tube_off(tex):
+    s = Shape(158)
+    _batten(s, False)
+    return s, {**BATTEN, "dead": DEAD}, (1024, 256)
 
 
 def light_tube_hanging(tex):
@@ -791,11 +806,11 @@ def light_downlight(tex):
     return s, {"white": PLASTIC, "steel": CHROME, "x": BLACK}, (256, 256)
 
 
-def light_linear(tex):
+def light_linear(tex, lit=True):
     s = Shape(156)
     z = -45
     s.profile([(-2.8, z), (2.8, z), (2.8, z - 6.6), (2.3, z - 6.6), (2.3, z - 6.2), (-2.3, z - 6.2), (-2.3, z - 6.6), (-2.8, z - 6.6)], -75, 75, "black", "x", 0.08)
-    s.box((-74.4, -2.28, z - 6.45), (74.4, 2.28, z - 6.15), "x", 0, node="Glow", skip="+z")
+    s.box((-74.4, -2.28, z - 6.45), (74.4, 2.28, z - 6.15), "x" if lit else "dead", 0, node="Glow" if lit else "", skip="+z")
     for x in (-75, 74.5):
         s.box((x, -2.85, z - 6.7), (x + 0.5, 2.85, z + 0.05), "black", 0.08)
     for x in (-60, 60):
@@ -803,7 +818,50 @@ def light_linear(tex):
         s.rod((x, 0, -1), (x, 0, z + 1.4), 0.09, "steel", 5, 0)
         s.lathe((x, 0, z), [(0.6, 0), (0.6, 0.9), (0.3, 1.5)], "steel", 10)
     s.pipe([(-60, 0.6, -1), (-60.3, 0.7, -20), (-60, 0.7, z + 6), (-57, 0.4, z + 0.6), (-55.4, 0, z)], 0.24, "cable", 6)
-    return s, {"black": coat("#1c1d1f", 0.45), "steel": STEEL, "cable": Look("#1a1a1b", 0.5), "x": BLACK}, (1024, 256)
+    return s, {"black": coat("#1c1d1f", 0.45), "steel": STEEL, "cable": Look("#1a1a1b", 0.5), "x": BLACK, "dead": DEAD}, (1024, 256)
+
+
+def light_linear_off(tex):
+    return light_linear(tex, False)
+
+
+def _last_slide(w=1024, h=576):
+    """The end of a talk that nobody asked anything about."""
+    i = Image.new("RGB", (w, h))
+    top, low = (12, 40, 58), (26, 78, 92)
+    d = ImageDraw.Draw(i)
+    for y in range(h):
+        k = y / h
+        d.line((0, y, w, y), fill=tuple(round(a + (b - a) * k) for a, b in zip(top, low)))
+    for k, (x, high) in enumerate(((690, 60), (738, 96), (786, 84), (834, 140), (882, 176), (930, 236))):  # the picture of the slide before, still shining through
+        d.rectangle((x, h - 92 - high, x + 34, h - 92), fill=(34 + k * 3, 98 + k * 5, 108 + k * 4))
+    d.rectangle((84, 236, 88, 356), fill="#e8953a")
+    d.text((112, 224), "Any questions?", font=font(74, "SemiBold"), fill="#e9efef")
+    d.text((114, 326), "Thank you for staying late.", font=font(27, "Regular"), fill="#a9c6cb")
+    d.text((84, h - 58), "Cake is in the kitchen", font=font(18, "Medium"), fill="#7fa7ae")
+    d.text((w - 84, h - 58), "24 / 24", font=font(18, "Medium"), fill="#7fa7ae", anchor="ra")
+    glare = Image.new("L", (64, 36), 0)
+    ImageDraw.Draw(glare).ellipse((14, 4, 50, 32), fill=34)
+    glare = glare.resize((16, 9), Image.BILINEAR).resize((w, h), Image.BICUBIC)
+    return Image.composite(Image.new("RGB", (w, h), "#9fc0c4"), i, glare)
+
+
+def screen_projection(tex):
+    """A screen that rolls down from its case, 240 of picture, with the last slide still on it. The middle of the picture is the origin."""
+    s = Shape(159)
+    s.profile([(y, z) for y, z in rounded((2, 78, 12, 88), 1.6, 3)], -131, 131, "case", "x", 0.1)
+    for x in (-131.6, 131):
+        s.box((x, 1.6, 77.6), (x + 0.6, 12.4, 88.4), "end", 0.2)
+    s.box((-126, 6.4, -72), (126, 6.6, 79), "cloth", 0, skip="-y")
+    s.box((-126, 6.1, -72), (126, 6.4, 79), "back", 0, skip="+y")
+    for lo, hi in (((-126, -72), (-120, 74)), ((120, -72), (126, 74)), ((-120, 67.5), (120, 74)), ((-120, -72), (120, -67.5))):
+        s.box((lo[0], 6.6, lo[1]), (hi[0], 6.66, hi[1]), "border", 0, skip="-y")
+    s.rod((-127, 6.4, -72.8), (127, 6.4, -72.8), 1.1, "end", 12, 0.2)
+    s.box((-120, 6.6, -67.5), (120, 6.7, 67.5), "x", 0, node="Glow", skip="-y", fit=(0, -120, 120, 2, -67.5, 67.5))
+    s.pictures = {"Glow": {"emissive": _last_slide()}}
+    for x in (-110, 110):
+        s.box((x - 3, 0, 80), (x + 3, 3, 86), "end", 0.2)
+    return s, {"case": coat("#cfcfca", 0.42), "end": coat("#8d9091", 0.45), "cloth": Look("#cfd0cc", 0.9, dirt=0.05, vary=0.01), "back": Look("#2a2b2c", 0.8), "border": Look("#0e0f10", 0.85), "x": BLACK}, (1024, 512)
 
 
 # ---------------------------------------------------------------- services under bare ceilings: 200 cm long, along x
@@ -2009,7 +2067,7 @@ def _scribbles(w=1536, h=1020):
     for k, (x, y, a, b) in enumerate(boxes):
         c = (black, blue, blue, red, black)[k]
         shaky([(x, y), (x + a, y + 4), (x + a - 4, y + b), (x + 3, y + b - 3), (x - 2, y - 6)], c)
-        note(x + 24, y + 26, f"{word(r, True)} {word(r)}", c)
+        note(x + 24, y + 26, ("Ceiling, west", "Kitchen", "Permit ?", "Move in, 3 May", "Lifts (again)")[k], c)
     for a, b in (((452, 222), (556, 186)), ((452, 240), (556, 380)), ((866, 190), (974, 268)), ((866, 382), (974, 308)), ((280, 290), (284, 424))):
         shaky([a, b], black, 4)
         q = math.atan2(b[1] - a[1], b[0] - a[0])

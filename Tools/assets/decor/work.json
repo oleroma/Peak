@@ -3621,6 +3621,60 @@
     ]
    ],
    "note": "Rises to +x with steps of 18 x 27.5. Its origin is on the lower floor 27.5 before the first riser, its end (220, 144) at the edge of the landing after eight steps: there the next one or a StairRailing goes on at the same height."
+  },
+  "LightPanel60Off": {
+   "from": "own",
+   "shape": "light_panel_off",
+   "texture": 256,
+   "note": "The same without power."
+  },
+  "LightTube150Off": {
+   "from": "own",
+   "shape": "light_tube_off",
+   "texture": 1024,
+   "note": "The same without power."
+  },
+  "LightLinearOff": {
+   "from": "own",
+   "shape": "light_linear_off",
+   "texture": 1024,
+   "note": "The same without power."
+  },
+  "ScreenProjection": {
+   "from": "own",
+   "shape": "screen_projection",
+   "texture": 1024,
+   "anchor": "keep",
+   "title": "Projection screen with the last slide",
+   "note": "The middle of the picture is the origin, its back is at the wall. 240 x 135.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.85,
+     "glow": [
+      2.6,
+      2.6,
+      2.6
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     40,
+     0
+    ],
+    "share": 0.55,
+    "color": [
+     0.45,
+     0.78,
+     1.0
+    ]
+   }
   }
  }
 }

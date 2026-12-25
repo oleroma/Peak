@@ -20,6 +20,7 @@ static TAutoConsoleVariable<int32> CVarPeakMegaLights(TEXT("peak.MegaLights"), 1
 static TAutoConsoleVariable<int32> CVarPeakNanite(TEXT("peak.Nanite"), 1, TEXT("0: models are drawn without Nanite."));
 static TAutoConsoleVariable<int32> CVarPeakVirtualShadows(TEXT("peak.VirtualShadows"), 1, TEXT("0: the moon throws its shadows with the cascades of the lower levels."));
 static TAutoConsoleVariable<int32> CVarPeakRealLamps(TEXT("peak.RealLamps"), 1, TEXT("0: lamps and fires shine as on the lower levels, without real sizes and units."));
+static TAutoConsoleVariable<int32> CVarPeakWindowLight(TEXT("peak.WindowLight"), 1, TEXT("0: no cold light of the night comes in through the windows."));
 
 namespace PeakQualityDetail
 {
@@ -56,6 +57,7 @@ static PeakCore::Features Wish()
 	All.Nanite = CVarPeakNanite.GetValueOnGameThread() != 0;
 	All.VirtualShadows = CVarPeakVirtualShadows.GetValueOnGameThread() != 0;
 	All.RealLamps = CVarPeakRealLamps.GetValueOnGameThread() != 0;
+	All.WindowLight = CVarPeakWindowLight.GetValueOnGameThread() != 0;
 	return All;
 }
 
@@ -143,11 +145,11 @@ void APeakQuality::Apply()
 	}
 	for (TActorIterator<APeakCity> It(GetWorld()); It; ++It)
 	{
-		It->SetRealLamps(On.RealLamps);
+		It->SetRealLamps(On.RealLamps, On.WindowLight);
 	}
 	ShareShadows();
-	UE_LOG(LogTemp, Display, TEXT("Peak: graphics %s. Lumen %s, rays %s, MegaLights %s, Nanite %s, virtual shadows %s, real lamps %s"), ANSI_TO_TCHAR(PeakCore::QualityName(Level)),
-		OnOff(On.Lumen), OnOff(On.Rays), OnOff(On.MegaLights), OnOff(On.Nanite), OnOff(On.VirtualShadows), OnOff(On.RealLamps));
+	UE_LOG(LogTemp, Display, TEXT("Peak: graphics %s. Lumen %s, rays %s, MegaLights %s, Nanite %s, virtual shadows %s, real lamps %s, window light %s"), ANSI_TO_TCHAR(PeakCore::QualityName(Level)),
+		OnOff(On.Lumen), OnOff(On.Rays), OnOff(On.MegaLights), OnOff(On.Nanite), OnOff(On.VirtualShadows), OnOff(On.RealLamps), OnOff(On.WindowLight));
 	if (bAsk && !On.Rays)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Peak: this card or its driver traces no rays, so only the %d nearest lamps throw shadows"), Peak::Quality().ShadowedLamps);

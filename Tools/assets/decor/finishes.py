@@ -146,7 +146,7 @@ def described(name, role):
     return {"path": built(name, role).relative_to(BUILT).as_posix(), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 
-def entry_of(data, name):
+def entry_of(data, name, given):
     how = data["surfaces"][name]
     unknown = set(how) - FIELDS
     if unknown or how["on"] not in ("wall", "floor", "ceiling"):
@@ -163,6 +163,8 @@ def entry_of(data, name):
         files = {role: described(how["pictures"], role) for role in ROLES}
         used = [data["sources"][key] for key, _ in drawn.get("photos", {}).values()]
         credit = ", ".join("{title} by {author} ({licence})".format(**source) for source in used)
+        if files["color"]["path"] not in given:  # what we draw ourselves is for this game only. Pictures that were given away before stay that way
+            entry["licence"] = "none granted"
         entry.update(tile_cm=drawn["cm"], max_texture=drawn["size"], title=how.get("title", words), author="Off Kilter", source="https://github.com/oleroma/Peak",
                      changes=f"drawn by us, with pieces of {credit}" if used else "none")
     entry["materials"] = {"surface": {role: files[role]["path"] for role in ROLES}}
@@ -173,7 +175,9 @@ def entry_of(data, name):
 
 def write_manifest(data):
     ready = [name for name, how in data["surfaces"].items() if how["pictures"] in data["sources"] or all(built(how["pictures"], role).is_file() for role in ROLES)]
-    entries = [entry_of(data, name) for name in ready]
+    before = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.is_file() else []
+    given = {file["path"] for entry in before if entry["licence"] == "CC0-1.0" for file in entry["files"]}
+    entries = [entry_of(data, name, given) for name in ready]
     taken = {entry["id"] for path in decor.MANIFESTS.glob("*.json") if path != MANIFEST for entry in json.loads(path.read_text(encoding="utf-8"))}
     twice = taken & {entry["id"] for entry in entries}
     if twice:

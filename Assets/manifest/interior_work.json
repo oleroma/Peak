@@ -5292,6 +5292,77 @@
   }
  },
  {
+  "id": "Interior/LightLinearOff",
+  "kind": "static_mesh",
+  "title": "Light linear off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LightLinearOff/LightLinearOff.glb",
+    "sha256": "61ab579408104d16be3e563e902216a8f693f595ea00d0407f6bcc20617144ef",
+    "bytes": 29460
+   },
+   {
+    "path": "Interior/LightLinearOff/LightLinearOff_color.jpg",
+    "sha256": "1c69f1b347e0b7602ed941d963bdb70ac4352a372e7880f0107b4ec5bc848c15",
+    "bytes": 13922
+   },
+   {
+    "path": "Interior/LightLinearOff/LightLinearOff_orm.jpg",
+    "sha256": "58e9932beb98aeebaf7cf2114ae38a93f8cec8be0524817952a4fd27c25dffa7",
+    "bytes": 32613
+   },
+   {
+    "path": "Interior/LightLinearOff/LightLinearOff_normal.jpg",
+    "sha256": "65cf02316897e9c8058122d9970f14612be578e78431e8698ba57371f9ef0592",
+    "bytes": 15838
+   }
+  ],
+  "main": "Interior/LightLinearOff/LightLinearOff.glb",
+  "materials": {
+   "LightLinearOff": {
+    "color": "Interior/LightLinearOff/LightLinearOff_color.jpg",
+    "orm": "Interior/LightLinearOff/LightLinearOff_orm.jpg",
+    "normal": "Interior/LightLinearOff/LightLinearOff_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 646,
+  "box_cm": [
+   [
+    -75.0,
+    -2.8,
+    -51.7
+   ],
+   [
+    75.0,
+    2.8,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/LightPanel60",
   "kind": "static_mesh",
   "title": "Light panel60",
@@ -5341,6 +5412,77 @@
      7.1,
      7.0
     ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 90,
+  "box_cm": [
+   [
+    -29.8,
+    -29.8,
+    -1.2
+   ],
+   [
+    29.8,
+    29.8,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LightPanel60Off",
+  "kind": "static_mesh",
+  "title": "Light panel60 off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LightPanel60Off/LightPanel60Off.glb",
+    "sha256": "702f6f96be3ba65d154d4d77601a1a7d7d3a0d910c9982d02410c6624b256fdd",
+    "bytes": 5476
+   },
+   {
+    "path": "Interior/LightPanel60Off/LightPanel60Off_color.jpg",
+    "sha256": "abb05ddc2be476d36661922550468c5b8ec54d9ad0e446b492ba6a560eb794cd",
+    "bytes": 3926
+   },
+   {
+    "path": "Interior/LightPanel60Off/LightPanel60Off_orm.jpg",
+    "sha256": "baad330ee6048fa2d4b399f6fb3c54e5271c05324b6ef690237038df4b7692ab",
+    "bytes": 6649
+   },
+   {
+    "path": "Interior/LightPanel60Off/LightPanel60Off_normal.jpg",
+    "sha256": "eb5015cf319d98264ddbfc32510827a45bd578aa3b5926af54a60e7bd928d370",
+    "bytes": 4134
+   }
+  ],
+  "main": "Interior/LightPanel60Off/LightPanel60Off.glb",
+  "materials": {
+   "LightPanel60Off": {
+    "color": "Interior/LightPanel60Off/LightPanel60Off_color.jpg",
+    "orm": "Interior/LightPanel60Off/LightPanel60Off_orm.jpg",
+    "normal": "Interior/LightPanel60Off/LightPanel60Off_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5509,6 +5651,77 @@
      9.2,
      9
     ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 458,
+  "box_cm": [
+   [
+    -75.0,
+    -3.0,
+    -8.7
+   ],
+   [
+    75.0,
+    3.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LightTube150Off",
+  "kind": "static_mesh",
+  "title": "Light tube150 off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LightTube150Off/LightTube150Off.glb",
+    "sha256": "1d82fe95cd7b1207daf5a51e36f664bbb7e94b13d31adbe1c93d7471a90323c9",
+    "bytes": 18416
+   },
+   {
+    "path": "Interior/LightTube150Off/LightTube150Off_color.jpg",
+    "sha256": "c980d13aa43bb05ffa7273f31baa3e941ca4bdce6eb9a2e8bfb3ecd7aa091784",
+    "bytes": 15240
+   },
+   {
+    "path": "Interior/LightTube150Off/LightTube150Off_orm.jpg",
+    "sha256": "e3f94ba0484a457a18d40b12621c19828e2e59f11712565ecacd5a40691dc6e4",
+    "bytes": 29786
+   },
+   {
+    "path": "Interior/LightTube150Off/LightTube150Off_normal.jpg",
+    "sha256": "39dd5f37b35d323ff5c82e62afdbd513aa41765b5ca2db53db07a7ec5b31076d",
+    "bytes": 15020
+   }
+  ],
+  "main": "Interior/LightTube150Off/LightTube150Off.glb",
+  "materials": {
+   "LightTube150Off": {
+    "color": "Interior/LightTube150Off/LightTube150Off_color.jpg",
+    "orm": "Interior/LightTube150Off/LightTube150Off_orm.jpg",
+    "normal": "Interior/LightTube150Off/LightTube150Off_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8086,6 +8299,110 @@
      1.0,
      0.74,
      0.46
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/ScreenProjection",
+  "kind": "static_mesh",
+  "title": "Projection screen with the last slide",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ScreenProjection/ScreenProjection.glb",
+    "sha256": "d55c5038fa38670db6137456e9739529b2c0dea94b3e30832996c02abebd0f29",
+    "bytes": 21540
+   },
+   {
+    "path": "Interior/ScreenProjection/ScreenProjection_color.jpg",
+    "sha256": "e163c827b0d42e11c14dc0bb0395b72b47bdae98eea0c4b19d359246ae70f9eb",
+    "bytes": 18599
+   },
+   {
+    "path": "Interior/ScreenProjection/ScreenProjection_orm.jpg",
+    "sha256": "b601ffdde847528ecab8bab39895cb5a4ba640a7aefa2afc107b118808044ffe",
+    "bytes": 49255
+   },
+   {
+    "path": "Interior/ScreenProjection/ScreenProjection_normal.jpg",
+    "sha256": "fc181a659d4b47f43bf0dc24794d637cdf651a797da41100be0054ef1d484a70",
+    "bytes": 12742
+   },
+   {
+    "path": "Interior/ScreenProjection/Glow_emissive.jpg",
+    "sha256": "2e5bbe7129c88e9a95df9d43578bc68c793e7774ba6cc2c47ec5dc4e0860f559",
+    "bytes": 31123
+   }
+  ],
+  "main": "Interior/ScreenProjection/ScreenProjection.glb",
+  "materials": {
+   "ScreenProjection": {
+    "color": "Interior/ScreenProjection/ScreenProjection_color.jpg",
+    "orm": "Interior/ScreenProjection/ScreenProjection_orm.jpg",
+    "normal": "Interior/ScreenProjection/ScreenProjection_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.85,
+    "glow": [
+     2.6,
+     2.6,
+     2.6
+    ],
+    "emissive": "Interior/ScreenProjection/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 462,
+  "box_cm": [
+   [
+    -131.6,
+    -0.0,
+    -73.9
+   ],
+   [
+    131.6,
+    12.4,
+    88.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     40,
+     0
+    ],
+    "share": 0.55,
+    "reach": 519,
+    "color": [
+     0.45,
+     0.78,
+     1.0
     ]
    }
   }
@@ -10919,8 +11236,8 @@
    },
    {
     "path": "Interior/WhiteboardWall/WhiteboardWall_color.jpg",
-    "sha256": "cc1bc904dfcebf913f23496661a97ef9715ac5ef25849cc3820518ca3e883ffe",
-    "bytes": 94850
+    "sha256": "8dc79ef439aeed6e63349b1cc3b80ba4a2901d813fe7a144e3725a8848ee5745",
+    "bytes": 94450
    },
    {
     "path": "Interior/WhiteboardWall/WhiteboardWall_orm.jpg",

@@ -58,9 +58,16 @@ static void Panels(const CityLayout& city)
 static void Shades(const CityLayout& city)
 {
 	const std::vector<ShadeLamp> lamps = ShadeLampsOf(city);
-	int buried = 0;
+	int buried = 0, domes = 0;
 	for (const ShadeLamp& lamp : lamps)
 	{
+		if (lamp.Light.Form == LampLight::Shape::Panel && lamp.Light.DoorLength > 0.0) // under a dome that lets nothing through
+		{
+			const double edge = lamp.Light.DoorDeg * DegToRad, beside = lamp.Light.Width + lamp.Light.DoorLength * std::sin(edge), below = lamp.Light.DoorLength * std::cos(edge);
+			EXPECT(std::atan2(beside, below) < 72.0 * DegToRad); // steps away from the table the floor is dark
+			EXPECT(lamp.Down.z < -0.9);
+			++domes;
+		}
 		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach >= 200.0); // a candle or a screen lights its table and the faces round it
 		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
 		// The glowing box of the lamp itself is around the light. Nothing else may be.
@@ -73,8 +80,44 @@ static void Shades(const CityLayout& city)
 		}
 	}
 	EXPECT(lamps.size() > 100);
+	EXPECT(domes >= 10); // most of them over the tables of the restaurant
 	EXPECT(buried <= static_cast<int>(lamps.size()) / 50);
-	std::printf("%d lamps with a shade, %d behind something\n", static_cast<int>(lamps.size()), buried);
+	std::printf("%d lamps with a shade, %d of them domes, %d behind something\n", static_cast<int>(lamps.size()), domes, buried);
+}
+
+/** The night comes in through every window, from outside of the wall into the room behind it. */
+static void Windows(const CityLayout& city)
+{
+	const std::vector<WindowLight> lights = WindowLightsOf(city);
+	int astray = 0, shaded = 0;
+	for (const WindowLight& window : lights)
+	{
+		const LampLight& light = window.Light;
+		const double whole = NightGlow * light.Width * light.Length * 1.0e-4, inside = light.Candela * 1.0e4 / std::pow(window.Back + WindowDepth, 2.0); // lux, some steps into the room
+		EXPECT(window.Back >= 0.0 && window.Back <= WindowBack && (window.Back == 0.0 || !InsideTower(city, window.At - window.In * window.Back)));
+		EXPECT(light.Form == LampLight::Shape::Panel && inside > 0.0 && inside <= whole * 1.0e4 / (WindowDepth * WindowDepth) + 1.0e-9);
+		EXPECT(inside < 2.1); // a sixth of what lies under a ceiling lamp, before the widest gaps
+		EXPECT(light.Length >= light.Width && light.Length <= 800.0 && light.Reach > light.Length);
+		EXPECT_NEAR(Length(window.In), 1.0, 1.0e-6);
+		EXPECT_NEAR(Dot(window.In, window.Along), 0.0, 1.0e-6);
+		if (window.Along.z == 0.0 && window.In.z == 0.0) // of a tower that stands upright
+		{
+			astray += city.TowerAt(window.At + window.In * 60.0) == Region::Street ? 1 : 0;
+		}
+		shaded += inside < whole * 0.35e4 / (WindowDepth * WindowDepth) ? 1 : 0;
+	}
+	EXPECT(lights.size() > 600 && lights.size() < 1500);
+	EXPECT(astray == 0);
+	EXPECT(shaded > 20); // another tower stands before them
+	const FlashState quiet, blast{1.0, 2};
+	const Vec3 towards{-std::cos(FlashBearings[2]), -std::sin(FlashBearings[2]), 0.0}; // into a room whose window looks at it
+	EXPECT(FlashInWindow(towards, quiet) == 1.0);
+	EXPECT_NEAR(FlashInWindow(towards, blast), 10.0, 1.0e-6);
+	EXPECT(FlashInWindow(towards * -1.0, blast) < 1.5);
+	const Vec3 at{0, 0, 5000}, in{1, 0, 0};
+	EXPECT(WindowShare(at, in, {50, 900, 5160}) == 1.0 && WindowShare(at, in, {400, 0, 4640}) == 1.0); // in the room, and one storey below
+	EXPECT(WindowShare(at, in, {-310, 0, 5000}) == 0.0 && WindowShare(at, in, {900, 0, 150}) == 0.0); // outside before it, and in the street behind the tower
+	std::printf("%d windows let the night in, %d of them with a tower before them\n", static_cast<int>(lights.size()), shaded);
 }
 
 static void Shadows()
@@ -94,7 +137,7 @@ static void Shadows()
 
 static void Burning()
 {
-	EXPECT_NEAR(LightOfFire(90.0).Candela, 130.0, 0.1);
+	EXPECT_NEAR(LightOfFire(90.0).Candela, 80.0, 0.1);
 	for (double radius = 20.0; radius < 400.0; radius += 20.0)
 	{
 		const FireLight small = LightOfFire(radius), large = LightOfFire(radius + 20.0);
@@ -107,6 +150,7 @@ int main()
 	const CityLayout city;
 	Panels(city);
 	Shades(city);
+	Windows(city);
 	Shadows();
 	Burning();
 	return Report();

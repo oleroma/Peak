@@ -6,8 +6,8 @@
 # A variable that the engine or the game does not have, or that has this value already, is left out with a note in
 # switches.csv. The "peak." ones are the game's own and change everything that belongs to a feature, the lamps too.
 
-# A lit room, a burning room and the street.
-spots: s01_office, s05_fallen_tower, s16_street
+# A lit room, the restaurant, a burning room, the way across to the next tower and the street.
+spots: s01_office, s04_restaurant, s05_fallen_tower, s13_quiet_crossing, s16_street
 
 No Lumen: peak.Lumen 0
 No bounced light: r.DynamicGlobalIlluminationMethod 0
@@ -19,6 +19,7 @@ Coarse bounced light: r.Lumen.ScreenProbeGather.DownsampleFactor 32
 No reflections on glass: r.Lumen.TranslucencyReflections.FrontLayer.Allow 0
 No MegaLights: peak.MegaLights 0
 Simple lamps: peak.RealLamps 0
+No light from the windows: peak.WindowLight 0
 No virtual shadows: peak.VirtualShadows 0
 No Nanite: peak.Nanite 0
 No shadows: r.ShadowQuality 0

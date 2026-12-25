@@ -31,10 +31,6 @@ using namespace PeakCore;
 
 namespace PeakBody
 {
-// Of the bots. The player has PeakCore::Pace.
-constexpr double WalkSpeed = 330.0;
-constexpr double SprintSpeed = 620.0;
-constexpr double CrouchSpeed = 170.0;
 static Tuned LeanDegPerSecond{"Lean", "Fastest lean", 420.0, 60.0, 1000.0, 20.0, "\xC2\xB0/s", "The body follows the hand exactly up to this speed."};
 constexpr double RifleForward = 30.0; // from the eye to the grip while aiming
 constexpr double PistolForward = 48.0;
@@ -103,7 +99,8 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 
 void UPeakMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration)
 {
-	if (!bHeavy || !IsMovingOnGround() || HasAnimRootMotion())
+	Legs.Guard = bGuard;
+	if (!bLegs || !IsMovingOnGround() || HasAnimRootMotion())
 	{
 		Legs.Reset();
 		Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
@@ -541,7 +538,7 @@ void APeakCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	const double Dt = DeltaSeconds;
 	const double Speed = GetVelocity().Size2D();
-	Vitals.Update(Dt, FMath::Clamp((Speed - 150.0) / (PeakBody::SprintSpeed - 150.0), 0.0, 1.0));
+	Vitals.Update(Dt, FMath::Clamp((Speed - 150.0) / (GuardLegs::Run - 150.0), 0.0, 1.0));
 	Reaction.Update(Dt);
 	Function Condition = Vitals.GetFunction();
 	if (!Condition.Conscious)
@@ -648,7 +645,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	}
 	else
 	{
-		Speed = bLow ? PeakBody::CrouchSpeed : bSprinting ? PeakBody::SprintSpeed : PeakBody::WalkSpeed * (Intent.Move.X < -0.1 ? 0.75 : 1.0);
+		Speed = bLow ? GuardLegs::Crouch : bSprinting ? GuardLegs::Run : GuardLegs::Walk * (Intent.Move.X < -0.1 ? 0.75 : 1.0);
 	}
 	Speed *= Condition.MoveSpeed * FMath::Lerp(1.0, 0.6, Ads);
 	// A hurt leg takes short, quick steps: the body lurches while the weight is on it.
@@ -657,7 +654,8 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 	GetCharacterMovement()->MaxWalkSpeedCrouched = static_cast<float>(Speed);
 	if (UPeakMovement* Walk = Cast<UPeakMovement>(GetCharacterMovement()))
 	{
-		Walk->bHeavy = bPlayer;
+		Walk->bLegs = bPlayer || Condition.Conscious;
+		Walk->bGuard = !bPlayer;
 		Walk->GunKg = GunKg;
 	}
 
@@ -714,6 +712,8 @@ void APeakCharacter::UpdateLean(double DeltaSeconds, const Function& Condition)
 		Out.MostLeanDeg = LeanPose::FullLeanDeg * Condition.LeanLimit;
 		Out.Posture = Pose.Lean.Posture;
 		Out.MuzzleForwardCm = GetWeapon(Held).MuzzleForwardCm;
+		Out.HandSide = Swap.Side();
+		Out.GunLevel = Handling.Level();
 		Out.Gun = Held;
 		Out.OwnCrouch = Motion.Crouch * CrouchKept;
 		Out.CanRise = !bIsCrouched || Condition.CanStand;
@@ -846,7 +846,7 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 
 	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
 	// Legs that give way after a jump bend like a crouch, so the eye, the body and its hit zones go down together.
-	Pose.Lean.Posture.Crouch = FMath::Min(Motion.Crouch * CrouchKept + Motion.Landing / 48.0, 1.0) + Outreach.Top().DuckBy(); // deeper than a crouch behind low cover
+	Pose.Lean.Posture.Crouch = FMath::Min(Motion.Crouch * CrouchKept + Motion.Landing / 48.0, 1.0) + Outreach.DuckBy(); // deeper than a crouch behind low cover
 	if (!IsPlayerControlled() && Condition.Conscious)
 	{
 		// Only the guards: this takes their eyes 9 cm down, and the player keeps the height that every corner is measured for.
@@ -885,22 +885,26 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	{
 		const double Pace2D = GetVelocity().Size2D();
 		const bool bHandsBusy = !IsArmed() || Vitals.Treating() || Weapon().Reloading() || !Handling.Ready() || Swap.Changing();
-		const bool bNeeded = Intent.bAim || Intent.bTrigger || Intent.bGunUp || bIsCrouched || bHandsBusy || !Condition.Conscious;
-		Across.Update(CarriesAcross(Pace2D, bNeeded, Across.Share() > 0.5), Stride.Phase(), Pace2D, DeltaSeconds);
+		const bool bUsed = Intent.bAim || Intent.bTrigger || bIsCrouched || bHandsBusy || !Condition.Conscious;
+		Across.Update(CarriesAcross(bUsed ? GunWish::Used : Intent.bGunUp ? GunWish::Ready : GunWish::Rests, Pace2D, Stride.Brakes(), Across.Share() > 0.5), Stride.Phase(), Pace2D, DeltaSeconds, Intent.bAlert);
 	}
 	GaitInput In;
 	In.Position = Peak::ToCore(BodyFrame().GetLocation());
 	In.YawDeg = GetActorRotation().Yaw;
+	In.Faces = !IsPlayerControlled() && Intent.bFaces;
+	In.FaceDeg = Intent.FaceYaw;
 	In.Velocity = Peak::ToCore(GetVelocity());
 	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
 	In.Aim = Ads;
 	In.Carry = Across.Share();
+	In.Alert = IsPlayerControlled() || Intent.bAlert ? 1.0 : 0.0;
 	In.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
 	In.Stance = GunStance(ShownGun);
 	In.Side = Swap.Side();
 	In.Corner = Corner.Side();
+	In.Hunch = Outreach.Hunched();
 	In.Limp = Condition.Limp;
 	In.LimpSide = Condition.LimpSide;
 	In.Effort = FMath::Max(Ramp(Vitals.HeartRate(), 75.0, 160.0), 1.0 - Breath.Left);
@@ -1048,6 +1052,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Pose.HandsAside = Corner.GunSlide(Frame.InverseTransformPosition(SightLine).Y) + Outreach.PastCm() * Corner.Holding();
 	GunAside = Frame.GetUnitAxis(EAxis::Y) * Pose.HandsAside;
 	const LowCover& Top = Outreach.Top();
+	GunAside += Frame.TransformVectorNoScale(Peak::ToUnreal(Outreach.Raised(Pose.Lean.Posture)));
 	GunAside += Frame.TransformVectorNoScale(Peak::ToUnreal(Top.Lifted(Peak::ToCore(Frame.InverseTransformPosition(Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry)))), ShownGun)));
 	// The hand turns about the grip, and the line of the barrel is followed back from there to beside the eye.
 	GunLine = Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry)) - Aim.GetForwardVector() * Carry.x;
@@ -1082,7 +1087,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AimAlpha = Ads;
 	Now.Handling = Condition.Handling;
 	Now.Crouch = bIsCrouched ? 1.0 : 0.0;
-	Now.KickScale = FMath::Lerp(Corner.KickScale(), PeekTuning::BlindKick, Outreach.Top().Share()) * PeakBody::GunKick;
+	Now.KickScale = KickHeld() * PeakBody::GunKick;
 	Now.FreeCm = CornerWay.RoomCm;
 	Now.AtEdge = CornerWay.AtEdge;
 	Now.YawDeg = View.Yaw;
@@ -1127,7 +1132,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max3(Ads, Corner.Holding(), Top.Share())).Quaternion();
 		Offset = Peak::ToUnreal(Carry) + Turned.RotateVector(Offset - Peak::ToUnreal(Carry));
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Turned * Carried.Quaternion() * InView.GetRotation());
-		if (Across.Share() > 0.0)
+		if (Across.Share() > 0.0 || (!IsPlayerControlled() && Condition.Conscious))
 		{
 			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
 			const ShapeFrame Shouldered{Peak::ToCore(Raised.GetLocation()), Peak::ToCore(Raised.GetUnitAxis(EAxis::X)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Y)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Z))};
@@ -1326,6 +1331,12 @@ FVector APeakCharacter::BoreDirection() const
 	return FQuat(View.GetRightVector(), -Rise).RotateVector((Zero - MuzzleLocation()).GetSafeNormal());
 }
 
+double APeakCharacter::KickHeld() const
+{
+	const bool bStock = Held != WeaponId::Glock17;
+	return FMath::Lerp(Corner.KickScale(bStock), PeekTuning::KickHeldOut(bStock), Outreach.Top().Share());
+}
+
 void APeakCharacter::Fire(const Function& Condition)
 {
 	const WeaponSpec& Spec = Weapon().Spec();
@@ -1360,7 +1371,7 @@ void APeakCharacter::Fire(const Function& Condition)
 
 	// Recoil lifts the gun along its own up axis, so a lean turns the climb into a diagonal.
 	const double Control = FMath::Pow(FMath::Max(Condition.Handling, 0.15), 0.7) * (bIsCrouched ? 1.18 : 1.0) * FMath::Lerp(0.85, 1.0, Ads);
-	const double Up = Spec.MuzzleRiseDeg() * FMath::Lerp(Corner.KickScale(), PeekTuning::BlindKick, Outreach.Top().Share()) / Control;
+	const double Up = Spec.MuzzleRiseDeg() * KickHeld() / Control;
 	Recoil.Shot(Held, Up, Lean.AngleDeg, IsPlayerControlled(), [] { return static_cast<double>(FMath::FRand()); });
 	Stride.Kick(Up);
 	MakeNoise(1.0f, this, Muzzle);

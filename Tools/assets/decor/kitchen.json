@@ -766,6 +766,54 @@
     ]
    ]
   },
+  "TableClothLong": {
+   "from": "own",
+   "shape": "table_cloth_long",
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -70,
+      -40,
+      70
+     ],
+     [
+      70,
+      40,
+      75.2
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -44,
+      -4,
+      0
+     ],
+     [
+      -36,
+      4,
+      70
+     ]
+    ],
+    [
+     "Steel",
+     [
+      36,
+      -4,
+      0
+     ],
+     [
+      44,
+      4,
+      70
+     ]
+    ]
+   ]
+  },
   "TableClothRound": {
    "from": "own",
    "shape": "table_cloth_round",
@@ -938,7 +986,7 @@
      0,
      9
     ],
-    "share": 0.12,
+    "share": 0.055,
     "color": [
      1,
      0.55,
@@ -3585,6 +3633,12 @@
    "from": "own",
    "shape": "knife_rail",
    "anchor": "keep",
+   "texture": 512
+  },
+  "CakeBirthday": {
+   "from": "own",
+   "shape": "cake",
+   "title": "Birthday cake with one piece gone",
    "texture": 512
   }
  }

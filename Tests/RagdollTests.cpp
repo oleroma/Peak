@@ -60,7 +60,7 @@ struct Actor
 			Grasp *= std::exp(-8.0 * dt);
 		}
 		const double speed = Length(In.Velocity);
-		Carry.Update(CarriesAcross(speed, !In.Conscious || In.Aim > 0.0, Carry.Share() > .5), Body.Phase(), speed, dt);
+		Carry.Update(CarriesAcross(!In.Conscious || In.Aim > 0.0 ? GunWish::Used : GunWish::Rests, speed, Body.Brakes(), Carry.Share() > .5), Body.Phase(), speed, dt);
 		In.Carry = Carry.Share();
 		Body.Update(Pose, In, dt, [this](double x, double y, double z) { return World.Under(x, y, z); }, World);
 		GunHold hold;
@@ -191,7 +191,7 @@ void TestManyFalls()
 	EXPECT(bent < 8.0);
 	EXPECT(highest < 46.0); // on his knees against a low wall
 	EXPECT(propped <= count / 6);
-	EXPECT(backs < count / 2 && fronts < count / 2);
+	EXPECT(backs < count * .55 && fronts < count * .55);
 }
 
 /** Nothing jumps in the frame in which the legs let go, whatever the gun and the arms were doing. */

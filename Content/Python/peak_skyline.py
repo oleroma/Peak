@@ -417,6 +417,8 @@ def picture(name):
     texture = assets.load_asset(path) if assets.does_asset_exist(path) else None
     if texture and str(assets.get_metadata_tag(texture, TAG)) == mark:
         return texture
+    # Showing it in the content browser brings down an Unreal that runs without windows.
+    unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.SyncToBrowser 0")
     task = unreal.AssetImportTask()
     for key, value in dict(filename=str(source), destination_path=FOLDER, destination_name=f"T_{name}", automated=True, replace_existing=True,
                            replace_existing_settings=True, save=False).items():

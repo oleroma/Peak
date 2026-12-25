@@ -162,7 +162,7 @@ inline void CityLayout::EmitLooseRoom(const Frame& f, bool floor, bool torn)
 				{
 					Frame strip;
 					strip.Origin = f.ToWorld({kept - 4, y + wide * 0.5, level});
-					strip.X = f.X * std::cos(angle) - f.Z * std::sin(angle);
+					strip.X = f.X * Exact::Cos(angle) - f.Z * Exact::Sin(angle);
 					strip.Y = f.Y;
 					strip.Z = Cross(strip.X, strip.Y);
 					Add(strip, {0, -wide * 0.46, -SlabThickness}, {hangs, wide * 0.46, 0}, Surface::DarkConcrete);

@@ -2360,7 +2360,7 @@
      0,
      -95
     ],
-    "share": 1.2,
+    "share": 0.85,
     "color": [
      1,
      0.62,
@@ -2426,6 +2426,13 @@
     ]
    }
   },
+  "CeilingLampFlatOff": {
+   "from": "own",
+   "shape": "ceiling_lamp_off",
+   "title": "Flat ceiling lamp, switched off",
+   "anchor": "keep",
+   "texture": 512
+  },
   "LampWall": {
    "from": "own",
    "shape": "lamp_wall",
@@ -2447,7 +2454,7 @@
      8,
      13
     ],
-    "share": 0.6,
+    "share": 0.3,
     "color": [
      1,
      0.62,

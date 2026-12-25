@@ -788,7 +788,7 @@ void APeakEffects::DressFireLight(int32 Index)
 	Light->SetIntensityUnits(bRealLight ? ELightUnits::Candelas : ELightUnits::Unitless);
 	if (bRealLight)
 	{
-		const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius);
+		const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius, Fire.Room.Above);
 		Light->SetSourceRadius(static_cast<float>(Real.Radius));
 		Light->SetSoftSourceRadius(static_cast<float>(Real.Radius));
 		Light->SetLightColor(FLinearColor(static_cast<float>(Real.Colour.x), static_cast<float>(Real.Colour.y), static_cast<float>(Real.Colour.z)));
@@ -888,7 +888,7 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 		if (bRealLight)
 		{
 			// The lamp gets brighter with the flames one sees and rises with them, and all shadows go with it.
-			const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius);
+			const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius, Fire.Room.Above);
 			const PeakCore::FireBeat Beat = PeakCore::BeatOf(Fire.Main, Now);
 			const double Sway = 0.05 * FMath::Min(Fire.Radius, 120.0);
 			Light->SetWorldLocation(Fire.At + FVector(Sway * FMath::Sin(Now * 5.3 + Fire.Seed), Sway * FMath::Sin(Now * 4.1 + Fire.Seed * 2.0), Real.Height * (0.6 + 0.4 * Beat.Middle)));

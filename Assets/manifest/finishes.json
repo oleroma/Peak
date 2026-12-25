@@ -72,6 +72,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.66,
     0.63,
@@ -84,8 +85,7 @@
    "Blotches": 0.05,
    "Dirt": 0.14,
    "DirtCm": 5.0,
-   "PlainRoughness": 0.8,
-   "Mixed": 0
+   "PlainRoughness": 0.8
   },
   "files": [
    {
@@ -123,6 +123,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.66,
     0.63,
@@ -135,8 +136,7 @@
    "Blotches": 0.05,
    "Dirt": 0.14,
    "DirtCm": 5.0,
-   "PlainRoughness": 0.8,
-   "Mixed": 0
+   "PlainRoughness": 0.8
   },
   "files": [
    {
@@ -174,6 +174,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.66,
     0.63,
@@ -186,8 +187,63 @@
    "Blotches": 0.05,
    "Dirt": 0.14,
    "DirtCm": 5.0,
-   "PlainRoughness": 0.8,
-   "Mixed": 0
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperDamask_color.jpg",
+    "sha256": "4d960cc3f07dd7b4f84ba6f2eaf7d07ed0c35fe89e34532508ef1eead66753d8",
+    "bytes": 236445
+   },
+   {
+    "path": "Finishes/WallpaperDamask_normal.jpg",
+    "sha256": "6c7f15e19c7b9b2e25db11d2e867003c872de5c94370811bf2ebf5f6af6d6551",
+    "bytes": 164678
+   },
+   {
+    "path": "Finishes/WallpaperDamask_orm.jpg",
+    "sha256": "820692348b10c9d55dd44c72dd93ec2467b0b2ba532477dd0cb96b27f88dac7e",
+    "bytes": 287630
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperDamaskRed",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper damask red",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperDamask_color.jpg",
+    "normal": "Finishes/WallpaperDamask_normal.jpg",
+    "orm": "Finishes/WallpaperDamask_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.4,
+    0.34,
+    0.28
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.62,
+   "Tint": [
+    0.17,
+    0.034,
+    0.03
+   ]
   },
   "files": [
    {
@@ -225,6 +281,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.66,
     0.63,
@@ -237,8 +294,7 @@
    "Blotches": 0.05,
    "Dirt": 0.14,
    "DirtCm": 5.0,
-   "PlainRoughness": 0.8,
-   "Mixed": 0
+   "PlainRoughness": 0.8
   },
   "files": [
    {
@@ -326,6 +382,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.36,
     0.2,
@@ -338,8 +395,63 @@
    "Blotches": 0.08,
    "Dirt": 0.25,
    "DirtCm": 8.0,
-   "PlainRoughness": 0.7,
-   "Mixed": 0
+   "PlainRoughness": 0.7
+  },
+  "files": [
+   {
+    "path": "Finishes/BrickWhite_color.jpg",
+    "sha256": "a64387734818a4e095192ec80bccd66ea63450085ae2e0c245c44f7300e2a40a",
+    "bytes": 346263
+   },
+   {
+    "path": "Finishes/BrickWhite_normal.jpg",
+    "sha256": "5723cb2cddfe453994af900d6a3ca5abe160ce04275e881832abd49520e3148d",
+    "bytes": 638796
+   },
+   {
+    "path": "Finishes/BrickWhite_orm.jpg",
+    "sha256": "e2d2898e92520ef6f81fb7c546c15109b9447ff4017adab312210e1d12bc3d63",
+    "bytes": 320967
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrickCharcoal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Brick charcoal",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BrickWhite_color.jpg",
+    "normal": "Finishes/BrickWhite_normal.jpg",
+    "orm": "Finishes/BrickWhite_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.24,
+    0.15,
+    0.11
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.35,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.2,
+   "DirtCm": 8.0,
+   "PlainRoughness": 0.55,
+   "Tint": [
+    0.15,
+    0.155,
+    0.16
+   ]
   },
   "files": [
    {
@@ -377,6 +489,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.4,
     0.2,
@@ -394,8 +507,7 @@
     0.92,
     0.97,
     0.95
-   ],
-   "Mixed": 0
+   ]
   },
   "files": [
    {
@@ -433,6 +545,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Tint": [
     1.05,
     1.0,
@@ -450,8 +563,7 @@
    "Blotches": 0.08,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.7,
-   "Mixed": 0
+   "PlainRoughness": 0.7
   },
   "files": [
    {
@@ -489,6 +601,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Tint": [
     0.67,
     0.62,
@@ -506,8 +619,7 @@
    "Blotches": 0.08,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.45,
-   "Mixed": 0
+   "PlainRoughness": 0.45
   },
   "files": [
    {
@@ -545,6 +657,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.42,
     0.2,
@@ -557,8 +670,7 @@
    "Blotches": 0.1,
    "Dirt": 0.3,
    "Dust": 0.1,
-   "PlainRoughness": 0.45,
-   "Mixed": 0
+   "PlainRoughness": 0.45
   },
   "files": [
    {
@@ -596,6 +708,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Grain": 2.0,
    "Tint": [
     1.12,
@@ -615,8 +728,7 @@
    "Dirt": 0.25,
    "DirtCm": 4.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.5,
-   "Mixed": 0
+   "PlainRoughness": 0.5
   },
   "files": [
    {
@@ -1044,6 +1156,8 @@
    }
   },
   "look": {
+   "Roughness": 4.4,
+   "Mixed": 0,
    "Tint": [
     1.0,
     0.95,
@@ -1062,9 +1176,7 @@
    "Dirt": 0.25,
    "DirtCm": 4.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.5,
-   "Mixed": 0,
-   "Roughness": 4.4
+   "PlainRoughness": 0.5
   },
   "files": [
    {
@@ -1105,6 +1217,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Grain": 1.0,
    "Tint": [
     1.0,
@@ -1124,8 +1237,7 @@
    "Dirt": 0.25,
    "DirtCm": 4.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.5,
-   "Mixed": 0
+   "PlainRoughness": 0.5
   },
   "files": [
    {
@@ -1166,6 +1278,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Grain": 1.0,
    "Tint": [
     1.3,
@@ -1185,8 +1298,7 @@
    "Dirt": 0.25,
    "DirtCm": 4.0,
    "Dust": 0.14,
-   "PlainRoughness": 0.5,
-   "Mixed": 0
+   "PlainRoughness": 0.5
   },
   "files": [
    {
@@ -1227,6 +1339,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Grain": 1.0,
    "Tint": [
     1.25,
@@ -1245,8 +1358,7 @@
    "Blotches": 0.08,
    "Dirt": 0.15,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.65,
-   "Mixed": 0
+   "PlainRoughness": 0.65
   },
   "files": [
    {
@@ -1388,6 +1500,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.0,
    "EdgeCm": 0.3,
    "Vary": 0.0,
@@ -1395,8 +1508,7 @@
    "Dirt": 0.25,
    "DirtCm": 5.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.97,
-   "Mixed": 0
+   "PlainRoughness": 0.97
   },
   "files": [
    {
@@ -1434,6 +1546,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.0,
    "EdgeCm": 0.3,
    "Vary": 0.0,
@@ -1441,8 +1554,7 @@
    "Dirt": 0.25,
    "DirtCm": 5.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.97,
-   "Mixed": 0
+   "PlainRoughness": 0.97
   },
   "files": [
    {
@@ -1480,6 +1592,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.0,
    "EdgeCm": 0.3,
    "Vary": 0.0,
@@ -1487,8 +1600,7 @@
    "Dirt": 0.25,
    "DirtCm": 5.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.97,
-   "Mixed": 0
+   "PlainRoughness": 0.97
   },
   "files": [
    {
@@ -1628,6 +1740,8 @@
    }
   },
   "look": {
+   "Roughness": 1.5,
+   "Mixed": 0,
    "WearColor": [
     0.45,
     0.43,
@@ -1641,9 +1755,7 @@
    "Dirt": 0.3,
    "DirtCm": 5.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.2,
-   "Mixed": 0,
-   "Roughness": 1.5
+   "PlainRoughness": 0.2
   },
   "files": [
    {
@@ -1681,6 +1793,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.45,
     0.43,
@@ -1694,8 +1807,7 @@
    "Dirt": 0.3,
    "DirtCm": 5.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.45,
-   "Mixed": 0
+   "PlainRoughness": 0.45
   },
   "files": [
    {
@@ -1733,6 +1845,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.45,
     0.43,
@@ -1746,8 +1859,64 @@
    "Dirt": 0.3,
    "DirtCm": 5.0,
    "Dust": 0.1,
+   "PlainRoughness": 0.4
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorHexagon_color.jpg",
+    "sha256": "82dbde176bafcc359f6eba23d4e6617d11ce4c5d27ad1722d8f3bd216bd6967a",
+    "bytes": 239890
+   },
+   {
+    "path": "Finishes/FloorHexagon_normal.jpg",
+    "sha256": "e556de447700867b3f41a3a470d7b044a02be92fb291a4cbf3e60649e4bf07c2",
+    "bytes": 237636
+   },
+   {
+    "path": "Finishes/FloorHexagon_orm.jpg",
+    "sha256": "e9aac910383554e70243e0ccee6f8ecf6f6261f744d9e3511e0cfe288021fd25",
+    "bytes": 365643
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorMosaicOld",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Floor mosaic old",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorHexagon_color.jpg",
+    "normal": "Finishes/FloorHexagon_normal.jpg",
+    "orm": "Finishes/FloorHexagon_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.3,
+    0.28,
+    0.24
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.5,
+   "DirtCm": 5.0,
+   "Dust": 0.1,
    "PlainRoughness": 0.4,
-   "Mixed": 0
+   "Tint": [
+    0.43,
+    0.41,
+    0.37
+   ]
   },
   "files": [
    {
@@ -1785,6 +1954,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.45,
     0.43,
@@ -1798,8 +1968,7 @@
    "Dirt": 0.4,
    "DirtCm": 5.0,
    "Dust": 0.1,
-   "PlainRoughness": 0.55,
-   "Mixed": 0
+   "PlainRoughness": 0.55
   },
   "files": [
    {
@@ -1837,6 +2006,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.45,
     0.43,
@@ -1850,8 +2020,7 @@
    "Dirt": 0.2,
    "DirtCm": 5.0,
    "Dust": 0.06,
-   "PlainRoughness": 0.42,
-   "Mixed": 0
+   "PlainRoughness": 0.42
   },
   "files": [
    {
@@ -1940,6 +2109,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.6,
     0.55,
@@ -1952,8 +2122,7 @@
    "Blotches": 0.04,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.2,
-   "Mixed": 0
+   "PlainRoughness": 0.2
   },
   "files": [
    {
@@ -1991,6 +2160,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.6,
     0.55,
@@ -2003,8 +2173,7 @@
    "Blotches": 0.04,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.2,
-   "Mixed": 0
+   "PlainRoughness": 0.2
   },
   "files": [
    {
@@ -2042,6 +2211,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.6,
     0.55,
@@ -2054,8 +2224,7 @@
    "Blotches": 0.04,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.4,
-   "Mixed": 0
+   "PlainRoughness": 0.4
   },
   "files": [
    {
@@ -2093,6 +2262,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.6,
     0.55,
@@ -2105,8 +2275,7 @@
    "Blotches": 0.04,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.2,
-   "Mixed": 0
+   "PlainRoughness": 0.2
   },
   "files": [
    {
@@ -2144,6 +2313,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.6,
     0.55,
@@ -2156,8 +2326,7 @@
    "Blotches": 0.04,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.35,
-   "Mixed": 0
+   "PlainRoughness": 0.35
   },
   "files": [
    {
@@ -2195,6 +2364,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.42,
     0.4,
@@ -2207,8 +2377,7 @@
    "Blotches": 0.06,
    "Dirt": 0.2,
    "DirtCm": 4.0,
-   "PlainRoughness": 0.65,
-   "Mixed": 0
+   "PlainRoughness": 0.65
   },
   "files": [
    {
@@ -2246,6 +2415,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.0,
    "EdgeCm": 0.3,
    "Vary": 0.0,
@@ -2258,8 +2428,7 @@
     0.92,
     0.94,
     0.98
-   ],
-   "Mixed": 0
+   ]
   },
   "files": [
    {
@@ -2352,6 +2521,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.5,
     0.5,
@@ -2367,8 +2537,7 @@
    "Dirt": 0.2,
    "DirtCm": 4.0,
    "PlainRoughness": 0.32,
-   "PlainMetallic": 1.0,
-   "Mixed": 0
+   "PlainMetallic": 1.0
   },
   "files": [
    {
@@ -2406,12 +2575,12 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.3,
    "Dirt": 0.1,
    "Vary": 0.0,
    "Blotches": 0.04,
-   "PlainRoughness": 0.92,
-   "Mixed": 0
+   "PlainRoughness": 0.92
   },
   "files": [
    {
@@ -2449,12 +2618,12 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.3,
    "Dirt": 0.2,
    "Vary": 0.0,
    "Blotches": 0.08,
-   "PlainRoughness": 0.92,
-   "Mixed": 0
+   "PlainRoughness": 0.92
   },
   "files": [
    {
@@ -2492,12 +2661,60 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Wear": 0.3,
    "Dirt": 0.1,
    "Vary": 0.0,
    "Blotches": 0.04,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/CeilingMetal_color.jpg",
+    "sha256": "ffe3cd3b47a6d98dfbca859d924c06fe374c98e489a2faa8b63d190d2348d76f",
+    "bytes": 488225
+   },
+   {
+    "path": "Finishes/CeilingMetal_normal.jpg",
+    "sha256": "551206ab8e116c48e1b8f5f4c3fbd57f19885a5f2d7ffd863627f65d838c9d44",
+    "bytes": 375892
+   },
+   {
+    "path": "Finishes/CeilingMetal_orm.jpg",
+    "sha256": "6c3243511d9fdc5eda34ed771eb6d7a0e83e88772bf0e4c9cc2752b32a92b748",
+    "bytes": 235402
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingTinDark",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 60,
+  "max_texture": 1024,
+  "title": "Ceiling tin dark",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/CeilingMetal_color.jpg",
+    "normal": "Finishes/CeilingMetal_normal.jpg",
+    "orm": "Finishes/CeilingMetal_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "Wear": 0.3,
+   "Dirt": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.04,
    "PlainRoughness": 0.45,
-   "Mixed": 0
+   "Tint": [
+    0.13,
+    0.15,
+    0.125
+   ]
   },
   "files": [
    {
@@ -2535,6 +2752,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "Grain": 1.0,
    "WearColor": [
     0.42,
@@ -2547,8 +2765,7 @@
    "Vary": 0.0,
    "Blotches": 0.12,
    "Dirt": 0.2,
-   "PlainRoughness": 0.9,
-   "Mixed": 0
+   "PlainRoughness": 0.9
   },
   "files": [
    {
@@ -2691,6 +2908,7 @@
    }
   },
   "look": {
+   "Mixed": 0,
    "WearColor": [
     0.55,
     0.52,
@@ -2703,8 +2921,7 @@
    "Blotches": 0.12,
    "Dirt": 0.4,
    "DirtCm": 10.0,
-   "PlainRoughness": 0.92,
-   "Mixed": 0
+   "PlainRoughness": 0.92
   },
   "files": [
    {

@@ -527,7 +527,7 @@ def build(set_name, name):
         credit = {"title": how.get("title", s["title"]), "author": s["author"], "licence": s["licence"], "source": s["source"], "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material."}
     else:
         used = [data["sources"][key]["title"] for key in how.get("pictures", {}).values() if key.startswith("polyhaven/")]
-        credit = {"title": how.get("title", words), "author": "Off Kilter", "licence": "CC0-1.0", "source": f"Tools/assets/decor/{set_name}_shapes.py", "changes": "Made by us" + (f", with the CC0 works {', '.join(used)} from polyhaven.com." if used else ".")}
+        credit = {"title": how.get("title", words), "author": "Off Kilter", "licence": licence_of(set_name, name), "source": f"Tools/assets/decor/{set_name}_shapes.py", "changes": "Made by us" + (f", with the CC0 works {', '.join(used)} from polyhaven.com." if used else ".")}
         others = [data["sources"][key] for key in how.get("pictures", {}).values() if not key.startswith("polyhaven/")]
         if others:  # put together from works of others: Assets/CREDITS.md names each of them
             credit["sources"] = [{**{word: s[word] for word in ("title", "author", "licence", "source")}, "taken_from": urllib.parse.urlparse(s["files"][0]["url"]).netloc} for s in others]
@@ -547,6 +547,13 @@ def build(set_name, name):
     print(f"{name}: {count} triangles, {len(fields)} materials {sorted(fields)}, {[round(v) for v in size]} cm, from {low} to {high}, {stored // 1024} KB stored")
 
 
+def licence_of(set_name, name):
+    """What we made ourselves is for this game only. A model that was given away before stays that way."""
+    path = MANIFESTS / f"interior_{set_name}.json"
+    known = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    return next((entry["licence"] for entry in known if entry["id"] == f"Interior/{name}"), "none granted")
+
+
 def write_manifest(set_name):
     data, path = load_set(set_name), MANIFESTS / f"interior_{set_name}.json"
     known = {entry["id"]: entry for entry in json.loads(path.read_text(encoding="utf-8"))} if path.is_file() else {}
@@ -554,6 +561,7 @@ def write_manifest(set_name):
         note = DOWNLOADED / "DecorSources" / "entries" / set_name / f"{name}.json"
         if note.is_file():
             known[f"Interior/{name}"] = json.loads(note.read_text(encoding="utf-8"))
+            note.unlink()  # from now on the manifest knows better: an old note would undo what was changed there since
     entries = [known[f"Interior/{name}"] for name in sorted(data["models"]) if f"Interior/{name}" in known]
     path.write_text(json.dumps(entries, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return entries

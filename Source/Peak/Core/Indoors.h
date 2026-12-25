@@ -103,20 +103,20 @@ public:
 	static double Yaw(Quarter way, double turnDeg = 0.0) { return static_cast<int>(way) * 0.5 * Pi + turnDeg * DegToRad; }
 	static Frame Turned(const Frame& f, const Vec3& at, double yaw)
 	{
-		const double c = std::cos(yaw), s = std::sin(yaw);
+		const double c = Exact::Cos(yaw), s = Exact::Sin(yaw);
 		return {f.ToWorld(at), f.X * c + f.Y * s, f.Y * c - f.X * s, f.Z};
 	}
 	Frame At(double x, double y, double z, Quarter way, double turnDeg = 0.0) const { return Turned(Floor, {x, y, z}, Yaw(way, turnDeg)); }
 	/** Tipped over: lying on its back when positive, on its face when negative. 90 lies flat. */
 	static Frame Tipped(const Frame& f, double deg)
 	{
-		const double c = std::cos(deg * DegToRad), s = std::sin(deg * DegToRad);
+		const double c = Exact::Cos(deg * DegToRad), s = Exact::Sin(deg * DegToRad);
 		return {f.Origin, f.X, f.Y * c + f.Z * s, f.Z * c - f.Y * s};
 	}
 	/** Leaning to its right, or to its left when negative. */
 	static Frame Leaning(const Frame& f, double deg)
 	{
-		const double c = std::cos(deg * DegToRad), s = std::sin(deg * DegToRad);
+		const double c = Exact::Cos(deg * DegToRad), s = Exact::Sin(deg * DegToRad);
 		return {f.Origin, f.X * c - f.Z * s, f.Y, f.Z * c + f.X * s};
 	}
 	double Some(double least, double most) { return Rng.Range(least, most); }
@@ -168,11 +168,11 @@ public:
 	{
 		return Put(model, Turned(Floor, {x, y, high}, turnDeg * DegToRad), tint);
 	}
-	/** A flat lamp with the box of light that the rules for being seen know, see LightField in Tactics.h. */
-	void CeilingLamp(const char* model, double x, double y, bool warm = true, double turnDeg = 0.0, double wide = 40.0, double deep = 40.0, double high = StoreyTop - Sheet)
+	/** A flat lamp with the box of light that the rules for being seen know, see LightField in Tactics.h. `drop` is the length of its wires. */
+	void CeilingLamp(const char* model, double x, double y, bool warm = true, double turnDeg = 0.0, double wide = 40.0, double deep = 40.0, double high = StoreyTop - Sheet, double drop = 0.0)
 	{
 		const Frame at = Below(model, x, y, high, turnDeg);
-		Solid(at, {{warm ? Surface::WarmLight : Surface::Light, {-wide * 0.5, -deep * 0.5, -7.0}, {wide * 0.5, deep * 0.5, -1.0}}});
+		Solid(at, {{warm ? Surface::WarmLight : Surface::Light, {-wide * 0.5, -deep * 0.5, -7.0 - drop}, {wide * 0.5, deep * 0.5, -1.0 - drop}}});
 	}
 	/** A plain box of its own finish: a shelf board, a threshold, a sill. Only looked at. */
 	void Board(const char* finish, const Frame& f, const Vec3& low, const Vec3& high)

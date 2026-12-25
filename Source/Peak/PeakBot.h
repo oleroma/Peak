@@ -100,6 +100,8 @@ private:
 	/** What is left of the route, in cm. */
 	double RouteLeft(const APeakCharacter& Me) const;
 	bool IsRunning(const APeakCharacter& Me) const;
+	bool HasFarToGo() const;
+	double PaceAhead(const FVector& Feet) const;
 	/** The node to go to for a look at a place. The nearest one may be behind a wall. */
 	int32 NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const;
 	/** Long searches are spread out: only one of the crew does one in a frame. */
@@ -169,6 +171,8 @@ private:
 	double LeanNeeded(const APeakCharacter& Me, double Side, const FVector& Shift) const;
 	void DoPeek(const APeakCharacter& Me);
 	void EndPeek(double Pause);
+	/** Behind the corner the muzzle is down until just before the next look: held up, it would show. */
+	bool HidesGun(const APeakCharacter& Me) const;
 
 	// Hands
 	/** Bandages and reloads. True while the hands are busy with a wound. */
@@ -308,6 +312,8 @@ private:
 	double PeekLean = 0.0;
 	FVector PeekSpot = FVector::ZeroVector;
 	bool bExposed = false;
+	double Lowers = 0.0; // since when the gun is on its way down to go back behind the corner, 0 while it is not
+	bool bGunHidden = false;
 	bool bSeenThisPeek = false;
 	PeakCore::GuardHands Hands;
 	double PhaseUntil = 0.0;
@@ -329,6 +335,7 @@ private:
 	PeakCore::HeadTurn Neck;
 	double GlanceYaw = 0.0; // off LookYaw or the way
 	double GlanceUntil = 0.0;
+	double BodyYaw = 0.0;   // where the body belongs meanwhile
 	bool bBursting = false;
 	bool bBurstDone = false;
 	bool bTriggerWasDown = false;

@@ -141,7 +141,8 @@ inline void LayTable(RoomKit& r, const Frame& table, double top, double half, in
 		for (int n = 0; n < seats; ++n)
 		{
 			const double x = (n - (seats - 1) * 0.5) * step;
-			r.On(table, interrupted ? Used[r.Rng.Index(3)] : "Interior/PlaceSettingClean", x + r.Some(-2, 2), side * (half - 19), top, (side > 0 ? 0 : 180) + r.Some(-4, 4));
+			const double turn = (side > 0 ? 0 : 180) + r.Some(-4, 4), off = r.Some(-2, 2);
+			r.On(table, interrupted ? Used[r.Rng.Index(3)] : "Interior/PlaceSettingClean", x + off, side * (half - 19), top, turn);
 		}
 	}
 }
@@ -155,6 +156,26 @@ inline void ShakenWall(RoomKit& r, double x, double y, Way way, double wide, boo
 	if (cracked)
 	{
 		r.OnWall("Marks/CrackA", x + (alongX ? r.Some(-0.2, 0.2) * wide : 0), y + (alongX ? 0 : r.Some(-0.2, 0.2) * wide), 258, way, 90, 150, 0.85);
+	}
+}
+
+/** Where a piece of the ceiling came down: an uneven black hole with a broken edge, about as wide as this. */
+inline void CeilingHole(RoomKit& r, double x, double y, double size, const char* rim = "GypsumBroken")
+{
+	// Middle and half of its sides as shares of the size, and how far it is turned.
+	static constexpr double Cuts[][5] = {{0, 0, 0.40, 0.27, 9}, {0.15, -0.13, 0.27, 0.22, 37}, {-0.17, 0.12, 0.27, 0.20, -21}, {0.20, 0.14, 0.20, 0.17, 66}, {-0.24, -0.11, 0.19, 0.16, 48}, {0.02, 0.24, 0.16, 0.12, 14}};
+	const Frame hole = RoomKit::Turned(r.Floor, {x, y, 0}, r.Some(0, 2 * Pi));
+	constexpr double High = RoomKit::StoreyTop - RoomKit::Sheet;
+	double low = High - 0.2;
+	for (const bool edge : {true, false})
+	{
+		const double more = edge ? 4.5 : 0.0;
+		for (const auto& cut : Cuts)
+		{
+			low -= 0.05; // two in one plane would flicker
+			const double wide = cut[2] * size + more, deep = cut[3] * size + more;
+			r.Board(edge ? rim : "BlackPlastic", RoomKit::Turned(hole, {cut[0] * size, cut[1] * size, 0}, cut[4] * DegToRad), {-wide, -deep, low}, {wide, deep, High});
+		}
 	}
 }
 }

@@ -1749,6 +1749,78 @@
   }
  },
  {
+  "id": "Interior/CeilingLampFlatOff",
+  "kind": "static_mesh",
+  "title": "Flat ceiling lamp, switched off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff.glb",
+    "sha256": "e1d69f8517f72ac491a10b0761a34214f68b4cb34acdf0262b4a758516156d4a",
+    "bytes": 41976
+   },
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_normal.jpg",
+    "sha256": "04ae29f0d9e46dd7c33bfc11bef9ea47f2f895f65e0629da40df3d86e910b666",
+    "bytes": 6980
+   },
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_color.jpg",
+    "sha256": "3b2776f6f9a748925809c956eefde56bdbfe07beb7e8f4053109e764202b2634",
+    "bytes": 22737
+   },
+   {
+    "path": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_orm.jpg",
+    "sha256": "d6a85bea639f3f5800fba01be2d87ea327c72d5889aafc68311ada83047f46ca",
+    "bytes": 33107
+   }
+  ],
+  "main": "Interior/CeilingLampFlatOff/CeilingLampFlatOff.glb",
+  "materials": {
+   "CeilingLampFlatOff": {
+    "normal": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_normal.jpg",
+    "color": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_color.jpg",
+    "orm": "Interior/CeilingLampFlatOff/CeilingLampFlatOff_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1284,
+  "box_cm": [
+   [
+    -22.5,
+    -23.0,
+    -9.1
+   ],
+   [
+    22.5,
+    22.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/ChairDesk",
   "kind": "static_mesh",
   "title": "Swivel chair",
@@ -4419,8 +4491,8 @@
      8,
      13
     ],
-    "share": 0.6,
-    "reach": 542,
+    "share": 0.3,
+    "reach": 383,
     "color": [
      1,
      0.62,
@@ -5334,8 +5406,8 @@
      0,
      -95
     ],
-    "share": 1.2,
-    "reach": 767,
+    "share": 0.85,
+    "reach": 645,
     "color": [
      1,
      0.62,

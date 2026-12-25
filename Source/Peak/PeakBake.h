@@ -8,6 +8,7 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "PeakBake.generated.h"
 
+class UMaterialExpression;
 class UStaticMesh;
 struct FMeshDescription;
 
@@ -47,4 +48,6 @@ public:
 	/** Nanite draws no glass. */
 	UFUNCTION(BlueprintCallable, Category = "Peak") static bool TakesNanite(int32 Kind);
 	UFUNCTION(BlueprintCallable, Category = "Peak") static UStaticMesh* MakeProp(int32 Kind);
+	/** Joins an output to the strength or the roughness of a material's clear coat. Python has no names for these two inputs. */
+	UFUNCTION(BlueprintCallable, Category = "Peak") static bool ConnectCoat(UMaterialExpression* From, const FString& OutputName, bool bRoughness);
 };
