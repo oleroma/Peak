@@ -100,14 +100,12 @@ struct MenuView
 	double TrialLean = 0.0, TrialX = 0.0, TrialY = 0.0; // -1 to 1
 };
 
-/** The name of the game. The A leans out from behind the E. */
-inline void DrawName(Sheet& sheet, double x, double y, double size, double lean, const Tint& ink)
+inline void DrawName(Sheet& sheet, double x, double y, double size, const Tint& ink)
 {
 	double at = x;
-	for (const char* letter : {"P", "E", "A", "K"})
+	for (const char* letter : {"O", "F", "F", " ", "K", "I", "L", "T", "E", "R"})
 	{
-		const bool leaning = letter[0] == 'A';
-		at += sheet.Write(letter, at + (leaning ? lean * size * 0.10 : 0.0), y, size, leaning ? Ember.Faded(ink.A) : ink, 0.0, Face::Bold) + size * 0.055;
+		at += letter[0] == ' ' ? size * 0.22 : sheet.Write(letter, at, y, size, ink, 0.0, Face::Bold) + size * 0.045;
 	}
 }
 
@@ -158,7 +156,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 	double y = home ? 330.0 : 178.0;
 	if (home)
 	{
-		DrawName(sheet, left - 6.0, 118.0, 150.0, view.TrialLean, Ink);
+		DrawName(sheet, left - 6.0, 118.0, 150.0, Ink);
 		sheet.Box(left, 288.0, 64.0, 4.0, Ember);
 	}
 	else

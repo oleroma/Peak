@@ -254,7 +254,7 @@ def entry(name, mark, sources, used):
     material = {file["path"].rsplit("_", 1)[1][:-4]: file["path"] for file in files}
     homes = {"ambientcg": "ambientcg.com", "polyhaven": "polyhaven.com"}
     parts = [f"{', '.join(key.split('/')[1] for key in used if key.startswith(home))} from {site}" for home, site in homes.items() if any(key.startswith(home) for key in used)]
-    return {"id": f"Marks/{name}", "kind": "mark", "title": mark["title"], "author": "Peak", "licence": "CC0-1.0", "source": "Tools/assets/decor/marks.py",
+    return {"id": f"Marks/{name}", "kind": "mark", "title": mark["title"], "author": "Off Kilter", "licence": "CC0-1.0", "source": "Tools/assets/decor/marks.py",
             "changes": f"Made by us, with the CC0 pictures {' and '.join(parts)}." if parts else "Made by us.",
             "size_cm": mark["size_cm"], "how": mark["how"], "repeat": mark.get("repeat", ""), "max_texture": max(mark["pixels"]),
             "materials": {"mark": {**material, "roughness": mark.get("roughness", 0.95)}}, "files": files}

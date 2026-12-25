@@ -163,7 +163,7 @@ def entry_of(data, name):
         files = {role: described(how["pictures"], role) for role in ROLES}
         used = [data["sources"][key] for key, _ in drawn.get("photos", {}).values()]
         credit = ", ".join("{title} by {author} ({licence})".format(**source) for source in used)
-        entry.update(tile_cm=drawn["cm"], max_texture=drawn["size"], title=how.get("title", words), author="Peak", source="https://github.com/oleroma/Peak",
+        entry.update(tile_cm=drawn["cm"], max_texture=drawn["size"], title=how.get("title", words), author="Off Kilter", source="https://github.com/oleroma/Peak",
                      changes=f"drawn by us, with pieces of {credit}" if used else "none")
     entry["materials"] = {"surface": {role: files[role]["path"] for role in ROLES}}
     entry["look"] = how["look"]
