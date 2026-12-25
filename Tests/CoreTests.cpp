@@ -545,6 +545,20 @@ static void TestLimbDamageHinders()
 	EXPECT(!leg.CanSprint && leg.CanStand);
 	EXPECT(leg.MoveSpeed < 0.65);
 	EXPECT(leg.LimpSide < 0);
+
+	// An arm that bleeds a little waits until the leg is bandaged, also when the leg has nearly stopped bleeding.
+	Physiology both = ShootAt(pose, (pose.LegPoint(0, -1) + pose.LegPoint(1, -1)) * 0.5, WeaponId::AKM);
+	TimeUntil(both, 300, [](const Physiology&) { return false; });
+	TissueTrack graze;
+	graze.Hit = true;
+	graze.EntryZone = Zone::LeftArm;
+	graze.ZoneDamage[static_cast<int>(Zone::LeftArm)] = 40.0;
+	both.ApplyGunshot(graze);
+	EXPECT(both.LegWoundOpen() && !both.GetFunction().CanStand);
+	EXPECT(both.StartTreatment());
+	TimeUntil(both, 60, [](const Physiology& p) { return !p.Treating(); });
+	EXPECT(!both.LegWoundOpen() && both.GetFunction().CanStand);
+	EXPECT(both.StartTreatment()); // now the arm
 	EXPECT_NEAR(leg.LeanLimit, 1, 0.1);
 
 	const Vec3 upperArm = (pose.ArmPoint({0, 20, 142}) + pose.ArmPoint({4, 24, 117})) * 0.5;

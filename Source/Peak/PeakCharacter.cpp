@@ -775,12 +775,13 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Weak = 1.0 - Condition.Vision;
 	In.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
 	// Joints of a falling body ask from up to 60 cm above the floor they will lie on.
-	const double Below = Condition.Conscious ? 60.0 : 160.0;
-	Stride.Update(Pose, In, DeltaSeconds, [this, Below](double X, double Y, double Near)
+	const double Below = Condition.Conscious ? Motion.FootReach() : 160.0;
+	const bool bFalls = !Condition.Conscious;
+	Stride.Update(Pose, In, DeltaSeconds, [this, Below, bFalls](double X, double Y, double Near)
 	{
 		constexpr double Above = 60.0;
 		GroundPoint Ground;
-		Ground.Z = Below > Above ? Near - Below : Near;
+		Ground.Z = bFalls ? Near - Below : Near;
 		FHitResult Hit;
 		if (GetWorld()->LineTraceSingleByObjectType(Hit, FVector(X, Y, Near + Above), FVector(X, Y, Near - Below), FCollisionObjectQueryParams(ECC_WorldStatic)) && !Hit.bStartPenetrating)
 		{

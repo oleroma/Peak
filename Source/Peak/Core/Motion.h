@@ -59,18 +59,19 @@ inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * spee
 }
 
 /**
- * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 20 ms, so the
+ * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 17 ms, so the
  * answer to the stick is immediate and only the speed is late.
  */
 struct LegDrive
 {
-	static constexpr double PushOff = 1400.0; // from a standstill, falling as the legs have to move faster
-	static constexpr double Brake = 2000.0;    // out of a slow step, when one foot is enough
-	static constexpr double BrakeRun = 1100.0; // out of a sprint, which takes several
+	static constexpr double PushStep = 2000.0; // the first steps out of cover, from a standstill
+	static constexpr double PushRun = 1000.0;  // above a jog, falling as the legs have to move faster
+	static constexpr double Brake = 2500.0;    // up to a jog, when one foot is enough
+	static constexpr double BrakeRun = 650.0;  // out of a sprint, which takes several
 	static constexpr double Coast = 520.0;    // only slowing down
 	static constexpr double Grip = 1050.0;    // sideways, about what a boot holds on concrete
-	static constexpr double PushDelay = 0.02; // how long muscles take
-	static constexpr double Settle = 0.08;    // four times PushDelay, or it would swing past the wanted speed
+	static constexpr double PushDelay = 0.0165; // how long muscles take
+	static constexpr double Settle = 0.066;   // four times PushDelay, or it would swing past the wanted speed
 
 	Vec3 Push; // cm/s2, on the ground plane
 
@@ -98,7 +99,8 @@ struct LegDrive
 	}
 	void Reset() { Push = {}; }
 	/** The faster the body goes, the more steps it takes to stop or to turn round. Careful steps at a corner stay exact. */
-	static double Stopping(double speed) { return Lerp(Brake, BrakeRun, Ramp(speed, Pace::Walk, Pace::Sprint)); }
+	static double Stopping(double speed) { return Lerp(Brake, BrakeRun, Ramp(speed, Pace::Jog, Pace::Sprint)); }
+	static double Pushing(double speed) { return Lerp(PushStep, PushRun * (1.0 - 0.72 * std::min(speed / Pace::Sprint, 1.0)), Ramp(speed, Pace::Walk, Pace::Jog + 60.0)); }
 
 private:
 	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength)
@@ -114,7 +116,7 @@ private:
 		const double along = Dot(pull, ahead);
 		const Vec3 across = pull - ahead * along;
 		const double kept = Clamp(Dot(wanted, ahead) / std::max(speed, 1.0), 0.0, 1.0);
-		const double most = along >= 0.0 ? PushOff * (1.0 - 0.72 * std::min(speed / Pace::Sprint, 1.0)) : Lerp(Stopping(speed), Coast, kept);
+		const double most = along >= 0.0 ? Pushing(speed) : Lerp(Stopping(speed), Coast, kept);
 		// One pair of legs does both, so whoever turns hard has less left to speed up or stop with.
 		const double use = std::hypot(along / (most * strength), Length(across) / (Grip * strength));
 		return use > 1.0 ? pull * (1.0 / use) : pull;
@@ -273,6 +275,9 @@ public:
 		Show(in);
 	}
 
+	/** How far below the body a foot has to look for the ground: down a stair it lands well ahead, several treads lower. */
+	double FootReach() const { return 60.0 + Clamp(-Slope * 0.3, 0.0, 70.0); }
+
 private:
 	static constexpr double HardestShove = 1400.0;
 	static constexpr double GunDropOmega = 7.0;
@@ -301,7 +306,8 @@ private:
 	{
 		CrouchMass.Update(in.Crouched ? 1.0 : 0.0, in.Crouched ? 13.0 : 10.5, h); // down is easier than up
 		Crouch = Clamp(CrouchMass.X, 0.0, 1.0);
-		StrideLength = Pace::StrideCm(Speed, Crouch);
+		// Two or three treads at a time on a stair, not five.
+		StrideLength = Pace::StrideCm(Speed, Crouch) * (1.0 - 0.38 * Ramp(std::fabs(Slope) / std::max(Speed, 60.0), 0.15, 0.55));
 		Amount.Update(Grounded ? Clamp(Speed / 450.0, 0.0, 1.0) : 0.0, 14.0, h);
 		StrideAmount = Clamp(Amount.X, 0.0, 1.0);
 		if (!Grounded)
