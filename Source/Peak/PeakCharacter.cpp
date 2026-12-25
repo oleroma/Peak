@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/Gear.h"
+#include "Core/Outline.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -466,8 +467,12 @@ FQuat APeakCharacter::EyeTurn() const
 TissueTrack APeakCharacter::Probe(const FVector& Start, const FVector& Direction, double LengthCm, const Cartridge& Round, double SpeedMps) const
 {
 	const FTransform Frame = BodyFrame();
-	return TraceBody(Pose, Peak::ToCore(Frame.InverseTransformPosition(Start)),
-		Peak::ToCore(Frame.InverseTransformVectorNoScale(Direction)), LengthCm, Round, SpeedMps);
+	const Vec3 From = Peak::ToCore(Frame.InverseTransformPosition(Start)), Way = Peak::ToCore(Frame.InverseTransformVectorNoScale(Direction));
+	if (const PersonPose* Drawn = Person ? Person->DrawnBones() : nullptr)
+	{
+		return TraceOutlined(Pose, BodyOutline(Wears, *Drawn, Pose), From, Way, LengthCm, Round, SpeedMps);
+	}
+	return TraceBody(Pose, From, Way, LengthCm, Round, SpeedMps);
 }
 
 // ---------------------------------------------------------------- frame

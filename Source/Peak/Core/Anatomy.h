@@ -325,13 +325,12 @@ inline bool IsInelastic(Organ o)
 	return o == Organ::Brain || o == Organ::Liver || o == Organ::Spleen || o == Organ::LeftKidney || o == Organ::RightKidney;
 }
 
-/** Follows one projectile through the body until it stops or leaves. Speed is in m/s, distances in cm. */
-inline TissueTrack TraceBody(const BodyPose& pose, const Vec3& origin, const Vec3& dir, double maxDistance,
-	const Cartridge& round, double speed)
+/** Follows one projectile through these zones and the organs until it stops or leaves. After deepest cm of tissue it meets no more. */
+inline TissueTrack TraceZones(const std::vector<BodyCapsule<Zone>>& zones, const BodyPose& pose, const Vec3& origin, const Vec3& dir,
+	double maxDistance, const Cartridge& round, double speed, double deepest = 1e9)
 {
 	constexpr double StopSpeed = 60.0, Step = 0.25;
 	TissueTrack track;
-	const auto zones = BodyZones(pose);
 	std::vector<Interval> zoneSpans(zones.size());
 	Interval body;
 	for (size_t i = 0; i < zones.size(); ++i)
@@ -360,7 +359,7 @@ inline TissueTrack TraceBody(const BodyPose& pose, const Vec3& origin, const Vec
 	const double decay = std::log(round.MuzzleVelocity / StopSpeed) / round.GelPenetrationCm;
 	double depth = 0.0;
 	double t = body.Enter;
-	for (; t < body.Exit && speed > StopSpeed; t += Step)
+	for (; t < body.Exit && speed > StopSpeed && depth < deepest; t += Step)
 	{
 		const double mid = t + Step * 0.5;
 		int zone = -1;
@@ -405,7 +404,14 @@ inline TissueTrack TraceBody(const BodyPose& pose, const Vec3& origin, const Vec
 	}
 	track.ExitDistance = std::min(t, body.Exit);
 	track.ExitPoint = origin + dir * track.ExitDistance;
-	track.ExitSpeed = t >= body.Exit && speed > StopSpeed ? speed : 0.0;
+	track.ExitSpeed = (t >= body.Exit || depth >= deepest) && speed > StopSpeed ? speed : 0.0;
 	return track;
+}
+
+/** Follows one projectile through the body until it stops or leaves. Speed is in m/s, distances in cm. */
+inline TissueTrack TraceBody(const BodyPose& pose, const Vec3& origin, const Vec3& dir, double maxDistance,
+	const Cartridge& round, double speed)
+{
+	return TraceZones(BodyZones(pose), pose, origin, dir, maxDistance, round, speed);
 }
 }
