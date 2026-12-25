@@ -840,9 +840,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
 	const double Reach = Carry.x + Shown.MuzzleForwardCm + 4.0;
-	constexpr double Beyond = 40.0;
 	FHitResult Wall;
-	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + Beyond), ECC_Visibility);
+	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + CornerCarry::SeesCm), ECC_Visibility);
 	const double Free = bWall ? static_cast<double>(Wall.Distance) : 1e6;
 	CornerWay.Update(Corner, Reach, Free, Shown.MuzzleForwardCm, DeltaSeconds);
 

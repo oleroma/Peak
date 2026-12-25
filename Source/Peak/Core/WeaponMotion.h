@@ -907,7 +907,11 @@ private:
 		const ReadyPose ready = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At);
 		Back = Fresh ? ready.BackCm : MoveTowards(Back, ready.BackCm, haste * 300.0 * dt);
 		const double raised = Pitch / 64.0;
-		Vec3 at = hip * (1.0 - aim.Share) + sighted * aim.Share + Vec3{-Back, -3.0 * raised, -aim.DipCm - 5.0 * raised};
+		// All of it together no faster than hands carry a gun, however many reasons there are to move it at once.
+		const Vec3 place = hip * (1.0 - aim.Share) + sighted * aim.Share + Vec3{-Back, -3.0 * raised, -aim.DipCm - 5.0 * raised}, way = place - Place;
+		const double most = 370.0 * dt, far = Length(way);
+		Place = Fresh || far <= most ? place : Place + way * (most / far);
+		Vec3 at = Place;
 		Vec3 turn{Pitch - aim.DipCm * 1.4, 7.0 * raised, aim.RollDeg - 14.0 * raised};
 
 		Low.Step(in.Lowered && Doing != Action::Reload ? 1.0 : 0.0, 11.0, 1.0, dt);
@@ -1039,6 +1043,7 @@ private:
 	DampedSpring Lag[5];    // pitch, yaw, x, y, z
 	DampedSpring Squeeze, Low, Space;
 	double LevelShare = 1.0, Pitch = 0.0, Back = 0.0;
+	Vec3 Place;
 	double LastYaw = 0.0, LastPitch = 0.0;
 	Vec3 LastVelocity;
 	Vec3 ShownAt, ShownTurn;
