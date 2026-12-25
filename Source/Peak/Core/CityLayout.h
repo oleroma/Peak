@@ -278,6 +278,7 @@ public:
 		const Vec3 lip{1000, 0, 0};
 		Wreck.Origin = lip - Wreck.X * HalfWidth;
 
+		Plan = StreetPlan::InARow(Alder.Origin.x, Birch.Origin.x, HalfWidth);
 		BuildStreet();
 		BuildTower(Region::Birch, Birch, BirchStoreys);
 		BuildTower(Region::Alder, Alder, AlderStoreys);
@@ -300,6 +301,13 @@ public:
 		DressBuilding();
 		LayFloors();
 		DressWalls();
+	}
+
+	/** Only the streets and houses of a plan, for pictures of a city whose towers are still being shaped. */
+	explicit CityLayout(const StreetPlan& plan) : Plan(plan), Rng(7), Extra(1919)
+	{
+		BuildStreet();
+		BuildLastStretch();
 	}
 
 	/** Shortest walking route between two nodes, both included. Empty when there is none. */
@@ -5672,82 +5680,6 @@ private:
 		AddShoe(Place(g, {-560, -820, 0}, 1.9), Surface::Fabric);
 	}
 
-	/** From either door to the cafe at the far end: cars to go between, the last lamps, and then nothing more to get past. */
-	void BuildLastStretch()
-	{
-		struct Stopped { double X, Y, Turn; Surface Body; bool Lit, Open; };
-		static constexpr Stopped Cars[] = {
-			{-2900, -1710, 0.4, Surface::White, true, true}, {-3322, -2018, -0.2, Surface::Steel, false, false}, {-2110, -2490, 2.9, Surface::Fabric, false, true},
-			{-1310, -2510, 0.1, Surface::DarkConcrete, true, true}, {-890, -2100, -0.4, Surface::Steel, false, false}};
-		const Frame street{{0, 0, -2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-		const auto free = [&](const Vec3& at)
-		{
-			return std::none_of(Blocks.begin(), Blocks.end(), [&](const Block& b)
-			{
-				return b.When != Moment::Before && b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && std::hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 250;
-			});
-		};
-		for (const Stopped& c : Cars)
-		{
-			if (free({c.X, c.Y, 0}))
-			{
-				AddCar(Place(street, {c.X, c.Y, 0}, c.Turn), c.Body, c.Lit, c.Open);
-			}
-		}
-		// A bus with its lights on and its doors open, and a delivery van: tall enough to stand behind.
-		const Frame bus = Place(street, {-2500, -2100, 0});
-		const size_t busFrom = Blocks.size();
-		Add(bus, {-560, -118, 32}, {560, 118, 120}, Surface::Fabric);
-		Add(bus, {-556, -114, 120}, {556, 114, 236}, Surface::Glass);
-		Add(bus, {-560, -118, 236}, {560, 118, 300}, Surface::White);
-		for (int post = 0; post < 7; ++post)
-		{
-			const double x = -556 + post * 185.0;
-			Add(bus, {x - 5, -119, 120}, {x + 5, -112, 236}, Surface::DarkConcrete);
-			Add(bus, {x - 5, 112, 120}, {x + 5, 119, 236}, Surface::DarkConcrete);
-		}
-		for (const double x : {-400.0, 380.0})
-		{
-			Add(bus, {x - 48, -120, 0}, {x + 48, -86, 90}, Surface::Asphalt);
-			Add(bus, {x - 48, 86, 0}, {x + 48, 120, 90}, Surface::Asphalt);
-		}
-		for (const double x : {-545.0, 545.0}) // its corners are wide enough to hide a face
-		{
-			Add(bus, {x - 13, -118, 120}, {x + 13, -86, 236}, Surface::White);
-			Add(bus, {x - 13, 86, 120}, {x + 13, 118, 236}, Surface::White);
-		}
-		Add(bus, {-460, -13, 228}, {460, 13, 234}, Surface::Light); // wide enough to count as a lamp
-		Add(bus, {558, -96, 60}, {562, -60, 80}, Surface::WarmLight);
-		Add(bus, {558, 60, 60}, {562, 96, 80}, Surface::WarmLight);
-		DressBus(busFrom, bus);
-		const Frame van = Place(street, {-1690, -2110, 0}, 0.1);
-		const size_t vanFrom = Blocks.size();
-		// Its side door is open and the light in the hold is on: whoever stands before it stands out.
-		Add(van, {-240, -98, 30}, {130, 98, 62}, Surface::White);
-		Add(van, {-240, -98, 216}, {130, 98, 232}, Surface::White);
-		Add(van, {-240, 92, 62}, {130, 98, 216}, Surface::White);
-		Add(van, {-240, -98, 62}, {-234, 92, 216}, Surface::White);
-		Add(van, {124, -98, 62}, {130, 92, 216}, Surface::White);
-		Add(van, {-234, -98, 62}, {-130, -92, 216}, Surface::White);
-		Add(van, {50, -98, 62}, {124, -92, 216}, Surface::White);
-		Add(van, {-232, -104, 62}, {-60, -100, 216}, Surface::White); // the door, slid back
-		Add(van, {-80, -20, 210}, {40, 10, 216}, Surface::Light);
-		for (const double side : {-1.0, 1.0})
-		{
-			Add(van, {234, side * 72 - 14, 70}, {237, side * 72 + 14, 88}, Surface::WarmLight);
-		}
-		Add(van, {130, -94, 30}, {235, 94, 112}, Surface::White);
-		Add(van, {130, -90, 112}, {180, 90, 205}, Surface::Glass);
-		for (const double x : {-150.0, 150.0})
-		{
-			Add(van, {x - 36, -100, 0}, {x + 36, 100, 70}, Surface::Asphalt);
-		}
-		const int metal = DressVehicle(vanFrom, van, PropKind::VanBody, PropPaint::White, PropKind::VanWindows);
-		Show(metal, PropKind::VanTrim, van, PropPaint::White);
-		ShowWheels(metal, van, {-150.0, 150.0}, 98, 33);
-		LightTheLastPost(street);
-	}
-
 	/** The boxes since then get a body, and those of glass among them panes that can break. Returns the set of the body. */
 	int DressVehicle(size_t from, const Frame& at, PropKind body, PropPaint paint, PropKind windows)
 	{
@@ -5774,96 +5706,6 @@ private:
 			Show(set, PropKind::HeavyWheel, Place(f, {x, -out, radius}, Pi), PropPaint::White, {size, size, size});
 		}
 	}
-	/** One sees and shoots through it at the height of the windows; the seats end where the box below them does. */
-	void DressBus(size_t from, const Frame& bus)
-	{
-		const int set = DressVehicle(from, bus, PropKind::BusBody, PropPaint::CarRed, PropKind::BusWindows);
-		Show(set, PropKind::BusTrim, bus);
-		Show(set, PropKind::BusSign, bus);
-		Show(set, PropKind::BusCab, bus);
-		for (int bay = 0; bay < 6; ++bay)
-		{
-			// The first and the last window are shorter, there the corners are round.
-			const double a = std::max(-556 + bay * 185.0, -530.0), b = std::min(-371 + bay * 185.0, 530.0), x = (a + b) * 0.5, wide = (b - a) / 185.0;
-			const bool door = bay == 3 || bay == 5;
-			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}), PropPaint::White, {wide, 1, 1});
-			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}, Pi), PropPaint::White, {wide, 1, 1});
-			if (door)
-			{
-				const double left = bay == 5 ? 437.0 : x - 83.0, right = bay == 5 ? 527.0 : x + 83.0;
-				Show(set, PropKind::BusDoor, Place(bus, {(left + right) * 0.5, 0, 0}), PropPaint::White, {(right - left) / 166.0, 1, 1});
-			}
-			for (const double at : {-44.0, 42.0})
-			{
-				if (!door)
-				{
-					Show(set, PropKind::BusSeats, Place(bus, {x + at, 0, 0}), PropPaint::Mustard);
-				}
-				if (bay < 5) // the driver has the last window to himself
-				{
-					Show(set, PropKind::BusSeats, Place(bus, {x - at, 0, 0}, Pi), PropPaint::Mustard);
-				}
-			}
-		}
-		ShowWheels(set, bus, {-400.0, 380.0}, 116, 46);
-	}
-
-	/**
-	 * Whoever stands guard in the street has to be found at a glance, and not because he shines: there is something lighter
-	 * behind him from wherever the player comes. In line with the street that is a lorry with its hold lit and a fire beside it,
-	 * across it the lit shops of the north row. Every lamp costs, so there are few, and each lights a pale thing.
-	 */
-	void LightTheLastPost(const Frame& street)
-	{
-		const Frame lorry = Place(street, {-690, -2360, 0});
-		const size_t from = Blocks.size();
-		Add(lorry, {-310, -120, 70}, {130, 120, 100}, Surface::Steel);
-		Add(lorry, {-310, -120, 100}, {130, -115, 326}, Surface::White);
-		Add(lorry, {-310, 115, 100}, {130, 120, 326}, Surface::White);
-		Add(lorry, {-310, -115, 320}, {130, 115, 326}, Surface::White);
-		Add(lorry, {124, -115, 100}, {130, 115, 320}, Surface::White);
-		Add(lorry, {138, -108, 48}, {310, 108, 242}, Surface::Steel);
-		for (const double x : {-190.0, 222.0})
-		{
-			Add(lorry, {x - 42, -112, 0}, {x + 42, 112, 70}, Surface::Asphalt);
-		}
-		DressAs(from, PropKind::Lorry, lorry, PropPaint::CarBlue);
-		Show(Blocks.back().Prop, PropKind::LorryCab, lorry, PropPaint::CarBlue);
-		ShowWheels(Blocks.back().Prop, lorry, {-190.0, 222.0}, 112, 46);
-		Add(lorry, {-200, -14, 312}, {-60, 14, 318}, Surface::Light);
-		AddFire({-890, -2100, -2}, 90);
-
-		// What falls out of three shop windows. The lamps themselves hang inside, so nothing is seen here.
-		const size_t shops = Blocks.size();
-		for (const double x : {-1919.0, -469.0, 256.0})
-		{
-			AddBetween({x - 70, -StreetPlan::Wall + 30, StreetPlan::Pavement + 214}, {x + 70, -StreetPlan::Wall + 57, StreetPlan::Pavement + 219}, Surface::WarmLight);
-		}
-		Hide(shops);
-		const Frame stop = OnWall({}, {-1370, -StreetPlan::Wall + 60, StreetPlan::Pavement}, {0, -1, 0});
-		const size_t shelter = Blocks.size();
-		Add(stop, {-155, -125, 232}, {155, 5, 242}, Surface::Steel);
-		for (const double x : {-150.0, -3.0, 144.0})
-		{
-			Add(stop, {x, -4, 0}, {x + 6, 2, 232}, Surface::Steel);
-		}
-		Add(stop, {-147, -3, 26}, {147, 1, 31}, Surface::Steel);
-		Add(stop, {-147, -3, 206}, {147, 1, 211}, Surface::Steel);
-		Add(stop, {140, -118, 20}, {154, -4, 34}, Surface::Steel); // around the poster
-		Add(stop, {140, -118, 206}, {154, -4, 220}, Surface::Steel);
-		Add(stop, {140, -118, 0}, {154, -110, 232}, Surface::Steel);
-		Add(stop, {140, -12, 20}, {154, -4, 220}, Surface::Steel);
-		Add(stop, {-125, -48, 42}, {90, -14, 47}, Surface::Wood);
-		for (const double x : {-105.0, 65.0})
-		{
-			Add(stop, {x, -42, 0}, {x + 5, -20, 42}, Surface::Steel);
-		}
-		DressAs(shelter, PropKind::BusStop, stop);
-		Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
-		Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
-		Add(stop, {-60, -76, 226}, {60, -48, 231}, Surface::Light);
-	}
-
 	/** A box on a wall with a lit front, as advertising has it: a headline, a row of houses, small print. It is no white hole. */
 	void AddLightBox(const Frame& wall, double half, double low, double high, Surface glow)
 	{
@@ -6022,15 +5864,15 @@ private:
 		const auto stop = [this](const char* name, const char* goal, Region where, int k, Tension mood, FlatPoint arrive, FlatPoint look, FlatPoint leave,
 			FlatPoint first = {}, FlatPoint second = {})
 		{
-			const Frame g = where == Region::Street ? Frame{} : FloorOf(where, k);
-			const auto at = [&](const FlatPoint& p) { return g.ToWorld({p.X, p.Y, where == Region::Street ? -2.0 : 0.0}); };
+			const Frame g = where == Region::Street ? Plan.Last : FloorOf(where, k);
+			const auto at = [&](const FlatPoint& p) { return g.ToWorld({p.X, p.Y, 0}); };
 			const bool two = first.X != 0.0 || first.Y != 0.0;
 			Way.push_back({name, goal, where, k, mood, at(arrive), at(look), at(leave), {two ? at(first) : Vec3{}, two ? at(second) : Vec3{}}, {}, {}, g.Z});
 		};
 		const auto on = [this](FlatPoint p, double height)
 		{
 			const WayStop& last = Way.back();
-			return last.Where == Region::Street ? Vec3{p.X, p.Y, height - 2} : FloorOf(last.Where, last.Storey).ToWorld({p.X, p.Y, height});
+			return (last.Where == Region::Street ? Plan.Last : FloorOf(last.Where, last.Storey)).ToWorld({p.X, p.Y, height});
 		};
 		const auto crew = [&](WeaponId gun, FlatPoint feet, FlatPoint look, FlatPoint rounds, FlatPoint flank)
 		{
@@ -6135,30 +5977,31 @@ private:
 		rounds(MP5A3, 10, {-300, 90}, 115);
 		bandage({-160, 300}, 115);
 
-		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, -1500}, {-2700, -2300}, {StreetEndX, StreetEndY});
+		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, 775}, {-2700, -25}, {500, -425}); // past the last tables of the cafe, under a lamp
 		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
-		crew(M4A1, {-1150, -1950}, {-3100, -1500}, {-1100, -1500}, {-1900, -2300});
-		bandage({-2500, -1500}, 0);
+		crew(M4A1, {-1150, 325}, {-3100, 775}, {-1100, 775}, {-1900, -25});
+		bandage({-2500, 775}, 0);
 	}
-
-	/** Where it is over: past the last tables of the cafe, under a lamp. */
-	static constexpr double StreetEndX = 500.0, StreetEndY = -2700.0;
 
 	// Outdoors, in StreetLayout.h
 	void BuildStreet();
-	bool Outdoors(double x, double y, double margin) const;
 	void Hide(size_t from);
 	void AddBetween(const Vec3& a, const Vec3& b, Surface s);
+	void Cover(const Footprint& shape, double low, double top, Surface s);
 	void LayGround();
 	void BuildHouses();
 	void BuildPavements();
-	void AddStreetLamp(double x, double y, double way, bool lit);
+	void PaintRoads();
+	void AddStreetLamp(const Frame& foot, bool lit);
 	void LightTheStreets();
 	void SetOutCafes();
 	void StrewRubble();
 	void AddStoppedCar(const Frame& at, double fate);
 	void StopTraffic();
 	void CloseStreets();
+	void BuildLastStretch();
+	void DressBus(size_t from, const Frame& bus);
+	void LightTheLastPost();
 
 	void LinkNavigation()
 	{
