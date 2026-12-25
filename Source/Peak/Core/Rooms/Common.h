@@ -5,6 +5,44 @@
 
 namespace PeakCore::Rooms
 {
+/** What stands between the windows of an outer wall, for every tile of it along the wall: where the piers are and how high the openings go. */
+struct WindowPlan
+{
+	double Piers[3][2] = {{0, 35}, {185, 215}, {365, 400}}; // Core/TowerWalls.h has the same numbers for the outside
+	double Head = 300.0;
+};
+
+/** The inner side of an outer wall above its parapet: the piers and the lintel, down to the pane. Where the tower has them as walls of its own nothing is added. */
+inline void LineWindows(RoomKit& r, Way in, double from, double to, const char* finish, const WindowPlan& plan = {}, double depth = 11.0)
+{
+	const bool alongX = in == Way::East || in == Way::West;
+	const double out = in == Way::East || in == Way::North ? -1.0 : 1.0, face = out * 1175.0;
+	const auto board = [&](double a, double b, double low, double high)
+	{
+		a = std::max(a, from);
+		b = std::min(b, to);
+		const double middle = (a + b) * 0.5, inside = face + out * 3.0;
+		if (b - a < 1 || (alongX ? r.IsSolid(middle, inside, (low + high) * 0.5) : r.IsSolid(inside, middle, (low + high) * 0.5)))
+		{
+			return;
+		}
+		const double near = std::min(face, face + out * depth), far = std::max(face, face + out * depth);
+		r.Board(finish, alongX ? Vec3{a, near, low} : Vec3{near, a, low}, alongX ? Vec3{b, far, high} : Vec3{far, b, high});
+	};
+	for (double tile = -1200.0; tile < 1200.0; tile += 400.0)
+	{
+		if (tile + 400.0 <= from || tile >= to)
+		{
+			continue;
+		}
+		for (const double (&pier)[2] : plan.Piers)
+		{
+			board(tile + pier[0], tile + pier[1], 90, plan.Head);
+		}
+		board(tile, tile + 400.0, plan.Head, RoomKit::StoreyTop - RoomKit::Sheet);
+	}
+}
+
 /** The middle of the lower edge of a window: the inner face of its wall, and the way that looks into the room. */
 struct WindowPlace
 {

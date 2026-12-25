@@ -340,8 +340,7 @@ def draw_marks(level, shelf):
     for name, rows in marks.items():
         rows = np.array(rows)
         middle, right, up = rows[:, :3], rows[:, 3:6] * rows[:, 12, None] * 0.5, rows[:, 9:12] * rows[:, 13, None] * 0.5
-        # Seen from the front a frame's x points to the left, because y comes out of the surface and the axes are left-handed.
-        mesh = quads(name, (np.stack([middle + right - up, middle - right - up, middle - right + up, middle + right + up], 1) * FLIP * 0.01).reshape(-1, 3))
+        mesh = quads(name, (np.stack([middle - right - up, middle + right - up, middle + right + up, middle - right + up], 1) * FLIP * 0.01).reshape(-1, 3))
         corner_layer(mesh, "Card", np.stack([np.stack([rows[:, 14] * u, np.full(len(rows), v)], 1) for u, v in ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))], 1).reshape(-1, 2))
         corner_layer(mesh, "Strength", np.repeat(rows[:, 15], 4))
         corner_layer(mesh, "Tint", np.repeat(rows[:, 16:19], 4, 0))

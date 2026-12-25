@@ -32,6 +32,9 @@ const FPeakShape* MagazineHand(PeakCore::WeaponId Id, PeakCore::Attire Dress);
 /** Look is the number of a PeakCore::LookOf. */
 const FPeakShape* Body(PeakCore::BodyPiece Piece, PeakCore::Attire Dress, PeakCore::HandShape Hand, int32 Look = 0);
 
+/** A square of 100 cm on x and z that looks along y. Its picture runs once along x and down along z. */
+const FPeakShape* Card();
+
 /** How many looks people in these clothes have. Behind the crew's masks only their build differs. */
 int32 LooksOf(PeakCore::Attire Dress);
 

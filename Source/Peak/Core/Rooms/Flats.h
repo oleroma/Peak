@@ -13,9 +13,10 @@ inline void FirstLivingRoom(RoomKit& r)
 	look.Floor = "FloorHerringbone";
 	look.SkirtingHigh = 11;
 	r.Room(250, -200, 1200, 400, look);
+	LineWindows(r, Way::South, -200, 400, look.Walls);
 	for (const double y : {-110.0, 110.0, 290.0})
 	{
-		DressWindow(r, {1175, y, Way::South}, {"Interior/CurtainOpen", nullptr, {0.62, 0.70, 0.66}, y > 100 && y < 120 ? false : true});
+		DressWindow(r, {1175, y, Way::South}, {"Interior/CurtainOpen", nullptr, {0.62, 0.70, 0.66}, y < 100 || y > 120});
 	}
 
 	// The table. Somebody jumped up so fast that the chair fell.
@@ -68,7 +69,14 @@ inline void FirstLivingRoom(RoomKit& r)
 	r.On(media, "Props/Television", 0, 16, 58);
 	r.On(media, "Interior/BooksRowB", -70, 30, 58);
 	r.On(media, "Interior/CandleGlass", 72, 20, 58);
-	r.Put("Interior/OttomanRound", 846, -160, Way::East);
+	r.Put("Interior/OttomanRound", 846, -150, Way::East);
+	r.Hang("Props/PictureSunflowers", 512, -194, 172, Way::East);
+	r.Hang("Props/PictureVenice", 876, -194, 172, Way::East);
+	r.Put("Props/Plant", 556, -150, Way::East);
+	r.Hang("Interior/ShelfWall", 690, -194, 206, Way::East);
+	const Frame high = r.At(690, -194, 206, Way::East);
+	r.On(high, "Interior/BooksRowA", -20, 11, 0);
+	r.On(high, "Interior/CandleGlass", 32, 11, 0);
 
 	// Books beside the door from the landing, some of them on the floor.
 	for (const double y : {351.0, 270.0})
@@ -120,6 +128,7 @@ inline void FirstKitchen(RoomKit& r)
 	look.Walls = "PaintWhite";
 	look.Floor = "FloorTilesGrey";
 	r.Room(640, -700, 1200, -200, look);
+	LineWindows(r, Way::South, -700, -200, look.Walls);
 
 	// Along the windows.
 	double y = -664;
@@ -176,7 +185,6 @@ inline void FirstKitchen(RoomKit& r)
 	r.On(work, "Interior/Toaster", -22, 20, 91, 4);
 	r.On(work, "Interior/MilkCarton", 30, 40, 91, 24);
 	r.On(work, "Interior/PlateDinner", -14, 46, 91);
-	r.OnFloor("Marks/SpillFood", 800, -300, 50, 50, 70);
 
 	// The fridge was left open.
 	r.Stand("Interior/KitchenTall60", r.At(1010, -693.5, 0, Way::East), front);
@@ -220,11 +228,16 @@ inline void FirstBathroom(RoomKit& r)
 	r.Hang("Interior/TowelRail", 256, -470, 130, Way::North);
 	const Frame machine = r.Stand("Interior/WashingMachine", 380, -693.4, Way::East);
 	r.On(machine, "Interior/TowelStack", 0, 30, 85);
-	r.Stand("Interior/LaundryBasket", 442, -664, Way::East, 12);
-	r.Put("Interior/BathMat", 372, -330, Way::North, 90);
+	r.Stand("Interior/LaundryBasket", 562, -664, Way::East, 12);
+	r.Put("Interior/BathMat", 378, -330, Way::North, 90);
+	r.Put("Interior/BathMat", 582, -286, Way::West, 4);
+	r.Stand("Interior/ShowerCabin", 482, -693.4, Way::East);
+	r.Hang("Interior/ShelfWall", 634, -330, 150, Way::South);
+	r.On(r.At(634, -330, 150, Way::South), "Interior/BottlesBath", -10, 11, 0);
+	r.On(r.At(634, -330, 150, Way::South), "Interior/TowelStack", 24, 12, 0);
+	r.Hang("Interior/CoatHook", 634, -480, 176, Way::South);
 	r.CeilingLamp("Interior/CeilingLampFlat", 440, -440);
 	r.Hang("Interior/SwitchLight", 458, -206, 106, Way::West);
-	r.OnFloor("Marks/WetFloor", 420, -350, 150, 150);
 	r.OnWall("Marks/CrackStair", 400, -694, 120, Way::East, 170, 130, 0.8);
 }
 
@@ -271,6 +284,7 @@ inline void SecondLivingRoom(RoomKit& r)
 	look.Floor = "FloorOak";
 	look.SkirtingHigh = 9;
 	r.Room(-1200, -400, 0, 400, look);
+	LineWindows(r, Way::North, -400, 400, look.Walls);
 	for (const double y : {-290.0, -110.0, 110.0, 290.0})
 	{
 		DressWindow(r, {-1175, y, Way::North}, {"Interior/CurtainOpen", y > 0 ? "Interior/CurtainSheer" : nullptr, {0.86, 0.84, 0.78}, std::fabs(y) > 200});
@@ -370,6 +384,10 @@ inline void SecondBedroom(RoomKit& r)
 	way.Walls = "PaintWarm";
 	way.Floor = "FloorOak";
 	r.Room(0, 800, 1200, 1200, way);
+	LineWindows(r, Way::North, 400, 1200, look.Walls);
+	LineWindows(r, Way::West, -1200, 0, look.Walls);
+	LineWindows(r, Way::West, 0, 1200, "PaintWarm");
+	LineWindows(r, Way::South, 800, 1200, "PaintWarm");
 	for (const double y : {510.0, 690.0, 910.0, 1090.0})
 	{
 		DressWindow(r, {-1175, y, Way::North}, {"Interior/CurtainOpen", y < 700 ? "Interior/CurtainSheer" : nullptr, {0.70, 0.62, 0.66}, y > 600 && y < 1000});
@@ -416,6 +434,9 @@ inline void FlatsLandings(RoomKit& r)
 	r.Room(876, 400, 1200, 800, look);
 	r.Room(-1200, -1200, -400, -400, look);
 	r.Room(-400, -1200, 0, -800, look);
+	LineWindows(r, Way::North, -1200, -400, look.Walls);
+	LineWindows(r, Way::East, -1200, 0, look.Walls);
+	LineWindows(r, Way::South, 400, 800, look.Walls);
 	r.Hang("Interior/SignExitWall", 480, 794, 236, Way::West);
 	r.Hang("Interior/Extinguisher", 870, 700, 92, Way::South);
 	r.Hang("Interior/CallPoint", 870, 640, 140, Way::South);
@@ -438,6 +459,8 @@ inline void FlatsBurning(RoomKit& r)
 	look.Skirting = "PaintCharcoal";
 	r.Room(0, -1200, 1200, -794, look);
 	r.Room(250, -794, 1200, -700, look);
+	LineWindows(r, Way::South, -1200, -700, look.Walls);
+	LineWindows(r, Way::East, 0, 1200, look.Walls);
 	r.OnFloor("Marks/ScorchFloor", 900, -950, 260, 260);
 	r.OnFloor("Marks/ScorchFloor", 560, -960, 220, 220, 40);
 	r.OnFloor("Marks/AshScatter", 760, -1050, 200, 200);

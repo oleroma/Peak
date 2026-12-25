@@ -310,6 +310,12 @@ public:
 		return Stand(model, Turned(hinge, {side * free, 5.0, 0}, swing * DegToRad), tint, {free / 90.0, 1.0, 1.0});
 	}
 
+	/** Whether there is a wall, a column or a slab at this place. */
+	bool IsSolid(double x, double y, double z) const
+	{
+		return std::any_of(Shell.begin(), Shell.end(), [x, y, z](const Piece& p) { return x > p.Low.x && x < p.High.x && y > p.Low.y && y < p.High.y && z > p.Low.z && z < p.High.z; });
+	}
+
 	static bool IsLintel(const Piece& p)
 	{
 		const double thin = std::min(p.High.x - p.Low.x, p.High.y - p.Low.y), wide = std::max(p.High.x - p.Low.x, p.High.y - p.Low.y);

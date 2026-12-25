@@ -280,7 +280,7 @@ class Shelf:
             colour = s.image(self.path(entry, given["color"]), uv, True)[0] * s.attribute("Tint")[0]
             cover = s.image(self.path(entry, given["mask"]), uv)[0][0] * strength
             if entry["how"] == "cover":
-                s.finish(s.mix(s.clear(), self.seen(s, s.principled(colour, given.get("roughness", 0.95)), colour), s.above(cover, 0.3333)))
+                s.finish(s.mix(s.clear(), self.seen(s, s.principled(colour, given.get("roughness", 0.95)), colour), s.saturate(cover)))
             else:
                 s.finish(s.node("ShaderNodeBsdfTransparent", {"Color": colour * cover + (1.0 - cover)}).outputs[0])
         return self.once(name, build)
