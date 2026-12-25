@@ -125,6 +125,16 @@ void TestGlances()
 	EXPECT(NextGlance(CrewMood::Hunting, false, 1.0, 0.5).Seconds < NextGlance(CrewMood::Searching, false, 1.0, 0.5).Seconds);
 }
 
+void TestFront()
+{
+	// Two mates to the east hold him there, whoever comes from the north is already at his side.
+	const Vec3 front = FrontOf({0, 0, 0}, {0, 900, 0}, {{500, 40, 0}, {900, -60, 0}});
+	EXPECT(front.x > 0.99 && std::fabs(front.y) < 0.1);
+	EXPECT(FrontOf({0, 0, 0}, {0, 900, 0}, {}).y > 0.99);                            // alone: from him
+	EXPECT(FrontOf({0, 0, 0}, {0, 900, 0}, {{500, 0, 0}, {-500, 0, 0}}).y > 0.99);     // they stand on both sides
+	EXPECT(IsSpared(1.0, false) && !IsSpared(1.0, true) && !IsSpared(6.5, false));
+}
+
 void TestWayRound()
 {
 	std::printf("the way round\n");
@@ -248,6 +258,7 @@ int main()
 	TestTurning();
 	TestGlances();
 	TestTogether();
+	TestFront();
 	TestWayRound();
 	return Report();
 }

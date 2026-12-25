@@ -135,5 +135,6 @@ private:
 	TArray<FVector> Landings;
 	double StripWait = 0.0;
 	int32 NextStain = 0;
+	TArray<UInstancedStaticMeshComponent*> RehearsedMarks; // only compared and moved in the first two seconds
 	int32 NextHole = 0;
 };

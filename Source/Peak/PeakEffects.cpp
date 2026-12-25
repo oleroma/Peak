@@ -711,6 +711,18 @@ void APeakEffects::Rehearse(double DeltaSeconds)
 	TArray<UInstancedStaticMeshComponent*> Troupe = {TracerLines};
 	Troupe.Append(Bits);
 	Troupe.Append(PuffMeshes);
+	for (UInstancedStaticMeshComponent* Mesh : {BloodStains.Get(), BulletHoles.Get()})
+	{
+		if (Mesh->GetInstanceCount() == 0)
+		{
+			Mesh->AddInstance(Speck, true);
+			RehearsedMarks.Add(Mesh);
+		}
+		if (RehearsedMarks.Contains(Mesh))
+		{
+			Troupe.Add(Mesh); // its first mark was put there for this and shows nothing
+		}
+	}
 	if (!bFlameShown)
 	{
 		Troupe.Add(MuzzleFire);

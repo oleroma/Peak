@@ -471,8 +471,8 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		APeakCharacter* Other = Entry.Get();
 		if (IsValid(Other) && PeakBotDetail::AreEnemies(Me, *Other) && Other->IsActive())
 		{
-			bFreshStart |= Other->GetGameTimeSinceCreation() < PeakCore::CrewTuning::FreshStartSeconds;
 			Listen(Me, *Other);
+			bFreshStart |= PeakCore::IsSpared(Other->GetGameTimeSinceCreation(), Heard.FindOrAdd(Other).bFired);
 		}
 	}
 
@@ -522,6 +522,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		InViewTime = Now;
 	}
 	Awareness = Seen && bExpected ? 1.0 : PeakCore::StepAwareness(Awareness, Rate, Now - InViewTime, Elapsed);
+	Awareness = bFreshStart ? FMath::Min(Awareness, PeakCore::SparedAwareness) : Awareness; // or he would shoot the moment it is over
 	Danger = PeakCore::StepDanger(Danger, Seen && bExpected
 		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * PeakCore::WatchedClearness(SightClear, Places.Repeats) : 0.0, Elapsed);
 
@@ -675,6 +676,7 @@ void APeakBot::Listen(const APeakCharacter& Me, APeakCharacter& Other)
 	Last.Gun = Gun;
 	Last.Ammo = Ammo;
 	Last.LastShot = bShot ? Now : Last.LastShot;
+	Last.bFired |= bShot;
 	if (!bShot && bFreshStart)
 	{
 		return; // the first steps of a new life bring nobody
@@ -1022,6 +1024,10 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 		++StuckCount;
 		SidestepUntil = Now + 0.5;
 		SidestepSide = PeakBotDetail::RandomSide();
+		if (Errand == EErrand::Flank && StuckCount <= PeakCore::FlankTries && FMath::Abs(Offset.Z) <= 450.0)
+		{
+			return true; // past whoever stands there, and on
+		}
 		ClearRoute();
 		bFreshTrail = true;
 		return false;
@@ -1300,7 +1306,17 @@ bool APeakBot::StartFlank(const APeakCharacter& Me, const APeakGameMode& Mode)
 	if (!HasPlannedFlank())
 	{
 		const FVector Feet = PeakBotDetail::FeetOf(Me);
-		const std::vector<int> Way = PeakCore::WayRound(Layout.Nodes, Layout.NearestNode(Peak::ToCore(Feet)), Peak::ToCore(KnownFeet), Peak::ToCore((Feet - KnownFeet).GetSafeNormal2D()));
+		std::vector<PeakCore::Vec3> Mates;
+		for (const TObjectPtr<APeakCharacter>& Person : Mode.Characters())
+		{
+			const APeakBot* Mate = IsValid(Person) && Person.Get() != &Me && Person->Team == Me.Team && Person->IsActive() ? Cast<APeakBot>(Person->GetController()) : nullptr;
+			if (Mate && Mate->Enemy == Enemy && Now - Mate->LastSeenTime < 8.0)
+			{
+				Mates.push_back(Peak::ToCore(PeakBotDetail::FeetOf(*Person)));
+			}
+		}
+		const PeakCore::Vec3 Front = PeakCore::FrontOf(Peak::ToCore(KnownFeet), Peak::ToCore(Feet), Mates);
+		const std::vector<int> Way = PeakCore::WayRound(Layout.Nodes, Layout.NearestNode(Peak::ToCore(Feet)), Peak::ToCore(KnownFeet), Front);
 		if (Way.size() < 2)
 		{
 			NextFlank = Now + 4.0; // he stays where he is of some use
@@ -1919,7 +1935,7 @@ bool APeakBot::PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode)
 	const bool bReady = Gun.Ammo() > 0 && (!Gun.Reloading() || (Spec.Mode == PeakCore::FireMode::Pump && Gun.Ammo() >= 3));
 	// Who comes out into a burst does not stop it.
 	const bool bKeepsOn = bSuppress || (bBursting && FiresAtEdge());
-	if ((!Reacted() && !bKeepsOn) || !Enemy.IsValid() || !bReady || Me.InShock() || (bMuzzleBlocked && !bBursting))
+	if ((!Reacted() && !bKeepsOn) || !Enemy.IsValid() || !bReady || bFreshStart || Me.InShock() || (bMuzzleBlocked && !bBursting))
 	{
 		bBurstDone |= bBursting;
 		bBursting = false;
