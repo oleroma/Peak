@@ -2188,6 +2188,267 @@
   ]
  },
  {
+  "id": "Street/PavementWedgeA",
+  "kind": "static_mesh",
+  "title": "Slice of a pavement corner",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PavementWedgeA/PavementWedgeA.glb",
+    "sha256": "5b2b919acff0a8565f7e8d34ccf6300ca30e27696426b13b58962fba87c7c2bd",
+    "bytes": 145760
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/PavementWedgeA/PavementWedgeA.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   },
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 5986,
+  "box_cm": [
+   [
+    -61.4,
+    5.9,
+    -12.4
+   ],
+   [
+    61.4,
+    316.7,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/PavementWedgeB",
+  "kind": "static_mesh",
+  "title": "Slice of a pavement corner",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PavementWedgeB/PavementWedgeB.glb",
+    "sha256": "781d601b2814ed877abfe4ff96e47eaa11ca810ae7e0952b0929ff5c8269d977",
+    "bytes": 145760
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/PavementWedgeB/PavementWedgeB.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   },
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 5986,
+  "box_cm": [
+   [
+    -61.4,
+    5.9,
+    -12.4
+   ],
+   [
+    61.4,
+    316.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/PavementWedgeC",
+  "kind": "static_mesh",
+  "title": "Slice of a pavement corner",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PavementWedgeC/PavementWedgeC.glb",
+    "sha256": "e191e6b6c7d78cbcaf51e1ee4e94d75fcbe133039735cd192ab73429f811927a",
+    "bytes": 145760
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/PavementWedgeC/PavementWedgeC.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   },
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 5986,
+  "box_cm": [
+   [
+    -61.4,
+    5.9,
+    -12.4
+   ],
+   [
+    61.4,
+    316.7,
+    1.2
+   ]
+  ]
+ },
+ {
   "id": "Street/RoadPlate",
   "kind": "static_mesh",
   "title": "Road plate",
