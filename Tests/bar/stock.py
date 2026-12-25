@@ -1,6 +1,7 @@
 """How far the butt of a guard's long gun is from what is drawn of his body behind it, in cm: positive is air, negative is inside.
 Pressed into the shoulder is between -4 and 0.5 in the lower and the middle third. The head counts as body, so a cheek on the stock gives
-large negative numbers, mostly when leaning: that is no fault. Needs numpy, bpy and a C++ compiler."""
+large negative numbers, mostly when leaning: that is no fault. Another guard than Crew: give the name of the model.
+Needs numpy, bpy and a C++ compiler."""
 import pathlib
 import sys
 
@@ -16,7 +17,7 @@ POSES = {"aimed": dict(aim=1), "ready": dict(aim=0), "kneeling": dict(aim=1, cro
 
 
 def main():
-    poser, crew, bad = rig.Rig(), pictures.Model("Crew"), 0
+    poser, crew, bad = rig.Rig(), pictures.Model(sys.argv[1] if len(sys.argv) > 1 else "Crew"), 0
     for name in ("M4A1", "AKM", "MP5A3", "M870"):
         try:
             parts, _, _ = weapon.load(name, ROOT / "Assets")
