@@ -68,7 +68,7 @@ enum class PropKind : uint8_t
 	// The building
 	DoorLeaf, DoorFrame, WindowFrame, Radiator, StairRail, CeilingServices, CeilingGrid, ExitSign, StreetLamp, Rod, Plank,
 	// What broke
-	RockA, RockB, SlabPiece, BrokenWall, BrokenEdge,
+	RockA, RockB, SlabPiece, BrokenWall, BrokenEdge, Crumbs,
 	// The houses across the street, and what stands on their pavement
 	HouseWindow, HouseBlind, HouseDoor, ShopFront, ShopShutter, Awning, AirUnit, Manhole, Drain, LitterBin, BusStop, Lorry,
 	// The large ones in the street, each made of several models
@@ -110,7 +110,7 @@ inline double PropSight(PropKind kind)
 	case PropKind::Landscape: case PropKind::Seaside: case PropKind::Abstract: case PropKind::Whiteboard: case PropKind::NoticeBoard: case PropKind::HoseCabinet: case PropKind::WallPanel:
 	case PropKind::Bridge: case PropKind::Plains: case PropKind::Arches: case PropKind::Blocks: case PropKind::Stem:
 		return 2200;
-	case PropKind::Rod: case PropKind::Bulb:
+	case PropKind::Rod: case PropKind::Bulb: case PropKind::Crumbs:
 		return 4000;
 	case PropKind::StairRail: case PropKind::CeilingServices: case PropKind::CeilingGrid: case PropKind::ExitSign: case PropKind::Radiator: case PropKind::Plank: case PropKind::DoorFrame:
 		return 2400;
@@ -122,7 +122,7 @@ inline double PropSight(PropKind kind)
 /** Only what is as large as a car is worth a shadow. */
 inline bool PropShadow(PropKind kind)
 {
-	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry
+	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry || kind == PropKind::SlabPiece
 		|| kind == PropKind::BusBody || kind == PropKind::VanBody || kind == PropKind::LorryCab;
 }
 
@@ -2447,6 +2447,19 @@ inline void SlabPiece(Maker& m)
 	}
 }
 
+/** Lumps from a fist to a grain on a round patch, 100 wide each way, thickest near its middle. */
+inline void Crumbs(Maker& m)
+{
+	Random spill(71);
+	for (int n = 0; n < (m.Fine ? 40 : 12); ++n)
+	{
+		const double r = 7.5 * std::pow(n + 1.0, -0.42) * spill.Range(0.8, 1.2), far = spill.Range(0.12, 1.0), turn = spill.Range(0, 2.0 * Pi);
+		const double away = n < 8 ? 95.0 - r : 96.0 * std::pow(far, 0.7) - r, a = n < 8 ? n * Pi * 0.25 : turn; // the first ones mark the rim, also from afar
+		Solid bit = Rock(80 + n, 5, 3);
+		m.Add(bit.Warp([&](const Vec3& p) { return Vec3{std::cos(a) * away + p.x * r, std::sin(a) * away + p.y * r * 0.8, r * 0.55 * (p.z + 0.8)}; }), PropFinish::Paint, 25);
+	}
+}
+
 /** What is left of a wall, chest high: 130 along x, 28 thick, 110 high, torn along its top. */
 inline void BrokenWall(Maker& m)
 {
@@ -4206,6 +4219,7 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::RockA: m.Add(Rock(61, fine ? 12 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
 	case PropKind::RockB: m.Add(Rock(62, fine ? 11 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
 	case PropKind::SlabPiece: PropShapes::SlabPiece(m); break;
+	case PropKind::Crumbs: PropShapes::Crumbs(m); break;
 	case PropKind::BrokenWall: PropShapes::BrokenWall(m); break;
 	case PropKind::BrokenEdge: PropShapes::BrokenEdge(m); break;
 	case PropKind::HouseWindow: PropShapes::HouseWindow(m); break;

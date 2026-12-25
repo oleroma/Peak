@@ -6219,6 +6219,8 @@ private:
 			chunk.Z = Cross(chunk.X, chunk.Y);
 			chunk.Origin = {x, y, size * 0.2};
 			Add(chunk, {-size, -size * 0.7, -size * 0.3}, {size, size * 0.7, size * 0.3}, Surface::Rubble);
+			const double strewn = 0.7 + size * 0.011; // it broke once more when it came down
+			Props.push_back({PropKind::Crumbs, PropPaint::Rubble, Place(world, {x, y, -2}, yaw), {strewn, strewn, 0.8 + size * 0.004}});
 			if (n % 9 == 0)
 			{
 				AddFire({x, y, size * 0.3}, 80);

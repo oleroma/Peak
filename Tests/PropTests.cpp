@@ -381,7 +381,7 @@ void TestRealModels()
 		Extent real, drawn, made;
 		const bool listed = ManifestBox(text, rig.Asset, real);
 		EXPECT(listed);
-		EXPECT(FindPropRig(rig.Kind, rig.Only) == index);
+		EXPECT(rig.Another ? FindPropRig(rig.Kind, rig.Only, 0.999) >= index : FindPropRig(rig.Kind, rig.Only) == index);
 		if (!listed)
 		{
 			continue;

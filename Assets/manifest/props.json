@@ -1240,5 +1240,272 @@
     90.0
    ]
   ]
+ },
+ {
+  "id": "Props/ConcreteSlabA",
+  "kind": "static_mesh",
+  "title": "Broken slab A",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_worn_001, concrete_wall_008 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Props/ConcreteSlabA/ConcreteSlabA.glb",
+    "sha256": "43b9e50f3f3ddcdbe4ffb5da36d8a9960ef7f55fb62c69c97b8830cce22504c6",
+    "bytes": 161396
+   },
+   {
+    "path": "Props/ConcreteSlabA/ConcreteSlabA_color.jpg",
+    "sha256": "ae6252548b7b5681fcfe17f4b415a15416940f984e3d492cd2c5a0c37e6946f6",
+    "bytes": 178250
+   },
+   {
+    "path": "Props/ConcreteSlabA/ConcreteSlabA_normal.jpg",
+    "sha256": "448ce2a712e60b1ac9c9d5cea221a4977c71cc55ff8222a03db035fef5febf1d",
+    "bytes": 294609
+   },
+   {
+    "path": "Props/ConcreteSlabA/ConcreteSlabA_orm.jpg",
+    "sha256": "0f20ee53d02f958ef614ccc8629483c14172fff5d75d4c5bfe2d6adc968eb653",
+    "bytes": 150845
+   }
+  ],
+  "main": "Props/ConcreteSlabA/ConcreteSlabA.glb",
+  "materials": {
+   "ConcreteSlabA": {
+    "color": "Props/ConcreteSlabA/ConcreteSlabA_color.jpg",
+    "normal": "Props/ConcreteSlabA/ConcreteSlabA_normal.jpg",
+    "orm": "Props/ConcreteSlabA/ConcreteSlabA_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3501,
+  "box_cm": [
+   [
+    -75.0,
+    -55.0,
+    -17.0
+   ],
+   [
+    75.0,
+    55.0,
+    17.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/ConcreteSlabB",
+  "kind": "static_mesh",
+  "title": "Broken slab B",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_worn_001, concrete_wall_008 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Props/ConcreteSlabB/ConcreteSlabB.glb",
+    "sha256": "d7a6a1c80c320ece84da8542865479d3add0a87f919993b3c4fe98d788affafa",
+    "bytes": 148080
+   },
+   {
+    "path": "Props/ConcreteSlabB/ConcreteSlabB_color.jpg",
+    "sha256": "2f29baa7dee58e79b19aa048444750d634396e3d29a4f29578e949f106169412",
+    "bytes": 174058
+   },
+   {
+    "path": "Props/ConcreteSlabB/ConcreteSlabB_normal.jpg",
+    "sha256": "9f142709b9ac7fc7c2aa212e89ac2dcfecc8d4e19bc845307f4179800be702ad",
+    "bytes": 328764
+   },
+   {
+    "path": "Props/ConcreteSlabB/ConcreteSlabB_orm.jpg",
+    "sha256": "4a9c5b1d5b5d87dc9afe36679fe5d4d129d8c828b0e3c6234cb4cb9db919c659",
+    "bytes": 129396
+   }
+  ],
+  "main": "Props/ConcreteSlabB/ConcreteSlabB.glb",
+  "materials": {
+   "ConcreteSlabB": {
+    "color": "Props/ConcreteSlabB/ConcreteSlabB_color.jpg",
+    "normal": "Props/ConcreteSlabB/ConcreteSlabB_normal.jpg",
+    "orm": "Props/ConcreteSlabB/ConcreteSlabB_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3239,
+  "box_cm": [
+   [
+    -75.0,
+    -55.0,
+    -17.0
+   ],
+   [
+    75.0,
+    55.0,
+    17.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/ConcreteSlabC",
+  "kind": "static_mesh",
+  "title": "Broken slab C",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_worn_001, concrete_wall_008 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Props/ConcreteSlabC/ConcreteSlabC.glb",
+    "sha256": "b11c77bbc47026db77bd1e9aa86ff97c5490c84fbd61c732c2e3e7ee89a19713",
+    "bytes": 170808
+   },
+   {
+    "path": "Props/ConcreteSlabC/ConcreteSlabC_color.jpg",
+    "sha256": "6c772b2dc1e736f11f56ea5a9eacdf0fdf0d5f46a7e0c4dd2b33d2614a7ff76c",
+    "bytes": 175891
+   },
+   {
+    "path": "Props/ConcreteSlabC/ConcreteSlabC_normal.jpg",
+    "sha256": "d9186b98facd5cb18d92b0b41e3b23cf0f519c4393269c8bf102de589078e69c",
+    "bytes": 338510
+   },
+   {
+    "path": "Props/ConcreteSlabC/ConcreteSlabC_orm.jpg",
+    "sha256": "7ede02c02cd721745df26ff5e015778756af62345302daa75f9ad7262ab2b5ee",
+    "bytes": 141800
+   }
+  ],
+  "main": "Props/ConcreteSlabC/ConcreteSlabC.glb",
+  "materials": {
+   "ConcreteSlabC": {
+    "color": "Props/ConcreteSlabC/ConcreteSlabC_color.jpg",
+    "normal": "Props/ConcreteSlabC/ConcreteSlabC_normal.jpg",
+    "orm": "Props/ConcreteSlabC/ConcreteSlabC_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3555,
+  "box_cm": [
+   [
+    -75.0,
+    -55.0,
+    -17.0
+   ],
+   [
+    75.0,
+    55.0,
+    17.0
+   ]
+  ]
+ },
+ {
+  "id": "Props/ConcreteCrumbs",
+  "kind": "static_mesh",
+  "title": "Crumbled concrete",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_worn_001, concrete_wall_008 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Props/ConcreteCrumbs/ConcreteCrumbs.glb",
+    "sha256": "f3bdd6c39e30e36a0bac09f368cc49cb04a11d036c03d4586787bd85b7746be9",
+    "bytes": 68940
+   },
+   {
+    "path": "Props/ConcreteCrumbs/ConcreteCrumbs_color.jpg",
+    "sha256": "41cb445a43ee16c9fd8e5b98cddaa8d75a245f4f6cb0de34b9013c9ab8b7e15c",
+    "bytes": 49349
+   },
+   {
+    "path": "Props/ConcreteCrumbs/ConcreteCrumbs_normal.jpg",
+    "sha256": "b38b5d72329a68be6dc12f099503caa282d946f9321282c59bfd52a792fbb7dd",
+    "bytes": 14761
+   },
+   {
+    "path": "Props/ConcreteCrumbs/ConcreteCrumbs_orm.jpg",
+    "sha256": "58d426884a8934a68d724074f41add7ecaed952af4312de7674cffa4aa7507ef",
+    "bytes": 18564
+   }
+  ],
+  "main": "Props/ConcreteCrumbs/ConcreteCrumbs.glb",
+  "materials": {
+   "ConcreteCrumbs": {
+    "color": "Props/ConcreteCrumbs/ConcreteCrumbs_color.jpg",
+    "normal": "Props/ConcreteCrumbs/ConcreteCrumbs_normal.jpg",
+    "orm": "Props/ConcreteCrumbs/ConcreteCrumbs_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 892,
+  "box_cm": [
+   [
+    -96.8,
+    -95.8,
+    -1.0
+   ],
+   [
+    94.8,
+    92.8,
+    5.9
+   ]
+  ]
  }
 ]

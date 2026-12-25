@@ -15,10 +15,11 @@ struct PropRig
 	Vec3 Offset{0, 0, 0};
 	Vec3 Scale{1, 1, 1};
 	PropPaint Only = PropPaint::Count; // drawn for this paint alone. Count stands for any
+	bool Another = false;              // another shape for what the line above draws. Which one is up to the place
 };
 
-/** The first line that fits a kind and its paint counts. */
-inline constexpr int PropRigCount = 19;
+/** The first line that fits a kind and its paint counts, and those right below it that are only other shapes. */
+inline constexpr int PropRigCount = 23;
 inline const PropRig& GetPropRig(int index)
 {
 	static const PropRig Rigs[PropRigCount] = {
@@ -40,19 +41,35 @@ inline const PropRig& GetPropRig(int index)
 		{PropKind::Plant, "Props/Plant", false, {0, 0, 0}, {1.05, 1.05, 1.05}},
 		{PropKind::Crate, "Props/Crate"},
 		{PropKind::ShopShelf, "Props/ShopShelf"},
-		{PropKind::Extinguisher, "Props/Extinguisher", false, {0, 0, 62}, {0.95, 0.95, 0.95}}};
+		{PropKind::Extinguisher, "Props/Extinguisher", false, {0, 0, 62}, {0.95, 0.95, 0.95}},
+		{PropKind::SlabPiece, "Props/ConcreteSlabA", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}},
+		{PropKind::SlabPiece, "Props/ConcreteSlabB", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}, PropPaint::Count, true},
+		{PropKind::SlabPiece, "Props/ConcreteSlabC", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}, PropPaint::Count, true},
+		{PropKind::Crumbs, "Props/ConcreteCrumbs"}};
 	return Rigs[index];
 }
 
-/** The line for this kind in this paint, -1 when only the generated model will do. */
-inline int FindPropRig(PropKind kind, PropPaint paint)
+/** Which of several shapes stands at a place: always the same one there, from 0 to 1. */
+inline double ShapePick(const Vec3& at)
+{
+	const double v = std::sin(std::floor(at.x) * 0.129898 + std::floor(at.y) * 0.78233 + std::floor(at.z) * 0.37719) * 43758.5453;
+	return v - std::floor(v);
+}
+
+/** The line for this kind in this paint, -1 when only the generated model will do. pick, from 0 to 1, chooses between shapes. */
+inline int FindPropRig(PropKind kind, PropPaint paint, double pick = 0.0)
 {
 	for (int index = 0; index < PropRigCount; ++index)
 	{
 		const PropRig& rig = GetPropRig(index);
 		if (rig.Kind == kind && (rig.Only == PropPaint::Count || rig.Only == paint))
 		{
-			return index;
+			int shapes = 1;
+			while (index + shapes < PropRigCount && GetPropRig(index + shapes).Another)
+			{
+				++shapes;
+			}
+			return index + std::min(static_cast<int>(pick * shapes), shapes - 1);
 		}
 	}
 	return -1;
