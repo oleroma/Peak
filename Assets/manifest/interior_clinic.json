@@ -6,7 +6,7 @@
   "author": "úlfhams_víkingur, Off Kilter",
   "licence": "none granted",
   "source": "Tools/assets/decor/clinic_shapes.py",
-  "changes": "Made by us.",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
   "sources": [
    {
     "title": "125L planted tank",
@@ -127,11 +127,11 @@
    "light": {
     "at": [
      0,
-     72,
+     125,
      108
     ],
-    "share": 0.4,
-    "reach": 443,
+    "share": 0.5,
+    "reach": 495,
     "color": [
      0.62,
      0.95,
@@ -1573,11 +1573,11 @@
    "light": {
     "at": [
      0,
-     28,
+     75,
      0
     ],
-    "share": 0.14,
-    "reach": 262,
+    "share": 0.18,
+    "reach": 297,
     "color": [
      0.88,
      0.95,
@@ -2107,7 +2107,7 @@
    "light": {
     "at": [
      0,
-     16,
+     50,
      126
     ],
     "share": 0.06,
@@ -2390,7 +2390,7 @@
   "author": "Mikael Häggström, M.D., Off Kilter",
   "licence": "none granted",
   "source": "Tools/assets/decor/clinic_shapes.py",
-  "changes": "Made by us.",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
   "sources": [
    {
     "title": "Normal posteroanterior (PA) chest radiograph (X-ray)",
@@ -2470,7 +2470,7 @@
   "author": "Mikael Häggström, M.D., Off Kilter",
   "licence": "none granted",
   "source": "Tools/assets/decor/clinic_shapes.py",
-  "changes": "Made by us.",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
   "sources": [
    {
     "title": "X-ray of normal hand by dorsoplantar projection",
@@ -3103,11 +3103,11 @@
    "light": {
     "at": [
      0,
-     34,
+     95,
      -6
     ],
-    "share": 0.5,
-    "reach": 495,
+    "share": 0.6,
+    "reach": 542,
     "color": [
      0.72,
      0.92,
@@ -3646,7 +3646,7 @@
   "author": "Mikael Häggström, M.D., Off Kilter",
   "licence": "none granted",
   "source": "Tools/assets/decor/clinic_shapes.py",
-  "changes": "Made by us.",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
   "sources": [
    {
     "title": "Normal posteroanterior (PA) chest radiograph (X-ray)",
@@ -3746,11 +3746,11 @@
    "light": {
     "at": [
      0,
-     34,
+     85,
      0
     ],
-    "share": 0.45,
-    "reach": 470,
+    "share": 0.55,
+    "reach": 519,
     "color": [
      0.74,
      0.87,

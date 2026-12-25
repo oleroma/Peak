@@ -2103,6 +2103,73 @@ def rebar_bent(tex):
     return s, looks, (1024, 512)
 
 
+def _slab(m, r, wide, deep, thick=18.0, corners=6, bars=6, long=(18, 60)):
+    """A piece of a broken floor about the origin, its smooth lower side up: flat, with sharp corners, a coarse grey break and the bars that held it."""
+    turn = r.uniform(0, 6.3)
+    a = [turn + (i + r.uniform(-0.28, 0.28)) * 2 * math.pi / corners for i in range(corners)]
+    p = [np.array([math.cos(k) * wide / 2, math.sin(k) * deep / 2]) * r.uniform(0.8, 1.15) for k in a]
+    line = torn([*p, p[0]], r, 7.0, 0.16, 1.6)[:-1]
+    if signed(line) < 0:
+        line = line[::-1]
+    n, seed = len(line), r.randrange(999)
+    d = unit(np.roll(line, -1, 0) - np.roll(line, 1, 0))
+    out = np.stack([d[:, 1], -d[:, 0]], -1)
+    levels = [thick, thick * 0.9, thick * 0.66, thick * 0.4, thick * 0.14, 0.0]
+    slant = r.uniform(-5, 5)
+    rings = []
+    for k, z in enumerate(levels):
+        push = 0.0 if k == 0 else 2.6 * noise(line, 15, seed + k // 2, 2) + 1.9 * noise(line, 5, seed + 20 + k, 2) + slant * (1 - z / thick) + 1.2
+        rings.append(np.concatenate([line + out * (np.zeros(n) + push)[:, None], np.full((n, 1), z)], 1))
+    for ring, look, up in ((rings[0], "face", 1.0), (rings[-1], "break", -1.0)):
+        flat, faces = filled(ring[:, :2])
+        m.add(np.concatenate([flat, np.full((len(flat), 1), ring[0, 2])], 1), faces, look, np.array([0, 0, up]), flat=flat)
+    for start in range(0, n, 10):
+        k = [i % n for i in range(start, min(start + 10, n) + 1)]
+        m.sheet(np.stack([ring[k] for ring in rings], 1), "break", np.stack([np.concatenate([out[k], np.zeros((len(k), 1))], 1)] * len(rings), 1))
+    for _ in range(bars):
+        i = r.randrange(n)
+        z, far = r.choice((4.0, thick - 4.5)), r.uniform(*long)
+        at, way, side = np.array([*line[i], z]), np.array([*out[i], 0.0]), np.array([*d[i], 0.0]) * r.uniform(-0.5, 0.5)
+        drop = np.array([0, 0, r.uniform(-0.25, 0.8)])
+        m.tube(curve([at - way * 6, at + way * 3, at + way * far * 0.4 + drop * far * 0.12, at + (way + side) * far * 0.75 + drop * far * 0.4, at + (way + side * 2) * far * 0.9 + drop * far * 0.8], 4), 0.75, "bar", 6)
+    return m
+
+
+def _slab_looks(tex):
+    looks = usual(tex)
+    looks["face"] = Skin("#a3a098", 0.9, crumbs=(2.2, 0.05), dirt=0.5, vary=0.12, film=0.18, dust=0.6)
+    looks["break"] = Skin("#86827a", 0.96, crumbs=(1.5, 0.42), dirt=0.6, vary=0.16, dust=0.35, film=0.12)
+    looks["bar"] = Skin("#5b4a40", 0.66, metal=0.7, relief=(ribs_picture(), 0.16), picture_cm=1.1, vary=0.16, dirt=0.4, film=0.2, dust=0.4)
+    return looks
+
+
+def slab_piece_a(tex):
+    s, r, m = Shape(361), random.Random(364), Mesh()
+    _slab(m, r, 190, 130, corners=7, bars=9)
+    put(s, m)
+    return s, _slab_looks(tex), (1024, 1024)
+
+
+def slab_piece_b(tex):
+    s, r, m = Shape(362), random.Random(371), Mesh()
+    _slab(m, r, 125, 92, corners=5, bars=6)
+    put(s, m)
+    return s, _slab_looks(tex), (1024, 1024)
+
+
+def slab_chunks(tex):
+    """What breaks off between them, as it comes to rest: from the size of a drawer down to gravel."""
+    s, r, m = Shape(363), random.Random(377), Mesh()
+    pieces = [_slab(Mesh(), r, r.uniform(24, 58), r.uniform(20, 40), corners=r.choice((4, 5)), bars=r.choice((0, 1, 2)), long=(10, 30)) for _ in range(9)]
+    starts = [moved(r.uniform(-52, 52), r.uniform(-34, 34), 6 + i * 13) @ turned("z", r.uniform(0, 360)) @ turned("x", r.uniform(-50, 50)) for i in range(9)]
+    for p, way in zip(pieces, settle([(p.cloud(), w) for p, w in zip(pieces, starts)], friction=0.9, frames=170)):
+        m.join(p, way)
+    _rest(m, r, 110, (80, 60), (0.8, 9.0), "break", power=0.6)
+    seen(m)
+    put(s, m)
+    return s, _slab_looks(tex), (1024, 1024)
+
+
 # ---------------------------------------------------------------- 4. openings
 
 

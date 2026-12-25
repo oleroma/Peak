@@ -9,7 +9,7 @@ namespace PeakCore
 inline const std::vector<DecorModel>& DecorModels()
 {
 	static const std::vector<DecorModel> Models = {
-		{"Interior/Aquarium", {-61.6, -0.2, 0}, {61.6, 46.4, 146}, 5100, true, {{Surface::Wood, {-61, 0, 0}, {61, 45, 76}}, {Surface::White, {-60.6, 0.6, 76}, {60.6, 43.8, 146}}}, {{0, 72, 108}, 0.4, 443, {0.62, 0.95, 0.72}}},
+		{"Interior/Aquarium", {-61.6, -0.2, 0}, {61.6, 46.4, 146}, 5100, true, {{Surface::Wood, {-61, 0, 0}, {61, 45, 76}}, {Surface::White, {-60.6, 0.6, 76}, {60.6, 43.8, 146}}}, {{0, 125, 108}, 0.5, 495, {0.62, 0.95, 0.72}}},
 		{"Interior/ArmchairCosy", {-38, -46, 0}, {38, 46, 101}, 3500, true, {{Surface::Fabric, {-37, -33, 15}, {37, 46, 46}}, {Surface::Fabric, {-37, -46, 58}, {37, -13, 101}}, {Surface::Fabric, {-37, -36, 44}, {-28, 33, 56}}, {Surface::Fabric, {28, -36, 44}, {37, 33, 56}}}, {}},
 		{"Interior/ArmchairHotel", {-38, -36, 0}, {38, 36, 84}, 2900, true, {{Surface::Fabric, {-38, -35, 24}, {38, 35, 43}}, {Surface::Fabric, {-37, -36, 62}, {37, -2, 83}}, {Surface::Fabric, {-38, -26, 42}, {-28, 25, 62}}, {Surface::Fabric, {28, -26, 42}, {38, 25, 62}}}, {}},
 		{"Interior/ArmchairLeather", {-41, -45, 0}, {41, 45, 95}, 3300, true, {{Surface::Fabric, {-38, -29, 16}, {38, 45, 47}}, {Surface::Fabric, {-36, -45, 62}, {36, -15, 95}}, {Surface::Fabric, {-41, -34, 44}, {-27, 33, 58}}, {Surface::Fabric, {27, -34, 44}, {41, 33, 58}}}, {}},
@@ -173,7 +173,7 @@ inline const std::vector<DecorModel>& DecorModels()
 		{"Interior/ElectricalPanel", {-30.5, 0, -45}, {30, 20.6, 45}, 3100, true, {}, {}},
 		{"Interior/ExamCouch", {-104.2, 0.6, 0}, {99.9, 63.4, 86.5}, 6000, true, {{Surface::Fabric, {-95, 0, 52}, {95, 64, 66}}, {Surface::Fabric, {-95, 0, 66}, {-62, 64, 76}}, {Surface::Steel, {-90, 4, 0}, {-86, 60, 52}}, {Surface::Steel, {86, 4, 0}, {90, 60, 52}}}, {}},
 		{"Interior/Extinguisher", {-10.7, 0, -26}, {7.9, 19.2, 26.2}, 1800, true, {{Surface::Steel, {-8, 1.5, -26}, {8, 17.2, 26}}}, {}},
-		{"Interior/EyeChartLit", {-17, 0, -92}, {17, 7.1, 40}, 4600, true, {}, {{0, 28, 0}, 0.14, 262, {0.88, 0.95, 0.92}}},
+		{"Interior/EyeChartLit", {-17, 0, -92}, {17, 7.1, 40}, 4600, true, {}, {{0, 75, 0}, 0.18, 297, {0.88, 0.95, 0.92}}},
 		{"Interior/FireHoseCabinet", {-35.5, 0, -40}, {35, 26.6, 40}, 2800, true, {{Surface::Steel, {-35.5, 0, -40}, {35, 26.6, 40}}}, {}},
 		{"Interior/Flipchart", {-36.7, -63.7, 0}, {36.7, 8.5, 176.6}, 6000, true, {}, {}},
 		{"Interior/FloodLightFloor", {-34.2, -11.2, 0}, {34.2, 11.2, 42.2}, 2300, true, {}, {}},
@@ -276,11 +276,11 @@ inline const std::vector<DecorModel>& DecorModels()
 		{"Interior/MirrorRound", {-35, 0, -35}, {35, 3, 35}, 2400, true, {}, {}},
 		{"Interior/MirrorTall", {-30, 0.1, -0.3}, {30, 20.7, 158.9}, 5500, true, {{Surface::Wood, {-30, 0, 0}, {30, 22, 158}}}, {}},
 		{"Interior/ModelSpine", {-12, -12, 0}, {12, 12, 86.4}, 3000, true, {}, {}},
-		{"Interior/MonitorCracked", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {{0, 10, 36}, 0.06, 200, {0.7, 0.82, 1}}},
+		{"Interior/MonitorCracked", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {{0, 50, 36}, 0.06, 200, {0.7, 0.82, 1}}},
 		{"Interior/MonitorOff", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {}},
-		{"Interior/MonitorOn", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {{0, 10, 36}, 0.08, 200, {0.8, 0.9, 1}}},
-		{"Interior/MonitorOnB", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {{0, 10, 36}, 0.1, 221, {0.85, 0.92, 1}}},
-		{"Interior/MonitorPatient", {-26.6, -21.9, 0}, {26.1, 25.7, 139.5}, 4800, true, {{Surface::Steel, {-2, -2, 0}, {2, 2, 112}}, {Surface::White, {-17, -7, 112}, {17, 7, 139}}}, {{0, 16, 126}, 0.06, 200, {0.7, 0.95, 0.9}}},
+		{"Interior/MonitorOn", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {{0, 50, 36}, 0.08, 200, {0.8, 0.9, 1}}},
+		{"Interior/MonitorOnB", {-27, -11.7, 0}, {27, 8, 51.6}, 1800, true, {}, {{0, 50, 36}, 0.1, 221, {0.85, 0.92, 1}}},
+		{"Interior/MonitorPatient", {-26.6, -21.9, 0}, {26.1, 25.7, 139.5}, 4800, true, {{Surface::Steel, {-2, -2, 0}, {2, 2, 112}}, {Surface::White, {-17, -7, 112}, {17, 7, 139}}}, {{0, 50, 126}, 0.06, 200, {0.7, 0.95, 0.9}}},
 		{"Interior/Mouse", {-3.1, -16, 0}, {3.1, 5.6, 3.7}, 1100, false, {}, {}},
 		{"Interior/MugA", {-4.1, -4.1, 0}, {7.2, 4.1, 9.4}, 1100, false, {}, {}},
 		{"Interior/MugB", {-6.8, -4.8, 0}, {7.8, 4.6, 11.9}, 1100, false, {}, {}},
@@ -334,7 +334,7 @@ inline const std::vector<DecorModel>& DecorModels()
 		{"Interior/RadiatorPanel", {-51.4, 0, 0}, {56.7, 16.5, 72}, 3700, true, {{Surface::Steel, {-50, 3.4, 12}, {50, 10.6, 72}}}, {}},
 		{"Interior/RadioSet", {-28.7, -18.1, 0}, {28.7, 18.1, 43.4}, 2000, true, {}, {}},
 		{"Interior/RangePro", {-60, 0, 0}, {60, 81, 106}, 4200, true, {{Surface::Steel, {-60, 0, 14}, {60, 73, 92}}, {Surface::Steel, {-60, 0, 92}, {60, 2.4, 106}}}, {{38, 51, 96}, 0.06, 200, {0.35, 0.55, 1}}},
-		{"Interior/ReceptionDesk", {-160, -45, 0}, {160, 45, 110}, 6000, true, {{Surface::Concrete, {-160, 6, 105}, {160, 45, 110}}, {Surface::Wood, {-154, 33, 0}, {154, 44, 106}}, {Surface::Concrete, {-160, -45, 0}, {-154, 45, 106}}, {Surface::Concrete, {154, -45, 0}, {160, 45, 106}}, {Surface::Wood, {-154, -40, 71}, {154, 33, 74}}, {Surface::Wood, {-150, -38, 0}, {-104, 32, 71}}, {Surface::Wood, {104, -38, 0}, {150, 32, 71}}}, {{0, 54, 9}, 0.25, 350, {1, 0.74, 0.46}}},
+		{"Interior/ReceptionDesk", {-160, -45, 0}, {160, 45, 110}, 6000, true, {{Surface::Concrete, {-160, 6, 105}, {160, 45, 110}}, {Surface::Wood, {-154, 33, 0}, {154, 44, 106}}, {Surface::Concrete, {-160, -45, 0}, {-154, 45, 106}}, {Surface::Concrete, {154, -45, 0}, {160, 45, 106}}, {Surface::Wood, {-154, -40, 71}, {154, 33, 74}}, {Surface::Wood, {-150, -38, 0}, {-104, 32, 71}}, {Surface::Wood, {104, -38, 0}, {150, 32, 71}}}, {{0, 96, 22}, 0.22, 328, {1, 0.74, 0.46}}},
 		{"Interior/RugBerber", {-85.3, -120.3, 0}, {85.3, 120.3, 1.8}, 6000, false, {}, {}},
 		{"Interior/RugFloral", {-77.8, -116.2, 0}, {77.8, 116.3, 1.3}, 6000, false, {}, {}},
 		{"Interior/RugModern", {-80.3, -115.3, 0}, {80.3, 115.3, 6.1}, 6000, false, {}, {}},
@@ -365,12 +365,15 @@ inline const std::vector<DecorModel>& DecorModels()
 		{"Interior/ShowerCabin", {-45, 0, 0}, {45, 93.6, 213.7}, 6000, true, {{Surface::White, {-45, 0, 0}, {45, 90, 5.8}}, {Surface::Glass, {-44.4, 1, 5.8}, {-42.6, 89, 199}}, {Surface::Glass, {42.6, 1, 5.8}, {44.4, 89, 199}}, {Surface::Glass, {-44, 88, 5.8}, {44, 89.8, 199}}}, {}},
 		{"Interior/SideTableWood", {-30.8, -30.6, 0}, {30.8, 30.6, 59.3}, 2100, true, {{Surface::Wood, {-31, -30, 42}, {31, 30, 59}}, {Surface::Wood, {-29, -30, 0}, {30, 28, 15}}}, {}},
 		{"Interior/SideboardWood", {-78.7, 0, 0}, {78.7, 50.5, 94}, 5500, true, {{Surface::Wood, {-79, 0, 22}, {79, 48, 94}}}, {}},
-		{"Interior/SignClinic", {-85, 0, -17}, {85, 11.1, 17}, 5900, true, {}, {{0, 34, -6}, 0.5, 495, {0.72, 0.92, 0.95}}},
+		{"Interior/SignClinic", {-85, 0, -17}, {85, 11.1, 17}, 5900, true, {}, {{0, 95, -6}, 0.6, 542, {0.72, 0.92, 0.95}}},
 		{"Interior/SignExit", {-18.5, -2.4, -34}, {18.5, 2.4, 0}, 1200, true, {}, {}},
 		{"Interior/SignExitDoor", {-18.5, 0, -10.1}, {18.5, 3.7, 10}, 1200, true, {}, {}},
 		{"Interior/SignExitWall", {-18.5, 0, -10.1}, {18.5, 3.7, 10}, 1200, true, {}, {}},
 		{"Interior/SignExitWallLeft", {-18.5, 0, -10.1}, {18.5, 3.7, 10}, 1200, true, {}, {}},
 		{"Interior/SinkClinic", {-36, 0, 48.1}, {36, 43, 140}, 3200, true, {{Surface::White, {-28, 0, 70}, {28, 43, 86}}}, {}},
+		{"Interior/SlabChunks", {-76.4, -70.1, -7.9}, {73, 67.7, 59.6}, 5200, true, {}, {}},
+		{"Interior/SlabPieceA", {-128.4, -86.9, 0}, {107.5, 113.9, 25.5}, 6000, true, {}, {}},
+		{"Interior/SlabPieceB", {-86.5, -59.4, 0}, {113.1, 72, 36.1}, 6000, true, {}, {}},
 		{"Interior/SmokeDetector", {-5.2, -5.2, -4.8}, {5.2, 5.2, 0}, 1100, false, {}, {}},
 		{"Interior/Socket", {-4.1, 0, -4.1}, {4.1, 1.2, 4.1}, 1100, false, {}, {}},
 		{"Interior/SocketDouble", {-7.6, 0, -4.1}, {7.6, 1.2, 4.1}, 1100, false, {}, {}},
@@ -446,7 +449,7 @@ inline const std::vector<DecorModel>& DecorModels()
 		{"Interior/WhiteboardWall", {-90.1, -0.1, -61.4}, {90.1, 8, 60.2}, 6000, true, {}, {}},
 		{"Interior/WineBucket", {-15.6, -11.9, 0.2}, {15.6, 17.9, 86.5}, 3000, true, {}, {}},
 		{"Interior/WineShelf", {-60, 0, 0}, {60, 35.5, 210}, 6000, true, {{Surface::Wood, {-60, 0, 0}, {60, 35.5, 210}}}, {}},
-		{"Interior/XrayBoxOn", {-44, 0, -112}, {44, 10.8, 26}, 4800, true, {}, {{0, 34, 0}, 0.45, 470, {0.74, 0.87, 1}}}};
+		{"Interior/XrayBoxOn", {-44, 0, -112}, {44, 10.8, 26}, 4800, true, {}, {{0, 85, 0}, 0.55, 519, {0.74, 0.87, 1}}}};
 	return Models;
 }
 }

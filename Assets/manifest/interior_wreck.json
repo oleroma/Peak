@@ -898,6 +898,224 @@
   }
  },
  {
+  "id": "Interior/SlabChunks",
+  "kind": "static_mesh",
+  "title": "Chunks of a floor slab",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 works Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SlabChunks/SlabChunks.glb",
+    "sha256": "f7a432917c9b3637413dca87e897151ffe15d8490d6ecb787e4fb08513be0499",
+    "bytes": 195832
+   },
+   {
+    "path": "Interior/SlabChunks/SlabChunks_color.jpg",
+    "sha256": "29f146c4783fb4c99f626b88d142f84d0d06c59402bf501506ad7670c63abb77",
+    "bytes": 234560
+   },
+   {
+    "path": "Interior/SlabChunks/SlabChunks_orm.jpg",
+    "sha256": "bc8ecf59bfee6e203be234c2905e978a9cc94599c729e5b2f634d3b51b871bd8",
+    "bytes": 191655
+   },
+   {
+    "path": "Interior/SlabChunks/SlabChunks_normal.jpg",
+    "sha256": "761ec0152a9f292104598b6a647e9035928975d9466836c379253d9a1957dbbd",
+    "bytes": 661172
+   }
+  ],
+  "main": "Interior/SlabChunks/SlabChunks.glb",
+  "materials": {
+   "SlabChunks": {
+    "color": "Interior/SlabChunks/SlabChunks_color.jpg",
+    "orm": "Interior/SlabChunks/SlabChunks_orm.jpg",
+    "normal": "Interior/SlabChunks/SlabChunks_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3594,
+  "box_cm": [
+   [
+    -76.4,
+    -70.1,
+    -7.9
+   ],
+   [
+    73.0,
+    67.7,
+    59.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SlabPieceA",
+  "kind": "static_mesh",
+  "title": "Broken floor slab, large",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 works Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SlabPieceA/SlabPieceA.glb",
+    "sha256": "4482efc6e3ecf57b9a14f4a0c2f9e12c501d0aa81e88c0f12ca0682a84f150a9",
+    "bytes": 102700
+   },
+   {
+    "path": "Interior/SlabPieceA/SlabPieceA_color.jpg",
+    "sha256": "7f2c698aff18eef63e532524c27a1c04b45732a0f687373881444adeacd1fcf6",
+    "bytes": 174697
+   },
+   {
+    "path": "Interior/SlabPieceA/SlabPieceA_orm.jpg",
+    "sha256": "5fdd04ecf0b08f357cb9cedaa12c4768be8c9a9b1de9360071b2c77be6ebd101",
+    "bytes": 73062
+   },
+   {
+    "path": "Interior/SlabPieceA/SlabPieceA_normal.jpg",
+    "sha256": "aa284752694d67344e04c7c63a744b1ac9f911c2f92ce64b18efbb56930f115c",
+    "bytes": 559606
+   }
+  ],
+  "main": "Interior/SlabPieceA/SlabPieceA.glb",
+  "materials": {
+   "SlabPieceA": {
+    "color": "Interior/SlabPieceA/SlabPieceA_color.jpg",
+    "orm": "Interior/SlabPieceA/SlabPieceA_orm.jpg",
+    "normal": "Interior/SlabPieceA/SlabPieceA_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2636,
+  "box_cm": [
+   [
+    -128.4,
+    -86.9,
+    0.0
+   ],
+   [
+    107.5,
+    113.9,
+    25.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SlabPieceB",
+  "kind": "static_mesh",
+  "title": "Broken floor slab",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 works Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SlabPieceB/SlabPieceB.glb",
+    "sha256": "5dfa4c6e4e8b62f3d71561705cd765b0e0f58a3c6e7cace57ab10988ddfb67b6",
+    "bytes": 68312
+   },
+   {
+    "path": "Interior/SlabPieceB/SlabPieceB_color.jpg",
+    "sha256": "b8d86b609a8c8fd5c51959097eed96b68a55cc967a7f8f4338f1e667102e9d94",
+    "bytes": 158126
+   },
+   {
+    "path": "Interior/SlabPieceB/SlabPieceB_orm.jpg",
+    "sha256": "4d22c6f4d874e7805a61ddf66a1850ad36dedb0c7f8732e5465b3e52ec4289d3",
+    "bytes": 66676
+   },
+   {
+    "path": "Interior/SlabPieceB/SlabPieceB_normal.jpg",
+    "sha256": "a2b1fcfa59baac136cf012314977e7166607ffe23532e43d6765b5c0145e250d",
+    "bytes": 601128
+   }
+  ],
+  "main": "Interior/SlabPieceB/SlabPieceB.glb",
+  "materials": {
+   "SlabPieceB": {
+    "color": "Interior/SlabPieceB/SlabPieceB_color.jpg",
+    "orm": "Interior/SlabPieceB/SlabPieceB_orm.jpg",
+    "normal": "Interior/SlabPieceB/SlabPieceB_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1748,
+  "box_cm": [
+   [
+    -86.5,
+    -59.4,
+    0.0
+   ],
+   [
+    113.1,
+    72.0,
+    36.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/WallHoleSmall",
   "kind": "static_mesh",
   "title": "Board burst open",

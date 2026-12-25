@@ -655,6 +655,16 @@ private:
 	 * For a storey that has its walls: everything that makes rooms of it, see Indoors.h. From then on the kit alone dresses it,
 	 * the skirting, floors and pictures that all other storeys get by themselves leave it out.
 	 */
+	/** These boxes stop people and bullets from here on, and a kit draws what is there. Call it right before KitFor, which counts them. */
+	void HideSince(size_t from)
+	{
+		for (size_t n = from; n < Blocks.size(); ++n)
+		{
+			Blocks[n].Prop = SetCount;
+			++SetSizes[SetCount];
+		}
+	}
+
 	RoomKit KitFor(Region where, int k)
 	{
 		const Frame g = FloorOf(where, k);
@@ -5046,10 +5056,20 @@ private:
 			{110, 890}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1100, 640}, {-1080, -100}, {-1000, 400}, {1080, -700}, {1060, -900}, {850, -1060}, {560, -1060}});
 
 		// Outside the window is a fire, and the ceiling came down in front of it.
-		AddCollapse(g, {1010, -390, 0}, {1170, -180, 0}, 501);
-		AddFire(g.ToWorld({1120, -150, 0}), 55);
+		const size_t heap = Blocks.size();
+		Add(g, {1016, -388, 0}, {1168, -196, 58}, Surface::Rubble);
+		const Frame steep = Sloped(g, {1104, -300, 62}, 0.5, 0.55), flat = Sloped(g, {1078, -262, 56}, -0.9, -0.2), hung = Sloped(g, {1100, -330, 236}, 1.9, -0.75);
+		Add(steep, {-80, -48, 0}, {80, 48, 18}, Surface::DarkConcrete);
+		Add(flat, {-50, -38, 0}, {50, 38, 18}, Surface::DarkConcrete);
+		Add(hung, {-96, -50, 0}, {96, 50, 18}, Surface::DarkConcrete);
+		HideSince(heap);
+		AddFire(g.ToWorld({1082, -140, 0}), 62);
+		AddFire(g.ToWorld({1050, -226, 60}), 38);
 
 		RoomKit kit = KitFor(Region::Birch, K);
+		kit.Put("Interior/SlabPieceA", steep, {0.7, 0.68, 0.66}, {0.85, 0.8, 1});
+		kit.Put("Interior/SlabPieceB", flat, {0.6, 0.58, 0.56}, {0.9, 0.9, 1});
+		kit.Put("Interior/SlabPieceA", hung, {0.7, 0.68, 0.66}, {1.02, 0.85, 1});
 		Rooms::FurnishOffice(kit);
 	}
 
@@ -5229,6 +5249,7 @@ private:
 
 		// Where Cedar came through: the edge of the floor, heaped high enough that nobody walks off it.
 		Random torn(531);
+		const size_t edge = Blocks.size();
 		for (int n = 0; n < 10; ++n)
 		{
 			const double y = -370 + n * 160.0;
@@ -5236,6 +5257,7 @@ private:
 			const double tilt = torn.Range(-0.2, 0.2), yaw = torn.Range(-0.2, 0.2), off = torn.Range(-8, 8);
 			Add(Sloped(g, {-368 + off, y, 22}, yaw, tilt), {-32, -left, -26}, {32, right, high}, n % 4 == 0 ? Surface::DarkConcrete : Surface::Rubble);
 		}
+		HideSince(edge); // drawn as broken slabs, see RestaurantEdge
 		for (const double y : {-250.0, 80.0, 330.0})
 		{
 			AddLine(g, {-360, y, 60}, {-450, y + 60, 130}, 1.2, Surface::Steel);

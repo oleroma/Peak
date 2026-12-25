@@ -19,7 +19,7 @@ inline RoomLook ClinicLook(const char* lower = "PaintSage")
 	look.Lower = lower;
 	look.LowerTo = 112.0;
 	look.Floor = "FloorVinyl";
-	look.Ceiling = "CeilingPanelsStained";
+	look.Ceiling = "CeilingPanelsClean";
 	look.Skirting = "PaintCharcoal";
 	look.Hung = ClinicHung;
 	return look;
@@ -87,6 +87,11 @@ inline void WaitingRoom(RoomKit& r)
 	r.Stand("Interior/WaterCooler", 26, 300, Way::North);
 	r.Put("Interior/WasteBin", 30, 354, Way::North);
 	r.Put("Interior/PapersLoose", 300, 112, Way::East, 200);
+	r.Stand("Interior/Wheelchair", 352, 262, Way::North, -38);
+	r.Put("Interior/BlanketThrown", 330, 330, Way::East, 25, ClinicBlue);
+	r.Put("Interior/MagazinesPile", 180, 296, Way::East, 70);
+	r.Put("Interior/MugA", RoomKit::Tipped(r.At(238, 226, RoomKit::Ground + 4, Way::East, 40), 90));
+	r.OnFloor("Marks/SpillCoffee", 226, 210, 60, 50, 20, 0.8);
 	r.Put("Interior/PapersLoose", 420, -96, Way::East, 77);
 
 	// Seen through the door from the stairs.
@@ -208,7 +213,7 @@ inline void DoctorsRoom(RoomKit& r)
 	look.Floor = "FloorOak";
 	look.Skirting = "PaintWhite";
 	r.Room(-826, 206, -406, 620, look);
-	r.DoorLeaf("Interior/DoorPanelWhite", -700, 206, Way::East, false, 78, 110, ClinicLeaf);
+	r.DoorLeaf("Interior/DoorPanelWhite", -700, 206, Way::East, false, 104, 110, ClinicLeaf);
 	r.Put("Interior/RugPersianBlue", -610, 430, Way::East, 3);
 	const Frame desk = r.Stand("Interior/DeskExecutive", -600, 470, Way::West);
 	r.On(desk, "Interior/LampDesk", 66, -12, 76, 200);
