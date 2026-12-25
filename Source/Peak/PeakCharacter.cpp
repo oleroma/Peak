@@ -54,6 +54,7 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 	{
 		Body->PushWalk();
 	}
+	bCrouchMaintainsBaseLocation = true; // in the air the engine would pull the feet up, and the eye jumps with them
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
@@ -1372,6 +1373,10 @@ void APeakCharacter::Reload()
 	if (IsActive() && IsArmed())
 	{
 		Guns[static_cast<int32>(Held)].StartReload();
+		if (Weapon().Reloading())
+		{
+			Vitals.CancelTreatment(); // both hands are needed for one or the other
+		}
 	}
 }
 
@@ -1381,8 +1386,8 @@ void APeakCharacter::ToggleTreatment()
 	{
 		Vitals.CancelTreatment();
 	}
-	else
+	else if (Vitals.StartTreatment())
 	{
-		Vitals.StartTreatment();
+		Guns[static_cast<int32>(Held)].CancelReload();
 	}
 }
