@@ -1925,7 +1925,7 @@ def binder_row(tex):
     s = Shape(459)
     r = random.Random(31)
     end = _binders(s, r, -36, 26, 14, 0, tilt=False, gaps=0)
-    s.box((end + 0.4, -14.5, 0), (end + 8.2, 14, 31.8), "binder_grey", 0.12, fit=(0, end + 0.4, end + 8.2, 2, 0, 31.8), turn=("y", -14, (end + 0.4 + 7.8, 0, 0)) if False else ("y", 13, (end + 8.2, 0, 0)))
+    s.box((end + 0.4, -14.5, 0), (end + 8.2, 14, 31.8), "binder_grey", 0.12, fit=(0, end + 0.4, end + 8.2, 2, 0, 31.8), turn=("y", 13, (end + 8.2, 0, 0)))
     return s, _binder_looks(), (512, 512)
 
 
@@ -2228,7 +2228,7 @@ def printer_floor(tex):
     s.box((-30, -31.5, 90), (30, 29, 97), "light", 0.8, 2)
     s.box((-29.6, -31, 97.2), (29.6, 28, 104), "dark2", 1.0, 2)
     s.box((-27, -29, 103.6), (6, 24, 111.6), "light", 1.2, 2)
-    s.profile([(-22, 111), (-22, 113), (18, 116.8), (18, 115.6)], -22, 20, "dark", "x", 0.2, turn=around(("z", 90, (-3, -2, 0))) if False else None)
+    s.profile([(-22, 111), (-22, 113), (18, 116.8), (18, 115.6)], -22, 20, "dark", "x", 0.2)
     s.box((-20, -20, 114.4), (1, 9.7, 115.0), "paper", 0, turn=("x", 5.4, (0, -20, 113.4)))
     # the touch panel
     s.box((8, 27, 93.6), (30, 44, 96.4), "dark", 0.7, 2, turn=("x", 28, (0, 29, 95)))
@@ -2333,7 +2333,6 @@ def vending_machine(tex):
     s.box((29, 76.9, 73), (37, 77.5, 80), "gap", 0.2)
     s.box((-37, 75.9, 19), (16, 77.0, 38), "dark", 0.6, 2)
     s.box((-34.6, 76.9, 21), (13.6, 77.6, 33.4), "flap", 0.3)
-    s.box((-46.05, 20, 12), (-45.9, 50, 40), "gap", 0) if False else None
     i, d = drawing(128, 100, "#1f2327")
     for k in range(3):
         q = 26 + k * 22
@@ -2716,9 +2715,8 @@ def lift_open(tex):
     for y in (1.2, 3.0, 4.6):
         s.box((-55, y, 0.75), (55, y + 0.4, 0.84), "gap", 0, skip="-z")
     _cabin(s)
-    for k in (-1, 1):  # the edges of the doors, slid into the wall
-        x0, x1 = sorted((k * 52.6, k * 66))
-        _leaf_lift(s, x0, x1, -3.0, -0.6) if False else s.box((x0, 0.05, 0.8), (sorted((k * 52.6, k * 55))[1], 2.6, 214.9), "steel", 0.15) if k < 0 else s.box((52.6, 0.05, 0.8), (55, 2.6, 214.9), "steel", 0.15)
+    for x0 in (-55, 52.6):  # the edges of the doors, slid into the wall
+        s.box((x0, 0.05, 0.8), (x0 + 2.4, 2.6, 214.9), "steel", 0.15)
     s.box((-46, -142, 92), (46, -141.4, 208), "mirror", 0, skip="-y")
     s.rod((-52, -136, 90), (52, -136, 90), 1.9, "steel", 14)
     for x in (-40, 40):
@@ -2851,7 +2849,7 @@ def _pillow(s, w, h, thick, material, label=None):
         name, x0, z0, x1, z1 = label
         k = 6
         at = lambda i, j: (x0 + (x1 - x0) * i / k, z0 + (z1 - z0) * j / k)
-        rows = [[(x, bulge(x, z) + 0.12, z) for x, z in [at(i, j) for i in range(k + 1)]] for j in range(k + 1)]
+        rows = [[(x, bulge(x, z) + 0.26, z) for x, z in [at(i, j) for i in range(k + 1)]] for j in range(k + 1)]
         s.grid(rows, name, fit=(0, x0, x1, 2, z0, z1))
 
 
@@ -2861,7 +2859,7 @@ def parcel_stack(tex):
     _carton(s, -34, -22, 0, 20, 20, 32, 3, r)
     _carton(s, 23, -16, 0, 45, 14, 22, -8, r)
     _carton(s, -30, -18, 32.1, 6, 16, 56, -5, r)
-    _carton(s, 8, -12, 32.1, 24, 12, 43, 7, r) if False else _carton(s, -24, -12, 56.2, 0, 12, 70, 11, r)
+    _carton(s, -24, -12, 56.2, 0, 12, 70, 11, r)
     _carton(s, 25, -10, 22.1, 43, 12, 31, 12, r)
     before = [o for parts in s.parts.values() for o in parts]
     _pillow(s, 34, 25, 4.2, "bag", ("label", -9, 7, 5.5, 16.6))
@@ -3087,8 +3085,9 @@ def rack_open(tex):
         z1, z0 = top - total * v0, top - total * v1
         y = 42 + {"patch": 0, "blank": 0, "switch": 0.5}.get(name, r.choice((0.6, 1.2, 1.2, 3.2)))
         out = 11 if name == "disks" and v0 < 0.5 else 0  # one is pulled out on its rails
-        o = s.box((-24.1, 12 if not out else 0, z0 + 0.12), (24.1, y + out, z1 - 0.12), "x", 0, node="Glow", skip="-y")
-        spread(o, lambda px, py, pz, z0=z0, z1=z1, v0=v0, v1=v1, y=y + out: ((px + 24.15) / 48.3, 1 - (v0 + (v1 - v0) * min(0.98, max(0.02, (z1 - pz) / (z1 - z0))))) if abs(py - y) < 0.1 else (0.02, 1 - (v0 + v1) / 2))
+        s.box((-24.0, 0 if out else 12, z0 + 0.14), (24.0, y + out - 0.25, z1 - 0.14), "steel", 0, skip="+y")
+        o = s.box((-24.1, y + out - 0.3, z0 + 0.12), (24.1, y + out, z1 - 0.12), "x", 0, node="Glow", skip="-y")
+        spread(o, lambda px, py, pz, z0=z0, z1=z1, v0=v0, v1=v1: ((px + 24.15) / 48.3, 1 - (v0 + (v1 - v0) * min(0.98, max(0.02, (z1 - pz) / (z1 - z0))))))
         if name in ("server", "server2", "disks", "storage"):
             for x in (-23.4, 22.2):
                 s.box((x, y + out - 0.1, z0 + 0.7), (x + 1.2, y + out + 1.6, z1 - 0.7), "zinc", 0.2)
@@ -3372,7 +3371,7 @@ def radiator(tex):
     s.rod((60, 6.6, z0 + 5), (65.6, 6.6, z0 + 5), 1.0, "brass", 10)
     s.lathe((64.6, 6.6, z0 + 5), [(1.5, -2), (1.7, 0), (1.7, 3), (2.4, 3.4), (2.5, 9.6), (2.2, 10.4), (0, 10.5)], "white", 16)
     for x in (64.6, -64):
-        s.pipe([(x, 6.6, z0 + 4), (x, 6.6, 6), (x, 6.0, 3.6), (x, 3.0, 2.8), (x, 0, 2.8)] if False else [(x, 6.6, z0 + 5), (x, 6.6, 0)], 0.85, "paint", 10)
+        s.rod((x, 6.6, 0), (x, 6.6, z0 + 5), 0.85, "paint", 10, 0)
         s.lathe((x, 6.6, 0), [(2.4, 0), (2.4, 0.4), (1.0, 0.8)], "white", 16)
     s.rod((-60, 6.6, z0 + 5), (-64.6, 6.6, z0 + 5), 1.0, "brass", 10)
     i, d = drawing(64, 64, "#cfcfca")
@@ -3459,8 +3458,8 @@ def chair_meeting(tex):
         s.pipe([(k * 24.5, 21.5, 0.8), (k * 23.2, 20.4, 14), (k * 21.0, 18.6, 36), (k * 20.4, 17.6, 40.4), (k * 19.6, 15.2, 42.6), (k * 19.0, 11, 43.2), (k * 18.6, 0, 42.7), (k * 18.8, -9, 42.4), (k * 19.4, -13.4, 41.6), (k * 20.2, -15.6, 39), (k * 21.4, -18.4, 32), (k * 25, -27.6, 0.8)], 1.05, "steel", 10)
         for x, y in ((k * 24.55, 21.6), (k * 25.05, -27.7)):
             s.lathe((x, y, 0), [(1.45, 0), (1.45, 1.8), (1.15, 2.6)], "black", 12)
-    for y, z in ((11, 43.0), (-6.5, 42.4)):
+    for y, z, top in ((11, 43.0, 44.5), (-6.5, 42.4, 43.4)):
         s.rod((-19, y, z), (19, y, z), 0.8, "steel", 10, 0)
         for x in (-9, 9):
-            s.box((x - 2, y - 1.5, z - 0.4), (x + 2, y + 1.5, z + 2.2), "black", 0.3)
+            s.box((x - 2, y - 1.5, z - 0.4), (x + 2, y + 1.5, top), "black", 0.3)
     return s, {"shell": Look("#c6c8c5", 0.46, grit=0.3, grit_size=0.1, vary=0.02, dirt=0.2, smudge=0.12, scratch=0.15), "steel": CHROME, "black": RUBBER}, (1024, 1024)

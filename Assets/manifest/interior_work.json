@@ -1082,23 +1082,23 @@
   "files": [
    {
     "path": "Interior/ChairMeeting/ChairMeeting.glb",
-    "sha256": "62d731274f91302094439b2cc88d15b42c8428d9be94e4083f4bd8112b7a2ce6",
+    "sha256": "3d70b9220300854769297e0d41b7113afb93fbefcc090b09f245e05ad4b37a45",
     "bytes": 63364
    },
    {
     "path": "Interior/ChairMeeting/ChairMeeting_color.jpg",
-    "sha256": "923ce8d0c39dc6d2b1876c4aa034b0314d1f536959649a87eeea37cb7cab9054",
-    "bytes": 75701
+    "sha256": "1e16e05f4f5a9c67e2e887c30d0ccabea8fa4fc6ed855638eb444990ccb49281",
+    "bytes": 83424
    },
    {
     "path": "Interior/ChairMeeting/ChairMeeting_orm.jpg",
-    "sha256": "1a8fb16a9073ffbc6328bb28831dea40f9cf7cd203c9565344557ac3738be4db",
-    "bytes": 136605
+    "sha256": "488f45746d165a97999c6a7f311aab77ecffa9087f338b067b79b6276b18b07f",
+    "bytes": 135045
    },
    {
     "path": "Interior/ChairMeeting/ChairMeeting_normal.jpg",
-    "sha256": "2eaf4eb838a107d7f95aeedb2a64104a5c76cfa26cc60bdf946519878e19bbc6",
-    "bytes": 292122
+    "sha256": "d2754154a6fe9f9b6b14fcd096f524ad6c6edc01e4fe53cabe573aaf7e62cafa",
+    "bytes": 250552
    }
   ],
   "main": "Interior/ChairMeeting/ChairMeeting.glb",
@@ -4510,23 +4510,23 @@
   "files": [
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen.glb",
-    "sha256": "099b7bddab14e800cb9b139f7b10a4a7ce6e494c1f0bf3b4df0587c5eb881794",
+    "sha256": "607514e5f22d2998bf3bfb03136495ae2ff60c4f364575ea933dc16646b76768",
     "bytes": 105352
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_color.jpg",
-    "sha256": "6a4e09f3eec5ad8a834fd2a34e50b532932b73913443d2ca9a567347cb7b1038",
-    "bytes": 134305
+    "sha256": "132ca676fb0973001507941fb42df5975de40b0b9a69e18945d5861d59bdf2ba",
+    "bytes": 138595
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_orm.jpg",
-    "sha256": "711f9f249a3f9297cbf2dc48ee6f98a268c1129c7a8d307b5ab1bca3321b99fe",
-    "bytes": 164357
+    "sha256": "da9f167a173d235594bfbbc3bfdd86f163ee8e967a9dd95cac3d82b95104a6a7",
+    "bytes": 168461
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg",
-    "sha256": "87ae7f02a845610b7742b26bea686651a0ae3986eef2c7085eada32ce0c99625",
-    "bytes": 59405
+    "sha256": "155ce886c96d149bd697d0b7550756d9a7bc3f5d15422c8aa967269b3b8b0bbd",
+    "bytes": 57042
    }
   ],
   "main": "Interior/LiftDoorsOpen/LiftDoorsOpen.glb",
@@ -6627,23 +6627,23 @@
   "files": [
    {
     "path": "Interior/ParcelStack/ParcelStack.glb",
-    "sha256": "98c1fa3f12b1083d354be57714f49ba829d8e28b318280b657ca19216cac8e1a",
+    "sha256": "c3d4a58f16b7fefff1d35066379b435cabaa6feeece1e2df52de9b49ab1b7f06",
     "bytes": 52124
    },
    {
     "path": "Interior/ParcelStack/ParcelStack_color.jpg",
-    "sha256": "c806f2e4780c884edec0eb5cb6db942468ef0510b3e2f442b07d569c1b85d05d",
-    "bytes": 75573
+    "sha256": "b4c320e68ce2071082748c1445e2267a38f3a990ab6ea9b4718caa340a412561",
+    "bytes": 75357
    },
    {
     "path": "Interior/ParcelStack/ParcelStack_orm.jpg",
-    "sha256": "bf42f402d2f214d528652c0e48a810c0e65710d5d4ffc780bb6e5864c0f1363e",
-    "bytes": 123696
+    "sha256": "4e9e9d50092cfdabd884f3e114c097dd9fd797c0997239f5bfbd0aab6da01c78",
+    "bytes": 122615
    },
    {
     "path": "Interior/ParcelStack/ParcelStack_normal.jpg",
-    "sha256": "42a6e489ca11776ad2d216f4a1ec196d6a667ada293ecae1efd1280af26d6015",
-    "bytes": 172845
+    "sha256": "db0a69b6810912ef2dd5f0a4d711531a0e2a3f40fe59c2971be1832da9aff235",
+    "bytes": 172847
    }
   ],
   "main": "Interior/ParcelStack/ParcelStack.glb",
@@ -7491,23 +7491,23 @@
   "files": [
    {
     "path": "Interior/RackOpen/RackOpen.glb",
-    "sha256": "51d5aeabe2ec2eba7d88081f593766b5a87faac4dd49db1ad414c8c32672dd86",
-    "bytes": 212648
+    "sha256": "4d8c67cb195196b82bd526df4e738981d1766a0f30c30ef11df4379ffc58fff6",
+    "bytes": 231564
    },
    {
     "path": "Interior/RackOpen/RackOpen_color.jpg",
-    "sha256": "2081dc7b7a8ac0317ec76d587fdba2695ae74369b611410359b9e5e25cb15f76",
-    "bytes": 84440
+    "sha256": "3e4c17465d811fa42de6f56f47d3cda0be41c5626947111ffb326ab119b2a602",
+    "bytes": 76967
    },
    {
     "path": "Interior/RackOpen/RackOpen_orm.jpg",
-    "sha256": "6debecc91b9bba668b20e2a9ee1f1fc68590b0cbfafffd5f34488dcc04948f6e",
-    "bytes": 128330
+    "sha256": "764b7f6d7baaa35399193def9bc5504c4ba8c77d0784f9efc47360e402753229",
+    "bytes": 125394
    },
    {
     "path": "Interior/RackOpen/RackOpen_normal.jpg",
-    "sha256": "4b3cb67deef30fecee7261fc0d0c13136d82b7d59df125aedaa499a861af9a3b",
-    "bytes": 75960
+    "sha256": "4c435313f0479928b2336949e33b1b0c25e94c252061d3ac510b08bb07dfeb0a",
+    "bytes": 54648
    },
    {
     "path": "Interior/RackOpen/Glow_color.jpg",
@@ -7558,7 +7558,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 4286,
+  "triangles": 4556,
   "box_cm": [
    [
     -30.1,
@@ -7740,23 +7740,23 @@
   "files": [
    {
     "path": "Interior/RadiatorOffice/RadiatorOffice.glb",
-    "sha256": "02ce2e6aa6fea1db2305f36f820a13d4beb0abad07b9789672a366ace40299b8",
-    "bytes": 74544
+    "sha256": "9816d8416debb753f33defed4cdb8272e2f30885a1f0a63fd9ef6b4ec0d9ee51",
+    "bytes": 73936
    },
    {
     "path": "Interior/RadiatorOffice/RadiatorOffice_color.jpg",
-    "sha256": "0732189c81db114b13ba2fb6032cdc0d9551ad9e7be0dfc0b7ba3d90d126eb2b",
-    "bytes": 99692
+    "sha256": "3ebf1f39c9d6e5904722b45d9e25e190c559d53c9b5224f6b468a73d9c3504a4",
+    "bytes": 99177
    },
    {
     "path": "Interior/RadiatorOffice/RadiatorOffice_orm.jpg",
-    "sha256": "facb1ca2434fee1487bb4e2e1be8425afe05db00e01f2f8c5a8e130361738f31",
-    "bytes": 134428
+    "sha256": "1964055e036029024ffc7a301127303d097fbd73e590acf9d23750d647a54de1",
+    "bytes": 135513
    },
    {
     "path": "Interior/RadiatorOffice/RadiatorOffice_normal.jpg",
-    "sha256": "680c70c58ab835f94eb7fbf0d7d7826c189ef390dd9b631f45275793251e9e26",
-    "bytes": 67519
+    "sha256": "601c5be3ba768ddd22ee1eac4b4b68fc787a66c209412896083a8ec893a45af5",
+    "bytes": 68224
    }
   ],
   "main": "Interior/RadiatorOffice/RadiatorOffice.glb",
@@ -9554,13 +9554,13 @@
    },
    {
     "path": "Interior/StairRailingSlope/StairRailingSlope_color.jpg",
-    "sha256": "ad94a1226109c638fe832d97215dec0b2887b2d856597d4f40e970b0ead5b02c",
-    "bytes": 61156
+    "sha256": "f0136b006b3a93f3cb2dd31dd25e3105dce69a736ab483e435ea5c1b12414e27",
+    "bytes": 57873
    },
    {
     "path": "Interior/StairRailingSlope/StairRailingSlope_orm.jpg",
-    "sha256": "b2db9ee39fe9100cbcc07f1db228285e893f2317428f8f68cfce4b6a7368d048",
-    "bytes": 110379
+    "sha256": "60cdaa0d747e986b00db9383dc0fff454afd193c039812ec21576356cc26876c",
+    "bytes": 108782
    },
    {
     "path": "Interior/StairRailingSlope/StairRailingSlope_normal.jpg",
@@ -9610,7 +9610,20 @@
      [
       0.0,
       -2.2,
-      88.0
+      90.0
+     ],
+     [
+      13.8,
+      2.2,
+      109.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      13.8,
+      -2.2,
+      99.0
      ],
      [
       27.5,
@@ -9623,7 +9636,20 @@
      [
       27.5,
       -2.2,
-      106.0
+      108.0
+     ],
+     [
+      41.2,
+      2.2,
+      127.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      41.2,
+      -2.2,
+      117.0
      ],
      [
       55.0,
@@ -9636,7 +9662,20 @@
      [
       55.0,
       -2.2,
-      124.0
+      126.0
+     ],
+     [
+      68.8,
+      2.2,
+      145.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      68.8,
+      -2.2,
+      135.0
      ],
      [
       82.5,
@@ -9649,7 +9688,20 @@
      [
       82.5,
       -2.2,
-      142.0
+      144.0
+     ],
+     [
+      96.2,
+      2.2,
+      163.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      96.2,
+      -2.2,
+      153.0
      ],
      [
       110.0,
@@ -9662,7 +9714,20 @@
      [
       110.0,
       -2.2,
-      160.0
+      162.0
+     ],
+     [
+      123.8,
+      2.2,
+      181.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      123.8,
+      -2.2,
+      171.0
      ],
      [
       137.5,
@@ -9675,7 +9740,20 @@
      [
       137.5,
       -2.2,
-      178.0
+      180.0
+     ],
+     [
+      151.2,
+      2.2,
+      199.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      151.2,
+      -2.2,
+      189.0
      ],
      [
       165.0,
@@ -9688,7 +9766,20 @@
      [
       165.0,
       -2.2,
-      196.0
+      198.0
+     ],
+     [
+      178.8,
+      2.2,
+      217.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      178.8,
+      -2.2,
+      207.0
      ],
      [
       192.5,
@@ -9701,7 +9792,20 @@
      [
       192.5,
       -2.2,
-      214.0
+      216.0
+     ],
+     [
+      206.2,
+      2.2,
+      235.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      206.2,
+      -2.2,
+      225.0
      ],
      [
       220.0,
@@ -9719,7 +9823,7 @@
      [
       51.5,
       2.0,
-      120.0
+      122.0
      ]
     ],
     [
@@ -9732,7 +9836,7 @@
      [
       172.5,
       2.0,
-      199.0
+      201.0
      ]
     ]
    ],
