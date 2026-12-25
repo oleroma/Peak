@@ -2412,20 +2412,25 @@ def laundry_basket(tex):
 
 
 def bath_mat(tex):
-    """A thick mat with a woven border, one corner turned a little."""
+    """A thick mat in soft ribs with a flat hem, one corner turned up a little."""
     s = Shape(229)
-    nx, ny = 24, 15
     r = random.Random(3)
-    def at(i, j, up):
-        x, y = -40 + 80 * i / nx, -25 + 50 * j / ny
-        edge = min(i, nx - i, j, ny - j)
-        z = (0.15 if edge == 0 else 1.1 if edge == 1 else 1.7) * up
-        z += 0.45 * max(0, math.sin(x * 0.11 + y * 0.05 + 1)) * (edge > 0) + 1.8 * max(0, (x + y * 1.2 - 52) / 18) ** 1.6
-        return (x + 0.5 * math.sin(y * 0.16), y + 0.4 * math.sin(x * 0.13 + 1), z)
-    s.grid([[at(i, j, 1) for i in range(nx + 1)] for j in range(ny + 1)], "terry", tint=(0.62, 0.62, 0.60))
-    s.grid([[at(i, j, 0.0) for i in (0, 6, 12, 18, 24)] for j in (0, 5, 10, 15)], "terry", tint=(0.4, 0.4, 0.38), fine=0.2)
+    up = lambda x, y: 3.2 * max(0.0, (x + y * 1.1 - 50) / 17) ** 1.7 + 0.35 * max(0.0, math.sin(x * 0.09 + y * 0.05 + 1))
+    ribs, across = 19, 10
+    rows = [[(-41.5 + 83 * i / across, -25.6, 0.05 + up(-41.5 + 83 * i / across, -25.6)) for i in range(across + 1)]]
+    for j in range(ribs * 2 + 1):
+        y = -24.4 + 48.8 * j / (ribs * 2)
+        high = 0.75 if j % 2 == 0 else 2.15
+        row = []
+        for i in range(across + 1):
+            x = -41.5 + 83 * i / across + 0.35 * math.sin(y * 0.4 + 1)
+            edge = i in (0, across)
+            row.append((x, y + 0.25 * math.sin(x * 0.13 + 1), (0.1 if edge else high * r.uniform(0.92, 1.06)) + up(x, y)))
+        rows.append(row)
+    rows.append([(-41.5 + 83 * i / across, 25.6, 0.05 + up(-41.5 + 83 * i / across, 25.6)) for i in range(across + 1)])
+    s.grid(rows, "terry", tint=(0.20, 0.27, 0.31))
+    s.grid([[(x, y, max(0.0, up(x, y) - 0.05)) for x in (-41.5, -20, 0, 14, 28, 41.5)] for y in (-25.6, -8, 8, 25.6)], "terry", tint=(0.14, 0.18, 0.2), fine=0.2)
     return s, {**bath_looks(tex), "terry": cloth(tex["terry"], 18, "#ffffff", 0.98, 2.2, dirt=0.3)}, (1024, 512)
-
 
 def _folded(s, x, y, z, w, d, h, tint, seed=1, material="terry", turn=0.0):
     """A towel folded in three: its folds look towards the room."""
@@ -3084,7 +3089,7 @@ def dish_rack(tex):
         s.rod((-19, y, 4.2), (19, y, 4.2), 0.2, "wire", 4, 0)
     for k, (radius, x) in enumerate(((12.8, -15.2), (12.8, -12.2), (12.8, -9.2), (10.0, -5.6), (10.0, -2.7))):
         first = marks(s)
-        plate(s, 0, 0, 0, radius, "china", 24, tint=(1, 1, 1) if k < 3 else (0.80, 0.90, 0.88))
+        plate(s, 0, 0, 0, radius, "china", 19, tint=(1, 1, 1) if k < 3 else (0.80, 0.90, 0.88))
         swing(s, first, 78 + k % 2, (0, 0, 0), "Y")
         for o in s.parts[""][first[""]:]:
             o.data.transform(mathutils.Matrix.Translation(props_lib.place((x, 0.6 - 0.4 * k, 3.6 + radius))))
@@ -3105,18 +3110,18 @@ def dish_rack(tex):
 
 def plate_stack(tex):
     s = Shape(251)
-    pile(s, 0, 0, 0, 6, 13.4, seed=2, sides=32)
-    pile(s, 0.5, -0.4, 6 * 1.05 + 1.25, 4, 10.2, (0.80, 0.90, 0.88), seed=5, sides=28)
+    pile(s, 0, 0, 0, 6, 13.4, seed=2, sides=26)
+    pile(s, 0.5, -0.4, 6 * 1.05 + 1.25, 4, 10.2, (0.80, 0.90, 0.88), seed=5, sides=22)
     return s, things(), (512, 512)
 
 
 def plate_dinner(tex):
     """Pasta, half eaten; fork and spoon where they were dropped."""
     s = Shape(252)
-    plate(s, 0, 0, 0, 14.0, "china", 36)
+    plate(s, 0, 0, 0, 14.0, "china", 28)
     pool(s, splash(-1.0, 0.4, 7.6, 4, 1.1, 20, 26, 0.3), 0.75, "tomato", 0.4)
     r = random.Random(12)
-    for k in range(26):  # strands in loops
+    for k in range(20):  # strands in loops
         a, q = r.uniform(0, 6.28), r.uniform(0.6, 4.4)
         cx, cy = -2.2 + r.uniform(-1.6, 1.6), 1.0 + r.uniform(-1.5, 1.5)
         lift = 1.3 + r.uniform(0, 2.2) * (1 - q / 6)
@@ -3597,8 +3602,8 @@ def steel_shelf_pots(tex):
     for k in range(4):
         first = marks(s)
         pan(s, 0, 0, 0, 14 - k * 0.9, 4.4, sides=14, long=19, covered=k < 3)
-        turned(s, first, 2 + k * 0.6, 22, 115 + k * 2.2, -62 + 5 * k)
-    pile(s, 37, 24, 115, 12, 13.6, seed=9, sides=18)
+        turned(s, first, 2 + k * 0.6, 22, 115 + k * 2.2, 62 - 5 * k)
+    pile(s, 37, 24, 115, 9, 13.6, seed=9, sides=16)
     for k in range(3):
         jar(s, 57 + (k % 2) * 1.5, 11 + k * 13, 115, 5.2, 19 - k, ((0.55, 0.42, 0.20), (0.32, 0.10, 0.04), (0.60, 0.57, 0.50))[k], "pot", 0.8, 12, label=(3, 9, 6)[k])
     for x, w, h, cell in ((-52, 30, 24, 8), (-19, 28, 20, 12)):

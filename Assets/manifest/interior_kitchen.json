@@ -871,23 +871,23 @@
   "files": [
    {
     "path": "Interior/BathMat/BathMat.glb",
-    "sha256": "a53c506e889a7c3b6c659e5f8092596cf6204d42111b14142e65b0279e11f068",
-    "bytes": 19112
+    "sha256": "dff643d577954925be167add4aa2cd082eb5e4827f6e810fc6102f5a8f934bd7",
+    "bytes": 32680
    },
    {
     "path": "Interior/BathMat/BathMat_color.jpg",
-    "sha256": "af21082b2464407faffb7fb17a9e4c51db6dd943dc60fb4af943c41e5b002af5",
-    "bytes": 63611
+    "sha256": "74a33d34e9851da25af023b34aa72835c9d77d77cb2bd16743ddc06e02272e3c",
+    "bytes": 40538
    },
    {
     "path": "Interior/BathMat/BathMat_normal.jpg",
-    "sha256": "984a3273fa81d9e8533ccea463e3570f87549f9e236f3bff67619856f39c4c01",
-    "bytes": 103046
+    "sha256": "fffc0f87d218f5d12b928b53284d8520c4eea1da0c413a0ec1a0851fbd2ae0cc",
+    "bytes": 75835
    },
    {
     "path": "Interior/BathMat/BathMat_orm.jpg",
-    "sha256": "582b06db3eb91a650bdc9bbd29990ba52748eaa17cafa3162ceb4e65572ca6ca",
-    "bytes": 13621
+    "sha256": "a70ff1d27179afd82202c30804fecdd267e835f8d695a49f56de7b2ab5bf11c2",
+    "bytes": 14549
    }
   ],
   "main": "Interior/BathMat/BathMat.glb",
@@ -912,22 +912,22 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 744,
+  "triangles": 830,
   "box_cm": [
    [
-    -40.5,
-    -25.4,
+    -41.8,
+    -25.6,
     0.0
    ],
    [
-    40.5,
-    25.4,
-    2.1
+    41.8,
+    25.6,
+    4.1
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 2800,
+   "sight": 2900,
    "shadow": true
   }
  },
@@ -1488,8 +1488,8 @@
    },
    {
     "path": "Interior/BottlesBath/BottlesBath_color.jpg",
-    "sha256": "4cf04ddded78a29ccb6149fdb7c4d7ae49a99d961d32680b4f7859f38f8572b8",
-    "bytes": 43205
+    "sha256": "9f59ff9e888115cf85040dea3332717338ec57d4d18f6433ee8ae3b46730d3d9",
+    "bytes": 43209
    },
    {
     "path": "Interior/BottlesBath/BottlesBath_normal.jpg",
@@ -2392,23 +2392,23 @@
   "files": [
    {
     "path": "Interior/CoffeeMachineHome/CoffeeMachineHome.glb",
-    "sha256": "5a1387199d007ed5e3ec877ef300a46fe3e1ef551f24265a90fbf14e3cb550a2",
-    "bytes": 61984
+    "sha256": "d63f4c98e2f67ad21a97e4492e021f9eb223748ee4cabd895243b517eaa20db1",
+    "bytes": 62488
    },
    {
     "path": "Interior/CoffeeMachineHome/CoffeeMachineHome_color.jpg",
-    "sha256": "d7a4c9ce8b9f2f0be3abc20bfc948c3af434d068f9c10ae3071deceaae682574",
-    "bytes": 29136
+    "sha256": "e2edb95f2d9674a78fffd9296a2779051068db28902276865d0e4bfdc2ea0d18",
+    "bytes": 30450
    },
    {
     "path": "Interior/CoffeeMachineHome/CoffeeMachineHome_normal.jpg",
-    "sha256": "4dadb6e9182e39d3fe1eb43c5ed7a0ffc557a3f204d4703f1318879414903e65",
-    "bytes": 8216
+    "sha256": "8cf8e69806ab7d82a237f4585574c046aa22490311034170295db1374e510e83",
+    "bytes": 7576
    },
    {
     "path": "Interior/CoffeeMachineHome/CoffeeMachineHome_orm.jpg",
-    "sha256": "d7f4b405139847f6a1a33e09e4d7aeae41001ea88954ae2f4a80997520a5ba14",
-    "bytes": 36419
+    "sha256": "e2d6630045160f6058ecace0a347299142c49c1c2ad71d40fcfa8e62892df177",
+    "bytes": 37431
    }
   ],
   "main": "Interior/CoffeeMachineHome/CoffeeMachineHome.glb",
@@ -2433,7 +2433,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1686,
+  "triangles": 1738,
   "box_cm": [
    [
     -8.2,
@@ -2534,13 +2534,13 @@
   "files": [
    {
     "path": "Interior/DishRack/DishRack.glb",
-    "sha256": "3c9c834f2bb83fe8c966d4fd44cbca3fd5746ca2c2e3171e6a88de6ed0c1761f",
-    "bytes": 172928
+    "sha256": "3bec6869b48986244453b0b0502741ebb87431d07920f58c1ce5a340045fc96f",
+    "bytes": 156648
    },
    {
     "path": "Interior/DishRack/DishRack_color.jpg",
-    "sha256": "117f838196664e72eba839b1f9cf690ce22127234d4eae218d78831d74b7e4f3",
-    "bytes": 69382
+    "sha256": "77e048d1e0e947fc68b95166d9ebe795d48709c6413ced84952d20800854529c",
+    "bytes": 56557
    },
    {
     "path": "Interior/DishRack/DishRack_normal.jpg",
@@ -2549,8 +2549,8 @@
    },
    {
     "path": "Interior/DishRack/DishRack_orm.jpg",
-    "sha256": "4415044e3ec1fe643f364b8e53a6995263f8b1f52ddbbcd3a17c8e6375fbcab2",
-    "bytes": 59613
+    "sha256": "ceec57b8d3c193beaa4ede5f80751bb876b13e2c4ef998877e4083cb5001183d",
+    "bytes": 50660
    }
   ],
   "main": "Interior/DishRack/DishRack.glb",
@@ -2576,7 +2576,7 @@
    0.15
   ],
   "max_texture": 512,
-  "triangles": 4736,
+  "triangles": 4236,
   "box_cm": [
    [
     -22.0,
@@ -2611,8 +2611,8 @@
    },
    {
     "path": "Interior/DishSoap/DishSoap_color.jpg",
-    "sha256": "b4e85e6f830dd342b901fa0771d26f4eea90d9a6ffe0923bbd898e56a37b81fb",
-    "bytes": 37435
+    "sha256": "565c0635c75decfbefdb7bfcd79e904cb286a2e18d37d0c7db26e5b28fb12e3e",
+    "bytes": 37689
    },
    {
     "path": "Interior/DishSoap/DishSoap_normal.jpg",
@@ -4838,23 +4838,23 @@
   "files": [
    {
     "path": "Interior/KitchenSink80/KitchenSink80.glb",
-    "sha256": "ae12bedf01aee38ab3401e0602e9f25a84a206842823e4aa59a10d7d22a50767",
-    "bytes": 117284
+    "sha256": "3c9a8f56421aad7965ca52f7bc46e5721b92892a1e95fef30fd64599c3e007a5",
+    "bytes": 115652
    },
    {
     "path": "Interior/KitchenSink80/KitchenSink80_color.jpg",
-    "sha256": "079e55a0fa2c890fe1f22fd93857a2ac8b2b31c03b9cf5183930d944b2b43ab1",
-    "bytes": 173041
+    "sha256": "7cd0ebb5233721442943882e568310c263353fe8fadf5aa48effa5394335b2de",
+    "bytes": 175374
    },
    {
     "path": "Interior/KitchenSink80/KitchenSink80_normal.jpg",
-    "sha256": "fff4386f9f96da9faedf8e1c85d1abcc42db95cf5a76a63f7bd43cdf48bdcea9",
-    "bytes": 13483
+    "sha256": "d7f9f35efdc38c65a75d0f18b9ec5c08e417c614b8ca4cff54a9c77140320ddf",
+    "bytes": 13692
    },
    {
     "path": "Interior/KitchenSink80/KitchenSink80_orm.jpg",
-    "sha256": "f1bdad384c51d7012bf9fbb82b05722432804c6a9b59d3f297c08e9dbabb5373",
-    "bytes": 127971
+    "sha256": "3136ee7547b1a48d08ddae1b65f0be2c325c2eb7fff6a6109907ee13504b7712",
+    "bytes": 130071
    }
   ],
   "main": "Interior/KitchenSink80/KitchenSink80.glb",
@@ -4880,7 +4880,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3292,
+  "triangles": 3244,
   "box_cm": [
    [
     -40.0,
@@ -6881,23 +6881,23 @@
   "files": [
    {
     "path": "Interior/PlateDinner/PlateDinner.glb",
-    "sha256": "f4dab1d269687c024a19ba6f8ce73d3049fadfa6c67ef5cbec92a0f0413247eb",
-    "bytes": 122236
+    "sha256": "1b84a57e1bef364e74360d0d3e9997edc75ca9fcf8645d2a4dcae7fb5be860ea",
+    "bytes": 98892
    },
    {
     "path": "Interior/PlateDinner/PlateDinner_color.jpg",
-    "sha256": "b633e0aa2db9629e58ec66aab29bbcf79d40a791c7e407131f3f35bbfe96ab19",
-    "bytes": 66417
+    "sha256": "a77c1812607ed595d77f7a98880ac5346ea14c8e3951b73905d2789f4011bb51",
+    "bytes": 61154
    },
    {
     "path": "Interior/PlateDinner/PlateDinner_normal.jpg",
-    "sha256": "870633f14e07ecc3d39fb952ac11527bcf005a499bef1a96fe8a15a6c5d32ec7",
-    "bytes": 33361
+    "sha256": "65c743fa090bb7e12d39f6b897fdcc5875440b5d83a4c44f6a1fa498ce10dd00",
+    "bytes": 36699
    },
    {
     "path": "Interior/PlateDinner/PlateDinner_orm.jpg",
-    "sha256": "59c6a8adfdc068185e3b33e16943cac525aa3cd0481897a5af7e7bfcc3eeab12",
-    "bytes": 45671
+    "sha256": "a25dd6fd763c4e430acf57f3de4e7bb538af4503430a7ad28ac05f99137d3db6",
+    "bytes": 44066
    }
   ],
   "main": "Interior/PlateDinner/PlateDinner.glb",
@@ -6919,11 +6919,10 @@
   },
   "lods": [
    1.0,
-   0.45,
-   0.15
+   0.4
   ],
   "max_texture": 512,
-  "triangles": 2808,
+  "triangles": 2336,
   "box_cm": [
    [
     -14.0,
@@ -6953,13 +6952,13 @@
   "files": [
    {
     "path": "Interior/PlateStack/PlateStack.glb",
-    "sha256": "31e2e0ff10696677244f0b2552b1a61533f78f2017d596e291423c341491e4b7",
-    "bytes": 93772
+    "sha256": "7003eb201a5e9ee4f6b6d0968330ccd00f865d1b34dbe86282838bcc2b38d70c",
+    "bytes": 76300
    },
    {
     "path": "Interior/PlateStack/PlateStack_color.jpg",
-    "sha256": "88bf832247760397d5910be5050b3a5596d2caa4295cfe634ffd4113f9329946",
-    "bytes": 54830
+    "sha256": "9fe2f4122bde83a021710685f6cdc4fbf79223cef98ee2c1a22ed79f61a981f6",
+    "bytes": 55126
    },
    {
     "path": "Interior/PlateStack/PlateStack_normal.jpg",
@@ -6968,8 +6967,8 @@
    },
    {
     "path": "Interior/PlateStack/PlateStack_orm.jpg",
-    "sha256": "4fa9f816f020b2eb0f9ac6a4d46606721a8a6ffbc2d04c4d9060fe192df9c6c5",
-    "bytes": 49568
+    "sha256": "094dce3e033e5cd1b8a5c776687137fe17a4e4162433c0d9aedf5acc89a0f890",
+    "bytes": 49938
    }
   ],
   "main": "Interior/PlateStack/PlateStack.glb",
@@ -6991,11 +6990,10 @@
   },
   "lods": [
    1.0,
-   0.45,
-   0.15
+   0.4
   ],
   "max_texture": 512,
-  "triangles": 2664,
+  "triangles": 2136,
   "box_cm": [
    [
     -13.7,
@@ -7004,7 +7002,7 @@
    ],
    [
     13.7,
-    13.7,
+    13.6,
     13.1
    ]
   ],
@@ -7468,8 +7466,8 @@
    },
    {
     "path": "Interior/ShowerCabin/ShowerCabin_color.jpg",
-    "sha256": "1ff803b0b7d5db9a4a7e3039d6180c41efcf2a943c60897349642a9bdac890b0",
-    "bytes": 106464
+    "sha256": "c25d7fcdde89e2ea93247ac8f3d5770a57a56bbafb9e53a35fe7c6cb7fe9c3a0",
+    "bytes": 106119
    },
    {
     "path": "Interior/ShowerCabin/ShowerCabin_normal.jpg",
@@ -7478,8 +7476,8 @@
    },
    {
     "path": "Interior/ShowerCabin/ShowerCabin_orm.jpg",
-    "sha256": "45d90dc0600b987441115333d212fb463286459c3a1aad2eb59fdb4da6deb59a",
-    "bytes": 134649
+    "sha256": "0e48458fccd409a662f253c7abaace0c6dff7393692e0b25b0dedf8037e96571",
+    "bytes": 134370
    }
   ],
   "main": "Interior/ShowerCabin/ShowerCabin.glb",
@@ -7831,23 +7829,23 @@
   "files": [
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots.glb",
-    "sha256": "053468dbdfaa2a2205156c57eb1ef72ad8b1df7cd8f881ad02e18e6cc0cc9787",
-    "bytes": 331848
+    "sha256": "44dc4b5050836d179ae933e1373b01e78db92e5d8d4e34c8183b8297ae8d75c2",
+    "bytes": 323020
    },
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots_color.jpg",
-    "sha256": "515b933a6e4019e5b78ff31d0d1f4b151fcb0ad73e4c52d973b637cd147f21df",
-    "bytes": 219463
+    "sha256": "67e3f4c89a179d8ba2cab6f45e26d9b129af315bd8713bff041b7151760a7cda",
+    "bytes": 220622
    },
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots_normal.jpg",
-    "sha256": "5896b67d5d94a85500721d8875b99ae1c5be9682d420b937cb69b706aa5b9414",
-    "bytes": 12806
+    "sha256": "f56b41a6252ac9f768c9b5ecf3582e51dc0ede62bb1ab803b9fc92136c121a72",
+    "bytes": 12797
    },
    {
     "path": "Interior/SteelShelfPots/SteelShelfPots_orm.jpg",
-    "sha256": "3d6659cb02e114111ca0ed0fdc4e5456ea3f4d5baac8f369b1e3c1d16d1564ba",
-    "bytes": 210645
+    "sha256": "469cb5bca5f0f34c8b087a09b3d549b7178f9f972b2b65e6ba7e726afcb705b3",
+    "bytes": 209930
    }
   ],
   "main": "Interior/SteelShelfPots/SteelShelfPots.glb",
@@ -7873,16 +7871,16 @@
    0.12
   ],
   "max_texture": 1024,
-  "triangles": 8360,
+  "triangles": 8068,
   "box_cm": [
    [
     -70.0,
-    -7.7,
+    1.0,
     0.0
    ],
    [
     70.0,
-    49.0,
+    51.7,
     185.0
    ]
   ],
@@ -9115,8 +9113,8 @@
    },
    {
     "path": "Interior/ToothbrushCup/ToothbrushCup_color.jpg",
-    "sha256": "c903ef22a77e80d32068f63b1adb806a33fa85cbe1450e53f82cadfeb620bbd9",
-    "bytes": 15021
+    "sha256": "67a44d97780ea1119dd216dfc12812888c15f165a5140ce1e218ab86602660f3",
+    "bytes": 15003
    },
    {
     "path": "Interior/ToothbrushCup/ToothbrushCup_normal.jpg",
