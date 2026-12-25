@@ -40,7 +40,7 @@
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "4b789ea610db199ae35dd6e97efb7b78a6d10814990a3e561899ee27000bca7d",
+    "sha256": "ec852e998efabe929f4ad9af81569337110055b942afbaf6d6355af85caf8727",
     "bytes": 1713424
    },
    {
@@ -75,18 +75,18 @@
    },
    {
     "path": "People/Crew/T_CrewHead_Color.jpg",
-    "sha256": "63b690cccb9baa1925c8abc7e7f6286b59502de247642e550d9b97f826c1db68",
-    "bytes": 429035
+    "sha256": "77a0ec03e283275a3c6f320b32377db723a1098bb422155e1308e00932e3cdb1",
+    "bytes": 420427
    },
    {
     "path": "People/Crew/T_CrewHead_Normal.jpg",
-    "sha256": "f2e80c31a65d246842f91957172dedbdca12ce9c70f507e5007352e02cc5b145",
-    "bytes": 1027122
+    "sha256": "0ec41bca669df499b9a198e93758c0f82abf4961081601285a8de72508e160f1",
+    "bytes": 1027453
    },
    {
     "path": "People/Crew/T_CrewHead_ORM.jpg",
-    "sha256": "75ef7f48c9a08a4ec0213bf4135e52c8f23cb4763cd15d82a5384491f27c1b21",
-    "bytes": 386586
+    "sha256": "e55ba6ff07928413ed0ea206733128288170820547a21e5a9cdce99ff0c9b548",
+    "bytes": 386762
    }
   ],
   "main": "People/Crew/Crew.glb",
@@ -170,7 +170,7 @@
   "files": [
    {
     "path": "People/CrewBrown/CrewBrown.glb",
-    "sha256": "ddaa01478b2b1fb640c980be2fc6c26e1815bf9384eec89e5154e40e2a7060ce",
+    "sha256": "373cc9bfdf83c3a66e66c5aec9e4acb8de0b119ab2181459dac08631db943e9f",
     "bytes": 1597564
    },
    {
@@ -205,18 +205,18 @@
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_Color.jpg",
-    "sha256": "090987c47006e6f19f4cfccdd2916b4618c49dc088f87f61347b8c8834f722e0",
-    "bytes": 308188
+    "sha256": "3c02a7e15a0e57763160e24862ff8e459c93b835ab5df0c9b3e89c50f9c0321a",
+    "bytes": 299307
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_Normal.jpg",
-    "sha256": "aa781cf9aae5561967cee5b6cca37e2f7a154965674cbbe24d938d05188e726c",
-    "bytes": 749016
+    "sha256": "d56519084271e0f207c41367261fd5be9a619c0262d4f67d1be2e311ec9415ea",
+    "bytes": 749360
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_ORM.jpg",
-    "sha256": "41f01a28d2f403b0a95c1914e8c8e4991658d3b7d6eba4f9618bf9a00bc518e4",
-    "bytes": 198159
+    "sha256": "c3c83d4dd5916fa99710ce5158a46a96d3c93e7be3dd13616f68fab3e1602c9e",
+    "bytes": 198252
    }
   ],
   "main": "People/CrewBrown/CrewBrown.glb",
@@ -393,23 +393,23 @@
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_Color.jpg",
-    "sha256": "2ae451401b2bbbb3b16b7430baf347368eb1637987124f0688e184fe70e20196",
-    "bytes": 321977
+    "sha256": "20ed87b1f01cb2cc7441378896769126ce0926b33100d25c4efd9bfe558fbe21",
+    "bytes": 321976
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_Normal.jpg",
-    "sha256": "922a17ced0c40d928d26334d8ee8d70768fcf7baa48f42ddf2eb3cba9ea33578",
-    "bytes": 1887284
+    "sha256": "c1ac7af77088bf993f0db4f55550b2e86d7ff595556fd309e2ea468b098e2ece",
+    "bytes": 1828426
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_ORM.jpg",
-    "sha256": "971be277e2754e3e339622e7a3bf317f0f5a800d7c67b9257e15af3b0f15c046",
-    "bytes": 415287
+    "sha256": "26124ef1f1f423c4c583220f15f1bd5895c5dd9b50783934f925e7289cfc279c",
+    "bytes": 414481
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_Color.jpg",
-    "sha256": "cbaabe9c8952da0960a98394256280a4cbd30281be633a06738427703e83d74a",
-    "bytes": 437806
+    "sha256": "3e9629c45db735cc80d758e1ca15a8211abc6a22f48ea6c800dbd8a98ab02d83",
+    "bytes": 434462
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_Normal.jpg",
@@ -423,8 +423,8 @@
    },
    {
     "path": "People/CrewDark/T_CrewDarkGear_Color.jpg",
-    "sha256": "36dc4ddba9c64e5b53c7b1ca404c89145a17dcb5dd27f0bc7d5f10dde93a68cf",
-    "bytes": 283840
+    "sha256": "af0fc834aa12b3d0c6ba292a78e837cfd6b1b8f9b24cfcd166710a61a7da7e74",
+    "bytes": 277968
    },
    {
     "path": "People/CrewDark/T_CrewDarkGear_Normal.jpg",
@@ -553,8 +553,8 @@
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_Color.jpg",
-    "sha256": "84a7999fdf1879b78e098fe9e36a6d46d6e8d7e4f0b2b27b52964d1abc61f103",
-    "bytes": 476285
+    "sha256": "1ff2df421a563469881ba1ac1f32ff46bac95ddca11d1c10bfc7df5ac9df3d9c",
+    "bytes": 468007
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_Normal.jpg",
