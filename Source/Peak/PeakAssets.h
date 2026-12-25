@@ -20,4 +20,6 @@ bool HasGun(PeakCore::WeaponId Id);
 UStaticMesh* GunPart(PeakCore::WeaponId Id, PeakCore::GunPart Part);
 USkeletalMesh* Person(const FString& Id);
 UMaterialInterface* Surface(const FString& Id);
+/** The cube of the city with Nanite, distance field and cards for Lumen, which init_unreal.py makes. Null without it, then the engine's own does. */
+UStaticMesh* Block();
 }

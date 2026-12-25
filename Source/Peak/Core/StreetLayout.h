@@ -9,7 +9,10 @@
 #include "GroundDress.h"
 #include "RubblePiles.h"
 #include "StreetDress.h"
+#include "StreetThings.h"
 #include "Vehicles.h"
+
+#include <cstring>
 
 namespace PeakCore
 {
@@ -191,9 +194,11 @@ inline void CityLayout::BuildHouses()
 			h.Lot.Height = lot.Height;
 			h.Lot.Kit = lot.Kit;
 			h.Lot.Seed = lot.Seed;
-			// The way ends between shops that are still lit, on the left, so that whoever stands there is seen against them.
+			// It was an ordinary evening until a few minutes ago, so most shops are open. The way ends between lit ones on the left,
+			// where whoever stands there is seen against them, and shut ones on the right.
 			const Vec3 along = Plan.Last.ToLocal(h.Lot.Foot.Origin);
-			h.Lot.LitShops = along.y < 0 && along.y > -2000 && along.x > -3500 && along.x < 1500;
+			const bool ends = along.x > -3500 && along.x < 1500 && std::fabs(along.y) < 2000;
+			h.Lot.LitShops = ends ? along.y < 0 : Luck(h.Lot.Foot.Origin, 6) < 0.62;
 			h.Depth = Plan.HouseBehind(block, row.Side, h.From, h.To).Depth;
 			houses.push_back(h);
 		}
@@ -429,6 +434,10 @@ inline void CityLayout::AddStreetLamp(const Frame& foot, bool tall, bool lit)
 	Add(foot, {-14, reach - 25, high - 17}, {14, reach + 25, high - 9}, lit ? Surface::WarmLight : Surface::Steel);
 	Hide(from);
 	Outdoor.push_back({tall ? "Street/LampCobraTall" : "Street/LampCobra", foot});
+	if (lit)
+	{
+		Outdoor.push_back({tall ? "Street/LampCobraTall:Lamps" : "Street/LampCobra:Lamps", foot});
+	}
 }
 
 /** Lamps stand every 22 m on both sides of a street, those of one side between those of the other. Most still burn. */
@@ -463,7 +472,7 @@ inline void CityLayout::DressStreets()
 	{
 		if (std::strncmp(p.Model, "Street/Lamp", 11) == 0)
 		{
-			dresser.Keep(p.At.Origin, 90);
+			dresser.Keep(p.At.Origin, 110);
 		}
 	}
 	for (const Frame& first : Plan.Cafes)
@@ -475,16 +484,15 @@ inline void CityLayout::DressStreets()
 	}
 	const size_t from = Outdoor.size(), hidden = Blocks.size();
 	dresser.Dress();
-	for (size_t i = from; i < Outdoor.size(); ++i)
+	DressCourt(Plan, Outdoor);
+	EachSolid(Outdoor, from, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
+	EachLight(Outdoor, from, [this](const Vec3& at, const Placed& p)
 	{
-		for (const StreetSolid& s : StreetSolids)
+		if (std::strcmp(p.Model, "Street/CourtLight:Lamps") == 0) // the small ones at the way only glow
 		{
-			if (std::strcmp(s.Model, Outdoor[i].Model) == 0)
-			{
-				Add(Outdoor[i].At, s.Low, s.High, s.Material);
-			}
+			Add(Place({}, at), {-14, -14, -3}, {14, 14, 3}, Surface::WarmLight);
 		}
-	}
+	});
 	Hide(hidden);
 }
 
@@ -603,7 +611,7 @@ inline void CityLayout::PileUp()
 }
 
 /** A vehicle from Vehicles.h. Its boxes stop people and bullets, its lamps light the road. */
-inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit)
+inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit, double paint)
 {
 	const size_t from = Blocks.size();
 	EachVehicleBox(v, at, open, [this](const Frame& f, const Vec3& half, Surface s, bool) { Add(f, half * -1.0, half, s); });
@@ -617,7 +625,7 @@ inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool o
 		}
 	}
 	Hide(from);
-	PlaceVehicle(v, at, Vehicles::Paint(Luck(at.Origin, 8)), open, Outdoor, lit);
+	PlaceVehicle(v, at, Vehicles::Paint(paint), open, Outdoor, lit);
 }
 
 /** One car of the jam. Fate says what became of it: burnt, left with the lamps on and a door open, or just left. */
@@ -636,7 +644,7 @@ inline void CityLayout::AddStoppedCar(const Frame& at, double fate, bool parked)
 		return;
 	}
 	const VehicleSpec& v = kind < (parked ? 0.04 : 0.30) ? Vehicles::CarTaxi : kind > (parked ? 0.70 : 0.90) ? Vehicles::DeliveryVan : !parked && kind > 0.86 ? Vehicles::CarPolice : Vehicles::CarSaloon;
-	AddVehicle(v, at, open, lit);
+	AddVehicle(v, at, open, lit, Luck(at.Origin, 8));
 }
 
 /** Everyone tried to leave at once. The cars stand in their lanes as they stopped, some on the crossings. */
@@ -723,8 +731,8 @@ inline void CityLayout::BuildLastStretch()
 		}
 	}
 	// A bus with its lights on, and a delivery van with its hold open and lit: tall enough to stand behind.
-	AddVehicle(Vehicles::CityBus, Place(street, {-2500, 175, 0}), false, true);
-	AddVehicle(Vehicles::DeliveryVan, Place(street, {-1640, 165, 0}, 0.1), false, true);
+	AddVehicle(Vehicles::CityBus, Place(street, {-2500, 175, 0}), false, true, 0);
+	AddVehicle(Vehicles::DeliveryVan, Place(street, {-1640, 165, 0}, 0.1), false, true, 0); // 0 is white, and whoever stands before it stands out
 	LightTheLastPost();
 }
 
@@ -737,7 +745,7 @@ inline void CityLayout::LightTheLastPost()
 {
 	const Frame& street = Plan.Last;
 	const double fronts = -Plan.Streets[static_cast<size_t>(Plan.StreetAt(street.Origin))].Half, pavement = StreetPlan::Pavement - StreetPlan::Ground;
-	AddVehicle(Vehicles::BoxLorry, Place(street, {-690, -85, 0}), false, true);
+	AddVehicle(Vehicles::BoxLorry, Place(street, {-690, -85, 0}), false, true, 0);
 	AddFire(street.ToWorld({-890, 175, 0}), 90);
 
 	// What falls out of three shop windows. The lamps themselves hang inside, so nothing is seen here.
@@ -747,27 +755,13 @@ inline void CityLayout::LightTheLastPost()
 		Add(street, {x - 70, fronts + 30, pavement + 214}, {x + 70, fronts + 57, pavement + 219}, Surface::WarmLight);
 	}
 	Hide(shops);
-	const Frame stop = OnWall(street, {-1370, fronts + 60, pavement}, street.Y * -1.0);
-	const size_t shelter = Blocks.size();
-	Add(stop, {-155, -125, 232}, {155, 5, 242}, Surface::Steel);
-	for (const double x : {-150.0, -3.0, 144.0})
+	const Frame stop = OnWall(street, {-1370, fronts + 60, pavement}, street.Y);
+	const size_t shelter = Blocks.size(), from = Outdoor.size();
+	for (const char* part : {"Street/BusShelter", "Street/BusShelter:Windows", "Street/BusShelter:Lamps"})
 	{
-		Add(stop, {x, -4, 0}, {x + 6, 2, 232}, Surface::Steel);
+		Outdoor.push_back({part, stop});
 	}
-	Add(stop, {-147, -3, 26}, {147, 1, 31}, Surface::Steel);
-	Add(stop, {-147, -3, 206}, {147, 1, 211}, Surface::Steel);
-	Add(stop, {140, -118, 20}, {154, -4, 34}, Surface::Steel); // around the poster
-	Add(stop, {140, -118, 206}, {154, -4, 220}, Surface::Steel);
-	Add(stop, {140, -118, 0}, {154, -110, 232}, Surface::Steel);
-	Add(stop, {140, -12, 20}, {154, -4, 220}, Surface::Steel);
-	Add(stop, {-125, -48, 42}, {90, -14, 47}, Surface::Wood);
-	for (const double x : {-105.0, 65.0})
-	{
-		Add(stop, {x, -42, 0}, {x + 5, -20, 42}, Surface::Steel);
-	}
-	DressAs(shelter, PropKind::BusStop, stop);
-	Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
-	Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
-	Add(stop, {-60, -76, 226}, {60, -48, 231}, Surface::Light);
+	EachSolid(Outdoor, from, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
+	Hide(shelter);
 }
 }

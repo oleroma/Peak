@@ -61,7 +61,9 @@ def tinted(m):
 
 
 def shapes(name):
-    """The meshes of a model with the manifest's materials, imported once."""
+    """The meshes of a model with the manifest's materials, imported once. "Street/X" is all of it, "Street/X:Lamps" one of its parts,
+    "Street/X:" what the game shows without the parts."""
+    name, colon, part = name.partition(":")
     if name not in _shapes:
         e, old = entry(name), set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(st.BUILT / e["main"]))
@@ -72,10 +74,11 @@ def shapes(name):
             if o.type == "MESH":
                 for s in o.material_slots:
                     s.material = tinted(st._look(e, s.material.name.split(".")[0]))
-                _shapes[name].append((o.data, o.matrix_world.copy()))
+                node = o.name.split(".")[0]
+                _shapes[name].append((o.data, o.matrix_world.copy(), node if node in e.get("parts", {}) else ""))
         for o in new:
             bpy.data.objects.remove(o)
-    return _shapes[name]
+    return [(data, own) for data, own, node in _shapes[name] if not colon or node == part]
 
 
 def put(name, at, yaw=0.0, tilt=(0.0, 0.0), tint=1.0, scale=1.0):

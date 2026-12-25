@@ -206,7 +206,7 @@ struct StreetPlan
 	 *               ╱  │
 	 *        slant ╱   │ avenue
 	 */
-	static StreetPlan TheCorner(const Footprint& north = {{-1551, -5166, 0}, {-1217, -2789, 0}, {1951, -3234, 0}, {1617, -5611, 0}})
+	static StreetPlan TheCorner(const Footprint& north = {{-1552, -5166, 0}, {-1218, -2789, 0}, {2744, -3346, 0}, {2410, -5723, 0}})
 	{
 		StreetPlan plan;
 		plan.Towers = {
@@ -256,7 +256,7 @@ struct StreetPlan
 		plan.Heaps = {{{-2480, -2330, 0}, 760, 250}, {{-1330, -2600, 0}, 700, 230}, {{-1950, -3350, 0}, 420, 140}};
 		plan.Play = {{-5600, -4800, 0}, {-5600, 4600, 0}, {-3300, 8700, 0}, {-500, 8700, 0}, {3200, 4200, 0}, {3200, -4200, 0}, {800, -5500, 0}, {-3000, -5700, 0}};
 		plan.Last = {{crossing.x, 7200, Ground}, {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}};
-		plan.Cafes = {{plan.Last.ToWorld({-1200, -705, 0}), {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}, {{-4550, 700, Pavement}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+		plan.Cafes = {{plan.Last.ToWorld({-1200, -705, 0}), {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}};
 		return plan;
 	}
 
