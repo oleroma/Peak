@@ -295,8 +295,8 @@ class Shelf:
         wear, at = self.root / "Assets" / "Built" / "Surfaces" / "Wear.png", s.out(place, "Position", True)
         near, far = (s.image(wear, at * ((1.0 / size,) * 3))[0][0] for size in (0.97, 4.217))
         film = s.saturate(1.15 - 4.0 * (far - 0.5) - 1.4 * (near - 0.5)) * s.saturate(s.out(place, "Normal", True)[2] * 5.0 - 3.5) * self.rain
-        dark = s.lerp(1.0, 0.55, film)
-        return s.calc("MULTIPLY", colour, s.join(dark, dark, dark)), s.lerp(rough, 0.34, 0.85 * film)
+        dark = s.lerp(1.0, 0.5, film)
+        return s.calc("MULTIPLY", colour, s.join(dark, dark, dark)), s.lerp(rough, 0.45, 0.85 * film)
 
     def mark(self, name):
         """M_Mark and M_MarkCover of peak_assets.py: soot and cracks darken what lies under them, torn plaster hides it."""

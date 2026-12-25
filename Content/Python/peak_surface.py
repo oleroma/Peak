@@ -136,7 +136,7 @@ RAINED = ("Street/Flag", "Street/Kerb", "Street/Pavement", "Street/CatchBasin", 
 RAIN = 0.8
 # How damp a spot is, from its place in the city and from how level it lies. A half of it goes to the colour, the rest makes it smooth.
 RAIN_FILM = "return Film * saturate(1.15 - 4.0 * (Far.r - 0.5) - 1.4 * (Near.r - 0.5)) * saturate(Up * 5.0 - 3.5);"
-RAIN_SHADE = "return float2(lerp(1.0, 0.55, Rain), lerp(Rough, 0.34, 0.85 * Rain));"
+RAIN_SHADE = "return float2(lerp(1.0, 0.5, Rain), lerp(Rough, 0.45, 0.85 * Rain));"
 
 
 def is_rained(entry):
