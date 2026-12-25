@@ -945,6 +945,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.RollDeg = View.Roll;
 	Now.Velocity = Peak::ToCore(View.UnrotateVector(GetVelocity()));
 	const GunPose& Held3D = Handling.Update(Now, DeltaSeconds);
+	Motion.Nudge(Held3D.Nudge, Held3D.NudgeRoll);
 	if (Handling.Shown() != ShownGun || Handling.InHand() != bGunOut)
 	{
 		ShownGun = Handling.Shown();
@@ -1228,6 +1229,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Left = &Gunwork.Left;
 		Grip.Carried = Across.Share();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
+		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		HoldGun(Pose, Grip);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{

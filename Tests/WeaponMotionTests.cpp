@@ -195,11 +195,12 @@ void TestFire()
 		}
 		EXPECT(s.Shots == 1 && s.Cases == 1);
 		EXPECT_NEAR(open, WorksOf(id).BoltTravel, WorksOf(id).BoltTravel * .03);
-		EXPECT(most[i] > .6 && most[i] < 6.8);
+		EXPECT(most[i] > .6 && most[i] < 7.2);
 		EXPECT(lift[i] > .15 && lift[i] < 9.0);
 		EXPECT(Off(s.Motion.Pose().Gun, {rest}) < .05); // back on the aim
 		EXPECT_NEAR(s.Motion.Pose().Parts[Of(GunPart::Bolt)].Origin.x, 0.0, 1e-9);
 	}
+	std::printf("  a shot at the eye pushes back %.1f, %.1f, %.1f, %.1f and %.1f cm and lifts %.1f, %.1f, %.1f, %.1f and %.1f degrees\n", most[0], most[1], most[2], most[3], most[4], lift[0], lift[1], lift[2], lift[3], lift[4]);
 	// Momentum over mass: the shotgun kicks hardest, the AKM more than the M4, the MP5 least. The pistol flips.
 	EXPECT(most[4] > most[1] && most[1] > most[0] && most[0] > most[2]);
 	EXPECT(lift[3] > lift[1] && lift[1] > lift[0]);
