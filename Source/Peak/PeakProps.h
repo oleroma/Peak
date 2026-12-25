@@ -34,6 +34,8 @@ private:
 		int32 Instance = 0; // in that batch
 	};
 
+	/** The real model of a line of Core/PropRig.h, null when it is not imported. */
+	static UStaticMesh* MeshOf(int32 Rig);
 	/** The line of Core/PropRig.h whose real model is there to be drawn, INDEX_NONE when the generated one is needed. */
 	static int32 RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint);
 	UStaticMesh* ModelOf(PeakCore::PropKind Kind);
