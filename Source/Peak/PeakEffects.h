@@ -135,6 +135,7 @@ private:
 	TArray<FVector> Landings;
 	double StripWait = 0.0;
 	int32 NextStain = 0;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> SampleCase; // there only for the rehearsal
 	TArray<UInstancedStaticMeshComponent*> RehearsedMarks; // only compared and moved in the first two seconds
 	int32 NextHole = 0;
 };

@@ -11,6 +11,7 @@
 #include "PeakCity.h"
 #include "PeakGameMode.h"
 #include "PeakQuality.h"
+#include "PeakShapes.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -726,6 +727,28 @@ void APeakEffects::Rehearse(double DeltaSeconds)
 	if (!bFlameShown)
 	{
 		Troupe.Add(MuzzleFire);
+	}
+	// The case that a gun throws out wears the finish of the drawn guns, which nobody may carry.
+	UMaterialInterface* Brass = SampleCase || RehearsalSeconds <= 0.0 ? nullptr : LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Peak/M_Gun.M_Gun"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	const FPeakShape* Shape = Brass ? PeakShapes::Cartridge(PeakCore::WeaponId::M4A1, true, true) : nullptr;
+	if (Shape)
+	{
+		SampleCase = NewObject<UStaticMeshComponent>(this);
+		SampleCase->SetupAttachment(RootComponent);
+		SampleCase->SetStaticMesh(Shape->Model);
+		SampleCase->SetMaterial(0, Brass);
+		SampleCase->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		SampleCase->SetCastShadow(false);
+		SampleCase->RegisterComponent();
+	}
+	if (SampleCase)
+	{
+		SampleCase->SetWorldTransform(Speck);
+		if (RehearsalSeconds <= 0.0)
+		{
+			SampleCase->DestroyComponent();
+			SampleCase = nullptr;
+		}
 	}
 	for (UInstancedStaticMeshComponent* Mesh : Troupe)
 	{
