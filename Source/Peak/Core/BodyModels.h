@@ -708,6 +708,10 @@ struct GunHold
 	WeaponId Id = WeaponId::M4A1;
 	double Firmness = 0.0;
 	const struct HandHold* Left = nullptr; // where the left hand is while it works on the gun, else on the handguard
+	double Carried = 0.0;  // RunCarry::Share: across the chest the elbows stand out
+	double Off[2] = {0, 0}; // from BodyBones::Off: hands that do something else
+
+	double Firm(bool left) const { return Clamp(Firmness, 0.0, 1.0) * (1.0 - Clamp(Off[left ? 0 : 1], 0.0, 1.0)); }
 };
 
 struct HandHold
@@ -750,7 +754,29 @@ inline HandHold HoldOf(WeaponId id, bool left)
 /** The shape of a hand for a hold, to pick its mesh. */
 inline HandShape HandShapeOf(const GunHold& hold, bool left)
 {
-	return hold.Firmness < .5 ? HandShape::Relaxed : HoldOf(hold.Id, left).Shape;
+	return hold.Firm(left) < .5 ? HandShape::Relaxed : HoldOf(hold.Id, left).Shape;
+}
+
+/**
+ * The gun in the right hand alone, of somebody who falls with a finger clamped on the trigger: along the forearm, thrown off it
+ * by the spasm, and never with the muzzle or the stock in the floor, which is at the height 0.
+ */
+inline ShapeFrame GunInHand(const BodyBones& bones, WeaponId id, double yawDeg, double pitchDeg)
+{
+	const Vec3 wrist = bones.FreeHand[1].Origin, fore = Normalized(wrist - bones.FreeElbow[1], {1, 0, 0});
+	const Vec3 high = bones.Chest.Z * .6 + bones.Chest.X * .5 + Vec3{0, 0, .5};
+	Vec3 right = Normalized(Cross(high, fore), bones.Chest.Y);
+	const Vec3 up = Cross(fore, right);
+	Vec3 way = RotateAround(RotateAround(fore, up, Clamp(yawDeg, -35.0, 35.0) * DegToRad), right, -Clamp(pitchDeg, -30.0, 30.0) * DegToRad);
+	const bool pistol = id == WeaponId::Glock17;
+	const double ahead = pistol ? 20.0 : 58.0, behind = pistol ? 5.0 : 27.0, room = std::max(wrist.z - 4.0, 0.0);
+	way.z = Clamp(way.z, -room / ahead, std::max(room / behind, .05));
+	way = Normalized(way, fore);
+	right = Normalized(Cross(up, way), right);
+	ShapeFrame gun{{}, way, right, Cross(way, right)};
+	const HandHold grip = HoldOf(id, false);
+	gun.Origin = wrist - gun.Point(grip.At.Point(grip.Wrist));
+	return gun;
 }
 
 struct BodyPlacements
@@ -787,14 +813,13 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 	BodyBones& bones = pose.Bones;
 	const BoneFrame chest = bones.Body ? bones.Chest : BoneFrame{pose.TorsoPoint({}), pose.TorsoPoint({1, 0, 0}) - pose.TorsoPoint({}),
 		pose.TorsoPoint({0, 1, 0}) - pose.TorsoPoint({}), pose.TorsoPoint({0, 0, 1}) - pose.TorsoPoint({})};
-	const double firm = Clamp(hold.Firmness, 0.0, 1.0);
 	if (!bones.Swinging)
 	{
 		bones.Arms = false; // so that the joints below are the plain ones
 	}
 	for (int i = 0; i < 2; ++i)
 	{
-		const double side = i == 0 ? -1.0 : 1.0;
+		const double side = i == 0 ? -1.0 : 1.0, firm = hold.Firm(i == 0);
 		Vec3 shoulder = chest.Point(bones.Body ? Vec3{0, 18.5 * side, 141} : Vec3{0, 20 * side, 142}), elbow;
 		ShapeFrame hand;
 		if (bones.Swinging)
@@ -824,7 +849,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// it between the forearms and not behind them.
 			const bool pistol = hold.Id == WeaponId::Glock17;
 			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : .62;
-			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * spread) - chest.X * .25;
+			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, pistol ? 1.7 : i == 0 ? 1.0 : 1.3, hold.Carried)) - chest.X * Lerp(.25, .55, hold.Carried);
 			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
 			elbow = elbow * (1.0 - firm) + bent * firm;

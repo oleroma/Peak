@@ -18,6 +18,8 @@ public:
 	bool Shocked() const { return ShockLeft > 0.0; }
 	/** The finger is closed on the trigger, whatever its owner wants. */
 	bool FingerClamped() const { return ClampDelay <= 0.0 && ClampLeft > 0.0; }
+	/** The same, or about to: whoever dies like that does not drop the gun before. */
+	bool Gripping() const { return ClampLeft > 0.0; }
 	/** How far the muzzle is thrown off the view, in degrees. */
 	double YawDeg() const { return Yaw; }
 	double PitchDeg() const { return Pitch; }
@@ -64,8 +66,9 @@ public:
 		{
 			return;
 		}
-		ClampDelay = Lerp(0.05, 0.35, roll());
-		ClampLeft = Lerp(0.3, 1.5, roll());
+		// A fall takes about a second. The last shots go off soon after it.
+		ClampDelay = Lerp(0.05, 0.3, roll());
+		ClampLeft = Lerp(0.3, 1.0, roll());
 		const double way = 2.0 * Pi * roll(), speed = Lerp(50.0, 170.0, roll());
 		YawRate = speed * std::cos(way);
 		PitchRate = 0.6 * speed * std::sin(way);
@@ -92,8 +95,11 @@ public:
 		}
 		if (Dying)
 		{
-			Yaw = Clamp(Yaw + YawRate * dt, -LargestThrowDeg, LargestThrowDeg);
-			Pitch = Clamp(Pitch + PitchRate * dt, -LargestThrowDeg, LargestThrowDeg);
+			// The arm jerks to and fro on its way.
+			const double jerk = FingerClamped() ? dt : 0.0;
+			Spasm += jerk;
+			Yaw = Clamp(Yaw + YawRate * dt + 190.0 * std::cos(Spasm * 23.0 + YawRate) * jerk, -LargestThrowDeg, LargestThrowDeg);
+			Pitch = Clamp(Pitch + PitchRate * dt + 150.0 * std::cos(Spasm * 31.0 + PitchRate) * jerk, -LargestThrowDeg, LargestThrowDeg);
 			return;
 		}
 		const double keep = std::exp(-dt / (Shocked() ? 0.6 : 0.12));
@@ -109,5 +115,6 @@ private:
 	double ClampLeft = 0.0;
 	double Yaw = 0.0, Pitch = 0.0;
 	double YawRate = 0.0, PitchRate = 0.0;
+	double Spasm = 0.0;
 };
 }

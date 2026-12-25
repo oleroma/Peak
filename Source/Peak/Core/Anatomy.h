@@ -58,6 +58,7 @@ struct BodyBones
 	Vec3 LegRight[2];   // the hinge of the knee
 	BoneFrame Foot[2];  // origin at the ankle
 	bool Swinging = false; // the free arms below are set
+	double Off[2] = {0, 0}; // 1 for a hand that is not on the gun though the gun is held: pressed to a wound, or let go in a fall
 	Vec3 FreeElbow[2];     // where the arms are when no gun is held
 	BoneFrame FreeHand[2];
 };
