@@ -236,6 +236,7 @@ def van():
     v = Vehicle("DeliveryVan", SOURCES["van"], turn=90, mirror=True)
     o = lambda *numbers: v.find([f"Object_{n}" for n in numbers])
     v.drop(v.find(materials=["Color_A07"]) + o(116))  # the maker's star and the dark box he had for a hold
+    v.drop(o(156, 543, 688) + o(215, 233, 577, 702))  # the same star again, in the grille and on every hub
     v.move(Matrix.Scale(-1, 4, (0, 1, 0)), o(607, 581, 277, 553, 292))  # the driver goes back to the left
     v.fit((-250, -93), (250, 93), 232, among=v.find(materials=["Color_A01_1", "Color_A10"], where=lambda lo, hi: hi[1] < 44 and lo[1] > -44), wheels=sides(v.find(materials=["Color_B02", "Color_A25"]) + [q for q in v.find(materials=["FrontColor"]) if span([q])[1][2] < 23]))
     paint = v.find(materials=["Color_A01_1"]) + o(96)
@@ -277,6 +278,12 @@ def van():
         s.box((x, w - 42, 55), (x + 3, w - 39, 182), "Frame", bevel=0.3)
     parcels(s, -226, -150, -w + 6, w - 48, 55, 60)
     s.box((-120, -6, 213), (-40, 6, 217), "LampRoom", bevel=0.5)
+    s.rod((239, 0.1, 77.5), (245.6, 0.1, 77.5), 10.2, "Cap", sides=32, bevel=1.2)  # plain caps where the star was
+    for x in (164.1, -146.2):
+        for side in (-1, 1):
+            s.rod((x, side * 80, 32.9), (x, side * 88.6, 32.9), 6.4, "HubCap", sides=24, bevel=0.8)
+    v.look("Cap", colour="#17181a", rough=0.4)
+    v.look("HubCap", colour="#74787c", rough=0.4, metal=0.8)
     v.look("Lining", colour="#a9a59a", rough=0.7)
     v.look("Bulkhead", colour="#8f8c84", rough=0.6)
     v.look("Floor", colour="#4b4640", rough=0.8)

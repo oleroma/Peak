@@ -1,0 +1,131 @@
+// The torn places of the three towers with their models: broken ends of floors, and the pieces of floor one climbs down and crosses
+// on. A part of CityLayout: it only adds to Outdoor and takes away from Props.
+#pragma once
+
+#include "TowerTorn.h"
+
+namespace PeakCore
+{
+inline void CityLayout::TearOpen()
+{
+	using namespace TornParts;
+	const auto seedOf = [](const Vec3& at, int salt) { return SeedOf(Luck(at, salt), 5u); };
+
+	// Pieces of floor that one walks on, and rubble where they run out on a floor.
+	struct End
+	{
+		Vec3 At, Across;
+		double Half;
+	};
+	std::vector<End> ends;
+	for (const FallenSlab& slab : Slabs)
+	{
+		const unsigned seed = seedOf(slab.At.Origin, 31);
+		TornWalk(slab.At, slab.Length, slab.Half, seed, Outdoor);
+		for (const double along : {0.0, slab.Length})
+		{
+			const Vec3 at = slab.At.ToWorld({along, 0, 0});
+			ends.push_back({at, slab.At.Y, slab.Half});
+			// Which floor is it? Its up is the one of the tower that ends here.
+			const Region standing = TowerAt(at, 40.0);
+			const Vec3 up = standing != Region::Street ? Vec3{0, 0, 1} : InsideWreck(at, 60.0) ? PartOf(Normalized(slab.At.Z + Wreck.Z * 0.01)).Z : slab.At.Z;
+			const bool runsOut = slab.Crossing ? standing != Region::Street : along == 0.0;
+			if (runsOut)
+			{
+				Frame floor;
+				floor.Origin = at;
+				floor.Z = up;
+				floor.Y = Normalized(slab.At.Y - up * Dot(slab.At.Y, up));
+				floor.X = Cross(floor.Y, up);
+				TornFoot(along == 0.0 ? floor : On(floor, {0, 0, 0}, Pi), slab.Half, seed + 5u, Outdoor);
+			}
+		}
+	}
+
+	// Where a floor stops, it is broken off. The outsides of the towers may have dressed some of these ends already.
+	std::vector<Vec3> dressed;
+	for (const Placed& p : Outdoor)
+	{
+		if (std::strncmp(p.Model, "Street/TornEdge", 15) == 0)
+		{
+			dressed.push_back(p.At.Origin);
+		}
+	}
+	for (const PropPlace& p : Props)
+	{
+		if (p.Kind != PropKind::BrokenEdge)
+		{
+			continue;
+		}
+		const Frame edge = p.At; // y out over the hole
+		if (std::any_of(dressed.begin(), dressed.end(), [&](const Vec3& at) { const Vec3 d = edge.ToLocal(at); return std::fabs(d.x) < Tile * 0.5 && std::fabs(d.y) < 40.0 && std::fabs(d.z) < 40.0; }))
+		{
+			continue;
+		}
+		const unsigned seed = seedOf(edge.Origin, 37);
+		// A slab that begins or ends here goes on from the floor, so the break is narrow and nothing hangs in its way.
+		double from = 1e9, to = -1e9;
+		for (const End& end : ends)
+		{
+			const Vec3 at = edge.ToLocal(end.At);
+			if (std::fabs(at.y) < 60.0 && std::fabs(at.z) < 45.0 && std::fabs(at.x) < Tile * 0.5 + end.Half)
+			{
+				from = std::min(from, at.x - end.Half - 6.0);
+				to = std::max(to, at.x + end.Half + 6.0);
+			}
+		}
+		constexpr double H = Tile * 0.5;
+		if (from > to)
+		{
+			TornHang(edge, Tile, seed, Outdoor);
+			continue;
+		}
+		from = Clamp(from, -H, H);
+		to = Clamp(to, -H, H);
+		Floor(On(edge, {(from + to) * 0.5, 0, -0.6}), to - from, seed + 3u, Outdoor, 0.26);
+		if (from > -H + 45.0)
+		{
+			TornHang(On(edge, {(from - H) * 0.5, 0, 0}), from + H, seed + 5u, Outdoor);
+		}
+		if (to < H - 45.0)
+		{
+			TornHang(On(edge, {(to + H) * 0.5, 0, 0}), H - to, seed + 7u, Outdoor);
+		}
+	}
+	Props.erase(std::remove_if(Props.begin(), Props.end(), [](const PropPlace& p) { return p.Kind == PropKind::BrokenEdge; }), Props.end());
+
+	BlockIndex index;
+	index.Build(Blocks);
+	const auto below = [&](const Vec3& at, double far) // how much is free under a spot, cm
+	{
+		double ground = 0.0;
+		return index.FindGround(at.x, at.y, at.z - far, at.z - 45.0, ground) ? at.z - ground : far;
+	};
+
+	// Nothing hangs in anybody's way: what would reach lower than a head is shortened, or taken away.
+	const auto tooLow = [&](Placed& p)
+	{
+		const double far = HangsDown(p.Model);
+		if (far <= 0.0)
+		{
+			return false;
+		}
+		double free = 1e9;
+		for (const double x : {-70.0, 0.0, 70.0})
+		{
+			for (const double y : {5.0, 60.0})
+			{
+				free = std::min(free, below(p.At.ToWorld({x, y, 0}), 600.0));
+			}
+		}
+		const double fits = (free - 196.0) / far;
+		if (free >= 600.0 || fits >= 1.0)
+		{
+			return false;
+		}
+		p.Scale.z *= fits;
+		return fits < 0.66;
+	};
+	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), tooLow), Outdoor.end());
+}
+}

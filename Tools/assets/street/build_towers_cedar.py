@@ -20,6 +20,8 @@ import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import mathutils  # noqa: E402
 import numpy as np  # noqa: E402
+import rubble_concrete as rc  # noqa: E402
+import towers_cedar_broken as gone  # noqa: E402
 from towers_cedar_pictures import FIELD, FOLD, FRONT, OUT as PICTURES, RIM, ROUND  # noqa: E402
 
 LOW, HIGH = -25.0, 335.0
@@ -39,7 +41,9 @@ def start(name, seed=1):
     rubble = s.BUILT / "Street" / "RubblePictures"
     k.own("Break", {r: rubble / f"break_{r}.jpg" for r in ("color", "normal", "orm")}, tile=140)
     k.own("Bar", {r: rubble / f"bar_{r}.jpg" for r in ("color", "normal", "orm")}, tile=20)
+    k.use("Face", "concrete_wall_007", tile=216, tint=(.74, .80, 1.0))
     k.plain("Seal", "#1b1a18", rough=.9)
+    k.plain("Zinc", "#8b8f8f", rough=.5, metal=.8)
     k.plain("Cloth", "#b9b3a4", rough=.95)
     k.plain("Slat", "#dcd7ca", rough=.45)
     return k
@@ -246,6 +250,18 @@ def frame(name, mirror=False, seed=1):
     k.finish(PACKAGE, title="Cedar, a precast window frame", sharp=32)
 
 
+def shut(name, mirror=False, seed=1):
+    """The same frame round a wall without a window: a dark enamelled panel sits where the pane would be."""
+    k = start(name, seed)
+    concrete(k, mirror)
+    x0, z0, x1, z1 = WINDOW[0] + .7, WINDOW[1] + .5, WINDOW[2] - .7, WINDOW[3] - .7
+    for low, high in (((x0, -6.5, z0), (x0 + 3.4, -1.6, z1)), ((x1 - 3.4, -6.5, z0), (x1, -1.6, z1)), ((x0, -6.5, z0), (x1, -1.6, z0 + 3.4)), ((x0, -6.5, z1 - 3.4), (x1, -1.6, z1))):
+        bar(k, low, high, mirror)
+    bar(k, (x0 + 2, -7.5, z0 + 2), (x1 - 2, -3.2, z1 - 2), mirror, bevel=.2)
+    joints(k)
+    k.finish(PACKAGE, title="Cedar, a window frame with a panel", sharp=32)
+
+
 def corner(name):
     """Goes round the corner of the building between the last frames of both walls. Its origin is the corner of the wall: the next wall
     begins at x = 0 and runs towards -y."""
@@ -264,6 +280,110 @@ def corner(name):
     k.add(bm, "Precast", uv="keep")
     k.box((-.2, .3, LOW), (FRONT - 5, FRONT - 5, HIGH), "Seal", bevel=0)
     k.finish(PACKAGE, title="Cedar, corner", sharp=32)
+
+
+# ---------------------------------------------------------------- what the break lays open
+
+COFFER, DEPTH = 100.0, 61.0  # the ribs under a floor are this far apart, and reach so far below its top
+
+
+def coffers(x, y, z):
+    """Distance to the concrete of a coffered floor: ribs both ways, solid round the columns at the corners of a bay."""
+    mx, my = np.abs(np.mod(x + 400, COFFER) - 50), np.abs(np.mod(y + 400, COFFER) - 50)
+    half = 36 + 6 * np.clip((-28 - z) / 33, 0, 1)
+    qx, qy = mx - half + 7, my - half + 7
+    hollow = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - 7
+    hollow = np.maximum(hollow, z + 28)
+    hollow = np.maximum(hollow, np.minimum(np.abs(x), np.abs(y)) - 300)  # none at the corners
+    return np.maximum(np.maximum(-DEPTH - z, z + 25.2), -hollow)
+
+
+def waffle(name, seed, hurt=()):
+    """The floor of a bay from below, 800 x 800, where the storey under it is gone. Its origin is in the middle, on top of the floor.
+    `hurt`: rectangles of coffers (from x, from y, to x, to y, counted from a corner) whose ribs broke."""
+    k = start(name, seed)
+    sheets, sides = bmesh.new(), bmesh.new()
+    inside = lambda i, j: any(a <= i < c and b <= j < d for a, b, c, d in hurt)
+    for i in range(8):
+        for j in range(8):
+            if inside(i, j):
+                continue
+            x, y = i * COFFER - 350, j * COFFER - 350
+            square = [(x + 50, y + 50), (x - 50, y + 50), (x - 50, y - 50), (x + 50, y - 50)]
+            if i in (0, 7) and j in (0, 7):
+                sheets.faces.new([sheets.verts.new((a, b, -DEPTH)) for a, b in square])
+                continue
+            low, top = (ring(x - h, y - h, x + h, y + h, 7, corner=4) for h in (42, 36))
+            outer = [sheets.verts.new((a, b, -DEPTH)) for a, b in square]
+            edge = [sheets.verts.new((a, b, -DEPTH)) for a, b in low]
+            for c in range(4):  # from each corner of the square to the round corner next to it, and across to the next
+                near = edge[c * 5:c * 5 + 5]
+                for p, q in zip(near, near[1:]):
+                    sheets.faces.new((outer[c], p, q))
+                sheets.faces.new((outer[c], near[4], edge[(c * 5 + 5) % 20], outer[(c + 1) % 4]))
+            a, b = [sides.verts.new((px, py, -DEPTH)) for px, py in low], [sides.verts.new((px, py, -28)) for px, py in top]
+            for n in range(20):
+                sides.faces.new((a[n], a[(n + 1) % 20], b[(n + 1) % 20], b[n]))
+            sides.faces.new(b)
+    for bm in (sheets, sides):
+        bm.normal_update()
+        for f in bm.faces:  # all of it is seen from below, or from the middle of a coffer
+            c = f.calc_center_median()
+            middle = mathutils.Vector((math.floor(c.x / COFFER) * COFFER + 50, math.floor(c.y / COFFER) * COFFER + 50, -DEPTH - 20))
+            if (middle - c).dot(f.normal) < 0:
+                f.normal_flip()
+        s._add_open(k, bm, "Face", smooth=False)
+    r = np.random.default_rng(seed)
+    for a, b, c, d in hurt:
+        lo, hi = (a * COFFER - 400, b * COFFER - 400, -DEPTH), (c * COFFER - 400, d * COFFER - 400, -25.2)
+        wide = np.array([hi[0] - lo[0], hi[1] - lo[1]])
+        lumps = [(np.array(lo[:2]) + wide * r.uniform(.22, .78, 2), r.uniform(.30, .48) * wide.min()) for _ in range(3)]
+
+        def away(x, y, z, lumps=lumps, lo=lo, hi=hi):
+            d_ = np.minimum.reduce([np.hypot(x - m[0], y - m[1]) - far - (z + 43) * .5 for m, far in lumps])
+            keep = np.minimum(np.minimum(x - lo[0], hi[0] - x), np.minimum(y - lo[1], hi[1] - y))  # nothing breaks at its border
+            return np.minimum(np.minimum(-d_, keep * .8 - 6), -29 - z)  # nor in the floor itself
+        piece = rc.Piece(lo, hi, 1.35, seed)
+        frame = lambda x, y, z, lo=lo, hi=hi: np.maximum(coffers(x, y, z), np.maximum(np.maximum(lo[0] - x, x - hi[0]), np.maximum(lo[1] - y, y - hi[1])))
+        piece.solve(away, frame, rough=.8, spall=4, stone=.8, facet=16)
+        piece.put(k, int(wide.prod() / 8))
+        runs = []
+        for axis in (0, 1):
+            for line in np.arange(math.ceil(lo[axis] / COFFER), hi[axis] // COFFER + 1) * COFFER:
+                for z in (-DEPTH + 6,):
+                    t = np.arange(lo[1 - axis] + 4, hi[1 - axis] - 4, 3.0)
+                    q = np.stack([np.full_like(t, line + r.uniform(-4, 4)), t] if axis == 0 else [t, np.full_like(t, line + r.uniform(-4, 4))], 1)
+                    lost = away(q[:, 0], q[:, 1], np.full_like(t, z)) > 0
+                    for n in np.nonzero(lost[1:] != lost[:-1])[0]:
+                        way = (q[-1] - q[0]) * (1 if lost[n + 1] else -1)
+                        runs.append(rc.bend((*q[n], z), (*way, 0), float(r.uniform(30, 110)), r, droop=.75, wild=.6))
+        if runs:
+            rc.bars(k, runs, radius=.9, sides=5, every=4.5, seed=seed)
+    k.finish(PACKAGE, title="Cedar, a coffered floor from below", sharp=32)
+
+
+BOLT = (9.0, 3.0, 324.0)
+
+
+def dangling(name, seed, away, mirror=False):
+    """A frame that hangs by its last bolt, with what is left of its window. Its origin is that bolt, at its upper left; it hangs straight
+    down from there when it is turned by some 29 degrees."""
+    k = start(name, seed)
+    m = np.eye(4)
+    m[:3, 3] = [-BOLT[0], -BOLT[1], -BOLT[2]]
+    gone.Broken(seed, away, rough=.7, bars=(14, 70)).put(k, 24000, turn=m)
+    place = mathutils.Matrix.Translation([-c for c in BOLT])
+    x0, z0, x1, z1 = WINDOW[0] + .7, WINDOW[1] + .5, WINDOW[2] - .7, WINDOW[3] - .7
+    for low, high, turn in (((x0, -8, z0), (x0 + 4.8, -2.4, z1), 0), ((x0 + 4.6, -8, z1 - 4.8), (x1 - 30, -2.4, z1), 0), ((72.6, -8, z0 + 40), (77.4, -2.4, z1 - 4.6), 7), ((x1 - 60, -8, z0 + 4), (x1 + 10, -3, z0 + 8.8), -24)):
+        bm = block(low, high)
+        middle = mathutils.Vector([(a + b) / 2 for a, b in zip(low, high)])
+        spin = mathutils.Matrix.Translation(middle) @ mathutils.Matrix.Rotation(math.radians(turn), 4, "Y") @ mathutils.Matrix.Translation(-middle)
+        k.add(bm, "Alu", smooth=False, turn=place @ spin)
+    # The angle that still holds it, and the bolt.
+    k.box((-7, -16, -9), (11, -3, -7.4), "Zinc", bevel=.2)
+    k.box((-7, -16, -9), (11, -14.6, 8), "Zinc", bevel=.2)
+    k.rod((2, -16, 1), (2, -20, 1), 1.6, "Zinc", sides=6, bevel=0)
+    k.finish(PACKAGE, title="Cedar, a frame that hangs by one bolt", sharp=45)
 
 
 def blind(name, drop, seed, crooked=0.0, wide=155.0, gap=5.0):
@@ -293,10 +413,85 @@ def blind(name, drop, seed, crooked=0.0, wide=155.0, gap=5.0):
     k.finish(PACKAGE, title="Cedar, a blind", sharp=30)
 
 
+# ---------------------------------------------------------------- frames that took a hit
+
+def stump(name, seed, top, mirror=False):
+    """What stands of a frame whose window is gone, up to about `top`, its two uprights a little higher, with their bars."""
+    k = start(name, seed)
+    r = np.random.default_rng(seed)
+    a, b, slope, wave = r.uniform(12, 60), r.uniform(4, 40), r.uniform(-.09, .09), r.uniform(0, 6, 3)
+
+    def gone_(x, y, z):
+        rag = 7 * np.sin(x / 15 + wave[0]) + 4 * np.sin(x / 6.1 + wave[1]) + 3 * np.sin(y / 7 + wave[2])
+        return z - (top + slope * (x - 100) + rag + a * np.clip(1 - x / 26, 0, 1) + b * np.clip(1 - (200 - x) / 26, 0, 1) - .25 * (y - 15))
+
+    gone.Broken(seed, [gone_], rough=.8, bars=(12, 62), mirror=mirror, hi=(200, FRONT, top + 82)).put(k, 9000)
+    joints(k)
+    k.finish(PACKAGE, title="Cedar, what stands of a window frame", sharp=45)
+
+
+def cracked(name, seed, away, mirror=False, upright=True):
+    """A frame that still holds, but pieces of it broke off."""
+    k = start(name, seed)
+    gone.Broken(seed, away, rough=.7, bars=(10, 40), mirror=mirror).put(k, 13000)
+    window(k, mirror, upright)
+    joints(k)
+    k.finish(PACKAGE, title="Cedar, a cracked window frame", sharp=45)
+
+
+def shards(name, seed, much, mirror=False):
+    """Teeth of glass that stay in the frame when the pane goes, longest in the corners. In the plane of the pane, on the floor."""
+    k = start(name, seed)
+    r = np.random.default_rng(seed)
+    x0, z0, x1, z1 = WINDOW[0] + 3.4, WINDOW[1] + 3.6, WINDOW[2] - 3.4, WINDOW[3] - 3.6
+    corners = [np.array(p, float) for p in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+    for side in range(4):
+        a, b = corners[side], corners[(side + 1) % 4]
+        long = np.linalg.norm(b - a)
+        along = (b - a) / long
+        inward = np.array([-along[1], along[0]])
+        at = 0.0
+        while at < long - 4:
+            end = min(at + float(r.uniform(9, 42)), long)
+            near = min(at, long - end) < 12
+            if r.random() < much * (1.5 if near else 1.0) * (1.25 if side == 0 else .8):
+                reach = float(r.uniform(5, 24) * (1.7 if near else 1.0) * (1.2 if side == 0 else .9))
+                peak = r.uniform(.15, .85)
+                teeth = sorted([(end - (end - at) * q, reach * h) for q, h in ((r.uniform(.05, .3), r.uniform(.2, .6)), (1 - peak, 1.0), (r.uniform(.7, .95), r.uniform(.15, .7)))], key=lambda p: -p[0])
+                q = np.array([a + along * p[0] + inward * (p[1] - .6) for p in [(at, 0), (end, 0)] + teeth])
+                if mirror:
+                    q = (q * [-1, 1] + [200, 0])[::-1]
+                bm = bmesh.new()
+                front, back = ([bm.verts.new((x, y, z)) for x, z in q] for y in (-6.4, -7.4))
+                bm.faces.new(front[::-1]), bm.faces.new(back)
+                for n in range(len(q)):
+                    m = (n + 1) % len(q)
+                    bm.faces.new((front[n], front[m], back[m], back[n]))
+                bm.normal_update()
+                bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+                k.add(bm, "Glass", smooth=False)
+            at = end + float(r.uniform(0, 14))
+    k.finish(PACKAGE, title="Cedar, glass left in a window", sharp=20)
+
+
+CORNER = [gone.both(gone.plane((176, 15, 296), (.75, .1, .66)), gone.plane((150, 0, 262), (0, 0, 1)))]  # the head broke off at one side
+FIELDS = [gone.both(gone.plane((62, 15, 26), (-.6, .25, -.75)), gone.plane((100, 0, 74), (0, 0, -1)))]  # a lower corner went
+
 MODELS = {
+    "CedarStumpA": lambda n: stump(n, 41, 34),
+    "CedarStumpB": lambda n: stump(n, 42, 52),
+    "CedarStumpC": lambda n: stump(n, 43, 68, mirror=True),
+    "CedarFrameCrackL": lambda n: cracked(n, 45, CORNER),
+    "CedarFrameCrackR": lambda n: cracked(n, 46, FIELDS, mirror=True, upright=False),
+    "CedarShardsL": lambda n: shards(n, 47, .7),
+    "CedarShardsR": lambda n: shards(n, 48, .42, mirror=True),
+    "CedarFrameShut": lambda n: shut(n),
     "CedarFrameL": lambda n: frame(n),
     "CedarFrameR": lambda n: frame(n, mirror=True),
     "CedarCorner": corner,
+    "CedarFloorBelow": lambda n: waffle(n, 21),
+    "CedarFloorBelowBroken": lambda n: waffle(n, 23, hurt=((2, 1, 5, 4), (5, 5, 7, 7))),
+    "CedarFrameHung": lambda n: dangling(n, 31, [gone.both(gone.plane((170, 15, 10), (.8, .1, -.6)), gone.plane((60, 0, 0), (1, 0, 0))), gone.both(gone.plane((186, 15, 300), (.7, -.1, .7)), gone.plane((100, 0, 200), (0, 0, 1)))]),
     "CedarBlindLong": lambda n: blind(n, 88, 11),
     "CedarBlindShort": lambda n: blind(n, 48, 12, crooked=5),
     "CedarBlindUp": lambda n: blind(n, 10, 13),
