@@ -179,6 +179,31 @@ class Sheet:
         colour, steep, orm, height = (None if p is None else p[row, column] for p in pictures)
         return colour, steep * sign[..., None], orm, height
 
+    def shuffled(self, pieces, *fields):
+        """The same fields, but every piece shows another part of them, some turned by 180 degrees."""
+        place = self.random.integers(0, self.n, (pieces.count, 2))
+        sign = numpy.where(self.random.random(pieces.count) < 0.5, -1, 1)[pieces.number]
+        row = (sign * numpy.arange(self.n)[:, None] + place[pieces.number, 0]) % self.n
+        column = (sign * numpy.arange(self.n)[None] + place[pieces.number, 1]) % self.n
+        return [field[row, column] for field in fields]
+
+    def cells(self, size, jitter=0.95, stretch=1.0):
+        """Broken into bits of about `size` centimetres: a number for each bit, how many there are, and how far a point is from the next bit."""
+        across, down = max(3, round(self.cm / size / stretch)), max(3, round(self.cm / size))
+        px, py = (0.5 + jitter * (self.random.random((2, down, across)) - 0.5)).astype("f4")
+        gx, gy = self.x / self.cm * across, self.y / self.cm * down
+        i, j = numpy.floor(gx).astype(int), numpy.floor(gy).astype(int)
+        first, second, number = numpy.full(gx.shape, 9.0, "f4"), numpy.full(gx.shape, 9.0, "f4"), numpy.zeros(gx.shape, "i4")
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                row, column = (j + b) % down, (i + a) % across
+                far = numpy.hypot(i + a + px[row, column] - gx, j + b + py[row, column] - gy)
+                closer = far < first
+                second = numpy.where(closer, first, numpy.minimum(second, far))
+                number = numpy.where(closer, row * across + column, number)
+                first = numpy.where(closer, far, first)
+        return number, across * down, (second - first) * size * 0.6
+
     # -------------------------------------------------------- outlines
 
     def drawn(self, shapes, fine=3, ground=0):
@@ -325,7 +350,7 @@ def damask(s, ground="#cdbf9f", print_="#a98f5f", cell=53.0):
 
     def garland(cx, cy):
         t = numpy.linspace(0, 1, 90)
-        px = 23.6 * numpy.sin(math.pi * t) ** 0.82 * (0.93 + 0.07 * numpy.cos(2 * math.pi * t)) * numpy.where(t < 1, 1, 1)
+        px = 23.6 * numpy.sin(math.pi * t) ** 0.82 * (0.93 + 0.07 * numpy.cos(2 * math.pi * t))
         py = 25.6 - 51.2 * t
         d = numpy.stack([numpy.gradient(px), numpy.gradient(py)], -1)
         d /= numpy.linalg.norm(d, axis=-1, keepdims=True)
@@ -362,10 +387,10 @@ def leaves(s, ground="#e4dfd0", greens=("#5f7355", "#7d8d68", "#94a184"), ghost=
         out.append((numpy.concatenate([numpy.stack([px + nx * half, py + ny * half], -1), numpy.stack([px - nx * half, py - ny * half], -1)[::-1]]), (1, 0.02, 0.5)))
         for i in range(2, steps - 1):
             side = 1 if i % 2 else -1
-            grown = size * (0.62 + 0.5 * math.sin(math.pi * min(1, 0.18 + t[i] * 0.86))) * self_random.uniform(0.86, 1.12)
-            turn = math.degrees(way[i]) + side * self_random.uniform(38, 58) * (1 - 0.35 * t[i])
-            parts = leaf(px[i], py[i], turn, grown, grown * self_random.uniform(0.27, 0.34), -side * self_random.uniform(8, 30), 0.72)
-            tone = self_random.uniform(0.25, 0.95)
+            grown = size * (0.62 + 0.5 * math.sin(math.pi * min(1, 0.18 + t[i] * 0.86))) * s.random.uniform(0.86, 1.12)
+            turn = math.degrees(way[i]) + side * s.random.uniform(38, 58) * (1 - 0.35 * t[i])
+            parts = leaf(px[i], py[i], turn, grown, grown * s.random.uniform(0.27, 0.34), -side * s.random.uniform(8, 30), 0.72)
+            tone = s.random.uniform(0.25, 0.95)
             left, right, spine = parts
             light = 0.5 + 0.10 * side
             out.append((numpy.concatenate([left, spine[::-1]]), (1, tone, light + 0.09)))
@@ -377,13 +402,12 @@ def leaves(s, ground="#e4dfd0", greens=("#5f7355", "#7d8d68", "#94a184"), ghost=
         tip = leaf(px[-1], py[-1], math.degrees(way[-1]), size * 0.7, size * 0.2)
         out.append((whole(tip), (1, 0.6, 0.5)))
 
-    self_random = s.random
     k = s.cm / 106.0
     for x, y, angle, long, bend, size in ((8, 104, 12, 66, -30, 9.5), (62, 96, -16, 70, 34, 9.5), (34, 52, 20, 62, -44, 9), (92, 48, -10, 64, 30, 9)):
         sprig(x * k, y * k, angle, long * k, bend, size * k, back, True)
     for x, y, angle, long, bend, size in ((26, 100, -8, 60, 30, 8.6), (80, 106, 10, 58, -36, 8.8), (52, 58, -22, 56, 46, 8.4), (104, 62, 14, 60, -30, 8.6), (10, 46, 28, 44, -40, 7.8), (70, 30, -30, 40, 44, 7.6)):
         sprig(x * k, y * k, angle, long * k, bend, size * k, front, False)
-    linen = paper_ground(s, ground, 0.0022, 0.84, 0.01)
+    paper_ground(s, ground, 0.0022, 0.84, 0.01)
     wash = s.waves(9, 0.5)  # ink dries unevenly
     behind = s.drawn(back, 3)
     mask = behind[..., 0]
@@ -399,7 +423,6 @@ def leaves(s, ground="#e4dfd0", greens=("#5f7355", "#7d8d68", "#94a184"), ghost=
     s.colour = mix(s.colour, green, mask)
     s.rough = mix(s.rough, 0.62, mask)
     s.height = s.height + 0.01 * mask
-    assert linen is not None
 
 
 def grasscloth(s, colour="#b39f7a", dark="#7f6a48", light="#d3c29c"):
@@ -516,3 +539,571 @@ def clay_tiles(s, side=30.0, joint=0.9, colour=(0.40, 0.135, 0.055), grout="#4d4
     s.steep = steep * 0.5 * tile[..., None]
     s.rough = mix(numpy.full_like(tile, 0.92), rough + 0.05 * s.waves(20, 1.5) + 0.12 * dirt + 0.05 * s.each(p), tile)
     s.joints_shade(0.6, 0.6)
+
+
+# ---------------------------------------------------------------- floors
+
+
+def pile(s, colour="#b5a48c", dark=0.62, tuft=0.42, shade=0.022):
+    """A cut pile: every tuft catches the light in its own way, and feet and the vacuum cleaner have laid it over in patches."""
+    tufts, twist = s.waves(tuft * 1.6, tuft * 0.5, 0.2), s.waves(tuft * 0.8, 0.12, 0.0)
+    gaps = ramp(tufts, -0.5, -1.9)
+    patches = ramp(s.waves(70, 16, 1.8), -1.3, 1.3)
+    s.height = 0.045 * tufts + 0.012 * twist
+    s.steep[..., 0] += 0.10 * (patches - 0.5)
+    s.colour[:] = rgb(colour) * (1 + 0.09 * tufts + 0.07 * twist + 2 * shade * (patches - 0.5) + 0.02 * s.waves(90, 25))[..., None]
+    s.colour = mix(s.colour, s.colour * dark, gaps)
+    s.rough[:] = 0.97
+    s.shade = 1 - 0.5 * gaps
+
+
+def tufted(s, yarn, colours, across=0.33, along=0.38):
+    """Lays a pattern in tufts: `yarn` gives the number of a colour for any x and y, and each tuft has one colour."""
+    columns, rows = round(s.cm / across), round(s.cm / along)
+    column, row = numpy.floor(s.x / s.cm * columns), numpy.floor(s.y / s.cm * rows)
+    x, y = (column + 0.5) * s.cm / columns, (row + 0.5) * s.cm / rows
+    number = (row * columns + column).astype("i4")
+    p = Pieces(number, s.x - x, s.y - y, across / 2, along / 2, None, rows * columns)
+    palette = numpy.stack([rgb(c) for c in colours])
+    which = numpy.clip(numpy.round(yarn(x, y)), 0, len(colours) - 1).astype(int)
+    dome = numpy.clip(1 - (p.u / across * 1.9) ** 2, 0, 1) * numpy.clip(1 - (p.v / along * 1.9) ** 2, 0, 1)
+    lean = s.waves(60, 9, 1.4)
+    s.height = 0.06 * numpy.sqrt(dome) * (1 + 0.35 * s.each(p)) + 0.02 * s.waves(0.5, 0.15, 0.2)
+    s.colour = palette[which] * ((0.80 + 0.27 * dome) * (1 + 0.10 * s.each(p) + 0.04 * numpy.clip(lean, -2, 2)))[..., None]
+    s.rough[:] = 0.96
+    s.shade = 0.7 + 0.3 * dome
+
+
+def rosette(x, y, cx, cy, cell, petals, r, deep=0.22, turn=0.0):
+    """How far inside a flower with so many petals a point is, 0 to 1; negative outside. One flower in every cell."""
+    u, v = (x - cx + cell / 2) % cell - cell / 2, (y - cy + cell / 2) % cell - cell / 2
+    edge = r * (1 - deep + deep * numpy.cos(petals * (numpy.arctan2(v, u) + turn)))
+    return 1 - numpy.hypot(u, v) / edge
+
+
+def carpet_hotel(s, colours=("#141d33", "#1f2d4a", "#a98a55", "#d2bb8a", "#5b2a26"), cell=60.0):
+    """Medallions and small flowers in a trellis, as woven for hotels since a hundred years and still."""
+    def yarn(x, y):
+        out = numpy.zeros_like(x)
+        k = 2 * math.pi / cell
+        out[numpy.cos(k * 4 * x) * numpy.cos(k * 4 * y) > 0.82] = 1  # a fine pin dot in the ground
+        lattice = numpy.cos(k * x) + numpy.cos(k * y)
+        steep = k * numpy.hypot(numpy.sin(k * x), numpy.sin(k * y)) + 0.02
+        far = numpy.abs(lattice) / steep  # centimetres from the line
+        wave = 0.35 * numpy.cos(8 * numpy.arctan2(numpy.sin(k * y), numpy.sin(k * x)) + k * 6 * (x + y))
+        out[far < 1.9 + wave] = 1
+        out[far < 0.95] = 2
+        out[far < 0.30] = 3
+        for cx, cy, petals, r, rings in ((0, 0, 8, 14.5, ((0.0, 2), (0.10, 0), (0.17, 1), (0.38, 3), (0.46, 0), (0.55, 4), (0.76, 2), (0.88, 3))),
+                                         (cell / 2, cell / 2, 8, 14.5, ((0.0, 2), (0.10, 0), (0.17, 4), (0.38, 2), (0.46, 0), (0.55, 1), (0.76, 3), (0.88, 2))),
+                                         (cell / 2, 0, 4, 5.2, ((0.0, 3), (0.28, 0), (0.42, 4), (0.75, 3))), (0, cell / 2, 4, 5.2, ((0.0, 3), (0.28, 0), (0.42, 4), (0.75, 3)))):
+            flower = rosette(x, y, cx, cy, cell, petals, r, 0.2 if petals == 8 else 0.3)
+            for ring, colour in rings:
+                out[flower > ring] = colour
+        for cx, cy in ((0, 0), (cell / 2, cell / 2)):  # buds between the petals
+            u, v = (x - cx + cell / 2) % cell - cell / 2, (y - cy + cell / 2) % cell - cell / 2
+            a, r = numpy.arctan2(v, u), numpy.hypot(u, v)
+            near = numpy.hypot((numpy.abs((a / (math.pi / 4)) % 1 - 0.5)) * math.pi / 4 * r, (r - 16.2) * 0.62)
+            out[near < 1.0] = 2
+            out[near < 0.45] = 3
+        return out
+
+    tufted(s, yarn, colours)
+
+
+def carpet_corridor(s, colours=("#33302f", "#3d3937", "#4a4440", "#7f6b49"), lines=2.4):
+    """Long bands that wander like the grain of a stone: three greys close to each other and a thread of dull gold."""
+    field = s.waves(90, 30, 2.4, (0.6, 1.5)) * lines / 2
+    other = s.waves(60, 20, 2.0)
+    steep = numpy.hypot(numpy.gradient(field, axis=1), numpy.gradient(field, axis=0)) * s.density + 0.004
+
+    def yarn(x, y):
+        i, j = (y * s.density).astype(int) % s.n, (x * s.density).astype(int) % s.n
+        at, slope = field[i, j], steep[i, j]
+        band = at % 1
+        out = numpy.where(band < 0.40, 0, numpy.where(band < 0.72, 1, 2)).astype("f4")
+        for level, half, colour in ((0.40, 0.30, 2), (0.72, 0.42, 3), (0.20, 0.22, 1)):
+            out[(numpy.abs(band - level) / slope < half) & (other[i, j] > (-0.9 if colour == 3 else -0.2))] = colour
+        return out
+
+    tufted(s, yarn, colours)
+
+
+def carpet_tiles(s, side=50.0, colour="#5d656e", accents=("#545c66", "#687079", "#4b535d"), pitch=0.42):
+    """Loop pile in tiles, each laid across the one beside it, so that the same yarn looks lighter here and darker there."""
+    p = s.tiles(side, side, 0.06)
+    column, row = p.number % round(s.cm / side), p.number // round(s.cm / side)
+    turned = (column + row + (s.each(p) > 0.75)) % 2 > 0.5
+    along, across = numpy.where(turned, s.y, s.x), numpy.where(turned, s.x, s.y)
+    count, bits = round(s.cm / pitch), round(s.cm / 0.62)
+    line = numpy.floor(across / s.cm * count).astype(int)
+    bit = numpy.floor((along / s.cm * bits + 0.5 * (line % 2))).astype(int) % bits
+    ply = s.random.random((2, count + 1, 9)).astype("f4")
+    loops = s.random.random((count + 1, bits)).astype("f4")
+    u, v = (across / s.cm * count) % 1 - 0.5, (along / s.cm * bits + 0.5 * (line % 2)) % 1 - 0.5
+    dome = numpy.clip(1 - (u * 1.9) ** 2, 0, 1) * numpy.clip(1 - (v * 1.7) ** 2, 0, 1)
+    pick = ply[0, line, p.number % 9]
+    shades = numpy.stack([rgb(c) for c in (colour, *accents)])
+    base = shades[numpy.where(pick < 0.55, 0, numpy.where(pick < 0.75, 1, numpy.where(pick < 0.9, 2, 3)))]
+    s.colour = base * ((0.74 + 0.34 * dome) * (1 + 0.16 * (loops[line, bit] - 0.5) + 0.05 * s.each(p) + numpy.where(turned, 0.045, -0.045)))[..., None]
+    seam = ramp(p.inside, 0.16, 0.0)
+    s.colour *= (1 - 0.45 * seam)[..., None]
+    s.height = 0.055 * numpy.sqrt(dome) * (0.8 + 0.4 * loops[line, bit]) - 0.05 * seam
+    s.rough[:] = 0.96
+    s.shade = (0.68 + 0.32 * dome) * (1 - 0.4 * seam)
+
+
+def vinyl(s, colour="#aaa69c", flecks=("#b8b4a9", "#99958b", "#a19d93", "#8b867c"), sheet=200.0):
+    """Sheet flooring of schools and hospitals: flecks drawn out along the roll, welded where two rolls meet, polished by feet."""
+    s.colour[:] = rgb(colour)
+    for i, fleck in enumerate(flecks):
+        s.colour = mix(s.colour, rgb(fleck), ramp(s.waves(3.2, 0.55, 0.9, (1, 3.4)), 0.95 + 0.1 * i, 1.25 + 0.1 * i) * 0.85)
+    s.colour *= (1 + 0.03 * s.waves(1.2, 0.3, 0.3, (1, 3)) + 0.012 * s.waves(80, 12))[..., None]
+    x = numpy.abs((s.x + sheet / 2) % sheet - sheet / 2)
+    weld = ramp(x, 0.26, 0.18)
+    s.colour = mix(s.colour, rgb(colour) * 0.72, weld)
+    s.height = 0.0022 * s.waves(0.9, 0.25, 0.5) + 0.02 * s.waves(70, 18, 2) - 0.03 * ramp(x, 0.32, 0.24) + 0.03 * weld
+    marks = scuffs(s, 26, 3, 14, 0.12)
+    s.colour *= (1 - 0.22 * marks)[..., None]
+    s.rough[:] = 0.42 + 0.05 * s.waves(50, 5) + 0.12 * marks + 0.03 * s.waves(2, 0.4)
+
+
+def scuffs(s, count, shortest, longest, thick):
+    """Marks of heels and chair legs: short arcs, thick in the middle."""
+    shapes = []
+    for _ in range(count):
+        t = numpy.linspace(0, 1, 12)
+        x, y, angle, long, bend = *s.random.uniform(0, s.cm, 2), s.random.uniform(0, 2 * math.pi), s.random.uniform(shortest, longest), s.random.uniform(-1.4, 1.4)
+        way = angle + bend * t
+        px, py = x + long * numpy.cumsum(numpy.cos(way)) / 12, y + long * numpy.cumsum(numpy.sin(way)) / 12
+        half = thick * s.random.uniform(0.4, 1) * numpy.sin(math.pi * t) ** 0.6
+        nx, ny = -numpy.sin(way) * half, numpy.cos(way) * half
+        shapes.append((numpy.concatenate([numpy.stack([px + nx, py + ny], -1), numpy.stack([px - nx, py - ny], -1)[::-1]]), s.random.uniform(0.35, 1)))
+    return s.drawn(shapes, 3) * ramp(s.waves(1.5, 0.25, 0.5), -1.2, 0.6)
+
+
+def terrazzo(s, side=40.0, joint=0.22, cement="#b9b3a7", chips=("#e2dccf", "#989184", "#6b655d", "#c4b295", "#a69e90", "#d6d0c4", "#aaa396"), rough=0.30):
+    """Ground cement with chips of marble, in slabs."""
+    ground = rgb(cement) * (1 + 0.03 * s.waves(6, 0.4) + 0.03 * s.waves(0.8, 0.2, 0.3))[..., None]
+    palette = numpy.stack([rgb(c) for c in chips])
+    for size, share, gap in ((0.75, 0.55, 0.05), (1.5, 0.42, 0.10), (2.5, 0.22, 0.20)):
+        number, count, edge = s.cells(size)
+        there, which, tone = s.random.random(count) < share, s.random.integers(0, len(chips), count), s.random.uniform(0.88, 1.1, count).astype("f4")
+        chip = ramp(edge, gap, gap + 0.10) * there[number]
+        ground = mix(ground, palette[which[number]] * (tone[number] * (1 + 0.04 * s.waves(1.5, 0.3)))[..., None], chip)
+    p = s.tiles(side, side, joint)
+    r, g, b = s.shuffled(p, ground[..., 0], ground[..., 1], ground[..., 2])
+    slab = ramp(p.inside, 0.0, 0.10)
+    walked = s.waves(70, 14, 1.4)
+    s.colour = mix(rgb(cement) * 0.45, numpy.stack([r, g, b], -1) * (1 + 0.035 * s.each(p) + 0.015 * walked)[..., None], slab)
+    s.height = 0.05 * ramp(p.inside, -0.02, 0.14) + 0.006 * s.waves(40, 10, 2) + slab * (p.u * s.each(p) + p.v * s.each(p)) * 0.0006
+    s.rough = mix(numpy.full_like(slab, 0.85), rough + 0.04 * walked + 0.02 * s.waves(3, 0.4), slab)
+
+
+def slabs(s, wide=80.0, high=80.0, joint=0.22, shift=0.0, grout="#a8a49c", rough=0.14, tilt=0.0012, tone=0.05, gentle=1.0, bevel=0.08, shade=None):
+    """Polished stone in large slabs, each from another part of the block."""
+    p = s.tiles(wide, high, joint, shift)
+    colour, steep, orm, _ = s.cut("stone", p)
+    middle = colour.reshape(-1, 3).mean(0)
+    colour = middle * (colour / middle) ** gentle if gentle != 1 else colour
+    if shade:
+        colour = colour * rgb(shade) / middle
+    slab = ramp(p.inside, 0.0, 0.07)
+    s.colour = mix(rgb(grout) * (1 + 0.05 * s.waves(3, 0.4))[..., None], colour * (1 + tone * s.each(p))[..., None], slab)
+    s.height = 0.10 * ramp(p.inside, -0.02, bevel + 0.02) + slab * (p.u * s.each(p) + p.v * s.each(p)) * tilt
+    s.rough = mix(numpy.full_like(slab, 0.8), rough + 0.02 * s.waves(60, 8) + 0.012 * s.waves(4, 0.5), slab)
+
+
+def hexagons(s, wide, joint):
+    """Six-sided tiles with a corner upwards, `wide` from side to side, squashed by a hair so that whole rows fit."""
+    across, down = round(s.cm / wide), 2 * round(s.cm / wide / (math.sqrt(3) / 2) / 2)
+    pitch = s.cm / down
+    best, number, bu, bv = numpy.full(s.x.shape, 1e9, "f4"), numpy.zeros(s.x.shape, "i4"), 0, 0
+    row = numpy.floor(s.y / pitch)
+    for step in (-1, 0, 1):
+        r = row + step
+        c = numpy.floor(s.x / wide - 0.5 * (r % 2))
+        u, v = s.x - (c + 0.5 + 0.5 * (r % 2)) * wide, (s.y - (r + 0.5) * pitch) * (wide * math.sqrt(3) / 2 / pitch)
+        far = numpy.hypot(u, v)
+        closer = far < best
+        best, number = numpy.where(closer, far, best), numpy.where(closer, ((r % down) * across + c % across).astype("i4"), number)
+        bu, bv = numpy.where(closer, u, bu), numpy.where(closer, v, bv)
+    side = numpy.maximum(numpy.abs(bu), numpy.abs(bu) / 2 + numpy.abs(bv) * math.sqrt(3) / 2)
+    return Pieces(number, bu, bv, wide / 2, wide / 2, wide / 2 - joint / 2 - side, across * down)
+
+
+def tiled(s, wide=15.0, high=7.5, joint=0.25, shift=0.0, colours=("#f0eee8",), grout="#9b9790", rough=0.14, tone=0.02, wavy=0.0, tilt=0.004, bevel=0.35,
+          deep=0.16, uneven=0.0, corner=0.12, speck=0.0, clouds=0.0, pool=0.0, body=0.02, shape=None, dirt=0.25, grain=0.0):
+    """Fired tiles. `wavy` is an uneven glaze, `pool` the glaze that ran together at the rim, `clouds` a stone look, `body` cloudiness of the colour."""
+    p = hexagons(s, wide, joint) if shape == "hexagon" else s.tiles(wide, high, joint, shift, corner, uneven=uneven)
+    inside = p.inside + (uneven * 0.35 * s.waves(4, 0.9) if uneven else 0)
+    tile = ramp(inside, 0.0, 0.07)
+    palette = numpy.stack([rgb(c) for c in colours])
+    which = s.random.integers(0, len(colours), p.count)[p.number]
+    colour = palette[which] * (1 + tone * s.each(p) + body * s.waves(wide, wide / 8))[..., None]
+    if clouds:
+        (soft,) = s.shuffled(p, s.waves(45, 1.5, 1.5, (1.6, 1)))
+        colour = colour * (1 + clouds * soft)[..., None]
+    if speck:
+        colour = colour * (1 + speck * s.waves(0.6, 0.2, 0.1) - 2.2 * speck * ramp(s.waves(0.9, 0.25, 0.2), 1.9, 2.7))[..., None]
+    if pool:
+        colour = colour * (1 + pool * (ramp(inside, 1.5, 0.3) - 1.4 * ramp(inside, 0.35, 0.0)) + 0.32 * pool * s.waves(9, 2.4, 1.4))[..., None]
+    cement = rgb(grout) * (1 + 0.05 * s.waves(12, 1) + 0.05 * s.waves(1, 0.25, 0.3))[..., None]
+    cement = cement * (1 - dirt * ramp(s.waves(25, 4), 0.2, 1.8))[..., None]
+    s.colour = mix(cement, colour, tile)
+    s.height = deep * ramp(inside, -0.03, bevel) + tile * (p.u * s.each(p) + p.v * s.each(p)) * tilt
+    if wavy:
+        s.height += wavy * s.waves(9, 1.8, 1.6) * tile
+    if grain:
+        s.height += grain * s.waves(0.7, 0.2, 0.3) * tile
+    s.rough = mix(numpy.full_like(tile, 0.9), rough + 0.02 * s.waves(20, 2) + 0.02 * s.each(p) + (0.03 * s.waves(2, 0.4) if rough > 0.3 else 0), tile)
+    s.joints_shade(0.35, 0.6)
+
+
+def raised_floor(s, side=60.0, colour="#b4b6b5"):
+    """Panels of a raised floor: antistatic laminate with grey flecks, a thin dark rim on each, a hair of air between."""
+    p = s.tiles(side, side, 0.10)
+    s.colour[:] = rgb(colour) * (1 + 0.03 * s.each(p))[..., None]
+    for size, tone, amount in ((0.7, 0.72, 0.55), (0.9, 1.22, 0.5), (0.5, 0.5, 0.3)):
+        s.colour = mix(s.colour, s.colour * tone, ramp(s.waves(size * 1.6, size * 0.45, 0.4), 1.0, 1.6) * amount)
+    rim = ramp(p.inside, 0.46, 0.38)
+    s.colour = mix(s.colour, rgb("#3a3d3f"), rim)
+    steel = ramp(p.inside, 0.12, 0.06)
+    s.colour = mix(s.colour, rgb("#8d9092"), steel)
+    gap = ramp(p.inside, 0.02, -0.03)
+    s.colour = mix(s.colour, rgb("#101112"), gap)
+    s.metal = steel * (1 - gap) * 0.9
+    s.height = -0.12 * gap - 0.015 * rim + (p.u * s.each(p) + p.v * s.each(p)) * 0.0008 + 0.0012 * s.waves(0.8, 0.25, 0.4)
+    marks = scuffs(s, 14, 4, 18, 0.10)
+    s.colour *= (1 - 0.18 * marks)[..., None]
+    s.rough = mix(0.40 + 0.03 * s.waves(30, 4) + 0.1 * marks, 0.35, steel)
+    s.shade = 1 - 0.6 * gap
+
+
+def epoxy(s, colour="#959592", bare="#8a857c"):
+    """Concrete with two coats of paint: as good as smooth, shiny, with scratches and a few places worn through."""
+    peel, broad = s.waves(1.4, 0.4, 0.8), s.waves(90, 14, 1.8)
+    s.colour[:] = rgb(colour) * (1 + 0.025 * broad + 0.02 * s.waves(10, 1.5) + 0.008 * peel)[..., None]
+    s.height = 0.0045 * peel + 0.035 * s.waves(80, 20, 2)
+    marks = scuffs(s, 60, 4, 30, 0.13)
+    s.colour *= (1 - 0.20 * marks)[..., None]
+    worn = ramp(s.waves(26, 1.6, 1.2) + 0.45 * s.waves(3, 0.4), 2.35, 2.65)
+    s.colour = mix(s.colour, rgb(bare) * (1 + 0.10 * s.waves(1.5, 0.25, 0.4))[..., None], worn)
+    s.height -= 0.03 * worn
+    s.rough[:] = 0.34 + 0.05 * broad + 0.03 * s.waves(6, 0.8) + 0.14 * marks
+    s.rough = mix(s.rough, 0.88, worn)
+
+
+# ---------------------------------------------------------------- walls at work
+
+
+def travertine(s, wide=120.0, high=60.0, joint=0.3, shift=0.5, light="#d8ccb6", mid="#c9b99e", dark="#ab9576", rough=0.30):
+    """Travertine sawn across its layers, filled and honed. No slab carries on where the one beside it ends."""
+    p = s.tiles(wide, high, joint, shift)
+    bend = s.waves(120, 40, 2.4) + 0.12 * s.waves(14, 4, 1.6, (2, 1))
+    row = (s.y * s.density + bend * 0.7 * s.density).astype(int) % s.n  # the layers rise and fall together
+    column = numpy.arange(s.n)[None]
+    beds = s.waves(34, 5, 1.3, (9, 1))  # thick layers, each of one colour
+    bands = s.waves(5, 0.8, 1.0, (40, 1))
+    fine = s.waves(1.2, 0.25, 0.4, (14, 1))
+    porous = ramp(beds + 0.6 * bands, 0.2, 1.8)
+    voids = ramp(s.waves(1.3, 0.28, 0.5, (2.4, 1)) + 0.9 * porous, 2.35, 2.75)
+    beds, bands, fine, voids = beds[row, column], bands[row, column], fine[row, column], voids[row, column]
+    cloud = s.waves(26, 3, 1.3, (1.8, 1))
+    beds, bands, fine, voids, cloud = s.shuffled(p, beds, bands, fine, voids, cloud)
+    stone = mix(rgb(light)[None, None] * numpy.ones_like(s.colour), rgb(mid), ramp(beds + 0.35 * bands + 0.25 * cloud, -1.4, 1.5))
+    stone = mix(stone, rgb(dark), ramp(0.5 * beds + bands, 1.0, 3.0) * 0.55)
+    stone = stone * (1 + 0.016 * fine + 0.030 * cloud + 0.040 * s.each(p))[..., None]
+    open_ = voids * ramp(s.waves(6, 1), 0.2, 1.1)
+    stone = mix(mix(stone, rgb(light) * 0.86, voids * 0.7), rgb(dark) * 0.5, open_ * 0.85)
+    slab = ramp(p.inside, 0.0, 0.08)
+    s.colour = mix(rgb("#8f836f"), stone, slab)
+    s.height = 0.14 * ramp(p.inside, -0.03, 0.14) - 0.07 * open_ * slab + slab * (p.u * s.each(p) + p.v * s.each(p)) * 0.0009
+    s.rough = mix(numpy.full_like(slab, 0.85), rough + 0.02 * cloud + 0.05 * voids + 0.02 * s.waves(50, 8) + 0.4 * open_, slab)
+    s.joints_shade(0.4, 0.7)
+
+
+def fair_concrete(s, wide=180.0, high=90.0, colour="#a9a7a2", holes=((-60, -22.5), (0, -22.5), (60, -22.5), (-60, 22.5), (0, 22.5), (60, 22.5))):
+    """Concrete that was meant to be seen: the sheets of the formwork, the cones of the ties, fine bubbles, soft clouds."""
+    p = s.tiles(wide, high, 0.0)
+    cloud, soft, vein, pores, tiny = s.waves(80, 12, 1.7, (1, 1.3)), s.waves(16, 2, 1.2), s.waves(40, 3, 1.5, (1, 3)), s.waves(1.6, 0.35, 0.3), s.waves(0.9, 0.22, 0.2)
+    cloud, soft, vein, pores, tiny = s.shuffled(p, cloud, soft, vein, pores, tiny)
+    bubble = ramp(pores + 0.35 * cloud, 2.7, 3.2)
+    tone = 1 + 0.07 * cloud + 0.03 * soft + 0.03 * vein + 0.016 * tiny + 0.06 * s.each(p)
+    s.colour[:] = rgb(colour) * tone[..., None]
+    line = ramp(p.inside, 0.30, 0.08)
+    halo = ramp(p.inside, 5.0, 0.0) * ramp(s.waves(25, 3), -0.6, 1.4)
+    s.colour *= (1 - 0.40 * line - 0.09 * halo - 0.45 * bubble)[..., None]
+    s.height = 0.0035 * soft + 0.0016 * tiny + 0.05 * s.waves(120, 35, 2) - 0.12 * line - 0.12 * bubble + 0.05 * s.each(p)
+    cone = numpy.zeros_like(s.x)
+    rim = numpy.zeros_like(s.x)
+    for hx, hy in holes:
+        far = numpy.hypot(p.u - hx, p.v - hy) + 0.05 * s.waves(2, 0.5)
+        cone = numpy.maximum(cone, ramp(far, 1.55, 1.25))
+        rim = numpy.maximum(rim, ramp(far, 4.2, 1.5))
+    s.colour = mix(s.colour * (1 - 0.10 * rim)[..., None], rgb(colour) * 0.42, cone)
+    s.height -= 0.7 * cone
+    s.rough[:] = 0.62 + 0.05 * cloud + 0.03 * soft + 0.2 * cone
+    s.shade = s.shade * (1 - 0.55 * cone) * (1 - 0.35 * line)
+
+
+def fabric_panels(s, wide=60.0, high=120.0, colour="#8b8d8e", gap=0.9, tone=0.05):
+    """Boards of mineral wool in cloth: soft edges, a dark gap between."""
+    p = s.tiles(wide, high, gap, 0, 0.8)
+    warp, weft = s.waves(0.75, 0.22, 0.1, (1, 5)), s.waves(0.75, 0.22, 0.1, (5, 1))
+    weave = (warp + weft) * 0.7
+    board = ramp(p.inside, 0.0, 0.14)
+    s.colour = mix(rgb("#17181a"), rgb(colour) * (1 + 0.10 * weave + tone * s.each(p) + 0.02 * s.waves(30, 5))[..., None], board)
+    s.colour *= (1 - 0.35 * ramp(p.inside, 0.7, 0.0) * board)[..., None]
+    s.height = 0.9 * numpy.sqrt(numpy.clip(p.inside / 1.2, 0, 1)) * board + 0.012 * weave * board + 0.05 * s.waves(45, 14, 2) * board
+    s.rough[:] = 0.95
+    s.joints_shade(0.8, 0.8)
+
+
+def steel(s, wide=60.0, high=120.0, joint=0.25, colour=(0.58, 0.585, 0.575), rough=0.30):
+    """Brushed stainless steel in sheets, with the grease of fingers on it."""
+    p = s.tiles(wide, high, joint, 0, 0.15)
+    fine, hair = s.waves(0.5, 0.12, 0.2, (1, 90)), s.waves(2.5, 0.3, 0.6, (1, 60))
+    fine, hair = s.shuffled(p, fine, hair)
+    sheet = ramp(p.inside, 0.0, 0.10)
+    touch = ramp(s.waves(16, 2.5, 1.2), 0.6, 2.2)
+    s.colour = mix(rgb((0.03, 0.03, 0.03)), rgb(colour) * (1 + 0.035 * fine + 0.03 * hair + 0.02 * s.each(p) - 0.04 * touch)[..., None], sheet)
+    s.metal = sheet.astype("f4")
+    s.height = 0.0011 * fine + 0.12 * ramp(p.inside, -0.02, 0.22) + 0.028 * s.waves(55, 18, 2) * sheet
+    s.rough = mix(numpy.full_like(sheet, 0.8), rough + 0.035 * fine + 0.02 * hair + 0.10 * touch, sheet)
+    s.joints_shade(0.4, 0.7)
+
+
+def paint_used(s, **more):
+    """Paint in an office some years after the painters left: grazed by chairs and bags, touched up here and there."""
+    paint(s, **more)
+    marks, light = scuffs(s, 34, 2, 16, 0.10), scuffs(s, 26, 3, 22, 0.35)
+    s.colour *= (1 - 0.16 * marks - 0.035 * light)[..., None]
+    patch = ramp(s.waves(34, 7, 1.6), 1.55, 1.75)
+    s.colour *= (1 + 0.016 * patch)[..., None]
+    s.rough += 0.05 * patch - 0.10 * light - 0.05 * marks
+    dents = ramp(s.waves(1.6, 0.4, 0.4), 3.6, 4.2)
+    s.height -= 0.06 * dents
+    s.colour *= (1 - 0.18 * dents)[..., None]
+
+
+# ---------------------------------------------------------------- ceilings
+
+
+def panel_ceiling(s, side=60.0, bar=2.4, stains=0, seed_white="#e6e4dd"):
+    """Mineral panels in a grid of white bars. The panels hang a little below the bars, with a shadow line around."""
+    p = s.tiles(side, side, bar)
+    board = ramp(p.inside, 0.0, 0.10)
+    pins = ramp(s.waves(0.75, 0.22, 0.1), 1.45, 2.3)
+    worms = ramp(s.waves(3.0, 0.42, 0.7, (1, 1.5)), 1.75, 2.35)
+    grain = s.waves(1.0, 0.22, 0.4)
+    pins, worms, grain = s.shuffled(p, pins, worms, grain)
+    holes = numpy.clip(pins * 0.7 + worms, 0, 1) * ramp(p.inside, 0.25, 0.7)
+    white = rgb(seed_white) * (1 + 0.012 * grain + 0.018 * s.each(p) + 0.008 * s.waves(50, 10))[..., None]
+    white = white * (1 - 0.42 * holes)[..., None]
+    if stains:
+        # Water came through: a brown rim where it dried, paler inside, several times over the same place.
+        reach = numpy.full_like(s.x, -9)
+        for _ in range(stains):
+            x, y, r = *s.random.uniform(0, s.cm, 2), s.random.uniform(7, 24)
+            dx, dy = (s.x - x + s.cm / 2) % s.cm - s.cm / 2, (s.y - y + s.cm / 2) % s.cm - s.cm / 2
+            reach = numpy.maximum(reach, 1 - numpy.hypot(dx * s.random.uniform(0.75, 1.2), dy) / r)
+        edge = reach + 0.16 * s.waves(18, 2.5, 1.3)
+        inside = ramp(edge, 0.0, 0.09)
+        rim = numpy.exp(-(((edge - 0.05) / 0.045) ** 2)) + 0.6 * numpy.exp(-(((edge - 0.30) / 0.05) ** 2))
+        white = white * (1 - inside[..., None] * numpy.array([0.10, 0.17, 0.30], "f4"))
+        white = white * (1 - (rim * (0.7 + 0.3 * s.waves(8, 1)))[..., None] * numpy.array([0.24, 0.38, 0.55], "f4"))
+    steel_bar = rgb("#ecebe6") * (1 + 0.006 * s.waves(20, 3))[..., None]
+    s.colour = mix(steel_bar, numpy.clip(white, 0.02, 1), board)
+    rise = ramp(p.inside, -0.05, 0.35)
+    line = numpy.exp(-(((p.inside + 0.02) / 0.10) ** 2))
+    s.colour *= (1 - 0.42 * line)[..., None]
+    s.height = 0.35 * rise - 0.09 * holes + 0.006 * grain * board
+    s.rough = mix(numpy.full_like(board, 0.45), 0.95, board)
+    s.shade = (1 - 0.5 * holes) * (1 - 0.55 * line)
+
+
+def metal_ceiling(s, side=60.0, pitch=0.625, hole=0.30, colour="#dfe0de"):
+    """Steel cassettes, enamelled white, punched with small holes inside a plain rim."""
+    p = s.tiles(side, side, 0.30, 0, 0.1)
+    count = round(side / pitch)
+    u, v = ((s.x / side * count) % 1 - 0.5) * pitch, ((s.y / side * count) % 1 - 0.5) * pitch
+    field = numpy.floor(p.inside / pitch) >= 3
+    punched = ramp(numpy.hypot(u, v), hole / 2 + 0.03, hole / 2 - 0.03) * field
+    sheet = ramp(p.inside, 0.0, 0.06)
+    s.colour = mix(rgb((0.03, 0.03, 0.032)), rgb(colour) * (1 + 0.004 * s.waves(30, 6))[..., None], sheet * (1 - 0.92 * punched))
+    s.height = 0.35 * ramp(p.inside, -0.02, 0.32) - 0.03 * punched + 0.02 * s.waves(40, 15, 2)
+    s.rough = mix(numpy.full_like(sheet, 0.9), 0.42, sheet * (1 - punched))
+    s.shade = (1 - 0.6 * punched) * (0.35 + 0.65 * sheet)
+
+
+def board_concrete(s, wide=12.5, colour="#a29d94"):
+    """The underside of a slab, cast on rough boards: their grain, their joints, and the skin of cement that ran between them."""
+    p = s.boards(wide, 90, 200)
+    grain = s.waves(3.2, 0.28, 0.8, (26, 1))
+    rings = s.waves(7, 1.2, 1.4, (9, 1))
+    knots = ramp(s.waves(3.6, 1.2, 1.2, (1.7, 1)), 2.5, 3.1)
+    cloud, soft = s.waves(70, 9, 1.6, (1.8, 1)), s.waves(9, 1.2, 1.2)
+    grain, rings, knots, soft = s.shuffled(p, grain, rings, knots, soft)
+    pores = ramp(s.waves(1.7, 0.4, 0.3), 2.5, 3.0)
+    tone = 1 + 0.045 * grain + 0.05 * rings + 0.07 * cloud + 0.035 * soft + 0.09 * s.each(p) - 0.10 * knots
+    s.colour[:] = rgb(colour) * tone[..., None]
+    fin = ramp(p.inside, 0.26, 0.03)
+    rough_fin = fin * ramp(s.waves(9, 0.7), -0.9, 0.5)
+    s.colour *= (1 - 0.30 * fin * (1 - 0.5 * rough_fin) - 0.42 * pores)[..., None]
+    s.colour = mix(s.colour, rgb("#c9c4b8"), ramp(s.waves(34, 4, 1.6), 1.6, 2.8) * 0.35)  # lime that sweated out
+    s.height = 0.022 * grain + 0.03 * rings + 0.09 * s.each(p) + (p.v * s.each(p)) * 0.02 + 0.16 * rough_fin - 0.10 * fin - 0.12 * pores
+    s.rough[:] = 0.88 + 0.03 * soft
+    s.joints_shade(0.7, 0.6)
+
+
+# ---------------------------------------------------------------- broken
+
+
+def cracks(s, starts, long, thick, fork=0.02):
+    """Cracks as outlines. They run in short straight pieces with a sharp turn between, fork now and then, and end as a hair. `starts` are
+    (x, y, angle), or a number of them by chance."""
+    if isinstance(starts, int):
+        starts = [(*s.random.uniform(0, s.cm, 2), s.random.uniform(0, 360)) for _ in range(starts)]
+    shapes, todo = [], [(x, y, math.radians(a), long * s.random.uniform(0.75, 1.15), thick, 0) for x, y, a in starts]
+    ends = []
+    while todo:
+        x, y, way, left, wide, level = todo.pop()
+        step, line, widths, heading, run, all_ = 0.35, [], [], way, 0.0, left
+        while left > 0:
+            if run <= 0:
+                run = s.random.exponential(3.2) + 0.5
+                heading = way + math.radians(s.random.normal(0, 34))
+                gape = s.random.uniform(0.45, 1.25)
+            line.append((x, y))
+            widths.append(wide * gape * min(1, 0.15 + left / (0.7 * all_)))
+            jag = heading + s.random.normal(0, 0.45)
+            x, y, left, run = x + step * math.cos(jag), y + step * math.sin(jag), left - step, run - step
+            if level < 2 and left > 12 and s.random.random() < fork * step * (1.0 if level else 1.6):
+                todo.append((x, y, way + math.radians(s.random.choice((-1, 1)) * s.random.uniform(35, 80)), left * s.random.uniform(0.2, 0.6), wide * 0.55, level + 1))
+                ends.append((x, y))
+        if len(line) > 3:
+            at = numpy.array(line)
+            d = numpy.gradient(at, axis=0)
+            n = numpy.stack([-d[:, 1], d[:, 0]], -1) / numpy.maximum(numpy.linalg.norm(d, axis=1, keepdims=True), 1e-6)
+            half = numpy.maximum(numpy.array(widths), 0.05)[:, None] / 2
+            shapes.append((numpy.concatenate([at + n * half, (at - n * half)[::-1]]), 1))
+    return shapes, ends
+
+
+def broken_edge(s, field, size, much):
+    """A field whose outlines follow angular bits of about `size` centimetres, as plaster breaks, instead of flowing."""
+    number, count, _ = s.cells(size)
+    bits = s.random.uniform(-1, 1, count).astype("f4")[number]
+    number, count, _ = s.cells(size * 0.38)
+    return field + much * bits + 0.5 * much * s.random.uniform(-1, 1, count).astype("f4")[number]
+
+
+def plaster_cracked(s, starts=None, long=170.0, thick=0.30):
+    """Paint and plaster over a wall that moved: a few long cracks, hair cracks beside them, and where they fork the plaster has come off."""
+    paint(s)
+    s.colour *= 0.97
+    starts = starts or [(0.08, 0.95, -52), (0.55, 0.02, 128), (0.93, 0.42, 164)]
+    shapes, forks = cracks(s, [(x * s.cm, y * s.cm, a) for x, y, a in starts], long, thick)
+    fine, _ = cracks(s, 7, 45, 0.09, 0.03)
+    line, hair = s.drawn(shapes, 4), s.drawn(fine, 4)
+    reach = numpy.full_like(s.x, -9)
+    for x, y in [forks[i] for i in s.random.permutation(len(forks))[:5]]:
+        dx, dy = (s.x - x + s.cm / 2) % s.cm - s.cm / 2, (s.y - y + s.cm / 2) % s.cm - s.cm / 2
+        reach = numpy.maximum(reach, 1 - numpy.hypot(dx * s.random.uniform(0.7, 1.3), dy) / s.random.uniform(3.5, 12))
+    near = s.blur(line, 0.8)
+    reach = broken_edge(s, numpy.maximum(reach, near / near.max() * 0.62 - 0.42), 3.4, 0.24) + 0.03 * s.waves(1.5, 0.3)
+    gone, rim = ramp(reach, 0.0, 0.03), ramp(reach, -0.16, -0.12) * ramp(near + 2 * s.blur(ramp(reach, 0.0, 0.03), 1.0), 0.0, 0.05)
+    under = rgb("#b9b0a0") * (1 + 0.08 * s.waves(1.0, 0.22, 0.3) + 0.06 * s.waves(6, 1))[..., None]
+    s.colour = mix(s.colour * (1 - 0.035 * rim)[..., None], under, gone)
+    dark = numpy.clip(line * 0.95 + hair * 0.55, 0, 1)
+    s.colour = mix(s.colour, rgb("#37312b"), dark * (1 - 0.5 * gone))
+    s.height += -0.45 * gone + 0.03 * gone * s.waves(1.0, 0.22, 0.4) + 0.05 * gone * s.waves(6, 1) - 0.40 * line - 0.12 * hair + 0.05 * rim
+    s.rough = mix(s.rough, 0.95, numpy.clip(gone + line, 0, 1))
+    s.joints_shade(0.6, 0.9)
+    s.bake = 0.55
+
+
+def plaster_peeling(s, coat="#e2dccd", contrast=1.0):
+    """The scan of a red wall whose paint comes off, given another paint."""
+    colour, steep, orm, _ = s.cut("wall")
+    red = colour[..., 0] / numpy.maximum(colour.mean(-1), 1e-4)
+    level = ramp(red, 1.18, 1.42)
+    grey = colour @ numpy.array([0.35, 0.45, 0.2], "f4")
+    middle = float((grey * level).sum() / level.sum())
+    new = rgb(coat) * (numpy.clip(grey / middle, 0.2, 1.5) ** contrast)[..., None]
+    s.colour = mix(colour * rgb((1.25, 1.22, 1.15)), new, level)
+    s.steep, s.rough, s.shade = steep * 1.15, orm[..., 1].copy(), orm[..., 0].copy()
+    s.bake = 0.0
+
+
+def blockwork(s, block="#a5a199", mortar="#b7b1a4", coat="#e0dbce", plaster=0.40):
+    """Hollow blocks 40 x 20 where the plaster has come down. What is left of it hangs on in islands with broken edges."""
+    warp = 0.12 * s.waves(10, 2)
+    p = s.tiles(40, 20, 1.2, 0.5, 0.3, s.x + warp, s.y - warp, 0.12)
+    inside = p.inside + 0.10 * s.waves(4, 0.8)
+    face = ramp(inside, -0.10, 0.22)
+    grit, pores, coarse = s.waves(0.8, 0.22, 0.2), ramp(s.waves(1.5, 0.4, 0.3), 1.6, 2.5), s.waves(9, 1.5)
+    body = rgb(block) * (1 + 0.13 * s.each(p) + 0.06 * grit + 0.05 * coarse - 0.38 * pores)[..., None]
+    lime = rgb(mortar) * (1 + 0.05 * grit + 0.05 * coarse)[..., None]
+    s.colour = mix(lime, body, face)
+    smear = ramp(s.waves(16, 2.5, 1.4) - 0.16 * inside, 1.0, 1.6)  # mortar that squeezed out of the joints
+    s.colour = mix(s.colour, rgb(mortar) * (1 + 0.05 * grit)[..., None], smear * 0.8)
+    s.height = 0.25 * face * (1 - smear) + 0.025 * grit - 0.14 * pores * (1 - smear) + 0.16 * smear + 0.04 * coarse
+    s.rough[:] = 0.95
+    field = broken_edge(s, s.waves(80, 20, 2.2), 6.5, 0.34) + 0.02 * s.waves(1.5, 0.3)
+    level = float(numpy.quantile(field, 1 - plaster))
+    left, scratch = ramp(field, level, level + 0.03), ramp(broken_edge(s, field, 3.0, 0.10), level - 0.34, level - 0.31)
+    under = rgb("#a99e8c") * (1 + 0.06 * grit + 0.05 * coarse)[..., None]  # the grey undercoat shows around what is left
+    s.colour = mix(mix(s.colour, under, scratch), rgb(coat) * (1 + 0.012 * s.waves(40, 5) + 0.006 * grit)[..., None], left)
+    s.height = mix(mix(s.height, 0.62 + 0.02 * grit + 0.05 * coarse, scratch), 1.35 + 0.02 * s.waves(50, 12, 2), left)
+    s.rough = mix(s.rough, 0.86, left)
+    s.joints_shade(0.9, 0.9)
+    s.bake = 0.55
+
+
+def crumbs(s, light="#e6e2d8", dark="#c2bbad", rise=0.5, bake=0.6, stones=0.0, stone_colours=("#8d8375", "#a4998a", "#75706a", "#b59f80"), paper=0.0, dust=0.3):
+    """A fresh break. Steps and hollows of all sizes, and with `stones` the gravel that sat in it, or the holes it left."""
+    big, mid, small = s.waves(26, 4, 1.7), s.waves(6, 0.9, 1.3), s.waves(1.3, 0.25, 0.6)
+    number, count, edge = s.cells(5.2)
+    step = s.random.uniform(-1, 1, count).astype("f4")[number]
+    facet = ramp(edge, 0, 0.5) * step
+    ground = big * 0.55 + mid * 0.42 + 0.30 * facet
+    s.height = rise * (ground + 0.11 * small)
+    tone = ramp(ground + 0.25 * small, -1.9, 1.3)
+    s.colour = mix(rgb(dark)[None, None] * numpy.ones_like(s.colour), rgb(light), tone) * (1 + 0.05 * small + 0.03 * mid)[..., None]
+    if stones:
+        for size, share in ((1.4, 0.20), (2.6, 0.30), (4.2, 0.20)):
+            number, count, edge = s.cells(size, 0.9)
+            chance = s.random.random(count)
+            there, torn = chance < share * stones, (chance > 1 - 0.10 * stones)
+            pebble = ramp(edge + 0.06 * small, 0.10 * size, 0.24 * size)
+            palette = numpy.stack([rgb(c) for c in stone_colours])[s.random.integers(0, len(stone_colours), count)] * s.random.uniform(0.75, 1.2, (count, 1)).astype("f4")
+            mask = pebble * there[number]
+            s.colour = mix(s.colour, palette[number] * (1 + 0.07 * small + 0.05 * mid)[..., None], mask)
+            s.height = mix(s.height, s.height * 0.55 + 0.20 * size * numpy.sqrt(numpy.clip(edge / size * 1.6, 0, 1)) + 0.10, mask)
+            hole = pebble * torn[number]
+            s.height -= 0.16 * size * hole
+            s.colour *= (1 - 0.22 * hole)[..., None]
+    if paper:
+        left = ramp(s.waves(22, 1.6, 1.4) + 0.2 * s.waves(2, 0.4), 1.05, 1.15) * paper
+        s.colour = mix(s.colour, rgb("#c9bda6") * (1 + 0.03 * s.waves(1, 0.2, 0.3, (1, 5)))[..., None], left)
+        s.height = mix(s.height, rise * 1.5, left)
+    s.rough[:] = 0.95
+    s.joints_shade(1.0, 0.9)
+    s.colour = mix(s.colour, rgb(light) * 1.0, dust * ramp(s.waves(12, 2), 0.2, 2.2) * 0.5)
+    s.bake = bake
+
+
+def sooty(s, soot=(0.060, 0.054, 0.048), much=0.84, low=0.05):
+    """Light paint after a fire in the next room. The smoke stood under the ceiling: darkest there, almost clean at the floor."""
+    paint(s, clouds=0.012)
+    up = 1 - s.y / s.cm  # 0 at the floor, 1 where the picture ends
+    billow = 0.075 * s.waves(110, 22, 1.9, (1.6, 1)) + 0.018 * s.waves(16, 2, 1.4)
+    # It clears again towards the very top, so that the picture can repeat. No room in the towers is that high.
+    level = ramp(up + billow * ramp(up, 0.85, 0.6), 0.12, 0.80) * ramp(up + 0.25 * billow, 1.03, 0.90)
+    run = 0.016 * s.waves(30, 6, 1.4) + 0.006 * s.waves(6, 1.0, 1.0, (1, 5)) * level
+    dark = numpy.clip(low + (much - low) * level + run + 0.012 * s.waves(2.5, 0.35), 0, 0.97)
+    s.colour = s.colour * (1 - dark)[..., None] + rgb(soot) * dark[..., None]
+    s.colour *= mix(numpy.ones(3, "f4"), rgb((1.0, 0.94, 0.85)), ramp(dark, 0.05, 0.4) * ramp(dark, 0.9, 0.5))
+    s.rough = mix(s.rough, 0.97, dark)

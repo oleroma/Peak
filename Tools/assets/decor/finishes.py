@@ -125,7 +125,9 @@ def built(name, role):
 
 def draw(data, name):
     import finishes_draw
+    from PIL import ImageFile
 
+    ImageFile.MAXBLOCK = 1 << 24  # or Pillow gives up on pictures full of grain
     how = data["pictures"][name]
     photos = {word: (photo(data, key), cm) for word, (key, cm) in how.get("photos", {}).items()}
     sheet = finishes_draw.Sheet(how["size"], how["cm"], how.get("seed", 1), photos)
@@ -160,8 +162,9 @@ def entry_of(data, name):
         drawn = data["pictures"][how["pictures"]]
         files = {role: described(how["pictures"], role) for role in ROLES}
         used = [data["sources"][key] for key, _ in drawn.get("photos", {}).values()]
+        credit = ", ".join("{title} by {author} ({licence})".format(**source) for source in used)
         entry.update(tile_cm=drawn["cm"], max_texture=drawn["size"], title=how.get("title", words), author="Peak", source="https://github.com/oleroma/Peak",
-                     changes=f"drawn by us, with pieces of {', '.join(f'{s['title']} by {s['author']} ({s['licence']})' for s in used)}" if used else "none")
+                     changes=f"drawn by us, with pieces of {credit}" if used else "none")
     entry["materials"] = {"surface": {role: files[role]["path"] for role in ROLES}}
     entry["look"] = how["look"]
     entry["files"] = [files[role] for role in ROLES]
