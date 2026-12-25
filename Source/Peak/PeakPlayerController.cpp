@@ -112,7 +112,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 
 	FPeakFrameInput Input;
 	GyroTurnedDeg = 0.0;
-	bRecentred = bRatchetHeld = false;
+	bRecentred = bRatchetHeld = bSwappedHands = false;
 	const bool bMenuWasOpen = bMenuOpen; // the press that closes the menu must not also do something in the game
 	UpdateGyroSource();
 	Device.SonyPresent(HasSonyLayout());
@@ -267,6 +267,8 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 	Input.bCrouch |= IsInputKeyDown(EKeys::C) || IsInputKeyDown(EKeys::LeftControl);
 	Input.bJump |= WasInputKeyJustPressed(EKeys::SpaceBar);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::R);
+	Input.bSwapHands |= WasInputKeyJustPressed(EKeys::F);
+	Input.bRound |= IsInputKeyDown(EKeys::ThumbMouseButton) || IsInputKeyDown(EKeys::V);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::H);
 
 	const FKey Slots[] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five};
@@ -358,6 +360,8 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 	Input.bCrouchToggle |= (Pressed & PadCircle) != 0;
 	Input.bJump |= (Pressed & PadCross) != 0;
 	Input.bReload |= (Pressed & PadSquare) != 0;
+	Input.bSwapHands |= (Pressed & PadR3) != 0;
+	Input.bRound |= (Pad.Buttons & PadR1) != 0;
 	Input.bTreat |= (Pressed & PadUp) != 0;
 	Input.WeaponStep += (Pressed & PadTriangle) ? 1 : 0;
 }
@@ -380,6 +384,8 @@ void APeakPlayerController::ReadOtherPad(FPeakFrameInput& Input, double DeltaSec
 	Input.bCrouchToggle |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
 	Input.bJump |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
+	Input.bSwapHands |= WasInputKeyJustPressed(EKeys::Gamepad_RightThumbstick);
+	Input.bRound |= IsInputKeyDown(EKeys::Gamepad_RightShoulder);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up);
 	Input.WeaponStep += WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top) ? 1 : 0;
 }
@@ -438,7 +444,7 @@ void APeakPlayerController::PressGyroButtons(uint32 Edges)
 		{
 			GyroLeanDeg = 0.0;
 		}
-		Gyro.Recenter(); // the present grip becomes upright, instead of resuming an old lean
+		Gyro.Recenter(); // the present grip becomes the middle, instead of resuming an old lean
 		SaveConfig();
 	}
 	if (Edges & PadDown)
@@ -474,6 +480,7 @@ void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
 void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutch)
 {
 	// Fed even while the gyro is off, so that gravity and bias stay known.
+	Gyro.Settings.LevelDeg = GyroTuning::Level;
 	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch && (!bMenuOpen || IsTrying()));
 	GyroTurnedDeg += FMath::Abs(Turn.YawDeltaDeg);
 	bRatchetHeld |= bClutch && bGyroOn;
@@ -573,12 +580,13 @@ FString APeakPlayerController::NoteOn(MenuItem Item) const
 	case MenuItem::GyroLean:
 		return FString::Printf(TEXT("Roll the %s %.0f\u00b0 to the side to lean all the way (%.0f\u00b0)."), Hand, HandDegForFullLean(Gyro.Settings), Gyro.Settings.MaxLeanDeg);
 	case MenuItem::LeanFollows:
-		return bGyroLeanRate ? FString::Printf(TEXT("Rolling the %s adds to the lean, and it stays until you roll back or recentre."), Hand)
-			: FString::Printf(TEXT("Your lean is as far over as the %s is. Hold it level to stand straight."), Hand);
+		return bGyroLeanRate ? FString::Printf(TEXT("Rolling the %s adds to the lean, and it stays until you roll back or recentre. The ratchet works as for turning."), Hand)
+			: FString::Printf(TEXT("Your lean is how far the %s really is tilted against the ground. Level is always upright."), Hand);
 	case MenuItem::InvertPitch: return FString::Printf(TEXT("On: tilting the %s up looks down."), Hand);
 	case MenuItem::InvertLean: return FString::Printf(TEXT("On: rolling the %s right leans left."), Hand);
 	case MenuItem::Ratchet: return TEXT("Hold it, bring your hands back to a comfortable place, let go. The view and the lean stay where they are meanwhile.");
-	case MenuItem::Recentre: return FString::Printf(TEXT("How you hold the %s now becomes standing straight. Press here, or use the button in the game."), Hand);
+	case MenuItem::Recentre: return bGyroLeanRate ? FString::Printf(TEXT("How you hold the %s now becomes standing straight. Press here, or use the button in the game."), Hand)
+		: FString::Printf(TEXT("Where the %s points now becomes straight ahead. Upright needs no setting, it comes from the ground."), Hand);
 	default: return FString();
 	}
 }
@@ -637,7 +645,7 @@ Screens::MenuView APeakPlayerController::DescribeMenu() const
 		case MenuItem::GyroYaw: Line.Label = "Turn"; Line.Value = Times(GyroYawSensitivity); break;
 		case MenuItem::GyroPitch: Line.Label = "Up and down"; Line.Value = Times(GyroPitchSensitivity); break;
 		case MenuItem::GyroLean: Line.Label = "Lean"; Line.Value = Times(GyroLeanSensitivity); break;
-		case MenuItem::LeanFollows: Line.Label = "Lean follows"; Line.Value = bGyroLeanRate ? "Movement" : "Tilt"; break;
+		case MenuItem::LeanFollows: Line.Label = "Lean follows"; Line.Value = bGyroLeanRate ? "Ratchet" : "Ground"; break;
 		case MenuItem::InvertPitch: Line.Label = "Invert up and down"; Line.Value = OnOff(bInvertGyroPitch); break;
 		case MenuItem::InvertLean: Line.Label = "Invert lean"; Line.Value = OnOff(bInvertGyroLean); break;
 		case MenuItem::Ratchet: Line.Label = "Pause the gyro (ratchet)"; Line.Value = "Hold " + Key("ratchet"); break;
@@ -1168,6 +1176,10 @@ void APeakPlayerController::UpdateLesson(const APeakCharacter& Body, double Delt
 	View.Bleeding = Advice == WoundAdvice::Bleeding ? Body.Body().ExternalBleedingMlPerSec() : 0.0;
 	View.LegOpen = Advice == WoundAdvice::Leg;
 	View.Treating = Body.Body().Treating();
+	View.FarHand = Body.IsArmed() && Body.AimAlpha() > 0.5 && Body.Peeking().Side() * Body.GunHands().Side() < 0.0;
+	View.HandsSwapped = bSwappedHands;
+	View.AtCorner = Body.IsArmed() && CornerTuning::Start == 0 && Body.Peeking().Blind() > 0.5;
+	View.WentRound = Body.RoundCorner().Steers();
 	for (int32 Index = 0; Index < static_cast<int32>(WeaponId::Count); ++Index)
 	{
 		View.Guns += Body.HasWeapon(static_cast<WeaponId>(Index)) ? 1 : 0;
@@ -1193,6 +1205,11 @@ bool APeakPlayerController::UpdateReturn(const APeakCharacter& Body, const FPeak
 void APeakPlayerController::Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime)
 {
 	const double Scale = Lerp(1.0, AimSensitivityScale, Body.AimAlpha());
+	if (Body.RoundCorner().Steers())
+	{
+		Body.TurnHand(Degrees);
+		return;
+	}
 	FRotator View = GetControlRotation();
 	View.Yaw = FRotator::NormalizeAxis(View.Yaw + Degrees.X * Scale);
 	View.Pitch = Clamp(FRotator::NormalizeAxis(View.Pitch) + Degrees.Y * Scale, -PeakInput::MaxPitchDeg, PeakInput::MaxPitchDeg);
@@ -1274,6 +1291,7 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	Body.Intent.bSprint = !bDazed && (Input.bSprint || bSprintLatched);
 	Body.Intent.bCrouch = Input.bCrouch || bCrouchToggled;
 	Body.Intent.bAim = Input.bAim;
+	Body.Intent.bRound = Input.bRound;
 	Body.Intent.bTrigger = UpdateTrigger(Input);
 
 	int32 WeaponStep = Input.WeaponStep;
@@ -1299,6 +1317,11 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	if (Input.bReload)
 	{
 		Body.Reload();
+	}
+	if (Input.bSwapHands)
+	{
+		Body.SwapHands();
+		bSwappedHands = true;
 	}
 	if (Input.bTreat)
 	{

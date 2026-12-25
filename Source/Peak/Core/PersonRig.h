@@ -19,9 +19,18 @@ enum SideBone
 	Thumb1, Thumb2, Thumb3, Index1, Index2, Index3, Middle1, Middle2, Middle3, Ring1, Ring2, Ring3, Pinky1, Pinky2, Pinky3,
 	Thigh, Knee, Shin, Foot, PerSide
 };
-inline constexpr int Count = FirstSide + 2 * PerSide;
+/** Later additions, behind all others. Nothing hangs from them, and a mesh made without them keeps to the bone they branch from. */
+enum LateBone
+{
+	Belly = FirstSide + 2 * PerSide, // between the hips and the torso, where a waist bends
+	LeftClavicle, RightClavicle,     // the top of the shoulder, which comes up to a stock
+	LeftToes, RightToes,             // from the ball of the foot on, flat on the ground while the heel lifts
+	Count
+};
 constexpr int Of(SideBone bone, int side) { return FirstSide + side * PerSide + bone; }
-constexpr bool OfArm(int bone) { return bone >= FirstSide && (bone - FirstSide) % PerSide <= Pinky3; }
+constexpr bool OfArm(int bone) { return bone >= FirstSide && bone < Belly && (bone - FirstSide) % PerSide <= Pinky3; }
+/** The bone that moves the skin of a mesh without the late bones. */
+constexpr int Instead(int bone) { return bone == LeftToes ? Of(Foot, 0) : bone == RightToes ? Of(Foot, 1) : bone >= Belly ? static_cast<int>(Torso) : bone; }
 
 /** As the bones are called in the files. */
 inline const char* Name(int bone)
@@ -30,7 +39,8 @@ inline const char* Name(int bone)
 	side "UpperArm", side "UpperArmTwist", side "Elbow", side "Forearm", side "ForearmTwist", side "Hand", \
 	side "Thumb1", side "Thumb2", side "Thumb3", side "Index1", side "Index2", side "Index3", side "Middle1", side "Middle2", side "Middle3", \
 	side "Ring1", side "Ring2", side "Ring3", side "Pinky1", side "Pinky2", side "Pinky3", side "Thigh", side "Knee", side "Shin", side "Foot"
-	static const char* const Names[] = {"Root", "Hips", "Torso", "Neck", "Head", PEAK_SIDE_BONES("Left"), PEAK_SIDE_BONES("Right")};
+	static const char* const Names[] = {"Root", "Hips", "Torso", "Neck", "Head", PEAK_SIDE_BONES("Left"), PEAK_SIDE_BONES("Right"),
+		"Belly", "LeftClavicle", "RightClavicle", "LeftToes", "RightToes"};
 #undef PEAK_SIDE_BONES
 	static_assert(sizeof(Names) / sizeof(Names[0]) == Count);
 	return Names[bone];
@@ -347,6 +357,24 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		bone(Shin) = {shin.At, shin.Length};
 		bone(Knee).At = Orthonormal(thigh.At.Origin, thigh.At.X + shin.At.X, thigh.At.Z + shin.At.Z);
 		bone(Foot).At = piece(BodyPiece::LeftFoot).At;
+
+		const ShapeFrame toes = Carried(bone(Foot).At, rest(Foot), bind[static_cast<size_t>(LeftToes + side)]);
+		out[static_cast<size_t>(LeftToes + side)].At = Turned(toes, toes.Y, -places.ToeBend[side] * DegToRad);
+		// The shoulder blade turns after the shoulder, wherever HoldGun has moved it.
+		const ShapeFrame& bladeRest = bind[static_cast<size_t>(LeftClavicle + side)];
+		const ShapeFrame blade = Carried(torso, bind[Torso], bladeRest);
+		const Vec3 before = Normalized(blade.Turn(rest(UpperArm).Point({0, 0, BodyShapes::UpperArmLength}) - bladeRest.Origin)), after = Normalized(shoulder - blade.Origin);
+		const Vec3 across = Cross(before, after);
+		const double sine = Length(across);
+		constexpr double MostDeg = 35.0;
+		out[static_cast<size_t>(LeftClavicle + side)].At = sine > 1e-6
+			? Turned(blade, across * (1.0 / sine), std::min(std::atan2(sine, Dot(before, after)), MostDeg * DegToRad)) : blade;
+	}
+	{
+		// The waist joins a point of the hips to a point of the torso, whatever has moved between them.
+		constexpr double Below = 97.0, Above = 113.0;
+		const Vec3 low = Carried(out[Hips].At, bind[Hips], {{0, 0, Below}}).Origin, top = torso.Point({0, 0, Above});
+		out[Belly].At = Orthonormal((low + top) * .5, out[Hips].At.X + torso.X, top - low);
 	}
 	return out;
 }
