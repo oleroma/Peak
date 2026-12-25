@@ -4502,6 +4502,78 @@
   }
  },
  {
+  "id": "Interior/LampWallOff",
+  "kind": "static_mesh",
+  "title": "Wall lamp with half a shade, its bulb gone",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampWallOff/LampWallOff.glb",
+    "sha256": "5a1837faceb3ff17823983582cd58595e6972280a6812b8d6f1e02e038b263b0",
+    "bytes": 40936
+   },
+   {
+    "path": "Interior/LampWallOff/LampWallOff_normal.jpg",
+    "sha256": "5c284b559b00a4ad0f606bd7733942eeaecab29966c46907f5edd11ff53b2b57",
+    "bytes": 34672
+   },
+   {
+    "path": "Interior/LampWallOff/LampWallOff_color.jpg",
+    "sha256": "886dd92d1b3895226a77467aed0e9a6bb4137f33c77b7d644ff2f4e75a739f96",
+    "bytes": 50650
+   },
+   {
+    "path": "Interior/LampWallOff/LampWallOff_orm.jpg",
+    "sha256": "e37a8d844a45c3e58386277198eb1193f0852620612e8513ff0af5c2ed4f4170",
+    "bytes": 33268
+   }
+  ],
+  "main": "Interior/LampWallOff/LampWallOff.glb",
+  "materials": {
+   "LampWallOff": {
+    "normal": "Interior/LampWallOff/LampWallOff_normal.jpg",
+    "color": "Interior/LampWallOff/LampWallOff_color.jpg",
+    "orm": "Interior/LampWallOff/LampWallOff_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1072,
+  "box_cm": [
+   [
+    -13.2,
+    0.0,
+    -13.0
+   ],
+   [
+    13.1,
+    14.9,
+    11.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
   "id": "Interior/LoungeChair",
   "kind": "static_mesh",
   "title": "Lounge chair with wooden arms",
@@ -5363,9 +5435,9 @@
     "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
     "emissive": "Interior/PendantDrum/PendantDrum_emissive.jpg",
     "glow": [
-     5.2,
-     3.2,
-     1.55
+     2.3,
+     1.42,
+     0.68
     ]
    }
   },

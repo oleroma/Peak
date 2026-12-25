@@ -22,6 +22,7 @@ LICENCES = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
     "MIT": "https://opensource.org/license/mit",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC-BY-2.0": "https://creativecommons.org/licenses/by/2.0/",
 }
 OWN = "none granted"  # made for this game, and nobody else may use it
 REQUIRED = ("id", "kind", "title", "author", "licence", "source", "files")

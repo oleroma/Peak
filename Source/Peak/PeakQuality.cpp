@@ -146,6 +146,7 @@ void APeakQuality::Apply()
 	for (TActorIterator<APeakCity> It(GetWorld()); It; ++It)
 	{
 		It->SetRealLamps(On.RealLamps, On.WindowLight);
+		It->SetNanite(On.Nanite);
 	}
 	ShareShadows();
 	UE_LOG(LogTemp, Display, TEXT("Peak: graphics %s. Lumen %s, rays %s, MegaLights %s, Nanite %s, virtual shadows %s, real lamps %s, window light %s"), ANSI_TO_TCHAR(PeakCore::QualityName(Level)),

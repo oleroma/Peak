@@ -19,6 +19,8 @@
 #include "PeakQuality.h"
 #include "PeakStory.h"
 #include "PeakTuner.h"
+#include "ShaderCompiler.h"
+#include "ShaderPipelineCache.h"
 
 #include <algorithm>
 #include <initializer_list>
@@ -27,6 +29,21 @@ using namespace PeakCore;
 
 namespace PeakInput
 {
+constexpr double LongestWaitToPlay = 90.0;
+
+/** What the engine still has to translate for the graphics card. Whoever plays before that sees the picture stop for a moment at every new material. */
+static int32 ShadersLeft()
+{
+	int32 Left = static_cast<int32>(FShaderPipelineCache::NumPrecompilesRemaining());
+#if WITH_EDITOR
+	if (GShaderCompilingManager && GShaderCompilingManager->IsCompiling())
+	{
+		Left += FMath::Max(1, GShaderCompilingManager->GetNumRemainingJobs());
+	}
+#endif
+	return Left;
+}
+
 constexpr double FireThreshold = 0.5;
 constexpr double AimThreshold = 0.3;
 constexpr double MaxPitchDeg = 88.0;
@@ -673,7 +690,13 @@ Screens::MenuView APeakPlayerController::DescribeMenu() const
 		}
 		switch (Item)
 		{
-		case MenuItem::Play: Line.Label = View.Title ? "Play" : "Continue"; break;
+		case MenuItem::Play:
+			Line.Label = View.Title ? "Play" : "Continue";
+			if (View.Title && bWantsToPlay)
+			{
+				Line.Value = Screens::Say("Preparing the picture, %d left", PeakInput::ShadersLeft());
+			}
+			break;
 		case MenuItem::Aim: Line.Label = "Sensitivity and gyro"; break;
 		case MenuItem::Picture: Line.Label = "Picture and sound"; break;
 		case MenuItem::Controls: Line.Label = "Controls"; break;
@@ -1052,7 +1075,19 @@ void APeakPlayerController::PressMenuItem()
 	switch (Item)
 	{
 	case MenuItem::Play:
-		bTitle ? StartPlaying() : SetMenuOpen(false);
+		if (!bTitle)
+		{
+			SetMenuOpen(false);
+		}
+		else if (bWantsToPlay || PeakInput::ShadersLeft() == 0)
+		{
+			StartPlaying(); // whoever presses it twice does not want to wait
+		}
+		else
+		{
+			bWantsToPlay = true;
+			WaitedToPlay = 0.0;
+		}
 		break;
 	case MenuItem::Aim: OpenPage(MenuPage::Aim); break;
 	case MenuItem::Picture: OpenPage(MenuPage::Picture); break;
@@ -1174,10 +1209,19 @@ void APeakPlayerController::UpdateTitle(double DeltaSeconds)
 	const FVector Drift(130.0 * FMath::Sin(TitleClock * 0.11), 0.0, 60.0 * FMath::Sin(TitleClock * 0.17));
 	const FRotator Turn = PeakInput::TitleTowards + FRotator(0.25 * FMath::Sin(TitleClock * 0.23), 0.8 * FMath::Sin(TitleClock * 0.07), TrialLeanDeg * 0.5);
 	TitleCamera->SetActorLocationAndRotation(PeakInput::TitleFrom + Drift + Right * (Lean * 420.0), Turn);
+	if (bWantsToPlay)
+	{
+		WaitedToPlay += DeltaSeconds;
+		if (PeakInput::ShadersLeft() == 0 || WaitedToPlay > PeakInput::LongestWaitToPlay)
+		{
+			StartPlaying();
+		}
+	}
 }
 
 void APeakPlayerController::StartPlaying()
 {
+	bWantsToPlay = false;
 	SetMenuOpen(false);
 	if (APeakStory* Story = FindStory())
 	{

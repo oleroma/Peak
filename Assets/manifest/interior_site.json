@@ -1,0 +1,3964 @@
+[
+ {
+  "id": "Interior/BattensPile",
+  "kind": "static_mesh",
+  "title": "Battens pile",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BattensPile/BattensPile.glb",
+    "sha256": "8a2e02d48ea10a992a65145c65ed0e957d8144c5d565ef3f72d9eae8900ab0b6",
+    "bytes": 35416
+   },
+   {
+    "path": "Interior/BattensPile/BattensPile_color.jpg",
+    "sha256": "4ded4b31816b6bc686cd99e150072068aec1cd962cc844e34ac8d91fc57609a9",
+    "bytes": 91184
+   },
+   {
+    "path": "Interior/BattensPile/BattensPile_orm.jpg",
+    "sha256": "50e1900cd49f06277c494410ef37a2cc5864b737e7410ef217fd0e322c563a99",
+    "bytes": 89758
+   },
+   {
+    "path": "Interior/BattensPile/BattensPile_normal.jpg",
+    "sha256": "516d164f80df5c1b41636a78c1941e10d8e997ce670a1ad7cbde00d8d8041f50",
+    "bytes": 112804
+   }
+  ],
+  "main": "Interior/BattensPile/BattensPile.glb",
+  "materials": {
+   "BattensPile": {
+    "color": "Interior/BattensPile/BattensPile_color.jpg",
+    "orm": "Interior/BattensPile/BattensPile_orm.jpg",
+    "normal": "Interior/BattensPile/BattensPile_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 836,
+  "box_cm": [
+   [
+    -127.0,
+    -20.8,
+    0.0
+   ],
+   [
+    128.3,
+    43.8,
+    16.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BinBag",
+  "kind": "static_mesh",
+  "title": "Trashbag",
+  "author": "Benny Weimer (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/trashbag",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/BinBag/BinBag.glb",
+    "sha256": "dbb2d58d16a1f9b6b5fcb9bf48d38f598ac75527e196cd7b1021ff1c746d2415",
+    "bytes": 117032
+   },
+   {
+    "path": "Interior/BinBag/color.jpg",
+    "sha256": "f4167f9130bb7cbf73d5917b9be498d16a9c88198910b3e1b7093c9d8c179c6a",
+    "bytes": 29589
+   },
+   {
+    "path": "Interior/BinBag/normal.jpg",
+    "sha256": "ebaef60fb9edd911d834a8203742c632ed751e6639fef77a77a46a2a5ca5cf84",
+    "bytes": 100712
+   },
+   {
+    "path": "Interior/BinBag/orm.jpg",
+    "sha256": "3f0a56382629ef2d5d057fbad4728eb34af7dc0ee3abf8045841f586cc72dd78",
+    "bytes": 57945
+   }
+  ],
+  "main": "Interior/BinBag/BinBag.glb",
+  "materials": {
+   "trashbag": {
+    "color": "Interior/BinBag/color.jpg",
+    "normal": "Interior/BinBag/normal.jpg",
+    "orm": "Interior/BinBag/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -26.4,
+    -23.1,
+    0.0
+   ],
+   [
+    26.4,
+    23.1,
+    57.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BroomPlastic",
+  "kind": "static_mesh",
+  "title": "Plastic Broom",
+  "author": "L (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/plastic_broom",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/BroomPlastic/BroomPlastic.glb",
+    "sha256": "22682f7c778c96122261f3accbd83737bb75ebaadb1f5ddeefd0bb4f1f4d1d12",
+    "bytes": 300292
+   },
+   {
+    "path": "Interior/BroomPlastic/plastic_broom_bristles_color.jpg",
+    "sha256": "c099254f8697ef59fb90923177f82f06824e0c61e51d191f2ff33aab1905977b",
+    "bytes": 24099
+   },
+   {
+    "path": "Interior/BroomPlastic/plastic_broom_bristles_normal.jpg",
+    "sha256": "e223d3db887f48dc46f5cdfd6e52c3c1b2120d62fb3d4a98cc309dac0bade2ea",
+    "bytes": 7956
+   },
+   {
+    "path": "Interior/BroomPlastic/plastic_broom_bristles_orm.jpg",
+    "sha256": "66d158e4f079d1385b7fc83ef37a90e4c28cd7885568bdb499fd8f390f0c4263",
+    "bytes": 34523
+   },
+   {
+    "path": "Interior/BroomPlastic/plastic_broom_color.jpg",
+    "sha256": "c099254f8697ef59fb90923177f82f06824e0c61e51d191f2ff33aab1905977b",
+    "bytes": 24099
+   },
+   {
+    "path": "Interior/BroomPlastic/plastic_broom_normal.jpg",
+    "sha256": "e223d3db887f48dc46f5cdfd6e52c3c1b2120d62fb3d4a98cc309dac0bade2ea",
+    "bytes": 7956
+   },
+   {
+    "path": "Interior/BroomPlastic/plastic_broom_orm.jpg",
+    "sha256": "66d158e4f079d1385b7fc83ef37a90e4c28cd7885568bdb499fd8f390f0c4263",
+    "bytes": 34523
+   }
+  ],
+  "main": "Interior/BroomPlastic/BroomPlastic.glb",
+  "materials": {
+   "plastic_broom_bristles": {
+    "color": "Interior/BroomPlastic/plastic_broom_bristles_color.jpg",
+    "normal": "Interior/BroomPlastic/plastic_broom_bristles_normal.jpg",
+    "orm": "Interior/BroomPlastic/plastic_broom_bristles_orm.jpg",
+    "tinted": true
+   },
+   "plastic_broom": {
+    "color": "Interior/BroomPlastic/plastic_broom_color.jpg",
+    "normal": "Interior/BroomPlastic/plastic_broom_normal.jpg",
+    "orm": "Interior/BroomPlastic/plastic_broom_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4999,
+  "box_cm": [
+   [
+    -20.7,
+    -28.3,
+    -0.2
+   ],
+   [
+    20.4,
+    28.3,
+    119.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BucketFiller",
+  "kind": "static_mesh",
+  "title": "Bucket filler",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BucketFiller/BucketFiller.glb",
+    "sha256": "ca8790d84dd4125732d7ad85d3493a031b5e3ff0a401261e79ed4da1fa3017cf",
+    "bytes": 66320
+   },
+   {
+    "path": "Interior/BucketFiller/BucketFiller_color.jpg",
+    "sha256": "5c6a1fda5510631c0e8a6f208ffc55c83aa52f3e27c6f04d414841221c32c8d4",
+    "bytes": 41845
+   },
+   {
+    "path": "Interior/BucketFiller/BucketFiller_orm.jpg",
+    "sha256": "b93245bdc8655210f08dc8533ee66c5f8d88ffcecb15d60d6f2cfeaffe7bb304",
+    "bytes": 64064
+   },
+   {
+    "path": "Interior/BucketFiller/BucketFiller_normal.jpg",
+    "sha256": "40b7547e502b7e301e749c3069c8fe56c2063c2535c1e7a05aef4a29ce3260c0",
+    "bytes": 35566
+   }
+  ],
+  "main": "Interior/BucketFiller/BucketFiller.glb",
+  "materials": {
+   "BucketFiller": {
+    "color": "Interior/BucketFiller/BucketFiller_color.jpg",
+    "orm": "Interior/BucketFiller/BucketFiller_orm.jpg",
+    "normal": "Interior/BucketFiller/BucketFiller_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1526,
+  "box_cm": [
+   [
+    -17.8,
+    -16.8,
+    0.0
+   ],
+   [
+    17.8,
+    17.8,
+    35.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BucketsShut",
+  "kind": "static_mesh",
+  "title": "Buckets shut",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BucketsShut/BucketsShut.glb",
+    "sha256": "85fc310c545acf0e205fd2a77ffbe2d1f0e38b108706994f965a2fa0794d3cdd",
+    "bytes": 100600
+   },
+   {
+    "path": "Interior/BucketsShut/BucketsShut_color.jpg",
+    "sha256": "2e73020e45afdd6e1d2b54027dc071a7850d040df65b670425eef43a5495d85b",
+    "bytes": 47060
+   },
+   {
+    "path": "Interior/BucketsShut/BucketsShut_orm.jpg",
+    "sha256": "6fdac3d96b575e80c05f8e4eb34392afc025fdc25d46688085ac7385a8ca12c7",
+    "bytes": 68087
+   },
+   {
+    "path": "Interior/BucketsShut/BucketsShut_normal.jpg",
+    "sha256": "f4942dcfd5808923b99a638de80b4bdba1616dbbd78d7a2e2aa26681ac4fa0fc",
+    "bytes": 8383
+   }
+  ],
+  "main": "Interior/BucketsShut/BucketsShut.glb",
+  "materials": {
+   "BucketsShut": {
+    "color": "Interior/BucketsShut/BucketsShut_color.jpg",
+    "orm": "Interior/BucketsShut/BucketsShut_orm.jpg",
+    "normal": "Interior/BucketsShut/BucketsShut_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2184,
+  "box_cm": [
+   [
+    -33.8,
+    -19.8,
+    0.0
+   ],
+   [
+    34.3,
+    18.8,
+    60.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Drywall",
+     [
+      -32.0,
+      -18.0,
+      0.0
+     ],
+     [
+      34.0,
+      18.0,
+      60.0
+     ]
+    ]
+   ],
+   "sight": 2300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CableOrange",
+  "kind": "static_mesh",
+  "title": "Cable orange",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CableOrange/CableOrange.glb",
+    "sha256": "67adf99c1494e55202020ea2037ffff0a593aa42f0ad2a665f2db69e5cf9dbcd",
+    "bytes": 44556
+   },
+   {
+    "path": "Interior/CableOrange/CableOrange_color.jpg",
+    "sha256": "2f1db7c4517c9b22bdacd311fa677788a310c66bc652b66580351c12e05b7ab8",
+    "bytes": 10162
+   },
+   {
+    "path": "Interior/CableOrange/CableOrange_orm.jpg",
+    "sha256": "e58bc9232bdfffade4671ad6becf0535a475e0ddae7d35fe9a556ba005c6330a",
+    "bytes": 11398
+   },
+   {
+    "path": "Interior/CableOrange/CableOrange_normal.jpg",
+    "sha256": "69550144511e81b8e480f9239578a1b39530bbb7011ca7c763dba65ba791b382",
+    "bytes": 2265
+   }
+  ],
+  "main": "Interior/CableOrange/CableOrange.glb",
+  "materials": {
+   "CableOrange": {
+    "color": "Interior/CableOrange/CableOrange_color.jpg",
+    "orm": "Interior/CableOrange/CableOrange_orm.jpg",
+    "normal": "Interior/CableOrange/CableOrange_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 1032,
+  "box_cm": [
+   [
+    -118.1,
+    -15.5,
+    0.0
+   ],
+   [
+    101.3,
+    123.3,
+    2.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CableReel",
+  "kind": "static_mesh",
+  "title": "Cable reel",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CableReel/CableReel.glb",
+    "sha256": "157abc670f814dd9fdc0817747a4ad5cfe65b8e8bac10a8be77cd664de04ec7f",
+    "bytes": 193688
+   },
+   {
+    "path": "Interior/CableReel/CableReel_color.jpg",
+    "sha256": "eb462eaafec5e0d262b8c63266b90691ea2bb8c4978ca6e96243402712908193",
+    "bytes": 63350
+   },
+   {
+    "path": "Interior/CableReel/CableReel_orm.jpg",
+    "sha256": "a1d222729344df1c1382dd823ad300cd5c18798670f995fa32fae42f61959fad",
+    "bytes": 74187
+   },
+   {
+    "path": "Interior/CableReel/CableReel_normal.jpg",
+    "sha256": "5cf98c2afd1a09445ed14ae1179f5943fdba754ab37735ff30fa8126caccd8da",
+    "bytes": 32627
+   }
+  ],
+  "main": "Interior/CableReel/CableReel.glb",
+  "materials": {
+   "CableReel": {
+    "color": "Interior/CableReel/CableReel_color.jpg",
+    "orm": "Interior/CableReel/CableReel_orm.jpg",
+    "normal": "Interior/CableReel/CableReel_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 5258,
+  "box_cm": [
+   [
+    -40.5,
+    -14.9,
+    0.0
+   ],
+   [
+    13.9,
+    60.2,
+    41.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CartonBox",
+  "kind": "static_mesh",
+  "title": "Cardboard Box 01",
+  "author": "Rahul Chaudhary (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/cardboard_box_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CartonBox/CartonBox.glb",
+    "sha256": "a0d7ff42b785df7e1e0451c3c5c394a577e4f90ed385dbebf57fdb120c897a19",
+    "bytes": 105068
+   },
+   {
+    "path": "Interior/CartonBox/color.jpg",
+    "sha256": "e084e86c9486029790c7f845c617a8d43d9dc317470df630eead93061058b8e1",
+    "bytes": 46612
+   },
+   {
+    "path": "Interior/CartonBox/normal.jpg",
+    "sha256": "48900b38a48ddca960285bba01f59e3ac89647801517794714ab295b34cf5002",
+    "bytes": 107772
+   },
+   {
+    "path": "Interior/CartonBox/orm.jpg",
+    "sha256": "6ed0f37f4c5fe4e84a8874a1cf51507464a300a46a6cf65605cb7e471601bb11",
+    "bytes": 27707
+   }
+  ],
+  "main": "Interior/CartonBox/CartonBox.glb",
+  "materials": {
+   "cardboard_box_01": {
+    "color": "Interior/CartonBox/color.jpg",
+    "normal": "Interior/CartonBox/normal.jpg",
+    "orm": "Interior/CartonBox/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -19.4,
+    -25.8,
+    0.0
+   ],
+   [
+    19.4,
+    25.8,
+    34.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CementBag",
+  "kind": "static_mesh",
+  "title": "Cement Bag",
+  "author": "PierreB3D (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/cement_bag",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CementBag/CementBag.glb",
+    "sha256": "af38d6152af7335fc41892b4ebd81276b9e976e36a7d1c1f9703bd669388d799",
+    "bytes": 23472
+   },
+   {
+    "path": "Interior/CementBag/color.jpg",
+    "sha256": "e10f61a90961097ae5ce69cfbb9b63719dc786c46d254e8e3287a5527474d4fc",
+    "bytes": 51120
+   },
+   {
+    "path": "Interior/CementBag/normal.jpg",
+    "sha256": "679e4807b7481007c8df96b70e1c1cf75f28648244a9a0671e285fb1fe75fd33",
+    "bytes": 43213
+   },
+   {
+    "path": "Interior/CementBag/orm.jpg",
+    "sha256": "bf93783b98161297d504e71569a45371d581b56d273f874bd69e58bddeb27cef",
+    "bytes": 11946
+   }
+  ],
+  "main": "Interior/CementBag/CementBag.glb",
+  "materials": {
+   "cement_bag": {
+    "color": "Interior/CementBag/color.jpg",
+    "normal": "Interior/CementBag/normal.jpg",
+    "orm": "Interior/CementBag/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 844,
+  "box_cm": [
+   [
+    -23.1,
+    -35.0,
+    0.0
+   ],
+   [
+    23.1,
+    35.0,
+    18.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairFolding",
+  "kind": "static_mesh",
+  "title": "Chair folding",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ChairFolding/ChairFolding.glb",
+    "sha256": "431786a236aa3f5fafb3fadece6638b545b76f876175a7ee7915db40dcb1de73",
+    "bytes": 45972
+   },
+   {
+    "path": "Interior/ChairFolding/ChairFolding_color.jpg",
+    "sha256": "ff96f54494a4f10498f8c2141e54df2bfc7e591ffc7cd32660728565c57425e7",
+    "bytes": 19299
+   },
+   {
+    "path": "Interior/ChairFolding/ChairFolding_orm.jpg",
+    "sha256": "37203ad6040253d6262eabe8a75a7de8f665a42deb9b3c7508e42105f2440777",
+    "bytes": 36366
+   },
+   {
+    "path": "Interior/ChairFolding/ChairFolding_normal.jpg",
+    "sha256": "29a765aaaef94aab29f5565a54a7ad498ead2bd600a538629ade63eac91ef544",
+    "bytes": 21355
+   }
+  ],
+  "main": "Interior/ChairFolding/ChairFolding.glb",
+  "materials": {
+   "ChairFolding": {
+    "color": "Interior/ChairFolding/ChairFolding_color.jpg",
+    "orm": "Interior/ChairFolding/ChairFolding_orm.jpg",
+    "normal": "Interior/ChairFolding/ChairFolding_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1308,
+  "box_cm": [
+   [
+    -23.1,
+    -23.5,
+    0.0
+   ],
+   [
+    23.1,
+    20.5,
+    83.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -20.0,
+      -20.0,
+      40.0
+     ],
+     [
+      20.0,
+      20.0,
+      46.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -20.0,
+      -12.0,
+      58.0
+     ],
+     [
+      20.0,
+      -2.0,
+      82.0
+     ]
+    ]
+   ],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ClipboardList",
+  "kind": "static_mesh",
+  "title": "Clipboard",
+  "author": "ProgrammerOnCoffee (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/clipboard",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ClipboardList/ClipboardList.glb",
+    "sha256": "df99f1d36d89d9bd7167ac72260da446e8ff849bcb1848d917ce0dca8610b263",
+    "bytes": 119532
+   },
+   {
+    "path": "Interior/ClipboardList/color.jpg",
+    "sha256": "f2286cbdb16fefae04bca760b57039eee931278adf88b044c13cc6e67b0af2cb",
+    "bytes": 44365
+   },
+   {
+    "path": "Interior/ClipboardList/normal.jpg",
+    "sha256": "0d5582ad5565165b70fc30c81a39c8be71671db8fdad8a3ce59c774100f3d446",
+    "bytes": 31668
+   },
+   {
+    "path": "Interior/ClipboardList/orm.jpg",
+    "sha256": "0d091b85ffaa41633ab0b6b9931959c2112ff6d875163b04df930796cad48a27",
+    "bytes": 41831
+   }
+  ],
+  "main": "Interior/ClipboardList/ClipboardList.glb",
+  "materials": {
+   "clipboard": {
+    "color": "Interior/ClipboardList/color.jpg",
+    "normal": "Interior/ClipboardList/normal.jpg",
+    "orm": "Interior/ClipboardList/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -11.4,
+    -16.8,
+    -0.0
+   ],
+   [
+    11.4,
+    16.8,
+    4.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ClipboardNames",
+  "kind": "static_mesh",
+  "title": "Clipboard names",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ClipboardNames/ClipboardNames.glb",
+    "sha256": "447d554e7b6c5f63c2e9b7e16f486fd2fa90557258b8fb0a1eb904ca4dc65036",
+    "bytes": 14280
+   },
+   {
+    "path": "Interior/ClipboardNames/ClipboardNames_color.jpg",
+    "sha256": "abf046b212da8f0480ec299af44066dd84e23e588c5d37de842b5f70e37432d3",
+    "bytes": 24654
+   },
+   {
+    "path": "Interior/ClipboardNames/ClipboardNames_orm.jpg",
+    "sha256": "b9b3b2ba105e7ce6ad7f8170ad4f9c062760ec59dd7c4d553f23cdc6a43a42db",
+    "bytes": 23433
+   },
+   {
+    "path": "Interior/ClipboardNames/ClipboardNames_normal.jpg",
+    "sha256": "b66c574df4b4af4f5bbd91aae8d2a293a8390f649df044c6388483a4bcf0f397",
+    "bytes": 27227
+   }
+  ],
+  "main": "Interior/ClipboardNames/ClipboardNames.glb",
+  "materials": {
+   "ClipboardNames": {
+    "color": "Interior/ClipboardNames/ClipboardNames_color.jpg",
+    "orm": "Interior/ClipboardNames/ClipboardNames_orm.jpg",
+    "normal": "Interior/ClipboardNames/ClipboardNames_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 346,
+  "box_cm": [
+   [
+    -11.6,
+    -16.5,
+    0.0
+   ],
+   [
+    11.6,
+    17.4,
+    2.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrateArmy",
+  "kind": "static_mesh",
+  "title": "Wooden Military Crate",
+  "author": "Prabhjinder Singh (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_military_crate",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CrateArmy/CrateArmy.glb",
+    "sha256": "36e3b26cca791dce80beb8e10d2792c34802e0d465cbb5754cafe3841541b47b",
+    "bytes": 317120
+   },
+   {
+    "path": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_diff_1k.jpg",
+    "sha256": "aa6ace45bef9947586c07283cd11a2d737fe0783a18df69a76f77f59d4fb776d",
+    "bytes": 824093
+   },
+   {
+    "path": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_nor_gl_1k.jpg",
+    "sha256": "89cc5ad94dd7ce425f2b9b04f37f2266778923369c77d8945101456f47579cf3",
+    "bytes": 745490
+   },
+   {
+    "path": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_arm_1k.jpg",
+    "sha256": "fe27fa628a9134f81958413c1a11deea8074fe40424c1a8a48ec459f2dde7955",
+    "bytes": 782386
+   }
+  ],
+  "main": "Interior/CrateArmy/CrateArmy.glb",
+  "materials": {
+   "wooden_military_crate": {
+    "color": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_arm_1k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 8000,
+  "box_cm": [
+   [
+    -62.1,
+    -26.0,
+    0.0
+   ],
+   [
+    62.1,
+    26.0,
+    46.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrateGreen",
+  "kind": "static_mesh",
+  "title": "Old Military Crate, shut",
+  "author": "Jack Mavar (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/old_military_crate",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CrateGreen/CrateGreen.glb",
+    "sha256": "ce995776147d0aeff5c1b4bb2359f78d330574ce76ccfa100f436e3950705b6a",
+    "bytes": 172500
+   },
+   {
+    "path": "Interior/CrateGreen/color.jpg",
+    "sha256": "bb00ae64abea304669bb25d33de361991bce0f34f909c58e9ed85656036029e8",
+    "bytes": 54192
+   },
+   {
+    "path": "Interior/CrateGreen/normal.jpg",
+    "sha256": "5b5bcc04370fb5b56403b5a2fff1e1369d4b14a812eb082a8970a90f7460db45",
+    "bytes": 69250
+   },
+   {
+    "path": "Interior/CrateGreen/orm.jpg",
+    "sha256": "14738465985d0bcdfa2189a395a05d583ea988ea493279a8e9b85c9c16f68c5b",
+    "bytes": 46316
+   }
+  ],
+  "main": "Interior/CrateGreen/CrateGreen.glb",
+  "materials": {
+   "military_crate_m_01": {
+    "color": "Interior/CrateGreen/color.jpg",
+    "normal": "Interior/CrateGreen/normal.jpg",
+    "orm": "Interior/CrateGreen/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4499,
+  "box_cm": [
+   [
+    -40.8,
+    -26.9,
+    0.0
+   ],
+   [
+    40.8,
+    26.9,
+    30.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.8,
+      -26.9,
+      0.0
+     ],
+     [
+      40.8,
+      26.9,
+      30.1
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrateGreenOpen",
+  "kind": "static_mesh",
+  "title": "Old Military Crate, open",
+  "author": "Jack Mavar (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/old_military_crate",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CrateGreenOpen/CrateGreenOpen.glb",
+    "sha256": "010470ecc8a6c6410b6f4f0e84163a70b8b2cb7da4804b23d68006c65c59e865",
+    "bytes": 170392
+   },
+   {
+    "path": "Interior/CrateGreenOpen/color.jpg",
+    "sha256": "bb00ae64abea304669bb25d33de361991bce0f34f909c58e9ed85656036029e8",
+    "bytes": 54192
+   },
+   {
+    "path": "Interior/CrateGreenOpen/normal.jpg",
+    "sha256": "5b5bcc04370fb5b56403b5a2fff1e1369d4b14a812eb082a8970a90f7460db45",
+    "bytes": 69250
+   },
+   {
+    "path": "Interior/CrateGreenOpen/orm.jpg",
+    "sha256": "14738465985d0bcdfa2189a395a05d583ea988ea493279a8e9b85c9c16f68c5b",
+    "bytes": 46316
+   }
+  ],
+  "main": "Interior/CrateGreenOpen/CrateGreenOpen.glb",
+  "materials": {
+   "military_crate_m_01": {
+    "color": "Interior/CrateGreenOpen/color.jpg",
+    "normal": "Interior/CrateGreenOpen/normal.jpg",
+    "orm": "Interior/CrateGreenOpen/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4499,
+  "box_cm": [
+   [
+    -40.8,
+    -48.8,
+    0.0
+   ],
+   [
+    40.8,
+    48.8,
+    25.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.8,
+      -48.8,
+      0.0
+     ],
+     [
+      40.8,
+      48.8,
+      25.8
+     ]
+    ]
+   ],
+   "sight": 3400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CratePlastic",
+  "kind": "static_mesh",
+  "title": "Plastic Crate 02",
+  "author": "Fabi_G (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/plastic_crate_02",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CratePlastic/CratePlastic.glb",
+    "sha256": "86661b94eca3736c96e2fa32d54b370a01530878f341599168f8e6631741d229",
+    "bytes": 205104
+   },
+   {
+    "path": "Interior/CratePlastic/color.jpg",
+    "sha256": "98e892bc8f84cdec17434cc6e558e66afc113a1ba2024892040e43d76e00cd2b",
+    "bytes": 52045
+   },
+   {
+    "path": "Interior/CratePlastic/normal.jpg",
+    "sha256": "cd07c42fd4aab5e031ec6d6e08b8be9061dca378091f389f10e055354af79281",
+    "bytes": 103983
+   },
+   {
+    "path": "Interior/CratePlastic/orm.jpg",
+    "sha256": "bfdf0c5f152fb32be0d68e64d64fcfb7856c6b8417109ea44c71ed61044c924b",
+    "bytes": 50136
+   }
+  ],
+  "main": "Interior/CratePlastic/CratePlastic.glb",
+  "materials": {
+   "plastic_crate_02": {
+    "color": "Interior/CratePlastic/color.jpg",
+    "normal": "Interior/CratePlastic/normal.jpg",
+    "orm": "Interior/CratePlastic/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 5000,
+  "box_cm": [
+   [
+    -25.3,
+    -20.3,
+    0.0
+   ],
+   [
+    25.3,
+    20.3,
+    25.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CratePlasticOpen",
+  "kind": "static_mesh",
+  "title": "Plastic Crate 03",
+  "author": "Pacific Penguin (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/plastic_crate_03",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CratePlasticOpen/CratePlasticOpen.glb",
+    "sha256": "1b593d141acf6b03fd3e57e9f5ace57b85e83bd7ba71438253295638614ada4e",
+    "bytes": 428276
+   },
+   {
+    "path": "Interior/CratePlasticOpen/color.jpg",
+    "sha256": "6e6b9410ce33b0bba2a7d2b65c3df75c77c1df96158ef250fd67b7e6bd3a2285",
+    "bytes": 57953
+   },
+   {
+    "path": "Interior/CratePlasticOpen/normal.jpg",
+    "sha256": "b7e2a4d078429939b99566362d05df63ea4f914e6d0f216b64ea1a9c53f8a6c3",
+    "bytes": 117914
+   },
+   {
+    "path": "Interior/CratePlasticOpen/orm.jpg",
+    "sha256": "3b478a06cfd224f6f2f19fc8502cf32c676a74823d4438475756259d92b5dfb1",
+    "bytes": 81154
+   }
+  ],
+  "main": "Interior/CratePlasticOpen/CratePlasticOpen.glb",
+  "materials": {
+   "plastic_crate_03": {
+    "color": "Interior/CratePlasticOpen/color.jpg",
+    "normal": "Interior/CratePlasticOpen/normal.jpg",
+    "orm": "Interior/CratePlasticOpen/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 7000,
+  "box_cm": [
+   [
+    -24.1,
+    -13.3,
+    0.0
+   ],
+   [
+    24.1,
+    13.2,
+    26.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DrillYellow",
+  "kind": "static_mesh",
+  "title": "Drill 01",
+  "author": "Fernando Quinn (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Drill_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DrillYellow/DrillYellow.glb",
+    "sha256": "fdd80dfa30bd52456f08ffd712409b0080da97cd15a3ef8436d595ef45fb5edf",
+    "bytes": 91732
+   },
+   {
+    "path": "Interior/DrillYellow/color.jpg",
+    "sha256": "7c8de1c24c88e5e9abbfdaaf8b892d47b73f041488cda5218085f57ffe6d957d",
+    "bytes": 41520
+   },
+   {
+    "path": "Interior/DrillYellow/normal.jpg",
+    "sha256": "a7074f493ca41152c8089e6f4a3c60d4e0bf569c640745b589055e72bf7571e5",
+    "bytes": 74642
+   },
+   {
+    "path": "Interior/DrillYellow/orm.jpg",
+    "sha256": "8c31a64993249b3175a1181abe9fa93ea194ece686a8e57ff577479f697e1ad4",
+    "bytes": 50668
+   }
+  ],
+  "main": "Interior/DrillYellow/DrillYellow.glb",
+  "materials": {
+   "Drill_01": {
+    "color": "Interior/DrillYellow/color.jpg",
+    "normal": "Interior/DrillYellow/normal.jpg",
+    "orm": "Interior/DrillYellow/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 2926,
+  "box_cm": [
+   [
+    -9.1,
+    -2.6,
+    0.0
+   ],
+   [
+    9.1,
+    2.6,
+    18.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/FloodLightFloor",
+  "kind": "static_mesh",
+  "title": "Flood Lights: two on the floor",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/flood_lights",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/FloodLightFloor/FloodLightFloor.glb",
+    "sha256": "638d5d77197abbf040a42c90d4a7309690207bfcb52914273c02baa7fd75a00e",
+    "bytes": 209200
+   },
+   {
+    "path": "Interior/FloodLightFloor/color.jpg",
+    "sha256": "989addb0bdf8cbee66871b9df72f8b8ab6258d644bc58533612f49fbc27b6e46",
+    "bytes": 73642
+   },
+   {
+    "path": "Interior/FloodLightFloor/normal.jpg",
+    "sha256": "5e291700d5d7eeeb41c9308dfc8647a965a8e6f1a38d2905d123d68be4dc84cb",
+    "bytes": 111081
+   },
+   {
+    "path": "Interior/FloodLightFloor/orm.jpg",
+    "sha256": "133587b5bcfae7ea6edfcf63ece7a3392ce3c4b42b4c622054a77a569abd2ed6",
+    "bytes": 76898
+   }
+  ],
+  "main": "Interior/FloodLightFloor/FloodLightFloor.glb",
+  "materials": {
+   "flood_lights": {
+    "color": "Interior/FloodLightFloor/color.jpg",
+    "normal": "Interior/FloodLightFloor/normal.jpg",
+    "orm": "Interior/FloodLightFloor/orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.98,
+     0.94
+    ],
+    "glow": [
+     14,
+     13.4,
+     12.4
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4997,
+  "box_cm": [
+   [
+    -34.2,
+    -11.2,
+    0.0
+   ],
+   [
+    34.2,
+    11.2,
+    42.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FloodLightStand",
+  "kind": "static_mesh",
+  "title": "Flood Lights: two on a stand",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/flood_lights",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/FloodLightStand/FloodLightStand.glb",
+    "sha256": "cec026b2145d8d267873efb82a4bcc869e5184502f8085cbbcccb09ffc6b3271",
+    "bytes": 313616
+   },
+   {
+    "path": "Interior/FloodLightStand/color.jpg",
+    "sha256": "989addb0bdf8cbee66871b9df72f8b8ab6258d644bc58533612f49fbc27b6e46",
+    "bytes": 73642
+   },
+   {
+    "path": "Interior/FloodLightStand/normal.jpg",
+    "sha256": "5e291700d5d7eeeb41c9308dfc8647a965a8e6f1a38d2905d123d68be4dc84cb",
+    "bytes": 111081
+   },
+   {
+    "path": "Interior/FloodLightStand/orm.jpg",
+    "sha256": "133587b5bcfae7ea6edfcf63ece7a3392ce3c4b42b4c622054a77a569abd2ed6",
+    "bytes": 76898
+   }
+  ],
+  "main": "Interior/FloodLightStand/FloodLightStand.glb",
+  "materials": {
+   "flood_lights": {
+    "color": "Interior/FloodLightStand/color.jpg",
+    "normal": "Interior/FloodLightStand/normal.jpg",
+    "orm": "Interior/FloodLightStand/orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.98,
+     0.94
+    ],
+    "glow": [
+     14,
+     13.4,
+     12.4
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 6998,
+  "box_cm": [
+   [
+    -38.7,
+    -59.3,
+    0.0
+   ],
+   [
+    38.7,
+    59.3,
+    172.9
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      142.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -38.0,
+      6.0,
+      147.0
+     ],
+     [
+      29.0,
+      28.0,
+      166.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GeneratorSmall",
+  "kind": "static_mesh",
+  "title": "Portable Generator",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/portable_generator",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/GeneratorSmall/GeneratorSmall.glb",
+    "sha256": "9f59ac392e0c99b2705c11e065744f4307c660e70b36b9db5db7402a265fe8d9",
+    "bytes": 460216
+   },
+   {
+    "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+    "sha256": "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063",
+    "bytes": 755079
+   },
+   {
+    "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg",
+    "sha256": "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d",
+    "bytes": 818829
+   },
+   {
+    "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg",
+    "sha256": "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2",
+    "bytes": 887711
+   }
+  ],
+  "main": "Interior/GeneratorSmall/GeneratorSmall.glb",
+  "materials": {
+   "portable_generator_glass": {
+    "color": "DecorSources/polyhaven/portable_generator/textures/portable_generator_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/portable_generator/textures/portable_generator_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/portable_generator/textures/portable_generator_arm_1k.jpg",
+    "tinted": true
+   },
+   "portable_generator": {
+    "color": "DecorSources/polyhaven/portable_generator/textures/portable_generator_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/portable_generator/textures/portable_generator_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/portable_generator/textures/portable_generator_arm_1k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 9021,
+  "box_cm": [
+   [
+    -40.8,
+    -28.2,
+    0.0
+   ],
+   [
+    40.9,
+    28.2,
+    57.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GypsumLeaning",
+  "kind": "static_mesh",
+  "title": "Gypsum leaning",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GypsumLeaning/GypsumLeaning.glb",
+    "sha256": "cd2a5e97af2cf9aaf74c3583df026694210b2b2ef30d149b7050a0d6f9cd93bf",
+    "bytes": 5836
+   },
+   {
+    "path": "Interior/GypsumLeaning/GypsumLeaning_color.jpg",
+    "sha256": "1fa0de862be031a8fab06498144fae42ccedf3334aed2009fd950ab4e7d3287a",
+    "bytes": 39685
+   },
+   {
+    "path": "Interior/GypsumLeaning/GypsumLeaning_orm.jpg",
+    "sha256": "4f6f91ab4cd0c9dbea3caf64549a95b4550a6ed1e795ded25d7b5c72f9017d3d",
+    "bytes": 85619
+   },
+   {
+    "path": "Interior/GypsumLeaning/GypsumLeaning_normal.jpg",
+    "sha256": "95638aa63a8d65010743420f856ca8c0fe24f51002b1118ee12f5f3b726153f2",
+    "bytes": 25250
+   }
+  ],
+  "main": "Interior/GypsumLeaning/GypsumLeaning.glb",
+  "materials": {
+   "GypsumLeaning": {
+    "color": "Interior/GypsumLeaning/GypsumLeaning_color.jpg",
+    "orm": "Interior/GypsumLeaning/GypsumLeaning_orm.jpg",
+    "normal": "Interior/GypsumLeaning/GypsumLeaning_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 84,
+  "box_cm": [
+   [
+    -66.0,
+    2.2,
+    0.2
+   ],
+   [
+    87.0,
+    37.2,
+    248.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Drywall",
+     [
+      -66.0,
+      2.0,
+      0.0
+     ],
+     [
+      87.0,
+      32.0,
+      186.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GypsumStack",
+  "kind": "static_mesh",
+  "title": "Gypsum stack",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GypsumStack/GypsumStack.glb",
+    "sha256": "5ff7accf7a4f958da5b6934eccb175e7e1081863d0cd0f49b33f40f81b20d4b7",
+    "bytes": 68560
+   },
+   {
+    "path": "Interior/GypsumStack/GypsumStack_color.jpg",
+    "sha256": "9f632d781171aa5f29e97b32b155ad9f1108e1901469b6843a68d9830947ad5a",
+    "bytes": 92404
+   },
+   {
+    "path": "Interior/GypsumStack/GypsumStack_orm.jpg",
+    "sha256": "8f2e8819c0ba305811a558c0d7b909a04b683bc3e8dadf1f5ea94fbbe14882e6",
+    "bytes": 155015
+   },
+   {
+    "path": "Interior/GypsumStack/GypsumStack_normal.jpg",
+    "sha256": "1b9596250f0e14c347adbfda914ff32a6cc65269964e6573f8e4c1d91756df7d",
+    "bytes": 42273
+   }
+  ],
+  "main": "Interior/GypsumStack/GypsumStack.glb",
+  "materials": {
+   "GypsumStack": {
+    "color": "Interior/GypsumStack/GypsumStack_color.jpg",
+    "orm": "Interior/GypsumStack/GypsumStack_orm.jpg",
+    "normal": "Interior/GypsumStack/GypsumStack_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1164,
+  "box_cm": [
+   [
+    -125.8,
+    -62.9,
+    0.0
+   ],
+   [
+    128.4,
+    65.7,
+    34.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Drywall",
+     [
+      -125.0,
+      -63.0,
+      0.0
+     ],
+     [
+      125.0,
+      63.0,
+      32.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/HandTruck",
+  "kind": "static_mesh",
+  "title": "Hand Truck",
+  "author": "Mutanzom3D (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/hand_truck",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/HandTruck/HandTruck.glb",
+    "sha256": "d2b711eceaac430027e0c96c153f17b558aecc4725e68f3d107aa7bf207fb9c3",
+    "bytes": 238656
+   },
+   {
+    "path": "Interior/HandTruck/color.jpg",
+    "sha256": "6fff509763e65fc8e1155740b118a1a415dd18029725ca40471beb27747b61d5",
+    "bytes": 69089
+   },
+   {
+    "path": "Interior/HandTruck/normal.jpg",
+    "sha256": "1755496bcaa8e569863fb9725fe256ba6c045a8a39ee2189eeb89917a97c4e5d",
+    "bytes": 87952
+   },
+   {
+    "path": "Interior/HandTruck/orm.jpg",
+    "sha256": "46da57326f87d773a77dbbe01e19fee4bbaad6ca80e7fbc7001ddc8536e7508b",
+    "bytes": 66856
+   }
+  ],
+  "main": "Interior/HandTruck/HandTruck.glb",
+  "materials": {
+   "hand_truck": {
+    "color": "Interior/HandTruck/color.jpg",
+    "normal": "Interior/HandTruck/normal.jpg",
+    "orm": "Interior/HandTruck/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 7000,
+  "box_cm": [
+   [
+    -29.7,
+    -34.6,
+    0.0
+   ],
+   [
+    29.7,
+    34.6,
+    140.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/HelmetYellow",
+  "kind": "static_mesh",
+  "title": "Helmet yellow",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/HelmetYellow/HelmetYellow.glb",
+    "sha256": "673a5462dd97829bc6a79ff72a549088660f6edc8b84ff6451e71da0424d3e40",
+    "bytes": 18696
+   },
+   {
+    "path": "Interior/HelmetYellow/HelmetYellow_color.jpg",
+    "sha256": "f131ad6c8bdd4e145f79afa500a1ec2a5c866b58ab273a6a0a2af146f1a28d29",
+    "bytes": 9874
+   },
+   {
+    "path": "Interior/HelmetYellow/HelmetYellow_orm.jpg",
+    "sha256": "a2a8ac4b82f2d3b24165e1d4ad758447a24d8f1a8c4c872e7fc5ca4c7c8b6128",
+    "bytes": 12487
+   },
+   {
+    "path": "Interior/HelmetYellow/HelmetYellow_normal.jpg",
+    "sha256": "8da4c23b1c909c0db4e496ec4b095361af613d088e449325b0c5dd2b4ec3d7b9",
+    "bytes": 3146
+   }
+  ],
+  "main": "Interior/HelmetYellow/HelmetYellow.glb",
+  "materials": {
+   "HelmetYellow": {
+    "color": "Interior/HelmetYellow/HelmetYellow_color.jpg",
+    "orm": "Interior/HelmetYellow/HelmetYellow_orm.jpg",
+    "normal": "Interior/HelmetYellow/HelmetYellow_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 562,
+  "box_cm": [
+   [
+    -11.9,
+    -14.7,
+    -0.2
+   ],
+   [
+    11.9,
+    18.0,
+    14.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/HelmetsHung",
+  "kind": "static_mesh",
+  "title": "Helmets hung",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/HelmetsHung/HelmetsHung.glb",
+    "sha256": "a29950cb02c0bbfe2fda8b3014da4090334a5732fff84ce4e0d3d5e59a9ee12d",
+    "bytes": 48180
+   },
+   {
+    "path": "Interior/HelmetsHung/HelmetsHung_color.jpg",
+    "sha256": "341ad6da3d3433e7ee0a56a74694830baaf151a3120a27c9bf6d01a46db6ed9b",
+    "bytes": 40043
+   },
+   {
+    "path": "Interior/HelmetsHung/HelmetsHung_orm.jpg",
+    "sha256": "9451ca406843a495dcab6cdcf7a5c03fb55249b819657a5879eec2662e6601d5",
+    "bytes": 50101
+   },
+   {
+    "path": "Interior/HelmetsHung/HelmetsHung_normal.jpg",
+    "sha256": "10a9498147332924da77331069193aa9cc1f879c48177b97eb1adb63954fd4bd",
+    "bytes": 29438
+   }
+  ],
+  "main": "Interior/HelmetsHung/HelmetsHung.glb",
+  "materials": {
+   "HelmetsHung": {
+    "color": "Interior/HelmetsHung/HelmetsHung_color.jpg",
+    "orm": "Interior/HelmetsHung/HelmetsHung_orm.jpg",
+    "normal": "Interior/HelmetsHung/HelmetsHung_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1550,
+  "box_cm": [
+   [
+    -45.0,
+    0.2,
+    -20.3
+   ],
+   [
+    45.0,
+    18.1,
+    13.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/InsulationRolls",
+  "kind": "static_mesh",
+  "title": "Insulation rolls",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/InsulationRolls/InsulationRolls.glb",
+    "sha256": "357fd927a53d115740bb9cc65cfe454fbd0cd1f7c6be6a8a0432671506905dd6",
+    "bytes": 45060
+   },
+   {
+    "path": "Interior/InsulationRolls/InsulationRolls_color.jpg",
+    "sha256": "b2cf9f869adef51434efcbcf6e076548f5c1663a95a68d96e9cafa225b5fc269",
+    "bytes": 173146
+   },
+   {
+    "path": "Interior/InsulationRolls/InsulationRolls_orm.jpg",
+    "sha256": "56419de047719356bfdc70d3e9038256edbb2b064a43120008704f851bd8db4e",
+    "bytes": 143295
+   },
+   {
+    "path": "Interior/InsulationRolls/InsulationRolls_normal.jpg",
+    "sha256": "07123e5996524afd46ed337ea5150dbd3712eacbeb4b454c0fd90c6bf8121295",
+    "bytes": 71303
+   }
+  ],
+  "main": "Interior/InsulationRolls/InsulationRolls.glb",
+  "materials": {
+   "InsulationRolls": {
+    "color": "Interior/InsulationRolls/InsulationRolls_color.jpg",
+    "orm": "Interior/InsulationRolls/InsulationRolls_orm.jpg",
+    "normal": "Interior/InsulationRolls/InsulationRolls_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1392,
+  "box_cm": [
+   [
+    -61.0,
+    -56.9,
+    0.0
+   ],
+   [
+    113.2,
+    51.0,
+    99.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -60.0,
+      -56.0,
+      0.0
+     ],
+     [
+      62.0,
+      50.0,
+      52.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -2.0,
+      -30.0,
+      52.0
+     ],
+     [
+      112.0,
+      24.0,
+      99.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/JerrycanGreen",
+  "kind": "static_mesh",
+  "title": "Metal Jerrycan Green",
+  "author": "Ulan Cabanilla (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/metal_jerrycan_green",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/JerrycanGreen/JerrycanGreen.glb",
+    "sha256": "fc0a662a8040e5d8ec0bd664099872f59bb0ad68efb9740ca628afcfb75b7c11",
+    "bytes": 138332
+   },
+   {
+    "path": "Interior/JerrycanGreen/color.jpg",
+    "sha256": "62d4b0155d49e865fd24a1ad3565f666d3d9a1674e3b31bc48ddbfefdc30f931",
+    "bytes": 41373
+   },
+   {
+    "path": "Interior/JerrycanGreen/normal.jpg",
+    "sha256": "44df6633bc513331b294147f5ad274154a860e0d9e76dd70f87f7e6af1e54118",
+    "bytes": 86551
+   },
+   {
+    "path": "Interior/JerrycanGreen/orm.jpg",
+    "sha256": "e5dc4d00adec6b363d876e266a4adc375a18b9be368a5b7dcd02d9ef74393dd0",
+    "bytes": 88614
+   }
+  ],
+  "main": "Interior/JerrycanGreen/JerrycanGreen.glb",
+  "materials": {
+   "metal_jerrycan_green": {
+    "color": "Interior/JerrycanGreen/color.jpg",
+    "normal": "Interior/JerrycanGreen/normal.jpg",
+    "orm": "Interior/JerrycanGreen/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3998,
+  "box_cm": [
+   [
+    -18.0,
+    -8.5,
+    0.0
+   ],
+   [
+    18.0,
+    8.5,
+    50.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LadderAluminium",
+  "kind": "static_mesh",
+  "title": "Ladder Sectioned 01",
+  "author": "MP (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ladder_sectioned_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/LadderAluminium/LadderAluminium.glb",
+    "sha256": "1f5905fd65c9d67e56bb87ef23e41d80e0f2b66f4768593ddfbb550cd177eb0a",
+    "bytes": 384300
+   },
+   {
+    "path": "Interior/LadderAluminium/color.jpg",
+    "sha256": "928aa7309c11d59e5e5ad237ca86ce553eacdf6361e067d9d73e196a9a8614c6",
+    "bytes": 52111
+   },
+   {
+    "path": "Interior/LadderAluminium/normal.jpg",
+    "sha256": "1cca7408aca5d92a77600f8d8262a874e967957c6f0b799f2453894ecab49912",
+    "bytes": 45370
+   },
+   {
+    "path": "Interior/LadderAluminium/orm.jpg",
+    "sha256": "64c3253354aa3bd98b96ea692815b9f6b00535d8f26efc23d7200b8b2e3e7f9b",
+    "bytes": 66628
+   }
+  ],
+  "main": "Interior/LadderAluminium/LadderAluminium.glb",
+  "materials": {
+   "ladder_sectioned_01": {
+    "color": "Interior/LadderAluminium/color.jpg",
+    "normal": "Interior/LadderAluminium/normal.jpg",
+    "orm": "Interior/LadderAluminium/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 7999,
+  "box_cm": [
+   [
+    -33.1,
+    -8.9,
+    0.0
+   ],
+   [
+    33.1,
+    8.9,
+    213.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LampCaged",
+  "kind": "static_mesh",
+  "title": "Caged Hanging Light",
+  "author": "Ulan Cabanilla (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/caged_hanging_light",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/LampCaged/LampCaged.glb",
+    "sha256": "61cf320037b5801eed7f4266c95f68694789c94b3f2f3d5d032d2bbad5b8c122",
+    "bytes": 324988
+   },
+   {
+    "path": "Interior/LampCaged/color.jpg",
+    "sha256": "82e7143191f52adbcaecd5b5a8580a19801ed16ad96422c650a3a9f14688737e",
+    "bytes": 50413
+   },
+   {
+    "path": "Interior/LampCaged/normal.jpg",
+    "sha256": "d0d2315cdb36915cb60ec0407e369c2f1111110f94ebe5982bf061b84c75197d",
+    "bytes": 97966
+   },
+   {
+    "path": "Interior/LampCaged/orm.jpg",
+    "sha256": "3c4367a62eec68a43d19c9fdfa9cfeb735e6001b9acbf66cc5aca80949aa84f1",
+    "bytes": 80241
+   }
+  ],
+  "main": "Interior/LampCaged/LampCaged.glb",
+  "materials": {
+   "caged_hanging_light": {
+    "color": "Interior/LampCaged/color.jpg",
+    "normal": "Interior/LampCaged/normal.jpg",
+    "orm": "Interior/LampCaged/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 5999,
+  "box_cm": [
+   [
+    -58.2,
+    -15.7,
+    0.0
+   ],
+   [
+    58.2,
+    15.8,
+    75.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ListSheets",
+  "kind": "static_mesh",
+  "title": "List sheets",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ListSheets/ListSheets.glb",
+    "sha256": "0fccf487a630e3d2c8b6fe816ea0b35214591dab3e2dc015343b53df8ab4db2a",
+    "bytes": 9492
+   },
+   {
+    "path": "Interior/ListSheets/ListSheets_color.jpg",
+    "sha256": "77467b203773d7af01b1cca21a54c91227a91591fe0522fe17ffc46cb1ec572b",
+    "bytes": 170316
+   },
+   {
+    "path": "Interior/ListSheets/ListSheets_orm.jpg",
+    "sha256": "a831692667504c645f06e6d8e488437af46174a106e5098fdd4f557f49e189a0",
+    "bytes": 46530
+   },
+   {
+    "path": "Interior/ListSheets/ListSheets_normal.jpg",
+    "sha256": "755da7d5c1101874fff1c14969fc8826399082be7d35fc67e897e7f567a11cf7",
+    "bytes": 13272
+   }
+  ],
+  "main": "Interior/ListSheets/ListSheets.glb",
+  "materials": {
+   "ListSheets": {
+    "color": "Interior/ListSheets/ListSheets_color.jpg",
+    "orm": "Interior/ListSheets/ListSheets_orm.jpg",
+    "normal": "Interior/ListSheets/ListSheets_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 164,
+  "box_cm": [
+   [
+    -68.0,
+    -14.9,
+    0.0
+   ],
+   [
+    68.0,
+    18.8,
+    1.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MedicalBox",
+  "kind": "static_mesh",
+  "title": "Medical Box",
+  "author": "Ulan Cabanilla (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/medical_box",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/MedicalBox/MedicalBox.glb",
+    "sha256": "3d0b42c07efd8298e01b880f916cfb1c5982312c917e59b0eab4609eca757c28",
+    "bytes": 132616
+   },
+   {
+    "path": "Interior/MedicalBox/color.jpg",
+    "sha256": "807f4eeda8f99cb6097180aa165457d9247504cb355aab0229f739e209a5c3b8",
+    "bytes": 63084
+   },
+   {
+    "path": "Interior/MedicalBox/normal.jpg",
+    "sha256": "1ac5f5dd13c89d026939df11f69d72347d0e6140c18a77bcdaf8d9357e6bd80e",
+    "bytes": 48077
+   },
+   {
+    "path": "Interior/MedicalBox/orm.jpg",
+    "sha256": "93524a1b411cd69d33c785626c0ffac398f130cd00a2b0c511e6e5e45f0ca044",
+    "bytes": 60099
+   }
+  ],
+  "main": "Interior/MedicalBox/MedicalBox.glb",
+  "materials": {
+   "medical_box": {
+    "color": "Interior/MedicalBox/color.jpg",
+    "normal": "Interior/MedicalBox/normal.jpg",
+    "orm": "Interior/MedicalBox/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3718,
+  "box_cm": [
+   [
+    -26.3,
+    -17.5,
+    0.0
+   ],
+   [
+    26.3,
+    17.5,
+    9.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Megaphone",
+  "kind": "static_mesh",
+  "title": "Megaphone 01",
+  "author": "Ethan Simon-Law (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Megaphone_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/Megaphone/Megaphone.glb",
+    "sha256": "24e9686cc0853105f1a49c829f35f612d6e3f801eb3e4e1065a4a2b9ee12b74c",
+    "bytes": 249128
+   },
+   {
+    "path": "Interior/Megaphone/color.jpg",
+    "sha256": "2fb4da566b367f5f8db1cf8f006473893305a2111037db49ff7edb8cf5b9bb4c",
+    "bytes": 28616
+   },
+   {
+    "path": "Interior/Megaphone/normal.jpg",
+    "sha256": "c4ddf1bdcf7d63b17ca3d6bd07c075d3039a54f6c26f30f2e34a1604c2e97800",
+    "bytes": 54958
+   },
+   {
+    "path": "Interior/Megaphone/orm.jpg",
+    "sha256": "ed0871f129cae2025fcff4fe0128990c93a2872e0c762e0f73d4ae08689ac21e",
+    "bytes": 44084
+   }
+  ],
+  "main": "Interior/Megaphone/Megaphone.glb",
+  "materials": {
+   "Megaphone_01": {
+    "color": "Interior/Megaphone/color.jpg",
+    "normal": "Interior/Megaphone/normal.jpg",
+    "orm": "Interior/Megaphone/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 5000,
+  "box_cm": [
+   [
+    -18.5,
+    -11.4,
+    -0.0
+   ],
+   [
+    18.5,
+    11.4,
+    30.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PhonesCrate",
+  "kind": "static_mesh",
+  "title": "A crate of telephones",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PhonesCrate/PhonesCrate.glb",
+    "sha256": "dd7265e440068406d410d2efde03ef2f8df1d9796ebbb439109d5f4ed569176c",
+    "bytes": 234220
+   },
+   {
+    "path": "Interior/PhonesCrate/PhonesCrate_color.jpg",
+    "sha256": "5eecc5fd2403df4163abfec79fa1eff83e09b55d12ee970968b473e89eb5ef1b",
+    "bytes": 93622
+   },
+   {
+    "path": "Interior/PhonesCrate/PhonesCrate_orm.jpg",
+    "sha256": "8a3d924df254896b2574c5b5dd6ec9c1dea9a3f4d6092e6a46a0d36748e981e2",
+    "bytes": 182359
+   },
+   {
+    "path": "Interior/PhonesCrate/PhonesCrate_normal.jpg",
+    "sha256": "059bb06f843f3384e3fad3e6b29d85576850516bd2057ee5722bed1661907c89",
+    "bytes": 182611
+   },
+   {
+    "path": "Interior/PhonesCrate/Glow_emissive.jpg",
+    "sha256": "5801839b169614f4c3ca8bde0b5e1a343934c0f564cc66ffb621847936b9d730",
+    "bytes": 8890
+   }
+  ],
+  "main": "Interior/PhonesCrate/PhonesCrate.glb",
+  "materials": {
+   "PhonesCrate": {
+    "color": "Interior/PhonesCrate/PhonesCrate_color.jpg",
+    "orm": "Interior/PhonesCrate/PhonesCrate_orm.jpg",
+    "normal": "Interior/PhonesCrate/PhonesCrate_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "emissive": "Interior/PhonesCrate/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6120,
+  "box_cm": [
+   [
+    -21.0,
+    -15.0,
+    0.0
+   ],
+   [
+    21.0,
+    15.0,
+    15.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/RadioSet",
+  "kind": "static_mesh",
+  "title": "Vintage Radio Transceiver",
+  "author": "Mateusz Sadek (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_radio_transceiver",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/RadioSet/RadioSet.glb",
+    "sha256": "d431aeb71241f3801bfa952510a33a4175e92797bfe11a21c8936f3bdf02e011",
+    "bytes": 529736
+   },
+   {
+    "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+    "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6",
+    "bytes": 754292
+   },
+   {
+    "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_nor_gl_1k.jpg",
+    "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4",
+    "bytes": 575198
+   },
+   {
+    "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_arm_1k.jpg",
+    "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450",
+    "bytes": 943816
+   },
+   {
+    "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+    "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a",
+    "bytes": 739039
+   },
+   {
+    "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+    "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b",
+    "bytes": 591038
+   },
+   {
+    "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_arm_1k.jpg",
+    "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362",
+    "bytes": 932225
+   }
+  ],
+  "main": "Interior/RadioSet/RadioSet.glb",
+  "materials": {
+   "vintage_radio_transceiver": {
+    "color": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_arm_1k.jpg",
+    "tinted": true
+   },
+   "vintage_radio_transceiver_accessories": {
+    "color": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 8999,
+  "box_cm": [
+   [
+    -28.7,
+    -18.1,
+    0.0
+   ],
+   [
+    28.7,
+    18.1,
+    43.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ScaffoldTower",
+  "kind": "static_mesh",
+  "title": "Scaffold tower",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us, with the CC0 works Plywood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ScaffoldTower/ScaffoldTower.glb",
+    "sha256": "d1991aefc4d40bffb7f1503c95b75e88a133eef5869c16dd0e8d8f8ade6d0b83",
+    "bytes": 170532
+   },
+   {
+    "path": "Interior/ScaffoldTower/ScaffoldTower_color.jpg",
+    "sha256": "e13412620718818c6e9bf079d662ddb6efca3b02928173d72388744e3fe0afde",
+    "bytes": 95754
+   },
+   {
+    "path": "Interior/ScaffoldTower/ScaffoldTower_orm.jpg",
+    "sha256": "826a54eeffd53d20d59df0e6c91d1053459f7b992d8ebdbe85a4e28252841b81",
+    "bytes": 187432
+   },
+   {
+    "path": "Interior/ScaffoldTower/ScaffoldTower_normal.jpg",
+    "sha256": "855efd9e5c11bb50988c96fe14b8523cb1b18c221bc2f8af64dcf3521f5b71d5",
+    "bytes": 113038
+   }
+  ],
+  "main": "Interior/ScaffoldTower/ScaffoldTower.glb",
+  "materials": {
+   "ScaffoldTower": {
+    "color": "Interior/ScaffoldTower/ScaffoldTower_color.jpg",
+    "orm": "Interior/ScaffoldTower/ScaffoldTower_orm.jpg",
+    "normal": "Interior/ScaffoldTower/ScaffoldTower_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4280,
+  "box_cm": [
+   [
+    -92.5,
+    -37.0,
+    0.1
+   ],
+   [
+    99.0,
+    37.0,
+    250.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -88.0,
+      -32.0,
+      145.0
+     ],
+     [
+      88.0,
+      32.0,
+      150.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -91.0,
+      -37.0,
+      0.0
+     ],
+     [
+      -85.0,
+      -31.0,
+      250.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -91.0,
+      31.0,
+      0.0
+     ],
+     [
+      -85.0,
+      37.0,
+      250.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      85.0,
+      -37.0,
+      0.0
+     ],
+     [
+      91.0,
+      -31.0,
+      250.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      85.0,
+      31.0,
+      0.0
+     ],
+     [
+      91.0,
+      37.0,
+      250.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SprayCans",
+  "kind": "static_mesh",
+  "title": "Spray Paint Bottles",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/spray_paint_bottles",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SprayCans/SprayCans.glb",
+    "sha256": "579c70ad519581e739e53a1704dd05ca14de08b86aa9ac382d2381e3d5d418a0",
+    "bytes": 88104
+   },
+   {
+    "path": "Interior/SprayCans/spray_paint_bottles_color.jpg",
+    "sha256": "1824912394af0900018c168a93d26273730adfcf01d559d1bbb6cda4409e2f8f",
+    "bytes": 42362
+   },
+   {
+    "path": "Interior/SprayCans/spray_paint_bottles_normal.jpg",
+    "sha256": "fcce559ff3a6b412b0275021810d4663a3ec3324ba55679f8a92029fb095dfcb",
+    "bytes": 25739
+   },
+   {
+    "path": "Interior/SprayCans/spray_paint_bottles_orm.jpg",
+    "sha256": "03938f0caaf30f209d4eff432538b90e504dbf04b9f45da4d9d3e48349c1bce0",
+    "bytes": 34733
+   },
+   {
+    "path": "Interior/SprayCans/spray_paint_bottles_dirty_color.jpg",
+    "sha256": "0f2d3db676c60de358973c96f46a7415df626b038190d3e52ceec5f7e41c8e60",
+    "bytes": 49148
+   },
+   {
+    "path": "Interior/SprayCans/spray_paint_bottles_dirty_normal.jpg",
+    "sha256": "755b42140abb1c55648eb15287bcd26937992f740eae5a7813427e94fbd7c688",
+    "bytes": 28324
+   },
+   {
+    "path": "Interior/SprayCans/spray_paint_bottles_dirty_orm.jpg",
+    "sha256": "3973f54d411e50c6d12d4c999ea11cefec1761884ffa1edd97b148df189574b1",
+    "bytes": 36537
+   }
+  ],
+  "main": "Interior/SprayCans/SprayCans.glb",
+  "materials": {
+   "spray_paint_bottles": {
+    "color": "Interior/SprayCans/spray_paint_bottles_color.jpg",
+    "normal": "Interior/SprayCans/spray_paint_bottles_normal.jpg",
+    "orm": "Interior/SprayCans/spray_paint_bottles_orm.jpg",
+    "tinted": true
+   },
+   "spray_paint_bottles_dirty": {
+    "color": "Interior/SprayCans/spray_paint_bottles_dirty_color.jpg",
+    "normal": "Interior/SprayCans/spray_paint_bottles_dirty_normal.jpg",
+    "orm": "Interior/SprayCans/spray_paint_bottles_dirty_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -7.9,
+    -3.3,
+    0.0
+   ],
+   [
+    7.9,
+    3.3,
+    22.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/Stretcher",
+  "kind": "static_mesh",
+  "title": "Stretcher",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Stretcher/Stretcher.glb",
+    "sha256": "d8bad4556e40058b3cc9bef33d5ccfb5804da2417c43aaf3c6a5e69f373368df",
+    "bytes": 71512
+   },
+   {
+    "path": "Interior/Stretcher/Stretcher_color.jpg",
+    "sha256": "082bac449eccfb5a90142001f58ef3f85a9e7b7f6446ed7dc0b4798e31aa5408",
+    "bytes": 66391
+   },
+   {
+    "path": "Interior/Stretcher/Stretcher_orm.jpg",
+    "sha256": "f8e0ead66ed3173ce517f79363f8d0a2d3da170c342ffdd2bda7e70ecd2f88d7",
+    "bytes": 91940
+   },
+   {
+    "path": "Interior/Stretcher/Stretcher_normal.jpg",
+    "sha256": "aafb7cead2948fff4fa0e2e300424241b238353683430c6e19ad92c62106d319",
+    "bytes": 57617
+   }
+  ],
+  "main": "Interior/Stretcher/Stretcher.glb",
+  "materials": {
+   "Stretcher": {
+    "color": "Interior/Stretcher/Stretcher_color.jpg",
+    "orm": "Interior/Stretcher/Stretcher_orm.jpg",
+    "normal": "Interior/Stretcher/Stretcher_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2128,
+  "box_cm": [
+   [
+    -28.6,
+    -105.0,
+    -0.3
+   ],
+   [
+    28.6,
+    105.0,
+    19.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27.0,
+      -104.0,
+      0.0
+     ],
+     [
+      27.0,
+      104.0,
+      19.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StudSingle",
+  "kind": "static_mesh",
+  "title": "Stud single",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StudSingle/StudSingle.glb",
+    "sha256": "7f2b8262101e2252452edd914065e819e86fe4e8ce085322b0a6426551ead26c",
+    "bytes": 8776
+   },
+   {
+    "path": "Interior/StudSingle/StudSingle_color.jpg",
+    "sha256": "e0b9ded7bafcefbc953d64b87746b6c22fffd058c66e6e64323ab69145e201cf",
+    "bytes": 6962
+   },
+   {
+    "path": "Interior/StudSingle/StudSingle_orm.jpg",
+    "sha256": "b7d5dc37e3fcbab9980f7b11db85c582f9732ff69ea3e3cd6304ea7239dfdd50",
+    "bytes": 12499
+   },
+   {
+    "path": "Interior/StudSingle/StudSingle_normal.jpg",
+    "sha256": "8181826f2091b635d8c8cd7ccebacddf30e92711410d6b4d46d8d34399ab5137",
+    "bytes": 3979
+   }
+  ],
+  "main": "Interior/StudSingle/StudSingle.glb",
+  "materials": {
+   "StudSingle": {
+    "color": "Interior/StudSingle/StudSingle_color.jpg",
+    "orm": "Interior/StudSingle/StudSingle_orm.jpg",
+    "normal": "Interior/StudSingle/StudSingle_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 108,
+  "box_cm": [
+   [
+    -1.5,
+    -2.6,
+    0.0
+   ],
+   [
+    6.0,
+    2.6,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      0.0,
+      -2.5,
+      0.0
+     ],
+     [
+      4.6,
+      2.5,
+      334.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StudWall",
+  "kind": "static_mesh",
+  "title": "Stud wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StudWall/StudWall.glb",
+    "sha256": "217336eec6b4c4987ae87ef523ac9eafa73239abaaee27783b05b09ff7796e7a",
+    "bytes": 37760
+   },
+   {
+    "path": "Interior/StudWall/StudWall_color.jpg",
+    "sha256": "3f6598f6dbc5abdb594cc1f85bd97325170310552b6998a1c9e13a35cca6ef75",
+    "bytes": 83177
+   },
+   {
+    "path": "Interior/StudWall/StudWall_orm.jpg",
+    "sha256": "62fb74cf1a83958636d9e85341da2dbd2f38da814c61b1990384fd94c8d16e98",
+    "bytes": 177146
+   },
+   {
+    "path": "Interior/StudWall/StudWall_normal.jpg",
+    "sha256": "63c96fbc846f23c10498b5046cbd0da60ddcc87c74d4bdd287efb0204addda41",
+    "bytes": 47472
+   }
+  ],
+  "main": "Interior/StudWall/StudWall.glb",
+  "materials": {
+   "StudWall": {
+    "color": "Interior/StudWall/StudWall_color.jpg",
+    "orm": "Interior/StudWall/StudWall_orm.jpg",
+    "normal": "Interior/StudWall/StudWall_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 704,
+  "box_cm": [
+   [
+    -90.0,
+    -2.5,
+    0.0
+   ],
+   [
+    90.0,
+    2.5,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -90.0,
+      -2.5,
+      140.5
+     ],
+     [
+      90.0,
+      2.5,
+      145.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -62.5,
+      -2.5,
+      0.0
+     ],
+     [
+      -57.5,
+      2.5,
+      334.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -2.5,
+      -2.5,
+      0.0
+     ],
+     [
+      2.5,
+      2.5,
+      334.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      57.5,
+      -2.5,
+      0.0
+     ],
+     [
+      62.5,
+      2.5,
+      334.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StudWallHalf",
+  "kind": "static_mesh",
+  "title": "Stud wall half",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StudWallHalf/StudWallHalf.glb",
+    "sha256": "0f30fd33bb3dc6f5c02746918aa22ae8f0cb378404b78dfa71d36a78dfde5b7e",
+    "bytes": 26992
+   },
+   {
+    "path": "Interior/StudWallHalf/StudWallHalf_color.jpg",
+    "sha256": "3a9f9264beee92adca1b9b2a12c03499d4a13f1e2016b2f51e1b6d965937e2bd",
+    "bytes": 69689
+   },
+   {
+    "path": "Interior/StudWallHalf/StudWallHalf_orm.jpg",
+    "sha256": "3baf71bd2034ee4134b21326249681b0afc06c8f7a6b515f49caceaa33399c43",
+    "bytes": 144660
+   },
+   {
+    "path": "Interior/StudWallHalf/StudWallHalf_normal.jpg",
+    "sha256": "2090666190d10e9be50297ef306c54f159e5d02e3bfb117faa8e1d18beec4b1f",
+    "bytes": 27434
+   }
+  ],
+  "main": "Interior/StudWallHalf/StudWallHalf.glb",
+  "materials": {
+   "StudWallHalf": {
+    "color": "Interior/StudWallHalf/StudWallHalf_color.jpg",
+    "orm": "Interior/StudWallHalf/StudWallHalf_orm.jpg",
+    "normal": "Interior/StudWallHalf/StudWallHalf_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 412,
+  "box_cm": [
+   [
+    -90.0,
+    -3.9,
+    0.0
+   ],
+   [
+    90.0,
+    2.5,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      57.5,
+      -2.5,
+      0.0
+     ],
+     [
+      62.5,
+      2.5,
+      334.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      60.0,
+      -2.5,
+      140.5
+     ],
+     [
+      90.0,
+      2.5,
+      145.0
+     ]
+    ],
+    [
+     "Drywall",
+     [
+      -90.0,
+      -4.0,
+      0.0
+     ],
+     [
+      60.0,
+      -2.6,
+      334.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ToolboxMetal",
+  "kind": "static_mesh",
+  "title": "Metal Toolbox",
+  "author": "Mateusz Sadek (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/metal_toolbox",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ToolboxMetal/ToolboxMetal.glb",
+    "sha256": "e1485a207a54b19ef13cbfb85fcd0bfeee50a5a9300cef355a2ad3c3a62e8922",
+    "bytes": 226468
+   },
+   {
+    "path": "Interior/ToolboxMetal/color.jpg",
+    "sha256": "9aeebca3e466c16afdd0ce011e1d65151770b0e0898c0054af9ffbaf8ee84e5a",
+    "bytes": 41661
+   },
+   {
+    "path": "Interior/ToolboxMetal/normal.jpg",
+    "sha256": "ac231be7241da304c8bfb9c61324f8ba801bfbee68d80d1820f018f69f35fa93",
+    "bytes": 59147
+   },
+   {
+    "path": "Interior/ToolboxMetal/orm.jpg",
+    "sha256": "9b88099ee4ee5e92e8e114977b7670d753dcdc2defbf53d2bd22d443523db8f0",
+    "bytes": 71466
+   }
+  ],
+  "main": "Interior/ToolboxMetal/ToolboxMetal.glb",
+  "materials": {
+   "metal_toolbox": {
+    "color": "Interior/ToolboxMetal/color.jpg",
+    "normal": "Interior/ToolboxMetal/normal.jpg",
+    "orm": "Interior/ToolboxMetal/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 5999,
+  "box_cm": [
+   [
+    -20.0,
+    -13.5,
+    0.0
+   ],
+   [
+    20.0,
+    13.5,
+    30.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrayChild",
+  "kind": "static_mesh",
+  "title": "What a child had in its pockets",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TrayChild/TrayChild.glb",
+    "sha256": "f53fc600353269b283c7746ef184e83dc3b0dcb4799773dd6ae4b8d72f793c16",
+    "bytes": 90084
+   },
+   {
+    "path": "Interior/TrayChild/TrayChild_color.jpg",
+    "sha256": "a95e98456b532b9289ce200b7b99f25be6f78fea136cc0a6b068dd79579dc661",
+    "bytes": 33787
+   },
+   {
+    "path": "Interior/TrayChild/TrayChild_orm.jpg",
+    "sha256": "c59b9166be6923649bb95c10e91f745952788fce1f6fe9ef684729df636436c6",
+    "bytes": 55955
+   },
+   {
+    "path": "Interior/TrayChild/TrayChild_normal.jpg",
+    "sha256": "eef7e149b42d1945203f7a9a45b8c497c71d5205b7566c98ae2c0f49fb58ece8",
+    "bytes": 51130
+   }
+  ],
+  "main": "Interior/TrayChild/TrayChild.glb",
+  "materials": {
+   "TrayChild": {
+    "color": "Interior/TrayChild/TrayChild_color.jpg",
+    "orm": "Interior/TrayChild/TrayChild_orm.jpg",
+    "normal": "Interior/TrayChild/TrayChild_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2138,
+  "box_cm": [
+   [
+    -18.2,
+    -13.6,
+    0.0
+   ],
+   [
+    18.2,
+    13.6,
+    6.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrayMan",
+  "kind": "static_mesh",
+  "title": "What a man had in his pockets",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TrayMan/TrayMan.glb",
+    "sha256": "b0c8a95ceea448c50b57e0e405279fd6fbc457a961d5e77bea217324bf7131ec",
+    "bytes": 127892
+   },
+   {
+    "path": "Interior/TrayMan/TrayMan_color.jpg",
+    "sha256": "a79b67b3d9cc50a95adf49a2ed5f634518b92dfcb0145bd44cb5ea563bf65eb3",
+    "bytes": 36078
+   },
+   {
+    "path": "Interior/TrayMan/TrayMan_orm.jpg",
+    "sha256": "e5345a385a49b2eb94e433548c79c34f2703f76e86256028fc395bd3b76429f6",
+    "bytes": 60145
+   },
+   {
+    "path": "Interior/TrayMan/TrayMan_normal.jpg",
+    "sha256": "7796833fb54adcb7df1744249473edf200b4ad1c278cbbec6be6586b506b687b",
+    "bytes": 51846
+   }
+  ],
+  "main": "Interior/TrayMan/TrayMan.glb",
+  "materials": {
+   "TrayMan": {
+    "color": "Interior/TrayMan/TrayMan_color.jpg",
+    "orm": "Interior/TrayMan/TrayMan_orm.jpg",
+    "normal": "Interior/TrayMan/TrayMan_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 2952,
+  "box_cm": [
+   [
+    -18.2,
+    -13.6,
+    0.0
+   ],
+   [
+    18.2,
+    13.6,
+    6.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrayOld",
+  "kind": "static_mesh",
+  "title": "Pills, glasses and a photograph",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TrayOld/TrayOld.glb",
+    "sha256": "f0ffd8e4aeb39d123775790aa3b02f5a15fa5c2070f0f16090cc363492bc3183",
+    "bytes": 127032
+   },
+   {
+    "path": "Interior/TrayOld/TrayOld_color.jpg",
+    "sha256": "69b17406406ecb2a16851e95aa58bea9a9f41cb5894c3ee05372d3c880e1812b",
+    "bytes": 36562
+   },
+   {
+    "path": "Interior/TrayOld/TrayOld_orm.jpg",
+    "sha256": "cb23639000284b08355c6fccfe8fc9802003a42bba550c9b810b3786b84471f7",
+    "bytes": 59704
+   },
+   {
+    "path": "Interior/TrayOld/TrayOld_normal.jpg",
+    "sha256": "8b1368137fdf25492c7e140001e0cc69e0bfd4051d1a579c0cc1ea427a1a9fe2",
+    "bytes": 53552
+   }
+  ],
+  "main": "Interior/TrayOld/TrayOld.glb",
+  "materials": {
+   "TrayOld": {
+    "color": "Interior/TrayOld/TrayOld_color.jpg",
+    "orm": "Interior/TrayOld/TrayOld_orm.jpg",
+    "normal": "Interior/TrayOld/TrayOld_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 2814,
+  "box_cm": [
+   [
+    -18.2,
+    -13.6,
+    0.0
+   ],
+   [
+    18.2,
+    13.6,
+    6.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrayWoman",
+  "kind": "static_mesh",
+  "title": "What a woman had with her",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/site_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TrayWoman/TrayWoman.glb",
+    "sha256": "09eb8914b5841778f709139009b2368bbb48fce54d251c18bbeb1880ad1cea4d",
+    "bytes": 95064
+   },
+   {
+    "path": "Interior/TrayWoman/TrayWoman_color.jpg",
+    "sha256": "49b43dbd2b45dbe5bf08c59f4a653eb5a4053b6143cbbf087ef020a1cdabe448",
+    "bytes": 28627
+   },
+   {
+    "path": "Interior/TrayWoman/TrayWoman_orm.jpg",
+    "sha256": "403df4f52cbef5f67cbe90f4ee9d98d082a3c390cb516642cf5a42095c554d51",
+    "bytes": 53786
+   },
+   {
+    "path": "Interior/TrayWoman/TrayWoman_normal.jpg",
+    "sha256": "7897c120bebee54c867e7ebf6c0d6c8f92ce66b162fb4aa26bb5abae66c5ae8a",
+    "bytes": 47561
+   },
+   {
+    "path": "Interior/TrayWoman/Glow_emissive.jpg",
+    "sha256": "5801839b169614f4c3ca8bde0b5e1a343934c0f564cc66ffb621847936b9d730",
+    "bytes": 8890
+   }
+  ],
+  "main": "Interior/TrayWoman/TrayWoman.glb",
+  "materials": {
+   "TrayWoman": {
+    "color": "Interior/TrayWoman/TrayWoman_color.jpg",
+    "orm": "Interior/TrayWoman/TrayWoman_orm.jpg",
+    "normal": "Interior/TrayWoman/TrayWoman_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "emissive": "Interior/TrayWoman/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2130,
+  "box_cm": [
+   [
+    -18.2,
+    -13.6,
+    0.0
+   ],
+   [
+    18.2,
+    13.6,
+    6.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrowelSteel",
+  "kind": "static_mesh",
+  "title": "Trowel 01",
+  "author": "Satyaki Mandal (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/trowel_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/TrowelSteel/TrowelSteel.glb",
+    "sha256": "abebfcff424dcd69930b7822270d351793ab8058ee366ca1a7d43d47a39e3dc5",
+    "bytes": 60084
+   },
+   {
+    "path": "Interior/TrowelSteel/color.jpg",
+    "sha256": "1398deae37e286f9e42e31526af302748515607aa1aa546d732dbad5975ec142",
+    "bytes": 43063
+   },
+   {
+    "path": "Interior/TrowelSteel/normal.jpg",
+    "sha256": "1e9745ed7bc7422c8cd867f02b4d79aaa3bebe62c8d3fa6f732952a843e5ee1a",
+    "bytes": 76507
+   },
+   {
+    "path": "Interior/TrowelSteel/orm.jpg",
+    "sha256": "f7a557bb2dae03028eee7cc1d2c4206a4b1f3016fdbbc6386535d40204a14ff8",
+    "bytes": 46845
+   }
+  ],
+  "main": "Interior/TrowelSteel/TrowelSteel.glb",
+  "materials": {
+   "trowel_01": {
+    "color": "Interior/TrowelSteel/color.jpg",
+    "normal": "Interior/TrowelSteel/normal.jpg",
+    "orm": "Interior/TrowelSteel/orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1999,
+  "box_cm": [
+   [
+    -5.0,
+    -17.3,
+    0.0
+   ],
+   [
+    5.0,
+    17.3,
+    10.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Wheelchair",
+  "kind": "static_mesh",
+  "title": "Wheelchair 01",
+  "author": "Garreth Dean (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wheelchair_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/Wheelchair/Wheelchair.glb",
+    "sha256": "208adc3efdc72cb98f32da4a7a28476cf95f929cb1e97dcf02d109316812af49",
+    "bytes": 479416
+   },
+   {
+    "path": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_diff_1k.jpg",
+    "sha256": "15be1e2a5bd86a4c20f99157e8337016f873d4e4f2d3effc656729430214ac00",
+    "bytes": 126137
+   },
+   {
+    "path": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_nor_gl_1k.jpg",
+    "sha256": "534469bf7bb00549fb383f533b7fcc0a7b4256fe59f42ec7495d1f121700f392",
+    "bytes": 210295
+   },
+   {
+    "path": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_arm_1k.jpg",
+    "sha256": "29f5b9aab6d63ca1a218f8e34d03a78e9c92e8d643a8728978882223139c9192",
+    "bytes": 225508
+   }
+  ],
+  "main": "Interior/Wheelchair/Wheelchair.glb",
+  "materials": {
+   "lambert1": {
+    "color": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_arm_1k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 12000,
+  "box_cm": [
+   [
+    -41.2,
+    -54.6,
+    -0.0
+   ],
+   [
+    41.2,
+    54.5,
+    110.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3800,
+   "shadow": true
+  }
+ }
+]

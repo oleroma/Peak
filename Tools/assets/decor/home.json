@@ -2348,9 +2348,9 @@
    "materials": {
     "Glow": {
      "glow": [
-      5.2,
-      3.2,
-      1.55
+      2.3,
+      1.42,
+      0.68
      ]
     }
    },
@@ -2430,6 +2430,13 @@
    "from": "own",
    "shape": "ceiling_lamp_off",
    "title": "Flat ceiling lamp, switched off",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "LampWallOff": {
+   "from": "own",
+   "shape": "lamp_wall_off",
+   "title": "Wall lamp with half a shade, its bulb gone",
    "anchor": "keep",
    "texture": 512
   },

@@ -574,6 +574,32 @@ void TestRodsGiveWay(const CityLayout& city)
 	EXPECT(!GivesWay(rod));
 	std::printf("  %d rods one can push past\n", rods);
 }
+
+/** Ten steps to a flight, none of them missing. */
+void TestEveryStep(const CityLayout& city)
+{
+	std::vector<Vec3> steps;
+	for (const Block& b : city.Blocks)
+	{
+		if (b.When != Moment::Before && b.Material == Surface::Concrete && std::fabs(b.Half.x - 14) < 0.1 && std::fabs(b.Half.y - 94) < 0.1 && std::fabs(b.Half.z - 18) < 0.1)
+		{
+			steps.push_back(b.Box.Origin);
+		}
+	}
+	int ends = 0;
+	for (const Vec3& a : steps)
+	{
+		int beside = 0;
+		for (const Vec3& b : steps)
+		{
+			beside += std::fabs(Length(a - b) - std::sqrt(28.0 * 28.0 + 18.0 * 18.0)) < 0.5;
+		}
+		EXPECT(beside == 1 || beside == 2);
+		ends += beside == 1;
+	}
+	EXPECT(ends > 0 && steps.size() == static_cast<size_t>(ends) * 5);
+	std::printf("  %d flights, %zu steps\n", ends / 2, steps.size());
+}
 }
 
 int main()
@@ -591,5 +617,6 @@ int main()
 	TestSupplies(city);
 	TestBag();
 	TestRodsGiveWay(city);
+	TestEveryStep(city);
 	return Report();
 }

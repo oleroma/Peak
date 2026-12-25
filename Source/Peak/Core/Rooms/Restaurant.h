@@ -190,6 +190,27 @@ inline void RestaurantBar(RoomKit& r)
 	ShakenWall(r, 450, 393.5, Way::West, 110, false);
 }
 
+/** The edge where the other tower came through: pieces of the floor, flat and sharp, thrown over one another. The boxes are in CityLayout.h. */
+inline void RestaurantEdge(RoomKit& r)
+{
+	for (int n = 0; n < 10; ++n)
+	{
+		const double y = -370 + n * 160.0;
+		if (y > 780)
+		{
+			break; // beyond the wall
+		}
+		const double turn = r.Some(-24, 24), tilt = r.Some(-9, 9), over = r.Some(60, 120), up = r.Some(14, 30), grey = r.Some(0.62, 0.86);
+		const Vec3 tint{grey, grey * 0.98, grey * 0.95};
+		r.Put("Interior/SlabPieceA", RoomKit::Tipped(r.At(-372, y, 6, Way::North, turn), tilt), tint, {0.95, 0.6, 1});
+		r.Put(n % 3 == 1 ? "Interior/SlabPieceA" : "Interior/SlabPieceB", RoomKit::Tipped(r.At(-366, y + 62, 24, Way::North, over), n % 2 == 0 ? up : -up), tint * 0.9, {0.72, 0.7, 1});
+		if (n % 2 == 0)
+		{
+			r.Put("Interior/SlabChunks", RoomKit::Turned(r.At(-330, y + 40, 2, Way::North, over * 2), {0, 0, 0}, 0), tint, {0.6, 0.6, 0.6});
+		}
+	}
+}
+
 /** The hall in front of the hole: benches back to back, a round table, and what the edge of the fallen tower left of the wall. */
 inline void RestaurantHall(RoomKit& r)
 {
@@ -260,9 +281,7 @@ inline void RestaurantHall(RoomKit& r)
 	r.Hang("Interior/LampWall", -200, -393.5, 186, Way::East);
 	r.Hang("Props/PictureEjiri", -100, -393.5, 172, Way::East);
 
-	// The edge.
-	r.Put("Interior/WallTornTop", r.At(-352, 120, 0, Way::North, 4));
-	r.Put("Interior/WallTornTop", r.At(-356, -300, 0, Way::North, -5));
+	RestaurantEdge(r);
 	r.Put("Interior/PlasterPileSmall", -312, 26, Way::North, 70);
 	r.Put("Interior/BricksLoose", -300, 212, Way::North, 80);
 	r.Put("Interior/BricksLoose", -306, -70, Way::East, 100);
@@ -515,13 +534,15 @@ inline void RestaurantFoyer(RoomKit& r)
 	r.On(rack, "Interior/CoatHookB", -14, 5, 0);
 	r.On(rack, "Interior/ScarfHook", 18, 5, 0);
 	r.On(rack, "Interior/CoatHook", 46, 5, 0, 0, {0.55, 0.42, 0.34});
-	r.Stand("Interior/CoatRack", 1090, 740, Way::West);
-	r.Put("Interior/JacketChair", RoomKit::Turned(r.Floor, {1090, 716, 150}, Pi));
+	r.Put("Interior/RugPersian", 950, 600, Way::East, 5);
+	r.Put("Interior/CoatRack", RoomKit::Tipped(r.At(930, 640, 24, Way::South, 26), 90)); // knocked over on the way out
+	r.Put("Interior/HatA", 1010, 520, Way::East, 70);
+	r.Put("Interior/ClothesHeap", 1050, 590, Way::East, 40, {0.35, 0.3, 0.28});
 	r.Hang("Interior/MirrorHall", 1010, 793.4, 152, Way::West);
-	r.Hang("Interior/LampWall", 800, 793.4, 188, Way::West);
+	r.Hang("Interior/LampWallOff", 800, 793.4, 188, Way::West);
 	r.Hang("Interior/LampWall", 940, 793.4, 188, Way::West);
-	r.Hang("Interior/LampWall", 740, 406.6, 188, Way::East);
-	r.Hang("Interior/LampWall", 470, 406.6, 188, Way::East);
+	r.Hang("Interior/LampWallOff", 740, 406.6, 188, Way::East); // the bar behind the door shall be the brighter one
+	r.Hang("Interior/LampWallOff", 470, 406.6, 188, Way::East);
 	r.Hang("Props/PictureHarvesters", 830, 406.6, 172, Way::East);
 	r.Hang("Props/PictureVenice", 920, 406.6, 172, Way::East);
 	r.Hang("Props/PictureRouen", 1030, 406.6, 172, Way::East);
@@ -530,7 +551,6 @@ inline void RestaurantFoyer(RoomKit& r)
 	r.Put("Props/Plant", 1120, 460, Way::East);
 	r.Put("Interior/ShoeLost", 660, 640, Way::East, 60);
 	r.Put("Interior/PapersLoose", 760, 560, Way::East, 40);
-	r.CeilingLamp("Interior/CeilingLampFlat", 620, 600);
 	r.Below("Interior/SmokeDetector", 800, 600);
 	r.OnFloor("Marks/DustSpread", 720, 700, 200, 200, 20, 0.8);
 	ShakenWall(r, 1000, 406.6, Way::East, 200, false);

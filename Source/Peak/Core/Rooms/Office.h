@@ -680,6 +680,14 @@ inline void OfficeCopies(RoomKit& r)
 	r.Put("Interior/PapersLoose", 150, -640, Way::East, 40);
 	r.Put("Interior/PapersLoose", 200, -760, Way::East, 160);
 	r.Put("Interior/PapersLoose", 70, -640, Way::East, 280);
+	r.Put("Interior/PapersLoose", 270, -880, Way::East, 110);
+	r.Put("Interior/PaperStack", 196, -690, Way::East, 33);
+	r.Put("Interior/PaperStack", 222, -672, Way::East, 118);
+	r.Put("Interior/BinderRow", RoomKit::Tipped(r.At(300, -720, 8, Way::East, 50), 90));
+	r.Put("Interior/CeilingPanelBroken", 196, -860, Way::East, 20);
+	r.OnFloor("Marks/PaperScraps", 220, -760, 180, 160, 20, 0.9);
+	r.OnFloor("Marks/DustSpread", 200, -850, 200, 180, 70, 0.8);
+	r.Hang("Interior/WhiteboardWall", 6.4, -650, 165, Way::North);
 	for (int n = 0; n < 4; ++n)
 	{
 		const Frame shelf = r.Stand("Interior/BookcaseTall", 392.6, -1108 + n * 80.6, Way::South);

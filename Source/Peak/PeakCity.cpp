@@ -39,7 +39,7 @@ constexpr int32 PerLayer = Kinds * Moments;
 constexpr int32 OtherFinish = PerLayer, Panels = PerLayer * 2, Dressed = PerLayer * 3, Rods = PerLayer * 4, AllMeshes = PerLayer * 5;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
-constexpr double WindowSight = 4500.0;  // the cold light of a window is not worth its price from further away
+constexpr double WindowSight = 3200.0;  // the cold light of a window is not worth its price from further away
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 
 /** How much soot the nearest fire has left on a pane, 0 to 1. It rises, so panes above a fire get more than those beside it. */
@@ -307,7 +307,7 @@ void APeakCity::ShowLamp(int32 Index)
 {
 	const FLamp& Lamp = Lamps[Index];
 	const float Share = Lamp.Fault * Lamp.Sag;
-	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
+	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Lamp.bAwake && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
 	{
 		if (Light)
 		{
@@ -335,6 +335,37 @@ void APeakCity::SetRealLamps(bool bReal, bool bWindows)
 		Props->SetLampShadows(bReal);
 	}
 	Refresh();
+}
+
+ULocalLightComponent* APeakCity::MakeSimpleLight(const FLamp& Lamp, const PeakCore::SimpleLamp& Simple)
+{
+	UPointLightComponent* Light = nullptr;
+	if (Simple.ConeDeg > 0.0)
+	{
+		USpotLightComponent* Cone = NewObject<USpotLightComponent>(this, MakeUniqueObjectName(this, USpotLightComponent::StaticClass(), TEXT("SmallLampCone")));
+		Cone->SetInnerConeAngle(static_cast<float>(Simple.ConeDeg * 0.5));
+		Cone->SetOuterConeAngle(static_cast<float>(Simple.ConeDeg));
+		Light = Cone;
+	}
+	else
+	{
+		Light = NewObject<UPointLightComponent>(this, MakeUniqueObjectName(this, UPointLightComponent::StaticClass(), TEXT("SmallLamp")));
+	}
+	Light->SetupAttachment(RootComponent);
+	Light->SetMobility(EComponentMobility::Movable);
+	Light->SetWorldTransform(Lamp.Place);
+	Light->SetCastShadows(false);
+	Light->SetUseInverseSquaredFalloff(false);
+	Light->SetLightFalloffExponent(1.5f);
+	Light->SetIntensity(Lamp.Brightness);
+	Light->SetLightColor(FLinearColor(static_cast<float>(Lamp.Real.Colour.x), static_cast<float>(Lamp.Real.Colour.y), static_cast<float>(Lamp.Real.Colour.z)));
+	Light->SetAttenuationRadius(static_cast<float>(Simple.Reach));
+	Light->SetSpecularScale(0.3f);
+	Light->MaxDrawDistance = 1800.0f; // further away the glowing shade is enough
+	Light->MaxDistanceFadeRange = 500.0f;
+	Light->SetVisibility(false);
+	Light->RegisterComponent();
+	return Light;
 }
 
 ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
@@ -393,6 +424,17 @@ void APeakCity::SetPower(bool bOn)
 	if (Horizon)
 	{
 		Horizon->SetPower(bOn);
+	}
+}
+
+void APeakCity::SetNanite(bool bOn)
+{
+	for (APeakOutdoor* Models : {Outdoor.Get(), Decor.Get()})
+	{
+		if (Models)
+		{
+			Models->SetNanite(bOn);
+		}
 	}
 }
 
@@ -478,8 +520,11 @@ void APeakCity::AddShadeLamps()
 		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
 		Lamp.When = Shade.When;
 		Lamp.Real = Shade.Light;
-		Lamp.Place = FTransform(FRotationMatrix::MakeFromX(Peak::ToUnreal(Shade.Down)).ToQuat(), Peak::ToUnreal(Shade.At));
-		SpotLights.Add(nullptr);
+		const FVector Down = Peak::ToUnreal(Shade.Down), Along = Peak::ToUnreal(Shade.Along);
+		Lamp.Place = FTransform((Along.IsNearlyZero() ? FRotationMatrix::MakeFromX(Down) : FRotationMatrix::MakeFromXZ(Down, Along)).ToQuat(), Peak::ToUnreal(Shade.At));
+		const SimpleLamp Simple = SimpleOf(Shade.Light);
+		Lamp.Brightness = static_cast<float>(Simple.Brightness);
+		SpotLights.Add(MakeSimpleLight(Lamp, Simple));
 	}
 }
 
@@ -517,6 +562,34 @@ void APeakCity::LightWindows(double Now, const FVector& Eye)
 		if (FMath::Abs(Level - Window.Sag) > 0.01f || (Level > 0.0f) != (Window.Sag > 0.0f))
 		{
 			Window.Sag = Level;
+			ShowLamp(Index);
+		}
+	}
+}
+
+void APeakCity::WakeLamps(const FVector& Eye)
+{
+	if (FVector::DistSquared(Eye, WokenFrom) < 2500.0)
+	{
+		return;
+	}
+	if (WokenFrom.X > 1.0e8)
+	{
+		for (int32 Index = 0; Index < FirstWindow; ++Index)
+		{
+			Lamps[Index].bInside = InsideTower(*City, Peak::ToCore(Lamps[Index].Place.GetLocation()));
+		}
+	}
+	WokenFrom = Eye;
+	const Vec3 From = Peak::ToCore(Eye);
+	const bool bEyeInside = InsideTower(*City, From);
+	for (int32 Index = 0; Index < FirstWindow; ++Index) // those of the windows have a rule of their own
+	{
+		FLamp& Lamp = Lamps[Index];
+		const bool bAwake = LampMatters(Peak::ToCore(Lamp.Place.GetLocation()), Lamp.bInside, From, bEyeInside);
+		if (bAwake != Lamp.bAwake)
+		{
+			Lamp.bAwake = bAwake;
 			ShowLamp(Index);
 		}
 	}
@@ -563,6 +636,7 @@ void APeakCity::Tick(float DeltaSeconds)
 	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	double Shock = 0.0;
 	DimLamps(bAfterBlast ? static_cast<float>(PowerInTremor(TremorAge(Now, FlashSiteCount, Shock))) : 1.0f, Eye);
+	WakeLamps(Eye);
 	LightWindows(Now, Eye);
 	if (!bPower)
 	{

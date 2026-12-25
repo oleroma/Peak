@@ -42,6 +42,8 @@ public:
 	bool HasPower() const { return bPower; }
 	/** Lamps with real sizes and units that all throw shadows, or the spot lights of the lower levels, which end at the floor by themselves. With real ones the night may shine in through the windows. */
 	void SetRealLamps(bool bReal, bool bWindows);
+	/** Without Nanite the models of streets and rooms are set up in parts, so that hidden ones can be skipped. */
+	void SetNanite(bool bOn);
 	/** Tips the standing Cedar over its north-western corner. */
 	void SetCedarTilt(double Degrees);
 
@@ -59,6 +61,8 @@ private:
 		float Fault = 1.0f;       // what a damaged supply leaves of it, 0 when it is out
 		float Sag = 1.0f;         // what a shaking building leaves of it. Of a window: how much brighter the sky is than in the deep night
 		bool bWindow = false;     // the night outside, which needs no power
+		bool bInside = false;     // hangs in a tower, not in the street
+		bool bAwake = true;       // could be seen from where the player is
 		double Back = 0.0;        // how far outside of its window that light hangs
 	};
 
@@ -80,11 +84,14 @@ private:
 	/** The night outside every window and every hole in an outer wall, for the levels with real lamps. */
 	void AddWindowLights();
 	ULocalLightComponent* MakeRealLight(const FLamp& Lamp);
+	ULocalLightComponent* MakeSimpleLight(const FLamp& Lamp, const PeakCore::SimpleLamp& Simple);
 	/** Switches and sets both lights of a lamp. Costs nothing when nothing changed. */
 	void ShowLamp(int32 Index);
 	bool IsPresent(PeakCore::Moment When) const;
 	/** The blue hour and whatever blows up on the horizon shine in through the windows. */
 	void LightWindows(double Now, const FVector& Eye);
+	/** Lamps on storeys nobody can see from here cost as much as those in the room, so they go out. */
+	void WakeLamps(const FVector& Eye);
 	/** How much of the power there is, 0 to 1, while the building shakes. */
 	void DimLamps(float Power, const FVector& Eye);
 	/** Gives the tubes, windows and screens the light that ShownPower and bPower leave them. */
@@ -94,7 +101,7 @@ private:
 	bool IsPresent(int32 Mesh) const;
 
 	TArray<FLamp> Lamps;
-	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> SpotLights; // one per lamp, null for those that only glow on the lower levels
+	UPROPERTY() TArray<TObjectPtr<ULocalLightComponent>> SpotLights; // one per lamp, null for windows
 	UPROPERTY() TArray<TObjectPtr<ULocalLightComponent>> RealLights; // one per lamp, none at all until a level wants them
 	bool bRealLamps = false;
 	bool bWindowLight = false;
@@ -105,6 +112,7 @@ private:
 	double ShownFlash = 0.0;
 	float ShownDusk = 1.0f;
 	FVector ShownFrom = FVector(1.0e9); // the place of the eye that the windows were last lit for
+	FVector WokenFrom = FVector(1.0e9); // the place of the eye that lamps were last woken for
 	float ShownPower = 1.0f;
 	TArray<FFaultyLamp> FaultyLamps;
 	bool bAfterBlast = true;

@@ -64,7 +64,7 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 	else
 	{
 		light.Candela = cosy ? 75.0 : 115.0;
-		light.Reach = cosy ? 1050.0 : 1200.0;
+		light.Reach = cosy ? 850.0 : 900.0; // what is left further away is not worth a ray, and each lamp more that reaches a wall is grain on it
 		light.Colour = cosy ? Vec3{1.0, 0.76, 0.48} : Vec3{1.0, 0.92, 0.80};
 		// Like office lamps with a grid: a pool of light under each, and an edge on the wall above which it gets dark. LightField has it dark
 		// from the same angles on, 53 to 76 degrees.
@@ -96,6 +96,7 @@ struct ShadeLamp
 	Vec3 At;
 	Vec3 Down; // where a panel shines
 	Moment When;
+	Vec3 Along{0, 0, 0}; // its long side, when it has one
 };
 
 /** Puts the lamp into a dome that lets nothing through: all of its light goes down, and none of it further out than the edge of the shade allows.
@@ -126,13 +127,39 @@ inline ShadeLamp LampIn(const Placed& place)
 		{
 			UnderDome(lamp.Light, 38.0, 88.0, 0.0, 1.0); // a white disc closes the cloth at its lower end and gives less and less light to the sides
 		}
-		const Vec3 at = model->Light.At;
+		Vec3 at = model->Light.At;
+		if (id == "Interior/MonitorOn" || id == "Interior/MonitorOnB" || id == "Interior/MonitorCracked")
+		{
+			// The whole picture shines. A bulb in front of it would burn a white spot into its middle.
+			lamp.Light.Form = LampLight::Shape::Panel;
+			lamp.Light.Width = 28.0;
+			lamp.Light.Length = 50.0;
+			lamp.Down = place.At.Y;
+			lamp.Along = place.At.X;
+			at.y = 3.5; // the glass is at 2.3
+		}
 		lamp.Light.Reach = model->Light.Reach > 0.0 ? model->Light.Reach : lamp.Light.Reach;
 		lamp.Light.Colour = model->Light.Colour;
 		lamp.At = place.At.ToWorld({at.x * place.Scale.x, at.y * place.Scale.y, at.z * place.Scale.z});
 	}
 	return lamp;
 }
+
+/** The same lamp on the levels without bounced light: no shadows, so it ends before the next storey, and not by the square of the distance, as those of
+ *  LampLook in Skyline.h. It brightens the table and the wall beside it, which takes next to nothing of the frame. */
+struct SimpleLamp
+{
+	double Brightness, Reach;
+	double ConeDeg; // from its middle to its edge. 0: it shines to every side
+};
+inline SimpleLamp SimpleOf(const LampLight& light)
+{
+	const double cone = light.Form == LampLight::Shape::Bulb ? 0.0 : light.DoorLength > 0.0 ? 58.0 : 76.0;
+	return {14.0 * std::sqrt(light.Candela / ShadeCandela), Clamp(light.Reach * 0.5, 90.0, 330.0), cone};
+}
+
+/** The light that a room throws back at people, as a multiple of FillLight in Tactics.h, which is made for the simple lamps. Real ones are that much stronger. */
+constexpr double RealRoomFill = 4.0;
 
 /** Every lit one of them. The heights are those of the shades in PropModels.h. */
 inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
@@ -218,6 +245,23 @@ inline bool InsideTower(const CityLayout& city, const Vec3& p)
 		}
 	}
 	return false;
+}
+
+/** Whether a lamp has to burn for an eye that is here. The engine does not know that floors hide a lamp's light, and pays for all of them in the
+ *  direction of view. A lamp of the street always counts. One in a tower counts up to 50 m away, and for an eye that is in a tower itself on its own
+ *  storey and those next to it, the further to the side the more, because the fallen tower leans. In the windows of the others the tubes glow on. */
+inline bool LampMatters(const Vec3& lamp, bool lampInside, const Vec3& eye, bool eyeInside)
+{
+	if (!lampInside)
+	{
+		return true;
+	}
+	const double aside = std::hypot(lamp.x - eye.x, lamp.y - eye.y), above = std::fabs(lamp.z - eye.z);
+	if (aside > 5000.0)
+	{
+		return false;
+	}
+	return !eyeInside || above < (aside > 3200.0 ? 2.5 : 1.9) * CityLayout::StoreyHeight + (aside > 3200.0 ? 0.0 : 0.15 * aside);
 }
 
 /** How much of the sky and of the city's glow a spot in an outer wall has before it, 1 for all of it. The towers stand close to each other. */

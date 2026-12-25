@@ -9,6 +9,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Fire/SmokeColumn | [Column of black smoke](Tools/assets/build_fire.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us: gas simulated with Mantaflow, the solver inside Blender. |
 | Fire/StrongFire | [Burning car](Tools/assets/build_fire.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us: gas simulated with Mantaflow, the solver inside Blender. |
 | Fire/WideFire | [Fire along a wall](Tools/assets/build_fire.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us: gas simulated with Mantaflow, the solver inside Blender. |
+| Interior/Aquarium | [Aquarium on a cabinet](Tools/assets/decor/clinic_shapes.py) | úlfhams_víkingur, Off Kilter | none granted | Made by us, with works of others in it, cropped and recoloured. They are listed below. |
 | Interior/ArmchairCosy | [Wing chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B073G7BVCT) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ArmchairHotel | [Upholstered tub chair with a wooden frame](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07124WCZY) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ArmchairLeather | [Leather wing chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTSN) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -24,6 +25,8 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/BasinCabinet | [Basin cabinet](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BathMat | [Bath mat](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Terry Cloth from polyhaven.com. |
 | Interior/Bathtub | [Bathtub](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/BattensPile | [Battens pile](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
+| Interior/BeadMaze | [Beads on wires](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/BedChild | [Child's bed](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/BedDoubleMade | [Double bed, made](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/BedDoubleMessy | [Double bed somebody just got out of](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
@@ -31,12 +34,15 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/BedSingle | [Single bed, slept in](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/BeerTap | [Beer tap](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BenchHall | [Hall bench with a cushion](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DBDZ4SG) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/BinBag | [Trashbag](https://polyhaven.com/a/trashbag) | Benny Weimer (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/BinKitchen | [Bin kitchen](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/BinPedal | [Steel bin with a pedal](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/BinderRow | [Binder row](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BlanketFolded | [Blanket, folded](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BlanketThrown | [Blanket, thrown down](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BlindRoller | [Roller blind, half down](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BlindVenetian | [Venetian blind](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/BlocksWooden | [Wooden blocks](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/BlockworkEnd | [Torn end of a plastered wall of blocks](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/BookFaceDown | [Book face down](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BookOpen | [Book open](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -58,26 +64,36 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/BowlStack | [Bowl stack](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/BreadBasket | [Bread basket](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Croissant, Rough Linen from polyhaven.com. |
 | Interior/BricksLoose | [Loose blocks](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
+| Interior/BroomPlastic | [Plastic Broom](https://polyhaven.com/a/plastic_broom) | L (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/BucketFiller | [Bucket filler](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/BucketsShut | [Buckets shut](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CabinetFiles | [Cabinet files](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CabinetFilesOpen | [Cabinet files open](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CabinetMedicine | [Medicine cupboard](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CabinetOffice | [Cabinet office](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CableBundle | [Cable bundle](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CableOrange | [Cable orange](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CableReel | [Cable reel](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CableSpill | [Cable spill](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CableTray | [Cable tray](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CakeBirthday | [Birthday cake with one piece gone](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CallPoint | [Call point](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Camera | [Camera](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CandleGlass | [Candle glass](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CartonBox | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CashRegister | [Cash register](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CeilingLampFlat | [Flat ceiling lamp](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CeilingLampFlatOff | [Flat ceiling lamp, switched off](Tools/assets/decor/home_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CeilingPanelBroken | [Broken ceiling panel](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/CeilingPanelsFallen | [Fallen ceiling panels with a rail](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
+| Interior/CementBag | [Cement Bag](https://polyhaven.com/a/cement_bag) | PierreB3D (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CerealBox | [Cereal box](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/ChairCanteen | [White plastic chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0856FQQKH) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/ChairChild | [Chair for a child](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/ChairConference | [Leather conference chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BZNXCWX) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ChairDesk | [Swivel chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QF9Y248) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ChairDining | [Dining Chair 02](https://polyhaven.com/a/dining_chair_02) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/ChairFolding | [Chair folding](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/ChairMeeting | [Chair meeting](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/ChairMeetingB | [Shell chair with wooden legs](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B085554J7Q) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ChairOffice | [Mesh office chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B00IIFW2L4) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -85,12 +101,15 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/ChairOfficeC | [Twill office chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07MDJYKXR) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ChairVisitor | [Visitor's chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B072Y5MZQH) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ChairWicker | [Chair wicker](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/ClipboardList | [Clipboard](https://polyhaven.com/a/clipboard) | ProgrammerOnCoffee (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/ClipboardNames | [Clipboard names](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/ClothesHangers | [Clothes hangers](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Cotton Jersey, Poly Wool Herringbone from polyhaven.com. |
 | Interior/ClothesHeap | [Clothes heap](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Cotton Jersey, Cotton Jersey, Denim Fabric from polyhaven.com. |
 | Interior/CoatHook | [Coat hook](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Poly Wool Herringbone from polyhaven.com. |
 | Interior/CoatHookB | [Coat hook b](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
 | Interior/CoatRack | [Coat stand](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com. |
 | Interior/CoatStand | [Coat stand](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CoatWhite | [White coat on a hook](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
 | Interior/CoffeeMachineBar | [Coffee machine bar](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CoffeeMachineHome | [Coffee machine home](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CoffeeTableRound | [Round coffee table](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GDSF3MR) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -98,7 +117,16 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/ConsoleTable | [Console table](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YQ46KX) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CoolingUnit | [Cooling unit](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CornerGuard | [Corner guard](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CrateArmy | [Wooden Military Crate](https://polyhaven.com/a/wooden_military_crate) | Prabhjinder Singh (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/CrateGreen | [Old Military Crate, shut](https://polyhaven.com/a/old_military_crate) | Jack Mavar (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/CrateGreenOpen | [Old Military Crate, open](https://polyhaven.com/a/old_military_crate) | Jack Mavar (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/CratePlastic | [Plastic Crate 02](https://polyhaven.com/a/plastic_crate_02) | Fabi_G (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/CratePlasticOpen | [Plastic Crate 03](https://polyhaven.com/a/plastic_crate_03) | Pacific Penguin (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CrumbsWall | [Crumbs along a wall](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
+| Interior/CrutchesPair | [Two crutches at a wall](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainClinic | [Clinic curtain, drawn](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainClinicOpen | [Clinic curtain, pushed aside](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainClinicTorn | [Clinic curtain, torn down](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CurtainOpen | [Curtain, drawn aside](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CurtainRail | [Curtain rail](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CurtainSheer | [Thin curtain](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -108,6 +136,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/CushionPattern | [Cushion with a drawn pattern](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074VJYSKZ) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CushionStriped | [Striped cushion, lying](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07JKJKH43) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CuttingBoard | [Cutting board](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
+| Interior/DefibCabinet | [Defibrillator on the wall](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/DeskBench | [Desk bench](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DeskExecutive | [Desk executive](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com. |
 | Interior/DeskHome | [Writing desk](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075ZBVZST) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -120,6 +149,8 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/DirectoryBoard | [Directory board](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DishRack | [Dish rack](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DishSoap | [Dish soap](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/DispensersWall | [Soap, disinfectant and towels](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/DoctorThings | [Stethoscope, cuff and pad](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/DoorCardReader | [Door card reader](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DoorEntrance | [Door entrance](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/DoorFire | [Door fire](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -130,21 +161,29 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/DoorOffice | [Door office](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Oak Veneer 01 from polyhaven.com. |
 | Interior/DoorPanelWhite | [Door panel white](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DoorSteelService | [Door steel service](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/DrawingsChild | [Drawings of a child](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/DresserTall | [Tall chest of drawers](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YZYJQN) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/DresserWide | [Oak dresser with six drawers](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071P9WJBT) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/DrillYellow | [Drill 01](https://polyhaven.com/a/Drill_01) | Fernando Quinn (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/DripStand | [Drip stand](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/DuctBend | [Duct bend](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DuctRound | [Duct round](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DuctStraight | [Duct straight](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/DustHeap | [Heap of dust](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/ElectricalPanel | [Electrical panel](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/ExamCouch | [Examination couch](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/Extinguisher | [Extinguisher](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/EyeChartLit | [Eye chart, lit](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/FireHoseCabinet | [Fire hose cabinet](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Flipchart | [Flipchart](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/FloodLightFloor | [Flood Lights: two on the floor](https://polyhaven.com/a/flood_lights) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/FloodLightStand | [Flood Lights: two on a stand](https://polyhaven.com/a/flood_lights) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/FloorTileUp | [Floor tile up](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/FridgeOpen | [Fridge open](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Food Lime 01, Lemon, Food Apple 01 from polyhaven.com. |
 | Interior/FridgePro | [Fridge pro](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/FridgeShut | [Fridge shut](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/FruitBowl | [Fruit bowl](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Bananas, Food Apple 01, Pears Asian 01, Lemon, Food Lime 01, Oak Veneer 01 from polyhaven.com. |
+| Interior/GeneratorSmall | [Portable Generator](https://polyhaven.com/a/portable_generator) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/GlassBeer | [Glass beer](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/GlassHeap | [Crumbs of tempered glass](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/GlassRackHanging | [Glass rack hanging](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Dark Wood from polyhaven.com. |
@@ -152,15 +191,23 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/GlassShort | [Glass short](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/GlassWater | [Glass water](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/GlassWine | [Glass wine](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/GloveBoxes | [Boxes of gloves](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/GypsumLeaning | [Gypsum leaning](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/GypsumStack | [Gypsum stack](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/HandTruck | [Hand Truck](https://polyhaven.com/a/hand_truck) | Mutanzom3D (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/HandrailWall | [Handrail wall](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/HatA | [DPC Handmade Hat Brown](https://fuel.gazebosim.org/1.0/GoogleResearch/models/DPC_Handmade_Hat_Brown) | Google Research (Google Scanned Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/HelmetYellow | [Helmet yellow](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/HelmetsHung | [Helmets hung](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/HoodPro | [Hood pro](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/HoodieFloor | [Hoodie floor](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Jogging Melange from polyhaven.com. |
 | Interior/HostStand | [Host stand](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Dark Wood from polyhaven.com. |
 | Interior/IceBucket | [Ice bucket](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/InsulationRolls | [Insulation rolls](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/JacketChair | [Jacket chair](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Denim Fabric from polyhaven.com. |
 | Interior/JarsRow | [Jars row](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/JeansDropped | [Jeans dropped](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Denim Fabric from polyhaven.com. |
+| Interior/JerrycanGreen | [Metal Jerrycan Green](https://polyhaven.com/a/metal_jerrycan_green) | Ulan Cabanilla (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/KettleElectric | [Kettle electric](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Keyboard | [Keyboard](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/KitchenBase60 | [Kitchen base60](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -177,16 +224,21 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/KitchenWall60Open | [Kitchen wall60 open](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/KnifeBlock | [Knife block](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/KnifeRail | [Knife rail](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/LadderAluminium | [Ladder Sectioned 01](https://polyhaven.com/a/ladder_sectioned_01) | MP (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/LampArc | [Arc lamp on a block of marble](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LampBedside | [Bedside lamp, ball of opal glass](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
+| Interior/LampCaged | [Caged Hanging Light](https://polyhaven.com/a/caged_hanging_light) | Ulan Cabanilla (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/LampDesk | [Jointed desk lamp](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/LampExam | [Examination lamp](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LampFloor | [Floor lamp with a fabric shade](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LampOffice | [Lamp office](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LampTable | [Table lamp, glazed vase](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LampTableB | [Table lamp on three legs](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com. |
 | Interior/LampWall | [Wall lamp with half a shade](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/LampWallOff | [Wall lamp with half a shade, its bulb gone](Tools/assets/decor/home_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LaptopOpen | [Laptop open](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LaundryBasket | [Laundry basket](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
+| Interior/LeafletRack | [Leaflets on the wall](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/Letterboxes | [Letterboxes](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LiftDoorsJammed | [Lift doors jammed](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LiftDoorsOpen | [Lift doors open](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com. |
@@ -203,6 +255,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/LightTube150 | [Light tube150](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LightTube150Off | [Light tube150 off](Tools/assets/decor/work_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LightTubeHanging | [Light tube hanging](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/ListSheets | [List sheets](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LobbyBench | [Lobby bench](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LobbyChair | [Leather lounge chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTQV) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/LobbyChairB | [Cube armchair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B076Z2X6M5) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -212,6 +265,9 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/MagazinesPile | [Magazines pile](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MailPile | [Mail pile](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MediaCabinet | [Media cabinet](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07VHNMRY8) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/MedicalBox | [Medical Box](https://polyhaven.com/a/medical_box) | Ulan Cabanilla (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/MedicineSpilled | [Medicine on the floor](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/Megaphone | [Megaphone 01](https://polyhaven.com/a/Megaphone_01) | Ethan Simon-Law (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/MenuCard | [Menu card](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Microwave | [Microwave](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MilkCarton | [Milk carton](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -219,10 +275,12 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/MirrorHall | [Mirror with a small shelf](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com. |
 | Interior/MirrorRound | [Round mirror](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MirrorTall | [Tall mirror, leaning](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
+| Interior/ModelSpine | [Model of a spine](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/MonitorCracked | [Monitor cracked](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MonitorOff | [Monitor off](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MonitorOn | [Monitor on](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MonitorOnB | [Monitor on b](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/MonitorPatient | [Monitor for heart and breath](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/Mouse | [Mouse](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MugA | [Mug a](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/MugB | [Mug b](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -231,9 +289,12 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/Nightstand | [Nightstand with two drawers](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B4W2FFY) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/NightstandHotel | [Nightstand of dark oak](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07177355J) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/NotebookPen | [Notebook pen](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/NumberLed | [Number of who is next](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/OttomanRound | [Round ottoman](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DB8XJZH) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/OxygenCart | [Oxygen on a trolley](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/PanFrying | [Pan frying](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PaperStack | [Paper stack](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/PaperStrip | [Couch paper, dragged along](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/PaperTowel | [Paper towel](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/PaperTray | [Paper tray](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PapersLoose | [Papers loose](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -246,6 +307,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/PendantGlass | [Hanging lamp, ball of opal glass](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PendantMetal | [Hanging lamp, enamelled dome](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PhoneDesk | [Phone desk](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/PhonesCrate | [A crate of telephones](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/PinboardWall | [Pinboard wall](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PipePair | [Pipe pair](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PipeSprinkler | [Pipe sprinkler](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -259,6 +321,8 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/PlasterSheet | [Broken board on the floor](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/PlateDinner | [Plate dinner](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PlateStack | [Plate stack](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/PosterChest | [Poster, the lungs](Tools/assets/decor/clinic_shapes.py) | Mikael Häggström, M.D., Off Kilter | none granted | Made by us, with works of others in it, cropped and recoloured. They are listed below. |
+| Interior/PosterHand | [Poster, the hand](Tools/assets/decor/clinic_shapes.py) | Mikael Häggström, M.D., Off Kilter | none granted | Made by us, with works of others in it, cropped and recoloured. They are listed below. |
 | Interior/PotLarge | [Pot large](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PotSmall | [Pot small](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/PrinterFloor | [Printer floor](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -268,6 +332,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/RackShut | [Rack shut](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/RadiatorOffice | [Radiator office](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/RadiatorPanel | [Radiator](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/RadioSet | [Vintage Radio Transceiver](https://polyhaven.com/a/vintage_radio_transceiver) | Mateusz Sadek (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/RangePro | [Range pro](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/ReceptionDesk | [Reception desk](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com. |
 | Interior/RugBerber | [Berber rug, white wool with dark lines](Tools/assets/decor/home_shapes.py) | Amazon.com (Amazon Berkeley Objects), Off Kilter | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
@@ -277,12 +342,18 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/RugPersianBlue | [Persian rug, blue and worn](Tools/assets/decor/home_shapes.py) | Amazon.com (Amazon Berkeley Objects), Off Kilter | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
 | Interior/RugRound | [Round rug](Tools/assets/decor/home_shapes.py) | Amazon.com (Amazon Berkeley Objects), Off Kilter | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
 | Interior/RugRunner | [Long narrow rug for a hallway](Tools/assets/decor/home_shapes.py) | Amazon.com (Amazon Berkeley Objects), Off Kilter | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
+| Interior/SanitizerPost | [Stand for clean hands](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/ScaffoldTower | [Scaffold tower](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Plywood from polyhaven.com. |
+| Interior/ScaleHeight | [Scale with a rod for the height](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/ScarfHook | [Scarf hook](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Wool Boucle from polyhaven.com. |
+| Interior/ScreenFolding | [Folding screen](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/ScreenProjection | [Projection screen with the last slide](Tools/assets/decor/work_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/SeatRow3 | [Three seats on a beam](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/SecurityDesk | [Security desk](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com. |
 | Interior/ServerTrolley | [Server trolley](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/ServingTrolley | [Serving trolley](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Dark Wood, Rough Linen from polyhaven.com. |
 | Interior/ShakerSet | [Shaker set](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/SharpsBin | [Bin for sharp things](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/ShelfWall | [Shelf on two brackets](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
 | Interior/ShirtDropped | [Shirt dropped](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Cotton Jersey from polyhaven.com. |
 | Interior/ShoeLost | [Shoe lost](Tools/assets/decor/small_shapes.py) | Google Research (Google Scanned Objects), Peak | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
@@ -294,10 +365,15 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/ShowerCabin | [Shower cabin](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SideTableWood | [Oak side table with a drawer](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074KLFZRM) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/SideboardWood | [Sideboard](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B79WSKT) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/SignClinic | [Lit sign of the clinic](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/SignExit | [Sign exit](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SignExitDoor | [Sign exit door](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SignExitWall | [Sign exit wall](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SignExitWallLeft | [Sign exit wall left](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/SinkClinic | [Basin with a long tap](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/SlabChunks | [Chunks of a floor slab](Tools/assets/decor/wreck_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Rubble from polyhaven.com. |
+| Interior/SlabPieceA | [Broken floor slab, large](Tools/assets/decor/wreck_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Rubble from polyhaven.com. |
+| Interior/SlabPieceB | [Broken floor slab](Tools/assets/decor/wreck_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Rubble from polyhaven.com. |
 | Interior/SmokeDetector | [Smoke detector](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Socket | [Socket](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SocketDouble | [Socket double](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -311,6 +387,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/SpeedGateNext | [Speed gate next](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SpeedGateOpen | [Speed gate open](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SpiceRack | [Spice rack](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
+| Interior/SprayCans | [Spray Paint Bottles](https://polyhaven.com/a/spray_paint_bottles) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/SprinklerHead | [Sprinkler head](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/StairRailing | [Stair railing](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/StairRailingSlope | [Stair railing slope](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -318,8 +395,15 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/SteelShelfPots | [Steel shelf pots](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SteelSink | [Steel sink](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/StockPots | [Stock pots](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/StoolClinic | [Stool on castors](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/Stretcher | [Stretcher](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/StudSingle | [Stud single](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/StudWall | [Stud wall](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/StudWallHalf | [Stud wall half](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/SwabJars | [Jars with swabs](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/SwitchDouble | [Switch double](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SwitchLight | [Switch light](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/TableChild | [Table for children](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/TableCloth | [Table cloth](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rough Linen from polyhaven.com. |
 | Interior/TableClothLong | [Table cloth long](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
 | Interior/TableClothRound | [Table cloth round](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rough Linen from polyhaven.com. |
@@ -332,10 +416,18 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/Toaster | [Toaster](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Toilet | [Toilet](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/ToiletPaper | [Toilet paper](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/ToolboxMetal | [Metal Toolbox](https://polyhaven.com/a/metal_toolbox) | Mateusz Sadek (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/ToothbrushCup | [Toothbrush cup](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/TowelDropped | [Towel dropped](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Terry Cloth from polyhaven.com. |
 | Interior/TowelRail | [Towel rail](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Terry Cloth from polyhaven.com. |
 | Interior/TowelStack | [Towel stack](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Terry Cloth from polyhaven.com. |
+| Interior/TrayChild | [What a child had in its pockets](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/TrayInstruments | [Tray with instruments](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/TrayMan | [What a man had in his pockets](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/TrayOld | [Pills, glasses and a photograph](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/TrayWoman | [What a woman had with her](Tools/assets/decor/site_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/TrolleyDrawers | [Trolley with drawers](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/TrowelSteel | [Trowel 01](https://polyhaven.com/a/trowel_01) | Satyaki Mandal (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/UpsCabinet | [Ups cabinet](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/UtensilJar | [Utensil jar](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/VendingMachine | [Vending machine](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -353,9 +445,11 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/WashingMachine | [Washing machine](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/WasteBin | [Waste bin](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/WaterCooler | [Water cooler](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/Wheelchair | [Wheelchair 01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/WhiteboardWall | [Whiteboard wall](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/WineBucket | [Wine bucket](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
 | Interior/WineShelf | [Wine shelf](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Dark Wood from polyhaven.com. |
+| Interior/XrayBoxOn | [Light box with radiographs](Tools/assets/decor/clinic_shapes.py) | Mikael Häggström, M.D., Off Kilter | none granted | Made by us, with works of others in it, cropped and recoloured. They are listed below. |
 | Marks/AshScatter | [Flakes of ash](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections015 from ambientcg.com. |
 | Marks/Confetti | [Confetti and streamers](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Marks/CrackA | [Crack running up a wall](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -373,6 +467,16 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Marks/DustFootprints | [Footprints in plaster dust](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections015 from ambientcg.com. |
 | Marks/DustSpread | [Plaster dust on a floor](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections015 from ambientcg.com. |
 | Marks/DustStrip | [Plaster dust along a wall](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections015 from ambientcg.com. |
+| Marks/Figure0 | [A stencilled 0](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure1 | [A stencilled 1](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure2 | [A stencilled 2](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure3 | [A stencilled 3](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure4 | [A stencilled 4](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure5 | [A stencilled 5](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure6 | [A stencilled 6](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure7 | [A stencilled 7](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure8 | [A stencilled 8](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/Figure9 | [A stencilled 9](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
 | Marks/GlassScatter | [Splinters of glass](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Marks/HandprintsSoot | [Sooty hand prints](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures Fingerprints004 from ambientcg.com. |
 | Marks/HandsDoor | [Greasy shade of many hands](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures Fingerprints002, Fingerprints007 from ambientcg.com. |
@@ -397,6 +501,11 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Marks/SpillCoffee | [Spilt coffee](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections016 from ambientcg.com. |
 | Marks/SpillFood | [Spilt pasta](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures Smear008 from ambientcg.com. |
 | Marks/SpillWine | [Spilt red wine](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections016 from ambientcg.com. |
+| Marks/SprayArrow | [A sprayed arrow](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/SprayCross | [A sprayed cross](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/SprayLine | [A sprayed line on a floor](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/SprayTallyFive | [Five, as one counts with strokes](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
+| Marks/SprayTallyThree | [Three sprayed strokes](Tools/assets/decor/marks.py) | Off Kilter | none granted | Made by us. |
 | Marks/StainCeiling | [Water stain on a ceiling](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections014, SurfaceImperfections008 from ambientcg.com. |
 | Marks/StainCeilingB | [Water stain on a ceiling, long](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections014, SurfaceImperfections008 from ambientcg.com. |
 | Marks/WearPath | [Worn path along a corridor](Tools/assets/decor/marks.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 pictures SurfaceImperfections016 from ambientcg.com. |
@@ -989,12 +1098,14 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Surfaces/FloorPlanksDark | [Old Wooden Floor 02](https://polyhaven.com/a/old_wooden_floor_02) | Charlotte Baglioni, Jenelle van Heerden (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorQuarry | [Floor quarry](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorRaised | [Floor raised](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
+| Surfaces/FloorScreed | [Floor screed](https://github.com/oleroma/Peak) | Off Kilter | none granted | none |
 | Surfaces/FloorTerracotta | [Floor terracotta](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | drawn by us, with pieces of Patio Tiles by Dario Barresi (Poly Haven) (CC0-1.0) |
 | Surfaces/FloorTerrazzo | [Floor terrazzo](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorTiles | [Terrazzo001](https://ambientcg.com/view?id=Terrazzo001) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
 | Surfaces/FloorTilesGrey | [Floor tiles grey](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorVinyl | [Floor vinyl](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/GypsumBroken | [Gypsum broken](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
+| Surfaces/GypsumTaped | [Gypsum taped](https://github.com/oleroma/Peak) | Off Kilter | none granted | none |
 | Surfaces/KitchenTiles | [Plastic010](https://ambientcg.com/view?id=Plastic010) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
 | Surfaces/Leather | [Leather037](https://ambientcg.com/view?id=Leather037) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
 | Surfaces/LobbyStone | [Terrazzo019L](https://ambientcg.com/view?id=Terrazzo019L) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
@@ -1056,6 +1167,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 
 | Work | Author | Licence | Used in | Taken from |
 | --- | --- | --- | --- | --- |
+| [125L planted tank](https://commons.wikimedia.org/wiki/File:125L_planted_tank.jpg) | úlfhams_víkingur | [CC-BY-2.0](https://creativecommons.org/licenses/by/2.0/) | Interior/Aquarium | upload.wikimedia.org |
 | [B0723DGNGY](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0723DGNGY) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/RugPersian | amazon-berkeley-objects.s3.amazonaws.com |
 | [B0732D26B2](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0732D26B2) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/RugModern | amazon-berkeley-objects.s3.amazonaws.com |
 | [B075Z8HXFM](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075Z8HXFM) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/RugRunner | amazon-berkeley-objects.s3.amazonaws.com |
@@ -1082,6 +1194,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | [Modular Airduct Rectangular 01](https://polyhaven.com/a/modular_airduct_rectangular_01) | James Ray Cock | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/FrontRoofDuct | https://api.polyhaven.com/files/modular_airduct_rectangular_01 |
 | [Modular Street Seating](https://polyhaven.com/a/modular_street_seating) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/Bench | https://polyhaven.com/a/modular_street_seating |
 | [NYC 80's Traffic Light](https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d) | evgenymur | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Street/SignalHanging, Street/SignalMast, Street/SignalPole | https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d |
+| [Normal posteroanterior (PA) chest radiograph (X-ray)](https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg) | Mikael Häggström, M.D. | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Interior/PosterChest, Interior/XrayBoxOn | upload.wikimedia.org |
 | [Outdoor Table Chair Set 01](https://polyhaven.com/a/outdoor_table_chair_set_01) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/CafeChair, Street/CafeChairFallen, Street/CafeTable | https://polyhaven.com/a/outdoor_table_chair_set_01 |
 | [Planter Box 01](https://polyhaven.com/a/planter_box_01) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/Planter | https://polyhaven.com/a/planter_box_01 |
 | [Reebok SH NEWPORT LOW](https://fuel.gazebosim.org/1.0/GoogleResearch/models/Reebok_SH_NEWPORT_LOW) | Google Research (Google Scanned Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/ShoesSport | huggingface.co |
@@ -1098,6 +1211,8 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | [Trashbag](https://polyhaven.com/a/trashbag) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/BasketFallen, Street/BasketFull | https://polyhaven.com/a/trashbag |
 | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/UtilityBox | https://polyhaven.com/a/utility_box_01 |
 | [Womens Betty Chukka Boot in Salt Washed Red AL2YrOt9CRy](https://fuel.gazebosim.org/1.0/GoogleResearch/models/Womens_Betty_Chukka_Boot_in_Salt_Washed_Red_AL2YrOt9CRy) | Google Research (Google Scanned Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/ShoesChild | huggingface.co |
+| [X-ray of a normal knee by anteroposterior projection](https://commons.wikimedia.org/wiki/File:X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg) | Mikael Häggström, M.D. | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Interior/XrayBoxOn | upload.wikimedia.org |
+| [X-ray of normal hand by dorsoplantar projection](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg) | Mikael Häggström, M.D. | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Interior/PosterHand | upload.wikimedia.org |
 
 ## Licence of Microsoft Rocketbox Avatar Library
 

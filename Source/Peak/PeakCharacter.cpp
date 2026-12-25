@@ -22,6 +22,7 @@
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
 #include "PeakPerson.h"
+#include "PeakQuality.h"
 #include "PeakShapes.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
@@ -577,7 +578,7 @@ void APeakCharacter::UpdateFill(double DeltaSeconds)
 	const APlayerCameraManager* Viewer = UGameplayStatics::GetPlayerCameraManager(this, 0);
 	const FVector Chest = ChestLocation();
 	const bool bLit = Game && Game->City() && Game->City()->HasPower() && Viewer;
-	const double Wanted = bLit ? APeakBot::FillAt(Game->City()->Layout(), Chest, FVector::Dist(Chest, Viewer->GetCameraLocation())) : 0.0;
+	const double Wanted = bLit ? APeakBot::FillAt(Game->City()->Layout(), Chest, FVector::Dist(Chest, Viewer->GetCameraLocation())) * (Peak::Features().RealLamps ? PeakCore::RealRoomFill : 1.0) : 0.0;
 	if (FMath::Abs(Wanted - Fill) < 0.004 && (Wanted > 0.0 || Fill <= 0.0))
 	{
 		return; // nobody sees that, and it would go to every part of the body and the gun

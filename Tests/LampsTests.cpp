@@ -42,7 +42,9 @@ static void Panels(const CityLayout& city)
 		EXPECT(light.Form == LampLight::Shape::Panel && light.Width > 0.0 && light.Length >= light.Width);
 		EXPECT((light.Candela > 200.0) == outdoors);
 		// At the edge of its reach a lamp is dimmer than moonlight, or one would see where its light is cut off.
-		EXPECT(light.Candela * 1.0e4 / (light.Reach * light.Reach) < 1.0);
+		// Where it is cut off there is next to nothing left. Rooms are 3 m high, so a lamp with doors shines that far only past their edge.
+		const double aside = light.DoorLength > 0.0 ? std::cos(light.DoorDeg * DegToRad) : 1.0;
+		EXPECT(light.Candela * aside * 1.0e4 / (light.Reach * light.Reach) < 1.0);
 	}
 	EXPECT(lamps > 300 && street > 10);
 	EXPECT(buried <= lamps / 50);
@@ -70,6 +72,10 @@ static void Shades(const CityLayout& city)
 		}
 		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach >= 200.0); // a candle or a screen lights its table and the faces round it
 		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
+		// Without shadows it must not reach through more than one floor, and it stays weaker than two ceiling lamps.
+		const SimpleLamp simple = SimpleOf(lamp.Light);
+		EXPECT(simple.Reach <= 330.0 && simple.Brightness > 1.0 && simple.Brightness < 2.0 * CeilingLamp.Brightness);
+		EXPECT((simple.ConeDeg > 0.0) == (lamp.Light.Form == LampLight::Shape::Panel) && simple.ConeDeg < 80.0);
 		// The glowing box of the lamp itself is around the light. Nothing else may be.
 		for (const Block& b : city.Blocks)
 		{
@@ -145,10 +151,38 @@ static void Burning()
 	}
 }
 
+static void Sleeping(const CityLayout& city)
+{
+	const Vec3 eye{0, 0, 5000};
+	EXPECT(LampMatters({900, 0, 5150}, true, eye, true) && LampMatters({900, 0, 5150 + CityLayout::StoreyHeight}, true, eye, true)); // this storey and the next
+	EXPECT(!LampMatters({300, 0, 5150 + 3 * CityLayout::StoreyHeight}, true, eye, true));
+	EXPECT(LampMatters({300, 0, 5150 + 3 * CityLayout::StoreyHeight}, true, eye, false)); // from outside through the windows
+	EXPECT(LampMatters({0, 9000, 300}, false, eye, true) && !LampMatters({0, 9000, 300}, true, eye, true));
+	// Every lamp of every tower, for an eye beside each of them: it burns itself, and most others sleep.
+	std::vector<Vec3> all;
+	for (const Block& block : city.Blocks)
+	{
+		if (IsPanelLamp(block) && InsideTower(city, block.Box.Origin))
+		{
+			all.push_back(block.Box.Origin);
+		}
+	}
+	double awake = 0.0;
+	for (const Vec3& from : all)
+	{
+		EXPECT(LampMatters(from, true, from, true));
+		awake += static_cast<double>(std::count_if(all.begin(), all.end(), [&](const Vec3& lamp) { return LampMatters(lamp, true, from, true); }));
+	}
+	awake /= static_cast<double>(all.size() * all.size());
+	std::printf("%d ceiling lamps in the towers, %.0f %% of them awake\n", static_cast<int>(all.size()), awake * 100.0);
+	EXPECT(awake < 0.5);
+}
+
 int main()
 {
 	const CityLayout city;
 	Panels(city);
+	Sleeping(city);
 	Shades(city);
 	Windows(city);
 	Shadows();
