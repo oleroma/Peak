@@ -27,6 +27,7 @@ struct Features
 	bool Nanite = false;
 	bool VirtualShadows = false; // of the moon, sharp down to a railing
 	bool RealLamps = false;      // lamps and fires in the units and sizes of Core/Lamps.h
+	bool WindowLight = false;    // beside them the cold light of the night, one more lamp for every window near the player
 
 	bool operator==(const Features&) const = default;
 };
@@ -43,6 +44,7 @@ inline Features FeaturesFor(QualityLevel level, const Features& wish, bool cardT
 	on.VirtualShadows = full && wish.VirtualShadows;
 	// Lamps with real units shine through floors when they throw no shadows. The spot lights of the lower levels end there.
 	on.RealLamps = on.MegaLights && wish.RealLamps;
+	on.WindowLight = on.RealLamps && wish.WindowLight;
 	return on;
 }
 
@@ -157,7 +159,7 @@ inline LensLook LensFor(QualityLevel level, const Features& on)
 	{
 		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f, 1.32f, 1.0f, 1.0f};
 	}
-	return {4.5f, 0.1f, 0.4f, -1.4f, -0.2f, 0.75f, 0.7f, 0.32f, 2.64f, 3.0f, -0.8f};
+	return {4.5f, 0.1f, 0.4f, -1.4f, 1.0f, 0.75f, 0.7f, 0.32f, 1.6f, 4.5f, -0.8f};
 }
 
 /** Graphics built into the processor. The memory says nothing: some of them claim 8 GB of the PC's own. */

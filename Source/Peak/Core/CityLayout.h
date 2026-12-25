@@ -32,6 +32,7 @@
 #include "Placed.h"
 #include "PropModels.h"
 #include "Rooms/Flats.h"
+#include "Rooms/Restaurant.h"
 #include "Rooms/Wake.h"
 #include "StreetPlan.h"
 #include "TowerWalls.h"
@@ -5140,8 +5141,8 @@ private:
 		AddWallLamp(OnWall(g, {300, DoorSide + 6, 0}, {0, 1, 0}), true);
 		AddWallLamp(OnWall(g, {760, DoorSide + 6, 0}, {0, 1, 0}), true);
 		AddWallLamp(OnWall(g, {-450, RoomSide - 6, 0}, {0, -1, 0}), true);
-		AddCeilingLamp(g, 150, -295);
-		AddCeilingLamp(g, -900, -295);
+		AddCeilingLamp(g, 150, -295, false, Surface::WarmLight); // nobody hangs office lamps in a hotel
+		AddCeilingLamp(g, -900, -295, false, Surface::WarmLight);
 		const Frame trolley = Place(g, {-260, -366, 0});
 		Add(trolley, {-52, -24, 14}, {52, 24, 18}, Surface::Steel);
 		Add(trolley, {-52, -24, 18}, {-30, 24, 98}, Surface::Fabric); // the laundry sack
@@ -5210,8 +5211,8 @@ private:
 		DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(g, {-1000, -605, 0}), PropPaint::Wood, {0.95, 0.95, 0.533});
 		Add(Place(g, {-1000, -610, 40}, 0.3), {-14, -20, 0}, {14, 20, 1.5}, Surface::White);
 		AddPlant(Place(g, {-1110, -460, 0}), 130);
-		AddCeilingLamp(g, -700, -600);
-		AddCeilingLamp(g, 700, 600);
+		AddCeilingLamp(g, -700, -600, false, Surface::WarmLight);
+		AddCeilingLamp(g, 700, 600, false, Surface::WarmLight);
 		AddPlant(Place(g, {450, 450, 0}), 120);
 		AddLitter(g, {-900, -350, 0}, {900, -240, 0}, 10, 512);
 	}
@@ -5251,7 +5252,7 @@ private:
 		Rooms::FurnishFlats(kit);
 	}
 
-	/** Birch 20. Every table is laid and every candle burns, and where the western windows were is another tower. */
+	/** Every table is laid and every candle burns, and where the western windows were is another tower. */
 	void BuildRestaurant()
 	{
 		constexpr int K = RestaurantStorey;
@@ -5265,8 +5266,8 @@ private:
 		AddWall(g, false, -520, 330, 850, {{720, 120}});
 		AddWall(g, true, 330, -520, -40);
 		AddWall(g, true, 850, -520, -40);
-		AddWalk(g, Region::Birch, K, {{640, 600}, {600, 460}, {600, 330}, {600, 60}, {930, 60}, {930, -250}, {930, -560}, {930, -800}, {262, 60}, {262, -280}, {262, -600}, {600, -600}, {460, 40}, {460, -110}, {600, -280}, {720, -440}, {720, -600},
-			{20, 60}, {20, -340}, {-200, -330}, {-220, 60}, {-240, 330}, {60, 330}, {330, 330}, {900, 330}, {1080, 600}, {-150, 600}});
+		AddWalk(g, Region::Birch, K, {{640, 600}, {600, 460}, {600, 330}, {700, 262}, {800, 165}, {800, 58}, {600, 56}, {460, 40}, {932, 60}, {932, -250}, {932, -560}, {930, -800}, {932, 330}, {240, 60}, {240, -20}, {240, -160}, {236, -420}, {240, -578}, {600, -570}, {720, -590},
+			{460, -110}, {460, -172}, {714, -172}, {714, -374}, {566, -374}, {720, -450}, {240, 352}, {60, 352}, {-262, 200}, {-262, -24}, {-110, -24}, {10, -24}, {10, -340}, {-120, -340}, {-262, -330}, {-250, 380}, {-190, 480}, {-60, 560}, {1080, 600}});
 
 		// Where Cedar came through: the edge of the floor, heaped high enough that nobody walks off it.
 		Random torn(531);
@@ -5280,62 +5281,11 @@ private:
 			AddLine(g, {-360, y, 60}, {-450, y + 60, 130}, 1.2, Surface::Steel);
 		}
 		AddFire(g.ToWorld({-340, -200, 0}), 35);
+		AddFire(g.ToWorld({1100, -1080, 0}), 60); // the corner beyond the last table
 
-		Add(g, {-330, -390, 0}, {324, 394, 0.6}, Surface::Wood); // boards, but not in the kitchen
-		Add(g, {856, -740, 0}, {1170, 394, 0.6}, Surface::Wood);
-		Add(g, {330, -34, 0}, {850, 394, 0.6}, Surface::Wood);
-		static constexpr double Tables[][3] = {{120, -150, 0}, {-120, -140, 1}, {-90, 200, 0}, {140, 200, 0}, {420, 200, 0}, {1080, 200, 1}, {1085, -90, 0}, {1085, -400, 0}, {120, -640, 0}, {440, -700, 1}, {1090, -700, 0}};
-		for (const auto& t : Tables)
-		{
-			AddCandleTable(Place(g, {t[0], t[1], 0}, t[2] > 0.5 ? 0.3 : 0.0), t[2] > 0.5);
-		}
-		// Benches back to back are for crouching, the wine shelves for standing.
-		Add(g, {-10, 70, 0}, {10, 330, 118}, Surface::Wood);
-		Add(g, {-13, 68, 118}, {13, 332, 122}, Surface::Fabric);
-		Add(g, {990, -250, 0}, {1168, -234, 118}, Surface::Wood);
-		Add(g, {988, -253, 118}, {1169, -231, 122}, Surface::Fabric);
-		Add(g, {700, 250, 0}, {740, 393, 200}, Surface::Wood);
-		Add(g, {560, -790, 0}, {800, -750, 200}, Surface::Wood);
-		for (const double h : {40.0, 100.0, 160.0})
-		{
-			Add(g, {698, 256, h}, {742, 388, h + 10}, Surface::DarkConcrete);
-			Add(g, {566, -792, h}, {794, -748, h + 10}, Surface::DarkConcrete);
-		}
-
-		// The desk where one waited to be seated, with the book still open.
-		Add(g, {490, 300, 0}, {550, 360, 108}, Surface::Wood);
-		Add(Place(g, {520, 330, 108}, 0.2), {-15, -22, 0}, {15, 22, 2}, Surface::White);
-		Add(g, {494, 304, 108}, {502, 312, 122}, Surface::WarmLight);
-		AddCeilingLamp(g, 620, 600);
-		AddCeilingLamp(g, 120, -20, false, Surface::WarmLight);
-		AddCeilingLamp(g, 1000, -20, true, Surface::WarmLight);
-		AddCeilingLamp(g, 600, -660, false, Surface::WarmLight);
-
-		// The kitchen: steel, steam and a knife stopped halfway through an onion.
-		Add(g, {337, -513, 0}, {600, -450, 88}, Surface::Steel);
-		for (const double x : {380.0, 460.0, 540.0})
-		{
-			Add(g, {x - 14, -500, 88}, {x + 14, -472, 110}, Surface::Steel);
-			DressAs(Blocks.size() - 1, PropKind::Pot, Place(g, {x, -486, 88}), PropPaint::White, {1.1, 1.1, 1.4});
-			Add(g, {x - 10, -466, 88}, {x + 10, -458, 89}, Surface::Ember);
-		}
-		Add(g, {337, -513, 200}, {600, -440, 250}, Surface::Steel); // the hood
-		Add(g, {540, -200, 0}, {760, -140, 88}, Surface::Steel);
-		Add(g, {560, -190, 88}, {610, -155, 91}, Surface::Wood);
-		Add(g, {578, -180, 91}, {588, -170, 98}, Surface::White);
-		Add(g, {780, -510, 0}, {843, -200, 196}, Surface::Steel); // the cold store
-		Add(g, {337, -400, 0}, {380, -180, 190}, Surface::Steel);
-		AddCeilingLamp(g, 600, -300);
-
-		// The corner beyond the last table burns.
-		AddFire(g.ToWorld({1100, -1080, 0}), 60);
-		AddLitter(g, {40, -700, 0}, {1100, 350, 0}, 14, 533);
-		// Whoever sat here pushed the table over.
-		const Frame turned = OnSide(Place(g, {840, 190, 42}, -0.3));
-		Add(turned, {-62, -42, 0}, {62, 42, 5}, Surface::Wood);
-		Add(turned, {-5, -5, 5}, {5, 5, 66}, Surface::Steel);
-		DressAs(Blocks.size() - 2, PropKind::PedestalTable, TopDown(Place(turned, {0, 0, 70})), PropPaint::Wood, {1.3, 0.93, 0.933});
 		DropSlab(K - 1, 0, 800);
+		RoomKit kit = KitFor(Region::Birch, K);
+		Rooms::FurnishRestaurant(kit);
 	}
 
 	/** Birch 13. Everything else in the city is dark, but these fans still run. */
@@ -5859,19 +5809,6 @@ private:
 			AddCeilingLamp(g, 316, 40, true, warm);
 		}
 		{
-			// The restaurant: coolers for the cakes and the wine, and the menu on the wall of the stairs.
-			const Frame g = FloorOf(Region::Birch, RestaurantStorey);
-			AddLitCabinet(OnWall(g, {1168, -566, 0}, {-1, 0, 0}), 46, 186, warm);
-			AddLitCabinet(Place(g, {190, -798, 0}), 52, 186, warm);
-			Add(g, {6, -700, 74}, {9, -500, 206}, Surface::White);
-			for (int n = 0; n < 12; ++n)
-			{
-				const double y = n < 6 ? -688 : -592, z = 182 - n % 6 * 18.0;
-				Add(g, {9, y, z}, {9.6, y + 40 + 36 * Luck(g.ToWorld({9, y, z})), z + 4}, n % 6 == 0 ? Surface::Fabric : Surface::DarkConcrete);
-			}
-			AddCeilingLamp(g, 92, -600, true, warm);
-		}
-		{
 			// The ruin: one lamp of the flat behind him still burns.
 			const Frame g = FloorOf(Region::Birch, RuinStorey);
 			AddCeilingLamp(g, 712, 230, true, warm);
@@ -5978,13 +5915,13 @@ private:
 		bandage({530, 60}, 75);
 
 		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, OfficeStorey, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
-		crew(MP5A3, {-90, -260}, {540, -260}, {-730, 0}, {220, 260});
+		crew(MP5A3, {-90, 0}, {540, -260}, {-730, 0}, {220, 260});
 		crew(Glock17, {200, -985}, {500, -600}, {820, -700}, {900, -290});
 		rounds(Glock17, 10, {860, -1130}, 90);
 		bandage({480, 1080}, 76);
 
 		stop("hotel", "This way is blocked too. Cross over.", Region::Birch, HotelStorey, Tension::Fight, {-560, -680}, {-650, -295}, {445, 698}, {200, -295}, {-200, 130});
-		crew(MP5A3, {850, -300}, {-650, -295}, {200, -295}, {600, 80});
+		crew(MP5A3, {460, -100}, {-650, -295}, {200, -295}, {600, 80});
 		crew(MP5A3, {200, -60}, {-60, -110}, {-320, 270}, {-800, -100});
 		rounds(MP5A3, 20, {-950, 300}, 55);
 		bandage({460, 330}, 74);
@@ -5995,13 +5932,13 @@ private:
 		rounds(M870, 6, {-480, 500}, 0);
 		bandage({600, -250}, 84);
 
-		stop("restaurant", "Get to the other side.", Region::Birch, RestaurantStorey, Tension::Worst, {620, 560}, {600, 330}, {930, -800}, {930, -250}, {262, -280});
-		crew(M870, {930, -560}, {600, 60}, {930, 60}, {262, 60});
-		crew(MP5A3, {600, -280}, {460, 40}, {720, -440}, {20, 60});
-		crew(MP5A3, {262, -600}, {262, 60}, {600, -600}, {600, 60});
-		rounds(MP5A3, 20, {700, -170}, 88);
-		rounds(M870, 6, {-110, 176}, 75);
-		bandage({360, -480}, 88);
+		stop("restaurant", "Get to the other side.", Region::Birch, RestaurantStorey, Tension::Worst, {470, 652}, {600, 380}, {930, -800}, {932, -250}, {240, -160});
+		crew(M870, {932, -560}, {600, 56}, {932, 60}, {240, 60});
+		crew(MP5A3, {460, -176}, {490, 60}, {720, -450}, {10, -24}); // in the cold light behind the bar: the first thing one sees
+		crew(MP5A3, {240, -578}, {240, 60}, {600, -570}, {600, 56});
+		rounds(MP5A3, 20, {700, -84}, 90);
+		rounds(M870, 6, {682, 146}, 110);
+		bandage({820, -88}, 90);
 
 		stop("fallen tower", "Cross into the tower that fell.", Region::Birch, CrossingStorey, Tension::Quiet, {600, 600}, {600, 200}, {-600, -200});
 		bandage({700, 560}, 0);
@@ -6041,11 +5978,11 @@ private:
 		bandage({1000, 600}, 0);
 
 		stop("quiet crossing", "Blocked again. Cross over.", Region::Alder, QuietStorey, Tension::Uneasy, {620, 560}, {600, 200}, {-445, -502});
-		crew(MP5A3, {-600, -200}, {200, -200}, {-600, 200}, {200, 200});
+		crew(MP5A3, {-200, -200}, {600, 200}, {-600, -200}, {200, -200});
 
 		stop("parking deck", "Get out of here.", Region::Alder, DeckStorey, Tension::Worst, {-600, -640}, {-650, -300}, {445, 698}, {-300, -250}, {-60, -985});
 		crew(M4A1, {430, -210}, {-650, -230}, {400, 100}, {430, -960});
-		crew(M870, {-60, -985}, {-540, -985}, {68, -640}, {-650, -300});
+		crew(M870, {0, -860}, {-540, -985}, {68, -640}, {-650, -300});
 		crew(AKM, {840, 330}, {430, -210}, {1040, 0}, {500, 470});
 		rounds(M4A1, 10, {300, 330}, 0);
 		rounds(M870, 4, {-660, -110}, 0);
@@ -6061,6 +5998,8 @@ private:
 		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, 775}, {-2700, -25}, {500, -425}); // past the last tables of the cafe, under a lamp
 		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
 		crew(M4A1, {-1150, 325}, {-3100, 775}, {-1100, 775}, {-1900, -25});
+		// Among the stopped cars nobody sees the first one well. This one stands by the last of them and has whoever hides there from the front.
+		crew(M4A1, {-200, -450}, {-3100, 775}, {-200, -450}, {-200, -450});
 		bandage({-2500, 775}, 0);
 	}
 

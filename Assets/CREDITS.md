@@ -64,11 +64,13 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/CableBundle | [Cable bundle](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CableSpill | [Cable spill](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CableTray | [Cable tray](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CakeBirthday | [Birthday cake with one piece gone](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CallPoint | [Call point](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Camera | [Camera](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CandleGlass | [Candle glass](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CashRegister | [Cash register](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CeilingLampFlat | [Flat ceiling lamp](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CeilingLampFlatOff | [Flat ceiling lamp, switched off](Tools/assets/decor/home_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CeilingPanelBroken | [Broken ceiling panel](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/CeilingPanelsFallen | [Fallen ceiling panels with a rail](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/CerealBox | [Cereal box](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -194,9 +196,12 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/LightDownlight | [Light downlight](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LightEmergency | [Light emergency](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LightLinear | [Light linear](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/LightLinearOff | [Light linear off](Tools/assets/decor/work_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LightPanel60 | [Light panel60](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/LightPanel60Off | [Light panel60 off](Tools/assets/decor/work_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LightPanelHanging | [Light panel hanging](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LightTube150 | [Light tube150](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/LightTube150Off | [Light tube150 off](Tools/assets/decor/work_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/LightTubeHanging | [Light tube hanging](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LobbyBench | [Lobby bench](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/LobbyChair | [Leather lounge chair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTQV) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -273,6 +278,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/RugRound | [Round rug](Tools/assets/decor/home_shapes.py) | Amazon.com (Amazon Berkeley Objects), Off Kilter | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
 | Interior/RugRunner | [Long narrow rug for a hallway](Tools/assets/decor/home_shapes.py) | Amazon.com (Amazon Berkeley Objects), Off Kilter | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Made by us. |
 | Interior/ScarfHook | [Scarf hook](Tools/assets/decor/small_shapes.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Wool Boucle from polyhaven.com. |
+| Interior/ScreenProjection | [Projection screen with the last slide](Tools/assets/decor/work_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/SecurityDesk | [Security desk](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com. |
 | Interior/ServerTrolley | [Server trolley](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/ServingTrolley | [Serving trolley](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Dark Wood, Rough Linen from polyhaven.com. |
@@ -315,6 +321,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/SwitchDouble | [Switch double](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/SwitchLight | [Switch light](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/TableCloth | [Table cloth](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rough Linen from polyhaven.com. |
+| Interior/TableClothLong | [Table cloth long](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
 | Interior/TableClothRound | [Table cloth round](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rough Linen from polyhaven.com. |
 | Interior/TableDark | [Table dark](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Lacquered Cherry Wood from polyhaven.com. |
 | Interior/TableMeeting | [Table meeting](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com. |
@@ -912,7 +919,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Street/TornEdge400B | [TornEdge400B](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
 | Street/TornEdge400C | [TornEdge400C](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007, dirty_carpet from polyhaven.com. |
 | Street/TornFrame | [TornFrame](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
-| Street/TornInsulation | [TornInsulation](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures curly_teddy_natural from polyhaven.com. |
+| Street/TornInsulation | [TornInsulation](Tools/assets/street/towers_torn_hang.py) | Peak | none granted | Own work. |
 | Street/TornMonitor | [TornMonitor](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Street/TornPapers | [TornPapers](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Street/TornPipe | [TornPipe](Tools/assets/street/build_towers_torn.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com. |
@@ -944,6 +951,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Surfaces/BathroomTiles | [Plastic010](https://ambientcg.com/view?id=Plastic010) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
 | Surfaces/BlackPlastic | [Plastic010](https://ambientcg.com/view?id=Plastic010) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
 | Surfaces/BlockworkBare | [Blockwork bare](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
+| Surfaces/BrickCharcoal | [Brick charcoal](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/BrickRed | [Brick red](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | drawn by us, with pieces of Patio Tiles by Dario Barresi (Poly Haven) (CC0-1.0) |
 | Surfaces/BrickWhite | [Brick white](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/BrushedMetal | [Metal009](https://ambientcg.com/view?id=Metal009) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
@@ -957,6 +965,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Surfaces/CeilingPanels | [Ceiling panels](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/CeilingPanelsClean | [Ceiling panels clean](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/CeilingPanelsStained | [Ceiling panels stained](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
+| Surfaces/CeilingTinDark | [Ceiling tin dark](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/CeilingWhite | [Ceiling white](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/CeilingWood | [Hinoki Planks](https://polyhaven.com/a/hinoki_planks) | Charlotte Baglioni (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/Concrete | [Concrete wall 008](https://polyhaven.com/a/concrete_wall_008) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | close-up picture cut out of Poly Haven's concrete_floor_worn_001 (CC0) |
@@ -970,6 +979,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Surfaces/FloorHexagon | [Floor hexagon](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorLaminate | [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02) | Dario Barresi, Charlotte Baglioni (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorMarble | [Floor marble](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | drawn by us, with pieces of Marble001 by ambientCG (Lennart Demes) (CC0-1.0) |
+| Surfaces/FloorMosaicOld | [Floor mosaic old](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorOak | [Laminate Floor 03](https://polyhaven.com/a/laminate_floor_03) | Dario Barresi, Charlotte Baglioni (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorPlanksDark | [Old Wooden Floor 02](https://polyhaven.com/a/old_wooden_floor_02) | Charlotte Baglioni, Jenelle van Heerden (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/FloorQuarry | [Floor quarry](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
@@ -1021,6 +1031,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Surfaces/TilesMosaic | [Tiles mosaic](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/Wallpaper | [Carpet016](https://ambientcg.com/view?id=Carpet016) | ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | occlusion, roughness and metal packed into one picture |
 | Surfaces/WallpaperDamask | [Wallpaper damask](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
+| Surfaces/WallpaperDamaskRed | [Wallpaper damask red](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/WallpaperDiamond | [Wallpaper diamond](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/WallpaperGrass | [Wallpaper grass](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |
 | Surfaces/WallpaperLeaves | [Wallpaper leaves](https://github.com/oleroma/Peak) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | none |

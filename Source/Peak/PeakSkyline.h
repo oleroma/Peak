@@ -29,6 +29,7 @@ public:
 	void SetPower(bool bOn);
 	/** From deep night, 0, to the blue hour, 1. */
 	void SetHour(double Hour);
+	double GetHour() const { return ShownHour; }
 
 	/** False until init_unreal.py has made this material. */
 	static bool HasMaterial(const TCHAR* Name);

@@ -1713,6 +1713,7 @@
    }
   },
   "look": {
+   "Film": 0.8,
    "CellX": 50.0,
    "CellY": 50.0,
    "CellTurn": 1,

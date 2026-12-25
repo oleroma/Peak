@@ -56,7 +56,7 @@ inline void FirstLivingRoom(RoomKit& r)
 	r.On(low, "Interior/BookFaceDown", -14, 16, 36, -30);
 	r.OnFloor("Marks/RingsCoffee", 892, 248, 36, 36);
 	r.Stand("Interior/ArmchairCosy", 1092, 262, Way::South, 32);
-	r.Stand("Interior/LampFloor", 1132, 352, Way::South, 30);
+	r.Stand("Interior/LampFloor", 1018, 362, Way::East, 16);
 	const Frame side = r.Stand("Interior/SideTableWood", 738, 356, Way::West);
 	r.On(side, "Interior/LampTable", 0, -6, 59, 0);
 	r.On(side, "Interior/BookOpen", -14, 16, 59, 14);
@@ -100,7 +100,7 @@ inline void FirstLivingRoom(RoomKit& r)
 	r.Put("Interior/ShoesChild", 330, -146, Way::North, 48);
 	r.Put("Interior/Backpack", 306, -166, Way::North, 25);
 	r.Put("Interior/RugRunner", 424, 58, Way::East, 90);
-	r.CeilingLamp("Interior/CeilingLampFlat", 420, 70);
+	r.Below("Interior/CeilingLampFlatOff", 420, 70); // small lamps make the evening
 
 	// Switches, sockets and what no home is without.
 	r.Hang("Interior/SwitchDouble", 256, 132, 106, Way::North);
@@ -150,8 +150,8 @@ inline void FirstKitchen(RoomKit& r)
 	r.On(second, "Interior/CuttingBoard", 0, 40, 91, 8);
 	r.On(sink, "Interior/DishSoap", 34, 16, 91);
 	r.On(third, "Interior/DishRack", 2, 30, 91);
-	r.On(fourth, "Interior/FruitBowl", -4, 30, 91);
-	r.On(fourth, "Interior/BottleWine", 22, 18, 91);
+	r.On(fourth, "Interior/FruitBowl", -6, 42, 91); // behind them stands a column
+	r.On(fourth, "Interior/BottleWine", 21, 34, 91);
 	r.On(fifth, "Interior/CoffeeMachineHome", -14, 26, 91);
 	r.On(fifth, "Interior/MugA", 10, 34, 91, 130);
 	r.On(fifth, "Interior/MugB", 20, 20, 91, 20);
@@ -237,7 +237,7 @@ inline void FirstBathroom(RoomKit& r)
 	r.On(r.At(634, -330, 150, Way::South), "Interior/BottlesBath", -10, 11, 0);
 	r.On(r.At(634, -330, 150, Way::South), "Interior/TowelStack", 24, 12, 0);
 	r.Hang("Interior/CoatHook", 634, -480, 176, Way::South);
-	r.CeilingLamp("Interior/CeilingLampFlat", 440, -440);
+	r.CeilingLamp("Interior/CeilingLampFlat", 452, -450);
 	r.Hang("Interior/SwitchLight", 458, -206, 106, Way::West);
 	r.OnWall("Marks/CrackStair", 400, -694, 120, Way::East, 170, 130, 0.8);
 }
@@ -332,7 +332,7 @@ inline void SecondLivingRoom(RoomKit& r)
 	const Frame desk = r.Stand("Interior/DeskHome", -950, -393.5, Way::East);
 	r.Stand("Interior/ChairDesk", -962, -318, Way::West, 28);
 	r.On(desk, "Interior/LaptopOpen", 0, 24, 80, 184);
-	r.On(desk, "Interior/LampDesk", -46, 16, 80, -20);
+	r.On(desk, "Interior/LampDesk", -50, 24, 80, -72);
 	r.On(desk, "Interior/PapersLoose", 36, 26, 80, 12);
 	r.On(desk, "Interior/MugA", 26, 40, 80, 50);
 	r.On(desk, "Interior/NotebookPen", -24, 38, 80, -14);
@@ -350,7 +350,7 @@ inline void SecondLivingRoom(RoomKit& r)
 	r.Hang("Props/PictureCypresses", -1002, 394, 168, Way::West);
 	r.Hang("Interior/SwitchDouble", -774, 394, 106, Way::West);
 	r.Hang("Interior/SocketDouble", -940, 394, 28, Way::West);
-	r.CeilingLamp("Interior/CeilingLampFlat", -850, 0);
+	r.Below("Interior/CeilingLampFlatOff", -850, 0);
 	r.Below("Interior/SmokeDetector", -640, 100);
 	ShakenWall(r, -1010, 394, Way::West, 240, false);
 	r.OnCeiling("Marks/CrackB", -760, -140, 250, 110, 30);
@@ -484,7 +484,7 @@ inline void SecondBedroom(RoomKit& r)
 	const Frame bench = r.Stand("Interior/BenchHall", -934, 604, Way::North);
 	r.On(bench, "Interior/BlanketFolded", -30, 18, 45, 6, {0.80, 0.74, 0.62});
 	r.Hang("Interior/SwitchLight", -774, 406, 106, Way::East);
-	r.CeilingLamp("Interior/CeilingLampFlat", -800, 600);
+	r.Below("Interior/CeilingLampFlatOff", -800, 600);
 	r.OnFloor("Marks/DirtFloor", -700, 640, 200, 200, 0, 0.5);
 	r.OnWall("Marks/CrackCorner", -1112, 794, 262, Way::West, 120, 140, 0.8);
 }
@@ -514,7 +514,7 @@ inline void SecondNursery(RoomKit& r)
 	r.Hang("Props/PictureSunflowers", -912, 1174, 176, Way::West);
 	const Frame desk = r.Stand("Interior/DeskHome", -650, 1174, Way::West);
 	r.Stand("Interior/ChairDesk", -640, 1092, Way::East, -34);
-	r.On(desk, "Interior/LampDesk", 44, 16, 80, 20);
+	r.On(desk, "Interior/LampDesk", 50, 24, 80, 72);
 	r.On(desk, "Interior/BookOpen", -6, 30, 80, 6);
 	r.On(desk, "Interior/PapersLoose", -40, 26, 80, -18);
 	r.On(desk, "Interior/GlassWater", 26, 34, 80);
@@ -529,7 +529,7 @@ inline void SecondNursery(RoomKit& r)
 	r.Put("Interior/ShoesChild", -806, 1080, Way::North, 60);
 	r.Put("Interior/SocksPair", -990, 1060, Way::East, 70);
 	r.Put("Interior/PapersLoose", -760, 1060, Way::East, 200);
-	r.CeilingLamp("Interior/CeilingLampFlat", -830, 990);
+	r.Below("Interior/CeilingLampFlatOff", -830, 990);
 	r.Hang("Interior/SwitchLight", -694, 806, 106, Way::East);
 	r.OnFloor("Marks/DustSpread", -640, 1000, 200, 200, 20, 0.7);
 	r.OnWall("Marks/CrackB", -790, 1174, 250, Way::West, 230, 100, 0.8);
@@ -556,7 +556,7 @@ inline void SecondGuestRoom(RoomKit& r)
 	r.On(low, "Interior/Newspaper", 0, 20, 36, 24);
 	r.Hang("Props/PictureNortheaster", -290, 406, 168, Way::East);
 	r.Hang("Props/PictureOxbow", -196, 406, 168, Way::East);
-	r.Stand("Interior/LampFloor", -420, 446, Way::East, -30);
+	r.Stand("Interior/LampFloor", -424, 458, Way::West, -30);
 	r.Put("Props/Plant", -52, 456, Way::South);
 	const Frame desk = r.Stand("Interior/ConsoleTable", -6.5, 660, Way::South);
 	r.On(desk, "Interior/LampTable", -40, 20, 74);
@@ -569,7 +569,7 @@ inline void SecondGuestRoom(RoomKit& r)
 	r.Stand("Interior/ArmchairLeather", -406, 1078, Way::West, -40);
 	r.Stand("Interior/ParcelStack", -44, 1120, Way::South, 14);
 	r.Put("Props/Suitcase", -60, 1040, Way::South, 30);
-	r.CeilingLamp("Interior/CeilingLampFlat", -236, 720);
+	r.Below("Interior/CeilingLampFlatOff", -236, 720);
 	r.Hang("Interior/SocketDouble", -100, 406, 28, Way::East);
 	r.Put("Interior/BooksStack", -250, 1090, Way::West, 30);
 	r.Put("Interior/BookOpen", -300, 1060, Way::West, -50);
@@ -622,7 +622,7 @@ inline void FlatsBurning(RoomKit& r)
 	r.Room(250, -794, 1200, -700, look);
 	LineWindows(r, Way::South, -1200, -700, look.Walls);
 	LineWindows(r, Way::East, 0, 1200, look.Walls);
-	const Vec3 burnt{0.10, 0.085, 0.075}, singed{0.34, 0.27, 0.21};
+	const Vec3 burnt{0.035, 0.03, 0.028}, singed{0.15, 0.115, 0.09}; // right beside a fire anything paler still looks clean
 	for (const double x : {490.0, 690.0, 910.0, 1090.0})
 	{
 		DressWindow(r, {x, -1175, Way::East}, {"Interior/CurtainTorn", nullptr, x > 800 ? burnt : singed, x < 800, "PlasterSooty"});

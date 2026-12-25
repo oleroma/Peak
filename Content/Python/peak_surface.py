@@ -66,6 +66,7 @@ NUMBERS = {
     "JointRoughness": 0.9,
     "BevelCm": 0.12,       # width of the rounded edge of a piece
     "Wet": 0.0,            # added to what the block says: 0.5 has puddles, 1 is flooded
+    "Film": 0.0,           # outdoors, how much of it is still damp from the rain
 }
 COLOURS = {"Tint": (1.0, 1.0, 1.0), "WearColor": (0.55, 0.53, 0.5), "DirtColor": (0.09, 0.075, 0.06), "DustColor": (0.36, 0.34, 0.31),
            "JointColor": (0.3, 0.29, 0.27)}
@@ -84,6 +85,7 @@ STREET_NUMBERS = {
     "Marks": 0.6,          # how black tyres and oil are
     "Water": 0.3,          # what lies lower than this on the map stands under water
     "Damp": 0.14,          # and this much more is damp
+    "Film": 0.8,           # how much of the plain road is still dark and glossy from the rain. Where ash lies it is dry
     "PlainRoughness": 0.85,
 }
 STREET_COLOURS = {"Tint": (1.0, 1.0, 1.0), "PatchTint": (1.0, 1.0, 1.0), "TarColor": (0.012, 0.012, 0.013), "DustColor": (0.165, 0.155, 0.14)}
@@ -126,6 +128,20 @@ bool turned = Grain > 0.5 && (H.y > H.x) == (Grain < 1.5);
 if (f == 2 && CellX > 0.0) turned = frac(plane * 0.618) > 0.5;
 return float4(turned ? q.yx : q, plane, turned ? 1.0 : 0.0);
 """
+
+# Models of stone and iron that lie flat in the rain: flags, kerb stones, drains and the paving of the court. Their tops are damp in the same
+# large patches as the ground between them. The names are the beginnings of ids in Assets/manifest.
+RAINED = ("Street/Flag", "Street/Kerb", "Street/Pavement", "Street/CatchBasin", "Street/Cover", "Street/Manhole", "Street/RoadPlate", "Street/CourtPaver",
+          "Street/CourtBand", "Street/CourtGrate", "Street/CourtStage", "Street/SubwayEntrance", "Street/RubbleRoad", "Street/RubbleSlab")
+RAIN = 0.8
+# How damp a spot is, from its place in the city and from how level it lies. A half of it goes to the colour, the rest makes it smooth.
+RAIN_FILM = "return Film * saturate(1.15 - 4.0 * (Far.r - 0.5) - 1.4 * (Near.r - 0.5)) * saturate(Up * 5.0 - 3.5);"
+RAIN_SHADE = "return float2(lerp(1.0, 0.5, Rain), lerp(Rough, 0.45, 0.85 * Rain));"
+
+
+def is_rained(entry):
+    return entry["id"].startswith(RAINED)
+
 
 # Slow waves that push each other about. The whole part says which two places of the photograph are laid, the rest how far
 # the second has taken over.
@@ -287,6 +303,7 @@ bool level = Facing.z > 0.7;
 float dust = level ? Dust * Soil * saturate(WearFar.r * 1.6 - 0.35 + 0.5 * exp(-Edge.y / 16.0)) * (0.8 + 0.4 * WearNear.g) : 0.0;
 float water = (Wet + WetHere) * 1.4 - 0.2 - WearFar.r - 0.12 * WearNear.r;
 float wet = level ? 0.5 * saturate(water * 5.0 + 0.9) + 0.5 * saturate(water * 22.0) : 0.0;
+wet = level ? max(wet, 0.5 * Film * saturate(1.15 - 4.0 * (WearFar.r - 0.5) - 1.4 * (WearNear.r - 0.5))) : wet;
 return float4(saturate(max(chip, rub)), saturate(dirt + streak), saturate(dust) * (1.0 - saturate(wet * 2.0)), wet);
 """
 
@@ -356,8 +373,9 @@ float tar = saturate(1.0 - abs(Street.r - 0.46) * 6.5) * saturate(1.2 - 0.6 * Hi
 float low = Street.a + 0.09 * (High - 0.5) + 0.05 * (WearNear.r - 0.5);
 float damp = saturate((Water + Damp - low) / max(Damp, 0.01) * 1.3);
 float water = saturate((Water - low) / max(0.02, Pixel * 0.015));
-float dust = Dust * saturate(Street.b * 1.7 - 0.9 * High + 0.5 * (WearFar.r - 0.5) + 0.2 * (WearNear.r - 0.5)) * (1.0 - damp);
-return float4(mended, tar, dust, 0.5 * damp + 0.5 * water);
+float ash = Dust * saturate(Street.b * 1.7 - 0.9 * High + 0.5 * (WearFar.r - 0.5) + 0.2 * (WearNear.r - 0.5));
+float film = Film * saturate(0.75 + 4.0 * (WearFar.r - 0.5) + 1.4 * (WearNear.r - 0.5) - 0.8 * (High - 0.5)) * saturate(1.0 - 2.0 * ash);
+return float4(mended, tar, ash * (1.0 - damp), 0.5 * max(damp, film) + 0.5 * water);
 """
 STREET_COLOUR = """
 float damp = saturate(Ground.w * 2.0), water = saturate(Ground.w * 2.0 - 1.0);
@@ -372,7 +390,7 @@ STREET_SHADE = """
 float damp = saturate(Ground.w * 2.0), water = saturate(Ground.w * 2.0 - 1.0);
 float rough = lerp(Orm.g, PatchOrm.g, Ground.x) * Roughness;
 rough = lerp(lerp(rough, 0.45, 0.7 * Ground.y), 0.5, 0.6 * Street.g);
-rough = lerp(lerp(rough, 0.95, Ground.z), 0.42, 0.75 * damp);
+rough = lerp(lerp(rough, 0.95, Ground.z), 0.30, 0.85 * damp);
 return float3(lerp(lerp(Orm.r, PatchOrm.r, Ground.x), 1.0, water), clamp(lerp(rough, 0.02, water), 0.02, 1.0), lerp(0.5, 0.25, water));
 """
 STREET_NORMAL = FRAME + """
@@ -422,6 +440,11 @@ def switch(graph, name, default, yes, no):
     return graph.link(no, node, "False", "B")
 
 
+def rain_of(graph, number):
+    """Half smooth ground needs real reflections. Without them it would mirror the whole sky, also below a roof, so on the lower levels it is dry."""
+    return graph.best(number["Film"], graph.constant(0.0))
+
+
 def build(graph):
     graph.material.set_editor_property("tangent_space_normal", False)
     number = {name: graph.scalar(name, value) for name, value in NUMBERS.items() if name != "Mixed"}
@@ -468,7 +491,7 @@ def build(graph):
     edge = graph.code(EDGES, "FLOAT3", **block.frame, Edges=block.edges)
     worn = dict(WearNear=block.wear_near, WearFar=block.wear_far)
     cover = graph.code(COVER, "FLOAT4", **worn, Edge=edge, Facing=block.facing, Pixel=block.pixel, Soil=soil, WetHere=wet,
-                       **pick("Wear", "WearCm", "Dirt", "DirtCm", "Dust", "Wet"))
+                       Film=rain_of(graph, number), **pick("Wear", "WearCm", "Dirt", "DirtCm", "Dust", "Wet"))
     look = graph.code(COLOUR, "FLOAT3", Texel=graph.mask(colour, "rgb"), Detail=detail, Joint=joint, Luck=luck, Cover=cover, **worn, Soil=soil,
                       Share=graph.node(unreal.MaterialExpressionPerInstanceRandom), Facing=block.facing, **colours,
                       **pick("Vary", "CellVary", "Blotches", "DetailTone", "Dirt", "Tread"))
@@ -516,7 +539,7 @@ def build_street(graph):
                         graph.constant(0.0, 0.0, 0.0))
 
     street = graph.code(STREET_PLACE, "FLOAT4", Map=graph.picture("StreetMap", "mask"), Laid=laid, Slope=slope, WearNear=block.wear_near)
-    ground = graph.code(GROUND, "FLOAT4", Street=street, High=high, **worn, Pixel=block.pixel, **pick("Water", "Damp", "Dust"))
+    ground = graph.code(GROUND, "FLOAT4", Street=street, High=high, **worn, Pixel=block.pixel, Film=rain_of(graph, number), **pick("Water", "Damp", "Dust"))
     look = graph.code(STREET_COLOUR, "FLOAT3", Texel=texel, Patch=patch, Street=street, Ground=ground, High=high, Detail=detail, **worn, **colours,
                       **pick("Blotches", "DetailTone", "Marks"))
     shade = graph.code(STREET_SHADE, "FLOAT3", Orm=orm, PatchOrm=patch_orm, Street=street, Ground=ground, Roughness=number["Roughness"])
