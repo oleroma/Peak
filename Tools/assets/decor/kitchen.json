@@ -1277,6 +1277,19 @@
      ],
      "roughness": 0.9
     }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     9
+    ],
+    "share": 0.12,
+    "color": [
+     1,
+     0.55,
+     0.22
+    ]
    }
   },
   "BarCounter": {
@@ -1411,6 +1424,19 @@
      ],
      "roughness": 0.9
     }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     -84
+    ],
+    "share": 0.7,
+    "color": [
+     1,
+     0.58,
+     0.26
+    ]
    }
   },
   "BoothBench": {
@@ -1524,7 +1550,20 @@
       107
      ]
     ]
-   ]
+   ],
+   "light": {
+    "at": [
+     14,
+     3,
+     124
+    ],
+    "share": 0.35,
+    "color": [
+     1,
+     0.72,
+     0.42
+    ]
+   }
   },
   "ServingTrolley": {
    "from": "own",
@@ -1578,6 +1617,2307 @@
    "pictures": {
     "hessian": "polyhaven/hessian_230"
    }
+  },
+  "KitchenBase60": {
+   "from": "own",
+   "shape": "kitchen_base",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      58,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenDrawers60": {
+   "from": "own",
+   "shape": "kitchen_drawers60",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      58,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenOpen60": {
+   "from": "own",
+   "shape": "kitchen_open",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      87
+     ],
+     [
+      30,
+      60,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      57,
+      11.8
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      11.8
+     ],
+     [
+      30,
+      1,
+      87
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      1,
+      11.8
+     ],
+     [
+      -28.2,
+      57,
+      87
+     ]
+    ],
+    [
+     "Wood",
+     [
+      28.2,
+      1,
+      11.8
+     ],
+     [
+      30,
+      57,
+      87
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1,
+      49
+     ],
+     [
+      28.2,
+      54,
+      50.8
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -32,
+      57.5,
+      10
+     ],
+     [
+      -29.5,
+      118,
+      87
+     ]
+    ]
+   ]
+  },
+  "KitchenSink80": {
+   "from": "own",
+   "shape": "kitchen_sink80",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      0
+     ],
+     [
+      40,
+      58,
+      73
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      73
+     ],
+     [
+      -26,
+      58,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      26,
+      0,
+      73
+     ],
+     [
+      40,
+      58,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -26,
+      51,
+      73
+     ],
+     [
+      26,
+      60,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -26,
+      0,
+      73
+     ],
+     [
+      26,
+      13,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenHob60": {
+   "from": "own",
+   "shape": "kitchen_hob60",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      2.2,
+      2.6,
+      3.2
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      60,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenCorner": {
+   "from": "own",
+   "shape": "kitchen_corner",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -50,
+      0,
+      0
+     ],
+     [
+      50,
+      58,
+      91
+     ]
+    ]
+   ],
+   "note": "the row along the other wall stands at the left and hides 60 of it"
+  },
+  "KitchenCornerRight": {
+   "from": "own",
+   "shape": "kitchen_corner_right",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -50,
+      0,
+      0
+     ],
+     [
+      50,
+      58,
+      91
+     ]
+    ]
+   ],
+   "note": "the row along the other wall stands at the right"
+  },
+  "KitchenEnd": {
+   "from": "own",
+   "shape": "kitchen_end",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -1,
+      0,
+      0
+     ],
+     [
+      1,
+      59,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenWall60": {
+   "from": "own",
+   "shape": "kitchen_wall",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      145
+     ],
+     [
+      30,
+      35,
+      215
+     ]
+    ]
+   ]
+  },
+  "KitchenWall60Open": {
+   "from": "own",
+   "shape": "kitchen_wall_open",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      145
+     ],
+     [
+      30,
+      1.5,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      1.5,
+      145
+     ],
+     [
+      -28.2,
+      33,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      28.2,
+      1.5,
+      145
+     ],
+     [
+      30,
+      33,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      145
+     ],
+     [
+      28.2,
+      33,
+      147
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      213
+     ],
+     [
+      28.2,
+      33,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      168
+     ],
+     [
+      28.2,
+      30,
+      170
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      191
+     ],
+     [
+      28.2,
+      30,
+      193
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -32,
+      33.2,
+      145
+     ],
+     [
+      -29.5,
+      94,
+      215
+     ]
+    ]
+   ]
+  },
+  "KitchenHood60": {
+   "from": "own",
+   "shape": "kitchen_hood60",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      0.9,
+      0.75
+     ],
+     "glow": [
+      11,
+      9,
+      6.5
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     33,
+     150
+    ],
+    "share": 0.45,
+    "color": [
+     1,
+     0.86,
+     0.66
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      155
+     ],
+     [
+      30,
+      35,
+      215
+     ]
+    ]
+   ]
+  },
+  "KitchenTall60": {
+   "from": "own",
+   "shape": "kitchen_tall",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      59,
+      215
+     ]
+    ]
+   ]
+  },
+  "FridgeShut": {
+   "from": "own",
+   "shape": "fridge_shut",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      1,
+      0
+     ],
+     [
+      30,
+      65,
+      190
+     ]
+    ]
+   ]
+  },
+  "FridgeOpen": {
+   "from": "own",
+   "shape": "fridge_open",
+   "anchor": "keep",
+   "pictures": {
+    "lime": "polyhaven/food_lime_01",
+    "lemon": "polyhaven/lemon",
+    "apple": "polyhaven/food_apple_01"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      12,
+      12,
+      11.5
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     40,
+     181
+    ],
+    "share": 0.4,
+    "color": [
+     1,
+     0.98,
+     0.94
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      1,
+      0
+     ],
+     [
+      30,
+      65,
+      69.8
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30,
+      1,
+      69.8
+     ],
+     [
+      30,
+      7,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30,
+      7,
+      69.8
+     ],
+     [
+      -26.5,
+      58,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      26.5,
+      7,
+      69.8
+     ],
+     [
+      30,
+      58,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -26.5,
+      7,
+      185.6
+     ],
+     [
+      26.5,
+      58,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35,
+      61,
+      70
+     ],
+     [
+      -20,
+      122,
+      190
+     ]
+    ]
+   ]
+  },
+  "Toilet": {
+   "from": "own",
+   "shape": "toilet",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "White",
+     [
+      -19,
+      0,
+      39.5
+     ],
+     [
+      19,
+      16,
+      81
+     ]
+    ],
+    [
+     "White",
+     [
+      -18.5,
+      1,
+      0
+     ],
+     [
+      18.5,
+      63,
+      45
+     ]
+    ]
+   ]
+  },
+  "BasinCabinet": {
+   "from": "own",
+   "shape": "basin_cabinet",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      30
+     ],
+     [
+      40,
+      46,
+      83.5
+     ]
+    ]
+   ]
+  },
+  "Bathtub": {
+   "from": "own",
+   "shape": "bathtub",
+   "anchor": "keep",
+   "solid": [
+    [
+     "White",
+     [
+      -85,
+      0,
+      0
+     ],
+     [
+      85,
+      75,
+      14
+     ]
+    ],
+    [
+     "White",
+     [
+      -85,
+      0,
+      14
+     ],
+     [
+      85,
+      7,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      -85,
+      68,
+      14
+     ],
+     [
+      85,
+      75,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      -85,
+      7,
+      14
+     ],
+     [
+      -75,
+      68,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      75,
+      7,
+      14
+     ],
+     [
+      85,
+      68,
+      57.7
+     ]
+    ]
+   ]
+  },
+  "ShowerCabin": {
+   "from": "own",
+   "shape": "shower_cabin",
+   "anchor": "keep",
+   "solid": [
+    [
+     "White",
+     [
+      -45,
+      0,
+      0
+     ],
+     [
+      45,
+      90,
+      5.8
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44.4,
+      1,
+      5.8
+     ],
+     [
+      -42.6,
+      89,
+      199
+     ]
+    ],
+    [
+     "Glass",
+     [
+      42.6,
+      1,
+      5.8
+     ],
+     [
+      44.4,
+      89,
+      199
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44,
+      88,
+      5.8
+     ],
+     [
+      44,
+      89.8,
+      199
+     ]
+    ]
+   ],
+   "note": "glass at both sides and in front, open towards the wall"
+  },
+  "MirrorCabinet": {
+   "from": "own",
+   "shape": "mirror_cabinet",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Mirror": {
+     "tint": [
+      0.85,
+      0.85,
+      0.85
+     ],
+     "metallic": 1.0,
+     "roughness": 0.04
+    },
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      11,
+      10,
+      8.6
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     18,
+     34
+    ],
+    "share": 0.7,
+    "color": [
+     1,
+     0.9,
+     0.76
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      -33
+     ],
+     [
+      40,
+      14,
+      35
+     ]
+    ]
+   ]
+  },
+  "TowelRail": {
+   "from": "own",
+   "shape": "towel_rail",
+   "anchor": "keep",
+   "pictures": {
+    "terry": "polyhaven/terry_cloth"
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -25,
+      0,
+      -60
+     ],
+     [
+      25,
+      10,
+      60
+     ]
+    ]
+   ]
+  },
+  "WashingMachine": {
+   "from": "own",
+   "shape": "washing_machine",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      2.2,
+      2.6,
+      3.2
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      59,
+      85
+     ]
+    ]
+   ]
+  },
+  "LaundryBasket": {
+   "from": "own",
+   "shape": "laundry_basket",
+   "pictures": {
+    "cotton": "polyhaven/rough_linen"
+   },
+   "solid": [
+    [
+     "Fabric",
+     [
+      -20,
+      -15.5,
+      0
+     ],
+     [
+      20,
+      15.5,
+      56
+     ]
+    ]
+   ]
+  },
+  "BathMat": {
+   "from": "own",
+   "shape": "bath_mat",
+   "pictures": {
+    "terry": "polyhaven/terry_cloth"
+   }
+  },
+  "TowelStack": {
+   "from": "own",
+   "shape": "towel_stack",
+   "texture": 512,
+   "pictures": {
+    "terry": "polyhaven/terry_cloth"
+   }
+  },
+  "ToiletPaper": {
+   "from": "own",
+   "shape": "toilet_paper",
+   "anchor": "keep",
+   "texture": 256
+  },
+  "BottlesBath": {
+   "from": "own",
+   "shape": "bottles_bath",
+   "texture": 512
+  },
+  "ToothbrushCup": {
+   "from": "own",
+   "shape": "toothbrush_cup",
+   "texture": 256
+  },
+  "BarBack": {
+   "from": "own",
+   "shape": "bar_back",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.9,
+      0.75,
+      0.55
+     ],
+     "glow": [
+      4.6,
+      2.6,
+      1.05
+     ],
+     "roughness": 0.5
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     52,
+     176
+    ],
+    "share": 1.2,
+    "color": [
+     1,
+     0.66,
+     0.34
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -100,
+      0,
+      0
+     ],
+     [
+      100,
+      46,
+      94
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -100,
+      0,
+      94
+     ],
+     [
+      100,
+      3,
+      240
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -100,
+      3,
+      94
+     ],
+     [
+      -96.5,
+      32,
+      240
+     ]
+    ],
+    [
+     "Wood",
+     [
+      96.5,
+      3,
+      94
+     ],
+     [
+      100,
+      32,
+      240
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      94
+     ],
+     [
+      96,
+      24,
+      122
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      131
+     ],
+     [
+      96,
+      24,
+      159
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      168
+     ],
+     [
+      96,
+      24,
+      196
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      203
+     ],
+     [
+      96,
+      24,
+      230
+     ]
+    ]
+   ]
+  },
+  "BarFridge": {
+   "from": "own",
+   "shape": "bar_fridge",
+   "anchor": "keep",
+   "pictures": {},
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      11,
+      11.5,
+      12
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     56,
+     76
+    ],
+    "share": 0.2,
+    "color": [
+     0.86,
+     0.94,
+     1
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -45,
+      0,
+      0
+     ],
+     [
+      45,
+      50,
+      13.4
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45,
+      0,
+      83
+     ],
+     [
+      45,
+      52,
+      88
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45,
+      0,
+      13.4
+     ],
+     [
+      45,
+      2,
+      83
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45,
+      2,
+      13.4
+     ],
+     [
+      -42.6,
+      52,
+      83
+     ]
+    ],
+    [
+     "Steel",
+     [
+      42.6,
+      2,
+      13.4
+     ],
+     [
+      45,
+      52,
+      83
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -42.6,
+      26,
+      13.4
+     ],
+     [
+      42.6,
+      52,
+      83
+     ]
+    ]
+   ]
+  },
+  "BeerTap": {
+   "from": "own",
+   "shape": "beer_tap",
+   "texture": 512
+  },
+  "GlassRackHanging": {
+   "from": "own",
+   "shape": "glass_rack_hanging",
+   "anchor": "keep",
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -60,
+      -17,
+      -84
+     ],
+     [
+      60,
+      17,
+      -80.6
+     ]
+    ]
+   ]
+  },
+  "BottlesRow": {
+   "from": "own",
+   "shape": "bottles_row",
+   "texture": 512
+  },
+  "BottlesBeer": {
+   "from": "own",
+   "shape": "bottles_beer",
+   "texture": 512
+  },
+  "GlassBeer": {
+   "from": "own",
+   "shape": "glass_beer",
+   "texture": 256
+  },
+  "GlassWine": {
+   "from": "own",
+   "shape": "glass_wine",
+   "texture": 128
+  },
+  "GlassWater": {
+   "from": "own",
+   "shape": "glass_water",
+   "texture": 128
+  },
+  "GlassShort": {
+   "from": "own",
+   "shape": "glass_short",
+   "texture": 128
+  },
+  "ShakerSet": {
+   "from": "own",
+   "shape": "shaker_set",
+   "texture": 512
+  },
+  "IceBucket": {
+   "from": "own",
+   "shape": "ice_bucket",
+   "texture": 512
+  },
+  "CashRegister": {
+   "from": "own",
+   "shape": "cash_register",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.03
+     ],
+     "glow": [
+      1.6,
+      1.65,
+      1.75
+     ],
+     "roughness": 0.15
+    }
+   },
+   "light": {
+    "at": [
+     7,
+     14,
+     36
+    ],
+    "share": 0.1,
+    "color": [
+     0.8,
+     0.9,
+     1
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -21,
+      -20,
+      0
+     ],
+     [
+      21,
+      22,
+      23
+     ]
+    ]
+   ]
+  },
+  "NeonBar": {
+   "from": "own",
+   "shape": "neon_bar",
+   "anchor": "keep",
+   "texture": 256,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.6,
+      0.4,
+      0.5
+     ],
+     "glow": [
+      6,
+      6,
+      6
+     ],
+     "roughness": 0.4
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     14,
+     4
+    ],
+    "share": 0.6,
+    "color": [
+     1,
+     0.24,
+     0.52
+    ]
+   }
+  },
+  "CoffeeMachineBar": {
+   "from": "own",
+   "shape": "coffee_machine_bar",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -38,
+      -25,
+      3
+     ],
+     [
+      38,
+      16,
+      48
+     ]
+    ]
+   ]
+  },
+  "Microwave": {
+   "from": "own",
+   "shape": "microwave",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      2.2,
+      2.6,
+      3.0
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -25,
+      -17,
+      0
+     ],
+     [
+      25,
+      18,
+      29
+     ]
+    ]
+   ]
+  },
+  "KettleElectric": {
+   "from": "own",
+   "shape": "kettle_electric",
+   "texture": 512
+  },
+  "Toaster": {
+   "from": "own",
+   "shape": "toaster",
+   "texture": 512
+  },
+  "CoffeeMachineHome": {
+   "from": "own",
+   "shape": "coffee_machine_home",
+   "texture": 512
+  },
+  "KnifeBlock": {
+   "from": "own",
+   "shape": "knife_block",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "UtensilJar": {
+   "from": "own",
+   "shape": "utensil_jar",
+   "texture": 512
+  },
+  "PotLarge": {
+   "from": "own",
+   "shape": "pot_large",
+   "texture": 512
+  },
+  "PotSmall": {
+   "from": "own",
+   "shape": "pot_small",
+   "texture": 512
+  },
+  "PanFrying": {
+   "from": "own",
+   "shape": "pan_frying",
+   "texture": 512
+  },
+  "DishRack": {
+   "from": "own",
+   "shape": "dish_rack",
+   "texture": 512
+  },
+  "PlateStack": {
+   "from": "own",
+   "shape": "plate_stack",
+   "texture": 512
+  },
+  "PlateDinner": {
+   "from": "own",
+   "shape": "plate_dinner",
+   "texture": 512
+  },
+  "BowlStack": {
+   "from": "own",
+   "shape": "bowl_stack",
+   "texture": 256
+  },
+  "MugA": {
+   "from": "own",
+   "shape": "mug_a",
+   "texture": 256
+  },
+  "MugB": {
+   "from": "own",
+   "shape": "mug_b",
+   "texture": 256
+  },
+  "CuttingBoard": {
+   "from": "own",
+   "shape": "cutting_board",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "FruitBowl": {
+   "from": "own",
+   "shape": "fruit_bowl",
+   "texture": 512,
+   "pictures": {
+    "banana": "polyhaven/bananas",
+    "apple": "polyhaven/food_apple_01",
+    "pear": "polyhaven/food_pears_asian_01",
+    "lemon": "polyhaven/lemon",
+    "lime": "polyhaven/food_lime_01",
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "PizzaBox": {
+   "from": "own",
+   "shape": "pizza_box",
+   "texture": 512
+  },
+  "TakeawayBox": {
+   "from": "own",
+   "shape": "takeaway_box",
+   "texture": 512
+  },
+  "BottleWine": {
+   "from": "own",
+   "shape": "bottle_wine",
+   "texture": 256
+  },
+  "BottleWater": {
+   "from": "own",
+   "shape": "bottle_water",
+   "texture": 256
+  },
+  "JarsRow": {
+   "from": "own",
+   "shape": "jars_row",
+   "texture": 512
+  },
+  "MilkCarton": {
+   "from": "own",
+   "shape": "milk_carton",
+   "texture": 256
+  },
+  "CerealBox": {
+   "from": "own",
+   "shape": "cereal_box",
+   "texture": 512
+  },
+  "SpiceRack": {
+   "from": "own",
+   "shape": "spice_rack",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "BinKitchen": {
+   "from": "own",
+   "shape": "bin_kitchen",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -13,
+      -13,
+      0
+     ],
+     [
+      13,
+      13,
+      64
+     ]
+    ]
+   ]
+  },
+  "PaperTowel": {
+   "from": "own",
+   "shape": "paper_towel",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "DishSoap": {
+   "from": "own",
+   "shape": "dish_soap",
+   "texture": 512
+  },
+  "TeaTowel": {
+   "from": "own",
+   "shape": "tea_towel",
+   "anchor": "keep",
+   "texture": 512,
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "note": "the origin is the middle of the bar it hangs over"
+  },
+  "SteelCounter": {
+   "from": "own",
+   "shape": "steel_counter",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -75,
+      0,
+      85
+     ],
+     [
+      75,
+      70,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -72,
+      3,
+      22.5
+     ],
+     [
+      72,
+      67,
+      26
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -73.5,
+      2,
+      0
+     ],
+     [
+      -69.5,
+      6,
+      85
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -73.5,
+      63,
+      0
+     ],
+     [
+      -69.5,
+      67,
+      85
+     ]
+    ],
+    [
+     "Steel",
+     [
+      69.5,
+      2,
+      0
+     ],
+     [
+      73.5,
+      6,
+      85
+     ]
+    ],
+    [
+     "Steel",
+     [
+      69.5,
+      63,
+      0
+     ],
+     [
+      73.5,
+      67,
+      85
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28,
+      14,
+      26
+     ],
+     [
+      66,
+      58,
+      47
+     ]
+    ]
+   ]
+  },
+  "SteelSink": {
+   "from": "own",
+   "shape": "steel_sink",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -70,
+      0,
+      61.5
+     ],
+     [
+      70,
+      70,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67,
+      3,
+      16.5
+     ],
+     [
+      67,
+      67,
+      19
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.5,
+      2,
+      0
+     ],
+     [
+      -64.5,
+      6,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.5,
+      63,
+      0
+     ],
+     [
+      -64.5,
+      67,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.5,
+      2,
+      0
+     ],
+     [
+      68.5,
+      6,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.5,
+      63,
+      0
+     ],
+     [
+      68.5,
+      67,
+      61.5
+     ]
+    ]
+   ]
+  },
+  "RangePro": {
+   "from": "own",
+   "shape": "range_pro",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.1,
+      0.2,
+      0.6
+     ],
+     "glow": [
+      0.7,
+      2.4,
+      9
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     38,
+     51,
+     96
+    ],
+    "share": 0.06,
+    "color": [
+     0.35,
+     0.55,
+     1
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -60,
+      0,
+      14
+     ],
+     [
+      60,
+      73,
+      92
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -60,
+      0,
+      92
+     ],
+     [
+      60,
+      2.4,
+      106
+     ]
+    ]
+   ]
+  },
+  "HoodPro": {
+   "from": "own",
+   "shape": "hood_pro",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      11,
+      11,
+      10
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     -28,
+     -86
+    ],
+    "share": 0.9,
+    "color": [
+     1,
+     0.96,
+     0.88
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -100,
+      -110,
+      -100
+     ],
+     [
+      100,
+      -100,
+      -52
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100,
+      -6,
+      -100
+     ],
+     [
+      100,
+      0,
+      -78
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100,
+      -100,
+      -100
+     ],
+     [
+      -98.6,
+      -6,
+      -54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      98.6,
+      -100,
+      -100
+     ],
+     [
+      100,
+      -6,
+      -54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -98.6,
+      -100,
+      -80
+     ],
+     [
+      98.6,
+      -6,
+      -54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -32,
+      -80,
+      -52
+     ],
+     [
+      32,
+      -30,
+      0
+     ]
+    ]
+   ],
+   "note": "the wall is at y = 0, it reaches 110 into the room"
+  },
+  "SteelShelfPots": {
+   "from": "own",
+   "shape": "steel_shelf_pots",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      22
+     ],
+     [
+      70,
+      49,
+      25
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      67
+     ],
+     [
+      70,
+      49,
+      70
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      112
+     ],
+     [
+      70,
+      49,
+      115
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      157
+     ],
+     [
+      70,
+      49,
+      160
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69.7,
+      1.3,
+      0
+     ],
+     [
+      -66.3,
+      4.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69.7,
+      45.3,
+      0
+     ],
+     [
+      -66.3,
+      48.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.3,
+      1.3,
+      0
+     ],
+     [
+      69.7,
+      4.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.3,
+      45.3,
+      0
+     ],
+     [
+      69.7,
+      48.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -65,
+      10,
+      25
+     ],
+     [
+      40,
+      42,
+      46
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -65,
+      9,
+      70
+     ],
+     [
+      19,
+      42,
+      84
+     ]
+    ]
+   ]
+  },
+  "PassCounter": {
+   "from": "own",
+   "shape": "pass_counter",
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      0.75,
+      0.45
+     ],
+     "glow": [
+      12,
+      6.4,
+      2.4
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     113
+    ],
+    "share": 0.9,
+    "color": [
+     1,
+     0.66,
+     0.34
+    ]
+   },
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -100,
+      -40,
+      0
+     ],
+     [
+      100,
+      40,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -98,
+      -20,
+      136
+     ],
+     [
+      98,
+      20,
+      143
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -96,
+      -2,
+      90
+     ],
+     [
+      -92,
+      2,
+      136
+     ]
+    ],
+    [
+     "Steel",
+     [
+      92,
+      -2,
+      90
+     ],
+     [
+      96,
+      2,
+      136
+     ]
+    ]
+   ]
+  },
+  "StockPots": {
+   "from": "own",
+   "shape": "stock_pots",
+   "texture": 512,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -34,
+      -17,
+      0
+     ],
+     [
+      -4,
+      13,
+      36
+     ]
+    ],
+    [
+     "Steel",
+     [
+      5,
+      -8,
+      0
+     ],
+     [
+      29,
+      16,
+      26
+     ]
+    ]
+   ]
+  },
+  "FridgePro": {
+   "from": "own",
+   "shape": "fridge_pro",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      3.2,
+      3.2,
+      3.2
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -70,
+      0,
+      0
+     ],
+     [
+      70,
+      80,
+      205
+     ]
+    ]
+   ]
+  },
+  "KnifeRail": {
+   "from": "own",
+   "shape": "knife_rail",
+   "anchor": "keep",
+   "texture": 512
   }
  }
 }
