@@ -44,6 +44,7 @@ public:
 	static constexpr double FullBloodMl = 5000.0;
 	static constexpr double BrainSurvivalSeconds = 25.0; // minutes in reality
 	static constexpr double CannotWaitMlPerSec = 8.0;    // bleeding faster than this comes before getting up
+	static constexpr double LegsCarry = 0.3;             // the better leg has to be above this to stand on
 
 	const std::vector<Wound>& Wounds() const { return WoundList; }
 	double BloodMl() const { return Blood; }
@@ -173,6 +174,7 @@ public:
 			wound.Internal += 60.0; // nobody walks away from this one, so it does not last long either
 		}
 		WoundList.push_back(wound);
+		OpenLegWound();
 		if (t.Struck(Organ::Heart))
 		{
 			StartDying(CauseOfDeath::HeartFailure, 3.0);
@@ -217,6 +219,7 @@ public:
 			leg.External = 0.2;
 			WoundList.push_back(leg);
 		}
+		OpenLegWound();
 		if (severity > 0.5)
 		{
 			Wound internal;
@@ -317,7 +320,7 @@ public:
 		const double worst = std::min(left, right), best = std::max(left, right);
 		// A shot leg gives way until it is bandaged. After that the other one carries most of the weight.
 		const bool down = LegsParalysed || LegWoundOpen();
-		f.CanStand = !down && best > 0.3;
+		f.CanStand = !down && best > LegsCarry;
 		f.MoveSpeed = f.CanStand ? Lerp(0.28, 1.0, 0.75 * worst + 0.25 * best) : 0.14;
 		f.MoveSpeed *= (1.0 - 0.25 * pain) * (1.0 - 0.5 * shock);
 		f.CanSprint = worst > 0.7 && shock < 0.3 && OxygenLevel > 0.85 && Core > 0.4;
@@ -352,6 +355,17 @@ private:
 	static int LimbIndex(Zone z) { return static_cast<int>(z) - static_cast<int>(Zone::LeftArm); }
 	static double Severity(double cubicCm) { return Lerp(0.6, 1.6, Ramp(cubicCm, 0.0, 12.0)); }
 
+	/** Legs that no longer carry are a wound to bandage, also when no bullet went in there and no single fall broke them. */
+	void OpenLegWound()
+	{
+		if (std::max(LimbFunction(Zone::LeftLeg), LimbFunction(Zone::RightLeg)) <= LegsCarry && !LegWoundOpen())
+		{
+			Wound leg;
+			leg.Where = Zone::RightLeg;
+			leg.External = 0.2;
+			WoundList.push_back(leg);
+		}
+	}
 	double LimbFunction(Zone limb) const
 	{
 		const int i = LimbIndex(limb);

@@ -841,7 +841,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			const Vec3 held = holding.Point(grip.Wrist);
 			// The shoulder blade slides forward after a far hand.
 			const Vec3 out = held - shoulder;
-			const Vec3 slid = shoulder + Normalized(out) * Clamp((Length(out) - 46.0) * .5, 0.0, 5.0);
+			const Vec3 slid = shoulder + Normalized(out) * (Clamp((Length(out) - 46.0) * .5, 0.0, 5.0) + Clamp((Length(out) - 56.0) * .7, 0.0, 4.0));
 			const double upper = UpperArmLength * 1.04, fore = ForearmLength * 1.06;
 			const double far = std::max(Length(held - slid), 12.0), stretch = std::max(far / (.985 * (upper + fore)), 1.0);
 			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);

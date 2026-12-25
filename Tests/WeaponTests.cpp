@@ -233,6 +233,7 @@ static void TestSeat()
 				// Breaking off does not work the bolt: the first shot comes no sooner than after the whole reload.
 				WeaponAction early = gun;
 				early.CancelReload();
+				early.CancelReload(); // running off a second time does not work the bolt either
 				EXPECT(!early.Reloading() && early.Ammo() == full);
 				double t = seat + .01;
 				int shots = 0;

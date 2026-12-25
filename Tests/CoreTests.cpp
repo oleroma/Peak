@@ -583,6 +583,39 @@ static void TestLimbDamageHinders()
 	EXPECT_NEAR(rested.BloodMl(), 5000, 1e-9);
 }
 
+/** Whatever takes the legs away, there is a wound to bandage, and after that the shooter stands again. */
+static void TestNobodySitsForEver()
+{
+	const auto getsUp = [](Physiology p)
+	{
+		EXPECT(p.GetFunction().CanStand || p.LegWoundOpen());
+		for (int i = 0; i < 20 && !p.GetFunction().CanStand; ++i)
+		{
+			p.StartTreatment();
+			TimeUntil(p, 10, [](const Physiology& b) { return !b.Treating(); });
+		}
+		return p.GetFunction().CanStand;
+	};
+
+	// Falls too small to break a bone add up.
+	Physiology falls;
+	for (int i = 0; i < 12; ++i)
+	{
+		falls.ApplyFall(9.0);
+		EXPECT(getsUp(falls));
+	}
+
+	// One bullet that enters at the hip and breaks both thighs.
+	TissueTrack hips;
+	hips.Hit = true;
+	hips.EntryZone = Zone::Pelvis;
+	hips.ZoneDamage[static_cast<int>(Zone::Pelvis)] = 5.0;
+	hips.OrganHit[static_cast<int>(Organ::LeftFemur)] = hips.OrganHit[static_cast<int>(Organ::RightFemur)] = true;
+	Physiology thighs;
+	thighs.ApplyGunshot(hips);
+	EXPECT(getsUp(thighs));
+}
+
 /** Every degree of a lean shows a little more, never much at once. */
 static void TestLeanShowsGradually()
 {
@@ -911,7 +944,7 @@ int main(int argc, char** argv)
 		{"gyro axes are independent", TestGyroAxes}, {"lean is continuous", TestLeanIsContinuous},
 		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
 		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
-		{"hit reaction", TestHitReaction}, {"blackouts end", TestBlackoutEnds}, {"sitting on the floor", TestSittingPose}, {"a lean shows gradually", TestLeanShowsGradually},
+		{"hit reaction", TestHitReaction}, {"blackouts end", TestBlackoutEnds}, {"sitting on the floor", TestSittingPose}, {"nobody sits for ever", TestNobodySitsForEver}, {"a lean shows gradually", TestLeanShowsGradually},
 		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
 		{"walk probe", TestWalkProbe}, {"sounds", TestSynth}, {"city", TestCity}};
 	for (const Test& t : tests)
