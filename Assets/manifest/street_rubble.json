@@ -1,0 +1,1675 @@
+[
+ {
+  "id": "Street/RubbleBeam",
+  "kind": "static_mesh",
+  "title": "RubbleBeam",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleBeam/RubbleBeam.glb",
+    "sha256": "664593f9f7fde3e3bb746d7b7171d216d7da2b8c82c67fdf71cf012976155d8d",
+    "bytes": 957316
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleBeam/RubbleBeam.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 30850,
+  "box_cm": [
+   [
+    -277.3,
+    -92.3,
+    -25.3
+   ],
+   [
+    295.6,
+    65.7,
+    58.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleColumn",
+  "kind": "static_mesh",
+  "title": "RubbleColumn",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleColumn/RubbleColumn.glb",
+    "sha256": "8e79cc2953bfa2cecd10ae0b869bd5e43813cd845f43b23182e283e6ed183b6d",
+    "bytes": 856564
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleColumn/RubbleColumn.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 26590,
+  "box_cm": [
+   [
+    -217.7,
+    -58.3,
+    -17.8
+   ],
+   [
+    210.3,
+    51.6,
+    46.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleHeap",
+  "kind": "static_mesh",
+  "title": "concrete rubble pile 01",
+  "author": "joeshu",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/concrete-rubble-pile-01-73bf27415ba141aa951a79c6f0782b7b",
+  "changes": "Cut out, levelled and laid over a mound; thinned; new texture coordinates; colours greyed, detail from CC0 textures of polyhaven.com added.",
+  "files": [
+   {
+    "path": "Street/RubbleHeap/RubbleHeap.glb",
+    "sha256": "ed132be53746fa129e3576cbab238a5cf2f9e798a80ea33951297ead128586d0",
+    "bytes": 1988844
+   },
+   {
+    "path": "Street/RubbleHeap/RubbleHeap_color.jpg",
+    "sha256": "87df3237b1a89727c601dc8325c152cbeab96ee558ed12b7de45b6f12bff959f",
+    "bytes": 3476777
+   },
+   {
+    "path": "Street/RubbleHeap/RubbleHeap_normal.jpg",
+    "sha256": "6a4a89d36837948488c27aae40e19f2d65a211cbf17e3c7122c42478af59f402",
+    "bytes": 2409720
+   },
+   {
+    "path": "Street/RubbleHeap/RubbleHeap_orm.jpg",
+    "sha256": "2883260f9ef255b5a435d43edabab4e54b8e0739cf958acc42272fb25d346458",
+    "bytes": 236829
+   }
+  ],
+  "main": "Street/RubbleHeap/RubbleHeap.glb",
+  "materials": {
+   "Heap": {
+    "color": "Street/RubbleHeap/RubbleHeap_color.jpg",
+    "normal": "Street/RubbleHeap/RubbleHeap_normal.jpg",
+    "orm": "Street/RubbleHeap/RubbleHeap_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 57431,
+  "box_cm": [
+   [
+    -352.5,
+    -197.0,
+    -8.4
+   ],
+   [
+    353.7,
+    202.4,
+    123.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleLumpA",
+  "kind": "static_mesh",
+  "title": "RubbleLumpA",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleLumpA/RubbleLumpA.glb",
+    "sha256": "2e8c7a61f9588d7ee398058d3060ef7c64910a29ddfffbbe6b93c164deb1fc18",
+    "bytes": 477908
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleLumpA/RubbleLumpA.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 14421,
+  "box_cm": [
+   [
+    -82.6,
+    -90.4,
+    -16.3
+   ],
+   [
+    67.3,
+    40.2,
+    66.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleLumpB",
+  "kind": "static_mesh",
+  "title": "RubbleLumpB",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007, white_stucco_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleLumpB/RubbleLumpB.glb",
+    "sha256": "8cf0cbc1135c56ef04c8badd8c6be1eaa7daf50c7e73b4660dbfd9bd7a7492f6",
+    "bytes": 338944
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_stucco_02/white_stucco_02_arm_2k.jpg",
+    "sha256": "a11ab0778948ddb8592d3326fdac1f5efae8a3430a937282793d10ab2a5eaaab",
+    "bytes": 3541170,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_stucco_02/white_stucco_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_stucco_02/white_stucco_02_diff_2k.jpg",
+    "sha256": "794a309cd768446958e7344d058a35626f507fe132fe9160bb4d50434e2e892c",
+    "bytes": 2887168,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_stucco_02/white_stucco_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_stucco_02/white_stucco_02_nor_gl_2k.jpg",
+    "sha256": "9d7f80ba4d49da2b6d6a66953e597ff14489d8c50a626cb9d95006878e719c06",
+    "bytes": 4746171,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_stucco_02/white_stucco_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleLumpB/RubbleLumpB.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   },
+   "Wall": {
+    "color": "Surfaces/white_stucco_02/white_stucco_02_diff_2k.jpg",
+    "normal": "Surfaces/white_stucco_02/white_stucco_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_stucco_02/white_stucco_02_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.6,
+     0.55
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 10461,
+  "box_cm": [
+   [
+    -64.6,
+    -43.2,
+    0.0
+   ],
+   [
+    47.9,
+    36.7,
+    58.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleLumpC",
+  "kind": "static_mesh",
+  "title": "RubbleLumpC",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleLumpC/RubbleLumpC.glb",
+    "sha256": "98abb69e1a1091347e36c66752507fc1e4029f4bfa742a31670c172ea5c684ef",
+    "bytes": 319604
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleLumpC/RubbleLumpC.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 10246,
+  "box_cm": [
+   [
+    -38.2,
+    -26.6,
+    0.1
+   ],
+   [
+    29.2,
+    57.8,
+    38.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleLumpD",
+  "kind": "static_mesh",
+  "title": "RubbleLumpD",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleLumpD/RubbleLumpD.glb",
+    "sha256": "ec3e61d396e2455f58790098a198063ebde96148cd4d81d406ad7ad7fa96d90d",
+    "bytes": 381452
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleLumpD/RubbleLumpD.glb",
+  "materials": {
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11629,
+  "box_cm": [
+   [
+    -30.5,
+    -27.3,
+    0.0
+   ],
+   [
+    32.0,
+    28.1,
+    42.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleLumpE",
+  "kind": "static_mesh",
+  "title": "RubbleLumpE",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleLumpE/RubbleLumpE.glb",
+    "sha256": "c201ca4c9a2ba6015915af844e2663bd8b327a4412d9010b24e74dcce20d7423",
+    "bytes": 225984
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleLumpE/RubbleLumpE.glb",
+  "materials": {
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6987,
+  "box_cm": [
+   [
+    -23.9,
+    -16.7,
+    -0.0
+   ],
+   [
+    25.0,
+    17.0,
+    26.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleLumpF",
+  "kind": "static_mesh",
+  "title": "RubbleLumpF",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleLumpF/RubbleLumpF.glb",
+    "sha256": "2008edfb29eddda50396982af7b029d786e403ece5471984772902d5d30c37f9",
+    "bytes": 281588
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleLumpF/RubbleLumpF.glb",
+  "materials": {
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8489,
+  "box_cm": [
+   [
+    -16.3,
+    -14.3,
+    0.0
+   ],
+   [
+    17.0,
+    15.1,
+    19.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleSlab",
+  "kind": "static_mesh",
+  "title": "RubbleSlab",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleSlab/RubbleSlab.glb",
+    "sha256": "9550657cb3fb559d4beedb8515813de99d572cbb9dc5a147fc6d76c490e90d54",
+    "bytes": 990184
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleSlab/RubbleSlab.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 27725,
+  "box_cm": [
+   [
+    -142.3,
+    -133.9,
+    -22.5
+   ],
+   [
+    143.9,
+    123.6,
+    17.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleSlabHuge",
+  "kind": "static_mesh",
+  "title": "RubbleSlabHuge",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleSlabHuge/RubbleSlabHuge.glb",
+    "sha256": "1902ac377a4c8126837fb90fc61a5efba7b284701859e6b6ae521ffadbff40ca",
+    "bytes": 2296796
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleSlabHuge/RubbleSlabHuge.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 72881,
+  "box_cm": [
+   [
+    -377.9,
+    -324.5,
+    -74.1
+   ],
+   [
+    378.7,
+    309.2,
+    22.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleSlabLong",
+  "kind": "static_mesh",
+  "title": "RubbleSlabLong",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleSlabLong/RubbleSlabLong.glb",
+    "sha256": "b15d13dcd512c475b645d3ff2661756747831afa12ac6404e8a640c6ac6d1115",
+    "bytes": 1152360
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleSlabLong/RubbleSlabLong.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 32651,
+  "box_cm": [
+   [
+    -190.2,
+    -124.2,
+    -29.8
+   ],
+   [
+    172.3,
+    108.2,
+    18.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleSlabSmall",
+  "kind": "static_mesh",
+  "title": "RubbleSlabSmall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleSlabSmall/RubbleSlabSmall.glb",
+    "sha256": "7eeb1349da81525fa517ba8c0516a7cddd283bd592f96bcbc794d42d5f4b79dd",
+    "bytes": 527156
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleSlabSmall/RubbleSlabSmall.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 14286,
+  "box_cm": [
+   [
+    -79.0,
+    -68.0,
+    -15.4
+   ],
+   [
+    82.1,
+    71.2,
+    14.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleSlabTiles",
+  "kind": "static_mesh",
+  "title": "RubbleSlabTiles",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007, floor_tiles_06 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleSlabTiles/RubbleSlabTiles.glb",
+    "sha256": "4f0244fb4425627d2259b5c697492fbc6ecad1149ec9d3b96ab12a988b8ee7f4",
+    "bytes": 1570208
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_06/floor_tiles_06_arm_2k.jpg",
+    "sha256": "f3dd52d2363bbc52cfb7dae100a510b5f1f10c0505f9a76b7efb723e90e352cd",
+    "bytes": 267827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_06/floor_tiles_06_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_06/floor_tiles_06_diff_2k.jpg",
+    "sha256": "fe326c219d096e8f5d31c9be6da5a617f34c58b3042d0733f7d4450a38906b37",
+    "bytes": 1394898,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_06/floor_tiles_06_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_06/floor_tiles_06_nor_gl_2k.jpg",
+    "sha256": "930ee26e4018f0d44d8f011b364b141c7ccf02bd3e47b85e591cbbaeb9f47046",
+    "bytes": 1010594,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_06/floor_tiles_06_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleSlabTiles/RubbleSlabTiles.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   },
+   "Tiles": {
+    "color": "Surfaces/floor_tiles_06/floor_tiles_06_diff_2k.jpg",
+    "normal": "Surfaces/floor_tiles_06/floor_tiles_06_nor_gl_2k.jpg",
+    "orm": "Surfaces/floor_tiles_06/floor_tiles_06_arm_2k.jpg",
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 44739,
+  "box_cm": [
+   [
+    -213.8,
+    -203.5,
+    -26.8
+   ],
+   [
+    225.6,
+    148.4,
+    20.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/RubbleStairs",
+  "kind": "static_mesh",
+  "title": "RubbleStairs",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_rubble.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RubbleStairs/RubbleStairs.glb",
+    "sha256": "cfc824e6634bfb3b37d8135502ea974e6ccdd07cfd2c60505df0c55d7dcb2b9c",
+    "bytes": 1068196
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RubbleStairs/RubbleStairs.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.83,
+     0.86,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 31446,
+  "box_cm": [
+   [
+    -179.7,
+    -85.3,
+    -7.0
+   ],
+   [
+    188.0,
+    59.1,
+    34.1
+   ]
+  ]
+ }
+]
