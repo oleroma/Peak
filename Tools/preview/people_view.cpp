@@ -52,7 +52,7 @@ Guard::Orders Calm() { return {}; }
 Guard::Orders Fighting()
 {
 	Guard::Orders orders;
-	orders.Aim = orders.GunUp = true;
+	orders.Aim = orders.GunUp = orders.Alert = true;
 	orders.TurnSpeed = 240.0;
 	orders.TurnPush = 1500.0;
 	orders.Ease = 9.0;
