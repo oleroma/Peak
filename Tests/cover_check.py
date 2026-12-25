@@ -4,7 +4,7 @@
 
 Needs numpy, scipy, pillow and a C++20 compiler. Looks at each model from the front, the side and above. "air" is the
 share of the drawn outline that is only box, "through" the share that is drawn with no box behind it; both leave out
-what is within 3 cm of the other outline. Slabs must stay below 5 % each way; the others are printed to be looked at.
+what is within 3 cm of the other outline. Slabs, sofas and armchairs must stay below 5 % each way; the others are printed to be looked at.
 """
 import argparse
 import json
@@ -130,10 +130,10 @@ def main():
                 options.pictures.mkdir(parents=True, exist_ok=True)
                 shown = np.stack([box & ~seen, seen & box, seen & ~box], -1) * np.uint8(200) + np.uint8(40)
                 Image.fromarray(shown).save(options.pictures / f"{name.split()[0]}_{view}.png")
-        strict = name.startswith("SlabPiece")
+        strict = name.startswith(("SlabPiece", "Sofa", "Armchair"))
         failed += strict and bad
         print(line + ("  FAILED" if strict and bad else "  look" if bad else ""), flush=True)
-    sys.exit(failed > 0)
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

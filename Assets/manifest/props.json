@@ -1252,23 +1252,23 @@
   "files": [
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA.glb",
-    "sha256": "53f39c8c363c19d67346572eb480068a9f3cab4ca9e8c071598fbb008117a7e2",
-    "bytes": 168024
+    "sha256": "43371d4a8986d706b9eeeb22ad6eae42d2be064a7cad0adcdde4c862f8ae1a18",
+    "bytes": 169144
    },
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA_color.jpg",
-    "sha256": "da21ad081a05c79f97808fb5edea08ce58b8e60ec6d424017484748cf9ee4467",
-    "bytes": 186864
+    "sha256": "c2e8b6b800d4f08cb833c1beec36d22f1b449a42382ba73ae3b4ce207397a521",
+    "bytes": 189155
    },
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA_normal.jpg",
-    "sha256": "17e16ccf4c2368f210872c91bbc74c61dd43bd51642335b491df5be81c17e2e8",
-    "bytes": 319701
+    "sha256": "36257cd9440c34d33cfc9ae7aa637fbfe9e876f38b28d39cfd3e81f507615863",
+    "bytes": 299952
    },
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA_orm.jpg",
-    "sha256": "0754ecf66f55f0298fe11584eec6c0a2c9028bd8bf10dfe2142941c99389c261",
-    "bytes": 157587
+    "sha256": "d069e429d162a7090e917df3ebe57fa4e90b69044095e6d02a7b89f99e1e17ed",
+    "bytes": 167077
    }
   ],
   "main": "Props/ConcreteSlabA/ConcreteSlabA.glb",
@@ -1357,23 +1357,23 @@
   "files": [
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB.glb",
-    "sha256": "98110fc772900b9e4bec72919a69a064bb23ef12ebb49084ab1db1766c30f68f",
-    "bytes": 163776
+    "sha256": "c5e70bdaab9548544ab222e9bea5b4edcc855f0d463869209e839febfca1f5b4",
+    "bytes": 159680
    },
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB_color.jpg",
-    "sha256": "2bb8344c6cfb0a4acb3273f0610fee008993d8723e35104f8689e85fc73c5367",
-    "bytes": 183323
+    "sha256": "e61b12c066c46a52f6e06b8187c236d91e3e688db7a167528b3df0c4e8267f55",
+    "bytes": 184735
    },
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB_normal.jpg",
-    "sha256": "1712990460951ddf2ab95ab75b65a9cedf8f4154ee48ba081abc67c5ddb4e6b0",
-    "bytes": 337230
+    "sha256": "211689bade30dfdfc9fb1e0e521e2f876f8848c39a8d43cec14c35fc050a0d90",
+    "bytes": 313991
    },
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB_orm.jpg",
-    "sha256": "054b36579c2b74699ac64c1037c3f7509e51fee35c3ece3cdb9e43306d692d26",
-    "bytes": 154642
+    "sha256": "0fdb5fbd69cd195f6f03ff05af7d636b3dd3a93e9c9af6556efd5e17b77272c1",
+    "bytes": 163883
    }
   ],
   "main": "Props/ConcreteSlabB/ConcreteSlabB.glb",
@@ -1462,23 +1462,23 @@
   "files": [
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC.glb",
-    "sha256": "9f47325fe56ac1dec2e53db05ea1d438b9dc8b0b249bf2b4678bd565d09d64bc",
-    "bytes": 170528
+    "sha256": "e7482af0395b0e71dd2ad041d9e8df8d7c7d0acc1fb71764ad80133d4339efe3",
+    "bytes": 170464
    },
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC_color.jpg",
-    "sha256": "caef33d36d1217defc59cc7c2e97a70e7d12dbbe91805e7e2f0a44ef5a2837c9",
-    "bytes": 186021
+    "sha256": "48ddc31e304490a9dc18b456e0619bb4a4d67f3085f641166ca2c5220d6910f8",
+    "bytes": 191510
    },
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC_normal.jpg",
-    "sha256": "a8dfb7c5323f03e6703ba6cecc8e5b4c9339993143f7bcce7a3dc97cb73636bd",
-    "bytes": 332665
+    "sha256": "2451cf58c2e8099958fca493c3d6169ee1ae81f0fbf2705a29f6f6fbe7e936e1",
+    "bytes": 325245
    },
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC_orm.jpg",
-    "sha256": "e1d684ca32f58599dcc20e9bda7e9953afda23d426c2f09e405ac76836157ea8",
-    "bytes": 159502
+    "sha256": "850df666f20285dde3484c845eb5bd3a1549de040a785d84d22b37e366e7a086",
+    "bytes": 175476
    }
   ],
   "main": "Props/ConcreteSlabC/ConcreteSlabC.glb",

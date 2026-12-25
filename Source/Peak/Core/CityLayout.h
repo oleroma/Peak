@@ -5207,11 +5207,11 @@ private:
 		}
 		// A pool table stopped against the wall below it, the balls in its lowest corner.
 		const Frame pool = Place(g, {745, -560, 0}, Pi * 0.5 + 0.06);
-		Add(pool, {-130, -72, 60}, {130, 72, 84}, Surface::Wood);
-		Add(pool, {-118, -60, 84}, {118, 60, 85}, Surface::DarkConcrete);
+		Add(pool, {-130, -72, 69}, {130, 72, 87}, Surface::Wood);
+		Add(pool, {-118, -60, 86.5}, {118, 60, 87.5}, Surface::DarkConcrete);
 		for (const double x : {-93.0, 93.0})
 		{
-			Add(pool, {x - 9, -58, 0}, {x + 9, 58, 58}, Surface::Wood); // two legs with a board between them
+			Add(pool, {x - 9, -58, 0}, {x + 9, 58, 69}, Surface::Wood); // two legs with a board between them
 		}
 		DressAs(Blocks.size() - 4, PropKind::PoolTable, pool, PropPaint::CarGreen);
 		for (int n = 0; n < 7; ++n)

@@ -107,7 +107,10 @@ def solid(shape, step):
     main = np.argmax(np.bincount(keep[keep > 0]))
     d = np.where((d < 0) & (keep != main), .1, d)
     v, f, _, _ = measure.marching_cubes(d.astype(np.float32), 0.0, spacing=(step,) * 3)
-    return v + [a[0] for a in axes], f[:, ::-1]
+    v = v + [a[0] for a in axes]
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    assert np.einsum("ij,ij->", a, np.cross(b, c)) > 0  # Blender shows a piece that is inside out just as well, and the game does not
+    return v, f
 
 
 def tube(way, radius, around=6):

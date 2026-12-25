@@ -47,4 +47,5 @@ that looks along glTF's +z (Blender's -y) needs `yaw_deg: -90`. A part takes its
     UnrealEditor-Cmd.exe C:\path\Peak\Peak.uproject -run=pythonscript -script="C:/path/Peak/Content/Python/peak_assets.py" -stdout -unattended
 
 or `py peak_assets.py` in the Output Log of the open editor. `--only Weapons Props/Chair` takes a part of the list, `--again` ignores
-what is there already. It downloads what is missing by itself. `python Tests/assets_test.py` checks what can be checked without Unreal.
+what is there already. It downloads what is missing by itself. `python Tests/assets_test.py` checks what can be checked without Unreal. `python Tests/cover_check.py`
+compares each model with the boxes that stop bullets: run it after changing a model that people can hide behind.

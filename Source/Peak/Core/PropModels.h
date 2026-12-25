@@ -11,7 +11,7 @@
 namespace PeakCore
 {
 /** Materials of the parts. Paint is chosen by each placement, all others are the same everywhere. */
-enum class PropFinish : uint8_t { Paint, Wood, DarkWood, Steel, Chrome, Black, White, Cloth, Paper, Window, Glass, Leaf, Soil, Concrete, Rust, RedLamp, Glow, GreenGlow, Dish, Count };
+enum class PropFinish : uint8_t { Paint, Wood, DarkWood, Steel, Chrome, Black, White, Cloth, Paper, Window, Glass, Leaf, Soil, Concrete, Rust, RedLamp, Glow, GreenGlow, Dish, Break, Count };
 
 /** Colours of whole things. The first thirteen follow Surface, so a box hands its own colour on to its model. */
 enum class PropPaint : uint8_t
@@ -35,7 +35,7 @@ inline const PropLook& LookOf(PropFinish finish)
 		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .43, .42, .39, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .42, .398, .337, .9, 0},
 		{"M_Body", .006, .008, .01, .06, 0}, {"M_Glass", .32, .45, .47, .06, 0}, {"M_Body", .035, .085, .028, .6, 0}, {"M_Body", .03, .021, .014, 1, 0},
 		{"M_Concrete", .3, .285, .265, .95, 0}, {"M_Surface", .05, .034, .027, .95, .2}, {"M_Body", .2, .008, .006, .2, 0}, {"M_Glow", 2.2, 1.15, .42, 1, 0},
-		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}};
+		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}, {"M_Break", .33, .31, .275, 1, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropFinish::Count), "one look per finish");
 	return Looks[static_cast<size_t>(finish)];
 }
@@ -4219,8 +4219,8 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::StreetLamp: PropShapes::StreetLamp(m); break;
 	case PropKind::Rod: UnitRod(m); break;
 	case PropKind::Plank: PropShapes::Plank(m); break;
-	case PropKind::RockA: m.Add(Rock(61, fine ? 12 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
-	case PropKind::RockB: m.Add(Rock(62, fine ? 11 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
+	case PropKind::RockA: m.Add(Rock(61, fine ? 17 : 7, fine ? 10 : 4), PropFinish::Paint, 24); break;
+	case PropKind::RockB: m.Add(Rock(62, fine ? 17 : 7, fine ? 10 : 4), PropFinish::Paint, 24); break;
 	case PropKind::SlabPiece: case PropKind::SlabPieceB: case PropKind::SlabPieceC: PropShapes::SlabPiece(m, static_cast<int>(kind) - static_cast<int>(PropKind::SlabPiece)); break;
 	case PropKind::Crumbs: PropShapes::Crumbs(m); break;
 	case PropKind::BrokenWall: PropShapes::BrokenWall(m); break;

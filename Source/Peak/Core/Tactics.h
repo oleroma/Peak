@@ -100,6 +100,17 @@ public:
 	}
 };
 
+/**
+ * The light that a lit room throws back at the front of somebody, seen from the eye: walls and floor do that, and the game's
+ * lamps do not. As a share of the colour of clothes, for the materials of people. There is none where the rules call it dark,
+ * and less far away, so nobody is easier to see than the light at his place says.
+ */
+inline double FillLight(double light, double distanceCm)
+{
+	constexpr double Full = 0.6; // about what the walls of a lit office shine with
+	return Full * Ramp(light, 0.3, 1.0) * Lerp(1.0, 0.3, Ramp(distanceCm, 400.0, 2000.0));
+}
+
 // Turning and standing
 
 /**
