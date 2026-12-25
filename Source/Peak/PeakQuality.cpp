@@ -11,19 +11,65 @@
 #include "RHI.h"
 #include "RHIGlobals.h"
 #include "RHIStats.h"
+#include "RenderUtils.h"
 
 static TAutoConsoleVariable<int32> CVarPeakQuality(TEXT("peak.Quality"), -1, TEXT("0 Low, 1 Medium, 2 High, 3 Ultra. -1 leaves it to the settings menu."));
+static TAutoConsoleVariable<int32> CVarPeakLumen(TEXT("peak.Lumen"), 1, TEXT("0: no bounced light and only reflections of what is on the screen, on High and Ultra too."));
+static TAutoConsoleVariable<int32> CVarPeakRays(TEXT("peak.Rays"), 1, TEXT("0: the card traces no rays. Lumen does without them, MegaLights and real lamps go off with them."));
+static TAutoConsoleVariable<int32> CVarPeakMegaLights(TEXT("peak.MegaLights"), 1, TEXT("0: only the nearest lamps throw shadows, and lamps are the simple ones of the lower levels."));
+static TAutoConsoleVariable<int32> CVarPeakNanite(TEXT("peak.Nanite"), 1, TEXT("0: models are drawn without Nanite."));
+static TAutoConsoleVariable<int32> CVarPeakVirtualShadows(TEXT("peak.VirtualShadows"), 1, TEXT("0: the moon throws its shadows with the cascades of the lower levels."));
+static TAutoConsoleVariable<int32> CVarPeakRealLamps(TEXT("peak.RealLamps"), 1, TEXT("0: lamps and fires shine as on the lower levels, without real sizes and units."));
 
 namespace PeakQualityDetail
 {
 static PeakCore::QualityLevel Current = PeakCore::QualityLevel::Low;
+static PeakCore::Features Running;
 constexpr double LampSight = 2200.0; // further away nobody misses the shadows
 constexpr double Loyalty = 0.75;     // a lamp that has shadows keeps them until another is clearly nearer
+
+/** Above the ini files and device profiles, below what somebody types into the console. */
+static void SetEngine(const TCHAR* Name, double Value)
+{
+	IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name);
+	if (!Variable)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Peak: this engine has no %s"), Name);
+		return;
+	}
+	if (!FMath::IsNearlyEqual(static_cast<double>(Variable->GetFloat()), Value, 1.0e-4))
+	{
+		Variable->Set(*FString::SanitizeFloat(Value, 0), ECVF_SetByGameOverride);
+	}
+	if (!FMath::IsNearlyEqual(static_cast<double>(Variable->GetFloat()), Value, 1.0e-4))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Peak: %s stays at %s and not %g, something outranks the graphics level"), Name, *Variable->GetString(), Value);
+	}
+}
+
+static PeakCore::Features Wish()
+{
+	PeakCore::Features All;
+	All.Lumen = CVarPeakLumen.GetValueOnGameThread() != 0;
+	All.Rays = CVarPeakRays.GetValueOnGameThread() != 0;
+	All.MegaLights = CVarPeakMegaLights.GetValueOnGameThread() != 0;
+	All.Nanite = CVarPeakNanite.GetValueOnGameThread() != 0;
+	All.VirtualShadows = CVarPeakVirtualShadows.GetValueOnGameThread() != 0;
+	All.RealLamps = CVarPeakRealLamps.GetValueOnGameThread() != 0;
+	return All;
+}
+
+static const TCHAR* OnOff(bool bOn) { return bOn ? TEXT("on") : TEXT("off"); }
 }
 
 const PeakCore::QualityProfile& Peak::Quality()
 {
 	return PeakCore::ProfileOf(PeakQualityDetail::Current);
+}
+
+const PeakCore::Features& Peak::Features()
+{
+	return PeakQualityDetail::Running;
 }
 
 PeakCore::QualityLevel Peak::AutomaticQuality()
@@ -66,45 +112,58 @@ void APeakQuality::SetBrightness(float Brightness)
 
 void APeakQuality::Apply()
 {
-	using namespace PeakCore;
-	const QualityLevel Level = QualityToUse(CVarPeakQuality.GetValueOnGameThread(), QualityToUse(Chosen, Peak::AutomaticQuality()));
-	if (static_cast<int32>(Level) == Applied)
+	using namespace PeakQualityDetail;
+	using PeakCore::QualityLevel;
+	const QualityLevel Level = PeakCore::QualityToUse(CVarPeakQuality.GetValueOnGameThread(), PeakCore::QualityToUse(Chosen, Peak::AutomaticQuality()));
+	const PeakCore::Features Wanted = Wish();
+	// Asked for first: the engine only says that the card traces rays while they are switched on.
+	const bool bAsk = PeakCore::FeaturesFor(Level, Wanted, true).Rays;
+	if (static_cast<int32>(Level) != Applied || bAsk != bAskedForRays)
+	{
+		bAskedForRays = bAsk;
+		SetEngine(TEXT("r.RayTracing.Enable"), bAsk ? 1.0 : 0.0);
+	}
+	const PeakCore::Features On = PeakCore::FeaturesFor(Level, Wanted, bAsk && IsRayTracingEnabled());
+	if (static_cast<int32>(Level) == Applied && On == AppliedFeatures)
 	{
 		return;
 	}
 	Applied = static_cast<int32>(Level);
-	PeakQualityDetail::Current = Level;
-	for (const EngineSetting& Setting : EngineSettings)
+	AppliedFeatures = On;
+	Current = Level;
+	Running = On;
+	for (const PeakCore::EngineSetting& Setting : PeakCore::EngineSettings)
 	{
-		if (IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(ANSI_TO_TCHAR(Setting.Name)))
-		{
-			// Above the ini files and device profiles, below what somebody types into the console.
-			Variable->Set(*FString::SanitizeFloat(Setting.Value[Applied], 0), ECVF_SetByGameOverride);
-		}
-		else
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Peak: this engine has no %s"), ANSI_TO_TCHAR(Setting.Name));
-		}
+		SetEngine(ANSI_TO_TCHAR(Setting.Name), PeakCore::ValueOf(Setting, Level, On));
 	}
 	for (TActorIterator<APeakSky> It(GetWorld()); It; ++It)
 	{
-		It->SetQuality(Peak::Quality());
+		It->SetQuality(Peak::Quality(), PeakCore::LensFor(Level, On));
 		It->SetBrightness(Gamma);
 	}
+	for (TActorIterator<APeakCity> It(GetWorld()); It; ++It)
+	{
+		It->SetRealLamps(On.RealLamps);
+	}
 	ShareShadows();
-	UE_LOG(LogTemp, Display, TEXT("Peak: graphics %s"), ANSI_TO_TCHAR(QualityName(Level)));
+	UE_LOG(LogTemp, Display, TEXT("Peak: graphics %s. Lumen %s, rays %s, MegaLights %s, Nanite %s, virtual shadows %s, real lamps %s"), ANSI_TO_TCHAR(PeakCore::QualityName(Level)),
+		OnOff(On.Lumen), OnOff(On.Rays), OnOff(On.MegaLights), OnOff(On.Nanite), OnOff(On.VirtualShadows), OnOff(On.RealLamps));
+	if (bAsk && !On.Rays)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Peak: this card or its driver traces no rays, so only the %d nearest lamps throw shadows"), Peak::Quality().ShadowedLamps);
+	}
 }
 
 void APeakQuality::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	Apply(); // does nothing unless peak.Quality was changed
+	Apply(); // does nothing unless a console variable was changed
 	ShareShadows();
 }
 
 void APeakQuality::ShareShadows()
 {
-	const int32 Wanted = Peak::Quality().ShadowedLamps;
+	const int32 Wanted = Peak::Features().RealLamps ? 0 : Peak::Quality().ShadowedLamps; // real lamps all have them
 	if (Wanted == 0 && ShadowedLamps.IsEmpty())
 	{
 		return;

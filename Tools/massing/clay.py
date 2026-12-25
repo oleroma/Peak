@@ -178,6 +178,9 @@ def main():
     scene = bpy.context.scene
     city = json.load(open(options.city))
     for kind, rows in city["boxes"].items():
+        if kind in ("house", "kerb", "pavement"):  # two that overlap at the same height would flicker black
+            rows = np.asarray(rows, float).reshape(-1, 12)
+            rows[:, 5] += np.arange(len(rows)) % 11 * 0.4
         points, faces = boxes(rows)
         shades = None
         if kind == "house":  # neighbours differ a little, by the height of their roofs

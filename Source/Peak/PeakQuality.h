@@ -12,11 +12,14 @@ namespace Peak
 /** What the present graphics level allows. Low until a level was applied. */
 const PeakCore::QualityProfile& Quality();
 
+/** Which of the big features really run at present. With RealLamps every lamp and fire takes its light from Core/Lamps.h and throws shadows. */
+const PeakCore::Features& Features();
+
 /** The level this PC's graphics card gets when nobody has chosen. */
 PeakCore::QualityLevel AutomaticQuality();
 }
 
-/** Applies a graphics level while the game runs, and hands the few real shadows to the lamps nearest to the player. */
+/** Applies a graphics level while the game runs. Where only a few lamps can throw shadows, it hands them to those nearest to the player. */
 UCLASS()
 class PEAK_API APeakQuality : public AActor
 {
@@ -39,6 +42,8 @@ private:
 	TArray<TWeakObjectPtr<USpotLightComponent>> ShadowedLamps;
 	int32 Chosen = -1;
 	int32 Applied = -1;
+	PeakCore::Features AppliedFeatures;
+	bool bAskedForRays = false;
 	float Gamma = 1.0f;
 	bool bLampsFound = false;
 };
