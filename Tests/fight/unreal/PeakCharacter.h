@@ -1,0 +1,62 @@
+#pragma once
+#include "PeakTypes.h"
+#include "Core/Anatomy.h"
+#include "Core/Exposure.h"
+#include "Core/HitReaction.h"
+#include "Core/Physiology.h"
+#include "Core/Weapons.h"
+
+struct FPeakIntent
+{
+	FVector2D Move;
+	double LeanTargetDeg = 0.0;
+	bool bSprint = false, bCrouch = false, bAim = false, bTrigger = false, bGunUp = false;
+};
+
+/** A body that walks, leans, shoots and is hit by the rules of Core, without anything that is only drawn. */
+class APeakCharacter : public APawn
+{
+public:
+	FPeakIntent Intent;
+	int32 Team = 0;
+	TWeakObjectPtr<APeakCharacter> LastAttacker;
+
+	void Step(double Dt);
+	void Equip(PeakCore::WeaponId Id) { Gun.Equip(Id); }
+	void Reload() { if (IsActive()) { Gun.StartReload(); if (Gun.Reloading()) { Vitals.CancelTreatment(); } } }
+	void ToggleTreatment() { if (Vitals.Treating()) { Vitals.CancelTreatment(); } else if (Vitals.StartTreatment()) { Gun.CancelReload(); } }
+	void TakeBullet(const PeakCore::TissueTrack& Track, APeakCharacter* Shooter);
+
+	const PeakCore::Physiology& Body() const { return Vitals; }
+	const PeakCore::WeaponAction& Weapon() const { return Gun; }
+	bool InShock() const { return Reaction.Shocked(); }
+	double LeanDeg() const { return Pose.Lean.AngleDeg; }
+	const PeakCore::BodyPose& BodyPosture() const { return Pose; }
+	double AimAlpha() const { return Ads; }
+	bool IsActive() const { return Vitals.Conscious(); }
+	bool IsArmed() const { return true; }
+	bool IsPlayerControlled() const { return Team == 0; }
+	FVector GetVelocity() const { return Velocity; }
+	FTransform BodyFrame() const { return FTransform(FRotator(0.0, Rotation.Yaw, 0.0), Feet); }
+	PeakCore::HeldGun GunInBody() const { return {{25, 8, 138 - Pose.Lean.Posture.TorsoDrop()}, Peak::ToCore(BodyFrame().InverseTransformPosition(MuzzleLocation()))}; }
+	FVector EyeLocation() const { return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.EyePoint())); }
+	FVector EyeLocationAtLean(double Deg) const { PeakCore::LeanPose Other = Pose.Lean; Other.AngleDeg = Deg; return BodyFrame().TransformPosition(Peak::ToUnreal(Other.Eye())); }
+	FVector ChestLocation() const { return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TorsoPoint({0, 0, 130}))); }
+	FVector HeadLocation() const { return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0, 0, 166}))); }
+	FVector MuzzleLocation() const;
+	FRotator ViewRotation() const;
+
+	void Place(const FVector& At) { Feet = At; Location = At + FVector(0, 0, 90); }
+
+	PeakCore::Physiology Vitals;
+	PeakCore::HitReaction Reaction;
+	PeakCore::BodyPose Pose;
+	PeakCore::WeaponAction Gun;
+	FVector Feet, Velocity;
+	FVector2D Recoil, Sway;
+	bool bUnhurt = false;
+	double Ads = 0.0, SwayTime = 0.0;
+	int32 Shots = 0, Hits = 0, MatesHit = 0;
+	double Blocked = 0.0; // seconds of wanting to walk and standing still
+	double LongestBlocked = 0.0, Walked = 0.0;
+};
