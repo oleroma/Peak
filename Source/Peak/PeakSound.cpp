@@ -74,7 +74,7 @@ void APeakSound::BeginPlay()
 	{
 		Voices.Add(MakeVoice());
 	}
-	const Synth::Clip* const Loops[BedCount] = {&Bank.Music, &Bank.Wind, &Bank.Fire, &Bank.Hum, &Bank.Tinnitus};
+	const Synth::Clip* const Loops[BedCount] = {&Bank.Music, &Bank.Wind, &Bank.City, &Bank.Fire, &Bank.Hum, &Bank.Tinnitus};
 	for (int32 Index = 0; Index < BedCount; ++Index)
 	{
 		Beds[Index].Voice = MakeVoice();
@@ -281,7 +281,7 @@ void APeakSound::AddRoom(FNoise& Heard, bool bStep) const
 	Heard.Tail = &Tails[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Tails.size()) - 1))];
 	// Close by the sound itself wins, from further off the room does.
 	const double Metres = FVector::Dist(EarLocation(), Heard.At) / 100.0;
-	Heard.TailGain = (bStep ? Echo.Step : Echo.Shot) * FMath::Lerp(1.0, 2.0, Ramp(Metres, 3.0, 20.0));
+	Heard.TailGain = (bStep ? Echo.Step : Echo.Shot) * RoomShare(Metres);
 }
 
 void APeakSound::Play(FVoice& Voice, const Synth::Clip& Clip, const FNoise& Heard, const Muffle& Way)
@@ -485,7 +485,7 @@ void APeakSound::UpdateBed(EBed Which, const FVector& At, float Level, float Del
 	{
 		return;
 	}
-	const bool bFollows = Which == WindBed || Which == RingBed; // it has no place of its own
+	const bool bFollows = IsAroundEar(Which); // it has no place of its own
 	// Another fire or lamp is nearer now. The old one fades first, or it would jump across the room.
 	const bool bElsewhere = Bed.bPlaying && !bFollows && FVector::DistSquared(Bed.Voice.Heard.At, At) > 100.0;
 	Bed.Level = FMath::FInterpConstantTo(Bed.Level, bElsewhere ? 0.0f : Level, DeltaSeconds, 0.6f);
@@ -601,6 +601,8 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	// High up it blows harder than between the houses.
 	const double Height = FMath::Lerp(0.5, 1.0, Ramp(Ear.Z, 1000.0, 7000.0));
 	UpdateBed(WindBed, Ear + WindFrom * 200.0, bPeace ? 0.0f : static_cast<float>(0.34 * Height * Ramp(Open, 0.0, 0.5)), DeltaSeconds);
+	// Through closed walls it is still there, as something one feels more than hears.
+	UpdateBed(CityBed, Ear + WindFrom * 300.0 - FVector(0.0, 0.0, 150.0), bPeace ? 0.0f : static_cast<float>(FMath::Lerp(0.05, 0.30, Ramp(Open, 0.0, 0.5))), DeltaSeconds);
 	UpdateBed(FireBed, NearFire, bPeace ? 0.0f : FireLevel, DeltaSeconds);
 	UpdateBed(HumBed, NearLamp, bPeace ? 0.0f : HumLevel, DeltaSeconds);
 	if (bPeace)
@@ -614,12 +616,17 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 		return;
 	}
 	// These reach the player through every hole in the city, so one trace could not tell their way.
-	const bool bOutside = Next == PlaceClock::Event::Siren || Next == PlaceClock::Event::Alarm || Next == PlaceClock::Event::Thud;
+	const bool bOutside = Next == PlaceClock::Event::Siren || Next == PlaceClock::Event::Alarm || Next == PlaceClock::Event::Thud
+		|| Next == PlaceClock::Event::Fight || Next == PlaceClock::Event::Blast || Next == PlaceClock::Event::Helicopter;
 	FNoise Heard;
 	Heard.Kind = SoundKind::Ambience;
 	Heard.bFar = Heard.bFixedWay = true;
 	const FVector Aside = FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector();
 	Heard.At = Ear + Aside * (bOutside ? 5000.0 : 1100.0) + FVector(0.0, 0.0, bOutside ? -FMath::Min(Ear.Z, 2500.0) : FMath::FRandRange(150.0, 700.0));
+	if (Next == PlaceClock::Event::Helicopter)
+	{
+		Heard.At.Z = Ear.Z + 3000.0;
+	}
 	Heard.Pitch = FMath::FRandRange(0.88f, 1.06f);
 	const Muffle Way = MuffleBehind(bOutside ? 0.0 : 0.4, bOutside ? 1.0 - 0.85 * Ramp(Open, 0.0, 0.5) : 0.75);
 	switch (Next)
@@ -631,6 +638,18 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	case PlaceClock::Event::Alarm:
 		Heard.Volume = 0.22f;
 		PlayFree(Pick(Bank.Alarms), Heard, Way);
+		break;
+	case PlaceClock::Event::Fight:
+		Heard.Volume = FMath::FRandRange(0.22f, 0.36f);
+		PlayFree(Pick(Bank.Fights), Heard, Way);
+		break;
+	case PlaceClock::Event::Blast:
+		Heard.Volume = FMath::FRandRange(0.4f, 0.6f);
+		PlayFree(Pick(Bank.Blasts), Heard, Way);
+		break;
+	case PlaceClock::Event::Helicopter:
+		Heard.Volume = 0.45f;
+		PlayFree(Pick(Bank.Helicopters), Heard, Way);
 		break;
 	case PlaceClock::Event::Thud:
 		Heard.Volume = 0.45f;
@@ -720,12 +739,18 @@ void APeakSound::Shot(WeaponId Weapon, const FVector& At)
 	Heard.bFar = true;
 	const Muffle Way = Listen(Heard);
 	const double Metres = FVector::Dist(At, EarLocation()) / 100.0;
+	Heard.Volume = static_cast<float>(ShotLevel(Metres));
 	const double Delay = Metres < 4.0 ? 0.0 : Metres / SoundMps; // the flash comes first
 	// Behind floors the building itself carries it. Far off in the open it keeps its shape and only gets duller.
 	const bool bDull = MuffleThrough(FloorsApart(EarLocation().Z, At.Z, CityLayout::StoreyHeight), true).IsDull() && Way.IsDull();
 	if (bDull)
 	{
 		PlayLater(Delay, Pick(Bank.DistantShots[Index]), Heard, Way);
+		return;
+	}
+	if (Metres > FarShotMetres && Probe.Openness() > 0.0)
+	{
+		PlayLater(Delay, Pick(Bank.FarShots[Index]), Heard, Way); // the towers' answer is part of it
 		return;
 	}
 	AddRoom(Heard, false);
@@ -735,6 +760,8 @@ void APeakSound::Shot(WeaponId Weapon, const FVector& At)
 		FNoise Pump;
 		Pump.Kind = SoundKind::Impact;
 		Pump.At = At;
+		Pump.Opening = Heard.Opening;
+		Pump.bAround = Heard.bAround;
 		Pump.Volume = 0.4f;
 		PlayLater(Delay + 0.27, Bank.Handling[Index][static_cast<size_t>(GunStage::PumpBack)], Pump, Way);
 		PlayLater(Delay + 0.44, Bank.Handling[Index][static_cast<size_t>(GunStage::PumpForward)], Pump, Way);
@@ -813,7 +840,7 @@ void APeakSound::Handle(WeaponId Weapon, GunStage Stage, const FVector& At)
 	FNoise Heard;
 	Heard.Kind = SoundKind::Impact;
 	Heard.At = At;
-	Heard.Volume = 0.45f;
+	Heard.Volume = 0.55f; // guards act on it from 9 m, so the player must hear how loud he is
 	Heard.Pitch = FMath::FRandRange(0.97f, 1.03f);
 	AddRoom(Heard, true);
 	const Muffle Way = Listen(Heard);
@@ -954,17 +981,72 @@ void APeakSound::Groan(const FVector& At, float Volume)
 	PlayFree(Pick(Bank.Groans), Heard, Way);
 }
 
-void APeakSound::Shout(const FVector& At, float Volume)
+void APeakSound::Collapse(const FVector& Feet)
 {
+	FNoise Heard;
+	Heard.Kind = SoundKind::Impact;
+	Heard.At = Feet + FVector(0.0, 0.0, 30.0);
+	Heard.Volume = 0.7f;
+	Heard.Pitch = FMath::FRandRange(0.92f, 1.06f);
+	AddRoom(Heard, true);
+	const Muffle Way = Listen(Heard);
+	PlayLater(0.45, Pick(Bank.BodyFalls), Heard, Way); // from the knees giving way to the floor
+}
+
+void APeakSound::GunDrop(WeaponId Weapon, const FVector& At)
+{
+	const int32 Index = static_cast<int32>(Weapon);
+	if (Index < 0 || Index >= SoundBank::Guns)
+	{
+		return;
+	}
+	FNoise Heard;
+	Heard.Kind = SoundKind::Impact;
+	Heard.At = At + FVector(0.0, 0.0, 10.0);
+	Heard.Volume = GroundUnder(At) == StepGround::Carpet ? 0.25f : 0.55f;
+	Heard.Pitch = FMath::FRandRange(0.94f, 1.06f);
+	AddRoom(Heard, true);
+	const Muffle Way = Listen(Heard);
+	PlayFree(Pick(Bank.GunDrops[Index]), Heard, Way);
+}
+
+void APeakSound::Bandage(const FVector& At, double Done)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextBandage || Done > 0.9)
+	{
+		return;
+	}
+	NextBandage = Now + FMath::FRandRange(0.95, 1.35);
+	FNoise Heard;
+	Heard.Kind = SoundKind::Impact;
+	Heard.At = At;
+	Heard.Volume = 0.35f;
+	Heard.Pitch = FMath::FRandRange(0.9f, 1.1f);
+	const Muffle Way = Listen(Heard);
+	PlayFree(Pick(Bank.Bandages), Heard, Way);
+}
+
+void APeakSound::Speak(Bark What, const FVector& At, float Volume, uint32 Who)
+{
+	if (What >= Bark::Count)
+	{
+		return;
+	}
 	FNoise Heard;
 	Heard.Kind = SoundKind::Voice;
 	Heard.At = At;
 	Heard.Volume = Volume;
-	Heard.Pitch = FMath::FRandRange(0.92f, 1.06f);
+	Heard.Pitch = 0.88f + 0.035f * static_cast<float>(Who * 2654435761u >> 29) + FMath::FRandRange(-0.01f, 0.01f); // one of eight men
 	Heard.Carry = PeakSoundLimits::ShoutCarry;
 	AddRoom(Heard, true);
 	const Muffle Way = Listen(Heard);
-	PlayFree(Pick(Bank.Shouts), Heard, Way);
+	PlayFree(Pick(Bank.Voices[static_cast<int32>(What)]), Heard, Way);
+}
+
+void APeakSound::Shout(const FVector& At, float Volume)
+{
+	Speak(Bark::Order, At, Volume, static_cast<uint32>(FMath::RandRange(0, 1000)));
 }
 
 void APeakSound::Ringing()

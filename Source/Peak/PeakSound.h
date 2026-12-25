@@ -55,7 +55,15 @@ public:
 	void SetBody(double Exertion, double HeartRate, double Hurt);
 	void Thud(const FVector& At, float Volume);
 	void Groan(const FVector& At, float Volume);
-	/** One of the crew, in no language. */
+	/** A body in armour going down there. */
+	void Collapse(const FVector& Feet);
+	/** A gun reaching the floor without its owner. */
+	void GunDrop(PeakCore::WeaponId Weapon, const FVector& At);
+	/** Every frame while somebody dresses a wound, with the share done. */
+	void Bandage(const FVector& At, double Done);
+	/** One of the crew, in no language. The same Who always has the same voice. */
+	void Speak(PeakCore::Bark What, const FVector& At, float Volume, uint32 Who);
+	/** The same for somebody who has no name: an order. */
 	void Shout(const FVector& At, float Volume);
 	/** Inside the player's own head. */
 	void Ringing();
@@ -104,7 +112,7 @@ private:
 		float Level = 0.0f;
 		bool bPlaying = false;
 	};
-	enum EBed : int32 { MusicBed, WindBed, FireBed, HumBed, RingBed, BedCount };
+	enum EBed : int32 { MusicBed, WindBed, CityBed, FireBed, HumBed, RingBed, BedCount };
 
 	/** Still on its way: sound takes a second for 343 metres. */
 	struct FLater
@@ -130,6 +138,8 @@ private:
 	void PlayFree(const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void PlayLater(double Delay, const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void AddRoom(FNoise& Heard, bool bStep) const;
+	/** Where the ear hears the whole city from: the open side, or nowhere in particular. */
+	bool IsAroundEar(EBed Which) const { return Which == WindBed || Which == CityBed || Which == RingBed; }
 	/** Any but the last one taken. */
 	const PeakCore::Synth::Clip& Pick(const PeakCore::SoundBank::Clips& Kinds);
 	/** What reaches the player of it, and through which opening. Lift is what is missing up to the height of a head. */
@@ -182,6 +192,7 @@ private:
 	bool bMusic = false;
 	double BodyExertion = 0.0, BodyHeartRate = 0.0, BodyHurt = 0.0;
 	double NextProbe = 0.0;
+	double NextBandage = 0.0;
 	double NextLook = 0.0; // for fires and lamps
 	FVector WindFrom = FVector::ZeroVector;
 	FVector NearFire = FVector::ZeroVector;

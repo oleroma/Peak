@@ -429,6 +429,8 @@ static void TestBank()
 	{
 		single(bank.Shots[n]);
 		single(bank.DistantShots[n]);
+		single(bank.FarShots[n]);
+		single(bank.GunDrops[n]);
 		single(bank.Handling[n]);
 		single(bank.Cases[n]);
 	}
@@ -448,9 +450,13 @@ static void TestBank()
 	{
 		single(hits);
 	}
-	for (const SoundBank::Clips* clips : {&bank.Cracks, &bank.Whizzes, &bank.Ricochets, &bank.Shouts, &bank.Groans, &bank.Creaks, &bank.Debris, &bank.Sirens, &bank.Alarms})
+	for (const SoundBank::Clips* clips : {&bank.Cracks, &bank.Whizzes, &bank.Ricochets, &bank.Groans, &bank.BodyFalls, &bank.Bandages, &bank.Fights, &bank.Helicopters, &bank.Blasts, &bank.Creaks, &bank.Debris, &bank.Sirens, &bank.Alarms})
 	{
 		single(*clips);
+	}
+	for (const SoundBank::Clips& voices : bank.Voices)
+	{
+		single(voices);
 	}
 	for (const auto& way : bank.Breaths)
 	{
@@ -464,7 +470,7 @@ static void TestBank()
 		check(*clip);
 	}
 	// A loop goes on where it began: its seam is no bigger a step than those inside it.
-	for (const Synth::Clip* clip : {&bank.Wind, &bank.Fire, &bank.Hum, &bank.Tinnitus})
+	for (const Synth::Clip* clip : {&bank.Wind, &bank.City, &bank.Fire, &bank.Hum, &bank.Tinnitus})
 	{
 		check(*clip);
 		int largest = 0;
@@ -476,7 +482,7 @@ static void TestBank()
 	}
 	const double megabytes = static_cast<double>(samples * sizeof(int16_t)) / 1048576.0;
 	std::printf("  %zu sounds, %.1f MB, %.2f s on one core\n", jobs.size(), megabytes, seconds);
-	EXPECT(megabytes < 40.0);
+	EXPECT(megabytes < 64.0);
 	EXPECT(seconds < 5.0); // side by side on a player's machine it is a fraction of that
 }
 
@@ -492,8 +498,8 @@ static void TestShots()
 			top = std::abs(static_cast<int>(clip[i])) > std::abs(static_cast<int>(clip[top])) ? i : top;
 		}
 		EXPECT(static_cast<double>(top) / Synth::Rate < 0.012); // a blast is there at once
-		EXPECT(FallsIn(clip, 20.0) < 190.0); // the rest belongs to the room
-		EXPECT(Share(clip, 500, 6000) > 0.3); // and it cracks instead of only booming
+		EXPECT(FallsIn(clip, 20.0) < 230.0); // the rest belongs to the room
+		EXPECT(Share(clip, 500, 6000) > 0.2); // and it cracks instead of only booming
 	}
 	// The bigger the charge, the deeper and longer. The M4 is the sharpest rifle.
 	EXPECT(Share(shot(WeaponId::M870), 30, 150) > Share(shot(WeaponId::AKM), 30, 150));
@@ -510,6 +516,51 @@ static void TestShots()
 	EXPECT(out.size() == 200 && out[0] > 28000 && out[0] < 32001 && out[150] > 28000);
 	Synth::Blend(Synth::Clip(100, -20000), Synth::Clip(200, 1000), 0.5, out);
 	EXPECT(out[0] == -19500 && out[150] == 500);
+}
+
+/** How far apart two sounds are: loudness in eight bands, each in dB against the whole. */
+static double Apart(const Synth::Clip& a, const Synth::Clip& b)
+{
+	static constexpr double Edges[] = {30, 90, 180, 400, 900, 2000, 4500, 9000, 18000};
+	double sum = 0.0;
+	for (int n = 0; n < 8; ++n)
+	{
+		const auto band = [n](const Synth::Clip& c) { return 10.0 * std::log10(Energy(c, Edges[n], Edges[n + 1], 0, 4800) / Energy(c, 30, 18000, 0, 4800) + 1e-5); };
+		sum += std::fabs(band(a) - band(b));
+	}
+	return sum / 8.0;
+}
+
+/** Five guns are five sounds, two shots of one are not the same one, and far away the boom is left. */
+static void TestGunsApart()
+{
+	double same = 0.0, other = 1e9;
+	for (int a = 0; a < SoundBank::Guns; ++a)
+	{
+		const GunVoice& gun = VoiceOf(static_cast<WeaponId>(a));
+		const Synth::Clip shot = Synth::Shot(gun, 1), far = Synth::FarShot(gun, 1);
+		same = std::max(same, Apart(shot, Synth::Shot(gun, 2)));
+		for (int b = a + 1; b < SoundBank::Guns; ++b)
+		{
+			const double gap = Apart(shot, Synth::Shot(VoiceOf(static_cast<WeaponId>(b)), 1));
+			std::printf("  guns %d and %d: %.1f dB\n", a, b, gap);
+			other = std::min(other, gap);
+		}
+		EXPECT(Loud(shot, 0.0, 0.005) > 0.7 * Loud(shot, 0.005, 0.03)); // hard from the first moment
+		EXPECT(Share(far, 2000, 11000) < 0.4 * Share(shot, 2000, 11000));
+		EXPECT(FallsIn(far, 25.0) > 900.0); // it rolls between the towers
+	}
+	std::printf("  two shots of a gun: up to %.1f dB apart, two guns: at least %.1f dB\n", same, other);
+	EXPECT(other > 1.5 * same);
+
+	EXPECT(ShotLevel(0.5) == 1.0);
+	double last = 1.0;
+	for (double metres = 1.0; metres < 300.0; metres += 1.0)
+	{
+		EXPECT(ShotLevel(metres) <= last);
+		last = ShotLevel(metres);
+	}
+	EXPECT(ShotLevel(10.0) < 0.5 && ShotLevel(10.0) > 0.3); // the player's own is the loudest by far
 }
 
 static void TestFootsteps()
@@ -628,8 +679,21 @@ static void TestBody()
 
 static void TestPlace()
 {
+	int fading = 0, sirens = 0;
+	for (uint64_t seed = 1; seed <= 20; ++seed)
+	{
+		PlaceClock clock(seed);
+		for (double t = 0.0; t < 1800.0; t += 0.05)
+		{
+			const bool siren = clock.Update(0.05) == PlaceClock::Event::Siren;
+			sirens += siren ? 1 : 0;
+			fading += siren ? (t < 600.0 ? 1 : -2) : 0; // twice the time, so chance alone would give -3 of 5
+		}
+	}
+	std::printf("  %d sirens in 20 half hours, balance %d\n", sirens, fading);
+	EXPECT(sirens > 40 && fading > -sirens / 2); // they die out
 	PlaceClock place(5);
-	int events[6] = {}, early = 0, late = 0;
+	int events[static_cast<int>(PlaceClock::Event::Count)] = {};
 	double last = 0.0, quietest = 1e9, longest = 0.0;
 	for (double t = 0.0; t < 1800.0; t += 0.05)
 	{
@@ -637,15 +701,13 @@ static void TestPlace()
 		if (event != PlaceClock::Event::None)
 		{
 			++events[static_cast<int>(event)];
-			(t < 600.0 ? early : late) += event == PlaceClock::Event::Siren ? 1 : 0;
 			quietest = last > 0.0 ? std::min(quietest, t - last) : quietest;
 			longest = std::max(longest, t - last);
 			last = t;
 		}
 	}
-	std::printf("  half an hour: %d sirens, %d alarms, %d thuds, %d creaks, %d falls\n", events[1], events[2], events[3], events[4], events[5]);
-	EXPECT(early > 0 && early > late); // they die out
-	EXPECT(events[3] > 0 && events[4] > 0 && events[5] > 0);
+	std::printf("  half an hour: %d sirens, %d alarms, %d thuds, %d creaks, %d falls, %d fights, %d helicopters, %d blasts\n", events[1], events[2], events[3], events[4], events[5], events[6], events[7], events[8]);
+	EXPECT(events[3] > 0 && events[4] > 0 && events[5] > 0 && events[6] > 0 && events[7] > 0 && events[8] > 0);
 	EXPECT(quietest > 10.0 && longest > 40.0);
 }
 
@@ -671,6 +733,7 @@ int main()
 {
 	TestBank();
 	TestShots();
+	TestGunsApart();
 	TestFootsteps();
 	TestSpace();
 	TestEars();
