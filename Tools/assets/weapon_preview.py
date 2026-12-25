@@ -31,7 +31,14 @@ def rigs():
 
 
 def eye_x(name):
-    return -{"Weapons/M870": 38.0, "Weapons/AKM": 30.0}.get(name, 24.0)  # as in SightedHold
+    return -{"Weapons/M870": 38.0, "Weapons/AKM": 30.0, "Weapons/Glock17": 48.0}.get(name, 24.0)  # as in SightedHold
+
+
+def blade(name):
+    """Where FrontMark of Core/WeaponRig.h puts the black blade on the real model: its back and its front."""
+    rows = re.findall(r"\{GunPart::\w+, \{[^}]*\}, \{([\d.]+), ([\d.]+), [\d.]+\}, [\d.]+, [\d.]+\}", (ROOT / "Source/Peak/Core/WeaponRig.h").read_text(encoding="utf-8"))
+    back, front = rows[["M4A1", "AKM", "MP5A3", "Glock17", "M870"].index(name.split("/")[1])]
+    return float(back), float(front)
 
 
 def load(entry):
@@ -77,6 +84,9 @@ def measure(name, sight, muzzle):
         wrong.append(f"{name}: bore")
     if abs(tip[2] - sight) > TOLERANCE_CM or tip[0] < 10:
         wrong.append(f"{name}: sights")
+    back, front_side = blade(name)
+    if not back < look(eye, 0, up - .03)[0] < front_side:
+        wrong.append(f"{name}: the glowing dot is not on the post")
     if not clear:
         wrong.append(f"{name}: view")
     return wrong

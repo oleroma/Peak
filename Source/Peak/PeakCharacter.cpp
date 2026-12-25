@@ -1,6 +1,7 @@
 #include "PeakCharacter.h"
 
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/Gear.h"
@@ -8,8 +9,11 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "PeakAssets.h"
 #include "PeakBallistics.h"
+#include "PeakBot.h"
+#include "PeakCity.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
 #include "PeakPerson.h"
@@ -181,6 +185,19 @@ void APeakCharacter::BeginPlay()
 	{
 		Handling.Hold(Held);
 	}
+	if (Team == 0)
+	{
+		// Unlit, so the blade stays black under any lamp. Dim enough not to bloom.
+		const FLinearColor Colors[] = {FLinearColor(0.002f, 0.002f, 0.002f), FLinearColor(0.06f, 0.85f, 0.3f)};
+		for (int32 Index = 0; Index < 2; ++Index)
+		{
+			UStaticMeshComponent* Mark = AddModel(WeaponRoot, Index == 0 ? BoxModel : BallModel);
+			Mark->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), Colors[Index]));
+			Mark->SetCastShadow(false);
+			Mark->SetOnlyOwnerSee(true);
+			SightPieces.Add(Mark);
+		}
+	}
 	BuildWeaponMesh();
 	if (APeakGameMode* Game = APeakGameMode::Get(this))
 	{
@@ -282,8 +299,30 @@ void APeakCharacter::WearGear()
 	}
 }
 
+void APeakCharacter::PlaceSightMark()
+{
+	if (SightPieces.Num() != 2)
+	{
+		return;
+	}
+	const PeakCore::SightMark Mark = FrontMark(ShownGun, GunParts.Num() > 0 && PeakAssets::HasGun(ShownGun));
+	// On the part that carries the sight, so it goes with the slide of a pistol.
+	const int32 Part = static_cast<int32>(Mark.On);
+	USceneComponent* Holder = GunParts.IsValidIndex(Part) ? static_cast<USceneComponent*>(GunParts[Part].Get()) : WeaponRoot.Get();
+	const FVector Low = Peak::ToUnreal(Mark.Low), High = Peak::ToUnreal(Mark.High);
+	constexpr double DotDepth = 0.08;
+	for (const TObjectPtr<UStaticMeshComponent>& Piece : SightPieces)
+	{
+		Piece->AttachToComponent(Holder, FAttachmentTransformRules::KeepRelativeTransform);
+		Piece->SetVisibility(IsArmed());
+	}
+	SightPieces[0]->SetRelativeTransform(FTransform(FQuat::Identity, (Low + High) * 0.5, (High - Low) / 100.0)); // the engine's shapes are 1 m
+	SightPieces[1]->SetRelativeTransform(FTransform(FQuat::Identity, Peak::ToUnreal(Mark.Dot), FVector(DotDepth, Mark.DotCm, Mark.DotCm) / 100.0));
+}
+
 void APeakCharacter::BuildWeaponMesh()
 {
+	PlaceSightMark();
 	if (WeaponShape)
 	{
 		// The player's own gun comes in parts that move, everybody else's generated one in one piece.
@@ -459,7 +498,46 @@ void APeakCharacter::Tick(float DeltaSeconds)
 	UpdateView(Dt, Condition);
 	UpdateWeapon(Dt, Condition);
 	UpdateBodyMeshes();
+	UpdateFill(Dt);
 	Bleed(Dt);
+}
+
+void APeakCharacter::UpdateFill(double DeltaSeconds)
+{
+	constexpr double Every = 0.1;
+	FillWait -= DeltaSeconds;
+	if (Team == 0 || FillWait > 0.0)
+	{
+		return; // the player's own arms and gun are right as they are
+	}
+	FillWait = Every;
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	const APlayerCameraManager* Viewer = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	const FVector Chest = ChestLocation();
+	const bool bLit = Game && Game->City() && Game->City()->HasPower() && Viewer;
+	const double Wanted = bLit ? APeakBot::FillAt(Game->City()->Layout(), Chest, FVector::Dist(Chest, Viewer->GetCameraLocation())) : 0.0;
+	const double Next = FMath::Abs(Wanted - Fill) < 0.01 ? Wanted : FMath::Lerp(Fill, Wanted, 0.35);
+	if (Next == Fill)
+	{
+		return;
+	}
+	Fill = Next;
+	const auto Show = [this](UPrimitiveComponent* Part)
+	{
+		if (Part)
+		{
+			Part->SetCustomPrimitiveDataFloat(0, static_cast<float>(Fill)); // "Fill" in the materials
+		}
+	};
+	Show(Person.Get());
+	Show(WeaponShape.Get());
+	for (const TArray<TObjectPtr<UStaticMeshComponent>>* Parts : {&BodyModels, &GunParts, &BodyParts, &Gear, &WeaponParts})
+	{
+		for (const TObjectPtr<UStaticMeshComponent>& Part : *Parts)
+		{
+			Show(Part.Get());
+		}
+	}
 }
 
 void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Condition)
@@ -836,6 +914,10 @@ void APeakCharacter::ShowHandling()
 	if (GunParts.Num() == 0 && WeaponShape)
 	{
 		WeaponShape->SetVisibility(bGunOut && IsArmed());
+	}
+	for (const TObjectPtr<UStaticMeshComponent>& Piece : SightPieces)
+	{
+		Piece->SetVisibility(bGunOut && IsArmed());
 	}
 	const FTransform Gun = WeaponRoot->GetComponentTransform();
 	const APeakGameMode* Game = APeakGameMode::Get(this);

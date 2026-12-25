@@ -255,7 +255,12 @@ def build_model(graph, cut_out=False):
     switch = graph.node(unreal.MaterialExpressionStaticSwitchParameter, parameter_name="Glows", default_value=False)
     graph.link(glow, switch, "True", "A")
     graph.link(graph.constant(0.0, 0.0, 0.0), switch, "False", "B")
-    graph.out(switch, "MP_EMISSIVE_COLOR")
+    # People get the light that a lit room throws back at them. PeakCharacter.cpp writes how much into their meshes, on all others it is 0.
+    fill = graph.node(unreal.MaterialExpressionScalarParameter, parameter_name="Fill", default_value=0.0,
+                      use_custom_primitive_data=True, primitive_data_index=0)
+    lit = graph.code("return Glow + Base * (Rest.r * Fill * saturate(dot(Facing, Eye)));", "FLOAT3", Glow=switch, Base=base, Rest=rest, Fill=fill,
+                     Facing=graph.node(unreal.MaterialExpressionPixelNormalWS), Eye=graph.node(unreal.MaterialExpressionCameraVectorWS))
+    graph.out(lit, "MP_EMISSIVE_COLOR")
     if cut_out:
         graph.material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
         graph.material.set_editor_property("two_sided", True)
@@ -274,7 +279,7 @@ def build_surface(graph):
     peak_surface.build(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (1, build_model), "M_RealModelCutOut": (1, build_model_cut_out), "M_RealSurface": (1, build_surface)}
+MASTER_BUILDERS = {"M_RealModel": (2, build_model), "M_RealModelCutOut": (2, build_model_cut_out), "M_RealSurface": (1, build_surface)}
 MADE = {}
 
 
@@ -608,6 +613,13 @@ def main(arguments):
                 unreal.log_warning(f"Peak: could not import {entry['id']}: {error}")
             if (done + len(failed)) % 10 == 0:
                 unreal.SystemLibrary.collect_garbage()
+    for name in MASTER_BUILDERS:  # a new recipe reaches the assets that did not change, too
+        if existing(f"{MASTERS}/{name}"):
+            try:
+                master(name)
+            except Exception as error:
+                failed.append(name)
+                unreal.log_warning(f"Peak: {error}")
     summary = f"Peak: {done} imported, {kept} unchanged, {len(failed)} failed of {len(entries)} assets in {time.time() - started:.0f} s"
     (unreal.log_warning if failed else unreal.log)(summary + (f". Failed: {', '.join(failed)}" if failed else ""))
     return 1 if failed else 0

@@ -95,6 +95,12 @@ def place_for_code(material, x, y, position):
     return times(material, x + 600, y, back, const_b=period)
 
 
+def fill_light(material, x, y):
+    """How much light the room throws back at this person. PeakCharacter.cpp writes it into the mesh; on everything else it is 0."""
+    return node(material, unreal.MaterialExpressionScalarParameter, x, y, parameter_name="Fill", default_value=0.0,
+                use_custom_primitive_data=True, primitive_data_index=0)
+
+
 own_space = True  # main() turns it off for a second try when a material fails with it
 
 
@@ -461,8 +467,8 @@ return normalize(max(abs(area), 1.0e-9) * Facing - slope);
     # People have to be told from the dark behind them at fifteen metres. What little light a night has, their outline catches.
     rim = custom(material, -700, 420, """
 float side = 1.0 - saturate(dot(Facing, Eye));
-return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night;
-""", FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0),
+return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night + Color * Fill * (1.0 - side);
+""", FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0), Fill=fill_light(material, -1200, 580),
                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 600), Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 680))
     LIB.connect_material_property(rim, "", PROP.MP_EMISSIVE_COLOR)
     # Fingers and sweat leave no surface evenly dull.
@@ -548,7 +554,10 @@ def build_gun(material):
     LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(mask(material, -500, 200, shine, r=True), "", PROP.MP_ROUGHNESS)
     LIB.connect_material_property(mask(material, -500, 300, shine, g=True), "", PROP.MP_METALLIC)
-    LIB.connect_material_property(times(material, -300, 400, base, mask(material, -500, 400, shine, b=True)), "", PROP.MP_EMISSIVE_COLOR)
+    glow = custom(material, -300, 400, "return Tone * (Shine.b + Fill * saturate(dot(Facing, Eye)));", FLOAT3, Tone=base, Shine=shine,
+                  Fill=fill_light(material, -500, 480), Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -500, 560),
+                  Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -500, 640))
+    LIB.connect_material_property(glow, "", PROP.MP_EMISSIVE_COLOR)
 
 
 def build_blood(material):
@@ -897,8 +906,8 @@ def clear(material):
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
     ("M_Surface", 4, build_surface),
-    ("M_Body", 5, build_body),
-    ("M_Gun", 1, build_gun),
+    ("M_Body", 6, build_body),
+    ("M_Gun", 2, build_gun),
     ("M_Concrete", 3, build_concrete),
     ("M_Plaster", 3, build_plaster),
     ("M_Wood", 6, build_wood),

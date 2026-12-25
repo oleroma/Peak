@@ -28,6 +28,9 @@ public:
 	/** True when nothing but window glass is in the way. */
 	static bool ClearLine(const UWorld* World, const FVector& From, const FVector& To, const AActor* IgnoreA, const AActor* IgnoreB = nullptr);
 
+	/** PeakCore::FillLight for somebody with the chest here, this far from the viewer. */
+	static double FillAt(const PeakCore::CityLayout& Layout, const FVector& Chest, double DistanceCm);
+
 	/** How much of somebody's outline shows to me, arms and gun included. Fewer strips cost fewer traces. */
 	static double VisibleShare(const APeakCharacter& Me, const APeakCharacter& Other, int32 Strips = NoticeStrips, double Phase = 0.5, FVector* OutMiddle = nullptr);
 	static constexpr int32 NoticeStrips = 12;

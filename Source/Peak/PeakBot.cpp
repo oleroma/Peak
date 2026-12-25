@@ -63,6 +63,11 @@ double RangeInMind(PeakCore::WeaponId Weapon)
 }
 }
 
+double APeakBot::FillAt(const PeakCore::CityLayout& Layout, const FVector& Chest, double DistanceCm)
+{
+	return PeakCore::FillLight(PeakBotDetail::LightOf(Layout).At(Peak::ToCore(Chest)), DistanceCm);
+}
+
 APeakBot::APeakBot()
 {
 	PrimaryActorTick.bCanEverTick = true;
