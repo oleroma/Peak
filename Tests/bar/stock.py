@@ -1,5 +1,6 @@
 """How far the butt of a guard's long gun is from what is drawn of his body behind it, in cm: positive is air, negative is inside.
-Pressed into the shoulder is between -4 and 0.5 in the lower and the middle third. Needs numpy, bpy and a C++ compiler."""
+Pressed into the shoulder is between -4 and 0.5 in the lower and the middle third. The head counts as body, so a cheek on the stock gives
+large negative numbers, mostly when leaning: that is no fault. Needs numpy, bpy and a C++ compiler."""
 import pathlib
 import sys
 
