@@ -179,7 +179,8 @@ void TestStances()
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{
 				const double bow = std::asin(b.Chest.Z.x) * RadToDeg;
-				EXPECT(bow > 7.0 && bow < 13.0);
+				EXPECT(bow > 17.0 && bow < 27.0); // into the gun, as people do who expect it to kick
+				EXPECT(b.Shoulder[1].z > b.Chest.Point({0, 18.5, 141}).z + 6.0 && b.Head.Point({-1.5, 0, 150}).x > b.Chest.Point({-1.5, 0, 150}).x + (pistol ? -2.0 : 2.0)); // shoulders up, head out in front of them
 			}
 		}
 		std::printf("  gun %d aimed in every posture: wrists %.0f %.0f deg\n", w, wrist[0], wrist[1]);

@@ -784,6 +784,11 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 	Pose.AimPitchDeg = Controller ? FRotator::NormalizeAxis(GetControlRotation().Pitch) : 0.0;
 	// Legs that give way after a jump bend like a crouch, so the eye, the body and its hit zones go down together.
 	Pose.Lean.Posture.Crouch = FMath::Min(Motion.Crouch * CrouchKept + Motion.Landing / 48.0, 1.0);
+	if (!IsPlayerControlled() && Condition.Conscious)
+	{
+		// Only the guards: this takes their eyes 9 cm down, and the player keeps the height that every corner is measured for.
+		Pose.Lean.Posture.Crouch = FMath::Min(Pose.Lean.Posture.Crouch + DuckBehindGun(Grasp, Across.Share(), Ads, Lean.AngleDeg) * (1.0 - Motion.Crouch), 1.0);
+	}
 
 	const APeakGameMode* Game = APeakGameMode::Get(this);
 	if (Game && Game->Sound())
@@ -831,6 +836,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Carry = Across.Share();
 	In.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
 	In.Stance = GunStance(ShownGun);
+	In.Side = Swap.Side();
 	In.Corner = Corner.Side();
 	In.Limp = Condition.Limp;
 	In.LimpSide = Condition.LimpSide;
