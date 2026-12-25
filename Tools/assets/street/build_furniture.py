@@ -205,6 +205,18 @@ def finish(kit, title, lens=None, solid=True, boxes=None, package=PACKAGE, **mor
     return kit.finish(package, title=title, extra=extra, **more)
 
 
+def glowing(kit, objects, slot="Lamp", out=0.15):
+    """A copy of lenses that shines, a hair in front of them, as the part Lamps. Where a place leaves that part out the lamp is dark."""
+    for o in objects:
+        c = o.copy()
+        c.data = o.data.copy()
+        for v in c.data.vertices:
+            v.co += v.normal * (out / 100)
+        lib.one_material(c, slot)
+        bpy.context.scene.collection.objects.link(c)
+        kit.parts.setdefault("Lamps", []).append(c)
+
+
 # ---------------------------------------------------------------- 1. street lamps
 
 def cobra_head(kit, at, lit=True):
@@ -227,7 +239,9 @@ def cobra_head(kit, at, lit=True):
     for i in range(6):  # the glass, a flat drop
         a = math.pi / 2 * i / 6
         drop.append([(middle.x + 12.6 * math.cos(a) * math.cos(t), middle.y + 19 * math.cos(a) * math.sin(t), middle.z - 6.5 * math.sin(a)) for t in (math.tau * k / 24 for k in range(24))])
-    loft(kit, drop, "Lamp")
+    lens = loft(kit, drop, "LampOff")
+    if lit:
+        glowing(kit, [lens])
     loft(kit, [[(middle.x + (13.6 + k) * math.cos(t), middle.y + (20 + k) * math.sin(t), middle.z + h) for t in (math.tau * n / 24 for n in range(24))] for k, h in ((0.8, 1.0), (0.8, -1.4), (0, -1.8), (-1.2, -1.6), (-1.2, 0.5))], "Head", ends=False)
     kit.rod((x, y + 24, z + 6), (x, y + 24, z + 13), 3.9, "Dark", sides=14, bevel=1.0)  # the cell that sees the dusk
     kit.box((x - 4.6, y + 2, z - 4.6), (x + 4.6, y + 8, z + 4.8), "Head", bevel=0.8)
@@ -269,7 +283,9 @@ def cobra(name, high, reach, kinds="", lit=True, bend=None):
     metal(kit, "Head", "#8e9291", tile=140)
     kit.plain("Bolt", "#4a4541", 0.6, 0.7)
     kit.plain("Dark", "#101112", 0.5)
-    kit.plain("Lamp", "#ffe9c8" if lit else "#4d4f4c", 0.15 if lit else 0.08, glow=LAMP_GLOW if lit else None)
+    kit.plain("LampOff", "#6d6f6a" if lit else "#4d4f4c", 0.08)
+    if lit:
+        kit.plain("Lamp", "#ffe9c8", 0.15, glow=LAMP_GLOW)
     rows = [bend + d for d in (-26, -18, -12, -7, -3, 0, 3, 7, 12, 18, 26)] if bend else ()
     at = lamp_pole(kit, high, rows=rows)
     hand_hole(kit, at(46), open_=not lit)
@@ -332,6 +348,7 @@ def LampCrook():
     kit = Kit("LampCrook", seed=7)
     metal(kit, "Iron", "#161b18", 0.8, tile=120, strength=0.9)
     kit.plain("Lamp", "#ffe3b8", 0.15, glow=LAMP_GLOW)
+    kit.plain("LampOff", "#a7a498", 0.2)
     kit.plain("Bolt", "#4a4541", 0.6, 0.7)
     kit.lathe((0, 0, 0), [(0, 0), (25, 0), (25, 5), (23.6, 6.4), (22.5, 7), (22.5, 21), (23.5, 22), (23.5, 24), (21, 27), (18.5, 34), (16.6, 44), (15.6, 56), (15.4, 66), (17, 68), (17.4, 70), (17, 72), (14, 75),
                           (12.6, 82), (11.8, 96), (11.2, 112), (13, 114), (13.4, 116.5), (13, 119), (10.4, 122), (9.6, 127), (9.6, 130)], "Iron", sides=32)
@@ -356,7 +373,7 @@ def LampCrook():
     kit.pipe([(0, 58, 557), (0, 62, 570), (0, 74, 574), (0, 78, 564), (0, 70, 562)], [1.6, 1.5, 1.3, 1.1, 0.9], "Iron", sides=8)
     kit.lathe((0, 0, 372 + 36), [(4.4, -2), (6.2, -1), (6.4, 0), (6.2, 1), (4.4, 2)], "Iron", sides=20)
     kit.lathe((0, 120, 0), [(2.6, 494), (3.6, 492), (3.8, 488), (3, 485), (5, 482), (9.5, 478), (14.5, 470), (17.4, 461), (18.4, 455), (18.4, 452.6), (17, 452), (15.6, 453)], "Iron", sides=32)
-    kit.lathe((0, 120, 0), [(15.4, 454), (15.8, 449), (15.2, 441), (13.2, 432), (10, 424), (6, 418.6), (2.4, 416.6), (0, 416.2)], "Lamp", sides=32)
+    glowing(kit, [kit.lathe((0, 120, 0), [(15.4, 454), (15.8, 449), (15.2, 441), (13.2, 432), (10, 424), (6, 418.6), (2.4, 416.6), (0, 416.2)], "LampOff", sides=32)])
     kit.lathe((0, 120, 0), [(1.8, 417.6), (2, 416), (1.2, 414), (0, 413)], "Iron", sides=12)
     finish(kit, "Bishop's crook street lamp", (0, 120, 434), boxes=[[[-25, -25, 0], [25, 25, 60]], [[-12, -12, 0], [12, 12, 560]]])
 
@@ -851,6 +868,7 @@ def SubwayEntrance():
     kit.use("Tiles", "long_white_tiles", 160, tint=(0.8, 0.78, 0.7))
     signs(kit)
     kit.plain("Lamp", "#2f8f5c", 0.2, glow=(0.5, 3.4, 1.5))
+    kit.plain("LampOff", "#3f7a5b", 0.2)
     x0, x1, w, deep = -62, 178, 74, 102
     for y in (-w - 7, w + 7):  # the kerb around the hole
         kit.box((x0 - 14, y - 7, 0), (x1 + 8, y + 7, 15), "Concrete", bevel=1.4, segments=2)
@@ -887,7 +905,7 @@ def SubwayEntrance():
         kit.box((x0 - 7.8, y - 0.8, 30), (x0 - 6.2, y + 0.8, 97), "Rail", bevel=0)
     for y in (-w - 7, w + 7):  # lamps at the top of the stairs
         kit.lathe((x1 + 4, y, 0), [(10, 0), (10, 4), (8, 7), (6.4, 16), (5.6, 40), (5.2, 120), (6.8, 122), (6.8, 125), (4.8, 128), (4.0, 196), (6.4, 198), (7.6, 202), (9.4, 206), (9.4, 208)], "Rail", sides=20)
-        kit.lathe((x1 + 4, y, 224), [(17 * math.cos(a), 17 * math.sin(a)) for a in (math.radians(d) for d in range(-66, 90, 13))] + [(0, 17)], "Lamp", sides=24)
+        glowing(kit, [kit.lathe((x1 + 4, y, 224), [(17 * math.cos(a), 17 * math.sin(a)) for a in (math.radians(d) for d in range(-66, 90, 13))] + [(0, 17)], "LampOff", sides=24)])
     for y, yaw in ((-w - 10.6, 180), (w + 10.6, 0)):
         plate(kit, "station", (58, y, 72), (160, 34), yaw=yaw, back="Rail")
     plate(kit, "station", (x0 - 10.6, 0, 72), (132, 28), yaw=90, back="Rail")

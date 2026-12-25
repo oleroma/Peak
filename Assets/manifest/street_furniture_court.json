@@ -514,11 +514,14 @@
   "files": [
    {
     "path": "Street/CourtBollard/CourtBollard.glb",
-    "sha256": "e18455438ff9af35c24dff7caeaa1c3b9e630f7366204ad89726753c34d18a4f",
-    "bytes": 18516
+    "sha256": "8d649e91a1de4e0fe581775e8d0534f07df1509d250e7c10879bd60189a1a937",
+    "bytes": 21016
    }
   ],
   "main": "Street/CourtBollard/CourtBollard.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
   "materials": {
    "Lamp": {
     "tint": [
@@ -533,6 +536,15 @@
      5.1,
      3.7
     ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
    },
    "Steel": {
     "tint": [
@@ -558,7 +570,7 @@
    0.4
   ],
   "max_texture": 2048,
-  "triangles": 456,
+  "triangles": 504,
   "box_cm": [
    [
     -11.0,
@@ -820,11 +832,14 @@
   "files": [
    {
     "path": "Street/CourtLight/CourtLight.glb",
-    "sha256": "c2a123a85ea9344f3da721677ce7d2a469c0397560cf680afd4aa69e5a01a65e",
-    "bytes": 29444
+    "sha256": "e7f1f26c26068d02a830cde6b5da43421d32563790fc7a370634cc219449641d",
+    "bytes": 31816
    }
   ],
   "main": "Street/CourtLight/CourtLight.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
   "materials": {
    "Bronze": {
     "tint": [
@@ -848,6 +863,15 @@
      5.1,
      3.7
     ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
    }
   },
   "place": {
@@ -864,7 +888,7 @@
    0.4
   ],
   "max_texture": 2048,
-  "triangles": 704,
+  "triangles": 748,
   "box_cm": [
    [
     -13.0,

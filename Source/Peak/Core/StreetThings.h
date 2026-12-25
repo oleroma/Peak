@@ -5,6 +5,8 @@
 //     DressCourt(Plan, Outdoor);
 //     EachSolid(Outdoor, from, [&](const Frame& at, const Vec3& low, const Vec3& high, Surface stuff) { Add(at, low, high, stuff); });
 //
+// The glowing lens of a lamp is a part of its own, "Street/LampCobra:Lamps". Where it is not placed with the lamp, the lamp is dark.
+//
 // Everything follows from the ground plan and from the place itself, so the city's own dice are not touched.
 #pragma once
 
@@ -12,8 +14,8 @@
 #include "GroundDress.h"
 
 #include <algorithm>
-#include <cstring>
 #include <iterator>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -25,17 +27,55 @@ struct ThingSpec
 	Vec3 Low, High; // what one runs into. A model with several boxes has several rows
 	bool Solid;     // or only looked at
 	Vec3 Lens;      // where its light comes from
-	bool Lit;
+	bool Lit;       // it has a part Lamps
 	Surface Stuff;  // what a bullet meets
 };
 
 inline constexpr ThingSpec StreetThingTable[] = {
 	// The table begins, written by Tools/assets/street/furniture_table.py
+	{"Street/Barrel", {-24, -24, 0}, {24, 24, 97}, true, {0, 0, 0}, false, Surface::White},
+	{"Street/BarrierJersey", {-150, -30, 0}, {150, 30, 10}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/BarrierJersey", {-150, -20, 10}, {150, 20, 33}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/BarrierJersey", {-150, -10, 33}, {150, 10, 81}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BarrierPolice", {-122, -3, 82}, {122, 3, 104}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/BarrierPolice", {-93, -26, 0}, {-83, 26, 60}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/BarrierPolice", {83, -26, 0}, {93, 26, 60}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/BarrierSteel", {-116, -3, 0}, {116, 3, 60}, true, {0, 0, 0}, false, Surface::Fabric},
 	{"Street/BasketFallen", {-40, -40, 0}, {60, 40, 58}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/BasketFull", {-28, -28, 0}, {28, 28, 92}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/Bench", {-96, -37, 0}, {96, 30, 86.7}, true, {0, 0, 0}, false, Surface::Wood},
 	{"Street/BikeRack", {-45, -5, 0}, {45, 14, 92}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/Bollard", {-13, -13, 0}, {13, 13, 99.6}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelter", {-155, -5, 232}, {155, 125, 242}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-150, -2, 0}, {-144, 4, 232}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-3, -2, 0}, {3, 4, 232}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {144, -2, 0}, {150, 4, 232}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-147, -1, 26}, {147, 3, 31}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-147, -1, 206}, {147, 3, 211}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-154, 4, 20}, {-140, 118, 34}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-154, 4, 206}, {-140, 118, 220}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-154, 110, 0}, {-140, 118, 232}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-154, 4, 20}, {-140, 12, 220}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-90, 14, 42}, {125, 48, 47}, true, {-60, 60, 130}, true, Surface::Wood},
+	{"Street/BusShelter", {-70, 20, 0}, {-65, 42, 42}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {100, 20, 0}, {105, 42, 42}, true, {-60, 60, 130}, true, Surface::Steel},
+	{"Street/BusShelter", {-144, 0, 31}, {147, 2, 206}, true, {-60, 60, 130}, true, Surface::Glass},
+	{"Street/BusShelter", {-149, 12, 34}, {-145, 110, 206}, true, {-60, 60, 130}, true, Surface::Light},
+	{"Street/BusShelter", {-60, 48, 226}, {60, 76, 231}, true, {-60, 60, 130}, true, Surface::Light},
+	{"Street/BusShelterBroken", {-155, -5, 232}, {155, 125, 242}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-150, -2, 0}, {-144, 4, 232}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-3, -2, 0}, {3, 4, 232}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {144, -2, 0}, {150, 4, 232}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-147, -1, 26}, {147, 3, 31}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-147, -1, 206}, {147, 3, 211}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-154, 4, 20}, {-140, 118, 34}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-154, 4, 206}, {-140, 118, 220}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-154, 110, 0}, {-140, 118, 232}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-154, 4, 20}, {-140, 12, 220}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-90, 14, 42}, {125, 48, 47}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/BusShelterBroken", {-70, 20, 0}, {-65, 42, 42}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {100, 20, 0}, {105, 42, 42}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/BusShelterBroken", {-149, 12, 34}, {-145, 110, 206}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/BusStop", {-11, -11, 0}, {11, 11, 12}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/BusStop", {-5, -5, 0}, {5, 5, 312}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/CafeChair", {-28.7, -33.1, 0}, {28.7, 33.1, 85.9}, true, {0, 0, 0}, false, Surface::Steel},
@@ -44,6 +84,7 @@ inline constexpr ThingSpec StreetThingTable[] = {
 	{"Street/CafeUmbrella", {-112, -90, 0}, {112, -5, 235}, true, {0, 0, 0}, false, Surface::Fabric},
 	{"Street/CafeUmbrellaUp", {-24, -24, 0}, {24, 24, 8}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/CafeUmbrellaUp", {-3, -3, 0}, {3, 3, 240}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/Cone", {-18.5, -18.5, 0}, {18.5, 18.5, 71.4}, false, {0, 0, 0}, false, Surface::Steel},
 	{"Street/CourtBand", {-150, -14, 0}, {150, 14, 1.4}, false, {0, 0, 0}, false, Surface::Steel},
 	{"Street/CourtBed", {-150, -70, 0}, {150, 70, 48}, true, {0, 0, 0}, false, Surface::Concrete},
 	{"Street/CourtBedTree", {-160, -160, 0}, {160, 160, 48}, true, {0, 0, 0}, false, Surface::Concrete},
@@ -75,6 +116,12 @@ inline constexpr ThingSpec StreetThingTable[] = {
 	{"Street/CourtWallBroken", {-120, -23, 0}, {-14, 23, 46}, true, {0, 0, 0}, false, Surface::Concrete},
 	{"Street/CourtWallBroken", {24, -36, 0}, {122, 22, 33}, true, {0, 0, 0}, false, Surface::Concrete},
 	{"Street/CourtWallHigh", {-120, -19, 0}, {120, 19, 98}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/FenceChain", {-160, -34, 0}, {-136, 34, 14}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/FenceChain", {136, -34, 0}, {160, 34, 14}, true, {0, 0, 0}, false, Surface::Concrete},
+	{"Street/FenceChain", {-150, -3, 14}, {0, 4, 200}, true, {0, 0, 0}, false, Surface::Fabric},
+	{"Street/FenceChain", {0, -3, 14}, {150, 4, 60}, true, {0, 0, 0}, false, Surface::Fabric},
+	{"Street/FoodCart", {-97, -48, 0}, {97, 48, 100}, true, {0, 0, 0}, false, Surface::White},
+	{"Street/FoodCart", {-36, -32, 100}, {-32, -28, 250}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/Hydrant", {-16, -14, 0}, {16, 19, 80}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/Hydrant", {-58, 0, 0}, {-46, 12, 94}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/Hydrant", {48, -2, 0}, {60, 10, 91}, true, {0, 0, 0}, false, Surface::Steel},
@@ -99,6 +146,26 @@ inline constexpr ThingSpec StreetThingTable[] = {
 	{"Street/ParkingMeter", {-5, -5, 0}, {5, 5, 137}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/Planter", {-62, -25, 0}, {62, 25, 56}, true, {0, 0, 0}, false, Surface::Concrete},
 	{"Street/RelayBox", {-27, -25, 0}, {27, 26.4, 122.8}, true, {0, 0, 0}, false, Surface::White},
+	{"Street/RoadPlate", {-145.4, -97.9, 0}, {144.5, 101.9, 1.9}, false, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ScaffoldBay", {-120, -58, 0}, {120, 60, 5}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ScaffoldBay", {-120, 54, 5}, {120, 60, 108}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ScaffoldBayTorn", {-120, -58, 0}, {120, 14, 5}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ScaffoldBayTorn", {-120, 54, 5}, {120, 60, 108}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ScaffoldFrame", {-3, -62, 0}, {3, -32, 200}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ScaffoldFrame", {-3, 32, 0}, {3, 62, 200}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ShedBay", {-120, -131, 262}, {120, 127, 284}, true, {0, 0, 248}, true, Surface::Wood},
+	{"Street/ShedBay", {-120, 121, 262}, {120, 127, 374}, true, {0, 0, 248}, true, Surface::Wood},
+	{"Street/ShedBayBills", {-120, -131, 262}, {120, 127, 284}, true, {0, 0, 248}, true, Surface::Wood},
+	{"Street/ShedBayBills", {-120, 121, 262}, {120, 127, 374}, true, {0, 0, 248}, true, Surface::Wood},
+	{"Street/ShedBrace", {-120, 3, 0}, {120, 11, 60}, true, {0, 0, 0}, false, Surface::Fabric},
+	{"Street/ShedEnd", {-5, -131, 262}, {2, 127, 374}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/ShedFallen", {-120, 40, 0}, {120, 130, 80}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/ShedFallen", {-120, -30, 0}, {120, 40, 140}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/ShedFallen", {-124, -120, 0}, {-108, -96, 200}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ShedFallen", {108, -120, 0}, {124, -96, 200}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ShedFallen", {-120, -120, 150}, {120, -30, 225}, true, {0, 0, 0}, false, Surface::Wood},
+	{"Street/ShedPosts", {-6, -118, 0}, {6, -106, 262}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/ShedPosts", {-6, 106, 0}, {6, 118, 262}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/SignBent", {-6, -5, 0}, {6, 60, 90}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/SignBent", {-14, 40, 40}, {34, 240, 140}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/SignLoading", {-5, -5, 0}, {5, 5, 230}, true, {0, 0, 0}, false, Surface::Steel},
@@ -113,6 +180,7 @@ inline constexpr ThingSpec StreetThingTable[] = {
 	{"Street/SignalMast", {-13, -13, 0}, {13, 13, 690}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/SignalPole", {-19, -19, 0}, {19, 19, 38}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/SignalPole", {-7, -7, 0}, {7, 7, 352}, true, {0, 0, 0}, false, Surface::Steel},
+	{"Street/SteamStack", {-32, -32, 0}, {32, 32, 240}, true, {0, 0, 0}, false, Surface::Steel},
 	{"Street/SubwayEntrance", {-76, -88, 0}, {192, -74, 120}, true, {182, 81, 224}, true, Surface::Steel},
 	{"Street/SubwayEntrance", {-76, 74, 0}, {192, 88, 120}, true, {182, 81, 224}, true, Surface::Steel},
 	{"Street/SubwayEntrance", {-76, -74, 0}, {-62, 74, 120}, true, {182, 81, 224}, true, Surface::Steel},
@@ -125,12 +193,11 @@ inline constexpr ThingSpec StreetThingTable[] = {
 };
 
 /** The rows of a model, from the first to the one behind the last. */
-inline std::pair<const ThingSpec*, const ThingSpec*> SpecsOf(const char* model)
+inline std::pair<const ThingSpec*, const ThingSpec*> SpecsOf(std::string_view model)
 {
-	const auto before = [](const ThingSpec& a, const char* b) { return std::strcmp(a.Model, b) < 0; };
-	const ThingSpec* first = std::lower_bound(std::begin(StreetThingTable), std::end(StreetThingTable), model, before);
+	const ThingSpec* first = std::lower_bound(std::begin(StreetThingTable), std::end(StreetThingTable), model, [](const ThingSpec& row, std::string_view id) { return std::string_view(row.Model) < id; });
 	const ThingSpec* last = first;
-	while (last != std::end(StreetThingTable) && std::strcmp(last->Model, model) == 0)
+	while (last != std::end(StreetThingTable) && last->Model == model)
 	{
 		++last;
 	}
@@ -155,14 +222,16 @@ void EachSolid(const PlacedList& placed, size_t from, const Set& set)
 	}
 }
 
-/** Calls `set(where, piece)` for each lamp that burns. */
+/** Calls `set(where, piece)` for each lamp that burns: each part Lamps that was placed. */
 template <class Set>
 void EachLight(const PlacedList& placed, size_t from, const Set& set)
 {
 	for (size_t i = from; i < placed.size(); ++i)
 	{
-		const auto rows = SpecsOf(placed[i].Model);
-		if (rows.first != rows.second && rows.first->Lit)
+		const std::string_view model = placed[i].Model;
+		const size_t part = model.rfind(":Lamps");
+		const auto rows = SpecsOf(model.substr(0, part));
+		if (part != std::string_view::npos && rows.first != rows.second && rows.first->Lit)
 		{
 			const Vec3 &lens = rows.first->Lens, &by = placed[i].Scale;
 			set(placed[i].At.ToWorld({lens.x * by.x, lens.y * by.y, lens.z * by.z}), placed[i]);
@@ -375,6 +444,10 @@ struct Court
 			}
 		}
 		out.push_back({model, at, Vec3{1, 1, 1} * piece.Size, GroundDress::Grey(dice.Range(0.93, 1.04), dice.Range(-0.006, 0.01)), dice.Next()});
+		if (piece.When == Fate::Falls && hit == 0.0)
+		{
+			out.push_back({"Street/CourtLight:Lamps", at});
+		}
 	}
 
 	/** Four tables of a café that everybody left at once. */
@@ -448,6 +521,10 @@ struct Court
 					at = Leaning(at, AwayFrom(plan, at.Origin), dice.Range(0.12, 0.5));
 				}
 				out.push_back({"Street/CourtBollard", at, {1, 1, 1}, {1, 1, 1}, dice.Next()});
+				if (dice.Next() > hit)
+				{
+					out.push_back({"Street/CourtBollard:Lamps", at});
+				}
 			}
 		}
 	}
@@ -471,20 +548,20 @@ inline void DressCourt(const StreetPlan& plan, PlacedList& out)
 		{"Street/CourtBed", 2750, -410, -12, Fate::Slides},
 		{"Street/CourtFlagpole", 2960, -300, 0},
 		// Right of the way
-		{"Street/CourtLight", 840, 238, 0},
+		{"Street/CourtLight", 840, 238, 0, Fate::Falls},
 		{"Street/CourtBedTree", 1240, 480, 12},
 		{"Street/TreePlaneA", 1240, 480, 40, Fate::Stays, 40},
-		{"Street/CourtLight", 1480, 238, 0},
+		{"Street/CourtLight", 1480, 238, 0, Fate::Falls},
 		{"Street/CourtBench", 1600, 440, 4},
 		{"Street/CourtWallHigh", 1600, 690, 3},
 		{"Street/CourtBedTree", 1960, 560, -8},
 		{"Street/TreePlaneA", 1960, 560, 190, Fate::Stays, 40, 0.86},
-		{"Street/CourtLight", 2120, 238, 0},
+		{"Street/CourtLight", 2120, 238, 0, Fate::Falls},
 		{"Street/CourtWallHigh", 2270, 334, 84},
 		{"Street/CourtGrate", 2298, 714, 0},
 		{"Street/TreePearA", 2298, 714, 75},
 		{"Street/CourtBed", 2560, 450, 90},
-		{"Street/CourtLight", 2700, 238, 0},
+		{"Street/CourtLight", 2700, 238, 0, Fate::Falls},
 		{"Street/CourtSign", 2800, 372, -90},
 	};
 	Court court;

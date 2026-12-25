@@ -76,7 +76,8 @@ void Dress()
 	bool known = true, upright = true;
 	for (const Placed& piece : list)
 	{
-		const auto rows = SpecsOf(piece.Model);
+		const std::string_view model = piece.Model;
+		const auto rows = SpecsOf(model.substr(0, model.find(':')));
 		known &= rows.first != rows.second;
 		upright &= Length(Cross(piece.At.X, piece.At.Y) - piece.At.Z) < 1e-6 && piece.At.Z.z > 0.8;
 	}
@@ -168,6 +169,7 @@ void Dress()
 		lamps += Is(piece.Model, "CourtLight") && at.z > 300.0 ? 1 : 0;
 	});
 	EXPECT(lamps >= 4);
+	EXPECT(lamps == std::count_if(list.begin(), list.end(), [](const Placed& p) { return std::strcmp(p.Model, "Street/CourtLight") == 0; })); // what stands burns
 }
 
 /** What the wreck does to a place depends on how near it is. */
@@ -205,9 +207,9 @@ void None()
 void Table()
 {
 	bool sorted = true, sane = true;
-	for (const ThingSpec* row = std::begin(Things); row != std::end(Things); ++row)
+	for (const ThingSpec* row = std::begin(StreetThingTable); row != std::end(StreetThingTable); ++row)
 	{
-		sorted &= row == std::begin(Things) || std::strcmp((row - 1)->Model, row->Model) <= 0;
+		sorted &= row == std::begin(StreetThingTable) || std::strcmp((row - 1)->Model, row->Model) <= 0;
 		sane &= row->Low.x < row->High.x && row->Low.y < row->High.y && row->Low.z < row->High.z;
 	}
 	EXPECT(sorted);
