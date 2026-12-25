@@ -1,0 +1,258 @@
+"""Builds the pieces of floor one walks on in the fallen tower: slabs that hang from one storey to the next or bridge the gap to
+the neighbour. A slab broke across into plates that only its bars hold together, so any length is a row of plates.
+
+    python Tools/assets/street/build_towers_walk.py [names]
+
+Axes: x along the slab, y across, z up; the origin of a plate lies in its middle on the surface people walk on. Plates are 219 cm
+long and about 340 wide, their ends are cracks that fit each other. TornWalkFoot is the rubble where a slab runs out on a floor:
+its origin lies where the slab comes out of the floor, x up the slab.
+"""
+import math
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import street_lib as s  # first: it brings Blender
+import numpy as np
+
+import build_towers_torn as t
+import rubble_concrete as rc
+
+PACKAGE = "towers_walk"
+LONG, HALF = 219.25, 170.0
+MODELS = {}
+f32 = np.float32
+
+
+def model(f):
+    MODELS[f.__name__] = f
+    return f
+
+
+def crack(points, wide):
+    """Distance to a crooked line through the points, negative within half its width. Narrow at both ends."""
+    a = np.asarray(points, float)
+
+    def far(x, y):
+        best = None
+        done = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(a, axis=0).T))]) / np.hypot(*np.diff(a, axis=0).T).sum()
+        for k in range(len(a) - 1):
+            d = a[k + 1] - a[k]
+            u = np.clip(((x - a[k][0]) * d[0] + (y - a[k][1]) * d[1]) / (d @ d), 0, 1)
+            here = done[k] + (done[k + 1] - done[k]) * u
+            e = np.hypot(x - a[k][0] - u * d[0], y - a[k][1] - u * d[1]) - wide * .5 * np.minimum(1, 5 * np.minimum(here + .02, 1.02 - here))
+            best = e if best is None else np.minimum(best, e)
+        return best
+    return far
+
+
+def walked(r, start, end, n, off):
+    """A crooked way from one place to another."""
+    u = np.linspace(0, 1, n)[:, None]
+    p = np.asarray(start, float) * (1 - u) + np.asarray(end, float) * u
+    p[1:-1] += r.normal(0, off, (n - 2, 2))
+    return p
+
+
+def plate(name, seed, cracks=(), bare=(), under=(), covering=None, count=24000, step=.95):
+    """cracks: (points, width) across the surface. bare: (x, y, half x, half y) where the screed came off, 3 to 4 cm deep.
+    under: the same below, where the bars show. covering(x, y): how much of the carpet is left there, 0 to 1."""
+    k = t.concrete(s.Kit(name, seed))
+    r = np.random.default_rng(seed)
+    side = {1: t.Line(LONG, seed + 1, -13, 13, .8), -1: t.Line(LONG, seed + 2, -13, 13, .8)}
+    for line in side.values():
+        line.END = 0.0
+        line.y[[0, 1, -2, -1]] = 0.0
+    p = rc.Piece((-LONG / 2 - 4, -HALF - 17, -26.5), (LONG / 2 + 4, HALF + 17, 1.5), step=step, seed=seed)
+    xs, ys = p.axes[0], p.axes[1]
+    right, left = (np.asarray(HALF + side[n](xs), f32)[:, None, None] for n in (1, -1))
+    ends = np.asarray(3.0 * t.wander(ys, 7, 60) + 1.6 * t.wander(ys, 9, 17), f32)[None, :, None]  # the same line for all: they fit
+    lean = {n: np.asarray(r.uniform(-5, 8) + 6 * t.wander(xs, seed + 20 + n, 50), f32)[:, None, None] for n in (1, -1)}
+    gone = [(np.array(b[:2], float), np.array(b[2:4], float), n) for n, b in enumerate(bare)]
+    spalled = [(np.array(b[:2], float), np.array(b[2:4], float), n) for n, b in enumerate(under)]
+    split = [(crack(c, w), w) for c, w in cracks]
+
+    def hole(x, y, z, places, depth, up):
+        out = None
+        for at, half, n in places:
+            q = np.hypot((x - at[0]) / half[0], (y - at[1]) / half[1])
+            q = q + .22 * np.sin(x / 11 + n * 2.1) * np.sin(y / 13 + n) + .12 * np.sin(x / 5 + y / 7 + n)
+            d = np.maximum((q - 1) * min(half) * .8, (-depth - z) if up else (z + 25 - depth))
+            out = d if out is None else np.minimum(out, d)
+        return out
+
+    def broken(x, y, z):
+        tilt = (z + 12.5) / 12.5
+        out = np.maximum(y - right + lean[1] * tilt, -y - left + lean[-1] * tilt)
+        out = np.maximum(out, np.abs(x - ends) - LONG / 2 + .8 + .10 * np.abs(z + 8))
+        for far, wide in split:
+            out = np.maximum(out, np.minimum(-far(x, y) - np.maximum(-z, 0) * .22 * wide / 2.4, z + 9 + wide))
+        if gone:
+            out = np.maximum(out, -hole(x, y, z, gone, 3.4, True))
+        if spalled:
+            out = np.maximum(out, -hole(x, y, z, spalled, 4.6, False))
+        return out
+
+    p.solve(broken, lambda x, y, z: np.maximum(z, -25.0 - z), rough=.62, spall=2.4, stone=.75, facet=9)
+    p.put(k, count)
+
+    # Bars: out of both sides, through the cracks at the ends, and behind what came off below.
+    runs, rad = [], []
+    for n in (1, -1):
+        for level in (-20.6, -5.6):
+            at = -LONG / 2 + r.uniform(6, 14)
+            while at < LONG / 2 - 6:
+                if r.random() > (.30 if level < -12 else .55):
+                    start = np.array([at, n * (HALF + side[n](np.array([at]))[0] - 14), level + r.uniform(-1, 1)])
+                    pull = t.wander(np.array([at]), seed + 90 + n, 60)[0]
+                    b = rc.bend(start + [0, n * 12, 0], np.array([pull * .6 + r.normal(0, .1), n, r.normal(0, .07)]), r.uniform(14, 34 + 34 * max(-pull, 0)), r, r.uniform(.2, .9), .35, 8)
+                    runs.append(np.concatenate([[start], b]))
+                    rad.append(.75 * r.choice([1, 1, 1.25]))
+                at += 17 * r.uniform(.75, 1.3)
+    for n in (1, -1):
+        for level in (-20.0, -5.0):
+            for at in np.arange(-HALF + 14, HALF - 10, 17.0) + r.uniform(-3, 3):
+                if r.random() < .75:
+                    x = n * (LONG / 2 - 12)
+                    runs.append(np.array([[x, at, level], [x + n * 9, at + r.normal(0, .6), level + r.normal(0, .5)], [x + n * 21, at + r.normal(0, 1.4), level + r.normal(0, 1.2)]]))
+                    rad.append(.75)
+    for at, half, n in spalled:
+        for d in np.arange(-half[1] + 5, half[1] - 3, 16.0):
+            reach = half[0] * math.sqrt(max(1 - (d / half[1]) ** 2, 0)) + 6
+            runs.append(np.array([[at[0] + u * reach, at[1] + d + r.normal(0, .5), -21.6 - 1.2 * (1 - u * u) * r.random()] for u in (-1, -.4, .3, 1)]))
+            rad.append(.75)
+        for d in np.arange(-half[0] + 6, half[0] - 3, 18.0):
+            reach = half[1] * math.sqrt(max(1 - (d / half[0]) ** 2, 0)) + 6
+            runs.append(np.array([[at[0] + d + r.normal(0, .5), at[1] + u * reach, -20.2] for u in (-1, -.3, .4, 1)]))
+            rad.append(.75)
+    rc.bars(k, runs, rad, sides=6, every=4.0, seed=seed)
+
+    # What is left of the carpet: whole tiles, some gone, some with a corner that curls.
+    inside = lambda x, y: min(HALF + side[1](np.array([x]))[0] - y, y + HALF + side[-1](np.array([x]))[0])
+    if covering:
+        k.use("Carpet", "dirty_carpet", tile=60, tint=(1.5, 1.8, 2.3))
+        for i in range(4):
+            for j in range(-4, 4):
+                x0, y0 = -LONG / 2 + 7 + i * 51.4, j * 50.0 + .2
+                if r.random() > covering(x0 + 25, y0 + 25) or min(inside(x0 + a, y0 + b) for a in (0, 50) for b in (0, 50)) < 3:
+                    continue
+                n = 9
+                u, v = np.meshgrid(np.linspace(0, 49.4, n), np.linspace(0, 49.4, n))
+                x, y = x0 + u, y0 + v
+                z = np.full_like(x, .55 + .15 * r.random()) + .12 * rc.noise(np.stack([x, y, x * 0 + 4], -1), 11, seed)
+                if r.random() < .34:
+                    cx, cy = r.integers(2), r.integers(2)
+                    d = np.clip(1 - (np.abs(u - cx * 49.4) + np.abs(v - cy * 49.4)) / r.uniform(26, 52), 0, 1)
+                    z, x = z + d ** 1.6 * r.uniform(5, 14), x + (1 - 2 * cx) * d ** 2 * 5
+                t.sheet(k, np.stack([x, y, z], -1), .7, "Carpet")
+
+    # Crumbs: along the sides, in the cracks and where the screed came off, hardly any where people walk.
+    places, sizes = [], []
+    for n in (1, -1):
+        m = 60
+        x = r.uniform(-LONG / 2 + 5, LONG / 2 - 5, m)
+        y = n * (HALF + side[n](x) - 4 - r.exponential(20, m))
+        places.append(np.stack([x, y, np.zeros(m)], -1)), sizes.append(np.clip(r.lognormal(1.05, .6, m), 1.4, 11))
+    for at, half, n in gone:
+        m = int(half[0] * half[1] / 40)
+        q = r.normal(0, .42, (m, 2)) * half + at
+        places.append(np.concatenate([q, np.full((m, 1), -3.3)], 1)), sizes.append(np.clip(r.lognormal(.9, .5, m), 1.2, 7))
+    m = 45
+    places.append(np.stack([r.uniform(-LONG / 2 + 5, LONG / 2 - 5, m), r.uniform(-HALF + 25, HALF - 25, m), np.zeros(m)], -1)), sizes.append(np.clip(r.lognormal(.55, .45, m), 1.0, 4))
+    t.crumbs(k, np.concatenate(places), np.concatenate(sizes), seed)
+    return k
+
+
+R = np.random.default_rng
+
+
+@model
+def TornWalkA():
+    """Bare screed, cracked across and lengthwise."""
+    r = R(1)
+    return plate("TornWalkA", 201, cracks=[(walked(r, (-112, -60), (112, 35), 9, 7), 2.6), (walked(r, (10, 0), (-20, 172), 7, 6), 2.0), (walked(r, (-60, -44), (-75, -172), 5, 5), 1.8)],
+                 bare=[(-52, 96, 38, 27)], under=[(30, -40, 52, 36), (-60, 90, 30, 44)])
+
+
+@model
+def TornWalkB():
+    """The carpet still lies on most of it."""
+    r = R(2)
+    return plate("TornWalkB", 212, cracks=[(walked(r, (-112, 108), (60, 172), 6, 6), 2.6), (walked(r, (112, -70), (-20, -172), 7, 6), 2.2)],
+                 bare=[(66, -96, 30, 34)], under=[(-20, 60, 60, 30)], covering=lambda x, y: .97 if abs(y) < 90 else .62)
+
+
+@model
+def TornWalkC():
+    """The screed is gone from half of it."""
+    r = R(3)
+    return plate("TornWalkC", 223, cracks=[(walked(r, (-112, -20), (30, 172), 8, 7), 2.8), (walked(r, (-30, 60), (112, -30), 6, 6), 2.0)],
+                 bare=[(30, -70, 62, 48), (-62, -112, 34, 36), (70, 40, 26, 30)], under=[(40, 80, 34, 48)])
+
+
+@model
+def TornWalkD():
+    """Some carpet on one side, a long crack beside it."""
+    r = R(4)
+    return plate("TornWalkD", 234, cracks=[(walked(r, (-112, 6), (112, 22), 10, 5), 3.0), (walked(r, (40, 14), (55, 172), 6, 6), 1.9)],
+                 bare=[(-40, 104, 44, 30)], under=[(0, -80, 66, 40)], covering=lambda x, y: .9 if y < -20 else .06)
+
+
+@model
+def TornWalkE():
+    """Bare, with one deep hole at its side."""
+    r = R(5)
+    return plate("TornWalkE", 245, cracks=[(walked(r, (-112, -110), (20, -40), 6, 6), 2.4), (walked(r, (20, -40), (112, -140), 6, 6), 2.4), (walked(r, (20, -40), (0, 172), 8, 7), 2.0)],
+                 bare=[(12, 128, 44, 40), (-80, 30, 24, 28)], under=[(-30, 10, 50, 50)])
+
+
+@model
+def TornWalkFoot():
+    """Where the end of a slab ran out on the floor: crushed concrete along the line, and loose bits that get fewer further away."""
+    k = t.concrete(s.Kit("TornWalkFoot", 256))
+    r = R(256)
+    long, wide = 80.0, 366.0
+    x, y = np.meshgrid(np.linspace(-long, long, 122), np.linspace(-wide / 2, wide / 2, 250), indexing="ij")
+    p = np.stack([x, y, x * 0], -1)
+    reach = 15 + 17 * rc.noise(p * [0, 1, 0], 46, 21, 4, .62) + 13 * rc.noise(p, 15, 22, 3, .6)
+    out = 1 - np.abs(x - 3 - 9 * rc.noise(p * [0, 1, 0], 70, 23, 2)) / np.maximum(reach, 1)
+    out = np.minimum(out, 4 * (1 - np.abs(y) / (wide / 2 - 8 + 14 * rc.noise(p, 34, 12, 2))))
+    side = np.clip((np.abs(y) - 100) / 60, 0, 1)
+    high = np.clip(out, -.2, 1) * (1.9 + 7 * side) + (.8 * rc.noise(p, 6, 14, 2) + .35 * rc.noise(p, 2.6, 15, 2)) * np.clip(out * 4, 0, 1) - .25
+    v = np.stack([x, y, high], -1).reshape(-1, 3)
+    i = np.arange(len(v)).reshape(x.shape)
+    q = [i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()]
+    f = np.concatenate([np.stack([q[0], q[2], q[1]], -1), np.stack([q[0], q[3], q[2]], -1)])
+    f = f[np.maximum.reduce([v[f[:, n], 2] for n in range(3)]) > -.2]
+    used, f = np.unique(f, return_inverse=True)
+    v, f = v[used], f.reshape(-1, 3)
+    if rc.normals(v, f)[:, 2].mean() < 0:
+        f = f[:, ::-1]
+    rc.put(k, v, f, np.full(len(f), "Break", object), seed=3)
+    m = 900
+    px = r.laplace(0, 24, m)
+    py = np.where(r.random(m) < .45, r.choice([-1, 1], m) * r.uniform(90, wide / 2, m), r.uniform(-wide / 2, wide / 2, m))
+    outer = np.abs(py) > 105
+    big = np.clip(r.lognormal(.75, .7, m), .9, 17) * np.where(outer, 1.35, .60) * np.clip(1.25 - np.abs(px) / 130, .5, 1)
+    t.crumbs(k, np.stack([px, py, np.where(np.abs(px) < 14, 1.0 + 3 * outer, 0)], -1), big, 7)
+    for n in range(7):  # flat pieces of the slab's skin, at the sides
+        w = r.uniform(9, 24, 2)
+        at = np.array([r.normal(0, 20), r.choice([-1, 1]) * r.uniform(105, 165), 3.4])
+        piece = rc.Piece((-w[0] - 3, -w[1] - 3, -3.2), (w[0] + 3, w[1] + 3, 3.2), step=.9, seed=400 + n)
+        shape = rc.slab_outline((w[0] * 2, w[1] * 2), 400 + n)
+        piece.solve(lambda x, y, z: rc.polygon(x, y, shape), lambda x, y, z: np.abs(z) - 2.4, rough=.6, spall=1.6, stone=.7, facet=7)
+        a, b = r.uniform(0, 6.28), r.uniform(-.35, .35)
+        turn = np.eye(4)
+        turn[:3, :3] = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]])
+        turn[:3, 3] = at
+        piece.put(k, 900, turn=turn)
+    return k
+
+
+def main(models=MODELS):
+    for name in sys.argv[1:] or list(models):
+        models[name]().finish(PACKAGE, sharp=58)
+
+
+if __name__ == "__main__":
+    main()
