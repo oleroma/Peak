@@ -1,5 +1,721 @@
 [
  {
+  "id": "Street/FrontDoorA140",
+  "kind": "static_mesh",
+  "title": "House door with steps and a hood, 140 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures dark_wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontDoorA140/FrontDoorA140.glb",
+    "sha256": "c5e8fc952454b7da8de0bd57d35463089ba9b93b2b817d1e434573448f6d500d",
+    "bytes": 126212
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Surfaces/dark_wood/dark_wood_arm_2k.jpg",
+    "sha256": "92583d92c722eb58db4c5e32e35041898f7fee1ce9eca2ae63250ffb7a286fdb",
+    "bytes": 2604559,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/dark_wood/dark_wood_diff_2k.jpg",
+    "sha256": "ff811f97ab46f1148f2753451fd9d64abf0ab9101e85922ed9f45fc3595a3cf2",
+    "bytes": 2894186,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/dark_wood/dark_wood_nor_gl_2k.jpg",
+    "sha256": "624c7262c726cbc7da8ad02941dc6c95dec104fdc20e2804560ea112814b1d5d",
+    "bytes": 1603278,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontDoorA140/FrontDoorA140.glb",
+  "materials": {
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.278,
+     0.1236,
+     0.0778
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Wood": {
+    "color": "Surfaces/dark_wood/dark_wood_diff_2k.jpg",
+    "normal": "Surfaces/dark_wood/dark_wood_nor_gl_2k.jpg",
+    "orm": "Surfaces/dark_wood/dark_wood_arm_2k.jpg",
+    "tint": [
+     0.7,
+     0.56,
+     0.48
+    ],
+    "roughness": 0.5
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 4096,
+  "triangles": 2854,
+  "box_cm": [
+   [
+    -70.0,
+    -34.0,
+    0.0
+   ],
+   [
+    70.0,
+    62.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontDoorB140",
+  "kind": "static_mesh",
+  "title": "Steel door of a walk-up, 140 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures painted_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontDoorB140/FrontDoorB140.glb",
+    "sha256": "f5b3cc00945753c529179aac823031a79a8bfb315b0268545b3c21e8fd45c6ac",
+    "bytes": 96168
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Surfaces/painted_brick/painted_brick_arm_2k.jpg",
+    "sha256": "4bd7fac360f619b11324380c2a43f33bb133d15e4d1c5b92a3e4c24611613f63",
+    "bytes": 2209282,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_brick/painted_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/painted_brick/painted_brick_diff_2k.jpg",
+    "sha256": "d76623127649e0878aecdfe8159bb3f6ec3b89d1b9160b6fd6036fc33737e842",
+    "bytes": 3268112,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_brick/painted_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/painted_brick/painted_brick_nor_gl_2k.jpg",
+    "sha256": "3e3330b5ec7e44323de78c9f5571549e215cf95130e4df8ce033ab2587614b9e",
+    "bytes": 4365221,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_brick/painted_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontDoorB140/FrontDoorB140.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/painted_brick/painted_brick_diff_2k.jpg",
+    "normal": "Surfaces/painted_brick/painted_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/painted_brick/painted_brick_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.56,
+     0.52
+    ]
+   },
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.1005,
+     0.0331,
+     0.0229
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 4096,
+  "triangles": 1886,
+  "box_cm": [
+   [
+    -70.0,
+    -34.0,
+    0.0
+   ],
+   [
+    70.0,
+    53.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontDoorC140",
+  "kind": "static_mesh",
+  "title": "Entrance of an apartment house, iron and glass, 140 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures checkered_pavement_tiles, marble_01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontDoorC140/FrontDoorC140.glb",
+    "sha256": "1730628474130a7adc3dc67861b54d647e0a6ab9b0592cbb9f9970991c9e4b51",
+    "bytes": 370912
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Surfaces/checkered_pavement_tiles/checkered_pavement_tiles_arm_2k.jpg",
+    "sha256": "8d0c6f9d92bad99735e5814251916a20c31e7e057639aa27ea30e8dfa96b0c4f",
+    "bytes": 2444718,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/checkered_pavement_tiles/checkered_pavement_tiles_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/checkered_pavement_tiles/checkered_pavement_tiles_diff_2k.jpg",
+    "sha256": "737219439d60b8caf265d1e430a031521955367ab24111b7d1e83a00f3826ade",
+    "bytes": 2818669,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/checkered_pavement_tiles/checkered_pavement_tiles_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/checkered_pavement_tiles/checkered_pavement_tiles_nor_gl_2k.jpg",
+    "sha256": "566cdfb90be81356c8120219c689d0fc2456485c46dd705a79f7ae4bb151507c",
+    "bytes": 1774371,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/checkered_pavement_tiles/checkered_pavement_tiles_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/marble_01/marble_01_arm_2k.jpg",
+    "sha256": "28a022c868faf8d893a23082c54494fdc3381db302b05bcbf7f310d353d7464a",
+    "bytes": 214100,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/marble_01/marble_01_diff_2k.jpg",
+    "sha256": "d403786171716f86718bdd67eba923d4fb6125c0636bacef0e6a21dd5d623a48",
+    "bytes": 1269188,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/marble_01/marble_01_nor_gl_2k.jpg",
+    "sha256": "d5e17ccb2913adbf28fcb781fddf0aa711259ddea6c1c918442f9a3589aa4660",
+    "bytes": 409581,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontDoorC140/FrontDoorC140.glb",
+  "materials": {
+   "Floor": {
+    "color": "Surfaces/checkered_pavement_tiles/checkered_pavement_tiles_diff_2k.jpg",
+    "normal": "Surfaces/checkered_pavement_tiles/checkered_pavement_tiles_nor_gl_2k.jpg",
+    "orm": "Surfaces/checkered_pavement_tiles/checkered_pavement_tiles_arm_2k.jpg",
+    "roughness": 0.7
+   },
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.0166,
+     0.0176,
+     0.0185
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Stone": {
+    "color": "Surfaces/marble_01/marble_01_diff_2k.jpg",
+    "normal": "Surfaces/marble_01/marble_01_nor_gl_2k.jpg",
+    "orm": "Surfaces/marble_01/marble_01_arm_2k.jpg",
+    "tint": [
+     0.8,
+     0.76,
+     0.7
+    ],
+    "roughness": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 7836,
+  "box_cm": [
+   [
+    -70.7,
+    -195.8,
+    0.0
+   ],
+   [
+    70.7,
+    34.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopBar480",
+  "kind": "static_mesh",
+  "title": "Tavern, lit, 480 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures dark_wood, marble_mosaic_tiles from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopBar480/FrontShopBar480.glb",
+    "sha256": "c46e2e97b37b229664c5c1600b2d325221a1d1487fab49b65110185ac6cad219",
+    "bytes": 1232636
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Surfaces/dark_wood/dark_wood_arm_2k.jpg",
+    "sha256": "92583d92c722eb58db4c5e32e35041898f7fee1ce9eca2ae63250ffb7a286fdb",
+    "bytes": 2604559,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/dark_wood/dark_wood_diff_2k.jpg",
+    "sha256": "ff811f97ab46f1148f2753451fd9d64abf0ab9101e85922ed9f45fc3595a3cf2",
+    "bytes": 2894186,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/dark_wood/dark_wood_nor_gl_2k.jpg",
+    "sha256": "624c7262c726cbc7da8ad02941dc6c95dec104fdc20e2804560ea112814b1d5d",
+    "bytes": 1603278,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/marble_mosaic_tiles/marble_mosaic_tiles_arm_2k.jpg",
+    "sha256": "c58c04ca0e8c33bffb82e214d85294eb867c27dd0bfbc4c27236ab475b435520",
+    "bytes": 3909764,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_mosaic_tiles/marble_mosaic_tiles_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/marble_mosaic_tiles/marble_mosaic_tiles_diff_2k.jpg",
+    "sha256": "d853a543e869e38c257f270acb2ad7f181e6fd05bcd25b1ae57f9ca5f2840dac",
+    "bytes": 3786941,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_mosaic_tiles/marble_mosaic_tiles_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/marble_mosaic_tiles/marble_mosaic_tiles_nor_gl_2k.jpg",
+    "sha256": "c64bbabdfc0e14b519f8a4c6882751f2b31f01c1cdb71c30969f2f605eeca29a",
+    "bytes": 3448989,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_mosaic_tiles/marble_mosaic_tiles_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopBar480/FrontShopBar480.glb",
+  "materials": {
+   "Floor": {
+    "color": "Surfaces/marble_mosaic_tiles/marble_mosaic_tiles_diff_2k.jpg",
+    "normal": "Surfaces/marble_mosaic_tiles/marble_mosaic_tiles_nor_gl_2k.jpg",
+    "orm": "Surfaces/marble_mosaic_tiles/marble_mosaic_tiles_arm_2k.jpg",
+    "tint": [
+     0.75,
+     0.72,
+     0.66
+    ],
+    "roughness": 0.8
+   },
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.0229,
+     0.0509,
+     0.0331
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Wood": {
+    "color": "Surfaces/dark_wood/dark_wood_diff_2k.jpg",
+    "normal": "Surfaces/dark_wood/dark_wood_nor_gl_2k.jpg",
+    "orm": "Surfaces/dark_wood/dark_wood_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.52,
+     0.46
+    ],
+    "roughness": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 28311,
+  "box_cm": [
+   [
+    -240.0,
+    -196.0,
+    0.0
+   ],
+   [
+    240.0,
+    79.7,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopCoffee380",
+  "kind": "static_mesh",
+  "title": "Coffee shop, lit, 380 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures long_white_tiles, oak_veneer_01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopCoffee380/FrontShopCoffee380.glb",
+    "sha256": "9105058359c2a61e0e685c95f49fc040fab515f2928e0634c40e0a114e074e17",
+    "bytes": 660788
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Surfaces/long_white_tiles/long_white_tiles_arm_2k.jpg",
+    "sha256": "2e0b91fe06ea2bb4ec3611d2c725d678698f3cd55a25988701b35032e339c6e8",
+    "bytes": 2326211,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/long_white_tiles/long_white_tiles_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/long_white_tiles/long_white_tiles_diff_2k.jpg",
+    "sha256": "476ccb9f93aa78dbf3be31a4de66a7b2a180c199c6ee18381498e3159d40655a",
+    "bytes": 2439827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/long_white_tiles/long_white_tiles_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/long_white_tiles/long_white_tiles_nor_gl_2k.jpg",
+    "sha256": "df34d8a821182acff16a8c76e6149ab2d90fa23687893c2230273de2f8413d39",
+    "bytes": 2541844,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/long_white_tiles/long_white_tiles_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/oak_veneer_01/oak_veneer_01_arm_2k.jpg",
+    "sha256": "c1a3453f517fe566ca01f431c72b0ab29120ffce33922f88f3b1100a720b17ce",
+    "bytes": 4469311,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/oak_veneer_01/oak_veneer_01_diff_2k.jpg",
+    "sha256": "0718c2e1a209afe6138ccb41d70e1a18cd825d1e73db33ad7cf80806fa9ce5a4",
+    "bytes": 2831117,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/oak_veneer_01/oak_veneer_01_nor_gl_2k.jpg",
+    "sha256": "e74a9d3ddcd86473a21815a28464f4dac4ceb8f86e7f170226dede8ed70d8eb9",
+    "bytes": 2429019,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopCoffee380/FrontShopCoffee380.glb",
+  "materials": {
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.0277,
+     0.0303,
+     0.0331
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Tile": {
+    "color": "Surfaces/long_white_tiles/long_white_tiles_diff_2k.jpg",
+    "normal": "Surfaces/long_white_tiles/long_white_tiles_nor_gl_2k.jpg",
+    "orm": "Surfaces/long_white_tiles/long_white_tiles_arm_2k.jpg",
+    "tint": [
+     0.86,
+     0.86,
+     0.84
+    ],
+    "roughness": 0.75
+   },
+   "Wood": {
+    "color": "Surfaces/oak_veneer_01/oak_veneer_01_diff_2k.jpg",
+    "normal": "Surfaces/oak_veneer_01/oak_veneer_01_nor_gl_2k.jpg",
+    "orm": "Surfaces/oak_veneer_01/oak_veneer_01_arm_2k.jpg",
+    "tint": [
+     0.8,
+     0.7,
+     0.58
+    ],
+    "roughness": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 13712,
+  "box_cm": [
+   [
+    -190.0,
+    -194.0,
+    0.0
+   ],
+   [
+    190.0,
+    85.7,
+    406.4
+   ]
+  ]
+ },
+ {
   "id": "Street/FrontShopDeli600",
   "kind": "static_mesh",
   "title": "Deli and grocery, lit, 600 wide",
@@ -10,18 +726,23 @@
   "files": [
    {
     "path": "Street/FrontShopDeli600/FrontShopDeli600.glb",
-    "sha256": "29c2f204f5c010e0487349241883d5644c534e486c7fc149c3a91f3a075fe9e0",
-    "bytes": 3128308
+    "sha256": "3397a02e6ef859646064ce7f405a450762c380642f44c0c8a080ac6a56aec3c1",
+    "bytes": 2094996
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "44195e20ff99d2aaf4fb4fac978462cdb68fa8e3d86a37a0cf1393240c81e4e8",
-    "bytes": 2061582
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
-    "sha256": "7a7879c2ed8bcb42f48454f208a2ac11ec31395ba5b167c78f037c1cac578170",
-    "bytes": 43817
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
    },
    {
     "path": "Street/FrontSigns/paint_color.jpg",
@@ -94,20 +815,15 @@
     ],
     "roughness": 1.0
    },
-   "Lit": {
-    "color": "Street/FrontSigns/a_color.jpg",
-    "emissive": "Street/FrontSigns/a_color.jpg",
-    "roughness": 0.35,
-    "metallic": 0.0,
-    "glow": [
-     4.5,
-     4.5,
-     4.5
-    ]
-   },
    "Sheet": {
     "color": "Street/FrontSigns/a_color.jpg",
-    "orm": "Street/FrontSigns/a_orm.jpg"
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
    },
    "Stone": {
     "color": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
@@ -136,7 +852,7 @@
    0.12
   ],
   "max_texture": 4096,
-  "triangles": 63450,
+  "triangles": 46272,
   "box_cm": [
    [
     -300.0,
@@ -146,6 +862,566 @@
    [
     300.0,
     108.1,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopShut380",
+  "kind": "static_mesh",
+  "title": "Closed office with roller shutters (grey), 380 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_10 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopShut380/FrontShopShut380.glb",
+    "sha256": "fa09441d0942b18f7f255560e1977cedb703ef7b78be23377aa11cc895489da6",
+    "bytes": 221240
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Street/FrontSigns/shutters_color.jpg",
+    "sha256": "01c24679e487158d2fd70e35985cf7cab32fa761ec70e81d22545ce02e0b68f3",
+    "bytes": 1125692
+   },
+   {
+    "path": "Street/FrontSigns/shutters_orm.jpg",
+    "sha256": "7f6150929382bb2458b524c0f74ff1beec3cc9b3b9e59a448fddc0250195280a",
+    "bytes": 476841
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "sha256": "4c25ab8541cedd28f07672970e5e8eecd25c506f5e4a9d53d1b0a636e35a2946",
+    "bytes": 2417827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "sha256": "7a01acd1f4ecd0de5e7755bc411e7f43278327513a0712002c2ead3aa24c8444",
+    "bytes": 2984617,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "sha256": "8303f532dbe633e6ac10dcbbafd14ffc23d0c3a07de8a399beb5eab3d8491e3e",
+    "bytes": 3630070,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopShut380/FrontShopShut380.glb",
+  "materials": {
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.0755,
+     0.1146,
+     0.1461
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Shutter": {
+    "color": "Street/FrontSigns/shutters_color.jpg",
+    "orm": "Street/FrontSigns/shutters_orm.jpg"
+   },
+   "Stone": {
+    "color": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "tint": [
+     0.8,
+     0.74,
+     0.7
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 6568,
+  "box_cm": [
+   [
+    -190.0,
+    -34.0,
+    0.0
+   ],
+   [
+    190.0,
+    17.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopShut380B",
+  "kind": "static_mesh",
+  "title": "Closed office with roller shutters (red), 380 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_10 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopShut380B/FrontShopShut380B.glb",
+    "sha256": "cb1196faf4a1365cf99a0cdce48b8ebdb2b8972250e0b4997c8aa3461cacd18c",
+    "bytes": 221244
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Street/FrontSigns/shutters_color.jpg",
+    "sha256": "01c24679e487158d2fd70e35985cf7cab32fa761ec70e81d22545ce02e0b68f3",
+    "bytes": 1125692
+   },
+   {
+    "path": "Street/FrontSigns/shutters_orm.jpg",
+    "sha256": "7f6150929382bb2458b524c0f74ff1beec3cc9b3b9e59a448fddc0250195280a",
+    "bytes": 476841
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "sha256": "4c25ab8541cedd28f07672970e5e8eecd25c506f5e4a9d53d1b0a636e35a2946",
+    "bytes": 2417827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "sha256": "7a01acd1f4ecd0de5e7755bc411e7f43278327513a0712002c2ead3aa24c8444",
+    "bytes": 2984617,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "sha256": "8303f532dbe633e6ac10dcbbafd14ffc23d0c3a07de8a399beb5eab3d8491e3e",
+    "bytes": 3630070,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_10/brick_wall_10_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopShut380B/FrontShopShut380B.glb",
+  "materials": {
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.039,
+     0.0604,
+     0.0422
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Shutter": {
+    "color": "Street/FrontSigns/shutters_color.jpg",
+    "orm": "Street/FrontSigns/shutters_orm.jpg"
+   },
+   "Stone": {
+    "color": "Surfaces/brick_wall_10/brick_wall_10_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_10/brick_wall_10_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_10/brick_wall_10_arm_2k.jpg",
+    "tint": [
+     0.8,
+     0.74,
+     0.7
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 6568,
+  "box_cm": [
+   [
+    -190.0,
+    -34.0,
+    0.0
+   ],
+   [
+    190.0,
+    17.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopShut480",
+  "kind": "static_mesh",
+  "title": "Closed shop with a roller shutter (graffiti), 480 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures granite_tile_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopShut480/FrontShopShut480.glb",
+    "sha256": "f5f73bca56b1d9e897c5f61cbd88c7e5f537d3fae27d7ac02de87defe7c9239e",
+    "bytes": 300444
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Street/FrontSigns/shutters_color.jpg",
+    "sha256": "01c24679e487158d2fd70e35985cf7cab32fa761ec70e81d22545ce02e0b68f3",
+    "bytes": 1125692
+   },
+   {
+    "path": "Street/FrontSigns/shutters_orm.jpg",
+    "sha256": "7f6150929382bb2458b524c0f74ff1beec3cc9b3b9e59a448fddc0250195280a",
+    "bytes": 476841
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_arm_2k.jpg",
+    "sha256": "ccea1c0304ec2fae9510c4d07f9a5b1d9521e31ec217a152533ef9de4e6c6e38",
+    "bytes": 2024120,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
+    "sha256": "afb8a91d3f8d9a091698285025b50dfa46e4dd27c4f55645ed458dbf68ac302c",
+    "bytes": 4086873,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_nor_gl_2k.jpg",
+    "sha256": "dcc19d681cbf97a1cd4c16eeef0e6a82198d89183860abadb94049ade1216c94",
+    "bytes": 3183841,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopShut480/FrontShopShut480.glb",
+  "materials": {
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.0646,
+     0.0491,
+     0.0439
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Shutter": {
+    "color": "Street/FrontSigns/shutters_color.jpg",
+    "orm": "Street/FrontSigns/shutters_orm.jpg"
+   },
+   "Stone": {
+    "color": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
+    "normal": "Surfaces/granite_tile_03/granite_tile_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/granite_tile_03/granite_tile_03_arm_2k.jpg",
+    "tint": [
+     0.75,
+     0.72,
+     0.7
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 9428,
+  "box_cm": [
+   [
+    -240.0,
+    -34.0,
+    0.0
+   ],
+   [
+    240.0,
+    21.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopShut480B",
+  "kind": "static_mesh",
+  "title": "Closed shop with a roller shutter (blue), 480 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures granite_tile_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopShut480B/FrontShopShut480B.glb",
+    "sha256": "b3f9023864ab2f91d3e5a415086f3a4fd6a454094b0b9261ac4443ee03bd9d68",
+    "bytes": 300444
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
+    "bytes": 2188319
+   },
+   {
+    "path": "Street/FrontSigns/a_glow.jpg",
+    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
+    "bytes": 315029
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "01a7160edbfec6e1e9f7403fc73d8d152bfcfee5925e29953e938b96e32428a2",
+    "bytes": 53413
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Street/FrontSigns/shutters_color.jpg",
+    "sha256": "01c24679e487158d2fd70e35985cf7cab32fa761ec70e81d22545ce02e0b68f3",
+    "bytes": 1125692
+   },
+   {
+    "path": "Street/FrontSigns/shutters_orm.jpg",
+    "sha256": "7f6150929382bb2458b524c0f74ff1beec3cc9b3b9e59a448fddc0250195280a",
+    "bytes": 476841
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_arm_2k.jpg",
+    "sha256": "ccea1c0304ec2fae9510c4d07f9a5b1d9521e31ec217a152533ef9de4e6c6e38",
+    "bytes": 2024120,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
+    "sha256": "afb8a91d3f8d9a091698285025b50dfa46e4dd27c4f55645ed458dbf68ac302c",
+    "bytes": 4086873,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_nor_gl_2k.jpg",
+    "sha256": "dcc19d681cbf97a1cd4c16eeef0e6a82198d89183860abadb94049ade1216c94",
+    "bytes": 3183841,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopShut480B/FrontShopShut480B.glb",
+  "materials": {
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.1461,
+     0.1461,
+     0.1205
+    ],
+    "roughness": 1.0
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg",
+    "emissive": "Street/FrontSigns/a_glow.jpg",
+    "glow": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "Shutter": {
+    "color": "Street/FrontSigns/shutters_color.jpg",
+    "orm": "Street/FrontSigns/shutters_orm.jpg"
+   },
+   "Stone": {
+    "color": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
+    "normal": "Surfaces/granite_tile_03/granite_tile_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/granite_tile_03/granite_tile_03_arm_2k.jpg",
+    "tint": [
+     0.75,
+     0.72,
+     0.7
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 9428,
+  "box_cm": [
+   [
+    -240.0,
+    -34.0,
+    0.0
+   ],
+   [
+    240.0,
+    21.0,
     406.4
    ]
   ]

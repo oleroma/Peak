@@ -236,7 +236,7 @@ def twice(w, h, paint):
     return im.resize((w, h), Image.LANCZOS)
 
 
-def light_box(image, tubes, seed, bright=1.0, dark=0.55):
+def light_box(image, tubes, seed, bright=1.0, dark=.52):
     """How a sign looks that is lit from inside by tubes: brighter before each tube, darker at the edges, one tube weaker."""
     a = arr(image)
     h, w = a.shape[:2]
@@ -261,21 +261,25 @@ class Sheet:
     def __init__(self, name, width=4096, height=4096):
         self.name, self.width, self.height, self.items, self.places = name, width, height, {}, None
 
-    def add(self, key, w, h, paint, rough=0.55, metal=0.0):
+    def add(self, key, w, h, paint, rough=0.55, metal=0.0, glow=0.0):
+        """`glow` is how much of its own colour it shines with, times GLOW in the game."""
         if key in self.items:
             raise ValueError(f"{key} is on the sheet already")
-        self.items[key] = (int(w), int(h), paint, rough, metal)
+        self.items[key] = (int(w), int(h), paint, rough, metal, glow / GLOW)
 
     def layout(self):
         """Rows of things of about the same height, the tallest first."""
         if self.places is None:
-            self.places, x, y, row = {}, GAP, GAP, 0
+            self.places, rows, y = {}, [], GAP  # a row is [next x, y]
             for key, (w, h, *_) in sorted(self.items.items(), key=lambda i: (-i[1][1], -i[1][0], i[0])):
-                if x + w + GAP > self.width:
-                    x, y, row = GAP, y + row + GAP * 2, 0
-                self.places[key] = (x, y, w, h)
-                x, row = x + w + GAP * 2, max(row, h)
-            self.used = y + row + GAP
+                row = next((r for r in rows if r[0] + w + GAP <= self.width), None)
+                if row is None:
+                    row = [GAP, y]
+                    rows.append(row)
+                    y += h + GAP * 2
+                self.places[key] = (row[0], row[1], w, h)
+                row[0] += w + GAP * 2
+            self.used = y
             if self.used > self.height:
                 raise ValueError(f"sheet {self.name}: {self.used} rows are needed, there are {self.height}")
         return self.places
@@ -286,17 +290,20 @@ class Sheet:
         return (x + inset) / self.width, 1 - (y + h - inset) / self.height, (x + w - inset) / self.width, 1 - (y + inset) / self.height
 
     def files(self):
-        return {"color": OUT / f"{self.name}_color.jpg", "orm": OUT / f"{self.name}_orm.jpg"}
+        return {"color": OUT / f"{self.name}_color.jpg", "orm": OUT / f"{self.name}_orm.jpg", "emissive": OUT / f"{self.name}_glow.jpg"}
 
     def draw(self, quality=80, limit=2.45e6):
         places = self.layout()
         sheet, orm = blank(self.width, self.height, "#777777"), Image.new("RGB", (self.width // 4, self.height // 4), (255, 140, 0))
+        shine = blank(self.width, self.height, "#000000")
         for key, (x, y, w, h) in places.items():
-            _, _, paint, rough, metal = self.items[key]
+            _, _, paint, rough, metal, glow = self.items[key]
             im = paint(w, h).convert("RGB")
             if im.size != (w, h):
                 im = im.resize((w, h), Image.LANCZOS)
-            sheet.paste(im.resize((w + 2 * GAP, h + 2 * GAP), Image.NEAREST, box=(0, 0, w, h)) if min(w, h) < 24 else _edged(im), (x - GAP, y - GAP))
+            sheet.paste(_edged(im), (x - GAP, y - GAP))
+            if glow:
+                shine.paste(_edged(pic(arr(im) * glow ** (1 / 2.2))), (x - GAP, y - GAP))
             box = [(x - GAP) // 4, (y - GAP) // 4, (x + w + GAP) // 4 + 1, (y + h + GAP) // 4 + 1]
             orm.paste((255, int(rough * 255), int(metal * 255)), box)
         OUT.mkdir(parents=True, exist_ok=True)
@@ -307,7 +314,8 @@ class Sheet:
                 break
             quality -= 3
         orm.save(self.files()["orm"], quality=88, optimize=True, subsampling=0)
-        print(f"{path.name}: {self.width}x{self.height}, {self.used} rows used, quality {quality}, {path.stat().st_size / 1e6:.2f} MB; orm {self.files()['orm'].stat().st_size / 1e3:.0f} KB", flush=True)
+        shine.save(self.files()["emissive"], quality=quality, optimize=True, subsampling=2)
+        print(f"{path.name}: {self.width}x{self.height}, {self.used} rows used, quality {quality}, {path.stat().st_size / 1e6:.2f} MB; orm {self.files()['orm'].stat().st_size / 1e3:.0f} KB, glow {self.files()['emissive'].stat().st_size / 1e3:.0f} KB", flush=True)
 
 
 def _edged(im):
@@ -316,26 +324,28 @@ def _edged(im):
     return Image.fromarray(a)
 
 
-SWATCHES = {  # name: colour, roughness, metal
-    "white": ("#ffffff", .4, 0), "cold": ("#dcebff", .4, 0), "warm": ("#ffd9a0", .4, 0), "amber": ("#ff9a30", .4, 0), "glow_dim": ("#8a7a5c", .5, 0),
-    "neon_red": ("#ff3420", .3, 0), "neon_pink": ("#ff4a90", .3, 0), "neon_blue": ("#3a7cff", .3, 0), "neon_green": ("#3dff70", .3, 0), "neon_yellow": ("#ffd23a", .3, 0),
-    "fridge": ("#b8c8d8", .5, 0), "led_green": ("#40d060", .4, 0), "led_red": ("#d02818", .4, 0),
+GLOW = 8.0  # brightness of the brightest things on a sheet; every shop's slot has this factor
+
+SWATCHES = {  # name: colour, roughness, metal, own light
+    "white": ("#ffffff", .4, 0, 7), "cold": ("#dcebff", .4, 0, 7), "warm": ("#ffd9a0", .4, 0, 7), "amber": ("#ff9a30", .4, 0, 5),
+    "neon_red": ("#ff2a18", .3, 0, 7), "neon_pink": ("#ff3a80", .3, 0, 6), "neon_blue": ("#2a6cff", .3, 0, 8), "neon_green": ("#28f060", .3, 0, 5), "neon_yellow": ("#ffb820", .3, 0, 5),
+    "fridge": ("#c4d2de", .5, 0, .9), "led_green": ("#40d060", .4, 0, 4), "led_red": ("#e02818", .4, 0, 5),
     "aluminium": ("#a9abab", .38, 1), "steel": ("#8f9293", .30, 1), "chrome": ("#c8cacc", .12, 1), "dark_steel": ("#4a4c4e", .45, 1), "brass": ("#b08a45", .28, 1),
     "bronze": ("#5a452e", .4, 1), "galvanised": ("#8d9294", .5, .8), "rust": ("#5e3a22", .85, 0), "black": ("#141414", .5, 0), "black_gloss": ("#0c0c0d", .12, 0), "rubber": ("#1c1b1a", .8, 0),
     "plastic_white": ("#d6d4cc", .45, 0), "plastic_grey": ("#7b7d7e", .5, 0), "plastic_red": ("#a82018", .4, 0), "plastic_blue": ("#1f4a8c", .4, 0), "plastic_green": ("#1e6038", .4, 0),
     "plastic_yellow": ("#c99a18", .4, 0), "cream": ("#cfc3a4", .55, 0), "wood": ("#6b4526", .5, 0), "wood_dark": ("#38220f", .45, 0), "wood_light": ("#a57d4e", .5, 0),
     "cardboard": ("#9a7850", .85, 0), "paper": ("#d9d5c8", .8, 0), "glass_green": ("#16301c", .08, 0), "glass_brown": ("#2e1708", .08, 0), "glass_clear": ("#8fa09a", .08, 0), "glass_amber": ("#7a4210", .08, 0),
     "leather_red": ("#5c1712", .4, 0), "leather_black": ("#1b1817", .4, 0), "wall_white": ("#c9c7bf", .7, 0), "wall_grey": ("#6e6d69", .7, 0), "wall_warm": ("#8a6a4a", .7, 0), "wall_green": ("#2f4a3a", .7, 0),
-    "wall_red": ("#571d18", .7, 0), "ceiling": ("#b9b7af", .8, 0), "shadow": ("#0a0a0a", .9, 0), "leaf": ("#2f4d1c", .6, 0), "leaf_light": ("#5d7a2c", .6, 0), "orange": ("#d8741a", .55, 0), "ice": ("#b9d2dc", .2, 0)}
+    "wall_red": ("#571d18", .7, 0), "wall_dark": ("#2a221c", .6, 0), "stain_amber": ("#c98228", .25, 0, .8), "stain_green": ("#2f7a44", .25, 0, .8), "stain_red": ("#a02418", .25, 0, .9), "stain_clear": ("#c9b48c", .25, 0, .45), "glow_warm": ("#e0a868", .5, 0, 1.1), "glow_soft": ("#d0a878", .5, 0, .5), "curtain": ("#4a1512", .9, 0), "ceiling": ("#b9b7af", .8, 0), "shadow": ("#0a0a0a", .9, 0), "leaf": ("#2f4d1c", .6, 0), "leaf_light": ("#5d7a2c", .6, 0), "orange": ("#d8741a", .55, 0), "ice": ("#b9d2dc", .2, 0)}
 
 
 def add_swatches(sheet, size=40):
-    for i, (key, (colour, rough, metal)) in enumerate(SWATCHES.items()):
+    for i, (key, (colour, rough, metal, *glow)) in enumerate(SWATCHES.items()):
         def paint(w, h, colour=colour, i=i, key=key):
             a = numpy.broadcast_to(numpy.array(rgb(colour), numpy.float32) / 255, (h, w, 3))
-            shiny = key.startswith(("white", "cold", "warm", "amber", "neon", "led", "fridge", "glow"))
+            shiny = key.startswith(("white", "cold", "warm", "amber", "neon", "led"))
             return pic(a if shiny else a * (0.9 + 0.2 * field(w, h, 12, 100 + i, 3))[..., None])
-        sheet.add("." + key, size, size, paint, rough, metal)
+        sheet.add("." + key, size, size, paint, rough, metal, glow[0] if glow else 0)
 
 
 # ---------------------------------------------------------------- goods
@@ -658,7 +668,7 @@ def deli_sign(w, h):
     d = ImageDraw.Draw(im, "RGBA")
     for x in (.25, .5, .75):
         d.line([(w * x, 0), (w * x, h)], fill=(90, 60, 20, 130), width=3)
-    return light_box(im, 5, 4, 1.0, .5)
+    return light_box(im, 5, 4)
 
 
 def awning(a, b, seed, step=0.0, words=None, face="oswald-700", ink="#f4f0e4", low=.35):
@@ -856,6 +866,48 @@ def sandwich_poster(im, d, w, h, rng):
     d.rounded_rectangle([x0, y + h * .085, x1, y + h * .16], h * .03, fill="#b87830")
 
 
+def pigeon_round(w, h):
+    """The round sign that hangs over the coffee shop's door."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#191a1b")
+        d.ellipse([w * .03, h * .03, w * .97, h * .97], outline="#e9e4d8", width=int(w * .015))
+        pigeon(d, w * .52, h * .43, h * .52, "#e9e4d8", "#191a1b")
+        write(d, (w / 2, h * .82), "coffee", fitted("caveat-brush", "coffee", w * .4, h * .13), "#c9683a")
+    return worn(twice(w, h, draw), 33, fade=.04, dirt=.08, streaks=.1, low=.1, high=.1, spots=.05)
+
+
+def match_on_tv(w, h):
+    """A game on the television over a bar."""
+    im = gradient(w, h, "#2f7a34", "#1f5a26")
+    d = ImageDraw.Draw(im)
+    for i in range(0, 8, 2):
+        d.rectangle([w * i / 8, h * .2, w * (i + 1) / 8, h], fill="#37883c")
+    d.rectangle([0, 0, w, h * .22], fill="#3a4654")
+    rng = random.Random(4)
+    for _ in range(300):
+        x, y = rng.uniform(0, w), rng.uniform(0, h * .2)
+        d.point((x, y), fill=rng.choice(("#c8a088", "#8a5040", "#d0d0d8", "#a02020")))
+    for i in range(14):
+        x, y, c = rng.uniform(.08, .92) * w, rng.uniform(.35, .9) * h, "#f0f0f0" if i % 2 else "#a01c1c"
+        d.rectangle([x - 2, y - 6, x + 2, y], fill=c)
+        d.ellipse([x - 2, y - 9, x + 2, y - 5], fill="#c08060")
+    d.line([(w * .5, h * .22), (w * .42, h)], fill="#e8f0e8", width=2)
+    d.rectangle([w * .05, h * .04, w * .42, h * .15], fill="#14181c")
+    write(d, (w * .235, h * .095), "NYC 21  BOS 17", fitted("oswald-600", "NYC 21  BOS 17", w * .34, h * .08), "#f4f4f4")
+    return pic(arr(im) * .8)
+
+
+def wired_glass(w, h):
+    """Glass with wire in it, lit a little from the hallway behind."""
+    a = arr(gradient(w, h, "#6d6a50", "#3c3a2c")) * (.75 + .5 * field(w, h, 40, 5))[..., None]
+    im = pic(a)
+    d = ImageDraw.Draw(im, "RGBA")
+    for i in range(-h, w + h, 13):
+        d.line([(i, 0), (i + h, h)], fill=(20, 20, 16, 190), width=1)
+        d.line([(i, h), (i + h, 0)], fill=(20, 20, 16, 190), width=1)
+    return im
+
+
 def chalk_sandwich_board(w, h):
     def draw(im, d, w, h):
         d.rectangle([0, 0, w, h], fill="#1b1d1e")
@@ -895,22 +947,22 @@ FRUIT = {"apple": ("food_apple_01", None), "lemon": ("lemon", None), "lime": ("f
 def sheet(name):
     s = Sheet(name)
     if name == "a":
-        s.add("deli_sign", 3580, 330, deli_sign, .3)
+        s.add("deli_sign", 3580, 330, deli_sign, .3, glow=1.7)
         s.add("deli_awning", 2300, 540, awning("#16502c", "#d8d2be", 71, step=.19, words="FRUIT & FLOWERS   •   SANDWICHES   •   COLD CUTS   •   CATERING"), .85)
         s.add("bar_sign", 2750, 300, bar_sign, .35)
         s.add("coffee_sign", 2100, 290, coffee_sign, .4)
         s.add("wexler_sign", 2700, 330, wexler_sign, .7)
         s.add("travel_sign", 2070, 330, travel_sign, .5)
-        s.add("menu1", 520, 400, menu_board("coffee", COFFEE, 1), .6)
-        s.add("menu2", 520, 400, menu_board("kitchen", FOOD, 2), .6)
+        s.add("menu1", 520, 400, menu_board("coffee", COFFEE, 1), .6, glow=.5)
+        s.add("menu2", 520, 400, menu_board("kitchen", FOOD, 2), .6, glow=.5)
         s.add("chalk", 340, 560, chalk_sandwich_board, .8)
         s.add("ice", 720, 400, ice_box, .35)
-        s.add("poster_beer", 290, 400, poster([("ICE COLD", .10, .12, "#ffffff", "anton"), ("BEER", .20, .11, "#f6c51c", "alfa-slab-one"), ("6-PACK $9.99", .92, .08, "#ffffff", "anton")], ("#0c2a6a", "#5aa0d8"), picture=cooler_poster, seed=1), .4)
-        s.add("poster_coffee", 290, 400, poster([("HOT COFFEE", .12, .12, "#5a2410", "anton"), ("ANY SIZE", .25, .07, "#5a2410", "oswald-600"), ("$1.50", .925, .11, "#c02014", "alfa-slab-one")], ("#f6e2b8", "#e8b060"), picture=cup_poster, seed=2), .4)
-        s.add("poster_hero", 400, 290, poster([("HERO OF THE DAY", .14, .17, "#ffffff", "anton"), ("TURKEY • SWISS • PEPPERS", .27, .08, "#f8e8b0", "oswald-600"), ("$8.95 WITH SODA", .90, .13, "#f6d21c", "anton")], ("#8a1410", "#c83418"), picture=sandwich_poster, seed=3), .4)
-        s.add("poster_lotto", 290, 400, poster([("TONIGHT", .12, .11, "#18305a", "anton"), ("84", .42, .36, "#d02018", "alfa-slab-one"), ("MILLION", .68, .13, "#18305a", "anton"), ("PLAY HERE  18+", .90, .07, "#ffffff", "oswald-600")], ("#f8d020", "#f09018"), "#18305a", seed=4), .4)
-        s.add("poster_atm", 300, 200, poster([("ATM", .40, .55, "#ffffff", "alfa-slab-one"), ("INSIDE", .82, .2, "#f6d21c", "anton")], "#1a3f94", seed=5), .4)
-        s.add("poster_phone", 220, 300, poster([("CALL", .13, .13, "#ffffff"), ("HOME", .29, .15, "#ffe040"), ("PHONE CARDS", .60, .09, "#ffffff"), ("2¢", .80, .16, "#ffe040", "alfa-slab-one"), ("PER MINUTE", .93, .06, "#ffffff")], ("#c02060", "#5a1a80"), seed=6), .4)
+        s.add("poster_beer", 290, 400, poster([("ICE COLD", .10, .12, "#ffffff", "anton"), ("BEER", .20, .11, "#f6c51c", "alfa-slab-one"), ("6-PACK $9.99", .92, .08, "#ffffff", "anton")], ("#0c2a6a", "#5aa0d8"), picture=cooler_poster, seed=1), .4, glow=.28)
+        s.add("poster_coffee", 290, 400, poster([("HOT COFFEE", .12, .12, "#5a2410", "anton"), ("ANY SIZE", .25, .07, "#5a2410", "oswald-600"), ("$1.50", .925, .11, "#c02014", "alfa-slab-one")], ("#f6e2b8", "#e8b060"), picture=cup_poster, seed=2), .4, glow=.28)
+        s.add("poster_hero", 400, 290, poster([("HERO OF THE DAY", .14, .17, "#ffffff", "anton"), ("TURKEY • SWISS • PEPPERS", .27, .08, "#f8e8b0", "oswald-600"), ("$8.95 WITH SODA", .90, .13, "#f6d21c", "anton")], ("#8a1410", "#c83418"), picture=sandwich_poster, seed=3), .4, glow=.28)
+        s.add("poster_lotto", 290, 400, poster([("TONIGHT", .12, .11, "#18305a", "anton"), ("84", .42, .36, "#d02018", "alfa-slab-one"), ("MILLION", .68, .13, "#18305a", "anton"), ("PLAY HERE  18+", .90, .07, "#ffffff", "oswald-600")], ("#f8d020", "#f09018"), "#18305a", seed=4), .4, glow=.28)
+        s.add("poster_atm", 300, 200, poster([("ATM", .40, .55, "#ffffff", "alfa-slab-one"), ("INSIDE", .82, .2, "#f6d21c", "anton")], "#1a3f94", seed=5), .4, glow=.28)
+        s.add("poster_phone", 220, 300, poster([("CALL", .13, .13, "#ffffff"), ("HOME", .29, .15, "#ffe040"), ("PHONE CARDS", .60, .09, "#ffffff"), ("2¢", .80, .16, "#ffe040", "alfa-slab-one"), ("PER MINUTE", .93, .06, "#ffffff")], ("#c02060", "#5a1a80"), seed=6), .4, glow=.28)
         s.add("poster_gig", 260, 390, poster([("LIVE MUSIC", .08, .09, "#f0d060", "limelight"), ("THE", .22, .06, "#f4eee0", "rye"), ("PAPER", .35, .14, "#f4eee0", "rye"), ("ROOSTERS", .50, .13, "#e05030", "rye"), ("FRI & SAT 9 PM", .70, .08, "#f4eee0", "special-elite"), ("NO COVER", .84, .09, "#f0d060", "anton")], "#1c1814", "#f0d060", seed=7, wear=.12), .7)
         s.add("poster_wanted", 200, 280, handwritten(["LOST CAT", "“Bagel”", "gray, shy", "555-0126"], seed=8), .8)
         s.add("poster_happy", 260, 180, poster([("HAPPY HOUR", .26, .26, "#f0c860", "limelight"), ("4 — 7 MON — FRI", .58, .14, "#f0e8d8", "oswald-500"), ("DRAFTS $5", .84, .16, "#f0e8d8", "oswald-600")], "#3a120e", "#f0c860", seed=9), .5)
@@ -942,6 +994,15 @@ def sheet(name):
         s.add("fruit_orange", 230, 230, tinted_picture(model_picture("lemon"), "#ee7c10", .95), .5)
         s.add("fruit_tomato", 230, 230, tinted_picture(model_picture("food_apple_01"), "#d02a14", .9), .3)
         s.add("fruit_mango", 230, 230, tinted_picture(model_picture("food_avocado_01"), "#d89020", .85), .4)
+        s.add("pigeon_round", 340, 340, pigeon_round, .45)
+        s.add("tv", 260, 150, match_on_tv, .3, glow=1.6)
+        s.add("wired", 220, 300, wired_glass, .15, glow=.8)
+        s.add("ph_stool", 330, 330, model_picture("bar_chair_round_01"), .5)
+        s.add("ph_croissant", 200, 200, model_picture("croissant"), .6)
+        s.add("ph_camera", 220, 220, model_picture("security_camera_01"), .5)
+        s.add("ph_lamp", 220, 220, model_picture("industrial_wall_lamp"), .5)
+        s.add("ph_plant", 300, 300, model_picture("potted_plant_04"), .7)
+        s.add("ph_woodstool", 300, 300, model_picture("wooden_stool_01"), .6)
         s.add("crate_wood", 460, 460, model_picture("wooden_crate_01"), .8)
         s.add("crate_plastic", 460, 460, model_picture("plastic_crate_02"), .5)
         add_goods(s)
