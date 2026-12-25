@@ -331,7 +331,7 @@ def entry(name, count, p, folder):
     files = [folder / f"{name}.glb", *(folder / f"{name}_{k}.jpg" for k in ("color", "normal", "orm"))]
     at = lambda f: f"Props/{name}/{f.name}"
     flat = name == "ConcreteCrumbs"
-    return {"id": f"Props/{name}", "kind": "static_mesh", "title": "Crumbled concrete" if flat else f"Broken slab {name[-1]}", "author": "Peak", "licence": "CC0-1.0", "source": "Tools/assets/build_rubble.py",
+    return {"id": f"Props/{name}", "kind": "static_mesh", "title": "Crumbled concrete" if flat else f"Broken slab {name[-1]}", "author": "Off Kilter", "licence": "CC0-1.0", "source": "Tools/assets/build_rubble.py",
             "changes": "Made by us, with the CC0 textures concrete_floor_worn_001, concrete_wall_008 from polyhaven.com.",
             "files": [{"path": at(f), "sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "bytes": f.stat().st_size} for f in files], "main": at(files[0]),
             "materials": {name: {k: at(f) for k, f in zip(("color", "normal", "orm"), files[1:])}}, "place": {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]},

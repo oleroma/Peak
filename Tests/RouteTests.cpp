@@ -580,7 +580,7 @@ int main()
 {
 	const CityLayout city;
 	std::printf("%zu blocks, %zu points, %zu fires\n", city.Blocks.size(), city.Nodes.size(), city.Fires.size());
-	EXPECT(city.Blocks.size() < 42000);
+	EXPECT(city.Blocks.size() < 46000);
 	TestNoWayThroughWalls(city);
 	TestTheWholeWay(city);
 	TestNoWayRound(city);

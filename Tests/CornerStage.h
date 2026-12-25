@@ -45,6 +45,9 @@ struct World
 	}
 };
 
+/** Something low, this far ahead of the body and this deep. */
+inline World Counter(double top, double ahead, double deep = 40.0) { return World{{{{ahead, -300, 0}, {ahead + deep, 300, top}}}}; }
+
 /** A wall 45 cm ahead whose edge is at y, open to the right (side 1) or left (-1). */
 inline World Wall(double y, int side)
 {
@@ -69,6 +72,7 @@ struct Carrier
 	int Shots = 0;       // in this step
 	bool Plays = false;  // a player with a controller, who leans by Roll and may hold the button for round the corner
 	bool Button = false;
+	double OwnCrouch = 0.0, View = 0.0; // the player's own crouch, and where the picture looks, up
 	double Roll = 0.0;
 	CornerShot Shot;
 	HandSwap Hands;
@@ -88,7 +92,14 @@ struct Carrier
 			out.RollDeg = Roll;
 			out.LeanDeg = Lean;
 			out.MuzzleForwardCm = spec.MuzzleForwardCm;
-			Shot.Update(out, dt);
+			out.Posture = Posture();
+			out.Gun = Id;
+			out.OwnCrouch = OwnCrouch;
+			out.ViewPitchDeg = View;
+			out.GunForwardCm = SightedHold(Id).x;
+			out.GunSideCm = Side;
+			out.GunRoomCm = Handling.RoomCm();
+			Shot.Update(out, dt, Around);
 			Lean = MoveTowards(Lean, Clamp(Shot.LeanDeg(), -32.0, 32.0), 400.0 * dt);
 			HandInput hands;
 			hands.Gun = Id;
@@ -98,7 +109,10 @@ struct Carrier
 			hands.Aiming = Aiming;
 			Hands.Update(hands, dt);
 			Change = Hands.Change();
-			in.Round = Shot.Steers() || (Button && !Aiming && CornerTuning::Start == 0);
+			in.Round = (Shot.Steers() || (Button && !Aiming && CornerTuning::Start == 0)) && !Shot.OverTop();
+			in.CanRest = !Shot.Top().Near();
+			in.Posture = Posture();
+			in.AimPitchDeg = View;
 		}
 		in.LeanDeg = Lean;
 		in.MuzzleForwardCm = spec.MuzzleForwardCm;
@@ -115,10 +129,11 @@ struct Carrier
 		const double share = AimPathAt(Id, Ads).Share * Handling.Level();
 		Vec3 carry = HipHold(Id) * (1.0 - share) + SightedHold(Id) * share;
 		carry.y *= hand;
-		const Vec3 eye = LeanPose{Lean, {}}.Eye();
+		const Vec3 eye = LeanPose{Lean, Posture()}.Eye();
 		Side = carry.y;
-		const ShapeFrame canted = TurnedFrame({}, {0, 0, Lean + Peek.CantDeg()});
-		const Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y) + Shot.PastCm() * Peek.Holding(), 0};
+		const ShapeFrame canted = TurnedFrame({}, {View, 0, Lean + Peek.CantDeg()});
+		Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y) + Shot.PastCm() * Peek.Holding(), 0};
+		aside += Shot.Top().Lifted(eye + aside + canted.Turn(carry), Id);
 		const ShapeFrame turned = TurnedFrame({}, {Shot.PitchDeg(), Shot.YawDeg(), Shot.RollDeg()});
 		const Vec3 bore = canted.Turn(turned.X), line = eye + aside + canted.Turn(carry) - bore * carry.x;
 		const double reach = carry.x + spec.MuzzleForwardCm + 4.0, far = reach + CornerCarry::SeesCm, ahead = Around(line, bore, far);
@@ -126,7 +141,9 @@ struct Carrier
 		const bool plane = ahead < far && Around.Plane < 1e8;
 		const double hip = HipHold(Id).y * hand, atEye = hip * (1.0 - AimPathAt(Id, Ads).Share), atHip = Handling.Level() < 1.0 ? hip : carry.y;
 		const double room = plane ? CornerCarry::Narrowest(ahead, atEye - carry.y, atHip - carry.y, canted.Y, {1, 0, 0}, normal) : ahead < far ? ahead : 1e6;
-		Way.Update(Peek, reach, room, plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0, spec.MuzzleForwardCm, dt);
+		const LowCover& top = Shot.Top();
+		const double closing = plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0;
+		Way.Update(top.Near() ? top.Settled() : Peek.Settled(), top.Near() || Peek.Near(), top.Near() ? top.RoomFor(1e6) : Peek.RoomFor(1e6), reach, room, closing, spec.MuzzleForwardCm, dt);
 		GunInput now;
 		now.Wanted = Id;
 		now.AimAlpha = Ads;
@@ -144,6 +161,8 @@ struct Carrier
 		Muzzle = Grip + canted.Turn(turned.Turn(dip.Turn(held.X * spec.MuzzleForwardCm)));
 	}
 
+	Stance Posture() const { return {OwnCrouch + Shot.Top().DuckBy(), 0.0}; }
+
 	/** How deep the barrel's middle is in the wall. */
 	double Inside() const
 	{
@@ -154,7 +173,7 @@ struct Carrier
 			most = std::max(most, Around.Behind(p));
 			for (const Block& b : Around.Blocks)
 			{
-				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y}));
+				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y, b.High.z - p.z}));
 			}
 		}
 		return most;

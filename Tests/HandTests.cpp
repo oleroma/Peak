@@ -206,12 +206,24 @@ void HandsChangeAtACorner()
 		in.Trigger = false;
 		run(swap, in, 2.0);
 		EXPECT(!swap.LeftHanded() && !swap.Changing());
-		// Aiming there changes nothing.
+		// Aiming behind an edge brings it to the hand on that side, and coming out keeps it there. Coming out at once changes nothing.
 		in.Corner = corner;
 		in.Blind = 1.0;
 		in.Aiming = true;
+		HandSwap fast = swap;
+		in.LeanDegPerSec = 200.0;
+		run(fast, in, .1);
+		in.Blind = 0.0;
+		in.LeanDegPerSec = 0.0;
+		run(fast, in, 1.0);
+		EXPECT(!fast.LeftHanded() && !fast.Changing());
+		in.Blind = 1.0;
 		run(swap, in, 1.0);
-		EXPECT(!swap.LeftHanded() && !swap.Changing());
+		EXPECT(swap.LeftHanded() == (corner < 0) && !swap.Changing());
+		in.Blind = 0.0;
+		run(swap, in, 1.0);
+		EXPECT(swap.LeftHanded() == (corner < 0) && !swap.Changing());
+		in.Blind = 1.0;
 		// Rolling past quickly neither.
 		HandSwap quick;
 		in.Aiming = false;
@@ -226,6 +238,36 @@ void HandsChangeAtACorner()
 		run(own, in, 2.0);
 		EXPECT(own.LeftHanded() != left);
 	}
+}
+
+/** A guard has the gun in the hand on his side of the corner before he looks out, keeps it for whoever he sees, and then goes back. */
+void GuardsChangeHands()
+{
+	GuardHands mind;
+	HandSwap hands;
+	const auto run = [&](int side, bool sees, double seconds)
+	{
+		for (double t = 0.0; t < seconds; t += Dt)
+		{
+			HandInput in;
+			in.Asked = mind.Update(side, sees, Dt);
+			hands.Update(in, Dt);
+		}
+	};
+	run(0, false, 3.0);
+	EXPECT(hands.ReadyFor(1) && !hands.ReadyFor(-1));
+	run(-1, false, .1);
+	EXPECT(!hands.ReadyFor(-1) && !hands.ReadyFor(1));
+	run(-1, false, .6);
+	EXPECT(hands.ReadyFor(-1) && !hands.ReadyFor(1));
+	run(0, true, 5.0);
+	EXPECT(hands.LeftHanded() && hands.CanFire());
+	run(0, false, 1.0); // back for another look before long
+	EXPECT(hands.ReadyFor(-1));
+	run(0, false, 1.5);
+	EXPECT(hands.ReadyFor(1));
+	run(1, false, 1.0);
+	EXPECT(hands.ReadyFor(1));
 }
 
 /** With the aim button held the trigger waits for the eye. */
@@ -300,6 +342,7 @@ int main()
 	SomebodyAlwaysHoldsIt();
 	FiresWithAFingerOnTheTrigger();
 	HandsChangeAtACorner();
+	GuardsChangeHands();
 	AimingWaitsForTheEye();
 	TheLineIsOnlyADirection();
 	return Report();

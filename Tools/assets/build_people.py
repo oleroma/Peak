@@ -632,8 +632,8 @@ def into_boots(part):
 # What a person is made of, and what was done to it.
 MADE_OF = {
     "Crew": ("Armed guard", ["vest", "trousers", "body", "wardrobe", "fabric"],
-             "vest and trousers fitted to the game's skeleton, simplified, recoloured without any marks. Peak: shirt, gloves, mask, helmet, goggles, ear protection, belt, holster, knee pads and radio made for the game"),
-    "PlayerArms": ("The player's arms and legs", ["trousers", "body", "wardrobe", "fabric"], "trousers fitted, simplified, recoloured. Peak: sleeves and gloves made for the game"),
+             "vest and trousers fitted to the game's skeleton, simplified, recoloured without any marks. Off Kilter: shirt, gloves, mask, helmet, goggles, ear protection, belt, holster, knee pads and radio made for the game"),
+    "PlayerArms": ("The player's arms and legs", ["trousers", "body", "wardrobe", "fabric"], "trousers fitted, simplified, recoloured. Off Kilter: sleeves and gloves made for the game"),
     "GuestMan": ("Guest in a suit", ["suit", "body", "wardrobe", "skins", "fabric"], "fitted to the game's skeleton, simplified, tie and hair recoloured, normal maps added"),
     "GuestWoman": ("Guest in a dress", ["dress", "tbar", "body", "wardrobe", "skins", "fabric"], "fitted to the game's skeleton, simplified, dress and hair recoloured, normal maps added"),
 }
