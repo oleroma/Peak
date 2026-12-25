@@ -306,7 +306,7 @@ def bare(soldier, part):
 
 # Linear colours of cloth and kit.
 BLACK, GRAPHITE, SLATE = (.018, .019, .021), (.034, .036, .040), (.052, .058, .066)
-OLIVE, RANGER, TAN, BROWN = (.060, .062, .040), (.050, .056, .040), (.165, .128, .082), (.060, .046, .034)
+OLIVE, RANGER, TAN, BROWN = (.060, .062, .040), (.050, .056, .040), (.148, .126, .095), (.060, .046, .034)
 
 
 class Dye:
@@ -319,6 +319,12 @@ class Dye:
 
 everywhere = lambda colour, place, part: np.ones(part.shape, bool)
 part_is = lambda *n: lambda colour, place, part: np.isin(part, n)
+
+
+def calmer(skin):
+    """Skin with two thirds of its colour: under the game's warm lamps it glows orange otherwise."""
+    grey = c.luminance(skin)[..., None]
+    return grey + (skin - grey) * .62
 
 
 def tanned(colour, place, part):
@@ -356,7 +362,7 @@ def dyed(soldier, material, parts, dye):
         dense.append((flat.sum(), area.sum()))
     per_cm = (sum(d[0] for d in dense) / sum(d[1] for d in dense)) ** .5
     if dye.tint is not None:  # skin
-        colour = colour * np.float32(dye.tint)
+        colour = calmer(colour * np.float32(dye.tint))
         pores = ndimage.gaussian_filter(np.random.default_rng(4).normal(size=(size, size)).astype(np.float32), 1.0)
         colour *= (1 + .30 * pores + .18 * (c.clouds(place, 2.5, 61) - .5))[..., None]
         normal = c.blend_normals(normal, c.normal_from(pores * .010, per_cm))
@@ -381,7 +387,7 @@ def dyed(soldier, material, parts, dye):
         woven = np.maximum(woven, soft[..., 0])
     if dye.keep is not None:  # skin, eyes and glass are not cloth
         kept = ndimage.gaussian_filter((dye.keep(colour, place, number) & mask).astype(np.float32), 1.0)
-        out, woven = out * (1 - kept[..., None]) + colour * np.float32(dye.skin) * kept[..., None], woven * (1 - kept)
+        out, woven = out * (1 - kept[..., None]) + calmer(colour * np.float32(dye.skin)) * kept[..., None], woven * (1 - kept)
     height = ripstop(size, per_cm)
     grain, bumps = 1 + height * 22, c.normal_from(height, per_cm)
     normal = c.blend_normals(normal, bumps, (dye.weave * woven)[..., None])
@@ -392,8 +398,13 @@ def dyed(soldier, material, parts, dye):
     low = smooth((70 - place[..., 2]) / 70 + (c.clouds(place, 6, 51) - .5) * 1.2) * dye.dust * woven
     out = out * (1 - low[..., None]) + np.float32([.095, .085, .072]) * low[..., None]
     orm = orm.copy()
-    if dye.rough is not None:
-        orm[..., 1] = orm[..., 1] * (1 - woven) + dye.rough * woven
+    if dye.rough is not None:  # one number, or (where, number) for cloth, webbing, leather and plastic; a later one wins
+        rough = np.zeros((size, size), np.float32) + .85
+        for where, value in dye.rough if isinstance(dye.rough, (list, tuple)) else [(everywhere, dye.rough)]:
+            rough[where(colour, place, number) & mask] = value
+        rough = ndimage.gaussian_filter(rough, .8)
+        own = orm[..., 1] - ndimage.gaussian_filter(orm[..., 1], 24)
+        orm[..., 1] = orm[..., 1] * (1 - woven) + (rough + .5 * own - .5 * (light / np.maximum(ndimage.gaussian_filter(light, 12), 1e-4) - 1).clip(-.2, .3) * (rough < .8)) * woven
     orm[..., 1] = np.clip(orm[..., 1] + woven * (.10 * small + .08 * low), .08, 1)
     return [c.spread(a.astype(np.float32), mask) for a in (out, normal, orm)]
 
@@ -482,34 +493,38 @@ def samples(sections, labels, count=90):
 def plans():
     face = lambda colour, place, part: (place[..., 2] > 160) & (colour[..., 0] > 1.45 * colour[..., 1]) & (colour[..., 0] > .08) | part_is(0)(colour, place, part)
     boots, whole = part_is(13), everywhere
+    # The forest soldier is one piece: his vest, boots, then helmet and knee pads, by where they are.
+    vest = lambda colour, place, part: (place[..., 2] > 103) & (place[..., 2] < 150) & (np.abs(place[..., 1]) < 20.5)
+    low = lambda colour, place, part: (place[..., 2] < 13) & (np.abs(place[..., 1]) < 25)
+    hard = lambda colour, place, part: (place[..., 2] > 170) | (place[..., 0] > 10) & (place[..., 2] > 38) & (place[..., 2] < 59)
     glass = Dye(16, None, tint=(.006, .007, .009), rough=.12)
 
     def suit(name, cloth, shirt, shoes, kit, plates, pads=None, dust=.35):
         """The tactical suit in other colours; pads None leaves the knee and elbow pads away."""
-        pieces = {name + "Cloth": [("tac", 4, [5, 8, 13], Dye(2048, [(whole, cloth, .7, .1), (tanned, shirt, .65, .1), (boots, shoes, .9, .2)], dust=dust, rough=.88), (0, 0))],
-                  name + "Kit": [("tac", 2, [3, 11, 12], Dye(1024, [(whole, kit, .5, .2)], weave=.8, rough=.84), (0, 0)), ("tac", 3, [4], Dye(1024, [(whole, plates, .55, .2)], weave=.8, rough=.84), (1024, 0)), ("gloves", 0, [0], Dye(1024, [(whole, (.026, .026, .027), .8, .25)], weave=0, worn=.5), (1024, 1024))]}
+        pieces = {name + "Cloth": [("tac", 4, [5, 8, 13], Dye(2048, [(whole, cloth, .7, .1), (tanned, shirt, .65, .1), (boots, shoes, .9, .2)], dust=dust, rough=[(whole, .92), (boots, .50)]), (0, 0))],
+                  name + "Kit": [("tac", 2, [3, 11, 12], Dye(1024, [(whole, kit, .5, .2)], weave=.8, rough=.66), (0, 0)), ("tac", 3, [4], Dye(1024, [(whole, plates, .55, .2)], weave=.8, rough=.66), (1024, 0)), ("gloves", 0, [0], Dye(1024, [(whole, (.026, .026, .027), .8, .25)], weave=0, worn=.5), (1024, 1024))]}
         if pads is not None:
-            pieces[name + "Kit"].append(("tac", 1, [2, 10], Dye(1024, [(whole, pads, .9, 0)], dust=dust), (0, 1024)))
+            pieces[name + "Kit"].append(("tac", 1, [2, 10], Dye(1024, [(whole, pads, .9, 0)], dust=dust, rough=.48), (0, 1024)))
         return pieces
 
     eyes = ("eyes", 0, [0], Dye(512, weave=0), (1024, 1024))
-    band = lambda colour: ("band", 0, [0], Dye(512, [(whole, colour, 1, 0)], weave=0, rough=.86), (1536, 1024))
+    band = lambda colour: ("band", 0, [0], Dye(512, [(whole, colour, 1, 0)], weave=0, rough=.68), (1536, 1024))
 
     def capped(cap, mask, skin):
         return [eyes, ("tac", 0, [0, 1], Dye(1024, [(whole, mask, .4, 0)], keep=face, skin=skin), (0, 0)), ("tac", 5, [6], Dye(1024, [(whole, cap, 1.0, .15)], weave=.4, rough=.9), (1024, 0))]
 
     def helmeted(shell, mask, skin):
-        return [("swat", 1, [1], Dye(1024, [(whole, shell, 1.0, .2)], weave=.05, rough=.68), (0, 0)), ("swat", 2, [2], Dye(1024, tint=skin), (1024, 0)), ("swat", 4, [4], Dye(1024, [(whole, mask, 1, 0)], rough=.9), (0, 1024))]
+        return [("swat", 1, [1], Dye(1024, [(whole, shell, 1.0, .2)], weave=.05, rough=.55), (0, 0)), ("swat", 2, [2], Dye(1024, tint=skin), (1024, 0)), ("swat", 4, [4], Dye(1024, [(whole, mask, 1, 0)], rough=.9), (0, 1024))]
 
     first, heavy, light = suit("Crew", GRAPHITE, GRAPHITE, BROWN, RANGER, OLIVE, BLACK), suit("CrewHeavy", SLATE, SLATE, BLACK, TAN, TAN), suit("CrewBrown", (.105, .082, .056), (.030, .031, .033), BROWN, BLACK, BLACK, BLACK)
     return {
         "Crew": dict(title="Armed guard with ear protection", use=["tac", "swat"], iris=(.040, .058, .066), plan={**first, "CrewHead": capped(OLIVE, BLACK, (.80, .72, .66)) + [band(OLIVE), ("tac", 6, [7], Dye(1024), (0, 1024))]}),
         "CrewDark": dict(title="Armed guard with night vision", use=["swat"], iris=(.038, .066, .085), plan={
-            "CrewDarkCloth": [("swat", 6, [6], Dye(2048, [(whole, BLACK, .6, .1)], dust=.2, rough=.86, calm=62), (0, 0))],
+            "CrewDarkCloth": [("swat", 6, [6], Dye(2048, [(whole, BLACK, .6, .1)], dust=.2, rough=[(whole, .90), (lambda colour, place, part: (place[..., 2] > 98) & (np.abs(place[..., 1]) < 21), .70)], calm=62), (0, 0))],
             "CrewDarkHead": helmeted(BLACK, BLACK, (.70, .60, .54)) + [("swat", 7, [7], Dye(1024, [(whole, BLACK, 1, 0)], rough=.75), (1024, 1024))],
-            "CrewDarkGear": [("swat", 0, [0], Dye(1024, [(whole, BLACK, .8, 0)], weave=.1, dust=.25, rough=.6), (0, 0)), ("swat", 5, [5], Dye(1024), (1024, 0)), eyes]}),
+            "CrewDarkGear": [("swat", 0, [0], Dye(1024, [(whole, BLACK, .8, 0)], weave=.1, dust=.25, rough=.45), (0, 0)), ("swat", 5, [5], Dye(1024), (1024, 0)), eyes]}),
         "CrewCamo": dict(title="Armed guard in camouflage", use=["forest"], plan={
-            "CrewCamoAll": [("forest", 0, [1, 2], Dye(2048, [(whole, (.056, .058, .052), 1.0, .45)], dust=.3, rough=.86), (0, 0)), ("forest", 1, [0], glass, (4, 4))],
+            "CrewCamoAll": [("forest", 0, [1, 2], Dye(2048, [(whole, (.056, .058, .052), 1.0, .45)], dust=.3, rough=[(whole, .92), (vest, .70), (low, .50), (hard, .52)]), (0, 0)), ("forest", 1, [0], glass, (4, 4))],
             "CrewCamoGloves": [("gloves", 0, [0], Dye(1024, [(whole, (.070, .066, .046), .8, .25)], weave=0, worn=.5), (0, 0))]}),
         "CrewHeavy": dict(title="Armed guard with a helmet", use=["tac", "swat"], girth=1.05, iris=(.045, .024, .012), plan={**heavy, "CrewHeavyHead": helmeted(TAN, SLATE, (.50, .37, .29)) + [eyes, band(TAN)]}),
         "CrewBrown": dict(title="Armed guard with a cap", use=["tac", "swat"], iris=(.048, .042, .020), girth=.96, plan={**light, "CrewBrownHead": capped(BLACK, (.105, .082, .056), (.48, .38, .31)) + [band(BLACK)]}),
