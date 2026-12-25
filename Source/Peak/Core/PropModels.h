@@ -1156,13 +1156,14 @@ inline void FoldingTable(Maker& m)
 {
 	m.Box(PropFinish::White, {-75, -30, 70.5}, {75, 30, 74}, 1.2);
 	m.Pair(m.Block({-74, 28.8, 68}, {74, 30.4, 71}, 0), PropFinish::Steel);
-	for (const double x : {-62.0, 62.0})
+	for (const double x : {-67.5, 67.5})
 	{
-		m.Pole(PropFinish::Steel, {x, -26, 0}, {x, 26, 71}, 1.4);
-		m.Pole(PropFinish::Steel, {x + 3, 26, 0}, {x + 3, -26, 71}, 1.4);
-		m.Pole(PropFinish::Steel, {x, -27, 1}, {x, 27, 1}, 1.2, 1.2, 6);
+		for (const double y : {-24.2, 24.2})
+		{
+			m.Pole(PropFinish::Steel, {x, y, 0}, {x, y, 71}, 1.4);
+		}
+		m.Pole(PropFinish::Steel, {x, -24, 45.5}, {x, 24, 45.5}, 1.2, 1.2, 6);
 	}
-	m.Pole(PropFinish::Steel, {-62, 0, 36}, {62, 0, 36}, 1.0, 1.0, 6);
 }
 
 /** 140 by 70, drawers on the right. The person sits at +y. */

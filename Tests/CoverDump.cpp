@@ -43,7 +43,7 @@ int main()
 		{
 			largest = std::max(largest, Length(b->Half));
 		}
-		if (largest < 35.0)
+		if (largest < 25.0)
 		{
 			continue; // nobody hides behind a bottle
 		}

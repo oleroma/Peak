@@ -4,7 +4,8 @@
 
 Needs numpy, scipy, pillow and a C++20 compiler. Looks at each model from the front, the side and above. "air" is the
 share of the drawn outline that is only box, "through" the share that is drawn with no box behind it; both leave out
-what is within 3 cm of the other outline. Slabs, sofas and armchairs must stay below 5 % each way; the others are printed to be looked at.
+what is within 3 cm of the other outline. Slabs, sofas and armchairs must stay below 5 % each way, and chairs, shelves and
+the like below 10 % air; the others are printed to be looked at.
 """
 import argparse
 import json
@@ -21,6 +22,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Things that one shoots through: their thin parts may let a bullet pass, but no air may stop one.
+THIN = ("DiningChair", "GymMachine", "ShopShelf", "BusStop", "Trolley", "FoldingTable")
 VIEWS = {"front": (0, 2), "side": (1, 2), "top": (0, 1)}
 
 
@@ -112,7 +115,7 @@ def main():
         p = np.concatenate(parts)
         low, high = np.minimum(p.min((0, 1)), np.min(boxes, (0, 1))) - 8, np.maximum(p.max((0, 1)), np.max(boxes, (0, 1))) + 8
         sharp = min(4.0, 1400 / (high - low).max())  # dots per cm
-        line, bad = f"{name:32}", False
+        line, bad, thin = f"{name:32}", False, name.startswith(THIN)
         for view, (a, b) in VIEWS.items():
             pictures = []
             for shapes in ([hull(box[:, [a, b]]) for box in boxes], p[:, :, [a, b]]):
@@ -126,6 +129,7 @@ def main():
             air, through = (box & ~near(seen)).sum() / seen.sum(), (seen & ~near(box)).sum() / seen.sum()
             line += f"  {view}: air {air:4.0%} through {through:4.0%}"
             bad |= max(air, through) > .05
+            failed += thin and air > .1
             if options.pictures:
                 options.pictures.mkdir(parents=True, exist_ok=True)
                 shown = np.stack([box & ~seen, seen & box, seen & ~box], -1) * np.uint8(200) + np.uint8(40)
