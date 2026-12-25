@@ -17,7 +17,6 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from scipy.spatial import ConvexHull
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "Tools" / "assets" / "people"), str(ROOT / "Tools" / "assets")]
@@ -212,31 +211,39 @@ def tucked(part, kind):
     rim = p[np.unique(tris[kind == "trousers"])]
     rim = rim[rim[:, 2] > 86][:, :2]
     middle = (rim.max(0) + rim.min(0)) / 2
-    keep = ~((kind == "skirt") & (p[tris][:, :, 2].max(1) < 97))
+    keep = ~((kind == "skirt") & (p[tris][:, :, 2].max(1) < 94))
+    # Around the belt everything moves with the hips, so that no leg pulls the trousers out of it.
+    weights, z = part["weights"].copy(), p[:, 2]
+    lower = np.unique(tris[(kind == "skirt") | (kind == "trousers")])
+    firm = np.where(z < 95, smooth((z - 74) / 12), 1 - smooth((z - 99) / 6))[lower]
+    weights[lower] *= (1 - firm)[:, None]
+    weights[lower, part["names"].index("pelvis")] += firm
     h = smooth((101.5 - p[skirt, 2]) / 6)
-    p[skirt, :2] = middle + (p[skirt, :2] - middle) * (1 - .10 * h)[:, None]
-    hull = rim[ConvexHull(rim).vertices] - middle
+    p[skirt, :2] = middle + (p[skirt, :2] - middle) * (1 - .13 * h)[:, None]
+    # Round everything that is there, the shirt as well as the trousers.
+    rng = np.random.default_rng(1)
+    share = rng.dirichlet((1, 1, 1), 300)
+    near = keep & ((kind == "skirt") | (kind == "trousers")) & (p[tris][:, :, 2].max(1) > 90) & (p[tris][:, :, 2].min(1) < 99)
+    spread = np.concatenate([np.einsum("sk,tkd->tsd", share, p[tris[near]]).reshape(-1, 3), p[tris[near]].reshape(-1, 3)])
+    spread = spread[(spread[:, 2] > 91) & (spread[:, 2] < 97.2), :2] - middle
+    turn = np.arctan2(spread[:, 1], spread[:, 0])
     angles = np.linspace(0, 2 * np.pi, 49)
-    reach = []
-    for a in angles[:-1]:
-        d = np.array([np.cos(a), np.sin(a)])
-        e = np.roll(hull, -1, 0) - hull
-        down = d[0] * e[:, 1] - d[1] * e[:, 0]
-        reach.append(((hull[:, 0] * e[:, 1] - hull[:, 1] * e[:, 0]) / np.where(np.abs(down) < 1e-9, np.inf, down))[down > 1e-9].min())
+    apart = np.abs((turn[:, None] - angles[None, :-1] + np.pi) % (2 * np.pi) - np.pi)
+    reach = np.where(apart < np.radians(6), np.hypot(*spread.T)[:, None], 0).max(0)
     reach = ndimage.gaussian_filter1d(reach, 1.0, mode="wrap")
     reach = np.append(reach, reach[0])
-    line = [(-2.4, -1.4), (-2.2, .25), (2.0, .25), (2.3, -1.2)]
+    line = [(-2.6, -1.4), (-2.4, .3), (2.4, .3), (2.7, -1.6)]
     ring = np.array([[*(middle + (r + out) * np.array([np.cos(a), np.sin(a)])), 94.0 + up] for up, out in line for a, r in zip(angles, reach)])
     n = len(angles)
     quads = [(i * n + j, i * n + j + 1) for i in range(len(line) - 1) for j in range(n - 1)]
     faces = np.array([t for a, b in quads for t in ((a, b, b + n), (a, b + n, a + n))])
     normals = np.zeros_like(ring)
     normals[:, :2] = unit(ring[:, :2] - middle)
-    weights = np.zeros((len(ring), len(part["names"])))
-    weights[:, part["names"].index("pelvis")] = 1
+    own = np.zeros((len(ring), len(part["names"])))
+    own[:, part["names"].index("pelvis")] = 1
     along = np.tile(np.linspace(0, 1, n), len(line))
     up = np.repeat([0, .1, .9, 1], n)
-    return dict(part, points=p, tris=tris[keep]), kind[keep], dict(points=ring, normals=normals, uv=np.stack([along, up], 1), names=part["names"], weights=weights, tris=faces, material="belt", mesh="")
+    return dict(part, points=p, weights=weights, tris=tris[keep]), kind[keep], dict(points=ring, normals=normals, uv=np.stack([along, up], 1), names=part["names"], weights=own, tris=faces, material="belt", mesh="")
 
 
 def rounder(part, where):
@@ -405,6 +412,10 @@ def build(name, look, men, bind):
     sheet[2][1024 + 790:1024 + 990, 8:208] = .75
     pictures[name + "Kit"] = sheet
 
+    if men[look["head"]].key == "m158":  # his mask ends above our collar
+        mask = men[look["head"]].part("head")
+        z = mask["points"][:, 2]
+        mask["points"] = mask["points"] - np.outer(5 * smooth((z.min() + 6 - z) / 6), [0, 0, 1])
     fit = fits[look["body"]]
     at, n = fit.place(body)
     label = {"webbing": "vest", "collar": "shirt", "skirt": "shirt", "glove": "arm"}
