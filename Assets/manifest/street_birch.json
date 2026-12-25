@@ -1,0 +1,605 @@
+[
+ {
+  "id": "Street/BirchBand",
+  "kind": "static_mesh",
+  "title": "Birch Band",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchBand/BirchBand.glb",
+    "sha256": "7a3498dacfa6e7780a39d1fb3cdee51611785f8a5d4a7b07e6682b160adcebf3",
+    "bytes": 143964
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchBand/BirchBand.glb",
+  "materials": {
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.3,
+     2.15,
+     1.85
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3434,
+  "box_cm": [
+   [
+    0.0,
+    -25.0,
+    262.0
+   ],
+   [
+    400.0,
+    33.9,
+    465.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchBandCornerLeft",
+  "kind": "static_mesh",
+  "title": "Birch BandCornerLeft",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchBandCornerLeft/BirchBandCornerLeft.glb",
+    "sha256": "f355616881e693246094ef4d03c67b1d3dbe51f7e3ce31980a2a0ea11c82effc",
+    "bytes": 150364
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchBandCornerLeft/BirchBandCornerLeft.glb",
+  "materials": {
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.3,
+     2.15,
+     1.85
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3598,
+  "box_cm": [
+   [
+    -33.9,
+    -25.0,
+    262.0
+   ],
+   [
+    400.0,
+    33.9,
+    465.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchBandCornerRight",
+  "kind": "static_mesh",
+  "title": "Birch BandCornerRight",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchBandCornerRight/BirchBandCornerRight.glb",
+    "sha256": "b06821cacc2599f8b9baceb311fb606e5c93515bf8b00133feff883e9a886e51",
+    "bytes": 150364
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchBandCornerRight/BirchBandCornerRight.glb",
+  "materials": {
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.3,
+     2.15,
+     1.85
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3598,
+  "box_cm": [
+   [
+    0.0,
+    -25.0,
+    262.0
+   ],
+   [
+    433.9,
+    33.9,
+    465.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchWall",
+  "kind": "static_mesh",
+  "title": "Birch Wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_13, white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchWall/BirchWall.glb",
+    "sha256": "ef71860f29fdb96c137844deb0fb80579e598e451f47930dcbd2c00e6b759d45",
+    "bytes": 186544
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
+    "sha256": "2b043b89c8d4af5422627c92d8210267ea7619df7ccda642fc7e61ecc1e97e6a",
+    "bytes": 1545668,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_diff_2k.jpg",
+    "sha256": "c5375b1fe4bcbcb48f28595b4219e8e64c2ea81d5493debd9b8ce21afa1153dd",
+    "bytes": 2982826,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_nor_gl_2k.jpg",
+    "sha256": "e1832871af1ab713847a1030b8cfec54ae047bb649480ffb21cef96623f6ee01",
+    "bytes": 3814547,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchWall/BirchWall.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_13/brick_wall_13_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_13/brick_wall_13_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
+    "tint": [
+     1.72,
+     1.4,
+     1.02
+    ]
+   },
+   "Frame": {
+    "tint": [
+     0.0168,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.42,
+    "metallic": 0.3
+   },
+   "Relief": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     0.36,
+     0.23,
+     0.14
+    ],
+    "roughness": 0.62,
+    "metallic": 0.35
+   },
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.3,
+     2.15,
+     1.85
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3954,
+  "box_cm": [
+   [
+    0.0,
+    -24.4,
+    -25.0
+   ],
+   [
+    400.0,
+    25.0,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchWallCornerLeft",
+  "kind": "static_mesh",
+  "title": "Birch WallCornerLeft",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_13, white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchWallCornerLeft/BirchWallCornerLeft.glb",
+    "sha256": "638fac78049e21d2a2386fad7b1c7ef1ad081b7167e76e0fa5caf6e9bbe45bfa",
+    "bytes": 186864
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
+    "sha256": "2b043b89c8d4af5422627c92d8210267ea7619df7ccda642fc7e61ecc1e97e6a",
+    "bytes": 1545668,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_diff_2k.jpg",
+    "sha256": "c5375b1fe4bcbcb48f28595b4219e8e64c2ea81d5493debd9b8ce21afa1153dd",
+    "bytes": 2982826,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_nor_gl_2k.jpg",
+    "sha256": "e1832871af1ab713847a1030b8cfec54ae047bb649480ffb21cef96623f6ee01",
+    "bytes": 3814547,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchWallCornerLeft/BirchWallCornerLeft.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_13/brick_wall_13_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_13/brick_wall_13_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
+    "tint": [
+     1.72,
+     1.4,
+     1.02
+    ]
+   },
+   "Frame": {
+    "tint": [
+     0.0168,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.42,
+    "metallic": 0.3
+   },
+   "Relief": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     0.36,
+     0.23,
+     0.14
+    ],
+    "roughness": 0.62,
+    "metallic": 0.35
+   },
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.3,
+     2.15,
+     1.85
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3958,
+  "box_cm": [
+   [
+    -15.0,
+    -24.4,
+    -25.0
+   ],
+   [
+    400.0,
+    25.0,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchWallCornerRight",
+  "kind": "static_mesh",
+  "title": "Birch WallCornerRight",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_13, white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchWallCornerRight/BirchWallCornerRight.glb",
+    "sha256": "be97ee7ef145b7fe9136e6d39b4c739a79cd064568b3eb597a7a3c5863cd0c4f",
+    "bytes": 186864
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
+    "sha256": "2b043b89c8d4af5422627c92d8210267ea7619df7ccda642fc7e61ecc1e97e6a",
+    "bytes": 1545668,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_diff_2k.jpg",
+    "sha256": "c5375b1fe4bcbcb48f28595b4219e8e64c2ea81d5493debd9b8ce21afa1153dd",
+    "bytes": 2982826,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_13/brick_wall_13_nor_gl_2k.jpg",
+    "sha256": "e1832871af1ab713847a1030b8cfec54ae047bb649480ffb21cef96623f6ee01",
+    "bytes": 3814547,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_13/brick_wall_13_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchWallCornerRight/BirchWallCornerRight.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_13/brick_wall_13_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_13/brick_wall_13_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
+    "tint": [
+     1.72,
+     1.4,
+     1.02
+    ]
+   },
+   "Frame": {
+    "tint": [
+     0.0168,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.42,
+    "metallic": 0.3
+   },
+   "Relief": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     0.36,
+     0.23,
+     0.14
+    ],
+    "roughness": 0.62,
+    "metallic": 0.35
+   },
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.3,
+     2.15,
+     1.85
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3958,
+  "box_cm": [
+   [
+    0.0,
+    -24.4,
+    -25.0
+   ],
+   [
+    415.0,
+    25.0,
+    335.0
+   ]
+  ]
+ }
+]
