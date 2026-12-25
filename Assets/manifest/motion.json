@@ -8,5 +8,15 @@
     "source": "https://zenodo.org/records/8127870",
     "changes": "One stride of the walk and one of the run, taken apart into waves for the hands and the chest (Source/Peak/Core/GunSteps.h).",
     "files": []
+  },
+  {
+    "id": "Motion/GuardStrides",
+    "kind": "motion",
+    "title": "Strides of walking and running, made with the model Kimodo-SOMA-RP-v1.2 by NVIDIA",
+    "author": "Off Kilter",
+    "licence": "CC0-1.0",
+    "source": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2",
+    "changes": "Made from the prompts in Tools/assets/motion/strides.json; six strides taken out, averaged and written as numbers (Source/Peak/Core/StrideData.h).",
+    "files": []
   }
 ]

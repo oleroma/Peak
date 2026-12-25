@@ -74,6 +74,9 @@ struct BodyPose
 	double FallDeg = 0.0;      // 0 upright, 90 lying on the ground
 	double LegRoom = 1.0;      // 1 when somebody sitting can stretch their legs, 0 at a wall
 	double HandsAside = 0.0;   // cm to the right that a gun rested on a corner takes the hands
+	// Somebody whose movement is recorded, never the player: how far it carries the head, and turns the trunk with a gun that is not aimed.
+	Vec3 Sway;
+	double TurnedDeg = 0.0;
 	BodyBones Bones;           // empty unless somebody animates this body
 
 	/** The chest and what is strapped to it. */
@@ -88,7 +91,9 @@ struct BodyPose
 	/** Steady while aiming; someone who collapses sees what their head sees. */
 	Vec3 EyePoint(const Vec3& standing = {8, 0, 165}) const
 	{
-		return Bones.Body ? AimPoint(standing) * (1.0 - Bones.Limp) + Bones.Head.Point(standing) * Bones.Limp : AimPoint(standing);
+		const double c = std::cos(TurnedDeg * DegToRad), s = std::sin(TurnedDeg * DegToRad);
+		const Vec3 steady = AimPoint({standing.x * c - standing.y * s, standing.x * s + standing.y * c, standing.z}) + Sway;
+		return Bones.Body ? steady * (1.0 - Bones.Limp) + Bones.Head.Point(standing) * Bones.Limp : steady;
 	}
 
 	/** Any point between the hips and the crown, following the bend of the spine. */

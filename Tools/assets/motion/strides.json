@@ -1,0 +1,18 @@
+{
+	"about": "The strides of Core/StrideData.h. Each take was made with NVIDIA Kimodo-SOMA-RP-v1.2 from the prompt and seed named here, 40 steps; speeds in cm/s, lengths in cm, times in seconds.",
+	"folder": "takes",
+	"rest": "takes/rest.npz",
+	"takes": {
+		"patrol_2.npz": {"prompt": "A soldier walks forward calmly, holding a rifle in both hands pointed at the ground, and looks around.", "seed": 2, "seconds": 9, "speeds": [[0, 0], [0.7, 0], [1.5, 140], [7.3, 140], [8.2, 0]]},
+		"frun_rifle_3.npz": {"prompt": "A soldier runs forward fast, holding a rifle in both hands in front of the chest.", "seed": 3, "seconds": 4},
+		"start_run_3.npz": {"prompt": "A person holding a rifle in both hands starts running forward from standing.", "seed": 3, "seconds": 5, "speeds": [[0.8, 0], [2.0, 480], [5, 480]]}
+	},
+	"strides": [
+		{"take": "patrol_2.npz", "set": "carry", "from": 1, "to": 9, "speed": 130, "duty": 0.60, "sinks": 1.5, "bows": 2, "lands": 27, "early": 0.05},
+		{"take": "patrol_2.npz", "set": "carry", "from": 1, "to": 9, "speed": 200, "length": 180, "duty": 0.53, "sinks": 2.0, "bows": 4, "lands": 34, "early": 0.05},
+		{"take": "frun_rifle_3.npz", "from": 0.4, "to": 4, "speed": 270, "length": 215, "duty": 0.39, "sinks": 3.0, "bows": 6, "lands": 27},
+		{"take": "frun_rifle_3.npz", "from": 0.4, "to": 4, "speed": 356, "duty": 0.36, "sinks": 3.5, "bows": 8, "lands": 28},
+		{"take": "start_run_3.npz", "from": 2.6, "to": 5, "speed": 500, "length": 330, "duty": 0.29, "sinks": 4.5, "bows": 11, "lands": 29},
+		{"take": "start_run_3.npz", "from": 2.6, "to": 5, "speed": 620, "length": 380, "duty": 0.24, "sinks": 5.5, "bows": 14, "lands": 33}
+	]
+}
