@@ -82,7 +82,7 @@ void Texts()
 	Line.Set(0);
 	const std::string mine = Tuning::Write(false);
 	EXPECT(mine.find("Test / Reach = 47 cm (default 32)") != std::string::npos);
-	EXPECT(mine.find("Peak tuning, 4 values changed") == 0);
+	EXPECT(mine.find("Off Kilter tuning, 4 values changed") == 0);
 	Tuning::ResetAll();
 	Tuning::ReadResult result = Tuning::Read(mine);
 	EXPECT(result.Taken == 4 && result.Unknown == 0 && Reach == 47.0 && Below == -7.5 && Start == 1 && !Line);
