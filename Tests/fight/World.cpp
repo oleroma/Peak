@@ -155,7 +155,7 @@ static void Shoot(APeakCharacter& Shooter)
 	FVector Bore = (Zero - Muzzle).GetSafeNormal();
 	if (City.FirstHit(Eye, Muzzle, At, Box)) { Bore = (Muzzle - Eye).GetSafeNormal(); Muzzle = Eye; }
 	++Shooter.Shots;
-	bool bHit = false, bMate = false;
+	bool bHit = false, bMate = false; // whoever cramps on the trigger does not mean it
 	for (int32 Pellet = 0; Pellet < Spec.Round.Projectiles; ++Pellet)
 	{
 		const double Spread = Spec.DispersionMoa / 60.0 * 0.5 * DegToRad;
@@ -181,7 +181,7 @@ static void Shoot(APeakCharacter& Shooter)
 			Fight::OnBulletFlies(Shooter, From, From + Way * Until);
 			if (Victim)
 			{
-				if (Victim->Body().Alive()) { (Victim->Team == Shooter.Team ? bMate : bHit) = true; }
+				if (Victim->Body().Alive()) { (Victim->Team == Shooter.Team ? bMate : bHit) |= Shooter.Intent.bTrigger || Victim->Team != Shooter.Team; }
 				Victim->TakeBullet(Best, &Shooter);
 				From = From + Way * (Best.ExitDistance + 0.2);
 				Left -= Best.ExitDistance;

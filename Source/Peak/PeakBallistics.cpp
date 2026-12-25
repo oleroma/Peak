@@ -2,6 +2,7 @@
 
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "PeakBot.h"
 #include "PeakCharacter.h"
 #include "PeakCity.h"
 #include "PeakEffects.h"
@@ -138,6 +139,10 @@ void APeakBallistics::Step(FBullet& Bullet, double DeltaSeconds)
 			}
 		}
 
+		if (Mode && Bullet.Shooter.IsValid())
+		{
+			APeakBot::BulletFlies(*Mode, *Bullet.Shooter, Start, Start + Direction * Nearest);
+		}
 		if (!Victim && (!bWall || Clear > Length))
 		{
 			if (Mode && Mode->Sound() && !(Bullet.Shooter.IsValid() && Bullet.Shooter->IsPlayerControlled()))

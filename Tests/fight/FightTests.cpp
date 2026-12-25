@@ -17,7 +17,7 @@
 
 using namespace PeakCore;
 
-void Fight::OnBulletFlies(APeakCharacter&, const FVector&, const FVector&) {}
+void Fight::OnBulletFlies(APeakCharacter& Shooter, const FVector& From, const FVector& To) { APeakBot::BulletFlies(*APeakGameMode::Only, Shooter, From, To); }
 
 namespace
 {

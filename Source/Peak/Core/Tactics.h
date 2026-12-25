@@ -353,9 +353,9 @@ constexpr double PushSeconds = 6.0;
 // The corner
 
 /** Behind the corner between two looks. Mostly short, sometimes long, so that nobody can count along. */
-inline double PeekRest(double rollKind, double roll, bool rattled)
+inline double PeekRest(double rollKind, double roll)
 {
-	return (rollKind < 0.75 ? Lerp(0.5, 1.5, roll) : Lerp(1.5, 3.2, roll)) * (rattled ? 1.4 : 1.0);
+	return rollKind < 0.75 ? Lerp(0.5, 1.5, roll) : Lerp(1.5, 3.2, roll);
 }
 
 inline double PeekStay(double roll) { return Lerp(1.0, 2.4, roll); }
