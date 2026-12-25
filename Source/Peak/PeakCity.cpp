@@ -94,12 +94,13 @@ void APeakCity::Build()
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
 	// The real material for each, by its name in Assets/manifest/surfaces.json, with its usual finish and with the other one.
+	// The street keeps its own, for the puddles, and so do tiled floors, for the joints.
 	static const TCHAR* const Real[] = {
-		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Plaster"), nullptr, TEXT("Steel"), TEXT("Asphalt"), TEXT("Wood"), TEXT("Rubble"), nullptr, TEXT("Fabric"), TEXT("White"), nullptr, nullptr,
-		TEXT("FloorTiles"), TEXT("OfficeCarpet"), TEXT("Carpet")};
+		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Plaster"), nullptr, TEXT("Steel"), nullptr, TEXT("Wood"), TEXT("Rubble"), nullptr, TEXT("Fabric"), TEXT("White"), nullptr, nullptr,
+		nullptr, TEXT("OfficeCarpet"), TEXT("Carpet")};
 	static const TCHAR* const RealOther[] = {
 		TEXT("Concrete"), TEXT("OfficeCarpet"), TEXT("FloorTiles"), nullptr, TEXT("Steel"), TEXT("BlackPlastic"), TEXT("WoodFloor"), TEXT("Wool"), nullptr, TEXT("Carpet"), TEXT("White"), nullptr, nullptr,
-		TEXT("FloorTiles"), TEXT("OfficeCarpet"), TEXT("Carpet")};
+		nullptr, TEXT("OfficeCarpet"), TEXT("Carpet")};
 	static_assert(UE_ARRAY_COUNT(Real) == static_cast<int32>(Surface::Count) && UE_ARRAY_COUNT(RealOther) == static_cast<int32>(Surface::Count), "one per surface");
 
 	TArray<TArray<FTransform>> Instances;

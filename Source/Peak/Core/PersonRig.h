@@ -61,6 +61,7 @@ enum Kind { Magazine = static_cast<int>(HandShape::Count), Shell, Count };
 }
 
 #include "PersonData.h"
+#include "GunHands.h"
 
 namespace PeakCore
 {
@@ -213,7 +214,7 @@ inline HandPose Working(WeaponId id, const LeftHandWork& work)
 		}
 		const bool magazine = grip == LeftGrip::Magazine, shell = id == WeaponId::M870;
 		const HandPose& pose = magazine ? PersonData::Hand(shell ? PersonHands::Shell : PersonHands::Magazine)
-			: PersonData::Hand(grip == LeftGrip::Hold ? HoldOf(id, true).Shape : HandShape::Relaxed);
+			: grip == LeftGrip::Hold ? GunHand(id, true) : PersonData::Hand(HandShape::Relaxed);
 		// The pose around a magazine was found on that of the M4, and goes along with the wrist for the others.
 		const ShapeFrame wrist = SeenFrom(MeshWrist(magazine && !shell ? WeaponId::M4A1 : id, grip), pose.Wrist);
 		sum += work.Share[i];
@@ -225,6 +226,26 @@ inline HandPose Working(WeaponId id, const LeftHandWork& work)
 		}
 	}
 	out.Wrist = MeshWrist(id, work.Now).Inside(out.Wrist);
+	return out;
+}
+}
+
+namespace PersonRig
+{
+/** The right hand, for a gun before the player's own eyes or with its stock in the shoulder. */
+inline HandPose Firing(const GunHold& hold)
+{
+	HandPose out = GunHand(hold.Id, false);
+	const double t = Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0);
+	if (t > 0.0)
+	{
+		const HandPose& shouldered = ShoulderedHand(hold.Id);
+		out.Wrist = BodyShapes::Mix(out.Wrist, shouldered.Wrist, t);
+		for (int f = 0; f < 5; ++f)
+		{
+			out.Fingers[f] = Between(out.Fingers[f], shouldered.Fingers[f], t);
+		}
+	}
 	return out;
 }
 }
@@ -274,7 +295,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		// The hand first: the forearm has to reach it.
 		const HandShape shape = HandShapeOf({hold.Gun, hold.Id, 1.0}, left);
 		const double grip = hold.Firm(left);
-		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : PersonData::Hand(shape);
+		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : Firing(hold);
 		const auto own = [&](const ShapeFrame& f, HandShape of) { return BelongsLeft(of) == left ? f : Mirrored(f); };
 		const ShapeFrame wristOpen = own(open.Wrist, HandShape::Relaxed), wristClosed = own(closed.Wrist, shape);
 		const ShapeFrame inPiece = BodyShapes::Mix(wristOpen, wristClosed, grip);

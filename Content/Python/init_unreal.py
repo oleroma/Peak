@@ -672,9 +672,13 @@ float2 at = Card * 2.0 - 1.0;
 """
 
 
-SOFT_RIM = """
-float grain = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy, float2(0.06711056, 0.00583715))));
-return Edge > 0.02 * grain ? 1.0 : 0.0;
+MENISCUS = """
+// Blood stands on the floor with a rounded rim, which is where a lamp glints. Edge falls outwards, so its slope is the way down.
+float2 dx = ddx(Card), dy = ddy(Card);
+float turned = dx.x * dy.y - dx.y * dy.x;
+float2 slope = abs(turned) < 1.0e-12 ? float2(0.0, 0.0) : float2(ddx(Edge) * dy.y - ddy(Edge) * dx.y, ddy(Edge) * dx.x - ddx(Edge) * dy.x) / turned;
+slope *= 0.55 * smoothstep(0.075, 0.0, Edge) / max(1.0, length(slope));
+return normalize(float3(-slope, 1.0));
 """
 
 BULLET_HOLE = """
@@ -684,15 +688,23 @@ float r = length(at);
 float3 black = float3(0.004, 0.004, 0.004);
 if (Kind < 0.5)
 {
-    // Concrete: a shallow crater of broken stone, darker towards the hole, with a few cracks.
-    float rim = 0.60 + 0.55 * chips + 0.24 * teeth - r;
-    float crack = 0.012 - abs(sin(turn * 1.5 + seed + 1.2 * chips)) * r * 0.5;
-    crack = min(crack, 0.85 + 0.4 * chips - r);
-    float hole = 0.15 + 0.08 * chips - r;
-    float grit = 0.75 + 0.6 * splat.value(at * 19.0 + seed);
-    float3 broken = Color * grit * lerp(1.25, 0.42, smoothstep(0.55, 0.12, r));
-    float dark = saturate(max(smoothstep(-0.06, 0.03, hole), saturate(crack * 3.0 - rim) * 40.0));
-    return float4(lerp(broken, black, dark), max(rim, crack * 3.0));
+    // Concrete: a small crater of broken stone, deepest at the hole. Hairline cracks run straight out of it.
+    float fine = splat.value(at * 27.0 + seed) - 0.5;
+    float rim = 0.31 + 0.22 * chips + 0.14 * teeth + 0.05 * fine - r;
+    float hole = 0.12 + 0.06 * chips + 0.03 * teeth - r;
+    float crack = -1.0;
+    for (int i = 0; i < 4; ++i)
+    {
+        float2 lot = float2(splat.dice(float2(seed, i + 41.0)), splat.dice(float2(i + 57.0, seed)));
+        float way = (i + 0.7 * lot.x) * 1.5708 + seed, far = lerp(0.40, 0.92, lot.y * lot.y);
+        float2 along = float2(cos(way), sin(way));
+        float out_there = dot(at, along), beside = dot(at, float2(-along.y, along.x)) + 0.05 * (splat.value(float2(out_there * 9.0 + seed, i * 7.0)) - 0.5);
+        crack = max(crack, min(0.013 * (1.0 - out_there / far) - abs(beside), out_there));
+    }
+    float grit = 0.82 + 0.30 * splat.value(at * 31.0 + seed) + 0.22 * splat.value(at * 67.0 - seed);
+    float3 broken = Color * grit * lerp(1.12, 0.40, smoothstep(0.32, 0.10, r - 0.10 * chips));
+    float dark = max(smoothstep(-0.05, 0.03, hole), step(rim, 0.0) * 0.85);
+    return float4(lerp(broken, black, dark), max(rim, crack));
 }
 if (Kind < 1.5)
 {
@@ -714,11 +726,16 @@ if (Kind < 2.5)
 }
 if (Kind < 3.5)
 {
-    // Steel: the paint has sprung off in a ring, the edge is pressed in and bright.
-    float ring = 0.36 + 0.10 * chips + 0.05 * teeth - r;
-    float hole = 0.17 + 0.03 * chips - r;
-    float lip = smoothstep(0.10, 0.0, abs(r - 0.23));
-    return float4(lerp(Color * lerp(0.45, 1.7, lip), black, smoothstep(-0.02, 0.02, hole)), ring);
+    // Steel: a dent that is never quite round, with paint sprung off unevenly and scratched away to the side the bullet left by.
+    float2 way = float2(cos(seed), sin(seed));
+    float2 turned = float2(dot(at, way), dot(at, float2(-way.y, way.x)));
+    float oval = length(turned * float2(lerp(0.74, 0.95, splat.dice(float2(seed, 3.0))), 1.0) + 0.03 * chips);
+    float ring = 0.29 + 0.26 * chips + 0.14 * teeth - oval;
+    float hole = 0.16 + 0.07 * chips + 0.03 * teeth - oval;
+    float lip = smoothstep(0.09, 0.0, abs(hole + 0.05)) * saturate(0.55 + 1.6 * (splat.value(turned * 2.2 + seed) - 0.3));
+    float line_of = splat.value(float2(turned.x * 1.6 + seed, turned.y * 24.0));
+    float scratch = min(min(turned.x - 0.12, 0.30 + 0.55 * line_of - turned.x), min(0.20 - abs(turned.y), (line_of - 0.66) * 0.3));
+    return float4(lerp(Color * lerp(0.42, 1.7, max(lip, 0.7 * step(ring, 0.0))), black, smoothstep(-0.02, 0.02, hole)), max(ring, scratch));
 }
 // Cloth and carpet: a small dark hole with loose threads.
 float thread = 0.17 + 0.05 * chips + 0.16 * pow(splat.value(float2(turn * 5.0 + seed, 1.0)), 3.0) - r;
@@ -786,18 +803,18 @@ for (int k = 0; k < 3; ++k)
 }
 return edge;
 """
+    card = node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100)
     shape = custom(material, -900, 0, code, FLOAT1,
                    Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
-                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100),
+                   Card=card,
                    Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
-    # The rim soaks away instead of ending like cut paper: it thins out in a grain finer than a pixel.
-    soft = custom(material, -500, 200, SOFT_RIM, FLOAT1, Edge=shape)
-    LIB.connect_material_property(soft, "", PROP.MP_OPACITY_MASK)
-    # Thin at the rim and so a little brighter, almost black where it stands. More would read as an outline.
-    tone = custom(material, -500, -100, "return Color * lerp(0.7, 0.26, smoothstep(0.0, 0.10, Edge));", FLOAT3,
-                  Color=colour(material, -900, -200, (0.04, 0.0012, 0.0008, 1.0)), Edge=shape)
+    # Cut clean, so that nothing crawls when the eye moves. It looks soft because the thin rim lets the floor's light through.
+    LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
+    tone = custom(material, -500, -100, "return lerp(float3(0.075, 0.0040, 0.0025), Color, sqrt(smoothstep(0.0, 0.11, Edge)));", FLOAT3,
+                  Color=colour(material, -900, -200, (0.011, 0.0006, 0.0005, 1.0)), Edge=shape)
     LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.55, 0.07, smoothstep(0.02, 0.09, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.24, 0.05, smoothstep(0.0, 0.05, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(custom(material, -500, 440, MENISCUS, FLOAT3, Card=card, Edge=shape), "", PROP.MP_NORMAL)
 
 
 def build_hole(material):
@@ -1200,8 +1217,8 @@ MATERIALS = (
     ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
-    ("M_Stain", 4, build_stain),
-    ("M_Hole", 2, build_hole),
+    ("M_Stain", 5, build_stain),
+    ("M_Hole", 3, build_hole),
     ("M_Flash", 1, build_flash),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
