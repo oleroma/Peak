@@ -31,7 +31,7 @@ inline unsigned SeedOf(double seed, unsigned what) { return static_cast<unsigned
 /** A place in another frame, turned about its z axis by an angle and then tipped about its own x axis, both in radians. */
 inline Frame On(const Frame& f, const Vec3& at, double turn = 0.0, double tip = 0.0)
 {
-	const double c = std::cos(turn), s = std::sin(turn), ct = std::cos(tip), st = std::sin(tip);
+	const double c = Exact::Cos(turn), s = Exact::Sin(turn), ct = Exact::Cos(tip), st = Exact::Sin(tip);
 	const Vec3 aside = f.Y * c - f.X * s;
 	Frame g;
 	g.Origin = f.ToWorld(at);

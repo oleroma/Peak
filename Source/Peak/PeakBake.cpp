@@ -2,6 +2,8 @@
 
 #include "Core/ShapeHash.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/Material.h"
+#include "Materials/MaterialExpression.h"
 #include "MeshDescription.h"
 #include "Misc/PackageName.h"
 #include "PhysicsEngine/BodySetup.h"
@@ -234,5 +236,27 @@ UStaticMesh* UPeakBake::MakeProp(int32 Kind)
 	return Mesh;
 #else
 	return nullptr;
+#endif
+}
+
+bool UPeakBake::ConnectCoat(UMaterialExpression* From, const FString& OutputName, bool bRoughness)
+{
+#if WITH_EDITOR
+	UMaterial* Material = From ? Cast<UMaterial>(From->GetOuter()) : nullptr;
+	FExpressionInput* Input = Material ? Material->GetExpressionInputForProperty(bRoughness ? MP_CustomData1 : MP_CustomData0) : nullptr;
+	if (!Input)
+	{
+		return false;
+	}
+	const TArray<FExpressionOutput>& Outputs = From->GetOutputs();
+	const int32 Index = OutputName.IsEmpty() ? 0 : Outputs.IndexOfByPredicate([&OutputName](const FExpressionOutput& Output) { return Output.OutputName == FName(*OutputName); });
+	if (!Outputs.IsValidIndex(Index))
+	{
+		return false;
+	}
+	Input->Connect(Index, From);
+	return true;
+#else
+	return false;
 #endif
 }

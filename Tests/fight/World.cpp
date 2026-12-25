@@ -126,7 +126,10 @@ FVector APeakCharacter::MuzzleLocation() const
 {
 	const Vec3 Hold = Vec3{18.0, 13.0 * (1.0 - Ads) * Swap.Side(), -Lerp(17.0, Gun.Spec().SightHeightCm, Ads)};
 	const double a = Pose.Lean.AngleDeg * DegToRad; // the gun cants with the head
-	return EyeLocation() + ViewRotation().RotateVector(FVector(Hold.x + Gun.Spec().MuzzleForwardCm, Hold.y * std::cos(a) + Hold.z * -std::sin(a), Hold.z * std::cos(a) - Hold.y * std::sin(a)));
+	const FVector Raised = EyeLocation() + ViewRotation().RotateVector(FVector(Hold.x + Gun.Spec().MuzzleForwardCm, Hold.y * std::cos(a) + Hold.z * -std::sin(a), Hold.z * std::cos(a) - Hold.y * std::sin(a)));
+	Vec3 Low = RunCarry::Across(Gun.Current()).Point({Gun.Spec().MuzzleForwardCm, 0, 0});
+	Low.y *= Swap.Side();
+	return Raised + (BodyFrame().TransformPosition(Peak::ToUnreal(Low)) - Raised) * Across.Share();
 }
 
 void APeakCharacter::TakeBullet(const TissueTrack& Track, APeakCharacter* Shooter)
@@ -235,12 +238,13 @@ void APeakCharacter::Step(double Dt)
 	Pose.FallDeg = MoveTowards(Pose.FallDeg, Can.Conscious ? 0.0 : 90.0, 120.0 * Dt);
 	Pose.Lean.AngleDeg = MoveTowards(Pose.Lean.AngleDeg, Clamp(Intent.LeanTargetDeg, -LeanPose::FullLeanDeg * Can.LeanLimit, LeanPose::FullLeanDeg * Can.LeanLimit), 420.0 * Can.LeanSpeed * Dt);
 
-	// Legs, as the engine moves the bots.
+	// Legs, as UPeakMovement moves them.
 	const bool bLow = Intent.bCrouch || !Can.CanStand;
-	const double Most = (bLow ? 170.0 : Intent.bSprint && Can.CanSprint && Intent.Move.X > 0.5 && !Intent.bAim ? 620.0 : 330.0 * (Intent.Move.X < -0.1 ? 0.75 : 1.0)) * Can.MoveSpeed * Lerp(1.0, 0.6, Ads);
+	const double Most = (bLow ? GuardLegs::Crouch : Intent.bSprint && Can.CanSprint && Intent.Move.X > 0.5 && !Intent.bAim ? GuardLegs::Run : GuardLegs::Walk * (Intent.Move.X < -0.1 ? 0.75 : 1.0)) * Can.MoveSpeed * Lerp(1.0, 0.6, Ads);
 	const FVector Wish = FRotator(0.0, Rotation.Yaw, 0.0).RotateVector(FVector(Intent.Move.X, Intent.Move.Y, 0.0)).GetClampedToMaxSize(1.0) * Most;
-	Velocity += (Wish - Velocity).GetClampedToMaxSize((Wish.Size() > Velocity.Size() ? 1700.0 : 2500.0) * Dt);
-	Velocity.Z = 0.0;
+	Legs.Guard = !IsPlayerControlled();
+	const Vec3 Next = Can.Conscious ? Legs.Update({Velocity.X, Velocity.Y, 0.0}, {Wish.X, Wish.Y, 0.0}, Gun.Spec().LoadedMassKg, Dt) : Vec3{};
+	Velocity = FVector(Next.x, Next.y, 0.0);
 	const BlockIndex& Ground = APeakGameMode::Only->City()->Ground;
 	const FVector Before = Feet;
 	const auto Go = [&](const FVector& Move)
@@ -286,13 +290,22 @@ void APeakCharacter::Step(double Dt)
 	Holds.Gun = Gun.Current();
 	Holds.Handling = Can.Handling;
 	Holds.Asked = Intent.HandSide != 0 ? Intent.HandSide : 1;
-	Holds.Free = Can.Conscious && !Reaction.Shocked() && !bBusy;
+	Holds.Free = Can.Conscious && !Reaction.Shocked() && !bBusy && Across.AtShoulder();
 	Swap.Update(Holds, Dt);
+	if (!IsPlayerControlled())
+	{
+		// As in APeakCharacter::UpdateGait. How hard he brakes comes from the gait there.
+		const double Pace = Velocity.Size2D();
+		Brakes += (Clamp((LastPace - Pace) / Dt / 560.0, 0.0, 1.0) - Brakes) * (1.0 - std::exp(-12.0 * Dt));
+		LastPace = Pace;
+		const bool bUsed = Intent.bAim || Intent.bTrigger || bLow || bBusy || Swap.Changing() || !Can.Conscious;
+		Across.Update(CarriesAcross(bUsed ? GunWish::Used : Intent.bGunUp ? GunWish::Ready : GunWish::Rests, Pace, Brakes, Across.Share() > 0.5), 0.0, Pace, Dt, Intent.bAlert);
+	}
 	SwayTime += Dt;
 	Sway = FVector2D(Can.SwayDeg * std::sin(SwayTime * 1.3), 0.7 * Can.SwayDeg * std::sin(SwayTime * 1.9 + 1.0));
 	Recoil.X *= std::exp(-Dt / 0.12);
 	Recoil.Y *= std::exp(-Dt / 0.12);
-	const bool bTrigger = (Intent.bTrigger && Can.Conscious && Swap.CanFire()) || (Reaction.FingerClamped() && (Can.Conscious || Vitals.Dying()));
+	const bool bTrigger = (Intent.bTrigger && Can.Conscious && Swap.CanFire() && Across.AtShoulder()) || (Reaction.FingerClamped() && (Can.Conscious || Vitals.Dying()));
 	if (bTrigger && Vitals.Treating()) { Vitals.CancelTreatment(); }
 	const int Fired = Gun.Update(Dt, bTrigger, Can.Handling);
 	for (int i = 0; i < Fired; ++i) { Shoot(*this); }

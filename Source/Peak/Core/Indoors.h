@@ -104,20 +104,20 @@ public:
 	static double Yaw(Quarter way, double turnDeg = 0.0) { return static_cast<int>(way) * 0.5 * Pi + turnDeg * DegToRad; }
 	static Frame Turned(const Frame& f, const Vec3& at, double yaw)
 	{
-		const double c = std::cos(yaw), s = std::sin(yaw);
+		const double c = Exact::Cos(yaw), s = Exact::Sin(yaw);
 		return {f.ToWorld(at), f.X * c + f.Y * s, f.Y * c - f.X * s, f.Z};
 	}
 	Frame At(double x, double y, double z, Quarter way, double turnDeg = 0.0) const { return Turned(Floor, {x, y, z}, Yaw(way, turnDeg)); }
 	/** Tipped over: lying on its back when positive, on its face when negative. 90 lies flat. */
 	static Frame Tipped(const Frame& f, double deg)
 	{
-		const double c = std::cos(deg * DegToRad), s = std::sin(deg * DegToRad);
+		const double c = Exact::Cos(deg * DegToRad), s = Exact::Sin(deg * DegToRad);
 		return {f.Origin, f.X, f.Y * c + f.Z * s, f.Z * c - f.Y * s};
 	}
 	/** Leaning to its right, or to its left when negative. */
 	static Frame Leaning(const Frame& f, double deg)
 	{
-		const double c = std::cos(deg * DegToRad), s = std::sin(deg * DegToRad);
+		const double c = Exact::Cos(deg * DegToRad), s = Exact::Sin(deg * DegToRad);
 		return {f.Origin, f.X * c - f.Z * s, f.Y, f.Z * c + f.X * s};
 	}
 	double Some(double least, double most) { return Rng.Range(least, most); }

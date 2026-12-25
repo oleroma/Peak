@@ -65,7 +65,7 @@ struct GroundDress
 	/** A frame that stands upright at this place of another, turned about its z axis. */
 	static Frame On(const Frame& f, const Vec3& at, double turn = 0.0)
 	{
-		const double c = std::cos(turn), s = std::sin(turn);
+		const double c = Exact::Cos(turn), s = Exact::Sin(turn);
 		return {f.ToWorld(at), f.X * c + f.Y * s, f.Y * c - f.X * s, f.Z};
 	}
 
@@ -101,7 +101,7 @@ struct GroundDress
 				at = On(at, {0, 0, 0}, turn * Pi * 0.5);
 				const bool hit = plan.InWreckage(at.Origin), shaken = hit || plan.InWreckage(at.Origin, 500.0);
 				const double lean = (hit ? 0.04 : 0.0139) * dice.Next() * dice.Next(), where = dice.Range(0.0, 2.0 * Pi); // up to 0.8 degrees, mostly less
-				at.Z = Normalized(at.Z + at.X * (lean * std::cos(where)) + at.Y * (lean * std::sin(where)), {0, 0, 1});
+				at.Z = Normalized(at.Z + at.X * (lean * Exact::Cos(where)) + at.Y * (lean * Exact::Sin(where)), {0, 0, 1});
 				at.X = Normalized(at.X - at.Z * Dot(at.X, at.Z), at.X);
 				at.Y = Cross(at.Z, at.X);
 				const double broken = 0.04 + 0.12 * Slowly(at.Origin, 900.0, 2) + (hit ? 0.6 : shaken ? 0.2 : 0.0), luck = dice.Next();
@@ -123,8 +123,10 @@ struct GroundDress
 			if (near(at.Origin))
 			{
 				Dice dice(at.Origin, 11);
-				out.push_back({model, On(at, {0, dice.Range(-0.35, 0.35), dice.Range(-0.25, 0.1)}, dice.Range(-0.0016, 0.0016)), {scale, 1, 1},
-					Grey(0.84 + 0.16 * Slowly(at.Origin, 700.0, 12) + dice.Range(-0.05, 0.09), dice.Range(-0.015, 0.02)), dice.Next()});
+				const double yaw = dice.Range(-0.0016, 0.0016);
+				const Frame lies = On(at, {0, dice.Range(-0.35, 0.35), dice.Range(-0.25, 0.1)}, yaw);
+				const double warm = dice.Range(-0.015, 0.02), light = 0.84 + 0.16 * Slowly(at.Origin, 700.0, 12) + dice.Range(-0.05, 0.09);
+				out.push_back({model, lies, {scale, 1, 1}, Grey(light, warm), dice.Next()});
 			}
 		};
 		const auto stones = [&](double from, double to)
@@ -180,10 +182,11 @@ struct GroundDress
 			return;
 		}
 		const int parts = std::max(static_cast<int>(std::lround(turn / Slice)), 1), shift = static_cast<int>(dice.Next() * 3.0);
-		const double step = turn / parts, wide = std::tan(step * 0.5) / std::tan(Slice * 0.5);
+		const double step = turn / parts, wide = Exact::Tan(step * 0.5) / Exact::Tan(Slice * 0.5);
 		for (int n = 0; n < parts; ++n)
 		{
-			out.push_back({Slices[static_cast<size_t>((n + shift) % 3)], On(start, {0, 0, 0}, -(n + 0.5) * step), {wide, 1, 1}, Grey(dice.Range(0.82, 1.0), dice.Range(-0.01, 0.02)), dice.Next()});
+			const double warm = dice.Range(-0.01, 0.02), light = dice.Range(0.82, 1.0);
+			out.push_back({Slices[static_cast<size_t>((n + shift) % 3)], On(start, {0, 0, 0}, -(n + 0.5) * step), {wide, 1, 1}, Grey(light, warm), dice.Next()});
 		}
 	}
 };
@@ -209,7 +212,7 @@ inline void LayPavements(const StreetPlan& plan, PlacedList& out, double reach =
 			walk.To = bendsRight ? walk.Wall.ToLocal(plan.Pivot(block, block.After(side))).x : block.LengthOf(side);
 			walk.Basins = block.LengthOf(side) - 400.0;
 			const Vec3 first = Outwards(block.Along(block.Before(side)));
-			const double turn = std::acos(Clamp(Dot(first, walk.Wall.Y), -1.0, 1.0));
+			const double turn = Exact::Acos(Clamp(Dot(first, walk.Wall.Y), -1.0, 1.0));
 			walk.Wall.Origin.z -= Apart * (side + 1 == block.Sides() ? 2 : side % 2);
 			GroundDress::LayFlags(plan, walk, near, out);
 			GroundDress::LayKerb(plan, walk, near, out);

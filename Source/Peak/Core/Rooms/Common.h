@@ -141,7 +141,8 @@ inline void LayTable(RoomKit& r, const Frame& table, double top, double half, in
 		for (int n = 0; n < seats; ++n)
 		{
 			const double x = (n - (seats - 1) * 0.5) * step;
-			r.On(table, interrupted ? Used[r.Rng.Index(3)] : "Interior/PlaceSettingClean", x + r.Some(-2, 2), side * (half - 19), top, (side > 0 ? 0 : 180) + r.Some(-4, 4));
+			const double turn = (side > 0 ? 0 : 180) + r.Some(-4, 4), off = r.Some(-2, 2);
+			r.On(table, interrupted ? Used[r.Rng.Index(3)] : "Interior/PlaceSettingClean", x + off, side * (half - 19), top, turn);
 		}
 	}
 }

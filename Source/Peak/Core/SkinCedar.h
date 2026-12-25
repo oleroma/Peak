@@ -101,7 +101,7 @@ private:
 	static void Dangle(const WallTile& tile, double x, PlacedList& out)
 	{
 		const Frame bolt = TornParts::On(TornParts::Plumb(tile.At), {0, 0, 0}, 0.10 + 0.5 * Roll(tile, 62), -0.06);
-		const double lean = 0.50 + 0.12 * (Roll(tile, 63) - 0.5), c = std::cos(lean), s = std::sin(lean);
+		const double lean = 0.50 + 0.12 * (Roll(tile, 63) - 0.5), c = Exact::Cos(lean), s = Exact::Sin(lean);
 		out.push_back({"Street/CedarFrameHung", {tile.At.ToWorld({x, 16, 322}), bolt.X * c - bolt.Z * s, bolt.Y, bolt.X * s + bolt.Z * c}, {1, 1, 1}, {1, 1, 1}, Roll(tile, 64)});
 	}
 

@@ -36,11 +36,14 @@ struct FPeakIntent
 	bool bAim = false;
 	bool bTrigger = false;
 	bool bRound = false;                    // shoot round the corner with the head hidden
-	bool bGunUp = false;                    // keeps the gun at the shoulder while running, of the bots
+	bool bGunUp = false;                    // has the gun at the shoulder because somebody may come, of the bots
 	int32 HandSide = 0;                     // the hand that a bot wants on the trigger: 1 the right one, -1 the left one
+	bool bAlert = true;                     // a bot without it expects nobody: he stands at ease and looks round with his head
+	bool bFaces = false;                    // the body stands to FaceYaw while a bot looks elsewhere
+	double FaceYaw = 0.0;                   // in the world
 };
 
-/** Walks like 85 kg when a person plays, and as the engine does for the bots, whose routes were tuned that way. */
+/** Walks with the legs of Core/Motion.h and not with the engine's: 85 kg when a person plays, and what GuardLegs can do for the crew. */
 UCLASS()
 class PEAK_API UPeakMovement : public UCharacterMovementComponent
 {
@@ -50,8 +53,9 @@ public:
 	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 
-	/** Both are written by the character every tick. */
-	bool bHeavy = false;
+	/** Written by the character every tick. */
+	bool bLegs = false;  // somebody conscious stands on them
+	bool bGuard = false; // and he is one of the crew
 	double GunKg = 0.0;
 
 private:
@@ -117,6 +121,8 @@ public:
 	double KickHeld() const;
 	/** The gun is in the hand for a look out to this side, 1 right or -1 left. */
 	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
+	/** The gun of a bot is up, and not down in front of the chest. */
+	bool GunAtShoulder() const { return Across.AtShoulder(); }
 	/** What the hands feel of where a gun round a corner points. Only of the player. */
 	const PeakCore::HandLine& FeltAim() const { return Felt; }
 	/** The way a bullet leaves the barrel now, before it spreads. */
@@ -223,6 +229,7 @@ private:
 	PeakCore::CornerPeek Corner;
 	PeakCore::LeanWeight GunWeight;
 	PeakCore::HandSwap Swap;                       // which hand and shoulder have the gun
+	double LastLean = 0.0;                         // degrees at the last frame, for how fast the lean goes
 	PeakCore::HandLine Felt;
 	PeakCore::CornerShot Outreach;                 // the gun out alone, and the controller with it
 	FVector2D HandTurned = FVector2D::ZeroVector;  // by the player, since the last frame

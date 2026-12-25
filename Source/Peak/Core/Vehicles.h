@@ -26,27 +26,27 @@ struct VehicleBox
 	{
 		const Vec3 up = Normalized({highX - lowX, 0, highZ - lowZ});
 		return {{{(lowX + highX) * 0.5, 0, (lowZ + highZ) * 0.5}, Cross({0, 1, 0}, up), {0, 1, 0}, up},
-			{thick * 0.5, half, std::hypot(highX - lowX, highZ - lowZ) * 0.5}, s, s == Surface::Glass};
+			{thick * 0.5, half, Exact::Hypot(highX - lowX, highZ - lowZ) * 0.5}, s, s == Surface::Glass};
 	}
 	/** The same along one side, from the back to the front. */
 	static VehicleBox Along(double backX, double frontX, double lowY, double lowZ, double highY, double highZ, Surface s = Surface::Glass, double thick = 1.0)
 	{
 		const Vec3 up = Normalized({0, highY - lowY, highZ - lowZ});
 		return {{{(backX + frontX) * 0.5, (lowY + highY) * 0.5, (lowZ + highZ) * 0.5}, {1, 0, 0}, Cross(up, {1, 0, 0}), up},
-			{(frontX - backX) * 0.5, thick * 0.5, std::hypot(highY - lowY, highZ - lowZ) * 0.5}, s, s == Surface::Glass};
+			{(frontX - backX) * 0.5, thick * 0.5, Exact::Hypot(highY - lowY, highZ - lowZ) * 0.5}, s, s == Surface::Glass};
 	}
 	/** An upright sheet from one corner to the other, seen from above. */
 	static VehicleBox Between(double fromX, double fromY, double toX, double toY, double lowZ, double highZ, Surface s, double thick = 1.0)
 	{
 		const Vec3 along = Normalized({toX - fromX, toY - fromY, 0});
 		return {{{(fromX + toX) * 0.5, (fromY + toY) * 0.5, (lowZ + highZ) * 0.5}, along, Cross({0, 0, 1}, along), {0, 0, 1}},
-			{std::hypot(toX - fromX, toY - fromY) * 0.5, thick * 0.5, (highZ - lowZ) * 0.5}, s, s == Surface::Glass};
+			{Exact::Hypot(toX - fromX, toY - fromY) * 0.5, thick * 0.5, (highZ - lowZ) * 0.5}, s, s == Surface::Glass};
 	}
 	/** A slab that came to lie on something: the middle of its underside, its size and its turns about x, then y, then z in degrees. */
 	static VehicleBox Leaning(const Vec3& at, const Vec3& size, const Vec3& turns, Surface s = Surface::Concrete)
 	{
-		const Vec3 c{std::cos(turns.x * DegToRad), std::cos(turns.y * DegToRad), std::cos(turns.z * DegToRad)};
-		const Vec3 n{std::sin(turns.x * DegToRad), std::sin(turns.y * DegToRad), std::sin(turns.z * DegToRad)};
+		const Vec3 c{Exact::Cos(turns.x * DegToRad), Exact::Cos(turns.y * DegToRad), Exact::Cos(turns.z * DegToRad)};
+		const Vec3 n{Exact::Sin(turns.x * DegToRad), Exact::Sin(turns.y * DegToRad), Exact::Sin(turns.z * DegToRad)};
 		const Vec3 up{c.z * n.y * c.x + n.z * n.x, n.z * n.y * c.x - c.z * n.x, c.y * c.x};
 		return {{at + up * (size.z * 0.5), {c.z * c.y, n.z * c.y, -n.y}, {c.z * n.y * n.x - n.z * c.x, n.z * n.y * n.x + c.z * c.x, c.y * n.x}, up}, size * 0.5, s};
 	}
@@ -368,8 +368,8 @@ inline Frame Within(const Frame& f, const Frame& p)
 inline Frame OpenDoor(const VehicleSpec& v)
 {
 	Frame door;
-	door.X = {std::cos(v.Opens), std::sin(v.Opens), 0};
-	door.Y = {-std::sin(v.Opens), std::cos(v.Opens), 0};
+	door.X = {Exact::Cos(v.Opens), Exact::Sin(v.Opens), 0};
+	door.Y = {-Exact::Sin(v.Opens), Exact::Cos(v.Opens), 0};
 	door.Origin = v.Hinge - door.X * v.Hinge.x - door.Y * v.Hinge.y;
 	return door;
 }
