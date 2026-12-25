@@ -1,0 +1,2677 @@
+[
+ {
+  "id": "Street/Barrel",
+  "kind": "static_mesh",
+  "title": "Orange traffic barrel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/Barrel/Barrel.glb",
+    "sha256": "63ff6d2131caf162d2ca3ebb62252ea6f78d26584ac47e831eee184d677eae95",
+    "bytes": 55580
+   }
+  ],
+  "main": "Street/Barrel/Barrel.glb",
+  "materials": {
+   "Black": {
+    "tint": [
+     0.011,
+     0.011,
+     0.0116
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Orange": {
+    "tint": [
+     0.7605,
+     0.0931,
+     0.0103
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1388,
+  "box_cm": [
+   [
+    -37.0,
+    -37.0,
+    0.0
+   ],
+   [
+    37.0,
+    37.0,
+    103.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -24,
+     -24,
+     0
+    ],
+    [
+     24,
+     24,
+     97
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/BarrierJersey",
+  "kind": "static_mesh",
+  "title": "Concrete road barrier",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_004 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BarrierJersey/BarrierJersey.glb",
+    "sha256": "acc27ad472436a449fb73893153f92a6bbe8ae485b4ec229c5c5a4ee957d6f71",
+    "bytes": 23956
+   },
+   {
+    "path": "Surfaces/concrete_wall_004/concrete_wall_004_arm_2k.jpg",
+    "sha256": "4e6c5b8e7420543309203881aa7361fe9ede93483887e7a30978279644ffb6ec",
+    "bytes": 3639198,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_004/concrete_wall_004_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_004/concrete_wall_004_diff_2k.jpg",
+    "sha256": "f0d2060e3ef503a6458ed94c92d059d794be38b56b3a3965e113922a5947ee39",
+    "bytes": 2014170,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_004/concrete_wall_004_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_004/concrete_wall_004_nor_gl_2k.jpg",
+    "sha256": "c8df927b4923dabd7ea243f0bd497713ceefd43b8820ee0c2da05b8951e4ca80",
+    "bytes": 4317287,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_004/concrete_wall_004_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BarrierJersey/BarrierJersey.glb",
+  "materials": {
+   "Concrete": {
+    "color": "Surfaces/concrete_wall_004/concrete_wall_004_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_004/concrete_wall_004_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_004/concrete_wall_004_arm_2k.jpg",
+    "tint": [
+     1.12,
+     1.17,
+     1.42
+    ]
+   },
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 444,
+  "box_cm": [
+   [
+    -158.8,
+    -30.5,
+    0.0
+   ],
+   [
+    158.8,
+    30.5,
+    81.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -150,
+     -30,
+     0
+    ],
+    [
+     150,
+     30,
+     10
+    ]
+   ],
+   [
+    [
+     -150,
+     -20,
+     10
+    ],
+    [
+     150,
+     20,
+     33
+    ]
+   ],
+   [
+    [
+     -150,
+     -10,
+     33
+    ],
+    [
+     150,
+     10,
+     81
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/BarrierPolice",
+  "kind": "static_mesh",
+  "title": "Police barrier of wood",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BarrierPolice/BarrierPolice.glb",
+    "sha256": "9d7e70d380f8b625d20deb1cbd6eb82922a549d283b33e036f0931716538bb8d",
+    "bytes": 123328
+   }
+  ],
+  "main": "Street/BarrierPolice/BarrierPolice.glb",
+  "materials": {
+   "Blue": {
+    "tint": [
+     0.0137,
+     0.0782,
+     0.3231
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2764,
+  "box_cm": [
+   [
+    -122.0,
+    -30.7,
+    2.6
+   ],
+   [
+    122.0,
+    30.7,
+    104.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -122,
+     -3,
+     82
+    ],
+    [
+     122,
+     3,
+     104
+    ]
+   ],
+   [
+    [
+     -93,
+     -26,
+     0
+    ],
+    [
+     -83,
+     26,
+     60
+    ]
+   ],
+   [
+    [
+     83,
+     -26,
+     0
+    ],
+    [
+     93,
+     26,
+     60
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/BarrierSteel",
+  "kind": "static_mesh",
+  "title": "Steel crowd barrier",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BarrierSteel/BarrierSteel.glb",
+    "sha256": "d330c43dd84b4ba292cc5ac44606704f32f45bdb1370f75522afe8578e0aefb8",
+    "bytes": 59828
+   }
+  ],
+  "main": "Street/BarrierSteel/BarrierSteel.glb",
+  "materials": {
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1352,
+  "box_cm": [
+   [
+    -122.7,
+    -30.0,
+    0.0
+   ],
+   [
+    120.8,
+    30.0,
+    109.8
+   ]
+  ],
+  "solid": true,
+  "stuff": [
+   "Fabric"
+  ],
+  "boxes": [
+   [
+    [
+     -116,
+     -3,
+     0
+    ],
+    [
+     116,
+     3,
+     60
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/BusShelter",
+  "kind": "static_mesh",
+  "title": "Bus shelter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BusShelter/BusShelter.glb",
+    "sha256": "b9b237bb03269c918219cfef26a3da3224b3cf53d00d8e1feaa073d52a04ed67",
+    "bytes": 203756
+   },
+   {
+    "path": "Street/SitePictures/Poster_color.jpg",
+    "sha256": "1b2f3f788f404e88f900ab1397cd1426e18a6f3e281b2729e156eb7487fc690e",
+    "bytes": 95642
+   }
+  ],
+  "main": "Street/BusShelter/BusShelter.glb",
+  "parts": {
+   "Windows": "Windows",
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "Glass": {
+    "tint": [
+     0.3916,
+     0.5029,
+     0.4793
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     0.9823,
+     0.9216,
+     0.7913
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0,
+    "glow": [
+     5.0,
+     4.7,
+     4.0
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Poster": {
+    "color": "Street/SitePictures/Poster_color.jpg",
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "tint": [
+     0.42,
+     0.42,
+     0.45
+    ]
+   },
+   "Screen": {
+    "color": "Street/SitePictures/Poster_color.jpg",
+    "glow": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "roughness": 0.25,
+    "metallic": 0.0
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   },
+   "Wood": {
+    "tint": [
+     0.1946,
+     0.1022,
+     0.0452
+    ],
+    "roughness": 0.65,
+    "metallic": 0.0
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4644,
+  "box_cm": [
+   [
+    -155.0,
+    -5.0,
+    0.0
+   ],
+   [
+    155.0,
+    125.2,
+    242.0
+   ]
+  ],
+  "solid": true,
+  "stuff": [
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Wood",
+   "Steel",
+   "Steel",
+   "Glass",
+   "Light",
+   "Light"
+  ],
+  "lens": [
+   -60,
+   60,
+   130
+  ],
+  "boxes": [
+   [
+    [
+     -155,
+     -5,
+     232
+    ],
+    [
+     155,
+     125,
+     242
+    ]
+   ],
+   [
+    [
+     -150,
+     -2,
+     0
+    ],
+    [
+     -144,
+     4,
+     232
+    ]
+   ],
+   [
+    [
+     -3,
+     -2,
+     0
+    ],
+    [
+     3,
+     4,
+     232
+    ]
+   ],
+   [
+    [
+     144,
+     -2,
+     0
+    ],
+    [
+     150,
+     4,
+     232
+    ]
+   ],
+   [
+    [
+     -147,
+     -1,
+     26
+    ],
+    [
+     147,
+     3,
+     31
+    ]
+   ],
+   [
+    [
+     -147,
+     -1,
+     206
+    ],
+    [
+     147,
+     3,
+     211
+    ]
+   ],
+   [
+    [
+     -154,
+     4,
+     20
+    ],
+    [
+     -140,
+     118,
+     34
+    ]
+   ],
+   [
+    [
+     -154,
+     4,
+     206
+    ],
+    [
+     -140,
+     118,
+     220
+    ]
+   ],
+   [
+    [
+     -154,
+     110,
+     0
+    ],
+    [
+     -140,
+     118,
+     232
+    ]
+   ],
+   [
+    [
+     -154,
+     4,
+     20
+    ],
+    [
+     -140,
+     12,
+     220
+    ]
+   ],
+   [
+    [
+     -90,
+     14,
+     42
+    ],
+    [
+     125,
+     48,
+     47
+    ]
+   ],
+   [
+    [
+     -70,
+     20,
+     0
+    ],
+    [
+     -65,
+     42,
+     42
+    ]
+   ],
+   [
+    [
+     100,
+     20,
+     0
+    ],
+    [
+     105,
+     42,
+     42
+    ]
+   ],
+   [
+    [
+     -144,
+     0,
+     31
+    ],
+    [
+     147,
+     2,
+     206
+    ]
+   ],
+   [
+    [
+     -149,
+     12,
+     34
+    ],
+    [
+     -145,
+     110,
+     206
+    ]
+   ],
+   [
+    [
+     -60,
+     48,
+     226
+    ],
+    [
+     60,
+     76,
+     231
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/BusShelterBroken",
+  "kind": "static_mesh",
+  "title": "Bus shelter, broken",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BusShelterBroken/BusShelterBroken.glb",
+    "sha256": "990a06031b2a1cb89ddae026ff9999c8cb636b9500e344cccd6f58af51a6ad01",
+    "bytes": 217524
+   },
+   {
+    "path": "Street/SitePictures/Poster_color.jpg",
+    "sha256": "1b2f3f788f404e88f900ab1397cd1426e18a6f3e281b2729e156eb7487fc690e",
+    "bytes": 95642
+   }
+  ],
+  "main": "Street/BusShelterBroken/BusShelterBroken.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "Glass": {
+    "tint": [
+     0.3916,
+     0.5029,
+     0.4793
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Poster": {
+    "color": "Street/SitePictures/Poster_color.jpg",
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "tint": [
+     0.42,
+     0.42,
+     0.45
+    ]
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   },
+   "Wood": {
+    "tint": [
+     0.1946,
+     0.1022,
+     0.0452
+    ],
+    "roughness": 0.65,
+    "metallic": 0.0
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4896,
+  "box_cm": [
+   [
+    -155.0,
+    -49.6,
+    0.0
+   ],
+   [
+    155.0,
+    125.2,
+    242.0
+   ]
+  ],
+  "solid": true,
+  "lit": false,
+  "stuff": [
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Wood",
+   "Steel",
+   "Steel",
+   "White"
+  ],
+  "boxes": [
+   [
+    [
+     -155,
+     -5,
+     232
+    ],
+    [
+     155,
+     125,
+     242
+    ]
+   ],
+   [
+    [
+     -150,
+     -2,
+     0
+    ],
+    [
+     -144,
+     4,
+     232
+    ]
+   ],
+   [
+    [
+     -3,
+     -2,
+     0
+    ],
+    [
+     3,
+     4,
+     232
+    ]
+   ],
+   [
+    [
+     144,
+     -2,
+     0
+    ],
+    [
+     150,
+     4,
+     232
+    ]
+   ],
+   [
+    [
+     -147,
+     -1,
+     26
+    ],
+    [
+     147,
+     3,
+     31
+    ]
+   ],
+   [
+    [
+     -147,
+     -1,
+     206
+    ],
+    [
+     147,
+     3,
+     211
+    ]
+   ],
+   [
+    [
+     -154,
+     4,
+     20
+    ],
+    [
+     -140,
+     118,
+     34
+    ]
+   ],
+   [
+    [
+     -154,
+     4,
+     206
+    ],
+    [
+     -140,
+     118,
+     220
+    ]
+   ],
+   [
+    [
+     -154,
+     110,
+     0
+    ],
+    [
+     -140,
+     118,
+     232
+    ]
+   ],
+   [
+    [
+     -154,
+     4,
+     20
+    ],
+    [
+     -140,
+     12,
+     220
+    ]
+   ],
+   [
+    [
+     -90,
+     14,
+     42
+    ],
+    [
+     125,
+     48,
+     47
+    ]
+   ],
+   [
+    [
+     -70,
+     20,
+     0
+    ],
+    [
+     -65,
+     42,
+     42
+    ]
+   ],
+   [
+    [
+     100,
+     20,
+     0
+    ],
+    [
+     105,
+     42,
+     42
+    ]
+   ],
+   [
+    [
+     -149,
+     12,
+     34
+    ],
+    [
+     -145,
+     110,
+     206
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/Cone",
+  "kind": "static_mesh",
+  "title": "Traffic cone",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/Cone/Cone.glb",
+    "sha256": "ee509baaead2049c1db219d6920a67390b4ef0d65e7a5b8c5db181f6838dc7bd",
+    "bytes": 17564
+   }
+  ],
+  "main": "Street/Cone/Cone.glb",
+  "materials": {
+   "Black": {
+    "tint": [
+     0.011,
+     0.011,
+     0.0116
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Orange": {
+    "tint": [
+     0.7605,
+     0.0931,
+     0.0103
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 404,
+  "box_cm": [
+   [
+    -18.5,
+    -18.5,
+    0.0
+   ],
+   [
+    18.5,
+    18.5,
+    71.4
+   ]
+  ],
+  "solid": false
+ },
+ {
+  "id": "Street/FenceChain",
+  "kind": "static_mesh",
+  "title": "Chain link fence of a building site",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_004 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FenceChain/FenceChain.glb",
+    "sha256": "c5d6ad761b875c7c8e194ac2a51a878686c3f15b5b8441fe289b08ad909fe3aa",
+    "bytes": 48940
+   },
+   {
+    "path": "Street/SitePictures/Chain_color.jpg",
+    "sha256": "04c75d2548ff0be8f194571d2c8c4cb7ab920d6db7d81d14fb74cfd6f457bad9",
+    "bytes": 4723
+   },
+   {
+    "path": "Street/SitePictures/Chain_mask.jpg",
+    "sha256": "ae47f104e521490e9f9b895f009746d5839a130801fa36c8f03959317a088324",
+    "bytes": 60968
+   },
+   {
+    "path": "Surfaces/concrete_wall_004/concrete_wall_004_arm_2k.jpg",
+    "sha256": "4e6c5b8e7420543309203881aa7361fe9ede93483887e7a30978279644ffb6ec",
+    "bytes": 3639198,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_004/concrete_wall_004_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_004/concrete_wall_004_diff_2k.jpg",
+    "sha256": "f0d2060e3ef503a6458ed94c92d059d794be38b56b3a3965e113922a5947ee39",
+    "bytes": 2014170,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_004/concrete_wall_004_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_004/concrete_wall_004_nor_gl_2k.jpg",
+    "sha256": "c8df927b4923dabd7ea243f0bd497713ceefd43b8820ee0c2da05b8951e4ca80",
+    "bytes": 4317287,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_004/concrete_wall_004_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FenceChain/FenceChain.glb",
+  "materials": {
+   "Chain": {
+    "color": "Street/SitePictures/Chain_color.jpg",
+    "mask": "Street/SitePictures/Chain_mask.jpg",
+    "roughness": 0.4,
+    "metallic": 0.9
+   },
+   "Concrete": {
+    "color": "Surfaces/concrete_wall_004/concrete_wall_004_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_004/concrete_wall_004_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_004/concrete_wall_004_arm_2k.jpg",
+    "tint": [
+     1.12,
+     1.17,
+     1.42
+    ]
+   },
+   "Sheet": {
+    "tint": [
+     0.0123,
+     0.0742,
+     0.0395
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1522,
+  "box_cm": [
+   [
+    -160.0,
+    -34.0,
+    0.0
+   ],
+   [
+    160.0,
+    34.0,
+    201.6
+   ]
+  ],
+  "solid": true,
+  "stuff": [
+   "Concrete",
+   "Concrete",
+   "Fabric",
+   "Fabric"
+  ],
+  "boxes": [
+   [
+    [
+     -160,
+     -34,
+     0
+    ],
+    [
+     -136,
+     34,
+     14
+    ]
+   ],
+   [
+    [
+     136,
+     -34,
+     0
+    ],
+    [
+     160,
+     34,
+     14
+    ]
+   ],
+   [
+    [
+     -150,
+     -3,
+     14
+    ],
+    [
+     0,
+     4,
+     200
+    ]
+   ],
+   [
+    [
+     0,
+     -3,
+     14
+    ],
+    [
+     150,
+     4,
+     60
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/FoodCart",
+  "kind": "static_mesh",
+  "title": "Food cart with an umbrella",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FoodCart/FoodCart.glb",
+    "sha256": "9e5d6a3b8e1b0a0da99843d63f02c957e076fd05e9d8512fbe85820efd1a055c",
+    "bytes": 324080
+   }
+  ],
+  "main": "Street/FoodCart/FoodCart.glb",
+  "materials": {
+   "Black": {
+    "tint": [
+     0.011,
+     0.011,
+     0.0116
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Blue": {
+    "tint": [
+     0.0137,
+     0.0782,
+     0.3231
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "Orange": {
+    "tint": [
+     0.7605,
+     0.0931,
+     0.0103
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "Red": {
+    "tint": [
+     0.4508,
+     0.0194,
+     0.0137
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0
+   },
+   "Steel": {
+    "tint": [
+     0.1529,
+     0.159,
+     0.162
+    ],
+    "roughness": 0.5,
+    "metallic": 0.9
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   },
+   "Yellow": {
+    "tint": [
+     0.807,
+     0.4621,
+     0.013
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7952,
+  "box_cm": [
+   [
+    -152.5,
+    -148.5,
+    0.0
+   ],
+   [
+    119.6,
+    88.5,
+    252.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -97,
+     -48,
+     0
+    ],
+    [
+     97,
+     48,
+     100
+    ]
+   ],
+   [
+    [
+     -36,
+     -32,
+     100
+    ],
+    [
+     -32,
+     -28,
+     250
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ScaffoldBay",
+  "kind": "static_mesh",
+  "title": "Bay of a scaffold with its net",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures weathered_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ScaffoldBay/ScaffoldBay.glb",
+    "sha256": "41a4062d0ab0e998b4df4cf1eb38a2cd66092e52fde92ec32f7dec335b21e4ce",
+    "bytes": 57332
+   },
+   {
+    "path": "Street/SitePictures/Net_color.jpg",
+    "sha256": "f948b66d4e048902c13bf1f7aaa39db1941701778455fa79df231f67d719287e",
+    "bytes": 43634
+   },
+   {
+    "path": "Street/SitePictures/Net_mask.jpg",
+    "sha256": "2fede8af787d49cf2f8ab2fd28417903a532ca7f97c94a01612628b6eb107f8c",
+    "bytes": 73306
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "sha256": "379c785034a890844ac6a88497680a6d8a972d1fe489a8031fab432e007361c4",
+    "bytes": 2296561,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "sha256": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "bytes": 2385451,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "sha256": "d851c42bb0dbcf21012e9ca1ac308b04bc9071a4e87118ccd79eec762fd030dc",
+    "bytes": 3184832,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ScaffoldBay/ScaffoldBay.glb",
+  "materials": {
+   "Net": {
+    "color": "Street/SitePictures/Net_color.jpg",
+    "mask": "Street/SitePictures/Net_mask.jpg",
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Plank": {
+    "color": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "tint": [
+     1.05,
+     0.95,
+     0.82
+    ]
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1976,
+  "box_cm": [
+   [
+    -126.0,
+    -57.0,
+    0.0
+   ],
+   [
+    126.0,
+    75.1,
+    200.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -120,
+     -58,
+     0
+    ],
+    [
+     120,
+     60,
+     5
+    ]
+   ],
+   [
+    [
+     -120,
+     54,
+     5
+    ],
+    [
+     120,
+     60,
+     108
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ScaffoldBayTorn",
+  "kind": "static_mesh",
+  "title": "Bay of a scaffold, torn",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures weathered_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ScaffoldBayTorn/ScaffoldBayTorn.glb",
+    "sha256": "98c3a558608113540ee7b46e3ee2018f75f67c600d49575ae0295134a00abba7",
+    "bytes": 42760
+   },
+   {
+    "path": "Street/SitePictures/Net_color.jpg",
+    "sha256": "f948b66d4e048902c13bf1f7aaa39db1941701778455fa79df231f67d719287e",
+    "bytes": 43634
+   },
+   {
+    "path": "Street/SitePictures/Net_mask.jpg",
+    "sha256": "2fede8af787d49cf2f8ab2fd28417903a532ca7f97c94a01612628b6eb107f8c",
+    "bytes": 73306
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "sha256": "379c785034a890844ac6a88497680a6d8a972d1fe489a8031fab432e007361c4",
+    "bytes": 2296561,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "sha256": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "bytes": 2385451,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "sha256": "d851c42bb0dbcf21012e9ca1ac308b04bc9071a4e87118ccd79eec762fd030dc",
+    "bytes": 3184832,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ScaffoldBayTorn/ScaffoldBayTorn.glb",
+  "materials": {
+   "Net": {
+    "color": "Street/SitePictures/Net_color.jpg",
+    "mask": "Street/SitePictures/Net_mask.jpg",
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Plank": {
+    "color": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "tint": [
+     1.05,
+     0.95,
+     0.82
+    ]
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1274,
+  "box_cm": [
+   [
+    -126.0,
+    -57.0,
+    0.0
+   ],
+   [
+    185.1,
+    94.1,
+    200.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -120,
+     -58,
+     0
+    ],
+    [
+     120,
+     14,
+     5
+    ]
+   ],
+   [
+    [
+     -120,
+     54,
+     5
+    ],
+    [
+     120,
+     60,
+     108
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ScaffoldFrame",
+  "kind": "static_mesh",
+  "title": "Frame of a scaffold",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/ScaffoldFrame/ScaffoldFrame.glb",
+    "sha256": "db75d118de4ebe998c9f066e1e2f910b8a13ac42d33e56fda18d381bb69284bd",
+    "bytes": 41840
+   }
+  ],
+  "main": "Street/ScaffoldFrame/ScaffoldFrame.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1116,
+  "box_cm": [
+   [
+    -3.2,
+    -63.2,
+    0.0
+   ],
+   [
+    3.2,
+    63.2,
+    209.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -3,
+     -62,
+     0
+    ],
+    [
+     3,
+     -32,
+     200
+    ]
+   ],
+   [
+    [
+     -3,
+     32,
+     0
+    ],
+    [
+     3,
+     62,
+     200
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ShedBay",
+  "kind": "static_mesh",
+  "title": "Bay of a sidewalk shed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures plywood, weathered_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ShedBay/ShedBay.glb",
+    "sha256": "32b1f177d8600aaf7d06c0a83827efa2e97a94dc9e5bb9defac936148bd9a7a5",
+    "bytes": 61828
+   },
+   {
+    "path": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "sha256": "d3f2901628fd8532ad9580b87ed5218072826786ecc118610f79c0e1a42341da",
+    "bytes": 4039721,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "sha256": "050a15a796413b91c9cd5ca026dd3c4df83746bb1103ae14ae91503577dead8c",
+    "bytes": 4009658,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "sha256": "2391dbe49aaecd6584d12731d4470bf91ba33b5c7f05c78ec5900fcae28f0310",
+    "bytes": 2836023,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "sha256": "379c785034a890844ac6a88497680a6d8a972d1fe489a8031fab432e007361c4",
+    "bytes": 2296561,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "sha256": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "bytes": 2385451,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "sha256": "d851c42bb0dbcf21012e9ca1ac308b04bc9071a4e87118ccd79eec762fd030dc",
+    "bytes": 3184832,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ShedBay/ShedBay.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Beam": {
+    "tint": [
+     0.1022,
+     0.0284,
+     0.016
+    ],
+    "roughness": 0.75,
+    "metallic": 0.25
+   },
+   "Green": {
+    "color": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "normal": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "orm": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "tint": [
+     0.09,
+     0.33,
+     0.25
+    ],
+    "roughness": 0.9
+   },
+   "Lamp": {
+    "tint": [
+     0.9823,
+     0.9216,
+     0.7913
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0,
+    "glow": [
+     5.0,
+     4.7,
+     4.0
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Plank": {
+    "color": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "tint": [
+     1.05,
+     0.95,
+     0.82
+    ]
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1292,
+  "box_cm": [
+   [
+    -120.0,
+    -131.0,
+    249.5
+   ],
+   [
+    120.0,
+    126.9,
+    374.0
+   ]
+  ],
+  "solid": true,
+  "lens": [
+   0,
+   0,
+   248.0
+  ],
+  "boxes": [
+   [
+    [
+     -120,
+     -131,
+     262
+    ],
+    [
+     120,
+     127,
+     284
+    ]
+   ],
+   [
+    [
+     -120,
+     121,
+     262
+    ],
+    [
+     120,
+     127,
+     374
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ShedBayBills",
+  "kind": "static_mesh",
+  "title": "Bay of a sidewalk shed, stencilled",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures plywood, weathered_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ShedBayBills/ShedBayBills.glb",
+    "sha256": "932ec48343e8397b72a78facdf14b732d2edec61d0ce9358b2ceb02f612ea09c",
+    "bytes": 158080
+   },
+   {
+    "path": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "sha256": "d3f2901628fd8532ad9580b87ed5218072826786ecc118610f79c0e1a42341da",
+    "bytes": 4039721,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "sha256": "050a15a796413b91c9cd5ca026dd3c4df83746bb1103ae14ae91503577dead8c",
+    "bytes": 4009658,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "sha256": "2391dbe49aaecd6584d12731d4470bf91ba33b5c7f05c78ec5900fcae28f0310",
+    "bytes": 2836023,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "sha256": "379c785034a890844ac6a88497680a6d8a972d1fe489a8031fab432e007361c4",
+    "bytes": 2296561,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "sha256": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "bytes": 2385451,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "sha256": "d851c42bb0dbcf21012e9ca1ac308b04bc9071a4e87118ccd79eec762fd030dc",
+    "bytes": 3184832,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ShedBayBills/ShedBayBills.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Beam": {
+    "tint": [
+     0.1022,
+     0.0284,
+     0.016
+    ],
+    "roughness": 0.75,
+    "metallic": 0.25
+   },
+   "Green": {
+    "color": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "normal": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "orm": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "tint": [
+     0.09,
+     0.33,
+     0.25
+    ],
+    "roughness": 0.9
+   },
+   "Lamp": {
+    "tint": [
+     0.9823,
+     0.9216,
+     0.7913
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0,
+    "glow": [
+     5.0,
+     4.7,
+     4.0
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Plank": {
+    "color": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "tint": [
+     1.05,
+     0.95,
+     0.82
+    ]
+   },
+   "White": {
+    "tint": [
+     0.7913,
+     0.7913,
+     0.7454
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3600,
+  "box_cm": [
+   [
+    -120.0,
+    -131.0,
+    249.5
+   ],
+   [
+    120.0,
+    127.0,
+    374.0
+   ]
+  ],
+  "solid": true,
+  "lens": [
+   0,
+   0,
+   248.0
+  ],
+  "boxes": [
+   [
+    [
+     -120,
+     -131,
+     262
+    ],
+    [
+     120,
+     127,
+     284
+    ]
+   ],
+   [
+    [
+     -120,
+     121,
+     262
+    ],
+    [
+     120,
+     127,
+     374
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ShedBrace",
+  "kind": "static_mesh",
+  "title": "Braces of a sidewalk shed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/ShedBrace/ShedBrace.glb",
+    "sha256": "b57a08403b556a411f4383421acb2b13a24d39b22a26e5fdfb516c7c7d3904a1",
+    "bytes": 18120
+   }
+  ],
+  "main": "Street/ShedBrace/ShedBrace.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "Steel": {
+    "tint": [
+     0.1529,
+     0.159,
+     0.162
+    ],
+    "roughness": 0.5,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 404,
+  "box_cm": [
+   [
+    -121.6,
+    -0.0,
+    28.4
+   ],
+   [
+    121.6,
+    11.1,
+    233.6
+   ]
+  ],
+  "solid": true,
+  "stuff": [
+   "Fabric"
+  ],
+  "boxes": [
+   [
+    [
+     -120,
+     3,
+     0
+    ],
+    [
+     120,
+     11,
+     60
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ShedEnd",
+  "kind": "static_mesh",
+  "title": "End of a sidewalk shed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures plywood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ShedEnd/ShedEnd.glb",
+    "sha256": "0d3631b76a0d07dde95cd3c8e2576c6aaacdb2d7cad750aad437cf3423136293",
+    "bytes": 15616
+   },
+   {
+    "path": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "sha256": "d3f2901628fd8532ad9580b87ed5218072826786ecc118610f79c0e1a42341da",
+    "bytes": 4039721,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "sha256": "050a15a796413b91c9cd5ca026dd3c4df83746bb1103ae14ae91503577dead8c",
+    "bytes": 4009658,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "sha256": "2391dbe49aaecd6584d12731d4470bf91ba33b5c7f05c78ec5900fcae28f0310",
+    "bytes": 2836023,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ShedEnd/ShedEnd.glb",
+  "materials": {
+   "Green": {
+    "color": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "normal": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "orm": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "tint": [
+     0.09,
+     0.33,
+     0.25
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 352,
+  "box_cm": [
+   [
+    -9.2,
+    -131.0,
+    258.0
+   ],
+   [
+    1.9,
+    126.7,
+    374.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -5,
+     -131,
+     262
+    ],
+    [
+     2,
+     127,
+     374
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ShedFallen",
+  "kind": "static_mesh",
+  "title": "Bay of a sidewalk shed, collapsed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures plywood, weathered_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ShedFallen/ShedFallen.glb",
+    "sha256": "93aad26238b67398f354003bb774fc8fc5b0b8fdbb1f8ea3cae1e8813648a969",
+    "bytes": 87212
+   },
+   {
+    "path": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "sha256": "d3f2901628fd8532ad9580b87ed5218072826786ecc118610f79c0e1a42341da",
+    "bytes": 4039721,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "sha256": "050a15a796413b91c9cd5ca026dd3c4df83746bb1103ae14ae91503577dead8c",
+    "bytes": 4009658,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "sha256": "2391dbe49aaecd6584d12731d4470bf91ba33b5c7f05c78ec5900fcae28f0310",
+    "bytes": 2836023,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plywood/plywood_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "sha256": "379c785034a890844ac6a88497680a6d8a972d1fe489a8031fab432e007361c4",
+    "bytes": 2296561,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "sha256": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "bytes": 2385451,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "sha256": "d851c42bb0dbcf21012e9ca1ac308b04bc9071a4e87118ccd79eec762fd030dc",
+    "bytes": 3184832,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ShedFallen/ShedFallen.glb",
+  "materials": {
+   "Beam": {
+    "tint": [
+     0.1022,
+     0.0284,
+     0.016
+    ],
+    "roughness": 0.75,
+    "metallic": 0.25
+   },
+   "Green": {
+    "color": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "normal": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "orm": "Surfaces/plywood/plywood_arm_2k.jpg",
+    "tint": [
+     0.09,
+     0.33,
+     0.25
+    ],
+    "roughness": 0.9
+   },
+   "Plank": {
+    "color": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "tint": [
+     1.05,
+     0.95,
+     0.82
+    ]
+   },
+   "Ply": {
+    "color": "Surfaces/plywood/plywood_diff_2k.jpg",
+    "normal": "Surfaces/plywood/plywood_nor_gl_2k.jpg",
+    "orm": "Surfaces/plywood/plywood_arm_2k.jpg"
+   },
+   "Steel": {
+    "tint": [
+     0.1529,
+     0.159,
+     0.162
+    ],
+    "roughness": 0.5,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1984,
+  "box_cm": [
+   [
+    -138.0,
+    -125.0,
+    0.0
+   ],
+   [
+    163.6,
+    242.3,
+    211.0
+   ]
+  ],
+  "solid": true,
+  "lit": false,
+  "stuff": [
+   "Wood",
+   "Wood",
+   "Steel",
+   "Steel",
+   "Wood"
+  ],
+  "boxes": [
+   [
+    [
+     -120,
+     40,
+     0
+    ],
+    [
+     120,
+     130,
+     80
+    ]
+   ],
+   [
+    [
+     -120,
+     -30,
+     0
+    ],
+    [
+     120,
+     40,
+     140
+    ]
+   ],
+   [
+    [
+     -124,
+     -120,
+     0
+    ],
+    [
+     -108,
+     -96,
+     200
+    ]
+   ],
+   [
+    [
+     108,
+     -120,
+     0
+    ],
+    [
+     124,
+     -96,
+     200
+    ]
+   ],
+   [
+    [
+     -120,
+     -120,
+     150
+    ],
+    [
+     120,
+     -30,
+     225
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/ShedPosts",
+  "kind": "static_mesh",
+  "title": "Posts of a sidewalk shed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_site.py",
+  "changes": "Made by us, with the CC0 textures weathered_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/ShedPosts/ShedPosts.glb",
+    "sha256": "4b0561c5a38fb71fe5174787d03ec1e2f6553e1e0984cbd4f3a33aacafe21680",
+    "bytes": 40036
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "sha256": "379c785034a890844ac6a88497680a6d8a972d1fe489a8031fab432e007361c4",
+    "bytes": 2296561,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "sha256": "e763f1257acdfdbb31764c9ec9d480fd4efa5cc008f8b63d73a916d53d938942",
+    "bytes": 2385451,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "sha256": "d851c42bb0dbcf21012e9ca1ac308b04bc9071a4e87118ccd79eec762fd030dc",
+    "bytes": 3184832,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/ShedPosts/ShedPosts.glb",
+  "materials": {
+   "Beam": {
+    "tint": [
+     0.1022,
+     0.0284,
+     0.016
+    ],
+    "roughness": 0.75,
+    "metallic": 0.25
+   },
+   "Dark": {
+    "tint": [
+     0.0194,
+     0.0212,
+     0.0232
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+   },
+   "Plank": {
+    "color": "Surfaces/weathered_planks/weathered_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_planks/weathered_planks_arm_2k.jpg",
+    "tint": [
+     1.05,
+     0.95,
+     0.82
+    ]
+   },
+   "Steel": {
+    "tint": [
+     0.1529,
+     0.159,
+     0.162
+    ],
+    "roughness": 0.5,
+    "metallic": 0.9
+   },
+   "Zinc": {
+    "tint": [
+     0.3231,
+     0.3372,
+     0.3419
+    ],
+    "roughness": 0.42,
+    "metallic": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 924,
+  "box_cm": [
+   [
+    -22.0,
+    -125.0,
+    0.0
+   ],
+   [
+    22.0,
+    125.0,
+    262.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -6,
+     -118,
+     0
+    ],
+    [
+     6,
+     -106,
+     262
+    ]
+   ],
+   [
+    [
+     -6,
+     106,
+     0
+    ],
+    [
+     6,
+     118,
+     262
+    ]
+   ]
+  ]
+ }
+]
