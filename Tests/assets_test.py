@@ -239,12 +239,12 @@ class Importer(unittest.TestCase):
         self.assertEqual([a == b for a, b in zip(*signatures)], [False, True, True])
 
     def test_what_shines_is_given_all_it_uses(self):
-        shine = importlib.import_module("peak_shine")
+        shine, stuff = importlib.import_module("peak_shine"), importlib.import_module("peak_stuff")
         shine.picture = lambda name: name
         for waiting in (False, True):  # before the pictures are imported the materials are built without them
-            shine.missing = lambda waiting=waiting: waiting
+            shine.missing = lambda material, waiting=waiting: waiting
             shine.tried.clear()
-            for name, _, build in shine.materials():
+            for name, _, build in shine.materials() + tuple((name, 1, lambda material, name=name: shine.shader(material, name)) for name in stuff.SHADERS):
                 _, inputs, outputs = shine.SHADERS[name]
                 for tries in (1, len(outputs)):  # when Unreal refuses one node with many results, there is one for each
                     self.nodes.clear()
@@ -256,6 +256,43 @@ class Importer(unittest.TestCase):
                         self.assertNotRegex(code["code"], r"Texture2DSample" if waiting else r"chance\.none")
                         for word in outputs:
                             self.assertRegex(code["code"], rf"\b{word}\b", name)
+
+    def test_what_is_photographed_stays_plain_on_low(self):
+        shine, stuff = importlib.import_module("peak_shine"), importlib.import_module("peak_stuff")
+        shine.picture = lambda name: name
+        library = self.unreal.MaterialEditingLibrary
+        kept, wired = library.connect_material_property, {}
+        library.connect_material_property = lambda source, output, target: wired.setdefault(str(target.__name__), source) is not None
+        try:
+            for name in stuff.SHADERS:
+                for waiting in (False, True):
+                    shine.missing = lambda material, waiting=waiting: waiting
+                    shine.tried.clear()
+                    wired.clear()
+                    plain = {key: FakeNode() for key in ("Base", "Rough", "Metal", "Bend")}
+                    shine.over(name, lambda material, plain=plain: plain)(FakeNode())
+                    if waiting:
+                        self.assertEqual(set(map(id, wired.values())), set(map(id, plain.values())), name)
+                    else:
+                        self.assertEqual({type(node).__name__ for node in wired.values()}, {"MaterialExpressionQualitySwitch"}, name)
+        finally:
+            library.connect_material_property = kept
+
+    def test_photographs_have_the_mean_colour_that_is_taken_off(self):
+        stuff = importlib.import_module("peak_stuff")
+        try:
+            import numpy
+            from PIL import Image
+        except ImportError:
+            self.skipTest("needs numpy and Pillow")
+        for name, (_, _, mean, rough, _) in stuff.SETS.items():
+            paths = {role: stuff.file_of(name + role)[0] for role in ("Color", "Orm")}
+            if not all(path.is_file() and path.stat().st_size > 1000 for path in paths.values()):
+                continue  # python Tools/assets/fetch.py brings them
+            colour, orm = (numpy.asarray(Image.open(path).convert("RGB").reduce(2), float).reshape(-1, 3) / 255.0 for path in paths.values())
+            colour = numpy.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4).mean(0)
+            for found, wanted in zip((*colour, orm[:, 1].mean()), (*mean, rough)):
+                self.assertAlmostEqual(found, wanted, delta=0.03 * wanted + 0.004, msg=name)
 
     def test_every_kind_runs_through(self):
         """Not what Unreal does with it, only that our side has no slip: names, files, materials, expected assets."""

@@ -1,5 +1,5 @@
 """The materials of the game for Blender: what its own shaders have worked out (pixels.py), the pictures of the real models, and near
-relatives of the plain materials that Content/Python/init_unreal.py draws in shader code."""
+relatives of the few plain materials that Content/Python/init_unreal.py draws in shader code."""
 import ast
 import json
 import math
@@ -7,7 +7,7 @@ import re
 
 import bpy
 
-from pixels import SLOTS, STAGE
+from pixels import SLOTS, STAGE, peak_stuff
 from sheet import Sheet
 
 KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wood", "Rubble", "Light", "Fabric", "White", "WarmLight", "Ember",
@@ -212,18 +212,18 @@ class Shelf:
             return self.skinned(title, self.pixels.shine(name, **given), colour, lacquer=True)[0]
         if name == "M_Shade":
             return self.skinned(title, self.pixels.shine(name, Color=colour), (0.52, 0.46, 0.36), tuple(value * 0.9 for value in colour), lamp)[0]
+        if name in peak_stuff.SHADERS:
+            return self.skinned(title, self.pixels.shine(name, Color=colour, Roughness=roughness, Metallic=metallic, Cube=0.0), colour)[0]
         return self.once(title, lambda s: self.pattern(s, name, colour, roughness, metallic, lamp))
 
     def pattern(self, s, name, colour, roughness, metallic, own_light=False):
         if name == "M_Glow":
             return s.finish(self.seen(s, s.emission(colour), (0.05, 0.05, 0.05), colour, own_light))
         grime = self.grime(s)
-        low, high = {"M_Concrete": ((0.52, 0.49, 0.45), (1.17, 1.16, 1.15)), "M_Break": ((0.72, 0.69, 0.65), (1.16, 1.15, 1.13)),
-                     "M_Plaster": ((0.8, 0.77, 0.72), (1.07, 1.06, 1.05)), "M_Wood": ((0.78, 0.76, 0.74), (1.12, 1.1, 1.06)),
-                     "M_Metal": ((0.72, 0.66, 0.6), (1.08, 1.09, 1.1)), "M_Fabric": ((0.88, 0.88, 0.89), (1.06, 1.05, 1.04)),
+        low, high = {"M_Plaster": ((0.8, 0.77, 0.72), (1.07, 1.06, 1.05)), "M_Tiles": ((0.8, 0.78, 0.74), (1.06, 1.05, 1.04)),
                      "M_Body": ((0.86, 0.86, 0.86), (1.14, 1.14, 1.14))}.get(name, ((0.55, 0.51, 0.46), (1.17, 1.16, 1.15)))
         tint = s.lerp(self.solid(s, low), self.solid(s, high), grime)
-        s.finish(self.seen(s, s.principled(tint * colour, roughness, metallic, specular=0.18 if name == "M_Fabric" else 0.5), colour))
+        s.finish(self.seen(s, s.principled(tint * colour, roughness, metallic), colour))
 
     def grime(self, s):
         return s.saturate((s.noise(s.place() * (1.0, 1.0, 0.4), 0.006, 2.0) - 0.5) * 1.6 + 0.5)
@@ -276,7 +276,7 @@ class Shelf:
 
     def own_paint(self):
         """Car paint in the tint of its place, with the numbers of PeakOutdoor.cpp."""
-        given = {"Color": (1.0, 1.0, 1.0), "Roughness": 0.3, "Metallic": 0.0, "Dirt": 0.0, "Ash": 0.0, "Wet": 0.0, "Own": (0.0, 1.0, 0.0)}
+        given = {"Color": (1.0, 1.0, 1.0), "Roughness": 0.3, "Metallic": 0.0, "Dirt": 1.0, "Ash": 1.0, "Wet": 0.5, "Own": (0.0, 1.0, 0.0)}
         return self.skinned("Own paint", self.pixels.shine("M_Paint", **given), self.place_tint, lacquer=True)[0]
 
     def room(self, colour):

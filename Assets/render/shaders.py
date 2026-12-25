@@ -1,6 +1,7 @@
-"""Runs the shader code of Content/Python/peak_shine.py without Unreal: on arrays of numbers through hlsl.h, and, to find
+"""Runs the shader code of Content/Python/peak_shine.py and peak_stuff.py without Unreal: on arrays of numbers through hlsl.h, and, to find
 mistakes, through DXC, the compiler that Unreal uses (python shaders.py path/to/dxc)."""
 import ctypes
+import functools
 import hashlib
 import pathlib
 import re
@@ -15,16 +16,19 @@ HERE = pathlib.Path(__file__).resolve().parent
 TYPES = {1: "float", 2: "float2", 3: "float3", 4: "float4"}
 
 
-def shaders():
-    """The code out of the module that only Unreal can really import."""
+def module():
+    """The module that only Unreal can really import. It knows the shaders of both."""
     sys.modules.setdefault("unreal", types.ModuleType("unreal"))
     folder = str(HERE.parents[1] / "Content" / "Python")
     if folder not in sys.path:
         sys.path.insert(0, folder)
     sys.dont_write_bytecode = True
     import importlib
-    import peak_shine
-    return importlib.reload(peak_shine).SHADERS
+    return importlib.import_module("peak_shine")
+
+
+def shaders():
+    return module().SHADERS
 
 
 def cpp(name):
@@ -56,11 +60,15 @@ class Picture(ctypes.Structure):
     _fields_ = [("data", ctypes.c_void_p), ("wide", ctypes.c_int), ("high", ctypes.c_int), ("levels", ctypes.c_int), ("wrap", ctypes.c_bool)]
 
 
-def picture(path, colour, wrap=False):
+@functools.lru_cache(None)
+def picture(name):
     """A picture with its smaller levels, linear."""
     from PIL import Image
+    path, _, role, _ = module().description(name)
     data = np.asarray(Image.open(path).convert("RGBA"), np.float32) / 255
-    if colour:
+    if role == "normal":  # ours are in the OpenGL form, and Unreal turns them round
+        data[..., 1] = 1.0 - data[..., 1]
+    if role == "color":
         rgb = data[..., :3]
         data = np.concatenate([np.where(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4), data[..., 3:]], -1)
     levels = [data]
@@ -68,7 +76,7 @@ def picture(path, colour, wrap=False):
         d = levels[-1]
         levels.append((d[0::2, 0::2] + d[1::2, 0::2] + d[0::2, 1::2] + d[1::2, 1::2]) / 4)
     store = np.concatenate([level.reshape(-1) for level in levels]).astype(np.float32)
-    result = Picture(store.ctypes.data, data.shape[1], data.shape[0], len(levels), wrap)
+    result = Picture(store.ctypes.data, data.shape[1], data.shape[0], len(levels), name not in ("Rooms", "Screens"))
     result.store = store
     return result
 
@@ -76,7 +84,7 @@ def picture(path, colour, wrap=False):
 class Shader:
     built = {}
 
-    def __init__(self, name, pictures):
+    def __init__(self, name):
         self.name = name
         _, self.inputs, self.outputs = shaders()[name]
         text = cpp(name)
@@ -87,8 +95,8 @@ class Shader:
             source.write_text(text)
             subprocess.run(["g++", "-std=c++20", "-O2", "-fsingle-precision-constant", "-fopenmp", "-shared", "-fPIC", "-w", "-I", str(HERE), str(source), "-o", str(library)], check=True)
         self.call = ctypes.CDLL(str(library)).shade
-        self.pictures = (Picture * 4)(*[pictures[key] for key, n in self.inputs.items() if not n])
-        self.kept = pictures
+        self.kept = [picture(key) for key, n in self.inputs.items() if not n]
+        self.pictures = (Picture * max(len(self.kept), 1))(*self.kept)
 
     def __call__(self, count, **given):
         """Numbers that are the same for all points, or arrays with one row a point."""
@@ -114,7 +122,8 @@ def check(dxc):
     failed = False
     for name, (code, inputs, outputs) in shaders().items():
         first, *others = outputs
-        lines = ["#define Texture2DSampleLevel(T, S, UV, L) T.SampleLevel(S, UV, L)"]
+        lines = ["#define Texture2DSampleLevel(T, S, UV, L) T.SampleLevel(S, UV, L)",
+                 "float4 UnpackNormalMap(float4 t) { float2 n = t.xy * 2.0 - 1.0; return float4(n, sqrt(saturate(1.0 - dot(n, n))), 1.0); }"]
         lines += [f"Texture2D {key}; SamplerState {key}Sampler;" for key, n in inputs.items() if not n]
         lines += ["cbuffer Numbers { " + " ".join(f"{TYPES[n]} in_{key};" for key, n in inputs.items() if n) + " };"]
         lines += [f"{TYPES[outputs[first]]} Custom(" + ", ".join([f"{TYPES[n]} {key}" if n else f"Texture2D {key}, SamplerState {key}Sampler" for key, n in inputs.items()]
@@ -131,7 +140,7 @@ def check(dxc):
         count = re.search(r"; Pipeline|(\d+) instructions", path.with_suffix(".txt").read_text()) if done.returncode == 0 else None
         body = path.with_suffix(".txt").read_text() if done.returncode == 0 else ""
         amount = len(re.findall(r"^\s+(?:%\d+ = |call|store|br|ret)", body, re.M))
-        print(f"{name}: {'compiles, ' + str(amount) + ' instructions of DXIL, ' + str(len(re.findall('sampleLevel', body))) + ' reads of pictures in the code' if done.returncode == 0 else 'FAILS'}")
+        print(f"{name}: {'compiles, ' + str(amount) + ' instructions of DXIL, ' + str(len(re.findall('sampleLevel|sampleGrad', body))) + ' reads of pictures in the code' if done.returncode == 0 else 'FAILS'}")
         warnings = [line for line in done.stderr.splitlines() if "error" in line or "warning" in line]
         print("\n".join(warnings[:12]))
     return failed

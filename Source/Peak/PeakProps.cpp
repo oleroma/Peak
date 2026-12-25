@@ -119,24 +119,19 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 	return Material;
 }
 
-UMaterialInstanceDynamic* APeakProps::PaintOf(int32 Paint, PeakCore::PropKind Kind, UMaterialInterface* Own)
+UMaterialInstanceDynamic* APeakProps::PaintOf(PeakCore::PropPaint Paint, PeakCore::PropKind Kind, UMaterialInterface* Own)
 {
-	using namespace PeakCore;
-	if (!IsVehicle(Kind) || FCStringAnsi::Strcmp(LookOf(static_cast<PropPaint>(Paint)).Material, "M_Paint") != 0)
-	{
-		return PaintMaterials[Paint];
-	}
-	const bool bCar = Kind <= PropKind::CarLights || Kind >= PropKind::SedanDoor;
-	const int32 Lacquer = bCar && Paint == static_cast<int32>(PropPaint::White) ? static_cast<int32>(PropPaint::CarCream) : Paint; // white cars shine, white doors do not
+	const PeakCore::PropLook Look = PeakCore::LookOf(Paint, Kind);
+	const bool bLacquer = PeakCore::IsVehicle(Kind) && FCStringAnsi::Strcmp(Look.Material, "M_Paint") == 0;
 	// A model with dust and wear painted for it alone brings an instance of M_Paint with that picture.
-	const UMaterial* Base = Own ? Own->GetMaterial() : nullptr;
+	const UMaterial* Base = bLacquer && Own ? Own->GetMaterial() : nullptr;
 	UMaterialInterface* Painted = Base && Base->GetName() == TEXT("M_Paint") ? Own : nullptr;
-	TObjectPtr<UMaterialInstanceDynamic>& Material = CarPaints.FindOrAdd(FString::Printf(TEXT("%d %s"), Lacquer, *GetNameSafe(Painted)));
+	const FString Key = FString::Printf(TEXT("%s %.3f %.3f %.3f %.2f %.2f %d %s"), *FString(Look.Material), Look.Red, Look.Green, Look.Blue, Look.Roughness, Look.Metallic, static_cast<int32>(bLacquer), *GetNameSafe(Painted));
+	TObjectPtr<UMaterialInstanceDynamic>& Material = PaintMaterials.FindOrAdd(Key);
 	if (!Material)
 	{
-		const PropLook& Look = LookOf(static_cast<PropPaint>(Lacquer));
 		Material = Painted ? UMaterialInstanceDynamic::Create(Painted, this) : MaterialOf(Look);
-		if (Material)
+		if (Material && bLacquer)
 		{
 			if (Painted)
 			{
@@ -190,10 +185,6 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 	for (int32 Index = 0; Index < static_cast<int32>(PropFinish::Count); ++Index)
 	{
 		FinishMaterials.Add(MaterialOf(LookOf(static_cast<PropFinish>(Index))));
-	}
-	for (int32 Index = 0; Index < static_cast<int32>(PropPaint::Count); ++Index)
-	{
-		PaintMaterials.Add(MaterialOf(LookOf(static_cast<PropPaint>(Index))));
 	}
 
 	// A model that cannot be built would leave a hole where something solid stands. Then all of the city stays boxes.
@@ -284,7 +275,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			const int32 Painted = Mesh->GetStaticMesh()->GetMaterialIndex(PaintSlot), Pane = Mesh->GetStaticMesh()->GetMaterialIndex(GlassSlot);
 			if (Painted != INDEX_NONE)
 			{
-				Mesh->SetMaterial(Painted, PaintOf(Paints[Batch], Kind, Mesh->GetStaticMesh()->GetMaterial(Painted)));
+				Mesh->SetMaterial(Painted, PaintOf(static_cast<PropPaint>(Paints[Batch]), Kind, Mesh->GetStaticMesh()->GetMaterial(Painted)));
 			}
 			if (const int32 Window = Mesh->GetStaticMesh()->GetMaterialIndex(RoomSlot); Window != INDEX_NONE && APeakSkyline::HasMaterial(TEXT("M_Room")))
 			{
@@ -303,7 +294,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		for (int32 Slot = 0; !bReal && Slot < Slots.Num(); ++Slot) // a real model brings its own materials
 		{
 			const PropFinish Finish = static_cast<PropFinish>(Slots[Slot]);
-			Mesh->SetMaterial(Slot, Finish == PropFinish::Paint ? PaintOf(Paints[Batch], Kind) : Finish == PropFinish::Glass ? PaneOf(Kind) : FinishMaterials[Slots[Slot]].Get());
+			Mesh->SetMaterial(Slot, Finish == PropFinish::Paint ? PaintOf(static_cast<PropPaint>(Paints[Batch]), Kind) : Finish == PropFinish::Glass ? PaneOf(Kind) : FinishMaterials[Slots[Slot]].Get());
 		}
 		Mesh->RegisterComponent();
 		Mesh->AddInstances(Places[Batch], false, true, false);

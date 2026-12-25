@@ -175,13 +175,6 @@ double SootAt(const CityLayout& city, const Vec3& place)
 	return std::min(most, 1.0);
 }
 
-/** APeakProps::PaintOf: white cars shine, white doors do not. */
-PropPaint LacquerOf(PropKind kind, PropPaint paint)
-{
-	const bool car = kind <= PropKind::CarLights || kind >= PropKind::SedanDoor;
-	return IsVehicle(kind) && car && paint == PropPaint::White ? PropPaint::CarCream : paint;
-}
-
 bool IsShade(PropKind kind) { return kind == PropKind::TableLamp || kind == PropKind::FloorLamp || kind == PropKind::PendantLamp || kind == PropKind::WallLamp; }
 
 /** The middle of the shade or bulb, which is the part in the colour of the placement. */
@@ -243,6 +236,16 @@ void WriteModel(Writer& w, const ShapeMesh& mesh)
 	for (const ShapeVertex& v : mesh.Vertices)
 	{
 		w.Way(v.Normal);
+	}
+	w.Close(']');
+	w.Key("parts");
+	w.Open('[');
+	for (const ShapeVertex& v : mesh.Vertices)
+	{
+		for (const double beside : PartOf(v))
+		{
+			w.Number(beside);
+		}
 	}
 	w.Close(']');
 	w.Key("sections");
@@ -470,7 +473,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		}
 		w.Open('{');
 		w.KeyNumber("kind", static_cast<double>(place.Kind));
-		w.KeyNumber("paint", static_cast<double>(LacquerOf(place.Kind, place.Paint)));
+		w.Key("paint");
+		WriteLook(w, LookOf(place.Paint, place.Kind));
 		w.KeyNumber("vehicle", IsVehicle(place.Kind));
 		w.Key("frame");
 		w.Open('[');
@@ -507,13 +511,6 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	for (int n = 0; n < static_cast<int>(PropFinish::Count); ++n)
 	{
 		WriteLook(w, LookOf(static_cast<PropFinish>(n)));
-	}
-	w.Close(']');
-	w.Key("paints");
-	w.Open('[');
-	for (int n = 0; n < static_cast<int>(PropPaint::Count); ++n)
-	{
-		WriteLook(w, LookOf(static_cast<PropPaint>(n)));
 	}
 	w.Close(']');
 
