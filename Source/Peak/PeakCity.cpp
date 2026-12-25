@@ -273,7 +273,7 @@ ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 	ULocalLightComponent* Light = nullptr;
 	if (Lamp.Real.Form == LampLight::Shape::Panel)
 	{
-		URectLightComponent* Panel = NewObject<URectLightComponent>(this);
+		URectLightComponent* Panel = NewObject<URectLightComponent>(this, MakeUniqueObjectName(this, URectLightComponent::StaticClass(), TEXT("LampPanel")));
 		Panel->SetSourceWidth(static_cast<float>(Lamp.Real.Width));
 		Panel->SetSourceHeight(static_cast<float>(Lamp.Real.Length));
 		Panel->SetBarnDoorLength(0.0f); // it hangs below its tray, so nothing cuts its light off at the sides
@@ -281,7 +281,7 @@ ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 	}
 	else
 	{
-		UPointLightComponent* Bulb = NewObject<UPointLightComponent>(this);
+		UPointLightComponent* Bulb = NewObject<UPointLightComponent>(this, MakeUniqueObjectName(this, UPointLightComponent::StaticClass(), TEXT("LampBulb")));
 		Bulb->SetSourceRadius(static_cast<float>(Lamp.Real.Radius));
 		Bulb->SetSoftSourceRadius(static_cast<float>(Lamp.Real.Radius));
 		Light = Bulb;
