@@ -1,4 +1,4 @@
-"""Creates the project's materials the first time the editor opens.
+"""Creates the project's materials the first time the editor opens, and the models that need the editor to be built.
 
 Unreal runs this file on startup. Materials are binary assets, so generating them from here keeps the
 repository readable. Each material remembers the version of the recipe it was made from. One of the current
@@ -7,6 +7,7 @@ The game falls back to a plain engine material when they are missing.
 """
 import types
 
+import peak_shine
 import unreal
 
 FOLDER = "/Game/Peak"
@@ -573,37 +574,6 @@ return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1
     LIB.connect_material_property(inputs["Metallic"], "", PROP.MP_METALLIC)
 
 
-def build_paint(material):
-    """Lacquer on cars and buses. One even colour, because stains on it look like marble, and a clear coat that mirrors more
-    from the side. It is only a number less rough there, so it costs no more than the plainest material."""
-    LIB.connect_material_property(colour(material, -500, -200, (0.4, 0.4, 0.4, 1.0)), "", PROP.MP_BASE_COLOR)
-    side = node(material, unreal.MaterialExpressionFresnel, -900, 200, exponent=3.0, base_reflect_fraction=0.0)
-    rough = custom(material, -500, 100, "return max(Roughness * (1.0 - 0.45 * Side), 0.08);", FLOAT1,
-                   Roughness=scalar(material, -900, 60, "Roughness", 0.25), Side=side)
-    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
-    LIB.connect_material_property(scalar(material, -500, 300, "Metallic", 0.0), "", PROP.MP_METALLIC)
-    LIB.connect_material_property(node(material, unreal.MaterialExpressionConstant, -500, 420, r=0.6), "", PROP.MP_SPECULAR)
-
-
-def build_glass(material):
-    """Clear in the middle, dusty in streaks, and more of a mirror from the side."""
-    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
-    material.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
-    position = node(material, unreal.MaterialExpressionWorldPosition, -1500, 200)
-    footprint = times(material, -1300, 420, node(material, unreal.MaterialExpressionPixelDepth, -1500, 420), const_b=0.002)
-    stretch = node(material, unreal.MaterialExpressionConstant3Vector, -1500, 320, constant=unreal.LinearColor(1.0, 1.0, 0.25, 0.0))
-    streaks = noise(material, -1050, 200, times(material, -1250, 200, position, stretch), footprint,
-                    scale=0.02, levels=2, output_min=0.0, output_max=1.0)
-    side = node(material, unreal.MaterialExpressionFresnel, -1050, 500, exponent=4.0, base_reflect_fraction=0.0)
-    cover = custom(material, -700, 200, "return saturate(Opacity * (0.5 + 1.4 * Streaks * Streaks) + 0.35 * Side);", FLOAT1,
-                   Opacity=scalar(material, -1050, 360, "Opacity", 0.2), Streaks=streaks, Side=side)
-    LIB.connect_material_property(colour(material, -400, -100, (0.32, 0.45, 0.47, 1.0)), "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(cover, "", PROP.MP_OPACITY)
-    rough = custom(material, -700, 400, "return Roughness + 0.3 * Streaks * Streaks;", FLOAT1,
-                   Roughness=scalar(material, -1050, 620, "Roughness", 0.06), Streaks=streaks)
-    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
-
-
 GUN = """
 // Side: x and z on the gun in cm. Across: y and the finish. Pixel: width of a pixel in cm.
 float3 At = float3(Side.x, Across.x, Side.y);
@@ -1050,42 +1020,6 @@ def unlit(material, blend_mode=None):
         material.set_editor_property("two_sided", True)
 
 
-def build_lit_pane(material):
-    """Lamps, lit windows and screens. No two are equally bright. Windows have a blind, a curtain or a frame, screens a dim
-    picture: a white one would be the brightest thing in a dark room."""
-    unlit(material)
-    code = """
-float share = floor(Share * 64.0) / 64.0;
-float light = lerp(0.6, 1.25, share);
-float3 size = 100.0 * float3(length(AxisX), length(AxisY), length(AxisZ));
-float wide = max(size.x, size.y);
-if (abs(Facing.z) < 0.6 && min(size.x, size.y) < 1.7 && size.z > 18.0 && size.z < 62.0 && wide > 28.0 && wide < 130.0)
-{
-    float2 at = saturate(Card);
-    float row = floor(at.y * 22.0);
-    float text = step(frac(at.y * 22.0), 0.45) * step(0.24, at.x) * step(at.x, 0.3 + 0.62 * frac(sin(row * 12.9898 + share * 9.0) * 43758.5453)) * step(0.14, at.y);
-    float3 shown = float3(0.10, 0.13, 0.17) + 0.16 * text;
-    shown = at.x < 0.2 ? float3(0.05, 0.07, 0.10) : shown;
-    shown = at.y < 0.09 ? float3(0.06, 0.12, 0.2) : shown;
-    return shown * lerp(0.8, 1.2, share);
-}
-if (abs(Facing.z) < 0.5)
-{
-    float bar = share > 0.5 ? smoothstep(0.03, 0.05, abs(Card.x - 0.5)) : 1.0;
-    float curtain = share < 0.3 ? 0.75 + 0.25 * sin(Card.x * 40.0) : 1.0;
-    light *= lerp(0.35, 1.0, bar) * curtain * lerp(1.1, 0.7, Card.y);
-}
-return Color * light;
-"""
-    look = custom(material, -400, 0, code, FLOAT3,
-                  Color=colour(material, -800, -200, (1.5, 1.35, 1.05, 1.0)),
-                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
-                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -800, 120),
-                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 240),
-                  **box_inputs(material, -1200, 400, node(material, unreal.MaterialExpressionWorldPosition, -1400, 400)))
-    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
-
-
 def build_horizon(material):
     """Light in the haze above something that burns or flashes. The engine's fog would hide it, and it is that fog."""
     unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
@@ -1140,8 +1074,6 @@ MATERIALS = (
     ("M_Metal", 3, build_metal),
     ("M_Fabric", 4, build_fabric),
     ("M_Tiles", 1, build_tiles),
-    ("M_Paint", 1, build_paint),
-    ("M_Glass", 2, build_glass),
     ("M_Blood", 2, build_blood),
     ("M_Stain", 6, build_stain),
     ("M_Hole", 3, build_hole),
@@ -1152,12 +1084,12 @@ MATERIALS = (
     ("M_Plume", 1, build_plume),
     ("M_Pall", 1, build_pall),
     ("M_Smoke", 2, build_smoke),
-    ("M_LitPane", 2, build_lit_pane),
     ("M_City", 3, skyline("build_city")),
     ("M_NightSky", 1, skyline("build_sky")),
     ("M_Column", 2, skyline("build_column")),
     ("M_Horizon", 1, build_horizon),
     ("M_Blink", 2, skyline("build_blink")),
+    *peak_shine.materials(),
 )
 
 
@@ -1174,6 +1106,84 @@ def make(material, path, version, build):
     unreal.EditorAssetLibrary.set_metadata_tag(material, VERSION_TAG, str(version))
     unreal.EditorAssetLibrary.save_asset(path)
     unreal.log(f"Peak: created {path}, version {version}")
+
+
+def allow_nanite(path):
+    """Nanite draws a mesh in plain grey when its material lacks this flag. It cannot draw what one sees through."""
+    material = unreal.EditorAssetLibrary.load_asset(path)
+    if not material or material.get_editor_property("used_with_nanite"):
+        return
+    if material.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
+        return
+    material.set_editor_property("used_with_nanite", True)
+    LIB.recompile_material(material)
+    unreal.EditorAssetLibrary.save_asset(path)
+    unreal.log(f"Peak: {path} can be drawn by Nanite")
+
+
+def build_mesh(mesh, with_nanite):
+    """Builds a mesh that PeakBake has described. The simple copy that rays and Lumen meet keeps every triangle: ours are few."""
+    tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    settings = tools.get_nanite_settings(mesh)
+    settings.set_editor_property("enabled", with_nanite)
+    settings.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+    settings.set_editor_property("fallback_percent_triangles", 1.0)
+    settings.set_editor_property("fallback_relative_error", 0.0)
+    tools.set_nanite_settings(mesh, settings, True)  # this builds it
+
+
+BLOCK_VERSION = 1
+
+
+def bake():
+    """The cube of the city and every generated prop, as assets. The game builds the props itself when these are missing, but
+    then Lumen does not see them."""
+    assets = unreal.EditorAssetLibrary
+    path = f"{FOLDER}/SM_Block"
+    if not assets.does_asset_exist(path) or str(assets.get_metadata_tag(assets.load_asset(path), VERSION_TAG)) != str(BLOCK_VERSION):
+        if assets.does_asset_exist(path):
+            assets.delete_asset(path)
+        block = unreal.PeakBake.make_block()
+        build_mesh(block, True)
+        assets.set_metadata_tag(block, VERSION_TAG, str(BLOCK_VERSION))
+        assets.save_loaded_asset(block, False)
+        unreal.log(f"Peak: created {path}")
+
+    count, wanted, made = unreal.PeakBake.prop_count(), set(), 0
+    with unreal.ScopedSlowTask(count, "Building the props of the city") as task:
+        task.make_dialog(False)
+        for kind in range(count):
+            task.enter_progress_frame(1)
+            path = unreal.PeakBake.prop_path(kind)
+            wanted.add(path)
+            if assets.does_asset_exist(path):
+                continue
+            try:
+                mesh = unreal.PeakBake.make_prop(kind)
+                if mesh:
+                    build_mesh(mesh, unreal.PeakBake.takes_nanite(kind))
+                    assets.save_loaded_asset(mesh, False)
+                    made += 1
+            except Exception as error:  # the game builds this one itself
+                unreal.log_warning(f"Peak: could not bake prop {kind}: {error}")
+    if made:
+        unreal.log(f"Peak: baked {made} of {count} props")
+    # The name says which shape an asset was made from, so nobody asks for the old ones again.
+    for found in assets.list_assets(f"{FOLDER}/Shapes", False):
+        if found.split(".")[0] not in wanted:
+            assets.delete_asset(found)
+
+
+def prepare_for_nanite():
+    for name, _, _ in MATERIALS:
+        try:
+            allow_nanite(f"{FOLDER}/{name}")
+        except Exception as error:
+            unreal.log_warning(f"Peak: {name} stays without Nanite: {error}")
+    try:
+        bake()
+    except Exception as error:
+        unreal.log_warning(f"Peak: walls and props stay without Nanite: {error}")
 
 
 def main():
@@ -1205,3 +1215,9 @@ def main():
 # "UnrealEditor.exe -game" runs this file too, and the asset functions crash there.
 if unreal.is_editor():
     main()
+    prepare_for_nanite()
+    try:
+        import peak_fire
+        peak_fire.prepare()
+    except Exception as error:  # the game then draws its fires with M_Flame and M_Plume
+        unreal.log_warning(f"Peak: the burnt fires are not imported: {error}")
