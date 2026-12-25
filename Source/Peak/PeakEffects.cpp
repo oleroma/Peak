@@ -13,7 +13,6 @@
 #include "PeakQuality.h"
 #include "PeakShapes.h"
 #include "PeakSkyline.h"
-#include "PeakSound.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -42,6 +41,13 @@ constexpr double WireSight = 2400.0;
 constexpr double WireLength = 95.0;
 const FLinearColor StripColor(1.0f, 0.13f, 0.04f);
 const FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+
+/** What drifts right in front of the eye would hide a man behind it, so it shrinks away there. What lies on the floor stays. */
+double Clear(const FVector& At, const FVector& Eye, double Nearest)
+{
+	const double Gap = FVector::Dist(At, Eye);
+	return At.Z < Eye.Z - 90.0 ? 1.0 : FMath::Clamp((Gap - Nearest) / (Nearest * 0.4), 0.0, 1.0);
+}
 }
 
 APeakEffects::APeakEffects()
@@ -330,7 +336,9 @@ void APeakEffects::AnimateHoles()
 		for (int32 Slot = 0; Slot < PeakEffectLimits::PapersPerHole; ++Slot)
 		{
 			const double Age = Life(17.0, Hole.Seed, Slot, Seed);
-			Sheets.Add(Place(Hole, PeakCore::PaperDrift(Seed, Age), FVector(21.0, 29.7, 0.15)));
+			FTransform Sheet = Place(Hole, PeakCore::PaperDrift(Seed, Age), FVector(21.0, 29.7, 0.15));
+			Sheet.SetScale3D(Sheet.GetScale3D() * PeakEffectLimits::Clear(Sheet.GetLocation(), View, 220.0));
+			Sheets.Add(Sheet);
 		}
 		for (int32 Slot = 0; Slot < PeakEffectLimits::AshPerHole; ++Slot)
 		{
@@ -751,7 +759,7 @@ void APeakEffects::AnimateAsh(double DeltaSeconds)
 		}
 		const FQuat Turn = bLies ? FQuat(FVector::UpVector, Seed) : FQuat(FVector::UpVector, Seed + Now * 1.1) * FQuat(FVector::ForwardVector, 0.9 * FMath::Sin(Now * 2.1 + Seed));
 		const double Size = (0.7 + 0.8 * FMath::Frac(Seed)) * FMath::Min(1.0, Flake.Life * 2.0);
-		Shown[Index] = FTransform(Turn, Flake.Position, (bPaper ? FVector(16.0, 21.0, 0.15) : FVector(1.7, 1.3, 0.3) * Size) / 100.0);
+		Shown[Index] = FTransform(Turn, Flake.Position, (bPaper ? FVector(16.0, 21.0, 0.15) : FVector(1.7, 1.3, 0.3) * Size) * PeakEffectLimits::Clear(Flake.Position, View, bPaper ? 220.0 : 50.0) / 100.0);
 		bAny = true;
 	}
 	if (bAny || bFlakesShown) // one more pass after the last one hides it
@@ -787,12 +795,6 @@ void APeakEffects::AnimateTremor()
 		{
 			Emit(Crack + FVector(FMath::FRandRange(-9.0, 9.0), FMath::FRandRange(-9.0, 9.0), 0.0), FVector(0.0, 0.0, FMath::FRandRange(-60.0, 0.0)), FMath::FRandRange(0.5, 1.8), EBit::Grit);
 		}
-	}
-	const APeakGameMode* Game = APeakGameMode::Get(this);
-	if (Game && Game->Sound())
-	{
-		const double Bearing = PeakCore::FlashBearings[PeakCore::DistantSite(Slot)];
-		Game->Sound()->Thud(View + FVector(FMath::Cos(Bearing), FMath::Sin(Bearing), 0.0) * 2500.0, 0.8f);
 	}
 }
 
