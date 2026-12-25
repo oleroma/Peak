@@ -535,6 +535,59 @@ void TestWalls()
 	}
 }
 
+void TestRaisedGun()
+{
+	for (const WeaponId id : AllGuns)
+	{
+		Shooter s(id);
+		s.Run(.5);
+		EXPECT(!s.Motion.Raised() && !s.Motion.Levelling());
+		s.In.FreeCm = HipHold(id).x + GetWeapon(id).MuzzleForwardCm * .5;
+		s.Run(1.0);
+		const bool raised = s.Motion.Raised(); // a pistol may be short enough drawn back
+		EXPECT(raised == (HighReady(id, HipHold(id).x, s.In.FreeCm).PitchDeg > 10.0));
+		EXPECT(!s.Motion.Levelling()); // there it stays, and fires where it points
+		s.In.FreeCm = 1e6;
+		s.Run(.02);
+		EXPECT(s.Motion.Levelling() == raised);
+		double waits = 0.0;
+		while (s.Motion.Levelling() && waits < 1.0)
+		{
+			s.Run(.01);
+			waits += .01;
+		}
+		std::printf("%s: a shot waits %.2f s at most for the gun to be level\n", GetWeapon(id).Name, waits);
+		EXPECT(waits < .3 && !s.Motion.Raised());
+	}
+
+	const auto fires = [](WeaponId id, std::initializer_list<std::pair<bool, bool>> frames)
+	{
+		WeaponAction gun;
+		gun.Equip(id);
+		PatientTrigger patience;
+		int shots = 0;
+		for (const auto& [finger, levelling] : frames)
+		{
+			for (int i = 0; i < 20; ++i)
+			{
+				shots += gun.Update(.01, patience.Update(finger, levelling, gun.Ammo() > 0, gun.Spec().Mode == FireMode::Auto), 1.0);
+			}
+		}
+		return shots;
+	};
+	for (const WeaponId id : {WeaponId::Glock17, WeaponId::M870})
+	{
+		EXPECT(fires(id, {{true, false}, {false, false}}) == 1);
+		EXPECT(fires(id, {{false, true}, {true, true}}) == 0);
+		EXPECT(fires(id, {{true, true}, {false, true}, {false, false}, {false, false}}) == 1); // a tap is not lost
+		EXPECT(fires(id, {{true, true}, {true, false}, {true, false}}) == 1);
+		EXPECT(fires(id, {{true, false}, {true, true}, {true, false}, {true, false}}) == 1); // and one pull is one shot
+	}
+	EXPECT(fires(WeaponId::M4A1, {{true, true}}) == 0);
+	EXPECT(fires(WeaponId::M4A1, {{true, true}, {true, false}}) > 1);
+	EXPECT(fires(WeaponId::M4A1, {{true, true}, {false, false}, {false, false}}) == 1);
+}
+
 void TestInertia()
 {
 	double behind[5] = {};
@@ -583,6 +636,7 @@ int main()
 	TestCancel();
 	TestSwap();
 	TestWalls();
+	TestRaisedGun();
 	TestInertia();
 	return Report();
 }

@@ -878,7 +878,9 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		Vitals.CancelTreatment();
 	}
-	const int32 Shots = Gun.Update(DeltaSeconds, bTrigger, Condition.Handling);
+	const bool bAims = IsPlayerControlled() && Condition.Conscious;
+	const bool bPulls = Patience.Update(bTrigger, bAims && Handling.Levelling(), IsArmed() && Handling.Ready() && Gun.Ammo() > 0 && !Gun.Reloading(), Spec.Mode == FireMode::Auto);
+	const int32 Shots = Gun.Update(DeltaSeconds, bPulls, Condition.Handling);
 	const APeakGameMode* Game = APeakGameMode::Get(this);
 	if (bTrigger && Gun.Ammo() == 0 && !Gun.Reloading() && Shots == 0)
 	{
@@ -1172,9 +1174,9 @@ void APeakCharacter::Fire(const Function& Condition)
 	const double Rise = ZeroAngleRad(Round, 0.0, Spec.ZeroRangeM);
 	FVector Bore = (Zero - Muzzle).GetSafeNormal();
 	Bore = FQuat(View.GetRightVector(), -Rise).RotateVector(Bore);
-	if (!Condition.Conscious)
+	if (!Condition.Conscious || (IsPlayerControlled() && Handling.Raised()))
 	{
-		Bore = WeaponRoot->GetForwardVector(); // nobody aims: it goes where the barrel points
+		Bore = WeaponRoot->GetForwardVector(); // nobody aims, or a wall is too close to: it goes where the barrel points
 	}
 
 	FHitResult Wall;

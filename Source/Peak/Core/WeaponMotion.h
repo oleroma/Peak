@@ -636,6 +636,37 @@ struct GunPose
 	std::vector<GunSound> Sounds;    // to be heard this frame
 };
 
+/**
+ * A finger that pulls while the gun comes down from in front of a wall means the target, not the ceiling: the shot
+ * waits until the gun is level, which takes a moment, and then goes off even if the finger has let go.
+ */
+class PatientTrigger
+{
+public:
+	/** Says whether the gun's own trigger is down. A gun that cannot fire anyway hears every pull, for it may start a reload. */
+	bool Update(bool finger, bool levelling, bool canFire, bool automatic)
+	{
+		const bool pulled = finger && !Was;
+		Was = finger;
+		if (!canFire)
+		{
+			Waits = false;
+			return finger;
+		}
+		if (levelling)
+		{
+			Waits |= pulled;
+			return finger && !Waits && !automatic; // held since an earlier shot, which must not become another one
+		}
+		const bool now = finger || Waits;
+		Waits = false;
+		return now;
+	}
+
+private:
+	bool Was = false, Waits = false;
+};
+
 class WeaponMotion
 {
 public:
@@ -646,6 +677,10 @@ public:
 	double RoomCm() const { return Space.At; }
 	/** How much of the way to the eye it may go: 1 when it is level, 0 when it is raised in front of a wall. */
 	double Level() const { return LevelShare; }
+	/** Raised so far in front of a wall that the sights say nothing about where a bullet goes. */
+	bool Raised() const { return Pitch > MostAstrayDeg; }
+	/** Still raised, but there is room again and it is on its way down. */
+	bool Levelling() const { return Raised() && Meant <= MostAstrayDeg; }
 	/** In both hands and up: only then can it fire or be reloaded. */
 	bool Ready() const { return Out && Doing != Action::Draw && Doing != Action::Holster; }
 	const GunPose& Pose() const { return Result; }
@@ -921,6 +956,7 @@ private:
 		// Room that is suddenly gone counts faster than room that is back.
 		Space.Step(free, free < Space.At ? (in.AtEdge ? 17.0 : 26.0) : 9.0, 1.0, dt);
 		const ReadyPose level = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At);
+		Meant = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free).PitchDeg;
 		// The first centimetres that a level gun is too long take 20 degrees. The wrists need a moment for them, and the arms
 		// for the way back.
 		const double haste = in.AtEdge ? 1.0 : 2.0;
@@ -1066,6 +1102,8 @@ private:
 	ShapeFrame Carried;     // the magazine as the hand has it
 	double Fallen = 0.0;    // seconds since the magazine was let go
 	double SinceShot = 10.0;
+	static constexpr double MostAstrayDeg = 10.0;
+	double Meant = 0.0;     // how far up the room there is now wants it
 	bool CaseIn = false;    // a fired case is still in the chamber
 	int Pumped = 2;
 	bool Cut = false;       // the plan changed: what was shown fades out instead of jumping

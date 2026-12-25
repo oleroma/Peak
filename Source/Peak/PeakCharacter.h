@@ -202,6 +202,7 @@ private:
 	PeakCore::WeaponMotion Handling;
 	PeakCore::WeaponId ShownGun = PeakCore::WeaponId::M4A1; // differs from Held while one is put away for the other
 	bool bGunOut = true;
+	PeakCore::PatientTrigger Patience;
 	bool bTriggerWas = false;
 	bool bGunDropped = false;
 	bool bGunLies = false;
