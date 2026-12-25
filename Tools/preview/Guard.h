@@ -1,0 +1,476 @@
+// A guard as the game moves him today, without Unreal: what APeakBot tells the body and what APeakCharacter makes of it, step by
+// step, in the same order and with the same numbers, on a flat floor without walls. It is there for honest clips, so nothing in
+// here may be kinder than the game. Whoever changes PeakCharacter.cpp changes this too.
+//
+//   Guard guard(WeaponId::M4A1);
+//   Guard::Orders orders;
+//   orders.Way = {.545, 0, 0}; // 180 cm/s along x
+//   guard.Step(orders, 1.0 / 60.0);
+//   stage.DrawPerson(crew, guard.Frame(), guard.Drawn());
+//   stage.DrawGun(rifle, guard.GunAt(), guard.Gunwork());
+#pragma once
+
+#include <random>
+
+#include "Gait.h"
+#include "HandSwap.h"
+#include "HitReaction.h"
+#include "Motion.h"
+#include "PersonRig.h"
+#include "Physiology.h"
+#include "RunCarry.h"
+#include "ShotKick.h"
+#include "Tactics.h"
+#include "WeaponMotion.h"
+
+namespace Preview
+{
+using namespace PeakCore;
+
+class Guard
+{
+public:
+	/** What the bot wants of the body in one frame. */
+	struct Orders
+	{
+		Vec3 Way;                                  // level, in the world. Its length is the share of the full speed
+		double LookYawDeg = 0.0, LookPitchDeg = 0.0; // the body turns with the look
+		double TurnSpeed = 90.0, TurnPush = 260.0; // of a calm man. Alert 140 and 500, following an enemy 240 and 1500
+		double Ease = 3.5;                         // how fast the wish to move grows, per second. 9 in a hurry and in a fight
+		double LeanDeg = 0.0;                      // out of cover, positive to the right
+		bool Aim = false, GunUp = false, Crouch = false, Sprint = false, Trigger = false;
+		bool LeftHanded = false;                   // the gun belongs in the left hand
+	};
+
+	explicit Guard(WeaponId gun, int look = 0, unsigned seed = 1) : Id(gun), Stature(LookOf(look).Stature), Dice(seed)
+	{
+		Action.Equip(gun);
+		Handling.Hold(gun);
+	}
+
+	void Put(const Vec3& place, double yawDeg)
+	{
+		Place = place;
+		LookYaw = yawDeg;
+	}
+
+	void Step(const Orders& orders, double dt)
+	{
+		// APeakBot::Tick. Whoever is down wants nothing.
+		Wish = Vitals.Conscious() && !Fainted ? orders : Orders();
+		if (Vitals.Conscious() && !Fainted)
+		{
+			double yaw = 0.0, pitch = 0.0;
+			Neck.Step(std::remainder(orders.LookYawDeg - LookYaw, 360.0), orders.LookPitchDeg - LookPitch, orders.TurnSpeed, orders.TurnPush, dt, yaw, pitch);
+			LookYaw += yaw;
+			LookPitch += pitch;
+			const Vec3 missing = orders.Way - Steps;
+			Steps += missing * std::min(orders.Ease * dt / std::max(Length(missing), 1e-9), 1.0);
+		}
+		else
+		{
+			Steps = {};
+			Neck.Stop();
+		}
+		const double yaw = LookYaw * DegToRad;
+		Ahead = Steps.x * std::cos(yaw) + Steps.y * std::sin(yaw);
+
+		// The movement component, then APeakCharacter::Tick.
+		Low = WantsLow;
+		Walk(dt);
+		const double speed = Speed();
+		Vitals.Update(dt, Clamp((speed - 150.0) / (SprintSpeed - 150.0), 0.0, 1.0));
+		Reaction.Update(dt);
+		Function condition = Vitals.GetFunction();
+		if (Fainted)
+		{
+			condition.Conscious = false;
+			condition.Vision = 0.0;
+		}
+		if (!condition.Conscious)
+		{
+			Wish = Orders();
+			Steps = {};
+			Ahead = 0.0;
+		}
+		if (Reaction.Shocked())
+		{
+			condition.CanSprint = false;
+			condition.MoveSpeed *= 0.5;
+			condition.Handling *= 0.4;
+			Wish.Aim = false;
+		}
+		Leaning.Update(condition.Conscious ? Wish.LeanDeg : 0.0, -LeanPose::FullLeanDeg, LeanPose::FullLeanDeg, 260.0, dt);
+		Pose.Lean.AngleDeg = Leaning.AngleDeg;
+		UpdateMovement(condition, dt);
+		if (condition.Conscious && Wish.LeftHanded != Left)
+		{
+			Left = Wish.LeftHanded;
+			Hands.Press();
+		}
+		HandInput change;
+		change.Gun = Id;
+		change.Handling = condition.Handling;
+		change.Free = condition.Conscious && !Reaction.Shocked() && !Action.Reloading() && Handling.Ready();
+		Hands.Update(change, dt);
+		UpdateMotion(condition, dt);
+		UpdateGait(condition, dt);
+		UpdateView(condition, dt);
+		UpdateWeapon(condition, dt);
+		UpdateBody(dt);
+	}
+
+	/** A bullet of the gun he holds himself, fired from a place in the world. Says what it went through. */
+	TissueTrack TakeBullet(const Vec3& from, const Vec3& direction)
+	{
+		const ShapeFrame body = Frame();
+		const auto inside = [&](const Vec3& v) { return Vec3{Dot(v, body.X), Dot(v, body.Y), Dot(v, body.Z)}; };
+		const Cartridge& round = GetWeapon(Id).Round;
+		const Vec3 way = inside(Normalized(direction));
+		const TissueTrack track = TraceBody(Pose, inside(from - body.Origin), way, 3000.0, round, round.MuzzleVelocity);
+		if (!track.Hit)
+		{
+			return track;
+		}
+		Vitals.ApplyGunshot(track);
+		int where = 0;
+		double all = 0.0;
+		for (int zone = 0; zone < static_cast<int>(Zone::Count); ++zone)
+		{
+			all += track.ZoneDamage[zone];
+			where = track.ZoneDamage[zone] > track.ZoneDamage[where] ? zone : where;
+		}
+		Stride.Hit(static_cast<Zone>(where), way, Clamp(0.3 + all / 40.0, 0.3, 1.3));
+		const auto roll = [this] { return Roll(); };
+		if (!Vitals.Alive())
+		{
+			Reaction.Stop();
+		}
+		else if (Vitals.Dying())
+		{
+			Reaction.Die(roll);
+		}
+		else
+		{
+			Reaction.Shock(all, true, roll);
+		}
+		Recoil.Jerk(Lerp(-4.0, 4.0, Roll()), Lerp(-1.5, 4.0, Roll()));
+		return track;
+	}
+
+	/** Unconscious without a wound that does it, as after much lost blood. */
+	void Faint() { Fainted = true; }
+
+	/** The body frame in the world: on the floor between the feet. */
+	ShapeFrame Frame() const { return TurnedFrame(Place, {0, LookYaw, 0}); }
+	const PersonPose& Drawn() const { return Bones; }
+	const ShapeFrame& GunAt() const { return Gun; }
+	const GunPose& Gunwork() const { return Handling.Pose(); }
+	const GunHold& Hold() const { return Grip; }
+	const BodyPose& Body() const { return Pose; }
+	const Gait& Legs() const { return Stride; }
+	const Vec3& Velocity() const { return Moving; }
+	double Speed() const { return std::hypot(Moving.x, Moving.y); }
+	double Aimed() const { return Ads; }
+	double Carried() const { return Across.Share(); }
+	WeaponId Weapon() const { return Id; }
+
+private:
+	static constexpr double WalkSpeed = 330.0, SprintSpeed = 620.0, CrouchSpeed = 170.0;
+
+	double Roll() { return std::uniform_real_distribution<double>(0.0, 1.0)(Dice); }
+
+	/** The engine's legs with the numbers of the bots: a push of 1700, friction that bends the way, and a brake that bites hard. */
+	void Walk(double dt)
+	{
+		constexpr double Push = 1700.0, Brake = 1500.0, Turning = 7.0, Stopping = 14.0, Stands = 10.0, LongestStep = 1.0 / 33.0;
+		const double length = Length(Steps), share = std::min(length, 1.0), most = TopSpeed * share, before = Speed();
+		const Vec3 way = Normalized(Steps, {1, 0, 0}), push = way * (share > 0.0 ? Push * share : 0.0);
+		const auto tooFast = [&] { return Speed() > most * 1.005; };
+		if (share <= 0.0 || tooFast())
+		{
+			const Vec3 old = Moving;
+			const bool fast = tooFast();
+			for (double left = dt; left > 1e-6 && Speed() > 0.0;)
+			{
+				const double h = left > LongestStep ? std::min(LongestStep, left * 0.5) : left;
+				left -= h;
+				const Vec3 next = Moving - (Moving * Stopping + Normalized(Moving) * Brake) * h;
+				Moving = Dot(next, old) <= 0.0 ? Vec3{} : next;
+			}
+			if (Speed() <= Stands)
+			{
+				Moving = {};
+			}
+			if (fast && Speed() < most && Dot(push, old) > 0.0)
+			{
+				Moving = Normalized(old) * most;
+			}
+		}
+		else
+		{
+			Moving = Moving - (Moving - way * before) * std::min(dt * Turning, 1.0);
+		}
+		if (share > 0.0)
+		{
+			const double limit = tooFast() ? Speed() : most;
+			Moving += push * dt;
+			Moving = Moving * std::min(limit / std::max(Speed(), 1e-9), 1.0);
+		}
+		Place += Moving * dt;
+	}
+
+	void UpdateMovement(const Function& condition, double dt)
+	{
+		const bool low = condition.Conscious ? Wish.Crouch || !condition.CanStand : Low;
+		WantsLow = low;
+		double& down = Pose.Lean.Posture.Down;
+		down = condition.Conscious ? Seat.Update(!condition.CanStand, dt) : down;
+		Sprinting = Wish.Sprint && condition.CanSprint && Ahead > 0.5 && !low && !Wish.Aim;
+		Breath.Update(Sprinting && Speed() > Pace::Jog, dt);
+		TopSpeed = low ? CrouchSpeed : Sprinting ? SprintSpeed : WalkSpeed * (Ahead < -0.1 ? 0.75 : 1.0);
+		TopSpeed *= condition.MoveSpeed * Lerp(1.0, 0.6, Ads);
+		TopSpeed *= 1.0 - 0.45 * condition.Limp * std::max(std::sin(Pose.StridePhase) * (condition.LimpSide < 0.0 ? -1.0 : 1.0), 0.0);
+	}
+
+	double Strain() const { return std::max(Ramp(Vitals.HeartRate(), 75.0, 160.0), 1.0 - Breath.Left); }
+
+	void UpdateMotion(const Function& condition, double dt)
+	{
+		MotionInput in;
+		in.DeltaSeconds = dt;
+		in.Velocity = Moving;
+		in.YawDeg = LookYaw;
+		in.PitchDeg = LookPitch;
+		in.LeanDeg = Leaning.AngleDeg;
+		in.Crouched = Low;
+		in.Sprinting = Sprinting && Speed() > Pace::Jog;
+		in.Ready = Wish.Trigger || Wish.Aim;
+		in.Aim = Ads;
+		in.Strain = Strain();
+		in.GunKg = GetWeapon(Id).LoadedMassKg;
+		in.CameraMotion = condition.Conscious ? 1.0 : 0.0;
+		in.GunTrails = false;
+		Motion.Update(in);
+		Pose.AimPitchDeg = LookPitch;
+		Pose.Lean.Posture.Crouch = std::min(Motion.Crouch + Motion.Landing / 48.0 + (condition.Conscious ? DuckBehindGun(Grasp, Across.Share(), Ads, Leaning.AngleDeg) * (1.0 - Motion.Crouch) : 0.0), 1.0);
+	}
+
+	void UpdateGait(const Function& condition, double dt)
+	{
+		const bool busy = Action.Reloading() || !Handling.Ready();
+		const bool needed = Wish.Aim || Wish.Trigger || Wish.GunUp || Low || busy || !condition.Conscious;
+		Across.Update(CarriesAcross(Speed(), needed, Across.Share() > 0.5), Stride.Phase(), Speed(), dt);
+		GaitInput in;
+		in.Position = Place;
+		in.YawDeg = LookYaw;
+		in.Velocity = Moving;
+		in.Conscious = condition.Conscious;
+		in.Hold = Grasp;
+		in.Aim = Ads;
+		in.Carry = Across.Share();
+		in.Shouldered = 1.0;
+		in.Stance = GunStance(Id);
+		in.Side = Hands.Side();
+		in.Limp = condition.Limp;
+		in.LimpSide = condition.LimpSide;
+		in.Effort = Strain();
+		in.Stature = Stature;
+		in.StrideCm = Motion.StrideLength;
+		in.StridePhase = Motion.StridePhase;
+		in.Alive = Vitals.Alive() && !Vitals.Dying();
+		in.Grip = !condition.Conscious && Vitals.Dying() && Reaction.Gripping();
+		in.Busy = Wish.Trigger || TriggerWas || Reaction.FingerClamped() || busy;
+		in.Nurses = true;
+		in.Weak = 1.0 - condition.Vision;
+		in.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
+		Stride.Update(Pose, in, dt, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+	}
+
+	void UpdateView(const Function& condition, double dt)
+	{
+		const ShotKick::Turn thrown = Recoil.Update(dt);
+		LookPitch = Clamp(LookPitch + thrown.Pitch, -88.0, 88.0);
+		LookYaw += thrown.Yaw;
+		SwayTime += dt;
+		const double t = SwayTime, size = condition.SwayDeg * (Low ? 0.65 : 1.0);
+		SwayYaw = size * (0.6 * std::sin(t * 1.13) + 0.3 * std::sin(t * 2.71 + 1.0) + 0.1 * std::sin(t * 7.3));
+		SwayPitch = size * (0.6 * std::sin(t * 1.57 + 2.0) + 0.3 * std::sin(t * 3.19) + 0.1 * std::sin(t * 8.9));
+	}
+
+	/** A share of the shortest turn from one frame to the other, at the first one's place. */
+	static ShapeFrame Turning(const ShapeFrame& from, const ShapeFrame& to, double share)
+	{
+		const Vec3 twice = Cross(from.X, to.X) + Cross(from.Y, to.Y) + Cross(from.Z, to.Z);
+		const double cosine = (Dot(from.X, to.X) + Dot(from.Y, to.Y) + Dot(from.Z, to.Z) - 1.0) * 0.5;
+		const Vec3 axis = Normalized(twice, from.Z);
+		const double angle = std::atan2(Length(twice) * 0.5, cosine) * share;
+		return {from.Origin, RotateAround(from.X, axis, angle), RotateAround(from.Y, axis, angle), RotateAround(from.Z, axis, angle)};
+	}
+	static ShapeFrame OnlyTurn(ShapeFrame frame)
+	{
+		frame.Origin = {};
+		return frame;
+	}
+
+	void UpdateWeapon(const Function& condition, double dt)
+	{
+		const WeaponSpec& spec = GetWeapon(Id);
+		const bool busy = Action.Reloading() || !Handling.Ready();
+		Ads = MoveTowards(Ads, Wish.Aim && !busy ? 1.0 : 0.0, dt * std::max(condition.Handling, 0.2) / spec.AdsSeconds);
+		const bool clamped = Reaction.FingerClamped() && (condition.Conscious || Vitals.Dying());
+		const bool holds = condition.Conscious || (Vitals.Dying() && Reaction.Gripping());
+		Grasp += ((holds && Handling.InHand() ? 1.0 : 0.0) - Grasp) * std::min(8.0 * dt, 1.0);
+		const bool trigger = Handling.Ready() && ((Wish.Trigger && condition.Conscious && Across.AtShoulder()) || clamped);
+		const int shots = Action.Update(dt, trigger, condition.Handling);
+		if (trigger && Action.Ammo() == 0 && !Action.Reloading() && shots == 0)
+		{
+			Action.StartReload();
+		}
+		TriggerWas = trigger;
+
+		const ShapeFrame body = Frame();
+		const Vec3 eye = body.Point(Pose.EyePoint() + Motion.HeadShift);
+		const Vec3 look{Clamp(LookPitch + Recoil.PitchDeg(), -89.0, 89.0), LookYaw + Recoil.YawDeg(), Leaning.AngleDeg + Motion.ViewRollDeg};
+		const ShapeFrame view = TurnedFrame({}, look);
+		const ShapeFrame seen = Pose.Bones.Limp > 0.0 ? Turning(view, OnlyTurn(body.Inside({{}, Pose.Bones.Head.X, Pose.Bones.Head.Y, Pose.Bones.Head.Z})), Pose.Bones.Limp) : view;
+		const ShapeFrame aim = seen.Inside(TurnedFrame({}, {SwayPitch + Reaction.PitchDeg(), SwayYaw + Reaction.YawDeg(), 0}));
+
+		const double share = AimPathAt(Id, Ads).Share * Handling.Level(), hand = Hands.Side();
+		Vec3 outside = ShoulderedHold(Id, share);
+		outside.y *= hand;
+		GunInput now;
+		now.Wanted = Id;
+		now.Shots = shots;
+		now.Ammo = Action.Ammo();
+		now.Reloading = Action.Reloading();
+		now.Chambering = Action.Chambering();
+		now.ReloadShare = Action.ReloadShare();
+		now.Trigger = trigger;
+		now.AimAlpha = Ads;
+		now.Handling = condition.Handling;
+		now.Crouch = Low ? 1.0 : 0.0;
+		now.YawDeg = look.y;
+		now.PitchDeg = look.x;
+		now.RollDeg = look.z;
+		now.Side = hand;
+		now.Velocity = {Dot(Moving, view.X), Dot(Moving, view.Y), Dot(Moving, view.Z)};
+		const GunPose& held = Handling.Update(now, dt);
+
+		if (!holds)
+		{
+			DropGun(dt);
+		}
+		else
+		{
+			Dropped = false;
+			const ShapeFrame inView = CarriedOver(held.Gun, Id, Hands.Change());
+			Vec3 offset = inView.Origin + outside * HeldOut(Id, held);
+			ShapeFrame carried;
+			if (condition.Conscious)
+			{
+				// With the other hand on a wound the gun sinks until it is needed.
+				const double rests = Pose.Bones.Off[0] * (1.0 - Ads);
+				offset += Vec3{-3.0, 2.0, -8.0} * rests;
+				carried = TurnedFrame({}, {-26.0 * rests, -12.0 * rests, 0});
+			}
+			Gun = aim.Inside(carried).Inside(OnlyTurn(inView));
+			Gun.Origin = eye + aim.Turn(offset);
+			if (Across.Share() > 0.0)
+			{
+				Gun = body.Inside(Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
+			}
+			Cramped = condition.Conscious ? 0.0 : std::min(Cramped + dt / 0.2, 1.0);
+			if (Cramped > 0.0)
+			{
+				const ShapeFrame fist = body.Inside(Hands.LeftHanded() ? Mirrored(GunInHand(Mirrored(Pose).Bones, Id, -Reaction.YawDeg(), Reaction.PitchDeg()))
+					: GunInHand(Pose.Bones, Id, Reaction.YawDeg(), Reaction.PitchDeg()));
+				const Vec3 at = Gun.Origin * (1.0 - Cramped) + fist.Origin * Cramped;
+				Gun = Turning(Gun, fist, Cramped);
+				Gun.Origin = at;
+			}
+		}
+		if (shots > 0)
+		{
+			const double control = std::pow(std::max(condition.Handling, 0.15), 0.7) * (Low ? 1.18 : 1.0) * Lerp(0.85, 1.0, Ads);
+			for (int shot = 0; shot < shots; ++shot)
+			{
+				Recoil.Shot(Id, spec.MuzzleRiseDeg() / control, 0.0, false, [this] { return Roll(); });
+				Stride.Kick(spec.MuzzleRiseDeg() / control);
+			}
+		}
+	}
+
+	/** It falls like a stone, stays where it touches the floor and turns onto its side. */
+	void DropGun(double dt)
+	{
+		constexpr double HalfThickness = 3.0;
+		if (!Dropped)
+		{
+			Dropped = true;
+			Lies = false;
+			Falling = Moving * 0.7;
+		}
+		if (!Lies)
+		{
+			Falling.z -= 981.0 * dt;
+			Gun.Origin += Falling * dt;
+			if (Gun.Origin.z <= HalfThickness)
+			{
+				Gun.Origin.z = HalfThickness;
+				Lies = true;
+			}
+		}
+		Gun = Turning(Gun, TurnedFrame({}, {0, std::atan2(Gun.X.y, Gun.X.x) * RadToDeg, 90.0}), 1.0 - std::exp(-9.0 * dt));
+	}
+
+	ShapeFrame InBody(const ShapeFrame& frame) const
+	{
+		const ShapeFrame body = Frame();
+		const auto inside = [&](const Vec3& v) { return Vec3{Dot(v, body.X), Dot(v, body.Y), Dot(v, body.Z)}; };
+		return {inside(frame.Origin - body.Origin), inside(frame.X), inside(frame.Y), inside(frame.Z)};
+	}
+
+	void UpdateBody(double dt)
+	{
+		Grip.Gun = InBody(Gun);
+		Grip.Id = Id;
+		Grip.Firmness = Grasp;
+		Grip.Off[0] = Pose.Bones.Off[0];
+		Grip.Off[1] = Pose.Bones.Off[1];
+		Grip.Left = &Handling.Pose().Left;
+		Grip.Carried = Across.Share();
+		Grip.Shouldered = 1.0;
+		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
+		LeftHand.Step(Handling.Pose().Grip, dt);
+		Bones = PosePerson(both, LeftHand);
+	}
+
+	WeaponId Id;
+	double Stature;
+	std::mt19937 Dice;
+	Orders Wish;
+	WeaponAction Action;
+	WeaponMotion Handling;
+	Physiology Vitals;
+	HitReaction Reaction;
+	SprintBreath Breath;
+	Sinking Seat;
+	BodyMotion Motion;
+	LeanMotion Leaning;
+	Gait Stride;
+	RunCarry Across;
+	ShotKick Recoil;
+	HeadTurn Neck;
+	HandSwap Hands;
+	LeftHandWork LeftHand;
+	BodyPose Pose;
+	GunHold Grip;
+	PersonPose Bones{};
+	ShapeFrame Gun;
+	Vec3 Place, Moving, Steps, Falling;
+	double LookYaw = 0.0, LookPitch = 0.0, Ahead = 0.0, TopSpeed = 330.0;
+	double SwayTime = 0.0, SwayYaw = 0.0, SwayPitch = 0.0, Ads = 0.0, Grasp = 1.0, Cramped = 0.0;
+	bool Left = false, Low = false, WantsLow = false, Sprinting = false, TriggerWas = false, Fainted = false, Dropped = false, Lies = false;
+};
+}

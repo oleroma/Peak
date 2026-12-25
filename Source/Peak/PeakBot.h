@@ -38,6 +38,14 @@ public:
 	static constexpr int32 NoticeStrips = 12;
 
 	PeakCore::CrewMood GetMood() const { return Mood; }
+	/** For looking into the head of one of them, see Core/Cheats.h. */
+	struct FThoughts
+	{
+		PeakCore::CrewMood Mood = PeakCore::CrewMood::Searching;
+		bool bVisible = false;
+		double Awareness = 0.0, Share = 0.0, Danger = 0.0, DangerLimit = 1.0;
+	};
+	FThoughts GetThoughts() const { return {Mood, bVisible, Awareness, Share, Danger, DangerLimit}; }
 
 	/** Every stretch of every bullet in flight, up to where it stops. The other side hears the crack and what it strikes. */
 	static void BulletFlies(const APeakGameMode& Mode, APeakCharacter& Shooter, const FVector& From, const FVector& To);

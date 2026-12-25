@@ -57,6 +57,8 @@ struct BodyBones
 	Vec3 Leg[2][4];     // hip, knee, ankle, toes
 	Vec3 LegRight[2];   // the hinge of the knee
 	BoneFrame Foot[2];  // origin at the ankle
+	double ToeBend[2] = {0, 0}; // degrees that the toes are bent up against the foot
+	double Shrug = 0.0;    // 1 for shoulders that are pulled up to the ears and forward, behind a gun
 	bool Swinging = false; // the free arms below are set
 	double Off[2] = {0, 0}; // 1 for a hand that is not on the gun though the gun is held: pressed to a wound, or let go in a fall
 	Vec3 FreeElbow[2];     // where the arms are when no gun is held

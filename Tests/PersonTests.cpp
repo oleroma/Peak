@@ -190,6 +190,56 @@ void TestSkeleton()
 }
 
 /** A small change of the pose is a small change of every bone: nothing flips. */
+/** The waist, the shoulder blades and the toes, which later meshes have. */
+void TestLateBones()
+{
+	using namespace PersonBones;
+	const auto& bind = PersonData::Bind();
+	for (int bone = 0; bone < Count; ++bone)
+	{
+		EXPECT(bone >= Belly ? Instead(bone) < Belly && !OfArm(bone) : Instead(bone) == bone);
+	}
+	for (const double lean : {-32.0, 0.0, 20.0, 32.0})
+	{
+		BodyPose pose = Moving({}, 0.0, 1.0);
+		pose.Lean.AngleDeg = lean;
+		pose.Lean.Posture.Crouch = DuckBehindGun(1.0, 0.0, 1.0, lean);
+		Gait gait;
+		GaitInput in;
+		in.Hold = in.Shouldered = in.Aim = 1.0;
+		for (int frame = 0; frame < 240; ++frame)
+		{
+			gait.Update(pose, in, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+		}
+		pose.Bones.ToeBend[0] = 25.0;
+		const GunHold hold = [&]
+		{
+			GunHold out;
+			out.Firmness = out.Shouldered = 1.0;
+			const Vec3 eye = pose.AimPoint({8, 0, 165}), at = pose.AimPoint({});
+			out.Gun = {eye, pose.AimPoint({1, 0, 0}) - at, pose.AimPoint({0, 1, 0}) - at, pose.AimPoint({0, 0, 1}) - at};
+			out.Gun.Origin = out.Gun.Point(SightedHold(out.Id) + ShoulderedHold(out.Id, 1.0));
+			return out;
+		}();
+		HoldGun(pose, hold);
+		const PersonPose person = PosePerson(PlaceBody(pose, hold), hold);
+		const auto carried = [&](int bone, const Vec3& at) { return PersonRig::Carried(person[static_cast<size_t>(bone)].At, bind[static_cast<size_t>(bone)], {at}).Origin; };
+		// The waist hangs in the middle between the hips below and the torso above.
+		const Vec3 low = carried(Belly, {0, 0, 97}) - carried(Hips, {0, 0, 97}), high = carried(Belly, {0, 0, 113}) - carried(Torso, {0, 0, 113});
+		EXPECT(Length(low + high) < .1 && Length(low) < 5.4);
+		for (int side = 0; side < 2; ++side)
+		{
+			// A shoulder blade points at its shoulder, and stays a hand's breadth from where it is at rest.
+			const Vec3 shoulder = pose.Bones.Shoulder[side], blade = carried(LeftClavicle + side, {0, side == 0 ? -20.0 : 20.0, 142});
+			EXPECT(Length(blade - shoulder) < 5.0 && Length(blade - carried(Torso, {0, side == 0 ? -20.0 : 20.0, 142})) < 11.5);
+		}
+		const Vec3 toe = carried(LeftToes, {19, -11, 3}), flat = carried(Of(Foot, 0), {19, -11, 3});
+		EXPECT_NEAR(Length(toe - flat), 2.0 * 8.0 * std::sin(12.5 * DegToRad), .2);
+		EXPECT(toe.z > flat.z + 2.5);
+		EXPECT(Length(carried(RightToes, {19, 11, 3}) - carried(Of(Foot, 1), {19, 11, 3})) < 1e-6);
+	}
+}
+
 void TestSmooth()
 {
 	for (const double aim : {0.0, 1.0})
@@ -494,6 +544,7 @@ void TestReload()
 int main()
 {
 	TestSkeleton();
+	TestLateBones();
 	TestSmooth();
 	TestOnTheCapsules("guard", CrewSkin);
 	TestOnTheCapsules("guest", GuestManSkin);

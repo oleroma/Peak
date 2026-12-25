@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Components/PoseableMeshComponent.h"
-#include "Core/PersonRig.h"
+#include "Core/HandSwap.h"
 #include "CoreMinimal.h"
 #include "PeakPerson.generated.h"
 
@@ -19,8 +19,8 @@ public:
 		Look says which of the guards it is, and comes back as the one that was found. */
 	static UPeakPerson* Wear(AActor& Owner, PeakCore::Attire Outfit, int32& Look, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces);
 
-	/** Frame is the body's in the world, Grip what the left hand does at the gun. Without arms the player does not see their own empty hands. */
-	void Follow(const FTransform& Frame, const PeakCore::BodyPlacements& Places, const PeakCore::GunHold& Hold, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);
+	/** Frame is the body's in the world, Grip what the hand in front does at the gun: the left one, or the right one of somebody left-handed. Without arms the player does not see their own empty hands. */
+	void Follow(const FTransform& Frame, const PeakCore::HeldBody& Body, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);
 
 	/** The bones as they are drawn now, or null before the first frame. */
 	const PeakCore::PersonPose* DrawnBones() const { return bPlaced ? &Drawn : nullptr; }
