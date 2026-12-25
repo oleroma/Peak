@@ -1005,8 +1005,10 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.YawDeg = View.Yaw;
 	Now.PitchDeg = View.Pitch;
 	Now.RollDeg = View.Roll;
+	Now.Side = Hand;
 	Now.Velocity = Peak::ToCore(View.UnrotateVector(GetVelocity()));
 	const GunPose& Held3D = Handling.Update(Now, DeltaSeconds);
+	Motion.Nudge({Held3D.Nudge.x, Held3D.Nudge.y * Hand, Held3D.Nudge.z}, Held3D.NudgeRoll * Hand);
 	if (Handling.Shown() != ShownGun || Handling.InHand() != bGunOut)
 	{
 		ShownGun = Handling.Shown();
@@ -1226,7 +1228,7 @@ FVector APeakCharacter::BoreDirection() const
 	const WeaponSpec& Spec = Weapon().Spec();
 	// In a burst the barrel is still up from the shot before. The bullet goes where the player sees the sights, not where they will settle.
 	const GunPose& Held3D = Handling.Pose();
-	const FRotator Astray = IsPlayerControlled() ? FRotator(Held3D.AimOffPitch, Held3D.AimOffYaw, 0.0) : FRotator::ZeroRotator;
+	const FRotator Astray = IsPlayerControlled() ? FRotator(Held3D.AimOffPitch, Held3D.AimOffYaw * Swap.Side(), 0.0) : FRotator::ZeroRotator;
 	const FQuat View = ViewTilted().Quaternion() * GunOffset() * HandTurn() * Astray.Quaternion();
 
 	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
@@ -1296,6 +1298,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Left = &Gunwork.Left;
 		Grip.Carried = Across.Share();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
+		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
 		bool bTurned[2] = {false, false};
 		for (int32 Side = 0; Side < 2; ++Side)
