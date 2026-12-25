@@ -838,6 +838,197 @@
   ]
  },
  {
+  "id": "Street/AlderDoorTerrace",
+  "kind": "static_mesh",
+  "title": "Door onto a terrace",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderDoorTerrace/AlderDoorTerrace.glb",
+    "sha256": "69dd71ecdb162e95353ad6aded0443d754985aabdb947ce09a519035eccde351",
+    "bytes": 62112
+   }
+  ],
+  "main": "Street/AlderDoorTerrace/AlderDoorTerrace.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1380,
+  "box_cm": [
+   [
+    0.0,
+    -20.0,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    341.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -20,
+     0
+    ],
+    [
+     103.0,
+     0,
+     90.0
+    ]
+   ],
+   [
+    [
+     297.0,
+     -20,
+     0
+    ],
+    [
+     400.0,
+     0,
+     90.0
+    ]
+   ],
+   [
+    [
+     103.0,
+     -10,
+     0
+    ],
+    [
+     110.0,
+     9,
+     335.0
+    ]
+   ],
+   [
+    [
+     290.0,
+     -10,
+     0
+    ],
+    [
+     297.0,
+     9,
+     335.0
+    ]
+   ],
+   [
+    [
+     110.0,
+     -10,
+     240.0
+    ],
+    [
+     290.0,
+     7,
+     248.0
+    ]
+   ],
+   [
+    [
+     0,
+     -4,
+     90.0
+    ],
+    [
+     103.0,
+     -2,
+     335.0
+    ]
+   ],
+   [
+    [
+     297.0,
+     -4,
+     90.0
+    ],
+    [
+     400.0,
+     -2,
+     335.0
+    ]
+   ],
+   [
+    [
+     110.0,
+     -4,
+     248.0
+    ],
+    [
+     290.0,
+     -2,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Glass",
+   "Glass",
+   "Glass"
+  ]
+ },
+ {
   "id": "Street/AlderEdge",
   "kind": "static_mesh",
   "title": "Bronze edge with a line of light",
@@ -2430,6 +2621,228 @@
    200.0,
    145.0,
    290.0
+  ]
+ },
+ {
+  "id": "Street/AlderShutWall",
+  "kind": "static_mesh",
+  "title": "Louvres in a bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShutWall/AlderShutWall.glb",
+    "sha256": "00585e6966ee5d399a88e6f6086a60a65815c7f005e15968cc89590ad4ef63f7",
+    "bytes": 139344
+   }
+  ],
+  "main": "Street/AlderShutWall/AlderShutWall.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2832,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    341.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShutWallCornerLeft",
+  "kind": "static_mesh",
+  "title": "Louvres in a bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShutWallCornerLeft/AlderShutWallCornerLeft.glb",
+    "sha256": "a6408c36523e60a75371ce99e2dcff13adb5f4868ab97395ad55dec0a2052076",
+    "bytes": 139080
+   }
+  ],
+  "main": "Street/AlderShutWallCornerLeft/AlderShutWallCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2824,
+  "box_cm": [
+   [
+    -14.7,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    341.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShutWallCornerRight",
+  "kind": "static_mesh",
+  "title": "Louvres in a bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShutWallCornerRight/AlderShutWallCornerRight.glb",
+    "sha256": "759fcaece2d9eb516f974c98afe75fbdae80198c08c1193c114da8662a92c61a",
+    "bytes": 138824
+   }
+  ],
+  "main": "Street/AlderShutWallCornerRight/AlderShutWallCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2824,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    414.7,
+    15.0,
+    341.0
+   ]
   ]
  },
  {

@@ -229,6 +229,39 @@ def AlderWallNookRight():
 
 # ---------------------------------------------------------------- what the fall did to it
 
+def shut(name, seed, left="", right=""):
+    """A tile without a window, for lifts, ducts and machines: louvres where the others have glass."""
+    kit = look(Kit(name, seed))
+    kit.box((0, 0.05, LOW + 0.05), (WIDE, 0.5, HEAD - 0.05), "Dark", bevel=0)
+    rail(kit, head_rail(LOW), 0.0, WIDE)
+    for i in range(4):
+        upright(kit, i, left, right)
+    for i in range(3):
+        x0, x1, a, b = ends(i, left, right)
+        rail(kit, SILL_RAIL, x0, x1)
+        rail(kit, head_rail(HEAD), x0, x1)
+        pan(kit, a, b, -13, 83, seed * 10 + i)
+        for k in range(24):
+            z = 95.5 + 9.9 * k
+            rail(kit, [(0.6, z + 5.6), (1.0, z + 6.0), (6.4, z + 0.5), (6.4, z - 0.3), (5.9, z - 0.4)], x0, x1)
+    return kit.finish(PACKAGE, title="Louvres in a bronze wall")
+
+
+@maker
+def AlderShutWall():
+    shut("AlderShutWall", 51)
+
+
+@maker
+def AlderShutWallCornerLeft():
+    shut("AlderShutWallCornerLeft", 52, left="corner")
+
+
+@maker
+def AlderShutWallCornerRight():
+    shut("AlderShutWallCornerRight", 53, right="corner")
+
+
 def kink(at, reach, x=0.0, y=0.0, turn=0.0, axis=0.0):
     """A bar that something hit at the height `at`: pushed aside there by x and y and turned, still held `reach` above and below."""
     def move(p):
@@ -657,6 +690,38 @@ def AlderDoor():
         rows += [("Steel", [x1 + 2, 5, part[0]], [x1 + 14, 38, part[1]]), ("Steel", [x1 + 12, 36, part[0]], [x1 + 26, 70, part[1]])]
     rows += [("Steel", [x1 + 28, 80, 0], [x1 + 36, 88, 230])]
     return kit.finish(PACKAGE, title="Open doors under a canopy", extra=blocks(rows) | {"lens": lens})
+
+
+@maker
+def AlderDoorTerrace():
+    """The way out onto a terrace: the same wall with a gap in its middle, one glass leaf slid aside, the other gone."""
+    kit = look(Kit("AlderDoorTerrace", 87), "Bronze", "Panel", "Dark", "Glass")
+    x0, x1, over = 110.0, 290.0, 240.0  # DoorWay of TowerWalls.h
+    kit.box((0, 0.05, LOW + 0.05), (WIDE, 0.6, -0.3), "Dark", bevel=0)
+    rail(kit, head_rail(LOW), 0.0, WIDE)
+    rail(kit, head_rail(HEAD), BAR, WIDE - BAR)
+    pan(kit, BAR, WIDE - BAR, -13, -2.0, 87, nz=3)
+    bar(kit, 0, 1)
+    bar(kit, WIDE, -1)
+    for a, b, i in ((BAR, x0 - 7, 0), (x1 + 7, WIDE - BAR, 1)):
+        kit.box((a, 0.05, -0.2), (b, 0.6, SILL), "Dark", bevel=0)
+        rail(kit, SILL_RAIL, a, b)
+        pan(kit, a, b, 1.5, 83, 870 + i, nx=8)
+    for x in (x0 - 7, x1):
+        prism(kit, soft([(x, -10), (x + 7, -10), (x + 7, 9), (x, 9)]), (-0.2, HEAD - 0.5), lambda z, p, q: (p, q, z), "Bronze")
+    kit.box((x0, -10, over), (x1, 7, over + 8), "Bronze", bevel=0.4)
+    kit.box((x0, -20, -0.5), (x1, 9, 0.4), "Bronze", bevel=0.15)
+    pane(kit, [(x0, -2.6), (x1, -2.6), (over + 8, HEAD - 0.5)])
+    for a, b in ((BAR, x0 - 7), (x1 + 7, WIDE - BAR)):
+        pane(kit, [(a, -2.6), (b, -2.6), (SILL + 2.5, HEAD - 0.5)])
+    # The leaf stands before the window on the left, inside.
+    lo, hi = x0 - 98, x0 - 8
+    for a, b in (((lo, -16, 0.4), (lo + 5, -12, 236)), ((hi - 5, -16, 0.4), (hi, -12, 236)), ((lo, -16, 0.4), (hi, -12, 9)), ((lo, -16, 229), (hi, -12, 236))):
+        kit.box(a, b, "Bronze", bevel=0.3)
+    pane(kit, [(lo + 5, -14), (hi - 5, -14), (9, 229)], 0.8)
+    rows = [("Steel", [0, -20, 0], [x0 - 7, 0, SILL]), ("Steel", [x1 + 7, -20, 0], [WIDE, 0, SILL]), ("Steel", [x0 - 7, -10, 0], [x0, 9, HEAD]), ("Steel", [x1, -10, 0], [x1 + 7, 9, HEAD]), ("Steel", [x0, -10, over], [x1, 7, over + 8]),
+            ("Glass", [0, -4, SILL], [x0 - 7, -2, HEAD]), ("Glass", [x1 + 7, -4, SILL], [WIDE, -2, HEAD]), ("Glass", [x0, -4, over + 8], [x1, -2, HEAD])]
+    return kit.finish(PACKAGE, title="Door onto a terrace", extra=blocks(rows))
 
 
 @maker

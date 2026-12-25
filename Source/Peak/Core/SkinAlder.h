@@ -59,6 +59,14 @@ private:
 		{
 			return tile.Left == End::Corner ? "Street/AlderStumpCornerLeft" : tile.Right == End::Corner ? "Street/AlderStumpCornerRight" : Torn[Pick(tile.Seed, 0, 2)];
 		}
+		if (tile.Is == State::Door)
+		{
+			return "Street/AlderDoorTerrace";
+		}
+		if (tile.Is == State::Blind)
+		{
+			return tile.Left == End::Corner ? "Street/AlderShutWallCornerLeft" : tile.Right == End::Corner ? "Street/AlderShutWallCornerRight" : "Street/AlderShutWall";
+		}
 		if (tile.Left != End::GoesOn)
 		{
 			return tile.Left == End::Corner ? "Street/AlderWallCornerLeft" : "Street/AlderWallNookLeft";
