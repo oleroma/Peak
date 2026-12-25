@@ -253,7 +253,7 @@ inline double HangsDown(const char* model)
 	static constexpr Reach Pieces[] = {
 		{"Street/TornSlabHang110", 182}, {"Street/TornSlabHang180", 182}, {"Street/TornSlabHang280", 209}, {"Street/TornBars", 132}, {"Street/TornCables", 202},
 		{"Street/TornInsulation", 163}, {"Street/TornDuct", 158}, {"Street/TornTray", 160}, {"Street/TornPipe", 135}, {"Street/TornFrame", 220}, {"Street/TornCurtain", 186},
-		{"Street/TornBlind", 201}, {"Street/TornCeiling", 147}, {"Street/TornMonitor", 122}, {"Street/TornRadiator", 134}, {"Street/CedarFrameHung", 348}, {"Street/TornEdge400B", 92}, {"Street/TornEdge200B", 104}};
+		{"Street/TornBlind", 201}, {"Street/TornCeiling", 147}, {"Street/TornMonitor", 122}, {"Street/TornRadiator", 134}, {"Street/CedarFrameHung", 348}, {"Street/TornEdge400B", 75}, {"Street/TornEdge200B", 77}};
 	for (const Reach& piece : Pieces)
 	{
 		if (std::strcmp(piece.Model, model) == 0)
