@@ -11,7 +11,7 @@
 namespace PeakCore
 {
 /** Materials of the parts. Paint is chosen by each placement, all others are the same everywhere. */
-enum class PropFinish : uint8_t { Paint, Wood, DarkWood, Steel, Chrome, Black, White, Cloth, Paper, Window, Glass, Leaf, Soil, Concrete, Rust, RedLamp, Glow, GreenGlow, Dish, Count };
+enum class PropFinish : uint8_t { Paint, Wood, DarkWood, Steel, Chrome, Black, White, Cloth, Paper, Window, Glass, Leaf, Soil, Concrete, Rust, RedLamp, Glow, GreenGlow, Dish, Break, Count };
 
 /** Colours of whole things. The first thirteen follow Surface, so a box hands its own colour on to its model. */
 enum class PropPaint : uint8_t
@@ -35,7 +35,7 @@ inline const PropLook& LookOf(PropFinish finish)
 		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .43, .42, .39, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .42, .398, .337, .9, 0},
 		{"M_Body", .006, .008, .01, .06, 0}, {"M_Glass", .32, .45, .47, .06, 0}, {"M_Body", .035, .085, .028, .6, 0}, {"M_Body", .03, .021, .014, 1, 0},
 		{"M_Concrete", .3, .285, .265, .95, 0}, {"M_Surface", .05, .034, .027, .95, .2}, {"M_Body", .2, .008, .006, .2, 0}, {"M_Glow", 2.2, 1.15, .42, 1, 0},
-		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}};
+		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}, {"M_Break", .33, .31, .275, 1, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropFinish::Count), "one look per finish");
 	return Looks[static_cast<size_t>(finish)];
 }
@@ -2423,27 +2423,191 @@ inline Outline Jagged(uint64_t seed, int corners, double rough)
 	return out;
 }
 
-/** A piece of floor from -1 to 1 in every direction, with crumbled edges and the steel showing. */
+/** A stone of a few centimetres. Eight faces are enough for its size. */
+inline Solid Pebble(Random& chance, const Vec3& at, double r)
+{
+	std::vector<ShapeRing> rings = {{at - Vec3{0, 0, r * chance.Range(0.6, 1.0)}}, {}, {at + Vec3{r * chance.Range(-0.3, 0.3), 0, r * chance.Range(0.5, 1.0)}}};
+	const double turn = chance.Range(0, Pi);
+	for (int n = 0; n < 4; ++n)
+	{
+		const double a = turn + n * Pi * 0.5 + chance.Range(-0.4, 0.4), reach = r * chance.Range(0.7, 1.15);
+		rings[1].push_back(at + Vec3{std::cos(a) * reach, std::sin(a) * reach, r * chance.Range(-0.25, 0.25)});
+	}
+	return Loft(rings);
+}
+
+/** How high a solid reaches above a place, or -1e9 beside it. */
+inline double TopAt(const Solid& solid, double x, double y)
+{
+	double top = -1e9;
+	for (const auto& face : solid.Faces)
+	{
+		const Vec3 &a = solid.Points[static_cast<size_t>(face[0])], &b = solid.Points[static_cast<size_t>(face[1])], &c = solid.Points[static_cast<size_t>(face[2])];
+		const double whole = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+		if (std::fabs(whole) < 1e-9)
+		{
+			continue;
+		}
+		const double v = ((x - a.x) * (c.y - a.y) - (y - a.y) * (c.x - a.x)) / whole, w = ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x)) / whole;
+		if (v >= 0.0 && w >= 0.0 && v + w <= 1.0)
+		{
+			top = std::max(top, a.z + (b.z - a.z) * v + (c.z - a.z) * w);
+		}
+	}
+	return top;
+}
+
+/** The faces of a solid that pass a test on their middle and their normal. The rest makes a second call. */
+template <typename Test>
+Solid Only(const Solid& solid, const Test& test)
+{
+	Solid out{solid.Points, {}};
+	for (const auto& face : solid.Faces)
+	{
+		const Vec3 &a = solid.Points[static_cast<size_t>(face[0])], &b = solid.Points[static_cast<size_t>(face[1])], &c = solid.Points[static_cast<size_t>(face[2])];
+		if (test((a + b + c) * (1.0 / 3.0), Normalized(Cross(b - a, c - a))))
+		{
+			out.Faces.push_back(face);
+		}
+	}
+	return out;
+}
+
+/** Slabs in the street are about this large from the middle, in centimetres. Pieces are modelled at that size, so bars and stones come out round. */
+constexpr Vec3 SlabSize{130, 91, 34};
+
+/** Where the outline of a broken slab turns, and how far its upper and its lower half have broken back from there. */
+struct SlabCorner
+{
+	double X, Y, Upper, Lower;
+};
+inline constexpr SlabCorner SlabLine[] = {{1.0, -.62, .02, .07}, {.97, -.12, .02, .1}, {.82, .08, .09, .02}, {.86, .42, .1, .0}, {.95, .8, .03, .05}, {.62, .95, .0, .08}, {.28, 1.0, .01, .1}, {.13, .85, .1, .02},
+	{-.25, .92, .12, .01}, {-.7, .98, .04, .03}, {-.94, .74, .0, .09}, {-1.0, .25, .01, .08}, {-.86, -.04, .08, .02}, {-.94, -.45, .1, .0}, {-.85, -.86, .02, .06}, {-.45, -1.0, .0, .07}, {-.02, -.89, .07, .02},
+	{.2, -.96, .1, .01}, {.66, -1.0, .01, .05}, {.9, -.86, .0, .09}};
+
+/** A piece of floor from -1 to 1 in every direction. It broke in two layers, stones stand out of its sides, the skin has cracked and in one corner come off, and the bent steel shows. */
 inline void SlabPiece(Maker& m)
 {
-	const Outline shape = Jagged(21, m.Fine ? 18 : 9, 0.16);
-	Random crumble(22);
-	std::vector<ShapeRing> rings;
-	for (const auto& level : {std::array<double, 2>{-1.0, 0.9}, {-0.5, 0.97}, {0.55, 1.0}, {1.0, 0.95}})
+	const int corners = static_cast<int>(std::size(SlabLine)), cut = m.Fine ? 3 : 1, around = corners * cut;
+	Random tear(22);
+	std::vector<double> ragged;
+	for (int n = 0; n < around; ++n)
 	{
+		ragged.push_back(m.Fine ? tear.Range(-0.055, 0.03) : 0.0);
+	}
+	// Up, how much of the inset of either half counts, and an inset of its own. The ledge lies between the halves.
+	struct Level
+	{
+		double Z, Upper, Lower, In, Rough;
+	};
+	static constexpr Level Near[] = {{-1, 0, 1, .07, 1}, {-.62, 0, 1, .015, 1}, {-.1, 0, 1, 0, 1}, {.12, 0, 1, .03, .6}, {.2, 1, 0, .015, .6}, {.62, 1, 0, 0, 1}, {.9, 1, 0, .012, 1}, {1, 1, 0, .035, 1}, {1, 1, 0, .3, 0}, {1, 1, 0, .62, 0}};
+	static constexpr Level Plain[] = {{-1, 0, 1, .07, 0}, {0, 0, .5, 0, 0}, {1, 1, 0, .03, 0}};
+	// The corner where the skin came off, as a share from 0 to 1.
+	const auto flaked = [](double x, double y) { return Ramp(x * 0.8 - y * 0.75 + 0.1 * std::sin(y * 17.0), 0.98, 1.1); };
+	std::vector<ShapeRing> rings;
+	const size_t levels = m.Fine ? std::size(Near) : std::size(Plain);
+	for (size_t l = 0; l < levels; ++l)
+	{
+		const Level& level = m.Fine ? Near[l] : Plain[l];
 		ShapeRing ring;
-		for (const Corner& c : shape)
+		for (int n = 0; n < around; ++n)
 		{
-			const double in = level[1] * crumble.Range(0.94, 1.0);
-			ring.push_back({c.u * in, c.v * in, level[0]});
+			const SlabCorner &a = SlabLine[n / cut], &b = SlabLine[(n / cut + 1) % corners];
+			const double t = static_cast<double>(n % cut) / cut, own = ragged[static_cast<size_t>(n)];
+			// The halves break back in runs from corner to corner and not in a slope.
+			const double back = level.Upper * a.Upper + level.Lower * a.Lower + level.In;
+			const double r = 1.0 - back + (level.Rough > 0.0 ? own + (m.Fine ? tear.Range(-0.028, 0.028) * level.Rough : 0.0) : 0.0);
+			const double x = Lerp(a.X, b.X, t) * r, y = Lerp(a.Y, b.Y, t) * r;
+			double z = level.Z;
+			if (m.Fine && l > 0 && z < 0.95)
+			{
+				z += tear.Range(-0.11, 0.11);
+			}
+			if (m.Fine && l >= 5)
+			{
+				const double rolling = 0.035 * std::sin(x * 3.1 + 1.0) * std::cos(y * 2.7) + 0.02 * std::sin(x * 7.0 + y * 6.0);
+				z += (z > 0.95 ? rolling - 0.04 - (l == 7 ? tear.Range(0.0, 0.07) : 0.0) : 0.0) - flaked(x, y) * (l == 5 ? 0.12 : l == 6 ? 0.34 : 0.36 + tear.Range(-0.05, 0.05));
+			}
+			ring.push_back({x, y, z});
 		}
 		rings.push_back(ring);
 	}
-	m.Add(Loft(rings), PropFinish::Paint, 32);
-	for (int n = 0; n < 5 && m.Fine; ++n)
+	if (m.Fine)
 	{
-		const double y = -0.7 + n * 0.34;
-		m.Path(PropFinish::Rust, {{0.8, y, 0.1}, {1.08, y, 0.1}, {1.2 + n % 2 * 0.1, y + 0.05, n % 3 * 0.7 - 0.5}}, 0.014, {0, 1, 0}, 4);
+		rings.push_back({{0, 0, 0.99}});
+	}
+	Solid slab = Loft(rings);
+	Vec3 lo{1e9, 1e9, 1e9}, hi{-1e9, -1e9, -1e9};
+	for (const Vec3& p : slab.Points)
+	{
+		lo = {std::min(lo.x, p.x), std::min(lo.y, p.y), std::min(lo.z, p.z)};
+		hi = {std::max(hi.x, p.x), std::max(hi.y, p.y), std::max(hi.z, p.z)};
+	}
+	slab.Warp([&](const Vec3& p) { return Vec3{((p.x - lo.x) / (hi.x - lo.x) * 2 - 1) * SlabSize.x, ((p.y - lo.y) / (hi.y - lo.y) * 2 - 1) * SlabSize.y, ((p.z - lo.z) / (hi.z - lo.z) * 2 - 1) * SlabSize.z}; });
+	const auto add = [&m](Solid part, PropFinish finish, double crease)
+	{
+		for (Vec3& p : part.Points)
+		{
+			p = {p.x / SlabSize.x, p.y / SlabSize.y, p.z / SlabSize.z};
+		}
+		m.Add(part, finish, crease);
+	};
+	const auto skin = [](const Vec3& middle, const Vec3& normal) { return std::fabs(normal.z) > 0.8 && (middle.z < -0.9 * SlabSize.z || middle.z > 0.84 * SlabSize.z); };
+	add(Only(slab, skin), PropFinish::Paint, 24);
+	const Solid broken = Only(slab, [&](const Vec3& middle, const Vec3& normal) { return !skin(middle, normal); });
+	add(broken, PropFinish::Break, 9);
+	if (!m.Fine)
+	{
+		return;
+	}
+	// Stones that the break went around.
+	Random chance(24);
+	for (int n = 0; n < 44; ++n)
+	{
+		const auto& face = broken.Faces[static_cast<size_t>(chance.Range(0, static_cast<double>(broken.Faces.size()) - 0.01))];
+		const double v = chance.Range(0.1, 0.5), w = chance.Range(0.1, 0.4);
+		const Vec3 at = broken.Points[static_cast<size_t>(face[0])] * (1 - v - w) + broken.Points[static_cast<size_t>(face[1])] * v + broken.Points[static_cast<size_t>(face[2])] * w;
+		const double r = chance.Range(1.3, 3.4);
+		add(Pebble(chance, {at.x * 0.995, at.y * 0.995, Clamp(at.z, r - SlabSize.z, SlabSize.z - r)}, r), n % 3 == 0 ? PropFinish::Paint : PropFinish::Break, 20);
+	}
+	// Cracks run from the edges inwards and thin out. They are dark ridges a few millimetres high, which nobody can tell from gaps.
+	static constexpr std::array<double, 3> Cracks[][8] = {{{8, 77, 1.5}, {3, 61, 1.3}, {9, 46, 1.2}, {2, 31, 1.1}, {-9, 18, .9}, {-11, 4, .8}, {-22, -9, .6}, {-24, -21, .2}}, {{2, 31, .9}, {15, 24, .9}, {26, 25, .7}, {38, 16, .6}, {47, 15, .5}, {59, 5, .4}, {66, 5, .3}, {74, -1, .1}},
+		{{-106, -4, 1.4}, {-94, -9, 1.2}, {-85, -5, 1.1}, {-73, -16, .9}, {-66, -29, .8}, {-54, -33, .6}, {-49, -45, .4}, {-38, -50, .1}}};
+	for (const auto& crack : Cracks)
+	{
+		std::vector<ShapeRing> line;
+		for (size_t n = 0; n < std::size(crack); ++n)
+		{
+			const auto &from = crack[n > 0 ? n - 1 : 0], &to = crack[std::min(n + 1, std::size(crack) - 1)];
+			const Vec3 at{crack[n][0], crack[n][1], 0}, way = Normalized({to[0] - from[0], to[1] - from[1], 0}), aside = Vec3{-way.y, way.x, 0} * crack[n][2];
+			const double top = TopAt(slab, at.x, at.y);
+			if (top < -SlabSize.z)
+			{
+				continue; // beside the slab
+			}
+			line.push_back({at + aside + Vec3{0, 0, top - 1.2}, at - aside + Vec3{0, 0, top - 1.2}, at + Vec3{0, 0, top + 0.45}});
+		}
+		add(Loft(line), PropFinish::Soil, 24);
+	}
+	// What lies on it.
+	for (int n = 0; n < 9; ++n)
+	{
+		const double x = chance.Range(-95, 100), y = chance.Range(-62, 62), r = chance.Range(2, 6), top = std::max(TopAt(slab, x, y), 0.0);
+		add(Pebble(chance, {x, y, top}, std::min(r, SlabSize.z - top + 1.5)), n % 2 ? PropFinish::Paint : PropFinish::Break, 20);
+	}
+	// A mat of bars half way up, torn off at different lengths and bent by whatever pulled.
+	struct Bar
+	{
+		double Side, At, Out, Drop, Aside; // Side: 1 and -1 along x, 2 and -2 along y
+	};
+	static constexpr Bar Bars[] = {{1, -42, 24, -9, 6}, {1, -14, 33, 12, -7}, {1, 26, 38, -14, 9}, {-1, 43, 30, 10, 5}, {-1, 17, 17, -4, -3}, {-1, -31, 36, -13, -9}, {2, 58, 22, 9, -5}, {2, -46, 27, -11, 8}, {-2, -72, 20, 6, 4}, {-2, 31, 28, -12, -10}};
+	for (const Bar& bar : Bars)
+	{
+		const double sign = bar.Side > 0 ? 1 : -1;
+		const bool along = std::fabs(bar.Side) < 1.5;
+		const double edge = along ? SlabSize.x : SlabSize.y;
+		const auto put = [&](double out, double aside, double up) { return along ? Vec3{sign * out, bar.At + aside, up} : Vec3{bar.At + aside, sign * out, up}; };
+		add(Wire({put(edge * 0.78, 0, 5), put(edge + bar.Out * 0.25, 0, 5), put(edge + bar.Out * 0.7, bar.Aside * 0.4, 5 + bar.Drop * 0.35), put(edge + bar.Out, bar.Aside, 5 + bar.Drop)}, {0.85}, along ? Vec3{0, 1, 0} : Vec3{1, 0, 0}, 5), PropFinish::Rust, 70);
 	}
 }
 
@@ -4216,8 +4380,8 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::StreetLamp: PropShapes::StreetLamp(m); break;
 	case PropKind::Rod: UnitRod(m); break;
 	case PropKind::Plank: PropShapes::Plank(m); break;
-	case PropKind::RockA: m.Add(Rock(61, fine ? 12 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
-	case PropKind::RockB: m.Add(Rock(62, fine ? 11 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
+	case PropKind::RockA: m.Add(Rock(61, fine ? 17 : 7, fine ? 10 : 4), PropFinish::Paint, 24); break;
+	case PropKind::RockB: m.Add(Rock(62, fine ? 17 : 7, fine ? 10 : 4), PropFinish::Paint, 24); break;
 	case PropKind::SlabPiece: PropShapes::SlabPiece(m); break;
 	case PropKind::Crumbs: PropShapes::Crumbs(m); break;
 	case PropKind::BrokenWall: PropShapes::BrokenWall(m); break;
