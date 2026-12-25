@@ -1,5 +1,5 @@
-// The torn places of the three towers with their models: broken ends of floors, the pieces of floor one climbs down and crosses on,
-// and the rooms that were pushed out of the fallen tower. A part of CityLayout: it only adds to Outdoor and takes away from Props.
+// The torn places of the three towers with their models: broken ends of floors, and the pieces of floor one climbs down and crosses
+// on. A part of CityLayout: it only adds to Outdoor and takes away from Props.
 #pragma once
 
 #include "TowerTorn.h"
@@ -93,5 +93,39 @@ inline void CityLayout::TearOpen()
 		}
 	}
 	Props.erase(std::remove_if(Props.begin(), Props.end(), [](const PropPlace& p) { return p.Kind == PropKind::BrokenEdge; }), Props.end());
+
+	BlockIndex index;
+	index.Build(Blocks);
+	const auto below = [&](const Vec3& at, double far) // how much is free under a spot, cm
+	{
+		double ground = 0.0;
+		return index.FindGround(at.x, at.y, at.z - far, at.z - 45.0, ground) ? at.z - ground : far;
+	};
+
+	// Nothing hangs in anybody's way: what would reach lower than a head is shortened, or taken away.
+	const auto tooLow = [&](Placed& p)
+	{
+		const double far = HangsDown(p.Model);
+		if (far <= 0.0)
+		{
+			return false;
+		}
+		double free = 1e9;
+		for (const double x : {-70.0, 0.0, 70.0})
+		{
+			for (const double y : {5.0, 60.0})
+			{
+				free = std::min(free, below(p.At.ToWorld({x, y, 0}), 600.0));
+			}
+		}
+		const double fits = (free - 196.0) / far;
+		if (free >= 600.0 || fits >= 1.0)
+		{
+			return false;
+		}
+		p.Scale.z *= fits;
+		return fits < 0.66;
+	};
+	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), tooLow), Outdoor.end());
 }
 }
