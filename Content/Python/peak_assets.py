@@ -128,6 +128,8 @@ ROLES = {
     "normal": ("TC_NORMALMAP", False, True, "_NORMAL_MAP"),  # ours are in the OpenGL form
     "orm": ("TC_MASKS", False, False, "_SPECULAR"),
     "mask": ("TC_MASKS", False, False, "_SPECULAR"),
+    "sheet": ("TC_BC7", False, False, ""),  # numbers of a flipbook, see peak_fire.py
+    "motion": ("TC_VECTOR_DISPLACEMENTMAP", False, False, ""),  # not compressed: 128 has to stay 128, or still smoke creeps
 }
 
 
@@ -156,7 +158,8 @@ def import_texture(data, extension, name, role, group="WORLD", most=0):
 
 def plain_texture(role):
     """What a master shows where an asset brings no picture. Its kind must match the sampler, so the engine's own won't do."""
-    pixel = {"color": (255, 255, 255), "emissive": (255, 255, 255), "normal": (128, 128, 255), "orm": (255, 255, 255), "mask": (255, 255, 255)}[role]
+    pixel = {"color": (255, 255, 255), "emissive": (255, 255, 255), "normal": (128, 128, 255), "orm": (255, 255, 255), "mask": (255, 255, 255),
+             "sheet": (0, 0, 0), "motion": (128, 128, 0)}[role]
     STAGING.mkdir(parents=True, exist_ok=True)
     path = STAGING / "plain.png"
     png(path, pixel)
@@ -280,7 +283,18 @@ def build_surface(graph):
     peak_surface.build(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (2, build_surface)}
+def build_flames(graph):
+    import peak_fire
+    peak_fire.build_flames(graph)
+
+
+def build_smoke(graph):
+    import peak_fire
+    peak_fire.build_smoke(graph)
+
+
+MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (2, build_surface),
+                   "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke)}
 MADE = {}
 
 
@@ -303,10 +317,10 @@ def master(name):
             else:
                 material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, MASTERS, unreal.Material, unreal.MaterialFactoryNew())
             material.set_editor_property("used_with_instanced_static_meshes", True)
-            if name != "M_RealSurface":
+            if name.startswith("M_RealModel"):
                 material.set_editor_property("used_with_skeletal_mesh", True)
                 material.set_editor_property("used_with_morph_targets", True)
-            optional(material, used_with_static_mesh=True, used_with_nanite=True)
+            optional(material, used_with_static_mesh=True, used_with_nanite=name not in ("M_RealFlames", "M_RealSmoke"))
             build(Graph(material))
             LIB.recompile_material(material)
             finish(material, signature)
@@ -565,8 +579,18 @@ def import_surface(entry, folder, name):
     return [make_instance(f"{folder}/MI_{name}", master("M_RealSurface"), textures, scalars, vectors)]
 
 
-IMPORTERS = {"static_mesh": import_static, "skeletal_mesh": import_skeletal, "surface": import_surface}
-PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_"}
+def import_flipbook(entry, folder, name):
+    import peak_fire
+    parent, given, scalars = peak_fire.parameters(entry)
+    textures = {}
+    for role in ("sheet", "motion"):
+        path = file_at(entry, given[role])
+        textures[role.capitalize()] = import_texture(path.read_bytes(), path.suffix.lower(), path.stem, role, "EFFECTS")
+    return [make_instance(f"{folder}/MI_{name}", master(parent), textures, scalars, {})]
+
+
+IMPORTERS = {"static_mesh": import_static, "skeletal_mesh": import_skeletal, "surface": import_surface, "flipbook": import_flipbook}
+PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "flipbook": "MI_"}
 
 
 def signature_of(entry):
@@ -582,6 +606,11 @@ def expected(entry):
     first = f"{REAL}/{entry['id']}/{PREFIXES[entry['kind']]}{name}"
     parts = [f"{first}_{part}" for part in sorted(set(entry.get("parts", {}).values()))]
     return [first, *parts]
+
+
+def is_done(entry):
+    """Whether everything of it was made, and from this very entry."""
+    return tag_of(expected(entry)[0]) == signature_of(entry) and all(ASSETS.does_asset_exist(path) for path in expected(entry))
 
 
 def import_entry(entry):
@@ -621,7 +650,7 @@ def main(arguments):
             try:
                 if entry["kind"] not in IMPORTERS:
                     raise ValueError(f"kind {entry['kind']} is unknown")
-                if not again and tag_of(expected(entry)[0]) == signature_of(entry) and all(ASSETS.does_asset_exist(path) for path in expected(entry)):
+                if not again and is_done(entry):
                     kept += 1
                     continue
                 import_entry(entry)

@@ -1371,3 +1371,8 @@ def main():
 if unreal.is_editor():
     main()
     prepare_for_nanite()
+    try:
+        import peak_fire
+        peak_fire.prepare()
+    except Exception as error:  # the game then draws its fires with M_Flame and M_Plume
+        unreal.log_warning(f"Peak: the burnt fires are not imported: {error}")

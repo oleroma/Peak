@@ -128,7 +128,7 @@ void APeakGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 	{
 		for (const PeakCore::Fire& Fire : CityActor->Layout().Fires)
 		{
-			EffectsActor->AddFire(Peak::ToUnreal(Fire.Position), Fire.Size, PeakCore::RoomAbove(CityActor->Layout(), Fire.Position, 2600.0));
+			EffectsActor->AddFire(CityActor->Layout(), Fire);
 		}
 	}
 	BallisticsActor = PeakGameModeDetail::SpawnFixture<APeakBallistics>(World);
