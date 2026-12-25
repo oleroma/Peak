@@ -2,9 +2,11 @@
 
 #include "CoreMinimal.h"
 #include "Core/CityLayout.h"
+#include "Core/CrewCalls.h"
 #include "Core/CrewSense.h"
 #include "Core/Encounters.h"
 #include "Core/Tactics.h"
+#include "Core/Teamwork.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Controller.h"
 #include "PeakBot.generated.h"
@@ -36,6 +38,9 @@ public:
 	static constexpr int32 NoticeStrips = 12;
 
 	PeakCore::CrewMood GetMood() const { return Mood; }
+
+	/** Every stretch of every bullet in flight, up to where it stops. The other side hears the crack and what it strikes. */
+	static void BulletFlies(const APeakGameMode& Mode, APeakCharacter& Shooter, const FVector& From, const FVector& To);
 
 	/** An order: this person is there, run. Has to be repeated, because people move. */
 	void HuntDown(APeakCharacter& Target, bool bGunUp = true);
@@ -70,6 +75,12 @@ private:
 	void LookForFallen(const APeakCharacter& Me, const APeakGameMode& Mode);
 	/** Word of something wrong: stops, looks there and stays on edge. */
 	void Startle(const FVector& Place);
+	/** A shot at me that went past. */
+	void DuckFrom(APeakCharacter& Me, APeakCharacter& Shooter, double MissCm);
+	/** Mates who fell where I could see or hear it. */
+	void NoticeLosses(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** Calls it out to the others, unless somebody has just shouted. The player hears it too. */
+	void Say(const APeakCharacter& Me, PeakCore::CrewCall What);
 	void UpdateMood();
 	void Forget();
 	bool Reacted() const { return bVisible && (bWaiting ? Danger >= DangerLimit : Now >= SpottedAt + Reaction); }
@@ -89,6 +100,8 @@ private:
 	/** From standing, nobody walks off before he has turned that way. */
 	bool LooksFirst(const FVector& Way);
 	bool WaitsBehind(const APeakCharacter& Me, const FVector& Way);
+	/** The next steps would lead into a mate's line of fire. */
+	bool WaitsForFire(const APeakCharacter& Me, const FVector& Way);
 	/** Steps out of a narrow place when a mate stands close by: one burst must not get them all. */
 	bool LeavesDoorway(const APeakCharacter& Me);
 	bool HasArrived() const { return Route.Num() > 0 && RouteIndex >= Route.Num(); }
@@ -156,6 +169,14 @@ private:
 	double NextSteps = 0.0;
 	double NextCall = 0.0;
 	double LastHit = -1000.0;
+	PeakCore::Nerve Nerves;
+	double LastCrack = -1000.0;
+	bool bCaughtOut = false;  // was calm when the enemy came into view
+	double HideUntil = 0.0;   // the longest that he stays where he took cover
+	double FireWaitSince = 0.0;
+	double FireFreeUntil = 0.0;
+	double BurstStart = -1000.0;
+	int32 BurstsInOpen = 0;
 
 	bool bVisible = false;    // in view and recognised
 	EPart Shown = EPart::Chest;
