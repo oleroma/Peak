@@ -180,7 +180,7 @@ inline double BoltCycle(WeaponId id, double seconds)
 	return u < Back ? std::sin(u / Back * Pi / 2) : u < Turn ? 1.0 : u < 1.0 ? 1.0 - std::pow((u - Turn) / (1.0 - Turn), 1.5) : 0.0;
 }
 /** When the action is fully open and the case flies. */
-inline double EjectSeconds(WeaponId id) { return id == WeaponId::M870 ? .29 : WorksOf(id).CycleSeconds * .3; }
+inline double EjectSeconds(WeaponId id) { return id == WeaponId::M870 ? .29 : WorksOf(id).CycleSeconds * .16; }
 
 /** Up to the eye with some weight: the gun starts slowly, swings up in an arc and settles without a stop. */
 struct AimPath

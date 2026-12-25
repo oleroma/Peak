@@ -365,7 +365,7 @@ void APeakEffects::AnimateHoles()
 	Near.Sort([&Gap](int32 A, int32 B) { return Gap(A) < Gap(B); });
 
 	// What a hole shows depends only on its seed and the clock, so it does not matter which slots it gets.
-	TArray<FTransform> Sheets, Flakes, Bright;
+	TArray<FTransform> Sheets, Specks, Bright;
 	const auto Place = [](const PeakCore::Hole& Hole, const PeakCore::Drift& Drift, const FVector& Size)
 	{
 		const FQuat Turn = FQuat(FVector::UpVector, Drift.Yaw) * FQuat(FVector::ForwardVector, Drift.Tilt);
@@ -391,7 +391,7 @@ void APeakEffects::AnimateHoles()
 		for (int32 Slot = 0; Slot < PeakEffectLimits::AshPerHole; ++Slot)
 		{
 			const double Age = Life(11.0, Hole.Seed + 5.0, Slot, Seed);
-			Flakes.Add(Place(Hole, PeakCore::DustDrift(Seed, Age), FVector(1.1, 0.9, 0.25)));
+			Specks.Add(Place(Hole, PeakCore::DustDrift(Seed, Age), FVector(1.1, 0.9, 0.25)));
 		}
 	}
 
@@ -450,7 +450,7 @@ void APeakEffects::AnimateHoles()
 	};
 	bool bPaperShown = bDriftShown; // paper and ash come and go together
 	Show(Paper, Sheets, bPaperShown);
-	Show(Ash, Flakes, bDriftShown);
+	Show(Ash, Specks, bDriftShown);
 	Show(Sparks, Bright, bSparksShown);
 }
 
