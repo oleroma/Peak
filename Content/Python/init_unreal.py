@@ -570,6 +570,18 @@ return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1
     LIB.connect_material_property(inputs["Metallic"], "", PROP.MP_METALLIC)
 
 
+def build_paint(material):
+    """Lacquer on cars and buses. One even colour, because stains on it look like marble, and a clear coat that mirrors more
+    from the side. It is only a number less rough there, so it costs no more than the plainest material."""
+    LIB.connect_material_property(colour(material, -500, -200, (0.4, 0.4, 0.4, 1.0)), "", PROP.MP_BASE_COLOR)
+    side = node(material, unreal.MaterialExpressionFresnel, -900, 200, exponent=3.0, base_reflect_fraction=0.0)
+    rough = custom(material, -500, 100, "return max(Roughness * (1.0 - 0.45 * Side), 0.08);", FLOAT1,
+                   Roughness=scalar(material, -900, 60, "Roughness", 0.25), Side=side)
+    LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(scalar(material, -500, 300, "Metallic", 0.0), "", PROP.MP_METALLIC)
+    LIB.connect_material_property(node(material, unreal.MaterialExpressionConstant, -500, 420, r=0.6), "", PROP.MP_SPECULAR)
+
+
 def build_glass(material):
     """Clear in the middle, dusty in streaks, and more of a mirror from the side."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
@@ -1215,6 +1227,7 @@ MATERIALS = (
     ("M_Metal", 3, build_metal),
     ("M_Fabric", 4, build_fabric),
     ("M_Tiles", 1, build_tiles),
+    ("M_Paint", 1, build_paint),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
     ("M_Stain", 5, build_stain),
