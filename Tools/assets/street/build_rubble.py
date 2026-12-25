@@ -16,6 +16,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import street_lib as s  # noqa: E402
 import rubble_concrete as rc  # noqa: E402
 import rubble_office as office  # noqa: E402
+import towers_cedar_broken as cedar  # noqa: E402
 
 PICTURES = s.BUILT / "Street" / "RubblePictures"
 OUT = {}
@@ -565,6 +566,14 @@ def stone_soup(kit, places, sizes, seed, slot="Break", faces=.25):
     rc.put(kit, np.concatenate(vs), np.concatenate(fs), np.array(sl, object), seed=seed)
 
 
+def frame(name, seed, away, face_up=True, count=20000, **more):
+    """A window frame of the tower, or what is left of one, lying on its back or on its face."""
+    k = kit(name, seed)
+    k.own("Precast", {r: cedar.PICTURES / f"precast_{r}.jpg" for r in ("color", "normal", "orm")}, tile=200)
+    cedar.Broken(seed, away, **more).put(k, count, turn=cedar.lying(face_up), centred=True)
+    OUT[name] = k.finish("rubble", sharp=45)
+
+
 def core(name, seed, stones=1700):
     """The inside of every pile: a mound of gravel, radius 100 and 100 high, drawn to size by the game. Seen in the gaps only."""
     r, k = np.random.default_rng(seed), s.Kit(name, seed)
@@ -652,6 +661,10 @@ PIECES = {
     "RubbleTray": lambda n: office.tray(n, 143, member),
     "RubbleCeiling": lambda n: office.ceiling(n, 147, sheet, member),
     "RubblePapers": lambda n: office.papers(n, 149, sheet),
+    "RubbleFrameWhole": lambda n: frame(n, 161, [cedar.both(cedar.plane((40, 15, 300), (-.6, .1, .75)), cedar.plane((9, 0, 0), (-1, 0, .1))), cedar.plane((184, 15, -6), (.75, .1, -.7))]),
+    "RubbleFrameHead": lambda n: frame(n, 163, [cedar.both(cedar.plane((100, 15, 205), (.35, .1, -1)), cedar.plane((100, 0, 0), (-1, 0, 0))), cedar.both(cedar.plane((100, 15, 150), (-.3, 0, -1)), cedar.plane((100, 0, 0), (1, 0, 0)))], face_up=False, lo=(0, 0, 110), count=16000),
+    "RubbleFrameFoot": lambda n: frame(n, 167, [cedar.both(cedar.plane((10, 15, 128), (.2, -.2, 1)), cedar.plane((100, 0, 0), (-1, 0, 0))), cedar.both(cedar.plane((190, 15, 86), (-.2, .3, 1)), cedar.plane((100, 0, 0), (1, 0, 0)))], hi=(200, 30, 170), count=16000),
+    "RubbleFrameLeg": lambda n: frame(n, 171, [cedar.both(cedar.plane((74, 15, 20), (1, .2, .35)), cedar.plane((0, 0, 200), (0, 0, -1))), cedar.both(cedar.plane((52, 15, 320), (1, 0, .3)), cedar.plane((0, 0, 200), (0, 0, 1)))], face_up=False, hi=(130, 30, 335), count=15000),
     "RubbleCore": lambda n: core(n, 99),
     "RubbleCrumbsA": lambda n: crumbs(n, 130, 101),
     "RubbleCrumbsB": lambda n: crumbs(n, 75, 103, 260),

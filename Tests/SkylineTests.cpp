@@ -116,11 +116,20 @@ void Places(const CityLayout& city)
 	EXPECT(static_cast<int>(holes.size()) == stumps); // the tower centres in FindHoles still hold
 	EXPECT(holes.size() > 40 && leaning > 10 && wires > 10);
 
-	const std::vector<ParkedCar> cars = FindCars(city);
-	const auto count = [&](auto what) { return static_cast<int>(std::count_if(cars.begin(), cars.end(), what)); };
-	const int burning = count([](const ParkedCar& c) { return c.Burning; }), lit = count([](const ParkedCar& c) { return c.LightsOn; });
-	std::printf("%zu cars, %d burning, %d with their lights on\n", cars.size(), burning, lit);
-	EXPECT(burning >= 1 && lit >= 2);
+	int cars = 0, burning = 0, lit = 0;
+	for (const Placed& p : city.Outdoor)
+	{
+		const std::string_view model = p.Model;
+		if (Inside(city.Plan.Play, p.At.Origin, 2000.0) && (model.rfind("Street/Car", 0) == 0 || model.rfind("Street/WreckBurnt", 0) == 0))
+		{
+			const bool part = model.find(':') != std::string_view::npos;
+			cars += part ? 0 : 1;
+			lit += part && model.substr(model.find(':')) == ":Lamps" ? 1 : 0;
+			burning += std::any_of(city.Fires.begin(), city.Fires.end(), [&](const Fire& f) { return Length(f.Position - p.At.Origin) < 130.0; }) && !part ? 1 : 0;
+		}
+	}
+	std::printf("%d cars near by, %d burning, %d with their lights on\n", cars, burning, lit);
+	EXPECT(cars > 40 && burning >= 3 && lit > 20);
 }
 
 /** A box seen from above, with what a leaning one adds on every side. */

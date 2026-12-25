@@ -40,6 +40,9 @@ struct Piece
 	double Long, Wide, High;
 	double Round = 0.0;  // 0 flat on top, 1 like half a ball: how others come to lie on it
 	bool Tipped = false; // a model that stands: it has fallen on its back, so Long is how high it was
+	double Open[4] = {0.0, 0.0, 0.0, 0.0}; // a hole in it, from and to, along and across, -1 to 1
+
+	constexpr bool HoleAt(double u, double v) const { return u > Open[0] && u < Open[1] && v > Open[2] && v < Open[3]; }
 };
 
 inline constexpr Piece Plates[] = { // large to small
@@ -52,6 +55,11 @@ inline constexpr Piece Beams[] = {
 inline constexpr Piece Lumps[] = {
 	{"Street/RubbleLumpA", 120, 92, 56, 0.5}, {"Street/RubbleLumpG", 104, 70, 24, 0.1}, {"Street/RubbleLumpB", 84, 66, 50, 0.5}, {"Street/RubbleLumpC", 70, 48, 34, 0.4},
 	{"Street/RubbleLumpH", 62, 54, 20, 0.1}, {"Street/RubbleLumpD", 56, 50, 40, 0.6}, {"Street/RubbleLumpE", 44, 30, 24, 0.5}, {"Street/RubbleLumpF", 30, 26, 18, 0.6}};
+
+/** The precast window frames of the fallen tower, whole ones and what was left of others. */
+inline constexpr Piece Frames[] = {
+	{"Street/RubbleFrameWhole", 360, 199, 30, 0.0, false, {-0.42, 0.88, -0.84, 0.84}}, {"Street/RubbleFrameLeg", 360, 91, 30, 0.0, false, {-0.74, 0.74, -0.5, 1.1}},
+	{"Street/RubbleFrameHead", 218, 199, 30, 0.0, false, {-0.76, 1.1, -0.84, 0.84}}, {"Street/RubbleFrameFoot", 158, 199, 30, 0.0, false, {0.25, 1.1, -0.84, 1.1}}};
 
 /** What flies or rolls away from a heap: flat pieces and small ones. */
 inline constexpr Piece Thrown[] = {
@@ -364,7 +372,7 @@ public:
 				{
 					return false;
 				}
-				p[static_cast<std::size_t>(k)] = {u, v, Height(px, py)};
+				p[static_cast<std::size_t>(k)] = {u, v, piece.HoleAt(u / (a * shortU), v / (b * shortV)) ? -1e6 : Height(px, py)};
 			}
 			high = -1e9;
 			for (std::size_t i = 0; i < Count; ++i)
@@ -407,7 +415,7 @@ public:
 		const double up = thick * std::sqrt(1.0 + slopeU * slopeU + slopeV * slopeV) - sink;
 		Raise(x, y, yaw, a * shortU, b * shortV, [&](double u, double v)
 		{
-			return high + slopeU * u * a * shortU + slopeV * v * b * shortV + up * (1.0 - piece.Round * 0.5 * (u * u + v * v));
+			return piece.HoleAt(u, v) ? -1e9 : high + slopeU * u * a * shortU + slopeV * v * b * shortV + up * (1.0 - piece.Round * 0.5 * (u * u + v * v));
 		});
 		return true;
 	}
@@ -774,7 +782,8 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 		}
 	}
 	bed.Strew(Lumps, bed.Ground * 0.10, longest * 0.8, 1.0, anywhere);
-	bed.Strew(Plates, bed.Ground * 0.66, longest, 0.95, anywhere);
+	bed.Strew(Plates, bed.Ground * 0.60, longest, 0.95, anywhere);
+	bed.Strew(Frames, bed.Ground * 0.24, longest, 1.0, anywhere);
 	bed.Strew(Beams, bed.Ground * 0.12, longest, 1.0, anywhere);
 	bed.Strew(Metal, bed.Ground * 0.26, longest * 0.8, 0.9, anywhere);
 	bed.Strew(Things, bed.Ground * 0.14, longest * 0.7, 1.0, anywhere);
@@ -789,6 +798,7 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 			bed.Stick(piece, at.x, at.y, luck.Range(0.0, 2.0 * Pi), luck.Range(0.85, 1.1), luck.Range(0.4, 1.05), luck.Range(0.32, 0.46));
 		}
 	}
+	bed.Strew(Frames, bed.Beside * 0.08, std::min(longest * 0.7, 400.0), 0.8, outside);
 	bed.Strew(Things, bed.Beside * 0.05, longest * 0.6, 0.8, outside);
 	bed.Strew(Plates, bed.Beside * 0.10, std::min(longest * 0.5, 350.0), 0.8, outside);
 	bed.Strew(Lumps, bed.Ground * 0.20, longest * 0.45, 1.2, [&]() { return bed.Hollow(anywhere, 60.0); });
@@ -917,6 +927,42 @@ inline void Scatter(const Vec3& centre, double radius, unsigned seed, PlacedList
 	bed.Strew(Beams, ground * 0.005, std::min(radius * 0.6, 430.0), 0.7, thinning);
 	bed.Strew(Things, ground * 0.005, radius * 0.4, 0.7, thinning);
 	bed.Strew(Thrown, ground * 0.034, radius * 0.4, 0.9, thinning, true);
+	if (boxes)
+	{
+		bed.Harden(*boxes);
+	}
+}
+
+/** What the fall left on a bay of a roof or a terrace, or on a floor whose ceiling is gone. `share` of the ground lies under it. */
+inline void Strewn(const DeckTile& bay, double share, PlacedList& out, RubbleBoxes* boxes = nullptr)
+{
+	using namespace RubbleParts;
+	constexpr double Half = 400.0;
+	Bed bed(bay.At, Half + 60.0, Half + 60.0, TornParts::SeedOf(bay.Seed, 3u), out);
+	Random& luck = bed.Luck;
+	const double ground = 4.0 * Half * Half * share;
+	// On a floor that leans, most of it slid to the lower side.
+	const double slopeX = bay.At.X.z, slopeY = bay.At.Y.z, steep = std::hypot(slopeX, slopeY);
+	const auto place = [&]()
+	{
+		Vec3 at;
+		for (int k = 0; k < 8; ++k)
+		{
+			const auto side = [&](int up, int down) { return luck.Range(bay.Edge[static_cast<std::size_t>(down)] ? -Half + 50.0 : -Half, bay.Edge[static_cast<std::size_t>(up)] ? Half - 50.0 : Half); };
+			at = {side(0, 2), side(1, 3), 0.0};
+			if (steep < 0.05 || luck.Unit() > 0.5 + 1.2 * (slopeX * at.x + slopeY * at.y) / Half)
+			{
+				break;
+			}
+		}
+		return at;
+	};
+	bed.Lay(Blankets[Field], luck.Range(-120.0, 120.0), luck.Range(-120.0, 120.0), luck.Range(0.0, 2.0 * Pi), luck.Range(0.6, 0.9), 3.0);
+	bed.Strew(Plates, ground * 0.36, 440.0, 0.8, place);
+	bed.Strew(Frames, ground * 0.12, 400.0, 0.8, place);
+	bed.Strew(Metal, ground * 0.10, 300.0, 0.8, place);
+	bed.Strew(Things, ground * 0.10, 320.0, 0.8, place);
+	bed.Strew(Lumps, ground * 0.32, 130.0, 1.0, place, true);
 	if (boxes)
 	{
 		bed.Harden(*boxes);
