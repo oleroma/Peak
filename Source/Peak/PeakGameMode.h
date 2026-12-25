@@ -74,6 +74,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Everyone;
 
 	TMap<TWeakObjectPtr<APeakCharacter>, double> DeadSince;
+	double NextLookBehind = 0.0; // when IsLeftBehind is asked again
 	TMap<TWeakObjectPtr<APeakCharacter>, PeakCore::CrewPost> Posts;
 	int32 KillCount = 0;
 	double LogSeconds = 0.0; // since the last line about how the game runs
