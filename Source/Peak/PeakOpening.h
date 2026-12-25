@@ -69,6 +69,7 @@ private:
 	UPROPERTY() TObjectPtr<APeakCharacter> Guard;
 	UPROPERTY() TObjectPtr<APeakCharacter> Dead;
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Squad;
+	int32 SquadLeft = 3; // who has not been shot yet, in any life
 	UPROPERTY() TObjectPtr<USpotLightComponent> Lamp;
 
 	TWeakObjectPtr<APeakCharacter> LastPlayer;
