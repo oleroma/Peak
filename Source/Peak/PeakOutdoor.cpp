@@ -22,7 +22,8 @@ constexpr int32 PlaceNumbers = 4; // tint and chance, what the materials read fo
 bool IsVehicleGlass(const FName& Model)
 {
 	using namespace PeakCore::Vehicles;
-	for (const PeakCore::VehicleSpec* Vehicle : {&CarSaloon, &CarTaxi, &CarPolice, &BoxLorry, &DeliveryVan, &CityBus})
+	for (const PeakCore::VehicleSpec* Vehicle : {&CarSaloon, &CarTaxi, &CarPolice, &CarHatchback, &CarEstate, &CarSuv, &CarPickup,
+		&BoxLorry, &DeliveryVan, &CityBus, &WreckTaxiSide, &WreckBonnetUp})
 	{
 		if (Model == FName(UTF8_TO_TCHAR(Vehicle->Windows)))
 		{
