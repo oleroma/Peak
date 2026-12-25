@@ -35,8 +35,11 @@ struct WallPlan
 	std::array<Pier, 3> Piers{};
 };
 
-/** Two windows in a tile where there are piers, one across the whole tile where there are none. Bars between panes are thin and stop no bullet. */
-constexpr WallPlan WallPlanOf(TowerLook look)
+/**
+ * Two windows in a tile where the wall has piers in its middle, one where it has none. Bars between panes are thin and stop no bullet.
+ * The hall at the foot of Alder (storey 0) is glass down to the floor between granite piers.
+ */
+constexpr WallPlan WallPlanOf(TowerLook look, int storey = 1)
 {
 	switch (look)
 	{
@@ -44,8 +47,11 @@ constexpr WallPlan WallPlanOf(TowerLook look)
 	case TowerLook::Cedar: return {90.0, 305.0, 6.0, 3, {{{0.0, 20.0}, {185.0, 215.0}, {380.0, 400.0}}}};
 	case TowerLook::Alder: break;
 	}
-	return {};
+	return storey == 0 ? WallPlan{10.0, WallPlan::Ceiling, 2.0, 2, {{{0.0, 35.0}, {365.0, 400.0}, {}}}} : WallPlan{};
 }
+
+/** The wall round roofs and terraces, above the top of their slab. Its outer face lies in the plane of the wall below. */
+inline constexpr double RoofWallHeight = 105.0, RoofWallThickness = 20.0;
 
 /** 4 m of the outer wall of one storey. */
 struct WallTile
