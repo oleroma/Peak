@@ -479,9 +479,13 @@ inline void CityLayout::SetOutCafes()
 	}
 }
 
-/** Debris where a tower came down. */
+/** Debris where a tower came down, for plans without a wreck of their own: PileUp has far more. */
 inline void CityLayout::StrewRubble()
 {
+	if (!Plan.Wrecks.empty())
+	{
+		return;
+	}
 	Random luck(77);
 	for (const Footprint& area : Plan.Fallen)
 	{
@@ -520,46 +524,49 @@ inline void CityLayout::StrewRubble()
 	}
 }
 
-/** The heaps of the plan. Boxes in steps stop people and bullets below what RubblePiles.h puts there. */
+/** The heaps of the plan, and what flew away from them. Boxes stop people and bullets where rubble is seen. */
 inline void CityLayout::PileUp()
 {
-	const size_t from = Blocks.size();
+	RubbleSite site;
+	site.Ground = [this](const Vec3& at) { return Plan.HeightAt(at); };
+	site.Room = [this](const Vec3& at)
+	{
+		const auto within = [&](const Footprint& shape) { return Inside(shape, at); };
+		const auto stands = [&](const Footprint& base) // the tower that fell does not
+		{
+			return within(base) && std::none_of(Plan.Wrecks.begin(), Plan.Wrecks.end(), [&](const StreetPlan::Wreck& wreck) { return Inside(base, wreck.Foot.Origin); });
+		};
+		if (std::none_of(Plan.Fallen.begin(), Plan.Fallen.end(), within) || !Plan.IsOpen(at) || std::any_of(Plan.Towers.begin(), Plan.Towers.end(), stands))
+		{
+			return 0.0;
+		}
+		return std::any_of(Plan.Kept.begin(), Plan.Kept.end(), within) ? 16.0 : 1e9; // one can walk over crumbs
+	};
+	RubbleBoxes boxes;
 	unsigned seed = 300;
+	for (const StreetPlan::Wreck& wreck : Plan.Wrecks)
+	{
+		Wreckage(wreck.Foot, wreck.Half, wreck.Way, wreck.Reach, ++seed, Outdoor, site, &boxes);
+	}
 	for (const StreetPlan::Heap& heap : Plan.Heaps)
 	{
-		Frame foot = Place({}, {heap.At.x, heap.At.y, Plan.HeightAt(heap.At)}, Luck(heap.At) * Pi);
-		Pile(foot, heap.Width, heap.Height, ++seed, Outdoor);
-		for (const double far : {0.72, 0.5, 0.28, 0.12})
-		{
-			const double half = heap.Width * 0.5 * far, high = heap.Height * RubbleParts::CoreHeight(far * 0.9);
-			Add(foot, {-half, -half * 0.55, -20}, {half, half * 0.55, high}, Surface::Rubble);
-			Add(foot, {-half * 0.55, -half, -20}, {half * 0.55, half, high}, Surface::Rubble);
-		}
+		Pile(Place({}, heap.At, Luck(heap.At) * Pi), heap.Width, heap.Height, ++seed, Outdoor, site, &boxes);
 	}
-	for (const StreetPlan::Slide& slide : Plan.Slides)
+	const size_t from = Blocks.size();
+	for (const RubbleBox& box : boxes)
 	{
-		Frame foot;
-		foot.Origin = (slide.From + slide.To) * 0.5;
-		foot.X = Normalized(slide.To - slide.From);
-		foot.Y = Outwards(foot.X);
-		foot.Origin.z = Plan.HeightAt(foot.Origin + foot.Y * 100.0);
-		const Vec3 down{0, 0, foot.Origin.z};
-		Skirt(slide.From + down, slide.To + down, foot.Y, slide.Reach, ++seed, Outdoor);
-		const double half = Length(slide.To - slide.From) * 0.5, high = std::min(slide.Reach * 0.55, 520.0);
-		for (const double far : {0.66, 0.42, 0.2})
-		{
-			Add(foot, {-half, -20, -20}, {half, slide.Reach * far, high * 0.8 * RubbleParts::CoreHeight(far * 0.95)}, Surface::Rubble);
-		}
+		Add(box.At, box.Half * -1.0, box.Half, Surface::Rubble);
 	}
 	Hide(from);
-	// What flew farther lies about in the streets.
-	for (const Footprint& area : Plan.Fallen)
+	// It burns in a few places, not near each other.
+	std::vector<Vec3> burning;
+	for (const RubbleBox& box : boxes)
 	{
-		if (!Plan.Heaps.empty())
+		const Vec3 top = box.At.ToWorld({0, 0, box.Half.z});
+		if (box.Half.x > 40.0 && box.Half.y > 40.0 && Luck(top) < 0.2 && std::none_of(burning.begin(), burning.end(), [&](const Vec3& other) { return Length(other - top) < 900.0; }))
 		{
-			Vec3 middle = StreetPlan::Middle(area);
-			middle.z = StreetPlan::Ground;
-			Scatter(middle, 2600.0, ++seed, Outdoor);
+			AddFire(top, 80);
+			burning.push_back(top);
 		}
 	}
 }
