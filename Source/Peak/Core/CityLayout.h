@@ -4090,9 +4090,13 @@ private:
 				Add(picture, {1, 3.6, -9 - h}, {7, 4, -28}, Surface::Fabric);
 			}
 		}
-		const Frame shade = plumb({x0 + 40, y0 + 200, top});
-		Add(shade, {-1, -1, -70}, {1, 1, 0}, Surface::Steel);
-		Add(shade, {-20, -20, -92}, {20, 20, -70}, Surface::WarmLight); // the one lamp that still burns in here
+		// Two lamps still burn: over his rug, and on the way here behind the heap, where nothing else would show the way.
+		for (const Vec3& nail : {Vec3{x0 + 40, y0 + 200, top}, Vec3{70, 10, top}})
+		{
+			const Frame shade = plumb(nail);
+			Add(shade, {-1, -1, -70}, {1, 1, 0}, Surface::Steel);
+			Add(shade, {-20, -20, -92}, {20, 20, -70}, Surface::WarmLight);
+		}
 		// The rug crept downhill and folded up.
 		Add(Wreck, {x0 - 60, y0 + 120, z}, {x0 + 150, y0 + 285, z + 1.2}, Surface::Fabric);
 		Add(Wreck, {x0 - 52, y0 + 128, z + 1.2}, {x0 + 142, y0 + 277, z + 1.6}, Surface::White);
