@@ -444,6 +444,51 @@
     }
    ]
   },
+  "polyhaven/hessian_230": {
+   "title": "Hessian 230",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/hessian_230",
+   "main": "hessian_230_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/hessian_230/hessian_230_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/hessian_230/hessian_230_1k.gltf",
+     "sha256": "6bf95a97ef8b21ffb4df4f21f66fd7c398aee4ff16ded908e319f75814db87d2",
+     "bytes": 3987
+    },
+    {
+     "path": "DecorSources/polyhaven/hessian_230/textures/hessian_230_spec_ior_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_spec_ior_1k.jpg",
+     "sha256": "0eaf01541298b43458bf6977366216810348966044bc5ae943de487559146c64",
+     "bytes": 1149626
+    },
+    {
+     "path": "DecorSources/polyhaven/hessian_230/textures/hessian_230_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_nor_gl_1k.jpg",
+     "sha256": "6d5a6d23c880dbaae98477ed33dbd5d7c0eeda910a39319aec2d0014892974aa",
+     "bytes": 1030521
+    },
+    {
+     "path": "DecorSources/polyhaven/hessian_230/textures/hessian_230_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_diff_1k.jpg",
+     "sha256": "ef9ac1a0129b6d0f44b6d5beb68db7be7a0adf11e09fe52fd2cdc9370b27d4ba",
+     "bytes": 1062404
+    },
+    {
+     "path": "DecorSources/polyhaven/hessian_230/textures/hessian_230_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_arm_1k.jpg",
+     "sha256": "963ba03b3583a9dcc3a10181a9042de63aec019ee1a8a89c8be77d33a2f6b691",
+     "bytes": 1139496
+    },
+    {
+     "path": "DecorSources/polyhaven/hessian_230/hessian_230.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/hessian_230/hessian_230.bin",
+     "sha256": "3811df8fce5aba48d13c8be0545b9a9f76738ba5c46bfaf5067da7ee8966adf8",
+     "bytes": 2369588
+    }
+   ]
+  },
   "polyhaven/lacquered_cherry_wood": {
    "title": "Lacquered Cherry Wood",
    "author": "Jenelle van Heerden, Rico Cilliers (Poly Haven)",
@@ -1366,6 +1411,172 @@
      ],
      "roughness": 0.9
     }
+   }
+  },
+  "BoothBench": {
+   "from": "own",
+   "shape": "booth_bench",
+   "anchor": "back",
+   "pictures": {
+    "leather": "polyhaven/brown_leather",
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Fabric",
+     [
+      -70,
+      0,
+      0
+     ],
+     [
+      70,
+      60,
+      47
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -70,
+      0,
+      47
+     ],
+     [
+      70,
+      17,
+      111
+     ]
+    ]
+   ]
+  },
+  "PlaceSettingUsed": {
+   "from": "own",
+   "shape": "place_setting_used",
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "texture": 1024
+  },
+  "PlaceSettingSpilled": {
+   "from": "own",
+   "shape": "place_setting_spilled",
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "texture": 1024
+  },
+  "MenuCard": {
+   "from": "own",
+   "shape": "menu_card",
+   "texture": 512
+  },
+  "BreadBasket": {
+   "from": "own",
+   "shape": "bread_basket",
+   "texture": 512,
+   "pictures": {
+    "basket": "polyhaven/wicker_basket_01",
+    "croissant": "polyhaven/croissant",
+    "linen": "polyhaven/rough_linen"
+   }
+  },
+  "WineBucket": {
+   "from": "own",
+   "shape": "wine_bucket",
+   "texture": 1024,
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   }
+  },
+  "HostStand": {
+   "from": "own",
+   "shape": "host_stand",
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      0.85,
+      0.6
+     ],
+     "glow": [
+      9,
+      6,
+      3
+     ],
+     "roughness": 0.9
+    }
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -29,
+      -21,
+      0
+     ],
+     [
+      29,
+      21,
+      107
+     ]
+    ]
+   ]
+  },
+  "ServingTrolley": {
+   "from": "own",
+   "shape": "serving_trolley",
+   "pictures": {
+    "wood": "polyhaven/dark_wood",
+    "linen": "polyhaven/rough_linen"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      -21,
+      72
+     ],
+     [
+      40,
+      21,
+      74
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -40,
+      -21,
+      28
+     ],
+     [
+      40,
+      21,
+      30
+     ]
+    ]
+   ]
+  },
+  "WineShelf": {
+   "from": "own",
+   "shape": "wine_shelf",
+   "anchor": "back",
+   "texture": 2048,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": "Wood"
+  },
+  "TableRunner": {
+   "from": "own",
+   "shape": "table_runner",
+   "pictures": {
+    "hessian": "polyhaven/hessian_230"
    }
   }
  }

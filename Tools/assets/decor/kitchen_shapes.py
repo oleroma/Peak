@@ -441,8 +441,9 @@ class Shape(props_lib.Shape):
         a = o.data.attributes.new("fine", "FLOAT", "FACE")
         a.data.foreach_set("value", numpy.full(len(o.data.polygons), fine, numpy.float32))
 
-    def loft(self, rings, material, caps=True, **more):
-        """A skin over closed rings of points, which all have the same number of points."""
+    def loft(self, rings, material, caps=True, follow=False, **more):
+        """A skin over closed rings of points, which all have the same number of points. With `follow` the picture goes round it
+        like a label round a bottle, instead of being pressed on from the nearest side."""
         bm = bmesh.new()
         rows = [[bm.verts.new(p) for p in ring] for ring in rings]
         n = len(rows[0])
@@ -452,7 +453,23 @@ class Shape(props_lib.Shape):
         if caps:
             bm.faces.new(rows[0])
             bm.faces.new(rows[-1])
-        return self.add(bm, material, **more)
+        o = self.add(bm, material, **more)
+        if follow:
+            v = [V(p) for p in rings[len(rings) // 2]]
+            round_ = [0.0]
+            for i in range(n):
+                round_.append(round_[-1] + (v[(i + 1) % n] - v[i]).length)
+            rise = [0.0]
+            for a, b in zip(rings, rings[1:]):
+                rise.append(rise[-1] + sum((V(q) - V(p)).length for p, q in zip(a, b)) / n)
+            layer = o.data.uv_layers["src"].uv
+            for f in o.data.polygons:
+                if f.loop_total != 4:
+                    continue
+                at = [o.data.loops[l].vertex_index % n for l in f.loop_indices]
+                for l, k in zip(f.loop_indices, at):
+                    layer[l].vector = (round_[n if k == 0 and n - 1 in at else k], rise[o.data.loops[l].vertex_index // n])
+        return o
 
     def cushion(self, lo, hi, material, r=3.0, crown=1.0, corner=None, steps=3, under=True, **more):
         """A soft box: all edges round, the top a little higher in its middle."""
@@ -551,7 +568,7 @@ class Shape(props_lib.Shape):
             v.co = (centre[0] + x * c - y * s, centre[1] + x * s + y * c, max(centre[2] + z, -1e9 if flat is None else flat))
         return self.add(bm, material, **more)
 
-    def drape(self, wide, deep, cell, at, bodies, material, frames=50, turn=0.0, tris=2500, thick=0.3, bend=0.4, weight=0.25, fold=None, drop=None, pins=None, tint=(1, 1, 1), fine=None, selves=True):
+    def drape(self, wide, deep, cell, at, bodies, material, frames=50, turn=0.0, tris=2500, thick=0.3, bend=0.4, weight=0.25, fold=None, disc=False, pins=None, tint=(1, 1, 1), fine=None, selves=True, soft=3):
         """Lets a cloth of wide x deep centimetres fall on `bodies` (objects) and keeps how it lies. `at` is where its middle
         starts, `fold` may move the points of the sheet before, `pins` picks the ones that stay."""
         nx, ny = max(2, round(wide / cell)), max(2, round(deep / cell))
@@ -559,7 +576,10 @@ class Shape(props_lib.Shape):
         verts, uvs = [], []
         for j in range(ny + 1):
             for i in range(nx + 1):
-                u, v = (i / nx - 0.5) * wide, (j / ny - 0.5) * deep
+                u, v = i / nx * 2 - 1, j / ny * 2 - 1
+                if disc:
+                    u, v = u * math.sqrt(1 - v * v / 2), v * math.sqrt(1 - u * u / 2)
+                u, v = u * wide / 2, v * deep / 2
                 p = [u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), 0]
                 if fold:
                     p = fold(*p)
@@ -599,6 +619,10 @@ class Shape(props_lib.Shape):
         o = bpy.data.objects.new("cloth", seen)
         scene.collection.objects.link(o)
         props_lib.select([o])
+        if soft:
+            calm = o.modifiers.new("calm", "SMOOTH")
+            calm.factor, calm.iterations = 0.5, soft
+            bpy.ops.object.modifier_apply(modifier="calm")
         now, half = props_lib.triangles(o), tris * 0.47
         if now > half:
             slim = o.modifiers.new("slim", "DECIMATE")
@@ -655,9 +679,9 @@ def wicker(rows=30, stakes=10, side=1024, seed=5):
     height = numpy.maximum(numpy.maximum(strand, upright), -0.1)
     height = (height + 0.1) / 1.4
     streak = numpy.kron(r.normal(0, 1, (side // 4, side // 32)), numpy.ones((4, 32)))[:side, :side]
-    tone = numpy.where(front, r.normal(1, 0.10, rows)[row], r.normal(0.92, 0.08, stakes)[stake]) + 0.045 * streak
-    tone = tone * (0.36 + 0.64 * numpy.clip(height * 1.35, 0, 1) ** 0.9)
-    warm = numpy.where(front, r.normal(0, 0.03, rows)[row], 0)[..., None] * numpy.array([1, 0.2, -0.9])
+    tone = numpy.where(front, r.normal(1, 0.035, rows)[row], r.normal(0.92, 0.04, stakes)[stake]) + 0.05 * streak
+    tone = tone * (0.26 + 0.74 * numpy.clip(height * 1.3, 0, 1) ** 0.85)
+    warm = numpy.where(front, r.normal(0, 0.012, rows)[row], 0)[..., None] * numpy.array([1, 0.2, -0.9])
     colour = numpy.clip(tone[..., None] * (numpy.array([0.86, 0.80, 0.70]) + warm), 0, 1)
     return keep("wicker", Image.fromarray((colour * 255).astype(numpy.uint8))), keep("wicker_height", Image.fromarray((height.clip(0, 1) * 255).astype(numpy.uint8)), "L")
 
@@ -738,13 +762,174 @@ def tumbler(s, x, y, z=0.0, high=10.0, r=3.6, fill=0.0, liquid="water", sides=16
     s.lathe((x, y, z), [(0, 0.06), (low - 0.25, 0.0), (low, 0.3), (r, high), (r - 0.18, high + 0.05), (at(1.2) - 0.2, 1.2), (0, 1.0)], "clear", sides, node=node)
     if fill:
         top = 1.2 + fill * (high - 1.4)
-        s.lathe((x, y, z), [(0, 1.06), (at(1.2) - 0.26, 1.26), (at(top) - 0.26, top), (0, top - 0.02)], liquid, sides)
+        clear = liquid == "water"  # drawn like the glass itself
+        s.lathe((x, y, z), [(0, 1.06), (at(1.2) - 0.26, 1.26), (at(top) - 0.26, top), (0, top - 0.02)], liquid, sides, node=node if clear else "")
 
 
 WINE = Look("#3a0510", 0.07, vary=0.02, dirt=0, smudge=0)
 WHITEWINE = Look("#c9b26a", 0.07, vary=0.02, dirt=0, smudge=0)
-WATER = Look("#8fa3a6", 0.05, vary=0.01, dirt=0, smudge=0)
 CUTLERY = Look("#bfc0c0", 0.2, 1.0, vary=0.03, smudge=0.15, dirt=0.2)
+
+
+# Bottles: (radius, height) from the foot to where the closure begins, the closure's height, and where a label may sit.
+BOTTLES = {
+    "bordeaux": ([(3.3, 0), (3.7, 0.4), (3.72, 18.6), (3.35, 20.2), (1.75, 22.4), (1.45, 23.4), (1.42, 25.0)], 30.0, (6.0, 15.5)),
+    "burgundy": ([(3.7, 0), (4.1, 0.4), (4.12, 14.5), (3.7, 17.0), (2.2, 21.0), (1.55, 23.6), (1.45, 25.2)], 29.6, (4.5, 12.5)),
+    "sparkling": ([(4.0, 0), (4.4, 0.5), (4.42, 15), (4.0, 18), (2.2, 23), (1.6, 25.4), (1.5, 26)], 31.5, (5.0, 13.0)),
+    "whisky": ([(3.6, 0), (4.0, 0.5), (4.05, 16.0), (3.7, 18.0), (2.0, 19.8), (1.5, 20.6), (1.45, 23.5)], 27.0, (4.5, 14.0)),
+    "vodka": ([(3.3, 0), (3.6, 0.5), (3.65, 21.0), (3.2, 23.0), (1.7, 24.6), (1.45, 25.4), (1.4, 28.0)], 31.0, (7.0, 17.0)),
+    "gin": ([(4.2, 0), (4.6, 0.6), (4.6, 12.5), (4.2, 14.6), (2.2, 16.0), (1.7, 16.8), (1.65, 18.6)], 22.0, (3.2, 11.0)),
+    "round": ([(3.2, 0), (4.6, 1.6), (5.6, 5.0), (5.5, 9.0), (4.2, 12.6), (2.0, 15.0), (1.6, 17.6)], 21.5, (3.0, 9.6)),
+    "tall": ([(3.0, 0), (3.3, 0.5), (3.0, 12.0), (2.6, 20), (1.7, 26), (1.45, 28), (1.4, 30.0)], 34.0, (5.0, 13.0)),
+    "beer": ([(2.8, 0), (3.05, 0.4), (3.05, 12.4), (2.7, 14.4), (1.6, 17.4), (1.3, 19.4), (1.3, 22.0)], 23.0, (3.4, 10.0)),
+    "water": ([(3.6, 0), (4.0, 0.6), (4.0, 17.5), (3.6, 20.0), (1.9, 23.4), (1.5, 24.4), (1.45, 27.4)], 29.4, (6.0, 13.0)),
+}
+LABELS = 16
+
+
+def labels():
+    """Sixteen labels side by side: paper, frames, a small emblem and lines that only look like print."""
+    r, cell, high = random.Random(8), 160, 256
+    papers = ["#e6dfcc", "#d9ceb0", "#ece7da", "#1f2320", "#b9995a", "#e9e3d2", "#5a1e1c", "#dcd4c0", "#26344a", "#e8e0c9", "#c7bfae", "#2f4636", "#e4dbc4", "#101113", "#d8c79a", "#efe9dc"]
+    inks = ["#2a2622", "#5a1f1a", "#1f2f45", "#c9a75c", "#241d14", "#3c5a3e", "#e2cf9d", "#22201d", "#d9c48a", "#7a2a1c", "#1d1b19", "#e0d6b4", "#30415c", "#b9bcbe", "#5b2716", "#a03a22"]
+    whole = Image.new("RGB", (cell * LABELS, high))
+    for n, (paper, ink) in enumerate(zip(papers, inks)):
+        i = Image.new("RGB", (cell, high), paper)
+        d = ImageDraw.Draw(i)
+        if n % 3 != 2:
+            d.rectangle((9, 9, cell - 10, high - 10), outline=ink, width=2 + n % 2)
+        y = 34 + n * 13 % 22
+        c = cell // 2
+        kind = n % 5
+        if kind == 0:
+            d.ellipse((c - 24, y, c + 24, y + 48), outline=ink, width=4)
+            d.polygon([(c, y + 9), (c + 14, y + 37), (c - 14, y + 37)], fill=ink)
+        elif kind == 1:
+            d.polygon([(c, y), (c + 28, y + 26), (c, y + 52), (c - 28, y + 26)], outline=ink, width=4)
+            d.ellipse((c - 7, y + 19, c + 7, y + 33), fill=ink)
+        elif kind == 2:
+            for k in range(9):
+                a = math.pi * (0.1 + 0.8 * k / 8)
+                d.line((c, y + 48, c + 40 * math.cos(a), y + 48 - 44 * math.sin(a)), fill=ink, width=3)
+        elif kind == 3:
+            d.polygon([(c - 44, y + 48), (c - 14, y + 8), (c + 4, y + 30), (c + 16, y + 16), (c + 44, y + 48)], fill=ink)
+        else:
+            d.rectangle((14, y, cell - 15, y + 40), fill=ink)
+        y += 66
+        for w, h in ((r.randint(84, 112), 13), (r.randint(56, 90), 8), (r.randint(70, 104), 3), (r.randint(60, 100), 3), (r.randint(40, 90), 3), (r.randint(50, 80), 6)):
+            if y > high - 26:
+                break
+            x = c - w / 2
+            while x < c + w / 2 - 3:  # words that nobody can read
+                step = r.randint(3, 8) if h > 5 else r.randint(5, 14)
+                d.rectangle((x, y, min(x + step - 2, c + w / 2), y + h), fill=ink)
+                x += step + (4 if r.random() < 0.15 else 0)
+            y += h + r.randint(8, 15)
+        whole.paste(i.filter(ImageFilter.GaussianBlur(0.7)), (n * cell, 0))
+    return keep("labels", whole)
+
+
+def _band(s, x, y, z0, z1, r, cell, of=LABELS, spread=66, steps=6, material="label", turn=0.0, **more):
+    """A label pasted round the front of something round."""
+    half = r * math.sin(math.radians(spread))
+    points = [[(x + (r + 0.03) * math.sin(a), y + (r + 0.03) * math.cos(a), z) for a in [math.radians(spread * (2 * k / steps - 1)) for k in range(steps + 1)]] for z in (z0, z1)]
+    s.grid(points, material, fit=(0, x - half - cell * 2 * half, x + half + (of - 1 - cell) * 2 * half, 2, z0, z1), **more)
+
+
+def bottle(s, x, y, z, kind, tint=(0.02, 0.03, 0.015), label=None, cap=(0.05, 0.05, 0.05), sides=12, fill=None, liquid=(0.45, 0.16, 0.02), scale=1.0, fine=1.0, clear=False, lid=True):
+    """A bottle whose glass is baked, or with `clear` a shell of real glass round what is left in it."""
+    body, high, (l0, l1) = BOTTLES[kind]
+    k = scale
+    body = [(r * k, h * k) for r, h in body]
+    high, l0, l1 = high * k, l0 * k, l1 * k
+    if clear:
+        s.lathe((x, y, z), [(0, 0.1)] + body + [(body[-1][0], high - 1.2)], "clear", sides, node="Glass")
+        if fill:
+            top = body[2][1] * fill
+            s.lathe((x, y, z), [(0, 0.5), (body[1][0] * 0.93, 0.6)] + [(r * 0.94, h) for r, h in body[2:] if h < top] + [(numpy.interp(top, [h for _, h in body[1:]], [r for r, _ in body[1:]]) * 0.94, top), (0, top - 0.02)], "liquid", sides, tint=liquid, fine=fine * 0.7)
+    else:
+        s.lathe((x, y, z), [(0, 0.1)] + body + ([] if lid else [(body[-1][0], high - 0.8), (body[-1][0] + 0.12, high - 0.7), (body[-1][0] + 0.1, high), (body[-1][0] - 0.35, high), (0, high - 1.0)]), "glass", sides, tint=tint, fine=fine)
+    if lid:
+        r, h = body[-1]
+        s.lathe((x, y, z), [(r + 0.02, h - 0.6), (r + 0.12, h - 0.2), (r + 0.12, high - 0.15), (r - 0.1, high), (0, high)], "cap", max(8, sides - 2), tint=cap, fine=fine)
+    if label is not None:
+        _band(s, x, y, z + l0, z + l1, body[2][0], label, steps=max(4, sides // 2), fine=fine * 1.8)
+    return high
+
+
+def spirits(seed, sides=10):
+    """An endless row of bottles as a bar has them, none like the one before: arguments for `bottle`."""
+    r = random.Random(seed)
+    looks = [("whisky", (0.30, 0.10, 0.012)), ("vodka", (0.42, 0.50, 0.50)), ("gin", (0.10, 0.30, 0.22)), ("round", (0.36, 0.17, 0.03)), ("tall", (0.50, 0.30, 0.04)), ("whisky", (0.16, 0.045, 0.01)), ("vodka", (0.05, 0.12, 0.28)), ("bordeaux", (0.03, 0.05, 0.02)),
+             ("gin", (0.46, 0.50, 0.48)), ("tall", (0.28, 0.02, 0.02)), ("whisky", (0.42, 0.22, 0.04)), ("burgundy", (0.05, 0.07, 0.02)), ("vodka", (0.50, 0.52, 0.50)), ("round", (0.12, 0.03, 0.01)), ("sparkling", (0.02, 0.04, 0.02)), ("gin", (0.20, 0.10, 0.28))]
+    last = None
+    while True:
+        n = r.randrange(len(looks))
+        if n == last:
+            continue
+        last = n
+        kind, glass = looks[n]
+        yield dict(kind=kind, tint=tuple(c * r.uniform(0.75, 1.2) for c in glass), label=r.randrange(LABELS), cap=r.choice(((0.03, 0.03, 0.03), (0.45, 0.30, 0.10), (0.30, 0.04, 0.03), (0.40, 0.40, 0.40), (0.08, 0.05, 0.03))), scale=r.uniform(0.92, 1.05), sides=sides)
+
+
+def bottle_looks():
+    return {"glass": Look("#ffffff", 0.07, vary=0.10, dirt=0.05, smudge=0.05), "cap": Look("#ffffff", 0.35, 0.3, vary=0.03, dirt=0.1), "label": Look("#ffffff", 0.6, picture=labels(), dirt=0.05, vary=0.02), "liquid": Look("#ffffff", 0.06, vary=0.05, dirt=0, smudge=0)}
+
+
+def pool(s, points, z, material, high=0.12, **more):
+    """Something spilt: a flat drop with the given outline."""
+    n = len(points)
+    cx, cy = sum(p[0] for p in points) / n, sum(p[1] for p in points) / n
+    ring = lambda k, h: [(cx + (x - cx) * k, cy + (y - cy) * k, z + h) for x, y in points]
+    s.loft([ring(1.0, 0), ring(0.97, high * 0.7), ring(0.86, high)], material, **more)
+
+
+def splash(cx, cy, r, seed, long=1.0, turn=0.0, n=26, rough=0.35):
+    """An uneven round outline."""
+    out = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        q = r * (1 + rough * 2 * (noise.noise(V((math.cos(a) * 1.3 + seed, math.sin(a) * 1.3, seed * 2.7)))) + 0.10 * math.sin(a * 5 + seed))
+        x, y = q * math.cos(a) * long, q * math.sin(a)
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        out.append((cx + x * c - y * s, cy + x * s + y * c))
+    return out
+
+
+def crumpled(s, x, y, z, wide=30, tris=700, seed=1, material="linen", turn=20, on=(), tint=(1, 1, 1)):
+    """A cloth that somebody dropped: it falls on a few balls that are taken away afterwards."""
+    r = random.Random(seed)
+    table = s.box((x - 40, y - 40, z - 3), (x + 40, y + 40, z), "nothing", 0)
+    balls = [s.lathe((x + r.uniform(-0.22, 0.22) * wide, y + r.uniform(-0.22, 0.22) * wide, z), [(0, 0), (2.0, 0.2), (2.4 * r.uniform(0.7, 1.2), 1.4), (1.3, 2.9), (0, 3.2)], "nothing", 10) for _ in range(4)]
+    k = 0.62
+    fold = lambda u, v, w: ((u + 2.2 * math.sin(v * 0.55 + seed)) * k, (v + 2.2 * math.sin(u * 0.5 + seed * 2)) * k, 3.5 + 2.4 * math.sin(u * 0.42 + seed) * math.cos(v * 0.38 + 2 * seed))
+    o = s.drape(wide, wide, wide / 34, (x, y, z + 1.5), [table, *balls, *on], material, frames=34, turn=turn, tris=tris, thick=0.25, bend=0.05, weight=0.15, fold=fold, tint=tint, soft=1)
+    s.forget(table, *balls)
+    return o
+
+
+# Food: colours that vary within a piece, browned where it stuck to the pan.
+def food_looks(tex=None):
+    return {"potato": Look("#c98f3c", 0.42, vary=0.30, speckle=("#7c4518", 2.2, 0.42), grit=0.5, grit_size=0.35, dirt=0.35), "crust": Look("#4a2412", 0.45, vary=0.4, speckle=("#1f0f08", 1.1, 0.45), grit=1.0, grit_size=0.3, dirt=0.4),
+            "meat": Look("#a14a3c", 0.32, vary=0.28, speckle=("#c98276", 0.7, 0.36), grit=0.35, grit_size=0.25, dirt=0.3), "bean": Look("#4d7a2a", 0.35, vary=0.25, dirt=0.4), "sauce": Look("#3a1a0c", 0.16, vary=0.2, dirt=0), "carrot": Look("#d0641c", 0.38, vary=0.2, dirt=0.35),
+            "leaf": Look("#5f8c33", 0.42, vary=0.35, dirt=0.4), "tomato": Look("#b5281a", 0.18, vary=0.12, dirt=0.3), "crumb": Look("#e0c089", 0.75, vary=0.15, speckle=("#b98a4c", 0.5, 0.4), grit=1.2, grit_size=0.3, dirt=0.3)}
+
+
+def _bean(s, x, y, z, turn, long=7.0):
+    a = math.radians(turn)
+    c, d = math.cos(a), math.sin(a)
+    s.pipe([(x + c * u - d * b, y + d * u + c * b, z + h) for u, b, h in ((-long / 2, 0, 0.1), (-long * 0.2, 0.35, 0.3), (long * 0.2, 0.35, 0.3), (long / 2, 0, 0.05))], [0.18, 0.42, 0.42, 0.16], "bean", 6)
+
+
+def _steak(s, x, y, z, turn=0, slices=2, seed=3):
+    """What is left of a steak: a piece with its brown crust and slices that show the inside."""
+    first = marks(s)
+    s.lump((-2.2, 0, 0.9), (4.2, 3.1, 1.35), "crust", seed, 0.16, 0.9, 2, flat=0.0)
+    for i in range(slices):
+        ring = [(q[0], q[1]) for q in oblong(-2.4, 2.4, 0, 2.0, 0.8, 2)]
+        s.loft([[(2.6 + i * 1.5 + t + w * 0.45, u * k, 0.1 + w * k * 0.9) for u, w in ring] for t, k in ((0, 0.96), (0.95, 1.0))], "meat")
+        s.loft([[(2.6 + i * 1.5 + t + w * 0.45, u * 1.05, 0.05 + w * 0.95) for u, w in ring] for t in (0.15, 0.8)], "crust", caps=False)
+    turned(s, first, x, y, z, turn)
 
 
 # ---------------------------------------------------------------- restaurant
@@ -756,11 +941,11 @@ def table_dark(tex):
     r = random.Random(3)
     y = -40.0
     for i, w in enumerate((15.2, 17.4, 14.2, 18.0, 15.2)):
-        up = r.uniform(-0.12, 0.12)
-        s.box((-62.3, y + 0.06, 70.4), (62.3, y + w - 0.06, 75 + up), "top", 0.35, 2, grain="x", tint=(r.uniform(0.85, 1.12),) * 3, fine=1.25)
+        up, light = r.uniform(-0.12, 0.12), r.uniform(0.85, 1.12)
+        s.box((-62.3, y + 0.06, 70.4), (62.3, y + w - 0.06, 75 + up), "top", 0.35, 2, grain="x", tint=(1.75 * light, 1.62 * light, 1.5 * light), fine=1.25)
         y += w
     for x0, x1 in ((-70, -62.4), (62.4, 70)):
-        s.box((x0, -40, 70.2), (x1, 40, 75.1), "top", 0.5, 2, grain="y", tint=(r.uniform(0.86, 1.05),) * 3, fine=1.25)
+        s.box((x0, -40, 70.2), (x1, 40, 75.1), "top", 0.5, 2, grain="y", tint=(1.68, 1.55, 1.44), fine=1.25)
     for x in (-57, 57):
         s.box((x - 5, -33, 0), (x + 5, -23, 70.4), "post", 0.5, 2, skip="+z")
         s.box((x - 5, 23, 0), (x + 5, 33, 70.4), "post", 0.5, 2, skip="+z")
@@ -770,7 +955,7 @@ def table_dark(tex):
         s.box((-52.2, y0, 61), (52.2, y0 + 2.8, 70.3), "post", 0.3, 1, grain="x", skip="+z")
     s.box((-54.2, -3.5, 12.6), (54.2, 3.5, 19.4), "post", 0.4, 2, grain="x")
     wood = dict(across=True, wear=0.3, wear_colour="#6d4a2e", wear_rough=0.5, grime=0.1, dirt=0.4, scratch=0.25)
-    return s, {"top": stuff(tex["wood"], 100, "#ffffff", 0.36, **wood), "post": stuff(tex["wood"], 100, "#d8d0c8", 0.45, **wood)}, (1024, 1024)
+    return s, {"top": stuff(tex["wood"], 100, "#ffffff", 0.34, **wood), "post": stuff(tex["wood"], 100, "#d8d0c8", 0.45, **wood)}, (1024, 1024)
 
 
 def _pedestal(s, high, foot=24.0):
@@ -793,7 +978,7 @@ def table_cloth(tex):
 def table_cloth_round(tex):
     s = Shape(103)
     top = s.lathe((0, 0, 70), [(0, 0), (59.0, 0), (60, 0.8), (60, 3.8), (59.3, 4.5), (0, 4.6)], "wood", 40, fine=0.3)
-    s.drape(198, 198, 2.3, (0.6, 0.9, 77), [top], "cloth", frames=75, turn=9, tris=6800, thick=0.35, bend=0.45)
+    s.drape(188, 188, 1.9, (0.6, 0.9, 77), [top], "cloth", frames=75, turn=9, tris=6800, thick=0.35, bend=0.4, disc=True)
     _pedestal(s, 70.5, 30)
     return s, {"cloth": cloth(tex["linen"], 27, "#d9d6ce", 0.88, 0.7, dirt=0.1), "wood": Look("#5a4634", 0.6), "iron": IRON}, (1024, 1024)
 
@@ -807,9 +992,9 @@ def chair_wicker(tex):
     for z, y, t, half in ((29, -20.5, 6.4, 23.0), (47, -21.0, 6.6, 23.6), (58, -21.7, 6.4, 23.6), (70, -23.0, 6.0, 23.4), (82, -24.9, 5.6, 23.1), (93, -27.2, 5.4, 22.8), (100, -29.0, 5.2, 22.4), (103.2, -29.9, 4.4, 21.8), (104.8, -30.3, 2.8, 20.8), (105.3, -30.4, 1.0, 19.6)):
         k = 1.7 * min(1, max(0, (z - 47) / 30))
         rings.append([(x, yy + y + hollow(x, half, k), z) for x, yy in oblong(-half, half, -t / 2, t / 2, min(t / 2 - 0.05, 2.6), 3)])
-    s.loft(rings, "weave", fine=1.15)
+    s.loft(rings, "weave", fine=1.15, follow=True)
     rings = []
-    for z, grow, r in ((28.5, -1.2, 3.5), (28.2, -0.3, 4), (34, 0.0, 4), (43.6, 0.3, 4), (46.0, -0.3, 4), (47.4, -1.8, 4), (47.9, -4.5, 5), (48.3, -14, 6)):
+    for z, grow, r in ((28.5, -1.2, 3.5), (28.2, -0.3, 4), (34, 0.0, 4), (43.6, 0.3, 4), (46.0, -0.3, 4), (47.3, -1.6, 4)):
         ring = []
         for x, y in oblong(-24 - grow, 24 + grow, -20.0, 27.5 + grow, max(0.5, r), 3):
             up = 0.0
@@ -817,17 +1002,18 @@ def chair_wicker(tex):
                 up = 3.4 * max(0.0, 1 - (x / 20) ** 2) if y > 22 else 3.0 * max(0.0, 1 - ((y - 3) / 19) ** 2) if abs(x) > 20 else 0
             ring.append((x, y, z + up))
         rings.append(ring)
-    s.loft(rings, "weave")
+    s.loft(rings, "weave", follow=True)
+    s.loft([[(x, y, z) for x, y in oblong(-22.4 + i, 22.4 - i, -18.4 + i * 0.3, 25.9 - i, max(1, 4 - i * 0.2), 3)] for z, i in ((47.2, 0), (47.8, 1.6), (48.5, 9))], "weave", fine=1.1)
     for x in (-1, 1):
         for y0, lean in ((23.4, 0.6), (-19.6, -2.6)):
             s.loft([[(x * (20.6 + dx * 1.0) + u, y0 + lean * dx + v, z) for u, v in oblong(-w, w, -w, w, 0.5, 1)] for z, w, dx in ((0, 1.65, 1.0), (0.6, 1.75, 0.98), (31.5, 2.5, 0))], "leg")
-    return s, {"weave": Look("#ffffff", 0.72, picture=colour, picture_cm=26, relief=height, deep=0.42, vary=0.05, dirt=0.3, smudge=0.05), "leg": paint("#c9c1b1", 0.5, wear=0.3, wear_colour="#8f7a5c", dirt=0.35)}, (1024, 1024)
+    return s, {"weave": Look("#ffffff", 0.72, picture=colour, picture_cm=27, relief=height, deep=0.5, vary=0.05, dirt=0.3, smudge=0.05), "leg": paint("#c9c1b1", 0.5, wear=0.3, wear_colour="#8f7a5c", dirt=0.35)}, (1024, 1024)
 
 
 def _napkin(s, x, y, z, turn=0, wide=9.0, long=20.0, layers=3):
     first = marks(s)
     for i in range(layers):
-        s.cushion((-wide / 2 + i * 0.12, -long / 2 + i * 0.2, 0.02 + i * 0.32), (wide / 2 - i * 0.1, long / 2 - i * 0.1, 0.34 + i * 0.32), "linen", 0.15, 0.10, 0.4, 1)
+        s.cushion((-wide / 2 + i * 0.12, -long / 2 + i * 0.2, 0.02 + i * 0.5), (wide / 2 - i * 0.1, long / 2 - i * 0.1, 0.55 + i * 0.5), "linen", 0.24, 0.25, 0.5, 2)
     turned(s, first, x, y, z, turn)
 
 
@@ -836,14 +1022,13 @@ def place_setting_clean(tex):
     s = Shape(105)
     plate(s, 0, 1.5, 0, 13.8, fine=1.1)
     plate(s, 0, 1.5, 0.78, 10.4, "china2", fine=1.1)
-    _napkin(s, 0, 1.5, 2.0, 12, 7.0, 17.5)
+    _napkin(s, 0, 2.0, 2.0, 0, 9.0, 21)
     fork(s, -17.0, 2.5, 0.12, 1)
     fork(s, -20.3, 3.2, 0.12, 0)
     knife(s, 17.0, 2.5, 0.05, 180)
-    knife(s, 17.0, 2.5, 0.05, 0) if False else None
     goblet(s, 17.5, -13.0, 0, 21.0, 4.1)
     tumbler(s, 9.0, -15.5, 0, 10.5, 3.5, 0.55)
-    looks = {"china": CHINA, "china2": Look("#d3d0c8", 0.14, dirt=0.15, vary=0.02), "steel": CUTLERY, "linen": cloth(tex["linen"], 27, "#a79f90", 0.92), "water": WATER}
+    looks = {"china": CHINA, "china2": Look("#d3d0c8", 0.14, dirt=0.15, vary=0.02), "steel": CUTLERY, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92)}
     return s, looks, (512, 512)
 
 
@@ -855,6 +1040,298 @@ def candle_glass(tex):
     s.rod((0, 0, 4.7), (0.12, 0, 6.0), 0.09, "wick", 5, 0)
     s.lathe((0.1, 0, 5.6), [(0, 0), (0.32, 0.25), (0.48, 0.8), (0.42, 1.6), (0.2, 2.6), (0, 3.4)], "flame", 10, node="Glow")
     return s, {"wax": Look("#d8c79c", 0.4, dirt=0.05, vary=0.05), "wick": GAP}, (256, 256)
+
+
+def booth_bench(tex):
+    """A bench with a high back in upright channels of leather, on a dark plinth. Several stand side by side."""
+    s = Shape(107)
+    s.box((-70, 3, 0), (70, 52, 9), "plinth", 0.2, skip="-z")
+    s.box((-70, 0, 9), (70, 58, 26), "shell", 0.4, 1, grain="x")
+    s.cushion((-69.6, 14, 25.5), (69.6, 62.5, 47), "leather", 4.5, 1.6, 5.0, 3, fine=1.1)
+    s.pipe([(-65, 61.4, 42.6), (0, 61.7, 42.6), (65, 61.4, 42.6)], 0.42, "seam", 6)
+    # The back: channels bulge out of a curve that leans back and rolls over at the top.
+    path = [(16.5, 40, 0.3), (16.0, 46, 0.8), (15.0, 58, 1.0), (13.2, 74, 1.0), (11.6, 90, 1.0), (10.6, 101, 1.0), (9.4, 106.4, 0.9), (6.4, 109.4, 0.7), (3.0, 110.2, 0.4), (0.6, 109.0, 0.1), (0.4, 100, 0)]
+    slopes = []
+    for i in range(len(path)):
+        (y0, z0, _), (y1, z1, _) = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
+        d = math.hypot(y1 - y0, z1 - z0)
+        slopes.append(((z1 - z0) / d, -(y1 - y0) / d))
+    count, each = 12, 6
+    rows = []
+    for (y, z, k), (ny, nz) in zip(path, slopes):
+        row = []
+        for i in range(count * each + 1):
+            u = i / each % 1
+            out = 2.6 * k * (abs(math.sin(math.pi * u)) ** 0.55)
+            row.append((-70 + 140 * i / (count * each), y + ny * out, z + nz * out))
+        rows.append(row)
+    s.grid(rows, "leather", grain="z")
+    for x in (-70, 68.8):
+        s.profile([(0, 9), (19, 9), (19, 46), (17.2, 58), (15.4, 74), (13.8, 90), (12.6, 101), (11.0, 107.4), (7.0, 111), (0, 111)], x, x + 1.2, "shell", "x", 0.25, grain="z")
+    s.box((-69, 0, 25), (69, 1.0, 104), "shell", 0, grain="x")
+    hide = dict(dirt=0.5, vary=0.10, smudge=0.12)
+    return s, {"leather": stuff(tex["leather"], 40, "#ffffff", 0.42, 0.8, **hide), "seam": stuff(tex["leather"], 40, "#8a7a70", 0.45, 0.5), "shell": stuff(tex["wood"], 110, "#a89890", 0.38, 0.6, across=True), "plinth": Look("#17181a", 0.6, dirt=0.4, scratch=0.5)}, (1024, 1024)
+
+
+def place_setting_used(tex):
+    """The meal was good: half a steak, potatoes, beans, a fork left on the plate, a napkin thrown down, wine half drunk."""
+    s = Shape(108)
+    plate(s, 0, 1.5, 0, 13.8, fine=1.1)
+    pool(s, splash(-1.0, 2.0, 5.2, 2, 1.3, 20), 0.66, "sauce", 0.1)
+    _steak(s, -3.6, 1.2, 0.72, 25, 2, 3)
+    r = random.Random(5)
+    for k, (x, y) in enumerate(((4.6, -3.2), (6.6, -0.6), (3.2, -5.6))):
+        s.lump((x, y, 1.7), (1.9, 1.5, 1.35), "potato", 4 + k, 0.12, 1.2, 1, flat=0.66, turn=r.uniform(0, 90))
+    s.lump((5.0, 3.6, 1.2), (1.3, 1.5, 0.95), "potato", 9, 0.25, 0.8, 1, flat=0.66)
+    for k in range(6):
+        _bean(s, -4.5 + r.uniform(-2.4, 2.4), 7.4 + r.uniform(-1.2, 1.0), 1.0 + k % 3 * 0.35, r.uniform(-30, 30), r.uniform(5, 7.5))
+    for _ in range(9):
+        s.lump((r.uniform(-8, 8), r.uniform(-6, 9), 0.8), (0.28, 0.24, 0.2), "potato", r.randint(1, 99), 0.3, 1, 0)
+    fork(s, -8.4, 6.8, 1.75, 38, -5)
+    knife(s, 11.0, 5.5, 1.75, 158, -5)
+    crumpled(s, -21.0, 1.0, 0, 34, 900, 4)
+    goblet(s, 17.5, -13.0, 0, 21.0, 4.1, 0.42)
+    tumbler(s, 9.5, -16.0, 0, 10.5, 3.5, 0.3)
+    s.box((14.2, 8.6, 0.0), (15.4, 9.6, 0.5), "crumb", 0.15)
+    return s, {"china": CHINA, "steel": CUTLERY, "wine": WINE, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), **food_looks()}, (1024, 512)
+
+
+def place_setting_spilled(tex):
+    """Somebody jumped up: the glass lies in its wine, the plate is askew, half of the food is on the table."""
+    s = Shape(109)
+    r = random.Random(11)
+    first = marks(s)
+    plate(s, 0, 0, 0, 13.8, fine=1.1)
+    pool(s, splash(0.5, 0.5, 5.0, 5, 1.4, -30), 0.66, "sauce", 0.1)
+    _steak(s, -2.0, -2.4, 0.72, -40, 1, 8)
+    s.lump((4.6, 3.0, 1.6), (1.8, 1.5, 1.3), "potato", 21, 0.12, 1.2, 1, flat=0.66)
+    for k in range(3):
+        _bean(s, -5 + k, 5.6 + k * 0.6, 0.95, -20 + k * 22, 6.5)
+    turned(s, first, -3.0, 2.0, 0.0, 14, 1.6)
+    for k, (x, y, q) in enumerate(((13.6, 9.6, 1.0), (17.4, 5.6, 0.85), (10.8, 13.4, 0.7))):
+        s.lump((x, y, 1.0 * q), (1.8 * q, 1.45 * q, 1.2 * q), "potato", 31 + k, 0.14, 1.2, 1, flat=0.02, turn=r.uniform(0, 90))
+    for k in range(4):
+        _bean(s, 12 + r.uniform(-3, 5), 11 + r.uniform(-3, 4), 0.35, r.uniform(0, 180), r.uniform(5, 7))
+    pool(s, splash(13.5, 10.0, 3.4, 9, 1.5, 40), 0.0, "sauce", 0.08)
+    pool(s, splash(11.0, -9.5, 7.6, 3, 1.75, -14, 40, 0.5), 0.0, "wine", 0.13)
+    for x, y, q in ((-4, -14.5, 0.9), (-7.4, -12.8, 0.5), (24.5, -14, 0.8), (22, -4.2, 0.55)):
+        pool(s, splash(x, y, q, x, 1.2, 10, 10), 0.0, "wine", 0.1)
+    goblet(s, 25.0, -7.6, 0, 21.0, 4.1, lie=(72, 88))
+    fork(s, -20.5, 3.0, 0.15, -24)
+    knife(s, 8.0, 15.4, 0.1, 78)
+    crumpled(s, -17.5, -11.5, 0, 34, 900, 7)
+    return s, {"china": CHINA, "steel": CUTLERY, "wine": Look("#4a0716", 0.1, vary=0.06, dirt=0, smudge=0), "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), **food_looks()}, (1024, 512)
+
+
+def _menu_pages():
+    """A cover and two pages of dishes that exist nowhere."""
+    paper, ink, green = "#e9e2d0", "#2c2722", "#22352c"
+    cover = Image.new("RGB", (512, 720), green)
+    d = ImageDraw.Draw(cover)
+    d.rectangle((26, 26, 485, 693), outline="#b79a5b", width=4)
+    d.rectangle((38, 38, 473, 681), outline="#b79a5b", width=1)
+    d.text((256, 300), "Menu", font=letters(120, "Caladea-Italic.ttf"), fill="#cdb277", anchor="mm")
+    d.line((156, 390, 356, 390), fill="#b79a5b", width=3)
+    d.ellipse((246, 380, 266, 400), fill="#b79a5b")
+    out = Image.new("RGB", (512 * 3, 720), paper)
+    out.paste(cover, (0, 0))
+    pages = (("To begin", [("Tomato soup, basil oil", "8"), ("Beetroot, goat's cheese, walnuts", "11"), ("Smoked trout, cucumber, dill", "13"), ("Warm bread, salted butter", "5")], "From the garden", [("Risotto with wild mushrooms", "19"), ("Roast squash, lentils, sage", "17"), ("Green salad, mustard dressing", "9")]),
+             ("From the fire", [("Steak, potatoes, green beans", "32"), ("Half a chicken, lemon, thyme", "24"), ("Lamb shoulder for two", "46"), ("Sea bass, fennel, olives", "28")], "To finish", [("Dark chocolate tart", "9"), ("Pears in red wine", "8"), ("Three cheeses, quince", "12")]))
+    for n, (a, first, b, second) in enumerate(pages):
+        x0 = 512 * (n + 1)
+        d = ImageDraw.Draw(out)
+        y = 64
+        for head, dishes in ((a, first), (b, second)):
+            d.text((x0 + 256, y), head, font=letters(44, "Caladea-Italic.ttf"), fill="#7a2f22", anchor="mm")
+            d.line((x0 + 200, y + 34, x0 + 312, y + 34), fill="#b79a5b", width=2)
+            y += 72
+            for dish, price in dishes:
+                d.text((x0 + 44, y), dish, font=letters(25, "Caladea-Regular.ttf"), fill=ink, anchor="lm")
+                d.text((x0 + 468, y), price, font=letters(25, "Caladea-Regular.ttf"), fill=ink, anchor="rm")
+                y += 47
+            y += 34
+    return keep("menu", out)
+
+
+def menu_card(tex):
+    """A folded card that stands on the table: a dark cover, the dishes inside."""
+    s = Shape(110)
+    pages = _menu_pages()
+    w, h, t = 15.0, 21.0, 0.14
+    for side, page in ((-1, 1), (1, 2)):
+        a = math.radians(32) * side
+        c, d = math.cos(a), math.sin(a)
+        at = lambda u, v, z: (side * u * c + v * d * side * 0, -abs(u * d) * -1 + v, z)
+        lo, hi = (0, w)
+        inner = [[(side * u * c, u * abs(d) + 0.0, z) for u in (0, w / 2, w)] for z in (0, h)]
+        outer = [[(side * u * c, u * abs(d) - t, z) for u in (0, w / 2, w)] for z in (0, h)]
+        x0, x1 = (-w * c, 0) if side < 0 else (0, w * c)
+        span = x1 - x0
+        s.grid(inner, "page", fit=(0, x0 - page * span, x0 + (3 - page) * span, 2, 0, h), fine=1.2)
+        s.grid(outer, "page", fit=(0, x1 if side > 0 else x1, x1 - 3 * span, 2, 0, h), fine=0.9)
+        rim = [(0, 0, 0), (side * w * c, w * abs(d), 0), (side * w * c, w * abs(d), h), (0, 0, h)]
+        for p, q in zip(rim, rim[1:]):
+            s.grid([[p, q], [(p[0], p[1] - t, p[2]), (q[0], q[1] - t, q[2])]], "rim")
+    return s, {"page": Look("#ffffff", 0.6, picture=pages, dirt=0.08, vary=0.02), "rim": Look("#d9d2c0", 0.8)}, (512, 512)
+
+
+def bread_basket(tex):
+    """A small basket with a napkin, rolls and croissants from scans."""
+    s = Shape(111)
+    s.scan(tex["basket"], (0, 0, 0), 1100, scale=0.78, fine=1.0)
+    s.cushion((-11.5, -8.0, 1.5), (11.5, 8.0, 5.0), "linen", 1.4, 0.6, 4, 2)
+    for x, y, a, b in ((-12.6, -3, 8, 0), (3, 9.2, 0, 8)):
+        s.cushion((x - 5 - a * 0.2, y - 4 - b * 0.1, 5.2), (x + 5 + a * 0.2, y + 4 + b * 0.1, 7.2), "linen", 0.8, 0.5, 2.5, 2, turn=props_lib.around(("y" if a else "x", -22 if a else -24, (x, y, 6))))
+    s.scan(tex["croissant"], (-3.5, -2.6, 4.6), 420, scale=0.72, yaw=24, fine=1.6)
+    s.scan(tex["croissant"], (-1.0, 3.6, 5.0), 420, scale=0.70, yaw=-12, fine=1.6)
+    s.lump((7.6, 0.6, 7.4), (4.4, 4.0, 3.0), "roll", 5, 0.08, 1.2, 2, fine=1.5)
+    s.lump((6.0, -5.0, 6.8), (3.9, 3.6, 2.7), "roll", 6, 0.08, 1.2, 2, fine=1.5)
+    return s, {**s.looks, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), "roll": Look("#b9793a", 0.5, vary=0.3, speckle=("#8a4c1c", 3.0, 0.45), grit=0.6, grit_size=0.6, dirt=0.3)}, (512, 512)
+
+
+def wine_bucket(tex):
+    """A steel bucket on a stand beside the table, a bottle leaning in the ice."""
+    s = Shape(112)
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        c, d = math.cos(a), math.sin(a)
+        s.pipe(bent([(11.4 * c, 11.4 * d, 62), (9.4 * c, 9.4 * d, 40), (8.2 * c, 8.2 * d, 24), (12.5 * c, 12.5 * d, 7), (17.5 * c, 17.5 * d, 0.6)], 3), 0.6, "steel", 8)
+    for z, r in ((62, 11.4), (24, 7.9)):
+        s.pipe([(r * math.cos(k * math.pi / 14), r * math.sin(k * math.pi / 14), z) for k in range(29)], 0.55, "steel", 6)
+    s.lathe((0, 0, 48.5), [(0, 0), (8.6, 0), (9.2, 0.6), (10.6, 19.6), (11.3, 20.4), (11.3, 21.0), (10.7, 21.2), (10.3, 20.0), (10.2, 17.0), (0, 16.6)], "bucket", 28, fine=1.2)
+    for x in (-1, 1):
+        s.pipe(bent([(x * 10.5, -2.2, 65.5), (x * 13.0, -2.0, 66.0), (x * 13.6, 0, 66.0), (x * 13.0, 2.0, 66.0), (x * 10.5, 2.2, 65.5)], 3), 0.5, "steel", 6)
+    r = random.Random(3)
+    for _ in range(15):
+        x, y = r.uniform(-7.6, 7.6), r.uniform(-7.6, 7.6)
+        if math.hypot(x, y) < 8.6:
+            s.box((x - 1.5, y - 1.5, 63.9), (x + 1.5, y + 1.5, 66.7), "ice", 0.5, 1, turn=("xyz"[r.randrange(3)], r.uniform(-50, 50), (x, y, 65.3)))
+    first = marks(s)
+    bottle(s, 0, 0, 0, "burgundy", (0.035, 0.06, 0.015), 5, (0.42, 0.30, 0.10), 16, fine=1.3)
+    turned(s, first, 1.4, 0.6, 57.6, 200, 15)
+    s.cushion((-8, 9.6, 58), (6, 11.4, 70.4), "linen", 0.6, 0.0, 0.8, 2)
+    return s, {**bottle_looks(), "steel": steel("z", rough=0.26), "bucket": steel("z", "#bcbec0", 0.22, smudge=0.16), "ice": Look("#b9c6ca", 0.08, vary=0.06, dirt=0.1), "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92)}, (512, 1024)
+
+
+def host_stand(tex):
+    """Where guests are met: panels of dark wood, a sloping top with the book of the evening, a small brass lamp."""
+    s = Shape(113)
+    s.box((-29, -21, 0), (29, 21, 8), "wood", 0.5, 2, grain="x", skip="-z")
+    s.box((-26, -18, 8), (26, 18, 100), "wood", 0.3, 1, skip="-z+z")
+    for z0, z1 in ((12, 52), (56, 96)):
+        s.box((-22, 17.4, z0), (22, 18.5, z1), "deep", 0.2)
+        for a, b in (((-23.5, z0 - 1.5), (23.5, z0 + 0.8)), ((-23.5, z1 - 0.8), (23.5, z1 + 1.5))):
+            s.box((a[0], 17.8, a[1]), (b[0], 19.6, b[1]), "trim", 0.5, 2, grain="x")
+        for x in (-23.5, 21.2):
+            s.box((x, 17.8, z0 - 1.5), (x + 2.3, 19.6, z1 + 1.5), "trim", 0.5, 2)
+    s.profile([(-22, 99.5), (22, 99.5), (22, 113), (21, 114.2), (19.6, 114.4), (-22, 105.4)], -29, 29, "wood", "x", 0.5, 2)
+    s.box((-28, -21.6, 105.2), (28, -20.4, 107.4), "trim", 0.3, turn=("x", 12, (0, -21, 105.2)))
+    slope = ("x", 12.2, (0, 0, 109.9))
+    for side, tint in ((-1, 1.0), (1, 0.96)):  # the open book
+        rows = []
+        for y in (-15, 13):
+            rows.append([(side * u, y, 110.2 + 1.7 * math.sin(min(1, u / 5.5) * math.pi / 2) * (1 - 0.35 * u / 20)) for u in (0, 1.2, 3, 6, 11, 16, 20)])
+        s.grid(rows, "paper", tint=(tint,) * 3, turn=props_lib.around(slope), fit=(0, 0 if side > 0 else -20.5, 20.5 if side > 0 else 0, 1, 13, -15), fine=1.6)
+    s.box((-20.8, -15.6, 109.9), (20.8, 13.6, 110.5), "cover", 0.2, turn=slope)
+    s.rod((5, -8, 112.7), (15, 1, 114.6), 0.42, "black", 8)
+    s.lathe((22.5, 13, 113.6), [(0, 0.6), (4.6, 0), (4.6, 0.9), (3.4, 1.5), (0.7, 2.0)], "brass", 20)
+    s.pipe(bent([(22.5, 13, 115), (22.5, 13, 127), (21.5, 11.6, 133), (18, 7.6, 135.5), (14.5, 3.6, 133.4)], 4), 0.45, "brass", 8)
+    s.lathe((14.0, 3.0, 128.6), [(5.0, 0), (4.6, 1.8), (2.4, 4.2), (1.2, 5.0), (0, 5.2)], "brass", 20)
+    s.lathe((14.0, 3.0, 128.4), [(4.8, 0.3), (0, 0.25)], "glow", 18, node="Glow")
+    page = Image.new("RGB", (400, 560), "#ded6c2")
+    d = ImageDraw.Draw(page)
+    r = random.Random(3)
+    for k in range(19):
+        y = 50 + k * 26
+        d.line((24, y, 376, y), fill="#a8a192", width=1)
+        if r.random() < 0.8:
+            x = 34
+            for _ in range(r.randint(2, 5)):
+                w = r.randint(20, 62)
+                d.line([(x + q * w / 8, y - 8 + r.uniform(-5, 4)) for q in range(9)], fill="#2b3550", width=2)
+                x += w + 10
+    d.line((90, 30, 90, 530), fill="#b4564a", width=1)
+    wood = dict(across=True, dirt=0.35, scratch=0.15)
+    looks = {"wood": stuff(tex["wood"], 110, "#c9b8ac", 0.32, 0.6, **wood), "deep": stuff(tex["wood"], 110, "#a8978c", 0.36, 0.6, **wood), "trim": stuff(tex["wood"], 110, "#dccabd", 0.3, 0.6, **wood), "brass": BRASS, "black": BLACK, "paper": Look("#ffffff", 0.8, picture=keep("book", page), dirt=0.1), "cover": Look("#26201c", 0.5)}
+    return s, looks, (1024, 1024)
+
+
+def serving_trolley(tex):
+    """Two trays of wood in a frame of brass tubes; a dome and plates for the next course."""
+    s = Shape(114)
+    for x in (-39, 39):
+        for y in (-20, 20):
+            s.rod((x, y, 9), (x, y, 82), 1.1, "brass", 12, 0.2)
+            s.lathe((x, y, 0), [(0, 5), (0.7, 5), (0.7, 9.4)], "black", 8)
+            s.lathe((x - 1.3, y + 1.2, 3.9), [(0, 0), (3.6, 0), (3.9, 0.5), (3.9, 2.1), (3.6, 2.6), (0, 2.6)], "black", 16, "x")
+        s.pipe(bent([(x, -20, 82), (x, -20, 85.5), (x, -17, 87.5), (x, 17, 87.5), (x, 20, 85.5), (x, 20, 82)], 3), 1.1, "brass", 10)
+    for z in (28, 72):
+        s.box((-40, -21, z), (40, 21, z + 2), "wood", 0.4, 2, grain="x", fine=1.2)
+        for y in (-20.6, 20.6):
+            s.rod((-39, y, z + 6), (39, y, z + 6), 0.55, "brass", 8)
+        for x in (-39, 39):
+            s.rod((x, -20, z + 6), (x, 20, z + 6), 0.55, "brass", 8)
+    s.lathe((-16, 0, 74), [(0, 0.3), (14.6, 0.2), (15.6, 1.0), (15.2, 1.4), (13.6, 1.0), (13.4, 2.2), (12.9, 6.5), (10.8, 10.4), (7.0, 13.2), (2.6, 14.6), (1.0, 15.0), (0.9, 16.2), (1.5, 17.2), (1.2, 18.3), (0, 18.7)], "dome", 32, fine=1.2)
+    for k in range(6):
+        s.lathe((18, 0, 74 + k * 1.05), [(0, 0.3), (7, 0.2), (13.0, 1.6), (13.2, 1.9), (12.6, 1.95), (8, 0.8), (0, 0.6)], "china", 28 if k == 5 else 20, fine=1.0 if k == 5 else 0.4)
+    for k in range(4):
+        s.cushion((-34 + k * 0.4, -14, 30 + k * 1.4), (-10, 12 - k * 0.5, 31.6 + k * 1.4), "linen", 0.6, 0.2, 1.0, 2)
+    for x, y in ((6, -8), (14.5, -8), (23, -8), (6, 1), (14.5, 1), (23, 1), (31, -8), (31, 1)):
+        s.lathe((x, y, 30), [(3.2, 0), (3.3, 0.5), (2.9, 9.4), (2.6, 9.9), (0, 9.8)], "tumbler", 12, fine=0.7)
+    return s, {"brass": BRASS, "black": BLACK, "wood": stuff(tex["wood"], 110, "#d8c8bc", 0.32, 0.6, across=True), "dome": steel("z", "#c4c6c8", 0.14, brushed=None, smudge=0.16), "china": CHINA, "linen": cloth(tex["linen"], 27, "#cfcabd", 0.92), "tumbler": Look("#a9b4b4", 0.08, dirt=0.3, vary=0.08)}, (1024, 1024)
+
+
+def wine_shelf(tex):
+    """A tall rack of dark wood: bottles lie neck first in square cells, some stand on the ledge below."""
+    s = Shape(115)
+    r = random.Random(21)
+    for x in (-60, 57.4):
+        s.box((x, 0, 0), (x + 2.6, 34, 210), "wood", 0.25)
+    s.box((-60, 0, 206), (60, 35, 210), "wood", 0.4, 2, grain="x")
+    s.box((-57.4, 0.4, 8), (57.4, 1.6, 206), "back", 0, grain="x", fine=0.35)
+    s.box((-57.4, 2, 0), (57.4, 32, 8), "wood", 0.2, grain="x")
+    s.box((-57.4, 1, 44), (57.4, 35, 47), "wood", 0.4, 2, grain="x")
+    for k, x in enumerate((-57.0, -18.9, 19.2)):  # drawers under the ledge
+        s.box((x, 31, 9), (x + 37.8, 33.4, 43.4), "wood", 0.3, 2, grain="x", tint=(1 + 0.08 * (k - 1),) * 3)
+        s.pipe([(x + 13, 33.2, 38), (x + 13, 35, 38), (x + 24.8, 35, 38), (x + 24.8, 33.2, 38)], 0.5, "brass", 8)
+    cols, rows, x0, z0, wide, high = 8, 11, -57.4, 76.0, 114.8, 130.0
+    cw, ch = wide / cols, high / rows
+    for i in range(1, cols):
+        s.box((x0 + i * cw - 0.5, 2, z0), (x0 + i * cw + 0.5, 32, z0 + high), "wood", 0.1, skip="-y-z+z", fine=0.7)
+    for j in range(rows):
+        s.box((x0, 2, z0 + j * ch - 0.55), (x0 + wide, 32.4, z0 + j * ch + 0.55), "wood", 0.1, grain="x", skip="-y", fine=0.7)
+    for j in range(rows):
+        for i in range(cols):
+            if r.random() < 0.09:
+                continue
+            x, z = x0 + (i + 0.5) * cw + r.uniform(-0.6, 0.6), z0 + j * ch + 4.5
+            foil = r.choice(((0.20, 0.02, 0.03), (0.38, 0.27, 0.09), (0.03, 0.03, 0.035), (0.05, 0.11, 0.05), (0.35, 0.33, 0.30), (0.06, 0.05, 0.16), (0.20, 0.02, 0.03)))
+            out = r.uniform(-1.4, 0.8)
+            s.lathe((x, 4 + out, z), [(3.7, 0), (3.72, 14.5), (3.2, 16.6), (1.75, 18.8), (1.5, 20.4)], "glass", 8, "y", tint=(0.02, 0.035, 0.012) if r.random() < 0.7 else (0.10, 0.09, 0.03), fine=0.8)
+            s.lathe((x, 4 + out, z), [(1.55, 20.0), (1.6, 25.6), (1.75, 26.0), (1.7, 27.4), (0, 27.4)], "cap", 8, "y", tint=foil, fine=1.3)
+    x = -52.0
+    for kind in ("bordeaux", "burgundy", "bordeaux", "sparkling", "burgundy", "bordeaux", "bordeaux", "sparkling", "burgundy", "bordeaux"):
+        bottle(s, x, 20 + r.uniform(-3, 3), 47, kind, (0.02, 0.035, 0.012) if r.random() < 0.75 else (0.14, 0.12, 0.03), r.randrange(LABELS), r.choice(((0.20, 0.02, 0.03), (0.40, 0.28, 0.09), (0.03, 0.03, 0.035))), 10)
+        x += 11.4 + r.uniform(-0.8, 0.8)
+    looks = {**bottle_looks(), "wood": stuff(tex["wood"], 110, "#cdbdb2", 0.4, 0.6, across=True, dirt=0.5), "back": stuff(tex["wood"], 110, "#7d6f66", 0.55, 0.4, across=True, dirt=0.5), "brass": BRASS}
+    return s, looks, (1024, 2048)
+
+
+def table_runner(tex):
+    """A coarse woven strip for the length of a table, with fringes."""
+    s = Shape(116)
+    r = random.Random(4)
+    nx, ny = 34, 5
+    rows = [[(-64 + 128 * i / nx, (-17.5 + 35 * j / ny) + 0.25 * math.sin(i * 0.7 + (0 if j < 3 else 2)) * abs(j / ny * 2 - 1), 0.34 + 0.13 * math.sin(i * 0.55) * math.sin(j * 1.1 + i * 0.1)) for i in range(nx + 1)] for j in range(ny + 1)]
+    s.grid(rows, "weave")
+    for y in (0, ny):
+        s.grid([rows[y], [(x, yy, 0.0) for x, yy, _ in rows[y]]], "weave")
+    for side in (-1, 1):
+        s.grid([[row[0 if side < 0 else nx] for row in rows], [(row[0 if side < 0 else nx][0], row[0 if side < 0 else nx][1], 0) for row in rows]], "weave")
+        for k in range(26):
+            y = -16.9 + k * 1.35
+            s.box((min(side * 64, side * 69), y - 0.32, 0.03), (max(side * 64, side * 69), y + 0.32, 0.22), "weave", 0, turn=("z", r.uniform(-6, 6), (side * 64, y, 0)), skip="-z")
+    return s, {"weave": stuff(tex["hessian"], 27, "#ffffff", 0.95, 1.2, dirt=0.1, picture_mix=0.75)}, (1024, 512)
 
 
 # ---------------------------------------------------------------- bar
@@ -963,7 +1440,7 @@ def bar_stool_wood(tex):
             hi[2] += 1.0
             s.box(lo, hi, "leg", 0.45, 2, grain=sides)
     wood = dict(across=True, wear=0.45, wear_colour="#7d5434", wear_rough=0.4, grime=0.15, dirt=0.4, scratch=0.4)
-    return s, {"seat": stuff(tex["wood"], 110, "#e8d6c8", 0.3, 0.8, **wood), "leg": stuff(tex["wood"], 110, "#b5a294", 0.4, 0.8, **wood)}, (1024, 1024)
+    return s, {"seat": stuff(tex["wood"], 110, "#d6c9bf", 0.3, 0.8, **wood), "leg": stuff(tex["wood"], 110, "#b5a294", 0.4, 0.8, **wood)}, (1024, 1024)
 
 
 def pendant_bulb(tex):
