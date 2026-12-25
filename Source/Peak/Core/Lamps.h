@@ -4,7 +4,7 @@
 //
 // The scale is that of the picture and not of a real night, but what stands beside each other is as in a real one: under a street
 // lamp there is about as much light as under a ceiling lamp, a fire of a metre gives a little more than a lamp, a shade on a table
-// a seventh of it, and all of them far more than the moon. At EV -0.2 a pale wall under a lamp looks as it does in a photo.
+// a seventh of it, and all of them far more than the moon. At EV -0.4 a pale wall under a lamp looks as it does in a photo.
 // The colours are what a camera shows that is set between lamplight and daylight, or every room would drown in orange.
 #pragma once
 
@@ -61,7 +61,8 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 	}
 	else
 	{
-		light.Candela = cosy ? 105.0 : 140.0;
+		light.Candela = cosy ? 88.0 : 140.0;
+		light.Reach = cosy ? 1050.0 : 1200.0;
 		light.Colour = cosy ? Vec3{1.0, 0.76, 0.48} : Vec3{1.0, 0.92, 0.80};
 		// Like office lamps with a grid: a pool of light under each, and an edge on the wall above which it gets dark. LightField has it dark
 		// from the same angles on, 53 to 76 degrees.

@@ -99,6 +99,7 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	SkyLight->SetVolumetricScatteringIntensity(Profile.Ambient / Eye.Ambient);
 	// Beside real lamps the moon has to be stronger. The haze keeps its brightness here too.
 	MoonLux = Eye.Moon;
+	Moon->SetIndirectLightingIntensity(Eye.MoonBounce);
 	Moon->SetVolumetricScatteringIntensity(PeakSkyLook::NightMoon / Eye.Moon);
 	ShowLight();
 	Haze->SetVolumetricFog(Profile.Haze);

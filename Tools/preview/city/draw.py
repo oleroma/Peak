@@ -432,6 +432,8 @@ def draw_moon(shelf):
     light = bpy.data.lights.new("Moon", "SUN")
     light.energy, light.angle = shelf.moon, math.radians(0.5357)
     light.color = [((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (168, 208, 230)]
+    s = Sheet(light)
+    s.finish(s.emission((1.0, 1.0, 1.0), s.lerp(shelf.moon_bounce, 1.0, s.calc("LESS_THAN", s.ray("Ray Depth"), 1.5))), "ShaderNodeOutputLight")
     pitch, yaw = math.radians(-32.0), math.radians(52.0)
     way = Vector((math.cos(pitch) * math.cos(yaw), -math.cos(pitch) * math.sin(yaw), math.sin(pitch)))
     show("Moon", light, way.to_track_quat("-Z", "Y").to_matrix().to_4x4())

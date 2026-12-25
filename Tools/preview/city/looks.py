@@ -15,7 +15,6 @@ KINDS = ["Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wo
 
 
 SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (255, 205, 195))
-LEAK = 0.35  # how much of 1.5 times the sky's light Lumen lets into closed rooms, all of it from surfaces 10 m away
 
 
 def table_of(code, name):
@@ -52,7 +51,8 @@ class Shelf:
         quality = (root / "Source" / "Peak" / "Core" / "Quality.h").read_text(encoding="utf-8")
         lens = [float(number) for number in re.findall(r"-?[\d.]+(?=f)", re.findall(r"return \{([^}]*)\}", quality[quality.index("LensFor"):])[1])]
         self.air = level["sky"]
-        self.ambient, self.leak, self.moon = lens[0] * self.air["sky_light"], LEAK * 1.5 / lens[0], lens[-1] * self.air["moon"]
+        self.ambient, self.leak = lens[0] * self.air["sky_light"], lens[1]  # the leak is what Lumen lets into closed rooms, all of it from surfaces 10 m away
+        self.moon, self.moon_bounce = lens[8] * self.air["moon"], lens[9]
         self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]))
 
     def path(self, entry, name):
