@@ -17,7 +17,7 @@ namespace PeakBotDetail
 {
 constexpr double SearchPace = 0.5;
 constexpr double StoreyHeight = PeakCore::CityLayout::StoreyHeight;
-constexpr double PeekDeg = 28.0;
+constexpr double PeekDeg = 32.0;
 constexpr double SeriousWound = 1.2; // ml/s, a hole that will not close in time by itself
 
 FVector FeetOf(const APeakCharacter& Character)
@@ -2172,17 +2172,27 @@ bool APeakBot::FindPeek(const APeakCharacter& Me, int32 Steps)
 			{
 				continue;
 			}
-			// A bit further behind the edge hides the shoulder as well, if the lean still reaches.
-			const FVector Deeper = Shift - Right * (Side * 14.0);
-			if (LeanNeeded(Me, Side, Deeper) > 0.0)
-			{
-				Shift = Deeper;
-			}
 			const FVector Hip = Me.GetActorLocation();
-			const FVector Way = Shift.GetSafeNormal() * (Shift.Size() + 25.0);
-			if (!IsFloorAhead(Me, Shift) || (Step > 0 && !ClearLine(GetWorld(), Hip, Hip + Way, &Me)))
+			const auto CanStandAt = [&](const FVector& There)
+			{
+				const FVector Way = There.GetSafeNormal() * (There.Size() + 25.0);
+				return IsFloorAhead(Me, There) && (Step == 0 || ClearLine(GetWorld(), Hip, Hip + Way, &Me));
+			};
+			if (!CanStandAt(Shift))
 			{
 				continue;
+			}
+			// As far behind the edge as the lean still reaches out of, or a shoulder shows while the head is hidden.
+			// Barrel is how much further than the eye the gun has to come out, so that it doesn't go through the wall.
+			constexpr double Barrel = 6.0;
+			for (const double Deeper : {35.0, 28.0, 21.0, 14.0, 7.0})
+			{
+				const FVector There = Shift - Right * (Side * Deeper);
+				if (LeanNeeded(Me, Side, There - Right * (Side * Barrel)) > 0.0 && CanStandAt(There))
+				{
+					Shift = There;
+					break;
+				}
 			}
 			PeekSide = Side;
 			PeekSpot = PeakBotDetail::FeetOf(Me) + Shift;

@@ -433,6 +433,7 @@ private:
 		Grip.Off[1] = Pose.Bones.Off[1];
 		Grip.Left = &Handling.Pose().Left;
 		Grip.Carried = Across.Share();
+		Grip.Rests = Across.Rests();
 		Grip.Shouldered = 1.0;
 		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
