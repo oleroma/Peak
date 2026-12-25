@@ -6,6 +6,7 @@ are pushed out of what is in their way. `Soft` is a Shape that bakes itself: clo
 folds go into the normal map, and lamps get a picture of the light on their shades. `waves` and `creases` make the small disorder.
 """
 import math
+import os
 import pathlib
 import random
 import tempfile
@@ -301,10 +302,12 @@ def _keep(o, wanted):
     return o
 
 
-def mended(a, bad=None):
-    """Rays that found no fine surface leave black spots: they take the colour of what is around them. So do those of `bad`,
-    which began behind the next layer of the cloth."""
+def mended(a, bad=None, empty=None):
+    """Rays that found no fine surface leave black spots, or the colour `empty` that was there before: they take the colour of
+    what is around them. So do those of `bad`, which began behind the next layer of the cloth."""
     hole = (a == 0).all(-1)
+    if empty is not None:
+        hole |= (np.abs(a.astype(np.int16) - np.array(empty, np.int16)) <= 1).all(-1)
     if bad is not None:
         hole |= bad
     if hole.any():
@@ -649,7 +652,7 @@ class Soft(Shape):
             a = (a.reshape(height, width, 4)[::-1, :, :3] * 255 + 0.5).clip(0, 255).astype(np.uint8)
             if kind == "normal":  # no normal looks into the cloth
                 bad = a[..., 2] < 118
-            picture = mended(a, bad)
+            picture = mended(a, bad, {"color": (102, 102, 102), "orm": (255, 204, 0)}.get(kind) if cloths else None)
             if kind == "orm":  # few rays leave grain in the shadows
                 r, g, b = picture.split()
                 picture = Image.merge("RGB", (r.filter(ImageFilter.GaussianBlur(1.2)), g, b))
@@ -694,8 +697,18 @@ def fabric(colour, weave=0.0, rough=0.9, **more):
     return Look(colour, rough, **{"weave": weave, "vary": 0.035, "dirt": 0.22, "smudge": 0.04, "grit": 0.12, "grit_size": 0.3, **more})
 
 
+def upright(picture):
+    """The same picture turned by 90 degrees: in most veneers the grain runs across, our boxes want it along v."""
+    turned_one = pathlib.Path(tempfile.gettempdir()) / f"peak_upright_{pathlib.Path(picture).stem}.png"
+    if not turned_one.exists():
+        part = turned_one.with_suffix(f".{os.getpid()}.png")
+        Image.open(picture).convert("RGB").rotate(90, expand=True).save(part)
+        part.replace(turned_one)
+    return turned_one
+
+
 def veneer(tex, name, tone="#ffffff", rough=0.5, cm=100, **more):
-    return Look(tone, rough, picture=tex[name], picture_cm=cm, **{"vary": 0.05, "dirt": 0.3, "smudge": 0.1, "grit": 0.05, "scratch": 0.15, **more})
+    return Look(tone, rough, picture=tex[name] if name == "oak" else upright(tex[name]), picture_cm=cm, **{"vary": 0.05, "dirt": 0.3, "smudge": 0.1, "grit": 0.05, "scratch": 0.15, **more})
 
 
 LINEN = fabric("#d6d3cc", 0.16)
@@ -1305,7 +1318,7 @@ def lamp_desk(tex):
         for i in range(2):
             p, q = (x, -15.0 - i * 0.6, 9), (x, -18.6 - i * 0.6, 19)
             s.rod(p, q, 0.55, "spring", 8, 0)
-    turn = lib.around(("x", -24, c))
+    turn = lib.around(("x", 24, c))
     head = [(1.9, 4.2), (2.4, 3.2), (2.6, 0), (3.0, -1.2), (5.2, -3.8), (7.6, -8.4), (8.6, -12.4), (8.7, -13.4)]
     way = (0, math.sin(math.radians(24)), -math.cos(math.radians(24)))  # where the lamp points
     axis = lambda q: [sum((q[i] - c[i]) * way[i] for i in range(3)) - 17, *(q[i] - c[i] for i in range(3))]
@@ -1355,9 +1368,9 @@ def pendant_metal(tex):
     """A dome of black enamel, light inside, 90 cm in all."""
     s = Soft(209, False)
     _hang(s, -64, "enamel")
-    s.lathe((0, 0, 0), [(0.5, -62), (1.9, -62.8), (2.4, -64), (2.4, -69.5), (3.2, -70.6)], "brass", 20)
+    s.lathe((0, 0, 0), [(0.5, -62), (1.9, -62.8), (2.4, -64), (2.4, -69.5), (3.2, -70.6)], "brass", 20, facing=away(0, 0, -72))
     dome = [(3.0, -70), (7.5, -70.8), (12.5, -73.2), (16.4, -77.4), (18.4, -83), (19.0, -88.6), (19.4, -89.6)]
-    s.lathe((0, 0, 0), dome, "enamel", 44, facing=away(0, 0, -94))
+    s.lathe((0, 0, 0), [(0, -69.7)] + dome, "enamel", 44, facing=away(0, 0, -94))
     s.lathe((0, 0, 0), [(r - 0.35, h - 0.3) for r, h in dome][::-1], "inside", 44, node="Glow", facing=towards(0, 0, -94))
     s.lathe((0, 0, 0), [(19.4, -89.6), (19.5, -89.9), (19.05, -89.9)], "enamel", 44)
     s.light["inside"] = {"at": (0, 0, -80), "near": 7, "least": 0.35, "most": 0.78, "power": 1.4}
@@ -2090,7 +2103,11 @@ def blanket_folded(tex):
     P[..., 0] += 0.25 * shift
     P[..., 2] = P[..., 2] * (1 - 0.1 * np.abs(2 * u / wide - 1) ** 4) + 0.28 * k[:, None] * waves((m, nu), 11, 8).clip(-1.5, 2)
     P[..., 2] = np.maximum(P[..., 2], 1.0)
-    s.cloth(P, np.stack([u, v], -1), "wool", 2.0, 1500, front=1, rough=lambda q: 0.05 * waves(q, 9, 2) + 0.1 * creases(q, 40, 4))
+    s.cloth(P, np.stack([u, v], -1), "wool", 2.0, 2600, front=1, rough=lambda q: 0.05 * waves(q, 9, 2) + 0.1 * creases(q, 40, 4))
+    for one in (s.fine, s.under):  # its layers lie too close for rays from outside: it is baked from itself
+        for f in one.values():
+            bpy.data.objects.remove(f)
+        one.clear()
     return s, {"wool": fabric("#b9b2a5", 0.42, 0.97, grit=0.5, grit_size=0.35, vary=0.04)}, (1024, 1024)
 
 
@@ -2106,6 +2123,8 @@ def blanket_thrown(tex):
     d = (x * 0.8 + y * 0.6) - 22  # one corner is folded back
     x, y, z = np.where(d > 0, x - 1.7 * d * 0.8, x), np.where(d > 0, y - 1.7 * d * 0.6, y), np.where(d > 0, z + np.minimum(d, 7), z)
     P = settle(np.stack([x, y, z], -1), _quads(ny, nx), rest=np.stack([u, v, 0 * u], -1), frames=55, solids=[stop_box((-300, -300, -40), (300, 300, 0), 0)], gap=0.6, apart=0.7, bend=5, damp=12, stiff=15, quality=5)
+    for _ in range(5):  # wool lies in soft folds
+        P[1:-1, 1:-1] = 0.5 * P[1:-1, 1:-1] + (P[:-2, 1:-1] + P[2:, 1:-1] + P[1:-1, :-2] + P[1:-1, 2:]) / 8
     s.cloth(P, np.stack([u, v], -1), "wool", 0.9, 3200, rough=lambda n: 0.12 * creases(n, 44, 5) + 0.05 * waves(n, 16, 7))
     return s, {"wool": fabric("#b9b2a5", 0.42, 0.97, grit=0.5, grit_size=0.35, vary=0.04)}, (1024, 1024)
 

@@ -385,23 +385,23 @@
   "files": [
    {
     "path": "Interior/BedChild/BedChild.glb",
-    "sha256": "6d02c87c6af37c12cc72dbe55c59787ac7ff3c178b2f3f10c9edffb5096615c4",
-    "bytes": 98088
+    "sha256": "0ddea28c72f7a840890687da62f0cb70e61b67533ed62c8b6d4d2a5e47480cee",
+    "bytes": 97860
    },
    {
     "path": "Interior/BedChild/BedChild_normal.jpg",
-    "sha256": "59dac81633bafdfc339c9c5de7ba70da18f49393e73d6352d1c89f9a95c959e9",
-    "bytes": 150592
+    "sha256": "36c23a989a7c97220d757b9c8aeba8f6f796d1f42fce1954facaf501bfb30dd7",
+    "bytes": 149184
    },
    {
     "path": "Interior/BedChild/BedChild_color.jpg",
-    "sha256": "d2fe7fef67286c28226f754a37bb5183d1b464aa095d0f459cf88343ff0fac15",
-    "bytes": 142365
+    "sha256": "a6c6bdfb7618c953ee28d4ce6bb77a06363b276316256c7801fdd60a6c062547",
+    "bytes": 134233
    },
    {
     "path": "Interior/BedChild/BedChild_orm.jpg",
-    "sha256": "4e465baa4e20298e58d464bda3051b8276ec94c22bf0eba503b413d2516e515e",
-    "bytes": 114026
+    "sha256": "40a1476131d1b0b0261d4e226f42fd090cd3bb0d49288c3884231911b43f664c",
+    "bytes": 100806
    }
   ],
   "main": "Interior/BedChild/BedChild.glb",
@@ -427,7 +427,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3418,
+  "triangles": 3444,
   "box_cm": [
    [
     -44.0,
@@ -497,23 +497,23 @@
   "files": [
    {
     "path": "Interior/BedDoubleMade/BedDoubleMade.glb",
-    "sha256": "83439e591e4ee54b85c428b8ae488b25e9a504340313d05f2796990a3b66449b",
-    "bytes": 148324
+    "sha256": "33be382700bab23a3b76de51baa67808907f71f01eab79d286109e7421ad0fc2",
+    "bytes": 149056
    },
    {
     "path": "Interior/BedDoubleMade/BedDoubleMade_normal.jpg",
-    "sha256": "39658a2d561e699658d7f58319687026abe9b786f7dfe7d8593fee6bf8c1f4ab",
-    "bytes": 791578
+    "sha256": "39a7c408a01a2ca979e1ab755d21a90f2afa8a9f78e168f37725ba1558a7a0aa",
+    "bytes": 777633
    },
    {
     "path": "Interior/BedDoubleMade/BedDoubleMade_color.jpg",
-    "sha256": "59e85f21f339baa00ca26ca5f7179891cfc037dc35a17e9744906953bcca9546",
-    "bytes": 676355
+    "sha256": "63cddbd66c72879506c24ae9819411f6c43c98674617b9adeaa92771636a3b12",
+    "bytes": 680187
    },
    {
     "path": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg",
-    "sha256": "019e3136ac9968dec3ab18230cb79e159b3a02db29c48b01a195deb9f819cab2",
-    "bytes": 372534
+    "sha256": "7212ffea3671bee25dba4661bd34258edeb95e9c25ab296f1167b0b9dc1b6cf6",
+    "bytes": 367103
    }
   ],
   "main": "Interior/BedDoubleMade/BedDoubleMade.glb",
@@ -539,16 +539,16 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 5395,
+  "triangles": 5426,
   "box_cm": [
    [
-    -91.2,
-    -4.3,
+    -93.7,
+    -0.2,
     0.0
    ],
    [
-    93.7,
-    230.6,
+    97.5,
+    231.2,
     98.0
    ]
   ],
@@ -596,31 +596,31 @@
   "files": [
    {
     "path": "Interior/BedDoubleMessy/BedDoubleMessy.glb",
-    "sha256": "e35755de64c9d5e24ce4cfad5e821b3da7b856363c8d5f3cbac18c60897c4759",
-    "bytes": 131144
-   },
-   {
-    "path": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
-    "sha256": "95e02502607634bd1661b04c24b1ef56a1751fcb3a191a9ffcdcd66bde81178d",
-    "bytes": 544865
-   },
-   {
-    "path": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
-    "sha256": "3e72176f58fa1db05242e298390e00dbd64a5d06ed6d4f2053d048f3af4450c6",
-    "bytes": 269520
+    "sha256": "19ba85604f390922f65354e6f6e57a56344b7dc917e9aaf24da133f2a2691ff8",
+    "bytes": 133268
    },
    {
     "path": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg",
-    "sha256": "b5d4904eeb213eb450b5da00ab0d36fe1f4b4a4ef179e3c0eedd20e49117c503",
-    "bytes": 708241
+    "sha256": "49359ab45cf56146c500bcfeff553a45fdf1cec176c15c9c2bf25d72788077d0",
+    "bytes": 878688
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
+    "sha256": "65abd4b7f7ed2e06493142eda5aa0d800331ff77bf3163ccb1ebaca7137f80e3",
+    "bytes": 613409
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
+    "sha256": "22116445cb3054f39d488a60192b6644e04aa4d1081080c11eb23b3fd96268ab",
+    "bytes": 280988
    }
   ],
   "main": "Interior/BedDoubleMessy/BedDoubleMessy.glb",
   "materials": {
    "BedDoubleMessy": {
+    "normal": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg",
     "color": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
-    "orm": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
-    "normal": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg"
+    "orm": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg"
    }
   },
   "place": {
@@ -638,7 +638,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 4833,
+  "triangles": 4958,
   "box_cm": [
    [
     -102.5,
@@ -695,23 +695,23 @@
   "files": [
    {
     "path": "Interior/BedHotel/BedHotel.glb",
-    "sha256": "cb46597b66cb04e4be043dd3368e8625209abf50da4fd1f5d63768335ae41f77",
-    "bytes": 197504
+    "sha256": "93ea6987bb533780f6b9081b0020f3bae42fe94b6140320ec23dd9ff55b276c6",
+    "bytes": 200800
    },
    {
     "path": "Interior/BedHotel/BedHotel_normal.jpg",
-    "sha256": "3aa42a8743d923ee30cc3e8f5d93611629facf93e2609e0bfb347e6958da2299",
-    "bytes": 764496
+    "sha256": "2288c98a7eed9a5e2cb61149b6053910eadb560643af56748bad668d516a2508",
+    "bytes": 774198
    },
    {
     "path": "Interior/BedHotel/BedHotel_color.jpg",
-    "sha256": "49c98062c843cee9f907ede6cb0fcd40d9551fcc657dc852e4fa03eee62cdf7e",
-    "bytes": 533752
+    "sha256": "122447a036b3abb26025fdb14c59a1e623f22af8c13231afbccd08a278c7598b",
+    "bytes": 546112
    },
    {
     "path": "Interior/BedHotel/BedHotel_orm.jpg",
-    "sha256": "b7488ecaea7f7067dca05c014557c37856f4e78c2515c54f989e07182d0b8f69",
-    "bytes": 330557
+    "sha256": "429309c9dc18adab76be34aa24c15ef466c40472ac1419c4af7ebae4b9319663",
+    "bytes": 330311
    }
   ],
   "main": "Interior/BedHotel/BedHotel.glb",
@@ -737,11 +737,11 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 7151,
+  "triangles": 7293,
   "box_cm": [
    [
     -119.5,
-    -2.8,
+    0.0,
     0.0
    ],
    [
@@ -794,23 +794,23 @@
   "files": [
    {
     "path": "Interior/BedSingle/BedSingle.glb",
-    "sha256": "617b7521caca818d8743fa6f160917bc69001c27dc20959dcfa04d50da95ea5c",
-    "bytes": 144168
+    "sha256": "b1e245c924e699b7674bf4f3d638106cd0134fb0f3ccc24fb5bf8dc1df9b93f2",
+    "bytes": 144872
    },
    {
     "path": "Interior/BedSingle/BedSingle_normal.jpg",
-    "sha256": "619f9404178dd5790898af36ca3f05668ea6f35a2abb323883194f72ff018e5e",
-    "bytes": 415766
+    "sha256": "b961717a82defc3ed6387e4e4edbc82450ead3de7a2584a6b1cfb9a44dfdb20f",
+    "bytes": 410408
    },
    {
     "path": "Interior/BedSingle/BedSingle_color.jpg",
-    "sha256": "b2956aa653362b41191077dca377744044d24e07001c741d9a489b8d7b67f396",
-    "bytes": 370231
+    "sha256": "411b9f4a91528aa197038c3f762f9fc17f891db2b0555de76d858587d0002830",
+    "bytes": 356529
    },
    {
     "path": "Interior/BedSingle/BedSingle_orm.jpg",
-    "sha256": "eaf7341a14b8ee1b6b98b6081730a28ec327e133facaff6654dd040bfd1ccd03",
-    "bytes": 247109
+    "sha256": "e6099cf0d26ee897d52b9ff50d9e0a87fb8bc90a361ca3ac6129be99d5e295be",
+    "bytes": 225948
    }
   ],
   "main": "Interior/BedSingle/BedSingle.glb",
@@ -836,7 +836,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 4582,
+  "triangles": 4667,
   "box_cm": [
    [
     -63.1,
@@ -991,31 +991,31 @@
   "files": [
    {
     "path": "Interior/BlanketFolded/BlanketFolded.glb",
-    "sha256": "37c4b80d03634f0109a43b9c46f579171a1fc06252156bef022866fe8f0b07d3",
-    "bytes": 27788
-   },
-   {
-    "path": "Interior/BlanketFolded/BlanketFolded_color.jpg",
-    "sha256": "ceead9406c90587a85d796cd2907459782f0417fccdcdd8162f3123daa63918f",
-    "bytes": 14942
-   },
-   {
-    "path": "Interior/BlanketFolded/BlanketFolded_orm.jpg",
-    "sha256": "ac474d49c21fba6a9d1565d1cae1b941b53d06860e4238aa308319157aad54c0",
-    "bytes": 10893
+    "sha256": "70823214f6e065484de66653e0506a45c3fa9f02a45a92e215e21fdff995b536",
+    "bytes": 50048
    },
    {
     "path": "Interior/BlanketFolded/BlanketFolded_normal.jpg",
-    "sha256": "2d492e29928fd3b2de6343633f581f9bfa46f99398052061320d9864eebeb775",
-    "bytes": 35762
+    "sha256": "e9822576c7956250f0d9c1dd250a9429471fda77b41c088be3cfb9cdf41dba20",
+    "bytes": 306867
+   },
+   {
+    "path": "Interior/BlanketFolded/BlanketFolded_color.jpg",
+    "sha256": "3840e0b3c78e44f9e7589e5dccd2d749ebe70d92ac43f0f9d52057e8b7605dbc",
+    "bytes": 151732
+   },
+   {
+    "path": "Interior/BlanketFolded/BlanketFolded_orm.jpg",
+    "sha256": "8913451ad5a2f504e2cc54fb6bb1a81b93453e364f3e56ff3c981c98156a105b",
+    "bytes": 90427
    }
   ],
   "main": "Interior/BlanketFolded/BlanketFolded.glb",
   "materials": {
    "BlanketFolded": {
+    "normal": "Interior/BlanketFolded/BlanketFolded_normal.jpg",
     "color": "Interior/BlanketFolded/BlanketFolded_color.jpg",
-    "orm": "Interior/BlanketFolded/BlanketFolded_orm.jpg",
-    "normal": "Interior/BlanketFolded/BlanketFolded_normal.jpg"
+    "orm": "Interior/BlanketFolded/BlanketFolded_orm.jpg"
    }
   },
   "place": {
@@ -1031,11 +1031,11 @@
    1.0,
    0.4
   ],
-  "max_texture": 512,
-  "triangles": 957,
+  "max_texture": 1024,
+  "triangles": 1305,
   "box_cm": [
    [
-    -24.8,
+    -24.9,
     -18.2,
     -0.0
    ],
@@ -1062,31 +1062,31 @@
   "files": [
    {
     "path": "Interior/BlanketThrown/BlanketThrown.glb",
-    "sha256": "bf7c79330a77bb04e5532afa35d0134a89699cbaefe3f242985c634574407e9b",
-    "bytes": 56564
-   },
-   {
-    "path": "Interior/BlanketThrown/BlanketThrown_color.jpg",
-    "sha256": "0411fca5ad415366b261bb2bf31b837a7bebbef1b0b16326e6778919e97e1c7e",
-    "bytes": 160299
-   },
-   {
-    "path": "Interior/BlanketThrown/BlanketThrown_orm.jpg",
-    "sha256": "8b0e47b75ca34d6ddbb2a0e585432587365fca8f7b03491b49a9cf15c1b4f03a",
-    "bytes": 80133
+    "sha256": "7dc97786655b2e6597eb71b0be8f2a83fd1868395edb9d5a7089afc8c804e1dd",
+    "bytes": 59292
    },
    {
     "path": "Interior/BlanketThrown/BlanketThrown_normal.jpg",
-    "sha256": "920736aa11e86345ddab4572e80426200cd750e4a1ce866afaaabe9032c05e00",
-    "bytes": 512526
+    "sha256": "6c504c7ba7e68140cde5e7a674cfb32137872c1fc53b261e1ca250fd6a741fbc",
+    "bytes": 484073
+   },
+   {
+    "path": "Interior/BlanketThrown/BlanketThrown_color.jpg",
+    "sha256": "5bb50a4bbd583d6f2f1b9b654681430cc2443914cf72c962caa8bb603e7432dd",
+    "bytes": 162445
+   },
+   {
+    "path": "Interior/BlanketThrown/BlanketThrown_orm.jpg",
+    "sha256": "8718f60ce9cb4f3bad161e1ce372592a7755d53322e134d3b5246459346d5a87",
+    "bytes": 69692
    }
   ],
   "main": "Interior/BlanketThrown/BlanketThrown.glb",
   "materials": {
    "BlanketThrown": {
+    "normal": "Interior/BlanketThrown/BlanketThrown_normal.jpg",
     "color": "Interior/BlanketThrown/BlanketThrown_color.jpg",
-    "orm": "Interior/BlanketThrown/BlanketThrown_orm.jpg",
-    "normal": "Interior/BlanketThrown/BlanketThrown_normal.jpg"
+    "orm": "Interior/BlanketThrown/BlanketThrown_orm.jpg"
    }
   },
   "place": {
@@ -1103,17 +1103,17 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 2077,
+  "triangles": 2228,
   "box_cm": [
    [
-    -52.8,
+    -53.0,
     -52.4,
-    0.1
+    0.2
    ],
    [
     41.6,
     50.6,
-    17.2
+    15.7
    ]
   ],
   "decor": {
@@ -1276,23 +1276,23 @@
   "files": [
    {
     "path": "Interior/BookcaseLow/BookcaseLow.glb",
-    "sha256": "51400f758306d7e4a6210110595b52bbe1297b5167247f3be1dd4cf24e0c6867",
+    "sha256": "5eea50511065eeb1fafc0fdabe858672a4e86471f687c2911ea81de74eeaa0e5",
     "bytes": 48696
    },
    {
     "path": "Interior/BookcaseLow/BookcaseLow_color.jpg",
-    "sha256": "9b0746cc3dd9abea9ae4bc307e32b3f2d232b65b989d77525a814e7d1862e9fb",
-    "bytes": 61477
+    "sha256": "25072f30f172ce50403e8a041d75f4da898c117e72465b2db2f33a771ba8e190",
+    "bytes": 63430
    },
    {
     "path": "Interior/BookcaseLow/BookcaseLow_orm.jpg",
-    "sha256": "db23db04bb803eb1e3e380f56298ab8810e629b696310681b5979bb2f5a9cea5",
-    "bytes": 127628
+    "sha256": "16442c4206823eb9ae609ad928c8ffdee6ac2992768bb219d128736b64e957d8",
+    "bytes": 129458
    },
    {
     "path": "Interior/BookcaseLow/BookcaseLow_normal.jpg",
-    "sha256": "0d8815505fbc5d487a0562f7a782c91e730604c3e9ca7c73eef9d15ac7d22118",
-    "bytes": 72268
+    "sha256": "2c5f4fa4ad6003bbd2a12aff8c4116aa3fa1341a965f985fb049cc96225b4fcf",
+    "bytes": 70088
    }
   ],
   "main": "Interior/BookcaseLow/BookcaseLow.glb",
@@ -1444,8 +1444,8 @@
    },
    {
     "path": "Interior/BookcaseTall/BookcaseTall_color.jpg",
-    "sha256": "34360eddd7568db6296703aec47a7466b7cb01cd19aba5980c8e8cef95ea5bc0",
-    "bytes": 181540
+    "sha256": "cacb3912d1046d371c8ab193cebc9cfd16d5ad2e3727ae1c560f17d903ebd57c",
+    "bytes": 182450
    },
    {
     "path": "Interior/BookcaseTall/BookcaseTall_orm.jpg",
@@ -1847,8 +1847,8 @@
    },
    {
     "path": "Interior/CoatRack/CoatRack_color.jpg",
-    "sha256": "ac223728905926d39169c55b2089b4e23c6b5783cdf1461dee9722c521c8f0f5",
-    "bytes": 164883
+    "sha256": "d9278003e2446f2597eb3269ee05c797fc2c7154d4f8ce26ce7036f0f53cd780",
+    "bytes": 167887
    },
    {
     "path": "Interior/CoatRack/CoatRack_orm.jpg",
@@ -3859,28 +3859,28 @@
   "files": [
    {
     "path": "Interior/LampDesk/LampDesk.glb",
-    "sha256": "fc50e28dee6bcb1c320145631351ed76c1a5eee430a39155c10dd727c1b61e63",
-    "bytes": 61104
+    "sha256": "d650465cd747c6ba3aa03ef660e7fc917f1f4fded19b49775609e75af611a382",
+    "bytes": 68416
    },
    {
     "path": "Interior/LampDesk/LampDesk_normal.jpg",
-    "sha256": "a2e151d3606ea796f91f194c76f6bfdbabc53a6eec62b0bd570ed5981d123537",
-    "bytes": 41972
+    "sha256": "0d62ab4fcdd1e9d871e8173c76b4eb5a83dcb9ae8ab32593102264e358209f63",
+    "bytes": 42323
    },
    {
     "path": "Interior/LampDesk/LampDesk_color.jpg",
-    "sha256": "2e0e18354c914dbb9cc23a6b1129d509930e988e77b2e998562475a691a11a7a",
-    "bytes": 90805
+    "sha256": "e1333c3653ac5c94fafdd1bb906cb6877c84b20a6efed969a5116b8daa1e15f4",
+    "bytes": 95300
    },
    {
     "path": "Interior/LampDesk/LampDesk_orm.jpg",
-    "sha256": "4e645838d381de3021060fb227ffc50c95acd92add383798a231e0f4779e3e7d",
-    "bytes": 131728
+    "sha256": "1c55204250d55d8323ad30eb5d5eb75400ccd1e8f1db7f8420bfd81ee691e607",
+    "bytes": 137013
    },
    {
     "path": "Interior/LampDesk/LampDesk_emissive.jpg",
-    "sha256": "b3838d070e9183a719a174f5459a6de6e75819d6da4e5365560404d98928bb44",
-    "bytes": 16050
+    "sha256": "c09903484a3f5f196681e7fc4fa7eca4e3b082a3b7a29ca532f1ab380e38fabc",
+    "bytes": 15496
    }
   ],
   "main": "Interior/LampDesk/LampDesk.glb",
@@ -3916,7 +3916,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 1590,
+  "triangles": 1806,
   "box_cm": [
    [
     -9.4,
@@ -3925,7 +3925,7 @@
    ],
    [
     9.4,
-    9.5,
+    19.4,
     60.6
    ]
   ],
@@ -4201,8 +4201,8 @@
    },
    {
     "path": "Interior/LampTableB/LampTableB_color.jpg",
-    "sha256": "8a3a9a23436417c9ea65d4f63b607980cdf89c1d88d18898526042182c766404",
-    "bytes": 165993
+    "sha256": "e0d13c1021109a03fa3366d9594aa293d973cbef8cbf66f721be49f18645948f",
+    "bytes": 164813
    },
    {
     "path": "Interior/LampTableB/LampTableB_orm.jpg",
@@ -4523,8 +4523,8 @@
    },
    {
     "path": "Interior/LuggageRack/LuggageRack_color.jpg",
-    "sha256": "e43aa0d806756633cb13cf0721c19cc8ffe338c91d3c35efb21cb8726c6fbf17",
-    "bytes": 76869
+    "sha256": "fdbc0054e8e68133a1ce806ea3031ad852ed73c2e3a4799be305131099ac6fea",
+    "bytes": 74403
    },
    {
     "path": "Interior/LuggageRack/LuggageRack_orm.jpg",
@@ -4689,33 +4689,41 @@
   "files": [
    {
     "path": "Interior/MirrorHall/MirrorHall.glb",
-    "sha256": "256416aa64c126782253571df1ab090564cfafb58af467d5686bb1f833a03b31",
-    "bytes": 39236
-   },
-   {
-    "path": "Interior/MirrorHall/MirrorHall_color.jpg",
-    "sha256": "8495529b7e80fcb7776fc84962e3e8cb11d09f17956b674db1222fae3b8f6fbb",
-    "bytes": 40859
-   },
-   {
-    "path": "Interior/MirrorHall/MirrorHall_orm.jpg",
-    "sha256": "b0f2a9cd7a4bdc001bab03f661a9b5c4126321ddd34a8eec86db6495ad6ace1b",
-    "bytes": 45259
+    "sha256": "82a7273c874723e0e3ce5105a799dde52805af957c8bc7bcf40583a77b4004a4",
+    "bytes": 39232
    },
    {
     "path": "Interior/MirrorHall/MirrorHall_normal.jpg",
     "sha256": "da27ee131aec9a20d14814462e201787650295c6d0f1f42f0d878f377b25d1b4",
     "bytes": 30506
+   },
+   {
+    "path": "Interior/MirrorHall/MirrorHall_color.jpg",
+    "sha256": "5d6bc9937e890046aeca15fcca7025345a18d863fffa0935a6cb8ba03c5a84a2",
+    "bytes": 38056
+   },
+   {
+    "path": "Interior/MirrorHall/MirrorHall_orm.jpg",
+    "sha256": "b0f2a9cd7a4bdc001bab03f661a9b5c4126321ddd34a8eec86db6495ad6ace1b",
+    "bytes": 45259
    }
   ],
   "main": "Interior/MirrorHall/MirrorHall.glb",
   "materials": {
    "MirrorHall": {
+    "normal": "Interior/MirrorHall/MirrorHall_normal.jpg",
     "color": "Interior/MirrorHall/MirrorHall_color.jpg",
-    "orm": "Interior/MirrorHall/MirrorHall_orm.jpg",
-    "normal": "Interior/MirrorHall/MirrorHall_normal.jpg"
+    "orm": "Interior/MirrorHall/MirrorHall_orm.jpg"
    },
-   "Mirror.001": {}
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   }
   },
   "place": {
    "scale": 1.0,
@@ -4761,33 +4769,41 @@
   "files": [
    {
     "path": "Interior/MirrorRound/MirrorRound.glb",
-    "sha256": "72155a5e3a36098140652f4b8fd9e7800c0779a858b15a3c84302437050ae5fc",
-    "bytes": 42200
-   },
-   {
-    "path": "Interior/MirrorRound/MirrorRound_color.jpg",
-    "sha256": "75fc0154f152434fe3a72a159a6186b0028e1d1121ac18376ffed90612c64b21",
-    "bytes": 21111
-   },
-   {
-    "path": "Interior/MirrorRound/MirrorRound_orm.jpg",
-    "sha256": "e0af32d2038dede537aac97ec34c61bc1f3b500aeadb7c04b5c06e1981ad7f9d",
-    "bytes": 27275
+    "sha256": "cb0a0f057dfead165610c75e458d2d2a6a26741405cecb6d19d4b73a8389f5d2",
+    "bytes": 42196
    },
    {
     "path": "Interior/MirrorRound/MirrorRound_normal.jpg",
     "sha256": "cc1d841427dc3e7f358a99b8492ddc6c32ba26efa35a4350c58c35a584fa306e",
     "bytes": 7851
+   },
+   {
+    "path": "Interior/MirrorRound/MirrorRound_color.jpg",
+    "sha256": "10151fdfba0564711bb5a2d645dad1faa2ef4616a7f47fc190d4e40e2afb7145",
+    "bytes": 21192
+   },
+   {
+    "path": "Interior/MirrorRound/MirrorRound_orm.jpg",
+    "sha256": "a0a2afe66133e2004e4b90940ddd0235c61c7dba3699ec9a8b55609aae243435",
+    "bytes": 27633
    }
   ],
   "main": "Interior/MirrorRound/MirrorRound.glb",
   "materials": {
    "MirrorRound": {
+    "normal": "Interior/MirrorRound/MirrorRound_normal.jpg",
     "color": "Interior/MirrorRound/MirrorRound_color.jpg",
-    "orm": "Interior/MirrorRound/MirrorRound_orm.jpg",
-    "normal": "Interior/MirrorRound/MirrorRound_normal.jpg"
+    "orm": "Interior/MirrorRound/MirrorRound_orm.jpg"
    },
-   "Mirror.001": {}
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   }
   },
   "place": {
    "scale": 1.0,
@@ -4833,33 +4849,41 @@
   "files": [
    {
     "path": "Interior/MirrorTall/MirrorTall.glb",
-    "sha256": "f80f5786507195f49c0962a005ef39bd8665c96a71bab1743791f567f28e601e",
-    "bytes": 17240
-   },
-   {
-    "path": "Interior/MirrorTall/MirrorTall_color.jpg",
-    "sha256": "0c64e1491f5b11d3daf1554424a1f0674ca98a71c4c28884dfc9e5d396fbcfe2",
-    "bytes": 29805
-   },
-   {
-    "path": "Interior/MirrorTall/MirrorTall_orm.jpg",
-    "sha256": "3ec0a3eb99e795660548adc2edb091cbe9e88ff2392b3f1d5e744f987b6cf13d",
-    "bytes": 35220
+    "sha256": "5eac624eecde1dff9615bff54991f97d643be43971e3567173d8e3de67152346",
+    "bytes": 17236
    },
    {
     "path": "Interior/MirrorTall/MirrorTall_normal.jpg",
     "sha256": "ccd7fb457de5681e907ea78df2d183297abb53f079d619fbe833112defbe3d9e",
     "bytes": 27136
+   },
+   {
+    "path": "Interior/MirrorTall/MirrorTall_color.jpg",
+    "sha256": "9f52be3b03313573064f5773ea4a74cd5333deb349b016d103a50a18516d3652",
+    "bytes": 28416
+   },
+   {
+    "path": "Interior/MirrorTall/MirrorTall_orm.jpg",
+    "sha256": "3ec0a3eb99e795660548adc2edb091cbe9e88ff2392b3f1d5e744f987b6cf13d",
+    "bytes": 35220
    }
   ],
   "main": "Interior/MirrorTall/MirrorTall.glb",
   "materials": {
    "MirrorTall": {
+    "normal": "Interior/MirrorTall/MirrorTall_normal.jpg",
     "color": "Interior/MirrorTall/MirrorTall_color.jpg",
-    "orm": "Interior/MirrorTall/MirrorTall_orm.jpg",
-    "normal": "Interior/MirrorTall/MirrorTall_normal.jpg"
+    "orm": "Interior/MirrorTall/MirrorTall_orm.jpg"
    },
-   "Mirror.001": {}
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   }
   },
   "place": {
    "scale": 1.0,
@@ -5375,28 +5399,28 @@
   "files": [
    {
     "path": "Interior/PendantMetal/PendantMetal.glb",
-    "sha256": "21094d1c97b0c5d2c8821ec96f1c361d7e3ec55dca694c2be142f2b757e501ff",
-    "bytes": 67036
+    "sha256": "aae26ab54acaa41949ef5c1d7de6ee4852089e40db0833564e3f1e1f73e176c0",
+    "bytes": 66488
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_normal.jpg",
-    "sha256": "0b508d7d4a73d1e435bce0e55110f7faa32ccdc209cb2f297d8d808d890056e6",
-    "bytes": 25701
+    "sha256": "b8569f0466716596a5cf78f9473c9a48d9e51d1abf0a4711f32ecff195ef03a2",
+    "bytes": 26217
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_color.jpg",
-    "sha256": "b4c7b03a0021f433522e98f4259f6e3d7e434f2d014a58b4d77abe9a17031c09",
-    "bytes": 88805
+    "sha256": "d9a2dd2469d7663410dddc9de78e37f5b4d7669dfc9308bf3b96d6a8744154fa",
+    "bytes": 90559
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_orm.jpg",
-    "sha256": "2acba81bdccae229dd50d46c90d8420c39d4510daf7f45457d50b308ab0a41c2",
-    "bytes": 103887
+    "sha256": "a9c98724b57f2f8fed2ddea773849637c1afd923ab8a67ced37aa944525fdd7f",
+    "bytes": 103974
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_emissive.jpg",
-    "sha256": "5f837659a293be20714ecc3c3fff49995a82c3a8676e26a8844be872adf7de22",
-    "bytes": 16691
+    "sha256": "fd09aab60ab76f254717fa66acd3599f72b3200f40618ec773239e3958df8060",
+    "bytes": 14788
    }
   ],
   "main": "Interior/PendantMetal/PendantMetal.glb",
@@ -5432,7 +5456,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 1978,
+  "triangles": 2020,
   "box_cm": [
    [
     -19.5,
@@ -6125,8 +6149,8 @@
    },
    {
     "path": "Interior/ShelfWall/ShelfWall_color.jpg",
-    "sha256": "9a39da8cbc3931b92d99e36b5caeb0897a4a9c5a90f0fb9e9ced546948ea9cd6",
-    "bytes": 58271
+    "sha256": "3bdc126508e07dd6102fc60459267208630083c8e14cca6ac6df7ce6ee0ce5ed",
+    "bytes": 59218
    },
    {
     "path": "Interior/ShelfWall/ShelfWall_orm.jpg",
@@ -6195,8 +6219,8 @@
    },
    {
     "path": "Interior/ShoeRack/ShoeRack_color.jpg",
-    "sha256": "b5bce52ec75f9eaf35aaacf67debd4b9aec3e37dc3e8cbd4aa46ae9e1f6bba60",
-    "bytes": 95131
+    "sha256": "e629f1866159e8e8754539e369857c6f0438dde28fea23b38d0e49efb680a53e",
+    "bytes": 99257
    },
    {
     "path": "Interior/ShoeRack/ShoeRack_orm.jpg",
@@ -7003,8 +7027,8 @@
    },
    {
     "path": "Interior/WallHooks/WallHooks_color.jpg",
-    "sha256": "24554bc19d2a96c70abb08fcd19c2aa4cf53fb76d79b7fe383ab72dc050caea0",
-    "bytes": 18855
+    "sha256": "68f69909513354b081e9d5e1246ca3fe1c105a9c6c0e3aea32e16538b50ef035",
+    "bytes": 18860
    },
    {
     "path": "Interior/WallHooks/WallHooks_orm.jpg",
