@@ -21,6 +21,9 @@ public:
 	/** Frame is the body's in the world, Grip what the left hand does at the gun. Without arms the player does not see their own empty hands. */
 	void Follow(const FTransform& Frame, const PeakCore::BodyPlacements& Places, const PeakCore::GunHold& Hold, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);
 
+	/** The bones as they are drawn now, or null before the first frame. */
+	const PeakCore::PersonPose* DrawnBones() const { return bPlaced ? &Drawn : nullptr; }
+
 private:
 	bool FindBones();
 
@@ -34,4 +37,6 @@ private:
 	TArray<FBone> Bones; // in the order of the mesh
 	TArray<FTransform> Placed;
 	PeakCore::LeftHandWork LeftHand;
+	PeakCore::PersonPose Drawn;
+	bool bPlaced = false;
 };

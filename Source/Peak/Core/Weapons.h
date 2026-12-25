@@ -284,7 +284,11 @@ public:
 	/** Breaks a reload off, to run, to fight or to change guns. A magazine that sits already stays in. */
 	void CancelReload()
 	{
-		BoltLeft = Reloading() && Seated && WasEmpty ? ReloadLeft : 0.0;
+		if (!Reloading())
+		{
+			return; // a bolt still to be worked stays so
+		}
+		BoltLeft = Seated && WasEmpty ? ReloadLeft : 0.0;
 		ReloadLeft = 0.0;
 	}
 	/** The chamber was empty when this reload began, so it ends with the bolt. */

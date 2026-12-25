@@ -52,6 +52,8 @@ BodyPose BodyFor(const double* pose, double firmness)
 	return body;
 }
 
+bool Outside = true; // people hold a gun as others see them, not as the player does before their own eyes
+
 GunHold HoldFor(const BodyPose& body, const double* pose, const double* gun, int weapon, double firmness)
 {
 	GunHold hold;
@@ -68,7 +70,8 @@ GunHold HoldFor(const BodyPose& body, const double* pose, const double* gun, int
 	ShapeFrame view{eye, body.AimPoint({1, 0, 0}) - origin, body.AimPoint({0, 1, 0}) - origin, body.AimPoint({0, 0, 1}) - origin};
 	view = PersonRig::Turned(view, view.Y, -pose[9] * DegToRad);
 	hold.Gun = view;
-	hold.Gun.Origin = view.Point(hip * (1.0 - pose[8]) + sighted * pose[8]);
+	hold.Shouldered = Outside ? 1.0 : 0.0;
+	hold.Gun.Origin = view.Point(hip * (1.0 - pose[8]) + sighted * pose[8] + ShoulderedHold(hold.Id, pose[8]) * hold.Shouldered);
 	return hold;
 }
 
@@ -90,6 +93,7 @@ void WritePose(const BodyPose& body, const GunHold& hold, double* bones)
 
 extern "C"
 {
+void peak_outside(int outside) { Outside = outside != 0; }
 int peak_bones() { return PersonBones::Count; }
 const char* peak_bone_name(int bone) { return PersonBones::Name(bone); }
 
