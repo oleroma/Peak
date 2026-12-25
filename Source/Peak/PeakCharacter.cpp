@@ -861,7 +861,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	GunLine = Eye + GunAside + Canted.RotateVector(FVector(0.0, Carry.y, Carry.z));
 
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
-	const double Reach = Carry.x + Shown.MuzzleForwardCm + 4.0;
+	const Vec3 Outside = IsPlayerControlled() ? Vec3{} : ShoulderedHold(ShownGun, Share); // the player holds a gun closer, for their own eyes only
+	const double Reach = Carry.x + Outside.x + Shown.MuzzleForwardCm + 4.0;
 	FHitResult Wall;
 	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + CornerCarry::SeesCm), ECC_Visibility);
 	double Free = 1e6, Closing = 0.0;
@@ -910,7 +911,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		bGunDropped = false;
 		FTransform InView = PeakBody::ToTransform(Held3D.Gun);
-		FVector Offset = InView.GetLocation() - FVector(CornerWay.BackCm, 0.0, 0.0);
+		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside) - FVector(CornerWay.BackCm, 0.0, 0.0);
 		FRotator Carried(CornerWay.DipDeg, 0.0, 0.0);
 		if (IsPlayerControlled())
 		{
@@ -1176,6 +1177,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		const GunPose& Gunwork = Handling.Pose();
 		Grip.Left = &Gunwork.Left;
 		Grip.Carried = Across.Share();
+		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
 		HoldGun(Pose, Grip);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
