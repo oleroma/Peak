@@ -1,0 +1,1765 @@
+{
+ "sources": {
+  "abo/B07124WCZY": {
+   "title": "B07124WCZY",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07124WCZY",
+   "main": "B07124WCZY.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07124WCZY/B07124WCZY.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B07124WCZY.glb",
+     "sha256": "7dc99bb4667e9bc7f5e96aa9a9e70a6d47bcd338c7dadb2560ef2084b6273639",
+     "bytes": 3157232
+    }
+   ]
+  },
+  "abo/B07177355J": {
+   "title": "B07177355J",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07177355J",
+   "main": "B07177355J.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07177355J/B07177355J.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/J/B07177355J.glb",
+     "sha256": "60d1c8a07f9b737727c67a547c3e4550821e198134844bea11cc39d1bf5802a9",
+     "bytes": 2694540
+    }
+   ]
+  },
+  "abo/B071J7Q9X4": {
+   "title": "B071J7Q9X4",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071J7Q9X4",
+   "main": "B071J7Q9X4.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B071J7Q9X4/B071J7Q9X4.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B071J7Q9X4.glb",
+     "sha256": "06649e526f64e03cc6bbb1fb1d95471937e4103d807efedb03577c70b7c05cc9",
+     "bytes": 46023880
+    }
+   ]
+  },
+  "abo/B071P9WJBT": {
+   "title": "B071P9WJBT",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071P9WJBT",
+   "main": "B071P9WJBT.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B071P9WJBT/B071P9WJBT.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B071P9WJBT.glb",
+     "sha256": "879261a5cdabd3e929cfac5c3ecbdfb8180063f5f0eae7e47b2f3026a057f14c",
+     "bytes": 4526852
+    }
+   ]
+  },
+  "abo/B072PZ4LVN": {
+   "title": "B072PZ4LVN",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B072PZ4LVN",
+   "main": "B072PZ4LVN.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B072PZ4LVN/B072PZ4LVN.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B072PZ4LVN.glb",
+     "sha256": "056ec492e41dd297c3875acba338d03a523a01ea5c00b8529764f6a57a775d86",
+     "bytes": 4115360
+    }
+   ]
+  },
+  "abo/B073G7BVCT": {
+   "title": "B073G7BVCT",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B073G7BVCT",
+   "main": "B073G7BVCT.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B073G7BVCT/B073G7BVCT.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B073G7BVCT.glb",
+     "sha256": "896ca65a0a50bcc115b19678c40293f6890ae65831ec5d6546be5de1efbcf403",
+     "bytes": 2825016
+    }
+   ]
+  },
+  "abo/B074KLFZRM": {
+   "title": "B074KLFZRM",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074KLFZRM",
+   "main": "B074KLFZRM.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B074KLFZRM/B074KLFZRM.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B074KLFZRM.glb",
+     "sha256": "d36438983905e2e1f638d8c320e66019d1b97045fb1c9df5bf486a6bc94ee9f9",
+     "bytes": 3402988
+    }
+   ]
+  },
+  "abo/B075X4F3PF": {
+   "title": "B075X4F3PF",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4F3PF",
+   "main": "B075X4F3PF.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075X4F3PF/B075X4F3PF.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B075X4F3PF.glb",
+     "sha256": "8f89a77eb0c09a72b7f2a05cd822277220034cc2a1284a39f8f411073e7d1d72",
+     "bytes": 3844808
+    }
+   ]
+  },
+  "abo/B075X4PTSN": {
+   "title": "B075X4PTSN",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTSN",
+   "main": "B075X4PTSN.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075X4PTSN/B075X4PTSN.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B075X4PTSN.glb",
+     "sha256": "dfb9c4d3e40aae2a2c5f7e06dac40958a29b83309b6e733727478febf3b8c771",
+     "bytes": 50886332
+    }
+   ]
+  },
+  "abo/B075X4R6CT": {
+   "title": "B075X4R6CT",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4R6CT",
+   "main": "B075X4R6CT.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075X4R6CT/B075X4R6CT.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B075X4R6CT.glb",
+     "sha256": "f9d38de300da2107eada983acaee3750bea9934e39200fbb487347d6644ea132",
+     "bytes": 3952072
+    }
+   ]
+  },
+  "abo/B075YMXWZC": {
+   "title": "B075YMXWZC",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YMXWZC",
+   "main": "B075YMXWZC.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075YMXWZC/B075YMXWZC.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/C/B075YMXWZC.glb",
+     "sha256": "5a537e1051c80f240ed54797caff89ba575f9e13bdb255e9c3f0ac6341e57470",
+     "bytes": 3524952
+    }
+   ]
+  },
+  "abo/B075YQ46KX": {
+   "title": "B075YQ46KX",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YQ46KX",
+   "main": "B075YQ46KX.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075YQ46KX/B075YQ46KX.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B075YQ46KX.glb",
+     "sha256": "9c0b67f777e728cce803a0d970da68b3f925a21731cbb70356da89f44525739c",
+     "bytes": 1030548
+    }
+   ]
+  },
+  "abo/B075YZYJQN": {
+   "title": "B075YZYJQN",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YZYJQN",
+   "main": "B075YZYJQN.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075YZYJQN/B075YZYJQN.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B075YZYJQN.glb",
+     "sha256": "94ce91712d081972ee7b7e72b350d7c8f7579aed31b6c0592845a677604b8dfc",
+     "bytes": 3163500
+    }
+   ]
+  },
+  "abo/B075ZBVZST": {
+   "title": "B075ZBVZST",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075ZBVZST",
+   "main": "B075ZBVZST.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075ZBVZST/B075ZBVZST.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B075ZBVZST.glb",
+     "sha256": "30719706b03affb75b416beac6b37b88f9517f9bcc08a6a89a9cabab0bd20453",
+     "bytes": 2060072
+    }
+   ]
+  },
+  "abo/B07B4W2FFY": {
+   "title": "B07B4W2FFY",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B4W2FFY",
+   "main": "B07B4W2FFY.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07B4W2FFY/B07B4W2FFY.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Y/B07B4W2FFY.glb",
+     "sha256": "0934a80d1e2282371034557b54c1efd2fec1911b9049b3a5ffa97448d6a0c4ea",
+     "bytes": 2471640
+    }
+   ]
+  },
+  "abo/B07B79WSKT": {
+   "title": "B07B79WSKT",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B79WSKT",
+   "main": "B07B79WSKT.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07B79WSKT/B07B79WSKT.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/T/B07B79WSKT.glb",
+     "sha256": "4d74723058474019fe32c832f373d0407d533e79129ac9e68be40ab218658eb7",
+     "bytes": 4533324
+    }
+   ]
+  },
+  "abo/B07B83KVGK": {
+   "title": "B07B83KVGK",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B83KVGK",
+   "main": "B07B83KVGK.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07B83KVGK/B07B83KVGK.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/K/B07B83KVGK.glb",
+     "sha256": "922eb76d08c0b600f30f2e7017dab9d2bdad8c5aae49dc0751a7be0ce0f0af80",
+     "bytes": 2745036
+    }
+   ]
+  },
+  "abo/B07BTRTC76": {
+   "title": "B07BTRTC76",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BTRTC76",
+   "main": "B07BTRTC76.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07BTRTC76/B07BTRTC76.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/6/B07BTRTC76.glb",
+     "sha256": "c0d62309d2830e329869ce3467756d10c0a6ea0034f5a312dc99facced00c154",
+     "bytes": 3609416
+    }
+   ]
+  },
+  "abo/B07BW8MJR2": {
+   "title": "B07BW8MJR2",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BW8MJR2",
+   "main": "B07BW8MJR2.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07BW8MJR2/B07BW8MJR2.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/2/B07BW8MJR2.glb",
+     "sha256": "37cd866f6fca514cb8f0a8545714dfe3ad7410636f2aae0bec682b584a35b4ab",
+     "bytes": 58110748
+    }
+   ]
+  },
+  "abo/B07DB8XJZH": {
+   "title": "B07DB8XJZH",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DB8XJZH",
+   "main": "B07DB8XJZH.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07DB8XJZH/B07DB8XJZH.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B07DB8XJZH.glb",
+     "sha256": "bd46ed3403e406781278b4299e2f23ea8a110f7903c64df03236f24275ce1358",
+     "bytes": 4636252
+    }
+   ]
+  },
+  "abo/B07DBDZ4SG": {
+   "title": "B07DBDZ4SG",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DBDZ4SG",
+   "main": "B07DBDZ4SG.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07DBDZ4SG/B07DBDZ4SG.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/G/B07DBDZ4SG.glb",
+     "sha256": "c994cce736745203c6a8198e4d0534c0d9aa4db293cea16cf2628b4adfabefc5",
+     "bytes": 1149780
+    }
+   ]
+  },
+  "abo/B07GDSF3MR": {
+   "title": "B07GDSF3MR",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GDSF3MR",
+   "main": "B07GDSF3MR.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07GDSF3MR/B07GDSF3MR.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/R/B07GDSF3MR.glb",
+     "sha256": "85095a17ab284a2d7c700d6d49f2dfdb133436f2e3dd9f9713890ea11c0a2126",
+     "bytes": 22719556
+    }
+   ]
+  },
+  "abo/B07GF51SLB": {
+   "title": "B07GF51SLB",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GF51SLB",
+   "main": "B07GF51SLB.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07GF51SLB/B07GF51SLB.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/B/B07GF51SLB.glb",
+     "sha256": "f34aa09a4b3d2685dc548e4711508f388877c29b17433eef4c661515c9ea9fe8",
+     "bytes": 16814656
+    }
+   ]
+  },
+  "abo/B07H37HWNR": {
+   "title": "B07H37HWNR",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07H37HWNR",
+   "main": "B07H37HWNR.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07H37HWNR/B07H37HWNR.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/R/B07H37HWNR.glb",
+     "sha256": "50586c06324b537d64a5af8c04e38a40a7139c18e2257b7c0be47ea48e4aa99b",
+     "bytes": 27769960
+    }
+   ]
+  },
+  "abo/B07QF9Y248": {
+   "title": "B07QF9Y248",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QF9Y248",
+   "main": "B07QF9Y248.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07QF9Y248/B07QF9Y248.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07QF9Y248.glb",
+     "sha256": "96cd8ce22b0dc55e9f7ef8d2c963140a3640b5f3116384097c1ca173f6076232",
+     "bytes": 51366616
+    }
+   ]
+  },
+  "abo/B07VHNMRY8": {
+   "title": "B07VHNMRY8",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07VHNMRY8",
+   "main": "B07VHNMRY8.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07VHNMRY8/B07VHNMRY8.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/8/B07VHNMRY8.glb",
+     "sha256": "0fb9d7f99f95803f8307d76b698a8267f6ce85585f2fa8e2b174e649a6de5d43",
+     "bytes": 18572212
+    }
+   ]
+  },
+  "abo/B0853Q3Z93": {
+   "title": "B0853Q3Z93",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0853Q3Z93",
+   "main": "B0853Q3Z93.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B0853Q3Z93/B0853Q3Z93.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/3/B0853Q3Z93.glb",
+     "sha256": "1f4a86d4559c53af8c016a3bad3fab7f11c2328c6c415efa74bd20016d3a7ffc",
+     "bytes": 27950228
+    }
+   ]
+  },
+  "polyhaven/mocha_oak_veneer": {
+   "title": "Mocha Oak Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/mocha_oak_veneer",
+   "main": "mocha_oak_veneer_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/mocha_oak_veneer_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/mocha_oak_veneer/mocha_oak_veneer_1k.gltf",
+     "sha256": "861c3208f65c4e2a6cbc329badd7ab5c99323f724753c1abf52e224ad03e7651",
+     "bytes": 2814
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/textures/mocha_oak_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mocha_oak_veneer/mocha_oak_veneer_nor_gl_1k.jpg",
+     "sha256": "30808ae99f182e4b49b3a392d155ed9bf542b3c770ccda20608ea443b483b9e1",
+     "bytes": 332277
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/textures/mocha_oak_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mocha_oak_veneer/mocha_oak_veneer_diff_1k.jpg",
+     "sha256": "8f3a54d470b917b5297cda1535f9ef4339b7b4c3a929dbd6cd8bbaa4d79ba9b6",
+     "bytes": 561770
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/textures/mocha_oak_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mocha_oak_veneer/mocha_oak_veneer_arm_1k.jpg",
+     "sha256": "79d6c27d56f1f9bfb5c0f7a9b1dea51b499fc1b57cffee98503daa7400106564",
+     "bytes": 800218
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/mocha_oak_veneer.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/mocha_oak_veneer/mocha_oak_veneer.bin",
+     "sha256": "b87f4fa0d35c04f9ed2f270ac143afb29bffd519669b67e2d48ace09ba18bc3f",
+     "bytes": 2369108
+    }
+   ]
+  },
+  "polyhaven/natural_walnut_veneer": {
+   "title": "Natural Walnut Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/natural_walnut_veneer",
+   "main": "natural_walnut_veneer_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/natural_walnut_veneer_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/natural_walnut_veneer/natural_walnut_veneer_1k.gltf",
+     "sha256": "0a9b17fd1084bb390c103f327cc9dec497969fc36ca842edcd66a1570bb8cc8e",
+     "bytes": 2853
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/textures/natural_walnut_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/natural_walnut_veneer/natural_walnut_veneer_nor_gl_1k.jpg",
+     "sha256": "da621d3c7e96740313b459a034a30f46271d91a9dcad0c0c657a1485e32d336b",
+     "bytes": 441987
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/textures/natural_walnut_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/natural_walnut_veneer/natural_walnut_veneer_diff_1k.jpg",
+     "sha256": "41fe45f6457bddd4d97627bc610d2980d91683bc521c9692a6c4f2a6a3b05efd",
+     "bytes": 633330
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/textures/natural_walnut_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/natural_walnut_veneer/natural_walnut_veneer_arm_1k.jpg",
+     "sha256": "1d6a823e4cd7132827300ec0dce2aef72e60293398f1366fef82f3000fb2ba6e",
+     "bytes": 534811
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/natural_walnut_veneer.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/natural_walnut_veneer/natural_walnut_veneer.bin",
+     "sha256": "ff6dd908fae33ea63e417be3b28df0ffb5265d0add469d4e72c04ad8f6af6e1d",
+     "bytes": 2370132
+    }
+   ]
+  },
+  "polyhaven/oak_veneer_01": {
+   "title": "Oak Veneer 01",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/oak_veneer_01",
+   "main": "oak_veneer_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/oak_veneer_01/oak_veneer_01_1k.gltf",
+     "sha256": "7359a3775018abf3461931a52ad79a6e1a060762299ebafbfb2046fca34b74ab",
+     "bytes": 2551
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/oak_veneer_01/oak_veneer_01.bin",
+     "sha256": "f670c46a4e475989bf4719bd6273647c99d9a28b06a04d597649fc3484657546",
+     "bytes": 2368628
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/textures/oak_veneer_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+     "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7",
+     "bytes": 641756
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/textures/oak_veneer_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_arm_1k.jpg",
+     "sha256": "8bf4f36a9ba1d5377a2fa5273a2a0763775afe511b50293d71b159d15576cf1e",
+     "bytes": 982665
+    }
+   ]
+  },
+  "polyhaven/rough_linen": {
+   "title": "Rough Linen",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/rough_linen",
+   "main": "rough_linen_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/rough_linen/rough_linen_1k.gltf",
+     "sha256": "23b9bf7d634ad6a5fd47b76904b5b7af90e8b6da128536241c29901186efcf61",
+     "bytes": 4183
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_spec_ior_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_spec_ior_1k.jpg",
+     "sha256": "91e9ad0f3747aa8399e465c610f02b5142229383be9b74501f634843e1abef46",
+     "bytes": 1143593
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+     "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+     "bytes": 916843
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+     "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+     "bytes": 835801
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_arm_1k.jpg",
+     "sha256": "e1ca6b51ed62834063253e08f8f2e23836aa00d72675b960ddd8e608d9f0c7e6",
+     "bytes": 1191393
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/rough_linen/rough_linen.bin",
+     "sha256": "50f832d997ce0632a9a68667db6e64d498d92c6320163a693583afd67de912ad",
+     "bytes": 2370548
+    }
+   ]
+  },
+  "polyhaven/white_maple_veneer": {
+   "title": "White Maple Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/white_maple_veneer",
+   "main": "white_maple_veneer_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/white_maple_veneer_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/white_maple_veneer/white_maple_veneer_1k.gltf",
+     "sha256": "9aa5df793e6914aedd6e48661be1fb011ec51c57c90f68cdde6b37eb031ffc03",
+     "bytes": 2830
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/textures/white_maple_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_maple_veneer/white_maple_veneer_nor_gl_1k.jpg",
+     "sha256": "fb63ac49ab9a8f1e650a7886e570bfb46a1970d73b9a943c29015f3f111078fc",
+     "bytes": 275968
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/textures/white_maple_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_maple_veneer/white_maple_veneer_diff_1k.jpg",
+     "sha256": "0cdcb6d726ca7e6039ab0eeb2b1828a0ef188b43c2370972cf6eebeaff76aaa0",
+     "bytes": 443279
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/textures/white_maple_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_maple_veneer/white_maple_veneer_arm_1k.jpg",
+     "sha256": "bf07d79f67eba8ef9747a0e259f37144cdd5506953b8dff2b4dfa1e17d35dcb5",
+     "bytes": 827642
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/white_maple_veneer.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/white_maple_veneer/white_maple_veneer.bin",
+     "sha256": "3b2b3dc616e985f651833cd27764925f4daa90c9e2001b1cc77bbf0c260e7792",
+     "bytes": 2368916
+    }
+   ]
+  },
+  "polyhaven/wool_boucle": {
+   "title": "Wool Boucle",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wool_boucle",
+   "main": "wool_boucle_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/wool_boucle_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/wool_boucle/wool_boucle_1k.gltf",
+     "sha256": "10d78dcb687a4dce68264c7827773ef16cb5a0d634e2039ff07ea5ff9f759803",
+     "bytes": 4187
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_spec_ior_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_spec_ior_1k.jpg",
+     "sha256": "76350153d7cdacf1cda1f545365731922714b84b9f718d01b6b6f1c2630e9470",
+     "bytes": 1227535
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_nor_gl_1k.jpg",
+     "sha256": "2cc13a2be4d0bb942a59a86d613665c0d24ff201560daa4d841cee597af0c752",
+     "bytes": 1266355
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_diff_1k.jpg",
+     "sha256": "fee39653b3c78efe89636508f2c10ceb38ecb10c0d735ae8dd4e9935cf26540e",
+     "bytes": 1284379
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_arm_1k.jpg",
+     "sha256": "5a46c8ded370471c2f26a698e4b33abcaab59f823ead459b97c52297a096053b",
+     "bytes": 1561832
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/wool_boucle.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/9k/wool_boucle/wool_boucle.bin",
+     "sha256": "a1d592281c008dc845ae1beb24fb19aafe119294645b0c5a702adcb46f6737bd",
+     "bytes": 2370164
+    }
+   ]
+  }
+ },
+ "models": {
+  "SofaGrey": {
+   "from": "abo/B072PZ4LVN",
+   "title": "Sofa with three seats",
+   "anchor": "back",
+   "size": [
+    214,
+    94,
+    84
+   ],
+   "tris": 8000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -107,
+      0,
+      18
+     ],
+     [
+      -97,
+      90,
+      66
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      97,
+      0,
+      18
+     ],
+     [
+      107,
+      90,
+      66
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -93,
+      0,
+      18
+     ],
+     [
+      93,
+      93,
+      47
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -93,
+      0,
+      50
+     ],
+     [
+      93,
+      40,
+      84
+     ]
+    ]
+   ],
+   "note": "Seat 47. Light grey weave, takes a tint."
+  },
+  "SofaCorner": {
+   "from": "abo/B07BW8MJR2",
+   "title": "Corner sofa with a chaise",
+   "anchor": "back",
+   "size": [
+    286,
+    150,
+    77
+   ],
+   "tris": 8000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -132,
+      0,
+      12
+     ],
+     [
+      131,
+      92,
+      47
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -141,
+      90,
+      12
+     ],
+     [
+      -61,
+      150,
+      48
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -131,
+      0,
+      47
+     ],
+     [
+      131,
+      38,
+      77
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -143,
+      0,
+      12
+     ],
+     [
+      -134,
+      94,
+      62
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      134,
+      0,
+      12
+     ],
+     [
+      143,
+      92,
+      62
+     ]
+    ]
+   ],
+   "note": "The chaise is on the left for whoever looks at the sofa."
+  },
+  "SofaLeather": {
+   "from": "abo/B075X4R6CT",
+   "title": "Leather sofa",
+   "anchor": "back",
+   "size": [
+    224,
+    96,
+    87
+   ],
+   "tris": 8000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -112,
+      0,
+      6
+     ],
+     [
+      -95,
+      95,
+      55
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      95,
+      0,
+      6
+     ],
+     [
+      112,
+      95,
+      55
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95,
+      0,
+      6
+     ],
+     [
+      95,
+      96,
+      49
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95,
+      0,
+      49
+     ],
+     [
+      95,
+      42,
+      87
+     ]
+    ]
+   ]
+  },
+  "SofaTwo": {
+   "from": "abo/B075X4F3PF",
+   "title": "Velvet sofa with two seats",
+   "anchor": "back",
+   "size": [
+    172,
+    89,
+    80
+   ],
+   "tris": 7000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -86,
+      0,
+      15
+     ],
+     [
+      -74,
+      86,
+      62
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      74,
+      0,
+      15
+     ],
+     [
+      86,
+      86,
+      62
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -71,
+      1,
+      15
+     ],
+     [
+      71,
+      89,
+      42
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -71,
+      1,
+      46
+     ],
+     [
+      71,
+      35,
+      79
+     ]
+    ]
+   ]
+  },
+  "ArmchairCosy": {
+   "from": "abo/B073G7BVCT",
+   "title": "Wing chair",
+   "size": [
+    76,
+    92,
+    101
+   ],
+   "tris": 4500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -37,
+      -33,
+      15
+     ],
+     [
+      37,
+      46,
+      46
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37,
+      -46,
+      58
+     ],
+     [
+      37,
+      -13,
+      101
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37,
+      -36,
+      44
+     ],
+     [
+      -28,
+      33,
+      56
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28,
+      -36,
+      44
+     ],
+     [
+      37,
+      33,
+      56
+     ]
+    ]
+   ]
+  },
+  "ArmchairLeather": {
+   "from": "abo/B075X4PTSN",
+   "title": "Leather wing chair",
+   "size": [
+    82,
+    90,
+    95
+   ],
+   "tris": 5000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -38,
+      -29,
+      16
+     ],
+     [
+      38,
+      45,
+      47
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -36,
+      -45,
+      62
+     ],
+     [
+      36,
+      -15,
+      95
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -41,
+      -34,
+      44
+     ],
+     [
+      -27,
+      33,
+      58
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      27,
+      -34,
+      44
+     ],
+     [
+      41,
+      33,
+      58
+     ]
+    ]
+   ]
+  },
+  "ArmchairHotel": {
+   "from": "abo/B07124WCZY",
+   "title": "Upholstered tub chair with a wooden frame",
+   "size": [
+    76,
+    72,
+    84
+   ],
+   "tris": 5000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -38,
+      -35,
+      24
+     ],
+     [
+      38,
+      35,
+      43
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37,
+      -36,
+      62
+     ],
+     [
+      37,
+      -2,
+      83
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -38,
+      -26,
+      42
+     ],
+     [
+      -28,
+      25,
+      62
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28,
+      -26,
+      42
+     ],
+     [
+      38,
+      25,
+      62
+     ]
+    ]
+   ],
+   "note": "For the hotel rooms."
+  },
+  "LoungeChair": {
+   "from": "abo/B071J7Q9X4",
+   "title": "Lounge chair with wooden arms",
+   "tris": 4000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -28,
+      -31,
+      28
+     ],
+     [
+      28,
+      43,
+      45
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -28,
+      -43,
+      47
+     ],
+     [
+      28,
+      -13,
+      85
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -35,
+      -33,
+      50
+     ],
+     [
+      -31,
+      38,
+      60
+     ]
+    ],
+    [
+     "Wood",
+     [
+      31,
+      -33,
+      50
+     ],
+     [
+      35,
+      38,
+      60
+     ]
+    ]
+   ]
+  },
+  "OttomanRound": {
+   "from": "abo/B07DB8XJZH",
+   "title": "Round ottoman",
+   "tris": 2500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -26,
+      -26,
+      0
+     ],
+     [
+      26,
+      26,
+      45
+     ]
+    ]
+   ]
+  },
+  "BenchHall": {
+   "from": "abo/B07DBDZ4SG",
+   "title": "Hall bench with a cushion",
+   "anchor": "back",
+   "tris": 2500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -60,
+      0,
+      0
+     ],
+     [
+      60,
+      36,
+      45
+     ]
+    ]
+   ],
+   "note": "Seat 45. Open compartments below: floor 6 above the ground, about 30 deep."
+  },
+  "Nightstand": {
+   "from": "abo/B07B4W2FFY",
+   "title": "Nightstand with two drawers",
+   "anchor": "back",
+   "tris": 2500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -26,
+      0,
+      30
+     ],
+     [
+      26,
+      43,
+      61
+     ]
+    ]
+   ]
+  },
+  "NightstandHotel": {
+   "from": "abo/B07177355J",
+   "title": "Nightstand of dark oak",
+   "anchor": "back",
+   "tris": 2000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -28,
+      0,
+      0
+     ],
+     [
+      28,
+      41,
+      58
+     ]
+    ]
+   ],
+   "note": "Top 58, open compartment 38 to 53 above the floor. For the hotel rooms."
+  },
+  "CoffeeTableWood": {
+   "from": "abo/B07GF51SLB",
+   "title": "Coffee table with a shelf",
+   "tris": 2500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -60,
+      -33,
+      32
+     ],
+     [
+      60,
+      33,
+      35
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -58,
+      -29,
+      10
+     ],
+     [
+      59,
+      30,
+      18
+     ]
+    ]
+   ],
+   "note": "Top 35, shelf below 18 above the floor."
+  },
+  "CoffeeTableRound": {
+   "from": "abo/B07GDSF3MR",
+   "title": "Round coffee table",
+   "tris": 3000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -34,
+      -34,
+      30
+     ],
+     [
+      34,
+      34,
+      36
+     ]
+    ]
+   ]
+  },
+  "SideTableWood": {
+   "from": "abo/B074KLFZRM",
+   "title": "Oak side table with a drawer",
+   "tris": 2500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -31,
+      -30,
+      42
+     ],
+     [
+      31,
+      30,
+      59
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -29,
+      -30,
+      0
+     ],
+     [
+      30,
+      28,
+      15
+     ]
+    ]
+   ],
+   "note": "Top 59, slats below 15 above the floor."
+  },
+  "ConsoleTable": {
+   "from": "abo/B075YQ46KX",
+   "title": "Console table",
+   "anchor": "back",
+   "tris": 2000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -60,
+      0,
+      70
+     ],
+     [
+      60,
+      41,
+      74
+     ]
+    ]
+   ]
+  },
+  "DiningTableWood": {
+   "from": "abo/B075YMXWZC",
+   "title": "Dining table",
+   "size": [
+    180,
+    90,
+    75
+   ],
+   "tris": 2500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -90,
+      -45,
+      70
+     ],
+     [
+      90,
+      45,
+      75
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -83,
+      -45,
+      0
+     ],
+     [
+      -74,
+      -33,
+      70
+     ]
+    ],
+    [
+     "Wood",
+     [
+      74,
+      -45,
+      0
+     ],
+     [
+      83,
+      -33,
+      70
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -83,
+      33,
+      0
+     ],
+     [
+      -74,
+      45,
+      70
+     ]
+    ],
+    [
+     "Wood",
+     [
+      74,
+      33,
+      0
+     ],
+     [
+      83,
+      45,
+      70
+     ]
+    ]
+   ]
+  },
+  "DiningTableRound": {
+   "from": "abo/B0853Q3Z93",
+   "title": "Round dining table",
+   "size": [
+    108,
+    108,
+    75
+   ],
+   "tris": 3000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -47,
+      -47,
+      71
+     ],
+     [
+      47,
+      47,
+      75
+     ]
+    ]
+   ]
+  },
+  "DeskHome": {
+   "from": "abo/B075ZBVZST",
+   "title": "Writing desk",
+   "anchor": "back",
+   "tris": 3000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -63,
+      0,
+      63
+     ],
+     [
+      63,
+      49,
+      73
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -63,
+      0,
+      73
+     ],
+     [
+      63,
+      3,
+      80
+     ]
+    ]
+   ],
+   "note": "Top 73 above the floor, open in front, a rim 7 high along the back and the sides."
+  },
+  "DiningChairWood": {
+   "from": "abo/B07B83KVGK",
+   "title": "Wooden dining chair",
+   "tris": 3500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -24,
+      -16,
+      38
+     ],
+     [
+      24,
+      24,
+      46
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -25,
+      -24,
+      62
+     ],
+     [
+      25,
+      -6,
+      79
+     ]
+    ]
+   ]
+  },
+  "DiningChairPadded": {
+   "from": "abo/B07BTRTC76",
+   "title": "Padded dining chair",
+   "tris": 3500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27,
+      -20,
+      35
+     ],
+     [
+      27,
+      32,
+      50
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -24,
+      -31,
+      54
+     ],
+     [
+      24,
+      -3,
+      91
+     ]
+    ]
+   ]
+  },
+  "DiningChairShell": {
+   "from": "abo/B07H37HWNR",
+   "title": "Shell chair on a steel frame",
+   "tris": 3500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -22,
+      -22,
+      38
+     ],
+     [
+      23,
+      22,
+      50
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -20,
+      -27,
+      52
+     ],
+     [
+      21,
+      -14,
+      78
+     ]
+    ]
+   ]
+  },
+  "ChairDesk": {
+   "from": "abo/B07QF9Y248",
+   "title": "Swivel chair",
+   "tris": 5000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -31,
+      -22,
+      38
+     ],
+     [
+      31,
+      28,
+      52
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31,
+      -28,
+      56
+     ],
+     [
+      31,
+      20,
+      83
+     ]
+    ]
+   ]
+  },
+  "MediaCabinet": {
+   "from": "abo/B07VHNMRY8",
+   "title": "Media cabinet",
+   "anchor": "back",
+   "tris": 3000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -88,
+      0,
+      17
+     ],
+     [
+      88,
+      37,
+      58
+     ]
+    ]
+   ]
+  },
+  "SideboardWood": {
+   "from": "abo/B07B79WSKT",
+   "title": "Sideboard",
+   "anchor": "back",
+   "tris": 4000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -79,
+      0,
+      22
+     ],
+     [
+      79,
+      48,
+      94
+     ]
+    ]
+   ]
+  },
+  "DresserWide": {
+   "from": "abo/B071P9WJBT",
+   "title": "Oak dresser with six drawers",
+   "anchor": "back",
+   "size": [
+    155,
+    50,
+    85
+   ],
+   "tris": 3500,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -76,
+      1,
+      1
+     ],
+     [
+      76,
+      47,
+      85
+     ]
+    ]
+   ]
+  },
+  "DresserTall": {
+   "from": "abo/B075YZYJQN",
+   "title": "Tall chest of drawers",
+   "anchor": "back",
+   "tris": 3000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -38,
+      0,
+      16
+     ],
+     [
+      38,
+      46,
+      124
+     ]
+    ]
+   ]
+  },
+  "BedDoubleMade": {
+   "from": "own",
+   "shape": "bed_double_made",
+   "pictures": {
+    "oak": "polyhaven/oak_veneer_01"
+   },
+   "texture": 2048
+  }
+ }
+}

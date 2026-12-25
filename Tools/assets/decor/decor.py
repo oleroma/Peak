@@ -435,6 +435,10 @@ def shaped(data, set_name, name, how):
     if built.is_dir():
         for old in built.iterdir():
             old.unlink()
+    if hasattr(shape, "finish"):  # it bakes itself: cloth with its folds, lamps with a picture of their light
+        o, materials = shape.finish(name, looks, size, built, how.get("materials", {}))
+        stand(lib, [o], {"anchor": "keep", **how})
+        return o, materials
     out, materials = [], {}
     for node, parts in shape.parts.items():
         o = lib.join(parts, node or name)
@@ -675,7 +679,12 @@ def blender_material(entry, slot):
         bsdf.inputs["Emission Color"].default_value = (*(v / most for v in glow), 1)
         bsdf.inputs["Emission Strength"].default_value = most
         if "emissive" in field:
-            links.new(picture("emissive", True).outputs[0], bsdf.inputs["Emission Color"])
+            shine = nodes.new("ShaderNodeMix")
+            shine.data_type, shine.blend_type = "RGBA", "MULTIPLY"
+            shine.inputs[0].default_value = 1.0
+            shine.inputs[7].default_value = (*(v / most for v in glow), 1)
+            links.new(picture("emissive", True).outputs[0], shine.inputs[6])
+            links.new(shine.outputs[2], bsdf.inputs["Emission Color"])
     return material
 
 
