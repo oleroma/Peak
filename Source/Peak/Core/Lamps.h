@@ -22,6 +22,12 @@ struct LampLight
 	Vec3 Colour{1, 1, 1};            // linear
 };
 
+/** Whether a glowing box is a lamp that hangs level and shines down. Windows, screens and small bulbs only glow. */
+inline bool IsPanelLamp(const Block& b)
+{
+	return (b.Material == Surface::Light || b.Material == Surface::WarmLight) && b.Half.z <= 7.5 && std::min(b.Half.x, b.Half.y) >= 12.5;
+}
+
 /** The light under a lamp that is drawn as a box of this size. */
 inline LampLight LightOfLamp(const LampLook& look, const Vec3& half)
 {
@@ -39,6 +45,49 @@ constexpr double ShadeCandela = 7.0;
 inline LampLight LightOfShade()
 {
 	return {LampLight::Shape::Bulb, ShadeCandela, 0.0, 0.0, 6.0, 700.0, {1.0, 0.62, 0.32}};
+}
+
+/** A lamp that is a model of its own, with the place of its light. */
+struct ShadeLamp
+{
+	LampLight Light;
+	Vec3 At;
+	Vec3 Down; // where a panel shines
+	Moment When;
+};
+
+/** Every lit one of them. The heights are those of the shades in PropModels.h. */
+inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
+{
+	std::vector<ShadeLamp> lamps;
+	for (const PropPlace& prop : city.Props)
+	{
+		if (prop.Paint != PropPaint::WarmLight)
+		{
+			continue;
+		}
+		LampLight light = LightOfShade();
+		Vec3 at;
+		switch (prop.Kind)
+		{
+		case PropKind::TableLamp: at = {0, 0, 34}; break;
+		case PropKind::FloorLamp: at = {0, 0, 146}; break;
+		case PropKind::WallLamp:
+			at = {0, 20, 195}; // in front of the shade: a hand's breadth from the wall it would burn a hole into the picture
+			light.Candela *= 0.5;
+			break;
+		case PropKind::PendantLamp:
+			at = {0, 0, -118}; // the shade is black metal, so all of the light goes down
+			light.Form = LampLight::Shape::Panel;
+			light.Width = light.Length = 22.0;
+			light.Candela *= 2.0;
+			break;
+		default: continue;
+		}
+		at = {at.x * prop.Scale.x, at.y * prop.Scale.y, at.z * prop.Scale.z};
+		lamps.push_back({light, prop.At.ToWorld(at), prop.At.Z * -1.0, prop.When});
+	}
+	return lamps;
 }
 
 /** A fire of this radius in cm, as one soft ball of light above its foot. */

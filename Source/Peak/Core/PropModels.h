@@ -126,6 +126,20 @@ inline bool PropShadow(PropKind kind)
 		|| kind == PropKind::BusBody || kind == PropKind::VanBody || kind == PropKind::LorryCab;
 }
 
+/** The same where every lamp throws shadows for one price. Then all do but lamps, glass, crumbs and what is flat on a wall or a ceiling. */
+inline bool PropShadowOfLamps(PropKind kind)
+{
+	switch (kind)
+	{
+	case PropKind::SedanWindows: case PropKind::HatchWindows: case PropKind::OffroadWindows: case PropKind::BusWindows: case PropKind::VanWindows: case PropKind::CarLights:
+	case PropKind::WineGlass: case PropKind::Candle: case PropKind::TableLamp: case PropKind::FloorLamp: case PropKind::WallLamp: case PropKind::PendantLamp: case PropKind::Bulb:
+	case PropKind::LampHousing: case PropKind::ExitSign: case PropKind::CeilingGrid: case PropKind::Crumbs:
+		return false;
+	default:
+		return kind < PropKind::WallSwitch || kind == PropKind::CoatRack || kind == PropKind::HoseCabinet;
+	}
+}
+
 /** What stops bullets in a broken slab, which goes from -1 to 1 each way. */
 struct SlabPart
 {

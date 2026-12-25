@@ -1,6 +1,7 @@
 // The graphics levels as plain numbers, and which one a graphics card gets when nobody has chosen.
 #pragma once
 
+#include <algorithm>
 #include <cctype>
 #include <string>
 
@@ -16,17 +17,56 @@ inline const char* QualityName(QualityLevel level)
 	return names[static_cast<int>(level)];
 }
 
+/** The big features of High and Ultra. PeakQuality.cpp gives each of them a console variable, so that a slow or a black
+ *  picture can be traced to one of them. */
+struct Features
+{
+	bool Lumen = false;          // light that bounces, and reflections of what is not on the screen
+	bool Rays = false;           // traced by the card against the real shapes, for Lumen and for shadows
+	bool MegaLights = false;     // every lamp and every fire throws shadows, for one price
+	bool Nanite = false;
+	bool VirtualShadows = false; // of the moon, sharp down to a railing
+	bool RealLamps = false;      // lamps and fires in the units and sizes of Core/Lamps.h
+
+	bool operator==(const Features&) const = default;
+};
+
+/** What really runs: the wish, without what the level leaves out and what the card cannot do. */
+inline Features FeaturesFor(QualityLevel level, const Features& wish, bool cardTracesRays)
+{
+	const bool full = level >= QualityLevel::High;
+	Features on;
+	on.Lumen = full && wish.Lumen; // without rays it traces distance fields, which is coarser
+	on.Rays = full && wish.Rays && cardTracesRays;
+	on.MegaLights = on.Rays && wish.MegaLights;
+	on.Nanite = full && wish.Nanite;
+	on.VirtualShadows = full && wish.VirtualShadows;
+	// Lamps with real units shine through floors when they throw no shadows. The spot lights of the lower levels end there.
+	on.RealLamps = on.MegaLights && wish.RealLamps;
+	return on;
+}
+
 /** One of Unreal's console variables with its value on every level. All levels name all of them, so nothing is left over after a change. */
 struct EngineSetting
 {
 	const char* Name;
 	double Value[QualityLevels];
+	bool Features::*Needs = nullptr; // without this feature the value is that of Medium
 };
 
-/** Only what can change while the game runs. Low is what the 780M ran before there were levels. */
+inline double ValueOf(const EngineSetting& setting, QualityLevel level, const Features& on)
+{
+	return setting.Value[static_cast<int>(setting.Needs && !(on.*setting.Needs) ? std::min(level, QualityLevel::Medium) : level)];
+}
+
+/** Only what can change while the game runs. Low is what the 780M ran before there were levels. Config/DefaultEngine.ini
+ *  compiles the shaders for all of it. PeakQuality.cpp switches r.RayTracing.Enable itself, before it asks what the card can do. */
 inline constexpr EngineSetting EngineSettings[] = {
+	// Epic's own sets for Lumen. 2 is made for 60 frames a second, 3 for 30. What stands below outranks them.
+	{"sg.GlobalIlluminationQuality", {3, 3, 2, 3}},
+	{"sg.ReflectionQuality", {3, 3, 2, 3}},
 	// Sharpness. 1 is FXAA, 2 TAA, 4 TSR, which also rebuilds detail from earlier frames.
-	{"r.ScreenPercentage", {75, 80, 85, 100}},
+	{"r.ScreenPercentage", {75, 80, 75, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
 	{"r.AntiAliasingMethod", {1, 2, 4, 4}},
 	{"r.TSR.History.ScreenPercentage", {100, 100, 100, 200}}, // 200 cost a third of the frame on an RTX 5060
 	{"r.Tonemapper.Sharpen", {0, 0.35, 0.25, 0.25}},
@@ -37,16 +77,28 @@ inline constexpr EngineSetting EngineSettings[] = {
 	{"r.Shadow.MaxResolution", {1024, 1024, 1024, 2048}},
 	{"r.Shadow.RadiusThreshold", {0.03, 0.03, 0.02, 0.01}},
 	{"r.ShadowQuality", {4, 4, 5, 5}},
-	// 1 is Lumen. It also needs r.GenerateMeshDistanceFields, which is only read when the engine starts.
-	{"r.DynamicGlobalIlluminationMethod", {0, 0, 0, 1}},
-	{"r.ReflectionMethod", {2, 2, 2, 1}},
-	{"r.Lumen.ScreenProbeGather.DownsampleFactor", {32, 32, 32, 32}},
+	{"r.Nanite", {0, 0, 1, 1}, &Features::Nanite},
+	// The moon alone uses them, the lamps have MegaLights. 2048 pages take 128 MB of video memory or more.
+	{"r.Shadow.Virtual.Enable", {0, 0, 1, 1}, &Features::VirtualShadows},
+	{"r.Shadow.Virtual.MaxPhysicalPages", {2048, 2048, 2048, 4096}},
+	{"r.Shadow.Virtual.ResolutionLodBiasDirectional", {0, 0, -0.5, -1.5}},
+	{"r.MegaLights.Allowed", {0, 0, 1, 1}, &Features::MegaLights},
+	// 1 is Lumen for bounced light, and 1 is Lumen for reflections, where 2 is what the screen shows.
+	{"r.DynamicGlobalIlluminationMethod", {0, 0, 1, 1}, &Features::Lumen},
+	{"r.ReflectionMethod", {2, 2, 1, 1}, &Features::Lumen},
+	{"r.Lumen.HardwareRayTracing", {0, 0, 1, 1}, &Features::Rays},
+	{"r.Lumen.ScreenProbeGather.DownsampleFactor", {32, 32, 16, 16}}, // pixels between two probes. 32 blurs small rooms
+	{"r.Lumen.TranslucencyReflections.FrontLayer.Allow", {0, 0, 1, 1}, &Features::Lumen}, // fires in a window pane
+	// Rays go no further than the towers. What is behind them is painted.
+	{"r.RayTracing.Culling", {3, 3, 3, 3}},
+	{"r.RayTracing.Culling.Radius", {10000, 10000, 10000, 20000}},
+	{"r.RayTracing.Culling.Angle", {1, 1, 0.5, 0.5}},
 	{"r.DistanceFieldAO", {0, 0, 0, 0}}, // it would switch itself on together with the distance fields
 	{"r.SSR.Quality", {0, 1, 2, 2}},
 	{"r.AmbientOcclusionLevels", {1, 2, 3, 3}},
 	{"r.VolumetricFog", {0, 0, 1, 1}},
-	{"r.VolumetricFog.GridPixelSize", {16, 16, 16, 8}},
-	{"r.VolumetricFog.GridSizeZ", {64, 64, 64, 96}},
+	{"r.VolumetricFog.GridPixelSize", {16, 16, 8, 8}},
+	{"r.VolumetricFog.GridSizeZ", {64, 64, 64, 128}},
 	{"r.BloomQuality", {0, 3, 4, 5}},
 	{"r.ViewDistanceScale", {0.8, 0.9, 1, 1.2}}, // of small things that have a distance at which they vanish
 };
@@ -79,6 +131,28 @@ inline const QualityProfile& ProfileOf(QualityLevel level)
 	};
 	static_assert(sizeof(profiles) / sizeof(profiles[0]) == static_cast<size_t>(QualityLevels), "one profile per level");
 	return profiles[static_cast<int>(level)];
+}
+
+/** The sky and the lens. */
+struct LensLook
+{
+	float Ambient;               // light from the sky. Without Lumen it also stands in for bounced light
+	float SkyLeak;               // how much of it Lumen lets into closed rooms
+	float Bloom;
+	float DarkestEv, BrightestEv; // how far the eye adapts. Equal: not at all, which is also free
+	float Highlights, Shadows;   // contrast left between a lamp, a dark corner and the rest of the picture. 1: all of it
+	float Shoulder;              // of the film: how softly what is too bright ends in white
+};
+
+/** Real lamps are far brighter close by than on the floor, and Lumen lights the rooms. Then the sky needs no help, and dark rooms are dark. */
+inline LensLook LensFor(QualityLevel level, const Features& on)
+{
+	const QualityProfile& profile = ProfileOf(level);
+	if (!on.RealLamps)
+	{
+		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f};
+	}
+	return {on.Lumen ? 1.5f : profile.Ambient, 0.04f, 0.4f, -0.5f, 0.6f, 0.75f, 0.9f, 0.32f};
 }
 
 /** Graphics built into the processor. The memory says nothing: some of them claim 8 GB of the PC's own. */

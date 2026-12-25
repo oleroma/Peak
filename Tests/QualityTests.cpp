@@ -6,18 +6,23 @@
 
 using namespace PeakCore;
 
-static double ValueOf(const char* name, QualityLevel level)
+static constexpr Features Everything{true, true, true, true, true, true};
+
+static double ValueOf(const char* name, QualityLevel level, const Features& on)
 {
 	for (const EngineSetting& setting : EngineSettings)
 	{
 		if (std::strcmp(setting.Name, name) == 0)
 		{
-			return setting.Value[static_cast<int>(level)];
+			return ValueOf(setting, level, on);
 		}
 	}
 	EXPECT(false);
 	return 0.0;
 }
+
+/** On a card that can do everything. */
+static double ValueOf(const char* name, QualityLevel level) { return ValueOf(name, level, FeaturesFor(level, Everything, true)); }
 
 static void Settings()
 {
@@ -29,7 +34,7 @@ static void Settings()
 			same += std::strcmp(a.Name, b.Name) == 0 ? 1 : 0;
 		}
 		EXPECT(same == 1);
-		EXPECT(std::strncmp(a.Name, "r.", 2) == 0);
+		EXPECT(std::strncmp(a.Name, "r.", 2) == 0 || std::strncmp(a.Name, "sg.", 3) == 0);
 	}
 	// The light profile the 780M was measured with.
 	EXPECT(ValueOf("r.ScreenPercentage", QualityLevel::Low) == 75);
@@ -38,8 +43,66 @@ static void Settings()
 	{
 		EXPECT(ValueOf(off, QualityLevel::Low) == 0);
 	}
-	EXPECT(ValueOf("r.DynamicGlobalIlluminationMethod", QualityLevel::High) == 0);
-	EXPECT(ValueOf("r.DynamicGlobalIlluminationMethod", QualityLevel::Ultra) == 1);
+	// A set of Epic's holds many of the single ones, so it has to come first.
+	EXPECT(std::strncmp(EngineSettings[0].Name, "sg.", 3) == 0 && std::strncmp(EngineSettings[1].Name, "sg.", 3) == 0);
+}
+
+static void BigFeatures()
+{
+	const char* const switches[] = {"r.DynamicGlobalIlluminationMethod", "r.Lumen.HardwareRayTracing", "r.MegaLights.Allowed", "r.Nanite", "r.Shadow.Virtual.Enable"};
+	for (const QualityLevel level : {QualityLevel::Low, QualityLevel::Medium})
+	{
+		EXPECT(FeaturesFor(level, Everything, true) == Features{});
+		for (const char* name : switches)
+		{
+			EXPECT(ValueOf(name, level) == 0);
+		}
+		EXPECT(ValueOf("r.ReflectionMethod", level) == 2);
+	}
+	for (const QualityLevel level : {QualityLevel::High, QualityLevel::Ultra})
+	{
+		EXPECT(FeaturesFor(level, Everything, true) == Everything);
+		for (const char* name : switches)
+		{
+			EXPECT(ValueOf(name, level) == 1);
+		}
+		EXPECT(ValueOf("r.ReflectionMethod", level) == 1);
+
+		// A card without rays: Lumen in software, and the spot lights, because nothing would keep real lamps in their rooms.
+		const Features old = FeaturesFor(level, Everything, false);
+		EXPECT(old.Lumen && old.Nanite && old.VirtualShadows && !old.Rays && !old.MegaLights && !old.RealLamps);
+		EXPECT(ValueOf("r.MegaLights.Allowed", level, old) == 0 && ValueOf("r.Lumen.HardwareRayTracing", level, old) == 0);
+		EXPECT(ValueOf("r.DynamicGlobalIlluminationMethod", level, old) == 1);
+		EXPECT(ProfileOf(level).ShadowedLamps > 0);
+
+		// Each one can be switched off alone, and takes along only what cannot stand without it.
+		Features wish = Everything;
+		wish.Lumen = false;
+		EXPECT(ValueOf("r.ReflectionMethod", level, FeaturesFor(level, wish, true)) == 2 && FeaturesFor(level, wish, true).RealLamps);
+		wish = Everything;
+		wish.Nanite = false;
+		EXPECT(ValueOf("r.Nanite", level, FeaturesFor(level, wish, true)) == 0 && ValueOf("r.Shadow.Virtual.Enable", level, FeaturesFor(level, wish, true)) == 1);
+		wish = Everything;
+		wish.RealLamps = false;
+		EXPECT(ValueOf("r.MegaLights.Allowed", level, FeaturesFor(level, wish, true)) == 1 && !FeaturesFor(level, wish, true).RealLamps);
+	}
+}
+
+static void Lens()
+{
+	for (int index = 0; index < QualityLevels; ++index)
+	{
+		const QualityLevel level = static_cast<QualityLevel>(index);
+		for (const bool rays : {false, true})
+		{
+			const Features on = FeaturesFor(level, Everything, rays);
+			const LensLook look = LensFor(level, on);
+			EXPECT(look.BrightestEv - look.DarkestEv <= 1.2f); // dark has to stay dark
+			EXPECT((look.Bloom > 0.0f) == (ValueOf("r.BloomQuality", level) > 0));
+			EXPECT(on.RealLamps ? look.Ambient < 2.0f && look.SkyLeak <= 0.05f : look.Ambient == ProfileOf(level).Ambient);
+			EXPECT(on.RealLamps || (look.Highlights == 1.0f && look.Shadows == 1.0f));
+		}
+	}
 }
 
 static void Profiles()
@@ -94,6 +157,8 @@ static void Choice()
 int main()
 {
 	Settings();
+	BigFeatures();
+	Lens();
 	Profiles();
 	Cards();
 	Choice();
