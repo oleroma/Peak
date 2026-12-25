@@ -136,7 +136,7 @@ public:
 			all += track.ZoneDamage[zone];
 			where = track.ZoneDamage[zone] > track.ZoneDamage[where] ? zone : where;
 		}
-		Stride.Hit(static_cast<Zone>(where), way, Clamp(0.3 + all / 40.0, 0.3, 1.3));
+		Stride.Hit(static_cast<Zone>(where), way, Clamp(0.3 + all / 40.0, 0.3, 1.3), CutBy(track));
 		const auto roll = [this] { return Roll(); };
 		if (!Vitals.Alive())
 		{

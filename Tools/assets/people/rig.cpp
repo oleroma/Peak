@@ -48,6 +48,7 @@ BodyPose BodyFor(const double* pose, int weapon, double firmness)
 		in.Shouldered = Outside ? 1.0 : 0.0;
 		in.Stance = GunStance(static_cast<WeaponId>(weapon));
 		in.Velocity = {330.0 * pose[7], 0, 0};
+		body.Lean.Posture.Crouch += in.Shouldered * DuckBehindGun(firmness, 0.0, pose[8], pose[0]) * (1.0 - pose[1]); // as PeakCharacter::UpdateMotion does
 		Run(gait, body, in, 1.0 + pose[6] * .1);
 		return body;
 	}
