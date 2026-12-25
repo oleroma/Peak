@@ -257,7 +257,7 @@ inline void CityLayout::BuildHouses()
 		const StreetPlan::CityBlock& block = Plan.Blocks[static_cast<size_t>(row.Block)];
 		const Frame wallLine = block.Axes(row.Side);
 		const double length = block.LengthOf(row.Side);
-		const auto turnTo = [&](int next) { return std::acos(Clamp(Dot(block.Along(row.Side), block.Along(next)), -1.0, 1.0)); };
+		const auto turnTo = [&](int next) { return Exact::Acos(Clamp(Dot(block.Along(row.Side), block.Along(next)), -1.0, 1.0)); };
 		for (size_t n = 0; n < rows[r].size(); ++n)
 		{
 			const House& h = rows[r][n];
@@ -388,11 +388,11 @@ inline void CityLayout::BuildPavements()
 			if (bendsLeft)
 			{
 				const Vec3 middle = Plan.Pivot(block, side), first = Outwards(block.Along(block.Before(side)));
-				const double turn = std::acos(Clamp(Dot(first, f.Y), -1.0, 1.0));
+				const double turn = Exact::Acos(Clamp(Dot(first, f.Y), -1.0, 1.0));
 				const int parts = std::max(static_cast<int>(std::ceil(turn / (Pi / 8.0))), 1);
 				for (int n = 0; n < parts; ++n)
 				{
-					const double angle = (n + 0.5) * turn / parts, half = P::Bend * std::tan(turn / parts * 0.5), up = P::Pavement - Apart * (3 + n % 2);
+					const double angle = (n + 0.5) * turn / parts, half = P::Bend * Exact::Tan(turn / parts * 0.5), up = P::Pavement - Apart * (3 + n % 2);
 					Frame g;
 					g.Origin = {middle.x, middle.y, 0};
 					g.X = RotateAround(first, {0, 0, 1}, -angle);
@@ -499,7 +499,7 @@ inline void CityLayout::SetOutCafes()
 				const bool fell = dice.Next() < 0.35;
 				const double around = side + dice.Range(-0.25, 0.25), reach = dice.Range(72, 88) + (fell ? 20.0 : 0.0);
 				// A chair looks to its +y, so to the table.
-				const Frame chair = GroundDress::On(f, Vec3{std::cos(around), std::sin(around), 0} * reach, around + Pi * 0.5 + (fell ? dice.Range(-0.9, 0.9) : dice.Range(-0.3, 0.3)));
+				const Frame chair = GroundDress::On(f, Vec3{Exact::Cos(around), Exact::Sin(around), 0} * reach, around + Pi * 0.5 + (fell ? dice.Range(-0.9, 0.9) : dice.Range(-0.3, 0.3)));
 				Outdoor.push_back({fell ? "Street/CafeChairFallen" : "Street/CafeChair", chair, {1, 1, 1}, {1, 1, 1}, dice.Next()});
 			}
 			if (Luck({f.Origin.x, f.Origin.y, 0}, 2) < 0.6)
@@ -556,8 +556,8 @@ inline void CityLayout::StrewRubble()
 			}
 			const double ground = Plan.HeightAt(at);
 			Frame chunk;
-			chunk.X = {std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch)};
-			chunk.Y = {-std::sin(yaw), std::cos(yaw), 0};
+			chunk.X = {Exact::Cos(yaw) * Exact::Cos(pitch), Exact::Sin(yaw) * Exact::Cos(pitch), Exact::Sin(pitch)};
+			chunk.Y = {-Exact::Sin(yaw), Exact::Cos(yaw), 0};
 			chunk.Z = Cross(chunk.X, chunk.Y);
 			chunk.Origin = {at.x, at.y, ground + 2.0 + size * 0.2};
 			const Vec3 half{size, size * 0.7, size * 0.3};
@@ -677,7 +677,7 @@ inline void CityLayout::StopTraffic()
 	{
 		return std::none_of(Blocks.begin(), Blocks.end(), [&](const Block& b)
 		{
-			return b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && std::max(std::max(b.Half.x, b.Half.y), b.Half.z) < 200 && std::hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 270;
+			return b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && std::max(std::max(b.Half.x, b.Half.y), b.Half.z) < 200 && Exact::Hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 270;
 		});
 	};
 	for (size_t n = 0; n < Plan.Streets.size(); ++n)
@@ -742,7 +742,7 @@ inline void CityLayout::BuildLastStretch()
 		const Vec3 at = street.ToWorld(spot);
 		return std::none_of(Blocks.begin(), Blocks.end(), [&](const Block& b)
 		{
-			return b.When != Moment::Before && b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && std::hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 250;
+			return b.When != Moment::Before && b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && Exact::Hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 250;
 		});
 	};
 	for (const Stopped& c : Cars)

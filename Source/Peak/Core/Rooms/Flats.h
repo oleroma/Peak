@@ -26,7 +26,8 @@ inline void FirstLivingRoom(RoomKit& r)
 	LayTable(r, table, 75, 45, 3, 58, true);
 	for (const double x : {-57.0, 1.0, 58.0})
 	{
-		r.Stand("Interior/DiningChairPadded", RoomKit::Turned(table, {x + r.Some(-3, 3), r.Some(62, 72), 0}, Pi + r.Some(-0.16, 0.16)));
+		const double yaw = Pi + r.Some(-0.16, 0.16);
+		r.Stand("Interior/DiningChairPadded", RoomKit::Turned(table, {x + r.Some(-3, 3), r.Some(62, 72), 0}, yaw));
 	}
 	r.Stand("Interior/DiningChairPadded", RoomKit::Turned(table, {-58, -66, 0}, r.Some(-0.1, 0.1)));
 	r.Stand("Interior/DiningChairPadded", RoomKit::Turned(table, {4, -84, 0}, 0.45));

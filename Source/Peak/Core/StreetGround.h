@@ -71,8 +71,16 @@ private:
 	using Dice = GroundDress::Dice;
 	static constexpr double Far = 4500.0; // around the player's world
 
-	static Vec3 Worn(Dice& dice) { return GroundDress::Grey(dice.Range(0.78, 1.02), dice.Range(0.0, 0.03)); }
-	static Vec3 Paper(Dice& dice) { return GroundDress::Grey(dice.Range(0.82, 1.05), dice.Range(0.0, 0.03)); }
+	static Vec3 Worn(Dice& dice)
+	{
+		const double warm = dice.Range(0.0, 0.03);
+		return GroundDress::Grey(dice.Range(0.78, 1.02), warm);
+	}
+	static Vec3 Paper(Dice& dice)
+	{
+		const double warm = dice.Range(0.0, 0.03);
+		return GroundDress::Grey(dice.Range(0.82, 1.05), warm);
+	}
 
 	// ------------------------------------------------------------ paint
 
@@ -248,7 +256,7 @@ private:
 		{
 			const Vec3 x = b.Box.X * b.Half.x, y = b.Box.Y * b.Half.y, z = b.Box.Z * b.Half.z;
 			const double tall = std::fabs(x.z) + std::fabs(y.z) + std::fabs(z.z), low = b.Box.Origin.z - tall, high = b.Box.Origin.z + tall;
-			const double wide = std::hypot(x.x, x.y) + std::hypot(y.x, y.y) + std::hypot(z.x, z.y);
+			const double wide = Exact::Hypot(x.x, x.y) + Exact::Hypot(y.x, y.y) + Exact::Hypot(z.x, z.y);
 			if (low > 20.0 || high < 6.0 || wide > 900.0)
 			{
 				continue;
@@ -366,40 +374,47 @@ private:
 			return;
 		}
 		const double away = FromRuins(p), gusts = GroundDress::Slowly(p, 1100.0, 65), turn = dice.Range(0.0, 2.0 * Pi);
-		const double papers = (0.04 + 0.75 * std::exp(-away / 800.0) + 0.32 * std::exp(-away / 3600.0)) * (0.35 + 1.1 * gusts);
+		const double papers = (0.04 + 0.75 * Exact::Exp(-away / 800.0) + 0.32 * Exact::Exp(-away / 3600.0)) * (0.35 + 1.1 * gusts);
 		const bool paved = z > StreetPlan::Ground + 1.0;
 		if (dice.Next() < papers)
 		{
 			if (paved)
 			{
-				Lay(dice.One(Small), p, turn, 95, 80, dice.Range(0.8, 1.05), dice);
+				const double size = dice.Range(0.8, 1.05);
+				Lay(dice.One(Small), p, turn, 95, 80, size, dice);
 			}
 			else
 			{
-				Lay(away < 800.0 && dice.Next() < 0.3 ? "Street/PapersE" : dice.One(Sheets), p, turn, 125, 125, dice.Range(0.85, 1.2), dice);
+				const double size = dice.Range(0.85, 1.2);
+				Lay(away < 800.0 && dice.Next() < 0.3 ? "Street/PapersE" : dice.One(Sheets), p, turn, 125, 125, size, dice);
 				if (dice.Next() < 0.55) // a loose handful beside it, or each heap would be an island of the same size
 				{
 					const double a = dice.Range(0.0, 2.0 * Pi), r = dice.Range(110, 210);
-					Lay(dice.One(Few), p + Vec3{std::cos(a) * r, std::sin(a) * r, 0}, a, 90, 90, dice.Range(0.9, 1.25), dice);
+					const double scale = dice.Range(0.9, 1.25);
+					Lay(dice.One(Few), p + Vec3{Exact::Cos(a) * r, Exact::Sin(a) * r, 0}, a, 90, 90, scale, dice);
 				}
 			}
 		}
 		else if (paved && dice.Next() < 0.09)
 		{
-			Lay(dice.One(Dropped), p, turn, 75, 75, dice.Range(0.8, 0.95), dice);
+			const double size = dice.Range(0.8, 0.95);
+			Lay(dice.One(Dropped), p, turn, 75, 75, size, dice);
 		}
 		else if (paved && dice.Next() < 0.06)
 		{
-			Lay(dice.One(Leaves), p, turn, 110, 90, dice.Range(0.7, 0.9), dice);
+			const double size = dice.Range(0.7, 0.9);
+			Lay(dice.One(Leaves), p, turn, 110, 90, size, dice);
 		}
 		double tower = 1e30;
 		for (const double reach : {150.0, 350.0, 700.0, 1100.0})
 		{
 			tower = tower > 1e29 && Plan.InTower(p, reach) ? reach : tower;
 		}
-		if (dice.Next() < 0.6 * std::exp(-std::min(tower, away + 300.0) / 480.0))
+		if (dice.Next() < 0.6 * Exact::Exp(-std::min(tower, away + 300.0) / 480.0))
 		{
-			Lay(dice.One(Shards), p + Vec3{dice.Range(-60, 60), dice.Range(-60, 60), 0}, turn, 100, 100, dice.Range(0.75, 1.0), dice);
+			const double size = dice.Range(0.75, 1.0);
+			const Vec3 off{dice.Range(-60, 60), dice.Range(-60, 60), 0};
+			Lay(dice.One(Shards), p + off, turn, 100, 100, size, dice);
 		}
 	}
 
@@ -420,7 +435,7 @@ private:
 				continue;
 			}
 			Dice dice(at.Origin, 66);
-			if (dice.Next() < 0.05 + 0.35 * std::exp(-FromRuins(at.Origin) / 2600.0) && !Stands(at.ToWorld({0, 30, 0}), 40.0))
+			if (dice.Next() < 0.05 + 0.35 * Exact::Exp(-FromRuins(at.Origin) / 2600.0) && !Stands(at.ToWorld({0, 30, 0}), 40.0))
 			{
 				Out.push_back({dice.One(Drifts), at, {1, 1, 0.9}, Paper(dice), dice.Next()});
 			}
@@ -459,7 +474,7 @@ private:
 				continue;
 			}
 			Dice dice(at.Origin, 68);
-			if (dice.Next() < 0.16 + 0.35 * std::exp(-FromRuins(at.Origin) / 2600.0) && !Stands(at.ToWorld({-70, 15, 0}), 12.0) && !Stands(at.ToWorld({70, 15, 0}), 12.0))
+			if (dice.Next() < 0.16 + 0.35 * Exact::Exp(-FromRuins(at.Origin) / 2600.0) && !Stands(at.ToWorld({-70, 15, 0}), 12.0) && !Stands(at.ToWorld({70, 15, 0}), 12.0))
 			{
 				Out.push_back({dice.One(Washed), at, {1, 1, 0.94}, GroundDress::Grey(dice.Range(0.85, 1.05), 0.0), dice.Next()});
 			}

@@ -33,15 +33,19 @@ inline void TableMiddle(RoomKit& r, const Frame& table, bool runner = true)
 	{
 		r.On(table, "Interior/TableRunner", 0, 0, TableTop, 0, Moss);
 	}
-	r.On(table, "Interior/CandleGlass", r.Some(-8, -2), r.Some(-3, 3), TableTop + 0.2);
-	r.On(table, "Interior/BottleWine", r.Some(8, 16), r.Some(-4, 4), TableTop + 0.2);
+	const double candleY = r.Some(-3, 3), candleX = r.Some(-8, -2);
+	r.On(table, "Interior/CandleGlass", candleX, candleY, TableTop + 0.2);
+	const double wineY = r.Some(-4, 4), wineX = r.Some(8, 16);
+	r.On(table, "Interior/BottleWine", wineX, wineY, TableTop + 0.2);
 	if (r.Maybe(0.55))
 	{
-		r.On(table, "Interior/BreadBasket", r.Some(-34, -28), r.Some(-2, 2), TableTop + 0.2, r.Some(-20, 20));
+		const double turn = r.Some(-20, 20), y = r.Some(-2, 2), x = r.Some(-34, -28);
+		r.On(table, "Interior/BreadBasket", x, y, TableTop + 0.2, turn);
 	}
 	if (r.Maybe(0.45))
 	{
-		r.On(table, "Interior/MenuCard", r.Some(30, 36), r.Some(-3, 3), TableTop + 0.2, r.Some(-40, 40));
+		const double turn = r.Some(-40, 40), y = r.Some(-3, 3), x = r.Some(30, 36);
+		r.On(table, "Interior/MenuCard", x, y, TableTop + 0.2, turn);
 	}
 }
 
@@ -63,7 +67,8 @@ inline Frame DinnerTable(RoomKit& r, double x, double y, Way way, double turnDeg
 				r.Put(chair, RoomKit::Tipped(RoomKit::Turned(table, {along - 26, side * 108, 26}, yaw + 0.5), 90));
 				continue;
 			}
-			r.Stand(chair, RoomKit::Turned(table, {along + r.Some(-3, 3), side * r.Some(62, 78), 0}, yaw + r.Some(-0.22, 0.22)));
+			const double turned = yaw + r.Some(-0.22, 0.22);
+			r.Stand(chair, RoomKit::Turned(table, {along + r.Some(-3, 3), side * r.Some(62, 78), 0}, turned));
 		}
 	}
 	r.OnFloor("Marks/CrumbsScatter", x, y, 190, 170, r.Some(0, 90), 0.7);
@@ -208,7 +213,8 @@ inline void RestaurantHall(RoomKit& r)
 					r.Put("Interior/ChairDining", RoomKit::Tipped(r.At(-206, 300, 32, Way::South, -34), 90));
 					continue;
 				}
-				r.Stand("Interior/ChairDining", RoomKit::Turned(table, {along + r.Some(-3, 3), r.Some(60, 70), 0}, Pi + r.Some(-0.2, 0.2)));
+				const double turned = Pi + r.Some(-0.2, 0.2);
+				r.Stand("Interior/ChairDining", RoomKit::Turned(table, {along + r.Some(-3, 3), r.Some(60, 70), 0}, turned));
 			}
 			r.OnFloor("Marks/CrumbsScatter", out * 100, y, 150, 140, r.Some(0, 90), 0.6);
 		}
@@ -221,11 +227,11 @@ inline void RestaurantHall(RoomKit& r)
 		const double turn = (n * 72.0 + 20.0) * DegToRad, away = n == 2 ? 112.0 : r.Some(80, 88);
 		if (n == 4)
 		{
-			r.Put("Interior/ChairDining", RoomKit::Tipped(RoomKit::Turned(round, {std::cos(turn) * 128, std::sin(turn) * 128, 26}, turn + 1.2), 90));
+			r.Put("Interior/ChairDining", RoomKit::Tipped(RoomKit::Turned(round, {Exact::Cos(turn) * 128, Exact::Sin(turn) * 128, 26}, turn + 1.2), 90));
 			continue;
 		}
-		r.Stand("Interior/ChairDining", RoomKit::Turned(round, {std::cos(turn) * away, std::sin(turn) * away, 0}, turn + 0.5 * Pi + r.Some(-0.15, 0.15)));
-		r.On(round, n % 2 == 0 ? "Interior/PlaceSettingUsed" : "Interior/PlaceSettingSpilled", std::cos(turn) * 42, std::sin(turn) * 42, TableTop, (turn - 0.5 * Pi) / DegToRad);
+		r.Stand("Interior/ChairDining", RoomKit::Turned(round, {Exact::Cos(turn) * away, Exact::Sin(turn) * away, 0}, turn + 0.5 * Pi + r.Some(-0.15, 0.15)));
+		r.On(round, n % 2 == 0 ? "Interior/PlaceSettingUsed" : "Interior/PlaceSettingSpilled", Exact::Cos(turn) * 42, Exact::Sin(turn) * 42, TableTop, (turn - 0.5 * Pi) / DegToRad);
 	}
 	r.On(round, "Interior/CandleGlass", 4, 3, TableTop);
 	r.On(round, "Interior/WineBucket", 78, 78, RoomKit::Ground - RoomKit::Ground, 40);
@@ -289,7 +295,8 @@ inline void RestaurantCorner(RoomKit& r)
 				r.Put("Interior/ChairDining", RoomKit::Tipped(r.At(-250, 556, 32, Way::East, 24), -90));
 				continue;
 			}
-			r.Stand("Interior/ChairDining", RoomKit::Turned(table, {along + r.Some(-3, 3), r.Some(62, 74), 0}, Pi + r.Some(-0.2, 0.2)));
+			const double turned = Pi + r.Some(-0.2, 0.2);
+			r.Stand("Interior/ChairDining", RoomKit::Turned(table, {along + r.Some(-3, 3), r.Some(62, 74), 0}, turned));
 		}
 	}
 	for (const double x : {-330.0, -262.0, -186.0, -118.0})
@@ -322,7 +329,8 @@ inline void RestaurantBack(RoomKit& r)
 	for (const double way : {-1.0, 1.0})
 	{
 		r.On(small, "Interior/PlaceSettingUsed", way * 20, 0, TableTop, way * 90);
-		r.Stand("Interior/ChairDining", RoomKit::Turned(small, {way * r.Some(66, 76), 0, 0}, way * 0.5 * Pi + r.Some(-0.2, 0.2)));
+		const double turned = way * 0.5 * Pi + r.Some(-0.2, 0.2);
+		r.Stand("Interior/ChairDining", RoomKit::Turned(small, {way * r.Some(66, 76), 0, 0}, turned));
 	}
 	r.On(small, "Interior/CandleGlass", 0, -16, TableTop);
 	r.On(small, "Interior/BottleWine", 2, 16, TableTop);

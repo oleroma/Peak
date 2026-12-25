@@ -626,7 +626,7 @@ private:
 		if (model && TurnAt(side) > 0.05)
 		{
 			const bool metal = Kind == FrontStyle::Tenement || Kind == FrontStyle::Brownstone;
-			Put(model, side * Lot.Width * 0.5, 0, z, {std::tan(std::min(TurnAt(side), 2.2) * 0.5), 1, up}, metal ? MetalColour() : WallColour());
+			Put(model, side * Lot.Width * 0.5, 0, z, {Exact::Tan(std::min(TurnAt(side), 2.2) * 0.5), 1, up}, metal ? MetalColour() : WallColour());
 		}
 	}
 	void Corners()
@@ -833,8 +833,8 @@ private:
 				{
 					Frame f;
 					f.Origin = {x, y, deck};
-					f.X = {std::cos(yaw), std::sin(yaw), 0};
-					f.Y = {-std::sin(yaw), std::cos(yaw), 0};
+					f.X = {Exact::Cos(yaw), Exact::Sin(yaw), 0};
+					f.Y = {-Exact::Sin(yaw), Exact::Cos(yaw), 0};
 					PutAt(model, f, {1, 1, 1}, {1, 1, 1}, Luck(Lot.Seed, 63, tries));
 					taken.push_back({x, y, halfX, halfY});
 					return;

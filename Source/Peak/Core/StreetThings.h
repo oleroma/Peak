@@ -427,7 +427,7 @@ struct Court
 				if (hit > 0.45) // the ground jumped here
 				{
 					const double lean = 0.007 * hit * dice.Next(), where = dice.Range(0.0, 2.0 * Pi);
-					at = Leaning(at, at.X * std::cos(where) + at.Y * std::sin(where), lean);
+					at = Leaning(at, at.X * Exact::Cos(where) + at.Y * Exact::Sin(where), lean);
 					at.Origin.z += lean * Paver * 0.5;
 				}
 				if (dice.Next() < 0.5)
@@ -485,7 +485,8 @@ struct Court
 				at.Origin = at.Origin + away * (hit * dice.Range(10.0, 45.0));
 			}
 		}
-		out.push_back({model, at, Vec3{1, 1, 1} * piece.Size, GroundDress::Grey(dice.Range(0.93, 1.04), dice.Range(-0.006, 0.01)), dice.Next()});
+		const double warm = dice.Range(-0.006, 0.01), light = dice.Range(0.93, 1.04);
+		out.push_back({model, at, Vec3{1, 1, 1} * piece.Size, GroundDress::Grey(light, warm), dice.Next()});
 		if (piece.When == Fate::Falls && hit == 0.0)
 		{
 			out.push_back({"Street/CourtLight:Lamps", at});
@@ -532,7 +533,7 @@ struct Court
 					// Not where the umbrella stands. A chair looks to its +y, so to the table
 					const double around = -Pi * 0.5 + (n - (table.Chairs - 1) * 0.5) * 1.75 + dice.Range(-0.3, 0.3), reach = dice.Range(72.0, 90.0);
 					const bool fell = dice.Next() < 0.35;
-					const Vec3 way{std::cos(around), std::sin(around), 0};
+					const Vec3 way{Exact::Cos(around), Exact::Sin(around), 0};
 					if (set(fell ? "Street/CafeChairFallen" : "Street/CafeChair", GroundDress::On(at, way * (fell ? reach + 32.0 : reach), around + Pi * 0.5 + (fell ? dice.Range(-1.2, 1.2) : dice.Range(-0.3, 0.3))), dice))
 					{
 						break;
