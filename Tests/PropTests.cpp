@@ -411,6 +411,34 @@ void TestRealModels()
 	EXPECT(FindPropRig(PropKind::Cupboard, PropPaint::Wood) == -1);
 	EXPECT(FindPropRig(PropKind::Suitcase, PropPaint::CarRed) == -1);
 }
+
+/** What things are made of. Grain follows the numbers of PartOf, and these fit into the 16 bits of a texture coordinate. */
+void TestLooks()
+{
+	bool exact = true;
+	for (int kind = 0; kind < KindCount; ++kind)
+	{
+		for (const ShapeVertex& p : MakePropModel(static_cast<PropKind>(kind), true).Vertices)
+		{
+			for (const double part : PartOf(p))
+			{
+				exact = exact && std::fabs(part) <= 9.0 && part * 16.0 == std::round(part * 16.0);
+			}
+		}
+	}
+	EXPECT(exact);
+	ShapeVertex board;
+	board.Part = {200, 25, 3};
+	EXPECT(PartOf(board)[0] > PartOf(board)[1]);
+	EXPECT(PartOf(board)[1] > 0.0);
+	const auto wears = [](PropPaint paint, PropKind kind) { return std::string(LookOf(paint, kind).Material); };
+	EXPECT(wears(PropPaint::Linen, PropKind::DoorFrame) == "M_Paint");
+	EXPECT(wears(PropPaint::Wood, PropKind::DoorFrame) == "M_Wood");
+	EXPECT(wears(PropPaint::Steel, PropKind::Pillow) == "M_Fabric");
+	EXPECT(wears(PropPaint::Steel, PropKind::Cupboard) == "M_Metal");
+	EXPECT(LookOf(PropPaint::Wood, PropKind::Table).Red > LookOf(PropPaint::Wood, PropKind::Cupboard).Red); // oak beside walnut
+	EXPECT(LookOf(PropPaint::White, PropKind::Sedan).Roughness < LookOf(PropPaint::White, PropKind::DoorFrame).Roughness);
+}
 }
 
 /** Assets are found by these numbers, so two models with the same one would swap places. */
@@ -431,6 +459,7 @@ void TestHashes()
 int main()
 {
 	TestModels();
+	TestLooks();
 	TestHashes();
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
