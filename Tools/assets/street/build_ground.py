@@ -493,7 +493,7 @@ def plate():
     for x, y in ((-108, -62), (108, -62), (-108, 62), (108, 62), (0, 64), (0, -64)):
         kit.lathe((x, y, 0), [(0.0, 0.0), (1.9, 0.0), (1.9, 1.74), (0.0, 1.74)], "Hole", sides=14)
     apron(kit, (-121.6, -75.6, 121.6, 75.6), (-141, -95, 142, 94), 1.5, 0.12, "Patch", random, rough=2.6, step=6)
-    return kit.finish(PACKAGE, title="Road plate", lods=[1.0, 0.5, 0.2], sharp=40)
+    return kit.finish(PACKAGE, title="Road plate", lods=[1.0, 0.5, 0.2], sharp=40, extra={"solid": False})
 
 
 def ramp():
@@ -572,7 +572,7 @@ def stack():
         kit.lathe((0, 0, 0), [(r - 0.5, z - 1.3), (r + 0.55, z - 1.3), (r + 0.55, z + 1.3), (r - 0.5, z + 1.3), (r - 0.5, z - 1.3)], "Worn", sides=sides)
     apron(kit, (-36, -36, 36, 36), (-62, -58, 60, 63), 1.0, 0.12, "Patch", random, rough=2.4, step=6)
     kit.box((-37, -37, -0.3), (37, 37, 1.05), "Patch", bevel=0.3)
-    return kit.finish(PACKAGE, title="Steam chimney", lods=[1.0, 0.4, 0.12], sharp=40)
+    return kit.finish(PACKAGE, title="Steam chimney", lods=[1.0, 0.4, 0.12], sharp=40, extra={"solid": True, "boxes": [[[-32, -32, 0], [32, 32, 240]]]})
 
 
 JOBS = {"Surfaces": surfaces}

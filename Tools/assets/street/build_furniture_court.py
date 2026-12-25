@@ -356,9 +356,9 @@ def CourtGrate():
 @maker
 def CourtBollard():
     kit = Kit("CourtBollard", seed=25)
-    look(kit, "Steel", "Lamp", "Iron")
+    look(kit, "Steel", "Lamp", "LampOff", "Iron")
     kit.lathe((0, 0, 0), [(11, 0), (11, 1.6), (8, 2.0), (7.4, 2.0), (7.4, 76), (6.6, 76)], "Steel", sides=24)
-    kit.lathe((0, 0, 0), [(6.2, 75.5), (6.2, 82.5)], "Lamp", sides=24)
+    things.glowing(kit, [kit.lathe((0, 0, 0), [(6.2, 75.5), (6.2, 82.5)], "LampOff", sides=24)])
     kit.lathe((0, 0, 0), [(6.6, 82), (7.4, 82), (7.4, 92.5), (6.6, 94.4), (0, 95)], "Steel", sides=24)
     finish(kit, "Steel bollard with a light", lens=(0, 0, 79), boxes=[[[-7, -7, 0], [7, 7, 95]]], extra={"small": True})
 
@@ -371,13 +371,15 @@ def foot(kit, high):
     kit.box((-9, -9, 2), (9, 9, high), "Bronze", bevel=0.9)
 
 
-def shaft(kit, low, lamp):
+def shaft(kit, low, burns):
     kit.box((-9, -9, low), (9, 9, 296), "Bronze", bevel=0.9)
     kit.box((-9.02, -4.2, 38), (-8.6, 4.2, 62), "Bronze", bevel=0.2)
     for a in (-7.9, 7.9):
         for b in (-7.9, 7.9):
             kit.box((a - 1.1, b - 1.1, 295), (a + 1.1, b + 1.1, 402), "Bronze", bevel=0.25)
-    kit.box((-7.2, -7.2, 296), (7.2, 7.2, 401), lamp, bevel=0.4)
+    lens = kit.box((-7.2, -7.2, 296), (7.2, 7.2, 401), "LampOff", bevel=0.4)
+    if burns:
+        things.glowing(kit, [lens])
     for z in (330, 366):
         kit.box((-8.8, -8.8, z), (8.8, 8.8, z + 1.2), "Bronze", bevel=0.2)
     kit.box((-9.6, -9.6, 401), (9.6, 9.6, 410), "Bronze", bevel=1.0)
@@ -386,9 +388,9 @@ def shaft(kit, low, lamp):
 @maker
 def CourtLight():
     kit = Kit("CourtLight", seed=31)
-    look(kit, "Bronze", "Lamp")
+    look(kit, "Bronze", "Lamp", "LampOff")
     foot(kit, 20)
-    shaft(kit, 18, "Lamp")
+    shaft(kit, 18, True)
     finish(kit, "Light column", lens=(0, 0, 350), boxes=[[[-9, -9, 0], [9, 9, 410]]])
 
 
@@ -397,7 +399,7 @@ def CourtLightFallen():
     """Torn off its foot and thrown down along +x."""
     kit = Kit("CourtLightFallen", seed=32)
     look(kit, "Bronze", "LampOff", "Broken", "Iron")
-    shaft(kit, 16, "LampOff")
+    shaft(kit, 16, False)
     yaw = math.radians(7)
 
     def fall(p):

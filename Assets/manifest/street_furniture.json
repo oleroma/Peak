@@ -1759,8 +1759,8 @@
   "files": [
    {
     "path": "Street/LampBent/LampBent.glb",
-    "sha256": "245ae22cce6476ec1529813671d68aa90facffc507db14273af477e08a5c9140",
-    "bytes": 141636
+    "sha256": "152a2bb888c58cc4401534174b96dd8ec7679ed83f4d4bad92b3abc053c0d6c0",
+    "bytes": 141640
    },
    {
     "path": "Street/FurniturePictures/Metal_color.jpg",
@@ -1844,7 +1844,7 @@
     "normal_strength": 0.7,
     "metallic": 1.0
    },
-   "Lamp": {
+   "LampOff": {
     "tint": [
      0.0742,
      0.0782,
@@ -1950,8 +1950,8 @@
   "files": [
    {
     "path": "Street/LampCobra/LampCobra.glb",
-    "sha256": "9b79b439080e85d05187d61f0e258a3282953d0432d506f9d4c1c6215f6c5952",
-    "bytes": 122840
+    "sha256": "dd90eabe255ec8c0752c139a4ab20a77d0a3875346e2a074966c3fb9e7b9272a",
+    "bytes": 130216
    },
    {
     "path": "Street/FurniturePictures/Metal_color.jpg",
@@ -1992,6 +1992,9 @@
    }
   ],
   "main": "Street/LampCobra/LampCobra.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
   "materials": {
    "Bolt": {
     "tint": [
@@ -2049,6 +2052,15 @@
      4.4
     ]
    },
+   "LampOff": {
+    "tint": [
+     0.1529,
+     0.159,
+     0.1441
+    ],
+    "roughness": 0.08,
+    "metallic": 0.0
+   },
    "Pole": {
     "color": "Street/FurniturePictures/Pole_color.jpg",
     "orm": "Street/FurniturePictures/Pole_orm.jpg",
@@ -2076,7 +2088,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 3344,
+  "triangles": 3628,
   "box_cm": [
    [
     -17.7,
@@ -2133,8 +2145,8 @@
   "files": [
    {
     "path": "Street/LampCobraTall/LampCobraTall.glb",
-    "sha256": "0d368b2b46e1f02b3f2df59d5e3a663fedcc2b4e8abff8e54580af41cb72092f",
-    "bytes": 122860
+    "sha256": "43d0dd743a7dfebdb3fd0308c7d20c5709970078c13a551fe026da655146905b",
+    "bytes": 130232
    },
    {
     "path": "Street/FurniturePictures/Metal_color.jpg",
@@ -2175,6 +2187,9 @@
    }
   ],
   "main": "Street/LampCobraTall/LampCobraTall.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
   "materials": {
    "Bolt": {
     "tint": [
@@ -2232,6 +2247,15 @@
      4.4
     ]
    },
+   "LampOff": {
+    "tint": [
+     0.1529,
+     0.159,
+     0.1441
+    ],
+    "roughness": 0.08,
+    "metallic": 0.0
+   },
    "Pole": {
     "color": "Street/FurniturePictures/Pole_color.jpg",
     "orm": "Street/FurniturePictures/Pole_orm.jpg",
@@ -2259,7 +2283,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 3344,
+  "triangles": 3628,
   "box_cm": [
    [
     -17.7,
@@ -2316,8 +2340,8 @@
   "files": [
    {
     "path": "Street/LampCrook/LampCrook.glb",
-    "sha256": "50708d8ab64aa76c3e229f9802f963a7e9c52da1b29e2d3e8f6cf99cdf0186dd",
-    "bytes": 209428
+    "sha256": "fe8ff2ed68c0cc5523df885c2b5bb9b0a6b1df9cfe5b8f448f0e566c3a853ec6",
+    "bytes": 219264
    },
    {
     "path": "Street/FurniturePictures/Metal_color.jpg",
@@ -2338,6 +2362,9 @@
    }
   ],
   "main": "Street/LampCrook/LampCrook.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
   "materials": {
    "Iron": {
     "color": "Street/FurniturePictures/Metal_color.jpg",
@@ -2365,6 +2392,15 @@
      7.0,
      4.4
     ]
+   },
+   "LampOff": {
+    "tint": [
+     0.3864,
+     0.3712,
+     0.314
+    ],
+    "roughness": 0.2,
+    "metallic": 0.0
    }
   },
   "place": {
@@ -2382,7 +2418,7 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 6048,
+  "triangles": 6464,
   "box_cm": [
    [
     -25.5,
@@ -4972,8 +5008,8 @@
   "files": [
    {
     "path": "Street/SubwayEntrance/SubwayEntrance.glb",
-    "sha256": "2988a0f3a940ed55b5a0d7c172795dbf0c214f6bd9da09c32a9710ec86014f7e",
-    "bytes": 303596
+    "sha256": "8cf68b1c39353c4f50c933d5e2ce0c7bacf2425103c08b6c2f26d0f1873cbf92",
+    "bytes": 328312
    },
    {
     "path": "Street/FurniturePictures/Metal_color.jpg",
@@ -5040,6 +5076,9 @@
    }
   ],
   "main": "Street/SubwayEntrance/SubwayEntrance.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
   "materials": {
    "Concrete": {
     "color": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
@@ -5064,6 +5103,15 @@
      3.4,
      1.5
     ]
+   },
+   "LampOff": {
+    "tint": [
+     0.0497,
+     0.1946,
+     0.1046
+    ],
+    "roughness": 0.2,
+    "metallic": 0.0
    },
    "Rail": {
     "color": "Street/FurniturePictures/Metal_color.jpg",
@@ -5110,17 +5158,17 @@
    0.2
   ],
   "max_texture": 2048,
-  "triangles": 7904,
+  "triangles": 9008,
   "box_cm": [
    [
     -96.0,
-    -98.0,
+    -98.1,
     -126.0
    ],
    [
-    199.0,
-    98.0,
-    241.0
+    199.1,
+    98.1,
+    241.1
    ]
   ],
   "solid": true,

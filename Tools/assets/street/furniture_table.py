@@ -11,10 +11,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 HEADER = ROOT / "Source" / "Peak" / "Core" / "StreetThings.h"
 BEGIN, END = "\t// The table begins, written by Tools/assets/street/furniture_table.py\n", "\t// The table ends\n"
 
-# What a bullet meets. Thin sheet round a hollow counts as White, which is what the game takes for the shells of appliances.
-SHELLS = {"BasketFallen", "BasketFull", "LinkKiosk", "LinkKioskDark", "MailBox", "MuniMeter", "NewsBoxes", "RelayBox", "SignalCabinet", "UtilityBox"}
-STONE = {"CourtBed", "CourtBedTree", "CourtFlagpole", "CourtSign", "CourtStage", "CourtWall", "CourtWallBroken", "CourtWallHigh", "Planter"}
-WOOD = {"Bench", "CourtBench"}
+# What a bullet meets, where the entry has no "stuff" of its own for each box. Thin sheet round a hollow counts as White, which is what
+# the game takes for the shells of appliances.
+SHELLS = {"Barrel", "BasketFallen", "BasketFull", "FoodCart", "LinkKiosk", "LinkKioskDark", "MailBox", "MuniMeter", "NewsBoxes", "RelayBox", "SignalCabinet", "UtilityBox"}
+STONE = {"BarrierJersey", "CourtBed", "CourtBedTree", "CourtFlagpole", "CourtSign", "CourtStage", "CourtWall", "CourtWallBroken", "CourtWallHigh", "Planter"}
+WOOD = {"BarrierPolice", "Bench", "CourtBench", "ShedBay", "ShedBayBills", "ShedEnd", "ShedFallen"}
 
 
 def stuff(name, low, high):
@@ -33,16 +34,17 @@ def vec(v):
 
 def rows():
     models = {}
-    for path in sorted((ROOT / "Assets" / "manifest").glob("street_furniture*.json")):
+    for path in sorted((ROOT / "Assets" / "manifest").glob("street_*.json")):
         for entry in json.loads(path.read_text()):
-            models[entry["id"]] = entry
+            if "solid" in entry and (path.name.startswith("street_furniture") or path.name == "street_ground.json"):
+                models[entry["id"]] = entry
     for name, entry in sorted(models.items()):
         solid, short = entry.get("solid", True), name.split("/")[1]
-        lens, lit = entry.get("lens", (0, 0, 0)), "lens" in entry and entry.get("lit", True)
-        for low, high in entry.get("boxes") or [entry["box_cm"]]:
+        lens, lit = entry.get("lens", (0, 0, 0)), "lens" in entry and "Lamps" in entry.get("parts", {})
+        for n, (low, high) in enumerate(entry.get("boxes") or [entry["box_cm"]]):
             if -2 < low[2] < 2:  # what sinks into the pavement a little, or hovers a little
                 low = [*low[:2], 0]
-            yield f'\t{{"{name}", {vec(low)}, {vec(high)}, {str(solid).lower()}, {vec(lens)}, {str(lit).lower()}, Surface::{stuff(short, low, high)}}},\n'
+            yield f'\t{{"{name}", {vec(low)}, {vec(high)}, {str(solid).lower()}, {vec(lens)}, {str(lit).lower()}, Surface::{entry["stuff"][n] if "stuff" in entry else stuff(short, low, high)}}},\n'
 
 
 def main():
