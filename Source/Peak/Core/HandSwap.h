@@ -74,7 +74,7 @@ inline PersonPose Mirrored(const PersonPose& pose)
 		{
 			other = bone < Of(UpperArm, 1) ? bone + PerSide : bone - PerSide;
 		}
-		else if (bone > Belly)
+		else if (bone > Belly && bone < Spine1)
 		{
 			other = bone == LeftClavicle ? RightClavicle : bone == RightClavicle ? LeftClavicle : bone == LeftToes ? RightToes : LeftToes;
 		}
