@@ -32,7 +32,7 @@ UStaticMesh* BuildModel(UObject* Outer, const PeakModels::FShape& Shape)
 	for (const int32 Finish : Shape.Finishes)
 	{
 		const FName Name = PeakModels::SlotName(Finish);
-		Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, Name, Name));
+		Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, Name));
 	}
 	for (int32 Level = 0; Level < 2; ++Level)
 	{
