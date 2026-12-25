@@ -36,10 +36,11 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 	LampLight light;
 	light.Width = std::min(half.x, half.y) * 2.0;
 	light.Length = std::max(half.x, half.y) * 2.0;
-	light.Reach = &look == &StreetLamp ? 2600.0 : 1050.0; // further, and thirty lights reach some corners: noise, and nothing to see for it
-	if (&look == &StreetLamp)
+	const bool tall = &look == &TallStreetLamp;
+	light.Reach = tall ? 2900.0 : &look == &StreetLamp ? 2600.0 : 1050.0; // further, and thirty lights reach some corners: noise, and nothing to see for it
+	if (tall || &look == &StreetLamp)
 	{
-		light.Candela = 320.0;
+		light.Candela = tall ? 790.0 : 320.0;
 		light.Colour = {1.0, 0.72, 0.40}; // sodium
 	}
 	else if (&look == &PavementLamp)

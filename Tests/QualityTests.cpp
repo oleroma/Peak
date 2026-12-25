@@ -121,7 +121,7 @@ static void Profiles()
 		if (index > 0)
 		{
 			const QualityProfile& less = ProfileOf(static_cast<QualityLevel>(index - 1));
-			EXPECT(now.ShadowedLamps >= less.ShadowedLamps && now.FireLights >= less.FireLights && now.HitDebris >= less.HitDebris);
+			EXPECT(now.ShadowedLamps >= less.ShadowedLamps && now.FireLights >= less.FireLights && now.HeadLights >= less.HeadLights && now.HitDebris >= less.HitDebris);
 		}
 	}
 }
