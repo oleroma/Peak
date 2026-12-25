@@ -91,6 +91,7 @@ struct GunVoice
 	double Body;
 	double SubHz;      // the push in the chest, below what small speakers can do
 	double Sub;
+	double Push;       // 90 to 250 Hz, for a tenth of a second
 	double ActionAt[2]; // the bolt stops at the back, then at the front
 	double ActionHz;
 	double Action;
@@ -100,11 +101,11 @@ struct GunVoice
 inline const GunVoice& VoiceOf(WeaponId id)
 {
 	static constexpr GunVoice Voices[] = {
-		{.00034, 1.20, 16000, 128, .021, .44, 66, .42, {.030, .066}, 3300, .20, .95},  // M4A1: short barrel, sharp, a buffer spring behind the ear
-		{.00058, .86, 6200, 92, .036, .80, 54, .50, {.040, .094}, 1250, .30, .99},     // AKM: deeper, and its long-stroke bolt clatters
-		{.00034, .40, 4600, 165, .017, .40, 80, .22, {.026, .058}, 1900, .24, .74},    // MP5A3: a pistol cartridge in a long barrel: a dry pop and the rollers
-		{.00028, .90, 11000, 205, .013, .36, 95, .20, {.020, .046}, 4300, .22, .82},   // Glock 17: a high snap, a light slide
-		{.00100, .90, 4300, 60, .043, .90, 40, .62, {0, 0}, 1200, 0, 1.0}};          // Remington 870: all boom
+		{.00034, 1.35, 16000, 140, .024, .48, 80, .47, .74, {.030, .066}, 3300, .20, .95},  // M4A1: short barrel, sharp, a buffer spring behind the ear
+		{.00058, .72, 6200, 90, .036, .84, 54, .40, .60, {.040, .094}, 1250, .30, .99},     // AKM: deeper, and its long-stroke bolt clatters
+		{.00034, .34, 4000, 160, .018, .42, 88, .26, .55, {.026, .058}, 1900, .24, .74},    // MP5A3: a pistol cartridge in a long barrel: a dry pop and the rollers
+		{.00028, 1.22, 13500, 240, .012, .34, 104, .36, .44, {.020, .046}, 4300, .22, .82},   // Glock 17: a high snap, a light slide
+		{.00110, 1.0, 3700, 56, .046, .92, 38, .50, .38, {0, 0}, 1200, 0, 1.0}};          // Remington 870: all boom
 	return Voices[static_cast<int>(id)];
 }
 
@@ -145,16 +146,37 @@ public:
 		AddNoise(wave, start, 0.0005, 0.016 * std::sqrt(gun.BodyFall / 0.026), 300, gun.GasHz * 0.6, 0.85, rng);
 		AddNoise(wave, start, 0.0015, gun.BodyFall * 1.4, 80, 900, 0.60 * gun.Body, rng);
 		AddThump(wave, start, gun.BodyHz * 2.6 * wobble, gun.BodyHz * wobble, 0.018, gun.BodyFall, 0.95 * gun.Body);
-		AddThump(wave, start + 0.001, gun.SubHz * 2.0 * wobble, gun.SubHz * wobble, 0.022, gun.BodyFall * 1.9, 0.9 * gun.Sub * rng.Range(0.88, 1.12));
+		AddPush(wave, start, gun, 1.0, rng);
 		// Hot, as a microphone or an ear would take it: short, dense and level at the top.
 		for (double& v : wave)
 		{
 			v = std::tanh(2.1 * v);
 		}
-		for (int n = 0; n < 2 && gun.Action > 0.0; ++n)
+		AddAction(wave, gun, wobble, rng);
+		return Finish(wave, 0.97 * gun.Level, 24.0);
+	}
+
+	/**
+	 * A recorded shot made ready for the game. A microphone at a shooting range has the blast but neither the push in the
+	 * chest nor the bolt beside the ear.
+	 */
+	static Clip Dress(const Clip& recorded, const GunVoice& gun, uint64_t seed)
+	{
+		Random rng(seed * 6151);
+		std::vector<double> wave = Silence(0.50);
+		const double wobble = rng.Range(0.96, 1.04);
+		for (size_t i = 0; i < std::min(recorded.size(), wave.size()); ++i)
 		{
-			AddKnock(wave, gun.ActionAt[n] * wobble, gun.ActionHz * (n ? 1.12 : 1.0), gun.Action * (n ? 1.0 : 0.7), rng);
+			wave[i] = 1.35 * recorded[i] / 32768.0;
 		}
+		AddNoise(wave, 0.0005, 0.0001, 0.0030, 3000, gun.GasHz * 1.3, 1.05 * gun.Crack, rng); // the range's air took it
+		AddNoise(wave, 0.0005, 0.0003, 0.012, 1800, gun.GasHz, 0.40 * gun.Crack, rng);
+		AddPush(wave, 0.0005, gun, 0.95, rng);
+		for (double& v : wave)
+		{
+			v = std::tanh(1.6 * v);
+		}
+		AddAction(wave, gun, wobble, rng);
 		return Finish(wave, 0.97 * gun.Level, 24.0);
 	}
 
@@ -249,17 +271,17 @@ public:
 		Random rng(seed * 71);
 		std::vector<double> wave = Silence(3.2);
 		const double size = gun.BodyFall / 0.026;
-		AddNoise(wave, 0.002, 0.0012, 0.016, 500, std::min(gun.GasHz * 0.35, 3600.0), 0.75 * gun.Crack, rng);
+		AddNoise(wave, 0.002, 0.0012, 0.016, 500, std::min(gun.GasHz * 0.25, 2200.0), 0.50 * gun.Crack, rng);
 		AddNoise(wave, 0.002, 0.004, 0.055 * std::sqrt(size), 90, 850, 0.80, rng);
 		AddThump(wave, 0.002, gun.BodyHz * 1.5, gun.SubHz, 0.05, 0.11 * std::sqrt(size), 0.55 + 0.35 * gun.Sub);
-		double at = rng.Range(0.14, 0.22), loud = 0.55;
+		double at = rng.Range(0.14, 0.22), loud = 0.13; // well below the shot, or one sounds like two
 		for (int n = 0; n < 7 && at < 2.2; ++n)
 		{
 			AddNoise(wave, at, 0.012 + 0.03 * at, 0.045 + 0.10 * at, 70, std::max(1500.0 * std::exp(-1.1 * at), 260.0), loud, rng);
 			at += rng.Range(0.12, 0.34) * (1.0 + 0.7 * at);
 			loud *= rng.Range(0.60, 0.88);
 		}
-		AddNoise(wave, 0.06, 0.18, 0.62, 45, 300, 0.40, rng);
+		AddNoise(wave, 0.03, 0.10, 0.62, 45, 300, 0.13, rng);
 		return Finish(wave, 0.9, 28.0);
 	}
 
@@ -631,14 +653,14 @@ public:
 	static const Manner& MannerOf(Bark bark)
 	{
 		static constexpr Manner Manners[] = {
-			{2, 3, 0.11, 0.38, 0.045, 1.05, 1.36, 0.16, 0.045, 0.9, 0.90},  // Contact: short, up, loud
-			{3, 5, 0.12, 0.24, 0.050, 1.18, 1.10, 0.28, 0.045, 0.7, 0.85},  // Order: a sentence with a full stop
-			{2, 3, 0.12, 0.26, 0.070, 0.92, 1.02, 0.22, 0.050, 0.7, 0.80},  // Moving
-			{3, 4, 0.10, 0.20, 0.035, 1.05, 1.10, 0.20, 0.050, 0.8, 0.80},  // Reloading: in a hurry
-			{1, 2, 0.16, 0.34, 0.080, 0.66, 0.84, -0.10, 0.030, 0.2, 0.45}, // Doubt: half to himself, and the tone goes up
-			{2, 2, 0.14, 0.52, 0.060, 1.10, 1.42, 0.30, 0.060, 1.0, 0.90},  // ManDown
-			{1, 1, 0.20, 0.42, 0.000, 1.40, 1.50, 0.50, 0.120, 1.5, 0.95},  // Hurt: one cry
-			{1, 1, 0.30, 0.80, 0.000, 0.92, 0.88, 0.62, 0.300, 1.6, 0.60}}; // Dying: the air leaves him
+			{2, 2, 0.11, 0.30, 0.045, 1.05, 1.36, 0.16, 0.045, 0.9, 0.90},  // Contact: short, up, loud
+			{2, 2, 0.12, 0.24, 0.050, 1.18, 1.10, 0.28, 0.045, 0.7, 0.85},  // Order: a sentence with a full stop
+			{1, 2, 0.12, 0.24, 0.060, 0.92, 1.02, 0.22, 0.050, 0.7, 0.80},  // Moving
+			{2, 2, 0.10, 0.20, 0.035, 1.05, 1.10, 0.20, 0.050, 0.8, 0.80},  // Reloading: in a hurry
+			{1, 1, 0.16, 0.34, 0.080, 0.66, 0.84, -0.10, 0.030, 0.2, 0.45}, // Doubt: half to himself, and the tone goes up
+			{2, 2, 0.13, 0.34, 0.050, 1.10, 1.42, 0.30, 0.060, 1.0, 0.90},  // ManDown
+			{1, 1, 0.20, 0.34, 0.000, 1.40, 1.50, 0.50, 0.120, 1.5, 0.95},  // Hurt: one cry
+			{1, 1, 0.30, 0.50, 0.000, 0.92, 0.88, 0.62, 0.300, 1.6, 0.60}}; // Dying: the air leaves him
 		return Manners[static_cast<int>(bark)];
 	}
 
@@ -682,7 +704,7 @@ public:
 		bool odd = false;
 		double tract[4][2] = {};
 		double formants[4] = {600, 1300, 2500, 3500};
-		std::vector<double> wave = Sample(end + 0.25, [&](double t)
+		std::vector<double> wave = Sample(std::min(end + 0.10, 0.69), [&](double t)
 		{
 			double loud = 0.0, breath = 0.0, pitch = voice;
 			for (const Syllable& w : words)
@@ -734,10 +756,7 @@ public:
 		{
 			v = softer.Follow(muffled.Follow(std::tanh(2.2 * v / peak)));
 		}
-		if (!wounded)
-		{
-			Masked(wave);
-		}
+		Masked(wave);
 		return Finish(wave, how.Level, 110.0); // the room comes from the player of the sound
 	}
 
@@ -779,6 +798,18 @@ public:
 			loud *= rng.Range(0.42, 0.65);
 		}
 		return Finish(wave, 0.7, 60.0);
+	}
+
+	/** The barrel laid against an edge: one dull knock and a little scrape. */
+	static Clip GunTouch(WeaponId weapon, uint64_t seed)
+	{
+		Random rng(seed * 733 + static_cast<uint64_t>(weapon));
+		const double size = weapon == WeaponId::Glock17 ? 0.7 : 1.0;
+		std::vector<double> wave = Silence(0.22);
+		AddKnock(wave, 0.002, rng.Range(700, 950) / size, 0.6, rng);
+		AddThump(wave, 0.002, 260, 140, 0.008, 0.014, 0.6);
+		AddNoise(wave, 0.012, 0.015, 0.030, 900, 4200, 0.16, rng);
+		return Finish(wave, 0.6, 80.0);
 	}
 
 	/** One turn of a bandage: torn off, then pulled tight. */
@@ -1188,6 +1219,24 @@ private:
 		}
 	}
 
+	/** The weight of a shot: what the chest feels, for a tenth of a second. */
+	static void AddPush(std::vector<double>& wave, double at, const GunVoice& gun, double gain, Random& rng)
+	{
+		const double share = gain * rng.Range(0.92, 1.08);
+		AddThump(wave, at + 0.001, gun.SubHz * 2.0, gun.SubHz, 0.022, 0.040 + gun.BodyFall * 0.6, 0.85 * gun.Sub * share);
+		AddThump(wave, at + 0.001, gun.BodyHz * 1.8, gun.BodyHz, 0.020, 0.048, 0.42 * gun.Push * share);
+		AddNoise(wave, at, 0.004, 0.050, 90, 260, 0.34 * gun.Push * share, rng);
+	}
+
+	/** The bolt arrives at the back and at the front. */
+	static void AddAction(std::vector<double>& wave, const GunVoice& gun, double wobble, Random& rng)
+	{
+		for (int n = 0; n < 2 && gun.Action > 0.0; ++n)
+		{
+			AddKnock(wave, gun.ActionAt[n] * wobble, gun.ActionHz * (n ? 1.12 : 1.0), gun.Action * (n ? 1.0 : 0.7), rng);
+		}
+	}
+
 	/** Metal or plastic meeting metal. */
 	static void AddKnock(std::vector<double>& wave, double at, double hz, double gain, Random& rng)
 	{
@@ -1322,7 +1371,8 @@ struct SoundBank
 	static constexpr int StepKinds = 5, ShotKinds = 5, TailKinds = 3, BarkKinds = 5, Barks = static_cast<int>(Bark::Count), ImpactKinds = 3, BreathKinds = 2, Efforts = 3;
 	using Clips = std::vector<Synth::Clip>;
 
-	Clips Shots[Guns], FarShots[Guns], DistantShots[Guns], GunDrops[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
+	Clips Recorded[Guns]; // from Content/Sounds, to be filled before Plan. Without them the shots are computed
+	Clips Shots[Guns], FarShots[Guns], DistantShots[Guns], GunDrops[Guns], GunTouches[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
 	Clips Steps[Grounds][Gaits], ShotTails[Rooms], StepTails[Rooms], Hits[Impacts];
 	Clips Cracks, Whizzes, Ricochets, Groans, Creaks, Debris, Sirens, Alarms, BodyFalls, Bandages, Fights, Helicopters, Blasts;
 	Clips Voices[Barks];
@@ -1370,8 +1420,13 @@ struct SoundBank
 			const Cartridge& round = GetWeapon(id).Round;
 			const double joules = 0.5 * round.MassKg * round.Projectiles * round.MuzzleVelocity * round.MuzzleVelocity;
 			fill(DistantShots[n], 1, [joules, id](uint64_t) { return Synth::DistantShot(joules, static_cast<uint64_t>(id) + 1); });
-			fill(Shots[n], ShotKinds, [id](uint64_t seed) { return Synth::Shot(VoiceOf(id), seed); });
+			fill(Shots[n], ShotKinds, [this, n, id](uint64_t seed)
+			{
+				const Clips& real = Recorded[n];
+				return real.empty() ? Synth::Shot(VoiceOf(id), seed) : Synth::Dress(real[static_cast<size_t>(seed - 1) % real.size()], VoiceOf(id), seed);
+			});
 			fill(FarShots[n], 3, [id](uint64_t seed) { return Synth::FarShot(VoiceOf(id), seed); });
+			fill(GunTouches[n], 3, [id](uint64_t seed) { return Synth::GunTouch(id, seed); });
 			fill(GunDrops[n], 2, [id](uint64_t seed) { return Synth::GunDrop(id, seed); });
 			fill(Cases[n], 3, [id](uint64_t seed) { return Synth::CaseDrop(id, seed); });
 			fill(Handling[n], Stages, [id](uint64_t seed) { return Synth::Handling(id, static_cast<GunStage>(seed - 1), 1); });

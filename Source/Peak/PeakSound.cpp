@@ -4,10 +4,15 @@
 #include "CollisionQueryParams.h"
 #include "Components/AudioComponent.h"
 #include "Core/CityLayout.h"
+#include "Core/Skyline.h"
+#include "Core/WavFile.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "PeakCity.h"
 #include "PeakGameMode.h"
 #include "PeakTypes.h"
@@ -15,6 +20,8 @@
 #include "Sound/SoundWaveProcedural.h"
 
 using namespace PeakCore;
+
+static TAutoConsoleVariable<int32> CVarPeakVoices(TEXT("peak.Voices"), 1, TEXT("0 keeps the crew silent: they still fight, but nobody calls out."));
 
 namespace PeakSoundLimits
 {
@@ -52,6 +59,7 @@ APeakSound::APeakSound()
 void APeakSound::BeginPlay()
 {
 	Super::BeginPlay();
+	LoadRecordings();
 	const std::vector<std::function<void()>> Work = Bank.Plan();
 	ParallelFor(static_cast<int32>(Work.size()), [&Work](int32 Index) { Work[static_cast<size_t>(Index)](); });
 
@@ -93,6 +101,28 @@ void APeakSound::BeginPlay()
 			if (bTube && Piece.When != Moment::Before)
 			{
 				LampSpots.Add(Peak::ToUnreal(Piece.Box.Origin));
+			}
+		}
+	}
+}
+
+void APeakSound::LoadRecordings()
+{
+	static const TCHAR* const Names[SoundBank::Guns] = {TEXT("M4A1"), TEXT("AKM"), TEXT("MP5A3"), TEXT("Glock17"), TEXT("M870")};
+	for (int32 Gun = 0; Gun < SoundBank::Guns; ++Gun)
+	{
+		for (int32 Take = 1; Take <= 9; ++Take)
+		{
+			TArray<uint8> Bytes;
+			const FString Path = FPaths::ProjectContentDir() / TEXT("Sounds") / FString::Printf(TEXT("%s_%d.wav"), Names[Gun], Take);
+			if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path))
+			{
+				break;
+			}
+			Synth::Clip Recording = ReadWav(Bytes.GetData(), static_cast<size_t>(Bytes.Num()), Synth::Rate);
+			if (!Recording.empty())
+			{
+				Bank.Recorded[Gun].push_back(MoveTemp(Recording));
 			}
 		}
 	}
@@ -610,6 +640,7 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 		return;
 	}
 
+	HearFlash(Ear, Open);
 	const PlaceClock::Event Next = Place.Update(DeltaSeconds);
 	if (Next == PlaceClock::Event::None)
 	{
@@ -617,7 +648,7 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	}
 	// These reach the player through every hole in the city, so one trace could not tell their way.
 	const bool bOutside = Next == PlaceClock::Event::Siren || Next == PlaceClock::Event::Alarm || Next == PlaceClock::Event::Thud
-		|| Next == PlaceClock::Event::Fight || Next == PlaceClock::Event::Blast || Next == PlaceClock::Event::Helicopter;
+		|| Next == PlaceClock::Event::Fight || Next == PlaceClock::Event::Helicopter;
 	FNoise Heard;
 	Heard.Kind = SoundKind::Ambience;
 	Heard.bFar = Heard.bFixedWay = true;
@@ -643,10 +674,6 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 		Heard.Volume = FMath::FRandRange(0.22f, 0.36f);
 		PlayFree(Pick(Bank.Fights), Heard, Way);
 		break;
-	case PlaceClock::Event::Blast:
-		Heard.Volume = FMath::FRandRange(0.4f, 0.6f);
-		PlayFree(Pick(Bank.Blasts), Heard, Way);
-		break;
 	case PlaceClock::Event::Helicopter:
 		Heard.Volume = 0.45f;
 		PlayFree(Pick(Bank.Helicopters), Heard, Way);
@@ -664,6 +691,29 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 		PlayFree(Pick(Bank.Debris), Heard, Way);
 		break;
 	}
+}
+
+void APeakSound::HearFlash(const FVector& Ear, double Open)
+{
+	// Directions of the five places on the horizon where PeakSkyline shows it.
+	static constexpr double Angles[] = {0.9, 2.1, 3.3, 4.5, 5.8};
+	const FlashState Flash = DistantFlash(GetWorld()->GetTimeSeconds(), static_cast<int>(UE_ARRAY_COUNT(Angles)));
+	const bool bBegins = Flash.Strength > 0.0 && !bFlashWas;
+	// The light flickers. Only a flash after a quiet moment is a new one.
+	bFlashWas = Flash.Strength > 0.0 || (bFlashWas && GetWorld()->GetTimeSeconds() < FlashUntil);
+	if (!bBegins)
+	{
+		return;
+	}
+	FlashUntil = GetWorld()->GetTimeSeconds() + 3.5;
+	FNoise Heard;
+	Heard.Kind = SoundKind::Ambience;
+	Heard.bFar = Heard.bFixedWay = true;
+	Heard.At = Ear + FVector(FMath::Cos(Angles[Flash.Site]), FMath::Sin(Angles[Flash.Site]), 0.0) * 6000.0;
+	Heard.Volume = FMath::FRandRange(0.4f, 0.55f);
+	Heard.Pitch = FMath::FRandRange(0.85f, 1.0f);
+	// The lamps dip and the dust falls at the same moment.
+	PlayLater(2.8, Pick(Bank.Blasts), Heard, MuffleBehind(0.0, 1.0 - 0.7 * Ramp(Open, 0.0, 0.5), PeakSoundLimits::BuildingCarry));
 }
 
 void APeakSound::UpdateBody(float DeltaSeconds)
@@ -1010,6 +1060,22 @@ void APeakSound::GunDrop(WeaponId Weapon, const FVector& At)
 	PlayFree(Pick(Bank.GunDrops[Index]), Heard, Way);
 }
 
+void APeakSound::GunTouch(WeaponId Weapon, const FVector& At)
+{
+	const int32 Index = static_cast<int32>(Weapon);
+	if (Index < 0 || Index >= SoundBank::Guns)
+	{
+		return;
+	}
+	FNoise Heard;
+	Heard.Kind = SoundKind::Impact;
+	Heard.At = At;
+	Heard.Volume = 0.16f;
+	Heard.Pitch = FMath::FRandRange(0.92f, 1.08f);
+	const Muffle Way = Listen(Heard);
+	PlayFree(Pick(Bank.GunTouches[Index]), Heard, Way);
+}
+
 void APeakSound::Bandage(const FVector& At, double Done)
 {
 	const double Now = GetWorld()->GetTimeSeconds();
@@ -1029,14 +1095,14 @@ void APeakSound::Bandage(const FVector& At, double Done)
 
 void APeakSound::Speak(Bark What, const FVector& At, float Volume, uint32 Who)
 {
-	if (What >= Bark::Count)
+	if (What >= Bark::Count || CVarPeakVoices.GetValueOnGameThread() == 0)
 	{
 		return;
 	}
 	FNoise Heard;
 	Heard.Kind = SoundKind::Voice;
 	Heard.At = At;
-	Heard.Volume = Volume;
+	Heard.Volume = 0.5f * Volume; // through a mask
 	Heard.Pitch = 0.88f + 0.035f * static_cast<float>(Who * 2654435761u >> 29) + FMath::FRandRange(-0.01f, 0.01f); // one of eight men
 	Heard.Carry = PeakSoundLimits::ShoutCarry;
 	AddRoom(Heard, true);
