@@ -44,6 +44,7 @@ NUMBERS = {
     "Roughness": 1.0,      # factor on the texture
     "RoughVary": 0.06,     # difference in gloss within a surface
     "Paths": 0.0,          # on floors, where people walk: duller, or below 0 polished
+    "Tread": 0.0,          # how much of its brightness a floor loses under shoes and tyres. For what floors and walls are both made of
     "PlainRoughness": 0.8, # used on low, where the texture for it is not read
     "PlainMetallic": 0.0,
     "NormalStrength": 1.0,
@@ -292,6 +293,7 @@ COLOUR = """
 float share = floor(Share * 64.0) / 64.0;
 float3 c = Texel * Tint * (1.0 + Vary * (2.0 * share - 1.0)) * (1.0 + CellVary * (2.0 * Luck.x - 1.0));
 c *= (1.0 + Blotches * (0.35 + 0.65 * Soil) * (2.0 * WearFar.r - 1.0)) * (1.0 + DetailTone * Detail.z);
+c *= 1.0 - saturate(Tread * (Facing.z > 0.7 ? 0.5 + 0.5 * smoothstep(0.35, 0.8, WearFar.r) + 0.4 * saturate(WearNear.g * 4.0 - 2.7) : 0.0));
 c = lerp(c, JointColor * (0.8 + 0.4 * WearNear.r), Joint.x);
 c = lerp(c, WearColor * (0.75 + 0.5 * WearNear.r), Cover.x);
 c = lerp(c, c * 0.35 + DirtColor * 0.5, saturate(Cover.y + Joint.x * Dirt * 0.5 * Soil));
@@ -467,7 +469,8 @@ def build(graph):
     cover = graph.code(COVER, "FLOAT4", **worn, Edge=edge, Facing=block.facing, Pixel=block.pixel, Soil=soil, WetHere=wet,
                        **pick("Wear", "WearCm", "Dirt", "DirtCm", "Dust", "Wet"))
     look = graph.code(COLOUR, "FLOAT3", Texel=graph.mask(colour, "rgb"), Detail=detail, Joint=joint, Luck=luck, Cover=cover, **worn, Soil=soil,
-                      Share=graph.node(unreal.MaterialExpressionPerInstanceRandom), **colours, **pick("Vary", "CellVary", "Blotches", "DetailTone", "Dirt"))
+                      Share=graph.node(unreal.MaterialExpressionPerInstanceRandom), Facing=block.facing, **colours,
+                      **pick("Vary", "CellVary", "Blotches", "DetailTone", "Dirt", "Tread"))
     shade = graph.code(SHADE, "FLOAT3", Orm=orm, Detail=detail, Joint=joint, Luck=luck, Cover=cover, **worn, Edge=edge, Facing=block.facing,
                        **pick("Roughness", "RoughVary", "CellRough", "DetailRough", "Paths", "JointRoughness", "WearRoughness", "WearMetallic"))
     bent = graph.code(NORMAL, "FLOAT3", **block.frame, Edges=block.edges, Laid=laid, Texel=normal, Detail=detail, Joint=joint, Luck=luck, Cover=cover, Pixel=block.pixel,

@@ -23,6 +23,7 @@
 #include "PropRig.h"
 #include "Quality.h"
 #include "Skyline.h"
+#include "Soil.h"
 #include "Spots.h"
 
 using namespace PeakCore;
@@ -159,6 +160,26 @@ std::vector<Lamp> CityLamps(const CityLayout& city)
 		}
 	}
 	return lamps;
+}
+
+/** PeakCityMeshes::SootAt of PeakCity.cpp. */
+double SootAt(const CityLayout& city, const Vec3& place)
+{
+	double most = 0.0;
+	for (const Fire& flames : city.Fires)
+	{
+		Vec3 away = place - flames.Position;
+		away.z *= away.z > 0.0 ? 0.45 : 1.5;
+		most = std::max(most, 1.3 * (1.0 - Length(away) / (150.0 + 3.0 * flames.Size)));
+	}
+	return std::min(most, 1.0);
+}
+
+/** APeakProps::PaintOf: white cars shine, white doors do not. */
+PropPaint LacquerOf(PropKind kind, PropPaint paint)
+{
+	const bool car = kind <= PropKind::CarLights || kind >= PropKind::SedanDoor;
+	return IsVehicle(kind) && car && paint == PropPaint::White ? PropPaint::CarCream : paint;
 }
 
 bool IsShade(PropKind kind) { return kind == PropKind::TableLamp || kind == PropKind::FloorLamp || kind == PropKind::PendantLamp || kind == PropKind::WallLamp; }
@@ -401,8 +422,10 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		levels[lamp.Block] = lamp.Level;
 	}
 
-	// kind, finish, frame (12), half (3), centre (3), edges (3), 1 for a lamp with a light of its own, how bright it glows
+	// kind, finish, frame (12), half (3), centre (3), edges (3), 1 for a lamp with a light of its own, how bright it glows or how
+	// much soot is on a pane, how far the disaster has reached it
 	const EdgeCover cover(city.Blocks);
+	const Soil dirt(city);
 	w.Key("blocks");
 	w.Open('[');
 	for (size_t n = 0; n < city.Blocks.size(); ++n)
@@ -413,11 +436,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 			continue;
 		}
 		const auto level = levels.find(n);
-		if (level != levels.end() && level->second <= 0.0)
-		{
-			continue; // a dead tube is taken away
-		}
-		const EdgeData edge = cover.Look(b);
+		const EdgeData edge = cover.Look(b, dirt.ZeroOf(b));
 		w.Open('[');
 		w.Whole(static_cast<long>(b.Material));
 		w.Whole(HasOtherFinish(b) ? 1 : 0);
@@ -428,7 +447,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		w.Whole(edge.Corners[0]);
 		w.Whole(edge.Corners[1]);
 		w.Whole(level != levels.end());
-		w.Number(level != levels.end() ? level->second : 1.0);
+		w.Number(level != levels.end() ? level->second : b.Material == Surface::Glass ? SootAt(city, b.Box.Origin) : 1.0);
+		w.Number(dirt.Of(b));
 		w.Close(']');
 	}
 	w.Close(']');
@@ -450,7 +470,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		}
 		w.Open('{');
 		w.KeyNumber("kind", static_cast<double>(place.Kind));
-		w.KeyNumber("paint", static_cast<double>(place.Paint));
+		w.KeyNumber("paint", static_cast<double>(LacquerOf(place.Kind, place.Paint)));
+		w.KeyNumber("vehicle", IsVehicle(place.Kind));
 		w.Key("frame");
 		w.Open('[');
 		w.Axes(place.At);
