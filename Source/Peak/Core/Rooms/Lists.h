@@ -25,7 +25,7 @@ inline RoomLook SiteLook()
 inline Frame FloodStand(RoomKit& r, double x, double y, Way way, double turnDeg = 0.0, double down = 12.0)
 {
 	const Frame stand = r.Stand("Interior/FloodLightStand", x, y, way, turnDeg);
-	r.Beam(RoomKit::Tipped(RoomKit::Turned(stand, {-5, 31, 157}, 0), -down), 60, 25.4);
+	r.Beam(RoomKit::Tipped(RoomKit::Turned(stand, {-5, 31, 157}, 0), -down), 60, 25.4, true); // halogen: yellow, and none of them fails
 	return stand;
 }
 
@@ -33,7 +33,7 @@ inline Frame FloodStand(RoomKit& r, double x, double y, Way way, double turnDeg 
 inline Frame FloodFloor(RoomKit& r, double x, double y, Way way, double turnDeg = 0.0, double up = 14.0)
 {
 	const Frame lamp = r.Stand("Interior/FloodLightFloor", x, y, way, turnDeg);
-	r.Beam(RoomKit::Tipped(RoomKit::Turned(lamp, {0, 12, 22}, 0), up), 60, 25.4);
+	r.Beam(RoomKit::Tipped(RoomKit::Turned(lamp, {0, 12, 22}, 0), up), 60, 25.4, true);
 	return lamp;
 }
 
@@ -49,19 +49,31 @@ inline Frame FoldingTable(RoomKit& r, double x, double y, Way way, double turnDe
 	return r.Stand("Props/FoldingTable", r.At(x, y, RoomKit::Ground, way, turnDeg), boxes);
 }
 
+/** The number that somebody sprayed on the floor in front of a chair. */
+inline void ChairNumber(RoomKit& r, double x, double y, int number) { r.Figures(number, x, y + 43, Way::East, 15, {0.95, 0.9, 0.82}, 0.92); }
+
 /** A chair of the sorted ones, and what lies on its seat. */
-inline void NumberedChair(RoomKit& r, double x, double y, int number, const char* tray)
+inline void NumberedChair(RoomKit& r, double x, double y, int number, const char* tray, double turnDeg = 0.0)
 {
-	static const Vec3 Ink{0.06, 0.06, 0.065}, Paint{0.95, 0.9, 0.82};
-	const Frame chair = r.Stand("Interior/ChairFolding", x + r.Some(-0.6, 0.6), y + r.Some(-0.6, 0.6), Way::East, r.Some(-1.2, 1.2));
+	static const Vec3 Ink{0.06, 0.06, 0.065};
+	// One draw at a time: in the arguments of one call every compiler takes them in its own order.
+	const double left = r.Some(-0.6, 0.6), near = r.Some(-0.6, 0.6), turned = r.Some(-1.2, 1.2);
+	const Frame chair = r.Stand("Interior/ChairFolding", x + left, y + near, Way::East, turnDeg + turned);
 	if (tray)
 	{
-		const Frame things = r.On(chair, tray, r.Some(-0.8, 0.8), 1.5, 46.2, r.Some(-2.5, 2.5));
+		const double aside = r.Some(-0.8, 0.8), askew = r.Some(-2.5, 2.5);
+		const Frame things = r.On(chair, tray, aside, 1.5, 46.2, askew);
 		// The card stands at the left of the tray's front, leaning back.
 		const Frame card = RoomKit::Tipped(RoomKit::Turned(things, {-10.4, 10.26, 0.5}, 0), 17);
 		r.Figures(number, {card.ToWorld({0, 0.05, 3.3}), card.X, card.Y, card.Z}, 4.0, Ink);
 	}
-	r.Figures(number, x, y + 43, Way::East, 15, Paint, 0.92);
+}
+
+/** One that went over when somebody jumped up. It lies on its back and points where the turn says, and its tray lies beside it. */
+inline void FallenChair(RoomKit& r, double x, double y, double turnDeg, const char* tray, double trayX, double trayY)
+{
+	r.Put("Interior/ChairFolding", RoomKit::Tipped(r.At(x, y, 20.5, Way::East, turnDeg), 90));
+	r.Put(tray, RoomKit::Tipped(r.At(trayX, trayY, 14, Way::South, turnDeg * 0.5 + 20), 160)); // upside down over what was in it
 }
 
 /** What hangs below the slab while a storey is being rebuilt: the new duct as far as they got, cable trays, water for the fire. */
@@ -145,24 +157,28 @@ inline void SortingHall(RoomKit& r)
 		{
 			++number;
 			const double y = -12 - row * 85.0;
-			if (number == 17)
+			ChairNumber(r, x, y, number);
+			const char* tray = number == 10 || number == 24 ? nullptr : Trays[(number * 5 + row) % 8];
+			switch (number) // not all of them sat still
 			{
-				// This one did not want to.
-				r.Figures(number, x, y + 43, Way::East, 15, {0.95, 0.9, 0.82}, 0.92);
-				continue;
+			case 5: NumberedChair(r, x + 6, y + 9, number, tray, -27); break;
+			case 6: FallenChair(r, x + 4, y + 2, 163, tray, x - 48, y + 74); break;
+			case 8: FallenChair(r, x + 3, y + 12, 9, tray, x + 45, y - 34); break;
+			case 13: r.Put("Interior/ChairFolding", RoomKit::Leaning(r.At(x - 14, y - 10, 22.5, Way::East, -8), 90)); break;
+			case 14: NumberedChair(r, x + 17, y - 18, number, tray, 24); break;
+			case 17: FallenChair(r, 846, -292, 118, tray, 930, -214); break; // this one got as far as the aisle
+			case 20: NumberedChair(r, x - 5, y - 7, number, tray, 17); break;
+			default: NumberedChair(r, x, y, number, tray); break;
 			}
-			NumberedChair(r, x, y, number, number == 10 || number == 24 ? nullptr : Trays[(number * 5 + row) % 8]);
 		}
 	}
-	r.Put("Interior/ChairFolding", RoomKit::Tipped(r.At(846, -292, 20.5, Way::East, 118), 90));
 	r.Put("Interior/ShoeLost", 812, -232, Way::East, 40);
-	r.Put("Interior/TrayMan", RoomKit::Tipped(r.At(930, -214, 14, Way::South, 20), 160));
 	r.OnFloor("Marks/DragMarks", 905, -330, 74, 210, -62, 0.9);
-	r.Put("Interior/JacketChair", RoomKit::Turned(r.At(650, -97, 0, Way::East), {0, -19, 83}, 0));
+	r.Put("Interior/JacketChair", RoomKit::Turned(r.At(740, -97, 0, Way::East), {0, -19, 83}, 0));
 	r.Put("Interior/HatA", 700, -308, Way::East, 60);
 
-	// Behind the last row a wall that is as white as a screen, and a second lamp behind the table.
-	FloodFloor(r, 772, 108, Way::West, 0, 9);
+	// The lamps stand far enough back for the backs of the chairs to fall as shadows on the floor and on the wall behind the last row.
+	FloodStand(r, 812, 128, Way::West, -4, 15);
 	FloodStand(r, 1040, 344, Way::West, 24, 13);
 	r.Put("Interior/CableOrange", 850, 230, Way::East, 10);
 

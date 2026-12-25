@@ -1,0 +1,1109 @@
+{
+ "sources": {
+  "commons/RadiographChest": {
+   "title": "Normal posteroanterior (PA) chest radiograph (X-ray)",
+   "author": "Mikael Häggström, M.D.",
+   "licence": "CC0-1.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+   "main": "Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+   "files": [
+    {
+     "path": "DecorSources/commons/RadiographChest/Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Normal_posteroanterior_%28PA%29_chest_radiograph_%28X-ray%29.jpg",
+     "sha256": "4cbbcf805291db949e4ff085ca3c7258b2823de21b2857ae684e6c91ff9a38a4",
+     "bytes": 906335
+    }
+   ]
+  },
+  "commons/RadiographHand": {
+   "title": "X-ray of normal hand by dorsoplantar projection",
+   "author": "Mikael Häggström, M.D.",
+   "licence": "CC0-1.0",
+   "source": "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg",
+   "main": "X-ray_of_normal_hand_by_dorsoplantar_projection.jpg",
+   "files": [
+    {
+     "path": "DecorSources/commons/RadiographHand/X-ray_of_normal_hand_by_dorsoplantar_projection.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/X-ray_of_normal_hand_by_dorsoplantar_projection.jpg",
+     "sha256": "fc625315086c915ab0170a6bcb1fc93ffc58ab1cd2bdf331ec2710ee03192b35",
+     "bytes": 505312
+    }
+   ]
+  },
+  "polyhaven/rough_linen": {
+   "title": "Rough Linen",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/rough_linen",
+   "main": "rough_linen_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+     "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+     "bytes": 835801
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+     "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+     "bytes": 916843
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_arm_1k.jpg",
+     "sha256": "e1ca6b51ed62834063253e08f8f2e23836aa00d72675b960ddd8e608d9f0c7e6",
+     "bytes": 1191393
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_disp_1k.jpg",
+     "sha256": "38b1cd43b45e5ef0c09df779787ef18a6bcf3c7665f78c7d698d755f5305ac65",
+     "bytes": 882066
+    }
+   ]
+  },
+  "commons/RadiographKnee": {
+   "title": "X-ray of a normal knee by anteroposterior projection",
+   "author": "Mikael Häggström, M.D.",
+   "licence": "CC0-1.0",
+   "source": "https://commons.wikimedia.org/wiki/File:X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg",
+   "main": "X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg",
+   "files": [
+    {
+     "path": "DecorSources/commons/RadiographKnee/X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/35/X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg",
+     "sha256": "12c6ea7926ce2b064208dfbb3dfa0b32212e3b966eb63b6166f5b4a210106400",
+     "bytes": 250133
+    }
+   ]
+  },
+  "commons/PlantedTank": {
+   "title": "125L planted tank",
+   "author": "úlfhams_víkingur",
+   "licence": "CC-BY-2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:125L_planted_tank.jpg",
+   "main": "125L_planted_tank.jpg",
+   "files": [
+    {
+     "path": "DecorSources/commons/PlantedTank/125L_planted_tank.jpg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/125L_planted_tank.jpg",
+     "sha256": "27906512ccef637b07e0021cf8f5540434c32e97a80f38b3dc597e54f5623a78",
+     "bytes": 425380
+    }
+   ]
+  }
+ },
+ "models": {
+  "ExamCouch": {
+   "from": "own",
+   "shape": "couch",
+   "title": "Examination couch",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -95,
+      0,
+      52
+     ],
+     [
+      95,
+      64,
+      66
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95,
+      0,
+      66
+     ],
+     [
+      -62,
+      64,
+      76
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -90,
+      4,
+      0
+     ],
+     [
+      -86,
+      60,
+      52
+     ]
+    ],
+    [
+     "Steel",
+     [
+      86,
+      4,
+      0
+     ],
+     [
+      90,
+      60,
+      52
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0, head to the left with the back raised, paper over it."
+  },
+  "PaperStrip": {
+   "from": "own",
+   "shape": "paper_strip",
+   "title": "Couch paper, dragged along",
+   "anchor": "keep",
+   "note": "Three metres along x, its torn end at +x."
+  },
+  "StoolClinic": {
+   "from": "own",
+   "shape": "stool",
+   "title": "Stool on castors",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -18,
+      -18,
+      45
+     ],
+     [
+      18,
+      18,
+      54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -3,
+      -3,
+      0
+     ],
+     [
+      3,
+      3,
+      45
+     ]
+    ]
+   ]
+  },
+  "SeatRow3": {
+   "from": "own",
+   "shape": "seat_row",
+   "title": "Three seats on a beam",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -81,
+      8,
+      36
+     ],
+     [
+      81,
+      56,
+      46
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -81,
+      -1,
+      46
+     ],
+     [
+      81,
+      12,
+      84
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -61,
+      6,
+      0
+     ],
+     [
+      -57,
+      54,
+      36
+     ]
+    ],
+    [
+     "Steel",
+     [
+      57,
+      6,
+      0
+     ],
+     [
+      61,
+      54,
+      36
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0. 162 wide, rows can stand side by side."
+  },
+  "TableChild": {
+   "from": "own",
+   "shape": "child_table",
+   "title": "Table for children",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Wood",
+     [
+      -31,
+      -31,
+      44
+     ],
+     [
+      31,
+      31,
+      47
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -3,
+      -3,
+      0
+     ],
+     [
+      3,
+      3,
+      44
+     ]
+    ]
+   ]
+  },
+  "ChairChild": {
+   "from": "own",
+   "shape": "child_chair",
+   "title": "Chair for a child",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Wood",
+     [
+      -14,
+      -14,
+      26
+     ],
+     [
+      14,
+      13,
+      29
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -14,
+      -15,
+      42
+     ],
+     [
+      14,
+      -12,
+      54
+     ]
+    ]
+   ],
+   "note": "White, takes a tint."
+  },
+  "BeadMaze": {
+   "from": "own",
+   "shape": "bead_maze",
+   "title": "Beads on wires",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "BlocksWooden": {
+   "from": "own",
+   "shape": "toy_blocks",
+   "title": "Wooden blocks",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "DrawingsChild": {
+   "from": "own",
+   "shape": "child_drawings",
+   "title": "Drawings of a child",
+   "anchor": "keep"
+  },
+  "LampExam": {
+   "from": "own",
+   "shape": "exam_lamp",
+   "title": "Examination lamp",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      9,
+      8.2,
+      6.8
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     46,
+     153
+    ],
+    "share": 1.1,
+    "color": [
+     1.0,
+     0.9,
+     0.74
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -2,
+      -2,
+      0
+     ],
+     [
+      2,
+      2,
+      128
+     ]
+    ]
+   ],
+   "note": "Its light is at y = 43, 160 high, and falls forward and down."
+  },
+  "XrayBoxOn": {
+   "from": "own",
+   "shape": "xray_box",
+   "title": "Light box with radiographs",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      2.6,
+      2.75,
+      2.9
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     34,
+     0
+    ],
+    "share": 0.45,
+    "color": [
+     0.74,
+     0.87,
+     1.0
+    ]
+   },
+   "pictures": {
+    "chest": "commons/RadiographChest",
+    "knee": "commons/RadiographKnee"
+   },
+   "note": "The middle is the origin: hang it at 150."
+  },
+  "EyeChartLit": {
+   "from": "own",
+   "shape": "eye_chart",
+   "title": "Eye chart, lit",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.8,
+      1.85,
+      1.8
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     28,
+     0
+    ],
+    "share": 0.14,
+    "color": [
+     0.88,
+     0.95,
+     0.92
+    ]
+   },
+   "note": "The middle is the origin: hang it at 150."
+  },
+  "TrolleyDrawers": {
+   "from": "own",
+   "shape": "trolley",
+   "title": "Trolley with drawers",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      -22,
+      8
+     ],
+     [
+      30,
+      24,
+      90
+     ]
+    ]
+   ],
+   "note": "Drawers towards +y."
+  },
+  "SwabJars": {
+   "from": "own",
+   "shape": "swab_jars",
+   "title": "Jars with swabs",
+   "anchor": "keep",
+   "texture": 256,
+   "materials": {
+    "Glass": {
+     "tint": [
+      0.55,
+      0.62,
+      0.62
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   }
+  },
+  "TrayInstruments": {
+   "from": "own",
+   "shape": "instruments",
+   "title": "Tray with instruments",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "SinkClinic": {
+   "from": "own",
+   "shape": "sink",
+   "title": "Basin with a long tap",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "White",
+     [
+      -28,
+      0,
+      70
+     ],
+     [
+      28,
+      43,
+      86
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0, stands on the floor's height by itself. Rim at 86, splashboard to 140."
+  },
+  "DispensersWall": {
+   "from": "own",
+   "shape": "dispensers",
+   "title": "Soap, disinfectant and towels",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "The middle is the origin: hang it at 125 over SinkClinic, 148 beside a door."
+  },
+  "GloveBoxes": {
+   "from": "own",
+   "shape": "glove_boxes",
+   "title": "Boxes of gloves",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "The middle is the origin."
+  },
+  "SharpsBin": {
+   "from": "own",
+   "shape": "sharps_bin",
+   "title": "Bin for sharp things",
+   "anchor": "keep",
+   "texture": 256
+  },
+  "BinPedal": {
+   "from": "own",
+   "shape": "bin_pedal",
+   "title": "Steel bin with a pedal",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -15,
+      -15,
+      0
+     ],
+     [
+      15,
+      15,
+      53
+     ]
+    ]
+   ]
+  },
+  "CabinetMedicine": {
+   "from": "own",
+   "shape": "cabinet",
+   "title": "Medicine cupboard",
+   "anchor": "keep",
+   "materials": {
+    "Glass": {
+     "tint": [
+      0.55,
+      0.62,
+      0.62
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -42,
+      0,
+      0
+     ],
+     [
+      42,
+      42,
+      184
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0, one door open."
+  },
+  "MedicineSpilled": {
+   "from": "own",
+   "shape": "medicine_spilled",
+   "title": "Medicine on the floor",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "ScaleHeight": {
+   "from": "own",
+   "shape": "scale",
+   "title": "Scale with a rod for the height",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -16,
+      0,
+      0
+     ],
+     [
+      16,
+      42,
+      8
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -20,
+      1,
+      8
+     ],
+     [
+      20,
+      7,
+      136
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0."
+  },
+  "DripStand": {
+   "from": "own",
+   "shape": "drip_stand",
+   "title": "Drip stand",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -1.4,
+      -1.4,
+      0
+     ],
+     [
+      1.4,
+      1.4,
+      206
+     ]
+    ]
+   ]
+  },
+  "OxygenCart": {
+   "from": "own",
+   "shape": "oxygen",
+   "title": "Oxygen on a trolley",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -11,
+      -12,
+      0
+     ],
+     [
+      11,
+      11,
+      88
+     ]
+    ]
+   ]
+  },
+  "SanitizerPost": {
+   "from": "own",
+   "shape": "sanitizer",
+   "title": "Stand for clean hands",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -2,
+      -2,
+      0
+     ],
+     [
+      2,
+      2,
+      118
+     ]
+    ]
+   ]
+  },
+  "DefibCabinet": {
+   "from": "own",
+   "shape": "defib",
+   "title": "Defibrillator on the wall",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.2,
+      0.05
+     ],
+     "roughness": 0.3,
+     "glow": [
+      0.4,
+      5,
+      1.0
+     ]
+    }
+   },
+   "note": "The middle is the origin: hang it at 140."
+  },
+  "MonitorPatient": {
+   "from": "own",
+   "shape": "monitor",
+   "title": "Monitor for heart and breath",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.5,
+      1.5,
+      1.5
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     16,
+     126
+    ],
+    "share": 0.06,
+    "color": [
+     0.7,
+     0.95,
+     0.9
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -2,
+      -2,
+      0
+     ],
+     [
+      2,
+      2,
+      112
+     ]
+    ],
+    [
+     "White",
+     [
+      -17,
+      -7,
+      112
+     ],
+     [
+      17,
+      7,
+      139
+     ]
+    ]
+   ],
+   "note": "Its picture looks along +y."
+  },
+  "ScreenFolding": {
+   "from": "own",
+   "shape": "screen",
+   "title": "Folding screen",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -78,
+      -9,
+      28
+     ],
+     [
+      78,
+      9,
+      172
+     ]
+    ]
+   ],
+   "note": "Three wings, 156 wide."
+  },
+  "CurtainClinic": {
+   "from": "own",
+   "shape": "curtain",
+   "title": "Clinic curtain, drawn",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -78,
+      -4,
+      31
+     ],
+     [
+      78,
+      4,
+      212
+     ]
+    ]
+   ],
+   "note": "Along x, its rail hangs from a ceiling of 335. Takes a tint."
+  },
+  "CurtainClinicOpen": {
+   "from": "own",
+   "shape": "curtain_open",
+   "title": "Clinic curtain, pushed aside",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -78,
+      -6,
+      31
+     ],
+     [
+      -37,
+      6,
+      212
+     ]
+    ]
+   ],
+   "note": "Pushed to -x. Takes a tint."
+  },
+  "CurtainClinicTorn": {
+   "from": "own",
+   "shape": "curtain_torn",
+   "title": "Clinic curtain, torn down",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -74,
+      -5,
+      31
+     ],
+     [
+      -6,
+      5,
+      206
+     ]
+    ]
+   ],
+   "note": "Hangs from half of its gliders, the rest on the floor towards +x. Takes a tint."
+  },
+  "ModelSpine": {
+   "from": "own",
+   "shape": "spine",
+   "title": "Model of a spine",
+   "anchor": "keep",
+   "note": "88 high, for a desk or a cupboard."
+  },
+  "PosterHand": {
+   "from": "own",
+   "shape": "poster_hand",
+   "title": "Poster, the hand",
+   "anchor": "keep",
+   "pictures": {
+    "hand": "commons/RadiographHand"
+   },
+   "note": "The middle is the origin: hang it at 150."
+  },
+  "PosterChest": {
+   "from": "own",
+   "shape": "poster_chest",
+   "title": "Poster, the lungs",
+   "anchor": "keep",
+   "pictures": {
+    "chest": "commons/RadiographChest"
+   },
+   "note": "The middle is the origin: hang it at 150."
+  },
+  "LeafletRack": {
+   "from": "own",
+   "shape": "leaflet_rack",
+   "title": "Leaflets on the wall",
+   "anchor": "keep",
+   "note": "The middle is the origin: hang it at 135."
+  },
+  "NumberLed": {
+   "from": "own",
+   "shape": "number_display",
+   "title": "Number of who is next",
+   "anchor": "keep",
+   "texture": 256,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      2.2,
+      2.2,
+      2.2
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     22,
+     0
+    ],
+    "share": 0.05,
+    "color": [
+     1.0,
+     0.25,
+     0.14
+    ]
+   },
+   "note": "The middle is the origin: hang it at 215."
+  },
+  "SignClinic": {
+   "from": "own",
+   "shape": "sign",
+   "title": "Lit sign of the clinic",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      2.3,
+      2.35,
+      2.4
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     34,
+     -6
+    ],
+    "share": 0.5,
+    "color": [
+     0.72,
+     0.92,
+     0.95
+    ]
+   },
+   "note": "The middle is the origin: hang it over a door, at 245."
+  },
+  "DoctorThings": {
+   "from": "own",
+   "shape": "doctor_things",
+   "title": "Stethoscope, cuff and pad",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "CoatWhite": {
+   "from": "own",
+   "shape": "coat_white",
+   "title": "White coat on a hook",
+   "anchor": "keep",
+   "pictures": {
+    "poplin": "polyhaven/rough_linen"
+   },
+   "note": "The hook is the origin, the wall is at y = -2.6: hang it at 176."
+  },
+  "CrutchesPair": {
+   "from": "own",
+   "shape": "crutches",
+   "title": "Two crutches at a wall",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "Wall at y = 0, they lean on it."
+  },
+  "Aquarium": {
+   "from": "own",
+   "shape": "aquarium",
+   "title": "Aquarium on a cabinet",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      2.2,
+      2.25,
+      2.2
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     72,
+     108
+    ],
+    "share": 0.4,
+    "color": [
+     0.62,
+     0.95,
+     0.72
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -61,
+      0,
+      0
+     ],
+     [
+      61,
+      45,
+      76
+     ]
+    ],
+    [
+     "White",
+     [
+      -60.6,
+      0.6,
+      76
+     ],
+     [
+      60.6,
+      43.8,
+      146
+     ]
+    ]
+   ],
+   "pictures": {
+    "tank": "commons/PlantedTank"
+   },
+   "note": "Its back at y = 0. The light falls forward."
+  }
+ }
+}

@@ -125,9 +125,11 @@ inline void WakeCorridor(RoomKit& r)
 	CorridorDoor(r, -700, North, Way::East, false, 30);
 	CorridorDoor(r, -100, North, Way::East, true, 0);
 	CorridorDoor(r, 869.5, -200, Way::South, false, 0);
+	// Half of the lamps went out. The sentry stands under one that still burns, and between him and the corner it is dark enough to watch him.
 	for (const double x : {-560.0, -230.0, 40.0, 420.0, 760.0})
 	{
-		r.Hang("Interior/LampWall", x, North, 186, Way::East);
+		const bool lit = x < -500.0 || x > 700.0;
+		r.Hang(lit ? "Interior/LampWall" : "Interior/LampWallOff", x, North, 186, Way::East);
 	}
 	r.Hang("Interior/LampWall", -180, South, 186, Way::West);
 	for (const double x : {-640.0, 420.0})

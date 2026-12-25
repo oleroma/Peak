@@ -31,6 +31,7 @@
 #include "Indoors.h"
 #include "Placed.h"
 #include "PropModels.h"
+#include "Rooms/Clinic.h"
 #include "Rooms/Flats.h"
 #include "Rooms/Lists.h"
 #include "Rooms/Office.h"
@@ -4512,6 +4513,7 @@ private:
 		BuildHotel();
 		BuildFlats();
 		BuildRestaurant();
+		BuildClinic();
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
@@ -4993,6 +4995,30 @@ private:
 	}
 
 	/** Birch 26. Down one stair and across to the other: straight through between the desks, by the kitchen and copy room, or by the meeting rooms. */
+	void BuildClinic()
+	{
+		constexpr int K = CrossingStorey;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		RemoveRamp(Region::Birch, K);
+		AddWall(g, false, 400, 400, 1175, {{600, 110}});
+		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, false, -200, 0, 1175);
+		AddWall(g, true, 0, -400, 400, {{106, 110}});
+		AddWall(g, false, 206, -1175, 0, {{-700, 110}, {-120, 110}});
+		AddWall(g, false, 6, -1175, 0, {{-610, 110}, {-200, 110}});
+		AddWall(g, true, -406, 206, 620);
+		AddWall(g, true, -826, 206, 620);
+		AddWall(g, false, 620, -826, 0);
+		AddWall(g, true, 0, 400, 620); // the well of the stairs has walls of its own only where there are stairs
+		AddWall(g, false, -400, -1175, 0);
+		AddWall(g, true, -400, -400, 0, {{-90, 110}});
+		AddWalk(g, Region::Birch, K, {{600, 600}, {600, 470}, {600, 330}, {600, 210}, {600, -60}, {470, -20}, {440, -100}, {440, 160}, {240, 120}, {80, 106}, {-80, 106}, {-200, 106}, {-340, 90}, {-480, 74}, {-610, 90},
+			{-700, 106}, {-780, 100}, {-900, 90}, {-1090, 90}, {740, 240}, {960, 240}, {760, 40}, {780, -90}, {1040, 0}, {900, 600}, {-120, 280}, {-120, 420}, {-270, 440}, {-700, 290}, {-760, 420}, {-680, 330},
+			{-200, -60}, {-240, -190}, {-330, -90}, {-470, -90}, {-610, -90}, {-780, -110}, {-900, -60}, {-1050, -150}, {-1120, -200}});
+		RoomKit kit = KitFor(Region::Birch, K);
+		Rooms::FurnishClinic(kit);
+	}
 	void BuildOffice()
 	{
 		constexpr int K = OfficeStorey;

@@ -531,7 +531,6 @@ def build(set_name, name):
         others = [data["sources"][key] for key in how.get("pictures", {}).values() if not key.startswith("polyhaven/")]
         if others:  # put together from works of others: Assets/CREDITS.md names each of them
             credit["sources"] = [{**{word: s[word] for word in ("title", "author", "licence", "source")}, "taken_from": urllib.parse.urlparse(s["files"][0]["url"]).netloc} for s in others]
-            credit["licence"] = "CC-BY-4.0" if any(s["licence"] == "CC-BY-4.0" for s in others) else "CC0-1.0"
             credit["author"] = ", ".join(dict.fromkeys([s["author"] for s in others] + ["Off Kilter"]))
     size = [y - x for x, y in zip(low, high)]
     for material in fields.values():  # a room may colour what has a picture of its own. Glass, lamps and screens stay as they are

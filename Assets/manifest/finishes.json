@@ -3077,18 +3077,18 @@
   "files": [
    {
     "path": "Finishes/GypsumTaped_color.jpg",
-    "sha256": "e30a5705de051704cf43755069260cf539b812a6959c1cfe5acdd13a0cb63894",
-    "bytes": 307669
+    "sha256": "85266c63eb6eb5230da1b83a30c07b86f6a2a4fd434383f30a27d1a1366f82f2",
+    "bytes": 299942
    },
    {
     "path": "Finishes/GypsumTaped_normal.jpg",
-    "sha256": "b1873de1ae45aeb5d780e98fc1aad9c00f5477e0f52158d2c28dae6651535491",
-    "bytes": 176499
+    "sha256": "00da5d3af11b138136f5a6f0b04e466c2a50d6b09f7633c354579af142970fc0",
+    "bytes": 170012
    },
    {
     "path": "Finishes/GypsumTaped_orm.jpg",
-    "sha256": "f2788d9018e91c29ee15c24a60ca06d7f34e8d5c5e7425ca633fef78ca3da673",
-    "bytes": 229679
+    "sha256": "65b0a65202555440fa4119d4ba94dd39c8f2e6a062802002fad233f25bd1c4e4",
+    "bytes": 221788
    }
   ]
  },

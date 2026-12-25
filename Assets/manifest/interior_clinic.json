@@ -1,0 +1,3762 @@
+[
+ {
+  "id": "Interior/Aquarium",
+  "kind": "static_mesh",
+  "title": "Aquarium on a cabinet",
+  "author": "úlfhams_víkingur, Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "125L planted tank",
+    "author": "úlfhams_víkingur",
+    "licence": "CC-BY-2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:125L_planted_tank.jpg",
+    "taken_from": "upload.wikimedia.org"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/Aquarium/Aquarium.glb",
+    "sha256": "7844494355fa786f468437e8a5ae8bbfa223dfd771a441141c8ac0c711f1b693",
+    "bytes": 41576
+   },
+   {
+    "path": "Interior/Aquarium/Aquarium_color.jpg",
+    "sha256": "bd9fc211d2df8764f338486e9f84ce108ae6f6c4c8bf8c3a6111264b2155e11e",
+    "bytes": 38859
+   },
+   {
+    "path": "Interior/Aquarium/Aquarium_orm.jpg",
+    "sha256": "b4d087efa173ced1e2412d46e0e085a1bd336eb7f5dd1590d16e0f8dbc9798ca",
+    "bytes": 46963
+   },
+   {
+    "path": "Interior/Aquarium/Aquarium_normal.jpg",
+    "sha256": "c46bc7d4b22d5ec121f881b3e675d1095fc3cf373f089b70f718fd22092fb281",
+    "bytes": 135846
+   },
+   {
+    "path": "Interior/Aquarium/Glow_emissive.jpg",
+    "sha256": "1e7f095ed221e4143ed4c40579b5992753df7e715aad96ef0dd2dac06d5c2ada",
+    "bytes": 189454
+   }
+  ],
+  "main": "Interior/Aquarium/Aquarium.glb",
+  "materials": {
+   "Aquarium": {
+    "color": "Interior/Aquarium/Aquarium_color.jpg",
+    "orm": "Interior/Aquarium/Aquarium_orm.jpg",
+    "normal": "Interior/Aquarium/Aquarium_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     2.2,
+     2.25,
+     2.2
+    ],
+    "emissive": "Interior/Aquarium/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1078,
+  "box_cm": [
+   [
+    -61.6,
+    -0.2,
+    0.0
+   ],
+   [
+    61.6,
+    46.4,
+    146.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -61.0,
+      0.0,
+      0.0
+     ],
+     [
+      61.0,
+      45.0,
+      76.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -60.6,
+      0.6,
+      76.0
+     ],
+     [
+      60.6,
+      43.8,
+      146.0
+     ]
+    ]
+   ],
+   "sight": 5100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     72,
+     108
+    ],
+    "share": 0.4,
+    "reach": 443,
+    "color": [
+     0.62,
+     0.95,
+     0.72
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/BeadMaze",
+  "kind": "static_mesh",
+  "title": "Beads on wires",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BeadMaze/BeadMaze.glb",
+    "sha256": "b1953d28b77a4744081351805b8f582d879ecc20909b5a90b69a8e2d71b85717",
+    "bytes": 133196
+   },
+   {
+    "path": "Interior/BeadMaze/BeadMaze_color.jpg",
+    "sha256": "b93e6b98a7220209cf67cae780e4a9804da464f5dc46c12203bea58103fffef4",
+    "bytes": 52692
+   },
+   {
+    "path": "Interior/BeadMaze/BeadMaze_orm.jpg",
+    "sha256": "b5f0d35ebbdd34504ae5e6fe1fc144f6cbc279e652c5013cb198a0fabdeb0900",
+    "bytes": 18800
+   },
+   {
+    "path": "Interior/BeadMaze/BeadMaze_normal.jpg",
+    "sha256": "765fb168a40342d5b87c5cbf69a1518bf92fae05d7d2dfbdb0973ef5c9fb1669",
+    "bytes": 22985
+   }
+  ],
+  "main": "Interior/BeadMaze/BeadMaze.glb",
+  "materials": {
+   "BeadMaze": {
+    "color": "Interior/BeadMaze/BeadMaze_color.jpg",
+    "orm": "Interior/BeadMaze/BeadMaze_orm.jpg",
+    "normal": "Interior/BeadMaze/BeadMaze_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3340,
+  "box_cm": [
+   [
+    -16.0,
+    -10.0,
+    0.0
+   ],
+   [
+    16.0,
+    10.0,
+    31.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BinPedal",
+  "kind": "static_mesh",
+  "title": "Steel bin with a pedal",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BinPedal/BinPedal.glb",
+    "sha256": "5c6dc4a2b1c3e1968271ca042d9dd70091dba618dac62e97bc6b675824bfe2c6",
+    "bytes": 41288
+   },
+   {
+    "path": "Interior/BinPedal/BinPedal_color.jpg",
+    "sha256": "1cefaa28ff63708f92f139590f31b1c1305d734e00f196f24128c13a05dbffe3",
+    "bytes": 28966
+   },
+   {
+    "path": "Interior/BinPedal/BinPedal_orm.jpg",
+    "sha256": "46e956358d9fb6954e652b71ce390141073819a0e80981dee7f2a5d61d55ee39",
+    "bytes": 17515
+   },
+   {
+    "path": "Interior/BinPedal/BinPedal_normal.jpg",
+    "sha256": "6d90f123413cbd2a43ccd3e805a3947f1778ce0f3d6f4b525d13b050dec88def",
+    "bytes": 27770
+   }
+  ],
+  "main": "Interior/BinPedal/BinPedal.glb",
+  "materials": {
+   "BinPedal": {
+    "color": "Interior/BinPedal/BinPedal_color.jpg",
+    "orm": "Interior/BinPedal/BinPedal_orm.jpg",
+    "normal": "Interior/BinPedal/BinPedal_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1116,
+  "box_cm": [
+   [
+    -15.6,
+    -15.6,
+    0.0
+   ],
+   [
+    15.6,
+    21.0,
+    53.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -15.0,
+      -15.0,
+      0.0
+     ],
+     [
+      15.0,
+      15.0,
+      53.0
+     ]
+    ]
+   ],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BlocksWooden",
+  "kind": "static_mesh",
+  "title": "Wooden blocks",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BlocksWooden/BlocksWooden.glb",
+    "sha256": "65e072e082e87da6a3cae2e0d7c61e35c8b2af73fb5ea78a513b231791d7583f",
+    "bytes": 54372
+   },
+   {
+    "path": "Interior/BlocksWooden/BlocksWooden_color.jpg",
+    "sha256": "62df437573b226a2a7a7ae67e273c07a99a8e3e0d3b9b60afc127af03913bb55",
+    "bytes": 32783
+   },
+   {
+    "path": "Interior/BlocksWooden/BlocksWooden_orm.jpg",
+    "sha256": "dc2f477970163cce81d5cf838eac14a3c3d6544cf2be66c91221b8b29bf210df",
+    "bytes": 14709
+   },
+   {
+    "path": "Interior/BlocksWooden/BlocksWooden_normal.jpg",
+    "sha256": "ac3ccba36b4e4892ea95f84adf9d87878fd857e30360eb3d5cf0f8f787ed595d",
+    "bytes": 24064
+   }
+  ],
+  "main": "Interior/BlocksWooden/BlocksWooden.glb",
+  "materials": {
+   "BlocksWooden": {
+    "color": "Interior/BlocksWooden/BlocksWooden_color.jpg",
+    "orm": "Interior/BlocksWooden/BlocksWooden_orm.jpg",
+    "normal": "Interior/BlocksWooden/BlocksWooden_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1476,
+  "box_cm": [
+   [
+    -26.1,
+    -14.2,
+    0.0
+   ],
+   [
+    28.1,
+    22.5,
+    12.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CabinetMedicine",
+  "kind": "static_mesh",
+  "title": "Medicine cupboard",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CabinetMedicine/CabinetMedicine.glb",
+    "sha256": "b1d13063229d133363973b78f1e4286efe32d665225942cdfc33a234f453c44b",
+    "bytes": 211420
+   },
+   {
+    "path": "Interior/CabinetMedicine/CabinetMedicine_color.jpg",
+    "sha256": "e4606f83b74fc2fef4e446e09d4184ae7d7d923a26a155b1b391eccac7401023",
+    "bytes": 133418
+   },
+   {
+    "path": "Interior/CabinetMedicine/CabinetMedicine_orm.jpg",
+    "sha256": "eb8511aad25104d65aea9d411272f8523175fa874bcf3da199a7b2d1ad681e9c",
+    "bytes": 82499
+   },
+   {
+    "path": "Interior/CabinetMedicine/CabinetMedicine_normal.jpg",
+    "sha256": "2e7a0c8d55fe7208f73a0c9a93cdb8a03217d58b19c8ed9492a65f515777254a",
+    "bytes": 82473
+   }
+  ],
+  "main": "Interior/CabinetMedicine/CabinetMedicine.glb",
+  "materials": {
+   "CabinetMedicine": {
+    "color": "Interior/CabinetMedicine/CabinetMedicine_color.jpg",
+    "orm": "Interior/CabinetMedicine/CabinetMedicine_orm.jpg",
+    "normal": "Interior/CabinetMedicine/CabinetMedicine_normal.jpg",
+    "tinted": true
+   },
+   "Glass": {
+    "tint": [
+     0.55,
+     0.62,
+     0.62
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4770,
+  "box_cm": [
+   [
+    -42.0,
+    0.0,
+    0.0
+   ],
+   [
+    42.0,
+    80.6,
+    184.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -42.0,
+      0.0,
+      0.0
+     ],
+     [
+      42.0,
+      42.0,
+      184.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairChild",
+  "kind": "static_mesh",
+  "title": "Chair for a child",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ChairChild/ChairChild.glb",
+    "sha256": "7e4053da3db63e5b3dcfb600e7afecb06df7fa3d5dc82dd0584fce9819400787",
+    "bytes": 33172
+   },
+   {
+    "path": "Interior/ChairChild/ChairChild_color.jpg",
+    "sha256": "5435870ab1b775c5f0ab995187752f1cd0ed698a7bdc2af2cc1db64d83661ccd",
+    "bytes": 19601
+   },
+   {
+    "path": "Interior/ChairChild/ChairChild_orm.jpg",
+    "sha256": "fc6f4cefcbb247ce84266971454856c13f49da96d256908b99c08e0b1034c7b8",
+    "bytes": 11498
+   },
+   {
+    "path": "Interior/ChairChild/ChairChild_normal.jpg",
+    "sha256": "ed09f3a429412350ca6f7c874975dccfd901937507766215033d28bf9a9eb9b0",
+    "bytes": 33086
+   }
+  ],
+  "main": "Interior/ChairChild/ChairChild.glb",
+  "materials": {
+   "ChairChild": {
+    "color": "Interior/ChairChild/ChairChild_color.jpg",
+    "orm": "Interior/ChairChild/ChairChild_orm.jpg",
+    "normal": "Interior/ChairChild/ChairChild_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 928,
+  "box_cm": [
+   [
+    -14.0,
+    -14.6,
+    -0.1
+   ],
+   [
+    14.0,
+    13.0,
+    54.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -14.0,
+      -14.0,
+      26.0
+     ],
+     [
+      14.0,
+      13.0,
+      29.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -14.0,
+      -15.0,
+      42.0
+     ],
+     [
+      14.0,
+      -12.0,
+      54.0
+     ]
+    ]
+   ],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoatWhite",
+  "kind": "static_mesh",
+  "title": "White coat on a hook",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CoatWhite/CoatWhite.glb",
+    "sha256": "f879fe89ada0b29ded1e127a03749f19bde6a3b3aec428d55b67530f02fd5b4b",
+    "bytes": 50324
+   },
+   {
+    "path": "Interior/CoatWhite/CoatWhite_color.jpg",
+    "sha256": "e41b82624af643f97bf2b519a3de20e23a7027f4fd01157231c965f130a01d78",
+    "bytes": 123668
+   },
+   {
+    "path": "Interior/CoatWhite/CoatWhite_orm.jpg",
+    "sha256": "d5e6b95533f1e05b8270708f301fd4a2cb3e9f9b26d548ac90105077c0d74336",
+    "bytes": 37874
+   },
+   {
+    "path": "Interior/CoatWhite/CoatWhite_normal.jpg",
+    "sha256": "bffb749c3fa76ce1c754d6a9236637844c8d58e0856c915db1c9c41d623ca8c0",
+    "bytes": 137772
+   }
+  ],
+  "main": "Interior/CoatWhite/CoatWhite.glb",
+  "materials": {
+   "CoatWhite": {
+    "color": "Interior/CoatWhite/CoatWhite_color.jpg",
+    "orm": "Interior/CoatWhite/CoatWhite_orm.jpg",
+    "normal": "Interior/CoatWhite/CoatWhite_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1856,
+  "box_cm": [
+   [
+    -40.7,
+    -2.6,
+    -101.0
+   ],
+   [
+    31.8,
+    23.9,
+    2.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrutchesPair",
+  "kind": "static_mesh",
+  "title": "Two crutches at a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CrutchesPair/CrutchesPair.glb",
+    "sha256": "1f07d2d9d0e6608b2747590c89a12fe5662efb9760ea230ddbc2e481db989fbf",
+    "bytes": 53696
+   },
+   {
+    "path": "Interior/CrutchesPair/CrutchesPair_color.jpg",
+    "sha256": "9a0d3993174c2c011e784a7709f8f7722cf1c8dbabdf4a8ae277c865fb6c9906",
+    "bytes": 29518
+   },
+   {
+    "path": "Interior/CrutchesPair/CrutchesPair_orm.jpg",
+    "sha256": "7ef9264285952dbf2026ff1c70867faba7c9aa66f9c70c139e301f286078f2de",
+    "bytes": 17319
+   },
+   {
+    "path": "Interior/CrutchesPair/CrutchesPair_normal.jpg",
+    "sha256": "839a25ce7136992a54fad297bebcfcbc709e8a97c50afe06217ce94a28a900c9",
+    "bytes": 39694
+   }
+  ],
+  "main": "Interior/CrutchesPair/CrutchesPair.glb",
+  "materials": {
+   "CrutchesPair": {
+    "color": "Interior/CrutchesPair/CrutchesPair_color.jpg",
+    "orm": "Interior/CrutchesPair/CrutchesPair_orm.jpg",
+    "normal": "Interior/CrutchesPair/CrutchesPair_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1376,
+  "box_cm": [
+   [
+    -18.1,
+    -6.2,
+    -0.4
+   ],
+   [
+    20.1,
+    26.4,
+    118.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainClinic",
+  "kind": "static_mesh",
+  "title": "Clinic curtain, drawn",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainClinic/CurtainClinic.glb",
+    "sha256": "ae383dec30ec260dd93db623794f29abc8b3b035f68312bf5ff93ef32954dbd6",
+    "bytes": 164216
+   },
+   {
+    "path": "Interior/CurtainClinic/CurtainClinic_normal.jpg",
+    "sha256": "bca3fd57f16b3817d9921025aa54f406e9ff904a2b61476ed2ecf848eb9dc0bd",
+    "bytes": 154902
+   },
+   {
+    "path": "Interior/CurtainClinic/CurtainClinic_color.jpg",
+    "sha256": "f6acff136cace0d793e2c712b58c566fe7e793cb4745173c5d1922c5025302e7",
+    "bytes": 161995
+   },
+   {
+    "path": "Interior/CurtainClinic/CurtainClinic_orm.jpg",
+    "sha256": "db582ddc8517e231ff3ee86038e28d243e67fc9fcabda1edd8905736e37c0b51",
+    "bytes": 105377
+   }
+  ],
+  "main": "Interior/CurtainClinic/CurtainClinic.glb",
+  "materials": {
+   "CurtainClinic": {
+    "normal": "Interior/CurtainClinic/CurtainClinic_normal.jpg",
+    "color": "Interior/CurtainClinic/CurtainClinic_color.jpg",
+    "orm": "Interior/CurtainClinic/CurtainClinic_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6345,
+  "box_cm": [
+   [
+    -80.0,
+    -5.3,
+    28.8
+   ],
+   [
+    80.0,
+    5.3,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -78.0,
+      -4.0,
+      31.0
+     ],
+     [
+      78.0,
+      4.0,
+      212.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainClinicOpen",
+  "kind": "static_mesh",
+  "title": "Clinic curtain, pushed aside",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainClinicOpen/CurtainClinicOpen.glb",
+    "sha256": "fa4a069d5d6fd25dc6e3ca1ab98fcd14a8fdb3a79fda0ef1ec332c009dd33488",
+    "bytes": 151656
+   },
+   {
+    "path": "Interior/CurtainClinicOpen/CurtainClinicOpen_normal.jpg",
+    "sha256": "3adfc5d3cf84b49ec9bfdad0cd8c371d042901317fb71aef4a7bec366af21f33",
+    "bytes": 188308
+   },
+   {
+    "path": "Interior/CurtainClinicOpen/CurtainClinicOpen_color.jpg",
+    "sha256": "32983e6b3c55e2e641e89f2aeb981688537601082ce9cf952146b5bc383df014",
+    "bytes": 144841
+   },
+   {
+    "path": "Interior/CurtainClinicOpen/CurtainClinicOpen_orm.jpg",
+    "sha256": "fb503ac57963f6685e1de40544ec841610a93f53ce2cdf0584ad9244b1f76961",
+    "bytes": 103730
+   }
+  ],
+  "main": "Interior/CurtainClinicOpen/CurtainClinicOpen.glb",
+  "materials": {
+   "CurtainClinicOpen": {
+    "normal": "Interior/CurtainClinicOpen/CurtainClinicOpen_normal.jpg",
+    "color": "Interior/CurtainClinicOpen/CurtainClinicOpen_color.jpg",
+    "orm": "Interior/CurtainClinicOpen/CurtainClinicOpen_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5834,
+  "box_cm": [
+   [
+    -80.0,
+    -8.4,
+    28.6
+   ],
+   [
+    80.0,
+    8.4,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -78.0,
+      -6.0,
+      31.0
+     ],
+     [
+      -37.0,
+      6.0,
+      212.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainClinicTorn",
+  "kind": "static_mesh",
+  "title": "Clinic curtain, torn down",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainClinicTorn/CurtainClinicTorn.glb",
+    "sha256": "df194df1fa072e5104c23cfd6815cff08599902ea0dcb3d30e0a7f7b493b44b0",
+    "bytes": 116916
+   },
+   {
+    "path": "Interior/CurtainClinicTorn/CurtainClinicTorn_normal.jpg",
+    "sha256": "d28aacf349d9ec03e01abbeb54090a2e889e72d4b9b669ed65a0ea802d8baa19",
+    "bytes": 190609
+   },
+   {
+    "path": "Interior/CurtainClinicTorn/CurtainClinicTorn_color.jpg",
+    "sha256": "f7f610a40303aead925e36c5591e3ae75ce30847c76f5eeaa53c847a8b657471",
+    "bytes": 154592
+   },
+   {
+    "path": "Interior/CurtainClinicTorn/CurtainClinicTorn_orm.jpg",
+    "sha256": "005a170d9f8c3a529fea23905223005ea5998f8a67d349ef1a16eb5fa5b263d8",
+    "bytes": 104060
+   }
+  ],
+  "main": "Interior/CurtainClinicTorn/CurtainClinicTorn.glb",
+  "materials": {
+   "CurtainClinicTorn": {
+    "normal": "Interior/CurtainClinicTorn/CurtainClinicTorn_normal.jpg",
+    "color": "Interior/CurtainClinicTorn/CurtainClinicTorn_color.jpg",
+    "orm": "Interior/CurtainClinicTorn/CurtainClinicTorn_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4636,
+  "box_cm": [
+   [
+    -80.0,
+    -6.0,
+    3.4
+   ],
+   [
+    80.0,
+    19.8,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -74.0,
+      -5.0,
+      31.0
+     ],
+     [
+      -6.0,
+      5.0,
+      206.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DefibCabinet",
+  "kind": "static_mesh",
+  "title": "Defibrillator on the wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DefibCabinet/DefibCabinet.glb",
+    "sha256": "4f30455eb020993abcabce8c060633ead0e123ae47f8f389699181d4bd09d3e4",
+    "bytes": 14664
+   },
+   {
+    "path": "Interior/DefibCabinet/DefibCabinet_color.jpg",
+    "sha256": "0e07b6ee0f248a65f29912e7ccb04649dacfa1717734d1bc30689dce630cb08d",
+    "bytes": 13238
+   },
+   {
+    "path": "Interior/DefibCabinet/DefibCabinet_orm.jpg",
+    "sha256": "becac4e20dca179c498aea6f3e3783bd0af831d073c52e3dfc8daffac8a55c65",
+    "bytes": 7288
+   },
+   {
+    "path": "Interior/DefibCabinet/DefibCabinet_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/DefibCabinet/DefibCabinet.glb",
+  "materials": {
+   "DefibCabinet": {
+    "color": "Interior/DefibCabinet/DefibCabinet_color.jpg",
+    "orm": "Interior/DefibCabinet/DefibCabinet_orm.jpg",
+    "normal": "Interior/DefibCabinet/DefibCabinet_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.02,
+     0.2,
+     0.05
+    ],
+    "roughness": 0.3,
+    "glow": [
+     0.4,
+     5,
+     1.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 336,
+  "box_cm": [
+   [
+    -19.0,
+    0.0,
+    -19.0
+   ],
+   [
+    19.0,
+    17.0,
+    19.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DispensersWall",
+  "kind": "static_mesh",
+  "title": "Soap, disinfectant and towels",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DispensersWall/DispensersWall.glb",
+    "sha256": "b5e410f3b1abdeb3bbbad2ea593d65ea07892bd36448ac9ff3a2adb5fd81a1e8",
+    "bytes": 36372
+   },
+   {
+    "path": "Interior/DispensersWall/DispensersWall_color.jpg",
+    "sha256": "eca4f215e4b88d78707c2fb2fc50d50247ec97cc3691212d490eaf048fd695a1",
+    "bytes": 26393
+   },
+   {
+    "path": "Interior/DispensersWall/DispensersWall_orm.jpg",
+    "sha256": "6efc7c5d0d9c159d7f89293e5ccae9652e38be629bc4ff7f65d586f01b81be8f",
+    "bytes": 17387
+   },
+   {
+    "path": "Interior/DispensersWall/DispensersWall_normal.jpg",
+    "sha256": "1593b4ba74af15bb012b1c1466cabce93ece47affc233d6436cfb3a34224f579",
+    "bytes": 23473
+   }
+  ],
+  "main": "Interior/DispensersWall/DispensersWall.glb",
+  "materials": {
+   "DispensersWall": {
+    "color": "Interior/DispensersWall/DispensersWall_color.jpg",
+    "orm": "Interior/DispensersWall/DispensersWall_orm.jpg",
+    "normal": "Interior/DispensersWall/DispensersWall_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 942,
+  "box_cm": [
+   [
+    -34.0,
+    0.0,
+    -25.0
+   ],
+   [
+    34.0,
+    25.2,
+    18.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DoctorThings",
+  "kind": "static_mesh",
+  "title": "Stethoscope, cuff and pad",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DoctorThings/DoctorThings.glb",
+    "sha256": "15a6e9b4b0a5ff9856be43d25d4ff3b59021098f8e7ccc4484305c72e90b8ba8",
+    "bytes": 41644
+   },
+   {
+    "path": "Interior/DoctorThings/DoctorThings_color.jpg",
+    "sha256": "82449ad327c98efbb12223a57dd2ee2d612b19dd7da69b05c3f79b08787a1024",
+    "bytes": 33163
+   },
+   {
+    "path": "Interior/DoctorThings/DoctorThings_orm.jpg",
+    "sha256": "dec2c83dd539ca10c4bd5419407a61356613567e07d136f4dd1b8412f8172199",
+    "bytes": 16065
+   },
+   {
+    "path": "Interior/DoctorThings/DoctorThings_normal.jpg",
+    "sha256": "e15280cb6ab9e94a634687c1c77db1b357bf4059ffdc9479c2bc4a67a76d6928",
+    "bytes": 38432
+   }
+  ],
+  "main": "Interior/DoctorThings/DoctorThings.glb",
+  "materials": {
+   "DoctorThings": {
+    "color": "Interior/DoctorThings/DoctorThings_color.jpg",
+    "orm": "Interior/DoctorThings/DoctorThings_orm.jpg",
+    "normal": "Interior/DoctorThings/DoctorThings_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1032,
+  "box_cm": [
+   [
+    -22.8,
+    -13.1,
+    0.0
+   ],
+   [
+    25.0,
+    20.6,
+    4.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DrawingsChild",
+  "kind": "static_mesh",
+  "title": "Drawings of a child",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DrawingsChild/DrawingsChild.glb",
+    "sha256": "e30e0bc4a5e2bf585258393453e341e63c98ef60afaa6c4442999cda0b7cf5f5",
+    "bytes": 18524
+   },
+   {
+    "path": "Interior/DrawingsChild/DrawingsChild_color.jpg",
+    "sha256": "ef751d0a974cfa2d444a8e71d541f75d45faee15ee2849c5bbdbd3532fe7f6b5",
+    "bytes": 82486
+   },
+   {
+    "path": "Interior/DrawingsChild/DrawingsChild_orm.jpg",
+    "sha256": "22db166f5c37edbb54f13bf4d25520699c5ca1f1c28a00939654ad14af4f1559",
+    "bytes": 25462
+   },
+   {
+    "path": "Interior/DrawingsChild/DrawingsChild_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/DrawingsChild/DrawingsChild.glb",
+  "materials": {
+   "DrawingsChild": {
+    "color": "Interior/DrawingsChild/DrawingsChild_color.jpg",
+    "orm": "Interior/DrawingsChild/DrawingsChild_orm.jpg",
+    "normal": "Interior/DrawingsChild/DrawingsChild_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 410,
+  "box_cm": [
+   [
+    -29.5,
+    -20.4,
+    0.0
+   ],
+   [
+    30.1,
+    30.0,
+    1.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DripStand",
+  "kind": "static_mesh",
+  "title": "Drip stand",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DripStand/DripStand.glb",
+    "sha256": "f46fc926c418fba42a82e34059966371a26865601770aa2266c0813491597c28",
+    "bytes": 91880
+   },
+   {
+    "path": "Interior/DripStand/DripStand_color.jpg",
+    "sha256": "b062c4170f7b02a220666c5dc755f0ffb7d7b09dd986542fd4f25287b24b3e8d",
+    "bytes": 65587
+   },
+   {
+    "path": "Interior/DripStand/DripStand_orm.jpg",
+    "sha256": "6c5091469218e784b5dcaec58c403873939913c16906d6fb675be3491501c7f8",
+    "bytes": 31215
+   },
+   {
+    "path": "Interior/DripStand/DripStand_normal.jpg",
+    "sha256": "1023640f3b21e5c7b4cdd1333ec29f290877804b68ce321839c33b790f8b3311",
+    "bytes": 35225
+   }
+  ],
+  "main": "Interior/DripStand/DripStand.glb",
+  "materials": {
+   "DripStand": {
+    "color": "Interior/DripStand/DripStand_color.jpg",
+    "orm": "Interior/DripStand/DripStand_orm.jpg",
+    "normal": "Interior/DripStand/DripStand_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2232,
+  "box_cm": [
+   [
+    -28.4,
+    -24.7,
+    0.0
+   ],
+   [
+    38.2,
+    26.1,
+    206.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -1.4,
+      -1.4,
+      0.0
+     ],
+     [
+      1.4,
+      1.4,
+      206.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ExamCouch",
+  "kind": "static_mesh",
+  "title": "Examination couch",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ExamCouch/ExamCouch.glb",
+    "sha256": "0dc359fbaa595d2c4f2a51dfd2370268399a1dc80d2d8fb6b39610376d58c8c0",
+    "bytes": 94236
+   },
+   {
+    "path": "Interior/ExamCouch/ExamCouch_color.jpg",
+    "sha256": "e1faad548838106b4a028445472ded78aea3b962ed5a952382196875e21648ad",
+    "bytes": 74552
+   },
+   {
+    "path": "Interior/ExamCouch/ExamCouch_orm.jpg",
+    "sha256": "7fc0a162cd6b9a0407f0a329d8b08480144b3b53b5d1480e83bf991d5e302eac",
+    "bytes": 55937
+   },
+   {
+    "path": "Interior/ExamCouch/ExamCouch_normal.jpg",
+    "sha256": "81ec22b7f298bb82876d24d4393da413c15dd4df2bb572dae93d97c37daf6aca",
+    "bytes": 141145
+   }
+  ],
+  "main": "Interior/ExamCouch/ExamCouch.glb",
+  "materials": {
+   "ExamCouch": {
+    "color": "Interior/ExamCouch/ExamCouch_color.jpg",
+    "orm": "Interior/ExamCouch/ExamCouch_orm.jpg",
+    "normal": "Interior/ExamCouch/ExamCouch_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2740,
+  "box_cm": [
+   [
+    -104.2,
+    0.6,
+    0.0
+   ],
+   [
+    99.9,
+    63.4,
+    86.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -95.0,
+      0.0,
+      52.0
+     ],
+     [
+      95.0,
+      64.0,
+      66.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95.0,
+      0.0,
+      66.0
+     ],
+     [
+      -62.0,
+      64.0,
+      76.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -90.0,
+      4.0,
+      0.0
+     ],
+     [
+      -86.0,
+      60.0,
+      52.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      86.0,
+      4.0,
+      0.0
+     ],
+     [
+      90.0,
+      60.0,
+      52.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/EyeChartLit",
+  "kind": "static_mesh",
+  "title": "Eye chart, lit",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/EyeChartLit/EyeChartLit.glb",
+    "sha256": "6e443b231c221667d147791d0c4d851d667c59041a92a76f450fbdd955bfd07f",
+    "bytes": 8464
+   },
+   {
+    "path": "Interior/EyeChartLit/EyeChartLit_color.jpg",
+    "sha256": "31f4dcd964e9819919a6fb2d434fa9505b40826e4ec0f6aaa947aa162ed003b2",
+    "bytes": 15206
+   },
+   {
+    "path": "Interior/EyeChartLit/EyeChartLit_orm.jpg",
+    "sha256": "7d612a151fe3b9d70d3326de058d14f0382097ebbfe3172c7f462e24ce54bac7",
+    "bytes": 10323
+   },
+   {
+    "path": "Interior/EyeChartLit/EyeChartLit_normal.jpg",
+    "sha256": "07b6c2baf809dc7d97bed1c362a08376ba98a0aaa883db7cbef37e158cbc2e6a",
+    "bytes": 15749
+   },
+   {
+    "path": "Interior/EyeChartLit/Glow_emissive.jpg",
+    "sha256": "6002b45d9d3cf5f988ce6664311d44b13cf308f86adeca49510d337eb867ed60",
+    "bytes": 21748
+   }
+  ],
+  "main": "Interior/EyeChartLit/EyeChartLit.glb",
+  "materials": {
+   "EyeChartLit": {
+    "color": "Interior/EyeChartLit/EyeChartLit_color.jpg",
+    "orm": "Interior/EyeChartLit/EyeChartLit_orm.jpg",
+    "normal": "Interior/EyeChartLit/EyeChartLit_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.8,
+     1.85,
+     1.8
+    ],
+    "emissive": "Interior/EyeChartLit/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 162,
+  "box_cm": [
+   [
+    -17.0,
+    0.0,
+    -92.0
+   ],
+   [
+    17.0,
+    7.1,
+    40.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4600,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     28,
+     0
+    ],
+    "share": 0.14,
+    "reach": 262,
+    "color": [
+     0.88,
+     0.95,
+     0.92
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/GloveBoxes",
+  "kind": "static_mesh",
+  "title": "Boxes of gloves",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GloveBoxes/GloveBoxes.glb",
+    "sha256": "0ceef1e066f412ca93dfd2dec63e9b2f2b2aeef80214e30c3b07d55399fdf40a",
+    "bytes": 26440
+   },
+   {
+    "path": "Interior/GloveBoxes/GloveBoxes_color.jpg",
+    "sha256": "a84314d4223be8c857887035b1b5626050f8b5233798bb30949d3cd66f8a2522",
+    "bytes": 35124
+   },
+   {
+    "path": "Interior/GloveBoxes/GloveBoxes_orm.jpg",
+    "sha256": "90fe8be3d066818ea5938c5aa6797479cba897aa72bdbf66e14a128d90243775",
+    "bytes": 17132
+   },
+   {
+    "path": "Interior/GloveBoxes/GloveBoxes_normal.jpg",
+    "sha256": "005d12c56686f8dcea39e4c926eda24199d83913e94e7bd75d6b3c91bc33a105",
+    "bytes": 18851
+   }
+  ],
+  "main": "Interior/GloveBoxes/GloveBoxes.glb",
+  "materials": {
+   "GloveBoxes": {
+    "color": "Interior/GloveBoxes/GloveBoxes_color.jpg",
+    "orm": "Interior/GloveBoxes/GloveBoxes_orm.jpg",
+    "normal": "Interior/GloveBoxes/GloveBoxes_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 526,
+  "box_cm": [
+   [
+    -12.9,
+    0.1,
+    -15.3
+   ],
+   [
+    12.9,
+    15.6,
+    13.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/LampExam",
+  "kind": "static_mesh",
+  "title": "Examination lamp",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampExam/LampExam.glb",
+    "sha256": "72c8eca5377498687285d01ce9c2662ae52b4e07e5235926b20ed23bad3bef4b",
+    "bytes": 99392
+   },
+   {
+    "path": "Interior/LampExam/LampExam_color.jpg",
+    "sha256": "b7d99f60c6efb9ae8e44179190300295753de97ae9b2edf211671162b8066e38",
+    "bytes": 88491
+   },
+   {
+    "path": "Interior/LampExam/LampExam_orm.jpg",
+    "sha256": "c74d5e6c279ff4b1e3047e6b947c0a069d844088f958a316c67f88018950a3c2",
+    "bytes": 39708
+   },
+   {
+    "path": "Interior/LampExam/LampExam_normal.jpg",
+    "sha256": "3c793e6c1f4f8fc4e44b6277e691dc1e14827f59a909bd968cebdbe244787458",
+    "bytes": 70706
+   }
+  ],
+  "main": "Interior/LampExam/LampExam.glb",
+  "materials": {
+   "LampExam": {
+    "color": "Interior/LampExam/LampExam_color.jpg",
+    "orm": "Interior/LampExam/LampExam_orm.jpg",
+    "normal": "Interior/LampExam/LampExam_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.8,
+     0.78
+    ],
+    "roughness": 0.5,
+    "glow": [
+     9,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2320,
+  "box_cm": [
+   [
+    -25.5,
+    -32.4,
+    0.0
+   ],
+   [
+    34.1,
+    54.5,
+    177.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -2.0,
+      -2.0,
+      0.0
+     ],
+     [
+      2.0,
+      2.0,
+      128.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     46,
+     153
+    ],
+    "share": 1.1,
+    "reach": 734,
+    "color": [
+     1.0,
+     0.9,
+     0.74
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LeafletRack",
+  "kind": "static_mesh",
+  "title": "Leaflets on the wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LeafletRack/LeafletRack.glb",
+    "sha256": "cb6e44879f2658fddcc7286cba765935d9afb9f77b709ba64e35506bfc39bf27",
+    "bytes": 84156
+   },
+   {
+    "path": "Interior/LeafletRack/LeafletRack_color.jpg",
+    "sha256": "6b3fd421ae85b3958f8579547d4a3e639027a3dbf0e57fec8b50e8a854b4fe4c",
+    "bytes": 116303
+   },
+   {
+    "path": "Interior/LeafletRack/LeafletRack_orm.jpg",
+    "sha256": "56e144ce644e3e2e03ac066fce5b3a1ef5cde9bd14e7b391fc6dec3e2a397964",
+    "bytes": 62666
+   },
+   {
+    "path": "Interior/LeafletRack/LeafletRack_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/LeafletRack/LeafletRack.glb",
+  "materials": {
+   "LeafletRack": {
+    "color": "Interior/LeafletRack/LeafletRack_color.jpg",
+    "orm": "Interior/LeafletRack/LeafletRack_orm.jpg",
+    "normal": "Interior/LeafletRack/LeafletRack_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1584,
+  "box_cm": [
+   [
+    -38.4,
+    -1.6,
+    -34.0
+   ],
+   [
+    38.4,
+    9.4,
+    40.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MedicineSpilled",
+  "kind": "static_mesh",
+  "title": "Medicine on the floor",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MedicineSpilled/MedicineSpilled.glb",
+    "sha256": "adb252cf149fce93958e8ae0d8913b2c9f4fe547fe336a2c94170ff838b49082",
+    "bytes": 182752
+   },
+   {
+    "path": "Interior/MedicineSpilled/MedicineSpilled_color.jpg",
+    "sha256": "1c8a52801b1a731f538a5cb94c3a8391453fdcc9f7aa1e6a8781043bf99578c7",
+    "bytes": 47389
+   },
+   {
+    "path": "Interior/MedicineSpilled/MedicineSpilled_orm.jpg",
+    "sha256": "8f3927657b55ea5150892fa770dc99a76e86d50639671938087d2b9a04703015",
+    "bytes": 23354
+   },
+   {
+    "path": "Interior/MedicineSpilled/MedicineSpilled_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/MedicineSpilled/MedicineSpilled.glb",
+  "materials": {
+   "MedicineSpilled": {
+    "color": "Interior/MedicineSpilled/MedicineSpilled_color.jpg",
+    "orm": "Interior/MedicineSpilled/MedicineSpilled_orm.jpg",
+    "normal": "Interior/MedicineSpilled/MedicineSpilled_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3656,
+  "box_cm": [
+   [
+    -44.7,
+    -31.2,
+    -0.0
+   ],
+   [
+    49.5,
+    35.6,
+    4.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ModelSpine",
+  "kind": "static_mesh",
+  "title": "Model of a spine",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ModelSpine/ModelSpine.glb",
+    "sha256": "6307092139cb9517e4d2906e2cebbc0a2ce80297d87657cd4300d3c216be641f",
+    "bytes": 433436
+   },
+   {
+    "path": "Interior/ModelSpine/ModelSpine_color.jpg",
+    "sha256": "aae22389fdb80546b48b0e755e74386ab36096615d917b3d6c78c7142d21062b",
+    "bytes": 255087
+   },
+   {
+    "path": "Interior/ModelSpine/ModelSpine_orm.jpg",
+    "sha256": "132789411630fb91049f49cfa2956fb6ae9a57d6e1e9120736fce8a53c62a1b1",
+    "bytes": 74620
+   },
+   {
+    "path": "Interior/ModelSpine/ModelSpine_normal.jpg",
+    "sha256": "bb6b4fe223fed72bbb465b94edbf2f00c0738c9768ca94ee5d0e2288345273b4",
+    "bytes": 291645
+   }
+  ],
+  "main": "Interior/ModelSpine/ModelSpine.glb",
+  "materials": {
+   "ModelSpine": {
+    "color": "Interior/ModelSpine/ModelSpine_color.jpg",
+    "orm": "Interior/ModelSpine/ModelSpine_orm.jpg",
+    "normal": "Interior/ModelSpine/ModelSpine_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 11452,
+  "box_cm": [
+   [
+    -12.0,
+    -12.0,
+    0.0
+   ],
+   [
+    12.0,
+    12.0,
+    86.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MonitorPatient",
+  "kind": "static_mesh",
+  "title": "Monitor for heart and breath",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MonitorPatient/MonitorPatient.glb",
+    "sha256": "14bb6bb81bc3335d65fbdb2362ed863ce3036ba0196146949d4be25995009c5b",
+    "bytes": 89264
+   },
+   {
+    "path": "Interior/MonitorPatient/MonitorPatient_color.jpg",
+    "sha256": "797ff5cd975470504a10ed11bc912af4a8dda7eff632c6c50cec798cac5ff232",
+    "bytes": 72515
+   },
+   {
+    "path": "Interior/MonitorPatient/MonitorPatient_orm.jpg",
+    "sha256": "ff0f3168fd2fd86860ff6f70ab23684ec36d5879da0cb8f0b706a6f83cf08c94",
+    "bytes": 34906
+   },
+   {
+    "path": "Interior/MonitorPatient/MonitorPatient_normal.jpg",
+    "sha256": "95bdc633b1b12c54c97979350babf37819667b7113b513bad85afaf2ebab32a9",
+    "bytes": 48189
+   },
+   {
+    "path": "Interior/MonitorPatient/Glow_emissive.jpg",
+    "sha256": "96ac771926da9252312f8fbebc2753492a2bf13cc5e4743ba77662ecdbd3b705",
+    "bytes": 19104
+   }
+  ],
+  "main": "Interior/MonitorPatient/MonitorPatient.glb",
+  "materials": {
+   "MonitorPatient": {
+    "color": "Interior/MonitorPatient/MonitorPatient_color.jpg",
+    "orm": "Interior/MonitorPatient/MonitorPatient_orm.jpg",
+    "normal": "Interior/MonitorPatient/MonitorPatient_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.5,
+     1.5,
+     1.5
+    ],
+    "emissive": "Interior/MonitorPatient/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2150,
+  "box_cm": [
+   [
+    -26.6,
+    -21.9,
+    0.0
+   ],
+   [
+    26.1,
+    25.7,
+    139.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -2.0,
+      -2.0,
+      0.0
+     ],
+     [
+      2.0,
+      2.0,
+      112.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -17.0,
+      -7.0,
+      112.0
+     ],
+     [
+      17.0,
+      7.0,
+      139.0
+     ]
+    ]
+   ],
+   "sight": 4800,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     16,
+     126
+    ],
+    "share": 0.06,
+    "reach": 200,
+    "color": [
+     0.7,
+     0.95,
+     0.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/NumberLed",
+  "kind": "static_mesh",
+  "title": "Number of who is next",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/NumberLed/NumberLed.glb",
+    "sha256": "5819b65f814c794c18c2e2a012ddbf0d6c0709ff4dab6da0d15e3691335bb4ed",
+    "bytes": 6528
+   },
+   {
+    "path": "Interior/NumberLed/NumberLed_color.jpg",
+    "sha256": "6978de15a9694ee4364480c79798378f15b3ae4ee30f99678035f7c59805f6e7",
+    "bytes": 1686
+   },
+   {
+    "path": "Interior/NumberLed/NumberLed_orm.jpg",
+    "sha256": "718af837ace794b07b10475bc666bd34032ee7991ad448315b6cc3b9fd2b6cf6",
+    "bytes": 3054
+   },
+   {
+    "path": "Interior/NumberLed/NumberLed_normal.jpg",
+    "sha256": "198350a507f847134773d0578075e9325c423447da422bfbc052647e45358667",
+    "bytes": 38543
+   },
+   {
+    "path": "Interior/NumberLed/Glow_emissive.jpg",
+    "sha256": "95da203768d15d1d1eb39e90830c9b46fc725140cb66736fa339dda5bb065b29",
+    "bytes": 14856
+   }
+  ],
+  "main": "Interior/NumberLed/NumberLed.glb",
+  "materials": {
+   "NumberLed": {
+    "color": "Interior/NumberLed/NumberLed_color.jpg",
+    "orm": "Interior/NumberLed/NumberLed_orm.jpg",
+    "normal": "Interior/NumberLed/NumberLed_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     2.2,
+     2.2,
+     2.2
+    ],
+    "emissive": "Interior/NumberLed/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 118,
+  "box_cm": [
+   [
+    -27.0,
+    0.0,
+    -13.0
+   ],
+   [
+    27.0,
+    7.1,
+    13.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1800,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     22,
+     0
+    ],
+    "share": 0.05,
+    "reach": 200,
+    "color": [
+     1.0,
+     0.25,
+     0.14
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/OxygenCart",
+  "kind": "static_mesh",
+  "title": "Oxygen on a trolley",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/OxygenCart/OxygenCart.glb",
+    "sha256": "1f1ab5a3914d273b6995cb8f5ffaf2bf5efb525a7e65369fcb35232a524cbbb7",
+    "bytes": 84392
+   },
+   {
+    "path": "Interior/OxygenCart/OxygenCart_color.jpg",
+    "sha256": "84fc3aa5f56d41e05fbc91865f790452768ecd6322106b54c292d53e302f1b04",
+    "bytes": 133491
+   },
+   {
+    "path": "Interior/OxygenCart/OxygenCart_orm.jpg",
+    "sha256": "f052171a51c2f1343ef0713e98b68e93de2a6fc6414a91c7362114650eef2203",
+    "bytes": 57974
+   },
+   {
+    "path": "Interior/OxygenCart/OxygenCart_normal.jpg",
+    "sha256": "9af7c3cb0b172105e46c4cf6be0e213f0dfad6cfb9eb3d3464f113b9674e8852",
+    "bytes": 98157
+   }
+  ],
+  "main": "Interior/OxygenCart/OxygenCart.glb",
+  "materials": {
+   "OxygenCart": {
+    "color": "Interior/OxygenCart/OxygenCart_color.jpg",
+    "orm": "Interior/OxygenCart/OxygenCart_orm.jpg",
+    "normal": "Interior/OxygenCart/OxygenCart_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2160,
+  "box_cm": [
+   [
+    -15.0,
+    -26.2,
+    0.0
+   ],
+   [
+    15.4,
+    11.4,
+    108.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -11.0,
+      -12.0,
+      0.0
+     ],
+     [
+      11.0,
+      11.0,
+      88.0
+     ]
+    ]
+   ],
+   "sight": 3700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PaperStrip",
+  "kind": "static_mesh",
+  "title": "Couch paper, dragged along",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PaperStrip/PaperStrip.glb",
+    "sha256": "ee97128f81aaa20caf8793ad90236b21a521f8385f2105335a8060a29bc238c1",
+    "bytes": 76536
+   },
+   {
+    "path": "Interior/PaperStrip/PaperStrip_color.jpg",
+    "sha256": "b6389ef077640e59b16fc99f0c47ac14145b6e9905f16e22427abe6911420cae",
+    "bytes": 46715
+   },
+   {
+    "path": "Interior/PaperStrip/PaperStrip_orm.jpg",
+    "sha256": "db0d092dc68eceff19da5dd4deba9876494d1193dc452f6de475496db87136cd",
+    "bytes": 24100
+   },
+   {
+    "path": "Interior/PaperStrip/PaperStrip_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/PaperStrip/PaperStrip.glb",
+  "materials": {
+   "PaperStrip": {
+    "color": "Interior/PaperStrip/PaperStrip_color.jpg",
+    "orm": "Interior/PaperStrip/PaperStrip_orm.jpg",
+    "normal": "Interior/PaperStrip/PaperStrip_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2688,
+  "box_cm": [
+   [
+    -154.5,
+    -46.0,
+    0.2
+   ],
+   [
+    152.8,
+    43.7,
+    7.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterChest",
+  "kind": "static_mesh",
+  "title": "Poster, the lungs",
+  "author": "Mikael Häggström, M.D., Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Normal posteroanterior (PA) chest radiograph (X-ray)",
+    "author": "Mikael Häggström, M.D.",
+    "licence": "CC0-1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+    "taken_from": "upload.wikimedia.org"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/PosterChest/PosterChest.glb",
+    "sha256": "28fbeba6acf965cebf4ffaea4c66574c1730e933571c1475d4e7d3b1a5f38bab",
+    "bytes": 7560
+   },
+   {
+    "path": "Interior/PosterChest/PosterChest_color.jpg",
+    "sha256": "71aed2c45e8d921480771edea2787b885ac965202f653a7eee95603169930113",
+    "bytes": 127350
+   },
+   {
+    "path": "Interior/PosterChest/PosterChest_orm.jpg",
+    "sha256": "e4bb619b978fcc31ae7093df4f3cb6bdeb444eebf5cdcb710de0f3ff302be837",
+    "bytes": 27897
+   },
+   {
+    "path": "Interior/PosterChest/PosterChest_normal.jpg",
+    "sha256": "79cb229ebc6522ff34cec0a568e2291babd8a0270838f284f44c2a8ac83292f1",
+    "bytes": 66208
+   }
+  ],
+  "main": "Interior/PosterChest/PosterChest.glb",
+  "materials": {
+   "PosterChest": {
+    "color": "Interior/PosterChest/PosterChest_color.jpg",
+    "orm": "Interior/PosterChest/PosterChest_orm.jpg",
+    "normal": "Interior/PosterChest/PosterChest_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 130,
+  "box_cm": [
+   [
+    -30.6,
+    0.0,
+    -43.1
+   ],
+   [
+    30.6,
+    1.4,
+    53.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterHand",
+  "kind": "static_mesh",
+  "title": "Poster, the hand",
+  "author": "Mikael Häggström, M.D., Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "X-ray of normal hand by dorsoplantar projection",
+    "author": "Mikael Häggström, M.D.",
+    "licence": "CC0-1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg",
+    "taken_from": "upload.wikimedia.org"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/PosterHand/PosterHand.glb",
+    "sha256": "f70f5027157d9efe84b77632dc4964cd6d52a785ad896eb2b90e57f0b9ac5788",
+    "bytes": 7556
+   },
+   {
+    "path": "Interior/PosterHand/PosterHand_color.jpg",
+    "sha256": "5ebc0d22db00c6e9c780d4e5a45bf37a8af7f2a59b1893e80198eaa4ac521623",
+    "bytes": 119623
+   },
+   {
+    "path": "Interior/PosterHand/PosterHand_orm.jpg",
+    "sha256": "e4bb619b978fcc31ae7093df4f3cb6bdeb444eebf5cdcb710de0f3ff302be837",
+    "bytes": 27897
+   },
+   {
+    "path": "Interior/PosterHand/PosterHand_normal.jpg",
+    "sha256": "79cb229ebc6522ff34cec0a568e2291babd8a0270838f284f44c2a8ac83292f1",
+    "bytes": 66208
+   }
+  ],
+  "main": "Interior/PosterHand/PosterHand.glb",
+  "materials": {
+   "PosterHand": {
+    "color": "Interior/PosterHand/PosterHand_color.jpg",
+    "orm": "Interior/PosterHand/PosterHand_orm.jpg",
+    "normal": "Interior/PosterHand/PosterHand_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 130,
+  "box_cm": [
+   [
+    -30.6,
+    0.0,
+    -43.1
+   ],
+   [
+    30.6,
+    1.4,
+    53.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SanitizerPost",
+  "kind": "static_mesh",
+  "title": "Stand for clean hands",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SanitizerPost/SanitizerPost.glb",
+    "sha256": "7311443f4d1455fc88b06e6e690134fab239931cae84c3b943fc9eb5d47be980",
+    "bytes": 37852
+   },
+   {
+    "path": "Interior/SanitizerPost/SanitizerPost_color.jpg",
+    "sha256": "6fd14a87f4213a5b9e4f4c06eb009827ac72a848294583c9b64f849aff036fca",
+    "bytes": 51589
+   },
+   {
+    "path": "Interior/SanitizerPost/SanitizerPost_orm.jpg",
+    "sha256": "c781c21339e4562a6770a68f710e883db23b9ac770fd9fdfd656dea131eace14",
+    "bytes": 24417
+   },
+   {
+    "path": "Interior/SanitizerPost/SanitizerPost_normal.jpg",
+    "sha256": "ee635a4cf1fd1571d3577329a07338dadca362fc19e3e2fdb1c04c0333472c2d",
+    "bytes": 17400
+   }
+  ],
+  "main": "Interior/SanitizerPost/SanitizerPost.glb",
+  "materials": {
+   "SanitizerPost": {
+    "color": "Interior/SanitizerPost/SanitizerPost_color.jpg",
+    "orm": "Interior/SanitizerPost/SanitizerPost_orm.jpg",
+    "normal": "Interior/SanitizerPost/SanitizerPost_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 942,
+  "box_cm": [
+   [
+    -16.0,
+    -16.0,
+    0.0
+   ],
+   [
+    16.0,
+    19.0,
+    146.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -2.0,
+      -2.0,
+      0.0
+     ],
+     [
+      2.0,
+      2.0,
+      118.0
+     ]
+    ]
+   ],
+   "sight": 5100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ScaleHeight",
+  "kind": "static_mesh",
+  "title": "Scale with a rod for the height",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ScaleHeight/ScaleHeight.glb",
+    "sha256": "32deb24a8a4e4cb1ee401e23668949ea4df7f27991d226125434df81c4aa3fc2",
+    "bytes": 83864
+   },
+   {
+    "path": "Interior/ScaleHeight/ScaleHeight_color.jpg",
+    "sha256": "d56121f592026b5dc878b7665311e885c75704b870f632b77a4c25805452a284",
+    "bytes": 39469
+   },
+   {
+    "path": "Interior/ScaleHeight/ScaleHeight_orm.jpg",
+    "sha256": "adc94831597b8add192c8dd285ead31ee294c36abba8739b4d66ad732f3a9947",
+    "bytes": 26294
+   },
+   {
+    "path": "Interior/ScaleHeight/ScaleHeight_normal.jpg",
+    "sha256": "94f08d1722b3efc7e26499e136980cbcf20251ccf1d0f324fab675d3466b545c",
+    "bytes": 107571
+   }
+  ],
+  "main": "Interior/ScaleHeight/ScaleHeight.glb",
+  "materials": {
+   "ScaleHeight": {
+    "color": "Interior/ScaleHeight/ScaleHeight_color.jpg",
+    "orm": "Interior/ScaleHeight/ScaleHeight_orm.jpg",
+    "normal": "Interior/ScaleHeight/ScaleHeight_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1632,
+  "box_cm": [
+   [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   [
+    20.0,
+    42.0,
+    198.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -16.0,
+      0.0,
+      0.0
+     ],
+     [
+      16.0,
+      42.0,
+      8.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -20.0,
+      1.0,
+      8.0
+     ],
+     [
+      20.0,
+      7.0,
+      136.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ScreenFolding",
+  "kind": "static_mesh",
+  "title": "Folding screen",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ScreenFolding/ScreenFolding.glb",
+    "sha256": "509a4645c1a1edebf1484bc31ba202b28dfdf43684609553fe21b3c925479cbb",
+    "bytes": 114080
+   },
+   {
+    "path": "Interior/ScreenFolding/ScreenFolding_normal.jpg",
+    "sha256": "1697c487ba5288f8fc7b2d03f34a610999a448a4d7fab54ef30e1059dbfc83d4",
+    "bytes": 122220
+   },
+   {
+    "path": "Interior/ScreenFolding/ScreenFolding_color.jpg",
+    "sha256": "bc9f08791682298a79b6fab5d29c17b8ead8d68e67b3f50c45279c684b938a3f",
+    "bytes": 160217
+   },
+   {
+    "path": "Interior/ScreenFolding/ScreenFolding_orm.jpg",
+    "sha256": "9d3494bad92b92ef767dbcba9888adabbf8e5081041c99f185f8a80f48701c09",
+    "bytes": 128124
+   }
+  ],
+  "main": "Interior/ScreenFolding/ScreenFolding.glb",
+  "materials": {
+   "ScreenFolding": {
+    "normal": "Interior/ScreenFolding/ScreenFolding_normal.jpg",
+    "color": "Interior/ScreenFolding/ScreenFolding_color.jpg",
+    "orm": "Interior/ScreenFolding/ScreenFolding_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3864,
+  "box_cm": [
+   [
+    -81.5,
+    -36.2,
+    0.0
+   ],
+   [
+    81.5,
+    36.2,
+    174.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -78.0,
+      -9.0,
+      28.0
+     ],
+     [
+      78.0,
+      9.0,
+      172.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SeatRow3",
+  "kind": "static_mesh",
+  "title": "Three seats on a beam",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SeatRow3/SeatRow3.glb",
+    "sha256": "321756cb63a1fe289a3c431f8aa7a70651faf5369260de85603ff70f9b1f9791",
+    "bytes": 128128
+   },
+   {
+    "path": "Interior/SeatRow3/SeatRow3_color.jpg",
+    "sha256": "68f1a345eaef2fcf2242aa47631dcccb634b50aedaa0253d697d7d0a59a24aad",
+    "bytes": 115541
+   },
+   {
+    "path": "Interior/SeatRow3/SeatRow3_orm.jpg",
+    "sha256": "754b41297045388b8f4ea39e295a4b591a61f4987208e282e892d818be813ac5",
+    "bytes": 65317
+   },
+   {
+    "path": "Interior/SeatRow3/SeatRow3_normal.jpg",
+    "sha256": "bee0709ad2da7752d6f5dbffa7a4d11f3c5c2c7a70ba80f5a0ec66e70a31cc66",
+    "bytes": 130105
+   }
+  ],
+  "main": "Interior/SeatRow3/SeatRow3.glb",
+  "materials": {
+   "SeatRow3": {
+    "color": "Interior/SeatRow3/SeatRow3_color.jpg",
+    "orm": "Interior/SeatRow3/SeatRow3_orm.jpg",
+    "normal": "Interior/SeatRow3/SeatRow3_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3824,
+  "box_cm": [
+   [
+    -83.4,
+    0.4,
+    0.0
+   ],
+   [
+    83.4,
+    55.9,
+    83.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -81.0,
+      8.0,
+      36.0
+     ],
+     [
+      81.0,
+      56.0,
+      46.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -81.0,
+      -1.0,
+      46.0
+     ],
+     [
+      81.0,
+      12.0,
+      84.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -61.0,
+      6.0,
+      0.0
+     ],
+     [
+      -57.0,
+      54.0,
+      36.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      57.0,
+      6.0,
+      0.0
+     ],
+     [
+      61.0,
+      54.0,
+      36.0
+     ]
+    ]
+   ],
+   "sight": 5800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SharpsBin",
+  "kind": "static_mesh",
+  "title": "Bin for sharp things",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SharpsBin/SharpsBin.glb",
+    "sha256": "132711489868d4f5d45e07226d495962c8a57db9a9283067689d7daa14857ff1",
+    "bytes": 22396
+   },
+   {
+    "path": "Interior/SharpsBin/SharpsBin_color.jpg",
+    "sha256": "a03dcd02d03fe690fce9da02ab61fa9a92a603c8d380040f8c456af3b95ad069",
+    "bytes": 7723
+   },
+   {
+    "path": "Interior/SharpsBin/SharpsBin_orm.jpg",
+    "sha256": "37f48994a7fac28f3288ce0634902aa1e2e20114f9907a73f80593e2eee7c8b9",
+    "bytes": 4568
+   },
+   {
+    "path": "Interior/SharpsBin/SharpsBin_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/SharpsBin/SharpsBin.glb",
+  "materials": {
+   "SharpsBin": {
+    "color": "Interior/SharpsBin/SharpsBin_color.jpg",
+    "orm": "Interior/SharpsBin/SharpsBin_orm.jpg",
+    "normal": "Interior/SharpsBin/SharpsBin_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 602,
+  "box_cm": [
+   [
+    -10.6,
+    -8.4,
+    0.0
+   ],
+   [
+    10.6,
+    8.4,
+    26.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/SignClinic",
+  "kind": "static_mesh",
+  "title": "Lit sign of the clinic",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SignClinic/SignClinic.glb",
+    "sha256": "9a5a137ca3c612ef5ca048b91bbda4acb8c73e3c42c2e0360ee1afd35aad46fe",
+    "bytes": 6524
+   },
+   {
+    "path": "Interior/SignClinic/SignClinic_color.jpg",
+    "sha256": "ba6cc1863c0f8a1c7b8e1e01ddc1494c656db9918e0521569db1fc6808b0c335",
+    "bytes": 4508
+   },
+   {
+    "path": "Interior/SignClinic/SignClinic_orm.jpg",
+    "sha256": "576596eae9840051b40d5d51700f6664167d64eecbf3841d2ad6fe901073c1b0",
+    "bytes": 3987
+   },
+   {
+    "path": "Interior/SignClinic/SignClinic_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   },
+   {
+    "path": "Interior/SignClinic/Glow_emissive.jpg",
+    "sha256": "1db671a69a251da5b614fe401c45b5b39b9afdc98fc981970522e95ad54fd7c8",
+    "bytes": 31144
+   }
+  ],
+  "main": "Interior/SignClinic/SignClinic.glb",
+  "materials": {
+   "SignClinic": {
+    "color": "Interior/SignClinic/SignClinic_color.jpg",
+    "orm": "Interior/SignClinic/SignClinic_orm.jpg",
+    "normal": "Interior/SignClinic/SignClinic_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     2.3,
+     2.35,
+     2.4
+    ],
+    "emissive": "Interior/SignClinic/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 118,
+  "box_cm": [
+   [
+    -85.0,
+    0.0,
+    -17.0
+   ],
+   [
+    85.0,
+    11.1,
+    17.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5900,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     34,
+     -6
+    ],
+    "share": 0.5,
+    "reach": 495,
+    "color": [
+     0.72,
+     0.92,
+     0.95
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/SinkClinic",
+  "kind": "static_mesh",
+  "title": "Basin with a long tap",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SinkClinic/SinkClinic.glb",
+    "sha256": "e6b400bb4b458a6b224a04a48d53faca0e9e260040e6792b02a8df4ace673072",
+    "bytes": 38272
+   },
+   {
+    "path": "Interior/SinkClinic/SinkClinic_color.jpg",
+    "sha256": "d3126b291bda4049c9aa50f173a8eff032068f702aa4fa58fbb7d5b47621c913",
+    "bytes": 18657
+   },
+   {
+    "path": "Interior/SinkClinic/SinkClinic_orm.jpg",
+    "sha256": "03ec665267caacae15bd1f5f4ff8b9d2f82336c0269bf460908c3cffdc2062d0",
+    "bytes": 16188
+   },
+   {
+    "path": "Interior/SinkClinic/SinkClinic_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/SinkClinic/SinkClinic.glb",
+  "materials": {
+   "SinkClinic": {
+    "color": "Interior/SinkClinic/SinkClinic_color.jpg",
+    "orm": "Interior/SinkClinic/SinkClinic_orm.jpg",
+    "normal": "Interior/SinkClinic/SinkClinic_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1008,
+  "box_cm": [
+   [
+    -36.0,
+    0.0,
+    48.1
+   ],
+   [
+    36.0,
+    43.0,
+    140.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -28.0,
+      0.0,
+      70.0
+     ],
+     [
+      28.0,
+      43.0,
+      86.0
+     ]
+    ]
+   ],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StoolClinic",
+  "kind": "static_mesh",
+  "title": "Stool on castors",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StoolClinic/StoolClinic.glb",
+    "sha256": "d2ad7314f1e35935ee5e314017251f95f0f11ede8fe559a4adadef8c04d3d14f",
+    "bytes": 80708
+   },
+   {
+    "path": "Interior/StoolClinic/StoolClinic_color.jpg",
+    "sha256": "32237055cbe959c9cffb2892b51122a032a43fc5e5f7fad42e027db66357a565",
+    "bytes": 41998
+   },
+   {
+    "path": "Interior/StoolClinic/StoolClinic_orm.jpg",
+    "sha256": "78256b50114eda6ff8de96ce97661b07dc48a617c48e7b208217b08446bb3112",
+    "bytes": 21300
+   },
+   {
+    "path": "Interior/StoolClinic/StoolClinic_normal.jpg",
+    "sha256": "1d3e9e68a8409e54174e166def931eaea603d1065f52ededfdb82fc6b62f3656",
+    "bytes": 61162
+   }
+  ],
+  "main": "Interior/StoolClinic/StoolClinic.glb",
+  "materials": {
+   "StoolClinic": {
+    "color": "Interior/StoolClinic/StoolClinic_color.jpg",
+    "orm": "Interior/StoolClinic/StoolClinic_orm.jpg",
+    "normal": "Interior/StoolClinic/StoolClinic_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2012,
+  "box_cm": [
+   [
+    -25.5,
+    -22.7,
+    0.0
+   ],
+   [
+    27.1,
+    25.6,
+    54.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -18.0,
+      -18.0,
+      45.0
+     ],
+     [
+      18.0,
+      18.0,
+      54.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -3.0,
+      -3.0,
+      0.0
+     ],
+     [
+      3.0,
+      3.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 1900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SwabJars",
+  "kind": "static_mesh",
+  "title": "Jars with swabs",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SwabJars/SwabJars.glb",
+    "sha256": "402e49d706e70c6a3cf693151fa90a7861e6d087cf965c32e59c0085219635de",
+    "bytes": 92980
+   },
+   {
+    "path": "Interior/SwabJars/SwabJars_color.jpg",
+    "sha256": "d087f2aa2127f64482556940069e80447281114ef9e7d1809e6635cb0dd52162",
+    "bytes": 10402
+   },
+   {
+    "path": "Interior/SwabJars/SwabJars_orm.jpg",
+    "sha256": "af4bfb0e0d3e055e569d4d40b29760cac67a593af9167a39381e19c433253877",
+    "bytes": 4428
+   },
+   {
+    "path": "Interior/SwabJars/SwabJars_normal.jpg",
+    "sha256": "e25f2f4c449b39342ee60f5f504db6883e6b8cb19b951b6ff9135b1b67b008dc",
+    "bytes": 28909
+   }
+  ],
+  "main": "Interior/SwabJars/SwabJars.glb",
+  "materials": {
+   "SwabJars": {
+    "color": "Interior/SwabJars/SwabJars_color.jpg",
+    "orm": "Interior/SwabJars/SwabJars_orm.jpg",
+    "normal": "Interior/SwabJars/SwabJars_normal.jpg",
+    "tinted": true
+   },
+   "Glass": {
+    "tint": [
+     0.55,
+     0.62,
+     0.62
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 1956,
+  "box_cm": [
+   [
+    -17.2,
+    -5.2,
+    0.0
+   ],
+   [
+    17.2,
+    5.2,
+    16.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TableChild",
+  "kind": "static_mesh",
+  "title": "Table for children",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TableChild/TableChild.glb",
+    "sha256": "8c834d361c877182e8048074a915343022fef82751e87eca10c6c6362aeaafec",
+    "bytes": 23848
+   },
+   {
+    "path": "Interior/TableChild/TableChild_color.jpg",
+    "sha256": "16bc030e1645762f67bf0670acdc2fa11086697d193dee4386aa2db74a883a28",
+    "bytes": 20714
+   },
+   {
+    "path": "Interior/TableChild/TableChild_orm.jpg",
+    "sha256": "eb7b7ebea9d61e52de813af8f0605a9a697ca5c6ce4ccc5fc641c281a6fc368b",
+    "bytes": 12570
+   },
+   {
+    "path": "Interior/TableChild/TableChild_normal.jpg",
+    "sha256": "2dad5fcaa63b1ea295afdfc0c9e09951ec740d978f26dc2606ff9867cd9f83f8",
+    "bytes": 18781
+   }
+  ],
+  "main": "Interior/TableChild/TableChild.glb",
+  "materials": {
+   "TableChild": {
+    "color": "Interior/TableChild/TableChild_color.jpg",
+    "orm": "Interior/TableChild/TableChild_orm.jpg",
+    "normal": "Interior/TableChild/TableChild_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 676,
+  "box_cm": [
+   [
+    -32.6,
+    -32.6,
+    -0.2
+   ],
+   [
+    32.6,
+    32.6,
+    47.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -31.0,
+      -31.0,
+      44.0
+     ],
+     [
+      31.0,
+      31.0,
+      47.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -3.0,
+      -3.0,
+      0.0
+     ],
+     [
+      3.0,
+      3.0,
+      44.0
+     ]
+    ]
+   ],
+   "sight": 2200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrayInstruments",
+  "kind": "static_mesh",
+  "title": "Tray with instruments",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TrayInstruments/TrayInstruments.glb",
+    "sha256": "ff4f03131434030016e87c43ca6d2127aa798554a7a5c275644a8c01dc2bfc02",
+    "bytes": 59320
+   },
+   {
+    "path": "Interior/TrayInstruments/TrayInstruments_color.jpg",
+    "sha256": "39dff49a5aa7f78f653aba234c4b1509054407ec92082318d14ac6b47c796452",
+    "bytes": 36256
+   },
+   {
+    "path": "Interior/TrayInstruments/TrayInstruments_orm.jpg",
+    "sha256": "dcb63ec188398a84b68e9f8f983dc7f6ec96c1c15cf5efd064e2a88a8f87aa33",
+    "bytes": 18868
+   },
+   {
+    "path": "Interior/TrayInstruments/TrayInstruments_normal.jpg",
+    "sha256": "04277fac78e906b351c6306d62a34650af3bda058d5bddae4c00b64b7f8f5089",
+    "bytes": 41568
+   }
+  ],
+  "main": "Interior/TrayInstruments/TrayInstruments.glb",
+  "materials": {
+   "TrayInstruments": {
+    "color": "Interior/TrayInstruments/TrayInstruments_color.jpg",
+    "orm": "Interior/TrayInstruments/TrayInstruments_orm.jpg",
+    "normal": "Interior/TrayInstruments/TrayInstruments_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1488,
+  "box_cm": [
+   [
+    -16.6,
+    -10.9,
+    0.0
+   ],
+   [
+    16.6,
+    10.9,
+    2.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TrolleyDrawers",
+  "kind": "static_mesh",
+  "title": "Trolley with drawers",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TrolleyDrawers/TrolleyDrawers.glb",
+    "sha256": "2096a27415aefcd6f60b3d54bd5a5abc317f02981be80c78b6316a99f0a85df7",
+    "bytes": 118484
+   },
+   {
+    "path": "Interior/TrolleyDrawers/TrolleyDrawers_color.jpg",
+    "sha256": "db682eb8dcda206f507d895133d90c51fa6c5dda15ab678709453b77e7269798",
+    "bytes": 95598
+   },
+   {
+    "path": "Interior/TrolleyDrawers/TrolleyDrawers_orm.jpg",
+    "sha256": "96cbcfc65bc70b672ef675bfdc11803ac987ffbb2d0f9ff1a1c5613a8f048070",
+    "bytes": 65873
+   },
+   {
+    "path": "Interior/TrolleyDrawers/TrolleyDrawers_normal.jpg",
+    "sha256": "8a857036ad8141415ce223fe4becdb1e3316ff21e0b1b10e38542ae67b1ff3b1",
+    "bytes": 68670
+   }
+  ],
+  "main": "Interior/TrolleyDrawers/TrolleyDrawers.glb",
+  "materials": {
+   "TrolleyDrawers": {
+    "color": "Interior/TrolleyDrawers/TrolleyDrawers_color.jpg",
+    "orm": "Interior/TrolleyDrawers/TrolleyDrawers_orm.jpg",
+    "normal": "Interior/TrolleyDrawers/TrolleyDrawers_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3032,
+  "box_cm": [
+   [
+    -30.0,
+    -22.0,
+    0.1
+   ],
+   [
+    38.1,
+    27.9,
+    107.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      -22.0,
+      8.0
+     ],
+     [
+      30.0,
+      24.0,
+      90.0
+     ]
+    ]
+   ],
+   "sight": 3700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/XrayBoxOn",
+  "kind": "static_mesh",
+  "title": "Light box with radiographs",
+  "author": "Mikael Häggström, M.D., Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/clinic_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Normal posteroanterior (PA) chest radiograph (X-ray)",
+    "author": "Mikael Häggström, M.D.",
+    "licence": "CC0-1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+    "taken_from": "upload.wikimedia.org"
+   },
+   {
+    "title": "X-ray of a normal knee by anteroposterior projection",
+    "author": "Mikael Häggström, M.D.",
+    "licence": "CC0-1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg",
+    "taken_from": "upload.wikimedia.org"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/XrayBoxOn/XrayBoxOn.glb",
+    "sha256": "bd6835d5b4503643ca3d6bec8edc4cbaa1c4a27c6362398e9444a41b3fb004a8",
+    "bytes": 22164
+   },
+   {
+    "path": "Interior/XrayBoxOn/XrayBoxOn_color.jpg",
+    "sha256": "9530d16e8507bca5f978fad471133fc7da0f8d31dcdb5fd25f24a5fb12315eea",
+    "bytes": 18921
+   },
+   {
+    "path": "Interior/XrayBoxOn/XrayBoxOn_orm.jpg",
+    "sha256": "b49e3cc6f6d0a494ea37b4d72c73a98b7f553e71797029344fdfa2c2b78dab96",
+    "bytes": 12626
+   },
+   {
+    "path": "Interior/XrayBoxOn/XrayBoxOn_normal.jpg",
+    "sha256": "53cf08389b315e1c7ac1713d9295158e32ee4213724cbe2009dfac2c7386fd9c",
+    "bytes": 16345
+   },
+   {
+    "path": "Interior/XrayBoxOn/Glow_emissive.jpg",
+    "sha256": "d64502337d99bd216205553b38bfb0e7701c38cb9ae1e738d717b5ecefe61d3f",
+    "bytes": 58264
+   }
+  ],
+  "main": "Interior/XrayBoxOn/XrayBoxOn.glb",
+  "materials": {
+   "XrayBoxOn": {
+    "color": "Interior/XrayBoxOn/XrayBoxOn_color.jpg",
+    "orm": "Interior/XrayBoxOn/XrayBoxOn_orm.jpg",
+    "normal": "Interior/XrayBoxOn/XrayBoxOn_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     2.6,
+     2.75,
+     2.9
+    ],
+    "emissive": "Interior/XrayBoxOn/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 526,
+  "box_cm": [
+   [
+    -44.0,
+    0.0,
+    -112.0
+   ],
+   [
+    44.0,
+    10.8,
+    26.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4800,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     34,
+     0
+    ],
+    "share": 0.45,
+    "reach": 470,
+    "color": [
+     0.74,
+     0.87,
+     1.0
+    ]
+   }
+  }
+ }
+]

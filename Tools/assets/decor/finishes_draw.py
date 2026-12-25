@@ -1123,22 +1123,25 @@ def taped_boards(s, wide=125.0, high=250.0, card="#c9c4b7", filler="#e9e7e1", ri
     # How thickly the filler lies, at most 1: a broad band over each joint, drawn along it with a wide blade, and a dab on each screw.
     away = numpy.minimum(numpy.abs(p.u + wide / 2), numpy.abs(p.u - wide / 2))
     seam = ramp(away + 0.75 * s.waves(70, 14, 2.0, (6, 1)) + 0.16 * s.waves(6, 0.7, 1.0, (1, 5)), 11.2, 8.6)
-    dabs = numpy.zeros_like(s.x)
+    # No two screws sit alike: one a little off the line, one deep under its filler, the next rubbed down to the card. Some lie under a smear.
+    dabs, shown = numpy.zeros_like(s.x), numpy.zeros_like(s.x)
     step = 25.0
     row = numpy.floor(s.y / step)
-    for line, at in enumerate((-wide / 2 + 1.4, -wide / 6, wide / 6, wide / 2 - 1.4)):
-        if line in (0, 3):
-            continue  # under the band
-        lucky = s.random.uniform(-1, 1, (3, round(s.cm / step), round(s.cm / wide)))
+    for at in (-wide / 6, wide / 6):  # those at the edges are under the bands
+        lucky = s.random.uniform(-1, 1, (6, round(s.cm / step), round(s.cm / wide)))
         r, c = row.astype(int) % lucky.shape[1], (p.number % lucky.shape[2]).astype(int)
-        u, v = p.u - at - 0.9 * lucky[0, r, c], s.y - (row + 0.5) * step - 2.2 * lucky[1, r, c]
-        turn = 0.5 * lucky[2, r, c]
+        one = lambda n: lucky[n, r, c]
+        u, v = p.u - at - 1.5 * one(0), s.y - (row + 0.5) * step - 5.5 * one(1)
+        turn = 0.9 * one(2)
         across, along = u * numpy.cos(turn) - v * numpy.sin(turn), v * numpy.cos(turn) + u * numpy.sin(turn)
-        dabs = numpy.maximum(dabs, ramp(numpy.hypot(across / 2.6, along / 4.4) + 0.07 * soft, 1.10, 0.74))
-    laid = numpy.maximum(seam, dabs)
+        size = 1.0 + 0.38 * one(3)
+        dab = ramp(numpy.hypot(across / (1.55 * size), along / (2.5 * size * (1.0 + 0.3 * one(5)))) + 0.16 * soft, 1.15, 0.55)
+        dabs = numpy.maximum(dabs, dab)
+        shown = numpy.maximum(shown, dab * numpy.clip(0.44 + 0.42 * one(4), 0.08, 0.86))
+    laid = numpy.maximum(seam, dabs * 0.6)
     strokes = s.waves(16, 0.35, 0.5, (1, 14)) * seam + s.waves(9, 0.35, 0.5, (1, 6)) * dabs * (1 - seam)
     thin = ramp(strokes + 0.8 * soft, 0.9, 2.4)  # rubbed through to the card here and there
-    cover = laid * (1 - 0.45 * thin)
+    cover = numpy.maximum(seam, shown) * (1 - 0.45 * thin)
     s.colour = mix(s.colour, rgb(filler) * (1 + 0.012 * strokes + 0.018 * cloud)[..., None], cover)
     s.height += rise * laid * (1 + 0.05 * strokes)
     s.rough = mix(s.rough, 0.80 + 0.02 * strokes, cover)
