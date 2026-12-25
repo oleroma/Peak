@@ -86,28 +86,15 @@ public:
 	int Person(const char* name)
 	{
 		auto model = std::make_unique<Model>(LoadModel(std::string("People/") + name));
-		// Bones that the mesh has and Core does not know yet go along with their neighbour.
-		static const std::pair<const char*, const char*> Neighbours[] = {{"Belly", "Torso"}, {"LeftClavicle", "Torso"}, {"RightClavicle", "Torso"}, {"LeftToe", "LeftFoot"}, {"RightToe", "RightFoot"}};
-		const auto known = [](const std::string& bone)
-		{
-			for (int index = 0; index < PersonBones::Count; ++index)
-			{
-				if (bone == PersonBones::Name(index))
-				{
-					return index;
-				}
-			}
-			return -1;
-		};
 		std::vector<int> bones;
 		for (const std::string& bone : model->Bones)
 		{
-			int index = known(bone);
-			for (const auto& pair : Neighbours)
+			int index = 0;
+			while (index < PersonBones::Count && bone != PersonBones::Name(index))
 			{
-				index = index < 0 && bone == pair.first ? known(pair.second) : index;
+				++index;
 			}
-			bones.push_back(index < 0 ? static_cast<int>(PersonBones::Torso) : index);
+			bones.push_back(index < PersonBones::Count ? index : static_cast<int>(PersonBones::Torso));
 		}
 		Models.push_back(std::move(model));
 		BoneOf.push_back(bones);

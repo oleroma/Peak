@@ -831,8 +831,8 @@ void DoorwayShowsWhatTheGameMeasures()
 	{
 		for (const auto& [lean, seen] : place.Seen)
 		{
-			// Four points, and one for poses that changed since.
-			EXPECT_NEAR(Doorway(place.Edge, lean, place.Aside, 1).Share(), seen, 0.05);
+			// Four points, and a little for poses that changed since: people bend sideways from the waist now.
+			EXPECT_NEAR(Doorway(place.Edge, lean, place.Aside, 1).Share(), seen, 0.055);
 		}
 	}
 	std::printf("  door, edge 22, 31 degrees: %.0f %% seen from straight ahead, %.0f %% from 60 cm aside\n", 100.0 * Doorway(22, 31, 0, -1).Share(), 100.0 * Doorway(22, 31, 60, -1).Share());

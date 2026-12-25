@@ -791,7 +791,7 @@ struct HandTurn
 inline HandTurn TurnTowardsArm(WeaponId id, bool left)
 {
 	const bool pistol = id == WeaponId::Glock17;
-	return left ? (pistol ? HandTurn{12, 12} : HandTurn{0, 0}) : pistol ? HandTurn{8, -8} : HandTurn{id == WeaponId::M870 ? 23.0 : 18.0, -15};
+	return left ? (pistol ? HandTurn{12, 12} : HandTurn{0, 0}) : pistol ? HandTurn{8, -8} : HandTurn{id == WeaponId::M870 ? 31.0 : 18.0, -15};
 }
 
 struct BodyPlacements

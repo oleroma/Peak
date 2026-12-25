@@ -157,10 +157,10 @@ inline Vec3 ShoulderedHold(WeaponId id, double aimed)
 	switch (id)
 	{
 	case WeaponId::Glock17: return between({5, -7, 0}, {8, 0, 0}); // arms nearly straight
-	case WeaponId::AKM: return between({0, 0, 0}, {-4, 0, -4});
-	case WeaponId::M870: return between({5, 0, 0}, {-6, 0, -4}); // its pump is far away for the other hand
-	case WeaponId::MP5A3: return between({4, 0, 0}, {6, 0, -4}); // its stock is longer
-	default: return between({0, 0, 0}, {2, 0, -4});
+	case WeaponId::AKM: return between({0, -6, 0}, {-4, 0, -4});
+	case WeaponId::M870: return between({5, -6, 0}, {-6, 0, -4}); // its pump is far away for the other hand
+	case WeaponId::MP5A3: return between({4, -6, 0}, {6, 0, -4}); // its stock is longer
+	default: return between({0, -6, 0}, {2, 0, -4});
 	}
 }
 

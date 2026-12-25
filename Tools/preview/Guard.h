@@ -36,6 +36,7 @@ public:
 		double LookYawDeg = 0.0, LookPitchDeg = 0.0; // the body turns with the look
 		double TurnSpeed = 90.0, TurnPush = 260.0; // of a calm man. Alert 140 and 500, following an enemy 240 and 1500
 		double Ease = 3.5;                         // how fast the wish to move grows, per second. 9 in a hurry and in a fight
+		double LeanDeg = 0.0;                      // out of cover, positive to the right
 		bool Aim = false, GunUp = false, Crouch = false, Sprint = false, Trigger = false;
 	};
 
@@ -97,6 +98,8 @@ public:
 			condition.Handling *= 0.4;
 			Wish.Aim = false;
 		}
+		Leaning.Update(condition.Conscious ? Wish.LeanDeg : 0.0, -LeanPose::FullLeanDeg, LeanPose::FullLeanDeg, 260.0, dt);
+		Pose.Lean.AngleDeg = Leaning.AngleDeg;
 		UpdateMovement(condition, dt);
 		UpdateMotion(condition, dt);
 		UpdateGait(condition, dt);
@@ -227,6 +230,7 @@ private:
 		in.Velocity = Moving;
 		in.YawDeg = LookYaw;
 		in.PitchDeg = LookPitch;
+		in.LeanDeg = Leaning.AngleDeg;
 		in.Crouched = Low;
 		in.Sprinting = Sprinting && Speed() > Pace::Jog;
 		in.Ready = Wish.Trigger || Wish.Aim;
@@ -314,7 +318,7 @@ private:
 
 		const ShapeFrame body = Frame();
 		const Vec3 eye = body.Point(Pose.EyePoint() + Motion.HeadShift);
-		const Vec3 look{Clamp(LookPitch + Recoil.PitchDeg(), -89.0, 89.0), LookYaw + Recoil.YawDeg(), Motion.ViewRollDeg};
+		const Vec3 look{Clamp(LookPitch + Recoil.PitchDeg(), -89.0, 89.0), LookYaw + Recoil.YawDeg(), Leaning.AngleDeg + Motion.ViewRollDeg};
 		const ShapeFrame view = TurnedFrame({}, look);
 		const ShapeFrame seen = Pose.Bones.Limp > 0.0 ? Turning(view, OnlyTurn(body.Inside({{}, Pose.Bones.Head.X, Pose.Bones.Head.Y, Pose.Bones.Head.Z})), Pose.Bones.Limp) : view;
 		const ShapeFrame aim = seen.Inside(TurnedFrame({}, {SwayPitch + Reaction.PitchDeg(), SwayYaw + Reaction.YawDeg(), 0}));
@@ -437,6 +441,7 @@ private:
 	SprintBreath Breath;
 	Sinking Seat;
 	BodyMotion Motion;
+	LeanMotion Leaning;
 	Gait Stride;
 	RunCarry Across;
 	ShotKick Recoil;
