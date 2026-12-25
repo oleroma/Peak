@@ -109,6 +109,15 @@
   "SpillFood": {"title": "Spilt pasta", "make": "spill_food", "size_cm": [50, 50], "pixels": [512, 512], "how": "cover", "roughness": 0.35, "seed": 5},
   "WearPath": {"title": "Worn path along a corridor", "make": "wear_path", "size_cm": [200, 90], "pixels": [1024, 512], "how": "stain", "roughness": 0.9, "repeat": "x", "seed": 6},
   "DirtFloor": {"title": "Grey dirt on a floor", "make": "dirt_floor", "size_cm": [200, 200], "pixels": [1024, 1024], "how": "stain", "roughness": 0.95, "seed": 7},
-  "DragMarks": {"title": "Tracks of something dragged", "make": "drag_marks", "size_cm": [80, 250], "pixels": [512, 1024], "how": "stain", "roughness": 0.8, "seed": 8}
+  "DragMarks": {"title": "Tracks of something dragged", "make": "drag_marks", "size_cm": [80, 250], "pixels": [512, 1024], "how": "stain", "roughness": 0.8, "seed": 8},
+  "DustSpread": {"title": "Plaster dust on a floor", "make": "dust_spread", "size_cm": [250, 250], "pixels": [1024, 1024], "how": "cover", "roughness": 0.95, "seed": 3},
+  "DustStrip": {"title": "Plaster dust along a wall", "make": "dust_strip", "size_cm": [200, 60], "pixels": [1024, 256], "how": "cover", "roughness": 0.95, "repeat": "x", "seed": 4},
+  "DustFootprints": {"title": "Footprints in plaster dust", "make": "dust_footprints", "size_cm": [100, 250], "pixels": [512, 1024], "how": "cover", "roughness": 0.95, "seed": 5},
+  "PrintsDust": {"title": "Dusty boot prints", "make": "prints_dust", "size_cm": [60, 300], "pixels": [512, 2048], "how": "cover", "roughness": 0.95, "seed": 6},
+  "CrumbsScatter": {"title": "Broken plaster on a floor", "make": "crumbs_scatter", "size_cm": [150, 150], "pixels": [1024, 1024], "how": "cover", "roughness": 0.95, "seed": 7},
+  "GlassScatter": {"title": "Splinters of glass", "make": "glass_scatter", "size_cm": [150, 150], "pixels": [1024, 1024], "how": "cover", "roughness": 0.15, "seed": 8},
+  "AshScatter": {"title": "Flakes of ash", "make": "ash_scatter", "size_cm": [150, 150], "pixels": [1024, 1024], "how": "cover", "roughness": 0.9, "seed": 9},
+  "PaperScraps": {"title": "Torn paper", "make": "paper_scraps", "size_cm": [120, 120], "pixels": [1024, 1024], "how": "cover", "roughness": 0.8, "crisp": true, "seed": 10},
+  "Confetti": {"title": "Confetti and streamers", "make": "confetti", "size_cm": [180, 180], "pixels": [1024, 1024], "how": "cover", "roughness": 0.6, "crisp": true, "seed": 11}
  }
 }

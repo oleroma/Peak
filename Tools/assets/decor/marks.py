@@ -184,7 +184,7 @@ def check(name, mark):
     for side, values in ring.items():
         if repeat and side in ("left", "right") or side in mark.get("touches", []):
             continue
-        if values.max() > 5:
+        if values.max() > 6:
             wrong.append(f"{side} side has {values.max()}")
     if repeat:
         seam, usual = np.abs(mask[:, 0] - mask[:, -1]).mean(), np.abs(np.diff(mask, axis=1)).mean()

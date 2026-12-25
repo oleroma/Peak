@@ -1,9 +1,10 @@
 """What fire, water, breaking, dirt and dust leave on walls and floors. Each function gets a canvas and the pictures of the sources and
 returns `color` (linear light), `mask` and, where it is needed, `normal`. marks.json calls them by name with its numbers."""
+import functools
 import math
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from marks_lib import DARKEST, Canvas, curve, fractal_line, let_through, over, rgb, sample, smooth, stain, to_linear, to_srgb
 
@@ -913,3 +914,446 @@ def drag_marks(c, p, dark=1.35, tracks=((0.34, 8.0), (0.66, 7.0))):
         out = np.maximum(out, smooth(1.05, 0.70, np.abs(t)) * np.clip(streak * 1.55 - 0.42 + 0.35 * press, 0, 1) * length * press)
     haze = c.blur(out, 3) * 0.3
     return layers((dark * out * c.edges(4, 4, 3, 3), RUBBER), (0.4 * haze * c.edges(4, 4, 3, 3), DIRT))
+
+
+# ---------------------------------------------------------------- dust and crumbs
+
+
+PLASTER = (0.66, 0.635, 0.59)  # its dust, linear
+
+
+class Pile:
+    """Small things thrown on each other: each `put` covers what lies there already, `shade` darkens round about."""
+
+    def __init__(self, c):
+        self.c, self.color, self.mask, self.height = c, np.zeros((c.ph, c.pw, 3), np.float32), c.zeros(), c.zeros()
+
+    def around(self, x, y, reach):
+        """The part of the picture near a place, and the way of its pixels from there in centimetres; nothing if it leaves the picture."""
+        c = self.c
+        gap = 9 / min(c.sx, c.sy)  # JPEG spreads an edge over its square of 8 pixels
+        if x - reach < (0 if c.repeat else gap) or y - reach < gap * 0.4 or x + reach > c.w - (0 if c.repeat else gap) or y + reach > c.h - gap * 0.4:
+            return None
+        part = np.s_[int((y - reach) * c.sy):int((y + reach) * c.sy) + 2, int((x - reach) * c.sx):int((x + reach) * c.sx) + 2]
+        return part, c.X[part] - x, c.Y[part] - y
+
+    def put(self, part, alpha, color, height=None):
+        a = np.clip(alpha, 0, 1)[..., None]
+        self.color[part] = self.color[part] * (1 - a) + np.asarray(color, np.float32) * a
+        self.mask[part] = self.mask[part] * (1 - a[..., 0]) + a[..., 0]
+        if height is not None:
+            self.height[part] = self.height[part] * (1 - a[..., 0]) + (self.height[part] * 0.4 + height) * a[..., 0]
+
+    def shade(self, part, amount):
+        self.put(part, amount, (0.03, 0.03, 0.032))
+
+    def done(self, strength=0.8, soft=0.0):
+        """Colour and mask apart again. Where nothing lies the colour is that of the nearest things, so that no rim shows."""
+        c = self.c
+        thin = self.mask[..., None]
+        near = c.blur(self.mask, 0.02 * min(c.w, c.h)) + 1e-3
+        fill = np.stack([(c.blur(self.color[..., k], 0.02 * min(c.w, c.h)) + 1e-3 * self.color[..., k].sum() / max(self.mask.sum(), 1)) / near for k in range(3)], -1)
+        color = np.where(thin > 0.02, self.color / np.maximum(thin, 0.02), fill)
+        return {"color": np.clip(color, 0.028, 0.8), "mask": self.mask, "normal": c.normal(c.blur(self.height, soft) if soft else self.height, strength)}
+
+
+def convex(rng, r, sides, slim=1.0):
+    """The straight sides of a broken piece about r in size: each (direction x, y, distance from the middle)."""
+    turns = np.sort((np.arange(sides) + rng.uniform(-0.38, 0.38, sides)) / sides * 2 * math.pi)
+    far = r * rng.uniform(0.62, 1.05, sides) * np.hypot(np.cos(turns) * 1.0, np.sin(turns) * slim)
+    turn = rng.uniform(0, 2 * math.pi)
+    return [(math.cos(t + turn), math.sin(t + turn), d) for t, d in zip(turns, far)]
+
+
+def inside(planes, X, Y):
+    """How far inside the piece a place lies, in centimetres (negative outside)."""
+    return np.min([d - X * nx - Y * ny for nx, ny, d in planes], 0)
+
+
+LIGHT = np.array([-0.42, 0.55, 0.72], np.float32)  # from the upper left; only for the faint shading that is painted in
+
+
+def crumb(pile, rng, x, y, r, colors=(PLASTER,), painted=0.0):
+    """A broken piece of plaster: straight breaks, a flat face that may still carry the paint, a small shadow under it."""
+    got = pile.around(x, y, r * 2.0)
+    if got is None:
+        return
+    part, X, Y = got
+    c = pile.c
+    planes = convex(rng, r, rng.integers(5, 9), rng.uniform(0.6, 1.0))
+    wobble = 0.05 * r * np.sin(X * 5 / r + rng.uniform(0, 6)) * np.sin(Y * 4.3 / r + rng.uniform(0, 6))
+    d = inside(planes, X, Y) + wobble
+    flat = np.clip(d * c.sx + 0.5, 0, 1)
+    slopes = [rng.uniform(0.5, 1.6) for _ in planes]
+    top = r * rng.uniform(0.28, 0.6)
+    tilt = rng.normal(0, 0.18, 2)
+    faces = np.stack([(e - X * nx - Y * ny) * s for (nx, ny, e), s in zip(planes, slopes)] + [top + X * tilt[0] + Y * tilt[1]])
+    height = np.clip(faces.min(0), 0, None)
+    which = faces.argmin(0)
+    gy, gx = np.gradient(height)
+    gx, gy = gx * c.sx, gy * c.sy
+    n = np.stack([-gx, gy, np.ones_like(gx)], -1)
+    light = np.clip((n / np.linalg.norm(n, axis=-1, keepdims=True)) @ LIGHT, 0, 1) / LIGHT[2]
+    tone = np.asarray(colors[rng.integers(len(colors))], np.float32) * rng.uniform(0.80, 1.08)
+    top_face = np.asarray((0.74, 0.725, 0.68), np.float32) if rng.random() < painted else tone * 1.05
+    rough = 1 + 0.07 * rng.standard_normal(X.shape).astype(np.float32)
+    face = np.where((which == len(planes))[..., None], top_face, (tone * 0.90) * rough[..., None])
+    dark = np.clip(1.15 + inside(planes, X - 0.16 * r - 0.05, Y - 0.20 * r - 0.06) / (0.26 * r + 0.10), 0, 1) ** 1.5
+    pile.shade(part, 0.52 * dark * (1 - flat))
+    pile.put(part, flat, face * np.clip(0.56 + 0.46 * light, 0.2, 1.10)[..., None], height)
+
+
+def thrown(c, rng, middle=(0.5, 0.5), wide=0.15):
+    """A place, more often near the middle."""
+    dx, dy = rng.normal(0, wide, 2)
+    if rng.random() < 0.12:
+        dx, dy = dx * 1.7, dy * 1.7
+    return c.w * (middle[0] + dx), c.h * (middle[1] + dy)
+
+
+def dusty(c, p, amount, grain=1.0):
+    """Fine pale dust that lies `amount` thick (1 hides the floor nearly): colour, how much it hides, and its height. Where it is thin one
+    sees grains, not a veil."""
+    speck = c.noise(5 / c.sx, 2 / c.sx, 0.1)
+    cloud = photo(c, p, "ambientcg/SurfaceImperfections015", 130, spread=0.34)
+    lying = np.clip(amount, 0, None) * cloud
+    loose = grain * (0.22 + 0.75 / (1 + 4 * lying))
+    mask = 1 - np.exp(-1.7 * lying * np.exp(loose * speck - loose ** 2 / 2))
+    tone = 1 + 0.05 * c.noise(26, 3, 1.4) + 0.035 * speck
+    return np.asarray(PLASTER, np.float32) * np.clip(tone, 0.6, 1.2)[..., None], mask, lying + 0.05 * speck * mask
+
+
+@mark
+def dust_spread(c, p, amount=1.6, bits=460):
+    """Plaster dust that came down: thick in the middle, thinner outwards, with the crumbs that fell with it."""
+    r = np.hypot(c.X / c.w - 0.5, c.Y / c.h - 0.5) * 2
+    shape = np.exp(-(np.clip(r + 0.15 * c.noise(130, 26, 2.0), 0, None) / 0.45) ** 1.9) + 0.13 * smooth(0.95, 0.2, r + 0.1 * c.noise(90, 20, 2.0))
+    lying = amount * shape * np.clip(1 + 0.26 * c.noise(46, 5, 1.3) + 0.10 * c.noise(7, 1.2, 0.9), 0.05, 2.4)
+    color, mask, height = dusty(c, p, lying * c.edges(14, 14, 14, 14))
+    pile = Pile(c)
+    pile.color, pile.mask, pile.height = color * mask[..., None], mask, height * 0.25
+    for r_ in np.sort(np.clip(c.rng.lognormal(-1.35, 0.75, bits), 0.10, 3.4)):
+        crumb(pile, c.rng, *thrown(c, c.rng, wide=0.16), r_, painted=0.3)
+    return pile.done(0.7)
+
+
+@mark
+def dust_strip(c, p, amount=1.9, bits=330):
+    """Dust and crumbs along the foot of a wall. The wall is at the upper side of the picture, its foot 2.3 cm inside."""
+    wall = 2.2
+    away = np.clip(c.Y - wall, 0, None)
+    reach = c.h * 0.27 * np.clip(1 + 0.42 * c.noise(75, 9, 1.7), 0.25, 2.2)
+    lying = amount * (0.75 * np.exp(-(away / reach) ** 1.5) + 0.35 * np.exp(-away / 4)) * np.clip(1 + 0.30 * c.noise(24, 3, 1.3), 0.1, 2) + 0.12 * smooth(c.h * 0.85, c.h * 0.2, c.Y)
+    color, mask, height = dusty(c, p, lying * c.edges(top=3.2, bottom=12, clear=0.62))
+    pile = Pile(c)
+    pile.color, pile.mask, pile.height = color * mask[..., None], mask, height * 0.25
+    for r_ in np.sort(np.clip(c.rng.lognormal(-1.35, 0.72, bits), 0.12, 2.8)):
+        x, y = c.rng.uniform(0, c.w), wall + r_ + abs(c.rng.normal(0, 0.18)) ** 1.2 * c.h
+        crumb(pile, c.rng, x, y, r_, painted=0.3)
+    return pile.done(0.7)
+
+
+# ------------------------------------------------ boots
+
+
+SOLE_CM = (13.0, 32.0)
+
+
+@functools.lru_cache(None)
+def sole(kind="boot"):
+    """A right sole of our own, as it prints: where it is (outline) and where it touches (tread), 20 pixels per centimetre, toes up."""
+    c = Canvas(SOLE_CM, (260, 640), 1)
+    outline = {"boot": [(0, 0), (2.4, 0.7), (3.6, 3.0), (3.7, 6.5), (3.6, 10), (4.1, 14), (5.0, 18), (5.3, 21.5), (4.6, 25.3), (2.9, 28.2), (0.4, 29.6), (-1.9, 29.0), (-3.8, 26.6), (-4.7, 23), (-4.6, 19.5), (-3.7, 15.5), (-2.9, 11.5), (-3.2, 7), (-3.6, 3.4), (-2.5, 0.8)],
+               "shoe": [(0, 0), (2.0, 0.6), (2.9, 2.6), (3.0, 6), (2.7, 9.5), (3.1, 13), (4.1, 17), (4.5, 20.5), (3.8, 24), (2.1, 26.6), (0.2, 27.4), (-1.8, 26.6), (-3.5, 24), (-4.2, 20.6), (-3.8, 17), (-2.7, 13), (-2.0, 9.5), (-2.5, 6), (-2.8, 2.8), (-1.9, 0.6)]}[kind]
+    line = curve([(x + 6.5, 30.8 - y) for x, y in outline], 14, True)
+    pen = c.pen(3)
+    pen.polygon(line)
+    body = pen.done()
+    d = c.distance(body < 0.5)
+    ring = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+    nearest = np.zeros((c.ph, c.pw), np.float32)
+    for row in range(c.ph):
+        far = (c.X[row][:, None] - line[None, :, 0]) ** 2 + (c.Y[row][:, None] - line[None, :, 1]) ** 2
+        nearest[row] = ring[far.argmin(1)]
+    x, y = c.X - 6.5, 30.8 - c.Y
+    if kind == "boot":
+        border = smooth(0.10, 0.18, d) * smooth(1.55, 1.45, d) * smooth(0.0, 0.09, nearest % 2.05) * smooth(1.62, 1.50, nearest % 2.05)
+        bars = smooth(1.95, 2.05, d) * smooth(0, 0.09, (y + 0.55 * np.abs(x)) % 1.95) * smooth(1.25, 1.14, (y + 0.55 * np.abs(x)) % 1.95) * smooth(0.13, 0.22, np.abs(x))
+        shank = smooth(8.9, 8.7, y) + smooth(11.9, 12.1, y)
+    else:
+        border = smooth(0.08, 0.14, d) * smooth(0.55, 0.48, d)
+        wave = (y + 0.42 * np.abs((x * 1.25) % 2 - 1)) % 1.0
+        bars = smooth(0.80, 0.88, d) * smooth(0, 0.07, wave) * smooth(0.60, 0.52, wave)
+        shank = np.clip(smooth(9.3, 9.1, y) + smooth(12.4, 12.6, y), 0, 1)
+    tread = np.clip(border + bars, 0, 1) * shank
+    return body, tread
+
+
+def walk(c, start, steps, stride, side=8.5, turn=0.0, out=7.0, wander=2.0, first=1):
+    """Places of feet going up the picture: x, y, turn, left or right."""
+    cs, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    for k in range(steps):
+        foot = first * (-1) ** k
+        ahead = k * stride + c.rng.normal(0, 1.6)
+        aside = foot * side + c.rng.normal(0, 1.0)
+        yield start[0] + ahead * sn + aside * cs, start[1] - ahead * cs + aside * sn, turn + foot * out + c.rng.normal(0, wander), foot < 0
+
+
+@mark
+def dust_footprints(c, p, amount=1.05):
+    """Dust on a floor, and somebody went through it, up the picture; before that a second person, already half covered."""
+    side = np.abs(c.X / c.w - 0.5 - 0.10 * Canvas((c.h, 1), (c.ph, 2), int(c.rng.integers(1000))).noise(190, 60, 2.2)[0][:, None]) * 2
+    ends = np.abs(c.Y / c.h - 0.5) * 2
+    body = smooth(1.05, 0.10, side + 0.20 * c.noise(110, 16, 1.8)) * smooth(1.02, 0.50, ends + 0.12 * c.noise(110, 16, 1.8))
+    lying = amount * 1.25 * body * np.clip(1 + 0.24 * c.noise(40, 4, 1.4), 0.15, 2)
+    height = c.zeros()
+    for (x, y, turn, left), kind, deep in [(w, "shoe", 0.55) for w in walk(c, (31, 226), 5, 46, 6.0, 4, 6)] + [(w, "boot", 1.0) for w in walk(c, (57, 224), 6, 38, 9.0, -1, 8, first=-1)]:
+        outline, tread = (c.stamp(a, SOLE_CM[0], (x, y), turn, left) for a in sole(kind))
+        press = deep * np.clip(0.88 + 0.22 * c.noise(14, 3, 1.4), 0.3, 1.0)
+        rim = np.clip(c.blur(outline, 0.5) * 2 - outline * 2, 0, 1) * (1 - outline)
+        lying = lying * (1 - press * np.clip(0.40 * outline + 0.56 * tread, 0, 1)) * (1 + 0.35 * press * rim)
+        height = height * (1 - outline * press) - press * (0.10 * outline + 0.16 * tread) + 0.08 * press * rim
+    color, mask, thick = dusty(c, p, lying * c.edges(7, 7, 9, 9))
+    pile = Pile(c)
+    pile.color, pile.mask, pile.height = color * mask[..., None], mask, thick * 0.15 + height * smooth(0, 0.3, mask)
+    for r_ in np.sort(np.clip(c.rng.lognormal(-1.6, 0.55, 170), 0.12, 1.2)):
+        crumb(pile, c.rng, c.w * float(np.clip(c.rng.normal(0.5, 0.17), 0.1, 0.9)), c.rng.uniform(0.08, 0.92) * c.h, r_, painted=0.2)
+    return pile.done(0.8)
+
+
+@mark
+def prints_dust(c, p, steps=6, stride=45.0):
+    """Somebody came out of the dust and went on over a clean floor: each print is a little fainter than the last. They go up the picture."""
+    speck = np.clip(c.spread(p.grey("ambientcg/SurfaceImperfections015"), 40, c.rng.uniform(0, 40, 2), 33), 0, 1)
+    speck = np.clip((speck - speck.mean()) / speck.std() * 0.30 + 0.62, 0, 1)
+    out = c.zeros()
+    for k, (x, y, turn, left) in enumerate(walk(c, (c.w / 2, c.h - 33), steps, stride, 9.0, 0, 8, first=1)):
+        outline, tread = (c.stamp(a, SOLE_CM[0], (x, y), turn, left) for a in sole("boot"))
+        strong = 0.95 * 0.80 ** k
+        press = np.clip(0.72 + 0.42 * c.noise(11, 2.5, 1.5), 0.05, 1.25)
+        fine = c.noise(1.6, 0.35, 0.6)
+        mark_ = np.clip(tread * press * (0.62 + 0.75 * speck + 0.16 * fine), 0, 1) + 0.16 * outline * speck
+        smear = c.blur(tread, 0.25, 1.6) * 0.18 * speck  # the foot slips a little when it leaves
+        out = np.maximum(out, strong * np.clip(mark_ + smear * (1 - tread), 0, 1))
+    color = np.asarray(PLASTER, np.float32) * np.clip(1 + 0.06 * c.noise(9, 1, 1.1), 0.7, 1.2)[..., None]
+    return {"color": color, "mask": np.clip(out, 0, 0.93) * c.edges(4, 4, 6, 6), "normal": None}
+
+
+@mark
+def crumbs_scatter(c, p, bits=780, biggest=4.6):
+    """Broken plaster on the floor: a few pieces as big as a hand, many like gravel, and the dust between them."""
+    r = np.hypot(c.X / c.w - 0.5, c.Y / c.h - 0.5) * 2
+    lying = 0.75 * np.exp(-(np.clip(r + 0.14 * c.noise(60, 9, 1.8), 0, None) / 0.42) ** 2) * np.clip(1 + 0.35 * c.noise(22, 3, 1.3), 0.1, 2)
+    color, mask, height = dusty(c, p, lying * c.edges(12, 12, 12, 12))
+    pile = Pile(c)
+    pile.color, pile.mask, pile.height = color * mask[..., None], mask, height * 0.15
+    for r_ in np.sort(np.clip(c.rng.lognormal(-1.15, 0.80, bits), 0.13, biggest)):
+        crumb(pile, c.rng, *thrown(c, c.rng, wide=0.16 - 0.01 * r_), r_, colors=(PLASTER, PLASTER, (0.60, 0.575, 0.53), (0.42, 0.405, 0.38)), painted=0.45)
+    return pile.done(0.8)
+
+
+@mark
+def glass_scatter(c, p, bits=620):
+    """Splinters of a window: mostly clear, bright and greenish where they are broken, some catch the light."""
+    pile, rng = Pile(c), c.rng
+    for r_ in np.sort(np.clip(rng.lognormal(-0.95, 0.80, bits), 0.14, 6.0)):
+        x, y = thrown(c, rng, wide=0.17)
+        got = pile.around(x, y, r_ * 2.1)
+        if got is None:
+            continue
+        part, X, Y = got
+        planes = convex(rng, r_, rng.integers(3, 6), rng.uniform(0.35, 0.9))
+        d = inside(planes, X, Y)
+        flat = np.clip(d * c.sx + 0.5, 0, 1)
+        tilt = rng.normal(0, 0.16, 2) * min(1.0, 1.4 / r_)
+        glint = float(np.clip(rng.normal(0.12, 0.55) + 0.25 * (r_ < 0.4), 0, 1))  # how much of a lamp or window it mirrors
+        sky = np.clip(0.5 + 0.5 * np.sin((X * tilt[0] + Y * tilt[1]) / 0.16 / r_ * 2.2 + rng.uniform(0, 6)), 0, 1)
+        edge = np.exp(-np.clip(d, 0, None) / max(0.055, 0.8 / c.sx)) * flat
+        lit = np.stack([np.clip(d_ - X * nx - Y * ny, 0, None) for nx, ny, d_ in planes]).argmin(0)
+        bright = np.array([rng.uniform(0.25, 1.0) for _ in planes])[lit]
+        pile.shade(part, 0.34 * np.clip(1.0 + inside(planes, X - 0.10, Y - 0.14) / 0.16, 0, 1) * (1 - flat))
+        pile.put(part, flat * (0.16 + 0.60 * glint * sky), np.array([0.62, 0.70, 0.68]) * (0.50 + 0.70 * glint * sky[..., None]), (X * tilt[0] + Y * tilt[1]) + 0.2)
+        pile.put(part, edge * bright * 0.92, np.array([0.58, 0.77, 0.70]) * (0.40 + 0.75 * bright[..., None]), None)
+    for _ in range(900):  # powder
+        x, y = thrown(c, rng, wide=0.19)
+        got = pile.around(x, y, 0.3)
+        if got is not None:
+            part, X, Y = got
+            pile.put(part, np.clip((rng.uniform(0.05, 0.14) - np.hypot(X, Y)) * c.sx + 0.6, 0, 1) * rng.uniform(0.3, 0.95), (0.70, 0.78, 0.75), None)
+    return pile.done(0.8)
+
+
+@mark
+def ash_scatter(c, p, flakes=520):
+    """Burnt paper and flakes of soot that came down: black, thin, curled, some already grey at the rim."""
+    pile, rng = Pile(c), c.rng
+    r = np.hypot(c.X / c.w - 0.5, c.Y / c.h - 0.5) * 2
+    fine = np.exp(-(np.clip(r + 0.14 * c.noise(60, 9, 1.8), 0, None) / 0.45) ** 2) * photo(c, p, "ambientcg/SurfaceImperfections015", 90, spread=0.5)
+    veil = np.clip(0.30 * fine * np.exp(0.7 * c.noise(5 / c.sx, 2 / c.sx, 0.1) - 0.25), 0, 0.8) * c.edges(12, 12, 12, 12)
+    pile.color, pile.mask = np.asarray((0.05, 0.048, 0.046), np.float32) * veil[..., None], veil
+    grain = [c.noise(2.6, 0.35, 1.5), c.noise(5.0, 0.5, 1.8)]
+    for r_ in np.sort(np.clip(rng.lognormal(-0.95, 0.75, flakes), 0.12, 3.6)):
+        x, y = thrown(c, rng, wide=0.17)
+        got = pile.around(x, y, r_ * 1.9)
+        if got is None:
+            continue
+        part, X, Y = got
+        planes = convex(rng, r_, rng.integers(4, 7), rng.uniform(0.45, 1.0))
+        ragged = grain[rng.integers(2)][part]
+        d = inside(planes, X, Y) + 0.13 * r_ * ragged
+        flat = np.clip(d * c.sx + 0.5, 0, 1)
+        if flat.max() < 0.5:
+            continue
+        burnt = np.exp(-np.clip(d, 0, None) / (0.10 + 0.10 * r_)) * rng.choice([0.0, 0.35, 1.0], p=[0.45, 0.35, 0.2])
+        tone = rng.uniform(0.030, 0.075)
+        turn, bend = rng.uniform(0, 6.3), rng.uniform(0.15, 0.55)
+        along = (X * math.cos(turn) + Y * math.sin(turn)) / r_
+        height = bend * r_ * along ** 2 * 0.6 + 0.04 * ragged
+        light = np.clip(1 - 0.9 * bend * along * (math.cos(turn) * 0.6 + math.sin(turn) * 0.7) * 2 + 0.10 * ragged, 0.45, 2.2)
+        color = (np.array([1.0, 0.97, 0.94]) * tone * light[..., None]) * (1 - burnt[..., None]) + np.array([0.36, 0.35, 0.34]) * burnt[..., None]
+        pile.shade(part, 0.5 * np.clip(1 + inside(planes, X - 0.12 - 0.08 * r_, Y - 0.16 - 0.08 * r_) / (0.16 + 0.12 * r_), 0, 1) * (1 - flat))
+        pile.put(part, flat, color, height)
+    return pile.done(0.7)
+
+
+def sheet_of(rng, wide, high, torn):
+    """A piece of paper `wide` x `high`: four sides, those that are torn stand at a slant."""
+    out = []
+    for k, (nx, ny, d) in enumerate([(1, 0, wide / 2), (-1, 0, wide / 2), (0, 1, high / 2), (0, -1, high / 2)]):
+        lean = rng.normal(0, 0.24) if k in torn else 0
+        out.append((nx * math.cos(lean) - ny * math.sin(lean), nx * math.sin(lean) + ny * math.cos(lean), d))
+    return out
+
+
+@functools.lru_cache(None)
+def printed_page(seed=1):
+    """Lines of print, 20 x 20 cm at 24 pixels per centimetre, too small to be read: 1 where there is ink."""
+    rng = np.random.default_rng(seed)
+    image = Image.new("L", (480, 480), 0)
+    draw = ImageDraw.Draw(image)
+    y = 6
+    while y < 470:
+        if rng.random() < 0.10:
+            y += 11
+            continue
+        x, last = 14, rng.random() < 0.18
+        while x < (rng.integers(120, 380) if last else 452):
+            word = int(rng.integers(6, 34))
+            for k in range(x, min(x + word, 462), 3):
+                tall = rng.choice([0, 0, 0, 2])
+                draw.line([k, y - tall, k, y + 4 + rng.choice([0, 0, 0, 2])], fill=int(rng.integers(120, 230)))
+                draw.line([k, y + rng.integers(0, 5), k + 2, y + rng.integers(0, 5)], fill=int(rng.integers(90, 200)))
+            x += word + 5
+        y += 11
+    return np.asarray(image, np.float32) / 255
+
+
+@mark
+def paper_scraps(c, p, count=64):
+    """Letters, a list, a page of a magazine, torn and thrown about: white fibres along the tears, folds, lines of print on some."""
+    pile, rng = Pile(c), c.rng
+    rough = c.noise(7.0, 0.35, 1.9)
+    fibre = c.noise(0.8, 0.28, 0.4)
+    scene = c.noise(9.0, 0.5, 1.7)
+    for r_ in np.sort(np.clip(rng.lognormal(0.95, 0.62, count), 0.7, 10.0)):
+        x, y = thrown(c, rng, wide=0.17 if r_ < 5 else 0.12)
+        wide, high = r_ * rng.uniform(1.0, 1.7), r_ * rng.uniform(0.8, 1.6)
+        got = pile.around(x, y, math.hypot(wide, high) * 0.62 + 0.8)
+        if got is None:
+            continue
+        part, X0, Y0 = got
+        turn = rng.uniform(0, 6.3)
+        cs, sn = math.cos(turn), math.sin(turn)
+        X, Y = X0 * cs + Y0 * sn, Y0 * cs - X0 * sn
+        torn = set(rng.choice(4, rng.integers(1, 5), replace=False).tolist())
+        planes = sheet_of(rng, wide, high, torn)
+        sides = np.stack([d - X * nx - Y * ny for nx, ny, d in planes])
+        for k in torn:
+            sides[k] = sides[k] + (0.09 + 0.028 * r_) * rough[part]
+        flat = np.clip(sides.min(0) * c.sx + 0.5, 0, 1)
+        core = np.min([sides[k] - (0.14 + 0.10 * rough[part] if k in torn else -1) for k in range(4)], 0)
+        printed = np.clip(core * c.sx + 0.5, 0, 1)  # the printed face ends a little before the tear
+        kind = rng.random()
+        paper = np.array([0.70, 0.69, 0.66]) * rng.uniform(0.86, 1.05)
+        face = np.broadcast_to(paper, X.shape + (3,)).copy()
+        if kind < 0.55:  # a letter, a bill
+            page = printed_page(int(rng.integers(3)))
+            u, v = (X + rng.uniform(4, 16)) * 24, (Y + rng.uniform(3, 17)) * 24
+            ink = sum(sample(page, u + a, v + b, True, True) for a in (-1.2, 1.2) for b in (-1.2, 1.2)) / 4
+            face *= (1 - 0.80 * ink)[..., None]
+        elif kind < 0.74:  # a coloured page
+            a, b = (np.array(v) for v in ([(0.12, 0.17, 0.23), (0.36, 0.19, 0.12), (0.15, 0.20, 0.12), (0.52, 0.47, 0.38), (0.055, 0.06, 0.07), (0.42, 0.50, 0.56)][k] for k in rng.choice(6, 2, replace=False)))
+            blend = smooth(-0.5, 0.5, Y / high + 0.55 * scene[part])[..., None]
+            face = a * blend + b * (1 - blend)
+        color = (np.array([0.74, 0.735, 0.71]) * (0.93 + 0.06 * fibre[part])[..., None]) * (1 - printed[..., None]) + face * printed[..., None]
+        bend, way = rng.uniform(0.03, 0.17), rng.uniform(0, 6.3)
+        along = X * math.cos(way) + Y * math.sin(way)
+        height = bend * along ** 2 / r_ * 0.8
+        for _ in range(rng.integers(0, 4)):  # folds
+            way = rng.uniform(0, 6.3)
+            height = height + rng.uniform(-0.16, 0.16) * np.abs(X * math.cos(way) + Y * math.sin(way) - rng.normal(0, 0.25) * r_)
+        gy, gx = np.gradient(height)
+        light = np.clip(1 + (gx * 0.75 + gy * 0.95) * -c.sx * 0.9, 0.55, 1.12)
+        lift = 0.08 + 0.30 * bend * r_
+        Xs, Ys = (X0 - lift) * cs + (Y0 - lift * 1.3) * sn, (Y0 - lift * 1.3) * cs - (X0 - lift) * sn
+        dark = np.clip(1 + inside(planes, Xs, Ys) / (0.10 + lift), 0, 1)
+        pile.shade(part, 0.42 * dark * (1 - flat))
+        pile.put(part, flat, color * light[..., None], height)
+    return pile.done(0.8)
+
+
+PARTY = ((0.62, 0.40, 0.10), (0.60, 0.10, 0.16), (0.06, 0.30, 0.34), (0.68, 0.66, 0.60), (0.09, 0.12, 0.30), (0.66, 0.30, 0.30), (0.30, 0.46, 0.20))
+
+
+@mark
+def confetti(c, p, count=900, ribbons=7):
+    """The party ten minutes ago: round and long bits of tissue and foil, some trodden flat, and paper streamers."""
+    pile, rng = Pile(c), c.rng
+    for _ in range(ribbons):
+        x, y = thrown(c, rng, wide=0.17)
+        turn, wide, tone = rng.uniform(0, 6.3), rng.uniform(0.5, 0.7), np.array(PARTY[rng.integers(len(PARTY))])
+        curl, side, points = rng.uniform(0.16, 0.30), rng.choice([-1, 1]), [np.array([x, y])]
+        tight = Canvas((400, 1), (400, 2), int(rng.integers(10000))).noise(60, 6, 1.4)[0]
+        for k in range(rng.integers(80, 190)):  # a paper ribbon that was rolled up: it falls in loops of changing size
+            turn += side * float(np.clip(curl * (1 + 0.75 * tight[k]), 0.02, 0.6))
+            points.append(points[-1] + np.array([math.cos(turn), math.sin(turn)]))
+        points = curve(np.array(points) - (np.mean(points, 0) - [x, y]), 3)
+        points = points[(points[:, 0] > 8) & (points[:, 0] < c.w - 8) & (points[:, 1] > 8) & (points[:, 1] < c.h - 8)]
+        for k in range(0, len(points) - 1):
+            a, b = points[k], points[k + 1]
+            size_ = float(np.hypot(*(b - a)))
+            if size_ > 2 or size_ < 1e-3:
+                continue
+            got = pile.around(*((a + b) / 2), wide + 0.5)
+            if got is None:
+                continue
+            part, X, Y = got
+            ax, ay = (b - a) / size_
+            s, t = X * ax + Y * ay, Y * ax - X * ay
+            flat = np.clip((wide / 2 - np.abs(t)) * c.sx + 0.5, 0, 1) * np.clip((size_ / 2 + 0.16 - np.abs(s)) * c.sx + 0.5, 0, 1)
+            dark = np.clip(1.2 - np.hypot(np.maximum(np.abs(Y * ax - X * ay - 0.12) - wide / 2, 0), np.maximum(np.abs(s) - size_ / 2, 0)) / 0.3, 0, 1)
+            pile.shade(part, 0.10 * dark * (1 - flat))
+            pile.put(part, flat, tone * (0.66 + 0.50 * abs(ax * 0.6 - ay * 0.8)) * (1 + 0.5 * t / wide)[..., None], 0.10 + 0.25 * t)
+    for _ in range(count):
+        x, y = thrown(c, rng, wide=0.18)
+        got = pile.around(x, y, 2.3)
+        if got is None:
+            continue
+        part, X, Y = got
+        turn = rng.uniform(0, 6.3)
+        u, v = X * math.cos(turn) + Y * math.sin(turn), Y * math.cos(turn) - X * math.sin(turn)
+        squeeze = rng.uniform(0.55, 1.0)  # lying at a slant or folded
+        if rng.random() < 0.55:
+            r_ = rng.choice([0.55, 0.9, 1.15])
+            d = (1 - np.hypot(u / r_, v / (r_ * squeeze))) * r_ * squeeze
+        else:
+            a, b = rng.choice([(0.35, 1.5), (0.8, 1.3), (0.3, 0.9)])
+            d = np.minimum(a * squeeze - np.abs(u), b - np.abs(v))
+        flat = np.clip(d * c.sx + 0.5, 0, 1)
+        tone = np.array(PARTY[rng.choice(len(PARTY), p=(0.24, 0.14, 0.14, 0.18, 0.10, 0.12, 0.08))])
+        tilt = rng.normal(0, 0.22, 2)
+        light = np.clip(1.0 + tilt @ np.array([-0.6, -0.8]) + rng.normal(0, 0.10) + 0.16 * (u / 1.2) * rng.normal(0, 1), 0.45, 1.25)
+        dark = np.clip(1 + (d + 0.03 - 0.10) / 0.22, 0, 1)
+        pile.shade(np.s_[part[0], part[1]], 0.36 * dark * (1 - flat))
+        pile.put(part, flat, tone * light[..., None], X * tilt[0] + Y * tilt[1] + 0.1)
+    return pile.done(0.6)
