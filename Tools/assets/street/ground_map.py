@@ -14,6 +14,7 @@ Nothing here is a noise turned into a road. Trenches, patches, cracks, tracks an
 that a kerb, a drain, a car or the fallen tower is, and noise only frays their edges.
 """
 import argparse
+import hashlib
 import json
 import math
 import pathlib
@@ -26,6 +27,7 @@ from scipy import ndimage
 from scipy.spatial import Voronoi
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+MAPS = ROOT / "Assets" / "Built" / "Street" / "Maps"
 WATER, HIGH_CM = 0.30, 0.11  # water stands 1.6 cm below the plane of the road; how much a centimetre is on the map
 SIZES = {"CityBus": (1220, 255), "BoxLorry": (760, 240), "DeliveryVan": (600, 205)}  # all others are cars
 
@@ -608,7 +610,7 @@ def main():
     a.add_argument("--size", type=int, default=4096, help="pixels to a side, a power of two, or the engine makes no smaller copies")
     a.add_argument("--cm", type=float, default=3.8, help="how large a pixel is")
     a.add_argument("--from", dest="corner", type=float, nargs=2, default=(-8000.0, -6000.0), help="the smallest x and y")
-    a.add_argument("--out", default=str(ROOT / "Assets" / "Built" / "Street" / "Maps"))
+    a.add_argument("--out", default=str(MAPS), help="where to try something without changing the game's map")
     o = a.parse_args()
     half = o.size // 2
     with tempfile.TemporaryDirectory() as scratch:
@@ -653,6 +655,11 @@ def main():
             "red": "0.08 old asphalt, 0.46 tar, from 0.62 on a patch, 1 a new one", "green": "rubber, oil, soot, open cracks", "blue": "dust and ash",
             "alpha": f"height: water stands below {WATER}, a centimetre is {HIGH_CM}"}
     (folder / "StreetMap.json").write_text(json.dumps(note, indent=1) + "\n")
+    if folder == MAPS:
+        files = [{"path": f"Street/Maps/{path.name}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size} for path in (folder / "StreetMap.png",)]
+        entry = {"id": "Surfaces/StreetMap", "kind": "surface", "title": "Map of the road around the towers", "author": "Peak", "licence": "CC0-1.0",
+                 "source": "Tools/assets/street/ground_map.py", "changes": "Made by us.", "materials": {"surface": {"street": files[0]["path"]}}, "files": files}
+        (ROOT / "Assets" / "manifest" / "street_ground_map.json").write_text(json.dumps([entry], indent=1) + "\n")
     for n in ("patch", "tar", "mark", "dust", "high"):
         v = m.layers[n][road]
         print(f"{n}: mean {v.mean():.3f}, 1 % {np.percentile(v, 1):.2f}, 99 % {np.percentile(v, 99):.2f}")

@@ -87,7 +87,8 @@ STREET_NUMBERS = {
 }
 STREET_COLOURS = {"Tint": (1.0, 1.0, 1.0), "PatchTint": (1.0, 1.0, 1.0), "TarColor": (0.012, 0.012, 0.013), "DustColor": (0.165, 0.155, 0.14)}
 # What part of the city the map covers: the smallest x and y, and how long and wide it is, in centimetres. Row 0 is the smallest y.
-PLOT = (-5000.0, -3400.0, 11300.0, 6800.0)
+# Tools/assets/street/ground_map.py writes the same numbers into StreetMap.json.
+PLOT = (-8000.0, -6000.0, 15564.8, 15564.8)
 
 # The pictures an entry of the manifest may name: the parameter, and how it is imported.
 PICTURES = {

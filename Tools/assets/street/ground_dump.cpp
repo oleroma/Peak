@@ -27,7 +27,7 @@ int main(int count, char** words)
 		std::fputs("ground_dump ground.txt ground.mask x0 y0 cm width height\n", stderr);
 		return 2;
 	}
-	const CityLayout city(StreetPlan::TheCorner());
+	const CityLayout city;
 	const StreetPlan& plan = city.Plan;
 	std::FILE* out = std::fopen(words[1], "w");
 	if (!out)
