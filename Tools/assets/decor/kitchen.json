@@ -862,7 +862,35 @@
   "ChairDining": {
    "from": "polyhaven/dining_chair_02",
    "tris": 3500,
-   "texture": 1024
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -21,
+      -22,
+      38
+     ],
+     [
+      21,
+      27,
+      48
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -21,
+      -28,
+      48
+     ],
+     [
+      21,
+      -19,
+      96
+     ]
+    ]
+   ]
   },
   "PlaceSettingClean": {
    "from": "own",
@@ -1016,7 +1044,22 @@
   "BarStoolPadded": {
    "from": "abo/B07B7BDFQ4",
    "tris": 3000,
-   "texture": 1024
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -24,
+      -17,
+      66
+     ],
+     [
+      24,
+      17,
+      76
+     ]
+    ]
+   ]
   },
   "PendantBulb": {
    "from": "own",
