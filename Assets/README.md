@@ -18,6 +18,7 @@ One entry:
 | `materials` | material name in the file to `{"color", "normal", "orm"}` paths, plus optional `mask`, `emissive`. Paths are those in `files`. Normal maps are in the OpenGL form. `orm` is occlusion, roughness, metallic in red, green, blue. A `surface` has one, named `surface` |
 | `place` | `scale`, `yaw_deg`, `offset_cm`, applied on import so that the origin and axes are the ones the game expects: x forward, z up. See below |
 | `lods` | share of triangles for each level of detail, such as `[1.0, 0.45, 0.15]`. A skeletal mesh only takes their number, each has half the triangles of the one before |
+| `keep_area` | true for leaves and other thin things, which Nanite would let vanish with the distance |
 | `lod_sizes` | optional: share of the screen's height below which each level takes over, `[1.0, 0.25, 0.08, 0.03]` if absent |
 | `collision` | optional: `box` or `convex`. Without it the mesh has none |
 | `triangles`, `box_cm` | for props: the size of the whole model in triangles, and the box it fills (lowest and highest corner) |

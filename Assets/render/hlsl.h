@@ -45,7 +45,7 @@ struct float3
 		struct { float x, y, z; };
 		struct { float r, g, b; };
 		Pick2<float2, 0, 1> xy; Pick2<float2, 0, 2> xz; Pick2<float2, 1, 2> yz; Pick2<float2, 1, 0> yx; Pick2<float2, 2, 0> zx; Pick2<float2, 2, 1> zy; Pick2<float2, 0, 1> rg; Pick2<float2, 1, 2> gb;
-		Pick3<float3, 0, 1, 2> xyz; Pick3<float3, 1, 2, 0> yzx; Pick3<float3, 0, 2, 1> xzy; Pick3<float3, 2, 0, 1> zxy; Pick3<float3, 0, 1, 2> rgb;
+		Pick3<float3, 0, 1, 2> xyz; Pick3<float3, 1, 2, 0> yzx; Pick3<float3, 0, 2, 1> xzy; Pick3<float3, 2, 0, 1> zxy; Pick3<float3, 1, 0, 2> yxz; Pick3<float3, 0, 1, 2> rgb;
 	};
 	float3() : x(0), y(0), z(0) {}
 	float3(float a, float b, float c) : x(a), y(b), z(c) {}
@@ -150,14 +150,16 @@ inline float2 normalize(const float2& a) { return a / length(a); }
 inline float3 normalize(const float3& a) { return a / length(a); }
 inline float3 reflect(const float3& i, const float3& n) { return i - n * (2.0f * dot(n, i)); }
 
+struct SamplerState {};
+
 /** A picture with all its smaller levels, four numbers a point, read the way a graphics card does. */
 struct Texture2D
 {
 	const float* Data = nullptr; // the levels one after the other, each half as wide
 	int Wide = 0, High = 0, Levels = 0;
 	bool Wrap = false;
+	float4 SampleGrad(const SamplerState&, const float2& uv, const float2& dx, const float2& dy) const;
 };
-struct SamplerState {};
 
 inline float4 Point(const float* data, int wide, int high, int x, int y, bool wrap)
 {
@@ -190,5 +192,25 @@ inline float4 Texture2DSampleLevel(const Texture2D& t, const SamplerState&, cons
 	const int low = static_cast<int>(level);
 	const float part = level - low;
 	return part < 0.001f ? Level(t, uv, low) : lerp(Level(t, uv, low), Level(t, uv, low + 1 < t.Levels ? low + 1 : low), part);
+}
+
+/** As sharp as the short side of the pixel allows, with up to eight looks along the long one. */
+inline float4 Texture2D::SampleGrad(const SamplerState& s, const float2& uv, const float2& dx, const float2& dy) const
+{
+	const float2 size(static_cast<float>(Wide), static_cast<float>(High));
+	const float x = length(dx * size), y = length(dy * size), wide = max(max(x, y), 1.0e-6f), narrow = max(min(x, y), wide / 8.0f);
+	const int looks = static_cast<int>(clamp(::ceilf(wide / max(narrow, 1.0f)), 1.0f, 8.0f));
+	float4 sum;
+	for (int n = 0; n < looks; ++n)
+	{
+		sum += Texture2DSampleLevel(*this, s, uv + (x > y ? dx : dy) * ((n + 0.5f) / looks - 0.5f), log2(max(narrow, 1.0f)));
+	}
+	return sum / static_cast<float>(looks);
+}
+
+inline float4 UnpackNormalMap(const float4& t)
+{
+	const float x = t.x * 2.0f - 1.0f, y = t.y * 2.0f - 1.0f;
+	return {x, y, ::sqrtf(saturate(1.0f - x * x - y * y)), 1.0f};
 }
 }

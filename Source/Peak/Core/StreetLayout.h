@@ -462,11 +462,11 @@ inline void CityLayout::DressStreets()
 			dresser.Keep(p.At.Origin, 110);
 		}
 	}
-	for (const Frame& first : Plan.Cafes)
+	for (const StreetPlan::Cafe& cafe : Plan.Cafes)
 	{
-		for (int n = 0; n < 7; ++n)
+		for (int n = 0; n < cafe.Tables; ++n)
 		{
-			dresser.Keep(first.ToWorld({n * 260.0, 0, 0}), 200);
+			dresser.Keep(cafe.First.ToWorld({n * 260.0, 0, 0}), 200);
 		}
 	}
 	const size_t from = Outdoor.size(), hidden = Blocks.size();
@@ -483,26 +483,35 @@ inline void CityLayout::DressStreets()
 	Hide(hidden);
 }
 
-/** Tables in the parking lane, left in a hurry. */
+/** Tables outside a cafe, left in a hurry. */
 inline void CityLayout::SetOutCafes()
 {
-	for (const Frame& first : Plan.Cafes)
+	const size_t models = Outdoor.size();
+	for (const StreetPlan::Cafe& cafe : Plan.Cafes)
 	{
-		for (int n = 0; n < 7; ++n)
+		for (int n = 0; n < cafe.Tables; ++n)
 		{
-			const Frame f = Place(first, {n * 260.0, 0, 0});
-			Add(f, {-35, -35, 74}, {35, 35, 77}, Surface::White);
-			Add(f, {-4, -4, 0}, {4, 4, 74}, Surface::Steel);
-			DressAs(Blocks.size() - 2, PropKind::PedestalTable, f, PropPaint::White, {0.78, 0.78, 1.02});
-			Add(f, {-20, -18, 77}, {-12, -10, 87}, Surface::White);
-			AddDiningChair(Place(f, {75, 0, 0}, Pi), PropPaint::Wood);
+			const Frame f = Place(cafe.First, {n * 260.0, 0, 0});
+			GroundDress::Dice dice(f.Origin, 61);
+			Outdoor.push_back({"Street/CafeTable", GroundDress::On(f, {0, 0, 0}, dice.Range(-0.3, 0.3)), {1, 1, 1}, {1, 1, 1}, dice.Next()});
+			for (const double side : {0.0, Pi})
+			{
+				const bool fell = dice.Next() < 0.35;
+				const double around = side + dice.Range(-0.25, 0.25), reach = dice.Range(72, 88) + (fell ? 20.0 : 0.0);
+				// A chair looks to its +y, so to the table.
+				const Frame chair = GroundDress::On(f, Vec3{std::cos(around), std::sin(around), 0} * reach, around + Pi * 0.5 + (fell ? dice.Range(-0.9, 0.9) : dice.Range(-0.3, 0.3)));
+				Outdoor.push_back({fell ? "Street/CafeChairFallen" : "Street/CafeChair", chair, {1, 1, 1}, {1, 1, 1}, dice.Next()});
+			}
 			if (Luck({f.Origin.x, f.Origin.y, 0}, 2) < 0.6)
 			{
-				Add(f, {5, 60, 0}, {40, 78, 28}, Surface::Fabric); // a dropped bag
-				DressAs(Blocks.size() - 1, PropKind::Bag, Place(f, {22, 69, 0}), PropPaint::Navy, {0.67, 0.7, 1});
+				Add(f, {-18, 36, 0}, {17, 54, 28}, Surface::Fabric); // a dropped bag
+				DressAs(Blocks.size() - 1, PropKind::Bag, Place(f, {-1, 45, 0}), PropPaint::Navy, {0.67, 0.7, 1});
 			}
 		}
 	}
+	const size_t hidden = Blocks.size();
+	EachSolid(Outdoor, models, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
+	Hide(hidden);
 }
 
 /** The outsides of the three towers, over the walls that CityLayout built. Doors and piers bring boxes of their own, and their lamps burn. */

@@ -155,7 +155,9 @@ struct StreetPlan
 	std::vector<Wreck> Wrecks;
 	Footprint Play;                  // the player's world. Convex
 	Frame Last;                    // on the road where the way ends: x the way to go, y from the middle of the street to its right
-	std::vector<Frame> Cafes;      // the first of a row of tables, on the road
+	/** Tables 2.6 m apart along x, in the parking lane or on the pavement. */
+	struct Cafe { Frame First; int Tables = 7; };
+	std::vector<Cafe> Cafes;
 
 	/** The three towers on one line, from west to east. A street in the north and one in the south pass the square they stand on. */
 	static StreetPlan InARow(double west, double east, double halfTower)
@@ -190,7 +192,7 @@ struct StreetPlan
 		plan.Kept = {Box(west + halfTower + 80, -100, 1100, 500)};
 		plan.Play = Box(left - Mouth, -Wall, right + Mouth, Wall);
 		plan.Last = {{0, -Middle, Ground}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-		plan.Cafes = {{{-1200, -2980, Ground}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, {{1500, 2980, Ground}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
+		plan.Cafes = {{{{-1200, -2980, Ground}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, 7}, {{{1500, 2980, Ground}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, 7}};
 		return plan;
 	}
 
@@ -256,7 +258,7 @@ struct StreetPlan
 		plan.Heaps = {{{-2480, -2330, 0}, 760, 250}, {{-1330, -2600, 0}, 700, 230}, {{-1950, -3350, 0}, 420, 140}};
 		plan.Play = {{-5600, -4800, 0}, {-5600, 4600, 0}, {-3300, 8700, 0}, {-500, 8700, 0}, {3200, 4200, 0}, {3200, -4200, 0}, {800, -5500, 0}, {-3000, -5700, 0}};
 		plan.Last = {{crossing.x, 7200, Ground}, {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}};
-		plan.Cafes = {{plan.Last.ToWorld({-1200, -705, 0}), {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}};
+		plan.Cafes = {{{plan.Last.ToWorld({-880, -935, Pavement - Ground}), {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}, 4}}; // outside the deli and the coffee shop
 		return plan;
 	}
 

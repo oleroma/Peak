@@ -1,4 +1,5 @@
-"""What glows and what mirrors: glass, car paint, lamps, screens and the rooms behind windows.
+"""What glows and what mirrors: glass, car paint, lamps, screens and the rooms behind windows. It also makes the nodes for the
+materials of peak_stuff.py.
 
     M_Glass    see-through panes. Their reflections come from the engine, on Low from a sky painted in the shader
     M_Paint    lacquer: a clear coat over solid or metallic colour, with the dirt of the street on it
@@ -21,9 +22,11 @@ M_Room picks a room, 4 whether that room is lit.
 A car may bring a picture painted for it, on the slot Paint ("mask" in its manifest entry, see peak_assets.py): red is dust,
 green how much of the light around reaches a seam, blue where the lacquer is rubbed off. Its colour stays the game's.
 """
+import functools
 import pathlib
 import re
 
+import peak_stuff
 import unreal
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -570,7 +573,7 @@ if (abs(z) < 12.0)
 PAINT = CHANCE + """
 float3 Bearing = float3(dot(Facing, AxisX) / max(length(AxisX), 0.0001), dot(Facing, AxisY) / max(length(AxisY), 0.0001), dot(Facing, AxisZ) / max(length(AxisZ), 0.0001));
 // Lacquer of cars, and with a roughness over 0.4 the plain enamel of doors, cupboards and buses.
-float3 at = Inside;
+float3 at = Inside * float3(length(AxisX), length(AxisY), length(AxisZ));
 float seed = floor(Share * 512.0);
 float4 lots = chance.dice(seed * 3.0 + 5.0);
 float lacquer = smoothstep(0.42, 0.34, Roughness);
@@ -607,17 +610,28 @@ float loose = saturate(max(mud, max(veil, ash * 0.8)));
 float cover = max(loose, saturate(Own.r));
 float3 dust = lerp(float3(0.115, 0.095, 0.075), float3(0.30, 0.285, 0.265), saturate(ash / max(loose, 0.01)));
 dust = lerp(dust, float3(0.16, 0.145, 0.12), saturate(Own.r / max(cover, 0.01) - loose));
+// Enamel is rolled on or baked from powder. Either way it has the skin of an orange, and hands leave more on it than on a car.
+float enamel = (1.0 - lacquer) * Full;
+float3 skin = float3(0.0, 0.0, 0.0);
+[branch] if (enamel > 0.01)
+{
+    skin = Texture2DSampleLevel(Skin, SkinSampler, flat / 15.0 + lots.zw, log2(max(Pixel * 1024.0 / 15.0, 1.0))).rgb * 2.0 - 1.0;
+}
+tone *= 1.0 + enamel * (0.04 * skin.z + 0.05 * (broad.r - 0.4) - 0.10 * smudge.b);
 float bare = saturate(Own.b), scratch = max(saturate(smudge.g * 3.2 - 2.35) * saturate(1.5 - Pixel * 3.0) * lacquer, bare);
 Base = lerp(lerp(tone, tone * 0.5 + 0.16, scratch), dust, cover);
 Open = lerp(Own.g, 1.0, 0.5 * cover); // dust fills a seam
 Metal = metal * (1.0 - cover);
-Rough = lerp(lerp(max(Roughness, 0.2), 0.42, lacquer * 0.7), 0.95, cover);
+float dull = max(Roughness, 0.2) + enamel * (0.06 * skin.z + 0.10 * (smudge.g - 0.3) + 0.14 * smudge.b + 0.10 * smudge.r * smudge.r);
+Rough = lerp(lerp(dull, 0.42, lacquer * 0.7), 0.95, cover);
 Coat = lacquer * (1.0 - 0.85 * cover) * (1.0 - 0.7 * bare);
 CoatRough = saturate(0.045 + 0.10 * veil + 0.28 * cover * cover + 0.10 * grease_of(smudge.b) + 0.25 * scratch);
 // Nobody sprays a car quite smooth: the skin of an orange, a wave every 6 mm. Water stands on it in drops.
 float peel = 0.0065 * saturate(1.25 - Pixel * 2.2) * lacquer;
 float3 waves = float3(sin(dot(at, float3(9.1, 3.7, 4.3)) + 2.0 * sin(at.z * 3.1)), sin(dot(at, float3(-3.3, 9.7, 2.9)) + 2.0 * sin(at.x * 2.7)), sin(dot(at, float3(2.3, -4.1, 9.9)) + 2.0 * sin(at.y * 2.9)));
 float3 slope = waves * peel + 0.0035 * lacquer * float3(sin(at.y * 0.21 + at.z * 0.17), sin(at.x * 0.13 + at.z * 0.23), sin(at.x * 0.19 - at.y * 0.11));
+float3 raised = 0.10 * enamel * (abs(Bearing.z) > 0.72 ? float3(skin.xy, 0.0) : ahead ? float3(0.0, skin.xy) : float3(skin.x, 0.0, skin.y));
+slope += AxisX * (raised.x / max(length(AxisX), 0.0001)) + AxisY * (raised.y / max(length(AxisY), 0.0001)) + AxisZ * (raised.z / max(length(AxisZ), 0.0001));
 float wet = smudge.a * Wet * (1.0 - mud);
 Bend = normalize(Facing + slope * (1.0 - cover) + (wet > 0.02 ? (frac(float3(smudge.a * 5.0, smudge.a * 9.0, smudge.a * 13.0)) - 0.5) * 0.5 * saturate(1.4 - Pixel * 4.0) : float3(0.0, 0.0, 0.0)));
 CoatRough = lerp(CoatRough, 0.02, saturate(wet * 3.0));
@@ -631,12 +645,13 @@ RESULT = {"Glow": 3, "Base": 3, "Rough": 1, "Shine": 1, "Bend": 3}
 SHADERS = {
     "M_Glass": (GLASS, {**SPACE, **VIEW, "Color": 3, "Roughness": 1, "Cube": 1, "Shade": 1, "Frost": 1, "Soot": 1, "Burnt": 1, "Dirt": 1, "Full": 1, "Smudges": 0},
                 {"Base": 3, "Cover": 1, "Rough": 1, "Bend": 3, "Glow": 3}),
-    "M_Paint": (PAINT, {**SPACE, **VIEW, "Color": 3, "Own": 3, "Roughness": 1, "Metallic": 1, "Dirt": 1, "Ash": 1, "Wet": 1, "Smudges": 0},
+    "M_Paint": (PAINT, {**SPACE, **VIEW, "Color": 3, "Own": 3, "Roughness": 1, "Metallic": 1, "Dirt": 1, "Ash": 1, "Wet": 1, "Full": 1, "Smudges": 0, "Skin": 0},
                 {"Base": 3, "Metal": 1, "Rough": 1, "Coat": 1, "CoatRough": 1, "Bend": 3, "Open": 1}),
     "M_LitPane": (LIT, {**SPACE, **VIEW, "Color": 3, "Level": 1, "Clock": 1, "Grain": 1, "Full": 1, "Rooms": 0, "Screens": 0, "Smudges": 0}, RESULT),
     "M_Room": (PANE, {"Uv": 2, "DAtX": 3, "DAtY": 3, "DUvX": 2, "DUvY": 2, **VIEW, "Color": 3, "Seed": 1, "Level": 1, "Lit": 1, "Bars": 1, "Clock": 1, "Grain": 1, "Full": 1,
                       "Rooms": 0, "Smudges": 0}, RESULT),
     "M_Shade": (SHADE, {**SPACE, **VIEW, "Color": 3, "Level": 1}, {"Glow": 3, "Base": 3, "Rough": 1}),
+    **{name: (CHANCE + code, inputs, results) for name, (code, inputs, results) in peak_stuff.SHADERS.items()},
 }
 
 
@@ -646,46 +661,69 @@ NUMBERS = {
     "M_Glass": {"Roughness": 0.05, "Cube": 1.0, "Shade": 0.0, "Frost": 0.0, "Soot": 0.0, "Dirt": 1.0},
     "M_Paint": {"Roughness": 0.25, "Metallic": 0.0, "Dirt": 0.0, "Ash": 0.0, "Wet": 0.0},
     "M_Room": {"Lit": 0.35, "Bars": 0.0},
+    **{name: {"Roughness": 0.85, "Metallic": 0.0, "Cube": 1.0} for name in peak_stuff.SHADERS},  # as in the recipes of init_unreal.py
 }
-COLOURS = {"M_Glass": (0.32, 0.45, 0.47), "M_Paint": (0.4, 0.4, 0.4), "M_LitPane": (1.5, 1.25, 0.9), "M_Room": (1.0, 1.0, 1.0), "M_Shade": (1.7, 0.85, 0.3)}
+COLOURS = {"M_Glass": (0.32, 0.45, 0.47), "M_Paint": (0.4, 0.4, 0.4), "M_LitPane": (1.5, 1.25, 0.9), "M_Room": (1.0, 1.0, 1.0), "M_Shade": (1.7, 0.85, 0.3),
+           **{name: (0.4, 0.4, 0.4) for name in peak_stuff.SHADERS}}
 OWN = {"M_Glass": {"Burnt": (0, 1.0)}, "M_LitPane": {"Level": (0, 1.0)}, "M_Shade": {"Level": (0, 1.0)}, "M_Room": {"Seed": (3, -1.0), "Level": (4, -1.0)}}  # custom numbers of an instance: which, and what counts without it
 PROPERTIES = {"Base": "MP_BASE_COLOR", "Cover": "MP_OPACITY", "Rough": "MP_ROUGHNESS", "Bend": "MP_NORMAL", "Glow": "MP_EMISSIVE_COLOR", "Metal": "MP_METALLIC",
               "Shine": "MP_SPECULAR", "Coat": "MP_CUSTOM_DATA0", "CoatRough": "MP_CUSTOM_DATA1", "Open": "MP_AMBIENT_OCCLUSION"}
 tried = set()
 
 
-def file_of(name):
-    return ROOT / "Assets" / "Built" / "Shine" / f"{name}.png"
+@functools.lru_cache(None)
+def description(name):
+    """How peak_assets.import_texture is asked for a picture: the file, its name there, its role, and the largest size."""
+    if name in PICTURES:
+        return ROOT / "Assets" / "Built" / "Shine" / f"{name}.png", f"Shine{name}", "color" if PICTURES[name] else "mask", 0
+    import peak_surface
+    path, most = peak_stuff.file_of(name)
+    return path, path.stem, peak_surface.PICTURES[peak_stuff.PICTURES[name][1]][1], most
 
 
 def picture(name):
-    """The texture of a file in Assets/Built/Shine, brought in when it is missing or the file has changed."""
+    """The texture of a picture, brought in when it is missing or the file has changed."""
     import peak_assets
-    texture = peak_assets.import_texture(file_of(name).read_bytes(), ".png", f"Shine{name}", "color" if PICTURES[name] else "mask")
-    fine = unreal.TextureCompressionSettings.TC_BC7
-    if texture.get_editor_property("compression_settings") != fine:
-        # Soft gradients turn to steps in the usual compression. And Unreal cannot tell how large a picture is seen
-        # that only shader code reads, so it would load it too small.
-        texture.set_editor_property("compression_settings", fine)
-        peak_assets.optional(texture, never_stream=True)
+    path, title, role, most = description(name)
+    texture = peak_assets.import_texture(path.read_bytes(), path.suffix.lower(), title, role, "WORLD", most)
+    # Unreal cannot tell how large a picture is seen that only shader code reads, so it would load it too small.
+    settled = {"never_stream": True}
+    if name in PICTURES:
+        settled["compression_settings"] = unreal.TextureCompressionSettings.TC_BC7  # soft gradients turn to steps in the usual one
+    if any(texture.get_editor_property(key) != value for key, value in settled.items()):
+        for key, value in settled.items():
+            texture.set_editor_property(key, value)
         if not unreal.EditorAssetLibrary.save_loaded_asset(texture, False):
             raise RuntimeError(f"{name} could not be saved")
     return texture
 
 
-def missing():
-    """Whether peak_assets.py has yet to run. While the editor starts nothing is imported, that can go wrong."""
+@functools.lru_cache(None)
+def place_of(name):
+    """Where the texture of a picture is, or would be. Nothing when its file has not been fetched."""
     import peak_assets
-    return any(not unreal.EditorAssetLibrary.does_asset_exist(peak_assets.texture_path(file_of(name).read_bytes(), f"Shine{name}", "color" if PICTURES[name] else "mask")[0])
-               for name in PICTURES)
+    path, title, role, most = description(name)
+    return peak_assets.texture_path(path.read_bytes(), title, role, "WORLD", most)[0] if path.is_file() else None
+
+
+def missing(material):
+    """Whether peak_assets.py has yet to bring in what this material shows. While the editor starts nothing is imported, that can go wrong."""
+    if not unreal.is_editor():  # the running game makes no materials, and cannot ask
+        return True
+    places = [place_of(name) for name, count in SHADERS[material][1].items() if not count]
+    return not all(place and unreal.EditorAssetLibrary.does_asset_exist(place) for place in places)
 
 
 def renew():
     """The last step of peak_assets.py: the pictures, and the materials that have waited for them."""
-    for name in PICTURES:
-        picture(name)
+    place_of.cache_clear()
+    for name in {**PICTURES, **peak_stuff.PICTURES}:
+        try:
+            picture(name)
+        except Exception as error:  # the materials that show it stay as they are
+            unreal.log_warning(f"Peak: {name} could not be imported: {error}")
     import init_unreal
-    init_unreal.MATERIALS = tuple(row for row in init_unreal.MATERIALS if row[0] not in SHADERS) + materials()
+    init_unreal.MATERIALS = init_unreal.materials()
     init_unreal.main()
 
 
@@ -700,9 +738,9 @@ def tinted(graph, material):
 def source(graph, material, name):
     """The node behind one input of a shader."""
     e = unreal
-    if name in PICTURES:
-        kind = e.MaterialSamplerType.SAMPLERTYPE_COLOR if PICTURES[name] else e.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR
-        return graph.node(e.MaterialExpressionTextureObject, texture=picture(name), sampler_type=kind)
+    if name in PICTURES or name in peak_stuff.PICTURES:
+        kind = {"color": "COLOR", "normal": "NORMAL"}.get(description(name)[2], "LINEAR_COLOR" if name in PICTURES else "MASKS")
+        return graph.node(e.MaterialExpressionTextureObject, texture=picture(name), sampler_type=getattr(e.MaterialSamplerType, f"SAMPLERTYPE_{kind}"))
     if name.startswith("Axis"):
         turn = graph.node(e.MaterialExpressionTransform, transform_source_type=e.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE,
                           transform_type=e.MaterialVectorCoordTransform.TRANSFORM_WORLD)
@@ -723,6 +761,7 @@ def source(graph, material, name):
         "Pixel": lambda: graph.link(graph.node(e.MaterialExpressionPixelDepth), graph.node(e.MaterialExpressionMultiply, const_b=0.002), "A"),  # its width in cm at 720p
         "Share": lambda: graph.node(e.MaterialExpressionPerInstanceRandom),
         "Uv": lambda: graph.node(e.MaterialExpressionTextureCoordinate),
+        "Part": lambda: graph.node(e.MaterialExpressionTextureCoordinate),
         "Clock": lambda: graph.node(e.MaterialExpressionTime),
         "Grain": lambda: graph.code("return InterleavedGradientNoise(Parameters.SvPosition.xy, View.StateFrameIndexMod8);", "FLOAT1"),  # from 0 to 1, another one in each pixel and frame
         "Full": lambda: graph.cheap(graph.constant(1.0), graph.constant(0.0)),
@@ -731,13 +770,17 @@ def source(graph, material, name):
     }[name]()
 
 
-def shader(material, name):
+def shader(material, name, low=None):
     """One node with the code and an output for every result. When Unreal refuses that, init_unreal.py calls a second time,
-    and each result gets a node of its own; the compiler finds out that they share their work."""
+    and each result gets a node of its own; the compiler finds out that they share their work. low has nodes for some of the
+    results, which stand there instead on the level Low."""
     import peak_assets
     graph = peak_assets.Graph(material)
     code, inputs, outputs = SHADERS[name]
-    if missing():
+
+    def out(source, key):
+        graph.out(graph.cheap(source, low[key]) if key in (low or {}) else source, PROPERTIES[key])
+    if missing(name):
         code = re.sub(r"Texture2DSampleLevel\(\w+, \w+, ", "chance.none(", code)
         inputs = {key: count for key, count in inputs.items() if count}
     separate = name in tried
@@ -760,10 +803,10 @@ def shader(material, name):
                           output_type=getattr(unreal.CustomMaterialOutputType, f"CMOT_FLOAT{outputs[first]}"), **settings)
         for key, given in sources.items():
             graph.link(given, node, key)
-        graph.out(node, PROPERTIES[first])
+        out(node, first)
         if not separate:
             for key in others:
-                graph.out((node, key), PROPERTIES[key])
+                out((node, key), key)
     material.set_editor_property("tangent_space_normal", "Bend" not in outputs)
     return graph
 
@@ -786,13 +829,33 @@ def glass(material):
     graph.out(graph.constant(1.0), "MP_SPECULAR")
 
 
+def over(name, recipe):
+    """A material of peak_stuff.py. Its recipe in init_unreal.py gives a node for each result, for Low and for as long as the pictures are missing."""
+    def build(material):
+        import peak_assets
+        plain = recipe(material)
+        if not missing(name):
+            graph = peak_assets.Graph(material)
+            shader(material, name, {"Shine": graph.constant(0.5), "Open": graph.constant(1.0), **plain})
+            return
+        for key, node in plain.items():
+            unreal.MaterialEditingLibrary.connect_material_property(node, "", getattr(unreal.MaterialProperty, PROPERTIES[key]))
+        material.set_editor_property("tangent_space_normal", False)
+    return build
+
+
 def materials():
     """Name, version and recipe, for the table in init_unreal.py. Raise a version when its shader or its pictures change."""
-    early = 1 if missing() else 0  # without pictures it counts as older, so it is built again when they are there
-    return (
-        ("M_Glass", 3 - early, glass),
-        ("M_Paint", 3 - early, lambda material: solid(material, "M_Paint")),
-        ("M_LitPane", 3 - early, lambda material: solid(material, "M_LitPane")),
-        ("M_Room", 2 - early, lambda material: solid(material, "M_Room")),
+    rows = (
+        ("M_Glass", 3, glass),
+        ("M_Paint", 4, lambda material: solid(material, "M_Paint")),
+        ("M_LitPane", 3, lambda material: solid(material, "M_LitPane")),
+        ("M_Room", 2, lambda material: solid(material, "M_Room")),
         ("M_Shade", 1, lambda material: solid(material, "M_Shade")),
     )
+    return tuple(aged(*row) for row in rows)
+
+
+def aged(name, version, recipe):
+    """Without its pictures a material counts as older, so it is built again when they are there."""
+    return name, version - missing(name), recipe
