@@ -1961,7 +1961,7 @@ private:
 		}
 		for (int k = 0; k < storeys; ++k)
 		{
-			const size_t blocks = Blocks.size(), nodes = Nodes.size(), fires = Fires.size();
+			const size_t blocks = Blocks.size(), nodes = Nodes.size(), fires = Fires.size(), walls = Walls.size();
 			EmitStorey(f, plan[static_cast<size_t>(k)], k, where);
 			if (where == Region::Birch && k == storeys - 1)
 			{
@@ -1969,6 +1969,7 @@ private:
 				Blocks.resize(blocks);
 				Nodes.resize(nodes);
 				Fires.resize(fires);
+				Walls.resize(walls);
 				BuildTopFloor(k);
 			}
 		}
