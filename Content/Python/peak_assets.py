@@ -333,7 +333,7 @@ def build_smoke(graph):
     peak_fire.build_smoke(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (3, build_surface), "M_RealStreet": (1, build_street),
+MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (3, build_surface), "M_RealStreet": (2, build_street),
                    "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke)}
 MADE = {}
 
