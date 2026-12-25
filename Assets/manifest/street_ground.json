@@ -1449,7 +1449,7 @@
   "files": [
    {
     "path": "Street/KerbCurve30/KerbCurve30.glb",
-    "sha256": "9f9db1b36272593221454ed9d7b95b80fb68790b7486f67e6ed43b4c19159bb6",
+    "sha256": "4e9d44b0807d05c378be98198f8bd1068795942e321916edff8a5561631fdae7",
     "bytes": 171172
    },
    {
@@ -1495,12 +1495,12 @@
   "box_cm": [
    [
     0.3,
-    245.4,
+    260.0,
     -12.4
    ],
    [
-    149.5,
-    299.9,
+    157.9,
+    316.7,
     1.2
    ]
   ]
@@ -2097,6 +2097,93 @@
     62.0,
     61.4,
     1.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/PavementCorner",
+  "kind": "static_mesh",
+  "title": "Pavement corner with a granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PavementCorner/PavementCorner.glb",
+    "sha256": "d03da859f42c34acf39c969478def731119838142475a435e4beb6141d59e9b8",
+    "bytes": 760844
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/PavementCorner/PavementCorner.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   },
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 31003,
+  "box_cm": [
+   [
+    0.3,
+    0.3,
+    -12.4
+   ],
+   [
+    316.7,
+    316.7,
+    1.3
    ]
   ]
  },

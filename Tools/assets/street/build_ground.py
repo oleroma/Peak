@@ -28,6 +28,7 @@ COVERS = {role: gp.FOLDER / f"Covers_{part}.jpg" for role, part in (("color", "C
 STONES = {role: gp.FOLDER / f"Kerbs_{part}.jpg" for role, part in (("color", "Color"), ("normal", "Normal"), ("orm", "ORM"))}
 TOP, FOOT = 1.2, -12.4          # of a kerb stone, from the top of the pavement's box
 ROAD = -12.0                    # the road, seen from there
+ROUND = 300.0                   # of the pavement at a street corner, as in StreetLayout.h; the kerb goes round it
 
 
 # ---------------------------------------------------------------- surfaces
@@ -102,28 +103,48 @@ def at_least(density, count, lo, hi, share=0.55):
 def flag(name, half=False):
     kit = st.Kit(name, seed=gp.FLAGS[name] + 1)
     kit.own("Flag", SHEET, tile=500)
-    cell = gp.FLAGS[name]
+    slab(kit, gp.FLAGS[name], -62.0, -0.5 if half else 62.0, at=(31.25 if half else 0, 0), limit=1100 if half else 2300)
+    return kit.finish(PACKAGE, title="Pavement flag, " + {"FlagPatched": "patched", "FlagHalf": "half"}.get(name, "cracked" if "Cracked" in name else "whole"),
+                      lods=[1.0, 0.35, 0.08], max_texture=4096, sharp=50)
+
+
+def slab(kit, cell, x0=-62.0, x1=62.0, y0=-62.0, y1=62.0, at=(0, 0), limit=2300, disc=None):
+    """One flag of the sheet, or the part of it between these lines, seen from its middle. `disc` = (x, y, radius) in the kit's
+    axes: only what lies inside is made, as if a saw had gone round there."""
     row, column, n = cell // gp.GRID, cell % gp.GRID, gp.CELL
     high = gp.heights("pavement")["heights"][row * n:(row + 1) * n, column * n:(column + 1) * n].astype(np.float32)
     high = ndimage.gaussian_filter(high, 1.1)
     random = np.random.default_rng(cell)
-    x0, x1 = (-62.0, -0.5) if half else (-62.0, 62.0)
-    y0, y1 = -62.0, 62.0
-    ring = lambda i, step: _ring(x0 + i, y0 + i, x1 - i, y1 - i, step)  # noqa: E731
+    hub, reach = (np.array(disc[:2], float) - at, disc[2]) if disc else (None, 0)
+    within = lambda p: reach - np.hypot(*(p - hub).T) if disc else np.full(len(p), 1e3)  # how far inside the disc  # noqa: E731
+
+    def ring(i, step):
+        border = _ring(x0 + i, y0 + i, x1 - i, y1 - i, step)
+        if not disc:
+            return border
+        arc = np.linspace(0, 2 * math.pi, int(2 * math.pi * reach / step))
+        arc = hub + (reach - i) * np.stack([np.cos(arc), np.sin(arc)], -1)
+        arc = arc[(arc[:, 0] > x0 + i) & (arc[:, 0] < x1 - i) & (arc[:, 1] > y0 + i) & (arc[:, 1] < y1 - i)]
+        crossed = [(x, hub[1] + s * math.sqrt(max((reach - i) ** 2 - (x - hub[0]) ** 2, 0))) for x in (x0 + i, x1 - i) for s in (-1, 1)]
+        crossed += [(hub[0] + s * math.sqrt(max((reach - i) ** 2 - (y - hub[1]) ** 2, 0)), y) for y in (y0 + i, y1 - i) for s in (-1, 1)]
+        crossed = [(x, y) for x, y in crossed if x0 + i - 1e-6 <= x <= x1 - i + 1e-6 and y0 + i - 1e-6 <= y <= y1 - i + 1e-6 and abs(math.hypot(x - hub[0], y - hub[1]) - reach + i) < 1e-3]
+        all_ = np.concatenate([border[within(border) > i + 0.3], arc, np.array(crossed).reshape(-1, 2)])
+        middle = all_.mean(0)
+        return all_[np.argsort(-np.arctan2(*(all_ - middle).T[::-1]), kind="stable")]  # the way round that _ring takes
     border = ring(0, 3.1)
     sets = [border] + [ring(i, s) for i, s in ((0.22, 3.1), (0.5, 3.1), (0.95, 3.1), (4.5, 5.0), (5.4, 5.0))]
     gx, gy = np.meshgrid(np.arange(x0 + 9, x1 - 8, 7.6), np.arange(y0 + 9, y1 - 8, 7.6))
-    sets.append(np.stack([gx.ravel(), gy.ravel()], -1) + random.uniform(-1.6, 1.6, (gx.size, 2)))
+    even = np.stack([gx.ravel(), gy.ravel()], -1) + random.uniform(-1.6, 1.6, (gx.size, 2))
+    sets.append(even[within(even) > 6.5])
     # More points where the stone is broken.
     dy, dx = np.gradient(ndimage.gaussian_filter(high, 1.0))
     steep = np.hypot(dx, dy) * gp.PX
     r, c = np.mgrid[2:n - 2:3, 2:n - 2:3]
     r, c = r.ravel(), c.ravel()
     px, py = (c + 0.5) / gp.PX - 62.5, (r + 0.5) / gp.PX - 62.5
-    inside = np.minimum(np.minimum(px - x0, x1 - px), np.minimum(py - y0, y1 - py))
+    inside = np.minimum(np.minimum(np.minimum(px - x0, x1 - px), np.minimum(py - y0, y1 - py)), within(np.stack([px, py], -1)))
     edge = steep[r, c] * ((inside > 1.15) | ((inside > 0.05) & (high[r, c] < 0.55 + 0.55 * np.clip(inside / 0.95, 0, 1) - 0.12)))
     want = np.flatnonzero(edge > 0.22)
-    limit = 1100 if half else 2300
     if len(want) > limit:
         want = random.choice(want, limit, replace=False, p=edge[want] ** 0.7 / (edge[want] ** 0.7).sum())
     sets.append(np.stack([px[want], py[want]], -1) + random.uniform(-0.06, 0.06, (len(want), 2)))
@@ -135,21 +156,22 @@ def flag(name, half=False):
     faces = np.where((area > 0)[:, None], faces[:, ::-1], faces)[np.abs(area) > 1e-3]  # the kit's y runs the other way
     where = lambda p: ((p[:, 1] + 62.5) * gp.PX - 0.5, (p[:, 0] + 62.5) * gp.PX - 0.5)  # noqa: E731
     z = ndimage.map_coordinates(high, where(flat), order=1, mode="nearest")
+    # Where it was cut the picture knows of no edge: that one is only a little blunt.
+    sawn = np.minimum.reduce([within(flat)] + [np.abs(flat[:, k] - line) for k, line in ((0, x0), (0, x1), (1, y0), (1, y1)) if abs(line) not in (62.0, 0.5)])
+    z = z - 0.3 * np.clip(1 - sawn / 0.55, 0, 1) ** 2
     uv = np.stack([(column + (flat[:, 0] + 62.5) / 125) / gp.GRID, 1 - (row + (flat[:, 1] + 62.5) / 125) / gp.GRID], -1)
     points = np.column_stack([flat, z])
     # The sides go down into the box: a flag that sits askew shows no gap.
     m = len(border)
     low = np.column_stack([border, np.full(m, -1.6)])
-    out = np.clip(border + np.sign(border - ((x0 + x1) / 2, 0)) * 0.42 * (np.abs(border - ((x0 + x1) / 2, 0)) > ((x1 - x0) / 2 - 0.01, 61.99)), -62.45, 62.45)
+    middle = np.array(((x0 + x1) / 2, (y0 + y1) / 2))
+    half = np.array(((x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01))
+    out = np.clip(border + np.sign(border - middle) * 0.42 * (np.abs(border - middle) > half), -62.45, 62.45)
     low_uv = np.stack([(column + (out[:, 0] + 62.5) / 125) / gp.GRID, 1 - (row + (out[:, 1] + 62.5) / 125) / gp.GRID], -1)
     first = len(points)
     sides = [(i, (i + 1) % m, first + (i + 1) % m, first + i) for i in range(m)]
     points, uv = np.concatenate([points, low]), np.concatenate([uv, low_uv])
-    if half:
-        points = points - ((x0 + x1) / 2, 0, 0)
-    mesh(kit, "Flag", points, [*faces.tolist(), *sides], uv)
-    return kit.finish(PACKAGE, title="Pavement flag, " + {"FlagPatched": "patched", "FlagHalf": "half"}.get(name, "cracked" if "Cracked" in name else "whole"),
-                      lods=[1.0, 0.35, 0.08], max_texture=4096, sharp=50)
+    return mesh(kit, "Flag", points + (*at, 0), [*faces.tolist(), *sides], uv)
 
 
 def _ring(x0, y0, x1, y1, step):
@@ -175,7 +197,8 @@ def outline(s, h):
 
 
 def stone(kit, row, start=0.3, end=179.7, length=None, bend=None, columns=150, material="Granite", centre=None):
-    """A kerb stone from the row of the sheet: from `start` to `end` cm of its picture. `bend` = (radius of the face, degrees) makes a corner."""
+    """A kerb stone from the row of the sheet: from `start` to `end` cm of its picture. `bend` = (radius of the face,
+    degrees, degrees where it begins) makes a corner."""
     high = gp.heights("kerb")["heights"]
     tall = gp.KERB_WIDE // gp.KERB_ROWS
     high = ndimage.gaussian_filter(high[row * tall:(row + 1) * tall].astype(np.float32), 0.8)
@@ -194,8 +217,8 @@ def stone(kit, row, start=0.3, end=179.7, length=None, bend=None, columns=150, m
     middle = (start + end) / 2 if centre is None else centre
     x = (uu - middle) * ((length or end - start) / (end - start))
     if bend:
-        radius, degrees = bend
-        way = np.radians((uu - 0) / gp.KERB_LONG * degrees)
+        radius, degrees, first = bend
+        way = np.radians(first + uu / gp.KERB_LONG * degrees)
         far = radius - 16.8 + y
         x, y = far * np.sin(way), far * np.cos(way)
     nu, ns = uu.shape
@@ -241,11 +264,28 @@ def kerb(name):
     if name == "KerbShort":
         stone(kit, 4, 0.3, 89.7, material="Kerb", columns=80)
     elif name == "KerbCurve30":
-        stone(kit, 4, 0.35, 179.65, bend=(300.0, 30.0), material="Kerb")
+        stone(kit, 4, 0.35, 179.65, bend=(ROUND + 16.8, 30.0, 0.0), material="Kerb")
     else:
         stone(kit, KERBS[name], material="Kerb")
     return kit.finish(PACKAGE, title={"KerbSteel": "Kerb with a steel face", "KerbConcrete": "Concrete kerb", "KerbYellow": "Granite kerb, painted yellow"}.get(name, "Granite kerb"),
                       lods=[1.0, 0.35, 0.08], max_texture=2048, sharp=50)
+
+
+def corner():
+    """The rounded end of a pavement at a street corner: a quarter circle round the origin towards +x and +y, with its kerb. The
+    joints lie where those of the two pavements lie that meet there, each two flags wide."""
+    kit = st.Kit("PavementCorner", seed=31)
+    kit.own("Flag", SHEET, tile=500)
+    kit.own("Kerb", STONES, tile=180)
+    cells = iter((5, 0, 2, 4, 1, 3, 0, 5, 2))
+    lines = ((0, 50), (50, 175), (175, ROUND))
+    for x0, x1 in lines:
+        for y0, y1 in lines:
+            across, along = -62.0 + (x1 - x0 - 1), -62.0 + (y1 - y0 - 1)  # a narrow one is the left part of a flag
+            slab(kit, next(cells), x1=across, y1=along, at=(x0 + 62.5, y0 + 62.5), limit=900, disc=(0, 0, ROUND - 0.5))
+    for n, row in enumerate((0, 2, 3)):
+        stone(kit, row, 0.35, 179.65, bend=(ROUND + 16.8, 30.0, 30.0 * n), columns=90, material="Kerb")
+    return kit.finish(PACKAGE, title="Pavement corner with a granite kerb", lods=[1.0, 0.35, 0.08], max_texture=4096, sharp=50)
 
 
 # ---------------------------------------------------------------- iron in the road
@@ -498,7 +538,7 @@ def stack():
 JOBS = {"Surfaces": surfaces}
 JOBS.update({name: (lambda name=name: flag(name, half=name == "FlagHalf")) for name in gp.FLAGS})
 JOBS.update({name: (lambda name=name: kerb(name)) for name in KERBS})
-JOBS.update({"KerbRamp": ramp, "SteamStack": stack, "CatchBasin": basin, "RoadPlate": plate,
+JOBS.update({"KerbRamp": ramp, "PavementCorner": corner, "SteamStack": stack, "CatchBasin": basin, "RoadPlate": plate,
              "ManholeA": lambda: cover("ManholeA", "Water manhole", ["water"], 2600), "ManholeB": lambda: cover("ManholeB", "Sewer manhole", ["round"], 3200),
              "ManholeC": lambda: cover("ManholeC", "Square manhole", ["square"], 3000), "CoverUtility": lambda: cover("CoverUtility", "Utility lid", ["square"], 2200),
              "CoverWater": lambda: cover("CoverWater", "Water valve cover", ["water"], 700), "CoverGas": lambda: cover("CoverGas", "Gas valve cover", ["water"], 700),
