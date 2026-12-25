@@ -811,89 +811,82 @@
  {
   "id": "People/PlayerArms",
   "kind": "skeletal_mesh",
-  "title": "The player's arms and legs, with M Trousers 02",
-  "author": "Mindfront, MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes)",
+  "title": "The player's arms and legs, with Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)",
+  "author": "DJMaesen; ccransh; DanlyVostok",
   "licence": "CC-BY-4.0",
-  "source": "http://www.makehumancommunity.org/node/1497",
-  "changes": "trousers fitted, simplified, recoloured. Peak: sleeves and gloves made for the game",
+  "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+  "changes": "moved onto the game's skeleton and grips, upper sleeves made anew, knuckle guards, wrist strap, cloth, leather, dirt and wear added, recoloured without marks",
   "sources": [
    {
-    "title": "M Trousers 02",
-    "author": "Mindfront",
+    "title": "Fps arms",
+    "author": "DJMaesen",
     "licence": "CC-BY-4.0",
-    "source": "http://www.makehumancommunity.org/node/1497",
-    "taken_from": "https://github.com/k3yg4n/glamcam-makehuman-clothing-assets 92118047e35fd678096eb861751dc58f75c67132"
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    },
    {
-    "title": "MakeHuman base mesh, targets and weights",
-    "author": "MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
-    "licence": "CC0-1.0",
-    "source": "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
-    "taken_from": "https://github.com/makehumancommunity/mpfb2 30c159e4632ce72a6c0c6ec9650987cf432608cc src/mpfb/data"
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    },
    {
-    "title": "MakeHuman shoes, hair, eyes and eyebrows",
-    "author": "MakeHuman team",
-    "licence": "CC0-1.0",
-    "source": "http://www.makehumancommunity.org/clothes.html",
-    "taken_from": "https://github.com/lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f"
-   },
-   {
-    "title": "Fabric002, Fabric005, Leather026",
-    "author": "ambientCG (Lennart Demes)",
-    "licence": "CC0-1.0",
-    "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
    }
   ],
   "files": [
    {
     "path": "People/PlayerArms/PlayerArms.glb",
-    "sha256": "05a3eb973e1ae981437c2e187ce04798fc087c27142c6b17c4f6087d38d9e84e",
-    "bytes": 464732
-   },
-   {
-    "path": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
-    "sha256": "16a1c621d50af0a9aaaca69ddc12a532de4cabedbbfe5824db3d9b3522d3498e",
-    "bytes": 848780
-   },
-   {
-    "path": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
-    "sha256": "776c3fa55074c1c743d85c804b52c29107d6e6ec42deccfe334436b1f2c832ff",
-    "bytes": 1968718
-   },
-   {
-    "path": "People/PlayerArms/T_PlayerSleeves_ORM.jpg",
-    "sha256": "009c08cac879882a217528cc7b9f76ce15faa82ddb26860d375d17a66c1d4481",
-    "bytes": 747842
+    "sha256": "3e7648d74021ae9e89e97130935b668c9f9e9e1aeeaa6a168de00dcc36caa381",
+    "bytes": 1298908
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Color.jpg",
-    "sha256": "cbb23381c7a759ed215499210080b04f721349b78ee004f42d585a2c20427022",
-    "bytes": 454384
+    "sha256": "07b2fa667e2bfbf5a2a37e257267b4114d560d30e05be10831231fc86f262682",
+    "bytes": 718728
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Normal.jpg",
-    "sha256": "3134205820fac7beaae2058415b8f8e6faae0290da25ba3fba3f862f85c047cf",
-    "bytes": 1465500
+    "sha256": "2b40c2524b1f4587d39f179f50815d9a3993cfcf5638435b74884467f7edc95d",
+    "bytes": 2597771
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_ORM.jpg",
-    "sha256": "558885267160792321a7e67bbafa730069301c3694361fb05f41c8bbbca87078",
-    "bytes": 715284
+    "sha256": "ce9d3885bca1a5eab45776e5d173b25ac114d26534fdde1a1f4e368bb84dbdd2",
+    "bytes": 799896
+   },
+   {
+    "path": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
+    "sha256": "4a1ea158d4df2f9e634f2e10764e8d701a28becb2199dbf6d5734c1703b0f49a",
+    "bytes": 313880
+   },
+   {
+    "path": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
+    "sha256": "d624130191ad1808dc08b7878e8435125d22cdb82ad78512fec0c6a99c1b9bb5",
+    "bytes": 963498
+   },
+   {
+    "path": "People/PlayerArms/T_PlayerSleeves_ORM.jpg",
+    "sha256": "81ac9246588f845bd2412fd1bd138af3a73b48034b4bea8dcb79dfc53620ef8a",
+    "bytes": 339573
    }
   ],
   "main": "People/PlayerArms/PlayerArms.glb",
   "materials": {
-   "PlayerSleeves": {
-    "color": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
-    "normal": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
-    "orm": "People/PlayerArms/T_PlayerSleeves_ORM.jpg"
-   },
    "PlayerHands": {
     "color": "People/PlayerArms/T_PlayerHands_Color.jpg",
     "normal": "People/PlayerArms/T_PlayerHands_Normal.jpg",
     "orm": "People/PlayerArms/T_PlayerHands_ORM.jpg"
+   },
+   "PlayerSleeves": {
+    "color": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
+    "normal": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
+    "orm": "People/PlayerArms/T_PlayerSleeves_ORM.jpg"
    }
   },
   "place": {
@@ -906,11 +899,9 @@
    ]
   },
   "triangles": {
-   "whole": 14288,
-   "sleeves": 4551,
-   "gloves": 5608,
-   "trousers": 3030,
-   "shoes": 1099
+   "whole": 33207,
+   "arms": 27557,
+   "legs": 5650
   },
   "lods": [
    1.0,
