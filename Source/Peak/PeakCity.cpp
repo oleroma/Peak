@@ -108,7 +108,7 @@ void APeakCity::Build()
 		{TEXT("M_Glass"), TEXT("M_Glass"), FLinearColor(0.32f, 0.45f, 0.47f), 0.06f, 0.0f},
 		{TEXT("M_Metal"), TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
-		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
+		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.14f, 0.09f, 0.058f), 0.7f, 0.0f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.5f, 1.25f, 0.9f), 1.0f, 0.0f},
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
