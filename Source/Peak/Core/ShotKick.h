@@ -15,6 +15,7 @@ struct KickHabit
 	double Aside;     // sideways per degree of rise, always the same way
 	double Weave;     // and swinging from side to side
 	double WeaveShots; // once around in this many shots
+	double Throw;     // how much more than the barrel one's own view jumps, all of which comes back
 	double Settle;    // how fast the view comes back, per second
 	double Returns;   // the share that comes back by itself, the rest is the shooter's work
 	double RollDeg;   // the head is knocked over a little
@@ -24,11 +25,11 @@ struct KickHabit
 inline const KickHabit& HabitOf(WeaponId id)
 {
 	static const KickHabit Habits[] = {
-		{.10, .16, 9, 14.0, .60, .35, .45},    // M4A1: straight and quick, wanders a little
-		{.34, .20, 7, 11.0, .55, .70, .75},    // AKM: climbs up and to the right, and rolls
-		{-.06, .09, 12, 17.0, .65, .18, .25},  // MP5: hardly leaves its place
-		{.10, .10, 5, 12.5, .70, .40, .40},    // Glock: flips up and drops back
-		{.16, .08, 3, 8.0, .78, 1.30, 1.90}};  // 870: one long shove
+		{.10, .16, 9, 1.9, 14.0, .60, .60, 1.0},    // M4A1: straight and quick, wanders a little
+		{.34, .20, 7, 1.9, 11.0, .55, 1.10, 1.5},   // AKM: climbs up and to the right, and rolls
+		{-.06, .09, 12, 1.7, 17.0, .65, .32, .55},  // MP5: hardly leaves its place
+		{.10, .10, 5, 1.4, 12.5, .70, .80, .80},    // Glock: flips up and drops back
+		{.16, .08, 3, 1.8, 8.0, .78, 2.10, 2.9}};   // 870: one long shove
 	return Habits[static_cast<int>(id)];
 }
 
@@ -54,7 +55,7 @@ class ShotKick
 public:
 	/** Rise is in degrees and already holds everything about the shooter. The lean turns the kick with the gun. Rolls go from 0 to 1. */
 	template <typename Roll>
-	void Shot(WeaponId id, double riseDeg, double leanDeg, Roll&& roll)
+	void Shot(WeaponId id, double riseDeg, double leanDeg, bool ownEyes, Roll&& roll)
 	{
 		if (id != Gun)
 		{
@@ -68,8 +69,9 @@ public:
 		Burst = std::min(Burst + 1.0, 12.0);
 		SinceShot = 0.0;
 		const double lean = leanDeg * DegToRad, yaw = up * std::sin(lean) + side * std::cos(lean), pitch = up * std::cos(lean) - side * std::sin(lean);
-		Yaw.At += yaw * habit.Returns;
-		Pitch.At += pitch * habit.Returns;
+		const double back = habit.Returns * (ownEyes ? habit.Throw : 1.0);
+		Yaw.At += yaw * back;
+		Pitch.At += pitch * back;
 		OwedYaw += yaw * (1.0 - habit.Returns);
 		OwedPitch += pitch * (1.0 - habit.Returns);
 		const double hard = GetWeapon(id).MuzzleRiseDeg() > 0.0 ? riseDeg / GetWeapon(id).MuzzleRiseDeg() : 1.0;

@@ -87,6 +87,7 @@ Without a phone, `python Tests/fake_dsu_server.py` turns right and back, looks u
 
 - `Source/Peak/Core` holds the rules, with no Unreal in them: gyro, lean, ballistics, anatomy, physiology, weapons and the city.
 - `Source/Peak` connects them to Unreal.
+- `Tools/preview/gun_view.cpp` draws what the player sees of their own gun, picture by picture, without Unreal: a shot, a burst, a reload, a change of guns.
 - `Tests` checks the rules without Unreal: `cmake -S Tests -B Tests/build && cmake --build Tests/build --config Release && ctest --test-dir Tests/build -C Release`. Every `*Tests.cpp` is its own program. `peak_core_tests --export-map map.json` writes the city out for a viewer.
 
 ## Graphics

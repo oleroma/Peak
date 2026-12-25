@@ -34,7 +34,7 @@ Track Shoot(WeaponId id, int shots, double fps, uint64_t seed, double lean = 0.0
 	{
 		if (fired < shots && t >= next - 1e-9)
 		{
-			kick.Shot(id, GetWeapon(id).MuzzleRiseDeg(), lean, [&dice] { return dice.Unit(); });
+			kick.Shot(id, GetWeapon(id).MuzzleRiseDeg(), lean, true, [&dice] { return dice.Unit(); });
 			next += between;
 			++fired;
 		}
@@ -77,9 +77,9 @@ void TestOneShot()
 			1000 * one.SettledAt, one.Pitch, one.MostRoll, one.MostWide, ten.MostPitch, ten.Yaw);
 		EXPECT(one.PeakAt <= .040);                               // a hard push
 		EXPECT(one.SettledAt > .10 && one.SettledAt < .45);       // then a slower way back
-		EXPECT(one.Pitch > .15 * one.MostPitch && one.Pitch < .6 * one.MostPitch); // the rest is the hands' work
+		EXPECT(one.Pitch > .12 * one.MostPitch && one.Pitch < .6 * one.MostPitch); // the rest is the hands' work
 		EXPECT(one.Lowest > one.Pitch - .06 * one.MostPitch);     // it does not bounce
-		EXPECT(one.MostRoll < 2.0 && one.MostWide < 2.5);
+		EXPECT(one.MostRoll < 2.5 && one.MostWide < 3.2);
 		roll[i] = one.MostRoll;
 		settled[i] = one.SettledAt;
 	}
@@ -131,7 +131,7 @@ void TestHandsWorkAgainstIt()
 		ShotKick kick;
 		const double dt = 1.0 / fps;
 		double control = 0.0;
-		kick.Shot(WeaponId::Glock17, 1.6, 0.0, [] { return .5; });
+		kick.Shot(WeaponId::Glock17, 1.6, 0.0, true, [] { return .5; });
 		double lowest = 1e9;
 		for (int i = 0; i < static_cast<int>(1.5 * fps); ++i)
 		{

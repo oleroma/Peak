@@ -1187,7 +1187,7 @@ void APeakCharacter::Fire(const Function& Condition)
 	// Recoil lifts the gun along its own up axis, so a lean turns the climb into a diagonal.
 	const double Control = FMath::Pow(FMath::Max(Condition.Handling, 0.15), 0.7) * (bIsCrouched ? 1.18 : 1.0) * FMath::Lerp(0.85, 1.0, Ads);
 	const double Up = Spec.MuzzleRiseDeg() * Corner.KickScale() / Control;
-	Recoil.Shot(Held, Up, Lean.AngleDeg, [] { return static_cast<double>(FMath::FRand()); });
+	Recoil.Shot(Held, Up, Lean.AngleDeg, IsPlayerControlled(), [] { return static_cast<double>(FMath::FRand()); });
 	Stride.Kick(Up);
 	MakeNoise(1.0f, this, Muzzle);
 }
