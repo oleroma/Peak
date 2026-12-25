@@ -144,6 +144,17 @@ def art(name, image):
     return path
 
 
+def faded(path, keep, mean, contrast=1.0):
+    """A picture with only a part `keep` of its colour, brought to another average: one veneer or cloth serves as several."""
+    from PIL import ImageStat
+
+    i = Image.open(path).convert("RGB")
+    i = Image.blend(i.convert("L").convert("RGB"), i, keep)
+    now = ImageStat.Stat(i).mean
+    bands = [c.point([max(0, min(255, round(m + (v - n) * m / n * contrast))) for v in range(256)]) for c, m, n in zip(i.split(), mean, now)]
+    return art("_".join(map(str, (pathlib.Path(path).stem, keep, *mean))), Image.merge("RGB", bands))
+
+
 def drawing(w, h, colour, fine=2):
     """A picture and a pen for it that works `fine` times larger: finish it with `done`."""
     i = Image.new("RGB", (w * fine, h * fine), colour)
@@ -1069,7 +1080,7 @@ def door_entrance(tex):
         screw(s, (x, 2.2, 161.6), r=0.26)
     _edge_parts(s, (22, 105, 188), 103)
     s.box((0.4, -1.4, 0.05), (89.6, 1.4, 1.2), "black", 0.1)
-    return s, {**DOOR, "wood": wood(tex, "oak", tone="#a9835a", rough=0.44, wear=0.12, wear_colour="#8f7352", dirt=0.3, scratch=0.25, vary=0.05), "groove": Look("#2a1d12", 0.7), "lens": Look("#0a0b0d", 0.05), "plate": Look("#c3b89a", 0.3, 0.9, brushed="x", dirt=0.2)}, (1024, 1024)
+    return s, {**DOOR, "wood": wood({"oak": faded(tex["oak"], 0.7, (132, 104, 77), 1.2)}, "oak", rough=0.44, wear=0.12, wear_colour="#8f7352", dirt=0.3, scratch=0.25, vary=0.05), "groove": Look("#2a1d12", 0.7), "lens": Look("#0a0b0d", 0.05), "plate": Look("#c3b89a", 0.3, 0.9, brushed="x", dirt=0.2)}, (1024, 1024)
 
 
 def door_hotel(tex):
@@ -1508,10 +1519,10 @@ def mouse(tex):
     for z, k, off in ((0, 0.93, 0), (0.4, 1.0, 0), (1.5, 1.0, 0), (2.5, 0.9, 0.3), (3.2, 0.68, 0.75), (3.6, 0.34, 1.0), (3.68, 0.05, 1.1)):
         rows.append((z, [(3.1 * k * math.cos(a) * (1 - 0.1 * math.sin(a)), 5.7 * k * math.sin(a) + off) for a in [i * 2 * math.pi / 18 for i in range(18)]]))
     loft(s, rows, "shell", "z", (False, True))
-    s.box((-0.07, -5.2, 2.0), (0.07, -0.6, 3.52), "gap", 0, turn=None)
-    s.lathe((0, -2.7, 2.6), [(0.75, -0.35), (0.85, -0.2), (0.85, 0.2), (0.75, 0.35)], "gap", 12, "x")
-    s.pipe([(0, -5.4, 0.9), (0, -7.2, 0.7), (0.6, -10, 0.2), (2.4, -13, 0.2)], 0.2, "shell", 5)
-    return s, {"shell": SHELL, "gap": GAP}, (256, 256)
+    s.profile([(-5.71, 1.5), (-4.85, 2.52), (-3.14, 3.22), (-0.94, 3.62), (-0.94, 3.3), (-3.0, 2.9), (-4.5, 2.2), (-5.4, 1.4)], -0.06, 0.06, "gap", "x", 0)  # between the two keys
+    s.lathe((0, -2.9, 2.72), [(0, -0.36), (0.7, -0.36), (0.82, -0.2), (0.82, 0.2), (0.7, 0.36), (0, 0.36)], "gap", 14, "x")
+    s.pipe([(0, -5.2, 0.75), (0, -6.4, 0.7), (0, -7.6, 0.45), (0.5, -10, 0.2), (2.2, -13, 0.2), (2.6, -16, 0.2)], [0.34, 0.3, 0.2, 0.2, 0.2, 0.2], "shell", 6)
+    return s, {"shell": Look("#1d1e20", 0.42, vary=0.03, dirt=0.2, smudge=0.1), "gap": GAP}, (256, 256)
 
 
 def pc_tower(tex):
@@ -1620,7 +1631,7 @@ LAMINATE = Look("#d9d7d0", 0.42, grit=0.06, grit_size=0.1, vary=0.02, dirt=0.25,
 
 def _cloth(tex, tone="#ffffff", **more):
     """Dense wool as on screens and seats."""
-    return Look(tone, 0.95, picture=tex["wool"], picture_cm=32, vary=0.04, grit=0.25, grit_size=0.1, dirt=0.3, smudge=0.0, **more)
+    return Look(tone, 0.95, picture=faded(tex["wool"], 0.0, (206, 206, 206), 1.8), picture_cm=32, vary=0.04, grit=0.25, grit_size=0.1, dirt=0.3, smudge=0.0, **more)
 
 
 def desk_bench(tex):
@@ -1724,7 +1735,7 @@ def table_meeting(tex):
     s.box((-15.3, 5.2, 74.2), (15.3, 5.9, 74.34), "gap", 0)
     s.pipe([(-6, 5.6, 74.3), (-7, 9, 74.9), (-10, 14, 74.4), (-17, 19, 74.4), (-22, 17, 74.4), (-24, 22, 74.4)], 0.3, "black", 6)
     s.box((-26, 22, 74.05), (-23, 26.4, 75.2), "black", 0.2, turn=("z", 14, (-24, 22, 74)))
-    return s, {"wood": wood(tex, "oak", tone="#cdb797", rough=0.42, wear=0.08, wear_colour="#b0936c", dirt=0.2, scratch=0.15, vary=0.05), "metal": coat("#2a2c2e", 0.42, grime=0.25, scratch=0.2), "alu": ALU, "black": BLACK, "gap": GAP}, (1024, 1024)
+    return s, {"wood": wood({"oak": faded(tex["oak"], 0.6, (198, 176, 146), 1.15)}, "oak", rough=0.42, wear=0.08, wear_colour="#c4ae90", dirt=0.2, scratch=0.15, vary=0.05), "metal": coat("#2a2c2e", 0.42, grime=0.25, scratch=0.2), "alu": ALU, "black": BLACK, "gap": GAP}, (1024, 1024)
 
 
 def pedestal(tex):
@@ -2041,8 +2052,7 @@ def flipchart(tex):
     for x, c in ((-20, (0.03, 0.03, 0.035)), (-4, (0.4, 0.04, 0.03))):
         s.rod((x - 6, 4.2, 78.4), (x + 7, 4.4, 78.4), 0.85, "pen", 10, 0.1, tint=c, turn=around(lean))
     m = around(lean)
-    a, b = m @ V((-24, -2, 172)), m @ V((24, -2, 172))
-    for top, foot in ((a, (-34, 36, 1.2)), (b, (34, 36, 1.2)), (m @ V((0, -2, 172)), (0, -46, 1.2))):
+    for top, foot in ((m @ V((-26, -2.5, 172)), m @ V((-35, -2.5, 0.9))), (m @ V((26, -2.5, 172)), m @ V((35, -2.5, 0.9))), (m @ V((0, -3, 172)), (0, -62, 1.2))):
         s.rod(tuple(top), foot, 1.25, "metal", 12, 0)
         s.lathe((foot[0], foot[1], 0), [(1.7, 0), (1.7, 2.2), (1.3, 3.4)], "black", 12)
     r = random.Random(8)
@@ -2193,7 +2203,7 @@ def printer_floor(tex):
                "green": Look("#2d7d43", 0.35), "red": Look("#a02a1d", 0.35), "x": BLACK}, (1024, 1024)
 
 
-SNACKS = ("CRUNZ", "NUTTO", "POMPI", "SALTI", "MOCCA", "FIZZA", "KORNA", "BERRO", "CHOKA", "ZITRO", "WAFLO", "PUFFI", "AQUIL", "TROPI", "GUMMO", "RIFFEL")
+SNACKS = ("CHIPS", "NUTS", "RINGS", "SALT", "COFFEE", "SODA", "CORN", "BERRY", "COCOA", "LEMON", "WAFER", "PUFFS", "WATER", "PEACH", "GUM", "STICKS")
 
 
 def _snack_strip():
@@ -2423,35 +2433,70 @@ def security_desk(tex):
     return s, looks, (1024, 1024)
 
 
-def speed_gate(tex):
-    """One side of a passage: people walk along y; its glass wing reaches 45 cm towards +x. The other side is the same, turned by 180 degrees."""
-    s = Shape(503)
+def _gate(s, x):
+    """The cabinet beside a lane of the gate, 20 wide and 110 long, its middle at x."""
+    before = [o for parts in s.parts.values() for o in parts]
     slab(s, (-10, -55, 10, 55), 3.0, 0, 97, "steel", axis="z", soft=0.3, n=4)
     slab(s, (-9.4, -54.4, 9.4, 54.4), 2.6, 96.9, 100, "black", axis="z", soft=0.6, n=4)
     slab(s, (-10.6, -55.6, 10.6, 55.6), 3.2, 0, 1.4, "dark", axis="z", soft=0.3, n=4)
-    for k in (-1, 1):  # dark panes with the reader at each end, the slot in which the wing turns
+    for k in (-1, 1):  # dark panes at each end, the slot in which the wing turns, the reader
         y0, y1 = sorted((k * 48, k * 26))
         slab(s, (y0, 30, y1, 84), 1.2, 9.95, 10.15, "black", axis="x", soft=0.08, n=2)
         slab(s, (y0, 30, y1, 84), 1.2, -9.95, -10.15, "black", axis="x", soft=0.08, n=2)
         s.box((-6.4, min(k * 50, k * 34), 99.9), (6.4, max(k * 50, k * 34), 100.35), "reader", 0.1, fit=(0, -6.4 * k, 6.4 * k, 1, k * 34, k * 50))
-    s.box((9.7, -1.4, 10), (10.2, 1.4, 96), "dark", 0)
-    s.box((-10.2, -1.4, 10), (-9.7, 1.4, 96), "dark", 0)
-    s.rod((10.6, 0, 14), (10.6, 0, 96), 1.1, "steel", 12)
-    loft(s, [(-0.5, rounded((11, 16, 55, 95), 6, 5)), (0.5, rounded((11, 16, 55, 95), 6, 5))], "x", "y", (True, True), node="Glass")
-    for z in (24, 86):
-        s.box((9.6, -1.3, z - 2.4), (15, 1.3, z + 2.4), "steel", 0.25)
-    # a lit line along the top and an arrow at each end
-    for x in (-8.6, 8.2):
-        s.box((x, -30, 99.95), (x + 0.4, 30, 100.12), "x", 0, node="Glow", skip="-z")
+        x0, x1 = sorted((k * 9.7, k * 10.2))
+        s.box((x0, -1.4, 10), (x1, 1.4, 96), "dark", 0)
+    for x0 in (-8.6, 8.2):  # a lit line along the top and an arrow at each end
+        s.box((x0, -30, 99.95), (x0 + 0.4, 30, 100.12), "x", 0, node="Glow", skip="-z")
     for k in (-1, 1):
         y = k * 55.05
         s.profile([(-2.6, 72), (0, 75.4), (2.6, 72), (0.9, 72), (0.9, 67), (-0.9, 67), (-0.9, 72)], min(y, y + k * 0.12), max(y, y + k * 0.12), "x", "y", 0, node="Glow")
+    swing(s, shift(x, 0, 0), before)
+
+
+def _wing(s, x, k, wide=0):
+    """The glass wing on the side k of the cabinet at x: shut, or `wide` degrees open towards -y."""
+    before = [o for parts in s.parts.values() for o in parts]
+    loft(s, [(-0.5, rounded((0.6, 16, 43.9, 95), 6, 5)), (0.5, rounded((0.6, 16, 43.9, 95), 6, 5))], "x", "y", (True, True), node="Glass")
+    s.rod((0, 0, 14), (0, 0, 96), 1.1, "steel", 12)
+    for z in (24, 86):
+        s.box((-0.9, -1.3, z - 2.4), (4.6, 1.3, z + 2.4), "steel", 0.25)
+    swing(s, shift(x + k * 10.8, 0, 0) @ turned("z", (0 if k > 0 else 180) - k * wide), before)
+
+
+def _gate_looks():
     i, d = drawing(128, 160, "#0b0c0e")
     for k in range(4):
         q = 30 + k * 24
         d.arc((100 - q, 150 - q, 100 + q, 150 + q), -45, 45, fill="#9fa6aa", width=9)
     d.rounded_rectangle((50, 112, 88, 188), 8, outline="#9fa6aa", width=8)
-    return s, {"steel": Look("#b2b4b6", 0.32, 1.0, brushed="y", vary=0.03, dirt=0.25, smudge=0.12, scratch=0.2), "black": Look("#0a0b0c", 0.12, smudge=0.2, dirt=0.1, vary=0.03), "dark": RUBBER, "reader": Look("#ffffff", 0.14, picture=art("gate", done(i)), smudge=0.2), "x": BLACK}, (1024, 1024)
+    return {"steel": Look("#b2b4b6", 0.32, 1.0, brushed="y", vary=0.03, dirt=0.25, smudge=0.12, scratch=0.2), "black": Look("#0a0b0c", 0.12, smudge=0.2, dirt=0.1, vary=0.03), "dark": RUBBER, "reader": Look("#ffffff", 0.14, picture=art("gate", done(i)), smudge=0.2), "x": BLACK}
+
+
+def speed_gate(tex):
+    """A lane, 90 clear between two cabinets, shut by two wings; people walk along y."""
+    s = Shape(503)
+    for k in (-1, 1):
+        _gate(s, k * 55)
+        _wing(s, k * 55, -k)
+    return s, _gate_looks(), (1024, 1024)
+
+
+def speed_gate_open(tex):
+    s = Shape(516)
+    for k in (-1, 1):
+        _gate(s, k * 55)
+        _wing(s, k * 55, -k, 84)
+    return s, _gate_looks(), (1024, 1024)
+
+
+def speed_gate_next(tex):
+    """One more lane to the right of the last: a cabinet with its wing, and the wing on the free side of the cabinet that stands there."""
+    s = Shape(517)
+    _gate(s, 55)
+    _wing(s, 55, -1)
+    _wing(s, -55, 1)
+    return s, _gate_looks(), (1024, 1024)
 
 
 def _cushion(s, box, z0, z1, material, soft=2.2, n=4, puff=1.0, **more):
@@ -2539,12 +2584,12 @@ def letterboxes(tex):
             if r.random() < 0.3:
                 s.box((x0 + 6, d - 4, z1 - 3.6), (x0 + 6 + r.uniform(10, 17), d + r.uniform(3, 6), z1 - 3.0), "letter", 0, tint=r.choice(((1, 1, 1), (0.85, 0.35, 0.25), (0.9, 0.86, 0.74))), turn=("x", r.uniform(-8, 2), (0, d, z1 - 3)))
     i, q = drawing(160, 54, "#dbd9d1")
-    q.text((160, 56), "Novak / 17 B", font=font(44, "Regular"), fill="#2c2f32", anchor="mm")
+    q.text((160, 56), "17 B", font=font(44, "Regular"), fill="#2c2f32", anchor="mm")
     return s, {"steel": Look("#a3a7a9", 0.36, 0.95, brushed="x", vary=0.04, dirt=0.35, smudge=0.14, scratch=0.25), "dark": GAP, "plate": Look("#ffffff", 0.4, picture=art("letter_name", done(i))), "brass": STEEL, "letter": Look("#d9d6cc", 0.85, vary=0.05)}, (1024, 1024)
 
 
-FIRMS = ((41, "Belvedere Sky Bar"), (38, "Norvane Asset Partners"), (35, "Keldt & Moorlin, Attorneys"), (32, "Ostrevia Insurance"), (29, "Tamsin Vore Architects"), (26, "Lumenkraft Energy"), (23, "Pellworth Audit"), (20, "Mirador Conference Centre"), (17, "Halvorsen Dentistry"), (14, "Quillfeather Press"),
-         (11, "Solvane Software"), (8, "Ambermere Travel"), (5, "Fit & Well Studio"), (2, "Canteen  ·  Terrace"), (0, "Reception  ·  Post  ·  Security"))
+FLOORS = ((42, "Terrace"), (41, "Bar  ·  Restaurant"), (39, "Offices"), (36, "Offices"), (33, "Offices"), (30, "Conference rooms"), (27, "Offices"), (24, "Offices"), (21, "Offices"), (18, "Library"),
+          (15, "Offices"), (12, "Offices"), (9, "Canteen"), (4, "Fitness"), (0, "Reception  ·  Post  ·  Security"))
 
 
 def directory_board(tex):
@@ -2560,7 +2605,7 @@ def directory_board(tex):
     d.text((96, 206), "Tower B", font=font(44, "Regular"), fill="#a08a5c", anchor="lm")
     d.line((96, 262, 1184, 262), fill="#a08a5c", width=4)
     y = 330
-    for floor, firm in FIRMS:
+    for floor, firm in FLOORS:
         d.text((178, y), "G" if not floor else str(floor), font=font(46, "SemiBold"), fill="#c0a873", anchor="rm")
         d.text((236, y), firm, font=font(42, "Regular"), fill="#dcdbd5", anchor="lm")
         d.line((236, y + 44, 1184, y + 44), fill="#2e343a", width=2)
@@ -2720,7 +2765,7 @@ def _carton(s, x0, y0, z0, x1, y1, z1, a=0.0, r=None):
 def _carton_looks():
     r = random.Random(3)
     i, d = drawing(256, 170, "#dbd9d2")
-    d.text((24, 40), "TO:  T. Marlow", font=font(38, "SemiBold"), fill="#26282b", anchor="lm")
+    d.text((24, 40), "TO:  17 B", font=font(38, "SemiBold"), fill="#26282b", anchor="lm")
     d.text((24, 92), "Tower B, 23rd floor", font=font(34, "Regular"), fill="#26282b", anchor="lm")
     d.line((20, 128, 492, 128), fill="#26282b", width=4)
     x = 30
@@ -3231,3 +3276,88 @@ def radiator(tex):
     for k in range(4):
         d.rectangle((k * 32 + 4, 12, k * 32 + 25, 116), fill="#171819")
     return s, {"paint": coat("#d3d3cd", 0.38, grime=0.2, dirt=0.4), "gap": GAP, "grid": Look("#ffffff", 0.4, picture=art("heater_grid", done(i)), picture_cm=5.4), "white": PLASTIC, "brass": CHROME}, (1024, 1024)
+
+
+def _railing(s, x0, x1, slope, pitch, first, posts, tread):
+    """Bars between two flats under a round rail of steel, 100 above the line through the edges of the steps, which starts at (x0, 0)."""
+    line = lambda x: slope * (x - x0)
+
+    def flat(lo, hi, deep):
+        s.profile([(x0, line(x0) + lo), (x1, line(x1) + lo), (x1, line(x1) + hi), (x0, line(x0) + hi)], -deep, deep, "paint", "y", 0.12, grain="x")
+
+    s.rod((x0, 0, line(x0) + 97.8), (x1, 0, line(x1) + 97.8), 2.15, "steel", 18, 0, grain="x")
+    flat(90.2, 91.4, 1.9)
+    flat(9, 10.2, 1.9)
+    x = first
+    while x < x1:
+        if not any(abs(x - p) < 1 for p in posts):
+            s.rod((x, 0, line(x) + 9.8), (x, 0, line(x) + 90.6), 0.62, "paint", 8, 0)
+        x += pitch
+    for p in posts:
+        foot = tread(p)
+        s.box((p - 2, -2, foot), (p + 2, 2, line(p) + 91.2), "paint", 0.3, 2)
+        s.box((p - 0.5, -0.5, line(p) + 91), (p + 0.5, 0.5, line(p) + 96), "paint", 0)
+        s.box((p - 4.6, -4.6, foot), (p + 4.6, 4.6, foot + 0.9), "paint", 0.2)
+        for a in (-3.4, 3.4):
+            for b in (-3.4, 3.4):
+                s.lathe((p + a, b, foot + 0.9), [(0.75, 0), (0.7, 0.45), (0, 0.5)], "steel", 6)
+    for x in (x0 + 3, x1 - 3):  # where the rail rests between its posts
+        s.box((x - 0.5, -0.5, line(x) + 91), (x + 0.5, 0.5, line(x) + 96), "paint", 0)
+    return {"paint": coat("#34373a", 0.42, grit=0.12, wear=0.16, scratch=0.2, dirt=0.3), "steel": Look("#b2b4b6", 0.28, 1.0, brushed="x", vary=0.03, dirt=0.25, smudge=0.14, scratch=0.2)}
+
+
+def stair_railing(tex):
+    """Pieces join end to end every 120 cm."""
+    s = Shape(704)
+    return s, _railing(s, -60, 60, 0, 12, -54, (-30, 30), lambda x: 0), (1024, 1024)
+
+
+def stair_railing_slope(tex):
+    """For a flight of steps 18 high and 27.5 deep that rises to +x. It starts on the lower floor one step's depth before the first riser and ends at (220, 144), the edge of
+    the landing after eight steps, where another piece, or a straight one, goes on."""
+    s = Shape(705)
+    return s, _railing(s, 0, 220, 18 / 27.5, 11, 5.5, (49.5, 170.5), lambda x: math.floor(x / 27.5) * 18), (1024, 1024)
+
+
+def chair_meeting(tex):
+    """A light moulded shell on a frame of chromed tube, as they stand in rows and stacks."""
+    s = Shape(706)
+    # the line from the front edge of the seat to the top of the back, half its width, how far its sides turn up or forward
+    middle = [(21.6, 42.6, 19.5, 0.0), (21.0, 44.4, 21.0, 0.1), (18.6, 45.7, 22.2, 0.3), (13.5, 46.1, 23.0, 0.8), (7, 45.4, 23.4, 1.5), (0, 44.7, 23.4, 2.1), (-7, 44.4, 23.2, 2.7), (-12.5, 44.9, 22.8, 3.4), (-16.4, 46.6, 22.3, 4.2), (-19.0, 49.6, 21.9, 5.0), (-20.6, 53.6, 21.8, 5.4),
+              (-21.6, 58.4, 22.0, 5.3), (-22.6, 63.6, 22.2, 4.9), (-23.8, 69, 22.2, 4.4), (-25.1, 74, 21.8, 3.9), (-26.2, 78, 20.8, 3.4), (-26.9, 80.6, 19.0, 3.0), (-27.3, 82.0, 16.4, 2.7)]
+    n = 12
+    bm = bmesh.new()
+    faces = []
+    for thick in (0.0, 0.75):
+        rows = []
+        for i, (y, z, half, curl) in enumerate(middle):
+            a, b = middle[max(i - 1, 0)], middle[min(i + 1, len(middle) - 1)]
+            along = V((0, b[0] - a[0], b[1] - a[1])).normalized()
+            out = V((0, along.z, -along.y))  # under the seat and behind the back
+            if out.z > 0:
+                out = -out
+            row = []
+            for k in range(n + 1):
+                u = 2 * k / n - 1
+                lift = curl * abs(u) ** 2.4
+                row.append(bm.verts.new(V((half * math.sin(u * math.pi / 2) if abs(u) < 0 else half * u, y, z)) - out * lift + out * thick))
+            rows.append(row)
+        faces.append(rows)
+    for rows in faces:
+        for one, two in zip(rows, rows[1:]):
+            for k in range(n):
+                bm.faces.new((one[k], one[k + 1], two[k + 1], two[k]))
+    inner, outer = faces
+    rim = [(0, k) for k in range(n)] + [(j, n) for j in range(len(middle) - 1)] + [(len(middle) - 1, k) for k in range(n, 0, -1)] + [(j, 0) for j in range(len(middle) - 1, 0, -1)]
+    for p, q in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new((inner[p[0]][p[1]], inner[q[0]][q[1]], outer[q[0]][q[1]], outer[p[0]][p[1]]))
+    s.add(bm, "shell", grain="y")
+    for k in (-1, 1):  # a leg in front, the bow under the seat, a leg behind
+        s.pipe([(k * 24.5, 21.5, 0.8), (k * 23.2, 20.4, 14), (k * 21.0, 18.6, 36), (k * 20.4, 17.6, 40.4), (k * 19.6, 15.2, 42.6), (k * 19.0, 11, 43.2), (k * 18.6, 0, 42.7), (k * 18.8, -9, 42.4), (k * 19.4, -13.4, 41.6), (k * 20.2, -15.6, 39), (k * 21.4, -18.4, 32), (k * 25, -27.6, 0.8)], 1.05, "steel", 10)
+        for x, y in ((k * 24.55, 21.6), (k * 25.05, -27.7)):
+            s.lathe((x, y, 0), [(1.45, 0), (1.45, 1.8), (1.15, 2.6)], "black", 12)
+    for y, z in ((11, 43.0), (-6.5, 42.4)):
+        s.rod((-19, y, z), (19, y, z), 0.8, "steel", 10, 0)
+        for x in (-9, 9):
+            s.box((x - 2, y - 1.5, z - 0.4), (x + 2, y + 1.5, z + 2.2), "black", 0.3)
+    return s, {"shell": Look("#c6c8c5", 0.46, grit=0.3, grit_size=0.1, vary=0.02, dirt=0.2, smudge=0.12, scratch=0.15), "steel": CHROME, "black": RUBBER}, (1024, 1024)
