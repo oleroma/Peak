@@ -1,0 +1,2521 @@
+[
+ {
+  "id": "Street/FrontArchBay",
+  "kind": "static_mesh",
+  "title": "ArchBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_09 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontArchBay/FrontArchBay.glb",
+    "sha256": "2e958c561baac8d8f4de4c173af9f22c1cdcd034d37977c8d44f6ce72d50b042",
+    "bytes": 97584
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_arm_2k.jpg",
+    "sha256": "9fb4fe69ec02ca30bcdbb55d686585ae3d982c2782ac8c2125d3eaadf2c3c9fb",
+    "bytes": 2757145,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_diff_2k.jpg",
+    "sha256": "a8d716e62626f1fecdeab31ab7a8fc33f81a4f9f4dc3f23be35171b080db47a9",
+    "bytes": 3116669,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_nor_gl_2k.jpg",
+    "sha256": "4507c59ed9a821a5040a20d5eabc7c61adb5c87a1ca475bd5df0bba623f61b9e",
+    "bytes": 4511408,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontArchBay/FrontArchBay.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_09/brick_wall_09_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_09/brick_wall_09_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_09/brick_wall_09_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.4735,
+     0.3968,
+     0.2747
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2074,
+  "box_cm": [
+   [
+    -101.6,
+    -18.0,
+    0.0
+   ],
+   [
+    101.6,
+    11.0,
+    304.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontArchGable",
+  "kind": "static_mesh",
+  "title": "ArchGable",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_09 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontArchGable/FrontArchGable.glb",
+    "sha256": "b9d65df53570fdc78810a0cb04e76afea42642fbadd1f490a416cf60d660c60b",
+    "bytes": 53528
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_arm_2k.jpg",
+    "sha256": "9fb4fe69ec02ca30bcdbb55d686585ae3d982c2782ac8c2125d3eaadf2c3c9fb",
+    "bytes": 2757145,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_diff_2k.jpg",
+    "sha256": "a8d716e62626f1fecdeab31ab7a8fc33f81a4f9f4dc3f23be35171b080db47a9",
+    "bytes": 3116669,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_nor_gl_2k.jpg",
+    "sha256": "4507c59ed9a821a5040a20d5eabc7c61adb5c87a1ca475bd5df0bba623f61b9e",
+    "bytes": 4511408,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontArchGable/FrontArchGable.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_09/brick_wall_09_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_09/brick_wall_09_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_09/brick_wall_09_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.4735,
+     0.3968,
+     0.2747
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1228,
+  "box_cm": [
+   [
+    -171.6,
+    -31.0,
+    0.0
+   ],
+   [
+    171.6,
+    16.0,
+    164.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontArchTop",
+  "kind": "static_mesh",
+  "title": "ArchTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_09 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontArchTop/FrontArchTop.glb",
+    "sha256": "b660b286149882a9a30ad6fe10c33a04ec26ca5c81c17cd4af4c3401c7d0cee7",
+    "bytes": 101580
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_arm_2k.jpg",
+    "sha256": "9fb4fe69ec02ca30bcdbb55d686585ae3d982c2782ac8c2125d3eaadf2c3c9fb",
+    "bytes": 2757145,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_diff_2k.jpg",
+    "sha256": "a8d716e62626f1fecdeab31ab7a8fc33f81a4f9f4dc3f23be35171b080db47a9",
+    "bytes": 3116669,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_09/brick_wall_09_nor_gl_2k.jpg",
+    "sha256": "4507c59ed9a821a5040a20d5eabc7c61adb5c87a1ca475bd5df0bba623f61b9e",
+    "bytes": 4511408,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_09/brick_wall_09_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontArchTop/FrontArchTop.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_09/brick_wall_09_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_09/brick_wall_09_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_09/brick_wall_09_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.4735,
+     0.3968,
+     0.2747
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2196,
+  "box_cm": [
+   [
+    -105.6,
+    -34.0,
+    0.0
+   ],
+   [
+    105.6,
+    21.0,
+    189.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontBrownstoneBay",
+  "kind": "static_mesh",
+  "title": "BrownstoneBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontBrownstoneBay/FrontBrownstoneBay.glb",
+    "sha256": "666c8f58c5f868f38e1ecd342c8560b68fd2811f04a6f4c51fc7f2ab3472ec08",
+    "bytes": 47624
+   }
+  ],
+  "main": "Street/FrontBrownstoneBay/FrontBrownstoneBay.glb",
+  "materials": {
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.0723,
+     0.0452
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1204,
+  "box_cm": [
+   [
+    -121.9,
+    -20.0,
+    0.0
+   ],
+   [
+    121.9,
+    30.0,
+    352.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontBrownstoneBayBow",
+  "kind": "static_mesh",
+  "title": "BrownstoneBayBow",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontBrownstoneBayBow/FrontBrownstoneBayBow.glb",
+    "sha256": "a710062eebb8aec155628a923ea0cc9e1e5229d137035330ef5b007d07487eb6",
+    "bytes": 52856
+   }
+  ],
+  "main": "Street/FrontBrownstoneBayBow/FrontBrownstoneBayBow.glb",
+  "materials": {
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.0723,
+     0.0452
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1360,
+  "box_cm": [
+   [
+    -121.9,
+    -20.0,
+    0.0
+   ],
+   [
+    121.9,
+    30.0,
+    352.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontBrownstoneBayGable",
+  "kind": "static_mesh",
+  "title": "BrownstoneBayGable",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontBrownstoneBayGable/FrontBrownstoneBayGable.glb",
+    "sha256": "26dcd6ffe8a2ffe221664ee0f00c6d29f39c7fbdfe88bf0c18bb0d9af6c11b0a",
+    "bytes": 49020
+   }
+  ],
+  "main": "Street/FrontBrownstoneBayGable/FrontBrownstoneBayGable.glb",
+  "materials": {
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.0723,
+     0.0452
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1232,
+  "box_cm": [
+   [
+    -121.9,
+    -20.0,
+    0.0
+   ],
+   [
+    121.9,
+    30.0,
+    352.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontBrownstoneTop",
+  "kind": "static_mesh",
+  "title": "BrownstoneTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontBrownstoneTop/FrontBrownstoneTop.glb",
+    "sha256": "dd55f1776edba4e066bc46ad215d0b399dc79b24358d466cd77e9550f79a86fe",
+    "bytes": 55616
+   }
+  ],
+  "main": "Street/FrontBrownstoneTop/FrontBrownstoneTop.glb",
+  "materials": {
+   "Metal": {
+    "tint": [
+     0.2664,
+     0.1812,
+     0.1356
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.0723,
+     0.0452
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1366,
+  "box_cm": [
+   [
+    -121.9,
+    -30.0,
+    0.0
+   ],
+   [
+    121.9,
+    84.0,
+    162.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontIronBay",
+  "kind": "static_mesh",
+  "title": "IronBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontIronBay/FrontIronBay.glb",
+    "sha256": "a1c9f27392b3be48145ec99cbc2344ce6ef51e46b73b926114ac13087b00a41a",
+    "bytes": 127712
+   }
+  ],
+  "main": "Street/FrontIronBay/FrontIronBay.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3059,
+  "box_cm": [
+   [
+    -137.2,
+    -22.0,
+    0.0
+   ],
+   [
+    137.2,
+    34.0,
+    390.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontIronColumn",
+  "kind": "static_mesh",
+  "title": "IronColumn",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontIronColumn/FrontIronColumn.glb",
+    "sha256": "480bcd34d4fa16bb0de97370365ef3f9334308e16faf140c0229c0964287f6d4",
+    "bytes": 76624
+   }
+  ],
+  "main": "Street/FrontIronColumn/FrontIronColumn.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1830,
+  "box_cm": [
+   [
+    -22.5,
+    -7.5,
+    0.0
+   ],
+   [
+    22.5,
+    37.5,
+    333.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontIronEnd",
+  "kind": "static_mesh",
+  "title": "IronEnd",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontIronEnd/FrontIronEnd.glb",
+    "sha256": "f25e2c09a3a55c39f945a1d271de2d27cea6a59204da6a37430d1038477cf02b",
+    "bytes": 27580
+   }
+  ],
+  "main": "Street/FrontIronEnd/FrontIronEnd.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 640,
+  "box_cm": [
+   [
+    -21.0,
+    -22.0,
+    0.0
+   ],
+   [
+    21.0,
+    38.0,
+    390.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontIronPediment",
+  "kind": "static_mesh",
+  "title": "IronPediment",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontIronPediment/FrontIronPediment.glb",
+    "sha256": "55bfad0ded109bed0da3a604f4f576a457fd47021bda72eb464ebae6d12e052e",
+    "bytes": 21788
+   }
+  ],
+  "main": "Street/FrontIronPediment/FrontIronPediment.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 582,
+  "box_cm": [
+   [
+    -175.1,
+    -2.0,
+    -10.0
+   ],
+   [
+    175.1,
+    70.0,
+    137.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontIronTop",
+  "kind": "static_mesh",
+  "title": "IronTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontIronTop/FrontIronTop.glb",
+    "sha256": "79978091529acbe3209939df081f8716075c2145360f119b2270dd8a3cad5b9c",
+    "bytes": 59108
+   }
+  ],
+  "main": "Street/FrontIronTop/FrontIronTop.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1456,
+  "box_cm": [
+   [
+    -139.2,
+    -30.0,
+    0.0
+   ],
+   [
+    139.2,
+    96.0,
+    167.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontIronTopEnd",
+  "kind": "static_mesh",
+  "title": "IronTopEnd",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontIronTopEnd/FrontIronTopEnd.glb",
+    "sha256": "2ee5a1c214c9432673c14679445bd2e512f52840b6334e1321ae8b65817b5bf2",
+    "bytes": 51008
+   }
+  ],
+  "main": "Street/FrontIronTopEnd/FrontIronTopEnd.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1268,
+  "box_cm": [
+   [
+    -23.0,
+    -30.0,
+    0.0
+   ],
+   [
+    23.0,
+    96.0,
+    257.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontLoftBay",
+  "kind": "static_mesh",
+  "title": "LoftBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_006 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontLoftBay/FrontLoftBay.glb",
+    "sha256": "091bdebf810a18dedac5cff824e0cd9d2fb4cb9b3b249153ade42f5ebe4d9ae8",
+    "bytes": 237684
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "sha256": "dc313e13bd12687bd8827b5e439c1ea2b56fbc883d935f26132b44781a21be14",
+    "bytes": 2567917,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "sha256": "6b5e1102e30d38c8b7c9885013bbb063817575567487fbdcf2671ebba5256a4b",
+    "bytes": 4337453,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "sha256": "229b2263753614807f5acd72370e00c47b411088c2bd100a65d62ed17ba67be9",
+    "bytes": 3471088,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontLoftBay/FrontLoftBay.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "tinted": true
+   },
+   "Frame": {
+    "tint": [
+     0.2016,
+     0.2542,
+     0.2159
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.2747,
+     0.2542,
+     0.2159
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5101,
+  "box_cm": [
+   [
+    -203.2,
+    -24.0,
+    0.0
+   ],
+   [
+    203.2,
+    19.0,
+    365.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontLoftGable",
+  "kind": "static_mesh",
+  "title": "LoftGable",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_006 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontLoftGable/FrontLoftGable.glb",
+    "sha256": "b61376dc84bf9282e6df10ad0d1b27c46804f685bc4937322845049bcad5c7d4",
+    "bytes": 12204
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "sha256": "dc313e13bd12687bd8827b5e439c1ea2b56fbc883d935f26132b44781a21be14",
+    "bytes": 2567917,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "sha256": "6b5e1102e30d38c8b7c9885013bbb063817575567487fbdcf2671ebba5256a4b",
+    "bytes": 4337453,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "sha256": "229b2263753614807f5acd72370e00c47b411088c2bd100a65d62ed17ba67be9",
+    "bytes": 3471088,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontLoftGable/FrontLoftGable.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.2747,
+     0.2542,
+     0.2159
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 252,
+  "box_cm": [
+   [
+    -298.6,
+    -34.0,
+    0.0
+   ],
+   [
+    298.6,
+    23.0,
+    133.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontLoftTop",
+  "kind": "static_mesh",
+  "title": "LoftTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_006 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontLoftTop/FrontLoftTop.glb",
+    "sha256": "892d3d68af3341dd90653a43dbb1b63d5f0d855da96d7b8fe73a513988dab700",
+    "bytes": 58920
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "sha256": "dc313e13bd12687bd8827b5e439c1ea2b56fbc883d935f26132b44781a21be14",
+    "bytes": 2567917,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "sha256": "6b5e1102e30d38c8b7c9885013bbb063817575567487fbdcf2671ebba5256a4b",
+    "bytes": 4337453,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "sha256": "229b2263753614807f5acd72370e00c47b411088c2bd100a65d62ed17ba67be9",
+    "bytes": 3471088,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontLoftTop/FrontLoftTop.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.2747,
+     0.2542,
+     0.2159
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1356,
+  "box_cm": [
+   [
+    -203.2,
+    -36.0,
+    -0.0
+   ],
+   [
+    203.2,
+    26.0,
+    162.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontLowBay",
+  "kind": "static_mesh",
+  "title": "LowBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_12 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontLowBay/FrontLowBay.glb",
+    "sha256": "135b2d4f4222cf0c13f4bb67441486b51a0726cef97d71db7ba8fe475a677186",
+    "bytes": 78796
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_arm_2k.jpg",
+    "sha256": "bca2e58ab981dd84bd1ab5b14e6defe0a8301e93e6841884822edcf458f53564",
+    "bytes": 3178887,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_diff_2k.jpg",
+    "sha256": "7480bd6f05bef20c2314a8025e24764cfe5889e9c69eeaf76bff7b7b27cf3f45",
+    "bytes": 3731409,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_nor_gl_2k.jpg",
+    "sha256": "c3f60c01b4a294686c441300cad5823f459918b393113377f821961cad788910",
+    "bytes": 4252038,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontLowBay/FrontLowBay.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_12/brick_wall_12_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_12/brick_wall_12_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_12/brick_wall_12_arm_2k.jpg",
+    "tinted": true
+   },
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.552,
+     0.4851,
+     0.3613
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1792,
+  "box_cm": [
+   [
+    -142.2,
+    -18.0,
+    0.0
+   ],
+   [
+    142.2,
+    10.0,
+    331.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontLowGable",
+  "kind": "static_mesh",
+  "title": "LowGable",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_12 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontLowGable/FrontLowGable.glb",
+    "sha256": "faa41997ca07c93b90518c98de9e742089b2f19e91a3a7cfd2dd4742e8f15a4e",
+    "bytes": 17660
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_arm_2k.jpg",
+    "sha256": "bca2e58ab981dd84bd1ab5b14e6defe0a8301e93e6841884822edcf458f53564",
+    "bytes": 3178887,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_diff_2k.jpg",
+    "sha256": "7480bd6f05bef20c2314a8025e24764cfe5889e9c69eeaf76bff7b7b27cf3f45",
+    "bytes": 3731409,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_nor_gl_2k.jpg",
+    "sha256": "c3f60c01b4a294686c441300cad5823f459918b393113377f821961cad788910",
+    "bytes": 4252038,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontLowGable/FrontLowGable.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_12/brick_wall_12_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_12/brick_wall_12_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_12/brick_wall_12_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.552,
+     0.4851,
+     0.3613
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 372,
+  "box_cm": [
+   [
+    -174.7,
+    -31.0,
+    0.0
+   ],
+   [
+    174.7,
+    8.0,
+    93.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontLowTop",
+  "kind": "static_mesh",
+  "title": "LowTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_12 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontLowTop/FrontLowTop.glb",
+    "sha256": "48ea90924528009b62750ab35f72a2823ed7eac24d6f587745bda956b0919148",
+    "bytes": 16168
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_arm_2k.jpg",
+    "sha256": "bca2e58ab981dd84bd1ab5b14e6defe0a8301e93e6841884822edcf458f53564",
+    "bytes": 3178887,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_diff_2k.jpg",
+    "sha256": "7480bd6f05bef20c2314a8025e24764cfe5889e9c69eeaf76bff7b7b27cf3f45",
+    "bytes": 3731409,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_12/brick_wall_12_nor_gl_2k.jpg",
+    "sha256": "c3f60c01b4a294686c441300cad5823f459918b393113377f821961cad788910",
+    "bytes": 4252038,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_12/brick_wall_12_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontLowTop/FrontLowTop.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_12/brick_wall_12_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_12/brick_wall_12_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_12/brick_wall_12_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.552,
+     0.4851,
+     0.3613
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 306,
+  "box_cm": [
+   [
+    -142.2,
+    -34.0,
+    0.0
+   ],
+   [
+    142.2,
+    15.0,
+    162.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontOfficeBase",
+  "kind": "static_mesh",
+  "title": "OfficeBase",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontOfficeBase/FrontOfficeBase.glb",
+    "sha256": "c17e48ba017b359fb1b28747f86d30d76af176350f1edda9f06f8747ecff23cf",
+    "bytes": 121096
+   }
+  ],
+  "main": "Street/FrontOfficeBase/FrontOfficeBase.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.02,
+     0.025,
+     0.022
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.4851,
+     0.4233,
+     0.314
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2858,
+  "box_cm": [
+   [
+    -152.4,
+    -29.8,
+    0.0
+   ],
+   [
+    152.4,
+    36.0,
+    345.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontOfficeBay",
+  "kind": "static_mesh",
+  "title": "OfficeBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontOfficeBay/FrontOfficeBay.glb",
+    "sha256": "105459aed8bf7a5e9be08f8b7f774f51abc0bbcf7b472143484d2bba51fa0add",
+    "bytes": 68056
+   }
+  ],
+  "main": "Street/FrontOfficeBay/FrontOfficeBay.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0423,
+     0.0513,
+     0.0395
+    ],
+    "roughness": 0.5,
+    "metallic": 0.3
+   },
+   "Frame": {
+    "tint": [
+     0.02,
+     0.025,
+     0.022
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.4851,
+     0.4233,
+     0.314
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1516,
+  "box_cm": [
+   [
+    -152.4,
+    -30.0,
+    0.0
+   ],
+   [
+    152.4,
+    29.0,
+    345.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontOfficeTop",
+  "kind": "static_mesh",
+  "title": "OfficeTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontOfficeTop/FrontOfficeTop.glb",
+    "sha256": "de8717c7f6d0df6748314199b4e450de2f7f07c8f82136ab3ed64c073bcd5192",
+    "bytes": 219224
+   }
+  ],
+  "main": "Street/FrontOfficeTop/FrontOfficeTop.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0423,
+     0.0513,
+     0.0395
+    ],
+    "roughness": 0.5,
+    "metallic": 0.3
+   },
+   "Stone": {
+    "tint": [
+     0.4851,
+     0.4233,
+     0.314
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5598,
+  "box_cm": [
+   [
+    -152.4,
+    -30.0,
+    0.0
+   ],
+   [
+    152.4,
+    96.0,
+    330.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSash",
+  "kind": "static_mesh",
+  "title": "Sash",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontSash/FrontSash.glb",
+    "sha256": "a7507d7384ef03edf49036c1c2b93a9a8302ea028303f07335cfe4e41519da3c",
+    "bytes": 24260
+   }
+  ],
+  "main": "Street/FrontSash/FrontSash.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 532,
+  "box_cm": [
+   [
+    -45.7,
+    -17.2,
+    -0.6
+   ],
+   [
+    45.7,
+    -6.5,
+    169.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSashArch",
+  "kind": "static_mesh",
+  "title": "SashArch",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontSashArch/FrontSashArch.glb",
+    "sha256": "37ad82000e608e6048c4d689d86b8f32a24fc32c17552c5a0852d3e94c28e574",
+    "bytes": 34096
+   }
+  ],
+  "main": "Street/FrontSashArch/FrontSashArch.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 777,
+  "box_cm": [
+   [
+    -50.8,
+    -17.2,
+    -0.6
+   ],
+   [
+    50.8,
+    -6.5,
+    167.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSashOpen",
+  "kind": "static_mesh",
+  "title": "SashOpen",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontSashOpen/FrontSashOpen.glb",
+    "sha256": "f40d3eb4cd7c604116abf070c8a8f89d3e56eef32bd812f7994cd244a08a4fb3",
+    "bytes": 24416
+   }
+  ],
+  "main": "Street/FrontSashOpen/FrontSashOpen.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 534,
+  "box_cm": [
+   [
+    -45.7,
+    -21.0,
+    -0.6
+   ],
+   [
+    45.7,
+    -6.5,
+    169.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSashSix",
+  "kind": "static_mesh",
+  "title": "SashSix",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontSashSix/FrontSashSix.glb",
+    "sha256": "5598e2e0a0855e63b142436aa649b5125f45bf6a329a1464cff16fd3f0a8bc0a",
+    "bytes": 35072
+   }
+  ],
+  "main": "Street/FrontSashSix/FrontSashSix.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 796,
+  "box_cm": [
+   [
+    -45.7,
+    -17.2,
+    -0.6
+   ],
+   [
+    45.7,
+    -6.5,
+    169.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSashTall",
+  "kind": "static_mesh",
+  "title": "SashTall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontSashTall/FrontSashTall.glb",
+    "sha256": "ef0cf7c47224850c605ee9c564a7dfc4ee1813d5f305f926ad5886d9c143aff5",
+    "bytes": 27864
+   }
+  ],
+  "main": "Street/FrontSashTall/FrontSashTall.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 620,
+  "box_cm": [
+   [
+    -55.9,
+    -17.2,
+    -0.6
+   ],
+   [
+    55.9,
+    -6.5,
+    218.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontSashTwo",
+  "kind": "static_mesh",
+  "title": "SashTwo",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontSashTwo/FrontSashTwo.glb",
+    "sha256": "32087161c94f4c274dbb1253889b9fb911cf75f4e0843814e15bb7bf66dda31b",
+    "bytes": 27868
+   }
+  ],
+  "main": "Street/FrontSashTwo/FrontSashTwo.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.7157,
+     0.7011,
+     0.6584
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 620,
+  "box_cm": [
+   [
+    -45.7,
+    -17.2,
+    -0.6
+   ],
+   [
+    45.7,
+    -6.5,
+    169.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontTenementBand",
+  "kind": "static_mesh",
+  "title": "TenementBand",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontTenementBand/FrontTenementBand.glb",
+    "sha256": "1d4ee89a6db6bcab758a3f1a0cb879f086564a65d5dcc58d47e0b04c08b3ffbb",
+    "bytes": 4336
+   }
+  ],
+  "main": "Street/FrontTenementBand/FrontTenementBand.glb",
+  "materials": {
+   "Stone": {
+    "tint": [
+     0.3231,
+     0.2831,
+     0.2307
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 80,
+  "box_cm": [
+   [
+    -91.4,
+    -3.0,
+    -9.0
+   ],
+   [
+    91.4,
+    10.0,
+    6.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontTenementBay",
+  "kind": "static_mesh",
+  "title": "TenementBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures medieval_red_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontTenementBay/FrontTenementBay.glb",
+    "sha256": "7cb3cb39caef9ab4bd57075902d8764b88ecd5aacc06e64fdddd8b4b233ed07e",
+    "bytes": 16016
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "sha256": "8ae8f26ea59f57adfe6ca5bb38760d3326a9b088bf8ec049cf75724de6fc672b",
+    "bytes": 2787687,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "sha256": "6115ef3edd7c27a68dce57606ac6050b60313262565dcdc473c9a2ba8fd421e7",
+    "bytes": 3392093,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "sha256": "bdb1e04f5e4d4b7e5716749ef597ae709766a9961f501e3af5da327c4467ca01",
+    "bytes": 4720254,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontTenementBay/FrontTenementBay.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "normal": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.3231,
+     0.2831,
+     0.2307
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 336,
+  "box_cm": [
+   [
+    -91.4,
+    -18.0,
+    0.0
+   ],
+   [
+    91.4,
+    10.0,
+    304.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontTenementBayArch",
+  "kind": "static_mesh",
+  "title": "TenementBayArch",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures medieval_red_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontTenementBayArch/FrontTenementBayArch.glb",
+    "sha256": "8d66a043864b01506d6625aad9b966ca5e4a816e5b939ee7dba2abb6c237d879",
+    "bytes": 51248
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "sha256": "8ae8f26ea59f57adfe6ca5bb38760d3326a9b088bf8ec049cf75724de6fc672b",
+    "bytes": 2787687,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "sha256": "6115ef3edd7c27a68dce57606ac6050b60313262565dcdc473c9a2ba8fd421e7",
+    "bytes": 3392093,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "sha256": "bdb1e04f5e4d4b7e5716749ef597ae709766a9961f501e3af5da327c4467ca01",
+    "bytes": 4720254,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontTenementBayArch/FrontTenementBayArch.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "normal": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Stone": {
+    "tint": [
+     0.3231,
+     0.2831,
+     0.2307
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1144,
+  "box_cm": [
+   [
+    -91.4,
+    -18.0,
+    0.0
+   ],
+   [
+    91.4,
+    7.0,
+    304.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontTenementGable",
+  "kind": "static_mesh",
+  "title": "TenementGable",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontTenementGable/FrontTenementGable.glb",
+    "sha256": "8ced279c2e88144a1c6b2d0a2537e92c11a587097072b200fae8f39b553a33c8",
+    "bytes": 27392
+   }
+  ],
+  "main": "Street/FrontTenementGable/FrontTenementGable.glb",
+  "materials": {
+   "Metal": {
+    "tint": [
+     0.624,
+     0.5906,
+     0.5271
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 676,
+  "box_cm": [
+   [
+    -135.7,
+    4.0,
+    0.0
+   ],
+   [
+    135.7,
+    66.0,
+    142.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontTenementTop",
+  "kind": "static_mesh",
+  "title": "TenementTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures medieval_red_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontTenementTop/FrontTenementTop.glb",
+    "sha256": "6e3c814324e118f034d017410622d1eccf1a70eb071daf1ff9842333a69ed88a",
+    "bytes": 63876
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "sha256": "8ae8f26ea59f57adfe6ca5bb38760d3326a9b088bf8ec049cf75724de6fc672b",
+    "bytes": 2787687,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "sha256": "6115ef3edd7c27a68dce57606ac6050b60313262565dcdc473c9a2ba8fd421e7",
+    "bytes": 3392093,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "sha256": "bdb1e04f5e4d4b7e5716749ef597ae709766a9961f501e3af5da327c4467ca01",
+    "bytes": 4720254,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontTenementTop/FrontTenementTop.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "normal": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Metal": {
+    "tint": [
+     0.624,
+     0.5906,
+     0.5271
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1542,
+  "box_cm": [
+   [
+    -91.4,
+    -30.0,
+    0.0
+   ],
+   [
+    91.4,
+    80.0,
+    135.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontTenementTopEnd",
+  "kind": "static_mesh",
+  "title": "TenementTopEnd",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontTenementTopEnd/FrontTenementTopEnd.glb",
+    "sha256": "d6a7517f622a22a0fd512abb7ddb9f2e70b045d5ffe0c3021cb6b2dfc3847586",
+    "bytes": 21500
+   }
+  ],
+  "main": "Street/FrontTenementTopEnd/FrontTenementTopEnd.glb",
+  "materials": {
+   "Metal": {
+    "tint": [
+     0.624,
+     0.5906,
+     0.5271
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 528,
+  "box_cm": [
+   [
+    -15.5,
+    -4.0,
+    -26.0
+   ],
+   [
+    15.5,
+    87.0,
+    174.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontWhiteBay",
+  "kind": "static_mesh",
+  "title": "WhiteBay",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures whitewashed_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontWhiteBay/FrontWhiteBay.glb",
+    "sha256": "93d7235bb6d59c0a857b61859e744cdbdbc2705868158514ca115b80835b8692",
+    "bytes": 57488
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "sha256": "e9c8c27443774f83459ede1b806a2395d30dd4a8987072b562c0036318d7d599",
+    "bytes": 2263232,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "sha256": "9df7f0c55f147a4866f38507d468bf2a499990e29daccaf6c16d09b8f963e728",
+    "bytes": 3313104,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "sha256": "606c18d81cef870d659d2737383db7b8bb3b2460b82d08c9a7da141fee33f45d",
+    "bytes": 3702139,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontWhiteBay/FrontWhiteBay.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "normal": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Concrete": {
+    "tint": [
+     0.2664,
+     0.2542,
+     0.2307
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Frame": {
+    "tint": [
+     0.2747,
+     0.2874,
+     0.305
+    ],
+    "roughness": 0.35,
+    "metallic": 0.6,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1190,
+  "box_cm": [
+   [
+    -182.9,
+    -16.0,
+    0.0
+   ],
+   [
+    182.9,
+    5.0,
+    270.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontWhiteBayBalcony",
+  "kind": "static_mesh",
+  "title": "WhiteBayBalcony",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures whitewashed_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontWhiteBayBalcony/FrontWhiteBayBalcony.glb",
+    "sha256": "be0662eae2184242157e7c8c05a39ba805b6adad1ad950063291b0c7d05100a3",
+    "bytes": 85412
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "sha256": "e9c8c27443774f83459ede1b806a2395d30dd4a8987072b562c0036318d7d599",
+    "bytes": 2263232,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "sha256": "9df7f0c55f147a4866f38507d468bf2a499990e29daccaf6c16d09b8f963e728",
+    "bytes": 3313104,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "sha256": "606c18d81cef870d659d2737383db7b8bb3b2460b82d08c9a7da141fee33f45d",
+    "bytes": 3702139,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontWhiteBayBalcony/FrontWhiteBayBalcony.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "normal": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Concrete": {
+    "tint": [
+     0.2664,
+     0.2542,
+     0.2307
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Frame": {
+    "tint": [
+     0.2747,
+     0.2874,
+     0.305
+    ],
+    "roughness": 0.35,
+    "metallic": 0.6,
+    "tinted": true
+   },
+   "Panel": {
+    "tint": [
+     0.159,
+     0.2542,
+     0.2384
+    ],
+    "roughness": 0.25,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1788,
+  "box_cm": [
+   [
+    -182.9,
+    -16.0,
+    -16.0
+   ],
+   [
+    182.9,
+    128.0,
+    270.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontWhiteTop",
+  "kind": "static_mesh",
+  "title": "WhiteTop",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts.py",
+  "changes": "Made by us, with the CC0 textures whitewashed_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontWhiteTop/FrontWhiteTop.glb",
+    "sha256": "e6ee8f1a805289c1ee44224fe3bb9e03f7a7506e46be6ed005103a54dd563c27",
+    "bytes": 6504
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "sha256": "e9c8c27443774f83459ede1b806a2395d30dd4a8987072b562c0036318d7d599",
+    "bytes": 2263232,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "sha256": "9df7f0c55f147a4866f38507d468bf2a499990e29daccaf6c16d09b8f963e728",
+    "bytes": 3313104,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "sha256": "606c18d81cef870d659d2737383db7b8bb3b2460b82d08c9a7da141fee33f45d",
+    "bytes": 3702139,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontWhiteTop/FrontWhiteTop.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "normal": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Concrete": {
+    "tint": [
+     0.2664,
+     0.2542,
+     0.2307
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 100,
+  "box_cm": [
+   [
+    -182.9,
+    -33.0,
+    0.0
+   ],
+   [
+    182.9,
+    4.0,
+    121.9
+   ]
+  ]
+ }
+]
