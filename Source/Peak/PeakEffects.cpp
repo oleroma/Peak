@@ -360,17 +360,24 @@ void APeakEffects::AnimateHoles()
 	}
 	SparkLight->SetVisibility(bArc);
 
-	const auto Show = [](UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown)
+	const auto Show = [](UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown, bool& bWasShown)
 	{
+		const bool bAny = !Shown.IsEmpty();
+		if (!bAny && !bWasShown)
+		{
+			return;
+		}
+		bWasShown = bAny; // one more pass after the last one hides it
 		while (Shown.Num() < Mesh->GetInstanceCount())
 		{
 			Shown.Add(PeakEffectLimits::Hidden);
 		}
 		Mesh->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
 	};
-	Show(Paper, Sheets);
-	Show(Ash, Flakes);
-	Show(Sparks, Bright);
+	bool bPaperShown = bDriftShown; // paper and ash come and go together
+	Show(Paper, Sheets, bPaperShown);
+	Show(Ash, Flakes, bDriftShown);
+	Show(Sparks, Bright, bSparksShown);
 }
 
 void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Size, EBit Kind)
@@ -535,6 +542,11 @@ void APeakEffects::Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32
 
 void APeakEffects::SetTracers(const TArray<FTransform>& Tracers)
 {
+	if (Tracers.IsEmpty() && !bTracersShown)
+	{
+		return; // nothing flies and nothing is left to clear
+	}
+	bTracersShown = !Tracers.IsEmpty();
 	TArray<FTransform> Shown = Tracers;
 	Shown.SetNum(FMath::Min(Shown.Num(), PeakEffectLimits::Tracers));
 	while (Shown.Num() < PeakEffectLimits::Tracers)
