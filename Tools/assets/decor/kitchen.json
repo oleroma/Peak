@@ -1502,7 +1502,6 @@
    "shape": "bread_basket",
    "texture": 512,
    "pictures": {
-    "basket": "polyhaven/wicker_basket_01",
     "croissant": "polyhaven/croissant",
     "linen": "polyhaven/rough_linen"
    }
@@ -3506,7 +3505,7 @@
   "HoodPro": {
    "from": "own",
    "shape": "hood_pro",
-   "anchor": "keep",
+   "anchor": "ceiling",
    "materials": {
     "Glow": {
      "tint": [
@@ -3525,7 +3524,7 @@
    "light": {
     "at": [
      0,
-     -28,
+     -27,
      -86
     ],
     "share": 0.9,
@@ -3540,12 +3539,12 @@
      "Steel",
      [
       -100,
-      -110,
+      45,
       -100
      ],
      [
       100,
-      -100,
+      55,
       -52
      ]
     ],
@@ -3553,12 +3552,12 @@
      "Steel",
      [
       -100,
-      -6,
+      -55,
       -100
      ],
      [
       100,
-      0,
+      -49,
       -78
      ]
     ],
@@ -3566,12 +3565,12 @@
      "Steel",
      [
       -100,
-      -100,
+      -49,
       -100
      ],
      [
       -98.6,
-      -6,
+      45,
       -54
      ]
     ],
@@ -3579,12 +3578,12 @@
      "Steel",
      [
       98.6,
-      -100,
+      -49,
       -100
      ],
      [
       100,
-      -6,
+      45,
       -54
      ]
     ],
@@ -3592,12 +3591,12 @@
      "Steel",
      [
       -98.6,
-      -100,
+      -49,
       -80
      ],
      [
       98.6,
-      -6,
+      45,
       -54
      ]
     ],
@@ -3605,17 +3604,17 @@
      "Steel",
      [
       -32,
-      -80,
+      -25,
       -52
      ],
      [
       32,
-      -30,
+      25,
       0
      ]
     ]
    ],
-   "note": "the wall is at y = 0, it reaches 110 into the room"
+   "note": "centre of the top: the wall is 55 behind it, its lower edge 100 below the ceiling"
   },
   "SteelShelfPots": {
    "from": "own",

@@ -919,9 +919,9 @@ def crumpled(s, x, y, z, wide=30, tris=700, seed=1, material="linen", turn=20, o
     r = random.Random(seed)
     table = s.box((x - 40, y - 40, z - 3), (x + 40, y + 40, z), "nothing", 0)
     balls = [s.lathe((x + r.uniform(-0.22, 0.22) * wide, y + r.uniform(-0.22, 0.22) * wide, z), [(0, 0), (2.0, 0.2), (2.4 * r.uniform(0.7, 1.2), 1.4), (1.3, 2.9), (0, 3.2)], "nothing", 10) for _ in range(4)]
-    k = 0.62
-    fold = lambda u, v, w: ((u + 2.2 * math.sin(v * 0.55 + seed)) * k, (v + 2.2 * math.sin(u * 0.5 + seed * 2)) * k, 3.5 + 2.4 * math.sin(u * 0.42 + seed) * math.cos(v * 0.38 + 2 * seed))
-    o = s.drape(wide, wide, wide / 34, (x, y, z + 1.5), [table, *balls, *on], material, frames=34, turn=turn, tris=tris, thick=0.25, bend=0.05, weight=0.15, fold=fold, tint=tint, soft=4)
+    k = 0.66
+    fold = lambda u, v, w: ((u + 2.2 * math.sin(v * 0.34 + seed)) * k, (v + 2.2 * math.sin(u * 0.31 + seed * 2)) * k, 3.5 + 2.6 * math.sin(u * 0.27 + seed) * math.cos(v * 0.24 + 2 * seed))
+    o = s.drape(wide, wide, wide / 34, (x, y, z + 1.5), [table, *balls, *on], material, frames=40, turn=turn, tris=round(tris * 1.25), thick=0.3, bend=0.5, weight=0.2, fold=fold, tint=tint, soft=4)
     s.forget(table, *balls)
     return o
 
@@ -1193,30 +1193,45 @@ def menu_card(tex):
     return s, {"page": Look("#ffffff", 0.6, picture=pages, dirt=0.08, vary=0.02), "rim": Look("#d9d2c0", 0.8)}, (512, 512)
 
 
+def thicken(o, cm):
+    """Gives a sheet, just made with `grid` or `loft`, a second side."""
+    props_lib.select([o])
+    two = o.modifiers.new("two", "SOLIDIFY")
+    two.thickness, two.offset, two.use_even_offset = cm / 100, 0.0, False
+    bpy.ops.object.modifier_apply(modifier="two")
+    return o
+
+
 def bread_basket(tex):
-    """A small basket with a napkin, rolls and croissants from scans."""
+    """A small basket lined with a napkin whose tips hang over the rim, rolls and croissants in it."""
     s = Shape(111)
-    s.scan(tex["basket"], (0, 0, 0), 1100, scale=0.78, fine=1.0)
-    n = 13
+    colour, height = wicker(9, 9)
+    ring = lambda k, z: [(x, y, z) for x, y in oblong(-15 * k, 15 * k, -10.5 * k, 10.5 * k, 4.5 * k, 5)]
+    s.loft([ring(0.80, 0), ring(0.83, 0.8), ring(0.92, 4.5), ring(1.0, 8.4)], "wicker", follow=True, fine=1.2)
+    s.loft([ring(0.97, 8.4), ring(0.89, 4.5), ring(0.80, 1.2)], "wicker", caps=False, follow=True, fine=0.6)
+    for k, z, q in ((0.985, 8.5, 0.55), (0.815, 0.4, 0.5)):
+        edge = ring(k, z)
+        s.pipe(edge + edge[:1], q, "band", 6)
+    n = 40
     rows = []
-    for j in range(n + 1):
+    for level in range(8):  # from the middle of the floor up the side, over the rim and down
         row = []
-        for i in range(n + 1):  # a square cloth lies cornerwise in it, its tips hang over the rim
-            u, v = i / n * 2 - 1, j / n * 2 - 1
-            x, y = (u - v) * 11.6, (u + v) * 9.4
-            k = max(abs(x) / 13.6, abs(y) / 10.0)
-            ripple = noise.noise(V((x * 0.28, y * 0.28, 3.1)))
-            z = 3.0 + 6.6 * min(1.0, max(0.0, (k - 0.62) / 0.36)) ** 1.5 - 16.0 * max(0.0, k - 1.07) ** 1.15 + ripple * (1.5 if k < 1.0 else 0.5)
-            squeeze_ = min(1.0, 1.10 / k) if k > 1.10 else 1.0
-            row.append((x * squeeze_, y * squeeze_, max(1.2, z)))
+        for i in range(n + 1):
+            a = 2 * math.pi * (i % n) / n
+            c, d = math.cos(a), math.sin(a)
+            reach = min(15 / max(abs(c), 1e-6), 10.5 / max(abs(d), 1e-6), 1 / math.sqrt((c / 16.6) ** 2 + (d / 12.0) ** 2))
+            tip = 0.6 + 5.0 * max(0.0, math.cos(4 * a)) ** 2.5
+            fold = math.sin(a * 11 + 0.7) * 0.5 + math.sin(a * 17 + 2) * 0.3
+            k, z = ((0.02, 2.4), (0.55, 2.3), (0.84, 3.2), (0.93, 6.8), (0.985, 9.3), (1.065, 8.9), (1.09, 8.6 - tip * 0.5), (1.10, 8.6 - tip))[level]
+            k += fold * (0, 0.0, 0.012, 0.02, 0.008, 0.012, 0.016, 0.022)[level]
+            row.append((c * reach * k, d * reach * k, z + fold * (0.0, 0.15, 0.2, 0.2, 0.12, 0.1, 0.1, 0.25)[level]))
         rows.append(row)
-    s.grid(rows, "linen")
-    s.grid([[(x, y, z - 0.35) for x, y, z in row] for row in rows], "linen", fine=0.3)
-    s.scan(tex["croissant"], (-3.5, -2.6, 4.6), 420, scale=0.72, yaw=24, fine=1.6)
-    s.scan(tex["croissant"], (-1.0, 3.6, 5.0), 420, scale=0.70, yaw=-12, fine=1.6)
-    s.lump((7.6, 0.6, 7.4), (4.4, 4.0, 3.0), "roll", 5, 0.08, 1.2, 2, fine=1.5)
-    s.lump((6.0, -5.0, 6.8), (3.9, 3.6, 2.7), "roll", 6, 0.08, 1.2, 2, fine=1.5)
-    return s, {**s.looks, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), "roll": Look("#b9793a", 0.5, vary=0.3, speckle=("#8a4c1c", 3.0, 0.45), grit=0.6, grit_size=0.6, dirt=0.3)}, (512, 512)
+    thicken(s.grid(rows, "linen", grain="x"), 0.16)
+    s.scan(tex["croissant"], (-5.2, -3.0, 3.2), 420, scale=0.72, yaw=24, fine=1.6)
+    s.scan(tex["croissant"], (-3.0, 3.9, 3.6), 420, scale=0.70, yaw=-12, fine=1.6)
+    s.lump((7.4, 2.4, 5.4), (4.3, 3.9, 2.9), "roll", 5, 0.08, 1.2, 2, fine=1.5)
+    s.lump((5.6, -4.2, 5.2), (3.9, 3.6, 2.7), "roll", 6, 0.08, 1.2, 2, fine=1.5)
+    return s, {**s.looks, "linen": cloth(tex["linen"], 27, "#d2cdc1", 0.92), "roll": Look("#a8682c", 0.55, vary=0.3, speckle=("#7a4218", 3.0, 0.45), grit=0.6, grit_size=0.6, dirt=0.3), "wicker": Look("#a5835a", 0.75, picture=colour, picture_cm=26, relief=height, deep=0.3, dirt=0.5, vary=0.06), "band": Look("#80603c", 0.7, vary=0.15, dirt=0.4, grit=0.8)}, (512, 512)
 
 
 def wine_bucket(tex):
@@ -1344,8 +1359,8 @@ def wine_shelf(tex):
             x, z = x0 + (i + 0.5) * cw + r.uniform(-0.6, 0.6), z0 + j * ch + 4.5
             foil = r.choice(((0.20, 0.02, 0.03), (0.38, 0.27, 0.09), (0.03, 0.03, 0.035), (0.05, 0.11, 0.05), (0.35, 0.33, 0.30), (0.06, 0.05, 0.16), (0.20, 0.02, 0.03)))
             out = r.uniform(-1.4, 0.8)
-            s.lathe((x, 4 + out, z), [(3.7, 7), (3.7, 15.0), (1.55, 19.6), (1.5, 20.4)], "glass", 8, "y", tint=(0.02, 0.035, 0.012) if r.random() < 0.7 else (0.10, 0.09, 0.03), fine=0.8)
-            s.lathe((x, 4 + out, z), [(1.55, 20.0), (1.7, 26.0), (1.65, 27.4), (0, 27.4)], "cap", 7, "y", tint=foil, fine=1.3)
+            s.lathe((x, 4 + out, z), [(3.7, 15.0), (1.55, 19.6), (1.5, 20.4)], "glass", 7, "y", tint=(0.02, 0.035, 0.012) if r.random() < 0.7 else (0.10, 0.09, 0.03), fine=0.8)
+            s.lathe((x, 4 + out, z), [(1.55, 20.0), (1.7, 27.3), (0, 27.4)], "cap", 7, "y", tint=foil, fine=1.3)
     x = -52.0
     for kind in ("bordeaux", "burgundy", "bordeaux", "sparkling", "burgundy", "bordeaux", "bordeaux", "sparkling", "burgundy", "bordeaux"):
         bottle(s, x, 20 + r.uniform(-3, 3), 47, kind, (0.02, 0.035, 0.012) if r.random() < 0.75 else (0.14, 0.12, 0.03), r.randrange(LABELS), r.choice(((0.20, 0.02, 0.03), (0.40, 0.28, 0.09), (0.03, 0.03, 0.035))), 10)
@@ -1510,64 +1525,110 @@ def swing(s, first, degrees, pivot, axis="Z"):
             o.data.transform(m)
 
 
+class Large:
+    """Draws with the coordinates of a small picture on one that is `k` times as large."""
+
+    def __init__(self, image, k):
+        self.pen, self.k = ImageDraw.Draw(image), k
+
+    def __getattr__(self, name):
+        def draw(points, *angles, **more):
+            flat = [tuple(v * self.k for v in p) for p in points] if isinstance(points[0], (tuple, list)) else [v * self.k for v in points]
+            if "width" in more:
+                more["width"] = max(1, round(more["width"] * self.k))
+            return getattr(self.pen, name)(flat, *angles, **more)
+        return draw
+
+
+def _quilt(side=256):
+    """Kitchen paper: a tile of small pillows in rows."""
+    y, x = numpy.mgrid[0:side, 0:side] / side * 2 * math.pi * 3
+    a = numpy.clip((numpy.cos(x + y) + numpy.cos(x - y)) * 0.5 + 0.35, 0, 1) ** 0.6
+    return keep("quilt", Image.fromarray((a * 255).astype(numpy.uint8)), "L")
+
+
+def _print(image, x, y, high, count, colour, r, face="Inter-Black.otf"):
+    """Letters of no alphabet: they stand on their heads, so that nobody can read them. The middle of the line is at x, y."""
+    word = "".join(r.choice("HNEKRUSAVMXTPLOCB") + r.choice(("", "", " " if count > 9 else "")) for _ in range(count))[:count + 3].strip()
+    font = letters(round(high * 1.32), face)
+    box = font.getbbox(word)
+    line = Image.new("L", (box[2] - box[0] + 4, box[3] - box[1] + 4), 0)
+    ImageDraw.Draw(line).text((2 - box[0], 2 - box[1]), word, fill=255, font=font)
+    line = line.transpose(Image.FLIP_TOP_BOTTOM)
+    if line.width > image.width * 0.84:
+        line = line.resize((round(image.width * 0.84), line.height))
+    image.paste(Image.new("RGB", line.size, colour), (round(x - line.width / 2), round(y - line.height / 2)), line)
+
+
 def packs():
-    """Sixteen fronts of boxes, bags and cartons in two rows: colours, a simple picture and lines that only look like print."""
-    r, w, h = random.Random(31), 160, 240
+    """Sixteen fronts of boxes, bags and cartons in two rows: colours, a simple picture and print that nobody can read."""
+    r, w, h, k = random.Random(31), 160, 240, 3
+    blend = lambda a, b, t: "#" + "".join("%02x" % round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (1, 3, 5))
     themes = [("#c98a2e", "#f1e3c4", "bowl"), ("#2f5d8a", "#e9e6da", "ears"), ("#e8e4d8", "#5a8f4d", "leaf"), ("#8f2f27", "#f0e2c8", "round"), ("#e6e8ea", "#3a78b0", "wave"), ("#e2a53a", "#f7efdc", "fruit"), ("#3f6b4a", "#e6e0c6", "leaf"), ("#4a3428", "#d9b98a", "beans"),
               ("#d9cfba", "#7a5a3c", "ears"), ("#b8453a", "#f2e9d6", "fruit"), ("#5d4a78", "#e8def0", "round"), ("#efece2", "#c0603a", "wave"), ("#27566b", "#bfe0e2", "wave"), ("#c6b04a", "#4a4326", "beans"), ("#d7dde0", "#8a2c3c", "fruit"), ("#8aa39a", "#f3efe2", "bowl")]
-    whole = Image.new("RGB", (w * 8, h * 2))
+    whole = Image.new("RGB", (w * 8 * k, h * 2 * k))
     for n, (paper, ink, what) in enumerate(themes):
-        i = Image.new("RGB", (w, h), paper)
-        d = ImageDraw.Draw(i)
-        band = h * (0.30 + 0.12 * (n % 3))
+        i = Image.new("RGB", (w * k, h * k), paper)
+        d = Large(i, k)
+        band = h * (0.36 + 0.06 * (n % 3))
         if n % 2:
-            d.rectangle((0, band, w, h), fill=tuple(int(a * 0.82 + b * 0.18) for a, b in zip(Image.new("RGB", (1, 1), paper).getpixel((0, 0)), Image.new("RGB", (1, 1), ink).getpixel((0, 0)))))
-        cx, cy = w / 2, h * 0.64
+            d.rectangle((0, band, w, h), fill=blend(paper, ink, 0.18))
+        elif n % 4 == 0:
+            d.polygon([(0, band + 16), (w, band - 12), (w, band - 4), (0, band + 24)], fill=blend(paper, ink, 0.6))
+        cx, cy = w / 2, h * 0.65
         if what == "bowl":
-            d.pieslice((cx - 52, cy - 42, cx + 52, cy + 48), 0, 180, fill=ink)
-            for _ in range(38):
-                x, y = cx + r.uniform(-46, 46), cy + r.uniform(-14, 6)
-                d.ellipse((x - 7, y - 7, x + 7, y + 7), fill=r.choice(("#d9a24a", "#c98836", "#e8bd6c")), outline="#9a6426")
+            d.pieslice((cx - 56, cy - 44, cx + 56, cy + 52), 0, 180, fill=ink)
+            d.pieslice((cx - 56, cy - 44, cx + 56, cy + 52), 100, 180, fill=blend(ink, paper, 0.16))
+            for _ in range(60):
+                x = cx + r.uniform(-48, 48)
+                y, q = cy + r.uniform(-20 * (1 - abs(x - cx) / 60), 7), r.uniform(5, 8)
+                c = r.choice(("#d9a24a", "#c98836", "#e8bd6c"))
+                d.ellipse((x - q, y - q * 0.8, x + q, y + q * 0.8), fill=c, outline=blend(c, "#5a3410", 0.5), width=1)
+                d.ellipse((x - q * 0.35, y - q * 0.3, x + q * 0.35, y + q * 0.3), fill=blend(c, "#5a3410", 0.35))
         elif what == "ears":
             for q in range(-2, 3):
                 x = cx + q * 20
-                d.line((x, cy + 52, x + q * 5, cy - 40), fill=ink, width=3)
-                for k in range(6):
-                    y = cy - 42 + k * 11
-                    d.ellipse((x + q * 4 - 9, y - 5, x + q * 4 - 1, y + 7), fill=ink)
-                    d.ellipse((x + q * 4 + 1, y - 5, x + q * 4 + 9, y + 7), fill=ink)
+                d.line((x, cy + 52, x + q * 5, cy - 40), fill=ink, width=2)
+                for j in range(7):
+                    y = cy - 44 + j * 9
+                    d.ellipse((x + q * 4 - 8, y - 5, x + q * 4 - 1, y + 7), fill=blend(ink, paper, 0.12 * (j % 2)))
+                    d.ellipse((x + q * 4 + 1, y - 5, x + q * 4 + 8, y + 7), fill=ink)
         elif what == "leaf":
             for a in range(0, 360, 45):
                 q = math.radians(a)
                 x, y = cx + 30 * math.cos(q), cy + 30 * math.sin(q)
-                d.ellipse((x - 17, y - 17, x + 17, y + 17), fill=ink)
+                d.ellipse((x - 17, y - 17, x + 17, y + 17), fill=blend(ink, paper, 0.18 * (a // 45 % 2)))
             d.ellipse((cx - 15, cy - 15, cx + 15, cy + 15), fill=paper)
         elif what == "round":
-            for k, q in enumerate((52, 42, 30, 16)):
-                d.ellipse((cx - q, cy - q, cx + q, cy + q), fill=ink if k % 2 == 0 else paper)
+            for j, q in enumerate((52, 45, 31, 26, 12)):
+                d.ellipse((cx - q, cy - q, cx + q, cy + q), fill=ink if j % 2 == 0 else paper)
         elif what == "wave":
-            for k in range(5):
-                d.line([(x, cy - 36 + k * 19 + 8 * math.sin(x / 15 + k)) for x in range(-4, w + 6, 4)], fill=ink, width=8 - k)
+            for j in range(5):
+                d.line([(x, cy - 36 + j * 19 + 8 * math.sin(x / 15 + j)) for x in range(-4, w + 6, 3)], fill=blend(ink, paper, 0.13 * j), width=8 - j)
         elif what == "fruit":
             for x, y, q, c in ((-22, 8, 30, "#c8402c"), (24, 14, 27, "#d86a2a"), (2, -22, 25, "#a8b83c")):
                 d.ellipse((cx + x - q, cy + y - q, cx + x + q, cy + y + q), fill=c)
-                d.ellipse((cx + x - q * 0.5, cy + y - q * 0.6, cx + x - q * 0.1, cy + y - q * 0.2), fill="#f2d8c0")
+                d.ellipse((cx + x - q * 0.75, cy + y - q * 0.8, cx + x + q * 0.55, cy + y + q * 0.5), fill=blend(c, "#f2d8c0", 0.16))
+                d.ellipse((cx + x - q * 0.5, cy + y - q * 0.6, cx + x - q * 0.2, cy + y - q * 0.3), fill=blend(c, "#f2d8c0", 0.6))
         else:
-            for _ in range(26):
-                x, y, a = cx + r.uniform(-50, 50), cy + r.uniform(-40, 44), r.uniform(0, 3)
-                d.line((x, y, x + 13 * math.cos(a), y + 13 * math.sin(a)), fill=ink, width=8)
-        y = 18
-        for high, wide in ((20, r.uniform(84, 118)), (8, r.uniform(60, 96)), (4, r.uniform(70, 110))):  # what looks like a name
-            x = cx - wide / 2
-            while x < cx + wide / 2 - 4:
-                step = r.randint(5, 12) if high > 10 else r.randint(5, 14)
-                d.rectangle((x, y + (r.randint(0, 4) if high > 10 else 0), min(x + step - 2, cx + wide / 2), y + high), fill=ink)
-                x += step
-            y += high + 9
-        for k in range(3):
-            d.rectangle((14, h - 20 + k * 5, 14 + r.uniform(40, 80), h - 18 + k * 5), fill=ink)
-        whole.paste(i.filter(ImageFilter.GaussianBlur(0.7)), (n % 8 * w, n // 8 * h))
+            for _ in range(40):
+                x, y, a, c = cx + r.uniform(-50, 50), cy + r.uniform(-40, 44), r.uniform(0, 3), blend(ink, paper, r.uniform(0, 0.4))
+                d.ellipse((x - 8, y - 5, x + 8, y + 5), fill=c)
+                d.line((x - 6, y, x + 6, y + r.uniform(-2, 2)), fill=blend(c, "#1a100a", 0.5), width=1)
+        _print(i, w * k / 2, 34 * k, 20 * k, r.randint(5, 7), ink, r)
+        _print(i, w * k / 2, 57 * k, 7 * k, r.randint(11, 15), ink, r, "Inter-Medium.otf")
+        for j in range(3):
+            _print(i, (24 + r.uniform(18, 26)) * k, (h - 21 + j * 6) * k, 3.2 * k, r.randint(16, 24), ink, r, "Inter-Regular.otf")
+        _print(i, (w - 24) * k, (h - 15) * k, 8 * k, 4, ink, r)
+        whole.paste(i.filter(ImageFilter.GaussianBlur(0.8)), (n % 8 * w * k, n // 8 * h * k))
     return keep("packs", whole)
+
+
+def _cell(cell, x, z, w, h):
+    """Which part of `packs` fills the front from x to x + w and z to z + h. A hair less than all of it, so that the sides have its colour too."""
+    column, row = cell % 8, cell // 8
+    x, z, w, h = x - w * 0.012, z - h * 0.008, w * 1.024, h * 1.016
+    return (0, x - column * w, x + (8 - column) * w, 2, z - (1 - row) * h, z + (1 + row) * h)
 
 
 def things(*more):
@@ -1581,8 +1642,7 @@ def things(*more):
 def pack(s, x, y, z, w, d, h, cell, turn=0, bevel=0.2, **more):
     """A box with one of the printed fronts of `packs`."""
     first = marks(s)
-    column, row = cell % 8, cell // 8
-    s.box((x - w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z + h), "pack", bevel, skip="-z", fit=(0, x - w / 2 - column * w, x - w / 2 + (8 - column) * w, 2, z - (1 - row) * h, z + (1 + row) * h), **more)
+    s.box((x - w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z + h), "pack", bevel, skip="-z", fit=_cell(cell, x - w / 2, z, w, h), **more)
     if turn:
         swing(s, first, turn, (x, y, z))
 
@@ -1590,8 +1650,7 @@ def pack(s, x, y, z, w, d, h, cell, turn=0, bevel=0.2, **more):
 def carton(s, x, y, z, cell, w=7.0, h=19.0, turn=0, cap=(0.1, 0.25, 0.5), fine=1.5):
     """Milk or juice: a box with a pitched top and a screw cap."""
     first = marks(s)
-    column, row = cell % 8, cell // 8
-    fit = (0, x - w / 2 - column * w, x - w / 2 + (8 - column) * w, 2, z - (1 - row) * h * 1.16, z + (1 + row) * h * 1.16)
+    fit = _cell(cell, x - w / 2, z, w, h * 1.27)
     q = w / 2
     s.box((x - q, y - q, z), (x + q, y + q, z + h), "pack", 0.12, skip="-z+z", fit=fit, fine=fine)
     s.profile([(y - q, z + h), (y + q, z + h), (y + 0.25, z + h + w * 0.42), (y + 0.25, z + h + w * 0.42 + 1.6), (y - 0.25, z + h + w * 0.42 + 1.6), (y - 0.25, z + h + w * 0.42)], x - q, x + q, "pack", "x", 0, fit=fit, fine=fine * 0.7)
@@ -1606,7 +1665,7 @@ def mug(s, x, y, z=0.0, r=4.1, h=9.4, turn=0, tint=(0.72, 0.71, 0.68), fill=None
     """A mug with its ear; `fill` is how full of coffee it still is."""
     first = marks(s)
     s.lathe((x, y, z), [(0, 0.3), (r - 0.7, 0.25), (r - 0.4, 0), (r - 0.05, 0.6), (r, 1.4), (r, h - 0.4), (r - 0.15, h), (r - 0.35, h - 0.25), (r - 0.42, 1.6), (r - 1.2, 0.8), (0, 0.75)], material, sides, tint=tint, fine=fine)
-    s.pipe(bent([(x + r - 0.2, y, z + h * 0.80), (x + r + 1.7, y, z + h * 0.82), (x + r + 2.6, y, z + h * 0.58), (x + r + 1.9, y, z + h * 0.32), (x + r - 0.2, y, z + h * 0.24)], 3), 0.5, material, 6, tint=tint, fine=fine)
+    s.pipe(bent([(x + r - 0.2, y, z + h * 0.80), (x + r + 1.7, y, z + h * 0.82), (x + r + 2.6, y, z + h * 0.58), (x + r + 1.9, y, z + h * 0.32), (x + r - 0.2, y, z + h * 0.24)], 3 if sides > 16 else 2), 0.52, material, 8 if sides > 16 else 6, tint=tint, fine=fine)
     if fill:
         at = 0.8 + fill * (h - 1.4)
         s.lathe((x, y, z), [(r - 0.4, at), (0, at + 0.02)], "coffee", sides, fine=fine)
@@ -1780,14 +1839,14 @@ def kitchen_open(tex):
     swing(s, first, 92, (-29.6, 58.4, 0))
     _hinges(s, -28.2, 57.4, (21, 76))
     _top(s, -30, 30)
-    pot(s, -13.5, 27, 11.8, 12.5, 15.0, True, 25)
-    pot(s, 14.5, 23, 11.8, 9.4, 10.0, True, -35)
+    pot(s, -13.5, 27, 11.8, 12.5, 15.0, True, 25, sides=22)
+    pot(s, 14.5, 23, 11.8, 9.4, 10.0, True, -35, sides=18)
     pan(s, 10.5, 42, 11.8, 11.5, 4.2, 78, sides=24)
     pack(s, 23.0, 10, 11.8, 6, 16, 24, 8, 4)
     pile(s, -13.5, 30, 50.8, 7, 12.6, seed=3, sides=24)
-    pile(s, -13.0, 30.5, 50.8 + 7 * 1.05 + 1.3, 5, 9.6, (0.62, 0.70, 0.66), seed=4, sides=22)
+    pile(s, -13.0, 30.5, 50.8 + 7 * 1.05 + 1.3, 5, 9.6, (0.62, 0.70, 0.66), seed=4, sides=18)
     for k in range(4):
-        bowl(s, 13.0 + 0.2 * k, 38 - 0.2 * k, 50.8 + k * 2.3, 7.4, 6.0, ((0.72, 0.71, 0.68), (0.10, 0.17, 0.26))[k % 2], 18, fine=0.8, inside=k == 3)
+        bowl(s, 13.0 + 0.2 * k, 38 - 0.2 * k, 50.8 + k * 2.3, 7.4, 6.0, ((0.72, 0.71, 0.68), (0.10, 0.17, 0.26))[k % 2], 15, fine=0.8, inside=k == 3)
     bowl(s, 14.5, 16, 50.8, 10.5, 9.0, (0.42, 0.30, 0.17), 20, "beech")
     return s, home_looks(tex), (1024, 1024)
 
@@ -2329,8 +2388,8 @@ def laundry_basket(tex):
     s.pipe([(x, y, 1.2) for x, y, _ in ring(0.86, 0)] + [ring(0.86, 0)[0][:2] + (1.2,)], 1.0, "band", 6)
     balls = [s.lathe((x, y, z), [(0, -9), (q * 0.8, -6), (q, 0), (q * 0.75, q * 0.55), (0, q * 0.8)], "nothing", 12) for x, y, z, q in ((-6, 2, 48, 11), (8, -3, 47, 10), (4, 7, 45, 8))]
     rim = s.loft([ring(0.98, 40), ring(0.985, 56.2), ring(0.93, 56.2), ring(0.93, 40)], "nothing", caps=False)
-    a = s.drape(52, 44, 1.9, (-4, 5, 63), [*balls, rim], "cotton", frames=46, turn=28, tris=1100, thick=0.35, bend=0.12, weight=0.2, tint=(0.36, 0.45, 0.55), fold=lambda u, v, w: (u * 0.86 + 1.6 * math.sin(v * 0.4), v * 0.86 + 1.4 * math.sin(u * 0.37), 2.2 * math.sin(u * 0.3) * math.cos(v * 0.27)), soft=3)
-    s.drape(36, 34, 1.7, (7, -4, 78), [*balls, rim, a], "cotton", frames=60, turn=-20, tris=1100, thick=0.45, bend=0.25, weight=0.2, tint=(0.70, 0.68, 0.63), fold=lambda u, v, w: (u * 0.94, v * 0.94, 1.2 * math.sin(u * 0.3 + v * 0.2)), soft=5)
+    s.drape(52, 44, 1.9, (-5, 3, 63), [*balls, rim], "cotton", frames=46, turn=28, tris=1100, thick=0.35, bend=0.12, weight=0.2, tint=(0.36, 0.45, 0.55), fold=lambda u, v, w: (u * 0.86 + 1.6 * math.sin(v * 0.4), v * 0.86 + 1.4 * math.sin(u * 0.37), 2.2 * math.sin(u * 0.3) * math.cos(v * 0.27)), soft=3)
+    _towel_over(s, 1.5, 15.5, 16.3, 54.6, 23, 15, (0.70, 0.66, 0.58), 1.6, 0.8, 4, 12, "cotton", 1.0)
     s.forget(*balls, rim)
     return s, {**bath_looks(tex), "wicker": Look("#c9a878", 0.75, picture=colour, picture_cm=42, relief=height, deep=0.45, dirt=0.5, vary=0.06), "band": Look("#a07a4c", 0.7, vary=0.15, dirt=0.4, grit=0.8), "cotton": cloth(tex["cotton"], 24, "#ffffff", 0.95)}, (1024, 1024)
 
@@ -2382,7 +2441,7 @@ def toilet_paper(tex):
     s.lathe((-5.0, 7.6, 0.0), [(2.1, 0), (5.3, 0), (5.5, 0.2), (5.5, 9.6), (5.3, 9.8), (2.1, 9.8), (2.1, 0)], "tissue", 28, "x")
     rings = [[(-4.9, y, z), (4.7, y, z), (4.7, y + 0.12, z), (-4.9, y + 0.12, z)] for y, z in ((12.9, 1.6), (13.06, 0), (13.02, -4), (12.8, -8.2), (12.95, -11.4))]
     s.loft(rings, "tissue")
-    return s, {**bath_looks(tex), "tissue": Look("#d9d7d1", 0.95, weave=0.35, dirt=0.35, vary=0.03)}, (256, 256)
+    return s, {**bath_looks(tex), "tissue": Look("#d9d7d1", 0.95, relief=_quilt(), picture_cm=2.4, deep=0.08, dirt=0.35, vary=0.03)}, (256, 256)
 
 
 def bottles_bath(tex):
@@ -2489,7 +2548,7 @@ def bar_back(tex):
             radius = BOTTLES[b["kind"]][0][2][0] * b["scale"]
             if x + 2 * radius > 95:
                 break
-            if r.random() < 0.10:
+            if r.random() < 0.13:
                 x += r.uniform(7, 14)  # a gap where one is in use
                 continue
             _flask(s, x + radius, 17 + r.uniform(-2.5, 3), z, b["kind"], b["tint"], b["label"], b["cap"], 8, b["scale"], b["level"])
@@ -2588,18 +2647,17 @@ def glass_rack_hanging(tex):
 
 
 def bottles_row(tex):
-    """Ten bottles side by side, none like the other, on 60 cm."""
+    """Ten bottles in two close rows, none like the other, on 60 cm."""
     s = Shape(165)
-    r = random.Random(3)
-    x, stock = -30.0, spirits(41, 12)
-    for n in range(10):
+    r, stock, chosen = random.Random(3), spirits(41, 12), []
+    while len(chosen) < 10:
         b = next(stock)
-        q = BOTTLES[b["kind"]][0][2][0] * b["scale"] * 0.78
-        body, high, _ = BOTTLES[b["kind"]]
+        if sum(b["kind"] == c["kind"] for c in chosen) < 2 and b["tint"] not in [c["tint"] for c in chosen]:
+            chosen.append(b)
+    for i, b in enumerate(chosen):  # two rows, those behind in the gaps of those in front
         first = marks(s)
-        bottle(s, 0, 0, 0, b["kind"], b["tint"], b["label"], b["cap"], 12, scale=b["scale"] * 0.86, level=b["level"])
-        turned(s, first, x + q + 0.4, r.uniform(-1.6, 1.8), 0, r.uniform(-14, 14))
-        x += 2 * q * 1.05 + 0.2
+        bottle(s, 0, 0, 0, b["kind"], b["tint"], b["label"], b["cap"], 12, scale=b["scale"] * 0.94, level=b["level"])
+        turned(s, first, -26.0 + i * 5.8 + r.uniform(-0.3, 0.3), (-4.0 if i % 2 else 4.0) + r.uniform(-0.5, 0.5), 0, r.uniform(-14, 14))
     return s, bottle_looks(), (512, 512)
 
 
@@ -3076,7 +3134,7 @@ def mug_b(tex):
     s.lathe((0, 0, 0), [(0, 0.3), (3.0, 0.2), (3.2, 0), (4.0, 1.6), (4.5, 4.0)], "glaze", 24, tint=(0.30, 0.23, 0.17))
     s.lathe((0, 0, 0), [(4.5, 4.0), (4.55, 7.4), (4.35, 7.7), (4.15, 7.4), (4.1, 3.6), (0, 3.4)], "glaze", 24, tint=(0.42, 0.52, 0.52))
     s.lathe((0, 0, 0), [(4.12, 5.6), (0, 5.62)], "coffee", 22)
-    s.pipe(bent([(4.4, 0, 6.4), (6.6, 0, 6.6), (7.3, 0, 4.6), (6.3, 0, 2.6), (4.2, 0, 2.6)], 3), 0.55, "glaze", 6, tint=(0.42, 0.52, 0.52))
+    s.pipe(bent([(4.4, 0, 6.4), (6.6, 0, 6.6), (7.3, 0, 4.6), (6.3, 0, 2.6), (4.2, 0, 2.6)], 3), 0.55, "glaze", 8, tint=(0.42, 0.52, 0.52))
     s.pipe([(-1.5, -1.0, 3.8), (-3.9, -2.7, 7.8), (-6.4, -4.4, 11.6)], [0.3, 0.28, 0.42], "steel", 6)
     return s, things(), (256, 256)
 
@@ -3250,7 +3308,7 @@ def spice_rack(tex):
         if k == 9:
             continue
         x, y, z = -14.8 + (k % 6) * 5.9 + r.uniform(-0.3, 0.3), 2.2 if k < 6 else -2.9, 1.2 if k < 6 else 6.0
-        jar(s, x, y, z, 2.35, 8.6, tones[k], "black", r.uniform(0.45, 0.95), 14, label=r.randrange(LABELS))
+        jar(s, x, y, z, 2.35, 8.6, tones[k], "black", r.uniform(0.45, 0.95), 11, label=r.randrange(LABELS))
     return s, {**things(), "wood": _wood(tex, "#d9bf9c", 60)}, (512, 512)
 
 
@@ -3274,7 +3332,7 @@ def paper_towel(tex):
     s.lathe((0, 0, 31), [(0.7, 0), (1.5, 0.5), (1.7, 1.4), (1.1, 2.2), (0, 2.4)], "steel", 14)
     s.lathe((0, 0, 1.9), [(2.1, 0), (5.7, 0), (5.9, 0.2), (5.9, 25.6), (5.7, 25.8), (2.1, 25.8), (2.1, 0)], "tissue", 30)
     s.loft([[(5.9 * math.cos(a) * k + dx, 5.9 * math.sin(a) * k + dy, z) for z, k in ((2.1, 1.0), (27.5, 1.0), (27.5, 1.02), (2.1, 1.02))] for a, k, dx, dy in ((0.5, 1.0, 0, 0), (0.2, 1.02, 0, 0), (-0.1, 1.06, 0.2, 0), (-0.35, 1.12, 0.9, -0.6), (-0.5, 1.2, 1.4, -1.8))], "tissue")
-    return s, {"wood": _wood(tex, "#e0c6a2", 60), "steel": CHROME, "tissue": Look("#d8d6d0", 0.95, weave=0.6, dirt=0.25, vary=0.03, grit=0.8, grit_size=0.5)}, (512, 512)
+    return s, {"wood": _wood(tex, "#e0c6a2", 60), "steel": CHROME, "tissue": Look("#d8d6d0", 0.95, relief=_quilt(), picture_cm=3.2, deep=0.12, dirt=0.25, vary=0.03)}, (512, 512)
 
 
 def dish_soap(tex):
@@ -3288,7 +3346,7 @@ def dish_soap(tex):
     s.lathe((13.6, 1.5, 2.0), [(2.9, 0), (3.1, 0.4), (3.1, 1.4), (1.2, 2.4), (0, 2.6)], "beech", 18)
     s.lathe((13.6, 1.5, 0), [(0, 0), (2.8, 0.0), (2.7, 2.1)], "bristle", 18)
     s.pipe(bent([(13.6, 1.5, 4.2), (13.2, -1.0, 7.0), (12.4, -6.0, 9.2), (11.6, -11.6, 10.6)], 3), [0.8] * 3 + [0.7] * 6 + [0.9], "beech", 8)
-    return s, {**things(), "liquid2": Look("#ffffff", 0.12, dirt=0.1, vary=0.04), "sponge": Look("#c9a53a", 0.95, vary=0.1, speckle=("#8a6c1c", 0.35, 0.36), grit=1.8, grit_size=0.35), "scour": Look("#35603a", 0.95, vary=0.15, grit=1.6, grit_size=0.2), "bristle": Look("#cfc3a4", 0.9, weave=0.25, dirt=0.5)}, (512, 512)
+    return s, {**things(), "liquid2": Look("#ffffff", 0.12, dirt=0.1, vary=0.04), "sponge": Look("#c9a53a", 0.95, vary=0.1, speckle=("#8a6c1c", 0.35, 0.36), grit=1.8, grit_size=0.35), "scour": Look("#35603a", 0.95, vary=0.15, grit=1.6, grit_size=0.2), "bristle": Look("#c4b896", 0.9, vary=0.12, grit=2.0, grit_size=0.25, dirt=0.5)}, (512, 512)
 
 
 def tea_towel(tex):
@@ -3309,7 +3367,7 @@ def tea_towel(tex):
 
 
 def pro_looks(tex=None):
-    return {**things(), "sheet": steel("x", "#babcbe", 0.29, smudge=0.12, dirt=0.3, hair=0.5), "upright": steel("z", "#b6b8ba", 0.3, smudge=0.12, dirt=0.3, hair=0.5), "bowl": steel("x", "#bbbdbf", 0.24, smudge=0.12, dirt=0.3, hair=0.5), "dark": Look("#17181a", 0.55, dirt=0.35), "iron": Look("#1c1c1d", 0.62, 0.2, grit=0.5, vary=0.12, dirt=0.3),
+    return {**things(), "sheet": steel("x", "#bcbec0", 0.30, smudge=0.07, dirt=0.25, vary=0.015, hair=0.4), "upright": steel("z", "#b8babc", 0.31, smudge=0.07, dirt=0.25, vary=0.015, hair=0.4), "bowl": steel("x", "#bbbdbf", 0.25, smudge=0.09, dirt=0.25, hair=0.4), "dark": Look("#17181a", 0.55, dirt=0.35), "iron": Look("#1c1c1d", 0.62, 0.2, grit=0.5, vary=0.12, dirt=0.3),
             "gn": steel("x", "#b2b4b6", 0.24, smudge=0.14, dirt=0.35), "board_green": Look("#3f7a4a", 0.6, scratch=0.6, dirt=0.2), "board_red": Look("#a3382c", 0.6, scratch=0.6, dirt=0.2), "board_white": Look("#cfcdc4", 0.6, scratch=0.5, dirt=0.25), "crate": Look("#ffffff", 0.6, dirt=0.4, grit=0.2, scratch=0.4)}
 
 
@@ -3476,6 +3534,7 @@ def hood_pro(tex):
     for x in (-92, 92):
         for y in (-104, -36):
             s.rod((x, y, -53), (x, y, 0), 0.5, "upright", 6, 0)
+    swing(s, {}, 180, (0, 0, 0))  # drawn from the wall outwards, but the room lies the other way
     return s, {**pro_looks(tex), "filter": Look("#d0d2d4", 0.32, 0.85, picture=_baffles(), dirt=0.4)}, (1024, 1024)
 
 
@@ -3561,7 +3620,7 @@ def pass_counter(tex):
         else:
             for k in range(9):
                 a, q = r.uniform(0, 6.28), r.uniform(0, 5)
-                s.cushion((x + q * math.cos(a) - 2.2, y + q * math.sin(a) - 1.4, 91.2 + k * 0.25), (x + q * math.cos(a) + 2.2, y + q * math.sin(a) + 1.4, 91.6 + k * 0.25), "leaf", 0.15, 0.6, 1.2, 1, turn=props_lib.around(("z", r.uniform(0, 180), (x + q * math.cos(a), y + q * math.sin(a), 91))))
+                s.lump((x + q * math.cos(a), y + q * math.sin(a), 91.4 + k * 0.25), (2.6, 1.6, 0.55), "leaf", k + 1, 0.3, 0.8, 1, turn=r.uniform(0, 180))
             for a in (0.4, 2.0, 3.9, 5.2):
                 s.lump((x + 4 * math.cos(a), y + 4 * math.sin(a), 93.2), (1.5, 1.5, 1.4), "tomato", int(a * 9), 0.03, 1, 1)
     pile(s, 66, -4, 90, 10, 13.8, seed=3, sides=22)
