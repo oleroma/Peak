@@ -526,7 +526,8 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 		const bool bAppears = bNewFace || Hidden > PeakCore::CrewTuning::HiddenFully;
 		Share = bAppears ? Shows : 0.5 * (Shows + HalfShare);
 		HalfShare = Shows;
-		if (bAppears)
+		// An elbow that stuck out before anybody was warned must not count as the moment he appeared.
+		if (bAppears || (!bExpected && !bVisible))
 		{
 			// Decided the moment they appear: everything after that counts as news.
 			const FRotator Off = (MarkOn(*Seen, Part) - Me.EyeLocation()).Rotation() - GetControlRotation();
@@ -548,8 +549,9 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	}
 	Awareness = Seen && bExpected ? 1.0 : PeakCore::StepAwareness(Awareness, Rate, Now - InViewTime, Elapsed);
 	Awareness = bFreshStart ? FMath::Min(Awareness, PeakCore::SparedAwareness) : Awareness; // or he would shoot the moment it is over
+	ShownFor = PeakCore::StepShown(ShownFor, Seen ? Share : 0.0, Elapsed);
 	Danger = PeakCore::StepDanger(Danger, Seen && bExpected
-		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * PeakCore::WatchedClearness(SightClear, Places.Repeats) : 0.0, Elapsed);
+		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * PeakCore::WatchedClearness(SightClear, Places.Repeats) * PeakCore::StaysOut(ShownFor) : 0.0, Elapsed);
 
 	if (Seen && Awareness >= 1.0)
 	{
@@ -2446,7 +2448,8 @@ bool APeakBot::PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode)
 	{
 		bBursting = false;
 		bBurstDone = true;
-		NextBurst = Now + (bVisible ? 1.0 : 1.7) * PeakCore::BurstPause(Range, FMath::FRand());
+		// The first burst at somebody he waited for corrects the second. Whoever is still out there gets it at once.
+		NextBurst = Now + (!bVisible ? 1.7 : bWaiting ? PeakCore::CrewTuning::WaitingPause : 1.0) * PeakCore::BurstPause(Range, FMath::FRand());
 		return false;
 	}
 	if (!bBursting && Now < NextBurst)

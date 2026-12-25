@@ -13,7 +13,7 @@ constexpr double SurpriseSeconds = 0.8;     // from recognising to raising the g
 /** How far off the aim starts, at least how far that is up close, and how long it takes to shrink to a third. */
 struct AimStart { double MissDeg, MissCm, SettleSeconds; };
 constexpr AimStart Surprised{4.5, 55.0, 1.1}; // the first burst passes a body by
-constexpr AimStart Waiting{1.6, 24.0, 0.5};   // the gun already points at that corner, and it settles with the danger, not with time
+constexpr AimStart Waiting{1.6, 24.0, 0.35};   // the gun already points at that corner, and it settles with the danger, not with time
 constexpr double ExpectedSeconds = 10.0;      // news older than this no longer keeps a gun on the spot
 constexpr double ExpectedDeg = 20.0;          // and it has to be about where they look
 // How long someone may show how much of themselves to a gun that waits for them. At 1 the trigger is pulled.
@@ -21,12 +21,16 @@ constexpr double DangerPerSecond = 2.8;       // with the whole body in view 9 m
 constexpr double DangerShareExponent = 0.5;   // half of the body is more than half as dangerous
 constexpr double DangerFades = 0.3;           // seconds in cover until a third is left
 constexpr double DangerMost = 4.0;
+constexpr double ShortLook = 0.5, LongLook = 0.9; // seconds out of cover in one go
+constexpr double LongLookDanger = 6.0;        // times the usual danger from then on
+constexpr double SleeveShare = 0.06;          // of the outline
 constexpr double SamePlaceCm = 60.0;          // across. A head that comes out at the same edge again was waited for
 constexpr double SamePlaceSeconds = 20.0;     // and this long nobody forgets it
 constexpr double HiddenLeast = 0.12;          // out of view for less than this is no new look
 constexpr double HiddenFully = 0.3;           // and from here on it is a whole one
 constexpr double DangerPerRepeat = 0.9;       // the first fast peek is cheap, the third at the same place is not
 constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
+constexpr double WaitingPause = 0.2;         // of the usual pause between two bursts: staying out is what kills
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
 constexpr double HearingScale = 1.0;
 constexpr int MaxShooters = 2;              // the others move or wait while this many fire
@@ -161,6 +165,20 @@ inline double DangerRate(double share, double distanceCm, double repeats)
 	const double distance = Clamp(std::sqrt(900.0 / std::max(distanceCm, 1.0)), 0.5, 1.2);
 	return CrewTuning::DangerPerSecond * std::pow(share, CrewTuning::DangerShareExponent) * distance
 		* (1.0 + CrewTuning::DangerPerRepeat * std::min(repeats, 5.0));
+}
+
+/**
+ * A short look costs what DangerRate says. Whoever stays out gives them the time to line it up, and from then on
+ * the danger rises several times as fast. That is what makes a long look deadly even from far away.
+ */
+inline double StaysOut(double shownFor)
+{
+	return Lerp(1.0, CrewTuning::LongLookDanger, Ramp(shownFor, CrewTuning::ShortLook, CrewTuning::LongLook));
+}
+/** How long somebody has been out. A sleeve past the edge does not count, and behind cover it is soon forgotten. */
+inline double StepShown(double shownFor, double share, double dt)
+{
+	return share > CrewTuning::SleeveShare ? shownFor + dt : std::max(shownFor - 3.0 * dt, 0.0);
 }
 
 inline double StepDanger(double danger, double rate, double dt)

@@ -256,6 +256,20 @@ void TestDangerOfPeeking()
 		EXPECT(answered > 1);
 	}
 
+	// Staying out: nothing changes within half a second, and then the danger runs away.
+	EXPECT(StaysOut(0.0) == 1.0 && StaysOut(0.5) == 1.0 && StaysOut(1.0) > 4.0);
+	const auto fires = [](double share, double range)
+	{
+		double danger = 0.0, shown = 0.0, t = 0.0;
+		for (; danger < DangerNeeded(0.5) && t < 10.0; t += 0.01)
+		{
+			shown = StepShown(shown, share, 0.01);
+			danger = StepDanger(danger, DangerRate(share, range, 0.0) * StaysOut(shown), 0.01);
+		}
+		return t;
+	};
+	EXPECT(fires(0.14, 1500.0) > 0.6 && fires(0.14, 1500.0) < 1.0); // a head far away, looking for too long
+	EXPECT(StepShown(0.5, 0.0, 0.2) < 0.01 && StepShown(0.5, 0.03, 0.2) < 0.01); // behind cover, or only a sleeve out
 	EXPECT(DangerRate(0.0, 900.0, 3) == 0.0 && after(Whole, 60.0, 900.0) <= CrewTuning::DangerMost);
 	EXPECT(std::tan(WaitingWanderDeg(1.5, 1200.0, 0.0) * DegToRad) * 1200.0 < 14.0);
 	EXPECT(WaitingWanderDeg(0.0, 900.0, 0.0) == WanderDeg(900.0, 0.0, false));
