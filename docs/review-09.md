@@ -57,3 +57,14 @@ Order: O3, O1, motion, K3, O2, O4, O5.
 So behind B and C nearly a third of the long side is air that stops bullets, and B sticks out up to 23 cm where bullets pass through. In the largest pieces that doubles. In a game about how much of you can be seen past an edge, cover must be what it looks like. I didn't measure the old cut-outs, so I can't say whether this is worse than before.
 
 Pass when each slab has its own hit shape of 3 to 6 convex pieces, or its model is changed to fill its box: at most 5 % of the box empty and 5 % drawn outside it from both sides, or within 3 cm of the drawn edge. The same check should then be run once for every real model that can serve as cover: sofa, armchair, bookshelf, desk, cars, bus.
+
+## Retest of P1, cover, at fb7b752 (models branch, 00:38 UTC)
+
+I ran `Tests/cover_check.py` myself and it replaces my own script. 22 of 22 test programs pass. I also checked all 22 real props for faces that point inwards: none left.
+
+- **P1 slabs: fixed.** At most 3 % off from the front, side and top. They still look like broken concrete, `broken-slabs-hit-shapes.jpg`.
+- **Sofas, armchairs, beds, pool table, filing cabinets, fridge, desks, tables: accepted.** What is off is feet, aprons and rounded corners.
+- **Street cars: accepted.** Wheels stop bullets now. Window pillars, seats and mirrors do not, which is fair to both sides.
+- **P2, new, lower priority: air that stops bullets.** A shot that is stopped by nothing is worse than one that passes a thin leg. Share of the drawn outline that is only box: gym machine 145 % and dining chair 102 %, shop shelf 51 % from the side, bus stop 47 %, trolley 38 %, folding table 28 %. Thin frames should get thin boxes or none. Pass: below 10 % air each. The bus lets shots through 19 % of its side; it is the largest cover in the street, so below 5 % between the wheels and the window line.
+
+**O2 light on people and O3 front post** are written (a fill light on people only, tied to the light at their place; a black blade with a small dot). Both are the right idea. Judged in the game.
