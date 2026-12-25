@@ -1,0 +1,1528 @@
+{
+ "sources": {
+  "abo/B00IIFW2L4": {
+   "title": "B00IIFW2L4",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B00IIFW2L4",
+   "main": "B00IIFW2L4.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B00IIFW2L4/B00IIFW2L4.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/4/B00IIFW2L4.glb",
+     "sha256": "aa52d7e889584c663a60568b18cd0cdf3aae0b7be9fa14d844713627586c9259",
+     "bytes": 21275324
+    }
+   ]
+  },
+  "abo/B072Y5MZQH": {
+   "title": "B072Y5MZQH",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B072Y5MZQH",
+   "main": "B072Y5MZQH.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B072Y5MZQH/B072Y5MZQH.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B072Y5MZQH.glb",
+     "sha256": "a4af7262b54948dd513a970a7cc701ba351117923005b89ded590993a1e9a88e",
+     "bytes": 6455144
+    }
+   ]
+  },
+  "abo/B075X4PTQV": {
+   "title": "B075X4PTQV",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTQV",
+   "main": "B075X4PTQV.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B075X4PTQV/B075X4PTQV.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/V/B075X4PTQV.glb",
+     "sha256": "090eb5a82cb934e7623525abfe9d585ec3688b0def2425ffc61b298a9793b8e0",
+     "bytes": 2693556
+    }
+   ]
+  },
+  "abo/B07BZNXCWX": {
+   "title": "B07BZNXCWX",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BZNXCWX",
+   "main": "B07BZNXCWX.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07BZNXCWX/B07BZNXCWX.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/X/B07BZNXCWX.glb",
+     "sha256": "121b28fd6f41c5d32d0b5fbfc97ac71e41d0fecc069715787dd5cccc83c18059",
+     "bytes": 2657756
+    }
+   ]
+  },
+  "abo/B07MDJYKXR": {
+   "title": "B07MDJYKXR",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07MDJYKXR",
+   "main": "B07MDJYKXR.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B07MDJYKXR/B07MDJYKXR.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/R/B07MDJYKXR.glb",
+     "sha256": "5fd0a1a3d655e635d1e8f6dc2238f2d0b261a0b32aec035de1927582b84749a9",
+     "bytes": 39123684
+    }
+   ]
+  },
+  "polyhaven/caban": {
+   "title": "Caban",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/caban",
+   "main": "caban_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/caban/caban_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_diff_1k.jpg",
+     "sha256": "e6502a2516772c3158d11fc447a4d0972900dc81347334465b99b18f3b09524c",
+     "bytes": 715554
+    },
+    {
+     "path": "DecorSources/polyhaven/caban/caban_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_nor_gl_1k.jpg",
+     "sha256": "27cd0f98d833648c43d2c85db2e23a151b1ec2b74feaf56964a16b6c0c892f84",
+     "bytes": 616486
+    },
+    {
+     "path": "DecorSources/polyhaven/caban/caban_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_arm_1k.jpg",
+     "sha256": "3b224cc489ae7ed5a5e3c2e4e3c3310ffb974e872b852f9acc12f6ad3ef17add",
+     "bytes": 1197680
+    },
+    {
+     "path": "DecorSources/polyhaven/caban/caban_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_disp_1k.jpg",
+     "sha256": "09b91bc4b62dbdaac8af871bf9d272f52314f6a697e7f9d2a72997e96368a681",
+     "bytes": 543038
+    }
+   ]
+  },
+  "polyhaven/marble_01": {
+   "title": "Marble 01",
+   "author": "Rob Tuytel (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/marble_01",
+   "main": "marble_01_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/marble_01/marble_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_diff_1k.jpg",
+     "sha256": "b10dabea976d68baa976a0d4e8dac58789df8d26a1b50697f320106f1b00a229",
+     "bytes": 305029
+    },
+    {
+     "path": "DecorSources/polyhaven/marble_01/marble_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_nor_gl_1k.jpg",
+     "sha256": "77c2a9b549a6a408659f8197be91945aeb0abc33e697f1dd2ce24ee8dc7c2bc0",
+     "bytes": 110230
+    },
+    {
+     "path": "DecorSources/polyhaven/marble_01/marble_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_arm_1k.jpg",
+     "sha256": "84b1516c27b4393230e77e0aa525186b4a8a415169661a4385f02dcb10c14104",
+     "bytes": 54740
+    },
+    {
+     "path": "DecorSources/polyhaven/marble_01/marble_01_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_disp_1k.jpg",
+     "sha256": "c5646fe077ec6d5c0304ad2ba2b49f89268325dfaf67d5c909e427b7ab09dadc",
+     "bytes": 78919
+    }
+   ]
+  },
+  "polyhaven/oak_veneer_01": {
+   "title": "Oak Veneer 01",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/oak_veneer_01",
+   "main": "oak_veneer_01_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+     "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7",
+     "bytes": 641756
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg",
+     "sha256": "1297acf7b4476d5ccd83cc8b27be96aa6110f7a9c3a40be0bd767bf81b17db01",
+     "bytes": 484844
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_arm_1k.jpg",
+     "sha256": "8bf4f36a9ba1d5377a2fa5273a2a0763775afe511b50293d71b159d15576cf1e",
+     "bytes": 982665
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_disp_1k.jpg",
+     "sha256": "7870aa682808e40a18bd6fb18e820182a70f8f24a375db4ae9be6196cdea928a",
+     "bytes": 23526
+    }
+   ]
+  },
+  "polyhaven/smoked_walnut_veneer": {
+   "title": "Smoked Walnut Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/smoked_walnut_veneer",
+   "main": "smoked_walnut_veneer_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_diff_1k.jpg",
+     "sha256": "711773a3f4eb37a5abf073e150b5f570f49b46a8b6f506781b22d54cdf8793c0",
+     "bytes": 534484
+    },
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_nor_gl_1k.jpg",
+     "sha256": "e1aea3ac8d2d78170025fc24e1a594115dfb184f148ea1b4edf0d05a59dc331a",
+     "bytes": 366348
+    },
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_arm_1k.jpg",
+     "sha256": "cc1e41efb2ac1327d9c6512fab6401bae7b880ad05483f38e883fb5ba0402ef8",
+     "bytes": 386733
+    },
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_disp_1k.jpg",
+     "sha256": "58316e7de096b565992b4cffb786656e4b6c3e0cdda0daaa8655092a3a7b4d06",
+     "bytes": 189597
+    }
+   ]
+  }
+ },
+ "models": {
+  "SwitchLight": {
+   "from": "own",
+   "shape": "switch_light",
+   "texture": 256,
+   "note": "Origin in the middle of its back. Stands 105 cm above the floor, 15 cm from the door's lining on the side of its handle."
+  },
+  "SwitchDouble": {
+   "from": "own",
+   "shape": "switch_double",
+   "texture": 512,
+   "note": "Origin in the middle of its back."
+  },
+  "Socket": {
+   "from": "own",
+   "shape": "socket",
+   "texture": 256,
+   "note": "Origin in the middle of its back. 30 cm above the floor, over worktops 110."
+  },
+  "SocketDouble": {
+   "from": "own",
+   "shape": "socket_double",
+   "texture": 512,
+   "note": "Origin in the middle of its back."
+  },
+  "Thermostat": {
+   "from": "own",
+   "shape": "thermostat",
+   "texture": 256,
+   "note": "Origin in the middle of its back. 145 cm above the floor."
+  },
+  "CallPoint": {
+   "from": "own",
+   "shape": "call_point",
+   "texture": 512,
+   "note": "Origin in the middle of its back. 140 cm above the floor, beside doors to the stairs."
+  },
+  "DoorCardReader": {
+   "from": "own",
+   "shape": "door_card_reader",
+   "texture": 256,
+   "note": "Origin in the middle of its back.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.3,
+      0.02,
+      0.01
+     ],
+     "roughness": 0.3,
+     "glow": [
+      5,
+      0.25,
+      0.1
+     ]
+    }
+   }
+  },
+  "WallClockOffice": {
+   "from": "own",
+   "shape": "wall_clock",
+   "texture": 512,
+   "note": "Origin in the middle of its back. It says eight minutes to ten."
+  },
+  "ElectricalPanel": {
+   "from": "own",
+   "shape": "electrical_panel",
+   "texture": 1024,
+   "note": "Origin in the middle of its back."
+  },
+  "VentWall": {
+   "from": "own",
+   "shape": "vent_wall",
+   "texture": 512,
+   "note": "Origin in the middle of its back."
+  },
+  "SmokeDetector": {
+   "from": "own",
+   "shape": "smoke_detector",
+   "texture": 512,
+   "note": "Hangs from z = 0."
+  },
+  "SprinklerHead": {
+   "from": "own",
+   "shape": "sprinkler_head",
+   "texture": 256,
+   "note": "Hangs from z = 0."
+  },
+  "VentCeiling": {
+   "from": "own",
+   "shape": "vent_ceiling",
+   "texture": 512,
+   "note": "Hangs from z = 0. Takes the place of one panel of 60 x 60."
+  },
+  "SpeakerCeiling": {
+   "from": "own",
+   "shape": "speaker_ceiling",
+   "texture": 512,
+   "note": "Hangs from z = 0."
+  },
+  "Camera": {
+   "from": "own",
+   "shape": "camera",
+   "texture": 512,
+   "note": "Hangs from z = 0."
+  },
+  "SignExit": {
+   "from": "own",
+   "shape": "sign_exit",
+   "texture": 512,
+   "note": "Hangs from z = 0. Lit on both sides, the arrow points to +x seen from either.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "roughness": 0.3,
+     "glow": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   }
+  },
+  "SignExitWall": {
+   "from": "own",
+   "shape": "sign_exit_wall",
+   "texture": 512,
+   "note": "Origin in the middle of its back. The arrow points to +x.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "roughness": 0.3,
+     "glow": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   }
+  },
+  "SignExitWallLeft": {
+   "from": "own",
+   "shape": "sign_exit_wall_left",
+   "texture": 512,
+   "note": "Origin in the middle of its back. The arrow points to -x.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "roughness": 0.3,
+     "glow": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   }
+  },
+  "SignExitDoor": {
+   "from": "own",
+   "shape": "sign_exit_door",
+   "texture": 512,
+   "note": "Origin in the middle of its back. The arrow points down: over a door.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "roughness": 0.3,
+     "glow": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   }
+  },
+  "LightEmergency": {
+   "from": "own",
+   "shape": "light_emergency",
+   "texture": 512,
+   "note": "Origin in the middle of its back. Burns on when the power is gone.",
+   "materials": {
+    "Emergency": {
+     "tint": [
+      0.75,
+      0.75,
+      0.72
+     ],
+     "roughness": 0.35,
+     "glow": [
+      2.6,
+      2.6,
+      2.4
+     ]
+    }
+   }
+  },
+  "Extinguisher": {
+   "from": "own",
+   "shape": "extinguisher",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -8,
+      1.5,
+      -26
+     ],
+     [
+      8,
+      17.2,
+      26
+     ]
+    ]
+   ],
+   "note": "Origin in the middle of its back. Its handle 1 m above the floor: origin at 78 cm."
+  },
+  "FireHoseCabinet": {
+   "from": "own",
+   "shape": "hose_cabinet",
+   "texture": 1024,
+   "solid": "Steel",
+   "note": "Origin in the middle of its back."
+  },
+  "LightPanel60": {
+   "from": "own",
+   "shape": "light_panel",
+   "texture": 256,
+   "note": "Hangs from z = 0. Takes the place of one panel of 60 x 60.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      7.0,
+      7.1,
+      7.0
+     ]
+    }
+   }
+  },
+  "LightPanelHanging": {
+   "from": "own",
+   "shape": "light_panel_hanging",
+   "texture": 512,
+   "note": "Hangs from z = 0 by one corner, 27 cm of cable.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      7.0,
+      7.1,
+      7.0
+     ]
+    }
+   }
+  },
+  "LightTube150": {
+   "from": "own",
+   "shape": "light_tube",
+   "texture": 1024,
+   "note": "Hangs from z = 0.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      9,
+      9.2,
+      9
+     ]
+    }
+   }
+  },
+  "LightTubeHanging": {
+   "from": "own",
+   "shape": "light_tube_hanging",
+   "texture": 1024,
+   "note": "Its left end still hangs at z = 0.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      9,
+      9.2,
+      9
+     ]
+    }
+   }
+  },
+  "LightDownlight": {
+   "from": "own",
+   "shape": "light_downlight",
+   "texture": 256,
+   "note": "Hangs from z = 0.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      11,
+      10,
+      8.6
+     ]
+    }
+   }
+  },
+  "LightLinear": {
+   "from": "own",
+   "shape": "light_linear",
+   "texture": 1024,
+   "note": "Hangs from z = 0. 45 cm of wire, then the lamp.",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      7.0,
+      7.1,
+      7.0
+     ]
+    }
+   }
+  },
+  "DuctStraight": {
+   "from": "own",
+   "shape": "duct_straight",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "200 cm long along x, joins end to end; z = 0 is its top, the hangers reach 30 cm above it. 60 x 35 with its flanges."
+  },
+  "DuctBend": {
+   "from": "own",
+   "shape": "duct_bend",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "Joins DuctStraight: from -x to +y, the origin is where the centre lines meet, 60 cm from both ends; z = 0 is its top."
+  },
+  "DuctRound": {
+   "from": "own",
+   "shape": "duct_round",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "200 cm long along x, joins end to end; z = 0 is its top, the hangers reach 30 cm above it. 30 cm wide."
+  },
+  "PipeSprinkler": {
+   "from": "own",
+   "shape": "pipe_sprinkler",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "200 cm long along x, joins end to end; z = 0 is its top, the hangers reach 30 cm above it. The sprinkler hangs 26 cm below its top."
+  },
+  "PipePair": {
+   "from": "own",
+   "shape": "pipe_pair",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "200 cm long along x, joins end to end; z = 0 is its top, the hangers reach 30 cm above it. 40 cm wide."
+  },
+  "CableTray": {
+   "from": "own",
+   "shape": "cable_tray",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "200 cm long along x, joins end to end; z = 0 is its top, the hangers reach 30 cm above it. 30 cm wide, 6 high."
+  },
+  "CableBundle": {
+   "from": "own",
+   "shape": "cable_bundle",
+   "texture": 512,
+   "anchor": "keep",
+   "note": "Its ends are at z = 0, 60 cm left and right of the origin; it hangs 60 cm deep."
+  },
+  "DoorPanelWhite": {
+   "from": "own",
+   "shape": "door_white",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      0,
+      -2,
+      0.6
+     ],
+     [
+      90,
+      2,
+      210
+     ]
+    ]
+   ],
+   "note": "Hinge at the left edge: the origin is the hinge's foot, the leaf reaches along +x, its middle is y = 0. The plain door inside flats and hotel rooms."
+  },
+  "DoorEntrance": {
+   "from": "own",
+   "shape": "door_entrance",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      0,
+      -2,
+      0.6
+     ],
+     [
+      90,
+      2,
+      210
+     ]
+    ]
+   ],
+   "note": "Hinge at the left edge: the origin is the hinge's foot, the leaf reaches along +x, its middle is y = 0. +y is the side of the stairs.",
+   "pictures": {
+    "oak": "polyhaven/oak_veneer_01"
+   }
+  },
+  "DoorHotel": {
+   "from": "own",
+   "shape": "door_hotel",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      0,
+      -2,
+      0.6
+     ],
+     [
+      90,
+      2,
+      210
+     ]
+    ]
+   ],
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.2,
+      0.05
+     ],
+     "roughness": 0.3,
+     "glow": [
+      0.3,
+      5,
+      0.8
+     ]
+    }
+   },
+   "note": "Hinge at the left edge: the origin is the hinge's foot, the leaf reaches along +x, its middle is y = 0. +y is the side of the corridor.",
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   }
+  },
+  "DoorOffice": {
+   "from": "own",
+   "shape": "door_office",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      0,
+      -2,
+      0.6
+     ],
+     [
+      56,
+      2,
+      210
+     ]
+    ],
+    [
+     "Wood",
+     [
+      72,
+      -2,
+      0.6
+     ],
+     [
+      90,
+      2,
+      210
+     ]
+    ],
+    [
+     "Wood",
+     [
+      56,
+      -2,
+      0.6
+     ],
+     [
+      72,
+      2,
+      32
+     ]
+    ],
+    [
+     "Wood",
+     [
+      56,
+      -2,
+      192
+     ],
+     [
+      72,
+      2,
+      210
+     ]
+    ],
+    [
+     "Glass",
+     [
+      56,
+      -0.3,
+      32
+     ],
+     [
+      72,
+      0.3,
+      192
+     ]
+    ]
+   ],
+   "note": "Hinge at the left edge: the origin is the hinge's foot, the leaf reaches along +x, its middle is y = 0. ",
+   "pictures": {
+    "oak": "polyhaven/oak_veneer_01"
+   }
+  },
+  "DoorFire": {
+   "from": "own",
+   "shape": "door_fire",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      0,
+      -2,
+      0.6
+     ],
+     [
+      31,
+      2,
+      210
+     ]
+    ],
+    [
+     "Steel",
+     [
+      59,
+      -2,
+      0.6
+     ],
+     [
+      90,
+      2,
+      210
+     ]
+    ],
+    [
+     "Steel",
+     [
+      31,
+      -2,
+      0.6
+     ],
+     [
+      59,
+      2,
+      128
+     ]
+    ],
+    [
+     "Steel",
+     [
+      31,
+      -2,
+      186
+     ],
+     [
+      59,
+      2,
+      210
+     ]
+    ],
+    [
+     "Glass",
+     [
+      31,
+      -0.3,
+      128
+     ],
+     [
+      59,
+      0.3,
+      186
+     ]
+    ]
+   ],
+   "materials": {
+    "Wire": {
+     "tint": [
+      0.28,
+      0.29,
+      0.29
+     ],
+     "roughness": 0.45,
+     "metallic": 0.9
+    }
+   },
+   "note": "Hinge at the left edge: the origin is the hinge's foot, the leaf reaches along +x, its middle is y = 0. The bar to push is on +y."
+  },
+  "DoorSteelService": {
+   "from": "own",
+   "shape": "door_service",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      0,
+      -2,
+      0.6
+     ],
+     [
+      90,
+      2,
+      210
+     ]
+    ]
+   ],
+   "note": "Hinge at the left edge: the origin is the hinge's foot, the leaf reaches along +x, its middle is y = 0. "
+  },
+  "DoorFrame90": {
+   "from": "own",
+   "shape": "door_frame",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -51,
+      -7.3,
+      0
+     ],
+     [
+      -43.4,
+      7.3,
+      218
+     ]
+    ],
+    [
+     "Wood",
+     [
+      43.4,
+      -7.3,
+      0
+     ],
+     [
+      51,
+      7.3,
+      218
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -43.4,
+      -7.3,
+      210.4
+     ],
+     [
+      43.4,
+      7.3,
+      218
+     ]
+    ]
+   ],
+   "note": "Origin in the middle of the opening, at the floor. For a hole of 90 x 212 in a wall 12 thick; the leaf stands at x = -45 and opens towards +y."
+  },
+  "DoorFrameSteel": {
+   "from": "own",
+   "shape": "door_frame_steel",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -51,
+      -7.3,
+      0
+     ],
+     [
+      -43.4,
+      7.3,
+      218
+     ]
+    ],
+    [
+     "Steel",
+     [
+      43.4,
+      -7.3,
+      0
+     ],
+     [
+      51,
+      7.3,
+      218
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -43.4,
+      -7.3,
+      210.4
+     ],
+     [
+      43.4,
+      7.3,
+      218
+     ]
+    ]
+   ],
+   "note": "Origin in the middle of the opening, at the floor. For a hole of 90 x 212 in a wall 12 thick; the leaf stands at x = -45 and opens towards +y."
+  },
+  "DeskBench": {
+   "from": "own",
+   "shape": "desk_bench",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -80,
+      -40,
+      71.5
+     ],
+     [
+      80,
+      40,
+      74
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -77,
+      -36,
+      0
+     ],
+     [
+      -71,
+      36,
+      71.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      71,
+      -36,
+      0
+     ],
+     [
+      77,
+      36,
+      71.5
+     ]
+    ]
+   ],
+   "note": "Top at 74 cm, 160 x 80; who works there sits at +y. The tray for cables hangs below its back edge."
+  },
+  "DeskScreen": {
+   "from": "own",
+   "shape": "desk_divider",
+   "texture": 1024,
+   "pictures": {
+    "wool": "polyhaven/caban"
+   },
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -80,
+      -1.5,
+      1
+     ],
+     [
+      80,
+      1.5,
+      41
+     ]
+    ]
+   ],
+   "note": "z = 0 is the height of the desk's top (74), y = 0 its back edge: place it at the same x as DeskBench, 40 cm behind its middle. Light grey, takes a tint."
+  },
+  "DeskExecutive": {
+   "from": "own",
+   "shape": "desk_executive",
+   "texture": 1024,
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -100,
+      -47,
+      70.6
+     ],
+     [
+      100,
+      47,
+      76
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -96,
+      -38,
+      0
+     ],
+     [
+      -90,
+      40,
+      70.6
+     ]
+    ],
+    [
+     "Wood",
+     [
+      48,
+      -38,
+      0
+     ],
+     [
+      96,
+      41,
+      70.6
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -90,
+      -36,
+      14
+     ],
+     [
+      48,
+      -33.4,
+      70.6
+     ]
+    ]
+   ],
+   "note": "Top at 76 cm, 200 x 94; the drawers and the leather pad are at +y, where its owner sits."
+  },
+  "TableMeeting": {
+   "from": "own",
+   "shape": "table_meeting",
+   "texture": 1024,
+   "pictures": {
+    "oak": "polyhaven/oak_veneer_01"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -140,
+      -52,
+      71
+     ],
+     [
+      140,
+      52,
+      74
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -92,
+      -9,
+      0
+     ],
+     [
+      -64,
+      9,
+      71
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64,
+      -9,
+      0
+     ],
+     [
+      92,
+      9,
+      71
+     ]
+    ]
+   ],
+   "note": "Top at 74 cm, 280 x 120, room for eight chairs."
+  },
+  "PedestalDrawers": {
+   "from": "own",
+   "shape": "pedestal",
+   "texture": 1024,
+   "solid": "Steel",
+   "note": "Fits under DeskBench, its top at 56 cm."
+  },
+  "CabinetFiles": {
+   "from": "own",
+   "shape": "cabinet_files",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": "Steel",
+   "note": "Stands at a wall. Top at 132 cm."
+  },
+  "CabinetFilesOpen": {
+   "from": "own",
+   "shape": "cabinet_files_open",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -23.5,
+      0,
+      0
+     ],
+     [
+      23.5,
+      61.4,
+      132
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -22.9,
+      61.4,
+      67.6
+     ],
+     [
+      22.9,
+      105,
+      99
+     ]
+    ]
+   ],
+   "note": "Stands at a wall. The third drawer is out by 42 cm."
+  },
+  "CabinetOffice": {
+   "from": "own",
+   "shape": "cabinet_office",
+   "texture": 1024,
+   "solid": "Wood",
+   "anchor": "keep",
+   "note": "Stands at a wall. 120 x 45 x 200, full of files, sliding fronts below 76 cm."
+  },
+  "BinderRow": {
+   "from": "own",
+   "shape": "binder_row",
+   "texture": 512,
+   "note": "Eight or nine files for a shelf, 32 cm high."
+  },
+  "MonitorOn": {
+   "from": "own",
+   "shape": "monitor_on",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.3,
+      1.3,
+      1.3
+     ]
+    }
+   },
+   "note": "The picture looks along +y. A table of numbers."
+  },
+  "MonitorOnB": {
+   "from": "own",
+   "shape": "monitor_on_b",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.3,
+      1.3,
+      1.3
+     ]
+    }
+   },
+   "note": "The picture looks along +y. A letter."
+  },
+  "MonitorOff": {
+   "from": "own",
+   "shape": "monitor_off",
+   "texture": 512,
+   "note": "The picture looks along +y. "
+  },
+  "MonitorCracked": {
+   "from": "own",
+   "shape": "monitor_cracked",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.5,
+      1.5,
+      1.5
+     ]
+    }
+   },
+   "note": "The picture looks along +y. Broken glass, bands of colour, still lit."
+  },
+  "Keyboard": {
+   "from": "own",
+   "shape": "keyboard",
+   "texture": 512,
+   "note": "The space bar is at +y."
+  },
+  "Mouse": {
+   "from": "own",
+   "shape": "mouse",
+   "texture": 256,
+   "note": "Its cable leaves towards -y."
+  },
+  "PcTower": {
+   "from": "own",
+   "shape": "pc_tower",
+   "texture": 512,
+   "solid": "Steel"
+  },
+  "LaptopOpen": {
+   "from": "own",
+   "shape": "laptop",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.2,
+      1.2,
+      1.2
+     ]
+    }
+   },
+   "anchor": "keep",
+   "note": "Who works at it sits at +y."
+  },
+  "PhoneDesk": {
+   "from": "own",
+   "shape": "desk_phone",
+   "texture": 512
+  },
+  "LampOffice": {
+   "from": "own",
+   "shape": "desk_lamp",
+   "texture": 512,
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.78,
+      0.72
+     ],
+     "roughness": 0.5,
+     "glow": [
+      9,
+      8,
+      6.6
+     ]
+    }
+   },
+   "note": "Its foot is behind, the light 41 cm above the desk at y = 5 to 29."
+  },
+  "PrinterFloor": {
+   "from": "own",
+   "shape": "printer_floor",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.4,
+      1.4,
+      1.4
+     ]
+    }
+   },
+   "solid": [
+    [
+     "White",
+     [
+      -30,
+      -31,
+      0
+     ],
+     [
+      30,
+      30.6,
+      104
+     ]
+    ]
+   ],
+   "note": "Its back at y = -31."
+  },
+  "PaperStack": {
+   "from": "own",
+   "shape": "paper_stack",
+   "texture": 512
+  },
+  "PaperTray": {
+   "from": "own",
+   "shape": "paper_tray",
+   "texture": 512
+  },
+  "WhiteboardWall": {
+   "from": "own",
+   "shape": "whiteboard",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "Origin in the middle of its back. The middle 150 cm above the floor."
+  },
+  "PinboardWall": {
+   "from": "own",
+   "shape": "pinboard",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "Origin in the middle of its back."
+  },
+  "Flipchart": {
+   "from": "own",
+   "shape": "flipchart",
+   "texture": 1024,
+   "anchor": "keep"
+  },
+  "ProjectorCeiling": {
+   "from": "own",
+   "shape": "projector",
+   "texture": 512,
+   "anchor": "keep",
+   "note": "Hangs from z = 0. The lens looks along +y, 49 cm below the ceiling."
+  },
+  "WaterCooler": {
+   "from": "own",
+   "shape": "water_cooler",
+   "texture": 1024,
+   "solid": [
+    [
+     "White",
+     [
+      -15.5,
+      -16,
+      0
+     ],
+     [
+      15.5,
+      15,
+      96
+     ]
+    ],
+    [
+     "White",
+     [
+      -13,
+      -13.5,
+      96
+     ],
+     [
+      13,
+      12.5,
+      134
+     ]
+    ]
+   ],
+   "anchor": "keep",
+   "note": "Its back at y = -16."
+  },
+  "VendingMachine": {
+   "from": "own",
+   "shape": "vending_machine",
+   "texture": 1024,
+   "solid": "Steel",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.55,
+      0.55,
+      0.55
+     ],
+     "roughness": 0.5,
+     "glow": [
+      1.15,
+      1.17,
+      1.2
+     ]
+    },
+    "Glass": {
+     "tint": [
+      0.5,
+      0.6,
+      0.6
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "note": "Stands at a wall. Goods and light behind the pane go dark with the power."
+  },
+  "WasteBin": {
+   "from": "own",
+   "shape": "waste_bin",
+   "texture": 512
+  },
+  "CoatStand": {
+   "from": "own",
+   "shape": "coat_stand",
+   "texture": 1024
+  }
+ }
+}
