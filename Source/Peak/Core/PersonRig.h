@@ -73,6 +73,7 @@ enum Kind { Magazine = static_cast<int>(HandShape::Count), Shell, Count };
 
 #include "PersonData.h"
 #include "GunHands.h"
+#include "GuardHands.h"
 
 namespace PeakCore
 {
@@ -216,16 +217,21 @@ namespace PersonRig
 inline HandPose OnTheGun(const GunHold& hold, bool left)
 {
 	HandPose out = GunHand(hold.Id, left);
-	const double t = Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0);
-	if (t > 0.0)
+	const auto towards = [&out](const HandPose& other, double t)
 	{
-		const HandPose& shouldered = ShoulderedHand(hold.Id, left);
-		out.Wrist = BodyShapes::Mix(out.Wrist, shouldered.Wrist, t);
+		if (t <= 0.0)
+		{
+			return;
+		}
+		out.Wrist = BodyShapes::Mix(out.Wrist, other.Wrist, t);
 		for (int f = 0; f < 5; ++f)
 		{
-			out.Fingers[f] = Between(out.Fingers[f], shouldered.Fingers[f], t);
+			out.Fingers[f] = Between(out.Fingers[f], other.Fingers[f], t);
 		}
-	}
+	};
+	towards(GuardHand(hold.Id, left, GuardGrip::Ready), Clamp(hold.Shouldered, 0.0, 1.0));
+	towards(GuardHand(hold.Id, left, GuardGrip::Aimed), Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0));
+	towards(GuardHand(hold.Id, left, GuardGrip::Calm), Clamp(hold.Shouldered * hold.Carried * hold.Rests, 0.0, 1.0));
 	return out;
 }
 
@@ -399,14 +405,23 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		out[Belly].At = Orthonormal((low + top) * .5, out[Hips].At.X + torso.X, top - low);
 	}
 	{
-		// The lowest joint of the spine sits on the hips and the highest is part of the torso. Between them it bends like a rod.
+		// The lowest joint of the spine sits on the hips and the highest is part of the torso. Between them runs one smooth curve,
+		// so shoulders that hang back over a tilted pelvis make the small of the back hollow, and a bow makes all of it round.
 		const ShapeFrame& hips = out[Hips].At;
 		const Vec3 low = Carried(hips, bind[Hips], bind[Spine1]).Origin;
 		out[Spine3].At = Carried(torso, bind[Torso], bind[Spine3]);
-		const Vec3 top = out[Spine3].At.Origin;
-		const auto between = [&](const Vec3& origin, double t) { return Orthonormal(origin, hips.X * (1.0 - t) + torso.X * t, hips.Z * (1.0 - t) + torso.Z * t); };
+		const Vec3 top = out[Spine3].At.Origin, straight = bind[Spine3].Origin - bind[Spine1].Origin;
+		const double far = Length(top - low);
+		// Upright, the way from the lowest joint to the highest is not quite the z of either.
+		const auto rest = [&](const ShapeFrame& f) { return Normalized(f.Turn(straight)); };
+		const auto between = [&](const Vec3& origin, double t)
+		{
+			const Vec3 along = (top - low) * (4.0 / (3.0 * far)) - rest(t < .5 ? torso : hips) * (1.0 / 3.0); // the curve at a third and at two thirds
+			const ShapeFrame joint = Orthonormal(origin, hips.X * (1.0 - t) + torso.X * t, along);
+			return Turned(joint, joint.Y, -std::atan2(straight.x, straight.z));
+		};
 		out[Spine1].At = between(low, 1.0 / 3.0);
-		out[Spine2].At = between((low + top) * .5 + (hips.Z - torso.Z) * (Length(top - low) * .125), 2.0 / 3.0);
+		out[Spine2].At = between((low + top) * .5 + (rest(hips) - rest(torso)) * (far * .125), 2.0 / 3.0);
 	}
 	return out;
 }

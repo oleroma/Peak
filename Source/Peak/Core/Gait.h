@@ -1362,12 +1362,16 @@ private:
 			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0} // leaning or looking up and down, as far from the butt as when level
 			+ Vec3{-5.5 + 4.5 * isosceles, 0, 1.0 - crouch} * (into * Lerp(.8, 1.0, in.Aim)) // the head goes out in front, over the stock
 			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack;
+		// A head that ends nearly flat would lift the ribs off the belt: the neck gives some of that, and the hips come along a little.
+		const double far = stands * lean / LeanPose::FullLeanDeg * (1.0 - crouch);
+		const Vec3 settles{0, 0, -4.0 * std::fabs(far)};
+		sway.y += 1.5 * far;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
 			Pin(b.Head, {0, 0, 165}, centre + nod);
 			Pin(level, {0, 0, 165}, centre + nod);
-			Pin(b.Chest, neck, level.Point(neck) - kept + b.Chest.Turn(brace));
+			Pin(b.Chest, neck, level.Point(neck) - kept + b.Chest.Turn(brace) + settles);
 			// The spine bends evenly between ribs and hips, so the hips are where the chest and the tilt of both put them.
 			Pin(b.Pelvis, sacrum, b.Chest.Point(ribs) - Normalized(b.Chest.Z + b.Pelvis.Z) * (ribs.z - sacrum.z + slide) + sway);
 		};
