@@ -675,10 +675,20 @@ def BandCornerRight(kit):
     band(kit, right=True)
 
 
+def blocks(rows):
+    """What stops people and bullets, for furniture_table.py: (what it is made of, low, high)."""
+    return {"solid": True, "boxes": [[lo, hi] for _, lo, hi in rows], "stuff": [stuff for stuff, _, _ in rows]}
+
+
+SOLID = {"BirchDoor": blocks([  # the wall beside and over the way through, and the stone round it
+    ("Concrete", [35, -25, 0], [108, 0, 335]), ("Concrete", [292, -25, 0], [365, 0, 335]), ("Concrete", [108, -25, 243], [292, 0, 335]),
+    ("Concrete", [88, 0, 0], [108, 24, 262]), ("Concrete", [292, 0, 0], [312, 24, 262])])}
+
+
 def build(name):
     kit = fronts.Kit(name, seed=sum(map(ord, name)))
     MODELS[name](kit)
-    return kit.finish(PACKAGE, title="Birch " + name[5:])
+    return kit.finish(PACKAGE, title="Birch " + name[5:], extra=SOLID.get(name))
 
 
 if __name__ == "__main__":
