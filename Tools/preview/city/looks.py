@@ -105,6 +105,8 @@ class Shelf:
                 found, read = self.worked_out(s, code, "solid")
                 (colour, rough), (bent, metal), (light, shine) = read("Base"), read("Bend"), read("Glow")
                 far, coat = plain(s) if callable(plain) else plain, None
+                if not boxed:  # beside a crease the pixel may show the next face, and with the normal of that one there would be a dark line
+                    bent = s.lerp(s.facing(), bent, s.above(s.dot(s.facing(), bent), 0.5))
                 if lacquer:
                     _, thick, dull = s.parts(read("Code")[0])
                     coat = thick, dull
