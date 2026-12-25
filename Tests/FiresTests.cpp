@@ -180,7 +180,7 @@ void Slots(const CityLayout& city)
 	for (int step = 0; step < 4000; ++step)
 	{
 		// Down through all three towers and across the street.
-		const Vec3 eye{3690.0 - step * 1.5, 900.0 * std::sin(step * 0.01), 10600.0 - step * 2.6};
+		const Vec3 eye{600.0 - step * 1.5, -4000.0 + step * 1.2 + 900.0 * std::sin(step * 0.01), 10600.0 - step * 2.6};
 		int drawn = 0;
 		for (size_t n = 0; n < gaps.size(); ++n)
 		{

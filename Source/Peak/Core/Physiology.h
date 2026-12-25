@@ -7,9 +7,20 @@
 #include <vector>
 
 #include "Anatomy.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
+/** Scales what follows from a hit. Where a bullet goes and what it tears stays as it is. */
+namespace WoundTuning
+{
+inline Tuned Bleeding{"Damage", "Bleeding", 1.0, 0.0, 4.0, 0.1, "x", "How fast every wound loses blood."};
+inline Tuned Limbs{"Damage", "Hurt arms and legs", 1.0, 0.0, 3.0, 0.1, "x", "How much a hit there takes from walking and aiming."};
+inline Tuned Pain{"Damage", "Pain", 1.0, 0.0, 3.0, 0.1, "x", "Slows and shakes whoever was hit."};
+inline Tuned Heart{"Damage", "Lives after the heart", 3.0, 0.5, 15.0, 0.5, "s", "Also after the aorta."};
+inline Tuned Lung{"Damage", "Lives after a lung", 7.0, 0.5, 30.0, 0.5, "s"};
+}
+
 enum class CauseOfDeath { None, BrainDestroyed, BloodLoss, HeartFailure, Suffocation, Fall };
 
 struct Wound
@@ -87,7 +98,7 @@ public:
 		{
 			total += w.External + w.Internal;
 		}
-		return total * PressureFactor();
+		return total * PressureFactor() * WoundTuning::Bleeding;
 	}
 
 	/** The part of the bleeding that leaves the body and can be seen. */
@@ -98,7 +109,7 @@ public:
 		{
 			total += w.External;
 		}
-		return total * PressureFactor();
+		return total * PressureFactor() * WoundTuning::Bleeding;
 	}
 
 	void ApplyGunshot(const TissueTrack& t)
@@ -119,7 +130,7 @@ public:
 			flesh += damage;
 			if (IsLimb(zone))
 			{
-				Muscle[LimbIndex(zone)] = std::min(Muscle[LimbIndex(zone)] + damage * 0.035, 1.0);
+				Muscle[LimbIndex(zone)] = std::min(Muscle[LimbIndex(zone)] + damage * 0.035 * WoundTuning::Limbs, 1.0);
 			}
 			else if (zone == Zone::Abdomen || zone == Zone::Pelvis)
 			{
@@ -127,7 +138,7 @@ public:
 			}
 		}
 		wound.External = Clamp(flesh * 0.05, 0.2, 2.5);
-		Pain = std::min(Pain + 0.12 + flesh * 0.015, 1.0);
+		Pain = std::min(Pain + (0.12 + flesh * 0.015) * WoundTuning::Pain, 1.0);
 
 		const auto vessel = [&](Organ o, double rate, bool internal)
 		{
@@ -177,11 +188,11 @@ public:
 		OpenLegWound();
 		if (t.Struck(Organ::Heart))
 		{
-			StartDying(CauseOfDeath::HeartFailure, 3.0);
+			StartDying(CauseOfDeath::HeartFailure, WoundTuning::Heart);
 		}
 		if (t.Struck(Organ::Aorta))
 		{
-			StartDying(CauseOfDeath::BloodLoss, 3.0);
+			StartDying(CauseOfDeath::BloodLoss, WoundTuning::Heart);
 		}
 		if (t.Struck(Organ::CervicalSpine) || t.Struck(Organ::ThoracicSpine))
 		{
@@ -189,7 +200,7 @@ public:
 		}
 		if (t.Struck(Organ::LeftLung) || t.Struck(Organ::RightLung))
 		{
-			StartDying(CauseOfDeath::Suffocation, 7.0);
+			StartDying(CauseOfDeath::Suffocation, WoundTuning::Lung);
 		}
 		if (t.Struck(Organ::Brain))
 		{

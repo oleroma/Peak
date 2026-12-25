@@ -41,6 +41,28 @@ bool Clear(const CityLayout& city, const Vec3& from, const Vec3& to)
 	});
 }
 
+/** The city turned so that the axes of its top floor are those of the world, because all spots below are written down like that. */
+CityLayout LaidStraight()
+{
+	CityLayout city;
+	const Frame top = city.Places.Top;
+	const auto turn = [&](const Vec3& v) { return Vec3{Dot(v, top.X), Dot(v, top.Y), Dot(v, top.Z)}; };
+	for (Block& b : city.Blocks)
+	{
+		b.Box = {top.ToLocal(b.Box.Origin), turn(b.Box.X), turn(b.Box.Y), turn(b.Box.Z)};
+	}
+	for (NavNode& n : city.Nodes)
+	{
+		n.Position = top.ToLocal(n.Position);
+	}
+	CityLayout::Scene& p = city.Places;
+	for (Vec3* spot : {&p.WakeUp, &p.Corner, &p.Guard, &p.RoomDoor, &p.Pistol, &p.Ambush, &p.AmbushDoor})
+	{
+		*spot = top.ToLocal(*spot);
+	}
+	return city;
+}
+
 constexpr double Dt = 1.0 / 60.0;
 
 void TestPlaces(const CityLayout& city)
@@ -215,7 +237,7 @@ void TestRoutesAreWide(const CityLayout& city)
 
 int main()
 {
-	const CityLayout city;
+	const CityLayout city = LaidStraight();
 	TestPlaces(city);
 	TestGuard(city);
 	TestCover(city);

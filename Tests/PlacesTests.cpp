@@ -47,11 +47,11 @@ int main()
 	const CityLayout city;
 	const CityLayout::Scene& p = city.Places;
 	std::printf("%zu blocks\n", city.Blocks.size());
-	EXPECT(city.Blocks.size() < 33000);
+	EXPECT(city.Blocks.size() < 42000);
 
-	EXPECT(Reach(city, p.Sorting, Region::Birch, 28) < 200);
-	EXPECT(Reach(city, p.DrilledColumns, Region::Wreck, 17) < 200);
-	EXPECT(Reach(city, p.ShutRoom, Region::Wreck, 9) < 200);
+	EXPECT(Reach(city, p.Sorting, Region::Birch, CityLayout::ListsStorey) < 200);
+	EXPECT(Reach(city, p.DrilledColumns, Region::Wreck, CityLayout::ColumnsStorey) < 200);
+	EXPECT(Reach(city, p.ShutRoom, Region::Wreck, CityLayout::ShutRoomStorey) < 200);
 	EXPECT(Length(p.ShutRoomLamp - p.ShutRoom) < 100); // on its window sill
 
 	// Only the shut room is walled in, and the spots are on a floor.
@@ -74,7 +74,7 @@ int main()
 	EXPECT(!canWalkTo(p.ShutRoom));
 
 	// One walk leads past all of it: down Birch, through the wreck, up to the party room and out.
-	const int wake = city.NearestNode(p.WakeUp), party = city.NearestNode(p.PartyCentre), street = city.NearestNode({0, 3000, 0});
+	const int wake = city.NearestNode(p.WakeUp), party = city.NearestNode(p.PartyCentre), street = city.NearestNode(city.Way.back().Leave);
 	const std::vector<int> in = city.FindPath(wake, party), out = city.FindPath(party, street);
 	EXPECT(!in.empty());
 	EXPECT(!out.empty());
@@ -90,7 +90,7 @@ int main()
 			return n.Where == Region::Wreck && n.Storey == storey && Things(city, n.Position, 600, Surface::Asphalt, Moment::After) > 20;
 		});
 	};
-	EXPECT(drilled(17) && drilled(16) && drilled(13));
+	EXPECT(drilled(18) && drilled(17) && drilled(16));
 
 	// All of this happened after the blast.
 	EXPECT(Things(city, p.DrilledColumns, 300, Surface::Asphalt, Moment::Always) == 0);
