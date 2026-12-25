@@ -4,7 +4,7 @@
 //   arms_view SCENE GUN OUT.mp4 [STRIP.png [FROM TO [EVERY [SMALLER]]]]
 // SCENE is one of idle, walk, jog, sprint, stop, turn, aim, shots, burst, tactical, empty, switch, land and crouch. GUN is 0 to 4:
 // M4A1, AKM, MP5A3, Glock 17, 870. OUT.mp4 may be - when only the strip is wanted. The strip shows 10 pictures a second, or one
-// every EVERY seconds, from one time to another. Built with an older Core and -DPEAK_BEFORE it films how that looked.
+// every EVERY seconds, from one time to another. With left- in front of SCENE the gun is in the left hand. Built with an older Core and -DPEAK_BEFORE it films how that looked.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -13,6 +13,7 @@
 #include <string>
 
 #include "Gait.h"
+#include "HandSwap.h"
 #include "Motion.h"
 #include "PersonRig.h"
 #include "Physiology.h"
@@ -61,6 +62,7 @@ struct Player
 	Vec3 At, Velocity;
 	double Yaw = 0.0, Pitch = 0.0, Ads = 0.0, Grasp = 1.0, SwayTime = 0.0, SwayYaw = 0.0, SwayPitch = 0.0;
 	double LookedYaw = 0.0, LookedPitch = 0.0;
+	bool LeftHanded = false;
 	bool Grounded = true, Crouched = false, Sprinting = false;
 	int Shots = 0;
 	double CameraMotion = 1.0;
@@ -239,13 +241,15 @@ struct Player
 		now.PitchDeg = Pitch + Recoil.PitchDeg();
 		now.RollDeg = Pose.Lean.AngleDeg + Motion.ViewRollDeg + Recoil.RollDeg() * CameraMotion;
 		now.Velocity = {Dot(Velocity, view.X), Dot(Velocity, view.Y), Dot(Velocity, view.Z)};
+		const double hand = LeftHanded ? -1.0 : 1.0;
+		now.Side = hand;
 		const GunPose& held = Handling.Update(now, dt);
 		Shown = Handling.Shown();
-		Shaken(Motion, held);
+		Shaken(Motion, held, hand);
 
-		const ShapeFrame carried = Rotation(Motion.GunPitchDeg, Motion.GunYawDeg, Motion.GunRollDeg);
-		ShapeFrame inView = held.Gun;
-		const Vec3 offset = inView.Origin + Motion.GunShift;
+		const ShapeFrame carried = Rotation(Motion.GunPitchDeg, Motion.GunYawDeg * hand, Motion.GunRollDeg * hand);
+		ShapeFrame inView = LeftHanded ? Mirrored(held.Gun) : held.Gun;
+		const Vec3 offset = inView.Origin + Vec3{Motion.GunShift.x, Motion.GunShift.y * hand, Motion.GunShift.z};
 		inView.Origin = {};
 		Gun = aim.Inside(carried.Inside(inView));
 		Gun.Origin = eye + aim.Turn(offset);
@@ -287,18 +291,17 @@ struct Player
 		const GunPose& work = Handling.Pose();
 		hold.Left = &work.Left;
 		HoldRight(hold, work);
-		HoldGun(Pose, hold);
 		LeftHand.Step(work.Grip, dt);
-		Bones = PosePerson(PlaceBody(Pose, hold), hold, LeftHand);
+		Bones = PosePerson(HoldEitherWay(Pose, hold, LeftHanded ? 1.0 : 0.0), LeftHand);
 	}
 
 	// What came later than the first state of the game that this films: without it these do nothing.
 	template <typename Body, typename Work>
-	void Shaken(Body& body, const Work& work)
+	void Shaken(Body& body, const Work& work, double hand)
 	{
 		if constexpr (requires { body.Nudge(work.Nudge, work.NudgeRoll); })
 		{
-			body.Nudge(work.Nudge, work.NudgeRoll);
+			body.Nudge({work.Nudge.x, work.Nudge.y * hand, work.Nudge.z}, work.NudgeRoll * hand);
 		}
 	}
 	template <typename Hold, typename Work>
@@ -415,10 +418,12 @@ int main(int argc, char** argv)
 		return 1;
 	}
 	const int gun = std::atoi(argv[2]);
+	const bool left = std::strncmp(argv[1], "left-", 5) == 0;
+	const char* wantedScene = argv[1] + (left ? 5 : 0);
 	const std::string film = argv[3], strip = argc > 4 ? argv[4] : "";
 	for (const Scene& scene : Scenes(gun))
 	{
-		if (std::strcmp(scene.Name, argv[1]) != 0)
+		if (std::strcmp(scene.Name, wantedScene) != 0)
 		{
 			continue;
 		}
@@ -438,6 +443,7 @@ int main(int argc, char** argv)
 		Furnish(stage, scene.At(1.0).Ahead > 0.0 ? 4200.0 : 1500.0);
 		stage.Lamp({-.35, .55, .85});
 		Player player(static_cast<WeaponId>(gun));
+		player.LeftHanded = left;
 		scene.Before(player);
 		std::unique_ptr<Preview::Film> out;
 		if (film != "-")
@@ -448,7 +454,7 @@ int main(int argc, char** argv)
 		const double from = argc > 6 ? std::atof(argv[5]) : 0.0, to = argc > 6 ? std::atof(argv[6]) : scene.Seconds, every = argc > 7 ? std::atof(argv[7]) : .1;
 		const int smaller = argc > 8 ? std::atoi(argv[8]) : 3;
 		double next = from;
-		const std::string name = std::string(GetWeapon(static_cast<WeaponId>(gun)).Name) + ", " + scene.Name;
+		const std::string name = std::string(GetWeapon(static_cast<WeaponId>(gun)).Name) + (left ? ", left hand, " : ", ") + scene.Name;
 		for (int frame = 0; frame < static_cast<int>(scene.Seconds / Dt); ++frame)
 		{
 			const double t = frame * Dt;
@@ -494,7 +500,7 @@ int main(int argc, char** argv)
 		}
 		return 0;
 	}
-	std::fprintf(stderr, "there is no scene %s\n", argv[1]);
+	std::fprintf(stderr, "there is no scene %s\n", wantedScene);
 	return 1;
 }
 

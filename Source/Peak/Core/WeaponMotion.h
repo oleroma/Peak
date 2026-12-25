@@ -560,7 +560,8 @@ inline Script SubmachineGunReload(bool empty, bool leftHanded = false)
 	s.Gun = {{0, {}, {}}};
 	if (empty)
 	{
-		s.Hand.push_back({.080, .172, leftHanded ? OverTheTop({23.5, 3.1, 3.3}) : BesideHandle({23.5, -3.1, 3.3}), GunPart::Handle, leftHanded ? Vec3{2, -4, 5} : Vec3{1, -4, 2}, false, leftHanded});
+		// From the far side the palm lies on the rail and the fingers go down to the handle.
+		s.Hand.push_back({.080, .172, leftHanded ? OverTheTop({23.5, 4.1, .7}) : BesideHandle({23.5, -3.1, 3.3}), GunPart::Handle, leftHanded ? Vec3{2, -4, 5} : Vec3{1, -4, 2}, false, leftHanded});
 		s.TakesBolt = true;
 		s.Bolt = s.Handle = {.092, .152, .846, .018};
 		s.Events = {{.148, GunSound::BoltBack, {-46, 6, 8}, {26, 6, -22}, {-5, 0, 2}, 3}, {.848, GunSound::BoltForward, {40, 14, -52}, {-46, 12, 18}, {4, 1, -9}, -5}};
