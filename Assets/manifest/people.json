@@ -2,8 +2,8 @@
  {
   "id": "People/Crew",
   "kind": "skeletal_mesh",
-  "title": "Armed guard with ear protection, with Military tactical suit (LowPolyGameReady)",
-  "author": "DanlyVostok",
+  "title": "Armed guard with ear protection, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations",
+  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
   "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
@@ -14,58 +14,79 @@
     "licence": "CC-BY-4.0",
     "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
     "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
+   },
+   {
+    "title": "S.W.A.T. Operator",
+    "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    }
   ],
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "32091da445beffc350b4997966ac583ebc4a1ccf43881d775b06bf929a2e3e42",
-    "bytes": 1714100
+    "sha256": "4b789ea610db199ae35dd6e97efb7b78a6d10814990a3e561899ee27000bca7d",
+    "bytes": 1713424
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "ea49ee882adc275f0179ca16b26530b2c17f486749089a7c14080cd975c497ad",
-    "bytes": 394201
+    "sha256": "ec9c12a52e80bed76c668cd599b1cfed73ba9bdf2bd7ddba5a46acfbb5729743",
+    "bytes": 396341
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "27132c1c9af99ad837b240a3531bd9264cee2369451478519a4f9dc02295dfc4",
-    "bytes": 1385877
+    "sha256": "abd505f7845b5416184d36ce58d14683da15ed1ed61b9b946aedfd9272eb560d",
+    "bytes": 1391038
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "5cce11cf40a7449bc93261045b80a7dbdd4393437a039bea767c4015708979a0",
-    "bytes": 494058
+    "sha256": "49959d6c874658e4487b4cb27fdc75787785e440d257009b32939c74cbbec1a4",
+    "bytes": 418515
    },
    {
     "path": "People/Crew/T_CrewKit_Color.jpg",
-    "sha256": "429cbe4137c1bd707c5e594d253e54a578317a5da760b1cb157f9781933b03c8",
-    "bytes": 431776
+    "sha256": "9449679904aad867e42278272bf966fbf3cb9c2a9b434d59d4a15cc84bbc1c37",
+    "bytes": 497537
    },
    {
     "path": "People/Crew/T_CrewKit_Normal.jpg",
-    "sha256": "138a795ce217c949e11aa13c80cdf6d26ecbccaf52c1fb6647acddde0c06b60a",
-    "bytes": 1523734
+    "sha256": "582a5ed80c80339fa4fc32427841e9506438a39653e349921bed6042a8d95e86",
+    "bytes": 2046881
    },
    {
     "path": "People/Crew/T_CrewKit_ORM.jpg",
-    "sha256": "e31c7ea18629f7e8213979dc8729a8f936a3daf646dd0cc7e85bbcf35fa06016",
-    "bytes": 418370
+    "sha256": "cd515ca527c32555c45fc4cd2668d3384b41561e29878ab3a78b78086072d1e4",
+    "bytes": 560797
    },
    {
     "path": "People/Crew/T_CrewHead_Color.jpg",
-    "sha256": "79305b20315db48be90aac73c92bb328c61759f8d243788aa3d652048f892a0c",
-    "bytes": 372539
+    "sha256": "63b690cccb9baa1925c8abc7e7f6286b59502de247642e550d9b97f826c1db68",
+    "bytes": 429035
    },
    {
     "path": "People/Crew/T_CrewHead_Normal.jpg",
-    "sha256": "c311ee8db01576c6f2888b9eecb18efcb2d25aec6b76ccf53fdd7c82b5d5563a",
-    "bytes": 996127
+    "sha256": "f2e80c31a65d246842f91957172dedbdca12ce9c70f507e5007352e02cc5b145",
+    "bytes": 1027122
    },
    {
     "path": "People/Crew/T_CrewHead_ORM.jpg",
-    "sha256": "7798ae7a81a75070f7a5e8d08bafe844437c73fe85730f960d6d57bc45cc5cff",
-    "bytes": 342532
+    "sha256": "75ef7f48c9a08a4ec0213bf4135e52c8f23cb4763cd15d82a5384491f27c1b21",
+    "bytes": 386586
    }
   ],
   "main": "People/Crew/Crew.glb",
@@ -96,10 +117,10 @@
    ]
   },
   "triangles": {
-   "whole": 51731,
-   "CrewCloth": 23792,
-   "CrewKit": 13117,
-   "CrewHead": 14822
+   "whole": 51543,
+   "CrewCloth": 15120,
+   "CrewKit": 19517,
+   "CrewHead": 16906
   },
   "lods": [
    1.0,
@@ -111,8 +132,8 @@
  {
   "id": "People/CrewBrown",
   "kind": "skeletal_mesh",
-  "title": "Armed guard with a cap, with Military tactical suit (LowPolyGameReady)",
-  "author": "DanlyVostok",
+  "title": "Armed guard with a cap, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations",
+  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
   "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
@@ -123,58 +144,79 @@
     "licence": "CC-BY-4.0",
     "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
     "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
+   },
+   {
+    "title": "S.W.A.T. Operator",
+    "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    }
   ],
   "files": [
    {
     "path": "People/CrewBrown/CrewBrown.glb",
-    "sha256": "54072fd112ea0f0f1e2d97342d0d320282bf2a19107748f77bc3f3b57f11dd1f",
-    "bytes": 1598248
+    "sha256": "ddaa01478b2b1fb640c980be2fc6c26e1815bf9384eec89e5154e40e2a7060ce",
+    "bytes": 1597564
    },
    {
     "path": "People/CrewBrown/T_CrewBrownCloth_Color.jpg",
-    "sha256": "b8be73d0c6b5440092ae4e249c06c3f1f25fe8cac7042d894f2df27223729fc5",
-    "bytes": 449266
+    "sha256": "ee50878a2423f62c146c7f687e060b0baf00585de6fc0221c5816ef78d3a99fc",
+    "bytes": 442097
    },
    {
     "path": "People/CrewBrown/T_CrewBrownCloth_Normal.jpg",
-    "sha256": "5c417e42aa00d9d0b2422d3b37ef2c8039a228cea973a16a4113a2aab478652a",
-    "bytes": 1386329
+    "sha256": "9a0ddc111e5b73bbcb0aebb8a8e3e2961abe2984d1ea7a43686eb51da65c5ef3",
+    "bytes": 1397087
    },
    {
     "path": "People/CrewBrown/T_CrewBrownCloth_ORM.jpg",
-    "sha256": "27d89c689c0cefb49ce79d131cf27c3803ab54cc3f5a599d1b9446b2d9bb30b0",
-    "bytes": 493794
+    "sha256": "0b6ea15539601483108a3e1cba5b6de35653b9bdad14b79b8f38d97a3e11d270",
+    "bytes": 418838
    },
    {
     "path": "People/CrewBrown/T_CrewBrownKit_Color.jpg",
-    "sha256": "746b6bd06d3c370f1cba963b15f431e5a89fcef2b1021e7d4d2684514f7738bf",
-    "bytes": 401252
+    "sha256": "17fb06127794a13568e1169a8b2095902bef96864010d5ff03c8722b119ac9d7",
+    "bytes": 488266
    },
    {
     "path": "People/CrewBrown/T_CrewBrownKit_Normal.jpg",
-    "sha256": "2eaf8d48125f9b3e5ee43be4c582ad4dd1818033ed7b4ab8dfac9d96daceb99e",
-    "bytes": 1527036
+    "sha256": "8ee640a39e93eab574ef374941a73e2303efc57c5e452aea5733df944446db89",
+    "bytes": 2056571
    },
    {
     "path": "People/CrewBrown/T_CrewBrownKit_ORM.jpg",
-    "sha256": "42fcca68686bf03c85be868d92043f039df1ea085c69fe0fb50c113bf1635ad9",
-    "bytes": 418508
+    "sha256": "be76b5521211091d8a4e3460e697e49e38090168617b4830088966c02c7db4b6",
+    "bytes": 560236
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_Color.jpg",
-    "sha256": "241af1a2150661c86f805b3d502911bbedb85f24ef46d0908f2a2b6da4b7a2ec",
-    "bytes": 250908
+    "sha256": "090987c47006e6f19f4cfccdd2916b4618c49dc088f87f61347b8c8834f722e0",
+    "bytes": 308188
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_Normal.jpg",
-    "sha256": "9aecb669a7cac47a1f0434d08298bd4604e7ff81e3aff81a966c9e08382a71d8",
-    "bytes": 720027
+    "sha256": "aa781cf9aae5561967cee5b6cca37e2f7a154965674cbbe24d938d05188e726c",
+    "bytes": 749016
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_ORM.jpg",
-    "sha256": "9cd11b2ddfa152a34b5b001629100230be8d1290c41003c7e5e201a8096da241",
-    "bytes": 153086
+    "sha256": "41f01a28d2f403b0a95c1914e8c8e4991658d3b7d6eba4f9618bf9a00bc518e4",
+    "bytes": 198159
    }
   ],
   "main": "People/CrewBrown/CrewBrown.glb",
@@ -205,10 +247,10 @@
    ]
   },
   "triangles": {
-   "whole": 48732,
-   "CrewBrownCloth": 23792,
-   "CrewBrownKit": 13117,
-   "CrewBrownHead": 11823
+   "whole": 48544,
+   "CrewBrownCloth": 15120,
+   "CrewBrownKit": 19517,
+   "CrewBrownHead": 13907
   },
   "lods": [
    1.0,
@@ -220,8 +262,8 @@
  {
   "id": "People/CrewCamo",
   "kind": "skeletal_mesh",
-  "title": "Armed guard in camouflage, with Forest soldier (outdated)",
-  "author": "buh",
+  "title": "Armed guard in camouflage, with Forest soldier (outdated), Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)",
+  "author": "buh; DJMaesen; ccransh; DanlyVostok",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/forest-soldier-outdated-b265975196394070837366de9a0ddb7c",
   "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
@@ -232,28 +274,64 @@
     "licence": "CC-BY-4.0",
     "source": "https://sketchfab.com/3d-models/forest-soldier-outdated-b265975196394070837366de9a0ddb7c",
     "taken_from": "https://raw.githubusercontent.com/nyancat135/operation-nightfall/812c189db099b655a951dedf1ed6135098b67e80/public/assets/chars/enemy_soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
    }
   ],
   "files": [
    {
     "path": "People/CrewCamo/CrewCamo.glb",
-    "sha256": "794fcfcdc771386b15111ff120aa45ba08e7f2baec7f3e6539184811f2119e17",
-    "bytes": 1800872
+    "sha256": "b8529713605cd0a716b22f3f4c3dc337c269081a91460eadcde38fda083048fb",
+    "bytes": 1995916
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_Color.jpg",
-    "sha256": "75282adab33a0602ee670a31712c8924a5b4e216bff9cc6984cb329986da1e07",
-    "bytes": 1008959
+    "sha256": "359e38d380d9ee3fe2acecbe2bc16692a568b17710f05a31baa70b4a0f87f778",
+    "bytes": 975948
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_Normal.jpg",
-    "sha256": "250365d1eb96c59866aa470f3a22f7599831cd7ba880a6ac0a097fdb9169e4f5",
-    "bytes": 1278247
+    "sha256": "e326cf21a3401dd284ba56c7608bf1bc1e46a9f350adc9cd6b268e9e2df3884b",
+    "bytes": 1254591
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_ORM.jpg",
-    "sha256": "fb598bf2dec2c65d723943bb0e36267843de42318a5fdea24ea4ed5df07bce8d",
-    "bytes": 601001
+    "sha256": "e8a90b9e51dba9623ea06433acace7af50020f2a54f58d6618d870379ea91dde",
+    "bytes": 599797
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoGloves_Color.jpg",
+    "sha256": "53c344d3630f7edd30e3c2ff2b8fd278251200484aa4026ef5f38b23b904f1e9",
+    "bytes": 144100
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoGloves_Normal.jpg",
+    "sha256": "325c71944d056d453ed99725adeefcce9482a96782486497ab43a561f02ef109",
+    "bytes": 504911
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoGloves_ORM.jpg",
+    "sha256": "70e10952850a6dbd3737f963c0c4eb1d76b6f8473759c267120f422e9079c088",
+    "bytes": 182013
    }
   ],
   "main": "People/CrewCamo/CrewCamo.glb",
@@ -262,6 +340,11 @@
     "color": "People/CrewCamo/T_CrewCamoAll_Color.jpg",
     "normal": "People/CrewCamo/T_CrewCamoAll_Normal.jpg",
     "orm": "People/CrewCamo/T_CrewCamoAll_ORM.jpg"
+   },
+   "CrewCamoGloves": {
+    "color": "People/CrewCamo/T_CrewCamoGloves_Color.jpg",
+    "normal": "People/CrewCamo/T_CrewCamoGloves_Normal.jpg",
+    "orm": "People/CrewCamo/T_CrewCamoGloves_ORM.jpg"
    }
   },
   "place": {
@@ -274,8 +357,9 @@
    ]
   },
   "triangles": {
-   "whole": 33148,
-   "CrewCamoAll": 33148
+   "whole": 38053,
+   "CrewCamoAll": 31653,
+   "CrewCamoGloves": 6400
   },
   "lods": [
    1.0,
@@ -304,18 +388,18 @@
   "files": [
    {
     "path": "People/CrewDark/CrewDark.glb",
-    "sha256": "8d08a49944140d8a13085e7e9bc85d8538634d40e1d14efd1ad529ad82bfe7c3",
-    "bytes": 1353096
+    "sha256": "bcca6cc804cae25d8c491d7fb3a0a3b3f89d8e3f9e9b46b69759ecbf97327552",
+    "bytes": 1359648
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_Color.jpg",
-    "sha256": "5fc6ef25e6793a192a4b9b67581a0464d8c031db29cd0583dfcdbaa2862937de",
-    "bytes": 295118
+    "sha256": "2ae451401b2bbbb3b16b7430baf347368eb1637987124f0688e184fe70e20196",
+    "bytes": 321977
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_Normal.jpg",
-    "sha256": "8e2f92519a9f8e2f9833230ba41bed94f2d2c7e074e387d14768f4782aa07e2f",
-    "bytes": 1844462
+    "sha256": "922a17ced0c40d928d26334d8ee8d70768fcf7baa48f42ddf2eb3cba9ea33578",
+    "bytes": 1887284
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_ORM.jpg",
@@ -324,13 +408,13 @@
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_Color.jpg",
-    "sha256": "757285f505e7dfefa52c924f1e5af1309969b75d38f54c7c1608fba49b08edaf",
-    "bytes": 423020
+    "sha256": "cbaabe9c8952da0960a98394256280a4cbd30281be633a06738427703e83d74a",
+    "bytes": 437806
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_Normal.jpg",
-    "sha256": "6f773a4e228e77a5d85fa017d14fc8c169f354cd10f0b417000df6fd66b45a1e",
-    "bytes": 1531853
+    "sha256": "8279faf7a7b9b6572a570bb1d30cb5af11850ae90671afa8077e76dd357b0c71",
+    "bytes": 1582891
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_ORM.jpg",
@@ -339,18 +423,18 @@
    },
    {
     "path": "People/CrewDark/T_CrewDarkGear_Color.jpg",
-    "sha256": "41a7c4dc110a7e8f261bb37b9a5f7b9e429f7e14c95d8dd0000957cb07e1c734",
-    "bytes": 345407
+    "sha256": "36dc4ddba9c64e5b53c7b1ca404c89145a17dcb5dd27f0bc7d5f10dde93a68cf",
+    "bytes": 283840
    },
    {
     "path": "People/CrewDark/T_CrewDarkGear_Normal.jpg",
-    "sha256": "3e156e3dfc19e2804c8fcf33e0220b889341147ecaf4fec56122d55f8cc8a185",
-    "bytes": 976014
+    "sha256": "b3767159397d7b6fb31c262f9dbe38ab0bc7bb0bb58ab13fdb4259ce5fe482b6",
+    "bytes": 977298
    },
    {
     "path": "People/CrewDark/T_CrewDarkGear_ORM.jpg",
-    "sha256": "ec920f24539e5bb63baae5e186129499dfb180f6ffea2289cb09a63a4206b891",
-    "bytes": 196146
+    "sha256": "5a508bfa5c4f37acd6188f11a03e70450a809a1a2231a6fdd0ccbe7121d5dc92",
+    "bytes": 196102
    }
   ],
   "main": "People/CrewDark/CrewDark.glb",
@@ -381,10 +465,10 @@
    ]
   },
   "triangles": {
-   "whole": 35655,
+   "whole": 35916,
    "CrewDarkCloth": 16000,
    "CrewDarkHead": 13257,
-   "CrewDarkGear": 6398
+   "CrewDarkGear": 6659
   },
   "lods": [
    1.0,
@@ -396,8 +480,8 @@
  {
   "id": "People/CrewHeavy",
   "kind": "skeletal_mesh",
-  "title": "Armed guard with a helmet, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator",
-  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+  "title": "Armed guard with a helmet, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations",
+  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh",
   "licence": "CC-BY-4.0",
   "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
   "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
@@ -415,58 +499,72 @@
     "licence": "CC-BY-4.0",
     "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
     "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    }
   ],
   "files": [
    {
     "path": "People/CrewHeavy/CrewHeavy.glb",
-    "sha256": "367cad2074affc90d85794bf4877839732146b5e14a6ceb5f7e57526fb146d72",
-    "bytes": 1573740
+    "sha256": "d8ca79cf947074eb7c0c3048d518515e1609b0c86001e7f8c670d85562ee95d6",
+    "bytes": 1548324
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyCloth_Color.jpg",
-    "sha256": "63c4f7881de2d8fed28aee2b8a1c5da2d12e5f0bf49bcbfab945e96e9864aa13",
-    "bytes": 399911
+    "sha256": "d6f134dc9d1b07d5fc54ca8b249d77daae411be80b1d0782a3483a8bc1925c62",
+    "bytes": 399574
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyCloth_Normal.jpg",
-    "sha256": "383170c09814844faeed2ebe4fc11c3e2bb13bd28079410ff0a10657a9b415ef",
-    "bytes": 1385473
+    "sha256": "54a7d80587bac805692f36c87376c667bf11b1a7f1d319802be37b25ffe9df2f",
+    "bytes": 1383733
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyCloth_ORM.jpg",
-    "sha256": "4f7567ad5c6d4f392bbd81ccad6f7507363cc0a25c25cbd4ac5906d7511efc7c",
-    "bytes": 494473
+    "sha256": "ddcff6dfaf4507316a912c53224bf3a20e5620daf54c0e58841829b40d5c9d6f",
+    "bytes": 418934
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyKit_Color.jpg",
-    "sha256": "14ae435533f5c98902a7f92a9316cc4f16e4c65a78736a5b4776d1b3c03f14f7",
-    "bytes": 423626
+    "sha256": "8209d5e4e42ab1fa2302d70052157f63b292ed7054b2f99b976dff1174304376",
+    "bytes": 463729
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyKit_Normal.jpg",
-    "sha256": "4ccd3bb762379e18bc94ea15a2ce3a6c26ba684e97c9bac205a58a493b3ac2b3",
-    "bytes": 1030044
+    "sha256": "4d3a44a238832cf1b845b2ca231046bf4deea42fa63dc344b89ddebe76e45ffb",
+    "bytes": 1485065
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyKit_ORM.jpg",
-    "sha256": "0a7b3f05f09d328c2588b6e9566ac5cb23a19d80ce048c7298f88fccdb030dea",
-    "bytes": 400363
+    "sha256": "b2a302386d09d3371503e795bffe118d17fd9f48a42037b3ef27f2fa1ad4179a",
+    "bytes": 542257
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_Color.jpg",
-    "sha256": "71fb3072be89c45bcb301b358c49dfb7b2cb5108ade63a2a8d14d56131271233",
-    "bytes": 491627
+    "sha256": "84a7999fdf1879b78e098fe9e36a6d46d6e8d7e4f0b2b27b52964d1abc61f103",
+    "bytes": 476285
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_Normal.jpg",
-    "sha256": "a68df361a391c0079d5cbaac610dd6580a1ffb51b6d77b77a35ec5c7f4264d67",
-    "bytes": 1026357
+    "sha256": "03cbf463ae3893a5af36d5dd780fc489c12fd8b2f8ec5d849af28337df7466b9",
+    "bytes": 1112985
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_ORM.jpg",
-    "sha256": "67a3d8a88aa52053d50e52dfaebc2e87c05f2f8039708f9ea6bd32487a1ad505",
-    "bytes": 346404
+    "sha256": "9d11a8d1d4ae5a5871625a1084172bdffe8de94f5fa75ca76479b6a1656664ce",
+    "bytes": 375553
    }
   ],
   "main": "People/CrewHeavy/CrewHeavy.glb",
@@ -497,10 +595,10 @@
    ]
   },
   "triangles": {
-   "whole": 45454,
-   "CrewHeavyCloth": 23792,
-   "CrewHeavyKit": 9917,
-   "CrewHeavyHead": 11745
+   "whole": 44466,
+   "CrewHeavyCloth": 15120,
+   "CrewHeavyKit": 16317,
+   "CrewHeavyHead": 13029
   },
   "lods": [
    1.0,

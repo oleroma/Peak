@@ -23,7 +23,7 @@ import adopt
 import glb
 import paint as c
 import wear
-from human import BONES, flip, smooth, unit
+from human import BONES, EXTRA, flip, frame, smooth, unit
 
 RAW = "https://raw.githubusercontent.com/"
 # name: (file below --sources, title, author, licence, page, where it was taken from)
@@ -47,15 +47,6 @@ def palm_first(tips):
     return out
 
 
-# move: parts that their author left lying beside the body, cm. swing: parts turned up about a hinge. round: how often the
-# triangles of a part are split to smooth its outline, count: how many it may have in the end.
-BASES = {
-    "tac": dict(fit=dict(legs=.9, head=(-1.2, 0, 0)), move={7: (-1.5, 0, -21.5)}, round={5: 1, 8: 1, 9: 1, 13: 1, 1: 1, 6: 1, 4: 1}, count={2: 1600, 10: 1600, 7: 3000, 0: 1400}),
-    "swat": dict(fit=dict(), swing={5: ((14.0, 0, 174.0), -62)}, move={5: (-1.5, 0, -1.0)}, round={6: 1, 7: 1, 4: 1}, count={0: 3000, 1: 5000, 2: 1800, 3: 800, 5: 2600, 6: 16000}),
-    "forest": dict(fit=dict(), count={1: 30000, 2: 3000}, renamed=palm_first({"Left": (31, 32, 33, 34), "Right": (54, 55, 56, 57)})),
-}
-
-
 def bind_pose():
     """From the model that is in the game."""
     raw = (ROOT / "Assets" / "Built" / "People" / "PlayerArms" / "PlayerArms.glb").read_bytes()
@@ -69,7 +60,7 @@ def bind_pose():
         m = np.linalg.inv(m.reshape(4, 4).T.astype(float))[order]
         m[:3, 3] *= 100
         out.append(flip(m))
-    return out
+    return (out + [frame(at, [1, 0, 0], [0, 1, 0], [0, 0, 1]) for at in EXTRA.values()])[:len(BONES)]
 
 
 def smoother(points, normals, uv, weights, tris):
@@ -115,6 +106,51 @@ def fewer(part, count):
     return dict(part, points=p, normals=normals[np.arange(len(p)), best], uv=uv, weights=w, tris=tris)
 
 
+def trousers(p):
+    """Straight, loose legs of cloth for the tactical suit, whose own look like bare calves. Half the depth and width by height."""
+    height = [10, 14, 20, 26, 32, 38, 44, 50, 56]
+    has = np.array([(4.6, 3.3), (4.8, 3.4), (6.4, 7.2), (7.4, 8.2), (7.3, 8.4), (6.0, 7.6), (7.1, 6.3), (7.2, 6.1), (8.6, 8.6)])
+    wants = np.array([(7.0, 6.0), (7.4, 6.4), (7.5, 6.7), (7.6, 6.9), (7.6, 7.1), (7.6, 7.3), (7.4, 6.6), (7.2, 6.3), (8.6, 8.4)])
+    middle = np.array([(-1.6, 9.8), (-1.8, 9.7), (-2.2, 10.2), (-1.4, 9.9), (-1.5, 9.5), (-2.3, 9.0), (-.1, 9.3), (1.5, 9.3), (1.4, 11.2)])
+    side = np.where(p[:, 1] < 0, -1.0, 1.0)
+    at = lambda table, k: np.interp(p[:, 2], height, table[:, k])
+    out = p.copy()
+    out[:, 0] = at(middle, 0) + (p[:, 0] - at(middle, 0)) * at(wants / has, 0)
+    out[:, 1] = side * (at(middle, 1) + (np.abs(p[:, 1]) - at(middle, 1)) * at(wants / has, 1))
+    out[:, 2] = np.interp(p[:, 2], [11.5, 22, 200], [7.5, 21, 200])  # the hem falls over the boot
+    return np.where((p[:, 2] < 56)[:, None], out, p)
+
+
+def tac_shape(part, p):
+    if part == 8:
+        return trousers(p)
+    if part in (4, 3):  # the vest reaches down to the belt
+        chest = p[:, 2] > (99 if part == 3 else 0)
+        p = np.where(chest[:, None], np.stack([p[:, 0], p[:, 1], 151 - (151 - p[:, 2]) * 1.2], 1), p)
+    if part == 0:  # the face lies a little behind the mask
+        p = (p - [0, 0, 166]) * .985 + [-.15, 0, 166]
+    if part == 1:
+        p = p - unit(p - [0, 0, 166]) * (.5 * smooth((p[:, 2] - 166) / 2))[:, None]  # and that under the cap
+    return p
+
+
+def swat_shape(part, p):
+    if part != 0:
+        return p
+    side = np.where(p[:, 1] < 0, -1.0, 1.0)  # his boots are two sizes too small
+    return np.stack([(p[:, 0] + 2) * 1.12 - 2, side * (10.8 + (np.abs(p[:, 1]) - 10.8) * 1.08), p[:, 2] * 1.05], 1)
+
+
+# move: parts that their author left lying beside the body, cm. swing: parts turned up about a hinge. round: how often the
+# triangles of a part are split to smooth its outline, count: how many it may have in the end. drop: points by their
+# place in the picture that go, such as the black shell in front of the operator's eyes.
+BASES = {
+    "tac": dict(shape=tac_shape, fit=dict(legs=.9, head=(-1.2, 0, 0)), move={7: (-1.5, 0, -21.5)}, round={5: 1, 8: 1, 9: 1, 13: 1, 1: 1, 6: 1, 4: 1}, count={2: 1600, 10: 1600, 7: 3000, 0: 1400}),
+    "swat": dict(shape=swat_shape, fit=dict(), swing={5: ((14.0, 0, 174.0), -62)}, move={5: (-1.5, 0, -1.0)}, drop={3: lambda uv: (uv[:, 0] > .86) & (uv[:, 1] < .14)}, round={6: 1, 7: 1, 4: 1}, count={0: 3000, 1: 5000, 2: 1800, 5: 2600, 6: 16000}),
+    "forest": dict(fit=dict(), count={1: 30000, 2: 3000}, renamed=palm_first({"Left": (31, 32, 33, 34), "Right": (54, 55, 56, 57)})),
+}
+
+
 class Soldier:
     """One source, already standing in our bind pose. parts: name to points, normals, uv (v up), weights, tris, material."""
 
@@ -126,6 +162,8 @@ class Soldier:
         for i, p in enumerate(self.source.parts):
             size = np.max(np.ptp(p["points"][p["tris"]], 1), 1) * self.fit.size
             p["tris"] = p["tris"][size < 40]
+            if i in how.get("drop", {}):
+                p["tris"] = p["tris"][~how["drop"][i](p["uv"])[p["tris"]].any(1)]
             for _ in range(how.get("round", {}).get(i, 0)):
                 p["points"], p["normals"], p["uv"], p["weights"], p["tris"] = smoother(*(p[k] for k in ("points", "normals", "uv", "weights", "tris")))
             at, normal = self.fit.place(p)
@@ -139,7 +177,8 @@ class Soldier:
                 a = np.radians(angle)
                 turn = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
                 at, normal = pivot + (at - pivot) @ turn.T, normal @ turn.T
-            tris = p["tris"][length < 2.5 * size + 1.5]  # strayed points draw spikes
+            tris = p["tris"][(length < 2.5 * size + 1.5) | (length < 6)]  # strayed points draw spikes
+            at = how["shape"](i, at) if "shape" in how else at
             used = np.unique(tris)
             new = np.zeros(len(at), int)
             new[used] = np.arange(len(used))
@@ -160,6 +199,104 @@ class Soldier:
         return colour, normal, orm * np.float32([1, surface.get("roughnessFactor", 1), surface.get("metallicFactor", 1)])
 
 
+class Gloves:
+    """The player's gloves, as build_player.py made them, for the guards whose own are too plain."""
+    key = "gloves"
+    SLEEVE = [(0, .41), (.47, .31), (.69, .48), (.66, .67), (.56, .935), (.13, .935)]  # where the picture has the sleeve, v down
+    HOME = ROOT / "Assets" / "Built" / "People" / "PlayerArms"
+
+    def __init__(self, count=6400):
+        import pictures
+        p, n, uv, w, tris = pictures.Model("PlayerArms").sections["PlayerHands"]
+        x, y = uv[tris].mean(1).T
+        inside = np.zeros(len(tris), bool)
+        for (ax, ay), (bx, by) in zip(self.SLEEVE, self.SLEEVE[1:] + self.SLEEVE[:1]):
+            inside ^= ((ay > y) != (by > y)) & (x < (bx - ax) * (y - ay) / (by - ay + 1e-12) + ax)
+        wrist, elbow = np.array([18.4, 50.3, 109.9]), np.array([-.2, 37.1, 122.4])
+        along = lambda v: (v * np.stack([np.ones(len(v)), np.sign(v[:, 1]), np.ones(len(v))], 1) - wrist) @ unit(elbow - wrist)
+        tris = tris[~inside & (along(p[tris].mean(1)) < 6)]  # the guard's sleeve goes over the rest of the cuff
+        used, small = np.unique(tris, return_inverse=True)
+        w = np.pad(w, ((0, 0), (0, len(BONES) - w.shape[1])))
+        self.parts = {0: fewer(dict(points=p[used], normals=n[used], uv=uv[used], weights=w[used], tris=small.reshape(-1, 3), material=0), count)}
+
+    def pictures(self, material, size):
+        read = lambda kind: c.load(self.HOME / f"T_PlayerHands_{kind}.jpg", size, kind != "Color")
+        return read("Color"), c.unpack(read("Normal")), read("ORM")
+
+
+TAC_EYES = (-2.75, .36, -.62), 1.0  # moved by, cm, and how much further apart
+
+
+class Eyes:
+    """The operator's eyeballs with an iris of another colour, for him or, moved, for the face of the tactical suit."""
+    key = "eyes"
+
+    def __init__(self, swat, iris, move=(0, 0, 0), apart=1.0):
+        self.swat, self.iris = swat, iris
+        p = swat.parts[3]
+        self.parts = {0: dict(p, points=p["points"] * [1, apart, 1] + move, material=0)}
+
+    def pictures(self, material, size):
+        colour, normal, orm = self.swat.pictures(3, size)
+        blue = smooth((colour[..., 2] / np.maximum(colour[..., 0], 1e-3) - 1.25) / .4)[..., None]
+        light = c.luminance(colour)[..., None]
+        colour = colour * (1 - blue) + np.float32(self.iris) * (light / .10) * blue
+        return colour * .8, normal, np.zeros_like(orm) + np.float32([1, .09, 0])
+
+
+class Band:
+    """The belly band of a plate carrier: webbing all round between vest and belt. It lies on the shirt and bends with the
+    belly, so no shirt shows there however he leans."""
+    key = "band"
+    LOW, HIGH, AROUND = 98.0, 121.0, 104.0  # cm
+
+    def __init__(self, shirt, columns=64, rows=9):
+        from scipy.interpolate import griddata
+        p, w = shirt["points"], shirt["weights"]
+        near = (np.abs(p[:, 1]) < 23) & (p[:, 2] < 128)
+        p, w = p[near], w[near]
+        middle = np.array([3.4, 0])
+        turn, far = np.arctan2(p[:, 1], p[:, 0] - middle[0]), np.hypot(p[:, 0] - middle[0], p[:, 1])
+        known = np.concatenate([np.stack([(turn + k) * 17, p[:, 2]], 1) for k in (-2 * np.pi, 0, 2 * np.pi)])
+        a, z = np.meshgrid(np.linspace(-np.pi, np.pi, columns + 1), np.linspace(self.LOW, self.HIGH, rows))
+        at = np.stack([a.ravel() * 17, z.ravel()], 1)
+        radius, weights = griddata(known, np.tile(far, 3), at), griddata(known, np.tile(w, (3, 1)), at)
+        radius = ndimage.gaussian_filter(np.maximum(radius, ndimage.maximum_filter(radius.reshape(a.shape), 3).ravel()).reshape(a.shape)[:, :-1], (1, 1), mode=("nearest", "wrap"))
+        radius = np.concatenate([radius, radius[:, :1]], 1)
+        out = np.minimum((z - self.LOW) / 1.5, (self.HIGH - z) / 3)
+        radius = radius + .9 * smooth(np.clip(out, 0, 1)) - .3
+        points = np.stack([middle[0] + radius * np.cos(a), radius * np.sin(a), z], -1)
+        along, up = np.gradient(points, axis=1), np.gradient(points, axis=0)
+        along[:, 0] = along[:, -1] = (points[:, 1] - points[:, -2]) / 2
+        i = np.arange((rows - 1) * (columns + 1)).reshape(rows - 1, -1)[:, :-1].ravel()
+        tris = np.concatenate([np.stack([i, i + 1, i + columns + 2], 1), np.stack([i, i + columns + 2, i + columns + 1], 1)])
+        self.parts = {0: dict(points=points.reshape(-1, 3), normals=unit(np.cross(along, up).reshape(-1, 3)), uv=np.stack([a / (2 * np.pi) + .5, (z - self.LOW) / self.AROUND], -1).reshape(-1, 2),
+                              weights=weights / weights.sum(1, keepdims=True), tris=tris, material=0)}
+
+    def pictures(self, material, size):
+        """Straps one inch wide on cloth, stitched down every inch and a half."""
+        y, x = np.mgrid[0:size, 0:size].astype(np.float32) * self.AROUND / size
+        up = (self.AROUND - y) % 3.8
+        strap = smooth(np.minimum(up - .5, 3.05 - up) / .12)
+        tack = np.abs((x + 1.9) % 3.8 - 1.9)
+        thread = np.exp(-(tack / .10) ** 2) * strap * (.5 + .5 * np.sin(y * 2 * np.pi / .22))
+        ribs = np.sin(up * 2 * np.pi / .32) * strap
+        sag = strap * smooth(tack / 1.2)
+        height = .11 * strap + .06 * sag + .012 * ribs - .05 * np.exp(-(tack / .14) ** 2) * strap + .02 * thread
+        grain = np.random.default_rng(8).normal(size=(size, size)).astype(np.float32)
+        colour = .16 * (.80 + .22 * strap + .05 * ribs + .12 * thread + .05 * grain)
+        shade = 1 - .45 * np.exp(-(np.minimum(np.abs(up - .5), np.abs(up - 3.05)) / .22) ** 2) * (1 - strap)
+        return np.repeat(colour[..., None], 3, -1), c.normal_from(height, size / self.AROUND), np.stack([shade, np.full_like(shade, .85), np.zeros_like(shade)], -1)
+
+
+def bare(soldier, part):
+    """Takes the hands off, for other gloves."""
+    p = soldier.parts[part]
+    hands = [i for i, b in enumerate(BONES) if re.match("(Left|Right)(Hand|Thumb|Index|Middle|Ring|Pinky)", b)]
+    p["tris"] = p["tris"][~(p["weights"][:, hands].sum(1) > .5)[p["tris"]].all(1)]
+    return soldier
+
+
 # Linear colours of cloth and kit.
 BLACK, GRAPHITE, SLATE = (.018, .019, .021), (.034, .036, .040), (.052, .058, .066)
 OLIVE, RANGER, TAN, BROWN = (.060, .062, .040), (.050, .056, .040), (.165, .128, .082), (.060, .046, .034)
@@ -169,8 +306,8 @@ class Dye:
     """What happens to one material. rules: list of (where, colour, contrast, how much of its own hue stays); a later one
     wins. where takes the picture's colour, the place of every texel on the body and its part's number."""
 
-    def __init__(self, size, rules=(), weave=.5, worn=1.0, dust=0.0, rough=None, keep=None, tint=None):
-        self.size, self.rules, self.weave, self.worn, self.dust, self.rough, self.keep, self.tint = size, rules, weave, worn, dust, rough, keep, tint
+    def __init__(self, size, rules=(), weave=.7, worn=1.0, dust=0.0, rough=None, keep=None, tint=None, skin=(.70, .66, .62)):
+        self.size, self.rules, self.weave, self.worn, self.dust, self.rough, self.keep, self.tint, self.skin = size, rules, weave, worn, dust, rough, keep, tint, skin
 
 
 everywhere = lambda colour, place, part: np.ones(part.shape, bool)
@@ -182,7 +319,7 @@ def tanned(colour, place, part):
     return ndimage.gaussian_filter((colour[..., 0] > 1.75 * colour[..., 2]).astype(np.float32), 2) > .5
 
 
-def ripstop(size, per_cm, square=.55):
+def ripstop(size, per_cm, square=.42):
     """Tightly woven cloth with a stronger thread every few millimetres, as uniforms have it: height in cm."""
     y, x = np.mgrid[0:size, 0:size].astype(np.float32) / per_cm
     thread = max(.09, 2.6 / per_cm)  # no finer than the picture can hold
@@ -224,15 +361,15 @@ def dyed(soldier, material, parts, dye):
         if not chosen.any():
             continue
         tone = np.clip(1 + (light / max(light[chosen].mean(), 1e-4) - 1) * contrast, .25, 2.6)[..., None]
-        own = colour / np.maximum(light, 1e-4)[..., None]
+        own = np.clip(colour / np.maximum(light, 1e-4)[..., None], 0, 1.6)
         soft = ndimage.gaussian_filter(chosen.astype(np.float32), .8)[..., None]
         out = out * (1 - soft) + np.float32(target) * tone * (1 + (own - 1) * hue) * soft
         woven = np.maximum(woven, soft[..., 0])
     if dye.keep is not None:  # skin, eyes and glass are not cloth
         kept = ndimage.gaussian_filter((dye.keep(colour, place, number) & mask).astype(np.float32), 1.0)
-        out, woven = out * (1 - kept[..., None]) + colour * np.float32([.70, .66, .62]) * kept[..., None], woven * (1 - kept)
+        out, woven = out * (1 - kept[..., None]) + colour * np.float32(dye.skin) * kept[..., None], woven * (1 - kept)
     height = ripstop(size, per_cm)
-    grain, bumps = 1 + height * 14, c.normal_from(height, per_cm)
+    grain, bumps = 1 + height * 22, c.normal_from(height, per_cm)
     normal = c.blend_normals(normal, bumps, (dye.weave * woven)[..., None])
     big, small = c.clouds(place, 16, 41) - .5, c.clouds(place, 2.2, 43) - .5
     out *= (1 + woven * (dye.worn * (.5 * big + .45 * small) + .5 * dye.weave * (grain / grain.mean() - 1)))[..., None]
@@ -252,7 +389,7 @@ def guard(name, soldiers, plan):
     out = ROOT / "Assets" / "Built" / "People" / name
     sections, files, hanging, labels = {}, {}, {}, {}
     for material, pieces in plan.items():
-        size = 2048
+        size = max(max(x, y) + dye.size for _, _, _, dye, (x, y) in pieces)
         sheet = [np.zeros((size, size, 3), np.float32) + np.float32(v) for v in ([.02] * 3, [0, 0, 1], [1, .85, 0])]
         arrays, start, loose, label = [[], [], [], [], []], 0, [], []
         for who, theirs, parts, dye, (x, y) in pieces:
@@ -284,7 +421,7 @@ def guard(name, soldiers, plan):
 
 # What the parts are, for the tests. All others are gear: pouches, headsets and goggles, which a bullet passes without harm.
 LABELS = {"tac": {0: "skin", 1: "balaclava", 4: "vest", 5: "shirt", 6: "balaclava", 8: "trousers", 9: "arm", 10: "vest", 2: "vest", 13: "shoes"},
-          "swat": {0: "shoes", 1: "balaclava", 2: "skin", 3: "skin", 4: "balaclava", 6: "vest", 7: "arm"}, "forest": {0: "balaclava", 1: "vest", 2: "vest"}}
+          "swat": {0: "shoes", 1: "balaclava", 2: "skin", 3: "skin", 4: "balaclava", 6: "vest", 7: "arm"}, "forest": {0: "balaclava", 1: "vest", 2: "vest"}, "gloves": {0: "arm"}, "eyes": {0: "skin"}, "band": {0: "vest"}}
 
 
 def entry(name, how, sections, files):
@@ -293,6 +430,9 @@ def entry(name, how, sections, files):
     paths = [built / "People" / name / f"{name}.glb"] + [f for m in files.values() for f in m.values()]
     path = lambda f: f.relative_to(built).as_posix()
     count = {k: len(v[4]) for k, v in sections.items()}
+    if "gloves" in {piece[0] for pieces in how["plan"].values() for piece in pieces}:
+        known = {e["id"]: e for e in json.loads((ROOT / "Assets" / "manifest" / "people.json").read_text(encoding="utf-8"))}
+        sources += [s for s in known["People/PlayerArms"]["sources"] if s not in sources]
     return {"id": f"People/{name}", "kind": "skeletal_mesh", "title": f"{how['title']}, with {', '.join(s['title'] for s in sources)}", "author": "; ".join(s["author"] for s in sources),
             "licence": "CC-BY-4.0", "source": sources[0]["source"], "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added", "sources": sources,
             "files": [{"path": path(f), "sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "bytes": f.stat().st_size} for f in paths], "main": path(paths[0]),
@@ -321,35 +461,38 @@ def samples(sections, labels, count=90):
 
 def plans():
     face = lambda colour, place, part: (place[..., 2] > 160) & (colour[..., 0] > 1.45 * colour[..., 1]) & (colour[..., 0] > .08) | part_is(0)(colour, place, part)
-    boots, gloves, whole = part_is(13), part_is(9), everywhere
+    boots, whole = part_is(13), everywhere
     glass = Dye(16, None, tint=(.006, .007, .009), rough=.12)
-    skin = (.62, .50, .43)
 
     def suit(name, cloth, shirt, shoes, kit, plates, pads=None, dust=.35):
         """The tactical suit in other colours; pads None leaves the knee and elbow pads away."""
-        pieces = {name + "Cloth": [("tac", 4, [5, 8, 9, 13], Dye(2048, [(whole, cloth, .9, .1), (tanned, shirt, .8, .1), (gloves, BLACK, .9, .1), (boots, shoes, .9, .2)], dust=dust), (0, 0))],
-                  name + "Kit": [("tac", 2, [3, 11, 12], Dye(1024, [(whole, kit, 1.0, .2)], weave=.8), (0, 0)), ("tac", 3, [4], Dye(1024, [(whole, plates, 1.0, .2)], weave=.8), (1024, 0))]}
+        pieces = {name + "Cloth": [("tac", 4, [5, 8, 13], Dye(2048, [(whole, cloth, .7, .1), (tanned, shirt, .65, .1), (boots, shoes, .9, .2)], dust=dust, rough=.88), (0, 0))],
+                  name + "Kit": [("tac", 2, [3, 11, 12], Dye(1024, [(whole, kit, .5, .2)], weave=.8, rough=.84), (0, 0)), ("tac", 3, [4], Dye(1024, [(whole, plates, .55, .2)], weave=.8, rough=.84), (1024, 0)), ("gloves", 0, [0], Dye(1024, [(whole, (.026, .026, .027), .8, .25)], weave=0, worn=.5), (1024, 1024))]}
         if pads is not None:
             pieces[name + "Kit"].append(("tac", 1, [2, 10], Dye(1024, [(whole, pads, .9, 0)], dust=dust), (0, 1024)))
         return pieces
 
-    def capped(cap, mask):
-        return [("tac", 0, [0, 1], Dye(1024, [(whole, mask, .9, 0)], keep=face), (0, 0)), ("tac", 5, [6], Dye(1024, [(whole, cap, 1.0, .15)], weave=.8), (1024, 0))]
+    eyes = ("eyes", 0, [0], Dye(512, weave=0), (1024, 1024))
+    band = lambda colour: ("band", 0, [0], Dye(512, [(whole, colour, 1, 0)], weave=0, rough=.86), (1536, 1024))
 
-    def helmeted(shell, mask):
+    def capped(cap, mask, skin):
+        return [eyes, ("tac", 0, [0, 1], Dye(1024, [(whole, mask, .7, 0)], keep=face, skin=skin), (0, 0)), ("tac", 5, [6], Dye(1024, [(whole, cap, 1.0, .15)], weave=.4, rough=.9), (1024, 0))]
+
+    def helmeted(shell, mask, skin):
         return [("swat", 1, [1], Dye(1024, [(whole, shell, 1.0, .2)], weave=.05, rough=.68), (0, 0)), ("swat", 2, [2], Dye(1024, tint=skin), (1024, 0)), ("swat", 4, [4], Dye(1024, [(whole, mask, 1, 0)], rough=.9), (0, 1024))]
 
     first, heavy, light = suit("Crew", GRAPHITE, GRAPHITE, BROWN, RANGER, OLIVE, BLACK), suit("CrewHeavy", SLATE, SLATE, BLACK, TAN, TAN), suit("CrewBrown", (.105, .082, .056), (.030, .031, .033), BROWN, BLACK, BLACK, BLACK)
     return {
-        "Crew": dict(title="Armed guard with ear protection", use=["tac"], plan={**first, "CrewHead": capped(OLIVE, BLACK) + [("tac", 6, [7], Dye(1024), (0, 1024))]}),
-        "CrewDark": dict(title="Armed guard with night vision", use=["swat"], plan={
-            "CrewDarkCloth": [("swat", 6, [6], Dye(2048, [(whole, BLACK, 1.0, .1)], dust=.2, rough=.86), (0, 0))],
-            "CrewDarkHead": helmeted(BLACK, BLACK) + [("swat", 7, [7], Dye(1024, [(whole, BLACK, 1, 0)], rough=.75), (1024, 1024))],
-            "CrewDarkGear": [("swat", 0, [0], Dye(1024, [(whole, BLACK, .8, 0)], weave=.1, dust=.25, rough=.6), (0, 0)), ("swat", 5, [5], Dye(1024), (1024, 0)), ("swat", 3, [3], Dye(1024), (0, 1024))]}),
+        "Crew": dict(title="Armed guard with ear protection", use=["tac", "swat"], iris=(.10, .16, .20), plan={**first, "CrewHead": capped(OLIVE, BLACK, (.80, .72, .66)) + [band(OLIVE), ("tac", 6, [7], Dye(1024), (0, 1024))]}),
+        "CrewDark": dict(title="Armed guard with night vision", use=["swat"], iris=(.10, .20, .26), plan={
+            "CrewDarkCloth": [("swat", 6, [6], Dye(2048, [(whole, BLACK, .6, .1)], dust=.2, rough=.86), (0, 0))],
+            "CrewDarkHead": helmeted(BLACK, BLACK, (.70, .60, .54)) + [("swat", 7, [7], Dye(1024, [(whole, BLACK, 1, 0)], rough=.75), (1024, 1024))],
+            "CrewDarkGear": [("swat", 0, [0], Dye(1024, [(whole, BLACK, .8, 0)], weave=.1, dust=.25, rough=.6), (0, 0)), ("swat", 5, [5], Dye(1024), (1024, 0)), eyes]}),
         "CrewCamo": dict(title="Armed guard in camouflage", use=["forest"], plan={
-            "CrewCamoAll": [("forest", 0, [1, 2], Dye(2048, [(whole, (.056, .058, .052), 1.0, .45)], dust=.3, rough=.86), (0, 0)), ("forest", 1, [0], glass, (4, 4))]}),
-        "CrewHeavy": dict(title="Armed guard with a helmet", use=["tac", "swat"], girth=1.05, plan={**heavy, "CrewHeavyHead": helmeted(TAN, SLATE) + [("swat", 3, [3], Dye(1024), (1024, 1024))]}),
-        "CrewBrown": dict(title="Armed guard with a cap", use=["tac"], girth=.96, plan={**light, "CrewBrownHead": capped(BLACK, (.105, .082, .056))}),
+            "CrewCamoAll": [("forest", 0, [1, 2], Dye(2048, [(whole, (.056, .058, .052), 1.0, .45)], dust=.3, rough=.86), (0, 0)), ("forest", 1, [0], glass, (4, 4))],
+            "CrewCamoGloves": [("gloves", 0, [0], Dye(1024, [(whole, (.070, .066, .046), .8, .25)], weave=0, worn=.5), (0, 0))]}),
+        "CrewHeavy": dict(title="Armed guard with a helmet", use=["tac", "swat"], girth=1.05, iris=(.085, .045, .02), plan={**heavy, "CrewHeavyHead": helmeted(TAN, SLATE, (.50, .37, .29)) + [eyes, band(TAN)]}),
+        "CrewBrown": dict(title="Armed guard with a cap", use=["tac", "swat"], iris=(.10, .085, .035), girth=.96, plan={**light, "CrewBrownHead": capped(BLACK, (.105, .082, .056), (.48, .38, .31)) + [band(BLACK)]}),
     }
 
 
@@ -362,7 +505,14 @@ def main():
     for name, how in plans().items():
         if o.only and name not in o.only:
             continue
-        soldiers = {k: Soldier(o.sources, k, bind, how.get("girth", 1.0)) for k in how["use"]}
+        soldiers = {k: Soldier(o.sources, k, bind, how.get("girth", 1.0)) for k in how["use"]} | {"gloves": Gloves()}
+        if "swat" in soldiers:
+            own = "tac" in soldiers and name + "Head" in how["plan"] and any(p[0] == "tac" for p in how["plan"][name + "Head"])
+            soldiers["eyes"] = Eyes(soldiers["swat"], how["iris"], *(TAC_EYES if own else ()))
+        if "tac" in soldiers:
+            soldiers["band"] = Band(soldiers["tac"].parts[5])
+        if "forest" in soldiers:
+            bare(soldiers["forest"], 1)
         sections, files, labels = guard(name, soldiers, how["plan"])
         made[f"People/{name}"] = entry(name, how, sections, files)
         if name == "Crew":

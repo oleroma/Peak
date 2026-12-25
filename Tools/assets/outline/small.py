@@ -31,5 +31,6 @@ for n in ('Crew','CrewDark','CrewCamo','CrewHeavy','CrewBrown'):
     for i in range(c):
         a=np.argsort(-w[i])[:3]; s=w[i][a]/w[i][a].sum(); rows.append('{{%.1f, %.1f, %.1f}, {%d, %d, %d}, {%.2f, %.2f}}'%(*mean[i],*a,s[0],s[1]))
     out.append(f'inline const SkinSpot {n}Spots[] = {{'); out+=['\t'+', '.join(rows[i:i+4])+',' for i in range(0,c,4)]; out.append('};')
+    if not len(G): G=np.zeros((1,3),int) # an array needs something in it, and this has no area
     for name,T in (('Faces',T),('GearFaces',G)): out.append(f'inline const int {n}{name}[][3] = {{'); out+=['\t'+', '.join('{%d, %d, %d}'%tuple(t) for t in T[i:i+12])+',' for i in range(0,len(T),12)]; out.append('};')
 s='\n'.join(out)+'\n'; print(len(s)); open(ROOT/'Tests/OutlineSkin.inl','w',newline='\n').write(s)
