@@ -486,7 +486,7 @@ def sink(m, things, ways, road, rng):
             m.shape("high", blob(rng, *way.at(s + (end - s) * t, kerb - math.copysign(34, kerb)), 110, 78 - 44 * t, way.angle, 0.2), -2.2, "add", soft=14, only=road)
 
 
-def settle(m, city, vehicles, ways, ground, rng):
+def settle(m, city, vehicles, ways, road, ground, rng):
     """Dust: it came in a wave out of the falling tower. Behind whatever stood in its way less of it lies, and before it a drift."""
     step = 4
     fallen = [np.array(q).reshape(-1, 2) for q in city.get("fallen", [])]
@@ -533,12 +533,15 @@ def settle(m, city, vehicles, ways, ground, rng):
     m.layers["dust"] += m.widen(amount * (1 - 0.7 * shelter) + 0.75 * drift * level, step)
     wide = m.widen(level, step)
     # In the gutter it stays lying.
+    pixel = lambda x, y: (int((y - m.y0) / m.cm), int((x - m.x0) / m.cm))
     for way in ways:
         for side in (1, -1):
             for s in np.arange(way.a, way.b, 130.0):
                 x, y = way.at(s, side * (way.road - 14))
-                i, j = int((y - m.y0) / m.cm), int((x - m.x0) / m.cm)
-                if 0 <= i < m.h and 0 <= j < m.w and rng.random() < 0.15 + wide[i, j] * 1.2:
+                (i, j), kerb = pixel(x, y), way.at(s, side * (way.road + 40))
+                if not m.holds(x, y) or not m.holds(*kerb) or road[pixel(*kerb)]:
+                    continue  # no kerb here, another street comes in
+                if rng.random() < 0.15 + wide[i, j] * 1.2:
                     m.shape("dust", blob(rng, x, y, rng.uniform(60, 190), rng.uniform(9, 26), way.angle, 0.2), 0.25 + 0.6 * wide[i, j], soft=5, rough=4)
     fray = np.tile(m.fray, (m.h // 1024 + 1, m.w // 1024 + 1))[: m.h, : m.w]
     ripple(m, rng, centre, wide)
@@ -633,7 +636,7 @@ def main():
     break_up(m, ways, mask, rng)
     wear(m, ways, stops, vehicles, mask, rng)
     sink(m, things, ways, mask, rng)
-    settle(m, city, vehicles, ways, free, rng)
+    settle(m, city, vehicles, ways, mask, free, rng)
     burn(m, city, mask, rng)
     fray = np.tile(m.fray, (m.h // 1024 + 1, m.w // 1024 + 1))[: m.h, : m.w]
     tar, high = np.clip(m.layers["tar"], 0, 1), m.layers["high"] * mask
