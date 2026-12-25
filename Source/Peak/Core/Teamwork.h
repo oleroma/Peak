@@ -71,11 +71,11 @@ inline bool CrossesFire(const Vec3& from, const Vec3& way, double reach, const V
 	}
 	const Vec3 along = line * (1.0 / length), across{-along.y, along.x, 0.0};
 	const auto side = [&](const Vec3& p) { return (p.x - muzzle.x) * across.x + (p.y - muzzle.y) * across.y; };
-	const auto far = [&](const Vec3& p) { return (p.x - muzzle.x) * along.x + (p.y - muzzle.y) * along.y; };
+	const auto depth = [&](const Vec3& p) { return (p.x - muzzle.x) * along.x + (p.y - muzzle.y) * along.y; };
 	constexpr double Wide = 55.0;
 	const Vec3 to = from + way * reach;
 	const double here = side(from), there = side(to);
-	if (std::fabs(here) < Wide || far(from) < 40.0 || far(from) > length + 300.0)
+	if (std::fabs(here) < Wide || depth(from) < 40.0 || depth(from) > length + 300.0)
 	{
 		return false; // in it already: out again is the best he can do
 	}

@@ -171,7 +171,6 @@ private:
 	double LastHit = -1000.0;
 	PeakCore::Nerve Nerves;
 	double LastCrack = -1000.0;
-	bool bCaughtOut = false;  // was calm when the enemy came into view
 	double HideUntil = 0.0;   // the longest that he stays where he took cover
 	double FireWaitSince = 0.0;
 	double FireFreeUntil = 0.0;

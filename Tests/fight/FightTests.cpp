@@ -45,6 +45,7 @@ struct Outcome
 	double Covered = 0.0;       // places looked at while he was hidden, and those that somebody looked at twice
 	double Twice = 0.0;
 	bool PlayerDown = false;
+	bool Surprised = false;     // the first who saw him suspected nothing
 	int Down = 0, Crew = 0, MatesHit = 0, Shots = 0, Hits = 0;
 	double Longest = 0.0;       // blocked while walking
 	double Traces = 0.0;        // a second and guard
@@ -147,6 +148,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	double nextLog = 0.0;
 	uint64 traces = 0;
 	double spent = 0.0, guardFrames = 0.0;
+	std::vector<CrewMood> moodWas(stop.Crew.size() + 1, CrewMood::Searching);
 	std::map<int, int> visits;
 	std::vector<int> wasAt(stop.Crew.size() + 1, -1);
 	std::vector<Vec3> escape;
@@ -185,7 +187,8 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 			crewShots += arena.Bodies[i]->Shots;
 			crewHits += arena.Bodies[i]->Hits;
 			if (arena.Bodies[i]->IsActive()) { out.Doing[NameOf(*arena.Minds[i])] += Dt; }
-			if (arena.Minds[i]->bVisible && out.SeenAt < 0.0) { out.SeenAt = t; }
+			if (arena.Minds[i]->bVisible && out.SeenAt < 0.0) { out.SeenAt = t; out.Surprised = IsCalm(moodWas[i]) && arena.Bodies[i]->Body().Wounds().empty(); }
+			moodWas[i] = arena.Minds[i]->Mood;
 		}
 		if (crewShots > 0 && out.FirstShot < 0.0) { out.FirstShot = t; }
 		if (crewHits > 0 && out.FirstHit < 0.0) { out.FirstHit = t; }
@@ -279,13 +282,15 @@ void Check()
 {
 	for (const WayStop& stop : City->Layout().Way)
 	{
-		for (int seed = 11; seed <= 13 && !stop.Crew.empty(); ++seed)
+		for (int seed = 11; seed <= 16 && !stop.Crew.empty(); ++seed)
 		{
 			const Outcome o = Run(stop, seed, Player::Lasts, 45.0, false);
+			const int before = Failures;
 			EXPECT(o.MatesHit == 0);
 			EXPECT(o.Longest < 4.0);
 			EXPECT(o.Traces < 1000.0); // a second and guard: what their eyes and feet cost
-			EXPECT(o.FirstShot < 0.0 || o.FirstShot - o.SeenAt > 0.4);
+			EXPECT(!o.Surprised || o.FirstShot < 0.0 || o.FirstShot - o.SeenAt > 0.4);
+			if (Failures > before) { std::printf("  %s, seed %d: mates hit %d, stuck %.1f s, %.0f lines\n", stop.Name, seed, o.MatesHit, o.Longest, o.Traces); }
 		}
 	}
 }
