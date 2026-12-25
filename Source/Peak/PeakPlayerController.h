@@ -3,8 +3,10 @@
 #include "CoreMinimal.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Core/GyroAim.h"
+#include "Core/MenuRules.h"
 #include "Core/PadReports.h"
 #include "Core/Peek.h"
+#include "Core/Prompts.h"
 #include "GameFramework/PlayerController.h"
 #include "PeakDsuClient.h"
 #include "PeakPadReader.h"
@@ -37,6 +39,7 @@ struct FPeakMenuRow
 	FString Value;
 	float Share = -1.0f; // how far a slider is along its way, 0 to 1. Negative: it is not one
 	FString Heading;     // stands above this line
+	FString Hint;        // what it does, shown while the line is chosen
 };
 
 /** A work by somebody else that the game shows. */
@@ -99,9 +102,17 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void PlayerTick(float DeltaTime) override;
+	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 
 	bool IsPadConnected() const { return bPadConnected; }
 	bool HasSonyLayout() const { return bPadConnected || bPhonePad; }
+	/** What the player used last. The names of keys on the screen are for this one. */
+	PeakCore::InputDevice GetLastDevice() const { return Device.Now(); }
+	FString KeyName(PeakCore::Prompt What) const;
+	/** How to lean with the device used last. */
+	FString LeanKeys() const;
+	/** The one line about leaning in the first minute. */
+	bool IsLeanTipVisible() const { return bLeanTip; }
 	FString GetPadName() const { return PadReader ? PadReader->GetDeviceName() : FString(); }
 	EPeakGyroSource GetGyroSource() const { return GyroSource; }
 	/** The phone sends the buttons and sticks too, so no other controller is needed. */
@@ -113,6 +124,12 @@ public:
 	bool IsHelpVisible() const { return bHelpVisible; }
 	bool IsMenuOpen() const { return bMenuOpen; }
 	int32 GetMenuRow() const { return MenuRow; }
+	/** The mouse pointer in the menu: pixels at 1080, from the middle and from the top. Only while the mouse is used. */
+	bool IsPointerVisible() const { return bPointer; }
+	FVector2D GetPointer() const { return Pointer; }
+	static PeakCore::MenuShape ShapeOf(const TArray<FPeakMenuRow>& Rows);
+	/** The table of controls, opened from the settings. */
+	bool AreControlsOpen() const { return bControlsOpen; }
 	/** The credits stand in front of the settings while they are open. The first line shown can be moved. */
 	bool AreCreditsOpen() const { return bCreditsOpen; }
 	int32 GetFirstCredit() const { return FirstCredit; }
@@ -161,12 +178,20 @@ private:
 	void PressGyroButtons(uint32 Edges);
 	void StepGyroSensitivity(uint32 Edges);
 	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutch);
+	/** With the shoulder held the right stick leans, for pads without a gyro or with the gyro off. */
+	void LeanWithStick(FPeakFrameInput& Input, FVector2D& RightStick) const;
 	void AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const;
 	void UpdateHelp(double DeltaSeconds);
 	void SetMenuOpen(bool bOpen);
 	/** Opens, closes and works the settings menu. */
 	void UpdateMenu(double DeltaSeconds);
+	/** Pointing, clicking and dragging. Returns true when it did something. */
+	bool UpdateMenuMouse();
+	/** The number behind a sliding line, or null, and how far it slides. */
+	float* SliderOf(int32 Row);
+	static PeakCore::SliderRange RangeOf(int32 Row);
 	void ChangeSetting(int32 Direction);
+	void ApplySettings();
 	void PressMenuRow();
 	void OpenCredits();
 	void ResetSettings();
@@ -198,7 +223,18 @@ private:
 	TArray<FPeakCredit> Credits; // read when they are first opened
 	int32 FirstCredit = 0;
 	bool bCreditsOpen = false;
-	double MenuRepeatSeconds = 0.0;    // until a held left or right changes the value again
+	double MenuRepeatSeconds = 0.0;    // until a held direction does its work again
+	uint32 MenuPadHeld = 0;            // the d-pad and the left stick in the last frame
+	PeakCore::LastDevice Device;
+	PeakCore::LeanTip Tip;
+	FVector2D Pointer = FVector2D(0.0, 540.0);
+	int32 DraggedRow = INDEX_NONE;
+	bool bPointer = false;
+	bool bControlsOpen = false;
+	bool bResetAsked = false;          // pressed once: the next press resets
+	bool bSettingsChanged = false;     // since they were last saved
+	bool bMouseSpent = false;          // the button that closed the menu is still down
+	bool bLeanTip = false;
 	bool bMenuOpen = false;
 	bool bPadConnected = false;
 	bool bPhonePad = false;

@@ -42,6 +42,7 @@ private:
 	/** Breaks a line between words, so that none gets wider than this many screen pixels. */
 	TArray<FString> Wrap(const FString& Line, float Pixels, float Widest);
 	void DrawHelp(const APeakPlayerController& Controls);
+	void DrawLeanTip(const APeakPlayerController* Controls);
 
 	float Unit = 1.0f;      // screen pixels per pixel at 1080
 	float FontScale = 1.0f; // font scale for text one pixel high
