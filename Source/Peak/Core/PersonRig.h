@@ -229,6 +229,26 @@ inline HandPose Working(WeaponId id, const LeftHandWork& work)
 }
 }
 
+namespace PersonRig
+{
+/** The right hand, for a gun before the player's own eyes or with its stock in the shoulder. */
+inline HandPose Firing(const GunHold& hold)
+{
+	HandPose out = GunHand(hold.Id, false);
+	const double t = Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0);
+	if (t > 0.0)
+	{
+		const HandPose& shouldered = ShoulderedHand(hold.Id);
+		out.Wrist = BodyShapes::Mix(out.Wrist, shouldered.Wrist, t);
+		for (int f = 0; f < 5; ++f)
+		{
+			out.Fingers[f] = Between(out.Fingers[f], shouldered.Fingers[f], t);
+		}
+	}
+	return out;
+}
+}
+
 /** All bones for one person and frame. The hold is the one that PlaceBody was given. */
 inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, const LeftHandWork& work = {})
 {
@@ -274,7 +294,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		// The hand first: the forearm has to reach it.
 		const HandShape shape = HandShapeOf({hold.Gun, hold.Id, 1.0}, left);
 		const double grip = hold.Firm(left);
-		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : GunHand(hold.Id, false);
+		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : Firing(hold);
 		const auto own = [&](const ShapeFrame& f, HandShape of) { return BelongsLeft(of) == left ? f : Mirrored(f); };
 		const ShapeFrame wristOpen = own(open.Wrist, HandShape::Relaxed), wristClosed = own(closed.Wrist, shape);
 		const ShapeFrame inPiece = BodyShapes::Mix(wristOpen, wristClosed, grip);

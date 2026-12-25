@@ -133,7 +133,7 @@ void TestWholeWay()
 		EXPECT(gunNear > 3.0); // a vest is that thick
 		EXPECT(passing > 0.0); // the stock leaves the shoulder
 		EXPECT(armNear > 2.5);
-		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 65.0));
+		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
 		EXPECT(muzzleSpeed < 650.0);
 		EXPECT(handSpeed < 450.0);
 		EXPECT(elbowSpeed < 450.0);

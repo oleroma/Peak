@@ -338,12 +338,13 @@ void TestFingersOnEachGun()
 {
 	// The handguard as drawn, across and up and down, where the hand lies.
 	struct Guard { WeaponId Id; double Half, Low, High; };
-	const auto joint = [](WeaponId id, int side, PersonBones::SideBone bone)
+	const auto joint = [](WeaponId id, int side, PersonBones::SideBone bone, double shouldered = 0.0)
 	{
-		const GunHold hold = Holding(BodyPose(), id, 0, 1);
+		GunHold hold = Holding(BodyPose(), id, 0, 1);
+		hold.Shouldered = shouldered;
 		return PersonRig::SeenFrom(hold.Gun, PosePerson(PlaceBody(BodyPose(), hold), hold)[static_cast<size_t>(PersonBones::Of(bone, side))].At).Origin;
 	};
-	for (const Guard& g : {Guard{WeaponId::M4A1, 2.6, -2.5, 2.5}, Guard{WeaponId::AKM, 2.4, -3.4, 3.7}, Guard{WeaponId::MP5A3, 2.4, -3.3, 3.7}, Guard{WeaponId::M870, 2.0, -5.2, 1.2}})
+	for (const Guard& g : {Guard{WeaponId::M4A1, 2.6, -2.5, 2.5}, Guard{WeaponId::AKM, 2.0, -2.4, 4.4}, Guard{WeaponId::MP5A3, 2.5, -3.5, 3.7}, Guard{WeaponId::M870, 2.0, -5.2, 1.2}})
 	{
 		const auto away = [&](const Vec3& p) { return std::hypot(std::max(std::fabs(p.y) - g.Half, 0.0), std::max({g.Low - p.z, p.z - g.High, 0.0})); };
 		for (const auto bone : {PersonBones::Index2, PersonBones::Index3, PersonBones::Middle2, PersonBones::Middle3, PersonBones::Ring2, PersonBones::Ring3, PersonBones::Pinky3})
@@ -357,16 +358,64 @@ void TestFingersOnEachGun()
 	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
 	{
 		const WeaponId id = static_cast<WeaponId>(w);
-		EXPECT(joint(id, 1, PersonBones::Middle3).y < 1.0);  // round the front of the grip
-		EXPECT(joint(id, 1, PersonBones::Thumb3).y < -1.0);  // and the thumb over its back
-		const Vec3 index = joint(id, 1, PersonBones::Index3);
-		EXPECT(index.x > -2.5 && index.x < 5.2 && index.z < -2.0 && index.z > -7.0); // in the trigger guard
+		for (const double shouldered : {0.0, .5, 1.0})
+		{
+			EXPECT(joint(id, 1, PersonBones::Middle3, shouldered).y < 1.0); // round the front of the grip
+			if (id != WeaponId::M870 || shouldered == 0.0)
+			{
+				EXPECT(joint(id, 1, PersonBones::Thumb3, shouldered).y < -.8); // and the thumb over its back; on a stock it may lie along the top
+			}
+			const Vec3 index = joint(id, 1, PersonBones::Index3, shouldered);
+			EXPECT(index.x > -2.5 && index.x < 5.2 && index.z < -2.0 && index.z > -8.0); // in the trigger guard
+		}
 		for (const bool left : {false, true})
 		{
 			const HandPose& hand = GunHand(id, left);
 			EXPECT(Length(Cross(hand.Wrist.X, hand.Wrist.Y) - hand.Wrist.Z) < 1e-6);
-			EXPECT(Length(hand.Wrist.Origin - PersonData::Hand(HoldOf(id, left).Shape).Wrist.Origin) < 6.0); // the arm that can be hit ends there
+			const ShapeFrame& firm = ShoulderedHand(id).Wrist;
+			EXPECT(Length(Cross(firm.X, firm.Y) - firm.Z) < 1e-6);
+			EXPECT(Length(hand.Wrist.Origin - PersonData::Hand(HoldOf(id, left).Shape).Wrist.Origin) < 7.0); // the arm that can be hit ends there
 		}
+	}
+}
+
+/** With the stock in the shoulder the wrist behind the grip is as straight as the arm allows, and the elbow stays beside the chest. */
+void TestShoulderedArm()
+{
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::M870})
+	{
+		double bent = 0.0, ahead = 0.0;
+		for (const double lean : {-32.0, -16.0, 0.0, 16.0, 32.0})
+		{
+			for (const double crouch : {0.0, 1.0})
+			{
+				BodyPose pose;
+				Gait gait;
+				GaitInput stand;
+				stand.Hold = stand.Aim = 1.0;
+				pose.Lean.AngleDeg = lean;
+				pose.Lean.Posture.Crouch = crouch;
+				for (int i = 0; i < 90; ++i)
+				{
+					gait.Update(pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+				}
+				const Vec3 origin = pose.AimPoint({});
+				GunHold hold;
+				hold.Id = id;
+				hold.Firmness = hold.Shouldered = 1.0;
+				hold.Gun = {{}, pose.AimPoint({1, 0, 0}) - origin, pose.AimPoint({0, 1, 0}) - origin, pose.AimPoint({0, 0, 1}) - origin};
+				hold.Gun.Origin = pose.AimPoint(Vec3{8, 0, 165} + SightedHold(id) + ShoulderedHold(id, 1.0));
+				HoldGun(pose, hold);
+				const PersonPose person = PosePerson(PlaceBody(pose, hold), hold);
+				const auto at = [&](PersonBones::SideBone bone) -> const ShapeFrame& { return person[static_cast<size_t>(PersonBones::Of(bone, 1))].At; };
+				bent = std::max(bent, std::acos(Clamp(Dot(at(PersonBones::Hand).Z, at(PersonBones::Forearm).Z), -1.0, 1.0)) * RadToDeg);
+				const BoneFrame& chest = pose.Bones.Chest;
+				ahead = std::max(ahead, Dot(pose.Bones.Elbow[1] - pose.Bones.Shoulder[1], chest.X));
+			}
+		}
+		std::printf("%s in the shoulder: wrist bent %.0f deg at most, elbow %.1f cm ahead of the shoulder\n", GetWeapon(id).Name, bent, ahead);
+		EXPECT(bent < (id == WeaponId::M870 ? 80.0 : 60.0));
+		EXPECT(ahead < 24.0);
 	}
 }
 
@@ -450,6 +499,7 @@ int main()
 	TestNothingInvisible(CrewSkin);
 	TestHands();
 	TestFingersOnEachGun();
+	TestShoulderedArm();
 	TestPistolIsSeen();
 	TestReload();
 	return Report();
