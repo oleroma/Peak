@@ -10,7 +10,7 @@ First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** a
 3. Open `Peak.uproject` and press Play, or start it directly:
    `"<UE_5.7>\Engine\Binaries\Win64\UnrealEditor.exe" "<repo>\Peak.uproject" -game -windowed -ResX=1280 -ResY=720`
 
-There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens. Without them the game uses a plain engine material.
+There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens, and turns the walls and the generated props into models that Nanite and Lumen understand. Without them the game uses a plain engine material and builds the props itself. Start the editor once after every update, before the game.
 
 The game opens on its start screen, above the burning city. Play begins when you wake up on the top floor. Find the pistol, cross into the fallen tower and get down to the street. Dying puts you back at most five floors; after a moment any press starts you again. `-PeakNoTitle` on the command line, or `peak.Title 0`, goes past the start screen, for tests that play by themselves. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon.
 
@@ -98,15 +98,20 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 
 | | Low | Medium | High | Ultra |
 |---|---|---|---|---|
-| Meant for | graphics in the processor | 4 GB cards | 6 GB cards | RTX 5060, 8 GB |
-| Sharpness | 75 %, FXAA | 80 %, TAA | 85 %, TSR | 100 %, TSR |
-| Lamps with shadows | the guard's | 2 more | 4 more | 8 more |
-| Bounced light | constant | constant | constant | Lumen |
-| Reflections on wet floors | sky and lamps | screen space | screen space | Lumen |
-| Light cones in the dust, shadows from muzzle flashes | no | no | yes | yes |
+| Meant for | graphics in the processor | 4 GB cards | RTX 5060, 8 GB | larger cards |
+| Sharpness | 75 %, FXAA | 80 %, TAA | 75 %, TSR | 100 %, TSR |
+| Lamps | spot lights | spot lights | real sizes and units | the same |
+| Lamps with shadows | the guard's | 2 more | all, and all fires (MegaLights) | the same |
+| Shadows of the moon | 2 cascades | 2 cascades | virtual shadow maps | the same, finer |
+| Bounced light | constant | constant | Lumen, with rays | the same, finer |
+| Reflections on wet floors | sky and lamps | screen space | Lumen, with rays | the same, finer |
+| Models | levels of detail | levels of detail | Nanite | Nanite |
+| Light cones in the dust, shadows from muzzle flashes | no | no | yes | finer |
 | Sheets of flame per fire | 2 | 3 | 3 | 4 |
 | Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
+
+A card that traces no rays gets Lumen in software on High and Ultra, spot lights, and shadows from the 4 or 8 nearest lamps. Every large feature can be switched off alone in the console, to see what it costs or whether it is what broke: `peak.Lumen`, `peak.Rays`, `peak.MegaLights`, `peak.Nanite`, `peak.VirtualShadows` and `peak.RealLamps`, each 0 or 1. The log says after "Peak: graphics" what really runs.
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 

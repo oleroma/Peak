@@ -49,6 +49,7 @@ private:
 
 	UPROPERTY() TArray<TObjectPtr<UStaticMesh>> Models; // one per PeakCore::PropKind, null when the engine could not build it
 	TArray<TArray<int32>> Finishes;                     // which finish each material slot of a model takes
+	int32 BakedModels = 0;                              // how many of them came from assets
 
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> FinishMaterials;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> PaintMaterials;

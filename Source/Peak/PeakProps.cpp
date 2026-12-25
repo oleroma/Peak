@@ -7,9 +7,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "MeshDescription.h"
 #include "PeakAssets.h"
+#include "PeakBake.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
-#include "StaticMeshAttributes.h"
 #include "StaticMeshResources.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPeakProps, Log, All);
@@ -19,78 +19,23 @@ static TAutoConsoleVariable<float> CVarPeakPropSight(TEXT("peak.PropSight"), 1.0
 
 namespace PeakPropsDetail
 {
-FVector3f ToFloat(const PeakCore::Vec3& V)
-{
-	return FVector3f(static_cast<float>(V.x), static_cast<float>(V.y), static_cast<float>(V.z));
-}
-
-FName SlotName(int32 Finish)
-{
-	return FName(*FString::Printf(TEXT("Finish%d"), Finish));
-}
-
-void Describe(const PeakCore::ShapeMesh& Source, FMeshDescription& Description)
-{
-	FStaticMeshAttributes Attributes(Description);
-	Attributes.Register();
-	const int32 VertexCount = static_cast<int32>(Source.Vertices.size());
-	Description.ReserveNewVertices(VertexCount);
-	Description.ReserveNewVertexInstances(VertexCount);
-	Description.ReserveNewTriangles(Source.Triangles());
-	TVertexAttributesRef<FVector3f> Positions = Attributes.GetVertexPositions();
-	TVertexInstanceAttributesRef<FVector3f> Normals = Attributes.GetVertexInstanceNormals();
-	TVertexInstanceAttributesRef<FVector3f> Tangents = Attributes.GetVertexInstanceTangents();
-	TVertexInstanceAttributesRef<float> BinormalSigns = Attributes.GetVertexInstanceBinormalSigns();
-	TPolygonGroupAttributesRef<FName> SlotNames = Attributes.GetPolygonGroupMaterialSlotNames();
-	TArray<FVertexInstanceID> Corners;
-	Corners.Reserve(VertexCount);
-	for (const PeakCore::ShapeVertex& Point : Source.Vertices)
-	{
-		const FVertexID Vertex = Description.CreateVertex();
-		Positions[Vertex] = ToFloat(Point.At);
-		const FVertexInstanceID Corner = Description.CreateVertexInstance(Vertex);
-		// Nothing here has a texture that needs a certain tangent, so any will do.
-		const PeakCore::Vec3 Across = FMath::Abs(Point.Normal.z) < 0.9 ? PeakCore::Vec3(0, 0, 1) : PeakCore::Vec3(1, 0, 0);
-		Normals[Corner] = ToFloat(Point.Normal);
-		Tangents[Corner] = ToFloat(PeakCore::Normalized(PeakCore::Cross(Across, Point.Normal)));
-		BinormalSigns[Corner] = 1.0f;
-		Corners.Add(Corner);
-	}
-	for (const PeakCore::ShapeSection& Section : Source.Sections)
-	{
-		const FPolygonGroupID Group = Description.CreatePolygonGroup();
-		SlotNames[Group] = SlotName(Section.Slot);
-		for (size_t Index = 0; Index + 2 < Section.Indices.size(); Index += 3)
-		{
-			// Unreal's front faces run the other way around than Core's.
-			const FVertexInstanceID Triangle[3] = {Corners[Section.Indices[Index]], Corners[Section.Indices[Index + 2]], Corners[Section.Indices[Index + 1]]};
-			Description.CreateTriangle(Group, MakeArrayView(Triangle, 3));
-		}
-	}
-}
-
 /** The way PeakShapes builds guns and people, but with a second level for the distance. Null when any step fails. */
-UStaticMesh* BuildModel(UObject* Outer, PeakCore::PropKind Kind, TArray<int32>& OutFinishes)
+UStaticMesh* BuildModel(UObject* Outer, const PeakModels::FShape& Shape)
 {
-	const PeakCore::ShapeMesh Sources[2] = {PeakCore::MakePropModel(Kind, true), PeakCore::MakePropModel(Kind, false)};
+	if (!Shape.IsWhole())
+	{
+		return nullptr;
+	}
 	FMeshDescription Descriptions[2];
 	UStaticMesh* Model = NewObject<UStaticMesh>(Outer, NAME_None, RF_Transient);
+	for (const int32 Finish : Shape.Finishes)
+	{
+		const FName Name = PeakModels::SlotName(Finish);
+		Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, Name, Name));
+	}
 	for (int32 Level = 0; Level < 2; ++Level)
 	{
-		if (Sources[Level].Sections.empty())
-		{
-			return nullptr;
-		}
-		Describe(Sources[Level], Descriptions[Level]);
-		for (const PeakCore::ShapeSection& Section : Sources[Level].Sections)
-		{
-			if (!OutFinishes.Contains(Section.Slot))
-			{
-				OutFinishes.Add(Section.Slot);
-				const FName Name = SlotName(Section.Slot);
-				Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, Name, Name));
-			}
-		}
+		PeakModels::Describe(Shape.Levels[Level], Descriptions[Level]);
 	}
 	Model->bGenerateMeshDistanceField = false;
 	UStaticMesh::FBuildMeshDescriptionsParams Params;
@@ -110,7 +55,8 @@ UStaticMesh* BuildModel(UObject* Outer, PeakCore::PropKind Kind, TArray<int32>& 
 	}
 	for (int32 Level = 0; Level < 2; ++Level)
 	{
-		const int32 SectionCount = static_cast<int32>(Sources[Level].Sections.size());
+		const std::vector<PeakCore::ShapeSection>& Sections = Shape.Levels[Level].Sections;
+		const int32 SectionCount = static_cast<int32>(Sections.size());
 		if (Data->LODResources[Level].Sections.Num() != SectionCount)
 		{
 			return nullptr;
@@ -118,13 +64,11 @@ UStaticMesh* BuildModel(UObject* Outer, PeakCore::PropKind Kind, TArray<int32>& 
 		for (int32 Index = 0; Index < SectionCount; ++Index)
 		{
 			// Sections come out in the order of their groups. Outside the editor nothing else ties them to the slots.
-			Data->LODResources[Level].Sections[Index].MaterialIndex = OutFinishes.IndexOfByKey(Sources[Level].Sections[static_cast<size_t>(Index)].Slot);
+			Data->LODResources[Level].Sections[Index].MaterialIndex = Shape.Finishes.IndexOfByKey(Sections[static_cast<size_t>(Index)].Slot);
 		}
 	}
-	// The simple level takes over at 9 metres, for cars and other large things later.
-	const double Radius = Model->GetBounds().SphereRadius;
 	Data->ScreenSize[0].Default = 1.0f;
-	Data->ScreenSize[1].Default = static_cast<float>(1.78 * Radius / FMath::Max(900.0, 7.5 * Radius));
+	Data->ScreenSize[1].Default = PeakModels::FarSize(Model->GetBounds().SphereRadius);
 	return Model;
 }
 }
@@ -141,7 +85,11 @@ UStaticMesh* APeakProps::ModelOf(PeakCore::PropKind Kind)
 	const int32 Index = static_cast<int32>(Kind);
 	if (Finishes[Index].Num() == 0) // tried once, also when it fails
 	{
-		Models[Index] = PeakPropsDetail::BuildModel(this, Kind, Finishes[Index]);
+		const PeakModels::FShape Shape(Kind);
+		Finishes[Index] = Shape.Finishes;
+		UStaticMesh* Baked = PeakModels::FindBaked(Kind, Shape);
+		BakedModels += Baked ? 1 : 0;
+		Models[Index] = Baked ? Baked : PeakPropsDetail::BuildModel(this, Shape);
 		if (!Models[Index])
 		{
 			Finishes[Index].Init(0, 1);
@@ -304,7 +252,8 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		Batches.Add(Mesh);
 		BatchKinds.Add(Kind);
 	}
-	UE_LOG(LogPeakProps, Log, TEXT("%d models in %d batches, built in %.2f s"), static_cast<int32>(City.Props.size()), Batches.Num(), FPlatformTime::Seconds() - Started);
+	UE_LOG(LogPeakProps, Display, TEXT("%d models in %d batches, built in %.2f s. %d kinds are generated, %d of them have an asset for Nanite and Lumen"),
+		static_cast<int32>(City.Props.size()), Batches.Num(), FPlatformTime::Seconds() - Started, Models.FilterByPredicate([](const TObjectPtr<UStaticMesh>& Model) { return Model != nullptr; }).Num(), BakedModels);
 	return true;
 }
 

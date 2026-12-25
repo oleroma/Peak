@@ -1,4 +1,4 @@
-"""Creates the project's materials the first time the editor opens.
+"""Creates the project's materials the first time the editor opens, and the models that need the editor to be built.
 
 Unreal runs this file on startup. Materials are binary assets, so generating them from here keeps the
 repository readable. Each material remembers the version of the recipe it was made from. One of the current
@@ -1263,6 +1263,84 @@ def make(material, path, version, build):
     unreal.log(f"Peak: created {path}, version {version}")
 
 
+def allow_nanite(path):
+    """Nanite draws a mesh in plain grey when its material lacks this flag. It cannot draw what one sees through."""
+    material = unreal.EditorAssetLibrary.load_asset(path)
+    if not material or material.get_editor_property("used_with_nanite"):
+        return
+    if material.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
+        return
+    material.set_editor_property("used_with_nanite", True)
+    LIB.recompile_material(material)
+    unreal.EditorAssetLibrary.save_asset(path)
+    unreal.log(f"Peak: {path} can be drawn by Nanite")
+
+
+def build_mesh(mesh, with_nanite):
+    """Builds a mesh that PeakBake has described. The simple copy that rays and Lumen meet keeps every triangle: ours are few."""
+    tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+    settings = tools.get_nanite_settings(mesh)
+    settings.set_editor_property("enabled", with_nanite)
+    settings.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+    settings.set_editor_property("fallback_percent_triangles", 1.0)
+    settings.set_editor_property("fallback_relative_error", 0.0)
+    tools.set_nanite_settings(mesh, settings, True)  # this builds it
+
+
+BLOCK_VERSION = 1
+
+
+def bake():
+    """The cube of the city and every generated prop, as assets. The game builds the props itself when these are missing, but
+    then Lumen does not see them."""
+    assets = unreal.EditorAssetLibrary
+    path = f"{FOLDER}/SM_Block"
+    if not assets.does_asset_exist(path) or str(assets.get_metadata_tag(assets.load_asset(path), VERSION_TAG)) != str(BLOCK_VERSION):
+        if assets.does_asset_exist(path):
+            assets.delete_asset(path)
+        block = unreal.PeakBake.make_block()
+        build_mesh(block, True)
+        assets.set_metadata_tag(block, VERSION_TAG, str(BLOCK_VERSION))
+        assets.save_loaded_asset(block, False)
+        unreal.log(f"Peak: created {path}")
+
+    count, wanted, made = unreal.PeakBake.prop_count(), set(), 0
+    with unreal.ScopedSlowTask(count, "Building the props of the city") as task:
+        task.make_dialog(False)
+        for kind in range(count):
+            task.enter_progress_frame(1)
+            path = unreal.PeakBake.prop_path(kind)
+            wanted.add(path)
+            if assets.does_asset_exist(path):
+                continue
+            try:
+                mesh = unreal.PeakBake.make_prop(kind)
+                if mesh:
+                    build_mesh(mesh, unreal.PeakBake.takes_nanite(kind))
+                    assets.save_loaded_asset(mesh, False)
+                    made += 1
+            except Exception as error:  # the game builds this one itself
+                unreal.log_warning(f"Peak: could not bake prop {kind}: {error}")
+    if made:
+        unreal.log(f"Peak: baked {made} of {count} props")
+    # The name says which shape an asset was made from, so nobody asks for the old ones again.
+    for found in assets.list_assets(f"{FOLDER}/Shapes", False):
+        if found.split(".")[0] not in wanted:
+            assets.delete_asset(found)
+
+
+def prepare_for_nanite():
+    for name, _, _ in MATERIALS:
+        try:
+            allow_nanite(f"{FOLDER}/{name}")
+        except Exception as error:
+            unreal.log_warning(f"Peak: {name} stays without Nanite: {error}")
+    try:
+        bake()
+    except Exception as error:
+        unreal.log_warning(f"Peak: walls and props stay without Nanite: {error}")
+
+
 def main():
     global own_space
     tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -1292,3 +1370,4 @@ def main():
 # "UnrealEditor.exe -game" runs this file too, and the asset functions crash there.
 if unreal.is_editor():
     main()
+    prepare_for_nanite()

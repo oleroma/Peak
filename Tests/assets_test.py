@@ -208,6 +208,30 @@ class Importer(unittest.TestCase):
                 local = {word for word in used if re.search(rf"float\d? [^;]*\b{word}\b\s*[=,;]", node.set["code"])}
                 self.assertEqual(used - local, given - local)
 
+    def test_nanite_draws_no_glass_and_no_guns(self):
+        def mesh(*slots):
+            named = [types.SimpleNamespace(get_editor_property=lambda key, slot=slot: slot) for slot in slots]
+            return types.SimpleNamespace(get_editor_property=lambda field: named)
+
+        def material(kind):
+            return types.SimpleNamespace(get_base_material=lambda: types.SimpleNamespace(get_editor_property=lambda name: kind))
+        blend = self.unreal.BlendMode
+        materials = {"Metal": material(blend.BLEND_OPAQUE), "Leaves": material(blend.BLEND_MASKED), "Glass": material(blend.BLEND_OPAQUE),
+                     "Shine": material(blend.BLEND_TRANSLUCENT)}
+        takes = self.importer.takes_nanite
+        self.assertTrue(takes({"id": "Props/Car"}, mesh("Metal", "Leaves"), materials))
+        self.assertFalse(takes({"id": "Props/Car"}, mesh("Metal", "Glass"), materials))
+        self.assertFalse(takes({"id": "Props/Car"}, mesh("Metal", "Shine"), materials))
+        self.assertFalse(takes({"id": "Weapons/M4A1"}, mesh("Metal"), materials))
+
+    def test_a_new_mesh_recipe_leaves_pictures_and_people_alone(self):
+        importer, signatures = self.importer, []
+        for version in (importer.MESH_VERSION, importer.MESH_VERSION + 1):
+            before, importer.MESH_VERSION = importer.MESH_VERSION, version
+            signatures.append([importer.signature_of({"id": "A/B", "kind": kind, "files": []}) for kind in ("static_mesh", "skeletal_mesh", "surface")])
+            importer.MESH_VERSION = before
+        self.assertEqual([a == b for a, b in zip(*signatures)], [False, True, True])
+
     def test_every_kind_runs_through(self):
         """Not what Unreal does with it, only that our side has no slip: names, files, materials, expected assets."""
         importer, made = self.importer, []
@@ -219,14 +243,14 @@ class Importer(unittest.TestCase):
                 "STAGING": pathlib.Path(folder), "file_at": lambda entry, wanted: path, "assign": lambda *_: None, "check_bounds": lambda *_: None,
                 "finish": lambda asset, signature: made.append(signature), "run_import": lambda staged, *_: made.append(staged.name) or [],
                 "import_texture": lambda data, extension, name, role, *_: f"{name}_{role}{extension}", "master": lambda name: name,
-                "named": lambda assets, kind, where, name: made.append(f"{where}/{name}") or types.SimpleNamespace(get_name=lambda: name),
+                "named": lambda assets, kind, where, name: made.append(f"{where}/{name}") or types.SimpleNamespace(get_name=lambda: name, get_editor_property=lambda field: []),
                 "make_instance": lambda path, parent, textures, scalars, vectors, switches=None: made.append((path, parent, textures)) or path,
                 "ASSETS": types.SimpleNamespace(does_asset_exist=lambda path: True, load_asset=lambda path: path, save_loaded_asset=lambda *_: True)}
             before = {name: getattr(importer, name) for name in changes}
             for name, value in changes.items():
                 setattr(importer, name, value)
             subsystem = types.SimpleNamespace(**{name: lambda *_: anything.Answer() for name in ("get_lod_build_settings", "set_lod_build_settings", "set_nanite_settings",
-                "remove_collisions", "add_simple_collisions", "get_lod_count")}, get_nanite_settings=lambda mesh: types.SimpleNamespace(get_editor_property=lambda name: False))
+                "remove_collisions", "add_simple_collisions", "get_lod_count")}, get_nanite_settings=lambda mesh: FakeNode())
             anything.get_editor_subsystem = lambda kind: subsystem
             fake_pipeline = importer.mesh_options
             importer.mesh_options = lambda *_: None

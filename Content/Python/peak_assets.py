@@ -30,6 +30,7 @@ import fetch  # noqa: E402
 import glb  # noqa: E402
 
 VERSION = 1  # of this importer. Raising it imports everything again.
+MESH_VERSION = 2  # of how static meshes are built. Raising it imports only them again, their textures stay.
 REAL = "/Game/Peak/Real"
 MASTERS = f"{REAL}/Masters"
 TEXTURES = f"{REAL}/Textures"
@@ -279,7 +280,7 @@ def build_surface(graph):
     peak_surface.build(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (2, build_model), "M_RealModelCutOut": (2, build_model_cut_out), "M_RealSurface": (1, build_surface)}
+MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (2, build_surface)}
 MADE = {}
 
 
@@ -305,7 +306,7 @@ def master(name):
             if name != "M_RealSurface":
                 material.set_editor_property("used_with_skeletal_mesh", True)
                 material.set_editor_property("used_with_morph_targets", True)
-            optional(material, used_with_static_mesh=True)
+            optional(material, used_with_static_mesh=True, used_with_nanite=True)
             build(Graph(material))
             LIB.recompile_material(material)
             finish(material, signature)
@@ -459,6 +460,17 @@ def check_bounds(mesh, low, high):
         raise RuntimeError(f"{mesh.get_name()} reaches from {said} cm, expected {[round(v, 1) for v in low]} to {[round(v, 1) for v in high]}")
 
 
+def takes_nanite(entry, mesh, materials):
+    """Nanite draws no glass, and the slots called Glass get the game's own. Guns are few, small and always close, so it gains them nothing."""
+    names = {clean(str(slot.get_editor_property(key))) for slot in mesh.get_editor_property("static_materials")
+             for key in ("imported_material_slot_name", "material_slot_name")}
+    if entry["id"].startswith("Weapons/") or "Glass" in names:
+        return False
+    shown = [material for name, material in materials.items() if name in names or len(materials) == 1]
+    return all(material.get_base_material().get_editor_property("blend_mode") in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED)
+               for material in shown)
+
+
 def import_static(entry, folder, name):
     model = glb.Model(file_at(entry, entry["main"]))
     pieces = glb.split(model, entry.get("parts"), entry.get("place"))
@@ -473,14 +485,20 @@ def import_static(entry, folder, name):
         staged.unlink()
         check_bounds(mesh, *piece.bounds_cm())
 
+        low, high = piece.bounds_cm()
+        size = max(end - start for start, end in zip(low, high))
         settings = tools.get_lod_build_settings(mesh, 0)
+        # Distance fields are for cards that trace no rays, and one of a cup is only memory.
         optional(settings, generate_lightmap_u_vs=False, recompute_normals=False, recompute_tangents=True, use_mikk_t_space=True,
-                 distance_field_resolution_scale=0.0)
+                 distance_field_resolution_scale=1.0 if size > 60.0 else 0.0)
         tools.set_lod_build_settings(mesh, 0, settings)
         nanite = tools.get_nanite_settings(mesh)
-        if nanite.get_editor_property("enabled"):
-            nanite.set_editor_property("enabled", False)
-            tools.set_nanite_settings(mesh, nanite, True)
+        nanite.set_editor_property("enabled", takes_nanite(entry, mesh, materials))
+        # What rays meet is a simple copy. It must not be much simpler than what one sees, or shadows float beside their things.
+        nanite.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+        nanite.set_editor_property("fallback_percent_triangles", min(1.0, 20000.0 / max(piece.triangles, 1)))
+        nanite.set_editor_property("fallback_relative_error", 0.0)
+        tools.set_nanite_settings(mesh, nanite, True)
         shares = entry.get("lods", [1.0])
         # Small parts gain nothing from levels of detail, each level is a draw call of its own.
         if len(shares) > 1 and piece.triangles > 300:
@@ -554,7 +572,8 @@ PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_"}
 def signature_of(entry):
     """Changes with everything that can change the asset, but not with its credits."""
     kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "changes", "files")}
-    return digest(VERSION, kept, sorted((file["path"], file["sha256"]) for file in entry["files"]))
+    recipe = f"{VERSION}.{MESH_VERSION}" if entry["kind"] == "static_mesh" else VERSION
+    return digest(recipe, kept, sorted((file["path"], file["sha256"]) for file in entry["files"]))
 
 
 def expected(entry):
