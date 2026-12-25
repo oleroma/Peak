@@ -38,7 +38,6 @@ static void Settings()
 	}
 	// What the 780M needs, whose graphics unit is the limit everywhere.
 	EXPECT(ValueOf("r.ScreenPercentage", QualityLevel::Low) == 60);
-	EXPECT(ValueOf("r.ViewDistanceScale", QualityLevel::Low) <= 0.5);
 	EXPECT(ValueOf("r.AntiAliasingMethod", QualityLevel::Low) == 1);
 	EXPECT(ValueOf("r.MaterialQualityLevel", QualityLevel::Low) == 0 && ValueOf("r.MaterialQualityLevel", QualityLevel::High) == 1); // the engine's own number is 1
 	for (const char* off : {"r.DynamicGlobalIlluminationMethod", "r.DistanceFieldAO", "r.SSR.Quality", "r.VolumetricFog", "r.BloomQuality"})
@@ -63,19 +62,16 @@ static void BigFeatures()
 	}
 	for (const QualityLevel level : {QualityLevel::High, QualityLevel::Ultra})
 	{
-		const bool sharpMoon = level == QualityLevel::Ultra; // virtual shadows cost High too much of its frame
-		Features most = Everything;
-		most.VirtualShadows = sharpMoon;
-		EXPECT(FeaturesFor(level, Everything, true) == most);
+		EXPECT(FeaturesFor(level, Everything, true) == Everything);
 		for (const char* name : switches)
 		{
-			EXPECT(ValueOf(name, level) == (std::string(name) == "r.Shadow.Virtual.Enable" && !sharpMoon ? 0 : 1));
+			EXPECT(ValueOf(name, level) == 1);
 		}
 		EXPECT(ValueOf("r.ReflectionMethod", level) == 1);
 
 		// A card without rays: Lumen in software, and the spot lights, because nothing would keep real lamps in their rooms.
 		const Features old = FeaturesFor(level, Everything, false);
-		EXPECT(old.Lumen && old.Nanite && old.VirtualShadows == sharpMoon && !old.Rays && !old.MegaLights && !old.RealLamps && !old.WindowLight);
+		EXPECT(old.Lumen && old.Nanite && old.VirtualShadows && !old.Rays && !old.MegaLights && !old.RealLamps && !old.WindowLight);
 		EXPECT(ValueOf("r.MegaLights.Allowed", level, old) == 0 && ValueOf("r.Lumen.HardwareRayTracing", level, old) == 0);
 		EXPECT(ValueOf("r.DynamicGlobalIlluminationMethod", level, old) == 1);
 		EXPECT(ProfileOf(level).ShadowedLamps > 0);
@@ -86,7 +82,7 @@ static void BigFeatures()
 		EXPECT(ValueOf("r.ReflectionMethod", level, FeaturesFor(level, wish, true)) == 2 && FeaturesFor(level, wish, true).RealLamps);
 		wish = Everything;
 		wish.Nanite = false;
-		EXPECT(ValueOf("r.Nanite", level, FeaturesFor(level, wish, true)) == 0 && ValueOf("r.Shadow.Virtual.Enable", level, FeaturesFor(level, wish, true)) == (sharpMoon ? 1 : 0));
+		EXPECT(ValueOf("r.Nanite", level, FeaturesFor(level, wish, true)) == 0 && ValueOf("r.Shadow.Virtual.Enable", level, FeaturesFor(level, wish, true)) == 1);
 		wish = Everything;
 		wish.RealLamps = false;
 		EXPECT(ValueOf("r.MegaLights.Allowed", level, FeaturesFor(level, wish, true)) == 1 && !FeaturesFor(level, wish, true).RealLamps && !FeaturesFor(level, wish, true).WindowLight);

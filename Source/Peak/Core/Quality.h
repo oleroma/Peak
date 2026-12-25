@@ -41,7 +41,7 @@ inline Features FeaturesFor(QualityLevel level, const Features& wish, bool cardT
 	on.Rays = full && wish.Rays && cardTracesRays;
 	on.MegaLights = on.Rays && wish.MegaLights;
 	on.Nanite = full && wish.Nanite;
-	on.VirtualShadows = level >= QualityLevel::Ultra && wish.VirtualShadows; // the moon lights little, plain shadow maps do for it on an RTX 5060
+	on.VirtualShadows = full && wish.VirtualShadows; // with Nanite they are the cheaper ones: plain shadow maps cost an RTX 5060 3 ms more
 	// Lamps with real units shine through floors when they throw no shadows. The spot lights of the lower levels end there.
 	on.RealLamps = on.MegaLights && wish.RealLamps;
 	on.WindowLight = on.RealLamps && wish.WindowLight;
@@ -70,7 +70,7 @@ inline constexpr EngineSetting EngineSettings[] = {
 	// Which branch the materials take: 0 a few texture samples, 2 without relief close by, 1 all of it.
 	{"r.MaterialQualityLevel", {0, 2, 1, 1}},
 	// Sharpness. 1 is FXAA, 2 TAA, 4 TSR, which also rebuilds detail from earlier frames.
-	{"r.ScreenPercentage", {60, 80, 67, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
+	{"r.ScreenPercentage", {60, 80, 70, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
 	{"r.AntiAliasingMethod", {1, 2, 4, 4}},
 	{"r.TSR.History.ScreenPercentage", {100, 100, 100, 200}}, // 200 cost a third of the frame on an RTX 5060
 	{"r.Tonemapper.Sharpen", {0, 0.35, 0.25, 0.25}},
@@ -83,7 +83,7 @@ inline constexpr EngineSetting EngineSettings[] = {
 	{"r.ShadowQuality", {2, 4, 5, 5}},
 	{"r.Nanite", {0, 0, 1, 1}, &Features::Nanite},
 	// The moon alone uses them, the lamps have MegaLights. 2048 pages take 128 MB of video memory or more.
-	{"r.Shadow.Virtual.Enable", {0, 0, 0, 1}, &Features::VirtualShadows},
+	{"r.Shadow.Virtual.Enable", {0, 0, 1, 1}, &Features::VirtualShadows},
 	{"r.Shadow.Virtual.MaxPhysicalPages", {2048, 2048, 2048, 4096}},
 	{"r.Shadow.Virtual.ResolutionLodBiasDirectional", {0, 0, -0.5, -1.5}},
 	{"r.MegaLights.Allowed", {0, 0, 1, 1}, &Features::MegaLights},
@@ -105,8 +105,8 @@ inline constexpr EngineSetting EngineSettings[] = {
 	{"r.VolumetricFog.GridPixelSize", {16, 16, 16, 8}},
 	{"r.VolumetricFog.GridSizeZ", {64, 64, 64, 128}},
 	{"r.BloomQuality", {0, 3, 4, 5}},
-	{"r.ViewDistanceScale", {0.5, 0.8, 1, 1.2}}, // of small things that have a distance at which they vanish
-	{"r.StaticMeshLODDistanceScale", {2, 1.3, 1, 1}}, // the higher, the sooner a model gets simpler. Nanite does not ask
+	{"r.ViewDistanceScale", {0.8, 0.9, 1, 1.2}}, // of small things that have a distance at which they vanish
+	{"r.StaticMeshLODDistanceScale", {2, 1.4, 1, 1}}, // the higher, the sooner a model gets simpler. Nanite does not ask
 };
 
 constexpr int MostAsh = 72;
