@@ -73,7 +73,7 @@ UMaterialInterface* APeakOutdoor::MaterialFor(FName Slot, bool bVehicle)
 			Material->SetScalarParameterValue(TEXT("Roughness"), Line.Roughness);
 			Material->SetScalarParameterValue(TEXT("Cube"), 0.0f);
 			Material->SetScalarParameterValue(TEXT("PerPlace"), 1.0f); // the colour comes from the numbers of each place
-			Material->SetScalarParameterValue(TEXT("Dirt"), 1.0f);
+			Material->SetScalarParameterValue(TEXT("Dirt"), bVehicle ? 0.35f : 1.0f); // people wash their cars, and more of it looks like scratches
 			Material->SetScalarParameterValue(TEXT("Ash"), bPaint ? 1.0f : 0.0f);
 			Material->SetScalarParameterValue(TEXT("Wet"), bPaint ? 0.5f : 0.0f);
 			Material->SetScalarParameterValue(TEXT("Shade"), bVehicle ? 0.35f : 0.0f);
