@@ -170,9 +170,9 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 	return Material;
 }
 
-int32 APeakProps::RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint)
+int32 APeakProps::RealOf(const PeakCore::PropPlace& Place)
 {
-	const int32 Rig = PeakCore::FindPropRig(Kind, Paint);
+	const int32 Rig = PeakCore::FindPropRig(Place.Kind, Place.Paint, PeakCore::ShapePick(Place.At.Origin));
 	return Rig >= 0 && PeakAssets::Mesh(UTF8_TO_TCHAR(PeakCore::GetPropRig(Rig).Asset)) ? Rig : INDEX_NONE;
 }
 
@@ -194,7 +194,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 	// A model that cannot be built would leave a hole where something solid stands. Then all of the city stays boxes.
 	for (const PropPlace& Place : City.Props)
 	{
-		if (RealOf(Place.Kind, Place.Paint) == INDEX_NONE && !ModelOf(Place.Kind))
+		if (RealOf(Place) == INDEX_NONE && !ModelOf(Place.Kind))
 		{
 			return false;
 		}
@@ -217,7 +217,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 	TArray<int32> Reals; // the line of PropRig.h, INDEX_NONE for a generated model
 	for (const PropPlace& Place : City.Props)
 	{
-		const int32 Real = RealOf(Place.Kind, Place.Paint);
+		const int32 Real = RealOf(Place);
 		const bool bPainted = Real == INDEX_NONE && Finishes[static_cast<int32>(Place.Kind)].Contains(static_cast<int32>(PropFinish::Paint));
 		const int32 Paint = bPainted ? static_cast<int32>(Place.Paint) : 0;
 		const int32 Dress = Real == INDEX_NONE ? Paint : PaintCount + Real;

@@ -164,12 +164,17 @@ def paint_gloves(f, mask, per_cm, fabric, leather, colours):
     return np.clip(base, .004, 1), n, np.clip(rough, .3, 1), shade
 
 
-def into_sleeve(human, part, deep=4.5, narrow=.80):
-    """The cuff goes on into the sleeve and gets narrower there."""
+def into_sleeve(human, part, deep=4.5, narrow=.62):
+    """The cuff goes on into the sleeve and gets narrower there, around its own middle: the bones run nearer to one side of
+    the wrist, and a cuff that is narrowed around them comes out through the sleeve on the other."""
+    rim = part.points[wear.open_points(part)]
+    middle = {sign: rim[rim[:, 1] * sign > 0].mean(0) for sign in (1, -1)}
+
     def way(p):
-        m = human.bind[("Left" if p[1] > 0 else "Right") + "Forearm"]
-        q = (p - m[:3, 3]) @ m[:3, :3]
-        return m[:3, :3] @ np.array([q[0] * (narrow - 1), q[1] * (narrow - 1), deep])
+        sign = 1 if p[1] > 0 else -1
+        along = human.bind[("Left" if sign > 0 else "Right") + "Forearm"][:3, 2]
+        out = p - middle[sign]
+        return (out - along * (out @ along)) * (narrow - 1) + along * deep
     return wear.add_lips(part, way, 0, 1.0, True)
 
 

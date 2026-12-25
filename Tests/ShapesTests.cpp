@@ -10,6 +10,7 @@
 #include "Check.h"
 #include "WeaponModels.h"
 #include "WeaponMotion.h"
+#include "WeaponRig.h"
 
 using namespace PeakCore;
 using namespace PeakCore::Shapes;
@@ -232,6 +233,36 @@ void TestWeapons()
 	}
 }
 
+/** The glowing dot stands at the tip of the front sight and never above the point of aim, on both kinds of gun. */
+void TestFrontMarks()
+{
+	for (const RealGun& gun : RealGuns)
+	{
+		const double height = GetWeapon(gun.Id).SightHeightCm, eye = -SightedHold(gun.Id).x;
+		const Seen tip = Look(MakeWeaponModel(gun.Id), gun.Id, 0, -.03);
+		for (const bool real : {false, true})
+		{
+			const SightMark mark = FrontMark(gun.Id, real);
+			EXPECT_NEAR(mark.High.z, height, 1e-9); // the blade ends at the line of sight
+			EXPECT_NEAR(mark.Low.y, -mark.High.y, 1e-9);
+			EXPECT_NEAR(mark.Dot.y, 0, 1e-9);
+			const double top = mark.Dot.z + .5 * mark.DotCm;
+			EXPECT(top < height && top > height - .05 && mark.Dot.z > height - .25);
+			EXPECT(mark.DotCm < mark.High.y - mark.Low.y); // black all round it
+			EXPECT_NEAR(mark.Dot.x, mark.Low.x, 1e-9);
+			// In pixels of a picture 1280 wide with the 65 degrees of an aimed gun.
+			const double perCm = 640.0 / std::tan(32.5 * DegToRad) / (mark.Dot.x - eye);
+			EXPECT(mark.DotCm * perCm >= 3.8 && mark.DotCm * perCm <= 6.0);
+			EXPECT((mark.High.y - mark.Low.y) * perCm <= 7.0);
+			EXPECT(mark.High.y < .24 * DegToRad * (mark.Dot.x - eye)); // TestWeapons wants light from there on
+		}
+		// The generated post is inside the blade. Tools/assets/weapon_preview.py looks at the real ones.
+		const SightMark mark = FrontMark(gun.Id, false);
+		EXPECT(tip.Point.x > mark.Low.x && tip.Point.x < mark.High.x);
+		EXPECT(mark.On == (gun.Id == WeaponId::Glock17 ? GunPart::Bolt : GunPart::Body));
+	}
+}
+
 // ---------------------------------------------------------------- people
 
 constexpr int Pieces = static_cast<int>(BodyPiece::Count);
@@ -431,6 +462,7 @@ int main()
 {
 	TestPrimitives();
 	TestWeapons();
+	TestFrontMarks();
 	TestBodies();
 	TestOnTheCapsules();
 	TestHolds();

@@ -95,6 +95,12 @@ def place_for_code(material, x, y, position):
     return times(material, x + 600, y, back, const_b=period)
 
 
+def fill_light(material, x, y):
+    """How much light the room throws back at this person. PeakCharacter.cpp writes it into the mesh; on everything else it is 0."""
+    return node(material, unreal.MaterialExpressionScalarParameter, x, y, parameter_name="Fill", default_value=0.0,
+                use_custom_primitive_data=True, primitive_data_index=0)
+
+
 own_space = True  # main() turns it off for a second try when a material fails with it
 
 
@@ -132,6 +138,27 @@ if unreal.is_editor():  # the running game has no such type
     FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
 
 
+def between(start, end):
+    """Factor and offset that turn start into 0 and end into 1."""
+    return 1.0 / (end - start), -start / (end - start)
+
+
+def ramp(material, x, y, source, factor, offset):
+    """source * factor + offset, held between 0 and 1."""
+    moved = node(material, unreal.MaterialExpressionAdd, x + 80, y, const_b=offset)
+    LIB.connect_material_expressions(times(material, x, y, source, const_b=factor), "", moved, "A")
+    held = node(material, unreal.MaterialExpressionSaturate, x + 160, y)
+    LIB.connect_material_expressions(moved, "", held, "")
+    return held
+
+
+def ease(material, x, y, source):
+    """x * x * (3 - 2 * x): the ramp starts and ends without a kink."""
+    rest = node(material, unreal.MaterialExpressionAdd, x + 60, y + 60, const_b=3.0)
+    LIB.connect_material_expressions(times(material, x, y + 60, source, const_b=-2.0), "", rest, "A")
+    return times(material, x + 120, y, times(material, x + 60, y, source, source), rest)
+
+
 def build_surface(material):
     """Concrete, plaster, metal and wood: grime, grain and a slightly uneven face, all in world space, so blocks never repeat."""
     position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
@@ -147,20 +174,25 @@ def build_surface(material):
     tint = blend(material, -1000, -100, (0.55, 0.51, 0.46, 0.0), (1.17, 1.16, 1.15, 0.0), grime)
     base = times(material, -600, -160, colour(material, -900, -300, (0.4, 0.4, 0.4, 1.0)), times(material, -800, -60, tint, grain))
 
-    # Puddles in the dirtiest places of whatever lies level: dark, smooth, and full of the fires' light.
-    low = node(material, unreal.MaterialExpressionAdd, -1000, 60, const_b=5.0)
-    LIB.connect_material_expressions(times(material, -1150, 60, grime, const_b=-12.0), "", low, "A")
-    pool = node(material, unreal.MaterialExpressionSaturate, -900, 60)
-    LIB.connect_material_expressions(low, "", pool, "")
+    # Puddles in the dirtiest places of whatever lies level: dark, smooth, and full of the fires' light. Around them the
+    # ground is damp: already dark, still rough. It darkens first and gets smooth later, over the width of a hand.
     upward = mask(material, -1150, 140, node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 140), b=True)
-    steep = node(material, unreal.MaterialExpressionAdd, -900, 140, const_b=-11.0)
-    LIB.connect_material_expressions(times(material, -1000, 140, upward, const_b=12.0), "", steep, "A")
-    flat = node(material, unreal.MaterialExpressionSaturate, -800, 140)
-    LIB.connect_material_expressions(steep, "", flat, "")
-    wet = times(material, -650, 60, times(material, -720, 60, pool, flat), scalar(material, -800, 0, "Wet", 0.0))
-    darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.5)
-    LIB.connect_material_expressions(wet, "", darker, "Alpha")
+    flat = ramp(material, -900, 140, upward, 12.0, -11.0)
+    wetness = scalar(material, -800, 0, "Wet", 0.0)
+    level = times(material, -700, 100, flat, wetness)
+    damp = times(material, -600, 60, ease(material, -800, 60, ramp(material, -1000, 60, grime, *between(0.48, 0.38))), level)
+    wet = times(material, -600, 160, ease(material, -800, 160, ramp(material, -1000, 160, grime, *between(0.42, 0.34))), level)
+    darker = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 0, const_a=1.0, const_b=0.46)
+    LIB.connect_material_expressions(damp, "", darker, "Alpha")
     LIB.connect_material_property(times(material, -350, -160, base, darker), "", PROP.MP_BASE_COLOR)
+    # Half smooth ground would mirror the whole sky in a pale blur, and that drew a light line around every puddle. So the
+    # rim hardly reflects, and the reflection only comes where the water is already smooth, whose own is weaker than that of dry ground.
+    dull = node(material, unreal.MaterialExpressionLinearInterpolate, -500, 480, const_a=0.5, const_b=0.02)
+    LIB.connect_material_expressions(damp, "", dull, "Alpha")
+    shine = node(material, unreal.MaterialExpressionLinearInterpolate, -400, 480, const_b=0.3)
+    LIB.connect_material_expressions(dull, "", shine, "A")
+    LIB.connect_material_expressions(ramp(material, -560, 560, wet, *between(0.65, 1.0)), "", shine, "Alpha")
+    LIB.connect_material_property(shine, "", PROP.MP_SPECULAR)
 
     # Dirty places shine a little more, as if still damp.
     damp = node(material, unreal.MaterialExpressionLinearInterpolate, -1000, 260, const_a=0.78, const_b=1.08)
@@ -168,7 +200,7 @@ def build_surface(material):
     dry = times(material, -600, 260, scalar(material, -900, 380, "Roughness", 0.85), times(material, -800, 200, damp, grain))
     rough = node(material, unreal.MaterialExpressionLinearInterpolate, -400, 260, const_b=0.1)
     LIB.connect_material_expressions(dry, "", rough, "A")
-    LIB.connect_material_expressions(wet, "", rough, "Alpha")
+    LIB.connect_material_expressions(ramp(material, -560, 340, wet, *between(0.0, 0.65)), "", rough, "Alpha")
     LIB.connect_material_property(rough, "", PROP.MP_ROUGHNESS)
     LIB.connect_material_property(scalar(material, -600, 420, "Metallic", 0.0), "", PROP.MP_METALLIC)
 
@@ -244,20 +276,69 @@ float dust = Facing.z > 0.7 ? saturate(Grime * 1.7 - 0.5) * 0.6 * settle : 0.0;
 return float4(shade, lerp(rough + dust * 0.2, 0.1, wet), dust * (1.0 - damp), wet);
 """
 
-# Cast in panels: seams, the holes of the formwork ties, and no two panels quite the same grey.
-CONCRETE = """
+# Stains and pale patches of 25 and 7 centimetres, from -0.8 to 0.8. Grime is metres wide and leaves anything smaller blank.
+MOTTLE = """
+float mottle = 0.0;
+for (int k = 0; k < 2; ++k)
+{
+    float grid = k == 0 ? 25.0 : 7.0;
+    float2 spot = float2(dot(at, float2(0.8, 0.6)), dot(at, float2(-0.6, 0.8))) / grid + 17.3 * float(k);
+    float2 home = floor(spot);
+    float2 part = spot - home;
+    part = part * part * (3.0 - 2.0 * part);
+    // Whole numbers, so that neighbours agree to the last digit about the corner they share. Anything else tears.
+    float4 luck = frac(sin(home.x + home.y * 57.0 + float4(0.0, 1.0, 57.0, 58.0)) * 43758.5453);
+    mottle += (lerp(lerp(luck.x, luck.y, part.x), lerp(luck.z, luck.w, part.x), part.y) - 0.5) * (k == 0 ? 1.0 : 0.6) * saturate(0.5 * grid / max(Pixel, 0.01) - 0.5);
+}
+"""
+
+# The gravel in concrete, where it broke: brightness of light and dark stones of 3 and 1 centimetres.
+GRAVEL = """
+float gravel = 1.0;
+for (int j = 0; j < 2; ++j)
+{
+    float mesh = j == 0 ? 4.1 : 1.7;
+    float2 place = at / mesh + 5.3 * float(j) + 0.2 * sin(at.yx * 2.3 / mesh);
+    float2 nest = floor(place);
+    float3 chance = frac(sin(float3(dot(nest, float2(127.1, 311.7)), dot(nest, float2(269.5, 183.3)), dot(nest, float2(419.2, 371.9)))) * 43758.5453);
+    float radius = 0.18 + 0.26 * chance.z;
+    float2 away = place - nest - 0.5 - (chance.xy - 0.5) * (1.0 - 2.0 * radius);
+    float stone = saturate((radius - length(away)) * mesh / max(0.3, Pixel) + 0.5) * saturate(0.5 * mesh / max(Pixel, 0.01) - 0.5);
+    gravel *= lerp(1.0, lerp(0.62, 1.5, frac(chance.x * 7.0 + chance.y)), stone);
+}
+"""
+
+# Cast in panels: seams, the holes of the formwork ties, and no two panels quite the same grey. A broken piece has none of
+# them, but stains, and bald spots where the gravel shows.
+CONCRETE = MOTTLE + """
+bool block = Cube > 0.5;
 float2 size = level ? float2(400.0, 400.0) : float2(240.0, 120.0);
 float2 cell = floor(at / size);
 float2 inside = at - cell * size;
-float tone = frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+float tone = block ? frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453) : 0.6;
 float2 rim = min(inside, size - inside);
-float seam = saturate(1.6 - min(rim.x, rim.y) / max(1.0, Pixel)) * saturate(1.5 / max(Pixel, 0.01));
-float tie = level ? 0.0 : saturate(2.6 - length(float2(abs(inside.x - 120.0) - 70.0, inside.y - 60.0))) * saturate(2.0 - Pixel);
-shade = lerp(0.88, 1.08, tone) * (1.0 - 0.4 * seam) * (1.0 - 0.6 * tie);
+float seam = block ? saturate(1.6 - min(rim.x, rim.y) / max(1.0, Pixel)) * saturate(1.5 / max(Pixel, 0.01)) : 0.0;
+float tie = level || !block ? 0.0 : saturate(2.6 - length(float2(abs(inside.x - 120.0) - 70.0, inside.y - 60.0))) * saturate(2.0 - Pixel);
+shade = lerp(0.88, 1.08, tone) * (1.0 - 0.4 * seam) * (1.0 - 0.6 * tie) * (1.0 + (block ? 0.14 : 0.42) * mottle);
 rough = lerp(0.92, 1.05, tone);
+settle = saturate(0.8 + (block ? 0.4 : 1.3) * mottle);
+if (!block)
+{
+""" + GRAVEL + """
+    shade *= lerp(1.0, 1.08 * gravel, 0.8 * smoothstep(0.66, 0.9, ragged));
+    shade *= 1.0 - 0.3 * smoothstep(0.1, 0.4, -mottle);
+    settle *= saturate((Facing.z - 0.7) * 5.0); // on a slope it thins out, or every facet would end in a line
+}
 wear = 2.4;
 bare = 1.22;
 soak = 1.0;
+"""
+
+# Where concrete broke: rough, pale, and full of gravel.
+BREAK = MOTTLE + GRAVEL + """
+shade = gravel * (1.0 + 0.35 * mottle) * lerp(0.86, 1.08, ragged);
+rough = 1.0;
+settle = saturate(0.5 + mottle);
 """
 
 # Rolled paint: nearly even, a little darker towards the floor where hands and shoes reach it.
@@ -383,6 +464,10 @@ def build_concrete(material):
     build_patterned(material, CONCRETE, (0.52, 0.49, 0.45, 0.0), (1.17, 1.16, 1.15, 0.0), 0.13)
 
 
+def build_break(material):
+    build_patterned(material, BREAK, (0.72, 0.69, 0.65, 0.0), (1.16, 1.15, 1.13, 0.0), 0.3)
+
+
 def build_plaster(material):
     build_patterned(material, PLASTER, (0.8, 0.77, 0.72, 0.0), (1.07, 1.06, 1.05, 0.0), 0.05)
 
@@ -461,8 +546,8 @@ return normalize(max(abs(area), 1.0e-9) * Facing - slope);
     # People have to be told from the dark behind them at fifteen metres. What little light a night has, their outline catches.
     rim = custom(material, -700, 420, """
 float side = 1.0 - saturate(dot(Facing, Eye));
-return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night;
-""", FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0),
+return (Color * 0.06 + 0.006) * float3(0.8, 1.0, 1.08) * (0.25 + side * side * 1.6) * Night + Color * Fill * (1.0 - side);
+""", FLOAT3, Color=inputs["Color"], Night=scalar(material, -1200, 520, "Night", 0.0), Fill=fill_light(material, -1200, 580),
                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1200, 600), Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -1200, 680))
     LIB.connect_material_property(rim, "", PROP.MP_EMISSIVE_COLOR)
     # Fingers and sweat leave no surface evenly dull.
@@ -548,7 +633,10 @@ def build_gun(material):
     LIB.connect_material_property(base, "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(mask(material, -500, 200, shine, r=True), "", PROP.MP_ROUGHNESS)
     LIB.connect_material_property(mask(material, -500, 300, shine, g=True), "", PROP.MP_METALLIC)
-    LIB.connect_material_property(times(material, -300, 400, base, mask(material, -500, 400, shine, b=True)), "", PROP.MP_EMISSIVE_COLOR)
+    glow = custom(material, -300, 400, "return Tone * (Shine.b + Fill * saturate(dot(Facing, Eye)));", FLOAT3, Tone=base, Shine=shine,
+                  Fill=fill_light(material, -500, 480), Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -500, 560),
+                  Eye=node(material, unreal.MaterialExpressionCameraVectorWS, -500, 640))
+    LIB.connect_material_property(glow, "", PROP.MP_EMISSIVE_COLOR)
 
 
 def build_blood(material):
@@ -896,10 +984,11 @@ def clear(material):
 
 # Raise a version to replace the materials that older copies of this script left on someone's disk.
 MATERIALS = (
-    ("M_Surface", 4, build_surface),
-    ("M_Body", 5, build_body),
-    ("M_Gun", 1, build_gun),
-    ("M_Concrete", 3, build_concrete),
+    ("M_Surface", 5, build_surface),
+    ("M_Body", 6, build_body),
+    ("M_Gun", 2, build_gun),
+    ("M_Concrete", 4, build_concrete),
+    ("M_Break", 1, build_break),
     ("M_Plaster", 3, build_plaster),
     ("M_Wood", 6, build_wood),
     ("M_Metal", 3, build_metal),
