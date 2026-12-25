@@ -1,0 +1,2332 @@
+[
+ {
+  "id": "Interior/LiftBronzeJammed",
+  "kind": "static_mesh",
+  "title": "Jammed bronze lift",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LiftBronzeJammed/LiftBronzeJammed.glb",
+    "sha256": "f7cac5bd916d90885fce8a2c22bcacb24370668977b930a1009867736e616279",
+    "bytes": 70136
+   },
+   {
+    "path": "Interior/LiftBronzeJammed/LiftBronzeJammed_color.jpg",
+    "sha256": "5c16f04b1367d1d44f77e68b547a0cf8130a1bc3cf5fe91953271e4a4de0bdfc",
+    "bytes": 83421
+   },
+   {
+    "path": "Interior/LiftBronzeJammed/LiftBronzeJammed_orm.jpg",
+    "sha256": "06640bfb582f636f206776b66d0c3c63264c975d70052952e1916dc9630bf862",
+    "bytes": 160574
+   },
+   {
+    "path": "Interior/LiftBronzeJammed/LiftBronzeJammed_normal.jpg",
+    "sha256": "9882425844fdf73f18a2832d5ac3858d879c26c2d071fb175ee9bf20b61ffcb5",
+    "bytes": 212624
+   }
+  ],
+  "main": "Interior/LiftBronzeJammed/LiftBronzeJammed.glb",
+  "materials": {
+   "LiftBronzeJammed": {
+    "color": "Interior/LiftBronzeJammed/LiftBronzeJammed_color.jpg",
+    "orm": "Interior/LiftBronzeJammed/LiftBronzeJammed_orm.jpg",
+    "normal": "Interior/LiftBronzeJammed/LiftBronzeJammed_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1672,
+  "box_cm": [
+   [
+    -77.0,
+    -152.0,
+    -60.2
+   ],
+   [
+    77.0,
+    6.4,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      0.0
+     ],
+     [
+      -55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      0.0,
+      0.0
+     ],
+     [
+      67.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      215.0
+     ],
+     [
+      55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      0.0
+     ],
+     [
+      -19.0,
+      3.0,
+      215.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      0.0,
+      0.0
+     ],
+     [
+      55.0,
+      3.0,
+      215.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      227.0
+     ],
+     [
+      67.0,
+      4.0,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LiftBronzeOpen",
+  "kind": "static_mesh",
+  "title": "Open bronze lift with its car",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LiftBronzeOpen/LiftBronzeOpen.glb",
+    "sha256": "75442ce56fc08cf978d4da2bd6b5daeb347c38daad4317e5a703b5961cecf7e5",
+    "bytes": 128092
+   },
+   {
+    "path": "Interior/LiftBronzeOpen/LiftBronzeOpen_color.jpg",
+    "sha256": "4b9c4205b013fa36c50875db4b5e529bf6207e1718a5e8ffa8e6f57eb202bc36",
+    "bytes": 134284
+   },
+   {
+    "path": "Interior/LiftBronzeOpen/LiftBronzeOpen_orm.jpg",
+    "sha256": "db909cc6bb60b474302e26d524edd085a5cc33a0396bae69ea4d2dcf7adb3539",
+    "bytes": 175711
+   },
+   {
+    "path": "Interior/LiftBronzeOpen/LiftBronzeOpen_normal.jpg",
+    "sha256": "ab4f12abe5a3c0193a73991d25f3a2e1359e88c4b2b150604b4c501776db2a59",
+    "bytes": 57360
+   }
+  ],
+  "main": "Interior/LiftBronzeOpen/LiftBronzeOpen.glb",
+  "materials": {
+   "LiftBronzeOpen": {
+    "color": "Interior/LiftBronzeOpen/LiftBronzeOpen_color.jpg",
+    "orm": "Interior/LiftBronzeOpen/LiftBronzeOpen_orm.jpg",
+    "normal": "Interior/LiftBronzeOpen/LiftBronzeOpen_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.8,
+     0.78
+    ],
+    "roughness": 0.5,
+    "glow": [
+     7.0,
+     6.6,
+     5.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3186,
+  "box_cm": [
+   [
+    -68.0,
+    -144.0,
+    -2.0
+   ],
+   [
+    68.0,
+    6.4,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      0.0
+     ],
+     [
+      -55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      0.0,
+      0.0
+     ],
+     [
+      67.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      215.0
+     ],
+     [
+      55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.0,
+      -144.0,
+      0.0
+     ],
+     [
+      68.0,
+      -142.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.0,
+      -142.0,
+      0.0
+     ],
+     [
+      -66.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.0,
+      -142.0,
+      0.0
+     ],
+     [
+      68.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66.0,
+      -142.0,
+      222.0
+     ],
+     [
+      66.0,
+      0.0,
+      225.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66.0,
+      -142.0,
+      -4.0
+     ],
+     [
+      66.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66.0,
+      -4.0,
+      0.0
+     ],
+     [
+      -55.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      -4.0,
+      0.0
+     ],
+     [
+      66.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      227.0
+     ],
+     [
+      67.0,
+      4.0,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     -72,
+     212
+    ],
+    "share": 0.8,
+    "reach": 626,
+    "color": [
+     1.0,
+     0.93,
+     0.8
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LiftBronzeShut",
+  "kind": "static_mesh",
+  "title": "Bronze lift doors",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LiftBronzeShut/LiftBronzeShut.glb",
+    "sha256": "e43e1927a24ce6934f9f56f6a020549a2a36f1de4ca501c08471fe8ab2533f0b",
+    "bytes": 52024
+   },
+   {
+    "path": "Interior/LiftBronzeShut/LiftBronzeShut_color.jpg",
+    "sha256": "987a5730e05e0c4ba753a0e9053653de38333cddbc0834297ba38f9df4e60dce",
+    "bytes": 68376
+   },
+   {
+    "path": "Interior/LiftBronzeShut/LiftBronzeShut_orm.jpg",
+    "sha256": "9dbaa624c37294544b7880b1f0f1d928132c7f2ea827456ffecaf37f9bd0c30a",
+    "bytes": 129837
+   },
+   {
+    "path": "Interior/LiftBronzeShut/LiftBronzeShut_normal.jpg",
+    "sha256": "33697de008e73c188f54c7e2248d4dcf7efbb0c48a324fc9a47a48734bc0b63e",
+    "bytes": 58570
+   }
+  ],
+  "main": "Interior/LiftBronzeShut/LiftBronzeShut.glb",
+  "materials": {
+   "LiftBronzeShut": {
+    "color": "Interior/LiftBronzeShut/LiftBronzeShut_color.jpg",
+    "orm": "Interior/LiftBronzeShut/LiftBronzeShut_orm.jpg",
+    "normal": "Interior/LiftBronzeShut/LiftBronzeShut_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1348,
+  "box_cm": [
+   [
+    -67.0,
+    0.0,
+    0.0
+   ],
+   [
+    67.0,
+    6.4,
+    334.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      0.0
+     ],
+     [
+      -55.0,
+      6.0,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      0.0,
+      0.0
+     ],
+     [
+      67.0,
+      6.0,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      0.0
+     ],
+     [
+      55.0,
+      3.0,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyBar",
+  "kind": "static_mesh",
+  "title": "Bar of polished bronze",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyBar/LobbyBar.glb",
+    "sha256": "61ef602daa24ec313e095302fac1dec0df8aa277b9006d43114f6b7dbe3d9013",
+    "bytes": 3480
+   },
+   {
+    "path": "Interior/LobbyBar/LobbyBar_color.jpg",
+    "sha256": "57256d6fc8d329b987ce4478b7f4b2f5c1841491be13051a4549287378ab560e",
+    "bytes": 8341
+   },
+   {
+    "path": "Interior/LobbyBar/LobbyBar_orm.jpg",
+    "sha256": "af7b79c2f6223fd1f4cbf53348ebc68aef5835fb6a6678100736de6f051a062c",
+    "bytes": 11179
+   },
+   {
+    "path": "Interior/LobbyBar/LobbyBar_normal.jpg",
+    "sha256": "2607a4f9f35b359249c95cd3adf4c07265052b006461b4d9dfa1f4cb072cd296",
+    "bytes": 5038
+   }
+  ],
+  "main": "Interior/LobbyBar/LobbyBar.glb",
+  "materials": {
+   "LobbyBar": {
+    "color": "Interior/LobbyBar/LobbyBar_color.jpg",
+    "orm": "Interior/LobbyBar/LobbyBar_orm.jpg",
+    "normal": "Interior/LobbyBar/LobbyBar_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 66,
+  "box_cm": [
+   [
+    -3.0,
+    -0.0,
+    0.0
+   ],
+   [
+    3.0,
+    10.0,
+    100.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 9000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyCeiling",
+  "kind": "static_mesh",
+  "title": "Dark ceiling with deep lamps",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyCeiling/LobbyCeiling.glb",
+    "sha256": "f1eedacebafa4bf56e672713e8c59a704a26324eba725e43efb17864e94787eb",
+    "bytes": 85324
+   },
+   {
+    "path": "Interior/LobbyCeiling/LobbyCeiling_color.jpg",
+    "sha256": "ec049300a5168591ec37d691066c541a4a88f7970dbcb69d4fc2e4d93e37bf98",
+    "bytes": 27773
+   },
+   {
+    "path": "Interior/LobbyCeiling/LobbyCeiling_orm.jpg",
+    "sha256": "f6857efe56937e81e8e62f9edfbc66ac38a1b2ae63384e940e3e03b0032020de",
+    "bytes": 103377
+   },
+   {
+    "path": "Interior/LobbyCeiling/LobbyCeiling_normal.jpg",
+    "sha256": "5b477a031909f0db7a28201518a7c613394d0adad2544e7b6f32b7af4e85cb3e",
+    "bytes": 37830
+   }
+  ],
+  "main": "Interior/LobbyCeiling/LobbyCeiling.glb",
+  "materials": {
+   "LobbyCeiling": {
+    "color": "Interior/LobbyCeiling/LobbyCeiling_color.jpg",
+    "orm": "Interior/LobbyCeiling/LobbyCeiling_orm.jpg",
+    "normal": "Interior/LobbyCeiling/LobbyCeiling_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.72,
+     0.6
+    ],
+    "roughness": 0.5,
+    "glow": [
+     14.0,
+     10.5,
+     6.6
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2320,
+  "box_cm": [
+   [
+    -199.6,
+    -199.6,
+    -9.3
+   ],
+   [
+    199.6,
+    199.6,
+    -1.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 12000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -30
+    ],
+    "share": 1.3,
+    "reach": 798,
+    "color": [
+     1.0,
+     0.78,
+     0.52
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LobbyCeilingDark",
+  "kind": "static_mesh",
+  "title": "Dark ceiling with deep lamps, out",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyCeilingDark/LobbyCeilingDark.glb",
+    "sha256": "71a0e495357b36dad7f4e429a697ce0119cc97a50c5946837c06487ea7273ad4",
+    "bytes": 81864
+   },
+   {
+    "path": "Interior/LobbyCeilingDark/LobbyCeilingDark_color.jpg",
+    "sha256": "69c1c916ef095909e408226d4f2ffec113f6ca3b7813d19593a626b25a22693e",
+    "bytes": 29936
+   },
+   {
+    "path": "Interior/LobbyCeilingDark/LobbyCeilingDark_orm.jpg",
+    "sha256": "fd39b5e3869704313e5bb7cf742bc9c8e58f6a1daccd626a8ae9a34c7a231672",
+    "bytes": 104654
+   },
+   {
+    "path": "Interior/LobbyCeilingDark/LobbyCeilingDark_normal.jpg",
+    "sha256": "535548a86aed6955da6398ce0176e6d8584e2e4981bb1cd9eb849c5d4cc72187",
+    "bytes": 39114
+   }
+  ],
+  "main": "Interior/LobbyCeilingDark/LobbyCeilingDark.glb",
+  "materials": {
+   "LobbyCeilingDark": {
+    "color": "Interior/LobbyCeilingDark/LobbyCeilingDark_color.jpg",
+    "orm": "Interior/LobbyCeilingDark/LobbyCeilingDark_orm.jpg",
+    "normal": "Interior/LobbyCeilingDark/LobbyCeilingDark_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2320,
+  "box_cm": [
+   [
+    -199.6,
+    -199.6,
+    -9.3
+   ],
+   [
+    199.6,
+    199.6,
+    -1.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 12000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyCeilingTorn",
+  "kind": "static_mesh",
+  "title": "Dark ceiling with a panel hanging down",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyCeilingTorn/LobbyCeilingTorn.glb",
+    "sha256": "a4d77bcc76d35d55ac323ecdd368709b544c8ce2f1970026e63f43175f57869f",
+    "bytes": 75284
+   },
+   {
+    "path": "Interior/LobbyCeilingTorn/LobbyCeilingTorn_color.jpg",
+    "sha256": "1c23df545f75507888079598e77f62ff3a012685b42649701d1b11992318034d",
+    "bytes": 35676
+   },
+   {
+    "path": "Interior/LobbyCeilingTorn/LobbyCeilingTorn_orm.jpg",
+    "sha256": "101e42bb6139d42d0250c5405a53a152eb3ded8202a0834d4e920ffbaa148fef",
+    "bytes": 139500
+   },
+   {
+    "path": "Interior/LobbyCeilingTorn/LobbyCeilingTorn_normal.jpg",
+    "sha256": "566316bcfcc6b26e9397a1a8beac35e5c5549b3ffd875e2b22b3ab9929c6d76f",
+    "bytes": 33001
+   }
+  ],
+  "main": "Interior/LobbyCeilingTorn/LobbyCeilingTorn.glb",
+  "materials": {
+   "LobbyCeilingTorn": {
+    "color": "Interior/LobbyCeilingTorn/LobbyCeilingTorn_color.jpg",
+    "orm": "Interior/LobbyCeilingTorn/LobbyCeilingTorn_orm.jpg",
+    "normal": "Interior/LobbyCeilingTorn/LobbyCeilingTorn_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2002,
+  "box_cm": [
+   [
+    -199.8,
+    -200.0,
+    -130.8
+   ],
+   [
+    199.6,
+    200.0,
+    -0.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 12000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyClocks",
+  "kind": "static_mesh",
+  "title": "Three clocks of a lobby",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyClocks/LobbyClocks.glb",
+    "sha256": "b6a6730e7dab228d62eddfa9ca6eb10e3e8614743fac156ad8f959613d1d1b0f",
+    "bytes": 113816
+   },
+   {
+    "path": "Interior/LobbyClocks/LobbyClocks_color.jpg",
+    "sha256": "2c9d794a2939d54bb964f13148b233e05aa6d2082447009a46ca1cb39999208f",
+    "bytes": 81422
+   },
+   {
+    "path": "Interior/LobbyClocks/LobbyClocks_orm.jpg",
+    "sha256": "3c674a6dd48b665b665f177b498b7bbe16954f4ebedb547106ff3467a03a7c2b",
+    "bytes": 112611
+   },
+   {
+    "path": "Interior/LobbyClocks/LobbyClocks_normal.jpg",
+    "sha256": "a2e57488786008e73e736bc59863c34475dc269d317b756d3646d87fd5ef2021",
+    "bytes": 32375
+   }
+  ],
+  "main": "Interior/LobbyClocks/LobbyClocks.glb",
+  "materials": {
+   "LobbyClocks": {
+    "color": "Interior/LobbyClocks/LobbyClocks_color.jpg",
+    "orm": "Interior/LobbyClocks/LobbyClocks_orm.jpg",
+    "normal": "Interior/LobbyClocks/LobbyClocks_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2884,
+  "box_cm": [
+   [
+    -128.0,
+    -0.0,
+    -34.1
+   ],
+   [
+    128.0,
+    5.6,
+    33.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyColumn",
+  "kind": "static_mesh",
+  "title": "Column in bronze",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyColumn/LobbyColumn.glb",
+    "sha256": "ac5683757efe690a172a1e27b01f9281db333ab62661411ad16eb62eeff31534",
+    "bytes": 22124
+   },
+   {
+    "path": "Interior/LobbyColumn/LobbyColumn_color.jpg",
+    "sha256": "682320d99e8a0fe0b9adafa677ecf46c4b3cf88d6ae3ae8d18328fcb51191f45",
+    "bytes": 147482
+   },
+   {
+    "path": "Interior/LobbyColumn/LobbyColumn_orm.jpg",
+    "sha256": "3a679d44296b98895478f87de1d5fb447f65748d994ca7be2b1afe1a4ea1a772",
+    "bytes": 231779
+   },
+   {
+    "path": "Interior/LobbyColumn/LobbyColumn_normal.jpg",
+    "sha256": "45aaf0534ac8974c2851823a1b6eb30531ec3adfb1d82e6f4e109cadb02b02cc",
+    "bytes": 66755
+   }
+  ],
+  "main": "Interior/LobbyColumn/LobbyColumn.glb",
+  "materials": {
+   "LobbyColumn": {
+    "color": "Interior/LobbyColumn/LobbyColumn_color.jpg",
+    "orm": "Interior/LobbyColumn/LobbyColumn_orm.jpg",
+    "normal": "Interior/LobbyColumn/LobbyColumn_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 540,
+  "box_cm": [
+   [
+    -27.8,
+    -27.8,
+    0.0
+   ],
+   [
+    27.8,
+    27.8,
+    335.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -27.4,
+      -27.4,
+      0.0
+     ],
+     [
+      27.4,
+      27.4,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyColumnHigh",
+  "kind": "static_mesh",
+  "title": "Column in bronze, upper storey",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyColumnHigh/LobbyColumnHigh.glb",
+    "sha256": "c7c124ef64e30ec84a30d4812c4e7898c4ebc1a1886b5a1d7a68c3eb8ecdf9ba",
+    "bytes": 18420
+   },
+   {
+    "path": "Interior/LobbyColumnHigh/LobbyColumnHigh_color.jpg",
+    "sha256": "5c7f062fef7c545faad41d6d5dc7c7d40bd618f9949a4a63d4d6acce063c8350",
+    "bytes": 77085
+   },
+   {
+    "path": "Interior/LobbyColumnHigh/LobbyColumnHigh_orm.jpg",
+    "sha256": "1026f160986f38f191022a94a24eab7ef9f6528467d9e8b068ab2c9ee11e19f5",
+    "bytes": 205226
+   },
+   {
+    "path": "Interior/LobbyColumnHigh/LobbyColumnHigh_normal.jpg",
+    "sha256": "c9872636a48ca604df33622da38d7754d96c9fa698607c323712ae9640c18dd2",
+    "bytes": 60515
+   }
+  ],
+  "main": "Interior/LobbyColumnHigh/LobbyColumnHigh.glb",
+  "materials": {
+   "LobbyColumnHigh": {
+    "color": "Interior/LobbyColumnHigh/LobbyColumnHigh_color.jpg",
+    "orm": "Interior/LobbyColumnHigh/LobbyColumnHigh_orm.jpg",
+    "normal": "Interior/LobbyColumnHigh/LobbyColumnHigh_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 432,
+  "box_cm": [
+   [
+    -27.4,
+    -27.4,
+    -25.0
+   ],
+   [
+    27.4,
+    27.4,
+    335.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -27.4,
+      -27.4,
+      -25.0
+     ],
+     [
+      27.4,
+      27.4,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyCove",
+  "kind": "static_mesh",
+  "title": "Light at the foot of a wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyCove/LobbyCove.glb",
+    "sha256": "c47073501fb046be6b733fc9bfbca972bede04af936b880058f840315616c33c",
+    "bytes": 19108
+   },
+   {
+    "path": "Interior/LobbyCove/LobbyCove_color.jpg",
+    "sha256": "500f2dedc004c215b641969987ec055ec40d615cbeee436ce5f9fb852eb085ab",
+    "bytes": 15721
+   },
+   {
+    "path": "Interior/LobbyCove/LobbyCove_orm.jpg",
+    "sha256": "4e47f06d191e7561556293d907be2502d33faf6a4c6c68c53af7ef02f635ae11",
+    "bytes": 35291
+   },
+   {
+    "path": "Interior/LobbyCove/LobbyCove_normal.jpg",
+    "sha256": "4c9260dbafc66539520c1ec7317305d289c0b24b66674036e826bc4b20926e36",
+    "bytes": 22551
+   }
+  ],
+  "main": "Interior/LobbyCove/LobbyCove.glb",
+  "materials": {
+   "LobbyCove": {
+    "color": "Interior/LobbyCove/LobbyCove_color.jpg",
+    "orm": "Interior/LobbyCove/LobbyCove_orm.jpg",
+    "normal": "Interior/LobbyCove/LobbyCove_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.7,
+     0.55
+    ],
+    "roughness": 0.5,
+    "glow": [
+     16.0,
+     11.0,
+     6.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 372,
+  "box_cm": [
+   [
+    -199.6,
+    0.0,
+    0.0
+   ],
+   [
+    199.6,
+    22.0,
+    12.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -200.0,
+      0.0,
+      0.0
+     ],
+     [
+      200.0,
+      22.0,
+      12.0
+     ]
+    ]
+   ],
+   "sight": 9000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     12,
+     24
+    ],
+    "share": 1.6,
+    "reach": 885,
+    "color": [
+     1.0,
+     0.72,
+     0.42
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LobbyDesk",
+  "kind": "static_mesh",
+  "title": "Reception desk of green marble",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LobbyDesk/LobbyDesk.glb",
+    "sha256": "0242870566bd316bcfc7456b212a8b3b1c57d9846f8ae716fe70df9c9f9c9b1d",
+    "bytes": 97924
+   },
+   {
+    "path": "Interior/LobbyDesk/LobbyDesk_color.jpg",
+    "sha256": "8ac25f9d5d6a0c35a9c7d33f5bfe9d29493672e566ba7ac135cf8b465c802f7d",
+    "bytes": 467982
+   },
+   {
+    "path": "Interior/LobbyDesk/LobbyDesk_orm.jpg",
+    "sha256": "10ab80145d7dba6bfe8a358e1844f4a99f114a54732974546b3910569a44bb34",
+    "bytes": 543125
+   },
+   {
+    "path": "Interior/LobbyDesk/LobbyDesk_normal.jpg",
+    "sha256": "5d8035f1ba0c57ac2e3a8f40a6bde2ad94380bfb2cd908dc1a611c8daf42816f",
+    "bytes": 283279
+   }
+  ],
+  "main": "Interior/LobbyDesk/LobbyDesk.glb",
+  "materials": {
+   "LobbyDesk": {
+    "color": "Interior/LobbyDesk/LobbyDesk_color.jpg",
+    "orm": "Interior/LobbyDesk/LobbyDesk_orm.jpg",
+    "normal": "Interior/LobbyDesk/LobbyDesk_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.7,
+     0.55
+    ],
+    "roughness": 0.5,
+    "glow": [
+     6.0,
+     4.4,
+     2.6
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2506,
+  "box_cm": [
+   [
+    -191.2,
+    -186.2,
+    0.0
+   ],
+   [
+    191.2,
+    0.2,
+    115.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -191.0,
+      -54.0,
+      109.0
+     ],
+     [
+      191.0,
+      0.0,
+      115.0
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      -190.0,
+      -12.0,
+      0.0
+     ],
+     [
+      190.0,
+      -3.0,
+      109.0
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      -190.0,
+      -100.0,
+      0.0
+     ],
+     [
+      -182.0,
+      -12.0,
+      109.0
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      181.0,
+      -185.0,
+      0.0
+     ],
+     [
+      190.0,
+      -12.0,
+      109.0
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      118.0,
+      -185.0,
+      0.0
+     ],
+     [
+      181.0,
+      -177.0,
+      109.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      118.0,
+      -177.0,
+      4.0
+     ],
+     [
+      122.0,
+      -54.0,
+      109.0
+     ]
+    ],
+    [
+     "White",
+     [
+      118.0,
+      -186.0,
+      109.0
+     ],
+     [
+      191.0,
+      -54.0,
+      115.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -182.0,
+      -104.0,
+      71.0
+     ],
+     [
+      119.0,
+      -12.0,
+      74.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -180.0,
+      -100.0,
+      0.0
+     ],
+     [
+      -130.0,
+      -15.0,
+      71.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      66.0,
+      -100.0,
+      0.0
+     ],
+     [
+      116.0,
+      -15.0,
+      71.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     8,
+     98
+    ],
+    "share": 0.35,
+    "reach": 414,
+    "color": [
+     1.0,
+     0.74,
+     0.46
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LobbyDirectory",
+  "kind": "static_mesh",
+  "title": "Directory of a lobby",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyDirectory/LobbyDirectory.glb",
+    "sha256": "22f67eed123095a4be0173a48ff191470f6416d567550ea4066b4c98733c669c",
+    "bytes": 16776
+   },
+   {
+    "path": "Interior/LobbyDirectory/LobbyDirectory_color.jpg",
+    "sha256": "c102424c222e9d6e622273ae26694ff2f0af32f9ae16d311b1bf9a14199e2ace",
+    "bytes": 114001
+   },
+   {
+    "path": "Interior/LobbyDirectory/LobbyDirectory_orm.jpg",
+    "sha256": "e247f156fb6c8246485da3d438545eb5ebeb6b592dc2c96b0857df66d549a25e",
+    "bytes": 81324
+   },
+   {
+    "path": "Interior/LobbyDirectory/LobbyDirectory_normal.jpg",
+    "sha256": "beb4f609c9e8c7cd44fcbef2efefd6944f651728b746f19f3f1d89590fd25731",
+    "bytes": 35953
+   }
+  ],
+  "main": "Interior/LobbyDirectory/LobbyDirectory.glb",
+  "materials": {
+   "LobbyDirectory": {
+    "color": "Interior/LobbyDirectory/LobbyDirectory_color.jpg",
+    "orm": "Interior/LobbyDirectory/LobbyDirectory_orm.jpg",
+    "normal": "Interior/LobbyDirectory/LobbyDirectory_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 442,
+  "box_cm": [
+   [
+    -75.0,
+    0.0,
+    -95.0
+   ],
+   [
+    75.0,
+    6.0,
+    95.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -75.0,
+      0.0,
+      -95.0
+     ],
+     [
+      75.0,
+      6.0,
+      95.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyMat",
+  "kind": "static_mesh",
+  "title": "Door mat of a lobby",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyMat/LobbyMat.glb",
+    "sha256": "f68c56fc7022574b0792f3806bae9cbff0505446509add1c40bf5e7f6b9f20de",
+    "bytes": 69820
+   },
+   {
+    "path": "Interior/LobbyMat/LobbyMat_color.jpg",
+    "sha256": "6025249a41b0fbff07c96043ab01a50a55556092bb43928ace017a6e0fc7b568",
+    "bytes": 39716
+   },
+   {
+    "path": "Interior/LobbyMat/LobbyMat_orm.jpg",
+    "sha256": "416978450538a4400d53bca6d80bba1e724809865b1e91697e503f1b78b41ed1",
+    "bytes": 108853
+   },
+   {
+    "path": "Interior/LobbyMat/LobbyMat_normal.jpg",
+    "sha256": "0975db8ceee96eb7228c66244abe59172fba0fc9c8bfcb00286eac2b46336da8",
+    "bytes": 125319
+   }
+  ],
+  "main": "Interior/LobbyMat/LobbyMat.glb",
+  "materials": {
+   "LobbyMat": {
+    "color": "Interior/LobbyMat/LobbyMat_color.jpg",
+    "orm": "Interior/LobbyMat/LobbyMat_orm.jpg",
+    "normal": "Interior/LobbyMat/LobbyMat_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1540,
+  "box_cm": [
+   [
+    -180.0,
+    -75.0,
+    0.0
+   ],
+   [
+    180.0,
+    75.0,
+    1.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/LobbyName",
+  "kind": "static_mesh",
+  "title": "Name of a tower in bronze",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyName/LobbyName.glb",
+    "sha256": "284ac49e792f425096fb5346ea665e3d4aa84cac38cbf4726fe0b69b7aa6e724",
+    "bytes": 43220
+   },
+   {
+    "path": "Interior/LobbyName/LobbyName_color.jpg",
+    "sha256": "7e62cce669637b872b9ef35bd0b98a61958ddea58395a1ddef40adbc98cc66ca",
+    "bytes": 39304
+   },
+   {
+    "path": "Interior/LobbyName/LobbyName_orm.jpg",
+    "sha256": "bf4ca5661af160c7e1c03c4c9937289bddbe9be2e4248289d5a1d3b221c410e9",
+    "bytes": 53565
+   },
+   {
+    "path": "Interior/LobbyName/LobbyName_normal.jpg",
+    "sha256": "561f0668fc5319e4899c8aaa8e183a4df2b1feba2fd22dc012f02bce994c2d03",
+    "bytes": 3696
+   }
+  ],
+  "main": "Interior/LobbyName/LobbyName.glb",
+  "materials": {
+   "LobbyName": {
+    "color": "Interior/LobbyName/LobbyName_color.jpg",
+    "orm": "Interior/LobbyName/LobbyName_orm.jpg",
+    "normal": "Interior/LobbyName/LobbyName_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 928,
+  "box_cm": [
+   [
+    -133.3,
+    0.2,
+    -0.3
+   ],
+   [
+    133.5,
+    3.4,
+    19.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 7000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyOpal",
+  "kind": "static_mesh",
+  "title": "Ceiling of opal glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyOpal/LobbyOpal.glb",
+    "sha256": "44e63552d330e872da83b6ccfba505e4906ca6e59210e0281a1f1ab792842662",
+    "bytes": 59184
+   },
+   {
+    "path": "Interior/LobbyOpal/LobbyOpal_color.jpg",
+    "sha256": "01638a1ca4b5c24069b06a26c80558414181708ecae8ba55ed1fad4f7f297e21",
+    "bytes": 72244
+   },
+   {
+    "path": "Interior/LobbyOpal/LobbyOpal_orm.jpg",
+    "sha256": "d76d8368c810ddb7c121eb0c6393fe22a37152f782c6fa765072dd9971e4ccd4",
+    "bytes": 203077
+   },
+   {
+    "path": "Interior/LobbyOpal/LobbyOpal_normal.jpg",
+    "sha256": "27ea620ddbb87b0b085daef84af5f45b90b183e38566cb324d28224b3faae41d",
+    "bytes": 67228
+   }
+  ],
+  "main": "Interior/LobbyOpal/LobbyOpal.glb",
+  "materials": {
+   "LobbyOpal": {
+    "color": "Interior/LobbyOpal/LobbyOpal_color.jpg",
+    "orm": "Interior/LobbyOpal/LobbyOpal_orm.jpg",
+    "normal": "Interior/LobbyOpal/LobbyOpal_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1306,
+  "box_cm": [
+   [
+    -200.0,
+    -200.0,
+    -49.6
+   ],
+   [
+    200.0,
+    200.0,
+    -0.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 9000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyOpalLit",
+  "kind": "static_mesh",
+  "title": "Ceiling of opal glass, three panes lit",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyOpalLit/LobbyOpalLit.glb",
+    "sha256": "2e0fd2648c964d57fb029762b29987e736fd6e25b68de890a743191d047c7519",
+    "bytes": 57128
+   },
+   {
+    "path": "Interior/LobbyOpalLit/LobbyOpalLit_color.jpg",
+    "sha256": "04942245d6304e2de1823ae0efdc03524eccc856ee60b1bf91dc59c1c80f9ad3",
+    "bytes": 65285
+   },
+   {
+    "path": "Interior/LobbyOpalLit/LobbyOpalLit_orm.jpg",
+    "sha256": "fbe1d2894fd0f1ccd0d2ff50548bfa35fe951f8e7ca5b2b2ce170570ebf8018c",
+    "bytes": 189366
+   },
+   {
+    "path": "Interior/LobbyOpalLit/LobbyOpalLit_normal.jpg",
+    "sha256": "6acd456b569c8def00e22d9f2464077e5cd555d105ed569f79dac278adb9e80b",
+    "bytes": 70951
+   }
+  ],
+  "main": "Interior/LobbyOpalLit/LobbyOpalLit.glb",
+  "materials": {
+   "LobbyOpalLit": {
+    "color": "Interior/LobbyOpalLit/LobbyOpalLit_color.jpg",
+    "orm": "Interior/LobbyOpalLit/LobbyOpalLit_orm.jpg",
+    "normal": "Interior/LobbyOpalLit/LobbyOpalLit_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.78,
+     0.7
+    ],
+    "roughness": 0.5,
+    "glow": [
+     2.6,
+     2.2,
+     1.6
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1306,
+  "box_cm": [
+   [
+    -200.0,
+    -200.0,
+    -12.0
+   ],
+   [
+    200.0,
+    200.0,
+    -0.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 9000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -30
+    ],
+    "share": 0.8,
+    "reach": 626,
+    "color": [
+     1.0,
+     0.86,
+     0.66
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LobbyPlanter",
+  "kind": "static_mesh",
+  "title": "Granite planter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyPlanter/LobbyPlanter.glb",
+    "sha256": "10d186c3f8de64eda816c1a1ff4ea1ae05879caed18e61edb4c22c672427446c",
+    "bytes": 60708
+   },
+   {
+    "path": "Interior/LobbyPlanter/LobbyPlanter_color.jpg",
+    "sha256": "c7b90f2f393fe2ef186dd5edcd9854e5421302285e347d5699a1784b678fd15a",
+    "bytes": 278796
+   },
+   {
+    "path": "Interior/LobbyPlanter/LobbyPlanter_orm.jpg",
+    "sha256": "2ac18d62a69b0ebffceb1fc94876be65c4b444d8d1d620e6c652360f9585f504",
+    "bytes": 145379
+   },
+   {
+    "path": "Interior/LobbyPlanter/LobbyPlanter_normal.jpg",
+    "sha256": "cdb385101fe73fa1a128ebc44210b3d1e543a34cd8e7bcd288f7c3418959032e",
+    "bytes": 88391
+   }
+  ],
+  "main": "Interior/LobbyPlanter/LobbyPlanter.glb",
+  "materials": {
+   "LobbyPlanter": {
+    "color": "Interior/LobbyPlanter/LobbyPlanter_color.jpg",
+    "orm": "Interior/LobbyPlanter/LobbyPlanter_orm.jpg",
+    "normal": "Interior/LobbyPlanter/LobbyPlanter_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1274,
+  "box_cm": [
+   [
+    -70.0,
+    -26.0,
+    0.0
+   ],
+   [
+    70.0,
+    26.0,
+    72.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Concrete",
+     [
+      -70.0,
+      -26.0,
+      0.0
+     ],
+     [
+      70.0,
+      26.0,
+      72.0
+     ]
+    ]
+   ],
+   "sight": 4900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyScreen",
+  "kind": "static_mesh",
+  "title": "Bronze bars of a gallery",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyScreen/LobbyScreen.glb",
+    "sha256": "c56adca1cf44814746e1ee4b0ff97238eda226e15a6793b37607e300396cc8b2",
+    "bytes": 87708
+   },
+   {
+    "path": "Interior/LobbyScreen/LobbyScreen_color.jpg",
+    "sha256": "ec19e65077655761498edf5ed99c5a48d85241fa4811f62e076cf8128de03c5d",
+    "bytes": 46424
+   },
+   {
+    "path": "Interior/LobbyScreen/LobbyScreen_orm.jpg",
+    "sha256": "8ae6007bfd2561073a871aa7a4ebe221cf9e3a0553e12c9773e540dbffb95052",
+    "bytes": 142728
+   },
+   {
+    "path": "Interior/LobbyScreen/LobbyScreen_normal.jpg",
+    "sha256": "6bc847a7502ee8231b248f513c7f5834e24612f495c147772b34381214a5836b",
+    "bytes": 116146
+   }
+  ],
+  "main": "Interior/LobbyScreen/LobbyScreen.glb",
+  "materials": {
+   "LobbyScreen": {
+    "color": "Interior/LobbyScreen/LobbyScreen_color.jpg",
+    "orm": "Interior/LobbyScreen/LobbyScreen_orm.jpg",
+    "normal": "Interior/LobbyScreen/LobbyScreen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2128,
+  "box_cm": [
+   [
+    -200.0,
+    -15.0,
+    -26.5
+   ],
+   [
+    200.0,
+    2.6,
+    335.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -200.0,
+      0.0,
+      -26.0
+     ],
+     [
+      200.0,
+      2.6,
+      3.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -200.0,
+      -13.0,
+      98.0
+     ],
+     [
+      200.0,
+      -3.5,
+      101.6
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -179.3,
+      -15.0,
+      0.0
+     ],
+     [
+      -175.7,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -134.9,
+      -15.0,
+      0.0
+     ],
+     [
+      -131.3,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -90.5,
+      -15.0,
+      0.0
+     ],
+     [
+      -86.9,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -46.1,
+      -15.0,
+      0.0
+     ],
+     [
+      -42.5,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -1.7,
+      -15.0,
+      0.0
+     ],
+     [
+      1.9,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      42.7,
+      -15.0,
+      0.0
+     ],
+     [
+      46.3,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      87.1,
+      -15.0,
+      0.0
+     ],
+     [
+      90.7,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      131.5,
+      -15.0,
+      0.0
+     ],
+     [
+      135.1,
+      -1.5,
+      335.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      175.9,
+      -15.0,
+      0.0
+     ],
+     [
+      179.5,
+      -1.5,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 12000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyShutter",
+  "kind": "static_mesh",
+  "title": "Roller shutter, down",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyShutter/LobbyShutter.glb",
+    "sha256": "7406a6c395ec1c5f102042a9639d0c3a9cce2946ec0a14c1db29aab215593db4",
+    "bytes": 54036
+   },
+   {
+    "path": "Interior/LobbyShutter/LobbyShutter_color.jpg",
+    "sha256": "d9e1e4f7c47dbd35e5c0a9e69619ec7afa7eb8c45f90f40b9c7fb98af5fb4f3e",
+    "bytes": 68532
+   },
+   {
+    "path": "Interior/LobbyShutter/LobbyShutter_orm.jpg",
+    "sha256": "f44815ad6b85be010634a1d09ded30997814e72869cd3c452f04067394ac1f93",
+    "bytes": 195633
+   },
+   {
+    "path": "Interior/LobbyShutter/LobbyShutter_normal.jpg",
+    "sha256": "5080a031ba843194dd63a341bbbc5750f233402ae8ffe186c63f74a1a75383c4",
+    "bytes": 46445
+   }
+  ],
+  "main": "Interior/LobbyShutter/LobbyShutter.glb",
+  "materials": {
+   "LobbyShutter": {
+    "color": "Interior/LobbyShutter/LobbyShutter_color.jpg",
+    "orm": "Interior/LobbyShutter/LobbyShutter_orm.jpg",
+    "normal": "Interior/LobbyShutter/LobbyShutter_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1056,
+  "box_cm": [
+   [
+    -200.0,
+    0.0,
+    0.0
+   ],
+   [
+    200.0,
+    16.0,
+    334.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -200.0,
+      0.0,
+      0.0
+     ],
+     [
+      200.0,
+      5.0,
+      335.0
+     ]
+    ]
+   ],
+   "sight": 9000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyStrips",
+  "kind": "static_mesh",
+  "title": "Bronze joints of a terrazzo floor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyStrips/LobbyStrips.glb",
+    "sha256": "c6330f0cb47d783a834aec90a7930867c243b8db665ec28530f4a4ae339d3a37",
+    "bytes": 7008
+   },
+   {
+    "path": "Interior/LobbyStrips/LobbyStrips_color.jpg",
+    "sha256": "75e2e3a709518ea21bd5f925972aa7ed9007b03fe355ae30df22966b558d055f",
+    "bytes": 3352
+   },
+   {
+    "path": "Interior/LobbyStrips/LobbyStrips_orm.jpg",
+    "sha256": "0fdc8324d7ffd29cc727303e66ad5d33d704fe11eb3e6a5b78619e937e4fd5e6",
+    "bytes": 4863
+   },
+   {
+    "path": "Interior/LobbyStrips/LobbyStrips_normal.jpg",
+    "sha256": "175ab77083989c4ba258c97be4ba4bae62ebb1095fc6860f87dcdd5f919c5d29",
+    "bytes": 4341
+   }
+  ],
+  "main": "Interior/LobbyStrips/LobbyStrips.glb",
+  "materials": {
+   "LobbyStrips": {
+    "color": "Interior/LobbyStrips/LobbyStrips_color.jpg",
+    "orm": "Interior/LobbyStrips/LobbyStrips_orm.jpg",
+    "normal": "Interior/LobbyStrips/LobbyStrips_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 120,
+  "box_cm": [
+   [
+    -200.0,
+    -200.0,
+    -0.1
+   ],
+   [
+    200.0,
+    200.0,
+    0.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/LobbyUrn",
+  "kind": "static_mesh",
+  "title": "Bronze ashtray with sand",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/lobby_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyUrn/LobbyUrn.glb",
+    "sha256": "b7c019bef277bfab244145c140dcca8c98bcea5332fa01345d2f5dbe74af3a85",
+    "bytes": 35584
+   },
+   {
+    "path": "Interior/LobbyUrn/LobbyUrn_color.jpg",
+    "sha256": "27f49cc82f8132e02dc692eb2cfecfbd6e067e5f9256ded8f8512fb3fff95c74",
+    "bytes": 25349
+   },
+   {
+    "path": "Interior/LobbyUrn/LobbyUrn_orm.jpg",
+    "sha256": "1b98ab33503436310282f1d44ab1c31ef19afaafa8ec7d3d6326e50880c4688d",
+    "bytes": 36587
+   },
+   {
+    "path": "Interior/LobbyUrn/LobbyUrn_normal.jpg",
+    "sha256": "da013891f0aec99922f900dd87f8058a7dbf8f8ce3abb7c67bd5de11225be2a1",
+    "bytes": 18246
+   }
+  ],
+  "main": "Interior/LobbyUrn/LobbyUrn.glb",
+  "materials": {
+   "LobbyUrn": {
+    "color": "Interior/LobbyUrn/LobbyUrn_color.jpg",
+    "orm": "Interior/LobbyUrn/LobbyUrn_orm.jpg",
+    "normal": "Interior/LobbyUrn/LobbyUrn_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 924,
+  "box_cm": [
+   [
+    -13.4,
+    -13.4,
+    0.0
+   ],
+   [
+    13.4,
+    13.4,
+    60.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -12.0,
+      -12.0,
+      0.0
+     ],
+     [
+      12.0,
+      12.0,
+      60.0
+     ]
+    ]
+   ],
+   "sight": 2100,
+   "shadow": true
+  }
+ }
+]

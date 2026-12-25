@@ -1,0 +1,1191 @@
+{
+ "sources": {
+  "polyhaven/anthurium_botany_01": {
+   "title": "Anthurium Botany 01",
+   "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/anthurium_botany_01",
+   "main": "anthurium_botany_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+     "sha256": "6b3f6b8eda6cc0edfefd6a58f6758ef6538c35b2ca2a76189383f23b246dd8c6",
+     "bytes": 10675
+    },
+    {
+     "path": "DecorSources/polyhaven/anthurium_botany_01/textures/anthurium_botany_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/anthurium_botany_01/anthurium_botany_01_nor_gl_1k.jpg",
+     "sha256": "f0cf940590733a2a5a9b0db362bd093c39b28405c66b1d084aa203efe6f0d3fc",
+     "bytes": 494107
+    },
+    {
+     "path": "DecorSources/polyhaven/anthurium_botany_01/textures/anthurium_botany_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/anthurium_botany_01/anthurium_botany_01_arm_1k.jpg",
+     "sha256": "88d9ce05e4b301ae9cd5b479459262c4690a3ee2de80a8f5e18a288ff5e96bee",
+     "bytes": 542795
+    },
+    {
+     "path": "DecorSources/polyhaven/anthurium_botany_01/anthurium_botany_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/anthurium_botany_01/anthurium_botany_01.bin",
+     "sha256": "6a23daf128e297ad99e984bec11bdea3c6eab64e52d07cbdc948ace5a05b2e25",
+     "bytes": 1744256
+    },
+    {
+     "path": "DecorSources/polyhaven/anthurium_botany_01/textures/anthurium_botany_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/anthurium_botany_01/anthurium_botany_01_diff_1k.jpg",
+     "sha256": "f759421f00e848d7d2915b409d98c6311cc601e4be17d4155e0852429fa4993e",
+     "bytes": 448508
+    }
+   ]
+  },
+  "polyhaven/calathea_orbifolia_01": {
+   "title": "Calathea Orbifolia 01",
+   "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+   "main": "calathea_orbifolia_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+     "sha256": "399130c01bfff6b493f885652112c3c841c3814b024a3d3c87773e0c5ab4f156",
+     "bytes": 9309
+    },
+    {
+     "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_arm_1k.jpg",
+     "sha256": "df4ea4dfc74a6965476200cffea69886ac26d3c089f356a7b69518149ef585e0",
+     "bytes": 421555
+    },
+    {
+     "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_diff_1k.jpg",
+     "sha256": "a105a093d74317a3853319a06fdc78cad2a13e353962298d2094195720b9b4a0",
+     "bytes": 455819
+    },
+    {
+     "path": "DecorSources/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/calathea_orbifolia_01/calathea_orbifolia_01.bin",
+     "sha256": "df1668bcb44914abac046217bbdae9867a3702198f7c374135f2b4456df8b038",
+     "bytes": 407968
+    },
+    {
+     "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_nor_gl_1k.jpg",
+     "sha256": "52aac88c18bf42c369aad9b2b5e41dbe58b015ca2fac7ff6ed4cb21147cb49c8",
+     "bytes": 581558
+    }
+   ]
+  },
+  "polyhaven/fern_02": {
+   "title": "Fern 02",
+   "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/fern_02",
+   "main": "fern_02_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/fern_02/fern_02_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fern_02/fern_02_1k.gltf",
+     "sha256": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f",
+     "bytes": 6899
+    },
+    {
+     "path": "DecorSources/polyhaven/fern_02/textures/fern_02_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+     "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+     "bytes": 280359
+    },
+    {
+     "path": "DecorSources/polyhaven/fern_02/textures/fern_02_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+     "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+     "bytes": 315705
+    },
+    {
+     "path": "DecorSources/polyhaven/fern_02/textures/fern_02_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+     "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+     "bytes": 367222
+    },
+    {
+     "path": "DecorSources/polyhaven/fern_02/fern_02.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+     "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+     "bytes": 176176
+    }
+   ]
+  },
+  "polyhaven/pachira_aquatica_01": {
+   "title": "Pachira Aquatica 01",
+   "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/pachira_aquatica_01",
+   "main": "pachira_aquatica_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/pachira_aquatica_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pachira_aquatica_01/pachira_aquatica_01_1k.gltf",
+     "sha256": "e73b77c0ffadd8b9fa686faabfecf37799123fe4bc756f816145a4f8c9f53364",
+     "bytes": 13730
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.jpg",
+     "sha256": "389b0f8cc3e8bf4ee78ea12c367ff3003d69d8e83de8baf908e6f2e123d1e6a8",
+     "bytes": 723624
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_1k.jpg",
+     "sha256": "3a442aa75df0e6f37bb7410f8ae09927b419d2dba202943cda40f52a7194804c",
+     "bytes": 490166
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_1k.jpg",
+     "sha256": "b3211c240dd2ea7913326e7f21f9db9d029ee487b5e59d58d0e10c8cc77d203f",
+     "bytes": 320484
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_arm_1k.jpg",
+     "sha256": "7c44f930e3a6c14acb9043e50d8244da7869f8937233c58276d1b3212a3a6960",
+     "bytes": 588614
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.jpg",
+     "sha256": "9ca175a1c105a3555c47626ebead36505c29482ea0018f4c6e9a5828ce6d7b25",
+     "bytes": 592488
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_arm_1k.jpg",
+     "sha256": "42824afde27e7f0111a2e673f0a7cfe0b18bc21d2201b85d9737fce48c1016a3",
+     "bytes": 372937
+    },
+    {
+     "path": "DecorSources/polyhaven/pachira_aquatica_01/pachira_aquatica_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pachira_aquatica_01/pachira_aquatica_01.bin",
+     "sha256": "a803777635a4744cc304bd936806242d8875430cc588295c9fa2792a64747c8e",
+     "bytes": 2036788
+    }
+   ]
+  },
+  "polyhaven/smoked_walnut_veneer": {
+   "title": "Smoked Walnut Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/smoked_walnut_veneer",
+   "main": "smoked_walnut_veneer_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_diff_1k.jpg",
+     "sha256": "711773a3f4eb37a5abf073e150b5f570f49b46a8b6f506781b22d54cdf8793c0",
+     "bytes": 534484
+    },
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_nor_gl_1k.jpg",
+     "sha256": "e1aea3ac8d2d78170025fc24e1a594115dfb184f148ea1b4edf0d05a59dc331a",
+     "bytes": 366348
+    },
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_arm_1k.jpg",
+     "sha256": "cc1e41efb2ac1327d9c6512fab6401bae7b880ad05483f38e883fb5ba0402ef8",
+     "bytes": 386733
+    },
+    {
+     "path": "DecorSources/polyhaven/smoked_walnut_veneer/smoked_walnut_veneer_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_disp_1k.jpg",
+     "sha256": "58316e7de096b565992b4cffb786656e4b6c3e0cdda0daaa8655092a3a7b4d06",
+     "bytes": 189597
+    }
+   ]
+  }
+ },
+ "models": {
+  "LiftBronzeShut": {
+   "from": "own",
+   "shape": "lift_shut",
+   "title": "Bronze lift doors",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      0
+     ],
+     [
+      -55,
+      6,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      0,
+      0
+     ],
+     [
+      67,
+      6,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      0
+     ],
+     [
+      55,
+      3,
+      335
+     ]
+    ]
+   ],
+   "note": "Like LiftDoorsShut, in bronze, with a panel up to the ceiling and a round floor dial."
+  },
+  "LiftBronzeOpen": {
+   "from": "own",
+   "shape": "lift_open",
+   "title": "Open bronze lift with its car",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      7.0,
+      6.6,
+      5.8
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     -72,
+     212
+    ],
+    "share": 0.8,
+    "color": [
+     1.0,
+     0.93,
+     0.8
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      0
+     ],
+     [
+      -55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      0,
+      0
+     ],
+     [
+      67,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      215
+     ],
+     [
+      55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68,
+      -144,
+      0
+     ],
+     [
+      68,
+      -142,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68,
+      -142,
+      0
+     ],
+     [
+      -66,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66,
+      -142,
+      0
+     ],
+     [
+      68,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -142,
+      222
+     ],
+     [
+      66,
+      0,
+      225
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -142,
+      -4
+     ],
+     [
+      66,
+      0,
+      0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -4,
+      0
+     ],
+     [
+      -55,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      -4,
+      0
+     ],
+     [
+      66,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      227
+     ],
+     [
+      67,
+      4,
+      335
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0. The cabin reaches 144 behind it and 68 to both sides and has a floor of its own at z = 0: the wall needs a hole of at least 112 x 217 and the space behind it."
+  },
+  "LiftBronzeJammed": {
+   "from": "own",
+   "shape": "lift_jammed",
+   "title": "Jammed bronze lift",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      0
+     ],
+     [
+      -55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      0,
+      0
+     ],
+     [
+      67,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      215
+     ],
+     [
+      55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      0
+     ],
+     [
+      -19,
+      3,
+      215
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      0,
+      0
+     ],
+     [
+      55,
+      3,
+      215
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      227
+     ],
+     [
+      67,
+      4,
+      335
+     ]
+    ]
+   ],
+   "note": "Extra: a gap of 17 cm between the doors, behind it the dark shaft, 152 deep, from z = -60 to 240. Needs a hole of 112 x 217 and that space behind it."
+  },
+  "LobbyDesk": {
+   "from": "own",
+   "shape": "desk",
+   "title": "Reception desk of green marble",
+   "anchor": "keep",
+   "texture": 2048,
+   "tris": 9000,
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.7,
+      0.55
+     ],
+     "roughness": 0.5,
+     "glow": [
+      6.0,
+      4.4,
+      2.6
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     8,
+     98
+    ],
+    "share": 0.35,
+    "color": [
+     1.0,
+     0.74,
+     0.46
+    ]
+   },
+   "solid": [
+    [
+     "White",
+     [
+      -191,
+      -54,
+      109
+     ],
+     [
+      191,
+      0,
+      115
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      -190,
+      -12,
+      0
+     ],
+     [
+      190,
+      -3,
+      109
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      -190,
+      -100,
+      0
+     ],
+     [
+      -182,
+      -12,
+      109
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      181,
+      -185,
+      0
+     ],
+     [
+      190,
+      -12,
+      109
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      118,
+      -185,
+      0
+     ],
+     [
+      181,
+      -177,
+      109
+     ]
+    ],
+    [
+     "Wood",
+     [
+      118,
+      -177,
+      4
+     ],
+     [
+      122,
+      -54,
+      109
+     ]
+    ],
+    [
+     "White",
+     [
+      118,
+      -186,
+      109
+     ],
+     [
+      191,
+      -54,
+      115
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -182,
+      -104,
+      71
+     ],
+     [
+      119,
+      -12,
+      74
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -180,
+      -100,
+      0
+     ],
+     [
+      -130,
+      -15,
+      71
+     ]
+    ],
+    [
+     "Wood",
+     [
+      66,
+      -100,
+      0
+     ],
+     [
+      116,
+      -15,
+      71
+     ]
+    ]
+   ],
+   "note": "Visitors at +y. The counter is 115 high and reaches from y -54 to 0; the table behind it 74 high, to y -104. On the right it turns back to y -186."
+  },
+  "LobbyClocks": {
+   "from": "own",
+   "shape": "clocks",
+   "title": "Three clocks of a lobby",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 6000
+  },
+  "LobbyName": {
+   "from": "own",
+   "shape": "name_letters",
+   "title": "Name of a tower in bronze",
+   "anchor": "keep",
+   "texture": 512,
+   "sight": 7000
+  },
+  "LobbyDirectory": {
+   "from": "own",
+   "shape": "directory",
+   "title": "Directory of a lobby",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -75,
+      0,
+      -95
+     ],
+     [
+      75,
+      6,
+      95
+     ]
+    ]
+   ]
+  },
+  "LobbyColumn": {
+   "from": "own",
+   "shape": "column",
+   "title": "Column in bronze",
+   "anchor": "keep",
+   "texture": 2048,
+   "solid": [
+    [
+     "Steel",
+     [
+      -27.4,
+      -27.4,
+      0
+     ],
+     [
+      27.4,
+      27.4,
+      335
+     ]
+    ]
+   ],
+   "note": "Goes round a column of 50 x 50."
+  },
+  "LobbyColumnHigh": {
+   "from": "own",
+   "shape": "column_high",
+   "title": "Column in bronze, upper storey",
+   "anchor": "keep",
+   "texture": 2048,
+   "solid": [
+    [
+     "Steel",
+     [
+      -27.4,
+      -27.4,
+      -25
+     ],
+     [
+      27.4,
+      27.4,
+      335
+     ]
+    ]
+   ],
+   "note": "The same a storey higher: begins at the lower edge of that floor."
+  },
+  "LobbyBar": {
+   "from": "own",
+   "shape": "bar",
+   "title": "Bar of polished bronze",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 9000,
+   "note": "One metre long. Scaled along z."
+  },
+  "LobbyScreen": {
+   "from": "own",
+   "shape": "screen",
+   "title": "Bronze bars of a gallery",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 12000,
+   "tris": 7000,
+   "solid": [
+    [
+     "Steel",
+     [
+      -200,
+      0,
+      -26
+     ],
+     [
+      200,
+      2.6,
+      3
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -200,
+      -13,
+      98
+     ],
+     [
+      200,
+      -3.5,
+      101.6
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -179.3,
+      -15,
+      0
+     ],
+     [
+      -175.7,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -134.9,
+      -15,
+      0
+     ],
+     [
+      -131.29999999999998,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -90.5,
+      -15,
+      0
+     ],
+     [
+      -86.9,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -46.099999999999994,
+      -15,
+      0
+     ],
+     [
+      -42.5,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -1.7,
+      -15,
+      0
+     ],
+     [
+      1.9000000000000001,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      42.7,
+      -15,
+      0
+     ],
+     [
+      46.3,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      87.10000000000001,
+      -15,
+      0
+     ],
+     [
+      90.7,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      131.5,
+      -15,
+      0
+     ],
+     [
+      135.10000000000002,
+      -1.5,
+      335
+     ]
+    ],
+    [
+     "Steel",
+     [
+      175.89999999999998,
+      -15,
+      0
+     ],
+     [
+      179.5,
+      -1.5,
+      335
+     ]
+    ]
+   ],
+   "note": "4 m of the edge of an upper floor. The hall is at +y, the floor one stands on at z = 0. 40 cm between the bars: nobody gets through."
+  },
+  "LobbyCeiling": {
+   "from": "own",
+   "shape": "ceiling",
+   "title": "Dark ceiling with deep lamps",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 12000,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.72,
+      0.6
+     ],
+     "roughness": 0.5,
+     "glow": [
+      14.0,
+      10.5,
+      6.6
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     -30
+    ],
+    "share": 1.3,
+    "color": [
+     1.0,
+     0.78,
+     0.52
+    ]
+   },
+   "note": "4 x 4 m, hangs from z = 0."
+  },
+  "LobbyCeilingDark": {
+   "from": "own",
+   "shape": "ceiling_dark",
+   "title": "Dark ceiling with deep lamps, out",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 12000
+  },
+  "LobbyCeilingTorn": {
+   "from": "own",
+   "shape": "ceiling_torn",
+   "title": "Dark ceiling with a panel hanging down",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 12000
+  },
+  "LobbyOpal": {
+   "from": "own",
+   "shape": "opal",
+   "title": "Ceiling of opal glass",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 9000,
+   "note": "4 x 4 m, hangs from z = 0."
+  },
+  "LobbyOpalLit": {
+   "from": "own",
+   "shape": "opal_lit",
+   "title": "Ceiling of opal glass, three panes lit",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 9000,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.78,
+      0.7
+     ],
+     "roughness": 0.5,
+     "glow": [
+      2.6,
+      2.2,
+      1.6
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     -30
+    ],
+    "share": 0.8,
+    "color": [
+     1.0,
+     0.86,
+     0.66
+    ]
+   }
+  },
+  "LobbyCove": {
+   "from": "own",
+   "shape": "cove",
+   "title": "Light at the foot of a wall",
+   "anchor": "keep",
+   "texture": 512,
+   "sight": 9000,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.7,
+      0.55
+     ],
+     "roughness": 0.5,
+     "glow": [
+      16.0,
+      11.0,
+      6.0
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     12,
+     24
+    ],
+    "share": 1.6,
+    "color": [
+     1.0,
+     0.72,
+     0.42
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -200,
+      0,
+      0
+     ],
+     [
+      200,
+      22,
+      12
+     ]
+    ]
+   ]
+  },
+  "LobbyStrips": {
+   "from": "own",
+   "shape": "strips",
+   "title": "Bronze joints of a terrazzo floor",
+   "anchor": "keep",
+   "texture": 512,
+   "sight": 4500,
+   "shadow": false
+  },
+  "LobbyMat": {
+   "from": "own",
+   "shape": "mat",
+   "title": "Door mat of a lobby",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 4500,
+   "shadow": false
+  },
+  "LobbyPlanter": {
+   "from": "own",
+   "shape": "planter",
+   "title": "Granite planter",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Concrete",
+     [
+      -70,
+      -26,
+      0
+     ],
+     [
+      70,
+      26,
+      72
+     ]
+    ]
+   ],
+   "note": "Plants stand at z 62."
+  },
+  "LobbyUrn": {
+   "from": "own",
+   "shape": "urn",
+   "title": "Bronze ashtray with sand",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -12,
+      -12,
+      0
+     ],
+     [
+      12,
+      12,
+      60
+     ]
+    ]
+   ]
+  },
+  "LobbyShutter": {
+   "from": "own",
+   "shape": "shutter",
+   "title": "Roller shutter, down",
+   "anchor": "keep",
+   "texture": 1024,
+   "sight": 9000,
+   "tris": 5000,
+   "solid": [
+    [
+     "Steel",
+     [
+      -200,
+      0,
+      0
+     ],
+     [
+      200,
+      5,
+      335
+     ]
+    ]
+   ],
+   "note": "Back at y = 0, 400 wide."
+  }
+ }
+}
