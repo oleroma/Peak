@@ -54,6 +54,7 @@ void UPeakMovement::TickComponent(float DeltaTime, enum ELevelTick TickType, FAc
 	{
 		Body->PushWalk();
 	}
+	bCrouchMaintainsBaseLocation = true; // in the air the engine would pull the feet up, and the eye jumps with them
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
