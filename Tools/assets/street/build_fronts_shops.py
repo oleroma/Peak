@@ -974,9 +974,9 @@ def deli():
     k.box((l1 - 4, -8, 292), (r0 + 4, 3, 306), "Front", bevel=.4)
     # What is taped to the panes, from inside, so behind the glass and close to it.
     g = yg - .5
-    for x, z, w, key, a in ((l0 + 34, 204, 42, "poster_beer", .6), (l0 + 80, 206, 40, "poster_lotto", -.8), (l1 - 52, 214, 56, "poster_hero", .5), (l1 - 16, 168, 24, "poster_phone", 1.2), (r0 + 28, 203, 42, "poster_coffee", -.7), (r0 + 76, 214, 44, "poster_atm", 0), (r1 - 16, 214, 22, "inspection", 0)):
+    for x, z, w, key, a in ((l0 + 34, 204, 42, "poster_beer", .6), (l0 + 80, 206, 40, "poster_lotto", -.8), (l1 - 52, 214, 56, "poster_hero", .5), (l1 - 16, 168, 24, "poster_phone", 1.2), (r0 + 28, 203, 42, "poster_coffee", -.7), (r0 + 76, 214, 44, "poster_atm", 0), (r1 - 17, 163, 22, "inspection", 0)):
         t.paper(x, z, w, key, g, a)
-    k.neon("OPEN", "righteous", 15, (r1 - 68, g - 1.5, 193), ".neon_red", .7)
+    k.neon("OPEN", "righteous", 15, (r1 - 45 - strokes("OPEN", "righteous")[1] * 7.5, g - 1.5, 193), ".neon_red", .7)
     ring = [(r1 - 45 + 32 * math.cos(a / 20 * 6.2832), g - 1.5, 200.5 + 15 * math.sin(a / 20 * 6.2832)) for a in range(21)]
     k.shine.tube(ring, .6, ".neon_blue", 6, ends=False)
     # Inside.

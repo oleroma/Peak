@@ -15,13 +15,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -142,13 +142,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -268,13 +268,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -538,13 +538,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -694,13 +694,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -845,18 +845,18 @@
   "files": [
    {
     "path": "Street/FrontShopDeli600/FrontShopDeli600.glb",
-    "sha256": "3397a02e6ef859646064ce7f405a450762c380642f44c0c8a080ac6a56aec3c1",
+    "sha256": "95544ed5fb4df6f34f93dca587b5c0b33a71d385dfa0fdaea121f02b1c664fed",
     "bytes": 2094996
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -1001,13 +1001,13 @@
    },
    {
     "path": "Street/FrontSigns/b_color.jpg",
-    "sha256": "9e730d4d4140f50ce5732e24e903dff395614fcf176702d585c47029228f181e",
-    "bytes": 2096156
+    "sha256": "ef282a62e85edae7aa2feba8d7455fc1629c11290e88214e62840e186e81ad48",
+    "bytes": 2093271
    },
    {
     "path": "Street/FrontSigns/b_glow.jpg",
-    "sha256": "1a30c889d10cbf6faf5266740ecdb0e2c8aae2671bf8584f74c47ebcd4912844",
-    "bytes": 801311
+    "sha256": "109d4ee9eb58d4cefb099327e493aaa093d8157c5bcc3b37da8be91e3aaca0f3",
+    "bytes": 791627
    },
    {
     "path": "Street/FrontSigns/b_orm.jpg",
@@ -1689,13 +1689,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -1829,13 +1829,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -1969,13 +1969,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",
@@ -2109,13 +2109,13 @@
    },
    {
     "path": "Street/FrontSigns/a_color.jpg",
-    "sha256": "940da71e762d7414a1e7cc66143f4e501a358fe1409b143aa8e09c0351a8a768",
-    "bytes": 2188319
+    "sha256": "72231b733e621b32d56c40401bb1730f4eacf10283b260a33e1b055d39452ce9",
+    "bytes": 2188042
    },
    {
     "path": "Street/FrontSigns/a_glow.jpg",
-    "sha256": "f40f2bfef58da76f3886d17a340df2e2176bde11a58d12ebc3b62b4eef97f349",
-    "bytes": 315029
+    "sha256": "63ca3b8cdca40e35c371fff4eec715087e43c0483dc1ab80dc61e0800b5aaa86",
+    "bytes": 314921
    },
    {
     "path": "Street/FrontSigns/a_orm.jpg",

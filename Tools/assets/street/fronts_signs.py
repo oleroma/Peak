@@ -677,8 +677,9 @@ def deli_sign(w, h):
     write(d, (w * .858, h * .28), "OPEN 24 HOURS", fitted("oswald-700", "OPEN 24 HOURS", w * .10, h * .2), "#a81a16")
     write(d, (w * .858, h * .54), "555-0117", fitted("oswald-700", "555-0117", w * .10, h * .2), "#1a1a1a")
     f = fitted("oswald-600", "HOT & COLD SANDWICHES", w * .3, h * .115)
-    for i, s in enumerate(("HOT & COLD SANDWICHES", "FRESH FRUIT", "SALAD BAR", "FLOWERS", "COLD BEER", "ATM", "COFFEE")):
-        write(d, (w * (.115 + .1285 * i + (0.02 if i else 0)), h * .895), s, f, "#ffffff")
+    # Each word stays on its own one of the four sheets of plastic, clear of the joints.
+    for x, s in ((.125, "HOT & COLD SANDWICHES"), (.314, "FRESH FRUIT"), (.434, "SALAD BAR"), (.561, "FLOWERS"), (.684, "COLD BEER"), (.804, "ATM"), (.921, "COFFEE")):
+        write(d, (w * x, h * .895), s, f, "#ffffff")
     im = worn(im, 11, fade=.05, dirt=.05, streaks=.12, low=.2, high=.12, spots=.05)
     # Joints between the sheets of plastic.
     d = ImageDraw.Draw(im, "RGBA")
@@ -1861,8 +1862,7 @@ def sheet(name):
         s.add("crate_wood", 460, 460, model_picture("wooden_crate_01"), .8)
         s.add("crate_plastic", 460, 460, model_picture("plastic_crate_02"), .5)
         add_goods(s)
-        s.add("stained", 520, 330, stained, .2, glow=.75)
-        add_swatches(s)
+        add_swatches(s)  # full: one more part would move the others, and ten built shops point at them
     elif name in "bc":
         {"b": build_b, "c": build_c}[name](s)
     else:
