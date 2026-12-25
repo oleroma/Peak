@@ -170,6 +170,13 @@ struct WindowLight
 constexpr double NightGlow = 1.2;
 constexpr double WindowReach = 1100.0; // three or four steps into the room there is something to see by, and nothing beyond
 
+/** How much of it burns for an eye that is here: all of it on its own storey and the next ones, nothing three metres outside the wall. Seen from the
+ *  street its light would lie on the blinds behind the panes, as if there were power. */
+inline double WindowShare(const Vec3& at, const Vec3& in, const Vec3& eye)
+{
+	return Clamp(1.0 + Dot(eye - at, in) / 300.0, 0.0, 1.0) * Clamp((900.0 - std::fabs(eye.z - at.z)) / 200.0, 0.0, 1.0);
+}
+
 /** How much of the sky and of the city's glow a spot in an outer wall has before it, 1 for all of it. The towers stand close to each other. */
 inline double OpenView(const CityLayout& city, const Vec3& at, const Vec3& out)
 {

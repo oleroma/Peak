@@ -103,6 +103,7 @@ private:
 	int32 FirstWindow = 0; // in Lamps, where they come last
 	double ShownFlash = 0.0;
 	float ShownDusk = 1.0f;
+	FVector ShownFrom = FVector(1.0e9); // the place of the eye that the windows were last lit for
 	float ShownPower = 1.0f;
 	TArray<FFaultyLamp> FaultyLamps;
 	bool bAfterBlast = true;

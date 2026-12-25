@@ -105,6 +105,9 @@ static void Windows(const CityLayout& city)
 	EXPECT(FlashInWindow(towards, quiet) == 1.0);
 	EXPECT_NEAR(FlashInWindow(towards, blast), 10.0, 1.0e-6);
 	EXPECT(FlashInWindow(towards * -1.0, blast) < 1.5);
+	const Vec3 at{0, 0, 5000}, in{1, 0, 0};
+	EXPECT(WindowShare(at, in, {50, 900, 5160}) == 1.0 && WindowShare(at, in, {400, 0, 4640}) == 1.0); // in the room, and one storey below
+	EXPECT(WindowShare(at, in, {-310, 0, 5000}) == 0.0 && WindowShare(at, in, {900, 0, 150}) == 0.0); // outside before it, and in the street behind the tower
 	std::printf("%d windows let the night in, %d of them with a tower before them\n", static_cast<int>(lights.size()), shaded);
 }
 

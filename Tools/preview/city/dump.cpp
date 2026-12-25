@@ -594,7 +594,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	}
 	for (const WindowLight& window : WindowLightsOf(city))
 	{
-		if (Length(window.At - spot.Eye) > reach + window.Light.Reach)
+		const double share = WindowShare(window.At, window.In, spot.Eye);
+		if (share <= 0.0 || Length(window.At - spot.Eye) > 4500.0)
 		{
 			continue;
 		}
@@ -602,7 +603,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		w.KeyPlace("at", window.At);
 		w.KeyWay("down", window.In);
 		w.KeyWay("along", window.Along);
-		WriteLight(w, window.Light, LookOfHour(hour).Windows);
+		WriteLight(w, window.Light, LookOfHour(hour).Windows * share);
 		w.Close('}');
 	}
 	for (const PropPlace& place : city.Props)
