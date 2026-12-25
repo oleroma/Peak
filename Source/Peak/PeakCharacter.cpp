@@ -520,6 +520,10 @@ void APeakCharacter::UpdateFill(double DeltaSeconds)
 	const FVector Chest = ChestLocation();
 	const bool bLit = Game && Game->City() && Game->City()->HasPower() && Viewer;
 	const double Wanted = bLit ? APeakBot::FillAt(Game->City()->Layout(), Chest, FVector::Dist(Chest, Viewer->GetCameraLocation())) : 0.0;
+	if (FMath::Abs(Wanted - Fill) < 0.004 && (Wanted > 0.0 || Fill <= 0.0))
+	{
+		return; // nobody sees that, and it would go to every part of the body and the gun
+	}
 	const double Next = FMath::Abs(Wanted - Fill) < 0.01 ? Wanted : FMath::Lerp(Fill, Wanted, 0.35);
 	if (Next == Fill)
 	{
