@@ -479,7 +479,7 @@ void Export(const char* file, double wide, const char* widths)
 			for (const Mark& m : sheet.Marks)
 			{
 				f << inner << "[" << m.X << "," << m.Y << "," << m.W << "," << m.H << "," << m.Ink.R << "," << m.Ink.G << "," << m.Ink.B << "," << m.Ink.A << ",\"" << quoted(m.Words)
-					<< "\"," << m.Size << "," << static_cast<int>(m.Weight) << "," << m.Turn << "]";
+					<< "\"," << m.Size << "," << static_cast<int>(m.Weight) << "]";
 				inner = ",";
 			}
 			f << "]";
