@@ -19,7 +19,7 @@ using namespace PeakCore;
 namespace PeakHudStyle
 {
 constexpr double LinesPerEm = 1.172; // height of a line of Roboto over its size
-constexpr double SpeechY = 850.0;
+constexpr double SpeechY = 940.0; // below the gun and whatever it points at
 constexpr double HitSeconds = 1.1;
 constexpr double TitleFade = 1.6;
 

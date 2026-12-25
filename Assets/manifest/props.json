@@ -1832,58 +1832,13 @@
   "files": [
    {
     "path": "Props/CarSedanOpen/CarSedanOpen.glb",
-    "sha256": "e895af7fc0cf6eeadc90ce802f45d48dae64ddce55e627ca1d562293b9b82e3f",
-    "bytes": 629976
-   },
-   {
-    "path": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_001_color.jpg",
-    "sha256": "31556baafabf8e34bd8d37562fd8e86a3e8365ad886febda52571aa9c8ccb8b4",
-    "bytes": 1821
-   },
-   {
-    "path": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_001_normal.jpg",
-    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
-    "bytes": 3359
-   },
-   {
-    "path": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_001_orm.jpg",
-    "sha256": "1bc269bca3dbd41a6b814cff81ec643b3c9cbdae09302861233c61b495159dd9",
-    "bytes": 4414
-   },
-   {
-    "path": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_color.jpg",
-    "sha256": "31556baafabf8e34bd8d37562fd8e86a3e8365ad886febda52571aa9c8ccb8b4",
-    "bytes": 1821
-   },
-   {
-    "path": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_normal.jpg",
-    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
-    "bytes": 3359
-   },
-   {
-    "path": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_orm.jpg",
-    "sha256": "1bc269bca3dbd41a6b814cff81ec643b3c9cbdae09302861233c61b495159dd9",
-    "bytes": 4414
-   },
-   {
-    "path": "Props/CarSedanOpen/Metal___Chrome___Rough_color.jpg",
-    "sha256": "31556baafabf8e34bd8d37562fd8e86a3e8365ad886febda52571aa9c8ccb8b4",
-    "bytes": 1821
-   },
-   {
-    "path": "Props/CarSedanOpen/Metal___Chrome___Rough_normal.jpg",
-    "sha256": "d6eb2468e52f9882ac12bb50af64c15df7babe28185f5c9dbdacf35b8611cc42",
-    "bytes": 299
-   },
-   {
-    "path": "Props/CarSedanOpen/Metal___Chrome___Rough_orm.jpg",
-    "sha256": "d4e816c2beff8ffba7dc485b359a9d22f3a021daf31a5810e37a26d536e21640",
-    "bytes": 292
+    "sha256": "636df5b50c1bc586f3f8d65743ab4addf43269dbd7065cddf659a1edb7c71d94",
+    "bytes": 522468
    },
    {
     "path": "Props/CarSedanOpen/Palette_color.png",
-    "sha256": "a9da3ecf843125cdbcd696d9a14aa4764b68780283ce9849fced562ab512b4ba",
-    "bytes": 325
+    "sha256": "e3efe61eea87c8450f6c37e04126876c2db3d61360738b5d92891079fa144ad4",
+    "bytes": 354
    },
    {
     "path": "Props/CarSedanOpen/Palette_normal.png",
@@ -1892,8 +1847,8 @@
    },
    {
     "path": "Props/CarSedanOpen/Palette_orm.png",
-    "sha256": "d0f23491797887c5a3746ad80e99fbc339e261d12c6313a1be3fb0782a30b6e7",
-    "bytes": 324
+    "sha256": "2927f0a07ac10b6a6313caa07ec7e49491e79e4712bfc227ba6930e9b9b642d3",
+    "bytes": 343
    },
    {
     "path": "Props/CarSedanOpen/honeycomb_grill_pattern_color.jpg",
@@ -1982,32 +1937,12 @@
     "orm": "Props/CarSedanOpen/Palette_orm.png",
     "normal": "Props/CarSedanOpen/Palette_normal.png"
    },
-   "MetalStainlessSteelBrushedElongated005_2K": {
-    "color": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_color.jpg",
-    "orm": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_orm.jpg",
-    "normal": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_normal.jpg"
-   },
-   "MetalStainlessSteelBrushedElongated005_2K_001": {
-    "color": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_001_color.jpg",
-    "orm": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_001_orm.jpg",
-    "normal": "Props/CarSedanOpen/MetalStainlessSteelBrushedElongated005_2K_001_normal.jpg"
-   },
-   "Metal___Chrome___Rough": {
-    "color": "Props/CarSedanOpen/Metal___Chrome___Rough_color.jpg",
-    "orm": "Props/CarSedanOpen/Metal___Chrome___Rough_orm.jpg",
-    "normal": "Props/CarSedanOpen/Metal___Chrome___Rough_normal.jpg"
-   },
    "Paint": {
     "color": "Props/CarSedanOpen/Palette_color.png",
     "orm": "Props/CarSedanOpen/Palette_orm.png",
     "normal": "Props/CarSedanOpen/Palette_normal.png"
    },
    "Palette": {
-    "color": "Props/CarSedanOpen/Palette_color.png",
-    "orm": "Props/CarSedanOpen/Palette_orm.png",
-    "normal": "Props/CarSedanOpen/Palette_normal.png"
-   },
-   "Tail": {
     "color": "Props/CarSedanOpen/Palette_color.png",
     "orm": "Props/CarSedanOpen/Palette_orm.png",
     "normal": "Props/CarSedanOpen/Palette_normal.png"
@@ -2050,7 +1985,7 @@
    0.12
   ],
   "max_texture": 512,
-  "triangles": 15422,
+  "triangles": 12353,
   "box_cm": [
    [
     -224.0,
@@ -2080,8 +2015,8 @@
    },
    {
     "path": "Props/CarSedanOpen/Palette_color.png",
-    "sha256": "a9da3ecf843125cdbcd696d9a14aa4764b68780283ce9849fced562ab512b4ba",
-    "bytes": 325
+    "sha256": "e3efe61eea87c8450f6c37e04126876c2db3d61360738b5d92891079fa144ad4",
+    "bytes": 354
    },
    {
     "path": "Props/CarSedanOpen/Palette_normal.png",
@@ -2090,8 +2025,8 @@
    },
    {
     "path": "Props/CarSedanOpen/Palette_orm.png",
-    "sha256": "d0f23491797887c5a3746ad80e99fbc339e261d12c6313a1be3fb0782a30b6e7",
-    "bytes": 324
+    "sha256": "2927f0a07ac10b6a6313caa07ec7e49491e79e4712bfc227ba6930e9b9b642d3",
+    "bytes": 343
    },
    {
     "path": "Props/CarSedanOpen/color.jpg",
