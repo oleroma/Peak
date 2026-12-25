@@ -48,7 +48,8 @@ def _plane(length, half):
 
 SPECIES = {  # leaf outline, length and half width of a leaf in cm, cm between leaves on a twig, cm that a card shows, colours of leaf and vein
     "Pear": (_pear, 7.4, 2.75, 2.7, 38.0, "#4d6a2c", "#8c9f58"),
-    "Plane": (_plane, 14.0, 7.8, 5.6, 58.0, "#566f33", "#97a562")}
+    "Plane": (_plane, 14.0, 7.8, 5.6, 58.0, "#566f33", "#97a562"),
+    "Box": (_pear, 3.4, 1.15, 1.3, 19.0, "#40592a", "#6d8547")}  # a hedge
 
 
 def twigs(random, size, length):
