@@ -126,7 +126,7 @@ APeakEffects::APeakEffects()
 void APeakEffects::BeginPlay()
 {
 	Super::BeginPlay();
-	const FLinearColor Blood(0.11f, 0.003f, 0.002f);
+	const FLinearColor Blood(0.018f, 0.002f, 0.0015f);
 	Bits[static_cast<int32>(EBit::Blood)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Blood"), Blood));
 	Bits[static_cast<int32>(EBit::Grit)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.45f, 0.42f, 0.37f)));
 	Bits[static_cast<int32>(EBit::Splinter)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.34f, 0.2f, 0.1f)));

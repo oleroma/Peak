@@ -664,7 +664,7 @@ def build_gun(material):
 
 
 def build_blood(material):
-    LIB.connect_material_property(colour(material, -400, -100, (0.11, 0.003, 0.002, 1.0)), "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(colour(material, -400, -100, (0.018, 0.002, 0.0015, 1.0)), "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(scalar(material, -400, 120, "Roughness", 0.18), "", PROP.MP_ROUGHNESS)
 
 
@@ -823,8 +823,8 @@ return edge;
                    Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
     # Cut clean, so that nothing crawls when the eye moves. It looks soft because the thin rim lets the floor's light through.
     LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
-    tone = custom(material, -500, -100, "return lerp(float3(0.075, 0.0040, 0.0025), Color, sqrt(smoothstep(0.0, 0.11, Edge)));", FLOAT3,
-                  Color=colour(material, -900, -200, (0.011, 0.0006, 0.0005, 1.0)), Edge=shape)
+    tone = custom(material, -500, -100, "return lerp(float3(0.036, 0.0028, 0.0020), Color, sqrt(smoothstep(0.0, 0.11, Edge)));", FLOAT3,
+                  Color=colour(material, -900, -200, (0.018, 0.0020, 0.0015, 1.0)), Edge=shape)
     LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
     LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.24, 0.05, smoothstep(0.0, 0.05, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
     LIB.connect_material_property(custom(material, -500, 440, MENISCUS, FLOAT3, Card=card, Edge=shape), "", PROP.MP_NORMAL)
@@ -1230,8 +1230,8 @@ MATERIALS = (
     ("M_Tiles", 1, build_tiles),
     ("M_Paint", 1, build_paint),
     ("M_Glass", 2, build_glass),
-    ("M_Blood", 1, build_blood),
-    ("M_Stain", 5, build_stain),
+    ("M_Blood", 2, build_blood),
+    ("M_Stain", 6, build_stain),
     ("M_Hole", 3, build_hole),
     ("M_Flash", 1, build_flash),
     ("M_Glow", 1, build_glow),
