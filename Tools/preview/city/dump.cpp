@@ -417,7 +417,7 @@ void WriteCovers(Writer& w, const CityLayout& city, const Spot& spot, double rea
 	w.Close(']');
 	w.Key("marks"); // name, frame (12), width, height, repeats, strength, tint (3)
 	w.Open('[');
-	for (const Mark& mark : city.Marks)
+	for (const Blemish& mark : city.Marks)
 	{
 		if (Length(mark.At.Origin - spot.Eye) > reach + 300.0)
 		{

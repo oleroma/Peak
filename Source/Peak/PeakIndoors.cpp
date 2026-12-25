@@ -85,7 +85,7 @@ void APeakIndoors::Build(const PeakCore::CityLayout& City, const PeakCore::Soil&
 	}
 
 	TMap<FString, PeakIndoorsDetail::FCover> Marks;
-	for (const Mark& Stain : City.Marks)
+	for (const Blemish& Stain : City.Marks)
 	{
 		PeakIndoorsDetail::FCover& Cover = Marks.FindOrAdd(UTF8_TO_TCHAR(Stain.Id));
 		FTransform Place = Peak::ToUnreal(Stain.At);

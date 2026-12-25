@@ -6,7 +6,7 @@
 // really there, end at doorways and go round columns.
 //
 // The frame of a storey: x to the north, y to the east, z up from the floor, the middle of the tower at 0, 0. Models look along
-// their y, so Way says where the front of a thing looks to. All lengths are centimetres.
+// their y, so Quarter says where the front of a thing looks to. All lengths are centimetres.
 #pragma once
 
 #include <algorithm>
@@ -32,7 +32,7 @@ struct Lining
 };
 
 /** Soot, cracks, stains and dust: a picture that lies on a surface. x to the right, z up, y out of the surface. */
-struct Mark
+struct Blemish
 {
 	const char* Id; // its entry in marks.json, such as "Marks/SootFan"
 	Frame At;       // its middle
@@ -51,7 +51,7 @@ inline const DecorModel* FindDecor(const char* id)
 }
 
 /** Where a thing looks to. */
-enum class Way : uint8_t { East, South, West, North }; // a quarter turn from one to the next
+enum class Quarter : uint8_t { East, South, West, North }; // a quarter turn from one to the next
 
 /** What a room is covered with. A name of nothing leaves the box below as it is. */
 struct RoomLook
@@ -83,7 +83,7 @@ public:
 	{
 		PlacedList& Decor;
 		std::vector<Lining>& Linings;
-		std::vector<Mark>& Marks;
+		std::vector<Blemish>& Marks;
 	};
 	/** Adds the boxes of one thing, which stop people and bullets but are not drawn. */
 	using SolidMaker = std::function<void(const Frame&, const std::vector<ModelBox>&)>;
@@ -99,13 +99,13 @@ public:
 
 	// ---------------------------------------------------------------- where
 
-	static double Yaw(Way way, double turnDeg = 0.0) { return static_cast<int>(way) * 0.5 * Pi + turnDeg * DegToRad; }
+	static double Yaw(Quarter way, double turnDeg = 0.0) { return static_cast<int>(way) * 0.5 * Pi + turnDeg * DegToRad; }
 	static Frame Turned(const Frame& f, const Vec3& at, double yaw)
 	{
 		const double c = std::cos(yaw), s = std::sin(yaw);
 		return {f.ToWorld(at), f.X * c + f.Y * s, f.Y * c - f.X * s, f.Z};
 	}
-	Frame At(double x, double y, double z, Way way, double turnDeg = 0.0) const { return Turned(Floor, {x, y, z}, Yaw(way, turnDeg)); }
+	Frame At(double x, double y, double z, Quarter way, double turnDeg = 0.0) const { return Turned(Floor, {x, y, z}, Yaw(way, turnDeg)); }
 	/** Tipped over: lying on its back when positive, on its face when negative. 90 lies flat. */
 	static Frame Tipped(const Frame& f, double deg)
 	{
@@ -144,11 +144,11 @@ public:
 		}
 		return Put(model, at, tint, scale);
 	}
-	Frame Stand(const char* model, double x, double y, Way way, double turnDeg = 0.0, const Vec3& tint = {1, 1, 1})
+	Frame Stand(const char* model, double x, double y, Quarter way, double turnDeg = 0.0, const Vec3& tint = {1, 1, 1})
 	{
 		return Stand(model, At(x, y, Ground, way, turnDeg), tint);
 	}
-	Frame Put(const char* model, double x, double y, Way way, double turnDeg = 0.0, const Vec3& tint = {1, 1, 1})
+	Frame Put(const char* model, double x, double y, Quarter way, double turnDeg = 0.0, const Vec3& tint = {1, 1, 1})
 	{
 		return Put(model, At(x, y, Ground, way, turnDeg), tint);
 	}
@@ -158,7 +158,7 @@ public:
 		return Put(model, Turned(what, {x, y, z}, turnDeg * DegToRad), tint);
 	}
 	/** On a wall. x and y are a point on it, z is the height, and the way is the one the wall looks. */
-	Frame Hang(const char* model, double x, double y, double z, Way way, const Vec3& tint = {1, 1, 1}, const Vec3& scale = {1, 1, 1})
+	Frame Hang(const char* model, double x, double y, double z, Quarter way, const Vec3& tint = {1, 1, 1}, const Vec3& scale = {1, 1, 1})
 	{
 		return Put(model, Turned(Floor, Vec3{x, y, z} + Step(way) * Sheet, Yaw(way)), tint, scale);
 	}
@@ -189,7 +189,7 @@ public:
 		Out.Marks.push_back({id, at, wide, high, along, strength, tint});
 	}
 	/** On a wall, around a point at this height. Beyond the wall's end it would hang in the air. */
-	void OnWall(const char* id, double x, double y, double z, Way way, double wide, double high, double strength = 1.0, double along = 1.0)
+	void OnWall(const char* id, double x, double y, double z, Quarter way, double wide, double high, double strength = 1.0, double along = 1.0)
 	{
 		Stain(id, Turned(Floor, Vec3{x, y, z} + Step(way) * (Sheet + Lift()), Yaw(way)), wide, high, strength, along);
 	}
@@ -238,11 +238,11 @@ public:
 				continue;
 			}
 			const double z0 = std::max(p.Low.z, 0.0), z1 = std::min(p.High.z, top);
-			for (const Way way : {Way::East, Way::South, Way::West, Way::North})
+			for (const Quarter way : {Quarter::East, Quarter::South, Quarter::West, Quarter::North})
 			{
-				const bool alongX = way == Way::East || way == Way::West;
-				const double face = way == Way::East ? p.High.y : way == Way::West ? p.Low.y : way == Way::North ? p.High.x : p.Low.x;
-				const double out = way == Way::East || way == Way::North ? 1.0 : -1.0;
+				const bool alongX = way == Quarter::East || way == Quarter::West;
+				const double face = way == Quarter::East ? p.High.y : way == Quarter::West ? p.Low.y : way == Quarter::North ? p.High.x : p.Low.x;
+				const double out = way == Quarter::East || way == Quarter::North ? 1.0 : -1.0;
 				if (alongX ? (face + out <= y0 || face + out >= y1) : (face + out <= x0 || face + out >= x1))
 				{
 					continue;
@@ -301,7 +301,7 @@ public:
 		}
 	}
 	/** The leaf of the doorway whose middle is here. The side is that of the hinge, seen from where the way looks; it opens towards there. */
-	Frame DoorLeaf(const char* model, double x, double y, Way way, bool hingeOnRight, double openDeg, double wide = 110.0, const Vec3& tint = {1, 1, 1})
+	Frame DoorLeaf(const char* model, double x, double y, Quarter way, bool hingeOnRight, double openDeg, double wide = 110.0, const Vec3& tint = {1, 1, 1})
 	{
 		const double free = wide * (1.0 - 5.0 / 130.0), side = hingeOnRight ? 0.5 : -0.5;
 		// The models have their hinge at x 0 and the leaf towards +x.
@@ -323,9 +323,9 @@ public:
 	}
 
 	/** One step out of a wall that looks this way. */
-	static Vec3 Step(Way way)
+	static Vec3 Step(Quarter way)
 	{
-		return way == Way::East ? Vec3{0, 1, 0} : way == Way::South ? Vec3{-1, 0, 0} : way == Way::West ? Vec3{0, -1, 0} : Vec3{1, 0, 0};
+		return way == Quarter::East ? Vec3{0, 1, 0} : way == Quarter::South ? Vec3{-1, 0, 0} : way == Quarter::West ? Vec3{0, -1, 0} : Vec3{1, 0, 0};
 	}
 
 private:
@@ -336,10 +336,10 @@ private:
 		return 0.15 + Layer * 0.03;
 	}
 	/** Whether another piece covers all of a face. */
-	bool Hidden(const Piece& own, Way way, double face, double from, double to, double low, double high) const
+	bool Hidden(const Piece& own, Quarter way, double face, double from, double to, double low, double high) const
 	{
-		const bool alongX = way == Way::East || way == Way::West;
-		const double probe = face + (way == Way::East || way == Way::North ? 0.5 : -0.5);
+		const bool alongX = way == Quarter::East || way == Quarter::West;
+		const double probe = face + (way == Quarter::East || way == Quarter::North ? 0.5 : -0.5);
 		for (const Piece& p : Shell)
 		{
 			if (&p == &own || p.Low.z > low + 0.5 || p.High.z < high - 0.5)

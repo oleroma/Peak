@@ -246,7 +246,7 @@ public:
 	/** The same for the rooms: models, the paint, paper, tiles and boards in front of the boxes, and what use and fire left on them. */
 	PlacedList Decor;
 	std::vector<Lining> Linings;
-	std::vector<Mark> Marks;
+	std::vector<Blemish> Marks;
 	/** Where the player's world ends. Only people stop there: nobody sees these, and bullets fly through. */
 	std::vector<Block> Fences;
 

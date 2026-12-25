@@ -5,6 +5,9 @@
 
 namespace PeakCore::Rooms
 {
+/** Where things look, short: Way::East. Outside this namespace many things are called Way. */
+using Way = Quarter;
+
 /** What stands between the windows of an outer wall, for every tile of it along the wall: where the piers are and how high the openings go. */
 struct WindowPlan
 {
