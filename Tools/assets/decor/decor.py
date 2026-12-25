@@ -78,7 +78,7 @@ def pin_polyhaven(key, texture):
     about = json.loads(answer(f"https://api.polyhaven.com/info/{name}"))
     files = json.loads(answer(f"https://api.polyhaven.com/files/{name}"))
     found = {"title": about["name"], "author": ", ".join(about["authors"]) + " (Poly Haven)", "licence": "CC0-1.0", "source": f"https://polyhaven.com/a/{name}"}
-    if "gltf" in files:
+    if "gltf" in files and about.get("type", 2) == 2:  # materials offer one too, on a ball
         main = files["gltf"][texture]["gltf"]
         wanted = {pathlib.PurePosixPath(urllib.parse.urlparse(main["url"]).path).name: main["url"], **{path: part["url"] for path, part in main["include"].items()}}
         for path, url in list(wanted.items()):  # one picture for occlusion, roughness and metal is what the game reads
@@ -438,12 +438,17 @@ def shaped(data, set_name, name, how):
     out, materials = [], {}
     for node, parts in shape.parts.items():
         o = lib.join(parts, node or name)
-        if node:  # Glass, Glow and the like take numbers from the recipe and no picture
-            o.data.uv_layers.remove(o.data.uv_layers["src"])
+        if node:  # Glass, Glow and the like take numbers from the recipe, and pictures only if the shape brings some: shape.pictures = {"Glow": {"emissive": image}}
+            given = getattr(shape, "pictures", {}).get(node, {})
+            if given:
+                o.data.uv_layers["src"].name = "UVMap"  # where `fit` put them
+            else:
+                o.data.uv_layers.remove(o.data.uv_layers["src"])
+                o.data.uv_layers.new(name="UVMap")
             lib.one_material(o, node)
-            o.data.uv_layers.new(name="UVMap")
             lib.weigh(o)
             materials[node] = dict(how.get("materials", {}).get(node, {"tint": [0.5, 0.6, 0.6], "roughness": 0.06, "metallic": 0.0} if node == "Glass" else {}))
+            materials[node].update({role: lib.save(image, built, f"{node}_{role}", 88) for role, image in given.items()})
         else:
             materials[name] = lib.bake(o, looks, size, built, name)
             o.data.uv_layers[0].name = "UVMap"
@@ -664,6 +669,8 @@ def blender_material(entry, slot):
         most = max(max(glow), 1e-6)
         bsdf.inputs["Emission Color"].default_value = (*(v / most for v in glow), 1)
         bsdf.inputs["Emission Strength"].default_value = most
+        if "emissive" in field:
+            links.new(picture("emissive", True).outputs[0], bsdf.inputs["Emission Color"])
     return material
 
 
