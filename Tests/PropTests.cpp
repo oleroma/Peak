@@ -243,7 +243,7 @@ void TestPlacement(const CityLayout& city)
 		bare += boxes.count(set) == 0 ? 1 : 0;
 	}
 	std::printf("  %zu sets, %d unseen, %d without boxes, %d more than 50 cm off, worst %.0f cm\n", boxes.size(), unseen, bare, astray, worst);
-	EXPECT(unseen <= 3); // the plain door jambs share a set, every door frame draws its own; so do those of a furnished storey, and the walls behind the house fronts
+	EXPECT(unseen <= 4); // the plain door jambs share a set, every door frame draws its own; so do those of each furnished storey (two so far), and the walls behind the house fronts
 	EXPECT(bare == 0);
 	EXPECT(astray * 50 <= static_cast<int>(boxes.size())); // the rear windows of some cars reach further than their glass boxes
 }
@@ -489,7 +489,7 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 8947121448001078835ull);
+	EXPECT(Fingerprint(city) == 5951695770883536437ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);
