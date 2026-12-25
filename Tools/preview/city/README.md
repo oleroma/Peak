@@ -15,7 +15,7 @@ z up. `--draft` is 480 x 270 in under a minute, without it the picture is 1280 x
 | `--fov 90` | degrees across. 90 is what the player has |
 | `--ev 0.2` | exposure, one more is half as bright. Without it the picture gets what the camera of the game would settle on, between the two limits of `Quality.h` |
 | `--hour 0` | 0 is deep night, 1 the blue hour, as `peak.Hour` in the game |
-| `--guard 4290 260 90 aim` | a guard at x and y, on the floor below the height of the eye, turned by degrees from east towards south. `aim`, `carry`, `walk`, `leanleft` or `leanright`. More than once for more of them |
+| `--guard 4290 260 90 aim` | a guard at x and y, on the floor below the height of the eye, turned by degrees from east towards south, or `eye` for one who looks at the camera. `aim`, `carry`, `walk`, `leanleft` or `leanright`. More than once for more of them |
 | `--guard-ahead 10 -1.5 walk` | a guard so many metres before the camera and to the right of it, who looks at it. Both also say how bright he is and how bright what he stands before |
 | `--beside game.jpg` | also writes `<picture>_beside.jpg`: the game on the left, the preview on the right |
 | `--reach 4000` | how far around the eye boxes, models and lamps are drawn, cm |

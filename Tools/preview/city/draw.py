@@ -588,7 +588,7 @@ def main():
     parser.add_argument("--noisy", action="store_true", help="without the noise filter")
     parser.add_argument("--keep", action="store_true", help="also saves the light in cd/m2 as <picture>.npy, for other exposures later")
     parser.add_argument("--guard", action="append", nargs="+", default=[], metavar=("X Y YAW", "POSE"),
-                        help="a guard on the floor below the height of the eye, cm, turned by degrees from east towards south. POSE is aim, carry, walk, leanleft or leanright")
+                        help="a guard on the floor below the height of the eye, cm, turned by degrees from east towards south or, with the word eye, to the camera. POSE is aim, carry, walk, leanleft or leanright")
     parser.add_argument("--guard-ahead", action="append", nargs="+", default=[], metavar=("METRES", "SIDE POSE"), help="a guard before the camera, SIDE metres to the right, who looks at it")
     parser.add_argument("--beside", help="a picture of the game: also writes <picture>_beside.jpg")
     options = parser.parse_args()
