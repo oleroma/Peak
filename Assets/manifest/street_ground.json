@@ -1,0 +1,2773 @@
+[
+ {
+  "id": "Street/CatchBasin",
+  "kind": "static_mesh",
+  "title": "Catch basin",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us, with the CC0 textures asphalt_track, metal_plate_02, rust_coarse_01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CatchBasin/CatchBasin.glb",
+    "sha256": "f454764f615b6623fad9e138be19bcce2264c67ca56d424401c09b53642b8606",
+    "bytes": 453440
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55",
+    "bytes": 4445975,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+    "bytes": 2604239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+    "bytes": 565185,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+    "sha256": "22f10597662e8d5268f79960d23c4a03790a2083f9f05d0680c3535152b26843",
+    "bytes": 3527204,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+    "sha256": "5b8801674fa53ff1b6f7853300f50aa7a1b31e69278554803bd957fe9fa7e392",
+    "bytes": 3519719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+    "sha256": "495d3c87da059827ffaf49dae59f967cb3e0b187f4426ab0a47088c3fa83e50b",
+    "bytes": 3685688,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CatchBasin/CatchBasin.glb",
+  "materials": {
+   "Hole": {
+    "tint": [
+     0.0018,
+     0.0018,
+     0.0018
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Iron": {
+    "color": "Surfaces/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+    "normal": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+    "orm": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+    "tint": [
+     0.3,
+     0.27,
+     0.26
+    ],
+    "roughness": 0.95,
+    "metallic": 0.2,
+    "normal_strength": 1.6
+   },
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   },
+   "Patch": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "tint": [
+     2.4,
+     2.9,
+     3.1
+    ],
+    "roughness": 1.0
+   },
+   "Worn": {
+    "color": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "normal": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "tint": [
+     1.0,
+     0.94,
+     0.88
+    ],
+    "roughness": 0.62,
+    "metallic": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 11920,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.6
+   ],
+   [
+    89.7,
+    91.7,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/CoalCover",
+  "kind": "static_mesh",
+  "title": "Coal hole cover",
+  "author": "grafi",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/206a48fa283e4b6b821b9a7b87eabf93",
+  "changes": "From \"Sewer Cover 3D scan\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/CoalCover/CoalCover.glb",
+    "sha256": "f9ba1b5cc91c4fc5c7750d2b7bb602d13ccd2307ae804234006428c52a0a8d4d",
+    "bytes": 62032
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/CoalCover/CoalCover.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 2442,
+  "box_cm": [
+   [
+    -26.8,
+    -26.8,
+    -0.6
+   ],
+   [
+    26.9,
+    27.1,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/CoverGas",
+  "kind": "static_mesh",
+  "title": "Gas valve cover",
+  "author": "Poly Haven",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/water_manhole_cover",
+  "changes": "From \"Water Manhole Cover\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/CoverGas/CoverGas.glb",
+    "sha256": "c51e8ea66322fce6b8290149e7a0f68b1661e9d88b03fd5b3557810b250efb9b",
+    "bytes": 44468
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/CoverGas/CoverGas.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 1797,
+  "box_cm": [
+   [
+    -20.4,
+    -19.9,
+    -0.6
+   ],
+   [
+    20.6,
+    19.5,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CoverUtility",
+  "kind": "static_mesh",
+  "title": "Utility lid",
+  "author": "James",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/d36b497645f14a2699d48ed727380738",
+  "changes": "From \"Square Manhole Cover #3DST37\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/CoverUtility/CoverUtility.glb",
+    "sha256": "59d72bac5ef92dc4136dc401310b159b2fea0ee5bee2e082f71ba6d0ac1f1faf",
+    "bytes": 134264
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/CoverUtility/CoverUtility.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 5615,
+  "box_cm": [
+   [
+    -33.6,
+    -48.5,
+    -0.6
+   ],
+   [
+    33.4,
+    48.3,
+    1.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/CoverWater",
+  "kind": "static_mesh",
+  "title": "Water valve cover",
+  "author": "Poly Haven",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/water_manhole_cover",
+  "changes": "From \"Water Manhole Cover\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/CoverWater/CoverWater.glb",
+    "sha256": "1c3e3c8b244e49cb39add763b56f552b0c0b480eba92a57b451abfd2f6fccc19",
+    "bytes": 46416
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/CoverWater/CoverWater.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 1775,
+  "box_cm": [
+   [
+    -20.7,
+    -20.8,
+    -0.6
+   ],
+   [
+    19.8,
+    23.4,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagA",
+  "kind": "static_mesh",
+  "title": "Pavement flag, whole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagA/FlagA.glb",
+    "sha256": "04ce1c9b8d86a0012fe07015082932a0e9c593f048aa2b1f4b925a91175ebcba",
+    "bytes": 91704
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagA/FlagA.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 3730,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagB",
+  "kind": "static_mesh",
+  "title": "Pavement flag, whole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagB/FlagB.glb",
+    "sha256": "33acc9636ed8b88019563b4e112266b0d799e45e30b3a0c6d3a0ef272f4116c7",
+    "bytes": 66388
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagB/FlagB.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 2578,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagC",
+  "kind": "static_mesh",
+  "title": "Pavement flag, whole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagC/FlagC.glb",
+    "sha256": "66019fc4b27064eb325e2f92d6c021864bbd50eaf7634fc475ddaf2e32116781",
+    "bytes": 77392
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagC/FlagC.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 3052,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagCrackedA",
+  "kind": "static_mesh",
+  "title": "Pavement flag, cracked",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagCrackedA/FlagCrackedA.glb",
+    "sha256": "08ccfe981ac1384e98d8591ec473040dd45d437ec6d7ec38f4a5f589cbc98cd7",
+    "bytes": 144500
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagCrackedA/FlagCrackedA.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 5770,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagCrackedB",
+  "kind": "static_mesh",
+  "title": "Pavement flag, cracked",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagCrackedB/FlagCrackedB.glb",
+    "sha256": "9dd8637b73f9309153bd2abb7871cb2a632527762cdb9caf693fefbdd4bfeb63",
+    "bytes": 167772
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagCrackedB/FlagCrackedB.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 6848,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagCrackedC",
+  "kind": "static_mesh",
+  "title": "Pavement flag, cracked",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagCrackedC/FlagCrackedC.glb",
+    "sha256": "a33ff81aa9c0a6b297ffba289e8766263a1b1f012626140d010d900491daebc5",
+    "bytes": 171612
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagCrackedC/FlagCrackedC.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 6848,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagD",
+  "kind": "static_mesh",
+  "title": "Pavement flag, whole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagD/FlagD.glb",
+    "sha256": "7820024c8d92abaae14a178be09a98dc0b7f768b1c7b84ebad6e3c406a7300f0",
+    "bytes": 70944
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagD/FlagD.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 2804,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagE",
+  "kind": "static_mesh",
+  "title": "Pavement flag, whole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagE/FlagE.glb",
+    "sha256": "d714bfad056c1b9b789a2daa3d93300b1ae876ecbf173518a6be383c07035fe0",
+    "bytes": 67904
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagE/FlagE.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 2660,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagF",
+  "kind": "static_mesh",
+  "title": "Pavement flag, whole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagF/FlagF.glb",
+    "sha256": "cb3a44b86f9db2be71d464b4a6a4f0a00b0703649dfa29d00c56c753355a7b32",
+    "bytes": 107408
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagF/FlagF.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 4454,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagHalf",
+  "kind": "static_mesh",
+  "title": "Pavement flag, half",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagHalf/FlagHalf.glb",
+    "sha256": "8b64590c98628757d540895541b5c7e8d3df4f6835fdb173779aec011989023a",
+    "bytes": 48324
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagHalf/FlagHalf.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 1854,
+  "box_cm": [
+   [
+    -30.8,
+    -62.0,
+    -1.6
+   ],
+   [
+    30.8,
+    62.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/FlagPatched",
+  "kind": "static_mesh",
+  "title": "Pavement flag, patched",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FlagPatched/FlagPatched.glb",
+    "sha256": "c20632bae5b039cb1b2bece236524f164b0d98bd8364ad43fd14f0c3f9c03a4f",
+    "bytes": 115824
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/FlagPatched/FlagPatched.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 4820,
+  "box_cm": [
+   [
+    -62.0,
+    -62.0,
+    -1.6
+   ],
+   [
+    62.0,
+    62.0,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbA",
+  "kind": "static_mesh",
+  "title": "Granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbA/KerbA.glb",
+    "sha256": "908084e7472c440fcba5a135414b3704116b9c69c6c62e60a849f10a40dc192f",
+    "bytes": 171048
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbA/KerbA.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbB",
+  "kind": "static_mesh",
+  "title": "Granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbB/KerbB.glb",
+    "sha256": "e7c78a4ae333eebb9ff253e25983d62144467392670e80dffbb0f1dcf9a3dba7",
+    "bytes": 170824
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbB/KerbB.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbC",
+  "kind": "static_mesh",
+  "title": "Granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbC/KerbC.glb",
+    "sha256": "c841ac7a45f372de12c8880fb80d17c0d415081ef3a8eb62afb5203e20d12727",
+    "bytes": 170408
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbC/KerbC.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbConcrete",
+  "kind": "static_mesh",
+  "title": "Concrete kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbConcrete/KerbConcrete.glb",
+    "sha256": "efc1043adf338c403327cdc1fa8b356a9a389e6a044ac0b369d65efd4833b347",
+    "bytes": 170932
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbConcrete/KerbConcrete.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbCurve30",
+  "kind": "static_mesh",
+  "title": "Granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbCurve30/KerbCurve30.glb",
+    "sha256": "4e9d44b0807d05c378be98198f8bd1068795942e321916edff8a5561631fdae7",
+    "bytes": 171172
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbCurve30/KerbCurve30.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    0.3,
+    260.0,
+    -12.4
+   ],
+   [
+    157.9,
+    316.7,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbD",
+  "kind": "static_mesh",
+  "title": "Granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbD/KerbD.glb",
+    "sha256": "bbe800c4c5e2286c3ef1e4b8a22f48ff96625f4b492148269af43331cde2deb5",
+    "bytes": 170760
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbD/KerbD.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbRamp",
+  "kind": "static_mesh",
+  "title": "Asphalt ramp at a kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us, with the CC0 textures asphalt_track, rusty_metal_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/KerbRamp/KerbRamp.glb",
+    "sha256": "dddf1ba2ff28fd31b65a846b7f6d21d0dd8c72b7b42b7730f559b1d49faee55c",
+    "bytes": 540136
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_03/rusty_metal_03_arm_2k.jpg",
+    "sha256": "56de7c23d6a02bab548a70784ad1542680f978c294904350994f43c626a59a01",
+    "bytes": 2197256,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_03/rusty_metal_03_diff_2k.jpg",
+    "sha256": "7bd898b6218ab9fb9ddbe07fa7706efb761552252f3e0dc78798b03fef2b2fa2",
+    "bytes": 2860689,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg",
+    "sha256": "3b4074ac7b6d9c489abcafd2dababfeedd9dc4b8d2d1156d48de4aee3f186543",
+    "bytes": 2697389,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/KerbRamp/KerbRamp.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   },
+   "Patch": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "tint": [
+     2.2,
+     2.6,
+     2.8
+    ],
+    "roughness": 1.0
+   },
+   "Yellow": {
+    "color": "Surfaces/rusty_metal_03/rusty_metal_03_diff_2k.jpg",
+    "normal": "Surfaces/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/rusty_metal_03/rusty_metal_03_arm_2k.jpg",
+    "tint": [
+     0.95,
+     0.8,
+     0.62
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 17638,
+  "box_cm": [
+   [
+    -89.7,
+    -67.0,
+    -12.4
+   ],
+   [
+    89.7,
+    108.9,
+    2.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbShort",
+  "kind": "static_mesh",
+  "title": "Granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbShort/KerbShort.glb",
+    "sha256": "c0cbbfaac46d0adfae849c6029c96873805a2fdfc0d17f40d990e2fe66439d77",
+    "bytes": 92048
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbShort/KerbShort.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 3842,
+  "box_cm": [
+   [
+    -44.7,
+    0.0,
+    -12.4
+   ],
+   [
+    44.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbSteel",
+  "kind": "static_mesh",
+  "title": "Kerb with a steel face",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbSteel/KerbSteel.glb",
+    "sha256": "34eb9db7dfc3828291b93137688d0510d8bea3d086ca0bcf68b60bb6838c01bc",
+    "bytes": 170896
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbSteel/KerbSteel.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/KerbYellow",
+  "kind": "static_mesh",
+  "title": "Granite kerb, painted yellow",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/KerbYellow/KerbYellow.glb",
+    "sha256": "69eb11fd34cb597a263af39b5fcee696154eb785b4b67504448ffa4bb60978cb",
+    "bytes": 171216
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   }
+  ],
+  "main": "Street/KerbYellow/KerbYellow.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 2048,
+  "triangles": 7202,
+  "box_cm": [
+   [
+    -89.7,
+    0.0,
+    -12.4
+   ],
+   [
+    89.7,
+    16.8,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/ManholeA",
+  "kind": "static_mesh",
+  "title": "Water manhole",
+  "author": "Poly Haven",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/water_manhole_cover",
+  "changes": "From \"Water Manhole Cover\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/ManholeA/ManholeA.glb",
+    "sha256": "66209e0a7b19f55c3cbed90f8ca119d4e13bb39c6f9e0a207fc005c65bbcaf7d",
+    "bytes": 177388
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/ManholeA/ManholeA.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 6724,
+  "box_cm": [
+   [
+    -53.1,
+    -51.5,
+    -0.6
+   ],
+   [
+    56.1,
+    52.0,
+    1.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/ManholeB",
+  "kind": "static_mesh",
+  "title": "Sewer manhole",
+  "author": "grafi",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/206a48fa283e4b6b821b9a7b87eabf93",
+  "changes": "From \"Sewer Cover 3D scan\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/ManholeB/ManholeB.glb",
+    "sha256": "92c162a6bec99d05c151d0cba7ff73b5760c406e44dd31b68a7c90c85716bff1",
+    "bytes": 198996
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/ManholeB/ManholeB.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 8277,
+  "box_cm": [
+   [
+    -57.4,
+    -50.9,
+    -0.6
+   ],
+   [
+    57.8,
+    52.0,
+    1.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/ManholeC",
+  "kind": "static_mesh",
+  "title": "Square manhole",
+  "author": "James",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/d36b497645f14a2699d48ed727380738",
+  "changes": "From \"Square Manhole Cover #3DST37\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0).",
+  "files": [
+   {
+    "path": "Street/ManholeC/ManholeC.glb",
+    "sha256": "fe757b68c1ce328f7eb742e8389b5bbf5dd030459649a17ad4403fbdcadd67d9",
+    "bytes": 193908
+   },
+   {
+    "path": "Street/Ground/Covers_Color.jpg",
+    "sha256": "908e625f27fd0ae5d04dd2249cdb0e43ee2ab2742e85b4ddfbe0f087bcd96dd4",
+    "bytes": 1226797
+   },
+   {
+    "path": "Street/Ground/Covers_Normal.jpg",
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
+   },
+   {
+    "path": "Street/Ground/Covers_ORM.jpg",
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
+   }
+  ],
+  "main": "Street/ManholeC/ManholeC.glb",
+  "materials": {
+   "Cover": {
+    "color": "Street/Ground/Covers_Color.jpg",
+    "normal": "Street/Ground/Covers_Normal.jpg",
+    "orm": "Street/Ground/Covers_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.1
+  ],
+  "max_texture": 4096,
+  "triangles": 8304,
+  "box_cm": [
+   [
+    -62.0,
+    -61.4,
+    -0.6
+   ],
+   [
+    62.0,
+    61.4,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/PavementCorner",
+  "kind": "static_mesh",
+  "title": "Pavement corner with a granite kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/PavementCorner/PavementCorner.glb",
+    "sha256": "d03da859f42c34acf39c969478def731119838142475a435e4beb6141d59e9b8",
+    "bytes": 760844
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ],
+  "main": "Street/PavementCorner/PavementCorner.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   },
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.35,
+   0.08
+  ],
+  "max_texture": 4096,
+  "triangles": 31003,
+  "box_cm": [
+   [
+    0.3,
+    0.3,
+    -12.4
+   ],
+   [
+    316.7,
+    316.7,
+    1.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/RoadPlate",
+  "kind": "static_mesh",
+  "title": "Road plate",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us, with the CC0 textures asphalt_track, metal_plate_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/RoadPlate/RoadPlate.glb",
+    "sha256": "63c0c6d198feaa0b61d6fd753285f17ff37c23a36153ade167a8e10aae90b530",
+    "bytes": 74868
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55",
+    "bytes": 4445975,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+    "bytes": 2604239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+    "bytes": 565185,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/RoadPlate/RoadPlate.glb",
+  "materials": {
+   "Hole": {
+    "tint": [
+     0.0018,
+     0.0018,
+     0.0018
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Patch": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "tint": [
+     2.0,
+     2.4,
+     2.6
+    ],
+    "roughness": 1.0
+   },
+   "Steel": {
+    "color": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "normal": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.54,
+     0.48
+    ],
+    "roughness": 0.85,
+    "metallic": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.2
+  ],
+  "max_texture": 2048,
+  "triangles": 2564,
+  "box_cm": [
+   [
+    -145.4,
+    -97.9,
+    -0.5
+   ],
+   [
+    144.5,
+    101.9,
+    1.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/SteamStack",
+  "kind": "static_mesh",
+  "title": "Steam chimney",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us, with the CC0 textures asphalt_track, metal_plate_02, rust_coarse_01, rusty_metal_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/SteamStack/SteamStack.glb",
+    "sha256": "cb75005ed47e9c18a359406b516aac4dc64ef4370e2438ec20633502ac790599",
+    "bytes": 215976
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55",
+    "bytes": 4445975,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+    "bytes": 2604239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+    "bytes": 565185,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+    "sha256": "22f10597662e8d5268f79960d23c4a03790a2083f9f05d0680c3535152b26843",
+    "bytes": 3527204,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+    "sha256": "5b8801674fa53ff1b6f7853300f50aa7a1b31e69278554803bd957fe9fa7e392",
+    "bytes": 3519719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+    "sha256": "495d3c87da059827ffaf49dae59f967cb3e0b187f4426ab0a47088c3fa83e50b",
+    "bytes": 3685688,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+    "sha256": "500189e41e84d017937608171370b18e862d2c6d808c2b98963b8e23642b1cd4",
+    "bytes": 705888,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a",
+    "bytes": 1952454,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "sha256": "a7aa9c3e4b6859c723c8e9dc5b96d7ed6eed863271358a91641c727555da75ce",
+    "bytes": 1307478,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/SteamStack/SteamStack.glb",
+  "materials": {
+   "Hole": {
+    "tint": [
+     0.0018,
+     0.0018,
+     0.0018
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Iron": {
+    "color": "Surfaces/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+    "normal": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+    "orm": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+    "tint": [
+     0.3,
+     0.27,
+     0.26
+    ],
+    "roughness": 0.95,
+    "metallic": 0.2,
+    "normal_strength": 1.6
+   },
+   "Orange": {
+    "color": "Surfaces/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "normal": "Surfaces/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+    "tint": [
+     0.95,
+     0.17,
+     0.015
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "normal_strength": 0.5
+   },
+   "Patch": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "tint": [
+     2.2,
+     2.6,
+     2.8
+    ],
+    "roughness": 1.0
+   },
+   "White": {
+    "color": "Surfaces/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "normal": "Surfaces/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.9,
+     0.86
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "normal_strength": 0.5
+   },
+   "Worn": {
+    "color": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "normal": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "tint": [
+     1.0,
+     0.94,
+     0.88
+    ],
+    "roughness": 0.62,
+    "metallic": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7116,
+  "box_cm": [
+   [
+    -65.1,
+    -63.3,
+    -0.4
+   ],
+   [
+    67.2,
+    65.1,
+    240.8
+   ]
+  ]
+ },
+ {
+  "id": "Surfaces/StreetAsphalt",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 404,
+  "max_texture": 2048,
+  "title": "Asphalt 04",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/asphalt_04",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/asphalt_04/asphalt_04_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_04/asphalt_04_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_04/asphalt_04_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.55,
+    0.57,
+    0.6
+   ],
+   "WearColor": [
+    0.16,
+    0.16,
+    0.155
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Dirt": 0.3,
+   "DirtCm": 30.0,
+   "Dust": 0.12,
+   "Vary": 0.0,
+   "Blotches": 0.35,
+   "PlainRoughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Surfaces/asphalt_04/asphalt_04_diff_2k.jpg",
+    "sha256": "e02ac16d23ea97008c2507cf58bfad7c18a3b5933b5bdea14f7f90f33a784976",
+    "bytes": 3999385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_04/asphalt_04_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_04/asphalt_04_nor_gl_2k.jpg",
+    "sha256": "16ab393a8e9135ff1f30545bc0bc46b7b7f79da8db881bcb0da22cd12d528257",
+    "bytes": 4581129,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_04/asphalt_04_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_04/asphalt_04_arm_2k.jpg",
+    "sha256": "c302965bb3c3efc151215a797b9996e941d68f1f167c514f15fb008bdcac2479",
+    "bytes": 2548131,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_04/asphalt_04_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/StreetAsphaltPatch",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 2048,
+  "title": "Asphalt track",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/asphalt_track",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    2.4,
+    2.9,
+    3.1
+   ],
+   "WearColor": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 0.3,
+   "Dirt": 0.2,
+   "DirtCm": 20.0,
+   "Dust": 0.08,
+   "Vary": 0.0,
+   "Blotches": 0.2,
+   "PlainRoughness": 0.85
+  },
+  "files": [
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/StreetGranite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 100,
+  "max_texture": 2048,
+  "title": "Gravel embedded concrete",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/gravel_embedded_concrete",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.8,
+    0.87,
+    0.96
+   ],
+   "WearColor": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.3,
+   "EdgeCm": 1.2,
+   "Dirt": 0.5,
+   "DirtCm": 8.0,
+   "Dust": 0.1,
+   "Vary": 0.1,
+   "Blotches": 0.25,
+   "PlainRoughness": 0.75
+  },
+  "files": [
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/StreetPavement",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 500,
+  "max_texture": 4096,
+  "title": "New York pavement, 4 x 4 flags",
+  "author": "Peak",
+  "source": "Tools/assets/street/ground_pictures.py",
+  "changes": "Drawn by us from the CC0 textures brushed_concrete_03, brushed_concrete_2, granular_concrete, gravel_embedded_concrete from polyhaven.com.",
+  "materials": {
+   "surface": {
+    "color": "Street/Ground/Pavement_Color.jpg",
+    "normal": "Street/Ground/Pavement_Normal.jpg",
+    "orm": "Street/Ground/Pavement_ORM.jpg"
+   }
+  },
+  "look": {
+   "Wear": 0.0,
+   "WearColor": [
+    0.4,
+    0.39,
+    0.37
+   ],
+   "EdgeCm": 0.4,
+   "Dirt": 0.2,
+   "DirtCm": 15.0,
+   "Dust": 0.1,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "PlainRoughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Street/Ground/Pavement_Color.jpg",
+    "sha256": "c9fbd92234a33faf7a5b0676a233e4eb2d7e02d742fd5b63b6959eebc634b59e",
+    "bytes": 4365136
+   },
+   {
+    "path": "Street/Ground/Pavement_Normal.jpg",
+    "sha256": "5bab832858c9b9e6e524909133d31b4e65065de36ba811c40fe77d949abdb6e6",
+    "bytes": 7393781
+   },
+   {
+    "path": "Street/Ground/Pavement_ORM.jpg",
+    "sha256": "616dc0b0c72f4e61b5b73ed899642d1ff9469b675018757b42520f793dcd9e12",
+    "bytes": 491559
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/StreetSetts",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 250,
+  "max_texture": 2048,
+  "title": "Cobblestone pavement",
+  "author": "Poly Haven",
+  "source": "https://polyhaven.com/a/cobblestone_pavement",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Surfaces/cobblestone_pavement/cobblestone_pavement_diff_2k.jpg",
+    "normal": "Surfaces/cobblestone_pavement/cobblestone_pavement_nor_gl_2k.jpg",
+    "orm": "Surfaces/cobblestone_pavement/cobblestone_pavement_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.85,
+    0.92,
+    1.0
+   ],
+   "Wear": 0.0,
+   "EdgeCm": 0.8,
+   "Dirt": 0.3,
+   "DirtCm": 20.0,
+   "Dust": 0.1,
+   "Vary": 0.0,
+   "Blotches": 0.25,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Surfaces/cobblestone_pavement/cobblestone_pavement_diff_2k.jpg",
+    "sha256": "e4c9917cd32faecd56986e029c63d8662ab99075448e5b3f0d862493577b731a",
+    "bytes": 3437228,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_pavement/cobblestone_pavement_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/cobblestone_pavement/cobblestone_pavement_nor_gl_2k.jpg",
+    "sha256": "78834e893939745d66ae7adac38b060a29239b26b7fdbe3bf3200daf98751d70",
+    "bytes": 2724539,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_pavement/cobblestone_pavement_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/cobblestone_pavement/cobblestone_pavement_arm_2k.jpg",
+    "sha256": "5c7623d9f780b8b404e95d75738c7372354b206b1e6dc20c8c8195a46d4a5431",
+    "bytes": 1718347,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_pavement/cobblestone_pavement_arm_2k.jpg"
+   }
+  ]
+ }
+]
