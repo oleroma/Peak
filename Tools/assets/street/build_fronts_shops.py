@@ -1,12 +1,13 @@
 """Builds the ground floors of the street's houses: shops with what is behind their panes and before their doors, house doors,
 and the small things that hang and stand there. Runs in Blender's Python, after fronts_signs.py has drawn the sheets:
 
-    /opt/bl/bin/python -I fronts_signs.py a shutter paint
+    /opt/bl/bin/python -I fronts_signs.py a b shutter paint
     /opt/bl/bin/python -I build_fronts_shops.py Deli Bar Coffee      # or without names: all
 
 Centimetres, x to the right as seen from the street, y towards the street, z up; the wall plane is y = 0. A ground floor is
 406.4 high (`fronts_lib.GROUND`) and fills its whole rectangle.
 """
+import contextlib
 import functools
 import json
 import math
@@ -40,12 +41,15 @@ class Batch:
 
     def __init__(self, sheet):
         self.sheet, self.points, self.faces, self.uvs, self.soft = sheet, [], [], [], []
-        self.frame = None  # (origin, degrees around z): what follows is built around its own zero point
+        self.frame = None  # (origin, degrees around z or a matrix): what follows is built around its own zero point
 
     def _put(self, p):
         if not self.frame:
             return p
         (ox, oy, oz), yaw = self.frame
+        if isinstance(yaw, mathutils.Matrix):
+            q = yaw @ V(p)
+            return (ox + q.x, oy + q.y, oz + q.z)
         c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         return (ox + p[0] * c - p[1] * s, oy + p[0] * s + p[1] * c, oz + p[2])
 
@@ -386,6 +390,18 @@ class Shop(fronts.Kit):
         for a, b in ((self.x0, self.x0 + 12), (self.x1 - 12, self.x1)):
             self.box((a, -34, 0), (b, 0, GROUND), slot, bevel=0, skip="-z")
 
+    def shell(self, top, slot="Front"):
+        """What closes the wall over the shop, from `top` upwards."""
+        self.box((self.x0, -30, top), (self.x1, 0, GROUND), slot, bevel=0, skip="+x-x")
+
+    def pier(self, x0, x1, top, out=4.0, slot="Front", foot=None, low=16, joints=(), back=-34):
+        """A plain pillar at the end of a shop, of slabs with open joints, on a foot of its own."""
+        cuts = [0 if not foot else low, *joints, top]
+        for a, b in zip(cuts, cuts[1:]):
+            self.box((x0, back, a), (x1, out, b), slot, bevel=.8, skip="-z" if a == 0 else "")
+        if foot:
+            self.box((x0, back, 0), (x1, out + 1.4, low), foot, bevel=.7, skip="-z")
+
     def cornice(self, z, style="classic", slot="Front", out=21, breaks=()):
         """The storefront's own cornice from z up to the end of the ground floor."""
         h, k = GROUND - z, out / 21
@@ -678,7 +694,7 @@ class Shop(fronts.Kit):
         t, x = self.things, x0
         while x < x1 - 4:
             if kind == "box":
-                n = r.choice(choice["box"]) if choice and "box" in choice else r.randrange(signs.BOXES)
+                n = r.choice(choice["box"]) if choice and "box" in choice else r.randrange(self.page.count("box"))
                 _, _, pw, ph = self.page.layout()[f"box{n}"]
                 h = min(room * r.uniform(.72, .97), 34)
                 w = h * pw / ph
@@ -692,7 +708,7 @@ class Shop(fronts.Kit):
                         t.box((x + .15, y - back - d, z), (x + w - .15, y - back, z + h), f"box{n}", yaw=r.gauss(0, 1.6), skip="-z-y")
                     x += w + .25
             elif kind == "can":
-                n, rad, h = r.randrange(signs.CANS), r.choice((3.7, 4.0, 4.6)), r.choice((10.5, 11.5, 8.0))
+                n, rad, h = r.randrange(self.page.count("can")), r.choice((3.7, 4.0, 4.6)), r.choice((10.5, 11.5, 8.0))
                 for _ in range(r.randint(2, 5)):
                     if x + rad * 2 > x1:
                         x = x1
@@ -702,7 +718,7 @@ class Shop(fronts.Kit):
                             t.lathe((x + rad, y - rad - r.uniform(0, 1.2), z + level * (h + .1)), [(rad, 0, 0), (rad, h, 1)], f"can{n}", 7, 180, 0, cap=".aluminium")
                     x += rad * 2 + .3
             elif kind == "bag":
-                n, w = r.randrange(signs.BAGS), r.uniform(15, 20)
+                n, w = r.randrange(self.page.count("bag")), r.uniform(15, 20)
                 h = min(w * 1.36, room)
                 for _ in range(r.randint(1, 3)):
                     if x + w > x1:
@@ -711,8 +727,32 @@ class Shop(fronts.Kit):
                     if r.random() < full:
                         self.bag(x, y - r.uniform(0, 2), z, w, h, n, r)
                     x += w * .97
+            elif kind == "paint":  # cans with a lid
+                n = r.randrange(self.page.count("paint"))
+                for _ in range(r.randint(2, 4)):
+                    if x + 17 > x1:
+                        x = x1
+                        break
+                    if r.random() < full:
+                        paint_can(t, x + 8.5, y - 9, z, n, 8.0, min(18.6, room))
+                    x += 17
+            elif kind in ("pill", "screw", "suds"):  # small boxes of one sort side by side and on each other
+                n = r.randrange(self.page.count(kind))
+                _, _, pw, ph = self.page.layout()[f"{kind}{n}"]
+                h = min(room, {"pill": r.choice((6.5, 7.5, 9.0)), "screw": r.choice((8.0, 10.0)), "suds": r.uniform(19, 26)}[kind])
+                w, back = h * pw / ph, r.uniform(0, 1.4)
+                many, up = r.randint(2, 4) if kind != "suds" else r.randint(1, 4), max(1, min(3, int(room * .94 // h)))
+                many = min(many, int((x1 - x) / w))
+                if many < 1:
+                    break
+                tall = [r.randint(max(1, up - 1), up) if r.random() < full else 0 for _ in range(many)]
+                for i, c in enumerate(tall):
+                    for level in range(c):  # faces that a neighbour hides are left out
+                        gone = "-z-y" + ("-x" if i and tall[i - 1] > level else "") + ("+x" if i + 1 < many and tall[i + 1] > level else "") + ("+z" if level + 1 < c else "")
+                        t.box((x + w * i, y - back - min(w * .6, 8), z + h * level), (x + w * (i + 1) - .12, y - back, z + h * (level + 1) - .1), f"{kind}{n}", skip=gone)
+                x += w * many + r.uniform(.4, 1.4)
             elif kind in ("drink", "bottle"):
-                n = r.randrange(signs.DRINKS) if kind == "drink" else r.randrange(16)
+                n = r.randrange(self.page.count("drink" if kind == "drink" else "liquor"))
                 rad = r.uniform(3.0, 3.5) if kind == "drink" else r.uniform(3.6, 4.3)
                 for _ in range(r.randint(2, 4) if kind == "drink" else 1):
                     if x + rad * 2 > x1:
@@ -770,7 +810,7 @@ class Shop(fronts.Kit):
         self.shine.sheet_of(x0 + 3, z1 + 3, x1 - 3, z1 + 21, y + .4, ".fridge")
         w = (x1 - x0) / doors
         for a in (x0, x1 - 3):
-            t.box((a, y - deep, 14), (a + 3, y - 4, z1), key, skip="-y")
+            t.box((a, y - deep, 14), (a + 3, y - 5, z1), key, skip="-y")
         self.shine.sheet_of(x0, 14, x1, z1, y - deep + 1, ".fridge")
         for i in range(doors):
             a, b = x0 + w * i, x0 + w * (i + 1)
@@ -1525,8 +1565,1059 @@ def door_c():
     k.done("Entrance of an apartment house, iron and glass, 140 wide")
 
 
+# ---------------------------------------------------------------- the second row: pharmacy, laundry, hardware, pizza, nails, bank
+
+
+@contextlib.contextmanager
+def placed(t, at, turn=0.0):
+    """What is built inside stands around its own zero point `at`, turned by degrees around z or by a matrix."""
+    was, t.frame = t.frame, (at, turn)
+    try:
+        yield t
+    finally:
+        t.frame = was
+
+
+def tip(degrees):
+    """Tips something that lies flat towards the street: with 90 its top looks at the viewer."""
+    return mathutils.Matrix.Rotation(-math.radians(degrees), 3, "X")
+
+
+def disc(t, r, key, h=0.0, sides=20, sweep=(0, 360), fill=.98):
+    """A round picture that looks up; seen from the street its upper edge is the far one. `sweep` leaves a piece out."""
+    u0, v0, u1, v1 = t.sheet.uv(key)
+    whole = sweep[1] - sweep[0] >= 360
+    n = sides if whole else max(3, round(sides * (sweep[1] - sweep[0]) / 360) + 1)
+    turns = [math.radians(sweep[0] + (sweep[1] - sweep[0]) * i / (n if whole else n - 1)) for i in range(n)]
+    ring = ([] if whole else [(0.0, 0.0)]) + [(math.cos(a), math.sin(a)) for a in turns]
+    t.face([(r * c, r * s, h) for c, s in ring], [((u0 + u1) / 2 + c * fill * (u1 - u0) / 2, (v0 + v1) / 2 - s * fill * (v1 - v0) / 2) for c, s in ring], (0, 0, 1))
+
+
+def wheel(t, at, profile, key, sides=16, cap=None, **more):
+    """A round thing whose axis points to the street: `profile` is (radius, how far it stands out, v)."""
+    with placed(t, at, tip(90)):
+        t.lathe((0, 0, 0), profile, key, sides, cap=cap, **more)
+
+
+def flat(t, points, y0, y1, key, back=False):
+    """A flat piece cut along an outline of (x, z), from y0 to its front at y1."""
+    q = t.sheet.uv(key)
+    m = ((q[0] + q[2]) / 2, (q[1] + q[3]) / 2)
+    n, cx, cz = len(points), sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points)
+    turn = sum(points[i][0] * points[(i + 1) % n][1] - points[(i + 1) % n][0] * points[i][1] for i in range(n))
+    points = points if turn > 0 else points[::-1]
+    at = len(t.points)
+    t.points += [t._put((x, y1, z)) for x, z in points]
+    t.faces.append(tuple(range(at, at + n))[::-1])  # y runs towards the viewer, so what turns left there turns right here
+    t.uvs.append([m] * n)
+    t.soft.append(False)
+    if back:
+        at = len(t.points)
+        t.points += [t._put((x, y0, z)) for x, z in points]
+        t.faces.append(tuple(range(at, at + n)))
+        t.uvs.append([m] * n)
+        t.soft.append(False)
+    for i in range(n):
+        (xa, za), (xb, zb) = points[i], points[(i + 1) % n]
+        t.face([(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)], [m] * 4, (zb - za, 0, xa - xb))
+
+
+def strips(k, x0, x1, ys, z, n=3, key=".cold"):
+    """Lamps under the ceiling in long lines from side to side."""
+    t, w = k.things, (x1 - x0) / n
+    for y in ys:
+        for i in range(n):
+            a, b = x0 + w * i + 4, x0 + w * (i + 1) - 4
+            t.box((a, y - 9, z), (b, y + 9, z + 5), ".plastic_white", skip="+z")
+            for d in (-4.5, 4.5):
+                k.shine.tube([(a + 3, y + d, z - 1.4), (b - 3, y + d, z - 1.4)], 1.5, key, 6)
+
+
+def gondola(k, x, y0, y1, high, shelves, kinds, seed=0, half=20, key=".plastic_white", ends=("pill", "bag", "suds")):
+    """A free shelf that runs into the shop from y1 back to y0: goods on both long sides and at the end that looks to the street."""
+    t = k.things
+    t.box((x - 1.2, y0, .8), (x + 1.2, y1, high), key, skip="-z")
+    t.box((x - half, y0, .8), (x + half, y1, 11), key, skip="-z")
+    t.box((x - half - .6, y0, high), (x + half + .6, y1 + 1.6, high + 2.4), key)
+    t.box((x - half, y1 - .1, .8), (x + half, y1 + 1.5, high), key, skip="-z")
+    with placed(t, (x, 0, 0), -90):
+        k.rack(-y1 + .4, -y0 - .4, 13, high, half - 1, half - 2.4, shelves, kinds, key, seed, sides=False, back=None)
+    with placed(t, (x, 0, 0), 90):
+        k.rack(y0 + .4, y1 - .4, 13, high, half - 1, half - 2.4, shelves, kinds, key, seed + 1, sides=False, back=None)
+    k.rack(x - half + 1.5, x + half - 1.5, 13, high - 6, y1 + 16, 14, shelves, ends, key, seed + 2, sides=False, back=None)
+
+
+def plus(t, x, y, z, size, key="cross", arm=.36, way=0):
+    """The cross of a picture without its corners, middle at (x, y, z). It looks to the street, or with `way` +1 or -1 along x."""
+    u0, v0, u1, v1 = t.sheet.uv(key)
+    a, b = size / 2, size / 2 * arm
+    for p0, q0, p1, q1 in ((-b, -a, b, a), (-a, -b, -b, b), (b, -b, a, b)):
+        corners = ((p0, q0), (p1, q0), (p1, q1), (p0, q1))
+        uv = [((u0 + u1) / 2 + p / size * (u1 - u0), (v0 + v1) / 2 + q / size * (v1 - v0)) for p, q in corners]
+        # Who looks at it from the right has the wall at the right hand, from the left the street.
+        t.face([(x, y - way * p, z + q) if way else (x + p, y, z + q) for p, q in corners], uv, (way, 0 if way else 1, 0))
+
+
+def blade_cross(k, x, y0, y1, z0, thick=15, arm=.36, on=(0, 0)):
+    """The green cross of a pharmacy on two steel arms over the pavement: lit on both faces, with a line of light along its edges.
+    `on`: where the wall is behind the lower and the upper arm."""
+    t, s = k.things, y1 - y0
+    cy, cz, a, b = (y0 + y1) / 2, z0 + s / 2, s / 2, s / 2 * arm
+    ring = [(-b, -a), (b, -a), (b, -b), (a, -b), (a, b), (b, b), (b, a), (-b, a), (-b, b), (-a, b), (-a, -b), (-b, -b)]
+    m = [t.sheet.uv(".black")[:2]] * 4
+    for (p, q), (p1, q1) in zip(ring, ring[1:] + ring[:1]):
+        t.face([(x - thick / 2, cy + p, cz + q), (x + thick / 2, cy + p, cz + q), (x + thick / 2, cy + p1, cz + q1), (x - thick / 2, cy + p1, cz + q1)], m, (0, q1 - q, p - p1))
+    for way in (-1, 1):
+        plus(k.shine, x + way * thick / 2, cy, cz, s, arm=arm, way=way)
+        k.shine.tube([(x + way * (thick / 2 - 1.8), cy + p * 1.014, cz + q * 1.014) for p, q in ring + ring[:1]], .9, ".neon_green", 5, ends=False)
+    for z, y in ((cz - b * .55, on[0]), (cz + b * .55, on[1])):
+        t.tube([(x, y, z), (x, y0 + 1, z)], 2.2, ".galvanised", 8)
+        t.box((x - 6, y - 1, z - 6), (x + 6, y + 1.6, z + 6), ".galvanised", skip="-y")
+
+
+def machine(k, x0, x1, z0, z1, y, r, drum, low=0.0, front=".steel_light", ring=".chrome", panel=True):
+    """The front of a washer or a dryer with its round door; `y` is its plane, `low` moves the door down from the middle."""
+    t = k.things
+    t.box((x0 + .6, y - 30, z0 + .6), (x1 - .6, y, z1 - .6), front, skip="-y-z")
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2 - low
+    wheel(t, (cx, y, cz), [(r + 4.2, 0, 0), (r + 4.2, 2.6, .3), (r + 1.6, 4.6, .6), (r - .6, 3.4, 1)], ring, 18)
+    with placed(k.shine, (cx, y + 3.2, cz), tip(90)):
+        disc(k.shine, r - .2, f"drum{drum}", 0, 18)
+    t.box((cx + r + .6, y + 4, cz - 5), (cx + r + 4.6, y + 7.4, cz + 5), ".black", skip="-y")
+    if panel:
+        k.shine.sheet_of(x0 + 5, z1 - 14.6, x1 - 5, z1 - 3.4, y + .35, "washer_panel")
+
+
+def shell_chair(t, x, y, yaw, key, legs=True):
+    """A chair of bent plastic, its front looks along +y before it is turned."""
+    side = [(-21, 82), (-20, 72), (-17, 58), (-13, 47.5), (-4, 43.5), (9, 44), (19, 43), (22.5, 39.5)]
+    rows = []
+    for i, (yy, z) in enumerate(side):
+        wide = (17, 21, 22, 21.5, 22, 22.5, 22, 21)[i]
+        rows.append([(wide * u, yy + (5.0 * u * u if i < 4 else 0), z + (4.2 * u * u if i > 3 else 0) - (3.0 * u * u if i == 0 else 0)) for u in (-1, -.55, 0, .55, 1)])
+    with placed(t, (x, y, 0), yaw):
+        t.cloth(rows, key, .9)
+        if legs:
+            for sx in (-1, 1):
+                t.tube([(sx * 15, 14, 43), (sx * 19, 19, .8)], 1.1, ".chrome", 5)
+                t.tube([(sx * 15, -8, 43), (sx * 19, -17, .8)], 1.1, ".chrome", 5)
+                t.tube([(sx * 15, 14, 42), (sx * 15, -8, 42)], 1.0, ".chrome", 5)
+
+
+def folded(t, x, y, z, n, r, w=26, d=21, colours=(".cloth_blue", ".cloth_white", ".cloth_red", ".cloth_sand", ".pink", ".cloth_white")):
+    """A pile of folded washing."""
+    for _ in range(n):
+        h, a, b = r.uniform(2.6, 4.4), w * r.uniform(.86, 1.0), d * r.uniform(.88, 1.0)
+        t.box((x - a / 2, y - b / 2, z), (x + a / 2, y + b / 2, z + h - .15), r.choice(colours), yaw=r.uniform(-4, 4), skip="-z")
+        z += h
+    return z
+
+
+def bucket(t, x, y, z, r, h, key, handle=True, turn=0, sides=12):
+    """A pail: open above, with a rim and a wire handle that hangs down."""
+    t.lathe((x, y, z), [(0, 0, 0), (r * .74, 0, 0), (r * .98, h - 1.4, .9), (r * 1.06, h - 1.2, .95), (r * 1.06, h, 1), (r * .97, h, .9), (r * .74, 1.0, .1), (0, 1.0, 0)], key, sides)
+    if handle:
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        t.tube([(x + r * 1.07 * math.cos(a) * c + s * 2.0 * math.sin(a), y + r * 1.07 * math.cos(a) * s + c * (r * .35 * math.sin(a) + 1), z + h - 2.2 - r * .55 * math.sin(a)) for a in (i / 8 * math.pi for i in range(9))], .35, ".galvanised", 4)
+
+
+def paint_can(t, x, y, z, n, r=8.2, h=18.6):
+    t.lathe((x, y, z), [(r, 0, 0), (r, h - .8, 1)], f"paint{n}", 10, 200, -10)
+    t.lathe((x, y, z + h - 1.2), [(r * 1.03, 0, 0), (r * 1.03, 1.2, 1), (r * .86, 1.2, 1), (r * .84, .5, 0), (0, .5, 0)], ".zinc", 12)
+
+
+def hand_lines(n=96):
+    """The outline of a hand that reaches up, 1 high, open at the wrist: a list of (x, z), and the places of its nails."""
+    from PIL import Image, ImageDraw
+    from skimage import measure
+    S = 800
+    im = Image.new("L", (S, S))
+    d = ImageDraw.Draw(im)
+
+    def limb(a, b, wa, wb):
+        for i in range(41):
+            u = i / 40
+            x, y, w = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, wa + (wb - wa) * u
+            d.ellipse([x - w, y - w, x + w, y + w], fill=255)
+    fingers = [((318, 470), (232, 205), 43, 32), ((385, 440), (362, 128), 44, 33), ((455, 445), (492, 150), 43, 32), ((515, 480), (606, 252), 38, 28), ((330, 600), (142, 420), 48, 36)]
+    for a, b, wa, wb in fingers:
+        limb(a, b, wa, wb)
+    limb((372, 500), (470, 510), 92, 88)
+    limb((385, 600), (455, 600), 98, 96)
+    d.polygon([(300, 620), (540, 620), (512, 800), (332, 800)], fill=255)
+    line = max(measure.find_contours(numpy.asarray(im, numpy.float32), 128), key=len)
+    line = [(x, y) for y, x in line if y < 770]
+    cut = max(range(len(line)), key=lambda i: math.dist(line[i], line[(i + 1) % len(line)]))
+    line = numpy.array(line[cut + 1:] + line[:cut + 1], numpy.float32)
+    for _ in range(12):
+        line[1:-1] = (line[:-2] + line[1:-1] * 2 + line[2:]) / 4
+    line = line[numpy.linspace(0, len(line) - 1, n).round().astype(int)]
+    to = lambda x, y: ((x - 400) / 680, (770 - y) / 680)
+    nails = []
+    for a, b, wa, wb in fingers:
+        lean = math.atan2(b[0] - a[0], a[1] - b[1])
+        nails.append((*to(b[0], b[1] - 2), wb / 680 * .52, lean))
+    return [to(x, y) for x, y in line], nails
+
+
+def barrel(k, x0, x1, low, rise, out, key, cloth, valance=17, wall=2.0, inside=".lit_pink", hoops=3):
+    """An awning with a round top on hoops of steel. Its face carries the sign; tubes inside make it shine."""
+    t = k.things
+    arc = fronts.arc_points(x0, x1, low, rise, 18)
+    line = [(x0 - .8, low - valance), *arc, (x1 + .8, low - valance)]
+    n = 4
+    t.cloth([[(x, wall + out * i / n, z) for x, z in line] for i in range(n + 1)], cloth, .5, under=inside)
+    u0, v0, u1, v1 = k.page.uv(key)
+    ring = [(x0 - .8, low - valance), (x1 + .8, low - valance)] + list(reversed(arc))
+    y = wall + out + .7
+    k.shine.face([(x, y, z) for x, z in ring], [(u0 + (u1 - u0) * min(max((x - x0) / (x1 - x0), 0), 1), v0 + (v1 - v0) * (z - low + valance) / (rise + valance)) for x, z in ring], (0, 1, 0))
+    q = k.page.uv(inside)
+    t.face([(x, y - .9, z) for x, z in ring], [q[:2]] * len(ring), (0, -1, 0))
+    m = t.sheet.uv(cloth)[:2]
+    for i, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1])):  # the hem around the face
+        t.face([(a[0], y - .9, a[1]), (b[0], y - .9, b[1]), (b[0], y, b[1]), (a[0], y, a[1])], [m] * 4, ((a[0] + b[0]) / 2 - (x0 + x1) / 2, 0, (a[1] + b[1]) / 2 - low))
+    for i in range(hoops):
+        yy = wall + 1.5 + (out - 3.4) * i / (hoops - 1)
+        t.tube([(x + (1.7 if x < 0 else -1.7) * (1 if j in (0, len(line) - 1) else .8), yy, z - (0 if j in (0, len(line) - 1) else 1.7)) for j, (x, z) in enumerate(line)], .9, ".galvanised", 5)
+    for x in (x0 + 1.7, x1 - 1.7):
+        t.tube([(x, 0, low - valance + 1), (x, wall + out - 1, low - valance + 1)], 1.0, ".galvanised", 6)
+    t.tube([(x0 + 1.7, wall + out - 1.4, low - valance + 1), (x1 - 1.7, wall + out - 1.4, low - valance + 1)], 1.1, ".galvanised", 6)
+def pharmacy():
+    """A drugstore: white enamel, long cold tubes, aisles full of small boxes, a green cross over the pavement."""
+    k = Shop("FrontShopPharmacy600", 600, 61, sheet="b")
+    k.plain("Front", "#d9dddd", .38)
+    k.plain("Metal", "#a3a7a9", .34, 1.0)
+    k.use("Floor", "floor_tiles_06", tile=240, roughness=.6)
+    x0, x1, t = k.x0, k.x1, k.things
+    k.shell(294)
+    for a, b in ((x0, x0 + 20), (x1 - 20, x1)):
+        k.pier(a, b, 300, 4, "Front", "Metal", 16, (108, 204))
+    # The lit band over the whole width, its letters stand before it.
+    k.box((x0 + 1, -2, 299.5), (x1 - 1, 20, 365), "Metal", bevel=1.2)
+    k.shine.sheet_of(x0 + 6, 304.4, x1 - 6, 360.2, 20.4, "pharmacy_band")
+    k.letters("POMANDER DRUGS", "righteous", 26, (0, 20.4, 326.5), 3.4, ".plastic_red", spacing=1.06)
+    for x in (-190, 190):
+        t.box((x - 15, 20, 325), (x + 15, 21.6, 355), ".plastic_white", skip="-y")
+        plus(k.shine, x, 21.9, 340, 28)
+    k.cornice(372, "flat", out=13)
+    # One wide window of three panes, a pair of doors that slide.
+    w0, w1, d1, sill, head = x0 + 20, 100, x1 - 20, 30, 294
+    k.bulkhead(w0, w1, sill, 0, "plain", "Front", foot="Metal", sill="Metal")
+    yg = k.window(w0, sill, w1, head, -4, 5, 9, "Metal", posts=[-160, -30])
+    k.box((w1, -26, 0), (w1 + 9, 2, head), "Metal", bevel=.5, skip="-z")
+    a, b, m = w1 + 9, d1, (w1 + 9 + d1) / 2
+    k.box((a, -18, 225), (b, 3, 243), "Metal", bevel=.6)
+    t.box((m - 9, 3, 231), (m + 9, 5.4, 237), ".black", skip="-y")
+    k.leaf(a, m - .3, 1.6, 224.6, -4, "Metal", 6, 10, 7, handle="push", hinge="left", closer=False, plate=False)
+    k.leaf(m + .3, b, 1.6, 224.6, -4, "Metal", 6, 10, 7, handle="push", hinge="right", closer=False, plate=False)
+    k.frame(a, 242.6, b, head, -13, -4, 5, "Metal", bevel=.45, bottom=0)
+    k.pane(a + 4.4, 242.8, b - 4.4, head - 4.4, -8.5, "Glass")
+    k.box((a, -22, 0), (b, 1, 1.5), "Metal", bevel=.2, skip="-z")
+    k.box((x0 + 20, -12, head - .3), (d1, 2.5, 300), "Front", bevel=.4)
+    g = yg - .5
+    for x, z, w, key, tilt in ((w0 + 35, 87, 52, "poster_flu", 0), (w0 + 92, 87, 52, "poster_sale", 0), (w1 - 34, 78, 46, "poster_photo", .6), (w1 - 19, 150, 21, "hours_b", 0), (w1 - 19, 172, 21, "cards", 0)):
+        t.paper(x, z, w, key, g, tilt)
+    for x in (m - 24, m + 24):
+        t.paper(x, 152, 20, "automatic", -6.0, 0)
+    t.paper(b - 18, 124, 14, "camera", -6.0, 2)
+    # Inside.
+    k.interior(x0 + 14, x1 - 14, -196, -14, top=293, wall=".lit_white")
+    strips(k, x0 + 18, x1 - 18, (-32, -84, -136), 284)
+    for i, x in enumerate((-216, -98, 20)):
+        gondola(k, x, -142, -44, 146, 5, ("pill", "pill", "suds", "box", "pill"), 20 + 3 * i)
+        t.box((x - 38, -74, 235), (x + 38, -72, 254), ".plastic_white")
+        k.shine.sheet_of(x - 37, 236, x + 37, 253.4, -71.8, f"aisle{i}")
+        for s in (-30, 30):
+            t.tube([(x + s, -73, 254), (x + s, -73, 293)], .3, ".chrome", 4)
+    k.rack(x0 + 20, -140, 16, 224, -168, 26, 7, ("pill", "suds", "pill", "box"), seed=31)
+    k.rack(112, x1 - 20, 16, 224, -168, 26, 7, ("suds", "pill", "box", "pill"), seed=32)
+    # The counter for prescriptions at the back, shelves of small boxes behind it.
+    t.box((-134, -172, .8), (106, -148, 98), ".plastic_blue", skip="-z-y")
+    t.box((-136, -174, 98), (108, -145, 102), ".plastic_white", skip="-y")
+    k.rack(-134, 106, 112, 206, -182, 12, 4, ("pill",), seed=33, sides=False)
+    t.box((-106, -166, 207), (78, -161, 230), ".plastic_white", skip="-y")
+    k.shine.sheet_of(-104, 208.5, 76, 228.5, -160.8, "rx")
+    for x in (-98, 70):
+        t.tube([(x, -163, 230), (x, -163, 293)], .5, ".chrome", 5)
+    # The till by the door, sweets before it.
+    t.box((154, -122, .8), (270, -84, 92), ".plastic_white", skip="-z")
+    t.box((152, -124, 92), (272, -82, 95.5), ".plastic_blue")
+    k.rack(158, 266, 34, 88, -70, 13, 3, ("bag", "pill", "bag"), seed=34, low=20)
+    t.box((222, -112, 95.5), (256, -88, 112), ".black")
+    t.box((226, -110, 112), (252, -106, 130), ".plastic_grey", yaw=8)
+    with placed(t, (x1 - 16, 0, 0), 90):
+        k.rack(-78, -26, 16, 200, 22, 20, 6, ("pill", "suds", "bag"), seed=35)
+    blade_cross(k, x1 - 13, 22.6, 128, 246, on=(4, 20.4))
+    k.lights += [(((w0 + w1) / 2, -14, 190), (185, 4, 95), "cold"), ((m, -14, 150), (80, 4, 90), "cold"), ((0, 24, 332), (290, 3, 25), "cold"), ((x1 - 13, 71, 299), (10, 56, 56), "green")]
+    k.done("Drugstore, lit, 600 wide")
+
+
+def laundry():
+    """A laundromat: glass from side to side under a deep blue box of light, a wall of round doors behind it."""
+    k = Shop("FrontShopLaundry480", 480, 62, sheet="b")
+    k.coat("Front", "#1d5796")
+    k.plain("Metal", "#a9adaf", .32, 1.0)
+    k.use("Tile", "long_white_tiles", tile=127, tint=(.42, .66, .80), roughness=.6)
+    k.use("Floor", "checkered_pavement_tiles", tile=150, roughness=.6)
+    x0, x1, t = k.x0, k.x1, k.things
+    k.shell(306)
+    for a, b in ((x0, x0 + 13), (x1 - 13, x1)):
+        k.pier(a, b, 313, 5, "Tile")
+    # The box of light: deep, with bent corners, tubes under it for the pavement.
+    k.run([(-2, 312), (39, 312), (45, 318), (45, 385), (39, 391), (-2, 391)], x0, x1, "Front", bevel=.5)
+    k.shine.sheet_of(x0 + 9, 323.5, x1 - 9, 379.6, 45.5, "laundry_sign")
+    for a, b in ((321, 323.5), (379.6, 382)):
+        t.box((x0 + 6.5, 44.6, a), (x1 - 6.5, 46.6, b), ".aluminium", skip="-y")
+    for a in (x0 + 6.5, x1 - 9):
+        t.box((a, 44.6, 323.5), (a + 2.5, 46.6, 379.6), ".aluminium", skip="-y")
+    for i in range(3):
+        a, b = x0 + 12 + 153 * i, x0 + 12 + 153 * i + 147
+        t.box((a, 14, 309.6), (b, 30, 312.2), ".plastic_white", skip="+z")
+        k.shine.tube([(a + 4, 22, 308.4), (b - 4, 22, 308.4)], 1.6, ".cold", 6)
+    k.box((x0, -4, 391), (x1, 7, GROUND), "Front", bevel=.6)
+    # Glass.
+    d0, d1, head = -62, 62, 306
+    for a, b in ((x0 + 13, d0), (d1, x1 - 13)):
+        k.box((a, -22, 0), (b, 1.5, 13), "Tile", bevel=.5, skip="-z")
+    yg = k.window(x0 + 13, 13, d0, head, -4, 5, 9, "Metal", posts=[-146], rails=[233], thin=4.6)
+    k.window(d1, 13, x1 - 13, head, -4, 5, 9, "Metal", posts=[146], rails=[233], thin=4.6)
+    k.box((d0, -13, 228.5), (d1, -3, 236), "Metal", bevel=.45)
+    k.box((d0, -13, head - 4), (d1, -4, head), "Metal", bevel=.45)
+    k.pane(d0 - .4, 235.6, d1 + .4, head - 3.6, yg, "Glass")
+    k.leaf(d0 + .4, -.3, 1.6, 228.2, -5, "Metal", 7, 14, 8, handle="push", hinge="left")
+    k.leaf(.3, d1 - .4, 1.6, 228.2, -5, "Metal", 7, 14, 8, handle="push", hinge="right")
+    k.box((d0, -22, 0), (d1, 1, 1.5), "Metal", bevel=.2, skip="-z")
+    g = yg - .5
+    for x, z, w, key, tilt in ((x0 + 45, 268, 48, "price_wash", 0), (-36, 170, 20, "hours_b", 0), (36, 170, 20, "nosmoke", 0), (x1 - 42, 268, 46, "poster_fold", 0)):
+        t.paper(x, z, w, key, g if abs(x) > 62 else -7.6, tilt)
+    # Bubbles and words of neon.
+    for x, z, r in ((84, 262, 9), (100, 280, 14), (120, 262, 7), (128, 284, 10)):
+        k.shine.tube([(x + r * math.cos(a / 14 * 6.2832), g - 1.5, z + r * math.sin(a / 14 * 6.2832)) for a in range(15)], .6, ".neon_blue", 5, ends=False)
+    k.neon("OPEN", "righteous", 20, (-138, g - 1.5, 258), ".neon_red", .8)
+    # Inside: two rows of washers, dryers over them.
+    k.interior(x0 + 12, x1 - 12, -196, -14, top=305, wall=".lit_aqua")
+    strips(k, x0 + 16, x1 - 16, (-48, -104), 296)
+    y, n, r = -128, 7, random.Random(9)
+    w = (k.width - 28) / n
+    t.box((x0 + 13, -190, .8), (x1 - 13, y - 1.2, 284), ".black", skip="-y-z-x+x")
+    for i in range(n):
+        a = x0 + 14 + w * i
+        machine(k, a, a + w, 8, 94, y, 19, r.randrange(8), 5, front=".tooth")
+        machine(k, a, a + w, 94, 180, y, 19, r.randrange(8), 5, front=".tooth")
+        machine(k, a, a + w, 184, 280, y, 25, r.randrange(8), 6, front=".chair_yellow" if i % 2 else ".steel_light", ring=".dark_steel")
+    t.box((x0 + 13, y - 20, .8), (x1 - 13, y - 2, 8), ".black", skip="-y-z-x+x")
+    t.box((x0 + 13, y - 20, 180), (x1 - 13, y + 3, 184), ".aluminium", skip="-y-x+x")
+    t.box((x0 + 13, y - 20, 280), (x1 - 13, y + 5, 305), ".plastic_blue", skip="-y-x+x+z")
+    # A table for folding, piles on it, a basket under it.
+    fx0, fx1, fy0, fy1 = -196, -82, -88, -40
+    t.box((fx0, fy0, 82), (fx1, fy1, 86), ".plastic_white")
+    for x in (fx0 + 5, fx1 - 5):
+        for yy in (fy0 + 5, fy1 - 5):
+            t.tube([(x, yy, .8), (x, yy, 82)], 1.7, ".chrome", 6)
+    for x, yy, m in ((fx0 + 20, -62, 7), (fx0 + 50, -66, 4), (fx0 + 78, -60, 9), (fx1 - 16, -70, 3)):
+        folded(t, x, yy, 86, m, r)
+    t.box((fx1 - 26, -58, 86), (fx1 - 15, -51, 104), "suds3", yaw=12, skip="-z")
+    # A cart of wire with a rail.
+    cx, cy = -22, -74
+    for sx in (-26, 26):
+        for sy in (-19, 19):
+            t.tube([(cx + sx, cy + sy, 9), (cx + sx, cy + sy, 78)], .9, ".chrome", 5)
+            t.lathe((cx + sx, cy + sy, 5), [(0, -4, 0), (3.4, -2.6, .3), (3.4, 2.6, .7), (0, 4, 1)], ".rubber", 8)
+        t.tube([(cx + sx, cy, 78), (cx + sx, cy, 178)], 1.0, ".chrome", 5)
+    t.tube([(cx - 26, cy, 178), (cx + 26, cy, 178)], 1.0, ".chrome", 5)
+    for z in (30, 46, 62, 78):
+        t.tube([(cx - 26, cy - 19, z), (cx + 26, cy - 19, z), (cx + 26, cy + 19, z), (cx - 26, cy + 19, z), (cx - 26, cy - 19, z)], .7, ".chrome", 4)
+    for i in range(7):
+        t.tube([(cx - 22 + 7.3 * i, cy + 19, 30), (cx - 22 + 7.3 * i, cy + 19, 78)], .35, ".chrome", 4)
+    t.box((cx - 25, cy - 18, 29), (cx + 25, cy + 18, 31), ".chrome")
+    folded(t, cx - 8, cy, 31, 9, r, 34, 30)
+    folded(t, cx + 10, cy + 2, 31, 7, r, 26, 28)
+    for x, hem, key in ((-20, 104, ".cloth_white"), (-12, 116, ".cloth_blue"), (-5, 110, ".cloth_sand"), (3, 98, ".cloth_red"), (10, 112, ".cloth_white"), (18, 107, ".cloth_blue")):
+        a = math.radians(58 + r.uniform(-14, 10))  # shirts on hangers, side by side on the rail
+        t.cloth([[(cx + x + s * w * math.cos(a), cy + s * w * math.sin(a), z) for s in (-1, 1)] for z, w in ((171, 3.5), (168, 9), (162, 17.5), (146, 16), (hem, 17))], key, 2.4)
+        t.tube([(cx + x, cy, 170), (cx + x, cy, 179)], .4, ".chrome", 4)
+    # Chairs along the right wall, one pulled out; a machine that sells soap.
+    for i, key in enumerate((".chair_orange", ".chair_teal")):
+        shell_chair(t, x1 - 40, -98 + 47 * i, 90, key)
+    shell_chair(t, 116, -66, 158, ".chair_yellow")
+    t.box((x0 + 12, -126, 60), (x0 + 30, -96, 150), ".chair_yellow", skip="-x")
+    with placed(t, (x0 + 30.4, 0, 0), -90):
+        k.shine.sheet_of(96.5, 61, 125.5, 149, 0, "vend_soap")
+    k.lights += [((0, -14, 165), (215, 4, 130), "cold"), ((0, 40, 345), (230, 6, 30), "cold")]
+    k.done("Laundromat, lit, 480 wide")
+
+
+def plank(t, a, b, w, d, key):
+    """A square bar from a to b, `w` wide along x and `d` thick."""
+    a, b, x = V(a), V(b), V((1, 0, 0))
+    long = (b - a).normalized()
+    side = long.cross(x).normalized() * (d / 2)
+    q = t.sheet.uv(key)
+    uv = [(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])]
+    x = x * (w / 2)
+    ring = [(-x - side), (x - side), (x + side), (-x + side)]
+    for i in range(4):
+        j = (i + 1) % 4
+        t.face([tuple(a + ring[i]), tuple(a + ring[j]), tuple(b + ring[j]), tuple(b + ring[i])], uv, ring[i] + ring[j])
+    t.face([tuple(a + r) for r in ring], uv, -long)
+    t.face([tuple(b + r) for r in ring], uv, long)
+
+
+def stepladder(t, x, y, z, high, key, yaw=0, wide=44, steps=6, step=None):
+    """A ladder that stands on its own: two rails with steps in front, two rails behind."""
+    with placed(t, (x, y, z), yaw):
+        run, w1, w2 = high * .20, wide / 2, wide * .32
+        for s in (-1, 1):
+            plank(t, (s * w1, run, 0), (s * w2, 0, high), 2.4, 7, key)
+            plank(t, (s * w1, -run * 1.15, 0), (s * w2, -5, high - 6), 2.2, 4, key)
+        for i in range(1, steps):
+            u = i / steps
+            half = w1 + (w2 - w1) * u - .8
+            t.box((-half, run * (1 - u) - 6, high * u - 1.2), (half, run * (1 - u) + 5, high * u + 1.2), step or key)
+        t.box((-w2 - 2.5, -11, high - 1), (w2 + 2.5, 5, high + 2.2), step or key)
+        t.box((-w1 * .86, -run * .82 - 1.2, high * .24), (w1 * .86, -run * .82 + 1.2, high * .24 + 4), key)
+
+
+def ladder(t, a, b, wide, rungs, key):
+    """A straight ladder from a up to b."""
+    a, b = V(a), V(b)
+    for s in (-1, 1):
+        e = V((s * wide / 2, 0, 0))
+        plank(t, a + e, b + e, 2.8, 6, key)
+    for i in range(rungs):
+        p = a.lerp(b, (i + .6) / rungs)
+        t.tube([tuple(p + V((-wide / 2, 0, 0))), tuple(p + V((wide / 2, 0, 0)))], 1.3, key, 5, ends=False)
+
+
+def coil(t, at, r, thick, key, turns=3, turn=None, seed=0):
+    """A coil of hose or rope that lies flat, or hangs with `turn`."""
+    rr = random.Random(seed)
+    with placed(t, at, turn or 0.0):
+        n = 14
+        t.tube([((r + thick * .7 * math.sin(i * 1.9)) * math.cos(i / n * 6.2832), (r + thick * .7 * math.cos(i * 2.3)) * math.sin(i / n * 6.2832), thick * (.9 + 1.7 * i / n) + rr.uniform(-.2, .2)) for i in range(n * turns + 1)], thick, key, 5)
+
+
+def tool(t, kind, x, y, z, lean=0.0, key=None):
+    """Something that hangs on a board, flat against the plane y; (x, z) is where its hook is."""
+    with placed(t, (x, y, z), mathutils.Matrix.Rotation(math.radians(lean), 3, "Y")):
+        f = lambda points, colour, out=2.2: flat(t, points, .2, out, colour)
+        if kind == "hammer":
+            f([(-1.2, -29), (1.5, -29), (1.1, 0), (-1.1, 0)], key or ".wood_light")
+            f([(-6, -.8), (-2, -.4), (2, 0), (5.6, -.8), (7.8, -3.2), (6.6, .8), (2, 3.6), (-2, 3.2), (-6, 3.6)], ".dark_steel", 3.0)
+        elif kind == "saw":
+            f([(0, -1), (47, 3), (47, 7.5), (0, 13)], ".steel_light", .9)
+            f([(-11, -3), (-6, -4), (2, -1.5), (2, 13.5), (-5, 15), (-9, 12)], key or ".wood", 2.6)
+        elif kind == "wrench":
+            f([(-1.1, -22), (1.1, -22), (1.5, -1), (4.2, 3), (4.2, 8.5), (2, 8.5), (1.4, 4), (-1.4, 4), (-2, 8.5), (-4.2, 8.5), (-4.2, 3), (-1.5, -1)], ".chrome", 1.4)
+        elif kind == "pipe wrench":
+            f([(-1.7, -30), (1.7, -30), (1.9, -2), (-1.9, -2)], ".red_enamel", 2.6)
+            f([(-1.9, -2), (1.9, -2), (6.5, 2), (6.5, 4), (1, 4), (1, 6), (6.5, 7), (6, 10), (-1.9, 9)], ".dark_steel", 3.0)
+        elif kind == "pliers":
+            f([(-4.6, -15), (-2.6, -15), (1.0, 0), (-1.2, 0)], key or ".plastic_red", 1.7)
+            f([(4.6, -15), (2.6, -15), (-1.0, 0), (1.2, 0)], key or ".plastic_red", 2.1)
+            f([(-2, -.5), (2, -.5), (.9, 7), (-.9, 7)], ".steel", 2.3)
+        elif kind == "driver":
+            f([(-1.6, 0), (1.6, 0), (1.3, -10), (-1.3, -10)], key or ".plastic_yellow", 3.0)
+            f([(-.45, -10), (.45, -10), (.45, -24), (-.45, -24)], ".chrome", 1.8)
+        elif kind == "level":
+            f([(-32, -3), (32, -3), (32, 3), (-32, 3)], key or ".chair_yellow", 2.2)
+            f([(-5, -1), (5, -1), (5, 1.8), (-5, 1.8)], ".led_green", 2.6)
+        elif kind == "square":
+            f([(0, 0), (32, 0), (32, 4), (4, 4), (4, 42), (0, 42)], ".steel_light", .7)
+        elif kind == "axe":
+            f([(-1.6, -52), (1.8, -52), (1.2, 2), (-1.4, 2)], key or ".wood_light")
+            f([(-3, -6), (-13, -10), (-14, 4), (-3, 0), (3, 0), (3, -6)], ".red_enamel", 3.0)
+        elif kind == "roller":
+            f([(-1.4, -20), (1.4, -20), (1.2, -6), (-1.2, -6)], ".plastic_blue")
+            f([(-.4, -6), (.4, -6), (.4, 0), (10, 0), (10, 4), (9.2, 4), (9.2, .8), (-.4, .8)], ".chrome", 1.4)
+            f([(-11, 3), (10, 3), (10, 8), (-11, 8)], ".tooth", 4.8)
+        elif kind == "tape":
+            t.frame = ((x, y, z), tip(90))
+            t.lathe((0, 0, 0), [(6, .2, 0), (6, 3.4, 1), (3.4, 3.4, 1), (3.4, .4, 0)], key or ".plastic_grey", 12)
+
+
+def broom(t, a, b, kind="broom", key=".wood_light"):
+    """Something with a long handle: `a` is its lower end, `b` the upper one."""
+    a, b = V(a), V(b)
+    t.tube([tuple(a), tuple(b)], 1.25, key, 6)
+    if kind == "broom":  # it stands on its handle, bristles up
+        t.box((b.x - 15, b.y - 2.6, b.z - 2), (b.x + 15, b.y + 2.6, b.z + 2.6), ".plastic_red")
+        flat(t, [(b.x - 15, b.z + 2.4), (b.x + 15, b.z + 2.4), (b.x + 18, b.z + 15), (b.x - 18, b.z + 15)], b.y - 3, b.y + 3, ".straw", back=True)
+    elif kind == "mop":
+        t.lathe((b.x, b.y, b.z - 3), [(2, 0, 0), (7.5, 5, .2), (9, 14, .5), (5.5, 22, .9), (0, 24, 1)], ".tooth", 9)
+    elif kind == "rake":
+        t.box((b.x - 17, b.y - 1, b.z - 1), (b.x + 17, b.y + 1, b.z + 1.6), ".dark_steel")
+        for i in range(8):
+            t.box((b.x - 16.6 + 4.6 * i, b.y - .6, b.z + 1.4), (b.x - 15.6 + 4.6 * i, b.y + .6, b.z + 8), ".dark_steel", skip="-z")
+    else:  # a shovel
+        z = b.z - 4
+        flat(t, [(b.x - 11, z + 4), (b.x - 3, z), (b.x + 3, z), (b.x + 11, z + 4), (b.x + 11.5, z + 22), (b.x + 6, z + 31), (b.x, z + 34), (b.x - 6, z + 31), (b.x - 11.5, z + 22)], b.y + .6, b.y + 1.8, ".steel" if kind == "shovel" else kind, back=True)
+
+
+def splay(k, a, b, sill, head, top, slot="Front", wide=5.0):
+    """The slanting side of a deep shop door from its front corner `a` to the post of the door at `b`, both (x, y): a low wall,
+    a pane in its frame, a board above."""
+    long, turn = math.dist(a, b), math.atan2(b[1] - a[1], b[0] - a[0])
+    s = 1 if a[0] < b[0] else -1  # on which side the recess lies
+    about = ("z", math.degrees(turn), (a[0], a[1], 0))
+
+    def bar(u0, u1, z0, z1, d0, d1, bevel=.45, **more):
+        y = sorted((a[1] - s * d0, a[1] - s * d1))
+        k.box((a[0] + u0, y[0], z0), (a[0] + u1, y[1], z1), slot, bevel=bevel, turn=about, **more)
+    bar(0, long, 0, sill - 3, 2, 9, skip="-z")
+    bar(0, long, 0, 12, 0, 9, skip="-z")
+    bar(7, long - 7, 18, sill - 9, .6, 3, 1.1)
+    bar(0, long, sill - 3.2, sill, -1.6, 10, .8)
+    for u in (0, long - wide):
+        bar(u, u + wide, sill - .2, head, 0, 7)
+    for z in (sill - .2, head - wide):
+        bar(wide - .2, long - wide + .2, z, z + wide, .2, 6.8, grain="y")
+    bar(0, long, head, top, 0, 8)
+    bar(8, long - 8, head + 8, top - 8, -1.2, 1, .9)
+    c, w = math.cos(turn), math.sin(turn)
+    at = lambda u, z: (a[0] + u * c + s * 3.5 * w, a[1] + u * w - s * 3.5 * c, z)
+    k.quad([at(wide - .5, sill + wide - .6), at(long - wide + .5, sill + wide - .6), at(long - wide + .5, head - wide + .5), at(wide - .5, head - wide + .5)], (-s * w, s * c, 0), "Glass")
+
+
+def hardware():
+    """A hardware store of 1920: dark red wood, windows that run in to a door deep between them, every inch of them full of things."""
+    k = Shop("FrontShopHardware480", 480, 63, sheet="b")
+    k.coat("Front", "#5c1713")
+    k.use("Wood", "weathered_brown_planks", tile=170, tint=(.80, .66, .52), roughness=.9)
+    k.use("Floor", "marble_mosaic_tiles", tile=130, tint=(.70, .66, .60), roughness=.8)
+    x0, x1, t = k.x0, k.x1, k.things
+    k.shell(298)
+    top, sill, head = 298, 56, 236
+    for a, b in ((x0, x0 + 20), (x1 - 20, x1)):
+        k.pilaster(a, b, 358, "iron", "Front", low=40)
+    # The board with the name, and a row of bare bulbs over it.
+    k.box((x0 + 20, -2, 296), (x1 - 20, 3, 360), "Front", bevel=.3)
+    k.run([(2, 297), (6, 297), (7.4, 299), (7.4, 301), (4.6, 303), (2, 303)], x0 + 20, x1 - 20, "Front", bevel=.3)
+    t.box((x0 + 22, 3, 303.4), (x1 - 22, 4.6, 356.6), ".wood_dark", skip="-y")
+    t.sheet_of(x0 + 23.5, 304.6, x1 - 23.5, 355.6, 4.9, "hardware_sign")
+    k.cornice(360, "classic")
+    for i in range(9):
+        x = -196 + 49 * i
+        t.tube([(x, 2, 362), (x, 13, 364), (x, 17, 361)], .8, ".brass", 5)
+        t.lathe((x, 17, 356.5), [(1.9, 0, 0), (2.3, 4.6, 1), (0, 5.4, 1)], ".brass", 8)
+        k.shine.lathe((x, 17, 350.6), [(0, -2.8, 0), (2.7, -1.6, .2), (3.4, .8, .5), (2.2, 4, .8), (1.7, 6.2, 1)], ".warm", 8)
+    # Two windows, their inner sides run back to the door.
+    A, B = 80, 47
+    ya, yb = -5, -106
+    for s in (-1, 1):
+        a, b = sorted((s * (240 - 20), s * A))
+        k.bulkhead(a, b, sill, 0, "panel", "Front", fields=2)
+        k.window(a, sill, b, head, -4, 5, 8, "Front")
+        k.frame(a, head - .2, b, top, -12, -4, 4.6, "Front", bevel=.45)
+        k.shine.sheet_of(a + 4, head + 4, b - 4, top - 4, -8, "prism")
+        k.lathe((s * A, -4.5, 0), [(0, 0), (5.6, 0), (5.6, 14), (4.4, 17), (3.6, 22), (3.3, 150), (3.0, 280), (4.4, 283), (4.4, 286), (6.0, 292), (6.0, 298), (0, 298)], "Front", sides=14)
+        splay(k, (s * A, ya), (s * B, yb), sill, head, top)
+    k.quad([(-A, 1, .9), (A, 1, .9), (B, yb - 6, .9), (-B, yb - 6, .9)], (0, 0, 1), "Floor")
+    k.quad([(-A - 12, -28, top - .4), (A + 12, -28, top - .4), (B + 12, yb - 8, top - .4), (-B - 12, yb - 8, top - .4)], (0, 0, -1), "Front")
+    k.box((-A, -3, 0), (A, 1.6, 1.2), "Front", bevel=.3, skip="-z")
+    # The door.
+    for s in (-1, 1):
+        a, b = sorted((s * (B + 5), s * (B - 3)))
+        k.box((a, yb - 9, 0), (b, yb + 1.5, top), "Front", bevel=.5, skip="-z")
+    k.box((-B, yb - 9, 228), (B, yb + 1, 235), "Front", bevel=.5)
+    k.box((-B, yb - 9, 291), (B, yb + 1, top), "Front", bevel=.4)
+    k.pane(-B + 2.5, 234.5, B - 2.5, 291.5, yb - 4, "Glass")
+    k.leaf(-B + 3.4, B - 3.4, 1.6, 227.6, yb - 1, "Front", 12, 76, 12, metal=".brass", handle="knob", hinge="right", closer=True)
+    k.panel(-28, 22, 28, 70, yb - 1.1, "Front", depth=1.6, edge=3)
+    for x, z, w, key, a in ((-16, 176, 26, "open_card", 0), (18, 172, 20, "hours_b", 0), (18, 104, 15, "alarm", 2), (-18, 98, 18, "cards", -2)):
+        t.paper(x, z, w, key, yb - 2.7, a)
+    k.pendant(0, -54, top, 262, "globe", key=".brass", size=17)
+    # Inside, seen through the door.
+    k.interior(-150, 150, -196, yb - 6, top=297, wall=".lit_warm", ground="Wood", ceiling=".wall_warm")
+    k.rack(-112, 112, 14, 236, -170, 24, 7, ("paint", "screw", "box", "screw"), key=".wood", seed=41)
+    k.pendant(0, -144, 297, 236, "dome", key=".galvanised", size=16)
+    # The windows: floor, ceiling, outer wall and a board with holes behind.
+    r, back = random.Random(11), -92
+    for s in (-1, 1):
+        e, m, n = s * (240 - 20.4), s * (A + 1.5), s * (B + 7)
+        shape = [(e, -10), (m, -10), (n, back - 2), (e, back - 2)]
+        k.quad([(x, y, sill + .2) for x, y in shape], (0, 0, 1), "Wood")
+        k.quad([(x, y, head - .2) for x, y in shape], (0, 0, -1), "Wood")
+        q = t.sheet.uv(".wood")
+        t.face([(e, -10, sill), (e, back, sill), (e, back, head), (e, -10, head)], [q[:2]] * 4, (-s, 0, 0))
+        a, b = sorted((e, n))
+        for i in range(2):
+            for j in range(2):
+                t.sheet_of(a + (b - a) * i / 2, sill + 90 * j, a + (b - a) * (i + 1) / 2, sill + 90 * (j + 1), back, "pegboard")
+        a, b = sorted((s * 90, s * 214))  # lamps behind the upper edge of the frame, for the things on the board
+        t.box((a, -30, head - 7), (b, -15, head - .4), ".wood_dark", skip="+z")
+        k.shine.face([(a + 1, -29, head - 7.3), (b - 1, -29, head - 7.3), (b - 1, -16, head - 7.3), (a + 1, -16, head - 7.3)], [k.page.uv(".lamp")[:2]] * 4, (0, 0, -1))
+        for i in range(3):  # bare bulbs on their cords
+            x, z = s * (106 + 40 * i), 211 - 6 * (i % 2)
+            t.tube([(x, -44, head), (x, -44, z + 5)], .3, ".black", 4)
+            t.lathe((x, -44, z + 2), [(1.7, 0, 0), (1.9, 5, 1), (0, 6, 1)], ".brass", 7)
+            k.shine.lathe((x, -44, z - 4), [(0, -3.4, 0), (3.0, -2, .2), (3.9, .8, .5), (2.4, 4.4, .8), (1.6, 6.6, 1)], ".warm", 8)
+    y = back + .2
+    for kind, x, z, lean, key in (("saw", -205, 206, 0, None), ("saw", -205, 184, 0, ".plastic_red"), ("hammer", -140, 222, 0, None), ("hammer", -124, 222, 0, ".plastic_blue"), ("axe", -106, 224, 0, None), ("pipe wrench", -88, 218, 0, None),
+                                  ("pliers", -72, 220, 0, None), ("driver", -148, 180, 0, None), ("driver", -141, 180, 0, ".plastic_red"), ("driver", -134, 180, 0, ".plastic_green"), ("driver", -127, 180, 0, None), ("wrench", -116, 162, 0, None), ("wrench", -104, 162, 0, None),
+                                  ("pliers", -88, 176, 0, ".plastic_blue"), ("pliers", -72, 178, 0, ".chair_yellow"), ("level", -176, 160, 0, None), ("tape", -94, 142, 0, None), ("tape", -78, 142, 0, ".rubber"),
+                                  ("square", 92, 172, 0, None), ("roller", 142, 224, 0, None), ("roller", 170, 224, 0, None), ("level", 100, 160, 90, ".red_enamel"), ("hammer", 72, 222, 0, None), ("wrench", 128, 176, 0, None), ("wrench", 140, 176, 0, None), ("wrench", 152, 176, 0, None),
+                                  ("pipe wrench", 72, 180, 0, None), ("tape", 128, 146, 0, None), ("tape", 144, 146, 0, ".cream"), ("tape", 160, 146, 0, ".rubber")):
+        tool(t, kind, x, y, z, lean, key)
+    # Left window: a ladder, a pyramid of paint, pails, boxes of nails along the pane.
+    stepladder(t, -186, -54, sill + .3, 142, ".wood_light", 14, 42, 6)
+    paint_can(t, -186, -60, sill + 145, 2)
+    for level, count in enumerate((4, 3, 2, 1)):
+        for i in range(count):
+            paint_can(t, -114 + (i - (count - 1) / 2) * 17.4, -46 + r.uniform(-.6, .6), sill + .3 + level * 18.7, (level * 3 + i) % 8)
+    z = sill + .3
+    for i, key in enumerate((".zinc", ".zinc", ".zinc")):
+        bucket(t, -154, -26, z, 13.5, 24, key, handle=i == 2)
+        z += 8.5
+    k.goods(-216, -172, sill + .3, 24, -16, 14, "screw", r, 1)
+    k.goods(-134, -88, sill + .3, 13, -15, 14, "screw", r, 1)
+    # Right window: long handles in a bin, a tool chest, pails of plastic, hose and rope.
+    t.lathe((196, -52, sill + .3), [(0, 0, 0), (17, 0, 0), (19, 46, 1), (20, 46, 1), (20, 48, 1), (18, 48, 1), (16.5, 30, 0), (0, 30, 0)], ".zinc", 14)
+    for (ax, ay), (bx, by, bz), kind, key in (((190, -50), (176, -44, 200), "broom", ".wood_light"), ((200, -56), (207, -74, 186), "shovel", ".wood"), ((194, -46), (192, -30, 176), "mop", ".chair_yellow"), ((202, -48), (208, -34, 190), "rake", ".wood_light"), ((188, -58), (160, -70, 190), ".chair_teal", ".wood")):
+        broom(t, (ax, ay, sill + 6), (bx, by, bz), kind, key)
+    z = sill + .3
+    for w, h, key in ((52, 24, ".red_enamel"), (46, 20, ".plastic_blue"), (40, 17, ".red_enamel")):
+        t.box((116 - w / 2, -58, z), (116 + w / 2, -34, z + h - .4), key)
+        t.box((116 - w / 2 - .4, -58.4, z + h * .58), (116 + w / 2 + .4, -33.6, z + h * .58 + 1.2), ".black")
+        t.box((113, -34, z + h * .42), (119, -32.6, z + h * .66), ".chrome", skip="-y")
+        z += h
+    t.tube([(106, -46, z), (106, -46, z + 5), (126, -46, z + 5), (126, -46, z)], .9, ".chrome", 5)
+    z = sill + .3
+    for i, key in enumerate((".chair_orange", ".plastic_blue", ".plastic_green", ".chair_orange")):
+        bucket(t, 158, -28, z, 13, 25, key, handle=i == 3, turn=20)
+        z += 8
+    coil(t, (108, -24, sill + .4), 10, 1.2, ".rope", 4, seed=2)
+    coil(t, (190, back + 1, 192), 17, 1.6, ".hose", 4, tip(90), seed=3)
+    coil(t, (96, back + 1, 132), 12, 1.0, ".chair_orange", 4, tip(90), seed=4)
+    t.box((130, -20.6, 118), (174, -19.6, 148), ".wood_dark")
+    t.sheet_of(130.6, 118.6, 173.4, 147.4, -19.4, "key_board")
+    for x in (136, 168):
+        t.tube([(x, -20, 148), (x, -20, head)], .25, ".black", 4)
+    k.goods(82, 100, sill + .3, 12, -14, 10, "screw", r, 1)
+    # Out on the pavement: a bin with shovels and brooms, pails.
+    t.lathe((-196, 34, 0), [(0, .3, 0), (22, .3, 0), (22, 4, .1), (25, 62, .9), (26.4, 62, 1), (26.4, 65, 1), (24, 65, 1), (22, 40, .4), (0, 40, .4)], ".zinc", 18)
+    for z in (18, 34, 50):
+        t.lathe((-196, 34, z), [(23 + z * .035, 0, 0), (24 + z * .035, 1, .5), (23 + z * .035, 2, 1)], ".galvanised", 18)
+    for (ax, ay), (bx, by, bz), kind, key in (((-200, 34), (-214, 22, 148), "broom", ".wood_light"), ((-190, 38), (-176, 40, 142), "shovel", ".wood"), ((-194, 28), (-190, 14, 156), ".red_enamel", ".wood_light"), ((-204, 42), (-212, 52, 128), "rake", ".wood_light")):
+        broom(t, (ax, ay, 20), (bx, by, bz), kind, key)
+    z = .3
+    for i, key in enumerate((".zinc", ".zinc", ".zinc", ".zinc")):
+        bucket(t, -140, 26, z, 17, 30, key, handle=i == 3, turn=10)
+        z += 10
+    ladder(t, (208, 40, .6), (208, 13, 196), 40, 7, ".wood_light")
+    ladder(t, (196, 50, .6), (199, 20, 176), 38, 6, ".galvanised")
+    k.solid += [((-222, 6, 0), (-168, 62, 66), "Metal"), ((-159, 7, 0), (-121, 45, 60), "Metal"), ((174, 8, 0), (231, 54, 190), "Wood")]
+    k.lights += [((-150, -14, 165), (66, 4, 85), "warm"), ((150, -14, 165), (66, 4, 85), "warm"), ((0, -54, 250), (20, 20, 10), "warm"), ((0, 17, 352), (200, 4, 4), "warm")]
+    k.done("Hardware store, lit, 480 wide")
+
+
+def pie(t, x, y, z, r, n, lean=22, turn=0, sweep=(0, 360), stand=None):
+    """A pizza on its tray, tipped towards the street, with a stand down to the height `stand`."""
+    m = tip(lean) @ mathutils.Matrix.Rotation(math.radians(turn), 3, "Z")
+    with placed(t, (x, y, z), m):
+        t.lathe((0, 0, 0), [(0, 0, 0), (r + 1.4, 0, 0), (r + 2.4, 1.0, 1), (0, .7, 1)], ".aluminium", 20)
+        n0 = max(6, round(20 * (sweep[1] - sweep[0]) / 360))
+        whole = sweep[1] - sweep[0] >= 360
+        t.lathe((0, 0, .8), [(r, 0, 0), (r + .3, 1.2, .5), (r - .8, 2.3, 1), (r * .90, 1.3, 0)], ".crust", n0, sweep[1] - sweep[0], sweep[0])
+        disc(t, r * .93, f"pie{n}", 2.0, n0, sweep, .90)
+        if not whole:
+            for a in sweep:
+                c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+                t.face([(0, 0, .7), (c * r, s * r, .7), (c * r, s * r, 2.4), (0, 0, 2.0)], [t.sheet.uv(".crust")[:2]] * 4, (s, -c, 0) if a == sweep[0] else (-s, c, 0))
+    if stand is not None:
+        t.tube([(x, y, stand), (x, y, z - .5)], 1.0, ".chrome", 6)
+        t.lathe((x, y, stand), [(8, 0, 0), (7, 1.0, 1), (0, 1.4, 1)], ".chrome", 10)
+
+
+def pizzeria():
+    """A slice joint: the counter stands right behind the window, pies under lamps, one pane pushed up to sell over the ledge."""
+    k = Shop("FrontShopPizza380", 380, 64, sheet="b")
+    k.plain("Steel", "#c2c6c8", .40, .6)
+    k.use("Tile", "long_white_tiles", tile=127, tint=(.92, .90, .84), roughness=.6)
+    k.use("Floor", "floor_tiles_06", tile=200, tint=(.72, .36, .26), roughness=.7)
+    x0, x1, t = k.x0, k.x1, k.things
+    k.shell(294, "Tile")
+    for a, b in ((x0, x0 + 14), (x1 - 14, x1)):
+        k.pier(a, b, 344, 4, "Tile", "Steel", 12)
+    # The sign over the awning.
+    k.box((x0, -2, 342), (x1, 15, 399), "Steel", bevel=1.4)
+    k.shine.sheet_of(x0 + 6, 347.6, x1 - 6, 392.6, 15.4, "pizza_sign")
+    k.box((x0, -4, 399), (x1, 18, GROUND), "Steel", bevel=.8)
+    awning(k, x0 + 6, x1 - 6, 338, 263, 94, "pizza_awning", valance=20, bays=4, seed=5, scallop=3.2)
+    # The door at the left.
+    a, b, head = x0 + 14, -84, 294
+    for p in (a, b - 5):
+        k.box((p, -16, 0), (p + 5, 1, head), "Steel", bevel=.45, skip="-z")
+    k.box((a + 4.8, -15, 226), (b - 4.8, .6, 232), "Steel", bevel=.45)
+    k.box((a + 4.8, -15, head - 5), (b - 4.8, .6, head), "Steel", bevel=.45)
+    k.pane(a + 4.6, 231.6, b - 4.6, head - 4.6, -8, "Glass")
+    k.leaf(a + 5.4, b - 5.4, 1.6, 225.6, -5, "Steel", 7, 24, 8, handle="push", hinge="left")
+    k.box((a, -22, 0), (b, 1, 1.5), "Steel", bevel=.2, skip="-z")
+    m = (a + b) / 2
+    for x, z, w, key, tilt in ((m - 14, 170, 20, "hours_late", 0), (m + 15, 172, 24, "open_card", 0), (m + 16, 136, 20, "cards", -2), (m - 15, 130, 13, "inspection", 0), (m + 15, 118, 14, "pull", 0)):
+        t.paper(x, z, w, key, -7.6, tilt)
+    # Under the window: steel, and a ledge to eat from.
+    c, w0, w1, sill = b, b + 27, x1 - 14, 94
+    k.box((c, -24, 0), (w0, 4, head), "Tile", bevel=.6, skip="-z")
+    k.box((w0, -22, 0), (w1, 0, sill - 3), "Steel", bevel=.3, skip="-z")
+    k.box((w0, -20, 0), (w1, 1.6, 12), "Steel", bevel=.6, skip="-z")
+    n = 3
+    for i in range(n):
+        k.panel(w0 + 3 + (w1 - w0 - 3) * i / n, 16, w0 + (w1 - w0 - 3) * (i + 1) / n, sill - 12, 0, "Steel", depth=1.4, edge=2.6)
+    k.box((w0 - 4, -14, sill - 3.4), (w1 + 2, 26, sill), "Steel", bevel=1.2, segments=2)
+    for x in (w0 + 20, (w0 + w1) / 2, w1 - 20):
+        k.run([(0, sill - 24), (2, sill - 24), (22, sill - 5), (22, sill - 3), (0, sill - 3)], x - 1.2, x + 1.2, "Steel", bevel=.3)
+    # The window: three fields, the middle one pushed up.
+    p, q = w0 + 77, w0 + 155
+    k.frame(w0, sill, w1, head, -11, -3, 5, "Steel", bevel=.45, bottom=2)
+    for x in (p, q):
+        k.box((x - 2.4, -10.6, sill + 1.8), (x + 2.4, -3.2, head - 4.8), "Steel", bevel=.45)
+    k.box((w0 + 4.8, -10.6, 236), (w1 - 4.8, -3.3, 241), "Steel", bevel=.45, grain="x")
+    for d, e in ((w0 + 4.5, p - 2), (p + 2, q - 2), (q + 2, w1 - 4.5)):
+        k.pane(d, 240.6, e, head - 4.6, -7, "Glass")
+    for d, e in ((w0 + 4.5, p - 2), (q + 2, w1 - 4.5)):
+        k.pane(d, sill + 1.6, e, 236.4, -7, "Glass")
+    k.frame(p + 2.6, 164, q - 2.6, 235.6, -12.4, -8.6, 3.4, "Steel", bevel=.35)
+    k.pane(p + 5.6, 167, q - 5.6, 232.4, -10.5, "Glass")
+    # Behind it: the counter, two rows of pies, a guard of glass, lamps that keep them warm.
+    k.interior(x0 + 12, x1 - 12, -196, -13, top=293, wall=".lit_white", ceiling=".ceiling")
+    k.quad([(x0 + 12, -195.2, 0), (x1 - 12, -195.2, 0), (x1 - 12, -195.2, 206), (x0 + 12, -195.2, 206)], (0, 1, 0), "Tile")
+    k.box((w0 - 6, -88, 0), (x1 - 12, -14, 89), "Steel", bevel=.4, skip="-z")
+    k.box((w0 - 8, -90, 89), (x1 - 12, -13, 93), "Steel", bevel=.7)
+    r, cuts = random.Random(4), {1: (-50, 235), 3: (20, 330), 6: (-90, 180)}
+    for i in range(4):
+        pie(t, w0 + 30 + 53.5 * i, -38, 103, 22, (i * 3) % 4, 24, r.uniform(0, 90) if i not in cuts else 0, cuts.get(i, (0, 360)), 93)
+    for i in range(4):
+        pie(t, w0 + 30 + 53.5 * i + (12 if i < 3 else 6), -70, 141, 20, (i * 3 + 2) % 4, 26, r.uniform(0, 90) if i + 4 not in cuts else 0, cuts.get(i + 4, (0, 360)), 93)
+    g0, g1 = w0 + 3, x1 - 15
+    k.quad([(g0, -15.5, 95), (g1, -15.5, 95), (g1, -22, 126), (g0, -22, 126)], (0, 1, .2), "Glass")
+    t.tube([(g0, -22, 126.6), (g1, -22, 126.6)], .8, ".chrome", 6)
+    for i in range(4):
+        x = g0 + 1 + (g1 - g0 - 2) * i / 3
+        t.tube([(x, -16, 93), (x, -22.6, 126.6)], .8, ".chrome", 6)
+    for i in range(4):
+        k.pendant(w0 + 34 + 53 * i, -52, 293, 184, "dome", key=".red_enamel", size=12)
+    t.lathe((q + 14, -27, 93), [(4, 0, 0), (4.6, 12, 1)], ".tooth", 9, cap=".black")
+    # The oven: two decks of steel, the upper one stands open and glows.
+    o0, o1, oy = 18, x1 - 16, -128
+    k.box((o0, -193, 14), (o1, oy, 178), "Steel", bevel=1.0, skip="-y-z")
+    for x in (o0 + 8, o1 - 8):
+        t.box((x - 3, oy - 8, .8), (x + 3, oy - 2, 14), ".black", skip="+z-z")
+    for z0, open_ in ((34, False), (104, True)):
+        t.box((o0 + 8, oy - .6, z0), (o1 - 34, oy + 1.2, z0 + 48), ".black", skip="-y")
+        if open_:
+            k.shine.sheet_of(o0 + 14, z0 + 8, o1 - 40, z0 + 40, oy + 1.5, ".ember")
+            t.box((o0 + 10, oy + 1.2, z0 + 1), (o1 - 36, oy + 30, z0 + 3.4), ".dark_steel", skip="-y")
+            t.tube([(o0 + 16, oy + 31.6, z0 + 2), (o1 - 42, oy + 31.6, z0 + 2)], 1.1, ".chrome", 6)
+            with placed(t, ((o0 + o1) / 2 - 16, oy + 13, z0 + 3.6), 0):
+                disc(t, 14, "pie0", 1.6, 16)
+                t.lathe((0, 0, 0), [(15.4, 0, 0), (15.6, 1.4, .6), (13.4, 1.6, 1)], ".crust", 16)
+        else:
+            t.box((o0 + 12, oy + 1.2, z0 + 5), (o1 - 38, oy + 3, z0 + 44), ".steel", skip="-y")
+            k.shine.sheet_of(o0 + 44, z0 + 16, o1 - 70, z0 + 30, oy + 3.2, ".ember")
+            t.tube([(o0 + 18, oy + 3, z0 + 38), (o0 + 18, oy + 7, z0 + 38), (o1 - 44, oy + 7, z0 + 38), (o1 - 44, oy + 3, z0 + 38)], 1.1, ".chrome", 6)
+        for j in range(3):
+            wheel(t, (o1 - 18, oy + .2, z0 + 8 + 15 * j), [(3.4, 0, 0), (3.0, 2.6, 1)], ".black", 10, cap=".chrome")
+    for i in range(6):  # boxes for whole pies
+        t.box((o0 + 16 + r.uniform(-1, 1), -176, 178 + 4.6 * i), (o0 + 60 + r.uniform(-1, 1), oy - 6, 178 + 4.6 * (i + 1) - .4), "pie_box", top=".tooth", skip="-y-z")
+    # Boards that shine, a bench with dough beside the oven.
+    for i, key in enumerate(("menu_pizza1", "menu_pizza2")):
+        a_, b_ = -72 + 88 * i, 12 + 88 * i
+        t.box((a_, -190, 209), (b_, -184, 268), ".black", skip="-y")
+        k.shine.sheet_of(a_ + 1.6, 210.6, b_ - 1.6, 266.4, -183.7, key)
+    k.box((w0 - 4, -193, 0), (o0 - 6, -132, 86), "Steel", bevel=.6, skip="-y-z")
+    t.box((w0 - 6, -194, 86), (o0 - 5, -129, 90), ".tooth", skip="-y")
+    for i in range(3):
+        t.lathe((w0 + 8 + 17 * i, -142, 90), [(6.5, 0, 0), (7, 2.4, .4), (4.6, 5.4, .8), (0, 6.4, 1)], ".tooth", 10)
+    t.box((w0 - 4, -192, 140), (o0 - 8, -170, 142.4), ".steel", skip="-y")
+    k.goods(w0 - 2, o0 - 10, 142.4, 24, -172, 14, "box", r, 1)
+    # Cold drinks behind the door.
+    k.fridge(x0 + 15, b - 1, -146, 196, 46, 1, seed=6, key=".red_enamel")
+    # Neon: the word from top to bottom on the post by the door, a slice in the window.
+    nx = (c + w0) / 2
+    t.box((nx - 10.5, 4, 112), (nx + 10.5, 7, 236), ".black", skip="-y")
+    for i, letter in enumerate("PIZZA"):
+        wide = strokes(letter, "righteous")[1] * 17
+        k.neon(letter, "righteous", 17, (nx - wide / 2, 9.4, 212 - 22.6 * i), ".neon_red", .8)
+    k.shine.tube([(nx - 9.4, 8.4, 113.6), (nx + 9.4, 8.4, 113.6), (nx + 9.4, 8.4, 234.4), (nx - 9.4, 8.4, 234.4), (nx - 9.4, 8.4, 113.6)], .5, ".neon_green", 5)
+    g = -10.6
+    sx, sz = q + 36, 224  # a slice, point down
+    k.shine.tube([(sx - 24, g - 1, sz), (sx, g - 1, sz - 52), (sx + 24, g - 1, sz)], .75, ".neon_yellow", 6)
+    k.shine.tube([(sx - 26 + 52 * i / 8, g - 1, sz + 2.6 + 5 * math.sin(math.pi * i / 8)) for i in range(9)], 1.0, ".amber", 6)
+    for x, z in ((-9, -10), (7, -14), (-1, -27)):
+        k.shine.tube([(sx + x + 3.6 * math.cos(i / 8 * 6.2832), g - 1, sz + z + 3.6 * math.sin(i / 8 * 6.2832)) for i in range(9)], .55, ".neon_red", 5, ends=False)
+    # What somebody left on the ledge.
+    pie_at = (w0 + 118, 12)
+    t.lathe((*pie_at, sill), [(9, 0, 0), (11, 1.1, 1), (0, .7, 1)], ".paper", 14)
+    with placed(t, (pie_at[0] - 6, pie_at[1] - 6, sill), 30):
+        disc(t, 15, "pie0", 1.3, 20, (0, 48), .92)
+    t.lathe((w0 + 142, 8, sill), [(3.0, 0, 0), (4.0, 11, 1)], ".red_enamel", 10, cap=".tooth")
+    t.tube([(w0 + 142, 8, sill + 10), (w0 + 144, 8, sill + 18)], .35, ".tooth", 4)
+    k.solid.append(((w0 - 4, 0, sill - 6), (w1 + 2, 26, sill), "Metal"))
+    k.lights += [(((w0 + w1) / 2, -14, 170), (115, 4, 70), "warm"), ((m, -14, 140), (40, 4, 80), "warm"), ((0, 18, 370), (185, 3, 22), "warm")]
+    k.done("Pizzeria, lit, 380 wide")
+
+
+def flacon(t, x, y, z, n, r=1.5, h=4.2):
+    """A tiny bottle of nail polish."""
+    t.box((x - r, y - 2 * r, z), (x + r, y, z + h), f".nail{n}", skip="-z-y")
+    t.box((x - r * .55, y - r * 1.55, z + h), (x + r * .55, y - r * .45, z + h * 1.95), ".black_gloss" if n % 3 else ".tooth", skip="-z-y")
+
+
+def round_mirror(k, x, y, z, r):
+    """A mirror with a ring of light behind its edge."""
+    t = k.things
+    wheel(k.shine, (x, y, z), [(r + 3.4, 0, 0), (r + 3.4, 1.4, .5), (r + .6, 1.8, 1)], ".white", 26)
+    wheel(t, (x, y, z), [(r + .8, 1.0, 0), (r + .8, 3.0, .5), (r - 1.2, 3.0, 1)], ".brass", 26)
+    with placed(t, (x, y + 2.6, z), tip(90)):
+        disc(t, r - 1, ".chrome", 0, 26)
+
+
+def nails():
+    """A nail salon: a round awning that glows like a lampshade, pale pink walls, small desks, a hand of neon in the window."""
+    k = Shop("FrontShopNails380", 380, 65, sheet="b")
+    k.plain("Front", "#dcb8b4", .55)
+    k.plain("Metal", "#b48d58", .32, .9)
+    k.use("Floor", "oak_veneer_01", tile=150, tint=(.96, .84, .74), roughness=.6)
+    x0, x1, t = k.x0, k.x1, k.things
+    k.shell(292)
+    for s in (-1, 1):  # half round pillars
+        a, b = sorted((s * 190, s * 164))
+        k.pier(a, b, 360, 1, "Front", "Front", 24, back=-34)
+        k.lathe((s * 177, 1, 0), [(0, 24), (12.4, 24), (12.4, 28), (10.6, 31), (10.2, 34), (9.4, 330), (10.4, 333), (10.4, 337), (12.4, 344), (12.4, 350), (0, 350)], "Front", sides=22)
+    k.run([(-2, 350), (12, 350), (14, 353), (14, 358), (9, 362), (9, 392), (12, 394), (15, 399), (15, GROUND), (-2, GROUND)], x0, x1, "Front", bevel=.5)
+    barrel(k, x0 + 8, x1 - 8, 268, 74, 98, "nails_sign", ".rose", valance=19)
+    # One wide pane, the door at the right.
+    w0, w1, d0, d1, sill, head = x0 + 26, 52, 60, x1 - 26, 46, 292
+    k.bulkhead(w0, w1, sill, 0, "panel", "Front", fields=3, sill="Metal")
+    yg = k.window(w0, sill, w1, head, -4, 4.4, 8, "Metal", posts=[-56], thin=3)
+    k.box((w1, -24, 0), (d0, 2, head), "Front", bevel=.8, skip="-z")
+    k.frame(d0, 0, d1, head, -16, -3, 4.4, "Metal", bevel=.45, bottom=0)
+    k.box((d0 + 4, -15, 228), (d1 - 4, -4, 233), "Metal", bevel=.45)
+    k.pane(d0 + 4, 232.6, d1 - 4, head - 4, -9, "Glass")
+    k.leaf(d0 + 4.8, d1 - 4.8, 1.6, 227.6, -6, "Metal", 7, 16, 8, handle="bar", hinge="left", plate=False)
+    k.box((d0, -22, 0), (d1, 1.4, 1.5), "Metal", bevel=.2, skip="-z")
+    m, g = (d0 + d1) / 2, yg - .5
+    for x, z, w, key, a in ((m - 19, 142, 18, "hours_b", 0), (m + 17, 144, 22, "open_card", 0), (m + 17, 58, 16, "cards", 0)):
+        t.paper(x, z, w, key, -8.6, a)
+    t.paper(w0 + 27, 86, 42, "price_nails", g, 0)
+    # The hand.
+    line, tips = hand_lines(84)
+    hx, hz, high = -2, 124, 88
+    k.shine.tube([(hx + x * high, g - 2, hz + z * high) for x, z in line], .8, ".neon_pink", 6)
+    for x, z, r, lean in tips:
+        c, s, q = math.cos(lean), math.sin(lean), r * high
+        k.shine.tube([(hx + x * high + q * (.8 * math.cos(a) * c + 1.3 * math.sin(a) * s), g - 2, hz + z * high + q * (1.3 * math.sin(a) * c - .8 * math.cos(a) * s)) for a in (i / 8 * 6.2832 for i in range(9))], .6, ".neon_red", 5, ends=False)
+    for x, z in ((line[8][0], line[8][1]), (line[42][0], line[42][1]), (line[-9][0], line[-9][1])):
+        t.tube([(hx + x * high, g - 2, hz + z * high), (hx + x * high, g - .2, hz + z * high)], .3, ".glass_clear", 4)
+    # Inside.
+    top, back = 291, -196
+    k.interior(x0 + 13, x1 - 13, back, -13, top=top, wall=".lit_pink", ceiling=".lit_white")
+    r = random.Random(21)
+    # A rack of tiny bottles on the wall.
+    a, b, z0, z1 = -172, -72, 126, 240
+    t.box((a - 2, back + .6, z0 - 4), (b + 2, back + 12, z0 - 1.4), ".tooth", skip="-y")
+    t.box((a - 2, back + .6, z1), (b + 2, back + 12, z1 + 2.6), ".tooth", skip="-y")
+    for x in (a - 2, b):
+        t.box((x, back + .6, z0 - 1.4), (x + 2, back + 12, z1), ".tooth", skip="-y-z+z")
+    rows = 8
+    for i in range(rows):
+        z = z0 + (z1 - z0) * i / rows
+        if i:
+            t.box((a, back + .6, z - 1), (b, back + 11, z), ".tooth", skip="-y-x+x")
+        x, n = a + 2.2, r.randrange(12)
+        while x < b - 2:
+            if r.random() < .93:
+                flacon(t, x, back + 9, z, n)
+            if r.random() < .4:
+                n = r.randrange(12)
+            x += 3.75
+    for x in (100, 152):
+        round_mirror(k, x, back + .4, 178, 21)
+    with placed(t, (x0 + 13, 0, 0), -90):  # and two along the left wall
+        for x in (52, 112):
+            t.box((x - 19, .2, 112), (x + 19, 2.4, 214), ".brass", skip="-y")
+            t.box((x - 17.4, 2.4, 113.6), (x + 17.4, 2.8, 212.4), ".chrome", skip="-y")
+    # Three desks: a lamp on a bent arm, a towel, bottles, the box with violet light.
+    for i, x in enumerate((-116, -12, 98)):
+        y0, y1 = -142, -102
+        t.box((x - 37, y0, 73), (x + 37, y1, 77), ".tooth")
+        for s in (-1, 1):
+            t.box((x + s * 27 - 8, y0 + 3, .8), (x + s * 27 + 8, y1 - 3, 73), ".pink", skip="-z+z")
+            for z in (28, 50):
+                t.box((x + s * 27 - 7, y1 - 3, z), (x + s * 27 + 7, y1 - 2.4, z + .8), ".rose", skip="-y")
+        t.box((x - 12, y0 + 10, 77), (x + 12, y1 - 4, 80.5), ".cloth_white", skip="-z")
+        t.tube([(x - 30, y0 + 8, 77), (x - 30, y0 + 9, 104), (x - 22, y0 + 16, 118), (x - 8, y0 + 22, 114)], .9, ".chrome", 6)
+        t.lathe((x - 30, y0 + 8, 77), [(5.5, 0, 0), (5, 1.6, .6), (0, 2.2, 1)], ".tooth", 10)
+        t.lathe((x - 7, y0 + 22, 106), [(8.5, 0, 0), (7.5, 4, .5), (3, 7.6, .9), (0, 8, 1)], ".rose", 12)
+        k.shine.lathe((x - 7, y0 + 22, 105.4), [(0, -1.4, 0), (5, -.8, .4), (7.4, 1.2, 1)], ".white", 12)
+        t.box((x + 17, y0 + 6, 77), (x + 33, y0 + 24, 87), ".tooth", skip="-z")
+        k.shine.sheet_of(x + 18.6, 78.6, x + 31.4, 84.6, y0 + 24.3, ".violet")
+        for j in range(4):
+            flacon(t, x + 15 + 4.6 * j, y1 - 6, 77, r.randrange(12), 1.7, 4.8)
+        k.pendant(x, -122, top, 210, "globe", key=".brass", light=".white", size=19)
+        # The chairs: the client's has its back to the street, the other stands at the wall.
+        for y, turn, key in ((-76, 180, ".rose"), (-168, 0, ".tooth")):
+            with placed(t, (x + r.uniform(-4, 4), y, 0), turn + r.uniform(-14, 14)):
+                t.lathe((0, 0, .8), [(0, 1.2, 0), (17, 0, .1), (17, 1.6, .2), (2.4, 4, .4), (2.2, 40, .8), (12, 42, 1)], ".chrome", 12)
+                t.lathe((0, 0, 42), [(16, 0, 0), (18.5, 2, .3), (18.5, 6, .7), (16, 8, 1), (0, 8.4, 1)], key, 14)
+                t.cloth([[(17.5 * math.sin(w), -16.5 * math.cos(w) - 1, z) for w in (-1.1, -.55, 0, .55, 1.1)] for z in (76, 68, 56, 48)], key, 2.2)
+    # In the window: a plant, a chart of colours, a row of bottles.
+    piece(t, shape_of("potted_plant_04", 900, 38), "ph_plant", (w1 - 18, -34, sill + .2), (0, 0, 40))
+    t.box((w0 + 2, -52, sill - 3), (w1 - 2, -14, sill), ".tooth", skip="-x+x")
+    t.box((w0 + 2, -52, .8), (w1 - 2, -50, sill - 3), ".pink", skip="+z-z-x+x")
+    t.sheet_of(-26, sill + 1, 12, sill + 31, -30, "lacquer")
+    t.box((-27, -31.4, sill), (13, -30.2, sill + 32), ".tooth", skip="-z")
+    for j in range(9):
+        flacon(t, -48 + 2.6 * j if j < 8 else -26, -24 + (j % 2) * 2, sill, (j * 5) % 12, 2.0, 6.0)
+    k.lights += [(((w0 + w1) / 2, -14, 170), (105, 4, 110), "warm"), ((m, -14, 140), (40, 4, 85), "warm"), ((0, 103, 298), (175, 3, 36), "pink")]
+    k.done("Nail salon, lit, 380 wide")
+
+
+def cash_point(k, x, y, w=62):
+    """A cash machine in the wall: `y` is the plane of the wall, x its middle."""
+    t = k.things
+    t.box((x - w / 2 - 5, y - 1, 8), (x + w / 2 + 5, y + 3, 196), ".steel_light", skip="-y")
+    k.shine.sheet_of(x - w / 2 - 2, 171, x + w / 2 + 2, 189, y + 3.3, "cash_top")
+    # Its body stands out, the screen leans back, the keys lie on a slope below.
+    a, b = x - w / 2, x + w / 2
+    t.box((a, y + 3, 30), (b, y + 24, 88), ".steel_light", skip="-y")
+    t.box((a + 6, y + 24, 38), (b - 6, y + 24.8, 80), ".steel", skip="-y")
+    t.box((x - 3, y + 24.8, 57), (x + 3, y + 26, 63), ".black", skip="-y")
+    t.box((a, y + 3, 14), (b, y + 14, 30), ".black", skip="-y+z")
+    u = k.page.uv("cash_face")
+    p = [(a, y + 24, 88), (b, y + 24, 88), (b, y + 11, 121), (a, y + 11, 121)]
+    k.shine.face(p, [(u[0], u[1]), (u[2], u[1]), (u[2], u[3]), (u[0], u[3])], (0, 1, .3))
+    q = t.sheet.uv(".dark_steel")[:2]
+    for s, xx in ((-1, a), (1, b)):
+        t.face([(xx, y + 3, 88), (xx, y + 24, 88), (xx, y + 11, 121), (xx, y + 9, 162), (xx, y + 3, 162)], [q] * 5, (s, 0, 0))
+    t.face([(a, y + 11, 121), (b, y + 11, 121), (b, y + 9, 162), (a, y + 9, 162)], [q] * 4, (0, 1, .1))
+    t.box((a, y + 3, 162), (b, y + 16, 165), ".steel", skip="-y")
+    k.shine.face([(a + 9, y + 11.2, 125), (b - 9, y + 11.2, 125), (b - 9, y + 9.4, 158.5), (a + 9, y + 9.4, 158.5)], [(c[0], c[1]) for c in (lambda r: ((r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])))(k.page.uv("cash_screen"))], (0, 1, .1))
+    for xx in (a - 2.6, b + .6):  # plates against curious eyes
+        t.box((xx, y + 3, 96), (xx + 2, y + 34, 168), ".steel_light", skip="-y")
+    k.shine.sheet_of(a - .5, 166.6, b + .5, 168.6, y + 3.4, ".teal_glow")
+
+
+def bank():
+    """A bank's corner: pale stone, glass from the floor to the ceiling set back under a flat roof of metal with lamps in it, white letters
+    that stand on its edge, three cash machines."""
+    k = Shop("FrontShopBank600", 600, 66, sheet="b")
+    k.plain("Stone", "#cbc7bd", .68)
+    k.plain("Metal", "#8e9497", .36, .9)
+    k.use("Floor", "granite_tile_03", tile=240, tint=(1.0, .98, .95), roughness=.5)
+    x0, x1, t = k.x0, k.x1, k.things
+    # Stone in large slabs with open joints.
+    k.box((x0, -30, 300), (x1, -1.5, GROUND), "Stone", bevel=0, skip="+x-x")
+    wide = 44
+    for a, b in ((x0, x0 + wide), (x1 - wide, x1)):
+        cuts = [0, 66, 132, 198, 264, 330]
+        for c, d in zip(cuts, cuts[1:]):
+            k.box((a, -46, c), (b, 6, d), "Stone", bevel=1.0, skip="-z" if c == 0 else "")
+    n = 4
+    for i in range(n):
+        a, b = x0 + 600 * i / n, x0 + 600 * (i + 1) / n
+        k.box((a, -4, 330), (b, 6, 398), "Stone", bevel=1.0, skip="-y")
+    k.run([(-4, 398), (10, 398), (10, 402), (8, GROUND), (-4, GROUND)], x0, x1, "Stone", bevel=.5)
+    # The roof over the pavement: a thin slab on rods, five lamps under it.
+    gx, yf, y1, z0, z1 = x1 - wide, -40, 120, 298, 313
+    k.box((-gx + .5, yf - 4, z0), (gx - .5, y1 - 3, z1 - 3), "Metal", bevel=.6)
+    k.box((-gx - 14, 6.2, z1 - 4), (gx + 14, y1, z1), "Metal", bevel=.8)
+    k.box((-gx - 14, y1 - 4, z0 - 3), (gx + 14, y1, z1 - 3.6), "Metal", bevel=.8)
+    k.box((-gx, -6, z1 - 3.4), (gx, 6, 331), "Metal", bevel=.3)
+    for s in (-1, 1):
+        t.tube([(s * 190, 6, 384), (s * 190, 92, z1)], 1.6, ".steel", 8)
+        t.lathe((s * 190, 92, z1), [(5, 0, 0), (4, 1.6, 1), (0, 2, 1)], ".steel", 10)
+        wheel(t, (s * 190, 6, 384), [(6, 0, 0), (5.4, 2, 1)], ".steel", 12, cap=".steel")
+    for i in range(5):
+        x = -200 + 100 * i
+        t.lathe((x, 62, z0 - 1.4), [(8.6, 0, 0), (11, 0, .3), (11, 1.5, 1)], ".steel_light", 16)
+        k.shine.face([(x + 8.7 * math.cos(a), 62 + 8.7 * math.sin(a), z0 - 1.0) for a in (j / 14 * 6.2832 for j in range(14))], [k.page.uv(".white")[:2]] * 14, (0, 0, -1))
+    # White letters on its front edge, the bridge in a square of light.
+    w = k.letters("CASTERLINE BANK", "oswald-600", 27, (22, y1 - 12, z1 + 1.6), 5, ".white", lit=True, spacing=1.08)
+    t.box((22 - w / 2 - 2, y1 - 13, z1 - .2), (22 + w / 2 + 2, y1 - 6, z1 + 1.8), ".steel", skip="-z")
+    bx = 22 - w / 2 - 36
+    t.box((bx - 16, y1 - 14, z1), (bx + 16, y1 - 7, z1 + 32), ".teal", skip="-z")
+    k.shine.sheet_of(bx - 15, z1 + 1, bx + 15, z1 + 31, y1 - 6.7, "mark")
+    # Glass from floor to ceiling, a double door off the middle.
+    d0, d1, head = 36, 196, 300
+    for a, b in ((-gx, d0), (d1, gx)):
+        k.box((a, yf - 12, 0), (b, yf + 1, 5), "Metal", bevel=.5, skip="-z")
+    posts = [-gx + 3, -156, -60, d0, d1, gx - 3]
+    for x in posts:
+        k.box((x - 3, yf - 11, 0), (x + 3, yf, z0 + 1), "Metal", bevel=.5, skip="-z+z")
+    k.box((-gx, yf - 10, 291), (gx, yf - .5, z0 + 1), "Metal", bevel=.4, skip="+z")
+    k.box((d0, yf - 11.5, 236), (d1, yf + 1.5, 246), "Metal", bevel=.5)
+    yg = yf - 6
+    for a, b in ((-gx + 5.5, -158.5), (-153.5, -62.5), (-57.5, d0 - 2.5), (d1 + 2.5, gx - 5.5)):
+        k.pane(a, 4.6, b, 291.4, yg, "Glass")
+        n = int((b - a) // 9)
+        for z in (104, 152):  # what keeps people from walking into the glass
+            for i in range(n):
+                x = a + (b - a) * (i + .5) / n
+                t.sheet_of(x - 1.5, z - 1.5, x + 1.5, z + 1.5, yg + .25, ".teal_glow")
+    k.pane(d0 + 2.5, 245.6, d1 - 2.5, 291.4, yg, "Glass")
+    m = (d0 + d1) / 2
+    k.leaf(d0 + 3.3, m - .3, 1.6, 235.6, yf - 3, "Metal", 6, 9, 7, handle="none", hinge="left", closer=False, plate=False)
+    k.leaf(m + .3, d1 - 3.3, 1.6, 235.6, yf - 3, "Metal", 6, 9, 7, handle="none", hinge="right", closer=False, plate=False)
+    for x in (m - 7, m + 7):
+        for z in (70, 178):
+            t.tube([(x, yf - 3, z), (x, yf + 4, z)], .9, ".chrome", 6)
+        t.tube([(x, yf + 4, 58), (x, yf + 4, 190)], 1.5, ".chrome", 8)
+    t.box((d1 - 1.5, yf, 104), (d1 + 2.5, yf + 2.4, 122), ".black", skip="-y")
+    k.shine.sheet_of(d1 - .6, 116, d1 + 1.6, 118.4, yf + 2.6, ".led_green")
+    k.quad([(-gx, yf - 12, .8), (gx, yf - 12, .8), (gx, 6, .6), (-gx, 6, .6)], (0, 0, 1), "Floor")
+    for x, z, key in ((gx - 30, 128, "hours_b"), (gx - 30, 78, "camera")):
+        t.paper(x, z, 18, key, yg - .4, 0)
+    # The lobby.
+    back = -196
+    k.interior(-gx - 26, gx + 26, back, yf - 11, top=z0, wall=".lit_white", ground="Floor", ceiling=".ceiling")
+    # The wall with the machines stands before the back wall, a band of light over it.
+    wx0, wx1, wy = -gx - 25, 14, -168
+    k.box((wx0, back + 1, .8), (wx1, wy, 236), "Metal", bevel=.8, skip="-y-z-x")
+    k.box((wx0, back + 1, 236), (wx1 + 6, wy + 14, 270), "Metal", bevel=.8, skip="-y-x")
+    k.shine.sheet_of(wx0 + 34, 239.5, wx1 + 1, 239.5 + (wx1 - 33 - wx0) * 170 / 2300, wy + 14.4, "bank_wall")
+    k.shine.tube([(wx0, wy + 6, 234.6), (wx1, wy + 6, 234.6)], 1.4, ".white", 6)
+    for x in (-214, -122, -30):
+        cash_point(k, x, wy)
+    # Behind the door: the counter with pens and slips, two lit posters, a clock.
+    cx0, cx1 = 70, 214
+    k.box((cx0, back + 1, .8), (cx1, -168, 100), "Stone", bevel=.8, skip="-y-z")
+    k.box((cx0 - 4, back + 1, 100), (cx1 + 4, -160, 104.5), "Metal", bevel=.8, skip="-y")
+    for i in range(3):
+        x = cx0 + 24 + 48 * i
+        t.box((x - 9, -186, 104.5), (x + 3, -176, 116), ".glass_clear", skip="-z")
+        t.sheet_of(x - 8.4, 105, x + 2.4, 119, -175.6, "slips")
+        t.lathe((x + 14, -172, 104.5), [(3.6, 0, 0), (3.2, 1.6, .6), (0, 2.2, 1)], ".black", 10)
+        t.tube([(x + 14, -172, 106), (x + 16, -171, 120)], .55, ".teal", 5)
+        t.tube([(x + 14, -172, 106.4)] + [(x + 14 + 5 * math.sin(j * .7), -168 + 2 * math.cos(j * .7), 105.2) for j in range(1, 5)] + [(x + 16, -171, 119)], .22, ".chrome", 4)
+    for x, key in ((102, "poster_bank"), (182, "poster_loan")):
+        t.box((x - 31, back, 132), (x + 31, back + 4, 218), ".steel_light", skip="-y")
+        k.shine.sheet_of(x - 29, 134, x + 29, 216, back + 4.3, key)
+    wheel(t, (142, back, 246), [(15, 0, 0), (15, 3, .7), (13.4, 3.4, 1)], ".steel", 20)
+    with placed(t, (142, back + 3, 246), tip(90)):
+        disc(t, 13.8, "clock", 0, 20, fill=.94)
+    # Ropes before the machines, a plant, a bin, squares of light in the ceiling.
+    poles = [(-168, -104), (-84, -104), (-2, -104), (-2, -148)]
+    for x, y in poles:
+        t.lathe((x, y, .8), [(14, 0, 0), (14, 1.4, .2), (3, 3, .3), (2.2, 5, .4), (2.2, 88, .8), (3.4, 89, .9), (3.4, 93, 1), (0, 94, 1)], ".chrome", 12)
+    for (xa, ya), (xb, yb) in zip(poles, poles[1:]):
+        t.cloth([[(xa + (xb - xa) * i / 6, ya + (yb - ya) * i / 6, z - 9 * math.sin(math.pi * i / 6)) for i in range(7)] for z in (88, 83)], ".teal", .5)
+    piece(t, shape_of("potted_plant_04", 1100, 96), "ph_plant", (gx - 20, -92, .8), (0, 0, 70))
+    t.lathe((-66 + 96, -150, .8), [(0, 0, 0), (13, 0, 0), (13, 58, 1), (11, 58, 1), (11, 40, 0), (0, 40, 0)], ".steel_light", 14)
+    for i in range(6):
+        x = -gx - 4 + (2 * gx + 8) * (i + .5) / 6
+        for y in (-84, -140):
+            t.box((x - 25, y - 21, z0 - 2.2), (x + 25, y + 21, z0 - .2), ".aluminium", skip="+z")
+            k.shine.face([(x - 23, y - 19, z0 - 2.5), (x + 23, y - 19, z0 - 2.5), (x + 23, y + 19, z0 - 2.5), (x - 23, y + 19, z0 - 2.5)], [k.page.uv(".panel")[:2]] * 4, (0, 0, -1))
+    k.lights += [((-60, yf, 165), (190, 4, 125), "cold"), ((m, yf, 140), (80, 4, 95), "cold"), ((0, 62, 296), (200, 8, 2), "warm")]
+    k.done("Bank with cash machines, lit, 600 wide")
+
+
 SHOPS = {"Deli": deli, "Bar": bar, "Coffee": coffee, "Shut480": shut480, "Shut480B": lambda: shut480("FrontShopShut480B", "blue", "#5a5a52", 45),
-         "Shut380": shut380, "Shut380B": lambda: shut380("FrontShopShut380B", "red", "#2e3a30", 47), "DoorA": door_a, "DoorB": door_b, "DoorC": door_c}
+         "Shut380": shut380, "Shut380B": lambda: shut380("FrontShopShut380B", "red", "#2e3a30", 47), "DoorA": door_a, "DoorB": door_b, "DoorC": door_c,
+         "Pharmacy": pharmacy, "Laundry": laundry, "Hardware": hardware, "Pizza": pizzeria, "Nails": nails, "Bank": bank}
+
 
 def main():
     names = sys.argv[1:] or list(SHOPS)
