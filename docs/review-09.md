@@ -83,3 +83,5 @@ I ran `Tests/cover_check.py` myself and it replaces my own script. 22 of 22 test
 That is the M4; the 870 is the same or worse. The version before it stays level in all 32 cases. In a corridor or room this takes the gun away for half a second in nearly every quick turn, which is when the player needs it.
 
 Change: take the speed the body walks at towards the wall, not the change of the traced distance. Turning then costs nothing. Pass when `Turn.cpp` prints 0.0 everywhere and walking into walls stays as good as in 4094d77. 22 of 22 test programs pass, so the case needs a test of its own.
+
+**P2 fixed** at 7278dbb: my run of `cover_check.py` gives at most 2 % air on the six pieces, the bus lets through 9 % and 11 % and none of it between wheels and windows. 22 of 22 pass. The office chair (17 % air from one side) is thin and small: accepted as it is.
