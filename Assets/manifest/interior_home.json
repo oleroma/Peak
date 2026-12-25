@@ -1642,28 +1642,28 @@
   "files": [
    {
     "path": "Interior/CeilingLampFlat/CeilingLampFlat.glb",
-    "sha256": "758bf9afabfff40953bb6fa259315b7ca9d257bd177c3cc8e7c85baea10b2eab",
-    "bytes": 42876
+    "sha256": "b48f7c88a25a5a6d0f10f920baf3bf108e800e43be320b077725e26720dbbf11",
+    "bytes": 43996
    },
    {
     "path": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
-    "sha256": "04ae29f0d9e46dd7c33bfc11bef9ea47f2f895f65e0629da40df3d86e910b666",
-    "bytes": 6980
+    "sha256": "cac2a51e033ebce8e879adf06bbbf0c352a1a935448fc4f592b92b0c36409781",
+    "bytes": 7129
    },
    {
     "path": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
-    "sha256": "3b2776f6f9a748925809c956eefde56bdbfe07beb7e8f4053109e764202b2634",
-    "bytes": 22737
+    "sha256": "53f7ceadb4c5ef6177744076922065a9cfe9e7fedc8035bce4a3907678f43ac8",
+    "bytes": 22489
    },
    {
     "path": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
-    "sha256": "d6a85bea639f3f5800fba01be2d87ea327c72d5889aafc68311ada83047f46ca",
-    "bytes": 33107
+    "sha256": "60d639fc21c7a46e09bdb0a9a243a7d535a9868581e872d89583520da1c5134d",
+    "bytes": 32442
    },
    {
     "path": "Interior/CeilingLampFlat/CeilingLampFlat_emissive.jpg",
-    "sha256": "d5366201bb4f95b86a33db1b6c53c6987df9ca926efb6ee1687191ac73e6f7ff",
-    "bytes": 13396
+    "sha256": "4e5a68550a162e3e90a156d3bcbc461fb7f24196a29e835264580e604471a4a2",
+    "bytes": 13088
    }
   ],
   "main": "Interior/CeilingLampFlat/CeilingLampFlat.glb",
@@ -1699,7 +1699,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1284,
+  "triangles": 1332,
   "box_cm": [
    [
     -22.5,
@@ -3630,28 +3630,28 @@
   "files": [
    {
     "path": "Interior/LampArc/LampArc.glb",
-    "sha256": "d6b1bbc57ad49050f8a588fbf7d3d9839b147f6d47f5bca77ad040a90a07284f",
-    "bytes": 73776
+    "sha256": "c9ee50fc82822a69769a84befb25200b2711ac003b0ef135f6b7418a8bc39964",
+    "bytes": 84964
    },
    {
     "path": "Interior/LampArc/LampArc_normal.jpg",
-    "sha256": "7286075cb8eb347524f8184f834e8396e41daae34105183c55cea3e0a52e1793",
-    "bytes": 24809
+    "sha256": "54da3d829e816287177157492d717ac425c4511dfc572af3c32b5ac41b5b2355",
+    "bytes": 27799
    },
    {
     "path": "Interior/LampArc/LampArc_color.jpg",
-    "sha256": "ef1cab8d86b51005fd07ef8a55bc2f251d78ab116bb92957858ef6a63d68e79e",
-    "bytes": 83868
+    "sha256": "887e956c6b39b55bff9889fdb5149c15cde249a8876d612c722994e1e75a11cc",
+    "bytes": 86376
    },
    {
     "path": "Interior/LampArc/LampArc_orm.jpg",
-    "sha256": "9bf3eadfcc59ab33cd68349aaabf7d18f7b3b55b6958671a8016d0b8789bc319",
-    "bytes": 111202
+    "sha256": "8d03ae605a32aa5bbbee2701108f836fa3ce01ae19d8bff86e352be834cc3c24",
+    "bytes": 114850
    },
    {
     "path": "Interior/LampArc/LampArc_emissive.jpg",
-    "sha256": "047e428dae656c4ba0751dcd4d0108d0efd8514297585e1f5139c4d800f186b9",
-    "bytes": 12321
+    "sha256": "f91b994416c8ca27fbcb541260bb78732addefc1c8370ea9e6b051b889689338",
+    "bytes": 13058
    }
   ],
   "main": "Interior/LampArc/LampArc.glb",
@@ -3684,10 +3684,11 @@
   },
   "lods": [
    1.0,
-   0.4
+   0.45,
+   0.15
   ],
   "max_texture": 1024,
-  "triangles": 2129,
+  "triangles": 2506,
   "box_cm": [
    [
     -17.0,
@@ -3734,8 +3735,8 @@
    "light": {
     "at": [
      0,
-     116,
-     130
+     114,
+     124
     ],
     "share": 1.6,
     "reach": 885,
@@ -3758,28 +3759,28 @@
   "files": [
    {
     "path": "Interior/LampBedside/LampBedside.glb",
-    "sha256": "69994c1fa528bf091347be086c2faf30ca489284e29f60b015559c46dbca1db0",
-    "bytes": 57324
+    "sha256": "590e8b235fe72a0c0ccfd28426f9396d1e24bc417bb8d1edd8d996852356da5b",
+    "bytes": 60392
    },
    {
     "path": "Interior/LampBedside/LampBedside_normal.jpg",
-    "sha256": "fd5ae336810e7fc2a3c7422c3394de0c70e7a68784238c4eb94da67c77cad6c3",
-    "bytes": 6983
+    "sha256": "53a5e04e8c56738a16a67a0b9434166fb40117dda78ae9744fb8b5859a2fe584",
+    "bytes": 7534
    },
    {
     "path": "Interior/LampBedside/LampBedside_color.jpg",
-    "sha256": "ff8f3197b61082868a46d9384932c5c8e6446b25f93b0db7c5879831c5e580bb",
-    "bytes": 35819
+    "sha256": "4369cc32b77be324d557a83e2934d90a1cee90c650b0dce298d447839be729fd",
+    "bytes": 36821
    },
    {
     "path": "Interior/LampBedside/LampBedside_orm.jpg",
-    "sha256": "a9cb712852eb2f1d614d51bc42289947f516d4be8a9fa134c9a6131f46b33744",
-    "bytes": 39586
+    "sha256": "e0306a2350ddcb060c78d9c4c2ac8d143b9c2d559c5104118d3d121a4dc822de",
+    "bytes": 39311
    },
    {
     "path": "Interior/LampBedside/LampBedside_emissive.jpg",
-    "sha256": "ecb88da459b807ffa47ce5d6aed50cf236a0eeb1fbb8f5642c71861e41f5fe01",
-    "bytes": 20641
+    "sha256": "8a5d8e9c58bd8ef765e365cbdce82838688f74c293708d7afd6c51d1100b2381",
+    "bytes": 21151
    }
   ],
   "main": "Interior/LampBedside/LampBedside.glb",
@@ -3815,7 +3816,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1662,
+  "triangles": 1736,
   "box_cm": [
    [
     -9.0,
@@ -3859,28 +3860,28 @@
   "files": [
    {
     "path": "Interior/LampDesk/LampDesk.glb",
-    "sha256": "d650465cd747c6ba3aa03ef660e7fc917f1f4fded19b49775609e75af611a382",
-    "bytes": 68416
+    "sha256": "f84d1b664dd35051b9992c14f4228293b0f7bcb3712401ce9f3d7255534160b3",
+    "bytes": 89668
    },
    {
     "path": "Interior/LampDesk/LampDesk_normal.jpg",
-    "sha256": "0d62ab4fcdd1e9d871e8173c76b4eb5a83dcb9ae8ab32593102264e358209f63",
-    "bytes": 42323
+    "sha256": "7739a280d0ce230143f482818cc6283d9a419d1e7ca07e8487b845f4e6ebcfa3",
+    "bytes": 39606
    },
    {
     "path": "Interior/LampDesk/LampDesk_color.jpg",
-    "sha256": "e1333c3653ac5c94fafdd1bb906cb6877c84b20a6efed969a5116b8daa1e15f4",
-    "bytes": 95300
+    "sha256": "6f7c2a7ce56334da842c52035230078fe054aff278f8f78a8fe348936a8b49fb",
+    "bytes": 103131
    },
    {
     "path": "Interior/LampDesk/LampDesk_orm.jpg",
-    "sha256": "1c55204250d55d8323ad30eb5d5eb75400ccd1e8f1db7f8420bfd81ee691e607",
-    "bytes": 137013
+    "sha256": "6eb2b5797be8aad027154ea480f1acc139ab266df7971c918fc4a357932611fd",
+    "bytes": 146886
    },
    {
     "path": "Interior/LampDesk/LampDesk_emissive.jpg",
-    "sha256": "c09903484a3f5f196681e7fc4fa7eca4e3b082a3b7a29ca532f1ab380e38fabc",
-    "bytes": 15496
+    "sha256": "9d1513706350fc984980069b84df423ebca57967800a86919d1cf9e2c9a7ab5e",
+    "bytes": 16072
    }
   ],
   "main": "Interior/LampDesk/LampDesk.glb",
@@ -3916,7 +3917,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 1806,
+  "triangles": 2366,
   "box_cm": [
    [
     -9.4,
@@ -3960,28 +3961,28 @@
   "files": [
    {
     "path": "Interior/LampFloor/LampFloor.glb",
-    "sha256": "ea2889856101cf4593c7232e830de14e4db5a51c3fe68678f3486031daba3cb7",
-    "bytes": 100320
+    "sha256": "78dcd7066e522958103d4c0e3763ee7cabe5493a5d999efed35db14ce5391971",
+    "bytes": 107248
    },
    {
     "path": "Interior/LampFloor/LampFloor_normal.jpg",
-    "sha256": "8c6ca11a700b8842097c54d3e2c6df7788cad30e79c9021365990634b68a4fc9",
-    "bytes": 115982
+    "sha256": "6b722924d4528a6b8285138ffbac18de16f36691f8ce5ee0cd377104f9774526",
+    "bytes": 99475
    },
    {
     "path": "Interior/LampFloor/LampFloor_color.jpg",
-    "sha256": "4980a1ad86d95a941eedc311f83e23dc5448b8603f149e44da46a03ca53652c5",
-    "bytes": 174215
+    "sha256": "46bbf5d325d6ff60afb8d8e4a3580d39643bcaa907790fb21850c577e1a4d37d",
+    "bytes": 169317
    },
    {
     "path": "Interior/LampFloor/LampFloor_orm.jpg",
-    "sha256": "0ee7c0f3352edec4e86c9c5aa5da05320467eba9d00260ff71a9d10e46b63419",
-    "bytes": 117384
+    "sha256": "329140d98e7d0c139b1391b14fcdfe9c96a32843b60a9512655556ed1fa4f8e5",
+    "bytes": 120834
    },
    {
     "path": "Interior/LampFloor/LampFloor_emissive.jpg",
-    "sha256": "7fe372fa8f415802380fd4ba6aec582d7e5c1ef6f454a825d38973be5293fcea",
-    "bytes": 19505
+    "sha256": "d7dc112a0f81673f82cb4a5cf6994570ec6f2df450a85d1b70b64b678724464a",
+    "bytes": 23552
    }
   ],
   "main": "Interior/LampFloor/LampFloor.glb",
@@ -4018,7 +4019,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 2796,
+  "triangles": 2926,
   "box_cm": [
    [
     -23.2,
@@ -4089,28 +4090,28 @@
   "files": [
    {
     "path": "Interior/LampTable/LampTable.glb",
-    "sha256": "e4c18dc4d3756bf5b528a7d5d8a2d7e432aee76a55aa7589a57d7a7dd045211d",
-    "bytes": 104872
+    "sha256": "f33de841334e010b0b2063160a76a824b5a7ca616c68dfd6397ca4588f96758f",
+    "bytes": 109292
    },
    {
     "path": "Interior/LampTable/LampTable_normal.jpg",
-    "sha256": "80f2beb705fa911bff6f5eb9dbadc4079466f42d7dc041e17191d3131eff67df",
-    "bytes": 118971
+    "sha256": "943c7911d7dd58a0911ee79fa47013f51d421c05b655152c8defd9db1e0668fc",
+    "bytes": 108003
    },
    {
     "path": "Interior/LampTable/LampTable_color.jpg",
-    "sha256": "3da0cf0c9348596ba408914dfe1a6b52f4e8f5760945917537657287d45b5110",
-    "bytes": 162756
+    "sha256": "2e4e74dfd47c9379df766f21689eb917b0bcfe96c05d221d5bd6433f192ab2c4",
+    "bytes": 155115
    },
    {
     "path": "Interior/LampTable/LampTable_orm.jpg",
-    "sha256": "a8c654bd27b99f32e1d2435e3b7c150b699e5e8618d28197bbbba4ab6d2cd54c",
-    "bytes": 105648
+    "sha256": "51bedcee3a69a303055ffbd4ed1dc4aa2b52ee192f7a65fe736f5fa2ee525aa7",
+    "bytes": 104559
    },
    {
     "path": "Interior/LampTable/LampTable_emissive.jpg",
-    "sha256": "6ac584d135d5a0b428a1a4a4ab21e34c8618575434037de347140ece9db49aae",
-    "bytes": 22635
+    "sha256": "fc1bed7a7b492c3ecded64320cab9f50327b1b5a36e9b113ae1f031effe3b93c",
+    "bytes": 21051
    }
   ],
   "main": "Interior/LampTable/LampTable.glb",
@@ -4147,7 +4148,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3069,
+  "triangles": 3198,
   "box_cm": [
    [
     -20.2,
@@ -4191,28 +4192,28 @@
   "files": [
    {
     "path": "Interior/LampTableB/LampTableB.glb",
-    "sha256": "a006fc5a8b5bd3bc79771cc1a36b58a9a5f7ba4d7d972e8f5f9e4725f05d0f3b",
-    "bytes": 90464
+    "sha256": "4276b647bfc1a09632daf48d61401247ba8e5728a0a0f4d3802a10be9d26758d",
+    "bytes": 100216
    },
    {
     "path": "Interior/LampTableB/LampTableB_normal.jpg",
-    "sha256": "e958091429a7f631448fe67827c480e710a42deeb09d0681bb4b8edbc891ca4e",
-    "bytes": 115913
+    "sha256": "097d0792f40816a7f2c5b04afb461f32e4f17da9e37febe5f8a15c29e2272752",
+    "bytes": 121872
    },
    {
     "path": "Interior/LampTableB/LampTableB_color.jpg",
-    "sha256": "e0d13c1021109a03fa3366d9594aa293d973cbef8cbf66f721be49f18645948f",
-    "bytes": 164813
+    "sha256": "d164262b56b2f9aaf69ea31555735b205e67f069763bb117f733986292d099f0",
+    "bytes": 168310
    },
    {
     "path": "Interior/LampTableB/LampTableB_orm.jpg",
-    "sha256": "bd0601cd7daf4fa8b4bafa0b34afa8302295898fce30141c2cfd560af2b2d72f",
-    "bytes": 106181
+    "sha256": "cd734a561a2cd5e6ea4588c51101b5ed407d77e5f0e5cb91248b711ea5ab2c23",
+    "bytes": 110591
    },
    {
     "path": "Interior/LampTableB/LampTableB_emissive.jpg",
-    "sha256": "2f2a94412f37acd2e355bf1ad1375f677e62b27a28662ad4454defc309a681e2",
-    "bytes": 23253
+    "sha256": "0e20cd404751377c1f85a680f84642fda6f3b79e44db8053158fc1c9e382ea44",
+    "bytes": 21094
    }
   ],
   "main": "Interior/LampTableB/LampTableB.glb",
@@ -4245,10 +4246,11 @@
   },
   "lods": [
    1.0,
-   0.4
+   0.45,
+   0.15
   ],
   "max_texture": 1024,
-  "triangles": 2476,
+  "triangles": 2698,
   "box_cm": [
    [
     -17.2,
@@ -4292,28 +4294,28 @@
   "files": [
    {
     "path": "Interior/LampWall/LampWall.glb",
-    "sha256": "9583215cfad81ae93f24c88fae7cd37ecf364904591744a6749e41dd43f81a84",
-    "bytes": 51532
+    "sha256": "6c6dbd0f49eb8568f3cfd8898777133abd728710d5a4c3813b604b3fede64554",
+    "bytes": 51752
    },
    {
     "path": "Interior/LampWall/LampWall_normal.jpg",
-    "sha256": "ee6c70b73ddc95d4c201280998f7c7038fc2e3917ea04f51430266b2a93003ce",
-    "bytes": 31486
+    "sha256": "d98aa4e6a3c91c1b6db0bf563470268edf4a51b2aee29ff6dff90ab75381a288",
+    "bytes": 30920
    },
    {
     "path": "Interior/LampWall/LampWall_color.jpg",
-    "sha256": "0a62b6b6242e709beb6c7b5977b91085f44f38683b6cf054640427d8786e82a8",
-    "bytes": 51479
+    "sha256": "d681953ca147e9141b7c9c2819fe131fa0cb2008123537d9531124d7358ecc0f",
+    "bytes": 47934
    },
    {
     "path": "Interior/LampWall/LampWall_orm.jpg",
-    "sha256": "db4c510dc85623b036b799491167ea6fffb92199cc60f369b488776aba670337",
-    "bytes": 37601
+    "sha256": "22e3b3572289cf0933bf4466769c09f2b9cf2c9fd09919d4917447096bfb980b",
+    "bytes": 34435
    },
    {
     "path": "Interior/LampWall/LampWall_emissive.jpg",
-    "sha256": "dec4f362f4c9dcfa75da0655f17001678b6cc7704a32d307b23bbb9fb560534b",
-    "bytes": 32564
+    "sha256": "851a8a5e135a85129886b4530064f66fb8ad2f72ed075a39e46f68b3afea32c3",
+    "bytes": 30321
    }
   ],
   "main": "Interior/LampWall/LampWall.glb",
@@ -4349,7 +4351,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1338,
+  "triangles": 1380,
   "box_cm": [
    [
     -13.2,
@@ -5197,28 +5199,28 @@
   "files": [
    {
     "path": "Interior/PendantDrum/PendantDrum.glb",
-    "sha256": "51dcf30f4e5692b9fba664d5d723f589f50fd1427dd847a0e6b37b4a5ca60f41",
-    "bytes": 81604
+    "sha256": "62c54dd23d53bd41efeac71c7731ad4292dfbc860b4ff9321795bb2a1510badd",
+    "bytes": 83780
    },
    {
     "path": "Interior/PendantDrum/PendantDrum_normal.jpg",
-    "sha256": "2b6138a5f758e9b86cc9e6d8f4e20fed3b29707d43ecf40cb960ee2245718ac1",
-    "bytes": 110560
+    "sha256": "ddb35bdb450803e487bbf32c9ba2b88c4c1e32e10e3562e215f4bacfde73b36e",
+    "bytes": 116726
    },
    {
     "path": "Interior/PendantDrum/PendantDrum_color.jpg",
-    "sha256": "ff0f80475ef615d6cd2e0788c9e1ef97c3ba3ee63b943a2d5c372294794ff809",
-    "bytes": 140437
+    "sha256": "55fa01d1d7b7ac559c75545b164793c59266eab6e318b42c749b57d6242649b8",
+    "bytes": 148204
    },
    {
     "path": "Interior/PendantDrum/PendantDrum_orm.jpg",
-    "sha256": "5a2987c03777b95bf086b470feb9b10e32238efa0a5c2d9b38086847bee32b0e",
-    "bytes": 82961
+    "sha256": "9f39707028ef4284f2d0199043bfb61e2e1fb86e1cfc0663cc8f0ac9d8d37268",
+    "bytes": 88286
    },
    {
     "path": "Interior/PendantDrum/PendantDrum_emissive.jpg",
-    "sha256": "9a7c8222b6f391afdfab92d997137c9c48a5b63a23631c3f5948b1254eeb7f0e",
-    "bytes": 19377
+    "sha256": "a16343be41aca47ed95b843674fb92b012469985fb540c335d43b2ead67fb912",
+    "bytes": 19623
    }
   ],
   "main": "Interior/PendantDrum/PendantDrum.glb",
@@ -5254,7 +5256,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 2385,
+  "triangles": 2428,
   "box_cm": [
    [
     -23.2,
@@ -5298,28 +5300,28 @@
   "files": [
    {
     "path": "Interior/PendantGlass/PendantGlass.glb",
-    "sha256": "8168dd274764076ec7e09af5012044695107c3ef43ca1d6407c7b824bbc10222",
-    "bytes": 59292
+    "sha256": "c5b8d802e552882f43502453675bf743120a0a941422eaedb8dc4513b8479871",
+    "bytes": 60820
    },
    {
     "path": "Interior/PendantGlass/PendantGlass_normal.jpg",
-    "sha256": "3016a4673e60ba99ecd75754c9c5aa3e0cba96311d84cf1c229c07bff0317485",
-    "bytes": 8749
+    "sha256": "961b680b649b0933adc4fdc5192fb04389212d82655cafa505395e402566a4bc",
+    "bytes": 8592
    },
    {
     "path": "Interior/PendantGlass/PendantGlass_color.jpg",
-    "sha256": "a000f5415da4e4176351de37bb0d483ac241c33623d3fceccc46e73dd1980268",
-    "bytes": 33675
+    "sha256": "ae6d42bb5e462a2c2f3e79829d4df6ce21f79b7e95f02e63614b88183ce29981",
+    "bytes": 32867
    },
    {
     "path": "Interior/PendantGlass/PendantGlass_orm.jpg",
-    "sha256": "b4799e551d6451dffb4068e104ced2d00cd2c28219accbfd280ecc5b0de81474",
-    "bytes": 41259
+    "sha256": "38181bf63fa526f282aaa877c4fe849a5f9ad71cc4a3029e72aa090749c98d4d",
+    "bytes": 40716
    },
    {
     "path": "Interior/PendantGlass/PendantGlass_emissive.jpg",
-    "sha256": "600ec45b117685511364ffa60e7b14254dc52807757e7fa4574d7cd827d020ac",
-    "bytes": 18690
+    "sha256": "9162a1ced5ce0ddbadd6eccb00d844ab6a5e5907459d54cf84f7c91ab8af404c",
+    "bytes": 18017
    }
   ],
   "main": "Interior/PendantGlass/PendantGlass.glb",
@@ -5355,7 +5357,7 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1792,
+  "triangles": 1828,
   "box_cm": [
    [
     -14.0,
@@ -5399,28 +5401,28 @@
   "files": [
    {
     "path": "Interior/PendantMetal/PendantMetal.glb",
-    "sha256": "aae26ab54acaa41949ef5c1d7de6ee4852089e40db0833564e3f1e1f73e176c0",
-    "bytes": 66488
+    "sha256": "20e9a2963293768ddd0e12d872fa39f40d7f29fd0c7683b15d709ec28f6420a2",
+    "bytes": 72064
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_normal.jpg",
-    "sha256": "b8569f0466716596a5cf78f9473c9a48d9e51d1abf0a4711f32ecff195ef03a2",
-    "bytes": 26217
+    "sha256": "cd02d9c59faf89f15895ca309f26ff766b099c3e216d9e55d168a08134308468",
+    "bytes": 30808
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_color.jpg",
-    "sha256": "d9a2dd2469d7663410dddc9de78e37f5b4d7669dfc9308bf3b96d6a8744154fa",
-    "bytes": 90559
+    "sha256": "d400e1639abc9b2156b07c4cd0bd19f8a3f6a03d2da81b01b0ef73f8321aa558",
+    "bytes": 110143
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_orm.jpg",
-    "sha256": "a9c98724b57f2f8fed2ddea773849637c1afd923ab8a67ced37aa944525fdd7f",
-    "bytes": 103974
+    "sha256": "5fd1ce431a5d13b96dc94ca23566fcccd174e0bb82db848084d898d8643f4137",
+    "bytes": 121083
    },
    {
     "path": "Interior/PendantMetal/PendantMetal_emissive.jpg",
-    "sha256": "fd09aab60ab76f254717fa66acd3599f72b3200f40618ec773239e3958df8060",
-    "bytes": 14788
+    "sha256": "5165542b7c09ca793af9d5eed1bf3472a9be9269b4d71b84763be3327d736641",
+    "bytes": 16368
    }
   ],
   "main": "Interior/PendantMetal/PendantMetal.glb",
@@ -5456,7 +5458,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 2020,
+  "triangles": 2144,
   "box_cm": [
    [
     -19.5,

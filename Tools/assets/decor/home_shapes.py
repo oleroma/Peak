@@ -421,6 +421,8 @@ class Soft(Shape):
 
     def _hide(self, pieces):
         """Takes away what nobody can see: the mattress under the duvet, the back of cloth that lies on something."""
+        if self.light:
+            return  # a lamp is looked at from everywhere, also deep into its shade
         points, faces, owner, start = [], [], [], 0
         for k, (o, _) in enumerate(pieces):
             m = o.data
@@ -1324,7 +1326,7 @@ def lamp_desk(tex):
     axis = lambda q: [sum((q[i] - c[i]) * way[i] for i in range(3)) - 17, *(q[i] - c[i] for i in range(3))]
     outwards = lambda q: [axis(q)[i + 1] - (axis(q)[0] + 17) * way[i] - 0.25 * way[i] * 8 for i in range(3)]
     s.lathe(c, [(0, 4.4)] + head, "enamel", 32, turn=turn, facing=outwards)
-    s.lathe(c, [(r - 0.3, h - 0.1) for r, h in head[3:]][::-1], "inside", 32, node="Glow", turn=turn, facing=lambda q: [-v for v in outwards(q)])
+    s.lathe(c, [(r - 0.3, h - 0.1) for r, h in head[3:]][::-1] + [(0, head[3][1] - 0.1)], "inside", 32, node="Glow", turn=turn, facing=lambda q: [-v for v in outwards(q)])
     s.lathe(c, [(8.7, -13.4), (8.55, -13.6), (8.35, -13.4)], "enamel", 32, turn=turn)
     s.lathe(c, [(0, -11.6), (1.6, -11.3), (2.8, -9.8), (2.9, -8.2), (1.8, -5.4), (1.4, -3.2)], "bulb", 14, node="Glow", turn=turn)
     s.light["inside"] = {"at": (0, 10.0, 47.5), "near": 5, "least": 0.4, "most": 0.8, "power": 1.4}
@@ -1371,7 +1373,7 @@ def pendant_metal(tex):
     s.lathe((0, 0, 0), [(0.5, -62), (1.9, -62.8), (2.4, -64), (2.4, -69.5), (3.2, -70.6)], "brass", 20, facing=away(0, 0, -72))
     dome = [(3.0, -70), (7.5, -70.8), (12.5, -73.2), (16.4, -77.4), (18.4, -83), (19.0, -88.6), (19.4, -89.6)]
     s.lathe((0, 0, 0), [(0, -69.7)] + dome, "enamel", 44, facing=away(0, 0, -94))
-    s.lathe((0, 0, 0), [(r - 0.35, h - 0.3) for r, h in dome][::-1], "inside", 44, node="Glow", facing=towards(0, 0, -94))
+    s.lathe((0, 0, 0), [(r - 0.35, h - 0.3) for r, h in dome][::-1] + [(0, dome[0][1] - 0.3)], "inside", 44, node="Glow", facing=towards(0, 0, -94))
     s.lathe((0, 0, 0), [(19.4, -89.6), (19.5, -89.9), (19.05, -89.9)], "enamel", 44)
     s.light["inside"] = {"at": (0, 0, -80), "near": 7, "least": 0.35, "most": 0.78, "power": 1.4}
     bulb(s, 0, 0, -80, 3.6, up=False, metal="brass")
