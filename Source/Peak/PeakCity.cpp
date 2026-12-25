@@ -109,7 +109,7 @@ void APeakCity::Build()
 		{TEXT("M_Glass"), TEXT("M_Glass"), FLinearColor(0.32f, 0.45f, 0.47f), 0.06f, 0.0f},
 		{TEXT("M_Metal"), TEXT("M_Surface"), FLinearColor(0.13f, 0.14f, 0.16f), 0.45f, 0.8f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.045f, 0.045f, 0.05f), 0.85f, 0.0f},
-		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.23f, 0.12f, 0.055f), 0.7f, 0.0f},
+		{TEXT("M_Wood"), TEXT("M_Surface"), FLinearColor(0.14f, 0.09f, 0.058f), 0.7f, 0.0f},
 		{TEXT("M_Surface"), TEXT("M_Surface"), FLinearColor(0.24f, 0.22f, 0.195f), 1.0f, 0.0f},
 		{TEXT("M_LitPane"), TEXT("M_Glow"), FLinearColor(1.5f, 1.25f, 0.9f), 1.0f, 0.0f},
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.17f, 0.07f, 0.06f), 1.0f, 0.0f},
@@ -341,7 +341,8 @@ ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 		URectLightComponent* Panel = NewObject<URectLightComponent>(this, MakeUniqueObjectName(this, URectLightComponent::StaticClass(), TEXT("LampPanel")));
 		Panel->SetSourceWidth(static_cast<float>(Lamp.Real.Width));
 		Panel->SetSourceHeight(static_cast<float>(Lamp.Real.Length));
-		Panel->SetBarnDoorLength(0.0f); // it hangs below its tray, so nothing cuts its light off at the sides
+		Panel->SetBarnDoorAngle(static_cast<float>(Lamp.Real.DoorDeg));
+		Panel->SetBarnDoorLength(static_cast<float>(Lamp.Real.DoorLength));
 		Light = Panel;
 	}
 	else
@@ -358,6 +359,7 @@ ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
 	Light->SetIntensity(static_cast<float>(Lamp.Real.Candela));
 	Light->SetLightColor(FLinearColor(static_cast<float>(Lamp.Real.Colour.x), static_cast<float>(Lamp.Real.Colour.y), static_cast<float>(Lamp.Real.Colour.z)));
 	Light->SetAttenuationRadius(static_cast<float>(Lamp.Real.Reach));
+	Light->SetIndirectLightingIntensity(static_cast<float>(Lamp.Real.Bounce)); // Lumen reads it
 	Light->SetCastShadows(true);
 	Light->MaxDrawDistance = 12000.0f; // the pools of light down the street belong to the picture
 	Light->MaxDistanceFadeRange = 2000.0f;

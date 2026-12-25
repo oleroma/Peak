@@ -43,8 +43,8 @@ private:
 	static int32 RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint);
 	UStaticMesh* ModelOf(PeakCore::PropKind Kind);
 	UMaterialInstanceDynamic* MaterialOf(const PeakCore::PropLook& Look);
-	/** The paint of a placement. On a car it is lacquer that stands in the street, with dirt and ash on it. */
-	UMaterialInstanceDynamic* PaintOf(int32 Paint, PeakCore::PropKind Kind, UMaterialInterface* Own = nullptr);
+	/** The paint of a placement on this kind of thing. On a car it is lacquer that stands in the street, with dirt and ash on it. */
+	UMaterialInstanceDynamic* PaintOf(PeakCore::PropPaint Paint, PeakCore::PropKind Kind, UMaterialInterface* Own = nullptr);
 	/** Window glass, thicker and darker in a car. */
 	UMaterialInstanceDynamic* PaneOf(PeakCore::PropKind Kind);
 
@@ -57,8 +57,7 @@ private:
 	int32 BakedModels = 0;                              // how many of them came from assets
 
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> FinishMaterials;
-	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> PaintMaterials;
-	UPROPERTY() TMap<FString, TObjectPtr<UMaterialInstanceDynamic>> CarPaints; // by paint and by the picture that a model brings for it
+	UPROPERTY() TMap<FString, TObjectPtr<UMaterialInstanceDynamic>> PaintMaterials; // by look and by the picture that a model brings for it
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> CarPane;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> RoomPane;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Glowing;
