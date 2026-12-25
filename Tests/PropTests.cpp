@@ -381,7 +381,7 @@ void TestRealModels()
 		Extent real, drawn, made;
 		const bool listed = ManifestBox(text, rig.Asset, real);
 		EXPECT(listed);
-		EXPECT(rig.Another ? FindPropRig(rig.Kind, rig.Only, 0.999) >= index : FindPropRig(rig.Kind, rig.Only) == index);
+		EXPECT(FindPropRig(rig.Kind, rig.Only) == index);
 		if (!listed)
 		{
 			continue;
@@ -412,7 +412,7 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 12319239011898486419ull);
+	EXPECT(Fingerprint(city) == 5309642378920474051ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);

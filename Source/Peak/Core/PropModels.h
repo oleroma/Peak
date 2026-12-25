@@ -68,7 +68,7 @@ enum class PropKind : uint8_t
 	// The building
 	DoorLeaf, DoorFrame, WindowFrame, Radiator, StairRail, CeilingServices, CeilingGrid, ExitSign, StreetLamp, Rod, Plank,
 	// What broke
-	RockA, RockB, SlabPiece, BrokenWall, BrokenEdge, Crumbs,
+	RockA, RockB, SlabPiece, SlabPieceB, SlabPieceC, BrokenWall, BrokenEdge, Crumbs,
 	// The houses across the street, and what stands on their pavement
 	HouseWindow, HouseBlind, HouseDoor, ShopFront, ShopShutter, Awning, AirUnit, Manhole, Drain, LitterBin, BusStop, Lorry,
 	// The large ones in the street, each made of several models
@@ -95,7 +95,7 @@ inline double PropSight(PropKind kind)
 	case PropKind::BusBody: case PropKind::BusBay: case PropKind::BusTrim: case PropKind::BusWindows: case PropKind::VanBody: case PropKind::VanWindows: case PropKind::LorryCab: case PropKind::BusSign: case PropKind::BusCab:
 	case PropKind::SedanDoor: case PropKind::HatchDoor: case PropKind::OffroadDoor: case PropKind::SedanDoorRight: case PropKind::HatchDoorRight: case PropKind::OffroadDoorRight:
 		return 14000;
-	case PropKind::CarDoor: case PropKind::CarDoorRight: case PropKind::CarDoorway: case PropKind::CarLights: case PropKind::RockA: case PropKind::RockB: case PropKind::SlabPiece:
+	case PropKind::CarDoor: case PropKind::CarDoorRight: case PropKind::CarDoorway: case PropKind::CarLights: case PropKind::RockA: case PropKind::RockB: case PropKind::SlabPiece: case PropKind::SlabPieceB: case PropKind::SlabPieceC:
 	case PropKind::Awning: case PropKind::BusStop: case PropKind::BusSeats: case PropKind::BusDoor: case PropKind::HeavyWheel: case PropKind::VanTrim:
 		return 9000;
 	case PropKind::BrokenEdge: case PropKind::WindowFrame: case PropKind::Curtain: case PropKind::PendantLamp: case PropKind::TableLamp:
@@ -122,8 +122,24 @@ inline double PropSight(PropKind kind)
 /** Only what is as large as a car is worth a shadow. */
 inline bool PropShadow(PropKind kind)
 {
-	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry || kind == PropKind::SlabPiece
+	return kind <= PropKind::BurntCar || kind == PropKind::StreetLamp || kind == PropKind::RoofUnit || kind == PropKind::Lorry || (kind >= PropKind::SlabPiece && kind <= PropKind::SlabPieceC)
 		|| kind == PropKind::BusBody || kind == PropKind::VanBody || kind == PropKind::LorryCab;
+}
+
+/** What stops bullets in a broken slab, which goes from -1 to 1 each way. */
+struct SlabPart
+{
+	Vec3 Low, High;
+};
+inline constexpr int SlabShapes = 3;
+/** Three shapes of three boxes that do not overlap. Tools/assets/build_rubble.py reads them here and makes the real models of them. */
+inline const std::array<SlabPart, 3>& SlabParts(int shape)
+{
+	static const std::array<SlabPart, 3> Parts[SlabShapes] = {
+		{{{{-1, -1, -1}, {0.38, 0.52, 1}}, {{0.38, -0.44, -1}, {1, 1, 1}}, {{-0.56, 0.52, -1}, {0.38, 1, 1}}}},
+		{{{{-1, -0.62, -1}, {1, 0.42, 1}}, {{-0.52, 0.42, -1}, {0.58, 1, 1}}, {{-0.08, -1, -1}, {0.74, -0.62, 1}}}},
+		{{{{-1, -0.8, -1}, {-0.12, 1, 1}}, {{-0.12, -1, -1}, {0.56, 0.68, 1}}, {{0.56, -0.58, -1}, {1, 0.34, 1}}}}};
+	return Parts[shape];
 }
 
 /** Pictures that fill the same frame and can hang in each other's place. Empty for anything else. */
@@ -1102,13 +1118,10 @@ inline void Table(Maker& m)
 {
 	m.Box(PropFinish::Paint, {-50, -50, 71}, {50, 50, 75}, 1.1);
 	m.Box(PropFinish::Paint, {-45, -45, 63}, {45, 45, 71}, 0);
-	for (const double x : {-44.0, 44.0})
+	// It stands on two boards: whoever lies behind one is hidden and safe there.
+	for (const double x : {-46.5, 46.5})
 	{
-		for (const double y : {-44.0, 44.0})
-		{
-			Solid leg = m.Block({x - 2.6, y - 3.2, 0}, {x + 2.6, y + 3.2, 71}, 0.7);
-			m.Add(leg.Warp([&](const Vec3& p) { return Vec3{x + (p.x - x) * Lerp(0.62, 1.0, p.z / 71), y + (p.y - y) * Lerp(0.62, 1.0, p.z / 71), p.z}; }), PropFinish::Paint);
-		}
+		m.Box(PropFinish::Paint, {x - 1.8, -46, 0}, {x + 1.8, 46, 71}, 0.5);
 	}
 }
 
@@ -2423,27 +2436,17 @@ inline Outline Jagged(uint64_t seed, int corners, double rough)
 	return out;
 }
 
-/** A piece of floor from -1 to 1 in every direction, with crumbled edges and the steel showing. */
-inline void SlabPiece(Maker& m)
+/** A piece of floor from -1 to 1 in every direction, with the steel showing. It is made of the boxes that stop bullets. */
+inline void SlabPiece(Maker& m, int shape)
 {
-	const Outline shape = Jagged(21, m.Fine ? 18 : 9, 0.16);
-	Random crumble(22);
-	std::vector<ShapeRing> rings;
-	for (const auto& level : {std::array<double, 2>{-1.0, 0.9}, {-0.5, 0.97}, {0.55, 1.0}, {1.0, 0.95}})
+	for (const SlabPart& part : SlabParts(shape))
 	{
-		ShapeRing ring;
-		for (const Corner& c : shape)
-		{
-			const double in = level[1] * crumble.Range(0.94, 1.0);
-			ring.push_back({c.u * in, c.v * in, level[0]});
-		}
-		rings.push_back(ring);
+		m.Box(PropFinish::Paint, part.Low, part.High, 0.05);
 	}
-	m.Add(Loft(rings), PropFinish::Paint, 32);
 	for (int n = 0; n < 5 && m.Fine; ++n)
 	{
-		const double y = -0.7 + n * 0.34;
-		m.Path(PropFinish::Rust, {{0.8, y, 0.1}, {1.08, y, 0.1}, {1.2 + n % 2 * 0.1, y + 0.05, n % 3 * 0.7 - 0.5}}, 0.014, {0, 1, 0}, 4);
+		const double y = -0.38 + n * 0.14;
+		m.Path(PropFinish::Rust, {{0.8, y, 0.1}, {1.04, y, 0.1}, {1.08 + n % 2 * 0.05, y + 0.04, n % 3 * 0.6 - 0.5}}, 0.014, {0, 1, 0}, 4);
 	}
 }
 
@@ -4218,7 +4221,7 @@ inline ShapeMesh MakePropModel(PropKind kind, bool fine)
 	case PropKind::Plank: PropShapes::Plank(m); break;
 	case PropKind::RockA: m.Add(Rock(61, fine ? 12 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
 	case PropKind::RockB: m.Add(Rock(62, fine ? 11 : 7, fine ? 7 : 4), PropFinish::Paint, 24); break;
-	case PropKind::SlabPiece: PropShapes::SlabPiece(m); break;
+	case PropKind::SlabPiece: case PropKind::SlabPieceB: case PropKind::SlabPieceC: PropShapes::SlabPiece(m, static_cast<int>(kind) - static_cast<int>(PropKind::SlabPiece)); break;
 	case PropKind::Crumbs: PropShapes::Crumbs(m); break;
 	case PropKind::BrokenWall: PropShapes::BrokenWall(m); break;
 	case PropKind::BrokenEdge: PropShapes::BrokenEdge(m); break;
