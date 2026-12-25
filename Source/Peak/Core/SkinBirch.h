@@ -80,9 +80,11 @@ struct SkinBirch
 				if (deck.Edge[n] && deck.Edge[(n + 1) % 4] && !deck.Edge[(n + 2) % 4])
 				{
 					put("Street/BirchCrown", {0, 0, 0}, ways[n], ways[(n + 1) % 4]);
+					put("Street/BirchCrown:Lamps", {0, 0, 0}, ways[n], ways[(n + 1) % 4]);
 					if (n == 0)
 					{
 						put("Street/BirchMast", {-400, -400, 0}, ways[0], ways[1]);
+						put("Street/BirchMast:Lamps", {-400, -400, 0}, ways[0], ways[1]);
 					}
 				}
 			}
