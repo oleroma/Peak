@@ -38,7 +38,7 @@ AGENT = "peak-asset-fetch/1.0"
 MIRROR = "https://raw.githubusercontent.com/zuujis-cc0"  # unchanged copies of ambientCG, as for the surfaces
 SIDES = (256, 512, 1024, 2048)
 
-from marks_lib import Canvas, over, to_linear, to_srgb  # noqa: E402
+from marks_lib import Canvas, over, sample, to_linear, to_srgb  # noqa: E402
 
 
 def answer(url):
@@ -70,7 +70,8 @@ def keep(data):
 
 
 def pin(options):
-    """Notes address and sum of pictures of a source: ambientcg/<id> Color Opacity ... or polyhaven/<id> Diffuse Displacement ..."""
+    """Notes address and sum of pictures of a source: ambientcg/<id> Color Opacity ... or polyhaven/<id> Diffuse Displacement ..., and
+    polyhaven/<id> hdri for a landscape that prints and posters show a part of."""
     data = choice()
     home, name = options.key.split("/")
     if home == "ambientcg":
@@ -86,7 +87,7 @@ def pin(options):
         about, files, listed = json.loads(answer(f"https://api.polyhaven.com/info/{name}")), json.loads(answer(f"https://api.polyhaven.com/files/{name}")), {}
         for kind in options.kinds:
             part = files[kind][f"{options.resolution}k"]
-            url = (part.get("jpg") or part["png"])["url"]
+            url = (part.get("jpg") or part.get("png") or part["hdr"])["url"]
             picture = answer(url)
             listed[kind] = {"url": url, "sha256": hashlib.sha256(picture).hexdigest(), "bytes": len(picture)}
         found = {"title": about["name"], "author": ", ".join(about["authors"]) + " (Poly Haven)", "licence": "CC0-1.0", "source": f"https://polyhaven.com/a/{name}"}
@@ -131,10 +132,58 @@ class Pictures:
             self.kept[key, kind, "L"] = np.asarray(self._open(key, kind).convert("L"), np.float32) / 255
         return self.kept[key, kind, "L"]
 
+    def view(self, key, turn, up, wide, size):
+        """A photograph `size` pixels large out of a panorama: where it looks (degrees), how wide. As it comes out of a camera, 0 to 1."""
+        if key not in self.kept:
+            if key not in self.used:
+                self.used.append(key)
+            self.kept[key] = panorama(fetched(key, "hdri", self.sources).read_bytes())
+        whole = self.kept[key]
+        w, h = size
+        x, y = np.meshgrid((np.arange(w) + 0.5) / w * 2 - 1, (1 - (np.arange(h) + 0.5) / h * 2) * h / w)
+        far = 1 / math.tan(math.radians(wide) / 2)
+        a = math.radians(up)
+        ahead, high = far * math.cos(a) - y * math.sin(a), far * math.sin(a) + y * math.cos(a)
+        u = (np.arctan2(x, ahead) + math.radians(turn)) / (2 * math.pi) % 1
+        v = 0.5 - np.arctan2(high, np.hypot(x, ahead)) / math.pi
+        light = sample(whole, u * whole.shape[1] - 0.5, v * whole.shape[0] - 0.5, True, False)
+        grey = light.mean(-1)
+        light = light * 0.20 / math.exp(float(np.log(np.clip(grey, 1e-4, None)).mean()))
+        light = light / (1 + light * 0.16) * 1.06
+        shown = np.clip(light * (2.51 * light + 0.03) / (light * (2.43 * light + 0.59) + 0.14), 0, 1)  # the curve of a film
+        shown = np.clip(shown.mean(-1, keepdims=True) + (shown - shown.mean(-1, keepdims=True)) * 1.12, 0, 1)
+        return to_srgb(shown).astype(np.float32)
+
     def color(self, key, kind="Color"):
         if (key, kind) not in self.kept:
             self.kept[key, kind] = to_linear(np.asarray(self._open(key, kind).convert("RGB"), np.float32) / 255)
         return self.kept[key, kind]
+
+
+def panorama(data):
+    """Reads a Radiance picture (.hdr): three channels of light, 32 bit."""
+    head, rest = data.split(b"\n\n", 1)
+    size, rest = rest.split(b"\n", 1)
+    high, wide = int(size.split()[1]), int(size.split()[3])
+    if not head.startswith(b"#?") or wide * high > 2 ** 26:
+        raise SystemExit("not a panorama")
+    out, at = np.zeros((high, 4, wide), np.uint8), 0
+    for row in range(high):
+        if rest[at] != 2 or rest[at + 1] != 2:
+            raise SystemExit("a panorama of another kind")
+        at += 4
+        for channel in range(4):
+            x, line = 0, out[row, channel]
+            while x < wide:
+                count = rest[at]
+                if count > 128:
+                    line[x:x + count - 128] = rest[at + 1]
+                    x, at = x + count - 128, at + 2
+                else:
+                    line[x:x + count] = np.frombuffer(rest, np.uint8, count, at + 1)
+                    x, at = x + count, at + 1 + count
+    scale = np.ldexp(1.0, out[:, 3].astype(int) - 136).astype(np.float32)
+    return np.stack([out[:, k] * scale for k in range(3)], -1)
 
 
 # ---------------------------------------------------------------- making

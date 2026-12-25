@@ -53,6 +53,15 @@
   "ambientcg/SurfaceImperfections016": {"title": "Surface Imperfections 016", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections016", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections016/1K-JPG/SurfaceImperfections016_1K-JPG_Opacity.jpg", "sha256": "b3b277147721237ad0ba230cbba0dd2f13e6953cf968acd95e3cccdcb18f9351", "bytes": 896492}
   }},
+  "polyhaven/alkantstrand_breakwater": {"title": "Alkantstrand Breakwater", "author": "Dario Barresi (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/alkantstrand_breakwater", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/alkantstrand_breakwater_2k.hdr", "sha256": "b5b6dfdcc0ed44ac2aed5b0274e2ea83e40b6f0a8a5acccccbf7b85128234355", "bytes": 5862653}
+  }},
+  "polyhaven/alps_field": {"title": "Alps Field", "author": "Andreas Mischok (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/alps_field", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/alps_field_2k.hdr", "sha256": "90ef5a4e0c46d0177a06406b59142a6bb426176a85c195fa23d2e443383a9e12", "bytes": 6531494}
+  }},
+  "polyhaven/birchwood": {"title": "Birchwood", "author": "Sergej Majboroda (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/birchwood", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/birchwood_2k.hdr", "sha256": "8eb9585ea3cddbb75f80e0f9e8a7919cd49e04bfea777861d522b184340174eb", "bytes": 5936696}
+  }},
   "polyhaven/concrete_block_wall": {"title": "Concrete Block Wall", "author": "Charlotte Baglioni (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/concrete_block_wall", "files": {
    "Diffuse": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_diff_1k.jpg", "sha256": "cf80ccec877fc8d18e81b03479a8cd60763a51975de1735fb429af52d8e82421", "bytes": 848947},
    "Displacement": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_disp_1k.jpg", "sha256": "768f4a9f824e6dfbcaf9933bf9df5324f5e0899feb75f1d4e6a957e9d987196a", "bytes": 245024},
@@ -61,16 +70,43 @@
   "polyhaven/concrete_floor_worn_001": {"title": "Concrete Floor Worn 001", "author": "Dimitrios Savva, Rico Cilliers (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/concrete_floor_worn_001", "files": {
    "Diffuse": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg", "sha256": "6e40c0fc908f4d66431836f5abe203f3a4eb064e88824378a91a46a26e2f464c", "bytes": 118806}
   }},
+  "polyhaven/glasshouse_sunset": {"title": "Glasshouse Sunset", "author": "Jarod Guest, Greg Zaal (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/glasshouse_sunset", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/glasshouse_sunset_2k.hdr", "sha256": "e38487c219722744fc2f954419abff7583b8c10bea9aee57a23d3b3f14b4e635", "bytes": 6149491}
+  }},
   "polyhaven/grey_plaster_02": {"title": "Grey Plaster 02", "author": "Rob Tuytel (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/grey_plaster_02", "files": {
    "Diffuse": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_diff_1k.jpg", "sha256": "c455b6513a37908480eedd59f697719649aca97d3c76525718a77d7d600e2d22", "bytes": 772312},
    "Displacement": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_plaster_02/grey_plaster_02_disp_1k.jpg", "sha256": "66ddd2a72a6a571cccf41e55eff0c623af05a8db0356a31964c81672eb1e70cb", "bytes": 208983}
   }},
+  "polyhaven/lago_disola": {"title": "Lago d'Isola", "author": "Andreas Mischok (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/lago_disola", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/lago_disola_2k.hdr", "sha256": "f50ab9a146a28cfff2d38486adb207a07d0fca66438efbc83eac241fa5327f50", "bytes": 6513848}
+  }},
+  "polyhaven/lilienstein": {"title": "Lilienstein", "author": "Andreas Mischok (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/lilienstein", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/lilienstein_2k.hdr", "sha256": "56cb0e54c6d8ae869236ec4a027441f49b42fcb6398ed0354815fc053cad4224", "bytes": 6953927}
+  }},
+  "polyhaven/misty_dawn": {"title": "Misty Dawn", "author": "Greg Zaal (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/misty_dawn", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/misty_dawn_2k.hdr", "sha256": "04c1514b2dd4c2e7df65dd20c2ac37072d29e329d389bb2a5fe38c7d5cd32a5d", "bytes": 5999637}
+  }},
+  "polyhaven/mosselbay": {"title": "Mosselbay", "author": "Jenelle van Heerden (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/mosselbay", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/mosselbay_2k.hdr", "sha256": "0f404c22fe718cd7f34a4d1afb328503a777289c36b9ee509842784439af8fe9", "bytes": 6272443}
+  }},
+  "polyhaven/noordhoek_sunset": {"title": "Noordhoek Sunset", "author": "Dario Barresi, Jarod Guest (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/noordhoek_sunset", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/noordhoek_sunset_2k.hdr", "sha256": "33c07264b2d2bb48cda4ed522964567347bd4b3a20dd30da5f84aad67a173ab4", "bytes": 5954346}
+  }},
   "polyhaven/painted_plaster_wall": {"title": "Painted Plaster Wall", "author": "Amal Kumar (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/painted_plaster_wall", "files": {
    "Diffuse": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg", "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c", "bytes": 686726}
+  }},
+  "polyhaven/rolling_hills": {"title": "Rolling Hills", "author": "Dimitrios Savva, Jarod Guest (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/rolling_hills", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/rolling_hills_2k.hdr", "sha256": "b7c1deac457014ab98d247cc97becbf109d0cb51bd3ba9c5b2fc10bc63c0874b", "bytes": 5837209}
+  }},
+  "polyhaven/salt_rock_beach_sunrise": {"title": "Salt Rock Beach Sunrise", "author": "Dario Barresi, Jarod Guest (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/salt_rock_beach_sunrise", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/salt_rock_beach_sunrise_2k.hdr", "sha256": "84e83f69494da6ce09e82d21b835344b88928aec4543ef8856281a05e8cd8296", "bytes": 6168473}
   }},
   "polyhaven/white_plaster_02": {"title": "White Plaster 02", "author": "Rob Tuytel (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/white_plaster_02", "files": {
    "Diffuse": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg", "sha256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23", "bytes": 527219},
    "Displacement": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_disp_1k.jpg", "sha256": "72c6b1f2015cc35c0323c514be5b36a6460917336783aa7fe1200845f38ce56b", "bytes": 282756}
+  }},
+  "polyhaven/winter_lake_01": {"title": "Winter Lake 01", "author": "Sergej Majboroda (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/winter_lake_01", "files": {
+   "hdri": {"url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/winter_lake_01_2k.hdr", "sha256": "f6f43bfea8102c7ad02be724155b3daf704c8014a176d95484cb400f2b687a20", "bytes": 5994516}
   }}
  },
  "marks": {
