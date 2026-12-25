@@ -195,14 +195,14 @@ def plate(kit, cell, at, size, yaw=0, slot="Signs", back="Alu", thick=0.35, bend
     street._add_open(kit, bm, back, node=node)
 
 
-def finish(kit, title, lens=None, solid=True, boxes=None, **more):
+def finish(kit, title, lens=None, solid=True, boxes=None, package=PACKAGE, **more):
     """`lens` is where the light comes from, `boxes` what one runs into, where it is less than the whole."""
     extra = {"solid": solid, **more.pop("extra", {})}
     if lens:
         extra["lens"] = [round(c, 1) for c in lens]
     if boxes:
         extra["boxes"] = boxes
-    return kit.finish(PACKAGE, title=title, extra=extra, **more)
+    return kit.finish(package, title=title, extra=extra, **more)
 
 
 # ---------------------------------------------------------------- 1. street lamps
@@ -1312,9 +1312,26 @@ def CafeChairFallen():
 
 
 @maker
+def CafeUmbrellaUp():
+    """The same umbrella on its foot, as it was left."""
+    kit = Kit("CafeUmbrellaUp", 46)
+    umbrella(kit)
+    kit.lathe((0, 0, 0), [(27, 0), (27, 5), (25.5, 6.5), (4.6, 8), (4.2, 26), (3.0, 27)], "Pole", sides=28)
+    finish(kit, "Umbrella of a cafe", boxes=[[[-24, -24, 0], [24, 24, 8]], [[-3, -3, 0], [3, 3, 240]]])
+
+
+@maker
 def CafeUmbrella():
     """An umbrella that the wind threw over: it lies on its rim."""
     kit = Kit("CafeUmbrella", 46)
+    umbrella(kit)
+    moved(kit.parts[""], tilt=-111, yaw=20)
+    lo, hi = lib.bounds(kit.parts[""])
+    moved(kit.parts[""], (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 1.2 - float(lo[2])))
+    finish(kit, "Umbrella of a cafe, blown over", boxes=[[[-112, -90, 0], [112, -5, 235]]])
+
+
+def umbrella(kit):
     kit.use("Cloth", "rough_linen", 60, tint=(0.40, 0.055, 0.045))
     metal(kit, "Pole", "#8a8f8f", tile=80)
     n, r = 8, 128
@@ -1349,10 +1366,6 @@ def CafeUmbrella():
         c, s_ = math.cos(a), math.sin(a)
         kit.pipe([(3 * c, 3 * s_, 229.5), (r * 0.5 * c, r * 0.5 * s_, 211), (r * 0.98 * c, r * 0.98 * s_, 184.5)], 0.65, "Pole", sides=6)
         kit.rod((3 * c, 3 * s_, 154), (r * 0.5 * c, r * 0.5 * s_, 210), 0.6, "Pole", sides=6)
-    moved(kit.parts[""], tilt=-111, yaw=20)
-    lo, hi = lib.bounds(kit.parts[""])
-    moved(kit.parts[""], (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 1.2 - float(lo[2])))
-    finish(kit, "Umbrella of a cafe, blown over")
 
 
 # ---------------------------------------------------------------- run
