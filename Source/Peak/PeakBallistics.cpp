@@ -1,5 +1,6 @@
 #include "PeakBallistics.h"
 
+#include "Core/Gear.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "PeakCharacter.h"
