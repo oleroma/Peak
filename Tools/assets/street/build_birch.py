@@ -43,7 +43,11 @@ def look(kit, *slots):
     known = {"Brick": lambda: kit.use("Brick", "brick_wall_13", tile=26 * ROW, tint=[1.72, 1.40, 1.02]),
              "Stone": lambda: kit.use("Stone", "white_plaster_02", tile=190, tint=[2.3, 2.15, 1.85], normal_strength=0.55),
              "Relief": lambda: kit.use("Relief", "white_plaster_02", tile=120, tint=[0.36, 0.23, 0.14], roughness=0.62, metallic=0.35),
-             "Frame": lambda: kit.plain("Frame", "#23282a", 0.42, 0.3)}
+             "Frame": lambda: kit.plain("Frame", "#23282a", 0.42, 0.3),
+             "Common": lambda: kit.use("Common", "medieval_red_brick", tile=30 * ROW, tint=[0.95, 0.80, 0.70]),
+             "Mortar": lambda: kit.use("Mortar", "white_plaster_02", tile=60, tint=[1.35, 1.22, 1.02]),
+             "Plaster": lambda: kit.use("Plaster", "white_plaster_02", tile=150, tint=[2.1, 2.0, 1.75], normal_strength=0.4),
+             "Glass": lambda: None}
     for s in slots:
         known[s]()
         if s == "Brick":
@@ -81,7 +85,23 @@ def masonry(kit, path, begins, z0=LOW, z1=TOP, first=False, last=False, chamfer=
         strip(a, b, ua, ub)
         if out_b:
             strip(b, V(path[i + 1]) + way[i + 1] * chamfer, ub, ub + 0.02)
-    marks = lambda c: None
+    # Closed above, below and where the path goes on: seen only where the next tile is gone.
+    ring = [*path, (path[-1][0], 0.0), (path[0][0], 0.0)] if min(path[0][1], path[-1][1]) > 0 else [(x, max(y, 0.0)) for x, y in path] + [(path[0][0] if path[0][1] > path[-1][1] else path[-1][0], 0.0)]
+    for z, up in ((z0, False), (z1, True)):
+        f = bm.faces.new([bm.verts.new((x, y, z)) for x, y in ring])
+        f.normal_update()
+        if (f.normal.z > 0) != up:
+            f.normal_flip()
+        for l in f.loops:
+            l[layer].uv = (l.vert.co.x / 200 + 0.013, l.vert.co.y / (26 * ROW) + 0.01)
+    for ends, (x, y), side in ((first, path[0], -1), (last, path[-1], 1)):
+        if ends:
+            f = bm.faces.new([bm.verts.new(q) for q in ((x, 0, z0), (x, y, z0), (x, y, z1), (x, 0, z1))])
+            f.normal_update()
+            if f.normal.x * side < 0:
+                f.normal_flip()
+            for l in f.loops:
+                l[layer].uv = (l.vert.co.y / 200 + 0.31, ((l.vert.co.z - LOW) / ROW - 0.085) / 26)
     bm.normal_update()
     return street._add_open(kit, bm, slot, uv="keep", smooth=False)
 
@@ -191,14 +211,13 @@ def lintel(kit, x0):
 
 
 def tile(kit, left=False, right=False):
-    look(kit, "Brick", "Stone", "Relief", "Frame")
+    look(kit, "Brick", "Stone", "Relief")
     pier_left(kit, corner=left)
     pier_middle(kit)
     pier_right(kit, corner=right)
     for x in (LEFT, RIGHT):
         spandrel(kit, x)
         sill(kit, x)
-        window(kit, x)
         lintel(kit, x)
 
 
@@ -216,6 +235,366 @@ def WallCornerLeft(kit):
 @model
 def WallCornerRight(kit):
     tile(kit, right=True)
+
+
+@model
+def Windows(kit):
+    """Both windows of a tile."""
+    look(kit, "Frame")
+    window(kit, LEFT)
+    window(kit, RIGHT)
+
+
+@model
+def PierLeft(kit):
+    """The piers alone, for tiles with something else between them."""
+    pier_left(look(kit, "Brick"))
+
+
+@model
+def PierRight(kit):
+    pier_right(look(kit, "Brick"))
+
+
+@model
+def PierCornerLeft(kit):
+    pier_left(look(kit, "Brick"), corner=True)
+
+
+@model
+def PierCornerRight(kit):
+    pier_right(look(kit, "Brick"), corner=True)
+
+
+@model
+def Blind(kit):
+    """Between the piers of a wall without windows: they are bricked up, but the lines go on."""
+    look(kit, "Brick", "Stone", "Relief")
+    pier_middle(kit)
+    for x in (LEFT, RIGHT):
+        spandrel(kit, x)
+        sill(kit, x)
+        lintel(kit, x)
+        masonry(kit, [(x + SKIN, 1.6), (x + OPEN - SKIN, 1.6)], [0.5 if x == LEFT else 4], SILL - 1, HEAD, first=True, last=True)
+
+
+# ---------------------------------------------------------------- doors
+
+DOOR0, DOOR1, DOOR_HIGH = 108.0, 292.0, 242.0  # a little more than DoorWay leaves free
+
+
+def portal(kit):
+    """A door in a frame of pale stone, with steps in it like the tower itself, between two walls of brick."""
+    look(kit, "Brick", "Stone", "Relief")
+    a, b, over = LEFT + SKIN, 400 - LEFT - SKIN, TOP - 16
+    masonry(kit, [(a, SHOULDER), (DOOR0 - 17, SHOULDER)], [4], LOW, TOP, first=True, last=True)
+    masonry(kit, [(DOOR1 + 17, SHOULDER), (b, SHOULDER)], [6.25], LOW, TOP, first=True, last=True)
+    masonry(kit, [(DOOR0 - 17, SHOULDER), (DOOR1 + 17, SHOULDER)], [2.5], TOP - 18, TOP, first=True, last=True)
+    masonry(kit, [(DOOR0 - 17, SHOULDER), (DOOR1 + 17, SHOULDER)], [2.5], LOW, 0, first=True, last=True)
+    # Jambs in three steps, and as many over the door.
+    for i, (out, wide) in enumerate(((24.0, 8.0), (18.0, 14.0), (12.0, 20.0))):
+        high = DOOR_HIGH + wide
+        for x0, x1 in ((DOOR0 - wide, DOOR0 - wide + 8.2), (DOOR1 + wide - 8.2, DOOR1 + wide)):
+            kit.box((x0, -25.6 if i == 0 else 0, 0), (x1, out, high), "Stone", bevel=0.8)
+        kit.box((DOOR0 - wide + 7.8, -25.6 if i == 0 else 0, high - 8.2), (DOOR1 + wide - 7.8, out - 0.1, high), "Stone", bevel=0.8, grain="x")
+    kit.box((DOOR0 - 20, 0, DOOR_HIGH + 19), (DOOR1 + 20, 10, over), "Stone", bevel=0.8, grain="x")
+    kit.box((DOOR0 - 28, 0, over - 0.2), (DOOR1 + 28, 29, over + 7), "Stone", bevel=1.2, grain="x")
+    rosette(kit, 200, DOOR_HIGH + 38, 10, 19)
+    for side in (-1, 1):
+        for i in range(7):
+            kit.box((200 + side * (28 + i * 8) - 2.4, 8, DOOR_HIGH + 22), (200 + side * (28 + i * 8) + 2.4, 12.6, over - 4 - i * 4), "Stone", bevel=0.6)
+    kit.box((DOOR0 - 22, -25.6, -2), (DOOR1 + 22, 27, 1.6), "Stone", bevel=0.6, grain="x")  # the threshold
+
+
+@model
+def Door(kit):
+    """Onto a terrace or out into the street. One walks through it."""
+    portal(kit)
+
+
+@model
+def DoorShut(kit):
+    """The same door, and nobody has a key."""
+    portal(kit)
+    for x0, x1, grip in ((DOOR0, 199.6, 188), (200.4, DOOR1, 212)):
+        kit.box((x0, 0.8, 1.8), (x1, 5, DOOR_HIGH), "Relief", bevel=0.6)
+        c = (x0 + x1) / 2
+        for lo, hi in ((14, 66), (74, 150), (158, 230)):
+            kit.frame(x0 + 10, lo, x1 - 10, hi, 4.6, 7.4, 4, "Relief", bevel=0.5)
+            m = (lo + hi) / 2
+            kit.panel(c - 17, m - 19, c + 17, m + 19, 5, "Relief", depth=2.2, edge=4)
+            kit.panel(c - 9, m - 10, c + 9, m + 10, 7.2, "Relief", depth=2.0, edge=8.9)
+        kit.rod((grip, 11.5, 92), (grip, 11.5, 128), 1.3, "Relief")
+        for z in (95, 125):
+            kit.rod((grip, 5, z), (grip, 11.5, z), 1.0, "Relief", sides=8)
+
+
+# ---------------------------------------------------------------- what the fall left of it
+
+def shard(kit, points, y, thick=0.6, lean=0.0):
+    """A piece of glass that still sits in its frame. `lean`: how far its free end hangs out, for each cm away from the first two points."""
+    base = (V((*points[0], 0)) + V((*points[1], 0))) / 2
+    edge = (V((*points[1], 0)) - V((*points[0], 0))).normalized()
+    bm = bmesh.new()
+    rows = []
+    for d in (-thick / 2, thick / 2):
+        row = []
+        for x, z in points:
+            r = V((x, z, 0)) - base
+            row.append(bm.verts.new((x, y + d + (r - edge * r.dot(edge)).length * lean, z)))
+        rows.append(row)
+    n = len(points)
+    for i in range(n):
+        bm.faces.new((rows[0][i], rows[0][(i + 1) % n], rows[1][(i + 1) % n], rows[1][i]))
+    for row in rows:
+        bm.faces.new(row)
+    kit.add(bm, "Glass", smooth=False)
+
+
+def teeth_of_glass(kit, rng, a, b, z0, z1, y, share):
+    """What is left of a pane in a frame from (a, z0) to (b, z1): it broke in rays round the spot where it was hit, and most of it fell out. Along
+    the lower edge hardly anything stands, that is where one rests a gun."""
+    cx, cz = rng.uniform(a + 0.3 * (b - a), b - 0.3 * (b - a)), rng.uniform(z0 + 0.25 * (z1 - z0), z1 - 0.25 * (z1 - z0))
+
+    def rim(t):  # where a ray meets the frame, a little inside its rebate
+        d = (math.cos(t), math.sin(t))
+        far = min((((b if d[0] > 0 else a) - cx) / d[0]) if abs(d[0]) > 1e-6 else 1e9, (((z1 if d[1] > 0 else z0) - cz) / d[1]) if abs(d[1]) > 1e-6 else 1e9)
+        return (cx + d[0] * (far + 0.5), cz + d[1] * (far + 0.5))
+
+    rays, t = [], rng.uniform(0, 0.2)
+    while t < math.tau - 0.05:
+        rays.append(t)
+        t += rng.uniform(0.09, 0.42)
+    corners = [(math.atan2(z - cz, x - cx) % math.tau, (x, z)) for x, z in ((a, z0), (b, z0), (b, z1), (a, z1))]
+    for t0, t1 in zip(rays, rays[1:] + [rays[0] + math.tau]):
+        p0, p1 = rim(t0), rim(t1)
+        low = min(p0[1], p1[1]) < z0 + 1
+        if rng.random() > (share if not low else share * 0.6):
+            continue
+        between = [c for at, c in corners if t0 < at < t1 or t0 < at + math.tau < t1]
+        m = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+        reach = rng.choice((0.12, 0.2, 0.3, 0.45, 0.62)) * rng.uniform(0.8, 1.2)
+        tip = (m[0] + (cx - m[0]) * reach + rng.uniform(-3, 3), m[1] + (cz - m[1]) * reach + rng.uniform(-3, 3))
+        if low:
+            tip = (tip[0], min(tip[1], z0 + rng.uniform(1.0, 2.6)))
+        side = rng.uniform(0.35, 0.8)
+        notch = (p1[0] + (tip[0] - p1[0]) * side + rng.uniform(-1.5, 1.5), p1[1] + (tip[1] - p1[1]) * side + rng.uniform(-1.5, 1.5))
+        if low:
+            notch = (notch[0], min(notch[1], z0 + 2.0))
+        shard(kit, [p0, *between, p1, notch, tip], y + rng.uniform(-0.25, 0.25), lean=rng.uniform(-0.015, 0.03))
+
+
+def bent_bar(kit, points, wide, deep, slot="Frame"):
+    """A bar through `points` (x, y, z), bent where the blast got it: `wide` in the plane of the window, `deep` across it."""
+    points = [V(p) for p in points]
+    bm = bmesh.new()
+    rings = []
+    for i, p in enumerate(points):
+        d = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+        side = V((d.z, 0, -d.x)).normalized()
+        out = d.cross(side).normalized()
+        rings.append([bm.verts.new(p + side * (wide / 2 * a) + out * (deep / 2 * b)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for a, b in zip(rings, rings[1:]):
+        for i in range(4):
+            bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+    kit._bevel(bm, 0.4, 1)
+    kit.add(bm, slot, grain="x")
+
+
+def bow(a, b, out, rng, steps=8, twist=0.0):
+    """Points from a to b that swing out by `out` (y) in between, not quite evenly."""
+    a, b, k = V(a), V(b), rng.uniform(0.35, 0.65)
+    points = []
+    for i in range(steps + 1):
+        t = i / steps
+        lift = (t / k) ** 1.6 if t < k else ((1 - t) / (1 - k)) ** 1.6
+        points.append(a.lerp(b, t) + V((rng.uniform(-0.4, 0.4), out * lift, twist * lift + rng.uniform(-0.3, 0.3))))
+    return points
+
+
+def shot(kit, seed, kind):
+    """A window whose panes are gone. Its corner is at x 0, its sill at 90."""
+    look(kit, "Frame", "Glass")
+    rng = random.Random(seed)
+    a, b, top, middle = SKIN, OPEN - SKIN, HEAD - SKIN, (SILL + HEAD) / 2
+    for x, side in ((a + 1.5, -1), (b - 1.5, 1)):
+        pushed = rng.uniform(1.5, 5) if kind == 2 and side == 1 else 0.0
+        bent_bar(kit, bow((x, -14, SILL), (x, -14, top), pushed, rng), 3, 12) if pushed else kit.box((x - 1.5, -20, SILL), (x + 1.5, -8, top), "Frame", bevel=0.4)
+    kit.box((a + 2.9, -19.9, top - 3.4), (b - 2.9, -8.1, top), "Frame", bevel=0.4, grain="x")
+    a, b, top = a + 3, b - 3, top - 3.4
+    # The lower sash: its foot is always there, the rest not always.
+    kit.box((a, -19.5, SILL + 0.6), (b, -12.9, SILL + 5.8), "Frame", bevel=0.45, grain="x")
+    lower, upper = kind != 1, True
+    if lower:
+        for x in (a + 1.6, b - 1.6):
+            kit.box((x - 1.6, -19.6, SILL + 0.6), (x + 1.6, -12.8, middle + 2), "Frame", bevel=0.45)
+        bent_bar(kit, bow((a + 2, -17.6, middle), (b - 2, -17.6, middle), rng.uniform(5, 11) * (1 if kind == 0 else -0.6), rng, twist=-rng.uniform(1, 6)), 4.2, 4.0)
+        teeth_of_glass(kit, rng, a + 3.2, b - 3.2, SILL + 5.8, middle - 2, -15.6, 0.45)
+    else:
+        for x, high in ((a + 1.6, rng.uniform(14, 40)), (b - 1.6, rng.uniform(30, 80))):
+            bent_bar(kit, [(x, -16.2, SILL + 2), (x, -16.2, SILL + high * 0.6), (x + rng.uniform(-1, 1), -16.2 + rng.uniform(2, 6), SILL + high)], 3.2, 6.4)
+        teeth_of_glass(kit, rng, a + 3.2, b - 3.2, SILL + 5.8, SILL + 30, -15.6, 0.16)
+    if upper:
+        if kind == 1:  # it came loose at one end and hangs
+            turn = mathutils.Matrix.Rotation(math.radians(-9), 4, "Y")
+            pivot = V((b - 4, 0, top - 3))
+            q = lambda x, y, z: tuple(turn @ (V((x, y, z)) - pivot) + pivot)
+            low = middle + 4
+            for p0, p1 in (((a + 6, -13, low), (b - 2, -13, low)), ((a + 6, -13, top - 2), (b - 2, -13, top - 2)), ((a + 6, -13, low), (a + 6, -13, top - 2)), ((b - 2, -13, low), (b - 2, -13, top - 2))):
+                bent_bar(kit, [q(*p0), q(*[(u + v) / 2 for u, v in zip(p0, p1)]), q(*p1)], 3.4, 5.6)
+            for i in range(9):
+                x = a + 12 + i * (b - a - 24) / 8 + rng.uniform(-5, 5)
+                h, w = rng.uniform(6, 26), rng.uniform(6, 16)
+                pts = [q(x, 0, top - 3), q(x + w, 0, top - 3), q(x + w * rng.uniform(0.3, 0.8), 0, top - 3 - h)]
+                shard(kit, [(p[0], p[2]) for p in pts], -13)
+        else:
+            for x in (a + 1.6, b - 1.6):
+                kit.box((x - 1.6, -16.2, middle - 2), (x + 1.6, -10.2, top), "Frame", bevel=0.45)
+            kit.box((a + 3, -16.1, top - 3.4), (b - 3, -10.3, top), "Frame", bevel=0.45, grain="x")
+            bent_bar(kit, bow((a + 2, -13.2, middle), (b - 2, -13.2, middle), rng.uniform(3, 8) * (1 if kind == 0 else 0.3), rng, twist=-rng.uniform(0, 4)), 4.0, 5.6)
+            teeth_of_glass(kit, rng, a + 3.2, b - 3.2, middle + 2, top - 3.4, -13.4, 0.72)
+
+
+@model
+def ShotA(kit):
+    shot(kit, 11, 0)
+
+
+@model
+def ShotB(kit):
+    shot(kit, 23, 1)
+
+
+@model
+def ShotC(kit):
+    shot(kit, 37, 2)
+
+
+def loose(kit, rng, at, size, slot="Common", turn=(0.0, 0.0, 0.0), broken=0.0):
+    """One brick with its middle at `at`. It shows the inside of one brick of the picture, so there is no joint on it. `broken`: how much of
+    its right end is missing."""
+    lx, ly, lz = (c / 2 for c in size)
+    bm = bmesh.new()
+    layer = bm.loops.layers.uv.new("UVMap")
+    vs = [bm.verts.new((lx * a, ly * b, lz * c)) for c in (-1, 1) for b in (-1, 1) for a in (-1, 1)]
+    if broken:
+        for v in vs:
+            if v.co.x > 0:
+                v.co.x = lx - 2 * lx * broken * rng.uniform(0.55, 1.35)
+    for f in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+        bm.faces.new([vs[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    kit._bevel(bm, 0.45, 1)
+    rows, across = (26, 10) if slot == "Brick" else (30, 8.5)
+    m, n = rng.randrange(rows), rng.randrange(int(across))
+    for f in bm.faces:
+        flat = max(range(3), key=lambda i: abs(f.normal[i]))
+        for l in f.loops:
+            c = l.vert.co
+            u = (c.x / (2 * lx) if flat != 0 else c.y / (4 * ly)) * 0.86
+            v = (c.z / (2 * lz) if flat != 2 else c.y / (2 * ly)) * 0.74
+            l[layer].uv = ((n + 0.5 + (0.5 if m % 2 else 0) + u) / across, (m + 0.42 + v) / rows)
+    turned = mathutils.Matrix.Translation(at) @ mathutils.Euler([math.radians(a) for a in turn]).to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=turned, verts=bm.verts)
+    kit.add(bm, slot, uv="keep", smooth=False)
+
+
+def ragged(rng, lo, hi, long=400.0, step=20.0):
+    """A height for every x, up and down between lo and hi like the edge of broken masonry."""
+    n = int(long / step) + 2
+    at, raw = rng.uniform(0, 1), []
+    for _ in range(n):
+        at = min(1.0, max(0.0, at + rng.choice((-1, -1, 0, 1, 1)) * rng.uniform(0.15, 0.5)))
+        raw.append(at)
+    return lambda x: lo + (hi - lo) * raw[min(n - 1, max(0, int(x / step)))]
+
+
+def heap(kit, rng, x0, x1, wythes, z0, top, rows):
+    """The upper rows of a broken wall, brick by brick. `wythes`: (y0, y1, slot, how many rows it is lower) from the room outwards."""
+    placed = set()
+    for w, (y0, y1, slot, less) in enumerate(wythes):
+        for r in range(rows):
+            z = z0 + r * ROW
+            shift = (0.5 if (r + w) % 2 else 0.0) * 20
+            x = x0 - shift
+            while x < x1 - 2:
+                a, b = max(x, x0), min(x + 20, x1)
+                x += 20
+                if b - a < 4:
+                    continue
+                c = (a + b) / 2
+                if z + ROW > top(c) - less * ROW + rng.uniform(-2.5, 2.5) or (r > 0 and not any((w, r - 1, k) in placed for k in range(int(a), int(b)))):
+                    continue
+                placed.update((w, r, k) for k in range(int(a), int(b)))
+                last = z + 2 * ROW > top(c) - less * ROW
+                gone = rng.random() < 0.3 and last
+                kit.box((a + 0.3, y0 + 0.5, z - 0.6), (b - 0.3, y1 - 0.5, z + ROW - (1.4 if last else 0.4)), "Mortar", bevel=0)
+                loose(kit, rng, ((a + b) / 2 + (rng.uniform(-1, 1) if last else 0), (y0 + y1) / 2 + (rng.uniform(-0.8, 0.8) if last else 0), z + ROW / 2 + 0.2),
+                      (b - a - 0.9, y1 - y0 - 0.5, ROW - 1.0), slot, (rng.uniform(-2, 2), rng.uniform(-3, 3), rng.uniform(-6, 6)) if last else (0, 0, 0), 0.35 if gone else 0.0)
+
+
+def cut(kit, count, height, bend, rng):
+    """Breaks everything added to the kit after the first `count` parts off along a slanting line at `height`, and bends its new rim outwards."""
+    for o in kit.parts[""][count:]:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        got = bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=1e-5, plane_co=(0, 0, height / 100), plane_no=(bend[0], 0, 1), clear_outer=True)
+        rim = [e for e in got["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+        if rim and any(e.is_boundary for e in rim):
+            bmesh.ops.edgeloop_fill(bm, edges=[e for e in rim if e.is_boundary])
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def stump(kit, seed, low):
+    """What is left of a parapet: never lower than `low`. Behind the cast panels red bricks, towards the room plaster."""
+    look(kit, "Brick", "Common", "Mortar", "Plaster", "Relief")
+    rng = random.Random(seed)
+    rows = int(math.ceil((low - LOW) / ROW))
+    base = LOW + (rows - 1) * ROW  # up to here nothing is loose
+    peak = ragged(rng, low + 2, low + 24)
+    top = lambda x: peak(x) + max(0.0, 1 - min(x, 400 - x) / 40) * 16
+    kit.box((0, -25.4, 0), (400, 0.4, base), "Mortar", bevel=0)
+    masonry(kit, [(0, 0.5), (400, 0.5)], [0.0], LOW, base, first=True, last=True, slot="Common")
+    heap(kit, rng, 0, 400, [(-25.2, -16.8, "Common", 1), (-16.8, -8.4, "Common", 0), (-8.4, 0.2, "Common", 0)], base, top, 7)
+    for x0, x1, path, begins in ((0, 35.6, [(0, FACE), *HALF_LEFT[0]], [3.75, *HALF_LEFT[1]]), (364.4, 400, [*HALF_RIGHT[0], (400, FACE)], [*HALF_RIGHT[1], 3]), (184.4, 215.6, None, None)):
+        if path:
+            masonry(kit, path, begins, LOW, base, first=x0 == 0, last=x0 > 0)
+            a, b = (0, 15) if x0 == 0 else (385, 400)
+            heap(kit, rng, x0, x1, [(0.4, 5, "Brick", 1)], base, top, 7)
+            heap(kit, rng, min(a, x1 - 25), max(b, x0 + 25), [(5, 15, "Brick", 1)], base, top, 7)
+            heap(kit, rng, a, b, [(15, 25, "Brick", 2)], base, top, 7)
+        else:
+            masonry(kit, [(184.4, SHOULDER), (195, SHOULDER), (195, STEP), (205, STEP), (205, SHOULDER), (215.6, SHOULDER)], [1, 2, 3, 4, 5], LOW, base, first=True, last=True)
+            heap(kit, rng, 185, 215, [(0.4, 5, "Brick", 1), (5, 15, "Brick", 3)], base, top, 7)
+    before = len(kit.parts[""])
+    for x in (LEFT, RIGHT):
+        spandrel(kit, x)
+    cut(kit, before, base - 4 + rng.uniform(-3, 3), (rng.uniform(-0.05, 0.05), 0), rng)
+    # Plaster on the side of the room, broken off a little lower than the bricks.
+    edge = ragged(rng, base - 12, low + 1, step=7)
+    line = [(x, edge(x) + rng.uniform(-1.5, 1.5)) for x in [i * 400 / 60 for i in range(61)]]
+    kit.profile([(0, 0.3), (400, 0.3), *reversed(line)], -26.6, -25.3, "Plaster", axis="y", bevel=0)
+    for i in range(9):  # what fell to this side
+        loose(kit, rng, (rng.uniform(20, 380), rng.uniform(-62, -33), 3.2), (rng.uniform(11, 19), 8.6, 5.7), "Common" if rng.random() < 0.7 else "Brick",
+              (rng.uniform(-4, 4), rng.uniform(-3, 3), rng.uniform(0, 180)), 0.4 if rng.random() < 0.5 else 0.0)
+
+
+@model
+def StumpLow(kit):
+    """For a rest of a parapet up to 38 high."""
+    stump(kit, 5, 38)
+
+
+@model
+def StumpMid(kit):
+    stump(kit, 17, 57)
+
+
+@model
+def StumpHigh(kit):
+    stump(kit, 29, 75)
 
 
 # ---------------------------------------------------------------- where the tower steps back
@@ -296,10 +675,20 @@ def BandCornerRight(kit):
     band(kit, right=True)
 
 
+def blocks(rows):
+    """What stops people and bullets, for furniture_table.py: (what it is made of, low, high)."""
+    return {"solid": True, "boxes": [[lo, hi] for _, lo, hi in rows], "stuff": [stuff for stuff, _, _ in rows]}
+
+
+SOLID = {"BirchDoor": blocks([  # the wall beside and over the way through, and the stone round it
+    ("Concrete", [35, -25, 0], [108, 0, 335]), ("Concrete", [292, -25, 0], [365, 0, 335]), ("Concrete", [108, -25, 243], [292, 0, 335]),
+    ("Concrete", [88, 0, 0], [108, 24, 262]), ("Concrete", [292, 0, 0], [312, 24, 262])])}
+
+
 def build(name):
     kit = fronts.Kit(name, seed=sum(map(ord, name)))
     MODELS[name](kit)
-    return kit.finish(PACKAGE, title="Birch " + name[5:])
+    return kit.finish(PACKAGE, title="Birch " + name[5:], extra=SOLID.get(name))
 
 
 if __name__ == "__main__":
