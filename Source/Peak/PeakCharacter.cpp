@@ -443,14 +443,18 @@ FVector APeakCharacter::MuzzleLocation() const
 FRotator APeakCharacter::ViewRotation() const
 {
 	const FRotator Control = Controller ? GetControlRotation() : GetActorRotation();
-	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + RecoilShown.Y, -89.0, 89.0);
-	return FRotator(Pitch, Control.Yaw + RecoilShown.X, Lean.AngleDeg);
+	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + Recoil.PitchDeg(), -89.0, 89.0);
+	return FRotator(Pitch, Control.Yaw + Recoil.YawDeg(), Lean.AngleDeg);
 }
 
 FRotator APeakCharacter::ViewTilted() const
 {
 	FRotator View = ViewRotation();
 	View.Roll += Motion.ViewRollDeg;
+	if (IsPlayerControlled())
+	{
+		View.Roll += Recoil.RollDeg() * PeakBody::CameraMotion.GetValueOnGameThread(); // around the line of sight, so nothing goes astray
+	}
 	return View;
 }
 
@@ -818,18 +822,42 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 
 void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 {
-	Recoil *= FMath::Exp(-7.0 * DeltaSeconds);
-	RecoilShown = FMath::Lerp(RecoilShown, Recoil, 1.0 - FMath::Exp(-45.0 * DeltaSeconds));
+	const bool bPlayer = IsPlayerControlled();
+	if (Controller)
+	{
+		FRotator Looks = Controller->GetControlRotation();
+		if (bPlayer)
+		{
+			const ShotKick::Turn Kept = Recoil.Answer(FRotator::NormalizeAxis(Looks.Yaw - LookedAt.Yaw), FRotator::NormalizeAxis(Looks.Pitch - LookedAt.Pitch));
+			Looks.Yaw += Kept.Yaw;
+			Looks.Pitch += Kept.Pitch;
+		}
+		const ShotKick::Turn Thrown = Recoil.Update(DeltaSeconds);
+		if (FMath::Abs(Thrown.Pitch) + FMath::Abs(Thrown.Yaw) > 1.0e-6 || !Looks.Equals(Controller->GetControlRotation(), 1.0e-6))
+		{
+			Looks.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Looks.Pitch) + Thrown.Pitch, -88.0, 88.0);
+			Looks.Yaw += Thrown.Yaw;
+			Controller->SetControlRotation(Looks);
+		}
+		LookedAt = Controller->GetControlRotation();
+	}
+	else
+	{
+		Recoil.Update(DeltaSeconds);
+	}
 
-	SwayTime += DeltaSeconds;
+	const HandSway Wander = bPlayer && IsArmed() ? SwayOf(ShownGun) : HandSway{1.0, 1.0};
+	SwayTime += DeltaSeconds * Wander.Tempo;
 	const double T = SwayTime;
-	const double Steadiness = (bIsCrouched ? 0.65 : 1.0) * Corner.SwayScale();
+	const double Steadiness = (bIsCrouched ? 0.65 : 1.0) * Corner.SwayScale() * Wander.Size;
 	Sway.X = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.13) + 0.3 * FMath::Sin(T * 2.71 + 1.0) + 0.1 * FMath::Sin(T * 7.3));
 	Sway.Y = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.57 + 2.0) + 0.3 * FMath::Sin(T * 3.19) + 0.1 * FMath::Sin(T * 8.9));
 
 	// The whole view turns with the torso, so the horizon tilts by exactly the angle leaned.
 	Camera->SetWorldLocationAndRotation(ViewPoint(), EyeTurn());
-	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(PeakBody::HipFov, PeakBody::AimFov, Ads)));
+	// The picture draws in together with the gun, which starts and arrives gently, and opens for a moment when a shot shoves the shooter.
+	const double Shove = bPlayer ? Recoil.WidenDeg() * PeakBody::CameraMotion.GetValueOnGameThread() : 0.0;
+	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(PeakBody::HipFov, PeakBody::AimFov, AimPathAt(ShownGun, Ads).Share) + Shove));
 }
 
 void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition)
@@ -907,6 +935,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AimAlpha = Ads;
 	Now.Handling = Condition.Handling;
 	Now.Crouch = bIsCrouched ? 1.0 : 0.0;
+	Now.KickScale = Corner.KickScale();
 	Now.FreeCm = CornerWay.RoomCm;
 	Now.AtEdge = CornerWay.AtEdge;
 	Now.YawDeg = View.Yaw;
@@ -970,6 +999,10 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		Fire(Condition);
 	}
+	if (IsPlayerControlled())
+	{
+		SmokeBarrel(DeltaSeconds, Shots);
+	}
 }
 
 void APeakCharacter::ShowHandling()
@@ -1003,7 +1036,7 @@ void APeakCharacter::ShowHandling()
 		Game->Sound()->Handle(ShownGun, Stage, Gun.GetLocation());
 	}
 
-	constexpr int32 MostCases = 12;
+	const int32 MostCases = IsPlayerControlled() ? 40 : 12; // one's own stay where one stood and fought
 	for (const FlyingCase& Out : Now.Cases)
 	{
 		const FPeakShape* Shape = PeakShapes::Cartridge(Out.From, true, GunFinish != nullptr);
@@ -1039,6 +1072,10 @@ void APeakCharacter::ShowHandling()
 		Case.bFlying = true;
 		Model->SetWorldLocationAndRotation(Case.At, Gun.GetRotation());
 		NextCase = (NextCase + 1) % MostCases;
+		if (IsPlayerControlled() && Game && Game->Effects())
+		{
+			Game->Effects()->GunSmoke(Case.At, Case.Velocity * 0.25, 0.5); // out of the open breech, close to the eye
+		}
 	}
 }
 
@@ -1123,7 +1160,10 @@ void APeakCharacter::Fire(const Function& Condition)
 	const WeaponSpec& Spec = Weapon().Spec();
 	const Cartridge& Round = Spec.Round;
 	const FVector Eye = ViewPoint();
-	const FQuat View = ViewTilted().Quaternion() * GunOffset();
+	// In a burst the barrel is still up from the shot before. The bullet goes where the player sees the sights, not where they will settle.
+	const GunPose& Held3D = Handling.Pose();
+	const FRotator Astray = IsPlayerControlled() ? FRotator(Held3D.AimOffPitch, Held3D.AimOffYaw, 0.0) : FRotator::ZeroRotator;
+	const FQuat View = ViewTilted().Quaternion() * GunOffset() * Astray.Quaternion();
 	FVector Muzzle = MuzzleLocation();
 
 	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
@@ -1164,19 +1204,9 @@ void APeakCharacter::Fire(const Function& Condition)
 
 	// Recoil lifts the gun along its own up axis, so a lean turns the climb into a diagonal.
 	const double Control = FMath::Pow(FMath::Max(Condition.Handling, 0.15), 0.7) * (bIsCrouched ? 1.18 : 1.0) * FMath::Lerp(0.85, 1.0, Ads);
-	const double Up = Spec.MuzzleRiseDeg() * Corner.KickScale() / Control * FMath::FRandRange(0.88, 1.12);
-	const double Side = Up * FMath::FRandRange(-0.32, 0.38);
-	const double Roll = FMath::DegreesToRadians(Lean.AngleDeg);
-	const FVector2D KickDeg(Up * FMath::Sin(Roll) + Side * FMath::Cos(Roll), Up * FMath::Cos(Roll) - Side * FMath::Sin(Roll));
-	Recoil += KickDeg * 0.6;
+	const double Up = Spec.MuzzleRiseDeg() * Corner.KickScale() / Control;
+	Recoil.Shot(Held, Up, Lean.AngleDeg, [] { return static_cast<double>(FMath::FRand()); });
 	Stride.Kick(Up);
-	if (Controller)
-	{
-		FRotator Rotation = Controller->GetControlRotation();
-		Rotation.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Rotation.Pitch) + KickDeg.Y * 0.4, -88.0, 88.0);
-		Rotation.Yaw += KickDeg.X * 0.4;
-		Controller->SetControlRotation(Rotation);
-	}
 	MakeNoise(1.0f, this, Muzzle);
 }
 
@@ -1301,24 +1331,49 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 	if (const APeakGameMode* Game = APeakGameMode::Get(this))
 	{
 		const FTransform Frame = BodyFrame();
-		Game->Effects()->SprayBlood(Frame.TransformPosition(Peak::ToUnreal(Track.EntryPoint)), -WorldDirection, 5, 160.0);
-		if (Track.ExitSpeed > 0.0)
-		{
-			Game->Effects()->SprayBlood(Frame.TransformPosition(Peak::ToUnreal(Track.ExitPoint)), WorldDirection, 16, 520.0);
-		}
+		const FVector Entry = Frame.TransformPosition(Peak::ToUnreal(Track.EntryPoint)), Exit = Frame.TransformPosition(Peak::ToUnreal(Track.ExitPoint));
+		Game->Effects()->FleshHit(Entry, Track.ExitSpeed > 0.0 ? &Exit : nullptr, WorldDirection);
 	}
 	// The head jerks too, a little.
-	Recoil += FVector2D(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
+	Recoil.Jerk(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
+}
+
+bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
+{
+	constexpr double Every = 0.12, OozeMlPerSec = 14.0, OozeMl = 170.0; // what runs out of the dead without a heart that beats
+	const bool bLies = !Vitals.Conscious() && Pose.Bones.Limp > 0.95 && GetVelocity().SizeSquared() < 100.0;
+	if (!bLies)
+	{
+		BloodPool = INDEX_NONE; // a body that is moved starts another
+		PooledMl = 0.0;
+		return false;
+	}
+	const double Before = PooledMl;
+	PooledMl += UnsteadyBlood;
+	UnsteadyBlood = 0.0;
+	if (!Vitals.Alive() && PooledMl < OozeMl)
+	{
+		PooledMl += OozeMlPerSec * DeltaSeconds;
+	}
+	PoolWait -= DeltaSeconds;
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (PoolWait > 0.0 || PooledMl <= Before || !Game || !Game->Effects())
+	{
+		return true;
+	}
+	PoolWait = Every;
+	BloodPool = Game->Effects()->SpreadPool(BloodPool, From, PooledMl);
+	return true;
 }
 
 void APeakCharacter::Bleed(double DeltaSeconds)
 {
 	constexpr double DropMl = 2.0;
-	UnsteadyBlood += Vitals.ExternalBleedingMlPerSec() * DeltaSeconds;
-	if (UnsteadyBlood < DropMl)
+	if (Vitals.Wounds().empty())
 	{
 		return;
 	}
+	UnsteadyBlood += Vitals.ExternalBleedingMlPerSec() * DeltaSeconds;
 	const Wound* Worst = nullptr;
 	for (const Wound& W : Vitals.Wounds())
 	{
@@ -1327,19 +1382,54 @@ void APeakCharacter::Bleed(double DeltaSeconds)
 			Worst = &W;
 		}
 	}
-	const APeakGameMode* Game = APeakGameMode::Get(this);
-	if (Worst && Game)
+	const bool bDown = !Vitals.Conscious();
+	if (!Worst || (!bDown && UnsteadyBlood < DropMl))
 	{
-		for (const BodyCapsule<Zone>& Part : BodyZones(Pose))
+		return;
+	}
+	FVector From = ChestLocation();
+	for (const BodyCapsule<Zone>& Part : BodyZones(Pose))
+	{
+		if (Part.Id == Worst->Where)
 		{
-			if (Part.Id == Worst->Where)
-			{
-				Game->Effects()->DripBlood(BodyFrame().TransformPosition(Peak::ToUnreal((Part.A + Part.B) * 0.5)), UnsteadyBlood);
-				break;
-			}
+			From = BodyFrame().TransformPosition(Peak::ToUnreal((Part.A + Part.B) * 0.5));
+			break;
 		}
 	}
+	if ((bDown && FillPool(DeltaSeconds, From)) || UnsteadyBlood < DropMl)
+	{
+		return;
+	}
+	if (const APeakGameMode* Game = APeakGameMode::Get(this))
+	{
+		Game->Effects()->DripBlood(From, UnsteadyBlood);
+	}
 	UnsteadyBlood = 0.0;
+}
+
+void APeakCharacter::SmokeBarrel(double DeltaSeconds, int32 Shots)
+{
+	constexpr double Every = 0.07;
+	if (Shots > 0)
+	{
+		// The more has been fired in a row, the longer it goes on.
+		BarrelSmoke = FMath::Min(BarrelSmoke + Shots * (ShownGun == WeaponId::M870 ? 0.7 : ShownGun == WeaponId::Glock17 ? 0.3 : 0.16), 2.2);
+		SmokeWait = 0.12;
+		return;
+	}
+	if (BarrelSmoke <= 0.0)
+	{
+		return;
+	}
+	BarrelSmoke -= DeltaSeconds;
+	SmokeWait -= DeltaSeconds;
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (SmokeWait > 0.0 || !bGunOut || !Game || !Game->Effects())
+	{
+		return;
+	}
+	SmokeWait = Every;
+	Game->Effects()->GunSmoke(MuzzleLocation(), FVector(FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(16.0, 26.0)) + GetVelocity() * 0.4, 0.35 + 0.35 * FMath::Min(BarrelSmoke, 1.0));
 }
 
 void APeakCharacter::Landed(const FHitResult& Hit)

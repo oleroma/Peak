@@ -1,5 +1,6 @@
 #include "PeakBallistics.h"
 
+#include "Core/Gear.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "PeakCharacter.h"
@@ -183,13 +184,12 @@ void APeakBallistics::StrikeCity(FBullet& Bullet, const FHitResult& Hit, const F
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
 	APeakCity* City = Mode ? Mode->City() : nullptr;
 	APeakEffects* Effects = Mode ? Mode->Effects() : nullptr;
-	const double BulletRadius = Round.DiameterM * 50.0; // cm
 	const FVector Normal = Hit.ImpactNormal;
-	const auto Mark = [Effects](const FVector& At, const FVector& Facing, double Radius)
+	const auto Mark = [Effects, &Round](const FVector& At, const FVector& Facing, PeakCore::Surface Made, double Speed, bool bComesOut)
 	{
 		if (Effects)
 		{
-			Effects->BulletMark(At, Facing, Radius);
+			Effects->BulletMark(At, Facing, Made, PeakCore::EnergyJ(Round, Speed), bComesOut);
 			Effects->Dust(At, Facing);
 		}
 	};
@@ -198,7 +198,7 @@ void APeakBallistics::StrikeCity(FBullet& Bullet, const FHitResult& Hit, const F
 	double ThicknessCm = 0.0;
 	if (!City || !City->Inspect(Hit, Direction, Material, ThicknessCm))
 	{
-		Mark(Hit.ImpactPoint, Normal, BulletRadius * 2.0);
+		Mark(Hit.ImpactPoint, Normal, Material, SpeedMps, false);
 		Bullet.Position = Hit.ImpactPoint;
 		Bullet.bDone = true;
 		return;
@@ -228,7 +228,7 @@ void APeakBallistics::StrikeCity(FBullet& Bullet, const FHitResult& Hit, const F
 	// Blocks touch and overlap, so a bullet leaving one may already be inside the next, where there is no face to mark.
 	if (!Hit.bStartPenetrating)
 	{
-		Mark(Hit.ImpactPoint, Normal, BulletRadius * 2.0);
+		Mark(Hit.ImpactPoint, Normal, Material, SpeedMps, false);
 		if (PeakCore::Ricochets(Material, Peak::ToCore(Direction), Peak::ToCore(Normal)))
 		{
 			if (Mode && Mode->Sound())
@@ -257,7 +257,7 @@ void APeakBallistics::StrikeCity(FBullet& Bullet, const FHitResult& Hit, const F
 	FHitResult Back;
 	if (GetWorld()->LineTraceSingleByChannel(Back, Beyond, Exit - Direction * PeakBulletLimits::Clearance, ECC_Visibility) && !Back.bStartPenetrating)
 	{
-		Mark(Back.ImpactPoint, Back.ImpactNormal, BulletRadius * 3.0);
+		Mark(Back.ImpactPoint, Back.ImpactNormal, Material, FMath::Max(ExitSpeed, 0.5 * SpeedMps), true);
 	}
 	// The more the material took out of the bullet, the more it turns it.
 	const double Deflection = 0.005 + 0.08 * (1.0 - ExitSpeed / SpeedMps);

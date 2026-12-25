@@ -23,12 +23,14 @@ namespace PeakEffectLimits
 {
 constexpr int32 Particles = 400;
 constexpr int32 Stains = 1500;
-constexpr int32 Holes = 800;
+constexpr int32 Holes = 400;             // of each kind
+constexpr int32 Pools = 32;
 constexpr int32 Tracers = 128;
 constexpr int32 Puffs = 48;
 constexpr int32 Glints = 4;              // lights for muzzle flashes and sparks
 constexpr double GlintSeconds = 0.05;    // gone after two or three frames
 constexpr double FlameSeconds = 0.02;
+constexpr double Everywhere = 60000.0;   // cm, farther than the city reaches
 constexpr int32 StripLights = 3;
 constexpr double StripSight = 1600.0;
 constexpr double AshReach = 900.0;       // how far around the eye it falls
@@ -70,7 +72,13 @@ APeakEffects::APeakEffects()
 		Bits.Add(MakeMesh(BitNames[Index], Index == static_cast<int32>(EBit::Blood) ? Sphere.Object : Cube.Object));
 	}
 	BloodStains = MakeMesh(TEXT("BloodStains"), Cylinder.Object);
-	BulletHoles = MakeMesh(TEXT("BulletHoles"), Cylinder.Object);
+	static const TCHAR* const HoleNames[] = {TEXT("StoneHoles"), TEXT("PlasterHoles"), TEXT("WoodHoles"), TEXT("SteelHoles"), TEXT("ClothHoles")};
+	static_assert(UE_ARRAY_COUNT(HoleNames) == static_cast<int32>(PeakCore::MarkKind::Count), "one name per kind of mark");
+	for (const TCHAR* Name : HoleNames)
+	{
+		BulletHoles.Add(MakeMesh(Name, Cylinder.Object));
+	}
+	BloodPools = MakeMesh(TEXT("BloodPools"), Cylinder.Object);
 	TracerLines = MakeMesh(TEXT("TracerLines"), Cylinder.Object);
 	Flames = MakeMesh(TEXT("Flames"), Sphere.Object);
 	Flames->SetTranslucentSortPriority(1); // fire shines through its own smoke
@@ -78,7 +86,9 @@ APeakEffects::APeakEffects()
 	FallingAsh = MakeMesh(TEXT("FallingAsh"), Cube.Object);
 	PuffMeshes.Add(MakeMesh(TEXT("DustPuffs"), Sphere.Object));
 	PuffMeshes.Add(MakeMesh(TEXT("Wisps"), Sphere.Object));
+	PuffMeshes.Add(MakeMesh(TEXT("Mist"), Sphere.Object));
 	MuzzleFire = MakeMesh(TEXT("MuzzleFire"), Sphere.Object);
+	MuzzleStar = MakeMesh(TEXT("MuzzleStar"), Plane.Object);
 	Strips = MakeMesh(TEXT("Strips"), Cube.Object);
 	Paper = MakeMesh(TEXT("Paper"), Cube.Object);
 	Ash = MakeMesh(TEXT("Ash"), Cube.Object);
@@ -117,7 +127,11 @@ void APeakEffects::BeginPlay()
 	Bits[static_cast<int32>(EBit::Shard)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glass"), FLinearColor(0.5f, 0.6f, 0.6f)));
 	Bits[static_cast<int32>(EBit::Spark)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(16.0f, 8.0f, 2.4f)));
 	BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Blood"), Blood));
-	BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.02f)));
+	BloodPools->SetMaterial(0, BloodStains->GetMaterial(0));
+	for (const TObjectPtr<UInstancedStaticMeshComponent>& Kind : BulletHoles)
+	{
+		Kind->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.02f)));
+	}
 	TracerLines->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(40.0f, 18.0f, 5.0f)));
 
 	// Marks on cards have ragged shapes of their own. Without the materials they stay plain discs.
@@ -126,8 +140,16 @@ void APeakEffects::BeginPlay()
 	{
 		BloodStains->SetStaticMesh(Card);
 		BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f)));
-		BulletHoles->SetStaticMesh(Card);
-		BulletHoles->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Hole"), FLinearColor(0.26f, 0.25f, 0.235f)));
+		BloodPools->SetStaticMesh(Card);
+		BloodPools->SetMaterial(0, BloodStains->GetMaterial(0));
+		for (int32 Index = 0; Index < BulletHoles.Num(); ++Index)
+		{
+			const PeakCore::MarkLook& Look = PeakCore::LookOf(static_cast<PeakCore::MarkKind>(Index));
+			UMaterialInstanceDynamic* Under = Peak::MakeMaterial(this, TEXT("M_Hole"), FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)));
+			Under->SetScalarParameterValue(TEXT("Kind"), static_cast<float>(Index));
+			BulletHoles[Index]->SetStaticMesh(Card);
+			BulletHoles[Index]->SetMaterial(0, Under);
+		}
 	}
 
 	bFlameCards = Card && APeakSkyline::HasMaterial(TEXT("M_Flame"));
@@ -170,8 +192,8 @@ void APeakEffects::BeginPlay()
 	if (APeakSkyline::HasMaterial(TEXT("M_Smoke")) && APeakSkyline::HasMaterial(TEXT("M_Fire")))
 	{
 		// They are not lit, so they stay darker than a wall in the light.
-		static const FLinearColor Tones[] = {FLinearColor(0.055f, 0.052f, 0.047f), FLinearColor(0.05f, 0.053f, 0.056f)};
-		static const float Covers[] = {0.32f, 0.13f};
+		static const FLinearColor Tones[] = {FLinearColor(0.055f, 0.052f, 0.047f), FLinearColor(0.05f, 0.053f, 0.056f), FLinearColor(0.05f, 0.004f, 0.003f)};
+		static const float Covers[] = {0.32f, 0.13f, 0.5f};
 		Hidden.SetNum(PeakEffectLimits::Puffs);
 		for (int32 Index = 0; Index < PuffMeshes.Num(); ++Index)
 		{
@@ -182,8 +204,34 @@ void APeakEffects::BeginPlay()
 			Puffs[Index].SetNum(PeakEffectLimits::Puffs);
 		}
 		MuzzleFire->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(14.0f, 6.0f, 1.8f)));
+	}
+	bFlashCards = Card && APeakSkyline::HasMaterial(TEXT("M_Flash"));
+	if (bFlashCards)
+	{
+		MuzzleFire->SetStaticMesh(Card);
+		for (UInstancedStaticMeshComponent* Mesh : {MuzzleStar.Get(), MuzzleFire.Get()})
+		{
+			UMaterialInstanceDynamic* Look = Peak::MakeMaterial(this, TEXT("M_Flash"), FLinearColor(3.0f, 3.0f, 3.0f));
+			Look->SetScalarParameterValue(TEXT("Kind"), Mesh == MuzzleFire ? 1.0f : 0.0f);
+			Mesh->SetMaterial(0, Look);
+		}
+	}
+	if (bFlashCards || APeakSkyline::HasMaterial(TEXT("M_Fire")))
+	{
+		// The engine decides what is hidden behind walls from where a thing was in the last picture. A flame that waits at the
+		// origin and then jumps to the muzzle would miss its first picture, and often has no second. So two corners without
+		// any size hold the box of the flames open around the whole city, with the eye always inside.
 		Hidden.SetNum(PeakEffectLimits::Glints * 2);
-		MuzzleFire->AddInstances(Hidden, false, true);
+		Hidden.Add(FTransform(FQuat::Identity, FVector(-PeakEffectLimits::Everywhere), FVector::ZeroVector));
+		Hidden.Add(FTransform(FQuat::Identity, FVector(PeakEffectLimits::Everywhere), FVector::ZeroVector));
+		for (UInstancedStaticMeshComponent* Mesh : {MuzzleStar.Get(), MuzzleFire.Get()})
+		{
+			if (bFlashCards || Mesh == MuzzleFire)
+			{
+				Mesh->AddInstances(Hidden, false, true);
+			}
+			Mesh->SetTranslucentSortPriority(1); // drawn over smoke, whose own box may be nearer
+		}
 	}
 	Hidden.Init(PeakEffectLimits::Hidden, PeakEffectLimits::Tracers);
 	TracerLines->AddInstances(Hidden, false, true);
@@ -413,9 +461,8 @@ void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Siz
 	P.Kind = Kind;
 }
 
-void APeakEffects::Puff(bool bWisp, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds)
+void APeakEffects::Puff(int32 Kind, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds)
 {
-	const int32 Kind = bWisp ? 1 : 0;
 	if (Puffs[Kind].IsEmpty())
 	{
 		return;
@@ -503,8 +550,8 @@ void APeakEffects::Dust(const FVector& At, const FVector& Normal)
 	if (Cloud > 0.0)
 	{
 		// First a jet away from the wall, then a cloud that hangs there.
-		Puff(false, At + Normal * 4.0, Normal * 260.0, 3.0, 55.0 * Cloud, 0.45);
-		Puff(false, At + Normal * 3.0, Normal * 90.0 + FVector(0.0, 0.0, 8.0), 4.0, 22.0 * Cloud, 1.1);
+		Puff(0, At + Normal * 4.0, Normal * 260.0, 3.0, 55.0 * Cloud, 0.45);
+		Puff(0, At + Normal * 3.0, Normal * 90.0 + FVector(0.0, 0.0, 8.0), 4.0, 22.0 * Cloud, 1.1);
 	}
 }
 
@@ -517,22 +564,90 @@ void APeakEffects::MuzzleFlash(const FVector& At, const FVector& Direction, doub
 	{
 		// A thin tongue and a small bloom: the hider on the muzzle does its work, and the light on the walls does the rest.
 		const int32 Slot = ((NextGlint + PeakEffectLimits::Glints - 1) % PeakEffectLimits::Glints) * 2;
-		const double Size = Power * Luck * (bOwnGun ? 0.8 : 1.3); // one's own is close to the eye
-		const FQuat Along = FRotationMatrix::MakeFromX(Direction).ToQuat();
-		MuzzleFire->UpdateInstanceTransform(Slot, FTransform(Along, At + Direction * 11.0 * Size, FVector(0.2, 0.034, 0.034) * Size), true, false, true);
-		MuzzleFire->UpdateInstanceTransform(Slot + 1, FTransform(Along, At + Direction * 3.0 * Size, FVector(0.07, 0.055, 0.055) * Size), true, true, true);
 		bFlameShown = true;
+		if (bFlashCards)
+		{
+			// One card looks into the fire and turns with the eye, the other lies along the barrel and only rolls around it.
+			// Which of the two can be seen follows from where one stands.
+			const double Wide = Power * Luck * (bOwnGun ? 17.0 : 26.0), Long = Power * Luck * (bOwnGun ? 24.0 : 34.0);
+			const FVector Eyes = (Eye() - At).GetSafeNormal(1.0e-4, -Direction);
+			const FQuat Facing = FQuat(Eyes, FMath::FRandRange(0.0, 2.0 * UE_DOUBLE_PI)) * FRotationMatrix::MakeFromZ(Eyes).ToQuat();
+			MuzzleStar->UpdateInstanceTransform(Slot + FMath::RandRange(0, 1), FTransform(Facing, At + Direction * 2.5, FVector(Wide, Wide, 100.0) / 100.0), true, true, true);
+			const FVector Side = (Eyes - Direction * FVector::DotProduct(Eyes, Direction)).GetSafeNormal(1.0e-4, FVector::UpVector);
+			MuzzleFire->UpdateInstanceTransform(Slot + FMath::RandRange(0, 1), FTransform(FRotationMatrix::MakeFromXZ(Direction, Side).ToQuat(), At + Direction * Long * 0.5, FVector(Long, Long * 0.42, 100.0) / 100.0), true, true, true);
+		}
+		else
+		{
+			const double Size = Power * Luck * (bOwnGun ? 0.8 : 1.3); // one's own is close to the eye
+			const FQuat Along = FRotationMatrix::MakeFromX(Direction).ToQuat();
+			MuzzleFire->UpdateInstanceTransform(Slot, FTransform(Along, At + Direction * 11.0 * Size, FVector(0.2, 0.034, 0.034) * Size), true, false, true);
+			MuzzleFire->UpdateInstanceTransform(Slot + 1, FTransform(Along, At + Direction * 3.0 * Size, FVector(0.07, 0.055, 0.055) * Size), true, true, true);
+		}
 	}
-	Puff(true, At + Direction * 14.0, Direction * 120.0, 3.0, 24.0, 0.5);
+	Puff(1, At + Direction * 14.0, Direction * 120.0, 3.0, 24.0, 0.5);
 	for (int32 Index = 0; Index < 2; ++Index)
 	{
-		Puff(true, At + Direction * 2.0, FVector(FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(14.0, 26.0)), 0.8, 4.5, FMath::FRandRange(0.8, 1.5));
+		Puff(1, At + Direction * 2.0, FVector(FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(-5.0, 5.0), FMath::FRandRange(14.0, 26.0)), 0.8, 4.5, FMath::FRandRange(0.8, 1.5));
 	}
 }
 
-void APeakEffects::BulletMark(const FVector& At, const FVector& Normal, double RadiusCm)
+void APeakEffects::GunSmoke(const FVector& At, const FVector& Velocity, double Size)
 {
-	Stamp(BulletHoles, NextHole, PeakEffectLimits::Holes, At, Normal, RadiusCm);
+	Puff(1, At, Velocity, Size, Size * 5.0, FMath::FRandRange(0.7, 1.3));
+}
+
+void APeakEffects::FleshHit(const FVector& Entry, const FVector* Exit, const FVector& Direction)
+{
+	SprayBlood(Entry, -Direction, 5, 160.0);
+	Puff(2, Entry - Direction * 3.0, -Direction * 110.0, 2.5, 30.0, 0.22);
+	if (Exit)
+	{
+		SprayBlood(*Exit, Direction, 16, 520.0);
+		Puff(2, *Exit + Direction * 4.0, Direction * 420.0, 3.0, 55.0, 0.30);
+		Puff(2, *Exit + Direction * 2.0, Direction * 130.0 + FVector(0.0, 0.0, 10.0), 3.5, 26.0, 0.42);
+	}
+}
+
+int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, double VolumeMl)
+{
+	const double Half = PeakCore::PoolRadiusCm(VolumeMl) / 0.42; // the blot fills this much of its card
+	if (BloodPools->IsValidInstance(Pool))
+	{
+		FTransform Now;
+		BloodPools->GetInstanceTransform(Pool, Now, true);
+		Now.SetScale3D(bMarkCards ? FVector(Half / 50.0, Half / 50.0, 1.0) : FVector(Half / 120.0, Half / 120.0, 0.001));
+		BloodPools->UpdateInstanceTransform(Pool, Now, true, true, true);
+		return Pool;
+	}
+	FHitResult Floor;
+	if (!GetWorld()->LineTraceSingleByChannel(Floor, Above + FVector(0.0, 0.0, 10.0), Above - FVector(0.0, 0.0, 120.0), ECC_Visibility) || Floor.ImpactNormal.Z < 0.7)
+	{
+		return INDEX_NONE;
+	}
+	const int32 Mine = NextPool;
+	Stamp(BloodPools, NextPool, PeakEffectLimits::Pools, Floor.ImpactPoint + Floor.ImpactNormal * 0.1, Floor.ImpactNormal, Half / 2.4);
+	return Mine;
+}
+
+void APeakEffects::BulletMark(const FVector& At, const FVector& Normal, PeakCore::Surface Made, double Joules, bool bComesOut)
+{
+	const int32 Kind = static_cast<int32>(PeakCore::MarkKindOf(Made));
+	double Half = PeakCore::MarkHalfCm(Made, Joules, bComesOut);
+	// Beside an edge the mark has to be small, or it would stick out into the air.
+	FVector Right, Up;
+	Normal.FindBestAxisVectors(Right, Up);
+	const double Reach = Half * 0.6;
+	for (const FVector& Way : {Right, -Right, Up, -Up})
+	{
+		FHitResult Under;
+		const FVector Over = At + Way * Reach + Normal;
+		if (!GetWorld()->LineTraceSingleByChannel(Under, Over, Over - Normal * 2.0, ECC_Visibility))
+		{
+			Half = FMath::Min(Half, 1.4);
+			break;
+		}
+	}
+	Stamp(BulletHoles[Kind], NextHole[Kind], PeakEffectLimits::Holes, At, Normal, bMarkCards ? Half / 2.4 : Half * 0.25);
 }
 
 void APeakEffects::Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32 Limit, const FVector& At, const FVector& Normal, double RadiusCm)
@@ -830,7 +945,12 @@ void APeakEffects::Rehearse(double DeltaSeconds)
 	TArray<UInstancedStaticMeshComponent*> Troupe = {TracerLines};
 	Troupe.Append(Bits);
 	Troupe.Append(PuffMeshes);
-	for (UInstancedStaticMeshComponent* Mesh : {BloodStains.Get(), BulletHoles.Get()})
+	TArray<UInstancedStaticMeshComponent*> Marks = {BloodStains.Get()};
+	for (const TObjectPtr<UInstancedStaticMeshComponent>& Kind : BulletHoles)
+	{
+		Marks.Add(Kind.Get());
+	}
+	for (UInstancedStaticMeshComponent* Mesh : Marks)
 	{
 		if (Mesh->GetInstanceCount() == 0)
 		{
@@ -845,6 +965,7 @@ void APeakEffects::Rehearse(double DeltaSeconds)
 	if (!bFlameShown)
 	{
 		Troupe.Add(MuzzleFire);
+		Troupe.Add(MuzzleStar);
 	}
 	// The case that a gun throws out wears the finish of the drawn guns, which nobody may carry.
 	UMaterialInterface* Brass = SampleCase || RehearsalSeconds <= 0.0 ? nullptr : LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Peak/M_Gun.M_Gun"), nullptr, LOAD_NoWarn | LOAD_Quiet);
@@ -905,8 +1026,14 @@ void APeakEffects::AnimateGlints(double DeltaSeconds)
 	{
 		bFlameShown = false;
 		TArray<FTransform> Nothing;
-		Nothing.Init(PeakEffectLimits::Hidden, MuzzleFire->GetInstanceCount());
-		MuzzleFire->BatchUpdateInstancesTransforms(0, Nothing, true, true, true);
+		Nothing.Init(PeakEffectLimits::Hidden, PeakEffectLimits::Glints * 2); // all but the two that hold the box open
+		for (UInstancedStaticMeshComponent* Mesh : {MuzzleFire.Get(), MuzzleStar.Get()})
+		{
+			if (Mesh->GetInstanceCount() > Nothing.Num())
+			{
+				Mesh->BatchUpdateInstancesTransforms(0, Nothing, true, true, true);
+			}
+		}
 	}
 }
 
@@ -929,12 +1056,12 @@ void APeakEffects::AnimatePuffs(double DeltaSeconds)
 				Balls.Add(PeakEffectLimits::Hidden);
 				continue;
 			}
-			P.Velocity *= FMath::Exp(-(Kind == 0 ? 5.0 : 1.2) * DeltaSeconds);
+			P.Velocity *= FMath::Exp(-(Kind == 0 ? 5.0 : Kind == 1 ? 1.2 : 9.0) * DeltaSeconds);
 			P.Position += P.Velocity * DeltaSeconds;
 			// All share one material, so instead of fading they shrink away at the end.
 			const double Left = 1.0 - P.Age / P.Seconds;
 			const double Radius = (P.Size + P.Growth * P.Age) * FMath::Sqrt(FMath::Min(1.0, 2.5 * Left));
-			Balls.Add(FTransform(FQuat::Identity, P.Position, Kind == 0 ? FVector(Radius / 50.0) : FVector(Radius, Radius, Radius * 2.2) / 50.0));
+			Balls.Add(FTransform(FQuat::Identity, P.Position, Kind != 1 ? FVector(Radius / 50.0) : FVector(Radius, Radius, Radius * 2.2) / 50.0));
 		}
 		PuffMeshes[Kind]->BatchUpdateInstancesTransforms(0, Balls, true, true, true);
 	}

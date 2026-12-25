@@ -672,6 +672,90 @@ float2 at = Card * 2.0 - 1.0;
 """
 
 
+SOFT_RIM = """
+float grain = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy, float2(0.06711056, 0.00583715))));
+return Edge > 0.02 * grain ? 1.0 : 0.0;
+"""
+
+BULLET_HOLE = """
+float turn = atan2(at.y, at.x);
+float chips = splat.value(at * 3.7 + seed) - 0.5, teeth = splat.value(at * 8.0 - seed) - 0.5;
+float r = length(at);
+float3 black = float3(0.004, 0.004, 0.004);
+if (Kind < 0.5)
+{
+    // Concrete: a shallow crater of broken stone, darker towards the hole, with a few cracks.
+    float rim = 0.60 + 0.55 * chips + 0.24 * teeth - r;
+    float crack = 0.012 - abs(sin(turn * 1.5 + seed + 1.2 * chips)) * r * 0.5;
+    crack = min(crack, 0.85 + 0.4 * chips - r);
+    float hole = 0.15 + 0.08 * chips - r;
+    float grit = 0.75 + 0.6 * splat.value(at * 19.0 + seed);
+    float3 broken = Color * grit * lerp(1.25, 0.42, smoothstep(0.55, 0.12, r));
+    float dark = saturate(max(smoothstep(-0.06, 0.03, hole), saturate(crack * 3.0 - rim) * 40.0));
+    return float4(lerp(broken, black, dark), max(rim, crack * 3.0));
+}
+if (Kind < 1.5)
+{
+    // Plasterboard: a clean hole, white powder around it, and the paint torn off in flakes.
+    float flake = 0.36 + 0.50 * (splat.value(at * 2.6 + seed) - 0.5) + 0.12 * teeth - r;
+    float hole = 0.17 + 0.05 * chips - r;
+    float3 white = Color * lerp(0.72, 1.1, smoothstep(0.0, 0.06, flake)) * (0.9 + 0.2 * splat.value(at * 23.0));
+    return float4(lerp(white, black, smoothstep(-0.03, 0.02, hole)), flake);
+}
+if (Kind < 2.5)
+{
+    // Wood: long pale splinters along the grain.
+    float across = at.x, along = at.y;
+    float fibre = splat.value(float2(across * 15.0 + seed, along * 1.3)) - 0.5;
+    float torn = 0.30 + 0.50 * fibre + 0.10 * chips - length(float2(across * 1.25, along * 0.52));
+    float hole = 0.13 + 0.06 * fibre - length(float2(across, along * 0.75));
+    float3 pale = Color * (0.72 + 0.6 * splat.value(float2(across * 30.0, along * 2.0 + seed)));
+    return float4(lerp(pale, black, smoothstep(-0.05, 0.02, hole)), torn);
+}
+if (Kind < 3.5)
+{
+    // Steel: the paint has sprung off in a ring, the edge is pressed in and bright.
+    float ring = 0.36 + 0.10 * chips + 0.05 * teeth - r;
+    float hole = 0.17 + 0.03 * chips - r;
+    float lip = smoothstep(0.10, 0.0, abs(r - 0.23));
+    return float4(lerp(Color * lerp(0.45, 1.7, lip), black, smoothstep(-0.02, 0.02, hole)), ring);
+}
+// Cloth and carpet: a small dark hole with loose threads.
+float thread = 0.17 + 0.05 * chips + 0.16 * pow(splat.value(float2(turn * 5.0 + seed, 1.0)), 3.0) - r;
+return float4(lerp(Color, black, smoothstep(0.0, 0.05, thread)), thread);
+"""
+
+MUZZLE_FLASH = """
+float burst = splat.dice(float2(seed, floor(Clock * 90.0)));
+float3 deep = float3(0.55, 0.10, 0.012), warm = float3(1.0, 0.42, 0.09), hot = float3(1.5, 1.15, 0.62);
+if (Kind < 0.5)
+{
+    float r = length(at), turn = atan2(at.y, at.x);
+    float number = 3.0 + floor(splat.dice(float2(seed, 5.0)) * 3.0);
+    // Each petal has its own length, and noise tears its edge.
+    float around = turn / 6.2831853 + 0.5;
+    float which = floor(around * number), part = frac(around * number) - 0.5;
+    float reach = lerp(0.38, 0.95, splat.dice(float2(which + seed, burst * 37.0)));
+    float torn = splat.value(at * 5.0 + burst * 19.0) - 0.5, fine = splat.value(at * 13.0 - burst * 23.0) - 0.5;
+    float wide = (0.30 - 0.24 * saturate(r / reach)) * smoothstep(0.0, 0.10, r);
+    float petal = saturate((wide - abs(part) + 0.16 * torn + 0.10 * fine) * 5.0) * smoothstep(reach, reach * 0.35, r + 0.22 * torn);
+    float ball = exp(-r * r * 60.0) * 1.3 + 0.07 * exp(-r * r * 6.0) * (1.0 + 0.9 * torn);
+    float heat = petal * (0.25 + 0.75 * exp(-r * 4.0)) * (0.75 + 1.1 * fine) + ball;
+    float3 tone = lerp(lerp(deep, warm, smoothstep(0.05, 0.5, heat)), hot, smoothstep(0.55, 1.3, heat));
+    return tone * heat * Color * smoothstep(1.0, 0.8, r);
+}
+// Along the card from the muzzle at the left.
+float x = Card.x, y = at.y;
+float coarse = splat.value(float2(x * 5.0 - burst * 31.0, y * 2.2 + seed)) - 0.5, small = splat.value(float2(x * 13.0 + burst * 17.0, y * 6.0)) - 0.5;
+float width = 0.16 + 0.34 * exp(-pow((x - 0.24) * 6.5, 2.0)) + 0.40 * exp(-pow((x - 0.52) * 4.2, 2.0));
+width *= smoothstep(0.0, 0.04, x) * smoothstep(1.0, 0.45, x + 0.35 * coarse);
+float body = saturate((width - abs(y) + 0.5 * coarse * x + 0.26 * small) * 1.5);
+float heat = body * lerp(1.5, 0.45, x) * (0.8 + 0.9 * small);
+float3 tone = lerp(lerp(deep, warm, smoothstep(0.05, 0.45, heat)), hot, smoothstep(0.6, 1.2, heat));
+return tone * heat * Color * smoothstep(1.0, 0.85, abs(y));
+"""
+
+
 def build_stain(material):
     """Blood where it landed: a ragged blot with drops around it, and runs below it on a wall. Down the wall is down the card."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
@@ -706,36 +790,44 @@ return edge;
                    Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
                    Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100),
                    Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
-    LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
+    # The rim soaks away instead of ending like cut paper: it thins out in a grain finer than a pixel.
+    soft = custom(material, -500, 200, SOFT_RIM, FLOAT1, Edge=shape)
+    LIB.connect_material_property(soft, "", PROP.MP_OPACITY_MASK)
     # Thin at the rim and so a little brighter, almost black where it stands. More would read as an outline.
-    tone = custom(material, -500, -100, "return Color * lerp(0.8, 0.4, smoothstep(0.0, 0.14, Edge));", FLOAT3,
+    tone = custom(material, -500, -100, "return Color * lerp(0.7, 0.26, smoothstep(0.0, 0.10, Edge));", FLOAT3,
                   Color=colour(material, -900, -200, (0.04, 0.0012, 0.0008, 1.0)), Edge=shape)
     LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.45, 0.10, smoothstep(0.0, 0.08, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.55, 0.07, smoothstep(0.02, 0.09, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
 
 
 def build_hole(material):
-    """Where a bullet went in: a small black hole with a chipped, paler rim and cracks."""
+    """Where a bullet went in. Kind says into what, as in Core/HitMarks.h: 0 concrete breaks out in a crater, 1 plaster tears
+    its paint around a white rim, 2 wood splinters along its grain, 3 steel is dented and shines, 4 cloth only frays."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
-    code = SPLAT + """
-float r = length(at), turn = atan2(at.y, at.x);
-float chips = splat.value(at * 3.7 + seed) - 0.5, teeth = splat.value(at * 8.0 - seed) - 0.5;
-float rim = 0.52 + 0.55 * chips + 0.22 * teeth - r;
-float crack = 0.012 - abs(sin(turn * 1.5 + seed + 1.2 * chips)) * r * 0.5;
-crack = min(crack, 0.75 + 0.5 * chips - r);
-float hole = 0.24 + 0.10 * chips - r;
-return float3(max(rim, crack * 3.0), hole, max(crack * 3.0 - rim, 0.0));
-"""
-    shape = custom(material, -900, 0, code, FLOAT3,
-                   Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
-                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100))
-    LIB.connect_material_property(custom(material, -500, 200, "return Shape.x > 0.0 ? 1.0 : 0.0;", FLOAT1, Shape=shape), "", PROP.MP_OPACITY_MASK)
-    tone = custom(material, -500, -100, """
-float3 broken = Color * lerp(0.55, 1.15, saturate(Shape.x * 3.5));
-return lerp(broken, float3(0.004, 0.004, 0.004), saturate(max(smoothstep(-0.05, 0.03, Shape.y), Shape.z * 40.0)));
-""", FLOAT3, Color=colour(material, -900, -200, (0.26, 0.25, 0.235, 1.0)), Shape=shape)
-    LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(node(material, unreal.MaterialExpressionConstant, -500, 320, r=0.95), "", PROP.MP_ROUGHNESS)
+    inputs = {
+        "Share": node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
+        "Card": node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100),
+        "Kind": scalar(material, -1300, 200, "Kind", 0.0),
+        "Color": colour(material, -1300, -200, (0.26, 0.25, 0.235, 1.0)),
+    }
+    # Colour, and how far inside its outline a point lies.
+    look = custom(material, -900, 0, SPLAT + BULLET_HOLE, FLOAT4, **inputs)
+    LIB.connect_material_property(custom(material, -500, 200, "return Look.a > 0.0 ? 1.0 : 0.0;", FLOAT1, Look=look), "", PROP.MP_OPACITY_MASK)
+    LIB.connect_material_property(mask(material, -500, -100, look, r=True, g=True, b=True), "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(custom(material, -500, 320, "return Kind > 2.5 && Kind < 3.5 ? 0.38 : 0.95;", FLOAT1, Kind=inputs["Kind"]), "", PROP.MP_ROUGHNESS)
+
+
+def build_flash(material):
+    """Burning powder at a muzzle, on a card that is there for a frame or two. Kind 0 looks into it: a white heart and torn
+    petals from the slots of the flash hider. Kind 1 sees it from the side: a tongue with a knot where the gas catches fire."""
+    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
+    look = custom(material, -400, 0, SPLAT + MUZZLE_FLASH, FLOAT3,
+                  Color=colour(material, -800, -200, (3.0, 3.0, 3.0, 1.0)),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 100),
+                  Kind=scalar(material, -800, 200, "Kind", 0.0),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 280))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
 def build_glow(material):
@@ -1108,8 +1200,9 @@ MATERIALS = (
     ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
-    ("M_Stain", 3, build_stain),
-    ("M_Hole", 1, build_hole),
+    ("M_Stain", 4, build_stain),
+    ("M_Hole", 2, build_hole),
+    ("M_Flash", 1, build_flash),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
     ("M_Flame", 2, build_flame),
