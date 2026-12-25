@@ -155,7 +155,7 @@ inline LensLook LensFor(QualityLevel level, const Features& on)
 	{
 		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f, 1.32f};
 	}
-	return {4.5f, 0.013f, 0.4f, -0.6f, 0.6f, 0.75f, 0.9f, 0.32f, 2.64f};
+	return {4.5f, 0.013f, 0.4f, -0.2f, 0.9f, 0.75f, 0.85f, 0.32f, 2.64f};
 }
 
 /** Graphics built into the processor. The memory says nothing: some of them claim 8 GB of the PC's own. */

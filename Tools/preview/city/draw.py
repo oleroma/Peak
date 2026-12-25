@@ -338,10 +338,11 @@ def draw_props(level, shelf, models):
 
 # ---------------------------------------------------------------- light
 
-def light_like(made, kind, candela, colour, reach, **shape):
+def light_like(made, kind, candela, colour, reach, bounce=1.0, doors=None, **shape):
     """A light with the strength in candela, faded out towards its reach the way the engine does it. Blender wants the whole
-    flux: a flat lamp of I candela gives pi * I, a ball 4 * pi * I. Equal lamps share one."""
-    key = (kind, round(candela, 3), tuple(colour), round(reach), *sorted(shape.items()))
+    flux: a flat lamp of I candela gives pi * I, a ball 4 * pi * I. Bounce is what is left of it on the second surface and all later
+    ones, doors are the angle and the length of those around a flat lamp. Equal lamps share one."""
+    key = (kind, round(candela, 3), tuple(colour), round(reach), round(bounce, 3), doors, *sorted(shape.items()))
     if key not in made:
         light = bpy.data.lights.new(kind.title(), kind)
         light.energy, light.color = (math.pi if kind == "AREA" else 4.0 * math.pi) * candela, colour
@@ -350,9 +351,23 @@ def light_like(made, kind, candela, colour, reach, **shape):
         s = Sheet(light)
         share = s.power(s.ray("Ray Length") * (100.0 / reach), 4.0)
         fade = s.saturate(1.0 - share)
-        s.finish(s.emission((1.0, 1.0, 1.0), fade * fade), "ShaderNodeOutputLight")
+        power = fade * fade
+        if doors:
+            power = power * past_doors(s, *doors, (shape["size"] + shape["size_y"]) * 50.0)
+        if bounce < 1.0:
+            power = power * s.lerp(bounce, 1.0, s.calc("LESS_THAN", s.ray("Ray Depth"), 1.5))
+        s.finish(s.emission((1.0, 1.0, 1.0), power), "ShaderNodeOutputLight")
         made[key] = light
     return made[key]
+
+
+def past_doors(s, degrees, length, wide):
+    """How much of a flat lamp the doors around it leave to see from this direction, for one as wide as it is long."""
+    way = s.node("ShaderNodeNewGeometry")
+    steep = s.calc("ABSOLUTE", s.dot(s.out(way, "Normal", True), s.out(way, "Incoming", True)))
+    slant = s.power(1.0 - steep * steep, 0.5) / s.most(steep, 0.01)
+    out, deep = length * math.sin(math.radians(degrees)), length * math.cos(math.radians(degrees))
+    return s.saturate(((wide + out) / deep - slant) / (wide / deep))
 
 
 def turned(at, down, along):
@@ -369,9 +384,10 @@ def draw_lamps(level, made):
     for lamp in level["lamps"]:
         at, down, along = (np.array(lamp[name]) * FLIP for name in ("at", "down", "along"))
         if lamp["form"] == "panel":
-            light = light_like(made, "AREA", lamp["candela"], lamp["colour"], lamp["reach"], shape="RECTANGLE", size=lamp["width"] * 0.01, size_y=lamp["length"] * 0.01)
+            doors = (lamp["door"], lamp["door_length"]) if lamp["door_length"] else None
+            light = light_like(made, "AREA", lamp["candela"], lamp["colour"], lamp["reach"], lamp["bounce"], doors, shape="RECTANGLE", size=lamp["width"] * 0.01, size_y=lamp["length"] * 0.01)
         else:
-            light = light_like(made, "POINT", lamp["candela"], lamp["colour"], lamp["reach"], shadow_soft_size=lamp["radius"] * 0.01, use_soft_falloff=False)
+            light = light_like(made, "POINT", lamp["candela"], lamp["colour"], lamp["reach"], lamp["bounce"], shadow_soft_size=lamp["radius"] * 0.01, use_soft_falloff=False)
         show(light.name, light, turned(at, down, along)).visible_camera = False
 
 

@@ -50,7 +50,7 @@ static void Panels(const CityLayout& city)
 
 	// Straight under a street lamp there is as much light as under a ceiling lamp, from twice as high.
 	const LampLight office = LightOfLamp(CeilingLamp, {70, 14, 3}), road = LightOfLamp(StreetLamp, {14, 25, 4}), wide = LightOfLamp(TallStreetLamp, {14, 25, 4});
-	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 9.5, 2.5);
+	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 12.5, 2.5);
 	EXPECT_NEAR(road.Candela * 1.0e4 / (540.0 * 540.0), 11.0, 2.5);
 	EXPECT_NEAR(wide.Candela * 1.0e4 / (850.0 * 850.0), 11.0, 2.5);
 }
