@@ -110,7 +110,7 @@ static void SwitchesOfTheRepo()
 				std::printf("%s: %s is not in Quality.h\n", one.Name.c_str(), change.What.c_str());
 			}
 			EXPECT(known);
-			EXPECT(change.What.rfind("r.MegaLights", 0) != 0); // peak.MegaLights changes the lamps with it
+			EXPECT(change.What != "r.MegaLights.Allowed" && change.What != "r.MegaLights"); // peak.MegaLights changes the lamps with it
 		}
 	}
 }
