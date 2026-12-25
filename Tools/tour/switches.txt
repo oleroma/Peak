@@ -9,6 +9,12 @@
 # A lit room, the restaurant, a burning room, the way across to the next tower and the street.
 spots: s01_office, s04_restaurant, s05_fallen_tower, s13_quiet_crossing, s16_street
 
+Cheaper High: r.ScreenPercentage 67, r.MegaLights.NumSamplesPerPixel 2, r.Lumen.TranslucencyReflections.FrontLayer.Allow 0, r.VolumetricFog.GridPixelSize 16
+Cheaper High and coarse light: r.ScreenPercentage 67, r.MegaLights.NumSamplesPerPixel 2, r.Lumen.TranslucencyReflections.FrontLayer.Allow 0, r.VolumetricFog.GridPixelSize 16, r.Lumen.ScreenProbeGather.DownsampleFactor 32
+Two rays per lamp: r.MegaLights.NumSamplesPerPixel 2
+Coarse haze: r.VolumetricFog.GridPixelSize 16
+Two thirds as wide and high: r.ScreenPercentage 67
+Simple materials: r.MaterialQualityLevel 0
 No Lumen: peak.Lumen 0
 No bounced light: r.DynamicGlobalIlluminationMethod 0
 No Lumen reflections: r.ReflectionMethod 2
