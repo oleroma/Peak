@@ -15,6 +15,21 @@
     }
    ]
   },
+  "abo/B06W5XBL3D": {
+   "title": "B06W5XBL3D",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B06W5XBL3D",
+   "main": "B06W5XBL3D.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B06W5XBL3D/B06W5XBL3D.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/D/B06W5XBL3D.glb",
+     "sha256": "9835d10f825737f543cf98a8b18d346f08021d4615367e1f37dcd174e9e474c4",
+     "bytes": 30734968
+    }
+   ]
+  },
   "abo/B072Y5MZQH": {
    "title": "B072Y5MZQH",
    "author": "Amazon.com (Amazon Berkeley Objects)",
@@ -42,6 +57,21 @@
      "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/V/B075X4PTQV.glb",
      "sha256": "090eb5a82cb934e7623525abfe9d585ec3688b0def2425ffc61b298a9793b8e0",
      "bytes": 2693556
+    }
+   ]
+  },
+  "abo/B076Z2X6M5": {
+   "title": "B076Z2X6M5",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B076Z2X6M5",
+   "main": "B076Z2X6M5.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B076Z2X6M5/B076Z2X6M5.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/5/B076Z2X6M5.glb",
+     "sha256": "de5445f0c2060a8044346355917700d66a20a45435992db2306f620e6380d106",
+     "bytes": 33472732
     }
    ]
   },
@@ -75,6 +105,36 @@
     }
    ]
   },
+  "abo/B085554J7Q": {
+   "title": "B085554J7Q",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B085554J7Q",
+   "main": "B085554J7Q.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B085554J7Q/B085554J7Q.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/Q/B085554J7Q.glb",
+     "sha256": "fc34536cb59d7c1f505edf364a222485fb2f71d1c08f9bd539bdf8025a79d697",
+     "bytes": 22518540
+    }
+   ]
+  },
+  "abo/B0856FQQKH": {
+   "title": "B0856FQQKH",
+   "author": "Amazon.com (Amazon Berkeley Objects)",
+   "licence": "CC-BY-4.0",
+   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0856FQQKH",
+   "main": "B0856FQQKH.glb",
+   "files": [
+    {
+     "path": "DecorSources/abo/B0856FQQKH/B0856FQQKH.glb",
+     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/H/B0856FQQKH.glb",
+     "sha256": "39589e29c90f111a5d694f52d0605246f3d548f5795981a881bec3d0bede4fe4",
+     "bytes": 17679060
+    }
+   ]
+  },
   "polyhaven/caban": {
    "title": "Caban",
    "author": "colormass, Rico Cilliers (Poly Haven)",
@@ -105,39 +165,6 @@
      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/caban/caban_disp_1k.jpg",
      "sha256": "09b91bc4b62dbdaac8af871bf9d272f52314f6a697e7f9d2a72997e96368a681",
      "bytes": 543038
-    }
-   ]
-  },
-  "polyhaven/marble_01": {
-   "title": "Marble 01",
-   "author": "Rob Tuytel (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/marble_01",
-   "main": "marble_01_diff_1k.jpg",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/marble_01/marble_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_diff_1k.jpg",
-     "sha256": "b10dabea976d68baa976a0d4e8dac58789df8d26a1b50697f320106f1b00a229",
-     "bytes": 305029
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_01/marble_01_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_nor_gl_1k.jpg",
-     "sha256": "77c2a9b549a6a408659f8197be91945aeb0abc33e697f1dd2ce24ee8dc7c2bc0",
-     "bytes": 110230
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_01/marble_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_arm_1k.jpg",
-     "sha256": "84b1516c27b4393230e77e0aa525186b4a8a415169661a4385f02dcb10c14104",
-     "bytes": 54740
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_01/marble_01_disp_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_01/marble_01_disp_1k.jpg",
-     "sha256": "c5646fe077ec6d5c0304ad2ba2b49f89268325dfaf67d5c909e427b7ab09dadc",
-     "bytes": 78919
     }
    ]
   },
@@ -1257,7 +1284,20 @@
      ]
     }
    },
-   "note": "The picture looks along +y. A table of numbers."
+   "note": "The picture looks along +y. A table of numbers.",
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.08,
+    "color": [
+     0.8,
+     0.9,
+     1.0
+    ]
+   }
   },
   "MonitorOnB": {
    "from": "own",
@@ -1278,7 +1318,20 @@
      ]
     }
    },
-   "note": "The picture looks along +y. A letter."
+   "note": "The picture looks along +y. A letter.",
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.1,
+    "color": [
+     0.85,
+     0.92,
+     1.0
+    ]
+   }
   },
   "MonitorOff": {
    "from": "own",
@@ -1305,7 +1358,20 @@
      ]
     }
    },
-   "note": "The picture looks along +y. Broken glass, bands of colour, still lit."
+   "note": "The picture looks along +y. Broken glass, bands of colour, still lit.",
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.06,
+    "color": [
+     0.7,
+     0.82,
+     1.0
+    ]
+   }
   },
   "Keyboard": {
    "from": "own",
@@ -1372,7 +1438,20 @@
      ]
     }
    },
-   "note": "Its foot is behind, the light 41 cm above the desk at y = 5 to 29."
+   "note": "Its foot is behind, the light 41 cm above the desk at y = 5 to 29.",
+   "light": {
+    "at": [
+     0,
+     16,
+     37
+    ],
+    "share": 0.7,
+    "color": [
+     1.0,
+     0.86,
+     0.66
+    ]
+   }
   },
   "PrinterFloor": {
    "from": "own",
@@ -1512,7 +1591,20 @@
      "metallic": 0.0
     }
    },
-   "note": "Stands at a wall. Goods and light behind the pane go dark with the power."
+   "note": "Stands at a wall. Goods and light behind the pane go dark with the power.",
+   "light": {
+    "at": [
+     -10,
+     86,
+     108
+    ],
+    "share": 0.15,
+    "color": [
+     0.92,
+     0.96,
+     1.0
+    ]
+   }
   },
   "WasteBin": {
    "from": "own",
@@ -1523,6 +1615,2012 @@
    "from": "own",
    "shape": "coat_stand",
    "texture": 1024
+  },
+  "ChairOffice": {
+   "from": "abo/B00IIFW2L4",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Mesh office chair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -22,
+      -23,
+      43
+     ],
+     [
+      22,
+      23,
+      54
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -22,
+      -25,
+      58
+     ],
+     [
+      22,
+      -14,
+      102
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -2,
+      0
+     ],
+     [
+      4,
+      6,
+      43
+     ]
+    ]
+   ],
+   "note": "Black mesh, armrests, five castors; whoever sits looks along +y. Seat at 53 cm."
+  },
+  "ChairOfficeB": {
+   "from": "abo/B06W5XBL3D",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Fabric office chair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -21,
+      -20,
+      38
+     ],
+     [
+      22,
+      25,
+      49
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -17,
+      -21,
+      50
+     ],
+     [
+      18,
+      -10,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -1,
+      0
+     ],
+     [
+      4,
+      5,
+      38
+     ]
+    ]
+   ],
+   "note": "Grey fabric, armrests, castors. Seat at 47 cm. Takes a tint."
+  },
+  "ChairOfficeC": {
+   "from": "abo/B07MDJYKXR",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Twill office chair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27,
+      -20,
+      33
+     ],
+     [
+      27,
+      26,
+      46
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -24,
+      -27,
+      46
+     ],
+     [
+      24,
+      -14,
+      81
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -29,
+      -18,
+      46
+     ],
+     [
+      -22,
+      14,
+      60
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      22,
+      -18,
+      46
+     ],
+     [
+      29,
+      14,
+      60
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      33
+     ]
+    ]
+   ],
+   "note": "Low armchair of grey twill on a chromed star with castors: for bosses, meeting rooms and home offices."
+  },
+  "ChairConference": {
+   "from": "abo/B07BZNXCWX",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Leather conference chair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27,
+      -20,
+      41
+     ],
+     [
+      28,
+      36,
+      52
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -27,
+      -35,
+      52
+     ],
+     [
+      29,
+      -21,
+      92
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      41
+     ]
+    ]
+   ],
+   "note": "Black leather, black arms, castors: for the long table of a meeting room."
+  },
+  "ChairMeeting": {
+   "from": "own",
+   "shape": "chair_meeting",
+   "texture": 1024,
+   "solid": [
+    [
+     "White",
+     [
+      -23,
+      -18,
+      42
+     ],
+     [
+      23,
+      21,
+      47
+     ]
+    ],
+    [
+     "White",
+     [
+      -22,
+      -27,
+      47
+     ],
+     [
+      22,
+      -17,
+      82
+     ]
+    ]
+   ],
+   "note": "Light moulded shell on four chromed legs, seat at 45 cm. Takes a tint. Two stacked: the second 7 cm higher and 1 cm forward."
+  },
+  "ChairMeetingB": {
+   "from": "abo/B085554J7Q",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Shell chair with wooden legs",
+   "solid": [
+    [
+     "White",
+     [
+      -22,
+      -20,
+      38
+     ],
+     [
+      22,
+      27,
+      47
+     ]
+    ],
+    [
+     "White",
+     [
+      -22,
+      -25,
+      47
+     ],
+     [
+      22,
+      -14,
+      79
+     ]
+    ]
+   ],
+   "note": "Warm grey shell with an opening in its back, wooden legs."
+  },
+  "ChairCanteen": {
+   "from": "abo/B0856FQQKH",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "White plastic chair",
+   "solid": [
+    [
+     "White",
+     [
+      -19,
+      -13,
+      40
+     ],
+     [
+      19,
+      24,
+      47
+     ]
+    ],
+    [
+     "White",
+     [
+      -25,
+      -23,
+      63
+     ],
+     [
+      25,
+      -12,
+      79
+     ]
+    ]
+   ],
+   "note": "White plastic, for canteens and kitchens of offices. Takes a tint."
+  },
+  "ChairVisitor": {
+   "from": "abo/B072Y5MZQH",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Visitor's chair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -24,
+      -22,
+      37
+     ],
+     [
+      24,
+      32,
+      50
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -25,
+      -32,
+      50
+     ],
+     [
+      25,
+      -17,
+      91
+     ]
+    ]
+   ],
+   "note": "Padded black leather, armrests, four legs."
+  },
+  "LobbyChair": {
+   "from": "abo/B075X4PTQV",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Leather lounge chair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -36,
+      -28,
+      24
+     ],
+     [
+      36,
+      42,
+      46
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -35,
+      -42,
+      46
+     ],
+     [
+      35,
+      -20,
+      87
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -36,
+      -20,
+      46
+     ],
+     [
+      -27,
+      20,
+      56
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      27,
+      -20,
+      46
+     ],
+     [
+      36,
+      20,
+      56
+     ]
+    ]
+   ],
+   "note": "Deep armchair of dark aged leather on a brass star."
+  },
+  "LobbyChairB": {
+   "from": "abo/B076Z2X6M5",
+   "tris": 4000,
+   "texture": 1024,
+   "title": "Cube armchair",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -30,
+      -26,
+      32
+     ],
+     [
+      30,
+      31,
+      46
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31,
+      -31,
+      46
+     ],
+     [
+      31,
+      -20,
+      76
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31,
+      -20,
+      46
+     ],
+     [
+      -23,
+      29,
+      63
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      23,
+      -20,
+      46
+     ],
+     [
+      31,
+      29,
+      63
+     ]
+    ]
+   ],
+   "note": "Beige cloth, black star of steel. Takes a tint."
+  },
+  "ReceptionDesk": {
+   "from": "own",
+   "shape": "reception_desk",
+   "texture": 2048,
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   },
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.72,
+      0.6
+     ],
+     "roughness": 0.5,
+     "glow": [
+      7.0,
+      5.2,
+      3.2
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     54,
+     9
+    ],
+    "share": 0.25,
+    "color": [
+     1.0,
+     0.74,
+     0.46
+    ]
+   },
+   "solid": [
+    [
+     "Concrete",
+     [
+      -160,
+      6,
+      105
+     ],
+     [
+      160,
+      45,
+      110
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -154,
+      33,
+      0
+     ],
+     [
+      154,
+      44,
+      106
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      -160,
+      -45,
+      0
+     ],
+     [
+      -154,
+      45,
+      106
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      154,
+      -45,
+      0
+     ],
+     [
+      160,
+      45,
+      106
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -154,
+      -40,
+      71
+     ],
+     [
+      154,
+      33,
+      74
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -150,
+      -38,
+      0
+     ],
+     [
+      -104,
+      32,
+      71
+     ]
+    ],
+    [
+     "Wood",
+     [
+      104,
+      -38,
+      0
+     ],
+     [
+      150,
+      32,
+      71
+     ]
+    ]
+   ],
+   "note": "Visitors stand at +y, whoever works there sits at -y at a table 74 high. Counter at 110, things can stand on it from y = 8 to 43. The lit joint is at the foot of the front."
+  },
+  "SecurityDesk": {
+   "from": "own",
+   "shape": "security_desk",
+   "texture": 1024,
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   },
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      0.95,
+      0.97,
+      1.0
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     -8,
+     108
+    ],
+    "share": 0.15,
+    "color": [
+     0.75,
+     0.86,
+     1.0
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -100,
+      34,
+      0
+     ],
+     [
+      100,
+      42,
+      104
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -102,
+      24,
+      104
+     ],
+     [
+      102,
+      44,
+      107
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100,
+      -43,
+      0
+     ],
+     [
+      -96,
+      34,
+      104
+     ]
+    ],
+    [
+     "Steel",
+     [
+      96,
+      -43,
+      0
+     ],
+     [
+      100,
+      34,
+      104
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -96,
+      -44,
+      71
+     ],
+     [
+      96,
+      34,
+      74
+     ]
+    ],
+    [
+     "Steel",
+     [
+      48,
+      -42,
+      0
+     ],
+     [
+      92,
+      30,
+      71
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -56,
+      10,
+      76
+     ],
+     [
+      56,
+      20,
+      141
+     ]
+    ]
+   ],
+   "note": "The guard sits at -y before four screens and looks over the front (+y)."
+  },
+  "SpeedGate": {
+   "from": "own",
+   "shape": "speed_gate",
+   "texture": 1024,
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.1,
+      0.3,
+      0.15
+     ],
+     "roughness": 0.4,
+     "glow": [
+      0.5,
+      4.5,
+      1.2
+     ]
+    },
+    "Glass": {
+     "tint": [
+      0.5,
+      0.6,
+      0.6
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -65,
+      -55,
+      0
+     ],
+     [
+      -45,
+      55,
+      100
+     ]
+    ],
+    [
+     "Steel",
+     [
+      45,
+      -55,
+      0
+     ],
+     [
+      65,
+      55,
+      100
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44,
+      -1,
+      16
+     ],
+     [
+      44,
+      1,
+      95
+     ]
+    ]
+   ],
+   "note": "One lane, people walk along y; 90 clear between x = -45 and 45, shut by two glass wings. More lanes: SpeedGateNext at x + 110, + 220 ..."
+  },
+  "SpeedGateOpen": {
+   "from": "own",
+   "shape": "speed_gate_open",
+   "texture": 1024,
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.1,
+      0.3,
+      0.15
+     ],
+     "roughness": 0.4,
+     "glow": [
+      0.5,
+      4.5,
+      1.2
+     ]
+    },
+    "Glass": {
+     "tint": [
+      0.5,
+      0.6,
+      0.6
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -65,
+      -55,
+      0
+     ],
+     [
+      -45,
+      55,
+      100
+     ]
+    ],
+    [
+     "Steel",
+     [
+      45,
+      -55,
+      0
+     ],
+     [
+      65,
+      55,
+      100
+     ]
+    ]
+   ],
+   "note": "The same with its wings open towards -y: a way to walk through."
+  },
+  "SpeedGateNext": {
+   "from": "own",
+   "shape": "speed_gate_next",
+   "texture": 1024,
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.1,
+      0.3,
+      0.15
+     ],
+     "roughness": 0.4,
+     "glow": [
+      0.5,
+      4.5,
+      1.2
+     ]
+    },
+    "Glass": {
+     "tint": [
+      0.5,
+      0.6,
+      0.6
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      45,
+      -55,
+      0
+     ],
+     [
+      65,
+      55,
+      100
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44,
+      -1,
+      16
+     ],
+     [
+      44,
+      1,
+      95
+     ]
+    ]
+   ],
+   "note": "One more lane, shut: stands 110 to the right (+x) of SpeedGate, SpeedGateOpen or another one of these and shares their cabinet."
+  },
+  "LobbyBench": {
+   "from": "own",
+   "shape": "lobby_bench",
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -75,
+      -24,
+      31
+     ],
+     [
+      75,
+      24,
+      44
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -61,
+      -22,
+      0
+     ],
+     [
+      -55,
+      22,
+      31
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      -22,
+      0
+     ],
+     [
+      61,
+      22,
+      31
+     ]
+    ]
+   ],
+   "note": "Three seats of dark leather on steel, from both sides."
+  },
+  "LobbyTable": {
+   "from": "own",
+   "shape": "lobby_table",
+   "texture": 1024,
+   "solid": [
+    [
+     "Concrete",
+     [
+      -36,
+      -36,
+      37
+     ],
+     [
+      36,
+      36,
+      39
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      37
+     ]
+    ]
+   ],
+   "note": "Round marble top of 80 at 39 cm."
+  },
+  "Letterboxes": {
+   "from": "own",
+   "shape": "letterboxes",
+   "texture": 1024,
+   "anchor": "wall",
+   "solid": "Steel",
+   "note": "24 boxes. Hang its middle at z = 125. One is forced open."
+  },
+  "DirectoryBoard": {
+   "from": "own",
+   "shape": "directory_board",
+   "texture": 1024,
+   "anchor": "wall",
+   "note": "Floors 0 to 42 with what is on them, no names. Middle at z = 155."
+  },
+  "BarrierPost": {
+   "from": "own",
+   "shape": "barrier_post",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      95
+     ]
+    ]
+   ],
+   "note": "Post of a queue without its belt: the last of a row."
+  },
+  "BarrierPostBelt": {
+   "from": "own",
+   "shape": "barrier_post_belt",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      95
+     ]
+    ]
+   ],
+   "note": "With its belt pulled out to +x, where the next post stands at x = 180."
+  },
+  "ParcelStack": {
+   "from": "own",
+   "shape": "parcel_stack",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -34,
+      -22,
+      0
+     ],
+     [
+      20,
+      20,
+      32
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      -18,
+      32
+     ],
+     [
+      6,
+      16,
+      56
+     ]
+    ],
+    [
+     "Wood",
+     [
+      23,
+      -16,
+      0
+     ],
+     [
+      45,
+      14,
+      31
+     ]
+    ]
+   ],
+   "note": "Five cartons and a bag, 70 high."
+  },
+  "LiftDoorsShut": {
+   "from": "own",
+   "shape": "lift_shut",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": "Steel",
+   "note": "Wall at y = 0, its frame covers a hole of 110 x 215 from x = -67 to 67 and up to 227."
+  },
+  "LiftDoorsOpen": {
+   "from": "own",
+   "shape": "lift_open",
+   "texture": 1024,
+   "anchor": "keep",
+   "pictures": {
+    "walnut": "polyhaven/smoked_walnut_veneer"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.8,
+      0.8,
+      0.78
+     ],
+     "roughness": 0.5,
+     "glow": [
+      7.0,
+      7.0,
+      6.8
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     -72,
+     212
+    ],
+    "share": 0.8,
+    "color": [
+     1.0,
+     0.97,
+     0.92
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      0
+     ],
+     [
+      -55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      0,
+      0
+     ],
+     [
+      67,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      215
+     ],
+     [
+      55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68,
+      -144,
+      0
+     ],
+     [
+      68,
+      -142,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68,
+      -142,
+      0
+     ],
+     [
+      -66,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66,
+      -142,
+      0
+     ],
+     [
+      68,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -142,
+      222
+     ],
+     [
+      66,
+      0,
+      225
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -142,
+      -4
+     ],
+     [
+      66,
+      0,
+      0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -4,
+      0
+     ],
+     [
+      -55,
+      0,
+      224
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      -4,
+      0
+     ],
+     [
+      66,
+      0,
+      224
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0. The cabin reaches 144 behind it and 68 to both sides and has a floor of its own at z = 0: the wall needs a hole of at least 112 x 217 and the space behind it."
+  },
+  "LiftDoorsJammed": {
+   "from": "own",
+   "shape": "lift_jammed",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      0
+     ],
+     [
+      -55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      0,
+      0
+     ],
+     [
+      67,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      215
+     ],
+     [
+      55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      0
+     ],
+     [
+      -19,
+      3,
+      215
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      0,
+      0
+     ],
+     [
+      55,
+      3,
+      215
+     ]
+    ]
+   ],
+   "note": "Extra: a gap of 17 cm between the doors, behind it the dark shaft, 152 deep, from z = -60 to 240. Needs a hole of 112 x 217 and that space behind it."
+  },
+  "LiftPanel": {
+   "from": "own",
+   "shape": "lift_panel",
+   "texture": 512,
+   "anchor": "wall",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.4,
+      0.4,
+      0.4
+     ],
+     "roughness": 0.4,
+     "glow": [
+      3.6,
+      4.2,
+      5.0
+     ]
+    }
+   },
+   "note": "Up and down with lit rings. Middle at z = 105, 25 beside the frame."
+  },
+  "LiftIndicator": {
+   "from": "own",
+   "shape": "lift_indicator",
+   "texture": 256,
+   "anchor": "wall",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "roughness": 0.3,
+     "glow": [
+      5,
+      5,
+      5
+     ]
+    }
+   },
+   "note": "17 and an arrow up. Middle at z = 236 above LiftDoors."
+  },
+  "RackShut": {
+   "from": "own",
+   "shape": "rack_shut",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "roughness": 0.5,
+     "glow": [
+      5,
+      5,
+      5
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     62,
+     120
+    ],
+    "share": 0.06,
+    "color": [
+     0.45,
+     1.0,
+     0.65
+    ]
+   },
+   "solid": "Steel",
+   "note": "Front at +y, 60 x 105 x 210. Stand them side by side every 60."
+  },
+  "RackOpen": {
+   "from": "own",
+   "shape": "rack_open",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "roughness": 0.5,
+     "glow": [
+      5,
+      5,
+      5
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     66,
+     120
+    ],
+    "share": 0.06,
+    "color": [
+     0.45,
+     1.0,
+     0.65
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      -50,
+      0
+     ],
+     [
+      30,
+      46,
+      210
+     ]
+    ]
+   ],
+   "note": "Without its door: servers, switches, cables."
+  },
+  "RackEmpty": {
+   "from": "own",
+   "shape": "rack_empty",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      -50,
+      0
+     ],
+     [
+      -26,
+      50,
+      210
+     ]
+    ],
+    [
+     "Steel",
+     [
+      26,
+      -50,
+      0
+     ],
+     [
+      30,
+      50,
+      210
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30,
+      -50,
+      206
+     ],
+     [
+      30,
+      50,
+      210
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30,
+      -50,
+      0
+     ],
+     [
+      30,
+      50,
+      6
+     ]
+    ]
+   ],
+   "note": "Only posts and rails, to be looked through."
+  },
+  "CoolingUnit": {
+   "from": "own",
+   "shape": "cooling_unit",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.3,
+      1.3,
+      1.3
+     ]
+    }
+   },
+   "solid": "Steel",
+   "note": "Front at +y, blows upwards. Pipes at its back."
+  },
+  "UpsCabinet": {
+   "from": "own",
+   "shape": "ups_cabinet",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.4,
+      1.4,
+      1.4
+     ]
+    }
+   },
+   "solid": "Steel",
+   "note": "Battery cabinet, front at +y."
+  },
+  "ServerTrolley": {
+   "from": "own",
+   "shape": "server_trolley",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.3,
+      1.3,
+      1.3
+     ]
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -36,
+      -22,
+      80
+     ],
+     [
+      36,
+      22,
+      87
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -36,
+      -22,
+      24
+     ],
+     [
+      36,
+      22,
+      45
+     ]
+    ]
+   ],
+   "note": "Whoever types stands at +y."
+  },
+  "CableSpill": {
+   "from": "own",
+   "shape": "cable_spill",
+   "texture": 512,
+   "anchor": "keep",
+   "note": "A heap of patch cables, 1 to 5 cm high; the end they come from is at -y, for the foot of a rack."
+  },
+  "FloorTileUp": {
+   "from": "own",
+   "shape": "floor_tile_up",
+   "texture": 512,
+   "anchor": "keep",
+   "note": "The hole of 60 x 60 is a picture on the floor around the origin, the tile leans beside it at +x."
+  },
+  "HandrailWall": {
+   "from": "own",
+   "shape": "handrail",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -100,
+      5.5,
+      -2.5
+     ],
+     [
+      100,
+      10.5,
+      2.5
+     ]
+    ]
+   ],
+   "note": "200 long, z = 0 is the middle of the rail, y = 0 the wall: hang it at z = 90. Pieces join end to end."
+  },
+  "CornerGuard": {
+   "from": "own",
+   "shape": "corner_guard",
+   "texture": 1024,
+   "anchor": "keep",
+   "note": "Steel angle 150 high over an outer corner: the corner is the origin, the walls run to -x and -y."
+  },
+  "RadiatorOffice": {
+   "from": "own",
+   "shape": "radiator",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -60,
+      0,
+      14
+     ],
+     [
+      60,
+      10.6,
+      72
+     ]
+    ]
+   ],
+   "note": "At a wall (y = 0), from 14 to 72 high, pipes go into the floor."
+  },
+  "StairRailing": {
+   "from": "own",
+   "shape": "stair_railing",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -60,
+      -2.2,
+      90
+     ],
+     [
+      60,
+      2.2,
+      100
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -32,
+      -2,
+      0
+     ],
+     [
+      -28,
+      2,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      28,
+      -2,
+      0
+     ],
+     [
+      32,
+      2,
+      90
+     ]
+    ]
+   ],
+   "note": "120 long along x, 100 high, pieces join end to end. Bars every 12."
+  },
+  "StairRailingSlope": {
+   "from": "own",
+   "shape": "stair_railing_slope",
+   "texture": 1024,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      0.0,
+      -2.2,
+      90.0
+     ],
+     [
+      13.8,
+      2.2,
+      109.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      13.8,
+      -2.2,
+      99.0
+     ],
+     [
+      27.5,
+      2.2,
+      118.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      27.5,
+      -2.2,
+      108.0
+     ],
+     [
+      41.2,
+      2.2,
+      127.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      41.2,
+      -2.2,
+      117.0
+     ],
+     [
+      55.0,
+      2.2,
+      136.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      -2.2,
+      126.0
+     ],
+     [
+      68.8,
+      2.2,
+      145.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      68.8,
+      -2.2,
+      135.0
+     ],
+     [
+      82.5,
+      2.2,
+      154.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      82.5,
+      -2.2,
+      144.0
+     ],
+     [
+      96.2,
+      2.2,
+      163.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      96.2,
+      -2.2,
+      153.0
+     ],
+     [
+      110.0,
+      2.2,
+      172.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      110.0,
+      -2.2,
+      162.0
+     ],
+     [
+      123.8,
+      2.2,
+      181.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      123.8,
+      -2.2,
+      171.0
+     ],
+     [
+      137.5,
+      2.2,
+      190.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      137.5,
+      -2.2,
+      180.0
+     ],
+     [
+      151.2,
+      2.2,
+      199.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      151.2,
+      -2.2,
+      189.0
+     ],
+     [
+      165.0,
+      2.2,
+      208.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      165.0,
+      -2.2,
+      198.0
+     ],
+     [
+      178.8,
+      2.2,
+      217.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      178.8,
+      -2.2,
+      207.0
+     ],
+     [
+      192.5,
+      2.2,
+      226.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      192.5,
+      -2.2,
+      216.0
+     ],
+     [
+      206.2,
+      2.2,
+      235.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      206.2,
+      -2.2,
+      225.0
+     ],
+     [
+      220.0,
+      2.2,
+      244.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      47.5,
+      -2,
+      18
+     ],
+     [
+      51.5,
+      2,
+      122
+     ]
+    ],
+    [
+     "Steel",
+     [
+      168.5,
+      -2,
+      108
+     ],
+     [
+      172.5,
+      2,
+      201
+     ]
+    ]
+   ],
+   "note": "Rises to +x with steps of 18 x 27.5. Its origin is on the lower floor 27.5 before the first riser, its end (220, 144) at the edge of the landing after eight steps: there the next one or a StairRailing goes on at the same height."
   }
  }
 }

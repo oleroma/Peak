@@ -144,6 +144,17 @@ def art(name, image):
     return path
 
 
+def faded(path, keep, mean, contrast=1.0):
+    """A picture with only a part `keep` of its colour, brought to another average: one veneer or cloth serves as several."""
+    from PIL import ImageStat
+
+    i = Image.open(path).convert("RGB")
+    i = Image.blend(i.convert("L").convert("RGB"), i, keep)
+    now = ImageStat.Stat(i).mean
+    bands = [c.point([max(0, min(255, round(m + (v - n) * m / n * contrast))) for v in range(256)]) for c, m, n in zip(i.split(), mean, now)]
+    return art("_".join(map(str, (pathlib.Path(path).stem, keep, *mean))), Image.merge("RGB", bands))
+
+
 def drawing(w, h, colour, fine=2):
     """A picture and a pen for it that works `fine` times larger: finish it with `done`."""
     i = Image.new("RGB", (w * fine, h * fine), colour)
@@ -155,6 +166,55 @@ def done(image, fine=2):
 
 
 # ---------------------------------------------------------------- pictures
+
+
+def _waves(n, cells, rng, octaves, gain):
+    """Smooth noise between 0 and 1 that repeats at the edges of a picture of n by n."""
+    import numpy
+
+    x = numpy.arange(n)
+    out, total = 0, 0
+    for k in range(octaves):
+        many = cells * 2**k
+        g = rng.random((many, many))
+        i, f = x * many // n, (x * many / n) % 1
+        j, f = (i + 1) % many, f * f * f * (f * (f * 6 - 15) + 10)
+        fy, fx = f[:, None], f[None, :]
+        out = out + gain**k * ((g[numpy.ix_(i, i)] * (1 - fx) + g[numpy.ix_(i, j)] * fx) * (1 - fy) + (g[numpy.ix_(j, i)] * (1 - fx) + g[numpy.ix_(j, j)] * fx) * fy)
+        total += gain**k
+    return out / total
+
+
+def marble_picture(seed=3, n=1024):
+    """White marble with grey veins and a few brown ones, without a seam."""
+    import numpy
+
+    rng = numpy.random.default_rng(seed)
+    y, x = numpy.mgrid[0:n, 0:n] / n
+    i = numpy.ones((n, n, 3)) * numpy.array((224.0, 222.0, 217.0))
+    i *= (1 - 0.13 * numpy.clip((_waves(n, 3, rng, 5, 0.5) - 0.45) * 3.2, 0, 1))[..., None]
+    for (a, b), width, strength, colour, warp in (((1, 2), 0.05, 0.8, (120, 121, 125), 1.5), ((2, 1), 0.022, 0.5, (120, 121, 125), 1.9), ((2, 3), 0.02, 0.45, (128, 126, 124), 2.0), ((3, -1), 0.012, 0.3, (168, 150, 122), 1.8)):
+        bend, where, thick = _waves(n, 2, rng, 5, 0.42), _waves(n, 4, rng, 3, 0.5), _waves(n, 5, rng, 3, 0.5)
+        d = numpy.abs(numpy.sin(math.pi * (a * x + b * y) + warp * (bend - 0.5) * 2 * math.pi)) / (width * (0.35 + 1.5 * thick))
+        m = numpy.clip(numpy.clip((where - 0.38) * 4, 0, 1) * strength * (numpy.exp(-(d**1.3)) + 0.42 * numpy.exp(-((d / 6) ** 1.2))), 0, 1)[..., None]
+        i = i * (1 - m) + numpy.array(colour) * m
+    i += rng.normal(0, 1.3, (n, n, 1))
+    return Image.fromarray(numpy.clip(i, 0, 255).astype("uint8"))
+
+
+def stainless(rough=0.3, tone="#ffffff", **more):
+    """Brushed steel as it is on lifts and gates: even, with fine streaks along the grain and hardly a cloud."""
+    import numpy
+
+    rng = numpy.random.default_rng(12)
+    n = 1024
+    line = sum(numpy.interp(numpy.arange(n), numpy.linspace(0, n, n // wide + 1), numpy.append(v := rng.normal(0, 1, n // wide), v[0])) * k for wide, k in ((1, 0.8), (3, 0.9), (9, 0.7), (40, 0.5)))
+    long = _waves(n, 6, rng, 2, 0.5)
+    streaks = line[None, :] * (0.6 + 0.8 * long)
+    colour = numpy.clip(178 + streaks * 2.6, 0, 255)[..., None] * numpy.array((0.985, 1.0, 1.012))
+    path = art("brushed", Image.fromarray(numpy.clip(colour, 0, 255).astype("uint8")))
+    shine = art("brushed_rough", Image.fromarray(numpy.clip(128 + streaks * 8, 0, 255).astype("uint8")))
+    return Look(tone, rough, 1.0, **{"picture": path, "picture_rough": shine, "picture_cm": 90, "vary": 0.012, "dirt": 0.16, "smudge": 0.045, "scratch": 0.12, **more})
 
 
 def running_man(size, back="#00713a", front="#eef2ea"):
@@ -1069,7 +1129,7 @@ def door_entrance(tex):
         screw(s, (x, 2.2, 161.6), r=0.26)
     _edge_parts(s, (22, 105, 188), 103)
     s.box((0.4, -1.4, 0.05), (89.6, 1.4, 1.2), "black", 0.1)
-    return s, {**DOOR, "wood": wood(tex, "oak", tone="#a9835a", rough=0.44, wear=0.12, wear_colour="#8f7352", dirt=0.3, scratch=0.25, vary=0.05), "groove": Look("#2a1d12", 0.7), "lens": Look("#0a0b0d", 0.05), "plate": Look("#c3b89a", 0.3, 0.9, brushed="x", dirt=0.2)}, (1024, 1024)
+    return s, {**DOOR, "wood": wood({"oak": faded(tex["oak"], 0.7, (132, 104, 77), 1.2)}, "oak", rough=0.44, wear=0.12, wear_colour="#8f7352", dirt=0.3, scratch=0.25, vary=0.05), "groove": Look("#2a1d12", 0.7), "lens": Look("#0a0b0d", 0.05), "plate": Look("#c3b89a", 0.3, 0.9, brushed="x", dirt=0.2)}, (1024, 1024)
 
 
 def door_hotel(tex):
@@ -1508,10 +1568,10 @@ def mouse(tex):
     for z, k, off in ((0, 0.93, 0), (0.4, 1.0, 0), (1.5, 1.0, 0), (2.5, 0.9, 0.3), (3.2, 0.68, 0.75), (3.6, 0.34, 1.0), (3.68, 0.05, 1.1)):
         rows.append((z, [(3.1 * k * math.cos(a) * (1 - 0.1 * math.sin(a)), 5.7 * k * math.sin(a) + off) for a in [i * 2 * math.pi / 18 for i in range(18)]]))
     loft(s, rows, "shell", "z", (False, True))
-    s.box((-0.07, -5.2, 2.0), (0.07, -0.6, 3.52), "gap", 0, turn=None)
-    s.lathe((0, -2.7, 2.6), [(0.75, -0.35), (0.85, -0.2), (0.85, 0.2), (0.75, 0.35)], "gap", 12, "x")
-    s.pipe([(0, -5.4, 0.9), (0, -7.2, 0.7), (0.6, -10, 0.2), (2.4, -13, 0.2)], 0.2, "shell", 5)
-    return s, {"shell": SHELL, "gap": GAP}, (256, 256)
+    s.profile([(-5.71, 1.5), (-4.85, 2.52), (-3.14, 3.22), (-0.94, 3.62), (-0.94, 3.3), (-3.0, 2.9), (-4.5, 2.2), (-5.4, 1.4)], -0.06, 0.06, "gap", "x", 0)  # between the two keys
+    s.lathe((0, -2.9, 2.72), [(0, -0.36), (0.7, -0.36), (0.82, -0.2), (0.82, 0.2), (0.7, 0.36), (0, 0.36)], "gap", 14, "x")
+    s.pipe([(0, -5.2, 0.75), (0, -6.4, 0.7), (0, -7.6, 0.45), (0.5, -10, 0.2), (2.2, -13, 0.2), (2.6, -16, 0.2)], [0.34, 0.3, 0.2, 0.2, 0.2, 0.2], "shell", 6)
+    return s, {"shell": Look("#1d1e20", 0.42, vary=0.03, dirt=0.2, smudge=0.1), "gap": GAP}, (256, 256)
 
 
 def pc_tower(tex):
@@ -1620,7 +1680,7 @@ LAMINATE = Look("#d9d7d0", 0.42, grit=0.06, grit_size=0.1, vary=0.02, dirt=0.25,
 
 def _cloth(tex, tone="#ffffff", **more):
     """Dense wool as on screens and seats."""
-    return Look(tone, 0.95, picture=tex["wool"], picture_cm=32, vary=0.04, grit=0.25, grit_size=0.1, dirt=0.3, smudge=0.0, **more)
+    return Look(tone, 0.95, picture=faded(tex["wool"], 0.0, (206, 206, 206), 1.8), picture_cm=32, vary=0.04, grit=0.25, grit_size=0.1, dirt=0.3, smudge=0.0, **more)
 
 
 def desk_bench(tex):
@@ -1724,7 +1784,7 @@ def table_meeting(tex):
     s.box((-15.3, 5.2, 74.2), (15.3, 5.9, 74.34), "gap", 0)
     s.pipe([(-6, 5.6, 74.3), (-7, 9, 74.9), (-10, 14, 74.4), (-17, 19, 74.4), (-22, 17, 74.4), (-24, 22, 74.4)], 0.3, "black", 6)
     s.box((-26, 22, 74.05), (-23, 26.4, 75.2), "black", 0.2, turn=("z", 14, (-24, 22, 74)))
-    return s, {"wood": wood(tex, "oak", tone="#cdb797", rough=0.42, wear=0.08, wear_colour="#b0936c", dirt=0.2, scratch=0.15, vary=0.05), "metal": coat("#2a2c2e", 0.42, grime=0.25, scratch=0.2), "alu": ALU, "black": BLACK, "gap": GAP}, (1024, 1024)
+    return s, {"wood": wood({"oak": faded(tex["oak"], 0.6, (198, 176, 146), 1.15)}, "oak", rough=0.42, wear=0.08, wear_colour="#c4ae90", dirt=0.2, scratch=0.15, vary=0.05), "metal": coat("#2a2c2e", 0.42, grime=0.25, scratch=0.2), "alu": ALU, "black": BLACK, "gap": GAP}, (1024, 1024)
 
 
 def pedestal(tex):
@@ -1865,7 +1925,7 @@ def binder_row(tex):
     s = Shape(459)
     r = random.Random(31)
     end = _binders(s, r, -36, 26, 14, 0, tilt=False, gaps=0)
-    s.box((end + 0.4, -14.5, 0), (end + 8.2, 14, 31.8), "binder_grey", 0.12, fit=(0, end + 0.4, end + 8.2, 2, 0, 31.8), turn=("y", -14, (end + 0.4 + 7.8, 0, 0)) if False else ("y", 13, (end + 8.2, 0, 0)))
+    s.box((end + 0.4, -14.5, 0), (end + 8.2, 14, 31.8), "binder_grey", 0.12, fit=(0, end + 0.4, end + 8.2, 2, 0, 31.8), turn=("y", 13, (end + 8.2, 0, 0)))
     return s, _binder_looks(), (512, 512)
 
 
@@ -2041,8 +2101,7 @@ def flipchart(tex):
     for x, c in ((-20, (0.03, 0.03, 0.035)), (-4, (0.4, 0.04, 0.03))):
         s.rod((x - 6, 4.2, 78.4), (x + 7, 4.4, 78.4), 0.85, "pen", 10, 0.1, tint=c, turn=around(lean))
     m = around(lean)
-    a, b = m @ V((-24, -2, 172)), m @ V((24, -2, 172))
-    for top, foot in ((a, (-34, 36, 1.2)), (b, (34, 36, 1.2)), (m @ V((0, -2, 172)), (0, -46, 1.2))):
+    for top, foot in ((m @ V((-26, -2.5, 172)), m @ V((-35, -2.5, 0.9))), (m @ V((26, -2.5, 172)), m @ V((35, -2.5, 0.9))), (m @ V((0, -3, 172)), (0, -62, 1.2))):
         s.rod(tuple(top), foot, 1.25, "metal", 12, 0)
         s.lathe((foot[0], foot[1], 0), [(1.7, 0), (1.7, 2.2), (1.3, 3.4)], "black", 12)
     r = random.Random(8)
@@ -2169,7 +2228,7 @@ def printer_floor(tex):
     s.box((-30, -31.5, 90), (30, 29, 97), "light", 0.8, 2)
     s.box((-29.6, -31, 97.2), (29.6, 28, 104), "dark2", 1.0, 2)
     s.box((-27, -29, 103.6), (6, 24, 111.6), "light", 1.2, 2)
-    s.profile([(-22, 111), (-22, 113), (18, 116.8), (18, 115.6)], -22, 20, "dark", "x", 0.2, turn=around(("z", 90, (-3, -2, 0))) if False else None)
+    s.profile([(-22, 111), (-22, 113), (18, 116.8), (18, 115.6)], -22, 20, "dark", "x", 0.2)
     s.box((-20, -20, 114.4), (1, 9.7, 115.0), "paper", 0, turn=("x", 5.4, (0, -20, 113.4)))
     # the touch panel
     s.box((8, 27, 93.6), (30, 44, 96.4), "dark", 0.7, 2, turn=("x", 28, (0, 29, 95)))
@@ -2193,7 +2252,7 @@ def printer_floor(tex):
                "green": Look("#2d7d43", 0.35), "red": Look("#a02a1d", 0.35), "x": BLACK}, (1024, 1024)
 
 
-SNACKS = ("CRUNZ", "NUTTO", "POMPI", "SALTI", "MOCCA", "FIZZA", "KORNA", "BERRO", "CHOKA", "ZITRO", "WAFLO", "PUFFI", "AQUIL", "TROPI", "GUMMO", "RIFFEL")
+SNACKS = ("CHIPS", "NUTS", "RINGS", "SALT", "COFFEE", "SODA", "CORN", "BERRY", "COCOA", "LEMON", "WAFER", "PUFFS", "WATER", "PEACH", "GUM", "STICKS")
 
 
 def _snack_strip():
@@ -2274,7 +2333,6 @@ def vending_machine(tex):
     s.box((29, 76.9, 73), (37, 77.5, 80), "gap", 0.2)
     s.box((-37, 75.9, 19), (16, 77.0, 38), "dark", 0.6, 2)
     s.box((-34.6, 76.9, 21), (13.6, 77.6, 33.4), "flap", 0.3)
-    s.box((-46.05, 20, 12), (-45.9, 50, 40), "gap", 0) if False else None
     i, d = drawing(128, 100, "#1f2327")
     for k in range(3):
         q = 26 + k * 22
@@ -2288,8 +2346,8 @@ def vending_machine(tex):
 # ---------------------------------------------------------------- lobby
 
 
-def _marble(tex, tone="#e6e2dc", **more):
-    return Look(tone, 0.2, picture=tex["marble"], picture_cm=150, vary=0.03, smudge=0.14, dirt=0.15, **more)
+def _marble(tone="#ffffff", **more):
+    return Look(tone, 0.2, picture=art("marble", marble_picture()), picture_cm=150, vary=0.015, smudge=0.12, dirt=0.15, **more)
 
 
 def reception_desk(tex):
@@ -2322,7 +2380,7 @@ def reception_desk(tex):
         s.box((x - 1, 14.6, 74), (x + 1, 33.6, 88), "inside", 0.05)
     for x in (-60, 64):
         s.lathe((x, 24, 74), [(4.0, -0.2), (4.0, 0.12), (3.7, 0.25), (0, 0.25)], "metal", 20)
-    looks = {"marble": _marble(tex), "wood": wood(tex, "walnut", tone="#cdb9a8", rough=0.4, wear=0.05, dirt=0.35), "dark": Look("#131315", 0.6), "inside": Look("#8c8780", 0.5, vary=0.03, dirt=0.3, smudge=0.1, scratch=0.15), "table": wood(tex, "walnut", tone="#c9b8aa", rough=0.42, scratch=0.25), "metal": ALU, "x": BLACK}
+    looks = {"marble": _marble(), "wood": wood({"walnut": faded(tex["walnut"], 0.85, (158, 126, 98), 0.55)}, "walnut", rough=0.42, wear=0.05, dirt=0.35), "dark": Look("#131315", 0.6), "inside": Look("#8c8780", 0.5, vary=0.03, dirt=0.3, smudge=0.1, scratch=0.15), "table": wood(tex, "walnut", tone="#c9b8aa", rough=0.42, scratch=0.25), "metal": ALU, "x": BLACK}
     return s, looks, (2048, 2048)
 
 
@@ -2423,45 +2481,81 @@ def security_desk(tex):
     return s, looks, (1024, 1024)
 
 
-def speed_gate(tex):
-    """One side of a passage: people walk along y; its glass wing reaches 45 cm towards +x. The other side is the same, turned by 180 degrees."""
-    s = Shape(503)
+def _gate(s, x):
+    """The cabinet beside a lane of the gate, 20 wide and 110 long, its middle at x."""
+    before = [o for parts in s.parts.values() for o in parts]
     slab(s, (-10, -55, 10, 55), 3.0, 0, 97, "steel", axis="z", soft=0.3, n=4)
     slab(s, (-9.4, -54.4, 9.4, 54.4), 2.6, 96.9, 100, "black", axis="z", soft=0.6, n=4)
     slab(s, (-10.6, -55.6, 10.6, 55.6), 3.2, 0, 1.4, "dark", axis="z", soft=0.3, n=4)
-    for k in (-1, 1):  # dark panes with the reader at each end, the slot in which the wing turns
+    for k in (-1, 1):  # dark panes at each end, the slot in which the wing turns, the reader
         y0, y1 = sorted((k * 48, k * 26))
         slab(s, (y0, 30, y1, 84), 1.2, 9.95, 10.15, "black", axis="x", soft=0.08, n=2)
         slab(s, (y0, 30, y1, 84), 1.2, -9.95, -10.15, "black", axis="x", soft=0.08, n=2)
         s.box((-6.4, min(k * 50, k * 34), 99.9), (6.4, max(k * 50, k * 34), 100.35), "reader", 0.1, fit=(0, -6.4 * k, 6.4 * k, 1, k * 34, k * 50))
-    s.box((9.7, -1.4, 10), (10.2, 1.4, 96), "dark", 0)
-    s.box((-10.2, -1.4, 10), (-9.7, 1.4, 96), "dark", 0)
-    s.rod((10.6, 0, 14), (10.6, 0, 96), 1.1, "steel", 12)
-    loft(s, [(-0.5, rounded((11, 16, 55, 95), 6, 5)), (0.5, rounded((11, 16, 55, 95), 6, 5))], "x", "y", (True, True), node="Glass")
-    for z in (24, 86):
-        s.box((9.6, -1.3, z - 2.4), (15, 1.3, z + 2.4), "steel", 0.25)
-    # a lit line along the top and an arrow at each end
-    for x in (-8.6, 8.2):
-        s.box((x, -30, 99.95), (x + 0.4, 30, 100.12), "x", 0, node="Glow", skip="-z")
+        x0, x1 = sorted((k * 9.7, k * 10.2))
+        s.box((x0, -1.4, 10), (x1, 1.4, 96), "dark", 0)
+    for x0 in (-8.6, 8.2):  # a lit line along the top and an arrow at each end
+        s.box((x0, -30, 99.95), (x0 + 0.4, 30, 100.12), "x", 0, node="Glow", skip="-z")
     for k in (-1, 1):
         y = k * 55.05
         s.profile([(-2.6, 72), (0, 75.4), (2.6, 72), (0.9, 72), (0.9, 67), (-0.9, 67), (-0.9, 72)], min(y, y + k * 0.12), max(y, y + k * 0.12), "x", "y", 0, node="Glow")
+    swing(s, shift(x, 0, 0), before)
+
+
+def _wing(s, x, k, wide=0):
+    """The glass wing on the side k of the cabinet at x: shut, or `wide` degrees open towards -y."""
+    before = [o for parts in s.parts.values() for o in parts]
+    loft(s, [(-0.5, rounded((0.6, 16, 43.9, 95), 6, 5)), (0.5, rounded((0.6, 16, 43.9, 95), 6, 5))], "x", "y", (True, True), node="Glass")
+    s.rod((0, 0, 14), (0, 0, 96), 1.1, "steel", 12)
+    for z in (24, 86):
+        s.box((-0.9, -1.3, z - 2.4), (4.6, 1.3, z + 2.4), "steel", 0.25)
+    swing(s, shift(x + k * 10.8, 0, 0) @ turned("z", (0 if k > 0 else 180) - k * wide), before)
+
+
+def _gate_looks():
     i, d = drawing(128, 160, "#0b0c0e")
     for k in range(4):
         q = 30 + k * 24
         d.arc((100 - q, 150 - q, 100 + q, 150 + q), -45, 45, fill="#9fa6aa", width=9)
     d.rounded_rectangle((50, 112, 88, 188), 8, outline="#9fa6aa", width=8)
-    return s, {"steel": Look("#b2b4b6", 0.32, 1.0, brushed="y", vary=0.03, dirt=0.25, smudge=0.12, scratch=0.2), "black": Look("#0a0b0c", 0.12, smudge=0.2, dirt=0.1, vary=0.03), "dark": RUBBER, "reader": Look("#ffffff", 0.14, picture=art("gate", done(i)), smudge=0.2), "x": BLACK}, (1024, 1024)
+    return {"steel": stainless(0.32), "black": Look("#0a0b0c", 0.12, smudge=0.2, dirt=0.1, vary=0.03), "dark": RUBBER, "reader": Look("#ffffff", 0.14, picture=art("gate", done(i)), smudge=0.2), "x": BLACK}
 
 
-def _cushion(s, box, z0, z1, material, soft=2.2, n=4, puff=1.0, **more):
-    """An upholstered pad with a raised middle."""
+def speed_gate(tex):
+    """A lane, 90 clear between two cabinets, shut by two wings; people walk along y."""
+    s = Shape(503)
+    for k in (-1, 1):
+        _gate(s, k * 55)
+        _wing(s, k * 55, -k)
+    return s, _gate_looks(), (1024, 1024)
+
+
+def speed_gate_open(tex):
+    s = Shape(516)
+    for k in (-1, 1):
+        _gate(s, k * 55)
+        _wing(s, k * 55, -k, 84)
+    return s, _gate_looks(), (1024, 1024)
+
+
+def speed_gate_next(tex):
+    """One more lane to the right of the last: a cabinet with its wing, and the wing on the free side of the cabinet that stands there."""
+    s = Shape(517)
+    _gate(s, 55)
+    _wing(s, 55, -1)
+    _wing(s, -55, 1)
+    return s, _gate_looks(), (1024, 1024)
+
+
+def _cushion(s, box, z0, z1, material, soft=2.2, n=5, puff=1.0, **more):
+    """An upholstered pad with a raised middle; its loops get rounder inwards, so that no crease runs to the corners."""
     x0, y0, x1, y1 = box
-    r = soft * 1.4
-    o = lambda i: rounded((x0 + i, y0 + i, x1 - i, y1 - i), max(r - i, 0.2), n)
-    rows = [(z0, o(1.2)), (z0 + 1.0, o(0.25)), (z0 + 2, o(0)), (z1 - soft, o(0)), (z1 - soft * 0.45, o(soft * 0.3)), (z1, o(soft))]
-    for t in (0.35, 0.7):
-        rows.append((z1 + puff * math.sin(t * 1.4), o(soft + (min(x1 - x0, y1 - y0) / 2 - soft) * t)))
+    r, half = soft * 1.4, min(x1 - x0, y1 - y0) / 2
+    o = lambda i, q=None: rounded((x0 + i, y0 + i, x1 - i, y1 - i), max(min(r - i if q is None else q, half - i - 0.01), 0.2), n)
+    rows = [(z0, o(1.2)), (z0 + 1.0, o(0.25)), (z0 + 2, o(0)), (z1 - soft, o(0)), (z1 - soft * 0.45, o(soft * 0.3, r)), (z1 - soft * 0.1, o(soft * 0.8, r * 1.1))]
+    for t in (0.0, 0.12, 0.28, 0.48, 0.7, 0.9):
+        i = soft * 1.5 + (half - soft * 1.5) * t
+        rows.append((z1 + puff * math.sin(t * math.pi / 2), o(i, r * 1.3 + (half - i - r * 1.3) * min(1, t * 1.6))))
     return loft(s, rows, material, "z", (True, True), **more)
 
 
@@ -2478,7 +2572,7 @@ def lobby_bench(tex):
         for y in (-18, 18):
             s.box((x - 2.4, y - 2.4, 1), (x + 2.4, y + 2.4, 32), "steel", 0.3)
         s.box((x - 2.4, -22, 0), (x + 2.4, 22, 1.6), "steel", 0.3)
-    return s, {"leather": Look("#3a2a20", 0.42, grit=0.7, grit_size=0.22, vary=0.08, dirt=0.35, smudge=0.16, scratch=0.25), "steel": Look("#a9acae", 0.3, 1.0, brushed="x", dirt=0.25, smudge=0.12)}, (1024, 1024)
+    return s, {"leather": Look("#38281e", 0.5, grit=0.22, grit_size=0.35, vary=0.07, dirt=0.35, smudge=0.12, scratch=0.12), "steel": stainless(0.32)}, (1024, 1024)
 
 
 def lobby_table(tex):
@@ -2486,7 +2580,7 @@ def lobby_table(tex):
     s.lathe((0, 0, 0), [(24, 0), (24, 0.9), (23.6, 1.2), (3.6, 1.8), (2.9, 2.6), (2.7, 36.6)], "metal", 40)
     s.lathe((0, 0, 0), [(2.7, 35), (14, 36.4), (14, 37), (0, 37)], "metal", 24)
     s.lathe((0, 0, 0), [(0, 36.9), (39.2, 36.9), (39.8, 37.3), (40, 37.8), (40, 38.6), (39.6, 39.0), (0, 39.01)], "marble", 56)
-    return s, {"metal": coat("#1e1f21", 0.42, grime=0.2), "marble": _marble(tex, "#dcd8d2", scratch=0.1)}, (1024, 1024)
+    return s, {"metal": coat("#1e1f21", 0.42, grime=0.2), "marble": _marble(scratch=0.1)}, (1024, 1024)
 
 
 def letterboxes(tex):
@@ -2539,12 +2633,12 @@ def letterboxes(tex):
             if r.random() < 0.3:
                 s.box((x0 + 6, d - 4, z1 - 3.6), (x0 + 6 + r.uniform(10, 17), d + r.uniform(3, 6), z1 - 3.0), "letter", 0, tint=r.choice(((1, 1, 1), (0.85, 0.35, 0.25), (0.9, 0.86, 0.74))), turn=("x", r.uniform(-8, 2), (0, d, z1 - 3)))
     i, q = drawing(160, 54, "#dbd9d1")
-    q.text((160, 56), "Novak / 17 B", font=font(44, "Regular"), fill="#2c2f32", anchor="mm")
-    return s, {"steel": Look("#a3a7a9", 0.36, 0.95, brushed="x", vary=0.04, dirt=0.35, smudge=0.14, scratch=0.25), "dark": GAP, "plate": Look("#ffffff", 0.4, picture=art("letter_name", done(i))), "brass": STEEL, "letter": Look("#d9d6cc", 0.85, vary=0.05)}, (1024, 1024)
+    q.text((160, 56), "17 B", font=font(44, "Regular"), fill="#2c2f32", anchor="mm")
+    return s, {"steel": stainless(0.36, dirt=0.3), "dark": GAP, "plate": Look("#ffffff", 0.4, picture=art("letter_name", done(i))), "brass": STEEL, "letter": Look("#d9d6cc", 0.85, vary=0.05)}, (1024, 1024)
 
 
-FIRMS = ((41, "Belvedere Sky Bar"), (38, "Norvane Asset Partners"), (35, "Keldt & Moorlin, Attorneys"), (32, "Ostrevia Insurance"), (29, "Tamsin Vore Architects"), (26, "Lumenkraft Energy"), (23, "Pellworth Audit"), (20, "Mirador Conference Centre"), (17, "Halvorsen Dentistry"), (14, "Quillfeather Press"),
-         (11, "Solvane Software"), (8, "Ambermere Travel"), (5, "Fit & Well Studio"), (2, "Canteen  ·  Terrace"), (0, "Reception  ·  Post  ·  Security"))
+FLOORS = ((42, "Terrace"), (41, "Bar  ·  Restaurant"), (39, "Offices"), (36, "Offices"), (33, "Offices"), (30, "Conference rooms"), (27, "Offices"), (24, "Offices"), (21, "Offices"), (18, "Library"),
+          (15, "Offices"), (12, "Offices"), (9, "Canteen"), (4, "Fitness"), (0, "Reception  ·  Post  ·  Security"))
 
 
 def directory_board(tex):
@@ -2560,7 +2654,7 @@ def directory_board(tex):
     d.text((96, 206), "Tower B", font=font(44, "Regular"), fill="#a08a5c", anchor="lm")
     d.line((96, 262, 1184, 262), fill="#a08a5c", width=4)
     y = 330
-    for floor, firm in FIRMS:
+    for floor, firm in FLOORS:
         d.text((178, y), "G" if not floor else str(floor), font=font(46, "SemiBold"), fill="#c0a873", anchor="rm")
         d.text((236, y), firm, font=font(42, "Regular"), fill="#dcdbd5", anchor="lm")
         d.line((236, y + 44, 1184, y + 44), fill="#2e343a", width=2)
@@ -2568,7 +2662,7 @@ def directory_board(tex):
     return s, {"alu": ALU, "board": Look("#ffffff", 0.16, picture=art("directory", done(i)), vary=0.01, dirt=0.08, smudge=0.16)}, (1024, 1024)
 
 
-LIFT_STEEL = Look("#adb0b2", 0.3, 1.0, brushed="z", vary=0.035, dirt=0.3, smudge=0.14, scratch=0.3)
+
 
 
 def _portal(s, deep=6.0):
@@ -2594,7 +2688,7 @@ def lift_shut(tex):
     _leaf_lift(s, 0.15, 55)
     s.box((-54, 2.95, 5), (-1.2, 3.06, 24), "kick", 0.03, skip="-y")
     s.box((1.2, 2.95, 5), (54, 3.06, 24), "kick", 0.03, skip="-y")
-    return s, {"steel": LIFT_STEEL, "steelx": Look("#adb0b2", 0.3, 1.0, brushed="x", vary=0.035, dirt=0.3, smudge=0.14), "kick": Look("#8f9294", 0.42, 1.0, brushed="x", scratch=1.0, dirt=0.45, vary=0.08), "sill": Look("#8b8e90", 0.45, 0.95, scratch=0.8, dirt=0.6, brushed="x"), "gap": GAP}, (1024, 1024)
+    return s, {"steel": stainless(), "steelx": stainless(), "kick": Look("#8f9294", 0.42, 1.0, brushed="x", scratch=1.0, dirt=0.45, vary=0.08), "sill": Look("#8b8e90", 0.45, 0.95, scratch=0.8, dirt=0.6, brushed="x"), "gap": GAP}, (1024, 1024)
 
 
 def _cabin(s, back=-142, wide=66, high=224):
@@ -2621,9 +2715,8 @@ def lift_open(tex):
     for y in (1.2, 3.0, 4.6):
         s.box((-55, y, 0.75), (55, y + 0.4, 0.84), "gap", 0, skip="-z")
     _cabin(s)
-    for k in (-1, 1):  # the edges of the doors, slid into the wall
-        x0, x1 = sorted((k * 52.6, k * 66))
-        _leaf_lift(s, x0, x1, -3.0, -0.6) if False else s.box((x0, 0.05, 0.8), (sorted((k * 52.6, k * 55))[1], 2.6, 214.9), "steel", 0.15) if k < 0 else s.box((52.6, 0.05, 0.8), (55, 2.6, 214.9), "steel", 0.15)
+    for x0 in (-55, 52.6):  # the edges of the doors, slid into the wall
+        s.box((x0, 0.05, 0.8), (x0 + 2.4, 2.6, 214.9), "steel", 0.15)
     s.box((-46, -142, 92), (46, -141.4, 208), "mirror", 0, skip="-y")
     s.rod((-52, -136, 90), (52, -136, 90), 1.9, "steel", 14)
     for x in (-40, 40):
@@ -2638,7 +2731,7 @@ def lift_open(tex):
         s.box((65.2, -140 + k * 34.4, 6), (66, -107.4 + k * 34.4, 210), "panel", 0.1) if k < 2 else None
     for x0, x1 in ((-66, -0.6), (0.6, 66)):
         s.box((x0, -142, 6), (x1, -141.4, 88), "panel", 0.1)
-    return s, {"steel": LIFT_STEEL, "steelx": Look("#adb0b2", 0.3, 1.0, brushed="x", vary=0.035, dirt=0.3, smudge=0.14), "sill": Look("#8b8e90", 0.45, 0.95, scratch=0.8, dirt=0.6, brushed="x"), "gap": GAP, "wall": Look("#55585a", 0.5, 0.6), "panel": wood(tex, "walnut", tone="#d5c3b3", rough=0.38, scratch=0.3),
+    return s, {"steel": stainless(), "steelx": stainless(), "sill": Look("#8b8e90", 0.45, 0.95, scratch=0.8, dirt=0.6, brushed="x"), "gap": GAP, "wall": Look("#55585a", 0.5, 0.6), "panel": wood(tex, "walnut", tone="#d5c3b3", rough=0.38, scratch=0.3),
                "mirror": Look("#c9cdcf", 0.05, 1.0, smudge=0.1, dirt=0.05, vary=0.02), "floor": Look("#2a2b2d", 0.55, speckle=("#77736c", 0.7, 0.4), dirt=0.4, smudge=0.2), "white": Look("#cfcfca", 0.5), "button": Look("#c6c8c9", 0.3, 1.0), "dark": BLACK, "x": BLACK}, (1024, 1024)
 
 
@@ -2664,7 +2757,7 @@ def lift_jammed(tex):
     s.pipe([(20, -70, 240), (22, -66, 180), (17, -60, 110), (24, -58, 60), (21, -64, 10), (26, -70, -30)], 1.1, "cable", 7)
     _leaf_lift(s, -73, -19)
     _leaf_lift(s, -2, 52.5, turn=("y", -2.6, (25, 0, 214)))
-    return s, {"steel": LIFT_STEEL, "steelx": Look("#adb0b2", 0.3, 1.0, brushed="x", vary=0.035, dirt=0.3, smudge=0.14), "sill": Look("#8b8e90", 0.45, 0.95, scratch=0.8, dirt=0.6, brushed="x"), "gap": GAP, "shaft": Look("#4a4a48", 0.9, vary=0.2, grit=1.0, grit_size=0.6, dirt=0.6), "rail": Look("#5d5f60", 0.5, 0.8, dirt=0.6), "rope": Look("#3a3b3c", 0.5, 0.7), "cable": Look("#1a1b1c", 0.6)}, (1024, 1024)
+    return s, {"steel": stainless(), "steelx": stainless(), "sill": Look("#8b8e90", 0.45, 0.95, scratch=0.8, dirt=0.6, brushed="x"), "gap": GAP, "shaft": Look("#4a4a48", 0.9, vary=0.2, grit=1.0, grit_size=0.6, dirt=0.6), "rail": Look("#5d5f60", 0.5, 0.8, dirt=0.6), "rope": Look("#3a3b3c", 0.5, 0.7), "cable": Look("#1a1b1c", 0.6)}, (1024, 1024)
 
 
 def lift_panel(tex):
@@ -2720,7 +2813,7 @@ def _carton(s, x0, y0, z0, x1, y1, z1, a=0.0, r=None):
 def _carton_looks():
     r = random.Random(3)
     i, d = drawing(256, 170, "#dbd9d2")
-    d.text((24, 40), "TO:  T. Marlow", font=font(38, "SemiBold"), fill="#26282b", anchor="lm")
+    d.text((24, 40), "TO:  17 B", font=font(38, "SemiBold"), fill="#26282b", anchor="lm")
     d.text((24, 92), "Tower B, 23rd floor", font=font(34, "Regular"), fill="#26282b", anchor="lm")
     d.line((20, 128, 492, 128), fill="#26282b", width=4)
     x = 30
@@ -2729,7 +2822,35 @@ def _carton_looks():
         d.rectangle((x, 146, x + w, 280), fill="#1c1d1f")
         x += w + r.choice((4, 6, 9))
     d.text((256, 308), "0 417 2280 9935 1", font=font(28, "Regular"), fill="#26282b", anchor="mm")
-    return {"card": Look("#a27b4f", 0.85, vary=0.07, grit=0.25, grit_size=0.3, dirt=0.35, smudge=0.05, wear=0.15, wear_colour="#b99469", wear_rough=0.9, grime=0.2), "tape": Look("#a98a5e", 0.25, vary=0.05), "label": Look("#ffffff", 0.6, picture=art("parcel", done(i)))}
+    return {"card": Look("#a18059", 0.85, vary=0.07, grit=0.25, grit_size=0.3, dirt=0.35, smudge=0.05, wear=0.15, wear_colour="#b99469", wear_rough=0.9, grime=0.2), "tape": Look("#a98a5e", 0.25, vary=0.05), "label": Look("#ffffff", 0.6, picture=art("parcel", done(i)))}
+
+
+def _pillow(s, w, h, thick, material, label=None):
+    """A filled bag that stands on its long edge, its middle at y = 0. `label` is (material, x0, z0, x1, z1) of a sheet stuck on its front."""
+    n, m = 16, 12
+
+    def bulge(x, z):
+        u, v = min(1, abs(2 * x / w)), min(1, abs(2 * z / h - 1))
+        full = max(0, (1 - u**3) * (1 - v**3)) ** 0.6
+        creases = 0.16 * math.sin(x * 1.1 + z * 0.5) + 0.13 * math.sin(z * 1.5 - x * 0.4 + 1) + 0.2 * math.sin(x * 0.37 - z * 0.6)
+        return 0.12 + full * (thick / 2 + creases)
+
+    bm = bmesh.new()
+    front, back = [[[bm.verts.new((-w / 2 + w * i / n, side * bulge(-w / 2 + w * i / n, h * j / m), h * j / m)) for i in range(n + 1)] for j in range(m + 1)] for side in (1, -1)]
+    for sheet in (front, back):
+        for a, b in zip(sheet, sheet[1:]):
+            for i in range(n):
+                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+    rim = [(0, i) for i in range(n)] + [(j, n) for j in range(m)] + [(m, i) for i in range(n, 0, -1)] + [(j, 0) for j in range(m, 0, -1)]
+    for p, q in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new((front[p[0]][p[1]], front[q[0]][q[1]], back[q[0]][q[1]], back[p[0]][p[1]]))
+    s.add(bm, material)
+    if label:
+        name, x0, z0, x1, z1 = label
+        k = 6
+        at = lambda i, j: (x0 + (x1 - x0) * i / k, z0 + (z1 - z0) * j / k)
+        rows = [[(x, bulge(x, z) + 0.26, z) for x, z in [at(i, j) for i in range(k + 1)]] for j in range(k + 1)]
+        s.grid(rows, name, fit=(0, x0, x1, 2, z0, z1))
 
 
 def parcel_stack(tex):
@@ -2738,10 +2859,12 @@ def parcel_stack(tex):
     _carton(s, -34, -22, 0, 20, 20, 32, 3, r)
     _carton(s, 23, -16, 0, 45, 14, 22, -8, r)
     _carton(s, -30, -18, 32.1, 6, 16, 56, -5, r)
-    _carton(s, 8, -12, 32.1, 24, 12, 43, 7, r) if False else _carton(s, -24, -12, 56.2, 0, 12, 70, 11, r)
+    _carton(s, -24, -12, 56.2, 0, 12, 70, 11, r)
     _carton(s, 25, -10, 22.1, 43, 12, 31, 12, r)
-    s.box((-10, 18, 0.1), (26, 21.6, 25), "bag", 0.8, 2, turn=("x", 8, (0, 20, 0)))
-    return s, {**_carton_looks(), "bag": Look("#8d9093", 0.4, vary=0.08, grit=0.6, grit_size=1.4)}, (1024, 1024)
+    before = [o for parts in s.parts.values() for o in parts]
+    _pillow(s, 34, 25, 4.2, "bag", ("label", -9, 7, 5.5, 16.6))
+    swing(s, shift(-2, 26.2, 0) @ turned("z", 4) @ turned("x", 11), before)
+    return s, {**_carton_looks(), "bag": Look("#7f8386", 0.38, vary=0.05, grit=0.35, grit_size=1.8)}, (1024, 1024)
 
 
 def _post(s):
@@ -2750,7 +2873,7 @@ def _post(s):
     s.lathe((0, 0, 0), [(3.76, 85.6), (3.8, 85.7), (3.8, 91.9), (3.76, 92)], "black", 22)
 
 
-POST = {"steel": Look("#b2b4b6", 0.26, 1.0, brushed="z", vary=0.03, dirt=0.3, smudge=0.15, scratch=0.2), "black": BLACK, "belt": Look("#1c2a44", 0.8, weave=0.12, vary=0.05)}
+POST = {"steel": Look("#b4b6b8", 0.24, 1.0, vary=0.015, dirt=0.25, smudge=0.06, scratch=0.15), "black": BLACK, "belt": Look("#1c2a44", 0.8, weave=0.12, vary=0.05)}
 
 
 def barrier_post(tex):
@@ -2962,8 +3085,9 @@ def rack_open(tex):
         z1, z0 = top - total * v0, top - total * v1
         y = 42 + {"patch": 0, "blank": 0, "switch": 0.5}.get(name, r.choice((0.6, 1.2, 1.2, 3.2)))
         out = 11 if name == "disks" and v0 < 0.5 else 0  # one is pulled out on its rails
-        o = s.box((-24.1, 12 if not out else 0, z0 + 0.12), (24.1, y + out, z1 - 0.12), "x", 0, node="Glow", skip="-y")
-        spread(o, lambda px, py, pz, z0=z0, z1=z1, v0=v0, v1=v1, y=y + out: ((px + 24.15) / 48.3, 1 - (v0 + (v1 - v0) * min(0.98, max(0.02, (z1 - pz) / (z1 - z0))))) if abs(py - y) < 0.1 else (0.02, 1 - (v0 + v1) / 2))
+        s.box((-24.0, 0 if out else 12, z0 + 0.14), (24.0, y + out - 0.25, z1 - 0.14), "steel", 0, skip="+y")
+        o = s.box((-24.1, y + out - 0.3, z0 + 0.12), (24.1, y + out, z1 - 0.12), "x", 0, node="Glow", skip="-y")
+        spread(o, lambda px, py, pz, z0=z0, z1=z1, v0=v0, v1=v1: ((px + 24.15) / 48.3, 1 - (v0 + (v1 - v0) * min(0.98, max(0.02, (z1 - pz) / (z1 - z0))))))
         if name in ("server", "server2", "disks", "storage"):
             for x in (-23.4, 22.2):
                 s.box((x, y + out - 0.1, z0 + 0.7), (x + 1.2, y + out + 1.6, z1 - 0.7), "zinc", 0.2)
@@ -3035,7 +3159,7 @@ def cooling_unit(tex):
     p, d = drawing(256, 64, "#b9beba")
     d.text((256, 64), "COOLING  2", font=font(80, "Bold"), fill="#33383b", anchor="mm")
     s.pictures = {"Glow": {"emissive": done(q)}}
-    return s, {"paint": coat("#b9beba", 0.42, grime=0.2, scratch=0.25, wear=0.18), "gap": GAP, "steel": STEEL, "grille": Look("#ffffff", 0.45, 0.3, picture=art("grille", done(i)), picture_cm=4), "black": BLACK, "green": Look("#2f8f4a", 0.3), "red": Look("#8f1f16", 0.5), "blue": Look("#1f5b84", 0.5), "foam": Look("#1c1d1e", 0.85, grit=0.2), "sign": Look("#ffffff", 0.4, picture=art("cooling", done(p))), "x": BLACK}, (1024, 1024)
+    return s, {"paint": coat("#b9beba", 0.42, grime=0.2, scratch=0.25, wear=0.18), "gap": GAP, "steel": STEEL, "grille": Look("#ffffff", 0.45, 0.3, picture=art("grille", done(i)), picture_cm=11), "black": BLACK, "green": Look("#2f8f4a", 0.3), "red": Look("#8f1f16", 0.5), "blue": Look("#1f5b84", 0.5), "foam": Look("#1c1d1e", 0.85, grit=0.2), "sign": Look("#ffffff", 0.4, picture=art("cooling", done(p))), "x": BLACK}, (1024, 1024)
 
 
 def ups_cabinet(tex):
@@ -3062,31 +3186,54 @@ def ups_cabinet(tex):
     return s, {"paint": coat("#2c2f33", 0.42, grime=0.2, scratch=0.25, wear=0.15), "gap": GAP, "steel": STEEL, "black": BLACK, "green": Look("#2f8f4a", 0.3), "red": Look("#a3231a", 0.3), "sign": Look("#ffffff", 0.35, picture=art("warning2", warning().point(lambda v: v))), "x": BLACK}, (512, 1024)
 
 
+def smooth(points, step=3.0):
+    """A round curve through the points, with a point about every `step` centimetres and more where it turns."""
+    p = [V(q) for q in points]
+    p = [p[0] * 2 - p[1]] + p + [p[-1] * 2 - p[-2]]
+    out = [p[1]]
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        n = max(1, round((c - b).length / step))
+        for k in range(1, n + 1):
+            u = k / n
+            out.append(((b * 2) + (c - a) * u + (a * 2 - b * 5 + c * 4 - d) * u * u + (b * 3 - a - c * 3 + d) * u**3) * 0.5)
+    return [tuple(q) for q in out]
+
+
 def cable_spill(tex):
-    """A dozen cables that fell out over the floor; the thick end of the bundle is at -y."""
+    """Cables that fell out over the floor in a heap; the end they come from is at -y."""
     s = Shape(606)
-    r = random.Random(41)
-    colours = ("#17181a", "#1f4f9c", "#17181a", "#a8a9a6", "#c79a1e", "#17181a", "#8a2318", "#1f4f9c", "#a8a9a6", "#17181a", "#2b6d42")
+    r = random.Random(47)
+    colours = ("#1f4f9c", "#17181a", "#a8a9a6", "#1f4f9c", "#c79a1e", "#17181a", "#1f4f9c", "#8a2318", "#a8a9a6", "#1f4f9c", "#17181a", "#2b6d42", "#1f4f9c", "#a8a9a6", "#c79a1e")
     for c, code in enumerate(colours):
-        wide = r.choice((0.32, 0.36, 0.45, 0.62))
-        x, y, a = r.uniform(-4, 4), -52.0, math.pi / 2 + (c - 5) * 0.1
-        points, curl = [(x * 0.6, -58, 3 + r.uniform(0, 5)), (x, y, 1.6 + r.uniform(0, 4))], r.uniform(-0.1, 0.1)
-        n = 17
-        for k in range(n):
-            step = r.uniform(5.4, 8.4)
-            a += curl + r.uniform(-0.2, 0.2) + (0.5 if c in (3, 7) and 5 < k < 14 else 0) - (0.55 if c == 9 and 4 < k < 13 else 0)
+        wide = r.choice((0.3, 0.3, 0.34, 0.34, 0.5))
+        x, y = r.uniform(-7, 7), -50.0 + r.uniform(-4, 4)
+        a = math.pi / 2 + r.uniform(-0.5, 0.5)
+        points = [(x * 0.4, -58, 1.2 + r.uniform(0, 3.4)), (x, y, wide + r.uniform(0, 3.0))]
+        ring = r.uniform(9, 17) * r.choice((-1, 1))  # they were coiled once and still want to be
+        for k in range(r.randint(9, 15)):
+            step = r.uniform(7, 10)
+            pull = math.atan2(-6 - y, -x)  # the heap lies around (0, -6)
+            away = math.hypot(x, y + 6)
+            turn = step / ring + r.uniform(-0.25, 0.25)
+            if away > 34:
+                turn = max(-0.9, min(0.9, (pull - a + math.pi) % (2 * math.pi) - math.pi))
+            a += turn
             x, y = x + step * math.cos(a), y + step * math.sin(a)
-            if abs(x) > 60 or y > 56:
-                curl = 0.4 * (1 if x > 0 else -1)
-                x, y = max(-66, min(66, x)), min(60, y)
-            lift = wide + max(0, 3.2 - k * 0.5) * r.random() + (r.uniform(0.4, 1.4) if r.random() < 0.5 else 0)
-            points.append((x, y, lift if k < n - 1 else wide))
-        s.pipe(points, wide, "cable", 5, tint=_tone(code))
-        q = math.atan2(points[-1][1] - points[-2][1], points[-1][0] - points[-2][0])
-        px, py, pz = points[-1]
-        s.box((px - 1.1, py - 0.6, 0.02), (px + 1.4, py + 0.6, 1.0), "plug", 0.1, turn=("z", math.degrees(q), (px, py, 0)))
-    s.lathe((0, -50, 3.6), [(4.2, -0.4), (4.4, -0.35), (4.4, 0.35), (4.2, 0.4)], "tie", 14, "y")
-    return s, {"cable": CABLE, "plug": Look("#8f9496", 0.35, vary=0.05), "tie": Look("#121314", 0.5)}, (512, 512)
+            pile = max(0.0, 1 - away / 34) * 3.4
+            points.append((x, y, wide + r.random() * pile))
+            if r.random() < 0.12:
+                ring = -ring
+        for _ in range(2):  # the end leaves the heap
+            x, y = x + r.uniform(7, 11) * math.cos(a), y + r.uniform(7, 11) * math.sin(a)
+            points.append((x, y, wide))
+        line = smooth(points, 5.0)
+        line = [(px, py, max(wide, pz)) for px, py, pz in line]
+        s.pipe(line, wide, "cable", 4, tint=_tone(code))
+        q = math.atan2(line[-1][1] - line[-2][1], line[-1][0] - line[-2][0])
+        px, py, _ = line[-1]
+        s.box((px - 1.4, py - 0.55, 0.02), (px + 0.2, py + 0.55, 0.9), "boot", 0.15, turn=("z", math.degrees(q), (px, py, 0)), tint=_tone(code))
+        s.box((px + 0.1, py - 0.58, 0.02), (px + 1.9, py + 0.58, 0.85), "plug", 0.1, turn=("z", math.degrees(q), (px, py, 0)))
+    return s, {"cable": CABLE, "boot": CABLE, "plug": Look("#a9adae", 0.25, vary=0.05)}, (512, 512)
 
 
 def floor_tile_up(tex):
@@ -3123,7 +3270,7 @@ def floor_tile_up(tex):
     # cables pulled up over the edge
     for k, c in enumerate(("#17181a", "#1f4f9c", "#a8a9a6", "#c79a1e")):
         x = -16 + k * 3.4
-        s.pipe([(x + 6, -2 + k * 2, 0.3), (x + 2, 2 + k * 2, 2.4 + k * 0.6), (x - 4, 8 + k * 3, 4.6 - k * 0.4), (x - 14, 14 + k * 5, 1.4), (x - 24, 15 + k * 7, 0.5), (x - 32 + k * 3, 9 + k * 9, 0.5), (x - 38 + k * 5, 14 + k * 8, 0.5)], 0.42, "cable", 6, tint=_tone(c))
+        s.pipe([(a, b, max(0.42, z)) for a, b, z in smooth([(x + 6, -2 + k * 2, 0.3), (x + 2, 2 + k * 2, 2.4 + k * 0.6), (x - 4, 8 + k * 3, 4.6 - k * 0.4), (x - 14, 14 + k * 5, 1.4), (x - 24, 15 + k * 7, 0.5), (x - 32 + k * 3, 9 + k * 9, 0.5), (x - 38 + k * 5, 14 + k * 8, 0.5)], 3.5)], 0.42, "cable", 6, tint=_tone(c))
     return s, {"hole": Look("#ffffff", 0.9, picture=art("floor_hole", done(i)), dirt=0.0, smudge=0.0), "tile": Look("#8c9091", 0.42, speckle=("#6c7072", 0.5, 0.4), vary=0.03, scratch=0.25, smudge=0.12), "steel": ZINC, "rubber": RUBBER, "red": coat("#9c1a12", 0.4, wear=0.3), "cable": CABLE}, (512, 512)
 
 
@@ -3175,7 +3322,7 @@ def server_trolley(tex):
 def handrail(tex):
     """Two metres of rail, 8 cm from the wall; pieces join end to end."""
     s = Shape(701)
-    s.lathe((0, 8, 0), [(2.1, -100), (2.1, 100)], "steel", 18, "x")
+    s.lathe((0, 8, 0), [(2.1, -100), (2.1, 100)], "steel", 18, "x", grain="x")
     for k in (-1, 1):
         s.lathe((k * 100, 8, 0), [(2.1, 0), (1.6, k * 0.01), (0, k * 0.012)], "steel", 18, "x")
     for x in (-60, 60):
@@ -3185,7 +3332,7 @@ def handrail(tex):
         for q in range(3):
             a = math.radians(90 + q * 120)
             screw(s, (x + 2.3 * math.cos(a), 0.62, -5 + 2.3 * math.sin(a)), r=0.34, turn=q)
-    return s, {"steel": Look("#b2b4b6", 0.3, 1.0, brushed="x", vary=0.03, dirt=0.3, smudge=0.14, scratch=0.25), "gap": GAP}, (1024, 256)
+    return s, {"steel": stainless(0.3, picture_cm=60), "gap": GAP}, (1024, 256)
 
 
 def corner_guard(tex):
@@ -3224,10 +3371,95 @@ def radiator(tex):
     s.rod((60, 6.6, z0 + 5), (65.6, 6.6, z0 + 5), 1.0, "brass", 10)
     s.lathe((64.6, 6.6, z0 + 5), [(1.5, -2), (1.7, 0), (1.7, 3), (2.4, 3.4), (2.5, 9.6), (2.2, 10.4), (0, 10.5)], "white", 16)
     for x in (64.6, -64):
-        s.pipe([(x, 6.6, z0 + 4), (x, 6.6, 6), (x, 6.0, 3.6), (x, 3.0, 2.8), (x, 0, 2.8)] if False else [(x, 6.6, z0 + 5), (x, 6.6, 0)], 0.85, "paint", 10)
+        s.rod((x, 6.6, 0), (x, 6.6, z0 + 5), 0.85, "paint", 10, 0)
         s.lathe((x, 6.6, 0), [(2.4, 0), (2.4, 0.4), (1.0, 0.8)], "white", 16)
     s.rod((-60, 6.6, z0 + 5), (-64.6, 6.6, z0 + 5), 1.0, "brass", 10)
     i, d = drawing(64, 64, "#cfcfca")
     for k in range(4):
         d.rectangle((k * 32 + 4, 12, k * 32 + 25, 116), fill="#171819")
     return s, {"paint": coat("#d3d3cd", 0.38, grime=0.2, dirt=0.4), "gap": GAP, "grid": Look("#ffffff", 0.4, picture=art("heater_grid", done(i)), picture_cm=5.4), "white": PLASTIC, "brass": CHROME}, (1024, 1024)
+
+
+def _railing(s, x0, x1, slope, pitch, first, posts, tread):
+    """Bars between two flats under a round rail of steel, 100 above the line through the edges of the steps, which starts at (x0, 0)."""
+    line = lambda x: slope * (x - x0)
+
+    def flat(lo, hi, deep):
+        s.profile([(x0, line(x0) + lo), (x1, line(x1) + lo), (x1, line(x1) + hi), (x0, line(x0) + hi)], -deep, deep, "paint", "y", 0.12, grain="x")
+
+    s.rod((x0, 0, line(x0) + 97.8), (x1, 0, line(x1) + 97.8), 2.15, "steel", 18, 0, grain="x")
+    flat(90.2, 91.4, 1.9)
+    flat(9, 10.2, 1.9)
+    x = first
+    while x < x1:
+        if not any(abs(x - p) < 1 for p in posts):
+            s.rod((x, 0, line(x) + 9.8), (x, 0, line(x) + 90.6), 0.62, "paint", 8, 0)
+        x += pitch
+    for p in posts:
+        foot = tread(p)
+        s.box((p - 2, -2, foot), (p + 2, 2, line(p) + 91.2), "paint", 0.3, 2)
+        s.box((p - 0.5, -0.5, line(p) + 91), (p + 0.5, 0.5, line(p) + 96), "paint", 0)
+        s.box((p - 4.6, -4.6, foot), (p + 4.6, 4.6, foot + 0.9), "paint", 0.2)
+        for a in (-3.4, 3.4):
+            for b in (-3.4, 3.4):
+                s.lathe((p + a, b, foot + 0.9), [(0.75, 0), (0.7, 0.45), (0, 0.5)], "steel", 6)
+    for x in (x0 + 3, x1 - 3):  # where the rail rests between its posts
+        s.box((x - 0.5, -0.5, line(x) + 91), (x + 0.5, 0.5, line(x) + 96), "paint", 0)
+    return {"paint": coat("#34373a", 0.42, grit=0.12, wear=0.16, scratch=0.2, dirt=0.3), "steel": stainless(0.28, picture_cm=60)}
+
+
+def stair_railing(tex):
+    """Pieces join end to end every 120 cm."""
+    s = Shape(704)
+    return s, _railing(s, -60, 60, 0, 12, -54, (-30, 30), lambda x: 0), (1024, 1024)
+
+
+def stair_railing_slope(tex):
+    """For a flight of steps 18 high and 27.5 deep that rises to +x. It starts on the lower floor one step's depth before the first riser and ends at (220, 144), the edge of
+    the landing after eight steps, where another piece, or a straight one, goes on."""
+    s = Shape(705)
+    return s, _railing(s, 0, 220, 18 / 27.5, 11, 5.5, (49.5, 170.5), lambda x: math.floor(x / 27.5) * 18), (1024, 1024)
+
+
+def chair_meeting(tex):
+    """A light moulded shell on a frame of chromed tube, as they stand in rows and stacks."""
+    s = Shape(706)
+    # the line from the front edge of the seat to the top of the back, half its width, how far its sides turn up or forward
+    middle = [(21.6, 42.6, 19.5, 0.0), (21.0, 44.4, 21.0, 0.1), (18.6, 45.7, 22.2, 0.3), (13.5, 46.1, 23.0, 0.8), (7, 45.4, 23.4, 1.5), (0, 44.7, 23.4, 2.1), (-7, 44.4, 23.2, 2.7), (-12.5, 44.9, 22.8, 3.4), (-16.4, 46.6, 22.3, 4.2), (-19.0, 49.6, 21.9, 5.0), (-20.6, 53.6, 21.8, 5.4),
+              (-21.6, 58.4, 22.0, 5.3), (-22.6, 63.6, 22.2, 4.9), (-23.8, 69, 22.2, 4.4), (-25.1, 74, 21.8, 3.9), (-26.2, 78, 20.8, 3.4), (-26.9, 80.6, 19.0, 3.0), (-27.3, 82.0, 16.4, 2.7)]
+    n = 12
+    bm = bmesh.new()
+    faces = []
+    for thick in (0.0, 0.75):
+        rows = []
+        for i, (y, z, half, curl) in enumerate(middle):
+            a, b = middle[max(i - 1, 0)], middle[min(i + 1, len(middle) - 1)]
+            along = V((0, b[0] - a[0], b[1] - a[1])).normalized()
+            out = V((0, along.z, -along.y))  # under the seat and behind the back
+            if out.z > 0:
+                out = -out
+            row = []
+            for k in range(n + 1):
+                u = 2 * k / n - 1
+                lift = curl * abs(u) ** 2.4
+                row.append(bm.verts.new(V((half * math.sin(u * math.pi / 2) if abs(u) < 0 else half * u, y, z)) - out * lift + out * thick))
+            rows.append(row)
+        faces.append(rows)
+    for rows in faces:
+        for one, two in zip(rows, rows[1:]):
+            for k in range(n):
+                bm.faces.new((one[k], one[k + 1], two[k + 1], two[k]))
+    inner, outer = faces
+    rim = [(0, k) for k in range(n)] + [(j, n) for j in range(len(middle) - 1)] + [(len(middle) - 1, k) for k in range(n, 0, -1)] + [(j, 0) for j in range(len(middle) - 1, 0, -1)]
+    for p, q in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new((inner[p[0]][p[1]], inner[q[0]][q[1]], outer[q[0]][q[1]], outer[p[0]][p[1]]))
+    s.add(bm, "shell", grain="y")
+    for k in (-1, 1):  # a leg in front, the bow under the seat, a leg behind
+        s.pipe([(k * 24.5, 21.5, 0.8), (k * 23.2, 20.4, 14), (k * 21.0, 18.6, 36), (k * 20.4, 17.6, 40.4), (k * 19.6, 15.2, 42.6), (k * 19.0, 11, 43.2), (k * 18.6, 0, 42.7), (k * 18.8, -9, 42.4), (k * 19.4, -13.4, 41.6), (k * 20.2, -15.6, 39), (k * 21.4, -18.4, 32), (k * 25, -27.6, 0.8)], 1.05, "steel", 10)
+        for x, y in ((k * 24.55, 21.6), (k * 25.05, -27.7)):
+            s.lathe((x, y, 0), [(1.45, 0), (1.45, 1.8), (1.15, 2.6)], "black", 12)
+    for y, z, top in ((11, 43.0, 44.5), (-6.5, 42.4, 43.4)):
+        s.rod((-19, y, z), (19, y, z), 0.8, "steel", 10, 0)
+        for x in (-9, 9):
+            s.box((x - 2, y - 1.5, z - 0.4), (x + 2, y + 1.5, top), "black", 0.3)
+    return s, {"shell": Look("#c6c8c5", 0.46, grit=0.3, grit_size=0.1, vary=0.02, dirt=0.2, smudge=0.12, scratch=0.15), "steel": CHROME, "black": RUBBER}, (1024, 1024)

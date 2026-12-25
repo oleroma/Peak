@@ -1,5 +1,174 @@
 [
  {
+  "id": "Interior/BarrierPost",
+  "kind": "static_mesh",
+  "title": "Barrier post",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BarrierPost/BarrierPost.glb",
+    "sha256": "0a76fda2b2b85dfd9d073aeda8963fad9cbefdc5b3fe435e00fdcfd966324d3e",
+    "bytes": 25484
+   },
+   {
+    "path": "Interior/BarrierPost/BarrierPost_color.jpg",
+    "sha256": "28b05bd99ed67ea8eb84bb92391cb92b0c7af18405529a86cfab02ce89c9acf5",
+    "bytes": 18734
+   },
+   {
+    "path": "Interior/BarrierPost/BarrierPost_orm.jpg",
+    "sha256": "6558c1cb1da17763579cac6f0db398ce419bb1bbec71055a9373bec97e2fd52f",
+    "bytes": 29008
+   },
+   {
+    "path": "Interior/BarrierPost/BarrierPost_normal.jpg",
+    "sha256": "527c607dee2efebca0cd2661adf14008186e67c959584619d6c2f87a7e8cf181",
+    "bytes": 8354
+   }
+  ],
+  "main": "Interior/BarrierPost/BarrierPost.glb",
+  "materials": {
+   "BarrierPost": {
+    "color": "Interior/BarrierPost/BarrierPost_color.jpg",
+    "orm": "Interior/BarrierPost/BarrierPost_orm.jpg",
+    "normal": "Interior/BarrierPost/BarrierPost_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 690,
+  "box_cm": [
+   [
+    -16.0,
+    -16.0,
+    0.0
+   ],
+   [
+    16.0,
+    16.0,
+    95.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      95.0
+     ]
+    ]
+   ],
+   "sight": 3300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BarrierPostBelt",
+  "kind": "static_mesh",
+  "title": "Barrier post belt",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BarrierPostBelt/BarrierPostBelt.glb",
+    "sha256": "4cd2a384932cbda20e3f8ef53992ff4c8a2aade6b29a57ccaabdcc4759e9bcce",
+    "bytes": 31288
+   },
+   {
+    "path": "Interior/BarrierPostBelt/BarrierPostBelt_color.jpg",
+    "sha256": "01805afcb4a0a43595f318559fa2eccd2296af6aee3cc6edda74e53b266df5e5",
+    "bytes": 23693
+   },
+   {
+    "path": "Interior/BarrierPostBelt/BarrierPostBelt_orm.jpg",
+    "sha256": "5346481ac837abc8d01aa5133d4772ed8c492ab5758d16843dfcfb4f0f2206e4",
+    "bytes": 37970
+   },
+   {
+    "path": "Interior/BarrierPostBelt/BarrierPostBelt_normal.jpg",
+    "sha256": "e08da910e888541784f3c7f8c86c9432e96f4941c9ba049e01b11c3491798d3c",
+    "bytes": 30002
+   }
+  ],
+  "main": "Interior/BarrierPostBelt/BarrierPostBelt.glb",
+  "materials": {
+   "BarrierPostBelt": {
+    "color": "Interior/BarrierPostBelt/BarrierPostBelt_color.jpg",
+    "orm": "Interior/BarrierPostBelt/BarrierPostBelt_orm.jpg",
+    "normal": "Interior/BarrierPostBelt/BarrierPostBelt_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 834,
+  "box_cm": [
+   [
+    -16.0,
+    -16.0,
+    0.0
+   ],
+   [
+    177.4,
+    16.0,
+    95.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      95.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/BinderRow",
   "kind": "static_mesh",
   "title": "Binder row",
@@ -66,6 +235,274 @@
   "decor": {
    "solid": [],
    "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CabinetFiles",
+  "kind": "static_mesh",
+  "title": "Cabinet files",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CabinetFiles/CabinetFiles.glb",
+    "sha256": "09fca874eb6a6a4b504540e385ce9bde9bfbb83bd3fc9ce980d48e2f1471bde7",
+    "bytes": 39656
+   },
+   {
+    "path": "Interior/CabinetFiles/CabinetFiles_color.jpg",
+    "sha256": "fbd08a216cc9c4119bb1d6021736094cc876db7adfae6e7c9a0f5d851c70c6fe",
+    "bytes": 56692
+   },
+   {
+    "path": "Interior/CabinetFiles/CabinetFiles_orm.jpg",
+    "sha256": "04b9100f22c2c4e77cf6aedc5e5bcdfafc0b9b7a4ebffb50c25c493bee7d9b84",
+    "bytes": 113465
+   },
+   {
+    "path": "Interior/CabinetFiles/CabinetFiles_normal.jpg",
+    "sha256": "25cecc4ff9f4ff5da93a35aa08eb46c24028686b59d5c2c19ad82b04348df348",
+    "bytes": 58876
+   }
+  ],
+  "main": "Interior/CabinetFiles/CabinetFiles.glb",
+  "materials": {
+   "CabinetFiles": {
+    "color": "Interior/CabinetFiles/CabinetFiles_color.jpg",
+    "orm": "Interior/CabinetFiles/CabinetFiles_orm.jpg",
+    "normal": "Interior/CabinetFiles/CabinetFiles_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 888,
+  "box_cm": [
+   [
+    -23.5,
+    0.0,
+    0.0
+   ],
+   [
+    23.5,
+    63.4,
+    132.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -23.5,
+      0.0,
+      0.0
+     ],
+     [
+      23.5,
+      63.4,
+      132.0
+     ]
+    ]
+   ],
+   "sight": 4600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CabinetFilesOpen",
+  "kind": "static_mesh",
+  "title": "Cabinet files open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CabinetFilesOpen/CabinetFilesOpen.glb",
+    "sha256": "d7904d6045ae0e31313c1561d93040fb5b620c52d3aaa179e997d0a24a3f3214",
+    "bytes": 76780
+   },
+   {
+    "path": "Interior/CabinetFilesOpen/CabinetFilesOpen_color.jpg",
+    "sha256": "84f66ffc8cf7e7cf896d01b9290f5178a7cc035e4c092c8d80ab52a5f34c1a13",
+    "bytes": 88597
+   },
+   {
+    "path": "Interior/CabinetFilesOpen/CabinetFilesOpen_orm.jpg",
+    "sha256": "8b06cbb48b465dafd7dd956cadb72f285bb4665ffa372463f3201a183f17a765",
+    "bytes": 153809
+   },
+   {
+    "path": "Interior/CabinetFilesOpen/CabinetFilesOpen_normal.jpg",
+    "sha256": "c68999c8a3ea76990aa7a19f988b9470db0a222e9a41a9b268da417f753dfbb5",
+    "bytes": 47519
+   }
+  ],
+  "main": "Interior/CabinetFilesOpen/CabinetFilesOpen.glb",
+  "materials": {
+   "CabinetFilesOpen": {
+    "color": "Interior/CabinetFilesOpen/CabinetFilesOpen_color.jpg",
+    "orm": "Interior/CabinetFilesOpen/CabinetFilesOpen_orm.jpg",
+    "normal": "Interior/CabinetFilesOpen/CabinetFilesOpen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1484,
+  "box_cm": [
+   [
+    -23.5,
+    0.0,
+    0.0
+   ],
+   [
+    23.5,
+    105.4,
+    132.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -23.5,
+      0.0,
+      0.0
+     ],
+     [
+      23.5,
+      61.4,
+      132.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -22.9,
+      61.4,
+      67.6
+     ],
+     [
+      22.9,
+      105.0,
+      99.0
+     ]
+    ]
+   ],
+   "sight": 4600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CabinetOffice",
+  "kind": "static_mesh",
+  "title": "Cabinet office",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CabinetOffice/CabinetOffice.glb",
+    "sha256": "b87149b2f032eeee910462cbddf9543520d58931fd283b0e59fb1e7535ebdea4",
+    "bytes": 77040
+   },
+   {
+    "path": "Interior/CabinetOffice/CabinetOffice_color.jpg",
+    "sha256": "1fb2f5b5387e63870d8e3f254311fdbfdd5d27939cd6cc5e5dfb7cdaae127112",
+    "bytes": 113684
+   },
+   {
+    "path": "Interior/CabinetOffice/CabinetOffice_orm.jpg",
+    "sha256": "d128ad1a32d10f5ee35f6ae67e0fed4f83fb3d417f6bf3a724b7aa92f7915086",
+    "bytes": 187823
+   },
+   {
+    "path": "Interior/CabinetOffice/CabinetOffice_normal.jpg",
+    "sha256": "b9e815ef12ad14e94460bbe7637c10398b93e67a1024e49fdc7811e0d32b83ab",
+    "bytes": 77500
+   }
+  ],
+  "main": "Interior/CabinetOffice/CabinetOffice.glb",
+  "materials": {
+   "CabinetOffice": {
+    "color": "Interior/CabinetOffice/CabinetOffice_color.jpg",
+    "orm": "Interior/CabinetOffice/CabinetOffice_orm.jpg",
+    "normal": "Interior/CabinetOffice/CabinetOffice_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1644,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   [
+    60.0,
+    45.0,
+    200.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     [
+      60.0,
+      45.0,
+      200.0
+     ]
+    ]
+   ],
+   "sight": 6000,
    "shadow": true
   }
  },
@@ -137,6 +574,78 @@
   "decor": {
    "solid": [],
    "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CableSpill",
+  "kind": "static_mesh",
+  "title": "Cable spill",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CableSpill/CableSpill.glb",
+    "sha256": "edeb0c28eb2357660a2c7583c13d73c1151e29da4b2e5b2825a6a5c08866d4c0",
+    "bytes": 219992
+   },
+   {
+    "path": "Interior/CableSpill/CableSpill_color.jpg",
+    "sha256": "ece9d75a71e80cecda206c3139b73c17e154c7915b274e7195c5d6785c1b82a3",
+    "bytes": 97846
+   },
+   {
+    "path": "Interior/CableSpill/CableSpill_orm.jpg",
+    "sha256": "0a03c8c4b56a0319a0e428b769e7446d0a0ccf6f70b5225645d3c152559f8102",
+    "bytes": 100967
+   },
+   {
+    "path": "Interior/CableSpill/CableSpill_normal.jpg",
+    "sha256": "510534fc893a5ec98cbeef31244ce86fb4af95399cb257011362da7dd3cf62d1",
+    "bytes": 19342
+   }
+  ],
+  "main": "Interior/CableSpill/CableSpill.glb",
+  "materials": {
+   "CableSpill": {
+    "color": "Interior/CableSpill/CableSpill_color.jpg",
+    "orm": "Interior/CableSpill/CableSpill_orm.jpg",
+    "normal": "Interior/CableSpill/CableSpill_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4772,
+  "box_cm": [
+   [
+    -46.9,
+    -58.3,
+    0.0
+   ],
+   [
+    45.3,
+    23.1,
+    4.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
    "shadow": true
   }
  },
@@ -352,6 +861,1515 @@
   }
  },
  {
+  "id": "Interior/ChairCanteen",
+  "kind": "static_mesh",
+  "title": "White plastic chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0856FQQKH",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairCanteen/ChairCanteen.glb",
+    "sha256": "3730ecc3d161d157b5df6dbe3fd26c11a044386e2bbdf5b39c3d500a3d08c4ae",
+    "bytes": 114604
+   },
+   {
+    "path": "Interior/ChairCanteen/color.jpg",
+    "sha256": "2ffb75f91bbe5f33400188d9d1bdfad084387290a0b8a888f97edce1c8bdf06f",
+    "bytes": 30796
+   },
+   {
+    "path": "Interior/ChairCanteen/normal.jpg",
+    "sha256": "ace9ee8921850420127a36dfd28799efe51bfcda1dabd349e8128f8b7cc14494",
+    "bytes": 33376
+   },
+   {
+    "path": "Interior/ChairCanteen/orm.jpg",
+    "sha256": "ef93b7cc2a935db3834e8e4401da18267c6c7cec6aa868a75f3bfffb719b5ed4",
+    "bytes": 10553
+   }
+  ],
+  "main": "Interior/ChairCanteen/ChairCanteen.glb",
+  "materials": {
+   "B0856FQQKH_TRB_MDL_MR": {
+    "color": "Interior/ChairCanteen/color.jpg",
+    "normal": "Interior/ChairCanteen/normal.jpg",
+    "orm": "Interior/ChairCanteen/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -25.3,
+    -24.5,
+    0.0
+   ],
+   [
+    25.3,
+    24.5,
+    79.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -19.0,
+      -13.0,
+      40.0
+     ],
+     [
+      19.0,
+      24.0,
+      47.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -25.0,
+      -23.0,
+      63.0
+     ],
+     [
+      25.0,
+      -12.0,
+      79.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairConference",
+  "kind": "static_mesh",
+  "title": "Leather conference chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BZNXCWX",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairConference/ChairConference.glb",
+    "sha256": "f17046043b29244fc6bfa612f66ee652e2078db4f156fca39808a95ecb1d36d8",
+    "bytes": 289216
+   },
+   {
+    "path": "Interior/ChairConference/color.jpg",
+    "sha256": "8fe3449200586e6ff406b7672e017def7b819b8bff380db5ecb3d8415f2c450c",
+    "bytes": 68224
+   },
+   {
+    "path": "Interior/ChairConference/normal.jpg",
+    "sha256": "188196008229b7968967a21e05644833940cd7395a55cbd8b16c2e3ad91d34ac",
+    "bytes": 113106
+   },
+   {
+    "path": "Interior/ChairConference/orm.jpg",
+    "sha256": "c2f5fbf191143d9f905f2bf9502e21d8bd968deabbf49c7e4f190ac267b23906",
+    "bytes": 21110
+   }
+  ],
+  "main": "Interior/ChairConference/ChairConference.glb",
+  "materials": {
+   "ALBMLPEDGCBAAAAAFMBAAAAAAAAAKMPBCDHM": {
+    "color": "Interior/ChairConference/color.jpg",
+    "normal": "Interior/ChairConference/normal.jpg",
+    "orm": "Interior/ChairConference/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -35.9,
+    -37.5,
+    0.1
+   ],
+   [
+    36.1,
+    37.5,
+    92.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27.0,
+      -20.0,
+      41.0
+     ],
+     [
+      28.0,
+      36.0,
+      52.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -27.0,
+      -35.0,
+      52.0
+     ],
+     [
+      29.0,
+      -21.0,
+      92.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      41.0
+     ]
+    ]
+   ],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairMeeting",
+  "kind": "static_mesh",
+  "title": "Chair meeting",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ChairMeeting/ChairMeeting.glb",
+    "sha256": "3d70b9220300854769297e0d41b7113afb93fbefcc090b09f245e05ad4b37a45",
+    "bytes": 63364
+   },
+   {
+    "path": "Interior/ChairMeeting/ChairMeeting_color.jpg",
+    "sha256": "1e16e05f4f5a9c67e2e887c30d0ccabea8fa4fc6ed855638eb444990ccb49281",
+    "bytes": 83424
+   },
+   {
+    "path": "Interior/ChairMeeting/ChairMeeting_orm.jpg",
+    "sha256": "488f45746d165a97999c6a7f311aab77ecffa9087f338b067b79b6276b18b07f",
+    "bytes": 135045
+   },
+   {
+    "path": "Interior/ChairMeeting/ChairMeeting_normal.jpg",
+    "sha256": "d2754154a6fe9f9b6b14fcd096f524ad6c6edc01e4fe53cabe573aaf7e62cafa",
+    "bytes": 250552
+   }
+  ],
+  "main": "Interior/ChairMeeting/ChairMeeting.glb",
+  "materials": {
+   "ChairMeeting": {
+    "color": "Interior/ChairMeeting/ChairMeeting_color.jpg",
+    "orm": "Interior/ChairMeeting/ChairMeeting_orm.jpg",
+    "normal": "Interior/ChairMeeting/ChairMeeting_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1844,
+  "box_cm": [
+   [
+    -26.5,
+    -29.2,
+    0.0
+   ],
+   [
+    26.5,
+    23.1,
+    82.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -23.0,
+      -18.0,
+      42.0
+     ],
+     [
+      23.0,
+      21.0,
+      47.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -22.0,
+      -27.0,
+      47.0
+     ],
+     [
+      22.0,
+      -17.0,
+      82.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairMeetingB",
+  "kind": "static_mesh",
+  "title": "Shell chair with wooden legs",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B085554J7Q",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairMeetingB/ChairMeetingB.glb",
+    "sha256": "d0bceb4d8b2b33add6a0bfccf2b359d5e50171dbf877a978ef2a319d3aacd471",
+    "bytes": 104940
+   },
+   {
+    "path": "Interior/ChairMeetingB/color.jpg",
+    "sha256": "a29773a7b3c14d44de499a3c750847607a3479f24163fcfa2bee9719f2cbb243",
+    "bytes": 59651
+   },
+   {
+    "path": "Interior/ChairMeetingB/normal.jpg",
+    "sha256": "298c88e2089e76298fe7e0c05abe9aab9da26bc068899fe232796e0b3d042312",
+    "bytes": 42543
+   },
+   {
+    "path": "Interior/ChairMeetingB/orm.jpg",
+    "sha256": "db792a35db79eb568a19fff8c8c7b97d166118f2815ef50f4df7da8abb6fa3e8",
+    "bytes": 10544
+   }
+  ],
+  "main": "Interior/ChairMeetingB/ChairMeetingB.glb",
+  "materials": {
+   "B085554J7Q_TRB_MDL_MR": {
+    "color": "Interior/ChairMeetingB/color.jpg",
+    "normal": "Interior/ChairMeetingB/normal.jpg",
+    "orm": "Interior/ChairMeetingB/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -23.5,
+    -27.8,
+    0.0
+   ],
+   [
+    23.5,
+    27.8,
+    79.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -22.0,
+      -20.0,
+      38.0
+     ],
+     [
+      22.0,
+      27.0,
+      47.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -22.0,
+      -25.0,
+      47.0
+     ],
+     [
+      22.0,
+      -14.0,
+      79.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairOffice",
+  "kind": "static_mesh",
+  "title": "Mesh office chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B00IIFW2L4",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairOffice/ChairOffice.glb",
+    "sha256": "d00d578a293e27f01ebaf2ba01983f961529a88ee7360fd063ed5520a3d48801",
+    "bytes": 152088
+   },
+   {
+    "path": "Interior/ChairOffice/mask.jpg",
+    "sha256": "7826cc741ea653d50a354a98c0f94a3293263558802cc5fca44d0bee336ddd40",
+    "bytes": 85110
+   },
+   {
+    "path": "Interior/ChairOffice/color.jpg",
+    "sha256": "57c407b15a6107141facc16f9558741b6356512a97ad57a925d742c40b27ff5a",
+    "bytes": 13853
+   },
+   {
+    "path": "Interior/ChairOffice/normal.jpg",
+    "sha256": "a72f9a56562ff97a2e49399012871eccbc09e9d75ae460295fae9348a034894c",
+    "bytes": 115816
+   },
+   {
+    "path": "Interior/ChairOffice/orm.jpg",
+    "sha256": "1a0c8b03c0ab04d93238cb712e6d866e33ff24f7c810a8e88b4cf56ca04fb9ac",
+    "bytes": 99744
+   }
+  ],
+  "main": "Interior/ChairOffice/ChairOffice.glb",
+  "materials": {
+   "B00IIFW2L4_MAT_MR": {
+    "mask": "Interior/ChairOffice/mask.jpg",
+    "color": "Interior/ChairOffice/color.jpg",
+    "normal": "Interior/ChairOffice/normal.jpg",
+    "orm": "Interior/ChairOffice/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -30.5,
+    -31.9,
+    0.0
+   ],
+   [
+    30.5,
+    32.0,
+    102.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -22.0,
+      -23.0,
+      43.0
+     ],
+     [
+      22.0,
+      23.0,
+      54.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -22.0,
+      -25.0,
+      58.0
+     ],
+     [
+      22.0,
+      -14.0,
+      102.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -2.0,
+      0.0
+     ],
+     [
+      4.0,
+      6.0,
+      43.0
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairOfficeB",
+  "kind": "static_mesh",
+  "title": "Fabric office chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B06W5XBL3D",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairOfficeB/ChairOfficeB.glb",
+    "sha256": "116db76617cd1d94fbd6c723cdb2e59922cc231c56c5f841bba5dacd4fa5452d",
+    "bytes": 157864
+   },
+   {
+    "path": "Interior/ChairOfficeB/color.jpg",
+    "sha256": "504845391fee3d98d0fd66778d1e6f23d2e33a6e3da828184c9dd79ede4e15e0",
+    "bytes": 102402
+   },
+   {
+    "path": "Interior/ChairOfficeB/normal.jpg",
+    "sha256": "c2b982dd5087a64aa9c751e826ccc568c63db20f9629675ea5dfed2825e8b432",
+    "bytes": 85469
+   },
+   {
+    "path": "Interior/ChairOfficeB/orm.jpg",
+    "sha256": "84072f04eb241fcbb9cc55b4ce6f6087917680135e19783589e80daf37d72f79",
+    "bytes": 83438
+   }
+  ],
+  "main": "Interior/ChairOfficeB/ChairOfficeB.glb",
+  "materials": {
+   "B06W5XBL3D_MAT_MR": {
+    "color": "Interior/ChairOfficeB/color.jpg",
+    "normal": "Interior/ChairOfficeB/normal.jpg",
+    "orm": "Interior/ChairOfficeB/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -27.5,
+    -26.5,
+    0.1
+   ],
+   [
+    27.5,
+    26.5,
+    90.9
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -21.0,
+      -20.0,
+      38.0
+     ],
+     [
+      22.0,
+      25.0,
+      49.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -17.0,
+      -21.0,
+      50.0
+     ],
+     [
+      18.0,
+      -10.0,
+      90.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -1.0,
+      0.0
+     ],
+     [
+      4.0,
+      5.0,
+      38.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairOfficeC",
+  "kind": "static_mesh",
+  "title": "Twill office chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07MDJYKXR",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairOfficeC/ChairOfficeC.glb",
+    "sha256": "5c24894b1aee670219ee1c151bba97ac0bfc8aeb254c3a6cb42695f690536b56",
+    "bytes": 160904
+   },
+   {
+    "path": "Interior/ChairOfficeC/color.jpg",
+    "sha256": "dfaae4f3a444656e92ba250d5facb429ebf5180238d06e4b957275d7550cbd4f",
+    "bytes": 134290
+   },
+   {
+    "path": "Interior/ChairOfficeC/normal.jpg",
+    "sha256": "9aee7cfd0f7618f4ac7bc7e2fdfb1d0c64db2651cc9f63d305c41573270db0cf",
+    "bytes": 71003
+   },
+   {
+    "path": "Interior/ChairOfficeC/orm.jpg",
+    "sha256": "3daae7b25978757b5a559bafe8e2772ae4a82ba688c35b15ba4b0c1ce56cefc6",
+    "bytes": 101825
+   }
+  ],
+  "main": "Interior/ChairOfficeC/ChairOfficeC.glb",
+  "materials": {
+   "B07MDJYKXR_MAT_MR": {
+    "color": "Interior/ChairOfficeC/color.jpg",
+    "normal": "Interior/ChairOfficeC/normal.jpg",
+    "orm": "Interior/ChairOfficeC/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -32.7,
+    -30.0,
+    0.0
+   ],
+   [
+    32.7,
+    30.0,
+    82.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27.0,
+      -20.0,
+      33.0
+     ],
+     [
+      27.0,
+      26.0,
+      46.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -24.0,
+      -27.0,
+      46.0
+     ],
+     [
+      24.0,
+      -14.0,
+      81.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -29.0,
+      -18.0,
+      46.0
+     ],
+     [
+      -22.0,
+      14.0,
+      60.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      22.0,
+      -18.0,
+      46.0
+     ],
+     [
+      29.0,
+      14.0,
+      60.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      33.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairVisitor",
+  "kind": "static_mesh",
+  "title": "Visitor's chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B072Y5MZQH",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairVisitor/ChairVisitor.glb",
+    "sha256": "4407a48354bd18d8c232818e67549299b1e3570dd547683a1dc36d89cbed7cb3",
+    "bytes": 130164
+   },
+   {
+    "path": "Interior/ChairVisitor/color.jpg",
+    "sha256": "4f7711cf43651fd085b0de46e337e130d1109ed56bad7fa67cbcfe528770f004",
+    "bytes": 9472
+   },
+   {
+    "path": "Interior/ChairVisitor/normal.jpg",
+    "sha256": "8b9c55342b6d4ce7f7dabcc51800dedbe23cfcc3540c30b9c21df9a9e993911d",
+    "bytes": 39031
+   },
+   {
+    "path": "Interior/ChairVisitor/orm.jpg",
+    "sha256": "51d2ba99ad52a432c025e22e26b7ad3e2e9bb596a85bdde301a135866563237a",
+    "bytes": 25109
+   }
+  ],
+  "main": "Interior/ChairVisitor/ChairVisitor.glb",
+  "materials": {
+   "AJOHOAJKHPBAAAAAFMBAAAAAAAAADMLGMPPD": {
+    "color": "Interior/ChairVisitor/color.jpg",
+    "normal": "Interior/ChairVisitor/normal.jpg",
+    "orm": "Interior/ChairVisitor/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -29.5,
+    -33.4,
+    0.0
+   ],
+   [
+    29.6,
+    33.4,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -24.0,
+      -22.0,
+      37.0
+     ],
+     [
+      24.0,
+      32.0,
+      50.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -25.0,
+      -32.0,
+      50.0
+     ],
+     [
+      25.0,
+      -17.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoatStand",
+  "kind": "static_mesh",
+  "title": "Coat stand",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CoatStand/CoatStand.glb",
+    "sha256": "ff8946cc3324097dc6c859d3a557a036abac64feab228fd3f97227a70d1240c6",
+    "bytes": 74136
+   },
+   {
+    "path": "Interior/CoatStand/CoatStand_color.jpg",
+    "sha256": "b9ff64e21b7168ad2a5b36360ddd938ed42b0d750ecc5987cec82d5a91a25ada",
+    "bytes": 41697
+   },
+   {
+    "path": "Interior/CoatStand/CoatStand_orm.jpg",
+    "sha256": "928886dff3cdb492684aa8bf36c5b74fea617cb48f6e5722b86431a56e9e192b",
+    "bytes": 98295
+   },
+   {
+    "path": "Interior/CoatStand/CoatStand_normal.jpg",
+    "sha256": "a9fbf77627f6fa37dea07581ef365628ba0fe6a62e5f3d0d2c50a7afac473395",
+    "bytes": 52894
+   }
+  ],
+  "main": "Interior/CoatStand/CoatStand.glb",
+  "materials": {
+   "CoatStand": {
+    "color": "Interior/CoatStand/CoatStand_color.jpg",
+    "orm": "Interior/CoatStand/CoatStand_orm.jpg",
+    "normal": "Interior/CoatStand/CoatStand_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1796,
+  "box_cm": [
+   [
+    -19.0,
+    -19.0,
+    0.0
+   ],
+   [
+    19.0,
+    19.0,
+    176.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoolingUnit",
+  "kind": "static_mesh",
+  "title": "Cooling unit",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CoolingUnit/CoolingUnit.glb",
+    "sha256": "c9e0e5083a85d8f73cc6d5d55b49ab421cca5eba616f5de42f0c2872b9f8344b",
+    "bytes": 56212
+   },
+   {
+    "path": "Interior/CoolingUnit/CoolingUnit_color.jpg",
+    "sha256": "d3c5f34db465718a93fe6d72bc25f3033b68f14d023cfaf25fe0c40db78d1373",
+    "bytes": 124079
+   },
+   {
+    "path": "Interior/CoolingUnit/CoolingUnit_orm.jpg",
+    "sha256": "c8a04df07cb029c7ebaf06850b475d9d419810ce7615551a4d11d0ba5c606794",
+    "bytes": 134713
+   },
+   {
+    "path": "Interior/CoolingUnit/CoolingUnit_normal.jpg",
+    "sha256": "da6cd40113f654cbfab4a2acbe40d48c8cfba3817afc3f461dc6a0eccc365755",
+    "bytes": 63117
+   },
+   {
+    "path": "Interior/CoolingUnit/Glow_emissive.jpg",
+    "sha256": "6794322c489b2bdb2beab7db5a7e6bc4c4c345ec237a2decd960596805e942e2",
+    "bytes": 10871
+   }
+  ],
+  "main": "Interior/CoolingUnit/CoolingUnit.glb",
+  "materials": {
+   "CoolingUnit": {
+    "color": "Interior/CoolingUnit/CoolingUnit_color.jpg",
+    "orm": "Interior/CoolingUnit/CoolingUnit_orm.jpg",
+    "normal": "Interior/CoolingUnit/CoolingUnit_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "emissive": "Interior/CoolingUnit/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1308,
+  "box_cm": [
+   [
+    -45.0,
+    -51.4,
+    0.0
+   ],
+   [
+    45.0,
+    44.8,
+    201.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -45.0,
+      -51.4,
+      0.0
+     ],
+     [
+      45.0,
+      44.8,
+      201.4
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CornerGuard",
+  "kind": "static_mesh",
+  "title": "Corner guard",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CornerGuard/CornerGuard.glb",
+    "sha256": "1162bf531e99603375136f722bc3b2e060dcceef09d0f77cf4a3b33352f00a03",
+    "bytes": 26992
+   },
+   {
+    "path": "Interior/CornerGuard/CornerGuard_color.jpg",
+    "sha256": "1c3dd4d210eb36c85d8e6c4ea5b56d704b4ae0dbcaa67c2202c205792b85ffba",
+    "bytes": 17907
+   },
+   {
+    "path": "Interior/CornerGuard/CornerGuard_orm.jpg",
+    "sha256": "5e3b9ce504f3f3dc54635a0afa4fb2fd0a79c80f3e559c4cd8eb44a614d3679c",
+    "bytes": 33582
+   },
+   {
+    "path": "Interior/CornerGuard/CornerGuard_normal.jpg",
+    "sha256": "43bd233d9ec1f78002374554f045793671829b5ac635262011f327c2e314f7a6",
+    "bytes": 8839
+   }
+  ],
+  "main": "Interior/CornerGuard/CornerGuard.glb",
+  "materials": {
+   "CornerGuard": {
+    "color": "Interior/CornerGuard/CornerGuard_color.jpg",
+    "orm": "Interior/CornerGuard/CornerGuard_orm.jpg",
+    "normal": "Interior/CornerGuard/CornerGuard_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 564,
+  "box_cm": [
+   [
+    -5.0,
+    -5.0,
+    0.0
+   ],
+   [
+    0.4,
+    0.4,
+    150.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DeskBench",
+  "kind": "static_mesh",
+  "title": "Desk bench",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DeskBench/DeskBench.glb",
+    "sha256": "4e50627bef32cc42ed85041f1acaf2c01955166eb721a6b4ab071941f853f1cf",
+    "bytes": 79032
+   },
+   {
+    "path": "Interior/DeskBench/DeskBench_color.jpg",
+    "sha256": "9c55efea6495aa349a59cfa91b51fc7a50b84e7690e1ec00911cb7711f4eef5a",
+    "bytes": 84604
+   },
+   {
+    "path": "Interior/DeskBench/DeskBench_orm.jpg",
+    "sha256": "c717f515adef4e120a19be1f52a3fdfc3868b57722a7fe48e12d4b76d834dbf4",
+    "bytes": 161667
+   },
+   {
+    "path": "Interior/DeskBench/DeskBench_normal.jpg",
+    "sha256": "01414ab9a87739f50e3501da9775c54b343236aa3ae3e8a3bf334d41958cfa44",
+    "bytes": 133827
+   }
+  ],
+  "main": "Interior/DeskBench/DeskBench.glb",
+  "materials": {
+   "DeskBench": {
+    "color": "Interior/DeskBench/DeskBench_color.jpg",
+    "orm": "Interior/DeskBench/DeskBench_orm.jpg",
+    "normal": "Interior/DeskBench/DeskBench_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1700,
+  "box_cm": [
+   [
+    -80.0,
+    -40.0,
+    0.0
+   ],
+   [
+    80.0,
+    40.0,
+    74.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -80.0,
+      -40.0,
+      71.5
+     ],
+     [
+      80.0,
+      40.0,
+      74.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -77.0,
+      -36.0,
+      0.0
+     ],
+     [
+      -71.0,
+      36.0,
+      71.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      71.0,
+      -36.0,
+      0.0
+     ],
+     [
+      77.0,
+      36.0,
+      71.5
+     ]
+    ]
+   ],
+   "sight": 5600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DeskExecutive",
+  "kind": "static_mesh",
+  "title": "Desk executive",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/DeskExecutive/DeskExecutive.glb",
+    "sha256": "a9e3187f9f124db609b4fe3ed3396524f2d9dfcc075fec99374000a247efafaa",
+    "bytes": 46728
+   },
+   {
+    "path": "Interior/DeskExecutive/DeskExecutive_color.jpg",
+    "sha256": "20e0a96b4b10ea29807ea2db962926093f6fbdadf553b475ac2df73e5b16e3c1",
+    "bytes": 141415
+   },
+   {
+    "path": "Interior/DeskExecutive/DeskExecutive_orm.jpg",
+    "sha256": "48627b414911af3aaab9ec3f1aa964040770411b68819bb7d9e2697345bfe6e6",
+    "bytes": 140523
+   },
+   {
+    "path": "Interior/DeskExecutive/DeskExecutive_normal.jpg",
+    "sha256": "02f0cc733514e6443b076f738aa08b0d4471f22ce9746fa1aefaaa7a9a4496e6",
+    "bytes": 88186
+   }
+  ],
+  "main": "Interior/DeskExecutive/DeskExecutive.glb",
+  "materials": {
+   "DeskExecutive": {
+    "color": "Interior/DeskExecutive/DeskExecutive_color.jpg",
+    "orm": "Interior/DeskExecutive/DeskExecutive_orm.jpg",
+    "normal": "Interior/DeskExecutive/DeskExecutive_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1168,
+  "box_cm": [
+   [
+    -100.0,
+    -47.0,
+    0.0
+   ],
+   [
+    100.0,
+    47.0,
+    76.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -100.0,
+      -47.0,
+      70.6
+     ],
+     [
+      100.0,
+      47.0,
+      76.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -96.0,
+      -38.0,
+      0.0
+     ],
+     [
+      -90.0,
+      40.0,
+      70.6
+     ]
+    ],
+    [
+     "Wood",
+     [
+      48.0,
+      -38.0,
+      0.0
+     ],
+     [
+      96.0,
+      41.0,
+      70.6
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -90.0,
+      -36.0,
+      14.0
+     ],
+     [
+      48.0,
+      -33.4,
+      70.6
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DeskScreen",
+  "kind": "static_mesh",
+  "title": "Desk screen",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us, with the CC0 works Caban from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/DeskScreen/DeskScreen.glb",
+    "sha256": "61d89c9a54f15d561fb36aafde88125b97e4515df6bcd92429e9919d36fb762b",
+    "bytes": 28472
+   },
+   {
+    "path": "Interior/DeskScreen/DeskScreen_color.jpg",
+    "sha256": "d2aed90a4514aee14c74460b23504f8a586c3e43763554af585ec2e118762963",
+    "bytes": 98039
+   },
+   {
+    "path": "Interior/DeskScreen/DeskScreen_orm.jpg",
+    "sha256": "b7c5eca96a8561f9a0ecdc8dd795e000f1701ee72c4ba2c4594bdddc12914e51",
+    "bytes": 31557
+   },
+   {
+    "path": "Interior/DeskScreen/DeskScreen_normal.jpg",
+    "sha256": "0c5e7f04e1bf63600902e00ac88dd9f80b4dad39a35b2c525e3254d4684eed76",
+    "bytes": 187305
+   }
+  ],
+  "main": "Interior/DeskScreen/DeskScreen.glb",
+  "materials": {
+   "DeskScreen": {
+    "color": "Interior/DeskScreen/DeskScreen_color.jpg",
+    "orm": "Interior/DeskScreen/DeskScreen_orm.jpg",
+    "normal": "Interior/DeskScreen/DeskScreen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 636,
+  "box_cm": [
+   [
+    -80.0,
+    -2.1,
+    -6.4
+   ],
+   [
+    80.0,
+    7.0,
+    41.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -80.0,
+      -1.5,
+      1.0
+     ],
+     [
+      80.0,
+      1.5,
+      41.0
+     ]
+    ]
+   ],
+   "sight": 5600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DirectoryBoard",
+  "kind": "static_mesh",
+  "title": "Directory board",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DirectoryBoard/DirectoryBoard.glb",
+    "sha256": "c9c537e6aa3b5d695e5acf3101c291b59e0659d241095b5d35e66cf42cb524b6",
+    "bytes": 17116
+   },
+   {
+    "path": "Interior/DirectoryBoard/DirectoryBoard_color.jpg",
+    "sha256": "bd7e148df286f88b39b2ac6be04839dd1d4aa639afee646c765f3351d31d2f22",
+    "bytes": 54998
+   },
+   {
+    "path": "Interior/DirectoryBoard/DirectoryBoard_orm.jpg",
+    "sha256": "bf40e2e687fb36e7f268b8f60fd3a1f3a2df83bba03bf19e850f696a470d0b3f",
+    "bytes": 78477
+   },
+   {
+    "path": "Interior/DirectoryBoard/DirectoryBoard_normal.jpg",
+    "sha256": "e446fb04c6ac6e55f20a33f7ff43671f17535d7cf5fc99c6026161d16d5e9009",
+    "bytes": 29944
+   }
+  ],
+  "main": "Interior/DirectoryBoard/DirectoryBoard.glb",
+  "materials": {
+   "DirectoryBoard": {
+    "color": "Interior/DirectoryBoard/DirectoryBoard_color.jpg",
+    "orm": "Interior/DirectoryBoard/DirectoryBoard_orm.jpg",
+    "normal": "Interior/DirectoryBoard/DirectoryBoard_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 408,
+  "box_cm": [
+   [
+    -44.0,
+    0.0,
+    -66.0
+   ],
+   [
+    44.0,
+    3.9,
+    66.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4600,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/DoorCardReader",
   "kind": "static_mesh",
   "title": "Door card reader",
@@ -441,7 +2459,7 @@
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/work_shapes.py",
-  "changes": "Made by us, with the CC0 textures Oak Veneer 01 from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
   "files": [
    {
     "path": "Interior/DoorEntrance/DoorEntrance.glb",
@@ -450,8 +2468,8 @@
    },
    {
     "path": "Interior/DoorEntrance/DoorEntrance_color.jpg",
-    "sha256": "44b83c7b50f7a1a65488e7af824839f7f0412332e8d3f062ee481981c8aadebe",
-    "bytes": 45771
+    "sha256": "44a4e28a87f44985609b05e5e2d857f570468903a6ed7bc19cce839cbaa16152",
+    "bytes": 170755
    },
    {
     "path": "Interior/DoorEntrance/DoorEntrance_orm.jpg",
@@ -1775,6 +3793,232 @@
   }
  },
  {
+  "id": "Interior/Flipchart",
+  "kind": "static_mesh",
+  "title": "Flipchart",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Flipchart/Flipchart.glb",
+    "sha256": "7280f4c3835ee8f53eccf057c16f03e522ccb1fe266a8eb0cdacf097fef239b0",
+    "bytes": 27580
+   },
+   {
+    "path": "Interior/Flipchart/Flipchart_color.jpg",
+    "sha256": "55b79cee85ba6f98c3a3fd9b820e16bc08a98f9153aee4485855f5143d479202",
+    "bytes": 65255
+   },
+   {
+    "path": "Interior/Flipchart/Flipchart_orm.jpg",
+    "sha256": "f401dcd137368f8be75fe025ff2838f06c58362e375892ffc2985f8c98c549c4",
+    "bytes": 101000
+   },
+   {
+    "path": "Interior/Flipchart/Flipchart_normal.jpg",
+    "sha256": "8eae25238317160942dc9cdff4fba6a067fa31795a3e9ce7d818914ebe9d522a",
+    "bytes": 43136
+   }
+  ],
+  "main": "Interior/Flipchart/Flipchart.glb",
+  "materials": {
+   "Flipchart": {
+    "color": "Interior/Flipchart/Flipchart_color.jpg",
+    "orm": "Interior/Flipchart/Flipchart_orm.jpg",
+    "normal": "Interior/Flipchart/Flipchart_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 614,
+  "box_cm": [
+   [
+    -36.7,
+    -63.7,
+    0.0
+   ],
+   [
+    36.7,
+    8.5,
+    176.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FloorTileUp",
+  "kind": "static_mesh",
+  "title": "Floor tile up",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/FloorTileUp/FloorTileUp.glb",
+    "sha256": "2f497f266deb9d04538c53d7177314a4d57973601dc54171c9b67360fb00999a",
+    "bytes": 55368
+   },
+   {
+    "path": "Interior/FloorTileUp/FloorTileUp_color.jpg",
+    "sha256": "123c8795f1c23a010881ab45b727dc61218ff36e3317cd8212559c1f1d2fde4f",
+    "bytes": 41510
+   },
+   {
+    "path": "Interior/FloorTileUp/FloorTileUp_orm.jpg",
+    "sha256": "486e8998bd7ed8bac5a23641c0abd649e51abf256b6e68f360603b88329cb2a9",
+    "bytes": 42022
+   },
+   {
+    "path": "Interior/FloorTileUp/FloorTileUp_normal.jpg",
+    "sha256": "9a7c13559176000ddd9a0e085cbefd861e8dbed3e1e5f1dd37157754ba1740d1",
+    "bytes": 13738
+   }
+  ],
+  "main": "Interior/FloorTileUp/FloorTileUp.glb",
+  "materials": {
+   "FloorTileUp": {
+    "color": "Interior/FloorTileUp/FloorTileUp_color.jpg",
+    "orm": "Interior/FloorTileUp/FloorTileUp_orm.jpg",
+    "normal": "Interior/FloorTileUp/FloorTileUp_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1248,
+  "box_cm": [
+   [
+    -54.3,
+    -30.0,
+    0.0
+   ],
+   [
+    76.4,
+    43.7,
+    15.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/HandrailWall",
+  "kind": "static_mesh",
+  "title": "Handrail wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/HandrailWall/HandrailWall.glb",
+    "sha256": "f886eced2844cbaead506bb85749f3fa2ad0b38869871a03f12296bcc67fe560",
+    "bytes": 44216
+   },
+   {
+    "path": "Interior/HandrailWall/HandrailWall_color.jpg",
+    "sha256": "6fa2bbf1bb97b2f0d7a8a3bfe85046552d10fdbbae4ab440df78125df3f9f977",
+    "bytes": 17410
+   },
+   {
+    "path": "Interior/HandrailWall/HandrailWall_orm.jpg",
+    "sha256": "7c007ad2ceae712301ba895500ca50a31fb2a70daaaded6e6b22b331537e44a0",
+    "bytes": 20838
+   },
+   {
+    "path": "Interior/HandrailWall/HandrailWall_normal.jpg",
+    "sha256": "17d9893663be5ae867e8469fc840029bc85b3382a92b7ef38de6bcb10fc3f26d",
+    "bytes": 5867
+   }
+  ],
+  "main": "Interior/HandrailWall/HandrailWall.glb",
+  "materials": {
+   "HandrailWall": {
+    "color": "Interior/HandrailWall/HandrailWall_color.jpg",
+    "orm": "Interior/HandrailWall/HandrailWall_orm.jpg",
+    "normal": "Interior/HandrailWall/HandrailWall_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1060,
+  "box_cm": [
+   [
+    -100.0,
+    -0.0,
+    -8.6
+   ],
+   [
+    100.0,
+    10.1,
+    2.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -100.0,
+      5.5,
+      -2.5
+     ],
+     [
+      100.0,
+      10.5,
+      2.5
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/Keyboard",
   "kind": "static_mesh",
   "title": "Keyboard",
@@ -1926,7 +4170,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     16,
+     37
+    ],
+    "share": 0.7,
+    "reach": 586,
+    "color": [
+     1.0,
+     0.86,
+     0.66
+    ]
+   }
   }
  },
  {
@@ -2016,6 +4274,716 @@
    "solid": [],
    "sight": 1100,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Letterboxes",
+  "kind": "static_mesh",
+  "title": "Letterboxes",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Letterboxes/Letterboxes.glb",
+    "sha256": "05ebd359bc4759508c73c4ef87f12cbd757bde3057436e614bff231923b563f5",
+    "bytes": 215104
+   },
+   {
+    "path": "Interior/Letterboxes/Letterboxes_color.jpg",
+    "sha256": "d1cd70db3120f24334b67f7fd09f6823952fc070f145a02357bc0f10fcd02a83",
+    "bytes": 155199
+   },
+   {
+    "path": "Interior/Letterboxes/Letterboxes_orm.jpg",
+    "sha256": "eb335bf5d0d731704b3f284d1088d69631a9ed7739ee3b23e893a62856c5f728",
+    "bytes": 242447
+   },
+   {
+    "path": "Interior/Letterboxes/Letterboxes_normal.jpg",
+    "sha256": "498462975b2f335b80e09187311bf2501390f9bbe72c38e319fe1299495883e4",
+    "bytes": 88803
+   }
+  ],
+  "main": "Interior/Letterboxes/Letterboxes.glb",
+  "materials": {
+   "Letterboxes": {
+    "color": "Interior/Letterboxes/Letterboxes_color.jpg",
+    "orm": "Interior/Letterboxes/Letterboxes_orm.jpg",
+    "normal": "Interior/Letterboxes/Letterboxes_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4214,
+  "box_cm": [
+   [
+    -86.0,
+    0.0,
+    -38.0
+   ],
+   [
+    86.0,
+    50.0,
+    38.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -86.0,
+      0.0,
+      -38.0
+     ],
+     [
+      86.0,
+      50.0,
+      38.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LiftDoorsJammed",
+  "kind": "static_mesh",
+  "title": "Lift doors jammed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LiftDoorsJammed/LiftDoorsJammed.glb",
+    "sha256": "331920aff71d8f6244433e18fa7ced062e5ad37ff28513ea05297aef6aa9c47a",
+    "bytes": 45828
+   },
+   {
+    "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_color.jpg",
+    "sha256": "723eedc81d63e943944a17bc377a5a82fd8cd37889e50a98f762f271745eebbd",
+    "bytes": 85786
+   },
+   {
+    "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_orm.jpg",
+    "sha256": "1cd680e85ec3f594e14362982e237a5f9bf9124cd3390e8f9044b8f7e9e10d62",
+    "bytes": 156836
+   },
+   {
+    "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_normal.jpg",
+    "sha256": "11b1bbd0f0ac10476fe7481ccd977242cef52df3a37295092a3f8747f74ed05a",
+    "bytes": 253230
+   }
+  ],
+  "main": "Interior/LiftDoorsJammed/LiftDoorsJammed.glb",
+  "materials": {
+   "LiftDoorsJammed": {
+    "color": "Interior/LiftDoorsJammed/LiftDoorsJammed_color.jpg",
+    "orm": "Interior/LiftDoorsJammed/LiftDoorsJammed_orm.jpg",
+    "normal": "Interior/LiftDoorsJammed/LiftDoorsJammed_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1008,
+  "box_cm": [
+   [
+    -77.0,
+    -152.0,
+    -60.2
+   ],
+   [
+    77.0,
+    6.4,
+    240.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      0.0
+     ],
+     [
+      -55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      0.0,
+      0.0
+     ],
+     [
+      67.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      215.0
+     ],
+     [
+      55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      0.0
+     ],
+     [
+      -19.0,
+      3.0,
+      215.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      0.0,
+      0.0
+     ],
+     [
+      55.0,
+      3.0,
+      215.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LiftDoorsOpen",
+  "kind": "static_mesh",
+  "title": "Lift doors open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LiftDoorsOpen/LiftDoorsOpen.glb",
+    "sha256": "607514e5f22d2998bf3bfb03136495ae2ff60c4f364575ea933dc16646b76768",
+    "bytes": 105352
+   },
+   {
+    "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_color.jpg",
+    "sha256": "132ca676fb0973001507941fb42df5975de40b0b9a69e18945d5861d59bdf2ba",
+    "bytes": 138595
+   },
+   {
+    "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_orm.jpg",
+    "sha256": "da9f167a173d235594bfbbc3bfdd86f163ee8e967a9dd95cac3d82b95104a6a7",
+    "bytes": 168461
+   },
+   {
+    "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg",
+    "sha256": "155ce886c96d149bd697d0b7550756d9a7bc3f5d15422c8aa967269b3b8b0bbd",
+    "bytes": 57042
+   }
+  ],
+  "main": "Interior/LiftDoorsOpen/LiftDoorsOpen.glb",
+  "materials": {
+   "LiftDoorsOpen": {
+    "color": "Interior/LiftDoorsOpen/LiftDoorsOpen_color.jpg",
+    "orm": "Interior/LiftDoorsOpen/LiftDoorsOpen_orm.jpg",
+    "normal": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.8,
+     0.78
+    ],
+    "roughness": 0.5,
+    "glow": [
+     7.0,
+     7.0,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2522,
+  "box_cm": [
+   [
+    -68.0,
+    -144.0,
+    -2.0
+   ],
+   [
+    68.0,
+    6.4,
+    227.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      0.0
+     ],
+     [
+      -55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      0.0,
+      0.0
+     ],
+     [
+      67.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55.0,
+      0.0,
+      215.0
+     ],
+     [
+      55.0,
+      6.0,
+      227.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.0,
+      -144.0,
+      0.0
+     ],
+     [
+      68.0,
+      -142.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.0,
+      -142.0,
+      0.0
+     ],
+     [
+      -66.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.0,
+      -142.0,
+      0.0
+     ],
+     [
+      68.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66.0,
+      -142.0,
+      222.0
+     ],
+     [
+      66.0,
+      0.0,
+      225.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66.0,
+      -142.0,
+      -4.0
+     ],
+     [
+      66.0,
+      0.0,
+      0.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66.0,
+      -4.0,
+      0.0
+     ],
+     [
+      -55.0,
+      0.0,
+      224.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      -4.0,
+      0.0
+     ],
+     [
+      66.0,
+      0.0,
+      224.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     -72,
+     212
+    ],
+    "share": 0.8,
+    "reach": 626,
+    "color": [
+     1.0,
+     0.97,
+     0.92
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LiftDoorsShut",
+  "kind": "static_mesh",
+  "title": "Lift doors shut",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LiftDoorsShut/LiftDoorsShut.glb",
+    "sha256": "3374a6a2203d413193f977595667c0c33a37d7be4b9000c0268afcb1a5e203cb",
+    "bytes": 27068
+   },
+   {
+    "path": "Interior/LiftDoorsShut/LiftDoorsShut_color.jpg",
+    "sha256": "740897b016f26fdbcb526ee6e8cd21785928332e024134e1bf412c196d337f87",
+    "bytes": 73477
+   },
+   {
+    "path": "Interior/LiftDoorsShut/LiftDoorsShut_orm.jpg",
+    "sha256": "26e7a68a53993106b077cc4ee780af80523aae11a7d425148c9bbe3d10ea6158",
+    "bytes": 104259
+   },
+   {
+    "path": "Interior/LiftDoorsShut/LiftDoorsShut_normal.jpg",
+    "sha256": "35acd74cc586815038c70327c33a7e76302cd17bdef46c63ef740122c1944dfb",
+    "bytes": 59663
+   }
+  ],
+  "main": "Interior/LiftDoorsShut/LiftDoorsShut.glb",
+  "materials": {
+   "LiftDoorsShut": {
+    "color": "Interior/LiftDoorsShut/LiftDoorsShut_color.jpg",
+    "orm": "Interior/LiftDoorsShut/LiftDoorsShut_orm.jpg",
+    "normal": "Interior/LiftDoorsShut/LiftDoorsShut_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 684,
+  "box_cm": [
+   [
+    -67.0,
+    0.0,
+    0.0
+   ],
+   [
+    67.0,
+    6.4,
+    227.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -67.0,
+      0.0,
+      0.0
+     ],
+     [
+      67.0,
+      6.4,
+      227.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LiftIndicator",
+  "kind": "static_mesh",
+  "title": "Lift indicator",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LiftIndicator/LiftIndicator.glb",
+    "sha256": "200d037301cdd112379081ed55ffb3ac81a3d2eddb437b0b4167fa0e0b958af2",
+    "bytes": 5336
+   },
+   {
+    "path": "Interior/LiftIndicator/LiftIndicator_color.jpg",
+    "sha256": "b0e8080b52236b56a9ed20e102f35a6eb65d7650f07555426734414bba693687",
+    "bytes": 3768
+   },
+   {
+    "path": "Interior/LiftIndicator/LiftIndicator_orm.jpg",
+    "sha256": "cb95473b5c3ae5b5a2758ea588ee657b2da1fcba585b948f5f788ad36439ff26",
+    "bytes": 7104
+   },
+   {
+    "path": "Interior/LiftIndicator/LiftIndicator_normal.jpg",
+    "sha256": "f8324d79d912727fe98565ac963807cd462c6d40fde9e942a36ef631ba075889",
+    "bytes": 2464
+   },
+   {
+    "path": "Interior/LiftIndicator/Glow_emissive.jpg",
+    "sha256": "b9b9766646d9937f2e712c3968df513c1ca081515420ca8ce91e33185f0c289a",
+    "bytes": 11945
+   }
+  ],
+  "main": "Interior/LiftIndicator/LiftIndicator.glb",
+  "materials": {
+   "LiftIndicator": {
+    "color": "Interior/LiftIndicator/LiftIndicator_color.jpg",
+    "orm": "Interior/LiftIndicator/LiftIndicator_orm.jpg",
+    "normal": "Interior/LiftIndicator/LiftIndicator_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "roughness": 0.3,
+    "glow": [
+     5,
+     5,
+     5
+    ],
+    "emissive": "Interior/LiftIndicator/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 88,
+  "box_cm": [
+   [
+    -15.0,
+    0.0,
+    -5.5
+   ],
+   [
+    15.0,
+    1.8,
+    5.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/LiftPanel",
+  "kind": "static_mesh",
+  "title": "Lift panel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LiftPanel/LiftPanel.glb",
+    "sha256": "7712064f291ea7bc5af4b13404a1adc8c2a72705bb0970425e77e30de42f3ee0",
+    "bytes": 46600
+   },
+   {
+    "path": "Interior/LiftPanel/LiftPanel_color.jpg",
+    "sha256": "451a13562c874e37495edf35685b1735d68a91e987b32ca78431b1bf718a1366",
+    "bytes": 13248
+   },
+   {
+    "path": "Interior/LiftPanel/LiftPanel_orm.jpg",
+    "sha256": "6f4ff57fcf92d36c5248626915b8f4a4ef954799bd5b61f302422ba7e169e913",
+    "bytes": 23147
+   },
+   {
+    "path": "Interior/LiftPanel/LiftPanel_normal.jpg",
+    "sha256": "87eed2852ac8771770f8189b34451072ab67b700f782fe30509da18132319113",
+    "bytes": 7588
+   }
+  ],
+  "main": "Interior/LiftPanel/LiftPanel.glb",
+  "materials": {
+   "LiftPanel": {
+    "color": "Interior/LiftPanel/LiftPanel_color.jpg",
+    "orm": "Interior/LiftPanel/LiftPanel_orm.jpg",
+    "normal": "Interior/LiftPanel/LiftPanel_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.4,
+     0.4,
+     0.4
+    ],
+    "roughness": 0.4,
+    "glow": [
+     3.6,
+     4.2,
+     5.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 872,
+  "box_cm": [
+   [
+    -5.0,
+    -0.0,
+    -13.0
+   ],
+   [
+    5.0,
+    1.8,
+    13.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
   }
  },
  {
@@ -2600,6 +5568,465 @@
   }
  },
  {
+  "id": "Interior/LobbyBench",
+  "kind": "static_mesh",
+  "title": "Lobby bench",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyBench/LobbyBench.glb",
+    "sha256": "c2316ddaff382066932d899e39a029cf91609e57fda23c4ff7d7887901508bea",
+    "bytes": 75500
+   },
+   {
+    "path": "Interior/LobbyBench/LobbyBench_color.jpg",
+    "sha256": "3575c6d7269bac4358035ca3eb778e284b08677fe36b42f58477d2de677bbb72",
+    "bytes": 61998
+   },
+   {
+    "path": "Interior/LobbyBench/LobbyBench_orm.jpg",
+    "sha256": "b6e317fa053e60dd041249725e31eb75a49a0451343f7b87d0c1e4f4f5b5a6d6",
+    "bytes": 130243
+   },
+   {
+    "path": "Interior/LobbyBench/LobbyBench_normal.jpg",
+    "sha256": "c4fae53905ced5e52927425a85d4e62c2c807df4f8fd0c8e40c9ba493792f3db",
+    "bytes": 100469
+   }
+  ],
+  "main": "Interior/LobbyBench/LobbyBench.glb",
+  "materials": {
+   "LobbyBench": {
+    "color": "Interior/LobbyBench/LobbyBench_color.jpg",
+    "orm": "Interior/LobbyBench/LobbyBench_orm.jpg",
+    "normal": "Interior/LobbyBench/LobbyBench_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2352,
+  "box_cm": [
+   [
+    -75.0,
+    -24.3,
+    0.0
+   ],
+   [
+    75.0,
+    24.3,
+    44.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -75.0,
+      -24.0,
+      31.0
+     ],
+     [
+      75.0,
+      24.0,
+      44.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -61.0,
+      -22.0,
+      0.0
+     ],
+     [
+      -55.0,
+      22.0,
+      31.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      -22.0,
+      0.0
+     ],
+     [
+      61.0,
+      22.0,
+      31.0
+     ]
+    ]
+   ],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyChair",
+  "kind": "static_mesh",
+  "title": "Leather lounge chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTQV",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/LobbyChair/LobbyChair.glb",
+    "sha256": "c3c8eee2d9dd347d619e978b6ca039d4eaa1f68f89c6341f6cacf8b6e830fe62",
+    "bytes": 100632
+   },
+   {
+    "path": "Interior/LobbyChair/color.jpg",
+    "sha256": "dc2f1be841f77fde59e81d57fd0ed93b3517f361f52cd75ab69362a7681e343a",
+    "bytes": 93601
+   },
+   {
+    "path": "Interior/LobbyChair/normal.jpg",
+    "sha256": "933cefe1942903df751086f1fa2712c6168cddb8aba9e6e789e75e2ef9b5e3fc",
+    "bytes": 189563
+   },
+   {
+    "path": "Interior/LobbyChair/orm.jpg",
+    "sha256": "316a92584794ef36e2368e9ac36aa13d41e146a75af089a07b01961a82888e1b",
+    "bytes": 86846
+   }
+  ],
+  "main": "Interior/LobbyChair/LobbyChair.glb",
+  "materials": {
+   "ACOHJIEDMKBAAAAAFMBAAAAAAAAANJKGLKMP": {
+    "color": "Interior/LobbyChair/color.jpg",
+    "normal": "Interior/LobbyChair/normal.jpg",
+    "orm": "Interior/LobbyChair/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -36.9,
+    -43.7,
+    -0.0
+   ],
+   [
+    36.9,
+    43.7,
+    86.9
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -36.0,
+      -28.0,
+      24.0
+     ],
+     [
+      36.0,
+      42.0,
+      46.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -35.0,
+      -42.0,
+      46.0
+     ],
+     [
+      35.0,
+      -20.0,
+      87.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -36.0,
+      -20.0,
+      46.0
+     ],
+     [
+      -27.0,
+      20.0,
+      56.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      27.0,
+      -20.0,
+      46.0
+     ],
+     [
+      36.0,
+      20.0,
+      56.0
+     ]
+    ]
+   ],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyChairB",
+  "kind": "static_mesh",
+  "title": "Cube armchair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B076Z2X6M5",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/LobbyChairB/LobbyChairB.glb",
+    "sha256": "70959a71c1ac5461958d624914a66a31a3408bc8f026831dea1cd02a12d7c57e",
+    "bytes": 112392
+   },
+   {
+    "path": "Interior/LobbyChairB/color.jpg",
+    "sha256": "951a75e271278ad58c001f0db5062a06c2dc3521e272fde4e44b8a7fb16cd833",
+    "bytes": 291136
+   },
+   {
+    "path": "Interior/LobbyChairB/normal.jpg",
+    "sha256": "481f0874f4f19d69eb33cdb3a592a9bef30d67fd18da849dccf5ef1e38791228",
+    "bytes": 20491
+   },
+   {
+    "path": "Interior/LobbyChairB/orm.jpg",
+    "sha256": "04e1c0e3e1a9716b3ae40dd9ee5783b5c8c7902a21cff033fa878d1aef02b0ec",
+    "bytes": 14598
+   }
+  ],
+  "main": "Interior/LobbyChairB/LobbyChairB.glb",
+  "materials": {
+   "B076Z2X6M5_TRB_MDL_MR": {
+    "color": "Interior/LobbyChairB/color.jpg",
+    "normal": "Interior/LobbyChairB/normal.jpg",
+    "orm": "Interior/LobbyChairB/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -31.4,
+    -31.1,
+    0.0
+   ],
+   [
+    31.4,
+    31.1,
+    76.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -30.0,
+      -26.0,
+      32.0
+     ],
+     [
+      30.0,
+      31.0,
+      46.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31.0,
+      -31.0,
+      46.0
+     ],
+     [
+      31.0,
+      -20.0,
+      76.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31.0,
+      -20.0,
+      46.0
+     ],
+     [
+      -23.0,
+      29.0,
+      63.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      23.0,
+      -20.0,
+      46.0
+     ],
+     [
+      31.0,
+      29.0,
+      63.0
+     ]
+    ]
+   ],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LobbyTable",
+  "kind": "static_mesh",
+  "title": "Lobby table",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LobbyTable/LobbyTable.glb",
+    "sha256": "ac67b85115b3d13d4d9f306819c19bef7f790994f762f784b2a7afed23018a35",
+    "bytes": 35824
+   },
+   {
+    "path": "Interior/LobbyTable/LobbyTable_color.jpg",
+    "sha256": "a0fae983a4ce0e0ea5a9c5d8bf1f6e6c336ba62315aecaf89770c6ef863aad98",
+    "bytes": 67282
+   },
+   {
+    "path": "Interior/LobbyTable/LobbyTable_orm.jpg",
+    "sha256": "6319d4d4311f157981191a9456ef59ac74e81de44daa11705b035c500fdf4f0d",
+    "bytes": 87008
+   },
+   {
+    "path": "Interior/LobbyTable/LobbyTable_normal.jpg",
+    "sha256": "b4b82aa0e0cd91bc62d7c17125314f3cc685067b6bdaa07dbdb0f7d97ceb53c9",
+    "bytes": 29929
+   }
+  ],
+  "main": "Interior/LobbyTable/LobbyTable.glb",
+  "materials": {
+   "LobbyTable": {
+    "color": "Interior/LobbyTable/LobbyTable_color.jpg",
+    "orm": "Interior/LobbyTable/LobbyTable_orm.jpg",
+    "normal": "Interior/LobbyTable/LobbyTable_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1080,
+  "box_cm": [
+   [
+    -40.0,
+    -40.0,
+    0.0
+   ],
+   [
+    40.0,
+    40.0,
+    39.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Concrete",
+     [
+      -36.0,
+      -36.0,
+      37.0
+     ],
+     [
+      36.0,
+      36.0,
+      39.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      37.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/MonitorCracked",
   "kind": "static_mesh",
   "title": "Monitor cracked",
@@ -2685,7 +6112,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.06,
+    "reach": 200,
+    "color": [
+     0.7,
+     0.82,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -2844,7 +6285,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.08,
+    "reach": 200,
+    "color": [
+     0.8,
+     0.9,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -2933,7 +6388,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.1,
+    "reach": 221,
+    "color": [
+     0.85,
+     0.92,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -2947,23 +6416,23 @@
   "files": [
    {
     "path": "Interior/Mouse/Mouse.glb",
-    "sha256": "f07654833a0a8cee88da74f6d90998a1637814cf71f1c3db197304a9e67002c6",
-    "bytes": 13200
+    "sha256": "8f583e35039f6096de8fbdbff1273a291fdf25ef9dda4df1fd7f388377ac94b0",
+    "bytes": 17220
    },
    {
     "path": "Interior/Mouse/Mouse_color.jpg",
-    "sha256": "74f038c59d12ead8012285c77008d6526964bc8cdadc491d0660c8a69ae31264",
-    "bytes": 2948
+    "sha256": "313eb134ba3ba2cb9a130f45c4440cde932343749ed5188242f7bd0626c4d32e",
+    "bytes": 3960
    },
    {
     "path": "Interior/Mouse/Mouse_orm.jpg",
-    "sha256": "85da059c42296b1686b703f06c0c27fff65b9ae687c1bf0eae460960bde6d730",
-    "bytes": 9833
+    "sha256": "96c0844655b454d60c1ca0f7cc66e26a3dbf28d586ed09d912eb67cc610ee720",
+    "bytes": 12311
    },
    {
     "path": "Interior/Mouse/Mouse_normal.jpg",
-    "sha256": "19f8dfc857310d8aa729f74ffb73a3381475720912c59d2287bb4d04cde27e27",
-    "bytes": 27779
+    "sha256": "f821875b6baf07eb56b5dc7e6dda0e5173147ed83b1ed688d9ecd4a22f8e967a",
+    "bytes": 1447
    }
   ],
   "main": "Interior/Mouse/Mouse.glb",
@@ -2987,11 +6456,11 @@
    1.0
   ],
   "max_texture": 256,
-  "triangles": 352,
+  "triangles": 440,
   "box_cm": [
    [
     -3.1,
-    -13.1,
+    -16.0,
     0.0
    ],
    [
@@ -3148,6 +6617,117 @@
   }
  },
  {
+  "id": "Interior/ParcelStack",
+  "kind": "static_mesh",
+  "title": "Parcel stack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ParcelStack/ParcelStack.glb",
+    "sha256": "c3d4a58f16b7fefff1d35066379b435cabaa6feeece1e2df52de9b49ab1b7f06",
+    "bytes": 52124
+   },
+   {
+    "path": "Interior/ParcelStack/ParcelStack_color.jpg",
+    "sha256": "b4c320e68ce2071082748c1445e2267a38f3a990ab6ea9b4718caa340a412561",
+    "bytes": 75357
+   },
+   {
+    "path": "Interior/ParcelStack/ParcelStack_orm.jpg",
+    "sha256": "4e9e9d50092cfdabd884f3e114c097dd9fd797c0997239f5bfbd0aab6da01c78",
+    "bytes": 122615
+   },
+   {
+    "path": "Interior/ParcelStack/ParcelStack_normal.jpg",
+    "sha256": "db0a69b6810912ef2dd5f0a4d711531a0e2a3f40fe59c2971be1832da9aff235",
+    "bytes": 172847
+   }
+  ],
+  "main": "Interior/ParcelStack/ParcelStack.glb",
+  "materials": {
+   "ParcelStack": {
+    "color": "Interior/ParcelStack/ParcelStack_color.jpg",
+    "orm": "Interior/ParcelStack/ParcelStack_orm.jpg",
+    "normal": "Interior/ParcelStack/ParcelStack_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1402,
+  "box_cm": [
+   [
+    -35.0,
+    -23.4,
+    -0.0
+   ],
+   [
+    46.9,
+    27.9,
+    70.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -34.0,
+      -22.0,
+      0.0
+     ],
+     [
+      20.0,
+      20.0,
+      32.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30.0,
+      -18.0,
+      32.0
+     ],
+     [
+      6.0,
+      16.0,
+      56.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      23.0,
+      -16.0,
+      0.0
+     ],
+     [
+      45.0,
+      14.0,
+      31.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/PcTower",
   "kind": "static_mesh",
   "title": "Pc tower",
@@ -3233,6 +6813,91 @@
   }
  },
  {
+  "id": "Interior/PedestalDrawers",
+  "kind": "static_mesh",
+  "title": "Pedestal drawers",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PedestalDrawers/PedestalDrawers.glb",
+    "sha256": "f58b7cc3284da0f2ad6dd35b821545814b8fd3ccb158016ec5c06a21307a2ec5",
+    "bytes": 49100
+   },
+   {
+    "path": "Interior/PedestalDrawers/PedestalDrawers_color.jpg",
+    "sha256": "0be4eaec7dfacba64487b29a8b511dca51481abd6fa208b440b47f6b896de72b",
+    "bytes": 51491
+   },
+   {
+    "path": "Interior/PedestalDrawers/PedestalDrawers_orm.jpg",
+    "sha256": "fe95ba739f3929a84292bc3dce2754749d5fae9753389a0007bc2f6c8d42f2fb",
+    "bytes": 102506
+   },
+   {
+    "path": "Interior/PedestalDrawers/PedestalDrawers_normal.jpg",
+    "sha256": "a79e0824bdb251160e092e5fa5cea91f5753d68ac8ff237e2f7eb68d84004a6e",
+    "bytes": 68346
+   }
+  ],
+  "main": "Interior/PedestalDrawers/PedestalDrawers.glb",
+  "materials": {
+   "PedestalDrawers": {
+    "color": "Interior/PedestalDrawers/PedestalDrawers_color.jpg",
+    "orm": "Interior/PedestalDrawers/PedestalDrawers_orm.jpg",
+    "normal": "Interior/PedestalDrawers/PedestalDrawers_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1284,
+  "box_cm": [
+   [
+    -21.0,
+    -29.0,
+    0.0
+   ],
+   [
+    21.0,
+    29.7,
+    56.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -21.0,
+      -29.0,
+      0.0
+     ],
+     [
+      21.0,
+      29.7,
+      56.0
+     ]
+    ]
+   ],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/PhoneDesk",
   "kind": "static_mesh",
   "title": "Phone desk",
@@ -3301,6 +6966,77 @@
    "solid": [],
    "sight": 1100,
    "shadow": false
+  }
+ },
+ {
+  "id": "Interior/PinboardWall",
+  "kind": "static_mesh",
+  "title": "Pinboard wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PinboardWall/PinboardWall.glb",
+    "sha256": "ff4f95e88d54b8c90c8ee2ff7ef879621171afb90fbfa88722876a5dbaa8abec",
+    "bytes": 64688
+   },
+   {
+    "path": "Interior/PinboardWall/PinboardWall_color.jpg",
+    "sha256": "1e702945a589bed1720c3288bd32af4c8ba9a88dfa2e50049a4f010249adad0c",
+    "bytes": 164041
+   },
+   {
+    "path": "Interior/PinboardWall/PinboardWall_orm.jpg",
+    "sha256": "e32e6829d599f0e9f27dcc879323c76ad3fd74ab1e0c96b6dc15d2a8aa757be4",
+    "bytes": 121258
+   },
+   {
+    "path": "Interior/PinboardWall/PinboardWall_normal.jpg",
+    "sha256": "58dd627db38fb03888799cce6c09ccccd3f90d3419679f433aef102fc9e7240f",
+    "bytes": 254673
+   }
+  ],
+  "main": "Interior/PinboardWall/PinboardWall.glb",
+  "materials": {
+   "PinboardWall": {
+    "color": "Interior/PinboardWall/PinboardWall_color.jpg",
+    "orm": "Interior/PinboardWall/PinboardWall_orm.jpg",
+    "normal": "Interior/PinboardWall/PinboardWall_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1446,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    -45.0
+   ],
+   [
+    60.0,
+    2.6,
+    45.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4200,
+   "shadow": true
   }
  },
  {
@@ -3442,6 +7178,1145 @@
   "decor": {
    "solid": [],
    "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PrinterFloor",
+  "kind": "static_mesh",
+  "title": "Printer floor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PrinterFloor/PrinterFloor.glb",
+    "sha256": "0d029f0e0eca74b6462d52966d8a3ef229d464c871c9817d2c418a5eed8a6963",
+    "bytes": 86388
+   },
+   {
+    "path": "Interior/PrinterFloor/PrinterFloor_color.jpg",
+    "sha256": "e3bbf28d773b00f16491479a034673fed811e9648881501c04507ecf8278b57d",
+    "bytes": 81580
+   },
+   {
+    "path": "Interior/PrinterFloor/PrinterFloor_orm.jpg",
+    "sha256": "c7ddb7b7f8be34debc06bed5c3adf30724e9f05dd8f18f4f967a35698bdc41f0",
+    "bytes": 152534
+   },
+   {
+    "path": "Interior/PrinterFloor/PrinterFloor_normal.jpg",
+    "sha256": "485a7a48ff7a24ab8f51e0c7f4970d84f2f2287027c5525e92b732f8da9293c9",
+    "bytes": 196549
+   },
+   {
+    "path": "Interior/PrinterFloor/Glow_emissive.jpg",
+    "sha256": "21093ba36edff30aa481508533a01b37f1d4d4ed9ff5e4d337a0062366758a39",
+    "bytes": 9151
+   }
+  ],
+  "main": "Interior/PrinterFloor/PrinterFloor.glb",
+  "materials": {
+   "PrinterFloor": {
+    "color": "Interior/PrinterFloor/PrinterFloor_color.jpg",
+    "orm": "Interior/PrinterFloor/PrinterFloor_orm.jpg",
+    "normal": "Interior/PrinterFloor/PrinterFloor_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.4,
+     1.4,
+     1.4
+    ],
+    "emissive": "Interior/PrinterFloor/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2184,
+  "box_cm": [
+   [
+    -30.0,
+    -31.5,
+    -0.0
+   ],
+   [
+    50.0,
+    42.6,
+    117.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -30.0,
+      -31.0,
+      0.0
+     ],
+     [
+      30.0,
+      30.6,
+      104.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ProjectorCeiling",
+  "kind": "static_mesh",
+  "title": "Projector ceiling",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ProjectorCeiling/ProjectorCeiling.glb",
+    "sha256": "2ae909adbb30357110d12db937653abaae4bad7a1ef20946a7150919c49426dd",
+    "bytes": 50660
+   },
+   {
+    "path": "Interior/ProjectorCeiling/ProjectorCeiling_color.jpg",
+    "sha256": "3c12ffc9ae10bc55201da6289110fd76ef0a8f7f61219c0f8fd1891b86fdf701",
+    "bytes": 30463
+   },
+   {
+    "path": "Interior/ProjectorCeiling/ProjectorCeiling_orm.jpg",
+    "sha256": "cfae149553a4626d0e3934741fd4e8aab10b3a5abeb52189e02c1ce5641a8481",
+    "bytes": 48546
+   },
+   {
+    "path": "Interior/ProjectorCeiling/ProjectorCeiling_normal.jpg",
+    "sha256": "bc35a3538c90469763d4ad3c61bc7410180655ed6a548a87aa61d9a962d09937",
+    "bytes": 28518
+   }
+  ],
+  "main": "Interior/ProjectorCeiling/ProjectorCeiling.glb",
+  "materials": {
+   "ProjectorCeiling": {
+    "color": "Interior/ProjectorCeiling/ProjectorCeiling_color.jpg",
+    "orm": "Interior/ProjectorCeiling/ProjectorCeiling_orm.jpg",
+    "normal": "Interior/ProjectorCeiling/ProjectorCeiling_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1012,
+  "box_cm": [
+   [
+    -18.0,
+    -18.3,
+    -54.0
+   ],
+   [
+    18.1,
+    14.2,
+    0.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/RackEmpty",
+  "kind": "static_mesh",
+  "title": "Rack empty",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/RackEmpty/RackEmpty.glb",
+    "sha256": "9a7d8df734078d47b5836b24a84fd9b5f8796996af88cc0fd25df2835c637a14",
+    "bytes": 82416
+   },
+   {
+    "path": "Interior/RackEmpty/RackEmpty_color.jpg",
+    "sha256": "8628f5fa7cf3eb2b55b3422daa1e94aed316af3b537eb59a36d90eb1e3259963",
+    "bytes": 40918
+   },
+   {
+    "path": "Interior/RackEmpty/RackEmpty_orm.jpg",
+    "sha256": "675b031ac2bd9d505e4ea8bea9e342e7ad7d5a410d73412eebb8584a760c034d",
+    "bytes": 81825
+   },
+   {
+    "path": "Interior/RackEmpty/RackEmpty_normal.jpg",
+    "sha256": "3afbaf2a65d6affe01d7016b1927b3a2d51d2f9ae6070051f5b0b1c34b2461ee",
+    "bytes": 76926
+   }
+  ],
+  "main": "Interior/RackEmpty/RackEmpty.glb",
+  "materials": {
+   "RackEmpty": {
+    "color": "Interior/RackEmpty/RackEmpty_color.jpg",
+    "orm": "Interior/RackEmpty/RackEmpty_orm.jpg",
+    "normal": "Interior/RackEmpty/RackEmpty_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1538,
+  "box_cm": [
+   [
+    -30.0,
+    -50.0,
+    0.0
+   ],
+   [
+    30.0,
+    50.0,
+    210.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      -50.0,
+      0.0
+     ],
+     [
+      -26.0,
+      50.0,
+      210.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      26.0,
+      -50.0,
+      0.0
+     ],
+     [
+      30.0,
+      50.0,
+      210.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30.0,
+      -50.0,
+      206.0
+     ],
+     [
+      30.0,
+      50.0,
+      210.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30.0,
+      -50.0,
+      0.0
+     ],
+     [
+      30.0,
+      50.0,
+      6.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/RackOpen",
+  "kind": "static_mesh",
+  "title": "Rack open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/RackOpen/RackOpen.glb",
+    "sha256": "4d8c67cb195196b82bd526df4e738981d1766a0f30c30ef11df4379ffc58fff6",
+    "bytes": 231564
+   },
+   {
+    "path": "Interior/RackOpen/RackOpen_color.jpg",
+    "sha256": "3e4c17465d811fa42de6f56f47d3cda0be41c5626947111ffb326ab119b2a602",
+    "bytes": 76967
+   },
+   {
+    "path": "Interior/RackOpen/RackOpen_orm.jpg",
+    "sha256": "764b7f6d7baaa35399193def9bc5504c4ba8c77d0784f9efc47360e402753229",
+    "bytes": 125394
+   },
+   {
+    "path": "Interior/RackOpen/RackOpen_normal.jpg",
+    "sha256": "4c435313f0479928b2336949e33b1b0c25e94c252061d3ac510b08bb07dfeb0a",
+    "bytes": 54648
+   },
+   {
+    "path": "Interior/RackOpen/Glow_color.jpg",
+    "sha256": "2814a7a0f8265786be143a53abc5e783abd09398aa06b55b964f69d2b79b657d",
+    "bytes": 158798
+   },
+   {
+    "path": "Interior/RackOpen/Glow_emissive.jpg",
+    "sha256": "3dc40b517c30aca3012832d5d0bf67b789a300752ea18a4381e9e8c2551f9ef1",
+    "bytes": 54023
+   }
+  ],
+  "main": "Interior/RackOpen/RackOpen.glb",
+  "materials": {
+   "RackOpen": {
+    "color": "Interior/RackOpen/RackOpen_color.jpg",
+    "orm": "Interior/RackOpen/RackOpen_orm.jpg",
+    "normal": "Interior/RackOpen/RackOpen_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 0.5,
+    "glow": [
+     5,
+     5,
+     5
+    ],
+    "color": "Interior/RackOpen/Glow_color.jpg",
+    "emissive": "Interior/RackOpen/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4556,
+  "box_cm": [
+   [
+    -30.1,
+    -50.0,
+    0.0
+   ],
+   [
+    30.1,
+    55.8,
+    210.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      -50.0,
+      0.0
+     ],
+     [
+      30.0,
+      46.0,
+      210.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     66,
+     120
+    ],
+    "share": 0.06,
+    "reach": 200,
+    "color": [
+     0.45,
+     1.0,
+     0.65
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/RackShut",
+  "kind": "static_mesh",
+  "title": "Rack shut",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/RackShut/RackShut.glb",
+    "sha256": "d24e739592683ce6fca338df309d83cc89906df17e871c22f829406b65a3685b",
+    "bytes": 51720
+   },
+   {
+    "path": "Interior/RackShut/RackShut_color.jpg",
+    "sha256": "84f7b75d56f993a0d25e6bfd285b51f7eb6faae0aae986a3dca4e2352549b944",
+    "bytes": 19103
+   },
+   {
+    "path": "Interior/RackShut/RackShut_orm.jpg",
+    "sha256": "4d714b83f448f6713cf3ddcbf75d3d9544238287cb330756d2512f35e3b4aad0",
+    "bytes": 73052
+   },
+   {
+    "path": "Interior/RackShut/RackShut_normal.jpg",
+    "sha256": "bb7d07f797a9e7c9757efda4af1c10e5bbb591d721e44e59eb05a328cf151624",
+    "bytes": 62541
+   },
+   {
+    "path": "Interior/RackShut/Glow_color.jpg",
+    "sha256": "e4db99aa0529b1f30d6988513d6a1187ae675be4c3d540b81183c128f17fc408",
+    "bytes": 137709
+   },
+   {
+    "path": "Interior/RackShut/Glow_emissive.jpg",
+    "sha256": "29690e7f2403861aaedf0173722d40f265f7b20dc355509045c56cbcd738854e",
+    "bytes": 46049
+   }
+  ],
+  "main": "Interior/RackShut/RackShut.glb",
+  "materials": {
+   "RackShut": {
+    "color": "Interior/RackShut/RackShut_color.jpg",
+    "orm": "Interior/RackShut/RackShut_orm.jpg",
+    "normal": "Interior/RackShut/RackShut_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 0.5,
+    "glow": [
+     5,
+     5,
+     5
+    ],
+    "color": "Interior/RackShut/Glow_color.jpg",
+    "emissive": "Interior/RackShut/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1172,
+  "box_cm": [
+   [
+    -30.5,
+    -50.0,
+    0.0
+   ],
+   [
+    30.1,
+    54.4,
+    210.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.5,
+      -50.0,
+      0.0
+     ],
+     [
+      30.1,
+      54.4,
+      210.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     62,
+     120
+    ],
+    "share": 0.06,
+    "reach": 200,
+    "color": [
+     0.45,
+     1.0,
+     0.65
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/RadiatorOffice",
+  "kind": "static_mesh",
+  "title": "Radiator office",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/RadiatorOffice/RadiatorOffice.glb",
+    "sha256": "9816d8416debb753f33defed4cdb8272e2f30885a1f0a63fd9ef6b4ec0d9ee51",
+    "bytes": 73936
+   },
+   {
+    "path": "Interior/RadiatorOffice/RadiatorOffice_color.jpg",
+    "sha256": "3ebf1f39c9d6e5904722b45d9e25e190c559d53c9b5224f6b468a73d9c3504a4",
+    "bytes": 99177
+   },
+   {
+    "path": "Interior/RadiatorOffice/RadiatorOffice_orm.jpg",
+    "sha256": "1964055e036029024ffc7a301127303d097fbd73e590acf9d23750d647a54de1",
+    "bytes": 135513
+   },
+   {
+    "path": "Interior/RadiatorOffice/RadiatorOffice_normal.jpg",
+    "sha256": "601c5be3ba768ddd22ee1eac4b4b68fc787a66c209412896083a8ec893a45af5",
+    "bytes": 68224
+   }
+  ],
+  "main": "Interior/RadiatorOffice/RadiatorOffice.glb",
+  "materials": {
+   "RadiatorOffice": {
+    "color": "Interior/RadiatorOffice/RadiatorOffice_color.jpg",
+    "orm": "Interior/RadiatorOffice/RadiatorOffice_orm.jpg",
+    "normal": "Interior/RadiatorOffice/RadiatorOffice_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1640,
+  "box_cm": [
+   [
+    -66.4,
+    0.0,
+    0.0
+   ],
+   [
+    67.1,
+    10.6,
+    72.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -60.0,
+      0.0,
+      14.0
+     ],
+     [
+      60.0,
+      10.6,
+      72.0
+     ]
+    ]
+   ],
+   "sight": 4600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ReceptionDesk",
+  "kind": "static_mesh",
+  "title": "Reception desk",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ReceptionDesk/ReceptionDesk.glb",
+    "sha256": "c286786e6f7d89e91bcbf66c9fd8c302cd0994d23dd48f1218d1bd2f2f63c2e7",
+    "bytes": 172536
+   },
+   {
+    "path": "Interior/ReceptionDesk/ReceptionDesk_color.jpg",
+    "sha256": "6abaf62df87a63ea0cd9ce814b3a7b00df7ded6b5d61424d81ccd2395dcbaea1",
+    "bytes": 416326
+   },
+   {
+    "path": "Interior/ReceptionDesk/ReceptionDesk_orm.jpg",
+    "sha256": "a6f5e228e870f607a02a40661fa085cc9bd024670d66acee420e573e46183409",
+    "bytes": 650166
+   },
+   {
+    "path": "Interior/ReceptionDesk/ReceptionDesk_normal.jpg",
+    "sha256": "ba823a50569d41d17fd9818c7b62aabe364f10a92a887631c60d8601832c53a4",
+    "bytes": 327024
+   }
+  ],
+  "main": "Interior/ReceptionDesk/ReceptionDesk.glb",
+  "materials": {
+   "ReceptionDesk": {
+    "color": "Interior/ReceptionDesk/ReceptionDesk_color.jpg",
+    "orm": "Interior/ReceptionDesk/ReceptionDesk_orm.jpg",
+    "normal": "Interior/ReceptionDesk/ReceptionDesk_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.8,
+     0.72,
+     0.6
+    ],
+    "roughness": 0.5,
+    "glow": [
+     7.0,
+     5.2,
+     3.2
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3696,
+  "box_cm": [
+   [
+    -160.0,
+    -45.0,
+    0.0
+   ],
+   [
+    160.0,
+    45.0,
+    110.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Concrete",
+     [
+      -160.0,
+      6.0,
+      105.0
+     ],
+     [
+      160.0,
+      45.0,
+      110.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -154.0,
+      33.0,
+      0.0
+     ],
+     [
+      154.0,
+      44.0,
+      106.0
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      -160.0,
+      -45.0,
+      0.0
+     ],
+     [
+      -154.0,
+      45.0,
+      106.0
+     ]
+    ],
+    [
+     "Concrete",
+     [
+      154.0,
+      -45.0,
+      0.0
+     ],
+     [
+      160.0,
+      45.0,
+      106.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -154.0,
+      -40.0,
+      71.0
+     ],
+     [
+      154.0,
+      33.0,
+      74.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -150.0,
+      -38.0,
+      0.0
+     ],
+     [
+      -104.0,
+      32.0,
+      71.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      104.0,
+      -38.0,
+      0.0
+     ],
+     [
+      150.0,
+      32.0,
+      71.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     54,
+     9
+    ],
+    "share": 0.25,
+    "reach": 350,
+    "color": [
+     1.0,
+     0.74,
+     0.46
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/SecurityDesk",
+  "kind": "static_mesh",
+  "title": "Security desk",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SecurityDesk/SecurityDesk.glb",
+    "sha256": "f0ddf045d616abaa8d6883ae9aa548bdede9049207dcbe14e675b6a468ffaab2",
+    "bytes": 159152
+   },
+   {
+    "path": "Interior/SecurityDesk/SecurityDesk_color.jpg",
+    "sha256": "e34bf3b0773c404ed51759cda7ab350678b5909e104eb57f5c6fc27b85048f73",
+    "bytes": 102014
+   },
+   {
+    "path": "Interior/SecurityDesk/SecurityDesk_orm.jpg",
+    "sha256": "19afb3c9a5185c8e0fc8c18424ab71cfca2d4ad8c308ad1ad86b35fdff9d8148",
+    "bytes": 192047
+   },
+   {
+    "path": "Interior/SecurityDesk/SecurityDesk_normal.jpg",
+    "sha256": "1dd2f99ce7ebfd5f06dd6383ad2f883888d94e49285a7fb9b3178ec7849d1258",
+    "bytes": 120137
+   },
+   {
+    "path": "Interior/SecurityDesk/Glow_emissive.jpg",
+    "sha256": "9404a12c881ac29c235236f466cae83ff1e03755ad9855ee27058e88b4657a99",
+    "bytes": 60443
+   }
+  ],
+  "main": "Interior/SecurityDesk/SecurityDesk.glb",
+  "materials": {
+   "SecurityDesk": {
+    "color": "Interior/SecurityDesk/SecurityDesk_color.jpg",
+    "orm": "Interior/SecurityDesk/SecurityDesk_orm.jpg",
+    "normal": "Interior/SecurityDesk/SecurityDesk_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     0.95,
+     0.97,
+     1.0
+    ],
+    "emissive": "Interior/SecurityDesk/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3428,
+  "box_cm": [
+   [
+    -102.0,
+    -44.0,
+    0.0
+   ],
+   [
+    102.0,
+    44.0,
+    141.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -100.0,
+      34.0,
+      0.0
+     ],
+     [
+      100.0,
+      42.0,
+      104.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -102.0,
+      24.0,
+      104.0
+     ],
+     [
+      102.0,
+      44.0,
+      107.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100.0,
+      -43.0,
+      0.0
+     ],
+     [
+      -96.0,
+      34.0,
+      104.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      96.0,
+      -43.0,
+      0.0
+     ],
+     [
+      100.0,
+      34.0,
+      104.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -96.0,
+      -44.0,
+      71.0
+     ],
+     [
+      96.0,
+      34.0,
+      74.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      48.0,
+      -42.0,
+      0.0
+     ],
+     [
+      92.0,
+      30.0,
+      71.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -56.0,
+      10.0,
+      76.0
+     ],
+     [
+      56.0,
+      20.0,
+      141.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     -8,
+     108
+    ],
+    "share": 0.15,
+    "reach": 271,
+    "color": [
+     0.75,
+     0.86,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/ServerTrolley",
+  "kind": "static_mesh",
+  "title": "Server trolley",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ServerTrolley/ServerTrolley.glb",
+    "sha256": "c6f97b26f309528baede51adde08d0bd233a1d7724e79b52a025219ca5f6aa29",
+    "bytes": 134988
+   },
+   {
+    "path": "Interior/ServerTrolley/ServerTrolley_color.jpg",
+    "sha256": "dd9cd74221eb624ceb0cbcf5079658933964aaa8ac404d6d669aeb4eddbc1f2b",
+    "bytes": 94607
+   },
+   {
+    "path": "Interior/ServerTrolley/ServerTrolley_orm.jpg",
+    "sha256": "99f77cb4f292edd7291a12a66863507a78cfdb25164986d7dab15829cd890d7a",
+    "bytes": 205040
+   },
+   {
+    "path": "Interior/ServerTrolley/ServerTrolley_normal.jpg",
+    "sha256": "af8aa2c5284ec12aaafe76a7ce0e47eedbec3c59857520f8b345e55850c43d0b",
+    "bytes": 147257
+   },
+   {
+    "path": "Interior/ServerTrolley/Glow_emissive.jpg",
+    "sha256": "f9ae7e92f4e3d125faa622720d793dae5561aae99d5f7b41c43d86a09863c4c1",
+    "bytes": 42595
+   }
+  ],
+  "main": "Interior/ServerTrolley/ServerTrolley.glb",
+  "materials": {
+   "ServerTrolley": {
+    "color": "Interior/ServerTrolley/ServerTrolley_color.jpg",
+    "orm": "Interior/ServerTrolley/ServerTrolley_orm.jpg",
+    "normal": "Interior/ServerTrolley/ServerTrolley_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "emissive": "Interior/ServerTrolley/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2786,
+  "box_cm": [
+   [
+    -36.4,
+    -26.4,
+    0.0
+   ],
+   [
+    54.3,
+    24.9,
+    118.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -36.0,
+      -22.0,
+      80.0
+     ],
+     [
+      36.0,
+      22.0,
+      87.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -36.0,
+      -22.0,
+      24.0
+     ],
+     [
+      36.0,
+      22.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 4100,
    "shadow": true
   }
  },
@@ -4109,6 +8984,379 @@
   }
  },
  {
+  "id": "Interior/SpeedGate",
+  "kind": "static_mesh",
+  "title": "Speed gate",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SpeedGate/SpeedGate.glb",
+    "sha256": "8a0ba50cb741d118dafabc5b675783b98a96e7582fa7c746274152dc15dc852e",
+    "bytes": 85748
+   },
+   {
+    "path": "Interior/SpeedGate/SpeedGate_color.jpg",
+    "sha256": "2616b6de48f7c01183a4f8cd45924c942d838ca0cb1892c7da8e309fcef6a56c",
+    "bytes": 76326
+   },
+   {
+    "path": "Interior/SpeedGate/SpeedGate_orm.jpg",
+    "sha256": "81966fa8bbaf2dfe9478d1d1a721dde1f88b38e4b5bb8f7362041292038edebf",
+    "bytes": 145245
+   },
+   {
+    "path": "Interior/SpeedGate/SpeedGate_normal.jpg",
+    "sha256": "16be075ec2171a33d678e1ddcfcf97e00b8b5bbcdd1ccfb4c03eb80e242dd1d1",
+    "bytes": 83634
+   }
+  ],
+  "main": "Interior/SpeedGate/SpeedGate.glb",
+  "materials": {
+   "SpeedGate": {
+    "color": "Interior/SpeedGate/SpeedGate_color.jpg",
+    "orm": "Interior/SpeedGate/SpeedGate_orm.jpg",
+    "normal": "Interior/SpeedGate/SpeedGate_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.1,
+     0.3,
+     0.15
+    ],
+    "roughness": 0.4,
+    "glow": [
+     0.5,
+     4.5,
+     1.2
+    ]
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1956,
+  "box_cm": [
+   [
+    -65.6,
+    -55.6,
+    0.0
+   ],
+   [
+    65.6,
+    55.6,
+    100.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -65.0,
+      -55.0,
+      0.0
+     ],
+     [
+      -45.0,
+      55.0,
+      100.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      45.0,
+      -55.0,
+      0.0
+     ],
+     [
+      65.0,
+      55.0,
+      100.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44.0,
+      -1.0,
+      16.0
+     ],
+     [
+      44.0,
+      1.0,
+      95.0
+     ]
+    ]
+   ],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SpeedGateNext",
+  "kind": "static_mesh",
+  "title": "Speed gate next",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SpeedGateNext/SpeedGateNext.glb",
+    "sha256": "2f8b6895c802258abba3b20cc617cda186eb7f49000fc35e9ba31cee24256745",
+    "bytes": 56240
+   },
+   {
+    "path": "Interior/SpeedGateNext/SpeedGateNext_color.jpg",
+    "sha256": "cddb1069625aafdd92d65806866b48847838562bc6d232140d7dc4f4c014504d",
+    "bytes": 67496
+   },
+   {
+    "path": "Interior/SpeedGateNext/SpeedGateNext_orm.jpg",
+    "sha256": "6815e7fd02e29e9c217cbdf205085c8bd87408ab612f24792a277063a047db2c",
+    "bytes": 126442
+   },
+   {
+    "path": "Interior/SpeedGateNext/SpeedGateNext_normal.jpg",
+    "sha256": "1d0226e892fead827ed3f8dcaa714e8412b1d3defec434523240b390995a59d5",
+    "bytes": 76058
+   }
+  ],
+  "main": "Interior/SpeedGateNext/SpeedGateNext.glb",
+  "materials": {
+   "SpeedGateNext": {
+    "color": "Interior/SpeedGateNext/SpeedGateNext_color.jpg",
+    "orm": "Interior/SpeedGateNext/SpeedGateNext_orm.jpg",
+    "normal": "Interior/SpeedGateNext/SpeedGateNext_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.1,
+     0.3,
+     0.15
+    ],
+    "roughness": 0.4,
+    "glow": [
+     0.5,
+     4.5,
+     1.2
+    ]
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1250,
+  "box_cm": [
+   [
+    -45.3,
+    -55.6,
+    0.0
+   ],
+   [
+    65.6,
+    55.6,
+    100.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      45.0,
+      -55.0,
+      0.0
+     ],
+     [
+      65.0,
+      55.0,
+      100.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44.0,
+      -1.0,
+      16.0
+     ],
+     [
+      44.0,
+      1.0,
+      95.0
+     ]
+    ]
+   ],
+   "sight": 3800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SpeedGateOpen",
+  "kind": "static_mesh",
+  "title": "Speed gate open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SpeedGateOpen/SpeedGateOpen.glb",
+    "sha256": "000efd8e665936dff9475bba049e98792fe6633aa988670f2278c11f78c05af7",
+    "bytes": 86784
+   },
+   {
+    "path": "Interior/SpeedGateOpen/SpeedGateOpen_color.jpg",
+    "sha256": "619ddd6abf7f57207ba3c35f77ecfbcd363607c98a61fa5767077a4acfcfa7df",
+    "bytes": 76411
+   },
+   {
+    "path": "Interior/SpeedGateOpen/SpeedGateOpen_orm.jpg",
+    "sha256": "7dfbf77d5e44db9ec30ea4d1606d0c5bc3bfea72249671149e6ab7fc9cdd52d8",
+    "bytes": 148393
+   },
+   {
+    "path": "Interior/SpeedGateOpen/SpeedGateOpen_normal.jpg",
+    "sha256": "e2d09b3d805b4ab09a6dab961ea930a7493806bc241d39f9c8d96f204d5d914b",
+    "bytes": 83937
+   }
+  ],
+  "main": "Interior/SpeedGateOpen/SpeedGateOpen.glb",
+  "materials": {
+   "SpeedGateOpen": {
+    "color": "Interior/SpeedGateOpen/SpeedGateOpen_color.jpg",
+    "orm": "Interior/SpeedGateOpen/SpeedGateOpen_orm.jpg",
+    "normal": "Interior/SpeedGateOpen/SpeedGateOpen_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.1,
+     0.3,
+     0.15
+    ],
+    "roughness": 0.4,
+    "glow": [
+     0.5,
+     4.5,
+     1.2
+    ]
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1956,
+  "box_cm": [
+   [
+    -65.6,
+    -55.6,
+    0.0
+   ],
+   [
+    65.6,
+    55.6,
+    100.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -65.0,
+      -55.0,
+      0.0
+     ],
+     [
+      -45.0,
+      55.0,
+      100.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      45.0,
+      -55.0,
+      0.0
+     ],
+     [
+      65.0,
+      55.0,
+      100.0
+     ]
+    ]
+   ],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/SprinklerHead",
   "kind": "static_mesh",
   "title": "Sprinkler head",
@@ -4177,6 +9425,423 @@
    "solid": [],
    "sight": 1100,
    "shadow": false
+  }
+ },
+ {
+  "id": "Interior/StairRailing",
+  "kind": "static_mesh",
+  "title": "Stair railing",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StairRailing/StairRailing.glb",
+    "sha256": "f8650f73f4b7e1f24aa3a4cee639367c6bf70bcdc0800b0eae5725201e81f0f8",
+    "bytes": 43092
+   },
+   {
+    "path": "Interior/StairRailing/StairRailing_color.jpg",
+    "sha256": "71a4c073560c4c93584897843391e5a4a557e96b1814d30bb22e3a41f743ecfc",
+    "bytes": 54461
+   },
+   {
+    "path": "Interior/StairRailing/StairRailing_orm.jpg",
+    "sha256": "2dfa5d3ac4ec1d60cd98597da4c226fbec7b8882234652772ac5d435c157967d",
+    "bytes": 132951
+   },
+   {
+    "path": "Interior/StairRailing/StairRailing_normal.jpg",
+    "sha256": "dc2499f0e6e870fa69d33dceb27d7d2beaa40ea1b986aa4c75b625bfaf8f5d2b",
+    "bytes": 125340
+   }
+  ],
+  "main": "Interior/StairRailing/StairRailing.glb",
+  "materials": {
+   "StairRailing": {
+    "color": "Interior/StairRailing/StairRailing_color.jpg",
+    "orm": "Interior/StairRailing/StairRailing_orm.jpg",
+    "normal": "Interior/StairRailing/StairRailing_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 876,
+  "box_cm": [
+   [
+    -60.0,
+    -4.6,
+    0.0
+   ],
+   [
+    60.0,
+    4.6,
+    100.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -60.0,
+      -2.2,
+      90.0
+     ],
+     [
+      60.0,
+      2.2,
+      100.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -32.0,
+      -2.0,
+      0.0
+     ],
+     [
+      -28.0,
+      2.0,
+      90.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      28.0,
+      -2.0,
+      0.0
+     ],
+     [
+      32.0,
+      2.0,
+      90.0
+     ]
+    ]
+   ],
+   "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StairRailingSlope",
+  "kind": "static_mesh",
+  "title": "Stair railing slope",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StairRailingSlope/StairRailingSlope.glb",
+    "sha256": "1dafa25d0e967412deca06bfa3e4489ea6e2df5f9e6a8ed94a42f456a3fc7d2d",
+    "bytes": 58120
+   },
+   {
+    "path": "Interior/StairRailingSlope/StairRailingSlope_color.jpg",
+    "sha256": "f0136b006b3a93f3cb2dd31dd25e3105dce69a736ab483e435ea5c1b12414e27",
+    "bytes": 57873
+   },
+   {
+    "path": "Interior/StairRailingSlope/StairRailingSlope_orm.jpg",
+    "sha256": "60cdaa0d747e986b00db9383dc0fff454afd193c039812ec21576356cc26876c",
+    "bytes": 108782
+   },
+   {
+    "path": "Interior/StairRailingSlope/StairRailingSlope_normal.jpg",
+    "sha256": "836cb823c58b58e5df78b75fb0f44e3ec4b932eae4ae1e9ec86cea4264dcc367",
+    "bytes": 88526
+   }
+  ],
+  "main": "Interior/StairRailingSlope/StairRailingSlope.glb",
+  "materials": {
+   "StairRailingSlope": {
+    "color": "Interior/StairRailingSlope/StairRailingSlope_color.jpg",
+    "orm": "Interior/StairRailingSlope/StairRailingSlope_orm.jpg",
+    "normal": "Interior/StairRailingSlope/StairRailingSlope_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1156,
+  "box_cm": [
+   [
+    -1.2,
+    -4.6,
+    9.1
+   ],
+   [
+    221.2,
+    4.6,
+    243.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      0.0,
+      -2.2,
+      90.0
+     ],
+     [
+      13.8,
+      2.2,
+      109.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      13.8,
+      -2.2,
+      99.0
+     ],
+     [
+      27.5,
+      2.2,
+      118.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      27.5,
+      -2.2,
+      108.0
+     ],
+     [
+      41.2,
+      2.2,
+      127.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      41.2,
+      -2.2,
+      117.0
+     ],
+     [
+      55.0,
+      2.2,
+      136.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55.0,
+      -2.2,
+      126.0
+     ],
+     [
+      68.8,
+      2.2,
+      145.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      68.8,
+      -2.2,
+      135.0
+     ],
+     [
+      82.5,
+      2.2,
+      154.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      82.5,
+      -2.2,
+      144.0
+     ],
+     [
+      96.2,
+      2.2,
+      163.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      96.2,
+      -2.2,
+      153.0
+     ],
+     [
+      110.0,
+      2.2,
+      172.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      110.0,
+      -2.2,
+      162.0
+     ],
+     [
+      123.8,
+      2.2,
+      181.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      123.8,
+      -2.2,
+      171.0
+     ],
+     [
+      137.5,
+      2.2,
+      190.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      137.5,
+      -2.2,
+      180.0
+     ],
+     [
+      151.2,
+      2.2,
+      199.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      151.2,
+      -2.2,
+      189.0
+     ],
+     [
+      165.0,
+      2.2,
+      208.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      165.0,
+      -2.2,
+      198.0
+     ],
+     [
+      178.8,
+      2.2,
+      217.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      178.8,
+      -2.2,
+      207.0
+     ],
+     [
+      192.5,
+      2.2,
+      226.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      192.5,
+      -2.2,
+      216.0
+     ],
+     [
+      206.2,
+      2.2,
+      235.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      206.2,
+      -2.2,
+      225.0
+     ],
+     [
+      220.0,
+      2.2,
+      244.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      47.5,
+      -2.0,
+      18.0
+     ],
+     [
+      51.5,
+      2.0,
+      122.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      168.5,
+      -2.0,
+      108.0
+     ],
+     [
+      172.5,
+      2.0,
+      201.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
   }
  },
  {
@@ -4320,6 +9985,117 @@
   }
  },
  {
+  "id": "Interior/TableMeeting",
+  "kind": "static_mesh",
+  "title": "Table meeting",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TableMeeting/TableMeeting.glb",
+    "sha256": "00e76781a0b508ff751c3dc1d4c88ec1b89103dba27f5adad648feb31acd082c",
+    "bytes": 41944
+   },
+   {
+    "path": "Interior/TableMeeting/TableMeeting_color.jpg",
+    "sha256": "bbedac1e16d2dbb5713fd78b5adafe8f7c29928076ad6ad575762adeb072186f",
+    "bytes": 171511
+   },
+   {
+    "path": "Interior/TableMeeting/TableMeeting_orm.jpg",
+    "sha256": "3d74c48deb92edcd5bb59737baf35ca09f400e575174ccad70498c399f4213d2",
+    "bytes": 126732
+   },
+   {
+    "path": "Interior/TableMeeting/TableMeeting_normal.jpg",
+    "sha256": "594c97e59210f65b5fb9b67b96e543fc141a7cab1d40099876f182f55026ab61",
+    "bytes": 79764
+   }
+  ],
+  "main": "Interior/TableMeeting/TableMeeting.glb",
+  "materials": {
+   "TableMeeting": {
+    "color": "Interior/TableMeeting/TableMeeting_color.jpg",
+    "orm": "Interior/TableMeeting/TableMeeting_orm.jpg",
+    "normal": "Interior/TableMeeting/TableMeeting_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1048,
+  "box_cm": [
+   [
+    -140.0,
+    -60.0,
+    0.0
+   ],
+   [
+    140.0,
+    60.0,
+    75.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -140.0,
+      -52.0,
+      71.0
+     ],
+     [
+      140.0,
+      52.0,
+      74.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -92.0,
+      -9.0,
+      0.0
+     ],
+     [
+      -64.0,
+      9.0,
+      71.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.0,
+      -9.0,
+      0.0
+     ],
+     [
+      92.0,
+      9.0,
+      71.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/Thermostat",
   "kind": "static_mesh",
   "title": "Thermostat",
@@ -4387,6 +10163,244 @@
    "solid": [],
    "sight": 1100,
    "shadow": false
+  }
+ },
+ {
+  "id": "Interior/UpsCabinet",
+  "kind": "static_mesh",
+  "title": "Ups cabinet",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/UpsCabinet/UpsCabinet.glb",
+    "sha256": "84d1b327fd877929ac118c1b1d0f2d41cf601f24ae5e7c095145ec99df69eb70",
+    "bytes": 52160
+   },
+   {
+    "path": "Interior/UpsCabinet/UpsCabinet_color.jpg",
+    "sha256": "2dd2b44765139a3feaf2ed5b944cfa43e06ec36cd9a56bdcdfcd706ee20ea8f3",
+    "bytes": 27364
+   },
+   {
+    "path": "Interior/UpsCabinet/UpsCabinet_orm.jpg",
+    "sha256": "7237d845b9359623dff81c6b392e341500a8abf42a142b75cae199c6f7dc6c32",
+    "bytes": 75645
+   },
+   {
+    "path": "Interior/UpsCabinet/UpsCabinet_normal.jpg",
+    "sha256": "4c6e6e863f630da1bca740bb3fba8385adfd2ed273caa35f289d81c4c0e507b9",
+    "bytes": 25092
+   },
+   {
+    "path": "Interior/UpsCabinet/Glow_emissive.jpg",
+    "sha256": "9ed73965706344d11262aa0a70812ab343268f766c1209052e91a082b0140a5e",
+    "bytes": 7454
+   }
+  ],
+  "main": "Interior/UpsCabinet/UpsCabinet.glb",
+  "materials": {
+   "UpsCabinet": {
+    "color": "Interior/UpsCabinet/UpsCabinet_color.jpg",
+    "orm": "Interior/UpsCabinet/UpsCabinet_orm.jpg",
+    "normal": "Interior/UpsCabinet/UpsCabinet_normal.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.4,
+     1.4,
+     1.4
+    ],
+    "emissive": "Interior/UpsCabinet/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 996,
+  "box_cm": [
+   [
+    -30.0,
+    -42.0,
+    0.0
+   ],
+   [
+    30.0,
+    42.6,
+    160.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      -42.0,
+      0.0
+     ],
+     [
+      30.0,
+      42.6,
+      160.0
+     ]
+    ]
+   ],
+   "sight": 5600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/VendingMachine",
+  "kind": "static_mesh",
+  "title": "Vending machine",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/VendingMachine/VendingMachine.glb",
+    "sha256": "675b9a17e929cdf1e556ef08882c28c0a98c1fa33d894adbb8641e0418f87547",
+    "bytes": 129388
+   },
+   {
+    "path": "Interior/VendingMachine/VendingMachine_color.jpg",
+    "sha256": "0391efccb8963aa5da1d06de870589551d8ff0f5c74beb94ae320e1047e70987",
+    "bytes": 49845
+   },
+   {
+    "path": "Interior/VendingMachine/VendingMachine_orm.jpg",
+    "sha256": "59bb1990b5cef4df5ea86e13af0ebd4f7b859425d5c9ffedaede937659cc0705",
+    "bytes": 138527
+   },
+   {
+    "path": "Interior/VendingMachine/VendingMachine_normal.jpg",
+    "sha256": "effb429ac53d5aca02ccef7e7fd9ddd89fbcec895d99437979bed12de8e86bd1",
+    "bytes": 105018
+   },
+   {
+    "path": "Interior/VendingMachine/Glow_color.jpg",
+    "sha256": "73e9d33ea4d75517c0e6ae3d6bb0f532b5d76f3dcb8183f70c2738251235f4f8",
+    "bytes": 103437
+   },
+   {
+    "path": "Interior/VendingMachine/Glow_emissive.jpg",
+    "sha256": "73e9d33ea4d75517c0e6ae3d6bb0f532b5d76f3dcb8183f70c2738251235f4f8",
+    "bytes": 103437
+   }
+  ],
+  "main": "Interior/VendingMachine/VendingMachine.glb",
+  "materials": {
+   "VendingMachine": {
+    "color": "Interior/VendingMachine/VendingMachine_color.jpg",
+    "orm": "Interior/VendingMachine/VendingMachine_orm.jpg",
+    "normal": "Interior/VendingMachine/VendingMachine_normal.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "Glow": {
+    "tint": [
+     0.55,
+     0.55,
+     0.55
+    ],
+    "roughness": 0.5,
+    "glow": [
+     1.15,
+     1.17,
+     1.2
+    ],
+    "color": "Interior/VendingMachine/Glow_color.jpg",
+    "emissive": "Interior/VendingMachine/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3138,
+  "box_cm": [
+   [
+    -46.0,
+    0.0,
+    0.0
+   ],
+   [
+    46.0,
+    77.6,
+    183.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -46.0,
+      0.0,
+      0.0
+     ],
+     [
+      46.0,
+      77.6,
+      183.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     -10,
+     86,
+     108
+    ],
+    "share": 0.15,
+    "reach": 271,
+    "color": [
+     0.92,
+     0.96,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -4597,6 +10611,255 @@
    "solid": [],
    "sight": 1100,
    "shadow": false
+  }
+ },
+ {
+  "id": "Interior/WasteBin",
+  "kind": "static_mesh",
+  "title": "Waste bin",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WasteBin/WasteBin.glb",
+    "sha256": "4f673c34161a9e5332176642cad48ec4f65a7cf418c725b9e8e2a2be5c367789",
+    "bytes": 58376
+   },
+   {
+    "path": "Interior/WasteBin/WasteBin_color.jpg",
+    "sha256": "fd497f1e96d3cdf009ceb7a8ed4d1c60821cd17cb688b0ba65618a7b1f2bf8cf",
+    "bytes": 33924
+   },
+   {
+    "path": "Interior/WasteBin/WasteBin_orm.jpg",
+    "sha256": "7e4cefed91c3822b8858d87833f59d05d0787adb171c771c13edf02ff10dc94b",
+    "bytes": 49187
+   },
+   {
+    "path": "Interior/WasteBin/WasteBin_normal.jpg",
+    "sha256": "4135f4fb2a1106069ad3f7c97440dec97a480fb7d1922df21b829dc6f9b394b7",
+    "bytes": 22212
+   }
+  ],
+  "main": "Interior/WasteBin/WasteBin.glb",
+  "materials": {
+   "WasteBin": {
+    "color": "Interior/WasteBin/WasteBin_color.jpg",
+    "orm": "Interior/WasteBin/WasteBin_orm.jpg",
+    "normal": "Interior/WasteBin/WasteBin_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1356,
+  "box_cm": [
+   [
+    -14.6,
+    -14.6,
+    0.0
+   ],
+   [
+    14.6,
+    14.6,
+    36.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WaterCooler",
+  "kind": "static_mesh",
+  "title": "Water cooler",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WaterCooler/WaterCooler.glb",
+    "sha256": "5b36f2b1fb0e0ebea4db33732c357ea5bf8966db753010b583702f5e4f6b76d9",
+    "bytes": 105228
+   },
+   {
+    "path": "Interior/WaterCooler/WaterCooler_color.jpg",
+    "sha256": "0347b4ec11d137a511b7af45c607412a68d416fd4b505adda840c8d8d1269ce4",
+    "bytes": 65428
+   },
+   {
+    "path": "Interior/WaterCooler/WaterCooler_orm.jpg",
+    "sha256": "7ca666f6c1c7ba9ea461c7501780fd3d8d8b078c17ab21cdda9357f0ad6dab91",
+    "bytes": 120146
+   },
+   {
+    "path": "Interior/WaterCooler/WaterCooler_normal.jpg",
+    "sha256": "4afcbafe794adc07789238a3595c36e26e1b9c5db7059ae538a0a47124fe5e83",
+    "bytes": 124564
+   }
+  ],
+  "main": "Interior/WaterCooler/WaterCooler.glb",
+  "materials": {
+   "WaterCooler": {
+    "color": "Interior/WaterCooler/WaterCooler_color.jpg",
+    "orm": "Interior/WaterCooler/WaterCooler_orm.jpg",
+    "normal": "Interior/WaterCooler/WaterCooler_normal.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2152,
+  "box_cm": [
+   [
+    -22.2,
+    -16.0,
+    0.0
+   ],
+   [
+    15.5,
+    24.4,
+    134.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -15.5,
+      -16.0,
+      0.0
+     ],
+     [
+      15.5,
+      15.0,
+      96.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -13.0,
+      -13.5,
+      96.0
+     ],
+     [
+      13.0,
+      12.5,
+      134.0
+     ]
+    ]
+   ],
+   "sight": 4700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WhiteboardWall",
+  "kind": "static_mesh",
+  "title": "Whiteboard wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/work_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WhiteboardWall/WhiteboardWall.glb",
+    "sha256": "dab055aebe7f6536fb6c2b52648cb4faa22e50330a9845b74f54daa5c2b1cef5",
+    "bytes": 55588
+   },
+   {
+    "path": "Interior/WhiteboardWall/WhiteboardWall_color.jpg",
+    "sha256": "cc1bc904dfcebf913f23496661a97ef9715ac5ef25849cc3820518ca3e883ffe",
+    "bytes": 94850
+   },
+   {
+    "path": "Interior/WhiteboardWall/WhiteboardWall_orm.jpg",
+    "sha256": "1011916442e62dd41b609be591c8a69ca120aefb568debc305a0f278683dfadf",
+    "bytes": 117338
+   },
+   {
+    "path": "Interior/WhiteboardWall/WhiteboardWall_normal.jpg",
+    "sha256": "459abcfd240c31a8eff626038a6a17e9cb7b45a8c930149facf2aba9e1b02a6d",
+    "bytes": 49527
+   }
+  ],
+  "main": "Interior/WhiteboardWall/WhiteboardWall.glb",
+  "materials": {
+   "WhiteboardWall": {
+    "color": "Interior/WhiteboardWall/WhiteboardWall_color.jpg",
+    "orm": "Interior/WhiteboardWall/WhiteboardWall_orm.jpg",
+    "normal": "Interior/WhiteboardWall/WhiteboardWall_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1456,
+  "box_cm": [
+   [
+    -90.1,
+    -0.1,
+    -61.4
+   ],
+   [
+    90.1,
+    8.0,
+    60.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
   }
  }
 ]
