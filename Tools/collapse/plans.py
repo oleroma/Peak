@@ -22,6 +22,10 @@ SHAPES={
  'slant': tiers((20,rect(4,4)),(3,rect(3,4)),(3,rect(2,4)),(3,rect(1,4))),
  'low':   tiers((13,rect(7,2)),(1,rect(2,2))),
  'needle2':tiers((6,rect(3,3)),(34,{(1,0),(0,1),(1,1),(2,1),(1,2)}),(5,{(1,1)})),
+ # nothing stands out over the storey below it
+ 'terrace':tiers((9,rect(5,3)),(13,rect(4,3)),(6,rect(3,3)),(6,rect(2,2))),                                                                    # climbs like stairs from the east
+ 'crown':  tiers((22,rect(4,3)),(6,rect(4,3)-{(0,0),(3,0),(0,2),(3,2)}),(5,rect(2,1,1,1))),                                                      # straight up, narrowing at the top
+ 'podium': tiers((4,rect(5,4)),(32,rect(3,3,0,1))),                                                                                            # slim tower on a wide low base
  # falling
  'f_wide':   tiers((18,rect(4,3)),(4,rect(2,3))),
  'f_thin':   tiers((30,rect(2,2))),

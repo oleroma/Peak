@@ -17,7 +17,8 @@ def route(d,ka,kb):
     way=way[::-1];a,b=LS[way[0]][0],LE[way[-1]][0]
     pts=[foot[a]]+[foot[i] for i in way]+[foot[b]];m=[tilt[i] for i in way]
     return pts,(ka,int(I[a][3]),kb,int(I[b][3]),round(np.median(m)),round(min(m)),round(max(m)),round(sum(np.linalg.norm(pts[i]-pts[i+1]) for i in range(len(pts)-1))))
-ST=dict(gate=(44,46),gorge=(2,60),corner=(34,54),gap=(36,54))   # where the page looks from at street level
+PLANS=os.environ.get('PLANS','/mnt/project-files/streets/plans')
+ST=dict(terrace=(34,54),crown=(34,54),podium=(34,54),gate=(44,46),gorge=(2,60),corner=(34,54),gap=(36,54))   # where the page looks from at street level
 def city(P,E,I,phi,seed,front,cam):
     """Plain houses round the towers, only so that they do not stand in a desert."""
     rng=np.random.default_rng(seed);keep=np.array([p for k in 'AFB' for q in bays(P[k]) for p in q]);keep=np.concatenate([keep,E[[i for i in range(1,len(I)) if E[i,2]<60],:2]])
@@ -50,7 +51,7 @@ def go(name,phi,front):
     cy,grid=city(P,E,I,phi,3,front,ST[name])
     json.dump(dict(name=name,bodies=st,moving=[i-1 for i in m],frames=len(K),cut=np.round(d['cut'],2).tolist(),yaw=P['F']['r'],way=np.round(pts,2).tolist(),city=cy,grid=grid,data=base64.b64encode(b).decode()),open(f'site/{name}.json','w'))
     # outline of each base for the street plan
-    os.makedirs('/mnt/project-files/streets/plans',exist_ok=True);tw=[]
+    os.makedirs(PLANS,exist_ok=True);tw=[]
     for k in 'AFB':
         t=P[k];p=SHAPES[t['s']];cx,cy_=centre(p);a=math.radians(t['r']);c,s=math.cos(a),math.sin(a);cells=p[0];ed={}
         for i,j in cells:
@@ -62,8 +63,8 @@ def go(name,phi,front):
         loop=[q for n,q in enumerate(loop) if (loop[n-1][0]-q[0])*(loop[(n+1)%len(loop)][1]-q[1])!=(loop[n-1][1]-q[1])*(loop[(n+1)%len(loop)][0]-q[0])]
         w=lambda i,j:[round(100*(t['x']+(i-cx-.5)*8*c-(j-cy_-.5)*8*s)),round(100*(t['y']+(i-cx-.5)*8*s+(j-cy_-.5)*8*c))]
         tw.append(dict(name={'A':'Alder','F':'Cedar','B':'Birch'}[k],base=[w(*q) for q in loop],height=len(p)*360,falls=k=='F'))
-    json.dump(dict(towers=tw),open(f'/mnt/project-files/streets/plans/{name}.json','w'),indent=1)
-F=dict(corner=(0,(.55,1)),gate=(0,(1,.45)),gap=(12,(.5,1)),gorge=(-14,(.35,1)))
+    json.dump(dict(towers=tw),open(f'{PLANS}/{name}.json','w'),indent=1)
+F=dict(terrace=(0,(.55,1)),crown=(0,(.55,1)),podium=(0,(.55,1)),corner=(0,(.55,1)),gate=(0,(1,.45)),gap=(12,(.5,1)),gorge=(-14,(.35,1)))
 if __name__=='__main__':
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(4) as x: list(x.map(go,*zip(*[(n,*F[n]) for n in sys.argv[1:] or F])))
