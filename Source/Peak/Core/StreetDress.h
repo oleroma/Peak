@@ -91,7 +91,7 @@ private:
 		const int before = block.Before(side);
 		const StreetPlan::Street &first = StreetOf(block, before), &second = StreetOf(block, side);
 		const Vec3 pivot = Plan.Pivot(block, side), a = Outwards(block.Along(before)), b = Outwards(block.Along(side)), up{0, 0, 1};
-		const double turn = std::acos(Clamp(Dot(a, b), -1.0, 1.0));
+		const double turn = Exact::Acos(Clamp(Dot(a, b), -1.0, 1.0));
 		// On the round corner, by the share of its bend.
 		const auto on = [&](double share, double radius)
 		{
@@ -213,7 +213,8 @@ private:
 		static constexpr const char* Lids[] = {"Street/CoalCover", "Street/CoverGas", "Street/CoverGas", "Street/CoverWater", "Street/CoverWater", "Street/CoverUtility"};
 		for (double s = from + dice.Range(0.0, 500.0); s < to; s += dice.Range(350.0, 1100.0))
 		{
-			Lay(dice.One(Lids), GroundDress::On(wall, {s, walk * dice.Range(0.3, 0.8), GroundDress::FlagTop}, dice.Range(0.0, 2.0 * Pi)));
+			const double turn = dice.Range(0.0, 2.0 * Pi), out = walk * dice.Range(0.3, 0.8);
+			Lay(dice.One(Lids), GroundDress::On(wall, {s, out, GroundDress::FlagTop}, turn));
 		}
 	}
 
@@ -227,7 +228,8 @@ private:
 		for (double s = 700.0 + dice.Range(0.0, 700.0); s < street.Length() - 300.0; s += dice.Range(900.0, 1700.0))
 		{
 			const double y = dice.Range(-0.6, 0.6) * road, light = dice.Range(0.8, 1.1);
-			Lay(dice.One(Holes), GroundDress::On(f, {s, y, 0.3}, dice.Range(0.0, 2.0 * Pi)), {light, light, light});
+			const double turn = dice.Range(0.0, 2.0 * Pi);
+			Lay(dice.One(Holes), GroundDress::On(f, {s, y, 0.3}, turn), {light, light, light});
 			if (dice.Next() < 0.16)
 			{
 				Lay("Street/RoadPlate", GroundDress::On(f, {s + 420.0, y * 0.6, 0.5}, Pi * 0.5 + dice.Range(-0.06, 0.06)));

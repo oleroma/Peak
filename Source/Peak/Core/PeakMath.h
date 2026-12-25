@@ -2,6 +2,8 @@
 // Nothing in Core/ may include an Unreal header: the same files are compiled by Tests/.
 #pragma once
 
+#include "Exact.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -49,7 +51,7 @@ inline double MoveTowards(double from, double to, double maxStep)
 /** Rodrigues rotation of v around a unit axis. */
 inline Vec3 RotateAround(const Vec3& v, const Vec3& axis, double radians)
 {
-	const double c = std::cos(radians), s = std::sin(radians);
+	const double c = Exact::Cos(radians), s = Exact::Sin(radians);
 	return v * c + Cross(axis, v) * s + axis * (Dot(axis, v) * (1.0 - c));
 }
 

@@ -107,7 +107,7 @@ inline double Wander(double x, double y, double size, unsigned seed)
 	for (unsigned k = 0; k < 4; ++k)
 	{
 		const double w = 2.0 * Pi * TornParts::Luck(seed, 700u + k), shift = 2.0 * Pi * TornParts::Luck(seed, 710u + k);
-		sum += std::sin((x * std::cos(w) + y * std::sin(w)) * (0.7 + 0.45 * k) * 2.0 * Pi / size + shift);
+		sum += Exact::Sin((x * Exact::Cos(w) + y * Exact::Sin(w)) * (0.7 + 0.45 * k) * 2.0 * Pi / size + shift);
 	}
 	return sum * 0.45;
 }
@@ -172,7 +172,7 @@ public:
 			{
 				Inside.push_back(k);
 			}
-			Beside += p.Room <= 0.0 || p.Far <= 0.0 ? 0.0 : std::exp(-p.Far / run(x, y)) * Cell * Cell;
+			Beside += p.Room <= 0.0 || p.Far <= 0.0 ? 0.0 : Exact::Exp(-p.Far / run(x, y)) * Cell * Cell;
 			Sums.push_back(Beside);
 			++k;
 		});
@@ -218,7 +218,7 @@ public:
 				radius = at.z * wide;
 			}
 			const double floor = Of(at.x, at.y).Floor, height = at.z;
-			Raise(at.x, at.y, 0.0, radius, radius, [&](double u, double v) { return floor + height * CoreHeight(std::hypot(u, v)); }, true);
+			Raise(at.x, at.y, 0.0, radius, radius, [&](double u, double v) { return floor + height * CoreHeight(Exact::Hypot(u, v)); }, true);
 			Put(Core, {at.x, at.y, floor - 1.0}, Luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {radius * 0.0103, radius * 0.0103, height * 0.0098});
 		}
 	}
@@ -246,7 +246,7 @@ public:
 				for (int n = 0; n < 40; ++n)
 				{
 					const double w = n * 2.39996, far = 190.0 * size * std::sqrt((n + 0.5) / 40.0);
-					count += Of(at.x + std::cos(w) * far, at.y + std::sin(w) * far).Shows == 1 ? 1 : 0;
+					count += Of(at.x + Exact::Cos(w) * far, at.y + Exact::Sin(w) * far).Shows == 1 ? 1 : 0;
 				}
 				if (count > most)
 				{
@@ -260,7 +260,7 @@ public:
 			{
 				laid = Lay(cloth, best.x, best.y, Luck.Range(0.0, 2.0 * Pi), size * part, 16.0 * size * part);
 			}
-			Each([&](Patch& p, double x, double y) { p.Shows = p.Shows == 1 && std::hypot(x - best.x, y - best.y) < (laid ? 25.0 : 60.0) ? 2 : p.Shows; });
+			Each([&](Patch& p, double x, double y) { p.Shows = p.Shows == 1 && Exact::Hypot(x - best.x, y - best.y) < (laid ? 25.0 : 60.0) ? 2 : p.Shows; });
 			bare.erase(std::remove_if(bare.begin(), bare.end(), [&](int k) { return Patches[static_cast<std::size_t>(k)].Shows != 1; }), bare.end());
 		}
 		for (std::size_t k = 0; k < Patches.size(); ++k)
@@ -310,13 +310,13 @@ public:
 	bool Lay(const Blanket& cloth, double x, double y, double yaw, double scale, double sink)
 	{
 		// The plane that goes through the ground along the heap's edge best.
-		const double c = std::cos(yaw), s = std::sin(yaw), a = cloth.Long * 0.46 * scale, b = cloth.Wide * 0.46 * scale;
+		const double c = Exact::Cos(yaw), s = Exact::Sin(yaw), a = cloth.Long * 0.46 * scale, b = cloth.Wide * 0.46 * scale;
 		double middle = 0.0, slopeU = 0.0, slopeV = 0.0;
 		constexpr int Around = 16;
 		std::array<Vec3, Around> edge;
 		for (int k = 0; k < Around; ++k)
 		{
-			const double w = 2.0 * Pi * k / Around, u = std::cos(w), v = std::sin(w), px = c * u * a - s * v * b, py = s * u * a + c * v * b, h = Height(x + px, y + py);
+			const double w = 2.0 * Pi * k / Around, u = Exact::Cos(w), v = Exact::Sin(w), px = c * u * a - s * v * b, py = s * u * a + c * v * b, h = Height(x + px, y + py);
 			if (Of(x + px * 0.72, y + py * 0.72).Room < Low) // its edge is thin
 			{
 				return false;
@@ -349,16 +349,16 @@ public:
 	void Lift(const Piece& piece, double x, double y, double scale, double lean)
 	{
 		const Vec3 out = Outwards(x, y);
-		const double w = std::atan2(out.y, out.x) + 0.5 * Pi + Luck.Range(-0.3, 0.3), half = piece.Wide * 0.5 * scale, thick = piece.High * scale;
-		const double rise = std::tan(lean), up = Of(x, y).Floor + half * std::sin(lean) - 4.0;
+		const double w = Exact::Atan2(out.y, out.x) + 0.5 * Pi + Luck.Range(-0.3, 0.3), half = piece.Wide * 0.5 * scale, thick = piece.High * scale;
+		const double rise = Exact::Tan(lean), up = Of(x, y).Floor + half * Exact::Sin(lean) - 4.0;
 		Put(piece, {x, y, up}, w, Luck.Range(-0.12, 0.12), rise, scale);
-		Raise(x, y, w, piece.Long * 0.47 * scale, half * std::cos(lean), [&](double, double v) { return up + v * half * std::sin(lean) + thick; });
+		Raise(x, y, w, piece.Long * 0.47 * scale, half * Exact::Cos(lean), [&](double, double v) { return up + v * half * Exact::Sin(lean) + thick; });
 	}
 
 	/** Lets a piece down until it lies on three points around its middle, as a real one would. Where it would slide off, nothing happens. */
 	bool Drop(const Piece& piece, double x, double y, double yaw, double scale, double steepest)
 	{
-		const double c = std::cos(yaw), s = std::sin(yaw), a = piece.Long * 0.47 * scale, b = piece.Wide * 0.47 * scale;
+		const double c = Exact::Cos(yaw), s = Exact::Sin(yaw), a = piece.Long * 0.47 * scale, b = piece.Wide * 0.47 * scale;
 		constexpr int Along = 6, Across = 4, Count = Along * Across;
 		double high = 0.0, slopeU = 0.0, slopeV = 0.0, shortU = 1.0, shortV = 1.0;
 		for (int round = 0; round < 2; ++round)
@@ -401,7 +401,7 @@ public:
 			shortU = 1.0 / std::sqrt(1.0 + slopeU * slopeU);
 			shortV = 1.0 / std::sqrt(1.0 + slopeV * slopeV);
 		}
-		if (std::hypot(slopeU, slopeV) > steepest)
+		if (Exact::Hypot(slopeU, slopeV) > steepest)
 		{
 			return false;
 		}
@@ -423,8 +423,8 @@ public:
 	/** Drives a piece into the heap so that it stands out of it at an angle. */
 	void Stick(const Piece& piece, double x, double y, double yaw, double scale, double lean, double under)
 	{
-		const double rise = std::tan(lean), flat = std::cos(lean), a = piece.Long * 0.5 * scale;
-		Put(piece, {x + std::cos(yaw) * a * flat * (1.0 - 2.0 * under), y + std::sin(yaw) * a * flat * (1.0 - 2.0 * under), Height(x, y) + a * std::sin(lean) * (1.0 - 2.0 * under)},
+		const double rise = Exact::Tan(lean), flat = Exact::Cos(lean), a = piece.Long * 0.5 * scale;
+		Put(piece, {x + Exact::Cos(yaw) * a * flat * (1.0 - 2.0 * under), y + Exact::Sin(yaw) * a * flat * (1.0 - 2.0 * under), Height(x, y) + a * Exact::Sin(lean) * (1.0 - 2.0 * under)},
 			yaw, rise, Luck.Range(-0.2, 0.2), scale);
 	}
 
@@ -482,7 +482,8 @@ public:
 					if (crumbs && piece.Long > 50.0)
 					{
 						const double wide = (0.35 + piece.Long * 0.0045) * scale;
-						Put(Luck.Chance(0.5) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, floor}, Luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {wide, wide, wide});
+						const double yaw = Luck.Range(0.0, 2.0 * Pi);
+						Put(Luck.Chance(0.5) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, floor}, yaw, 0.0, 0.0, {wide, wide, wide});
 					}
 				}
 				else
@@ -501,7 +502,8 @@ public:
 		{
 			const Vec3 at = place();
 			const double wide = size * Luck.Range(0.75, 1.25);
-			Put(Luck.Chance(0.6) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, Height(at.x, at.y)}, Luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {wide, wide, wide});
+			const double yaw = Luck.Range(0.0, 2.0 * Pi);
+			Put(Luck.Chance(0.6) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, Height(at.x, at.y)}, yaw, 0.0, 0.0, {wide, wide, wide});
 		}
 	}
 
@@ -521,7 +523,7 @@ public:
 			for (int n = 0; n < 8; ++n)
 			{
 				const double w = 0.7854 * n, far = (n % 2 ? 0.45 : 0.95) * 150.0 * wide;
-				const Patch& p = Of(at.x + std::cos(w) * far, at.y + std::sin(w) * far);
+				const Patch& p = Of(at.x + Exact::Cos(w) * far, at.y + Exact::Sin(w) * far);
 				flat = flat && p.Room > 0.0 && std::fabs(p.Floor - here) < 1.0;
 			}
 			if (flat)
@@ -628,7 +630,7 @@ private:
 	/** A frame of the world at a place of the foot's, turned by yaw and laid into the plane with these slopes along and across. */
 	Frame Lying(const Vec3& at, double yaw, double slopeU, double slopeV) const
 	{
-		const double c = std::cos(yaw), s = std::sin(yaw);
+		const double c = Exact::Cos(yaw), s = Exact::Sin(yaw);
 		const Vec3 x = Normalized({c, s, slopeU}), z = Normalized({-c * slopeU + s * slopeV, -s * slopeU - c * slopeV, 1.0}), y = Cross(z, x);
 		const auto turned = [&](const Vec3& v) { return Foot.X * v.x + Foot.Y * v.y + Foot.Z * v.z; };
 		return {Foot.ToWorld(at), turned(x), turned(y), turned(z)};
@@ -686,7 +688,7 @@ private:
 		for (int k = 0; k < 48; ++k)
 		{
 			const double w = 2.0 * Pi * k / 48.0, far = (k % 2 ? 0.97 : 0.8) * radius;
-			if (Of(x + std::cos(w) * far, y + std::sin(w) * far).Room < Low)
+			if (Of(x + Exact::Cos(w) * far, y + Exact::Sin(w) * far).Room < Low)
 			{
 				return 1e9;
 			}
@@ -695,7 +697,7 @@ private:
 		for (int k = 0; k < 40; ++k)
 		{
 			const double far = 0.2 * (1 + k / 8) - 0.05, w = 0.7854 * k + far;
-			const Patch& p = Of(x + std::cos(w) * far * radius, y + std::sin(w) * far * radius);
+			const Patch& p = Of(x + Exact::Cos(w) * far * radius, y + Exact::Sin(w) * far * radius);
 			sum += far * std::max(0.0, height * CoreHeight(far) - std::max(p.Want, 0.0)) / height;
 			all += far;
 		}
@@ -706,7 +708,7 @@ private:
 	template <class Top>
 	void Raise(double x, double y, double yaw, double a, double b, const Top& top, bool gravel = false)
 	{
-		const double c = std::cos(yaw), s = std::sin(yaw), reach = std::hypot(a, b);
+		const double c = Exact::Cos(yaw), s = Exact::Sin(yaw), reach = Exact::Hypot(a, b);
 		const int i0 = std::max(0, static_cast<int>((x - reach + HalfX) / Cell)), i1 = std::min(Columns - 1, static_cast<int>((x + reach + HalfX) / Cell) + 1);
 		const int j0 = std::max(0, static_cast<int>((y - reach + HalfY) / Cell)), j1 = std::min(Rows - 1, static_cast<int>((y + reach + HalfY) / Cell) + 1);
 		for (int j = j0; j <= j1; ++j)
@@ -749,7 +751,8 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 	for (const Vec3& at : bed.Border(260.0 * size))
 	{
 		const Vec3 out_ = bed.Outwards(at.x, at.y) * (luck.Range(-0.2, 0.7) * 200.0 * size);
-		bed.Lay(Blankets[Field], at.x + out_.x, at.y + out_.y, luck.Range(0.0, 2.0 * Pi), size * luck.Range(0.7, 1.05), 4.0);
+		const double scale = size * luck.Range(0.7, 1.05), yaw = luck.Range(0.0, 2.0 * Pi);
+		bed.Lay(Blankets[Field], at.x + out_.x, at.y + out_.y, yaw, scale, 4.0);
 	}
 	if (road)
 	{
@@ -759,7 +762,8 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 			const Vec3 out_ = bed.Outwards(at.x, at.y) * luck.Range(-40.0, 90.0);
 			if (luck.Chance(0.75))
 			{
-				bed.Lift(Road[kind], at.x + out_.x, at.y + out_.y, luck.Range(0.85, 1.15), luck.Range(0.10, 0.65));
+				const double tilt = luck.Range(0.10, 0.65), scale = luck.Range(0.85, 1.15);
+				bed.Lift(Road[kind], at.x + out_.x, at.y + out_.y, scale, tilt);
 			}
 		}
 	}
@@ -776,7 +780,8 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 			const Piece& piece = Plates[n < 3 ? static_cast<std::size_t>(luck.Unit() * 2.999) : 3];
 			if (piece.Long < longest * 1.2)
 			{
-				bed.Drop(piece, at.x + luck.Range(-60, 60), at.y + luck.Range(-60, 60), yaw, luck.Range(0.85, 1.05), 0.8);
+				const double scale = luck.Range(0.85, 1.05), y = at.y + luck.Range(-60, 60), x = at.x + luck.Range(-60, 60);
+				bed.Drop(piece, x, y, yaw, scale, 0.8);
 			}
 			yaw += luck.Range(-0.2, 0.2);
 		}
@@ -795,7 +800,8 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 		const Piece& piece = luck.Chance(0.33) ? Beams[1 + static_cast<std::size_t>(luck.Unit() * 4.99)] : Plates[4 + static_cast<std::size_t>(luck.Unit() * 5.99)];
 		if (piece.Long < longest)
 		{
-			bed.Stick(piece, at.x, at.y, luck.Range(0.0, 2.0 * Pi), luck.Range(0.85, 1.1), luck.Range(0.4, 1.05), luck.Range(0.32, 0.46));
+			const double deep = luck.Range(0.32, 0.46), tilt = luck.Range(0.4, 1.05), scale = luck.Range(0.85, 1.1), yaw = luck.Range(0.0, 2.0 * Pi);
+			bed.Stick(piece, at.x, at.y, yaw, scale, tilt, deep);
 		}
 	}
 	bed.Strew(Frames, bed.Beside * 0.08, std::min(longest * 0.7, 400.0), 0.8, outside);
@@ -826,7 +832,7 @@ inline std::size_t Nearest(const Vec3& size, double& stretch, Vec3& scale, bool 
 	for (std::size_t k = 0; k < (walls ? std::size(Fillers) : FirstWall); ++k)
 	{
 		const Vec3 s{size.x / Fillers[k].Long, size.y / Fillers[k].Wide, size.z / Fillers[k].High};
-		const double uneven = std::max({s.x, s.y, s.z}) / std::min({s.x, s.y, s.z}), cost = std::max(0.0, std::log(uneven) - 0.15) + 0.12 * std::fabs(std::log(s.x * s.y * s.z) / 3.0);
+		const double uneven = std::max({s.x, s.y, s.z}) / std::min({s.x, s.y, s.z}), cost = std::max(0.0, Exact::Log(uneven) - 0.15) + 0.12 * std::fabs(Exact::Log(s.x * s.y * s.z) / 3.0);
 		if (cost < least)
 		{
 			least = cost;
@@ -847,7 +853,7 @@ inline void Pile(const Frame& foot, double width, double height, unsigned seed, 
 	const double reach = width * 0.5, room = reach + 160.0 + reach * 0.5;
 	Heap(foot, room, room, [&](double x, double y)
 	{
-		const double far = std::hypot(x, y), side = far > 1.0 ? reach / far : 0.0; // its outline has bays, whatever its size
+		const double far = Exact::Hypot(x, y), side = far > 1.0 ? reach / far : 0.0; // its outline has bays, whatever its size
 		return height * 0.8 * CoreHeight(far / (reach * (0.95 + 0.17 * Wander(x * side, y * side, width * 1.3, seed)))) * (1.0 + 0.2 * Wander(x, y, reach, seed + 1u));
 	}, [&](double, double) { return 25.0 + reach * 0.11; }, false, seed, out, site, boxes);
 }
@@ -867,11 +873,11 @@ inline void Skirt(const Vec3& from, const Vec3& to, const Vec3& outwards, double
 		foot.X = foot.X * -1.0;
 		foot.Y = foot.Y * -1.0;
 	}
-	const double half = std::hypot(to.x - from.x, to.y - from.y) * 0.5, high = std::min(reach * 0.5, 480.0), room = reach * 1.5 + 160.0;
+	const double half = Exact::Hypot(to.x - from.x, to.y - from.y) * 0.5, high = std::min(reach * 0.5, 480.0), room = reach * 1.5 + 160.0;
 	Heap(foot, half + room, room, [&](double x, double y)
 	{
 		const double end = std::max(std::fabs(x) - half + reach * 0.25, 0.0);
-		return y < -0.3 * reach ? 0.0 : high * CoreHeight(std::hypot(end, y) / (reach * (0.92 + 0.2 * Wander(x, 0.0, reach * 1.6, seed)))) * (0.95 + 0.25 * Wander(x, y, reach, seed + 1u));
+		return y < -0.3 * reach ? 0.0 : high * CoreHeight(Exact::Hypot(end, y) / (reach * (0.92 + 0.2 * Wander(x, 0.0, reach * 1.6, seed)))) * (0.95 + 0.25 * Wander(x, y, reach, seed + 1u));
 	}, [&](double, double) { return 30.0 + reach * 0.13; }, false, seed, out, site, boxes);
 }
 
@@ -887,13 +893,13 @@ inline void Wreckage(const Frame& base, double half, const Vec3& way, double rea
 	const double high = std::min(reach * 0.56, 560.0), room = half + reach * 2.4;
 	const auto towards = [&](double x, double y) // 0 on the side it rose from, 1 where it leans
 	{
-		const double far = std::hypot(x, y);
+		const double far = Exact::Hypot(x, y);
 		return far < 1.0 ? 0.5 : Ramp((x * lean.x + y * lean.y) / far, -0.45, 0.6) * Ramp(x * lean.x + y * lean.y, -0.5 * half, 0.4 * half);
 	};
 	Heap(foot, room, room, [&](double px, double py)
 	{
 		const double x = px + shift.x, y = py + shift.y, dx = std::max(std::fabs(x) - half, 0.0), dy = std::max(std::fabs(y) - half, 0.0), k = towards(x, y);
-		return high * k * CoreHeight(std::hypot(dx, dy) / (reach * (0.3 + 0.65 * k) * (1.0 + 0.2 * Wander(x, y, reach * 1.7, seed)))) * (1.0 + 0.22 * Wander(x, y, reach, seed + 1u));
+		return high * k * CoreHeight(Exact::Hypot(dx, dy) / (reach * (0.3 + 0.65 * k) * (1.0 + 0.2 * Wander(x, y, reach * 1.7, seed)))) * (1.0 + 0.22 * Wander(x, y, reach, seed + 1u));
 	}, [&](double px, double py) { return Lerp(60.0, reach * 0.62, towards(px + shift.x, py + shift.y)); }, true, seed, out, site, boxes);
 }
 
@@ -914,13 +920,14 @@ inline void Scatter(const Vec3& centre, double radius, unsigned seed, PlacedList
 			far = luck.Unit();
 		}
 		const double w = luck.Range(0.0, 2.0 * Pi);
-		return Vec3{std::cos(w) * far * radius, std::sin(w) * far * radius, 0.0};
+		return Vec3{Exact::Cos(w) * far * radius, Exact::Sin(w) * far * radius, 0.0};
 	};
 	const int fields = static_cast<int>(1.0 + ground / 2600000.0);
 	for (int k = 0; k < fields; ++k)
 	{
 		const Vec3 at = thinning();
-		bed.Lay(Blankets[Field], at.x, at.y, luck.Range(0.0, 2.0 * Pi), luck.Range(0.5, 0.8), 1.0);
+		const double scale = luck.Range(0.5, 0.8), yaw = luck.Range(0.0, 2.0 * Pi);
+		bed.Lay(Blankets[Field], at.x, at.y, yaw, scale, 1.0);
 	}
 	bed.Crumbs(fields * 3, 1.2, thinning);
 	bed.Strew(Plates, ground * 0.022, std::min(radius * 0.5, 350.0), 0.7, thinning);
@@ -942,7 +949,7 @@ inline void Strewn(const DeckTile& bay, double share, PlacedList& out, RubbleBox
 	Random& luck = bed.Luck;
 	const double ground = 4.0 * Half * Half * share;
 	// On a floor that leans, most of it slid to the lower side.
-	const double slopeX = bay.At.X.z, slopeY = bay.At.Y.z, steep = std::hypot(slopeX, slopeY);
+	const double slopeX = bay.At.X.z, slopeY = bay.At.Y.z, steep = Exact::Hypot(slopeX, slopeY);
 	const auto place = [&]()
 	{
 		Vec3 at;
@@ -957,7 +964,8 @@ inline void Strewn(const DeckTile& bay, double share, PlacedList& out, RubbleBox
 		}
 		return at;
 	};
-	bed.Lay(Blankets[Field], luck.Range(-120.0, 120.0), luck.Range(-120.0, 120.0), luck.Range(0.0, 2.0 * Pi), luck.Range(0.6, 0.9), 3.0);
+	const double scale = luck.Range(0.6, 0.9), yaw = luck.Range(0.0, 2.0 * Pi), y = luck.Range(-120.0, 120.0), x = luck.Range(-120.0, 120.0);
+	bed.Lay(Blankets[Field], x, y, yaw, scale, 3.0);
 	bed.Strew(Plates, ground * 0.36, 440.0, 0.8, place);
 	bed.Strew(Frames, ground * 0.12, 400.0, 0.8, place);
 	bed.Strew(Metal, ground * 0.10, 300.0, 0.8, place);
@@ -985,7 +993,8 @@ inline void Stack(const Frame& foot, double length, int count, unsigned seed, Pl
 		bed.Strew(Lumps, length * length * 0.05, 130.0, 1.0, [&]() { Vec3 at = below(); at.x = std::fabs(at.x) * side; return at; });
 		if (length > 500.0 && k == 0)
 		{
-			bed.Drop(Beams[3], side * length * 0.3, luck.Range(-0.1, 0.1) * length, luck.Range(0.9, 2.2), 1.0, 0.8);
+			const double turned = luck.Range(0.9, 2.2), y = luck.Range(-0.1, 0.1) * length;
+			bed.Drop(Beams[3], side * length * 0.3, y, turned, 1.0, 0.8);
 		}
 		std::size_t kind = 0;
 		while (kind < 4 && Plates[kind].Long > wide * 1.18)
@@ -993,19 +1002,20 @@ inline void Stack(const Frame& foot, double length, int count, unsigned seed, Pl
 			++kind;
 		}
 		kind = std::min<std::size_t>(kind + (luck.Chance(0.5) ? 1 : 0), 4);
-		bed.Drop(Plates[kind], luck.Range(-0.07, 0.07) * length, luck.Range(-0.07, 0.07) * length, yaw, Clamp(wide / Plates[kind].Long, 0.82, 1.18), 0.9);
+		const double y = luck.Range(-0.07, 0.07) * length, x = luck.Range(-0.07, 0.07) * length;
+		bed.Drop(Plates[kind], x, y, yaw, Clamp(wide / Plates[kind].Long, 0.82, 1.18), 0.9);
 		yaw += luck.Range(-0.45, 0.45);
 		wide *= luck.Range(0.78, 0.96);
 	}
 	bed.Strew(Lumps, length * length * 0.06, 110.0, 1.0, [&]()
 	{
 		const double w = luck.Range(0.0, 2.0 * Pi), far = length * luck.Range(0.4, 0.75);
-		return Vec3{std::cos(w) * far, std::sin(w) * far, 0.0};
+		return Vec3{Exact::Cos(w) * far, Exact::Sin(w) * far, 0.0};
 	});
 	for (int k = 0; k < 3; ++k)
 	{
 		const double w = luck.Range(0.0, 2.0 * Pi);
-		const Vec3 at{std::cos(w) * length * 0.42, std::sin(w) * length * 0.36, 0.0};
+		const Vec3 at{Exact::Cos(w) * length * 0.42, Exact::Sin(w) * length * 0.36, 0.0};
 		bed.Put("Street/RubbleCrumbsA", {at.x, at.y, bed.Height(at.x, at.y)}, w, 0.0, 0.0, {1.2, 1.2, 1.2});
 	}
 	if (boxes)

@@ -20,6 +20,7 @@ z up. `--draft` is 480 x 270 in under a minute, without it the picture is 1280 x
 | `--beside game.jpg` | also writes `<picture>_beside.jpg`: the game on the left, the preview on the right |
 | `--reach 4000` | how far around the eye boxes, models and lamps are drawn, cm |
 | `--keep` | also writes the light itself as `<picture>.npy`, in cd/m², to develop it again with another exposure |
+| `--groups` | keeps the light of every kind of lamp apart in `<picture>.npz`. `mix.py <picture>.npz` lists them, `mix.py <picture>.npz out.png LampWall=0.5 windows=2` shows the room with other strengths in seconds |
 | `--size 1280 720`, `--samples 128`, `--threads 2`, `--noisy` | |
 
 On another machine: `pip install bpy numpy pillow` into a Python 3.13, a `g++` that knows C++20, `clang++`, `git lfs pull`, and

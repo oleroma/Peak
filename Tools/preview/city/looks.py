@@ -59,7 +59,7 @@ class Shelf:
         self.air = level["sky"]
         self.ambient, self.leak = lens[0] * self.air["sky_light"], lens[1]  # the leak is what Lumen lets into closed rooms, all of it from surfaces 10 m away
         self.moon, self.moon_bounce = lens[8] * self.air["moon"], lens[9]
-        self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]), bias=lens[10])
+        self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]), bias=lens[10], contrast=lens[11])
 
     def path(self, entry, name):
         for file in entry["files"]:

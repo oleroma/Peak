@@ -434,7 +434,7 @@ rough = lerp(lerp(0.85, 1.15, tone) + 0.35 * saturate(Grime * 1.6 - 0.4), 2.5, g
 def connect(material, results):
     """The nodes of a recipe that gives one for each result."""
     for key, result in results.items():
-        LIB.connect_material_property(result, "", getattr(PROP, peak_shine.PROPERTIES[key]))
+        peak_shine.connect(result, "", peak_shine.PROPERTIES[key])
     material.set_editor_property("tangent_space_normal", False)
 
 
@@ -1088,6 +1088,7 @@ def allow_nanite(path):
 
 def build_mesh(mesh, with_nanite):
     """Builds a mesh that PeakBake has described. The simple copy that rays and Lumen meet keeps every triangle: ours are few."""
+    unreal.load_module("StaticMeshEditor")  # it brings the subsystem, which an Unreal without windows has not loaded yet
     tools = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
     settings = tools.get_nanite_settings(mesh)
     settings.set_editor_property("enabled", with_nanite)

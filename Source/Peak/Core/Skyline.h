@@ -20,7 +20,7 @@ namespace PeakCore
 /** The same number between 0 and 1 for the same seed and index. */
 inline double Chance01(double seed, double index)
 {
-	const double s = std::sin(seed * 127.1 + index * 311.7 + 1.7) * 43758.5453;
+	const double s = Exact::Sin(seed * 127.1 + index * 311.7 + 1.7) * 43758.5453;
 	return s - std::floor(s);
 }
 
@@ -36,7 +36,7 @@ inline double SlotAge(double time, double seconds, double& slot)
 /** Brightness of a fire. Stays between 0.55 and 1.05. */
 inline double FireFlicker(double seed, double time)
 {
-	return 0.8 + 0.12 * std::sin(time * 11.0 + seed) + 0.08 * std::sin(time * 23.7 + seed * 2.0) + 0.05 * std::sin(time * 4.3 + seed * 3.0);
+	return 0.8 + 0.12 * Exact::Sin(time * 11.0 + seed) + 0.08 * Exact::Sin(time * 23.7 + seed * 2.0) + 0.05 * Exact::Sin(time * 4.3 + seed * 3.0);
 }
 
 /** What the shock did to a lamp. */
@@ -106,7 +106,7 @@ inline double LightOnGround(const LampLook& lamp, double below, double aside)
 {
 	const double squared = below * below + aside * aside, cosine = below / std::sqrt(squared);
 	const double fade = std::max(1.0 - squared / (lamp.Reach * lamp.Reach), 0.0);
-	const double inner = std::cos(LampInnerDeg * Pi / 180.0), outer = std::cos(LampOuterDeg * Pi / 180.0);
+	const double inner = Exact::Cos(LampInnerDeg * Pi / 180.0), outer = Exact::Cos(LampOuterDeg * Pi / 180.0);
 	const double cone = Clamp((cosine - outer) / (inner - outer), 0.0, 1.0);
 	return lamp.Brightness * std::pow(fade, lamp.Falloff) * cone * cone * cosine;
 }
@@ -144,7 +144,7 @@ inline FlashState DistantFlash(double time, int sites)
 	const auto pulse = [age](double start, double height)
 	{
 		const double t = age - start;
-		return t <= 0.0 ? 0.0 : height * std::min(t / 0.04, 1.0) * std::exp(-t / 0.3);
+		return t <= 0.0 ? 0.0 : height * std::min(t / 0.04, 1.0) * Exact::Exp(-t / 0.3);
 	};
 	flash.Site = DistantSite(slot, sites);
 	flash.Strength = Clamp(pulse(0.0, 1.0) + pulse(0.25 + 0.3 * Chance01(9.0, slot), 0.6) + pulse(0.9, 0.35), 0.0, 1.0) * Ramp(3.0 - age, 0.0, 0.5);
@@ -184,11 +184,11 @@ inline Drift PaperDrift(double seed, double life)
 	const double way = Ramp(life, 0.0, 0.6);
 	const double side = Chance01(seed, 1.0), deep = Chance01(seed, 2.0), spin = Chance01(seed, 3.0);
 	Drift d;
-	d.Offset.x = (side - 0.5) * 300.0 + 45.0 * std::sin(way * 7.0 + spin * 6.0) * (1.0 - way);
+	d.Offset.x = (side - 0.5) * 300.0 + 45.0 * Exact::Sin(way * 7.0 + spin * 6.0) * (1.0 - way);
 	d.Offset.y = Lerp(-260.0, 130.0 + 200.0 * deep, way);
-	d.Offset.z = 0.6 + (1.0 - way * way) * (275.0 + 20.0 * std::sin(way * 15.0 + side * 6.0));
+	d.Offset.z = 0.6 + (1.0 - way * way) * (275.0 + 20.0 * Exact::Sin(way * 15.0 + side * 6.0));
 	d.Yaw = spin * 6.0 + way * 5.0;
-	d.Tilt = 1.1 * std::sin(way * 19.0 + deep * 6.0) * std::sqrt(1.0 - way);
+	d.Tilt = 1.1 * Exact::Sin(way * 19.0 + deep * 6.0) * std::sqrt(1.0 - way);
 	d.Size = Ramp(life, 0.0, 0.04) * Ramp(1.0 - life, 0.0, 0.04);
 	return d;
 }
@@ -198,9 +198,9 @@ inline Drift DustDrift(double seed, double life)
 {
 	const double side = Chance01(seed, 1.0), deep = Chance01(seed, 2.0), high = Chance01(seed, 3.0);
 	Drift d;
-	d.Offset.x = (side - 0.5) * 360.0 + 25.0 * std::sin(life * 9.0 + deep * 6.0);
+	d.Offset.x = (side - 0.5) * 360.0 + 25.0 * Exact::Sin(life * 9.0 + deep * 6.0);
 	d.Offset.y = Lerp(-120.0, 120.0 + 220.0 * deep, life);
-	d.Offset.z = Lerp(95.0 + 220.0 * high, 90.0 + 130.0 * high, life) + 8.0 * std::sin(life * 21.0 + side * 6.0);
+	d.Offset.z = Lerp(95.0 + 220.0 * high, 90.0 + 130.0 * high, life) + 8.0 * Exact::Sin(life * 21.0 + side * 6.0);
 	d.Size = Ramp(life, 0.0, 0.15) * Ramp(1.0 - life, 0.0, 0.15) * (0.6 + 0.8 * high);
 	return d;
 }
@@ -238,6 +238,7 @@ inline std::vector<Hole> FindHoles(const CityLayout& city)
 struct ParkedCar
 {
 	Frame At; // on the ground below its middle, X forwards
+	PropKind Kind = PropKind::Sedan;
 	bool LightsOn = false;
 	bool Burning = false;
 };
@@ -265,7 +266,14 @@ inline std::vector<ParkedCar> FindCars(const CityLayout& city)
 		}
 		for (const Fire& f : city.Fires)
 		{
-			car.Burning = car.Burning || std::hypot(f.Position.x - car.At.Origin.x, f.Position.y - car.At.Origin.y) < 60.0;
+			car.Burning = car.Burning || Exact::Hypot(f.Position.x - car.At.Origin.x, f.Position.y - car.At.Origin.y) < 60.0;
+		}
+		for (const PropPlace& prop : city.Props)
+		{
+			if ((prop.Kind == PropKind::Hatch || prop.Kind == PropKind::Offroad) && Length(prop.At.Origin - car.At.Origin) < 60.0)
+			{
+				car.Kind = prop.Kind;
+			}
 		}
 	}
 	return cars;
@@ -328,7 +336,7 @@ inline std::vector<Frame> FindBeams(const CityLayout& city)
 		double away = 1e30;
 		for (const Vec3& at : walk)
 		{
-			away = std::min(away, std::hypot(at.x - lit.x, at.y - lit.y));
+			away = std::min(away, Exact::Hypot(at.x - lit.x, at.y - lit.y));
 		}
 		if (!blocked)
 		{
@@ -389,6 +397,39 @@ struct SkyGlow
 };
 
 enum class CarLight : uint8_t { White, Red, Hazard, Beacon, Street, Count }; // the last is the head of a street lamp
+
+/** What glows on a parked car, a finger's breadth in front of the lamps of its model. */
+struct CarBulb
+{
+	Vec3 At, Size; // in the axes of the car
+	CarLight Kind;
+};
+
+/** The red lamps of a car whose lights were left on, and the blinking ones that every second car of a street has. */
+inline std::vector<CarBulb> BulbsOf(const ParkedCar& car, bool blinks)
+{
+	std::vector<CarBulb> bulbs;
+	if (car.Burning)
+	{
+		return bulbs;
+	}
+	// Measured on Props/CarSedanOpen, CarHatchback and CarSuv.
+	const Vec3 front = car.Kind == PropKind::Hatch ? Vec3{193, 63, 77} : car.Kind == PropKind::Offroad ? Vec3{205, 64, 82} : Vec3{196, 61, 67};
+	const Vec3 back = car.Kind == PropKind::Hatch ? Vec3{-205, 62, 90} : car.Kind == PropKind::Offroad ? Vec3{-210, 68, 85} : Vec3{-210, 64, 80};
+	for (const double side : {-1.0, 1.0})
+	{
+		if (car.LightsOn || blinks)
+		{
+			bulbs.push_back({{front.x, front.y * side, front.z}, {4, 9, 5}, CarLight::Hazard});
+			bulbs.push_back({{back.x, back.y * side, back.z}, {4, 9, 5}, CarLight::Hazard});
+		}
+		if (car.LightsOn)
+		{
+			bulbs.push_back({{back.x, (back.y - 13.0) * side, back.z}, {4, 15, 7}, CarLight::Red});
+		}
+	}
+	return bulbs;
+}
 
 struct SkyLamp
 {
@@ -454,7 +495,7 @@ public:
 		int count = 0;
 		for (const SkyBlock& block : Blocks)
 		{
-			if (std::hypot(block.Centre.x - PlotX, block.Centre.y) > Reach * 0.8)
+			if (Exact::Hypot(block.Centre.x - PlotX, block.Centre.y) > Reach * 0.8)
 			{
 				ground.Fire.z += block.Fire.z;
 				++count;
@@ -489,12 +530,12 @@ private:
 			// Spread around the plot, near and far in turn, so that every side has something and nothing repeats.
 			const double angle = (n + Rng.Range(0.15, 0.85)) * 2.0 * Pi / FireCount;
 			double distance = n % 3 == 0 ? Rng.Range(21000, 30000) : n % 3 == 1 ? Rng.Range(60000, 80000) : Rng.Range(38000, 52000);
-			while (Inside(plan.Whole, {PlotX + std::cos(angle) * distance, std::sin(angle) * distance, 0}, 5000.0))
+			while (Inside(plan.Whole, {PlotX + Exact::Cos(angle) * distance, Exact::Sin(angle) * distance, 0}, 5000.0))
 			{
 				distance += 1000.0;
 			}
 			SkyFire fire;
-			fire.Base = {PlotX + std::cos(angle) * distance, std::sin(angle) * distance, GroundZ};
+			fire.Base = {PlotX + Exact::Cos(angle) * distance, Exact::Sin(angle) * distance, GroundZ};
 			fire.Height = distance * Rng.Range(0.7, 1.05) + 8000.0;
 			fire.Width = fire.Height * Rng.Range(0.65, 0.85);
 			fire.Heat = Rng.Range(0.6, 1.2);
@@ -518,7 +559,7 @@ private:
 		Vec3 light;
 		for (const SkyFire& fire : Fires)
 		{
-			const double dx = fire.Base.x - at.x, dy = fire.Base.y - at.y, gap = std::hypot(dx, dy);
+			const double dx = fire.Base.x - at.x, dy = fire.Base.y - at.y, gap = Exact::Hypot(dx, dy);
 			const double strength = fire.Heat / (1.0 + gap * gap / (Near * Near));
 			light.x += dx / std::max(gap, 1.0) * strength;
 			light.y += dy / std::max(gap, 1.0) * strength;
@@ -526,8 +567,8 @@ private:
 			{
 				const double share = (n + 0.5) / Steps;
 				const Vec3 there = eye + way * share;
-				const double off = std::hypot(fire.Base.x - there.x, fire.Base.y - there.y);
-				light.z += 0.055 * fire.Heat * std::exp(-far * share / Thick) / (1.0 + off * off / (Near * Near)) * far / Steps / (Pi * Near);
+				const double off = Exact::Hypot(fire.Base.x - there.x, fire.Base.y - there.y);
+				light.z += 0.055 * fire.Heat * Exact::Exp(-far * share / Thick) / (1.0 + off * off / (Near * Near)) * far / Steps / (Pi * Near);
 			}
 		}
 		return light;
@@ -535,7 +576,7 @@ private:
 
 	static double Near(const Vec3& lot, double x, double y, double radius)
 	{
-		return 1.0 - Ramp(std::hypot(lot.x - x, lot.y - y), 0.0, radius);
+		return 1.0 - Ramp(Exact::Hypot(lot.x - x, lot.y - y), 0.0, radius);
 	}
 
 	/** What a quarter is like. */
@@ -551,7 +592,7 @@ private:
 		double toFire = 1e30;
 		for (const SkyFire& f : Fires)
 		{
-			toFire = std::min(toFire, std::hypot(f.Base.x - lot.x, f.Base.y - lot.y));
+			toFire = std::min(toFire, Exact::Hypot(f.Base.x - lot.x, f.Base.y - lot.y));
 		}
 		const bool ablaze = toFire < 6500.0, lit = !ablaze && HasPower(i, j);
 		// Offices stand under white lamps, old and quiet quarters under sodium.
@@ -559,14 +600,14 @@ private:
 		// Three clusters of towers give the horizon a shape, and every side of the arena one to look at.
 		const double tall = std::max({Near(lot, 32000, -40000, 25000), Near(lot, -52000, 20000, 27000), Near(lot, 20000, 62000, 24000)});
 		const double lamps = lit ? Rng.Range(0.7, 1.2) * (taste < 0.6 && tall < 0.2 ? 1.0 : -1.0) : 0.0;
-		return {{ablaze ? District::Burning : lit ? District::Lit : District::Dark, Front::Flats, 0, lamps, std::hypot(lot.x - PlotX, lot.y)}, taste, tall};
+		return {{ablaze ? District::Burning : lit ? District::Lit : District::Dark, Front::Flats, 0, lamps, Exact::Hypot(lot.x - PlotX, lot.y)}, taste, tall};
 	}
 
 	void FillLot(int i, int j)
 	{
 		const Vec3 lot = LotCentre(i, j);
 		const double half = (Pitch - Street) * 0.5;
-		if (std::hypot(lot.x - PlotX, lot.y) > Reach || InGap(lot.x, lot.y))
+		if (Exact::Hypot(lot.x - PlotX, lot.y) > Reach || InGap(lot.x, lot.y))
 		{
 			return;
 		}
@@ -753,7 +794,7 @@ private:
 		SkyBlock road;
 		road.Half = {street.Length() * 0.5, street.Half, 20.0};
 		road.Centre = {middle.x, middle.y, (ofPlan ? StreetPlan::Ground : GroundZ - 4.0) - static_cast<double>(number) - road.Half.z};
-		road.Yaw = std::atan2(street.Along().y, street.Along().x) * RadToDeg;
+		road.Yaw = Exact::Atan2(street.Along().y, street.Along().x) * RadToDeg;
 		road.Look = Front::Avenue;
 		road.BurningStorey = street.Walk;
 		road.StreetLight = ofPlan || HasPower(LotAt(middle.x - PlotX), LotAt(middle.y)) ? 1.0 : 0.0;
@@ -890,7 +931,7 @@ private:
 	/** What was built around the origin gets its place. */
 	void MoveTo(const Frame& place, size_t blocks, size_t smokes)
 	{
-		const double yaw = std::atan2(place.X.y, place.X.x) * RadToDeg;
+		const double yaw = Exact::Atan2(place.X.y, place.X.x) * RadToDeg;
 		for (size_t n = blocks; n < Blocks.size(); ++n)
 		{
 			Blocks[n].Centre = place.ToWorld(Blocks[n].Centre);
@@ -907,7 +948,7 @@ private:
 	{
 		SkyLamp lamp;
 		lamp.At = at;
-		lamp.Size = size + 90.0 * std::hypot(at.x - PlotX, at.y) / 52000.0;
+		lamp.Size = size + 90.0 * Exact::Hypot(at.x - PlotX, at.y) / 52000.0;
 		lamp.Kind = kind;
 		Lamps.push_back(lamp);
 	}
@@ -939,7 +980,7 @@ private:
 			}
 		}
 		// The plan lies at the end the traffic goes to, or at the one it comes from.
-		const bool leaves = std::hypot(way.From.x - PlotX, way.From.y) < std::hypot(way.To.x - PlotX, way.To.y);
+		const bool leaves = Exact::Hypot(way.From.x - PlotX, way.From.y) < Exact::Hypot(way.To.x - PlotX, way.To.y);
 		const std::vector<double> lanes = way.Lanes();
 		for (size_t lane = 1; lane + 1 < lanes.size(); ++lane)
 		{
@@ -1142,7 +1183,7 @@ private:
 		site.Seed = NextSeed();
 		Put(site, foot, hx, hy, high, site.Look);
 		// Two slabs lean against each other, and an attic closes the gap below them.
-		const double pitch = Rng.Range(28.0, 42.0), rise = deep * std::tan(pitch * DegToRad), slope = deep / std::cos(pitch * DegToRad) * 0.5 + 25.0;
+		const double pitch = Rng.Range(28.0, 42.0), rise = deep * Exact::Tan(pitch * DegToRad), slope = deep / Exact::Cos(pitch * DegToRad) * 0.5 + 25.0;
 		const Vec3 top = foot + Vec3{0, 0, high};
 		for (const double way : {-1.0, 1.0})
 		{
@@ -1281,7 +1322,8 @@ private:
 		}
 		const Vec3 roof = middle + Vec3{0, 0, top};
 		const double plant = Rng.Range(500, 1000);
-		Put(site, roof, x * Rng.Range(0.55, 0.85), y * Rng.Range(0.55, 0.85), plant, Front::Blank).BurningStorey = 0;
+		const double plantY = y * Rng.Range(0.55, 0.85), plantX = x * Rng.Range(0.55, 0.85);
+		Put(site, roof, plantX, plantY, plant, Front::Blank).BurningStorey = 0;
 		double peak = top + plant;
 		if (Rng.Chance(0.45))
 		{
@@ -1318,7 +1360,7 @@ private:
 				SkyLamp lamp;
 				const double side = lane * (Rng.Chance(0.5) ? 180.0 : 500.0);
 				lamp.At = alongX ? Vec3{PlotX + at, line + side, 0} : Vec3{PlotX + line + side, at, 0};
-				const double distance = std::hypot(lamp.At.x - PlotX, lamp.At.y);
+				const double distance = Exact::Hypot(lamp.At.x - PlotX, lamp.At.y);
 				if (InGap(lamp.At.x, lamp.At.y) || distance > 52000.0)
 				{
 					continue;

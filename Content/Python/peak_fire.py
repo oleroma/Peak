@@ -17,7 +17,7 @@ NUMBERS = {
     "Reach": 0.1,     # how far things move until the next picture at most, in shares of a picture
     "Opacity": 1.0,
 }
-FLAMES = {"Glow": 26.0}  # candela per square metre of thick flame at 1600 K
+FLAMES = {"Glow": 72.0}  # candela per square metre of thick flame at 1600 K: together about as much light as LightOfFire in Core/Lamps.h gives
 SMOKE = {"Heat": 1.0}    # light of the fire below, on smoke that is right above it
 
 # Where in the sheet the two pictures are that belong to this moment, and what they hold there: a and b.
