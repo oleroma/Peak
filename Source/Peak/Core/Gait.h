@@ -27,6 +27,8 @@ struct GaitInput
 	double Hold = 0.0;      // 1 with both hands on a gun
 	double Aim = 0.0;       // 1 with the eye at the sights
 	double Carry = 0.0;     // 1 with the gun across the chest instead of at the shoulder, RunCarry::Share
+	double Shouldered = 0.0; // 1 for somebody seen from outside, as in GunHold: leans into the gun when aiming
+	double Stance = 0.0;    // for them GunStance of their gun: 1 square behind it, -1 with the left shoulder ahead
 	double Corner = 0.0;    // the side of cover whose edge is at hand, -1 the left one, 1 the right one, 0 none
 	double Limp = 0.0;      // 0 sound, 1 can hardly put weight on it
 	double LimpSide = 0.0;  // -1 left, 1 right
@@ -865,15 +867,17 @@ private:
 		const Vec3 pull = Yawed(Pull, -in.YawDeg) * (1.0 / 1700.0);
 		const double ahead = Clamp(pull.x, -1.0, 1.0), aside = Clamp(pull.y, -1.0, 1.0);
 		const double ready = hold * (1.0 - std::max(sprint, in.Carry)), carry = hold * in.Carry;
+		const double stance = Squared.Step(in.Stance * in.Shouldered, 9.0, dt) * ready, isosceles = std::max(stance, 0.0), bladed = std::max(-stance, 0.0);
 
 		// How the trunk is held. The chest turns against the hips and stays quiet behind a gun.
 		Tilt chest, hips, head;
 		const double steady = 1.0 - .75 * std::max(ready, in.Aim);
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
 			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X
-			+ carry * go * (5.0 * run + 3.0 * sprint);
+			+ carry * go * (5.0 * run + 3.0 * sprint) + 6.0 * in.Shouldered * in.Aim * ready * up * (1.0 - .7 * crouch);
 		chest.Roll = lean + (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 8.0 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
-		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X;
+		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X
+			+ 9.0 * bladed - 14.0 * isosceles;
 		const double twisted = Wrap(Feet[0].Yaw + Wrap(Feet[1].Yaw - Feet[0].Yaw) * .5 - in.YawDeg - Lerp(1, 16.5, hold)), turned = Clamp(twisted, -50.0, 50.0) * (1.0 - Ramp(std::fabs(twisted), 110, 180));
 		hips.Yaw = 15.0 * ready + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
 		// Somebody who kneels bows, and with the chest turned right that takes the ribs and the belly out to the left, 5 cm at
@@ -887,7 +891,7 @@ private:
 		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
 		const double square = 1.0 - std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
-		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim + HeadRoll.X;
+		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
 
 		// Where the head goes: with the aim, and a little with every step. Over a gun it stays level, because the player
@@ -931,7 +935,7 @@ private:
 		// The hips hardly go with it, the feet none.
 		// At a left corner, and leaning far to the left anywhere, the chest stays behind instead: there it would be the
 		// first thing to be seen. To the right it goes less than half as far, so that neither side is much the better one to peek from.
-		const double braced = square * in.Aim * ready;
+		const double braced = square * in.Aim * ready * (1.0 - isosceles);
 		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
@@ -2039,7 +2043,7 @@ private:
 	double Haste = 0.0;            // how fast they were
 	GaitFollow Stopped;            // 1 while they lean against it
 	Foot Feet[2];
-	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft;
+	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft, Squared;
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{

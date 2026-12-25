@@ -780,6 +780,20 @@ inline ShapeFrame GunInHand(const BodyBones& bones, WeaponId id, double yawDeg, 
 	return gun;
 }
 
+/** How people seen from outside stand behind a gun, for GaitInput::Stance: square behind a pistol, side on behind a long stock. */
+inline double GunStance(WeaponId id) { return id == WeaponId::Glock17 ? 1.0 : id == WeaponId::M870 ? -1.0 : 0.0; }
+
+/** How far their hands turn around the grip towards the forearm, in degrees: fingers up and fingers to the right. */
+struct HandTurn
+{
+	double Up, Right;
+};
+inline HandTurn TurnTowardsArm(WeaponId id, bool left)
+{
+	const bool pistol = id == WeaponId::Glock17;
+	return left ? (pistol ? HandTurn{12, 12} : HandTurn{0, 0}) : pistol ? HandTurn{8, -8} : HandTurn{id == WeaponId::M870 ? 23.0 : 18.0, -15};
+}
+
 struct BodyPlacements
 {
 	BodyPlacement Pieces[static_cast<int>(BodyPiece::Count)];
@@ -840,14 +854,21 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			const HandHold grip = i == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, i == 0);
 			ShapeFrame holding = hold.Gun.Inside(grip.At);
 			Vec3 held = holding.Point(grip.Wrist);
-			const double tucked = i == 1 && hold.Id != WeaponId::Glock17 ? hold.Shouldered * (1.0 - hold.Carried) : 0.0;
-			if (tucked > 0.0)
+			const bool pistol = hold.Id == WeaponId::Glock17;
+			const HandTurn turn = TurnTowardsArm(hold.Id, i == 0);
+			double outside = hold.Shouldered * (1.0 - hold.Carried);
+			if (outside > 0.0 && i == 0 && hold.Left)
 			{
-				// The shoulder comes up to the stock, and the wrist sinks behind the grip towards the elbow.
-				shoulder += chest.Z * (4.0 * tucked * firm);
-				const Vec3 pivot = holding.Origin;
-				const double turn = 16.0 * tucked * DegToRad;
-				holding = {pivot, RotateAround(holding.X, holding.Y, -turn), holding.Y, RotateAround(holding.Z, holding.Y, -turn)};
+				outside *= 1.0 - Ramp(Length(grip.At.Origin - HoldOf(hold.Id, true).At.Origin), 0.0, 6.0); // a hand at work is where the work is
+			}
+			const double tucked = i == 1 && !pistol ? outside : 0.0;
+			shoulder += chest.Z * (4.0 * tucked * firm); // comes up to the stock
+			if (outside > 0.0 && turn.Up != 0.0)
+			{
+				// The wrist sinks behind the grip and comes round it towards the elbow.
+				const double rise = -turn.Up * outside * DegToRad, aside = turn.Right * outside * DegToRad;
+				const Vec3 x = RotateAround(holding.X, holding.Z, aside), y = RotateAround(holding.Y, holding.Z, aside);
+				holding = {holding.Origin, RotateAround(x, y, rise), y, RotateAround(holding.Z, y, rise)};
 				held = holding.Point(grip.Wrist);
 			}
 			// The shoulder blade slides forward after a far hand.
@@ -858,7 +879,6 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);
 			// Elbows hang under the gun, the firing one a little further out. Those of a pistol spread, so that the shooter sees
 			// it between the forearms and not behind them.
-			const bool pistol = hold.Id == WeaponId::Glock17;
 			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : Lerp(.62, .3, tucked);
 			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, pistol ? 1.7 : i == 0 ? 1.0 : 1.3, hold.Carried)) - chest.X * Lerp(.25, .55, hold.Carried);
 			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));

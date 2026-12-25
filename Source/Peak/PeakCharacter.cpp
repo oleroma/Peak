@@ -761,6 +761,8 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Hold = Grasp;
 	In.Aim = Ads;
 	In.Carry = Across.Share();
+	In.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
+	In.Stance = GunStance(ShownGun);
 	In.Corner = Corner.Side();
 	In.Limp = Condition.Limp;
 	In.LimpSide = Condition.LimpSide;
@@ -906,7 +908,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		bGunDropped = false;
 		FTransform InView = PeakBody::ToTransform(Held3D.Gun);
-		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside) - FVector(CornerWay.BackCm, 0.0, 0.0);
+		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm, 0.0, 0.0);
 		FRotator Carried(CornerWay.DipDeg, 0.0, 0.0);
 		if (IsPlayerControlled())
 		{

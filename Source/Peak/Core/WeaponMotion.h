@@ -156,9 +156,9 @@ inline Vec3 ShoulderedHold(WeaponId id, double aimed)
 	const auto between = [aimed](const Vec3& ready, const Vec3& up) { return ready * (1.0 - aimed) + up * aimed; };
 	switch (id)
 	{
-	case WeaponId::Glock17: return {};
+	case WeaponId::Glock17: return between({5, -7, 0}, {8, 0, 0}); // arms nearly straight
 	case WeaponId::AKM: return between({9, 0, 0}, {8, 0, -3});
-	case WeaponId::M870: return between({8, 0, 0}, {2, 0, -3});
+	case WeaponId::M870: return between({6, 0, 0}, {0, 0, -3}); // its pump is far away for the other hand
 	default: return between({9, 0, 0}, {11, 0, -3});
 	}
 }
@@ -1067,4 +1067,15 @@ private:
 	HandPoint ShownHand;
 	Random Dice{870};
 };
+
+/**
+ * The share of ShoulderedHold while a gun is handled. The pouches stay on the vest: a hand that reaches for one draws the gun
+ * in to the body, and it goes out again as the hand comes back.
+ */
+inline double HeldOut(WeaponId id, const GunPose& pose)
+{
+	const double ahead = pose.Gun.Point(pose.Left.At.Point(pose.Left.Wrist)).x; // of the eye
+	const double t = Ramp(ahead, 8.0, id == WeaponId::M870 ? 35.0 : 24.0);
+	return t * t * (3.0 - 2.0 * t);
+}
 }
