@@ -12,7 +12,7 @@
 //     square  x y                     nobody built on the block with this spot
 //     play    x y  x y ...            the player's world, convex
 //     last    x y  x y                the road where the way ends, and the way to go
-//     layout  corner                  instead of all that: StreetPlan::TheCorner()
+//     layout  corner  x y  x y ...    instead of all that: StreetPlan::TheCorner() with this base of the northern tower
 #include <cstdio>
 #include <iostream>
 #include <sstream>
@@ -70,7 +70,9 @@ int main()
 		line >> what;
 		if (what == "layout")
 		{
-			plan = StreetPlan::TheCorner();
+			line >> what;
+			const Footprint north = ReadFootprint(line);
+			plan = north.empty() ? StreetPlan::TheCorner() : StreetPlan::TheCorner(north);
 			ready = true;
 		}
 		else if (what == "ground")

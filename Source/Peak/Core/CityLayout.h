@@ -31,6 +31,7 @@
 #include "Placed.h"
 #include "PropModels.h"
 #include "StreetPlan.h"
+#include "Vehicles.h"
 
 namespace PeakCore
 {
@@ -5992,15 +5993,17 @@ private:
 	void BuildHouses();
 	void BuildPavements();
 	void PaintRoads();
-	void AddStreetLamp(const Frame& foot, bool lit);
+	void AddStreetLamp(const Frame& foot, bool tall, bool lit);
 	void LightTheStreets();
+	void DressStreets();
 	void SetOutCafes();
 	void StrewRubble();
-	void AddStoppedCar(const Frame& at, double fate);
+	void PileUp();
+	void AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit);
+	void AddStoppedCar(const Frame& at, double fate, bool parked);
 	void StopTraffic();
 	void CloseStreets();
 	void BuildLastStretch();
-	void DressBus(size_t from, const Frame& bus);
 	void LightTheLastPost();
 
 	void LinkNavigation()
