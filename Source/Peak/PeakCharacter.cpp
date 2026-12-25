@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/Gear.h"
 #include "Core/Outline.h"
@@ -89,6 +90,8 @@ APeakCharacter::APeakCharacter(const FObjectInitializer& ObjectInitializer)
 	UCapsuleComponent* Capsule = GetCapsuleComponent();
 	Capsule->InitCapsuleSize(30.0f, 90.0f);
 	Capsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore); // bullets test the body itself
+	Capsule->SetGenerateOverlapEvents(false); // there are no triggers, so nobody has to look for them at every step
+	GetMesh()->PrimaryComponentTick.bCanEverTick = false; // the engine's own body stays empty, see UPeakPerson
 
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->NavAgentProps.bCanCrouch = true;
@@ -522,6 +525,10 @@ void APeakCharacter::UpdateFill(double DeltaSeconds)
 	const FVector Chest = ChestLocation();
 	const bool bLit = Game && Game->City() && Game->City()->HasPower() && Viewer;
 	const double Wanted = bLit ? APeakBot::FillAt(Game->City()->Layout(), Chest, FVector::Dist(Chest, Viewer->GetCameraLocation())) : 0.0;
+	if (FMath::Abs(Wanted - Fill) < 0.004 && (Wanted > 0.0 || Fill <= 0.0))
+	{
+		return; // nobody sees that, and it would go to every part of the body and the gun
+	}
 	const double Next = FMath::Abs(Wanted - Fill) < 0.01 ? Wanted : FMath::Lerp(Fill, Wanted, 0.35);
 	if (Next == Fill)
 	{
@@ -1200,6 +1207,10 @@ void APeakCharacter::UpdateBodyMeshes()
 		const BodyPlacements Places = PlaceBody(Pose, Grip);
 		for (int32 Index = 0; Index < BodyModels.Num(); ++Index)
 		{
+			if (!BodyModels[Index]->GetAttachParent())
+			{
+				continue; // the real person is drawn instead, see UPeakPerson::Wear
+			}
 			const BodyPlacement& Place = Places.Pieces[Index];
 			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
 			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, 1.0, Place.Length)));

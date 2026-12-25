@@ -442,10 +442,12 @@ void APeakGameMode::Tick(float DeltaSeconds)
 	int32 Bots = 0;
 	const double ReplaceSeconds = StoryActor ? PeakGameModeDetail::StoryReplaceSeconds : PeakGameModeDetail::BotReplaceSeconds;
 	Everyone.RemoveAll([](const TObjectPtr<APeakCharacter>& Character) { return !IsValid(Character); });
+	const bool bLookBehind = Now >= NextLookBehind;
+	NextLookBehind = bLookBehind ? Now + 0.25 : NextLookBehind;
 	for (const TObjectPtr<APeakCharacter>& Character : Everyone)
 	{
 		double DeadFor = 0.0;
-		if (Character->Team == 1 && Character->Body().Alive() && IsLeftBehind(*Character))
+		if (bLookBehind && Character->Team == 1 && Character->Body().Alive() && IsLeftBehind(*Character))
 		{
 			Expired.Add(Character.Get());
 			continue;

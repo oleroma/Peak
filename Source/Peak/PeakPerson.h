@@ -24,6 +24,9 @@ public:
 	/** The bones as they are drawn now, or null before the first frame. */
 	const PeakCore::PersonPose* DrawnBones() const { return bPlaced ? &Drawn : nullptr; }
 
+	/** The engine's own tick asks for this a second time every frame. It still chooses the level of detail, but the bones only change in Follow. */
+	virtual void RefreshBoneTransforms(FActorComponentTickFunction* TickFunction = nullptr) override;
+
 private:
 	bool FindBones();
 
@@ -36,6 +39,8 @@ private:
 	};
 	TArray<FBone> Bones; // in the order of the mesh
 	TArray<FTransform> Placed;
+	TArray<FTransform> Wanted;    // like BoneSpaceTransforms, before it is known whether anything moved
+	int32 SentLevel = INDEX_NONE; // level of detail that the bones were last worked out for
 	PeakCore::LeftHandWork LeftHand;
 	PeakCore::PersonPose Drawn;
 	bool bPlaced = false;

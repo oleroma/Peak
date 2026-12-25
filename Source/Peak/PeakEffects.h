@@ -124,7 +124,11 @@ private:
 	bool bFiresBurn = true;
 	TArray<FParticle> Particles;
 	bool bParticlesShown = false;
+	bool bKindShown[static_cast<int32>(EBit::Count)] = {}; // whether the mesh of that kind still shows bits from the last frame
 	int32 NextParticle = 0;
+	bool bTracersShown = false;
+	bool bDriftShown = false;  // paper and ash
+	bool bSparksShown = false; // of the cut cables
 	TArray<FPuff> Puffs[2]; // in the order of PuffMeshes
 	int32 NextPuff[2] = {0, 0};
 	bool bPuffsShown[2] = {false, false};
