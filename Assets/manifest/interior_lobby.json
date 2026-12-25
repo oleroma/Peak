@@ -10,23 +10,23 @@
   "files": [
    {
     "path": "Interior/LiftBronzeJammed/LiftBronzeJammed.glb",
-    "sha256": "f7cac5bd916d90885fce8a2c22bcacb24370668977b930a1009867736e616279",
-    "bytes": 70136
+    "sha256": "1270d9146ca35a6b28ce7dcb0a2bbfa3644133089b47b0d5035fe86e967a622f",
+    "bytes": 75240
    },
    {
     "path": "Interior/LiftBronzeJammed/LiftBronzeJammed_color.jpg",
-    "sha256": "5c16f04b1367d1d44f77e68b547a0cf8130a1bc3cf5fe91953271e4a4de0bdfc",
-    "bytes": 83421
+    "sha256": "082006c67db611bb258d424246a82fee2203ea0ab5b96d4b6afa511df06bd86c",
+    "bytes": 94423
    },
    {
     "path": "Interior/LiftBronzeJammed/LiftBronzeJammed_orm.jpg",
-    "sha256": "06640bfb582f636f206776b66d0c3c63264c975d70052952e1916dc9630bf862",
-    "bytes": 160574
+    "sha256": "24dbe1fbec25f04665600956c764327879ef71e7f8a4ae3b526b63ed7b1ac897",
+    "bytes": 166296
    },
    {
     "path": "Interior/LiftBronzeJammed/LiftBronzeJammed_normal.jpg",
-    "sha256": "9882425844fdf73f18a2832d5ac3858d879c26c2d071fb175ee9bf20b61ffcb5",
-    "bytes": 212624
+    "sha256": "5b65721caa6040927ba91a52ffdf5737a20280d3a69bb6eba7e7d00ef79fa052",
+    "bytes": 210706
    }
   ],
   "main": "Interior/LiftBronzeJammed/LiftBronzeJammed.glb",
@@ -51,7 +51,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 1672,
+  "triangles": 1792,
   "box_cm": [
    [
     -77.0,
@@ -160,23 +160,23 @@
   "files": [
    {
     "path": "Interior/LiftBronzeOpen/LiftBronzeOpen.glb",
-    "sha256": "75442ce56fc08cf978d4da2bd6b5daeb347c38daad4317e5a703b5961cecf7e5",
-    "bytes": 128092
+    "sha256": "3f3723a0714d3198be358f4b08d4cce661b9b6df566e55326cfdee7746ea448e",
+    "bytes": 132940
    },
    {
     "path": "Interior/LiftBronzeOpen/LiftBronzeOpen_color.jpg",
-    "sha256": "4b9c4205b013fa36c50875db4b5e529bf6207e1718a5e8ffa8e6f57eb202bc36",
-    "bytes": 134284
+    "sha256": "0d9d79df622d381746ec99185a3ab6960ab45744d4f9fd298cd08415df9140bf",
+    "bytes": 137824
    },
    {
     "path": "Interior/LiftBronzeOpen/LiftBronzeOpen_orm.jpg",
-    "sha256": "db909cc6bb60b474302e26d524edd085a5cc33a0396bae69ea4d2dcf7adb3539",
-    "bytes": 175711
+    "sha256": "9469695c447094ec499d7bc05d814f5ad76a0a26ae442073920c1c9c9fbad8a2",
+    "bytes": 175556
    },
    {
     "path": "Interior/LiftBronzeOpen/LiftBronzeOpen_normal.jpg",
-    "sha256": "ab4f12abe5a3c0193a73991d25f3a2e1359e88c4b2b150604b4c501776db2a59",
-    "bytes": 57360
+    "sha256": "f0ec10a0db200aba939d1cb8d94b531b0ff6b281c5f0deb171455c5d16845f0c",
+    "bytes": 56000
    }
   ],
   "main": "Interior/LiftBronzeOpen/LiftBronzeOpen.glb",
@@ -215,7 +215,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3186,
+  "triangles": 3306,
   "box_cm": [
    [
     -68.0,
@@ -403,23 +403,23 @@
   "files": [
    {
     "path": "Interior/LiftBronzeShut/LiftBronzeShut.glb",
-    "sha256": "e43e1927a24ce6934f9f56f6a020549a2a36f1de4ca501c08471fe8ab2533f0b",
-    "bytes": 52024
+    "sha256": "dec967d44d9ba26cea3d935b1437e2ce3017c1db82a488af40b80c9c2f9590d8",
+    "bytes": 56872
    },
    {
     "path": "Interior/LiftBronzeShut/LiftBronzeShut_color.jpg",
-    "sha256": "987a5730e05e0c4ba753a0e9053653de38333cddbc0834297ba38f9df4e60dce",
-    "bytes": 68376
+    "sha256": "c1c337455c663a4751430220d24434facbb9f0942b043720ae87f1d630f0534f",
+    "bytes": 77659
    },
    {
     "path": "Interior/LiftBronzeShut/LiftBronzeShut_orm.jpg",
-    "sha256": "9dbaa624c37294544b7880b1f0f1d928132c7f2ea827456ffecaf37f9bd0c30a",
-    "bytes": 129837
+    "sha256": "01e1579d7c237311e3b41b3ee58ca378e1b6f758c629e9313dad15f5e1f9f993",
+    "bytes": 130044
    },
    {
     "path": "Interior/LiftBronzeShut/LiftBronzeShut_normal.jpg",
-    "sha256": "33697de008e73c188f54c7e2248d4dcf7efbb0c48a324fc9a47a48734bc0b63e",
-    "bytes": 58570
+    "sha256": "f765edd7ceef155322a2033c52be30abedc64e1a96c0856fb5413245d5487e89",
+    "bytes": 60556
    }
   ],
   "main": "Interior/LiftBronzeShut/LiftBronzeShut.glb",
@@ -444,7 +444,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 1348,
+  "triangles": 1468,
   "box_cm": [
    [
     -67.0,
@@ -654,21 +654,7 @@
   "decor": {
    "solid": [],
    "sight": 12000,
-   "shadow": true,
-   "light": {
-    "at": [
-     0,
-     0,
-     -30
-    ],
-    "share": 1.3,
-    "reach": 798,
-    "color": [
-     1.0,
-     0.78,
-     0.52
-    ]
-   }
+   "shadow": true
   }
  },
  {
@@ -824,23 +810,23 @@
   "files": [
    {
     "path": "Interior/LobbyClocks/LobbyClocks.glb",
-    "sha256": "b6a6730e7dab228d62eddfa9ca6eb10e3e8614743fac156ad8f959613d1d1b0f",
-    "bytes": 113816
+    "sha256": "2805a308f478f4e16b5cfc5a781e85fd3b12488cbe20f24757c44e46b0af3e88",
+    "bytes": 130328
    },
    {
     "path": "Interior/LobbyClocks/LobbyClocks_color.jpg",
-    "sha256": "2c9d794a2939d54bb964f13148b233e05aa6d2082447009a46ca1cb39999208f",
-    "bytes": 81422
+    "sha256": "25fe50e6e88c3e99b28f077ab3be7838d30f063d732be8a75360ad4e60d1f7d6",
+    "bytes": 120681
    },
    {
     "path": "Interior/LobbyClocks/LobbyClocks_orm.jpg",
-    "sha256": "3c674a6dd48b665b665f177b498b7bbe16954f4ebedb547106ff3467a03a7c2b",
-    "bytes": 112611
+    "sha256": "f66882483861e43969f3602682fff2247edbc8d8a11e2aa7a608e5f1dc07ab81",
+    "bytes": 146257
    },
    {
     "path": "Interior/LobbyClocks/LobbyClocks_normal.jpg",
-    "sha256": "a2e57488786008e73e736bc59863c34475dc269d317b756d3646d87fd5ef2021",
-    "bytes": 32375
+    "sha256": "1583975645e905d685c815f5f5eb5ccf694e6bd04a1195a80f2d2375ca879738",
+    "bytes": 32993
    }
   ],
   "main": "Interior/LobbyClocks/LobbyClocks.glb",
@@ -866,7 +852,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 2884,
+  "triangles": 3316,
   "box_cm": [
    [
     -128.0,
@@ -901,13 +887,13 @@
    },
    {
     "path": "Interior/LobbyColumn/LobbyColumn_color.jpg",
-    "sha256": "682320d99e8a0fe0b9adafa677ecf46c4b3cf88d6ae3ae8d18328fcb51191f45",
-    "bytes": 147482
+    "sha256": "7b4d593e587d4979bf46155c5c6f81e1c13cd71f10aa9fb8da52069375d5ed0e",
+    "bytes": 153214
    },
    {
     "path": "Interior/LobbyColumn/LobbyColumn_orm.jpg",
-    "sha256": "3a679d44296b98895478f87de1d5fb447f65748d994ca7be2b1afe1a4ea1a772",
-    "bytes": 231779
+    "sha256": "66843593425d86b7373ef10a43d5382af163972a0104e7a5a31a2a2c65112578",
+    "bytes": 231543
    },
    {
     "path": "Interior/LobbyColumn/LobbyColumn_normal.jpg",
@@ -985,13 +971,13 @@
    },
    {
     "path": "Interior/LobbyColumnHigh/LobbyColumnHigh_color.jpg",
-    "sha256": "5c7f062fef7c545faad41d6d5dc7c7d40bd618f9949a4a63d4d6acce063c8350",
-    "bytes": 77085
+    "sha256": "47ad7ccc6f46bd663a21e25c32084513c4b6543ca9d9f18130ef8a55a0dec304",
+    "bytes": 81805
    },
    {
     "path": "Interior/LobbyColumnHigh/LobbyColumnHigh_orm.jpg",
-    "sha256": "1026f160986f38f191022a94a24eab7ef9f6528467d9e8b068ab2c9ee11e19f5",
-    "bytes": 205226
+    "sha256": "74d0262c22b0db9b94a3a1fa3669d41376469abae4ade0b7f95a945a3cf15c28",
+    "bytes": 205200
    },
    {
     "path": "Interior/LobbyColumnHigh/LobbyColumnHigh_normal.jpg",
@@ -1772,21 +1758,7 @@
   "decor": {
    "solid": [],
    "sight": 9000,
-   "shadow": true,
-   "light": {
-    "at": [
-     0,
-     0,
-     -30
-    ],
-    "share": 0.8,
-    "reach": 626,
-    "color": [
-     1.0,
-     0.86,
-     0.66
-    ]
-   }
+   "shadow": true
   }
  },
  {
@@ -2326,6 +2298,401 @@
     ]
    ],
    "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlantCalathea",
+  "kind": "static_mesh",
+  "title": "Calathea",
+  "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/PlantCalathea/PlantCalathea.glb",
+    "sha256": "151a3aee40c2f6d9c41eb216bceb9c559efeff8aa21d3ec33fbdd51b17bea71b",
+    "bytes": 83456
+   },
+   {
+    "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_diff_1k.jpg",
+    "sha256": "a105a093d74317a3853319a06fdc78cad2a13e353962298d2094195720b9b4a0",
+    "bytes": 455819
+   },
+   {
+    "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_nor_gl_1k.jpg",
+    "sha256": "52aac88c18bf42c369aad9b2b5e41dbe58b015ca2fac7ff6ed4cb21147cb49c8",
+    "bytes": 581558
+   },
+   {
+    "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_arm_1k.jpg",
+    "sha256": "df4ea4dfc74a6965476200cffea69886ac26d3c089f356a7b69518149ef585e0",
+    "bytes": 421555
+   }
+  ],
+  "main": "Interior/PlantCalathea/PlantCalathea.glb",
+  "materials": {
+   "calathea_orbifolia_01": {
+    "color": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_arm_1k.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2999,
+  "box_cm": [
+   [
+    -30.0,
+    -26.3,
+    -0.0
+   ],
+   [
+    30.0,
+    26.3,
+    42.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlantCalatheaSmall",
+  "kind": "static_mesh",
+  "title": "Small calathea",
+  "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/PlantCalatheaSmall/PlantCalatheaSmall.glb",
+    "sha256": "bc6192bef165167bb68394829dd4c918727fcb6acbaa9c06664ff5029dd302e8",
+    "bytes": 54204
+   },
+   {
+    "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_diff_1k.jpg",
+    "sha256": "a105a093d74317a3853319a06fdc78cad2a13e353962298d2094195720b9b4a0",
+    "bytes": 455819
+   },
+   {
+    "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_nor_gl_1k.jpg",
+    "sha256": "52aac88c18bf42c369aad9b2b5e41dbe58b015ca2fac7ff6ed4cb21147cb49c8",
+    "bytes": 581558
+   },
+   {
+    "path": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/calathea_orbifolia_01/calathea_orbifolia_01_arm_1k.jpg",
+    "sha256": "df4ea4dfc74a6965476200cffea69886ac26d3c089f356a7b69518149ef585e0",
+    "bytes": 421555
+   }
+  ],
+  "main": "Interior/PlantCalatheaSmall/PlantCalatheaSmall.glb",
+  "materials": {
+   "calathea_orbifolia_01": {
+    "color": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/calathea_orbifolia_01/textures/calathea_orbifolia_01_arm_1k.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2000,
+  "box_cm": [
+   [
+    -17.4,
+    -22.0,
+    0.0
+   ],
+   [
+    17.4,
+    22.0,
+    30.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlantFern",
+  "kind": "static_mesh",
+  "title": "Fern",
+  "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fern_02",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/PlantFern/PlantFern.glb",
+    "sha256": "60bb88447d2a06b016a5289512ba8e140b1607211a0fe8b5d44068cac2e75840",
+    "bytes": 69436
+   },
+   {
+    "path": "DecorSources/polyhaven/fern_02/textures/fern_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+    "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+    "bytes": 315705
+   },
+   {
+    "path": "DecorSources/polyhaven/fern_02/textures/fern_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+    "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+    "bytes": 367222
+   },
+   {
+    "path": "DecorSources/polyhaven/fern_02/textures/fern_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+    "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+    "bytes": 280359
+   }
+  ],
+  "main": "Interior/PlantFern/PlantFern.glb",
+  "materials": {
+   "fern_02": {
+    "color": "DecorSources/polyhaven/fern_02/textures/fern_02_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/fern_02/textures/fern_02_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/fern_02/textures/fern_02_arm_1k.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2384,
+  "box_cm": [
+   [
+    -49.5,
+    -44.7,
+    0.0
+   ],
+   [
+    49.5,
+    44.7,
+    42.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlantFernSmall",
+  "kind": "static_mesh",
+  "title": "Small fern",
+  "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fern_02",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/PlantFernSmall/PlantFernSmall.glb",
+    "sha256": "1cf66fbeb358710420c14f4c94aa2152f054dfe191486816a1098366bf075c6d",
+    "bytes": 24448
+   },
+   {
+    "path": "DecorSources/polyhaven/fern_02/textures/fern_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+    "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+    "bytes": 315705
+   },
+   {
+    "path": "DecorSources/polyhaven/fern_02/textures/fern_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+    "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+    "bytes": 367222
+   },
+   {
+    "path": "DecorSources/polyhaven/fern_02/textures/fern_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+    "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+    "bytes": 280359
+   }
+  ],
+  "main": "Interior/PlantFernSmall/PlantFernSmall.glb",
+  "materials": {
+   "fern_02": {
+    "color": "DecorSources/polyhaven/fern_02/textures/fern_02_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/fern_02/textures/fern_02_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/fern_02/textures/fern_02_arm_1k.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 816,
+  "box_cm": [
+   [
+    -28.6,
+    -29.7,
+    0.0
+   ],
+   [
+    28.6,
+    29.7,
+    21.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlantPachira",
+  "kind": "static_mesh",
+  "title": "Money tree",
+  "author": "Rob Tuytel, Rico Cilliers (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/pachira_aquatica_01",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/PlantPachira/PlantPachira.glb",
+    "sha256": "2318a67a51834ec37f33a5da1894c140673241d6d173e3180fa58d3712b90ff0",
+    "bytes": 139592
+   },
+   {
+    "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_diff_1k.jpg",
+    "sha256": "9ca175a1c105a3555c47626ebead36505c29482ea0018f4c6e9a5828ce6d7b25",
+    "bytes": 592488
+   },
+   {
+    "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_nor_gl_1k.jpg",
+    "sha256": "389b0f8cc3e8bf4ee78ea12c367ff3003d69d8e83de8baf908e6f2e123d1e6a8",
+    "bytes": 723624
+   },
+   {
+    "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_bark_arm_1k.jpg",
+    "sha256": "7c44f930e3a6c14acb9043e50d8244da7869f8937233c58276d1b3212a3a6960",
+    "bytes": 588614
+   },
+   {
+    "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_1k.jpg",
+    "sha256": "b3211c240dd2ea7913326e7f21f9db9d029ee487b5e59d58d0e10c8cc77d203f",
+    "bytes": 320484
+   },
+   {
+    "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_1k.jpg",
+    "sha256": "3a442aa75df0e6f37bb7410f8ae09927b419d2dba202943cda40f52a7194804c",
+    "bytes": 490166
+   },
+   {
+    "path": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pachira_aquatica_01/pachira_aquatica_01_leaves_arm_1k.jpg",
+    "sha256": "42824afde27e7f0111a2e673f0a7cfe0b18bc21d2201b85d9737fce48c1016a3",
+    "bytes": 372937
+   }
+  ],
+  "main": "Interior/PlantPachira/PlantPachira.glb",
+  "materials": {
+   "pachira_aquatica_01_bark": {
+    "color": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_bark_arm_1k.jpg"
+   },
+   "pachira_aquatica_01_leaves": {
+    "color": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/pachira_aquatica_01/textures/pachira_aquatica_01_leaves_arm_1k.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5091,
+  "box_cm": [
+   [
+    -25.2,
+    -30.4,
+    0.0
+   ],
+   [
+    25.2,
+    30.4,
+    73.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4500,
    "shadow": true
   }
  }

@@ -100,14 +100,15 @@ def _over(s, looks):
         s.box((x0, 0, 227.3), (x0 + 2.8, 5.2, TOP - 0.4), "steel", 0.25)
     s.box((-67, 0, TOP - 3.4), (67, 5.2, TOP - 0.4), "steelx", 0.25, grain="x")
     s.lathe((0, 3.0, 281), [(20.4, 0), (20.4, 1.7), (19.6, 2.4), (17.8, 2.4), (17.4, 1.0)], "steel", 56, "y")
-    s.lathe((0, 3.0, 281), [(17.6, 1.0), (0, 1.0)], "dial", 40, "y", fit=(0, -17.6, 17.6, 2, 263.4, 298.6))
+    s.lathe((0, 3.0, 281), [(0, 0.4), (17.6, 0.4), (17.6, 1.0), (0, 1.0)], "dial", 40, "y", fit=(0, -17.6, 17.6, 2, 263.4, 298.6))
     looks["dial"] = Look("#ffffff", 0.12, picture=art("dial", _dial()), smudge=0.15, dirt=0.1, vary=0.01)
 
 
 def _in_bronze(made):
     s, looks, size = made
     _over(s, looks)
-    looks.update(steel=bronze(), steelx=bronze(), sill=Look("#8a7350", 0.42, 0.95, scratch=0.8, dirt=0.6, brushed="x"))
+    light = bronze(0.27, "#d0ab78", dirt=0.25)
+    looks.update(steel=light, steelx=light, sill=Look("#8a7350", 0.42, 0.95, scratch=0.8, dirt=0.6, brushed="x"))
     if "kick" in looks:
         looks["kick"] = Look("#8b7049", 0.4, 1.0, brushed="x", scratch=1.0, dirt=0.45, vary=0.08)
     return s, looks, size
@@ -196,7 +197,7 @@ def clocks(tex):
             d.line((320 - 46 * u, 320 - 46 * v, 320 + long * u, 320 + long * v), fill="#1c1916", width=wide)
         d.ellipse((302, 302, 338, 338), fill="#1c1916")
         looks[f"face{n}"] = Look("#ffffff", 0.12, picture=art(f"clock{n}", done(i)), vary=0.01, dirt=0.12, smudge=0.12)
-        s.lathe((x, 0, 6), [(24.4, 3.6), (0, 3.6)], f"face{n}", 48, "y", fit=(0, x - 24.4, x + 24.4, 2, 6 - 24.4, 6 + 24.4))
+        s.lathe((x, 0, 6), [(0, 3.0), (24.4, 3.0), (24.4, 3.6), (0, 3.6)], f"face{n}", 48, "y", fit=(0, x - 24.4, x + 24.4, 2, 6 - 24.4, 6 + 24.4))
         letters(s, name, 5.4, (x, 0.2, -34), 1.4, "bronze", 1.12)
     del looks["glass"]
     return s, looks, (1024, 1024)
@@ -252,7 +253,7 @@ def _column(z0, z1, foot):
         s.box((-27.8, -27.8, z0), (27.8, 27.8, z0 + 14.4), "stone", 0.4, 2)
     for a, b in zip(seams, seams[1:]):
         s.profile(outline, a + 0.35, b - 0.35, "bronze", "z", 0.18)
-    return s, {"bronze": dark_bronze(scratch=0.35, dirt=0.4), "dark": GAP, "stone": granite()}, (1024, 2048)
+    return s, {"bronze": bronze(0.33, "#8e7050", scratch=0.35, dirt=0.4), "dark": GAP, "stone": granite()}, (1024, 2048)
 
 
 def column(tex):

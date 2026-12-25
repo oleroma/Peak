@@ -972,20 +972,7 @@
      ]
     }
    },
-   "light": {
-    "at": [
-     0,
-     0,
-     -30
-    ],
-    "share": 1.3,
-    "color": [
-     1.0,
-     0.78,
-     0.52
-    ]
-   },
-   "note": "4 x 4 m, hangs from z = 0."
+   "note": "4 x 4 m, hangs from z = 0. RoomKit::CeilingLamp gives it its light."
   },
   "LobbyCeilingDark": {
    "from": "own",
@@ -1034,19 +1021,7 @@
      ]
     }
    },
-   "light": {
-    "at": [
-     0,
-     0,
-     -30
-    ],
-    "share": 0.8,
-    "color": [
-     1.0,
-     0.86,
-     0.66
-    ]
-   }
+   "note": "4 x 4 m, hangs from z = 0. RoomKit::CeilingLamp gives it its light."
   },
   "LobbyCove": {
    "from": "own",
@@ -1186,6 +1161,46 @@
     ]
    ],
    "note": "Back at y = 0, 400 wide."
+  },
+  "PlantFern": {
+   "from": "polyhaven/fern_02",
+   "pick": "fern_02_b$",
+   "anchor": "middle",
+   "tris": 2400,
+   "title": "Fern",
+   "sight": 4500
+  },
+  "PlantFernSmall": {
+   "from": "polyhaven/fern_02",
+   "pick": "fern_02_d$",
+   "anchor": "middle",
+   "tris": 900,
+   "title": "Small fern",
+   "sight": 4500
+  },
+  "PlantCalathea": {
+   "from": "polyhaven/calathea_orbifolia_01",
+   "pick": "calathea_orbifolia_01_a$",
+   "anchor": "middle",
+   "tris": 3000,
+   "title": "Calathea",
+   "sight": 4500
+  },
+  "PlantCalatheaSmall": {
+   "from": "polyhaven/calathea_orbifolia_01",
+   "pick": "calathea_orbifolia_01_b$",
+   "anchor": "middle",
+   "tris": 2000,
+   "title": "Small calathea",
+   "sight": 4500
+  },
+  "PlantPachira": {
+   "from": "polyhaven/pachira_aquatica_01",
+   "pick": "_b$",
+   "anchor": "middle",
+   "tris": 5100,
+   "title": "Money tree",
+   "sight": 4500
   }
  }
 }
