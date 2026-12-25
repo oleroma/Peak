@@ -96,11 +96,12 @@ void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, 
 {
 	LeftHand.Step(Grip, DeltaSeconds);
 	SetWorldTransform(Frame);
+	Drawn = PosePerson(Places, Hold, LeftHand);
+	bPlaced = true;
 	if (BoneSpaceTransforms.Num() != Bones.Num())
 	{
 		return; // not registered yet
 	}
-	const PersonPose Person = PosePerson(Places, Hold, LeftHand);
 	for (int32 Index = 0; Index < Bones.Num(); ++Index)
 	{
 		const FBone& Bone = Bones[Index];
@@ -111,7 +112,7 @@ void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, 
 			BoneSpaceTransforms[Index] = Bone.Local;
 			continue;
 		}
-		Placed[Index] = FTransform(Bone.FromBind * PeakPersonDetail::ToMatrix(Person[Bone.Ours]));
+		Placed[Index] = FTransform(Bone.FromBind * PeakPersonDetail::ToMatrix(Drawn[Bone.Ours]));
 		if (!bArms && PersonBones::OfArm(Bone.Ours))
 		{
 			Placed[Index].SetScale3D(FVector(0.001));
