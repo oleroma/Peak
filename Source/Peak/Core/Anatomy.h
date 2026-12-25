@@ -394,7 +394,8 @@ inline TissueTrack TraceZones(const std::vector<BodyCapsule<Zone>>& zones, const
 		double resistance = 1.0;
 		for (size_t i = 0; i < organs.size(); ++i)
 		{
-			if (organSpans[i].Enter <= mid && mid <= organSpans[i].Exit)
+			const bool behind = deepest < 1e8 && (organs[i].Id == Organ::Heart || organs[i].Id == Organ::ThoracicSpine); // what only grazes stays outside the ribs
+			if (!behind && organSpans[i].Enter <= mid && mid <= organSpans[i].Exit)
 			{
 				const int id = static_cast<int>(organs[i].Id);
 				track.OrganHit[id] = true;

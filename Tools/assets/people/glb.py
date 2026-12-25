@@ -37,11 +37,13 @@ def corners(points, faces, uvs, face_uvs, weights, normals):
     return points[index[:, 0]], normals[index[:, 0]], uvs[index[:, 1]], weights[index[:, 0]], np.array(tris)
 
 
-def write(path, name, sections, bind):
+def write(path, name, sections, bind, extras=None):
     """sections: material name to (points, normals, uvs with v upwards, weights, triangles) in the work frame.
     Tangents are left out on purpose: Unreal makes its own, the same way as for every other mesh."""
     doc = {"asset": {"version": "2.0", "generator": "Peak Tools/assets/build_people.py"}, "scene": 0, "scenes": [{"nodes": [0, 1]}],
            "nodes": [], "meshes": [{"name": name, "primitives": []}], "skins": [], "materials": [], "accessors": [], "bufferViews": []}
+    if extras:
+        doc["asset"]["extras"] = extras
     blob = bytearray()
 
     def add(array, kind, target=None, bounds=False):

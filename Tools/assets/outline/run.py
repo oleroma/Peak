@@ -1,6 +1,6 @@
-"""Fits the capsules of Core/Outline.h to the people in Assets/Built/People again, after a model has changed: about five
-minutes. Needs numpy, CMake and a C++ compiler, and the models themselves (git lfs pull). Then run Tests/OutlineTests.cpp.
-measure.cpp tells how well the outline fits; the numbers of pieces it and small.py name are those of today's guard (meshes.py -v).
+"""Fits the capsules of Core/Outline.h to the people in Assets/Built/People again, after a model has changed: about ten
+minutes, or less for some of them by name when the results of the others are still in the work folder. Needs numpy, CMake and a C++ compiler, and the models themselves (git lfs pull). Then run Tests/OutlineTests.cpp.
+measure.cpp tells how well the outline fits.
 """
 import os
 import pathlib
@@ -22,7 +22,7 @@ def main():
     subprocess.run([cmake, "--build", WORK / "tools", "--config", "Release"], check=True)
     fit = next(p for p in (WORK / "tools" / "Release" / "fit.exe", WORK / "tools" / "fit") if p.exists())
     jobs = []
-    for name in ("Crew", "PlayerArms", "GuestMan", "GuestWoman"):
+    for name in sys.argv[1:] or ("Crew", "CrewDark", "CrewCamo", "CrewHeavy", "CrewBrown", "PlayerArms", "GuestMan", "GuestWoman"):
         out = open(WORK / f"fit_{name}.txt", "w")
         jobs.append(subprocess.Popen([fit, name, ROUNDS, *POSES], stdout=out))
     if any([job.wait() for job in jobs]):

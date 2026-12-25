@@ -124,13 +124,17 @@ def read_obj(path):
 
 # ---------------------------------------------------------------- the skeleton
 
+# Bones that came later, where they turn in the bind pose; their axes are those of the body. As in Core/PersonRig.h.
+EXTRA = {"Belly": (0, 0, 105), "LeftClavicle": (1, 3, 143), "RightClavicle": (1, -3, 143), "LeftToes": (11, 11, 3), "RightToes": (11, -11, 3)}
+
+
 def bone_names():
     names = ["Root", "Hips", "Torso", "Neck", "Head"]
     for side in SIDES:
         names += [side + part for part in ("UpperArm", "UpperArmTwist", "Elbow", "Forearm", "ForearmTwist", "Hand")]
         names += [f"{side}{finger}{i}" for finger in FINGERS for i in (1, 2, 3)]
         names += [side + part for part in ("Thigh", "Knee", "Shin", "Foot")]
-    return names
+    return names + list(EXTRA)
 
 
 BONES = bone_names()
@@ -159,7 +163,7 @@ class Fitted:
         for p in joint.values():
             p[2] -= self.ground
         self.joint = joint
-        self.bind = {"Root": np.eye(4)}
+        self.bind = {"Root": np.eye(4)} | {name: frame(at, [1, 0, 0], [0, 1, 0], [0, 0, 1]) for name, at in EXTRA.items()}
         for name in ("Torso", "Neck", "Head"):
             self.bind[name] = np.eye(4)
         self.bind["Hips"] = frame([0, 0, HIP[2]], [1, 0, 0], [0, 1, 0], [0, 0, 1])
@@ -289,9 +293,12 @@ class Fitted:
         z = points[:, 2]
         # Between hips and torso the seam is the game's pivot, 100 cm up.
         trunk = w("pelvis") + w("spine_01") + w("spine_02") + w("spine_03") + w("clavicle_l") + w("clavicle_r")
-        low = 1 - smooth((z - 88) / 15)
+        low, high = 1 - smooth((z - 93) / 12), smooth((z - 105) / 12)
+        blade = {side: w("clavicle_" + letter) * smooth((z - 128) / 10) for side, letter in (("Left", "l"), ("Right", "r"))}
+        trunk = trunk - blade["Left"] - blade["Right"]
         out[:, INDEX["Hips"]] += trunk * low
-        out[:, INDEX["Torso"]] += trunk * (1 - low)
+        out[:, INDEX["Belly"]] += trunk * (1 - low) * (1 - high)
+        out[:, INDEX["Torso"]] += trunk * high
         out[:, INDEX["Neck"]] += w("neck_01")
         out[:, INDEX["Head"]] += w("head")
         for side, letter in (("Left", "l"), ("Right", "r")):
@@ -317,7 +324,11 @@ class Fitted:
             out[:, INDEX[side + "Knee"]] += leg * near * .8
             out[:, INDEX[side + "Thigh"]] += w("thigh_" + letter) * (1 - near * .8)
             out[:, INDEX[side + "Shin"]] += w("calf_" + letter) * (1 - near * .8)
-            out[:, INDEX[side + "Foot"]] += w("foot_" + letter) + w("ball_" + letter)
+            foot = w("foot_" + letter) + w("ball_" + letter)
+            bend = smooth((points[:, 0] - 9.5) / 3)
+            out[:, INDEX[side + "Foot"]] += foot * (1 - bend)
+            out[:, INDEX[side + "Toes"]] += foot * bend
+            out[:, INDEX[side + "Clavicle"]] += blade[side]
         return four(out)
 
 

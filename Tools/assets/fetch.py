@@ -20,6 +20,7 @@ MANIFESTS = ROOT / "Assets" / "manifest"
 DOWNLOADED = ROOT / "Assets" / "Downloaded"
 LICENCES = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "MIT": "https://opensource.org/license/mit",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
 }
 REQUIRED = ("id", "kind", "title", "author", "licence", "source", "files")
