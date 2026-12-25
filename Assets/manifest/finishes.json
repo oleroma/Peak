@@ -1,0 +1,1313 @@
+[
+ {
+  "id": "Surfaces/PaintWhite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint white",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.94,
+    0.925,
+    0.885
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperDiamond",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 85,
+  "max_texture": 1024,
+  "title": "Wallpaper diamond",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperDiamond_color.jpg",
+    "normal": "Finishes/WallpaperDiamond_normal.jpg",
+    "orm": "Finishes/WallpaperDiamond_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperDiamond_color.jpg",
+    "sha256": "17cda576111ca394023e00b32a96a8d6cdaff662c20a93c41d6433e95569c081",
+    "bytes": 126704
+   },
+   {
+    "path": "Finishes/WallpaperDiamond_normal.jpg",
+    "sha256": "3cdd14ff8e9f274385cc9270de18e390590de472f97c3fac1a5828321a8b4d5d",
+    "bytes": 171020
+   },
+   {
+    "path": "Finishes/WallpaperDiamond_orm.jpg",
+    "sha256": "bd52cc1637cc37b13a562d127ff53ac3b5fe6c97046ce3664f0fc0b8673f5d08",
+    "bytes": 194303
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperStripe",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper stripe",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperStripe_color.jpg",
+    "normal": "Finishes/WallpaperStripe_normal.jpg",
+    "orm": "Finishes/WallpaperStripe_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperStripe_color.jpg",
+    "sha256": "04cbcf79e159fa6c7f30cd24af6ce9166836dba0e2a9f135c1b4e23ba3de699e",
+    "bytes": 121054
+   },
+   {
+    "path": "Finishes/WallpaperStripe_normal.jpg",
+    "sha256": "7dbea1143ca6857d89abbb8a791e2683af19c43941fa5d2a0e84a2cb9623e9e5",
+    "bytes": 147158
+   },
+   {
+    "path": "Finishes/WallpaperStripe_orm.jpg",
+    "sha256": "c93964c8dec739c93c2cc37e5617d950fa375724789ea07d14692c9294031906",
+    "bytes": 161708
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperDamask",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper damask",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperDamask_color.jpg",
+    "normal": "Finishes/WallpaperDamask_normal.jpg",
+    "orm": "Finishes/WallpaperDamask_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperDamask_color.jpg",
+    "sha256": "4d960cc3f07dd7b4f84ba6f2eaf7d07ed0c35fe89e34532508ef1eead66753d8",
+    "bytes": 236445
+   },
+   {
+    "path": "Finishes/WallpaperDamask_normal.jpg",
+    "sha256": "6c7f15e19c7b9b2e25db11d2e867003c872de5c94370811bf2ebf5f6af6d6551",
+    "bytes": 164678
+   },
+   {
+    "path": "Finishes/WallpaperDamask_orm.jpg",
+    "sha256": "820692348b10c9d55dd44c72dd93ec2467b0b2ba532477dd0cb96b27f88dac7e",
+    "bytes": 287630
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperLeaves",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 106,
+  "max_texture": 1024,
+  "title": "Wallpaper leaves",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperLeaves_color.jpg",
+    "normal": "Finishes/WallpaperLeaves_normal.jpg",
+    "orm": "Finishes/WallpaperLeaves_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperLeaves_color.jpg",
+    "sha256": "320fde0e3051bce4f11feb0730bc35037d41b971ab1c7a20578cf50a980d867a",
+    "bytes": 181735
+   },
+   {
+    "path": "Finishes/WallpaperLeaves_normal.jpg",
+    "sha256": "da2501a32f454bb2a9bb81fd7b344ad8589e0ad31bd8130c75e89a927e512034",
+    "bytes": 101830
+   },
+   {
+    "path": "Finishes/WallpaperLeaves_orm.jpg",
+    "sha256": "86339c1f76ad4e2e39945a8b7c25437bf1c8e16789d94a733a5e78943c7c3060",
+    "bytes": 168351
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/WallpaperGrass",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 90,
+  "max_texture": 1024,
+  "title": "Wallpaper grass",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/WallpaperGrass_color.jpg",
+    "normal": "Finishes/WallpaperGrass_normal.jpg",
+    "orm": "Finishes/WallpaperGrass_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.66,
+    0.63,
+    0.57
+   ],
+   "WearCm": 0.6,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.14,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.8
+  },
+  "files": [
+   {
+    "path": "Finishes/WallpaperGrass_color.jpg",
+    "sha256": "38bdf43edc99ee908a8d559f5d0136e8355daa8233cbd086e06e1227752bbfe8",
+    "bytes": 175708
+   },
+   {
+    "path": "Finishes/WallpaperGrass_normal.jpg",
+    "sha256": "137f9dd3929e19ae8359f5036d68902aed2fbcb17e7255cae287200f3f0b1c6f",
+    "bytes": 435906
+   },
+   {
+    "path": "Finishes/WallpaperGrass_orm.jpg",
+    "sha256": "7a0d971e0d96b99dba75f05487872ebc8507ee98f6173f76f07153445fd35f52",
+    "bytes": 187584
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrickWhite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Brick white",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BrickWhite_color.jpg",
+    "normal": "Finishes/BrickWhite_normal.jpg",
+    "orm": "Finishes/BrickWhite_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.36,
+    0.2,
+    0.14
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.5,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 8.0,
+   "PlainRoughness": 0.7
+  },
+  "files": [
+   {
+    "path": "Finishes/BrickWhite_color.jpg",
+    "sha256": "a64387734818a4e095192ec80bccd66ea63450085ae2e0c245c44f7300e2a40a",
+    "bytes": 346263
+   },
+   {
+    "path": "Finishes/BrickWhite_normal.jpg",
+    "sha256": "5723cb2cddfe453994af900d6a3ca5abe160ce04275e881832abd49520e3148d",
+    "bytes": 638796
+   },
+   {
+    "path": "Finishes/BrickWhite_orm.jpg",
+    "sha256": "e2d2898e92520ef6f81fb7c546c15109b9447ff4017adab312210e1d12bc3d63",
+    "bytes": 320967
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/BrickRed",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 200,
+  "max_texture": 1024,
+  "title": "Brick red",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Patio Tiles by Dario Barresi (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/BrickRed_color.jpg",
+    "normal": "Finishes/BrickRed_normal.jpg",
+    "orm": "Finishes/BrickRed_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.4,
+    0.2,
+    0.13
+   ],
+   "WearCm": 1.2,
+   "Wear": 0.5,
+   "EdgeCm": 0.5,
+   "Vary": 0.0,
+   "Blotches": 0.12,
+   "Dirt": 0.3,
+   "DirtCm": 8.0,
+   "PlainRoughness": 0.9,
+   "Tint": [
+    0.92,
+    0.97,
+    0.95
+   ]
+  },
+  "files": [
+   {
+    "path": "Finishes/BrickRed_color.jpg",
+    "sha256": "b62d7764d8fe937da7729823668d60707fd51420d46d83c5636ba4bf016925a5",
+    "bytes": 366298
+   },
+   {
+    "path": "Finishes/BrickRed_normal.jpg",
+    "sha256": "84698796ab995bf90c03a8d4f0cd1a3c45c5653c69c7ad445acffd34566cd323",
+    "bytes": 615736
+   },
+   {
+    "path": "Finishes/BrickRed_orm.jpg",
+    "sha256": "57076544c4d66da24765570136f400581f76ac44e56f431462a059ebd0ee58c4",
+    "bytes": 295779
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PanelOak",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Panel oak",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Oak Veneer 01 by Jenelle van Heerden (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PanelOak_color.jpg",
+    "normal": "Finishes/PanelOak_normal.jpg",
+    "orm": "Finishes/PanelOak_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.05,
+    1.0,
+    0.92
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.7
+  },
+  "files": [
+   {
+    "path": "Finishes/PanelOak_color.jpg",
+    "sha256": "e6796f3207c526620dc2fcf52e9482b75d7bec451721f5203e17ea3b366f4c52",
+    "bytes": 259878
+   },
+   {
+    "path": "Finishes/PanelOak_normal.jpg",
+    "sha256": "b70c31ed562957217f7ebd9ba62a3caa927a4d8dff4aa58e08e3ef2a9606391f",
+    "bytes": 259367
+   },
+   {
+    "path": "Finishes/PanelOak_orm.jpg",
+    "sha256": "742390078186bb7748611d6021762317d0a3bb0db2243fba1212ddc3bf43bb73",
+    "bytes": 269717
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PanelWalnut",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Panel walnut",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Walnut Veneer by Jenelle van Heerden (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/PanelWalnut_color.jpg",
+    "normal": "Finishes/PanelWalnut_normal.jpg",
+    "orm": "Finishes/PanelWalnut_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.67,
+    0.62,
+    0.57
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.2,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/PanelWalnut_color.jpg",
+    "sha256": "046f62c9dc12d1eeb75fb5f13ae4aae30f190f1696486b2f307824274ea7c3d8",
+    "bytes": 561378
+   },
+   {
+    "path": "Finishes/PanelWalnut_normal.jpg",
+    "sha256": "056e92b18febb1e99f1a23ab42d8f60daac6b2e4dac4e20ba7613819bab7d6e0",
+    "bytes": 541840
+   },
+   {
+    "path": "Finishes/PanelWalnut_orm.jpg",
+    "sha256": "db073320e67925b24fe3248eadd10e92e62db6cc1fd3c735e40d10256458e298",
+    "bytes": 489097
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorTerracotta",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 240,
+  "max_texture": 2048,
+  "title": "Floor terracotta",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "drawn by us, with pieces of Patio Tiles by Dario Barresi (Poly Haven) (CC0-1.0)",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorTerracotta_color.jpg",
+    "normal": "Finishes/FloorTerracotta_normal.jpg",
+    "orm": "Finishes/FloorTerracotta_orm.jpg"
+   }
+  },
+  "look": {
+   "WearColor": [
+    0.42,
+    0.2,
+    0.11
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.4,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.3,
+   "Dust": 0.1,
+   "PlainRoughness": 0.45
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorTerracotta_color.jpg",
+    "sha256": "1760c3eb34912105de60409c643394089809f243cced0bf19d0e908619e97489",
+    "bytes": 830536
+   },
+   {
+    "path": "Finishes/FloorTerracotta_normal.jpg",
+    "sha256": "bb372eaaaab69cbaeb7672b65046c6b94ffece4f5b0e4524582ebaa8041addc8",
+    "bytes": 376247
+   },
+   {
+    "path": "Finishes/FloorTerracotta_orm.jpg",
+    "sha256": "51c1512d265f9bd5e04b847328bfc0af09cd5dd92a9a72705f13d9acf8c405fe",
+    "bytes": 541165
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorOak",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 207,
+  "max_texture": 2048,
+  "title": "Laminate Floor 03",
+  "author": "Dario Barresi, Charlotte Baglioni (Poly Haven)",
+  "source": "https://polyhaven.com/a/laminate_floor_03",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Grain": 2.0,
+   "Tint": [
+    1.12,
+    1.08,
+    1.02
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "sha256": "20d64107c22a29a1c2739619235d8c575c0865ef541ea1c70781567142a5d846",
+    "bytes": 2986237
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "sha256": "77cd6840c2f11a2a5931dcc1a38460095bcfaf909df6e724ec8a1a9e58c7ad7e",
+    "bytes": 2092418
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "sha256": "e7c4842a92f2c4e3189575e93847fc5b1002ce4754723564908f9f18a9bd1718",
+    "bytes": 2099361
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintWarm",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint warm",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.92,
+    0.79,
+    0.575
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintSage",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint sage",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.5,
+    0.555,
+    0.415
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintBlueGrey",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint blue grey",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.345,
+    0.43,
+    0.505
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintClay",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint clay",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.655,
+    0.36,
+    0.25
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintGreenDeep",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint green deep",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.062,
+    0.115,
+    0.085
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86,
+   "Roughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintGrey",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint grey",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.6,
+    0.585,
+    0.55
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/PaintCharcoal",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Paint charcoal",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.066,
+    0.071,
+    0.078
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.16,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.86,
+   "Roughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorHerringbone",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 340,
+  "max_texture": 2048,
+  "title": "Herringbone Parquet",
+  "author": "Jenelle van Heerden, Sergej Majboroda (Poly Haven)",
+  "source": "https://polyhaven.com/a/herringbone_parquet",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    1.0,
+    0.95,
+    0.88
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+    "sha256": "8305c12adf1da61f4d267611948bfdc9293c9b9915da64e41cc1ab68c0167ff1",
+    "bytes": 3482793
+   },
+   {
+    "path": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_nor_gl_2k.jpg",
+    "sha256": "8891325197ab8a77689506118fade7bc812944a03bcce47b802e4b8742e590cd",
+    "bytes": 1854683
+   },
+   {
+    "path": "DecorSources/polyhaven/herringbone_parquet/herringbone_parquet_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_arm_2k.jpg",
+    "sha256": "300b8df5e0aeec4133722b64d271bfac91a965c4a42cdfa46dff82562e471916",
+    "bytes": 2504350
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorLaminate",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 169,
+  "max_texture": 2048,
+  "title": "Laminate Floor 02",
+  "author": "Dario Barresi, Charlotte Baglioni (Poly Haven)",
+  "source": "https://polyhaven.com/a/laminate_floor_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Grain": 1.0,
+   "Tint": [
+    1.0,
+    1.1,
+    1.22
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.1,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_diff_2k.jpg",
+    "sha256": "2a1e6519309b369f749f06aaf241ac67ea762c686b6a848c1a79331b18a30521",
+    "bytes": 3225117
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_nor_gl_2k.jpg",
+    "sha256": "49aa58c34c6770d209e63f9bdb4d16326f5dab24474cfeb18433e63fc54456de",
+    "bytes": 2420220
+   },
+   {
+    "path": "DecorSources/polyhaven/laminate_floor_02/laminate_floor_02_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_02/laminate_floor_02_arm_2k.jpg",
+    "sha256": "d646acf8dede6ee1dc0c8a6bc3436f1742cfa65468bf8ad8985aea9edbb91ecb",
+    "bytes": 2793448
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorPlanksDark",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 202,
+  "max_texture": 2048,
+  "title": "Old Wooden Floor 02",
+  "author": "Charlotte Baglioni, Jenelle van Heerden (Poly Haven)",
+  "source": "https://polyhaven.com/a/old_wooden_floor_02",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Grain": 1.0,
+   "Tint": [
+    1.3,
+    1.35,
+    1.6
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.25,
+   "DirtCm": 4.0,
+   "Dust": 0.14,
+   "PlainRoughness": 0.5
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_02/old_wooden_floor_02_diff_2k.jpg",
+    "sha256": "3865f2bed4cf95fae06ce740bf659161dfdc075b80c70f87179f185fede5a68b",
+    "bytes": 3473257
+   },
+   {
+    "path": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_02/old_wooden_floor_02_nor_gl_2k.jpg",
+    "sha256": "2161e373f1965fd082cc3adde86a1624dcb28bcbd5e83743a679a263f267c874",
+    "bytes": 2455839
+   },
+   {
+    "path": "DecorSources/polyhaven/old_wooden_floor_02/old_wooden_floor_02_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_02/old_wooden_floor_02_arm_2k.jpg",
+    "sha256": "f3b49a9acf5371b53fa4a3f967d421759797fa3ef7466544ed540b469dec76a0",
+    "bytes": 1849709
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingWood",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 188,
+  "max_texture": 2048,
+  "title": "Hinoki Planks",
+  "author": "Charlotte Baglioni (Poly Haven)",
+  "source": "https://polyhaven.com/a/hinoki_planks",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_diff_2k.jpg",
+    "normal": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_nor_gl_2k.jpg",
+    "orm": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_arm_2k.jpg"
+   }
+  },
+  "look": {
+   "Grain": 1.0,
+   "Tint": [
+    1.25,
+    1.0,
+    0.72
+   ],
+   "WearColor": [
+    0.3,
+    0.2,
+    0.12
+   ],
+   "WearCm": 0.4,
+   "Wear": 0.3,
+   "EdgeCm": 0.2,
+   "Vary": 0.0,
+   "Blotches": 0.08,
+   "Dirt": 0.15,
+   "DirtCm": 4.0,
+   "PlainRoughness": 0.65
+  },
+  "files": [
+   {
+    "path": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_diff_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hinoki_planks/hinoki_planks_diff_2k.jpg",
+    "sha256": "e21f0bd9a5fb1ecaf1d363a8a6e0fb36f4dfb2c43dda7be3a6c2a4cb5ccda587",
+    "bytes": 2117798
+   },
+   {
+    "path": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hinoki_planks/hinoki_planks_nor_gl_2k.jpg",
+    "sha256": "d068ba2c76222280bd54b12dd9bfae7e768ed1c353c184b04826ea844e553762",
+    "bytes": 2213410
+   },
+   {
+    "path": "DecorSources/polyhaven/hinoki_planks/hinoki_planks_arm_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hinoki_planks/hinoki_planks_arm_2k.jpg",
+    "sha256": "1f78e84cfe03fbe4e7b4bf3acf15bb4cfe0ae268e1c2b30b1547c39392ed3506",
+    "bytes": 1852913
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/CeilingWhite",
+  "kind": "surface",
+  "licence": "CC0-1.0",
+  "tile_cm": 120,
+  "max_texture": 1024,
+  "title": "Ceiling white",
+  "author": "Peak",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/Paint_color.jpg",
+    "normal": "Finishes/Paint_normal.jpg",
+    "orm": "Finishes/Paint_orm.jpg"
+   }
+  },
+  "look": {
+   "Tint": [
+    0.98,
+    0.97,
+    0.945
+   ],
+   "WearColor": [
+    0.6,
+    0.58,
+    0.54
+   ],
+   "WearCm": 0.5,
+   "Wear": 0.25,
+   "EdgeCm": 0.3,
+   "Vary": 0.0,
+   "Blotches": 0.04,
+   "Dirt": 0.1,
+   "DirtCm": 5.0,
+   "PlainRoughness": 0.92,
+   "Roughness": 1.08
+  },
+  "files": [
+   {
+    "path": "Finishes/Paint_color.jpg",
+    "sha256": "445ce266ed2233e815c3d2ce5dacf5119a57b6ffe9bddf4495b66881c77081b2",
+    "bytes": 19406
+   },
+   {
+    "path": "Finishes/Paint_normal.jpg",
+    "sha256": "98a3880badd2f3aa306268f6995b8890b9052ca6474916af9c5039cfa6c6acd7",
+    "bytes": 129144
+   },
+   {
+    "path": "Finishes/Paint_orm.jpg",
+    "sha256": "e5ae92787e771c86524844943caf3fc471cb0d2631afe9ec9749dc5fbadaa59d",
+    "bytes": 95976
+   }
+  ]
+ }
+]
