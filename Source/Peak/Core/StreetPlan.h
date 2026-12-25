@@ -142,8 +142,8 @@ struct StreetPlan
 
 	/** A round heap of rubble. */
 	struct Heap { Vec3 At; double Width = 800.0, Height = 300.0; };
-	/** Rubble that slid out from under a wall, given as the side of an outline, so it lies outside. */
-	struct Slide { Vec3 From, To; double Reach = 800.0; };
+	/** A square tower that toppled: the middle of its foot, its axes and half a side, where it leans, how far its lowest floors were pushed out there. */
+	struct Wreck { Frame Foot; double Half = 1200.0; Vec3 Way{1, 0, 0}; double Reach = 900.0; };
 
 	std::vector<Street> Streets;
 	Footprint Whole;                 // everything that is built. Convex
@@ -152,7 +152,7 @@ struct StreetPlan
 	std::vector<Footprint> Fallen;   // where a tower came down: nothing that stood there is left
 	std::vector<Footprint> Kept;     // but here the way leads through
 	std::vector<Heap> Heaps;
-	std::vector<Slide> Slides;
+	std::vector<Wreck> Wrecks;
 	Footprint Play;                  // the player's world. Convex
 	Frame Last;                    // on the road where the way ends: x the way to go, y from the middle of the street to its right
 	std::vector<Frame> Cafes;      // the first of a row of tables, on the road
@@ -249,9 +249,11 @@ struct StreetPlan
 		plan.Fallen = {{{-2700, -1736, 0}, {-1700, 1300, 0}, {-500, 2000, 0}, {2100, 2000, 0}, {2000, -1200, 0}, {900, -2300, 0}, {-1700, -4100, 0}, {-2500, -4000, 0}}};
 		plan.Kept = {Box(-2700, -400, -1900, Cross + 1400)};
 		// It broke off above its first floors and leans to the north-west, on the corners of both others.
-		const Footprint& foot = plan.Towers[1];
-		plan.Slides = {{foot[0], foot[1], 850}, {foot[3], foot[0], 900}, {foot[1], foot[2], 420}, {foot[2], foot[3], 420}};
-		plan.Heaps = {{{-2480, -2230, 0}, 900, 330}, {{-1420, -2300, 0}, 1000, 380}, {{-1950, -3150, 0}, 620, 230}, {{-1750, -1500, 0}, 520, 190}, {{-2250, -1250, 0}, 260, 90}};
+		Wreck wreck;
+		wreck.Way = {-0.68, -0.73, 0};
+		plan.Wrecks = {wreck};
+		// Below the corners it struck, high up.
+		plan.Heaps = {{{-2480, -2330, 0}, 760, 250}, {{-1330, -2600, 0}, 700, 230}, {{-1950, -3350, 0}, 420, 140}};
 		plan.Play = {{-5600, -4800, 0}, {-5600, 4600, 0}, {-3300, 8700, 0}, {-500, 8700, 0}, {3200, 4200, 0}, {3200, -4200, 0}, {800, -5500, 0}, {-3000, -5700, 0}};
 		plan.Last = {{crossing.x, 7200, Ground}, {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}};
 		plan.Cafes = {{plan.Last.ToWorld({-1200, -705, 0}), {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}, {{-4550, 700, Pavement}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};

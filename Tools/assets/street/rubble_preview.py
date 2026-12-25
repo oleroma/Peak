@@ -8,17 +8,20 @@ The line of C++ is compiled with the header, so the picture shows what the game 
 
     python Tools/assets/street/rubble_preview.py out.jpg "Skirt(...);" --city city.json --rooms rooms.json --eye -1900 1600 165 --at -600 -800 600
 
-draws it among the streets and towers of Tools/massing (plain boxes). What broke off the towers there is filled with rubble too.
+draws it among the streets and towers of Tools/massing (plain boxes). With --lumps what broke off the towers there is filled with rubble too.
+
+    python Tools/assets/street/rubble_preview.py out.jpg --corner --rooms rooms.json --eye -1900 2600 151 --at -900 -400 300
+
+draws the streets of StreetPlan::TheCorner() as the game lays them out, with all their models.
 """
 import argparse
+import hashlib
 import math
 import os
 import pathlib
 import re
 import subprocess
 import sys
-import tempfile
-import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "massing")]
@@ -47,22 +50,48 @@ int main()
 	}
 }
 """
+CORNER = """#include "CityLayout.h"
+#include <cstdio>
+using namespace PeakCore;
+int main()
+{
+	const CityLayout city(StreetPlan::TheCorner());
+	const auto print = [](const char* name, std::initializer_list<Vec3> all) { std::printf("%s", name); for (const Vec3& v : all) { std::printf(" %.4f %.4f %.4f", v.x, v.y, v.z); } std::printf("\\n"); };
+	for (const Block& b : city.Blocks)
+	{
+		if (b.Prop < 0)
+		{
+			print(b.Material == Surface::Asphalt ? "=road" : b.Material == Surface::White ? "=paint" : b.Material == Surface::WarmLight || b.Material == Surface::Light ? "=light" : b.Material == Surface::DarkConcrete ? "=house" : "=pavement", {b.Box.Origin, b.Half, b.Box.X, b.Box.Z});
+		}
+	}
+	for (const Placed& p : city.Outdoor)
+	{
+		print(p.Model, {p.At.Origin, p.At.X, p.At.Y, p.At.Z, p.Scale, p.Tint});
+	}
+}
+"""
 PLAIN = {"Face": (.40, .40, .385), "Break": (.47, .455, .43), "Heap": (.40, .39, .375), "Bar": (.17, .075, .045), "Wall": (.52, .50, .44), "Tiles": (.44, .46, .45),
          "Deck": (.45, .47, .49), "Tin": (.45, .47, .49), "Carpet": (.10, .12, .16), "Cloth": (.32, .18, .11), "Wool": (.5, .38, .18)}
 
 
-def placements(code):
-    with tempfile.TemporaryDirectory() as folder:
-        file = pathlib.Path(folder) / "dump.cpp"
-        file.write_text(DUMP % "\n\t".join(code), encoding="utf-8")
-        subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wshadow", "-Wconversion", "-Werror", f"-I{s.ROOT / 'Source/Peak/Core'}", str(file), "-o", f"{folder}/dump"], check=True)
-        start = time.time()
-        text = subprocess.run([f"{folder}/dump"], check=True, capture_output=True, text=True).stdout
-    print(f"{len(text.splitlines())} pieces in {time.time() - start:.3f} s", flush=True)
+def ran(source):
+    """What a program with the headers of Core prints. It is kept until it or a header changes."""
+    core, seen = s.ROOT / "Source/Peak/Core", hashlib.sha256(source.encode())
+    for header in sorted(core.glob("*.h")):
+        seen.update(header.read_bytes())
+    program = s.CACHE / "programs" / seen.hexdigest()[:20]
+    if not program.exists():
+        program.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wshadow", "-Wconversion", "-Werror", f"-I{core}", "-x", "c++", "-", "-o", f"{program}.new"], input=source, text=True, check=True)
+        pathlib.Path(f"{program}.new").replace(program)
+    return subprocess.run([str(program)], check=True, capture_output=True, text=True).stdout
+
+
+def placements(text):
     for line in text.splitlines():
         name, *n = line.split()
         n = list(map(float, n))
-        yield name, [n[i:i + 3] for i in range(0, 18, 3)]
+        yield name, [n[i:i + 3] for i in range(0, len(n), 3)]
 
 
 def material(slot, look):
@@ -84,11 +113,11 @@ def material(slot, look):
     return m
 
 
-def model(name, entry):
-    """The meshes of a model in plain colours. They are kept without the pictures, because reading those takes longest."""
-    file = s.BUILT / entry["main"]
+def model(name, entry, pictures=False):
+    """The meshes of a model in plain colours, or with its pictures. They are kept without those, because reading them takes longest."""
+    file = (s.DOWNLOADED if entry.get("downloaded") else s.BUILT) / entry["main"]
     kept = s.CACHE / "plain" / f"{name.replace('/', '_')}-{int(file.stat().st_mtime * 10)}.blend"
-    look = lambda slot: material(slot, entry.get("materials", {}).get(slot, {}))
+    look = lambda slot: s._look(entry, slot) if pictures else material(slot, entry.get("materials", {}).get(slot, {}))
     if not kept.exists():
         old = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(file))
@@ -110,7 +139,7 @@ def model(name, entry):
     return here.meshes
 
 
-def put(everything, entries, missing=None):
+def put(everything, entries, missing=None, pictures=False):
     """Places the models: one mesh each, however often it is used."""
     kept, lo, hi = {}, np.full(3, 1e9), np.full(3, -1e9)
     for name, (p, X, Y, Z, scale, tint) in everything:
@@ -119,7 +148,7 @@ def put(everything, entries, missing=None):
                 missing.add(name)
             continue
         if name not in kept:
-            kept[name] = [(data, np.array([v.co for v in data.vertices])[::7]) for data in model(name, entries[name])]
+            kept[name] = [(data, np.array([v.co for v in data.vertices])[::7]) for data in model(name, entries[name], pictures)]
         flip, m = (lambda v: (v[0], -v[1], v[2])), mathutils.Matrix.Identity(4)
         for column, axis, k in ((0, X, scale[0]), (1, [-c for c in Y], scale[1]), (2, Z, scale[2])):
             for row, v in enumerate(flip(axis)):
@@ -192,21 +221,32 @@ def scene(flat=True):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("out", type=pathlib.Path)
-    a.add_argument("code", nargs="+")
+    a.add_argument("code", nargs="*")
     a.add_argument("--eye", type=float, nargs=3, action="append", default=[])
     a.add_argument("--at", type=float, nargs=3, action="append", default=[])
     a.add_argument("--fov", type=float, default=70)
     a.add_argument("--size", type=int, nargs=2, default=(960, 540))
     a.add_argument("--samples", type=int, default=20)
     a.add_argument("--person", type=float, nargs="+", action="append", default=[], help="somebody stands here: x y, or x y z")
+    a.add_argument("--pictures", action="store_true", help="with the pictures of the models instead of plain colours")
+    a.add_argument("--corner", action="store_true", help="the streets of StreetPlan::TheCorner() with all their models")
+    a.add_argument("--reach", type=float, default=9000, help="how far from the first --at the corner is drawn, cm")
     a.add_argument("--city", type=pathlib.Path, help="streets and houses as Tools/massing/around.py writes them")
     a.add_argument("--rooms", type=pathlib.Path, help="towers room by room, as Tools/collapse writes them")
+    a.add_argument("--lumps", action="store_true", help="also what broke off those towers, as filled boxes")
     o = a.parse_args()
-    entries, missing = scene(flat=not o.city), set()
+    entries, missing = scene(flat=not o.city and not o.corner), set()
     broken = around(*(json.loads(f.read_text()) if f else None for f in (o.city, o.rooms)))
     fill = ["Fill({{%.1f,%.1f,%.1f},{%.4f,%.4f,%.4f},{%.4f,%.4f,%.4f},{%.4f,%.4f,%.4f}},{%.1f,%.1f,%.1f},%du,out);" % (
-        *b[:3], *b[6:9], *np.cross(b[9:12], b[6:9]), *b[9:12], *b[3:6], number + 1) for number, b in enumerate(broken)]
-    lo, hi = put(placements(o.code + fill), entries, missing)
+        *b[:3], *b[6:9], *np.cross(b[9:12], b[6:9]), *b[9:12], *b[3:6], number + 1) for number, b in enumerate(broken if o.lumps else [])]
+    everything = list(placements(ran(DUMP % "\n\t".join(o.code + fill))))
+    if o.corner:
+        near = [(name, v) for name, v in placements(ran(CORNER)) if math.dist(v[0][:2], o.at[0][:2]) < o.reach + (max(v[1][:2]) if name[0] == "=" else 0)]
+        for kind in {name for name, _ in near if name[0] == "="}:
+            clay.mesh(kind[1:], *clay.boxes([[c for part in v for c in part] for name, v in near if name == kind]), clay.COLOURS[kind[1:]])
+        everything += [each for each in near if each[0][0] != "="]
+    print(len(everything), "models", flush=True)
+    lo, hi = put(everything, entries, missing, o.pictures)
     if missing:
         print("no such model:", *sorted(missing))
     middle, wide = (lo + hi) / 2 * 100, (hi - lo).length * 100

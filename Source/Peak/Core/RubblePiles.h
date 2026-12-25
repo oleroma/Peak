@@ -20,8 +20,16 @@ namespace PeakCore
 struct RubbleSite
 {
 	std::function<double(const Vec3&)> Ground; // how high the ground is there
-	std::function<bool(const Vec3&)> Free;     // whether something may lie there: not in a house, not on a way that is needed
+	std::function<double(const Vec3&)> Room;   // how high something may be that lies there: 0 in a house, 16 on a way that has to stay free, else a lot
 };
+
+/** A box that stops people and bullets where rubble lies. `At` is its middle. */
+struct RubbleBox
+{
+	Frame At;
+	Vec3 Half;
+};
+using RubbleBoxes = std::vector<RubbleBox>;
 
 namespace RubbleParts
 {
@@ -30,7 +38,8 @@ struct Piece
 {
 	const char* Model;
 	double Long, Wide, High;
-	double Round = 0.0; // 0 flat on top, 1 like half a ball: how others come to lie on it
+	double Round = 0.0;  // 0 flat on top, 1 like half a ball: how others come to lie on it
+	bool Tipped = false; // a model that stands: it has fallen on its back, so Long is how high it was
 };
 
 inline constexpr Piece Plates[] = { // large to small
@@ -44,8 +53,17 @@ inline constexpr Piece Lumps[] = {
 	{"Street/RubbleLumpA", 120, 92, 56, 0.5}, {"Street/RubbleLumpG", 104, 70, 24, 0.1}, {"Street/RubbleLumpB", 84, 66, 50, 0.5}, {"Street/RubbleLumpC", 70, 48, 34, 0.4},
 	{"Street/RubbleLumpH", 62, 54, 20, 0.1}, {"Street/RubbleLumpD", 56, 50, 40, 0.6}, {"Street/RubbleLumpE", 44, 30, 24, 0.5}, {"Street/RubbleLumpF", 30, 26, 18, 0.6}};
 
+/** What flies or rolls away from a heap: flat pieces and small ones. */
+inline constexpr Piece Thrown[] = {
+	{"Street/RubbleSlab", 190, 130, 17}, {"Street/RubbleSlabSmall", 110, 80, 14}, {"Street/RubbleLumpG", 104, 70, 24, 0.1}, {"Street/RubbleLumpC", 70, 48, 34, 0.4},
+	{"Street/RubbleLumpH", 62, 54, 20, 0.1}, {"Street/RubbleLumpD", 56, 50, 40, 0.6}, {"Street/RubbleLumpE", 44, 30, 24, 0.5}, {"Street/RubbleLumpF", 30, 26, 18, 0.6}};
 inline constexpr Piece Metal[] = { // of the glass fronts and the frame
 	{"Street/RubbleCurtain", 430, 560, 60, 0.9}, {"Street/RubbleCurtainSmall", 270, 200, 40, 0.8}, {"Street/RubbleBars", 240, 60, 14, 0.8}};
+/** What was in the rooms and above their ceilings. Every line covers as much ground, so there are far more chairs than ceilings. */
+inline constexpr Piece Things[] = {
+	{"Street/RubbleCeiling", 300, 260, 24, 0.7}, {"Street/RubbleCeiling", 300, 260, 24, 0.7}, {"Street/RubbleCeiling", 300, 260, 24, 0.7}, {"Street/RubbleTray", 310, 60, 24, 0.7},
+	{"Street/RubbleDuct", 250, 74, 40, 0.3}, {"Street/RubbleDuct", 250, 74, 40, 0.3}, {"Props/OfficeDesk", 74, 140, 70, 0.5, true}, {"Props/FilingCabinet", 135, 90, 50, 0.0, true},
+	{"Props/OfficeChair", 104, 56, 56, 0.6, true}};
 /** The road, broken into plates. */
 inline constexpr Piece Road[] = {{"Street/RubbleRoadA", 290, 200, 22}, {"Street/RubbleRoadB", 190, 150, 22}, {"Street/RubbleRoadC", 122, 96, 22}};
 
@@ -95,13 +113,13 @@ public:
 		  Columns(static_cast<int>(2.0 * halfX / Cell) + 2), Rows(static_cast<int>(2.0 * halfY / Cell) + 2),
 		  Patches(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows))
 	{
-		if (site.Ground || site.Free)
+		if (site.Ground || site.Room)
 		{
 			Each([&](Patch& p, double x, double y)
 			{
 				const Vec3 at = Foot.ToWorld({x, y, 0.0});
 				p.Floor = p.High = site.Ground ? site.Ground(at) - at.z : 0.0;
-				p.Shut = site.Free && !site.Free(at);
+				p.Room = site.Room ? site.Room(at) : p.Room;
 			});
 		}
 	}
@@ -130,7 +148,7 @@ public:
 	template <class High, class Run>
 	void Plan(const High& high, const Run& run)
 	{
-		Each([](Patch& p, double, double) { p.Far = p.Shut ? 0.0 : 1e9; });
+		Each([](Patch& p, double, double) { p.Far = p.Room < Low ? 0.0 : 1e9; }); // a heap keeps away from where it may not be
 		Measure();
 		Each([&](Patch& p, double x, double y)
 		{
@@ -146,7 +164,7 @@ public:
 			{
 				Inside.push_back(k);
 			}
-			Beside += p.Shut || p.Far <= 0.0 ? 0.0 : std::exp(-p.Far / run(x, y)) * Cell * Cell;
+			Beside += p.Room <= 0.0 || p.Far <= 0.0 ? 0.0 : std::exp(-p.Far / run(x, y)) * Cell * Cell;
 			Sums.push_back(Beside);
 			++k;
 		});
@@ -197,30 +215,30 @@ public:
 		}
 	}
 
-	/** Lays scanned heaps wherever the gravel still shows, the barest places first. */
+	/** Lays scanned heaps wherever the gravel still shows, the barest places first, and stones where none of them hides it. */
 	void Cover(double size)
 	{
 		std::vector<int> bare;
-		for (int k : Inside)
+		for (std::size_t k = 0; k < Patches.size(); ++k)
 		{
-			if (Patches[static_cast<std::size_t>(k)].Bare)
+			if (Patches[k].Shows == 1)
 			{
-				bare.push_back(k);
+				bare.push_back(static_cast<int>(k));
 			}
 		}
-		const std::size_t enough = bare.size() / 30;
-		for (int tries = 0; tries < 300 && bare.size() > enough; ++tries)
+		const auto some = [&]() { return Near(bare[static_cast<std::size_t>(Luck.Unit() * 0.9999 * static_cast<double>(bare.size()))]); };
+		while (!bare.empty())
 		{
 			Vec3 best;
 			int most = -1;
 			for (int k = 0; k < 14; ++k)
 			{
-				const Vec3 at = Near(bare[static_cast<std::size_t>(Luck.Unit() * 0.9999 * static_cast<double>(bare.size()))]);
+				const Vec3 at = some();
 				int count = 0;
 				for (int n = 0; n < 40; ++n)
 				{
 					const double w = n * 2.39996, far = 190.0 * size * std::sqrt((n + 0.5) / 40.0);
-					count += Of(at.x + std::cos(w) * far, at.y + std::sin(w) * far).Bare ? 1 : 0;
+					count += Of(at.x + std::cos(w) * far, at.y + std::sin(w) * far).Shows == 1 ? 1 : 0;
 				}
 				if (count > most)
 				{
@@ -229,11 +247,24 @@ public:
 				}
 			}
 			const Blanket& cloth = Blankets[static_cast<std::size_t>(Luck.Unit() * (Field - 0.001))];
-			if (!Lay(cloth, best.x, best.y, Luck.Range(0.0, 2.0 * Pi), size * Luck.Range(0.85, 1.15), 16.0 * size) && !Lay(cloth, best.x, best.y, Luck.Range(0.0, 2.0 * Pi), size * 0.5, 8.0 * size))
+			bool laid = false;
+			for (double part = Luck.Range(0.85, 1.15); most > 4 && !laid && part * size > 0.2; part *= 0.6) // a smaller one beside what stays free
 			{
-				Forget(best.x, best.y, 60.0);
+				laid = Lay(cloth, best.x, best.y, Luck.Range(0.0, 2.0 * Pi), size * part, 16.0 * size * part);
 			}
-			bare.erase(std::remove_if(bare.begin(), bare.end(), [&](int k) { return !Patches[static_cast<std::size_t>(k)].Bare; }), bare.end());
+			Each([&](Patch& p, double x, double y) { p.Shows = p.Shows == 1 && std::hypot(x - best.x, y - best.y) < (laid ? 25.0 : 60.0) ? 2 : p.Shows; });
+			bare.erase(std::remove_if(bare.begin(), bare.end(), [&](int k) { return Patches[static_cast<std::size_t>(k)].Shows != 1; }), bare.end());
+		}
+		for (std::size_t k = 0; k < Patches.size(); ++k)
+		{
+			if (Patches[k].Shows == 2)
+			{
+				bare.push_back(static_cast<int>(k));
+			}
+		}
+		if (!bare.empty())
+		{
+			Strew(Lumps, static_cast<double>(bare.size()) * Cell * Cell * 1.5, 110.0, 1.4, some);
 		}
 	}
 
@@ -243,7 +274,7 @@ public:
 		std::vector<int> line;
 		for (std::size_t k = 0; k < Patches.size(); ++k)
 		{
-			if (Patches[k].Far > 0.0 && Patches[k].Far < 1.5 * Cell && !Patches[k].Shut)
+			if (Patches[k].Far > 0.0 && Patches[k].Far < 1.5 * Cell && Patches[k].Room >= Low)
 			{
 				line.push_back(static_cast<int>(k));
 			}
@@ -277,8 +308,8 @@ public:
 		std::array<Vec3, Around> edge;
 		for (int k = 0; k < Around; ++k)
 		{
-			const double w = 2.0 * Pi * k / Around, u = std::cos(w), v = std::sin(w), px = x + c * u * a - s * v * b, py = y + s * u * a + c * v * b, h = Height(px, py);
-			if (Of(px, py).Shut)
+			const double w = 2.0 * Pi * k / Around, u = std::cos(w), v = std::sin(w), px = c * u * a - s * v * b, py = s * u * a + c * v * b, h = Height(x + px, y + py);
+			if (Of(x + px * 0.72, y + py * 0.72).Room < Low) // its edge is thin
 			{
 				return false;
 			}
@@ -312,7 +343,7 @@ public:
 		const Vec3 out = Outwards(x, y);
 		const double w = std::atan2(out.y, out.x) + 0.5 * Pi + Luck.Range(-0.3, 0.3), half = piece.Wide * 0.5 * scale, thick = piece.High * scale;
 		const double rise = std::tan(lean), up = Of(x, y).Floor + half * std::sin(lean) - 4.0;
-		Put(piece.Model, {x, y, up}, w, Luck.Range(-0.12, 0.12), rise, {scale, scale, scale});
+		Put(piece, {x, y, up}, w, Luck.Range(-0.12, 0.12), rise, scale);
 		Raise(x, y, w, piece.Long * 0.47 * scale, half * std::cos(lean), [&](double, double v) { return up + v * half * std::sin(lean) + thick; });
 	}
 
@@ -329,7 +360,7 @@ public:
 			{
 				const double u = (2.0 * (k % Along) / (Along - 1) - 1.0) * a * shortU, v = (2.0 * (k / Along) / (Across - 1) - 1.0) * b * shortV;
 				const double px = x + c * u - s * v, py = y + s * u + c * v;
-				if (Of(px, py).Shut)
+				if (Of(px, py).Room < piece.High * scale)
 				{
 					return false;
 				}
@@ -367,7 +398,12 @@ public:
 			return false;
 		}
 		const double thick = piece.High * scale, sink = std::min(6.0, 1.0 + thick * 0.08);
-		Put(piece.Model, {x, y, high - sink}, yaw, slopeU, slopeV, {scale, scale, scale});
+		Put(piece, {x, y, high - sink}, yaw, slopeU, slopeV, scale);
+		if (thick > 22.0 && Of(x, y).Far > 0.0)
+		{
+			const Frame lies = Lying({x, y, high - sink}, yaw, slopeU, slopeV);
+			Boxes.push_back({{lies.ToWorld({0, 0, thick * 0.5}), lies.X, lies.Y, lies.Z}, {a * 0.94, b * 0.94, thick * (0.5 - 0.12 * piece.Round)}});
+		}
 		const double up = thick * std::sqrt(1.0 + slopeU * slopeU + slopeV * slopeV) - sink;
 		Raise(x, y, yaw, a * shortU, b * shortV, [&](double u, double v)
 		{
@@ -380,22 +416,16 @@ public:
 	void Stick(const Piece& piece, double x, double y, double yaw, double scale, double lean, double under)
 	{
 		const double rise = std::tan(lean), flat = std::cos(lean), a = piece.Long * 0.5 * scale;
-		Put(piece.Model, {x + std::cos(yaw) * a * flat * (1.0 - 2.0 * under), y + std::sin(yaw) * a * flat * (1.0 - 2.0 * under), Height(x, y) + a * std::sin(lean) * (1.0 - 2.0 * under)},
-			yaw, rise, Luck.Range(-0.2, 0.2), {scale, scale, scale});
+		Put(piece, {x + std::cos(yaw) * a * flat * (1.0 - 2.0 * under), y + std::sin(yaw) * a * flat * (1.0 - 2.0 * under), Height(x, y) + a * std::sin(lean) * (1.0 - 2.0 * under)},
+			yaw, rise, Luck.Range(-0.2, 0.2), scale);
 	}
 
 	/** Puts a model at a place of the frame, turned, with the slopes of the plane it lies in along and across. */
 	void Put(const char* model, const Vec3& at, double yaw, double slopeU, double slopeV, const Vec3& scale)
 	{
-		const double c = std::cos(yaw), s = std::sin(yaw);
-		const Vec3 x = Normalized({c, s, slopeU}), z = Normalized({-c * slopeU + s * slopeV, -s * slopeU - c * slopeV, 1.0}), y = Cross(z, x);
-		const auto turned = [&](const Vec3& v) { return Foot.X * v.x + Foot.Y * v.y + Foot.Z * v.z; };
 		Placed p;
 		p.Model = model;
-		p.At.Origin = Foot.ToWorld(at);
-		p.At.X = turned(x);
-		p.At.Y = turned(y);
-		p.At.Z = turned(z);
+		p.At = Lying(at, yaw, slopeU, slopeV);
 		p.Scale = scale;
 		const double shade = Luck.Range(0.84, 1.08);
 		p.Tint = {shade, shade * Luck.Range(0.985, 1.0), shade * Luck.Range(0.95, 1.0)};
@@ -403,10 +433,25 @@ public:
 		Out.push_back(p);
 	}
 
+	void Put(const Piece& piece, const Vec3& at, double yaw, double slopeU, double slopeV, double scale)
+	{
+		Put(piece.Model, at, yaw, slopeU, slopeV, {scale, scale, scale});
+		if (piece.Tipped)
+		{
+			Placed& p = Out.back();
+			const Frame lies = p.At;
+			p.At.Origin = lies.Origin + lies.Z * (piece.High * 0.5 * scale) - lies.X * (piece.Long * 0.5 * scale);
+			p.At.X = lies.Y;
+			p.At.Y = lies.Z;
+			p.At.Z = lies.X;
+			p.Tint = {1, 1, 1};
+		}
+	}
+
 	/** Lets pieces of a list fall at places that `place` names, until they have covered so much ground. Every size gets the same
 	 *  share, so there are a few large ones and many small ones, and the large ones come first. */
 	template <std::size_t Count, class Place>
-	void Strew(const Piece (&list)[Count], double ground, double longest, double steepest, const Place& place)
+	void Strew(const Piece (&list)[Count], double ground, double longest, double steepest, const Place& place, bool crumbs = false)
 	{
 		for (std::size_t k = 0; k < Count; ++k)
 		{
@@ -422,14 +467,59 @@ public:
 			{
 				const Vec3 at = place();
 				const double scale = Luck.Range(0.82, 1.12);
+				const double floor = Height(at.x, at.y);
 				if (Drop(piece, at.x, at.y, Luck.Range(0.0, 2.0 * Pi), scale, steepest))
 				{
 					open -= piece.Long * piece.Wide * scale * scale;
+					if (crumbs && piece.Long > 50.0)
+					{
+						const double wide = (0.35 + piece.Long * 0.0045) * scale;
+						Put(Luck.Chance(0.5) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, floor}, Luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {wide, wide, wide});
+					}
 				}
 				else
 				{
 					open -= piece.Long * piece.Wide * 0.12; // here it slides off: not for ever
 				}
+			}
+		}
+	}
+
+	/** Patches of crumbs on the ground. */
+	template <class Place>
+	void Crumbs(int count, double size, const Place& place)
+	{
+		for (int k = 0; k < count; ++k)
+		{
+			const Vec3 at = place();
+			const double wide = size * Luck.Range(0.75, 1.25);
+			Put(Luck.Chance(0.6) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, Height(at.x, at.y)}, Luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {wide, wide, wide});
+		}
+	}
+
+	/** Sheets of paper that the wind carried farther than anything else. They lie on flat ground only. */
+	void Papers(int count)
+	{
+		for (int k = 0; k < count && Beside > 0.0; ++k)
+		{
+			Vec3 at = Outside();
+			for (int n = 0; n < 3; ++n)
+			{
+				const Vec3 other = Outside();
+				at = Of(other.x, other.y).Far > Of(at.x, at.y).Far ? other : at;
+			}
+			const double wide = Luck.Range(0.7, 1.2), here = Height(at.x, at.y);
+			bool flat = true;
+			for (int n = 0; n < 8; ++n)
+			{
+				const double w = 0.7854 * n, far = (n % 2 ? 0.45 : 0.95) * 150.0 * wide;
+				const Patch& p = Of(at.x + std::cos(w) * far, at.y + std::sin(w) * far);
+				flat = flat && p.Room > 0.0 && std::fabs(p.Floor - here) < 1.0;
+			}
+			if (flat)
+			{
+				Put("Street/RubblePapers", {at.x, at.y, here}, Luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {wide, wide, 1.0});
+				Out.back().Tint = {1, 1, 1};
 			}
 		}
 	}
@@ -450,14 +540,72 @@ public:
 		return best;
 	}
 
+	/** What stops people and bullets: for the heap columns as high as most of it is there, neighbours of one height in one box, and a
+	 *  box for each larger piece that lies beside it. */
+	void Harden(RubbleBoxes& boxes)
+	{
+		constexpr double Rise = 40.0; // one step
+		const int wide = std::max(1, static_cast<int>(std::lround(Clamp(std::sqrt(Ground) / 14.0, 40.0, 125.0) / Cell))), across = Columns / wide, down = Rows / wide;
+		std::vector<int> steps;
+		for (int j = 0; j < down; ++j)
+		{
+			for (int i = 0; i < across; ++i)
+			{
+				std::vector<double> tops;
+				for (int k = 0; k < wide * wide; ++k)
+				{
+					const Patch& p = Of(i * wide + k % wide, j * wide + k / wide);
+					tops.push_back(p.Far > 0.0 || p.Room < Low ? 0.0 : p.High - p.Floor);
+				}
+				const auto most = tops.begin() + static_cast<std::ptrdiff_t>(tops.size() * 2 / 5);
+				std::nth_element(tops.begin(), most, tops.end());
+				steps.push_back(static_cast<int>(*most / Rise + 0.45));
+			}
+		}
+		const auto at = [&](int i, int j) -> int& { return steps[static_cast<std::size_t>(j) * static_cast<std::size_t>(across) + static_cast<std::size_t>(i)]; };
+		for (int j = 0; j < down; ++j)
+		{
+			for (int i = 0; i < across; ++i)
+			{
+				const int step = at(i, j);
+				if (step <= 0)
+				{
+					continue;
+				}
+				int m = 1, n = 1;
+				while (i + m < across && at(i + m, j) == step)
+				{
+					++m;
+				}
+				const auto same = [&](int row) { for (int k = 0; k < m; ++k) { if (at(i + k, row) != step) { return false; } } return true; };
+				while (j + n < down && same(j + n))
+				{
+					++n;
+				}
+				for (int k = 0; k < m * n; ++k)
+				{
+					at(i + k % m, j + k / m) = 0;
+				}
+				const double low = -20.0, top = Of(i * wide, j * wide).Floor + step * Rise, side = wide * Cell;
+				RubbleBox box;
+				box.Half = {m * side * 0.5, n * side * 0.5, (top - low) * 0.5};
+				box.At = Foot;
+				box.At.Origin = Foot.ToWorld({(i * side - HalfX) + box.Half.x - Cell * 0.5, (j * side - HalfY) + box.Half.y - Cell * 0.5, (top + low) * 0.5});
+				boxes.push_back(box);
+			}
+		}
+		boxes.insert(boxes.end(), Boxes.begin(), Boxes.end());
+	}
+
 private:
 	static constexpr double Least = 12.0; // lower than this it is no heap, cm
+	static constexpr double Low = 60.0;   // where less than this may lie, no heap comes
 
 	struct Patch
 	{
-		double Floor = 0.0, High = 0.0, Want = 0.0, Far = 0.0;
-		bool Bare = false, Shut = false; // Bare: the gravel shows
-		unsigned char Laid = 0;
+		double Floor = 0.0, High = 0.0, Want = 0.0, Far = 1.0; // Far: how far from the heap, 0 on it
+		double Room = 1e9;
+		int Shows = 0, Laid = 0; // Shows: 1 the gravel does, 2 and no scanned heap hides it. Laid: how many of those lie here
 	};
 
 	const Frame Foot;
@@ -467,6 +615,16 @@ private:
 	std::vector<Patch> Patches;
 	std::vector<int> Inside;
 	std::vector<double> Sums;
+	RubbleBoxes Boxes;
+
+	/** A frame of the world at a place of the foot's, turned by yaw and laid into the plane with these slopes along and across. */
+	Frame Lying(const Vec3& at, double yaw, double slopeU, double slopeV) const
+	{
+		const double c = std::cos(yaw), s = std::sin(yaw);
+		const Vec3 x = Normalized({c, s, slopeU}), z = Normalized({-c * slopeU + s * slopeV, -s * slopeU - c * slopeV, 1.0}), y = Cross(z, x);
+		const auto turned = [&](const Vec3& v) { return Foot.X * v.x + Foot.Y * v.y + Foot.Z * v.z; };
+		return {Foot.ToWorld(at), turned(x), turned(y), turned(z)};
+	}
 
 	std::size_t Index(int i, int j) const { return static_cast<std::size_t>(j) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(i); }
 	const Patch& Of(int i, int j) const { return Patches[Index(i, j)]; }
@@ -513,15 +671,24 @@ private:
 		}
 	}
 
-	/** How far a mound would stand out of the plan, on average and as a share of its height. */
+	/** How far a mound would stand out of the plan, on average and as a share of its height. Far too much where it would reach into
+	 *  what stays free. */
 	double Above(double x, double y, double radius, double height) const
 	{
+		for (int k = 0; k < 48; ++k)
+		{
+			const double w = 2.0 * Pi * k / 48.0, far = (k % 2 ? 0.97 : 0.8) * radius;
+			if (Of(x + std::cos(w) * far, y + std::sin(w) * far).Room < Low)
+			{
+				return 1e9;
+			}
+		}
 		double sum = 0.0, all = 0.0;
 		for (int k = 0; k < 40; ++k)
 		{
 			const double far = 0.2 * (1 + k / 8) - 0.05, w = 0.7854 * k + far;
-			const double here = Of(x + std::cos(w) * far * radius, y + std::sin(w) * far * radius).Want;
-			sum += far * std::max(0.0, height * CoreHeight(far) - std::max(here, 0.0)) / height;
+			const Patch& p = Of(x + std::cos(w) * far * radius, y + std::sin(w) * far * radius);
+			sum += far * std::max(0.0, height * CoreHeight(far) - std::max(p.Want, 0.0)) / height;
 			all += far;
 		}
 		return sum / all;
@@ -548,26 +715,21 @@ private:
 				if (high > p.High)
 				{
 					p.High = high;
-					p.Bare = gravel && high - p.Floor > Least;
+					p.Shows = gravel && high - p.Floor > 0.5 * Least ? 1 : 0;
 				}
-				else if (high > -1e8 && !gravel && ++p.Laid > 2)
+				else if (high > -1e8 && !gravel && p.Shows == 1 && ++p.Laid > 2)
 				{
-					p.Bare = false; // three were laid there and it still looks out: it stays
+					p.Shows = 2;
 				}
 			}
 		}
-	}
-
-	void Forget(double x, double y, double radius)
-	{
-		Each([&](Patch& p, double px, double py) { p.Bare = p.Bare && std::hypot(px - x, py - y) > radius; });
 	}
 };
 
 /** A heap of any outline on flat or uneven ground. `high`: how high at a place of the frame, in cm. `run`: how far pieces rolled away
  *  from it there. `road`: the ground was pushed up along its foot. */
 template <class High, class Run>
-void Heap(const Frame& foot, double halfX, double halfY, const High& high, const Run& run, bool road, unsigned seed, PlacedList& out, const RubbleSite& site)
+void Heap(const Frame& foot, double halfX, double halfY, const High& high, const Run& run, bool road, unsigned seed, PlacedList& out, const RubbleSite& site, RubbleBoxes* boxes)
 {
 	Bed bed(foot, halfX, halfY, seed, out, site);
 	Random& luck = bed.Luck;
@@ -614,7 +776,8 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 	bed.Strew(Lumps, bed.Ground * 0.10, longest * 0.8, 1.0, anywhere);
 	bed.Strew(Plates, bed.Ground * 0.66, longest, 0.95, anywhere);
 	bed.Strew(Beams, bed.Ground * 0.12, longest, 1.0, anywhere);
-	bed.Strew(Metal, bed.Ground * 0.07, longest * 0.8, 0.9, anywhere);
+	bed.Strew(Metal, bed.Ground * 0.26, longest * 0.8, 0.9, anywhere);
+	bed.Strew(Things, bed.Ground * 0.14, longest * 0.7, 1.0, anywhere);
 	// Some were driven in and stand out at an angle: that is what one sees of a heap against the sky.
 	const int upright = static_cast<int>(1.5 + bed.Ground / 210000.0);
 	for (int k = 0; k < upright; ++k)
@@ -626,15 +789,16 @@ void Heap(const Frame& foot, double halfX, double halfY, const High& high, const
 			bed.Stick(piece, at.x, at.y, luck.Range(0.0, 2.0 * Pi), luck.Range(0.85, 1.1), luck.Range(0.4, 1.05), luck.Range(0.32, 0.46));
 		}
 	}
-	bed.Strew(Plates, bed.Beside * 0.22, std::min(longest * 0.5, 350.0), 0.8, outside);
-	bed.Strew(Lumps, bed.Ground * 0.24, longest * 0.45, 1.2, [&]() { return bed.Hollow(anywhere, 60.0); });
-	bed.Strew(Lumps, bed.Beside * 0.34, longest * 0.3, 1.0, outside);
-	const int crumbs = static_cast<int>(2.0 + bed.Beside / 26000.0);
-	for (int k = 0; k < crumbs; ++k)
+	bed.Strew(Things, bed.Beside * 0.05, longest * 0.6, 0.8, outside);
+	bed.Strew(Plates, bed.Beside * 0.10, std::min(longest * 0.5, 350.0), 0.8, outside);
+	bed.Strew(Lumps, bed.Ground * 0.20, longest * 0.45, 1.2, [&]() { return bed.Hollow(anywhere, 60.0); });
+	bed.Crumbs(static_cast<int>(2.0 + bed.Beside / 26000.0), Clamp(size * 1.3, 0.4, 1.4), outside);
+	// Each piece that flew off broke once more where it came down.
+	bed.Strew(Thrown, bed.Beside * 0.42, longest * 0.4, 1.0, outside, true);
+	bed.Papers(static_cast<int>(bed.Beside / 22000.0));
+	if (boxes)
 	{
-		const Vec3 at = bed.Outside();
-		const double spread = Clamp(size * 1.3, 0.4, 1.4) * luck.Range(0.75, 1.25);
-		bed.Put(luck.Chance(0.6) ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, bed.Height(at.x, at.y)}, luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {spread, spread, spread});
+		bed.Harden(*boxes);
 	}
 }
 
@@ -667,7 +831,7 @@ inline std::size_t Nearest(const Vec3& size, double& stretch, Vec3& scale, bool 
 
 /** A heap of what a tower is made of, `width` across and about `height` high, without a border: at its foot lie single pieces.
  *  From 150 to 2000 cm wide; loose rubble is a third to 0.45 as high as it is wide. */
-inline void Pile(const Frame& foot, double width, double height, unsigned seed, PlacedList& out, const RubbleSite& site = {})
+inline void Pile(const Frame& foot, double width, double height, unsigned seed, PlacedList& out, const RubbleSite& site = {}, RubbleBoxes* boxes = nullptr)
 {
 	using namespace RubbleParts;
 	const double reach = width * 0.5, room = reach + 160.0 + reach * 0.5;
@@ -675,12 +839,12 @@ inline void Pile(const Frame& foot, double width, double height, unsigned seed, 
 	{
 		const double far = std::hypot(x, y), side = far > 1.0 ? reach / far : 0.0; // its outline has bays, whatever its size
 		return height * 0.8 * CoreHeight(far / (reach * (0.95 + 0.17 * Wander(x * side, y * side, width * 1.3, seed)))) * (1.0 + 0.2 * Wander(x, y, reach, seed + 1u));
-	}, [&](double, double) { return 25.0 + reach * 0.11; }, false, seed, out, site);
+	}, [&](double, double) { return 25.0 + reach * 0.11; }, false, seed, out, site, boxes);
 }
 
 /** Rubble that slid out from under something, such as a wall, along the line between two points on the ground. `outwards` is the
  *  way it slid, `reach` how far. At the line it is about half as high as it is wide, at most 520 cm. */
-inline void Skirt(const Vec3& from, const Vec3& to, const Vec3& outwards, double reach, unsigned seed, PlacedList& out, const RubbleSite& site = {})
+inline void Skirt(const Vec3& from, const Vec3& to, const Vec3& outwards, double reach, unsigned seed, PlacedList& out, const RubbleSite& site = {}, RubbleBoxes* boxes = nullptr)
 {
 	using namespace RubbleParts;
 	Frame foot;
@@ -698,13 +862,13 @@ inline void Skirt(const Vec3& from, const Vec3& to, const Vec3& outwards, double
 	{
 		const double end = std::max(std::fabs(x) - half + reach * 0.25, 0.0);
 		return y < -0.3 * reach ? 0.0 : high * CoreHeight(std::hypot(end, y) / (reach * (0.92 + 0.2 * Wander(x, 0.0, reach * 1.6, seed)))) * (0.95 + 0.25 * Wander(x, y, reach, seed + 1u));
-	}, [&](double, double) { return 30.0 + reach * 0.13; }, false, seed, out, site);
+	}, [&](double, double) { return 30.0 + reach * 0.13; }, false, seed, out, site, boxes);
 }
 
 /** What lies round the foot of a square tower that toppled. `base`: the middle of its foot on the ground, x and y along its sides,
  *  `half` a side. `way`: where it leans. There its lowest floors were crushed and pushed out, `reach` far from its wall, the road
  *  broke and was pushed up, and pieces lie as far as three times that. On the side it rose from there is little. */
-inline void Wreckage(const Frame& base, double half, const Vec3& way, double reach, unsigned seed, PlacedList& out, const RubbleSite& site = {})
+inline void Wreckage(const Frame& base, double half, const Vec3& way, double reach, unsigned seed, PlacedList& out, const RubbleSite& site = {}, RubbleBoxes* boxes = nullptr)
 {
 	using namespace RubbleParts;
 	const Vec3 lean = Normalized({Dot(way, base.X), Dot(way, base.Y), 0.0}, {1, 0, 0}), shift = lean * (reach * 0.8);
@@ -720,11 +884,11 @@ inline void Wreckage(const Frame& base, double half, const Vec3& way, double rea
 	{
 		const double x = px + shift.x, y = py + shift.y, dx = std::max(std::fabs(x) - half, 0.0), dy = std::max(std::fabs(y) - half, 0.0), k = towards(x, y);
 		return high * k * CoreHeight(std::hypot(dx, dy) / (reach * (0.3 + 0.65 * k) * (1.0 + 0.2 * Wander(x, y, reach * 1.7, seed)))) * (1.0 + 0.22 * Wander(x, y, reach, seed + 1u));
-	}, [&](double px, double py) { return Lerp(60.0, reach * 0.62, towards(px + shift.x, py + shift.y)); }, true, seed, out, site);
+	}, [&](double px, double py) { return Lerp(60.0, reach * 0.62, towards(px + shift.x, py + shift.y)); }, true, seed, out, site, boxes);
 }
 
 /** Single pieces far from the heap. They thin out from the middle to nothing at `radius`. */
-inline void Scatter(const Vec3& centre, double radius, unsigned seed, PlacedList& out, const RubbleSite& site = {})
+inline void Scatter(const Vec3& centre, double radius, unsigned seed, PlacedList& out, const RubbleSite& site = {}, RubbleBoxes* boxes = nullptr)
 {
 	using namespace RubbleParts;
 	Frame foot;
@@ -742,28 +906,26 @@ inline void Scatter(const Vec3& centre, double radius, unsigned seed, PlacedList
 		const double w = luck.Range(0.0, 2.0 * Pi);
 		return Vec3{std::cos(w) * far * radius, std::sin(w) * far * radius, 0.0};
 	};
-	const int fields = static_cast<int>(1.0 + ground / 520000.0);
+	const int fields = static_cast<int>(1.0 + ground / 2600000.0);
 	for (int k = 0; k < fields; ++k)
 	{
 		const Vec3 at = thinning();
-		const double wide = luck.Range(0.8, 1.5);
-		if (k % 5 == 4)
-		{
-			bed.Lay(Blankets[Field], at.x, at.y, luck.Range(0.0, 2.0 * Pi), luck.Range(0.5, 0.8), 1.0);
-		}
-		else
-		{
-			bed.Put(k % 5 < 3 ? "Street/RubbleCrumbsA" : "Street/RubbleCrumbsB", {at.x, at.y, bed.Height(at.x, at.y)}, luck.Range(0.0, 2.0 * Pi), 0.0, 0.0, {wide, wide, wide});
-		}
+		bed.Lay(Blankets[Field], at.x, at.y, luck.Range(0.0, 2.0 * Pi), luck.Range(0.5, 0.8), 1.0);
 	}
-	bed.Strew(Plates, ground * 0.030, std::min(radius * 0.5, 350.0), 0.7, thinning);
-	bed.Strew(Beams, ground * 0.006, std::min(radius * 0.6, 430.0), 0.7, thinning);
-	bed.Strew(Lumps, ground * 0.032, radius * 0.4, 0.9, thinning);
+	bed.Crumbs(fields * 3, 1.2, thinning);
+	bed.Strew(Plates, ground * 0.022, std::min(radius * 0.5, 350.0), 0.7, thinning);
+	bed.Strew(Beams, ground * 0.005, std::min(radius * 0.6, 430.0), 0.7, thinning);
+	bed.Strew(Things, ground * 0.005, radius * 0.4, 0.7, thinning);
+	bed.Strew(Thrown, ground * 0.034, radius * 0.4, 0.9, thinning, true);
+	if (boxes)
+	{
+		bed.Harden(*boxes);
+	}
 }
 
 /** Whole floor plates that came down on each other, `count` of them, the lowest about `length` long (400 to 800 cm). They lie askew,
  *  because something is always caught between them. */
-inline void Stack(const Frame& foot, double length, int count, unsigned seed, PlacedList& out, const RubbleSite& site = {})
+inline void Stack(const Frame& foot, double length, int count, unsigned seed, PlacedList& out, const RubbleSite& site = {}, RubbleBoxes* boxes = nullptr)
 {
 	using namespace RubbleParts;
 	Bed bed(foot, length * 1.1, length * 1.1, seed, out, site);
@@ -799,6 +961,10 @@ inline void Stack(const Frame& foot, double length, int count, unsigned seed, Pl
 		const double w = luck.Range(0.0, 2.0 * Pi);
 		const Vec3 at{std::cos(w) * length * 0.42, std::sin(w) * length * 0.36, 0.0};
 		bed.Put("Street/RubbleCrumbsA", {at.x, at.y, bed.Height(at.x, at.y)}, w, 0.0, 0.0, {1.2, 1.2, 1.2});
+	}
+	if (boxes)
+	{
+		bed.Harden(*boxes);
 	}
 }
 

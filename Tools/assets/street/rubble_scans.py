@@ -360,7 +360,9 @@ def paint(v, f, uv, dense, size, tone, contrast, dust, grey, flat_at, relief, cm
     light = np.maximum(dc @ f32([.2126, .7152, .0722]), 1e-4)
     mean = np.median(light)
     dc = (dc * (1 - grey) + light[:, None] * f32([1.045, 1.0, .925]) * grey) / light[:, None]
-    dc = np.clip(dc, .5, 1.7) * (tone * (light / mean) ** contrast)[:, None]
+    # White plaster and pale stones would stand out from the plates around the heap: what is lighter than most goes towards their grey.
+    light = (light / mean) ** contrast
+    dc = np.clip(dc, .5, 1.7) * (tone * light * 2.2 / (light + 1.2))[:, None]
     broken = soft((dr - flat_at) / (flat_at * 1.5)).astype(f32)
     dusty = np.clip(.55 + .7 * noise(dv.astype(float), 46 * cm, 5, 3), 0, 1).astype(f32) * f32(dust)
     known = np.concatenate([dn, dc, broken[:, None], dusty[:, None], da[:, None]], 1).astype(f32)
@@ -384,7 +386,7 @@ def paint(v, f, uv, dense, size, tone, contrast, dust, grey, flat_at, relief, cm
         world, buffer, factor, orm = shape.copy(), np.empty_like(pos), 0, 0
         for (picture, bumps, other, tile, average), share in zip(sets, (1 - rough, rough)):
             laid_on(pos, shape, picture, tile, buffer)
-            factor = factor + share * np.clip((buffer ** f32(2.2) / average.astype(f32)) ** f32(1.9), .16, 2.8)
+            factor = factor + share * np.clip((buffer ** f32(2.2) / average.astype(f32)) ** f32(1.9), .16, 2.0)
             laid_on(pos, shape, other, tile, buffer)
             orm = orm + share * buffer
             bumped(world, shape, bumps, pos, tile, share[:, 0] * f32(relief))
@@ -476,10 +478,10 @@ HEAPS = {
     "RubbleField": dict(scan="room", scale=.95, reach=7, triangles=40000, size=2048, mound=11, run=70, foot=-900, sink=2.5, flat=.45, grey=.55, contrast=1.2, dust=.5,
                         keep=[(-238, -92), (-120, -118), (-30, -142), (55, -150), (92, -112), (150, -92), (222, -58), (246, 8), (150, 30), (128, 62), (128, 120), (98, 150), (92, 196), (52, 238), (66, 305), (20, 326), (-60, 292),
                               (-150, 296), (-222, 286), (-244, 180), (-236, 60), (-252, -20)], cut=[]),
-    "RubbleStones": dict(scan="stones", scale=1.15, reach=9, triangles=52000, size=2048, mound=34, run=110, foot=-900, sink=4, fall=(34, 46), flat=.5, grey=.8, contrast=1.1, dust=.4,
+    "RubbleStones": dict(scan="stones", scale=1.15, reach=9, triangles=52000, size=2048, mound=34, run=110, foot=-900, sink=4, fall=(34, 46), flat=.5, grey=.9, contrast=1.1, dust=.4,
                          keep=[(-76, -128), (-40, -150), (-8, -168), (34, -160), (60, -140), (84, -104), (118, -74), (126, -20), (134, 40), (138, 76), (126, 108), (100, 158), (62, 200), (12, 238), (-40, 246), (-66, 214), (-104, 170), (-140, 122),
                                (-146, 70), (-128, 12), (-136, -30), (-104, -60), (-100, -98)], cut=[]),
-    "RubbleMixed": dict(scan="mixed", scale=2.3, reach=5, triangles=60000, size=2048, mound=46, run=130, foot=-900, sink=3, fall=(16, 24), flat=.5, grey=.72, contrast=1.2, dust=.45,
+    "RubbleMixed": dict(scan="mixed", scale=2.3, reach=5, triangles=60000, size=2048, mound=46, run=130, foot=-900, sink=3, fall=(16, 24), flat=.5, grey=.85, contrast=1.2, dust=.45,
                         keep=[(-150, 3402), (-128, 3376), (-98, 3372), (-72, 3352), (-52, 3338), (-20, 3334), (14, 3346), (30, 3362), (34, 3400), (44, 3428), (56, 3450), (40, 3478), (20, 3506), (-2, 3532), (-34, 3552), (-56, 3572), (-84, 3560),
                               (-120, 3556), (-146, 3530), (-160, 3500), (-166, 3466), (-160, 3430)], cut=[]),
 }

@@ -2,9 +2,10 @@
 
     PEAK_CACHE=... python Tools/assets/street/build_rubble.py [names]       all of them without names
 
-The shapes come from rubble_concrete.py (distance fields, so the breaks have real stones and chips), the pictures of the breaks and the
-bars from rubble_pictures.py. The whole heaps from photo scans are in rubble_scans.py. Every piece lies flat with its middle over the
-origin and its lowest concrete at z = 0; bars may reach lower. Core/RubblePiles.h has the sizes of all of them: change both together.
+The shapes come from rubble_concrete.py (distance fields, so the breaks have real stones and chips), the pictures of the breaks
+and the bars from rubble_pictures.py. Ducts, ceilings and paper are in rubble_office.py, whole heaps from photo scans in
+rubble_scans.py. Every piece lies flat with its middle over the origin and its lowest concrete at z = 0; bars may reach lower.
+Core/RubblePiles.h has the sizes of all of them: change both together.
 """
 import pathlib
 import sys
@@ -14,6 +15,7 @@ import numpy as np
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent)]
 import street_lib as s  # noqa: E402
 import rubble_concrete as rc  # noqa: E402
+import rubble_office as office  # noqa: E402
 
 PICTURES = s.BUILT / "Street" / "RubblePictures"
 OUT = {}
@@ -21,7 +23,7 @@ OUT = {}
 
 def kit(name, seed=1):
     k = s.Kit(name, seed)
-    k.use("Face", "concrete_wall_007", tile=216, tint=(.83, .86, .90))
+    k.use("Face", "concrete_wall_007", tile=216, tint=(.74, .80, 1.0))
     k.own("Break", {r: PICTURES / f"break_{r}.jpg" for r in ("color", "normal", "orm")}, tile=140)
     k.own("Bar", {r: PICTURES / f"bar_{r}.jpg" for r in ("color", "normal", "orm")}, tile=20)
     return k
@@ -567,7 +569,7 @@ def core(name, seed, stones=1700):
     """The inside of every pile: a mound of gravel, radius 100 and 100 high, drawn to size by the game. Seen in the gaps only."""
     r, k = np.random.default_rng(seed), s.Kit(name, seed)
     k.own("Break", {c: PICTURES / f"break_{c}.jpg" for c in ("color", "normal", "orm")}, tile=30, tint=(.8, .78, .74))
-    k.use("Face", "concrete_wall_007", tile=60, tint=(.83, .86, .90))
+    k.use("Face", "concrete_wall_007", tile=60, tint=(.74, .80, 1.0))
     tall = lambda far: np.where(far >= 1, 0, (np.sqrt(1.08) - np.sqrt(np.minimum(far, 1) ** 2 + .08)) / (np.sqrt(1.08) - np.sqrt(.08)))
     turn, far = np.linspace(0, 2 * np.pi, 133)[:-1], np.linspace(0, 1.03, 46)[1:]
     a, d = np.meshgrid(turn, far)
@@ -646,6 +648,10 @@ PIECES = {
     "RubbleCurtain": lambda n: curtain(n, 3, 3, 91),
     "RubbleCurtainSmall": lambda n: curtain(n, 2, 1, 97, bent=(45, 22)),
     "RubbleBars": lambda n: bundle(n, 93),
+    "RubbleDuct": lambda n: office.duct(n, 141, sheet, member),
+    "RubbleTray": lambda n: office.tray(n, 143, member),
+    "RubbleCeiling": lambda n: office.ceiling(n, 147, sheet, member),
+    "RubblePapers": lambda n: office.papers(n, 149, sheet),
     "RubbleCore": lambda n: core(n, 99),
     "RubbleCrumbsA": lambda n: crumbs(n, 130, 101),
     "RubbleCrumbsB": lambda n: crumbs(n, 75, 103, 260),
