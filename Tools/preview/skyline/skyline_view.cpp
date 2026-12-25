@@ -454,6 +454,26 @@ int main(int argc, char** argv)
 			Items.push_back(item);
 		}
 	}
+	else
+	{
+		// Bare ground where it would stand, or the sky shows through from below.
+		Vec3 low = city.Plan.Whole.front(), high = low;
+		for (const Vec3& corner : city.Plan.Whole)
+		{
+			low = {std::min(low.x, corner.x), std::min(low.y, corner.y), 0};
+			high = {std::max(high.x, corner.x), std::max(high.y, corner.y), 0};
+		}
+		Item item;
+		item.What = Kind::Arena;
+		item.Centre = F({(low.x + high.x) * 0.5, (low.y + high.y) * 0.5, Skyline::GroundZ - 10.0});
+		item.X = float3(1, 0, 0);
+		item.Y = float3(0, 1, 0);
+		item.Z = float3(0, 0, 1);
+		item.Half = float3((high.x - low.x) * 0.5, (high.y - low.y) * 0.5, 5.0);
+		item.Colour = Albedo(Surface::Asphalt);
+		Bound(item);
+		Items.push_back(item);
+	}
 	Smokes = plan.Fires;
 	Smokes.insert(Smokes.end(), plan.Smokes.begin(), plan.Smokes.end());
 	Nodes.reserve(Items.size() * 2);

@@ -727,6 +727,16 @@ private:
 				FillBlock(block);
 			}
 		}
+		// Gravel in the courts behind the houses, a hand below the streets. The picture of a flat roof is as wide as one strip.
+		for (double y = Low.y; y < High.y; y += 2400.0)
+		{
+			SkyBlock court;
+			court.Centre = {(Low.x + High.x) * 0.5, y + 1200.0, GroundZ - 45.0};
+			court.Half = {(High.x - Low.x) * 0.5, 1200.0, 5.0};
+			court.Look = Front::Roof;
+			court.Seed = static_cast<int>(Roads.size() % 997);
+			Roads.push_back(court);
+		}
 		for (const StreetPlan::Street& way : Ways)
 		{
 			DressWay(way, streets);
