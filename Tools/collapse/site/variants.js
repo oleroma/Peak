@@ -1,10 +1,7 @@
 const VARIANTS=[
-{id:'terrace',title:'Steps',file:'terrace.json',text:'The grey tower climbs like stairs, highest beside the fallen one. Every part stands on the part below it.',
-facts:[['Floors in the grey tower','34'],['The fallen one joins','floors 17 to 20 of the L, floors 18 to 20 of the grey tower'],['Slope of its floors','20°'],['Way through','45 m'],['Streets between the bases','14 to 17 m']],
-cams:{front:{p:[128,74,175],t:[-14,58,-16]},street:{p:[34,2,54],t:[-14,40,-14],f:88},top:{p:[75,220,125],t:[-14,32,-14]}}},
-{id:'crown',title:'Crown',file:'crown.json',text:'The grey tower goes straight up and gets narrower at the top, like an old New York tower. Every part stands on the part below it.',
-facts:[['Floors in the grey tower','33'],['The fallen one joins','floors 17 to 20 of the L, floors 17 to 20 of the grey tower'],['Slope of its floors','25°'],['Way through','45 m'],['Streets between the bases','14 to 17 m']],
-cams:{front:{p:[128,74,175],t:[-14,58,-16]},street:{p:[34,2,54],t:[-14,40,-14],f:88},top:{p:[75,220,125],t:[-14,32,-14]}}},
-{id:'podium',title:'Low base',file:'podium.json',text:'The grey tower is one slim, straight block on a wide, low base with shops. Every part stands on the part below it.',
-facts:[['Floors in the grey tower','36'],['The fallen one joins','floors 16 to 20 of the L, floors 16 to 20 of the grey tower'],['Slope of its floors','25°'],['Way through','47 m'],['Streets between the bases','14 to 17 m']],
-cams:{front:{p:[128,74,175],t:[-14,58,-16]},street:{p:[34,2,54],t:[-14,40,-14],f:88},top:{p:[75,220,125],t:[-14,32,-14]}}}];
+{id:'foldlow',title:'Folded',file:'foldlow.json',text:'The tower leans over, floors 13 and 14 of its 22 are crushed, and the upper part folds upright against both walls. White dots are openings where you can step across, the blue line is one way through.',
+facts:[['Joins the L at','9 floors, from 11 to 20'],['Joins the stepped tower at','6 floors, from 11 to 19'],['Openings between them','21'],['Slope of its floors','10° in the upper part, 23° below the break'],['Way through','81 m, down eight floors']],
+cams:{front:{p:[150,66,95],t:[-10,57,-14]},street:{p:[34,2,54],t:[-14,40,-14],f:88},top:{p:[75,220,125],t:[-14,32,-14]}}},
+{id:'terrace',title:'In one piece',file:'terrace.json',text:'The earlier fall, to compare: the tower stays whole and only its top floors touch.',
+facts:[['Joins the L at','4 floors, from 17 to 20'],['Joins the stepped tower at','3 floors, from 18 to 20'],['Openings between them','9'],['Slope of its floors','20°'],['Way through','45 m']],
+cams:{front:{p:[150,66,95],t:[-10,57,-14]},street:{p:[34,2,54],t:[-14,40,-14],f:88},top:{p:[75,220,125],t:[-14,32,-14]}}}];

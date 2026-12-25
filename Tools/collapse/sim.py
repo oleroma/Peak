@@ -3,7 +3,7 @@ import sys,json,time,math
 import numpy as np,bpy
 from mathutils import Matrix,Vector
 from plans import *
-P=dict(A=dict(s='deco',x=-34,y=0,r=0),B=dict(s='slab',x=34,y=0,r=0),F=dict(s='f_square',x=0,y=0,r=0),S=24.,Sh=20.,neigh=4.,cuts=[],weak={},weakf=.03,tear=None,push=0,pushdir=0,pushsecs=1.,fric=.6,secs=22,calm=[13,17],seed=1,name='x')
+P=dict(A=dict(s='deco',x=-34,y=0,r=0),B=dict(s='slab',x=34,y=0,r=0),F=dict(s='f_square',x=0,y=0,r=0),S=24.,Sh=20.,neigh=4.,cuts=[],weak={},weakf=.03,knee=[],kneef=1.,crush=[],crushat=18.,bits=4,tear=None,push=0,pushdir=0,pushsecs=1.,fric=.6,secs=22,calm=[13,17],seed=1,name='x')
 P.update(json.loads(sys.argv[2]));out=sys.argv[1];rng=np.random.default_rng(P['seed'])
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
 bpy.ops.rigidbody.world_add();w=sc.rigidbody_world
@@ -24,7 +24,7 @@ def body(c,s,yaw,kind,idx=(0,0,0),active=True,dens=220.):
     bodies.append(o);info.append((kind,*idx,*s));return o
 def join(p,q,th):
     e=bpy.data.objects.new('j',None);e.location=(np.array(p.location)+np.array(q.location))/2;con.objects.link(e);c=e.rigid_body_constraint
-    c.type='FIXED';c.object1=p;c.object2=q;c.disable_collisions=False;c.use_breaking=True;c.breaking_threshold=float(th)
+    c.type='FIXED';c.object1=p;c.object2=q;c.disable_collisions=False;c.use_breaking=True;c.breaking_threshold=float(th);return e
 body((0,0,-2),(500,500,4),0,'g',active=False)
 g=.06;box=(8-g,8-g,H-g)
 def place(T):
@@ -53,7 +53,9 @@ for k in 'AB':
 # charges: rooms go on the side towards `dir` (degrees, 0 east, 90 south)
 def u(deg): return np.array([math.cos(math.radians(deg)),math.sin(math.radians(deg))])
 cells={};cut=[]
+crushed={q for q,p in Fc.items() if any(a<=q[2]<=b and (np.array(p[:2])-fx)@u(d)>off for a,b,d,off in P['crush'])}
 for q,p in Fc.items():
+    if q in crushed: continue
     gone=False
     for h0,h1,d,off in P['cuts']:
         if h0<=q[2]<=h1 and (np.array(p[:2])-fx)@u(d)>off: gone=True
@@ -68,9 +70,25 @@ def torn(p,q):
 N0=len(SHAPES[P['F']['s']])
 for q,o in cells.items():
     v=rng.uniform(.85,1.15);i,j,z=q
-    if (i,j,z+1) in cells: join(o,cells[i,j,z+1],P['S']*BASE*v*(P['weakf'] if z in P['weak'] else 1)*(1-.4*z/N0))
+    if (i,j,z+1) in cells: join(o,cells[i,j,z+1],P['S']*BASE*v*(P['weakf'] if z in P['weak'] else 1)*(1-.4*z/N0)*(P['kneef']*rng.uniform(.6,1.4) if z in P['knee'] else 1))
     for n in((i+1,j,z),(i,j+1,z)):
         if n in cells: join(o,cells[n],P['Sh']*BASE*v*torn(Fc[q],Fc[n]))
+# When the leaning tower reaches `crushat` degrees, the far side of some storeys gives way: (from, to, direction, offset).
+# Those rooms are no bodies. Until that moment stiff joints span the hole; rubble lies in it from the start, and export.py draws the rooms.
+if crushed:
+    ref=np.load(P['ref'],allow_pickle=True);RT,RI=ref['T'],ref['info'];hd=max((r[3],i) for i,r in enumerate(RI) if r[0]=='C')[1]
+    fr=next(i for i,x in enumerate(RT[:,hd]) if math.degrees(math.acos(min(1,1-2*(x[4]**2+x[5]**2))))>=P['crushat']);f0=fr*3+1;off_=[]
+    for i,j in {q[:2] for q in crushed}:
+        zs=[q[2] for q in crushed if q[:2]==(i,j)];lo,hi=cells[i,j,min(zs)-1],cells[i,j,max(zs)+1];off_.append(join(lo,hi,P['S']*BASE*3))
+        for z in zs:
+            for n in range(P['bits']): off_.append(join(lo,body(np.array(Fc[i,j,z])+rng.uniform(-2.7,2.7,3)*(1,1,.3),tuple(np.round(rng.uniform(.8,2.4,3)*(1,1,.55),1)),0,'r',dens=600),BASE*9))
+    for e in off_:
+        c=e.rigid_body_constraint;c.keyframe_insert('breaking_threshold',frame=1);c.breaking_threshold=0;c.keyframe_insert('breaking_threshold',frame=f0)
+        for l in e.animation_data.action.layers:
+            for st in l.strips:
+                for cb in st.channelbags:
+                    for fc in cb.fcurves:
+                        for k in fc.keyframe_points: k.interpolation='CONSTANT'
 t=time.time();N=len(bodies);T=np.zeros((F//3+1,N,7),np.float32);n=0;pd=u(P['pushdir'])*P['push']
 for f in range(1,F+1):
     on=f<P['pushsecs']*FPS;sc.gravity=(pd[0]*on,pd[1]*on,-9.81)
@@ -84,5 +102,5 @@ for f in range(1,F+1):
         for b,o in enumerate(bodies):
             m=o.matrix_world;l=m.translation;q=m.to_quaternion();T[n,b]=(l.x,l.y,l.z,q.w,q.x,q.y,q.z)
         n+=1
-np.savez_compressed(out,T=T[:n],info=np.array(info,dtype=object),P=json.dumps(P),cut=np.array(cut).reshape(-1,3))
+np.savez_compressed(out,T=T[:n],info=np.array(info,dtype=object),P=json.dumps(P),cut=np.array(cut).reshape(-1,3),crushed=np.array([(*q,*Fc[q]) for q in sorted(crushed)]).reshape(-1,6),crushf=(fr if crushed else 0))
 print(out,P['name'],'%.0fs'%(time.time()-t),N)
