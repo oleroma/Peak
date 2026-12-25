@@ -40,7 +40,7 @@
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "a33b4cc0dd4d580218659ef478471ef2e45b7e4b7a7aa582d7990b9716b1cae3",
+    "sha256": "a4e3a7203130b352fb3cae2f1c343352ab5c1acecc036f2c0b4975527dc04fe7",
     "bytes": 1712948
    },
    {
@@ -170,7 +170,7 @@
   "files": [
    {
     "path": "People/CrewBrown/CrewBrown.glb",
-    "sha256": "f411154ea423424239063f0723490f8bbc7772e885044656fc4ec6e6d80adc1d",
+    "sha256": "ef6efe6af07121f34ae602ebc952e36c7e14c210318cd9585cf09f82be6d5dfb",
     "bytes": 1597564
    },
    {
@@ -518,7 +518,7 @@
   "files": [
    {
     "path": "People/CrewHeavy/CrewHeavy.glb",
-    "sha256": "662d5f076db1b5038154cd6a444d3efb95ddbee9bb916a9a64695f1364d6ba3c",
+    "sha256": "3fe1be0ec3b378484215c98cf97e56cf8db44518615ae31f210ba63c1816556b",
     "bytes": 1548800
    },
    {

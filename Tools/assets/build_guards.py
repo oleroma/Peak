@@ -16,6 +16,7 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools" / "assets" / "people"))
@@ -198,6 +199,21 @@ def tac_neck(part, p, head, parts):
     return out
 
 
+def carried(vest, shirt):
+    """The back of the vest and its straps move as the shirt under them does, or they stand off a bent back and a lowered shoulder."""
+    p, w = vest["points"], vest["weights"]
+    arms = [i for i, b in enumerate(BONES) if "Arm" in b or "Elbow" in b]
+    far, near = cKDTree(shirt["points"]).query(p, 12)
+    under = np.einsum("nk,nkb->nb", 1 / (far + .5) ** 2, shirt["weights"][near])
+    under[:, arms] = 0
+    under /= np.maximum(under.sum(1, keepdims=True), 1e-9)
+    share = np.maximum(1 - smooth((p[:, 0] + 2) / 4), smooth((p[:, 2] - 140) / 5))[:, None]
+    w = w * (1 - share) + under * share
+    least = np.sort(w, 1)[:, -4:-3]  # the engine takes four bones for a point
+    w[w < least] = 0
+    vest["weights"] = w / w.sum(1, keepdims=True)
+
+
 def swat_neck(part, p, head, parts):
     if part != 6:
         return p
@@ -270,6 +286,8 @@ class Soldier:
         for i in sorted(self.parts, reverse=True):
             p = self.parts[i]
             p["points"], p["normals"] = moved(p["points"], p["normals"], lambda at: how["neck"](i, at, p["weights"][:, BONES.index("Head")], self.parts))
+        if key == "tac":
+            carried(self.parts[4], self.parts[5])
 
     def pictures(self, material, size):
         """Colour (linear), normal and shade, roughness, metal of one of its materials."""
