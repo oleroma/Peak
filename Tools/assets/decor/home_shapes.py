@@ -301,6 +301,23 @@ def _keep(o, wanted):
     return o
 
 
+def mended(a, bad=None):
+    """Rays that found no fine surface leave black spots: they take the colour of what is around them. So do those of `bad`,
+    which began behind the next layer of the cloth."""
+    hole = (a == 0).all(-1)
+    if bad is not None:
+        hole |= bad
+    if hole.any():
+        for blur in (2, 5, 12, 30, 80):
+            w = np.asarray(Image.fromarray(np.where(hole, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32) / 255
+            near = np.asarray(Image.fromarray(np.where(hole[..., None], 0, a).astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur)), np.float32)
+            now = hole & (w > 0.12)
+            a = a.copy()
+            a[now] = (near[now] / w[now][:, None]).clip(1, 255)
+            hole &= ~now
+    return Image.fromarray(a)
+
+
 class Soft(Shape):
     def __init__(self, seed=1, ground_blocks=True):
         super().__init__(seed)
@@ -556,7 +573,8 @@ class Soft(Shape):
         width, height = size
         scene = bpy.context.scene
         scene.cycles.samples, scene.cycles.use_denoising = samples, False
-        kinds = ["color", "orm", "normal"] + (["emissive"] if self.light else [])
+        scene.cycles.samples = samples if max(size) <= 1024 else 2
+        kinds, bad = ["normal", "color", "orm"] + (["emissive"] if self.light else []), None
         images = {}
         for k in kinds:
             images[k] = bpy.data.images.new(k, width, height, alpha=False, float_buffer=False, is_data=k in ("orm", "normal"))
@@ -628,7 +646,10 @@ class Soft(Shape):
                     job.hide_render = True
             a = np.empty(width * height * 4, np.float32)
             images[kind].pixels.foreach_get(a)
-            picture = Image.fromarray((a.reshape(height, width, 4)[::-1, :, :3] * 255 + 0.5).clip(0, 255).astype(np.uint8))
+            a = (a.reshape(height, width, 4)[::-1, :, :3] * 255 + 0.5).clip(0, 255).astype(np.uint8)
+            if kind == "normal":  # no normal looks into the cloth
+                bad = a[..., 2] < 118
+            picture = mended(a, bad)
             if kind == "orm":  # few rays leave grain in the shadows
                 r, g, b = picture.split()
                 picture = Image.merge("RGB", (r.filter(ImageFilter.GaussianBlur(1.2)), g, b))
@@ -918,8 +939,16 @@ def air_pillow(wide, deep, fill=3.0, seed=1, cell=2.2, dent=None, frames=45, plu
     full = np.empty_like(points)
     full[keep] = out
     n = ny * nx
-    lower = full[under.ravel()].reshape(ny, nx, 3)
-    return full[:n].reshape(ny, nx, 3), lower
+    edge = np.minimum(np.minimum(*np.meshgrid(np.arange(nx), np.arange(ny))), np.minimum(*np.meshgrid(np.arange(nx)[::-1], np.arange(ny)[::-1])))
+    belly = (np.clip((edge - 1) / 6, 0, 1) ** 0.7 * 0.92)[..., None]  # the filling draws the cover smooth, only the seams pucker
+    sides = []
+    for a in (full[:n].reshape(ny, nx, 3), full[under.ravel()].reshape(ny, nx, 3)):
+        for _ in range(9):
+            b = a.copy()
+            b[1:-1, 1:-1] = (a[:-2, 1:-1] + a[2:, 1:-1] + a[1:-1, :-2] + a[1:-1, 2:]) / 4
+            a = a + (b - a) * belly
+        sides.append(a)
+    return sides[0], sides[1]
 
 
 def sewn(ny, nx):
@@ -1012,7 +1041,7 @@ def soft_bed(s, half, y1, head=108.0, cloth="cover", wing=6.0, thick=9.0):
         s.rod((x, thick - 0.05, 37), (x, thick - 0.05, head - 3), 0.32, cloth, 6, 0)
 
 
-SHEETS = {"sheet": fabric("#cbc8c1", 0.14), "duvet": fabric("#c6c3bb", 0.16), "pillow": fabric("#d2cfc8", 0.16), "case": fabric("#c6c3bb", 0.16)}
+SHEETS = {"sheet": fabric("#cdcac3", 0.14), "duvet": fabric("#b7b1a6", 0.2), "pillow": fabric("#d2cfc8", 0.16), "case": fabric("#b7b1a6", 0.2)}
 
 
 def bed_double_made(tex):
@@ -1020,14 +1049,14 @@ def bed_double_made(tex):
     half, y0, y1, top = 80.0, 8.0, 208.0, 50.0
     oak_bed(s, half, 200, top, 98)
     mattress(s, (-half + 0.3, y0, 26), (half - 0.3, y1, top), "sheet", 5, 0.25, 700)
-    P, uv = duvet(half, y0, y1, top, 206, 52, 232, squeeze=(0.02, 0.012), seed=4, turn=0.7, bumps=0.55, thick=4.4, at=(1.5, 0), ridge=(4.0, 1.3))
+    P, uv = duvet(half, y0, y1, top, 206, 58, 234, squeeze=(0.02, 0.012), seed=4, turn=0.7, bumps=0.55, thick=4.4, at=(1.5, 0), ridge=(4.0, 1.3))
     lay_duvet(s, P, uv, "duvet", 4.6, 3200, 5, 1.15)
     a, b = air_pillow(76, 48, 3.2, 11), air_pillow(76, 48, 2.8, 12)
-    for x, sides, lean, turn, seed in ((-39, a, 66, 3, 1), (40, b, 63, -4, 2)):
-        add_pillow(s, sides, "pillow", 620, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 8.5, top + 22)), seed)
-    for x, sides, lean, turn, seed in ((-37, b, 30, -6, 3), (41, a, 27, 5, 4)):
-        add_pillow(s, sides, "case", 620, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 32, top + 10)), seed)
-    return s, {"wood": veneer(tex, "oak", "#e2cdb0", 0.5), **SHEETS}, (2048, 2048)
+    for x, sides, lean, turn, seed in ((-39, a, 74, 3, 1), (40, b, 72, -4, 2)):
+        add_pillow(s, sides, "pillow", 620, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 13.5, top + 23)), seed)
+    for x, sides, lean, turn, seed in ((-37, b, 38, -6, 3), (41, a, 35, 5, 4)):
+        add_pillow(s, sides, "case", 620, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 36, top + 13)), seed)
+    return s, {"wood": veneer(tex, "oak", "#d6d8d4", 0.5), **SHEETS}, (2048, 2048)
 
 
 def bed_double_messy(tex):
@@ -1039,8 +1068,8 @@ def bed_double_messy(tex):
     lay_duvet(s, P, uv, "duvet", 4.2, 3900, 7, 1.2, rough=1.3)
     a, b = air_pillow(76, 50, 2.4, 21, dent=(4, -2, 7)), air_pillow(76, 50, 2.8, 22)
     add_pillow(s, a, "pillow", 700, lambda p: turned(p, x=9, z=-9, at=(37, y0 + 30, top + 0.6)), 5, rough=0.2)
-    add_pillow(s, b, "pillow", 700, lambda p: turned(p, x=52, y=4, z=11, at=(-39, y0 + 14, top + 17)), 6, rough=0.2)
-    return s, {"cover": fabric("#77736c", 0.24, 0.95), "leg": veneer(tex, "oak", "#b59a78", 0.5), **SHEETS}, (2048, 2048)
+    add_pillow(s, b, "case", 700, lambda p: turned(p, x=56, y=3, z=8, at=(-39, y0 + 22, top + 19)), 6, rough=0.2)
+    return s, {"cover": fabric("#77736c", 0.24, 0.95), "leg": veneer(tex, "oak", "#a4a49c", 0.5), **SHEETS}, (2048, 2048)
 
 
 def bed_single(tex):
@@ -1065,7 +1094,7 @@ def bed_single(tex):
     lay_duvet(s, P, uv, "duvet", 3.9, 3000, 15, 1.2, rough=1.2)
     a = air_pillow(72, 48, 2.5, 31, dent=(-3, 0, 7))
     add_pillow(s, a, "pillow", 700, lambda p: turned(p, x=12, z=7, at=(-3, y0 + 27, top + 1.2)), 9, rough=0.2)
-    return s, {"frame": painted("#c9c7c0", 0.4, 0.1), "foot": BLACK, "slats": veneer(tex, "oak", "#c9b08c", 0.6), **SHEETS, "duvet": fabric("#b9bfc4", 0.2), "pillow": fabric("#c3c6c6", 0.2)}, (2048, 1024)
+    return s, {"frame": painted("#c9c7c0", 0.4, 0.1), "foot": BLACK, "slats": veneer(tex, "oak", "#c2c4be", 0.6), **SHEETS, "duvet": fabric("#b9bfc4", 0.2), "pillow": fabric("#c3c6c6", 0.2)}, (2048, 1024)
 
 
 def bed_child(tex):
@@ -1110,12 +1139,12 @@ def bed_hotel(tex):
     p, f, uv = wrap((-half - 3.7, y0 - 40, 33), (half + 3.7, y1 + 60, top + 5.9), 7, 24, bump=tight(81, 0.4), zone=(y0 + 138, y0 + 184))
     s.body(p, f, uv, "runner", 800, share=1.0)
     a, b, c = air_pillow(82, 52, 3.4, 51), air_pillow(82, 52, 3.1, 52), air_pillow(62, 34, 3.6, 53)
-    for x, sides, lean, turn, seed in ((-45, a, 68, 1, 1), (45, b, 67, -2, 2)):
-        add_pillow(s, sides, "pillow", 560, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 8, top + 25)), seed)
-    for x, sides, lean, turn, seed in ((-46, b, 54, -2, 3), (46, a, 56, 2, 4)):
-        add_pillow(s, sides, "pillow", 560, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 23, top + 21)), seed)
-    add_pillow(s, c, "runner", 480, lambda p: turned(p, x=58, z=1, at=(0, y0 + 40, top + 16)), 5)
-    looks = {"wood": veneer(tex, "oak", "#8d7354", 0.5), "panel": fabric("#8c857a", 0.22, 0.95), "base": fabric("#5c574f", 0.24, 0.95), "dark": BLACK, "runner": fabric("#5f6a70", 0.3, 0.95),
+    for x, sides, lean, turn, seed in ((-45, a, 74, 1, 1), (45, b, 73, -2, 2)):
+        add_pillow(s, sides, "pillow", 560, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 13, top + 25)), seed)
+    for x, sides, lean, turn, seed in ((-46, b, 62, -2, 3), (46, a, 63, 2, 4)):
+        add_pillow(s, sides, "pillow", 560, lambda p: turned(p, x=lean, z=turn, at=(x, y0 + 31, top + 22.5)), seed)
+    add_pillow(s, c, "runner", 480, lambda p: turned(p, x=62, z=1, at=(0, y0 + 50, top + 17.5)), 5)
+    looks = {"wood": veneer(tex, "oak", "#8a8a84", 0.5), "panel": fabric("#8c857a", 0.22, 0.95), "base": fabric("#5c574f", 0.24, 0.95), "dark": BLACK, "runner": fabric("#5f6a70", 0.3, 0.95),
              **SHEETS, "duvet": fabric("#d3d1cc", 0.1), "pillow": fabric("#d8d6d2", 0.1), "sheet": fabric("#d3d1cc", 0.1)}
     return s, looks, (2048, 2048)
 
@@ -1138,14 +1167,14 @@ def towards(x=0.0, y=0.0, z=None):
     return lambda c: (x - c[0], y - c[1], 0.0 if z is None else z - c[2])
 
 
-def shade(s, z0, z1, r0, r1, bulb, x=0.0, y=0.0, sides=40, wire="metal", least=0.12, inside=1.0, thick=0.45, name="shade", power=2.6, ring=0.45, wires=True):
+def shade(s, z0, z1, r0, r1, bulb, x=0.0, y=0.0, sides=40, wire="metal", least=0.06, inside=1.0, thick=0.45, name="shade", power=3.2, ring=0.45, wires=True):
     """A fabric shade from z0 (radius r0) to z1 (radius r1), bright near the bulb and brightest on its inside."""
     n = 5
     rows = [(r0 + (r1 - r0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n + 1)]
     s.lathe((x, y, 0), rows, name, sides, node="Glow", facing=away(x, y))
     s.lathe((x, y, 0), [(r - thick, z) for r, z in rows], name + "_in", sides, node="Glow", facing=towards(x, y))
     near = (r0 + r1) / 2
-    s.light[name] = {"at": (x, y, bulb), "near": near, "least": least, "most": 0.46, "power": power}
+    s.light[name] = {"at": (x, y, bulb), "near": near, "least": least, "most": 0.42, "power": power}
     s.light[name + "_in"] = {"at": (x, y, bulb), "near": near, "least": 0.3, "most": inside, "power": power}
     for r, z, up in ((r0, z0, 1), (r1, z1, -1)):  # the hem over the wire
         s.lathe((x, y, z), [(r + 0.14, up * 1.1), (r + 0.16, 0), (r + 0.02, -0.12 * up), (r - thick - 0.12, 0), (r - thick - 0.1, up * 1.1)], name + "_hem", sides, node="Glow")
@@ -1256,10 +1285,10 @@ def lamp_bedside(tex):
         t = math.radians(-64 + 154 * i / 14)
         ball.append((max(0, r * math.cos(t)), 17.4 + r * math.sin(t)))
     s.lathe((0, 0, 0), ball, "opal", 32, node="Glow")
-    s.light["opal"] = {"at": (0, 0, 15.5), "near": 7.4, "least": 0.3, "most": 0.75, "power": 2.4}
+    s.light["opal"] = {"at": (0, 0, 15.5), "near": 7.2, "least": 0.2, "most": 0.7, "power": 3.0}
     floor_cable(s, 0, -6, 18, 9)
     s.box((3.0, 4.2, 1.4), (4.3, 5.4, 2.2), "metal", 0.2, turn=("z", 32, (3.6, 4.8, 1.8)))
-    return s, {"metal": BRASS_WARM, "wood": veneer(tex, "oak", "#d9c0a0", 0.5, 60), "opal": Look("#dcd8cf", 0.18, vary=0.02, dirt=0.1), "cable": CABLE}, (512, 512)
+    return s, {"metal": BRASS_WARM, "wood": veneer(tex, "oak", "#cfcfc8", 0.5, 60), "opal": Look("#dcd8cf", 0.18, vary=0.02, dirt=0.1), "cable": CABLE}, (512, 512)
 
 
 def lamp_desk(tex):
@@ -1306,7 +1335,7 @@ def pendant_glass(tex):
     r, c = 14.0, -80.2
     ball = [(max(0, r * math.cos(math.radians(t))), c + r * math.sin(math.radians(t))) for t in np.linspace(68, -90, 16)]
     s.lathe((0, 0, 0), ball, "opal", 40, node="Glow")
-    s.light["opal"] = {"at": (0, 0, c + 1), "near": 11.5, "least": 0.3, "most": 0.75, "power": 2.4}
+    s.light["opal"] = {"at": (0, 0, c + 1), "near": 11.0, "least": 0.22, "most": 0.7, "power": 3.0}
     return s, {"metal": BRASS_WARM, "opal": Look("#dcd8cf", 0.16, vary=0.02, dirt=0.08), "cable": CABLE}, (512, 512)
 
 
@@ -1364,7 +1393,7 @@ def lamp_wall(tex):
         s.grid(rows, word, node="Glow", facing=away(0, 1.2) if word == "shade" else towards(0, 1.2))
     for z, r, d in ((-11, 13, 13.5), (11, 11, 11.5)):
         s.pipe([(x, y, z) for x, y in ring(r - 0.2, d - 0.2)], 0.36, "shade_hem", 6, node="Glow")
-    s.light["shade"] = {"at": (0, 7.6, 0), "near": 9.5, "least": 0.1, "most": 0.46, "power": 2.6}
+    s.light["shade"] = {"at": (0, 7.6, 0), "near": 9.5, "least": 0.06, "most": 0.42, "power": 3.2}
     s.light["shade_in"] = {"at": (0, 7.6, 0), "near": 7.6, "least": 0.5, "most": 1.0, "power": 1.8}
     s.light["shade_hem"] = {"at": (0, 7.6, 0), "near": 8, "least": 0.12, "most": 0.36, "power": 1.8}
     bulb(s, 0, 7.6, 1.5, 2.6)
@@ -1602,7 +1631,7 @@ def hung(s, wide, cloth, folds, seed, material="drape", top=RAIL - 4.2, low=1.0,
     a = full * (0.62 + 0.38 * np.clip(v * 7, 0, 1)) * np.clip(even, 0.3, 1.6)
     p = 2 * np.pi * phase
     y = OUT + a * 0.5 * np.sin(p) + 0.12 * a * np.sin(2 * p + 0.8)
-    x = x0 - wide / 2 + wide * t + 0.2 * pitch * np.sin(2 * p) * np.clip(0.35 + v * 2, 0, 1) + loose * grow * 0.28 * pitch * noise(5, 30, 6.0)
+    x = x0 - wide / 2 + wide * t - 0.055 * pitch * np.sin(2 * p) + loose * grow * 0.28 * pitch * noise(5, 30, 6.0)
     x = x0 + (x - x0) * (1 + spread * grow * grow) + lean * v**1.5
     y = np.maximum(y, 1.2 + 0.2 * np.sin(p))
     z = top - (top - low) * v
@@ -1794,12 +1823,12 @@ WHITE_BOARD = Look("#cfcec9", 0.46, vary=0.025, dirt=0.3, smudge=0.1, grit=0.05,
 def bookcase_tall(tex):
     s = Shape(401)
     bookcase(s, 40, 30, 200, [8.2, 46, 81, 114, 145, 173])
-    return s, {"wood": veneer(tex, "oak", "#dcc6a8", 0.5, 90), "back": veneer(tex, "oak", "#c9b293", 0.6, 90), "metal": STEEL, "hole": BLACK}, (1024, 1024)
+    return s, {"wood": veneer(tex, "oak", "#cbd0d0", 0.5, 90), "back": veneer(tex, "oak", "#b8bcbc", 0.6, 90), "metal": STEEL, "hole": BLACK}, (1024, 1024)
 
 
 def bookcase_low(tex):
     s = Shape(402)
-    s.box((-1.1, 0.8, 8), (1.1, 29.4, 83), "wood", 0.12)
+    s.box((-1.1, 0.85, 8), (1.1, 29.1, 82.9), "wood", 0.12)
     bookcase(s, 50, 30, 85, [8.2, 46.5])
     return s, {"wood": WHITE_BOARD, "back": WHITE_BOARD, "metal": STEEL, "hole": BLACK}, (1024, 1024)
 
@@ -1865,7 +1894,7 @@ def shelf_wall(tex):
         s.pipe([(x, 0.4, -17.5), (x, 4, -14.6), (x, 11, -8.6), (x, 17.4, -3.6)], 0.5, "metal", 8)
         for z in (-7, -16.4):
             s.lathe((x, 0.5, z), [(0, 0.3), (0.45, 0.25), (0.6, 0)], "metal", 10, "y")
-    return s, {"wood": veneer(tex, "oak", "#dcc6a8", 0.5, 90), "metal": BLACK_STEEL}, (1024, 512)
+    return s, {"wood": veneer(tex, "oak", "#cbd0d0", 0.5, 90), "metal": BLACK_STEEL}, (1024, 512)
 
 
 def shoe_rack(tex):
@@ -1883,7 +1912,7 @@ def shoe_rack(tex):
     for i in range(5):
         y = -0.6 + i * 6.3
         s.box((-39, y, 45), (39, y + 5.6, 47), "wood", 0.35, 2, grain="x")
-    return s, {"wood": veneer(tex, "oak", "#d8b98c", 0.45, 70)}, (1024, 512)
+    return s, {"wood": veneer(tex, "oak", "#d6d2c4", 0.45, 70)}, (1024, 512)
 
 
 def coat_rack(tex):
@@ -1920,7 +1949,7 @@ def wall_hooks(tex):
         s.lathe((x, 7.8, 5.4), [(0.45, -0.1), (0.85, 0.35), (0.6, 0.95), (0, 1.1)], "metal", 10)
         s.pipe([(x, 2.1, -1.8), (x, 3.4, -3.8), (x, 5.0, -4.2), (x, 5.9, -3.0), (x, 6.0, -2.0)], [0.5, 0.5, 0.45, 0.42, 0.4], "metal", 8)
         s.lathe((x, 6.0, -2.0), [(0.4, -0.1), (0.7, 0.25), (0.5, 0.75), (0, 0.9)], "metal", 10)
-    return s, {"wood": veneer(tex, "oak", "#dcc6a8", 0.5, 80), "metal": BLACK_STEEL}, (512, 256)
+    return s, {"wood": veneer(tex, "oak", "#cbd0d0", 0.5, 80), "metal": BLACK_STEEL}, (512, 256)
 
 
 def luggage_rack(tex):
@@ -2000,7 +2029,7 @@ def _mirror(s, lo, hi, y0, y1, frame, width, bevel=0.3, turn=None):
     for a, b, grain in (((x0, y0, z0), (x0 + width, y1, z1), "z"), ((x1 - width, y0, z0), (x1, y1, z1), "z"), ((x0 + width, y0, z0), (x1 - width, y1 - 0.01, z0 + width), "x"), ((x0 + width, y0, z1 - width), (x1 - width, y1 - 0.01, z1), "x")):
         s.box(a, b, frame, bevel, 2, turn=turn, grain=grain)
     s.box((x0 + 0.3, y0 + 0.05, z0 + 0.3), (x1 - 0.3, y1 - 0.9, z1 - 0.3), "backing", 0, turn=turn, skip="+y")
-    s.box((x0 + width - 0.3, y1 - 1.0, z0 + width - 0.3), (x1 - width + 0.3, y1 - 0.6, z1 - width + 0.3), "Mirror", 0, node="Mirror", turn=turn, skip="-y")
+    s.box((x0 + width - 0.3, y1 - 1.0, z0 + width - 0.3), (x1 - width + 0.3, y1 - 0.6, z1 - width + 0.3), "silver", 0, node="Mirror", turn=turn, skip="-y")
 
 
 def mirror_tall(tex):
@@ -2009,15 +2038,15 @@ def mirror_tall(tex):
     _mirror(s, (-30, 0), (30, 160), -2.6, 0, "wood", 2.6, turn=("x", 6.5, (0, 0, 0)))
     for o in [o for parts in s.parts.values() for o in parts]:
         o.data.transform(mathutils.Matrix.Translation((0, -0.2075, 0.0)))
-    return s, {"wood": veneer(tex, "oak", "#d2b48e", 0.5, 90), "backing": Look("#6b5f50", 0.8), "Mirror": Look()}, (512, 512)
+    return s, {"wood": veneer(tex, "oak", "#c4c8c6", 0.5, 90), "backing": Look("#6b5f50", 0.8)}, (512, 512)
 
 
 def mirror_round(tex):
     s = Soft(503)
     s.lathe((0, 0, 0), [(33.0, 0), (34.6, 0), (35, 0.4), (35, 2.6), (34.7, 3.0), (34.2, 3.0), (34.0, 2.6), (34.0, 1.6)], "metal", 72, "y")
-    s.lathe((0, 0, 0), [(0, 0.2), (34, 0.2)], "backing", 72, "y")
-    s.lathe((0, 0, 0), [(34.1, 1.8), (0, 1.8)], "Mirror", 72, "y", node="Mirror")
-    return s, {"metal": BRASS_WARM, "backing": Look("#3a3835", 0.8), "Mirror": Look()}, (512, 512)
+    s.lathe((0, 0, 0), [(0, 0.2), (34, 0.2)], "backing", 72, "y", facing=lambda c: (0, -1, 0))
+    s.lathe((0, 0, 0), [(34.1, 1.8), (0, 1.8)], "silver", 72, "y", node="Mirror", facing=lambda c: (0, 1, 0))
+    return s, {"metal": BRASS_WARM, "backing": Look("#3a3835", 0.8)}, (512, 512)
 
 
 def mirror_hall(tex):
@@ -2031,7 +2060,7 @@ def mirror_hall(tex):
     for i in range(4):
         x = -18 + 12 * i
         s.pipe([(x, 6, -43), (x, 6, -45), (x, 6.6, -46.4), (x, 7.8, -46.6), (x, 8.4, -45.4)], 0.22, "metal", 6)
-    return s, {"wood": veneer(tex, "walnut", "#d8c0a8", 0.42, 70), "metal": BRASS_WARM, "backing": Look("#6b5f50", 0.8), "Mirror": Look()}, (512, 512)
+    return s, {"wood": veneer(tex, "walnut", "#d8c0a8", 0.42, 70), "metal": BRASS_WARM, "backing": Look("#6b5f50", 0.8)}, (512, 512)
 
 
 # ---------------------------------------------------------------- blankets
@@ -2040,6 +2069,7 @@ def mirror_hall(tex):
 def blanket_folded(tex):
     """A blanket of wool, folded: 46 x 34, 12 high."""
     s = Soft(601)
+    s.cage = 0.004
     wide, layer, n, step = 46.0, 31.0, 5, 2.3
     path, r = [], step / 2
     for i in range(n):
@@ -2061,12 +2091,13 @@ def blanket_folded(tex):
     P[..., 2] = P[..., 2] * (1 - 0.1 * np.abs(2 * u / wide - 1) ** 4) + 0.28 * k[:, None] * waves((m, nu), 11, 8).clip(-1.5, 2)
     P[..., 2] = np.maximum(P[..., 2], 1.0)
     s.cloth(P, np.stack([u, v], -1), "wool", 2.0, 1500, front=1, rough=lambda q: 0.05 * waves(q, 9, 2) + 0.1 * creases(q, 40, 4))
-    return s, {"wool": fabric("#b9b2a5", 0.42, 0.97, grit=0.5, grit_size=0.35, vary=0.04)}, (512, 512)
+    return s, {"wool": fabric("#b9b2a5", 0.42, 0.97, grit=0.5, grit_size=0.35, vary=0.04)}, (1024, 1024)
 
 
 def blanket_thrown(tex):
     """A blanket that somebody let fall: it lies in folds on whatever is flat."""
     s = Soft(602)
+    s.cage = 0.006
     wide, long, cell = 125.0, 150.0, 3.4
     nx, ny = int(wide / cell) + 1, int(long / cell) + 1
     u, v = np.meshgrid(np.linspace(0, wide, nx), np.linspace(0, long, ny))
