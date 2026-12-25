@@ -74,6 +74,11 @@ inline std::vector<Spot> PictureSpots(const CityLayout& city)
 			}
 		}
 	}
+	// The streets: houses, rubble, cars, and a street that leads away. No name begins with s, which stands for a stop of the way.
+	spots.push_back(SpotFrom("c01_houses", {-2600, 1290, -2}, {-4400, 3400, 420}));
+	spots.push_back(SpotFrom("c02_rubble", {-1700, 2100, -14}, {500, 300, 260}));
+	spots.push_back(SpotFrom("c03_cars", {-2500, 2450, -14}, {-6000, 2330, 120}));
+	spots.push_back(SpotFrom("c04_street_away", {6300, -2275, -14}, {12000, -2275, 260}));
 	return spots;
 }
 }

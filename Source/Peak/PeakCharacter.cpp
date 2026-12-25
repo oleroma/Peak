@@ -1290,7 +1290,7 @@ void APeakCharacter::UpdateBodyMeshes()
 
 void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDirection, APeakCharacter* Shooter)
 {
-	if (!Track.Hit)
+	if (!Track.Hit || !CanBeDamaged()) // the player of the speed test has to stand until it is over
 	{
 		return;
 	}

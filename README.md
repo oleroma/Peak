@@ -115,4 +115,17 @@ A card that traces no rays gets Lumen in software on High and Ultra, spot lights
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 
+### Pictures and speed of the whole city
+
+Double-click `Tour Peak.bat`. It builds the game, imports what is new, and sends it past every place in `Core/Spots.h` and through two fights, first on High, then on Low. Nobody has to play, but nothing else should run on the PC. After about half an hour, or two after a large update, a page opens: every place beside how it looked before, frame times, video memory, what each feature costs, and what went wrong. It is kept in `Saved/Tour/<date>/tour.html`. Older pictures under the same names in `Saved/Tour/Before` stand on the left, otherwise those of the last tour.
+
+One level by itself: start the game with `-PeakTour -PeakTourLevel=High`. More words for the command line:
+
+- `-PeakTourOut=FOLDER`, inside `Saved/Tour` unless it is a whole path
+- `-PeakTourOnly=s01,c03` for some places, `-PeakTourSkip=pictures,switches,fight` for less
+- `-PeakTourSwitches=FILE` instead of `Tools/tour/switches.txt`, the list of what is switched off to see its cost
+- `-PeakTourHud`, `-PeakTourGun` and `-PeakTourGuards` leave these in the pictures
+
+The game ends with 0 when all went well, 2 if the city did not start, 3 after 45 minutes, 4 if a picture is missing, 5 without a folder to write into, 6 with nothing to do. `python Tools/tour/sheet.py FOLDER [FOLDER...] [--before FOLDER]` makes the page again, and sheets of pictures too where Pillow is installed.
+
 Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`; `Core/SoundPaths.h` finds the door or stair they are heard through, and `Tools/sound/render.cpp` writes them to WAV files.
