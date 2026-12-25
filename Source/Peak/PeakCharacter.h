@@ -145,6 +145,10 @@ private:
 	void WearGear();
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
+	/** What runs out under a body that lies still. True once it goes there instead of dripping. */
+	bool FillPool(double DeltaSeconds, const FVector& From);
+	/** Smoke from the muzzle once the shooting stops. The player sees it against the light, right behind the front sight. */
+	void SmokeBarrel(double DeltaSeconds, int32 Shots);
 	void BuildWeaponMesh();
 	/** Puts the glowing dot and its black blade on the front sight of the gun in hand. */
 	void PlaceSightMark();
@@ -215,6 +219,11 @@ private:
 	};
 	TArray<FCase> Cases;
 	int32 NextCase = 0;
+	double BarrelSmoke = 0.0;                      // seconds that a hot barrel goes on smoking
+	double SmokeWait = 0.0;
+	int32 BloodPool = INDEX_NONE;                  // under somebody who lies
+	double PooledMl = 0.0;
+	double PoolWait = 0.0;
 	PeakCore::SprintBreath Breath;
 	bool bSprinting = false;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];

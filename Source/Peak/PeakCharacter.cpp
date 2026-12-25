@@ -976,6 +976,10 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		Fire(Condition);
 	}
+	if (IsPlayerControlled())
+	{
+		SmokeBarrel(DeltaSeconds, Shots);
+	}
 }
 
 void APeakCharacter::ShowHandling()
@@ -1009,7 +1013,7 @@ void APeakCharacter::ShowHandling()
 		Game->Sound()->Handle(ShownGun, Stage, Gun.GetLocation());
 	}
 
-	constexpr int32 MostCases = 12;
+	const int32 MostCases = IsPlayerControlled() ? 40 : 12; // one's own stay where one stood and fought
 	for (const FlyingCase& Out : Now.Cases)
 	{
 		const FPeakShape* Shape = PeakShapes::Cartridge(Out.From, true, GunFinish != nullptr);
@@ -1045,6 +1049,10 @@ void APeakCharacter::ShowHandling()
 		Case.bFlying = true;
 		Model->SetWorldLocationAndRotation(Case.At, Gun.GetRotation());
 		NextCase = (NextCase + 1) % MostCases;
+		if (IsPlayerControlled() && Game && Game->Effects())
+		{
+			Game->Effects()->GunSmoke(Case.At, Case.Velocity * 0.25, 0.5); // out of the open breech, close to the eye
+		}
 	}
 }
 
@@ -1291,24 +1299,49 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 	if (const APeakGameMode* Game = APeakGameMode::Get(this))
 	{
 		const FTransform Frame = BodyFrame();
-		Game->Effects()->SprayBlood(Frame.TransformPosition(Peak::ToUnreal(Track.EntryPoint)), -WorldDirection, 5, 160.0);
-		if (Track.ExitSpeed > 0.0)
-		{
-			Game->Effects()->SprayBlood(Frame.TransformPosition(Peak::ToUnreal(Track.ExitPoint)), WorldDirection, 16, 520.0);
-		}
+		const FVector Entry = Frame.TransformPosition(Peak::ToUnreal(Track.EntryPoint)), Exit = Frame.TransformPosition(Peak::ToUnreal(Track.ExitPoint));
+		Game->Effects()->FleshHit(Entry, Track.ExitSpeed > 0.0 ? &Exit : nullptr, WorldDirection);
 	}
 	// The head jerks too, a little.
 	Recoil.Jerk(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
 }
 
+bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
+{
+	constexpr double Every = 0.12, OozeMlPerSec = 14.0, OozeMl = 170.0; // what runs out of the dead without a heart that beats
+	const bool bLies = !Vitals.Conscious() && Pose.Bones.Limp > 0.95 && GetVelocity().SizeSquared() < 100.0;
+	if (!bLies)
+	{
+		BloodPool = INDEX_NONE; // a body that is moved starts another
+		PooledMl = 0.0;
+		return false;
+	}
+	const double Before = PooledMl;
+	PooledMl += UnsteadyBlood;
+	UnsteadyBlood = 0.0;
+	if (!Vitals.Alive() && PooledMl < OozeMl)
+	{
+		PooledMl += OozeMlPerSec * DeltaSeconds;
+	}
+	PoolWait -= DeltaSeconds;
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (PoolWait > 0.0 || PooledMl <= Before || !Game || !Game->Effects())
+	{
+		return true;
+	}
+	PoolWait = Every;
+	BloodPool = Game->Effects()->SpreadPool(BloodPool, From, PooledMl);
+	return true;
+}
+
 void APeakCharacter::Bleed(double DeltaSeconds)
 {
 	constexpr double DropMl = 2.0;
-	UnsteadyBlood += Vitals.ExternalBleedingMlPerSec() * DeltaSeconds;
-	if (UnsteadyBlood < DropMl)
+	if (Vitals.Wounds().empty())
 	{
 		return;
 	}
+	UnsteadyBlood += Vitals.ExternalBleedingMlPerSec() * DeltaSeconds;
 	const Wound* Worst = nullptr;
 	for (const Wound& W : Vitals.Wounds())
 	{
@@ -1317,19 +1350,54 @@ void APeakCharacter::Bleed(double DeltaSeconds)
 			Worst = &W;
 		}
 	}
-	const APeakGameMode* Game = APeakGameMode::Get(this);
-	if (Worst && Game)
+	const bool bDown = !Vitals.Conscious();
+	if (!Worst || (!bDown && UnsteadyBlood < DropMl))
 	{
-		for (const BodyCapsule<Zone>& Part : BodyZones(Pose))
+		return;
+	}
+	FVector From = ChestLocation();
+	for (const BodyCapsule<Zone>& Part : BodyZones(Pose))
+	{
+		if (Part.Id == Worst->Where)
 		{
-			if (Part.Id == Worst->Where)
-			{
-				Game->Effects()->DripBlood(BodyFrame().TransformPosition(Peak::ToUnreal((Part.A + Part.B) * 0.5)), UnsteadyBlood);
-				break;
-			}
+			From = BodyFrame().TransformPosition(Peak::ToUnreal((Part.A + Part.B) * 0.5));
+			break;
 		}
 	}
+	if ((bDown && FillPool(DeltaSeconds, From)) || UnsteadyBlood < DropMl)
+	{
+		return;
+	}
+	if (const APeakGameMode* Game = APeakGameMode::Get(this))
+	{
+		Game->Effects()->DripBlood(From, UnsteadyBlood);
+	}
 	UnsteadyBlood = 0.0;
+}
+
+void APeakCharacter::SmokeBarrel(double DeltaSeconds, int32 Shots)
+{
+	constexpr double Every = 0.07;
+	if (Shots > 0)
+	{
+		// The more has been fired in a row, the longer it goes on.
+		BarrelSmoke = FMath::Min(BarrelSmoke + Shots * (ShownGun == WeaponId::M870 ? 0.7 : ShownGun == WeaponId::Glock17 ? 0.3 : 0.16), 2.2);
+		SmokeWait = 0.12;
+		return;
+	}
+	if (BarrelSmoke <= 0.0)
+	{
+		return;
+	}
+	BarrelSmoke -= DeltaSeconds;
+	SmokeWait -= DeltaSeconds;
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	if (SmokeWait > 0.0 || !bGunOut || !Game || !Game->Effects())
+	{
+		return;
+	}
+	SmokeWait = Every;
+	Game->Effects()->GunSmoke(MuzzleLocation(), FVector(FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(-3.0, 3.0), FMath::FRandRange(16.0, 26.0)) + GetVelocity() * 0.4, 0.35 + 0.35 * FMath::Min(BarrelSmoke, 1.0));
 }
 
 void APeakCharacter::Landed(const FHitResult& Hit)
