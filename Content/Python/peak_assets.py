@@ -575,6 +575,9 @@ def import_static(entry, folder, name):
         nanite.set_editor_property("fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
         nanite.set_editor_property("fallback_percent_triangles", min(1.0, 20000.0 / max(piece.triangles, 1)))
         nanite.set_editor_property("fallback_relative_error", 0.0)
+        if entry.get("keep_area"):  # leaves, which would thin out with the distance
+            shapes = getattr(unreal, "NaniteShapePreservation", None)
+            optional(nanite, **({"shape_preservation": shapes.PRESERVE_AREA} if shapes else {"preserve_area": True}))
         tools.set_nanite_settings(mesh, nanite, True)
         shares = entry.get("lods", [1.0])
         # Small parts gain nothing from levels of detail, each level is a draw call of its own.

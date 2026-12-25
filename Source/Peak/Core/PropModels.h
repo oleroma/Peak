@@ -6,12 +6,24 @@
 // rubble) are one unit or a round length long and are stretched by the placement.
 #pragma once
 
+#include <string_view>
+
 #include "Shapes.h"
 
 namespace PeakCore
 {
 /** Materials of the parts. Paint is chosen by each placement, all others are the same everywhere. */
 enum class PropFinish : uint8_t { Paint, Wood, DarkWood, Steel, Chrome, Black, White, Cloth, Paper, Window, Glass, Leaf, Soil, Concrete, Rust, RedLamp, Glow, GreenGlow, Dish, Break, Count };
+
+/**
+ * How long and how wide the part of a model is that a point belongs to, both beside its height, as powers of two in steps of a
+ * sixteenth. The models carry it where others have texture coordinates: the grain of a board runs along it, see peak_stuff.py.
+ */
+inline std::array<double, 2> PartOf(const ShapeVertex& point)
+{
+	const auto beside = [&point](double length) { return std::clamp(std::round(std::log2(std::max(length, .01) / std::max(point.Part.z, .01)) * 16.0) / 16.0, -9.0, 9.0); };
+	return {beside(point.Part.x), beside(point.Part.y)};
+}
 
 /** Colours of whole things. The first thirteen follow Surface, so a box hands its own colour on to its model. */
 enum class PropPaint : uint8_t
@@ -31,11 +43,11 @@ inline const PropLook& LookOf(PropFinish finish)
 {
 	static constexpr PropLook Looks[] = {
 		{"M_Body", .4, .4, .4, .7, 0}, // Paint, replaced by the placement
-		{"M_Wood", .23, .12, .055, .6, 0}, {"M_Wood", .075, .038, .02, .5, 0}, {"M_Metal", .16, .17, .19, .42, .8}, {"M_Body", .5, .51, .53, .2, 1},
-		{"M_Body", .014, .014, .016, .55, 0}, {"M_Body", .43, .42, .39, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .42, .398, .337, .9, 0},
+		{"M_Wood", .33, .235, .15, .5, 0}, {"M_Wood", .06, .038, .026, .42, 0}, {"M_Metal", .16, .17, .19, .42, .8}, {"M_Body", .5, .51, .53, .2, 1},
+		{"M_Plastic", .02, .02, .022, .5, 0}, {"M_Plastic", .6, .588, .555, .38, 0}, {"M_Fabric", .13, .13, .15, .95, 0}, {"M_Body", .6, .575, .51, .9, 0},
 		{"M_Body", .006, .008, .01, .06, 0}, {"M_Glass", .32, .45, .47, .06, 0}, {"M_Body", .035, .085, .028, .6, 0}, {"M_Body", .03, .021, .014, 1, 0},
 		{"M_Concrete", .3, .285, .265, .95, 0}, {"M_Surface", .05, .034, .027, .95, .2}, {"M_Body", .2, .008, .006, .2, 0}, {"M_Glow", 2.2, 1.15, .42, 1, 0},
-		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Body", .5, .49, .455, .2, 0}, {"M_Break", .33, .31, .275, 1, 0}};
+		{"M_Glow", .1, 1.1, .4, 1, 0}, {"M_Plastic", .66, .65, .615, .2, 0}, {"M_Break", .33, .31, .275, 1, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropFinish::Count), "one look per finish");
 	return Looks[static_cast<size_t>(finish)];
 }
@@ -44,11 +56,11 @@ inline const PropLook& LookOf(PropPaint paint)
 {
 	static constexpr PropLook Looks[] = {
 		{"M_Concrete", .36, .34, .31, .9, 0}, {"M_Concrete", .16, .155, .15, .9, 0}, {"M_Plaster", .5, .475, .415, .95, 0}, {"M_Glass", .32, .45, .47, .06, 0},
-		{"M_Metal", .13, .14, .16, .45, .8}, {"M_Surface", .045, .045, .05, .7, 0}, {"M_Wood", .23, .12, .055, .6, 0}, {"M_Concrete", .27, .25, .225, 1, 0},
-		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Paint", .405, .396, .378, .45, 0}, {"M_Shade", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
+		{"M_Metal", .13, .14, .16, .45, .8}, {"M_Surface", .045, .045, .05, .7, 0}, {"M_Wood", .14, .09, .058, .45, 0}, {"M_Concrete", .27, .25, .225, 1, 0},
+		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Paint", .6, .588, .56, .45, 0}, {"M_Shade", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
 		{"M_Paint", .135, .009, .01, .22, .25}, {"M_Paint", .012, .028, .075, .22, .4}, {"M_Paint", .42, .43, .44, .26, .75}, {"M_Paint", .008, .008, .009, .2, .1},
 		{"M_Paint", .66, .655, .63, .24, 0}, {"M_Paint", .02, .045, .035, .24, .4}, {"M_Fabric", .035, .05, .085, 1, 0}, {"M_Fabric", .085, .09, .055, 1, 0},
-		{"M_Fabric", .26, .15, .035, 1, 0}, {"M_Fabric", .46, .43, .37, 1, 0}, {"M_Body", .27, .17, .085, .95, 0}, {"M_Body", .01, .05, .02, .1, 0}, {"M_Body", .06, .022, .006, .1, 0}};
+		{"M_Fabric", .26, .15, .035, 1, 0}, {"M_Fabric", .58, .55, .485, 1, 0}, {"M_Body", .27, .17, .085, .95, 0}, {"M_Body", .01, .05, .02, .1, 0}, {"M_Body", .06, .022, .006, .1, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropPaint::Count), "one look per paint");
 	return Looks[static_cast<size_t>(paint)];
 }
@@ -88,6 +100,38 @@ enum class PropKind : uint8_t
 inline bool IsVehicle(PropKind kind)
 {
 	return kind <= PropKind::CarLights || kind == PropKind::Lorry || (kind >= PropKind::BusBody && kind <= PropKind::CarDoorRight);
+}
+
+/** What is sewn, whatever its colour is called. */
+inline bool IsCloth(PropKind kind)
+{
+	return kind == PropKind::Pillow || kind == PropKind::Blanket || kind == PropKind::Curtain || kind == PropKind::ClothTable || kind == PropKind::Bag
+		|| kind == PropKind::Shoe || kind == PropKind::Pram || kind == PropKind::Suitcase || (kind >= PropKind::Sofa && kind <= PropKind::Bed);
+}
+
+/**
+ * What a paint is on one kind of thing. There it is only a colour: a pillow as grey as concrete is still cloth, and a door frame
+ * in the colour of linen is lacquered. Tables are oak beside panelling and cupboards of walnut. White cars shine, white doors do not.
+ */
+inline PropLook LookOf(PropPaint paint, PropKind kind)
+{
+	const bool car = IsVehicle(kind) && (kind <= PropKind::CarLights || kind >= PropKind::SedanDoor);
+	const bool oak = paint == PropPaint::Wood && (kind == PropKind::Table || kind == PropKind::PedestalTable || kind == PropKind::CoatRack || kind == PropKind::NoticeBoard);
+	PropLook look = oak ? LookOf(PropFinish::Wood) : LookOf(car && paint == PropPaint::White ? PropPaint::CarCream : paint);
+	const auto is = [&look](std::string_view name) { return name == look.Material; };
+	if (IsCloth(kind) && !(kind == PropKind::Suitcase && is("M_Paint"))) // some suitcases have a hard shell
+	{
+		look = {"M_Fabric", look.Red, look.Green, look.Blue, 1, 0};
+	}
+	else if (is("M_Fabric") && (kind == PropKind::Bottle || kind == PropKind::Carton))
+	{
+		look = {"M_Body", look.Red, look.Green, look.Blue, kind == PropKind::Bottle ? .1 : .95, 0};
+	}
+	else if (is("M_Fabric") || (kind == PropKind::DoorFrame && !is("M_Wood")))
+	{
+		look = {"M_Paint", look.Red, look.Green, look.Blue, .5, 0};
+	}
+	return look;
 }
 
 /** How far a kind is drawn, in centimetres. Small things go first; nothing pops at arm's length. */

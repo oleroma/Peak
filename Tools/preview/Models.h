@@ -62,6 +62,7 @@ struct Model
 	enum Flag : uint32_t { TwoSided = 1, Masked = 2 };
 	struct Part
 	{
+		std::string Name; // of the material in the file, up to 31 letters
 		int From = 0, Count = 0, Texture = -1; // triangles
 		uint32_t Flags = 0;
 		float Color[3] = {1, 1, 1}, Rough = 1, Metal = 1; // times the texture
@@ -184,7 +185,7 @@ inline Model LoadModel(const std::string& name)
 	for (uint32_t index = 0; index < counts[1]; ++index)
 	{
 		Model::Part part;
-		text(32);
+		part.Name = text(32);
 		const std::string moves = text(32);
 		read(part.From, 4);
 		read(part.Count, 4);
