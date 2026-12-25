@@ -16,6 +16,7 @@ import sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Tools" / "assets" / "people"))
@@ -146,13 +147,104 @@ def swat_shape(part, p):
     return np.stack([(p[:, 0] + 2) * 1.12 - 2, side * (10.8 + (np.abs(p[:, 1]) - 10.8) * 1.08), p[:, 2] * 1.05], 1)
 
 
+def moved(at, normal, where):
+    """Points and normals after where, a function from points to points."""
+    new = where(at)
+    side = unit(np.cross(normal, np.where(np.abs(normal[:, 2:]) < .9, [[0, 0, 1.0]], [[1.0, 0, 0]])))
+    other = np.cross(normal, side)
+    return new, unit(np.cross(where(at + side * .05) - new, where(at + other * .05) - new))
+
+
+def sloped(at, normal, weights, how):
+    """Shoulders that hang: the top of the trunk and of the sleeves goes down by how[1] at the distances how[0] from the
+    middle, cm, all of it above 146 and nothing under 126. The head and the mask on it stay."""
+    collar = smooth((np.hypot(at[:, 0] + 1, at[:, 1]) - 7.5) / 1.5) * smooth((159 - at[:, 2]) / 2)  # turns with the head, but is cloth
+    free = 1 - weights[:, BONES.index("Head")] * (1 - collar)
+
+    def lower(p):
+        return p - [[0, 0, 1.0]] * (np.interp(np.abs(p[:, 1]), *how) * smooth((p[:, 2] - 126) / 20) * free)[:, None]
+    return moved(at, normal, lower)
+
+
+def between(v, low, high, soft):
+    return smooth((v - low) / soft + 1) * smooth((high - v) / soft + 1)
+
+
+def against(p, middle, near, share):
+    """Cloth that stands off is drawn in to a distance of near about an upright line, by share of the way."""
+    out, d = p.copy(), p[:, :2] - middle
+    out[:, :2] = middle + d * (1 + (np.minimum(near / np.maximum(np.linalg.norm(d, axis=1), 1e-6), 1) - 1) * share)[:, None]
+    return out
+
+
+# How collars, necks and straps lie, from the same photographs. p: points of a part, head: their weight for it, parts: all
+# parts of the soldier, those with higher numbers finished.
+def tac_neck(part, p, head, parts):
+    x, y, z = p.T
+    a, out = np.abs(y), p.copy()
+    if part == 1:  # there is a neck between the jaw and the shoulders
+        out[:, 1] *= 1 - .20 * between(z, 147, 155, 4) * (1 - .4 * smooth((x - 4) / 4))
+    if part == 5:
+        out = against(p, (.3, 0), 7.9, .8 * smooth((z - 148) / 5) * (np.hypot(x, y) < 15))
+        out[:, 2] -= smooth((z - 150) / 5)
+    if part == 4:  # the straps lie flat on the shirt and right beside its collar
+        q, up = parts[5]["points"], parts[5]["normals"][:, 2]
+        q = q[(up > .4) & (q[:, 2] > 136) & (np.abs(q[:, 1]) > 8.5) & (np.abs(q[:, 1]) < 23) & (q[:, 0] > -9) & (q[:, 0] < 14) & (np.hypot(q[:, 0], q[:, 1]) > 10)]
+        terms = lambda x, a: np.stack([(np.clip(x, -9, 14) / 10) ** i * (np.clip(a, 8.5, 23) / 20) ** j for i in range(4) for j in range(4 - i)], -1)
+        shirt = np.linalg.lstsq(terms(q[:, 0], np.abs(q[:, 1])), q[:, 2], rcond=None)[0]
+        top = smooth((z - 142) / 6) * smooth((x + 10) / 4)
+        out[:, 1] -= np.sign(y) * top * (a - (9.6 + (np.clip(a, 9, 30) - 10.5) * .9)) * (a > 8)
+        over = z - terms(x, a) @ shirt
+        out[:, 2] = z + top * (terms(x, np.abs(out[:, 1])) @ shirt + .6 + np.where(over > 0, .55, 1) * over - z)
+    return out
+
+
+def carried(vest, shirt):
+    """The back of the vest and its straps move as the shirt under them does, or they stand off a bent back and a lowered shoulder."""
+    p, w = vest["points"], vest["weights"]
+    arms = [i for i, b in enumerate(BONES) if "Arm" in b or "Elbow" in b]
+    far, near = cKDTree(shirt["points"]).query(p, 12)
+    under = np.einsum("nk,nkb->nb", 1 / (far + .5) ** 2, shirt["weights"][near])
+    under[:, arms] = 0
+    under /= np.maximum(under.sum(1, keepdims=True), 1e-9)
+    share = np.maximum(1 - smooth((p[:, 0] + 2) / 4), smooth((p[:, 2] - 140) / 5))[:, None]
+    w = w * (1 - share) + under * share
+    least = np.sort(w, 1)[:, -4:-3]  # the engine takes four bones for a point
+    w[w < least] = 0
+    vest["weights"] = w / w.sum(1, keepdims=True)
+
+
+def swat_neck(part, p, head, parts):
+    if part != 6:
+        return p
+    x, y, z = p.T
+    a, collar = np.abs(y), np.hypot(x + .5, y) < 13.5
+    out = against(p, (-.5, 0), 8.2, .75 * smooth((z - 150.5) / 4) * collar)
+    pouches = smooth((x - 4) / 5) * between(a, 11.5, 20, 2.5)  # they reached the chin
+    out[:, 0] -= 1.2 * pouches * smooth((z - 137) / 6)
+    out[:, 2] = z - .6 * np.maximum(z - 153, 0) * collar - .38 * np.maximum(z - 137, 0) * pouches - 2 * smooth((z - 149) / 3) * between(a, 13, 19, 1) * (1 - smooth((x - 5) / 3))
+    return out
+
+
+def forest_neck(part, p, head, parts):
+    if part != 1:
+        return p
+    x, y, z = p.T
+    cloth = 1 - smooth((head - .3) / .4)
+    out = against(p, (1.0, 0), 6.6, .8 * cloth * smooth((z - 149) / 5) * (np.hypot(x, y) < 13))
+    out[:, 2] -= 2.2 * cloth * smooth((z - 148) / 5) * (1 - smooth((np.abs(y) - 8) / 3))
+    return out
+
+
 # move: parts that their author left lying beside the body, cm. swing: parts turned up about a hinge. round: how often the
 # triangles of a part are split to smooth its outline, count: how many it may have in the end. drop: points by their
-# place in the picture that go, such as the black shell in front of the operator's eyes.
+# place in the picture that go, such as the black shell in front of the operator's eyes. slope: see sloped. Their authors drew
+# the shoulders up to the jaw. Measured on photographs of a standing soldier: the cloth lies 8 cm under the eyes beside the
+# collar, 10 cm at 12 cm from the middle, 15 cm at 20 cm and 19 cm at 24 cm.
 BASES = {
-    "tac": dict(shape=tac_shape, fit=dict(legs=.9, head=(-1.2, 0, 0)), move={7: (-1.5, 0, -21.5)}, round={5: 1, 8: 1, 9: 1, 13: 1, 1: 1, 6: 1, 4: 1}, count={2: 1600, 10: 1600, 7: 3000, 0: 1400}),
-    "swat": dict(shape=swat_shape, fit=dict(), swing={5: ((14.0, 0, 174.0), -62)}, move={5: (-1.5, 0, -1.0)}, drop={3: lambda uv: (uv[:, 0] > .86) & (uv[:, 1] < .14)}, round={6: 1, 7: 1, 4: 1}, count={0: 3000, 1: 5000, 2: 1800, 5: 2600, 6: 16000}),
-    "forest": dict(fit=dict(), count={1: 30000, 2: 3000}, renamed=palm_first({"Left": (31, 32, 33, 34), "Right": (54, 55, 56, 57)})),
+    "tac": dict(neck=tac_neck, slope=((0, 5, 9, 13, 18, 22, 28), (0, 0, -3, -3, -1, .3, .5)), shape=tac_shape, fit=dict(legs=.9, head=(-1.2, 0, 0)), move={7: (-1.5, 0, -21.5)}, round={5: 1, 8: 1, 9: 1, 13: 1, 1: 1, 6: 1, 4: 1}, count={2: 1600, 10: 1600, 7: 3000, 0: 1400}),
+    "swat": dict(neck=swat_neck, slope=((0, 5, 9, 12, 16, 20, 28), (2, 1.5, 0, 0, 1.2, 1.5, 1.8)), shape=swat_shape, fit=dict(), swing={5: ((14.0, 0, 174.0), -62)}, move={5: (-1.5, 0, -1.0)}, drop={3: lambda uv: (uv[:, 0] > .86) & (uv[:, 1] < .14)}, round={6: 1, 7: 1, 4: 1}, count={0: 3000, 1: 5000, 2: 1800, 5: 2600, 6: 16000}),
+    "forest": dict(neck=forest_neck, slope=((0, 5, 8, 12, 16, 20, 28), (1.5, 1.2, 0, -.5, 0, 0, 0)), fit=dict(), count={1: 30000, 2: 3000}, renamed=palm_first({"Left": (31, 32, 33, 34), "Right": (54, 55, 56, 57)})),
 }
 
 
@@ -184,12 +276,18 @@ class Soldier:
                 at, normal = pivot + (at - pivot) @ turn.T, normal @ turn.T
             tris = p["tris"][(length < 2.5 * size + 1.5) | (length < 6)]  # strayed points draw spikes
             at = how["shape"](i, at) if "shape" in how else at
+            at, normal = sloped(at, normal, weights, how["slope"])
             used = np.unique(tris)
             new = np.zeros(len(at), int)
             new[used] = np.arange(len(used))
             part = dict(points=at[used], normals=normal[used], uv=(p["uv"] * [1, -1] + [0, 1])[used], weights=np.nan_to_num(weights[used]), tris=new[tris], material=p["material"])
             count = how.get("count", {}).get(i)
             self.parts[i] = fewer(part, count) if count and count < len(tris) else part
+        for i in sorted(self.parts, reverse=True):
+            p = self.parts[i]
+            p["points"], p["normals"] = moved(p["points"], p["normals"], lambda at: how["neck"](i, at, p["weights"][:, BONES.index("Head")], self.parts))
+        if key == "tac":
+            carried(self.parts[4], self.parts[5])
 
     def pictures(self, material, size):
         """Colour (linear), normal and shade, roughness, metal of one of its materials."""

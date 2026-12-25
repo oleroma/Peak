@@ -125,7 +125,8 @@ def read_obj(path):
 # ---------------------------------------------------------------- the skeleton
 
 # Bones that came later, where they turn in the bind pose; their axes are those of the body. As in Core/PersonRig.h.
-EXTRA = {"Belly": (0, 0, 105), "LeftClavicle": (1, 3, 143), "RightClavicle": (1, -3, 143), "LeftToes": (11, 11, 3), "RightToes": (11, -11, 3)}
+EXTRA = {"Belly": (0, 0, 105), "LeftClavicle": (1, 3, 143), "RightClavicle": (1, -3, 143), "LeftToes": (11, 11, 3), "RightToes": (11, -11, 3),
+         "Spine1": (-3, 0, 104), "Spine2": (-3.5, 0, 118), "Spine3": (-4, 0, 132)}
 
 
 def bone_names():
