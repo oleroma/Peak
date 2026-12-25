@@ -44,7 +44,8 @@ struct Runner
 		ShapeFrame view;
 		view.X = RotateAround(view.X, {0, -1, 0}, pitch * DegToRad);
 		view.Z = RotateAround(view.Z, {0, -1, 0}, pitch * DegToRad);
-		view.Origin = Pose.EyePoint() + view.Turn(HipHold(Hold.Id) * (1.0 - Aim) + SightedHold(Hold.Id) * Aim);
+		view.Origin = Pose.EyePoint() + view.Turn(HipHold(Hold.Id) * (1.0 - Aim) + SightedHold(Hold.Id) * Aim + ShoulderedHold(Hold.Id, Aim));
+		Hold.Shouldered = 1.0;
 		Hold.Gun = Carry.Place(view, Pose.Bones.Chest, Hold.Id);
 		Hold.Carried = Carry.Share();
 		HoldGun(Pose, Hold);
@@ -73,7 +74,7 @@ void TestWholeWay()
 			for (int i = 0; i < 2; ++i)
 			{
 				const HandHold grip = HoldOf(id, i == 0);
-				off = std::max(off, Length(r.Hold.Gun.Inside(grip.At).Point(grip.Wrist) - b.Wrist[i]));
+				off = std::max(off, Length(r.Hold.Gun.Inside(grip.At).Origin - b.Hand[i].Origin));
 				stretch = std::max(stretch, (Length(b.Shoulder[i] - b.Elbow[i]) + Length(b.Elbow[i] - b.Wrist[i])) / (BodyShapes::UpperArmLength * 1.04 + BodyShapes::ForearmLength * 1.06));
 				const double bend = AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z);
 				double& most = r.Carry.Share() < .01 ? wristUp[i] : wrist[i];
@@ -127,6 +128,7 @@ void TestWholeWay()
 		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f from the body, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
 			w, off, stretch, gunNear, passing, armNear, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
 		EXPECT(off < 1.5);
+		EXPECT(wristUp[1] < (id == WeaponId::M870 ? 80.0 : 75.0)); // it was over 100 with the gun as close as the player's own
 		EXPECT(stretch < 1.10); // the 870 at the hip, where it was before
 		EXPECT(gunNear > 3.0); // a vest is that thick
 		EXPECT(passing > 0.0); // the stock leaves the shoulder
