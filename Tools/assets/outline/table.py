@@ -2,7 +2,7 @@
 import re
 import os,pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[3]; WORK=pathlib.Path(os.environ.get('PEAK_OUTLINE',ROOT/'build'/'outline'))
-order=[('PlayerArms','Player'),('GuestMan','Guest'),('GuestWoman','GuestLongHair'),('Crew','Crew')]
+order=[('PlayerArms','Player'),('GuestMan','Guest'),('GuestWoman','GuestLongHair'),('Crew','Crew'),('CrewDark','CrewDark'),('CrewCamo','CrewCamo'),('CrewHeavy','CrewHeavy'),('CrewBrown','CrewBrown')]
 s='''// The outline of the people as they are drawn, for bullets: what you see is what you can hit. Capsules laid into the skin of
 // the models in Assets/Built/People, each end on one of the bones that carry the skin. A shot has to meet one of them. What it
 // does inside is still up to the zones and organs of Anatomy.h; where it only meets cloth, helmet or skin beside them, it grazes.
@@ -42,23 +42,38 @@ for f,n in order:
         A,B=(re.sub(r'(\d)\.0\b',r'\1',x).replace('-0,','0,').replace('-0}','0}') for x in (A,B))
         s+=f'\t\t{{{c(a)}, {A}, {c(b)}, {B}, {r}, Zone::{z}, {both}}},\n'
     s+='\t};\n\treturn Parts;\n}\n\n'
-s+='''inline const std::vector<OutlinePart>& Of(Attire outfit)
+s+='''/** The guards are five different people. In the order of PeakPerson.cpp. */
+inline constexpr int GuardLooks = 5;
+
+inline const std::vector<OutlinePart>& Guard(int look)
+{
+	switch (look)
+	{
+	case 1: return CrewDark();
+	case 2: return CrewCamo();
+	case 3: return CrewHeavy();
+	case 4: return CrewBrown();
+	default: return Crew();
+	}
+}
+
+inline const std::vector<OutlinePart>& Of(Attire outfit, int look)
 {
 	switch (outfit)
 	{
 	case Attire::Player: return Player();
 	case Attire::GuestLongHair: return GuestLongHair();
-	case Attire::Crew: return Crew();
+	case Attire::Crew: return Guard(look);
 	default: return Guest();
 	}
 }
 }
 
-/** The outline in the body frame, for bones that PosePerson has placed for this pose. */
-inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPose& person, const BodyPose& pose)
+/** The outline in the body frame, for bones that PosePerson has placed for this pose. look says which of the guards it is. */
+inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPose& person, const BodyPose& pose, int look = 0)
 {
 	using namespace PersonBones;
-	const std::vector<OutlinePart>& parts = OutlineData::Of(outfit);
+	const std::vector<OutlinePart>& parts = OutlineData::Of(outfit, look);
 	std::vector<BodyCapsule<Zone>> out;
 	out.reserve(parts.size() * 2);
 	// The player's model has no head. Their shadow shows a generated one, which does not come over to the stock.

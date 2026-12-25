@@ -1,6 +1,7 @@
 // What you see is what you can hit: the drawn skin against what a bullet meets, ray by ray.
 #include <algorithm>
 #include <functional>
+#include <iterator>
 #include <vector>
 
 #include "Check.h"
@@ -18,6 +19,21 @@ struct SkinSpot
 	double Shares[2];
 };
 #include "OutlineSkin.inl"
+
+struct Look
+{
+	const char* Name;
+	const SkinSpot* Spots;
+	size_t Count;
+	const int (*Faces)[3];
+	size_t FaceCount;
+	const int (*Gear)[3];
+	size_t GearCount;
+};
+#define LOOK(name) {#name, name##Spots, std::size(name##Spots), name##Faces, std::size(name##Faces), name##GearFaces, std::size(name##GearFaces)}
+const Look Looks[] = {LOOK(Crew), LOOK(CrewDark), LOOK(CrewCamo), LOOK(CrewHeavy), LOOK(CrewBrown)};
+#undef LOOK
+static_assert(std::size(Looks) == OutlineData::GuardLooks);
 
 struct Posed
 {
@@ -56,11 +72,12 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	return out;
 }
 
-std::vector<Vec3> Skin(const PersonPose& person)
+std::vector<Vec3> Skin(const PersonPose& person, const Look& look)
 {
 	std::vector<Vec3> out;
-	for (const SkinSpot& spot : CrewSpots)
+	for (size_t n = 0; n < look.Count; ++n)
 	{
+		const SkinSpot& spot = look.Spots[n];
 		Vec3 at;
 		for (int i = 0; i < 3; ++i)
 		{
@@ -84,7 +101,7 @@ struct Picture
 	int Wide = 0, High = 0;
 	std::vector<char> Drawn, Shown, Hit; // the person, the person with pouches and holster, what a bullet meets
 
-	Picture(const std::vector<Vec3>& skin, double yawDeg, const std::function<bool(const Vec3&, const Vec3&)>& hits)
+	Picture(const std::vector<Vec3>& skin, const Look& look, double yawDeg, const std::function<bool(const Vec3&, const Vec3&)>& hits)
 	{
 		const double yaw = yawDeg * DegToRad;
 		From = {std::cos(yaw), std::sin(yaw), 0};
@@ -104,13 +121,15 @@ struct Picture
 		High = static_cast<int>((top - Low + 15.0) / Cell);
 		Drawn.assign(static_cast<size_t>(Wide) * static_cast<size_t>(High), 0);
 		Hit = Drawn;
-		for (const auto& face : CrewFaces)
+		for (size_t n = 0; n < look.FaceCount; ++n)
 		{
+			const auto& face = look.Faces[n];
 			Fill(Drawn, skin[static_cast<size_t>(face[0])], skin[static_cast<size_t>(face[1])], skin[static_cast<size_t>(face[2])]);
 		}
 		Shown = Drawn;
-		for (const auto& face : CrewGearFaces)
+		for (size_t n = 0; n < look.GearCount; ++n)
 		{
+			const auto& face = look.Gear[n];
 			Fill(Shown, skin[static_cast<size_t>(face[0])], skin[static_cast<size_t>(face[1])], skin[static_cast<size_t>(face[2])]);
 		}
 		for (int y = 0; y < High; ++y)
@@ -201,17 +220,20 @@ void TestSeenIsHit()
 {
 	for (const Posed& who : Guards())
 	{
-		const auto outline = BodyOutline(Attire::Crew, who.Bones, who.Pose);
-		const std::vector<Vec3> skin = Skin(who.Bones);
-		for (const double yaw : {0.0, 45.0, -45.0, 90.0})
+		for (int look = 0; look < OutlineData::GuardLooks; ++look)
 		{
-			const Picture both(skin, yaw, [&](const Vec3& from, const Vec3& way) { return Shoot(who, outline, from, way).Hit; });
-			const Picture::Gap lost = both.Beyond(both.Drawn, both.Hit), ghost = both.Beyond(both.Hit, both.Shown);
-			const double drawn = static_cast<double>(std::count(both.Drawn.begin(), both.Drawn.end(), char(1)));
-			std::printf("%s from %.0f: only drawn %.0f cm2, %.1f cm; only hit %.0f cm2, %.1f cm\n", who.Name, yaw, lost.Area, lost.Furthest, ghost.Area, ghost.Furthest);
-			// The skin here is a small copy of the drawn one, which costs up to a centimetre. The zones alone lose about 13 of 100.
-			EXPECT(lost.Area < drawn * .035 && lost.Furthest < 4.5);
-			EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < 4.5);
+			const auto outline = BodyOutline(Attire::Crew, who.Bones, who.Pose, look);
+			const std::vector<Vec3> skin = Skin(who.Bones, Looks[look]);
+			for (const double yaw : {0.0, 45.0, -45.0, 90.0})
+			{
+				const Picture both(skin, Looks[look], yaw, [&](const Vec3& from, const Vec3& way) { return Shoot(who, outline, from, way).Hit; });
+				const Picture::Gap lost = both.Beyond(both.Drawn, both.Hit), ghost = both.Beyond(both.Hit, both.Shown);
+				const double drawn = static_cast<double>(std::count(both.Drawn.begin(), both.Drawn.end(), char(1)));
+				std::printf("%s, %s from %.0f: only drawn %.0f cm2, %.1f cm; only hit %.0f cm2, %.1f cm\n", Looks[look].Name, who.Name, yaw, lost.Area, lost.Furthest, ghost.Area, ghost.Furthest);
+				// The skin here is a small copy of the drawn one, which costs up to a centimetre. The zones alone lose about 13 of 100.
+				EXPECT(lost.Area < drawn * .035 && lost.Furthest < 4.5);
+				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < 4.5);
+			}
 		}
 	}
 }

@@ -15,8 +15,9 @@ class UPeakPerson : public UPoseableMeshComponent
 	GENERATED_BODY()
 
 public:
-	/** Puts the imported person on a character in place of its generated pieces. Null, and nothing changes, when there is none. */
-	static UPeakPerson* Wear(AActor& Owner, PeakCore::Attire Outfit, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces);
+	/** Puts the imported person on a character in place of its generated pieces. Null, and nothing changes, when there is none.
+		Look says which of the guards it is, and comes back as the one that was found. */
+	static UPeakPerson* Wear(AActor& Owner, PeakCore::Attire Outfit, int32& Look, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces);
 
 	/** Frame is the body's in the world, Grip what the left hand does at the gun. Without arms the player does not see their own empty hands. */
 	void Follow(const FTransform& Frame, const PeakCore::BodyPlacements& Places, const PeakCore::GunHold& Hold, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);

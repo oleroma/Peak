@@ -231,6 +231,7 @@ private:
 	PeakCore::WeaponId Held = PeakCore::WeaponId::M4A1;
 
 	PeakCore::Attire Wears = PeakCore::Attire::Guest;
+	int32 PersonLook = 0;                          // which of the guards of OutlineData::Guard
 	int32 LookIndex = 0;                           // of PeakCore::LookOf
 	int32 Hands[2] = {-1, -1};                     // left and right, as drawn now: a HandShape, or 100 and the gun for a hand with its magazine
 	double Grasp = 0.0;                            // 1 with both hands on the gun, 0 when they have let go

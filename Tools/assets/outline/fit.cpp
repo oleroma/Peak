@@ -1,4 +1,4 @@
-// Finds the capsules of Core/Outline.h: fit <Crew|PlayerArms|GuestMan|GuestWoman> <rounds> case...  prints the table
+// Finds the capsules of Core/Outline.h: fit <Crew|CrewDark|CrewCamo|CrewHeavy|CrewBrown|PlayerArms|GuestMan|GuestWoman> <rounds> case...  prints the table
 #define main measure_main
 #include "measure.cpp"
 #undef main
@@ -59,11 +59,11 @@ static double Score(vector<Field>& fields, const FitPart& p)
 static void Lay(vector<Field>& fields, const FitPart& p, int by) { Vec3 a, b; for (Field& f : fields) for (int k = 0; k <= p.Kind; ++k) { Ends(p, k, *f.Pose, a, b); Rows(f, a, b, p.R, [&](int x, int to) { for (; x <= to; ++x) f.Count[x] = (unsigned char)(f.Count[x] + by); }); } }
 int main(int argc, char** argv)
 {
-	const string who = argv[1]; const int rounds = atoi(argv[2]); vector<string> cases(argv + 3, argv + argc); vector<Dump> dumps(cases.size()); vector<Field> fields; Outside = who != "PlayerArms";
+	const string who = argv[1]; const int rounds = atoi(argv[2]); vector<string> cases(argv + 3, argv + argc); vector<Dump> dumps(cases.size()); vector<Field> fields; Outside = who != "PlayerArms"; const bool guard = who.rfind("Crew", 0) == 0; if (guard) GuardName = who;
 	const double views[][2] = {{0, 0}, {90, 0}, {45, 0}, {-45, 0}, {20, 0}, {-70, 0}, {0, 25}, {90, 25}, {45, -20}, {180, 40}};
 	for (size_t i = 0; i < cases.size(); ++i)
 	{
-		if (!Load(cases[i], dumps[i])) return 1; if (cases[i][0] == 's') dumps[i].Team = who == "Crew" ? 1 : who == "PlayerArms" ? 0 : 2;
+		if (!Load(cases[i], dumps[i])) return 1; if (cases[i][0] == 's') dumps[i].Team = guard ? 1 : who == "PlayerArms" ? 0 : 2;
 		if (who == "PlayerArms") { const auto& h = dumps[i].Pose.Bones.Head; dumps[i].Bones[PersonBones::Head].At = {h.Origin, h.X, h.Y, h.Z}; } double off; const auto tris = Drawn(dumps[i], who == "GuestWoman" ? "w" : "m", off);
 		for (const auto& view : views)
 		{

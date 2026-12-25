@@ -1,22 +1,19 @@
-# Tests/OutlineSkin.inl: the skin of a guard in small, for silhouettes
+# Tests/OutlineSkin.inl: the skin of the guards in small, for silhouettes
 import numpy as np,struct,sys
 import os,pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[3]; WORK=pathlib.Path(os.environ.get('PEAK_OUTLINE',ROOT/'build'/'outline'))
 CELL,SHIFT=4.5,.7 # cm between points, and how far they go out to make up for the corners cut
-out=['// The drawn skin in small, from the model in Assets/Built/People/Crew: points in the bind pose with three bones and the shares of','// the first two, then triangles. Pouches, radio and holster apart. Written by Tools/assets/outline/small.py.']
+out=['// The drawn skin in small, from the model in Assets/Built/People/Crew...: points in the bind pose with three bones and the shares of','// the first two, then triangles. Pouches, radio and holster apart. Written by Tools/assets/outline/small.py.']
 names='Root Hips Torso Neck Head'.split(); side='UpperArm UpperArmTwist Elbow Forearm ForearmTwist Hand Thumb1 Thumb2 Thumb3 Index1 Index2 Index3 Middle1 Middle2 Middle3 Ring1 Ring2 Ring3 Pinky1 Pinky2 Pinky3 Thigh Knee Shin Foot'.split()
 ours={n:i for i,n in enumerate(names+['Left'+s for s in side]+['Right'+s for s in side])}
-for n in ('Crew',):
+for n in ('Crew','CrewDark','CrewCamo','CrewHeavy','CrewBrown'):
     d=open(WORK/f'{n}.mesh','rb').read(); j,v,f=struct.unpack_from('<iii',d); o=12
     J=[d[o+32*i:o+32*i+32].rstrip(b'\0').decode() for i in range(j)]; o+=32*j
     def take(c,t):
         global o; a=np.frombuffer(d,t,c,o); o+=c*4; return a
     P=take(v*3,'<f4').reshape(-1,3); I=take(v*4,'<i4').reshape(-1,4); W=take(v*4,'<f4').reshape(-1,4); F=take(f*3,'<i4').reshape(-1,3); M=take(f,'<i4'); Q=take(f,'<i4')
     main=np.array([ours[J[k]] for k in I[np.arange(v),W.argmax(1)]])
-    keep=np.ones(f,bool)
-    if n=='Crew':
-        pb=np.zeros(Q.max()+1,int); pb[Q[::-1]]=main[F[::-1,0]]; b=pb[Q]
-        keep=~(((M==1)&(Q!=13))|((M==3)&((b==1)|(b==2))&(Q!=114))|((M==3)&(b==ours['RightThigh'])&(Q!=120)&(Q!=121)))
+    keep=M<1000 # not the gear
     K=keep; fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); N=np.zeros((v,3))
     for k in range(3): np.add.at(N,F[:,k],fn)
     if (N*(P-P.mean(0))).sum()<0: N=-N
