@@ -2,7 +2,9 @@
 // shader code of the game itself, which view.py cuts out of Content/Python/peak_skyline.py. Fog, exposure and film curve follow the
 // engine's. The arena in front is only drawn as dark boxes.
 //
-//   skyline_view <folder with the pictures as .bin> <out.pfm> <w> <h> <samples> <time> <fov> <eye x y z> <yaw> <pitch> [option=value ...]
+// It also draws what the eye sees all around, or only the dome, as the light itself: Tools/preview/city takes that for its sky.
+//
+//   skyline_view <folder with the pictures as .bin> <out.raw> <w> <h> <samples> <time> <fov> <eye x y z> <yaw> <pitch> [option=value ...]
 #include <array>
 #include <atomic>
 #include <cstdio>
@@ -76,8 +78,9 @@ Texture2D Facades, Parts, Lights, Billows, Clouds;
 const SamplerState FacadesSampler, PartsSampler, LightsSampler, BillowsSampler, CloudsSampler;
 
 float4 AirNumbers;
-float3 FogColour;
 float After = 1.0f, Mains = 1.0f;
+float3 Fog, Mist, Walls, SkyHigh, SkyLow, Band, Sunset; // of Core/Hour.h, by the names they have in the shaders
+float Night, MoonLeft;
 using Twelve = std::array<float4, 3>;
 Twelve GlowX, GlowY, GlowK, GlowS, FireX, FireY, FireS;
 
@@ -250,7 +253,7 @@ float3 Film(float3 colour)
 
 float Now = 0.0f;
 std::vector<PeakCore::SkyFire> Smokes;
-air::Haze Fog;
+air::Haze Air;
 
 void Four(Twelve& into, size_t n, double value)
 {
@@ -269,8 +272,8 @@ float3 Dome(float3 way, float3 eye, float3 dx, float3 dy)
 /** What the engine does to everything that is not see-through. */
 float3 Fogged(float3 colour, float3 away, float eye)
 {
-	const float left = Fog.left(AirNumbers, away, eye);
-	return colour * left + FogColour * (1.0f - left);
+	const float left = Air.left(AirNumbers, away, eye);
+	return colour * left + Fog * (1.0f - left);
 }
 
 /** The cards of smoke between the eye and what it sees, the farthest first. */
@@ -298,8 +301,8 @@ float3 Smoky(float3 colour, float3 eye, float3 way, float until)
 		PixelParameters pixel;
 		pixel.WorldPosition_CamRelative = way * t;
 		float4 look = M_Column(pixel, float2(u, v), Now, float(fire.Heat), float(fire.Seed), 0.7f * across.x, float(fire.Height / fire.Width / 1.9));
-		const float left = Fog.left(AirNumbers, way * t, eye.z);
-		look.xyz = look.xyz * left + FogColour * (1.0f - left) * look.w;
+		const float left = Air.left(AirNumbers, way * t, eye.z);
+		look.xyz = look.xyz * left + Fog * (1.0f - left) * look.w;
 		layers[count++] = {t, look};
 	};
 	if (After > 0.5f && Option("smoke", 1) > 0)
@@ -334,7 +337,7 @@ float3 Shade(const Hit& hit, float3 eye, float3 way, float3 dirX, float3 dirY)
 	else if (item.What == Kind::Arena)
 	{
 		const float moon = std::max(dot(hit.Normal, float3(-0.522, -0.668, 0.530)), 0.0f) * (Option("room", 0) > 0 ? 0.0f : 1.0f);
-		colour = item.Colour * ((0.6f + 0.4f * hit.Normal.z) * float3(0.05, 0.058, 0.062) * float(Option("ambient", 1.0)) + moon * float3(0.165, 0.265, 0.332));
+		colour = item.Colour * ((0.6f + 0.4f * hit.Normal.z) * float3(0.05, 0.058, 0.062) * Walls * float(Option("ambient", 1.0)) + moon * MoonLeft * float3(0.165, 0.265, 0.332));
 	}
 	else
 	{
@@ -369,9 +372,20 @@ int main(int argc, char** argv)
 	Billows = Load(folder + "/Billows.bin");
 	Clouds = Load(folder + "/Clouds.bin");
 
-	const Skyline plan;
+	// The game's ground plan and what stands on it, or the one to come, of which there are only streets and houses.
+	const CityLayout city = Option("corner", 0) > 0 ? CityLayout(StreetPlan::TheCorner()) : CityLayout();
+	const Skyline plan(city.Plan);
 	AirNumbers = float4(CityAir::Density / 1000.0, CityAir::Falloff / 1000.0, CityAir::DustDensity / 1000.0, CityAir::DustFalloff / 1000.0);
-	FogColour = float3(FOG_COLOUR);
+	const HourLook hour = LookOfHour(Option("hour", 0));
+	Fog = F(hour.Haze);
+	Mist = F(hour.Mist);
+	Walls = F(hour.Walls);
+	SkyHigh = F(hour.High);
+	SkyLow = F(hour.Low);
+	Band = F(hour.Band);
+	Sunset = float3(std::cos(SunsetBearing), std::sin(SunsetBearing), 0.0);
+	Night = float(hour.Photo);
+	MoonLeft = float(hour.Moon);
 	After = float(Option("after", 1));
 	Mains = float(Option("mains", 1));
 	for (size_t n = 0; n < plan.Glows.size(); ++n)
@@ -404,9 +418,10 @@ int main(int argc, char** argv)
 	};
 	for (const SkyBlock& b : plan.Blocks) { add(b); }
 	for (const SkyBlock& b : plan.Roads) { add(b); }
+	add(plan.Rest());
 	for (const SkyLamp& lamp : plan.Lamps)
 	{
-		static const float3 Colours[] = {float3(2.5, 2.3, 1.9), float3(1.8, 0.12, 0.05), float3(3.0, 1.1, 0.1), float3(3.2, 0.10, 0.04)};
+		static const float3 Colours[] = {float3(2.5, 2.3, 1.9), float3(1.8, 0.12, 0.05), float3(3.0, 1.1, 0.1), float3(3.2, 0.10, 0.04), float3(2.8, 1.7, 0.6)};
 		Item item;
 		item.What = Kind::Lamp;
 		item.Centre = F(lamp.At);
@@ -420,7 +435,6 @@ int main(int argc, char** argv)
 	}
 	if (Option("arena", 1) > 0)
 	{
-		const CityLayout city;
 		for (const Block& b : city.Blocks)
 		{
 			if (b.Material == Surface::Glass || b.When == (After > 0.5f ? Moment::Before : Moment::After))
@@ -469,6 +483,13 @@ int main(int argc, char** argv)
 		return 0;
 	}
 
+	// Everything around the eye, as Blender lays out a sky: up at the top, the game's west in the middle and north to the left of it.
+	const bool around = Option("around", 0) > 0, dome = Option("dome", 0) > 0;
+	const auto direction = [&](double px, double py)
+	{
+		const double turn = (px / w - 0.5) * 2.0 * Pi, rise = (0.5 - py / h) * Pi;
+		return float3(-std::cos(turn) * std::cos(rise), -std::sin(turn) * std::cos(rise), std::sin(rise));
+	};
 	const float3 ahead = float3(std::cos(pitch) * std::cos(yaw), std::cos(pitch) * std::sin(yaw), std::sin(pitch));
 	const float3 right = float3(-std::sin(yaw), std::cos(yaw), 0.0), above = cross(ahead, right);
 	const float tx = float(std::tan(fov * 0.5 * DegToRad)), ty = tx * float(h) / float(w);
@@ -486,11 +507,11 @@ int main(int argc, char** argv)
 				for (int s = 0; s < samples; ++s)
 				{
 					const double a = samples == 1 ? 0.5 : std::fmod(0.5 + s * 0.7548776662, 1.0), b = samples == 1 ? 0.5 : std::fmod(0.5 + s * 0.5698402909, 1.0);
-					const auto point = [&](double px, double py) { return normalize(ahead + right * float((px / w * 2.0 - 1.0)) * tx - above * float((py / h * 2.0 - 1.0)) * ty); };
+					const auto point = [&](double px, double py) { return around ? direction(px, py) : normalize(ahead + right * float((px / w * 2.0 - 1.0)) * tx - above * float((py / h * 2.0 - 1.0)) * ty); };
 					const float3 way = point(x + a, y + b), wx = point(x + a + 1, y + b), wy = point(x + a, y + b + 1);
-					const Hit hit = Trace(eye, way);
+					const Hit hit = dome ? Hit() : Trace(eye, way);
 					float3 colour = hit.Which >= 0 ? Shade(hit, eye, way, wx, wy) : Fogged(Dome(way, eye, wx - way, wy - way), way * 1.6e6f, eye.z);
-					colour = Smoky(colour, eye, way, hit.Which >= 0 ? hit.T : 1.0e9f);
+					colour = dome ? colour : Smoky(colour, eye, way, hit.Which >= 0 ? hit.T : 1.0e9f);
 					// Averaged as the eye sees it, or a single bright sample wins the pixel. The game's anti-aliasing does the same.
 					sum += colour / (1.0f + dot(colour, float3(0.3, 0.5, 0.2)));
 				}
@@ -499,7 +520,7 @@ int main(int argc, char** argv)
 				// Vignette of 0.5, as the engine works it out.
 				const float vx = (float(x) + 0.5f) / float(w) * 2.0f - 1.0f, vy = ((float(y) + 0.5f) / float(h) * 2.0f - 1.0f) * float(h) / float(w);
 				const float tangent = std::sqrt(vx * vx + vy * vy) * 0.5f, cosine = 1.0f / (1.0f + tangent * tangent);
-				const float3 shown = Option("raw", 0) > 0 ? sum : Film(sum * exposure * cosine * cosine);
+				const float3 shown = around ? sum : Film(sum * exposure * cosine * cosine);
 				float* to = &picture[(size_t(y) * size_t(w) + size_t(x)) * 3];
 				to[0] = shown.x;
 				to[1] = shown.y;

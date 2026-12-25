@@ -972,43 +972,6 @@ return float4(smoke * cover + float3(2.2, 0.62, 0.08) * ember, cover);
     LIB.connect_material_property(mask(material, -150, 120, look, a=True), "", PROP.MP_OPACITY)
 
 
-def build_pall(material):
-    """The smoke of a whole city, hanging over it as one sheet: black where nothing burns, and lit from below where something
-    does. Opaque, so it costs a sky and nothing on top. PeakSkyline.cpp tells it where the fires are."""
-    unlit(material)
-    material.set_editor_property("two_sided", True)
-    fires = range(9)
-    code = AIR + """
-float2 at = (Card - 0.5) * Size; // metres from the middle of the sheet
-float2 p = at / 310.0 + float2(fmod(Clock, 36000.0) * -0.004, 0.0) + 200.0;
-p += 0.9 * (float2(air.value(p * 0.8 + 3.1), air.value(p * 0.8 + 41.7)) - 0.5);
-float distant = saturate(length(at) / 2600.0); // small billows go first, or they flicker
-float puff = 0.52 * air.value(p) + 0.30 * air.value(p * 2.2 + 5.2) + (0.18 * lerp(air.value(p * 4.9 + 9.1), 0.5, distant));
-float hang = smoothstep(0.30, 0.72, puff); // how low the smoke hangs there, and so how much light it gets
-float glow = 0.0;
-""" + "".join(f"""{{ float2 away = (at - Fire{n}.xy) / Fire{n}.z; float reach = 1.0 / (1.0 + dot(away, away)); glow += Fire{n}.w * reach * reach; }}
-""" for n in fires) + """
-// The haze in front swallows what is low over the horizon, but far fires still shine through it: this gives back most of it.
-float slant = sqrt(810000.0 + dot(at, at)) / 900.0;
-glow *= min(exp(0.36 * (slant - 1.0)), 9.0);
-float flicker = 0.93 + 0.05 * sin(Clock * 2.3) + 0.02 * sin(Clock * 7.1);
-float2 burst = (at - FlashAt.xy) / 520.0;
-float3 look = Color * (0.45 + 1.1 * hang) + Warm * glow * flicker * (0.10 + 1.25 * hang * hang);
-return look + float3(0.62, 0.72, 0.85) * FlashAt.z * (0.12 + hang) / (1.0 + dot(burst, burst));
-"""
-    look = custom(material, -400, 0, code, FLOAT3,
-                  Color=colour(material, -800, -300, (0.012, 0.0135, 0.0145, 1.0)),
-                  Warm=node(material, unreal.MaterialExpressionVectorParameter, -800, -180,
-                            parameter_name="Warm", default_value=unreal.LinearColor(0.34, 0.112, 0.03, 1.0)),
-                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -60),
-                  Clock=node(material, unreal.MaterialExpressionTime, -800, 0),
-                  Size=scalar(material, -800, 60, "Size", 16000.0),
-                  FlashAt=node(material, unreal.MaterialExpressionVectorParameter, -800, 120,
-                               parameter_name="FlashAt", default_value=unreal.LinearColor(0.0, 0.0, 0.0, 0.0)),
-                  **{f"Fire{n}": whole_vector(material, -1000, 200 + 120 * n, f"Fire{n}", (0.0, 0.0, 300.0, 0.0)) for n in fires})
-    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
-
-
 def build_smoke(material):
     build_blob(material, unreal.BlendMode.BLEND_TRANSLUCENT, (0.02, 0.022, 0.022, 1.0), 0.55, soft_against_walls=True)
 
@@ -1082,7 +1045,6 @@ MATERIALS = (
     ("M_Fire", 1, build_fire),
     ("M_Flame", 2, build_flame),
     ("M_Plume", 1, build_plume),
-    ("M_Pall", 1, build_pall),
     ("M_Smoke", 2, build_smoke),
     ("M_City", 3, skyline("build_city")),
     ("M_NightSky", 1, skyline("build_sky")),

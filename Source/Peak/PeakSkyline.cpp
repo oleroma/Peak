@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
+#include "PeakQuality.h"
 #include "PeakSky.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -14,12 +15,11 @@
 static TAutoConsoleVariable<int32> CVarPeakSkyline(TEXT("peak.Skyline"), 1, TEXT("0 hides the city behind the arena, with its fires, smoke and traffic."));
 static TAutoConsoleVariable<int32> CVarPeakSkylineSmoke(TEXT("peak.SkylineSmoke"), 1, TEXT("0 hides only the distant smoke, glow and flashes, which are the see-through and so the costly part."));
 static TAutoConsoleVariable<int32> CVarPeakSkylineRooms(TEXT("peak.SkylineRooms"), 1, TEXT("0 leaves the rooms behind the windows of the far city out, which costs less when houses fill the picture."));
+static TAutoConsoleVariable<float> CVarPeakHour(TEXT("peak.Hour"), 0.0f, TEXT("The light of the sky: 0 is deep night, 1 the blue hour some forty minutes after sunset. Who sees whom stays as it is."));
 
 namespace PeakSkylineLook
 {
 constexpr double DomeRadius = 1.6e6;
-constexpr double PallHigh = 90000.0, PallWide = 1.6e6; // over the tops of the smoke columns, and out to where the haze hides its edge
-constexpr int32 Beams = 4; // cars whose headlights really light the street
 const FVector Wind(1.0, 0.0, 0.0); // the smoke of the fires in the arena drifts the same way
 
 /** What the engine's fog does, for shaders that light the air or stand behind all of it. */
@@ -28,6 +28,23 @@ FLinearColor Air()
 	using PeakCore::CityAir;
 	return FLinearColor(static_cast<float>(CityAir::Density / 1000.0), static_cast<float>(CityAir::Falloff / 1000.0),
 		static_cast<float>(CityAir::DustDensity / 1000.0), static_cast<float>(CityAir::DustFalloff / 1000.0));
+}
+
+/** The numbers of Core/Hour.h for M_City, M_NightSky and M_Column. Each of them takes those it has. */
+void SetHour(UMaterialInstanceDynamic* Look, const PeakCore::HourLook& Now)
+{
+	const auto Set = [Look](const TCHAR* Name, const PeakCore::Vec3& Light)
+	{
+		Look->SetVectorParameterValue(Name, FLinearColor(static_cast<float>(Light.x), static_cast<float>(Light.y), static_cast<float>(Light.z)));
+	};
+	Set(TEXT("Mist"), Now.Mist);
+	Set(TEXT("SkyHigh"), Now.High);
+	Set(TEXT("SkyLow"), Now.Low);
+	Set(TEXT("Band"), Now.Band);
+	Set(TEXT("Walls"), Now.Walls);
+	Set(TEXT("Sunset"), {FMath::Cos(PeakCore::SunsetBearing), FMath::Sin(PeakCore::SunsetBearing), 0.0});
+	Look->SetScalarParameterValue(TEXT("Night"), static_cast<float>(Now.Photo));
+	Look->SetScalarParameterValue(TEXT("MoonLeft"), static_cast<float>(Now.Moon));
 }
 
 /** Writes a list of numbers into vectors named Name0, Name1 and so on, four at a time. */
@@ -65,7 +82,7 @@ APeakSkyline::APeakSkyline()
 	{
 		Districts.Add(MakeMesh(Name));
 	}
-	static const TCHAR* const LightNames[] = {TEXT("HeadLights"), TEXT("TailLights"), TEXT("HazardLights"), TEXT("Beacons")};
+	static const TCHAR* const LightNames[] = {TEXT("HeadLights"), TEXT("TailLights"), TEXT("HazardLights"), TEXT("Beacons"), TEXT("StreetLamps")};
 	static_assert(UE_ARRAY_COUNT(LightNames) == static_cast<int32>(PeakCore::CarLight::Count), "one name per kind of car light");
 	for (const TCHAR* Name : LightNames)
 	{
@@ -83,7 +100,7 @@ bool APeakSkyline::HasMaterial(const TCHAR* Name)
 
 void APeakSkyline::Build(const PeakCore::CityLayout& Layout)
 {
-	const PeakCore::Skyline Plan;
+	const PeakCore::Skyline Plan(Layout.Plan);
 
 	CityLook = Peak::MakeMaterial(this, TEXT("M_City"), FLinearColor(0.05f, 0.05f, 0.05f));
 	if (CityLook)
@@ -106,10 +123,7 @@ void APeakSkyline::Build(const PeakCore::CityLayout& Layout)
 		Lots.Add(&Road);
 	}
 	AddBoxes(Roads, Lots, CityLook);
-	PeakCore::SkyBlock Rest;
-	Rest.Centre = {PeakCore::Skyline::PlotX, 0.0, PeakCore::Skyline::GroundZ - 60.0};
-	Rest.Half = {PeakCore::Skyline::Reach * 1.4, PeakCore::Skyline::Reach * 1.4, 20.0};
-	Rest.Look = PeakCore::Front::Street;
+	const PeakCore::SkyBlock Rest = PeakCore::Skyline::Rest();
 	AddBoxes(Ground, {&Rest}, CityLook);
 
 	TArray<TArray<FTransform>> Lamps;
@@ -124,6 +138,7 @@ void APeakSkyline::Build(const PeakCore::CityLayout& Layout)
 	}
 	CarLights[static_cast<int32>(PeakCore::CarLight::White)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(2.5f, 2.3f, 1.9f)));
 	CarLights[static_cast<int32>(PeakCore::CarLight::Red)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(1.8f, 0.12f, 0.05f)));
+	CarLights[static_cast<int32>(PeakCore::CarLight::Street)]->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(2.8f, 1.7f, 0.6f)));
 	CarLights[static_cast<int32>(PeakCore::CarLight::Hazard)]->SetMaterial(0,
 		Peak::MakeMaterial(this, HasMaterial(TEXT("M_Blink")) ? TEXT("M_Blink") : TEXT("M_Glow"), FLinearColor(3.0f, 1.1f, 0.1f)));
 	if (UMaterialInstanceDynamic* Beacon = Peak::MakeMaterial(this, HasMaterial(TEXT("M_Blink")) ? TEXT("M_Blink") : TEXT("M_Glow"), FLinearColor(3.2f, 0.10f, 0.04f)))
@@ -170,14 +185,8 @@ void APeakSkyline::Build(const PeakCore::CityLayout& Layout)
 		FlashCard = AddCard(FlashSites[0], 110000.0, 50000.0, FlashLook);
 		FlashCard->SetVisibility(false);
 	}
-	if (HasMaterial(TEXT("M_NightSky")))
-	{
-		AddDome(Plan);
-	}
-	else if (HasMaterial(TEXT("M_Pall")))
-	{
-		AddOldSky(Plan);
-	}
+	AddDome(Plan);
+	SetHour(CVarPeakHour.GetValueOnGameThread());
 	Refresh();
 }
 
@@ -211,7 +220,6 @@ void APeakSkyline::AddDome(const PeakCore::Skyline& Plan)
 {
 	DomeLook = Peak::MakeMaterial(this, TEXT("M_NightSky"), FLinearColor::Black);
 	DomeLook->SetVectorParameterValue(TEXT("Air"), PeakSkylineLook::Air());
-	DomeLook->SetVectorParameterValue(TEXT("Fog"), APeakSky::FogColor());
 	TArray<double> GlowX, GlowY, GlowK, GlowS, FireX, FireY, FireS;
 	for (const PeakCore::SkyGlow& Glow : Plan.Glows)
 	{
@@ -244,29 +252,6 @@ void APeakSkyline::AddDome(const PeakCore::Skyline& Plan)
 	Dome->SetMaterial(0, DomeLook);
 	Dome->SetWorldTransform(FTransform(FQuat::Identity, FVector(PeakCore::Skyline::PlotX, 0.0, 0.0), FVector(PeakSkylineLook::DomeRadius / 50.0)));
 	Dome->RegisterComponent();
-}
-
-void APeakSkyline::AddOldSky(const PeakCore::Skyline& Plan)
-{
-	PallLook = Peak::MakeMaterial(this, TEXT("M_Pall"), FLinearColor(0.012f, 0.0135f, 0.0145f));
-	PallLook->SetScalarParameterValue(TEXT("Size"), static_cast<float>(PeakSkylineLook::PallWide / 100.0)); // in metres from here on
-	for (int32 Index = 0; Index < static_cast<int32>(Plan.Fires.size()); ++Index)
-	{
-		const PeakCore::SkyFire& Fire = Plan.Fires[static_cast<size_t>(Index)];
-		PallLook->SetVectorParameterValue(*FString::Printf(TEXT("Fire%d"), Index), FLinearColor(
-			static_cast<float>((Fire.Base.x - PeakCore::Skyline::PlotX) / 100.0), static_cast<float>(Fire.Base.y / 100.0),
-			static_cast<float>(170.0 + Fire.Height / 250.0), static_cast<float>(Fire.Heat)));
-	}
-	Pall = NewObject<UStaticMeshComponent>(this);
-	Pall->SetupAttachment(RootComponent);
-	Pall->SetMobility(EComponentMobility::Movable);
-	Pall->SetStaticMesh(CardMesh);
-	Pall->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Pall->SetCastShadow(false);
-	Pall->bAffectDynamicIndirectLighting = false; // the sky light already stands for it
-	Pall->SetMaterial(0, PallLook);
-	Pall->SetWorldTransform(FTransform(FQuat::Identity, FVector(PeakCore::Skyline::PlotX, 0.0, PeakSkylineLook::PallHigh), FVector(PeakSkylineLook::PallWide / 100.0, PeakSkylineLook::PallWide / 100.0, 1.0)));
-	Pall->RegisterComponent();
 }
 
 UStaticMeshComponent* APeakSkyline::AddCard(const FVector& Foot, double Width, double Height, UMaterialInstanceDynamic* Material)
@@ -313,31 +298,46 @@ void APeakSkyline::AddCars(const PeakCore::CityLayout& Layout)
 				Bulb(Car, {End, 84.0, 72.0}, {10.0, 14.0, 9.0}, PeakCore::CarLight::Hazard);
 			}
 		}
-		if (!Car.LightsOn)
+		if (Car.LightsOn)
 		{
-			continue;
+			Bulb(Car, {-226.0, -62.0, 62.0}, {4.0, 30.0, 12.0}, PeakCore::CarLight::Red);
+			Bulb(Car, {-226.0, 62.0, 62.0}, {4.0, 30.0, 12.0}, PeakCore::CarLight::Red);
 		}
-		Bulb(Car, {-226.0, -62.0, 62.0}, {4.0, 30.0, 12.0}, PeakCore::CarLight::Red);
-		Bulb(Car, {-226.0, 62.0, 62.0}, {4.0, 30.0, 12.0}, PeakCore::CarLight::Red);
-		if (Beams.Num() >= PeakSkylineLook::Beams)
-		{
-			continue;
-		}
+	}
+	for (const PeakCore::Frame& Lamp : PeakCore::FindBeams(Layout))
+	{
 		USpotLightComponent* Beam = NewObject<USpotLightComponent>(this);
 		Beam->SetupAttachment(RootComponent);
 		Beam->SetMobility(EComponentMobility::Movable);
-		Beam->SetWorldLocationAndRotation(Peak::ToUnreal(Car.At.ToWorld({240.0, 0.0, 62.0})), Peak::ToUnreal(Car.At.X - Car.At.Z * 0.06).Rotation());
+		Beam->SetWorldLocationAndRotation(Peak::ToUnreal(Lamp.Origin), Peak::ToUnreal(Lamp.X).Rotation());
 		Beam->SetCastShadows(false);
 		Beam->SetIntensityUnits(ELightUnits::Candelas);
-		Beam->SetIntensity(260.0f);
+		Beam->SetIntensity(static_cast<float>(PeakCore::BeamCandela));
 		Beam->SetLightColor(FLinearColor(1.0f, 0.88f, 0.7f));
-		Beam->SetAttenuationRadius(1500.0f);
+		Beam->SetAttenuationRadius(static_cast<float>(PeakCore::BeamReach));
 		Beam->SetInnerConeAngle(12.0f);
-		Beam->SetOuterConeAngle(34.0f);
+		Beam->SetOuterConeAngle(static_cast<float>(PeakCore::BeamDeg));
 		Beam->MaxDrawDistance = 9000.0f;
 		Beam->MaxDistanceFadeRange = 1500.0f;
 		Beam->RegisterComponent();
 		Beams.Add(Beam);
+	}
+}
+
+void APeakSkyline::ShareBeams()
+{
+	const int32 Wanted = bShown ? FMath::Min(Peak::Quality().HeadLights, Beams.Num()) : 0;
+	const bool bShadows = Peak::Features().MegaLights; // which makes them all for one price
+	if (Wanted == ShownBeams && bShadows == bShadowedBeams)
+	{
+		return;
+	}
+	ShownBeams = Wanted;
+	bShadowedBeams = bShadows;
+	for (int32 Index = 0; Index < Beams.Num(); ++Index)
+	{
+		Beams[Index]->SetCastShadows(bShadows);
+		Beams[Index]->SetVisibility(Index < Wanted);
 	}
 }
 
@@ -347,7 +347,34 @@ void APeakSkyline::BeginPlay()
 	for (TActorIterator<APeakSky> It(GetWorld()); It; ++It)
 	{
 		Sky = *It;
+		Sky->SetHour(ShownHour);
 		break;
+	}
+}
+
+void APeakSkyline::SetHour(double Hour)
+{
+	ShownHour = Hour;
+	const PeakCore::HourLook Now = PeakCore::LookOfHour(Hour);
+	TArray<UMaterialInstanceDynamic*> Looks = {CityLook, DomeLook};
+	for (const TObjectPtr<UMaterialInstanceDynamic>& Look : ColumnLooks)
+	{
+		Looks.Add(Look);
+	}
+	for (UMaterialInstanceDynamic* Look : Looks)
+	{
+		if (Look)
+		{
+			PeakSkylineLook::SetHour(Look, Now);
+		}
+	}
+	if (DomeLook)
+	{
+		DomeLook->SetVectorParameterValue(TEXT("Fog"), APeakSky::FogColor(Hour, ShownFlash));
+	}
+	if (Sky)
+	{
+		Sky->SetHour(Hour);
 	}
 }
 
@@ -384,18 +411,11 @@ void APeakSkyline::Refresh()
 	{
 		CarLights[Index]->SetVisibility(bShown && (bAfterBlast || Index != static_cast<int32>(PeakCore::CarLight::Hazard)));
 	}
-	for (const TObjectPtr<USceneComponent>& Beam : Beams)
-	{
-		Beam->SetVisibility(bShown);
-	}
+	ShareBeams();
 	const bool bFar = bShown && bSmoke && bAfterBlast;
 	for (const TObjectPtr<UStaticMeshComponent>& Card : Columns)
 	{
 		Card->SetVisibility(bFar);
-	}
-	if (Pall)
-	{
-		Pall->SetVisibility(bFar);
 	}
 	if (!bFar)
 	{
@@ -421,12 +441,7 @@ void APeakSkyline::ShowFlash(const PeakCore::FlashState& Now)
 		if (DomeLook)
 		{
 			DomeLook->SetVectorParameterValue(TEXT("Burst"), FLinearColor(static_cast<float>(-ToArena.X), static_cast<float>(-ToArena.Y), static_cast<float>(Now.Strength * 0.1), 0.0f));
-			DomeLook->SetVectorParameterValue(TEXT("Fog"), APeakSky::FogColor(Now.Strength));
-		}
-		if (PallLook)
-		{
-			PallLook->SetVectorParameterValue(TEXT("FlashAt"), FLinearColor(static_cast<float>((Site.X - PeakCore::Skyline::PlotX) / 100.0),
-				static_cast<float>(Site.Y / 100.0), static_cast<float>(Now.Strength * 0.5), 0.0f));
+			DomeLook->SetVectorParameterValue(TEXT("Fog"), APeakSky::FogColor(ShownHour, Now.Strength));
 		}
 		for (int32 Index = 0; Index < ColumnLooks.Num(); ++Index)
 		{
@@ -451,6 +466,11 @@ void APeakSkyline::Tick(float DeltaSeconds)
 		bSmoke = bWantSmoke;
 		bRooms = bWantRooms;
 		Refresh();
+	}
+	ShareBeams();
+	if (const double Hour = CVarPeakHour.GetValueOnGameThread(); Hour != ShownHour)
+	{
+		SetHour(Hour);
 	}
 	if (bShown && bSmoke && bAfterBlast)
 	{

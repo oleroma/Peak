@@ -23,7 +23,7 @@ TEXTURES = {
     "Clouds": ("TC_BC7", True),
 }
 
-# What the engine's fog leaves of a light on its way to the eye. Its numbers come from CityAir in Core/Skyline.h.
+# What the engine's fog leaves of a light on its way to the eye. Its numbers come from CityAir in Core/Hour.h.
 AIR = """
 struct Haze
 {
@@ -36,6 +36,22 @@ struct Haze
     }
 };
 Haze haze;
+"""
+
+# The clear sky after sunset, which the dome shows and the windows mirror. In deep night all its colours are black. They come from
+# LookOfHour in Core/Hour.h.
+EVENING = """
+struct Evening
+{
+    float3 sky(float3 way, float3 High, float3 Low, float3 Glow, float2 Sunset)
+    {
+        float up = max(way.z, 0.0), toward = dot(way.xy / max(length(way.xy), 0.0001), Sunset);
+        float3 clear = lerp(High, Low * (0.72 + 0.28 * toward), exp(-up * 4.2));
+        clear += Low * float3(0.75, 0.62, 0.30) * exp(-up * 6.5 + (toward - 1.0) * 1.6);
+        return clear + Glow * exp(-up * 15.0 + (toward - 1.0) * 2.6);
+    }
+};
+Evening evening;
 """
 
 # A room with one lamp, as the window shows it. The pane is not a picture: the ray goes on to the wall, the floor or the ceiling that
@@ -95,7 +111,7 @@ Room room;
 
 # Look, seed, power and light in the street at its foot, then where fires lie from here and how strong they are, how much
 # of their light hangs in the air in front of it, and the storey that burns.
-CITY = AIR + ROOM + """
+CITY = AIR + EVENING + ROOM + """
 static const float Bay[8] = {300.0, 360.0, 360.0, 320.0, 300.0, 240.0, 400.0, 640.0};
 static const float Storey[8] = {380.0, 370.0, 360.0, 290.0, 310.0, 370.0, 400.0, 640.0};
 static const float Offices[8] = {1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0};
@@ -112,7 +128,7 @@ float seed = floor(Data.y + 0.5);
 float power = Data.z * After + (1.0 - After);
 float sodium = step(0.0, Data.w), street = abs(Data.w) * lerp(1.0, Mains, After);
 float4 chance = frac(sin(seed + float4(1.0, 57.0, 113.0, 171.0)) * 43758.5453);
-float3 moon = float3(-0.522, -0.668, 0.530);
+float3 moon = float3(-0.522, -0.668, 0.530), moonlight = float3(0.165, 0.265, 0.332) * MoonLeft;
 float3 lamps = lerp(float3(0.62, 0.70, 0.74), float3(1.0, 0.47, 0.13), sodium);
 float3 fire = float3(1.0, 0.36, 0.085);
 float flicker = 0.88 + 0.08 * sin(Clock * 3.1 + seed) + 0.04 * sin(Clock * 7.3 + seed * 2.0);
@@ -121,20 +137,31 @@ float moonlit = smoothstep(800.0, 5200.0, top);
 float3 result;
 if (look > 7)
 {
-    // The street between the blocks: the box is one lot with half of the road on every side.
+    // The ground between the houses. Either a lot of the grid with half of the road on every side, or one street along x.
     float2 at = own.xy, edge = 0.5 * size.xy - abs(own.xy);
-    float road = 1.0 - smoothstep(700.0, 760.0, min(edge.x, edge.y));
-    float walk = road * smoothstep(430.0, 460.0, min(edge.x, edge.y));
-    float blur = max(length(Dx), length(Dy));
-    // A lamp every twenty metres along both kerbs.
-    float2 post = float2(edge.x < edge.y ? at.y : at.x, min(edge.x, edge.y) - 420.0);
-    float step_ = 2066.0;
-    float near = (frac(post.x / step_) - 0.5) * step_;
-    float pool = 1.0 / (1.0 + (near * near + post.y * post.y) / 160000.0);
-    pool = lerp(pool * pool * 1.7, 0.30, saturate(blur / 900.0));
+    float blur = max(length(Dx), length(Dy)), road = 1.0, walk, pool, even = saturate(blur / 900.0);
+    if (look > 8)
+    {
+        // Lamps every 22 m, those on one side between those on the other, where Skyline::DressWay hangs them.
+        walk = 1.0 - smoothstep(Data1.w - 15.0, Data1.w + 15.0, edge.y);
+        float reach = 0.5 * size.y - Data1.w + 70.0 - (size.y > 2100.0 ? 215.0 : 115.0);
+        float2 near = (frac((at.x + 0.5 * size.x + float2(1100.0, 0.0)) / 2200.0 + 0.5) - 0.5) * 2200.0, off = float2(at.y + reach, at.y - reach);
+        float2 pools = 1.0 / (1.0 + (near * near + off * off) / 160000.0);
+        pool = lerp(dot(pools, pools) * 1.7, 0.42, even);
+    }
+    else
+    {
+        road = 1.0 - smoothstep(700.0, 760.0, min(edge.x, edge.y));
+        walk = road * smoothstep(430.0, 460.0, min(edge.x, edge.y));
+        // A lamp every twenty metres along both kerbs.
+        float2 post = float2(edge.x < edge.y ? at.y : at.x, min(edge.x, edge.y) - 420.0);
+        float near = (frac(post.x / 2066.0) - 0.5) * 2066.0;
+        pool = 1.0 / (1.0 + (near * near + post.y * post.y) / 160000.0);
+        pool = lerp(pool * pool * 1.7, 0.30, even);
+    }
     float ground = lerp(lerp(0.045, 0.05, chance.x), 0.12, walk);
     float light = road * pool + (1.0 - road) * 0.05;
-    result = ground * (float3(0.07, 0.09, 0.10) + moon.z * float3(0.165, 0.265, 0.332) * 0.12);
+    result = ground * (float3(0.07, 0.09, 0.10) * Walls + moon.z * moonlight * 0.12);
     result += ground * lamps * street * light * 9.0;
     result += ground * fire * flicker * 1.4 * length(Data1.xy) * (0.4 + 0.6 * road);
 }
@@ -186,7 +213,7 @@ else
     float3 wall = lerp(float3(0.8, 0.8, 0.8), paint, parts.a) * 0.62;
 
     // Five lights: the sky above and in front, the moon, the lamps in the street and what burns around.
-    float3 sky = float3(0.070, 0.088, 0.098);
+    float3 sky = float3(0.070, 0.088, 0.098) * Walls;
     float face = saturate(dot(moon, Facing));
     float side = dot(moon, along);
     float3 body = wall * sky * (level ? lit.r : 0.55 * lit.r + 0.45 * parts.g);
@@ -194,13 +221,13 @@ else
     float up = max(top, 0.0);
     if (level)
     {
-        body += wall * float3(0.165, 0.265, 0.332) * moon.z * lit.g * moonlit * 0.8;
+        body += wall * moonlight * moon.z * lit.g * moonlit * 0.8;
         body += wall * fire * flicker * (saturate(-Data1.x) * lit.b + saturate(Data1.x) * lit.a + 0.12 * fromFire.z * lit.r) * 0.8;
     }
     else
     {
         float grazing = face * (saturate(side) * lit.a + saturate(-side) * lit.b + saturate(Facing.z + moon.z) * lit.r) / max(abs(side) + moon.z, 0.2);
-        body += wall * float3(0.165, 0.265, 0.332) * grazing * moonlit;
+        body += wall * moonlight * grazing * moonlit;
         body += wall * lamps * street * 1.5 * (0.6 * lit.g + 0.4 * parts.g) * exp(-up / 1300.0);
         float facing = saturate(fromFire.y + 0.25 * fromFire.z);
         float3 warm = fire * flicker * (facing * parts.g + saturate(fromFire.x) * lit.a * 0.7 + saturate(-fromFire.x) * lit.b * 0.7 + 0.25 * fromFire.z * lit.g);
@@ -257,7 +284,8 @@ else
     float lift = saturate(back.z * 1.6 + 0.12);
     float3 seenSky = lerp(float3(0.0165, 0.0205, 0.0215), float3(0.0085, 0.0115, 0.0145), lift);
     seenSky += fire * 0.055 * saturate(dot(back.xy, Data1.xy)) * exp(-max(back.z, 0.0) * 4.0);
-    seenSky += float3(0.39, 0.63, 0.79) * 0.35 * pow(saturate(dot(back, moon)), 220.0) * moonlit;
+    seenSky += evening.sky(back, SkyHigh, SkyLow, Band, Sunset.xy) * 0.8;
+    seenSky += float3(0.39, 0.63, 0.79) * MoonLeft * 0.35 * pow(saturate(dot(back, moon)), 220.0) * moonlit;
     float3 below = lamps * street * 0.05 + float3(0.0035, 0.004, 0.0045);
     float3 image = lerp(below, seenSky, smoothstep(-0.12, 0.05, back.z));
     result = body * (1.0 - 0.9 * parts.b) + image * share + glow * parts.r;
@@ -271,9 +299,9 @@ float veil = Data1.z * exp(-max(Place.z, 0.0) / 14000.0) * flicker * After;
 return result + (fire * float3(1.0, 1.05, 1.35) * veil) / clear;
 """
 
-# The dome. Behind everything a photographed night with the moon behind broken clouds, in front of it the smoke of the city,
-# dark, and lit from below where something burns.
-SKY = AIR + """
+# The dome. Behind everything a photographed night with the moon behind broken clouds, or the same clouds before the clear sky after
+# sunset. In front of it the smoke of the city, dark, and lit from below where something burns.
+SKY = AIR + EVENING + """
 float3 dir = normalize(Parameters.WorldPosition_CamRelative);
 float up = dir.z, out_ = max(length(dir.xy), 0.0001);
 float2 course = dir.xy / out_;
@@ -286,6 +314,10 @@ float4 clouds = Texture2DSampleLevel(Clouds, CloudsSampler, float2(photo.x, clam
 float3 night = clouds.rgb * 5.0;
 float grey = dot(night, float3(0.3, 0.5, 0.2));
 night = lerp(float3(grey, grey, grey), night, 0.85) * Night;
+// Clouds stand dark before the evening. The sun still reaches their undersides on the side where it went down.
+float toward = dot(course, Sunset.xy), relief = saturate(grey * 0.6), bank = clouds.a * smoothstep(0.03, 0.30, up) * 0.85;
+float3 under = SkyHigh * (0.30 + 0.5 * relief) + SkyLow * 0.10 * relief + Band * (0.03 + 0.26 * relief) * exp((toward - 1.0) * 2.4 - max(up, 0.0) * 5.5);
+night += lerp(evening.sky(dir, SkyHigh, SkyLow, Band, Sunset.xy), under, bank);
 
 // How bright the air is towards the horizon: fires behind it, and districts that still have power.
 float4 near0 = course.x * GlowX0 + course.y * GlowY0, near1 = course.x * GlowX1 + course.y * GlowY1, near2 = course.x * GlowX2 + course.y * GlowY2;
@@ -321,12 +353,12 @@ if (up > 0.02)
     }
     float2 slope = (large.ba * 0.6 + small.ba * 0.4) * 2.0 - 1.0;
     float side = 1.0 + 1.6 * clamp(dot(slope, pull) / max(glow, 0.03), -0.6, 0.9);
-    float3 smoke = lerp(float3(0.0075, 0.0083, 0.0092), float3(0.0170, 0.0184, 0.0198), hang) + night * 0.35 * (1.0 - cover);
+    float3 smoke = lerp(float3(0.0075, 0.0083, 0.0092), float3(0.0170, 0.0184, 0.0198), hang) * Walls + night * 0.35 * (1.0 - cover);
     smoke += fire * (glow * 0.048 + burnt * 0.25 * low) * side * (0.10 + 1.3 * hang * hang);
     colour = lerp(colour, smoke, cover * 0.88);
 }
 // Towards the horizon all of it goes under in haze.
-float3 mist = Mist + fire * burnt * 0.62;
+float3 mist = lerp(Mist, max(Mist, Band * 0.55), exp((toward - 1.0) * 2.6)) + fire * burnt * 0.62;
 colour = lerp(colour, mist, exp(-max(up, 0.0) * 9.0) * 0.97);
 colour += float3(0.62, 0.72, 0.85) * Burst.z * exp((dot(course, Burst.xy) - 1.0) * 9.0) * (low * 0.5 + 0.15 * clouds.a);
 // The engine's fog lies in front of the dome and adds its own colour. What it takes is given back here.
@@ -334,9 +366,8 @@ float clear = lerp(1.0, haze.left(Air, dir * 1.6e6, EyeHeight), Fogged);
 return max(colour - Fog * (1.0 - clear), 0.0) / clear;
 """
 
-# What the dome starts from: the moonlit photograph, the haze at the horizon where nothing burns, and how far the photograph is turned
-# so that its moon stands where PeakSky.cpp has the moon.
-SKY_NUMBERS = {"Night": 0.0185, "Mist": (0.0225, 0.0255, 0.0290), "Turn": 0.9562}
+# How far the photograph is turned so that its moon stands where PeakSky.cpp has the moon.
+SKY_NUMBERS = {"Turn": 0.9562}
 
 # A smoke column on a card that faces the arena, with the light of its fire. The billows are those of the sky. They grow on their way up as
 # the column widens, so the texture is laid out by the logarithm of the width.
@@ -360,7 +391,7 @@ float flicker = 0.88 + 0.08 * sin(Clock * 3.3 + Seed) + 0.04 * sin(Clock * 9.0 +
 float3 fire = float3(1.0, 0.36, 0.075) * Heat * flicker;
 // Billows take the fire on the side that faces down to it, and the sky and the moon on the other.
 float under = saturate(0.42 + 1.9 * slope.y - 0.5 * off * slope.x);
-float3 smoke = lerp(float3(0.0055, 0.0058, 0.0060), float3(0.0200, 0.0210, 0.0215), puff * (0.75 - 0.9 * slope.y));
+float3 smoke = lerp(float3(0.0055, 0.0058, 0.0060), float3(0.0200, 0.0210, 0.0215), puff * (0.75 - 0.9 * slope.y)) * Walls;
 smoke += fire * (0.60 * exp(-up * 13.0) + 0.075 * exp(-up * 4.0)) * (0.06 + 1.7 * under * (0.25 + puff));
 smoke += float3(0.75, 0.85, 1.0) * Flash * (0.15 + puff * puff) * exp(-up * 2.0);
 float2 halo = float2(x * 2.4, up * 6.5);
@@ -443,7 +474,16 @@ def numbers(kit, material, y, **defaults):
     return {name: kit.scalar(material, -800, y + 80 * index, name, value) for index, (name, value) in enumerate(defaults.items())}
 
 
-AIR_NUMBERS = (2.2e-5, 5.0e-5, 5.0e-5, 2.5e-4)  # CityAir, which PeakSkyline.cpp writes over them
+AIR_NUMBERS = (2.2e-5, 5.0e-5, 1.1e-4, 6.0e-4)  # CityAir, which PeakSkyline.cpp writes over them
+
+
+def hour(kit, material, y, *names):
+    """The numbers of Core/Hour.h, here those of the deep night. PeakSkyline.cpp writes the ones of the present hour over them."""
+    night = {"Walls": (1.0, 1.0, 1.0), "SkyHigh": (0.0, 0.0, 0.0), "SkyLow": (0.0, 0.0, 0.0), "Band": (0.0, 0.0, 0.0), "Sunset": (-0.9606, 0.2779, 0.0),
+             "Mist": (0.0225, 0.0255, 0.0290), "Fog": (0.0200, 0.0265, 0.0330), "Night": 0.0185, "MoonLeft": 1.0}
+    return {name: kit.scalar(material, -1000, y + 90 * index, name, night[name]) if isinstance(night[name], float)
+            else kit.node(material, unreal.MaterialExpressionVectorParameter, -1000, y + 90 * index, parameter_name=name, default_value=unreal.LinearColor(*night[name], 1.0))
+            for index, name in enumerate(names)}
 
 
 def build_city(kit, material):
@@ -459,6 +499,7 @@ def build_city(kit, material):
                       Clock=kit.node(material, unreal.MaterialExpressionTime, -800, 100),
                       Air=kit.whole_vector(material, -900, 200, "Air", AIR_NUMBERS),
                       **slopes(kit, material, 1050, place), **numbers(kit, material, 300, After=1.0, Mains=1.0, Rooms=1.0),
+                      **hour(kit, material, 2000, "Walls", "MoonLeft", "SkyHigh", "SkyLow", "Band", "Sunset"),
                       **kit.box_inputs(material, -1700, 500, position), **pictures(kit, material, "Facades", "Parts", "Lights"))
     kit.LIB.connect_material_property(look, "", kit.PROP.MP_EMISSIVE_COLOR)
 
@@ -475,12 +516,12 @@ def build_sky(kit, material):
     view = kit.node(material, unreal.MaterialExpressionCameraVectorWS, -1100, 700)
     groups = {f"{name}{part}": kit.whole_vector(material, -1700, 100 * (4 * index + part), f"{name}{part}", (0.0, 0.0, 0.0, 0.0))
               for index, name in enumerate(SKY_VECTORS) for part in range(3)}
-    colours = {name: kit.node(material, unreal.MaterialExpressionVectorParameter, -800, y, parameter_name=name, default_value=unreal.LinearColor(*value, 1.0))
-               for name, y, value in (("Mist", 0, SKY_NUMBERS["Mist"]), ("Fog", 140, (0.02, 0.0265, 0.033)), ("Burst", 280, (1.0, 0.0, 0.0)))}
+    burst = kit.node(material, unreal.MaterialExpressionVectorParameter, -800, 280, parameter_name="Burst", default_value=unreal.LinearColor(1.0, 0.0, 0.0, 1.0))
     look = kit.custom(material, -400, 0, SKY, kit.FLOAT3, EyeHeight=kit.mask(material, -1300, 900, eye, b=True),
                       Clock=kit.node(material, unreal.MaterialExpressionTime, -800, 420),
-                      Air=kit.whole_vector(material, -900, 500, "Air", AIR_NUMBERS), **colours, **groups, **slopes(kit, material, 700, view),
-                      **numbers(kit, material, 900, Night=SKY_NUMBERS["Night"], Turn=SKY_NUMBERS["Turn"], Fogged=1.0),
+                      Air=kit.whole_vector(material, -900, 500, "Air", AIR_NUMBERS), Burst=burst, **groups, **slopes(kit, material, 700, view),
+                      **hour(kit, material, 2000, "Walls", "Night", "Mist", "Fog", "SkyHigh", "SkyLow", "Band", "Sunset"),
+                      **numbers(kit, material, 900, Turn=SKY_NUMBERS["Turn"], Fogged=1.0),
                       **pictures(kit, material, "Clouds", "Billows"))
     kit.LIB.connect_material_property(look, "", kit.PROP.MP_EMISSIVE_COLOR)
 
@@ -491,7 +532,7 @@ def build_column(kit, material):
     look = kit.custom(material, -400, 0, COLUMN, kit.FLOAT4,
                       Card=kit.node(material, unreal.MaterialExpressionTextureCoordinate, -800, -120),
                       Clock=kit.node(material, unreal.MaterialExpressionTime, -800, 0),
-                      **numbers(kit, material, 80, Heat=1.0, Seed=0.0, Lean=0.6, Tall=1.0, Flash=0.0), **pictures(kit, material, "Billows"))
+                      **numbers(kit, material, 80, Heat=1.0, Seed=0.0, Lean=0.6, Tall=1.0, Flash=0.0), **hour(kit, material, 600, "Walls"), **pictures(kit, material, "Billows"))
     kit.LIB.connect_material_property(kit.mask(material, -150, 0, look, r=True, g=True, b=True), "", kit.PROP.MP_EMISSIVE_COLOR)
     kit.LIB.connect_material_property(kit.mask(material, -150, 120, look, a=True), "", kit.PROP.MP_OPACITY)
 

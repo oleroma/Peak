@@ -52,18 +52,15 @@ def floats(code):
 
 def shaders(module):
     """The functions of the materials, with the inputs that the material nodes give them."""
-    sky = (ROOT / "Source/Peak/PeakSky.cpp").read_text()
-    fog = re.search(r"HazeColor\(([^)]*)\)", sky).group(1)
     common = "    const float4 Air = AirNumbers;\n"
     groups = "".join(f"    const float4 {name}{n} = {name}[{n}];\n" for name in ("GlowX", "GlowY", "GlowK", "GlowS", "FireX", "FireY", "FireS") for n in range(3))
-    numbers = "".join(f"    const float3 {name} = float3{value};\n" if isinstance(value, tuple) else f"    const float {name} = {value};\n"
-                      for name, value in module.SKY_NUMBERS.items())
-    return (f"#define FOG_COLOUR {fog}\n" + floats(
+    numbers = "".join(f"    const float {name} = {value};\n" for name, value in module.SKY_NUMBERS.items())
+    return (floats(
         f"namespace air\n{{\n{module.AIR}\n}}\n"
             "float3 City(PixelParameters Parameters, float3 Inside, float3 AxisX, float3 AxisY, float3 AxisZ, float3 Facing, float3 Place, float3 Dx, float3 Dy, "
             f"float4 Data, float4 Data1, float Clock)\n{{\n{common}    const float Rooms = Option(\"rooms\", 1);\n{module.CITY}\n}}\n"
             "float3 M_NightSky(PixelParameters Parameters, float EyeHeight, float3 Dx, float3 Dy, float Clock)\n"
-            f"{{\n{common}{groups}{numbers}    const float3 Fog = FogColour;\n    const float3 Burst = float3(1.0, 0.0, Option(\"flash\", 0));\n    const float Fogged = 1.0;\n{module.SKY}\n}}\n"
+            f"{{\n{common}{groups}{numbers}    const float3 Burst = float3(1.0, 0.0, Option(\"flash\", 0));\n    const float Fogged = 1.0;\n{module.SKY}\n}}\n"
             "float4 M_Column(PixelParameters Parameters, float2 Card, float Clock, float Heat, float Seed, float Lean, float Tall)\n"
             f"{{\n    const float Flash = float(Option(\"flash\", 0));\n{module.COLUMN}\n}}\n"))
 
@@ -97,7 +94,7 @@ def main():
     parser.add_argument("--time", type=float, default=30)
     parser.add_argument("--ambient", action="store_true")
     parser.add_argument("--build", type=pathlib.Path, default=pathlib.Path("/tmp/peak_skyline"))
-    parser.add_argument("options", nargs="*", help="name=value: ev, arena=0, after=0, mains=0, flash=1, raw=1")
+    parser.add_argument("options", nargs="*", help="name=value: hour=0..1, ev, arena=0, corner=1 for the ground plan to come, after=0, mains=0, flash=1")
     given = parser.parse_args()
     if given.out and "=" in given.out:
         given.options.insert(0, given.out)
