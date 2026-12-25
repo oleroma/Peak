@@ -5999,7 +5999,7 @@ private:
 	void SetOutCafes();
 	void StrewRubble();
 	void PileUp();
-	void AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit);
+	void AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit, double paint);
 	void AddStoppedCar(const Frame& at, double fate, bool parked);
 	void StopTraffic();
 	void CloseStreets();
