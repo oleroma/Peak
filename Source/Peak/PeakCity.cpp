@@ -39,7 +39,7 @@ constexpr int32 PerLayer = Kinds * Moments;
 constexpr int32 OtherFinish = PerLayer, Panels = PerLayer * 2, Dressed = PerLayer * 3, Rods = PerLayer * 4, AllMeshes = PerLayer * 5;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
-constexpr double WindowSight = 4500.0;  // the cold light of a window is not worth its price from further away
+constexpr double WindowSight = 3200.0;  // the cold light of a window is not worth its price from further away
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 
 /** How much soot the nearest fire has left on a pane, 0 to 1. It rises, so panes above a fire get more than those beside it. */
@@ -307,7 +307,7 @@ void APeakCity::ShowLamp(int32 Index)
 {
 	const FLamp& Lamp = Lamps[Index];
 	const float Share = Lamp.Fault * Lamp.Sag;
-	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
+	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Lamp.bAwake && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
 	{
 		if (Light)
 		{
@@ -393,6 +393,17 @@ void APeakCity::SetPower(bool bOn)
 	if (Horizon)
 	{
 		Horizon->SetPower(bOn);
+	}
+}
+
+void APeakCity::SetNanite(bool bOn)
+{
+	for (APeakOutdoor* Models : {Outdoor.Get(), Decor.Get()})
+	{
+		if (Models)
+		{
+			Models->SetNanite(bOn);
+		}
 	}
 }
 
@@ -522,6 +533,34 @@ void APeakCity::LightWindows(double Now, const FVector& Eye)
 	}
 }
 
+void APeakCity::WakeLamps(const FVector& Eye)
+{
+	if (FVector::DistSquared(Eye, WokenFrom) < 2500.0)
+	{
+		return;
+	}
+	if (WokenFrom.X > 1.0e8)
+	{
+		for (int32 Index = 0; Index < FirstWindow; ++Index)
+		{
+			Lamps[Index].bInside = InsideTower(*City, Peak::ToCore(Lamps[Index].Place.GetLocation()));
+		}
+	}
+	WokenFrom = Eye;
+	const Vec3 From = Peak::ToCore(Eye);
+	const bool bEyeInside = InsideTower(*City, From);
+	for (int32 Index = 0; Index < FirstWindow; ++Index) // those of the windows have a rule of their own
+	{
+		FLamp& Lamp = Lamps[Index];
+		const bool bAwake = LampMatters(Peak::ToCore(Lamp.Place.GetLocation()), Lamp.bInside, From, bEyeInside);
+		if (bAwake != Lamp.bAwake)
+		{
+			Lamp.bAwake = bAwake;
+			ShowLamp(Index);
+		}
+	}
+}
+
 void APeakCity::DimLamps(float Power, const FVector& Eye)
 {
 	if (FMath::IsNearlyEqual(Power, ShownPower, 0.01f) && (Power < 1.0f || ShownPower >= 1.0f))
@@ -563,6 +602,7 @@ void APeakCity::Tick(float DeltaSeconds)
 	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	double Shock = 0.0;
 	DimLamps(bAfterBlast ? static_cast<float>(PowerInTremor(TremorAge(Now, FlashSiteCount, Shock))) : 1.0f, Eye);
+	WakeLamps(Eye);
 	LightWindows(Now, Eye);
 	if (!bPower)
 	{

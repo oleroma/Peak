@@ -55,3 +55,9 @@ is written down. They get the fill light of `Tactics.h`, as in the game.
 
 Models keep the textures of their manifests, and the generated ones wear `peak_stuff.py`. Near relatives stand in for the few plain
 materials of `init_unreal.py` that are left (`M_Body`, `M_Surface`).
+
+## What a view costs without Nanite
+
+`load.py SPOT` counts the triangles and draws of the models in a view on Low, by kind of model, and what of it is really
+visible. `--tree --lod-scale 1` counts as it was with hierarchical instances. `draw.py --levels 2` draws the models as simple
+as Low shows them, to compare with the full ones.

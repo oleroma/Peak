@@ -5,7 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "PeakOutdoor.generated.h"
 
-class UHierarchicalInstancedStaticMeshComponent;
+class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UStaticMesh;
@@ -19,18 +19,27 @@ class PEAK_API APeakOutdoor : public AActor
 public:
 	APeakOutdoor();
 
-	/** One instanced component for each model. A model that is not imported leaves a gap and a line in the log. What names them there. */
-	void Build(const PeakCore::PlacedList& Things, const TCHAR* What);
+	/** A model that is not imported leaves a gap and a line in the log. What names them there. The list has to live as long as this. */
+	void Build(const PeakCore::PlacedList& InThings, const TCHAR* InWhat);
+
+	/** Without Nanite the models of the city are cut into parts, so that those behind houses can be skipped. Sets them up anew when that changes, which takes a moment. */
+	void SetNanite(bool bOn);
 
 	/** Lamps, screens and signs go dark with the lamps of the city. Candles burn on. */
 	void SetPower(bool bOn);
 
 private:
+	/** One instanced component for each model, or for each model in each part of the city. */
+	void Place(bool bWithNanite);
+
 	/** The game's own material for a slot of this name, null when the model brings its own. */
 	UMaterialInterface* MaterialFor(FName Slot, bool bVehicle);
 
-	UPROPERTY() TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Batches; // one per model
+	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Batches;             // one per model and part of the city
 	UPROPERTY() TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Shared;              // by the name of the slot
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Lit;                      // what glows on mains power
 	TArray<FLinearColor> LitColors;
+	const PeakCore::PlacedList* Things = nullptr;
+	FString What;
+	bool bNanite = false, bPower = true;
 };

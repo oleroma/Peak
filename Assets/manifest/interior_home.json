@@ -5435,9 +5435,9 @@
     "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
     "emissive": "Interior/PendantDrum/PendantDrum_emissive.jpg",
     "glow": [
-     5.2,
-     3.2,
-     1.55
+     2.3,
+     1.42,
+     0.68
     ]
    }
   },

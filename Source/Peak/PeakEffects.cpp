@@ -19,6 +19,7 @@
 #include "UObject/ConstructorHelpers.h"
 
 static TAutoConsoleVariable<int32> CVarPeakDrift(TEXT("peak.Drift"), 1, TEXT("0 turns off paper, ash and sparks at the holes in the facades."));
+static TAutoConsoleVariable<int32> CVarPeakRebuildEffects(TEXT("peak.RebuildEffects"), 0, TEXT("1 puts the meshes of flames, smoke and sparks into the scene anew every frame, as before. Only to compare."));
 
 namespace PeakEffectLimits
 {
@@ -56,6 +57,13 @@ double Clear(const FVector& At, const FVector& Eye, double Nearest)
 	return At.Z < Eye.Z - 90.0 ? 1.0 : FMath::Clamp((Gap - Nearest) / (Nearest * 0.4), 0.0, 1.0);
 }
 
+/** New places for the instances of a mesh. They reach the graphics card by themselves. To mark the mesh as changed as well would take it out of the
+ *  scene and put it back in, every frame. */
+void Move(UInstancedStaticMeshComponent* Mesh, const TArray<FTransform>& Places)
+{
+	Mesh->BatchUpdateInstancesTransforms(0, Places, true, CVarPeakRebuildEffects.GetValueOnGameThread() != 0, true);
+}
+
 /** Shows these and hides the rest of the instances. What shows nothing and showed nothing before is left alone. */
 void ShowOnly(UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown, bool& bWasShown)
 {
@@ -69,7 +77,7 @@ void ShowOnly(UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown, bo
 	{
 		Shown.Add(Hidden);
 	}
-	Mesh->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
+	Move(Mesh, Shown);
 }
 
 /** A card that turns with the eye, and leans back a little when it looks down on it. Its Y axis points down. */
@@ -750,7 +758,7 @@ void APeakEffects::SetTracers(const TArray<FTransform>& Tracers)
 	}
 	if (TracerLines->GetInstanceCount() == Shown.Num())
 	{
-		TracerLines->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
+		PeakEffectLimits::Move(TracerLines, Shown);
 	}
 }
 
@@ -891,8 +899,14 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 			const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius, Fire.Room.Above);
 			const PeakCore::FireBeat Beat = PeakCore::BeatOf(Fire.Main, Now);
 			const double Sway = 0.05 * FMath::Min(Fire.Radius, 120.0);
+			const float Candela = static_cast<float>(Real.Candela) * Beat.Power * Fire.Lit;
+			// Every change of a light is work for the renderer. An eye does not see a hundredth more or less, and even less of it far away.
+			if (FMath::Abs(Candela - Light->Intensity) < Light->Intensity * (0.03f + static_cast<float>(FVector::Dist(Fire.At, View)) / 50000.0f))
+			{
+				continue;
+			}
 			Light->SetWorldLocation(Fire.At + FVector(Sway * FMath::Sin(Now * 5.3 + Fire.Seed), Sway * FMath::Sin(Now * 4.1 + Fire.Seed * 2.0), Real.Height * (0.6 + 0.4 * Beat.Middle)));
-			Light->SetIntensity(static_cast<float>(Real.Candela) * Beat.Power * Fire.Lit);
+			Light->SetIntensity(Candela);
 			continue;
 		}
 		Light->SetIntensity(static_cast<float>(Fire.Shine.Brightness * PeakCore::FireFlicker(Fire.Seed, Now)) * Fire.Lit);
@@ -930,10 +944,10 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 		}
 		Clouds[Slot] = PeakEffectLimits::Upright(View, Fire.At + FVector(0.0, 0.0, Fire.Smoke.Foot), Fire.Smoke.Width, Fire.Smoke.Height, 0.3);
 	}
-	Flames->BatchUpdateInstancesTransforms(0, Tongues, true, true, true);
+	PeakEffectLimits::Move(Flames, Tongues);
 	if (Smoke->GetInstanceCount() == Clouds.Num())
 	{
-		Smoke->BatchUpdateInstancesTransforms(0, Clouds, true, true, true);
+		PeakEffectLimits::Move(Smoke, Clouds);
 	}
 }
 
@@ -1062,7 +1076,7 @@ void APeakEffects::AnimateAsh(double DeltaSeconds)
 	}
 	if (bAny || bFlakesShown) // one more pass after the last one hides it
 	{
-		FallingAsh->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
+		PeakEffectLimits::Move(FallingAsh, Shown);
 	}
 	bFlakesShown = bAny;
 }
@@ -1209,7 +1223,7 @@ void APeakEffects::AnimateGlints(double DeltaSeconds)
 		{
 			if (Mesh->GetInstanceCount() > Nothing.Num())
 			{
-				Mesh->BatchUpdateInstancesTransforms(0, Nothing, true, true, true);
+				PeakEffectLimits::Move(Mesh, Nothing);
 			}
 		}
 	}
@@ -1241,7 +1255,7 @@ void APeakEffects::AnimatePuffs(double DeltaSeconds)
 			const double Radius = (P.Size + P.Growth * P.Age) * FMath::Sqrt(FMath::Min(1.0, 2.5 * Left));
 			Balls.Add(FTransform(FQuat::Identity, P.Position, Kind != 1 ? FVector(Radius / 50.0) : FVector(Radius, Radius, Radius * 2.2) / 50.0));
 		}
-		PuffMeshes[Kind]->BatchUpdateInstancesTransforms(0, Balls, true, true, true);
+		PeakEffectLimits::Move(PuffMeshes[Kind], Balls);
 	}
 }
 
@@ -1317,7 +1331,7 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 	{
 		if (!Shown[Kind].IsEmpty())
 		{
-			Bits[Kind]->BatchUpdateInstancesTransforms(0, Shown[Kind], true, true, true);
+			PeakEffectLimits::Move(Bits[Kind], Shown[Kind]);
 		}
 		bKindShown[Kind] = bDrawn[Kind];
 	}
