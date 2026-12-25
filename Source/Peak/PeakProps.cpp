@@ -32,7 +32,7 @@ UStaticMesh* BuildModel(UObject* Outer, const PeakModels::FShape& Shape)
 	for (const int32 Finish : Shape.Finishes)
 	{
 		const FName Name = PeakModels::SlotName(Finish);
-		Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, Name));
+		Model->GetStaticMaterials().Add_GetRef(FStaticMaterial(nullptr, Name)).UVChannelData = FMeshUVChannelInfo(100.0f);
 	}
 	for (int32 Level = 0; Level < 2; ++Level)
 	{
