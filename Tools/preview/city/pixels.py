@@ -156,7 +156,8 @@ class Pixels:
     def survey(self, scene):
         """{layer: code, place, normal and coordinates of every point}"""
         view = scene.view_layers[0]
-        view.use_pass_position, view.pass_alpha_threshold = True, 0.5
+        view.use_pass_position = view.use_pass_object_index = True
+        view.pass_alpha_threshold = 0.5
         for name, kind in (("Code", "VALUE"), ("Facing", "COLOR"), ("Uv", "COLOR")):
             aov = view.aovs.add()
             aov.name, aov.type = name, kind
@@ -185,14 +186,14 @@ class Pixels:
         while view.aovs:
             view.active_aov_index = 0
             bpy.ops.scene.view_layer_remove_aov()
-        view.use_pass_position = False
+        view.use_pass_position = view.use_pass_object_index = False
         cycles.pixel_filter_type, cycles.filter_width = "BLACKMAN_HARRIS", 1.5
         settings.media_type = "IMAGE"
         scene.render.resolution_x, scene.render.resolution_y = (length // FINER for length in self.size)
         return layers
 
     def work_out(self, scene):
-        """Fills the maps."""
+        """Fills the maps. Gives the number of the model that each of their points shows, 0 also for what is none."""
         started = time.time()
         self.close()
         layers = self.survey(scene)
@@ -214,6 +215,7 @@ class Pixels:
                 image.pixels.foreach_set(values.reshape(self.size[1], self.size[0], 4)[::-1].ravel())
                 image.update()
         print(f"{done - started:.0f} s to survey, {time.time() - done:.0f} s for the game's shaders")
+        return np.rint(layers["solid"]["Object Index.X"]).astype(int)
 
     def points(self, found, rows, code, thing):
         """The points of some pixels, whose surface goes on flat to the next ones."""
