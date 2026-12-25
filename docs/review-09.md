@@ -41,3 +41,19 @@ Order: O3, O1, motion, K3, O2, O4, O5.
 - **O4 / N2 cuffs: pass** in the previews, both cuffs, guard and player. To be seen once in the game.
 - **N3 falls: pass.** Ten different bodies: back, side, front, a knee drawn up. They read as people who fell. In the fifth of `ten_falls` the second leg ends in a short stump at the hip as seen from above; look at it from the side.
 - 22 of 22 test programs pass.
+
+## Retest of O1, concrete, at 0e3cf8a (models branch, 00:15 UTC)
+
+- **Looks: pass** as previews at 2 m and 8 m. Worn top, broken edges with stones, rebar, crumbs and dust around them. This is the look the rest of the street should be measured by. Puddles are still open, with the build thread.
+- 22 of 22 test programs pass. 3,200 to 3,600 triangles each, own work from CC0 textures.
+- **P1, new: what stops a bullet isn't what is drawn.** Each slab is still hit as a plain box. I projected the finished models against that box (150 x 110 x 34 cm before the place's scale):
+
+| Slab | Box filled, from the long side | Box filled, from the short side | Drawn outside the box, from the short side |
+|---|---|---|---|
+| A | 95 % | 96 % | 2 % |
+| B | 69 % | 100 % | 28 % |
+| C | 69 % | 99 % | 3 % |
+
+So behind B and C nearly a third of the long side is air that stops bullets, and B sticks out up to 23 cm where bullets pass through. In the largest pieces that doubles. In a game about how much of you can be seen past an edge, cover must be what it looks like. I didn't measure the old cut-outs, so I can't say whether this is worse than before.
+
+Pass when each slab has its own hit shape of 3 to 6 convex pieces, or its model is changed to fill its box: at most 5 % of the box empty and 5 % drawn outside it from both sides, or within 3 cm of the drawn edge. The same check should then be run once for every real model that can serve as cover: sofa, armchair, bookshelf, desk, cars, bus.
