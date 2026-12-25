@@ -371,10 +371,10 @@ def guard_meshes(level, wanted):
         at += values.nbytes
         return values
     while at < len(data):
-        name, (*place, fill) = take("S64", 1)[0].decode(), take("<f4", 4).tolist()
+        name, (*spot, fill) = take("S64", 1)[0].decode(), take("<f4", 4).tolist()
         corners, faces, parts = take("<u4", 3).tolist()
         slots = [(take("S64", 1)[0].decode(), int(take("<u4", 1)[0])) for _ in range(parts)]
-        yield name, np.array(place), fill, slots, take("<f4", corners, 3), take("<f4", corners, 3), take("<f4", corners, 2), take("<u4", faces, 3)
+        yield name, np.array(spot), fill, slots, take("<f4", corners, 3), take("<f4", corners, 3), take("<f4", corners, 2), take("<u4", faces, 3)
 
 
 def draw_guards(level, shelf, wanted):
@@ -598,6 +598,8 @@ def main():
         options.picture, options.spot = options.spot, None
     if not options.picture or bool(options.eye) != bool(options.at) or not (options.eye or options.spot):
         parser.error("name a place or give --eye and --at, and a picture to write")
+    if any(len(words) not in (3, 4) for words in options.guard):
+        parser.error("--guard wants X Y YAW and perhaps a pose")
     size = tuple(options.size or ((480, 270) if options.draft else (1280, 720)))
     options.samples = options.samples or (32 if options.draft else 128)
 
