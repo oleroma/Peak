@@ -42,7 +42,7 @@ for high, wide in ((720, 1280), (1080, 1920)):
         picture = behind.get(name.rsplit("_", 1)[0])
         base = Image.open(picture).convert("RGB").resize((wide, high)) if picture else Image.new("RGB", (wide, high), (60, 58, 54))
         base = base.convert("RGBA")
-        for x, y, w, h, r, g, b, a, words, size, face in marks:
+        for x, y, w, h, r, g, b, a, words, size, face, turn in marks:
             ink = (srgb(r), srgb(g), srgb(b), round(255 * min(a, 1.0)))
             if words:
                 left, top = round(x * unit), round(y * unit)
@@ -53,7 +53,13 @@ for high, wide in ((720, 1280), (1080, 1920)):
                 layer = Image.new("RGBA", shadow.size, (*ink[:3], 0))
                 ImageDraw.Draw(layer).text((2, 0), words, font=font(face, size * unit), fill=ink)
                 for part in (shadow, layer):
-                    base.alpha_composite(part, (max(left - 2, 0), max(top, 0)))
+                    if turn:
+                        whole = Image.new("RGBA", base.size, (*ink[:3], 0))
+                        whole.paste(part, (max(left - 2, 0), max(top, 0)))
+                        middle = ((x + w / 2) * unit, (y + size / 2) * unit)
+                        base.alpha_composite(whole.rotate(-turn, Image.Resampling.BICUBIC, center=middle))
+                    else:
+                        base.alpha_composite(part, (max(left - 2, 0), max(top, 0)))
             else:
                 x0, y0 = round(x * unit), round(y * unit)
                 x1, y1 = max(x0 + 1, round((x + w) * unit)), max(y0 + 1, round((y + h) * unit))

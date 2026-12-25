@@ -35,6 +35,7 @@ struct Mark
 	std::string Words;
 	double Size = 0.0; // of the words, the height of a line
 	Face Weight = Face::Regular;
+	double Turn = 0.0; // of the words round their middle, in degrees, clockwise
 };
 
 /** Where a mouse can press, and what that means to whoever drew it. */
@@ -65,7 +66,7 @@ public:
 	{
 		if (ink.A > 0.002 && w > 0.0 && h > 0.0)
 		{
-			Marks.push_back({x, y, w, h, ink, {}, 0.0, Face::Regular});
+			Marks.push_back({x, y, w, h, ink, {}, 0.0, Face::Regular, 0.0});
 		}
 	}
 
@@ -79,7 +80,7 @@ public:
 	}
 
 	/** Align is the share of the words that lies left of x. Returns how wide they are. */
-	double Write(const std::string& words, double x, double y, double size, const Tint& ink, double align = 0.0, Face weight = Face::Regular)
+	double Write(const std::string& words, double x, double y, double size, const Tint& ink, double align = 0.0, Face weight = Face::Regular, double turn = 0.0)
 	{
 		if (words.empty())
 		{
@@ -88,7 +89,7 @@ public:
 		const double wide = Measure(words, size, weight);
 		if (ink.A > 0.002)
 		{
-			Marks.push_back({x - wide * align, y, wide, size, ink, words, size, weight});
+			Marks.push_back({x - wide * align, y, wide, size, ink, words, size, weight, turn});
 		}
 		return wide;
 	}

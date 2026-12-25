@@ -100,14 +100,14 @@ struct MenuView
 	double TrialLean = 0.0, TrialX = 0.0, TrialY = 0.0; // -1 to 1
 };
 
-/** The name of the game. The A leans out from behind the E. */
+/** The name of the game. OFF hangs crooked before it, and tips as the player's hands do. */
 inline void DrawName(Sheet& sheet, double x, double y, double size, double lean, const Tint& ink)
 {
-	double at = x;
-	for (const char* letter : {"P", "E", "A", "K"})
+	const double small = size * 0.46;
+	double at = x + sheet.Write("OFF", x, y + size * 0.34, small, Ember.Faded(ink.A), 0.0, Face::Bold, -14.0 + 12.0 * lean) + size * 0.17;
+	for (const char* letter : {"K", "I", "L", "T", "E", "R"})
 	{
-		const bool leaning = letter[0] == 'A';
-		at += sheet.Write(letter, at + (leaning ? lean * size * 0.10 : 0.0), y, size, leaning ? Ember.Faded(ink.A) : ink, 0.0, Face::Bold) + size * 0.055;
+		at += sheet.Write(letter, at, y, size, ink, 0.0, Face::Bold) + size * 0.045;
 	}
 }
 

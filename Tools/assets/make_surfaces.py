@@ -146,7 +146,7 @@ def main(folder):
         entry = {"id": f"Surfaces/{name}", "kind": "surface", "licence": CC0, "tile_cm": choice["tile_cm"], "max_texture": size * 1024}
         if source == "CeilingPanels":
             files = {role: built(f"CeilingPanels_{suffix}.jpg") for role, suffix in (("color", "Color"), ("normal", "NormalGL"), ("orm", "ORM"))}
-            entry.update(title="Ceiling panels", author="Peak", source="https://github.com/oleroma/Peak", changes="none")
+            entry.update(title="Ceiling panels", author="Off Kilter", source="https://github.com/oleroma/Peak", changes="none")
         else:
             maps = pick(sets[source], size)
             if "arm" in maps:
