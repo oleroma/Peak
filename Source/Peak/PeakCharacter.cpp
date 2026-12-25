@@ -698,6 +698,15 @@ void APeakCharacter::UpdateLean(double DeltaSeconds, const Function& Condition)
 	{
 		WorkCorner(DeltaSeconds, Condition);
 	}
+	else
+	{
+		HandInput Holds;
+		Holds.Gun = Held;
+		Holds.Handling = Condition.Handling;
+		Holds.Asked = Intent.HandSide != 0 ? Intent.HandSide : 1;
+		Holds.Free = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Weapon().Reloading() && !Vitals.Treating() && Handling.Ready() && Across.AtShoulder();
+		Swap.Update(Holds, DeltaSeconds);
+	}
 }
 
 void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
@@ -816,7 +825,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	if (!IsPlayerControlled())
 	{
 		const double Pace2D = GetVelocity().Size2D();
-		const bool bHandsBusy = !IsArmed() || Vitals.Treating() || Weapon().Reloading() || !Handling.Ready();
+		const bool bHandsBusy = !IsArmed() || Vitals.Treating() || Weapon().Reloading() || !Handling.Ready() || Swap.Changing();
 		const bool bNeeded = Intent.bAim || Intent.bTrigger || Intent.bGunUp || bIsCrouched || bHandsBusy || !Condition.Conscious;
 		Across.Update(CarriesAcross(Pace2D, bNeeded, Across.Share() > 0.5), Stride.Phase(), Pace2D, DeltaSeconds);
 	}
@@ -971,7 +980,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	GunLine = Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry)) - Aim.GetForwardVector() * Carry.x;
 
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
-	const Vec3 Outside = IsPlayerControlled() ? Vec3{} : ShoulderedHold(ShownGun, Share); // the player holds a gun closer, for their own eyes only
+	Vec3 Outside = IsPlayerControlled() ? Vec3{} : ShoulderedHold(ShownGun, Share); // the player holds a gun closer, for their own eyes only
+	Outside.y *= Hand;
 	const double Reach = Carry.x + Outside.x + Shown.MuzzleForwardCm + 4.0;
 	FHitResult Wall;
 	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + CornerCarry::SeesCm), ECC_Visibility);
@@ -1037,8 +1047,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		{
 			// With the other hand on a wound the gun sinks until it is needed.
 			const double Rests = Pose.Bones.Off[0] * (1.0 - Ads);
-			Offset += FVector(-3.0, 2.0, -8.0) * Rests;
-			Carried += FRotator(-26.0, -12.0, 0.0) * Rests;
+			Offset += FVector(-3.0, 2.0 * Hand, -8.0) * Rests;
+			Carried += FRotator(-26.0, -12.0 * Hand, 0.0) * Rests;
 		}
 		// An aimed gun cants about the line of sight as the body leans, which never moves what the sights cover.
 		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Corner.Holding())).Quaternion();
@@ -1048,7 +1058,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		{
 			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
 			const ShapeFrame Shouldered{Peak::ToCore(Raised.GetLocation()), Peak::ToCore(Raised.GetUnitAxis(EAxis::X)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Y)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Z))};
-			WeaponRoot->SetWorldTransform(PeakBody::ToTransform(Across.Place(Shouldered, Pose.Bones.Chest, ShownGun)) * Frame);
+			const ShapeFrame Carrying = Swap.LeftHanded() ? Mirrored(Across.Place(Mirrored(Shouldered), Mirrored(Pose.Bones.Chest), ShownGun)) : Across.Place(Shouldered, Pose.Bones.Chest, ShownGun);
+			WeaponRoot->SetWorldTransform(PeakBody::ToTransform(Carrying) * Frame);
 		}
 		Cramped = Condition.Conscious ? 0.0 : FMath::Min(Cramped + DeltaSeconds / 0.2, 1.0);
 		if (Cramped > 0.0)

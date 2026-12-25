@@ -37,6 +37,7 @@ struct FPeakIntent
 	bool bTrigger = false;
 	bool bRound = false;                    // shoot round the corner with the head hidden
 	bool bGunUp = false;                    // keeps the gun at the shoulder while running, of the bots
+	int32 HandSide = 0;                     // the hand that a bot wants on the trigger: 1 the right one, -1 the left one
 };
 
 /** Walks like 85 kg when a person plays, and as the engine does for the bots, whose routes were tuned that way. */
@@ -110,6 +111,8 @@ public:
 	/** While the gun is out round a corner, looking turns the hand instead of the view. */
 	void TurnHand(const FVector2D& Degrees) { Outreach.Turn(Degrees.X, Degrees.Y); HandTurned += Degrees * PeakCore::CornerTuning::HandSpeed.Now(); }
 	const PeakCore::HandSwap& GunHands() const { return Swap; }
+	/** The gun is in the hand for a look out to this side, 1 right or -1 left. */
+	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
 	/** What the hands feel of where a gun round a corner points. Only of the player. */
 	const PeakCore::HandLine& FeltAim() const { return Felt; }
 	/** The way a bullet leaves the barrel now, before it spreads. */
