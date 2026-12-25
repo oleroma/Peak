@@ -1,4 +1,11 @@
+#include <algorithm>
+#include <cstdio>
+#include <fstream>
+#include <iterator>
+#include <sstream>
+
 #include "Check.h"
+#include "Quality.h"
 #include "Spots.h"
 #include "Tour.h"
 
@@ -80,6 +87,32 @@ static void Switches()
 	EXPECT(list.Problems.size() == 4);
 	EXPECT(!list.Problems.empty() && list.Problems[0].rfind("line 7:", 0) == 0);
 	EXPECT(ReadSwitches("").Switches.empty());
+}
+
+/** The list that the tour reads. The game sets the engine's variables from its table, so a switch may only name those. */
+static void SwitchesOfTheRepo()
+{
+	std::ifstream file(PEAK_SWITCHES, std::ios::binary);
+	std::stringstream text;
+	text << file.rdbuf();
+	const SwitchList list = ReadSwitches(text.str());
+	EXPECT(list.Problems.empty());
+	EXPECT(list.Spots.size() == 3);
+	EXPECT(list.Switches.size() > 20);
+	for (const TourSwitch& one : list.Switches)
+	{
+		for (const TourChange& change : one.Changes)
+		{
+			const bool known = change.Hides() || change.What.rfind("peak.", 0) == 0
+				|| std::any_of(std::begin(EngineSettings), std::end(EngineSettings), [&](const EngineSetting& setting) { return change.What == setting.Name; });
+			if (!known)
+			{
+				std::printf("%s: %s is not in Quality.h\n", one.Name.c_str(), change.What.c_str());
+			}
+			EXPECT(known);
+			EXPECT(change.What.rfind("r.MegaLights", 0) != 0); // peak.MegaLights changes the lamps with it
+		}
+	}
 }
 
 static void Waiting()
@@ -172,6 +205,7 @@ int main()
 	Words();
 	Order();
 	Switches();
+	SwitchesOfTheRepo();
 	Waiting();
 	Fights();
 	Clock();
