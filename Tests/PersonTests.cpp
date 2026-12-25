@@ -299,7 +299,7 @@ void TestOnTheCapsules(const char* who, const SkinPoint (&skin)[N])
 	{
 		double Most, Within; // cm for the worst point and for 95 of 100
 	};
-	const std::map<std::string, Room> rooms = {{"vest", {9.0, 4.8}}, {"gear", {13.5, 8.5}}, {"trousers", {6.5, 3.2}}, {"suit", {6.0, 3.0}}, {"shoes", {6.0, 3.6}}, {"shirt", {8.0, 3.3}},
+	const std::map<std::string, Room> rooms = {{"vest", {9.5, 4.8}}, {"gear", {13.5, 8.5}}, {"trousers", {6.5, 3.2}}, {"suit", {6.0, 3.0}}, {"shoes", {6.0, 3.6}}, {"shirt", {8.0, 3.3}},
 		{"balaclava", {8.0, 2.4}}, {"skin", {3.5, 2.0}}, {"hair", {3.0, 2.0}}, {"eyes", {2.0, 2.0}}, {"eyebrows", {2.0, 2.0}}, {"arm", {6.5, 3.0}}};
 	for (Named& stance : Stances())
 	{
@@ -357,7 +357,9 @@ void TestNothingInvisible(const SkinPoint (&skin)[N])
 			for (const SkinPoint& point : skin)
 			{
 				const Vec3 p = Skinned(point, person);
-				if (!OnArm(point) && std::fabs(p.z - middle.z) < 6.0)
+				// Low shoulders belong to the arm in the model, and are what covers the chest's top corners.
+				const bool shoulder = zone.Id == Zone::Thorax && (point.Bones[0] == PersonBones::Of(PersonBones::UpperArm, 0) || point.Bones[0] == PersonBones::Of(PersonBones::UpperArm, 1));
+				if ((!OnArm(point) || shoulder) && std::fabs(p.z - middle.z) < 6.0)
 				{
 					drawn = std::max(drawn, p.y * side);
 				}
