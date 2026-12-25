@@ -2,9 +2,10 @@
 // TowerWalls.h says where walls and roofs are. The models come from Tools/assets/street/build_towers_cedar.py.
 #pragma once
 
+#include "RubblePiles.h"
+#include "TowerTorn.h"
 #include "TowerWalls.h"
 
-#include <algorithm>
 #include <cmath>
 
 namespace PeakCore
@@ -15,6 +16,15 @@ struct SkinCedar
 
 	static void Dress(const WallTile& tile, PlacedList& out)
 	{
+		if (tile.Is == WallTile::State::Torn)
+		{
+			TornTile(tile, out);
+			if (tile.At.Y.z < 0.12 && Roll(tile, 60) < 0.4) // where the wall looks up, nothing hangs
+			{
+				Dangle(tile, 20.0 + 170.0 * Roll(tile, 61), out);
+			}
+			return;
+		}
 		if (tile.Is == WallTile::State::Whole || tile.Is == WallTile::State::Open)
 		{
 			for (int n = 0; n < 2; ++n)
@@ -26,13 +36,22 @@ struct SkinCedar
 				Blinds(tile, out);
 			}
 		}
-		if (tile.Right == WallTile::End::Corner && tile.Is != WallTile::State::Torn)
+		if (tile.Right == WallTile::End::Corner)
 		{
 			Put("Street/CedarCorner", tile, WallPlan::Tile, 12, out);
 		}
 	}
 
-	static void Dress(const DeckTile&, PlacedList&) {}
+	static void Dress(const DeckTile& deck, PlacedList& out)
+	{
+		if (deck.Top)
+		{
+			return; // the roof is still to come
+		}
+		// Here a storey broke off: what is left of its columns, and what came down.
+		TornColumns(deck, [&](const Vec3& at, unsigned n) { TornColumnEnd(TornParts::On(deck.At, at), false, TornParts::SeedOf(deck.Seed, 4u) + n, out); });
+		Strewn(deck, 0.55, out);
+	}
 
 private:
 	/** 0 to 1, always the same for one tile and one question. */
@@ -47,6 +66,14 @@ private:
 	{
 		const double shade = 0.90 + 0.14 * Roll(tile, question), warm = 0.985 + 0.03 * Roll(tile, question + 20);
 		out.push_back({model, {tile.At.ToWorld({x, 0, 0}), tile.At.X, tile.At.Y, tile.At.Z}, {1, 1, 1}, {shade * warm, shade, shade / warm}, Roll(tile, question + 40)});
+	}
+
+	/** The frame of a wall that is gone still hangs from the storey above by its last bolt, a little turned away from the tower. */
+	static void Dangle(const WallTile& tile, double x, PlacedList& out)
+	{
+		const Frame bolt = TornParts::On(TornParts::Plumb(tile.At), {0, 0, 0}, 0.10 + 0.5 * Roll(tile, 62), -0.06);
+		const double lean = 0.50 + 0.12 * (Roll(tile, 63) - 0.5), c = std::cos(lean), s = std::sin(lean);
+		out.push_back({"Street/CedarFrameHung", {tile.At.ToWorld({x, 16, 322}), bolt.X * c - bolt.Z * s, bolt.Y, bolt.X * s + bolt.Z * c}, {1, 1, 1}, {1, 1, 1}, Roll(tile, 64)});
 	}
 
 	/** Blinds behind the panes. Whoever sat there pulled both alike, mostly. They stay above 205, so nobody hides behind them. */

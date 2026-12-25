@@ -3,7 +3,7 @@
 // The models come from Tools/assets/street/build_towers_torn.py and towers_torn_hang.py.
 #pragma once
 
-#include "Placed.h"
+#include "TowerWalls.h"
 
 #include <algorithm>
 #include <cmath>
@@ -14,8 +14,7 @@ namespace PeakCore
 {
 namespace TornParts
 {
-// The same numbers as in CityLayout.h.
-constexpr double Half = 1200.0, Tile = 400.0, Storey = 360.0;
+constexpr double Storey = 360.0;
 
 /** A number from 0 to 1, always the same for the same seed and question. */
 inline double Luck(unsigned seed, unsigned question)
@@ -26,22 +25,7 @@ inline double Luck(unsigned seed, unsigned question)
 	return (h ^ (h >> 16)) / 4294967296.0;
 }
 
-inline unsigned SeedOf(int which, int side, int n, int storey) { return static_cast<unsigned>(which * 7919 + side * 1301 + n * 211 + storey * 31 + 17); }
-
-/** The middle of the outer edge of a tile, on top of its floor: x along the edge, y out of the building, z up. */
-inline Frame EdgeOf(const Frame& tower, int side, int n, int storey)
-{
-	const double along = -Half + (n + 0.5) * Tile, up = storey * Storey;
-	const bool westEast = side < 2;
-	const double sign = side == 0 || side == 2 ? -1.0 : 1.0; // west and north look the other way
-	const Vec3 at = westEast ? Vec3{sign * Half, along, up} : Vec3{along, sign * Half, up};
-	Frame f;
-	f.Origin = tower.ToWorld(at);
-	f.X = westEast ? tower.Y * -sign : tower.X * sign;
-	f.Y = westEast ? tower.X * sign : tower.Y * sign;
-	f.Z = tower.Z;
-	return f;
-}
+inline unsigned SeedOf(double seed, unsigned what) { return static_cast<unsigned>(seed * 4000000.0) * 13u + what * 7919u + 17u; }
 
 /** A place in another frame, turned about its z axis by an angle and then tipped about its own x axis, both in radians. */
 inline Frame On(const Frame& f, const Vec3& at, double turn = 0.0, double tip = 0.0)
@@ -54,6 +38,18 @@ inline Frame On(const Frame& f, const Vec3& at, double turn = 0.0, double tip = 
 	g.Y = aside * ct + f.Z * st;
 	g.Z = f.Z * ct - aside * st;
 	return g;
+}
+
+/** How things hang at an edge of a tower that leans: along it as before, but straight down. */
+inline Frame Plumb(const Frame& edge)
+{
+	const Vec3 up{0, 0, 1}, z = up - edge.X * Dot(up, edge.X);
+	if (Length(z) < 0.3)
+	{
+		return edge;
+	}
+	const Vec3 down = Normalized(z);
+	return {edge.Origin, edge.X, Cross(down, edge.X), down};
 }
 
 inline void Put(PlacedList& out, const char* model, const Frame& at, unsigned seed, unsigned question, Vec3 scale = {1, 1, 1})
@@ -126,39 +122,47 @@ inline void Hang(const Kind (&kinds)[Count], const Frame& edge, double length, u
 }
 }
 
-/** The torn end of the floor of tile n (0 to 5) on a side (as in CityLayout: west, east, north, south) of a storey. */
-inline void TornEdge(const Frame& tower, int which, int side, int n, int storey, PlacedList& out)
+/** Broken floor along any edge, such as a hole or the end of the fallen tower, with bars, cables and pieces of slab on it.
+ *  `edge` as the frames above, its origin in the middle of the length. */
+inline void TornHang(const Frame& edge, double length, unsigned seed, PlacedList& out)
 {
-	TornParts::Floor(TornParts::EdgeOf(tower, side, n, storey), TornParts::Tile, TornParts::SeedOf(which, side, n, storey), out);
+	double open = 1.1 * length / 100.0;
+	TornParts::Floor(edge, length, seed, out);
+	TornParts::Hang(TornParts::FromFloor, TornParts::Plumb(edge), length, seed + 3u, open, out);
 }
 
-/** What hangs into the opening of a tile whose outer wall is gone, from the slab above it, and what lies on its floor if it
- *  still has one. Behind the line of the wall nothing hangs lower than 210 cm above the floor, and outside at least two
- *  thirds of the opening stay free. */
-inline void TornOpening(const Frame& tower, int which, int side, int n, int storey, bool floorBelow, PlacedList& out)
+/** The end of a column of 50 x 50 that broke off about 80 cm above a floor, or hangs from a ceiling: `at` is the middle of its
+ *  clean end, z up. */
+inline void TornColumnEnd(const Frame& at, bool hanging, unsigned seed, PlacedList& out)
+{
+	Frame f = TornParts::On(at, {0, 0, 0}, std::floor(TornParts::Luck(seed, 1u) * 4.0) * 1.5707963);
+	if (hanging)
+		f.Y = f.Y * -1.0, f.Z = f.Z * -1.0;
+	TornParts::Put(out, "Street/TornColumn", f, seed, 2u);
+}
+
+/** A tile whose outer wall is gone, of any of the three towers: the torn end of its floor with what hangs from it, what hangs from the
+ *  storey above, and what lies at the brink. Behind the line of the wall nothing hangs lower than 210 above the floor, and in an
+ *  upright tower at least two thirds of the opening stay free. */
+inline void TornTile(const WallTile& tile, PlacedList& out)
 {
 	using namespace TornParts;
-	const unsigned seed = SeedOf(which, side, n, storey) + 40000u;
-	const Frame above = EdgeOf(tower, side, n, storey + 1), floor = EdgeOf(tower, side, n, storey);
-	double open = 4.3;
-	const double luck = Luck(seed, 1u);
-	if (luck < 0.62)
-		Hang(FromFloor, above, Tile, seed, open, out);
-	if (luck > 0.38)
-		Hang(FromCeiling, above, Tile, seed + 7u, open, out);
+	const unsigned seed = SeedOf(tile.Seed, 1u);
+	const Frame floor = On(tile.At, {WallPlan::Tile * 0.5, 0, 0}), above = On(floor, {0, 0, Storey});
+	TornHang(floor, WallPlan::Tile, seed, out);
+	double open = 3.0;
+	Hang(FromCeiling, Plumb(above), WallPlan::Tile, seed + 7u, open, out);
 	if (Luck(seed, 2u) < 0.42)
 		Put(out, "Street/TornCeiling", above, seed, 3u);
-	if (!floorBelow)
-		return;
-
 	const auto across = [&](unsigned question, double far) { return (Luck(seed, question) * 2.0 - 1.0) * far; };
-	const double turn = across(10u, 3.1);
+	const double turn = across(10u, 3.1), brink = Luck(seed, 20u);
+	if (floor.Z.z < 0.97)
+		return; // too steep: all that was loose slid away
 	if (Luck(seed, 11u) < 0.60)
 		Put(out, "Street/TornPapers", On(floor, {across(12u, 45), -108.0, 0.2}, Luck(seed, 13u) < 0.5 ? 0.0 : 3.14159), seed, 14u);
 	if (Luck(seed, 15u) < 0.34)
 		Put(out, "Street/TornBinders", On(floor, {across(16u, 120), -92.0, 0.2}, turn), seed, 17u);
 	// Over the brink, where nobody can walk: one thing at most.
-	const double brink = Luck(seed, 20u);
 	if (brink < 0.20)
 		Put(out, "Props/OfficeChair", On(floor, {across(21u, 130), 12.0, 27.0}, turn, 1.52), seed, 22u);
 	else if (brink < 0.34)
@@ -171,22 +175,46 @@ inline void TornOpening(const Frame& tower, int which, int side, int n, int stor
 		Put(out, "Props/FilingCabinet", On(floor, {across(21u, 120), 10.0, 26.0}, across(23u, 0.4), -1.45), seed, 22u);
 }
 
-/** Broken floor along any edge, such as a hole or the end of the fallen tower, with bars, cables and pieces of slab on it.
- *  `edge` as the frames above, its origin in the middle of the length. */
-inline void TornHang(const Frame& edge, double length, unsigned seed, PlacedList& out)
+/** The columns at the corners of a bay whose storey is gone, above or below it. Bays beside each other share theirs. */
+template <class Column>
+inline void TornColumns(const DeckTile& bay, const Column& column)
 {
-	double open = 1.1 * length / 100.0;
-	TornParts::Floor(edge, length, seed, out);
-	TornParts::Hang(TornParts::FromFloor, edge, length, seed + 3u, open, out);
+	const auto place = [&](int n) { return bay.Edge[static_cast<std::size_t>(n)] ? 366.0 : 400.0; };
+	column(Vec3{-place(2), -place(3), 0}, 0u);
+	if (bay.Edge[0])
+		column(Vec3{place(0), -place(3), 0}, 1u);
+	if (bay.Edge[1])
+		column(Vec3{-place(2), place(1), 0}, 2u);
+	if (bay.Edge[0] && bay.Edge[1])
+		column(Vec3{place(0), place(1), 0}, 3u);
 }
 
-/** The end of a column of 50 x 50 that broke off about 80 cm above a floor, or hangs from a ceiling: `at` is the middle of its
- *  clean end, z up. */
-inline void TornColumnEnd(const Frame& at, bool hanging, unsigned seed, PlacedList& out)
+/** The floor of a bay from below, where the storey under it is gone: coffers, the ends of burst columns, pipes, ducts and cables that
+ *  still hang there. `bay` as for a roof: its middle on top of the floor, and the sides on which that floor ends. */
+inline void TornBelow(const DeckTile& bay, PlacedList& out)
 {
-	Frame f = TornParts::On(at, {0, 0, 0}, std::floor(TornParts::Luck(seed, 1u) * 4.0) * 1.5707963);
-	if (hanging)
-		f.Y = f.Y * -1.0, f.Z = f.Z * -1.0;
-	TornParts::Put(out, "Street/TornColumn", f, seed, 2u);
+	using namespace TornParts;
+	constexpr double Ribs = -61.0; // how deep the coffers are
+	const unsigned seed = SeedOf(bay.Seed, 2u);
+	const double quarter = std::floor(Luck(seed, 1u) * 4.0) * 1.5707963;
+	Put(out, Luck(seed, 2u) < 0.5 ? "Street/CedarFloorBelowBroken" : "Street/CedarFloorBelow", On(bay.At, {0, 0, 0}, quarter), seed, 3u);
+	TornColumns(bay, [&](const Vec3& at, unsigned n) { TornColumnEnd(On(bay.At, at + Vec3{0, 0, Ribs}), true, seed + n, out); });
+	static constexpr const char* Hanging[] = {"Street/TornDuct", "Street/TornTray", "Street/TornPipe", "Street/TornCables", "Street/TornCeiling", "Street/TornBars", "Street/TornPipe", "Street/TornCables"};
+	for (unsigned k = 0; k < 4u; ++k)
+	{
+		const Vec3 at{(k % 2u ? 1.0 : -1.0) * (60.0 + 240.0 * Luck(seed, 20u + k)), (k / 2u ? 1.0 : -1.0) * (60.0 + 240.0 * Luck(seed, 30u + k)), Ribs + 25.0};
+		const Frame place = On(bay.At, at, Luck(seed, 40u + k) * 6.283);
+		const int kind = static_cast<int>(Luck(seed, 50u + k) * 7.999);
+		Put(out, Hanging[kind], kind == 4 ? place : Plumb(place), seed, 60u + k * 3u);
+	}
+	for (int n = 0; n < 4; ++n)
+	{
+		if (bay.Edge[static_cast<std::size_t>(n)])
+		{
+			const Frame edge = On(On(bay.At, {0, 0, 0}, (n - 1) * 1.5707963), {0, 400.0, -22.0});
+			double open = 5.0;
+			Hang(FromFloor, Plumb(edge), 800.0, seed + 100u + static_cast<unsigned>(n), open, out);
+		}
+	}
 }
 }

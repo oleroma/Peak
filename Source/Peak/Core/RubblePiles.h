@@ -933,6 +933,42 @@ inline void Scatter(const Vec3& centre, double radius, unsigned seed, PlacedList
 	}
 }
 
+/** What the fall left on a bay of a roof or a terrace, or on a floor whose ceiling is gone. `share` of the ground lies under it. */
+inline void Strewn(const DeckTile& bay, double share, PlacedList& out, RubbleBoxes* boxes = nullptr)
+{
+	using namespace RubbleParts;
+	constexpr double Half = 400.0;
+	Bed bed(bay.At, Half + 60.0, Half + 60.0, TornParts::SeedOf(bay.Seed, 3u), out);
+	Random& luck = bed.Luck;
+	const double ground = 4.0 * Half * Half * share;
+	// On a floor that leans, most of it slid to the lower side.
+	const double slopeX = bay.At.X.z, slopeY = bay.At.Y.z, steep = std::hypot(slopeX, slopeY);
+	const auto place = [&]()
+	{
+		Vec3 at;
+		for (int k = 0; k < 8; ++k)
+		{
+			const auto side = [&](int up, int down) { return luck.Range(bay.Edge[static_cast<std::size_t>(down)] ? -Half + 50.0 : -Half, bay.Edge[static_cast<std::size_t>(up)] ? Half - 50.0 : Half); };
+			at = {side(0, 2), side(1, 3), 0.0};
+			if (steep < 0.05 || luck.Unit() > 0.5 + 1.2 * (slopeX * at.x + slopeY * at.y) / Half)
+			{
+				break;
+			}
+		}
+		return at;
+	};
+	bed.Lay(Blankets[Field], luck.Range(-120.0, 120.0), luck.Range(-120.0, 120.0), luck.Range(0.0, 2.0 * Pi), luck.Range(0.6, 0.9), 3.0);
+	bed.Strew(Plates, ground * 0.36, 440.0, 0.8, place);
+	bed.Strew(Frames, ground * 0.12, 400.0, 0.8, place);
+	bed.Strew(Metal, ground * 0.10, 300.0, 0.8, place);
+	bed.Strew(Things, ground * 0.10, 320.0, 0.8, place);
+	bed.Strew(Lumps, ground * 0.32, 130.0, 1.0, place, true);
+	if (boxes)
+	{
+		bed.Harden(*boxes);
+	}
+}
+
 /** Whole floor plates that came down on each other, `count` of them, the lowest about `length` long (400 to 800 cm). They lie askew,
  *  because something is always caught between them. */
 inline void Stack(const Frame& foot, double length, int count, unsigned seed, PlacedList& out, const RubbleSite& site = {}, RubbleBoxes* boxes = nullptr)

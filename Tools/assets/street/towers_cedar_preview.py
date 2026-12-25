@@ -32,11 +32,23 @@ int main()
 {
 	std::vector<WallTile> walls;
 	std::vector<DeckTile> decks;
+	PlacedList out;
 	double n[12];
 	int state, left, right, storey, last, shaken;
 	double seed;
 	while (std::scanf("%lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %d %d %d %d %d %d %lf", n, n + 1, n + 2, n + 3, n + 4, n + 5, n + 6, n + 7, n + 8, n + 9, n + 10, n + 11, &state, &left, &right, &storey, &last, &shaken, &seed) == 19)
 	{
+		if (state >= 100) // a floor from above or below: left, right, storey and last are its open sides
+		{
+			DeckTile d;
+			d.At = {{n[0], n[1], n[2]}, {n[3], n[4], n[5]}, {n[6], n[7], n[8]}, {n[9], n[10], n[11]}};
+			d.Look = TowerLook::Cedar;
+			d.Edge = {left != 0, right != 0, storey != 0, last != 0};
+			d.Shaken = true;
+			d.Seed = seed;
+			if (state == 100) { decks.push_back(d); } else { TornBelow(d, out); }
+			continue;
+		}
 		WallTile t;
 		t.At = {{n[0], n[1], n[2]}, {n[3], n[4], n[5]}, {n[6], n[7], n[8]}, {n[9], n[10], n[11]}};
 		t.Look = TowerLook::Cedar;
@@ -49,7 +61,6 @@ int main()
 		t.Seed = seed;
 		walls.push_back(t);
 	}
-	PlacedList out;
 	DressTowers(walls, decks, out);
 	for (const Placed& p : out)
 	{
@@ -60,6 +71,7 @@ int main()
 }
 """
 WHOLE, OPEN, STUMP, TORN, BLIND, DOOR = range(6)
+ABOVE, BELOW = 100, 101  # floors that lost the storey over or under them
 GOES_ON, CORNER = 0, 1
 PIERS = ((0, 20), (185, 215), (380, 400))
 
@@ -126,7 +138,7 @@ def walls(tiles):
     """What the game builds behind the skin: parapets, piers, lintels and panes."""
     solid, panes = [], []
     for f, state, *_ in tiles:
-        if state == TORN:
+        if state in (TORN, ABOVE, BELOW):
             continue
         solid.append((f, (0, -25, 0), (400, 0, 90)))
         if state != STUMP:
@@ -156,8 +168,15 @@ def cedar(rows):
         spot = local - np.median(local - np.round(local - np.median(local, 0)), 0)
         cell = np.round(spot).astype(int)
         cell -= np.array([np.sort(np.unique(cell[:, a], return_counts=True)[0][np.unique(cell[:, a], return_counts=True)[1] > 6])[1 if a < 2 else 0] for a in range(3)])
+        there_is = {tuple(c) for c in cell.tolist()}
         for r, (i, j, storey) in zip(rooms, cell):
             f = np.array([r[:3], r[6:9], np.cross(r[9:12], r[6:9]), r[9:12]])
+            open_ = [(i + a, j + b, storey) not in there_is for a, b in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+            top = part == 2 and storey == max(c[2] for c in there_is)
+            for gone_, state, up in (((i, j, storey - 1) not in there_is, BELOW, -180), ((i, j, storey + 1) not in there_is and not top, ABOVE, 180)):
+                if gone_:
+                    tiles.append((np.array([f[0] + f[3] * up, *f[1:]]), state, *open_, True, luck(part, i, j, storey, state)))
+            broken = (i, j, storey - 1) not in there_is or ((i, j, storey + 1) not in there_is and not top)
             floors.append((f, (-400, -400, -205), (400, 400, -180)))
             if i == j == 0:
                 cores.append((f, (-395, -395, -180), (395, 395, 180)))
@@ -169,7 +188,8 @@ def cedar(rows):
                 for n in range(2):
                     origin = f[0] + y * 400 + x * (n * 400 - 400) - f[3] * 180
                     along_right = along * (1 if out in ((0, 1), (-1, 0)) else -1)
-                    tiles.append((np.array([origin, x, y, f[3]]), WHOLE, CORNER if along_right == -1 and n == 0 else GOES_ON, CORNER if along_right == 1 and n == 1 else GOES_ON,
+                    state = TORN if broken and luck(part, i, j, storey, out, n, 1) < (.55 if part == 2 or storey > 1 else .25) else WHOLE
+                    tiles.append((np.array([origin, x, y, f[3]]), state, CORNER if along_right == -1 and n == 0 else GOES_ON, CORNER if along_right == 1 and n == 1 else GOES_ON,
                                   part * 14 - 12 + storey, False, False, luck(part, i, j, storey, out, n)))
     boxed("floors", floors, (.40, .39, .37))
     boxed("cores", cores, (.33, .32, .31))
