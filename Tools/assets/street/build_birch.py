@@ -117,17 +117,23 @@ HALF_LEFT = ([(15, FACE), (15, STEP), (25, STEP), (25, SHOULDER), (EDGE_L, SHOUL
 HALF_RIGHT = ([(EDGE_R, BACK), (EDGE_R, SHOULDER), (375, SHOULDER), (375, STEP), (385, STEP), (385, FACE)], [-2.48, -1, 0, 1, 2])
 
 
-def pier_left(kit, z0=LOW, z1=TOP, corner=False):
-    """The right half of the pier between two tiles, or the whole one at the corner of the tower, with a notch in its edge."""
+COLUMN = 50.0 + SKIN  # at a corner of the tower the game has a column this wide, more than the pier
+
+
+def pier_left(kit, z0=LOW, z1=TOP, corner=False, column=False):
+    """The right half of the pier between two tiles, or the whole one at the corner of the tower, with a notch in its edge. `column`: wide
+    enough to hide the column behind it."""
     if corner:
-        masonry(kit, [(-15, STEP), (-15, FACE), *HALF_LEFT[0]], [2, 3, *HALF_LEFT[1]], z0, z1)
+        inner = [(x + COLUMN - EDGE_L if x == EDGE_L else x, y) for x, y in HALF_LEFT[0]] if column else HALF_LEFT[0]
+        masonry(kit, [(-15, STEP), (-15, FACE), *inner], [2, 3, 5, 6, 7, 8.22 if column else 8, 10 if column else 9], z0, z1)
     else:
         masonry(kit, [(0, FACE), *HALF_LEFT[0]], [3.75, *HALF_LEFT[1]], z0, z1, first=True)
 
 
-def pier_right(kit, z0=LOW, z1=TOP, corner=False):
+def pier_right(kit, z0=LOW, z1=TOP, corner=False, column=False):
     if corner:
-        masonry(kit, [*HALF_RIGHT[0], (415, FACE), (415, STEP)], [*HALF_RIGHT[1], 3, 5], z0, z1)
+        inner = [(x - COLUMN + EDGE_L if x == EDGE_R else x, y) for x, y in HALF_RIGHT[0]] if column else HALF_RIGHT[0]
+        masonry(kit, [*inner, (415, FACE), (415, STEP)], [-3.48 if column else -2.48, -2 if column else -1, 0, 1, 2, 3, 5], z0, z1)
     else:
         masonry(kit, [*HALF_RIGHT[0], (400, FACE)], [*HALF_RIGHT[1], 3], z0, z1, last=True)
 
@@ -217,9 +223,9 @@ def lintel(kit, x0):
 
 def tile(kit, left=False, right=False):
     look(kit, "Brick", "Stone", "Relief")
-    pier_left(kit, corner=left)
+    pier_left(kit, corner=left, column=left)
     pier_middle(kit)
-    pier_right(kit, corner=right)
+    pier_right(kit, corner=right, column=right)
     for x in (LEFT, RIGHT):
         spandrel(kit, x)
         sill(kit, x)

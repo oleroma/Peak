@@ -1972,7 +1972,7 @@
   "files": [
    {
     "path": "Street/BirchWallCornerLeft/BirchWallCornerLeft.glb",
-    "sha256": "cf1ab5054edebf726058c6a4ac1ffcbef60e987a09304352efb54a3109183418",
+    "sha256": "3d04385538df0f6f8cab8fabacac87139717ce26eed8549b4e86128ef30756b9",
     "bytes": 133980
    },
    {
@@ -2041,9 +2041,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -2088,7 +2088,7 @@
   "files": [
    {
     "path": "Street/BirchWallCornerRight/BirchWallCornerRight.glb",
-    "sha256": "04cce35e692333f1f920c19cca3ff2ad4a2344dc013216a5e5cd6ec2ee6f9bae",
+    "sha256": "6624486112a64b0f2c9f095d04f6d3b5f28834929ec71e1c9192fb711241428b",
     "bytes": 133980
    },
    {
@@ -2157,9 +2157,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
