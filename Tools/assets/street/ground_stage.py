@@ -158,10 +158,10 @@ def street(x0=-900, x1=1500, seed=3, wide=950, house=True, things=True):
         bpy.context.scene.collection.objects.link(bpy.data.objects.new("House", data))
 
 
-def night(at=(880, 40, 560), power=420):
+def night(at=(880, 40, 560), power=3200):
     """One low warm street lamp beyond, so that every unevenness throws its shadow towards us."""
     st.lamp(at, power, (1.0, 0.70, 0.40), radius=12)
-    st.lamp((-1500, 300, 700), power * 0.35, (0.75, 0.85, 1.0), radius=20)
+    st.lamp((-1700, 500, 700), power * 0.5, (0.80, 0.88, 1.0), radius=20)
 
 
 if __name__ == "__main__":

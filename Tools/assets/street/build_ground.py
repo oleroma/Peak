@@ -19,10 +19,12 @@ import bpy
 import numpy as np
 from scipy import ndimage, spatial
 
+import ground_covers as gc
 import ground_pictures as gp
 
 PACKAGE = "ground"
 SHEET = {role: gp.FOLDER / f"Pavement_{part}.jpg" for role, part in (("color", "Color"), ("normal", "Normal"), ("orm", "ORM"))}
+COVERS = {role: gp.FOLDER / f"Covers_{part}.jpg" for role, part in (("color", "Color"), ("normal", "Normal"), ("orm", "ORM"))}
 STONES = {role: gp.FOLDER / f"Kerbs_{part}.jpg" for role, part in (("color", "Color"), ("normal", "Normal"), ("orm", "ORM"))}
 TOP, FOOT = 1.2, -12.4          # of a kerb stone, from the top of the pavement's box
 ROAD = -12.0                    # the road, seen from there
@@ -246,9 +248,182 @@ def kerb(name):
                       lods=[1.0, 0.35, 0.08], max_texture=2048, sharp=50)
 
 
+# ---------------------------------------------------------------- iron in the road
+
+def cover(name, title, scans, limit, sharp=45):
+    """A cover with its collar, cut out of its cell along the collar's edge. z 0 is the ground it lies on."""
+    kit = st.Kit(name, seed=5)
+    kit.own("Cover", COVERS, tile=gc.CM)
+    kept = gc.heights()
+    cell, (mx, my) = kept["places"].item()[name]
+    row, column, n = cell // gc.WIDE, cell % gc.WIDE, gc.CELL
+    high = ndimage.gaussian_filter(kept["heights"][row * n:(row + 1) * n, column * n:(column + 1) * n].astype(np.float32), 0.9)
+    edge = kept[f"edge_{name}"]
+    place = lambda p: ((p[:, 1] + gc.CM / 2) * gc.PX - 0.5, (p[:, 0] + gc.CM / 2) * gc.PX - 0.5)  # noqa: E731
+    look = lambda field, p: ndimage.map_coordinates(field, place(p), order=1, mode="nearest")  # noqa: E731
+    # The outline: along rays from the middle to where the collar ends.
+    reach = np.linspace(3, 92, 1500)
+    rim = []
+    size = np.sqrt((edge < 0).sum()) / gc.PX
+    for way in np.linspace(0, 2 * math.pi, int(np.clip(size * 4 / 3.0, 36, 150)) + 1)[:-1]:
+        ray = np.stack([mx + reach * math.sin(way), my + reach * math.cos(way)], -1)
+        out = np.flatnonzero(look(edge, ray) > 0)
+        rim.append(ray[out[0] if len(out) else -1])
+    rim = np.array(rim)
+    random = np.random.default_rng(cell)
+    r, c = np.mgrid[1:n - 1:2, 1:n - 1:2]
+    r, c = r.ravel(), c.ravel()
+    dy, dx = np.gradient(ndimage.gaussian_filter(high, 0.6))
+    steep = (np.hypot(dx, dy) * gc.PX)[r, c]
+    inside = edge[r, c] < -0.6
+    points = np.stack([(c + 0.5) / gc.PX - gc.CM / 2, (r + 0.5) / gc.PX - gc.CM / 2], -1)
+    want = np.flatnonzero(inside & (steep > 0.3))
+    if len(want) > limit:
+        want = random.choice(want, limit, replace=False, p=steep[want] ** 0.6 / (steep[want] ** 0.6).sum())
+    even = np.flatnonzero(inside & (r % 34 < 2) & (c % 34 < 2))
+    near = np.array([mx, my]) + (rim - (mx, my)) * 0.965
+    flat = np.concatenate([rim, near, points[want] + random.uniform(-0.05, 0.05, (len(want), 2)), points[even] + random.uniform(-0.9, 0.9, (len(even), 2))])
+    faces = spatial.Delaunay(flat).simplices
+    middles = flat[faces].mean(1)
+    a, b, d = flat[faces[:, 0]], flat[faces[:, 1]], flat[faces[:, 2]]
+    area = (b[:, 0] - a[:, 0]) * (d[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (d[:, 0] - a[:, 0])
+    keep = (np.abs(area) > 1e-3) & ((look(edge, middles) < 0.05) | (faces.min(1) >= len(rim)))
+    faces = np.where((area > 0)[:, None], faces[:, ::-1], faces)[keep]
+    z = look(high, flat)
+    z[:len(rim)] = np.minimum(z[:len(rim)], 0.16)
+    uv = lambda p: np.stack([(column + (p[:, 0] + gc.CM / 2) / gc.CM) / gc.WIDE, 1 - (row + (p[:, 1] + gc.CM / 2) / gc.CM) / gc.HIGH], -1)  # noqa: E731
+    first, m = len(flat), len(rim)
+    points = np.concatenate([np.column_stack([flat, z]), np.column_stack([rim, np.full(m, -0.6)])]) - (mx, my, 0)
+    # The outline runs from +y to +x: that is anticlockwise in Blender's axes, where y is turned round.
+    sides = [(i, first + i, first + (i + 1) % m, (i + 1) % m) for i in range(m)]
+    mesh(kit, "Cover", points, [*faces.tolist(), *sides], np.concatenate([uv(flat), uv(rim)]))
+    credits = [gc.SCANS[s][2] for s in scans]
+    first = credits[0]
+    textures = "asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0)"
+    credit = {"title": title, "author": first["author"], "licence": first["licence"], "source": first["source"],
+              "changes": f"From \"{first['title']}\": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of {textures}."}
+    return kit.finish(PACKAGE, credit=credit, lods=[1.0, 0.35, 0.1], max_texture=4096, sharp=sharp)
+
+
+def prism(kit, outline, x0, x1, material, **more):
+    """An outline of (y, z) drawn out along x, closed."""
+    bm = bmesh.new()
+    a, b = [bm.verts.new((x0, y, z)) for y, z in outline], [bm.verts.new((x1, y, z)) for y, z in outline]
+    for i in range(len(outline)):
+        k = (i + 1) % len(outline)
+        bm.faces.new((a[i], a[k], b[k], b[i]))
+    bm.faces.new(a)
+    bm.faces.new(b[::-1])
+    return kit.add(bm, material, **more)
+
+
+def apron(kit, inner, outer, top, foot, material, random, rough=1.4, step=4.0, bumps=0.18, open_side=False):
+    """Asphalt smoothed by hand from a frame down to the road: between the rectangle `inner` and a ragged one, `outer` = (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = inner
+    X0, Y0, X1, Y1 = outer
+    way = []
+    for (ax, ay), (bx, by), (Ax, Ay), (Bx, By) in (((x0, y0), (x0, y1), (X0, Y0), (X0, Y1)), ((x0, y1), (x1, y1), (X0, Y1), (X1, Y1)), ((x1, y1), (x1, y0), (X1, Y1), (X1, Y0)), ((x1, y0), (x0, y0), (X1, Y0), (X0, Y0))):
+        if open_side and ay == by == y0:
+            continue
+        n = max(int(math.hypot(Bx - Ax, By - Ay) / step), 2)
+        way += [((ax + (bx - ax) * k / n, ay + (by - ay) * k / n), (Ax + (Bx - Ax) * k / n, Ay + (By - Ay) * k / n)) for k in range(n)]
+    if open_side:
+        way.append(((x1, y0), (X1, Y0)))
+    drift = ndimage.gaussian_filter1d(random.normal(0, 1, len(way)), 2.2, mode="wrap")
+    drift = drift / drift.std() * rough + random.normal(0, rough * 0.25, len(way))
+    shares = (0, 0.12, 0.3, 0.5, 0.7, 0.86, 0.97, 1.0)
+    bm, rows = bmesh.new(), []
+    for ((a, b), (A, B)), d in zip(way, drift):
+        far = max(math.hypot(A - a, B - b), 0.1)
+        row = []
+        for t in shares:
+            s = t * (1 + d / far)
+            y = b + (B - b) * s
+            if open_side:
+                y = max(y, y0)
+            lift = 1 - t * t * (3 - 2 * t)
+            z = foot + (top - foot) * lift + (random.normal(0, bumps) if 0 < t < 0.97 else 0)
+            row.append(bm.verts.new((a + (A - a) * s, y, z if t < 1 else foot - 0.5)))
+        rows.append(row)
+    n = len(rows)
+    for i in range(n - 1 if open_side else n):
+        p, q = rows[i], rows[(i + 1) % n]
+        for k in range(len(shares) - 1):
+            bm.faces.new((p[k], p[k + 1], q[k + 1], q[k]))
+    st._facing(bm, (0, 0, 1))
+    return st._add_open(kit, bm, material)
+
+
+def metals(kit):
+    kit.use("Iron", "rust_coarse_01", tile=95, tint=(0.36, 0.31, 0.29), roughness=0.95, metallic=0.2)
+    kit.use("Worn", "metal_plate_02", tile=70, tint=(0.62, 0.56, 0.50), roughness=0.8, metallic=0.7)
+    kit.plain("Hole", "#060606", rough=1.0)
+
+
+def basin():
+    kit = st.Kit("CatchBasin", seed=9)
+    random = np.random.default_rng(9)
+    kit.own("Kerb", STONES, tile=180)
+    metals(kit)
+    kit.use("Patch", "asphalt_track", tile=200, tint=(2.4, 2.9, 3.1), roughness=1.0)
+    stone(kit, 1, 0.3, 28.0, material="Kerb", columns=34, centre=90)
+    stone(kit, 3, 152.0, 179.7, material="Kerb", columns=34, centre=90)
+    # The hood: a heavy casting with a tread on top and a mouth in the face of the kerb.
+    nose = [(15.4 + 2.9 * math.sin(a), -1.7 + 2.9 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 7)]
+    prism(kit, [(0.0, -1.2), (0.0, 1.2), *nose, (18.3, -2.9), (17.9, -3.3), (16.3, -3.3), (16.0, -1.2)], -61.6, 61.6, "Iron")
+    for i in range(29):
+        for k in range(4):
+            x, y = -56 + i * 4 + (k % 2) * 2, 2.9 + k * 3.5
+            if x < 58:
+                kit.box((x - 1.35, y - 0.42, 1.1), (x + 1.35, y + 0.42, 1.42), "Worn", bevel=0.12, turn=("z", 45 if (i + k) % 2 else -45, (x, y, 0)))
+    kit.box((-61.6, 15.6, -12.6), (-55.5, 18.3, -2.9), "Iron", bevel=0.35)
+    kit.box((55.5, 15.6, -12.6), (61.6, 18.3, -2.9), "Iron", bevel=0.35)
+    for x in (-18.6, 18.6):
+        kit.box((x - 1.7, 15.8, -12.4), (x + 1.7, 17.9, -2.9), "Iron", bevel=0.4)
+    kit.box((-55.6, 15.9, -12.6), (55.6, 19.2, -11.1), "Iron", bevel=0.3)
+    kit.box((-55.6, 15.6, -11.4), (55.6, 16.12, -3.0), "Hole")
+    # Two grates in one frame, a hand's width in front of it.
+    x0, x1, y0, y1, low, top = -59.0, 59.0, 19.2, 73.0, ROAD - 0.4, ROAD + 1.45
+    for lo, hi in (((x0, y0), (x1, y0 + 3.6)), ((x0, y1 - 3.6), (x1, y1)), ((x0, y0), (x0 + 3.6, y1)), ((x1 - 3.6, y0), (x1, y1)), ((-2.2, y0), (2.2, y1))):
+        kit.box((*lo, low), (*hi, top - 0.2 if hi[0] - lo[0] > 5 else top - 0.12), "Iron", bevel=0.3)
+    kit.box((x0 + 1, y0 + 1, low), (x1 - 1, y1 - 1, ROAD + 0.12), "Hole")
+    for side in (-1, 1):
+        a, b = sorted((side * 2.9, side * 54.6))
+        gy0, gy1 = y0 + 4.1, y1 - 4.1
+        for y in (gy0, (gy0 + gy1) / 2 - 1.1, gy1 - 2.2):
+            kit.box((a, y, low), (b, y + 2.2, top - 0.35), "Iron", bevel=0.25)
+        n = 10
+        for i in range(n):
+            x = a + 1.3 + (b - a - 2.6) * i / (n - 1)
+            sag = 0.12 * random.random()
+            kit.box((x - 1.25, gy0, low), (x + 1.25, gy1, top - 0.1 - sag), "Iron", bevel=0.35)
+            kit.box((x - 0.8, gy0 + 0.7, top - 0.4), (x + 0.8, gy1 - 0.7, top - sag), "Worn", bevel=0.3)
+    apron(kit, (x0 + 0.2, 18.0, x1 - 0.2, y1 - 0.2), (-76, 17.0, 78, 91), ROAD + 1.2, ROAD + 0.12, "Patch", random, open_side=True)
+    return kit.finish(PACKAGE, title="Catch basin", lods=[1.0, 0.45, 0.15], sharp=40)
+
+
+def plate():
+    """The steel plate over an open trench, with cold asphalt pushed against its edges."""
+    kit = st.Kit("RoadPlate", seed=12)
+    random = np.random.default_rng(12)
+    kit.use("Steel", "metal_plate_02", tile=170, tint=(0.62, 0.54, 0.48), roughness=0.85, metallic=0.55)
+    kit.plain("Hole", "#060606", rough=1.0)
+    kit.use("Patch", "asphalt_track", tile=200, tint=(2.0, 2.4, 2.6), roughness=1.0)
+    kit.box((-122, -76, -0.5), (122, 76, 1.7), "Steel", bevel=0.35)
+    for x, y in ((-108, -62), (108, -62), (-108, 62), (108, 62), (0, 64), (0, -64)):
+        kit.lathe((x, y, 0), [(0.0, 0.0), (1.9, 0.0), (1.9, 1.74), (0.0, 1.74)], "Hole", sides=14)
+    apron(kit, (-121.6, -75.6, 121.6, 75.6), (-141, -95, 142, 94), 1.5, 0.12, "Patch", random, rough=2.6, step=6)
+    return kit.finish(PACKAGE, title="Road plate", lods=[1.0, 0.5, 0.2], sharp=40)
+
+
 JOBS = {"Surfaces": surfaces}
 JOBS.update({name: (lambda name=name: flag(name, half=name == "FlagHalf")) for name in gp.FLAGS})
 JOBS.update({name: (lambda name=name: kerb(name)) for name in KERBS})
+JOBS.update({"CatchBasin": basin, "RoadPlate": plate,
+             "ManholeA": lambda: cover("ManholeA", "Water manhole", ["water"], 2600), "ManholeB": lambda: cover("ManholeB", "Sewer manhole", ["round"], 3200),
+             "ManholeC": lambda: cover("ManholeC", "Square manhole", ["square"], 3000), "CoverUtility": lambda: cover("CoverUtility", "Utility lid", ["square"], 2200),
+             "CoverWater": lambda: cover("CoverWater", "Water valve cover", ["water"], 700), "CoverGas": lambda: cover("CoverGas", "Gas valve cover", ["water"], 700),
+             "CoalCover": lambda: cover("CoalCover", "Coal hole cover", ["round"], 900)})
 
 
 if __name__ == "__main__":
