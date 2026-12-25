@@ -12,11 +12,11 @@
   {
     "id": "Motion/GuardStrides",
     "kind": "motion",
-    "title": "Strides of walking and running, made with the model Kimodo-SOMA-RP-v1.2 by NVIDIA",
-    "author": "Off Kilter",
-    "licence": "CC0-1.0",
-    "source": "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2",
-    "changes": "Made from the prompts in Tools/assets/motion/strides.json; six strides taken out, averaged and written as numbers (Source/Peak/Core/StrideData.h).",
+    "title": "Strides of walking and running",
+    "author": "Peak",
+    "licence": "none granted",
+    "source": "Tools/assets/motion/strides.json",
+    "changes": "Own work: takes made from the prompts in that file with NVIDIA's motion model Kimodo-SOMA-RP-v1.2 (https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2), whose licence claims no rights in what comes out of it. Six strides taken out, averaged and written as numbers (Source/Peak/Core/StrideData.h).",
     "files": []
   }
 ]

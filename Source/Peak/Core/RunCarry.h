@@ -37,11 +37,14 @@ public:
 
 		const double size = Ramp(speed, 60, 330) * Lerp(.62, 1.0, Ramp(speed, 330, 620)), turn = 2.0 * Pi * phase;
 		const double side = std::cos(turn), step = std::cos(2.0 * turn); // 1 when the right foot lands, 1 when either does
-		Follow(Bob, -2.6 * size * step, dt);
-		Follow(Aside, 1.9 * size * side, dt);
-		Follow(Dips, 5.0 * size * step, dt);
-		Follow(Swings, -5.5 * size * side, dt);
-		Follow(Rolls, 5.0 * size * side, dt);
+		Follow(Bob, -2.6 * size * step, 17.0, dt);
+		Follow(Aside, 1.9 * size * side, 17.0, dt);
+		// It weighs three or four kilos, so it comes after a chest that turns and nods with every step, and swings back past it.
+		const MotionFrame::Tilt turns = RecordedStrides::At(std::max(speed, 60.0), 100.0, phase).Chest;
+		Follow(Yaw, turns.Yaw, 30.0, dt);
+		Follow(Bow, turns.Bow, 36.0, dt);
+		Follow(Roll, turns.Roll, 36.0, dt);
+		Late = {Clamp(Yaw.X - turns.Yaw, -8.0, 8.0) * size, Clamp(Bow.X - turns.Bow, -6.0, 6.0) * size, Clamp(Roll.X - turns.Roll, -6.0, 6.0) * size};
 	}
 
 	/** The gun in the body frame. Raised is where it is at the shoulder, chest is the one of BodyBones. */
@@ -105,17 +108,18 @@ private:
 		// The shoulder holds a stock where it is, so that only the muzzle goes up and down.
 		const double loose = Length(rest.Butt) > 0.0 ? .35 : 1.0;
 		rest.At += Vec3{.35 * std::fabs(Aside.X), Aside.X, Bob.X} * loose;
-		return Lying(rest, Dips.X * Lerp(.4, 1.0, loose), Swings.X * loose, Rolls.X * loose);
+		return Lying(rest, Late.Bow, Late.Yaw, -Late.Roll);
 	}
-	static void Follow(GaitSpring& spring, double target, double dt)
+	static void Follow(GaitSpring& spring, double target, double quick, double dt)
 	{
 		spring.X -= target;
-		spring.Step(17.0, .55, dt);
+		spring.Step(quick, .55, dt);
 		spring.X += target;
 	}
 
 	GaitFollow Wish, Way;
 	double Haste = 19.0;
-	GaitSpring Bob, Aside, Dips, Swings, Rolls;
+	GaitSpring Bob, Aside, Yaw, Bow, Roll;
+	MotionFrame::Tilt Late; // how far the gun is behind the chest
 };
 }
