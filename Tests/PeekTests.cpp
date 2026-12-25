@@ -4,131 +4,20 @@
 #include "Anatomy.h"
 #include "BodyModels.h"
 #include "Check.h"
+#include "CornerStage.h"
 #include "Exposure.h"
 #include "Gait.h"
-#include "Peek.h"
-#include "WeaponMotion.h"
 
 using namespace PeakCore;
 
 namespace
 {
-struct Block { Vec3 Low, High; };
-
-/** The free distance to the nearest box, as the game's line trace gives it. */
-struct World
-{
-	std::vector<Block> Blocks;
-	double Plane = 1e9, SlantDeg = 0.0; // and a long wall this far off, square to the view or turned
-
-	double Behind(const Vec3& p) const { return p.x * std::cos(SlantDeg * DegToRad) + p.y * std::sin(SlantDeg * DegToRad) - Plane; }
-	double operator()(const Vec3& from, const Vec3& dir, double length) const
-	{
-		double nearest = length;
-		const double closing = Behind(from + dir) - Behind(from);
-		if (closing > 1e-9) { nearest = Clamp(-Behind(from) / closing, 0.0, length); }
-		for (const Block& b : Blocks)
-		{
-			double enter = 0.0, leave = length;
-			const double o[] = {from.x, from.y, from.z}, d[] = {dir.x, dir.y, dir.z};
-			const double lo[] = {b.Low.x, b.Low.y, b.Low.z}, hi[] = {b.High.x, b.High.y, b.High.z};
-			for (int i = 0; i < 3; ++i)
-			{
-				if (std::fabs(d[i]) < 1e-12)
-				{
-					if (o[i] < lo[i] || o[i] > hi[i]) { leave = -1.0; }
-					continue;
-				}
-				const double t0 = (lo[i] - o[i]) / d[i], t1 = (hi[i] - o[i]) / d[i];
-				enter = std::max(enter, std::min(t0, t1));
-				leave = std::min(leave, std::max(t0, t1));
-			}
-			if (enter <= leave) { nearest = std::min(nearest, enter); }
-		}
-		return nearest;
-	}
-};
-
-/** A wall 45 cm ahead whose edge is at y, open to the right (side 1) or left (-1). */
-World Wall(double y, int side)
-{
-	return side > 0 ? World{{{{45, -500, 0}, {65, y, 300}}}} : World{{{{45, y, 0}, {65, 500, 300}}}};
-}
-
 void Settle(CornerPeek& peek, const PeekInput& in, const World& world, double seconds = 1.0)
 {
 	for (double t = 0.0; t < seconds; t += 0.01) { peek.Update(in, 0.01, world); }
 }
 
 double EyeY(const PeekInput& in) { return EyeSide(in.LeanDeg, in.Posture); }
-
-/** The player's gun as APeakCharacter::UpdateWeapon carries it, beside the wall of a corner. */
-struct Carrier
-{
-	World Around;
-	WeaponId Id = WeaponId::M4A1;
-	CornerPeek Peek;
-	CornerCarry Way;
-	WeaponMotion Handling;
-	double Ads = 0.0, Lean = 0.0, Side = 13.0;
-	Vec3 Velocity;
-	bool Aiming = false;
-	Vec3 Grip, Muzzle;
-
-	void Step(double dt)
-	{
-		const WeaponSpec& spec = GetWeapon(Id);
-		PeekInput in;
-		in.LeanDeg = Lean;
-		in.MuzzleForwardCm = spec.MuzzleForwardCm;
-		in.SightHeightCm = spec.SightHeightCm;
-		in.SpeedCmS = Length(Velocity);
-		in.GunSideCm = Side;
-		in.GunRoomCm = Handling.RoomCm();
-		in.Aiming = Aiming;
-		Peek.Update(in, dt, Around);
-		Ads = MoveTowards(Ads, Aiming || Peek.OnSights() ? Peek.AimLimit() : 0.0, dt / spec.AdsSeconds);
-
-		const double share = AimPathAt(Id, Ads).Share * Handling.Level();
-		const Vec3 carry = HipHold(Id) * (1.0 - share) + SightedHold(Id) * share, eye = LeanPose{Lean, {}}.Eye();
-		Side = carry.y;
-		const ShapeFrame canted = TurnedFrame({}, {0, 0, Lean + Peek.CantDeg()});
-		const Vec3 aside{0, Peek.GunSlide((eye + canted.Turn({0, carry.y, carry.z + spec.SightHeightCm})).y), 0};
-		const Vec3 line = eye + aside + canted.Turn({0, carry.y, carry.z});
-		const double reach = carry.x + spec.MuzzleForwardCm + 4.0, far = reach + CornerCarry::SeesCm, ahead = Around(line, {1, 0, 0}, far);
-		const Vec3 normal{-std::cos(Around.SlantDeg * DegToRad), -std::sin(Around.SlantDeg * DegToRad), 0};
-		const bool plane = ahead < far && Around.Plane < 1e8;
-		const double hip = HipHold(Id).y, atEye = hip * (1.0 - AimPathAt(Id, Ads).Share), atHip = Handling.Level() < 1.0 ? hip : carry.y;
-		const double room = plane ? CornerCarry::Narrowest(ahead, atEye - carry.y, atHip - carry.y, canted.Y, {1, 0, 0}, normal) : ahead < far ? ahead : 1e6;
-		Way.Update(Peek, reach, room, plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0, spec.MuzzleForwardCm, dt);
-		GunInput now;
-		now.Wanted = Id;
-		now.AimAlpha = Ads;
-		now.FreeCm = Way.RoomCm;
-		now.AtEdge = Way.AtEdge;
-		now.RollDeg = Lean;
-		const ShapeFrame held = Handling.Update(now, dt).Gun;
-		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg, 0, 0});
-		Grip = eye + aside + canted.Turn(held.Origin - Vec3{Way.BackCm, 0, 0});
-		Muzzle = Grip + canted.Turn(dip.Turn(held.X * spec.MuzzleForwardCm));
-	}
-
-	/** How deep the barrel's middle is in the wall. */
-	double Inside() const
-	{
-		double most = 0.0;
-		for (int i = 0; i <= 20; ++i)
-		{
-			const Vec3 p = Grip + (Muzzle - Grip) * (i / 20.0);
-			most = std::max(most, Around.Behind(p));
-			for (const Block& b : Around.Blocks)
-			{
-				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y}));
-			}
-		}
-		return most;
-	}
-};
 
 /**
  * Out and back at every edge, slowly and as fast as a lean goes. Beside what the lean itself does, the gun moves no
@@ -139,7 +28,7 @@ void HandsCarryTheGun()
 	constexpr WeaponId Guns[] = {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870};
 	constexpr double Least[] = {30.0, 60.0, 144.0};
 	double fastest = 0.0, swing = 0.0, deepest = 0.0, slowest = 0.0;
-	for (const WeaponId id : Guns) for (const double hz : Least) for (const double speed : {10.0, 60.0, 400.0}) for (const int side : {1, -1})
+	for (const WeaponId id : Guns) for (const double hz : Least) for (const double speed : {10.0, 60.0, 400.0}) for (const int side : {1, -1}) for (const double change : {0.0, 1.0})
 	{
 		for (const double edge : {4.0, 8.0, 15.0, 22.0, 30.0, 36.0}) for (const bool aiming : {true, false})
 		{
@@ -147,6 +36,7 @@ void HandsCarryTheGun()
 			c.Around = Wall(edge * side, side);
 			c.Id = id;
 			c.Aiming = aiming;
+			c.Change = change;
 			const double dt = 1.0 / hz;
 			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
 			double lean = 0.0, clearAt = 0.0;
@@ -175,6 +65,139 @@ void HandsCarryTheGun()
 	EXPECT(swing < 750.0); // it was 3,500 when the gun was drawn back in one frame
 	EXPECT(deepest < 2.5);
 	EXPECT(slowest < 0.25);
+}
+
+/** The hands change with the gun at the edge and the head behind it: the barrel stays there and out of the wall. */
+void HandsChangeAtTheEdge()
+{
+	double deepest = 0.0, fastest = 0.0, wanders = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double hz : {30.0, 144.0}) for (const int side : {1, -1})
+	{
+		for (const double edge : {15.0, 22.0, 30.0}) for (const double lean : {6.0, 9.0}) for (const bool toLeft : {true, false})
+		{
+			Carrier c;
+			c.Around = Wall(edge * side, side);
+			c.Id = id;
+			c.Lean = lean * side;
+			c.Change = toLeft ? 0.0 : 1.0;
+			const double dt = 1.0 / hz;
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			EXPECT(c.Peek.Holding() == 1.0);
+			const Vec3 there = c.Muzzle;
+			for (double t = 0.0; t < 1.5; t += dt)
+			{
+				const Vec3 grip = c.Grip;
+				c.Change = MoveTowards(c.Change, toLeft ? 1.0 : 0.0, dt / HandSwap::Seconds(id));
+				c.Step(dt);
+				deepest = std::max(deepest, c.Inside());
+				fastest = std::max(fastest, Length(c.Grip - grip) / dt);
+			}
+			wanders = std::max(wanders, Length(c.Muzzle - there));
+		}
+	}
+	std::printf("  hands change at an edge: gun at most %.0f cm/s, %.1f cm into the wall, muzzle ends %.1f cm from where it was\n", fastest, deepest, wanders);
+	EXPECT(deepest < 1.0);
+	EXPECT(fastest < 300.0);
+	EXPECT(wanders < 5.0); // a lean of 9 degrees has one hip 4 cm lower than the other
+}
+
+/**
+ * The whole of it as it is played: hidden, the button, the hand turned every way, aim to come out, the button again, and let go
+ * to hide. The picture stands still while the hand is steered, and nothing jumps on any of the ways between.
+ */
+void PlaysRoundACorner()
+{
+	for (const int start : {0, 1})
+	{
+		CornerTuning::Start.Set(start);
+		double gunFast = 0.0, headFast = 0.0, turnFast = 0.0, moved = 0.0, deepest = 0.0, ready = 0.0, back = 0.0;
+		for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const double hz : {30.0, 144.0}) for (const int side : {1, -1})
+		{
+			for (const double edge : {-5.0, 4.0, 15.0, 22.0, 30.0, 45.0})
+			{
+				Carrier c;
+				c.Plays = true;
+				c.Around = Wall(edge * side, side);
+				c.Id = id;
+				const double dt = 1.0 / hz;
+				Vec3 bore;
+				bool out = start == 0; // by itself it begins with a lean back behind the edge, which is not looked at here
+				c.Roll = 0.0;
+				for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); } // the gun is drawn first
+				const auto play = [&](double seconds, double roll, bool button, bool aiming, double yaw, double pitch, bool still)
+				{
+					for (double t = 0.0; t < seconds; t += dt)
+					{
+						const Vec3 grip = c.Grip, eye = LeanPose{c.Lean, {}}.Eye();
+						c.Roll = MoveTowards(c.Roll, roll * side, 120.0 * dt);
+						c.Button = button && start == 0;
+						c.Aiming = aiming;
+						if (c.Shot.Steers()) { c.Shot.Turn(yaw * side * dt, pitch * dt); }
+						c.Step(dt);
+						const Vec3 now = Normalized(c.Muzzle - c.Grip);
+						const double head = Length(LeanPose{c.Lean, {}}.Eye() - eye);
+						if (Length(bore) > 0.0)
+						{
+							gunFast = std::max(gunFast, (Length(c.Grip - grip) - head) / dt);
+							headFast = std::max(headFast, head / dt);
+							turnFast = std::max(turnFast, std::asin(Clamp(Length(Cross(bore, now)), 0.0, 1.0)) * RadToDeg / dt);
+						}
+						bore = now;
+						moved = still ? std::max(moved, head) : moved;
+						deepest = out ? std::max(deepest, c.Inside()) : deepest;
+					}
+				};
+				const double rolled = start == 0 ? 0.0 : edge < 10.0 ? -14.0 : 5.0; // by itself needs a head that is behind the edge already
+				play(1.0, rolled, false, false, 0, 0, false);
+				const bool can = start == 0 || c.Shot.Steers();
+				for (double t = 0.0; t < 2.0 && start == 0 && !(c.Peek.Settled() && c.Hands.CanFire() && c.Hands.LeftHanded() == (side > 0) && c.Shot.Steers()); t += dt)
+				{
+					play(dt * .5, rolled, true, false, 0, 0, false);
+					ready = std::max(ready, t);
+				}
+				if (start == 0) { EXPECT(c.Shot.Steers()); }
+				if (!can) { continue; } // too far from this edge: it waits for the button or for a deeper lean
+				play(.6, rolled, true, false, 0, 0, false);
+				out = true;
+				// The hand goes to its limits all round, the roll with it. The head does not notice.
+				play(1.0, rolled + (start ? 4.0 : 25.0), true, false, 200, 100, true);
+				EXPECT_NEAR(c.Shot.YawDeg() * side, CornerTuning::MostOut, 1e-6);
+				EXPECT_NEAR(c.Shot.PitchDeg(), CornerTuning::MostUp, 1e-6);
+				EXPECT(c.Peek.Blind() > .9 && std::fabs(c.Shot.RollDeg()) <= CornerTuning::MostRoll);
+				play(1.0, rolled, true, false, -200, -100, true);
+				EXPECT_NEAR(-c.Shot.YawDeg() * side, CornerShot::MostInward(GetWeapon(id).MuzzleForwardCm), 1e-6);
+				play(.5, rolled, true, false, 50, 100, true);
+				// Aim: the head comes out as far as the controller is rolled, and the gun looks where the eyes do.
+				play(.6, 26.0, true, true, 0, 0, false);
+				EXPECT(!c.Shot.Steers() && std::fabs(c.Shot.YawDeg()) + std::fabs(c.Shot.PitchDeg()) < .1);
+				EXPECT_NEAR(c.Lean * side, 26.0, .1);
+				if (start == 0)
+				{
+					// Button still held: aim let go, and the head goes back behind the edge.
+					play(1.0, 26.0, true, false, 60, 0, false);
+					EXPECT(c.Shot.Steers() && c.Peek.Blind() > .9);
+				}
+				// Everything let go, upright again.
+				double hidden = 0.0;
+				while (hidden < 2.0 && (std::fabs(c.Lean) > .5 || c.Shot.Steers())) { play(dt * .5, 0.0, false, false, 0, 0, false); hidden += dt; }
+				back = std::max(back, hidden);
+				play(1.0, 0.0, false, false, 0, 0, false);
+				EXPECT_NEAR(c.Lean, 0.0, 1e-6);
+			}
+		}
+		std::printf("  round a corner, started %s: ready to fire within %.2f s, picture moves %.3f cm a frame while the hand turns, head %.0f cm/s, gun %.0f cm/s, turning %.0f deg/s, %.1f cm into the wall, upright within %.2f s\n",
+			start ? "by itself" : "by button", ready, moved, headFast, gunFast, turnFast, deepest, back);
+		EXPECT(moved < .001);
+		EXPECT(gunFast < 600.0 && headFast < 420.0);
+		EXPECT(deepest < 2.5);
+		EXPECT(ready < 1.0);
+	}
+	CornerTuning::Start.Reset();
+	// Nowhere near an edge the button does nothing, and the eyes keep the controller.
+	Carrier open;
+	open.Plays = open.Button = true;
+	for (int i = 0; i < 200; ++i) { open.Roll = 10.0; open.Step(.01); EXPECT(!open.Shot.Steers()); }
+	EXPECT_NEAR(open.Lean, 10.0, 1e-6);
 }
 
 /** Walking and running into walls, square and at a slant: the gun is up in time, and no faster than arms are. */
@@ -675,7 +698,7 @@ struct Doorway
 	HeldGun Gun;
 	Vec3 Guard;
 
-	Doorway(double edge, double leanDeg, double aside, int side, WeaponId Id = WeaponId::M4A1, double crouch = 0.0)
+	Doorway(double edge, double leanDeg, double aside, int side, WeaponId Id = WeaponId::M4A1, double crouch = 0.0, bool leftHanded = false, bool aiming = true)
 	{
 		// Jambs 13 cm deep with 2.4 cm of casing on each face.
 		Frame = side > 0 ? World{{{{45, -500, 0}, {62.8, edge, 300}}}} : World{{{{45, -edge, 0}, {62.8, 500, 300}}}};
@@ -684,26 +707,35 @@ struct Doorway
 		PeekInput in;
 		in.LeanDeg = leanDeg * side;
 		in.Posture.Crouch = crouch;
-		in.Aiming = true;
+		in.Aiming = aiming;
+		const double hand = leftHanded ? -1.0 : 1.0;
+		in.HandSide = hand;
+		in.GunSideCm = (aiming ? SightedHold(Id).y : HipHold(Id).y) * hand;
 		Settle(peek, in, Frame);
 
 		Pose.Lean.AngleDeg = in.LeanDeg;
 		Pose.Lean.Posture.Crouch = crouch;
 		Gait gait;
 		GaitInput stand;
-		stand.Hold = stand.Aim = 1.0;
-		stand.Corner = peek.Side();
+		stand.Hold = 1.0;
+		stand.Aim = aiming ? 1.0 : 0.0;
+		// Somebody left-handed stands as somebody right-handed does at the other corner.
+		stand.Corner = peek.Side() * hand;
+		Pose = leftHanded ? Mirrored(Pose) : Pose;
 		for (int i = 0; i < 120; ++i)
 		{
 			gait.Update(Pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
 		}
+		Pose = leftHanded ? Mirrored(Pose) : Pose;
 		const double lean = (in.LeanDeg + peek.CantDeg()) * DegToRad;
-		const Vec3 eye = Pose.EyePoint(), y{0, std::cos(lean), -std::sin(lean)}, z{0, std::sin(lean), std::cos(lean)}, held = SightedHold(Id);
+		const Vec3 eye = Pose.EyePoint(), y{0, std::cos(lean), -std::sin(lean)}, z{0, std::sin(lean), std::cos(lean)};
+		Vec3 held = aiming ? SightedHold(Id) : HipHold(Id);
+		held.y *= hand;
 		GunHold hold;
 		hold.Id = Id;
 		hold.Firmness = 1.0;
-		hold.Gun = {eye + Vec3{held.x, peek.GunSlide(eye.y), 0} + y * held.y + z * held.z, {1, 0, 0}, y, z};
-		HoldGun(Pose, hold);
+		hold.Gun = {eye + Vec3{held.x, peek.GunSlide((eye + y * held.y + z * (held.z + GetWeapon(Id).SightHeightCm)).y), 0} + y * held.y + z * held.z, {1, 0, 0}, y, z};
+		HoldEitherWay(Pose, hold, leftHanded ? 1.0 : 0.0);
 		Gun = {hold.Gun.Origin, hold.Gun.Origin + Vec3{GetWeapon(Id).MuzzleForwardCm, 0, 0}};
 	}
 
@@ -749,6 +781,30 @@ struct Doorway
 		return static_cast<double>(seen) / all;
 	}
 };
+
+/** The mirror is exact for what a guard sees, and which hand shows less of the player round which corner. */
+void WhichHandShowsLess()
+{
+	for (const bool aiming : {false, true})
+	{
+		for (const WeaponId id : {WeaponId::M4A1, WeaponId::Glock17})
+		{
+			struct Place { double Edge, Lean; };
+			for (const Place& p : aiming ? std::vector<Place>{{22, 24}, {30, 31}} : std::vector<Place>{{22, 6}, {22, 9}, {30, 12}})
+			{
+				for (const double crouch : {0.0, 1.0})
+				{
+					const auto seen = [&](int side, bool left) { return 100.0 * Doorway(p.Edge, p.Lean, 40, side, id, crouch, left, aiming).Counted(); };
+					const double rightRight = seen(1, false), rightLeft = seen(1, true), leftLeft = seen(-1, true), leftRight = seen(-1, false);
+					EXPECT_NEAR(leftLeft, rightRight, .4);
+					EXPECT_NEAR(leftRight, rightLeft, .4);
+					std::printf("  %s, %-8s %s, edge %.0f, %2.0f degrees: hand on the corner's side %4.1f %% seen, the other hand %4.1f %%\n", aiming ? "aiming       " : "round the edge", GetWeapon(id).Name,
+						crouch > 0.0 ? "kneeling" : "standing", p.Edge, p.Lean, rightRight, rightLeft);
+				}
+			}
+		}
+	}
+}
 
 /** Kneeling, the lean goes from side to side and the edge with it: the feet stay, nothing jumps. */
 void KneelingFeetStay()
@@ -831,8 +887,8 @@ void DoorwayShowsWhatTheGameMeasures()
 	{
 		for (const auto& [lean, seen] : place.Seen)
 		{
-			// Four points, and one for poses that changed since.
-			EXPECT_NEAR(Doorway(place.Edge, lean, place.Aside, 1).Share(), seen, 0.05);
+			// Four points, and a little for poses that changed since: people bend sideways from the waist now.
+			EXPECT_NEAR(Doorway(place.Edge, lean, place.Aside, 1).Share(), seen, 0.055);
 		}
 	}
 	std::printf("  door, edge 22, 31 degrees: %.0f %% seen from straight ahead, %.0f %% from 60 cm aside\n", 100.0 * Doorway(22, 31, 0, -1).Share(), 100.0 * Doorway(22, 31, 60, -1).Share());
@@ -844,7 +900,10 @@ int main()
 	DoorwayShowsWhatTheGameMeasures();
 	KneelingFeetStay();
 	FindsEdges();
+	WhichHandShowsLess();
 	HandsCarryTheGun();
+	HandsChangeAtTheEdge();
+	PlaysRoundACorner();
 	SeesTheWallComing();
 	TurningKeepsTheGunLevel();
 	GunGoesFirst();

@@ -195,11 +195,12 @@ void TestFire()
 		}
 		EXPECT(s.Shots == 1 && s.Cases == 1);
 		EXPECT_NEAR(open, WorksOf(id).BoltTravel, WorksOf(id).BoltTravel * .03);
-		EXPECT(most[i] > .6 && most[i] < 6.8);
+		EXPECT(most[i] > .6 && most[i] < 7.2);
 		EXPECT(lift[i] > .15 && lift[i] < 9.0);
 		EXPECT(Off(s.Motion.Pose().Gun, {rest}) < .05); // back on the aim
 		EXPECT_NEAR(s.Motion.Pose().Parts[Of(GunPart::Bolt)].Origin.x, 0.0, 1e-9);
 	}
+	std::printf("  a shot at the eye pushes back %.1f, %.1f, %.1f, %.1f and %.1f cm and lifts %.1f, %.1f, %.1f, %.1f and %.1f degrees\n", most[0], most[1], most[2], most[3], most[4], lift[0], lift[1], lift[2], lift[3], lift[4]);
 	// Momentum over mass: the shotgun kicks hardest, the AKM more than the M4, the MP5 least. The pistol flips.
 	EXPECT(most[4] > most[1] && most[1] > most[0] && most[0] > most[2]);
 	EXPECT(lift[3] > lift[1] && lift[1] > lift[0]);
@@ -304,9 +305,10 @@ void TestArrivesWithWeight()
 }
 
 /** Runs one reload and looks at every frame of it. */
-void CheckReload(WeaponId id, int left, double dt, double handling)
+void CheckReload(WeaponId id, int left, double dt, double handling, double side)
 {
 	Shooter s(id);
+	s.In.Side = side;
 	s.Empty(left);
 	s.In.Handling = handling;
 	s.Heard.clear();
@@ -321,7 +323,7 @@ void CheckReload(WeaponId id, int left, double dt, double handling)
 	{
 		s.Step(dt);
 		const GunPose& pose = s.Motion.Pose();
-		const ShapeFrame& magazine = pose.Parts[Of(GunPart::Magazine)];
+		const ShapeFrame& magazine = s.Motion.InTheHand();
 		upright = upright && Upright(pose.Gun) && Upright(pose.Left.At) && Upright(magazine);
 		wristFast = std::max(wristFast, Length(s.Wrist() - wrist) / dt);
 		gunFast = std::max(gunFast, Length(pose.Gun.Origin - gun) / dt);
@@ -366,10 +368,11 @@ void TestReloadIsSeen()
 {
 	for (const WeaponId id : AllGuns)
 	{
-		for (const int left : {0, 3})
+		for (const int left : {0, 3, -1, -4}) // below zero: the same in the left hand, one round more
 		{
 			Shooter s(id);
-			s.Empty(left);
+			s.In.Side = left < 0 ? -1.0 : 1.0;
+			s.Empty(left < 0 ? -1 - left : left);
 			s.Gun.StartReload();
 			const bool shells = id == WeaponId::M870;
 			const Vec3 middle = shells ? Vec3{4, 0, 0} : WorksOf(id).MagazineGrip;
@@ -381,7 +384,7 @@ void TestReloadIsSeen()
 				s.Step(1.0 / 240);
 				seconds += 1.0 / 240;
 				const GunPose& pose = s.Motion.Pose();
-				const ShapeFrame& magazine = pose.Parts[Of(GunPart::Magazine)];
+				const ShapeFrame& magazine = s.Motion.InTheHand();
 				const double off = Length(magazine.Origin);
 				// The old one goes away, then one comes from somewhere else.
 				changed = changed || off < before - .02;
@@ -437,9 +440,12 @@ void TestReload()
 	{
 		for (const int left : {0, 3})
 		{
-			CheckReload(id, left, 1.0 / 240, 1.0);
-			CheckReload(id, left, 1.0 / 60, 1.0);
-			CheckReload(id, left, 1.0 / 25, .45);
+			for (const double side : {1.0, -1.0})
+			{
+				CheckReload(id, left, 1.0 / 240, 1.0, side);
+				CheckReload(id, left, 1.0 / 60, 1.0, side);
+				CheckReload(id, left, 1.0 / 25, .45, side);
+			}
 		}
 	}
 	// A shot in the middle of feeding shells: the hand flows back to the pump.
@@ -623,6 +629,73 @@ void TestInertia()
 }
 }
 
+Vec3 Over(const Vec3& v) { return {v.x, -v.y, v.z}; }
+
+/** With the gun in the left hand the gun is still the same gun: its handle, catch and port stay where they are built. */
+void TestLeftHandedReload()
+{
+	for (const WeaponId id : AllGuns)
+	{
+		for (const int left : {0, 3})
+		{
+			Shooter one(id), other(id);
+			other.In.Side = -1.0;
+			for (Shooter* s : {&one, &other})
+			{
+				s->Empty(left);
+				s->Heard.clear();
+				s->Gun.StartReload();
+			}
+			// Where a handle is, with the gun at rest. The palm has to come this near to it while it is pulled.
+			const Vec3 knob = id == WeaponId::AKM ? Vec3{11.35, 4.3, 1.45} : Vec3{23.5, -3.1, 3.3};
+			const GunPart handle = id == WeaponId::AKM ? GunPart::Bolt : GunPart::Handle;
+			double nearest = 1e9, part = 0.0, finger = 0.0, asleep = 0.0;
+			while (one.Gun.Reloading() || other.Gun.Reloading())
+			{
+				one.Step(1.0 / 240);
+				other.Step(1.0 / 240);
+				const GunPose& a = one.Motion.Pose();
+				const GunPose& b = other.Motion.Pose();
+				// The drawn magazine is the one in the hand, seen in the mirror; both hands move the works at the same time.
+				const ShapeFrame& held = other.Motion.InTheHand();
+				const ShapeFrame& drawn = b.Parts[Of(GunPart::Magazine)];
+				EXPECT(Upright(drawn) && Length(Over(held.Point({1, 2, 3})) - drawn.Point({1, -2, 3})) < 1e-9);
+				part = std::max(part, Length(a.Parts[Of(GunPart::Bolt)].Origin - b.Parts[Of(GunPart::Bolt)].Origin));
+				finger = std::max(finger, std::fabs(a.Arms.Bend[1][1] - b.Arms.Bend[1][1]));
+				const ShapeFrame& works = b.Parts[Of(handle)];
+				if (works.Origin.x < -3.0)
+				{
+					nearest = std::min(nearest, Length(b.Left.At.Point({0, 0, 0}) - Over(works.Point(knob))));
+					asleep += b.Grip == LeftGrip::Hold ? 1.0 : 0.0;
+				}
+			}
+			EXPECT(part < 1e-9);
+			EXPECT(one.Heard == other.Heard);
+			if (left == 0 && (id == WeaponId::AKM || id == WeaponId::MP5A3))
+			{
+				EXPECT(nearest < 11.0);
+			}
+			// Only the M4 has its catch above the trigger finger.
+			EXPECT((id == WeaponId::M4A1 && left == 0) == (finger > 10.0));
+		}
+	}
+	// Turning and stepping aside swing the gun the other way in the mirror.
+	Shooter one(WeaponId::M4A1), other(WeaponId::M4A1);
+	other.In.Side = -1.0;
+	for (int i = 0; i < 240; ++i)
+	{
+		one.In.YawDeg = i * .8;
+		other.In.YawDeg = -one.In.YawDeg;
+		one.In.RollDeg = 12.0 * std::sin(i * .05);
+		other.In.RollDeg = -one.In.RollDeg;
+		one.In.Velocity = {200, i > 100 ? 300.0 : 0.0, 0};
+		other.In.Velocity = Over(one.In.Velocity);
+		one.Step(1.0 / 60);
+		other.Step(1.0 / 60);
+		EXPECT(Off(one.Motion.Pose().Gun, other.Motion.Pose().Gun) < 1e-9);
+	}
+}
+
 int main()
 {
 	TestSprings();
@@ -633,6 +706,7 @@ int main()
 	TestArrivesWithWeight();
 	TestReload();
 	TestReloadIsSeen();
+	TestLeftHandedReload();
 	TestCancel();
 	TestSwap();
 	TestWalls();

@@ -1,0 +1,805 @@
+[
+ {
+  "id": "Street/MarkArrow",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkArrow/MarkArrow.glb",
+    "sha256": "e330150cd79d1806a425aedff55f24eafa33811014c90bc5a4a807a14bf5e4a7",
+    "bytes": 1792
+   },
+   {
+    "path": "Street/Maps/RoadWords_color.jpg",
+    "sha256": "91d912a9228ad97138197b5f62c44809b818eca78fcba2a8fedb9e16e52c98c4",
+    "bytes": 446013
+   },
+   {
+    "path": "Street/Maps/RoadWords_mask.png",
+    "sha256": "188842873620346498fdde21c6d7a19297974a13c9477ab5e4b95ac7c99d9e49",
+    "bytes": 714782
+   },
+   {
+    "path": "Street/Maps/RoadWords_normal.jpg",
+    "sha256": "9f7f6d3bd578537e4fa806451ed4f50d80d03b9595f50332a87a4f5ec814e716",
+    "bytes": 606858
+   },
+   {
+    "path": "Street/Maps/RoadWords_orm.jpg",
+    "sha256": "c80ea33e6bf253bdb6f120d52fdd68dfbc2f1bef0ac024eee11494a315fd10fe",
+    "bytes": 825434
+   }
+  ],
+  "main": "Street/MarkArrow/MarkArrow.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadWords_color.jpg",
+    "normal": "Street/Maps/RoadWords_normal.jpg",
+    "orm": "Street/Maps/RoadWords_orm.jpg",
+    "mask": "Street/Maps/RoadWords_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 16,
+  "box_cm": [
+   [
+    -120.0,
+    -29.0,
+    0.2
+   ],
+   [
+    120.0,
+    29.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkArrowLeft",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkArrowLeft/MarkArrowLeft.glb",
+    "sha256": "1d064b763af0eb6d064d2b17c1896d908ac333f9f3100941dc8a1721b517b9c8",
+    "bytes": 1800
+   },
+   {
+    "path": "Street/Maps/RoadWords_color.jpg",
+    "sha256": "91d912a9228ad97138197b5f62c44809b818eca78fcba2a8fedb9e16e52c98c4",
+    "bytes": 446013
+   },
+   {
+    "path": "Street/Maps/RoadWords_mask.png",
+    "sha256": "188842873620346498fdde21c6d7a19297974a13c9477ab5e4b95ac7c99d9e49",
+    "bytes": 714782
+   },
+   {
+    "path": "Street/Maps/RoadWords_normal.jpg",
+    "sha256": "9f7f6d3bd578537e4fa806451ed4f50d80d03b9595f50332a87a4f5ec814e716",
+    "bytes": 606858
+   },
+   {
+    "path": "Street/Maps/RoadWords_orm.jpg",
+    "sha256": "c80ea33e6bf253bdb6f120d52fdd68dfbc2f1bef0ac024eee11494a315fd10fe",
+    "bytes": 825434
+   }
+  ],
+  "main": "Street/MarkArrowLeft/MarkArrowLeft.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadWords_color.jpg",
+    "normal": "Street/Maps/RoadWords_normal.jpg",
+    "orm": "Street/Maps/RoadWords_orm.jpg",
+    "mask": "Street/Maps/RoadWords_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 16,
+  "box_cm": [
+   [
+    -120.0,
+    -45.0,
+    0.2
+   ],
+   [
+    120.0,
+    45.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkBar",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkBar/MarkBar.glb",
+    "sha256": "299abf6e43e1edf3f3947e075a279d181e940289d4ae13a1a2228ebd9b74d0fd",
+    "bytes": 1552
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkBar/MarkBar.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 8,
+  "box_cm": [
+   [
+    -150.0,
+    -26.0,
+    0.2
+   ],
+   [
+    150.0,
+    26.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkBarB",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkBarB/MarkBarB.glb",
+    "sha256": "5ffed77e8b82eae9854b9b8d191b80d664bb0a194a1ed3512723451f7273903d",
+    "bytes": 1552
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkBarB/MarkBarB.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 8,
+  "box_cm": [
+   [
+    -150.0,
+    -26.0,
+    0.2
+   ],
+   [
+    150.0,
+    26.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkBarC",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkBarC/MarkBarC.glb",
+    "sha256": "e401b4a140f5c2afd48e08887f5f3ec6699c558baa2472dea3be8ddd73c656c3",
+    "bytes": 1552
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkBarC/MarkBarC.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 8,
+  "box_cm": [
+   [
+    -150.0,
+    -26.0,
+    0.2
+   ],
+   [
+    150.0,
+    26.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkBus",
+  "kind": "static_mesh",
+  "title": "Road marking BUS",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkBus/MarkBus.glb",
+    "sha256": "86c9b31cee783b0da17a174984dd5cc5323969ecb579b4670c9ea813abc50cf2",
+    "bytes": 1788
+   },
+   {
+    "path": "Street/Maps/RoadWords_color.jpg",
+    "sha256": "91d912a9228ad97138197b5f62c44809b818eca78fcba2a8fedb9e16e52c98c4",
+    "bytes": 446013
+   },
+   {
+    "path": "Street/Maps/RoadWords_mask.png",
+    "sha256": "188842873620346498fdde21c6d7a19297974a13c9477ab5e4b95ac7c99d9e49",
+    "bytes": 714782
+   },
+   {
+    "path": "Street/Maps/RoadWords_normal.jpg",
+    "sha256": "9f7f6d3bd578537e4fa806451ed4f50d80d03b9595f50332a87a4f5ec814e716",
+    "bytes": 606858
+   },
+   {
+    "path": "Street/Maps/RoadWords_orm.jpg",
+    "sha256": "c80ea33e6bf253bdb6f120d52fdd68dfbc2f1bef0ac024eee11494a315fd10fe",
+    "bytes": 825434
+   }
+  ],
+  "main": "Street/MarkBus/MarkBus.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadWords_color.jpg",
+    "normal": "Street/Maps/RoadWords_normal.jpg",
+    "orm": "Street/Maps/RoadWords_orm.jpg",
+    "mask": "Street/Maps/RoadWords_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 16,
+  "box_cm": [
+   [
+    -120.0,
+    -76.0,
+    0.2
+   ],
+   [
+    120.0,
+    76.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkDash",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkDash/MarkDash.glb",
+    "sha256": "5a83053aa63d292a9fc4f537bf1ec224798b245423c6705cb55e753b783e8db5",
+    "bytes": 1580
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkDash/MarkDash.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 8,
+  "box_cm": [
+   [
+    -140.0,
+    -7.0,
+    0.2
+   ],
+   [
+    140.0,
+    7.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkKerbYellow",
+  "kind": "static_mesh",
+  "title": "Yellow kerb paint",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkKerbYellow/MarkKerbYellow.glb",
+    "sha256": "c6f5380e9e472e7ec291ae90b06e83494c0175bbf442c05abf3974b4c628ceee",
+    "bytes": 1820
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkKerbYellow/MarkKerbYellow.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 14,
+  "box_cm": [
+   [
+    -90.0,
+    1.2,
+    -11.6
+   ],
+   [
+    90.0,
+    17.1,
+    1.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkLine",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkLine/MarkLine.glb",
+    "sha256": "495384dd83be4dfb2f29d34e152a717770561927ae75f62f98f6d9310015a371",
+    "bytes": 1552
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkLine/MarkLine.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 8,
+  "box_cm": [
+   [
+    -150.0,
+    -15.0,
+    0.2
+   ],
+   [
+    150.0,
+    15.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkStop",
+  "kind": "static_mesh",
+  "title": "Road marking STOP",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkStop/MarkStop.glb",
+    "sha256": "24f0ffa6addc3b2ece182b4d31261c0198dd7f641ef3d84d590deb22c7ff01a7",
+    "bytes": 1756
+   },
+   {
+    "path": "Street/Maps/RoadWords_color.jpg",
+    "sha256": "91d912a9228ad97138197b5f62c44809b818eca78fcba2a8fedb9e16e52c98c4",
+    "bytes": 446013
+   },
+   {
+    "path": "Street/Maps/RoadWords_mask.png",
+    "sha256": "188842873620346498fdde21c6d7a19297974a13c9477ab5e4b95ac7c99d9e49",
+    "bytes": 714782
+   },
+   {
+    "path": "Street/Maps/RoadWords_normal.jpg",
+    "sha256": "9f7f6d3bd578537e4fa806451ed4f50d80d03b9595f50332a87a4f5ec814e716",
+    "bytes": 606858
+   },
+   {
+    "path": "Street/Maps/RoadWords_orm.jpg",
+    "sha256": "c80ea33e6bf253bdb6f120d52fdd68dfbc2f1bef0ac024eee11494a315fd10fe",
+    "bytes": 825434
+   }
+  ],
+  "main": "Street/MarkStop/MarkStop.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadWords_color.jpg",
+    "normal": "Street/Maps/RoadWords_normal.jpg",
+    "orm": "Street/Maps/RoadWords_orm.jpg",
+    "mask": "Street/Maps/RoadWords_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 16,
+  "box_cm": [
+   [
+    -120.0,
+    -100.0,
+    0.2
+   ],
+   [
+    120.0,
+    100.0,
+    0.2
+   ]
+  ]
+ },
+ {
+  "id": "Street/MarkYellow",
+  "kind": "static_mesh",
+  "title": "Road marking",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground_marks.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/MarkYellow/MarkYellow.glb",
+    "sha256": "61547dae56699301f0ff825aced2e1415cc71ea0569bd3c20a0410d92611be56",
+    "bytes": 1556
+   },
+   {
+    "path": "Street/Maps/RoadLines_color.jpg",
+    "sha256": "58e57fdcb86a5ffee0a4c66772720b9f885daf224a0ab67e31e92a4c0692020c",
+    "bytes": 386513
+   },
+   {
+    "path": "Street/Maps/RoadLines_mask.png",
+    "sha256": "65423398b32c6a474cbea7686fa950da18cebc292933cac5208f635260fc0ee8",
+    "bytes": 937395
+   },
+   {
+    "path": "Street/Maps/RoadLines_normal.jpg",
+    "sha256": "265b5bcd806bb3ee13565e735b82202451779af9e2b0decf3dcef7465de98812",
+    "bytes": 586999
+   },
+   {
+    "path": "Street/Maps/RoadLines_orm.jpg",
+    "sha256": "9eab3f6a256c617e4baf71ac893dc52fbaa07e62b2d801641fbcbcc62267c18b",
+    "bytes": 564220
+   }
+  ],
+  "main": "Street/MarkYellow/MarkYellow.glb",
+  "materials": {
+   "RoadPaint": {
+    "color": "Street/Maps/RoadLines_color.jpg",
+    "normal": "Street/Maps/RoadLines_normal.jpg",
+    "orm": "Street/Maps/RoadLines_orm.jpg",
+    "mask": "Street/Maps/RoadLines_mask.png",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 8,
+  "box_cm": [
+   [
+    -150.0,
+    -17.0,
+    0.2
+   ],
+   [
+    150.0,
+    17.0,
+    0.2
+   ]
+  ]
+ }
+]

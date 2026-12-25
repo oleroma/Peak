@@ -208,6 +208,7 @@ public:
 	void Update(BodyPose& pose, const GaitInput& in, double dt, const Ground& ground)
 	{
 		dt = Clamp(dt, 1e-5, .25);
+		Under = Vec3{-3, -1, 0} * (1.0 - in.Shouldered) + Vec3{-5, -9, 0} * in.Shouldered; // the stock is in the shoulder, so he stands to the left of it
 		if (!Started || Length(in.Position - Last) > 250.0) // spawned, or put somewhere else
 		{
 			const BodyBones none;
@@ -334,20 +335,25 @@ private:
 		const Vec3 rolled{v.x, v.y * cr + v.z * sr, v.z * cr - v.y * sr};
 		return Yawed({rolled.x * cb + rolled.z * sb, rolled.y, rolled.z * cb - rolled.x * sb}, t.Yaw);
 	}
-	static BoneFrame FrameOf(const Tilt& t) { return {{}, Tilted({1, 0, 0}, t), Tilted({0, 1, 0}, t), Tilted({0, 0, 1}, t)}; }
+	/** A tilted part of a body that leans besides: around the line of sight, whichever way the part itself is turned. */
+	static BoneFrame FrameOf(const Tilt& t, double leanDeg)
+	{
+		const Tilt lean{0.0, 0.0, leanDeg};
+		return {{}, Tilted(Tilted({1, 0, 0}, t), lean), Tilted(Tilted({0, 1, 0}, t), lean), Tilted(Tilted({0, 0, 1}, t), lean)};
+	}
 	/** Moves a frame so that a point of the upright body ends up at a given place. */
 	static void Pin(BoneFrame& frame, const Vec3& standing, const Vec3& place) { frame.Origin = place - frame.Turn(standing); }
 
 	// ------------------------------------------------------------ feet
 
-	/** Where a foot belongs when nobody moves, in the body frame. */
-	static Vec3 StandingAt(int side, double hold, double crouch, double& yaw)
+	/** Where a foot belongs when nobody moves, in the body frame: on both sides of the hips, which Under holds. */
+	Vec3 StandingAt(int side, double hold, double crouch, double& yaw) const
 	{
 		const double s = side == 0 ? -1.0 : 1.0;
-		yaw = side == 0 ? Lerp(-9, -3, hold) : Lerp(11, 36, hold); // with a gun the firing side stands back and opens
-		const Vec3 easy{side == 0 ? 2.5 : -2.5, 10.0 * s, 0}, ready{side == 0 ? 17.0 : -20.0, 15.0 * s, 0};
+		yaw = side == 0 ? Lerp(-9, 6, hold) : Lerp(11, 42, hold); // with a gun the firing side stands back and opens
+		const Vec3 easy{side == 0 ? 2.5 : -2.5, 10.0 * s, 0}, ready{side == 0 ? 15.0 : -16.0, 15.5 * s, 0};
 		const Vec3 kneeling{side == 0 ? 25.0 : -63.0, 11.5 * s, 0};
-		return (easy * (1.0 - hold) + ready * hold) * (1.0 - crouch) + kneeling * crouch;
+		return (easy * (1.0 - hold) + (ready + Under) * hold) * (1.0 - crouch) + kneeling * crouch;
 	}
 
 	template <typename Ground>
@@ -730,7 +736,7 @@ private:
 			const Vec3 dir = Normalized({later.x, later.y, 0}, {in.Velocity.x / flat, in.Velocity.y / flat, 0});
 			const double narrow = Lerp(Lerp(8.5, 6.0, Now.Run), 4.0, Now.Sprint) + 4.0 * crouch + 3.0 * in.Limp;
 			const double before = Lerp(Lerp(Lerp(.46, .36, Now.Run), .29, Now.Sprint), .5, Level * (1.0 - std::max(Forwards, 0.0)));
-			target = in.Position + dir * (left + Now.Length * Now.Duty * before) + Yawed({0, narrow * s, 0}, in.YawDeg + HipYaw.X) + Yawed({-6.0 * Level, Aside, 0}, in.YawDeg); // under the hips, which a gun in front pushes back
+			target = in.Position + dir * (left + Now.Length * Now.Duty * before) + Yawed({0, narrow * s, 0}, in.YawDeg + HipYaw.X) + Yawed({-6.0 * Level, Aside + Under.y * in.Hold, 0}, in.YawDeg); // under the hips, which a gun in front pushes back
 			yaw = in.YawDeg + HipYaw.X * 1.15 + 6.0 * s * (1.0 - Now.Sprint);
 		}
 		else if (Braking)
@@ -875,7 +881,7 @@ private:
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
 			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X
 			+ carry * go * (5.0 * run + 3.0 * sprint) + 6.0 * in.Shouldered * in.Aim * ready * up * (1.0 - .7 * crouch);
-		chest.Roll = lean + (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 8.0 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
+		chest.Roll = (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 8.0 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
 		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X
 			+ 9.0 * bladed - 14.0 * isosceles;
 		const double twisted = Wrap(Feet[0].Yaw + Wrap(Feet[1].Yaw - Feet[0].Yaw) * .5 - in.YawDeg - Lerp(1, 16.5, hold)), turned = Clamp(twisted, -50.0, 50.0) * (1.0 - Ramp(std::fabs(twisted), 110, 180));
@@ -886,16 +892,15 @@ private:
 		const double tucked = std::max(AtLeft.Step(in.Corner < 0.0 ? 1.0 : 0.0, 14.0, dt), Ramp(-lean, 0, 14)) * crouch * ready * (1.0 - go) * up;
 		chest.Yaw -= 22.0 * tucked;
 		hips.Yaw -= 10.0 * tucked;
-		hips.Roll = .28 * lean - (Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
+		hips.Roll = -(Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
 		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
-		const double square = 1.0 - std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
+		const double square = 1.0 - (1.0 - in.Shouldered) * std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
 		// Seen from outside, the chest squares up behind a stock and moves over to the left under the head, so that the butt
 		// stands between collarbone and shoulder and not at the throat, and the head has to tip less to reach the sights.
 		const double cheek = in.Shouldered * in.Aim * ready * (1.0 - isosceles), pocket = cheek * square;
-		chest.Yaw -= (10.0 - 6.0 * bladed) * pocket;
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
-		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) - 10.5 * pocket + HeadRoll.X;
+		head.Roll = (7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) - 10.5 * pocket + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
 
 		// Where the head goes: with the aim, and a little with every step. Over a gun it stays level, because the player
@@ -907,7 +912,8 @@ private:
 		height -= (Buckle[0].X + Buckle[1].X) * 5.0 * up;
 		const Vec3 eye = pose.AimPoint({0, 0, 165});
 		Vec3 centre = eye + Vec3{3.0 * in.Aim + 2.5 * ahead * up + (2.0 + 2.0 * carry) * sprint + 7.0 * carry * go * run, (.9 * go * stand + .7 * idle * shift) * steady + 2.0 * onBad * bad, height};
-		centre = centre - (pose.AimPoint({0, 1, 0}) - pose.AimPoint({})) * (6.0 * pocket + 4.0 * (cheek - pocket)); // the stock runs along the right cheek and not into the mouth
+		// The stock runs along the right cheek and not into the mouth. Before it comes up he already stands to its left, see ShoulderedHold.
+		centre = centre - (pose.AimPoint({0, 1, 0}) - pose.AimPoint({})) * (6.0 * pocket + 4.0 * (cheek - pocket) + 6.0 * in.Shouldered * (1.0 - in.Aim) * ready * (1.0 - isosceles));
 
 		// Whoever brakes hard leans back against it and sinks into the knees.
 		const Vec3 against = Yawed(StopWay, -in.YawDeg) * (Stopped.X * up * (1.0 - .4 * ready)); // less with the gun up, or the arms would not reach it
@@ -928,32 +934,40 @@ private:
 		head.Roll += pain.Head.Roll;
 		head.Yaw += pain.Head.Yaw;
 		centre += pain.Shift;
-		b.Head = FrameOf(head);
-		b.Chest = FrameOf(chest);
-		b.Pelvis = FrameOf(hips);
-		const Vec3 neck{-1.5, 0, 150}, waist{-1.5, 0, 106};
+		// Ribs and gun lean as one, the neck keeps the head a little more level, and the hips take two fifths of it: so do people
+		// who were filmed looking round a corner. The waist bends for the rest.
+		BoneFrame level = FrameOf(head, lean); // the head as if it leaned as far as the gun, to hang the ribs on
+		b.Head = FrameOf(head, lean * .92);
+		b.Chest = FrameOf(chest, lean);
+		b.Pelvis = FrameOf(hips, lean * .4);
+		const Vec3 neck{-1.5, 0, 150}, ribs{-2, 0, 114}, sacrum{-2, 0, 98};
 		const double sway = (1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad);
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
-		const Vec3 nod = (Vec3{8, 0, 0} - b.Head.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
+		const Vec3 nod = (Vec3{8, 0, 0} - level.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
 		const Vec3 kept = nod * std::min(1.0, 4.0 / std::max(Length(nod), 1e-9));
 		// On the sights the chest comes up behind the stock and the head leans over it, so that the gun ends at a shoulder.
 		// The hips hardly go with it, the feet none.
 		// At a left corner, and leaning far to the left anywhere, the chest stays behind instead: there it would be the
 		// first thing to be seen. To the right it goes less than half as far, so that neither side is much the better one to peek from.
 		const double braced = square * in.Aim * ready * (1.0 - isosceles);
-		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced + Vec3{-4.0, -4.0, 1.5} * pocket
+		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced + Vec3{-1.0, 3.0, -2.0} * pocket
 			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0}; // leaning or looking up and down, as far from the butt as when level
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
 			Pin(b.Head, {0, 0, 165}, centre + nod);
-			Pin(b.Chest, neck, b.Head.Point(neck) - kept + b.Chest.Turn(brace));
-			Pin(b.Pelvis, waist, b.Chest.Point(waist) - b.Chest.Turn({brace.x * .85, brace.y * .85, 0}) + Vec3{0, sway, 0} - b.Chest.Z * slide);
+			Pin(level, {0, 0, 165}, centre + nod);
+			Pin(b.Chest, neck, level.Point(neck) - kept + b.Chest.Turn(brace));
+			// The spine bends evenly between ribs and hips, so the hips are where the chest and the tilt of both put them.
+			Pin(b.Pelvis, sacrum, b.Chest.Point(ribs) - Normalized(b.Chest.Z + b.Pelvis.Z) * (ribs.z - sacrum.z + slide) + Vec3{0, sway, 0});
 		};
 		hang();
 
 		// Feet into the body frame, and the body down to where both of its legs still reach.
-		const double leg = 42.1 + stature * .5, calf = 42.2 + stature * .5;
+		// Behind a stock the chest comes up, and the eyes stay at the height of somebody who stands straight: only a taller man
+		// has his heels on the ground then, and his knees bent a little.
+		const double tall = (2.4 + 3.4 * Ramp(lean, 0, LeanPose::FullLeanDeg)) * hold * (1.0 - crouch) * up;
+		const double leg = 42.1 + (stature + tall) * .5, calf = 42.2 + (stature + tall) * .5;
 		Sole soles[2];
 		double drop = 0.0;
 		for (int i = 0; i < 2; ++i)
@@ -986,7 +1000,7 @@ private:
 			{
 				// Starting, stopping and turning round leave a foot far off. What the waist cannot give then, the heel does.
 				const double most = std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 400.0));
-				const double lack = std::max(-gap.z - most - WaistGives, 0.0) * weight * ready, base = std::max(foot.Pitch, 0.0) * DegToRad;
+				const double lack = std::max(-gap.z - most - Lerp(9.0, WaistGives, go), 0.0) * weight * ready, base = std::max(foot.Pitch, 0.0) * DegToRad;
 				if (lack > 0.0 && base < 1.0)
 				{
 					// The ankle turns over the toes on a radius of 17 cm, and lies 28 degrees up on it with a flat sole.
@@ -1057,7 +1071,7 @@ private:
 		}
 		b.Body = true;
 		Swing(b, crouch, sit, go, run, sprint, breath * deep);
-		b.Shoulder[1] += b.Chest.Turn({2.5, -1.5, 2.5}) * braced; // comes up to meet the stock
+		b.Shoulder[1] += b.Chest.Turn(Vec3{2.5, -1.5, 2.5} * braced + Vec3{1.0, -1.5, 3.5} * pocket); // comes up to meet the stock
 		Nurse(b, in);
 	}
 
@@ -2041,6 +2055,7 @@ private:
 	double Time = 0.0, Cycle = 0.0, Breath = 0.0, Tired = 0.0, Forwards = 1.0, Slope = 0.0, FallSpeed = 0.0;
 	double Level = 0.0;  // 1 upright with a gun, the head kept level
 	double Aside = 0.0;  // cm that the feet go to the side with the hips of somebody who leans
+	Vec3 Under{-3, 0, 0}; // where the hips of somebody with a gun are when they stand upright, in the body frame
 	static constexpr double TravelAhead = 66.0, TravelAside = 50.0; // cm that a foot stays behind while the body goes on
 	static constexpr double HipShare = .9, WaistGives = 3.0;
 	Stride Now{95, .67, 0, 0};

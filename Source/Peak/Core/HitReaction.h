@@ -3,14 +3,15 @@
 #pragma once
 
 #include "PeakMath.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
 class HitReaction
 {
 public:
-	static constexpr double WildChance = 0.4;      // to fire blindly out of shock
-	static constexpr double ConvulsionChance = 0.6; // to clench the trigger while dying
+	static inline Tuned WildChance{"Damage", "Fires out of shock", 0.4, 0.0, 1.0, 0.05, "", "Chance that a wounded man pulls the trigger blindly."};
+	static inline Tuned ConvulsionChance{"Damage", "Fires while dying", 0.6, 0.0, 1.0, 0.05, "", "Chance of a last burst in a random direction."};
 	static constexpr double LargestThrowDeg = 75.0;
 	static constexpr double LargestFlinchDeg = 28.0; // of someone who fights on
 	static constexpr double SameHitSeconds = 0.1;    // the pellets of one shot count once

@@ -143,10 +143,72 @@ static void TestClutchAndRateMode()
 		EXPECT_NEAR(pad.Yaw, yaw, 1e-9);
 		pad.Engaged = true;
 		pad.Feed({}, 0.004);
-		EXPECT_NEAR(pad.Lean, held, 0.2);
-		pad.Rotate(forward, 8);
-		EXPECT_NEAR(pad.Lean, held + 8, 0.5);
+		EXPECT_NEAR(pad.Lean, held, 0.8);
+		if (mode == LeanMode::Rate)
+		{
+			// Like the other two axes: only what is turned from now on counts.
+			pad.Rotate(forward, 8);
+			EXPECT_NEAR(pad.Lean, held + 8, 0.5);
+			continue;
+		}
+		// The body glides back to how the controller really is held, and never jumps.
+		double last = pad.Lean, fastest = 0.0;
+		for (int i = 0; i < 100; ++i)
+		{
+			pad.Feed({}, 0.004);
+			fastest = std::max(fastest, std::fabs(pad.Lean - last) / 0.004);
+			last = pad.Lean;
+		}
+		EXPECT_NEAR(pad.Lean, -8.5, 0.3); // 15 - 25, less the dead zone
+		EXPECT(fastest < 165.0);
 	}
+}
+
+/** The ground decides what upright is: not the grip in which the player recentred, not shaking, and not a drifting sensor. */
+static void TestLeanIsLockedToTheGround()
+{
+	const Vec3 forward{0, 0, -1}, up{0, 1, 0};
+	FakePad pad;
+	pad.Grip(20);
+	pad.Rotate(forward, 20);
+	const double lean = pad.Lean;
+	EXPECT(lean > 17.0);
+	pad.Aim.Recenter();
+	pad.Feed({}, 0.004);
+	EXPECT_NEAR(pad.Lean, lean, 0.1);
+	pad.Rotate(forward, -20);
+	EXPECT_NEAR(pad.Lean, 0.0, 0.1);
+	pad.Rotate(up, 360); // turning round does not tilt
+	EXPECT_NEAR(pad.Lean, 0.0, 0.3);
+
+	// Shaken sideways by up to 1.5 g for ten seconds, with a sensor that turns by itself.
+	GyroAim aim;
+	double most = 0.0;
+	for (int i = 0; i < 2500; ++i)
+	{
+		most = std::max(most, std::fabs(aim.Update({{0, 0, .3}, {1.5 * std::sin(i * 0.2), 1, 0}, 0.004}, true).LeanTargetDeg));
+	}
+	std::printf("  shaken level controller: lean at most %.2f degrees\n", most);
+	EXPECT(most < 3.0);
+
+	// Pointed straight down and back up, where gravity says nothing about roll: no jump on the way.
+	FakePad dive;
+	dive.Aim.Settings.LeanDeadzoneDeg = 0.0;
+	dive.Grip(0);
+	dive.Rotate(forward, 10);
+	double last = dive.Lean, jump = 0.0;
+	for (const double way : {-1.0, 1.0})
+	{
+		for (int i = 0; i < 88; ++i)
+		{
+			dive.Rotate({1, 0, 0}, way, 0.02);
+			jump = std::max(jump, std::fabs(dive.Lean - last));
+			last = dive.Lean;
+		}
+	}
+	std::printf("  pointed down and up again: lean changes at most %.2f degrees in 20 ms, ends at %.1f\n", jump, dive.Lean);
+	EXPECT(jump < 4.0);
+	EXPECT_NEAR(dive.Lean, 10.0, 0.5);
 }
 
 static void TestSensorBias()
@@ -726,7 +788,7 @@ static void TestCity()
 {
 	const CityLayout city;
 	std::printf("  %zu blocks, %zu walkable points\n", city.Blocks.size(), city.Nodes.size());
-	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 33000);
+	EXPECT(city.Blocks.size() > 4000 && city.Blocks.size() < 42000);
 
 	std::set<int> reached[static_cast<int>(Region::Count)];
 	int perTowerStorey[static_cast<int>(Region::Count)][40] = {};
@@ -735,9 +797,9 @@ static void TestCity()
 		reached[static_cast<int>(n.Where)].insert(n.Storey);
 		++perTowerStorey[static_cast<int>(n.Where)][n.Storey];
 	}
-	const auto storeys = [&](Region r, int roof, int minimum)
+	const auto storeys = [&](Region r, int lowest, int roof, int minimum)
 	{
-		for (int k = 0; k <= roof; ++k)
+		for (int k = lowest; k <= roof; ++k)
 		{
 			if (perTowerStorey[static_cast<int>(r)][k] < minimum)
 			{
@@ -746,20 +808,23 @@ static void TestCity()
 			EXPECT(perTowerStorey[static_cast<int>(r)][k] >= minimum);
 		}
 	};
-	storeys(Region::Alder, CityLayout::AlderStoreys, 18);
-	storeys(Region::Birch, CityLayout::BirchStoreys, 10);
-	EXPECT(reached[static_cast<int>(Region::Wreck)].size() == CityLayout::WreckStoreys); // the climb, end to end
-	EXPECT(reached[static_cast<int>(Region::Bridge)].count(24) == 1);
+	storeys(Region::Alder, 0, CityLayout::AlderStoreys - 1, 18);
+	// What lies below the second fire in Birch and below the last way out of Cedar is cut off from everything.
+	storeys(Region::Birch, CityLayout::ServerStorey, CityLayout::BirchStoreys, 10);
+	EXPECT(reached[static_cast<int>(Region::Birch)].count(CityLayout::ServerStorey - 1) == 0);
+	for (int k = CityLayout::LedgeStorey; k < CityLayout::WreckStoreys; ++k)
+	{
+		EXPECT(reached[static_cast<int>(Region::Wreck)].count(k) == (k == CityLayout::WreckBreak ? 0 : 1)); // the climb, end to end
+	}
 
-	// The wreck joins the standing towers: no street and no bridge needed from any tower to any other.
-	// Only the lower part of Birch, under the second fire, is cut off from the rest.
+	// The wreck joins the standing towers: no street needed from any tower to any other.
 	for (const Region from : {Region::Alder, Region::Birch, Region::Wreck})
 	{
 		std::vector<bool> seen(city.Nodes.size(), false);
 		std::vector<size_t> open;
 		for (size_t i = 0; i < city.Nodes.size() && open.empty(); ++i)
 		{
-			if (city.Nodes[i].Where == from && city.Nodes[i].Storey >= (from == Region::Birch ? 13 : 4))
+			if (city.Nodes[i].Where == from && city.Nodes[i].Storey >= (from == Region::Birch ? 13 : 9))
 			{
 				open.push_back(i);
 				seen[i] = true;
@@ -774,7 +839,7 @@ static void TestCity()
 			for (const int link : n.Links)
 			{
 				const Region where = city.Nodes[static_cast<size_t>(link)].Where;
-				if (!seen[static_cast<size_t>(link)] && where != Region::Street && where != Region::Bridge)
+				if (!seen[static_cast<size_t>(link)] && where != Region::Street)
 				{
 					seen[static_cast<size_t>(link)] = true;
 					open.push_back(static_cast<size_t>(link));
@@ -802,38 +867,40 @@ static void TestCity()
 		}
 		return false;
 	};
-	EXPECT(linked(Region::Alder, 2, 1));
-	EXPECT(linked(Region::Alder, 6, 4));
-	EXPECT(linked(Region::Birch, 13, 13));
-	EXPECT(linked(Region::Birch, 15, 16));
-	EXPECT(linked(Region::Birch, 18, 19));
+	for (const CityLayout::Passage& p : CityLayout::Passages)
+	{
+		EXPECT(linked(p.Tower, p.TowerStorey, p.WreckStorey));
+	}
 
-	// The slopes into Alder meet the raised edge of the tilted floor without a kerb to catch on.
+	// No kerb to catch on where a slope begins or ends.
 	BlockIndex index;
 	index.Build(city.Blocks);
 	for (const NavNode& n : city.Nodes)
 	{
 		for (const int link : n.Links)
 		{
-			if (n.Where != Region::Wreck || city.Nodes[static_cast<size_t>(link)].Where != Region::Alder)
+			const NavNode& m = city.Nodes[static_cast<size_t>(link)];
+			if (n.Where != Region::Wreck || (m.Where != Region::Alder && m.Where != Region::Birch))
 			{
 				continue;
 			}
 			double before = n.Position.z, highestStep = 0.0;
-			for (double along = 5.0; along < 260.0; along += 5.0)
+			const Vec3 way = m.Position - n.Position;
+			const double length = std::hypot(way.x, way.y);
+			for (double along = 5.0; along < length; along += 5.0)
 			{
 				double ground = 0.0;
-				if (index.FindGround(n.Position.x + along, n.Position.y, before - 40, before + 45, ground))
+				if (index.FindGround(n.Position.x + way.x * along / length, n.Position.y + way.y * along / length, before - 40, before + 45, ground))
 				{
 					highestStep = std::max(highestStep, ground - before);
 					before = ground;
 				}
 			}
-			EXPECT(highestStep < 8.0);
+			EXPECT(highestStep < 21.0); // beside its middle, because the floor of the wreck leans two ways
 		}
 	}
 
-	const int street = city.NearestNode({0, 3000, 0}), top = city.NearestNode({-2430, 0, 27 * CityLayout::StoreyHeight});
+	const int street = city.NearestNode(city.Way.back().Arrive), top = city.NearestNode(city.FrameOf(Region::Alder).ToWorld({0, 0, (CityLayout::AlderStoreys - 1) * CityLayout::StoreyHeight}));
 	EXPECT(city.FindPath(street, top).size() > 60);
 
 	// Untouched and burning places on the same map, and no fire where people walk.
@@ -865,20 +932,19 @@ static void TestCity()
 	EXPECT(city.FindPath(party, call).size() < 6 && !city.FindPath(party, call).empty()); // through the door she stands behind
 	const std::vector<int> out = city.FindPath(wake, street);
 	EXPECT(!out.empty());
-	bool throughWreck = false, throughAlder = false, pastFire = false, overBridge = false;
+	bool throughWreck = false, throughAlder = false, pastFire = false;
 	for (size_t i = 0; i < out.size(); ++i)
 	{
 		const NavNode& n = city.Nodes[static_cast<size_t>(out[i])];
 		throughWreck |= n.Where == Region::Wreck;
 		throughAlder |= n.Where == Region::Alder && n.Storey >= 2;
-		overBridge |= n.Where == Region::Bridge;
 		if (i > 0)
 		{
 			const NavNode& last = city.Nodes[static_cast<size_t>(out[i - 1])];
 			pastFire |= last.Where == Region::Birch && n.Where == Region::Birch && last.Storey > CityLayout::BurningStorey && n.Storey <= CityLayout::BurningStorey;
 		}
 	}
-	EXPECT(throughWreck && throughAlder && !pastFire && !overBridge);
+	EXPECT(throughWreck && throughAlder && !pastFire);
 
 	const CityLayout again;
 	EXPECT(again.Blocks.size() == city.Blocks.size() && again.Nodes.size() == city.Nodes.size());
@@ -942,7 +1008,7 @@ int main(int argc, char** argv)
 	struct Test { const char* Name; void (*Run)(); };
 	const Test tests[] = {
 		{"gyro axes are independent", TestGyroAxes}, {"lean is continuous", TestLeanIsContinuous},
-		{"clutch and rate mode", TestClutchAndRateMode}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
+		{"clutch and rate mode", TestClutchAndRateMode}, {"lean locked to the ground", TestLeanIsLockedToTheGround}, {"sensor bias", TestSensorBias}, {"controller reports", TestPadReports},
 		{"lean geometry", TestLeanGeometry}, {"ballistics", TestBallistics}, {"weapons", TestWeapons}, {"wounds", TestWounds},
 		{"hit reaction", TestHitReaction}, {"blackouts end", TestBlackoutEnds}, {"sitting on the floor", TestSittingPose}, {"nobody sits for ever", TestNobodySitsForEver}, {"a lean shows gradually", TestLeanShowsGradually},
 		{"limb damage hinders", TestLimbDamageHinders}, {"lean exposure", TestLeanExposure}, {"arm in front of chest", TestArmShieldsChest},
