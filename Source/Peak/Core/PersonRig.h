@@ -169,7 +169,8 @@ inline ShapeFrame OnTheStock(const ShapeFrame& head, const GunHold& hold)
 	const Vec3 gun = hold.Gun.Origin - head.Point(eye);
 	const double down = hold.Id == WeaponId::Glock17 ? 0.0 : 3.0 * hold.Shouldered; // as in ShoulderedHold
 	const double beside = Dot(gun, head.Y), below = Dot(gun, head.Z) + GetWeapon(hold.Id).SightHeightCm + down;
-	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * hold.Firm(true);
+	const double upright = hold.Id == WeaponId::Glock17 ? hold.Shouldered : 0.0; // a pistol comes up to the eye instead
+	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * hold.Firm(true) * (1.0 - upright);
 	const double amount = t * t * (3.0 - 2.0 * t);
 	const Vec3 pivot = head.Point({0, 0, eye.z});
 	ShapeFrame out = Turned(head, head.X, -RollDeg * DegToRad * amount);

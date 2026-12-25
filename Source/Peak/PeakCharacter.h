@@ -10,6 +10,7 @@
 #include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/RunCarry.h"
+#include "Core/ShotKick.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -144,6 +145,10 @@ private:
 	void WearGear();
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
+	/** What runs out under a body that lies still. True once it goes there instead of dripping. */
+	bool FillPool(double DeltaSeconds, const FVector& From);
+	/** Smoke from the muzzle once the shooting stops. The player sees it against the light, right behind the front sight. */
+	void SmokeBarrel(double DeltaSeconds, int32 Shots);
 	void BuildWeaponMesh();
 	/** Puts the glowing dot and its black blade on the front sight of the gun in hand. */
 	void PlaceSightMark();
@@ -214,6 +219,11 @@ private:
 	};
 	TArray<FCase> Cases;
 	int32 NextCase = 0;
+	double BarrelSmoke = 0.0;                      // seconds that a hot barrel goes on smoking
+	double SmokeWait = 0.0;
+	int32 BloodPool = INDEX_NONE;                  // under somebody who lies
+	double PooledMl = 0.0;
+	double PoolWait = 0.0;
 	PeakCore::SprintBreath Breath;
 	bool bSprinting = false;
 	PeakCore::WeaponAction Guns[static_cast<int32>(PeakCore::WeaponId::Count)];
@@ -234,8 +244,8 @@ private:
 	double CrouchKept = 1.0;                       // less when aiming over low cover
 	double SwayTime = 0.0;
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
-	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
-	FVector2D RecoilShown = FVector2D::ZeroVector;
+	PeakCore::ShotKick Recoil;                     // of the view
+	FRotator LookedAt = FRotator::ZeroRotator;     // the control rotation as it was left last frame, to know what the hands did since
 	bool bOutOfTheWay = false;                     // lying down, others walk over
 	double Fill = 0.0;                             // of PeakCore::FillLight, as drawn
 	double FillWait = 0.0;                         // seconds until it is looked up again

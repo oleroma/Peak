@@ -87,6 +87,7 @@ Without a phone, `python Tests/fake_dsu_server.py` turns right and back, looks u
 
 - `Source/Peak/Core` holds the rules, with no Unreal in them: gyro, lean, ballistics, anatomy, physiology, weapons and the city.
 - `Source/Peak` connects them to Unreal.
+- `Tools/preview/gun_view.cpp` draws what the player sees of their own gun, picture by picture, without Unreal: a shot, a burst, a reload, a change of guns.
 - `Tests` checks the rules without Unreal: `cmake -S Tests -B Tests/build && cmake --build Tests/build --config Release && ctest --test-dir Tests/build -C Release`. Every `*Tests.cpp` is its own program. `peak_core_tests --export-map map.json` writes the city out for a viewer.
 
 ## Graphics
@@ -101,8 +102,10 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 | Bounced light | constant | constant | constant | Lumen |
 | Reflections on wet floors | sky and lamps | screen space | screen space | Lumen |
 | Light cones in the dust, shadows from muzzle flashes | no | no | yes | yes |
+| Sheets of flame per fire | 2 | 3 | 3 | 4 |
+| Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 
-Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.
+Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`; `Core/SoundPaths.h` finds the door or stair they are heard through, and `Tools/sound/render.cpp` writes them to WAV files.

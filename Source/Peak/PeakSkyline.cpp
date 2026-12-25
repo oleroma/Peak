@@ -16,6 +16,7 @@ static TAutoConsoleVariable<int32> CVarPeakSkylineSmoke(TEXT("peak.SkylineSmoke"
 
 namespace PeakSkylineLook
 {
+constexpr double PallHigh = 90000.0, PallWide = 1.6e6; // over the tops of the smoke columns, and out to where the haze hides its edge
 constexpr int32 Beams = 4; // cars whose headlights really light the street
 constexpr float LitAfter = 0.10f, DarkAfter = 0.006f, LitBefore = 0.3f, BurningShare = 0.2f;
 const FLinearColor WindowColor(1.3f, 0.75f, 0.32f);
@@ -138,13 +139,35 @@ void APeakSkyline::Build(const PeakCore::CityLayout& Layout)
 			const FVector Foot(PeakCore::Skyline::PlotX + FMath::Cos(Bearings[Index]) * 125000.0, FMath::Sin(Bearings[Index]) * 125000.0, PeakCore::Skyline::GroundZ);
 			Glows.Add(AddCard(Foot, 190000.0, 42000.0, Peak::MakeMaterial(this, TEXT("M_Horizon"), FLinearColor(1.0f, 0.34f, 0.09f) * Strengths[Index])));
 		}
-		for (const double Bearing : {0.9, 2.1, 3.3, 4.5, 5.8})
+		for (const double Bearing : PeakCore::FlashBearings)
 		{
 			FlashSites.Add(FVector(PeakCore::Skyline::PlotX + FMath::Cos(Bearing) * 95000.0, FMath::Sin(Bearing) * 95000.0, PeakCore::Skyline::GroundZ));
 		}
 		FlashLook = Peak::MakeMaterial(this, TEXT("M_Horizon"), FLinearColor::Black);
 		FlashCard = AddCard(FlashSites[0], 110000.0, 50000.0, FlashLook);
 		FlashCard->SetVisibility(false);
+	}
+	if (HasMaterial(TEXT("M_Pall")))
+	{
+		PallLook = Peak::MakeMaterial(this, TEXT("M_Pall"), FLinearColor(0.012f, 0.0135f, 0.0145f));
+		PallLook->SetScalarParameterValue(TEXT("Size"), static_cast<float>(PeakSkylineLook::PallWide / 100.0)); // in metres from here on
+		for (int32 Index = 0; Index < static_cast<int32>(Plan.Fires.size()); ++Index)
+		{
+			const PeakCore::SkyFire& Fire = Plan.Fires[static_cast<size_t>(Index)];
+			PallLook->SetVectorParameterValue(*FString::Printf(TEXT("Fire%d"), Index), FLinearColor(
+				static_cast<float>((Fire.Base.x - PeakCore::Skyline::PlotX) / 100.0), static_cast<float>(Fire.Base.y / 100.0),
+				static_cast<float>(170.0 + Fire.Height / 250.0), static_cast<float>(Fire.Heat)));
+		}
+		Pall = NewObject<UStaticMeshComponent>(this);
+		Pall->SetupAttachment(RootComponent);
+		Pall->SetMobility(EComponentMobility::Movable);
+		Pall->SetStaticMesh(CardMesh);
+		Pall->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Pall->SetCastShadow(false);
+		Pall->bAffectDynamicIndirectLighting = false; // the sky light already stands for it
+		Pall->SetMaterial(0, PallLook);
+		Pall->SetWorldTransform(FTransform(FQuat::Identity, FVector(PeakCore::Skyline::PlotX, 0.0, PeakSkylineLook::PallHigh), FVector(PeakSkylineLook::PallWide / 100.0, PeakSkylineLook::PallWide / 100.0, 1.0)));
+		Pall->RegisterComponent();
 	}
 	Refresh();
 }
@@ -279,6 +302,10 @@ void APeakSkyline::Refresh()
 	{
 		Card->SetVisibility(bFar);
 	}
+	if (Pall)
+	{
+		Pall->SetVisibility(bFar);
+	}
 	if (!bFar)
 	{
 		ShowFlash(PeakCore::FlashState());
@@ -300,6 +327,11 @@ void APeakSkyline::ShowFlash(const PeakCore::FlashState& Now)
 			FRotationMatrix::MakeFromZY(ToArena, FVector(0.0, 0.0, -1.0)).ToQuat());
 		FlashCard->SetVisibility(Now.Strength > 0.0);
 		FlashLook->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.55f, 0.62f, 0.72f) * static_cast<float>(Now.Strength));
+		if (PallLook)
+		{
+			PallLook->SetVectorParameterValue(TEXT("FlashAt"), FLinearColor(static_cast<float>((Site.X - PeakCore::Skyline::PlotX) / 100.0),
+				static_cast<float>(Site.Y / 100.0), static_cast<float>(Now.Strength * 0.5), 0.0f));
+		}
 		for (int32 Index = 0; Index < ColumnLooks.Num(); ++Index)
 		{
 			const double Gap = FVector::Dist2D(ColumnFeet[Index], Site) / 45000.0;

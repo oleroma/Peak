@@ -9,9 +9,12 @@
 
 namespace PeakSkyLook
 {
-const FLinearColor FloorColor(0.026f, 0.0235f, 0.021f);
-// Brighter than the buildings in it, so that they stand out as silhouettes, with a little of the fires' brown in the teal.
-const FLinearColor HazeColor(0.010f, 0.030f, 0.028f);
+// The tint of the sky light is multiplied with it, so there is less red in it than in what arrives: a warm grey. With the
+// same red as the rest, every ceiling in the city was salmon.
+const FLinearColor FloorColor(0.0185f, 0.0265f, 0.0252f);
+// Brighter than the buildings in it, so that they stand out as silhouettes. Concrete dust in moonlight: grey, hardly blue.
+// As bright as the teal it was before.
+const FLinearColor HazeColor(0.018f, 0.0275f, 0.0275f);
 const FLinearColor FlashColor(0.060f, 0.075f, 0.085f);
 }
 
@@ -23,8 +26,8 @@ APeakSky::APeakSky()
 	Moon->SetupAttachment(RootComponent);
 	Moon->SetMobility(EComponentMobility::Movable);
 	Moon->SetRelativeRotation(FRotator(-32.0, 52.0, 0.0)); // low enough to reach into the floors
-	Moon->Intensity = 1.2f;
-	Moon->LightColor = FColor(150, 225, 215);
+	Moon->Intensity = 1.32f;
+	Moon->LightColor = FColor(168, 208, 230); // cold against the fires, but no longer green
 	Moon->SetAtmosphereSunLight(true);
 	Moon->DynamicShadowDistanceMovableLight = 9000.0f;
 

@@ -27,7 +27,7 @@ class LightField
 public:
 	static constexpr double Moonlight = 0.12;
 	/** A fire four times as big shines eight times as strong in PeakEffects.cpp, so it is felt less than three times as far. */
-	static double FireReach(double size) { return size <= 90.0 ? 12.0 * size : 1080.0 * std::pow(size / 90.0, 0.65); }
+	static double FireReach(double size) { return size <= 90.0 ? std::max(12.0 * size, 620.0) : 1080.0 * std::pow(size / 90.0, 0.65); }
 
 	struct Source
 	{
@@ -353,9 +353,9 @@ constexpr double PushSeconds = 6.0;
 // The corner
 
 /** Behind the corner between two looks. Mostly short, sometimes long, so that nobody can count along. */
-inline double PeekRest(double rollKind, double roll, bool rattled)
+inline double PeekRest(double rollKind, double roll)
 {
-	return (rollKind < 0.75 ? Lerp(0.5, 1.5, roll) : Lerp(1.5, 3.2, roll)) * (rattled ? 1.4 : 1.0);
+	return rollKind < 0.75 ? Lerp(0.5, 1.5, roll) : Lerp(1.5, 3.2, roll);
 }
 
 inline double PeekStay(double roll) { return Lerp(1.0, 2.4, roll); }
