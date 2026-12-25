@@ -34,6 +34,7 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `peak.Qua
 | Bandage the worst wound | d-pad up | H |
 | Menu: settings, last checkpoint, credits, quit | Share / Create, or View | Esc |
 | Show controls | in the menu | F1 |
+| Debug and tuning window | L1 and Share / Create, or LB and View | F2 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
 
@@ -52,6 +53,24 @@ The **ratchet** is for a turn that is wider than your wrist: hold L1 (LB with a 
 **Lean follows** the ground, or the ratchet. With the ground, the body is tilted as the controller really is, measured by gravity, so level is always upright; after the ratchet the body glides back to that. With the ratchet, roll works like turning: only movement counts, and the lean stays where you left it. D-pad down changes between them.
 
 The names of keys on the screen are those of the device you used last. Hints say what to press when you first need it, and stop once you have done it. They can be turned off under Picture and sound.
+
+## Debug and tuning window
+
+F2, L1 and Share on a Sony pad or a phone, LB and View on other pads, or "Debug and tuning" in the menu. It floats over the running game and changes how it feels at once: lean, gyro and ratchet, movement and inertia, recoil, aiming, enemies, damage, graphics, sound, cheats such as slow motion, and views such as the numbers behind it all.
+
+- **Mouse and keyboard**: drag the bars, right-click a line for its default, drag the title to move the window. Or the arrow keys, Page up and down for the next section, Enter, and Backspace for the default. A click beside the window plays on with the window left open; F2 takes it in hand again, and closes it when it is.
+- **Pad or phone**: the d-pad chooses and changes, Cross presses, Square is the default, Circle plays on. Sticks, triggers and gyro keep playing meanwhile, so a value can be felt while it changes.
+- The mark on a bar is the default. "Copy, paste and reset" at the end compares your values with the defaults, copies them as text for a message, takes such a text back, and resets all.
+
+Values are kept in `Saved/PeakTuning.txt`. `-PeakNoTitle` starts without them, so tests always play the game as it is meant to be.
+
+A new value is one line where it is used, and is in the window, the file and the copied text by itself:
+
+```cpp
+inline Tuned HandReach{"Corners", "Hand reach", 32.0, 10.0, 60.0, 1.0, "cm", "How far beside the eye the arms hold a gun."};
+```
+
+`Core/Tuning.h` explains it, also for switches and choices.
 
 ## Working a corner
 
