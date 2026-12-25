@@ -70,7 +70,7 @@ inline constexpr EngineSetting EngineSettings[] = {
 	// Which branch the materials take: 0 a few texture samples, 2 without relief close by, 1 all of it.
 	{"r.MaterialQualityLevel", {0, 2, 1, 1}},
 	// Sharpness. 1 is FXAA, 2 TAA, 4 TSR, which also rebuilds detail from earlier frames.
-	{"r.ScreenPercentage", {67, 80, 70, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
+	{"r.ScreenPercentage", {67, 80, 67, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
 	{"r.AntiAliasingMethod", {1, 2, 4, 4}},
 	{"r.TSR.History.ScreenPercentage", {100, 100, 100, 200}}, // 200 cost a third of the frame on an RTX 5060
 	{"r.Tonemapper.Sharpen", {0, 0.35, 0.25, 0.25}},

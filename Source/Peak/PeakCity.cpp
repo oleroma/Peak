@@ -39,7 +39,7 @@ constexpr int32 PerLayer = Kinds * Moments;
 constexpr int32 OtherFinish = PerLayer, Panels = PerLayer * 2, Dressed = PerLayer * 3, Rods = PerLayer * 4, AllMeshes = PerLayer * 5;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
-constexpr double WindowSight = 4500.0;  // the cold light of a window is not worth its price from further away
+constexpr double WindowSight = 3200.0;  // the cold light of a window is not worth its price from further away
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 
 /** How much soot the nearest fire has left on a pane, 0 to 1. It rises, so panes above a fire get more than those beside it. */

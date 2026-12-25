@@ -221,7 +221,7 @@ inline bool InsideTower(const CityLayout& city, const Vec3& p)
 }
 
 /** Whether a lamp has to burn for an eye that is here. The engine does not know that floors hide a lamp's light, and pays for all of them in the
- *  direction of view. A lamp of the street always counts. One in a tower counts up to 65 m away, and for an eye that is in a tower itself on its own
+ *  direction of view. A lamp of the street always counts. One in a tower counts up to 50 m away, and for an eye that is in a tower itself on its own
  *  storey and those next to it, the further to the side the more, because the fallen tower leans. In the windows of the others the tubes glow on. */
 inline bool LampMatters(const Vec3& lamp, bool lampInside, const Vec3& eye, bool eyeInside)
 {
@@ -230,7 +230,7 @@ inline bool LampMatters(const Vec3& lamp, bool lampInside, const Vec3& eye, bool
 		return true;
 	}
 	const double aside = std::hypot(lamp.x - eye.x, lamp.y - eye.y), above = std::fabs(lamp.z - eye.z);
-	if (aside > 6500.0)
+	if (aside > 5000.0)
 	{
 		return false;
 	}
