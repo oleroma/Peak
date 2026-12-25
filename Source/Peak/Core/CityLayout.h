@@ -336,6 +336,7 @@ public:
 		LinkNavigation();
 		KeepFiresOffRoutes();
 		DropWhatHangs();
+		ClearCrossings();
 		// Only the picture changes from here on.
 		KeepWholeSets();
 		DressSmallThings();
@@ -637,6 +638,24 @@ private:
 		{
 			Show(set, PropKind::KitchenUnit, Place(f, {(n + 0.5) * length / count, 0, 0}), PropPaint::White, {length / count / 60.0, depth / 62.0, 1});
 		}
+	}
+
+	/** Bent bars stick out of the broken edges, but none where one steps from one tower into the next. */
+	void ClearCrossings()
+	{
+		const auto trips = [this](const Block& b)
+		{
+			if (b.Material != Surface::Steel || std::min({b.Half.x, b.Half.y, b.Half.z}) > 4.0)
+			{
+				return false;
+			}
+			return std::any_of(Slabs.begin(), Slabs.end(), [&](const FallenSlab& slab)
+			{
+				const Vec3 p = slab.At.ToLocal(b.Box.Origin);
+				return slab.Crossing && p.x > -120.0 && p.x < slab.Length + 120.0 && std::fabs(p.y) < slab.Half && p.z > -40.0 && p.z < 190.0;
+			});
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), trips), Blocks.end());
 	}
 
 	/** Later work may have removed parts of a thing. Then what is left of it is drawn as boxes. */
