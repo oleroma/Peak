@@ -251,6 +251,14 @@ void APeakCharacter::Step(double Dt)
 		{
 			return false;
 		}
+		// CanStand looks along two axes only. A body is round, and must not slip in between a post and a wall.
+		for (const double DiagonalX : {-20.0, 20.0})
+		{
+			for (const double DiagonalY : {-20.0, 20.0})
+			{
+				if (!Ground.CanStand({To.X + DiagonalX, To.Y + DiagonalY, Floor}, 0.0)) { return false; }
+			}
+		}
 		for (const TObjectPtr<APeakCharacter>& Other : APeakGameMode::Only->Characters())
 		{
 			const FVector Gap = Other->Feet - To;
@@ -265,8 +273,10 @@ void APeakCharacter::Step(double Dt)
 	}
 	const bool bStuck = Wish.Size() > 60.0 && (Feet - Before).Size2D() < 0.2 * Wish.Size() * Dt;
 	Blocked = bStuck ? Blocked + Dt : 0.0;
-	LongestBlocked = std::max(LongestBlocked, Blocked);
+	if (Blocked > LongestBlocked) { LongestBlocked = Blocked; StuckPlace = Feet; StuckAtTime = GWorld->Time; }
 	Walked += (Feet - Before).Size2D();
+	Velocity = (Feet - Before) * (1.0 / Dt); // what stopped him took his speed, as in the engine
+	Velocity.Z = 0.0;
 	Place(Feet);
 
 	// Hands.

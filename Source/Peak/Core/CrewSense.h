@@ -30,7 +30,7 @@ constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once
 constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
 constexpr double HearingScale = 1.0;
 constexpr int MaxShooters = 2;              // the others move or wait while this many fire
-constexpr double HuntSeconds = 22.0;        // how long a lost enemy is looked for without any news
+constexpr double HuntSeconds = 30.0;        // how long a lost enemy is looked for without any news
 }
 
 enum class CrewMood : uint8_t
@@ -217,7 +217,7 @@ inline double StepAwareness(double awareness, double rate, double unseen, double
 
 // Hearing
 
-enum class Noise : uint8_t { Gunshot, Shout, Steps };
+enum class Noise : uint8_t { Gunshot, Shout, Steps, Reload };
 
 /** Floors between two heights. The leaning tower's floors slope, so less than most of a storey does not count. */
 inline int FloorsBetween(double heightA, double heightB, double storeyHeight)
@@ -234,6 +234,11 @@ inline double HearingRange(Noise noise, int floors, double speed = 0.0, bool low
 	{
 		range = speed < 60.0 ? 0.0 : Lerp(200.0, 2200.0, Ramp(speed, 60.0, 620.0)) * (low ? 0.25 : 1.0);
 		throughFloor = 0.45;
+	}
+	if (noise == Noise::Reload)
+	{
+		range = 900.0;
+		throughFloor = 0.0;
 	}
 	return range * std::pow(throughFloor, floors) * CrewTuning::HearingScale;
 }
