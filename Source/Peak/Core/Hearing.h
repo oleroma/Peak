@@ -280,11 +280,11 @@ private:
 	Event Last = Event::None;
 };
 
-/** Looking for walls costs a trace. Ten a second are allowed, and a few more at once after a quiet moment. */
+/** Looking for walls costs a trace. So many a second are allowed, and a few more at once after a quiet moment. */
 class TraceBudget
 {
 public:
-	static constexpr double PerSecond = 10.0, Burst = 5.0;
+	explicit TraceBudget(double perSecond = 10.0, double burst = 5.0) : PerSecond(perSecond), Burst(burst), Left(burst) {}
 
 	/** False when there is none to spare. Reserve is how many must stay behind for more urgent sounds. */
 	bool Take(double now, double reserve = 0.0)
@@ -300,7 +300,7 @@ public:
 	}
 
 private:
-	double Left = Burst;
+	double PerSecond, Burst, Left;
 	double Last = 0.0;
 };
 

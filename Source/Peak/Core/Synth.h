@@ -107,18 +107,18 @@ inline const GunVoice& VoiceOf(WeaponId id)
 class Synth
 {
 public:
-	static constexpr int Rate = 24000;
+	static constexpr int Rate = 48000; // the crack of a rifle lives above 12000 Hz
 	using Clip = std::vector<int16_t>;
 
 	/** A charge going off somewhere in the building: felt more than heard. */
 	static Clip Thud(uint64_t seed)
 	{
 		Random rng(seed);
-		double low = 0.0;
+		Slow rumble(0.02);
 		std::vector<double> wave = Sample(2.4, [&](double t)
 		{
 			const double pitch = 34.0 + 38.0 * std::exp(-t * 9.0);
-			low += (rng.Range(-1, 1) - low) * 0.02;
+			const double low = rumble.Noise(rng);
 			return std::sin(2.0 * Pi * pitch * t) * std::exp(-t * 2.6) + low * 5.0 * std::exp(-t * 1.7);
 		});
 		return Finish(wave, 0.9, 16.0);
@@ -239,16 +239,16 @@ public:
 	{
 		Random rng(seed);
 		const double size = Clamp(std::sqrt(joules / 1800.0), 0.45, 1.3);
-		double thump = 0.0, knock = 0.0, low = 0.0, lower = 0.0, roll = 1.0;
+		double thump = 0.0, knock = 0.0;
+		Slow rumble(0.06), rounder(0.06), rolls(0.0012);
 		std::vector<double> wave = Sample(2.2, [&](double t)
 		{
 			thump += 2.0 * Pi * (46.0 / size + 50.0 * std::exp(-t * 22.0)) / Rate;
 			// Small speakers have nothing below 150 Hz, so the thump also needs a part up here.
 			knock += 2.0 * Pi * (150.0 + 60.0 * std::exp(-t * 30.0)) / Rate;
-			low += (rng.Range(-1, 1) - low) * 0.06;
-			lower += (low - lower) * 0.06;
+			const double lower = rounder.Follow(rumble.Noise(rng));
 			// The rumble rolls from storey to storey instead of just fading.
-			roll += (rng.Range(0.0, 2.0) - roll) * 0.0012;
+			const double roll = 1.0 + rolls.Noise(rng);
 			const double attack = std::min(t * 160.0, 1.0);
 			return attack * (std::sin(thump) * std::exp(-t * 11.0 / size) + 0.45 * std::sin(knock) * std::exp(-t * 20.0)
 				+ 8.0 * lower * std::exp(-t * 14.0) + 5.0 * size * lower * std::max(roll, 0.2) * std::exp(-t * 2.4));
@@ -533,7 +533,7 @@ public:
 			const double loud = t < passes ? t / passes : std::exp(-gone / 0.055);
 			const double hz = top * (0.42 + 0.58 / (1.0 + gone * 28.0));
 			phase += 2.0 * Pi * hz * 0.5 / Rate;
-			wave[i] += (supersonic ? 0.16 : 0.9) * loud * (band.Band(rng.Range(-1, 1), hz, 0.35) + 0.08 * std::sin(phase));
+			wave[i] += (supersonic ? 0.16 : 0.9) * loud * (band.Band(Hiss(rng), hz, 0.35) + 0.08 * std::sin(phase));
 		}
 		return Finish(wave, supersonic ? 0.85 : 0.4, 150.0);
 	}
@@ -552,7 +552,7 @@ public:
 			const double t = static_cast<double>(i) / Rate, hz = top * (0.36 + 0.64 * std::exp(-t * 4.2));
 			phase += 2.0 * Pi * hz * (1.0 + 0.018 * std::sin(2.0 * Pi * spin * t)) / Rate;
 			const double loud = std::min(t * 60.0, 1.0) * std::exp(-t * 6.5) * (0.72 + 0.28 * std::sin(2.0 * Pi * spin * t));
-			wave[i] += loud * (0.26 * std::sin(phase) + 0.07 * std::sin(2.0 * phase) + 0.6 * band.Band(rng.Range(-1, 1), hz, 0.18));
+			wave[i] += loud * (0.26 * std::sin(phase) + 0.07 * std::sin(2.0 * phase) + 0.6 * band.Band(Hiss(rng), hz, 0.18));
 		}
 		return Finish(wave, 0.55, 150.0);
 	}
@@ -564,14 +564,13 @@ public:
 		const double seconds = Lerp(in ? 0.85 : 1.0, in ? 0.38 : 0.46, effort) * rng.Range(0.95, 1.05);
 		std::vector<double> wave = Silence(seconds + 0.06);
 		Filter mouth, throat;
-		double rough = 0.0;
+		Slow roughness(0.004);
 		for (size_t i = 0; i < wave.size(); ++i)
 		{
 			const double u = std::min(static_cast<double>(i) / Rate / seconds, 1.0);
 			// In: swells and stops. Out: pushed, then it runs dry.
 			const double loud = in ? std::pow(std::sin(Pi * std::pow(u, 1.35)), 1.3) : std::pow(std::sin(Pi * std::pow(u, 0.55)), 1.5);
-			const double air = rng.Range(-1, 1);
-			rough += (rng.Range(-1, 1) - rough) * 0.004;
+			const double air = Hiss(rng), rough = roughness.Noise(rng);
 			const double flutter = 1.0 + 5.0 * effort * rough;
 			wave[i] = loud * flutter * (mouth.Band(air, (in ? 1500.0 : 1050.0) + 260.0 * effort + (in ? 500.0 : -250.0) * u, 0.55)
 				+ 0.7 * throat.Band(air, in ? 620.0 : 480.0, 0.5));
@@ -611,7 +610,8 @@ public:
 			words.push_back({end, length, voice * (last ? rng.Range(1.18, 1.34) : rng.Range(0.95, 1.15)), last ? 1.0 : rng.Range(0.6, 0.85), rng.Index(5), Loci[rng.Index(3)]});
 			end += length + (last ? 0.0 : rng.Range(0.05, 0.10));
 		}
-		double phase = 0.0, flow = 0.0, drift = 0.0, cycle = 1.0, burst = 0.0;
+		double phase = 0.0, flow = 0.0, drift = 0.0, cycle = 1.0;
+		Slow lips(0.5);
 		bool odd = false;
 		double tract[4][2] = {};
 		double formants[4] = {600, 1300, 2500, 3500};
@@ -647,9 +647,8 @@ public:
 			// The vocal cords let the air through slowly and shut at once.
 			const double before = flow;
 			flow = cycle * (phase < 0.42 ? 0.5 - 0.5 * std::cos(Pi * phase / 0.42) : phase < 0.50 ? std::cos(0.5 * Pi * (phase - 0.42) / 0.08) : 0.0);
-			const double air = rng.Range(-1, 1);
-			burst += (air - burst) * 0.5;
-			double v = (flow - before + 0.045 * air * (0.25 + flow)) * loud + 0.10 * burst * breath;
+			const double air = Hiss(rng), burst = lips.Follow(air);
+			double v = ((flow - before) * (Rate / 24000.0) + 0.045 * air * (0.25 + flow)) * loud + 0.10 * burst * breath;
 			static constexpr double Widths[4] = {140, 150, 220, 300};
 			for (int n = 0; n < 4; ++n)
 			{
@@ -663,12 +662,10 @@ public:
 		{
 			peak = std::max(peak, std::fabs(v));
 		}
-		double muffled = 0.0, softer = 0.0;
+		Slow muffled(0.6), softer(0.6);
 		for (double& v : wave)
 		{
-			muffled += (std::tanh(2.2 * v / peak) - muffled) * 0.6;
-			softer += (muffled - softer) * 0.6;
-			v = softer;
+			v = softer.Follow(muffled.Follow(std::tanh(2.2 * v / peak)));
 		}
 		Stairwell(wave, 0.9, 0.22);
 		return Finish(wave, 0.85, 110.0);
@@ -679,11 +676,12 @@ public:
 	{
 		Random rng(seed);
 		const double base = rng.Range(38.0, 60.0);
-		double phase = 0.0, low = 0.0;
+		double phase = 0.0;
+		Slow rumble(0.03);
 		return Render(4.0, 0.6, [&](double t)
 		{
 			phase += 2.0 * Pi * base * (1.0 + 0.25 * std::sin(t * 1.9) + 0.06 * std::sin(t * 7.0)) / Rate;
-			low += (rng.Range(-1, 1) - low) * 0.03;
+			const double low = rumble.Noise(rng);
 			const double swell = std::sin(Pi * t / 4.0);
 			return swell * swell * (std::sin(phase) + 0.5 * std::sin(phase * 2.76) + 0.25 * std::sin(phase * 5.4) + 2.0 * low);
 		});
@@ -708,7 +706,7 @@ public:
 		static constexpr int Tune[16] = {76, 72, 74, 69, 72, 69, 67, 65, 67, 72, 76, 79, 74, 71, 74, 67};
 		const auto note = [](int midi) { return 440.0 * std::pow(2.0, (midi - 69) / 12.0); };
 		Random rng(3);
-		double hiss = 0.0;
+		Slow hiss(0.5);
 		return Render(Bars * Beats * beat, 0.5, [&, beat](double t)
 		{
 			const double beats = t / beat;
@@ -725,9 +723,8 @@ public:
 			const double tone = note(Tune[static_cast<size_t>(beats / 2.0) % 16]);
 			v += 0.32 * (std::sin(2.0 * Pi * tone * t) + 0.3 * std::sin(4.0 * Pi * tone * t)) * std::exp(-half * 2.2) * std::min(half * 150.0, 1.0);
 			const double raw = rng.Range(-1, 1);
-			hiss += (raw - hiss) * 0.5;
 			const double off = std::fmod(beats + 0.5, 1.0) * beat;
-			return v + 0.10 * (raw - hiss) * std::exp(-off * 60.0);
+			return v + 0.10 * (raw - hiss.Follow(raw)) * std::exp(-off * 60.0);
 		});
 	}
 
@@ -737,13 +734,14 @@ public:
 		Random rng(seed);
 		constexpr double seconds = 15.0;
 		const double period = rng.Range(3.6, 5.2), dies = rng.Range(8.5, 10.5);
-		double phase = 0.0, sweep = 0.0, wind = 0.0;
+		double phase = 0.0, sweep = 0.0;
+		Slow air(0.0002);
 		std::vector<double> wave = Sample(seconds, [&](double t)
 		{
 			const double power = 1.0 - 0.72 * Ramp(t, dies, seconds - 0.4);
 			sweep += power / period / Rate;
 			phase += 2.0 * Pi * (560.0 + 390.0 * (0.5 - 0.5 * std::cos(2.0 * Pi * sweep))) * (0.45 + 0.55 * power) / Rate;
-			wind += (rng.Range(-1, 1) - wind) * 0.0002; // the air between carries it now better, now worse
+			const double wind = air.Noise(rng); // the air between carries it now better, now worse
 			const double loud = std::min(t * 0.5, 1.0) * power * Clamp(1.0 + 45.0 * wind, 0.35, 1.5);
 			return loud * (std::sin(phase) + 0.22 * std::sin(2.0 * phase));
 		});
@@ -812,7 +810,7 @@ public:
 		{
 			const double turn = 2.0 * Pi * t / seconds; // whole turns only, so the gusts meet at the seam
 			const double gust = 0.55 + 0.25 * std::sin(turn + 0.6) + 0.20 * std::sin(3.0 * turn);
-			const double air = rng.Range(-1, 1);
+			const double air = Hiss(rng);
 			return gust * low.Band(air, 170.0 + 260.0 * gust, 0.9) + 0.10 * gust * gust * whistle.Band(air, 620.0 + 380.0 * gust, 0.10);
 		}), seam, 0.5, 45.0);
 	}
@@ -822,11 +820,10 @@ public:
 		Random rng(22);
 		constexpr double seconds = 8.0, seam = 0.8;
 		Filter roar;
-		double breath = 0.0;
+		Slow draught(0.0008);
 		std::vector<double> wave = Sample(seconds + seam, [&](double)
 		{
-			breath += (rng.Range(-1, 1) - breath) * 0.0008;
-			return (0.5 + 9.0 * std::fabs(breath)) * roar.Band(rng.Range(-1, 1), 190.0, 1.1) * 0.55;
+			return (0.5 + 9.0 * std::fabs(draught.Noise(rng))) * roar.Band(Hiss(rng), 190.0, 1.1) * 0.55;
 		});
 		for (double at = 0.05; at < seconds + seam - 0.1; at += -std::log(1.0 - 0.999 * rng.Unit()) * 0.075)
 		{
@@ -873,6 +870,20 @@ private:
 		}
 		return raw;
 	}
+
+	/** White noise of the same loudness per tone at any sample rate. */
+	static double Hiss(Random& rng) { return rng.Range(-1, 1) * std::sqrt(Rate / 24000.0); }
+
+	/** Follows its input by a share of the way at every 24000th of a second. */
+	struct Slow
+	{
+		double Share, Up, Value = 0.0;
+
+		explicit Slow(double share) : Share(1.0 - std::pow(1.0 - share, 24000.0 / Rate)), Up(std::sqrt(share / (2.0 - share) * (2.0 - Share) / Share)) {}
+		double Follow(double to) { return Value += (to - Value) * Share; }
+		/** Slow noise, as strong as it was meant to be. */
+		double Noise(Random& rng) { return Up * Follow(rng.Range(-1, 1)); }
+	};
 
 	/** Low and band pass in one, steady while its frequency moves. */
 	struct Filter
@@ -1064,23 +1075,22 @@ private:
 	/** Adds the echo of bare concrete, which falls by 60 dB in the given time and loses its high tones first. */
 	static void Stairwell(std::vector<double>& wave, double seconds, double wet)
 	{
-		static constexpr int Paths[4] = {389, 541, 709, 907}; // samples between two walls, without a common factor
+		static constexpr int Paths[4] = {773, 1087, 1409, 1811}; // samples between two walls, without a common factor
 		std::vector<double> echo(wave.size(), 0.0);
 		for (const int path : Paths)
 		{
 			const size_t delay = static_cast<size_t>(path);
 			const double keep = std::pow(10.0, -3.0 * path / Rate / seconds);
 			std::vector<double> line(wave.size(), 0.0);
-			double soft = 0.0;
+			Slow soft(0.45);
 			for (size_t i = delay; i < wave.size(); ++i)
 			{
-				soft += (wave[i - delay] + keep * line[i - delay] - soft) * 0.45;
-				line[i] = soft;
-				echo[i] += soft;
+				line[i] = soft.Follow(wave[i - delay] + keep * line[i - delay]);
+				echo[i] += line[i];
 			}
 		}
 		// Smears the single echoes into one tail.
-		for (const size_t delay : {size_t{127}, size_t{43}})
+		for (const size_t delay : {size_t{257}, size_t{89}})
 		{
 			std::vector<double> line(wave.size(), 0.0);
 			for (size_t i = 0; i < wave.size(); ++i)

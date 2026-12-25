@@ -1,7 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/CityLayout.h"
 #include "Core/Hearing.h"
+#include "Core/SoundPaths.h"
 #include "Core/Synth.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Actor.h"
@@ -66,6 +68,8 @@ private:
 	{
 		PeakCore::SoundKind Kind = PeakCore::SoundKind::Step;
 		FVector At = FVector::ZeroVector;
+		FVector Opening = FVector::ZeroVector; // with bAround: where it is heard from instead, see SoundPaths.h
+		bool bAround = false;
 		float Volume = 1.0f; // before the walls
 		float Pitch = 1.0f;
 		double Carry = 0.0; // see MuffleThrough
@@ -74,6 +78,8 @@ private:
 		bool bFixedWay = false; // the way to the ear does not change while it plays
 		const PeakCore::Synth::Clip* Tail = nullptr; // what the room adds
 		double TailGain = 0.0;
+
+		const FVector& Place() const { return bAround ? Opening : At; }
 	};
 
 	struct FVoice
@@ -84,6 +90,7 @@ private:
 		FNoise Heard;
 		PeakCore::Muffle Way;    // as it is now
 		PeakCore::Muffle Wanted; // where it is going, so that a corner does not switch the sound
+		FVector Place = FVector::ZeroVector; // of the speaker
 		double StartedAt = 0.0;
 		double NextListen = 0.0;
 		TArray<float> Peaks; // the highest point of each twentieth of a second, for the limiter
@@ -125,8 +132,10 @@ private:
 	void AddRoom(FNoise& Heard, bool bStep) const;
 	/** Any but the last one taken. */
 	const PeakCore::Synth::Clip& Pick(const PeakCore::SoundBank::Clips& Kinds);
-	/** What reaches the player from there. The source is at the height of a head. */
-	PeakCore::Muffle Listen(const FVector& Source, double Carry, bool bStep = false);
+	/** What reaches the player of it, and through which opening. Lift is what is missing up to the height of a head. */
+	PeakCore::Muffle Listen(FNoise& Heard, double Lift = 0.0, bool bStep = false);
+	/** Through doors, holes and stairs instead of the wall, when that is louder. */
+	PeakCore::Muffle ListenAround(FNoise& Heard, const FVector& Ear, const FVector& Source, const PeakCore::Muffle& Through);
 	/** How much is in the way: 0 in view, 1 behind a wall, between them round a corner. */
 	double HiddenBy(const FVector& Ear, const FVector& Source, double Floors, bool bStep);
 	double TraceWall(const FVector& Ear, const FVector& Source);
@@ -159,6 +168,8 @@ private:
 	double Limit = 1.0;
 
 	PeakCore::TraceBudget Traces;
+	PeakCore::TraceBudget WayTraces{40.0, 16.0}; // to find the opening; each is remembered until the player moves on
+	TUniquePtr<PeakCore::SoundPaths<PeakCore::NavNode>> Paths;
 	FKnownWall KnownWalls[8];
 	int32 NextKnownWall = 0;
 

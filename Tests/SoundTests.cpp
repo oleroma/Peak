@@ -4,7 +4,9 @@
 #include <vector>
 
 #include "Check.h"
+#include "CityLayout.h"
 #include "Hearing.h"
+#include "SoundPaths.h"
 #include "Synth.h"
 
 using namespace PeakCore;
@@ -111,6 +113,95 @@ static void TestMuffle()
 	EXPECT(MuffleThrough(2.0, true, 1.0).Volume == 1.0);
 	EXPECT(MuffleThrough(2.0, true, 1.0).CutoffHz == two.CutoffHz);
 	EXPECT(MuffleThrough(30.0, true).CutoffHz >= 200.0 && MuffleThrough(30.0, true).Volume > 0.0);
+}
+
+/** Two rooms side by side with one door at the far end, and the same two one storey up, joined by a stair behind the door. */
+static void TestPaths()
+{
+	struct Spot { Vec3 Position; std::vector<int> Links; };
+	std::vector<Spot> spots;
+	const auto add = [&](double x, double y, double z, int from)
+	{
+		const int n = static_cast<int>(spots.size());
+		spots.push_back({{x, y, z}, {}});
+		if (from >= 0)
+		{
+			spots[static_cast<size_t>(n)].Links.push_back(from);
+			spots[static_cast<size_t>(from)].Links.push_back(n);
+		}
+		return n;
+	};
+	// The ear's room lies along x at y = 0, the guard's at y = 400. The door is at x = 1200.
+	int last = -1;
+	for (double x = 0.0; x <= 1200.0; x += 200.0) last = add(x, 0.0, 0.0, last);
+	const int door = last;
+	last = add(1200.0, 400.0, 0.0, last);
+	const int beyond = last;
+	for (double x = 1000.0; x >= 0.0; x -= 200.0) last = add(x, 400.0, 0.0, last);
+	last = add(1600.0, 400.0, 180.0, beyond);
+	last = add(1200.0, 400.0, Storey, last);
+	for (double x = 1000.0; x >= 0.0; x -= 200.0) last = add(x, 400.0, Storey, last);
+	SoundPaths<Spot> paths(spots);
+	const Vec3 ear{0, 0, 160}, feet{0, 0, 0}, guard{0, 400, 0}, above{0, 400, Storey}, head{0, 0, 160};
+	paths.Listen(feet);
+	int asked = 0;
+	const auto sees = [&](const Vec3& p) { ++asked; return p.y < 100.0 ? 1 : -1; };
+	const SoundWay way = paths.From(guard, sees);
+	EXPECT(way.Known && std::fabs(way.Length - 2800.0) < 1.0);
+	EXPECT(std::fabs(way.Bends - 2.0) < 0.05);
+	EXPECT(way.Opening.x > 1100.0 && way.Opening.y <= 200.0); // at the door, not at the wall
+	EXPECT(asked <= 5);
+	paths.From(guard, sees);
+	EXPECT(asked <= 5); // remembered
+	EXPECT(door > 0);
+
+	// Behind the wall he comes from the door, though he stands right there. Upstairs it is the boot on the ceiling.
+	const HeardFrom same = HearBehind(ear, guard + head, MuffleThrough(0.0, true), way, 0.0, 9000.0);
+	const SoundWay up = paths.From(above, sees);
+	const HeardFrom over = HearBehind(ear, above + head, MuffleThrough(1.0, true), up, 0.0, 9000.0);
+	EXPECT(up.Known && up.Length > way.Length + 700.0 && up.Bends > way.Bends);
+	std::printf("  next room: %s, %.2f, %.0f Hz; one floor up: %s, %.2f, %.0f Hz\n", same.Around ? "door" : "wall", same.Left.Volume, same.Left.CutoffHz,
+		over.Around ? "stairs" : "ceiling", over.Left.Volume, over.Left.CutoffHz);
+	EXPECT(same.Around && same.At.x > 1000.0 && same.Left.CutoffHz > 4000.0);
+	EXPECT(!over.Around && over.At.z > 400.0 && over.Left.IsDull());
+
+	// He walks up to the door: louder and clearer with every step, and from the door as soon as that is the better way.
+	double before = 0.0;
+	for (double x = 0.0; x <= 1200.0; x += 200.0)
+	{
+		const Vec3 at{x, 400, 0};
+		const SoundWay nearer = paths.From(at, sees);
+		const HeardFrom heard = HearBehind({900, 0, 160}, at + head, MuffleThrough(0.0, true), {true, nearer.Length - 900.0, nearer.Bends, nearer.Opening}, 0.0, 9000.0);
+		const double loud = Arrives(heard.Left, Length(heard.At - Vec3{900, 0, 160}), 9000.0);
+		EXPECT(loud >= before && heard.Around);
+		before = loud;
+	}
+
+	// In the real towers: every guard on the player's floor is found, and quickly.
+	const CityLayout city;
+	SoundPaths<NavNode> real(city.Nodes);
+	Random rng(5);
+	int found = 0, floors = 0, looks = 0;
+	const auto start = std::chrono::steady_clock::now();
+	for (int n = 0; n < 400; ++n)
+	{
+		const NavNode& here = city.Nodes[static_cast<size_t>(rng.Index(static_cast<int>(city.Nodes.size())))];
+		real.Listen(here.Position);
+		for (const NavNode& there : city.Nodes)
+		{
+			if (there.Where == here.Where && there.Storey == here.Storey && Length(there.Position - here.Position) < 1500.0)
+			{
+				++floors;
+				const SoundWay found1 = real.From(there.Position, [&](const Vec3& p) { ++looks; return Length(p - here.Position) < 500.0 ? 1 : -1; });
+				found += found1.Known ? 1 : 0;
+				EXPECT(!found1.Known || found1.Length + 1.0 >= Length(there.Position - here.Position));
+			}
+		}
+	}
+	const double micros = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count() / floors;
+	std::printf("  %d of %d ways found, %.2f us and %.1f looks each\n", found, floors, micros, static_cast<double>(looks) / floors);
+	EXPECT(found > floors * 95 / 100);
+	EXPECT(micros < 20.0);
 }
 
 static void TestTraceBudget()
@@ -588,6 +679,7 @@ int main()
 	TestReload();
 	TestMuffle();
 	TestTraceBudget();
+	TestPaths();
 	TestVoices();
 	TestSteps();
 	TestDistantShot();
