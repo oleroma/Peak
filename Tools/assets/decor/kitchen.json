@@ -1,20 +1,5 @@
 {
  "sources": {
-  "abo/B076HDDMKM": {
-   "title": "B076HDDMKM",
-   "author": "Amazon.com (Amazon Berkeley Objects)",
-   "licence": "CC-BY-4.0",
-   "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B076HDDMKM",
-   "main": "B076HDDMKM.glb",
-   "files": [
-    {
-     "path": "DecorSources/abo/B076HDDMKM/B076HDDMKM.glb",
-     "url": "https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/M/B076HDDMKM.glb",
-     "sha256": "bf22783150463228f7c022ff49267bf7822fd32543761988fffae640015851f2",
-     "bytes": 1090100
-    }
-   ]
-  },
   "abo/B07B7BDFQ4": {
    "title": "B07B7BDFQ4",
    "author": "Amazon.com (Amazon Berkeley Objects)",
@@ -66,45 +51,6 @@
      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/bananas/bananas.bin",
      "sha256": "c98b7dbabd8ceb70c9b8ea92611c7c7833dd86c118c8013b941eb379bee26774",
      "bytes": 1088376
-    }
-   ]
-  },
-  "polyhaven/bar_chair_round_01": {
-   "title": "Bar Chair Round 01",
-   "author": "Dairon Sanchez (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/bar_chair_round_01",
-   "main": "bar_chair_round_01_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/bar_chair_round_01/bar_chair_round_01_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bar_chair_round_01/bar_chair_round_01_1k.gltf",
-     "sha256": "6a8f92123245268cbb69fc96f305ee710b32a7a06761b143d3049eaabfcbdd32",
-     "bytes": 2833
-    },
-    {
-     "path": "DecorSources/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bar_chair_round_01/bar_chair_round_01_arm_1k.jpg",
-     "sha256": "9f34b279bdd1527ec19fc3a3bb0ce374f0c0ba2dc05dfbd58f561bc317bd36c7",
-     "bytes": 751149
-    },
-    {
-     "path": "DecorSources/polyhaven/bar_chair_round_01/bar_chair_round_01.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/bar_chair_round_01/bar_chair_round_01.bin",
-     "sha256": "2bda85d89beb91097998b25293f10e72686b972aecffd2c14d1b5412cc1da276",
-     "bytes": 1017152
-    },
-    {
-     "path": "DecorSources/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bar_chair_round_01/bar_chair_round_01_diff_1k.jpg",
-     "sha256": "1b3912fe1102b4082d7421aeb2e2717d3ebe914d261700f8710c0fdb7d7463bb",
-     "bytes": 599006
-    },
-    {
-     "path": "DecorSources/polyhaven/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bar_chair_round_01/bar_chair_round_01_nor_gl_1k.jpg",
-     "sha256": "91e4310863002228003d100be83e0524832e532d05f27ef8ed62675b116f0bd1",
-     "bytes": 442193
     }
    ]
   },
@@ -405,45 +351,6 @@
     }
    ]
   },
-  "polyhaven/hamburger_buns": {
-   "title": "Hamburger Buns",
-   "author": "Alexander Shulha (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/hamburger_buns",
-   "main": "hamburger_buns_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/hamburger_buns/hamburger_buns_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hamburger_buns/hamburger_buns_1k.gltf",
-     "sha256": "2936b4d34ffc31b688e181a5067c407297b22c052e4086a1f8fbcb7d9f227ca9",
-     "bytes": 5815
-    },
-    {
-     "path": "DecorSources/polyhaven/hamburger_buns/textures/hamburger_buns_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hamburger_buns/hamburger_buns_nor_gl_1k.jpg",
-     "sha256": "68b38b45a76c40a08dc363d423c0200fc1415d8bb1ec9bdebbacddb0632ab9d1",
-     "bytes": 684295
-    },
-    {
-     "path": "DecorSources/polyhaven/hamburger_buns/textures/hamburger_buns_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hamburger_buns/hamburger_buns_diff_1k.jpg",
-     "sha256": "fa8cf2d812c7e33b34b7ab72d661301c9b2f36d61758216e49f06aa02cf464c0",
-     "bytes": 639484
-    },
-    {
-     "path": "DecorSources/polyhaven/hamburger_buns/textures/hamburger_buns_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hamburger_buns/hamburger_buns_arm_1k.jpg",
-     "sha256": "2db00bb8308c2f679e8e8b5d8a51bfe95b08c547d05de68002dc1553e3f9bdfd",
-     "bytes": 720509
-    },
-    {
-     "path": "DecorSources/polyhaven/hamburger_buns/hamburger_buns.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/hamburger_buns/hamburger_buns.bin",
-     "sha256": "68b7bf0aad373d4a8588120919bbc3d0e20391f330513b884a4df4298cc044db",
-     "bytes": 262744
-    }
-   ]
-  },
   "polyhaven/hessian_230": {
    "title": "Hessian 230",
    "author": "colormass, Rico Cilliers (Poly Haven)",
@@ -564,45 +471,6 @@
      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/lemon/lemon.bin",
      "sha256": "af5a040a7c14cf7d3537ed387ba2d2257feed2dbafb2f922ee566bf01abb859e",
      "bytes": 95464
-    }
-   ]
-  },
-  "polyhaven/marble_rock_02": {
-   "title": "Marble Rock 02",
-   "author": "Amal Kumar (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/marble_rock_02",
-   "main": "marble_rock_02_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/marble_rock_02/marble_rock_02_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/marble_rock_02/marble_rock_02_1k.gltf",
-     "sha256": "2d9b065099bace71034b5578f25ac67d0e27018d745d23cc550d04441df7687d",
-     "bytes": 2798
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_rock_02/textures/marble_rock_02_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_rock_02/marble_rock_02_nor_gl_1k.jpg",
-     "sha256": "480155a6c5ea3b21ce0a57cd9e3cd4c0d6a3e4609bd15a7ca3bbedee923e09be",
-     "bytes": 733930
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_rock_02/textures/marble_rock_02_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_rock_02/marble_rock_02_diff_1k.jpg",
-     "sha256": "2fa423b561fd6ce3782deb61de2c727821a128c2f5bdad552cba827cbe31c6d9",
-     "bytes": 733533
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_rock_02/textures/marble_rock_02_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_rock_02/marble_rock_02_arm_1k.jpg",
-     "sha256": "e8a214943e57802cbe0f1d961a77bae3095ee699685ac86ea02dd248a492eb56",
-     "bytes": 430823
-    },
-    {
-     "path": "DecorSources/polyhaven/marble_rock_02/marble_rock_02.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/marble_rock_02/marble_rock_02.bin",
-     "sha256": "484990b87994ecd2af4962bb6b92ccef83dcaaebc761199a00cafd6ae6d4010c",
-     "bytes": 2369108
     }
    ]
   },
@@ -771,261 +639,6 @@
      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/terry_cloth/terry_cloth.bin",
      "sha256": "e3af74a87e9ae1a6ffc4ad34b5b6e1f4c3ff8f4316c3546e7e8a466174af8b33",
      "bytes": 2370292
-    }
-   ]
-  },
-  "polyhaven/wicker_basket_01": {
-   "title": "Wicker Basket 01",
-   "author": "Kuutti Siitonen (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/wicker_basket_01",
-   "main": "wicker_basket_01_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/wicker_basket_01/wicker_basket_01_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wicker_basket_01/wicker_basket_01_1k.gltf",
-     "sha256": "9ad86c33f00f46a18c9bc8bfc28c0036090ee819f7270d0028ec408512c04094",
-     "bytes": 2792
-    },
-    {
-     "path": "DecorSources/polyhaven/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_arm_1k.jpg",
-     "sha256": "5150638cbcd8f1bc07b76af3b60b31a4c5e7d38ce66ac8906b9c3192f3283b9a",
-     "bytes": 874111
-    },
-    {
-     "path": "DecorSources/polyhaven/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_nor_gl_1k.jpg",
-     "sha256": "d06024a37ef330d05bf128b8488f72769af05e72d266ffbc810d7f09ea2b32f9",
-     "bytes": 549218
-    },
-    {
-     "path": "DecorSources/polyhaven/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_diff_1k.jpg",
-     "sha256": "15156c7855d5642f6bb594edfad5bcdcfe11f87f3e109956cb9e8fdb15fef921",
-     "bytes": 679110
-    },
-    {
-     "path": "DecorSources/polyhaven/wicker_basket_01/wicker_basket_01.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_01/wicker_basket_01.bin",
-     "sha256": "8e96025ffcdc64a7e75d1aa980f2491b1219912a4554272cd1e192a966c399f8",
-     "bytes": 624920
-    }
-   ]
-  },
-  "polyhaven/wine_bottles_01": {
-   "title": "Wine Bottles 01",
-   "author": "Rico Cilliers, Jurita Burger (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/wine_bottles_01",
-   "main": "wine_bottles_01_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/wine_bottles_01_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wine_bottles_01/wine_bottles_01_1k.gltf",
-     "sha256": "70a8a5eabeac24cf298774aca78bbcf39145ca6bf5ebdf2f296edab73fbce039",
-     "bytes": 29107
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_ftero_vinea_02_arm_1k.jpg",
-     "sha256": "c07bcbd4cde7bf713b0512d52345b949c4684ec0735c5798ac79a0fb4719b92c",
-     "bytes": 152387
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_ftero_vinea_01_diff_1k.jpg",
-     "sha256": "3d1f02a201c8d573b155b2ea2265b31bf1d532e4c9a7baf2dfe54e2633e5e9c0",
-     "bytes": 323568
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_intertwine_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_intertwine_01_arm_1k.jpg",
-     "sha256": "712d20fa4caabdf830e454ddc240643319700843e3bda349ae0c3c98dccbd582",
-     "bytes": 104730
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_clearwater_crystals_01_diff_1k.jpg",
-     "sha256": "fca5e598c73d877c636e3c28345254fb9f6320e765fdd0b923fdb4ead5769ccf",
-     "bytes": 148172
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_ftero_vinea_01_arm_1k.jpg",
-     "sha256": "5808aed6b27b1812bbead8c6d733d412c1ed56adf587770dedf5f5e9d2e5310f",
-     "bytes": 214807
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_clearwater_crystals_01_arm_1k.jpg",
-     "sha256": "67041443fc09702bc93c9481d1492aeaad659cdb9a5a5dab478a86f41017e83c",
-     "bytes": 148023
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_ftero_vinea_02_diff_1k.jpg",
-     "sha256": "5a35e83b08e3be62ae42773727d94d5c41da3df55b79fd7e53fca3fadc382a17",
-     "bytes": 207588
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_paper_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_paper_nor_gl_1k.jpg",
-     "sha256": "b05b6f021b942032d45f23e46066da715c4f9624acea7d8db77928a90076a049",
-     "bytes": 980529
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/wine_bottles_01.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wine_bottles_01/wine_bottles_01.bin",
-     "sha256": "a520b717c7f9d15b7f114d1be5f454f18b2cfd056757fb4d4c5f5054de5db6d6",
-     "bytes": 688000
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_label_intertwine_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_label_intertwine_01_diff_1k.jpg",
-     "sha256": "e5571a24e0f025361dfeecd7a09f4c3ee9be36dadf817177ee75919078002513",
-     "bytes": 143130
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_diff_1k.jpg",
-     "sha256": "f440b6364c87eb440c9ca201759cfdaf2735e3147488eadc24be334f1e457a09",
-     "bytes": 110230
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_nor_gl_1k.jpg",
-     "sha256": "ed92387b827b7aebf4602e655c8e9cbaf53bbed24b7228106b04b3456e2d779c",
-     "bytes": 194721
-    },
-    {
-     "path": "DecorSources/polyhaven/wine_bottles_01/textures/wine_bottles_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_bottles_01/wine_bottles_01_arm_1k.jpg",
-     "sha256": "c3deadf0db4c9c98ad39f389e95fe2b09d8df0e3abb95a47f01478f31fd261a9",
-     "bytes": 464325
-    }
-   ]
-  },
-  "polyhaven/wood_table_worn": {
-   "title": "Wood Table Worn",
-   "author": "Dimitrios Savva, Rico Cilliers (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/wood_table_worn",
-   "main": "wood_table_worn_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/wood_table_worn/wood_table_worn_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/wood_table_worn/wood_table_worn_1k.gltf",
-     "sha256": "329f57b568b194234ea79aa407ed50938b32e79c54d31a6e107e79956017af59",
-     "bytes": 2726
-    },
-    {
-     "path": "DecorSources/polyhaven/wood_table_worn/textures/wood_table_worn_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_nor_gl_1k.jpg",
-     "sha256": "0d494f3fe08320a05f0f966a7a3ca3c4cd6e3f7cde5b176b9bc167b5593fd00d",
-     "bytes": 747433
-    },
-    {
-     "path": "DecorSources/polyhaven/wood_table_worn/textures/wood_table_worn_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_diff_1k.jpg",
-     "sha256": "092ab3465a6a24b24d092ea86865f332c3bd239b8eb2fd664b70357082031a3f",
-     "bytes": 761543
-    },
-    {
-     "path": "DecorSources/polyhaven/wood_table_worn/textures/wood_table_worn_rough_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_rough_1k.jpg",
-     "sha256": "ebc4a15d7d3495ee1b67ba18f67bffcefac3f93881d1394fa3e22a25f9fe5c72",
-     "bytes": 655232
-    },
-    {
-     "path": "DecorSources/polyhaven/wood_table_worn/wood_table_worn.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/wood_table_worn/wood_table_worn.bin",
-     "sha256": "e8599aa11635fe79959ba1a1034485fa73ffac7f101aefd2653c08b0d805834d",
-     "bytes": 2369876
-    },
-    {
-     "path": "DecorSources/polyhaven/wood_table_worn/textures/wood_table_worn_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_worn/wood_table_worn_arm_1k.jpg",
-     "sha256": "b4f07c36a701bfd8dfe95e1fa836b32ae9dd5c0b4b73346cfdf5e1bacbb98435",
-     "bytes": 739348
-    }
-   ]
-  },
-  "polyhaven/wooden_bowl_01": {
-   "title": "Wooden Bowl 01",
-   "author": "Oliver Harries (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/wooden_bowl_01",
-   "main": "wooden_bowl_01_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/wooden_bowl_01/wooden_bowl_01_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bowl_01/wooden_bowl_01_1k.gltf",
-     "sha256": "7fe0d6aa4b58e1b9bfc704a8142f4f23f651640c5701b26037fbee3c01613c3b",
-     "bytes": 2811
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_01/wooden_bowl_01_diff_1k.jpg",
-     "sha256": "7c33269d85411cf905d5bb53d95bd148c174b26a3cfb86ee58a26735123098b1",
-     "bytes": 450565
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_bowl_01/wooden_bowl_01.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bowl_01/wooden_bowl_01.bin",
-     "sha256": "2659e19ea140aed29edca6761b6ee117e0a488ac14cd32c30fd0f1116f645761",
-     "bytes": 321052
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_01/wooden_bowl_01_nor_gl_1k.jpg",
-     "sha256": "f25955450f21c80e8db34b4621ceec3778199f73c8d5c3350367640cac8cc214",
-     "bytes": 597196
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_bowl_01/textures/wooden_bowl_01_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_01/wooden_bowl_01_arm_1k.jpg",
-     "sha256": "206e84e320ebc4eb538a1509d3a59cfce5feb96596f7cae3700382d1a0790c81",
-     "bytes": 451613
-    }
-   ]
-  },
-  "polyhaven/wooden_cutting_board": {
-   "title": "Wooden Cutting Board",
-   "author": "Kuutti Siitonen (Poly Haven)",
-   "licence": "CC0-1.0",
-   "source": "https://polyhaven.com/a/wooden_cutting_board",
-   "main": "wooden_cutting_board_1k.gltf",
-   "files": [
-    {
-     "path": "DecorSources/polyhaven/wooden_cutting_board/wooden_cutting_board_1k.gltf",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_cutting_board/wooden_cutting_board_1k.gltf",
-     "sha256": "89fa89f6987c5087c0c7a8ac8ccbe451cfa8976ae46377d83a423e658cff9de4",
-     "bytes": 2852
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_cutting_board/textures/wooden_cutting_board_arm_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_cutting_board/wooden_cutting_board_arm_1k.jpg",
-     "sha256": "f35dec51ff94e279a9d43a4ee64b75235cc3d6701107ae22a1eea797e3d236d3",
-     "bytes": 401619
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_cutting_board/textures/wooden_cutting_board_diff_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_cutting_board/wooden_cutting_board_diff_1k.jpg",
-     "sha256": "79274fb86cc7f62363e4448b4597f06933d640a79c746ff6f823d2e4e27ad143",
-     "bytes": 788732
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_cutting_board/textures/wooden_cutting_board_nor_gl_1k.jpg",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_cutting_board/wooden_cutting_board_nor_gl_1k.jpg",
-     "sha256": "b123d7ca0d0be01a31686240c925e85a1d2499172586f119482924b06b0b0c93",
-     "bytes": 677881
-    },
-    {
-     "path": "DecorSources/polyhaven/wooden_cutting_board/wooden_cutting_board.bin",
-     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_cutting_board/wooden_cutting_board.bin",
-     "sha256": "d7fa7549afcae99eb4739dfb13039f1e56f03327c2936cb021bfd05c3afad839",
-     "bytes": 94688
     }
    ]
   }
@@ -1249,7 +862,48 @@
   "ChairDining": {
    "from": "polyhaven/dining_chair_02",
    "tris": 3500,
-   "texture": 1024
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -21,
+      -18,
+      30
+     ],
+     [
+      21,
+      28,
+      45
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -21,
+      -21,
+      45
+     ],
+     [
+      21,
+      -9,
+      72
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -21,
+      -28,
+      72
+     ],
+     [
+      21,
+      -17,
+      97
+     ]
+    ]
+   ]
   },
   "PlaceSettingClean": {
    "from": "own",
@@ -1277,6 +931,19 @@
      ],
      "roughness": 0.9
     }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     9
+    ],
+    "share": 0.12,
+    "color": [
+     1,
+     0.55,
+     0.22
+    ]
    }
   },
   "BarCounter": {
@@ -1390,7 +1057,22 @@
   "BarStoolPadded": {
    "from": "abo/B07B7BDFQ4",
    "tris": 3000,
-   "texture": 1024
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -24,
+      -17,
+      66
+     ],
+     [
+      24,
+      17,
+      76
+     ]
+    ]
+   ]
   },
   "PendantBulb": {
    "from": "own",
@@ -1411,6 +1093,19 @@
      ],
      "roughness": 0.9
     }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     -84
+    ],
+    "share": 0.7,
+    "color": [
+     1,
+     0.58,
+     0.26
+    ]
    }
   },
   "BoothBench": {
@@ -1476,7 +1171,6 @@
    "shape": "bread_basket",
    "texture": 512,
    "pictures": {
-    "basket": "polyhaven/wicker_basket_01",
     "croissant": "polyhaven/croissant",
     "linen": "polyhaven/rough_linen"
    }
@@ -1524,7 +1218,20 @@
       107
      ]
     ]
-   ]
+   ],
+   "light": {
+    "at": [
+     14,
+     3,
+     124
+    ],
+    "share": 0.35,
+    "color": [
+     1,
+     0.72,
+     0.42
+    ]
+   }
   },
   "ServingTrolley": {
    "from": "own",
@@ -1578,6 +1285,2307 @@
    "pictures": {
     "hessian": "polyhaven/hessian_230"
    }
+  },
+  "KitchenBase60": {
+   "from": "own",
+   "shape": "kitchen_base",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      58,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenDrawers60": {
+   "from": "own",
+   "shape": "kitchen_drawers60",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      58,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenOpen60": {
+   "from": "own",
+   "shape": "kitchen_open",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      87
+     ],
+     [
+      30,
+      60,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      57,
+      11.8
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      11.8
+     ],
+     [
+      30,
+      1,
+      87
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      1,
+      11.8
+     ],
+     [
+      -28.2,
+      57,
+      87
+     ]
+    ],
+    [
+     "Wood",
+     [
+      28.2,
+      1,
+      11.8
+     ],
+     [
+      30,
+      57,
+      87
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1,
+      49
+     ],
+     [
+      28.2,
+      54,
+      50.8
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -32,
+      57.5,
+      10
+     ],
+     [
+      -29.5,
+      118,
+      87
+     ]
+    ]
+   ]
+  },
+  "KitchenSink80": {
+   "from": "own",
+   "shape": "kitchen_sink80",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      0
+     ],
+     [
+      40,
+      58,
+      73
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      73
+     ],
+     [
+      -26,
+      58,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      26,
+      0,
+      73
+     ],
+     [
+      40,
+      58,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -26,
+      51,
+      73
+     ],
+     [
+      26,
+      60,
+      91
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -26,
+      0,
+      73
+     ],
+     [
+      26,
+      13,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenHob60": {
+   "from": "own",
+   "shape": "kitchen_hob60",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      2.2,
+      2.6,
+      3.2
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      60,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenCorner": {
+   "from": "own",
+   "shape": "kitchen_corner",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -50,
+      0,
+      0
+     ],
+     [
+      50,
+      58,
+      91
+     ]
+    ]
+   ],
+   "note": "the row along the other wall stands at the left and hides 60 of it"
+  },
+  "KitchenCornerRight": {
+   "from": "own",
+   "shape": "kitchen_corner_right",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -50,
+      0,
+      0
+     ],
+     [
+      50,
+      58,
+      91
+     ]
+    ]
+   ],
+   "note": "the row along the other wall stands at the right"
+  },
+  "KitchenEnd": {
+   "from": "own",
+   "shape": "kitchen_end",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -1,
+      0,
+      0
+     ],
+     [
+      1,
+      59,
+      91
+     ]
+    ]
+   ]
+  },
+  "KitchenWall60": {
+   "from": "own",
+   "shape": "kitchen_wall",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      145
+     ],
+     [
+      30,
+      35,
+      215
+     ]
+    ]
+   ]
+  },
+  "KitchenWall60Open": {
+   "from": "own",
+   "shape": "kitchen_wall_open",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      145
+     ],
+     [
+      30,
+      1.5,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30,
+      1.5,
+      145
+     ],
+     [
+      -28.2,
+      33,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      28.2,
+      1.5,
+      145
+     ],
+     [
+      30,
+      33,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      145
+     ],
+     [
+      28.2,
+      33,
+      147
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      213
+     ],
+     [
+      28.2,
+      33,
+      215
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      168
+     ],
+     [
+      28.2,
+      30,
+      170
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      191
+     ],
+     [
+      28.2,
+      30,
+      193
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -32,
+      33.2,
+      145
+     ],
+     [
+      -29.5,
+      94,
+      215
+     ]
+    ]
+   ]
+  },
+  "KitchenHood60": {
+   "from": "own",
+   "shape": "kitchen_hood60",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      0.9,
+      0.75
+     ],
+     "glow": [
+      11,
+      9,
+      6.5
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     33,
+     150
+    ],
+    "share": 0.45,
+    "color": [
+     1,
+     0.86,
+     0.66
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      155
+     ],
+     [
+      30,
+      35,
+      215
+     ]
+    ]
+   ]
+  },
+  "KitchenTall60": {
+   "from": "own",
+   "shape": "kitchen_tall",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      59,
+      215
+     ]
+    ]
+   ]
+  },
+  "FridgeShut": {
+   "from": "own",
+   "shape": "fridge_shut",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      1,
+      0
+     ],
+     [
+      30,
+      65,
+      190
+     ]
+    ]
+   ]
+  },
+  "FridgeOpen": {
+   "from": "own",
+   "shape": "fridge_open",
+   "anchor": "keep",
+   "pictures": {
+    "lime": "polyhaven/food_lime_01",
+    "lemon": "polyhaven/lemon",
+    "apple": "polyhaven/food_apple_01"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      12,
+      12,
+      11.5
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     40,
+     181
+    ],
+    "share": 0.4,
+    "color": [
+     1,
+     0.98,
+     0.94
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      1,
+      0
+     ],
+     [
+      30,
+      65,
+      69.8
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30,
+      1,
+      69.8
+     ],
+     [
+      30,
+      7,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30,
+      7,
+      69.8
+     ],
+     [
+      -26.5,
+      58,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      26.5,
+      7,
+      69.8
+     ],
+     [
+      30,
+      58,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -26.5,
+      7,
+      185.6
+     ],
+     [
+      26.5,
+      58,
+      190
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35,
+      61,
+      70
+     ],
+     [
+      -20,
+      122,
+      190
+     ]
+    ]
+   ]
+  },
+  "Toilet": {
+   "from": "own",
+   "shape": "toilet",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "White",
+     [
+      -19,
+      0,
+      39.5
+     ],
+     [
+      19,
+      16,
+      81
+     ]
+    ],
+    [
+     "White",
+     [
+      -18.5,
+      1,
+      0
+     ],
+     [
+      18.5,
+      63,
+      45
+     ]
+    ]
+   ]
+  },
+  "BasinCabinet": {
+   "from": "own",
+   "shape": "basin_cabinet",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      30
+     ],
+     [
+      40,
+      46,
+      83.5
+     ]
+    ]
+   ]
+  },
+  "Bathtub": {
+   "from": "own",
+   "shape": "bathtub",
+   "anchor": "keep",
+   "solid": [
+    [
+     "White",
+     [
+      -85,
+      0,
+      0
+     ],
+     [
+      85,
+      75,
+      14
+     ]
+    ],
+    [
+     "White",
+     [
+      -85,
+      0,
+      14
+     ],
+     [
+      85,
+      7,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      -85,
+      68,
+      14
+     ],
+     [
+      85,
+      75,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      -85,
+      7,
+      14
+     ],
+     [
+      -75,
+      68,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      75,
+      7,
+      14
+     ],
+     [
+      85,
+      68,
+      57.7
+     ]
+    ]
+   ]
+  },
+  "ShowerCabin": {
+   "from": "own",
+   "shape": "shower_cabin",
+   "anchor": "keep",
+   "solid": [
+    [
+     "White",
+     [
+      -45,
+      0,
+      0
+     ],
+     [
+      45,
+      90,
+      5.8
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44.4,
+      1,
+      5.8
+     ],
+     [
+      -42.6,
+      89,
+      199
+     ]
+    ],
+    [
+     "Glass",
+     [
+      42.6,
+      1,
+      5.8
+     ],
+     [
+      44.4,
+      89,
+      199
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44,
+      88,
+      5.8
+     ],
+     [
+      44,
+      89.8,
+      199
+     ]
+    ]
+   ],
+   "note": "glass at both sides and in front, open towards the wall"
+  },
+  "MirrorCabinet": {
+   "from": "own",
+   "shape": "mirror_cabinet",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Mirror": {
+     "tint": [
+      0.85,
+      0.85,
+      0.85
+     ],
+     "metallic": 1.0,
+     "roughness": 0.04
+    },
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      11,
+      10,
+      8.6
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     18,
+     34
+    ],
+    "share": 0.7,
+    "color": [
+     1,
+     0.9,
+     0.76
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -40,
+      0,
+      -33
+     ],
+     [
+      40,
+      14,
+      35
+     ]
+    ]
+   ]
+  },
+  "TowelRail": {
+   "from": "own",
+   "shape": "towel_rail",
+   "anchor": "keep",
+   "pictures": {
+    "terry": "polyhaven/terry_cloth"
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -25,
+      0,
+      -60
+     ],
+     [
+      25,
+      10,
+      60
+     ]
+    ]
+   ]
+  },
+  "WashingMachine": {
+   "from": "own",
+   "shape": "washing_machine",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      2.2,
+      2.6,
+      3.2
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      0,
+      0
+     ],
+     [
+      30,
+      59,
+      85
+     ]
+    ]
+   ]
+  },
+  "LaundryBasket": {
+   "from": "own",
+   "shape": "laundry_basket",
+   "pictures": {
+    "cotton": "polyhaven/rough_linen"
+   },
+   "solid": [
+    [
+     "Fabric",
+     [
+      -20,
+      -15.5,
+      0
+     ],
+     [
+      20,
+      15.5,
+      56
+     ]
+    ]
+   ]
+  },
+  "BathMat": {
+   "from": "own",
+   "shape": "bath_mat",
+   "pictures": {
+    "terry": "polyhaven/terry_cloth"
+   }
+  },
+  "TowelStack": {
+   "from": "own",
+   "shape": "towel_stack",
+   "texture": 512,
+   "pictures": {
+    "terry": "polyhaven/terry_cloth"
+   }
+  },
+  "ToiletPaper": {
+   "from": "own",
+   "shape": "toilet_paper",
+   "anchor": "keep",
+   "texture": 256
+  },
+  "BottlesBath": {
+   "from": "own",
+   "shape": "bottles_bath",
+   "texture": 512
+  },
+  "ToothbrushCup": {
+   "from": "own",
+   "shape": "toothbrush_cup",
+   "texture": 256
+  },
+  "BarBack": {
+   "from": "own",
+   "shape": "bar_back",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.9,
+      0.75,
+      0.55
+     ],
+     "glow": [
+      4.6,
+      2.6,
+      1.05
+     ],
+     "roughness": 0.5
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     52,
+     176
+    ],
+    "share": 1.2,
+    "color": [
+     1,
+     0.66,
+     0.34
+    ]
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -100,
+      0,
+      0
+     ],
+     [
+      100,
+      46,
+      94
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -100,
+      0,
+      94
+     ],
+     [
+      100,
+      3,
+      240
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -100,
+      3,
+      94
+     ],
+     [
+      -96.5,
+      32,
+      240
+     ]
+    ],
+    [
+     "Wood",
+     [
+      96.5,
+      3,
+      94
+     ],
+     [
+      100,
+      32,
+      240
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      94
+     ],
+     [
+      96,
+      24,
+      122
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      131
+     ],
+     [
+      96,
+      24,
+      159
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      168
+     ],
+     [
+      96,
+      24,
+      196
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96,
+      10,
+      203
+     ],
+     [
+      96,
+      24,
+      230
+     ]
+    ]
+   ]
+  },
+  "BarFridge": {
+   "from": "own",
+   "shape": "bar_fridge",
+   "anchor": "keep",
+   "pictures": {},
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      11,
+      11.5,
+      12
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     56,
+     76
+    ],
+    "share": 0.2,
+    "color": [
+     0.86,
+     0.94,
+     1
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -45,
+      0,
+      0
+     ],
+     [
+      45,
+      50,
+      13.4
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45,
+      0,
+      83
+     ],
+     [
+      45,
+      52,
+      88
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45,
+      0,
+      13.4
+     ],
+     [
+      45,
+      2,
+      83
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45,
+      2,
+      13.4
+     ],
+     [
+      -42.6,
+      52,
+      83
+     ]
+    ],
+    [
+     "Steel",
+     [
+      42.6,
+      2,
+      13.4
+     ],
+     [
+      45,
+      52,
+      83
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -42.6,
+      26,
+      13.4
+     ],
+     [
+      42.6,
+      52,
+      83
+     ]
+    ]
+   ]
+  },
+  "BeerTap": {
+   "from": "own",
+   "shape": "beer_tap",
+   "texture": 512
+  },
+  "GlassRackHanging": {
+   "from": "own",
+   "shape": "glass_rack_hanging",
+   "anchor": "keep",
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -60,
+      -17,
+      -84
+     ],
+     [
+      60,
+      17,
+      -80.6
+     ]
+    ]
+   ]
+  },
+  "BottlesRow": {
+   "from": "own",
+   "shape": "bottles_row",
+   "texture": 512
+  },
+  "BottlesBeer": {
+   "from": "own",
+   "shape": "bottles_beer",
+   "texture": 512
+  },
+  "GlassBeer": {
+   "from": "own",
+   "shape": "glass_beer",
+   "texture": 256
+  },
+  "GlassWine": {
+   "from": "own",
+   "shape": "glass_wine",
+   "texture": 128
+  },
+  "GlassWater": {
+   "from": "own",
+   "shape": "glass_water",
+   "texture": 128
+  },
+  "GlassShort": {
+   "from": "own",
+   "shape": "glass_short",
+   "texture": 128
+  },
+  "ShakerSet": {
+   "from": "own",
+   "shape": "shaker_set",
+   "texture": 512
+  },
+  "IceBucket": {
+   "from": "own",
+   "shape": "ice_bucket",
+   "texture": 512
+  },
+  "CashRegister": {
+   "from": "own",
+   "shape": "cash_register",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.03
+     ],
+     "glow": [
+      1.6,
+      1.65,
+      1.75
+     ],
+     "roughness": 0.15
+    }
+   },
+   "light": {
+    "at": [
+     7,
+     14,
+     36
+    ],
+    "share": 0.1,
+    "color": [
+     0.8,
+     0.9,
+     1
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -21,
+      -20,
+      0
+     ],
+     [
+      21,
+      22,
+      23
+     ]
+    ]
+   ]
+  },
+  "NeonBar": {
+   "from": "own",
+   "shape": "neon_bar",
+   "anchor": "keep",
+   "texture": 256,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.6,
+      0.4,
+      0.5
+     ],
+     "glow": [
+      6,
+      6,
+      6
+     ],
+     "roughness": 0.4
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     14,
+     4
+    ],
+    "share": 0.6,
+    "color": [
+     1,
+     0.24,
+     0.52
+    ]
+   }
+  },
+  "CoffeeMachineBar": {
+   "from": "own",
+   "shape": "coffee_machine_bar",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -38,
+      -25,
+      3
+     ],
+     [
+      38,
+      16,
+      48
+     ]
+    ]
+   ]
+  },
+  "Microwave": {
+   "from": "own",
+   "shape": "microwave",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      2.2,
+      2.6,
+      3.0
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -25,
+      -17,
+      0
+     ],
+     [
+      25,
+      18,
+      29
+     ]
+    ]
+   ]
+  },
+  "KettleElectric": {
+   "from": "own",
+   "shape": "kettle_electric",
+   "texture": 512
+  },
+  "Toaster": {
+   "from": "own",
+   "shape": "toaster",
+   "texture": 512
+  },
+  "CoffeeMachineHome": {
+   "from": "own",
+   "shape": "coffee_machine_home",
+   "texture": 512
+  },
+  "KnifeBlock": {
+   "from": "own",
+   "shape": "knife_block",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "UtensilJar": {
+   "from": "own",
+   "shape": "utensil_jar",
+   "texture": 512
+  },
+  "PotLarge": {
+   "from": "own",
+   "shape": "pot_large",
+   "texture": 512
+  },
+  "PotSmall": {
+   "from": "own",
+   "shape": "pot_small",
+   "texture": 512
+  },
+  "PanFrying": {
+   "from": "own",
+   "shape": "pan_frying",
+   "texture": 512
+  },
+  "DishRack": {
+   "from": "own",
+   "shape": "dish_rack",
+   "texture": 512
+  },
+  "PlateStack": {
+   "from": "own",
+   "shape": "plate_stack",
+   "texture": 512
+  },
+  "PlateDinner": {
+   "from": "own",
+   "shape": "plate_dinner",
+   "texture": 512
+  },
+  "BowlStack": {
+   "from": "own",
+   "shape": "bowl_stack",
+   "texture": 256
+  },
+  "MugA": {
+   "from": "own",
+   "shape": "mug_a",
+   "texture": 256
+  },
+  "MugB": {
+   "from": "own",
+   "shape": "mug_b",
+   "texture": 256
+  },
+  "CuttingBoard": {
+   "from": "own",
+   "shape": "cutting_board",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "FruitBowl": {
+   "from": "own",
+   "shape": "fruit_bowl",
+   "texture": 512,
+   "pictures": {
+    "banana": "polyhaven/bananas",
+    "apple": "polyhaven/food_apple_01",
+    "pear": "polyhaven/food_pears_asian_01",
+    "lemon": "polyhaven/lemon",
+    "lime": "polyhaven/food_lime_01",
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "PizzaBox": {
+   "from": "own",
+   "shape": "pizza_box",
+   "texture": 512
+  },
+  "TakeawayBox": {
+   "from": "own",
+   "shape": "takeaway_box",
+   "texture": 512
+  },
+  "BottleWine": {
+   "from": "own",
+   "shape": "bottle_wine",
+   "texture": 256
+  },
+  "BottleWater": {
+   "from": "own",
+   "shape": "bottle_water",
+   "texture": 256
+  },
+  "JarsRow": {
+   "from": "own",
+   "shape": "jars_row",
+   "texture": 512
+  },
+  "MilkCarton": {
+   "from": "own",
+   "shape": "milk_carton",
+   "texture": 256
+  },
+  "CerealBox": {
+   "from": "own",
+   "shape": "cereal_box",
+   "texture": 512
+  },
+  "SpiceRack": {
+   "from": "own",
+   "shape": "spice_rack",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "BinKitchen": {
+   "from": "own",
+   "shape": "bin_kitchen",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -13,
+      -13,
+      0
+     ],
+     [
+      13,
+      13,
+      64
+     ]
+    ]
+   ]
+  },
+  "PaperTowel": {
+   "from": "own",
+   "shape": "paper_towel",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "DishSoap": {
+   "from": "own",
+   "shape": "dish_soap",
+   "texture": 512
+  },
+  "TeaTowel": {
+   "from": "own",
+   "shape": "tea_towel",
+   "anchor": "keep",
+   "texture": 512,
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "note": "the origin is the middle of the bar it hangs over"
+  },
+  "SteelCounter": {
+   "from": "own",
+   "shape": "steel_counter",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -75,
+      0,
+      85
+     ],
+     [
+      75,
+      70,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -72,
+      3,
+      22.5
+     ],
+     [
+      72,
+      67,
+      26
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -73.5,
+      2,
+      0
+     ],
+     [
+      -69.5,
+      6,
+      85
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -73.5,
+      63,
+      0
+     ],
+     [
+      -69.5,
+      67,
+      85
+     ]
+    ],
+    [
+     "Steel",
+     [
+      69.5,
+      2,
+      0
+     ],
+     [
+      73.5,
+      6,
+      85
+     ]
+    ],
+    [
+     "Steel",
+     [
+      69.5,
+      63,
+      0
+     ],
+     [
+      73.5,
+      67,
+      85
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28,
+      14,
+      26
+     ],
+     [
+      66,
+      58,
+      47
+     ]
+    ]
+   ]
+  },
+  "SteelSink": {
+   "from": "own",
+   "shape": "steel_sink",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -70,
+      0,
+      61.5
+     ],
+     [
+      70,
+      70,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67,
+      3,
+      16.5
+     ],
+     [
+      67,
+      67,
+      19
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.5,
+      2,
+      0
+     ],
+     [
+      -64.5,
+      6,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.5,
+      63,
+      0
+     ],
+     [
+      -64.5,
+      67,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.5,
+      2,
+      0
+     ],
+     [
+      68.5,
+      6,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.5,
+      63,
+      0
+     ],
+     [
+      68.5,
+      67,
+      61.5
+     ]
+    ]
+   ]
+  },
+  "RangePro": {
+   "from": "own",
+   "shape": "range_pro",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.1,
+      0.2,
+      0.6
+     ],
+     "glow": [
+      0.7,
+      2.4,
+      9
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     38,
+     51,
+     96
+    ],
+    "share": 0.06,
+    "color": [
+     0.35,
+     0.55,
+     1
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -60,
+      0,
+      14
+     ],
+     [
+      60,
+      73,
+      92
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -60,
+      0,
+      92
+     ],
+     [
+      60,
+      2.4,
+      106
+     ]
+    ]
+   ]
+  },
+  "HoodPro": {
+   "from": "own",
+   "shape": "hood_pro",
+   "anchor": "ceiling",
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      1,
+      1
+     ],
+     "glow": [
+      11,
+      11,
+      10
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     -27,
+     -86
+    ],
+    "share": 0.9,
+    "color": [
+     1,
+     0.96,
+     0.88
+    ]
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -100,
+      45,
+      -100
+     ],
+     [
+      100,
+      55,
+      -52
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100,
+      -55,
+      -100
+     ],
+     [
+      100,
+      -49,
+      -78
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100,
+      -49,
+      -100
+     ],
+     [
+      -98.6,
+      45,
+      -54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      98.6,
+      -49,
+      -100
+     ],
+     [
+      100,
+      45,
+      -54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -98.6,
+      -49,
+      -80
+     ],
+     [
+      98.6,
+      45,
+      -54
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -32,
+      -25,
+      -52
+     ],
+     [
+      32,
+      25,
+      0
+     ]
+    ]
+   ],
+   "note": "centre of the top: the wall is 55 behind it, its lower edge 100 below the ceiling"
+  },
+  "SteelShelfPots": {
+   "from": "own",
+   "shape": "steel_shelf_pots",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      22
+     ],
+     [
+      70,
+      49,
+      25
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      67
+     ],
+     [
+      70,
+      49,
+      70
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      112
+     ],
+     [
+      70,
+      49,
+      115
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70,
+      1,
+      157
+     ],
+     [
+      70,
+      49,
+      160
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69.7,
+      1.3,
+      0
+     ],
+     [
+      -66.3,
+      4.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69.7,
+      45.3,
+      0
+     ],
+     [
+      -66.3,
+      48.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.3,
+      1.3,
+      0
+     ],
+     [
+      69.7,
+      4.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.3,
+      45.3,
+      0
+     ],
+     [
+      69.7,
+      48.7,
+      185
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -65,
+      10,
+      25
+     ],
+     [
+      40,
+      42,
+      46
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -65,
+      9,
+      70
+     ],
+     [
+      19,
+      42,
+      84
+     ]
+    ]
+   ]
+  },
+  "PassCounter": {
+   "from": "own",
+   "shape": "pass_counter",
+   "pictures": {
+    "linen": "polyhaven/rough_linen"
+   },
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      0.75,
+      0.45
+     ],
+     "glow": [
+      12,
+      6.4,
+      2.4
+     ],
+     "roughness": 0.6
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     113
+    ],
+    "share": 0.9,
+    "color": [
+     1,
+     0.66,
+     0.34
+    ]
+   },
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -100,
+      -40,
+      0
+     ],
+     [
+      100,
+      40,
+      90
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -98,
+      -20,
+      136
+     ],
+     [
+      98,
+      20,
+      143
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -96,
+      -2,
+      90
+     ],
+     [
+      -92,
+      2,
+      136
+     ]
+    ],
+    [
+     "Steel",
+     [
+      92,
+      -2,
+      90
+     ],
+     [
+      96,
+      2,
+      136
+     ]
+    ]
+   ]
+  },
+  "StockPots": {
+   "from": "own",
+   "shape": "stock_pots",
+   "texture": 512,
+   "anchor": "keep",
+   "solid": [
+    [
+     "Steel",
+     [
+      -34,
+      -17,
+      0
+     ],
+     [
+      -4,
+      13,
+      36
+     ]
+    ],
+    [
+     "Steel",
+     [
+      5,
+      -8,
+      0
+     ],
+     [
+      29,
+      16,
+      26
+     ]
+    ]
+   ]
+  },
+  "FridgePro": {
+   "from": "own",
+   "shape": "fridge_pro",
+   "anchor": "keep",
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "glow": [
+      3.2,
+      3.2,
+      3.2
+     ],
+     "roughness": 0.2
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -70,
+      0,
+      0
+     ],
+     [
+      70,
+      80,
+      205
+     ]
+    ]
+   ]
+  },
+  "KnifeRail": {
+   "from": "own",
+   "shape": "knife_rail",
+   "anchor": "keep",
+   "texture": 512
   }
  }
 }

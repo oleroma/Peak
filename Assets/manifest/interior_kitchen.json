@@ -1,5 +1,215 @@
 [
  {
+  "id": "Interior/BarBack",
+  "kind": "static_mesh",
+  "title": "Bar back",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BarBack/BarBack.glb",
+    "sha256": "24dcc55e5fca3c9a9626937baeade5e0cb4ec95c3964ba9a6e0d39af6868b233",
+    "bytes": 337088
+   },
+   {
+    "path": "Interior/BarBack/BarBack_color.jpg",
+    "sha256": "dd80c15b4670a51eff02fa6165330c50ec995a0e0fc5540e916957147bad2cab",
+    "bytes": 702848
+   },
+   {
+    "path": "Interior/BarBack/BarBack_normal.jpg",
+    "sha256": "9193236dc6ed97be8ad99370df5b22f221968bfb5b8d87c2fb2d6b8b4ed994da",
+    "bytes": 56620
+   },
+   {
+    "path": "Interior/BarBack/BarBack_orm.jpg",
+    "sha256": "8982aa475d8c155da4a742ffe467a6a0958d3054dd5d868ce6923e2965bc85f3",
+    "bytes": 568783
+   },
+   {
+    "path": "Interior/BarBack/Glow_emissive.jpg",
+    "sha256": "f12683ee1da3ac023a2691ec57b6037d153291051e1951ba46117b2e3b02d761",
+    "bytes": 13358
+   }
+  ],
+  "main": "Interior/BarBack/BarBack.glb",
+  "materials": {
+   "BarBack": {
+    "color": "Interior/BarBack/BarBack_color.jpg",
+    "normal": "Interior/BarBack/BarBack_normal.jpg",
+    "orm": "Interior/BarBack/BarBack_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.9,
+     0.75,
+     0.55
+    ],
+    "glow": [
+     4.6,
+     2.6,
+     1.05
+    ],
+    "roughness": 0.5,
+    "emissive": "Interior/BarBack/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 7432,
+  "box_cm": [
+   [
+    -100.0,
+    0.0,
+    0.0
+   ],
+   [
+    100.0,
+    48.0,
+    241.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -100.0,
+      0.0,
+      0.0
+     ],
+     [
+      100.0,
+      46.0,
+      94.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -100.0,
+      0.0,
+      94.0
+     ],
+     [
+      100.0,
+      3.0,
+      240.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -100.0,
+      3.0,
+      94.0
+     ],
+     [
+      -96.5,
+      32.0,
+      240.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      96.5,
+      3.0,
+      94.0
+     ],
+     [
+      100.0,
+      32.0,
+      240.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96.0,
+      10.0,
+      94.0
+     ],
+     [
+      96.0,
+      24.0,
+      122.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96.0,
+      10.0,
+      131.0
+     ],
+     [
+      96.0,
+      24.0,
+      159.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96.0,
+      10.0,
+      168.0
+     ],
+     [
+      96.0,
+      24.0,
+      196.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -96.0,
+      10.0,
+      203.0
+     ],
+     [
+      96.0,
+      24.0,
+      230.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     52,
+     176
+    ],
+    "share": 1.2,
+    "reach": 767,
+    "color": [
+     1,
+     0.66,
+     0.34
+    ]
+   }
+  }
+ },
+ {
   "id": "Interior/BarCounter",
   "kind": "static_mesh",
   "title": "Bar counter",
@@ -222,6 +432,193 @@
   }
  },
  {
+  "id": "Interior/BarFridge",
+  "kind": "static_mesh",
+  "title": "Bar fridge",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BarFridge/BarFridge.glb",
+    "sha256": "6b467148c1be1bf3e17d03a77e9667432042f09cebc5a62c2bf569e3c215397f",
+    "bytes": 278168
+   },
+   {
+    "path": "Interior/BarFridge/BarFridge_color.jpg",
+    "sha256": "98fc0d188437f5cf158d904603f43c677aee4ad87e001d30ab26eb3ba38f9f50",
+    "bytes": 151589
+   },
+   {
+    "path": "Interior/BarFridge/BarFridge_normal.jpg",
+    "sha256": "63ee82b3cfc569ab39144a93802b33989a0f3a61bb11d75b2ac421e067d19c49",
+    "bytes": 13322
+   },
+   {
+    "path": "Interior/BarFridge/BarFridge_orm.jpg",
+    "sha256": "de96d7c2d0d2fdd6c35545072630bb0d722d5d4ca1761a0678431626c28938a9",
+    "bytes": 167215
+   }
+  ],
+  "main": "Interior/BarFridge/BarFridge.glb",
+  "materials": {
+   "BarFridge": {
+    "color": "Interior/BarFridge/BarFridge_color.jpg",
+    "normal": "Interior/BarFridge/BarFridge_normal.jpg",
+    "orm": "Interior/BarFridge/BarFridge_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "glow": [
+     11,
+     11.5,
+     12
+    ],
+    "roughness": 0.6
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5826,
+  "box_cm": [
+   [
+    -45.0,
+    0.0,
+    0.0
+   ],
+   [
+    45.0,
+    55.7,
+    88.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -45.0,
+      0.0,
+      0.0
+     ],
+     [
+      45.0,
+      50.0,
+      13.4
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45.0,
+      0.0,
+      83.0
+     ],
+     [
+      45.0,
+      52.0,
+      88.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45.0,
+      0.0,
+      13.4
+     ],
+     [
+      45.0,
+      2.0,
+      83.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -45.0,
+      2.0,
+      13.4
+     ],
+     [
+      -42.6,
+      52.0,
+      83.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      42.6,
+      2.0,
+      13.4
+     ],
+     [
+      45.0,
+      52.0,
+      83.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -42.6,
+      26.0,
+      13.4
+     ],
+     [
+      42.6,
+      52.0,
+      83.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     56,
+     76
+    ],
+    "share": 0.2,
+    "reach": 313,
+    "color": [
+     0.86,
+     0.94,
+     1
+    ]
+   }
+  }
+ },
+ {
   "id": "Interior/BarStoolPadded",
   "kind": "static_mesh",
   "title": "B07B7BDFQ4",
@@ -288,7 +685,21 @@
    ]
   ],
   "decor": {
-   "solid": [],
+   "solid": [
+    [
+     "Wood",
+     [
+      -24.0,
+      -17.0,
+      66.0
+     ],
+     [
+      24.0,
+      17.0,
+      76.0
+     ]
+    ]
+   ],
    "sight": 2600,
    "shadow": true
   }
@@ -379,33 +790,483 @@
   }
  },
  {
+  "id": "Interior/BasinCabinet",
+  "kind": "static_mesh",
+  "title": "Basin cabinet",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BasinCabinet/BasinCabinet.glb",
+    "sha256": "925f18c2683e17a2a7a9df116cf1784da5dbee01bdf24c442448415cc499727d",
+    "bytes": 43676
+   },
+   {
+    "path": "Interior/BasinCabinet/BasinCabinet_color.jpg",
+    "sha256": "73d14913d0484242199d787b39908606ead8c24e1184dbc2d208589acc8c26a0",
+    "bytes": 63939
+   },
+   {
+    "path": "Interior/BasinCabinet/BasinCabinet_normal.jpg",
+    "sha256": "6b0854ff3ba0aaa14ad5b0f739bf43fc0d7e542819a68a8f303962fb33cb7b79",
+    "bytes": 16273
+   },
+   {
+    "path": "Interior/BasinCabinet/BasinCabinet_orm.jpg",
+    "sha256": "80349411baa5c103af413f5069f7660c95737be61727369698fd8df2c02626e4",
+    "bytes": 94385
+   }
+  ],
+  "main": "Interior/BasinCabinet/BasinCabinet.glb",
+  "materials": {
+   "BasinCabinet": {
+    "color": "Interior/BasinCabinet/BasinCabinet_color.jpg",
+    "normal": "Interior/BasinCabinet/BasinCabinet_normal.jpg",
+    "orm": "Interior/BasinCabinet/BasinCabinet_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1208,
+  "box_cm": [
+   [
+    -40.4,
+    0.0,
+    30.0
+   ],
+   [
+    40.4,
+    46.6,
+    99.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.0,
+      0.0,
+      30.0
+     ],
+     [
+      40.0,
+      46.0,
+      83.5
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BathMat",
+  "kind": "static_mesh",
+  "title": "Bath mat",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Terry Cloth from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BathMat/BathMat.glb",
+    "sha256": "dff643d577954925be167add4aa2cd082eb5e4827f6e810fc6102f5a8f934bd7",
+    "bytes": 32680
+   },
+   {
+    "path": "Interior/BathMat/BathMat_color.jpg",
+    "sha256": "74a33d34e9851da25af023b34aa72835c9d77d77cb2bd16743ddc06e02272e3c",
+    "bytes": 40538
+   },
+   {
+    "path": "Interior/BathMat/BathMat_normal.jpg",
+    "sha256": "fffc0f87d218f5d12b928b53284d8520c4eea1da0c413a0ec1a0851fbd2ae0cc",
+    "bytes": 75835
+   },
+   {
+    "path": "Interior/BathMat/BathMat_orm.jpg",
+    "sha256": "a70ff1d27179afd82202c30804fecdd267e835f8d695a49f56de7b2ab5bf11c2",
+    "bytes": 14549
+   }
+  ],
+  "main": "Interior/BathMat/BathMat.glb",
+  "materials": {
+   "BathMat": {
+    "color": "Interior/BathMat/BathMat_color.jpg",
+    "normal": "Interior/BathMat/BathMat_normal.jpg",
+    "orm": "Interior/BathMat/BathMat_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 830,
+  "box_cm": [
+   [
+    -41.8,
+    -25.6,
+    0.0
+   ],
+   [
+    41.8,
+    25.6,
+    4.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Bathtub",
+  "kind": "static_mesh",
+  "title": "Bathtub",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Bathtub/Bathtub.glb",
+    "sha256": "eebdf34c4e4a011fe51dde4fadfc1bb41c4f6000e8435e31a65b220222d183ef",
+    "bytes": 72724
+   },
+   {
+    "path": "Interior/Bathtub/Bathtub_color.jpg",
+    "sha256": "e758b0422809faa7cd83c8ac00b26e6527905fa95763261c45f55a641bafa001",
+    "bytes": 53147
+   },
+   {
+    "path": "Interior/Bathtub/Bathtub_normal.jpg",
+    "sha256": "a4879a8e3b01c960f382bc8127bbc24efc811eddfc358431270b38d894e4f8f6",
+    "bytes": 12575
+   },
+   {
+    "path": "Interior/Bathtub/Bathtub_orm.jpg",
+    "sha256": "6b69ea404b711a802f283f9b63a5f4cee7e08c4472b83a3dc5afffeed3027c69",
+    "bytes": 69266
+   }
+  ],
+  "main": "Interior/Bathtub/Bathtub.glb",
+  "materials": {
+   "Bathtub": {
+    "color": "Interior/Bathtub/Bathtub_color.jpg",
+    "normal": "Interior/Bathtub/Bathtub_normal.jpg",
+    "orm": "Interior/Bathtub/Bathtub_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2118,
+  "box_cm": [
+   [
+    -85.0,
+    -0.2,
+    0.0
+   ],
+   [
+    85.0,
+    75.0,
+    67.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -85.0,
+      0.0,
+      0.0
+     ],
+     [
+      85.0,
+      75.0,
+      14.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -85.0,
+      0.0,
+      14.0
+     ],
+     [
+      85.0,
+      7.0,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      -85.0,
+      68.0,
+      14.0
+     ],
+     [
+      85.0,
+      75.0,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      -85.0,
+      7.0,
+      14.0
+     ],
+     [
+      -75.0,
+      68.0,
+      57.7
+     ]
+    ],
+    [
+     "White",
+     [
+      75.0,
+      7.0,
+      14.0
+     ],
+     [
+      85.0,
+      68.0,
+      57.7
+     ]
+    ]
+   ],
+   "sight": 5900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BeerTap",
+  "kind": "static_mesh",
+  "title": "Beer tap",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BeerTap/BeerTap.glb",
+    "sha256": "7a8828ebaa2c210a0a083e80c939c023b4a5610008d873d0bd54f191a24c7577",
+    "bytes": 114524
+   },
+   {
+    "path": "Interior/BeerTap/BeerTap_color.jpg",
+    "sha256": "b44b77def01ade6e021279b3be5cb03324faa29a3a1a4ac4ead357a5f566fc2d",
+    "bytes": 40798
+   },
+   {
+    "path": "Interior/BeerTap/BeerTap_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/BeerTap/BeerTap_orm.jpg",
+    "sha256": "535ec8c1ce31e9340f99f131ebc9b3209257928ef5ddde191382644cf1a1dd85",
+    "bytes": 41449
+   }
+  ],
+  "main": "Interior/BeerTap/BeerTap.glb",
+  "materials": {
+   "BeerTap": {
+    "color": "Interior/BeerTap/BeerTap_color.jpg",
+    "normal": "Interior/BeerTap/BeerTap_normal.jpg",
+    "orm": "Interior/BeerTap/BeerTap_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3082,
+  "box_cm": [
+   [
+    -21.0,
+    -14.6,
+    0.0
+   ],
+   [
+    21.0,
+    17.0,
+    48.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BinKitchen",
+  "kind": "static_mesh",
+  "title": "Bin kitchen",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BinKitchen/BinKitchen.glb",
+    "sha256": "a71ab7a457a4ea7946b14fcae51e7e863a1b403a14691a7c835467e991d09715",
+    "bytes": 37268
+   },
+   {
+    "path": "Interior/BinKitchen/BinKitchen_color.jpg",
+    "sha256": "032a14a208ddb51f43b09f52a986526fc7e8de13da397c930c1ae0d6c5609306",
+    "bytes": 59052
+   },
+   {
+    "path": "Interior/BinKitchen/BinKitchen_normal.jpg",
+    "sha256": "d30dc89d3a21c2853b63064c3a49db38aaa932ee0d1722c9ce63a49ddd7980a8",
+    "bytes": 6431
+   },
+   {
+    "path": "Interior/BinKitchen/BinKitchen_orm.jpg",
+    "sha256": "7dcbe0e912c7dd529cf1cd1be399996a1392d1153bfcc7d791da5cbd5689ed67",
+    "bytes": 62565
+   }
+  ],
+  "main": "Interior/BinKitchen/BinKitchen.glb",
+  "materials": {
+   "BinKitchen": {
+    "color": "Interior/BinKitchen/BinKitchen_color.jpg",
+    "normal": "Interior/BinKitchen/BinKitchen_normal.jpg",
+    "orm": "Interior/BinKitchen/BinKitchen_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1080,
+  "box_cm": [
+   [
+    -15.0,
+    -16.0,
+    0.0
+   ],
+   [
+    15.0,
+    19.2,
+    64.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -13.0,
+      -13.0,
+      0.0
+     ],
+     [
+      13.0,
+      13.0,
+      64.0
+     ]
+    ]
+   ],
+   "sight": 2200,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/BoothBench",
   "kind": "static_mesh",
   "title": "Booth bench",
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Brown Leather, Dark Wood from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Brown Leather, Dark Wood from polyhaven.com.",
   "files": [
    {
     "path": "Interior/BoothBench/BoothBench.glb",
-    "sha256": "2610dba52e34bf68046b9b2e694837971b301728791b4685950d8acd3d1e3f9c",
+    "sha256": "e49f524329a9cab83a9689dc0ed5e330994786f143ce869ad20d0c85eeed5b6e",
     "bytes": 67040
    },
    {
     "path": "Interior/BoothBench/BoothBench_color.jpg",
-    "sha256": "0b3f73d34450b5f5bef89fe13e12b5b1619ac5ba4a9f93c97abebbb67f11b97a",
-    "bytes": 121382
+    "sha256": "fef0d191b5860acf462d581364d8c351d360078236c72b961785f66c6c53eac5",
+    "bytes": 119010
    },
    {
     "path": "Interior/BoothBench/BoothBench_normal.jpg",
-    "sha256": "290aebfdc6a81ac199b7a4b7e3670771a3af879c23746b8e29629d379e653843",
-    "bytes": 35709
+    "sha256": "8599463da2edec477cb5ba9e1961e98c92d4191c0f6ed020ddcccda8877e8230",
+    "bytes": 35813
    },
    {
     "path": "Interior/BoothBench/BoothBench_orm.jpg",
-    "sha256": "b8e6b5244b4182918a230c26a00a54fbc317b73368e079aacd5687930443ae20",
-    "bytes": 113034
+    "sha256": "31dc060f2bc0727f3e910494ca3d3e219d3ef050e180625977b875d1001f2fef",
+    "bytes": 111686
    }
   ],
   "main": "Interior/BoothBench/BoothBench.glb",
@@ -477,33 +1338,466 @@
   }
  },
  {
+  "id": "Interior/BottleWater",
+  "kind": "static_mesh",
+  "title": "Bottle water",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BottleWater/BottleWater.glb",
+    "sha256": "0d0962e1374e1bfe23bc616a785401b4053ef96473d18bcf607ad648e661b387",
+    "bytes": 30428
+   },
+   {
+    "path": "Interior/BottleWater/BottleWater_color.jpg",
+    "sha256": "fa5453bd346d3e166c2fbb98f3b5498a1b31b94d14cff2eef6b182500facdb89",
+    "bytes": 9481
+   },
+   {
+    "path": "Interior/BottleWater/BottleWater_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/BottleWater/BottleWater_orm.jpg",
+    "sha256": "8c5c25dc492113781ca78aef91291241995f2fa9cb06bba6476e4f337760e968",
+    "bytes": 3470
+   }
+  ],
+  "main": "Interior/BottleWater/BottleWater.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "BottleWater": {
+    "color": "Interior/BottleWater/BottleWater_color.jpg",
+    "normal": "Interior/BottleWater/BottleWater_normal.jpg",
+    "orm": "Interior/BottleWater/BottleWater_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 464,
+  "box_cm": [
+   [
+    -4.0,
+    -3.9,
+    0.0
+   ],
+   [
+    4.0,
+    4.0,
+    29.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/BottleWine",
+  "kind": "static_mesh",
+  "title": "Bottle wine",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BottleWine/BottleWine.glb",
+    "sha256": "231cb62ad587de992b0b5e7a8e8c43d0129af2080622e7910b3f4fef52c34e76",
+    "bytes": 13636
+   },
+   {
+    "path": "Interior/BottleWine/BottleWine_color.jpg",
+    "sha256": "07864b454cf7edf72184563d4630039389d9760148b56b2062ab015da73002fd",
+    "bytes": 7343
+   },
+   {
+    "path": "Interior/BottleWine/BottleWine_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/BottleWine/BottleWine_orm.jpg",
+    "sha256": "6c55faca00887f31958ae6f57bc984ba9da60c1c01808f3b76806eddd729029e",
+    "bytes": 6641
+   }
+  ],
+  "main": "Interior/BottleWine/BottleWine.glb",
+  "materials": {
+   "BottleWine": {
+    "color": "Interior/BottleWine/BottleWine_color.jpg",
+    "normal": "Interior/BottleWine/BottleWine_normal.jpg",
+    "orm": "Interior/BottleWine/BottleWine_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 406,
+  "box_cm": [
+   [
+    -3.7,
+    -3.7,
+    0.0
+   ],
+   [
+    3.7,
+    3.8,
+    30.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/BottlesBath",
+  "kind": "static_mesh",
+  "title": "Bottles bath",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BottlesBath/BottlesBath.glb",
+    "sha256": "624d329a302d8ba426564d3d90723a287ad86566a7323be0b7d37f8eaeb8380a",
+    "bytes": 54824
+   },
+   {
+    "path": "Interior/BottlesBath/BottlesBath_color.jpg",
+    "sha256": "9f59ff9e888115cf85040dea3332717338ec57d4d18f6433ee8ae3b46730d3d9",
+    "bytes": 43209
+   },
+   {
+    "path": "Interior/BottlesBath/BottlesBath_normal.jpg",
+    "sha256": "9a8a6c2567c3a481a9da7c64d9f278587e38cf293d0067146916ec30c0b3c46d",
+    "bytes": 9293
+   },
+   {
+    "path": "Interior/BottlesBath/BottlesBath_orm.jpg",
+    "sha256": "6b3bdad38e49c0f39ed6021cf0629035e6980a7d6bdeabeb465ddf7e9cc92f50",
+    "bytes": 32720
+   }
+  ],
+  "main": "Interior/BottlesBath/BottlesBath.glb",
+  "materials": {
+   "BottlesBath": {
+    "color": "Interior/BottlesBath/BottlesBath_color.jpg",
+    "normal": "Interior/BottlesBath/BottlesBath_normal.jpg",
+    "orm": "Interior/BottlesBath/BottlesBath_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1450,
+  "box_cm": [
+   [
+    -12.9,
+    -3.2,
+    0.0
+   ],
+   [
+    14.9,
+    9.1,
+    21.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/BottlesBeer",
+  "kind": "static_mesh",
+  "title": "Bottles beer",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BottlesBeer/BottlesBeer.glb",
+    "sha256": "5d487b4e170dda10135d02144358569d6faf3a9e1628ca6254f72a22fe38014a",
+    "bytes": 62864
+   },
+   {
+    "path": "Interior/BottlesBeer/BottlesBeer_color.jpg",
+    "sha256": "896b1ebe035ae527abb612a12f924f7cb32382c5ff29dc62fb6b8d66c588b638",
+    "bytes": 34903
+   },
+   {
+    "path": "Interior/BottlesBeer/BottlesBeer_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/BottlesBeer/BottlesBeer_orm.jpg",
+    "sha256": "089904147942bd108a6cf386371a1e62f8dd1093163f4d0243fff948acf5c14d",
+    "bytes": 36614
+   }
+  ],
+  "main": "Interior/BottlesBeer/BottlesBeer.glb",
+  "materials": {
+   "BottlesBeer": {
+    "color": "Interior/BottlesBeer/BottlesBeer_color.jpg",
+    "normal": "Interior/BottlesBeer/BottlesBeer_normal.jpg",
+    "orm": "Interior/BottlesBeer/BottlesBeer_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1750,
+  "box_cm": [
+   [
+    -11.5,
+    -6.0,
+    0.0
+   ],
+   [
+    22.1,
+    17.6,
+    23.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BottlesRow",
+  "kind": "static_mesh",
+  "title": "Bottles row",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BottlesRow/BottlesRow.glb",
+    "sha256": "a2da986ffbf5ccffdbf1360f55e35895babed500f3214693469bc9f9f7dff315",
+    "bytes": 92448
+   },
+   {
+    "path": "Interior/BottlesRow/BottlesRow_color.jpg",
+    "sha256": "71ac231c38fd51ff63b21aedcc3152dd411b82beb9666e5df749a8150ecc22c1",
+    "bytes": 49514
+   },
+   {
+    "path": "Interior/BottlesRow/BottlesRow_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/BottlesRow/BottlesRow_orm.jpg",
+    "sha256": "e703a6b891060e9f2867eed984fad641bd4f717088306ed42cde421afc682397",
+    "bytes": 44619
+   }
+  ],
+  "main": "Interior/BottlesRow/BottlesRow.glb",
+  "materials": {
+   "BottlesRow": {
+    "color": "Interior/BottlesRow/BottlesRow_color.jpg",
+    "normal": "Interior/BottlesRow/BottlesRow_normal.jpg",
+    "orm": "Interior/BottlesRow/BottlesRow_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -29.7,
+    -8.4,
+    0.0
+   ],
+   [
+    29.2,
+    9.2,
+    32.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BowlStack",
+  "kind": "static_mesh",
+  "title": "Bowl stack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BowlStack/BowlStack.glb",
+    "sha256": "06ab6519ce4337d4eb12a442e87c9dab163a98b210b0d1a249b6bf594e3d0feb",
+    "bytes": 51540
+   },
+   {
+    "path": "Interior/BowlStack/BowlStack_color.jpg",
+    "sha256": "1d4c47e05ec36074ac3f69341dbaefb924196957bf68ff8e3ba5b99b6b9c7b8f",
+    "bytes": 16318
+   },
+   {
+    "path": "Interior/BowlStack/BowlStack_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/BowlStack/BowlStack_orm.jpg",
+    "sha256": "120e49e2fe6598365d5375b64674a84574a6bc5932aae12371fda7cbacc90053",
+    "bytes": 12213
+   }
+  ],
+  "main": "Interior/BowlStack/BowlStack.glb",
+  "materials": {
+   "BowlStack": {
+    "color": "Interior/BowlStack/BowlStack_color.jpg",
+    "normal": "Interior/BowlStack/BowlStack_normal.jpg",
+    "orm": "Interior/BowlStack/BowlStack_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 1464,
+  "box_cm": [
+   [
+    -7.6,
+    -7.8,
+    0.0
+   ],
+   [
+    8.0,
+    7.6,
+    13.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
   "id": "Interior/BreadBasket",
   "kind": "static_mesh",
   "title": "Bread basket",
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Wicker Basket 01, Croissant, Rough Linen from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Croissant, Rough Linen from polyhaven.com.",
   "files": [
    {
     "path": "Interior/BreadBasket/BreadBasket.glb",
-    "sha256": "2c9554ce1b8a34a6233bb395f9118822435787d333c248e08a3c8b6979511cb6",
-    "bytes": 245464
+    "sha256": "60db9bf12716749ac78289c39cb549bee13479316637f32b6c8f13a8c80fe619",
+    "bytes": 120836
    },
    {
     "path": "Interior/BreadBasket/BreadBasket_color.jpg",
-    "sha256": "3db548e9bac5c6f29f22f7707936119f826b45c1b931cc1d3d810f28a551d55a",
-    "bytes": 78702
+    "sha256": "d84a64987870aea57f6e155734a33a8376b57fef0b34a041b42db08c21a69d92",
+    "bytes": 62584
    },
    {
     "path": "Interior/BreadBasket/BreadBasket_normal.jpg",
-    "sha256": "645d8295e21ff4e5b8ae9e8b6f598d59cfc8c8cdebf89a3a90154c59c7374f21",
-    "bytes": 4431
+    "sha256": "48f5e1c9c217facc951ad9f9143c9c66e3b898e7646b10ffef12d83aa4b31ba0",
+    "bytes": 55450
    },
    {
     "path": "Interior/BreadBasket/BreadBasket_orm.jpg",
-    "sha256": "25c4f50efc6f416f78a51098d7ae4187525261a372fbee33bc47ae860ae785fd",
-    "bytes": 56033
+    "sha256": "6d0021c924b50c85306b472603a50c48443ab3cfb58c295d94d96e7975b1ee11",
+    "bytes": 44084
    }
   ],
   "main": "Interior/BreadBasket/BreadBasket.glb",
@@ -529,17 +1823,17 @@
    0.15
   ],
   "max_texture": 512,
-  "triangles": 4138,
+  "triangles": 3232,
   "box_cm": [
    [
-    -18.9,
+    -16.8,
     -11.8,
-    -0.3
+    -0.1
    ],
    [
-    14.8,
-    13.8,
-    10.4
+    16.8,
+    11.7,
+    9.5
    ]
   ],
   "decor": {
@@ -637,6 +1931,208 @@
   "decor": {
    "solid": [],
    "sight": 1100,
+   "shadow": false,
+   "light": {
+    "at": [
+     0,
+     0,
+     9
+    ],
+    "share": 0.12,
+    "reach": 242,
+    "color": [
+     1,
+     0.55,
+     0.22
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/CashRegister",
+  "kind": "static_mesh",
+  "title": "Cash register",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CashRegister/CashRegister.glb",
+    "sha256": "5d7682d8e9dcaac5b8fcd6512bbd02ae04be74199021c1dd1b076e1b724b6948",
+    "bytes": 29912
+   },
+   {
+    "path": "Interior/CashRegister/CashRegister_color.jpg",
+    "sha256": "d19a198712b23d12c2aeeab0b1f1b0add20041b83808cd7e1e047b3c2a702e82",
+    "bytes": 16919
+   },
+   {
+    "path": "Interior/CashRegister/CashRegister_normal.jpg",
+    "sha256": "15212dd384cf97c12e2c3a95a887a217776b8a6cfc0289a5edf8f66694941b48",
+    "bytes": 17060
+   },
+   {
+    "path": "Interior/CashRegister/CashRegister_orm.jpg",
+    "sha256": "d2431bff939b193813c490534504317d06dbad3cf335bffb3598a78d4c3ef8d2",
+    "bytes": 33355
+   },
+   {
+    "path": "Interior/CashRegister/Glow_emissive.jpg",
+    "sha256": "da8b29bb0d2ea3d08c4cac0a32b524f5a6027e77c4aba76e4f4cd859e61440c0",
+    "bytes": 30739
+   }
+  ],
+  "main": "Interior/CashRegister/CashRegister.glb",
+  "materials": {
+   "CashRegister": {
+    "color": "Interior/CashRegister/CashRegister_color.jpg",
+    "normal": "Interior/CashRegister/CashRegister_normal.jpg",
+    "orm": "Interior/CashRegister/CashRegister_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.03
+    ],
+    "glow": [
+     1.6,
+     1.65,
+     1.75
+    ],
+    "roughness": 0.15,
+    "emissive": "Interior/CashRegister/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 712,
+  "box_cm": [
+   [
+    -21.0,
+    -20.0,
+    0.0
+   ],
+   [
+    24.8,
+    23.7,
+    41.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -21.0,
+      -20.0,
+      0.0
+     ],
+     [
+      21.0,
+      22.0,
+      23.0
+     ]
+    ]
+   ],
+   "sight": 1600,
+   "shadow": true,
+   "light": {
+    "at": [
+     7,
+     14,
+     36
+    ],
+    "share": 0.1,
+    "reach": 221,
+    "color": [
+     0.8,
+     0.9,
+     1
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/CerealBox",
+  "kind": "static_mesh",
+  "title": "Cereal box",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CerealBox/CerealBox.glb",
+    "sha256": "683b7908f11680e6b4c700e631aa95521fbde1561696794970667deee71f0075",
+    "bytes": 2536
+   },
+   {
+    "path": "Interior/CerealBox/CerealBox_color.jpg",
+    "sha256": "96385ce28fd99248a29127736fbb5642dede57e99b857d605db3649685cc12ba",
+    "bytes": 24607
+   },
+   {
+    "path": "Interior/CerealBox/CerealBox_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/CerealBox/CerealBox_orm.jpg",
+    "sha256": "8da17b6b7e173429e12379cbab92f517980b4b631e90c7d45287cf3447211136",
+    "bytes": 9089
+   }
+  ],
+  "main": "Interior/CerealBox/CerealBox.glb",
+  "materials": {
+   "CerealBox": {
+    "color": "Interior/CerealBox/CerealBox_color.jpg",
+    "normal": "Interior/CerealBox/CerealBox_normal.jpg",
+    "orm": "Interior/CerealBox/CerealBox_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 30,
+  "box_cm": [
+   [
+    -9.7,
+    -3.2,
+    0.0
+   ],
+   [
+    9.7,
+    3.2,
+    29.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
    "shadow": false
   }
  },
@@ -710,7 +2206,47 @@
    ]
   ],
   "decor": {
-   "solid": [],
+   "solid": [
+    [
+     "Wood",
+     [
+      -21.0,
+      -18.0,
+      30.0
+     ],
+     [
+      21.0,
+      28.0,
+      45.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -21.0,
+      -21.0,
+      45.0
+     ],
+     [
+      21.0,
+      -9.0,
+      72.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -21.0,
+      -28.0,
+      72.0
+     ],
+     [
+      21.0,
+      -17.0,
+      97.0
+     ]
+    ]
+   ],
    "sight": 3400,
    "shadow": true
   }
@@ -814,33 +2350,1440 @@
   }
  },
  {
+  "id": "Interior/CoffeeMachineBar",
+  "kind": "static_mesh",
+  "title": "Coffee machine bar",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CoffeeMachineBar/CoffeeMachineBar.glb",
+    "sha256": "cf7d5dda4cd499aae0176597f95d7e3b165e2cb9bc5e54944d494ee771f5858a",
+    "bytes": 304856
+   },
+   {
+    "path": "Interior/CoffeeMachineBar/CoffeeMachineBar_color.jpg",
+    "sha256": "f0823d41cd26140869673e5e8ab0b00ff7ccdd3e02070edd782db76f15147f43",
+    "bytes": 166577
+   },
+   {
+    "path": "Interior/CoffeeMachineBar/CoffeeMachineBar_normal.jpg",
+    "sha256": "a4879a8e3b01c960f382bc8127bbc24efc811eddfc358431270b38d894e4f8f6",
+    "bytes": 12575
+   },
+   {
+    "path": "Interior/CoffeeMachineBar/CoffeeMachineBar_orm.jpg",
+    "sha256": "cca6f8463059304519b100310047cfa1166b8f8015c1e68f59f826471561b19f",
+    "bytes": 184879
+   }
+  ],
+  "main": "Interior/CoffeeMachineBar/CoffeeMachineBar.glb",
+  "materials": {
+   "CoffeeMachineBar": {
+    "color": "Interior/CoffeeMachineBar/CoffeeMachineBar_color.jpg",
+    "normal": "Interior/CoffeeMachineBar/CoffeeMachineBar_normal.jpg",
+    "orm": "Interior/CoffeeMachineBar/CoffeeMachineBar_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7740,
+  "box_cm": [
+   [
+    -38.5,
+    -25.0,
+    0.0
+   ],
+   [
+    38.5,
+    25.5,
+    54.8
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -38.0,
+      -25.0,
+      3.0
+     ],
+     [
+      38.0,
+      16.0,
+      48.0
+     ]
+    ]
+   ],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoffeeMachineHome",
+  "kind": "static_mesh",
+  "title": "Coffee machine home",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CoffeeMachineHome/CoffeeMachineHome.glb",
+    "sha256": "d63f4c98e2f67ad21a97e4492e021f9eb223748ee4cabd895243b517eaa20db1",
+    "bytes": 62488
+   },
+   {
+    "path": "Interior/CoffeeMachineHome/CoffeeMachineHome_color.jpg",
+    "sha256": "e2edb95f2d9674a78fffd9296a2779051068db28902276865d0e4bfdc2ea0d18",
+    "bytes": 30450
+   },
+   {
+    "path": "Interior/CoffeeMachineHome/CoffeeMachineHome_normal.jpg",
+    "sha256": "8cf8e69806ab7d82a237f4585574c046aa22490311034170295db1374e510e83",
+    "bytes": 7576
+   },
+   {
+    "path": "Interior/CoffeeMachineHome/CoffeeMachineHome_orm.jpg",
+    "sha256": "e2d6630045160f6058ecace0a347299142c49c1c2ad71d40fcfa8e62892df177",
+    "bytes": 37431
+   }
+  ],
+  "main": "Interior/CoffeeMachineHome/CoffeeMachineHome.glb",
+  "materials": {
+   "CoffeeMachineHome": {
+    "color": "Interior/CoffeeMachineHome/CoffeeMachineHome_color.jpg",
+    "normal": "Interior/CoffeeMachineHome/CoffeeMachineHome_normal.jpg",
+    "orm": "Interior/CoffeeMachineHome/CoffeeMachineHome_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1738,
+  "box_cm": [
+   [
+    -8.2,
+    -20.0,
+    0.0
+   ],
+   [
+    8.2,
+    14.5,
+    29.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CuttingBoard",
+  "kind": "static_mesh",
+  "title": "Cutting board",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CuttingBoard/CuttingBoard.glb",
+    "sha256": "1f1f49aa2d6dfcbebae03a1f645e3c4dabbf262a3734eea9e12a1b137a7d3f87",
+    "bytes": 56480
+   },
+   {
+    "path": "Interior/CuttingBoard/CuttingBoard_color.jpg",
+    "sha256": "bc678ee6af49e5f7246fcf0f9d53df1285a5daa8f55732d5c35f758895de6e0e",
+    "bytes": 53481
+   },
+   {
+    "path": "Interior/CuttingBoard/CuttingBoard_normal.jpg",
+    "sha256": "fc18d1942826c9f89457711cbcf45bcc917639efd934ce3c5e0ffcdc007c82a4",
+    "bytes": 75978
+   },
+   {
+    "path": "Interior/CuttingBoard/CuttingBoard_orm.jpg",
+    "sha256": "04c852a59cd803e8d9424c2bd9ccba549a7d5da72c2c804573c914c5773e59ff",
+    "bytes": 37568
+   }
+  ],
+  "main": "Interior/CuttingBoard/CuttingBoard.glb",
+  "materials": {
+   "CuttingBoard": {
+    "color": "Interior/CuttingBoard/CuttingBoard_color.jpg",
+    "normal": "Interior/CuttingBoard/CuttingBoard_normal.jpg",
+    "orm": "Interior/CuttingBoard/CuttingBoard_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1182,
+  "box_cm": [
+   [
+    -20.0,
+    -13.0,
+    0.0
+   ],
+   [
+    30.5,
+    13.0,
+    12.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DishRack",
+  "kind": "static_mesh",
+  "title": "Dish rack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DishRack/DishRack.glb",
+    "sha256": "3bec6869b48986244453b0b0502741ebb87431d07920f58c1ce5a340045fc96f",
+    "bytes": 156648
+   },
+   {
+    "path": "Interior/DishRack/DishRack_color.jpg",
+    "sha256": "77e048d1e0e947fc68b95166d9ebe795d48709c6413ced84952d20800854529c",
+    "bytes": 56557
+   },
+   {
+    "path": "Interior/DishRack/DishRack_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/DishRack/DishRack_orm.jpg",
+    "sha256": "ceec57b8d3c193beaa4ede5f80751bb876b13e2c4ef998877e4083cb5001183d",
+    "bytes": 50660
+   }
+  ],
+  "main": "Interior/DishRack/DishRack.glb",
+  "materials": {
+   "DishRack": {
+    "color": "Interior/DishRack/DishRack_color.jpg",
+    "normal": "Interior/DishRack/DishRack_normal.jpg",
+    "orm": "Interior/DishRack/DishRack_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4236,
+  "box_cm": [
+   [
+    -22.0,
+    -16.0,
+    0.0
+   ],
+   [
+    22.0,
+    16.0,
+    29.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DishSoap",
+  "kind": "static_mesh",
+  "title": "Dish soap",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DishSoap/DishSoap.glb",
+    "sha256": "23bfa154c354684da8bdd1d1f2b7fbf0ff3f575ce11e1178a5735337b92ef847",
+    "bytes": 31164
+   },
+   {
+    "path": "Interior/DishSoap/DishSoap_color.jpg",
+    "sha256": "565c0635c75decfbefdb7bfcd79e904cb286a2e18d37d0c7db26e5b28fb12e3e",
+    "bytes": 37689
+   },
+   {
+    "path": "Interior/DishSoap/DishSoap_normal.jpg",
+    "sha256": "e3f224069361cdd137e0f3e50b671f81348d8c58636266cc6df48cee9a065078",
+    "bytes": 96402
+   },
+   {
+    "path": "Interior/DishSoap/DishSoap_orm.jpg",
+    "sha256": "87fb81ea720b5436b8a63d2a33248a224b8c9ca369f0517b604031cd71000550",
+    "bytes": 28094
+   }
+  ],
+  "main": "Interior/DishSoap/DishSoap.glb",
+  "materials": {
+   "DishSoap": {
+    "color": "Interior/DishSoap/DishSoap_color.jpg",
+    "normal": "Interior/DishSoap/DishSoap_normal.jpg",
+    "orm": "Interior/DishSoap/DishSoap_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 816,
+  "box_cm": [
+   [
+    -9.8,
+    -11.8,
+    0.0
+   ],
+   [
+    16.7,
+    4.6,
+    22.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/FridgeOpen",
+  "kind": "static_mesh",
+  "title": "Fridge open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Food Lime 01, Lemon, Food Apple 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/FridgeOpen/FridgeOpen.glb",
+    "sha256": "a230be3737fffcf51b4b892b18336a43751f02c477982add888ccd7b4e61b9f8",
+    "bytes": 326472
+   },
+   {
+    "path": "Interior/FridgeOpen/FridgeOpen_color.jpg",
+    "sha256": "b266984baee2e4f75168de82bba81052e13a6ac52cc30a6ffcd99284b68a100c",
+    "bytes": 193260
+   },
+   {
+    "path": "Interior/FridgeOpen/FridgeOpen_normal.jpg",
+    "sha256": "43693a71c1c2cd86c9038be5a3a9442c93dfbb1fdcbed82a36a78a43daa83f5e",
+    "bytes": 12852
+   },
+   {
+    "path": "Interior/FridgeOpen/FridgeOpen_orm.jpg",
+    "sha256": "a71fd33c900d8b03f8e9c9624ad7c7185803b7390e09addc2f45462708a3b07b",
+    "bytes": 185260
+   }
+  ],
+  "main": "Interior/FridgeOpen/FridgeOpen.glb",
+  "materials": {
+   "FridgeOpen": {
+    "color": "Interior/FridgeOpen/FridgeOpen_color.jpg",
+    "normal": "Interior/FridgeOpen/FridgeOpen_normal.jpg",
+    "orm": "Interior/FridgeOpen/FridgeOpen_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "glow": [
+     12,
+     12,
+     11.5
+    ],
+    "roughness": 0.6
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 8192,
+  "box_cm": [
+   [
+    -39.8,
+    2.0,
+    0.0
+   ],
+   [
+    30.0,
+    121.2,
+    191.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      1.0,
+      0.0
+     ],
+     [
+      30.0,
+      65.0,
+      69.8
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30.0,
+      1.0,
+      69.8
+     ],
+     [
+      30.0,
+      7.0,
+      190.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -30.0,
+      7.0,
+      69.8
+     ],
+     [
+      -26.5,
+      58.0,
+      190.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      26.5,
+      7.0,
+      69.8
+     ],
+     [
+      30.0,
+      58.0,
+      190.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -26.5,
+      7.0,
+      185.6
+     ],
+     [
+      26.5,
+      58.0,
+      190.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35.0,
+      61.0,
+      70.0
+     ],
+     [
+      -20.0,
+      122.0,
+      190.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     40,
+     181
+    ],
+    "share": 0.4,
+    "reach": 443,
+    "color": [
+     1,
+     0.98,
+     0.94
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/FridgePro",
+  "kind": "static_mesh",
+  "title": "Fridge pro",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/FridgePro/FridgePro.glb",
+    "sha256": "e1db8361f80283476cbbce5deb9dbd9558696a5bc7c88a0bd1a81e4512f29aa3",
+    "bytes": 54028
+   },
+   {
+    "path": "Interior/FridgePro/FridgePro_color.jpg",
+    "sha256": "0798e143c37e41a9cd759f649aa33994b24121017ba0efef6c806692258c788d",
+    "bytes": 94611
+   },
+   {
+    "path": "Interior/FridgePro/FridgePro_normal.jpg",
+    "sha256": "a4879a8e3b01c960f382bc8127bbc24efc811eddfc358431270b38d894e4f8f6",
+    "bytes": 12575
+   },
+   {
+    "path": "Interior/FridgePro/FridgePro_orm.jpg",
+    "sha256": "fd8f9ac412c5a6170e22a970e03d0e6e37a43e35f795fe117232815609e2bf74",
+    "bytes": 108121
+   },
+   {
+    "path": "Interior/FridgePro/Glow_emissive.jpg",
+    "sha256": "ae229fb57fac48230111ae67ad3d351ba609313e2a09e1494cf60bb897af3ef0",
+    "bytes": 3889
+   }
+  ],
+  "main": "Interior/FridgePro/FridgePro.glb",
+  "materials": {
+   "FridgePro": {
+    "color": "Interior/FridgePro/FridgePro_color.jpg",
+    "normal": "Interior/FridgePro/FridgePro_normal.jpg",
+    "orm": "Interior/FridgePro/FridgePro_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "glow": [
+     3.2,
+     3.2,
+     3.2
+    ],
+    "roughness": 0.2,
+    "emissive": "Interior/FridgePro/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1182,
+  "box_cm": [
+   [
+    -70.0,
+    0.0,
+    0.0
+   ],
+   [
+    70.0,
+    85.4,
+    205.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -70.0,
+      0.0,
+      0.0
+     ],
+     [
+      70.0,
+      80.0,
+      205.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FridgeShut",
+  "kind": "static_mesh",
+  "title": "Fridge shut",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/FridgeShut/FridgeShut.glb",
+    "sha256": "3954689b220494bbf50746576fcab82899cc3b5a63d8c0a1c6257c36c7faf672",
+    "bytes": 33948
+   },
+   {
+    "path": "Interior/FridgeShut/FridgeShut_color.jpg",
+    "sha256": "df5d1a60f9f639f788690016c1e451b8e1814b0050ec6ef9aad10d976d648b16",
+    "bytes": 95316
+   },
+   {
+    "path": "Interior/FridgeShut/FridgeShut_normal.jpg",
+    "sha256": "c6154e74db92a46cc1c3d2d0f443e89086ee3461b98a08859bd269e6ba34924e",
+    "bytes": 13834
+   },
+   {
+    "path": "Interior/FridgeShut/FridgeShut_orm.jpg",
+    "sha256": "7970a2001d16f1efc64fe768b44693d0e7c8b235fcfef4125c3dbdb529767cb7",
+    "bytes": 110984
+   }
+  ],
+  "main": "Interior/FridgeShut/FridgeShut.glb",
+  "materials": {
+   "FridgeShut": {
+    "color": "Interior/FridgeShut/FridgeShut_color.jpg",
+    "normal": "Interior/FridgeShut/FridgeShut_normal.jpg",
+    "orm": "Interior/FridgeShut/FridgeShut_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 788,
+  "box_cm": [
+   [
+    -30.0,
+    2.0,
+    0.0
+   ],
+   [
+    30.0,
+    69.7,
+    191.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      1.0,
+      0.0
+     ],
+     [
+      30.0,
+      65.0,
+      190.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FruitBowl",
+  "kind": "static_mesh",
+  "title": "Fruit bowl",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Bananas, Food Apple 01, Pears Asian 01, Lemon, Food Lime 01, Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/FruitBowl/FruitBowl.glb",
+    "sha256": "476daa0f3185470c046d8b8ed4e64df27e1f42ba9e799e711ff5c45246d1409b",
+    "bytes": 103764
+   },
+   {
+    "path": "Interior/FruitBowl/FruitBowl_color.jpg",
+    "sha256": "51a9650a352afc3e9dceb46335a56056b3f526adbf9e7c12c0518c1996dd3e03",
+    "bytes": 79740
+   },
+   {
+    "path": "Interior/FruitBowl/FruitBowl_normal.jpg",
+    "sha256": "a9f48d5016579548be9d791e48826156bea190543f032e801c6e6e455758fb85",
+    "bytes": 3737
+   },
+   {
+    "path": "Interior/FruitBowl/FruitBowl_orm.jpg",
+    "sha256": "07c382770d5f9d52770ccbd6aee22e08d611cafdba9a3cf93cb8f48edba1806a",
+    "bytes": 44082
+   }
+  ],
+  "main": "Interior/FruitBowl/FruitBowl.glb",
+  "materials": {
+   "FruitBowl": {
+    "color": "Interior/FruitBowl/FruitBowl_color.jpg",
+    "normal": "Interior/FruitBowl/FruitBowl_normal.jpg",
+    "orm": "Interior/FruitBowl/FruitBowl_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2392,
+  "box_cm": [
+   [
+    -14.6,
+    -14.6,
+    0.0
+   ],
+   [
+    14.6,
+    14.6,
+    13.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/GlassBeer",
+  "kind": "static_mesh",
+  "title": "Glass beer",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GlassBeer/GlassBeer.glb",
+    "sha256": "1742b8c09cbbc17aa677938ab994173062d9762bce942f0215412f004edd4509",
+    "bytes": 46628
+   },
+   {
+    "path": "Interior/GlassBeer/GlassBeer_color.jpg",
+    "sha256": "169ac77134f0b21ae4865c41fd1d4e8d23f3b8525c7fb9b73f3e92d1d7ac2745",
+    "bytes": 8221
+   },
+   {
+    "path": "Interior/GlassBeer/GlassBeer_normal.jpg",
+    "sha256": "24f6424d5e8e2a314aef61a57fd28fcd6f439b6ca5790c330a0716a9886febfd",
+    "bytes": 10922
+   },
+   {
+    "path": "Interior/GlassBeer/GlassBeer_orm.jpg",
+    "sha256": "764f701d3a6b995db2ce7f954b6e61507766c8863cea81aeef42accfd859dcb5",
+    "bytes": 7448
+   }
+  ],
+  "main": "Interior/GlassBeer/GlassBeer.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "GlassBeer": {
+    "color": "Interior/GlassBeer/GlassBeer_color.jpg",
+    "normal": "Interior/GlassBeer/GlassBeer_normal.jpg",
+    "orm": "Interior/GlassBeer/GlassBeer_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 818,
+  "box_cm": [
+   [
+    -4.0,
+    -4.0,
+    0.0
+   ],
+   [
+    4.0,
+    4.0,
+    17.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/GlassRackHanging",
+  "kind": "static_mesh",
+  "title": "Glass rack hanging",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/GlassRackHanging/GlassRackHanging.glb",
+    "sha256": "0d440f29a0439cd2c0758c98a7911fa863cb2affc997544685090b8f2441935c",
+    "bytes": 410656
+   },
+   {
+    "path": "Interior/GlassRackHanging/GlassRackHanging_color.jpg",
+    "sha256": "20ee6e1e9dd858f61267d25278bdbad3ff52bcae68bd2e9cfeb24d1dd5cd4e4d",
+    "bytes": 140082
+   },
+   {
+    "path": "Interior/GlassRackHanging/GlassRackHanging_normal.jpg",
+    "sha256": "52c7da156d5d473bad458c428cff79be13af8735777fd6ea2e4679bcc44e3300",
+    "bytes": 69365
+   },
+   {
+    "path": "Interior/GlassRackHanging/GlassRackHanging_orm.jpg",
+    "sha256": "f1ea0ec76c490ce5a8cc624082ebb156689fb974c2dc2c1bd0082718190bfd52",
+    "bytes": 141562
+   }
+  ],
+  "main": "Interior/GlassRackHanging/GlassRackHanging.glb",
+  "materials": {
+   "GlassRackHanging": {
+    "color": "Interior/GlassRackHanging/GlassRackHanging_color.jpg",
+    "normal": "Interior/GlassRackHanging/GlassRackHanging_normal.jpg",
+    "orm": "Interior/GlassRackHanging/GlassRackHanging_orm.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6460,
+  "box_cm": [
+   [
+    -60.0,
+    -17.0,
+    -106.7
+   ],
+   [
+    60.0,
+    17.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      -17.0,
+      -84.0
+     ],
+     [
+      60.0,
+      17.0,
+      -80.6
+     ]
+    ]
+   ],
+   "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GlassShort",
+  "kind": "static_mesh",
+  "title": "Glass short",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GlassShort/GlassShort.glb",
+    "sha256": "0c08d0e827ea7cd174db2e27aec6c2c4d4db258fa7a07aea44c1b78ed43bd0fb",
+    "bytes": 19852
+   },
+   {
+    "path": "Interior/GlassShort/GlassShort_color.jpg",
+    "sha256": "679ea09b6df44fd7c87a72a54a78777bc19b4a17ca2a3fba222a2a8f11662827",
+    "bytes": 2982
+   },
+   {
+    "path": "Interior/GlassShort/GlassShort_normal.jpg",
+    "sha256": "777d0978d4747676975eb2f2935e6691101b1f957ee1a015dd80d1c0d503080a",
+    "bytes": 3172
+   },
+   {
+    "path": "Interior/GlassShort/GlassShort_orm.jpg",
+    "sha256": "2e20d9ce0129bb13e26723fc2588d57f1716c578df0e9e2d323cd545f843f942",
+    "bytes": 1697
+   }
+  ],
+  "main": "Interior/GlassShort/GlassShort.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "GlassShort": {
+    "color": "Interior/GlassShort/GlassShort_color.jpg",
+    "normal": "Interior/GlassShort/GlassShort_normal.jpg",
+    "orm": "Interior/GlassShort/GlassShort_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 128,
+  "triangles": 312,
+  "box_cm": [
+   [
+    -4.2,
+    -4.2,
+    0.0
+   ],
+   [
+    4.2,
+    4.2,
+    9.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/GlassWater",
+  "kind": "static_mesh",
+  "title": "Glass water",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GlassWater/GlassWater.glb",
+    "sha256": "2622f2510295f1270882dd6953660e97c85ed461990bd77ed09a156aa3673935",
+    "bytes": 21068
+   },
+   {
+    "path": "Interior/GlassWater/GlassWater_color.jpg",
+    "sha256": "f6e92e2347d410b9cb26a2348c9b8394af730282097707f9c23a2e6d1519ad8b",
+    "bytes": 1381
+   },
+   {
+    "path": "Interior/GlassWater/GlassWater_normal.jpg",
+    "sha256": "1044bf19ab0e9b6efc6bba4aac9e2b0fe36f6baf82088a8f118055d8013608d5",
+    "bytes": 479
+   },
+   {
+    "path": "Interior/GlassWater/GlassWater_orm.jpg",
+    "sha256": "9f91039719628027798d189844d9f959fecc0d53e59ecb78c80be4c5e850fccd",
+    "bytes": 2418
+   }
+  ],
+  "main": "Interior/GlassWater/GlassWater.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "GlassWater": {
+    "color": "Interior/GlassWater/GlassWater_color.jpg",
+    "normal": "Interior/GlassWater/GlassWater_normal.jpg",
+    "orm": "Interior/GlassWater/GlassWater_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 128,
+  "triangles": 306,
+  "box_cm": [
+   [
+    -3.7,
+    -3.6,
+    0.0
+   ],
+   [
+    3.7,
+    3.6,
+    11.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/GlassWine",
+  "kind": "static_mesh",
+  "title": "Glass wine",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GlassWine/GlassWine.glb",
+    "sha256": "58c9e23c0cd67239428d1891bf558f769d4b11aa5aabb94d06c01ed26ea1ccf5",
+    "bytes": 59440
+   },
+   {
+    "path": "Interior/GlassWine/GlassWine_color.jpg",
+    "sha256": "e43c90027546deb6530b5533794728dc6c847a9e326a81418e06c36a5a27a3e2",
+    "bytes": 1083
+   },
+   {
+    "path": "Interior/GlassWine/GlassWine_normal.jpg",
+    "sha256": "1044bf19ab0e9b6efc6bba4aac9e2b0fe36f6baf82088a8f118055d8013608d5",
+    "bytes": 479
+   },
+   {
+    "path": "Interior/GlassWine/GlassWine_orm.jpg",
+    "sha256": "d91ef8d5275ee782424b6f6b0b2ef9123ea44a4f19a3eee6e147f1b779b5ed0a",
+    "bytes": 1636
+   }
+  ],
+  "main": "Interior/GlassWine/GlassWine.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "GlassWine": {
+    "color": "Interior/GlassWine/GlassWine_color.jpg",
+    "normal": "Interior/GlassWine/GlassWine_normal.jpg",
+    "orm": "Interior/GlassWine/GlassWine_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 128,
+  "triangles": 888,
+  "box_cm": [
+   [
+    -4.1,
+    -4.1,
+    0.0
+   ],
+   [
+    4.1,
+    4.1,
+    21.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/HoodPro",
+  "kind": "static_mesh",
+  "title": "Hood pro",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/HoodPro/HoodPro.glb",
+    "sha256": "58ade5b95b76c68270e84dad54eca741343f4ad1db31e0a7420e0d20609b06a6",
+    "bytes": 28316
+   },
+   {
+    "path": "Interior/HoodPro/HoodPro_color.jpg",
+    "sha256": "9382b3009302df6736ad8f4a2fed9567bd35bdfb5b0a33b88157d2fa7364f6a8",
+    "bytes": 112500
+   },
+   {
+    "path": "Interior/HoodPro/HoodPro_normal.jpg",
+    "sha256": "a4879a8e3b01c960f382bc8127bbc24efc811eddfc358431270b38d894e4f8f6",
+    "bytes": 12575
+   },
+   {
+    "path": "Interior/HoodPro/HoodPro_orm.jpg",
+    "sha256": "58ec45404a3727099933de4a63c1139b0204a790e09f759c2e852bd05a511a5f",
+    "bytes": 125843
+   }
+  ],
+  "main": "Interior/HoodPro/HoodPro.glb",
+  "materials": {
+   "HoodPro": {
+    "color": "Interior/HoodPro/HoodPro_color.jpg",
+    "normal": "Interior/HoodPro/HoodPro_normal.jpg",
+    "orm": "Interior/HoodPro/HoodPro_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "glow": [
+     11,
+     11,
+     10
+    ],
+    "roughness": 0.6
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 482,
+  "box_cm": [
+   [
+    -100.0,
+    -55.0,
+    -100.0
+   ],
+   [
+    100.0,
+    55.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -100.0,
+      45.0,
+      -100.0
+     ],
+     [
+      100.0,
+      55.0,
+      -52.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100.0,
+      -55.0,
+      -100.0
+     ],
+     [
+      100.0,
+      -49.0,
+      -78.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -100.0,
+      -49.0,
+      -100.0
+     ],
+     [
+      -98.6,
+      45.0,
+      -54.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      98.6,
+      -49.0,
+      -100.0
+     ],
+     [
+      100.0,
+      45.0,
+      -54.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -98.6,
+      -49.0,
+      -80.0
+     ],
+     [
+      98.6,
+      45.0,
+      -54.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -32.0,
+      -25.0,
+      -52.0
+     ],
+     [
+      32.0,
+      25.0,
+      0.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     -27,
+     -86
+    ],
+    "share": 0.9,
+    "reach": 664,
+    "color": [
+     1,
+     0.96,
+     0.88
+    ]
+   }
+  }
+ },
+ {
   "id": "Interior/HostStand",
   "kind": "static_mesh",
   "title": "Host stand",
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Dark Wood from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
   "files": [
    {
     "path": "Interior/HostStand/HostStand.glb",
-    "sha256": "5c3f33bcb0b422647d6a3638282850639c7bf5e09304965aaed52c2ff94b76d0",
+    "sha256": "7006b8c3c6f00593d1c977ffd116599919f5ecc9df64325179c08e85613cac44",
     "bytes": 71688
    },
    {
     "path": "Interior/HostStand/HostStand_color.jpg",
-    "sha256": "e8e766d1c7e613ae2b140bd1549b9ef5834d96a1694baaaf8021c113d1240319",
-    "bytes": 170376
+    "sha256": "f79b43efa5839167466c5477173a5ba833ea5bc4acc356b0744e769a96cdf378",
+    "bytes": 171764
    },
    {
     "path": "Interior/HostStand/HostStand_normal.jpg",
-    "sha256": "ff7795361c338dcee568a3d87ea4940a1fa5bbcc19337f614af9d76fd030ff7d",
-    "bytes": 16460
+    "sha256": "1bba87c4110c8694ed5197b9132d2d181d0968977e004cc103c78e17b285d320",
+    "bytes": 16445
    },
    {
     "path": "Interior/HostStand/HostStand_orm.jpg",
-    "sha256": "abfc138590926f3f37726fde9df386128b3f4a125c7eafdd8f9560292ec1bfeb",
-    "bytes": 109782
+    "sha256": "b37f8002194057867d6081f97163f061e440c996c79cd81e4a5d2c1c96d6cbd1",
+    "bytes": 109678
    }
   ],
   "main": "Interior/HostStand/HostStand.glb",
@@ -908,6 +3851,1744 @@
     ]
    ],
    "sight": 4700,
+   "shadow": true,
+   "light": {
+    "at": [
+     14,
+     3,
+     124
+    ],
+    "share": 0.35,
+    "reach": 414,
+    "color": [
+     1,
+     0.72,
+     0.42
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/IceBucket",
+  "kind": "static_mesh",
+  "title": "Ice bucket",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/IceBucket/IceBucket.glb",
+    "sha256": "fa27fdf25a39ba09e2555dc0c4dd926c457a941018d63b119adcc5bde4250984",
+    "bytes": 89692
+   },
+   {
+    "path": "Interior/IceBucket/IceBucket_color.jpg",
+    "sha256": "a342c0b8931eddddc39b8539f89f6120e5463ccc799fd33b7d6a8f69e9cc67b0",
+    "bytes": 51077
+   },
+   {
+    "path": "Interior/IceBucket/IceBucket_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/IceBucket/IceBucket_orm.jpg",
+    "sha256": "a9703bdf852c67fec1b4d54eea3d2daf866a7d1659514b9b8a7cde0b9117aa76",
+    "bytes": 55230
+   }
+  ],
+  "main": "Interior/IceBucket/IceBucket.glb",
+  "materials": {
+   "IceBucket": {
+    "color": "Interior/IceBucket/IceBucket_color.jpg",
+    "normal": "Interior/IceBucket/IceBucket_normal.jpg",
+    "orm": "Interior/IceBucket/IceBucket_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2132,
+  "box_cm": [
+   [
+    -11.5,
+    -9.3,
+    0.0
+   ],
+   [
+    11.5,
+    9.3,
+    25.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/JarsRow",
+  "kind": "static_mesh",
+  "title": "Jars row",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/JarsRow/JarsRow.glb",
+    "sha256": "52b3055574bb248d36db5f5ca248bcbc1aefb00b2c00809b079f535cbcc81357",
+    "bytes": 60336
+   },
+   {
+    "path": "Interior/JarsRow/JarsRow_color.jpg",
+    "sha256": "f6be581fdb4807ccc1140cc4fa59316cad50c2d22424154e1aa2fbf93ce08b3b",
+    "bytes": 29881
+   },
+   {
+    "path": "Interior/JarsRow/JarsRow_normal.jpg",
+    "sha256": "a60a9a9c072fbc706ee5d24afa8636cfbd959608493411c33d54c82687e97edd",
+    "bytes": 63717
+   },
+   {
+    "path": "Interior/JarsRow/JarsRow_orm.jpg",
+    "sha256": "c9156ea8c33b5da8b021c252bac1f94338c581c853127e0789be789228a7b6e5",
+    "bytes": 32723
+   }
+  ],
+  "main": "Interior/JarsRow/JarsRow.glb",
+  "materials": {
+   "JarsRow": {
+    "color": "Interior/JarsRow/JarsRow_color.jpg",
+    "normal": "Interior/JarsRow/JarsRow_normal.jpg",
+    "orm": "Interior/JarsRow/JarsRow_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1800,
+  "box_cm": [
+   [
+    -24.0,
+    -5.4,
+    0.0
+   ],
+   [
+    29.6,
+    5.6,
+    25.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KettleElectric",
+  "kind": "static_mesh",
+  "title": "Kettle electric",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KettleElectric/KettleElectric.glb",
+    "sha256": "48d98dcd3991425347ff9ef5d95f1e4093bcc0c52cee44d06aeebbc9afe7df48",
+    "bytes": 51640
+   },
+   {
+    "path": "Interior/KettleElectric/KettleElectric_color.jpg",
+    "sha256": "b9d196d5a030055e44809df9d748dddfa047cfb0047cd5ab2768dd827dee010e",
+    "bytes": 28054
+   },
+   {
+    "path": "Interior/KettleElectric/KettleElectric_normal.jpg",
+    "sha256": "be46f00dad8392b6e1d00b6e77e4c570f7ff2fd9a5e9972b17db8be1d0e77b93",
+    "bytes": 15504
+   },
+   {
+    "path": "Interior/KettleElectric/KettleElectric_orm.jpg",
+    "sha256": "0053767207d3ba4da8d975d1b8b496b4a59c9101f2c959f0260c66e124e43fc7",
+    "bytes": 34011
+   }
+  ],
+  "main": "Interior/KettleElectric/KettleElectric.glb",
+  "materials": {
+   "KettleElectric": {
+    "color": "Interior/KettleElectric/KettleElectric_color.jpg",
+    "normal": "Interior/KettleElectric/KettleElectric_normal.jpg",
+    "orm": "Interior/KettleElectric/KettleElectric_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1366,
+  "box_cm": [
+   [
+    -9.3,
+    -17.3,
+    0.0
+   ],
+   [
+    12.7,
+    7.7,
+    23.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/KitchenBase60",
+  "kind": "static_mesh",
+  "title": "Kitchen base60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenBase60/KitchenBase60.glb",
+    "sha256": "a9a91abc72da1b8737858a3318367b38321d83017d99acdcc6c5374cf488e02a",
+    "bytes": 10908
+   },
+   {
+    "path": "Interior/KitchenBase60/KitchenBase60_color.jpg",
+    "sha256": "60fd459b4a558aa20fddf9c6ac45bf27f15332b2d179b11588d4dab78825a9d4",
+    "bytes": 171203
+   },
+   {
+    "path": "Interior/KitchenBase60/KitchenBase60_normal.jpg",
+    "sha256": "e51a4e5c1fe86a4d7888983addcdd6de8e287a379c056ec98d4af5efebcf25a6",
+    "bytes": 14531
+   },
+   {
+    "path": "Interior/KitchenBase60/KitchenBase60_orm.jpg",
+    "sha256": "cd9465294e0c58e8f41ea9f48d05a830b65e2498fa3d762a058e624cc735c61f",
+    "bytes": 83043
+   }
+  ],
+  "main": "Interior/KitchenBase60/KitchenBase60.glb",
+  "materials": {
+   "KitchenBase60": {
+    "color": "Interior/KitchenBase60/KitchenBase60_color.jpg",
+    "normal": "Interior/KitchenBase60/KitchenBase60_normal.jpg",
+    "orm": "Interior/KitchenBase60/KitchenBase60_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 210,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   [
+    30.0,
+    62.7,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      58.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenCorner",
+  "kind": "static_mesh",
+  "title": "Kitchen corner",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenCorner/KitchenCorner.glb",
+    "sha256": "e46ef40cd455d0126078e49e532313bce5d8c31187284ac0241be176fff07211",
+    "bytes": 14220
+   },
+   {
+    "path": "Interior/KitchenCorner/KitchenCorner_color.jpg",
+    "sha256": "9d8024a546915357bf917bea2e3304e59f6a58589077f760ffc80373eb3208b2",
+    "bytes": 222171
+   },
+   {
+    "path": "Interior/KitchenCorner/KitchenCorner_normal.jpg",
+    "sha256": "ffbf57a2e7a1522b154153a75d5cf751232c3e9bb94ed78d60dd7ef1f0b212e4",
+    "bytes": 13518
+   },
+   {
+    "path": "Interior/KitchenCorner/KitchenCorner_orm.jpg",
+    "sha256": "1a0129c6cc620768c3bb94ad046de60f65122fe559652f1fb4d0972c620519f9",
+    "bytes": 89285
+   }
+  ],
+  "main": "Interior/KitchenCorner/KitchenCorner.glb",
+  "materials": {
+   "KitchenCorner": {
+    "color": "Interior/KitchenCorner/KitchenCorner_color.jpg",
+    "normal": "Interior/KitchenCorner/KitchenCorner_normal.jpg",
+    "orm": "Interior/KitchenCorner/KitchenCorner_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 276,
+  "box_cm": [
+   [
+    -50.0,
+    0.0,
+    0.0
+   ],
+   [
+    50.0,
+    62.7,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -50.0,
+      0.0,
+      0.0
+     ],
+     [
+      50.0,
+      58.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenCornerRight",
+  "kind": "static_mesh",
+  "title": "Kitchen corner right",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenCornerRight/KitchenCornerRight.glb",
+    "sha256": "54176d9f8d96d22ac70a841f158a97306b711deac9c52a4c8136cd248c6f9899",
+    "bytes": 14236
+   },
+   {
+    "path": "Interior/KitchenCornerRight/KitchenCornerRight_color.jpg",
+    "sha256": "8b556784a3b0c0e899be5219fa02538f1d2f1c8a82ba3391ae6f9c7ef19a586f",
+    "bytes": 222178
+   },
+   {
+    "path": "Interior/KitchenCornerRight/KitchenCornerRight_normal.jpg",
+    "sha256": "522499a4413f789138984c521b6ee62290fbf9e8a50d130ccd7726ca3aa6cbe2",
+    "bytes": 13509
+   },
+   {
+    "path": "Interior/KitchenCornerRight/KitchenCornerRight_orm.jpg",
+    "sha256": "d2f5af84e2231c0f15317fe8c4395dd9ab52219e626b7e669ffdb0876ab4d6e8",
+    "bytes": 89689
+   }
+  ],
+  "main": "Interior/KitchenCornerRight/KitchenCornerRight.glb",
+  "materials": {
+   "KitchenCornerRight": {
+    "color": "Interior/KitchenCornerRight/KitchenCornerRight_color.jpg",
+    "normal": "Interior/KitchenCornerRight/KitchenCornerRight_normal.jpg",
+    "orm": "Interior/KitchenCornerRight/KitchenCornerRight_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 276,
+  "box_cm": [
+   [
+    -50.0,
+    0.0,
+    0.0
+   ],
+   [
+    50.0,
+    62.7,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -50.0,
+      0.0,
+      0.0
+     ],
+     [
+      50.0,
+      58.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenDrawers60",
+  "kind": "static_mesh",
+  "title": "Kitchen drawers60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenDrawers60/KitchenDrawers60.glb",
+    "sha256": "78f32016ab71d65ab01535e1f92856dd64485826b26efa497dbd3dd3a06686e5",
+    "bytes": 26608
+   },
+   {
+    "path": "Interior/KitchenDrawers60/KitchenDrawers60_color.jpg",
+    "sha256": "bbee32a51c1f984ef516e59c5f2c5b8a84477892dc4ec8f881d2dca860ad7243",
+    "bytes": 170707
+   },
+   {
+    "path": "Interior/KitchenDrawers60/KitchenDrawers60_normal.jpg",
+    "sha256": "68b445fd2ac0d969e42554479d7902ae9d9a4511b3f0e4b0bffd2c43d9cdc97f",
+    "bytes": 14328
+   },
+   {
+    "path": "Interior/KitchenDrawers60/KitchenDrawers60_orm.jpg",
+    "sha256": "1399848b4e4f05d223968bb6847f8f53120e8b3e84d9c31a48b590de6e81a861",
+    "bytes": 90716
+   }
+  ],
+  "main": "Interior/KitchenDrawers60/KitchenDrawers60.glb",
+  "materials": {
+   "KitchenDrawers60": {
+    "color": "Interior/KitchenDrawers60/KitchenDrawers60_color.jpg",
+    "normal": "Interior/KitchenDrawers60/KitchenDrawers60_normal.jpg",
+    "orm": "Interior/KitchenDrawers60/KitchenDrawers60_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 568,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   [
+    30.0,
+    65.0,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      58.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenEnd",
+  "kind": "static_mesh",
+  "title": "Kitchen end",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenEnd/KitchenEnd.glb",
+    "sha256": "65299fb307b561469e2f1dbc5a783809595f0c4c0dd64f3c558fcaec061737b2",
+    "bytes": 5204
+   },
+   {
+    "path": "Interior/KitchenEnd/KitchenEnd_color.jpg",
+    "sha256": "3ca72241425ccfd9aa7ef5ef7e1daf458869d641947bcf8dc1eaa594c7932594",
+    "bytes": 9681
+   },
+   {
+    "path": "Interior/KitchenEnd/KitchenEnd_normal.jpg",
+    "sha256": "dfc252103cb57df9484ced925d1d414bb17687b68e98d1796dea40888b7f4a7b",
+    "bytes": 1982
+   },
+   {
+    "path": "Interior/KitchenEnd/KitchenEnd_orm.jpg",
+    "sha256": "2635128377a0b09aab7184ee41c62ab139674c51d4bbef307ea6b4b46279ca09",
+    "bytes": 11160
+   }
+  ],
+  "main": "Interior/KitchenEnd/KitchenEnd.glb",
+  "materials": {
+   "KitchenEnd": {
+    "color": "Interior/KitchenEnd/KitchenEnd_color.jpg",
+    "normal": "Interior/KitchenEnd/KitchenEnd_normal.jpg",
+    "orm": "Interior/KitchenEnd/KitchenEnd_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 98,
+  "box_cm": [
+   [
+    -1.0,
+    -0.0,
+    0.0
+   ],
+   [
+    1.0,
+    60.0,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      59.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenHob60",
+  "kind": "static_mesh",
+  "title": "Kitchen hob60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenHob60/KitchenHob60.glb",
+    "sha256": "b7d156a63575508d4745c755418e672c6ec625e3b3dfbb88002acdf44a424dee",
+    "bytes": 45744
+   },
+   {
+    "path": "Interior/KitchenHob60/KitchenHob60_color.jpg",
+    "sha256": "ecca383772dfd1634f6592d5f3589dbc5762a862230341da1c7c71631971f26e",
+    "bytes": 167441
+   },
+   {
+    "path": "Interior/KitchenHob60/KitchenHob60_normal.jpg",
+    "sha256": "9e3c68b7624877f7561768745dbcb9fbc3112e65bcce8be311d69e135d93b0dc",
+    "bytes": 13387
+   },
+   {
+    "path": "Interior/KitchenHob60/KitchenHob60_orm.jpg",
+    "sha256": "293c21766a5f0d0868df36e390800ff3091d7aa6941fdd2a856f80e8b5dccc01",
+    "bytes": 106065
+   },
+   {
+    "path": "Interior/KitchenHob60/Glow_emissive.jpg",
+    "sha256": "89bcfd3bab87bb26ba84fcf99308f1d78cc8eadf55623a7de16d5c4992f31a37",
+    "bytes": 2938
+   }
+  ],
+  "main": "Interior/KitchenHob60/KitchenHob60.glb",
+  "materials": {
+   "KitchenHob60": {
+    "color": "Interior/KitchenHob60/KitchenHob60_color.jpg",
+    "normal": "Interior/KitchenHob60/KitchenHob60_normal.jpg",
+    "orm": "Interior/KitchenHob60/KitchenHob60_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "glow": [
+     2.2,
+     2.6,
+     3.2
+    ],
+    "roughness": 0.2,
+    "emissive": "Interior/KitchenHob60/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1002,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   [
+    30.0,
+    64.4,
+    91.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      60.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenHood60",
+  "kind": "static_mesh",
+  "title": "Kitchen hood60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenHood60/KitchenHood60.glb",
+    "sha256": "41bff98a9ec2ca7f473d9a66f02dab477cb54b5cc7e8761ad5743d3de70707c5",
+    "bytes": 36088
+   },
+   {
+    "path": "Interior/KitchenHood60/KitchenHood60_color.jpg",
+    "sha256": "e96ea800205d13e6f5fcbdb3d0bb2d367eaad88c5bc2dbb2b73a102ee0819249",
+    "bytes": 134960
+   },
+   {
+    "path": "Interior/KitchenHood60/KitchenHood60_normal.jpg",
+    "sha256": "da6ac51b5d5bd34248ef267f15e6daef73adaa5bf6d9389895a31a14cb121176",
+    "bytes": 22390
+   },
+   {
+    "path": "Interior/KitchenHood60/KitchenHood60_orm.jpg",
+    "sha256": "a4c6d94059ad0efa96e3c46fdab510b46b3a465d52133d64a7715d0ee09c99fe",
+    "bytes": 95033
+   }
+  ],
+  "main": "Interior/KitchenHood60/KitchenHood60.glb",
+  "materials": {
+   "KitchenHood60": {
+    "color": "Interior/KitchenHood60/KitchenHood60_color.jpg",
+    "normal": "Interior/KitchenHood60/KitchenHood60_normal.jpg",
+    "orm": "Interior/KitchenHood60/KitchenHood60_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.9,
+     0.75
+    ],
+    "glow": [
+     11,
+     9,
+     6.5
+    ],
+    "roughness": 0.6
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 754,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    154.8
+   ],
+   [
+    30.0,
+    41.7,
+    215.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      155.0
+     ],
+     [
+      30.0,
+      35.0,
+      215.0
+     ]
+    ]
+   ],
+   "sight": 2100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     33,
+     150
+    ],
+    "share": 0.45,
+    "reach": 470,
+    "color": [
+     1,
+     0.86,
+     0.66
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/KitchenOpen60",
+  "kind": "static_mesh",
+  "title": "Kitchen open60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenOpen60/KitchenOpen60.glb",
+    "sha256": "49719b493abec41ea2d3874f66c9fb2c329ba7ccc5932733c689d261a3180aa0",
+    "bytes": 221312
+   },
+   {
+    "path": "Interior/KitchenOpen60/KitchenOpen60_color.jpg",
+    "sha256": "7afb2dd58ba53f219f988e4be44a1d5f795caae9138ebe7a8ab2ba5f35d04b80",
+    "bytes": 182364
+   },
+   {
+    "path": "Interior/KitchenOpen60/KitchenOpen60_normal.jpg",
+    "sha256": "d6a64104bc827e0594148189297543164b0a9e1445847934577bb348802c574c",
+    "bytes": 13904
+   },
+   {
+    "path": "Interior/KitchenOpen60/KitchenOpen60_orm.jpg",
+    "sha256": "ce3f7f7622ea52cf73e9fe5d868c0ed5323c2d813922c018c87322f6e6234a8e",
+    "bytes": 151130
+   }
+  ],
+  "main": "Interior/KitchenOpen60/KitchenOpen60.glb",
+  "materials": {
+   "KitchenOpen60": {
+    "color": "Interior/KitchenOpen60/KitchenOpen60_color.jpg",
+    "normal": "Interior/KitchenOpen60/KitchenOpen60_normal.jpg",
+    "orm": "Interior/KitchenOpen60/KitchenOpen60_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5765,
+  "box_cm": [
+   [
+    -35.2,
+    0.0,
+    0.0
+   ],
+   [
+    30.0,
+    117.8,
+    91.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      87.0
+     ],
+     [
+      30.0,
+      60.0,
+      91.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      57.0,
+      11.8
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      11.8
+     ],
+     [
+      30.0,
+      1.0,
+      87.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30.0,
+      1.0,
+      11.8
+     ],
+     [
+      -28.2,
+      57.0,
+      87.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      28.2,
+      1.0,
+      11.8
+     ],
+     [
+      30.0,
+      57.0,
+      87.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.0,
+      49.0
+     ],
+     [
+      28.2,
+      54.0,
+      50.8
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -32.0,
+      57.5,
+      10.0
+     ],
+     [
+      -29.5,
+      118.0,
+      87.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenSink80",
+  "kind": "static_mesh",
+  "title": "Kitchen sink80",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenSink80/KitchenSink80.glb",
+    "sha256": "3c9a8f56421aad7965ca52f7bc46e5721b92892a1e95fef30fd64599c3e007a5",
+    "bytes": 115652
+   },
+   {
+    "path": "Interior/KitchenSink80/KitchenSink80_color.jpg",
+    "sha256": "7cd0ebb5233721442943882e568310c263353fe8fadf5aa48effa5394335b2de",
+    "bytes": 175374
+   },
+   {
+    "path": "Interior/KitchenSink80/KitchenSink80_normal.jpg",
+    "sha256": "d7f9f35efdc38c65a75d0f18b9ec5c08e417c614b8ca4cff54a9c77140320ddf",
+    "bytes": 13692
+   },
+   {
+    "path": "Interior/KitchenSink80/KitchenSink80_orm.jpg",
+    "sha256": "3136ee7547b1a48d08ddae1b65f0be2c325c2eb7fff6a6109907ee13504b7712",
+    "bytes": 130071
+   }
+  ],
+  "main": "Interior/KitchenSink80/KitchenSink80.glb",
+  "materials": {
+   "KitchenSink80": {
+    "color": "Interior/KitchenSink80/KitchenSink80_color.jpg",
+    "normal": "Interior/KitchenSink80/KitchenSink80_normal.jpg",
+    "orm": "Interior/KitchenSink80/KitchenSink80_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3244,
+  "box_cm": [
+   [
+    -40.0,
+    0.0,
+    0.0
+   ],
+   [
+    40.0,
+    62.7,
+    119.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.0,
+      0.0,
+      0.0
+     ],
+     [
+      40.0,
+      58.0,
+      73.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -40.0,
+      0.0,
+      73.0
+     ],
+     [
+      -26.0,
+      58.0,
+      91.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      26.0,
+      0.0,
+      73.0
+     ],
+     [
+      40.0,
+      58.0,
+      91.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -26.0,
+      51.0,
+      73.0
+     ],
+     [
+      26.0,
+      60.0,
+      91.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -26.0,
+      0.0,
+      73.0
+     ],
+     [
+      26.0,
+      13.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenTall60",
+  "kind": "static_mesh",
+  "title": "Kitchen tall60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenTall60/KitchenTall60.glb",
+    "sha256": "e6dd3b4bf1cbd36d25971a9e3d87db97279b7d794408525fd546c4b600e064b0",
+    "bytes": 18052
+   },
+   {
+    "path": "Interior/KitchenTall60/KitchenTall60_color.jpg",
+    "sha256": "72ffdfee14cb3e6bc1928cfb0656fb2f106331ed7b2b1774aca28185c0e18287",
+    "bytes": 94007
+   },
+   {
+    "path": "Interior/KitchenTall60/KitchenTall60_normal.jpg",
+    "sha256": "8a29422b3cdce7eaace91815ae6b3f58b1c0d645cc668011e4639b91b014cbb5",
+    "bytes": 38538
+   },
+   {
+    "path": "Interior/KitchenTall60/KitchenTall60_orm.jpg",
+    "sha256": "10b9047df1c7e42f94cf0ae31b0f39735f3bd6a5d1eca982987b8212d0a2580d",
+    "bytes": 146887
+   }
+  ],
+  "main": "Interior/KitchenTall60/KitchenTall60.glb",
+  "materials": {
+   "KitchenTall60": {
+    "color": "Interior/KitchenTall60/KitchenTall60_color.jpg",
+    "normal": "Interior/KitchenTall60/KitchenTall60_normal.jpg",
+    "orm": "Interior/KitchenTall60/KitchenTall60_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 376,
+  "box_cm": [
+   [
+    -30.0,
+    -0.0,
+    0.0
+   ],
+   [
+    30.0,
+    62.7,
+    215.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      59.0,
+      215.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenWall60",
+  "kind": "static_mesh",
+  "title": "Kitchen wall60",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenWall60/KitchenWall60.glb",
+    "sha256": "365d877f07d70486fbb4aabe6eb7726097fc9d331eaac5b5be9c3c9f9f847779",
+    "bytes": 9504
+   },
+   {
+    "path": "Interior/KitchenWall60/KitchenWall60_color.jpg",
+    "sha256": "103282380bc8c65494f26103813bc5f5951b2bf6e419fe0065e955c23bdf3f9e",
+    "bytes": 34231
+   },
+   {
+    "path": "Interior/KitchenWall60/KitchenWall60_normal.jpg",
+    "sha256": "9b9b9f840184b9c41ef25d49d3416a6d40e0607fab350addb96d5b136dfc6b84",
+    "bytes": 26211
+   },
+   {
+    "path": "Interior/KitchenWall60/KitchenWall60_orm.jpg",
+    "sha256": "fc3840e8ec01362e3b8c0c7486f057710acc78cb9b59b6e797cd950c09b3fd16",
+    "bytes": 57347
+   }
+  ],
+  "main": "Interior/KitchenWall60/KitchenWall60.glb",
+  "materials": {
+   "KitchenWall60": {
+    "color": "Interior/KitchenWall60/KitchenWall60_color.jpg",
+    "normal": "Interior/KitchenWall60/KitchenWall60_normal.jpg",
+    "orm": "Interior/KitchenWall60/KitchenWall60_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 186,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    145.0
+   ],
+   [
+    30.0,
+    38.4,
+    215.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      145.0
+     ],
+     [
+      30.0,
+      35.0,
+      215.0
+     ]
+    ]
+   ],
+   "sight": 2400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KitchenWall60Open",
+  "kind": "static_mesh",
+  "title": "Kitchen wall60 open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KitchenWall60Open/KitchenWall60Open.glb",
+    "sha256": "27225beb69c0856d687112725059ec6a5dbafa2093491dc17ecd8264aedad9e2",
+    "bytes": 265020
+   },
+   {
+    "path": "Interior/KitchenWall60Open/KitchenWall60Open_color.jpg",
+    "sha256": "76710372947f5d721410991343857c210ad6ff88ddc45679ccc6576fcd061828",
+    "bytes": 151092
+   },
+   {
+    "path": "Interior/KitchenWall60Open/KitchenWall60Open_normal.jpg",
+    "sha256": "e275ea409d06f43ea8fda2ab3987cbca2ca0bb589f1b16ec61ae5cd379d2d617",
+    "bytes": 13824
+   },
+   {
+    "path": "Interior/KitchenWall60Open/KitchenWall60Open_orm.jpg",
+    "sha256": "4637c4484ddc5800548608fc49998031d352de6a7ff81ba0ad1687139f205283",
+    "bytes": 145382
+   }
+  ],
+  "main": "Interior/KitchenWall60Open/KitchenWall60Open.glb",
+  "materials": {
+   "KitchenWall60Open": {
+    "color": "Interior/KitchenWall60Open/KitchenWall60Open_color.jpg",
+    "normal": "Interior/KitchenWall60Open/KitchenWall60Open_normal.jpg",
+    "orm": "Interior/KitchenWall60Open/KitchenWall60Open_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6794,
+  "box_cm": [
+   [
+    -35.3,
+    0.0,
+    145.0
+   ],
+   [
+    30.0,
+    93.4,
+    215.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -30.0,
+      0.0,
+      145.0
+     ],
+     [
+      30.0,
+      1.5,
+      215.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -30.0,
+      1.5,
+      145.0
+     ],
+     [
+      -28.2,
+      33.0,
+      215.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      28.2,
+      1.5,
+      145.0
+     ],
+     [
+      30.0,
+      33.0,
+      215.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      145.0
+     ],
+     [
+      28.2,
+      33.0,
+      147.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      213.0
+     ],
+     [
+      28.2,
+      33.0,
+      215.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      168.0
+     ],
+     [
+      28.2,
+      30.0,
+      170.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -28.2,
+      1.5,
+      191.0
+     ],
+     [
+      28.2,
+      30.0,
+      193.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -32.0,
+      33.2,
+      145.0
+     ],
+     [
+      -29.5,
+      94.0,
+      215.0
+     ]
+    ]
+   ],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/KnifeBlock",
+  "kind": "static_mesh",
+  "title": "Knife block",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/KnifeBlock/KnifeBlock.glb",
+    "sha256": "603da27e9a34fd3f87ac148af9013db8286928d61a3291bd14addf0b482796ff",
+    "bytes": 67984
+   },
+   {
+    "path": "Interior/KnifeBlock/KnifeBlock_color.jpg",
+    "sha256": "93df7032234d9a3506952007cb8395482d577b43dd1184802bf09d0f992ce0a2",
+    "bytes": 40608
+   },
+   {
+    "path": "Interior/KnifeBlock/KnifeBlock_normal.jpg",
+    "sha256": "2319d81040a07177d8e7288c38596ed462757806b7c6c6c241f91016b7009eee",
+    "bytes": 8191
+   },
+   {
+    "path": "Interior/KnifeBlock/KnifeBlock_orm.jpg",
+    "sha256": "60af78f90e205e9f2053a4c42e669cebdce94542db56bfe63ac9e68f11d9ef4d",
+    "bytes": 39220
+   }
+  ],
+  "main": "Interior/KnifeBlock/KnifeBlock.glb",
+  "materials": {
+   "KnifeBlock": {
+    "color": "Interior/KnifeBlock/KnifeBlock_color.jpg",
+    "normal": "Interior/KnifeBlock/KnifeBlock_normal.jpg",
+    "orm": "Interior/KnifeBlock/KnifeBlock_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1292,
+  "box_cm": [
+   [
+    -5.2,
+    -9.5,
+    0.0
+   ],
+   [
+    5.2,
+    15.6,
+    24.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/KnifeRail",
+  "kind": "static_mesh",
+  "title": "Knife rail",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/KnifeRail/KnifeRail.glb",
+    "sha256": "01f7a7adb0c2f46be4c7fa9e928b45009a7f1e892f8a081d7502836a917ffbad",
+    "bytes": 35944
+   },
+   {
+    "path": "Interior/KnifeRail/KnifeRail_color.jpg",
+    "sha256": "e6c24746a34287079b5f604a5407688248c7d1e5ab2c7780a533d308cd0e7aec",
+    "bytes": 39021
+   },
+   {
+    "path": "Interior/KnifeRail/KnifeRail_normal.jpg",
+    "sha256": "216ea9362e873f2b5a20e80e9a50924767511e98e45c3b8673d03bf432969e34",
+    "bytes": 14213
+   },
+   {
+    "path": "Interior/KnifeRail/KnifeRail_orm.jpg",
+    "sha256": "b35d849892fc12ac78b35ee72dbb61bd84821b3ee8452260e288e08654fb0d15",
+    "bytes": 42156
+   }
+  ],
+  "main": "Interior/KnifeRail/KnifeRail.glb",
+  "materials": {
+   "KnifeRail": {
+    "color": "Interior/KnifeRail/KnifeRail_color.jpg",
+    "normal": "Interior/KnifeRail/KnifeRail_normal.jpg",
+    "orm": "Interior/KnifeRail/KnifeRail_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 732,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    -21.5
+   ],
+   [
+    30.0,
+    3.0,
+    17.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LaundryBasket",
+  "kind": "static_mesh",
+  "title": "Laundry basket",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LaundryBasket/LaundryBasket.glb",
+    "sha256": "0fda6fed06d2b6600ef17806ae2663bd9604854648587eb6595b514b589b8a16",
+    "bytes": 91504
+   },
+   {
+    "path": "Interior/LaundryBasket/LaundryBasket_color.jpg",
+    "sha256": "2475f3672b0233f531710855aac31661e0e8130c612c25ff5feba009a0dffd0f",
+    "bytes": 178251
+   },
+   {
+    "path": "Interior/LaundryBasket/LaundryBasket_normal.jpg",
+    "sha256": "f8f8fa205be7d14d477022c9b594d361615acfa0c47b83471b2a47f532ac66d2",
+    "bytes": 260220
+   },
+   {
+    "path": "Interior/LaundryBasket/LaundryBasket_orm.jpg",
+    "sha256": "f94c37abfa29ba552a46568e61999d6c063c6693101126f28242570c5f82689f",
+    "bytes": 99746
+   }
+  ],
+  "main": "Interior/LaundryBasket/LaundryBasket.glb",
+  "materials": {
+   "LaundryBasket": {
+    "color": "Interior/LaundryBasket/LaundryBasket_color.jpg",
+    "normal": "Interior/LaundryBasket/LaundryBasket_normal.jpg",
+    "orm": "Interior/LaundryBasket/LaundryBasket_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2512,
+  "box_cm": [
+   [
+    -24.4,
+    -19.0,
+    0.0
+   ],
+   [
+    21.8,
+    20.0,
+    58.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -20.0,
+      -15.5,
+      0.0
+     ],
+     [
+      20.0,
+      15.5,
+      56.0
+     ]
+    ]
+   ],
+   "sight": 2000,
    "shadow": true
   }
  },
@@ -979,6 +5660,847 @@
    "solid": [],
    "sight": 1100,
    "shadow": false
+  }
+ },
+ {
+  "id": "Interior/Microwave",
+  "kind": "static_mesh",
+  "title": "Microwave",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Microwave/Microwave.glb",
+    "sha256": "ab28949133abfc1ee2baba29807ee3e81c7b3e68b908f519480d542916980918",
+    "bytes": 53840
+   },
+   {
+    "path": "Interior/Microwave/Microwave_color.jpg",
+    "sha256": "7bbb744dfe8aed17258b90e3b944f22599a383bb5841ec648866d9018e859330",
+    "bytes": 34827
+   },
+   {
+    "path": "Interior/Microwave/Microwave_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/Microwave/Microwave_orm.jpg",
+    "sha256": "8813ec573d5ccb84c68aed7c4e4e49abc2dd1086a1ea117b4eb8a317d509a92f",
+    "bytes": 37744
+   },
+   {
+    "path": "Interior/Microwave/Glow_emissive.jpg",
+    "sha256": "bf8913d26c52eee8dfccb9fdcdda9b9faca164e61a231e07c3f0bcd6d004be8e",
+    "bytes": 4825
+   }
+  ],
+  "main": "Interior/Microwave/Microwave.glb",
+  "materials": {
+   "Microwave": {
+    "color": "Interior/Microwave/Microwave_color.jpg",
+    "normal": "Interior/Microwave/Microwave_normal.jpg",
+    "orm": "Interior/Microwave/Microwave_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "glow": [
+     2.2,
+     2.6,
+     3.0
+    ],
+    "roughness": 0.2,
+    "emissive": "Interior/Microwave/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1292,
+  "box_cm": [
+   [
+    -25.0,
+    -17.0,
+    0.0
+   ],
+   [
+    25.0,
+    21.9,
+    29.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -25.0,
+      -17.0,
+      0.0
+     ],
+     [
+      25.0,
+      18.0,
+      29.0
+     ]
+    ]
+   ],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MilkCarton",
+  "kind": "static_mesh",
+  "title": "Milk carton",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MilkCarton/MilkCarton.glb",
+    "sha256": "c07bf0057176f504d6621db0184d0f5a285995edce6ee6f7ef835a01e45dda0a",
+    "bytes": 6848
+   },
+   {
+    "path": "Interior/MilkCarton/MilkCarton_color.jpg",
+    "sha256": "3b35f20485a582475ee2449488afeea4864d12f0d17824f97ed38f7e40eeb09c",
+    "bytes": 16855
+   },
+   {
+    "path": "Interior/MilkCarton/MilkCarton_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/MilkCarton/MilkCarton_orm.jpg",
+    "sha256": "13793321317f33cff44efa4ee859952f228426b7d761fcbd7f07138118a639c1",
+    "bytes": 4953
+   }
+  ],
+  "main": "Interior/MilkCarton/MilkCarton.glb",
+  "materials": {
+   "MilkCarton": {
+    "color": "Interior/MilkCarton/MilkCarton_color.jpg",
+    "normal": "Interior/MilkCarton/MilkCarton_normal.jpg",
+    "orm": "Interior/MilkCarton/MilkCarton_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 128,
+  "box_cm": [
+   [
+    -3.6,
+    -3.6,
+    0.0
+   ],
+   [
+    3.6,
+    3.6,
+    24.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/MirrorCabinet",
+  "kind": "static_mesh",
+  "title": "Mirror cabinet",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MirrorCabinet/MirrorCabinet.glb",
+    "sha256": "0f9532fa865a1bab3a6e0036ffd404272d2da531dec26fb515c139dbb4d2bbfc",
+    "bytes": 13788
+   },
+   {
+    "path": "Interior/MirrorCabinet/MirrorCabinet_color.jpg",
+    "sha256": "2250746cdf77ab1f6cbdbebf738734649458d291e48dd2ddf0dc0d8fd538fd07",
+    "bytes": 20494
+   },
+   {
+    "path": "Interior/MirrorCabinet/MirrorCabinet_normal.jpg",
+    "sha256": "3f16dea49d5a5ec5446e0ffbf1c2874fc982e8953b8e219e5d9075a546d8aea0",
+    "bytes": 3804
+   },
+   {
+    "path": "Interior/MirrorCabinet/MirrorCabinet_orm.jpg",
+    "sha256": "b8cda7163c32fff9902e9ea831050b43107702f9009203e994af38851cc11985",
+    "bytes": 25273
+   }
+  ],
+  "main": "Interior/MirrorCabinet/MirrorCabinet.glb",
+  "materials": {
+   "MirrorCabinet": {
+    "color": "Interior/MirrorCabinet/MirrorCabinet_color.jpg",
+    "normal": "Interior/MirrorCabinet/MirrorCabinet_normal.jpg",
+    "orm": "Interior/MirrorCabinet/MirrorCabinet_orm.jpg"
+   },
+   "Mirror": {
+    "tint": [
+     0.85,
+     0.85,
+     0.85
+    ],
+    "metallic": 1.0,
+    "roughness": 0.04
+   },
+   "Glow": {
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "glow": [
+     11,
+     10,
+     8.6
+    ],
+    "roughness": 0.6
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 194,
+  "box_cm": [
+   [
+    -39.8,
+    0.0,
+    -33.2
+   ],
+   [
+    39.8,
+    14.0,
+    35.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.0,
+      0.0,
+      -33.0
+     ],
+     [
+      40.0,
+      14.0,
+      35.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     18,
+     34
+    ],
+    "share": 0.7,
+    "reach": 586,
+    "color": [
+     1,
+     0.9,
+     0.76
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/MugA",
+  "kind": "static_mesh",
+  "title": "Mug a",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MugA/MugA.glb",
+    "sha256": "2f21b13431d50d2e7160cab4a17dd53cf5705784a64ae632d67e85736c8dcb5e",
+    "bytes": 22888
+   },
+   {
+    "path": "Interior/MugA/MugA_color.jpg",
+    "sha256": "49c0ac3109c7c204f495fef567736e80aa3e0bbf9abc6e364b6bb113a8d22c63",
+    "bytes": 7359
+   },
+   {
+    "path": "Interior/MugA/MugA_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/MugA/MugA_orm.jpg",
+    "sha256": "271a6c3417a755fe8a3b133fe363c5b1d3aa12fa1ce8d72538abfa1d8fd53ced",
+    "bytes": 7909
+   }
+  ],
+  "main": "Interior/MugA/MugA.glb",
+  "materials": {
+   "MugA": {
+    "color": "Interior/MugA/MugA_color.jpg",
+    "normal": "Interior/MugA/MugA_normal.jpg",
+    "orm": "Interior/MugA/MugA_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 660,
+  "box_cm": [
+   [
+    -4.1,
+    -4.1,
+    0.0
+   ],
+   [
+    7.2,
+    4.1,
+    9.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/MugB",
+  "kind": "static_mesh",
+  "title": "Mug b",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MugB/MugB.glb",
+    "sha256": "b45b0cb1758a846be448c67d40af0e588acc07949fb00042c2938ef4b2ebd1ad",
+    "bytes": 24700
+   },
+   {
+    "path": "Interior/MugB/MugB_color.jpg",
+    "sha256": "64234c741bb61cdd0eec041f1a6486c7f8bcfa9d1e3ec12366deab4ac0373ff7",
+    "bytes": 10227
+   },
+   {
+    "path": "Interior/MugB/MugB_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/MugB/MugB_orm.jpg",
+    "sha256": "3b057eaf2ca5bd4231e3b40f5c19c487b7593fe9af818e89912afdba37f72499",
+    "bytes": 10162
+   }
+  ],
+  "main": "Interior/MugB/MugB.glb",
+  "materials": {
+   "MugB": {
+    "color": "Interior/MugB/MugB_color.jpg",
+    "normal": "Interior/MugB/MugB_normal.jpg",
+    "orm": "Interior/MugB/MugB_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 642,
+  "box_cm": [
+   [
+    -6.8,
+    -4.8,
+    0.0
+   ],
+   [
+    7.8,
+    4.6,
+    11.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/NeonBar",
+  "kind": "static_mesh",
+  "title": "Neon bar",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/NeonBar/NeonBar.glb",
+    "sha256": "e3ee207734ca3b464ab28081eeeb160e549e1c98d7a0987c37324102d031eea6",
+    "bytes": 59580
+   },
+   {
+    "path": "Interior/NeonBar/Glow_emissive.jpg",
+    "sha256": "96c9f699a44d27bd5233d897c37caca9b14d0d71cc21eebbeee5acd0bdd0360b",
+    "bytes": 323
+   },
+   {
+    "path": "Interior/NeonBar/NeonBar_color.jpg",
+    "sha256": "6aa85e8d8ca56a86e3356883b953f4813e0ea956b24d25feb88cf866d1758526",
+    "bytes": 5223
+   },
+   {
+    "path": "Interior/NeonBar/NeonBar_normal.jpg",
+    "sha256": "1d4f7596088cd6432d79d2cec3d9ed59e724e91ec260669b2bab466029f96164",
+    "bytes": 1494
+   },
+   {
+    "path": "Interior/NeonBar/NeonBar_orm.jpg",
+    "sha256": "c598cee1cb18def362a983607ddc924f86094a08b6244e7931b94d296185bcce",
+    "bytes": 4760
+   }
+  ],
+  "main": "Interior/NeonBar/NeonBar.glb",
+  "materials": {
+   "Glow": {
+    "tint": [
+     0.6,
+     0.4,
+     0.5
+    ],
+    "glow": [
+     6,
+     6,
+     6
+    ],
+    "roughness": 0.4,
+    "emissive": "Interior/NeonBar/Glow_emissive.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "NeonBar": {
+    "color": "Interior/NeonBar/NeonBar_color.jpg",
+    "normal": "Interior/NeonBar/NeonBar_normal.jpg",
+    "orm": "Interior/NeonBar/NeonBar_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 1640,
+  "box_cm": [
+   [
+    -30.0,
+    -0.0,
+    -46.0
+   ],
+   [
+    30.0,
+    8.2,
+    41.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     14,
+     4
+    ],
+    "share": 0.6,
+    "reach": 542,
+    "color": [
+     1,
+     0.24,
+     0.52
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PanFrying",
+  "kind": "static_mesh",
+  "title": "Pan frying",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PanFrying/PanFrying.glb",
+    "sha256": "564035aac9e98b08676e26c6d19a712b12705e1e41717c3578860ecc6ee92156",
+    "bytes": 34856
+   },
+   {
+    "path": "Interior/PanFrying/PanFrying_color.jpg",
+    "sha256": "037050ecbc3f5edb0f383ec0d7617614c9d395be3318416330ed1457ef087975",
+    "bytes": 29746
+   },
+   {
+    "path": "Interior/PanFrying/PanFrying_normal.jpg",
+    "sha256": "f496a6a32e738838d44b9bd43f66331f1928caae4a47b83f1b07055d723629f6",
+    "bytes": 23014
+   },
+   {
+    "path": "Interior/PanFrying/PanFrying_orm.jpg",
+    "sha256": "6ecace7716079d5a196b07885149eaa55905e39763131a0fe009d9c2df91dbab",
+    "bytes": 29582
+   }
+  ],
+  "main": "Interior/PanFrying/PanFrying.glb",
+  "materials": {
+   "PanFrying": {
+    "color": "Interior/PanFrying/PanFrying_color.jpg",
+    "normal": "Interior/PanFrying/PanFrying_normal.jpg",
+    "orm": "Interior/PanFrying/PanFrying_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 956,
+  "box_cm": [
+   [
+    -22.0,
+    -13.9,
+    0.0
+   ],
+   [
+    24.0,
+    13.9,
+    7.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PaperTowel",
+  "kind": "static_mesh",
+  "title": "Paper towel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PaperTowel/PaperTowel.glb",
+    "sha256": "eabf7a4d284b65ea71e241d91f8e6a2c90e3929465307eed385915bcb0b33628",
+    "bytes": 28472
+   },
+   {
+    "path": "Interior/PaperTowel/PaperTowel_color.jpg",
+    "sha256": "fe75ca40f1fe064c92ae89405c0011d838542de5782fae122947271304934e96",
+    "bytes": 26924
+   },
+   {
+    "path": "Interior/PaperTowel/PaperTowel_normal.jpg",
+    "sha256": "97a6a6ea69bbbf71990a09bcd1bdfbf0952cc8e6a8d96fcc1c2e9ca474767a4b",
+    "bytes": 68732
+   },
+   {
+    "path": "Interior/PaperTowel/PaperTowel_orm.jpg",
+    "sha256": "5ad5a4ab45b1a8dc4f55ac313514615abc3a61cc72ddafc42f7f0909c6b1977d",
+    "bytes": 27798
+   }
+  ],
+  "main": "Interior/PaperTowel/PaperTowel.glb",
+  "materials": {
+   "PaperTowel": {
+    "color": "Interior/PaperTowel/PaperTowel_color.jpg",
+    "normal": "Interior/PaperTowel/PaperTowel_normal.jpg",
+    "orm": "Interior/PaperTowel/PaperTowel_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 762,
+  "box_cm": [
+   [
+    -8.2,
+    -8.2,
+    0.0
+   ],
+   [
+    8.2,
+    8.2,
+    33.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PassCounter",
+  "kind": "static_mesh",
+  "title": "Pass counter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PassCounter/PassCounter.glb",
+    "sha256": "c6b440a6d1a6ad165ba82435a5444d213996fd2b85e7a89708d4121a223f58e8",
+    "bytes": 302384
+   },
+   {
+    "path": "Interior/PassCounter/PassCounter_color.jpg",
+    "sha256": "1e793c7f77080a37b04447c51a3ab7f061ebb1d7343012271a1cb3b010521d4f",
+    "bytes": 166923
+   },
+   {
+    "path": "Interior/PassCounter/PassCounter_normal.jpg",
+    "sha256": "46cb78c66f1a625e3d84f02e17a47f322b62b7f25ffc729b93ccd657a2d9a4be",
+    "bytes": 17117
+   },
+   {
+    "path": "Interior/PassCounter/PassCounter_orm.jpg",
+    "sha256": "04cedf4634509066081e13aca50a3dde392f638ad7921ac04592ad07400e0242",
+    "bytes": 165811
+   }
+  ],
+  "main": "Interior/PassCounter/PassCounter.glb",
+  "materials": {
+   "PassCounter": {
+    "color": "Interior/PassCounter/PassCounter_color.jpg",
+    "normal": "Interior/PassCounter/PassCounter_normal.jpg",
+    "orm": "Interior/PassCounter/PassCounter_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.75,
+     0.45
+    ],
+    "glow": [
+     12,
+     6.4,
+     2.4
+    ],
+    "roughness": 0.6
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7822,
+  "box_cm": [
+   [
+    -100.0,
+    -40.2,
+    0.0
+   ],
+   [
+    100.0,
+    40.2,
+    143.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -100.0,
+      -40.0,
+      0.0
+     ],
+     [
+      100.0,
+      40.0,
+      90.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -98.0,
+      -20.0,
+      136.0
+     ],
+     [
+      98.0,
+      20.0,
+      143.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -96.0,
+      -2.0,
+      90.0
+     ],
+     [
+      -92.0,
+      2.0,
+      136.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      92.0,
+      -2.0,
+      90.0
+     ],
+     [
+      96.0,
+      2.0,
+      136.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     113
+    ],
+    "share": 0.9,
+    "reach": 664,
+    "color": [
+     1,
+     0.66,
+     0.34
+    ]
+   }
   }
  },
  {
@@ -1071,6 +6593,91 @@
   "decor": {
    "solid": [],
    "sight": 2800,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -84
+    ],
+    "share": 0.7,
+    "reach": 586,
+    "color": [
+     1,
+     0.58,
+     0.26
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PizzaBox",
+  "kind": "static_mesh",
+  "title": "Pizza box",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PizzaBox/PizzaBox.glb",
+    "sha256": "ff98f3e8bc6dbd31d4a0bce6232970c47f5ff890ad98f855be1f351990a5b7f8",
+    "bytes": 55828
+   },
+   {
+    "path": "Interior/PizzaBox/PizzaBox_color.jpg",
+    "sha256": "09432bdf985f0884a1dbc2bbe9c3afede48e243ad24b6e1151b36b732ff2298d",
+    "bytes": 43492
+   },
+   {
+    "path": "Interior/PizzaBox/PizzaBox_normal.jpg",
+    "sha256": "e3224d598a794265b0fcbb7ce3ab2efa4e31b69082b7b138aba20d5a844dd9ac",
+    "bytes": 38164
+   },
+   {
+    "path": "Interior/PizzaBox/PizzaBox_orm.jpg",
+    "sha256": "a7de1c81540d23403f332f39e97d4ece15f083eb2820c96f4ff1061735cfe943",
+    "bytes": 40696
+   }
+  ],
+  "main": "Interior/PizzaBox/PizzaBox.glb",
+  "materials": {
+   "PizzaBox": {
+    "color": "Interior/PizzaBox/PizzaBox_color.jpg",
+    "normal": "Interior/PizzaBox/PizzaBox_normal.jpg",
+    "orm": "Interior/PizzaBox/PizzaBox_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1246,
+  "box_cm": [
+   [
+    -16.6,
+    -25.8,
+    0.0
+   ],
+   [
+    16.6,
+    16.5,
+    36.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
    "shadow": true
   }
  },
@@ -1162,27 +6769,27 @@
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Rough Linen from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
   "files": [
    {
     "path": "Interior/PlaceSettingSpilled/PlaceSettingSpilled.glb",
-    "sha256": "7ab685801964f128006ebbdf5c340163bdc7b30f7f986bfc013256753e9ae27c",
-    "bytes": 203736
+    "sha256": "577e3de9b9561931c6a1108b4c48d3267ffdb49ceb4219cd64decbdafaec707a",
+    "bytes": 208524
    },
    {
     "path": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_color.jpg",
-    "sha256": "8f7dba8e7af2fbd33ed3796b14299b2156514c0ce185ff7e676f6314c3fd25b0",
-    "bytes": 96809
+    "sha256": "a4ad4a1f4e4c8761015513f0eefd2cdd15615f58e1ca511544360303fc8bbf16",
+    "bytes": 97365
    },
    {
     "path": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_normal.jpg",
-    "sha256": "39da53ca681a38beb863b6f61b28590c88424cddff989861ffcb94f3f34cb89d",
-    "bytes": 81235
+    "sha256": "27df78597f8b8fb1bc48f3a08639dad45c1f4461e1585cbac236a934b5ac91c6",
+    "bytes": 72345
    },
    {
     "path": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_orm.jpg",
-    "sha256": "fc65a7d0e0efe76499183ed126e3d3847dc5ed29465aeb5bea5d6f33bfbfa85a",
-    "bytes": 104753
+    "sha256": "cfb344f5eda64f832dbc32ada916a0d27fbb04e74e50f68649e265a622aad1e1",
+    "bytes": 100657
    }
   ],
   "main": "Interior/PlaceSettingSpilled/PlaceSettingSpilled.glb",
@@ -1217,11 +6824,11 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 4000,
+  "triangles": 4232,
   "box_cm": [
    [
-    -25.5,
-    -21.5,
+    -33.3,
+    -22.2,
     -0.2
    ],
    [
@@ -1232,7 +6839,7 @@
   ],
   "decor": {
    "solid": [],
-   "sight": 1800,
+   "sight": 2100,
    "shadow": true
   }
  },
@@ -1243,27 +6850,27 @@
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Rough Linen from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
   "files": [
    {
     "path": "Interior/PlaceSettingUsed/PlaceSettingUsed.glb",
-    "sha256": "3fcedc880184d824da2d84506ab860d17d2b950d50a48c52846da9fe93b01ec1",
-    "bytes": 225976
+    "sha256": "9a3f7268682d0a64191d146364e5be00930951091c9a4f9a19439810d37f0ed4",
+    "bytes": 218424
    },
    {
     "path": "Interior/PlaceSettingUsed/PlaceSettingUsed_color.jpg",
-    "sha256": "30c9f9c29aa1e05ce5315670a09cd865b60e3cd18a4c76d2fce6c79299b17163",
-    "bytes": 110713
+    "sha256": "1f99824343143485e8bfcc8ebc882113ffd726986a4df668656779283e623da8",
+    "bytes": 104723
    },
    {
     "path": "Interior/PlaceSettingUsed/PlaceSettingUsed_normal.jpg",
-    "sha256": "d518ff4a2e41625f6b04e74b1a0e1efd9fecee5089e3fda2e6b6bb8b4dafddb7",
-    "bytes": 102121
+    "sha256": "f22ee5c5ea569fa9678d8abe1bc2848b9580c363e19fa45886243529ef76fbbd",
+    "bytes": 88950
    },
    {
     "path": "Interior/PlaceSettingUsed/PlaceSettingUsed_orm.jpg",
-    "sha256": "138ca6b9711801f9f94635f8a9b590cf0fdf3086c9128086fa3dcc28096e2961",
-    "bytes": 114502
+    "sha256": "799e9490dcdd0b515e3521224106f779b62e562ec903ad2aff1e37538c1607e0",
+    "bytes": 100492
    }
   ],
   "main": "Interior/PlaceSettingUsed/PlaceSettingUsed.glb",
@@ -1298,10 +6905,10 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3992,
+  "triangles": 4200,
   "box_cm": [
    [
-    -36.3,
+    -35.5,
     -19.5,
     0.0
    ],
@@ -1313,8 +6920,418 @@
   ],
   "decor": {
    "solid": [],
-   "sight": 2000,
+   "sight": 1900,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlateDinner",
+  "kind": "static_mesh",
+  "title": "Plate dinner",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PlateDinner/PlateDinner.glb",
+    "sha256": "1b84a57e1bef364e74360d0d3e9997edc75ca9fcf8645d2a4dcae7fb5be860ea",
+    "bytes": 98892
+   },
+   {
+    "path": "Interior/PlateDinner/PlateDinner_color.jpg",
+    "sha256": "a77c1812607ed595d77f7a98880ac5346ea14c8e3951b73905d2789f4011bb51",
+    "bytes": 61154
+   },
+   {
+    "path": "Interior/PlateDinner/PlateDinner_normal.jpg",
+    "sha256": "65c743fa090bb7e12d39f6b897fdcc5875440b5d83a4c44f6a1fa498ce10dd00",
+    "bytes": 36699
+   },
+   {
+    "path": "Interior/PlateDinner/PlateDinner_orm.jpg",
+    "sha256": "a25dd6fd763c4e430acf57f3de4e7bb538af4503430a7ad28ac05f99137d3db6",
+    "bytes": 44066
+   }
+  ],
+  "main": "Interior/PlateDinner/PlateDinner.glb",
+  "materials": {
+   "PlateDinner": {
+    "color": "Interior/PlateDinner/PlateDinner_color.jpg",
+    "normal": "Interior/PlateDinner/PlateDinner_normal.jpg",
+    "orm": "Interior/PlateDinner/PlateDinner_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2336,
+  "box_cm": [
+   [
+    -14.0,
+    -14.0,
+    0.0
+   ],
+   [
+    14.0,
+    14.0,
+    4.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/PlateStack",
+  "kind": "static_mesh",
+  "title": "Plate stack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PlateStack/PlateStack.glb",
+    "sha256": "7003eb201a5e9ee4f6b6d0968330ccd00f865d1b34dbe86282838bcc2b38d70c",
+    "bytes": 76300
+   },
+   {
+    "path": "Interior/PlateStack/PlateStack_color.jpg",
+    "sha256": "9fe2f4122bde83a021710685f6cdc4fbf79223cef98ee2c1a22ed79f61a981f6",
+    "bytes": 55126
+   },
+   {
+    "path": "Interior/PlateStack/PlateStack_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/PlateStack/PlateStack_orm.jpg",
+    "sha256": "094dce3e033e5cd1b8a5c776687137fe17a4e4162433c0d9aedf5acc89a0f890",
+    "bytes": 49938
+   }
+  ],
+  "main": "Interior/PlateStack/PlateStack.glb",
+  "materials": {
+   "PlateStack": {
+    "color": "Interior/PlateStack/PlateStack_color.jpg",
+    "normal": "Interior/PlateStack/PlateStack_normal.jpg",
+    "orm": "Interior/PlateStack/PlateStack_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2136,
+  "box_cm": [
+   [
+    -13.7,
+    -13.6,
+    0.2
+   ],
+   [
+    13.7,
+    13.6,
+    13.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/PotLarge",
+  "kind": "static_mesh",
+  "title": "Pot large",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PotLarge/PotLarge.glb",
+    "sha256": "7271b1ca4a25998151a6769baf4fe261ecb184fd2db15757bbc95cd4cf0b51f0",
+    "bytes": 41940
+   },
+   {
+    "path": "Interior/PotLarge/PotLarge_color.jpg",
+    "sha256": "5a1eb60f0309bef238122798ae5ccf08accbb387c2887aad18b36bf68d0c8a0c",
+    "bytes": 29254
+   },
+   {
+    "path": "Interior/PotLarge/PotLarge_normal.jpg",
+    "sha256": "5b2fb2520f4f07553ddcbfedab5e11f3bf0c0e10dce2f8934c94b16ea715e076",
+    "bytes": 4594
+   },
+   {
+    "path": "Interior/PotLarge/PotLarge_orm.jpg",
+    "sha256": "25587c7a074690bc24b07ba8f5ca567853bc1eaef827f9758a2814f76e9c14ff",
+    "bytes": 29699
+   }
+  ],
+  "main": "Interior/PotLarge/PotLarge.glb",
+  "materials": {
+   "PotLarge": {
+    "color": "Interior/PotLarge/PotLarge_color.jpg",
+    "normal": "Interior/PotLarge/PotLarge_normal.jpg",
+    "orm": "Interior/PotLarge/PotLarge_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1070,
+  "box_cm": [
+   [
+    -15.2,
+    -12.4,
+    0.0
+   ],
+   [
+    15.2,
+    12.4,
+    21.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PotSmall",
+  "kind": "static_mesh",
+  "title": "Pot small",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PotSmall/PotSmall.glb",
+    "sha256": "b2d3b9fe07401af83d9c99b462e9e3e4b16574cd79b426b43763ea73599f6a2b",
+    "bytes": 34800
+   },
+   {
+    "path": "Interior/PotSmall/PotSmall_color.jpg",
+    "sha256": "8d0138083ebd4c0bc5368fcff77831c18bce339be5fdf8e8874f859149ad6583",
+    "bytes": 36231
+   },
+   {
+    "path": "Interior/PotSmall/PotSmall_normal.jpg",
+    "sha256": "b54d02350bc2893f9453cd50d77f7696cedb34cfebf997dea30cae302fc2dcab",
+    "bytes": 36627
+   },
+   {
+    "path": "Interior/PotSmall/PotSmall_orm.jpg",
+    "sha256": "607618cbc63ac62a39436cd388c155e4dcb70c83af171ed73a6c70250410ccf5",
+    "bytes": 33608
+   }
+  ],
+  "main": "Interior/PotSmall/PotSmall.glb",
+  "materials": {
+   "PotSmall": {
+    "color": "Interior/PotSmall/PotSmall_color.jpg",
+    "normal": "Interior/PotSmall/PotSmall_normal.jpg",
+    "orm": "Interior/PotSmall/PotSmall_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 856,
+  "box_cm": [
+   [
+    -15.9,
+    -9.3,
+    0.0
+   ],
+   [
+    26.0,
+    9.3,
+    17.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/RangePro",
+  "kind": "static_mesh",
+  "title": "Range pro",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/RangePro/RangePro.glb",
+    "sha256": "b3460bbaf9d9bb5c91330eed74bcc834c50903ce11f2a9df26991f60f77a111f",
+    "bytes": 305960
+   },
+   {
+    "path": "Interior/RangePro/RangePro_color.jpg",
+    "sha256": "00c9f8b86e847e3612d0dcbecf382df7f8b7dff9dbf4574677c9a0ed11b4c8d8",
+    "bytes": 119027
+   },
+   {
+    "path": "Interior/RangePro/RangePro_normal.jpg",
+    "sha256": "9d6fffe1c2650205ad80bb939637d9303b71d3c886a3b016e91a6371b50464fe",
+    "bytes": 31384
+   },
+   {
+    "path": "Interior/RangePro/RangePro_orm.jpg",
+    "sha256": "7bdb5d3028315e1ddcb5b220aede80beba05a7adcc26b109af7dedca9f8a1be9",
+    "bytes": 163344
+   }
+  ],
+  "main": "Interior/RangePro/RangePro.glb",
+  "materials": {
+   "RangePro": {
+    "color": "Interior/RangePro/RangePro_color.jpg",
+    "normal": "Interior/RangePro/RangePro_normal.jpg",
+    "orm": "Interior/RangePro/RangePro_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.1,
+     0.2,
+     0.6
+    ],
+    "glow": [
+     0.7,
+     2.4,
+     9
+    ],
+    "roughness": 0.6
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6806,
+  "box_cm": [
+   [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   [
+    60.0,
+    81.0,
+    106.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -60.0,
+      0.0,
+      14.0
+     ],
+     [
+      60.0,
+      73.0,
+      92.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -60.0,
+      0.0,
+      92.0
+     ],
+     [
+      60.0,
+      2.4,
+      106.0
+     ]
+    ]
+   ],
+   "sight": 4200,
+   "shadow": true,
+   "light": {
+    "at": [
+     38,
+     51,
+     96
+    ],
+    "share": 0.06,
+    "reach": 200,
+    "color": [
+     0.35,
+     0.55,
+     1
+    ]
+   }
   }
  },
  {
@@ -1413,6 +7430,897 @@
     ]
    ],
    "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShakerSet",
+  "kind": "static_mesh",
+  "title": "Shaker set",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ShakerSet/ShakerSet.glb",
+    "sha256": "25597f272cfe1924803321c676a347ea7059b78b8af06bbd8a1cfe5497c35faf",
+    "bytes": 64472
+   },
+   {
+    "path": "Interior/ShakerSet/ShakerSet_color.jpg",
+    "sha256": "3e089ee7854a78d3e737936d0e56958eef09c26a6e6200d87ead59f735f214e2",
+    "bytes": 29170
+   },
+   {
+    "path": "Interior/ShakerSet/ShakerSet_normal.jpg",
+    "sha256": "da4fe4855077690d146030aa2ed89fd040e3ac149754b88c7b85e789ba20f101",
+    "bytes": 58209
+   },
+   {
+    "path": "Interior/ShakerSet/ShakerSet_orm.jpg",
+    "sha256": "de500a7f174940e5a14f332029a11d4c9020343c6534d3fa660540176f06e93a",
+    "bytes": 33840
+   }
+  ],
+  "main": "Interior/ShakerSet/ShakerSet.glb",
+  "materials": {
+   "ShakerSet": {
+    "color": "Interior/ShakerSet/ShakerSet_color.jpg",
+    "normal": "Interior/ShakerSet/ShakerSet_normal.jpg",
+    "orm": "Interior/ShakerSet/ShakerSet_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1790,
+  "box_cm": [
+   [
+    -17.0,
+    -9.5,
+    0.0
+   ],
+   [
+    17.0,
+    9.8,
+    22.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShowerCabin",
+  "kind": "static_mesh",
+  "title": "Shower cabin",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ShowerCabin/ShowerCabin.glb",
+    "sha256": "709bb179c6726ef2d16cbe8490210f123ead8cc512c15f0e31338101a1f15db4",
+    "bytes": 124608
+   },
+   {
+    "path": "Interior/ShowerCabin/ShowerCabin_color.jpg",
+    "sha256": "c25d7fcdde89e2ea93247ac8f3d5770a57a56bbafb9e53a35fe7c6cb7fe9c3a0",
+    "bytes": 106119
+   },
+   {
+    "path": "Interior/ShowerCabin/ShowerCabin_normal.jpg",
+    "sha256": "c9870ca6ad8b06564cb0cfb5444975c57f4b7e6e9c0de1b2e894d37fe1f04b3f",
+    "bytes": 30938
+   },
+   {
+    "path": "Interior/ShowerCabin/ShowerCabin_orm.jpg",
+    "sha256": "0e48458fccd409a662f253c7abaace0c6dff7393692e0b25b0dedf8037e96571",
+    "bytes": 134370
+   }
+  ],
+  "main": "Interior/ShowerCabin/ShowerCabin.glb",
+  "materials": {
+   "ShowerCabin": {
+    "color": "Interior/ShowerCabin/ShowerCabin_color.jpg",
+    "normal": "Interior/ShowerCabin/ShowerCabin_normal.jpg",
+    "orm": "Interior/ShowerCabin/ShowerCabin_orm.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3252,
+  "box_cm": [
+   [
+    -45.0,
+    0.0,
+    0.0
+   ],
+   [
+    45.0,
+    93.6,
+    213.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -45.0,
+      0.0,
+      0.0
+     ],
+     [
+      45.0,
+      90.0,
+      5.8
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44.4,
+      1.0,
+      5.8
+     ],
+     [
+      -42.6,
+      89.0,
+      199.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      42.6,
+      1.0,
+      5.8
+     ],
+     [
+      44.4,
+      89.0,
+      199.0
+     ]
+    ],
+    [
+     "Glass",
+     [
+      -44.0,
+      88.0,
+      5.8
+     ],
+     [
+      44.0,
+      89.8,
+      199.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SpiceRack",
+  "kind": "static_mesh",
+  "title": "Spice rack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SpiceRack/SpiceRack.glb",
+    "sha256": "85f9c413009cc89f3537ec1c4c589211bfec6563abb9cc4af4005255bbaf0603",
+    "bytes": 95404
+   },
+   {
+    "path": "Interior/SpiceRack/SpiceRack_color.jpg",
+    "sha256": "f897736c7da929964a5776a7eeac5e885ba3c5727c8cf33d38ed8f1091fbc995",
+    "bytes": 48208
+   },
+   {
+    "path": "Interior/SpiceRack/SpiceRack_normal.jpg",
+    "sha256": "3d6f2a9f1cff9e08c78de7739fa9174bd707b93605505a08a01e930a1a446952",
+    "bytes": 9405
+   },
+   {
+    "path": "Interior/SpiceRack/SpiceRack_orm.jpg",
+    "sha256": "cdabecec3b6006e28a171ae596ffa7cdef6874db8ddd9ebe4ac9a14ad61efbb5",
+    "bytes": 47240
+   }
+  ],
+  "main": "Interior/SpiceRack/SpiceRack.glb",
+  "materials": {
+   "SpiceRack": {
+    "color": "Interior/SpiceRack/SpiceRack_color.jpg",
+    "normal": "Interior/SpiceRack/SpiceRack_normal.jpg",
+    "orm": "Interior/SpiceRack/SpiceRack_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2486,
+  "box_cm": [
+   [
+    -18.0,
+    -6.4,
+    0.0
+   ],
+   [
+    18.0,
+    5.5,
+    16.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SteelCounter",
+  "kind": "static_mesh",
+  "title": "Steel counter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SteelCounter/SteelCounter.glb",
+    "sha256": "2a5a8aa592e637fe1639fc2eb876c3c6bafd3890b747ed03663753b13191fe6f",
+    "bytes": 109420
+   },
+   {
+    "path": "Interior/SteelCounter/SteelCounter_color.jpg",
+    "sha256": "a0e6454b9d2176397e69eff59ebe5a14790afe770c49aa1ad1cebde58e8a8741",
+    "bytes": 149355
+   },
+   {
+    "path": "Interior/SteelCounter/SteelCounter_normal.jpg",
+    "sha256": "3037866c7298c72e2e4a50f366e71bb906fd2e97076a95638fde17994752376f",
+    "bytes": 14077
+   },
+   {
+    "path": "Interior/SteelCounter/SteelCounter_orm.jpg",
+    "sha256": "74ecb8176ae388cb48d87f6fa06e673a812a8f9202e65d03b8be1e4f693bed4a",
+    "bytes": 161366
+   }
+  ],
+  "main": "Interior/SteelCounter/SteelCounter.glb",
+  "materials": {
+   "SteelCounter": {
+    "color": "Interior/SteelCounter/SteelCounter_color.jpg",
+    "normal": "Interior/SteelCounter/SteelCounter_normal.jpg",
+    "orm": "Interior/SteelCounter/SteelCounter_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2416,
+  "box_cm": [
+   [
+    -75.0,
+    0.0,
+    0.0
+   ],
+   [
+    75.0,
+    70.0,
+    100.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -75.0,
+      0.0,
+      85.0
+     ],
+     [
+      75.0,
+      70.0,
+      90.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -72.0,
+      3.0,
+      22.5
+     ],
+     [
+      72.0,
+      67.0,
+      26.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -73.5,
+      2.0,
+      0.0
+     ],
+     [
+      -69.5,
+      6.0,
+      85.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -73.5,
+      63.0,
+      0.0
+     ],
+     [
+      -69.5,
+      67.0,
+      85.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      69.5,
+      2.0,
+      0.0
+     ],
+     [
+      73.5,
+      6.0,
+      85.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      69.5,
+      63.0,
+      0.0
+     ],
+     [
+      73.5,
+      67.0,
+      85.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28.0,
+      14.0,
+      26.0
+     ],
+     [
+      66.0,
+      58.0,
+      47.0
+     ]
+    ]
+   ],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SteelShelfPots",
+  "kind": "static_mesh",
+  "title": "Steel shelf pots",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SteelShelfPots/SteelShelfPots.glb",
+    "sha256": "44dc4b5050836d179ae933e1373b01e78db92e5d8d4e34c8183b8297ae8d75c2",
+    "bytes": 323020
+   },
+   {
+    "path": "Interior/SteelShelfPots/SteelShelfPots_color.jpg",
+    "sha256": "67e3f4c89a179d8ba2cab6f45e26d9b129af315bd8713bff041b7151760a7cda",
+    "bytes": 220622
+   },
+   {
+    "path": "Interior/SteelShelfPots/SteelShelfPots_normal.jpg",
+    "sha256": "f56b41a6252ac9f768c9b5ecf3582e51dc0ede62bb1ab803b9fc92136c121a72",
+    "bytes": 12797
+   },
+   {
+    "path": "Interior/SteelShelfPots/SteelShelfPots_orm.jpg",
+    "sha256": "469cb5bca5f0f34c8b087a09b3d549b7178f9f972b2b65e6ba7e726afcb705b3",
+    "bytes": 209930
+   }
+  ],
+  "main": "Interior/SteelShelfPots/SteelShelfPots.glb",
+  "materials": {
+   "SteelShelfPots": {
+    "color": "Interior/SteelShelfPots/SteelShelfPots_color.jpg",
+    "normal": "Interior/SteelShelfPots/SteelShelfPots_normal.jpg",
+    "orm": "Interior/SteelShelfPots/SteelShelfPots_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 8068,
+  "box_cm": [
+   [
+    -70.0,
+    1.0,
+    0.0
+   ],
+   [
+    70.0,
+    51.7,
+    185.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -70.0,
+      1.0,
+      22.0
+     ],
+     [
+      70.0,
+      49.0,
+      25.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70.0,
+      1.0,
+      67.0
+     ],
+     [
+      70.0,
+      49.0,
+      70.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70.0,
+      1.0,
+      112.0
+     ],
+     [
+      70.0,
+      49.0,
+      115.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -70.0,
+      1.0,
+      157.0
+     ],
+     [
+      70.0,
+      49.0,
+      160.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69.7,
+      1.3,
+      0.0
+     ],
+     [
+      -66.3,
+      4.7,
+      185.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69.7,
+      45.3,
+      0.0
+     ],
+     [
+      -66.3,
+      48.7,
+      185.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.3,
+      1.3,
+      0.0
+     ],
+     [
+      69.7,
+      4.7,
+      185.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      66.3,
+      45.3,
+      0.0
+     ],
+     [
+      69.7,
+      48.7,
+      185.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -65.0,
+      10.0,
+      25.0
+     ],
+     [
+      40.0,
+      42.0,
+      46.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -65.0,
+      9.0,
+      70.0
+     ],
+     [
+      19.0,
+      42.0,
+      84.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SteelSink",
+  "kind": "static_mesh",
+  "title": "Steel sink",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SteelSink/SteelSink.glb",
+    "sha256": "b7c1029bf9d291015cb966ecb430a1ecb2ae51953cf3212f4013efce3f25e5aa",
+    "bytes": 169176
+   },
+   {
+    "path": "Interior/SteelSink/SteelSink_color.jpg",
+    "sha256": "7dafb544e3f1349b8b7fc5b831a05db9f0575cd20e8eaf09f6a2605ad933ca1b",
+    "bytes": 146938
+   },
+   {
+    "path": "Interior/SteelSink/SteelSink_normal.jpg",
+    "sha256": "9d03bcde871d72c77b750fbdc84dc2623b0551d93a70b740e2f7515184ad208a",
+    "bytes": 12862
+   },
+   {
+    "path": "Interior/SteelSink/SteelSink_orm.jpg",
+    "sha256": "bc4e6d80a4fd2efbbc86f7ac868363a4ac1676d9111daffd7459f30965a3a7e1",
+    "bytes": 154143
+   }
+  ],
+  "main": "Interior/SteelSink/SteelSink.glb",
+  "materials": {
+   "SteelSink": {
+    "color": "Interior/SteelSink/SteelSink_color.jpg",
+    "normal": "Interior/SteelSink/SteelSink_normal.jpg",
+    "orm": "Interior/SteelSink/SteelSink_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4220,
+  "box_cm": [
+   [
+    -70.0,
+    0.0,
+    0.0
+   ],
+   [
+    70.0,
+    70.0,
+    167.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -70.0,
+      0.0,
+      61.5
+     ],
+     [
+      70.0,
+      70.0,
+      90.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -67.0,
+      3.0,
+      16.5
+     ],
+     [
+      67.0,
+      67.0,
+      19.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.5,
+      2.0,
+      0.0
+     ],
+     [
+      -64.5,
+      6.0,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -68.5,
+      63.0,
+      0.0
+     ],
+     [
+      -64.5,
+      67.0,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.5,
+      2.0,
+      0.0
+     ],
+     [
+      68.5,
+      6.0,
+      61.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64.5,
+      63.0,
+      0.0
+     ],
+     [
+      68.5,
+      67.0,
+      61.5
+     ]
+    ]
+   ],
+   "sight": 5800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StockPots",
+  "kind": "static_mesh",
+  "title": "Stock pots",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/StockPots/StockPots.glb",
+    "sha256": "fa27ac9f8835ede7ff1646d42b4ad21749e649b97a0a936f221d67dfc23c25ab",
+    "bytes": 81876
+   },
+   {
+    "path": "Interior/StockPots/StockPots_color.jpg",
+    "sha256": "b5c24040f9d4107bf497726f9154bf691b361414269de05bb727bf6e2c78131c",
+    "bytes": 34919
+   },
+   {
+    "path": "Interior/StockPots/StockPots_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/StockPots/StockPots_orm.jpg",
+    "sha256": "13f0e72a0ca185ffac7b8106de80922355243814d68b839febcba6869ae9778d",
+    "bytes": 38001
+   }
+  ],
+  "main": "Interior/StockPots/StockPots.glb",
+  "materials": {
+   "StockPots": {
+    "color": "Interior/StockPots/StockPots_color.jpg",
+    "normal": "Interior/StockPots/StockPots_normal.jpg",
+    "orm": "Interior/StockPots/StockPots_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2136,
+  "box_cm": [
+   [
+    -39.7,
+    -19.9,
+    0.0
+   ],
+   [
+    35.5,
+    18.7,
+    39.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -34.0,
+      -17.0,
+      0.0
+     ],
+     [
+      -4.0,
+      13.0,
+      36.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      5.0,
+      -8.0,
+      0.0
+     ],
+     [
+      29.0,
+      16.0,
+      26.0
+     ]
+    ]
+   ],
+   "sight": 2600,
    "shadow": true
   }
  },
@@ -1862,33 +8770,818 @@
   }
  },
  {
+  "id": "Interior/TakeawayBox",
+  "kind": "static_mesh",
+  "title": "Takeaway box",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TakeawayBox/TakeawayBox.glb",
+    "sha256": "34f562962cc459ff8e2db33f08150a7b8dcc61423a619e447353ad1e943902b0",
+    "bytes": 64124
+   },
+   {
+    "path": "Interior/TakeawayBox/TakeawayBox_color.jpg",
+    "sha256": "4451ea5e114c757b48b8201e785b9fd7a9567ca0510659595a39be97dbfaacc4",
+    "bytes": 41521
+   },
+   {
+    "path": "Interior/TakeawayBox/TakeawayBox_normal.jpg",
+    "sha256": "2eca9e67399c5afa126120c3fd8d516e0e14b706f802ed958c199f273c126b25",
+    "bytes": 55242
+   },
+   {
+    "path": "Interior/TakeawayBox/TakeawayBox_orm.jpg",
+    "sha256": "dc663b91bf304001c82056193b61f7ab24b355a2899c03ebf023cbca7346bfb9",
+    "bytes": 41492
+   }
+  ],
+  "main": "Interior/TakeawayBox/TakeawayBox.glb",
+  "materials": {
+   "TakeawayBox": {
+    "color": "Interior/TakeawayBox/TakeawayBox_color.jpg",
+    "normal": "Interior/TakeawayBox/TakeawayBox_normal.jpg",
+    "orm": "Interior/TakeawayBox/TakeawayBox_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1176,
+  "box_cm": [
+   [
+    -12.5,
+    -7.7,
+    0.0
+   ],
+   [
+    13.1,
+    6.6,
+    22.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/TeaTowel",
+  "kind": "static_mesh",
+  "title": "Tea towel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TeaTowel/TeaTowel.glb",
+    "sha256": "98774a439f57172694a21734aaa1d89b44696ea40d7fe20dccd6b85c1daedb1d",
+    "bytes": 25288
+   },
+   {
+    "path": "Interior/TeaTowel/TeaTowel_color.jpg",
+    "sha256": "5fa00511bd01d7f782ba2ecec759bb0c533614ff24a22e311ff36ea7d760eb31",
+    "bytes": 63086
+   },
+   {
+    "path": "Interior/TeaTowel/TeaTowel_normal.jpg",
+    "sha256": "84953a84ef4ea3e009c375c273fca32e24d94f7bb61f35e9a75d353a6ef41551",
+    "bytes": 3731
+   },
+   {
+    "path": "Interior/TeaTowel/TeaTowel_orm.jpg",
+    "sha256": "a60d672a99c388f9c9aa44a2934d9a15f8bb282ec5ab4acde964f4baa8a5da1f",
+    "bytes": 18314
+   }
+  ],
+  "main": "Interior/TeaTowel/TeaTowel.glb",
+  "materials": {
+   "TeaTowel": {
+    "color": "Interior/TeaTowel/TeaTowel_color.jpg",
+    "normal": "Interior/TeaTowel/TeaTowel_normal.jpg",
+    "orm": "Interior/TeaTowel/TeaTowel_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 756,
+  "box_cm": [
+   [
+    -20.0,
+    -1.7,
+    -34.9
+   ],
+   [
+    20.0,
+    2.6,
+    1.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Toaster",
+  "kind": "static_mesh",
+  "title": "Toaster",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Toaster/Toaster.glb",
+    "sha256": "471178aa2705653b816398c51018742f093573a0a6f28a8fdd8cd8d225b3e416",
+    "bytes": 32556
+   },
+   {
+    "path": "Interior/Toaster/Toaster_color.jpg",
+    "sha256": "d84f0bc38e10bc4602e32ebd13fefc7ff5895253dba897f37e484a1fd355b65d",
+    "bytes": 26378
+   },
+   {
+    "path": "Interior/Toaster/Toaster_normal.jpg",
+    "sha256": "2dff45b935632e73f5107a8661db85a4d0640fbc296801055795961c8cbdedab",
+    "bytes": 27220
+   },
+   {
+    "path": "Interior/Toaster/Toaster_orm.jpg",
+    "sha256": "85cd0647e81243d005213dcce9eaac5002b79585c42ee671fcf3b2367e09ab21",
+    "bytes": 33244
+   }
+  ],
+  "main": "Interior/Toaster/Toaster.glb",
+  "materials": {
+   "Toaster": {
+    "color": "Interior/Toaster/Toaster_color.jpg",
+    "normal": "Interior/Toaster/Toaster_normal.jpg",
+    "orm": "Interior/Toaster/Toaster_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 804,
+  "box_cm": [
+   [
+    -14.6,
+    -8.4,
+    0.0
+   ],
+   [
+    17.2,
+    8.4,
+    22.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Toilet",
+  "kind": "static_mesh",
+  "title": "Toilet",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Toilet/Toilet.glb",
+    "sha256": "7da7c24a651e88a8fe5c6783046acd38c23be4781777f007421e294fbb38d532",
+    "bytes": 58624
+   },
+   {
+    "path": "Interior/Toilet/Toilet_color.jpg",
+    "sha256": "2e0b243d307c2937b69484e95b8fb5cdb5935184d1bb2732244cac68060ea34b",
+    "bytes": 25948
+   },
+   {
+    "path": "Interior/Toilet/Toilet_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/Toilet/Toilet_orm.jpg",
+    "sha256": "b8f91329a64cfec7b3a0303af071f81f1fb767bd1c574a3868abe68e814f88fb",
+    "bytes": 27718
+   }
+  ],
+  "main": "Interior/Toilet/Toilet.glb",
+  "materials": {
+   "Toilet": {
+    "color": "Interior/Toilet/Toilet_color.jpg",
+    "normal": "Interior/Toilet/Toilet_normal.jpg",
+    "orm": "Interior/Toilet/Toilet_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1734,
+  "box_cm": [
+   [
+    -24.6,
+    0.2,
+    0.0
+   ],
+   [
+    19.3,
+    64.2,
+    81.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -19.0,
+      0.0,
+      39.5
+     ],
+     [
+      19.0,
+      16.0,
+      81.0
+     ]
+    ],
+    [
+     "White",
+     [
+      -18.5,
+      1.0,
+      0.0
+     ],
+     [
+      18.5,
+      63.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ToiletPaper",
+  "kind": "static_mesh",
+  "title": "Toilet paper",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ToiletPaper/ToiletPaper.glb",
+    "sha256": "ebce7b322517ec9b2fc9cbd15bc4ebe85b71ddaa77002f0f15276fcf9e38dba4",
+    "bytes": 30312
+   },
+   {
+    "path": "Interior/ToiletPaper/ToiletPaper_color.jpg",
+    "sha256": "3811166d2ffabf57ea74b0944dead7319dbbad0883463d811307d23b032d2ed1",
+    "bytes": 9310
+   },
+   {
+    "path": "Interior/ToiletPaper/ToiletPaper_normal.jpg",
+    "sha256": "276b5e9babef81b060b460aabff8b0f52233250ddf0f6a086789df717d20d88d",
+    "bytes": 18474
+   },
+   {
+    "path": "Interior/ToiletPaper/ToiletPaper_orm.jpg",
+    "sha256": "a0af77e8406bdfafc6cac235aa1501c11ef602f6142748c66eac525009785fcf",
+    "bytes": 11117
+   }
+  ],
+  "main": "Interior/ToiletPaper/ToiletPaper.glb",
+  "materials": {
+   "ToiletPaper": {
+    "color": "Interior/ToiletPaper/ToiletPaper_color.jpg",
+    "normal": "Interior/ToiletPaper/ToiletPaper_normal.jpg",
+    "orm": "Interior/ToiletPaper/ToiletPaper_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 754,
+  "box_cm": [
+   [
+    -10.7,
+    -0.0,
+    -11.4
+   ],
+   [
+    6.6,
+    13.2,
+    6.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ToothbrushCup",
+  "kind": "static_mesh",
+  "title": "Toothbrush cup",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ToothbrushCup/ToothbrushCup.glb",
+    "sha256": "644eeea40b05deda312aa363efd78d9dbb30c7f83d6575443f416f7cc3bd5bf5",
+    "bytes": 32960
+   },
+   {
+    "path": "Interior/ToothbrushCup/ToothbrushCup_color.jpg",
+    "sha256": "67a44d97780ea1119dd216dfc12812888c15f165a5140ce1e218ab86602660f3",
+    "bytes": 15003
+   },
+   {
+    "path": "Interior/ToothbrushCup/ToothbrushCup_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/ToothbrushCup/ToothbrushCup_orm.jpg",
+    "sha256": "663e74fa9e450781de0eeaf8ab7bd282232ba4d5cd601b41aa56297cae9daaa9",
+    "bytes": 10520
+   }
+  ],
+  "main": "Interior/ToothbrushCup/ToothbrushCup.glb",
+  "materials": {
+   "ToothbrushCup": {
+    "color": "Interior/ToothbrushCup/ToothbrushCup_color.jpg",
+    "normal": "Interior/ToothbrushCup/ToothbrushCup_normal.jpg",
+    "orm": "Interior/ToothbrushCup/ToothbrushCup_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 728,
+  "box_cm": [
+   [
+    -6.7,
+    -4.0,
+    0.0
+   ],
+   [
+    4.3,
+    4.0,
+    19.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/TowelRail",
+  "kind": "static_mesh",
+  "title": "Towel rail",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Terry Cloth from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TowelRail/TowelRail.glb",
+    "sha256": "4bd38cb3a8cc61e70144634d7397e7ea6b97cd3cd7d4e03b23ffa6f654f37c0e",
+    "bytes": 105016
+   },
+   {
+    "path": "Interior/TowelRail/TowelRail_color.jpg",
+    "sha256": "559258726156b1fbf9d7b693a934c10aa2af423d20619df92446423c8414b10a",
+    "bytes": 128225
+   },
+   {
+    "path": "Interior/TowelRail/TowelRail_normal.jpg",
+    "sha256": "8f3b919807c3903929c795280f0d8e26798ba8cee9ae588839a33f6a931fb223",
+    "bytes": 67428
+   },
+   {
+    "path": "Interior/TowelRail/TowelRail_orm.jpg",
+    "sha256": "6209a99f9aa6623178ea301aaa72f93bdc2e3cf55c0a306178352ef4bd96fc83",
+    "bytes": 100318
+   }
+  ],
+  "main": "Interior/TowelRail/TowelRail.glb",
+  "materials": {
+   "TowelRail": {
+    "color": "Interior/TowelRail/TowelRail_color.jpg",
+    "normal": "Interior/TowelRail/TowelRail_normal.jpg",
+    "orm": "Interior/TowelRail/TowelRail_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2704,
+  "box_cm": [
+   [
+    -26.2,
+    -0.0,
+    -64.0
+   ],
+   [
+    26.2,
+    10.5,
+    60.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -25.0,
+      0.0,
+      -60.0
+     ],
+     [
+      25.0,
+      10.0,
+      60.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TowelStack",
+  "kind": "static_mesh",
+  "title": "Towel stack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 works Terry Cloth from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TowelStack/TowelStack.glb",
+    "sha256": "fad6c4b8d7b38c763ea390bcfd9aee455ab12959aea23b84f3d14a554c0a3fa9",
+    "bytes": 56024
+   },
+   {
+    "path": "Interior/TowelStack/TowelStack_color.jpg",
+    "sha256": "04d0f2e67d8127d13004d5f2edd000854e8adff4e501d16c9102fec820db7f7e",
+    "bytes": 32995
+   },
+   {
+    "path": "Interior/TowelStack/TowelStack_normal.jpg",
+    "sha256": "afa812020499c2fb5278df6d5746d97051ae2d0277e9cfa93728fa1c98f06be9",
+    "bytes": 8298
+   },
+   {
+    "path": "Interior/TowelStack/TowelStack_orm.jpg",
+    "sha256": "9587b61e544be2d74a4dde0b34a67355d80ecb8cbba9591c15c84be4c5e193ce",
+    "bytes": 24185
+   }
+  ],
+  "main": "Interior/TowelStack/TowelStack.glb",
+  "materials": {
+   "TowelStack": {
+    "color": "Interior/TowelStack/TowelStack_color.jpg",
+    "normal": "Interior/TowelStack/TowelStack_normal.jpg",
+    "orm": "Interior/TowelStack/TowelStack_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1880,
+  "box_cm": [
+   [
+    -20.7,
+    -14.1,
+    0.0
+   ],
+   [
+    21.2,
+    14.7,
+    23.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/UtensilJar",
+  "kind": "static_mesh",
+  "title": "Utensil jar",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/UtensilJar/UtensilJar.glb",
+    "sha256": "01ee700752841cf881eb1da57d8d90c52bb1ea8ac7c13a04d25d640487b8ab61",
+    "bytes": 62776
+   },
+   {
+    "path": "Interior/UtensilJar/UtensilJar_color.jpg",
+    "sha256": "439c549bfb00e9d659250b58d75af274b248c8adcbf0d4c6a5fba90dec57c663",
+    "bytes": 55076
+   },
+   {
+    "path": "Interior/UtensilJar/UtensilJar_normal.jpg",
+    "sha256": "17d596411ae9b1c2beb39ba09d92a6fc7065c468fef1ae74be7cb45d902a6632",
+    "bytes": 7723
+   },
+   {
+    "path": "Interior/UtensilJar/UtensilJar_orm.jpg",
+    "sha256": "2e707999a1c71aadca760c3facffd6563b8a9ec07196f3aa6b9318b8318742f5",
+    "bytes": 48070
+   }
+  ],
+  "main": "Interior/UtensilJar/UtensilJar.glb",
+  "materials": {
+   "UtensilJar": {
+    "color": "Interior/UtensilJar/UtensilJar_color.jpg",
+    "normal": "Interior/UtensilJar/UtensilJar_normal.jpg",
+    "orm": "Interior/UtensilJar/UtensilJar_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1528,
+  "box_cm": [
+   [
+    -6.4,
+    -6.7,
+    0.0
+   ],
+   [
+    6.5,
+    6.4,
+    33.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WashingMachine",
+  "kind": "static_mesh",
+  "title": "Washing machine",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WashingMachine/WashingMachine.glb",
+    "sha256": "8a2bc8bce9ce4075687d762df95530c89d331fd00c6454fa1ebf96493293dc5d",
+    "bytes": 62336
+   },
+   {
+    "path": "Interior/WashingMachine/WashingMachine_color.jpg",
+    "sha256": "5a2e5cdb814b1125d732baaaa78f533a2d9dcfe56cd2d481ca2715ea7a1a45d7",
+    "bytes": 58241
+   },
+   {
+    "path": "Interior/WashingMachine/WashingMachine_normal.jpg",
+    "sha256": "a4879a8e3b01c960f382bc8127bbc24efc811eddfc358431270b38d894e4f8f6",
+    "bytes": 12575
+   },
+   {
+    "path": "Interior/WashingMachine/WashingMachine_orm.jpg",
+    "sha256": "4a3c120aceb2c532453918aaf1e843b11b7411940c4524cf81d6427c0cc76381",
+    "bytes": 83073
+   },
+   {
+    "path": "Interior/WashingMachine/Glow_emissive.jpg",
+    "sha256": "0f96d1306398f0663a43cee8732dde6bd29877cbd1d4f3f129acebc51d1627b7",
+    "bytes": 5667
+   }
+  ],
+  "main": "Interior/WashingMachine/WashingMachine.glb",
+  "materials": {
+   "WashingMachine": {
+    "color": "Interior/WashingMachine/WashingMachine_color.jpg",
+    "normal": "Interior/WashingMachine/WashingMachine_normal.jpg",
+    "orm": "Interior/WashingMachine/WashingMachine_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "glow": [
+     2.2,
+     2.6,
+     3.2
+    ],
+    "roughness": 0.2,
+    "emissive": "Interior/WashingMachine/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1672,
+  "box_cm": [
+   [
+    -29.9,
+    0.3,
+    0.0
+   ],
+   [
+    29.9,
+    61.6,
+    85.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     [
+      30.0,
+      59.0,
+      85.0
+     ]
+    ]
+   ],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/WineBucket",
   "kind": "static_mesh",
   "title": "Wine bucket",
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Rough Linen from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
   "files": [
    {
     "path": "Interior/WineBucket/WineBucket.glb",
-    "sha256": "21b28b26fb0e4bd84f282edeb2d8fb56ecf7b2cc5dba873585e334edb24c5ee8",
-    "bytes": 123032
+    "sha256": "7bc1cca7da4a7a87ea4cb89dde3a681abeafb90f8fdcaecf7c133e50b7f73677",
+    "bytes": 131260
    },
    {
     "path": "Interior/WineBucket/WineBucket_color.jpg",
-    "sha256": "d0d1d72e06b2f427d65e351bef5dfec389942517358fc5065aced513688d0ca4",
-    "bytes": 117724
+    "sha256": "46fafac4ac3eaf611f66ae5cb9583ead8ed7ecb9501a749b63d8288257065bc0",
+    "bytes": 114054
    },
    {
     "path": "Interior/WineBucket/WineBucket_normal.jpg",
-    "sha256": "1c49efbf1d16e4405fb10ae2f86784b9b659b1d4b417b38640f40b6aa51ca1a4",
-    "bytes": 6625
+    "sha256": "a77197b2b6fe6c053b58c762383a0bf06bb44c2d58dd950cc8e65735806c79c7",
+    "bytes": 6796
    },
    {
     "path": "Interior/WineBucket/WineBucket_orm.jpg",
-    "sha256": "96146cda035323058a6eeffbd927aaf2a2b730fb3cd4fdf5f12721fd36569322",
-    "bytes": 110318
+    "sha256": "e0d5ad59437ef00053873486435b11765297e0130e4fd28438216609beb9ed4a",
+    "bytes": 108594
    }
   ],
   "main": "Interior/WineBucket/WineBucket.glb",
@@ -1914,7 +9607,7 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3178,
+  "triangles": 3402,
   "box_cm": [
    [
     -15.6,
@@ -1940,27 +9633,27 @@
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/kitchen_shapes.py",
-  "changes": "Made by us, with the CC0 textures Dark Wood from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
   "files": [
    {
     "path": "Interior/WineShelf/WineShelf.glb",
-    "sha256": "cd148610d7a37f3363ff666c5a906018c4d77158e38273dd12db8a09f955a12e",
-    "bytes": 479512
+    "sha256": "8073dfa4d73023aaf6f55e0e47e4776b88be21f84c95e60e7b182955a83c8ab5",
+    "bytes": 330276
    },
    {
     "path": "Interior/WineShelf/WineShelf_color.jpg",
-    "sha256": "5b1ffd45f1af92881220cf86e0215d13c67151e524a9ba5ded17a74f0d1aaad2",
-    "bytes": 361088
+    "sha256": "45cb6cc2174044b2f80669c8f6eca46392a101715938e3063d7ba50244e3df29",
+    "bytes": 368673
    },
    {
     "path": "Interior/WineShelf/WineShelf_normal.jpg",
-    "sha256": "495373dae327a809ec4c54c020ccec54ee1acaedeb18840e022e07ba55e346c4",
-    "bytes": 29323
+    "sha256": "1e8d0b69882a783b0e794122060c43323b9699f1be0fa9c56835fecef6537430",
+    "bytes": 29432
    },
    {
     "path": "Interior/WineShelf/WineShelf_orm.jpg",
-    "sha256": "7a845ae72b891f8d61ae4238cb357c4fd53eca882ee767f4e0e162bc3bdfe3fb",
-    "bytes": 297778
+    "sha256": "1c6acc3b3c572371febb4d1c39a570471432511dd386e47503182ca2cb64aced",
+    "bytes": 305767
    }
   ],
   "main": "Interior/WineShelf/WineShelf.glb",
@@ -1982,11 +9675,11 @@
   },
   "lods": [
    1.0,
-   0.4,
-   0.12
+   0.45,
+   0.15
   ],
   "max_texture": 2048,
-  "triangles": 12704,
+  "triangles": 7037,
   "box_cm": [
    [
     -60.0,
