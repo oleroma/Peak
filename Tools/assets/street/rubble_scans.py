@@ -472,6 +472,16 @@ HEAPS = {
     "RubbleHeap": dict(scan="pile", scale=.2, reach=14, triangles=60000, size=4096, mound=62, run=135, sink=1.4, fall=(430, 260), flat=.5, grey=.35, contrast=1.45, dust=.45,
                        keep=[(-1560, -330), (-830, -300), (-800, -540), (-420, -640), (-300, -850), (180, -860), (560, -1040), (1000, -1000), (1130, -800), (1760, -760),
                              (1900, -300), (1900, 500), (1500, 930), (600, 1060), (-300, 1050), (-1100, 900), (-1330, 520), (-1640, 200)], cut=[[(-1700, -345), (-760, -345), (-770, -190), (-900, -20), (-1060, -120), (-1330, -290), (-1700, -290)]]),
+    # `foot` far below the ground: all of the outline counts as heap, and the mound begins at its edge.
+    "RubbleField": dict(scan="room", scale=.95, reach=7, triangles=40000, size=2048, mound=11, run=70, foot=-900, sink=2.5, flat=.45, grey=.55, contrast=1.2, dust=.5,
+                        keep=[(-238, -92), (-120, -118), (-30, -142), (55, -150), (92, -112), (150, -92), (222, -58), (246, 8), (150, 30), (128, 62), (128, 120), (98, 150), (92, 196), (52, 238), (66, 305), (20, 326), (-60, 292),
+                              (-150, 296), (-222, 286), (-244, 180), (-236, 60), (-252, -20)], cut=[]),
+    "RubbleStones": dict(scan="stones", scale=1.15, reach=9, triangles=52000, size=2048, mound=34, run=110, foot=-900, sink=4, fall=(34, 46), flat=.5, grey=.8, contrast=1.1, dust=.4,
+                         keep=[(-76, -128), (-40, -150), (-8, -168), (34, -160), (60, -140), (84, -104), (118, -74), (126, -20), (134, 40), (138, 76), (126, 108), (100, 158), (62, 200), (12, 238), (-40, 246), (-66, 214), (-104, 170), (-140, 122),
+                               (-146, 70), (-128, 12), (-136, -30), (-104, -60), (-100, -98)], cut=[]),
+    "RubbleMixed": dict(scan="mixed", scale=2.3, reach=5, triangles=60000, size=2048, mound=46, run=130, foot=-900, sink=3, fall=(16, 24), flat=.5, grey=.72, contrast=1.2, dust=.45,
+                        keep=[(-150, 3402), (-128, 3376), (-98, 3372), (-72, 3352), (-52, 3338), (-20, 3334), (14, 3346), (30, 3362), (34, 3400), (44, 3428), (56, 3450), (40, 3478), (20, 3506), (-2, 3532), (-34, 3552), (-56, 3572), (-84, 3560),
+                              (-120, 3556), (-146, 3530), (-160, 3500), (-166, 3466), (-160, 3430)], cut=[]),
 }
 
 
@@ -565,6 +575,7 @@ def build(name):
     g = g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]
     q, g, _ = kept(q, g, q[g][..., 2].max(1) > -1.5)
     told(f"thinned to {len(g)}")
+    blanket(name, q, g)
     g, uv = unwrapped(q, g, h["size"])
     told("unwrapped")
     pictures = paint(q, g, uv, (v, n, colour, rough, open_), h["size"], .205, h["contrast"], h["dust"], h["grey"], np.percentile(rough, h["flat"] * 100), h.get("relief", 1.7), h.get("cm", .9))
@@ -579,13 +590,58 @@ def build(name):
         data = path.read_bytes()
         roles[role] = path.relative_to(street_lib.BUILT).as_posix()
         files[roles[role]] = {"path": roles[role], "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
-    o = made(name, q, g, uv)
+    o = made(name, *hem(q, g, uv))
     uid, _, title, author, slug = SCANS[h["scan"]]
     credit = {"title": title, "author": author, "licence": "CC-BY-4.0", "source": f"https://sketchfab.com/3d-models/{slug}-{uid}",
               "changes": h.get("changes", "Cut out, levelled and laid over a mound; thinned; new texture coordinates; colours greyed, detail from CC0 textures of polyhaven.com added.")}
     entry = street_lib.write(name, "rubble", [o], {"Heap": roles}, files, credit, lods=[1.0, .4, .12], max_texture=h["size"])
     told(f"written, pictures {[round(x['bytes'] / 1e6, 2) for x in files.values()]} MB")
     return entry
+
+
+def blanket(name, v, f):
+    """Prints the line for Blankets in Core/RubblePiles.h: how high the heap is in 10 x 6 fields, so that others can lie on it."""
+    long, wide = np.abs(v[:, 0]).max() * 2, np.abs(v[:, 1]).max() * 2
+    r = np.random.default_rng(1)
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    size = np.abs(np.cross(b - a, c - a)[:, 2])
+    i = r.choice(len(f), 300000, p=size / size.sum())
+    s, t = r.random((2, len(i), 1))
+    s, t = np.where(s + t > 1, 1 - s, s), np.where(s + t > 1, 1 - t, t)
+    at = a[i] + (b[i] - a[i]) * s + (c[i] - a[i]) * t
+    m, n = np.clip((at[:, 0] / long + .5) * 10, 0, 9).astype(int), np.clip((at[:, 1] / wide + .5) * 6, 0, 5).astype(int)
+    tops = [int(np.clip(np.percentile(at[(m == x) & (n == y), 2], 88), 0, 255)) if ((m == x) & (n == y)).sum() > 20 else 0 for y in range(6) for x in range(10)]
+    print(f'  {{"Street/{name}", {long:.0f}, {wide:.0f}, {{{", ".join(map(str, tops))}}}}},', flush=True)
+
+
+def hem(v, f, uv, rows=((13, 11), (34, 38)), seed=3):
+    """Lets the open edge of the heap run out and down in crumbs, or one would look under it where it lies on a slope. rows: how far
+    out and down each further row of points lies, cm."""
+    r = np.random.default_rng(seed)
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    where = np.concatenate([np.stack([np.arange(len(f)), np.full(len(f), k), np.full(len(f), (k + 1) % 3)], -1) for k in range(3)])
+    key = np.sort(e, 1)
+    _, back, count = np.unique(key[:, 0] * (len(v) + 1) + key[:, 1], return_inverse=True, return_counts=True)
+    rim = count[back.reshape(-1)] == 1
+    e, where = e[rim], where[rim]
+    side = np.stack([v[e[:, 1], 1] - v[e[:, 0], 1], v[e[:, 0], 0] - v[e[:, 1], 0]], -1)  # to the right of the way is outside
+    way = np.zeros((len(v), 2))
+    for k in (0, 1):
+        np.add.at(way, e[:, k], side)
+    way /= np.maximum(np.linalg.norm(way, axis=1, keepdims=True), 1e-9)
+    used, new = np.unique(e, return_inverse=True)
+    new, first = new.reshape(-1, 2), len(v)
+    ua, ub = uv[where[:, 0], where[:, 1]], uv[where[:, 0], where[:, 2]]
+    vs, fs, us, last = [v], [f], [uv], e
+    for k, (out, down) in enumerate(rows):
+        many = len(used)
+        vs.append(np.concatenate([v[used, :2] + way[used] * out * r.uniform(.35, 1.65, (many, 1)), v[used, 2:] - down * r.uniform(.6, 1.4, (many, 1))], 1))
+        here = new + first + k * many
+        a, b, c, d = last[:, 0], last[:, 1], here[:, 0], here[:, 1]
+        fs += [np.stack([b, a, c], -1), np.stack([b, c, d], -1)]
+        us += [np.stack([ub, ua, ua], 1), np.stack([ub, ua, ub], 1)]
+        last = here
+    return np.concatenate(vs), np.concatenate(fs), np.concatenate(us)
 
 
 def made(name, v, f, uv):
@@ -605,6 +661,7 @@ def made(name, v, f, uv):
     mesh.update(calc_edges=True)
     mesh.polygons.foreach_set("use_smooth", np.ones(len(f), bool))
     mesh.materials.append(bpy.data.materials.new("Heap"))
+    mesh.validate(clean_customdata=False)
     n = corner_normals(v, f[:, ::-1]) * [1, -1, 1]
     mesh.normals_split_custom_set_from_vertices(n.astype(f32).tolist())
     o = bpy.data.objects.new(name, mesh)
