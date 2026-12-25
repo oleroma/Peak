@@ -72,17 +72,12 @@ def flip(v):
 
 class Set:
     """A scene in the game's centimetres and axes. A surface is a pair: name of the shader and its numbers."""
-    pictures = None
-
     def __init__(self, props):
         import bpy
         self.bpy, self.props = bpy, props
         self.stage = build_shine.Stage(props, (4, 3, 4), 1)
         self.scene = self.stage.scene
         self.shaded, self.things = [], [None]  # materials with a shader, and objects by number
-        if Set.pictures is None:
-            built = ROOT / "Assets" / "Built" / "Shine"
-            Set.pictures = {name: shaders.picture(built / f"{name}.png", name != "Smudges", name == "Smudges") for name in ("Rooms", "Screens", "Smudges")}
 
     # --- Things ---
 
@@ -301,7 +296,7 @@ class Set:
                         same = (np.roll(code, -1, axis) == code)[..., None]
                         numbers[name + letter] = np.where(same, ahead, back).reshape(-1, field.shape[-1])[rows]
             numbers = {key: value for key, value in (numbers | given).items() if inputs.get(key)}
-            result = shaders.Shader(shader, Set.pictures)(len(rows), **numbers)
+            result = shaders.Shader(shader)(len(rows), **numbers)
             for key, value in result.items():
                 if not np.isfinite(value).all():
                     print(f"{shader}: {key} is not a number in {np.count_nonzero(~np.isfinite(value).all(-1))} points")

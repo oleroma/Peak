@@ -1,8 +1,8 @@
 """What the game's own shaders give for every point of the picture.
 
 Cycles first writes down what the eye meets at each point: the number of the surface, the place, the normal and the coordinates, once with the
-panes and once without them. On these points the shader code of Content/Python/peak_surface.py and peak_shine.py runs without Unreal, by way of
-Assets/render, with the numbers that the game gives to each block and model. The results are maps as large as the view, twice as fine as the
+panes and once without them. On these points the shader code of Content/Python/peak_surface.py, peak_shine.py and peak_stuff.py runs without
+Unreal, by way of Assets/render, with the numbers that the game gives to each block and model. The results are maps as large as the view, twice as fine as the
 picture. The materials of looks.py look themselves up in them where the camera sees them.
 
 Everything here is in the axes and centimetres of the game.
@@ -22,6 +22,8 @@ sys.path.insert(0, str(ROOT / "Assets" / "render"))
 import shader  # noqa: E402
 import shaders  # noqa: E402
 from closeups import Camera  # noqa: E402
+
+peak_stuff = shaders.module().peak_stuff
 
 FLIP = np.array([1.0, -1.0, 1.0])  # the game's axes are left-handed, Blender's are not
 FINER = 2  # points of the maps for one of the picture, each way
@@ -52,7 +54,7 @@ class Pixels:
         self.size, self.threads = (size[0] * FINER, size[1] * FINER), threads
         self.eye = np.array(level["eye"])
         self.camera = Camera((level["eye"], level["at"], level["fov"]), size)
-        self.skins, self.models, self.pictures, self.known = [None], [], {}, {}  # code 0 is for what has no such surface
+        self.skins, self.models, self.known = [None], [], {}  # code 0 is for what has no such surface
         self.maps = {layer: {name: self.blank(f"{layer} {name}") for name in MAPS} for layer in ("solid", "pane")}
         self.panes = set()  # which surfaces are looked through
 
@@ -113,11 +115,8 @@ class Pixels:
         return run
 
     def shine(self, name, **given):
-        """One of the shaders of peak_shine.py with what its material instance sets."""
-        if not self.pictures:
-            built = ROOT / "Assets" / "Built" / "Shine"
-            self.pictures = {each: shaders.picture(built / f"{each}.png", each != "Smudges", each == "Smudges") for each in ("Rooms", "Screens", "Smudges")}
-        made = shaders.Shader(name, self.pictures)
+        """One of the shaders of peak_shine.py and peak_stuff.py with what its material instance sets."""
+        made = shaders.Shader(name)
         grain = np.random.default_rng(1)
 
         def run(p):
@@ -126,6 +125,8 @@ class Pixels:
                        "Level": p.level[:, None], "Burnt": p.level[:, None], "Seed": p.seed[:, None], **given}
             if "Uv" in made.inputs:
                 numbers |= {"Uv": p.uv[:, 0], "DUvX": p.uv[:, 1], "DUvY": p.uv[:, 2], "DAtX": p.beside[:, 1] - p.beside[:, 0], "DAtY": p.beside[:, 2] - p.beside[:, 0]}
+            if "Part" in made.inputs:
+                numbers["Part"] = p.uv[:, 0]
             if name == "M_Paint":
                 numbers["Color"] = np.asarray(given["Color"]) * p.tint
             out = made(p.count, **{key: value for key, value in numbers.items() if made.inputs.get(key)})

@@ -41,11 +41,11 @@ temporary folder, and built again by itself when a header of `Core` changes.
 
 1. `pixels.py` lets Cycles write down what the eye meets at each point of the picture, twice as fine as the picture: a number for the
    face of the box or the slot of the model, the place, the normal, the coordinates. Panes of glass are a layer of their own.
-2. On these points it runs the materials: `peak_surface.py` for boxes with a scanned surface, `peak_shine.py` for glass, lacquer, lamps,
-   screens, lamp shades and the rooms behind windows. It is the very HLSL that Unreal gets, compiled for the processor by
+2. On these points it runs the materials: `peak_surface.py` for boxes with a scanned surface, `peak_stuff.py` for the wood, cloth, metal,
+   concrete and plastic of generated models, `peak_shine.py` for glass, lacquer, lamps, screens, lamp shades and the rooms behind windows. It is the very HLSL that Unreal gets, compiled for the processor by
    `Assets/render/shader.py` and `shaders.py`. A change in a shader shows without a change here.
 3. The results are pictures as large as the view. In the picture itself a material (`looks.py`) looks itself up in them where the camera
    sees it, but only where they show the same number, or edges would bleed. Bounced light and mirrors find the mean colour of the surface.
 
-Models keep the textures of their manifests. Near relatives stand in for the plain materials of `init_unreal.py` (`M_Body`, `M_Fabric`,
-...), which only generated models wear.
+Models keep the textures of their manifests, and the generated ones wear `peak_stuff.py`. Near relatives stand in for the few plain
+materials of `init_unreal.py` that are left (`M_Body`, `M_Surface`).

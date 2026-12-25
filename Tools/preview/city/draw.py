@@ -206,9 +206,6 @@ def mesh_of(name, points, normals, uvs, faces, slots, materials):
     return mesh
 
 
-OUTDOOR_ROOM = (0.02, 0.022, 0.025)  # MaterialFor in PeakOutdoor.cpp
-
-
 class Models:
     """Meshes of the real models and of the generated ones, each made once."""
 
@@ -234,12 +231,12 @@ class Models:
             return None
         entry, model, pieces = found
         names = [glb.material_name(model, index) for index in pieces[prop["part"]].by_material]
-        paint = prop["paint"] if "Paint" in names else -1
+        paint = tuple(prop["paint"]) if "Paint" in names else None
         key = (prop["asset"], prop["part"], paint, prop["one_paint"], prop["vehicle"], prop["kind"] == self.shelf.car_lights)
         if key not in self.made:
             def material_of(name):
                 if name == "Paint":
-                    return self.shelf.paint(self.level["paints"][paint], prop["kind"] in self.shelf.shades, prop["vehicle"])
+                    return self.shelf.paint(paint, prop["kind"] in self.shelf.shades, prop["vehicle"])
                 if name == "Glass" and not prop["one_paint"]:
                     return self.shelf.paint(self.level["finishes"][self.shelf.glass_finish], vehicle=prop["vehicle"])
                 if name == "Room":
@@ -274,8 +271,8 @@ class Models:
             self.made[key] = None
             if found and part in found[2]:
                 entry, model, pieces = found
-                own = {"Paint": self.shelf.own_paint, "Room": lambda: self.shelf.room(OUTDOOR_ROOM),
-                       "Glass": lambda: self.shelf.paint(self.level["finishes"][self.shelf.glass_finish])}
+                own = {"Paint": self.shelf.own_paint, "Room": lambda: self.shelf.room((1.0, 1.0, 1.0)),
+                       "Glass": lambda: self.shelf.paint(self.level["finishes"][self.shelf.glass_finish], vehicle=part == "Windows" and asset != "Street/BusShelter")}
                 self.made[key] = self.join(name, model, pieces[part],
                                            lambda slot: own[slot]() if slot in own else self.shelf.model_material(entry, slot, glb.looks(model)[slot]))
         return self.made[key]
@@ -283,17 +280,17 @@ class Models:
     def generated(self, prop):
         source = self.level["models"][str(prop["kind"])]
         painted = any(section["finish"] == 0 for section in source["sections"])
-        key = (prop["kind"], prop["paint"] if painted else -1)
+        key = (prop["kind"], tuple(prop["paint"]) if painted else None)
         if key not in self.made:
             faces = [np.array(section["corners"], np.int32).reshape(-1, 3) for section in source["sections"]]
             slots = [np.full(len(part), index) for index, part in enumerate(faces)]
             lamp = prop["kind"] in self.shelf.shades
-            materials = [self.shelf.paint(self.level["paints"][prop["paint"]] if section["finish"] == 0 else self.level["finishes"][section["finish"]], lamp, prop["vehicle"])
+            materials = [self.shelf.paint(prop["paint"] if section["finish"] == 0 else self.level["finishes"][section["finish"]], lamp, prop["vehicle"])
                          for section in source["sections"]]
             points, normals = (np.array(source[name]).reshape(-1, 3) * FLIP for name in ("points", "normals"))
             faces = np.concatenate(faces)
             points += normals * np.random.default_rng(5).random(len(points))[sheets(faces, len(points)), None] * APART  # parts share planes too
-            self.made[key] = mesh_of(f"Kind{prop['kind']}", points * 0.01, normals, None, faces, np.concatenate(slots), materials)
+            self.made[key] = mesh_of(f"Kind{prop['kind']}", points * 0.01, normals, np.array(source["parts"]).reshape(-1, 2), faces, np.concatenate(slots), materials)
         return self.made[key]
 
 

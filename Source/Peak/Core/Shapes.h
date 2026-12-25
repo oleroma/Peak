@@ -18,6 +18,7 @@ struct ShapeVertex
 	Vec3 At;
 	Vec3 Normal;
 	double Nail = 0.0, Fold = 0.0; // see SkinSurface.h
+	Vec3 Part{1, 1, 1}; // how long, wide and high the solid is that it belongs to
 };
 
 /** Triangles of one finish, three indices each. */
@@ -76,6 +77,18 @@ struct Solid
 			sum += Dot(Points[static_cast<size_t>(f[0])], Cross(Points[static_cast<size_t>(f[1])], Points[static_cast<size_t>(f[2])]));
 		}
 		return sum / 6.0;
+	}
+
+	/** Along each axis, from the first point to the last. */
+	Vec3 Size() const
+	{
+		Vec3 low = Points.empty() ? Vec3{} : Points.front(), high = low;
+		for (const Vec3& p : Points)
+		{
+			low = {std::min(low.x, p.x), std::min(low.y, p.y), std::min(low.z, p.z)};
+			high = {std::max(high.x, p.x), std::max(high.y, p.y), std::max(high.z, p.z)};
+		}
+		return high - low;
 	}
 
 	/** Every primitive ends with this, so none of them has to think about winding. */
@@ -572,6 +585,7 @@ public:
 			}
 		}
 		WeighFlats(solid, normals, around);
+		const Vec3 part = solid.Size();
 		ShapeSection& section = SectionOf(slot);
 		const double limit = std::cos(creaseDeg * DegToRad);
 		std::vector<std::vector<int>> made(solid.Points.size());
@@ -603,7 +617,7 @@ public:
 				if (index < 0)
 				{
 					index = static_cast<int>(Mesh.Vertices.size());
-					Mesh.Vertices.push_back({solid.Points[p], normal});
+					Mesh.Vertices.push_back({solid.Points[p], normal, 0.0, 0.0, part});
 					made[p].push_back(index);
 				}
 				section.Indices.push_back(index);

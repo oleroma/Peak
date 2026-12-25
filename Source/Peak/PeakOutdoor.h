@@ -24,7 +24,7 @@ public:
 
 private:
 	/** The game's own material for a slot of this name, null when the model brings its own. */
-	UMaterialInterface* MaterialFor(FName Slot);
+	UMaterialInterface* MaterialFor(FName Slot, bool bVehicle);
 
 	UPROPERTY() TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Batches; // one per model
 	UPROPERTY() TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Shared;              // by the name of the slot
