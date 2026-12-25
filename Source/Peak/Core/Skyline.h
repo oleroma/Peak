@@ -86,6 +86,8 @@ inline constexpr LampLook CeilingLamp{16.5, 440.0, 1.6, 430.0, {1.0, 0.85, 0.66}
 /** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
  *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
 inline constexpr LampLook StreetLamp{8.6, 800.0, 1.25, 700.0, {1.0, 0.66, 0.30}}; // sodium
+/** Over a wide street they hang at 8.5 m. The road gets as much light, in a wider pool. */
+inline constexpr LampLook TallStreetLamp{8.6, 1260.0, 1.25, 1100.0, {1.0, 0.66, 0.30}};
 inline constexpr LampLook PavementLamp{5.6, 480.0, 0.7, 430.0, {0.80, 0.84, 0.78}}; // over a shop window or in a bus shelter
 inline constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86}}; // in the bus and the holds, above dark asphalt
 
@@ -96,12 +98,11 @@ inline const LampLook& LookOfLamp(const CityLayout& city, const Vec3& at, const 
 	{
 		return std::max(std::fabs(at.x - tower.Origin.x), std::fabs(at.y - tower.Origin.y)) < CityLayout::HalfWidth;
 	};
-	if (at.z > 700.0 || up.z < 0.99 || under(city.FrameOf(Region::Alder)) || under(city.FrameOf(Region::Birch)))
+	if (at.z > 900.0 || up.z < 0.99 || under(city.FrameOf(Region::Alder)) || under(city.FrameOf(Region::Birch)))
 	{
 		return CeilingLamp;
 	}
-	constexpr double Pavement = 3130.0; // the long ones start here, measured from the middle of the plot
-	return at.z > 400.0 ? StreetLamp : std::fabs(at.y) > Pavement ? PavementLamp : VehicleLamp;
+	return at.z > 700.0 ? TallStreetLamp : at.z > 400.0 ? StreetLamp : city.Plan.OnPavement(at) ? PavementLamp : VehicleLamp;
 }
 
 /** What falls on level ground below a lamp and to the side of it, as the engine works it out for the spot lights in PeakCity.cpp. */

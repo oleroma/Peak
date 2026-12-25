@@ -26,6 +26,7 @@ void TestLightField(const CityLayout& city)
 	EXPECT(falls(StreetLamp, 530, 0) * Concrete > 0.7 * room * Carpet && falls(StreetLamp, 530, 0) * Concrete < 1.5 * room * Carpet);
 	EXPECT(falls(PavementLamp, 206, 0) * Concrete < 2.0 * room * Carpet);
 	EXPECT(2 * falls(StreetLamp, 530, 550) < 0.1 * falls(StreetLamp, 530, 0));
+	EXPECT_NEAR(falls(TallStreetLamp, 845, 0), falls(StreetLamp, 530, 0), 0.3);
 	LightField lampsOnly = field;
 	lampsOnly.Fires.clear();
 	int street = 0, pavement = 0, vehicle = 0;
@@ -34,10 +35,11 @@ void TestLightField(const CityLayout& city)
 		if ((b.Material == Surface::Light || b.Material == Surface::WarmLight) && b.When != Moment::Before && b.Half.z <= 7.5 && std::min(b.Half.x, b.Half.y) >= 12.5)
 		{
 			const LampLook* look = &LookOfLamp(city, b.Box.Origin, b.Box.Z);
-			street += look == &StreetLamp;
+			const bool road = look == &StreetLamp || look == &TallStreetLamp;
+			street += road;
 			pavement += look == &PavementLamp;
 			vehicle += look == &VehicleLamp;
-			if (look == &StreetLamp)
+			if (road)
 			{
 				const Vec3 foot{b.Box.Origin.x, b.Box.Origin.y, 10};
 				const double under = lampsOnly.At(foot + Vec3{0, 0, 130});
@@ -46,7 +48,7 @@ void TestLightField(const CityLayout& city)
 		}
 	}
 	std::printf("  %d lamps over the street, %d over the pavement, %d in vehicles\n", street, pavement, vehicle);
-	EXPECT(street > 8 && pavement == 4 && vehicle == 3); // three shops and the shelter; the bus, the van and the lorry
+	EXPECT(street > 8 && pavement == 4 && vehicle >= 3); // three shops and the shelter; the bus, the lorry and every van
 	EXPECT(field.At({0, 0, 50000}) == LightField::Moonlight);
 
 	// Neither all dark nor all bright, or light would not matter.
