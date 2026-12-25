@@ -177,7 +177,7 @@ def plate(kit, cell, at, size, yaw=0, slot="Signs", back="Alu", thick=0.35, bend
     for q in quads:
         f = bm.faces.new([front.setdefault(a, None) or front.__setitem__(a, bm.verts.new(turn @ V((a[0], out(*a), a[1])))) or front[a] for a in q])
         for l, a in zip(f.loops, q):
-            l[layer].uv = (u1 - (a[0] / w + 0.5) * (u1 - u0), v0 + (a[1] / h + 0.5) * (v1 - v0))  # x runs to the left for who looks at it
+            l[layer].uv = (u0 + (a[0] / w + 0.5) * (u1 - u0), v0 + (a[1] / h + 0.5) * (v1 - v0))
     want = turn.to_3x3() @ V((0, 1, 0))
     street._facing(bm, want)
     street._add_open(kit, bm, slot, uv="keep", node=node)
@@ -359,6 +359,342 @@ def LampCrook():
     kit.lathe((0, 120, 0), [(15.4, 454), (15.8, 449), (15.2, 441), (13.2, 432), (10, 424), (6, 418.6), (2.4, 416.6), (0, 416.2)], "Lamp", sides=32)
     kit.lathe((0, 120, 0), [(1.8, 417.6), (2, 416), (1.2, 414), (0, 413)], "Iron", sides=12)
     finish(kit, "Bishop's crook street lamp", (0, 120, 434), boxes=[[[-25, -25, 0], [25, 25, 60]], [[-12, -12, 0], [12, 12, 560]]])
+
+
+# ---------------------------------------------------------------- helpers for the rest
+
+def tone(o, cell="hand", at=(0.5, 0.5)):
+    """Gives a part one flat colour out of the sheet of signs ("hand" is black), so that it needs no slot of its own."""
+    u0, v0, u1, v1 = drawn.where(cell)
+    for l in o.data.uv_layers[0].data:
+        l.uv = (u0 + (u1 - u0) * at[0], v0 + (v1 - v0) * at[1])
+    return o
+
+
+def loaded(kit, path, names=None):
+    """Objects of a model file, only those whose name holds one of `names`."""
+    found = lib.load(path)
+    keep = [o for o in found if not names or any(n in o.name for n in names)]
+    for o in found:
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    return keep
+
+
+def moved(objects, at=(0, 0, 0), yaw=0.0, tilt=0.0, roll=0.0, scale=1.0, about=(0, 0, 0)):
+    """Turns finished objects around `about` (yaw: x towards y; tilt: around x; roll: around y), then moves them by `at`."""
+    c = lib.place(about)
+    m = (mathutils.Matrix.Translation(lib.place(at) + c) @ mathutils.Matrix.Rotation(-math.radians(yaw), 4, "Z") @ mathutils.Matrix.Rotation(math.radians(tilt), 4, "X")
+         @ mathutils.Matrix.Rotation(math.radians(roll), 4, "Y") @ mathutils.Matrix.Scale(scale, 4) @ mathutils.Matrix.Translation(-c))
+    for o in objects:
+        o.data.transform(m)
+        o.data.update()
+    return objects
+
+
+def copies(objects):
+    made = []
+    for o in objects:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        made.append(c)
+    return made
+
+
+def kept(folder, name, image, size=1024, quality=88):
+    """Saves one of our own pictures beside the models."""
+    path = street.BUILT / "Street" / folder / f"{name}.jpg"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image = image.convert("RGB")
+    if max(image.size) > size:
+        image = image.resize((size, round(image.height * size / image.width)), Image.LANCZOS)
+    image.save(path, quality=quality, subsampling=0 if "normal" in name else 2)
+    return path
+
+
+HAVEN = "Poly Haven"
+
+
+def of_haven(name, title, changes):
+    return {"title": title, "author": HAVEN, "licence": "CC0-1.0", "source": f"https://polyhaven.com/a/{name}", "changes": changes}
+
+
+# ---------------------------------------------------------------- 2. hydrants
+
+def hydrant_pictures():
+    """New York's hydrants are black with a silver bonnet and silver caps. The wear is that of Poly Haven's red one."""
+    folder = MODELS / "fire_hydrant" / "textures"
+    a = numpy.asarray(Image.open(folder / "fire_hydrant_aged_diff_2k.jpg").convert("RGB").resize((1024, 1024), Image.LANCZOS)).astype(numpy.float32) / 255
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    light = a @ numpy.array([0.35, 0.5, 0.15], numpy.float32)
+    red = numpy.clip((r - (g + b) / 2) * 3.0, 0, 1)
+    tan = numpy.clip((g - b) * 6 - 0.35, 0, 1) * (1 - numpy.clip((r - g) * 4 - 0.6, 0, 1))
+    bare = numpy.clip(1 - red * 1.4, 0, 1) * numpy.clip(light * 2.4 - 0.7, 0, 1)
+    fine = (light / max(float(numpy.median(light)), 1e-3))[..., None]
+    rust = numpy.array([0.30, 0.15, 0.075], numpy.float32) * (0.55 + 0.5 * fine)
+
+    def painted(paint, worn, deep=0.55):
+        c = numpy.array(paint, numpy.float32) * (1 - deep + deep * numpy.minimum(fine, 1.25))
+        c = c * (1 - bare[..., None] * 0.55) + numpy.array(worn, numpy.float32) * bare[..., None] * 0.55
+        c = c * (1 - tan[..., None] * 0.6) + rust * tan[..., None] * 0.6
+        return Image.fromarray((numpy.clip(c, 0, 1) * 255 + 0.5).astype(numpy.uint8))
+
+    made = {"black": kept("Hydrant", "Black_color", painted((0.13, 0.13, 0.135), (0.42, 0.41, 0.39))), "silver": kept("Hydrant", "Silver_color", painted((0.53, 0.54, 0.55), (0.27, 0.25, 0.23), 0.8))}
+    made["normal"] = kept("Hydrant", "Hydrant_normal", Image.open(folder / "fire_hydrant_aged_nor_gl_2k.jpg"))
+    made["orm"] = kept("Hydrant", "Hydrant_orm", Image.open(folder / "fire_hydrant_aged_arm_2k.jpg"))
+    return made
+
+
+def hydrant_body(kit):
+    """Poly Haven's hydrant on fewer triangles, bonnet and caps in a slot of their own, on its middle, 80 cm high."""
+    pictures = hydrant_pictures()
+    for slot, key in (("Barrel", "black"), ("Silver", "silver")):
+        kit.own(slot, {"color": pictures[key], "normal": pictures["normal"], "orm": pictures["orm"]}, roughness=0.85, metallic=0.25)
+    parts = loaded(kit, MODELS / "fire_hydrant" / "fire_hydrant_2k.gltf", ["aged"])
+    for o in parts:
+        target = 9000 if o.name == "fire_hydrant_aged" else 3200 if "chain" in o.name else 900
+        lib.slim(o, target)
+        lib.one_material(o, "Barrel" if o.name == "fire_hydrant_aged" or "chain" in o.name else "Silver")
+        o.data.materials.append(bpy.data.materials.get("Silver") or bpy.data.materials.new("Silver"))
+        if o.name == "fire_hydrant_aged":
+            for p in o.data.polygons:
+                if p.center.z > 0.605:
+                    p.material_index = 1
+    moved(parts, (-29.9, 0, 0))
+    for o in parts:  # the same slot must be the same material everywhere
+        for s in o.material_slots:
+            s.material = bpy.data.materials.get(s.material.name.split(".")[0]) or s.material
+    return parts
+
+
+def guard(kit, x, y, high=92, slot="Guard", lean=None):
+    """A steel post filled with concrete that keeps cars off a hydrant."""
+    before = len(kit.parts.get("", []))
+    tube(kit, [(x, y, 0), (x, y, 3), (x, y, high * 0.5), (x, y, high - 4), (x, y, high - 1), (x, y, high + 1.6)], [5.9, 5.75, 5.7, 5.7, 5.2, 2.6], slot, sides=20, soft=0, tall=100, around=0.36, start=x * 1.7)
+    kit.lathe((x, y, 0), [(5.7, 3.2), (7.4, 2.8), (9.2, 1.7), (9.6, 0)], "Concrete", sides=18)
+    if lean:
+        for o in kit.parts[""][before:]:
+            moved([o], tilt=lean[0], roll=lean[1], about=(x, y, 0))
+
+
+HYDRANT_CREDIT = dict(sources=[{**of_haven("fire_hydrant", "Fire Hydrant", "Slimmed, painted black and silver, chain thinned"), "taken_from": "https://polyhaven.com/a/fire_hydrant"}])
+
+
+def concrete(kit, slot="Concrete"):
+    kit.use(slot, "concrete_floor_02", 160, tint=(0.72, 0.7, 0.67))
+
+
+@maker
+def Hydrant():
+    kit = Kit("Hydrant", seed=3)
+    metal(kit, "Guard", "#5d6163", tile=100, strength=0.9)
+    concrete(kit)
+    kit.take(hydrant_body(kit))
+    kit.lathe((0, 0, 0), [(24, 0), (24, 1.6), (22.5, 2.6), (0, 2.6)], "Concrete", sides=24)
+    guard(kit, -52, 6)
+    guard(kit, 54, 4, 89)
+    finish(kit, "Hydrant with two guard posts", boxes=[[[-16, -14, 0], [16, 19, 80]], [[-58, 0, 0], [-46, 12, 94]], [[48, -2, 0], [60, 10, 91]]], **HYDRANT_CREDIT)
+
+
+@maker
+def HydrantAlone():
+    kit = Kit("HydrantAlone", seed=3)
+    concrete(kit)
+    kit.take(hydrant_body(kit))
+    kit.lathe((0, 0, 0), [(24, 0), (24, 1.6), (22.5, 2.6), (0, 2.6)], "Concrete", sides=24)
+    finish(kit, "Hydrant", **HYDRANT_CREDIT)
+
+
+@maker
+def HydrantTorn():
+    kit = Kit("HydrantTorn", seed=4)
+    metal(kit, "Guard", "#5d6163", tile=100, strength=0.9)
+    concrete(kit)
+    body = hydrant_body(kit)
+    moved(body, tilt=-86, about=(0, 0, 0))
+    moved(body, (0, 0, 0), yaw=38)
+    lo, hi = lib.bounds(body)
+    moved(body, (34 - (lo[0] + hi[0]) / 2, 62 - (lo[1] + hi[1]) / 2 - 10, 1.4 - lo[2]))
+    kit.take(body)
+    kit.lathe((0, 0, 0), [(15.5, 0), (15.8, 6), (14.2, 7.2), (13.6, 7.4), (10.4, 7.4), (9.6, 7.0), (9.4, -14)], "Guard", sides=28)  # the open stub
+    kit.lathe((0, 0, 0), [(9.4, -13.9), (0, -13.9)], "Concrete", sides=28)
+    kit.lathe((0, 0, 0), [(26, 0), (25.4, 1.8), (22.5, 3.0), (15.5, 3.2)], "Concrete", sides=24)
+    for k in range(6):  # torn bolts
+        a = math.tau * k / 6 + 0.2
+        c, s_ = math.cos(a) * 12.2, math.sin(a) * 12.2
+        kit.rod((c, s_, 7), (c + kit.random.uniform(-1, 1), s_ + kit.random.uniform(-1, 1), 9.5 + k % 3), 0.95, "Guard", sides=6)
+    guard(kit, -52, 6, lean=(14, 9))
+    finish(kit, "Hydrant that was torn off", boxes=[[[-16, -16, 0], [16, 16, 9]], [[0, 20, 0], [70, 85, 30]], [[-62, -6, 0], [-40, 30, 94]]], extra={"water_from": [0, 0, 7]}, **HYDRANT_CREDIT)
+
+
+# ---------------------------------------------------------------- 3. signals
+
+SIGNAL_FILE = "bad8aa4988474919be8f48920dde7e3d"
+SIGNAL_SOURCE = {"title": "NYC 80's Traffic Light", "author": "evgenymur", "licence": "CC-BY-4.0", "source": f"https://sketchfab.com/3d-models/{SIGNAL_FILE}",
+                 "changes": "Head reused on masts, poles and cables of our own, lenses in slots of their own, pictures halved", "taken_from": f"https://sketchfab.com/3d-models/{SIGNAL_FILE}"}
+
+
+def signal_look(kit, lit=("Red",)):
+    """Loads the head and declares its slots. Returns the objects of one head, looking to y, on its middle."""
+    objects = loaded(kit, SKETCHFAB / SIGNAL_FILE / f"{SIGNAL_FILE}.glb")
+    look = lib.source_textures(objects[0].material_slots[0].material)
+    files = {"color": kept("SignalHead", "SignalHead_color", lib.pixels(look["color"])), "normal": kept("SignalHead", "SignalHead_normal", lib.pixels(look["normal"])), "orm": kept("SignalHead", "SignalHead_orm", lib.pixels(look["orm"]))}
+    kit.own("Head", files, roughness=1.0, metallic=1.0)
+    for slot, glow in (("Red", RED_GLOW), ("Amber", AMBER_GLOW), ("Green", GREEN_GLOW)):
+        if slot in lit:
+            kit.own(slot, {**files, "emissive": files["color"]}, roughness=1.0, metallic=0.0, glow=[round(g * 1.3, 2) for g in glow])
+        else:
+            kit.own(slot, files, roughness=1.0, metallic=0.0)
+    for o in objects:
+        slot = {"light_red": "Red", "light_yellow": "Amber", "light_green": "Green"}.get(next((k for k in ("light_red", "light_yellow", "light_green") if k in o.name), ""), "Head")
+        o.data.materials.clear()
+        o.data.materials.append(bpy.data.materials.get(slot) or bpy.data.materials.new(slot))
+    return objects
+
+
+def signal_at(kit, head, at, yaw, arms=0.0, slot="Pole"):
+    """One head at `at` (the middle of its back), looking to y turned by `yaw`, with brackets that reach `arms` back to the pipe."""
+    kit.take(moved(copies(head), at, yaw))
+    before = len(kit.parts[""])
+    for z in (-49, 49):
+        kit.rod((0, 6, z * 0.9), (0, 6, z), 2.4, slot, sides=10)
+        kit.lathe((0, 6, 0), [(3.8, z - 1.4), (4.0, z), (3.8, z + 1.4)], slot, sides=12)
+        if arms:
+            kit.rod((0, 6, z), (0, -arms, z), 1.9, slot, sides=10)
+    moved(kit.parts[""][before:], at, yaw)
+
+
+def walk_head(kit, at, yaw, slot="Pole"):
+    """The box for those on foot: the hand and the seconds behind a black grating."""
+    before = len(kit.parts.get("", []))
+    kit.box((-20, 0, -21), (20, 15, 21), slot, bevel=1.6, segments=2)
+    for x0, z0, x1, z1 in ((-20.5, -21.5, 20.5, -19.5), (-20.5, 19.5, 20.5, 21.5), (-20.5, -19.5, -18.5, 19.5), (18.5, -19.5, 20.5, 19.5)):
+        kit.box((x0, 14.2, z0), (x1, 18.5, z1), slot, bevel=0.5)
+    plate(kit, "walkman", (0, 15.6, 0), (37, 39), slot="Walk", back=slot, corner=0.4)
+    for k in range(-4, 5):
+        tone(kit.box((k * 4.1 - 0.12, 15.8, -19.5), (k * 4.1 + 0.12, 18.3, 19.5), "Signs", bevel=0))
+        tone(kit.box((-18.5, 15.8, k * 4.3 - 0.12), (18.5, 18.3, k * 4.3 + 0.12), "Signs", bevel=0))
+    for z in (-14, 14):
+        kit.rod((0, 1, z), (0, -9, z), 1.8, slot, sides=10)
+    moved(kit.parts[""][before:], at, yaw)
+
+
+def big_pole(kit, high, foot, top, plate_=22):
+    kit.box((-plate_, -plate_, 0), (plate_, plate_, 4.5), "Pole", bevel=0.8, segments=2)
+    for a in (-0.76, 0.76):
+        for b in (-0.76, 0.76):
+            kit.rod((a * plate_, b * plate_, 4.5), (a * plate_, b * plate_, 7.6), 3.2, "Pole", sides=6)
+            kit.rod((a * plate_, b * plate_, 7), (a * plate_, b * plate_, 12), 1.7, "Pole", sides=8)
+    tube(kit, [(0, 0, 4), (0, 0, 12), (0, 0, 22), (0, 0, 27)], [foot * 1.5, foot * 1.42, foot * 1.16, foot * 1.03], "Foot", start=4)
+    at = lambda z: foot + (top - foot) * z / high
+    tube(kit, [(0, 0, 24), (0, 0, 130), (0, 0, 236)], [at(24), at(130), at(236)], "Foot", ends=False)
+    tube(kit, [(0, 0, 236), (0, 0, high * 0.7), (0, 0, high)], [at(236), at(high * 0.7), at(high)], "Pole", ends=False)
+    kit.lathe((0, 0, high), [(top + 0.9, -3), (top + 1.2, 0), (top * 0.8, 3.4), (0, 5.2)], "Pole", sides=16)
+    return at
+
+
+@maker
+def SignalMast():
+    kit = Kit("SignalMast", seed=11)
+    poles(kit)
+    signs(kit)
+    screen(kit, "Walk", glow=3.0)
+    head = signal_look(kit)
+    at = big_pole(kit, 690, 12.5, 8.0)
+    out = 455
+    tube(kit, [(0, 0, 548), (0, out * 0.35, 556), (0, out * 0.7, 561), (0, out + 22, 563)], [6.2, 5.4, 4.5, 3.8], "Pole", aim=(1, 0, 0))
+    for z in (540, 556, 672):
+        ring(kit, z, at(z) + 0.2, "Pole", 4.5, 1.0)
+    for y in (out * 0.42, out * 0.80):  # rods that hold the arm
+        kit.rod((0, at(672), 672), (0, y, 561), 0.95, "Pole", sides=8)
+        kit.box((-1.6, y - 4, 560), (1.6, y + 4, 568), "Pole", bevel=0.5)
+    signal_at(kit, head, (6, out, 512), -90, arms=6)
+    kit.rod((0, out, 461), (0, out, 572), 2.6, "Pole", sides=12)
+    kit.lathe((0, out, 0), [(4.4, 556), (5.4, 557), (5.4, 569), (4.4, 570)], "Pole", sides=14)
+    signal_at(kit, head, (at(330) + 8, 0, 335), -90, arms=10)
+    walk_head(kit, (0, at(250) + 7, 244), 0)
+    plate(kit, "name_harlan", (4.8, 236, 541), (116, 30), yaw=-90, back="Pole")
+    for y in (200, 272):
+        kit.box((-1, y - 1.5, 553), (5.6, y + 1.5, 566), "Pole", bevel=0.4)
+    plate(kit, "oneway_l", (at(420) + 1.4, 0, 428), (91, 30), yaw=-90, back="Pole", bends=((1, 1, 14, 3.5),))
+    for z in (421, 435):
+        ring(kit, z, at(z) + 0.1, "Pole", 1.8, 0.5)
+    tone(kit.pipe([(1, at(540), 536), (2, 60, 540), (1, 160, 547), (2, 300, 549), (1, 420, 552), (1, out - 4, 562)], 0.9, "Signs", sides=6))
+    tone(kit.pipe([(at(400), 2, 398), (at(400) + 5, 5, 394), (at(400) + 9, 4, 388), (at(400) + 13, 1, 384)], 1.0, "Signs", sides=6))
+    hand = at(60) * math.cos(math.pi / 8)
+    kit.box((-6, -hand - 1.0, 44), (6, -hand + 1, 70), "Pole", bevel=0.8, segments=2)
+    finish(kit, "Traffic signals on a mast arm", boxes=[[[-22, -22, 0], [22, 22, 8]], [[-13, -13, 0], [13, 13, 690]]], extra={"looks_to": "x", "lit": True}, sources=[SIGNAL_SOURCE])
+
+
+@maker
+def SignalPole():
+    kit = Kit("SignalPole", seed=12)
+    poles(kit)
+    signs(kit)
+    screen(kit, "Walk", glow=3.0)
+    head = signal_look(kit, ("Green",))
+    kit.lathe((0, 0, 0), [(0, 0), (19, 0), (19, 3), (17.5, 5), (13, 20), (10.5, 34), (10, 38), (8.4, 40), (6.4, 42)], "Pole", sides=16)
+    tube(kit, [(0, 0, 38), (0, 0, 130), (0, 0, 236)], 5.9, "Foot", sides=20, soft=0, ends=False)
+    tube(kit, [(0, 0, 236), (0, 0, 352)], 5.9, "Pole", sides=20, soft=0, ends=False)
+    kit.lathe((0, 0, 352), [(6.8, -4), (7, 0), (5, 3), (0, 5)], "Pole", sides=20)
+    signal_at(kit, head, (14, 0, 300), -90, arms=12)
+    walk_head(kit, (0, 13, 222), 0)
+    for z in (210, 236, 252, 346):
+        ring(kit, z, 5.9, "Pole", 2.4, 0.6)
+    kit.box((-6, -13, 98), (6, -5, 118), "Pole", bevel=1.2, segments=2)  # the button, on the side of the houses
+    kit.lathe((0, -13, 104), [(3.6, 0), (3.6, 1.2), (2.4, 1.6), (0, 2.0)], "Pole", sides=16, axis="y")
+    kit.rod((0, -13, 104), (0, -14.8, 104), 2.6, "Pole", sides=16, bevel=0.5)
+    plate(kit, "push", (0, -6.6, 133), (13, 20), yaw=180, back="Pole")
+    tone(kit.pipe([(5.5, 2, 262), (9, 3, 258), (12, 2, 252), (13, 0, 254)], 1.0, "Signs", sides=6))
+    finish(kit, "Signal for cars and for those on foot", boxes=[[[-19, -19, 0], [19, 19, 38]], [[-7, -7, 0], [7, 7, 352]]], extra={"looks_to": "x", "lit": True}, sources=[SIGNAL_SOURCE])
+
+
+@maker
+def SignalHanging():
+    """Torn off its arm, hanging by its cable. The origin is where the cable is held, everything lies below."""
+    kit = Kit("SignalHanging", seed=13)
+    poles(kit)
+    signs(kit)
+    head = signal_look(kit, ())
+    signal_at(kit, head, (0, 0, 0), 0, arms=0)
+    moved(kit.parts[""], (4, -6, -168), yaw=25, tilt=24, roll=152)
+    lo, hi = lib.bounds(kit.parts[""])
+    x, y = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
+    tone(kit.pipe([(0, 0, 0), (1, 2, -34), (-1, -2, -74), (x * 0.5, y * 0.5, -104), (x, y, float(hi[2]) - 9)], 1.15, "Signs", sides=8))
+    tone(kit.pipe([(2, 0, 0), (7, 4, -26), (3, 7, -58), (9, 3, -92), (x + 4, y + 2, float(hi[2]) - 7)], 0.8, "Signs", sides=8))
+    tone(kit.pipe([(-2, 0, 0), (-6, -3, -22), (-9, -2, -46), (-15, 1, -57), (-17, 3, -49)], 0.7, "Signs", sides=8))
+    finish(kit, "Signal hanging by its cable", solid=False, extra={"hangs": True, "lit": False}, sources=[SIGNAL_SOURCE])
+
+
+@maker
+def SignalCabinet():
+    kit = Kit("SignalCabinet", seed=14)
+    metal(kit, "Sheet", "#8f9694", tile=150)
+    concrete(kit)
+    signs(kit)
+    kit.box((-46, -29, 0), (46, 29, 9), "Concrete", bevel=1.4)
+    kit.box((-40, -23, 9), (40, 23, 158), "Sheet", bevel=1.0, segments=2)
+    kit.box((-43, -26, 156), (43, 28, 163), "Sheet", bevel=1.6, segments=2, taper=(0.96, 0.9)) if False else kit.box((-43, -26, 156), (43, 28, 163), "Sheet", bevel=1.6, segments=2)
+    for side in (-1, 1):  # a door to the road and one to the houses, on hinges, with a handle
+        y = 23 * side
+        a, b = sorted((y, y + 2.2 * side))
+        kit.box((-37, a, 13), (37, b, 152), "Sheet", bevel=0.8, segments=2)
+        for z in (30, 82, 134):
+            kit.rod((-38.6, y + 1.5 * side, z - 6), (-38.6, y + 1.5 * side, z + 6), 1.3, "Sheet", sides=10)
+        a, b = sorted((y + 2 * side, y + 4.6 * side))
+        kit.box((27, a, 74), (31, b, 92), "Sheet", bevel=1.0)
+        for i in range(9):  # louvres
+            z = 26 + i * 3.4
+            a, b = sorted((y + 2.0 * side, y + 3.3 * side))
+            kit.box((-24, a, z), (20, b, z + 1.7), "Sheet", bevel=0.5)
+            tone(kit.box((-23.5, min(y + 2.1 * side, y + 2.4 * side), z - 0.9), (19.5, max(y + 2.1 * side, y + 2.4 * side), z), "Signs", bevel=0))
+    plate(kit, "cab_a", (-14, 25.5, 128), (22, 14), back="Sheet", corner=0.8, thick=0.2)
+    plate(kit, "cab_b", (18, 25.5, 126), (14, 20), back="Sheet", corner=0.3, thick=0.1, bends=((1, -1, 6, 1.4),))
+    plate(kit, "sticker_a", (-4, -25.5, 118), (20, 14), yaw=180, back="Sheet", corner=0.3, thick=0.1)
+    plate(kit, "sticker_b", (40.3, 4, 104), (14, 14), yaw=-90, back="Sheet", corner=0.3, thick=0.1)
+    kit.pipe([(-34, -10, 163), (-34, -10, 172), (-30, -10, 176), (-20, -10, 176)], 2.2, "Sheet", sides=10)
+    finish(kit, "Cabinet of the signals")
 
 
 # ---------------------------------------------------------------- run

@@ -1,5 +1,506 @@
 [
  {
+  "id": "Street/Hydrant",
+  "kind": "static_mesh",
+  "title": "Hydrant with two guard posts",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_02, green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/Hydrant/Hydrant.glb",
+    "sha256": "8a87a7b859c964eef0c54806471d2c7a2e944eebc2bc4eb5a7cc1910ca0bb193",
+    "bytes": 594712
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Street/Hydrant/Black_color.jpg",
+    "sha256": "21a06f984b62a4a41b0baa3074f1f442cf0770ce4c57a13a0fd7757a5c989ad8",
+    "bytes": 85408
+   },
+   {
+    "path": "Street/Hydrant/Hydrant_normal.jpg",
+    "sha256": "02b062ad29be3dccb6df77ba071bf0cd298211e57fbec5ccde113b8fcecd9caa",
+    "bytes": 233611
+   },
+   {
+    "path": "Street/Hydrant/Hydrant_orm.jpg",
+    "sha256": "d6856a7796228dff9c97975126a6ec54233c6d514aee70b85da604c21a3cece0",
+    "bytes": 202110
+   },
+   {
+    "path": "Street/Hydrant/Silver_color.jpg",
+    "sha256": "068a89d8d8bf62603cd0915df4c80ce3a44881c1321d38291f1d0fa0d7d5fdb1",
+    "bytes": 164590
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "sha256": "bea1da529cfaf1dba9d127b8ae89793530d261f199409cdebb23abf750306c74",
+    "bytes": 702807,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "sha256": "b08a20dcb306d08ee7f4a05ec216b19b7fd37e95745998ec5f81ecedaac1f0e9",
+    "bytes": 3310792,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "sha256": "ce12d18f283f884f4be6f6c110f81582376049caada1e226958659d3d5fbaae1",
+    "bytes": 935810,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/Hydrant/Hydrant.glb",
+  "materials": {
+   "Barrel": {
+    "color": "Street/Hydrant/Black_color.jpg",
+    "normal": "Street/Hydrant/Hydrant_normal.jpg",
+    "orm": "Street/Hydrant/Hydrant_orm.jpg",
+    "roughness": 0.85,
+    "metallic": 0.25
+   },
+   "Concrete": {
+    "color": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "normal": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.67
+    ]
+   },
+   "Guard": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.192,
+     0.2097,
+     0.2189
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.9,
+    "metallic": 1.0
+   },
+   "Silver": {
+    "color": "Street/Hydrant/Silver_color.jpg",
+    "normal": "Street/Hydrant/Hydrant_normal.jpg",
+    "orm": "Street/Hydrant/Hydrant_orm.jpg",
+    "roughness": 0.85,
+    "metallic": 0.25
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 15708,
+  "box_cm": [
+   [
+    -61.6,
+    -24.0,
+    -0.0
+   ],
+   [
+    63.6,
+    24.0,
+    93.6
+   ]
+  ],
+  "sources": [
+   {
+    "title": "Fire Hydrant",
+    "author": "Poly Haven",
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/fire_hydrant",
+    "changes": "Slimmed, painted black and silver, chain thinned",
+    "taken_from": "https://polyhaven.com/a/fire_hydrant"
+   }
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -16,
+     -14,
+     0
+    ],
+    [
+     16,
+     19,
+     80
+    ]
+   ],
+   [
+    [
+     -58,
+     0,
+     0
+    ],
+    [
+     -46,
+     12,
+     94
+    ]
+   ],
+   [
+    [
+     48,
+     -2,
+     0
+    ],
+    [
+     60,
+     10,
+     91
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/HydrantAlone",
+  "kind": "static_mesh",
+  "title": "Hydrant",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/HydrantAlone/HydrantAlone.glb",
+    "sha256": "a178be727d65d1776620bd44907eec97d61f80ef52ef22a058ca80ad9022b764",
+    "bytes": 572788
+   },
+   {
+    "path": "Street/Hydrant/Black_color.jpg",
+    "sha256": "21a06f984b62a4a41b0baa3074f1f442cf0770ce4c57a13a0fd7757a5c989ad8",
+    "bytes": 85408
+   },
+   {
+    "path": "Street/Hydrant/Hydrant_normal.jpg",
+    "sha256": "02b062ad29be3dccb6df77ba071bf0cd298211e57fbec5ccde113b8fcecd9caa",
+    "bytes": 233611
+   },
+   {
+    "path": "Street/Hydrant/Hydrant_orm.jpg",
+    "sha256": "d6856a7796228dff9c97975126a6ec54233c6d514aee70b85da604c21a3cece0",
+    "bytes": 202110
+   },
+   {
+    "path": "Street/Hydrant/Silver_color.jpg",
+    "sha256": "068a89d8d8bf62603cd0915df4c80ce3a44881c1321d38291f1d0fa0d7d5fdb1",
+    "bytes": 164590
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "sha256": "bea1da529cfaf1dba9d127b8ae89793530d261f199409cdebb23abf750306c74",
+    "bytes": 702807,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "sha256": "b08a20dcb306d08ee7f4a05ec216b19b7fd37e95745998ec5f81ecedaac1f0e9",
+    "bytes": 3310792,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "sha256": "ce12d18f283f884f4be6f6c110f81582376049caada1e226958659d3d5fbaae1",
+    "bytes": 935810,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/HydrantAlone/HydrantAlone.glb",
+  "materials": {
+   "Barrel": {
+    "color": "Street/Hydrant/Black_color.jpg",
+    "normal": "Street/Hydrant/Hydrant_normal.jpg",
+    "orm": "Street/Hydrant/Hydrant_orm.jpg",
+    "roughness": 0.85,
+    "metallic": 0.25
+   },
+   "Concrete": {
+    "color": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "normal": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.67
+    ]
+   },
+   "Silver": {
+    "color": "Street/Hydrant/Silver_color.jpg",
+    "normal": "Street/Hydrant/Hydrant_normal.jpg",
+    "orm": "Street/Hydrant/Hydrant_orm.jpg",
+    "roughness": 0.85,
+    "metallic": 0.25
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 15020,
+  "box_cm": [
+   [
+    -24.0,
+    -24.0,
+    -0.0
+   ],
+   [
+    24.0,
+    24.0,
+    79.9
+   ]
+  ],
+  "sources": [
+   {
+    "title": "Fire Hydrant",
+    "author": "Poly Haven",
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/fire_hydrant",
+    "changes": "Slimmed, painted black and silver, chain thinned",
+    "taken_from": "https://polyhaven.com/a/fire_hydrant"
+   }
+  ],
+  "solid": true
+ },
+ {
+  "id": "Street/HydrantTorn",
+  "kind": "static_mesh",
+  "title": "Hydrant that was torn off",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_02, green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/HydrantTorn/HydrantTorn.glb",
+    "sha256": "90bfc303ec5e4fa0de1bf6611d193b3ab0f3c2c0d9fa02293955474729039e47",
+    "bytes": 608120
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Street/Hydrant/Black_color.jpg",
+    "sha256": "21a06f984b62a4a41b0baa3074f1f442cf0770ce4c57a13a0fd7757a5c989ad8",
+    "bytes": 85408
+   },
+   {
+    "path": "Street/Hydrant/Hydrant_normal.jpg",
+    "sha256": "02b062ad29be3dccb6df77ba071bf0cd298211e57fbec5ccde113b8fcecd9caa",
+    "bytes": 233611
+   },
+   {
+    "path": "Street/Hydrant/Hydrant_orm.jpg",
+    "sha256": "d6856a7796228dff9c97975126a6ec54233c6d514aee70b85da604c21a3cece0",
+    "bytes": 202110
+   },
+   {
+    "path": "Street/Hydrant/Silver_color.jpg",
+    "sha256": "068a89d8d8bf62603cd0915df4c80ce3a44881c1321d38291f1d0fa0d7d5fdb1",
+    "bytes": 164590
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "sha256": "bea1da529cfaf1dba9d127b8ae89793530d261f199409cdebb23abf750306c74",
+    "bytes": 702807,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "sha256": "b08a20dcb306d08ee7f4a05ec216b19b7fd37e95745998ec5f81ecedaac1f0e9",
+    "bytes": 3310792,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "sha256": "ce12d18f283f884f4be6f6c110f81582376049caada1e226958659d3d5fbaae1",
+    "bytes": 935810,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/HydrantTorn/HydrantTorn.glb",
+  "materials": {
+   "Barrel": {
+    "color": "Street/Hydrant/Black_color.jpg",
+    "normal": "Street/Hydrant/Hydrant_normal.jpg",
+    "orm": "Street/Hydrant/Hydrant_orm.jpg",
+    "roughness": 0.85,
+    "metallic": 0.25
+   },
+   "Concrete": {
+    "color": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "normal": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.67
+    ]
+   },
+   "Guard": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.192,
+     0.2097,
+     0.2189
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.9,
+    "metallic": 1.0
+   },
+   "Silver": {
+    "color": "Street/Hydrant/Silver_color.jpg",
+    "normal": "Street/Hydrant/Hydrant_normal.jpg",
+    "orm": "Street/Hydrant/Hydrant_orm.jpg",
+    "roughness": 0.85,
+    "metallic": 0.25
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 16016,
+  "box_cm": [
+   [
+    -61.5,
+    -26.0,
+    -14.0
+   ],
+   [
+    64.3,
+    87.7,
+    90.4
+   ]
+  ],
+  "sources": [
+   {
+    "title": "Fire Hydrant",
+    "author": "Poly Haven",
+    "licence": "CC0-1.0",
+    "source": "https://polyhaven.com/a/fire_hydrant",
+    "changes": "Slimmed, painted black and silver, chain thinned",
+    "taken_from": "https://polyhaven.com/a/fire_hydrant"
+   }
+  ],
+  "solid": true,
+  "water_from": [
+   0,
+   0,
+   7
+  ],
+  "boxes": [
+   [
+    [
+     -16,
+     -16,
+     0
+    ],
+    [
+     16,
+     16,
+     9
+    ]
+   ],
+   [
+    [
+     0,
+     20,
+     0
+    ],
+    [
+     70,
+     85,
+     30
+    ]
+   ],
+   [
+    [
+     -62,
+     -6,
+     0
+    ],
+    [
+     -40,
+     30,
+     94
+    ]
+   ]
+  ]
+ },
+ {
   "id": "Street/LampBent",
   "kind": "static_mesh",
   "title": "Street lamp that was hit",
@@ -675,6 +1176,686 @@
      12,
      12,
      560
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/SignalCabinet",
+  "kind": "static_mesh",
+  "title": "Cabinet of the signals",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures concrete_floor_02, green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/SignalCabinet/SignalCabinet.glb",
+    "sha256": "31a8d8085eebc2ebe7038127b2b08a573793a2f1bca0a0c81562a6c6dfe15ddc",
+    "bytes": 117384
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_color.jpg",
+    "sha256": "46863d976641b52211036c63684f36eab0d6af631caba17249c140d6ca85c41b",
+    "bytes": 1098278
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_orm.jpg",
+    "sha256": "bd85f4134858e68c3f5a6c55332d15a94974fad695fcfcf5914da93b14b22037",
+    "bytes": 155651
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "sha256": "bea1da529cfaf1dba9d127b8ae89793530d261f199409cdebb23abf750306c74",
+    "bytes": 702807,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "sha256": "b08a20dcb306d08ee7f4a05ec216b19b7fd37e95745998ec5f81ecedaac1f0e9",
+    "bytes": 3310792,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "sha256": "ce12d18f283f884f4be6f6c110f81582376049caada1e226958659d3d5fbaae1",
+    "bytes": 935810,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/SignalCabinet/SignalCabinet.glb",
+  "materials": {
+   "Concrete": {
+    "color": "Surfaces/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+    "normal": "Surfaces/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_floor_02/concrete_floor_02_arm_2k.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.67
+    ]
+   },
+   "Sheet": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.4819,
+     0.5351,
+     0.5195
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.7,
+    "metallic": 1.0
+   },
+   "Signs": {
+    "color": "Street/FurniturePictures/Signs_color.jpg",
+    "orm": "Street/FurniturePictures/Signs_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2952,
+  "box_cm": [
+   [
+    -46.0,
+    -29.0,
+    0.0
+   ],
+   [
+    46.0,
+    29.0,
+    178.2
+   ]
+  ],
+  "solid": true
+ },
+ {
+  "id": "Street/SignalHanging",
+  "kind": "static_mesh",
+  "title": "Signal hanging by its cable",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/SignalHanging/SignalHanging.glb",
+    "sha256": "fac39d42db59e1c0b63b3825a5fd8ca02282a54f7a0850d774c4533fb39a57a8",
+    "bytes": 140572
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_color.jpg",
+    "sha256": "912ec9fbc5f8e26550e9ba2685f7df6c4532a94b31044c3bc67927f626c2c0f7",
+    "bytes": 140146
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_orm.jpg",
+    "sha256": "b30eb127baba46bef4fb86c882eb2e9ba20faee557441faf409410a637662b00",
+    "bytes": 55007
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_color.jpg",
+    "sha256": "46863d976641b52211036c63684f36eab0d6af631caba17249c140d6ca85c41b",
+    "bytes": 1098278
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_orm.jpg",
+    "sha256": "bd85f4134858e68c3f5a6c55332d15a94974fad695fcfcf5914da93b14b22037",
+    "bytes": 155651
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_color.jpg",
+    "sha256": "ba66ff727605081c89ebf0b99578300b8748bb57d2b37053b09264a5dcaf6be0",
+    "bytes": 343384
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_normal.jpg",
+    "sha256": "54120b478d45f2743687bc64438e64c99faeee0359f97570302251e7c63333f8",
+    "bytes": 245396
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_orm.jpg",
+    "sha256": "efac08d5398089442a5c9df74dc6c803b7e953a978336a9469bfa904ddd166d3",
+    "bytes": 254580
+   }
+  ],
+  "main": "Street/SignalHanging/SignalHanging.glb",
+  "materials": {
+   "Amber": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Green": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Head": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 1.0
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Pole_color.jpg",
+    "orm": "Street/FurniturePictures/Pole_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Red": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Signs": {
+    "color": "Street/FurniturePictures/Signs_color.jpg",
+    "orm": "Street/FurniturePictures/Signs_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3340,
+  "box_cm": [
+   [
+    -39.7,
+    -16.3,
+    -216.9
+   ],
+   [
+    36.6,
+    35.9,
+    0.2
+   ]
+  ],
+  "sources": [
+   {
+    "title": "NYC 80's Traffic Light",
+    "author": "evgenymur",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d",
+    "changes": "Head reused on masts, poles and cables of our own, lenses in slots of their own, pictures halved",
+    "taken_from": "https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d"
+   }
+  ],
+  "solid": false,
+  "hangs": true,
+  "lit": false
+ },
+ {
+  "id": "Street/SignalMast",
+  "kind": "static_mesh",
+  "title": "Traffic signals on a mast arm",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/SignalMast/SignalMast.glb",
+    "sha256": "85af6537452922a2d0ef0ec505978bab6642de91f62c32fe80a5905aeb93fdc4",
+    "bytes": 414840
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "sha256": "3afc5a540e81139785faedb4b41d8d62deec3e7b204f89187d9275cb990bc974",
+    "bytes": 193564
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "sha256": "df7242c4882f4408888d367e5723546b2d64e742e3b263f6e6843e67ec44ab7f",
+    "bytes": 55502
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_color.jpg",
+    "sha256": "912ec9fbc5f8e26550e9ba2685f7df6c4532a94b31044c3bc67927f626c2c0f7",
+    "bytes": 140146
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_orm.jpg",
+    "sha256": "b30eb127baba46bef4fb86c882eb2e9ba20faee557441faf409410a637662b00",
+    "bytes": 55007
+   },
+   {
+    "path": "Street/FurniturePictures/Screens_color.jpg",
+    "sha256": "73325ca54d47de326ca52e25f77025f98c4902f479fe40f4019ba11002e5d335",
+    "bytes": 233336
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_color.jpg",
+    "sha256": "46863d976641b52211036c63684f36eab0d6af631caba17249c140d6ca85c41b",
+    "bytes": 1098278
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_orm.jpg",
+    "sha256": "bd85f4134858e68c3f5a6c55332d15a94974fad695fcfcf5914da93b14b22037",
+    "bytes": 155651
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_color.jpg",
+    "sha256": "ba66ff727605081c89ebf0b99578300b8748bb57d2b37053b09264a5dcaf6be0",
+    "bytes": 343384
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_normal.jpg",
+    "sha256": "54120b478d45f2743687bc64438e64c99faeee0359f97570302251e7c63333f8",
+    "bytes": 245396
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_orm.jpg",
+    "sha256": "efac08d5398089442a5c9df74dc6c803b7e953a978336a9469bfa904ddd166d3",
+    "bytes": 254580
+   }
+  ],
+  "main": "Street/SignalMast/SignalMast.glb",
+  "materials": {
+   "Amber": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Foot": {
+    "color": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "orm": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Green": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Head": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 1.0
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Pole_color.jpg",
+    "orm": "Street/FurniturePictures/Pole_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Red": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "emissive": "Street/SignalHead/SignalHead_color.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "glow": [
+     11.7,
+     0.65,
+     0.33
+    ]
+   },
+   "Signs": {
+    "color": "Street/FurniturePictures/Signs_color.jpg",
+    "orm": "Street/FurniturePictures/Signs_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Walk": {
+    "color": "Street/FurniturePictures/Screens_color.jpg",
+    "emissive": "Street/FurniturePictures/Screens_color.jpg",
+    "roughness": 0.12,
+    "metallic": 0.0,
+    "glow": [
+     3.0,
+     3.0,
+     3.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 10188,
+  "box_cm": [
+   [
+    -22.0,
+    -45.5,
+    0.0
+   ],
+   [
+    55.8,
+    477.0,
+    695.2
+   ]
+  ],
+  "sources": [
+   {
+    "title": "NYC 80's Traffic Light",
+    "author": "evgenymur",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d",
+    "changes": "Head reused on masts, poles and cables of our own, lenses in slots of their own, pictures halved",
+    "taken_from": "https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d"
+   }
+  ],
+  "solid": true,
+  "looks_to": "x",
+  "lit": true,
+  "boxes": [
+   [
+    [
+     -22,
+     -22,
+     0
+    ],
+    [
+     22,
+     22,
+     8
+    ]
+   ],
+   [
+    [
+     -13,
+     -13,
+     0
+    ],
+    [
+     13,
+     13,
+     690
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/SignalPole",
+  "kind": "static_mesh",
+  "title": "Signal for cars and for those on foot",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/SignalPole/SignalPole.glb",
+    "sha256": "4e709fc3fbc15758b292edd9118e413f48d22f65f19b49f65a35879d284cc9cc",
+    "bytes": 235488
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "sha256": "3afc5a540e81139785faedb4b41d8d62deec3e7b204f89187d9275cb990bc974",
+    "bytes": 193564
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "sha256": "df7242c4882f4408888d367e5723546b2d64e742e3b263f6e6843e67ec44ab7f",
+    "bytes": 55502
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_color.jpg",
+    "sha256": "912ec9fbc5f8e26550e9ba2685f7df6c4532a94b31044c3bc67927f626c2c0f7",
+    "bytes": 140146
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_orm.jpg",
+    "sha256": "b30eb127baba46bef4fb86c882eb2e9ba20faee557441faf409410a637662b00",
+    "bytes": 55007
+   },
+   {
+    "path": "Street/FurniturePictures/Screens_color.jpg",
+    "sha256": "73325ca54d47de326ca52e25f77025f98c4902f479fe40f4019ba11002e5d335",
+    "bytes": 233336
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_color.jpg",
+    "sha256": "46863d976641b52211036c63684f36eab0d6af631caba17249c140d6ca85c41b",
+    "bytes": 1098278
+   },
+   {
+    "path": "Street/FurniturePictures/Signs_orm.jpg",
+    "sha256": "bd85f4134858e68c3f5a6c55332d15a94974fad695fcfcf5914da93b14b22037",
+    "bytes": 155651
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_color.jpg",
+    "sha256": "ba66ff727605081c89ebf0b99578300b8748bb57d2b37053b09264a5dcaf6be0",
+    "bytes": 343384
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_normal.jpg",
+    "sha256": "54120b478d45f2743687bc64438e64c99faeee0359f97570302251e7c63333f8",
+    "bytes": 245396
+   },
+   {
+    "path": "Street/SignalHead/SignalHead_orm.jpg",
+    "sha256": "efac08d5398089442a5c9df74dc6c803b7e953a978336a9469bfa904ddd166d3",
+    "bytes": 254580
+   }
+  ],
+  "main": "Street/SignalPole/SignalPole.glb",
+  "materials": {
+   "Amber": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Foot": {
+    "color": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "orm": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Green": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "emissive": "Street/SignalHead/SignalHead_color.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0,
+    "glow": [
+     0.52,
+     9.1,
+     4.42
+    ]
+   },
+   "Head": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 1.0
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Pole_color.jpg",
+    "orm": "Street/FurniturePictures/Pole_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Red": {
+    "color": "Street/SignalHead/SignalHead_color.jpg",
+    "normal": "Street/SignalHead/SignalHead_normal.jpg",
+    "orm": "Street/SignalHead/SignalHead_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Signs": {
+    "color": "Street/FurniturePictures/Signs_color.jpg",
+    "orm": "Street/FurniturePictures/Signs_orm.jpg",
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Walk": {
+    "color": "Street/FurniturePictures/Screens_color.jpg",
+    "emissive": "Street/FurniturePictures/Screens_color.jpg",
+    "roughness": 0.12,
+    "metallic": 0.0,
+    "glow": [
+     3.0,
+     3.0,
+     3.0
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5716,
+  "box_cm": [
+   [
+    -20.5,
+    -19.0,
+    0.0
+   ],
+   [
+    51.5,
+    31.5,
+    357.0
+   ]
+  ],
+  "sources": [
+   {
+    "title": "NYC 80's Traffic Light",
+    "author": "evgenymur",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d",
+    "changes": "Head reused on masts, poles and cables of our own, lenses in slots of their own, pictures halved",
+    "taken_from": "https://sketchfab.com/3d-models/bad8aa4988474919be8f48920dde7e3d"
+   }
+  ],
+  "solid": true,
+  "looks_to": "x",
+  "lit": true,
+  "boxes": [
+   [
+    [
+     -19,
+     -19,
+     0
+    ],
+    [
+     19,
+     19,
+     38
+    ]
+   ],
+   [
+    [
+     -7,
+     -7,
+     0
+    ],
+    [
+     7,
+     7,
+     352
     ]
    ]
   ]
