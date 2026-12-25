@@ -223,7 +223,7 @@ def main():
     count = {ob.name: len(ob.data.polygons) for ob in objects}
     data = OUT.read_bytes()
     entry = {
-        "id": "Weapons/Glock17", "kind": "static_mesh", "title": "Glock 17", "author": "Peak", "licence": "CC0-1.0", "source": "Tools/assets/build_glock.py",
+        "id": "Weapons/Glock17", "kind": "static_mesh", "title": "Glock 17", "author": "Off Kilter", "licence": "CC0-1.0", "source": "Tools/assets/build_glock.py",
         "changes": "Made by us: the shape of Core/WeaponModels.h with baked steel and polymer",
         "files": [{"path": "Weapons/Glock17.glb", "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}], "main": "Weapons/Glock17.glb",
         "parts": {name: name for name in PARTS.values() if name != "Glock17"},
