@@ -150,6 +150,11 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 	}
 	sheet.Shade(0.0, 0.0, home ? sheet.Width * 0.62 : sheet.Width * 0.9, Sheet::Height, Night.Faded(0.93), 1, 0);
 
+	if (home)
+	{
+		sheet.Shade(0.0, 0.0, sheet.Width * 0.5, Sheet::Height, Night.Faded(0.85), 1, 0); // lit windows may be behind the words
+	}
+
 	double y = home ? 330.0 : 178.0;
 	if (home)
 	{
@@ -220,23 +225,23 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		{
 			sheet.Write("TRY IT", x, 178.0 + 16.0, Smallest * 0.95, Ember, 0.0, Face::Bold);
 			DrawTrial(sheet, view, x, 278.0, trial);
-			const std::string how = view.Hands.Gyro ? "{look}  {lean}|Hold {ratchet} to bring your hands back|{recentre} This grip is the middle" : "{look} Look|{lean} Lean";
+			const std::string how = view.Hands.Gyro ? "{look}  {lean}|{ratchet} Hold to move your hands|{recentre} This is the middle" : "{look} Look|{lean} Lean";
 			double line = 278.0 + trial * 0.62 + 118.0;
 			for (size_t at = 0; at <= how.size(); line += 44.0)
 			{
 				const size_t end = std::min(how.find('|', at), how.size());
-				WriteKeys(sheet, Prompted(how.substr(at, end - at), view.Hands), x, line, Smallest, Quiet);
+				WriteKeys(sheet, Prompted(how.substr(at, end - at), view.Hands), x, line, 24.0, Ink);
 				at = end + 1;
 			}
 		}
 	}
 	if (!view.Note.empty())
 	{
-		const std::vector<std::string> lines = sheet.Wrap(view.Note, 23.0, std::min(1300.0, sheet.Width - 2.0 * left));
+		const std::vector<std::string> lines = sheet.Wrap(view.Note, 25.0, std::min(1300.0, sheet.Width - 2.0 * left));
 		double at = Sheet::Height - Margin - 34.0 - 32.0 * static_cast<double>(lines.size());
 		for (const std::string& line : lines)
 		{
-			sheet.Write(line, left, at, 23.0, Ink);
+			sheet.Write(line, left, at, 25.0, Ink);
 			at += 32.0;
 		}
 	}
@@ -402,7 +407,7 @@ inline void DrawBacking(Sheet& sheet, double from, double y, double wide, double
 	sheet.Shade(from + wide, y, edge, high, dark, 1, 0);
 }
 
-/** What to press now. One line, above the lower edge. */
+/** What to press now. One line under the goal, away from the middle, where the enemy is. */
 inline void DrawHint(Sheet& sheet, const std::string& hint, const HandsOn& hands, double shown)
 {
 	if (hint.empty() || shown <= 0.0)
@@ -410,9 +415,8 @@ inline void DrawHint(Sheet& sheet, const std::string& hint, const HandsOn& hands
 		return;
 	}
 	const std::string text = Prompted(hint, hands);
-	const double size = 27.0, wide = KeyText(sheet, text, 0.0, 0.0, size, Ink, false), y = Sheet::Height * 0.70;
-	const double from = (sheet.Width - wide) * 0.5;
-	DrawBacking(sheet, from - 10.0, y - 17.0, wide + 20.0, size + 34.0, 0.5 * shown);
+	const double size = 27.0, wide = KeyText(sheet, text, 0.0, 0.0, size, Ink, false), y = Margin + 74.0, from = Margin;
+	DrawBacking(sheet, from - 10.0, y - 17.0, wide + 20.0, size + 34.0, 0.6 * shown);
 	WriteKeys(sheet, text, from, y, size, Ink.Faded(shown));
 }
 
@@ -451,11 +455,13 @@ inline void DrawBody(Sheet& sheet, const BodyView& body, double shown, double be
 		return;
 	}
 	const double x = Margin, foot = Sheet::Height - Margin, unit = 1.32;
-	constexpr int columns = 8;
-	for (int n = 0; n < columns; ++n) // soft towards the top and towards the right
+	const Tint dark = Night.Faded(0.86 * shown);
+	const double solid = 165.0, across = 620.0, step = 9.0;
+	sheet.Shade(0.0, foot - solid, across, solid + Margin, dark, 1, 0);
+	constexpr int soft = 10;
+	for (int n = 0; n < soft; ++n) // and no hard edge above
 	{
-		const double left = 1.0 - (n + 0.5) / columns, step = 480.0 / columns;
-		sheet.Shade(step * n, foot - 300.0, step, 300.0 + Margin, Night.Faded(0.72 * shown * left * left * (3.0 - 2.0 * left)), 0, -1);
+		sheet.Shade(0.0, foot - solid - step * (n + 1), across, step, dark.Faded(1.0 - (n + 0.5) / soft), 1, 0);
 	}
 	const auto part = [&](Zone zone, double left, double top, double wide, double high)
 	{
@@ -482,35 +488,32 @@ inline void DrawBody(Sheet& sheet, const BodyView& body, double shown, double be
 
 	const double left = x + 54.0 * unit + 22.0;
 	double y = foot - 27.0;
-	const auto row = [&](const std::string& words, const Tint& ink)
-	{
-		sheet.Write(words, left, y, 24.0, ink.Faded(shown));
-		y -= 34.0;
-	};
-	// Blood left in the body: under 60 % people pass out.
-	const double bar = 190.0, share = std::clamp((body.BloodShare - 0.5) / 0.5, 0.0, 1.0);
-	sheet.Box(left, y + 14.0, bar, 5.0, Tint{1, 1, 1, 0.16 * shown});
-	sheet.Box(left, y + 14.0, bar * share, 5.0, (body.BloodShare < 0.8 ? Blood : Ink).Faded(shown));
+	// Blood left in the body: under 60 % people pass out. While bandaging, the bar is the bandage.
+	const double bar = 190.0, share = body.Treating ? body.Treated : (body.BloodShare - 0.5) / 0.5;
+	const bool low = body.BloodShare < 0.8;
+	sheet.Box(left, y + 14.0, bar, 5.0, Tint{1, 1, 1, 0.25 * shown});
+	sheet.Box(left, y + 14.0, bar * std::clamp(share, 0.0, 1.0), 5.0, (body.Treating ? Ember : low ? Blood : Ink).Faded(shown));
 	y -= 24.0;
-	row(Say("Blood %.0f %%", 100.0 * body.BloodShare), body.BloodShare < 0.8 ? Blood : Quiet);
-	if (body.Oxygen < 0.92)
+	// The two worst things, the worst on top.
+	struct Trouble { bool Is; std::string Words; };
+	const Trouble troubles[] = {
+		{body.Treating, "Bandaging"},
+		{!body.Treating && body.BleedingMlPerSec > 12.0, "Bleeding badly"},
+		{body.InsideMlPerSec > 1.0, "Bleeding inside"},
+		{body.Oxygen < 0.92, "Short of breath"},
+		{!body.Treating && body.BleedingMlPerSec >= 0.05 && body.BleedingMlPerSec <= 12.0, "Bleeding"},
+		{true, Say("Blood %.0f %%", 100.0 * body.BloodShare)}};
+	std::vector<std::string> worst;
+	for (const Trouble& trouble : troubles)
 	{
-		row("Short of breath", Blood);
+		if (trouble.Is && worst.size() < 2)
+		{
+			worst.push_back(trouble.Words);
+		}
 	}
-	if (body.Treating)
+	for (size_t n = worst.size(); n-- > 0; y -= 36.0)
 	{
-		sheet.Box(left, y + 6.0, bar, 5.0, Tint{1, 1, 1, 0.16 * shown});
-		sheet.Box(left, y + 6.0, bar * std::clamp(body.Treated, 0.0, 1.0), 5.0, Ember.Faded(shown));
-		y -= 26.0;
-		row("Bandaging", Ink);
-	}
-	else if (body.BleedingMlPerSec >= 0.05)
-	{
-		row(body.BleedingMlPerSec > 12.0 ? "Bleeding badly" : "Bleeding", Blood);
-	}
-	if (body.InsideMlPerSec > 1.0)
-	{
-		row("Bleeding inside", Blood);
+		sheet.Write(worst[n], left, y, 26.0, Ink.Faded(shown));
 	}
 }
 

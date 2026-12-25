@@ -307,7 +307,6 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 
 	if (Watch.HasSpotted() || !Guard->IsActive())
 	{
-		Story->Interrupt(TEXT("Guard: Hey! One's still alive!"), 3.0);
 		if (Guard->IsActive())
 		{
 			Story->SetGoal(TEXT("He saw you. Run! Find a gun."));
@@ -317,7 +316,7 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 	}
 	else if (Watch.IsDoubting() && !bDoubted)
 	{
-		Story->Interrupt(TEXT("Guard: ...hm?"), 2.0);
+		Story->Interrupt(TEXT("He has noticed something."), 2.0);
 	}
 	bDoubted = Watch.IsDoubting();
 }
@@ -380,7 +379,6 @@ void APeakOpening::Wait(APeakCharacter& Player)
 	}
 	else if (bSees && FMath::Abs(FRotator::NormalizeAxis((There - Here).Rotation().Yaw - Facing.Yaw)) < 12.0) // a quarter of a second at most
 	{
-		Story->Interrupt(TEXT("Guard: There!"), 2.0);
 		Story->SetGoal(TEXT("Shoot!"));
 		Unleash(EStage::Duel, Player);
 	}
@@ -463,13 +461,12 @@ void APeakOpening::Alarm(APeakCharacter& Player, double Before)
 	const FVector Below = Here + FVector(-900.0, 500.0, -2.0 * PeakOpeningRules::StoreyHeight);
 	if (Passed(1.5))
 	{
-		Story->Tell(TEXT("Radio: Shots on thirty. That's not us."), 3.0);
 		Story->SetGoal(TEXT("Get ready. Somebody heard that."));
 	}
 	if (Passed(3.0))
 	{
 		Game->Sound()->Shout(Below, 1.0f);
-		Story->Tell(TEXT("Voice below: Up there! Go, go!"), 3.0);
+		Story->Tell(TEXT("Shouting, somewhere below."), 3.0);
 	}
 	// They fire at somebody else on the way.
 	for (const double Burst : {5.0, 6.6, 9.5})
@@ -526,7 +523,7 @@ void APeakOpening::Alarm(APeakCharacter& Player, double Before)
 	if (Nearest && !bClose && FMath::Abs(Nearest->GetActorLocation().Z - Here.Z) < 0.6 * PeakOpeningRules::StoreyHeight)
 	{
 		bClose = true;
-		Story->Tell(TEXT("Voice, close: This floor. Check the rooms."), 3.0);
+		Story->Tell(TEXT("They are on this floor."), 3.0);
 	}
 
 	const bool bLeft = Here.Z < Game->City()->Layout().Places.WakeUp.z - 2.5 * PeakOpeningRules::StoreyHeight;
