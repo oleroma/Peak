@@ -16,6 +16,7 @@
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
 #include "PeakOpening.h"
+#include "PeakPlayerController.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -339,9 +340,11 @@ void APeakStory::Enter(EPeakAct Next)
 	{
 		Game->ClearCrew(false); // nobody shoots into the last lines
 		const int32 Seconds = FMath::FloorToInt32(Score.Seconds);
+		const APeakPlayerController* Player = Cast<APeakPlayerController>(GetWorld()->GetFirstPlayerController());
 		Say(TEXT(""), PeakScript::BlackSeconds);
-		Say(*FString::Printf(TEXT("time %d:%02d     shots %d     hits %d     deaths %d          Enter or Share: play again"),
-			Seconds / 60, Seconds % 60, Score.Shots(), Score.Hits(), Score.Deaths), 1.0e6);
+		Say(*FString::Printf(TEXT("time %d:%02d     shots %d     hits %d     deaths %d          %s: play again"),
+			Seconds / 60, Seconds % 60, Score.Shots(), Score.Hits(), Score.Deaths,
+			Player ? *Player->KeyName(PeakCore::Prompt::Skip) : TEXT("Enter")), 1.0e6);
 		break;
 	}
 	}

@@ -21,19 +21,32 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `peak.Qua
 | | DualSense / DualShock 4 | Keyboard and mouse |
 |---|---|---|
 | Look | gyro, right stick | mouse |
-| Lean | roll the controller | hold Q / E, or hold Alt and move the mouse |
-| Reposition hands without moving | hold L1 | |
+| Lean | roll the controller; with the gyro off hold L1 and use the right stick | hold Q / E, or hold Alt and move the mouse |
+| Pause the gyro to bring your hand back (ratchet) | hold L1 | Tab, with a phone or pad in the other hand |
 | Recentre gyro / gyro on-off | Options / touchpad click | T / G |
 | Gyro sensitivity / lean mode | d-pad left, right / d-pad down | |
 | Fire / aim | R2 / L2 | left / right button |
 | Move / sprint | left stick / L3 | WASD / Shift |
 | Crouch / jump | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
-| Treat the worst wound | d-pad up | H |
+| Bandage the worst wound | d-pad up | H |
 | Settings: graphics, sound, sensitivity, quit | Share / Create, or View | Esc |
-| Show controls | | F1 |
+| Show controls | in the settings | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
+
+## Sensitivity
+
+Everything is in the settings (Esc, Share / Create, or View). Arrow keys, d-pad, left stick or the mouse work them, and the line at the bottom says what the chosen setting does, in numbers. They are saved when you leave the page.
+
+- **Mouse**: the hint says how many centimetres turn you round once.
+- **Stick**: degrees per second with the stick pushed all the way.
+- **Gyro: Turn, Up and down, Lean**, each on its own. At x 3.00 the view turns 3 degrees for each degree your hand turns, so 120 degrees of the hand are a full turn. At x 1.00 one turn of the hand is one turn in the game.
+- **While aiming**: look speed over the sights, for all of them. Leaning stays the same.
+
+The **ratchet** is for a turn that is wider than your wrist: hold L1 (LB with a phone, Tab on the keyboard), bring your hand back, let go. The view and the lean wait meanwhile, like lifting a mouse.
+
+The names of keys on the screen are those of the device you used last.
 
 ## Working a corner
 
