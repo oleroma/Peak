@@ -11,9 +11,15 @@
 #pragma once
 
 #include "PeakMath.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
+namespace GyroTuning
+{
+inline Tuned Level{"Lean", "Level is at", 0.0, -20.0, 20.0, .5, "\xC2\xB0", "The controller's tilt that means standing upright, for hands that hold it a little crooked."};
+}
+
 struct MotionSample
 {
 	Vec3 GyroDegPerSec;
@@ -23,9 +29,9 @@ struct MotionSample
 
 enum class LeanMode
 {
-	/** Lean angle equals controller tilt. Holding the controller level always means standing upright. */
+	/** Lean is the controller's real tilt against the ground. Level always means upright, whatever happened before. The clutch holds the lean and lets it glide back to that. */
 	Tilt,
-	/** Lean accumulates exactly like yaw and pitch, and stays where it is left after a clutch. */
+	/** Lean accumulates exactly like yaw and pitch: the clutch takes the hands out of it, and it stays where it was left. */
 	Rate
 };
 
@@ -39,6 +45,7 @@ struct GyroSettings
 	LeanMode Mode = LeanMode::Tilt;
 	double MaxLeanDeg = 32.0;
 	double LeanDeadzoneDeg = 1.5;
+	double LevelDeg = 0.0;         // the tilt that counts as level, for hands that always hold it a little crooked
 	/** Below this speed motion is scaled down to hide hand tremor. No latency is added. */
 	double TighteningDegPerSec = 1.2;
 	/** Below this speed motion is averaged over SmoothingSeconds. Faster motion is passed through raw. */
@@ -58,14 +65,16 @@ class GyroAim
 public:
 	GyroSettings Settings;
 
-	/** Makes the current grip the neutral pose: aim forward, body upright. */
+	/** Makes the way it points now the one for straight ahead. Upright is only set anew where roll accumulates: the ground needs no setting. */
 	void Recenter()
 	{
 		PendingRecenter = true;
 	}
 
 	/** Feeds one sensor report. Engaged is false while the player holds the clutch to reposition their hands. */
-	GyroOutput Update(const MotionSample& sample, bool engaged)
+	GyroOutput Update(const MotionSample& sample, bool engaged) { return Update(sample, engaged, engaged); }
+	/** The same for a clutch that leaves the lean to the hand, or the view. */
+	GyroOutput Update(const MotionSample& sample, bool engaged, bool leans)
 	{
 		GyroOutput out;
 		const double dt = Clamp(sample.DeltaSeconds, 0.0, 0.1);
@@ -77,8 +86,8 @@ public:
 		{
 			// The direction "forward" is the horizontal one, however steeply the controller is held.
 			GripPitch = std::atan2(-Up.z, Up.y);
-			NeutralRollDeg = RollDeg();
-			LeanDeg = 0.0;
+			TiltDeg = RollDeg();
+			LeanDeg = Settings.Mode == LeanMode::Rate ? 0.0 : LeanDeg;
 			PendingRecenter = false;
 		}
 
@@ -97,19 +106,22 @@ public:
 
 		const double invertLean = Settings.InvertLean ? -1.0 : 1.0;
 		const double leanGain = std::max(Settings.LeanSensitivity, 0.01) * invertLean;
+		TrackTilt(twistRate, dt);
+		const double real = Clamp(ApplyDeadzone(std::remainder(TiltDeg - Settings.LevelDeg, 360.0)) * leanGain, -Settings.MaxLeanDeg, Settings.MaxLeanDeg);
 		if (engaged)
 		{
 			out.YawDeltaDeg = yawRate * dt * Settings.YawSensitivity;
 			out.PitchDeltaDeg = pitchRate * dt * Settings.PitchSensitivity * (Settings.InvertPitch ? -1.0 : 1.0);
+		}
+		if (leans)
+		{
 			if (Settings.Mode == LeanMode::Tilt)
 			{
-				if (!WasEngaged)
-				{
-					// Continue from the lean that was held, so letting go of the clutch never jerks the body.
-					NeutralRollDeg = RollDeg() - UndoDeadzone(LeanDeg / leanGain);
-				}
-				const double tilt = std::remainder(RollDeg() - NeutralRollDeg, 360.0);
-				LeanDeg = ApplyDeadzone(tilt) * leanGain;
+				// What the clutch left over goes within a quarter of a second, and after that the tilt counts alone.
+				HeldOver = WasEngaged ? HeldOver : LeanDeg - real;
+				HeldOver -= Clamp(HeldOver * (1.0 - std::exp(-14.0 * dt)), -160.0 * dt, 160.0 * dt);
+				HeldOver = std::fabs(HeldOver) < .05 ? 0.0 : HeldOver;
+				LeanDeg = real + HeldOver;
 			}
 			else
 			{
@@ -117,7 +129,7 @@ public:
 			}
 			LeanDeg = Clamp(LeanDeg, -Settings.MaxLeanDeg, Settings.MaxLeanDeg);
 		}
-		WasEngaged = engaged;
+		WasEngaged = leans;
 		out.LeanTargetDeg = LeanDeg;
 		return out;
 	}
@@ -143,9 +155,14 @@ private:
 		const double dz = Settings.LeanDeadzoneDeg;
 		return std::copysign(std::max(std::fabs(tilt) - dz, 0.0), tilt);
 	}
-	double UndoDeadzone(double tilt) const
+
+	/** Gravity says how far it is rolled, except while it points almost straight up or down. There only the gyro knows. */
+	void TrackTilt(double twistRate, double dt)
 	{
-		return std::fabs(tilt) < 1e-9 ? 0.0 : std::copysign(std::fabs(tilt) + Settings.LeanDeadzoneDeg, tilt);
+		const Vec3 gripUp{0, std::cos(GripPitch), -std::sin(GripPitch)};
+		const double known = Ramp(std::hypot(Up.x, Dot(gripUp, Up)), .2, .5);
+		TiltDeg += twistRate * dt;
+		TiltDeg += std::remainder(RollDeg() - TiltDeg, 360.0) * (known >= 1.0 ? 1.0 : 1.0 - std::exp(-20.0 * known * dt));
 	}
 
 	/** Learns the sensor's resting offset, but only while the controller is provably lying still. */
@@ -232,7 +249,7 @@ private:
 	double StillTime = 0.0;
 	int StillSamples = 0;
 	double GripPitch = 0.0;
-	double NeutralRollDeg = 0.0;
+	double TiltDeg = 0.0, HeldOver = 0.0;
 	double LeanDeg = 0.0;
 	double SmoothYaw = 0.0, SmoothPitch = 0.0;
 	bool HasGravity = false;

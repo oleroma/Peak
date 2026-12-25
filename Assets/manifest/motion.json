@@ -1,0 +1,12 @@
+[
+  {
+    "id": "Motion/PlayerGun",
+    "kind": "motion",
+    "title": "100STYLE Dataset, style \"Swat\"",
+    "author": "Ian Mason, Sebastian Starke, Taku Komura",
+    "licence": "CC-BY-4.0",
+    "source": "https://zenodo.org/records/8127870",
+    "changes": "One stride of the walk and one of the run, taken apart into waves for the hands and the chest (Source/Peak/Core/GunSteps.h).",
+    "files": []
+  }
+]

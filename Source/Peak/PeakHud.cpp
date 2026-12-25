@@ -13,6 +13,8 @@
 #include "PeakGameMode.h"
 #include "PeakPlayerController.h"
 #include "PeakStory.h"
+#include "PeakTuner.h"
+#include "PeakTypes.h"
 #include "Rendering/SlateRenderer.h"
 
 using namespace PeakCore;
@@ -87,13 +89,25 @@ void APeakHud::DrawHUD()
 	}
 	else
 	{
+		if (const APeakCharacter* Body = Cast<APeakCharacter>(Controls->GetPawn()))
+		{
+			DrawFeltAim(*Body);
+		}
 		DrawPlay(Page, *Controls, Story);
+		if (FPeakTuner* Tuner = Controls->GetTuner())
+		{
+			Tuner->Draw(*this, Page, Unit);
+		}
 	}
 	Spots = Page.Spots;
 	Paint(Page);
 	if (Controls->IsMenuOpen() && Controls->IsPointerVisible())
 	{
-		DrawPointer(*Controls);
+		DrawPointer(FVector2D(Canvas->ClipX * 0.5 + Controls->GetPointer().X * Unit, Controls->GetPointer().Y * Unit));
+	}
+	else if (const FPeakTuner* Tuner = Controls->GetTuner(); !Controls->IsMenuOpen() && Tuner && Tuner->HasMouse())
+	{
+		DrawPointer(Tuner->GetPointer() * Unit);
 	}
 }
 
@@ -117,10 +131,9 @@ void APeakHud::Paint(const Sheet& Page)
 	}
 }
 
-void APeakHud::DrawPointer(const APeakPlayerController& Controls)
+void APeakHud::DrawPointer(const FVector2D& Tip)
 {
 	const double Scale = Unit;
-	const FVector2D Tip(Canvas->ClipX * 0.5 + Controls.GetPointer().X * Scale, Controls.GetPointer().Y * Scale);
 	FCanvasTriangleItem Arrow(Tip, Tip + FVector2D(0.0, 24.0) * Scale, Tip + FVector2D(17.0, 17.0) * Scale, GWhiteTexture);
 	Arrow.SetColor(FLinearColor(0.86f, 0.86f, 0.82f, 1.0f));
 	Canvas->DrawItem(Arrow);
@@ -253,6 +266,33 @@ void APeakHud::DrawVitals(Sheet& Page, const APeakCharacter& Body)
 	Screens::DrawBody(Page, View, VitalsShown.Update(bMatters, 6.0f, RenderDelta), 0.5 + 0.5 * FMath::Cos(BeatPhase * UE_DOUBLE_TWO_PI));
 }
 
+void APeakHud::DrawFeltAim(const APeakCharacter& Body)
+{
+	if (Body.FeltAim().Strength() <= 0.0 || !PlayerOwner)
+	{
+		return;
+	}
+	FVector Eye;
+	FRotator Look;
+	PlayerOwner->GetPlayerViewPoint(Eye, Look);
+	// How wide the picture really is comes from the picture: the camera's angle may count for its height.
+	const FVector2D Middle(Canvas->ClipX * 0.5, Canvas->ClipY * 0.5);
+	const double Aside = (Canvas->Project(Eye + Look.RotateVector(FVector(100.0, 50.0, 0.0))).X - Middle.X) / Middle.X;
+	if (Aside <= 0.0)
+	{
+		return;
+	}
+	const double Fov = 2.0 * FMath::RadiansToDegrees(FMath::Atan(0.5 / Aside));
+	for (const HandLinePiece& Piece : Body.FeltAim().Draw(Peak::ToCore(Look.UnrotateVector(Body.MuzzleLocation() - Eye)), Peak::ToCore(Look.UnrotateVector(Body.BoreDirection())), Fov))
+	{
+		FCanvasLineItem Line(Middle + FVector2D(Piece.X0, Piece.Y0) * Middle.X, Middle + FVector2D(Piece.X1, Piece.Y1) * Middle.X);
+		Line.LineThickness = static_cast<float>(FMath::Max(Piece.Wide * Middle.X, 1.0));
+		Line.SetColor(FLinearColor(1.0f, 0.93f, 0.78f, static_cast<float>(Piece.Alpha)));
+		Line.BlendMode = SE_BLEND_Translucent;
+		Canvas->DrawItem(Line);
+	}
+}
+
 void APeakHud::DrawWeapon(Sheet& Page, const APeakCharacter& Body)
 {
 	const WeaponAction& Gun = Body.Weapon();
@@ -266,7 +306,7 @@ void APeakHud::DrawWeapon(Sheet& Page, const APeakCharacter& Body)
 	View.Reloading = Gun.Reloading();
 	const bool bLow = View.Rounds * 4 <= View.Magazine;
 	Screens::DrawGun(Page, View, WeaponShown.Update(bChanged || bLow || View.Reloading, 3.5f, RenderDelta));
-	Screens::DrawDot(Page, 1.0 - Ramp(Body.AimAlpha(), 0.0, 0.3));
+	Screens::DrawDot(Page, (1.0 - Ramp(Body.AimAlpha(), 0.0, 0.3)) * (1.0 - Body.Peeking().Blind())); // it marks where a gun shoots that the eye follows
 }
 
 void APeakHud::DrawLoss(Sheet& Page, const APeakPlayerController& Controls, const APeakCharacter& Body)

@@ -702,6 +702,19 @@ struct BodyPlacement
 };
 
 /** The gun in the body frame. Firmness 1 is a proper hold, at 0 the hands have let go of it. */
+/**
+ * What the player's own arms do beside holding on: shoulders that start before the hand does, elbows that swing with it, and
+ * fingers that are never quite still. WeaponMotion fills it. Seen from outside it would be too small to notice.
+ */
+struct ArmWork
+{
+	Vec3 Shoulder[2];            // cm along the chest's axes, the left one first
+	double ElbowDeg[2] = {0, 0}; // how far each swings outwards
+	Vec3 Slip;                   // of the left hand, which does not follow a kick at once. In the gun's frame, cm
+	double Trigger = 0.0;        // how far the finger has pulled
+	double Bend[2][5] = {};      // degrees that each finger closes further, from the thumb on
+};
+
 struct GunHold
 {
 	ShapeFrame Gun;
@@ -711,6 +724,7 @@ struct GunHold
 	double Carried = 0.0;  // RunCarry::Share: across the chest the elbows stand out
 	double Shouldered = 0.0; // 1 for somebody seen from outside, whose gun is out at ShoulderedHold: elbow tucked in, wrist straight
 	double Off[2] = {0, 0}; // from BodyBones::Off: hands that do something else
+	const ArmWork* Arms = nullptr; // for the player's own arms
 
 	double Firm(bool left) const { return Clamp(Firmness, 0.0, 1.0) * (1.0 - Clamp(Off[left ? 0 : 1], 0.0, 1.0)); }
 };
@@ -791,12 +805,13 @@ struct HandTurn
 inline HandTurn TurnTowardsArm(WeaponId id, bool left)
 {
 	const bool pistol = id == WeaponId::Glock17;
-	return left ? (pistol ? HandTurn{12, 12} : HandTurn{0, 0}) : pistol ? HandTurn{8, -8} : HandTurn{id == WeaponId::M870 ? 23.0 : 18.0, -15};
+	return left ? (pistol ? HandTurn{12, 12} : HandTurn{0, 0}) : pistol ? HandTurn{8, -8} : HandTurn{id == WeaponId::M870 ? 31.0 : 18.0, -15};
 }
 
 struct BodyPlacements
 {
 	BodyPlacement Pieces[static_cast<int>(BodyPiece::Count)];
+	double ToeBend[2] = {0, 0}; // from BodyBones
 
 	BodyPlacement& Of(BodyPiece piece) { return Pieces[static_cast<int>(piece)]; }
 	const BodyPlacement& Of(BodyPiece piece) const { return Pieces[static_cast<int>(piece)]; }
@@ -851,7 +866,15 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 		Vec3 wrist = hand.Origin, palm = hand.Point({0, 0, -4});
 		if (firm > 0.0)
 		{
-			const HandHold grip = i == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, i == 0);
+			HandHold grip = i == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, i == 0);
+			double swing = 0.0;
+			if (hold.Arms)
+			{
+				const Vec3& lead = hold.Arms->Shoulder[i];
+				shoulder += (chest.X * lead.x + chest.Y * lead.y + chest.Z * lead.z) * firm;
+				swing = hold.Arms->ElbowDeg[i] * side * DegToRad;
+				grip.At.Origin += i == 0 ? hold.Arms->Slip : Vec3{};
+			}
 			ShapeFrame holding = hold.Gun.Inside(grip.At);
 			Vec3 held = holding.Point(grip.Wrist);
 			const bool pistol = hold.Id == WeaponId::Glock17;
@@ -882,7 +905,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// it between the forearms and not behind them.
 			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : Lerp(.62, .3, tucked);
 			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, pistol ? 1.7 : i == 0 ? 1.0 : 1.3, hold.Carried)) - chest.X * Lerp(.25, .55, hold.Carried);
-			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));
+			const Vec3 bent = slid + along * x + RotateAround(Normalized(down - along * Dot(down, along)), along, swing) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
 			elbow = elbow * (1.0 - firm) + bent * firm;
 			wrist = wrist * (1.0 - firm) + held * firm;
@@ -932,6 +955,7 @@ inline void PlaceBones(const BodyPose& pose, const GunHold& hold, BodyPlacements
 		of(BodyPiece::LeftThigh) = {bone(leg[1], leg[0]), Length(leg[0] - leg[1]) / ThighLength};
 		of(BodyPiece::LeftShin) = {bone(leg[2], leg[1]), Length(leg[1] - leg[2]) / ShinLength};
 		of(BodyPiece::LeftFoot) = {{bones->Foot[i].Origin, bones->Foot[i].X, bones->Foot[i].Y, bones->Foot[i].Z}, 1.0};
+		out.ToeBend[i] = bones->ToeBend[i];
 	}
 	if (bones->Body)
 	{

@@ -16,7 +16,7 @@ enum class MenuPage : uint8_t { Home, Aim, Picture, Controls, Credits, Count };
 enum class MenuItem : uint8_t
 {
 	// Home
-	Play, Aim, Picture, Controls, Checkpoint, Title, Credits, Quit,
+	Play, Aim, Picture, Controls, Tuning, Checkpoint, Title, Credits, Quit,
 	// Aim: in the order a new player needs them
 	Mouse, AimScale, Stick, KeyDepth, GyroOn, GyroYaw, GyroPitch, GyroLean, LeanFollows, InvertPitch, InvertLean, Ratchet, Recentre, ResetAim,
 	// Picture
@@ -32,7 +32,7 @@ inline std::vector<MenuItem> MenuRows(MenuPage page, bool title)
 	{
 	case MenuPage::Home:
 		return title ? std::vector<MenuItem>{MenuItem::Play, MenuItem::Aim, MenuItem::Picture, MenuItem::Controls, MenuItem::Credits, MenuItem::Quit}
-			: std::vector<MenuItem>{MenuItem::Play, MenuItem::Aim, MenuItem::Picture, MenuItem::Controls, MenuItem::Checkpoint, MenuItem::Title, MenuItem::Quit};
+			: std::vector<MenuItem>{MenuItem::Play, MenuItem::Aim, MenuItem::Picture, MenuItem::Controls, MenuItem::Tuning, MenuItem::Checkpoint, MenuItem::Title, MenuItem::Quit};
 	case MenuPage::Aim:
 		return {MenuItem::Mouse, MenuItem::AimScale, MenuItem::Stick, MenuItem::KeyDepth, MenuItem::GyroOn, MenuItem::GyroYaw, MenuItem::GyroPitch, MenuItem::GyroLean,
 			MenuItem::LeanFollows, MenuItem::InvertPitch, MenuItem::InvertLean, MenuItem::Ratchet, MenuItem::Recentre, MenuItem::ResetAim, MenuItem::Back};

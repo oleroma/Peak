@@ -89,11 +89,7 @@ inline constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86
 /** Everything that hangs level and low, outside the standing towers, is in the street. The third tower leans. */
 inline const LampLook& LookOfLamp(const CityLayout& city, const Vec3& at, const Vec3& up)
 {
-	const auto under = [&at](const Frame& tower)
-	{
-		return std::max(std::fabs(at.x - tower.Origin.x), std::fabs(at.y - tower.Origin.y)) < CityLayout::HalfWidth;
-	};
-	if (at.z > 700.0 || up.z < 0.99 || under(city.FrameOf(Region::Alder)) || under(city.FrameOf(Region::Birch)))
+	if (at.z > 700.0 || up.z < 0.99 || city.TowerAt(at) != Region::Street)
 	{
 		return CeilingLamp;
 	}
@@ -209,8 +205,6 @@ inline Drift DustDrift(double seed, double life)
 inline std::vector<Hole> FindHoles(const CityLayout& city)
 {
 	std::vector<Hole> holes;
-	const double tilt = CityLayout::WreckTiltDeg * DegToRad;
-	const Vec3 wreck = Vec3{1000, 0, 0} - Vec3{std::cos(tilt), 0, -std::sin(tilt)} * CityLayout::HalfWidth;
 	for (const Block& b : city.Blocks)
 	{
 		const bool alongX = std::fabs(b.Half.x - CityLayout::Tile * 0.5) < 0.1 && std::fabs(b.Half.y - CityLayout::WallThickness * 0.5) < 0.1;
@@ -219,17 +213,15 @@ inline std::vector<Hole> FindHoles(const CityLayout& city)
 		{
 			continue;
 		}
-		const bool leaning = b.Box.Z.z < 0.999;
-		const Vec3 tower = leaning ? wreck : Vec3{b.Box.Origin.x < 650.0 ? -2430.0 : 3690.0, 0, 0};
 		const Vec3 thin = alongX ? b.Box.Y : b.Box.X;
-		const double out = Dot(b.Box.Origin - tower, thin);
-		if (std::fabs(std::fabs(out) - (CityLayout::HalfWidth - CityLayout::WallThickness * 0.5)) > 1.0)
+		const double in = Dot(city.Inwards(b.Box.Origin, b.Box.Z), thin);
+		if (std::fabs(std::fabs(in) - (CityLayout::Tile - CityLayout::WallThickness) * 0.5) > 1.0)
 		{
 			continue; // not in an outer wall
 		}
 		Hole h;
 		h.At.Origin = b.Box.Origin - b.Box.Z * b.Half.z;
-		h.At.Y = thin * (out > 0.0 ? -1.0 : 1.0);
+		h.At.Y = thin * (in > 0.0 ? 1.0 : -1.0);
 		h.At.Z = b.Box.Z;
 		h.At.X = Cross(h.At.Y, h.At.Z);
 		h.Seed = static_cast<double>(holes.size() % 997) * 1.618;

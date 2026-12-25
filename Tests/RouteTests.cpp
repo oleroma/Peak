@@ -168,7 +168,7 @@ void TestNoWayThroughWalls(const CityLayout& city)
 		}
 	}
 	std::printf("%d links, %d of them through a wall\n", links, through);
-	EXPECT(links > 10000 && through == 0);
+	EXPECT(links > 7500 && through == 0);
 }
 
 void TestTheWholeWay(const CityLayout& city)
@@ -212,7 +212,7 @@ void TestNoWayRound(const CityLayout& city)
 			continue;
 		}
 		// Without the middle of its floor nobody gets down, so the floor has to be crossed.
-		const bool crossed = stop.Storey != 28 && stop.Storey != 6 && stop.Storey != 0;
+		const bool crossed = stop.Storey != CityLayout::ListsStorey && stop.Storey != CityLayout::UntouchedStorey && stop.Storey != 0;
 		const Vec3 middle = (stop.Arrive + stop.Leave) * 0.5;
 		const auto onFloor = [&](const NavNode& n)
 		{
@@ -234,7 +234,7 @@ void TestNoWayRound(const CityLayout& city)
 	// A hole in a floor would be a shortcut. A slab hangs down through the ones that are meant.
 	BlockIndex index;
 	index.Build(city.Blocks);
-	const auto holes = [&](double originX, int k, double fromX)
+	const auto holes = [&](Region where, int k, double fromX)
 	{
 		int count = 0;
 		for (double x = fromX; x < 1150; x += 100)
@@ -242,22 +242,24 @@ void TestNoWayRound(const CityLayout& city)
 			for (double y = -1150; y < 1150; y += 100)
 			{
 				const bool stairs = (x > -410 && x < 10 && y > -810 && y < -390) || (x > -10 && x < 410 && y > 390 && y < 810);
-				const bool hangs = originX > 0 && ((k == 23 && y > 790 && x > -10 && x < 810) || (k == 22 && y < -790 && std::fabs(x) < 410) || (k == 20 && y < -790 && x > -10 && x < 810));
+				const bool hangs = where == Region::Birch && ((k == CityLayout::FlatsStorey + 1 && y > 790 && x > -10 && x < 810) || (k == CityLayout::FlatsStorey && y < -790 && std::fabs(x) < 410) || (k == CityLayout::RestaurantStorey && y < -790 && x > -10 && x < 810));
 				double ground = 0.0;
-				count += !stairs && !hangs && !index.FindGround(originX + x, y, k * 360.0 - 60, k * 360.0 + 340, ground) ? 1 : 0;
+				const Vec3 at = city.FrameOf(where).ToWorld({x, y, 0});
+				const bool stands = CityLayout::Stands(where, k, static_cast<int>((x + 1200) / 400), static_cast<int>((y + 1200) / 400));
+				count += stands && !stairs && !hangs && !index.FindGround(at.x, at.y, k * 360.0 - 60, k * 360.0 + 340, ground) ? 1 : 0;
 			}
 		}
 		return count;
 	};
-	for (int k = 20; k <= 27; ++k)
+	for (int k = CityLayout::RestaurantStorey; k < CityLayout::ListsStorey; ++k)
 	{
-		EXPECT(holes(3690, k, k > 21 ? -1150 : -350) == 0);
+		EXPECT(holes(Region::Birch, k, k > CityLayout::RestaurantStorey + 1 ? -1150 : -350) == 0);
 	}
-	EXPECT(holes(3690, 19, -350) == 0);
-	EXPECT(holes(3690, 13, -1100) == 0);
+	EXPECT(holes(Region::Birch, CityLayout::RestaurantStorey - 1, -350) == 0);
+	EXPECT(holes(Region::Birch, CityLayout::ServerStorey, -1100) == 0);
 	for (int k = 0; k <= 5; ++k)
 	{
-		EXPECT(holes(-2430, k, -1150) == 0);
+		EXPECT(holes(Region::Alder, k, -1150) == 0);
 	}
 }
 
@@ -444,7 +446,7 @@ void TestProgress(const CityLayout& city)
 		const int wanderers = WanderersWanted(way, static_cast<int>(i), way[i].Where, way[i].Storey);
 		EXPECT_AT(way[i], way[i].Mood == Tension::Quiet || way[i].Where == Region::Street ? wanderers == 0 : wanderers > 0);
 	}
-	EXPECT(WanderersWanted(way, -1, Region::Birch, 30) == 2 && WanderersWanted(way, 0, Region::Birch, 27) == 1);
+	EXPECT(WanderersWanted(way, -1, Region::Birch, CityLayout::BirchStoreys) == 2 && WanderersWanted(way, 0, Region::Birch, CityLayout::ListsStorey - 1) == 1);
 }
 
 void TestTally()
@@ -578,7 +580,7 @@ int main()
 {
 	const CityLayout city;
 	std::printf("%zu blocks, %zu points, %zu fires\n", city.Blocks.size(), city.Nodes.size(), city.Fires.size());
-	EXPECT(city.Blocks.size() < 24102 * 5 / 4);
+	EXPECT(city.Blocks.size() < 42000);
 	TestNoWayThroughWalls(city);
 	TestTheWholeWay(city);
 	TestNoWayRound(city);

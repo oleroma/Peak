@@ -3,6 +3,7 @@
 #pragma once
 
 #include "PeakMath.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
@@ -18,8 +19,8 @@ struct Stance
 
 struct LeanPose
 {
-	static constexpr double FullLeanDeg = 32.0;
-	static constexpr double FullHipShift = 9.0;
+	static inline Tuned FullLeanDeg{"Lean", "Farthest lean", 32.0, 15.0, 45.0, 1.0, "\xC2\xB0", "How far the body bends, enemies too."};
+	static inline Tuned FullHipShift{"Lean", "Hips go along", 9.0, 0.0, 25.0, 1.0, "cm", "Sideways at the farthest lean."};
 
 	double AngleDeg = 0.0; // positive leans right
 	Stance Posture;
