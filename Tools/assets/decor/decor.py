@@ -774,7 +774,7 @@ def sheet(options):
             return None
         return path
 
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+    with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
         pictures = list(pool.map(run, names))
     across = min(options.across, len(names))
     down = math.ceil(len(names) / across)
@@ -805,7 +805,7 @@ def main():
     one = commands.add_parser("build")
     one.add_argument("set")
     one.add_argument("names", nargs="*")
-    one.add_argument("--jobs", type=int, default=2)
+    one.add_argument("--jobs", type=int, default=1)
     one.set_defaults(run=build_all)
     one = commands.add_parser("one")
     one.add_argument("set")
@@ -817,6 +817,7 @@ def main():
     one.add_argument("names", nargs="*")
     one.add_argument("--solid", action="store_true")
     one.add_argument("--across", type=int, default=4)
+    one.add_argument("--jobs", type=int, default=1)
     one.set_defaults(run=sheet)
     one = commands.add_parser("shoot")
     one.add_argument("set")
@@ -827,6 +828,8 @@ def main():
     one = commands.add_parser("table")
     one.set_defaults(run=table)
     options = parser.parse_args()
+    if hasattr(os, "nice"):
+        os.nice(5)  # whoever builds furniture also wants to go on working
     return options.run(options)
 
 
