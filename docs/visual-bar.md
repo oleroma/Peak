@@ -76,3 +76,7 @@ Measured in the code at caf4c0a, or seen in the pictures of 7c2e1a8.
 - 512 pixels per metre, materials in layers: [MCV on the walls of Siege](https://mcvuk.com/development-news/breaking-down-the-right-walls-ubisoft-montreal-on-texturing-rainbow-six-sieges-destructible-world)
 - Lumen's budget: [Epic's Lumen performance guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine)
 - Captured motion: [CMU library as BVH](https://github.com/meshula/cmu-mocap), terms in its READMEFIRST.txt
+
+## Order for the outdoors (25 December, 12:33 UTC)
+
+Olex, 08:15 UTC: "We working now only one overall shape, you do t need scanned surfaces yet". So outdoor pictures are judged first on outline, size, proportion and layout beside a real photo. Points about surfaces, wetness and litter stay open, but don't fail a shape picture. They count again when surfaces are the topic.
