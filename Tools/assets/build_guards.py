@@ -438,8 +438,10 @@ LABELS = {"tac": {0: "skin", 1: "balaclava", 4: "vest", 5: "shirt", 6: "balaclav
           "swat": {0: "shoes", 1: "balaclava", 2: "skin", 3: "skin", 4: "balaclava", 6: "vest", 7: "arm"}, "forest": {0: "balaclava", 1: "vest", 2: "vest"}, "gloves": {0: "arm"}, "eyes": {0: "skin"}, "band": {0: "vest"}}
 
 
-# Gear that is of one piece with the clothes: the operator's pack with its loose straps.
-HANGS = {("swat", 6): lambda at: (at[:, 0] < -17) & (at[:, 2] > 99) & (at[:, 2] < 125)}
+# Gear that is of one piece with the clothes: the operator's pack with its loose straps, the forest soldier's holster, knee pads and radio.
+HANGS = {("swat", 6): lambda at: (at[:, 0] < -17) & (at[:, 2] > 99) & (at[:, 2] < 125),
+         ("forest", 1): lambda at: (at[:, 1] > 17) & (at[:, 1] < 28) & (at[:, 2] > 57) & (at[:, 2] < 92) | (at[:, 0] < -14) & (at[:, 1] > 7) & (at[:, 2] > 60) & (at[:, 2] < 92)
+         | (at[:, 0] > 10) & (at[:, 2] > 38) & (at[:, 2] < 59) | (at[:, 0] < -15.5) & (at[:, 1] > 0) & (at[:, 2] > 105) & (at[:, 2] < 131)}
 
 
 def entry(name, how, sections, files):

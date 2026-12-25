@@ -300,8 +300,8 @@
   "files": [
    {
     "path": "People/CrewCamo/CrewCamo.glb",
-    "sha256": "b8529713605cd0a716b22f3f4c3dc337c269081a91460eadcde38fda083048fb",
-    "bytes": 1995916
+    "sha256": "ac3eead4a6b840fc144a51601636e38438afb0110849b766367d9b0752c3a081",
+    "bytes": 1995920
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_Color.jpg",
@@ -388,7 +388,7 @@
   "files": [
    {
     "path": "People/CrewDark/CrewDark.glb",
-    "sha256": "bcca6cc804cae25d8c491d7fb3a0a3b3f89d8e3f9e9b46b69759ecbf97327552",
+    "sha256": "8fdd3e107318bd1bac976b30ac960b76a567299196ecd5c4bb135592c9a31a3e",
     "bytes": 1359648
    },
    {

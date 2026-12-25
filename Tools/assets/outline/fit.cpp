@@ -80,7 +80,7 @@ int main(int argc, char** argv)
 			f.Gain.resize(n); for (size_t c = 0; c < n; ++c) { const double o = out[c] * k, d = in[c] * k; f.Gain[c] = float(person[c] ? 1 + .5 * d * d + .12 * d * d * d * d : any[c] ? 0 : -Weight * (.6 + .7 * o * o + .1 * o * o * o * o)); } f.Count.assign(n, 0); fields.push_back(std::move(f));
 		}
 	}
-	vector<FitPart> parts = Begin(who); for (const auto& p : parts) Lay(fields, p, 1); std::mt19937 rng(7); std::normal_distribution<double> g(0, 1);
+	vector<FitPart> parts = Begin(who); for (const auto& p : parts) Lay(fields, p, 1); std::mt19937 rng(getenv("FIT_SEED") ? atoi(getenv("FIT_SEED")) : 7); std::normal_distribution<double> g(0, 1);
 	for (int round = 0; round < rounds; ++round)
 	{
 		const double step = Lerp(1.6, .1, (double)round / rounds);
