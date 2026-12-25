@@ -991,6 +991,11 @@ private:
 		const int first = shotLeg ? (Blow.Where == Zone::LeftLeg ? 0 : 1) : Fraction(Time * 7.13 + Cycle) < .5 ? 0 : 1;
 		const double s = first == 0 ? -1.0 : 1.0;
 		Side = s;
+		// Some end up on their back, most on a side or half on the front, nearly all with a knee drawn up.
+		const double chance = Fraction(Time * 3.77 + Cycle * 1.61 + in.YawDeg * .0137 + blow.x * 5.3 + blow.y * 3.1 + 20.0);
+		Facing = chance < .28 ? 1.0 : chance < .74 ? .15 : -.60;
+		Upper = Side < 0.0 ? 1 : 0;
+		Drawn = Fraction(chance * 7.0) < .2 ? 0.0 : Lerp(.6, 1.2, Fraction(chance * 13.0));
 		const Vec3 front = Yawed({1, 0, 0}, in.YawDeg), side = Yawed({0, s, 0}, in.YawDeg);
 		Heavy[KneeL + first].Was += (front * -110.0 - side * 25.0) * Tick;
 		Heavy[KneeL + 1 - first].Was += front * (-60.0 * Tick);
@@ -1244,10 +1249,34 @@ private:
 			Lies = Normalized({spine.x, spine.y, 0}, Lies);
 		}
 		const double spread = push * Ramp(Grounded, .04, .25);
+		if (Facing < 1.0)
+		{
+			// Dead weight rolls over the lower shoulder, legs and all: chest and hips each until they look where the body is to look.
+			const Vec3 across = Normalized(right + hipsRight, right), middle = (hips + neck) * .5;
+			Upper = std::fabs(across.z) > .35 ? (across.z > 0.0 ? 1 : 0) : Upper;
+			const double way = std::fabs(across.z) > .2 ? (across.z > 0.0 ? -1.0 : 1.0) : Side;
+			const double roll = way * push * Ramp(Grounded, .02, .2) * (1.0 - upright) * 260.0;
+			const double top = Clamp((Cross(right, spine).z - Facing) * 1.6, -1.0, 1.0) * roll, low = Clamp((Cross(hipsRight, spine).z - Facing) * 1.6, -1.0, 1.0) * roll;
+			for (int i = 0; i < Joints; ++i)
+			{
+				const Vec3 turn = Cross(spine, Heavy[i].At - middle);
+				Heavy[i].At += turn * ((i <= ShoulderR || (i >= ElbowL && i <= WristR) ? top : low) * std::min(20.0 / std::max(Length(turn), 1.0), 1.0));
+			}
+		}
 		for (int i = 0; i < Joints; ++i)
 		{
-			const double along = i <= ShoulderR ? 1500.0 : i == HipL || i == HipR ? -500.0 : i >= AnkleL ? -2300.0 : i >= KneeL ? -2900.0 : 0.0;
+			const bool drawn = i >= KneeL && (i - KneeL) % 2 == Upper;
+			const double along = (i <= ShoulderR ? 1500.0 : i == HipL || i == HipR ? -500.0 : i >= AnkleL ? -2300.0 : i >= KneeL ? -2900.0 : 0.0) * (drawn ? 1.0 - Drawn : 1.0);
 			Heavy[i].At += Lies * (along * spread) + Vec3{0, 0, -1500.0 * spread * Ramp(Above(i), 13, 28)};
+		}
+		{
+			// The leg on top is the one that is drawn up: it comes forwards over the other and keeps the body on its side. Of who
+			// lies on the front it goes out to the side, along the floor.
+			Point &hip = Heavy[HipL + Upper], &knee = Heavy[KneeL + Upper], &ankle = Heavy[AnkleL + Upper];
+			const Vec3 ahead = Cross(hipsRight, spine), front = Normalized(ahead + hipsRight * ((Upper == 0 ? -1.4 : 1.4) * Ramp(-ahead.z, .3, .9)), ahead);
+			const double draw = push * Ramp(Grounded, .02, .2) * (1.0 - upright) * Drawn;
+			knee.At += front * (std::max(.75 * Drawn - Dot(Normalized(knee.At - hip.At), front), 0.0) * 5000.0 * draw);
+			ankle.At += Normalized(hip.At - ankle.At) * (Ramp(Length(hip.At - ankle.At), 78.0 - 26.0 * Drawn, 84.0 - 18.0 * Drawn) * 6000.0 * draw);
 		}
 		const double onHead = Ramp(-spine.z, .15, .6) * 1500.0 * push; // somersaults look like a circus
 		for (const int i : {static_cast<int>(HipL), static_cast<int>(HipR), static_cast<int>(Waist)})
@@ -1391,8 +1420,22 @@ private:
 			const double out = std::sqrt(std::max(Thigh * Thigh - along * along, 0.0));
 			// A hip turns the leg so far around itself and no farther: more would tear the crotch of the trousers open.
 			const Vec3 facing = b.Pelvis.X + b.Pelvis.Z * std::max(Dot(way, b.Pelvis.X), 0.0), straight = Normalized(facing - way * Dot(facing, way), swung);
-			const double rolled = std::atan2(Dot(Cross(straight, swung), way), Dot(straight, swung)), free = Lerp(.35, 1.0, Ramp(out, 4, 16));
-			const Vec3 aside = RotateAround(straight, way, Clamp(rolled, -free, free));
+			const double rolled = std::atan2(Dot(Cross(straight, swung), way), Dot(straight, swung)), free = Lerp(.6, 1.2, Ramp(out, 4, 16));
+			// Only a knee that would sink into the floor turns out further, just so far that it lies on it.
+			const double floor = Heavy[KneeL + i].Under.Z - in.Position.z + 5.5 - at[HipL + i].z - way.z * along;
+			const auto sinks = [&](double angle) { return RotateAround(straight, way, angle).z * out < floor; };
+			double turned = Clamp(rolled, -free, free);
+			if (turned != rolled && sinks(turned))
+			{
+				double low = turned, high = rolled;
+				for (int k = 0; k < 7; ++k)
+				{
+					const double middle = (low + high) * .5;
+					(sinks(middle) ? low : high) = middle;
+				}
+				turned = high;
+			}
+			const Vec3 aside = RotateAround(straight, way, turned);
 			at[AnkleL + i] = at[HipL + i] + way * far;
 			at[KneeL + i] = at[HipL + i] + way * along + aside * out;
 			b.Leg[i][1] = at[KneeL + i];
@@ -1453,6 +1496,8 @@ private:
 	BodyBones Before, Heap;
 	Vec3 Lies;         // from the hips to the head of somebody on the floor
 	double Side = 1.0; // the one the body tips to
+	int Upper = 0; // the leg on top
+	double Facing = 1.0, Drawn = 0.0; // where the chest ends up looking, 1 up, 0 to the side, -1 down; how far a knee is drawn up
 	double Grounded = 0.0; // seconds since the shoulders or the head came down
 	double OnFloor = 0.0;  // seconds since the trunk or the hips did
 	double Falling = 0.0, Owed = 0.0, Still = 0.0, Down = 0.0;
