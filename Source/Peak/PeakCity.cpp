@@ -307,7 +307,7 @@ void APeakCity::ShowLamp(int32 Index)
 {
 	const FLamp& Lamp = Lamps[Index];
 	const float Share = Lamp.Fault * Lamp.Sag;
-	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
+	const auto Show = [bLit = (Lamp.bWindow ? bWindowLight : bPower) && Lamp.bAwake && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
 	{
 		if (Light)
 		{
@@ -522,6 +522,34 @@ void APeakCity::LightWindows(double Now, const FVector& Eye)
 	}
 }
 
+void APeakCity::WakeLamps(const FVector& Eye)
+{
+	if (FVector::DistSquared(Eye, WokenFrom) < 2500.0)
+	{
+		return;
+	}
+	if (WokenFrom.X > 1.0e8)
+	{
+		for (int32 Index = 0; Index < FirstWindow; ++Index)
+		{
+			Lamps[Index].bInside = InsideTower(*City, Peak::ToCore(Lamps[Index].Place.GetLocation()));
+		}
+	}
+	WokenFrom = Eye;
+	const Vec3 From = Peak::ToCore(Eye);
+	const bool bEyeInside = InsideTower(*City, From);
+	for (int32 Index = 0; Index < FirstWindow; ++Index) // those of the windows have a rule of their own
+	{
+		FLamp& Lamp = Lamps[Index];
+		const bool bAwake = LampMatters(Peak::ToCore(Lamp.Place.GetLocation()), Lamp.bInside, From, bEyeInside);
+		if (bAwake != Lamp.bAwake)
+		{
+			Lamp.bAwake = bAwake;
+			ShowLamp(Index);
+		}
+	}
+}
+
 void APeakCity::DimLamps(float Power, const FVector& Eye)
 {
 	if (FMath::IsNearlyEqual(Power, ShownPower, 0.01f) && (Power < 1.0f || ShownPower >= 1.0f))
@@ -563,6 +591,7 @@ void APeakCity::Tick(float DeltaSeconds)
 	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	double Shock = 0.0;
 	DimLamps(bAfterBlast ? static_cast<float>(PowerInTremor(TremorAge(Now, FlashSiteCount, Shock))) : 1.0f, Eye);
+	WakeLamps(Eye);
 	LightWindows(Now, Eye);
 	if (!bPower)
 	{
