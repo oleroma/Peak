@@ -1,0 +1,2014 @@
+[
+ {
+  "id": "Street/CourtBand",
+  "kind": "static_mesh",
+  "title": "Band of dark granite",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtBand/CourtBand.glb",
+    "sha256": "507b5867fb7fadc92ed8d546476a4b0437a7196d7873f75f7a6d611f687b5d98",
+    "bytes": 5188
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtBand/CourtBand.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 90,
+  "box_cm": [
+   [
+    -150.0,
+    -14.0,
+    -1.0
+   ],
+   [
+    150.0,
+    14.0,
+    1.4
+   ]
+  ],
+  "solid": false
+ },
+ {
+  "id": "Street/CourtBed",
+  "kind": "static_mesh",
+  "title": "Raised bed with a hedge",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry, gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtBed/CourtBed.glb",
+    "sha256": "278dad585e4f214366146a6171203a24fe7e26fe23389b61b92ed4812e28dcb8",
+    "bytes": 485184
+   },
+   {
+    "path": "Street/TreePictures/Box_color.jpg",
+    "sha256": "2f438e921f41b1aa7b8f713d65a320dd6ae55fcd883a5d2015d7bdc4a9711777",
+    "bytes": 84072
+   },
+   {
+    "path": "Street/TreePictures/Box_mask.jpg",
+    "sha256": "80f77a4eb9697dc9ce09cb60522ca4ac858f5f678be436cea91e753d17597e14",
+    "bytes": 116426
+   },
+   {
+    "path": "Street/TreePictures/Box_normal.jpg",
+    "sha256": "dd2b71caeeffd4cb66c5806c9e03dfc4646cce54d2c1208fa54d6b9d8922ff02",
+    "bytes": 87703
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtBed/CourtBed.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Leaves": {
+    "color": "Street/TreePictures/Box_color.jpg",
+    "normal": "Street/TreePictures/Box_normal.jpg",
+    "mask": "Street/TreePictures/Box_mask.jpg",
+    "roughness": 0.62,
+    "metallic": 0.0
+   },
+   "Shade": {
+    "tint": [
+     0.006,
+     0.0103,
+     0.0037
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0
+   },
+   "Soil": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.5,
+     0.45,
+     0.4
+    ]
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 9084,
+  "box_cm": [
+   [
+    -150.0,
+    -70.0,
+    0.0
+   ],
+   [
+    150.0,
+    70.0,
+    111.6
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -150,
+     -70,
+     0
+    ],
+    [
+     150,
+     70,
+     48
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtBedTree",
+  "kind": "static_mesh",
+  "title": "Raised bed for a tree",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry, gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtBedTree/CourtBedTree.glb",
+    "sha256": "2d706b6a64584b3027e452ac3c3864395976b5b3147db0f61352dde854c102f0",
+    "bytes": 421488
+   },
+   {
+    "path": "Street/TreePictures/Box_color.jpg",
+    "sha256": "2f438e921f41b1aa7b8f713d65a320dd6ae55fcd883a5d2015d7bdc4a9711777",
+    "bytes": 84072
+   },
+   {
+    "path": "Street/TreePictures/Box_mask.jpg",
+    "sha256": "80f77a4eb9697dc9ce09cb60522ca4ac858f5f678be436cea91e753d17597e14",
+    "bytes": 116426
+   },
+   {
+    "path": "Street/TreePictures/Box_normal.jpg",
+    "sha256": "dd2b71caeeffd4cb66c5806c9e03dfc4646cce54d2c1208fa54d6b9d8922ff02",
+    "bytes": 87703
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtBedTree/CourtBedTree.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Leaves": {
+    "color": "Street/TreePictures/Box_color.jpg",
+    "normal": "Street/TreePictures/Box_normal.jpg",
+    "mask": "Street/TreePictures/Box_mask.jpg",
+    "roughness": 0.62,
+    "metallic": 0.0
+   },
+   "Shade": {
+    "tint": [
+     0.006,
+     0.0103,
+     0.0037
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0
+   },
+   "Soil": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.5,
+     0.45,
+     0.4
+    ]
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8114,
+  "box_cm": [
+   [
+    -160.0,
+    -160.0,
+    0.0
+   ],
+   [
+    160.0,
+    160.0,
+    81.8
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -160,
+     -160,
+     0
+    ],
+    [
+     160,
+     160,
+     48
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtBench",
+  "kind": "static_mesh",
+  "title": "Bench without a back",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtBench/CourtBench.glb",
+    "sha256": "a656dd980dc195a18613725fc29959d5643eeaa0f5c3490d22f04ca30f19c27f",
+    "bytes": 19216
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtBench/CourtBench.glb",
+  "materials": {
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2747,
+     0.2874
+    ],
+    "roughness": 0.32,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   },
+   "Wood": {
+    "tint": [
+     0.1946,
+     0.1022,
+     0.0452
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 396,
+  "box_cm": [
+   [
+    -110.0,
+    -23.4,
+    0.0
+   ],
+   [
+    110.0,
+    27.4,
+    44.6
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -110,
+     -24,
+     0
+    ],
+    [
+     110,
+     24,
+     45
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtBollard",
+  "kind": "static_mesh",
+  "title": "Steel bollard with a light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CourtBollard/CourtBollard.glb",
+    "sha256": "8d649e91a1de4e0fe581775e8d0534f07df1509d250e7c10879bd60189a1a937",
+    "bytes": 21016
+   }
+  ],
+  "main": "Street/CourtBollard/CourtBollard.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2747,
+     0.2874
+    ],
+    "roughness": 0.32,
+    "metallic": 1.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 504,
+  "box_cm": [
+   [
+    -11.0,
+    -11.0,
+    0.0
+   ],
+   [
+    11.0,
+    11.0,
+    95.0
+   ]
+  ],
+  "solid": true,
+  "small": true,
+  "lens": [
+   0,
+   0,
+   79
+  ],
+  "boxes": [
+   [
+    [
+     -7,
+     -7,
+     0
+    ],
+    [
+     7,
+     7,
+     95
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtFlagpole",
+  "kind": "static_mesh",
+  "title": "Flagpole",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtFlagpole/CourtFlagpole.glb",
+    "sha256": "0f28af2f51b7339f7f906d6e6390a245fbebff6245c73a688cc152e3f488b95a",
+    "bytes": 226096
+   },
+   {
+    "path": "Street/CourtPictures/Flag_color.jpg",
+    "sha256": "e6c56d5b5630186a5b5633b647218cc19956150118eda4c853bd824b352250ee",
+    "bytes": 46137
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtFlagpole/CourtFlagpole.glb",
+  "materials": {
+   "Flag": {
+    "color": "Street/CourtPictures/Flag_color.jpg",
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Rope": {
+    "tint": [
+     0.5841,
+     0.552,
+     0.4678
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   },
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2747,
+     0.2874
+    ],
+    "roughness": 0.32,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8160,
+  "box_cm": [
+   [
+    -46.0,
+    -46.0,
+    0.0
+   ],
+   [
+    54.6,
+    46.0,
+    1056.6
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -40,
+     -40,
+     0
+    ],
+    [
+     40,
+     40,
+     12
+    ]
+   ],
+   [
+    [
+     -8,
+     -8,
+     0
+    ],
+    [
+     8,
+     8,
+     1050
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtGrate",
+  "kind": "static_mesh",
+  "title": "Tree grate",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures brown_mud_dry from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtGrate/CourtGrate.glb",
+    "sha256": "b400a8807c7b0feb701e4431609e4039a5b5035fce77d2445459fd3877d1c10d",
+    "bytes": 225284
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "sha256": "ad7a0128cb0adb06116802b502f9bb47f6e231efb571cbc9331db76327eabac3",
+    "bytes": 971719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411",
+    "bytes": 3519711,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "sha256": "b2cc46b8497f1c4a1e9cd51883175b1ae1c4eb8862c553573efb41ca0a4088bc",
+    "bytes": 5092913,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtGrate/CourtGrate.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.0176,
+     0.016,
+     0.0137
+    ],
+    "roughness": 0.62,
+    "metallic": 0.6
+   },
+   "Soil": {
+    "color": "Surfaces/brown_mud_dry/brown_mud_dry_diff_2k.jpg",
+    "normal": "Surfaces/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg",
+    "orm": "Surfaces/brown_mud_dry/brown_mud_dry_arm_2k.jpg",
+    "tint": [
+     0.5,
+     0.45,
+     0.4
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4808,
+  "box_cm": [
+   [
+    -86.0,
+    -86.0,
+    -1.0
+   ],
+   [
+    86.0,
+    86.0,
+    1.9
+   ]
+  ],
+  "solid": false
+ },
+ {
+  "id": "Street/CourtLight",
+  "kind": "static_mesh",
+  "title": "Light column",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CourtLight/CourtLight.glb",
+    "sha256": "e7f1f26c26068d02a830cde6b5da43421d32563790fc7a370634cc219449641d",
+    "bytes": 31816
+   }
+  ],
+  "main": "Street/CourtLight/CourtLight.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0242,
+     0.0203,
+     0.0168
+    ],
+    "roughness": 0.42,
+    "metallic": 0.8
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 748,
+  "box_cm": [
+   [
+    -13.0,
+    -13.0,
+    0.0
+   ],
+   [
+    13.0,
+    13.0,
+    410.0
+   ]
+  ],
+  "solid": true,
+  "lens": [
+   0,
+   0,
+   350
+  ],
+  "boxes": [
+   [
+    [
+     -9,
+     -9,
+     0
+    ],
+    [
+     9,
+     9,
+     410
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtLightFallen",
+  "kind": "static_mesh",
+  "title": "Light column, thrown down",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures granular_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtLightFallen/CourtLightFallen.glb",
+    "sha256": "5e87c7cffda4daa949103fdbf657896f04eaa7d5586ffa929aca499eb194dc1f",
+    "bytes": 50072
+   },
+   {
+    "path": "Surfaces/granular_concrete/granular_concrete_arm_2k.jpg",
+    "sha256": "5b28835f860e7532195ed03c05c55b9538bc572e1e095dc8500d95439162f247",
+    "bytes": 4136668,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granular_concrete/granular_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granular_concrete/granular_concrete_diff_2k.jpg",
+    "sha256": "37b70522207aff7a3ca7c70118b80ecc2d07a9fee983c2d544c5838e5fe8c8f5",
+    "bytes": 3397045,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granular_concrete/granular_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granular_concrete/granular_concrete_nor_gl_2k.jpg",
+    "sha256": "56308c513a2aaebf532a01afcc7e9c0a5a0760b76a45ca2b6706215616a1ebd4",
+    "bytes": 5054567,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granular_concrete/granular_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtLightFallen/CourtLightFallen.glb",
+  "materials": {
+   "Broken": {
+    "color": "Surfaces/granular_concrete/granular_concrete_diff_2k.jpg",
+    "normal": "Surfaces/granular_concrete/granular_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/granular_concrete/granular_concrete_arm_2k.jpg",
+    "tint": [
+     1.5,
+     1.5,
+     1.5
+    ],
+    "roughness": 1.0
+   },
+   "Bronze": {
+    "tint": [
+     0.0242,
+     0.0203,
+     0.0168
+    ],
+    "roughness": 0.42,
+    "metallic": 0.8
+   },
+   "Iron": {
+    "tint": [
+     0.0176,
+     0.016,
+     0.0137
+    ],
+    "roughness": 0.62,
+    "metallic": 0.6
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1028,
+  "box_cm": [
+   [
+    -36.5,
+    -13.0,
+    -0.4
+   ],
+   [
+    417.9,
+    69.6,
+    19.6
+   ]
+  ],
+  "solid": true,
+  "lit": false,
+  "boxes": [
+   [
+    [
+     -13,
+     -13,
+     0
+    ],
+    [
+     13,
+     13,
+     12
+    ]
+   ],
+   [
+    [
+     24,
+     2,
+     0
+    ],
+    [
+     225,
+     48,
+     20
+    ]
+   ],
+   [
+    [
+     225,
+     26,
+     0
+    ],
+    [
+     420,
+     70,
+     20
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtPaverA",
+  "kind": "static_mesh",
+  "title": "Granite paving",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtPaverA/CourtPaverA.glb",
+    "sha256": "4881f49814b59be6222b03ed36f7b7985ac74dad2b2bd4060188a1a90c20f712",
+    "bytes": 29296
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtPaverA/CourtPaverA.glb",
+  "materials": {
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 630,
+  "box_cm": [
+   [
+    -149.7,
+    -149.7,
+    -1.2
+   ],
+   [
+    149.7,
+    149.7,
+    1.3
+   ]
+  ],
+  "solid": false
+ },
+ {
+  "id": "Street/CourtPaverB",
+  "kind": "static_mesh",
+  "title": "Granite paving",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtPaverB/CourtPaverB.glb",
+    "sha256": "0706578e3b1f24a04c4371beb53ba61224e62086ff7d108e5b9ccef3ff558291",
+    "bytes": 29136
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtPaverB/CourtPaverB.glb",
+  "materials": {
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 630,
+  "box_cm": [
+   [
+    -149.7,
+    -149.7,
+    -1.2
+   ],
+   [
+    149.7,
+    149.7,
+    1.3
+   ]
+  ],
+  "solid": false
+ },
+ {
+  "id": "Street/CourtSculpture",
+  "kind": "static_mesh",
+  "title": "Loop of red steel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtSculpture/CourtSculpture.glb",
+    "sha256": "503666d910a04fdcb2197abcd8ecb8eb3518bea258e54dd95a6b59045a2b3576",
+    "bytes": 73580
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtSculpture/CourtSculpture.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Red": {
+    "tint": [
+     0.3663,
+     0.0144,
+     0.0103
+    ],
+    "roughness": 0.38,
+    "metallic": 0.0
+   },
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2747,
+     0.2874
+    ],
+    "roughness": 0.32,
+    "metallic": 1.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2064,
+  "box_cm": [
+   [
+    -208.5,
+    -91.7,
+    0.0
+   ],
+   [
+    200.8,
+    142.4,
+    463.3
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -197,
+     11,
+     116
+    ],
+    [
+     -149,
+     78,
+     255
+    ]
+   ],
+   [
+    [
+     -187,
+     35,
+     60
+    ],
+    [
+     -120,
+     81,
+     154
+    ]
+   ],
+   [
+    [
+     -158,
+     -2,
+     26
+    ],
+    [
+     -70,
+     73,
+     98
+    ]
+   ],
+   [
+    [
+     -108,
+     -49,
+     15
+    ],
+    [
+     19,
+     36,
+     64
+    ]
+   ],
+   [
+    [
+     -19,
+     -78,
+     15
+    ],
+    [
+     108,
+     -11,
+     64
+    ]
+   ],
+   [
+    [
+     70,
+     -81,
+     26
+    ],
+    [
+     158,
+     -35,
+     98
+    ]
+   ],
+   [
+    [
+     120,
+     -73,
+     60
+    ],
+    [
+     187,
+     2,
+     154
+    ]
+   ],
+   [
+    [
+     149,
+     -36,
+     116
+    ],
+    [
+     197,
+     49,
+     255
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtSign",
+  "kind": "static_mesh",
+  "title": "Stone with the name of a tower",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtSign/CourtSign.glb",
+    "sha256": "f50e7910258aa346707aee555b8dbeb8b0cb082af352be6ed39605ec17e8f9dc",
+    "bytes": 126576
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtSign/CourtSign.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2747,
+     0.2874
+    ],
+    "roughness": 0.32,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2908,
+  "box_cm": [
+   [
+    -140.0,
+    -24.0,
+    0.0
+   ],
+   [
+    140.0,
+    24.0,
+    104.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -140,
+     -24,
+     0
+    ],
+    [
+     140,
+     24,
+     9
+    ]
+   ],
+   [
+    [
+     -130,
+     -15,
+     0
+    ],
+    [
+     130,
+     15,
+     104
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtStage",
+  "kind": "static_mesh",
+  "title": "Stepped granite platform",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtStage/CourtStage.glb",
+    "sha256": "cfa8bdecf1ff701d57dd4d2ff347015acca85746517b54c6948f674283fa6abc",
+    "bytes": 147708
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtStage/CourtStage.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3528,
+  "box_cm": [
+   [
+    -356.0,
+    -286.0,
+    0.0
+   ],
+   [
+    356.0,
+    286.0,
+    42.2
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -356.0,
+     -286.0,
+     0
+    ],
+    [
+     356.0,
+     286.0,
+     14
+    ]
+   ],
+   [
+    [
+     -318.0,
+     -248.0,
+     14
+    ],
+    [
+     318.0,
+     248.0,
+     28
+    ]
+   ],
+   [
+    [
+     -280.0,
+     -210.0,
+     28
+    ],
+    [
+     280.0,
+     210.0,
+     42
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtWall",
+  "kind": "static_mesh",
+  "title": "Seat wall of granite",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtWall/CourtWall.glb",
+    "sha256": "f34dff8bcb9ab6a977c8b9e7e2797d236bac5398432be07fdfc3404c7e4d5095",
+    "bytes": 28216
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtWall/CourtWall.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2747,
+     0.2874
+    ],
+    "roughness": 0.32,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 616,
+  "box_cm": [
+   [
+    -120.0,
+    -24.2,
+    0.0
+   ],
+   [
+    120.0,
+    24.2,
+    47.4
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -120,
+     -23,
+     0
+    ],
+    [
+     120,
+     23,
+     46
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtWallBroken",
+  "kind": "static_mesh",
+  "title": "Seat wall of granite, broken",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures granular_concrete, gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtWallBroken/CourtWallBroken.glb",
+    "sha256": "7c54fd3c370877d8dc5ee2cf4aadad6c1f438286242ed8eaba04b62fb69fd9f3",
+    "bytes": 64772
+   },
+   {
+    "path": "Surfaces/granular_concrete/granular_concrete_arm_2k.jpg",
+    "sha256": "5b28835f860e7532195ed03c05c55b9538bc572e1e095dc8500d95439162f247",
+    "bytes": 4136668,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granular_concrete/granular_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granular_concrete/granular_concrete_diff_2k.jpg",
+    "sha256": "37b70522207aff7a3ca7c70118b80ecc2d07a9fee983c2d544c5838e5fe8c8f5",
+    "bytes": 3397045,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granular_concrete/granular_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granular_concrete/granular_concrete_nor_gl_2k.jpg",
+    "sha256": "56308c513a2aaebf532a01afcc7e9c0a5a0760b76a45ca2b6706215616a1ebd4",
+    "bytes": 5054567,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granular_concrete/granular_concrete_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtWallBroken/CourtWallBroken.glb",
+  "materials": {
+   "Broken": {
+    "color": "Surfaces/granular_concrete/granular_concrete_diff_2k.jpg",
+    "normal": "Surfaces/granular_concrete/granular_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/granular_concrete/granular_concrete_arm_2k.jpg",
+    "tint": [
+     1.5,
+     1.5,
+     1.5
+    ],
+    "roughness": 1.0
+   },
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1424,
+  "box_cm": [
+   [
+    -120.0,
+    -43.2,
+    -0.4
+   ],
+   [
+    132.7,
+    45.4,
+    46.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -120,
+     -23,
+     0
+    ],
+    [
+     -14,
+     23,
+     46
+    ]
+   ],
+   [
+    [
+     24,
+     -36,
+     0
+    ],
+    [
+     122,
+     22,
+     33
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CourtWallHigh",
+  "kind": "static_mesh",
+  "title": "Low wall of granite",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_court.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CourtWallHigh/CourtWallHigh.glb",
+    "sha256": "86539657711263dcb27c49e82e6197c93e229b640293c2172f931c684f607e61",
+    "bytes": 20112
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CourtWallHigh/CourtWallHigh.glb",
+  "materials": {
+   "Dark": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.22,
+     0.225,
+     0.24
+    ],
+    "roughness": 0.55
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 440,
+  "box_cm": [
+   [
+    -120.0,
+    -19.0,
+    0.0
+   ],
+   [
+    120.0,
+    19.0,
+    98.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -120,
+     -19,
+     0
+    ],
+    [
+     120,
+     19,
+     98
+    ]
+   ]
+  ]
+ }
+]

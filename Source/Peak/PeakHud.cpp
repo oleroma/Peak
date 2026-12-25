@@ -1,7 +1,6 @@
 #include "PeakHud.h"
 
 #include "CanvasItem.h"
-#include "CanvasTypes.h"
 #include "Core/Lean.h"
 #include "Core/Screens.h"
 #include "Engine/Canvas.h"
@@ -128,15 +127,7 @@ void APeakHud::Paint(const Sheet& Page)
 		const FVector2D Place(FMath::RoundToDouble(Entry.X * Unit), FMath::RoundToDouble(Entry.Y * Unit));
 		FCanvasTextItem Item(Place, FText::FromString(PeakHudStyle::Text(Entry.Words)), PeakHudStyle::Font(Entry.Size * Unit, Entry.Weight), Ink);
 		Item.EnableShadow(FLinearColor(0.0f, 0.0f, 0.0f, 0.55f * Ink.A)); // readable against the sky
-		if (Entry.Turn == 0.0 || !Canvas->Canvas)
-		{
-			Canvas->DrawItem(Item);
-			continue;
-		}
-		const FVector Middle((Entry.X + Entry.W * 0.5) * Unit, (Entry.Y + Entry.Size * 0.5) * Unit, 0.0);
-		Canvas->Canvas->PushRelativeTransform(FTranslationMatrix(-Middle) * FRotationMatrix(FRotator(0.0, Entry.Turn, 0.0)) * FTranslationMatrix(Middle));
 		Canvas->DrawItem(Item);
-		Canvas->Canvas->PopTransform();
 	}
 }
 

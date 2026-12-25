@@ -171,6 +171,12 @@ void APeakCharacter::BeginPlay()
 	Super::BeginPlay();
 	Wears = Team == 0 ? Attire::Player : Team == 1 ? Attire::Crew : FMath::RandBool() ? Attire::GuestLongHair : Attire::Guest;
 	LookIndex = FMath::RandRange(0, PeakShapes::LooksOf(Wears) - 1);
+	if (Wears == Attire::Crew)
+	{
+		// One after the other, so that two who come together are never twins.
+		static int32 NextLook = FMath::RandRange(0, OutlineData::GuardLooks - 1);
+		PersonLook = NextLook = (NextLook + 1) % OutlineData::GuardLooks;
+	}
 	const BodyLook& Looked = LookOf(LookIndex);
 	const auto ColorOf = [](const Vec3& Color) { return FLinearColor(static_cast<float>(Color.x), static_cast<float>(Color.y), static_cast<float>(Color.z)); };
 	// In the order of BodySlot: first what the crew wears, then what everybody else shows.
@@ -292,7 +298,7 @@ void APeakCharacter::BuildBodyShapes()
 		Part->bCastHiddenShadow = true;
 		BodyModels.Add(Part);
 	}
-	Person = UPeakPerson::Wear(*this, Wears, BodyModels);
+	Person = UPeakPerson::Wear(*this, Wears, PersonLook, BodyModels);
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
 	WeaponShape = AddModel(WeaponRoot, nullptr);
 	// The player's gun always comes in parts, everybody's does when it is a real model.
@@ -523,7 +529,7 @@ TissueTrack APeakCharacter::Probe(const FVector& Start, const FVector& Direction
 	const Vec3 From = Peak::ToCore(Frame.InverseTransformPosition(Start)), Way = Peak::ToCore(Frame.InverseTransformVectorNoScale(Direction));
 	if (const PersonPose* Drawn = Person ? Person->DrawnBones() : nullptr)
 	{
-		return TraceOutlined(Pose, BodyOutline(Wears, *Drawn, Pose), From, Way, LengthCm, Round, SpeedMps);
+		return TraceOutlined(Pose, BodyOutline(Wears, *Drawn, Pose, PersonLook), From, Way, LengthCm, Round, SpeedMps);
 	}
 	return TraceBody(Pose, From, Way, LengthCm, Round, SpeedMps);
 }
@@ -1446,7 +1452,7 @@ void APeakCharacter::UpdateBodyMeshes()
 
 void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDirection, APeakCharacter* Shooter)
 {
-	if (!Track.Hit || (Cheats::Unhurt && IsPlayerControlled()))
+	if (!Track.Hit || !CanBeDamaged() || (Cheats::Unhurt && IsPlayerControlled())) // the player of the speed test has to stand until it is over
 	{
 		return;
 	}

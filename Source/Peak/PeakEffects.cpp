@@ -6,8 +6,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Core/Lamps.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "PeakAssets.h"
 #include "PeakCity.h"
 #include "PeakGameMode.h"
 #include "PeakQuality.h"
@@ -41,6 +43,9 @@ constexpr int32 LiveWires = 3;
 constexpr int32 SparksPerWire = 9;
 constexpr double WireSight = 2400.0;
 constexpr double WireLength = 95.0;
+constexpr int32 SparkingFires = 6;       // the nearest ones throw sparks
+constexpr int32 SparksPerFire = 14;
+constexpr double EmberBedRadius = 100.0; // of the model Fire/EmberBed, cm
 const FLinearColor StripColor(1.0f, 0.13f, 0.04f);
 const FTransform Hidden(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
 
@@ -50,6 +55,31 @@ double Clear(const FVector& At, const FVector& Eye, double Nearest)
 	const double Gap = FVector::Dist(At, Eye);
 	return At.Z < Eye.Z - 90.0 ? 1.0 : FMath::Clamp((Gap - Nearest) / (Nearest * 0.4), 0.0, 1.0);
 }
+
+/** Shows these and hides the rest of the instances. What shows nothing and showed nothing before is left alone. */
+void ShowOnly(UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown, bool& bWasShown)
+{
+	const bool bAny = !Shown.IsEmpty();
+	if (!bAny && !bWasShown)
+	{
+		return;
+	}
+	bWasShown = bAny; // one more pass after the last one hides it
+	while (Shown.Num() < Mesh->GetInstanceCount())
+	{
+		Shown.Add(Hidden);
+	}
+	Mesh->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
+}
+
+/** A card that turns with the eye, and leans back a little when it looks down on it. Its Y axis points down. */
+FTransform Upright(const FVector& Eye, const FVector& Foot, double Wide, double Tall, double Back)
+{
+	const FVector Towards = (Eye - Foot - FVector(0.0, 0.0, Tall * 0.4)).GetSafeNormal(1.0e-4, FVector::ForwardVector);
+	const FVector Up = (FVector::UpVector - Towards * Towards.Z * Back).GetSafeNormal(1.0e-4, FVector::UpVector);
+	const FVector Right = FVector::CrossProduct(Up, Towards).GetSafeNormal(1.0e-4, FVector::RightVector);
+	return FTransform(FRotationMatrix::MakeFromXY(Right, -Up).ToQuat(), Foot + Up * Tall * 0.5, FVector(Wide, Tall, 100.0) / 100.0);
+}
 }
 
 APeakEffects::APeakEffects()
@@ -58,6 +88,7 @@ APeakEffects::APeakEffects()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Plane(TEXT("/Engine/BasicShapes/Plane.Plane"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	Card = Plane.Object;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
@@ -70,7 +101,6 @@ APeakEffects::APeakEffects()
 		Mesh->SetCastShadow(false);
 		return Mesh;
 	};
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
 	static const TCHAR* const BitNames[] = {TEXT("BloodDrops"), TEXT("Grit"), TEXT("Splinters"), TEXT("Shards"), TEXT("HitSparks")};
 	static_assert(UE_ARRAY_COUNT(BitNames) == static_cast<int32>(EBit::Count), "one name per kind of bit");
 	for (int32 Index = 0; Index < static_cast<int32>(EBit::Count); ++Index)
@@ -89,6 +119,15 @@ APeakEffects::APeakEffects()
 	Flames = MakeMesh(TEXT("Flames"), Sphere.Object);
 	Flames->SetTranslucentSortPriority(1); // fire shines through its own smoke
 	Smoke = MakeMesh(TEXT("Smoke"), Plane.Object);
+	static const TCHAR* const SheetNames[] = {TEXT("GroundFlames"), TEXT("StrongFlames"), TEXT("WideFlames"), TEXT("SmokeColumns"), TEXT("RoomSmoke")};
+	static_assert(UE_ARRAY_COUNT(SheetNames) == static_cast<int32>(PeakCore::FireSheet::Count), "one name per flipbook");
+	for (int32 Index = 0; Index < static_cast<int32>(PeakCore::FireSheet::Count); ++Index)
+	{
+		Sheets.Add(MakeMesh(SheetNames[Index], Plane.Object));
+		Sheets.Last()->SetTranslucentSortPriority(Index < static_cast<int32>(PeakCore::FireSheet::Column) ? 1 : 0); // fire shines through its own smoke
+	}
+	FireSparks = MakeMesh(TEXT("FireSparks"), Cube.Object);
+	EmberBeds = MakeMesh(TEXT("EmberBeds"), nullptr);
 	FallingAsh = MakeMesh(TEXT("FallingAsh"), Cube.Object);
 	PuffMeshes.Add(MakeMesh(TEXT("DustPuffs"), Sphere.Object));
 	PuffMeshes.Add(MakeMesh(TEXT("Wisps"), Sphere.Object));
@@ -158,6 +197,33 @@ void APeakEffects::BeginPlay()
 		}
 	}
 
+	bSheets = Card != nullptr;
+	for (int32 Index = 0; Index < Sheets.Num(); ++Index)
+	{
+		UMaterialInterface* Look = PeakAssets::Surface(UTF8_TO_TCHAR(PeakCore::FactsOf(static_cast<PeakCore::FireSheet>(Index)).Asset));
+		bSheets &= Look != nullptr; // all of them or none, or a fire would have flames of two kinds
+		Sheets[Index]->SetMaterial(0, Look);
+	}
+	TArray<FTransform> Slots;
+	for (int32 Index = 0; bSheets && Index < Sheets.Num(); ++Index)
+	{
+		const bool bFlames = Index < static_cast<int32>(PeakCore::FireSheet::Column);
+		Slots.Init(PeakEffectLimits::Hidden, PeakCore::FireSlots * (bFlames ? PeakCore::MostCards : 1));
+		Sheets[Index]->SetNumCustomDataFloats(3); // see peak_fire.py
+		Sheets[Index]->AddInstances(Slots, false, true);
+	}
+	for (int32& Index : Drawn)
+	{
+		Index = INDEX_NONE;
+	}
+	FireSparks->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Glow"), FLinearColor(20.0f, 6.0f, 0.9f)));
+	Slots.Init(PeakEffectLimits::Hidden, PeakEffectLimits::SparkingFires * PeakEffectLimits::SparksPerFire);
+	FireSparks->AddInstances(Slots, false, true);
+	if (UStaticMesh* Bed = PeakAssets::Mesh(TEXT("Fire/EmberBed")))
+	{
+		EmberBeds->SetStaticMesh(Bed);
+	}
+
 	bFlameCards = Card && APeakSkyline::HasMaterial(TEXT("M_Flame"));
 	if (bFlameCards)
 	{
@@ -168,13 +234,15 @@ void APeakEffects::BeginPlay()
 	{
 		Flames->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Fire"), FLinearColor(2.6f, 0.8f, 0.12f)));
 	}
-	TArray<FTransform> Slots;
-	Slots.Init(PeakEffectLimits::Hidden, PeakCore::FireSlots * PeakCore::MostSheets);
-	Flames->AddInstances(Slots, false, true);
-	if (APeakSkyline::HasMaterial(TEXT("M_Plume"))) // without it there is none: the engine's grey would be a board in the air
+	if (!bSheets)
+	{
+		Slots.Init(PeakEffectLimits::Hidden, PeakCore::FireSlots * PeakCore::MostSheets);
+		Flames->AddInstances(Slots, false, true);
+	}
+	if (!bSheets && APeakSkyline::HasMaterial(TEXT("M_Plume"))) // without it there is none: the engine's grey would be a board in the air
 	{
 		Smoke->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Plume"), FLinearColor(0.016f, 0.0155f, 0.015f)));
-		Slots.SetNum(PeakCore::FireSlots);
+		Slots.Init(PeakEffectLimits::Hidden, PeakCore::FireSlots);
 		Smoke->AddInstances(Slots, false, true);
 	}
 	FallingAsh->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Body"), FLinearColor(0.42f, 0.4f, 0.37f)));
@@ -365,7 +433,7 @@ void APeakEffects::AnimateHoles()
 	Near.Sort([&Gap](int32 A, int32 B) { return Gap(A) < Gap(B); });
 
 	// What a hole shows depends only on its seed and the clock, so it does not matter which slots it gets.
-	TArray<FTransform> Sheets, Specks, Bright;
+	TArray<FTransform> Papers, Specks, Bright;
 	const auto Place = [](const PeakCore::Hole& Hole, const PeakCore::Drift& Drift, const FVector& Size)
 	{
 		const FQuat Turn = FQuat(FVector::UpVector, Drift.Yaw) * FQuat(FVector::ForwardVector, Drift.Tilt);
@@ -386,7 +454,7 @@ void APeakEffects::AnimateHoles()
 			const double Age = Life(17.0, Hole.Seed, Slot, Seed);
 			FTransform Sheet = Place(Hole, PeakCore::PaperDrift(Seed, Age), FVector(21.0, 29.7, 0.15));
 			Sheet.SetScale3D(Sheet.GetScale3D() * PeakEffectLimits::Clear(Sheet.GetLocation(), View, 220.0));
-			Sheets.Add(Sheet);
+			Papers.Add(Sheet);
 		}
 		for (int32 Slot = 0; Slot < PeakEffectLimits::AshPerHole; ++Slot)
 		{
@@ -434,24 +502,10 @@ void APeakEffects::AnimateHoles()
 	}
 	SparkLight->SetVisibility(bArc);
 
-	const auto Show = [](UInstancedStaticMeshComponent* Mesh, TArray<FTransform>& Shown, bool& bWasShown)
-	{
-		const bool bAny = !Shown.IsEmpty();
-		if (!bAny && !bWasShown)
-		{
-			return;
-		}
-		bWasShown = bAny; // one more pass after the last one hides it
-		while (Shown.Num() < Mesh->GetInstanceCount())
-		{
-			Shown.Add(PeakEffectLimits::Hidden);
-		}
-		Mesh->BatchUpdateInstancesTransforms(0, Shown, true, true, true);
-	};
 	bool bPaperShown = bDriftShown; // paper and ash come and go together
-	Show(Paper, Sheets, bPaperShown);
-	Show(Ash, Specks, bDriftShown);
-	Show(Sparks, Bright, bSparksShown);
+	PeakEffectLimits::ShowOnly(Paper, Papers, bPaperShown);
+	PeakEffectLimits::ShowOnly(Ash, Specks, bDriftShown);
+	PeakEffectLimits::ShowOnly(Sparks, Bright, bSparksShown);
 }
 
 void APeakEffects::Emit(const FVector& From, const FVector& Velocity, double Size, EBit Kind)
@@ -700,29 +754,53 @@ void APeakEffects::SetTracers(const TArray<FTransform>& Tracers)
 	}
 }
 
-void APeakEffects::AddFire(const FVector& At, double RadiusCm, double RoomAboveCm)
+void APeakEffects::AddFire(const PeakCore::CityLayout& City, const PeakCore::Fire& Burning)
 {
 	FFire& Fire = Fires.AddDefaulted_GetRef();
-	Fire.At = At;
-	Fire.Radius = RadiusCm;
-	Fire.Smoke = PeakCore::PlumeOf(RadiusCm, RoomAboveCm);
-	Fire.Shine = PeakCore::ShineOf(RadiusCm);
+	Fire.At = Peak::ToUnreal(Burning.Position);
+	Fire.Radius = Burning.Size;
 	Fire.Seed = Fires.Num() * 7.31;
+	Fire.Room = PeakCore::RoomOf(City, Burning);
+	Fire.Main = PeakCore::FlameOf(Fire.Radius, Fire.Room, Fire.Seed, 0, 0.0);
+	Fire.Smoke = PeakCore::PlumeOf(Fire.Radius, Fire.Room.Above);
+	Fire.Shine = PeakCore::ShineOf(Fire.Radius);
 
 	UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
 	Light->SetupAttachment(RootComponent);
 	Light->SetMobility(EComponentMobility::Movable);
-	Light->SetWorldLocation(At + FVector(0.0, 0.0, RadiusCm * 1.2));
 	Light->SetCastShadows(false);
-	Light->SetUseInverseSquaredFalloff(false);
-	Light->SetLightFalloffExponent(static_cast<float>(Fire.Shine.Falloff));
-	Light->SetIntensity(static_cast<float>(Fire.Shine.Brightness));
-	Light->SetLightColor(FLinearColor(1.0f, 0.36f, 0.08f));
-	Light->SetAttenuationRadius(static_cast<float>(Fire.Shine.Reach));
 	Light->SetVisibility(false);
 	Light->RegisterComponent();
 	FireLights.Add(Light);
+	DressFireLight(FireLights.Num() - 1);
+	if (Fire.Room.Debris && EmberBeds->GetStaticMesh())
+	{
+		EmberBeds->AddInstance(FTransform(FRotator(0.0, Fire.Seed * 57.0, 0.0), Fire.At, FVector(Fire.Radius / PeakEffectLimits::EmberBedRadius)), true);
+	}
 	RosterWait = 0.0;
+}
+
+void APeakEffects::DressFireLight(int32 Index)
+{
+	const FFire& Fire = Fires[Index];
+	UPointLightComponent* Light = FireLights[Index];
+	Light->SetUseInverseSquaredFalloff(bRealLight);
+	Light->SetIntensityUnits(bRealLight ? ELightUnits::Candelas : ELightUnits::Unitless);
+	if (bRealLight)
+	{
+		const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius);
+		Light->SetSourceRadius(static_cast<float>(Real.Radius));
+		Light->SetSoftSourceRadius(static_cast<float>(Real.Radius));
+		Light->SetLightColor(FLinearColor(static_cast<float>(Real.Colour.x), static_cast<float>(Real.Colour.y), static_cast<float>(Real.Colour.z)));
+		Light->SetAttenuationRadius(static_cast<float>(Real.Reach));
+		return;
+	}
+	Light->SetWorldLocation(Fire.At + FVector(0.0, 0.0, Fire.Radius * 1.2));
+	Light->SetSourceRadius(0.0f);
+	Light->SetSoftSourceRadius(0.0f);
+	Light->SetLightFalloffExponent(static_cast<float>(Fire.Shine.Falloff));
+	Light->SetLightColor(FLinearColor(1.0f, 0.36f, 0.08f));
+	Light->SetAttenuationRadius(static_cast<float>(Fire.Shine.Reach));
 }
 
 void APeakEffects::SetFiresBurning(bool bBurning)
@@ -733,6 +811,12 @@ void APeakEffects::SetFiresBurning(bool bBurning)
 	RosterWait = 0.0;
 	Flames->SetVisibility(bBurning);
 	Smoke->SetVisibility(bBurning);
+	for (const TObjectPtr<UInstancedStaticMeshComponent>& Sheet : Sheets)
+	{
+		Sheet->SetVisibility(bBurning);
+	}
+	FireSparks->SetVisibility(bBurning);
+	EmberBeds->SetVisibility(bBurning);
 	FallingAsh->SetVisibility(bBurning);
 	for (int32 Index = 0; Index < Fires.Num(); ++Index)
 	{
@@ -750,6 +834,14 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 	const double Now = GetWorld()->GetTimeSeconds();
 	const FVector View = Eye();
 	const PeakCore::QualityProfile& Allowed = Peak::Quality();
+	if (bRealLight != Peak::Features().RealLamps)
+	{
+		bRealLight = !bRealLight;
+		for (int32 Index = 0; Index < Fires.Num(); ++Index)
+		{
+			DressFireLight(Index);
+		}
+	}
 	const bool bChoose = Now >= RosterWait;
 	if (bChoose)
 	{
@@ -788,25 +880,33 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 		{
 			Light->SetVisibility(Fire.Lit > 0.0f);
 		}
-		const bool bShadows = Rank != INDEX_NONE && Rank < Allowed.ShadowedFires;
+		const bool bShadows = bRealLight || (Rank != INDEX_NONE && Rank < Allowed.ShadowedFires); // a real one would shine through floors
 		if (Light->CastShadows != bShadows)
 		{
 			Light->SetCastShadows(bShadows);
 		}
+		if (bRealLight)
+		{
+			// The lamp gets brighter with the flames one sees and rises with them, and all shadows go with it.
+			const PeakCore::FireLight Real = PeakCore::LightOfFire(Fire.Radius);
+			const PeakCore::FireBeat Beat = PeakCore::BeatOf(Fire.Main, Now);
+			const double Sway = 0.05 * FMath::Min(Fire.Radius, 120.0);
+			Light->SetWorldLocation(Fire.At + FVector(Sway * FMath::Sin(Now * 5.3 + Fire.Seed), Sway * FMath::Sin(Now * 4.1 + Fire.Seed * 2.0), Real.Height * (0.6 + 0.4 * Beat.Middle)));
+			Light->SetIntensity(static_cast<float>(Real.Candela) * Beat.Power * Fire.Lit);
+			continue;
+		}
 		Light->SetIntensity(static_cast<float>(Fire.Shine.Brightness * PeakCore::FireFlicker(Fire.Seed, Now)) * Fire.Lit);
+	}
+	AnimateFireSparks(Nearest);
+	if (bSheets)
+	{
+		ShowSheets(View);
+		return;
 	}
 
 	TArray<FTransform> Tongues, Clouds;
 	Tongues.Init(PeakEffectLimits::Hidden, PeakCore::FireSlots * PeakCore::MostSheets);
 	Clouds.Init(PeakEffectLimits::Hidden, PeakCore::FireSlots);
-	// A card that turns with the eye, and leans back a little when it looks down on it. Its Y axis points down.
-	const auto Upright = [&View](const FVector& Foot, double Wide, double Tall, double Back)
-	{
-		const FVector Towards = (View - Foot - FVector(0.0, 0.0, Tall * 0.4)).GetSafeNormal(1.0e-4, FVector::ForwardVector);
-		const FVector Up = (FVector::UpVector - Towards * Towards.Z * Back).GetSafeNormal(1.0e-4, FVector::UpVector);
-		const FVector Right = FVector::CrossProduct(Up, Towards).GetSafeNormal(1.0e-4, FVector::RightVector);
-		return FTransform(FRotationMatrix::MakeFromXY(Right, -Up).ToQuat(), Foot + Up * Tall * 0.5, FVector(Wide, Tall, 100.0) / 100.0);
-	};
 	for (int32 Slot = 0; Slot < PeakCore::FireSlots; ++Slot)
 	{
 		const int32 Index = Roster.FireIn(Slot);
@@ -822,19 +922,95 @@ void APeakEffects::AnimateFires(double DeltaSeconds)
 			const double Tall = Fire.Radius * (Sheet == 0 ? 4.2 : FMath::Lerp(2.0, 3.6, Share)), Wide = Tall * FMath::Lerp(0.6, 0.85, Share);
 			const FVector Foot = Fire.At + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0.0) * (Sheet == 0 ? 0.0 : Fire.Radius * 0.55) - FVector(0.0, 0.0, Tall * 0.03);
 			FTransform& Place = Tongues[Slot * PeakCore::MostSheets + Sheet];
-			Place = Upright(Foot, Wide, Tall, 0.5);
+			Place = PeakEffectLimits::Upright(View, Foot, Wide, Tall, 0.5);
 			if (!bFlameCards)
 			{
 				Place = FTransform(FQuat::Identity, Foot + FVector(0.0, 0.0, Tall * 0.3), FVector(Wide * 0.6, Wide * 0.6, Tall * 0.7) / 100.0);
 			}
 		}
-		Clouds[Slot] = Upright(Fire.At + FVector(0.0, 0.0, Fire.Smoke.Foot), Fire.Smoke.Width, Fire.Smoke.Height, 0.3);
+		Clouds[Slot] = PeakEffectLimits::Upright(View, Fire.At + FVector(0.0, 0.0, Fire.Smoke.Foot), Fire.Smoke.Width, Fire.Smoke.Height, 0.3);
 	}
 	Flames->BatchUpdateInstancesTransforms(0, Tongues, true, true, true);
 	if (Smoke->GetInstanceCount() == Clouds.Num())
 	{
 		Smoke->BatchUpdateInstancesTransforms(0, Clouds, true, true, true);
 	}
+}
+
+void APeakEffects::ShowSheets(const FVector& View)
+{
+	const int32 Most = FMath::Min(Peak::Quality().FlameSheets, PeakCore::MostCards);
+	constexpr int32 Kinds = static_cast<int32>(PeakCore::FireSheet::Count);
+	TArray<FTransform> Shown[Kinds];
+	const auto Put = [this, &Shown, &View](const PeakCore::FireCard& What, int32 Instance, const FVector& Foot, double Back)
+	{
+		TArray<FTransform>& Sheet = Shown[static_cast<int32>(What.Sheet)];
+		if (Sheet.IsEmpty())
+		{
+			Sheet.Init(PeakEffectLimits::Hidden, Sheets[static_cast<int32>(What.Sheet)]->GetInstanceCount());
+		}
+		Sheet[Instance] = PeakEffectLimits::Upright(View, Foot, What.Width, What.Height, Back);
+	};
+	const auto Label = [this](const PeakCore::FireCard& What, int32 Instance, float Power)
+	{
+		const float Own[] = {static_cast<float>(What.Start), Power, static_cast<float>(What.Pace)};
+		Sheets[static_cast<int32>(What.Sheet)]->SetCustomData(Instance, MakeArrayView(Own), false); // drawn with the next change of place
+	};
+	for (int32 Slot = 0; Slot < PeakCore::FireSlots; ++Slot)
+	{
+		const int32 Index = Roster.FireIn(Slot);
+		if (Index < 0)
+		{
+			Drawn[Slot] = INDEX_NONE;
+			continue;
+		}
+		const FFire& Fire = Fires[Index];
+		const FVector Front = FVector(View.X - Fire.At.X, View.Y - Fire.At.Y, 0.0).GetSafeNormal(1.0e-4, FVector::ForwardVector), Side(-Front.Y, Front.X, 0.0);
+		const PeakCore::FireCard Cloud = PeakCore::SmokeOf(Fire.Smoke, Fire.Seed);
+		for (int32 Number = 0; Number < Most; ++Number)
+		{
+			const PeakCore::FireCard Flame = PeakCore::FlameOf(Fire.Radius, Fire.Room, Fire.Seed, Number, FMath::Atan2(Side.Y, Side.X));
+			const int32 Instance = Slot * PeakCore::MostCards + Number;
+			Put(Flame, Instance, Fire.At + Side * Flame.Side + Front * Flame.Front, 0.5);
+			if (Drawn[Slot] != Index)
+			{
+				Label(Flame, Instance, Number == 2 ? 0.8f : 1.0f);
+			}
+		}
+		Put(Cloud, Slot, Fire.At + Front * Cloud.Front + FVector(0.0, 0.0, Cloud.Up), 0.3);
+		if (Drawn[Slot] != Index)
+		{
+			Label(Cloud, Slot, 1.0f);
+			Drawn[Slot] = Most == PeakCore::MostCards ? Index : INDEX_NONE; // a higher level later shows cards that have no numbers yet
+		}
+	}
+	for (int32 Kind = 0; Kind < Kinds; ++Kind)
+	{
+		PeakEffectLimits::ShowOnly(Sheets[Kind], Shown[Kind], bSheetShown[Kind]);
+	}
+}
+
+void APeakEffects::AnimateFireSparks(const TArray<int32>& Nearest)
+{
+	const double Now = GetWorld()->GetTimeSeconds();
+	const int32 Each = FMath::RoundToInt32(PeakEffectLimits::SparksPerFire * FMath::Min(Peak::Quality().HitDebris, 1.0));
+	TArray<FTransform> Shown;
+	for (int32 Rank = 0; Rank < FMath::Min(Nearest.Num(), PeakEffectLimits::SparkingFires); ++Rank)
+	{
+		const FFire& Fire = Fires[Nearest[Rank]];
+		for (int32 Number = 0; Number < Each; ++Number)
+		{
+			const PeakCore::FireSpark Spark = PeakCore::SparkOf(Fire.Seed, Number, Now, Fire.Radius, Fire.Room.Above);
+			if (Spark.Size > 0.0)
+			{
+				// Drawn as long as it flies in a sixtieth of a second, as an eye would see it.
+				const FVector Speed = Peak::ToUnreal(Spark.Speed);
+				const double Thin = 0.0045 * Spark.Size;
+				Shown.Add(FTransform(FRotationMatrix::MakeFromX(Speed).ToQuat(), Fire.At + Peak::ToUnreal(Spark.At), FVector(0.006 + Speed.Size() / 6000.0, Thin, Thin)));
+			}
+		}
+	}
+	PeakEffectLimits::ShowOnly(FireSparks, Shown, bFireSparksShown);
 }
 
 void APeakEffects::AnimateAsh(double DeltaSeconds)
@@ -1110,13 +1286,13 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 			continue;
 		}
 		P.Position = Next;
-		const int32 Drawn = static_cast<int32>(P.Kind);
-		bDrawn[Drawn] = true;
-		if (Shown[Drawn].IsEmpty())
+		const int32 Sort = static_cast<int32>(P.Kind);
+		bDrawn[Sort] = true;
+		if (Shown[Sort].IsEmpty())
 		{
-			Shown[Drawn].Init(PeakEffectLimits::Hidden, Particles.Num());
+			Shown[Sort].Init(PeakEffectLimits::Hidden, Particles.Num());
 		}
-		FTransform& Place = Shown[Drawn][Index];
+		FTransform& Place = Shown[Sort][Index];
 		if (P.Kind == EBit::Blood)
 		{
 			// Fast drops are drawn out along their way.

@@ -1,7 +1,7 @@
 """Builds the people of the game: the armed guard, the player's own arms and legs, and two guests.
 
     pip install bpy numpy scipy pillow
-    python Tools/assets/build_people.py --sources DIR [--work DIR] [--only Crew PlayerArms GuestMan GuestWoman] [--fresh]
+    python Tools/assets/build_people.py --sources DIR [--work DIR] [--only GuestMan GuestWoman] [--fresh]
 
 Everything is made in the bind pose of Core/PersonRig.h, which this script also writes (Core/PersonData.h, with the finger
 poses that --grips finds by laying the hand around the grips of the real guns), together with a sample of the skin for Tests/PersonTests.cpp.
@@ -303,17 +303,6 @@ class Build:
 
     # ------------------------------------------------------------ people
 
-    def player(self):
-        human = self.human()
-        sleeves = self.sewn("sleeves", human, 3900, 2048)
-        cloth = self.cloth(*sleeves, (.040, .046, .058), human, 2048)
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        gloves = self.gloves(human, 2700, 1024, [(.060, .062, .064), (.106, .102, .080), (.030, .031, .033), (.036, .037, .038)])
-        trousers, place, _ = self.trousers(human, 2600, (.052, .049, .043), 1024)
-        shoes = self.shoes(human, "shoes04", 1100, 1024)
-        return [Material("PlayerSleeves", [(cloth, (0, 0, 2048, 2048))]),
-                Material("PlayerHands", [(gloves, (0, 0, 2048, 1024)), (trousers, (0, 1024, 1024, 1024)), (shoes, (1024, 1024, 1024, 1024))])]
-
     def trousers(self, human, triangles, colour, size, name="trousers", tucked=False):
         f = self.at("trousers")
         part = wear.item(human, f / "m_trousers_02.mhclo", f / "m_trousers_02.obj", name)
@@ -324,44 +313,6 @@ class Build:
         piece, place, mask = self.dyed(light, f / "M_Trousers_02.png", f / "M_Trousers_02_NRM.png", colour, size, contrast=.5, step=16)
         piece.part = lined(light, lambda p: (abs(p[1]) < 11) & (p[2] > 66) & (p[2] < 97))
         return self.dirt(piece, place, 38, .55), place, part
-
-    def crew(self):
-        human = self.human()
-        f = self.at("vest")
-        shirt = self.sewn("shirt", human, 4800, 2048, torso=True, level=2, frames=45)
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        whole = wear.item(human, f / "mindfront_tactical_vest_male.mhclo", f / "tactical_vest_male.obj", "vest")
-        whole.weights[:] = 0
-        whole.weights[:, INDEX["Torso"]] = 1
-        whole.points = wear.snug(whole.points, self.rig.zones())
-        vest = wear.reduce(whole, 7800)
-        armour, place, _ = self.dyed(vest, f / "Tactical_Vest.png", f / "Tactical_Vest_NRM.png", (.098, .098, .058), 2048, contrast=.45, step=9, worn=.9)
-        shirt = (tuck(shirt[0], whole), *shirt[1:])
-        cloth = self.cloth(*shirt, (.034, .036, .039), human, 2048)
-        legs, _, trousers = self.trousers(human, 3000, (.036, .037, .040), 2048, tucked=True)
-        boots = self.shoes(human, "shoes04", 1200, 1024, (.9, .85, .78), .62, boot=True)
-        gloves = self.gloves(human, 1100, 768, [(.050, .050, .046), (.104, .101, .077), (.022, .022, .023), (.03, .03, .03)])
-        cap, light, fields = hands.balaclava(human, 1300)
-        box = HEAD
-        for ob in (cap, light):
-            crop_object(ob, box)
-        normal = bake.bake("NORMAL", light, cap, (640, 1280), 1, .5, 1.0)
-        shade = bake.bake("AO", light, cap, (640, 1280), 16, .5, 1.0, distance=4)[..., 0]
-        mask_part = hands.neck(wear.to_part(light, "balaclava"))
-        place, solid = hands.drawn(cap, fields, (640, 1280))
-        per_cm = density(mask_part, np.array([640, 1280]))
-        knit = self.fabric("Fabric002", (640, 1280), 6 * per_cm)
-        tone = 1 + .6 * (c.clouds(place, 9, 71) - .5) + .5 * (c.clouds(place, 1.4, 73) - .5)
-        # Ribs of the knit, and creases where it hangs together.
-        rib = .014 * np.sin(np.arctan2(place[..., 1], place[..., 0] - 1) * 8.5 * 2 * np.pi / .42)
-        crease = .10 * (c.clouds(place * np.float32([1, .45, 1.6]), 2.6, 77) - .5)
-        normal = c.pack(c.blend_normals(gentle(normal, 1), c.normal_from(np.where(solid, rib + crease, 0), per_cm)))
-        head = Piece(mask_part, np.float32([.030, .031, .032]) * tone[..., None] * (.6 + .4 * shade)[..., None], c.blend_normals(gentle(normal, 1), knit[1], .7), .93, 0, shade, mask=solid)
-        kit = self.gear(human, light, [trousers, whole], boots.part, 7600)
-        return [Material("CrewCloth", [(cloth, (0, 0, 1408, 1408)), (gloves, (0, 1408, 1280, 640)), (head, (1408, 0, 640, 1280))]),
-                Material("CrewVest", [(armour, (0, 0, 2048, 2048))]),
-                Material("CrewLegs", [(legs, (0, 0, 2048, 2048))]),
-                Material("CrewGear", [(kit, (0, 0, 1536, 2048)), (boots, (1536, 0, 512, 512))])]
 
     def skin(self, part, picture, size, tone=(1, 1, 1), rough=.52):
         """Bare skin with its own picture; pores and creases come from what is dark in it."""
@@ -631,9 +582,6 @@ def into_boots(part):
 
 # What a person is made of, and what was done to it.
 MADE_OF = {
-    "Crew": ("Armed guard", ["vest", "trousers", "body", "wardrobe", "fabric"],
-             "vest and trousers fitted to the game's skeleton, simplified, recoloured without any marks. Off Kilter: shirt, gloves, mask, helmet, goggles, ear protection, belt, holster, knee pads and radio made for the game"),
-    "PlayerArms": ("The player's arms and legs", ["trousers", "body", "wardrobe", "fabric"], "trousers fitted, simplified, recoloured. Off Kilter: sleeves and gloves made for the game"),
     "GuestMan": ("Guest in a suit", ["suit", "body", "wardrobe", "skins", "fabric"], "fitted to the game's skeleton, simplified, tie and hair recoloured, normal maps added"),
     "GuestWoman": ("Guest in a dress", ["dress", "tbar", "body", "wardrobe", "skins", "fabric"], "fitted to the game's skeleton, simplified, dress and hair recoloured, normal maps added"),
 }
@@ -684,7 +632,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--sources", type=pathlib.Path, required=True)
     a.add_argument("--work", type=pathlib.Path, default=pathlib.Path("/tmp/peak-people"))
-    a.add_argument("--only", nargs="*", default=["Crew", "PlayerArms", "GuestMan", "GuestWoman"])
+    a.add_argument("--only", nargs="*", default=["GuestMan", "GuestWoman"])
     a.add_argument("--fresh", action="store_true")
     a.add_argument("--grips", action="store_true", help="find the finger poses again and write Core/PersonData.h")
     o = a.parse_args()
@@ -696,7 +644,7 @@ def main():
         body = sorted(base.body.groups["body"])
         rig.write_data(base.bones, grip.all_hands(rig.Rig(), base.rest[body], base.weights[body], base.bones))
     b.rig = rig.Rig()
-    makers = {"Crew": b.crew, "PlayerArms": b.player, "GuestMan": b.man, "GuestWoman": b.woman}
+    makers = {"GuestMan": b.man, "GuestWoman": b.woman}
     manifest = ROOT / "Assets" / "manifest" / "people.json"
     known = {e["id"]: e for e in json.loads(manifest.read_text(encoding="utf-8"))} if manifest.exists() else {}
     for name in o.only:
@@ -706,7 +654,7 @@ def main():
             m.save(folder)
         glb.write(folder / f"{name}.glb", name, {m.name: m.section() for m in materials}, base.bones)
         known[f"People/{name}"] = made = entry(name, folder, materials)
-        if name in ("Crew", "GuestMan"):
+        if name == "GuestMan":
             (ROOT / "Tests" / f"{name}Skin.inl").write_text("\n".join(["// Written by Tools/assets/build_people.py: points of the drawn skin in the bind pose, their bones and weights."] + samples(name, materials)), encoding="utf-8", newline="\n")
         print(name, made["triangles"], flush=True)
     manifest.parent.mkdir(parents=True, exist_ok=True)

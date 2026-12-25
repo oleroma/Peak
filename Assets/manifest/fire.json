@@ -1,0 +1,172 @@
+[
+ {
+  "id": "Fire/GroundFire",
+  "kind": "flipbook",
+  "title": "Burning debris",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_fire.py",
+  "changes": "Made by us: gas simulated with Mantaflow, the solver inside Blender.",
+  "files": [
+   {
+    "path": "Fire/GroundFire_Flames.png",
+    "sha256": "50aa7fe28c94ee7cc4bfc4af32067e236269b630f78721be4d000f1a15b0064c",
+    "bytes": 2540731
+   },
+   {
+    "path": "Fire/GroundFire_Motion.png",
+    "sha256": "755e9476b1ea5085a29ea4a848f8a776ed5d142be11a5389a8c32d758a2baa39",
+    "bytes": 244432
+   }
+  ],
+  "main": "Fire/GroundFire_Flames.png",
+  "materials": {
+   "flames": {
+    "sheet": "Fire/GroundFire_Flames.png",
+    "motion": "Fire/GroundFire_Motion.png"
+   }
+  },
+  "rate": 30,
+  "motion": 0.0713,
+  "size_cm": [
+   220,
+   220
+  ]
+ },
+ {
+  "id": "Fire/StrongFire",
+  "kind": "flipbook",
+  "title": "Burning car",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_fire.py",
+  "changes": "Made by us: gas simulated with Mantaflow, the solver inside Blender.",
+  "files": [
+   {
+    "path": "Fire/StrongFire_Flames.png",
+    "sha256": "c986d8de9d8b60aefa16059813aaf733e0fd3fe43d7a9fa2738d29423d4e865b",
+    "bytes": 3023622
+   },
+   {
+    "path": "Fire/StrongFire_Motion.png",
+    "sha256": "0440558f098ddfb54521cfb963a32a7a2e8bc78eba6f5380e1a33de67a8f37d9",
+    "bytes": 245144
+   }
+  ],
+  "main": "Fire/StrongFire_Flames.png",
+  "materials": {
+   "flames": {
+    "sheet": "Fire/StrongFire_Flames.png",
+    "motion": "Fire/StrongFire_Motion.png"
+   }
+  },
+  "rate": 30,
+  "motion": 0.0437,
+  "size_cm": [
+   420,
+   420
+  ]
+ },
+ {
+  "id": "Fire/WideFire",
+  "kind": "flipbook",
+  "title": "Fire along a wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_fire.py",
+  "changes": "Made by us: gas simulated with Mantaflow, the solver inside Blender.",
+  "files": [
+   {
+    "path": "Fire/WideFire_Flames.png",
+    "sha256": "691ff6703f030f09c0f35d410c6e522a7e31596a23931360c47835c5588978ad",
+    "bytes": 2020591
+   },
+   {
+    "path": "Fire/WideFire_Motion.png",
+    "sha256": "0470850358d37a04d1cb4efa1b7aafcfe6f72e5bb23f04ce7e154345d998cea7",
+    "bytes": 139997
+   }
+  ],
+  "main": "Fire/WideFire_Flames.png",
+  "materials": {
+   "flames": {
+    "sheet": "Fire/WideFire_Flames.png",
+    "motion": "Fire/WideFire_Motion.png"
+   }
+  },
+  "rate": 30,
+  "motion": 0.0631,
+  "size_cm": [
+   460,
+   230
+  ]
+ },
+ {
+  "id": "Fire/SmokeColumn",
+  "kind": "flipbook",
+  "title": "Column of black smoke",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_fire.py",
+  "changes": "Made by us: gas simulated with Mantaflow, the solver inside Blender.",
+  "files": [
+   {
+    "path": "Fire/SmokeColumn_Smoke.png",
+    "sha256": "2f6b9186d462c740666ab0fe2c1c7735cc766a9ac6b086bfd9d37d2962de240c",
+    "bytes": 1404603
+   },
+   {
+    "path": "Fire/SmokeColumn_Motion.png",
+    "sha256": "0f9cd809c589b9e8f2e22ae54a2c0a0c04670fe37416579e3ef233babd4687f0",
+    "bytes": 482739
+   }
+  ],
+  "main": "Fire/SmokeColumn_Smoke.png",
+  "materials": {
+   "smoke": {
+    "sheet": "Fire/SmokeColumn_Smoke.png",
+    "motion": "Fire/SmokeColumn_Motion.png"
+   }
+  },
+  "rate": 15,
+  "motion": 0.0188,
+  "size_cm": [
+   500,
+   1000
+  ]
+ },
+ {
+  "id": "Fire/RoomSmoke",
+  "kind": "flipbook",
+  "title": "Smoke under a ceiling",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/build_fire.py",
+  "changes": "Made by us: gas simulated with Mantaflow, the solver inside Blender.",
+  "files": [
+   {
+    "path": "Fire/RoomSmoke_Smoke.png",
+    "sha256": "0cded5a661e69d37d9a7f3bfed97f4956b4cb4c8520fe95e152e6742b9637b84",
+    "bytes": 1084786
+   },
+   {
+    "path": "Fire/RoomSmoke_Motion.png",
+    "sha256": "d2859cd7fecabfa8521a6c026e07916a15cfa7b1e935f81354cf0679070ce044",
+    "bytes": 88382
+   }
+  ],
+  "main": "Fire/RoomSmoke_Smoke.png",
+  "materials": {
+   "smoke": {
+    "sheet": "Fire/RoomSmoke_Smoke.png",
+    "motion": "Fire/RoomSmoke_Motion.png"
+   }
+  },
+  "rate": 15,
+  "motion": 0.0414,
+  "size_cm": [
+   560,
+   280
+  ]
+ }
+]

@@ -50,14 +50,14 @@ void APeakOpening::Begin(APeakGameMode& Mode, APeakStory& Teller)
 	Game = &Mode;
 	Story = &Teller;
 	const CityLayout::Scene& Places = Mode.City()->Layout().Places;
-	SpawnGuard(Place(Places.Guard), 180.0);
+	SpawnGuard(Place(Places.Guard), Peak::Heading(Places.Top, 180.0));
 	Story->SetGoal(TEXT("Find a way out."));
 
 	// Whoever the gun belonged to.
-	Dead = Mode.SpawnPerson(Place(Places.Pistol) + FVector(-55.0, -100.0, 0.0), 200.0, 2);
+	Dead = Mode.SpawnPerson(Place(Places.Pistol) + Peak::Along(Places.Top, FVector(-55.0, -100.0, 0.0)), Peak::Heading(Places.Top, 200.0), 2);
 	if (Dead)
 	{
-		const FVector Way(1.0, 0.0, 0.0);
+		const FVector Way = Peak::ToUnreal(Places.Top.X);
 		const FVector From = Dead->HeadLocation() - Way * 100.0;
 		const Cartridge& Round = GetWeapon(WeaponId::M4A1).Round;
 		Dead->TakeBullet(Dead->Probe(From, Way, 300.0, Round, Round.MuzzleVelocity), Way, nullptr);
@@ -228,14 +228,14 @@ void APeakOpening::Restart(APeakCharacter& Player)
 	{
 		Stage = EStage::Waiting;
 		Clock = -5.0; // so that he comes six seconds after a new life at the earliest
-		SpawnGuard(Place(Places.Ambush), 200.0);
+		SpawnGuard(Place(Places.Ambush), Peak::Heading(Places.Top, 200.0));
 		Story->SetGoal(TEXT("Get away from him, through the other door."));
 	}
 	else
 	{
 		Stage = EStage::Sneak;
 		Shown = EHint::None;
-		SpawnGuard(Place(Places.Guard), 180.0);
+		SpawnGuard(Place(Places.Guard), Peak::Heading(Places.Top, 180.0));
 		Story->SetGoal(TEXT("Find a way out."));
 	}
 }
@@ -270,7 +270,8 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 	const FVector ToGuard = Guard->ChestLocation() - Eye;
 	const bool bLooksAtHim = FVector::DotProduct(ToGuard.GetSafeNormal(), Player.ViewRotation().Vector()) > 0.7
 		&& APeakBot::ClearLine(GetWorld(), Eye, Guard->ChestLocation(), &Player, Guard);
-	const bool bInNextRoom = Here.Y < Places.RoomDoor.y - 30.0;
+	const double Across = Places.Top.ToLocal(Peak::ToCore(Here)).y;
+	const bool bInNextRoom = Across < Places.Top.ToLocal(Places.RoomDoor).y - 30.0;
 
 	if (Shown == EHint::None)
 	{
@@ -291,7 +292,7 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 			Hint(EHint::Pass);
 		}
 	}
-	else if (Shown == EHint::Hide && Here.Y > Places.Corner.y - 60.0)
+	else if (Shown == EHint::Hide && Across > Places.Top.ToLocal(Places.Corner).y - 60.0)
 	{
 		Hint(EHint::Lean);
 	}
@@ -303,7 +304,7 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 	const double Loud = Loudness(FVector::Dist(Here, Guard->BodyFrame().GetLocation()),
 		HearingRange(Noise::Steps, 0, Player.GetVelocity().Size2D(), Player.bIsCrouched));
 	Watch.Update(SeenBy(*Guard, Player), bInNextRoom ? 0.0 : Loud, DeltaSeconds);
-	Guard->SetActorRotation(FRotator(0.0, 180.0 * (1.0 - Watch.Turn()) + Watch.Sweep(), 0.0));
+	Guard->SetActorRotation(FRotator(0.0, Peak::Heading(Places.Top, 180.0 * (1.0 - Watch.Turn()) + Watch.Sweep()), 0.0));
 
 	if (Watch.HasSpotted() || !Guard->IsActive())
 	{
@@ -342,7 +343,7 @@ void APeakOpening::Armed(APeakCharacter& Player)
 	}
 	// He has gone round to the other side. The player cannot see the corridor from here.
 	const CityLayout::Scene& Places = Game->City()->Layout().Places;
-	Guard->TeleportTo(Place(Places.Ambush) + FVector(0.0, 0.0, 93.0), FRotator(0.0, 200.0, 0.0), false, true);
+	Guard->TeleportTo(Place(Places.Ambush) + FVector(0.0, 0.0, 93.0), FRotator(0.0, Peak::Heading(Places.Top, 200.0), 0.0), false, true);
 	Stage = EStage::Waiting;
 	Clock = 0.0;
 	Story->SetGoal(TEXT("Get away from him, through the other door."));
@@ -356,11 +357,12 @@ void APeakOpening::Wait(APeakCharacter& Player)
 		Unleash(EStage::Duel, Player);
 		return;
 	}
-	const FVector Door = Place(Game->City()->Layout().Places.AmbushDoor);
+	const CityLayout::Scene& Places = Game->City()->Layout().Places;
+	const FVector Door = Place(Places.AmbushDoor);
 	const FVector Here = Guard->BodyFrame().GetLocation(), There = Player.BodyFrame().GetLocation();
 	if (!bStepsOut)
 	{
-		bStepsOut = Clock > PeakOpeningRules::AmbushAfter || (Clock > 1.0 && FVector::Dist2D(There, Door) < PeakOpeningRules::AmbushDistance && There.X > Door.X - 200.0)
+		bStepsOut = Clock > PeakOpeningRules::AmbushAfter || (Clock > 1.0 && FVector::Dist2D(There, Door) < PeakOpeningRules::AmbushDistance && FVector::DotProduct(There - Door, Peak::ToUnreal(Places.Top.X)) > -200.0)
 			|| (Clock > 2.5 && FVector::Dist2D(There, Door) < PeakOpeningRules::AmbushDistance);
 		return;
 	}
@@ -458,7 +460,7 @@ void APeakOpening::Alarm(APeakCharacter& Player, double Before)
 {
 	const auto Passed = [&](double Moment) { return Before < Moment && Clock >= Moment; };
 	const FVector Here = Player.GetActorLocation();
-	const FVector Below = Here + FVector(-900.0, 500.0, -2.0 * PeakOpeningRules::StoreyHeight);
+	const FVector Below = Here + Peak::Along(Game->City()->Layout().Places.Top, FVector(-900.0, 500.0, -2.0 * PeakOpeningRules::StoreyHeight));
 	if (Passed(1.5))
 	{
 		Story->SetGoal(TEXT("Get ready. Somebody heard that."));

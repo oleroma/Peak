@@ -2,113 +2,91 @@
  {
   "id": "People/Crew",
   "kind": "skeletal_mesh",
-  "title": "Armed guard, with Tactical Vest, M Trousers 02",
-  "author": "Mindfront, MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes)",
+  "title": "Armed guard with ear protection, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations",
+  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh",
   "licence": "CC-BY-4.0",
-  "source": "http://www.makehumancommunity.org/node/848",
-  "changes": "vest and trousers fitted to the game's skeleton, simplified, recoloured without any marks. Off Kilter: shirt, gloves, mask, helmet, goggles, ear protection, belt, holster, knee pads and radio made for the game",
+  "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+  "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
   "sources": [
    {
-    "title": "Tactical Vest",
-    "author": "Mindfront",
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
     "licence": "CC-BY-4.0",
-    "source": "http://www.makehumancommunity.org/node/848",
-    "taken_from": "https://github.com/RavinMaddHatter/Madhatters-Table-Top-RPG-Mini-Maker 01e848fdb85cd270228027bf7e1bb8eb85ac47d4"
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
    },
    {
-    "title": "M Trousers 02",
-    "author": "Mindfront",
+    "title": "S.W.A.T. Operator",
+    "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
     "licence": "CC-BY-4.0",
-    "source": "http://www.makehumancommunity.org/node/1497",
-    "taken_from": "https://github.com/k3yg4n/glamcam-makehuman-clothing-assets 92118047e35fd678096eb861751dc58f75c67132"
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
    },
    {
-    "title": "MakeHuman base mesh, targets and weights",
-    "author": "MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
-    "licence": "CC0-1.0",
-    "source": "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
-    "taken_from": "https://github.com/makehumancommunity/mpfb2 30c159e4632ce72a6c0c6ec9650987cf432608cc src/mpfb/data"
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    },
    {
-    "title": "MakeHuman shoes, hair, eyes and eyebrows",
-    "author": "MakeHuman team",
-    "licence": "CC0-1.0",
-    "source": "http://www.makehumancommunity.org/clothes.html",
-    "taken_from": "https://github.com/lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f"
-   },
-   {
-    "title": "Fabric002, Fabric005, Leather026",
-    "author": "ambientCG (Lennart Demes)",
-    "licence": "CC0-1.0",
-    "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    }
   ],
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "a40816c94b9eed080e1cddeed92a99aae9be910de4feeb0d622b9f083ca9e4b1",
-    "bytes": 1171676
+    "sha256": "ec852e998efabe929f4ad9af81569337110055b942afbaf6d6355af85caf8727",
+    "bytes": 1713424
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "6b05f03631d5f7b6e0f86cf8c4d9aff24fd93bd3af067c33647e79027bb95468",
-    "bytes": 345805
+    "sha256": "ec9c12a52e80bed76c668cd599b1cfed73ba9bdf2bd7ddba5a46acfbb5729743",
+    "bytes": 396341
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "c637eb48cfe187420ae19b0cd90334530b384a3a3ec31672b7fc31000709bbec",
-    "bytes": 1425578
+    "sha256": "abd505f7845b5416184d36ce58d14683da15ed1ed61b9b946aedfd9272eb560d",
+    "bytes": 1391038
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "536407d0cc8f3562365df2cce325edb501ea57bb5b75bb15439e1885b8c56457",
-    "bytes": 740954
+    "sha256": "49959d6c874658e4487b4cb27fdc75787785e440d257009b32939c74cbbec1a4",
+    "bytes": 418515
    },
    {
-    "path": "People/Crew/T_CrewVest_Color.jpg",
-    "sha256": "f3a6db938dd485663759441d5d966e178ae2a1c1ce45970de7789d9a583356b1",
-    "bytes": 738710
+    "path": "People/Crew/T_CrewKit_Color.jpg",
+    "sha256": "9449679904aad867e42278272bf966fbf3cb9c2a9b434d59d4a15cc84bbc1c37",
+    "bytes": 497537
    },
    {
-    "path": "People/Crew/T_CrewVest_Normal.jpg",
-    "sha256": "043dbc3ca8f9d834bc97d196d1362e891ae3f1c86dac4a7fd06dc8fa54d9a903",
-    "bytes": 3385699
+    "path": "People/Crew/T_CrewKit_Normal.jpg",
+    "sha256": "582a5ed80c80339fa4fc32427841e9506438a39653e349921bed6042a8d95e86",
+    "bytes": 2046881
    },
    {
-    "path": "People/Crew/T_CrewVest_ORM.jpg",
-    "sha256": "56534d4c8c06d09a32f051a7452db293391931b4cf96101a6b1c8e33bca228e3",
-    "bytes": 239593
+    "path": "People/Crew/T_CrewKit_ORM.jpg",
+    "sha256": "cd515ca527c32555c45fc4cd2668d3384b41561e29878ab3a78b78086072d1e4",
+    "bytes": 560797
    },
    {
-    "path": "People/Crew/T_CrewLegs_Color.jpg",
-    "sha256": "5da8e094094e3216611b2212268c9973930a73ddef8a9b8461bd3e93b828dd21",
-    "bytes": 251662
+    "path": "People/Crew/T_CrewHead_Color.jpg",
+    "sha256": "77a0ec03e283275a3c6f320b32377db723a1098bb422155e1308e00932e3cdb1",
+    "bytes": 420427
    },
    {
-    "path": "People/Crew/T_CrewLegs_Normal.jpg",
-    "sha256": "59d248a419f7a2bf84bffce266157cf60f61b9d05798e8831d0671b5a3493582",
-    "bytes": 2430588
+    "path": "People/Crew/T_CrewHead_Normal.jpg",
+    "sha256": "0ec41bca669df499b9a198e93758c0f82abf4961081601285a8de72508e160f1",
+    "bytes": 1027453
    },
    {
-    "path": "People/Crew/T_CrewLegs_ORM.jpg",
-    "sha256": "834a08ac1de3ed8c7d2686bbf80ce81edc9d584632fb27bf7f67a9c689fe3579",
-    "bytes": 218185
-   },
-   {
-    "path": "People/Crew/T_CrewGear_Color.jpg",
-    "sha256": "00c426ee6563df027db0ec25633f5be8244e2e508ec45b014828c653b5789a88",
-    "bytes": 574197
-   },
-   {
-    "path": "People/Crew/T_CrewGear_Normal.jpg",
-    "sha256": "8f2d480f0006f36ccd4edb4f4ad615cbe31e3042397bc57f5d543906c0b71917",
-    "bytes": 1734852
-   },
-   {
-    "path": "People/Crew/T_CrewGear_ORM.jpg",
-    "sha256": "9fd4420df848ffa7722b78865c2501feef8144dc3757a335fd20f71199e5d3f5",
-    "bytes": 1310276
+    "path": "People/Crew/T_CrewHead_ORM.jpg",
+    "sha256": "e55ba6ff07928413ed0ea206733128288170820547a21e5a9cdce99ff0c9b548",
+    "bytes": 386762
    }
   ],
   "main": "People/Crew/Crew.glb",
@@ -118,20 +96,15 @@
     "normal": "People/Crew/T_CrewCloth_Normal.jpg",
     "orm": "People/Crew/T_CrewCloth_ORM.jpg"
    },
-   "CrewVest": {
-    "color": "People/Crew/T_CrewVest_Color.jpg",
-    "normal": "People/Crew/T_CrewVest_Normal.jpg",
-    "orm": "People/Crew/T_CrewVest_ORM.jpg"
+   "CrewKit": {
+    "color": "People/Crew/T_CrewKit_Color.jpg",
+    "normal": "People/Crew/T_CrewKit_Normal.jpg",
+    "orm": "People/Crew/T_CrewKit_ORM.jpg"
    },
-   "CrewLegs": {
-    "color": "People/Crew/T_CrewLegs_Color.jpg",
-    "normal": "People/Crew/T_CrewLegs_Normal.jpg",
-    "orm": "People/Crew/T_CrewLegs_ORM.jpg"
-   },
-   "CrewGear": {
-    "color": "People/Crew/T_CrewGear_Color.jpg",
-    "normal": "People/Crew/T_CrewGear_Normal.jpg",
-    "orm": "People/Crew/T_CrewGear_ORM.jpg"
+   "CrewHead": {
+    "color": "People/Crew/T_CrewHead_Color.jpg",
+    "normal": "People/Crew/T_CrewHead_Normal.jpg",
+    "orm": "People/Crew/T_CrewHead_ORM.jpg"
    }
   },
   "place": {
@@ -144,15 +117,488 @@
    ]
   },
   "triangles": {
-   "whole": 29295,
-   "shirt": 4022,
-   "gloves": 2315,
-   "balaclava": 1647,
-   "vest": 7799,
-   "trousers": 3619,
-   "gear": 7600,
-   "shoes": 1200,
-   "sleeves inside": 1093
+   "whole": 51543,
+   "CrewCloth": 15120,
+   "CrewKit": 19517,
+   "CrewHead": 16906
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/CrewBrown",
+  "kind": "skeletal_mesh",
+  "title": "Armed guard with a cap, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations",
+  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+  "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
+  "sources": [
+   {
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
+   },
+   {
+    "title": "S.W.A.T. Operator",
+    "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/CrewBrown/CrewBrown.glb",
+    "sha256": "373cc9bfdf83c3a66e66c5aec9e4acb8de0b119ab2181459dac08631db943e9f",
+    "bytes": 1597564
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownCloth_Color.jpg",
+    "sha256": "ee50878a2423f62c146c7f687e060b0baf00585de6fc0221c5816ef78d3a99fc",
+    "bytes": 442097
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownCloth_Normal.jpg",
+    "sha256": "9a0ddc111e5b73bbcb0aebb8a8e3e2961abe2984d1ea7a43686eb51da65c5ef3",
+    "bytes": 1397087
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownCloth_ORM.jpg",
+    "sha256": "0b6ea15539601483108a3e1cba5b6de35653b9bdad14b79b8f38d97a3e11d270",
+    "bytes": 418838
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownKit_Color.jpg",
+    "sha256": "17fb06127794a13568e1169a8b2095902bef96864010d5ff03c8722b119ac9d7",
+    "bytes": 488266
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownKit_Normal.jpg",
+    "sha256": "8ee640a39e93eab574ef374941a73e2303efc57c5e452aea5733df944446db89",
+    "bytes": 2056571
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownKit_ORM.jpg",
+    "sha256": "be76b5521211091d8a4e3460e697e49e38090168617b4830088966c02c7db4b6",
+    "bytes": 560236
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownHead_Color.jpg",
+    "sha256": "3c02a7e15a0e57763160e24862ff8e459c93b835ab5df0c9b3e89c50f9c0321a",
+    "bytes": 299307
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownHead_Normal.jpg",
+    "sha256": "d56519084271e0f207c41367261fd5be9a619c0262d4f67d1be2e311ec9415ea",
+    "bytes": 749360
+   },
+   {
+    "path": "People/CrewBrown/T_CrewBrownHead_ORM.jpg",
+    "sha256": "c3c83d4dd5916fa99710ce5158a46a96d3c93e7be3dd13616f68fab3e1602c9e",
+    "bytes": 198252
+   }
+  ],
+  "main": "People/CrewBrown/CrewBrown.glb",
+  "materials": {
+   "CrewBrownCloth": {
+    "color": "People/CrewBrown/T_CrewBrownCloth_Color.jpg",
+    "normal": "People/CrewBrown/T_CrewBrownCloth_Normal.jpg",
+    "orm": "People/CrewBrown/T_CrewBrownCloth_ORM.jpg"
+   },
+   "CrewBrownKit": {
+    "color": "People/CrewBrown/T_CrewBrownKit_Color.jpg",
+    "normal": "People/CrewBrown/T_CrewBrownKit_Normal.jpg",
+    "orm": "People/CrewBrown/T_CrewBrownKit_ORM.jpg"
+   },
+   "CrewBrownHead": {
+    "color": "People/CrewBrown/T_CrewBrownHead_Color.jpg",
+    "normal": "People/CrewBrown/T_CrewBrownHead_Normal.jpg",
+    "orm": "People/CrewBrown/T_CrewBrownHead_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 48544,
+   "CrewBrownCloth": 15120,
+   "CrewBrownKit": 19517,
+   "CrewBrownHead": 13907
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/CrewCamo",
+  "kind": "skeletal_mesh",
+  "title": "Armed guard in camouflage, with Forest soldier (outdated), Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)",
+  "author": "buh; DJMaesen; ccransh; DanlyVostok",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/forest-soldier-outdated-b265975196394070837366de9a0ddb7c",
+  "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
+  "sources": [
+   {
+    "title": "Forest soldier (outdated)",
+    "author": "buh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/forest-soldier-outdated-b265975196394070837366de9a0ddb7c",
+    "taken_from": "https://raw.githubusercontent.com/nyancat135/operation-nightfall/812c189db099b655a951dedf1ed6135098b67e80/public/assets/chars/enemy_soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/CrewCamo/CrewCamo.glb",
+    "sha256": "ac3eead4a6b840fc144a51601636e38438afb0110849b766367d9b0752c3a081",
+    "bytes": 1995920
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoAll_Color.jpg",
+    "sha256": "359e38d380d9ee3fe2acecbe2bc16692a568b17710f05a31baa70b4a0f87f778",
+    "bytes": 975948
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoAll_Normal.jpg",
+    "sha256": "e326cf21a3401dd284ba56c7608bf1bc1e46a9f350adc9cd6b268e9e2df3884b",
+    "bytes": 1254591
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoAll_ORM.jpg",
+    "sha256": "e8a90b9e51dba9623ea06433acace7af50020f2a54f58d6618d870379ea91dde",
+    "bytes": 599797
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoGloves_Color.jpg",
+    "sha256": "53c344d3630f7edd30e3c2ff2b8fd278251200484aa4026ef5f38b23b904f1e9",
+    "bytes": 144100
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoGloves_Normal.jpg",
+    "sha256": "325c71944d056d453ed99725adeefcce9482a96782486497ab43a561f02ef109",
+    "bytes": 504911
+   },
+   {
+    "path": "People/CrewCamo/T_CrewCamoGloves_ORM.jpg",
+    "sha256": "70e10952850a6dbd3737f963c0c4eb1d76b6f8473759c267120f422e9079c088",
+    "bytes": 182013
+   }
+  ],
+  "main": "People/CrewCamo/CrewCamo.glb",
+  "materials": {
+   "CrewCamoAll": {
+    "color": "People/CrewCamo/T_CrewCamoAll_Color.jpg",
+    "normal": "People/CrewCamo/T_CrewCamoAll_Normal.jpg",
+    "orm": "People/CrewCamo/T_CrewCamoAll_ORM.jpg"
+   },
+   "CrewCamoGloves": {
+    "color": "People/CrewCamo/T_CrewCamoGloves_Color.jpg",
+    "normal": "People/CrewCamo/T_CrewCamoGloves_Normal.jpg",
+    "orm": "People/CrewCamo/T_CrewCamoGloves_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 38053,
+   "CrewCamoAll": 31653,
+   "CrewCamoGloves": 6400
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/CrewDark",
+  "kind": "skeletal_mesh",
+  "title": "Armed guard with night vision, with S.W.A.T. Operator",
+  "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+  "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
+  "sources": [
+   {
+    "title": "S.W.A.T. Operator",
+    "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/CrewDark/CrewDark.glb",
+    "sha256": "8fdd3e107318bd1bac976b30ac960b76a567299196ecd5c4bb135592c9a31a3e",
+    "bytes": 1359648
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkCloth_Color.jpg",
+    "sha256": "20ed87b1f01cb2cc7441378896769126ce0926b33100d25c4efd9bfe558fbe21",
+    "bytes": 321976
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkCloth_Normal.jpg",
+    "sha256": "c1ac7af77088bf993f0db4f55550b2e86d7ff595556fd309e2ea468b098e2ece",
+    "bytes": 1828426
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkCloth_ORM.jpg",
+    "sha256": "26124ef1f1f423c4c583220f15f1bd5895c5dd9b50783934f925e7289cfc279c",
+    "bytes": 414481
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkHead_Color.jpg",
+    "sha256": "3e9629c45db735cc80d758e1ca15a8211abc6a22f48ea6c800dbd8a98ab02d83",
+    "bytes": 434462
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkHead_Normal.jpg",
+    "sha256": "8279faf7a7b9b6572a570bb1d30cb5af11850ae90671afa8077e76dd357b0c71",
+    "bytes": 1582891
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkHead_ORM.jpg",
+    "sha256": "845f201c18c73d9871c13e4e209d63f062534fc9424eb8c944f5ac12297a9a39",
+    "bytes": 421311
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkGear_Color.jpg",
+    "sha256": "af0fc834aa12b3d0c6ba292a78e837cfd6b1b8f9b24cfcd166710a61a7da7e74",
+    "bytes": 277968
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkGear_Normal.jpg",
+    "sha256": "b3767159397d7b6fb31c262f9dbe38ab0bc7bb0bb58ab13fdb4259ce5fe482b6",
+    "bytes": 977298
+   },
+   {
+    "path": "People/CrewDark/T_CrewDarkGear_ORM.jpg",
+    "sha256": "5a508bfa5c4f37acd6188f11a03e70450a809a1a2231a6fdd0ccbe7121d5dc92",
+    "bytes": 196102
+   }
+  ],
+  "main": "People/CrewDark/CrewDark.glb",
+  "materials": {
+   "CrewDarkCloth": {
+    "color": "People/CrewDark/T_CrewDarkCloth_Color.jpg",
+    "normal": "People/CrewDark/T_CrewDarkCloth_Normal.jpg",
+    "orm": "People/CrewDark/T_CrewDarkCloth_ORM.jpg"
+   },
+   "CrewDarkHead": {
+    "color": "People/CrewDark/T_CrewDarkHead_Color.jpg",
+    "normal": "People/CrewDark/T_CrewDarkHead_Normal.jpg",
+    "orm": "People/CrewDark/T_CrewDarkHead_ORM.jpg"
+   },
+   "CrewDarkGear": {
+    "color": "People/CrewDark/T_CrewDarkGear_Color.jpg",
+    "normal": "People/CrewDark/T_CrewDarkGear_Normal.jpg",
+    "orm": "People/CrewDark/T_CrewDarkGear_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 35916,
+   "CrewDarkCloth": 16000,
+   "CrewDarkHead": 13257,
+   "CrewDarkGear": 6659
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/CrewHeavy",
+  "kind": "skeletal_mesh",
+  "title": "Armed guard with a helmet, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations",
+  "author": "DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+  "changes": "moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added",
+  "sources": [
+   {
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
+   },
+   {
+    "title": "S.W.A.T. Operator",
+    "author": "SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "taken_from": "https://raw.githubusercontent.com/nikolajevs/DPILS/0d7a7507b9ee614bcf947fb56ad4a7b58d4390f5/models/Soldier.glb"
+   },
+   {
+    "title": "Fps arms",
+    "author": "DJMaesen",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   },
+   {
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/CrewHeavy/CrewHeavy.glb",
+    "sha256": "d8ca79cf947074eb7c0c3048d518515e1609b0c86001e7f8c670d85562ee95d6",
+    "bytes": 1548324
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyCloth_Color.jpg",
+    "sha256": "d6f134dc9d1b07d5fc54ca8b249d77daae411be80b1d0782a3483a8bc1925c62",
+    "bytes": 399574
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyCloth_Normal.jpg",
+    "sha256": "54a7d80587bac805692f36c87376c667bf11b1a7f1d319802be37b25ffe9df2f",
+    "bytes": 1383733
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyCloth_ORM.jpg",
+    "sha256": "ddcff6dfaf4507316a912c53224bf3a20e5620daf54c0e58841829b40d5c9d6f",
+    "bytes": 418934
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyKit_Color.jpg",
+    "sha256": "8209d5e4e42ab1fa2302d70052157f63b292ed7054b2f99b976dff1174304376",
+    "bytes": 463729
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyKit_Normal.jpg",
+    "sha256": "4d3a44a238832cf1b845b2ca231046bf4deea42fa63dc344b89ddebe76e45ffb",
+    "bytes": 1485065
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyKit_ORM.jpg",
+    "sha256": "b2a302386d09d3371503e795bffe118d17fd9f48a42037b3ef27f2fa1ad4179a",
+    "bytes": 542257
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyHead_Color.jpg",
+    "sha256": "1ff2df421a563469881ba1ac1f32ff46bac95ddca11d1c10bfc7df5ac9df3d9c",
+    "bytes": 468007
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyHead_Normal.jpg",
+    "sha256": "03cbf463ae3893a5af36d5dd780fc489c12fd8b2f8ec5d849af28337df7466b9",
+    "bytes": 1112985
+   },
+   {
+    "path": "People/CrewHeavy/T_CrewHeavyHead_ORM.jpg",
+    "sha256": "9d11a8d1d4ae5a5871625a1084172bdffe8de94f5fa75ca76479b6a1656664ce",
+    "bytes": 375553
+   }
+  ],
+  "main": "People/CrewHeavy/CrewHeavy.glb",
+  "materials": {
+   "CrewHeavyCloth": {
+    "color": "People/CrewHeavy/T_CrewHeavyCloth_Color.jpg",
+    "normal": "People/CrewHeavy/T_CrewHeavyCloth_Normal.jpg",
+    "orm": "People/CrewHeavy/T_CrewHeavyCloth_ORM.jpg"
+   },
+   "CrewHeavyKit": {
+    "color": "People/CrewHeavy/T_CrewHeavyKit_Color.jpg",
+    "normal": "People/CrewHeavy/T_CrewHeavyKit_Normal.jpg",
+    "orm": "People/CrewHeavy/T_CrewHeavyKit_ORM.jpg"
+   },
+   "CrewHeavyHead": {
+    "color": "People/CrewHeavy/T_CrewHeavyHead_Color.jpg",
+    "normal": "People/CrewHeavy/T_CrewHeavyHead_Normal.jpg",
+    "orm": "People/CrewHeavy/T_CrewHeavyHead_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 44466,
+   "CrewHeavyCloth": 15120,
+   "CrewHeavyKit": 16317,
+   "CrewHeavyHead": 13029
   },
   "lods": [
    1.0,
@@ -463,89 +909,82 @@
  {
   "id": "People/PlayerArms",
   "kind": "skeletal_mesh",
-  "title": "The player's arms and legs, with M Trousers 02",
-  "author": "Mindfront, MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes)",
+  "title": "The player's arms and legs, with Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)",
+  "author": "DJMaesen; ccransh; DanlyVostok",
   "licence": "CC-BY-4.0",
-  "source": "http://www.makehumancommunity.org/node/1497",
-  "changes": "trousers fitted, simplified, recoloured. Off Kilter: sleeves and gloves made for the game",
+  "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+  "changes": "moved onto the game's skeleton and grips, upper sleeves made anew, knuckle guards, wrist strap, cloth, leather, dirt and wear added, recoloured without marks",
   "sources": [
    {
-    "title": "M Trousers 02",
-    "author": "Mindfront",
+    "title": "Fps arms",
+    "author": "DJMaesen",
     "licence": "CC-BY-4.0",
-    "source": "http://www.makehumancommunity.org/node/1497",
-    "taken_from": "https://github.com/k3yg4n/glamcam-makehuman-clothing-assets 92118047e35fd678096eb861751dc58f75c67132"
+    "source": "https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    },
    {
-    "title": "MakeHuman base mesh, targets and weights",
-    "author": "MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier)",
-    "licence": "CC0-1.0",
-    "source": "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
-    "taken_from": "https://github.com/makehumancommunity/mpfb2 30c159e4632ce72a6c0c6ec9650987cf432608cc src/mpfb/data"
+    "title": "FPS AK-74m animations",
+    "author": "ccransh",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/fps-ak-74m-animations-94be8385c402474cacd39bc096c6ca14",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/fp/m4a1.glb"
    },
    {
-    "title": "MakeHuman shoes, hair, eyes and eyebrows",
-    "author": "MakeHuman team",
-    "licence": "CC0-1.0",
-    "source": "http://www.makehumancommunity.org/clothes.html",
-    "taken_from": "https://github.com/lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f"
-   },
-   {
-    "title": "Fabric002, Fabric005, Leather026",
-    "author": "ambientCG (Lennart Demes)",
-    "licence": "CC0-1.0",
-    "source": "https://ambientcg.com/",
-    "taken_from": "https://github.com/zuujis-cc0/ambientcg-materials-fabric e4c532a86293402c73d0af8a5152fa03bba8c745, zuujis-cc0/ambientcg-materials-leather 424dd18a8f2ae7505f1059bb915ae13967f8cc3c"
+    "title": "Military tactical suit (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed",
+    "taken_from": "https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb"
    }
   ],
   "files": [
    {
     "path": "People/PlayerArms/PlayerArms.glb",
-    "sha256": "05a3eb973e1ae981437c2e187ce04798fc087c27142c6b17c4f6087d38d9e84e",
-    "bytes": 464732
-   },
-   {
-    "path": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
-    "sha256": "16a1c621d50af0a9aaaca69ddc12a532de4cabedbbfe5824db3d9b3522d3498e",
-    "bytes": 848780
-   },
-   {
-    "path": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
-    "sha256": "776c3fa55074c1c743d85c804b52c29107d6e6ec42deccfe334436b1f2c832ff",
-    "bytes": 1968718
-   },
-   {
-    "path": "People/PlayerArms/T_PlayerSleeves_ORM.jpg",
-    "sha256": "009c08cac879882a217528cc7b9f76ce15faa82ddb26860d375d17a66c1d4481",
-    "bytes": 747842
+    "sha256": "3e7648d74021ae9e89e97130935b668c9f9e9e1aeeaa6a168de00dcc36caa381",
+    "bytes": 1298908
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Color.jpg",
-    "sha256": "cbb23381c7a759ed215499210080b04f721349b78ee004f42d585a2c20427022",
-    "bytes": 454384
+    "sha256": "07b2fa667e2bfbf5a2a37e257267b4114d560d30e05be10831231fc86f262682",
+    "bytes": 718728
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Normal.jpg",
-    "sha256": "3134205820fac7beaae2058415b8f8e6faae0290da25ba3fba3f862f85c047cf",
-    "bytes": 1465500
+    "sha256": "2b40c2524b1f4587d39f179f50815d9a3993cfcf5638435b74884467f7edc95d",
+    "bytes": 2597771
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_ORM.jpg",
-    "sha256": "558885267160792321a7e67bbafa730069301c3694361fb05f41c8bbbca87078",
-    "bytes": 715284
+    "sha256": "ce9d3885bca1a5eab45776e5d173b25ac114d26534fdde1a1f4e368bb84dbdd2",
+    "bytes": 799896
+   },
+   {
+    "path": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
+    "sha256": "4a1ea158d4df2f9e634f2e10764e8d701a28becb2199dbf6d5734c1703b0f49a",
+    "bytes": 313880
+   },
+   {
+    "path": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
+    "sha256": "d624130191ad1808dc08b7878e8435125d22cdb82ad78512fec0c6a99c1b9bb5",
+    "bytes": 963498
+   },
+   {
+    "path": "People/PlayerArms/T_PlayerSleeves_ORM.jpg",
+    "sha256": "81ac9246588f845bd2412fd1bd138af3a73b48034b4bea8dcb79dfc53620ef8a",
+    "bytes": 339573
    }
   ],
   "main": "People/PlayerArms/PlayerArms.glb",
   "materials": {
-   "PlayerSleeves": {
-    "color": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
-    "normal": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
-    "orm": "People/PlayerArms/T_PlayerSleeves_ORM.jpg"
-   },
    "PlayerHands": {
     "color": "People/PlayerArms/T_PlayerHands_Color.jpg",
     "normal": "People/PlayerArms/T_PlayerHands_Normal.jpg",
     "orm": "People/PlayerArms/T_PlayerHands_ORM.jpg"
+   },
+   "PlayerSleeves": {
+    "color": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
+    "normal": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
+    "orm": "People/PlayerArms/T_PlayerSleeves_ORM.jpg"
    }
   },
   "place": {
@@ -558,11 +997,9 @@
    ]
   },
   "triangles": {
-   "whole": 14288,
-   "sleeves": 4551,
-   "gloves": 5608,
-   "trousers": 3030,
-   "shoes": 1099
+   "whole": 33207,
+   "arms": 27557,
+   "legs": 5650
   },
   "lods": [
    1.0,

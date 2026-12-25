@@ -11,7 +11,7 @@ One entry:
 | --- | --- |
 | `id` | `Weapons/M4A1` becomes `/Game/Peak/Real/Weapons/M4A1/SM_M4A1` |
 | `kind` | `static_mesh` (`SM_`), `skeletal_mesh` (`SK_`) or `surface` (`MI_`) |
-| `title`, `author`, `licence`, `source`, `changes` | for the credits. `licence` is `CC0-1.0` or `CC-BY-4.0`, `source` the original page |
+| `title`, `author`, `licence`, `source`, `changes` | for the credits. `licence` is `CC0-1.0`, `CC-BY-4.0` or `MIT`, `source` the original page |
 | `files` | each with `path`, `sha256`, `bytes`, and `url` (pinned to a commit). Without `url` it lies in `Built/` |
 | `main` | the path of the `.glb` or `.gltf` |
 | `parts` | node name in the file to part name: `{"mag": "Magazine"}` becomes `SM_M4A1_Magazine`, same origin as the whole |
@@ -27,6 +27,10 @@ One entry:
 
 `Tools/assets/build_props.py` makes `Built/Props` and `manifest/props.json`, `props_sources.json` beside it lists what it downloads.
 `Source/Peak/Core/PropRig.h` says which of these models stands in for which generated furniture, and how it is fitted.
+
+`Built/People` comes from three scripts: `build_guards.py` (the five guards), `build_player.py` (the player's arms and legs) and
+`build_people.py` (the guests). Each names its sources with the address to download them from. What bullets hit is fitted to these
+models: after a change of a shape or of a stance run `Tools/assets/outline/run.py`, or `OutlineTests` fails. Pictures alone need no fit.
 
 ## Materials of models
 
