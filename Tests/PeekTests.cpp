@@ -128,14 +128,14 @@ void PlaysRoundACorner()
 				{
 					for (double t = 0.0; t < seconds; t += dt)
 					{
-						const Vec3 grip = c.Grip, eye = LeanPose{c.Lean, {}}.Eye();
+						const Vec3 grip = c.Grip, eye = LeanPose{c.Lean, c.Posture()}.Eye();
 						c.Roll = MoveTowards(c.Roll, roll * side, 120.0 * dt);
 						c.Button = button && start == 0;
 						c.Aiming = aiming;
 						if (c.Shot.Steers()) { c.Shot.Turn(yaw * side * dt, pitch * dt); }
 						c.Step(dt);
 						const Vec3 now = Normalized(c.Muzzle - c.Grip);
-						const double head = Length(LeanPose{c.Lean, {}}.Eye() - eye);
+						const double head = Length(LeanPose{c.Lean, c.Posture()}.Eye() - eye);
 						if (Length(bore) > 0.0)
 						{
 							gunFast = std::max(gunFast, (Length(c.Grip - grip) - head) / dt);
@@ -164,6 +164,9 @@ void PlaysRoundACorner()
 				EXPECT_NEAR(c.Shot.YawDeg() * side, CornerTuning::MostOut, 1e-6);
 				EXPECT_NEAR(c.Shot.PitchDeg(), CornerTuning::MostUp, 1e-6);
 				EXPECT(c.Peek.Blind() > .9 && std::fabs(c.Shot.RollDeg()) <= CornerTuning::MostRoll);
+				// The head is down behind the arms, by as much as asked, and the gun less.
+				EXPECT_NEAR(c.Posture().TorsoDrop(), CornerTuning::HunchCm, .1);
+				EXPECT(c.Shot.Hunched() > .9 && c.Shot.Raised(c.Posture()).z > 5.0);
 				play(1.0, rolled, true, false, -200, -100, true);
 				EXPECT_NEAR(-c.Shot.YawDeg() * side, CornerShot::MostInward(GetWeapon(id).MuzzleForwardCm), 1e-6);
 				play(.5, rolled, true, false, 50, 100, true);
@@ -183,6 +186,8 @@ void PlaysRoundACorner()
 				back = std::max(back, hidden);
 				play(1.0, 0.0, false, false, 0, 0, false);
 				EXPECT_NEAR(c.Lean, 0.0, 1e-6);
+				EXPECT_NEAR(c.Posture().Crouch, 0.0, 1e-6);
+				EXPECT_NEAR(c.Shot.RollDeg(), 0.0, .1);
 			}
 		}
 		std::printf("  round a corner, started %s: ready to fire within %.2f s, picture moves %.3f cm a frame while the hand turns, head %.0f cm/s, gun %.0f cm/s, turning %.0f deg/s, %.1f cm into the wall, upright within %.2f s\n",
@@ -193,6 +198,29 @@ void PlaysRoundACorner()
 		EXPECT(ready < 1.0);
 	}
 	CornerTuning::Start.Reset();
+	// Without a turn of the wrist the gun is tilted, its top towards the shooter.
+	for (const int side : {1, -1})
+	{
+		Carrier c;
+		c.Plays = c.Button = true;
+		c.Around = Wall(22.0 * side, side);
+		for (int i = 0; i < 120; ++i) { c.Step(1.0 / 60); }
+		EXPECT(c.Shot.Steers());
+		EXPECT_NEAR(c.Shot.RollDeg(), -side * CornerTuning::TiltDeg.Now(), .1);
+		EXPECT_NEAR(c.Peek.KickScale(), PeekTuning::BlindKick, 1e-6);
+	}
+	// Under a window that begins just below the eyes the wall has no end for a lower head, so the body stays up.
+	Carrier window;
+	window.Plays = window.Button = true;
+	window.Around = World{{{{45, -500, 0}, {65, 500, 143}}, {{45, -500, 143}, {65, 22, 300}}}};
+	for (int i = 0; i < 300; ++i)
+	{
+		window.Roll = 10.0;
+		window.Step(1.0 / 60);
+		EXPECT(i < 60 || window.Shot.Steers());
+	}
+	EXPECT(!window.Shot.OverTop());
+	EXPECT_NEAR(window.Posture().Crouch, 0.0, 1e-6);
 	// Nowhere near an edge the button does nothing, and the eyes keep the controller.
 	Carrier open;
 	open.Plays = open.Button = true;

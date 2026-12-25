@@ -117,6 +117,8 @@ public:
 	const PeakCore::HandSwap& GunHands() const { return Swap; }
 	/** How much the gun fires where the eye does not look: round an edge or over low cover. */
 	double BlindShare() const { return FMath::Max(Corner.Blind(), Outreach.Top().Share()); }
+	/** How hard the gun kicks as it is held now, against a shoulder. */
+	double KickHeld() const;
 	/** The gun is in the hand for a look out to this side, 1 right or -1 left. */
 	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
 	/** The gun of a bot is up, and not down in front of the chest. */

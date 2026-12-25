@@ -90,6 +90,8 @@ Hold **R1** (RB, mouse 4 or V) behind an edge, without aiming, and only the gun 
 
 Let go and the view is yours again from where it stood, or press aim and your head comes round as far as you roll. It is slower than a peek, wide and hard to hold, and arms and gun can be hit. A long gun turns less far in, because its barrel meets the wall. While you reload, walk off or are hit, the gyro turns the view; if you still hold the button, the gun goes out again afterwards. Under "Corners" in the tuning window (F2) it can also start by itself.
 
+You hunch there with your head down behind your arms, the gun tilts towards you, and without a shoulder behind it a long gun kicks far harder. "Body hunches", "Gun tilts" and "Gun jumps" under "Corners" set how much.
+
 Behind something low, from about chest height up to your own, the same button goes over the top: you duck until your head is hidden and lift the gun over it. Leaning to an end of it goes round that end instead. "Shoot over low cover" under "Corners" turns it off.
 
 What enemies react to is the share of your outline that they can see, arms included, and for how long. Coming out at the same place again and again gets you shot.

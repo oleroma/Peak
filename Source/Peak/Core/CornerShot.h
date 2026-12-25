@@ -8,6 +8,9 @@
 // On the way in and out nothing jumps: turning is counted from where each of them stands, and a lean that the hands meanwhile
 // changed is caught up with by the body in a quarter of a second.
 //
+// The body hunches: the head goes down behind the arms and the gun goes with it less than half the
+// way, to the height of the chin. It is tilted, its top towards the shooter, as an arm holds it that reaches round something.
+//
 // Behind something low the same button means over the top: the body ducks, or comes up a little, until the head is just hidden,
 // and the hands lift the gun over it. Who leans to a side means that side, so roll decides between the two.
 #pragma once
@@ -29,6 +32,8 @@ inline Tuned MostIn{"Corners", "Hand turns in", 45.0, 5.0, 80.0, 1.0, "\xC2\xB0"
 inline Tuned MostUp{"Corners", "Hand turns up", 35.0, 5.0, 80.0, 1.0, "\xC2\xB0", "At most, up or down."};
 inline Tuned Reach{"Corners", "Arm reaches past", 22.0, 0.0, 45.0, 1.0, "cm", "How far the gun may come out past the edge, so that its barrel clears the wall when it turns in."};
 inline Tuned HideCm{"Corners", "Head stays back", 18.0, 12.0, 30.0, 1.0, "cm", "The least from the eye to the gun at the edge."};
+inline Tuned HunchCm{"Corners", "Body hunches", 18.0, 0.0, 24.0, 1.0, "cm", "How far the head goes down behind the arms at an edge. The gun goes down less."};
+inline Tuned TiltDeg{"Corners", "Gun tilts", 20.0, 0.0, 45.0, 1.0, "\xC2\xB0", "The top of the gun leans towards you, before your wrist turns it."};
 inline Tuned LeanSpeed{"Corners", "Body moves", 160.0, 40.0, 400.0, 10.0, "\xC2\xB0/s", "At most, on the way to the corner and back to the controller's lean."};
 inline Tuned HandBack{"Corners", "Hand comes back", .07, .02, .4, .01, "s", "How soon the gun looks where the eyes do again, two thirds of the way."};
 }
@@ -46,6 +51,8 @@ struct CornerShotInput
 	double MostLeanDeg = LeanPose::FullLeanDeg;
 	Stance Posture;
 	double MuzzleForwardCm = 46.0; // from the grip
+	double HandSide = 1.0;    // PeekInput
+	double GunLevel = 1.0;    // WeaponMotion::Level
 	// For low cover, see LowCoverInput
 	WeaponId Gun = WeaponId::M4A1;
 	double OwnCrouch = 0.0;
@@ -110,6 +117,7 @@ public:
 				Edge = in.Edge;
 				RollAt = in.RollDeg;
 				GivenDeg = in.LeanDeg;
+				Hunches = HasRoomBelow(in, trace);
 			}
 		}
 		if (On && !Over)
@@ -122,6 +130,7 @@ public:
 				double anew = GoalDeg;
 				On = Behind(in, GoalDeg, anew);
 				GoalDeg = anew;
+				Hunches = HasRoomBelow(in, trace);
 			}
 		}
 		if (On)
@@ -148,6 +157,10 @@ public:
 			Roll *= kept;
 			Past *= kept;
 		}
+		const double lower = (On && !Over && Hunches ? HunchCm.Now() : 0.0) - Hunch, tilted = (On && in.GunLevel > .95 ? -TiltDeg * (Over ? in.HandSide : Edge.Side) : 0.0) - Tilt;
+		// Only a level gun is tilted: a raised one would lay its muzzle into the wall.
+		Hunch += std::fabs(lower) < .05 ? lower : Clamp(lower * (1.0 - std::exp(-14.0 * dt)), -HunchSpeed * dt, HunchSpeed * dt);
+		Tilt += std::fabs(tilted) < .05 ? tilted : tilted * (1.0 - std::exp((On ? -12.0 : -24.0) * dt));
 		double down = Down(in);
 		if (On && Over)
 		{
@@ -182,7 +195,13 @@ public:
 	/** The hand against the view. */
 	double YawDeg() const { return Yaw; }
 	double PitchDeg() const { return Pitch; }
-	double RollDeg() const { return Roll; }
+	double RollDeg() const { return Clamp(Tilt + Roll, -std::max(CornerTuning::MostRoll, CornerTuning::TiltDeg), std::max(CornerTuning::MostRoll, CornerTuning::TiltDeg)); }
+	/** Added to the crouch that the body has by itself. */
+	double DuckBy() const { return Low.DuckBy() + Hunch / FullDrop; }
+	/** By how much the hands hold the gun higher for a head that has gone down, in the body frame. */
+	Vec3 Raised(const Stance& posture) const { return {0.0, 0.0, ArmsKeep * (posture.TorsoDrop() - Stance{posture.Crouch - Hunch / FullDrop, posture.Down}.TorsoDrop())}; }
+	/** 0 upright, 1 with the back bent for that. */
+	double Hunched() const { return Clamp(Hunch / 18.0, 0.0, 1.0); }
 	/** How far the gun is held out past the edge for that, cm to the right. */
 	double PastCm() const { return Past; }
 
@@ -200,6 +219,25 @@ public:
 private:
 	static constexpr double Clearance = PeekTuning::GunHalfWidth - PeekTuning::BarrelHalfWidth;
 	static constexpr double Farthest = PeekTuning::RoundReachCm - 5.0; // what the arms do gladly
+
+	static constexpr double HunchSpeed = 80.0; // cm/s
+	static constexpr double ArmsKeep = .6;      // of that height. With all of it the gun would stand in front of what there is to see
+	static constexpr double FullDrop = 48.0;    // of a crouch, Stance::TorsoDrop
+
+	/** The wall ends in the same place for a head that is lower. Beside a window it may not, and there nobody hunches. */
+	template <typename TraceFunction>
+	bool HasRoomBelow(const CornerShotInput& in, TraceFunction&& trace) const
+	{
+		PeekInput lower;
+		lower.LeanDeg = in.LeanDeg;
+		lower.Posture = Stance{in.Posture.Crouch + std::max(CornerTuning::HunchCm - Hunch, 0.0) / FullDrop, in.Posture.Down};
+		lower.AimPitchDeg = in.ViewPitchDeg;
+		lower.GunForwardCm = in.GunForwardCm;
+		lower.MuzzleForwardCm = in.MuzzleForwardCm;
+		lower.HandSide = in.HandSide;
+		const CornerEdge edge = FindCorner(lower, Edge.Side, trace);
+		return edge.Side == Edge.Side && std::fabs(edge.Y - Edge.Y) < 6.0;
+	}
 
 	static double Line(const CornerEdge& edge) { return edge.Y + edge.Side * PeekTuning::GunHalfWidth; }
 	static double Eased(double left, double dt)
@@ -249,5 +287,7 @@ private:
 	double RollAt = 0.0, LastLean = 0.0;
 	double GoalDeg = 0.0, GivenDeg = 0.0, Lag = 0.0;
 	double Yaw = 0.0, Pitch = 0.0, Roll = 0.0, Past = 0.0;
+	double Hunch = 0.0, Tilt = 0.0; // cm down, and the gun's own roll in the hand
+	bool Hunches = false;
 };
 }

@@ -782,6 +782,26 @@ void TestCost()
 	}
 }
 
+/** Round a corner the back bends and the hips go back under it. The head stays where the eyes are, and the feet on the floor. */
+void TestHunches()
+{
+	Walker w, upright;
+	w.In.Hold = upright.In.Hold = 1.0;
+	w.In.Hunch = 1.0;
+	w.Pose.Lean.Posture.Crouch = upright.Pose.Lean.Posture.Crouch = 18.0 / 48.0;
+	for (int i = 0; i < 120; ++i)
+	{
+		w.Step(1.0 / 60);
+		upright.Step(1.0 / 60);
+	}
+	const BodyBones& bent = w.Pose.Bones;
+	const Vec3 chest = bent.Chest.Point({0, 0, 128}), hips = bent.Pelvis.Point({0, 0, 95});
+	const double bow = std::atan2(chest.x - hips.x, chest.z - hips.z) * RadToDeg;
+	EXPECT(bow > 20.0 && bow < 55.0);
+	EXPECT(hips.z > 60.0 && hips.z < 90.0);
+	EXPECT(Length(bent.Head.Point({8, 0, 165}) - upright.Pose.Bones.Head.Point({8, 0, 165})) < 4.0);
+}
+
 /** Somebody left-handed is the same person in a mirror. While the gun changes shoulders they step round, and nothing slides or jumps. */
 void TestLeftHanded()
 {
@@ -856,6 +876,7 @@ int main()
 {
 	TestSteps();
 	TestLeftHanded();
+	TestHunches();
 	TestEyes();
 	TestStops();
 	TestFrameRates();

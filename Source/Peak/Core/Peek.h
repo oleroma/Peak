@@ -35,7 +35,9 @@ constexpr double WatchCm = 20.0;       // the edge is kept in mind for this long
 constexpr double RestedSway = 0.3;     // what is left of the sway and the kick with the gun rested
 constexpr double RestedKick = 0.6;
 constexpr double BlindSway = 3.0;      // and with the gun held out at arm's length, unseen
-constexpr double BlindKick = 1.8;
+inline Tuned BlindKick{"Corners", "Gun jumps", 4.5, 1.0, 8.0, .1, "x", "The kick of a long gun that is held out with no shoulder behind it, against the usual."};
+/** A pistol never has a shoulder behind it, so holding it out changes less. */
+inline double KickHeldOut(bool stock) { return stock ? BlindKick.Now() : Lerp(1.0, BlindKick, .3); }
 constexpr double BlindSpreadDeg = 1.6;
 constexpr double SightsAtCm = 10.0;    // this close to the gun the eye goes behind the sights by itself
 constexpr double FollowCmPerSecond = 250.0;
@@ -283,7 +285,7 @@ public:
 	bool JustTouched() const { return Touched; }
 
 	double SwayScale() const { return Lerp(Lerp(1.0, PeekTuning::RestedSway, Rested()), PeekTuning::BlindSway, Blind()); }
-	double KickScale() const { return Lerp(Lerp(1.0, PeekTuning::RestedKick, Rested()), PeekTuning::BlindKick, Blind()); }
+	double KickScale(bool stock = true) const { return Lerp(Lerp(1.0, PeekTuning::RestedKick, Rested()), PeekTuning::KickHeldOut(stock), Blind()); }
 	double ExtraSpreadDeg() const { return PeekTuning::BlindSpreadDeg * Blind(); }
 
 	/** The lean at which the eye comes behind the rested gun, or 0 when there is no corner or it is beyond a lean. */

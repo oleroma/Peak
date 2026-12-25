@@ -168,11 +168,11 @@ public:
 	{
 		return Put(model, Turned(Floor, {x, y, high}, turnDeg * DegToRad), tint);
 	}
-	/** A flat lamp with the box of light that the rules for being seen know, see LightField in Tactics.h. */
-	void CeilingLamp(const char* model, double x, double y, bool warm = true, double turnDeg = 0.0, double wide = 40.0, double deep = 40.0, double high = StoreyTop - Sheet)
+	/** A flat lamp with the box of light that the rules for being seen know, see LightField in Tactics.h. `drop` is the length of its wires. */
+	void CeilingLamp(const char* model, double x, double y, bool warm = true, double turnDeg = 0.0, double wide = 40.0, double deep = 40.0, double high = StoreyTop - Sheet, double drop = 0.0)
 	{
 		const Frame at = Below(model, x, y, high, turnDeg);
-		Solid(at, {{warm ? Surface::WarmLight : Surface::Light, {-wide * 0.5, -deep * 0.5, -7.0}, {wide * 0.5, deep * 0.5, -1.0}}});
+		Solid(at, {{warm ? Surface::WarmLight : Surface::Light, {-wide * 0.5, -deep * 0.5, -7.0 - drop}, {wide * 0.5, deep * 0.5, -1.0 - drop}}});
 	}
 	/** A plain box of its own finish: a shelf board, a threshold, a sill. Only looked at. */
 	void Board(const char* finish, const Frame& f, const Vec3& low, const Vec3& high)

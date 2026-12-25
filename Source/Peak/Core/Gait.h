@@ -43,6 +43,7 @@ struct GaitInput
 	double Stance = 0.0;    // for them GunStance of their gun: 1 square behind it, -1 with the left shoulder ahead
 	double Side = 1.0;      // the shoulder that has the gun: 1 the right one, -1 the left one, between while it changes. HandSwap::Side
 	double Corner = 0.0;    // the side of cover whose edge is at hand, -1 the left one, 1 the right one, 0 none
+	double Hunch = 0.0;     // 1 with the back bent and the head behind the arms, for a gun held round a corner. CornerShot::Hunched
 	double Limp = 0.0;      // 0 sound, 1 can hardly put weight on it
 	double LimpSide = 0.0;  // -1 left, 1 right
 	double Effort = 0.0;    // 1 out of breath or in pain
@@ -1239,7 +1240,7 @@ private:
 		const double steady = 1.0 - .75 * std::max(ready, in.Aim);
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
 			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X
-			+ carry * go * (5.0 * run + 3.0 * sprint) + into * Lerp(10.0, 17.0, in.Aim) * (1.0 - .6 * crouch);
+			+ carry * go * (5.0 * run + 3.0 * sprint) + into * Lerp(10.0, 17.0, in.Aim) * (1.0 - .6 * crouch) + 34.0 * in.Hunch * up * (1.0 - .6 * crouch);
 		chest.Roll = (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 8.0 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
 		chest.Yaw = (17.0 * (ready * (1.0 - .35 * sit) + poised) + 10.0 * (hold - ready - poised) * up * (1.0 - relaxed) + 9.0 * bladed - 14.0 * isosceles) * Handed + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X;
 		const double twisted = Wrap(Feet[0].Yaw + Wrap(Feet[1].Yaw - Feet[0].Yaw) * .5 - in.YawDeg - Lerp(1, 16.5 * Handed, Fights)), turned = Clamp(twisted, -50.0, 50.0) * (1.0 - Ramp(std::fabs(twisted), 110, 180));
@@ -1261,7 +1262,7 @@ private:
 		// Seen from outside, the chest squares up behind a stock and moves over to the left under the head, so that the butt
 		// stands between collarbone and shoulder and not at the throat, and the head has to tip less to reach the sights.
 		const double cheek = in.Shouldered * in.Aim * ready * (1.0 - isosceles), pocket = cheek * square;
-		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + into * Lerp(6.0, 10.0, in.Aim) + .5 * breath * deep * .3 + HeadBow.X;
+		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + into * Lerp(6.0, 10.0, in.Aim) + 14.0 * in.Hunch * up + .5 * breath * deep * .3 + HeadBow.X;
 		head.Roll = ((7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) - 10.5 * pocket) * Handed + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim * Handed + Clamp(LookRate * .07, -18.0, 18.0) * (1.0 - in.Aim) * stands; // the eyes are always a little ahead
 		head.Bow += Ramp(std::fabs(LookRate), 40, 240) * 4.0 * (1.0 - in.Aim) * stands;
