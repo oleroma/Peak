@@ -1,6 +1,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/Fires.h"
+#include "Core/HitMarks.h"
 #include "Core/Skyline.h"
 #include "GameFramework/Actor.h"
 #include "PeakEffects.generated.h"
@@ -24,13 +26,20 @@ public:
 	void SprayBlood(const FVector& From, const FVector& Direction, int32 Count, double Speed);
 	/** A drop straight down from a bleeding body. Volume is in millilitres. */
 	void DripBlood(const FVector& From, double VolumeMl);
-	void BulletMark(const FVector& At, const FVector& Normal, double RadiusCm);
+	/** A bullet through a body: a red mist that can be seen across a room, and drops both ways. Without an exit, Exit is null. */
+	void FleshHit(const FVector& Entry, const FVector* Exit, const FVector& Direction);
+	/** Blood that spreads under somebody who lies still. Starts a new one for INDEX_NONE and gives its number, or INDEX_NONE without a floor. */
+	int32 SpreadPool(int32 Pool, const FVector& Above, double VolumeMl);
+	/** The hole a bullet makes, by what it is made in. Joules is what the bullet had left. */
+	void BulletMark(const FVector& At, const FVector& Normal, PeakCore::Surface Made, double Joules, bool bComesOut);
 	/** What a bullet throws out of a surface: dust, splinters, shards or sparks, whichever the surface there is made of. */
 	void Dust(const FVector& At, const FVector& Normal);
 	/** Fire at the muzzle that lights the room for a frame, then a thread of smoke. Joules is the energy of the shot. */
 	void MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun);
-	/** A fire that burns for the rest of the game. Smoke rises to SmokeHeight above it, or not at all at 0. */
-	void AddFire(const FVector& At, double RadiusCm, double SmokeHeightCm);
+	/** A thread of smoke from a hot barrel or an open breech. */
+	void GunSmoke(const FVector& At, const FVector& Velocity, double Size);
+	/** A fire that burns for the rest of the game. Its smoke fills the room above it, or rises into the open. */
+	void AddFire(const FVector& At, double RadiusCm, double RoomAboveCm);
 	/** Fires neither show nor light anything until the blast has happened. */
 	void SetFiresBurning(bool bBurning);
 	/** Tracers are drawn for one frame, so they are set again on every tick. */
@@ -71,12 +80,25 @@ private:
 	{
 		FVector At = FVector::ZeroVector;
 		double Radius = 0.0;
-		double SmokeHeight = 0.0;
 		double Seed = 0.0;
-		float Brightness = 0.0f;
+		PeakCore::Plume Smoke;
+		PeakCore::FireShine Shine;
+		float Lit = 0.0f; // its light comes and goes softly, 0 to 1
 	};
 
-	void AnimateFires();
+	/** Ash or a sheet of paper on its way down to the street. */
+	struct FFlake
+	{
+		FVector Position = FVector::ZeroVector;
+		double Floor = 0.0;
+		double Life = 0.0;
+		bool bOpen = false; // under the sky. The others wait and try again
+	};
+
+	void AnimateFires(double DeltaSeconds);
+	void AnimateAsh(double DeltaSeconds);
+	/** The shock of a blast far away: dust comes off the ceilings. */
+	void AnimateTremor();
 	/** Paper and ash in the holes near the player, and sparks where cables were cut. */
 	void AnimateHoles();
 	void HangWires();
@@ -90,14 +112,15 @@ private:
 	/** Unreal leaves out what it draws for the first time, so every effect is drawn once at the start, too small to see. */
 	void Rehearse(double DeltaSeconds);
 	void Emit(const FVector& From, const FVector& Velocity, double Size, EBit Kind);
-	void Puff(bool bWisp, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds);
+	void Puff(int32 Kind, const FVector& From, const FVector& Velocity, double Size, double Growth, double Seconds);
 	/** Lights up for a moment. The oldest one gives way. */
 	void Glint(const FVector& At, const FLinearColor& Color, float Brightness, float Radius, bool bMuzzle);
 	void Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32 Limit, const FVector& At, const FVector& Normal, double RadiusCm);
 
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Bits; // one per EBit
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BloodStains;
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BulletHoles;
+	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> BulletHoles; // one per PeakCore::MarkKind
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> BloodPools;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> TracerLines;
 
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Flames;
@@ -105,9 +128,12 @@ private:
 	bool bMarkCards = false;
 	bool bFlameCards = false; // sheets of fire, or plain blobs without their material
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FallingAsh;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
-	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> PuffMeshes; // dust, then powder smoke
-	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> MuzzleFire;
+	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> PuffMeshes; // dust, powder smoke, mist of blood
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> MuzzleFire; // the tongue from the side
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> MuzzleStar; // the same fire looking into the muzzle
+	bool bFlashCards = false; // or plain blobs without their material
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> GlintLights;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Strips;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> StripLights;
@@ -121,13 +147,22 @@ private:
 	bool bHolesShown = true;
 
 	TArray<FFire> Fires;
+	PeakCore::FireRoster Roster; // which of them are drawn
+	double RosterWait = 0.0;
+	TArray<FFlake> Flakes;
+	bool bFlakesShown = false;
+	double LastTremor = -1.0; // the slot of the last one
+	bool bTracersShown = false;
 	bool bFiresBurn = true;
 	TArray<FParticle> Particles;
 	bool bParticlesShown = false;
+	bool bKindShown[static_cast<int32>(EBit::Count)] = {}; // whether the mesh of that kind still shows bits from the last frame
 	int32 NextParticle = 0;
-	TArray<FPuff> Puffs[2]; // in the order of PuffMeshes
-	int32 NextPuff[2] = {0, 0};
-	bool bPuffsShown[2] = {false, false};
+	bool bDriftShown = false;  // paper and ash
+	bool bSparksShown = false; // of the cut cables
+	TArray<FPuff> Puffs[3]; // in the order of PuffMeshes
+	int32 NextPuff[3] = {0, 0, 0};
+	bool bPuffsShown[3] = {false, false, false};
 	TArray<FGlint> Glints;  // one per GlintLights
 	int32 NextGlint = 0;
 	bool bFlameShown = false;
@@ -137,5 +172,6 @@ private:
 	int32 NextStain = 0;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> SampleCase; // there only for the rehearsal
 	TArray<UInstancedStaticMeshComponent*> RehearsedMarks; // only compared and moved in the first two seconds
-	int32 NextHole = 0;
+	int32 NextHole[static_cast<int32>(PeakCore::MarkKind::Count)] = {};
+	int32 NextPool = 0;
 };

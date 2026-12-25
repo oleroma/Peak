@@ -45,6 +45,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> ColumnLooks;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Glows;
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> Beams;        // headlights near the towers
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Pall; // the smoke of the whole city, above everything
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> PallLook;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> FlashCard;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> FlashLook;
 	UPROPERTY() TObjectPtr<UStaticMesh> CardMesh;

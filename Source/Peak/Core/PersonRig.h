@@ -61,6 +61,7 @@ enum Kind { Magazine = static_cast<int>(HandShape::Count), Shell, Count };
 }
 
 #include "PersonData.h"
+#include "GunHands.h"
 
 namespace PeakCore
 {
@@ -169,7 +170,8 @@ inline ShapeFrame OnTheStock(const ShapeFrame& head, const GunHold& hold)
 	const Vec3 gun = hold.Gun.Origin - head.Point(eye);
 	const double down = hold.Id == WeaponId::Glock17 ? 0.0 : 3.0 * hold.Shouldered; // as in ShoulderedHold
 	const double beside = Dot(gun, head.Y), below = Dot(gun, head.Z) + GetWeapon(hold.Id).SightHeightCm + down;
-	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * hold.Firm(true);
+	const double upright = hold.Id == WeaponId::Glock17 ? hold.Shouldered : 0.0; // a pistol comes up to the eye instead
+	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * hold.Firm(true) * (1.0 - upright);
 	const double amount = t * t * (3.0 - 2.0 * t);
 	const Vec3 pivot = head.Point({0, 0, eye.z});
 	ShapeFrame out = Turned(head, head.X, -RollDeg * DegToRad * amount);
@@ -212,7 +214,7 @@ inline HandPose Working(WeaponId id, const LeftHandWork& work)
 		}
 		const bool magazine = grip == LeftGrip::Magazine, shell = id == WeaponId::M870;
 		const HandPose& pose = magazine ? PersonData::Hand(shell ? PersonHands::Shell : PersonHands::Magazine)
-			: PersonData::Hand(grip == LeftGrip::Hold ? HoldOf(id, true).Shape : HandShape::Relaxed);
+			: grip == LeftGrip::Hold ? GunHand(id, true) : PersonData::Hand(HandShape::Relaxed);
 		// The pose around a magazine was found on that of the M4, and goes along with the wrist for the others.
 		const ShapeFrame wrist = SeenFrom(MeshWrist(magazine && !shell ? WeaponId::M4A1 : id, grip), pose.Wrist);
 		sum += work.Share[i];
@@ -224,6 +226,26 @@ inline HandPose Working(WeaponId id, const LeftHandWork& work)
 		}
 	}
 	out.Wrist = MeshWrist(id, work.Now).Inside(out.Wrist);
+	return out;
+}
+}
+
+namespace PersonRig
+{
+/** The right hand, for a gun before the player's own eyes or with its stock in the shoulder. */
+inline HandPose Firing(const GunHold& hold)
+{
+	HandPose out = GunHand(hold.Id, false);
+	const double t = Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0);
+	if (t > 0.0)
+	{
+		const HandPose& shouldered = ShoulderedHand(hold.Id);
+		out.Wrist = BodyShapes::Mix(out.Wrist, shouldered.Wrist, t);
+		for (int f = 0; f < 5; ++f)
+		{
+			out.Fingers[f] = Between(out.Fingers[f], shouldered.Fingers[f], t);
+		}
+	}
 	return out;
 }
 }
@@ -273,7 +295,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		// The hand first: the forearm has to reach it.
 		const HandShape shape = HandShapeOf({hold.Gun, hold.Id, 1.0}, left);
 		const double grip = hold.Firm(left);
-		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : PersonData::Hand(shape);
+		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : Firing(hold);
 		const auto own = [&](const ShapeFrame& f, HandShape of) { return BelongsLeft(of) == left ? f : Mirrored(f); };
 		const ShapeFrame wristOpen = own(open.Wrist, HandShape::Relaxed), wristClosed = own(closed.Wrist, shape);
 		const ShapeFrame inPiece = BodyShapes::Mix(wristOpen, wristClosed, grip);
@@ -293,7 +315,8 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		const Vec3 elbow = piece(BodyPiece::LeftUpperArm).At.Origin, wrist = hand.Origin;
 		const Vec3 upperAxis = Normalized(shoulder - elbow), lowerAxis = Normalized(elbow - wrist);
 		const Vec3 upperFront = Normalized(piece(BodyPiece::LeftUpperArm).At.X * .12 - (lowerAxis - upperAxis * Dot(lowerAxis, upperAxis)));
-		const Vec3 lowerFront = Normalized(upperFront - lowerAxis * Dot(upperFront, lowerAxis), piece(BodyPiece::LeftForearm).At.X);
+		// Both halves share the elbow's hinge. Projecting the front of the upper arm instead would turn the forearm half around once the elbow closes past a right angle.
+		const Vec3 lowerFront = Normalized(Cross(Cross(upperAxis, upperFront), lowerAxis), piece(BodyPiece::LeftForearm).At.X);
 		const ShapeFrame upper = Orthonormal(elbow, upperFront, upperAxis), lower = Orthonormal(wrist, lowerFront, lowerAxis);
 		bone(UpperArmTwist) = {upper, Length(shoulder - elbow) / BodyShapes::UpperArmLength};
 		bone(Elbow).At = Orthonormal(elbow, upper.X + lower.X, upper.Z + lower.Z); // keeps a bent arm as thick as a straight one
@@ -307,14 +330,16 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 			bone(UpperArm) = {Turned(swung, upperAxis, .35 * TwistBetween(swung, upper)), bone(UpperArmTwist).Stretch};
 		}
 		const double lowerStretch = Length(elbow - wrist) / BodyShapes::ForearmLength;
-		bone(Forearm) = {lower, lowerStretch};
 		{
-			// The bones of the forearm turn with the hand, all of it at the wrist and nothing at the elbow.
+			// The bones of the forearm turn with the hand, all of it at the wrist and little at the elbow.
 			const ShapeFrame carried = Carried(lower, rest(Forearm), rest(Hand));
 			const Vec3 axis = Cross(carried.Z, hand.Z);
 			const double sine = Length(axis);
 			const ShapeFrame bentOnly = sine > 1e-6 ? Turned(carried, axis * (1.0 / sine), std::atan2(sine, Dot(carried.Z, hand.Z))) : carried;
-			bone(ForearmTwist) = {Turned(lower, lower.Z, .8 * TwistBetween(bentOnly, hand)), lowerStretch};
+			// Skin between two bones that differ by a wide turn is drawn in like a wrung cloth, so the turn is spread along the arm.
+			const double turn = TwistBetween(bentOnly, hand);
+			bone(Forearm) = {Turned(lower, lower.Z, .3 * turn), lowerStretch};
+			bone(ForearmTwist) = {Turned(lower, lower.Z, .8 * turn), lowerStretch};
 		}
 
 		const BodyPlacement &thigh = piece(BodyPiece::LeftThigh), &shin = piece(BodyPiece::LeftShin);

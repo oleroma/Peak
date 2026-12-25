@@ -28,8 +28,10 @@ void Run(Gait& gait, BodyPose& body, GaitInput& in, double seconds)
 	}
 }
 
+bool Outside = true; // people hold a gun as others see them, not as the player does before their own eyes
+
 /** With the last number set, posed by the gait as in the game: the stride amount is a share of 330 cm/s, the phase a time. */
-BodyPose BodyFor(const double* pose, double firmness)
+BodyPose BodyFor(const double* pose, int weapon, double firmness)
 {
 	BodyPose body;
 	body.Lean.AngleDeg = pose[0];
@@ -43,6 +45,8 @@ BodyPose BodyFor(const double* pose, double firmness)
 		GaitInput in;
 		in.Hold = firmness;
 		in.Aim = pose[8];
+		in.Shouldered = Outside ? 1.0 : 0.0;
+		in.Stance = GunStance(static_cast<WeaponId>(weapon));
 		in.Velocity = {330.0 * pose[7], 0, 0};
 		Run(gait, body, in, 1.0 + pose[6] * .1);
 		return body;
@@ -51,8 +55,6 @@ BodyPose BodyFor(const double* pose, double firmness)
 	body.StrideAmount = pose[7];
 	return body;
 }
-
-bool Outside = true; // people hold a gun as others see them, not as the player does before their own eyes
 
 GunHold HoldFor(const BodyPose& body, const double* pose, const double* gun, int weapon, double firmness)
 {
@@ -100,8 +102,8 @@ const char* peak_bone_name(int bone) { return PersonBones::Name(bone); }
 /** pose: lean, crouch, down, fall, leg room, aim pitch, stride phase, stride amount, aimed, pitch of the view, gait. gun: a matrix, for example from peak_gun. */
 void peak_pose(const double* pose, const double* gun, int weapon, double firmness, double* bones, double* gunPlace)
 {
-	const GunHold hold = HoldFor(BodyFor(pose, firmness), pose, gun, weapon, firmness);
-	WritePose(Holding(BodyFor(pose, firmness), hold), hold, bones);
+	const GunHold hold = HoldFor(BodyFor(pose, weapon, firmness), pose, gun, weapon, firmness);
+	WritePose(Holding(BodyFor(pose, weapon, firmness), hold), hold, bones);
 	Write(hold.Gun, 1.0, gunPlace);
 }
 
@@ -125,7 +127,7 @@ double peak_fall(int fall, double seconds, double* bones)
 /** Six numbers and the zone for each capsule, with the arms on the gun. Returns how many there are. */
 int peak_zones(const double* pose, int weapon, double firmness, double* out)
 {
-	const BodyPose body = BodyFor(pose, firmness);
+	const BodyPose body = BodyFor(pose, weapon, firmness);
 	const auto zones = BodyZones(Holding(body, HoldFor(body, pose, nullptr, weapon, firmness)));
 	for (const auto& zone : zones)
 	{

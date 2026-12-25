@@ -1,4 +1,5 @@
 #include "Check.h"
+#include "Fires.h"
 #include "Quality.h"
 
 #include <cstring>
@@ -50,7 +51,7 @@ static void Profiles()
 	{
 		const QualityLevel level = static_cast<QualityLevel>(index);
 		const QualityProfile& now = ProfileOf(level);
-		EXPECT(now.FlamesPerFire <= MostFlames && now.PuffsPerFire <= MostPuffs);
+		EXPECT(now.FlameSheets >= 1 && now.FlameSheets <= MostSheets && now.AshFlakes <= MostAsh);
 		EXPECT(now.BrightestEv - now.DarkestEv <= 1.2f); // dark has to stay dark
 		EXPECT(now.Haze == (ValueOf("r.VolumetricFog", level) > 0));
 		EXPECT((now.Bloom > 0.0f) == (ValueOf("r.BloomQuality", level) > 0));

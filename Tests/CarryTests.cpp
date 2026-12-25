@@ -2,6 +2,7 @@
 #include "Check.h"
 #include "PersonRig.h"
 #include "RunCarry.h"
+#include "WeaponMotion.h"
 
 using namespace PeakCore;
 
@@ -29,6 +30,8 @@ struct Runner
 	{
 		Hold.Id = id;
 		Hold.Firmness = In.Hold = 1.0;
+		In.Shouldered = 1.0;
+		In.Stance = GunStance(id);
 	}
 	void Step(double wanted, bool up, double pitch = 0.0)
 	{
@@ -41,9 +44,9 @@ struct Runner
 		In.Velocity = {Speed, 0, 0};
 		In.Position += In.Velocity * Dt;
 		Body.Update(Pose, In, Dt, [](double, double, double) { return GroundPoint{}; });
-		ShapeFrame view;
-		view.X = RotateAround(view.X, {0, -1, 0}, pitch * DegToRad);
-		view.Z = RotateAround(view.Z, {0, -1, 0}, pitch * DegToRad);
+		const Vec3 foot = Pose.AimPoint({});
+		ShapeFrame view{{}, Pose.AimPoint({1, 0, 0}) - foot, Pose.AimPoint({0, 1, 0}) - foot, Pose.AimPoint({0, 0, 1}) - foot};
+		view = PersonRig::Turned(view, view.Y, -pitch * DegToRad);
 		view.Origin = Pose.EyePoint() + view.Turn(HipHold(Hold.Id) * (1.0 - Aim) + SightedHold(Hold.Id) * Aim + ShoulderedHold(Hold.Id, Aim));
 		Hold.Shouldered = 1.0;
 		Hold.Gun = Carry.Place(view, Pose.Bones.Chest, Hold.Id);
@@ -128,16 +131,104 @@ void TestWholeWay()
 		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f from the body, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
 			w, off, stretch, gunNear, passing, armNear, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
 		EXPECT(off < 1.5);
-		EXPECT(wristUp[1] < (id == WeaponId::M870 ? 80.0 : 75.0)); // it was over 100 with the gun as close as the player's own
-		EXPECT(stretch < 1.10); // the 870 at the hip, where it was before
+		EXPECT(wristUp[1] < 56.0); // it was over 100 with the gun as close as the player's own
+		EXPECT(wristUp[0] < (id == WeaponId::Glock17 ? 56.0 : 48.0)); // a palm under a handguard bends up to 70
+		EXPECT(stretch < 1.01);
 		EXPECT(gunNear > 3.0); // a vest is that thick
 		EXPECT(passing > 0.0); // the stock leaves the shoulder
 		EXPECT(armNear > 2.5);
-		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 65.0));
+		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
 		EXPECT(muzzleSpeed < 650.0);
 		EXPECT(handSpeed < 450.0);
 		EXPECT(elbowSpeed < 450.0);
 		EXPECT(turnSpeed < 550.0);
+	}
+}
+
+/** Aiming in every posture: wrists, bent but not folded arms, the trunk behind the gun, and the eye where it always is. */
+void TestStances()
+{
+	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
+	{
+		const WeaponId id = static_cast<WeaponId>(w);
+		const bool pistol = id == WeaponId::Glock17;
+		double wrist[2] = {};
+		for (const Vec3& way : {Vec3{0, 0, 0}, Vec3{1, 0, 0}, Vec3{0, 25, 0}, Vec3{0, -25, 0}, Vec3{0, 0, 25}, Vec3{0, 0, -25}}) // crouch, pitch, lean
+		{
+			Runner r(id), own(id);
+			own.In.Shouldered = 0.0;
+			for (Runner* one : {&r, &own})
+			{
+				one->Pose.Lean.Posture.Crouch = way.x;
+				one->Pose.Lean.AngleDeg = way.z;
+				for (int i = 0; i < 240; ++i)
+				{
+					one->Step(0.0, true, way.y);
+				}
+			}
+			EXPECT(Length(r.Pose.EyePoint() - own.Pose.EyePoint()) < 1e-9);
+			const BodyBones& b = r.Pose.Bones;
+			const PersonPose person = PosePerson(PlaceBody(r.Pose, r.Hold), r.Hold);
+			for (int i = 0; i < 2; ++i)
+			{
+				wrist[i] = std::max(wrist[i], AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z));
+				const double elbow = AngleDeg(b.Shoulder[i] - b.Elbow[i], b.Wrist[i] - b.Elbow[i]);
+				EXPECT(elbow > (pistol ? 120.0 : 55.0) && elbow < 162.0);
+			}
+			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
+			{
+				const double bow = std::asin(b.Chest.Z.x) * RadToDeg;
+				EXPECT(bow > 7.0 && bow < 13.0);
+			}
+		}
+		std::printf("  gun %d aimed in every posture: wrists %.0f %.0f deg\n", w, wrist[0], wrist[1]);
+		EXPECT(wrist[0] < (pistol ? 58.0 : 54.0));
+		EXPECT(wrist[1] < 66.0);
+	}
+}
+
+/** The pouches stay on the vest though the gun is held farther out: the hand that reaches for them gets there. */
+void TestPouch()
+{
+	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
+	{
+		const WeaponId id = static_cast<WeaponId>(w);
+		WeaponMotion motion;
+		motion.Hold(id);
+		GunInput in;
+		in.Wanted = id;
+		WeaponAction action;
+		action.Equip(id);
+		for (int frame = 0; frame < 900; ++frame)
+		{
+			action.Update(Dt, frame % 60 == 0 && action.Ammo() > 3, 1.0);
+		}
+		double plain = 1e9, shown = 1e9, speed = 0.0, last = 1.0;
+		for (int frame = 0; frame < 1200; ++frame)
+		{
+			if (frame == 60)
+			{
+				action.StartReload();
+			}
+			action.Update(Dt, false, 1.0);
+			in.Ammo = action.Ammo();
+			in.Reloading = action.Reloading();
+			in.Chambering = action.Chambering();
+			in.ReloadShare = action.ReloadShare();
+			const GunPose& pose = motion.Update(in, Dt);
+			const double x = pose.Gun.Point(pose.Left.At.Point(pose.Left.Wrist)).x, out = HeldOut(id, pose);
+			plain = std::min(plain, x);
+			shown = std::min(shown, x + ShoulderedHold(id, 0.0).x * out);
+			speed = std::max(speed, std::fabs(out - last) * ShoulderedHold(id, 0.0).x / Dt);
+			last = out;
+			if (frame == 0 || frame == 1199)
+			{
+				EXPECT(out > .99);
+			}
+		}
+		std::printf("  gun %d: the hand at the pouch %.1f cm ahead of the eye, %.1f for the player; the gun comes in at %.0f cm/s\n", w, shown, plain, speed);
+		EXPECT(shown - plain < 1.0);
+		EXPECT(speed < 150.0);
 	}
 }
 
@@ -263,6 +354,8 @@ void TestLives()
 int main()
 {
 	TestWholeWay();
+	TestStances();
+	TestPouch();
 	TestJoints();
 	TestTimes();
 	TestWho();

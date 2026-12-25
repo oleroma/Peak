@@ -12,7 +12,7 @@ First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** a
 
 There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens. Without them the game uses a plain engine material.
 
-The game starts when you wake up on the top floor. Find the pistol, cross into the fallen tower and get down to the street. Dying puts you back at most five floors. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon.
+The game opens on its start screen, above the burning city. Play begins when you wake up on the top floor. Find the pistol, cross into the fallen tower and get down to the street. Dying puts you back at most five floors; after a moment any press starts you again. `-PeakNoTitle` on the command line, or `peak.Title 0`, goes past the start screen, for tests that play by themselves. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon.
 
 Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `peak.Quality 0` to `peak.Quality 3` tries a graphics level (-1 goes back to the one in the settings), `r.ScreenPercentage` trades sharpness for speed, `stat fps` shows the frame rate.
 
@@ -30,23 +30,24 @@ Console: `peak.Bots 0` to `peak.Bots 12` sets the number of opponents, `peak.Qua
 | Crouch / jump | Circle / Cross | C or Ctrl / Space |
 | Reload / next weapon | Square / Triangle | R / wheel, 1 to 5 |
 | Bandage the worst wound | d-pad up | H |
-| Settings: graphics, sound, sensitivity, quit | Share / Create, or View | Esc |
-| Show controls | in the settings | F1 |
+| Menu: settings, last checkpoint, credits, quit | Share / Create, or View | Esc |
+| Show controls | in the menu | F1 |
 
 Turn off Steam Input, DS4Windows and similar tools if the game shows no controller: they can hide the pad's motion sensors. Other gamepads work without gyro; hold the left shoulder and use the right stick to lean.
 
 ## Sensitivity
 
-Everything is in the settings (Esc, Share / Create, or View). Arrow keys, d-pad, left stick or the mouse work them, and the line at the bottom says what the chosen setting does, in numbers. They are saved when you leave the page.
+Everything is in the settings (Esc, Share / Create, or View). Arrow keys, d-pad, left stick or the mouse work them, and the line at the bottom says what the chosen setting does, in numbers. They are saved when you leave the menu. The page for sensitivity shows on its right side what your hands do at that moment, so you can try a value before you play.
 
 - **Mouse**: the hint says how many centimetres turn you round once.
 - **Stick**: degrees per second with the stick pushed all the way.
 - **Gyro: Turn, Up and down, Lean**, each on its own. At x 3.00 the view turns 3 degrees for each degree your hand turns, so 120 degrees of the hand are a full turn. At x 1.00 one turn of the hand is one turn in the game.
 - **While aiming**: look speed over the sights, for all of them. Leaning stays the same.
+- **Lean by key**: how far Q and E lean you. In the game, the wheel changes it while you hold one of them.
 
 The **ratchet** is for a turn that is wider than your wrist: hold L1 (LB with a phone, Tab on the keyboard), bring your hand back, let go. The view and the lean wait meanwhile, like lifting a mouse.
 
-The names of keys on the screen are those of the device you used last.
+The names of keys on the screen are those of the device you used last. Hints say what to press when you first need it, and stop once you have done it. They can be turned off under Picture and sound.
 
 ## Working a corner
 
@@ -65,7 +66,7 @@ What enemies react to is the share of your outline that they can see, arms inclu
 A phone running GyroPhone can replace the pad's motion sensors.
 
 1. Start the GyroPhone companion on the PC and connect the phone. It serves motion as "DSU" (cemuhook) on `127.0.0.1:26760`; the game finds it by itself, also when it starts later.
-2. The line in the top left corner reads "motion from phone (DSU)" once motion arrives. F1 tells whether a server was found without a phone.
+2. The start screen says in its lower right corner "Phone: gyro" once motion arrives, and whether GyroPhone was found without a phone. During play a line at the top right tells when that changes.
 3. Hold the phone the way you want to play and press Options, Menu or T to recentre.
 
 A phone preset that puts its buttons, sticks and triggers into the same DSU packets needs no virtual controller: the first touch makes the phone the controller, with the DualShock 4 column above (L1 is the ratchet that holds the gyro still). Without such a preset, buttons and sticks come from GyroPhone's virtual controller or any other pad. A Sony-style pad keeps all its buttons, and its own motion is ignored while the phone sends. On an Xbox-style pad, only while the phone sends: LB holds the gyro still (with the gyro off it leans with the stick, as without a phone), Menu recentres, the settings turn the gyro on and off, d-pad left and right set the sensitivity and d-pad down the lean mode.
@@ -87,6 +88,8 @@ Without a phone, `python Tests/fake_dsu_server.py` turns right and back, looks u
 
 - `Source/Peak/Core` holds the rules, with no Unreal in them: gyro, lean, ballistics, anatomy, physiology, weapons and the city.
 - `Source/Peak` connects them to Unreal.
+- `Core/Screens.h` lays out every screen without Unreal; `Tools/screens.py` draws them to pictures.
+- `Tools/preview/gun_view.cpp` draws what the player sees of their own gun, picture by picture, without Unreal: a shot, a burst, a reload, a change of guns.
 - `Tests` checks the rules without Unreal: `cmake -S Tests -B Tests/build && cmake --build Tests/build --config Release && ctest --test-dir Tests/build -C Release`. Every `*Tests.cpp` is its own program. `peak_core_tests --export-map map.json` writes the city out for a viewer.
 
 ## Graphics
@@ -101,8 +104,10 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 | Bounced light | constant | constant | constant | Lumen |
 | Reflections on wet floors | sky and lamps | screen space | screen space | Lumen |
 | Light cones in the dust, shadows from muzzle flashes | no | no | yes | yes |
+| Sheets of flame per fire | 2 | 3 | 3 | 4 |
+| Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 
-Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`.
+Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`; `Core/SoundPaths.h` finds the door or stair they are heard through, and `Tools/sound/render.cpp` writes them to WAV files.

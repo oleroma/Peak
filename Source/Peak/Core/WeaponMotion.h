@@ -1,6 +1,6 @@
 // How a gun is handled: what its parts do when it fires, how the hands reload it, and how its weight shows in recoil,
-// in turning, near walls and on the way up to the eye. Only what is drawn; the rules stay in Weapons.h and the aim is
-// never touched. Whatever is disturbed comes back to exactly where the player aims.
+// in turning, near walls and on the way up to the eye. The rules stay in Weapons.h. Whatever is disturbed comes back to
+// exactly where the player aims, and AimOff says how far a shot goes astray until then.
 // Gun frame as in Weapons.h. View frame: origin at the eye, x along the aim. Turns are pitch, yaw, roll in degrees,
 // signed as the engine's.
 #pragma once
@@ -156,9 +156,9 @@ inline Vec3 ShoulderedHold(WeaponId id, double aimed)
 	const auto between = [aimed](const Vec3& ready, const Vec3& up) { return ready * (1.0 - aimed) + up * aimed; };
 	switch (id)
 	{
-	case WeaponId::Glock17: return {};
+	case WeaponId::Glock17: return between({5, -7, 0}, {8, 0, 0}); // arms nearly straight
 	case WeaponId::AKM: return between({9, 0, 0}, {8, 0, -3});
-	case WeaponId::M870: return between({8, 0, 0}, {2, 0, -3});
+	case WeaponId::M870: return between({6, 0, 0}, {0, 0, -3}); // its pump is far away for the other hand
 	default: return between({9, 0, 0}, {11, 0, -3});
 	}
 }
@@ -180,7 +180,7 @@ inline double BoltCycle(WeaponId id, double seconds)
 	return u < Back ? std::sin(u / Back * Pi / 2) : u < Turn ? 1.0 : u < 1.0 ? 1.0 - std::pow((u - Turn) / (1.0 - Turn), 1.5) : 0.0;
 }
 /** When the action is fully open and the case flies. */
-inline double EjectSeconds(WeaponId id) { return id == WeaponId::M870 ? .29 : WorksOf(id).CycleSeconds * .3; }
+inline double EjectSeconds(WeaponId id) { return id == WeaponId::M870 ? .29 : WorksOf(id).CycleSeconds * .16; }
 
 /** Up to the eye with some weight: the gun starts slowly, swings up in an arc and settles without a stop. */
 struct AimPath
@@ -565,13 +565,13 @@ inline Script DrawScript(WeaponId id)
 	if (id == WeaponId::Glock17)
 	{
 		// Straight up out of the holster, together at the chest, then pressed out.
-		s.Gun = {{0, {-34, 9, -30}, {-62, 4, 6}}, {.26, {-27, 3, -11}, {-20, 0, 10}}, {.52, {-17, -4, 1}, {9, -2, 5}}, {.92, {.6, 0, .5}, {1.5, 0, 0}}, {1, {}, {}}};
+		s.Gun = {{0, {-32, 8, -25}, {-58, 4, 6}}, {.14, {-25, 3, -11}, {-20, 0, 10}}, {.42, {-15, -4, 1}, {9, -2, 5}}, {.92, {.6, 0, .5}, {1.5, 0, 0}}, {1, {}, {}}};
 		s.Hand = {{0, .12, free, GunPart::Body, {}}, AtRest(id, .56, 1, {0, -2, 0})};
 	}
 	else
 	{
 		const double heavy = GetWeapon(id).LoadedMassKg / 3.6;
-		s.Gun = {{0, {-14, -4, -36}, {-46, -34, 24}}, {.32, {-5, -3, -9}, {-8, -16, 13}}, {.66, {.5, 0, 1.6 * heavy}, {5.0 * heavy, 1, -3}}, {1, {}, {}}};
+		s.Gun = {{0, {-14, -4, -26}, {-46, -34, 24}}, {.25, {-5, -3, -8}, {-8, -16, 13}}, {.60, {.8, 0, 2.3 * heavy}, {6.5 * heavy, 1, -4}}, {.86, {-.5, 0, -.5 * heavy}, {-1.2 * heavy, 0, 1}}, {1, {}, {}}};
 		s.Hand = {{0, .10, free, GunPart::Body, {}}, AtRest(id, .60, 1, {2, -4, -4})};
 	}
 	s.Events = {{.3, GunSound::Draw, {}, {}}};
@@ -583,7 +583,9 @@ inline Script HolsterScript(WeaponId id)
 {
 	Script s;
 	s.Seconds = WorksOf(id).DrawSeconds * .5;
-	s.Gun = {{0, {}, {}}, id == WeaponId::Glock17 ? MotionKey{1, {-30, 8, -32}, {-55, 4, 6}} : MotionKey{1, {-12, -4, -38}, {-42, -30, 22}}};
+	// It turns over in the hands first and then drops away, so that the eye can follow it.
+	s.Gun = id == WeaponId::Glock17 ? std::vector<MotionKey>{{0, {}, {}}, {.45, {-7, 1, -2.5}, {8, 1, 8}}, {1, {-30, 8, -25}, {-55, 4, 6}}}
+		: std::vector<MotionKey>{{0, {}, {}}, {.45, {-2, -1.5, -1.5}, {4, -13, 14}}, {1, {-12, -4, -26}, {-42, -30, 22}}};
 	s.Hand = {AtRest(id, 0, .1), {.8, 1, {{-16, -17, -12}, {.8, .3, .5}, {0, .7, .7}, LeftGrip::Open}, GunPart::Body, {}}};
 	return s;
 }
@@ -606,6 +608,7 @@ struct GunInput
 	double AimAlpha = 0.0;    // the character's Ads, 0 to 1
 	double Handling = 1.0;
 	double Crouch = 0.0;
+	double KickScale = 1.0;   // less for a gun that rests on something
 	double FreeCm = 1e6;      // clear distance ahead of the eye along the aim
 	bool AtEdge = false;      // beside a corner the gun is raised without haste
 	double YawDeg = 0.0, PitchDeg = 0.0, RollDeg = 0.0; // the view with its recoil
@@ -628,6 +631,7 @@ struct GunPose
 	HandHold Left;                   // in the gun's frame; for LeftGrip::Hold the shape is HoldOf's
 	LeftGrip Grip = LeftGrip::Hold;
 	std::vector<FlyingCase> Cases;   // that left this frame
+	double AimOffPitch = 0.0, AimOffYaw = 0.0; // where the barrel of the last shot pointed beside the line of sight, still up from the shot before
 	std::vector<GunSound> Sounds;    // to be heard this frame
 };
 
@@ -802,12 +806,14 @@ private:
 			}
 			const double momentum = spec.RecoilVelocity() * spec.LoadedMassKg, mass = spec.LoadedMassKg + works.BodyMassKg;
 			// The same control over the gun as in PeakCharacter's kick of the view.
-			const double control = std::pow(std::max(in.Handling, .15), .7) * (1.0 + .18 * in.Crouch) * Lerp(.85, 1.0, in.AimAlpha);
-			const double back = 100.0 * momentum / mass / control;
+			const double control = std::pow(std::max(in.Handling, .15), .7) * (1.0 + .18 * in.Crouch) * Lerp(.85, 1.0, in.AimAlpha) / in.KickScale;
+			Result.AimOffPitch = SoftLimit(Recoil[3].At, 12.0); // the bullet is gone before its own kick moves anything
+			Result.AimOffYaw = SoftLimit(Recoil[4].At, 5.0);
+			const double back = PushScale * 100.0 * momentum / mass / control;
 			const double radius = works.TurnRadiusCm / 100.0;
-			const double turn = momentum * works.BoreOverSupport / 100.0 / (mass * radius * radius) * RadToDeg / control;
-			const double side = Dice.Range(-.22, .28);
-			Kick({-back, back * side * .12, back * .05}, {turn * Dice.Range(.9, 1.1), turn * side, turn * Dice.Range(-.5, .2)});
+			const double turn = (Now == WeaponId::Glock17 ? 1.35 : FlipScale) * momentum * works.BoreOverSupport / 100.0 / (mass * radius * radius) * RadToDeg / control;
+			const double side = Dice.Range(-.06, .12);
+			Kick({-back, back * side * .12, back * .16}, {turn * Dice.Range(.9, 1.1), turn * side, turn * Dice.Range(-.55, -.15)});
 			SinceShot = 0.0;
 			CaseIn = true;
 			Pumped = 0;
@@ -927,6 +933,13 @@ private:
 		const Vec3 place = hip * (1.0 - aim.Share) + sighted * aim.Share + Vec3{-Back, -3.0 * raised, -aim.DipCm - 5.0 * raised}, way = place - Place;
 		const double most = 370.0 * dt, far = Length(way);
 		Place = Fresh || far <= most ? place : Place + way * (most / far);
+		if (in.AimAlpha > .999 && LastAim <= .999 && LastAim > 0.0 && !in.AtEdge && !Fresh)
+		{
+			// The weight arrives a moment after the sights: it sinks into the shoulder, and the barrel stays on the target.
+			const double heavy = Clamp(mass / 3.6, .3, 1.1);
+			Kick({-16.0 * heavy, 0, -11.0 * heavy}, {0, 0, -34.0 * heavy});
+		}
+		LastAim = in.AimAlpha;
 		Vec3 at = Place;
 		Vec3 turn{Pitch - aim.DipCm * 1.4, 7.0 * raised, aim.RollDeg - 14.0 * raised};
 
@@ -978,10 +991,11 @@ private:
 		turn += Vec3{lagPitch, lagYaw, SoftLimit(Lag[1].At, 8.0) * .7 * Lerp(1.0, .25, aim.Share) + SoftLimit(Lag[3].At, 4.0) * 1.2 * loose};
 
 		// Recoil: the shoulder is a stiff spring, the wrists behind a pistol a softer one.
-		const double stiff = pistol ? 24.0 : 28.0;
+		const double stiff = pistol ? 27.0 : 26.0;
 		for (int i = 0; i < 6; ++i)
 		{
-			Recoil[i].Step(0.0, stiff, i < 3 ? .78 : pistol ? .72 : .62, dt);
+			// The barrel is back on the target before the next shot, the arms come forward behind it.
+			Recoil[i].Step(0.0, i < 3 || pistol ? stiff : 38.0, i < 3 ? .78 : pistol ? .85 : .7, dt);
 		}
 		ShapeFrame shaken = Around(works.Support, {SoftLimit(Recoil[3].At, 12.0), SoftLimit(Recoil[4].At, 5.0), SoftLimit(Recoil[5].At, 8.0)});
 		shaken.Origin += Vec3{SoftLimit(Recoil[0].At, 7.0), SoftLimit(Recoil[1].At, 3.0), SoftLimit(Recoil[2].At, 3.0)};
@@ -1039,6 +1053,8 @@ private:
 		Result.Grip = hand.Grip;
 	}
 
+	static constexpr double PushScale = 2.1, FlipScale = 2.4; // shoulder and wrists give more than their mass alone would
+
 	GunPose Result;
 	WeaponId Now = WeaponId::M4A1;
 	bool Out = false;
@@ -1060,11 +1076,22 @@ private:
 	DampedSpring Squeeze, Low, Space;
 	double LevelShare = 1.0, Pitch = 0.0, Back = 0.0;
 	Vec3 Place;
-	double LastYaw = 0.0, LastPitch = 0.0;
+	double LastYaw = 0.0, LastPitch = 0.0, LastAim = 0.0;
 	Vec3 LastVelocity;
 	Vec3 ShownAt, ShownTurn;
 	Leftover GunAt, GunTurn, HandLeft[3];
 	HandPoint ShownHand;
 	Random Dice{870};
 };
+
+/**
+ * The share of ShoulderedHold while a gun is handled. The pouches stay on the vest: a hand that reaches for one draws the gun
+ * in to the body, and it goes out again as the hand comes back.
+ */
+inline double HeldOut(WeaponId id, const GunPose& pose)
+{
+	const double ahead = pose.Gun.Point(pose.Left.At.Point(pose.Left.Wrist)).x; // of the eye
+	const double t = Ramp(ahead, 8.0, id == WeaponId::M870 ? 35.0 : 24.0);
+	return t * t * (3.0 - 2.0 * t);
+}
 }

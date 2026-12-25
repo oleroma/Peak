@@ -35,26 +35,6 @@ static void Sliders()
 	}
 }
 
-static void Shape()
-{
-	std::vector<bool> headings(22, false);
-	headings[0] = headings[5] = headings[8] = headings[17] = true;
-	const MenuShape shape(headings);
-	EXPECT(shape.Top >= 0.0 && shape.Top + shape.Height <= 1080.0); // all of it is on the screen
-	for (int i = 0; i < 22; ++i)
-	{
-		const double top = shape.Rows[static_cast<size_t>(i)];
-		EXPECT(shape.RowAt(0.0, top + 1.0) == i);
-		EXPECT(shape.RowAt(0.0, top + MenuShape::RowHeight - 1.0) == i);
-		EXPECT(shape.RowAt(MenuShape::Width, top + 1.0) == -1);
-	}
-	EXPECT(shape.RowAt(0.0, shape.Rows[5] - 1.0) == -1); // a heading
-	EXPECT(shape.Rows.back() + MenuShape::RowHeight <= shape.HintTop() + 1.0);
-	EXPECT_NEAR(MenuShape::BarShare(MenuShape::BarLeft - MenuShape::Width * 0.5), 0.0, 1e-9);
-	EXPECT(MenuShape::OnBar(MenuShape::BarLeft - MenuShape::Width * 0.5));
-	EXPECT(!MenuShape::OnBar(-MenuShape::Width * 0.5));
-}
-
 /** Turns, tilts or rolls a simulated pad and returns what the game made of it. */
 static GyroOutput MoveHand(const GyroSettings& settings, const Vec3& axis, double degrees)
 {
@@ -109,7 +89,6 @@ static void Hands()
 int main()
 {
 	Sliders();
-	Shape();
 	Hands();
 	return Report();
 }

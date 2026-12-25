@@ -25,6 +25,17 @@ def colour(material, x, y, default):
                 parameter_name="Color", default_value=unreal.LinearColor(*default))
 
 
+def whole_vector(material, x, y, name, default):
+    """A parameter with four numbers. The usual output of one has only three."""
+    parameter = node(material, unreal.MaterialExpressionVectorParameter, x, y,
+                     parameter_name=name, default_value=unreal.LinearColor(*default))
+    joined = node(material, unreal.MaterialExpressionAppendVector, x + 160, y)
+    LIB.connect_material_expressions(parameter, "", joined, "A")
+    if not LIB.connect_material_expressions(parameter, "A", joined, "B"):
+        raise RuntimeError(f"{name} has no fourth number")
+    return joined
+
+
 def scalar(material, x, y, name, default):
     return node(material, unreal.MaterialExpressionScalarParameter, x, y,
                 parameter_name=name, default_value=default)
@@ -661,6 +672,107 @@ float2 at = Card * 2.0 - 1.0;
 """
 
 
+MENISCUS = """
+// Blood stands on the floor with a rounded rim, which is where a lamp glints. Edge falls outwards, so its slope is the way down.
+float2 dx = ddx(Card), dy = ddy(Card);
+float turned = dx.x * dy.y - dx.y * dy.x;
+float2 slope = abs(turned) < 1.0e-12 ? float2(0.0, 0.0) : float2(ddx(Edge) * dy.y - ddy(Edge) * dx.y, ddy(Edge) * dx.x - ddx(Edge) * dy.x) / turned;
+slope *= 0.55 * smoothstep(0.075, 0.0, Edge) / max(1.0, length(slope));
+return normalize(float3(-slope, 1.0));
+"""
+
+BULLET_HOLE = """
+float turn = atan2(at.y, at.x);
+float chips = splat.value(at * 3.7 + seed) - 0.5, teeth = splat.value(at * 8.0 - seed) - 0.5;
+float r = length(at);
+float3 black = float3(0.004, 0.004, 0.004);
+if (Kind < 0.5)
+{
+    // Concrete: a small crater of broken stone, deepest at the hole. Hairline cracks run straight out of it.
+    float fine = splat.value(at * 27.0 + seed) - 0.5;
+    float rim = 0.31 + 0.22 * chips + 0.14 * teeth + 0.05 * fine - r;
+    float hole = 0.12 + 0.06 * chips + 0.03 * teeth - r;
+    float crack = -1.0;
+    for (int i = 0; i < 4; ++i)
+    {
+        float2 lot = float2(splat.dice(float2(seed, i + 41.0)), splat.dice(float2(i + 57.0, seed)));
+        float way = (i + 0.7 * lot.x) * 1.5708 + seed, far = lerp(0.40, 0.92, lot.y * lot.y);
+        float2 along = float2(cos(way), sin(way));
+        float out_there = dot(at, along), beside = dot(at, float2(-along.y, along.x)) + 0.05 * (splat.value(float2(out_there * 9.0 + seed, i * 7.0)) - 0.5);
+        crack = max(crack, min(0.013 * (1.0 - out_there / far) - abs(beside), out_there));
+    }
+    float grit = 0.82 + 0.30 * splat.value(at * 31.0 + seed) + 0.22 * splat.value(at * 67.0 - seed);
+    float3 broken = Color * grit * lerp(1.12, 0.40, smoothstep(0.32, 0.10, r - 0.10 * chips));
+    float dark = max(smoothstep(-0.05, 0.03, hole), step(rim, 0.0) * 0.85);
+    return float4(lerp(broken, black, dark), max(rim, crack));
+}
+if (Kind < 1.5)
+{
+    // Plasterboard: a clean hole, white powder around it, and the paint torn off in flakes.
+    float flake = 0.36 + 0.50 * (splat.value(at * 2.6 + seed) - 0.5) + 0.12 * teeth - r;
+    float hole = 0.17 + 0.05 * chips - r;
+    float3 white = Color * lerp(0.72, 1.1, smoothstep(0.0, 0.06, flake)) * (0.9 + 0.2 * splat.value(at * 23.0));
+    return float4(lerp(white, black, smoothstep(-0.03, 0.02, hole)), flake);
+}
+if (Kind < 2.5)
+{
+    // Wood: long pale splinters along the grain.
+    float across = at.x, along = at.y;
+    float fibre = splat.value(float2(across * 15.0 + seed, along * 1.3)) - 0.5;
+    float torn = 0.30 + 0.50 * fibre + 0.10 * chips - length(float2(across * 1.25, along * 0.52));
+    float hole = 0.13 + 0.06 * fibre - length(float2(across, along * 0.75));
+    float3 pale = Color * (0.72 + 0.6 * splat.value(float2(across * 30.0, along * 2.0 + seed)));
+    return float4(lerp(pale, black, smoothstep(-0.05, 0.02, hole)), torn);
+}
+if (Kind < 3.5)
+{
+    // Steel: a dent that is never quite round, with paint sprung off unevenly and scratched away to the side the bullet left by.
+    float2 way = float2(cos(seed), sin(seed));
+    float2 turned = float2(dot(at, way), dot(at, float2(-way.y, way.x)));
+    float oval = length(turned * float2(lerp(0.74, 0.95, splat.dice(float2(seed, 3.0))), 1.0) + 0.03 * chips);
+    float ring = 0.29 + 0.26 * chips + 0.14 * teeth - oval;
+    float hole = 0.16 + 0.07 * chips + 0.03 * teeth - oval;
+    float lip = smoothstep(0.09, 0.0, abs(hole + 0.05)) * saturate(0.55 + 1.6 * (splat.value(turned * 2.2 + seed) - 0.3));
+    float line_of = splat.value(float2(turned.x * 1.6 + seed, turned.y * 24.0));
+    float scratch = min(min(turned.x - 0.12, 0.30 + 0.55 * line_of - turned.x), min(0.20 - abs(turned.y), (line_of - 0.66) * 0.3));
+    return float4(lerp(Color * lerp(0.42, 1.7, max(lip, 0.7 * step(ring, 0.0))), black, smoothstep(-0.02, 0.02, hole)), max(ring, scratch));
+}
+// Cloth and carpet: a small dark hole with loose threads.
+float thread = 0.17 + 0.05 * chips + 0.16 * pow(splat.value(float2(turn * 5.0 + seed, 1.0)), 3.0) - r;
+return float4(lerp(Color, black, smoothstep(0.0, 0.05, thread)), thread);
+"""
+
+MUZZLE_FLASH = """
+float burst = splat.dice(float2(seed, floor(Clock * 90.0)));
+float3 deep = float3(0.55, 0.10, 0.012), warm = float3(1.0, 0.42, 0.09), hot = float3(1.5, 1.15, 0.62);
+if (Kind < 0.5)
+{
+    float r = length(at), turn = atan2(at.y, at.x);
+    float number = 3.0 + floor(splat.dice(float2(seed, 5.0)) * 3.0);
+    // Each petal has its own length, and noise tears its edge.
+    float around = turn / 6.2831853 + 0.5;
+    float which = floor(around * number), part = frac(around * number) - 0.5;
+    float reach = lerp(0.38, 0.95, splat.dice(float2(which + seed, burst * 37.0)));
+    float torn = splat.value(at * 5.0 + burst * 19.0) - 0.5, fine = splat.value(at * 13.0 - burst * 23.0) - 0.5;
+    float wide = (0.30 - 0.24 * saturate(r / reach)) * smoothstep(0.0, 0.10, r);
+    float petal = saturate((wide - abs(part) + 0.16 * torn + 0.10 * fine) * 5.0) * smoothstep(reach, reach * 0.35, r + 0.22 * torn);
+    float ball = exp(-r * r * 60.0) * 1.3 + 0.07 * exp(-r * r * 6.0) * (1.0 + 0.9 * torn);
+    float heat = petal * (0.25 + 0.75 * exp(-r * 4.0)) * (0.75 + 1.1 * fine) + ball;
+    float3 tone = lerp(lerp(deep, warm, smoothstep(0.05, 0.5, heat)), hot, smoothstep(0.55, 1.3, heat));
+    return tone * heat * Color * smoothstep(1.0, 0.8, r);
+}
+// Along the card from the muzzle at the left.
+float x = Card.x, y = at.y;
+float coarse = splat.value(float2(x * 5.0 - burst * 31.0, y * 2.2 + seed)) - 0.5, small = splat.value(float2(x * 13.0 + burst * 17.0, y * 6.0)) - 0.5;
+float width = 0.16 + 0.34 * exp(-pow((x - 0.24) * 6.5, 2.0)) + 0.40 * exp(-pow((x - 0.52) * 4.2, 2.0));
+width *= smoothstep(0.0, 0.04, x) * smoothstep(1.0, 0.45, x + 0.35 * coarse);
+float body = saturate((width - abs(y) + 0.5 * coarse * x + 0.26 * small) * 1.5);
+float heat = body * lerp(1.5, 0.45, x) * (0.8 + 0.9 * small);
+float3 tone = lerp(lerp(deep, warm, smoothstep(0.05, 0.45, heat)), hot, smoothstep(0.6, 1.2, heat));
+return tone * heat * Color * smoothstep(1.0, 0.85, abs(y));
+"""
+
+
 def build_stain(material):
     """Blood where it landed: a ragged blot with drops around it, and runs below it on a wall. Down the wall is down the card."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
@@ -691,40 +803,48 @@ for (int k = 0; k < 3; ++k)
 }
 return edge;
 """
+    card = node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100)
     shape = custom(material, -900, 0, code, FLOAT1,
                    Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
-                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100),
+                   Card=card,
                    Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
+    # Cut clean, so that nothing crawls when the eye moves. It looks soft because the thin rim lets the floor's light through.
     LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
-    # Thin at the rim and so a little brighter, almost black where it stands. More would read as an outline.
-    tone = custom(material, -500, -100, "return Color * lerp(0.8, 0.4, smoothstep(0.0, 0.14, Edge));", FLOAT3,
-                  Color=colour(material, -900, -200, (0.04, 0.0012, 0.0008, 1.0)), Edge=shape)
+    tone = custom(material, -500, -100, "return lerp(float3(0.075, 0.0040, 0.0025), Color, sqrt(smoothstep(0.0, 0.11, Edge)));", FLOAT3,
+                  Color=colour(material, -900, -200, (0.011, 0.0006, 0.0005, 1.0)), Edge=shape)
     LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.45, 0.10, smoothstep(0.0, 0.08, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(custom(material, -500, 320, "return lerp(0.24, 0.05, smoothstep(0.0, 0.05, Edge));", FLOAT1, Edge=shape), "", PROP.MP_ROUGHNESS)
+    LIB.connect_material_property(custom(material, -500, 440, MENISCUS, FLOAT3, Card=card, Edge=shape), "", PROP.MP_NORMAL)
 
 
 def build_hole(material):
-    """Where a bullet went in: a small black hole with a chipped, paler rim and cracks."""
+    """Where a bullet went in. Kind says into what, as in Core/HitMarks.h: 0 concrete breaks out in a crater, 1 plaster tears
+    its paint around a white rim, 2 wood splinters along its grain, 3 steel is dented and shines, 4 cloth only frays."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
-    code = SPLAT + """
-float r = length(at), turn = atan2(at.y, at.x);
-float chips = splat.value(at * 3.7 + seed) - 0.5, teeth = splat.value(at * 8.0 - seed) - 0.5;
-float rim = 0.52 + 0.55 * chips + 0.22 * teeth - r;
-float crack = 0.012 - abs(sin(turn * 1.5 + seed + 1.2 * chips)) * r * 0.5;
-crack = min(crack, 0.75 + 0.5 * chips - r);
-float hole = 0.24 + 0.10 * chips - r;
-return float3(max(rim, crack * 3.0), hole, max(crack * 3.0 - rim, 0.0));
-"""
-    shape = custom(material, -900, 0, code, FLOAT3,
-                   Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
-                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100))
-    LIB.connect_material_property(custom(material, -500, 200, "return Shape.x > 0.0 ? 1.0 : 0.0;", FLOAT1, Shape=shape), "", PROP.MP_OPACITY_MASK)
-    tone = custom(material, -500, -100, """
-float3 broken = Color * lerp(0.55, 1.15, saturate(Shape.x * 3.5));
-return lerp(broken, float3(0.004, 0.004, 0.004), saturate(max(smoothstep(-0.05, 0.03, Shape.y), Shape.z * 40.0)));
-""", FLOAT3, Color=colour(material, -900, -200, (0.26, 0.25, 0.235, 1.0)), Shape=shape)
-    LIB.connect_material_property(tone, "", PROP.MP_BASE_COLOR)
-    LIB.connect_material_property(node(material, unreal.MaterialExpressionConstant, -500, 320, r=0.95), "", PROP.MP_ROUGHNESS)
+    inputs = {
+        "Share": node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
+        "Card": node(material, unreal.MaterialExpressionTextureCoordinate, -1300, 100),
+        "Kind": scalar(material, -1300, 200, "Kind", 0.0),
+        "Color": colour(material, -1300, -200, (0.26, 0.25, 0.235, 1.0)),
+    }
+    # Colour, and how far inside its outline a point lies.
+    look = custom(material, -900, 0, SPLAT + BULLET_HOLE, FLOAT4, **inputs)
+    LIB.connect_material_property(custom(material, -500, 200, "return Look.a > 0.0 ? 1.0 : 0.0;", FLOAT1, Look=look), "", PROP.MP_OPACITY_MASK)
+    LIB.connect_material_property(mask(material, -500, -100, look, r=True, g=True, b=True), "", PROP.MP_BASE_COLOR)
+    LIB.connect_material_property(custom(material, -500, 320, "return Kind > 2.5 && Kind < 3.5 ? 0.38 : 0.95;", FLOAT1, Kind=inputs["Kind"]), "", PROP.MP_ROUGHNESS)
+
+
+def build_flash(material):
+    """Burning powder at a muzzle, on a card that is there for a frame or two. Kind 0 looks into it: a white heart and torn
+    petals from the slots of the flash hider. Kind 1 sees it from the side: a tongue with a knot where the gas catches fire."""
+    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
+    look = custom(material, -400, 0, SPLAT + MUZZLE_FLASH, FLOAT3,
+                  Color=colour(material, -800, -200, (3.0, 3.0, 3.0, 1.0)),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 0),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 100),
+                  Kind=scalar(material, -800, 200, "Kind", 0.0),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 280))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
 def build_glow(material):
@@ -755,42 +875,54 @@ def build_fire(material):
     build_blob(material, unreal.BlendMode.BLEND_ADDITIVE, (9.0, 2.6, 0.45, 1.0), 0.6)
 
 
-def build_flame(material):
-    """A sheet of fire that faces the eye. It is torn by noise that rises through it, dark where it is thin, with sparks above."""
-    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
-    code = """
-struct Fire
+AIR = """
+struct Air
 {
-    float dice(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+    // Whole numbers go into the sine, so neighbours agree to the last digit about the corner they share, whatever order
+    // the graphics card adds in. Anything else tears.
+    float4 dice(float2 cell) { return frac(sin(cell.x + cell.y * 57.0 + float4(0.0, 1.0, 57.0, 58.0)) * 43758.5453); }
     float value(float2 p)
     {
         float2 cell = floor(p), f = p - cell;
         f = f * f * (3.0 - 2.0 * f);
-        return lerp(lerp(dice(cell), dice(cell + float2(1, 0)), f.x), lerp(dice(cell + float2(0, 1)), dice(cell + float2(1, 1)), f.x), f.y);
+        float4 corner = dice(cell);
+        return lerp(lerp(corner.x, corner.y, f.x), lerp(corner.z, corner.w, f.x), f.y);
     }
     float torn(float2 p) { return 0.55 * value(p) + 0.29 * value(p * 2.1 + 7.3) + 0.16 * value(p * 4.3 + 3.1); }
 };
-Fire fire;
+Air air;
+"""
+
+
+def build_flame(material):
+    """A sheet of fire that faces the eye. It is torn by noise that rises through it, dark where it is thin, with sparks above."""
+    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
+    code = AIR + """
 float seed = floor(Share * 64.0) * 1.7;
 float clock = fmod(Clock, 600.0) * lerp(0.85, 1.15, Share) + seed;
 float x = Card.x * 2.0 - 1.0, y = 1.0 - Card.y;
 // The whole flame sways more the higher it gets.
-float bent = x + (fire.value(float2(y * 1.7 - clock * 1.3, seed)) - 0.5) * 1.1 * y + (Share - 0.5) * 0.35 * y;
-float coarse = fire.torn(float2(bent * 2.3 + seed, y * 1.9 - clock * 1.55));
-float fine = fire.torn(float2(bent * 5.5 - seed, y * 3.4 - clock * 2.5));
-float tall = 0.72 + 0.5 * (fire.value(float2(bent * 2.6 + seed, clock * 1.1)) - 0.5);
-float wide = 0.62 * sqrt(saturate(1.0 - y / tall)) * smoothstep(-0.06, 0.10, y);
-float body = wide - abs(bent) * 0.9;
-float heat = saturate((body + (coarse - 0.52) * (0.35 + 1.5 * y) + (fine - 0.5) * 0.45) * 2.1);
-heat *= smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.86, abs(x)) * smoothstep(1.0, 0.9, y);
-float3 tone = lerp(float3(0.42, 0.045, 0.004), float3(1.0, 0.30, 0.028), smoothstep(0.08, 0.45, heat));
-tone = lerp(tone, float3(1.7, 0.86, 0.22), smoothstep(0.5, 1.0, heat) * (1.0 - 0.6 * y));
-float3 look = tone * smoothstep(0.02, 0.35, heat) * lerp(0.55, 1.15, fine);
+float bent = x + (air.value(float2(y * 1.7 - clock * 1.3, seed)) - 0.5) * 0.9 * y + (Share - 0.5) * 0.35 * y;
+// Licks are drawn out along their way up, and pushed about by slower air.
+float coarse = air.torn(float2(bent * 3.1 + seed, y * 1.5 - clock * 1.7));
+float fine = air.torn(float2(bent * 8.0 - seed + 1.6 * coarse, y * 3.2 - clock * 2.9));
+float tall = 0.66 + 0.6 * (air.value(float2(bent * 3.4 + seed, clock * 1.2)) - 0.5);
+float wide = 0.66 * sqrt(saturate(1.0 - y / tall)) * smoothstep(-0.10, 0.10, y);
+float foot = 0.02 + 0.10 * bent * bent + 0.05 * air.value(float2(bent * 6.0, clock * 1.6)); // it does not stand on a line
+float body = wide - abs(bent) * 0.95;
+float heat = saturate((body + (coarse - 0.55) * (0.5 + 1.9 * y) + (fine - 0.5) * (0.35 + 0.5 * y)) * 1.7);
+heat *= smoothstep(foot - 0.02, foot + 0.09, y) * smoothstep(1.0, 0.8, abs(x)) * smoothstep(1.0, 0.85, y);
+// Soot shows between the licks: only the middle of the foot is really yellow, and nothing is white.
+float core = smoothstep(0.35, 0.95, heat) * (1.0 - 0.75 * y);
+float3 tone = lerp(float3(0.30, 0.030, 0.002), float3(1.0, 0.27, 0.022), smoothstep(0.05, 0.5, heat));
+tone = lerp(tone, float3(1.4, 0.56, 0.095), core);
+float3 look = tone * smoothstep(0.02, 0.5, heat) * lerp(0.35, 1.2, fine * fine * 1.7);
 // Sparks ride up faster than the flame and go out on the way.
 float2 grid = float2(x * 7.0 + 0.8 * sin(y * 5.0 + clock), y * 8.0 - clock * 3.4);
 float2 cell = floor(grid);
-float lot = fire.dice(cell + seed);
-float2 spot = grid - cell - 0.5 - 0.3 * float2(fire.dice(cell + 3.1) - 0.5, fire.dice(cell + 5.7) - 0.5);
+float4 lots = air.dice(cell + floor(Share * 64.0));
+float lot = lots.x;
+float2 spot = grid - cell - 0.5 - 0.3 * (frac(lots.yz * 97.0) - 0.5);
 look += float3(2.4, 0.75, 0.10) * step(0.90, lot) * smoothstep(0.10, 0.02, length(spot * float2(1.0, 0.55))) * smoothstep(0.15, 0.4, y) * smoothstep(1.0, 0.6, y) * smoothstep(0.85, 0.5, abs(x));
 return look * Color * Behind;
 """
@@ -800,6 +932,95 @@ return look * Color * Behind;
                   Clock=node(material, unreal.MaterialExpressionTime, -800, 80),
                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 160),
                   Behind=node(material, unreal.MaterialExpressionDepthFade, -800, 260, opacity_default=1.0, fade_distance_default=25.0))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+
+
+def build_plume(material):
+    """The smoke of one fire on one card that faces the eye, lit from below by the air. In the open it leans with the wind
+    and thins out. In a room, whose card is lower than five metres, it spreads under the ceiling instead."""
+    unlit(material, unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
+    code = AIR + """
+float share = floor(Share * 64.0) / 64.0, seed = share * 109.0;
+float high = 100.0 * length(AxisY); // of the card, cm
+float room = step(1.0, high) * step(high, 500.0);
+float x = Card.x * 2.0 - 1.0, up = 1.0 - Card.y;
+float clock = fmod(Clock, 900.0);
+float lean = AxisX.x / max(length(AxisX), 0.0001); // the wind blows along X, whichever side one looks from
+float middle = lerp(0.42 * lean * up * up, 0.0, room) + 0.05 * sin(up * 9.0 - clock * 0.7 + seed) * up;
+float spread = lerp(lerp(0.10, 0.50, sqrt(up)), 0.16 + 0.2 * up + 0.62 * smoothstep(0.72, 0.98, up), room);
+float2 p = float2((x - middle) * 2.6, up * lerp(6.5, 3.0, room) - clock * lerp(0.42, 0.55, room)) + seed;
+float warp = air.value(p * 0.9 + float2(3.7, clock * 0.05));
+p += 0.7 * (warp - 0.5);
+float puff = 0.52 * air.value(p) + 0.30 * air.value(p * 2.1 + 5.2) + 0.18 * air.value(p * 4.4 + 9.1);
+float off = (x - middle) / spread;
+float cover = smoothstep(0.05, 0.62, puff + 0.22 - 0.60 * off * off);
+cover *= smoothstep(0.03, 0.16, up) * smoothstep(1.0, 0.8, abs(x)) * lerp(1.0 - smoothstep(0.45, 1.0, up), smoothstep(1.0, 0.94, up) * 0.75, room);
+// Nobody gets a wall in the face who walks through it.
+cover = saturate(cover * Opacity * Near * Behind);
+float flicker = 0.82 + 0.12 * sin(clock * 7.0 + seed) + 0.08 * sin(clock * 17.3 + seed * 3.0);
+// Billows catch the fire on the side that faces down to it. The rest is soot against the sky.
+float lower = air.value(p + float2(0.0, 0.28));
+float facing = saturate(0.45 + 1.9 * (puff - lower));
+float3 hot = float3(1.0, 0.30, 0.055) * flicker * exp(-up * lerp(4.6, 2.2, room)) * (0.12 + facing * facing);
+float3 smoke = Color * (0.45 + 1.1 * puff) + hot * Heat;
+// Embers ride in it, and go out on the way.
+float2 grid = float2(x * 11.0 + 1.2 * sin(up * 7.0 + clock * 0.6), up * lerp(17.0, 6.0, room) - clock * lerp(1.1, 0.9, room));
+float2 cell = floor(grid);
+float4 lots = air.dice(cell + floor(Share * 64.0));
+float lot = lots.x;
+float2 spot = grid - cell - 0.5 - 0.5 * (frac(lots.yz * 97.0) - 0.5);
+float ember = step(0.93, lot) * smoothstep(0.075, 0.02, length(spot)) * smoothstep(0.75, 0.15, up) * smoothstep(1.25, 0.5, abs(off)) * Near;
+return float4(smoke * cover + float3(2.2, 0.62, 0.08) * ember, cover);
+"""
+    depth = node(material, unreal.MaterialExpressionPixelDepth, -1200, 500)
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1700, 700)
+    look = custom(material, -400, 0, code, FLOAT4,
+                  Color=colour(material, -800, -300, (0.016, 0.0155, 0.015, 1.0)),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -120),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, -40),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 40),
+                  Near=ramp(material, -900, 500, depth, *between(70.0, 320.0)),
+                  Behind=node(material, unreal.MaterialExpressionDepthFade, -800, 600, opacity_default=1.0, fade_distance_default=60.0),
+                  Heat=scalar(material, -800, 120, "Heat", 0.55), Opacity=scalar(material, -800, 200, "Opacity", 0.85),
+                  **{name: pin for name, pin in box_inputs(material, -1500, 700, position).items() if name in ("AxisX", "AxisY")})
+    LIB.connect_material_property(mask(material, -150, 0, look, r=True, g=True, b=True), "", PROP.MP_EMISSIVE_COLOR)
+    LIB.connect_material_property(mask(material, -150, 120, look, a=True), "", PROP.MP_OPACITY)
+
+
+def build_pall(material):
+    """The smoke of a whole city, hanging over it as one sheet: black where nothing burns, and lit from below where something
+    does. Opaque, so it costs a sky and nothing on top. PeakSkyline.cpp tells it where the fires are."""
+    unlit(material)
+    material.set_editor_property("two_sided", True)
+    fires = range(9)
+    code = AIR + """
+float2 at = (Card - 0.5) * Size; // metres from the middle of the sheet
+float2 p = at / 310.0 + float2(fmod(Clock, 36000.0) * -0.004, 0.0) + 200.0;
+p += 0.9 * (float2(air.value(p * 0.8 + 3.1), air.value(p * 0.8 + 41.7)) - 0.5);
+float distant = saturate(length(at) / 2600.0); // small billows go first, or they flicker
+float puff = 0.52 * air.value(p) + 0.30 * air.value(p * 2.2 + 5.2) + (0.18 * lerp(air.value(p * 4.9 + 9.1), 0.5, distant));
+float hang = smoothstep(0.30, 0.72, puff); // how low the smoke hangs there, and so how much light it gets
+float glow = 0.0;
+""" + "".join(f"""{{ float2 away = (at - Fire{n}.xy) / Fire{n}.z; float reach = 1.0 / (1.0 + dot(away, away)); glow += Fire{n}.w * reach * reach; }}
+""" for n in fires) + """
+// The haze in front swallows what is low over the horizon, but far fires still shine through it: this gives back most of it.
+float slant = sqrt(810000.0 + dot(at, at)) / 900.0;
+glow *= min(exp(0.36 * (slant - 1.0)), 9.0);
+float flicker = 0.93 + 0.05 * sin(Clock * 2.3) + 0.02 * sin(Clock * 7.1);
+float2 burst = (at - FlashAt.xy) / 520.0;
+float3 look = Color * (0.45 + 1.1 * hang) + Warm * glow * flicker * (0.10 + 1.25 * hang * hang);
+return look + float3(0.62, 0.72, 0.85) * FlashAt.z * (0.12 + hang) / (1.0 + dot(burst, burst));
+"""
+    look = custom(material, -400, 0, code, FLOAT3,
+                  Color=colour(material, -800, -300, (0.012, 0.0135, 0.0145, 1.0)),
+                  Warm=node(material, unreal.MaterialExpressionVectorParameter, -800, -180,
+                            parameter_name="Warm", default_value=unreal.LinearColor(0.34, 0.112, 0.03, 1.0)),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -60),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 0),
+                  Size=scalar(material, -800, 60, "Size", 16000.0),
+                  FlashAt=node(material, unreal.MaterialExpressionVectorParameter, -800, 120,
+                               parameter_name="FlashAt", default_value=unreal.LinearColor(0.0, 0.0, 0.0, 0.0)),
+                  **{f"Fire{n}": whole_vector(material, -1000, 200 + 120 * n, f"Fire{n}", (0.0, 0.0, 300.0, 0.0)) for n in fires})
     LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
@@ -855,7 +1076,7 @@ def build_city(material):
     unlit(material)
     code = """
 float share = floor(Share * 64.0) / 64.0;
-float3 body = Color * (float3(0.10, 0.15, 0.15) + float3(0.20, 0.33, 0.31) * saturate(dot(Facing, float3(-0.522, -0.668, 0.530)))) * lerp(0.6, 1.3, share);
+float3 body = Color * (float3(0.11, 0.145, 0.16) + float3(0.22, 0.31, 0.345) * saturate(dot(Facing, float3(-0.522, -0.668, 0.530)))) * lerp(0.6, 1.3, share);
 if (Facing.z > 0.6)
 {
     return body;
@@ -996,14 +1217,17 @@ MATERIALS = (
     ("M_Tiles", 1, build_tiles),
     ("M_Glass", 2, build_glass),
     ("M_Blood", 1, build_blood),
-    ("M_Stain", 3, build_stain),
-    ("M_Hole", 1, build_hole),
+    ("M_Stain", 5, build_stain),
+    ("M_Hole", 3, build_hole),
+    ("M_Flash", 1, build_flash),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
-    ("M_Flame", 1, build_flame),
+    ("M_Flame", 2, build_flame),
+    ("M_Plume", 1, build_plume),
+    ("M_Pall", 1, build_pall),
     ("M_Smoke", 2, build_smoke),
     ("M_LitPane", 2, build_lit_pane),
-    ("M_City", 1, build_city),
+    ("M_City", 2, build_city),
     ("M_Column", 1, build_column),
     ("M_Horizon", 1, build_horizon),
     ("M_Blink", 1, build_blink),

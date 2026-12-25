@@ -1,13 +1,84 @@
-// The settings menu without its drawing: where its lines are, how its sliders move, and what the
-// sensitivities mean for a real hand. Lengths are pixels on a screen 1080 high.
+// The menu without its drawing: which lines each page has, how the sliders move, and what the sensitivities mean for a real
+// hand. The controller knows what the lines do, Screens.h how they look.
 #pragma once
 
+#include <cstdint>
 #include <vector>
 
 #include "GyroAim.h"
 
 namespace PeakCore
 {
+namespace Screens { struct MenuView; }
+
+enum class MenuPage : uint8_t { Home, Aim, Picture, Controls, Credits, Count };
+
+enum class MenuItem : uint8_t
+{
+	// Home
+	Play, Aim, Picture, Controls, Checkpoint, Title, Credits, Quit,
+	// Aim: in the order a new player needs them
+	Mouse, AimScale, Stick, KeyDepth, GyroOn, GyroYaw, GyroPitch, GyroLean, LeanFollows, InvertPitch, InvertLean, Ratchet, Recentre, ResetAim,
+	// Picture
+	Graphics, Brightness, Fov, CameraMotion, Hints, Volume, ResetPicture,
+	Back,
+	Count
+};
+
+/** Title: the start screen, where there is no game to go back to. */
+inline std::vector<MenuItem> MenuRows(MenuPage page, bool title)
+{
+	switch (page)
+	{
+	case MenuPage::Home:
+		return title ? std::vector<MenuItem>{MenuItem::Play, MenuItem::Aim, MenuItem::Picture, MenuItem::Controls, MenuItem::Credits, MenuItem::Quit}
+			: std::vector<MenuItem>{MenuItem::Play, MenuItem::Aim, MenuItem::Picture, MenuItem::Controls, MenuItem::Checkpoint, MenuItem::Title, MenuItem::Quit};
+	case MenuPage::Aim:
+		return {MenuItem::Mouse, MenuItem::AimScale, MenuItem::Stick, MenuItem::KeyDepth, MenuItem::GyroOn, MenuItem::GyroYaw, MenuItem::GyroPitch, MenuItem::GyroLean,
+			MenuItem::LeanFollows, MenuItem::InvertPitch, MenuItem::InvertLean, MenuItem::Ratchet, MenuItem::Recentre, MenuItem::ResetAim, MenuItem::Back};
+	case MenuPage::Picture:
+		return {MenuItem::Graphics, MenuItem::Brightness, MenuItem::Fov, MenuItem::CameraMotion, MenuItem::Hints, MenuItem::Volume, MenuItem::ResetPicture, MenuItem::Back};
+	default:
+		return {}; // these are only read
+	}
+}
+
+/** A line whose value slides, and keeps sliding while the key is held. */
+inline bool IsSlider(MenuItem item)
+{
+	switch (item)
+	{
+	case MenuItem::Mouse: case MenuItem::AimScale: case MenuItem::Stick: case MenuItem::KeyDepth:
+	case MenuItem::GyroYaw: case MenuItem::GyroPitch: case MenuItem::GyroLean:
+	case MenuItem::Brightness: case MenuItem::Fov: case MenuItem::CameraMotion: case MenuItem::Volume:
+		return true;
+	default:
+		return false;
+	}
+}
+
+/** Changes by left and right, but in steps. */
+inline bool IsSwitch(MenuItem item)
+{
+	return item == MenuItem::GyroOn || item == MenuItem::LeanFollows || item == MenuItem::InvertPitch || item == MenuItem::InvertLean
+		|| item == MenuItem::Graphics || item == MenuItem::Hints;
+}
+
+/** Stands above the line. */
+inline const char* MenuHeading(MenuItem item)
+{
+	switch (item)
+	{
+	case MenuItem::Mouse: return "MOUSE, STICK AND KEYS";
+	case MenuItem::GyroOn: return "GYRO";
+	case MenuItem::ResetAim: return " ";
+	case MenuItem::Graphics: return "PICTURE";
+	case MenuItem::Volume: return "SOUND";
+	case MenuItem::ResetPicture: return " ";
+	default: return "";
+	}
+}
+
 struct SliderRange
 {
 	double Lowest = 0.0;
@@ -41,62 +112,6 @@ private:
 	{
 		const double step = value < FineBelow ? FineStep : Step;
 		return Clamp(std::round(value / step) * step, Lowest, Highest);
-	}
-};
-
-/** One panel in the middle of the screen, its lines from top to bottom, some with a heading above. */
-struct MenuShape
-{
-	static constexpr double Width = 760.0;
-	static constexpr double Padding = 30.0;
-	static constexpr double RowHeight = 33.0;
-	static constexpr double HeadingHeight = 34.0;
-	static constexpr double HintHeight = 100.0; // for the hint and the keys
-	static constexpr double BarLeft = Width * 0.50;
-	static constexpr double BarWidth = Width * 0.28;
-
-	std::vector<double> Rows; // the upper edge of each, from the top of the screen
-	double Top = 0.0;
-	double Height = 0.0;
-
-	explicit MenuShape(const std::vector<bool>& headings)
-	{
-		Height = Padding * 0.9 + HintHeight;
-		for (const bool heading : headings)
-		{
-			Height += RowHeight + (heading ? HeadingHeight : 0.0);
-		}
-		Top = (1080.0 - Height) * 0.5;
-		double y = Top + Padding * 0.4;
-		for (const bool heading : headings)
-		{
-			y += heading ? HeadingHeight : 0.0;
-			Rows.push_back(y);
-			y += RowHeight;
-		}
-	}
-
-	double HintTop() const { return Top + Height - HintHeight; }
-
-	/** X counts from the middle of the screen. Returns -1 between and beside the lines. */
-	int RowAt(double x, double y) const
-	{
-		for (size_t i = 0; i < Rows.size(); ++i)
-		{
-			if (std::fabs(x) <= Width * 0.5 && y >= Rows[i] && y < Rows[i] + RowHeight)
-			{
-				return static_cast<int>(i);
-			}
-		}
-		return -1;
-	}
-	/** Where X is along the bar: 0 to 1 on it. */
-	static double BarShare(double x) { return (x + Width * 0.5 - BarLeft) / BarWidth; }
-	/** A little beside the bar still counts, or its ends could not be reached. */
-	static bool OnBar(double x)
-	{
-		const double share = BarShare(x);
-		return share > -0.08 && share < 1.08;
 	}
 };
 
