@@ -10,7 +10,7 @@
   "files": [
    {
     "path": "Street/CatchBasin/CatchBasin.glb",
-    "sha256": "693fe112b00d20d83f56d48d59066a96cdf077bb19b736ff482146761a7b60b4",
+    "sha256": "f454764f615b6623fad9e138be19bcce2264c67ca56d424401c09b53642b8606",
     "bytes": 453440
    },
    {
@@ -99,12 +99,13 @@
     "normal": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
     "orm": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
     "tint": [
-     0.36,
-     0.31,
-     0.29
+     0.3,
+     0.27,
+     0.26
     ],
     "roughness": 0.95,
-    "metallic": 0.2
+    "metallic": 0.2,
+    "normal_strength": 1.6
    },
    "Kerb": {
     "color": "Street/Ground/Kerbs_Color.jpg",
@@ -127,12 +128,12 @@
     "normal": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
     "orm": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
     "tint": [
-     0.62,
-     0.56,
-     0.5
+     1.0,
+     0.94,
+     0.88
     ],
-    "roughness": 0.8,
-    "metallic": 0.7
+    "roughness": 0.62,
+    "metallic": 0.85
    }
   },
   "place": {
@@ -180,18 +181,18 @@
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/CoalCover/CoalCover.glb",
@@ -247,18 +248,18 @@
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/CoverGas/CoverGas.glb",
@@ -314,18 +315,18 @@
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/CoverUtility/CoverUtility.glb",
@@ -381,18 +382,18 @@
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/CoverWater/CoverWater.glb",
@@ -1572,6 +1573,132 @@
   ]
  },
  {
+  "id": "Street/KerbRamp",
+  "kind": "static_mesh",
+  "title": "Asphalt ramp at a kerb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us, with the CC0 textures asphalt_track, rusty_metal_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/KerbRamp/KerbRamp.glb",
+    "sha256": "dddf1ba2ff28fd31b65a846b7f6d21d0dd8c72b7b42b7730f559b1d49faee55c",
+    "bytes": 540136
+   },
+   {
+    "path": "Street/Ground/Kerbs_Color.jpg",
+    "sha256": "6ddba2ee20e16ce42de8368f55ffaa410c98cc392959e9cb70c0d693d49cdd7b",
+    "bytes": 1180485
+   },
+   {
+    "path": "Street/Ground/Kerbs_Normal.jpg",
+    "sha256": "6715b4c68ce9df6ce083f9ba36ad2007e68cd8b4dc8b2bc94232540e7e89949b",
+    "bytes": 3252042
+   },
+   {
+    "path": "Street/Ground/Kerbs_ORM.jpg",
+    "sha256": "9ea8c071368751d4d412a645a2016c3a7a113b9b34ae77ffcb80e155a1040ca5",
+    "bytes": 182791
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_03/rusty_metal_03_arm_2k.jpg",
+    "sha256": "56de7c23d6a02bab548a70784ad1542680f978c294904350994f43c626a59a01",
+    "bytes": 2197256,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_03/rusty_metal_03_diff_2k.jpg",
+    "sha256": "7bd898b6218ab9fb9ddbe07fa7706efb761552252f3e0dc78798b03fef2b2fa2",
+    "bytes": 2860689,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg",
+    "sha256": "3b4074ac7b6d9c489abcafd2dababfeedd9dc4b8d2d1156d48de4aee3f186543",
+    "bytes": 2697389,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/KerbRamp/KerbRamp.glb",
+  "materials": {
+   "Kerb": {
+    "color": "Street/Ground/Kerbs_Color.jpg",
+    "normal": "Street/Ground/Kerbs_Normal.jpg",
+    "orm": "Street/Ground/Kerbs_ORM.jpg"
+   },
+   "Patch": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "tint": [
+     2.2,
+     2.6,
+     2.8
+    ],
+    "roughness": 1.0
+   },
+   "Yellow": {
+    "color": "Surfaces/rusty_metal_03/rusty_metal_03_diff_2k.jpg",
+    "normal": "Surfaces/rusty_metal_03/rusty_metal_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/rusty_metal_03/rusty_metal_03_arm_2k.jpg",
+    "tint": [
+     0.95,
+     0.8,
+     0.62
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 17638,
+  "box_cm": [
+   [
+    -89.7,
+    -67.0,
+    -12.4
+   ],
+   [
+    89.7,
+    108.9,
+    2.2
+   ]
+  ]
+ },
+ {
   "id": "Street/KerbShort",
   "kind": "static_mesh",
   "title": "Granite kerb",
@@ -1788,18 +1915,18 @@
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/ManholeA/ManholeA.glb",
@@ -1855,18 +1982,18 @@
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/ManholeB/ManholeB.glb",
@@ -1917,23 +2044,23 @@
   "files": [
    {
     "path": "Street/ManholeC/ManholeC.glb",
-    "sha256": "ed633e8322b950f420b2f36334ce70309807c9d82e94de893ffcd5c387f47815",
-    "bytes": 198012
+    "sha256": "fe757b68c1ce328f7eb742e8389b5bbf5dd030459649a17ad4403fbdcadd67d9",
+    "bytes": 193908
    },
    {
     "path": "Street/Ground/Covers_Color.jpg",
-    "sha256": "aa82eb2bd32c51f967525ec4f643dc3d9032d8af404930216a497a2b461b9c4c",
-    "bytes": 1231453
+    "sha256": "a853d2505eddbaf9686226bed55efe6d9b63833ff7a5b1dbd3a687bc0c94479c",
+    "bytes": 1228695
    },
    {
     "path": "Street/Ground/Covers_Normal.jpg",
-    "sha256": "7dac237050ca4d79eb72b888670f717346098c7c6278b59b6e487fd919bad77c",
-    "bytes": 1913359
+    "sha256": "2e441280a8d35c898a46d14d0528abbdcefb46520e9f65f81591788a646bd38a",
+    "bytes": 1905861
    },
    {
     "path": "Street/Ground/Covers_ORM.jpg",
-    "sha256": "e1788df86abc1ab023609af27ba347ecf6db99ba3c60c4569cf49a1cfb08308e",
-    "bytes": 326559
+    "sha256": "e28cfcbb1696e0cc32404db572a7123e18372cee16a4fee09a589c914fec2c47",
+    "bytes": 306410
    }
   ],
   "main": "Street/ManholeC/ManholeC.glb",
@@ -1959,7 +2086,7 @@
    0.1
   ],
   "max_texture": 4096,
-  "triangles": 8305,
+  "triangles": 8304,
   "box_cm": [
    [
     -62.0,
@@ -2085,6 +2212,196 @@
     144.5,
     101.9,
     1.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/SteamStack",
+  "kind": "static_mesh",
+  "title": "Steam chimney",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_ground.py",
+  "changes": "Made by us, with the CC0 textures asphalt_track, metal_plate_02, rust_coarse_01, rusty_metal_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/SteamStack/SteamStack.glb",
+    "sha256": "cb75005ed47e9c18a359406b516aac4dc64ef4370e2438ec20633502ac790599",
+    "bytes": 215976
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "sha256": "064f8469a0f9e2a9581551926f02eb760992a9b3e2a3890ec6f6ac00d582944a",
+    "bytes": 2469962,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "sha256": "742d1d79560bd661d5871afc857e981e25dcd563bfd24385cbd063ebcaeef06c",
+    "bytes": 3779263,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "sha256": "d9c635867ed0e022580baac711e0dcff679f8301cd906dff162be1bfbad8cfcd",
+    "bytes": 3694762,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_track/asphalt_track_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "sha256": "7224eb8f7563ba0822fc882dff8d287049929a5cb17299f08004b1a3c3fe9e55",
+    "bytes": 4445975,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581",
+    "bytes": 2604239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "sha256": "1da6ddb0f455d53636754b3b629942e6aec2f77fafaf6a53cee102ec107854c1",
+    "bytes": 565185,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+    "sha256": "22f10597662e8d5268f79960d23c4a03790a2083f9f05d0680c3535152b26843",
+    "bytes": 3527204,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+    "sha256": "5b8801674fa53ff1b6f7853300f50aa7a1b31e69278554803bd957fe9fa7e392",
+    "bytes": 3519719,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+    "sha256": "495d3c87da059827ffaf49dae59f967cb3e0b187f4426ab0a47088c3fa83e50b",
+    "bytes": 3685688,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+    "sha256": "500189e41e84d017937608171370b18e862d2c6d808c2b98963b8e23642b1cd4",
+    "bytes": 705888,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a",
+    "bytes": 1952454,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "sha256": "a7aa9c3e4b6859c723c8e9dc5b96d7ed6eed863271358a91641c727555da75ce",
+    "bytes": 1307478,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/SteamStack/SteamStack.glb",
+  "materials": {
+   "Hole": {
+    "tint": [
+     0.0018,
+     0.0018,
+     0.0018
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Iron": {
+    "color": "Surfaces/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+    "normal": "Surfaces/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+    "orm": "Surfaces/rust_coarse_01/rust_coarse_01_arm_2k.jpg",
+    "tint": [
+     0.3,
+     0.27,
+     0.26
+    ],
+    "roughness": 0.95,
+    "metallic": 0.2,
+    "normal_strength": 1.6
+   },
+   "Orange": {
+    "color": "Surfaces/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "normal": "Surfaces/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+    "tint": [
+     0.95,
+     0.17,
+     0.015
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "normal_strength": 0.5
+   },
+   "Patch": {
+    "color": "Surfaces/asphalt_track/asphalt_track_diff_2k.jpg",
+    "normal": "Surfaces/asphalt_track/asphalt_track_nor_gl_2k.jpg",
+    "orm": "Surfaces/asphalt_track/asphalt_track_arm_2k.jpg",
+    "tint": [
+     2.2,
+     2.6,
+     2.8
+    ],
+    "roughness": 1.0
+   },
+   "White": {
+    "color": "Surfaces/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "normal": "Surfaces/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/rusty_metal_02/rusty_metal_02_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.9,
+     0.86
+    ],
+    "roughness": 0.75,
+    "metallic": 0.0,
+    "normal_strength": 0.5
+   },
+   "Worn": {
+    "color": "Surfaces/metal_plate_02/metal_plate_02_diff_2k.jpg",
+    "normal": "Surfaces/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/metal_plate_02/metal_plate_02_arm_2k.jpg",
+    "tint": [
+     1.0,
+     0.94,
+     0.88
+    ],
+    "roughness": 0.62,
+    "metallic": 0.85
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7116,
+  "box_cm": [
+   [
+    -65.1,
+    -63.3,
+    -0.4
+   ],
+   [
+    67.2,
+    65.1,
+    240.8
    ]
   ]
  },

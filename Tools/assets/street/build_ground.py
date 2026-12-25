@@ -355,8 +355,8 @@ def apron(kit, inner, outer, top, foot, material, random, rough=1.4, step=4.0, b
 
 
 def metals(kit):
-    kit.use("Iron", "rust_coarse_01", tile=95, tint=(0.36, 0.31, 0.29), roughness=0.95, metallic=0.2)
-    kit.use("Worn", "metal_plate_02", tile=70, tint=(0.62, 0.56, 0.50), roughness=0.8, metallic=0.7)
+    kit.use("Iron", "rust_coarse_01", tile=75, tint=(0.30, 0.27, 0.26), roughness=0.95, metallic=0.2, normal_strength=1.6)
+    kit.use("Worn", "metal_plate_02", tile=70, tint=(1.0, 0.94, 0.88), roughness=0.62, metallic=0.85)
     kit.plain("Hole", "#060606", rough=1.0)
 
 
@@ -416,10 +416,89 @@ def plate():
     return kit.finish(PACKAGE, title="Road plate", lods=[1.0, 0.5, 0.2], sharp=40)
 
 
+def ramp():
+    """A way up for wheels: asphalt laid against the kerb, as at every building site, and the yellow plate with domes on the flags behind it."""
+    kit = st.Kit("KerbRamp", seed=14)
+    random = np.random.default_rng(14)
+    kit.own("Kerb", STONES, tile=180)
+    kit.use("Patch", "asphalt_track", tile=200, tint=(2.2, 2.6, 2.8), roughness=1.0)
+    kit.use("Yellow", "rusty_metal_03", tile=150, tint=(0.95, 0.80, 0.62), roughness=0.9, metallic=0.0)
+    stone(kit, 4, material="Kerb")
+    nx, ny = 46, 26
+    lumps = ndimage.gaussian_filter(random.normal(0, 1, (nx + 1, ny + 1)), 1.6)
+    lumps = lumps / lumps.std() * 0.30 + random.normal(0, 0.07, (nx + 1, ny + 1))
+    edge = ndimage.gaussian_filter1d(random.normal(0, 1, nx + 1), 2.0) * 5
+    bm = bmesh.new()
+    grid = []
+    for i in range(nx + 1):
+        x = -89.5 + 179 * i / nx
+        side = min(max((89.5 - abs(x)) / 24, 0), 1)
+        side = side * side * (3 - 2 * side)
+        row = []
+        for k in range(ny + 1):
+            t = k / ny
+            y = 13.2 + (92 + edge[i] - 26 * (1 - side)) * t
+            lift = max(1 - t, 0) ** 1.08
+            z = ROAD + 0.1 + (13.0 * lift + lumps[i, k] * min(4 * t, 1) * min(8 * (1 - t), 1)) * side
+            row.append(bm.verts.new((x, y, z if 0 < k < ny and 0 < i < nx or k == 0 and side > 0.9 else min(z, ROAD - 0.4) if k == ny or i in (0, nx) else z)))
+        grid.append(row)
+    for i in range(nx):
+        for k in range(ny):
+            bm.faces.new((grid[i][k], grid[i][k + 1], grid[i + 1][k + 1], grid[i + 1][k]))
+    st._facing(bm, (0, 0, 1))
+    st._add_open(kit, bm, "Patch")
+    kit.box((-60.5, -67, 0.6), (60.5, -5.5, 1.75), "Yellow", bevel=0.3)
+    for i in range(20):
+        for k in range(10):
+            kit.lathe((-57 + 6 * i, -63.2 + 6 * k, 1.6), [(1.35, 0.0), (1.2, 0.35), (0.75, 0.58), (0.0, 0.62)], "Yellow", sides=8)
+    return kit.finish(PACKAGE, title="Asphalt ramp at a kerb", lods=[1.0, 0.45, 0.12], sharp=50)
+
+
+def stack():
+    """The orange and white chimney over a leaking steam pipe."""
+    kit = st.Kit("SteamStack", seed=15)
+    random = np.random.default_rng(15)
+    kit.use("White", "rusty_metal_02", tile=170, tint=(0.92, 0.90, 0.86), roughness=0.75, metallic=0.0, normal_strength=0.5)
+    kit.use("Orange", "rusty_metal_02", tile=170, tint=(0.95, 0.17, 0.015), roughness=0.75, metallic=0.0, normal_strength=0.5)
+    metals(kit)
+    kit.use("Patch", "asphalt_track", tile=200, tint=(2.2, 2.6, 2.8), roughness=1.0)
+    sides, r = 40, 30.0
+    dent = [(random.uniform(0, 6.28), random.uniform(20, 220), random.uniform(8, 20), random.uniform(0.5, 2.6)) for _ in range(11)]
+
+    def skin(z, way, radius):
+        push = sum(deep * math.exp(-((z - h) / wide) ** 2 - ((((way - at + math.pi) % (2 * math.pi)) - math.pi) * radius / wide) ** 2) for at, h, wide, deep in dent)
+        return radius - push
+    bands = [(12, 52), (52, 92), (92, 132), (132, 172), (172, 212), (212, 240)]
+    for n, (z0, z1) in enumerate(bands):
+        bm, rows = bmesh.new(), []
+        for z in np.linspace(z0, z1, 9):
+            radius = r + (0.0 if z > 14 else 0.6)
+            rows.append([bm.verts.new((skin(z, a, radius) * math.sin(a), skin(z, a, radius) * math.cos(a), z)) for a in np.linspace(0, 2 * math.pi, sides + 1)[:-1]])
+        for a, b in zip(rows, rows[1:]):
+            for i in range(sides):
+                bm.faces.new((a[i], a[(i + 1) % sides], b[(i + 1) % sides], b[i]))
+        bm.normal_update()
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if f.normal.x * c.x + f.normal.y * c.y < 0:
+                f.normal_flip()
+        st._add_open(kit, bm, "Orange" if n % 2 == 0 else "White")
+    kit.lathe((0, 0, 0), [(r + 0.2, 236.8), (r + 1.3, 237.0), (r + 1.3, 240.8), (r - 1.0, 240.8), (r - 1.4, 170.0), (0.0, 169.0), (0.0, 168.0), (r - 0.9, 168.0), (r + 0.2, 236.8)], "Hole", sides=sides)
+    kit.lathe((0, 0, 0), [(r - 1.0, 0.4), (r + 9.0, 0.4), (r + 9.0, 1.6), (r + 1.2, 2.2), (r + 0.9, 13.4), (r - 0.4, 13.4), (r - 1.0, 0.4)], "Iron", sides=sides)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + 0.2
+        kit.lathe(((r + 5.6) * math.sin(a), (r + 5.6) * math.cos(a), 1.3), [(0.0, 0.0), (1.4, 0.0), (1.4, 1.3), (0.0, 1.5)], "Worn", sides=6)
+    for z in (52, 132, 212):  # the straps that hold its parts together
+        kit.lathe((0, 0, 0), [(r - 0.5, z - 1.3), (r + 0.55, z - 1.3), (r + 0.55, z + 1.3), (r - 0.5, z + 1.3), (r - 0.5, z - 1.3)], "Worn", sides=sides)
+    apron(kit, (-36, -36, 36, 36), (-62, -58, 60, 63), 1.0, 0.12, "Patch", random, rough=2.4, step=6)
+    kit.box((-37, -37, -0.3), (37, 37, 1.05), "Patch", bevel=0.3)
+    return kit.finish(PACKAGE, title="Steam chimney", lods=[1.0, 0.4, 0.12], sharp=40)
+
+
 JOBS = {"Surfaces": surfaces}
 JOBS.update({name: (lambda name=name: flag(name, half=name == "FlagHalf")) for name in gp.FLAGS})
 JOBS.update({name: (lambda name=name: kerb(name)) for name in KERBS})
-JOBS.update({"CatchBasin": basin, "RoadPlate": plate,
+JOBS.update({"KerbRamp": ramp, "SteamStack": stack, "CatchBasin": basin, "RoadPlate": plate,
              "ManholeA": lambda: cover("ManholeA", "Water manhole", ["water"], 2600), "ManholeB": lambda: cover("ManholeB", "Sewer manhole", ["round"], 3200),
              "ManholeC": lambda: cover("ManholeC", "Square manhole", ["square"], 3000), "CoverUtility": lambda: cover("CoverUtility", "Utility lid", ["square"], 2200),
              "CoverWater": lambda: cover("CoverWater", "Water valve cover", ["water"], 700), "CoverGas": lambda: cover("CoverGas", "Gas valve cover", ["water"], 700),
