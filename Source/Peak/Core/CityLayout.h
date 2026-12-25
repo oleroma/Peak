@@ -5680,7 +5680,7 @@ private:
 	{
 		struct Stopped { double X, Y, Turn; Surface Body; bool Lit, Open; };
 		static constexpr Stopped Cars[] = {
-			{-2900, -1710, 0.4, Surface::White, true, true}, {-3110, -2110, -0.2, Surface::Steel, false, false}, {-2110, -2490, 2.9, Surface::Fabric, false, true},
+			{-2900, -1710, 0.4, Surface::White, true, true}, {-3322, -2018, -0.2, Surface::Steel, false, false}, {-2110, -2490, 2.9, Surface::Fabric, false, true},
 			{-1310, -2510, 0.1, Surface::DarkConcrete, true, true}, {-890, -2100, -0.4, Surface::Steel, false, false}};
 		const Frame street{{0, 0, -2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 		const auto free = [&](const Vec3& at)
