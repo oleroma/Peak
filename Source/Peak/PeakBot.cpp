@@ -132,7 +132,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	const bool bTreating = CareForSelf(*Me);
 	if (bTreating)
 	{
-		bExposed = false;
+		bExposed = bBursting = false; // the others count who is shooting
 	}
 	else if (PeekSide != 0.0)
 	{
