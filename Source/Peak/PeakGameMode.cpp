@@ -296,12 +296,16 @@ APeakCharacter* APeakGameMode::FindPlayer() const
 	return Controls ? Cast<APeakCharacter>(Controls->GetPawn()) : nullptr;
 }
 
-bool APeakGameMode::MayAppear(const FVector& Feet, double Distance) const
+bool APeakGameMode::MayAppear(const FVector& Feet, double Distance, bool bInView) const
 {
 	const APeakCharacter* Player = FindPlayer();
 	if (!Player || FVector::Dist(Player->GetActorLocation(), Feet) < Distance)
 	{
 		return false;
+	}
+	if (bInView)
+	{
+		return true;
 	}
 	const FVector Eye = Player->EyeLocation();
 	return !APeakBot::ClearLine(GetWorld(), Eye, Feet + FVector(0.0, 0.0, 165.0), Player)
