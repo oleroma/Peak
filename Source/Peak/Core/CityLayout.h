@@ -332,6 +332,7 @@ public:
 		BuildWay();
 		CutCorners();
 		BuildShells();
+		CoverTowers();
 		LinkNavigation();
 		KeepFiresOffRoutes();
 		DropWhatHangs();
@@ -6421,6 +6422,7 @@ private:
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
 	void BuildStreet();
+	void CoverTowers();
 	void Hide(size_t from);
 	void AddBetween(const Vec3& a, const Vec3& b, Surface s);
 	void Cover(const Footprint& shape, double low, double top, Surface s);

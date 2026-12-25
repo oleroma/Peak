@@ -3,6 +3,7 @@
 A street in which every second car is the same saloon looks copied. Hatchback, estate, off-roader and pick-up break the row.
 Sizes in cm, x is the front, y negative the driver's side. Sources and licences are in SOURCES and end up in Assets/CREDITS.md.
 """
+import math
 import pathlib
 import sys
 
@@ -126,6 +127,15 @@ def hatchback():
             wheels.append(v.loose(car, lambda lo, hi, n: lo[0] > x - 20 and hi[0] < x + 20 and min(lo[1] * y, hi[1] * y) > 30 and hi[2] < -5, "wheel"))
     shell = v.loose(car, lambda lo, hi, n: n > 100000, "shell")
     v.fit((-203, -84.5), (203, 84.5), 151, among=shell, wheels=wheels)
+    caps = lib.Shape(7)
+    for w in wheels:  # the maker's emblem sits in the middle of each rim: a plain cap instead
+        lo, hi = span(w)
+        x, y, z = (lo + hi) / 2
+        way = 1 if y > 0 else -1
+        v.drop(v.cut(w, lambda c, n, m: math.hypot(c.x - x, c.z - z) < 0.034 and c.y * way > y * way, "hub"))
+        caps.rod((x * 100, -y * 100, z * 100), (x * 100, (-hi[1] if y > 0 else -lo[1]) * 100 + way * 3.2, z * 100), 3.6, "Cap", sides=20, bevel=0.3)
+    v.look("Cap", colour="#141516", rough=0.35, metal=0.6)
+    v.adopt(caps)
     for objects, many in ((shell, 60000), (car, 45000), *((w, 7000) for w in wheels)):
         for q in objects:
             vl.slim(q, min(1, many / lib.triangles(q)))
