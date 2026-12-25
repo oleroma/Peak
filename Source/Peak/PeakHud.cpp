@@ -97,7 +97,7 @@ void APeakHud::DrawHUD()
 
 void APeakHud::Paint(const Sheet& Page)
 {
-	for (const Mark& Entry : Page.Marks)
+	for (const PeakCore::Mark& Entry : Page.Marks) // every engine object has a Mark of its own
 	{
 		const FLinearColor Ink(static_cast<float>(Entry.Ink.R), static_cast<float>(Entry.Ink.G), static_cast<float>(Entry.Ink.B), static_cast<float>(Entry.Ink.A));
 		if (Entry.Words.empty())
