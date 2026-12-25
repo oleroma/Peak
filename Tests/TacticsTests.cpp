@@ -93,12 +93,12 @@ double TurnSeconds(double degrees, double top, double acceleration, double dt)
 void TestFillLight()
 {
 	EXPECT(FillLight(LightField::Moonlight, 200) == 0.0 && FillLight(.3, 200) == 0.0);
-	EXPECT_NEAR(FillLight(1, 200), .6, 1e-9);
+	EXPECT_NEAR(FillLight(1, 200), .36, 1e-9);
 	double before = 0.0;
 	for (double light = 0.0; light <= 1.0; light += .05)
 	{
 		const double fill = FillLight(light, 200);
-		EXPECT(fill >= before && fill <= .6 * light);
+		EXPECT(fill >= before && fill <= .36 * light);
 		EXPECT(FillLight(light, 2000) <= .31 * fill + 1e-9 && FillLight(light, 900) <= fill);
 		before = fill;
 	}
