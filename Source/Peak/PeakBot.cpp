@@ -2229,8 +2229,16 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 			PhaseUntil = FMath::Min(PhaseUntil, Now);
 		}
 		// Back behind the corner after every burst, and never stay out with nothing to shoot.
-		if ((bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
+		if (Lowers > 0.0 || (bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
 		{
+			// First the muzzle goes down, then he goes back: otherwise it would catch on the corner.
+			constexpr double LowersFirst = 0.12;
+			Lowers = Lowers > 0.0 ? Lowers : Now;
+			if (Now - Lowers < LowersFirst)
+			{
+				bBurstDone = false;
+				return;
+			}
 			bExposed = false;
 			HiddenSince = Now;
 			PhaseUntil = Now + PeakCore::PeekRest(FMath::FRand(), FMath::FRand()) * Nerves.Rest();
@@ -2284,6 +2292,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	const double Needed = LeanNeeded(Me, PeekSide, FVector::ZeroVector);
 	PeekLean = FMath::Min((Needed > 0.0 ? Needed : PeakBotDetail::PeekDeg) + 4.0, PeakCore::LeanPose::FullLeanDeg.Now());
 	bExposed = true;
+	Lowers = 0.0;
 	ExposedAt = Now;
 	bSeenThisPeek = false;
 	PhaseUntil = Now + PeakCore::PeekStay(FMath::FRand()) * Nerves.Stay();
@@ -2291,10 +2300,18 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 
 bool APeakBot::HidesGun(const APeakCharacter& Me) const
 {
-	// The body takes the gun up as it goes out, and a short pause is not worth the way down.
-	constexpr double UpBefore = 0.15, LeastPause = 0.8;
-	return PeekSide != 0.0 && !bExposed && !bVisible && !bSuppress && FVector::Dist2D(PeekSpot, PeakBotDetail::FeetOf(Me)) <= 12.0
-		&& Me.HandsReadyFor(PeekSide < 0.0 ? -1 : 1) && PhaseUntil - Now > (bGunHidden ? UpBefore : LeastPause);
+	if (PeekSide == 0.0 || bSuppress || FVector::Dist2D(PeekSpot, PeakBotDetail::FeetOf(Me)) > 12.0 || !Me.HandsReadyFor(PeekSide < 0.0 ? -1 : 1))
+	{
+		return false;
+	}
+	if (!bExposed)
+	{
+		return !bVisible;
+	}
+	// He leans out with the muzzle low, looks, and brings the gun up once he sees somebody and it is past the corner.
+	constexpr double LooksFor = 0.45, PastCorner = 0.7;
+	const bool bOut = FMath::Abs(Me.LeanDeg()) >= PastCorner * PeekLean;
+	return Lowers > 0.0 || (bGunHidden && !(bOut && (bVisible || Now - ExposedAt > LooksFor)));
 }
 
 // Hands

@@ -41,7 +41,7 @@ public:
 		dt = Clamp(dt, 1e-5, .25);
 		const double slow = 1.0 - Ramp(speed, 190, 330);
 		Calm.Step(alert ? 0.0 : slow, 6.0, dt); // the arms hang when nothing hurries him
-		Steep.Step(alert ? slow : 0.0, 9.0, dt); // and whoever waits behind a wall keeps the muzzle off it
+		Steep.Step(alert ? slow : 0.0, 7.5, dt); // and whoever waits behind a wall keeps the muzzle off it
 		// Down it falls by itself, up it is thrown to the shoulder.
 		constexpr double Lowered = 19.0, Raised = 23.0;
 		Haste += ((across ? Lowered : Raised) - Haste) * (1.0 - std::exp(-25.0 * dt));
@@ -92,7 +92,7 @@ private:
 	{
 		switch (id)
 		{
-		case WeaponId::Glock17: return {{35.0, 3.0, 121.0}, {}, 12.0, 20.0, 0.0};
+		case WeaponId::Glock17: return {{38.0, 3.0, 114.0}, {}, 12.0, 30.0, 0.0};
 		case WeaponId::AKM: return {{13.0, 11.5, 144.0}, {-31.0, 0, -3.2}, 16.0, 33.0, 0.0};
 		case WeaponId::MP5A3: return {{13.0, 11.5, 143.0}, {-35.0, 0, -5.1}, 16.0, 33.0, 0.0};
 		case WeaponId::M870: return {{11.5, 11.0, 142.0}, {-36.5, 0, -9.0}, 27.0, 28.0, 0.0};
@@ -131,8 +131,9 @@ private:
 	{
 		if (id != WeaponId::Glock17)
 		{
-			rest.Down += 10.0 * Calm.X + 21.0 * Steep.X;
-			rest.Left += 34.0 * Calm.X;
+			rest.Down += 10.0 * Calm.X + 36.0 * Steep.X;
+			rest.Left += 34.0 * Calm.X - 16.0 * Steep.X;
+			rest.At += Vec3{1.0, 2.5, id == WeaponId::M870 ? -6.0 : -9.0} * Calm.X; // it hangs low, hands at the belt
 		}
 		// The shoulder holds a stock where it is, so that only the muzzle goes up and down.
 		const double loose = Length(rest.Butt) > 0.0 ? .35 : 1.0;

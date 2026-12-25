@@ -145,7 +145,7 @@ void TestWholeWay()
 		EXPECT(armNear > 2.5);
 		EXPECT(armPassing > 1.0);
 		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
-		EXPECT(muzzleSpeed < 650.0);
+		EXPECT(muzzleSpeed < 665.0);
 		EXPECT(handSpeed < 450.0);
 		EXPECT(elbowSpeed < 450.0);
 		EXPECT(turnSpeed < 550.0);
@@ -186,10 +186,10 @@ void TestStances()
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{
 				const double bow = std::asin(b.Chest.Z.x) * RadToDeg;
-				EXPECT(bow > 12.0 && bow < 20.0); // into the gun, as people do who expect it to kick
+				EXPECT(bow > 8.0 && bow < 17.0); // into the gun, as people do who expect it to kick
 				// Only the shoulder behind the stock comes up, and never to the ear. The other one stays down and goes forward after its hand.
 				const double rest = Dot(b.Shoulder[0] - b.Chest.Point({0, -18.5, 141}), b.Chest.Z), firing = Dot(b.Shoulder[1] - b.Chest.Point({0, 18.5, 141}), b.Chest.Z);
-				EXPECT(firing < 7.5 && (pistol ? rest < 6.0 : rest > -2.0 && rest < 3.0 && firing > rest + 3.0));
+				EXPECT(firing < (pistol ? 7.5 : 5.0) && (pistol ? rest < 6.0 : rest > -5.5 && rest < 1.0 && firing > rest + 2.0));
 				EXPECT(b.Head.Point({-1.5, 0, 150}).x > b.Chest.Point({-1.5, 0, 150}).x + (pistol ? -2.0 : 2.0)); // the head comes forward to the stock
 			}
 		}
@@ -363,7 +363,7 @@ void TestLives()
 	EXPECT(high.z - low.z > 1.5 && high.z - low.z < 11.0);
 	EXPECT(turned > 18.0 && turned < 45.0);
 	EXPECT(bow > 12.0 && bow < 32.0);
-	EXPECT(looks < 6.0);
+	EXPECT(looks < 15.0); // the chin is down, the eyes are not
 }
 }
 

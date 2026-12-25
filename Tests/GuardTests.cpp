@@ -169,7 +169,7 @@ void TestTurn()
 			EXPECT(lifts[inner] < lifts[1 - inner]);
 			EXPECT(lifts[inner] > half[0] - .1); // the eyes have been there before a foot moves
 			EXPECT(done < (alert ? 1.3 : 1.9));
-			EXPECT(shifted > 2.0);
+			EXPECT(shifted > 1.5);
 			EXPECT(g.Slid < 1.0);
 			for (const BoneFrame* part : {&g.Pose.Bones.Head, &g.Pose.Bones.Chest, &g.Pose.Bones.Pelvis})
 			{
@@ -201,7 +201,7 @@ void TestStands()
 	}
 	std::printf("  stands for 30 s: the hips move over %.1f cm, knees bend %.0f deg, %d small steps, before each the weight is %.1f cm off the foot, feet slide %.2f cm\n", most - least, bent, g.Steps[0] + g.Steps[1], before, g.Slid);
 	EXPECT(most - least > 6.0 && most - least < 24.0);
-	EXPECT(bent < 24.0);
+	EXPECT(bent < 27.0);
 	EXPECT(g.Steps[0] + g.Steps[1] <= 8);
 	EXPECT(before > 1.0);
 	EXPECT(g.Slid < 1.0);

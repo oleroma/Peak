@@ -851,6 +851,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 	{
 		const double side = i == 0 ? -1.0 : 1.0, firm = hold.Firm(i == 0);
 		Vec3 shoulder = chest.Point(bones.Body ? Vec3{0, 18.5 * side, 141} : Vec3{0, 20 * side, 142}), elbow;
+		shoulder += chest.Z * (-hold.Shouldered * Lerp(hold.Id == WeaponId::Glock17 ? 0.0 : 3.0, 5.5, hold.Carried)); // people who are used to a gun let their shoulders hang
 		ShapeFrame hand;
 		if (bones.Swinging)
 		{
@@ -878,7 +879,16 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			ShapeFrame holding = hold.Gun.Inside(grip.At);
 			Vec3 held = holding.Point(grip.Wrist);
 			const bool pistol = hold.Id == WeaponId::Glock17;
-			const HandTurn turn = TurnTowardsArm(hold.Id, i == 0);
+			HandTurn turn = TurnTowardsArm(hold.Id, i == 0);
+			if (pistol)
+			{
+				turn.Up += (i == 0 ? 15.0 : 20.0) * hold.Carried; // close to the chest the wrists stay straight too
+				turn.Right += (i == 0 ? 25.0 : -15.0) * hold.Carried;
+			}
+			else if (i == 1)
+			{
+				turn.Up += (hold.Id == WeaponId::M4A1 ? 24.0 : hold.Id == WeaponId::M870 ? 28.0 : 11.0) * hold.Carried; // loosely, so that the wrist stays straight while the muzzle hangs
+			}
 			const double carried = pistol ? hold.Carried : 0.0; // a stock stays in the shoulder of somebody who runs
 			double outside = hold.Shouldered * (1.0 - carried);
 			if (outside > 0.0 && i == 0 && hold.Left)
@@ -889,12 +899,13 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// Only the shoulder behind the stock comes up, and only as far as the butt needs to sit under the collar bone: the more he
 			// aims, the more. The other one hangs and goes forward after its hand. A pistol is held out by both alike. After photographs
 			// of soldiers and FM 3-22.9, 7-23: butt firmly in the shoulder, elbow close to the body, shoulders not rolled over.
-			shoulder += (chest.X * (3.0 + bones.Shrug) - chest.Y * bones.Shrug + chest.Z * (3.0 + 3.5 * bones.Shrug)) * (tucked * firm);
+			shoulder += (chest.X * (3.0 + bones.Shrug) - chest.Y * bones.Shrug + chest.Z * (2.0 + 2.5 * bones.Shrug)) * (tucked * firm);
 			shoulder += pistol ? (chest.X * 2.0 + chest.Z * 2.0) * (bones.Shrug * firm) : i == 0 ? chest.Z * (-2.0 * outside * firm) : Vec3{};
-			if (outside > 0.0 && turn.Up != 0.0)
+			const double turning = pistol ? hold.Shouldered : outside;
+			if (turning > 0.0 && turn.Up != 0.0)
 			{
 				// The wrist sinks behind the grip and comes round it towards the elbow.
-				const double rise = -turn.Up * outside * DegToRad, aside = turn.Right * outside * DegToRad;
+				const double rise = -turn.Up * turning * DegToRad, aside = turn.Right * turning * DegToRad;
 				const Vec3 x = RotateAround(holding.X, holding.Z, aside), y = RotateAround(holding.Y, holding.Z, aside);
 				holding = {holding.Origin, RotateAround(x, y, rise), y, RotateAround(holding.Z, y, rise)};
 				held = holding.Point(grip.Wrist);
@@ -910,7 +921,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// Elbows hang under the gun, the firing one a little further out. Those of a pistol spread, so that the shooter sees
 			// it between the forearms and not behind them.
 			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : Lerp(.62, .3, tucked);
-			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, 1.7, carried)) - chest.X * Lerp(.25, .55, carried);
+			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, 1.15, carried)) - chest.X * Lerp(.25, .55, carried);
 			const Vec3 bent = slid + along * x + RotateAround(Normalized(down - along * Dot(down, along)), along, swing) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
 			elbow = elbow * (1.0 - firm) + bent * firm;
