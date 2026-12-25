@@ -244,7 +244,9 @@ public:
 		Bound = bound;
 		Asked = side;
 		Handed = Trunk.Step(side, 18.0, dt); // the hands go first
-		const double ease = in.Carry * (1.0 - in.Alert), behind = in.Shouldered * (1.0 - ease);
+		Wary = Started ? Wary : GaitFollow{in.Alert, 0.0};
+		Wary.Step(in.Alert, in.Alert > Wary.X ? 9.0 : 3.0, dt); // a start goes through the head at once, and the stance opens after it
+		const double ease = in.Carry * (1.0 - Wary.X), behind = in.Shouldered * (1.0 - ease);
 		Under = Vec3{-3, -1, 0} * (1.0 - behind) + Vec3{Lerp(-8, -12, in.Aim), -9, 0} * behind; // the stock is in the shoulder, so he stands to the left of it
 		Fights = in.Hold * (1.0 - .8 * ease);
 		if (!Started || Length(in.Position - Last) > 250.0) // spawned, or put somewhere else
@@ -702,7 +704,7 @@ private:
 			const bool swaps = SinceSwap < .7 && otherAway > 5.0;
 			const Vec3 facing = Yawed({1, 0, 0}, in.YawDeg);
 			// Whoever sank into the knees to stop stands up first, on both feet, and then opens the stance.
-			const bool rises = Sunk.X > .3 && away < 48.0;
+			const bool rises = Sunk.X > .45 && away < 48.0;
 			// In a turn the foot on that side opens first, and the other one comes after.
 			const bool opens = Turns != 0.0 && std::min(error, otherAway) > 9.0;
 			const bool mine = rises ? false : swaps ? Dot(place - foot.At, facing) > Dot(otherPlace - other.At, facing) : opens ? (Turns > 0.0) == (i == 1) : error >= otherAway - 1e-9;
@@ -775,7 +777,8 @@ private:
 		const Vec3 all = Strides || (Braking && Outside > .5) ? Push * (1.0 / 560.0) : Vec3{};
 		Effort += (all * (1.0 / std::max(Length(all), 1.0)) - Effort) * (1.0 - std::exp(-12.0 * dt));
 		const double along = Dot(Effort, Heading);
-		Footing = Heading * -(along < 0.0 ? 30.0 * along : 16.0 * along) - (Effort - Heading * along) * 20.0;
+		// The last braking step comes down nearly where he will stand.
+		Footing = Heading * -(along < 0.0 ? Lerp(12.0, 30.0, Ramp(flat, 80, 420)) * along : 16.0 * along) - (Effort - Heading * along) * 20.0;
 		Fastest = std::max(flat, Fastest - 150.0 * dt);
 		// The knees take the speed: he is lowest when he comes to a halt, with both feet under him, and only then stands up again.
 		const double sinks = Brakes() * Ramp(Fastest, 120, 420);
@@ -1225,8 +1228,8 @@ private:
 		const double ready = hold * (1.0 - std::max(sprint, in.Carry)), carry = hold * in.Carry;
 		const double stance = Squared.Step(in.Stance * in.Shouldered, 9.0, dt) * ready, isosceles = std::max(stance, 0.0), bladed = std::max(-stance, 0.0);
 
-		const double relaxed = in.Shouldered * in.Carry * (1.0 - in.Alert) * up * (1.0 - Now.Run * walks) * (1.0 - Sunk.X); // on straight legs, as people stand and walk who have time
-		const double poised = in.Shouldered * carry * in.Alert * (1.0 - walks) * up; // waits behind a corner with the gun down, ready to bring it up
+		const double relaxed = in.Shouldered * in.Carry * (1.0 - Wary.X) * up * (1.0 - Now.Run * walks) * (1.0 - Sunk.X); // on straight legs, as people stand and walk who have time
+		const double poised = in.Shouldered * carry * Wary.X * (1.0 - walks) * up; // waits behind a corner with the gun down, ready to bring it up
 
 		// Somebody who means to shoot leans into the gun: weight over the front foot, back round, the shoulder up
 		// behind the stock and the head pushed out over it. Before the gun comes up it is half of that already.
@@ -1761,6 +1764,7 @@ private:
 	double Stance = 0.0;           // and where the feet belong to
 	double Turns = 0.0, SinceTurn = 1e9; // the side to which he is turning round, and the seconds since that began
 	double Hurry = 1.0;            // 0 for somebody who has nothing to fear
+	GaitFollow Wary;               // the same as his legs know it
 	GaitFollow Bears;              // 1 with the weight on the right leg, -1 on the left one
 	double Rests = .7, UntilShift = 2.0, Luck = .5; // the leg that he likes at the moment, as in Bears, and for how long yet
 	int Leaves = -1;               // the foot that is about to be lifted
