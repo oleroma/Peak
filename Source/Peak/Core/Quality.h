@@ -142,6 +142,7 @@ struct LensLook
 	float DarkestEv, BrightestEv; // how far the eye adapts. Equal: not at all, which is also free
 	float Highlights, Shadows;   // contrast left between a lamp, a dark corner and the rest of the picture. 1: all of it
 	float Shoulder;              // of the film: how softly what is too bright ends in white
+	float Moon;                  // lux
 };
 
 /** Real lamps are far brighter close by than on the floor, and Lumen lights the rooms. Then the sky needs no help, and dark rooms are dark. */
@@ -150,9 +151,9 @@ inline LensLook LensFor(QualityLevel level, const Features& on)
 	const QualityProfile& profile = ProfileOf(level);
 	if (!on.RealLamps)
 	{
-		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f};
+		return {profile.Ambient, 0.35f, profile.Bloom, profile.DarkestEv, profile.BrightestEv, 1.0f, 1.0f, 0.26f, 1.32f};
 	}
-	return {on.Lumen ? 1.5f : profile.Ambient, 0.04f, 0.4f, -0.5f, 0.6f, 0.75f, 0.9f, 0.32f};
+	return {4.5f, 0.013f, 0.4f, -0.6f, 0.6f, 0.75f, 0.9f, 0.32f, 2.64f};
 }
 
 /** Graphics built into the processor. The memory says nothing: some of them claim 8 GB of the PC's own. */

@@ -382,26 +382,40 @@ def draw_fires(level, shelf, made):
         light = light_like(made, "POINT", fire["candela"], fire["colour"], fire["reach"], shadow_soft_size=fire["radius"] * 0.01, use_soft_falloff=False)
         thing = show("Fire", light, Matrix.Translation(foot + (0.0, 0.0, fire["height"] * 0.01)))
         thing.visible_camera = False
-        # Crossed cards with drawn flames, until the real ones are there.
-        wide, high = fire["size"] * 0.013, fire["size"] * 0.026
-        points, uvs = [], []
-        for card in range(3):
-            turn = math.pi * card / 3 + number
-            side = np.array([math.cos(turn), math.sin(turn), 0.0]) * wide
-            points += [-side, side, side + (0.0, 0.0, high), -side + (0.0, 0.0, high)]
-            uvs += [(0, 0), (1, 0), (1, 1), (0, 1)]
-        mesh = quads("Flames", np.array(points))
-        corner_layer(mesh, "Card", uvs)
-        corner_layer(mesh, "Seed", np.full(len(points), number * 7.31 % 97.0))
-        mesh.materials.append(shelf.flames())
-        cards = show("Flames", mesh, Matrix.Translation(foot))
-        cards.visible_shadow = cards.visible_diffuse = False
+    draw_burning(level, shelf)
 
 
-def draw_moon():
-    """The numbers of PeakSky.cpp: 1.32 lux, FRotator(-32, 52, 0)."""
+def draw_burning(level, shelf):
+    """The flipbooks of flames and smoke, on cards that face the eye as PeakEffects.cpp sets them up."""
+    eye, sheets = np.array(level["eye"]), {}
+    for fire in level["fires"]:
+        for sheet, x, y, z, wide, tall, back, picture, mirrored, power in fire["cards"]:
+            foot = np.array([x, y, z])
+            towards = eye - foot - (0.0, 0.0, tall * 0.4)
+            towards /= max(np.linalg.norm(towards), 1e-4)
+            up = np.array([0.0, 0.0, 1.0]) - towards * towards[2] * back
+            up /= np.linalg.norm(up)
+            right = np.cross(up, towards)
+            right *= wide * 0.5 / max(np.linalg.norm(right), 1e-4)
+            points, uvs, powers = sheets.setdefault(int(sheet), ([], [], []))
+            points += [foot - right, foot + right, foot + right + up * tall, foot - right + up * tall]
+            across, down = picture % 8, picture // 8
+            left, end = (0.996, 0.004) if mirrored else (0.004, 0.996)
+            uvs += [((across + u) / 8.0, 1.0 - (down + v) / 8.0) for u, v in ((left, 0.996), (end, 0.996), (end, 0.004), (left, 0.004))]
+            powers += [power] * 4
+    for sheet, (points, uvs, powers) in sheets.items():
+        mesh = quads("Burning", np.array(points) * FLIP * 0.01)
+        corner_layer(mesh, "Sheet", uvs)
+        corner_layer(mesh, "Power", powers)
+        mesh.materials.append(shelf.burning(sheet))
+        thing = show("Burning", mesh)
+        thing.visible_shadow = thing.visible_diffuse = False
+
+
+def draw_moon(shelf):
+    """The numbers of PeakSky.cpp: FRotator(-32, 52, 0), and as many lux as beside real lamps."""
     light = bpy.data.lights.new("Moon", "SUN")
-    light.energy, light.angle = 1.32, math.radians(0.5357)
+    light.energy, light.angle = shelf.moon, math.radians(0.5357)
     light.color = [((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (168, 208, 230)]
     pitch, yaw = math.radians(-32.0), math.radians(52.0)
     way = Vector((math.cos(pitch) * math.cos(yaw), -math.cos(pitch) * math.sin(yaw), math.sin(pitch)))
@@ -539,7 +553,7 @@ def main():
     parser.add_argument("--samples", type=int)
     parser.add_argument("--reach", type=float, default=4000.0, help="cm around the eye that are drawn")
     parser.add_argument("--threads", type=int, default=2)
-    parser.add_argument("--ev", type=float, default=0.0, help="exposure as EV100, higher is darker")
+    parser.add_argument("--ev", type=float, default=-0.6, help="exposure as EV100, higher is darker")
     parser.add_argument("--noisy", action="store_true", help="without the noise filter")
     parser.add_argument("--keep", action="store_true", help="also saves the light in cd/m2 as <picture>.npy, for other exposures later")
     parser.add_argument("--beside", help="a picture of the game: also writes <picture>_beside.jpg")
@@ -563,7 +577,7 @@ def main():
     draw_lamps(level, lights)
     draw_fires(level, shelf, lights)
     draw_far(level, shelf, lights)
-    draw_moon()
+    draw_moon(shelf)
     shelf.sky()
     set_camera(level, size)
     ready = time.time()

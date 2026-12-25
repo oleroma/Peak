@@ -143,11 +143,7 @@ std::vector<Lamp> CityLamps(const CityLayout& city)
 					lamp.Block = n;
 					lamp.Level = (fault == LampFault::Dead || fault == LampFault::Dying) && !needed ? 0.0 : fault == LampFault::Buzzing ? 0.85 : 1.0;
 					const LampLook& look = LookOfLamp(city, b.Box.Origin, b.Box.Z);
-					lamp.Light = LightOfLamp(look, b.Half);
-					if (warm && look.Falloff < 1.5) // the lamps of flats and hotels
-					{
-						lamp.Light.Colour = {1.0, 0.6, 0.28};
-					}
+					lamp.Light = LightOfLamp(look, b.Half, warm && look.Falloff < 1.5);
 					lamp.Down = -b.Box.Z;
 					lamp.At = b.Box.Origin + lamp.Down * (b.Half.z + 0.5);
 					lamp.Along = b.Half.x >= b.Half.y ? b.Box.X : b.Box.Y;
@@ -358,6 +354,37 @@ void WriteFar(Writer& w, const CityLayout& city)
 	w.Close('}');
 }
 
+/** The cards with flames and smoke that APeakEffects::ShowSheets puts around a fire, half a minute after they began. */
+void WriteCards(Writer& w, const CityLayout& city, const Fire& fire, double seed, const Vec3& eye)
+{
+	const FireRoom room = RoomOf(city, fire);
+	const Vec3 front = Normalized({eye.x - fire.Position.x, eye.y - fire.Position.y, 0.0}), side{-front.y, front.x, 0.0};
+	w.Key("cards"); // sheet, foot (3), width, height, how far it leans back, picture, mirrored, brightness
+	w.Open('[');
+	const auto write = [&w](const FireCard& card, const Vec3& foot, double back, double power)
+	{
+		const double loop = 30.0 * FactsOf(card.Sheet).Rate * card.Pace / FirePictures + std::fabs(card.Start);
+		w.Open('[');
+		w.Whole(static_cast<long>(card.Sheet));
+		w.Place(foot);
+		w.Number(card.Width);
+		w.Number(card.Height);
+		w.Number(back);
+		w.Whole(static_cast<long>((loop - std::floor(loop)) * FirePictures));
+		w.Whole(card.Start < 0.0 ? 1 : 0);
+		w.Number(power);
+		w.Close(']');
+	};
+	const FireCard smoke = SmokeOf(PlumeOf(fire.Size, room.Above), seed);
+	write(smoke, fire.Position + front * smoke.Front + Vec3{0.0, 0.0, smoke.Up}, 0.3, 1.0);
+	for (int number = MostCards - 1; number >= 0; --number)
+	{
+		const FireCard flame = FlameOf(fire.Size, room, seed, number, std::atan2(side.y, side.x));
+		write(flame, fire.Position + side * flame.Side + front * flame.Front, 0.5, number == 2 ? 0.8 : 1.0);
+	}
+	w.Close(']');
+}
+
 void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 {
 	Writer w;
@@ -534,6 +561,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		w.KeyNumber("height", light.Height);
 		w.KeyNumber("reach", light.Reach);
 		w.KeyWay("colour", light.Colour);
+		WriteCards(w, city, fire, static_cast<double>(&fire - city.Fires.data() + 1) * 7.31, spot.Eye);
 		w.Close('}');
 	}
 	w.Close(']');

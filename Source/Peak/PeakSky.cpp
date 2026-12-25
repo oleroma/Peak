@@ -22,7 +22,7 @@ APeakSky::APeakSky()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
-	UDirectionalLightComponent* Moon = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
+	Moon = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
 	Moon->SetupAttachment(RootComponent);
 	Moon->SetMobility(EComponentMobility::Movable);
 	Moon->SetRelativeRotation(FRotator(-32.0, 52.0, 0.0)); // low enough to reach into the floors
@@ -103,6 +103,9 @@ void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCor
 	Ambient = Eye.Ambient;
 	// The haze in the street keeps its brightness, however little the sky gives to the rooms.
 	SkyLight->SetVolumetricScatteringIntensity(Profile.Ambient / Eye.Ambient);
+	// Beside real lamps the moon has to be stronger. The haze keeps its brightness here too.
+	Moon->SetIntensity(Eye.Moon);
+	Moon->SetVolumetricScatteringIntensity(1.32f / Eye.Moon);
 	ShowFlash();
 	Haze->SetVolumetricFog(Profile.Haze);
 	FPostProcessSettings& Look = Lens->Settings;

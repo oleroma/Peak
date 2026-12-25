@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "PeakSky.generated.h"
 
+class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
 class UPostProcessComponent;
 class USkyLightComponent;
@@ -33,6 +34,7 @@ public:
 private:
 	void ShowFlash();
 
+	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Moon;
 	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Haze;
 	UPROPERTY() TObjectPtr<USkyLightComponent> SkyLight;
 	UPROPERTY() TObjectPtr<UPostProcessComponent> Lens;

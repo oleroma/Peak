@@ -365,8 +365,7 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool b
 		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
 		Lamp.When = PeakCityMeshes::MomentOf(Mesh);
 		Lamp.Brightness = static_cast<float>(Shine.Brightness);
-		Lamp.Real = LightOfLamp(Shine, Half);
-		Lamp.Real.Colour = Colour;
+		Lamp.Real = LightOfLamp(Shine, Half, bCosy);
 		const FVector Long = Half.x > Half.y ? Tube.GetRotation().GetAxisX() : Tube.GetRotation().GetAxisY();
 		Lamp.Place = FTransform(FRotationMatrix::MakeFromXZ(Down, Long).ToQuat(), Tube.GetLocation() + Down * 8.0);
 

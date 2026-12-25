@@ -12,7 +12,7 @@ z up. `--draft` is 480 x 270 in under a minute, without it the picture is 1280 x
 | Option | |
 | --- | --- |
 | `--fov 90` | degrees across. 90 is what the player has |
-| `--ev 0` | exposure. The levels with bounced light keep it near 0, one more is half as bright |
+| `--ev -0.6` | exposure. The levels with bounced light keep it between -0.6 and 0.6, one more is half as bright |
 | `--beside game.jpg` | also writes `<picture>_beside.jpg`: the game on the left, the preview on the right |
 | `--reach 4000` | how far around the eye boxes, models and lamps are drawn, cm |
 | `--keep` | also writes the light itself as `<picture>.npy`, in cd/m², to develop it again with another exposure |

@@ -1,5 +1,6 @@
 """The materials of the game for Blender: the scanned surfaces, the pictures of the real models, and near relatives of the
 materials that Content/Python/init_unreal.py draws in shader code."""
+import ast
 import json
 import math
 import re
@@ -19,7 +20,7 @@ FOGS = ((0.022, 0.05), (0.05, 0.25))  # density and falloff, both per 1000 cm as
 MOST_FOG = 0.96
 FLOOR_LIGHT = (0.0185, 0.0265, 0.0252)  # what comes from below, where no surface is hit
 SKY_TINT = tuple(((v / 255.0 + 0.055) / 1.055) ** 2.4 for v in (255, 205, 195))
-LEAK = 0.35  # of the sky's light that Lumen lets into closed rooms, all of it from surfaces 10 m away
+LEAK = 0.35  # how much of 1.5 times the sky's light Lumen lets into closed rooms, all of it from surfaces 10 m away
 
 
 def table_of(code, name):
@@ -49,12 +50,16 @@ class Shelf:
         space = {}
         exec(source[source.index("NUMBERS = {"):source.index("# Sorts out")], space)  # our own two tables, without importing unreal
         self.numbers, self.colours = space["NUMBERS"], space["COLOURS"]
+        self.fires = json.loads((manifest / "fire.json").read_text(encoding="utf-8"))
+        source = (root / "Content" / "Python" / "peak_fire.py").read_text(encoding="utf-8")
+        self.fire_numbers = {name: ast.literal_eval(re.search(rf"^{name} = (\{{.*?\}})", source, re.M | re.S).group(1)) for name in ("FLAMES", "SMOKE")}
         self.car_lights, self.shades = level["car_lights"], level["shades"]
         self.glass_finish, self.glow_finish = level["glass_finish"], level["glow_finish"]
         self.eye = level["eye"]
-        # The sky light as strong as on the level with bounced light, which is the last.
+        # The sky and the moon as strong as LensFor has them beside real lamps, in its last line.
         quality = (root / "Source" / "Peak" / "Core" / "Quality.h").read_text(encoding="utf-8")
-        self.ambient = float(re.findall(r"(?:true|false), ([\d.]+)f,", quality)[-1])
+        lens = [float(number) for number in re.findall(r"-?[\d.]+(?=f)", re.findall(r"return \{([^}]*)\}", quality[quality.index("LensFor"):])[1])]
+        self.ambient, self.leak, self.moon = lens[0], LEAK * 1.5 / lens[0], lens[-1]
 
     def path(self, entry, name):
         for file in entry["files"]:
@@ -138,7 +143,7 @@ class Shelf:
         half of the time. Bounced light also finds a little of the sky on every surface, so that no room is quite black."""
         s.owner.cycles.emission_sampling = "NONE"
         plain = s.node("ShaderNodeBsdfDiffuse", {"Color": colour}).outputs[0]
-        leak = tuple(LEAK * self.ambient * sky * tint for sky, tint in zip(HAZE, SKY_TINT))
+        leak = tuple(self.leak * self.ambient * sky * tint for sky, tint in zip(HAZE, SKY_TINT))
         plain = s.add(plain, s.emission(leak, s.saturate(s.ray("Ray Length") * 0.1) * s.ray("Is Diffuse Ray")))
         return s.mix(plain, self.fogged(s, surface), s.ray("Is Camera Ray"))
 
@@ -324,15 +329,29 @@ class Shelf:
 
     # ------------------------------------------------------------ fire and sky
 
-    def flames(self):
+    def burning(self, number):
+        """M_RealFlames and M_RealSmoke of peak_fire.py, with the picture that belongs to this moment."""
+        entry = self.fires[number]
+        (kind, given), = entry["materials"].items()
+
         def build(s):
-            card, seed = s.attribute("Card")[0], s.attribute("Seed")[2]
-            x, y = card[0] * 2.0 - 1.0, card[1]
-            lick = s.noise(s.join(card[0] * 3.0 + seed, y * 1.6 + seed * 3.0, seed), 1.0, 3.0)
-            body = s.saturate(((1.0 - s.power(s.size(x), 1.6)) * (1.0 - y * 0.9) + (lick - 0.5) * 1.7 - y * 0.35) * 2.2) * s.saturate((1.0 - s.size(x)) * 5.0) * s.saturate((1.0 - y) * 4.0)
-            hot = s.lerp(self.solid(s, (1.6, 0.28, 0.03)), self.solid(s, (4.5, 2.0, 0.55)), body * body)
-            s.finish(s.mix(s.clear(), s.emission(hot), body))
-        return self.once("Flames", build)
+            sheet, power = s.image(self.path(entry, given["sheet"]), s.attribute("Sheet")[0])[0], s.attribute("Power")[2]
+            shown = power * self.clearness(s)
+            if kind == "smoke":
+                cover, below, above = (part * part for part in s.parts(sheet))
+                light = self.solid(s, (0.016, 0.0155, 0.015)) * (above * 0.85 + 0.15) + self.solid(s, (1.0, 0.30, 0.055)) * (below * 0.9 * self.fire_numbers["SMOKE"]["Heat"])
+                light, cover = light * cover, cover
+            else:
+                heat, thick, soot = s.parts(sheet)
+                thick, soot, kelvin = thick * thick, soot * soot, heat * 1000.0 + 900.0
+                part = 1.0 / 1600.0 - 1.0 / kelvin
+                tones = [s.exp(part * steep) * (tone * self.fire_numbers["FLAMES"]["Glow"]) for steep, tone in ((23024.0, 1.0), (27058.0, 0.19), (33000.0, 0.012))]
+                light = s.join(*tones) * thick + self.solid(s, (0.012, 0.0115, 0.011)) * soot
+                cover = 1.0 - (1.0 - thick) * (1.0 - soot)
+            left = 1.0 - s.saturate(cover * power)
+            s.finish(s.add(s.node("ShaderNodeBsdfTransparent", {"Color": s.join(left, left, left)}).outputs[0], s.emission(light * shown)))
+            s.owner.cycles.emission_sampling = "NONE"
+        return self.once(f"Burning{number}", build)
 
     def sky(self):
         """The haze for the eye. Everything else gets the light of PeakSky.cpp's sky light, which is stronger and tinted."""

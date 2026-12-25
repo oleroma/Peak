@@ -39,18 +39,18 @@ static void Panels(const CityLayout& city)
 		const LampLight light = LightOfLamp(look, b.Half);
 		street += &look == &StreetLamp ? 1 : 0;
 		EXPECT(light.Form == LampLight::Shape::Panel && light.Width > 0.0 && light.Length >= light.Width);
-		EXPECT((light.Candela > 100.0) == (&look == &StreetLamp));
+		EXPECT((light.Candela > 200.0) == (&look == &StreetLamp));
 		// At the edge of its reach a lamp is dimmer than moonlight, or one would see where its light is cut off.
-		EXPECT(light.Candela * 1.0e4 / (light.Reach * light.Reach) < 0.35);
+		EXPECT(light.Candela * 1.0e4 / (light.Reach * light.Reach) < 1.0);
 	}
 	EXPECT(lamps > 300 && street > 10);
 	EXPECT(buried <= lamps / 50);
 	std::printf("%d panels, %d of them in the street, %d behind something\n", lamps, street, buried);
 
-	// Straight under a ceiling lamp a grey carpet looks grey. Under a street lamp too, from twice as high.
+	// Straight under a street lamp there is as much light as under a ceiling lamp, from twice as high.
 	const LampLight office = LightOfLamp(CeilingLamp, {70, 14, 3}), road = LightOfLamp(StreetLamp, {14, 25, 4});
-	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 3.5, 1.5);
-	EXPECT_NEAR(road.Candela * 1.0e4 / (540.0 * 540.0), 5.0, 1.5);
+	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 9.5, 2.5);
+	EXPECT_NEAR(road.Candela * 1.0e4 / (540.0 * 540.0), 11.0, 2.5);
 }
 
 static void Shades(const CityLayout& city)
@@ -59,7 +59,7 @@ static void Shades(const CityLayout& city)
 	int buried = 0;
 	for (const ShadeLamp& lamp : lamps)
 	{
-		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 20.0 && lamp.Light.Reach > 300.0);
+		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach > 300.0);
 		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
 		// The glowing box of the lamp itself is around the light. Nothing else may be.
 		for (const Block& b : city.Blocks)
@@ -92,7 +92,7 @@ static void Shadows()
 
 static void Burning()
 {
-	EXPECT_NEAR(LightOfFire(90.0).Candela, 55.0, 0.1);
+	EXPECT_NEAR(LightOfFire(90.0).Candela, 130.0, 0.1);
 	for (double radius = 20.0; radius < 400.0; radius += 20.0)
 	{
 		const FireLight small = LightOfFire(radius), large = LightOfFire(radius + 20.0);
