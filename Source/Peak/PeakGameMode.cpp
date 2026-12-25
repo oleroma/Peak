@@ -1,5 +1,7 @@
 #include "PeakGameMode.h"
 
+#include "Core/Fires.h"
+
 #include "Components/CapsuleComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -126,9 +128,7 @@ void APeakGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 	{
 		for (const PeakCore::Fire& Fire : CityActor->Layout().Fires)
 		{
-			// Burning roofs around the map send up tall columns, a fire in a room only fills it to the ceiling.
-			const double Smoke = Fire.Size > 200.0 ? 5200.0 : Fire.Position.z < 200.0 ? 900.0 : 180.0;
-			EffectsActor->AddFire(Peak::ToUnreal(Fire.Position), Fire.Size, Smoke);
+			EffectsActor->AddFire(Peak::ToUnreal(Fire.Position), Fire.Size, PeakCore::RoomAbove(CityActor->Layout(), Fire.Position, 2600.0));
 		}
 	}
 	BallisticsActor = PeakGameModeDetail::SpawnFixture<APeakBallistics>(World);

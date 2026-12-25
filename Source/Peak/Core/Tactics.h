@@ -27,7 +27,7 @@ class LightField
 public:
 	static constexpr double Moonlight = 0.12;
 	/** A fire four times as big shines eight times as strong in PeakEffects.cpp, so it is felt less than three times as far. */
-	static double FireReach(double size) { return size <= 90.0 ? 12.0 * size : 1080.0 * std::pow(size / 90.0, 0.65); }
+	static double FireReach(double size) { return size <= 90.0 ? std::max(12.0 * size, 620.0) : 1080.0 * std::pow(size / 90.0, 0.65); }
 
 	struct Source
 	{

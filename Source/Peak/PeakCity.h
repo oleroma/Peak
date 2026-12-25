@@ -9,6 +9,7 @@
 class APeakProps;
 class APeakSkyline;
 class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
 class USpotLightComponent;
 struct FHitResult;
 
@@ -56,13 +57,20 @@ private:
 	};
 
 	/** Real light under the ceiling lamps among these instances. Windows and small bulbs only glow. */
-	void AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const FLinearColor& Color, bool bCanFail);
+	void AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool bCanFail);
+	/** How much of the power there is, 0 to 1, while the building shakes. */
+	void DimLamps(float Power, const FVector& Eye);
 	/** Shows what belongs to the present moment, with or without power. */
 	void Refresh();
 	bool IsPresent(int32 Mesh) const;
 
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Lamps;
 	TArray<int32> LampMeshes; // the mesh each lamp hangs from
+	TArray<float> LampBrightness;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> LitLooks; // of tubes, windows and screens
+	TArray<FLinearColor> LitColors;
+	TSet<int32> Dimmed;
+	float ShownPower = 1.0f;
 	TArray<FFaultyLamp> FaultyLamps;
 	bool bAfterBlast = true;
 	bool bPower = true;

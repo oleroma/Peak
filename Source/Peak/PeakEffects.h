@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Core/Skyline.h"
+#include "Core/Fires.h"
 #include "GameFramework/Actor.h"
 #include "PeakEffects.generated.h"
 
@@ -29,8 +29,8 @@ public:
 	void Dust(const FVector& At, const FVector& Normal);
 	/** Fire at the muzzle that lights the room for a frame, then a thread of smoke. Joules is the energy of the shot. */
 	void MuzzleFlash(const FVector& At, const FVector& Direction, double Joules, bool bOwnGun);
-	/** A fire that burns for the rest of the game. Smoke rises to SmokeHeight above it, or not at all at 0. */
-	void AddFire(const FVector& At, double RadiusCm, double SmokeHeightCm);
+	/** A fire that burns for the rest of the game. Its smoke fills the room above it, or rises into the open. */
+	void AddFire(const FVector& At, double RadiusCm, double RoomAboveCm);
 	/** Fires neither show nor light anything until the blast has happened. */
 	void SetFiresBurning(bool bBurning);
 	/** Tracers are drawn for one frame, so they are set again on every tick. */
@@ -71,12 +71,25 @@ private:
 	{
 		FVector At = FVector::ZeroVector;
 		double Radius = 0.0;
-		double SmokeHeight = 0.0;
 		double Seed = 0.0;
-		float Brightness = 0.0f;
+		PeakCore::Plume Smoke;
+		PeakCore::FireShine Shine;
+		float Lit = 0.0f; // its light comes and goes softly, 0 to 1
 	};
 
-	void AnimateFires();
+	/** Ash or a sheet of paper on its way down to the street. */
+	struct FFlake
+	{
+		FVector Position = FVector::ZeroVector;
+		double Floor = 0.0;
+		double Life = 0.0;
+		bool bOpen = false; // under the sky. The others wait and try again
+	};
+
+	void AnimateFires(double DeltaSeconds);
+	void AnimateAsh(double DeltaSeconds);
+	/** The shock of a blast far away: dust comes off the ceilings. */
+	void AnimateTremor();
 	/** Paper and ash in the holes near the player, and sparks where cables were cut. */
 	void AnimateHoles();
 	void HangWires();
@@ -105,6 +118,7 @@ private:
 	bool bMarkCards = false;
 	bool bFlameCards = false; // sheets of fire, or plain blobs without their material
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FallingAsh;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FireLights; // one per fire
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> PuffMeshes; // dust, then powder smoke
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> MuzzleFire;
@@ -121,6 +135,12 @@ private:
 	bool bHolesShown = true;
 
 	TArray<FFire> Fires;
+	PeakCore::FireRoster Roster; // which of them are drawn
+	double RosterWait = 0.0;
+	TArray<FFlake> Flakes;
+	bool bFlakesShown = false;
+	double LastTremor = -1.0; // the slot of the last one
+	bool bTracersShown = false;
 	bool bFiresBurn = true;
 	TArray<FParticle> Particles;
 	bool bParticlesShown = false;
