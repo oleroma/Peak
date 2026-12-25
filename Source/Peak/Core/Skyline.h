@@ -452,12 +452,23 @@ public:
 	static Vec3 LotCentre(int i, int j) { return {PlotX + i * Pitch, j * Pitch, GroundZ}; }
 
 	/** The ground beyond the last lots, and below all of them. */
-	static SkyBlock Rest()
+	SkyBlock Rest() const
 	{
 		SkyBlock ground;
 		ground.Centre = {PlotX, 0.0, GroundZ - 60.0};
 		ground.Half = {Reach * 1.4, Reach * 1.4, 10.0};
 		ground.Look = Front::Street;
+		// As much firelight in the air as before the last houses, or its edge is a blue line under the horizon.
+		int count = 0;
+		for (const SkyBlock& block : Blocks)
+		{
+			if (std::hypot(block.Centre.x - PlotX, block.Centre.y) > Reach * 0.8)
+			{
+				ground.Fire.z += block.Fire.z;
+				++count;
+			}
+		}
+		ground.Fire.z /= std::max(count, 1);
 		return ground;
 	}
 

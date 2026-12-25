@@ -123,7 +123,7 @@ void APeakSkyline::Build(const PeakCore::CityLayout& Layout)
 		Lots.Add(&Road);
 	}
 	AddBoxes(Roads, Lots, CityLook);
-	const PeakCore::SkyBlock Rest = PeakCore::Skyline::Rest();
+	const PeakCore::SkyBlock Rest = Plan.Rest();
 	AddBoxes(Ground, {&Rest}, CityLook);
 
 	TArray<TArray<FTransform>> Lamps;
