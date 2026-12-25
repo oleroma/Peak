@@ -850,8 +850,9 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 	for (int i = 0; i < 2; ++i)
 	{
 		const double side = i == 0 ? -1.0 : 1.0, firm = hold.Firm(i == 0);
-		Vec3 shoulder = chest.Point(bones.Body ? Vec3{0, 18.5 * side, 141} : Vec3{0, 20 * side, 142}), elbow;
-		shoulder += chest.Z * (-hold.Shouldered * Lerp(hold.Id == WeaponId::Glock17 ? 0.0 : 3.0, 3.5, hold.Carried)); // people who are used to a gun let their shoulders hang
+		const double loose = hold.Shouldered * hold.Carried; // how far the gun only hangs in his hands
+		Vec3 shoulder = chest.Point(bones.Body ? Vec3{0, Lerp(18.5, 20, loose) * side, 141} : Vec3{0, 20 * side, 142}), elbow;
+		shoulder += chest.Z * (-hold.Shouldered * Lerp(hold.Id == WeaponId::Glock17 ? 0.0 : 3.0, 1.5, hold.Carried)); // people who are used to a gun let their shoulders hang
 		ShapeFrame hand;
 		if (bones.Swinging)
 		{
@@ -900,7 +901,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// aims, the more. The other one hangs and goes forward after its hand. A pistol is held out by both alike. After photographs
 			// of soldiers and FM 3-22.9, 7-23: butt firmly in the shoulder, elbow close to the body, shoulders not rolled over.
 			shoulder += (chest.X * (3.0 + bones.Shrug) - chest.Y * bones.Shrug + chest.Z * (2.0 + 2.5 * bones.Shrug)) * (tucked * firm);
-			shoulder += pistol ? (chest.X * 2.0 + chest.Z * 2.0) * (bones.Shrug * firm) : i == 0 ? chest.Z * (-2.0 * outside * firm) : Vec3{};
+			shoulder += pistol ? (chest.X * 2.0 + chest.Z * 2.0) * (bones.Shrug * firm) : i == 0 ? chest.Z * (-Lerp(2.0, .5, loose) * outside * firm) : Vec3{};
 			const double turning = pistol ? hold.Shouldered : outside;
 			if (turning > 0.0 && turn.Up != 0.0)
 			{
