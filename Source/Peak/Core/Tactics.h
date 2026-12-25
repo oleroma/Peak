@@ -190,6 +190,41 @@ inline bool GoesRound(const FlankFacts& f)
 	return (f.MateBusy || stale || idle) && !f.SomebodyGoes && !f.Hurt && f.SinceSeen > (stale ? 0.4 : 1.2) && f.SinceNews < 12.0 && f.WayToGo > 250.0 && f.PostToEnemy < 2200.0;
 }
 
+/** Where an enemy has to look: the level direction from him to the men who fight him. Away from it is his side or his back. */
+inline Vec3 FrontOf(const Vec3& enemy, const Vec3& me, const std::vector<Vec3>& mates)
+{
+	Vec3 sum{0.0, 0.0, 0.0};
+	const auto add = [&](const Vec3& man)
+	{
+		const Vec3 way{man.x - enemy.x, man.y - enemy.y, 0.0};
+		const double length = Length(way);
+		if (length > 1.0)
+		{
+			sum = sum + way * (1.0 / length);
+		}
+	};
+	for (const Vec3& mate : mates)
+	{
+		add(mate);
+	}
+	if (Length(sum) < 0.3)
+	{
+		add(me); // nobody else, or they are all around him
+	}
+	const double length = Length(sum);
+	return length > 1e-6 ? sum * (1.0 / length) : Vec3{1.0, 0.0, 0.0};
+}
+
+/** Whoever has only just come back is not shot at before he shoots himself. */
+inline bool IsSpared(double secondsBack, bool hasFired)
+{
+	return secondsBack < CrewTuning::FreshStartSeconds && !hasFired;
+}
+
+constexpr double SparedAwareness = 0.6; // of 1, how far he can notice them until then
+
+constexpr int FlankTries = 3; // a mate in the way is no reason to turn back
+
 /**
  * A way to the side or the back of an enemy who looks along the front, a level direction of length 1. It keeps out of his
  * sight as well as a map can tell: never nearer to him in front than the start is. Empty when there is none worth walking.

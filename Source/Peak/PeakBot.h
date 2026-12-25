@@ -192,6 +192,7 @@ private:
 	struct FHeard
 	{
 		double LastShot = -1000.0;
+		bool bFired = false; // ever
 		PeakCore::WeaponId Gun = PeakCore::WeaponId::Count;
 		int32 Ammo = 0;
 	};
