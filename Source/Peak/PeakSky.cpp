@@ -14,7 +14,7 @@ namespace PeakSkyLook
 const FLinearColor FloorColor(0.0185f, 0.0265f, 0.0252f);
 // Brighter than the buildings in it, so that they stand out as silhouettes. Concrete dust in moonlight: grey, hardly blue.
 // As bright as the teal it was before.
-const FLinearColor HazeColor(0.018f, 0.0275f, 0.0275f);
+const FLinearColor HazeColor(0.0200f, 0.0265f, 0.0330f);
 const FLinearColor FlashColor(0.060f, 0.075f, 0.085f);
 }
 
