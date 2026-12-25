@@ -13,6 +13,7 @@
 #include "PeakGameMode.h"
 #include "PeakPlayerController.h"
 #include "PeakStory.h"
+#include "PeakTypes.h"
 #include "Rendering/SlateRenderer.h"
 
 using namespace PeakCore;

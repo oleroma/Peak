@@ -106,9 +106,9 @@ public:
 	bool IsActive() const { return Vitals.Conscious(); }
 	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
 	const PeakCore::CornerPeek& Peeking() const { return Corner; }
-	const PeakCore::CornerShot& RoundCorner() const { return Round; }
+	const PeakCore::CornerShot& RoundCorner() const { return Outreach; }
 	/** While the gun is out round a corner, looking turns the hand instead of the view. */
-	void TurnHand(const FVector2D& Degrees) { Round.Turn(Degrees.X, Degrees.Y); HandTurned += Degrees * PeakCore::CornerTuning::HandSpeed.Now(); }
+	void TurnHand(const FVector2D& Degrees) { Outreach.Turn(Degrees.X, Degrees.Y); HandTurned += Degrees * PeakCore::CornerTuning::HandSpeed.Now(); }
 	const PeakCore::HandSwap& GunHands() const { return Swap; }
 	/** What the hands feel of where a gun round a corner points. Only of the player. */
 	const PeakCore::HandLine& FeltAim() const { return Felt; }
@@ -195,7 +195,7 @@ private:
 
 	/** Where the gun points relative to the view: sway, and whatever a hit does to it. */
 	/** The hand against the view, for a gun round a corner. */
-	FQuat HandTurn() const { return FRotator(Round.PitchDeg() + Recoil.PitchDeg() * KickToHand, Round.YawDeg() + Recoil.YawDeg() * KickToHand, Round.RollDeg()).Quaternion(); }
+	FQuat HandTurn() const { return FRotator(Outreach.PitchDeg() + Recoil.PitchDeg() * KickToHand, Outreach.YawDeg() + Recoil.YawDeg() * KickToHand, Outreach.RollDeg()).Quaternion(); }
 	FQuat GunOffset() const { return FRotator(Sway.Y + Reaction.PitchDeg(), Sway.X + Reaction.YawDeg(), 0.0).Quaternion(); }
 
 	/** The eye with the body's movement in it. The camera, the gun and the shot all start here, so they always agree. */
@@ -213,7 +213,7 @@ private:
 	PeakCore::LeanWeight GunWeight;
 	PeakCore::HandSwap Swap;                       // which hand and shoulder have the gun
 	PeakCore::HandLine Felt;
-	PeakCore::CornerShot Round;                    // the gun out alone, and the controller with it
+	PeakCore::CornerShot Outreach;                 // the gun out alone, and the controller with it
 	FVector2D HandTurned = FVector2D::ZeroVector;  // by the player, since the last frame
 	double KickToHand = 0.0;                       // 1 while a shot throws the hand and not the head
 	PeakCore::BodyMotion Motion;
