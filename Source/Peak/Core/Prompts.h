@@ -1,60 +1,105 @@
-// Which key does what on which device, and which device the names on the screen are for.
+// What to press, in the words of the controller that is in the player's hands, and which one that is. A text names the action in braces,
+// "{reload} Reload", and Prompted turns that into "[R] Reload" or "[Square] Reload". Square brackets are drawn as a key.
 #pragma once
 
 #include <algorithm>
+#include <string>
 
 #include "Physiology.h"
 
 namespace PeakCore
 {
+/** Other pads have their buttons named as on an Xbox pad. A phone whose preset sends a Sony pad's buttons counts as one. */
 enum class InputDevice { Keyboard, SonyPad, OtherPad };
-inline constexpr int InputDevices = 3;
 
-/** A control that is named in a short line on the screen. */
-enum class Prompt { Bandage, Lean, LeanByStick, HoldGyro, Recentre, Skip, Settings, Press, Back, Count };
-
-/** Short names, for the middle of a sentence. One per InputDevice. */
-inline const char* KeyOf(Prompt what, InputDevice device)
+struct HandsOn
 {
-	static constexpr const char* names[static_cast<int>(Prompt::Count)][InputDevices] = {
-		{"H", "D-pad up", "D-pad up"},
-		{"hold Q or E", "roll the pad", "roll the phone"},
-		{"hold Q or E", "hold L1 and move the right stick", "hold LB and move the right stick"},
-		{"Tab", "L1", "LB"},
-		{"T", "Options", "Menu"},
-		{"Enter", "Share", "View"},
-		{"Esc", "Share", "View"},
-		{"Enter", "Cross", "A"},
-		{"Esc", "Circle", "B"}};
-	return names[static_cast<int>(what)][static_cast<int>(device)];
-}
+	InputDevice Pad = InputDevice::Keyboard;
+	bool Gyro = false;  // motion arrives and is switched on
+	bool Phone = false; // and it comes from a phone
 
-struct HelpLine
-{
-	const char* Action;
-	const char* Keys[InputDevices];
+	bool operator==(const HandsOn& o) const { return Pad == o.Pad && Gyro == o.Gyro && Phone == o.Phone; }
+	bool operator!=(const HandsOn& o) const { return !(*this == o); }
 };
 
-/** The table of all controls. */
-inline constexpr HelpLine HelpLines[] = {
-	{"Move", {"W A S D", "Left stick", "Left stick"}},
-	{"Look", {"Mouse", "Turn and tilt the pad, right stick", "Right stick, or phone"}},
-	{"Lean", {"Hold Q or E, or Alt + mouse", "Roll the pad", "LB + right stick, or roll phone"}},
-	{"Lean with the gyro off", {"", "L1 + right stick", "LB + right stick"}},
-	{"Fire / aim", {"Left / right button", "R2 / L2", "RT / LT"}},
-	{"Sprint", {"Shift", "L3", "Left stick press"}},
-	{"Crouch", {"C or Ctrl, hold", "Circle, press again to stand", "B, press again to stand"}},
-	{"Jump", {"Space", "Cross", "A"}},
-	{"Reload", {"R", "Square", "X"}},
-	{"Weapon", {"1 - 5, wheel", "Triangle", "Y"}},
-	{"Bandage a wound", {"H", "D-pad up", "D-pad up"}},
-	{"Pause the gyro (ratchet)", {"Tab, hold", "L1, hold", "LB, hold (phone)"}},
-	{"Recentre the gyro", {"T", "Options", "Menu (phone)"}},
-	{"Gyro on, off", {"G", "Touchpad click", "In the settings"}},
-	{"Gyro speed", {"In the settings", "D-pad left, right", "D-pad left, right (phone)"}},
-	{"Lean by tilt or by speed", {"In the settings", "D-pad down", "D-pad down (phone)"}},
-	{"Settings", {"Esc", "Share / Create", "View"}},
-	{"This help", {"F1", "In the settings", "In the settings"}}};
+namespace PromptText
+{
+struct Entry
+{
+	const char* Action;
+	const char* Keys;
+	const char* Sony;
+	const char* Other;
+};
+
+inline constexpr Entry Buttons[] = {
+	{"move", "[W][A][S][D]", "[Left stick]", "[Left stick]"},
+	{"fire", "[Left button]", "[R2]", "[RT]"},
+	{"aim", "[Right button]", "[L2]", "[LT]"},
+	{"sprint", "[Shift]", "[L3]", "[LS]"},
+	{"crouch", "[C]", "[Circle]", "[B]"},
+	{"jump", "[Space]", "[Cross]", "[A]"},
+	{"reload", "[R]", "[Square]", "[X]"},
+	{"weapon", "[Wheel]", "[Triangle]", "[Y]"},
+	{"treat", "[H]", "[D-pad up]", "[D-pad up]"},
+	{"ratchet", "[Tab]", "[L1]", "[LB]"},
+	{"recentre", "[T]", "[Options]", "[Menu]"},
+	{"settings", "[Esc]", "[Share]", "[View]"},
+	{"press", "[Enter]", "[Cross]", "[A]"},
+	{"back", "[Esc]", "[Circle]", "[B]"},
+	{"choose", "[W][S]", "[D-pad]", "[D-pad]"},
+	{"change", "[A][D]", "[D-pad]", "[D-pad]"}};
+
+inline std::string Pick(const Entry& entry, InputDevice pad)
+{
+	return pad == InputDevice::Keyboard ? entry.Keys : pad == InputDevice::SonyPad ? entry.Sony : entry.Other;
+}
+}
+
+/** The keys for one action, or nothing for a name that does not exist. */
+inline std::string Prompt(const std::string& action, const HandsOn& hands)
+{
+	const std::string device = hands.Phone ? "phone" : "controller";
+	const bool keys = hands.Pad == InputDevice::Keyboard;
+	if (action == "look")
+	{
+		return hands.Gyro ? "[Turn the " + device + "]" : keys ? "[Mouse]" : "[Right stick]";
+	}
+	const bool right = action == "lean right", left = action == "lean left";
+	if (right || left || action == "lean")
+	{
+		if (hands.Gyro)
+		{
+			return "[Roll the " + device + (right ? " to the right]" : left ? " to the left]" : "]");
+		}
+		return keys ? (right ? "[E]" : left ? "[Q]" : "[Q][E]")
+			: std::string(hands.Pad == InputDevice::SonyPad ? "[L1]" : "[LB]") + (right ? " and [Right stick right]" : left ? " and [Right stick left]" : " and [Right stick]");
+	}
+	for (const PromptText::Entry& entry : PromptText::Buttons)
+	{
+		if (action == entry.Action)
+		{
+			return PromptText::Pick(entry, hands.Pad);
+		}
+	}
+	return {};
+}
+
+inline std::string Prompted(const std::string& text, const HandsOn& hands)
+{
+	std::string out;
+	for (size_t at = 0; at < text.size();)
+	{
+		const size_t open = text.find('{', at), shut = open == std::string::npos ? open : text.find('}', open);
+		if (shut == std::string::npos)
+		{
+			return out + text.substr(at);
+		}
+		out += text.substr(at, open - at) + Prompt(text.substr(open + 1, shut - open - 1), hands);
+		at = shut + 1;
+	}
+	return out;
+}
 
 /** The device whose key names are shown: the one used last. */
 class LastDevice
@@ -112,28 +157,4 @@ inline WoundAdvice AdviceFor(const Physiology& body)
 	const bool outside = std::any_of(wounds.begin(), wounds.end(), [](const Wound& w) { return !w.Treated && w.External > 0.0; });
 	return outside ? WoundAdvice::Bleeding : WoundAdvice::None; // blood lost inside cannot be bandaged
 }
-
-/** Tells about leaning once in the first minute, unless the player has found it already. */
-struct LeanTip
-{
-	static constexpr double Seconds = 8.0;
-	static constexpr double FoundDeg = 12.0;
-
-	double Left = Seconds;
-
-	/** Playing is false while something else is in front. Returns whether to show it. */
-	bool Update(double leanDeg, bool playing, double dt)
-	{
-		if (std::fabs(leanDeg) > FoundDeg)
-		{
-			Left = 0.0;
-		}
-		if (!playing || Left <= 0.0)
-		{
-			return false;
-		}
-		Left -= dt;
-		return true;
-	}
-};
 }
