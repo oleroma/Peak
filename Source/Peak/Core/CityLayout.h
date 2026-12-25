@@ -32,6 +32,7 @@
 #include "Placed.h"
 #include "PropModels.h"
 #include "Rooms/Flats.h"
+#include "Rooms/Lists.h"
 #include "Rooms/Office.h"
 #include "Rooms/Restaurant.h"
 #include "Rooms/Wake.h"
@@ -4198,49 +4199,12 @@ private:
 			}
 			Add(table, {x - 8, 14, 74}, {x + 8, 24, 74.6}, Surface::White);
 		};
-		const auto sign = [this](const Frame& f, Surface s, int strokes)
-		{
-			Add(f, {-2, -2, 0}, {2, 2, 190}, Surface::Steel);
-			Add(f, {-16, -16, 0}, {16, 16, 3}, Surface::Steel);
-			Add(f, {-30, 2, 135}, {30, 4, 185}, s);
-			for (int n = 0; n < strokes; ++n)
-			{
-				const double x = (n - (strokes - 1) * 0.5) * 14.0;
-				Add(f, {x - 3, 4, 143}, {x + 3, 4.6, 177}, s == Surface::White ? Surface::Asphalt : Surface::White);
-			}
-		};
 
-		int k = ListsStorey;
-		Places.Sorting = Birch.ToWorld(Spot(4, 3, k));
-		Frame table = Place(Birch, Spot(4, 3, k, -108, -110));
-		AddFoldingTable(table);
-		for (int n = 0; n < 5; ++n)
-		{
-			AddList(Place(table, {-58 + n * 25.0, Extra.Range(-10, 10), 74}, Extra.Range(-0.25, 0.25)), 6);
-		}
-		Add(table, {58, -22, 74}, {66, -14, 94}, Surface::Asphalt); // a radio set
-		Add(table, {60, -20, 94}, {61.5, -18.5, 112}, Surface::Asphalt);
-		// Two rows of stretchers: those on the list under the red sign, everybody else under the white one.
-		for (int n = 0; n < 4; ++n)
-		{
-			const bool wanted = n < 2;
-			AddStretcher(Place(Birch, Spot(5, 3, k, n % 2 == 0 ? -140 : -65, wanted ? -101 : 101), wanted ? 0.0 : Pi), n != 1);
-		}
-		sign(Place(Birch, Spot(5, 3, k, -186, -120), Pi * 0.5), Surface::Fabric, 1);
-		sign(Place(Birch, Spot(5, 3, k, -186, 105), Pi * 0.5), Surface::White, 2);
-		AddCrate(Place(Birch, Spot(3, 3, k, 135, -130)));
-		AddCrate(Place(Birch, Spot(3, 3, k, 130, -72), 0.1));
-		AddCrate(Place(Birch, Spot(3, 3, k, 132, -104) + Vec3{0, 0, 34}, -0.15));
-		AddWorkLamp(Birch, Spot(4, 3, k, -165, 160), Spot(4, 3, k, 40, -60));
-		AddWorkLamp(Birch, Spot(4, 3, k, 170, 165), Spot(5, 3, k, -100, 0));
-		for (int n = 0; n < 5; ++n)
-		{
-			AddList(Place(Birch, Spot(4, 4, k, Extra.Range(-60, 150), Extra.Range(-190, -60)), Extra.Range(0, Pi)), 5);
-		}
+		Places.Sorting = Birch.ToWorld(Spot(4, 3, ListsStorey, 0, -104)); // BuildLists() lays it out
 
 		// One floor down, what they took from people.
-		k = ListsStorey - 1;
-		table = Place(Birch, Spot(4, 3, k, -108, -110));
+		int k = ListsStorey - 1;
+		Frame table = Place(Birch, Spot(4, 3, k, -108, -110));
 		AddFoldingTable(table);
 		belongings(table, -46);
 		belongings(table, 0);
@@ -4543,6 +4507,7 @@ private:
 		}
 
 		BuildWakeStorey();
+		BuildLists();
 		BuildOffice();
 		BuildHotel();
 		BuildFlats();
@@ -4993,6 +4958,38 @@ private:
 			}
 		}
 		DressAs(from, PropKind::ShopShelf, f, PropPaint::Mustard, {half / 160.0, 1, 1});
+	}
+
+	/**
+	 * Birch 26. Half built: only studs stand between the landing and the hall, so that the lamp is seen before anything else. The way
+	 * does not lead through it, but there are bullets on the table. The other half of the storey is shut.
+	 */
+	void BuildLists()
+	{
+		constexpr int K = ListsStorey;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		RemoveRamp(Region::Birch, K);
+		AddWall(g, true, 0, -400, 400);
+		AddWall(g, true, 0, 800, 1175);
+		AddWall(g, false, -400, 0, 1175, {{1010, 130}});
+		AddWall(g, true, 400, -1175, -400);
+		AddWall(g, false, 800, 400, 1175, {{1000, 130}});
+		AddWalk(g, Region::Birch, K, {{600, 600}, {545, 450}, {545, 352}, {880, 540}, {960, 700}, {1000, 880}, {870, 1090}, {620, 1105}, {330, 1105}, {150, 1110},
+			{470, 330}, {462, 190}, {470, 40}, {470, -150}, {480, -338}, {640, -338}, {760, 330}, {735, 200}, {820, 60}, {820, -110}, {820, -200}, {1010, -338}, {980, 180},
+			{300, 210}, {250, 60}, {250, -130}, {250, -290}, {1010, -480}, {930, -640}, {650, -620}, {560, -760}, {620, -960}, {900, -980}, {1010, -800}});
+		RoomKit kit = KitFor(Region::Birch, K);
+		Rooms::FurnishLists(kit);
+	}
+
+	/** A slab that had come down between two storeys, where somebody lives or works now. */
+	void RemoveRamp(Region where, int k)
+	{
+		const Frame g = FloorOf(where, k);
+		const auto within = [&g](const Vec3& world) { const Vec3 p = g.ToLocal(world); return std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth && p.z > 10.0 && p.z < StoreyHeight - 10.0; };
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.Material == Surface::DarkConcrete && Dot(b.Box.Z, g.Z) < 0.99 && within(b.Box.Origin); }), Blocks.end());
+		Slabs.erase(std::remove_if(Slabs.begin(), Slabs.end(), [&](const FallenSlab& s) { return within(s.At.ToWorld({s.Length * 0.5, 0, 0})); }), Slabs.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return n.Where == where && within(n.Position) && !InStairwell(g.ToLocal(n.Position), 0.0); }), Nodes.end());
 	}
 
 	/** Birch 26. Down one stair and across to the other: straight through between the desks, by the kitchen and copy room, or by the meeting rooms. */
@@ -5825,8 +5822,8 @@ private:
 		using enum WeaponId;
 
 		stop("lists", "Get down to the street.", Region::Birch, ListsStorey, Tension::Quiet, {600, 480}, {600, 200}, {445, 698});
-		rounds(Glock17, 17, {492, 90}, 75);
-		bandage({530, 60}, 75);
+		rounds(Glock17, 17, {644, 204}, 75);
+		bandage({622, 240}, 75);
 
 		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, OfficeStorey, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
 		crew(MP5A3, {-90, 0}, {540, -260}, {-730, 0}, {220, 260});

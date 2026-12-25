@@ -244,7 +244,7 @@ def check(name, mark):
     return wrong
 
 
-def entry(name, mark, sources, used):
+def entry(name, mark, sources, used, given=frozenset()):
     files = []
     for kind in ("color", "mask", "normal"):
         path = BUILT / "Marks" / f"{name}_{kind}.jpg"
@@ -254,7 +254,7 @@ def entry(name, mark, sources, used):
     material = {file["path"].rsplit("_", 1)[1][:-4]: file["path"] for file in files}
     homes = {"ambientcg": "ambientcg.com", "polyhaven": "polyhaven.com"}
     parts = [f"{', '.join(key.split('/')[1] for key in used if key.startswith(home))} from {site}" for home, site in homes.items() if any(key.startswith(home) for key in used)]
-    return {"id": f"Marks/{name}", "kind": "mark", "title": mark["title"], "author": "Off Kilter", "licence": "CC0-1.0", "source": "Tools/assets/decor/marks.py",
+    return {"id": f"Marks/{name}", "kind": "mark", "title": mark["title"], "author": "Off Kilter", "licence": "CC0-1.0" if f"Marks/{name}" in given else "none granted", "source": "Tools/assets/decor/marks.py",
             "changes": f"Made by us, with the CC0 pictures {' and '.join(parts)}." if parts else "Made by us.",
             "size_cm": mark["size_cm"], "how": mark["how"], "repeat": mark.get("repeat", ""), "max_texture": max(mark["pixels"]),
             "materials": {"mark": {**material, "roughness": mark.get("roughness", 0.95)}}, "files": files}
@@ -264,11 +264,12 @@ def build(options):
     data, known = choice(), makers()
     names = options.names or list(data["marks"])
     listed = {found["id"]: found for found in json.loads(MANIFEST.read_text(encoding="utf-8"))} if MANIFEST.is_file() else {}
+    given = {key for key, found in listed.items() if found["licence"] == "CC0-1.0"}  # what we drew before that was given away stays that way
     bad = 0
     for name in names:
         mark, start = data["marks"][name], time.time()
         used, files, wrong = make(name, mark, data["sources"], known)
-        listed[f"Marks/{name}"] = entry(name, mark, data["sources"], used)
+        listed[f"Marks/{name}"] = entry(name, mark, data["sources"], used, given)
         bad += bool(wrong)
         print(f"{name:18s} {mark['size_cm'][0]:>4} x {mark['size_cm'][1]:<4} {mark['how']:6s} {'+'.join(f'{kind} {len(part) // 1024}K' for kind, part in files.items()):42s} {time.time() - start:4.1f} s  {'; '.join(wrong)}", flush=True)
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)

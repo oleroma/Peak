@@ -1,0 +1,1594 @@
+{
+ "sources": {
+  "polyhaven/Drill_01": {
+   "title": "Drill 01",
+   "author": "Fernando Quinn (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/Drill_01",
+   "main": "Drill_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/Drill_01/Drill_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Drill_01/Drill_01_1k.gltf",
+     "sha256": "b162c83a8e35c869aef4f50e2cd80a750be248389e829f6cf9ced73ba094b9db",
+     "bytes": 2637
+    },
+    {
+     "path": "DecorSources/polyhaven/Drill_01/textures/Drill_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Drill_01/Drill_01_diff_1k.jpg",
+     "sha256": "2c1cfdc0d3e65ca490e0bd5cdc28173672bf68f9bb62278cc7094c9c5d6a7dcb",
+     "bytes": 106186
+    },
+    {
+     "path": "DecorSources/polyhaven/Drill_01/textures/Drill_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Drill_01/Drill_01_arm_1k.jpg",
+     "sha256": "974670d66a17cceebec08dcee5e4895684b519bcd2e4c8ea748a955fe1e41057",
+     "bytes": 168655
+    },
+    {
+     "path": "DecorSources/polyhaven/Drill_01/textures/Drill_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Drill_01/Drill_01_nor_gl_1k.jpg",
+     "sha256": "08d3efc87520243ad9ef031ec0d67369dac5aae2752f8db33988015cbb06e2eb",
+     "bytes": 133488
+    },
+    {
+     "path": "DecorSources/polyhaven/Drill_01/Drill_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/Drill_01/Drill_01.bin",
+     "sha256": "0353e743c05051546945fd2d79e9c96bfad7ad387e0d47bc5d408d78ae7b9fe8",
+     "bytes": 90100
+    }
+   ]
+  },
+  "polyhaven/Megaphone_01": {
+   "title": "Megaphone 01",
+   "author": "Ethan Simon-Law (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/Megaphone_01",
+   "main": "Megaphone_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/Megaphone_01/Megaphone_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Megaphone_01/Megaphone_01_1k.gltf",
+     "sha256": "f31d84ad6981bea00abc9aa3994b14dfc88322a85abb980848c82a1d1caf0eaf",
+     "bytes": 2689
+    },
+    {
+     "path": "DecorSources/polyhaven/Megaphone_01/textures/Megaphone_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Megaphone_01/Megaphone_01_arm_1k.jpg",
+     "sha256": "470df57e1883315d552ed636fac6ee2b8e065945b73298b062c8fa1b21918d9b",
+     "bytes": 157841
+    },
+    {
+     "path": "DecorSources/polyhaven/Megaphone_01/textures/Megaphone_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Megaphone_01/Megaphone_01_diff_1k.jpg",
+     "sha256": "d38069955b665a2281cd0dd7e7384dc5f12768f6289654e8886d65bf19154c6c",
+     "bytes": 75722
+    },
+    {
+     "path": "DecorSources/polyhaven/Megaphone_01/Megaphone_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/Megaphone_01/Megaphone_01.bin",
+     "sha256": "439e5dd9bff194a916f5f6c03b39ac5899a5411b914980239b2417b9d5e6a658",
+     "bytes": 430724
+    },
+    {
+     "path": "DecorSources/polyhaven/Megaphone_01/textures/Megaphone_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Megaphone_01/Megaphone_01_nor_gl_1k.jpg",
+     "sha256": "1645f4507eb1409e4d29bb67aae818784c4d683765aef971fe366115f6b8e407",
+     "bytes": 109183
+    }
+   ]
+  },
+  "polyhaven/caged_hanging_light": {
+   "title": "Caged Hanging Light",
+   "author": "Ulan Cabanilla (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/caged_hanging_light",
+   "main": "caged_hanging_light_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/caged_hanging_light/caged_hanging_light_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/caged_hanging_light/caged_hanging_light_1k.gltf",
+     "sha256": "4d809194606f0862a08147df6408f2124ed7a5dbc90e4090c82a332efb3aa50d",
+     "bytes": 3098
+    },
+    {
+     "path": "DecorSources/polyhaven/caged_hanging_light/textures/caged_hanging_light_emissive_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/caged_hanging_light/caged_hanging_light_emissive_1k.jpg",
+     "sha256": "c5a92e064faaf0af837fc1ff30ccda06f801e763954b06c55c54c2fb609dea86",
+     "bytes": 64111
+    },
+    {
+     "path": "DecorSources/polyhaven/caged_hanging_light/textures/caged_hanging_light_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/caged_hanging_light/caged_hanging_light_nor_gl_1k.jpg",
+     "sha256": "f4dae767633530b6480933907b86bc4b6023c67fdd11e8e1d7f3ff4e81bc5c1b",
+     "bytes": 723864
+    },
+    {
+     "path": "DecorSources/polyhaven/caged_hanging_light/textures/caged_hanging_light_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/caged_hanging_light/caged_hanging_light_diff_1k.jpg",
+     "sha256": "45fb98ca86eab8bac7cd8a53a29b87c8e2893ed30e95f267ca5ec574cf74c6cb",
+     "bytes": 606043
+    },
+    {
+     "path": "DecorSources/polyhaven/caged_hanging_light/textures/caged_hanging_light_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/caged_hanging_light/caged_hanging_light_arm_1k.jpg",
+     "sha256": "130a460656edf97de6250b3758ea1893168d5b5656f2f878bf040814b3847681",
+     "bytes": 958332
+    },
+    {
+     "path": "DecorSources/polyhaven/caged_hanging_light/caged_hanging_light.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/caged_hanging_light/caged_hanging_light.bin",
+     "sha256": "061a05a47a794fdcb43d032e512291369b5b9cd4db3c4d4975c23431b0c6a0c6",
+     "bytes": 711056
+    }
+   ]
+  },
+  "polyhaven/cardboard_box_01": {
+   "title": "Cardboard Box 01",
+   "author": "Rahul Chaudhary (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/cardboard_box_01",
+   "main": "cardboard_box_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/cardboard_box_01/cardboard_box_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cardboard_box_01/cardboard_box_01_1k.gltf",
+     "sha256": "6038bcc5bba5a08a5f6643a265977e37e3d14553e62981e144c33a89f10b78e1",
+     "bytes": 2903
+    },
+    {
+     "path": "DecorSources/polyhaven/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_arm_1k.jpg",
+     "sha256": "5db63828d0f904c6a8d9c83afc912260b2a27261c15a28d06360519384574d2b",
+     "bytes": 398433
+    },
+    {
+     "path": "DecorSources/polyhaven/cardboard_box_01/cardboard_box_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cardboard_box_01/cardboard_box_01.bin",
+     "sha256": "7212d43b4cb56459e46d31ab34dc7c310fcfbe170f4a588416dea07ae5628a4b",
+     "bytes": 381936
+    },
+    {
+     "path": "DecorSources/polyhaven/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_diff_1k.jpg",
+     "sha256": "122c7ba8c5935e289804a730b480677a4bffdf74a45c91970cba682df92e171c",
+     "bytes": 567741
+    },
+    {
+     "path": "DecorSources/polyhaven/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_nor_gl_1k.jpg",
+     "sha256": "d2d1f529a851966b65411b5094510dd9eba03cd5c0a89921f79325c377a8e8eb",
+     "bytes": 817424
+    }
+   ]
+  },
+  "polyhaven/cement_bag": {
+   "title": "Cement Bag",
+   "author": "PierreB3D (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/cement_bag",
+   "main": "cement_bag_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/cement_bag/cement_bag_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cement_bag/cement_bag_1k.gltf",
+     "sha256": "60749af5830f8df1bc1388b177763b1ab09b9f40de3577d21a8c88659f6562a7",
+     "bytes": 2745
+    },
+    {
+     "path": "DecorSources/polyhaven/cement_bag/textures/cement_bag_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cement_bag/cement_bag_nor_gl_1k.jpg",
+     "sha256": "4f9b5ff34b029b47744dca27b864d35c167472792073a2141a5f69fc4cb39ddd",
+     "bytes": 397422
+    },
+    {
+     "path": "DecorSources/polyhaven/cement_bag/textures/cement_bag_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cement_bag/cement_bag_diff_1k.jpg",
+     "sha256": "0f1a45ba37e569b744325976b0a4514bc9e0b073bc12f1adb4d3232f6e90ed3e",
+     "bytes": 616339
+    },
+    {
+     "path": "DecorSources/polyhaven/cement_bag/textures/cement_bag_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cement_bag/cement_bag_arm_1k.jpg",
+     "sha256": "ab39330e5c00b8d8c3febc58076717394d261daea50faba1c9fa90d8c51f06a4",
+     "bytes": 409263
+    },
+    {
+     "path": "DecorSources/polyhaven/cement_bag/cement_bag.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cement_bag/cement_bag.bin",
+     "sha256": "6f5bb09b0a706d330b208c5a820b23b03d1ddf535fea8c459de398b55bb9e3b0",
+     "bytes": 22280
+    }
+   ]
+  },
+  "polyhaven/clipboard": {
+   "title": "Clipboard",
+   "author": "ProgrammerOnCoffee (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/clipboard",
+   "main": "clipboard_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/clipboard/clipboard_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/clipboard/clipboard_1k.gltf",
+     "sha256": "82b06cce3894693d6e2f8d7bf760dbd9d59eca232cdfccda93dbeab7aa4b4549",
+     "bytes": 2738
+    },
+    {
+     "path": "DecorSources/polyhaven/clipboard/textures/clipboard_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_nor_gl_1k.jpg",
+     "sha256": "ea6700ba026222656f47c654d1631f075aedb57d52977ca22bdf8d417e1eca07",
+     "bytes": 406898
+    },
+    {
+     "path": "DecorSources/polyhaven/clipboard/textures/clipboard_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_diff_1k.jpg",
+     "sha256": "2e823a490f24a70ff76418c578871f08608bfc370f64f5068d833e5ee63b457a",
+     "bytes": 572026
+    },
+    {
+     "path": "DecorSources/polyhaven/clipboard/textures/clipboard_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_arm_1k.jpg",
+     "sha256": "79658043713f9adb64d2dfc956e2818cda727d7a08fd85aa0967f1f4f9ce660f",
+     "bytes": 620747
+    },
+    {
+     "path": "DecorSources/polyhaven/clipboard/clipboard.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/clipboard/clipboard.bin",
+     "sha256": "c108d9cc94bc513ff9f91077e02cbe9f49a96d4907abd06803e379508fd98bb2",
+     "bytes": 184512
+    }
+   ]
+  },
+  "polyhaven/flood_lights": {
+   "title": "Flood Lights",
+   "author": "James Ray Cock (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/flood_lights",
+   "main": "flood_lights_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/flood_lights/flood_lights_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flood_lights/flood_lights_1k.gltf",
+     "sha256": "faf02ca575fa632bbd8e27d545b86b81ab1a2cc4739528166844b7e7732a0683",
+     "bytes": 110737
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_emissive_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_emissive_1k.jpg",
+     "sha256": "2ed67b133c63cb4b18b966657f1f36d15dfe853afae648d9cb4b08c806dd6f38",
+     "bytes": 19387
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_nor_gl_1k.jpg",
+     "sha256": "145ed0a85027fd5dc1fae38053316f4935eaaa12e2d43243495a671f642f78c6",
+     "bytes": 779139
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_diff_1k.jpg",
+     "sha256": "44715ae98ad0e54b9628e9cb7718192280e5720095aa1c1e5d26a63191cf7a3d",
+     "bytes": 779142
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_arm_1k.jpg",
+     "sha256": "16525201599d829153c5c39e73dd27e7cce5c36f22459203f4490fbb25f4e422",
+     "bytes": 912503
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_glass_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_glass_nor_gl_1k.jpg",
+     "sha256": "430c2f7a3f05bb483e2a944301e60a38b667769d51849645e39a0e2a781a7a1c",
+     "bytes": 543147
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_glass_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_glass_diff_1k.jpg",
+     "sha256": "1fcf35e6344e5b276fb6dc0283ce4926cd555cbad4befb9248c028b21e5c8da2",
+     "bytes": 416800
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/textures/flood_lights_glass_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flood_lights/flood_lights_glass_arm_1k.jpg",
+     "sha256": "ff5f426b7c1348e66a592214cc4f5679a3517e8af87492ccd1488bca90ee329d",
+     "bytes": 578459
+    },
+    {
+     "path": "DecorSources/polyhaven/flood_lights/flood_lights.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/flood_lights/flood_lights.bin",
+     "sha256": "91a47bc265472ac1464216f2a62800bdda99c905ec46e1cfafb7510395351b69",
+     "bytes": 2743872
+    }
+   ]
+  },
+  "polyhaven/hand_truck": {
+   "title": "Hand Truck",
+   "author": "Mutanzom3D (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/hand_truck",
+   "main": "hand_truck_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/hand_truck/hand_truck_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hand_truck/hand_truck_1k.gltf",
+     "sha256": "303029ba829f2975ebed80f6f36e38d57cec87379e7214fcfb7d8e6e921c8e58",
+     "bytes": 2754
+    },
+    {
+     "path": "DecorSources/polyhaven/hand_truck/textures/hand_truck_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_truck/hand_truck_nor_gl_1k.jpg",
+     "sha256": "8674bbaa5562c24efceef0ab77f374ffe32fa583ef5dc2a44846305aa0fd8f79",
+     "bytes": 944148
+    },
+    {
+     "path": "DecorSources/polyhaven/hand_truck/textures/hand_truck_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_truck/hand_truck_diff_1k.jpg",
+     "sha256": "a1c528e0c88a03a96b89215eab228083f9dd66a502174936bccc0fe427ce345a",
+     "bytes": 802329
+    },
+    {
+     "path": "DecorSources/polyhaven/hand_truck/textures/hand_truck_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_truck/hand_truck_arm_1k.jpg",
+     "sha256": "30ceadb1fa303f36dc0372a5681203e69715546219838e1bc0634c274407204c",
+     "bytes": 894412
+    },
+    {
+     "path": "DecorSources/polyhaven/hand_truck/hand_truck.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hand_truck/hand_truck.bin",
+     "sha256": "2a7ca50cdfac207defa68f71600f37e7cdd05d35bc94139df5269ea7d8b7a214",
+     "bytes": 535704
+    }
+   ]
+  },
+  "polyhaven/ladder_sectioned_01": {
+   "title": "Ladder Sectioned 01",
+   "author": "MP (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/ladder_sectioned_01",
+   "main": "ladder_sectioned_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ladder_sectioned_01/ladder_sectioned_01_1k.gltf",
+     "sha256": "68df434461bc1ed2dff4ec10bd34c14a3b319706da512a520f4291abe6fb5132",
+     "bytes": 7585
+    },
+    {
+     "path": "DecorSources/polyhaven/ladder_sectioned_01/textures/ladder_sectioned_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_nor_gl_1k.jpg",
+     "sha256": "e8dc89873db016f78d585747aa7f2bb253ce4f620269ad4aeac2eba42d9e4ebd",
+     "bytes": 342722
+    },
+    {
+     "path": "DecorSources/polyhaven/ladder_sectioned_01/textures/ladder_sectioned_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_diff_1k.jpg",
+     "sha256": "3154595e9a43befafb994f7faf60f084cb929bbdf4b29be24d7d3cee62fa6a34",
+     "bytes": 509874
+    },
+    {
+     "path": "DecorSources/polyhaven/ladder_sectioned_01/ladder_sectioned_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ladder_sectioned_01/ladder_sectioned_01.bin",
+     "sha256": "e5d5265fa87cec63bb60a5ec54b787235d257b4e6c45ab7edcc68e7cbb515206",
+     "bytes": 914488
+    },
+    {
+     "path": "DecorSources/polyhaven/ladder_sectioned_01/textures/ladder_sectioned_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ladder_sectioned_01/ladder_sectioned_01_arm_1k.jpg",
+     "sha256": "40cd96307107f0fc068b174c496d2f5611495160f915a4c293f55e2109235b13",
+     "bytes": 797514
+    }
+   ]
+  },
+  "polyhaven/medical_box": {
+   "title": "Medical Box",
+   "author": "Ulan Cabanilla (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/medical_box",
+   "main": "medical_box_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/medical_box/medical_box_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/medical_box/medical_box_1k.gltf",
+     "sha256": "ae52391cf95b6ec6505530ad00c098a5bafb173f39371296da3ce9db6808f01f",
+     "bytes": 8820
+    },
+    {
+     "path": "DecorSources/polyhaven/medical_box/textures/medical_box_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_nor_gl_1k.jpg",
+     "sha256": "9afa38d3139b6cd9c022e371e3c53d2e8c21ab6cb2326a08e9457c506d82058c",
+     "bytes": 358278
+    },
+    {
+     "path": "DecorSources/polyhaven/medical_box/textures/medical_box_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_diff_1k.jpg",
+     "sha256": "64627e4be15f9a83a2d160b62e54bb9963f225c2312671b3d6d82928f7de19a9",
+     "bytes": 674432
+    },
+    {
+     "path": "DecorSources/polyhaven/medical_box/textures/medical_box_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/medical_box/medical_box_arm_1k.jpg",
+     "sha256": "eb61c506d05506fabd141a1a0caa130e305f81bb75847ab5dba7eaf621ad49c4",
+     "bytes": 805882
+    },
+    {
+     "path": "DecorSources/polyhaven/medical_box/medical_box.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/medical_box/medical_box.bin",
+     "sha256": "0104f7edd5da4cd1847bf4b3c23d6d4af14c16670827387b1f33048c554da189",
+     "bytes": 127972
+    }
+   ]
+  },
+  "polyhaven/metal_jerrycan_green": {
+   "title": "Metal Jerrycan Green",
+   "author": "Ulan Cabanilla (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/metal_jerrycan_green",
+   "main": "metal_jerrycan_green_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/metal_jerrycan_green/metal_jerrycan_green_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan_green/metal_jerrycan_green_1k.gltf",
+     "sha256": "7c63c43f9042a08fff0cec69d1d954d029cc10d2546ba63072fcf719d5db49c5",
+     "bytes": 9539
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_jerrycan_green/textures/metal_jerrycan_green_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_nor_gl_1k.jpg",
+     "sha256": "7af3a6bb717b13cfafaad5b933b40484983a57b3806992b1b349d2fa77eadb6c",
+     "bytes": 744758
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_jerrycan_green/textures/metal_jerrycan_green_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_diff_1k.jpg",
+     "sha256": "422b63d79fd360a5d016b75ae110917da64ce682c9e1e97c73ac441a000652e9",
+     "bytes": 577269
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_jerrycan_green/textures/metal_jerrycan_green_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_arm_1k.jpg",
+     "sha256": "5012d95478dc0818e9ad883eee6f4ce5d99523cc190d3c6543c0b5750d954239",
+     "bytes": 1050155
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_jerrycan_green/metal_jerrycan_green.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan_green/metal_jerrycan_green.bin",
+     "sha256": "386534027d20514402c05d68115f4bff7b466db0b02022f9ab51ac6a576bb3fa",
+     "bytes": 273368
+    }
+   ]
+  },
+  "polyhaven/metal_toolbox": {
+   "title": "Metal Toolbox",
+   "author": "Mateusz Sadek (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/metal_toolbox",
+   "main": "metal_toolbox_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/metal_toolbox/metal_toolbox_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_toolbox/metal_toolbox_1k.gltf",
+     "sha256": "9b8d240f1e41e83119771a063e4f4b4bb9ddfefd47f9f5baeda998107aa135c5",
+     "bytes": 10717
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_toolbox/textures/metal_toolbox_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_nor_gl_1k.jpg",
+     "sha256": "7ba19a233bcfff9c3d95b62c3a992c8e19cb2d6355c98d6e12bdc756a8af44cf",
+     "bytes": 572273
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_toolbox/textures/metal_toolbox_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_diff_1k.jpg",
+     "sha256": "21e1d21880e49db3fde0457d53b78a70db61234a201da9f0181dd0880b110473",
+     "bytes": 661804
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_toolbox/textures/metal_toolbox_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_toolbox/metal_toolbox_arm_1k.jpg",
+     "sha256": "97676b2324b105b710904b20bfdeb32bfce3c6b4ccaaf215827b37961fc22763",
+     "bytes": 1033149
+    },
+    {
+     "path": "DecorSources/polyhaven/metal_toolbox/metal_toolbox.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_toolbox/metal_toolbox.bin",
+     "sha256": "fe5551028e5b398c78c86911abf549010f83831c30b01593ca3eb3d8ba7ceae7",
+     "bytes": 468892
+    }
+   ]
+  },
+  "polyhaven/oak_veneer_01": {
+   "title": "Oak Veneer 01",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/oak_veneer_01",
+   "main": "oak_veneer_01_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+     "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7",
+     "bytes": 641756
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg",
+     "sha256": "1297acf7b4476d5ccd83cc8b27be96aa6110f7a9c3a40be0bd767bf81b17db01",
+     "bytes": 484844
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_arm_1k.jpg",
+     "sha256": "8bf4f36a9ba1d5377a2fa5273a2a0763775afe511b50293d71b159d15576cf1e",
+     "bytes": 982665
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_disp_1k.jpg",
+     "sha256": "7870aa682808e40a18bd6fb18e820182a70f8f24a375db4ae9be6196cdea928a",
+     "bytes": 23526
+    }
+   ]
+  },
+  "polyhaven/old_military_crate": {
+   "title": "Old Military Crate",
+   "author": "Jack Mavar (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/old_military_crate",
+   "main": "old_military_crate_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/old_military_crate/old_military_crate_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+     "sha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+     "bytes": 10126
+    },
+    {
+     "path": "DecorSources/polyhaven/old_military_crate/textures/old_military_crate_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+     "sha256": "88935171626be79c4a44d0c52a33bc8d88b7b232ae48157d639a9ada0ab6e92b",
+     "bytes": 742682
+    },
+    {
+     "path": "DecorSources/polyhaven/old_military_crate/textures/old_military_crate_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+     "sha256": "9e74a72787364fee09a450e442db97a687d237051e98f8ed709af516434e895d",
+     "bytes": 709506
+    },
+    {
+     "path": "DecorSources/polyhaven/old_military_crate/textures/old_military_crate_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+     "sha256": "7b3a94f18f15783d9940fe4bd25316e8daffd0bdcbdfbe3e234b3cbb636bf5da",
+     "bytes": 704105
+    },
+    {
+     "path": "DecorSources/polyhaven/old_military_crate/old_military_crate.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin",
+     "sha256": "80eb5ad690aaa6f4f401df0f8e323666bf8f3f9943c7cb703eb37002f5084ce1",
+     "bytes": 329004
+    }
+   ]
+  },
+  "polyhaven/plastic_broom": {
+   "title": "Plastic Broom",
+   "author": "L (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plastic_broom",
+   "main": "plastic_broom_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/plastic_broom/plastic_broom_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_broom/plastic_broom_1k.gltf",
+     "sha256": "2c5520d7eecc1206fc9c5c65faa2cee262ae67b71988f9b164d13e8f38e3b7d6",
+     "bytes": 4696
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_broom/textures/plastic_broom_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_broom/plastic_broom_nor_gl_1k.jpg",
+     "sha256": "b5bed424a1f8347d839add0f329fb856ea02ced5929f7cdb4f558f7ae581552c",
+     "bytes": 92643
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_broom/textures/plastic_broom_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_broom/plastic_broom_diff_1k.jpg",
+     "sha256": "fcffd470ca8e8dd126e072c6d5b0a604fbffc07ff38da442efcda50db29965e6",
+     "bytes": 265496
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_broom/textures/plastic_broom_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_broom/plastic_broom_arm_1k.jpg",
+     "sha256": "9d7bce015163853e93f9dd35f5299e8c351b3eaca8d0399fbaed05f89e845757",
+     "bytes": 507260
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_broom/plastic_broom.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_broom/plastic_broom.bin",
+     "sha256": "236ced2fe52ffb6b890ca2e2aa8c1e3e2df538689fcbc77e9757f8e87819ff6c",
+     "bytes": 590400
+    }
+   ]
+  },
+  "polyhaven/plastic_crate_02": {
+   "title": "Plastic Crate 02",
+   "author": "Fabi_G (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plastic_crate_02",
+   "main": "plastic_crate_02_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_02/plastic_crate_02_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_02/plastic_crate_02_1k.gltf",
+     "sha256": "531f7ba7d4b501759b04fb704db1948bcaab34d8342e71e3f5877d9f0340dba7",
+     "bytes": 2947
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_02/textures/plastic_crate_02_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_nor_gl_1k.jpg",
+     "sha256": "492b4cb03b043fb30a21b5de1cdf91dfbcd9bb7d080957af69a333d622050f30",
+     "bytes": 558561
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_02/textures/plastic_crate_02_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_diff_1k.jpg",
+     "sha256": "f153478d5f44f39ab27a967850caac27b35ee8f04185d0d4eaf7ad501742fb15",
+     "bytes": 492862
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_02/textures/plastic_crate_02_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_arm_1k.jpg",
+     "sha256": "f0c667358c7afd46be37b40c30435b63ae3dba8432b45c507f3298fc6f163418",
+     "bytes": 597561
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_02/plastic_crate_02.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_crate_02/plastic_crate_02.bin",
+     "sha256": "f51696aa04643b5c1948da88be8ce1d4e92596ae4908b0132cd690f8fb8e0b63",
+     "bytes": 186848
+    }
+   ]
+  },
+  "polyhaven/plastic_crate_03": {
+   "title": "Plastic Crate 03",
+   "author": "Pacific Penguin (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plastic_crate_03",
+   "main": "plastic_crate_03_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_03/plastic_crate_03_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_03/plastic_crate_03_1k.gltf",
+     "sha256": "cb4629a4ab7e6f7aa5d6ba9d3dcd6affe59553386acc7612cd5a8bb8f263f05f",
+     "bytes": 2817
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_03/textures/plastic_crate_03_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_03/plastic_crate_03_nor_gl_1k.jpg",
+     "sha256": "a7d01166ab720a51036e9390cb6aa2f8ef057b9d976062bf78205a089100e087",
+     "bytes": 772566
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_03/textures/plastic_crate_03_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_03/plastic_crate_03_diff_1k.jpg",
+     "sha256": "fb7f0b70da651e260aec7ee3506ecdc8aad62e65d2bf9341609e2a18749591bd",
+     "bytes": 730169
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_03/textures/plastic_crate_03_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_03/plastic_crate_03_arm_1k.jpg",
+     "sha256": "b102504f012af9f5b8d3e229a106f6cd74df485f3650558e03fad22b33147452",
+     "bytes": 937207
+    },
+    {
+     "path": "DecorSources/polyhaven/plastic_crate_03/plastic_crate_03.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_crate_03/plastic_crate_03.bin",
+     "sha256": "bbe5394d543ab57819e926bd23158e8c00706b929273508d79e3b3230001b33e",
+     "bytes": 897608
+    }
+   ]
+  },
+  "polyhaven/plywood": {
+   "title": "Plywood",
+   "author": "Rob Tuytel (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plywood",
+   "main": "plywood_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg",
+     "sha256": "800905650fc6cab2fe7c77c41851f8ea89669f1287ad5ce67c48f435654c0af8",
+     "bytes": 882059
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_nor_gl_1k.jpg",
+     "sha256": "a0d8459eb2586435790225440319586775c9b7dff8441062e077501fd0811e53",
+     "bytes": 648222
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_arm_1k.jpg",
+     "sha256": "62b7b6290005dc2d2fc8c207a7ae0abb06961f27c2525955638cea711d6d9d72",
+     "bytes": 901468
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_disp_1k.jpg",
+     "sha256": "e7c57f120ec5fbf2dbee03c0f7fdc15bf92a97a1a892c2bf07512109f8e7a0bf",
+     "bytes": 621786
+    }
+   ]
+  },
+  "polyhaven/portable_generator": {
+   "title": "Portable Generator",
+   "author": "James Ray Cock (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/portable_generator",
+   "main": "portable_generator_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/portable_generator/portable_generator_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+     "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+     "bytes": 10130
+    },
+    {
+     "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_spec_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg",
+     "sha256": "acf30e81c367898eb846f353d77e404f6831ac23bf071e0e718fddb8881b86cb",
+     "bytes": 23119
+    },
+    {
+     "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg",
+     "sha256": "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d",
+     "bytes": 818829
+    },
+    {
+     "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+     "sha256": "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063",
+     "bytes": 755079
+    },
+    {
+     "path": "DecorSources/polyhaven/portable_generator/textures/portable_generator_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg",
+     "sha256": "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2",
+     "bytes": 887711
+    },
+    {
+     "path": "DecorSources/polyhaven/portable_generator/portable_generator.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin",
+     "sha256": "fb7dcfedec1331ad541569e4ca8d4157284b2164084b7fe5a97928d4abc0ea2d",
+     "bytes": 939572
+    }
+   ]
+  },
+  "polyhaven/spray_paint_bottles": {
+   "title": "Spray Paint Bottles",
+   "author": "James Ray Cock (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/spray_paint_bottles",
+   "main": "spray_paint_bottles_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/spray_paint_bottles_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/spray_paint_bottles/spray_paint_bottles_1k.gltf",
+     "sha256": "fcb7661279eb97394fbb881d38c6972f53ceefab661f7b2b8dd5476bdd6f7800",
+     "bytes": 5191
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/textures/spray_paint_bottles_dirty_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_dirty_nor_gl_1k.jpg",
+     "sha256": "61bcff637355750e8de1b3f49bbcaad2f52cf898afb2aeae3d68c0b278eb22fb",
+     "bytes": 177459
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/textures/spray_paint_bottles_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_arm_1k.jpg",
+     "sha256": "dce6faa2ead68cb0411f97ade59d4352afcee5e878ec7d78749204d582d56cfe",
+     "bytes": 542135
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/textures/spray_paint_bottles_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_diff_1k.jpg",
+     "sha256": "1ec79098537b4cc6afeeda7eabcb49a736e67741d3217ea44a25b26d8d5073ec",
+     "bytes": 317066
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/textures/spray_paint_bottles_dirty_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_dirty_arm_1k.jpg",
+     "sha256": "73e0acf91772ef78930659c352f00c1c5314234e44bbc1c2496accb4d04930a8",
+     "bytes": 550179
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/spray_paint_bottles.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/spray_paint_bottles/spray_paint_bottles.bin",
+     "sha256": "7e267d179f627657cb7af8f1c37160933bf3294fc0374e7b2179729df1cfd26a",
+     "bytes": 116752
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/textures/spray_paint_bottles_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_nor_gl_1k.jpg",
+     "sha256": "3ac6522135a4f16cfbe45a86c913dc1cd9f7a6138249068c77e72cf012b75cbd",
+     "bytes": 150340
+    },
+    {
+     "path": "DecorSources/polyhaven/spray_paint_bottles/textures/spray_paint_bottles_dirty_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_dirty_diff_1k.jpg",
+     "sha256": "dc70b39bd43e084c272113e8ab29241a1b95a831c5b6955833c8a762ad7c007d",
+     "bytes": 397976
+    }
+   ]
+  },
+  "polyhaven/trashbag": {
+   "title": "Trashbag",
+   "author": "Benny Weimer (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/trashbag",
+   "main": "trashbag_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/trashbag/trashbag_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/trashbag/trashbag_1k.gltf",
+     "sha256": "22202e1ec48d924577584dce6751d5ab198fd7c0aee44602e9a7317b5b60a4a7",
+     "bytes": 2738
+    },
+    {
+     "path": "DecorSources/polyhaven/trashbag/textures/trashbag_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_nor_gl_1k.jpg",
+     "sha256": "33ddb9711bb3ab2ff1ed19fa361a4251909643fada7e5579a28f6346a58b4daf",
+     "bytes": 573449
+    },
+    {
+     "path": "DecorSources/polyhaven/trashbag/textures/trashbag_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_diff_1k.jpg",
+     "sha256": "676e01cbeef39b51c9ecd67315c952a605c8db9c11544fbe11e14dcbd00be27f",
+     "bytes": 332301
+    },
+    {
+     "path": "DecorSources/polyhaven/trashbag/textures/trashbag_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_arm_1k.jpg",
+     "sha256": "95e69ba47bc7b84f342cdbe4385cfab670295827740fb09407b967ea2114c0aa",
+     "bytes": 684660
+    },
+    {
+     "path": "DecorSources/polyhaven/trashbag/trashbag.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/trashbag/trashbag.bin",
+     "sha256": "7bfac5b9c39a058af347944b437f712718ec129ec883c16339179862cc155fe2",
+     "bytes": 106316
+    }
+   ]
+  },
+  "polyhaven/trowel_01": {
+   "title": "Trowel 01",
+   "author": "Satyaki Mandal (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/trowel_01",
+   "main": "trowel_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/trowel_01/trowel_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/trowel_01/trowel_01_1k.gltf",
+     "sha256": "8d392c5572a388067be6d4f87c17be4385a9ee9a740aa26fce057ace66cfac94",
+     "bytes": 2738
+    },
+    {
+     "path": "DecorSources/polyhaven/trowel_01/textures/trowel_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trowel_01/trowel_01_nor_gl_1k.jpg",
+     "sha256": "19350e51cc592519b89ee00321014d8aec8568c86579d5d6b2b9d1daa6bb18de",
+     "bytes": 712535
+    },
+    {
+     "path": "DecorSources/polyhaven/trowel_01/textures/trowel_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trowel_01/trowel_01_diff_1k.jpg",
+     "sha256": "13c3a0a96a7949001d77043fe6b3e211307e0dc64fa4a54beced3e4475b4b9be",
+     "bytes": 495321
+    },
+    {
+     "path": "DecorSources/polyhaven/trowel_01/trowel_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/trowel_01/trowel_01.bin",
+     "sha256": "458119c747365f7e06637810de0391949567055a2df0a07cea8161764b7e1f65",
+     "bytes": 127964
+    },
+    {
+     "path": "DecorSources/polyhaven/trowel_01/textures/trowel_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trowel_01/trowel_01_arm_1k.jpg",
+     "sha256": "3a772dd71306f633506a6aa3185c9c3be9575faa2f3f8642d8b80101f5e5b79c",
+     "bytes": 634828
+    }
+   ]
+  },
+  "polyhaven/vintage_radio_transceiver": {
+   "title": "Vintage Radio Transceiver",
+   "author": "Mateusz Sadek (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/vintage_radio_transceiver",
+   "main": "vintage_radio_transceiver_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+     "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+     "bytes": 25848
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_nor_gl_1k.jpg",
+     "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4",
+     "bytes": 575198
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+     "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6",
+     "bytes": 754292
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_arm_1k.jpg",
+     "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450",
+     "bytes": 943816
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+     "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b",
+     "bytes": 591038
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+     "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a",
+     "bytes": 739039
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_arm_1k.jpg",
+     "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362",
+     "bytes": 932225
+    },
+    {
+     "path": "DecorSources/polyhaven/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+     "sha256": "392976de8f78517141a42c8a4685463c8db508d3ce4ac04e7235d6a5374c0de1",
+     "bytes": 1740024
+    }
+   ]
+  },
+  "polyhaven/wheelchair_01": {
+   "title": "Wheelchair 01",
+   "author": "Garreth Dean (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wheelchair_01",
+   "main": "wheelchair_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/wheelchair_01/wheelchair_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wheelchair_01/wheelchair_01_1k.gltf",
+     "sha256": "6a59d638ceb35e46fe543f4b8b5e94b00fe2c6f15045c1d3cd7d9f46de34f645",
+     "bytes": 2702
+    },
+    {
+     "path": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_diff_1k.jpg",
+     "sha256": "15be1e2a5bd86a4c20f99157e8337016f873d4e4f2d3effc656729430214ac00",
+     "bytes": 126137
+    },
+    {
+     "path": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_nor_gl_1k.jpg",
+     "sha256": "534469bf7bb00549fb383f533b7fcc0a7b4256fe59f42ec7495d1f121700f392",
+     "bytes": 210295
+    },
+    {
+     "path": "DecorSources/polyhaven/wheelchair_01/wheelchair_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wheelchair_01/wheelchair_01.bin",
+     "sha256": "66c7c1779171228f1a4691ec572a0346a258f65a88ca71ecc72b81b3bc765996",
+     "bytes": 1183752
+    },
+    {
+     "path": "DecorSources/polyhaven/wheelchair_01/textures/wheelchair_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wheelchair_01/wheelchair_01_arm_1k.jpg",
+     "sha256": "29f5b9aab6d63ca1a218f8e34d03a78e9c92e8d643a8728978882223139c9192",
+     "bytes": 225508
+    }
+   ]
+  },
+  "polyhaven/wooden_military_crate": {
+   "title": "Wooden Military Crate",
+   "author": "Prabhjinder Singh (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wooden_military_crate",
+   "main": "wooden_military_crate_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/wooden_military_crate/wooden_military_crate_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_military_crate/wooden_military_crate_1k.gltf",
+     "sha256": "e8d8d21d112fef04c8e9fd05a62dc7c94260bc230a43d86d0e1f4b5a888a9499",
+     "bytes": 6002
+    },
+    {
+     "path": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_nor_gl_1k.jpg",
+     "sha256": "89cc5ad94dd7ce425f2b9b04f37f2266778923369c77d8945101456f47579cf3",
+     "bytes": 745490
+    },
+    {
+     "path": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_diff_1k.jpg",
+     "sha256": "aa6ace45bef9947586c07283cd11a2d737fe0783a18df69a76f77f59d4fb776d",
+     "bytes": 824093
+    },
+    {
+     "path": "DecorSources/polyhaven/wooden_military_crate/textures/wooden_military_crate_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_military_crate/wooden_military_crate_arm_1k.jpg",
+     "sha256": "fe27fa628a9134f81958413c1a11deea8074fe40424c1a8a48ec459f2dde7955",
+     "bytes": 782386
+    },
+    {
+     "path": "DecorSources/polyhaven/wooden_military_crate/wooden_military_crate.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_military_crate/wooden_military_crate.bin",
+     "sha256": "cf6fd469a476d834f9724f8b8f762630040d8e785e8697c5d7994ae3e840e727",
+     "bytes": 687548
+    }
+   ]
+  }
+ },
+ "models": {
+  "LadderAluminium": {
+   "from": "polyhaven/ladder_sectioned_01",
+   "tris": 8000,
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -24,
+      -8,
+      0
+     ],
+     [
+      24,
+      8,
+      213
+     ]
+    ]
+   ]
+  },
+  "CementBag": {
+   "from": "polyhaven/cement_bag",
+   "texture": 512
+  },
+  "DrillYellow": {
+   "from": "polyhaven/Drill_01",
+   "texture": 512
+  },
+  "ToolboxMetal": {
+   "from": "polyhaven/metal_toolbox",
+   "tris": 6000,
+   "texture": 512
+  },
+  "HandTruck": {
+   "from": "polyhaven/hand_truck",
+   "tris": 7000,
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -27,
+      -14,
+      0
+     ],
+     [
+      27,
+      16,
+      134
+     ]
+    ]
+   ]
+  },
+  "RadioSet": {
+   "from": "polyhaven/vintage_radio_transceiver",
+   "tris": 9000,
+   "texture": 1024,
+   "drop": "morse"
+  },
+  "Megaphone": {
+   "from": "polyhaven/Megaphone_01",
+   "tris": 5000,
+   "texture": 512
+  },
+  "ClipboardList": {
+   "from": "polyhaven/clipboard",
+   "tris": 3000,
+   "texture": 512
+  },
+  "CratePlastic": {
+   "from": "polyhaven/plastic_crate_02",
+   "tris": 5000,
+   "texture": 512
+  },
+  "CratePlasticOpen": {
+   "from": "polyhaven/plastic_crate_03",
+   "tris": 7000,
+   "texture": 512
+  },
+  "CrateArmy": {
+   "from": "polyhaven/wooden_military_crate",
+   "tris": 8000,
+   "texture": 1024,
+   "solid": "Wood"
+  },
+  "GeneratorSmall": {
+   "from": "polyhaven/portable_generator",
+   "tris": 9000,
+   "texture": 1024,
+   "solid": "Steel"
+  },
+  "MedicalBox": {
+   "from": "polyhaven/medical_box",
+   "texture": 512
+  },
+  "JerrycanGreen": {
+   "from": "polyhaven/metal_jerrycan_green",
+   "tris": 4000,
+   "texture": 512
+  },
+  "BroomPlastic": {
+   "from": "polyhaven/plastic_broom",
+   "tris": 5000,
+   "texture": 512
+  },
+  "LampCaged": {
+   "from": "polyhaven/caged_hanging_light",
+   "tris": 6000,
+   "texture": 512
+  },
+  "CartonBox": {
+   "from": "polyhaven/cardboard_box_01",
+   "tris": 4000,
+   "texture": 512,
+   "solid": "Wood"
+  },
+  "Wheelchair": {
+   "from": "polyhaven/wheelchair_01",
+   "tris": 12000,
+   "texture": 1024,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -30,
+      -36,
+      0
+     ],
+     [
+      30,
+      30,
+      54
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -26,
+      -38,
+      54
+     ],
+     [
+      26,
+      -26,
+      108
+     ]
+    ]
+   ]
+  },
+  "SprayCans": {
+   "from": "polyhaven/spray_paint_bottles",
+   "tris": 3000,
+   "texture": 512
+  },
+  "TrowelSteel": {
+   "from": "polyhaven/trowel_01",
+   "tris": 2000,
+   "texture": 512
+  },
+  "BinBag": {
+   "from": "polyhaven/trashbag",
+   "tris": 4000,
+   "texture": 512
+  },
+  "FloodLightStand": {
+   "from": "polyhaven/flood_lights",
+   "pick": "standing_double_b",
+   "tris": 7000,
+   "texture": 512,
+   "title": "Flood Lights: two on a stand",
+   "materials": {
+    "flood_lights_glass": {
+     "slot": "Glow",
+     "tint": [
+      1,
+      0.98,
+      0.94
+     ],
+     "glow": [
+      14,
+      13.4,
+      12.4
+     ]
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      142
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -38,
+      6,
+      147
+     ],
+     [
+      29,
+      28,
+      166
+     ]
+    ]
+   ]
+  },
+  "FloodLightFloor": {
+   "from": "polyhaven/flood_lights",
+   "pick": "floor_double_a",
+   "tris": 5000,
+   "texture": 512,
+   "title": "Flood Lights: two on the floor",
+   "materials": {
+    "flood_lights_glass": {
+     "slot": "Glow",
+     "tint": [
+      1,
+      0.98,
+      0.94
+     ],
+     "glow": [
+      14,
+      13.4,
+      12.4
+     ]
+    }
+   }
+  },
+  "CrateGreen": {
+   "from": "polyhaven/old_military_crate",
+   "pick": "_a$",
+   "tris": 4500,
+   "texture": 512,
+   "title": "Old Military Crate, shut",
+   "solid": "Wood"
+  },
+  "CrateGreenOpen": {
+   "from": "polyhaven/old_military_crate",
+   "pick": "_b$",
+   "tris": 4500,
+   "texture": 512,
+   "title": "Old Military Crate, open",
+   "solid": "Wood"
+  },
+  "GypsumStack": {
+   "from": "own",
+   "shape": "gypsum_stack",
+   "solid": [
+    [
+     "Drywall",
+     [
+      -125,
+      -63,
+      0
+     ],
+     [
+      125,
+      63,
+      32
+     ]
+    ]
+   ]
+  },
+  "GypsumLeaning": {
+   "from": "own",
+   "shape": "gypsum_leaning",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Drywall",
+     [
+      -66,
+      2,
+      0
+     ],
+     [
+      87,
+      32,
+      186
+     ]
+    ]
+   ],
+   "note": "The wall is at y = 0, their feet at 36."
+  },
+  "StudWall": {
+   "from": "own",
+   "shape": "stud_wall",
+   "anchor": "keep",
+   "solid": [["Steel", [-90, -2.5, 140.5], [90, 2.5, 145]], ["Steel", [-62.5, -2.5, 0], [-57.5, 2.5, 334]], ["Steel", [-2.5, -2.5, 0], [2.5, 2.5, 334]], ["Steel", [57.5, -2.5, 0], [62.5, 2.5, 334]]],
+   "note": "180 long, 335 high, studs at -60, 0 and 60. Pieces stand side by side."
+  },
+  "StudSingle": {"from": "own", "shape": "stud_single", "anchor": "keep", "texture": 512, "solid": [["Steel", [0, -2.5, 0], [4.6, 2.5, 334]]], "note": "The side of an opening, 335 high. The open side of the profile looks to +x."},
+  "StudWallHalf": {
+   "from": "own",
+   "shape": "stud_wall_half",
+   "anchor": "keep",
+   "solid": [["Steel", [57.5, -2.5, 0], [62.5, 2.5, 334]], ["Steel", [60, -2.5, 140.5], [90, 2.5, 145]],
+    [
+     "Drywall",
+     [
+      -90,
+      -4,
+      0
+     ],
+     [
+      60,
+      -2.6,
+      334
+     ]
+    ]
+   ],
+   "note": "Boards on its far side from -90 to 60."
+  },
+  "BucketFiller": {
+   "from": "own",
+   "shape": "bucket",
+   "texture": 512
+  },
+  "BucketsShut": {
+   "from": "own",
+   "shape": "bucket_shut",
+   "texture": 512,
+   "solid": [
+    [
+     "Drywall",
+     [
+      -32,
+      -18,
+      0
+     ],
+     [
+      34,
+      18,
+      60
+     ]
+    ]
+   ]
+  },
+  "ScaffoldTower": {
+   "from": "own",
+   "shape": "scaffold",
+   "anchor": "keep",
+   "pictures": {
+    "ply": "polyhaven/plywood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -88,
+      -32,
+      145
+     ],
+     [
+      88,
+      32,
+      150.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -91,
+      -37,
+      0
+     ],
+     [
+      -85,
+      -31,
+      250
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -91,
+      31,
+      0
+     ],
+     [
+      -85,
+      37,
+      250
+     ]
+    ],
+    [
+     "Steel",
+     [
+      85,
+      -37,
+      0
+     ],
+     [
+      91,
+      -31,
+      250
+     ]
+    ],
+    [
+     "Steel",
+     [
+      85,
+      31,
+      0
+     ],
+     [
+      91,
+      37,
+      250
+     ]
+    ]
+   ]
+  },
+  "BattensPile": {
+   "from": "own",
+   "shape": "battens",
+   "pictures": {
+    "wood": "polyhaven/oak_veneer_01"
+   }
+  },
+  "InsulationRolls": {
+   "from": "own",
+   "shape": "insulation",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -60,
+      -56,
+      0
+     ],
+     [
+      62,
+      50,
+      52
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -2,
+      -30,
+      52
+     ],
+     [
+      112,
+      24,
+      99
+     ]
+    ]
+   ]
+  },
+  "CableReel": {
+   "from": "own",
+   "shape": "cable_reel",
+   "anchor": "keep",
+   "texture": 512
+  },
+  "CableOrange": {
+   "from": "own",
+   "shape": "cable_orange",
+   "texture": 256
+  },
+  "HelmetsHung": {
+   "from": "own",
+   "shape": "helmets",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "The wall is at y = 0, the board 4 to 13 above the origin."
+  },
+  "HelmetYellow": {
+   "from": "own",
+   "shape": "helmet",
+   "texture": 256
+  },
+  "Stretcher": {
+   "from": "own",
+   "shape": "stretcher",
+   "anchor": "keep",
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27,
+      -104,
+      0
+     ],
+     [
+      27,
+      104,
+      19
+     ]
+    ]
+   ],
+   "note": "Its head at -y."
+  },
+  "ChairFolding": {
+   "from": "own",
+   "shape": "chair_folding",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -20,
+      -20,
+      40
+     ],
+     [
+      20,
+      20,
+      46
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -20,
+      -12,
+      58
+     ],
+     [
+      20,
+      -2,
+      82
+     ]
+    ]
+   ],
+   "note": "Whoever sits looks along +y."
+  },
+  "ListSheets": {
+   "from": "own",
+   "shape": "list_sheets",
+   "texture": 2048
+  },
+  "ClipboardNames": {
+   "from": "own",
+   "shape": "clipboard_names",
+   "texture": 512
+  },
+  "TrayMan": {"from": "own", "shape": "tray_man", "texture": 512, "title": "What a man had in his pockets"},
+  "TrayWoman": {"from": "own", "shape": "tray_woman", "texture": 512, "title": "What a woman had with her", "materials": {"Glow": {"tint": [0.03, 0.03, 0.033], "roughness": 0.25, "glow": [1.2, 1.2, 1.2]}}},
+  "TrayChild": {"from": "own", "shape": "tray_child", "texture": 512, "title": "What a child had in its pockets"},
+  "TrayOld": {"from": "own", "shape": "tray_old", "texture": 512, "title": "Pills, glasses and a photograph"},
+  "PhonesCrate": {"from": "own", "shape": "phones_crate", "texture": 1024, "title": "A crate of telephones", "materials": {"Glow": {"tint": [0.03, 0.03, 0.033], "roughness": 0.25, "glow": [1.2, 1.2, 1.2]}}}
+ }
+}

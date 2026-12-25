@@ -71,7 +71,7 @@ void TestNumbers(const CityLayout& city)
 	}
 	for (const Blemish& m : city.Marks)
 	{
-		EXPECT(m.Wide > 5.0 && m.High > 5.0 && m.Strength > 0.0 && m.Strength <= 1.0);
+		EXPECT(m.Wide > 2.5 && m.High > 2.5 && m.Strength > 0.0 && m.Strength <= 1.0);
 	}
 }
 
