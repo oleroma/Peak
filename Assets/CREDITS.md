@@ -410,6 +410,11 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | People/CrewHeavy | [Armed guard with a helmet, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations](https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed) | DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added |
 | People/GuestMan | [Guest in a suit, with Male suit 3, MakeHuman base mesh, targets and weights, MakeHuman shoes, hair, eyes and eyebrows, MakeHuman skins and eyes, Fabric002, Fabric005, Leather026](http://www.makehumancommunity.org/clothes.html) | MRT (Toigo), MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | fitted to the game's skeleton, simplified, tie and hair recoloured, normal maps added |
 | People/GuestWoman | [Guest in a dress, with Shift dress, T-bar shoes, MakeHuman base mesh, targets and weights, MakeHuman shoes, hair, eyes and eyebrows, MakeHuman skins and eyes, Fabric002, Fabric005, Leather026](http://www.makehumancommunity.org/clothes.html) | MRT (Toigo), Cortu Johnstone, MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | fitted to the game's skeleton, simplified, dress and hair recoloured, normal maps added |
+| People/ManBlack | [Armed man in black with a mask, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManCap | [Armed man with a cap, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManGreen | [Armed man with a night sight, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManGrey | [Armed man with goggles, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManTan | [Armed man with rolled sleeves and dark glasses, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
 | People/PlayerArms | [The player's arms and legs, with Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)](https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412) | DJMaesen; ccransh; DanlyVostok | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | moved onto the game's skeleton and grips, upper sleeves made anew, knuckle guards, wrist strap, cloth, leather, dirt and wear added, recoloured without marks |
 | Props/Armchair | [Armchair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07P6JVMJ2) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size, fewer triangles, smaller textures, parts grouped by material. |
 | Props/Bed | [Bed](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075QFCHM9) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size, fewer triangles, smaller textures, parts grouped by material. |
@@ -1072,6 +1077,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | [MakeHuman shoes, hair, eyes and eyebrows](http://www.makehumancommunity.org/clothes.html) | MakeHuman team | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | People/GuestMan, People/GuestWoman | https://github.com/lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f |
 | [MakeHuman skins and eyes](http://www.makehumancommunity.org/) | MakeHuman team | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | People/GuestMan, People/GuestWoman | https://github.com/ffunch/vrm-avatar-maker 1435345c66da752e0e7a3b6cbae2c09bb1766c98 |
 | [Male suit 3](http://www.makehumancommunity.org/clothes.html) | MRT (Toigo) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | People/GuestMan | https://github.com/lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f |
+| [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | People/ManBlack, People/ManCap, People/ManGreen, People/ManGrey, People/ManTan | https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions |
 | [Military tactical suit (LowPolyGameReady)](https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed) | DanlyVostok | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | People/Crew, People/CrewBrown, People/CrewCamo, People/CrewHeavy, People/PlayerArms | https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb |
 | [Modular Airduct Rectangular 01](https://polyhaven.com/a/modular_airduct_rectangular_01) | James Ray Cock | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/FrontRoofDuct | https://api.polyhaven.com/files/modular_airduct_rectangular_01 |
 | [Modular Street Seating](https://polyhaven.com/a/modular_street_seating) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/Bench | https://polyhaven.com/a/modular_street_seating |
@@ -1092,3 +1098,27 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | [Trashbag](https://polyhaven.com/a/trashbag) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/BasketFallen, Street/BasketFull | https://polyhaven.com/a/trashbag |
 | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/UtilityBox | https://polyhaven.com/a/utility_box_01 |
 | [Womens Betty Chukka Boot in Salt Washed Red AL2YrOt9CRy](https://fuel.gazebosim.org/1.0/GoogleResearch/models/Womens_Betty_Chukka_Boot_in_Salt_Washed_Red_AL2YrOt9CRy) | Google Research (Google Scanned Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/ShoesChild | huggingface.co |
+
+## Licence of Microsoft Rocketbox Avatar Library
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

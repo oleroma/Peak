@@ -907,6 +907,446 @@
   "max_texture": 2048
  },
  {
+  "id": "People/ManBlack",
+  "kind": "skeletal_mesh",
+  "title": "Armed man in black with a mask, from the Microsoft Rocketbox Avatar Library",
+  "author": "Microsoft",
+  "licence": "MIT",
+  "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded",
+  "sources": [
+   {
+    "title": "Microsoft Rocketbox Avatar Library",
+    "author": "Microsoft",
+    "licence": "MIT",
+    "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+    "taken_from": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/ManBlack/ManBlack.glb",
+    "sha256": "4ee0240d3475b981f49d4fddd6a64d475ece0503a8357bf02b9a0c3be01a21af",
+    "bytes": 622528
+   },
+   {
+    "path": "People/ManBlack/T_ManBlackCloth_Color.jpg",
+    "sha256": "5e34acfb84d5e7ba5e35d546b1212044bd0e4dadcda1ee1f9f6c3291905eab42",
+    "bytes": 677387
+   },
+   {
+    "path": "People/ManBlack/T_ManBlackCloth_Normal.jpg",
+    "sha256": "3fd937cf5dc9c027429ce20e259ce9cfccc00faa882ee47a5c7611149c75b67d",
+    "bytes": 1780286
+   },
+   {
+    "path": "People/ManBlack/T_ManBlackCloth_ORM.jpg",
+    "sha256": "1d9b6b81c92feaad4216142ee6e26abfb608344b650c4598a971ec0c8626928d",
+    "bytes": 768379
+   },
+   {
+    "path": "People/ManBlack/T_ManBlackKit_Color.jpg",
+    "sha256": "56463f997aa7f8fb9100c5a6aa816bf7fcff638c3869b8e3db16a7c2031f7760",
+    "bytes": 464136
+   },
+   {
+    "path": "People/ManBlack/T_ManBlackKit_Normal.jpg",
+    "sha256": "d5739e1a7833180d4ee2e9952226d609f3afedd9e1141cf49744bc14a2ebc479",
+    "bytes": 1008288
+   },
+   {
+    "path": "People/ManBlack/T_ManBlackKit_ORM.jpg",
+    "sha256": "56e2bfa11a59098291aa16b0924994bad09b31740c2e217d835f231fb005503a",
+    "bytes": 306047
+   }
+  ],
+  "main": "People/ManBlack/ManBlack.glb",
+  "materials": {
+   "ManBlackCloth": {
+    "color": "People/ManBlack/T_ManBlackCloth_Color.jpg",
+    "normal": "People/ManBlack/T_ManBlackCloth_Normal.jpg",
+    "orm": "People/ManBlack/T_ManBlackCloth_ORM.jpg"
+   },
+   "ManBlackKit": {
+    "color": "People/ManBlack/T_ManBlackKit_Color.jpg",
+    "normal": "People/ManBlack/T_ManBlackKit_Normal.jpg",
+    "orm": "People/ManBlack/T_ManBlackKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 16454,
+   "ManBlackCloth": 9882,
+   "ManBlackKit": 6572
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/ManCap",
+  "kind": "skeletal_mesh",
+  "title": "Armed man with a cap, from the Microsoft Rocketbox Avatar Library",
+  "author": "Microsoft",
+  "licence": "MIT",
+  "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded",
+  "sources": [
+   {
+    "title": "Microsoft Rocketbox Avatar Library",
+    "author": "Microsoft",
+    "licence": "MIT",
+    "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+    "taken_from": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/ManCap/ManCap.glb",
+    "sha256": "d244bc279ba9760fdbbcd6e7cf7052d813c18e9fa8e236ec6fcb6b97d2ea0f42",
+    "bytes": 690152
+   },
+   {
+    "path": "People/ManCap/T_ManCapCloth_Color.jpg",
+    "sha256": "2eab6571510e478b9136b0e382984195293ee37725372d22cfb9cc2834b8d20c",
+    "bytes": 843777
+   },
+   {
+    "path": "People/ManCap/T_ManCapCloth_Normal.jpg",
+    "sha256": "eb99bcce311e85b0085ff9f62299d2965e281183ebc7394cd398f13a5fa74ce2",
+    "bytes": 1826228
+   },
+   {
+    "path": "People/ManCap/T_ManCapCloth_ORM.jpg",
+    "sha256": "352018f8e7214d6b9bf82b1ab971a85c35a04b2f064bd78b3369c15aba758f3d",
+    "bytes": 761907
+   },
+   {
+    "path": "People/ManCap/T_ManCapKit_Color.jpg",
+    "sha256": "54f5d5c74a7cbe7b9b5786e96ae81819bc7babf5b76141c47fee51b0a7c0af14",
+    "bytes": 525939
+   },
+   {
+    "path": "People/ManCap/T_ManCapKit_Normal.jpg",
+    "sha256": "5dedc36ae364796aab5a16b7625cfdb1062de28c6a844931da1b54698dad92df",
+    "bytes": 1082477
+   },
+   {
+    "path": "People/ManCap/T_ManCapKit_ORM.jpg",
+    "sha256": "b9a248314c526b412b1884a05df4246a74142b527d7dcffd20e91b77525fe1d1",
+    "bytes": 397620
+   }
+  ],
+  "main": "People/ManCap/ManCap.glb",
+  "materials": {
+   "ManCapCloth": {
+    "color": "People/ManCap/T_ManCapCloth_Color.jpg",
+    "normal": "People/ManCap/T_ManCapCloth_Normal.jpg",
+    "orm": "People/ManCap/T_ManCapCloth_ORM.jpg"
+   },
+   "ManCapKit": {
+    "color": "People/ManCap/T_ManCapKit_Color.jpg",
+    "normal": "People/ManCap/T_ManCapKit_Normal.jpg",
+    "orm": "People/ManCap/T_ManCapKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 18729,
+   "ManCapCloth": 12207,
+   "ManCapKit": 6522
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/ManGreen",
+  "kind": "skeletal_mesh",
+  "title": "Armed man with a night sight, from the Microsoft Rocketbox Avatar Library",
+  "author": "Microsoft",
+  "licence": "MIT",
+  "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded",
+  "sources": [
+   {
+    "title": "Microsoft Rocketbox Avatar Library",
+    "author": "Microsoft",
+    "licence": "MIT",
+    "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+    "taken_from": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/ManGreen/ManGreen.glb",
+    "sha256": "2d8ce7c08fd13944da6ef267b194735b5275038600eabdce7b04e16c984036df",
+    "bytes": 738232
+   },
+   {
+    "path": "People/ManGreen/T_ManGreenCloth_Color.jpg",
+    "sha256": "3493c3cb3d8cb573ea474ab7d9d0d42db236e9312ebb65e4de792e590aa565d2",
+    "bytes": 800974
+   },
+   {
+    "path": "People/ManGreen/T_ManGreenCloth_Normal.jpg",
+    "sha256": "3fd937cf5dc9c027429ce20e259ce9cfccc00faa882ee47a5c7611149c75b67d",
+    "bytes": 1780286
+   },
+   {
+    "path": "People/ManGreen/T_ManGreenCloth_ORM.jpg",
+    "sha256": "1d9b6b81c92feaad4216142ee6e26abfb608344b650c4598a971ec0c8626928d",
+    "bytes": 768379
+   },
+   {
+    "path": "People/ManGreen/T_ManGreenKit_Color.jpg",
+    "sha256": "6d22c378443baacc7153d1444249d4b3aa305c162214af76025e3736775e928a",
+    "bytes": 579583
+   },
+   {
+    "path": "People/ManGreen/T_ManGreenKit_Normal.jpg",
+    "sha256": "bc567604b0841c5d59e263f985f9da401924dad30aee426054810e8815eb8b45",
+    "bytes": 1216139
+   },
+   {
+    "path": "People/ManGreen/T_ManGreenKit_ORM.jpg",
+    "sha256": "c08195b2b3cf1c1a67effe734c55a48c5098916c490bc845a0c829b8772c4126",
+    "bytes": 407074
+   }
+  ],
+  "main": "People/ManGreen/ManGreen.glb",
+  "materials": {
+   "ManGreenCloth": {
+    "color": "People/ManGreen/T_ManGreenCloth_Color.jpg",
+    "normal": "People/ManGreen/T_ManGreenCloth_Normal.jpg",
+    "orm": "People/ManGreen/T_ManGreenCloth_ORM.jpg"
+   },
+   "ManGreenKit": {
+    "color": "People/ManGreen/T_ManGreenKit_Color.jpg",
+    "normal": "People/ManGreen/T_ManGreenKit_Normal.jpg",
+    "orm": "People/ManGreen/T_ManGreenKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 19436,
+   "ManGreenCloth": 9882,
+   "ManGreenKit": 9554
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/ManGrey",
+  "kind": "skeletal_mesh",
+  "title": "Armed man with goggles, from the Microsoft Rocketbox Avatar Library",
+  "author": "Microsoft",
+  "licence": "MIT",
+  "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded",
+  "sources": [
+   {
+    "title": "Microsoft Rocketbox Avatar Library",
+    "author": "Microsoft",
+    "licence": "MIT",
+    "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+    "taken_from": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/ManGrey/ManGrey.glb",
+    "sha256": "a590c086f960718a65894153b073d3cab03038630118bfe4c6a2ff7870259b21",
+    "bytes": 707060
+   },
+   {
+    "path": "People/ManGrey/T_ManGreyCloth_Color.jpg",
+    "sha256": "f6b69f7186e15253df436146e217db0f2cf1ec1ad46b92218062d34c58961110",
+    "bytes": 757188
+   },
+   {
+    "path": "People/ManGrey/T_ManGreyCloth_Normal.jpg",
+    "sha256": "b4315c09818d684aa773bd355da364c58c92a30f6714411f76390df2a046ee22",
+    "bytes": 1739505
+   },
+   {
+    "path": "People/ManGrey/T_ManGreyCloth_ORM.jpg",
+    "sha256": "b7ad7d0bf01d9f35f500b355a9a01a64eeacf92eb028feea643a55324b0c8967",
+    "bytes": 762359
+   },
+   {
+    "path": "People/ManGrey/T_ManGreyKit_Color.jpg",
+    "sha256": "0bbe858bf0def15258da404905edfd3c955c9391704db5a411cefd1101951644",
+    "bytes": 611737
+   },
+   {
+    "path": "People/ManGrey/T_ManGreyKit_Normal.jpg",
+    "sha256": "a2df8b20a93540a003f32f3ab24bb42342f0d409c4603634dde5779ca2dac4a9",
+    "bytes": 1447410
+   },
+   {
+    "path": "People/ManGrey/T_ManGreyKit_ORM.jpg",
+    "sha256": "52384aea95d776289704bf2153e5af9a05cc32401ba998a04ee6fd60aa59411b",
+    "bytes": 446967
+   }
+  ],
+  "main": "People/ManGrey/ManGrey.glb",
+  "materials": {
+   "ManGreyCloth": {
+    "color": "People/ManGrey/T_ManGreyCloth_Color.jpg",
+    "normal": "People/ManGrey/T_ManGreyCloth_Normal.jpg",
+    "orm": "People/ManGrey/T_ManGreyCloth_ORM.jpg"
+   },
+   "ManGreyKit": {
+    "color": "People/ManGrey/T_ManGreyKit_Color.jpg",
+    "normal": "People/ManGrey/T_ManGreyKit_Normal.jpg",
+    "orm": "People/ManGrey/T_ManGreyKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 18649,
+   "ManGreyCloth": 9096,
+   "ManGreyKit": 9553
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/ManTan",
+  "kind": "skeletal_mesh",
+  "title": "Armed man with rolled sleeves and dark glasses, from the Microsoft Rocketbox Avatar Library",
+  "author": "Microsoft",
+  "licence": "MIT",
+  "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded",
+  "sources": [
+   {
+    "title": "Microsoft Rocketbox Avatar Library",
+    "author": "Microsoft",
+    "licence": "MIT",
+    "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+    "taken_from": "https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/ManTan/ManTan.glb",
+    "sha256": "f0014bbd923da513810c5e273e6c0936868e5ac98be3946378ca28aedcfa49d7",
+    "bytes": 762752
+   },
+   {
+    "path": "People/ManTan/T_ManTanCloth_Color.jpg",
+    "sha256": "a06dd40fa0ffa3dcd93d9b3a2e6639bfa0d1700dc87088bae16246b616c50233",
+    "bytes": 1006262
+   },
+   {
+    "path": "People/ManTan/T_ManTanCloth_Normal.jpg",
+    "sha256": "eb99bcce311e85b0085ff9f62299d2965e281183ebc7394cd398f13a5fa74ce2",
+    "bytes": 1826228
+   },
+   {
+    "path": "People/ManTan/T_ManTanCloth_ORM.jpg",
+    "sha256": "352018f8e7214d6b9bf82b1ab971a85c35a04b2f064bd78b3369c15aba758f3d",
+    "bytes": 761907
+   },
+   {
+    "path": "People/ManTan/T_ManTanKit_Color.jpg",
+    "sha256": "d7e14bb013b0b1c17ad320f645eed73bfb5d037e177e64742406e0526ed86abf",
+    "bytes": 643927
+   },
+   {
+    "path": "People/ManTan/T_ManTanKit_Normal.jpg",
+    "sha256": "e3dbd56e8631db7327762cfc85b0cf42ea5d4885b21ea78d19464b685bf826cf",
+    "bytes": 1303566
+   },
+   {
+    "path": "People/ManTan/T_ManTanKit_ORM.jpg",
+    "sha256": "eed9f16becf593d36d7e21320d6aac86b5ae742f8eaa380cb1d4d9b45f22c118",
+    "bytes": 447834
+   }
+  ],
+  "main": "People/ManTan/ManTan.glb",
+  "materials": {
+   "ManTanCloth": {
+    "color": "People/ManTan/T_ManTanCloth_Color.jpg",
+    "normal": "People/ManTan/T_ManTanCloth_Normal.jpg",
+    "orm": "People/ManTan/T_ManTanCloth_ORM.jpg"
+   },
+   "ManTanKit": {
+    "color": "People/ManTan/T_ManTanKit_Color.jpg",
+    "normal": "People/ManTan/T_ManTanKit_Normal.jpg",
+    "orm": "People/ManTan/T_ManTanKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 20467,
+   "ManTanCloth": 12207,
+   "ManTanKit": 8260
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1
+  ],
+  "max_texture": 2048
+ },
+ {
   "id": "People/PlayerArms",
   "kind": "skeletal_mesh",
   "title": "The player's arms and legs, with Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)",

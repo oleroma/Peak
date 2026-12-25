@@ -212,6 +212,7 @@ def tucked(part, kind):
     rim = rim[rim[:, 2] > 86][:, :2]
     middle = (rim.max(0) + rim.min(0)) / 2
     keep = ~((kind == "skirt") & (p[tris][:, :, 2].max(1) < 94))
+    p[skirt, 2] = np.maximum(p[skirt, 2], 93)  # no shirt tail below the belt
     # Around the belt everything moves with the hips, so that no leg pulls the trousers out of it.
     weights, z = part["weights"].copy(), p[:, 2]
     lower = np.unique(tris[(kind == "skirt") | (kind == "trousers")])
