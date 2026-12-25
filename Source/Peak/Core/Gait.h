@@ -901,8 +901,8 @@ private:
 		const double ready = hold * (1.0 - std::max(sprint, in.Carry)), carry = hold * in.Carry;
 		const double stance = Squared.Step(in.Stance * in.Shouldered, 9.0, dt) * ready, isosceles = std::max(stance, 0.0), bladed = std::max(-stance, 0.0);
 
-		// Somebody who means to shoot leans into the gun: weight over the front foot, back round, shoulders up to the ears and
-		// the head pushed out over the stock. Before the gun comes up it is half of that already.
+		// Somebody who means to shoot leans into the gun: weight over the front foot, back round, the shoulder up
+		// behind the stock and the head pushed out over it. Before the gun comes up it is half of that already.
 		const double into = in.Shouldered * ready * up;
 
 		// Somebody left-handed is the same person in a mirror. While the gun changes shoulders the trunk comes round through square.
@@ -984,7 +984,7 @@ private:
 		const double braced = square * in.Aim * ready * (1.0 - isosceles);
 		const Vec3 brace = Vec3{-1.0, -7.0 * Handed, 4.0} * braced + Vec3{-1.0, 3.0 * Handed, -2.0} * pocket
 			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0} // leaning or looking up and down, as far from the butt as when level
-			+ Vec3{-5.5 + 4.5 * isosceles, 0, Lerp(6.0, 0.0, crouch)} * (into * Lerp(.8, 1.0, in.Aim)); // the neck goes out in front and disappears between the shoulders
+			+ Vec3{-5.5 + 4.5 * isosceles, 0, 1.0 - crouch} * (into * Lerp(.8, 1.0, in.Aim)); // the head goes out in front, over the stock
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
@@ -1108,7 +1108,7 @@ private:
 			b.ToeBend[i] = Clamp(heel, 0.0, 52.0) * (Feet[i].Swing ? 1.0 - Smooth(Feet[i].Done * 4.0) : 1.0);
 		}
 		b.Body = true;
-		b.Shrug = into * Lerp(.8, 1.0, in.Aim);
+		b.Shrug = into * Lerp(.4, 1.0, in.Aim);
 		Swing(b, crouch, sit, go, run, sprint, breath * deep);
 		for (int i = 0; i < 2; ++i)
 		{
