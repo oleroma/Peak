@@ -1,0 +1,578 @@
+[
+ {
+  "id": "Street/FrontFireEscapeA",
+  "kind": "static_mesh",
+  "title": "Fire escape, one floor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontFireEscapeA/FrontFireEscapeA.glb",
+    "sha256": "dae3ef032689b41ccf8c91f4652b8b52ed916e4a43d7843a2171689ba83af7fc",
+    "bytes": 548320
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   }
+  ],
+  "main": "Street/FrontFireEscapeA/FrontFireEscapeA.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tinted": true,
+    "normal_strength": 0.55,
+    "roughness": 1.1
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.68
+    ],
+    "normal_strength": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 12507,
+  "box_cm": [
+   [
+    -171.3,
+    -3.0,
+    -42.0
+   ],
+   [
+    171.3,
+    105.1,
+    395.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontFireEscapeADrop",
+  "kind": "static_mesh",
+  "title": "Fire escape, lowest floor with the drop ladder",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontFireEscapeADrop/FrontFireEscapeADrop.glb",
+    "sha256": "b8393e1b18562a33de3289c5189e4ea0f1b706e6e2127a83600354fdeec4f526",
+    "bytes": 582832
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   }
+  ],
+  "main": "Street/FrontFireEscapeADrop/FrontFireEscapeADrop.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tinted": true,
+    "normal_strength": 0.55,
+    "roughness": 1.1
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.68
+    ],
+    "normal_strength": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 13393,
+  "box_cm": [
+   [
+    -171.3,
+    -3.0,
+    -76.4
+   ],
+   [
+    171.3,
+    115.7,
+    395.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontFireEscapeATop",
+  "kind": "static_mesh",
+  "title": "Fire escape, top floor with the ladder to the roof",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontFireEscapeATop/FrontFireEscapeATop.glb",
+    "sha256": "dc7203af2b8ee585e47dccd157c6e88005dbf4f0f98b114c1aa5cb334247a94e",
+    "bytes": 416520
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   }
+  ],
+  "main": "Street/FrontFireEscapeATop/FrontFireEscapeATop.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tinted": true,
+    "normal_strength": 0.55,
+    "roughness": 1.1
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.68
+    ],
+    "normal_strength": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 9873,
+  "box_cm": [
+   [
+    -171.3,
+    -41.5,
+    -42.0
+   ],
+   [
+    171.3,
+    104.8,
+    539.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontFireEscapeB",
+  "kind": "static_mesh",
+  "title": "Fire escape with rings and scrolls, one floor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontFireEscapeB/FrontFireEscapeB.glb",
+    "sha256": "08afa595116efc7b3ee137ca6a46cf95524b5650edc307e39447fefbe59ae770",
+    "bytes": 835652
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   }
+  ],
+  "main": "Street/FrontFireEscapeB/FrontFireEscapeB.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tinted": true,
+    "normal_strength": 0.55,
+    "roughness": 1.1
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.68
+    ],
+    "normal_strength": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 20538,
+  "box_cm": [
+   [
+    -189.3,
+    -3.0,
+    -42.0
+   ],
+   [
+    189.3,
+    115.0,
+    395.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontFireEscapeBDrop",
+  "kind": "static_mesh",
+  "title": "Fire escape with rings and scrolls, lowest floor with the drop ladder",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontFireEscapeBDrop/FrontFireEscapeBDrop.glb",
+    "sha256": "470d65fa6d7d302896332725168c68cc07d643c1f10de0aa875ed775b16a74e8",
+    "bytes": 850264
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   }
+  ],
+  "main": "Street/FrontFireEscapeBDrop/FrontFireEscapeBDrop.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tinted": true,
+    "normal_strength": 0.55,
+    "roughness": 1.1
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.68
+    ],
+    "normal_strength": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 20872,
+  "box_cm": [
+   [
+    -189.3,
+    -3.0,
+    -76.4
+   ],
+   [
+    189.3,
+    117.7,
+    395.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontFireEscapeBTop",
+  "kind": "static_mesh",
+  "title": "Fire escape with rings and scrolls, top floor with the ladder to the roof",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontFireEscapeBTop/FrontFireEscapeBTop.glb",
+    "sha256": "78002f8d3711fcbc311443a1bb61ce6693033d0d5261b5baa0321f6a11007fee",
+    "bytes": 708960
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   }
+  ],
+  "main": "Street/FrontFireEscapeBTop/FrontFireEscapeBTop.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tinted": true,
+    "normal_strength": 0.55,
+    "roughness": 1.1
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.72,
+     0.7,
+     0.68
+    ],
+    "normal_strength": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 17994,
+  "box_cm": [
+   [
+    -189.3,
+    -41.5,
+    -42.0
+   ],
+   [
+    189.3,
+    115.0,
+    539.5
+   ]
+  ]
+ }
+]
