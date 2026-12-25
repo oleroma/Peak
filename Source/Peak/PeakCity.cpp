@@ -373,7 +373,8 @@ void APeakCity::SetPower(bool bOn)
 
 void APeakCity::SetCedarTilt(double Degrees)
 {
-	CedarRoot->SetWorldRotation(FRotator(-Degrees, 0.0, 0.0)); // the top goes east
+	const FVector Over = FVector(-1.0, -1.0, 0.0).GetSafeNormal(); // the top goes north-west, between the two others
+	CedarRoot->SetWorldRotation(FQuat(FVector::CrossProduct(FVector::UpVector, Over), FMath::DegreesToRadians(Degrees)));
 }
 
 void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool bCanFail)

@@ -104,8 +104,7 @@ void Places(const CityLayout& city)
 		// Into the building means closer to its middle.
 		if (h.At.Z.z > 0.999)
 		{
-			const Vec3 tower{h.At.Origin.x < 650 ? -2430.0 : 3690.0, 0, h.At.Origin.z};
-			EXPECT(Length(h.At.ToWorld({0, 100, 0}) - tower) < Length(h.At.Origin - tower));
+			EXPECT(city.TowerAt(h.At.ToWorld({0, 100, 100}), 0) != Region::Street);
 		}
 	}
 	for (const Block& b : city.Blocks)

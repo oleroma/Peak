@@ -17,6 +17,10 @@ inline FTransform ToUnreal(const PeakCore::Frame& F)
 	return FTransform(FQuat(Axes), ToUnreal(F.Origin));
 }
 
+/** A way or a heading given along the axes of a floor that need not be those of the world. */
+inline FVector Along(const PeakCore::Frame& F, const FVector& V) { return ToUnreal(F.X * V.X + F.Y * V.Y + F.Z * V.Z); }
+inline double Heading(const PeakCore::Frame& F, double Yaw) { return Yaw + FMath::RadiansToDegrees(FMath::Atan2(F.X.y, F.X.x)); }
+
 /** A tinted copy of a project material, or of the engine's plain one when the project's is missing. */
 inline UMaterialInstanceDynamic* MakeMaterial(UObject* Owner, const TCHAR* Name, const FLinearColor& Color)
 {

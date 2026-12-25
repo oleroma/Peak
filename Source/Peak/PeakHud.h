@@ -35,6 +35,8 @@ private:
 	void DrawMenus(PeakCore::Sheet& Page, APeakPlayerController& Controls, const APeakStory* Story);
 	void DrawPlay(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakStory* Story);
 	void DrawVitals(PeakCore::Sheet& Page, const APeakCharacter& Body);
+	/** The direction of a gun that the eye cannot see, over everything. */
+	void DrawFeltAim(const APeakCharacter& Body);
 	void DrawWeapon(PeakCore::Sheet& Page, const APeakCharacter& Body);
 	void DrawLoss(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakCharacter& Body);
 	/** Where to go, what to press and what is said. */
@@ -42,7 +44,8 @@ private:
 	/** The controller and, without a story, the kills: for a moment after they change. */
 	void DrawStatus(PeakCore::Sheet& Page, const APeakPlayerController& Controls, bool bStory);
 	void Paint(const PeakCore::Sheet& Page);
-	void DrawPointer(const APeakPlayerController& Controls);
+	/** Tip in screen pixels. */
+	void DrawPointer(const FVector2D& Tip);
 
 	float Unit = 1.0f; // screen pixels per pixel at 1080
 	std::vector<PeakCore::Spot> Spots;

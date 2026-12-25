@@ -114,7 +114,7 @@ void APeakStory::Begin()
 	NeighbourLamp->SetWorldLocation(PeakScript::At(Places.NeighbourLamp));
 	NeighbourLight->SetWorldLocation(PeakScript::At(Places.NeighbourLamp) - FVector(60.0, 0.0, 0.0));
 	Pistol->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Surface"), FLinearColor(0.02f, 0.02f, 0.022f)));
-	Pistol->SetWorldLocationAndRotation(PeakScript::At(Places.Pistol) + FVector(0.0, 0.0, 1.6), FRotator(0.0, 35.0, 90.0)); // flat on the floor
+	Pistol->SetWorldLocationAndRotation(PeakScript::At(Places.Pistol) + FVector(0.0, 0.0, 1.6), FRotator(0.0, Peak::Heading(Places.Top, 35.0), 90.0)); // flat on the floor
 	LayOutFinds();
 	for (int32 Stop = 0; Stop < static_cast<int32>(Way().size()); ++Stop)
 	{
@@ -186,13 +186,13 @@ void APeakStory::PlaceGuests()
 	static_assert(UE_ARRAY_COUNT(Spots) == UE_ARRAY_COUNT(Facing), "everyone looks somewhere");
 	for (int32 Index = 0; Index < static_cast<int32>(UE_ARRAY_COUNT(Spots)); ++Index)
 	{
-		const FVector Feet = Centre + FVector(Spots[Index], 0.0);
-		if (APeakCharacter* Guest = Game->SpawnPerson(Feet, PeakScript::YawTo(Feet, Centre + FVector(Facing[Index], 0.0)), 2))
+		const FVector Feet = Centre + Peak::Along(Places.Party, FVector(Spots[Index], 0.0));
+		if (APeakCharacter* Guest = Game->SpawnPerson(Feet, PeakScript::YawTo(Feet, Centre + Peak::Along(Places.Party, FVector(Facing[Index], 0.0))), 2))
 		{
 			Guests.Add(Guest);
 		}
 	}
-	Host = Game->SpawnPerson(Call, -90.0, 2);
+	Host = Game->SpawnPerson(Call, Peak::Heading(Places.Party, -90.0), 2);
 	// Nobody steers around others, so people would block each other and the player in doorways.
 	for (APeakCharacter* Guest : Guests)
 	{
@@ -221,29 +221,30 @@ void APeakStory::UpdateGuests()
 		if (Host)
 		{
 			// Through the door first, then to the far side of the table.
-			const FVector Here = Host->GetActorLocation();
-			const FVector Inside = Door + FVector(0.0, -90.0, 0.0);
-			const bool bOutside = Here.Y > Inside.Y + 30.0;
-			const bool bLinedUp = FMath::Abs(Here.X - Door.X) < 30.0;
-			const FVector Next = bOutside ? (bLinedUp ? Inside : FVector(Door.X, Here.Y, Here.Z)) : Cake + FVector(125.0, 0.0, 0.0);
+			const Vec3 Here = Places.Party.ToLocal(Peak::ToCore(Host->GetActorLocation())), Way = Places.Party.ToLocal(Places.Doorway);
+			const bool bOutside = Here.y > Way.y - 60.0;
+			const bool bLinedUp = FMath::Abs(Here.x - Way.x) < 30.0;
+			const FVector Next = bOutside ? (bLinedUp ? Door + Peak::Along(Places.Party, FVector(0.0, -90.0, 0.0)) : Peak::ToUnreal(Places.Party.ToWorld({Way.x, Here.y, Here.z})))
+				: Cake + Peak::Along(Places.Party, FVector(125.0, 0.0, 0.0));
 			SendTo(*Host, Next, Cake);
 		}
 		for (int32 Index = 0; Index < Guests.Num(); ++Index)
 		{
 			const double Angle = FMath::DegreesToRadians(-165.0 + 24.0 * Index);
 			const double Far = Index % 2 == 0 ? 190.0 : 250.0;
-			SendTo(*Guests[Index], Cake + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0) * Far, Cake);
+			SendTo(*Guests[Index], Cake + Peak::Along(Places.Party, FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.0)) * Far, Cake);
 		}
 	}
 }
 
 void APeakStory::ScatterGuests()
 {
-	const FVector Centre = PeakScript::At(Game->City()->Layout().Places.PartyCentre);
+	const CityLayout::Scene& Places = Game->City()->Layout().Places;
+	const FVector Centre = PeakScript::At(Places.PartyCentre);
 	for (APeakCharacter* Guest : Guests)
 	{
 		const FVector Here = Guest->GetActorLocation();
-		const FVector Away = (Centre + FVector(-900.0, FMath::FRandRange(-500.0, 500.0), 0.0) - Here).GetSafeNormal2D();
+		const FVector Away = (Centre + Peak::Along(Places.Party, FVector(-900.0, FMath::FRandRange(-500.0, 500.0), 0.0)) - Here).GetSafeNormal2D();
 		Guest->SetActorRotation(Away.Rotation());
 		Guest->Intent.Move = FVector2D(1.0, 0.0);
 		Guest->Intent.bSprint = true;
@@ -312,12 +313,12 @@ void APeakStory::Enter(EPeakAct Next)
 	{
 		// In the dark everybody ends up at the window, where Cedar's edge can be seen against the sky.
 		const FVector Centre = PeakScript::At(Places.PartyCentre);
-		Flash->SetWorldLocation(Centre + FVector(680.0, -1300.0, 500.0));
-		MovePlayer(Centre + FVector(350.0, -20.0, 0.0), 0.0);
+		Flash->SetWorldLocation(Centre + Peak::Along(Places.Party, FVector(680.0, -1300.0, 500.0)));
+		MovePlayer(Centre + Peak::Along(Places.Party, FVector(350.0, -20.0, 0.0)), Peak::Heading(Places.Party, 0.0));
 		static const FVector2D AtWindow[] = {{530.0, -160.0}, {490.0, -250.0}, {540.0, -40.0}, {430.0, 120.0}};
 		for (int32 Index = 0; Index < FMath::Min(Guests.Num(), static_cast<int32>(UE_ARRAY_COUNT(AtWindow))); ++Index)
 		{
-			Guests[Index]->TeleportTo(Centre + FVector(AtWindow[Index], 93.0), FRotator(0.0, -30.0, 0.0), false, true);
+			Guests[Index]->TeleportTo(Centre + Peak::Along(Places.Party, FVector(AtWindow[Index], 93.0)), FRotator(0.0, Peak::Heading(Places.Party, -30.0), 0.0), false, true);
 			Guests[Index]->Intent.Move = FVector2D::ZeroVector;
 		}
 	}
@@ -549,7 +550,7 @@ void APeakStory::UpdateBlasts(double Before)
 		{
 			if (AController* Mind = Player->GetController())
 			{
-				Mind->SetControlRotation(FRotator(14.0, -26.0, 0.0));
+				Mind->SetControlRotation(FRotator(14.0, Peak::Heading(Game->City()->Layout().Places.Party, -26.0), 0.0));
 			}
 			Game->Sound()->Thud(Player->GetActorLocation() + FVector(700.0, 0.0, 0.0), 1.0f);
 			if (Index > 0)
@@ -577,7 +578,7 @@ void APeakStory::UpdateDescent(APeakCharacter& Player, double DeltaSeconds)
 	if (Clock > NextGroan && !bInStreet)
 	{
 		NextGroan = Clock + FMath::FRandRange(18.0, 45.0);
-		Game->Sound()->Groan(FVector(600.0, 0.0, Here.Z + FMath::FRandRange(-800.0, 1200.0)), 0.8f);
+		Game->Sound()->Groan(FVector(-600.0, -600.0, Here.Z + FMath::FRandRange(-800.0, 1200.0)), 0.8f);
 	}
 	if (!Opening || !Opening->IsOver())
 	{

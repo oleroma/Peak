@@ -4,6 +4,13 @@
 
 namespace PeakCore
 {
+/** A hand on its way to something: thumb and fingers wide apart and a little bent, ready to close around it. In the frame of HandShape::Relaxed. */
+inline const HandPose& ReachingHand()
+{
+	static const HandPose Pose = {{{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, {{-27, -4, -4, -6, 14}, {-11, 9, 15, 9, 0}, {-3, 13, 18, 10, 0}, {5, 17, 20, 11, 0}, {13, 21, 21, 12, 0}}};
+	return Pose;
+}
+
 /**
  * How each hand closes on each gun: like PersonData::Hand, the wrist in the frame of HoldOf and then spread, three bends and
  * twist from the thumb to the little finger. PersonData has one pose for each HandShape, found on a grip of middling size, which

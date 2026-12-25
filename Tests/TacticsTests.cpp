@@ -48,7 +48,7 @@ void TestLightField(const CityLayout& city)
 		}
 	}
 	std::printf("  %d lamps over the street, %d over the pavement, %d in vehicles\n", street, pavement, vehicle);
-	EXPECT(street > 8 && pavement == 4 && vehicle >= 3); // three shops and the shelter; the bus, the lorry and every van
+	EXPECT(street > 8 && pavement >= 4 && vehicle >= 3); // shops, shelters and what builders left lit; the bus, the lorry and every van
 	EXPECT(field.At({0, 0, 50000}) == LightField::Moonlight);
 
 	// Neither all dark nor all bright, or light would not matter.

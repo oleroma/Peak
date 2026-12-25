@@ -6,7 +6,9 @@
 #include <algorithm>
 #include <cmath>
 
+#include "GunSteps.h"
 #include "PeakMath.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
@@ -32,11 +34,11 @@ inline int MotionSteps(double dt) { return std::max(static_cast<int>(std::ceil(d
 namespace Pace
 {
 constexpr double Walk = 180.0; // half a stick, or aiming
-constexpr double Jog = 330.0;
-constexpr double Sprint = 620.0; // with empty hands and fresh lungs
-constexpr double Crouch = 170.0;
-constexpr double Sideways = 0.85;
-constexpr double Backwards = 0.70;
+inline Tuned Jog{"Movement", "Walking speed", 330.0, 150.0, 550.0, 10.0, "cm/s", "With the stick pushed all the way."};
+inline Tuned Sprint{"Movement", "Sprint speed", 620.0, 400.0, 900.0, 10.0, "cm/s", "With empty hands and fresh lungs. A gun takes its share."};
+inline Tuned Crouch{"Movement", "Crouched speed", 170.0, 60.0, 350.0, 10.0, "cm/s"};
+inline Tuned Sideways{"Movement", "Sideways", 0.85, 0.4, 1.0, 0.05, "x", "Share of the speed to the sides."};
+inline Tuned Backwards{"Movement", "Backwards", 0.70, 0.4, 1.0, 0.05, "x", "Share of the speed walking back."};
 constexpr double BodyKg = 81.5; // without the gun
 
 /** Share of the full speed towards x forward, y right. Changes smoothly on the way round. */
@@ -64,12 +66,12 @@ inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * spee
  */
 struct LegDrive
 {
-	static constexpr double PushStep = 2000.0; // the first steps out of cover, from a standstill
-	static constexpr double PushRun = 1000.0;  // above a jog, falling as the legs have to move faster
-	static constexpr double Brake = 2500.0;    // up to a jog, when one foot is enough
-	static constexpr double BrakeRun = 650.0;  // out of a sprint, which takes several
-	static constexpr double Coast = 520.0;    // only slowing down
-	static constexpr double Grip = 1050.0;    // sideways, about what a boot holds on concrete
+	static inline Tuned PushStep{"Movement", "Push from standing", 2000.0, 500.0, 6000.0, 100.0, "cm/s\xC2\xB2", "The first steps out of cover. Less feels heavier."};
+	static inline Tuned PushRun{"Movement", "Push into a sprint", 1000.0, 300.0, 4000.0, 50.0, "cm/s\xC2\xB2", "Above walking speed, falling as the legs get faster."};
+	static inline Tuned Brake{"Movement", "Stopping from a walk", 2500.0, 500.0, 6000.0, 100.0, "cm/s\xC2\xB2", "When one foot is enough. Less slides farther."};
+	static inline Tuned BrakeRun{"Movement", "Stopping from a sprint", 650.0, 200.0, 4000.0, 50.0, "cm/s\xC2\xB2", "This is most of the inertia: less takes more steps."};
+	static inline Tuned Coast{"Movement", "Slowing down", 520.0, 100.0, 3000.0, 20.0, "cm/s\xC2\xB2", "With the stick let go only partly."};
+	static inline Tuned Grip{"Movement", "Grip in turns", 1050.0, 300.0, 4000.0, 50.0, "cm/s\xC2\xB2", "What the boots hold sideways. Less makes wider turns."};
 	static constexpr double PushDelay = 0.0165; // how long muscles take
 	static constexpr double Settle = 0.066;   // four times PushDelay, or it would swing past the wanted speed
 
@@ -209,9 +211,21 @@ public:
 		if (depth > 0.0)
 		{
 			Give.V += MassSpring::KickFor(depth, LandingOmega);
-			GunDrop.V -= MassSpring::KickFor(0.3 * depth, GunDropOmega);
+			Hands.Land(depth);
 			LandedWith = Clamp(fallSpeed / 700.0, 0.1, 1.0);
 		}
+	}
+	/**
+	 * Hands that do something hard shake the shoulders and what stands on them: a magazine that sits, a bolt that slams. The head
+	 * gives by a few millimetres and comes back, never on the sights, and where it looks stays the same. In cm/s along the
+	 * body's axes and degrees a second around the line of sight.
+	 */
+	void Nudge(const Vec3& push, double roll)
+	{
+		NudgeX.Speed += push.x;
+		NudgeY.Speed += push.y;
+		NudgeZ.Speed += push.z;
+		NudgeRoll.Speed += roll;
 	}
 	/** 2 cm for a kerb, 13 after a jump on the spot, 30 from two and a half metres. */
 	static double LandingDepth(double fallSpeed)
@@ -280,7 +294,6 @@ public:
 
 private:
 	static constexpr double HardestShove = 1400.0;
-	static constexpr double GunDropOmega = 7.0;
 	static constexpr double SlopeSeconds = 0.25;
 	struct Turn { double Yaw, Pitch, Lean; }; // degrees a second
 
@@ -354,7 +367,10 @@ private:
 		TorsoY.Update(0.009 * push.y, 10.0, h);
 		Jolt.Update(0.0, JoltOmega, h);
 		Give.Update(0.0, LandingOmega, h);
-		GunDrop.Update(0.0, GunDropOmega, h);
+		for (DampedSpring* nudged : {&NudgeX, &NudgeY, &NudgeZ, &NudgeRoll})
+		{
+			nudged->Step(0.0, 24.0, 0.55, h);
+		}
 
 		// The steps of a stair come all at once, and the knees make a slope of them.
 		// The eye goes on at the climb of the last steps, so on a long stair it does not fall behind and only the unevenness is left to take up.
@@ -380,8 +396,23 @@ private:
 		trail(GunRoll, trails * turned.Lean, 9.0);
 		GunX.Update(-0.0026 * trails * push.x, 9.0, h);
 		GunY.Update(-0.0028 * trails * push.y, 9.0, h);
-		GunFall.Update(Grounded ? 0.0 : 1.6, 8.0, h); // floats up a little in the air
-		Low.Update(in.Sprinting && !in.Ready && Grounded ? loose : 0.0, in.Ready || in.Aim > 0.0 ? 28.0 : 9.0, h);
+
+		constexpr double Kneels = 48.0; // cm from standing to crouched, as in Core/Lean.h
+		const double ahead = in.YawDeg * DegToRad, along = Velocity.x * std::cos(ahead) + Velocity.y * std::sin(ahead);
+		Carried.SinceRight = StridePhase - Pi / 2.0;
+		Carried.StrideRate = Grounded ? 2.0 * Pi * Speed / StrideLength : 0.0;
+		Carried.Speed = Speed;
+		Carried.Stepping = Ramp(Amount.X, 0.0, 0.35);
+		Carried.Forwards = Speed > 1.0 ? std::fabs(along) / std::max(Length(Velocity), 1.0) : Carried.Forwards;
+		Carried.Crouch = Crouch;
+		Carried.Strain = in.Strain;
+		Carried.GunKg = in.GunKg;
+		Carried.RisePush = -Kneels * (CrouchMass.V - LastKneel) / h;
+		Carried.Across = in.Sprinting && !in.Ready && Grounded && loose > 0.0;
+		Carried.Ready = in.Ready || in.Aim > 0.0;
+		Carried.Grounded = Grounded;
+		LastKneel = CrouchMass.V;
+		Hands.Step(Carried, h);
 	}
 
 	void Show(const MotionInput& in)
@@ -403,19 +434,19 @@ private:
 		HeadShift.x = on * (HeadX.X + swayX);
 		HeadShift.y = on * (HeadY.X + swayY + Lerp(0.8, 1.2, pace) * side);
 		HeadShift.z = on * (HeadZ.X + Jolt.X + breath * 0.8 + Lerp(0.7, 1.8, pace) * bob) + Stairs.X; // smooth stairs make nobody sick
-		ViewRollDeg = on * (Roll.X + 0.2 * side);
+		HeadShift += Vec3{NudgeX.At, NudgeY.At, NudgeZ.At} * (on * loose);
+		ViewRollDeg = on * (Roll.X + 0.2 * side + NudgeRoll.At * loose);
 		Landing = on * Clamp(Give.X, 0.0, DeepestLanding);
 		TorsoPitchDeg = TorsoX.X;
 		TorsoRollDeg = TorsoY.X;
 
-		const double free = on * loose, low = on * Clamp(Low.X, 0.0, 1.0);
-		GunShift.x = free * GunX.X - 3.0 * low;
-		GunShift.y = free * (GunY.X + 0.9 * pace * side) - 2.0 * low;
-		// The arms answer the step a little later than the head does.
-		GunShift.z = free * (GunDrop.X + GunFall.X + 0.25 * breath - 0.7 * std::cos(2.0 * sinceRight - 1.9) * stepping * Lerp(0.5, 1.5, pace)) - 4.0 * low;
-		GunYawDeg = free * Soft(GunYaw.X, 4.5) - 14.0 * low;
-		GunPitchDeg = free * (Soft(GunPitch.X, 3.5) + 0.35 * breath) - 12.0 * low;
-		GunRollDeg = free * (Soft(GunRoll.X, 4.0) + 0.8 * side * pace) - 6.0 * low;
+		// The steps, the breath, the run and the weight of the gun itself: Core/GunSteps.h.
+		const double free = on * loose;
+		const GunDrift drift = Hands.Drift(Carried);
+		GunShift = (drift.At + Vec3{GunX.X, GunY.X, 0.0}) * free;
+		GunPitchDeg = free * (Soft(GunPitch.X, 3.5) + drift.Turn.x);
+		GunYawDeg = free * (Soft(GunYaw.X, 4.5) + drift.Turn.y);
+		GunRollDeg = free * (Soft(GunRoll.X, 4.0) + drift.Turn.z);
 	}
 
 	/** Never more than the limit, and no edge on the way there. */
@@ -423,8 +454,12 @@ private:
 
 	static constexpr double JoltOmega = 26.0;
 	double Slope = 0.0; // cm a second that the ground has been rising lately
-	MassSpring CrouchMass, Amount, HeadX, HeadY, HeadZ, Roll, TorsoX, TorsoY, Jolt, Give, GunDrop, Stairs, Tired;
-	MassSpring GunYaw, GunPitch, GunRoll, GunX, GunY, GunFall, Low;
+	MassSpring CrouchMass, Amount, HeadX, HeadY, HeadZ, Roll, TorsoX, TorsoY, Jolt, Give, Stairs, Tired;
+	MassSpring GunYaw, GunPitch, GunRoll, GunX, GunY;
+	DampedSpring NudgeX, NudgeY, NudgeZ, NudgeRoll;
+	GunCarriage Hands;
+	CarryInput Carried;
+	double LastKneel = 0.0;
 	double LastYaw = 0.0, LastPitch = 0.0, LastLean = 0.0, LastHeight = 0.0;
 	double Breath = 0.0, Idle = 0.0, Shown = 0.0, Still = 0.0, LandedWith = 0.0;
 	bool Started = false;

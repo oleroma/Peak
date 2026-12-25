@@ -41,7 +41,7 @@ public:
 	bool HasPower() const { return bPower; }
 	/** Lamps with real sizes and units that all throw shadows, or the spot lights of the lower levels, which end at the floor by themselves. */
 	void SetRealLamps(bool bReal);
-	/** Tips the standing Cedar over its eastern edge. */
+	/** Tips the standing Cedar over its north-western corner. */
 	void SetCedarTilt(double Degrees);
 
 	/** Breaks a window pane. */
