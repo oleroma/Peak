@@ -5,6 +5,8 @@ repository readable. Each material remembers the version of the recipe it was ma
 version is left alone, so edit it freely in the editor; raising the version below rebuilds it in place.
 The game falls back to a plain engine material when they are missing.
 """
+import types
+
 import peak_shine
 import unreal
 
@@ -970,43 +972,6 @@ return float4(smoke * cover + float3(2.2, 0.62, 0.08) * ember, cover);
     LIB.connect_material_property(mask(material, -150, 120, look, a=True), "", PROP.MP_OPACITY)
 
 
-def build_pall(material):
-    """The smoke of a whole city, hanging over it as one sheet: black where nothing burns, and lit from below where something
-    does. Opaque, so it costs a sky and nothing on top. PeakSkyline.cpp tells it where the fires are."""
-    unlit(material)
-    material.set_editor_property("two_sided", True)
-    fires = range(9)
-    code = AIR + """
-float2 at = (Card - 0.5) * Size; // metres from the middle of the sheet
-float2 p = at / 310.0 + float2(fmod(Clock, 36000.0) * -0.004, 0.0) + 200.0;
-p += 0.9 * (float2(air.value(p * 0.8 + 3.1), air.value(p * 0.8 + 41.7)) - 0.5);
-float distant = saturate(length(at) / 2600.0); // small billows go first, or they flicker
-float puff = 0.52 * air.value(p) + 0.30 * air.value(p * 2.2 + 5.2) + (0.18 * lerp(air.value(p * 4.9 + 9.1), 0.5, distant));
-float hang = smoothstep(0.30, 0.72, puff); // how low the smoke hangs there, and so how much light it gets
-float glow = 0.0;
-""" + "".join(f"""{{ float2 away = (at - Fire{n}.xy) / Fire{n}.z; float reach = 1.0 / (1.0 + dot(away, away)); glow += Fire{n}.w * reach * reach; }}
-""" for n in fires) + """
-// The haze in front swallows what is low over the horizon, but far fires still shine through it: this gives back most of it.
-float slant = sqrt(810000.0 + dot(at, at)) / 900.0;
-glow *= min(exp(0.36 * (slant - 1.0)), 9.0);
-float flicker = 0.93 + 0.05 * sin(Clock * 2.3) + 0.02 * sin(Clock * 7.1);
-float2 burst = (at - FlashAt.xy) / 520.0;
-float3 look = Color * (0.45 + 1.1 * hang) + Warm * glow * flicker * (0.10 + 1.25 * hang * hang);
-return look + float3(0.62, 0.72, 0.85) * FlashAt.z * (0.12 + hang) / (1.0 + dot(burst, burst));
-"""
-    look = custom(material, -400, 0, code, FLOAT3,
-                  Color=colour(material, -800, -300, (0.012, 0.0135, 0.0145, 1.0)),
-                  Warm=node(material, unreal.MaterialExpressionVectorParameter, -800, -180,
-                            parameter_name="Warm", default_value=unreal.LinearColor(0.34, 0.112, 0.03, 1.0)),
-                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -60),
-                  Clock=node(material, unreal.MaterialExpressionTime, -800, 0),
-                  Size=scalar(material, -800, 60, "Size", 16000.0),
-                  FlashAt=node(material, unreal.MaterialExpressionVectorParameter, -800, 120,
-                               parameter_name="FlashAt", default_value=unreal.LinearColor(0.0, 0.0, 0.0, 0.0)),
-                  **{f"Fire{n}": whole_vector(material, -1000, 200 + 120 * n, f"Fire{n}", (0.0, 0.0, 300.0, 0.0)) for n in fires})
-    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
-
-
 def build_smoke(material):
     build_blob(material, unreal.BlendMode.BLEND_TRANSLUCENT, (0.02, 0.022, 0.022, 1.0), 0.55, soft_against_walls=True)
 
@@ -1016,94 +981,6 @@ def unlit(material, blend_mode=None):
     if blend_mode is not None:
         material.set_editor_property("blend_mode", blend_mode)
         material.set_editor_property("two_sided", True)
-
-
-def build_city(material):
-    """The buildings behind the arena: a silhouette in moonlight with windows in it. Unlit, so it costs no light pass."""
-    unlit(material)
-    code = """
-float share = floor(Share * 64.0) / 64.0;
-float3 body = Color * (float3(0.11, 0.145, 0.16) + float3(0.22, 0.31, 0.345) * saturate(dot(Facing, float3(-0.522, -0.668, 0.530)))) * lerp(0.6, 1.3, share);
-if (Facing.z > 0.6)
-{
-    return body;
-}
-float2 size = float2(310.0, 350.0);
-bool sideways = abs(Facing.x) > abs(Facing.y);
-float2 at = float2(sideways ? Place.y : Place.x, Place.z) / size;
-float2 cell = floor(at);
-float2 inside = at - cell;
-float2 wide = max(Pixel / size, 0.0001);
-// How much of the pixel the pane covers. Far away, where pixels are larger than windows, all of it turns into an even shimmer.
-float2 cover = saturate((min(inside + wide * 0.5, float2(0.82, 0.74)) - max(inside - wide * 0.5, float2(0.18, 0.28))) / wide);
-float pane = cover.x * cover.y;
-float distant = smoothstep(0.5, 1.3, wide.y);
-float dice = frac(sin(dot(cell, float2(12.9898, 78.233)) + share * 40.0 + (sideways ? 3.0 : 0.0)) * 43758.5453);
-float kind = frac(dice * 997.0);
-float3 tone = lerp(Window, float3(0.75, 0.95, 1.0) * dot(Window, float3(0.4, 0.4, 0.2)), step(0.8, kind) * (1.0 - Fire));
-float burn = lerp(1.0, 0.6 + 0.4 * sin(Clock * (5.0 + 6.0 * kind) + kind * 40.0), Fire);
-float lit = lerp(step(dice, Lit) * pane * (0.4 + kind), Lit * 0.27, distant);
-float3 result = body * (1.0 - 0.45 * pane * (1.0 - distant)) + tone * lit * burn;
-// Streets on fire light the walls from below.
-return result + Window * Fire * 0.10 * exp(-max(Place.z, 0.0) / 1600.0);
-"""
-    position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
-    look = custom(material, -400, 0, code, FLOAT3,
-                  Color=colour(material, -800, -300, (0.1, 0.1, 0.1, 1.0)),
-                  Window=node(material, unreal.MaterialExpressionVectorParameter, -800, -120,
-                              parameter_name="Window", default_value=unreal.LinearColor(1.3, 0.75, 0.32, 1.0)),
-                  Lit=scalar(material, -800, 60, "Lit", 0.1),
-                  Fire=scalar(material, -800, 140, "Fire", 0.0),
-                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 220),
-                  Clock=node(material, unreal.MaterialExpressionTime, -800, 300),
-                  Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -800, 380),
-                  Place=place_for_code(material, -1700, 100, position),
-                  Pixel=times(material, -800, 560, node(material, unreal.MaterialExpressionPixelDepth, -1000, 560), const_b=0.002))
-    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
-
-
-def build_column(material):
-    """A smoke column with the glow of its fire, on one card: both at once cost one layer instead of two."""
-    unlit(material, unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
-    code = """
-float up = saturate((Place.z - BaseZ) / Height);
-float x = Card.x * 2.0 - 1.0;
-float middle = Lean * 0.5 * up * sqrt(up);
-float spread = lerp(0.10, 0.44, sqrt(up));
-float2 p = float2((x - middle) * 3.2, up * 9.0 - Clock * 0.10) + Seed;
-float puff = 0.0;
-float weight = 0.55;
-for (int octave = 0; octave < 3; octave++)
-{
-    float2 cell = floor(p);
-    float2 f = p - cell;
-    f = f * f * (3.0 - 2.0 * f);
-    float2 next = cell + 1.0; // computed the same way in both cells that share a corner, or a seam shows
-    float4 dice = frac(sin(float4(cell.x, next.x, cell.x, next.x) * 12.9898 + float4(cell.y, cell.y, next.y, next.y) * 78.233) * 43758.5453);
-    puff += weight * lerp(lerp(dice.x, dice.y, f.x), lerp(dice.z, dice.w, f.x), f.y);
-    weight *= 0.5;
-    p = p * 2.03 + 17.3;
-}
-float off = (x - middle) / spread;
-float cover = smoothstep(0.0, 0.45, puff + 0.12 - 0.62 * off * off) * (1.0 - smoothstep(0.55, 1.0, up)) * smoothstep(1.0, 0.85, abs(x)) * Opacity;
-float flicker = 0.85 + 0.1 * sin(Clock * 7.0 + Seed) + 0.05 * sin(Clock * 17.0 + Seed * 3.0);
-float3 hot = float3(1.0, 0.34, 0.07) * Heat * flicker;
-float3 smoke = Color * (0.5 + puff) + hot * (0.2 + puff * puff * 1.8) * exp(-up * 9.0) * 1.2;
-smoke += float3(0.75, 0.85, 1.0) * Flash * (0.15 + puff * puff) * exp(-up * 2.0);
-float2 glow = float2(x * 2.6, up * 6.0);
-float edge = 1.0 - x * x;
-return float4(smoke * cover + hot * 0.55 * exp(-dot(glow, glow)) * edge * edge, cover);
-"""
-    position = node(material, unreal.MaterialExpressionWorldPosition, -1900, 100)
-    look = custom(material, -400, 0, code, FLOAT4,
-                  Color=colour(material, -800, -300, (0.012, 0.014, 0.015, 1.0)),
-                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -120),
-                  Place=place_for_code(material, -1700, 100, position),
-                  Clock=node(material, unreal.MaterialExpressionTime, -800, 0),
-                  **{name: scalar(material, -800, 80 + 80 * index, name, default) for index, (name, default) in enumerate((
-                      ("BaseZ", 0.0), ("Height", 40000.0), ("Lean", 0.6), ("Seed", 0.0), ("Heat", 1.0), ("Flash", 0.0), ("Opacity", 0.9)))})
-    LIB.connect_material_property(mask(material, -150, 0, look, r=True, g=True, b=True), "", PROP.MP_EMISSIVE_COLOR)
-    LIB.connect_material_property(mask(material, -150, 120, look, a=True), "", PROP.MP_OPACITY)
 
 
 def build_horizon(material):
@@ -1125,14 +1002,12 @@ return Color * edge * edge * exp(-at.y * 4.5) * saturate((1.0 - at.y) * 3.0);
     LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
-def build_blink(material):
-    """Hazard lights. Each car keeps its own time, and the processor has nothing to do with it."""
-    unlit(material)
-    look = custom(material, -400, 0, "return Color * step(frac(Clock * 1.4 + floor(Share * 64.0) / 64.0), 0.5);", FLOAT3,
-                  Color=colour(material, -800, -100, (3.0, 1.1, 0.1, 1.0)),
-                  Clock=node(material, unreal.MaterialExpressionTime, -800, 100),
-                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 200))
-    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+def skyline(recipe):
+    """One of the materials of peak_skyline.py, which borrows the functions of this file."""
+    def build(material):
+        import peak_skyline
+        getattr(peak_skyline, recipe)(types.SimpleNamespace(**globals()), material)
+    return build
 
 
 def version_of(material):
@@ -1170,12 +1045,12 @@ MATERIALS = (
     ("M_Fire", 1, build_fire),
     ("M_Flame", 2, build_flame),
     ("M_Plume", 1, build_plume),
-    ("M_Pall", 1, build_pall),
     ("M_Smoke", 2, build_smoke),
-    ("M_City", 2, build_city),
-    ("M_Column", 1, build_column),
+    ("M_City", 3, skyline("build_city")),
+    ("M_NightSky", 1, skyline("build_sky")),
+    ("M_Column", 2, skyline("build_column")),
     ("M_Horizon", 1, build_horizon),
-    ("M_Blink", 1, build_blink),
+    ("M_Blink", 2, skyline("build_blink")),
     *peak_shine.materials(),
 )
 

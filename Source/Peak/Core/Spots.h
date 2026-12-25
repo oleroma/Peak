@@ -36,26 +36,22 @@ inline Spot SpotTowards(const std::string& name, const Vec3& feet, double yaw, d
 	return {name, eye, eye + Vec3{std::cos(a) * std::cos(b), std::sin(a) * std::cos(b), std::sin(b)} * 300.0};
 }
 
-/** For every place on the way down the three views that the pictures of 25 December had, then a few of the city itself. */
+/** For every place on the way down three views: one from where a life begins there, two chosen by hand. Then a few of the streets. */
 inline std::vector<Spot> PictureSpots(const CityLayout& city)
 {
 	struct Look
 	{
 		size_t Place;
-		Vec3 Feet;
-		double Yaw;
+		double X, Y, Yaw; // on the storey, in the frame of its tower, in degrees from its x to its y
 	};
-	// In numbers, because the pictures have to stay where they were when the rooms change.
+	// In numbers, because the pictures have to stay where they were when the rooms change. They move along when a tower does.
 	static const Look Looks[] = {
-		{0, {2690, 200, 10080}, 300}, {0, {2690, -600, 10080}, 60}, {1, {3290, 260, 9360}, 320}, {1, {4590, -290, 9360}, 160},
-		{2, {3370, 270, 8640}, 340}, {2, {3250, 270, 8640}, 220}, {3, {3630, -250, 7920}, 140}, {3, {2840, 470, 7920}, 40},
-		{4, {4020, 330, 7200}, 260}, {4, {3470, 60, 7200}, 320}, {5, {4690, -1000, 6480}, 120}, {5, {3890, -600, 6480}, 0},
-		{6, {1232, -200, 6274}, 340}, {6, {2004, -200, 6067}, 0}, {7, {4690, -600, 5400}, 120}, {7, {3890, -600, 5400}, 80},
-		{8, {2690, 300, 4680}, 320}, {8, {2690, -200, 4680}, 20}, {9, {-97, -300, 4021}, 20}, {9, {-97, 200, 4021}, 60},
-		{10, {486, 200, 3492}, 320}, {10, {486, -600, 3492}, 60}, {11, {-469, -300, 2630}, 20}, {11, {1366, 60, 2138}, 0},
-		{12, {-3430, -1000, 2160}, 60}, {12, {-1430, -1000, 2160}, 160}, {13, {-3430, -200, 1440}, 340}, {13, {-1430, -200, 1440}, 120},
-		{14, {-1430, -650, 720}, 80}, {14, {-1630, -125, 720}, 0}, {15, {-2990, 200, 0}, 100}, {15, {-2630, 960, 0}, 200},
-		{16, {-300, -1900, -2}, 160}, {16, {-700, -1100, -2}, 240}};
+		{0, -1000, 200, -60}, {0, -1000, -600, 60}, {1, -400, 260, -40}, {1, 900, -290, 160}, {2, -320, 270, -20}, {2, -440, 270, -140},
+		{3, -60, -250, 140}, {3, -850, 470, 40}, {4, 330, 330, -100}, {4, -220, 60, -40}, {5, 1000, -1000, 120}, {5, 200, -600, 0},
+		{6, -200, -200, -20}, {6, 600, -200, 0}, {7, 1000, -600, 120}, {7, 200, -600, 80}, {8, -1000, 300, -40}, {8, -1000, -200, 20},
+		{9, -900, -300, 20}, {9, -700, 150, 30}, {10, -200, 200, -40}, {10, -200, -600, 60}, {11, -900, -300, 20}, {11, 1000, 60, 0},
+		{12, -1000, -1000, 60}, {12, 1000, -1000, 160}, {13, -1000, -200, -20}, {13, 1000, -200, 120}, {14, 1000, -650, 80}, {14, 800, -125, 0},
+		{15, -560, 200, 100}, {15, -200, 960, -160}, {16, -1500, 300, 172}, {16, -3900, -500, 90}};
 	std::vector<Spot> spots;
 	for (size_t place = 0; place < city.Way.size(); ++place)
 	{
@@ -65,15 +61,22 @@ inline std::vector<Spot> PictureSpots(const CityLayout& city)
 		std::string name = number + std::string(stop.Name);
 		std::replace(name.begin(), name.end(), ' ', '_');
 		spots.push_back(SpotFrom(name + "_1", stop.Arrive, stop.LookAt + Vec3{0, 0, 130}));
+		const Frame& tower = stop.Where == Region::Street ? city.Plan.Last : city.FrameOf(stop.Where, stop.Storey);
 		int view = 2;
 		for (const Look& look : Looks)
 		{
 			if (look.Place == place)
 			{
-				spots.push_back(SpotTowards(name + "_" + std::to_string(view++), look.Feet, look.Yaw));
+				const Vec3 way = tower.X * std::cos(look.Yaw * DegToRad) + tower.Y * std::sin(look.Yaw * DegToRad);
+				spots.push_back(SpotTowards(name + "_" + std::to_string(view++), tower.ToWorld({look.X, look.Y, stop.Storey * CityLayout::StoreyHeight}), std::atan2(way.y, way.x) * RadToDeg));
 			}
 		}
 	}
+	// The streets: houses, rubble, cars, and a street that leads away. No name begins with s, which stands for a stop of the way.
+	spots.push_back(SpotFrom("c01_houses", {-1200, 5600, -2}, {-3100, 7400, 420}));
+	spots.push_back(SpotFrom("c02_rubble", {-1800, 3900, -14}, {-1000, 0, 500}));
+	spots.push_back(SpotFrom("c03_cars", {-2350, 8700, -14}, {-1900, 4000, 120}));
+	spots.push_back(SpotFrom("c04_street_away", {-1700, 8400, -14}, {-1700, 15000, 260}));
 	return spots;
 }
 }

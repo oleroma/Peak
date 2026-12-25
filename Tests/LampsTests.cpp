@@ -37,9 +37,10 @@ static void Panels(const CityLayout& city)
 		buried += Buried(city, below, b.When, &b) ? 1 : 0;
 		const LampLook& look = LookOfLamp(city, b.Box.Origin, b.Box.Z);
 		const LampLight light = LightOfLamp(look, b.Half);
-		street += &look == &StreetLamp ? 1 : 0;
+		const bool outdoors = &look == &StreetLamp || &look == &TallStreetLamp;
+		street += outdoors ? 1 : 0;
 		EXPECT(light.Form == LampLight::Shape::Panel && light.Width > 0.0 && light.Length >= light.Width);
-		EXPECT((light.Candela > 200.0) == (&look == &StreetLamp));
+		EXPECT((light.Candela > 200.0) == outdoors);
 		// At the edge of its reach a lamp is dimmer than moonlight, or one would see where its light is cut off.
 		EXPECT(light.Candela * 1.0e4 / (light.Reach * light.Reach) < 1.0);
 	}
@@ -48,9 +49,10 @@ static void Panels(const CityLayout& city)
 	std::printf("%d panels, %d of them in the street, %d behind something\n", lamps, street, buried);
 
 	// Straight under a street lamp there is as much light as under a ceiling lamp, from twice as high.
-	const LampLight office = LightOfLamp(CeilingLamp, {70, 14, 3}), road = LightOfLamp(StreetLamp, {14, 25, 4});
+	const LampLight office = LightOfLamp(CeilingLamp, {70, 14, 3}), road = LightOfLamp(StreetLamp, {14, 25, 4}), wide = LightOfLamp(TallStreetLamp, {14, 25, 4});
 	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 9.5, 2.5);
 	EXPECT_NEAR(road.Candela * 1.0e4 / (540.0 * 540.0), 11.0, 2.5);
+	EXPECT_NEAR(wide.Candela * 1.0e4 / (850.0 * 850.0), 11.0, 2.5);
 }
 
 static void Shades(const CityLayout& city)
