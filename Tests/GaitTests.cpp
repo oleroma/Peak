@@ -110,8 +110,7 @@ void TestSteps()
 				lastBend[i] = bend;
 				lastKnee[i] = knee;
 				longest = std::max(longest, (Length(b.Leg[i][0] - b.Leg[i][1]) + Length(b.Leg[i][1] - b.Leg[i][2])) / 84.3);
-				const Vec3 knee = w.World(b.Leg[i][1]), toes = w.World(b.Leg[i][3]);
-			EXPECT(knee.z > w.Floor(knee.x).Z - (w.Tread > 0.0 ? 40.0 : 3.0));
+				const Vec3 toes = w.World(b.Leg[i][3]);
 				under = std::max(under, w.Floor(toes.x).Z - toes.z);
 			}
 			const Vec3 head = b.Head.Point({0, 0, 165});
@@ -331,7 +330,8 @@ void TestFalls()
 			EXPECT_NEAR(Length(b.Shoulder[i] - b.Elbow[i]), 26.0, 2.0);
 			const Vec3 thigh = Normalized(b.Leg[i][1] - b.Leg[i][0]);
 			folded += Dot(thigh, b.Pelvis.Z) > .6 || Dot(thigh, b.Pelvis.X) < -.5 ? 1 : 0;
-			const Vec3 toes = w.World(b.Leg[i][3]);
+			const Vec3 knee = w.World(b.Leg[i][1]), toes = w.World(b.Leg[i][3]);
+			EXPECT(knee.z > w.Floor(knee.x).Z - (w.Tread > 0.0 ? 40.0 : 3.0));
 			EXPECT(toes.z > w.Floor(toes.x).Z - (w.Tread > 0.0 ? 40.0 : 3.0));
 		}
 		// The arms have let go: a body that was holding a gun does not keep its elbows bent around it.
