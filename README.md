@@ -1,6 +1,8 @@
-# Peak
+# Off Kilter
 
 First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** are three equal, continuous gyro axes: rolling the controller bends the torso around the waist, and the camera, the gun and the hitboxes go with it.
+
+The game was first called Peak. The repository, the project file, the code and the switches still are.
 
 ## Run it
 

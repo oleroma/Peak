@@ -1,5 +1,5 @@
 @echo off
-rem Starts Peak in a 1280x720 window. Each session keeps its own log in build\logs.
+rem Starts Off Kilter in a 1280x720 window. Each session keeps its own log in build\logs.
 cd /d "%~dp0"
 if not exist build\logs mkdir build\logs
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-mm-ss"') do set STAMP=%%t
