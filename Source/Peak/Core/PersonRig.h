@@ -168,7 +168,7 @@ inline ShapeFrame OnTheStock(const ShapeFrame& head, const GunHold& hold)
 	const Vec3 eye{8, 0, 165};
 	const Vec3 gun = hold.Gun.Origin - head.Point(eye);
 	const double beside = Dot(gun, head.Y), below = Dot(gun, head.Z) + GetWeapon(hold.Id).SightHeightCm;
-	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * Clamp(hold.Firmness, 0.0, 1.0);
+	const double t = Clamp(1.0 - std::hypot(beside, below) / Reach, 0.0, 1.0) * hold.Firm(true);
 	const double amount = t * t * (3.0 - 2.0 * t);
 	const Vec3 pivot = head.Point({0, 0, eye.z});
 	ShapeFrame out = Turned(head, head.X, -RollDeg * DegToRad * amount);
@@ -271,7 +271,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 
 		// The hand first: the forearm has to reach it.
 		const HandShape shape = HandShapeOf({hold.Gun, hold.Id, 1.0}, left);
-		const double grip = Clamp(hold.Firmness, 0.0, 1.0);
+		const double grip = hold.Firm(left);
 		const HandPose &open = PersonData::Hand(HandShape::Relaxed), closed = left ? Working(hold.Id, work) : PersonData::Hand(shape);
 		const auto own = [&](const ShapeFrame& f, HandShape of) { return BelongsLeft(of) == left ? f : Mirrored(f); };
 		const ShapeFrame wristOpen = own(open.Wrist, HandShape::Relaxed), wristClosed = own(closed.Wrist, shape);

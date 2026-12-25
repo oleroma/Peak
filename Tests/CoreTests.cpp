@@ -515,7 +515,7 @@ static void TestHitReaction()
 			clamped += dying.FingerClamped() ? 0.01 : 0;
 			EXPECT(std::fabs(dying.YawDeg()) <= HitReaction::LargestThrowDeg);
 		}
-		EXPECT(clamped > 0.25 && clamped < 1.55);
+		EXPECT(clamped > 0.25 && clamped < 1.05); // over soon after he lies on the floor
 		EXPECT(std::hypot(dying.YawDeg(), dying.PitchDeg()) > 10);
 	}
 	HitReaction limp;
