@@ -9,6 +9,7 @@
 #include "GroundDress.h"
 #include "RubblePiles.h"
 #include "StreetDress.h"
+#include "StreetGround.h"
 #include "StreetThings.h"
 #include "Vehicles.h"
 
@@ -382,47 +383,7 @@ inline void CityLayout::BuildPavements()
 /** Lines between the lanes and crossings. Paint is half a centimetre thick here, or it flickers against the road. */
 inline void CityLayout::PaintRoads()
 {
-	for (size_t n = 0; n < Plan.Streets.size(); ++n)
-	{
-		const StreetPlan::Street& street = Plan.Streets[n];
-		const int self = static_cast<int>(n);
-		const Frame f = street.Axes();
-		const double length = street.Length(), road = street.Road();
-		const std::vector<double> lanes = street.Lanes();
-		for (double s = 300; s < length - 300; s += 900)
-		{
-			for (size_t lane = 0; lane + 1 < lanes.size(); ++lane)
-			{
-				const double y = lane == 0 ? -road + 220.0 : lane + 2 == lanes.size() ? road - 220.0 : (lanes[lane] + lanes[lane + 1]) * 0.5;
-				if (Plan.StreetAt(f.ToWorld({s, y, 0}), 400, self) < 0 && Plan.StreetAt(f.ToWorld({s + 300, y, 0}), 400, self) < 0)
-				{
-					Add(f, {s, y - 6, 0}, {s + 300, y + 6, 0.5}, Surface::White);
-				}
-			}
-		}
-		// Where another street crosses, people go over along its fronts.
-		for (size_t m = 0; m < Plan.Streets.size(); ++m)
-		{
-			const Frame g = Plan.Streets[m].Axes();
-			const double slope = Dot(f.X, g.Y);
-			if (m == n || std::fabs(slope) < 0.25)
-			{
-				continue;
-			}
-			for (const double side : {-1.0, 1.0})
-			{
-				for (double y = -road + 60; y < road - 40; y += 110)
-				{
-					const double edge = side * (Plan.Streets[m].Road() + 45.0), from = (edge - g.ToLocal(f.ToWorld({0, y, 0})).y) / slope, to = from + (side * slope > 0 ? 300.0 : -300.0);
-					const double over = g.ToLocal(f.ToWorld({from, y, 0})).x;
-					if (std::min(from, to) > 0 && std::max(from, to) < length && over > 0 && over < Plan.Streets[m].Length())
-					{
-						Add(f, {std::min(from, to), y - 26, 0}, {std::max(from, to), y + 26, 0.5}, Surface::White);
-					}
-				}
-			}
-		}
-	}
+	StreetGround(Plan, Outdoor).Paint();
 }
 
 /** The foot stands on the pavement, the arm reaches over the road along y. The tall ones light the wide streets. */
@@ -518,9 +479,13 @@ inline void CityLayout::SetOutCafes()
 	}
 }
 
-/** Debris where a tower came down. */
+/** Debris where a tower came down, for plans without a wreck of their own: PileUp has far more. */
 inline void CityLayout::StrewRubble()
 {
+	if (!Plan.Wrecks.empty())
+	{
+		return;
+	}
 	Random luck(77);
 	for (const Footprint& area : Plan.Fallen)
 	{
@@ -559,55 +524,61 @@ inline void CityLayout::StrewRubble()
 	}
 }
 
-/** The heaps of the plan. Boxes in steps stop people and bullets below what RubblePiles.h puts there. */
+/** The heaps of the plan, and what flew away from them. Boxes stop people and bullets where rubble is seen. */
 inline void CityLayout::PileUp()
 {
-	const size_t from = Blocks.size();
+	RubbleSite site;
+	site.Ground = [this](const Vec3& at) { return Plan.HeightAt(at); };
+	site.Room = [this](const Vec3& at)
+	{
+		const auto within = [&](const Footprint& shape) { return Inside(shape, at); };
+		const auto stands = [&](const Footprint& base) // the tower that fell does not
+		{
+			return within(base) && std::none_of(Plan.Wrecks.begin(), Plan.Wrecks.end(), [&](const StreetPlan::Wreck& wreck) { return Inside(base, wreck.Foot.Origin); });
+		};
+		if (std::none_of(Plan.Fallen.begin(), Plan.Fallen.end(), within) || !Plan.IsOpen(at) || std::any_of(Plan.Towers.begin(), Plan.Towers.end(), stands))
+		{
+			return 0.0;
+		}
+		return std::any_of(Plan.Kept.begin(), Plan.Kept.end(), within) ? 16.0 : 1e9; // one can walk over crumbs
+	};
+	RubbleBoxes boxes;
 	unsigned seed = 300;
+	for (const StreetPlan::Wreck& wreck : Plan.Wrecks)
+	{
+		Wreckage(wreck.Foot, wreck.Half, wreck.Way, wreck.Reach, ++seed, Outdoor, site, &boxes);
+	}
 	for (const StreetPlan::Heap& heap : Plan.Heaps)
 	{
-		Frame foot = Place({}, {heap.At.x, heap.At.y, Plan.HeightAt(heap.At)}, Luck(heap.At) * Pi);
-		Pile(foot, heap.Width, heap.Height, ++seed, Outdoor);
-		for (const double far : {0.72, 0.5, 0.28, 0.12})
-		{
-			const double half = heap.Width * 0.5 * far, high = heap.Height * RubbleParts::CoreHeight(far * 0.9);
-			Add(foot, {-half, -half * 0.55, -20}, {half, half * 0.55, high}, Surface::Rubble);
-			Add(foot, {-half * 0.55, -half, -20}, {half * 0.55, half, high}, Surface::Rubble);
-		}
+		Pile(Place({}, heap.At, Luck(heap.At) * Pi), heap.Width, heap.Height, ++seed, Outdoor, site, &boxes);
 	}
-	for (const StreetPlan::Slide& slide : Plan.Slides)
+	const size_t from = Blocks.size();
+	for (const RubbleBox& box : boxes)
 	{
-		Frame foot;
-		foot.Origin = (slide.From + slide.To) * 0.5;
-		foot.X = Normalized(slide.To - slide.From);
-		foot.Y = Outwards(foot.X);
-		foot.Origin.z = Plan.HeightAt(foot.Origin + foot.Y * 100.0);
-		const Vec3 down{0, 0, foot.Origin.z};
-		Skirt(slide.From + down, slide.To + down, foot.Y, slide.Reach, ++seed, Outdoor);
-		const double half = Length(slide.To - slide.From) * 0.5, high = std::min(slide.Reach * 0.55, 520.0);
-		for (const double far : {0.66, 0.42, 0.2})
-		{
-			Add(foot, {-half, -20, -20}, {half, slide.Reach * far, high * 0.8 * RubbleParts::CoreHeight(far * 0.95)}, Surface::Rubble);
-		}
+		Add(box.At, box.Half * -1.0, box.Half, Surface::Rubble);
 	}
 	Hide(from);
-	// What flew farther lies about in the streets.
-	for (const Footprint& area : Plan.Fallen)
+	// It burns in a few places, not near each other.
+	std::vector<Vec3> burning;
+	for (const RubbleBox& box : boxes)
 	{
-		if (!Plan.Heaps.empty())
+		const Vec3 top = box.At.ToWorld({0, 0, box.Half.z});
+		if (box.Half.x > 40.0 && box.Half.y > 40.0 && Luck(top) < 0.2 && std::none_of(burning.begin(), burning.end(), [&](const Vec3& other) { return Length(other - top) < 900.0; }))
 		{
-			Vec3 middle = StreetPlan::Middle(area);
-			middle.z = StreetPlan::Ground;
-			Scatter(middle, 2600.0, ++seed, Outdoor);
+			AddFire(top, 80);
+			burning.push_back(top);
 		}
 	}
 }
 
-/** A vehicle from Vehicles.h. Its boxes stop people and bullets, its lamps light the road. */
+/** A vehicle from Vehicles.h. Its boxes stop people and bullets, its lamps light the road. Far off only the lamps matter. */
 inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit, double paint)
 {
 	const size_t from = Blocks.size();
-	EachVehicleBox(v, at, open, [this](const Frame& f, const Vec3& half, Surface s, bool) { Add(f, half * -1.0, half, s); });
+	if (Inside(Plan.Play, at.Origin, 2000.0))
+	{
+		EachVehicleBox(v, at, open, [this](const Frame& f, const Vec3& half, Surface s, bool) { Add(f, half * -1.0, half, s); });
+	}
 	for (const double side : {-1.0, 1.0})
 	{
 		const Vec3 front{v.HeadLamp.x, v.HeadLamp.y * side, v.HeadLamp.z}, back{v.TailLamp.x, v.TailLamp.y * side, v.TailLamp.z};
@@ -621,23 +592,34 @@ inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool o
 	PlaceVehicle(v, at, Vehicles::Paint(paint), open, Outdoor, lit);
 }
 
-/** One car of the jam. Fate says what became of it: burnt, left with the lamps on and a door open, or just left. */
+/** One car of the jam. Fate says what became of it: burnt, left with the lamps on and a door open, or just left. What the tower hit is crushed. */
 inline void CityLayout::AddStoppedCar(const Frame& at, double fate, bool parked)
 {
-	const double kind = Luck(at.Origin, 9);
-	const bool burns = fate < 0.05, open = !burns && fate < 0.3, lit = !burns && fate < 0.72;
-	if (burns || (parked && kind > 0.78)) // the shapes that Vehicles.h does not have
+	const double kind = Luck(at.Origin, 9), paint = Luck(at.Origin, 8), hit = Luck(at.Origin, 10);
+	const auto near = [&](double reach) { return Plan.InWreckage(at.Origin, reach); };
+	const bool burns = fate < (near(2500) ? 0.12 : 0.05), open = !burns && fate < 0.3, lit = !burns && fate < 0.72;
+	if (!Plan.Heaps.empty() && !burns && hit < (near(500) ? 1.0 : near(1300) ? 0.6 : near(2600) ? 0.15 : 0.0))
+	{
+		static const VehicleSpec* const Under[] = {&Vehicles::WreckCrushed, &Vehicles::WreckTaxiCrushed, &Vehicles::WreckRoofIn, &Vehicles::WreckTaxiSide, &Vehicles::WreckOnRoof, &Vehicles::WreckRoofIn};
+		static const VehicleSpec* const Beside[] = {&Vehicles::WreckRoofIn, &Vehicles::WreckTaxiSide, &Vehicles::WreckBonnetUp, &Vehicles::WreckBonnetUp};
+		const VehicleSpec& v = near(500) ? *Under[static_cast<size_t>(kind * 6.0)] : *Beside[static_cast<size_t>(kind * 4.0)];
+		AddVehicle(v, at, false, v.Lamps && hit < 0.3, paint);
+		return;
+	}
+	if (burns)
+	{
+		AddVehicle(*Vehicles::Burnt[static_cast<size_t>(kind * 2.6)], at, false, false, 0);
+		AddFire(at.Origin + Vec3{0, 0, 110}, 90, true);
+		return;
+	}
+	if (parked && kind > 0.78) // the shapes that Vehicles.h does not have
 	{
 		static constexpr Surface Paints[] = {Surface::White, Surface::Steel, Surface::Steel, Surface::Fabric, Surface::DarkConcrete, Surface::Asphalt, Surface::Asphalt};
-		AddCar(at, Paints[static_cast<size_t>(Luck(at.Origin, 8) * 7.0)], false, false, burns ? 3.0 : 1.0 + Luck(at.Origin) * 1.999);
-		if (burns)
-		{
-			AddFire(at.Origin + Vec3{0, 0, 152}, 90, true);
-		}
+		AddCar(at, Paints[static_cast<size_t>(paint * 7.0)], false, false, 1.0 + Luck(at.Origin) * 1.999);
 		return;
 	}
 	const VehicleSpec& v = kind < (parked ? 0.04 : 0.30) ? Vehicles::CarTaxi : kind > (parked ? 0.70 : 0.90) ? Vehicles::DeliveryVan : !parked && kind > 0.86 ? Vehicles::CarPolice : Vehicles::CarSaloon;
-	AddVehicle(v, at, open, lit, Luck(at.Origin, 8));
+	AddVehicle(v, at, open, lit, paint);
 }
 
 /** Everyone tried to leave at once. The cars stand in their lanes as they stopped, some on the crossings. */
@@ -669,7 +651,7 @@ inline void CityLayout::StopTraffic()
 				const bool onTheWay = std::fabs(along.y) < street.Half && along.x > -4300 && along.x < 1100; // BuildLastStretch sets these one by one
 				const int other = static_cast<int>(n);
 				const bool crossing = Plan.StreetAt(spot, parked ? 500 : 100, other) >= 0;
-				if (missing || onTheWay || (crossing && (parked || slew > 0.3)) || Plan.InWreckage(spot, 200) || Plan.InTower(spot, 250) || !free(spot))
+				if (missing || onTheWay || (crossing && (parked || slew > 0.3)) || Plan.InWreckage(spot, Plan.Heaps.empty() ? 200.0 : -120.0) || Plan.InTower(spot, 250) || !free(spot))
 				{
 					continue;
 				}
@@ -727,6 +709,7 @@ inline void CityLayout::BuildLastStretch()
 	AddVehicle(Vehicles::CityBus, Place(street, {-2500, 175, 0}), false, true, 0);
 	AddVehicle(Vehicles::DeliveryVan, Place(street, {-1640, 165, 0}, 0.1), false, true, 0); // 0 is white, and whoever stands before it stands out
 	LightTheLastPost();
+	StreetGround(Plan, Outdoor).Litter(Blocks);
 }
 
 /**

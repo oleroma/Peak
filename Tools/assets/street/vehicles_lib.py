@@ -154,6 +154,18 @@ def islands(o):
     return numpy.array([number[r] for r in roots])
 
 
+def flat(o):
+    """Presses an emblem into a plain disc."""
+    p = points(o)
+    middle = p.mean(0)
+    _, _, axes = numpy.linalg.svd(p - middle, full_matrices=False)
+    n = axes[2] * numpy.sign(axes[2] @ middle)
+    p = p - numpy.outer((p - middle) @ n, n)
+    o.data.vertices.foreach_set("co", p.astype(numpy.float32).reshape(-1))
+    o.data.update()
+    o.data.normals_split_custom_set([tuple(float(x) for x in n)] * len(o.data.loops))
+
+
 def solid(o, thickness):
     """A sheet becomes a closed pane, `thickness` in cm, growing inwards. Sheets that had a second one for their back lose it first."""
     whole(o)
@@ -189,6 +201,30 @@ def fewer(o, target):
         m.ratio, m.use_collapse_triangulate = target / now, True
         bpy.ops.object.modifier_apply(modifier="slim")
     lib.weigh(o)
+
+
+def slim(o, ratio):
+    """Fewer triangles for a mesh that keeps its shading: every corner takes its normal along."""
+    if ratio >= 1:
+        return
+    n = numpy.empty(len(o.data.loops) * 3, numpy.float32)
+    o.data.corner_normals.foreach_get("vector", n)
+    kept = o.data.attributes.new("kept", "FLOAT_VECTOR", "CORNER")
+    kept.data.foreach_set("vector", n)
+    b = bmesh.new()
+    b.from_mesh(o.data)
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=0.00005)
+    b.to_mesh(o.data)
+    b.free()
+    lib.select([o])
+    m = o.modifiers.new("slim", "DECIMATE")
+    m.ratio, m.use_collapse_triangulate = ratio, True
+    bpy.ops.object.modifier_apply(modifier="slim")
+    n = numpy.empty(len(o.data.loops) * 3, numpy.float32)
+    o.data.attributes["kept"].data.foreach_get("vector", n)
+    o.data.attributes.remove(o.data.attributes["kept"])
+    n = n.reshape(-1, 3)
+    o.data.normals_split_custom_set((n / numpy.maximum(numpy.linalg.norm(n, axis=1, keepdims=True), 1e-9)).tolist())
 
 
 class Vehicle:
@@ -262,6 +298,12 @@ class Vehicle:
             each = iter(number.tolist())
             out += self.cut([o], lambda centre, normal, material: next(each) in wanted, name)
         return out
+
+    def within(self, lo, hi, objects=None):
+        """Whole loose pieces that lie inside a box, in the layout's cm, as objects of their own."""
+        a, b = (min(lo[0], hi[0]), min(-lo[1], -hi[1]), min(lo[2], hi[2])), (max(lo[0], hi[0]), max(-lo[1], -hi[1]), max(lo[2], hi[2]))
+        inside = lambda p, q, n: all(p[k] * 100 >= a[k] and q[k] * 100 <= b[k] for k in range(3))
+        return self.loose(objects or self.objects, inside, "piece")
 
     def adopt(self, shape):
         """What a props_lib.Shape has built, in the layout's cm, joins this vehicle."""
@@ -542,11 +584,14 @@ class Vehicle:
         out = []
         for name, objects in self.parts.items():
             for o in objects:
+                o.data.validate()  # some makers left faces lying on each other
                 self._dress(o)
             o = lib.join(objects, name or self.name)
             st.tidy(o)
             weld(o)
             out.append(o)
+        count = sum(lib.triangles(o) for o in out)  # a jam has hundreds of cars: from afar each is a handful
+        lods = lods or [1.0, round(min(0.4, 30000 / count), 3), round(min(0.12, 2800 / count), 4)]
         files, materials = {}, {}
         if self.tiles:
             materials["Body"] = {}

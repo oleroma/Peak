@@ -137,8 +137,8 @@
   "files": [
    {
     "path": "Street/CarPolice/CarPolice.glb",
-    "sha256": "4f27b8f0b9df84b1b294817e2b80b51b2daa55f9f0b681f36fcfc5d61d5b5b61",
-    "bytes": 1356396
+    "sha256": "ae85781b92e4527c6fd8ed4dc15686f5c72f314e1909beb6dbd44072ace441d0",
+    "bytes": 1345880
    },
    {
     "path": "Street/CarPolice/CarPolice_color.jpg",
@@ -236,10 +236,10 @@
   "lods": [
    1.0,
    0.4,
-   0.12
+   0.0648
   ],
   "max_texture": 4096,
-  "triangles": 43457,
+  "triangles": 43187,
   "box_cm": [
    [
     -245.0,
@@ -264,13 +264,13 @@
   "files": [
    {
     "path": "Street/CarSaloon/CarSaloon.glb",
-    "sha256": "022310049ecd167ddca5f16dbcdc0cbb433f4ffb1dd0afe5f19ff66c7fa14bad",
-    "bytes": 7295080
+    "sha256": "3cf7393536b87597dfb38531cbf345870c988205c11141436a66a3531025daba",
+    "bytes": 7263084
    },
    {
     "path": "Street/CarSaloon/CarSaloon_color.jpg",
-    "sha256": "dd94aad4dd4a74f8ec8409182fef8f595aee7a4432365838b7032d2cc1fb5109",
-    "bytes": 301792
+    "sha256": "89320899f4611aa3a9920e1426ad7e965b90a4a29a405a60f7ca2f5ca5f8975b",
+    "bytes": 301788
    },
    {
     "path": "Street/CarSaloon/CarSaloon_normal.jpg",
@@ -279,8 +279,8 @@
    },
    {
     "path": "Street/CarSaloon/CarSaloon_orm.jpg",
-    "sha256": "1ed6bc099acde5de1f6432f8d5e3c008c915218372d9cbdd4243db6bd27642fb",
-    "bytes": 283194
+    "sha256": "ac52114f530aa92899e0eb3d806a20ff79c1670dac67ba9ea6bb883a8957d5ee",
+    "bytes": 283202
    }
   ],
   "main": "Street/CarSaloon/CarSaloon.glb",
@@ -335,11 +335,11 @@
   },
   "lods": [
    1.0,
-   0.4,
-   0.12
+   0.144,
+   0.0134
   ],
   "max_texture": 4096,
-  "triangles": 210318,
+  "triangles": 208772,
   "box_cm": [
    [
     -222.0,
@@ -364,13 +364,13 @@
   "files": [
    {
     "path": "Street/CarTaxi/CarTaxi.glb",
-    "sha256": "a0373c4d3b7ddbd79eefb4ae191a417898064f359991368e6408c74daf5da1f5",
-    "bytes": 2578232
+    "sha256": "389b9252862e5b8c6ffef485cd5afbf717bf6ff835915833836b6ab200074dd0",
+    "bytes": 2572328
    },
    {
     "path": "Street/CarTaxi/CarTaxi_color.jpg",
-    "sha256": "f4e27c602e22fe695415a3eba4fc576ac64804158e05904b9b365ae66312fc5f",
-    "bytes": 295674
+    "sha256": "f1b07d0325b954f840965bcb6c6c1f0929a75c472a3bbec65dc8ff722bd326b7",
+    "bytes": 295443
    },
    {
     "path": "Street/CarTaxi/CarTaxi_normal.jpg",
@@ -449,11 +449,11 @@
   },
   "lods": [
    1.0,
-   0.4,
-   0.12
+   0.348,
+   0.0325
   ],
   "max_texture": 4096,
-  "triangles": 86263,
+  "triangles": 86143,
   "box_cm": [
    [
     -248.1,
@@ -570,8 +570,8 @@
   },
   "lods": [
    1.0,
-   0.4,
-   0.12
+   0.135,
+   0.0126
   ],
   "max_texture": 4096,
   "triangles": 223020,
@@ -691,8 +691,8 @@
   },
   "lods": [
    1.0,
-   0.4,
-   0.12
+   0.296,
+   0.0276
   ],
   "max_texture": 4096,
   "triangles": 101509,
@@ -706,6 +706,797 @@
     250.0,
     112.6,
     232.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckBonnetUp",
+  "kind": "static_mesh",
+  "title": "Mercedes E Class W212",
+  "author": "Peter_D",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04",
+  "changes": "Scaled to our size, badges removed, fewer triangles, pictures packed into one sheet, panes, lamps and the driver's door separated, bonnet opened, an engine added, windscreen gone",
+  "files": [
+   {
+    "path": "Street/WreckBonnetUp/WreckBonnetUp.glb",
+    "sha256": "4b75f4ced1d32b1f15fb06ec09b8132f32a6759cdd8c2617f289b92b2ddbb49f",
+    "bytes": 7410152
+   },
+   {
+    "path": "Street/WreckBonnetUp/WreckBonnetUp_color.jpg",
+    "sha256": "1143cb7035c11b6f6d538b1906a9669ac2acae96260a1e2d9bddea279a6ff49f",
+    "bytes": 301854
+   },
+   {
+    "path": "Street/WreckBonnetUp/WreckBonnetUp_normal.jpg",
+    "sha256": "12d9cfe740a37b71d74609d61a60c1ad65bc04993be5eeff42b49beeddec44ff",
+    "bytes": 371806
+   },
+   {
+    "path": "Street/WreckBonnetUp/WreckBonnetUp_orm.jpg",
+    "sha256": "d042223d36b76a7ea0e64c785e9b9548b8f42de4c47a6c59b4dfcfa1dff503a8",
+    "bytes": 283255
+   }
+  ],
+  "main": "Street/WreckBonnetUp/WreckBonnetUp.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Door": "Door",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/WreckBonnetUp/WreckBonnetUp_color.jpg",
+    "orm": "Street/WreckBonnetUp/WreckBonnetUp_orm.jpg",
+    "normal": "Street/WreckBonnetUp/WreckBonnetUp_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.143,
+   0.0133
+  ],
+  "max_texture": 4096,
+  "triangles": 210504,
+  "box_cm": [
+   [
+    -222.0,
+    -150.6,
+    -0.0
+   ],
+   [
+    289.4,
+    100.2,
+    175.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckBurntPolice",
+  "kind": "static_mesh",
+  "title": "Free Burned Police Cars",
+  "author": "Renafox",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/ad16f7085cb047b494997cf9efed5059",
+  "changes": "One of the two cars with the picture of the other, scaled to its real size",
+  "files": [
+   {
+    "path": "Street/WreckBurntPolice/WreckBurntPolice.glb",
+    "sha256": "1ed54e305ced41940d5bf0e080a13751d12faafb43b2d04019da4013269c83cc",
+    "bytes": 384312
+   },
+   {
+    "path": "Street/WreckBurntPolice/WreckBurntPolice_color.jpg",
+    "sha256": "f2ddd8e1d08898bec587f73e76aa2ec142d571902b65623dc1511b34cc517c16",
+    "bytes": 184630
+   },
+   {
+    "path": "Street/WreckBurntPolice/WreckBurntPolice_normal.jpg",
+    "sha256": "b8b173d245e5a80f7432005a424b665d466dab3dd4f80674669ac862f2586e3f",
+    "bytes": 292451
+   },
+   {
+    "path": "Street/WreckBurntPolice/WreckBurntPolice_orm.jpg",
+    "sha256": "37283bbc238dbd902321bf42fac2d1e33ece50ade12ff92f841cc9c1a9124e72",
+    "bytes": 128084
+   }
+  ],
+  "main": "Street/WreckBurntPolice/WreckBurntPolice.glb",
+  "materials": {
+   "Body": {
+    "color": "Street/WreckBurntPolice/WreckBurntPolice_color.jpg",
+    "orm": "Street/WreckBurntPolice/WreckBurntPolice_orm.jpg",
+    "normal": "Street/WreckBurntPolice/WreckBurntPolice_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 11228,
+  "box_cm": [
+   [
+    -247.0,
+    -102.2,
+    0.0
+   ],
+   [
+    247.0,
+    97.1,
+    130.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckBurntSaloon",
+  "kind": "static_mesh",
+  "title": "Burned-out Cars",
+  "author": "Renafox",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7",
+  "changes": "One of the two cars, scaled to its real size",
+  "files": [
+   {
+    "path": "Street/WreckBurntSaloon/WreckBurntSaloon.glb",
+    "sha256": "83e5c6525c0558d2b8cd3506d960434d966ce07f48873f69a0745030d8e9d9cd",
+    "bytes": 56588
+   },
+   {
+    "path": "Street/WreckBurntSaloon/WreckBurntSaloon_color.jpg",
+    "sha256": "0bb35aaf3104f5251fffa990055dc0d13f4d57e5d17b8edf16e36e391d0bc216",
+    "bytes": 292732
+   },
+   {
+    "path": "Street/WreckBurntSaloon/WreckBurntSaloon_normal.jpg",
+    "sha256": "d7b66b77781d2dd0a561d235a8ab85761b99748889d2292413ce15b9f9b7502a",
+    "bytes": 469683
+   },
+   {
+    "path": "Street/WreckBurntSaloon/WreckBurntSaloon_orm.jpg",
+    "sha256": "e5f89c39776a5ae73fbac3e3e0c51a52c808bf4aae4ebdeb10ef3be1c8b7f088",
+    "bytes": 192759
+   }
+  ],
+  "main": "Street/WreckBurntSaloon/WreckBurntSaloon.glb",
+  "materials": {
+   "Body": {
+    "color": "Street/WreckBurntSaloon/WreckBurntSaloon_color.jpg",
+    "orm": "Street/WreckBurntSaloon/WreckBurntSaloon_orm.jpg",
+    "normal": "Street/WreckBurntSaloon/WreckBurntSaloon_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 4096,
+  "triangles": 1494,
+  "box_cm": [
+   [
+    -225.0,
+    -95.7,
+    0.0
+   ],
+   [
+    225.0,
+    95.7,
+    125.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckBurntWagon",
+  "kind": "static_mesh",
+  "title": "Burned-out Cars",
+  "author": "Renafox",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7",
+  "changes": "One of the two cars, scaled to its real size",
+  "files": [
+   {
+    "path": "Street/WreckBurntWagon/WreckBurntWagon.glb",
+    "sha256": "4a7a334d606aa3f330e32ced7793507cf055ffb6a427c50b747da45def182150",
+    "bytes": 71620
+   },
+   {
+    "path": "Street/WreckBurntWagon/WreckBurntWagon_color.jpg",
+    "sha256": "b72668f27eaa5658efde6d3417de0dd9ce8843180fb8253ba7ea036795baa650",
+    "bytes": 309878
+   },
+   {
+    "path": "Street/WreckBurntWagon/WreckBurntWagon_normal.jpg",
+    "sha256": "d06cbce8113b9936276748c38aca96cb799405093bf698eb1bd2133447781c4e",
+    "bytes": 511563
+   },
+   {
+    "path": "Street/WreckBurntWagon/WreckBurntWagon_orm.jpg",
+    "sha256": "2f06bf015aa9b71b9cc1c3678eb647e4282ebda689902ea22a862a90ea21e37b",
+    "bytes": 201992
+   }
+  ],
+  "main": "Street/WreckBurntWagon/WreckBurntWagon.glb",
+  "materials": {
+   "Body": {
+    "color": "Street/WreckBurntWagon/WreckBurntWagon_color.jpg",
+    "orm": "Street/WreckBurntWagon/WreckBurntWagon_orm.jpg",
+    "normal": "Street/WreckBurntWagon/WreckBurntWagon_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 4096,
+  "triangles": 1957,
+  "box_cm": [
+   [
+    -242.0,
+    -101.6,
+    0.0
+   ],
+   [
+    242.0,
+    101.6,
+    140.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckCrushed",
+  "kind": "static_mesh",
+  "title": "Mercedes E Class W212",
+  "author": "Peter_D",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04",
+  "changes": "Scaled to our size, badges removed, fewer triangles, pictures packed into one sheet, crushed under a slab",
+  "files": [
+   {
+    "path": "Street/WreckCrushed/WreckCrushed.glb",
+    "sha256": "3ac366b87f5aeb37700ce79fe268677589118bb3fd12e640e71ecee48573d21a",
+    "bytes": 8025960
+   },
+   {
+    "path": "Street/WreckCrushed/WreckCrushed_color.jpg",
+    "sha256": "7f063c8c8093f68a6bb8f523904fef28df5a2c2c5bac9e627c108d26122b8d2c",
+    "bytes": 565418
+   },
+   {
+    "path": "Street/WreckCrushed/WreckCrushed_normal.jpg",
+    "sha256": "8da39fe0c578efdd8fa3d225b3aee34e0a50d2fc5caa986ba2dea429125027f8",
+    "bytes": 427011
+   },
+   {
+    "path": "Street/WreckCrushed/WreckCrushed_orm.jpg",
+    "sha256": "4d3e4f2d5ee0c3a237170edb4767fab0bd448879ef3e95e6ed3d81f1f7c5f6f6",
+    "bytes": 318676
+   }
+  ],
+  "main": "Street/WreckCrushed/WreckCrushed.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Slab": "Slab"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/WreckCrushed/WreckCrushed_color.jpg",
+    "orm": "Street/WreckCrushed/WreckCrushed_orm.jpg",
+    "normal": "Street/WreckCrushed/WreckCrushed_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.208,
+   0.0194
+  ],
+  "max_texture": 4096,
+  "triangles": 144522,
+  "box_cm": [
+   [
+    -259.6,
+    -289.1,
+    -0.1
+   ],
+   [
+    238.8,
+    284.9,
+    126.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckOnRoof",
+  "kind": "static_mesh",
+  "title": "Free Burned Police Cars",
+  "author": "Renafox",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/ad16f7085cb047b494997cf9efed5059",
+  "changes": "One of the two cars, laid on its roof",
+  "files": [
+   {
+    "path": "Street/WreckOnRoof/WreckOnRoof.glb",
+    "sha256": "eacec610e7e43150b791a36297d48e7db5e15b2fcd174054ab58783ee86f85fa",
+    "bytes": 357168
+   },
+   {
+    "path": "Street/WreckOnRoof/WreckOnRoof_color.jpg",
+    "sha256": "f2ddd8e1d08898bec587f73e76aa2ec142d571902b65623dc1511b34cc517c16",
+    "bytes": 184630
+   },
+   {
+    "path": "Street/WreckOnRoof/WreckOnRoof_normal.jpg",
+    "sha256": "b8b173d245e5a80f7432005a424b665d466dab3dd4f80674669ac862f2586e3f",
+    "bytes": 292451
+   },
+   {
+    "path": "Street/WreckOnRoof/WreckOnRoof_orm.jpg",
+    "sha256": "37283bbc238dbd902321bf42fac2d1e33ece50ade12ff92f841cc9c1a9124e72",
+    "bytes": 128084
+   }
+  ],
+  "main": "Street/WreckOnRoof/WreckOnRoof.glb",
+  "materials": {
+   "Body": {
+    "color": "Street/WreckOnRoof/WreckOnRoof_color.jpg",
+    "orm": "Street/WreckOnRoof/WreckOnRoof_orm.jpg",
+    "normal": "Street/WreckOnRoof/WreckOnRoof_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 10348,
+  "box_cm": [
+   [
+    -247.0,
+    -100.7,
+    0.0
+   ],
+   [
+    247.0,
+    172.8,
+    173.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckRoofIn",
+  "kind": "static_mesh",
+  "title": "Mercedes E Class W212",
+  "author": "Peter_D",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04",
+  "changes": "Scaled to our size, badges removed, fewer triangles, pictures packed into one sheet, its roof pushed in at the back",
+  "files": [
+   {
+    "path": "Street/WreckRoofIn/WreckRoofIn.glb",
+    "sha256": "88ad8f4678f5ad2c6e29f30ea3baac453b16bf3bad3e592e15301d2fb3ab5f41",
+    "bytes": 7757612
+   },
+   {
+    "path": "Street/WreckRoofIn/WreckRoofIn_color.jpg",
+    "sha256": "7f063c8c8093f68a6bb8f523904fef28df5a2c2c5bac9e627c108d26122b8d2c",
+    "bytes": 565418
+   },
+   {
+    "path": "Street/WreckRoofIn/WreckRoofIn_normal.jpg",
+    "sha256": "8da39fe0c578efdd8fa3d225b3aee34e0a50d2fc5caa986ba2dea429125027f8",
+    "bytes": 427011
+   },
+   {
+    "path": "Street/WreckRoofIn/WreckRoofIn_orm.jpg",
+    "sha256": "4d3e4f2d5ee0c3a237170edb4767fab0bd448879ef3e95e6ed3d81f1f7c5f6f6",
+    "bytes": 318676
+   }
+  ],
+  "main": "Street/WreckRoofIn/WreckRoofIn.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Slab": "Slab"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/WreckRoofIn/WreckRoofIn_color.jpg",
+    "orm": "Street/WreckRoofIn/WreckRoofIn_orm.jpg",
+    "normal": "Street/WreckRoofIn/WreckRoofIn_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.213,
+   0.0199
+  ],
+  "max_texture": 4096,
+  "triangles": 140745,
+  "box_cm": [
+   [
+    -254.0,
+    -170.4,
+    -0.0
+   ],
+   [
+    222.4,
+    157.7,
+    169.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckTaxiCrushed",
+  "kind": "static_mesh",
+  "title": "2008 Baird Silver Coronet Taxicab",
+  "author": "Andrew Duong",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/d4c035d5857f4b49baf2ee27f7051a16",
+  "changes": "Painted yellow, a real province and a real song removed from plate and radio, scaled to our size, crushed under a slab",
+  "files": [
+   {
+    "path": "Street/WreckTaxiCrushed/WreckTaxiCrushed.glb",
+    "sha256": "31ab6293f18a1c0cb913c28bd1a6bcca6f315aae045a10dafb8146576086f605",
+    "bytes": 5762436
+   },
+   {
+    "path": "Street/WreckTaxiCrushed/WreckTaxiCrushed_color.jpg",
+    "sha256": "e80790eb05853d6838dda53331ab64e2d40a35b8353725c598e9665bc0c5ed0f",
+    "bytes": 559294
+   },
+   {
+    "path": "Street/WreckTaxiCrushed/WreckTaxiCrushed_normal.jpg",
+    "sha256": "fd97625a581eaf34d82878f9afc86fd13e33ee794053c1763b32dc0db23dfe0a",
+    "bytes": 449716
+   },
+   {
+    "path": "Street/WreckTaxiCrushed/WreckTaxiCrushed_orm.jpg",
+    "sha256": "9cc13992dbcb3fcb28a6fd0431ddd277a983421db955a61e77bc0f16f1d04708",
+    "bytes": 368309
+   }
+  ],
+  "main": "Street/WreckTaxiCrushed/WreckTaxiCrushed.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Slab": "Slab"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/WreckTaxiCrushed/WreckTaxiCrushed_color.jpg",
+    "orm": "Street/WreckTaxiCrushed/WreckTaxiCrushed_orm.jpg",
+    "normal": "Street/WreckTaxiCrushed/WreckTaxiCrushed_normal.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.275,
+   0.0257
+  ],
+  "max_texture": 4096,
+  "triangles": 109114,
+  "box_cm": [
+   [
+    -248.1,
+    -279.6,
+    -0.0
+   ],
+   [
+    245.3,
+    247.7,
+    174.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/WreckTaxiSide",
+  "kind": "static_mesh",
+  "title": "2008 Baird Silver Coronet Taxicab",
+  "author": "Andrew Duong",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/d4c035d5857f4b49baf2ee27f7051a16",
+  "changes": "Painted yellow, a real province and a real song removed from plate and radio, scaled to our size, thrown on its side, one side dented",
+  "files": [
+   {
+    "path": "Street/WreckTaxiSide/WreckTaxiSide.glb",
+    "sha256": "0dcc6ce5e7b7fc62d15ae0f1d18e45e7aed1c1adbd0ee0c43ea275dd4e43d23a",
+    "bytes": 5291244
+   },
+   {
+    "path": "Street/WreckTaxiSide/WreckTaxiSide_color.jpg",
+    "sha256": "ec0724cb8b23bd0c54201f79141a51c9edd3505580d2a58fb36f01ff12295724",
+    "bytes": 559212
+   },
+   {
+    "path": "Street/WreckTaxiSide/WreckTaxiSide_normal.jpg",
+    "sha256": "fd97625a581eaf34d82878f9afc86fd13e33ee794053c1763b32dc0db23dfe0a",
+    "bytes": 449716
+   },
+   {
+    "path": "Street/WreckTaxiSide/WreckTaxiSide_orm.jpg",
+    "sha256": "2b065c2a9dd5e4db14cdbd84a0f6971a0c4c68cfa691e325906f4796ccba3ea7",
+    "bytes": 368245
+   }
+  ],
+  "main": "Street/WreckTaxiSide/WreckTaxiSide.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/WreckTaxiSide/WreckTaxiSide_color.jpg",
+    "orm": "Street/WreckTaxiSide/WreckTaxiSide_orm.jpg",
+    "normal": "Street/WreckTaxiSide/WreckTaxiSide_normal.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.291,
+   0.0271
+  ],
+  "max_texture": 4096,
+  "triangles": 103243,
+  "box_cm": [
+   [
+    -248.1,
+    -174.6,
+    0.0
+   ],
+   [
+    245.3,
+    91.4,
+    195.1
    ]
   ]
  }

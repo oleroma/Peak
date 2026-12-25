@@ -46,9 +46,9 @@ def is_white(c):
     return min(c) > 0.42 and max(c) - min(c) < 0.12
 
 
-def saloon():
+def saloon(name="CarSaloon", change=None):
     """A saloon of the last ten years, five seats."""
-    v = Vehicle("CarSaloon", SOURCES["eclass"], turn=-90)
+    v = Vehicle(name, SOURCES["eclass"], turn=-90)
     v.drop(v.find(["mesh_Hood_mat_chrome_0"]))
     v.drop(v.loose(v.find(["mesh_Body_mat_chrome_0"]), lambda lo, hi, n: lo[0] > 2.2 and max(-lo[1], hi[1]) < 0.12 and hi[2] < 0.75, "star"))
     v.drop(v.loose(v.find(["mesh_Trunk_mat_chrome_0"]), lambda lo, hi, n: max(-lo[1], hi[1]) < 0.06, "star"))
@@ -59,6 +59,11 @@ def saloon():
         for o in v.find([names]):
             vl.fewer(o, target)
     v.fit((-222, -88), (222, 88), 142, among=v.find(["mesh_Body_mat_body_0", "mesh_Hood_mat_body_0", "mesh_Trunk_mat_body_0"]), wheels=sides(v.find(["mesh_Wheel*"])))
+    disc = v.within((214, -11, 51), (222, 11, 72), v.find(["mesh_Body_mat_plastic_0"]))  # one still sees the star in its shading
+    for q in disc:
+        vl.flat(q)
+        vl.only(q, "Disc")
+    v.look("Disc", colour="#101113", rough=0.3, metal=0.0)
     v.look("mat_body", slot="Paint")
     v.look("mat_glass", slot="Glass")
     v.look("mat_lights_glass", slot="Glass")
@@ -71,13 +76,16 @@ def saloon():
         if o.data.materials[0].name == "mat_glass":
             vl.solid(o, 0.4)
     v.part("Door", door)
+    v.loose(v.find(["mesh_Body_mat_glass_0"]), lambda lo, hi, n: hi[2] < 0.9, "cover")  # over the headlamps: no window
     v.part("Windows", v.find(["mesh_Body_mat_glass_0", "mesh_Door*_mat_glass_0"]), glass=0.4)
+    if change:
+        return change(v)
     v.finish("Scaled to our size, badges removed, fewer triangles inside, panes, lamps and the driver's door separated, pictures packed into one sheet")
 
 
-def taxi():
+def taxi(name="CarTaxi", change=None):
     """The American taxi that every film knows, by an invented maker, with the advert on its roof."""
-    v = Vehicle("CarTaxi", SOURCES["baird"], turn=-90)
+    v = Vehicle(name, SOURCES["baird"], turn=-90)
     o = lambda *numbers: v.find([f"defaultMaterial.{n:03d}" for n in numbers])
     v.fit((-245, -90), (245, 90), 146, among=o(21), wheels=[o(34), o(36), o(38), o(39)])
 
@@ -86,12 +94,14 @@ def taxi():
         lime = (c[..., 1] > 1.6 * c[..., 2]) & (c[..., 0] > 1.3 * c[..., 2]) & (c[..., 1] >= c[..., 0] * 0.98)
         a[lime] = (c[lime][:, 1:2] / 197 * (243, 172, 8)).clip(0, 255).astype("uint8")
         a[870:884, 56:106] = a[932:944, 48:116] = (36, 134, 255)  # the name of a real province on the plate
+        a[284:312, 450:480] = (243, 172, 8)  # a crest that looks like a real maker's
         return a
 
     def radio(a):
         a[792:809, 168:324] = a[776:778, 200:202].reshape(-1, 3)[0]  # the name of a real song on the display
         return a
 
+    v.drop(v.within((228, -10, 58), (240, 10, 72), o(25)) + v.within((-240, 30, 70), (-230, 50, 80), o(42)))  # the maker's lozenges
     v.look("lambert7SG", size=1024, edit=yellow)
     v.look("lambert5SG", size=1024, edit=radio)
     v.look("lambert2SG", size=1024)
@@ -107,6 +117,8 @@ def taxi():
     vl.solid(o(44)[0], 0.4)
     v.part("Door", door)
     v.part("Windows", [q for q in panes if q not in door], glass=0.4)
+    if change:
+        return change(v)
     v.finish("Painted yellow, a real province and a real song removed from plate and radio, scaled to our size, panes, lamps and the driver's door separated, pictures packed into one sheet")
 
 
@@ -117,6 +129,7 @@ def police():
     # Body, mirrors and push bar are one mesh in the source: only the wings, bumpers and roof tell the size.
     shell = v.loose(v.find(["glass_low_main_frame_0"]), lambda lo, hi, n: 2.2 < hi[1] - lo[1] < 2.5 and hi[0] < 3.5 or hi[2] > 0.9, "shell")
     v.fit((-245, -91), (245, 91), 146, among=shell, wheels=sides([q for w in wheels for q in halves(v, w)]))
+    v.drop(v.within((222, -10, 62), (238, 10, 80)) + v.within((-245, -10, 84), (-226, 10, 101)) + v.within((-250, -72, 58), (-222, -38, 82)))  # the maker's ovals and a plate with his name for it
     glass = v.find(["glass_low_glass_0"])
     panes = v.loose(glass, lambda lo, hi, n: hi[2] > 1.25 and n not in (80,) or hi[2] > 1.25 and hi[1] - lo[1] > 0.5, "pane")
     for q in panes:
@@ -304,17 +317,17 @@ def parcels(s, x0, x1, y0, y1, z, most):
         x += long + r.uniform(0.5, 9)
 
 
-def bus():
+def bus(name="CityBus", change=None):
     """A low-floor city bus, white with a blue band, everybody has just got off: doors shut, lights on."""
-    v = Vehicle("CityBus", SOURCES["bus"], turn=90, mirror=True)
+    v = Vehicle(name, SOURCES["bus"], turn=90, mirror=True)
     v.drop(v.find(materials=["material_0", "Viewport_*", "Brush", "Passenger_Lights_Blue", "Bus_Stopping_Sign"]))
     o = lambda *numbers: v.find([f"Object_{n}" for n in numbers])
     v.drop(o(456, 495, 497, 667, 870))  # patterns of small parts that lie at the origin, under the road
     wheels = [o(141, 143, 145, 147), o(151, 153, 155, 157), o(161, 163, 165), o(169, 171, 173)]
     for q in v.objects:
-        name, n = q.data.materials[0].name, lib.triangles(q)
+        of, n = q.data.materials[0].name, lib.triangles(q)
         share = {"Chair": 0.023, "Seat_Base": 0.055, "Chair_Mounts": 0.04, "Rubber": 0.1, "Wall_Panel": 0.2, "Wheel_Rims": 0.22, "Driver_Casing": 0.3, "Drivers_Wall_Panel": 0.3, "Door_Parts": 0.25, "Roof_Panel": 0.4, "Hinge": 0.15,
-                 "Vent": 0.3, "Steering_Wheel": 0.3, "Passenger_Poles": 0.5, "Driver_Dials_Glass": 0.2, "Roof_Dividers": 0.5, "Exterior_Light_Casing": 0.15, "Black_Hardware": 0.4, "Drivers_Carpet": 0.05}.get(name, 1)
+                 "Vent": 0.3, "Steering_Wheel": 0.3, "Passenger_Poles": 0.5, "Driver_Dials_Glass": 0.2, "Roof_Dividers": 0.5, "Exterior_Light_Casing": 0.15, "Black_Hardware": 0.4, "Drivers_Carpet": 0.05}.get(of, 1)
         if share < 1 and n > 700:
             vl.fewer(q, max(300, n * share))
     v.fit((-560, -118), (560, 118), 296, among=v.find(materials=["Exterior_Main"]), wheels=wheels)
@@ -322,16 +335,16 @@ def bus():
     v.band(metal, 85, 105, "Blue")
     v.band(metal, 107.5, 110, "Blue")
     v.band(metal, 258, 280, "Blue")
-    for name, look in {"Blue": dict(colour="#12306b", rough=0.16), "Exterior_Main": dict(colour="#e4e6e6", rough=0.16), "Chair": dict(colour="#23407a", rough=0.7), "Seat_Base": dict(colour="#5d6268", rough=0.5), "Chair_Mounts": dict(colour="#8b9094", rough=0.35, metal=0.8),
+    for material, look in {"Blue": dict(colour="#12306b", rough=0.16), "Exterior_Main": dict(colour="#e4e6e6", rough=0.16), "Chair": dict(colour="#23407a", rough=0.7), "Seat_Base": dict(colour="#5d6268", rough=0.5), "Chair_Mounts": dict(colour="#8b9094", rough=0.35, metal=0.8),
                        "Rubber": TYRE, "Wall_Panel": dict(colour="#b9bab4", rough=0.55), "Wheel_Rims": dict(colour="#a9acae", rough=0.35, metal=0.9), "Drivers_Wall_Panel": dict(colour="#4d5054", rough=0.7), "Door_Parts": DARK, "Black_Hardware": DARK,
                        "Window_Frames": dict(colour="#141517", rough=0.3), "Roof_Panel": dict(colour="#c9cac6", rough=0.6), "Hinge": CHROME, "Passenger_Poles": dict(colour="#d8a712", rough=0.25), "Vent": DARK, "Steering_Wheel": DARK, "Roof_Dividers": dict(colour="#9aa0a4", rough=0.4, metal=0.7),
                        "Driver_Dials_Glass": DARK, "Drivers_Carpet": dict(colour="#26282b", rough=0.95), "Interior_Floor": dict(colour="#55585c", rough=0.7), "Rails": CHROME, "Exterior_Light_Casing": dict(colour="#2a2c2f", rough=0.3), "MIrrors": dict(colour="#d8dadb", rough=0.03, metal=1.0),
                        "Orange_Light_Glass": dict(colour="#8a3a05", rough=0.12), "Orange_Light_Glass.001": dict(colour="#8a3a05", rough=0.12), "Red_Light_Glass": dict(colour="#5a0608", rough=0.12), "Red_Light_Glass.001": dict(colour="#5a0608", rough=0.12),
                        "White_Light_Glass": dict(colour="#c9ccd0", rough=0.1), "White_Light_Glass.001": dict(colour="#c9ccd0", rough=0.1), "Light_Casing_Frames": DARK, "Light_Casing_Frames.001": DARK, "Hud_Dials": DARK, "Registration_Plates": dict(colour="#d9c46a", rough=0.4),
                        "Metal_Grips": CHROME, "Passenger_Signs": dict(colour="#0c0c0d", rough=0.4), "Passenger_Lights_White": dict(colour="#e8e8e4", rough=0.4), "Stop_Button_Casing": dict(colour="#d8a712", rough=0.4)}.items():
-        v.look(name, **look)
-    for name in ("Bulb_Side_Lamps.001", "Bulb_Break_Light", "Bulb_Indicator_Left", "Bulb_Indicator_RIGHT", "Bulb_High_Beam_Lights", "Bulb_Fog_Light_Rear", "Bulb_Reverse_Light", "Bulb_Passenger_Cabin_Lights", "Bulb_Door_Lights"):
-        v.drop(v.find(materials=[name]))  # inside the lenses, nobody sees them
+        v.look(material, **look)
+    for bulb in ("Bulb_Side_Lamps.001", "Bulb_Break_Light", "Bulb_Indicator_Left", "Bulb_Indicator_RIGHT", "Bulb_High_Beam_Lights", "Bulb_Fog_Light_Rear", "Bulb_Reverse_Light", "Bulb_Passenger_Cabin_Lights", "Bulb_Door_Lights"):
+        v.drop(v.find(materials=[bulb]))  # inside the lenses, nobody sees them
     v.shine("LampRed", v.find(materials=["Red_Light_Glass", "Red_Light_Glass.001"]))
     v.shine("LampAmber", v.find(materials=["Orange_Light_Glass.001"]))
     v.shine("LampWhite", v.find(materials=["White_Light_Glass"]), lambda c, n, rgb: c.x > 0)
@@ -346,7 +359,9 @@ def bus():
     for q in panes:
         vl.only(q, "Glass")
     v.part("Windows", panes, glass=0.5)
-    v.finish("Mirrored for driving on the right, scaled to our size, far fewer triangles, painted white and blue, panes and lamps separated", lods=[1.0, 0.4, 0.12])
+    if change:
+        return change(v)
+    v.finish("Mirrored for driving on the right, scaled to our size, far fewer triangles, painted white and blue, panes and lamps separated")
 
 
 MADE = {"CarSaloon": saloon, "CarTaxi": taxi, "CarPolice": police, "BoxLorry": lorry, "DeliveryVan": van, "CityBus": bus}
