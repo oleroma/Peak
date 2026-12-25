@@ -1,5 +1,6 @@
-// Draws the game's people and guns fast enough for clips, without Unreal and without a graphics card:
-//   g++ -std=c++20 -O3 -march=native -fno-math-errno -I Source/Peak/Core -I Tools/preview Tools/preview/people_view.cpp -o people_view -pthread
+// Draws the game's people and guns fast enough for clips, without Unreal and without a graphics card. Tools/preview/build.sh compiles
+// a program that uses it, with the flags that make it fast:
+//   Tools/preview/build.sh Tools/preview/people_view.cpp /tmp/people_view && /tmp/people_view walk /tmp/walk.mp4
 //
 //   Preview::Stage stage(1280, 720);
 //   const int guard = stage.Person("Crew"), rifle = stage.Gun(WeaponId::M4A1);
@@ -22,6 +23,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -53,16 +55,22 @@ public:
 	{
 		const size_t pixels = static_cast<size_t>(Wide) * static_cast<size_t>(High);
 		Picture = {Wide, High, std::vector<uint8_t>(pixels * 3)};
-		Color.resize(pixels * 3);
-		Ambient.resize(pixels);
-		Distance.resize(pixels);
-		Facing.resize(pixels * 3);
+		for (std::vector<float>* plane : {&Color[0], &Color[1], &Color[2], &Ambient, &Distance})
+		{
+			plane->resize(pixels);
+		}
 		const size_t half = static_cast<size_t>(HalfWide()) * static_cast<size_t>(HalfHigh());
-		HalfDistance.resize(half);
-		HalfFacing.resize(half * 3);
-		HalfDark.resize(half);
-		HalfSoft.resize(half);
-		Shadow.resize(static_cast<size_t>(ShadowSize) * ShadowSize);
+		for (std::vector<float>* plane : {&HalfDistance, &HalfFacing[0], &HalfFacing[1], &HalfFacing[2], &HalfDark, &HalfSoft})
+		{
+			plane->resize(half);
+		}
+		for (int level = 0; level < ShadowLevels; ++level)
+		{
+			Shadow[level].assign(static_cast<size_t>(ShadowSize >> level) * static_cast<size_t>(ShadowSize >> level), Far);
+		}
+		ShadowDrawn.assign(static_cast<size_t>(ShadowTiles * ShadowTiles), false);
+		ShadowTop.assign(static_cast<size_t>(ShadowBlocks * ShadowBlocks), Far);
+		PourConcrete();
 		TilesAcross = (Wide + TileSize - 1) / TileSize;
 		TilesDown = (High + TileSize - 1) / TileSize;
 		Bins.resize(static_cast<size_t>(Crew.Count()));
@@ -264,23 +272,41 @@ public:
 		{
 			Things.push_back({&Loose, {Still()}, ~0u, {1, 1, 1}, 0});
 		}
+		using Clock = std::chrono::steady_clock;
+		Clock::time_point before = Clock::now();
+		const auto took = [&](int step)
+		{
+			const Clock::time_point now = Clock::now();
+			Spent[step] += std::chrono::duration<double, std::milli>(now - before).count();
+			before = now;
+		};
 		Aim();
 		PlaceCorners();
+		took(0);
 		DrawShadow();
+		took(1);
 		DrawTiles();
+		took(2);
 		Darken();
+		took(3);
 		Develop();
 		for (const Text& text : Texts)
 		{
 			Print(text);
 		}
+		took(4);
 		return Picture;
 	}
 
+	/** Milliseconds since the start for corners, shadow, tiles, darkening and developing, to see what is worth making faster. */
+	const double* Times() const { return Spent; }
+
 private:
-	static constexpr int TileSize = 64, Samples = 4, ShadowSize = 2048, ShadowTile = 256, ShadowTiles = ShadowSize / ShadowTile, Lanes = 16;
+	static constexpr int TileSize = 64, Samples = 4, Lanes = 16;
+	static constexpr int ShadowSize = 2048, ShadowTile = 256, ShadowTiles = ShadowSize / ShadowTile, ShadowLevels = 3, ShadowBlock = 32, ShadowBlocks = ShadowSize / ShadowBlock;
 	static constexpr uint32_t Nothing = 0xFFFFFFFFu;
 	static constexpr float Near = 2.0f; // cm
+	static constexpr float Far = -1e9f; // of the lamp's picture, where nothing stands
 
 	// ---------------------------------------------------------------- what is drawn
 
@@ -298,7 +324,7 @@ private:
 		const Model::Part* Part;
 		uint32_t FirstFacet;
 	};
-	struct Corner
+	struct alignas(32) Corner
 	{
 		float X, Y, Z, Nx, Ny, Nz, U, V;
 	};
@@ -307,13 +333,37 @@ private:
 		float X, Y, W;
 	};
 	/** A triangle in a picture. Each corner's share divided by its distance is A x + B y + C in pixels, so their sum is 1 / distance. */
-	struct Facet
+	struct alignas(64) Facet
 	{
 		float A[3], B[3], C[3];
 		uint32_t Corners[3];
 		uint32_t Run;
-		float Detail; // texels for each pixel, as areas
+		float Detail; // texels for each pixel, as areas, below 0 when it is seen from behind
+		uint16_t X0, X1, Y0, Y1; // the pixels it lies in
 	};
+	/** The same for the lamp, where the sum is 1 and the depth has to be told. */
+	struct alignas(64) LampFacet
+	{
+		float A[3], B[3], C[3], Depth[3];
+		uint16_t X0, X1, Y0, Y1;
+	};
+	// Eight numbers that the processor works on at once.
+	typedef float Eight __attribute__((vector_size(32)));
+	typedef int32_t EightInts __attribute__((vector_size(32)));
+	typedef uint8_t EightBytes __attribute__((vector_size(8)));
+	static Eight Load(const void* from)
+	{
+		Eight out;
+		std::memcpy(&out, from, sizeof(out));
+		return out;
+	}
+	static Eight LoadBytes(const uint8_t* from)
+	{
+		EightBytes bytes;
+		std::memcpy(&bytes, from, sizeof(bytes));
+		return __builtin_convertvector(__builtin_convertvector(bytes, EightInts), Eight);
+	}
+	static float Sum(const Eight& v) { return ((v[0] + v[4]) + (v[1] + v[5])) + ((v[2] + v[6]) + (v[3] + v[7])); }
 	struct Text
 	{
 		int X, Y, Size;
@@ -446,7 +496,7 @@ private:
 		if (Facets.size() < facets)
 		{
 			Facets.resize(facets);
-			ShadowFacets.resize(facets);
+			LampFacets.resize(facets);
 		}
 		const float eye[3] = {F(View.Eye.x), F(View.Eye.y), F(View.Eye.z)}, focal = F(Scale);
 		const float rx = F(RightWay.x) * focal, ry = F(RightWay.y) * focal, rz = F(RightWay.z) * focal, ux = -F(UpWay.x) * focal, uy = -F(UpWay.y) * focal, uz = -F(UpWay.z) * focal;
@@ -552,44 +602,52 @@ private:
 			const Run& run = Runs[which];
 			auto& bins = ShadowBins[static_cast<size_t>(thread)];
 			const uint32_t* index = &run.Of->Shape->Triangles[static_cast<size_t>(run.Part->From) * 3];
+			const Corner* corners = &Corners[run.Of->First];
+			const bool both = run.Part->Flags & Model::TwoSided;
+			const float sx = F(side.x * each), sy = F(side.y * each), sz = F(side.z * each), ux = F(up.x * each), uy = F(up.y * each), uz = F(up.z * each), lx = F(ToLamp.x), ly = F(ToLamp.y), lz = F(ToLamp.z);
+			const float lowX = F(ShadowLow[0] * each), lowY = F(ShadowLow[1] * each);
+			uint32_t id = run.FirstFacet + static_cast<uint32_t>(from);
 			for (int t = from; t < to; ++t)
 			{
-				const uint32_t id = run.FirstFacet + static_cast<uint32_t>(t);
-				Facet& f = ShadowFacets[id];
-				double x[3], y[3], z[3];
+				float x[3], y[3], z[3];
 				for (int k = 0; k < 3; ++k)
 				{
-					const Corner& c = Corners[run.Of->First + index[t * 3 + k]];
-					x[k] = (c.X * side.x + c.Y * side.y + c.Z * side.z - ShadowLow[0]) * each;
-					y[k] = (c.X * up.x + c.Y * up.y + c.Z * up.z - ShadowLow[1]) * each;
-					z[k] = c.X * ToLamp.x + c.Y * ToLamp.y + c.Z * ToLamp.z;
+					const Corner& c = corners[index[t * 3 + k]];
+					x[k] = c.X * sx + c.Y * sy + c.Z * sz - lowX;
+					y[k] = c.X * ux + c.Y * uy + c.Z * uz - lowY;
+					z[k] = c.X * lx + c.Y * ly + c.Z * lz;
 				}
-				const double area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
-				if (std::fabs(area) < 1e-6)
+				const float area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
+				if (both ? std::fabs(area) < 1e-5f : area < 1e-5f)
+				{
+					continue; // what faces away from the lamp has something in front of it that faces it
+				}
+				const float left = std::max(std::min({x[0], x[1], x[2]}) - .5f, -1.f), right = std::min(std::max({x[0], x[1], x[2]}) - .5f, ShadowSize - 1.f);
+				const float bottom = std::max(std::min({y[0], y[1], y[2]}) - .5f, -1.f), high16 = std::min(std::max({y[0], y[1], y[2]}) - .5f, ShadowSize - 1.f);
+				const int x0 = static_cast<int>(left + 1.f), x1 = static_cast<int>(right + 1.f) - 1, y0 = static_cast<int>(bottom + 1.f), y1 = static_cast<int>(high16 + 1.f) - 1; // the first point at or after, the last at or before
+				if (x0 > x1 || y0 > y1 || right < 0.f || high16 < 0.f)
 				{
 					continue;
 				}
-				const int x0 = std::max(0, static_cast<int>(std::ceil(std::min({x[0], x[1], x[2]}) - .5))), x1 = std::min(ShadowSize - 1, static_cast<int>(std::floor(std::max({x[0], x[1], x[2]}) - .5)));
-				const int y0 = std::max(0, static_cast<int>(std::ceil(std::min({y[0], y[1], y[2]}) - .5))), y1 = std::min(ShadowSize - 1, static_cast<int>(std::floor(std::max({y[0], y[1], y[2]}) - .5)));
-				if (x0 > x1 || y0 > y1)
-				{
-					continue;
-				}
-				double plane[3] = {};
+				LampFacet& f = LampFacets[id];
+				const float one = 1.f / area;
+				f.Depth[0] = f.Depth[1] = f.Depth[2] = 0.f;
 				for (int k = 0; k < 3; ++k)
 				{
+					// Counted from the first corner, or small numbers would drown in large ones.
 					const int p = (k + 1) % 3, q = (k + 2) % 3;
-					const double a = (y[p] - y[q]) / area, b = (x[q] - x[p]) / area, c = (x[p] * y[q] - x[q] * y[p]) / area;
-					f.A[k] = F(a);
-					f.B[k] = F(b);
-					f.C[k] = F(c + 1e-3 * (std::fabs(a) + std::fabs(b)));
-					plane[0] += a * z[k];
-					plane[1] += b * z[k];
-					plane[2] += c * z[k];
+					const float a = (y[p] - y[q]) * one, b = (x[q] - x[p]) * one, c = (k == 0 ? 1.f : 0.f) - a * x[0] - b * y[0];
+					f.A[k] = a;
+					f.B[k] = b;
+					f.C[k] = c + 1e-3f * (std::fabs(a) + std::fabs(b));
+					f.Depth[0] += a * z[k];
+					f.Depth[1] += b * z[k];
 				}
-				// The corners are not needed any more, their place holds the depth.
-				const float depth[3] = {F(plane[0]), F(plane[1]), F(plane[2])};
-				std::memcpy(f.Corners, depth, sizeof(depth));
+				f.Depth[2] = z[0] - f.Depth[0] * x[0] - f.Depth[1] * y[0];
+				f.X0 = static_cast<uint16_t>(x0);
+				f.X1 = static_cast<uint16_t>(x1);
+				f.Y0 = static_cast<uint16_t>(y0);
+				f.Y1 = static_cast<uint16_t>(y1);
 				for (int ty = y0 / ShadowTile; ty <= y1 / ShadowTile; ++ty)
 				{
 					for (int tx = x0 / ShadowTile; tx <= x1 / ShadowTile; ++tx)
@@ -597,61 +655,124 @@ private:
 						bins[static_cast<size_t>(ty * ShadowTiles + tx)].push_back(id);
 					}
 				}
-				f.Run = static_cast<uint32_t>(x0) | static_cast<uint32_t>(x1) << 16;
-				const uint32_t rows = static_cast<uint32_t>(y0) | static_cast<uint32_t>(y1) << 16;
-				std::memcpy(&f.Detail, &rows, 4);
+				++id;
 			}
 		});
+		std::vector<float> top(ShadowTop.size(), Far);
 		Crew.Share(ShadowTiles * ShadowTiles, [&](int job, int)
 		{
-			const int left = job % ShadowTiles * ShadowTile, top = job / ShadowTiles * ShadowTile;
-			for (int y = top; y < top + ShadowTile; ++y)
+			const int left = job % ShadowTiles * ShadowTile, first = job / ShadowTiles * ShadowTile;
+			bool used = false;
+			for (const auto& bins : ShadowBins)
 			{
-				std::fill_n(&Shadow[static_cast<size_t>(y) * ShadowSize + static_cast<size_t>(left)], ShadowTile, -1e9f);
+				used = used || !bins[static_cast<size_t>(job)].empty();
+			}
+			if (!used && !ShadowDrawn[static_cast<size_t>(job)])
+			{
+				return; // still empty from before
+			}
+			ShadowDrawn[static_cast<size_t>(job)] = used;
+			for (int y = first; y < first + ShadowTile; ++y)
+			{
+				std::fill_n(&Shadow[0][static_cast<size_t>(y) * ShadowSize + static_cast<size_t>(left)], ShadowTile, Far);
 			}
 			for (const auto& bins : ShadowBins)
 			{
 				for (const uint32_t id : bins[static_cast<size_t>(job)])
 				{
-					const Facet& f = ShadowFacets[id];
-					float depth[3];
-					uint32_t rows;
-					std::memcpy(depth, f.Corners, sizeof(depth));
-					std::memcpy(&rows, &f.Detail, 4);
-					const int x0 = std::max(left, static_cast<int>(f.Run & 0xFFFF)) & ~(Lanes - 1), x1 = std::min(left + ShadowTile - 1, static_cast<int>(f.Run >> 16));
-					const int y0 = std::max(top, static_cast<int>(rows & 0xFFFF)), y1 = std::min(top + ShadowTile - 1, static_cast<int>(rows >> 16));
-					for (int y = y0; y <= y1; ++y)
+					DrawLampFacet(LampFacets[id], left, first);
+				}
+			}
+			for (int level = 1; level < ShadowLevels; ++level)
+			{
+				const int size = ShadowSize >> level, tile = ShadowTile >> level;
+				for (int y = first >> level; y < (first >> level) + tile; ++y)
+				{
+					const float* from = &Shadow[level - 1][static_cast<size_t>(y) * 2 * static_cast<size_t>(size) * 2 + static_cast<size_t>(left >> (level - 1))];
+					float* to = &Shadow[level][static_cast<size_t>(y) * static_cast<size_t>(size) + static_cast<size_t>(left >> level)];
+					for (int x = 0; x < tile; ++x)
 					{
-						const float py = static_cast<float>(y) + .5f;
-						const float r0 = f.B[0] * py + f.C[0], r1 = f.B[1] * py + f.C[1], r2 = f.B[2] * py + f.C[2], rd = depth[1] * py + depth[2];
-						for (int x = x0; x <= x1; x += Lanes)
-						{
-							float* row = &Shadow[static_cast<size_t>(y) * ShadowSize + static_cast<size_t>(x)];
-							const float px = static_cast<float>(x) + .5f;
-							for (int i = 0; i < Lanes; ++i)
-							{
-								const float at = px + Count16[i], e0 = r0 + f.A[0] * at, e1 = r1 + f.A[1] * at, e2 = r2 + f.A[2] * at, d = rd + depth[0] * at;
-								const bool in = (e0 >= 0.f) & (e1 >= 0.f) & (e2 >= 0.f) & (d > row[i]);
-								row[i] = in ? d : row[i];
-							}
-						}
+						to[x] = from[2 * x];
 					}
 				}
 			}
+			for (int y = first; y < first + ShadowTile; ++y)
+			{
+				const float* row = &Shadow[0][static_cast<size_t>(y) * ShadowSize + static_cast<size_t>(left)];
+				for (int block = 0; block < ShadowTile / ShadowBlock; ++block)
+				{
+					float most = Far;
+					for (int x = 0; x < ShadowBlock; ++x)
+					{
+						most = row[block * ShadowBlock + x] > most ? row[block * ShadowBlock + x] : most;
+					}
+					float& kept = top[static_cast<size_t>(y / ShadowBlock * ShadowBlocks + left / ShadowBlock + block)];
+					kept = std::max(kept, most);
+				}
+			}
 		});
+		// The highest thing in each block and the blocks around it: a point above that needs no closer look.
+		for (int y = 0; y < ShadowBlocks; ++y)
+		{
+			for (int x = 0; x < ShadowBlocks; ++x)
+			{
+				float most = Far;
+				for (int k = 0; k < 9; ++k)
+				{
+					const int bx = std::min(std::max(x + k % 3 - 1, 0), ShadowBlocks - 1), by = std::min(std::max(y + k / 3 - 1, 0), ShadowBlocks - 1);
+					most = std::max(most, top[static_cast<size_t>(by * ShadowBlocks + bx)]);
+				}
+				ShadowTop[static_cast<size_t>(y * ShadowBlocks + x)] = most;
+			}
+		}
+	}
+
+	void DrawLampFacet(const LampFacet& f, int left, int first)
+	{
+		const float* depth = f.Depth;
+		const int x0 = std::max(left, static_cast<int>(f.X0)) & ~(Lanes - 1), x1 = std::min(left + ShadowTile - 1, static_cast<int>(f.X1));
+		const int y0 = std::max(first, static_cast<int>(f.Y0)), y1 = std::min(first + ShadowTile - 1, static_cast<int>(f.Y1));
+		for (int y = y0; y <= y1; ++y)
+		{
+			const float py = static_cast<float>(y) + .5f;
+			const float r0 = f.B[0] * py + f.C[0], r1 = f.B[1] * py + f.C[1], r2 = f.B[2] * py + f.C[2], rd = depth[1] * py + depth[2];
+			for (int x = x0; x <= x1; x += Lanes)
+			{
+				float* row = &Shadow[0][static_cast<size_t>(y) * ShadowSize + static_cast<size_t>(x)];
+				const float px = static_cast<float>(x) + .5f;
+				for (int i = 0; i < Lanes; ++i)
+				{
+					const float at = px + Count16[i], e0 = r0 + f.A[0] * at, e1 = r1 + f.A[1] * at, e2 = r2 + f.A[2] * at, d = rd + depth[0] * at;
+					const bool in = (e0 >= 0.f) & (e1 >= 0.f) & (e2 >= 0.f) & (d > row[i]);
+					row[i] = in ? d : row[i];
+				}
+			}
+		}
 	}
 	static constexpr float Count16[Lanes] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 
 	// ---------------------------------------------------------------- tiles
 
-	/** Points that get their light together, so that the compiler can work on many at a time. */
+	/** Points that get their light together, step by step, so that the compiler can work on many at a time. */
 	struct Batch
 	{
 		static constexpr int Most = 256;
-		alignas(64) float X[Most], Y[Most], Z[Most], Nx[Most], Ny[Most], Nz[Most], Gx[Most], Gy[Most], Gz[Most]; // place, normal with bumps and without
-		alignas(64) float R[Most], G[Most], B[Most], Rough[Most], Metal[Most], Hollow[Most], Share[Most], Lit[Most];
-		int Pixel[Most];
 		int Count = 0;
+		// Which triangle, where in the picture, how much of which pixel, and the place in the picture of half the size or -1.
+		uint32_t Id[Most];
+		float Px[Most], Py[Most], Share[Most];
+		int Pixel[Most], Half[Most];
+		// The point itself, in rows of eight: place, normal and place on the textures. The way u grows. What the textures say.
+		alignas(64) float Place[Most][8], Along[Most][8], Texel[Most][8];
+		struct Fetch // four texels of two levels
+		{
+			const uint8_t *Fine, *Coarse;
+			int FineRight, FineDown, CoarseRight, CoarseDown;
+			float FineX, FineY, CoarseX, CoarseY, Part;
+		};
+		Fetch Fetches[Most];
+		alignas(64) float X[Most], Y[Most], Z[Most], Nx[Most], Ny[Most], Nz[Most], Gx[Most], Gy[Most], Gz[Most]; // place, normal with bumps and without
+		alignas(64) float R[Most], G[Most], B[Most], Rough[Most], Metal[Most], Hollow[Most], Lit[Most];
 	};
 	struct Tile
 	{
@@ -677,6 +798,7 @@ private:
 			const uint32_t* index = &run.Of->Shape->Triangles[static_cast<size_t>(run.Part->From) * 3];
 			const bool both = run.Part->Flags & Model::TwoSided;
 			const double texels = run.Part->Texture >= 0 ? run.Of->Shape->Textures[static_cast<size_t>(run.Part->Texture)].Size : 0;
+			uint32_t id = run.FirstFacet + static_cast<uint32_t>(from);
 			for (int t = from; t < to; ++t)
 			{
 				uint32_t corner[3];
@@ -720,7 +842,6 @@ private:
 					x1 = std::min(Wide - 1, static_cast<int>(highX));
 					y1 = std::min(High - 1, static_cast<int>(highY));
 				}
-				const uint32_t id = run.FirstFacet + static_cast<uint32_t>(t);
 				Facet& f = Facets[id];
 				const double each = 1.0 / whole;
 				for (int k = 0; k < 3; ++k)
@@ -732,12 +853,18 @@ private:
 					f.Corners[k] = corner[k];
 				}
 				f.Run = which;
+				f.X0 = static_cast<uint16_t>(x0);
+				f.X1 = static_cast<uint16_t>(x1);
+				f.Y0 = static_cast<uint16_t>(y0);
+				f.Y1 = static_cast<uint16_t>(y1);
+				f.Detail = 1.f;
 				if (texels > 0)
 				{
 					const Corner &p = Corners[corner[0]], &q = Corners[corner[1]], &r = Corners[corner[2]];
 					const double cloth = std::fabs((q.U - p.U) * (r.V - p.V) - (r.U - p.U) * (q.V - p.V)) * texels * texels, seen = std::fabs(whole / (w[0] * w[1] * w[2]));
 					f.Detail = F(cloth / std::max(seen, 1e-6));
 				}
+				f.Detail = whole < 0 ? -f.Detail : f.Detail;
 				const bool big = x1 - x0 > 2 * TileSize || y1 - y0 > 2 * TileSize;
 				for (int ty = y0 / TileSize; ty <= y1 / TileSize; ++ty)
 				{
@@ -755,6 +882,7 @@ private:
 						}
 					}
 				}
+				++id;
 			}
 		});
 		Crew.Share(TilesAcross * TilesDown, [&](int job, int thread) { DrawTile(job, *Scratch[static_cast<size_t>(thread)]); });
@@ -794,27 +922,57 @@ private:
 		std::fill_n(tile.Seen, TileSize * TileSize * Samples, Nothing);
 		for (const auto& bins : Bins)
 		{
-			for (const uint32_t id : bins[static_cast<size_t>(job)])
+			const std::vector<uint32_t>& bin = bins[static_cast<size_t>(job)];
+			for (size_t index = 0; index < bin.size(); ++index)
 			{
-				const Facet& f = Facets[id];
-				const Run& run = Runs[f.Run];
-				if (run.Part->Flags & Model::Masked)
+				if (index + 12 < bin.size())
 				{
-					FillMasked(tile, f, id, left, top, right, bottom, across, down);
+					__builtin_prefetch(&Facets[bin[index + 12]]);
+				}
+				const uint32_t id = bin[index];
+				const Facet& f = Facets[id];
+				const Span span{std::max(left, static_cast<int>(f.X0)), std::min(right - 1, static_cast<int>(f.X1)), std::max(top, static_cast<int>(f.Y0)), std::min(bottom - 1, static_cast<int>(f.Y1))};
+				if (Runs[f.Run].Part->Flags & Model::Masked)
+				{
+					FillMasked(tile, f, id, span, left, top, across, down);
 				}
 				else
 				{
-					Fill(tile, f, id, left, top, right, bottom, across, sub);
+					Fill(tile, f, id, span, left, top, across, sub);
 				}
 			}
 		}
 		Batch& batch = tile.Points;
 		batch.Count = 0;
+		const int wide = right - left;
+		int empty[TileSize];
 		for (int y = top; y < bottom; ++y)
 		{
-			for (int x = left; x < right; ++x)
+			const uint32_t* seen = &tile.Seen[(y - top) * TileSize * Samples];
+			int open = 0;
+			for (int x = 0; x < TileSize; ++x)
 			{
-				Resolve(tile, batch, x, y, ((y - top) * TileSize + x - left) * Samples);
+				empty[x] = (seen[4 * x] == Nothing) + (seen[4 * x + 1] == Nothing) + (seen[4 * x + 2] == Nothing) + (seen[4 * x + 3] == Nothing);
+				open += empty[x];
+			}
+			const size_t row = static_cast<size_t>(y) * static_cast<size_t>(Wide) + static_cast<size_t>(left);
+			if (open > 0)
+			{
+				Ground(row, left, y, wide, empty);
+			}
+			else
+			{
+				for (std::vector<float>* plane : {&Color[0], &Color[1], &Color[2], &Ambient})
+				{
+					std::fill_n(&(*plane)[row], wide, 0.f);
+				}
+			}
+			for (int x = 0; x < wide; ++x)
+			{
+				if (empty[x] < Samples)
+				{
+					Resolve(tile, batch, left + x, y, ((y - top) * TileSize + x) * Samples, empty[x]);
+				}
 			}
 		}
 		Finish(batch);
@@ -825,28 +983,9 @@ private:
 	{
 		int X0, X1, Y0, Y1;
 	};
-	Span Extent(const Facet& f, int left, int top, int right, int bottom) const
-	{
-		float low[2] = {1e9f, 1e9f}, high[2] = {-1e9f, -1e9f};
-		for (const uint32_t corner : f.Corners)
-		{
-			const Spot& s = Spots[corner];
-			if (s.W <= Near)
-			{
-				return {left, right - 1, top, bottom - 1};
-			}
-			const float x = s.X / s.W + static_cast<float>(Wide) * .5f, y = s.Y / s.W + static_cast<float>(High) * .5f;
-			low[0] = std::min(low[0], x);
-			high[0] = std::max(high[0], x);
-			low[1] = std::min(low[1], y);
-			high[1] = std::max(high[1], y);
-		}
-		return {std::max(left, static_cast<int>(std::max(low[0], 0.f))), static_cast<int>(std::min(high[0], static_cast<float>(right - 1))), std::max(top, static_cast<int>(std::max(low[1], 0.f))), static_cast<int>(std::min(high[1], static_cast<float>(bottom - 1)))};
-	}
 
-	void Fill(Tile& tile, const Facet& f, uint32_t id, int left, int top, int right, int bottom, const float* across, const float* sub)
+	void Fill(Tile& tile, const Facet& f, uint32_t id, const Span& span, int left, int top, const float* across, const float* sub)
 	{
-		const Span span = Extent(f, left, top, right, bottom);
 		const int first = (span.X0 - left) * Samples / Lanes, last = (span.X1 - left) * Samples / Lanes;
 		constexpr float Nearest = 1.f / Near;
 		for (int y = span.Y0; y <= span.Y1; ++y)
@@ -871,9 +1010,8 @@ private:
 	}
 
 	/** Hair: only where its mask says so. */
-	void FillMasked(Tile& tile, const Facet& f, uint32_t id, int left, int top, int right, int bottom, const float* across, const float* down)
+	void FillMasked(Tile& tile, const Facet& f, uint32_t id, const Span& span, int left, int top, const float* across, const float* down)
 	{
-		const Span span = Extent(f, left, top, right, bottom);
 		const Run& run = Runs[f.Run];
 		const Texture& texture = run.Of->Shape->Textures[static_cast<size_t>(run.Part->Texture)];
 		const Corner &a = Corners[f.Corners[0]], &b = Corners[f.Corners[1]], &c = Corners[f.Corners[2]];
@@ -890,9 +1028,9 @@ private:
 					{
 						continue;
 					}
-					float texel[8];
-					Sample(texture, (a.U * e0 + b.U * e1 + c.U * e2) / d, (a.V * e0 + b.V * e1 + c.V * e2) / d, std::min(LevelOf(f.Detail), 2.f), texel);
-					if (texel[7] > .4f * 255.f)
+					const int level = std::min(static_cast<int>(LevelOf(std::fabs(f.Detail))), 2), size = texture.Size >> level;
+					const int u = static_cast<int>((a.U * e0 + b.U * e1 + c.U * e2) / d * static_cast<float>(size)) & (size - 1), v = static_cast<int>((a.V * e0 + b.V * e1 + c.V * e2) / d * static_cast<float>(size)) & (size - 1);
+					if (texture.File->Data()[texture.Start[level] + (static_cast<size_t>(v) * static_cast<size_t>(size) + static_cast<size_t>(u)) * 8 + 7] > 102)
 					{
 						tile.Depth[at] = d;
 						tile.Seen[at] = id;
@@ -910,54 +1048,42 @@ private:
 		uint32_t bits;
 		const float safe = std::max(detail, 1e-6f);
 		std::memcpy(&bits, &safe, 4);
-		return .5f * (static_cast<float>(bits) * (1.f / 8388608.f) - 126.94f) - .5f;
+		return std::max(.5f * (static_cast<float>(bits) * (1.f / 8388608.f) - 126.94f) - .5f, 0.f);
 	}
 
-	/** Eight numbers from 0 to 255. */
-	static void Sample(const Texture& texture, float u, float v, float level, float* out)
-	{
-		const float clamped = std::min(std::max(level, 0.f), static_cast<float>(texture.Levels - 1));
-		const int fine = static_cast<int>(clamped);
-		const float part = clamped - static_cast<float>(fine);
-		Bilinear(texture, fine, u, v, out);
-		if (part > .02f && fine + 1 < texture.Levels)
-		{
-			float coarse[8];
-			Bilinear(texture, fine + 1, u, v, coarse);
-			for (int k = 0; k < 8; ++k)
-			{
-				out[k] += (coarse[k] - out[k]) * part;
-			}
-		}
-	}
-	static void Bilinear(const Texture& texture, int level, float u, float v, float* out)
+	/** Finds the four texels around a place on one level, and calls them from memory. */
+	static const uint8_t* Aim4(const Texture& texture, int level, float u, float v, int& right, int& down, float& px, float& py)
 	{
 		const int size = texture.Size >> level, last = size - 1;
-		const float x = u * static_cast<float>(size) - .5f, y = v * static_cast<float>(size) - .5f, fx = std::floor(x), fy = std::floor(y), px = x - fx, py = y - fy;
-		const int x0 = static_cast<int>(fx) & last, y0 = static_cast<int>(fy) & last, x1 = (x0 + 1) & last, y1 = (y0 + 1) & last;
-		const uint8_t* base = texture.File->Data() + texture.Start[level];
-		const uint8_t *a = base + (static_cast<size_t>(y0) * static_cast<size_t>(size) + static_cast<size_t>(x0)) * 8, *b = base + (static_cast<size_t>(y0) * static_cast<size_t>(size) + static_cast<size_t>(x1)) * 8;
-		const uint8_t *c = base + (static_cast<size_t>(y1) * static_cast<size_t>(size) + static_cast<size_t>(x0)) * 8, *d = base + (static_cast<size_t>(y1) * static_cast<size_t>(size) + static_cast<size_t>(x1)) * 8;
-		const float wa = (1 - px) * (1 - py), wb = px * (1 - py), wc = (1 - px) * py, wd = px * py;
-		for (int k = 0; k < 8; ++k)
-		{
-			out[k] = wa * static_cast<float>(a[k]) + wb * static_cast<float>(b[k]) + wc * static_cast<float>(c[k]) + wd * static_cast<float>(d[k]);
-		}
+		const float x = u * static_cast<float>(size) - .5f, y = v * static_cast<float>(size) - .5f, fx = std::floor(x), fy = std::floor(y);
+		px = x - fx;
+		py = y - fy;
+		const int x0 = static_cast<int>(fx) & last, y0 = static_cast<int>(fy) & last;
+		right = x0 == last ? -last * 8 : 8;
+		down = (y0 == last ? -last : 1) * size * 8;
+		const uint8_t* at = texture.File->Data() + texture.Start[level] + (static_cast<size_t>(y0) * static_cast<size_t>(size) + static_cast<size_t>(x0)) * 8;
+		__builtin_prefetch(at);
+		__builtin_prefetch(at + down);
+		return at;
+	}
+	static Eight Mix4(const uint8_t* at, int right, int down, float px, float py)
+	{
+		const Eight upper = LoadBytes(at) * (1.f - px) + LoadBytes(at + right) * px, lower = LoadBytes(at + down) * (1.f - px) + LoadBytes(at + down + right) * px;
+		return upper * (1.f - py) + lower * py;
 	}
 
 	// ---------------------------------------------------------------- what a pixel shows
 
-	void Resolve(Tile& tile, Batch& batch, int x, int y, int at)
+	void Resolve(Tile& tile, Batch& batch, int x, int y, int at, int empty)
 	{
 		struct Group { uint32_t Id; int Count; float X, Y, Depth; };
 		Group groups[Samples];
-		int count = 0, empty = 0;
+		int count = 0;
 		for (int s = 0; s < Samples; ++s)
 		{
 			const uint32_t id = tile.Seen[at + s];
 			if (id == Nothing)
 			{
-				++empty;
 				continue;
 			}
 			const float depth = tile.Depth[at + s];
@@ -975,256 +1101,356 @@ private:
 			groups[g].X += PointX[s];
 			groups[g].Y += PointY[s];
 		}
-		const size_t pixel = static_cast<size_t>(y) * static_cast<size_t>(Wide) + static_cast<size_t>(x);
-		float* color = &Color[pixel * 3];
-		color[0] = color[1] = color[2] = Ambient[pixel] = 0.f;
 		int most = empty;
-		Distance[pixel] = 1e6f;
-		if (empty > 0)
-		{
-			Ground(batch, x, y, static_cast<float>(empty) / Samples, pixel);
-		}
+		const int pixel = y * Wide + x, half = (x & 1) == 0 && (y & 1) == 0 && x / 2 < HalfWide() && y / 2 < HalfHigh() ? y / 2 * HalfWide() + x / 2 : -1;
 		for (int g = 0; g < count; ++g)
 		{
 			const Group& group = groups[g];
-			const float share = 1.f / static_cast<float>(group.Count);
-			const bool main = group.Count > most;
-			most = std::max(most, group.Count);
-			Surface(batch, group.Id, static_cast<float>(x) + group.X * share, static_cast<float>(y) + group.Y * share, static_cast<float>(group.Count) / Samples, pixel, main);
-		}
-	}
-
-	int Next(Batch& batch)
-	{
-		if (batch.Count == Batch::Most)
-		{
-			Finish(batch);
-		}
-		return batch.Count++;
-	}
-
-	void Ground(Batch& batch, int x, int y, float share, size_t pixel)
-	{
-		const double px = (x + .5 - Wide / 2.0) / Scale, py = (High / 2.0 - y - .5) / Scale;
-		const Vec3 way = Ahead + RightWay * px + UpWay * py;
-		const float high = F(Clamp(way.z / Length(way) * 1.6 + .25, 0.0, 1.0));
-		const float back[3] = {Lerped(.36f, .16f, high), Lerped(.40f, .19f, high), Lerped(.45f, .24f, high)};
-		float* color = &Color[pixel * 3];
-		float* facing = &Facing[pixel * 3];
-		const double t = way.z < -1e-6 && View.Eye.z > 0 ? -View.Eye.z / way.z : 1e9;
-		const float fade = F(1.0 - Ramp(t, 900.0, 3200.0));
-		if (fade <= 0.f)
-		{
-			for (int k = 0; k < 3; ++k)
+			if (batch.Count == Batch::Most)
 			{
-				color[k] += back[k] * share;
+				Finish(batch);
 			}
-			facing[0] = facing[1] = 0.f;
-			facing[2] = 1.f;
-			return;
+			const int i = batch.Count++;
+			const float each = 1.f / static_cast<float>(group.Count);
+			batch.Id[i] = group.Id;
+			batch.Px[i] = static_cast<float>(x) + group.X * each;
+			batch.Py[i] = static_cast<float>(y) + group.Y * each;
+			batch.Share[i] = static_cast<float>(group.Count) / Samples;
+			batch.Pixel[i] = pixel;
+			batch.Half[i] = -1;
+			if (group.Count > most)
+			{
+				most = group.Count;
+				Distance[static_cast<size_t>(pixel)] = 1.f / group.Depth;
+				batch.Half[i] = half;
+			}
 		}
-		const Vec3 at = View.Eye + way * t;
-		for (int k = 0; k < 3; ++k)
-		{
-			color[k] += back[k] * share * (1.f - fade);
-		}
-		// How much of the floor one pixel covers, along both axes: far away it is a long strip.
-		const double small = t / Scale, flat = std::hypot(way.x, way.y), hx = way.x / std::max(flat, 1e-9), hy = way.y / std::max(flat, 1e-9), stretch = small / std::max(-way.z / Length(way), 1e-3);
-		const double wideX = std::hypot(stretch * hx, small * hy), wideY = std::hypot(stretch * hy, small * hx);
-		const auto line = [](double v, double wide)
-		{
-			constexpr double Half = .45;
-			const double off = std::fabs(std::remainder(v, 100.0));
-			return Clamp((Half + wide * .5 - off) / std::max(std::min(wide, 2 * Half), 1e-6), 0.0, 1.0) * std::min(1.0, 2 * Half / wide);
-		};
-		const double lines = std::max(line(at.x, wideX), line(at.y, wideY));
-		const float tone = F((.50 + .05 * Cloud(at.x * .013, at.y * .013) + .035 * Cloud(at.x * .11, at.y * .11) * std::min(1.0, 3.0 / stretch)) * (1.0 - .42 * lines));
-		const int i = Next(batch);
-		batch.X[i] = F(at.x);
-		batch.Y[i] = F(at.y);
-		batch.Z[i] = 0.f;
-		batch.Nx[i] = batch.Ny[i] = batch.Gx[i] = batch.Gy[i] = 0.f;
-		batch.Nz[i] = batch.Gz[i] = 1.f;
-		batch.R[i] = tone;
-		batch.G[i] = tone * .985f;
-		batch.B[i] = tone * .95f;
-		batch.Rough[i] = .62f;
-		batch.Metal[i] = 0.f;
-		batch.Hollow[i] = 1.f;
-		batch.Share[i] = share * fade;
-		batch.Pixel[i] = static_cast<int>(pixel);
-		Distance[pixel] = F(t);
-		facing[0] = facing[1] = 0.f;
-		facing[2] = 1.f;
 	}
-	static float Lerped(float a, float b, float t) { return a + (b - a) * t; }
-	/** Smooth spots between -1 and 1. */
-	static double Cloud(double x, double y)
+
+	/** Smooth spots between -1 and 1 that repeat after some steps. */
+	static double Cloud(double x, double y, int steps, uint32_t seed)
 	{
 		const double fx = std::floor(x), fy = std::floor(y), px = x - fx, py = y - fy, sx = px * px * (3 - 2 * px), sy = py * py * (3 - 2 * py);
 		const auto dice = [&](int dx, int dy)
 		{
-			uint32_t h = static_cast<uint32_t>(static_cast<int>(fx) + dx) * 374761393u + static_cast<uint32_t>(static_cast<int>(fy) + dy) * 668265263u;
+			uint32_t h = static_cast<uint32_t>((static_cast<int>(fx) + dx) % steps) * 374761393u + static_cast<uint32_t>((static_cast<int>(fy) + dy) % steps) * 668265263u + seed * 2246822519u;
 			h = (h ^ (h >> 13)) * 1274126177u;
 			return static_cast<double>((h ^ (h >> 16)) & 0xFFFF) / 32767.5 - 1.0;
 		};
 		return Lerp(Lerp(dice(0, 0), dice(1, 0), sx), Lerp(dice(0, 1), dice(1, 1), sx), sy);
 	}
 
-	void Surface(Batch& batch, uint32_t id, float px, float py, float share, size_t pixel, bool main)
+	/** A floor to see slipping feet on: light concrete with spots, pores and streaks, 512 cm wide, then it repeats. */
+	void PourConcrete()
 	{
-		const Facet& f = Facets[id];
-		const Run& run = Runs[f.Run];
-		const Corner &a = Corners[f.Corners[0]], &b = Corners[f.Corners[1]], &c = Corners[f.Corners[2]];
-		float e0 = std::max(f.A[0] * px + f.B[0] * py + f.C[0], 0.f), e1 = std::max(f.A[1] * px + f.B[1] * py + f.C[1], 0.f), e2 = std::max(f.A[2] * px + f.B[2] * py + f.C[2], 0.f);
-		const float distance = 1.f / std::max(e0 + e1 + e2, 1e-9f);
-		e0 *= distance;
-		e1 *= distance;
-		e2 *= distance;
-		const int i = Next(batch);
-		batch.X[i] = a.X * e0 + b.X * e1 + c.X * e2;
-		batch.Y[i] = a.Y * e0 + b.Y * e1 + c.Y * e2;
-		batch.Z[i] = a.Z * e0 + b.Z * e1 + c.Z * e2;
-		float nx = a.Nx * e0 + b.Nx * e1 + c.Nx * e2, ny = a.Ny * e0 + b.Ny * e1 + c.Ny * e2, nz = a.Nz * e0 + b.Nz * e1 + c.Nz * e2;
-		const float ux = b.X - a.X, uy = b.Y - a.Y, uz = b.Z - a.Z, vx = c.X - a.X, vy = c.Y - a.Y, vz = c.Z - a.Z; // two edges
-		if (run.Part->Flags & Model::TwoSided)
+		Concrete[0].resize(static_cast<size_t>(ConcreteSize) * ConcreteSize);
+		Crew.Share(ConcreteSize / 16, [&](int job, int)
 		{
-			const float outX = uy * vz - uz * vy, outY = uz * vx - ux * vz, outZ = ux * vy - uy * vx;
-			const float away = outX * (batch.X[i] - F(View.Eye.x)) + outY * (batch.Y[i] - F(View.Eye.y)) + outZ * (batch.Z[i] - F(View.Eye.z)), same = outX * nx + outY * ny + outZ * nz;
-			if (away * same > 0.f)
+			for (int y = job * 16; y < job * 16 + 16; ++y)
 			{
-				nx = -nx;
-				ny = -ny;
-				nz = -nz;
+				for (int x = 0; x < ConcreteSize; ++x)
+				{
+					const auto spots = [&](int steps, uint32_t seed) { const double each = static_cast<double>(steps) / ConcreteSize; return Cloud(x * each, y * each, steps, seed); };
+					double tone = .075 * spots(4, 1) + .06 * spots(11, 2) + .05 * spots(29, 3) + .035 * spots(83, 4) + .03 * spots(257, 5) + .03 * spots(ConcreteSize, 6);
+					const double pore = Cloud(x * 191.0 / ConcreteSize, y * 191.0 / ConcreteSize, 191, 7);
+					tone -= .28 * Ramp(pore, .80, .97);
+					Concrete[0][static_cast<size_t>(y) * ConcreteSize + static_cast<size_t>(x)] = F(tone);
+				}
+			}
+		});
+		for (int level = 1; level < ConcreteLevels; ++level)
+		{
+			const size_t size = static_cast<size_t>(ConcreteSize >> level);
+			Concrete[level].resize(size * size);
+			for (size_t y = 0; y < size; ++y)
+			{
+				for (size_t x = 0; x < size; ++x)
+				{
+					const float* from = &Concrete[level - 1][y * 2 * size * 2 + x * 2];
+					Concrete[level][y * size + x] = (from[0] + from[1] + from[size * 2] + from[size * 2 + 1]) * .25f;
+				}
 			}
 		}
-		const float length = 1.f / std::sqrt(nx * nx + ny * ny + nz * nz + 1e-12f);
-		nx *= length;
-		ny *= length;
-		nz *= length;
-		batch.Gx[i] = nx;
-		batch.Gy[i] = ny;
-		batch.Gz[i] = nz;
-		const Model::Part& part = *run.Part;
-		const Vec3& tint = run.Of->Tint;
-		if (part.Texture >= 0)
+	}
+
+	/** One row of a tile: floor or what is behind it, for the share of each pixel where nothing stands. */
+	void Ground(size_t row, int left, int y, int wide, const int* empty)
+	{
+		const double py = (High / 2.0 - y - .5) / Scale, px = (left + .5 - Wide / 2.0) / Scale;
+		const Vec3 first = Ahead + RightWay * px + UpWay * py, step = RightWay * (1.0 / Scale);
+		const float wx = F(first.x), wy = F(first.y), wz = F(first.z), dx = F(step.x), dy = F(step.y), dz = F(step.z), ex = F(View.Eye.x), ey = F(View.Eye.y), ez = std::max(F(View.Eye.z), 0.f), small = F(1.0 / Scale);
+		alignas(64) float t[TileSize], x[TileSize], z[TileSize], fade[TileSize], line[TileSize], fine[TileSize], lit[TileSize], high[TileSize], gleam[TileSize], tone[TileSize];
+		const float lx = F(ToLamp.x), ly = F(ToLamp.y), lz = F(ToLamp.z);
+		for (int i = 0; i < TileSize; ++i)
 		{
-			const Texture& texture = run.Of->Shape->Textures[static_cast<size_t>(part.Texture)];
-			float texel[8];
-			Sample(texture, a.U * e0 + b.U * e1 + c.U * e2, a.V * e0 + b.V * e1 + c.V * e2, LevelOf(f.Detail), texel);
-			for (float& t : texel)
+			const float at = static_cast<float>(i), vx = wx + dx * at, vy = wy + dy * at, vz = wz + dz * at, along = 1.f / std::sqrt(vx * vx + vy * vy + vz * vz);
+			const float down = vz < -1e-6f ? -vz : 1e-6f, far = ez / down;
+			t[i] = far < 1e6f ? far : 1e6f;
+			high[i] = vz * along * 1.6f + .25f;
+			const float away = (far - 900.f) * (1.f / 2300.f), near = 1.f - (away > 0.f ? away : 0.f);
+			fade[i] = vz < -1e-6f && ez > 0.f && near > 0.f ? near : 0.f;
+			x[i] = ex + vx * t[i];
+			z[i] = ey + vy * t[i];
+			// How much of the floor one pixel covers along both axes: far away it is a long strip.
+			const float flat = 1.f / std::sqrt(vx * vx + vy * vy + 1e-12f), hx = vx * flat, hy = vy * flat, broad = small * t[i], length = broad / (down * along + 1e-4f);
+			const float coverX = std::sqrt(length * length * hx * hx + broad * broad * hy * hy), coverY = std::sqrt(length * length * hy * hy + broad * broad * hx * hx);
+			constexpr float Thin = .9f;
+			const float offX = std::fabs(x[i] - 100.f * std::floor(x[i] * .01f + .5f)), offY = std::fabs(z[i] - 100.f * std::floor(z[i] * .01f + .5f));
+			const float inX = (Thin * .5f + coverX * .5f - offX) / (coverX < Thin ? coverX : Thin), inY = (Thin * .5f + coverY * .5f - offY) / (coverY < Thin ? coverY : Thin);
+			const float lineX = (inX < 0.f ? 0.f : inX > 1.f ? 1.f : inX) * (coverX > Thin ? Thin / coverX : 1.f), lineY = (inY < 0.f ? 0.f : inY > 1.f ? 1.f : inY) * (coverY > Thin ? Thin / coverY : 1.f);
+			line[i] = lineX > lineY ? lineX : lineY;
+			fine[i] = broad * length * ((ConcreteSize / 512.f) * (ConcreteSize / 512.f));
+			// Concrete is a little smoother than chalk.
+			const float hvx = lx - vx * along, hvy = ly - vy * along, hvz = lz - vz * along, half = 1.f / std::sqrt(hvx * hvx + hvy * hvy + hvz * hvz), nh = hvz * half, base = nh * nh * (.12f - 1.f) + 1.f;
+			gleam[i] = .012f / (base * base);
+		}
+		for (int i = 0; i < wide; ++i)
+		{
+			tone[i] = fade[i] > 0.f && empty[i] > 0 ? Grain(x[i], z[i], fine[i]) : 0.f;
+		}
+		ShadeFloor(x, z, fade, empty, wide, lit);
+		float *red = &Color[0][row], *green = &Color[1][row], *blue = &Color[2][row], *soft = &Ambient[row], *distance = &Distance[row];
+		for (int i = 0; i < wide; ++i)
+		{
+			const float share = static_cast<float>(empty[i]) * .25f, up = high[i] < 0.f ? 0.f : high[i] > 1.f ? 1.f : high[i];
+			const float body = (.40f + tone[i] * .55f) * (1.f - .5f * line[i]), sun = lit[i] * (body * lz * .36f + gleam[i]), sky = body * .62f, some = fade[i], rest = 1.f - some;
+			const float r = sun * LampColor[0] + sky * SkyColor[0], g = sun * LampColor[1] + sky * SkyColor[1] * .985f, b = sun * LampColor[2] + sky * SkyColor[2] * .95f;
+			red[i] = share * (r * some + (.36f - .20f * up) * rest);
+			green[i] = share * (g * some + (.40f - .21f * up) * rest);
+			blue[i] = share * (b * some + (.45f - .21f * up) * rest);
+			soft[i] = share * some * sky * SkyColor[1] / (g + 1e-4f);
+			distance[i] = some > 0.f ? t[i] : 1e6f;
+		}
+		if ((y & 1) == 0 && y / 2 < HalfHigh())
+		{
+			const size_t half = static_cast<size_t>(y / 2 * HalfWide() + left / 2);
+			const float n[3] = {F(RightWay.z), F(UpWay.z), F(Ahead.z)};
+			for (int i = 0; i < std::min(wide / 2, HalfWide() - left / 2); ++i)
 			{
-				t *= 1.f / 255.f;
-			}
-			const auto linear = [](float s) { return s * (s * (s * .305306011f + .682171111f) + .012522878f); };
-			batch.R[i] = linear(texel[0]) * part.Color[0] * F(tint.x);
-			batch.G[i] = linear(texel[1]) * part.Color[1] * F(tint.y);
-			batch.B[i] = linear(texel[2]) * part.Color[2] * F(tint.z);
-			batch.Rough[i] = texel[3] * part.Rough;
-			batch.Hollow[i] = texel[6];
-			batch.Metal[i] = part.Flags & Model::Masked ? 0.f : texel[7] * part.Metal;
-			// Along u and up the picture on this triangle, for the bumps.
-			const float du1 = b.U - a.U, dv1 = b.V - a.V, du2 = c.U - a.U, dv2 = c.V - a.V, side = du1 * dv2 - du2 * dv1 < 0 ? -1.f : 1.f;
-			float tx = (ux * dv2 - vx * dv1) * side, ty = (uy * dv2 - vy * dv1) * side, tz = (uz * dv2 - vz * dv1) * side;
-			const float along = tx * nx + ty * ny + tz * nz;
-			tx -= nx * along;
-			ty -= ny * along;
-			tz -= nz * along;
-			const float size = tx * tx + ty * ty + tz * tz;
-			if (size > 1e-20f)
-			{
-				const float one = 1.f / std::sqrt(size);
-				tx *= one;
-				ty *= one;
-				tz *= one;
-				float bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
-				const float upX = (vx * du1 - ux * du2) * side, upY = (vy * du1 - uy * du2) * side, upZ = (vz * du1 - uz * du2) * side; // the way v grows, which is down
-				const float turn = bx * upX + by * upY + bz * upZ > 0.f ? -1.f : 1.f;
-				bx *= turn;
-				by *= turn;
-				bz *= turn;
-				const float mx = texel[4] * 2.f - 1.f, my = texel[5] * 2.f - 1.f, mz = std::sqrt(std::max(1.f - mx * mx - my * my, .04f));
-				nx = tx * mx + bx * my + nx * mz;
-				ny = ty * mx + by * my + ny * mz;
-				nz = tz * mx + bz * my + nz * mz;
-				const float two = 1.f / std::sqrt(nx * nx + ny * ny + nz * nz + 1e-12f);
-				nx *= two;
-				ny *= two;
-				nz *= two;
+				HalfDistance[half + static_cast<size_t>(i)] = distance[2 * i];
+				HalfFacing[0][half + static_cast<size_t>(i)] = n[0];
+				HalfFacing[1][half + static_cast<size_t>(i)] = n[1];
+				HalfFacing[2][half + static_cast<size_t>(i)] = n[2];
 			}
 		}
-		else
+	}
+	float Grain(float x, float y, float cover) const
+	{
+		const float level = std::min(std::max(LevelOf(cover) + .3f, 0.f), static_cast<float>(ConcreteLevels - 1));
+		const int fine = static_cast<int>(level), size = ConcreteSize >> fine, last = size - 1;
+		const float each = static_cast<float>(size) / 512.f, u = x * each - .5f, v = y * each - .5f, fu = std::floor(u), fv = std::floor(v), pu = u - fu, pv = v - fv;
+		const int u0 = static_cast<int>(fu) & last, v0 = static_cast<int>(fv) & last, u1 = (u0 + 1) & last, v1 = (v0 + 1) & last;
+		const float *a = &Concrete[fine][static_cast<size_t>(v0) * static_cast<size_t>(size)], *b = &Concrete[fine][static_cast<size_t>(v1) * static_cast<size_t>(size)];
+		return (a[u0] * (1.f - pu) + a[u1] * pu) * (1.f - pv) + (b[u0] * (1.f - pu) + b[u1] * pu) * pv;
+	}
+
+	/** Finds out what the points of a batch are: where, which way they face, colour, roughness and metal. */
+	void Describe(Batch& batch)
+	{
+		// Memory is slow, so every step calls what the next one needs.
+		const int count = batch.Count;
+		for (int i = 0; i < count; ++i)
 		{
-			batch.R[i] = part.Color[0] * F(tint.x);
-			batch.G[i] = part.Color[1] * F(tint.y);
-			batch.B[i] = part.Color[2] * F(tint.z);
+			__builtin_prefetch(&Facets[batch.Id[i]]);
+		}
+		for (int i = 0; i < count; ++i)
+		{
+			for (const uint32_t corner : Facets[batch.Id[i]].Corners)
+			{
+				__builtin_prefetch(&Corners[corner]);
+			}
+		}
+		for (int i = 0; i < count; ++i)
+		{
+			const Facet& f = Facets[batch.Id[i]];
+			const Run& run = Runs[f.Run];
+			const float px = batch.Px[i], py = batch.Py[i];
+			const float e0 = std::max(f.A[0] * px + f.B[0] * py + f.C[0], 0.f), e1 = std::max(f.A[1] * px + f.B[1] * py + f.C[1], 0.f), e2 = std::max(f.A[2] * px + f.B[2] * py + f.C[2], 0.f);
+			const float distance = 1.f / std::max(e0 + e1 + e2, 1e-9f);
+			const Eight a = Load(&Corners[f.Corners[0]]), b = Load(&Corners[f.Corners[1]]), c = Load(&Corners[f.Corners[2]]);
+			const Eight place = (a * e0 + b * e1 + c * e2) * distance;
+			std::memcpy(batch.Place[i], &place, sizeof(place));
+			// Along the picture's u on this triangle, for the bumps. The last number says which way its v goes.
+			const Eight one = b - a, two = c - a;
+			const float side = one[6] * two[7] - two[6] * one[7] < 0.f ? -1.f : 1.f;
+			Eight along = (one * two[7] - two * one[7]) * side;
+			along[7] = f.Detail < 0.f ? -side : side;
+			along[6] = f.Detail < 0.f ? -1.f : 1.f;
+			std::memcpy(batch.Along[i], &along, sizeof(along));
+			Batch::Fetch& fetch = batch.Fetches[i];
+			fetch.Fine = nullptr;
+			if (run.Part->Texture >= 0)
+			{
+				const Texture& texture = run.Of->Shape->Textures[static_cast<size_t>(run.Part->Texture)];
+				const float level = std::min(LevelOf(std::fabs(f.Detail)), static_cast<float>(texture.Levels - 1));
+				const int fine = static_cast<int>(level);
+				fetch.Part = level - static_cast<float>(fine);
+				fetch.Fine = Aim4(texture, fine, place[6], place[7], fetch.FineRight, fetch.FineDown, fetch.FineX, fetch.FineY);
+				fetch.Coarse = Aim4(texture, std::min(fine + 1, texture.Levels - 1), place[6], place[7], fetch.CoarseRight, fetch.CoarseDown, fetch.CoarseX, fetch.CoarseY);
+			}
+		}
+		for (int i = 0; i < count; ++i)
+		{
+			const Run& run = Runs[Facets[batch.Id[i]].Run];
+			const Model::Part& part = *run.Part;
+			const Batch::Fetch& fetch = batch.Fetches[i];
+			Eight texel{1, 1, 1, 1, .5f, .5f, 1, 1};
+			if (fetch.Fine)
+			{
+				const Eight fine = Mix4(fetch.Fine, fetch.FineRight, fetch.FineDown, fetch.FineX, fetch.FineY), coarse = Mix4(fetch.Coarse, fetch.CoarseRight, fetch.CoarseDown, fetch.CoarseX, fetch.CoarseY);
+				texel = (fine + (coarse - fine) * fetch.Part) * (1.f / 255.f);
+				texel[7] = part.Flags & Model::Masked ? 0.f : texel[7];
+			}
+			std::memcpy(batch.Texel[i], &texel, sizeof(texel));
+			batch.R[i] = part.Color[0] * F(run.Of->Tint.x);
+			batch.G[i] = part.Color[1] * F(run.Of->Tint.y);
+			batch.B[i] = part.Color[2] * F(run.Of->Tint.z);
 			batch.Rough[i] = part.Rough;
 			batch.Metal[i] = part.Metal;
-			batch.Hollow[i] = 1.f;
 		}
-		batch.Nx[i] = nx;
-		batch.Ny[i] = ny;
-		batch.Nz[i] = nz;
-		batch.Share[i] = share;
-		batch.Pixel[i] = static_cast<int>(pixel);
-		if (main)
+		for (int i = 0; i < count; ++i)
 		{
-			Distance[pixel] = distance;
-			Facing[pixel * 3] = batch.Gx[i];
-			Facing[pixel * 3 + 1] = batch.Gy[i];
-			Facing[pixel * 3 + 2] = batch.Gz[i];
+			const float *place = batch.Place[i], *along = batch.Along[i], *texel = batch.Texel[i];
+			batch.X[i] = place[0];
+			batch.Y[i] = place[1];
+			batch.Z[i] = place[2];
+			const float behind = along[6], length = behind / std::sqrt(place[3] * place[3] + place[4] * place[4] + place[5] * place[5] + 1e-12f), nx = place[3] * length, ny = place[4] * length, nz = place[5] * length;
+			batch.Gx[i] = nx;
+			batch.Gy[i] = ny;
+			batch.Gz[i] = nz;
+			const float same = along[0] * nx + along[1] * ny + along[2] * nz, ax = along[0] - nx * same, ay = along[1] - ny * same, az = along[2] - nz * same;
+			const float size = 1.f / std::sqrt(ax * ax + ay * ay + az * az + 1e-20f), tx = ax * size, ty = ay * size, tz = az * size, turn = -along[7];
+			const float bx = (ny * tz - nz * ty) * turn, by = (nz * tx - nx * tz) * turn, bz = (nx * ty - ny * tx) * turn;
+			const float mx = texel[4] * 2.f - 1.f, my = texel[5] * 2.f - 1.f, left = 1.f - mx * mx - my * my, mz = std::sqrt(left > .04f ? left : .04f);
+			const float ox = tx * mx + bx * my + nx * mz, oy = ty * mx + by * my + ny * mz, oz = tz * mx + bz * my + nz * mz, two = 1.f / std::sqrt(ox * ox + oy * oy + oz * oz + 1e-12f);
+			batch.Nx[i] = ox * two;
+			batch.Ny[i] = oy * two;
+			batch.Nz[i] = oz * two;
+			// From the picture's coded colours to light.
+			batch.R[i] *= texel[0] * (texel[0] * (texel[0] * .305306011f + .682171111f) + .012522878f);
+			batch.G[i] *= texel[1] * (texel[1] * (texel[1] * .305306011f + .682171111f) + .012522878f);
+			batch.B[i] *= texel[2] * (texel[2] * (texel[2] * .305306011f + .682171111f) + .012522878f);
+			batch.Rough[i] *= texel[3];
+			batch.Hollow[i] = texel[6];
+			batch.Metal[i] *= texel[7];
+		}
+		for (int i = 0; i < count; ++i)
+		{
+			if (batch.Half[i] >= 0)
+			{
+				const size_t half = static_cast<size_t>(batch.Half[i]);
+				const Vec3 g{batch.Gx[i], batch.Gy[i], batch.Gz[i]};
+				HalfDistance[half] = Distance[static_cast<size_t>(batch.Pixel[i])];
+				HalfFacing[0][half] = F(Dot(g, RightWay));
+				HalfFacing[1][half] = F(Dot(g, UpWay));
+				HalfFacing[2][half] = F(Dot(g, Ahead));
+			}
 		}
 	}
 
 	// ---------------------------------------------------------------- light
 
-	/** How much of the lamp reaches each point: the share of 6 x 6 texels around it that are not closer to the lamp, with soft edges. */
-	void Shade(Batch& batch)
+	static constexpr float LampColor[3] = {3.3f, 3.1f, 2.8f}, SkyColor[3] = {.62f, .70f, .82f}, EarthColor[3] = {.36f, .345f, .32f};
+
+	/**
+	 * How much of the lamp reaches a point, 0 to 1. Place and depth are in the lamp's picture, in its points, and the slopes say how the
+	 * surface goes on around it. First what stands in the way is looked for: the farther it is off, the softer is its edge.
+	 */
+	float Reaches(float x, float y, float depth, float slopeX, float slopeY) const
 	{
-		const float sx = F(LampSide.x), sy = F(LampSide.y), sz = F(LampSide.z), ux = F(LampUp.x), uy = F(LampUp.y), uz = F(LampUp.z), lx = F(ToLamp.x), ly = F(ToLamp.y), lz = F(ToLamp.z);
-		const float each = F(1.0 / ShadowStep), lowX = F(ShadowLow[0]), lowY = F(ShadowLow[1]);
-		alignas(64) float at[Batch::Most], up[Batch::Most], depth[Batch::Most];
-		for (int i = 0; i < batch.Count; ++i)
+		const auto window = [&](int level, float& px, float& py)
 		{
-			const float facing = batch.Gx[i] * lx + batch.Gy[i] * ly + batch.Gz[i] * lz, slant = std::sqrt(std::max(1.f - facing * facing, 0.f));
-			const float off = .25f + .9f * slant; // away from the own surface
-			const float x = batch.X[i] + batch.Gx[i] * off, y = batch.Y[i] + batch.Gy[i] * off, z = batch.Z[i] + batch.Gz[i] * off;
-			at[i] = (x * sx + y * sy + z * sz - lowX) * each - .5f;
-			up[i] = (x * ux + y * uy + z * uz - lowY) * each - .5f;
-			depth[i] = x * lx + y * ly + z * lz + .3f;
-			batch.Lit[i] = facing;
-		}
-		for (int i = 0; i < batch.Count; ++i)
+			const float each = 1.f / static_cast<float>(1 << level);
+			const float fx = x * each, fy = y * each;
+			const int x0 = static_cast<int>(fx), y0 = static_cast<int>(fy);
+			px = fx - static_cast<float>(x0);
+			py = fy - static_cast<float>(y0);
+			return &Shadow[level][static_cast<size_t>(y0 - 3) * static_cast<size_t>(ShadowSize >> level) + static_cast<size_t>(x0 - 3)];
+		};
+		static constexpr Eight Steps{-3, -2, -1, 0, 1, 2, 3, 4};
+		constexpr int Search = ShadowLevels - 1, Wider = 1 << Search;
+		float px, py;
+		const float* from = window(Search, px, py);
+		Eight counts{}, sums{};
 		{
-			constexpr int Reach = 8;
-			if (batch.Lit[i] <= -.25f || !(at[i] > Reach && up[i] > Reach && at[i] < ShadowSize - Reach && up[i] < ShadowSize - Reach))
-			{
-				batch.Lit[i] = batch.Lit[i] <= -.25f ? 0.f : 1.f;
-				continue;
-			}
-			const int x0 = static_cast<int>(at[i]), y0 = static_cast<int>(up[i]);
-			const float fx = at[i] - static_cast<float>(x0), fy = up[i] - static_cast<float>(y0);
-			alignas(64) float weight[Lanes / 2], down[Lanes / 2];
-			for (int k = 0; k < 8; ++k)
-			{
-				weight[k] = std::max(0.f, 4.f - std::fabs(static_cast<float>(k - 3) - fx));
-				down[k] = std::max(0.f, 4.f - std::fabs(static_cast<float>(k - 3) - fy));
-			}
-			alignas(64) float sums[8] = {};
+			const Eight right = (Steps - px) * (slopeX * static_cast<float>(Wider)) + depth;
 			for (int row = 0; row < 8; ++row)
 			{
-				const float* texel = &Shadow[static_cast<size_t>(y0 + row - 3) * ShadowSize + static_cast<size_t>(x0 - 3)];
-				for (int k = 0; k < 8; ++k)
-				{
-					sums[k] += (texel[k] <= depth[i] ? weight[k] : 0.f) * down[row];
-				}
+				const Eight over = Load(from + row * (ShadowSize >> Search)) - (right + slopeY * static_cast<float>(Wider) * (Steps[row] - py));
+				counts += over > 0.f ? Eight{1, 1, 1, 1, 1, 1, 1, 1} : Eight{};
+				sums += over > 0.f ? over : Eight{};
 			}
-			float sum = 0;
-			for (int k = 0; k < 8; ++k)
+		}
+		const float count = Sum(counts), sum = Sum(sums);
+		if (count < .5f || count > 63.5f)
+		{
+			return count < .5f ? 1.f : 0.f;
+		}
+		const float radius = std::min(std::max((.35f + .05f * sum / count) / F(ShadowStep), 1.6f), 4.f * static_cast<float>(Wider));
+		const int level = radius <= 4.f ? 0 : radius <= 8.f ? 1 : 2;
+		const float each = static_cast<float>(1 << level), reach = radius / each;
+		from = window(level, px, py);
+		const Eight off = Steps - px, wide = reach - (off > 0.f ? off : -off), weight = wide > 0.f ? wide : Eight{}, right = off * (slopeX * each) + depth;
+		const float across = Sum(weight);
+		Eight lit{};
+		float all = 0.f;
+		for (int row = 0; row < 8; ++row)
+		{
+			const float w = reach - std::fabs(Steps[row] - py);
+			if (w > 0.f)
 			{
-				sum += sums[k];
+				lit += Load(from + row * (ShadowSize >> level)) <= right + slopeY * each * (Steps[row] - py) ? weight * w : Eight{};
+				all += w;
 			}
-			batch.Lit[i] = sum * (1.f / 256.f);
+		}
+		return Sum(lit) / (across * all);
+	}
+	/** The points of the lamp's picture around which it can be asked. */
+	static bool Known(float x, float y) { return x > 20.f && y > 20.f && x < ShadowSize - 24.f && y < ShadowSize - 24.f; }
+
+	void ShadeFloor(const float* x, const float* y, const float* fade, const int* empty, int count, float* lit) const
+	{
+		const float each = F(1.0 / ShadowStep), sx = F(LampSide.x) * each, sy = F(LampSide.y) * each, ux = F(LampUp.x) * each, uy = F(LampUp.y) * each, lowX = F(ShadowLow[0]) * each + .5f, lowY = F(ShadowLow[1]) * each + .5f;
+		const float lx = F(ToLamp.x), ly = F(ToLamp.y);
+		// The floor is z = 0: from one point of the lamp's picture to the next it comes closer by this much.
+		const float slopeX = F(-LampSide.z / ToLamp.z * ShadowStep), slopeY = F(-LampUp.z / ToLamp.z * ShadowStep), margin = 20.f * (std::fabs(slopeX) + std::fabs(slopeY));
+		for (int i = 0; i < count; ++i)
+		{
+			lit[i] = 1.f;
+			if (fade[i] <= 0.f || empty[i] == 0)
+			{
+				continue;
+			}
+			const float at = x[i] * sx + y[i] * sy - lowX, up = x[i] * ux + y[i] * uy - lowY, depth = x[i] * lx + y[i] * ly;
+			if (Known(at, up) && ShadowTop[static_cast<size_t>(static_cast<int>(up) / ShadowBlock * ShadowBlocks + static_cast<int>(at) / ShadowBlock)] > depth - margin)
+			{
+				lit[i] = Reaches(at, up, depth + .15f, slopeX, slopeY);
+			}
+		}
+	}
+
+	void Shade(Batch& batch) const
+	{
+		const float each = F(1.0 / ShadowStep), sx = F(LampSide.x), sy = F(LampSide.y), sz = F(LampSide.z), ux = F(LampUp.x), uy = F(LampUp.y), uz = F(LampUp.z), lx = F(ToLamp.x), ly = F(ToLamp.y), lz = F(ToLamp.z);
+		const float lowX = F(ShadowLow[0]) * each + .5f, lowY = F(ShadowLow[1]) * each + .5f, step = F(ShadowStep);
+		for (int i = 0; i < batch.Count; ++i)
+		{
+			const float nx = batch.Gx[i], ny = batch.Gy[i], nz = batch.Gz[i], facing = nx * lx + ny * ly + nz * lz;
+			if (facing <= -.2f)
+			{
+				batch.Lit[i] = 0.f;
+				continue;
+			}
+			const float slant = std::sqrt(std::max(1.f - facing * facing, 0.f)), off = .2f + .5f * slant; // away from its own surface
+			const float x = batch.X[i] + nx * off, y = batch.Y[i] + ny * off, z = batch.Z[i] + nz * off;
+			const float at = (x * sx + y * sy + z * sz) * each - lowX, up = (x * ux + y * uy + z * uz) * each - lowY, depth = x * lx + y * ly + z * lz + .1f;
+			if (!Known(at, up) || ShadowTop[static_cast<size_t>(static_cast<int>(up) / ShadowBlock * ShadowBlocks + static_cast<int>(at) / ShadowBlock)] <= depth - 1.f)
+			{
+				batch.Lit[i] = 1.f;
+				continue;
+			}
+			const float over = -step / std::max(facing, .3f);
+			batch.Lit[i] = Reaches(at, up, depth, (nx * sx + ny * sy + nz * sz) * over, (nx * ux + ny * uy + nz * uz) * over);
 		}
 	}
 
@@ -1234,9 +1460,9 @@ private:
 		{
 			return;
 		}
+		Describe(batch);
 		Shade(batch);
 		const float ex = F(View.Eye.x), ey = F(View.Eye.y), ez = F(View.Eye.z), lx = F(ToLamp.x), ly = F(ToLamp.y), lz = F(ToLamp.z);
-		constexpr float Lamp[3] = {3.3f, 3.1f, 2.8f}, Sky[3] = {.62f, .70f, .82f}, Earth[3] = {.36f, .345f, .32f};
 		// A weak second lamp from behind the camera's other side keeps the dark side readable.
 		const Vec3 fill = Normalized(-Ahead + RightWay * (Dot(ToLamp, RightWay) > 0 ? -.9 : .9) + Vec3{0, 0, .35});
 		const float fx = F(fill.x), fy = F(fill.y), fz = F(fill.z);
@@ -1268,8 +1494,8 @@ private:
 			for (int k = 0; k < 3; ++k)
 			{
 				const float f0 = .04f + (albedo[k] - .04f) * metal, body = albedo[k] * (1.f - metal), fresnel = f0 + (1.f - f0) * grazing;
-				const float direct = (body * .31831f * nl * (1.f - fresnel) * 3.14159265f * .36f + fresnel * gleam) * Lamp[k] * lit;
-				const float around = body * (Earth[k] + (Sky[k] - Earth[k]) * up + second) * .62f * hollow + (f0 * scale + bias) * (Earth[k] * .8f + (Sky[k] * 1.15f - Earth[k] * .8f) * high) * shine;
+				const float direct = (body * .31831f * nl * (1.f - fresnel) * 3.14159265f * .36f + fresnel * gleam) * LampColor[k] * lit;
+				const float around = body * (EarthColor[k] + (SkyColor[k] - EarthColor[k]) * up + second) * .62f * hollow + (f0 * scale + bias) * (EarthColor[k] * .8f + (SkyColor[k] * 1.15f - EarthColor[k] * .8f) * high) * shine;
 				out[k][i] = direct + around;
 				total += direct + around;
 				ambient += around;
@@ -1278,12 +1504,12 @@ private:
 		}
 		for (int i = 0; i < count; ++i)
 		{
-			float* color = &Color[static_cast<size_t>(batch.Pixel[i]) * 3];
+			const size_t pixel = static_cast<size_t>(batch.Pixel[i]);
 			for (int k = 0; k < 3; ++k)
 			{
-				color[k] += out[k][i] * batch.Share[i];
+				Color[k][pixel] += out[k][i] * batch.Share[i];
 			}
-			Ambient[static_cast<size_t>(batch.Pixel[i])] += soft[i] * batch.Share[i];
+			Ambient[pixel] += soft[i] * batch.Share[i];
 		}
 		batch.Count = 0;
 	}
@@ -1297,86 +1523,97 @@ private:
 	void Darken()
 	{
 		const int wide = HalfWide(), high = HalfHigh();
-		Crew.Share((high + 15) / 16, [&](int job, int)
-		{
-			for (int y = job * 16; y < std::min(high, job * 16 + 16); ++y)
-			{
-				for (int x = 0; x < wide; ++x)
-				{
-					const size_t from = static_cast<size_t>(y * 2) * static_cast<size_t>(Wide) + static_cast<size_t>(x * 2), to = static_cast<size_t>(y * wide + x);
-					HalfDistance[to] = Distance[from];
-					for (size_t k = 0; k < 3; ++k)
-					{
-						HalfFacing[to * 3 + k] = Facing[from * 3 + k];
-					}
-				}
-			}
-		});
 		constexpr int Looks = 14;
 		constexpr float Reach = 30.f;
-		const float focal = F(Scale) * .5f, middleX = static_cast<float>(Wide) * .25f, middleY = static_cast<float>(High) * .25f;
-		// The normals in the camera's axes.
-		const float r[3] = {F(RightWay.x), F(RightWay.y), F(RightWay.z)}, u[3] = {F(UpWay.x), F(UpWay.y), F(UpWay.z)}, a[3] = {F(Ahead.x), F(Ahead.y), F(Ahead.z)};
-		float turnX[16][Looks], turnY[16][Looks];
-		for (int phase = 0; phase < 16; ++phase)
+		const float focal = F(Scale) * .5f, middleX = static_cast<float>(Wide) * .25f - .25f, middleY = static_cast<float>(High) * .25f - .25f, each = 1.f / focal;
+		alignas(64) float turnX[4][Looks][Lanes], turnY[4][Looks][Lanes]; // for each row of four, each look and the pixels side by side
+		for (int phase = 0; phase < 4 * Lanes; ++phase)
 		{
 			for (int k = 0; k < Looks; ++k)
 			{
-				const double angle = 2.39996323 * k + 2 * Pi * ((phase * 7) % 16) / 16.0, far = std::sqrt((k + .5) / Looks);
-				turnX[phase][k] = F(std::cos(angle) * far);
-				turnY[phase][k] = F(std::sin(angle) * far);
+				const double angle = 2.39996323 * k + 2 * Pi * (((phase / Lanes * 4 + phase % 4) * 7) % 16) / 16.0, far = std::sqrt((k + .5) / Looks);
+				turnX[phase / Lanes][k][phase % Lanes] = F(std::cos(angle) * far);
+				turnY[phase / Lanes][k][phase % Lanes] = F(std::sin(angle) * far);
 			}
 		}
 		Crew.Share((high + 7) / 8, [&](int job, int)
 		{
+			const float* field = HalfDistance.data();
 			for (int y = job * 8; y < std::min(high, job * 8 + 8); ++y)
 			{
-				for (int x = 0; x < wide; ++x)
+				for (int left = 0; left < wide; left += Lanes)
 				{
-					const size_t at = static_cast<size_t>(y * wide + x);
-					const float d = HalfDistance[at];
-					if (d > 2500.f)
+					alignas(64) float d[Lanes], px[Lanes], py[Lanes], nx[Lanes], ny[Lanes], nz[Lanes], radius[Lanes], dark[Lanes] = {};
+					float nearest = 1e9f;
+					const int count = std::min(Lanes, wide - left);
+					const size_t at = static_cast<size_t>(y * wide + left);
+					for (int i = 0; i < Lanes; ++i)
 					{
-						HalfDark[at] = 1.f;
+						const size_t from = at + static_cast<size_t>(std::min(i, count - 1));
+						d[i] = field[from];
+						nx[i] = HalfFacing[0][from];
+						ny[i] = HalfFacing[1][from];
+						nz[i] = HalfFacing[2][from];
+						nearest = std::min(nearest, d[i]);
+					}
+					if (nearest > 2500.f)
+					{
+						std::fill_n(&HalfDark[at], count, 1.f);
 						continue;
 					}
-					const float px = (static_cast<float>(x) + .25f - middleX) / focal * d, py = (middleY - static_cast<float>(y) - .25f) / focal * d;
-					const float* n = &HalfFacing[at * 3];
-					const float nx = n[0] * r[0] + n[1] * r[1] + n[2] * r[2], ny = n[0] * u[0] + n[1] * u[1] + n[2] * u[2], nz = n[0] * a[0] + n[1] * a[1] + n[2] * a[2];
-					const float radius = std::min(std::max(Reach * focal / d, 3.f), 90.f);
-					const int phase = (y & 3) * 4 + (x & 3);
-					float dark = 0.f;
+					for (int i = 0; i < Lanes; ++i)
+					{
+						px[i] = (static_cast<float>(left) + Count16[i] - middleX) * each * d[i];
+						py[i] = (middleY - static_cast<float>(y)) * each * d[i];
+						const float r = Reach * focal / d[i];
+						radius[i] = r < 3.f ? 3.f : r > 90.f ? 90.f : r;
+					}
+					const float lastX = static_cast<float>(wide - 1), lastY = static_cast<float>(high - 1);
 					for (int k = 0; k < Looks; ++k)
 					{
-						const int sx = std::min(std::max(x + static_cast<int>(turnX[phase][k] * radius + 100.5f) - 100, 0), wide - 1), sy = std::min(std::max(y + static_cast<int>(turnY[phase][k] * radius + 100.5f) - 100, 0), high - 1);
-						const float e = HalfDistance[static_cast<size_t>(sy * wide + sx)];
-						const float qx = (static_cast<float>(sx) + .25f - middleX) / focal * e - px, qy = (middleY - static_cast<float>(sy) - .25f) / focal * e - py, qz = e - d;
-						const float far = qx * qx + qy * qy + qz * qz, over = std::max(qx * nx + qy * ny + qz * nz - .004f * d, 0.f), fade = std::max(1.f - far / (Reach * Reach), 0.f);
-						dark += over * fade / std::sqrt(far + 2.f);
+						const float *aside = turnX[y & 3][k], *down = turnY[y & 3][k];
+						for (int i = 0; i < Lanes; ++i)
+						{
+							const float wantX = std::floor(static_cast<float>(left) + Count16[i] + aside[i] * radius[i] + .5f), wantY = std::floor(static_cast<float>(y) + down[i] * radius[i] + .5f);
+							const float sx = wantX < 0.f ? 0.f : wantX > lastX ? lastX : wantX, sy = wantY < 0.f ? 0.f : wantY > lastY ? lastY : wantY;
+							const float e = field[static_cast<int>(sy) * wide + static_cast<int>(sx)];
+							const float qx = (sx - middleX) * each * e - px[i], qy = (middleY - sy) * each * e - py[i], qz = e - d[i], far = qx * qx + qy * qy + qz * qz;
+							const float over = qx * nx[i] + qy * ny[i] + qz * nz[i] - .004f * d[i], fade = 1.f - far * (1.f / (Reach * Reach));
+							dark[i] += over > 0.f && fade > 0.f ? over * fade / std::sqrt(far + 2.f) : 0.f;
+						}
 					}
-					HalfDark[at] = std::max(0.f, 1.f - dark * (2.1f / Looks));
+					for (int i = 0; i < count; ++i)
+					{
+						const float rest = 1.f - dark[i] * (2.1f / Looks);
+						HalfDark[at + static_cast<size_t>(i)] = rest > 0.f ? rest : 0.f;
+					}
 				}
 			}
 		});
 		// Four by four neighbours take the grain out again, unless they belong to something else.
 		Crew.Share((high + 7) / 8, [&](int job, int)
 		{
+			std::vector<float> sum(static_cast<size_t>(wide)), all(static_cast<size_t>(wide));
 			for (int y = job * 8; y < std::min(high, job * 8 + 8); ++y)
 			{
+				std::fill(sum.begin(), sum.end(), 0.f);
+				std::fill(all.begin(), all.end(), 0.f);
+				const float* own = &HalfDistance[static_cast<size_t>(y * wide)];
+				for (int k = 0; k < 16; ++k)
+				{
+					const int aside = k % 4 - 1, sy = std::min(std::max(y + k / 4 - 1, 0), high - 1), from = std::max(0, -aside), to = std::min(wide, wide - aside);
+					const float *dark = &HalfDark[static_cast<size_t>(sy * wide)], *other = &HalfDistance[static_cast<size_t>(sy * wide)];
+					float *s = sum.data(), *a = all.data();
+					for (int x = from; x < to; ++x)
+					{
+						const float same = std::fabs(other[x + aside] - own[x]) < .02f * own[x] + 1.f ? 1.f : .02f;
+						s[x] += dark[x + aside] * same;
+						a[x] += same;
+					}
+				}
 				for (int x = 0; x < wide; ++x)
 				{
-					const size_t at = static_cast<size_t>(y * wide + x);
-					const float d = HalfDistance[at];
-					float sum = 0.f, all = 0.f;
-					for (int k = 0; k < 16; ++k)
-					{
-						const int sx = std::min(std::max(x + k % 4 - 1, 0), wide - 1), sy = std::min(std::max(y + k / 4 - 1, 0), high - 1);
-						const size_t s = static_cast<size_t>(sy * wide + sx);
-						const float same = std::fabs(HalfDistance[s] - d) < .02f * d + 1.f ? 1.f : .02f;
-						sum += HalfDark[s] * same;
-						all += same;
-					}
-					HalfSoft[at] = sum / all;
+					HalfSoft[static_cast<size_t>(y * wide + x)] = sum[static_cast<size_t>(x)] / all[static_cast<size_t>(x)];
 				}
 			}
 		});
@@ -1386,34 +1623,61 @@ private:
 
 	void Develop()
 	{
-		const int wide = HalfWide(), high = HalfHigh();
-		Crew.Share((High + 15) / 16, [&](int job, int)
+		const int wide = HalfWide(), high = HalfHigh(), across = Wide;
+		Crew.Share((High + 7) / 8, [&](int job, int)
 		{
-			for (int y = job * 16; y < std::min(High, job * 16 + 16); ++y)
+			std::vector<float> keep(static_cast<size_t>(Wide));
+			std::vector<int> bytes[3];
+			for (auto& row : bytes)
 			{
-				for (int x = 0; x < Wide; ++x)
+				row.resize(static_cast<size_t>(Wide));
+			}
+			for (int y = job * 8; y < std::min(High, job * 8 + 8); ++y)
+			{
+				const size_t row = static_cast<size_t>(y) * static_cast<size_t>(Wide);
+				const int upper = std::max((y - 1) >> 1, 0), lower = std::min(upper + 1, high - 1);
+				const float *near = &Distance[row], *ambient = &Ambient[row];
+				const float *softA = &HalfSoft[static_cast<size_t>(upper * wide)], *softB = &HalfSoft[static_cast<size_t>(lower * wide)], *farA = &HalfDistance[static_cast<size_t>(upper * wide)], *farB = &HalfDistance[static_cast<size_t>(lower * wide)];
+				float* kept = keep.data();
+				// The four nearest of the coarse picture, those at the same distance count most.
+				const auto open = [&](int x, int left, int right)
 				{
-					const size_t at = static_cast<size_t>(y) * static_cast<size_t>(Wide) + static_cast<size_t>(x);
-					const float d = Distance[at];
-					float dark = 0.f, all = 0.f;
-					const int hx = std::max((x - 1) >> 1, 0), hy = std::max((y - 1) >> 1, 0);
-					for (int k = 0; k < 4; ++k)
+					const float d = near[x], slack = .01f * d;
+					const float a = 1.f / (slack + std::fabs(farA[left] - d)), b = 1.f / (slack + std::fabs(farA[right] - d)), c = 1.f / (slack + std::fabs(farB[left] - d)), e = 1.f / (slack + std::fabs(farB[right] - d));
+					const float dark = (softA[left] * a + softA[right] * b + softB[left] * c + softB[right] * e) / (a + b + c + e);
+					kept[x] = (1.f - (ambient[x] + (1.f - ambient[x]) * .35f) * (1.f - dark)) * .92f;
+				};
+				for (int x = 0; x < wide - 1; ++x)
+				{
+					open(2 * x + 1, x, x + 1);
+				}
+				for (int x = 0; x < wide - 1; ++x)
+				{
+					open(2 * x + 2, x, x + 1);
+				}
+				open(0, 0, 0);
+				for (int x = 2 * wide - 1; x < across; ++x)
+				{
+					open(x, wide - 1, wide - 1);
+				}
+				for (int k = 0; k < 3; ++k)
+				{
+					const float* color = &Color[k][row];
+					int* out = bytes[k].data();
+					for (int x = 0; x < across; ++x)
 					{
-						const size_t s = static_cast<size_t>(std::min(hy + k / 2, high - 1) * wide + std::min(hx + k % 2, wide - 1));
-						const float same = 1.f / (.01f * d + std::fabs(HalfDistance[s] - d));
-						dark += HalfSoft[s] * same;
-						all += same;
+						const float c = color[x] * kept[x], tone = c * (2.51f * c + .03f) / (c * (2.43f * c + .59f) + .14f), flat = tone < 0.f ? 0.f : tone > 1.f ? 1.f : tone;
+						const float s1 = std::sqrt(flat), s2 = std::sqrt(s1), s3 = std::sqrt(s2), coded = .585122381f * s1 + .783140355f * s2 - .368262736f * s3;
+						out[x] = static_cast<int>((coded < 0.f ? 0.f : coded > 1.f ? 1.f : coded) * 255.f + .5f);
 					}
-					dark /= all;
-					const float keep = 1.f - (Ambient[at] + (1.f - Ambient[at]) * .35f) * (1.f - dark);
-					for (size_t k = 0; k < 3; ++k)
-					{
-						const float c = Color[at * 3 + k] * keep * .92f;
-						const float tone = c * (2.51f * c + .03f) / (c * (2.43f * c + .59f) + .14f), flat = std::min(std::max(tone, 0.f), 1.f);
-						const float s1 = std::sqrt(flat), s2 = std::sqrt(s1), s3 = std::sqrt(s2);
-						const float coded = .585122381f * s1 + .783140355f * s2 - .368262736f * s3;
-						Picture.Rgb[at * 3 + k] = static_cast<uint8_t>(std::min(std::max(coded, 0.f), 1.f) * 255.f + .5f);
-					}
+				}
+				uint8_t* to = &Picture.Rgb[row * 3];
+				const int *r = bytes[0].data(), *g = bytes[1].data(), *b = bytes[2].data();
+				for (int x = 0; x < across; ++x)
+				{
+					to[3 * x] = static_cast<uint8_t>(r[x]);
+					to[3 * x + 1] = static_cast<uint8_t>(g[x]);
+					to[3 * x + 2] = static_cast<uint8_t>(b[x]);
 				}
 			}
 		});
@@ -1454,11 +1718,18 @@ private:
 	std::vector<Text> Texts;
 	std::vector<Corner> Corners;
 	std::vector<Spot> Spots;
-	std::vector<Facet> Facets, ShadowFacets;
+	std::vector<Facet> Facets;
+	std::vector<LampFacet> LampFacets;
 	int TilesAcross = 0, TilesDown = 0;
 	std::vector<std::vector<std::vector<uint32_t>>> Bins, ShadowBins; // for each thread and tile
 	std::vector<std::unique_ptr<Tile>> Scratch;
-	std::vector<float> Shadow, Color, Ambient, Distance, Facing, HalfDistance, HalfFacing, HalfDark, HalfSoft;
+	double Spent[5] = {};
+	std::vector<float> Shadow[ShadowLevels], ShadowTop; // the lamp's picture, then every second and fourth point of it, and the highest of each block
+	std::vector<char> ShadowDrawn;
+	static constexpr int ConcreteSize = 1024, ConcreteLevels = 9;
+	std::vector<float> Concrete[ConcreteLevels];
+	std::vector<float> Color[3], Ambient, Distance; // for each pixel. Ambient is the share of its light that comes from all around
+	std::vector<float> HalfDistance, HalfFacing[3], HalfDark, HalfSoft; // for every second one: distance, normal in the camera's axes, how open it is
 	Image Picture;
 };
 }

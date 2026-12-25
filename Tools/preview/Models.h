@@ -78,7 +78,7 @@ struct Model
 	int Vertices() const { return static_cast<int>(Points.size() / 3); }
 };
 
-/** The folder with Assets and Source: PEAK_ROOT, or the one this file is in, or the first above the current folder. */
+/** The folder with Assets: PEAK_ROOT, or the first above the current folder, or the one this file is in. */
 inline std::string RootFolder()
 {
 	namespace fs = std::filesystem;
@@ -87,11 +87,6 @@ inline std::string RootFolder()
 	{
 		return given;
 	}
-	const fs::path here = fs::absolute(__FILE__).parent_path().parent_path().parent_path();
-	if (right(here))
-	{
-		return here.string();
-	}
 	for (fs::path p = fs::current_path(); p != p.root_path(); p = p.parent_path())
 	{
 		if (right(p))
@@ -99,7 +94,26 @@ inline std::string RootFolder()
 			return p.string();
 		}
 	}
-	throw std::runtime_error("no folder with Assets/Built/People found, set PEAK_ROOT");
+	const fs::path here = fs::absolute(__FILE__).parent_path().parent_path().parent_path();
+	if (right(here))
+	{
+		return here.string();
+	}
+	throw std::runtime_error("no folder with Assets/Built/People found: run it inside the repository or set PEAK_ROOT");
+}
+
+/** unpack.py lies beside this file. The compiler knows only the path it was given, which may start in another folder. */
+inline std::filesystem::path Unpacker()
+{
+	namespace fs = std::filesystem;
+	for (const fs::path& p : {fs::absolute(__FILE__).parent_path() / "unpack.py", fs::path(RootFolder()) / "Tools" / "preview" / "unpack.py"})
+	{
+		if (fs::exists(p))
+		{
+			return p;
+		}
+	}
+	throw std::runtime_error("unpack.py is not found: compile with the whole path in -I or run it inside the repository");
 }
 
 /** Name is as in the manifests: "People/Crew", "Weapons/M4A1". */
@@ -107,8 +121,8 @@ inline Model LoadModel(const std::string& name)
 {
 	namespace fs = std::filesystem;
 	const fs::path root = RootFolder();
-	// Every state of a file has its own folder, so that changed models and other work trees are never mixed up.
-	size_t mark = std::hash<std::string>{}(root.string() + name + "3");
+	// Every state of the files has its own folder, so that changed models and other work trees are never mixed up.
+	size_t mark = std::hash<std::string>{}(name);
 	const auto count = [&mark](const fs::path& p)
 	{
 		std::error_code none;
@@ -134,14 +148,15 @@ inline Model LoadModel(const std::string& name)
 			count(root / "Assets" / "Built" / (name + ".glb"));
 		}
 	}
-	count(root / "Tools" / "preview" / "unpack.py");
+	const fs::path unpacker = Unpacker();
+	count(unpacker);
 	char folder[64];
 	std::snprintf(folder, sizeof(folder), "-%016zx", mark);
 	const char* kept = std::getenv("PEAK_PREVIEW_CACHE");
 	const fs::path cache = fs::path(kept ? kept : "/tmp/peak_preview") / (plain + folder);
 	if (!fs::exists(cache / "mesh.bin"))
 	{
-		const std::string command = "python3 -I '" + (root / "Tools" / "preview" / "unpack.py").string() + "' '" + root.string() + "' '" + name + "' '" + cache.string() + "'";
+		const std::string command = "python3 -I '" + unpacker.string() + "' '" + root.string() + "' '" + name + "' '" + cache.string() + "'";
 		if (std::system(command.c_str()) != 0)
 		{
 			throw std::runtime_error("could not unpack " + name);
