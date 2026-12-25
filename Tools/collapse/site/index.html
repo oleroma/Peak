@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fallen tower variants</title>
+<meta name="claude:search" content="Interactive 3D comparison of simulated ways a skyscraper can collapse and stick between two standing ones. Pick a variant, replay the fall, turn the model, and see the walking route from one tower to the other. Dusk city scene with an orange fallen tower. A physics collapse viewer for choosing a game map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#231c1b;--ink:#f6ebe0;--soft:#cdb9a9;--hot:#ff8a3d;--line:#51403a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column}
+#view{position:relative;flex:1;min-height:260px;overflow:hidden;background:#b98a72}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;background:#5a4540;padding:20px;text-align:center}
+#load[hidden]{display:none}
+#cams{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+button{font:600 15px Barlow,system-ui,sans-serif;color:var(--ink);background:#231c1bd9;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--hot);color:#231c1b;border-color:var(--hot)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+footer{padding:12px max(16px,3vw) 16px;max-height:52%;overflow:auto}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabs button{padding:6px 4px}
+#play{display:flex;gap:12px;align-items:center;margin:10px 0 6px}
+#play input{flex:1;accent-color:var(--hot);height:44px}
+#info{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 32px}
+h1{font:600 32px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:4px 0}
+p{margin:0 0 6px;max-width:68ch}
+dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;font-size:15px;align-content:start}
+dt{color:var(--soft)}dd{margin:0}
+@media(max-width:640px){#cams{left:12px;flex-direction:row}#cams button{flex:auto;padding:6px 4px;font-size:14px}#info{grid-template-columns:minmax(0,1fr)}#tabs button{font-size:14px}h1{font-size:28px}}
+</style></head><body>
+<div id="view"><canvas id="c"></canvas><div id="load">Loading the simulated falls…</div>
+<div id="cams"><button id="cam-front">Front</button><button id="cam-street">Street</button><button id="cam-top">Above</button><button id="way" aria-pressed="true">Way through</button></div></div>
+<footer><div id="tabs"></div>
+<div id="play"><button id="go">Replay the fall</button><input id="t" type="range" min="0" max="1" step="0.001" value="1" aria-label="Time of the fall"></div>
+<div id="info"></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="variants.js"></script>
+<script>{
+const $=i=>document.getElementById(i),H=3.6,cv=$('c'),view=$('view');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+ren.outputEncoding=THREE.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
+const scene=new THREE.Scene();const haze=new THREE.Color('#c79a80').convertSRGBToLinear();scene.background=new THREE.Color('#c79a80');scene.fog=new THREE.Fog(haze,190,620);
+const cam=new THREE.PerspectiveCamera(38,1,1,1200),ctl=new THREE.OrbitControls(cam,cv);
+ctl.maxPolarAngle=1.62;ctl.minDistance=15;ctl.maxDistance=330;
+scene.add(new THREE.HemisphereLight('#ffe3cf','#8a7068',1.15));
+const sun=new THREE.DirectionalLight('#ffd3a4',2.6);sun.position.set(-120,130,150);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-110,right:110,top:120,bottom:-70,far:460});sun.shadow.bias=-.0006;sun.shadow.normalBias=.15;scene.add(sun);
+const lin=c=>new THREE.Color(c).convertSRGBToLinear(),mat=(c,o={})=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.9,...o});
+// sim x east, y south, z up -> three x, z, y
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),mat('#6b5d58'));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const road=(x,z,w,d,c,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m)};
+road(0,34,700,16,'#40393a',.05);road(0,-34,700,16,'#40393a',.05);for(let x=-200;x<200;x+=9)road(x,34,4,.25,'#d8cbb8',.09);
+{let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,g=new THREE.BoxGeometry(1,1,1);
+ for(let i=0;i<90;i++){const a=r()*6.283,d=125+r()*230,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z>40&&Math.abs(x)<150)continue;const h=14+r()*46,m=new THREE.Mesh(g,mat(['#7d6a66','#877068','#6f615f'][i%3]));m.scale.set(16+r()*22,h,16+r()*22);m.position.set(x,h/2,z);scene.add(m)}}
+// one room module of 1 x 1 x 1: floor, ceiling edge, corner posts, parapets
+function merge(list){let n=0;for(const g of list)n+=g.index.count;const p=new Float32Array(n*3),q=new Float32Array(n*3);let k=0;for(const g of list){const P=g.attributes.position,N=g.attributes.normal;for(const i of g.index.array){p.set([P.getX(i),P.getY(i),P.getZ(i)],k);q.set([N.getX(i),N.getY(i),N.getZ(i)],k);k+=3}}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(p,3));o.setAttribute('normal',new THREE.BufferAttribute(q,3));return o}
+const box=(x0,x1,y0,y1,z0,z1)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return g};
+function room(w,h,d){const a=w/2,b=h/2,c=d/2,l=[box(-a,a,-b,-b+.35,-c,c),box(-a,a,b-.12,b,-c,c)],pl=(v,n)=>[...Array(n+1)].map((_,i)=>-v+.22+(2*v-.44)*i/n);
+ const nx=w>5?2:1,nz=d>5?2:1;for(const x of pl(a,nx))for(const s of[-1,1])l.push(box(x-.2,x+.2,-b,b,s*c-(s>0?.4:0),s*c+(s>0?0:.4)));for(const z of pl(c,nz))for(const s of[-1,1])l.push(box(s*a-(s>0?.4:0),s*a+(s>0?0:.4),-b,b,z-.2,z+.2));
+ for(const s of[-1,1]){l.push(box(-a,a,-b,-b+1.15,s*c-(s>0?.25:0),s*c+(s>0?0:.25)));l.push(box(s*a-(s>0?.25:0),s*a+(s>0?0:.25),-b,-b+1.15,-c,c))}return merge(l)}
+const kinds={C:[room(7.98,3.58,7.98),'#e98a4c',[7.5,3.2,7.5]],N:[room(3.98,3.58,7.98),'#d9d0c6',[3.5,3.2,7.5]],S:[room(8,3.6,8),'#d9d0c6',[7.5,3.2,7.5]],r:[new THREE.BoxGeometry(1,1,1),'#5a4b46',null]};
+const world=new THREE.Group();scene.add(world);let cur,anim=null,time=1,showWay=true;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1),HID=new THREE.Matrix4().makeScale(0,0,0);
+const hash=i=>{const x=Math.sin(i*127.1)*43758.5;return x-Math.floor(x)};
+function build(v){
+ const raw=Uint8Array.from(atob(v.data),c=>c.charCodeAt(0)),D=new Int16Array(raw.buffer),nm=v.moving.length,mi=new Map(v.moving.map((b,i)=>[b,i])),g=new THREE.Group(),sets={C:[],N:[],S:[],r:[]};
+ v.bodies.forEach((b,i)=>{const[k,sx,sy,sz,x,y,z]=b;if(k==='A0'||k==='B0'){for(let f=0;f<sz/H;f++)for(const dx of[-4,4])for(const dy of[-8,0,8])sets.S.push({p:[x+dx,y+dy,(f+.5)*H]})}else sets[k==='C'?'C':k==='r'?'r':'N'].push({p:[x,y,z],s:[sx,sy,sz],m:mi.get(i)})});
+ for(const[i,j,z]of v.cut)sets.C.push({p:[-4+8*i,-8+8*j,(z+.5)*H],cut:1});
+ const parts=[];for(const k in sets){const[geo,col,inn]=kinds[k],L=sets[k],a=new THREE.InstancedMesh(geo,mat(col,{side:THREE.FrontSide}),L.length);a.castShadow=a.receiveShadow=true;a.frustumCulled=false;g.add(a);let b=null;
+  if(inn){b=new THREE.InstancedMesh(new THREE.BoxGeometry(...inn),new THREE.MeshStandardMaterial({color:'#fff',roughness:.25,metalness:.1}),L.length);b.frustumCulled=false;b.receiveShadow=true;const c=new THREE.Color();L.forEach((_,i)=>{const h=hash(i+7);b.setColorAt(i,c.set(h>.93?'#ffcf7a':h>.6?'#565c66':h>.3?'#454a55':'#6a6c72').convertSRGBToLinear())});g.add(b)}
+  parts.push([L,a,b])}
+ const way=new THREE.Group();if(v.way.length){const P=v.way.map(p=>new THREE.Vector3(p[0],p[2]+1.1,p[1])),cu=new THREE.CatmullRomCurve3(P,false,'centripetal'),m=new THREE.MeshBasicMaterial({color:lin('#38f0ff'),toneMapped:false,fog:false,depthTest:false,transparent:true,opacity:.9});const t=new THREE.Mesh(new THREE.TubeGeometry(cu,220,.42,8),m);t.renderOrder=5;way.add(t);
+  for(const p of[P[0],P[P.length-1]]){const s=new THREE.Mesh(new THREE.SphereGeometry(1.5,20,14),m);s.position.copy(p);s.renderOrder=6;way.add(s)}}
+ g.add(way);return{v,g,parts,D,nm,way}}
+function pose(o,t){ // t 0..1 over the fall; the last stretch blends into where it lies at the end
+ const F=o.v.frames,f=t*(F-1),a=Math.min(Math.floor(f),F-2),u=f-a,q2=new THREE.Quaternion(),at=(fr,m)=>(fr*o.nm+m)*7;
+ for(const[L,A,B]of o.parts){L.forEach((b,i)=>{let X=M;
+  if(b.cut){X=t<.004?M.makeTranslation(b.p[0],b.p[2],b.p[1]):HID}
+  else{if(b.m===undefined){V.set(b.p[0],b.p[2],b.p[1]);Q.set(0,0,0,1)}else{const p=at(a,b.m),n=at(a+1,b.m),d=o.D,l=(k)=>(d[p+k]*(1-u)+d[n+k]*u)/100;V.set(l(0),l(2),l(1));
+    // y and z change places, which mirrors the turn
+    Q.set(-d[p+4],-d[p+6],-d[p+5],d[p+3]).normalize();q2.set(-d[n+4],-d[n+6],-d[n+5],d[n+3]).normalize();Q.slerp(q2,u)}
+   S1.set(1,1,1);if(b.s&&!B)S1.set(b.s[0],b.s[2],b.s[1]);if(!B&&t<.004)S1.set(0,0,0);M.compose(V,Q,S1)}
+  A.setMatrixAt(i,X);if(B)B.setMatrixAt(i,X)});A.instanceMatrix.needsUpdate=true;if(B)B.instanceMatrix.needsUpdate=true}
+ o.way.visible=showWay&&t>.995}
+const cams={front:[[-10,46,205],[0,42,0]],street:[[-46,2.2,74],[2,36,0]],top:[[-88,128,120],[2,32,0]]};
+function look(n){const[p,t]=cams[n],k=Math.max(1,1.28/cam.aspect);ctl.target.set(...t);cam.position.set(...p).sub(ctl.target).multiplyScalar(n==='street'?1:k).add(ctl.target);if(n==='street')cam.position.y=2.2;cam.fov=n==='street'?66:38;cam.updateProjectionMatrix();ctl.update();draw()}
+let queued=false;function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;ren.render(scene,cam)})}
+function size(){const w=view.clientWidth,h=view.clientHeight;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+function set(t){time=t;$('t').value=t;pose(cur,t);draw()}
+function play(){if(anim){cancelAnimationFrame(anim);anim=null;$('go').textContent='Replay the fall';return}
+ let s=null;$('go').textContent='Pause';if(time>.99)time=0;const t0=time;const step=n=>{s??=n;const t=Math.min(1,t0+(n-s-(t0?0:700))/15000);set(Math.max(0,t));if(t<1)anim=requestAnimationFrame(step);else{anim=null;$('go').textContent='Replay the fall'}};anim=requestAnimationFrame(step)}
+const cache={},esc=s=>String(s);
+async function pick(i){const x=VARIANTS[i];if(anim)play();[...$('tabs').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ $('info').innerHTML=`<div><h1>${x.title}</h1><p>${x.text}</p></div><dl>${x.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>`;
+ $('load').hidden=false;$('load').textContent=`Loading ${x.title}…`;
+ try{cache[i]??=build(await(await fetch(x.file)).json())}catch(e){$('load').textContent='This fall could not be loaded. Please reload the page.';return}
+ if(cur)world.remove(cur.g);cur=cache[i];world.add(cur.g);$('load').hidden=true;set(1);size()}
+$('tabs').innerHTML=VARIANTS.map((v,i)=>`<button id="v${i}">${v.title}</button>`).join('');
+[...$('tabs').children].forEach((b,i)=>b.onclick=()=>{pick(i);history.replaceState(null,'','#'+VARIANTS[i].id)});
+for(const n in cams)$('cam-'+n).onclick=()=>look(n);
+$('way').onclick=()=>{showWay=!showWay;$('way').setAttribute('aria-pressed',showWay);if(cur)set(time)};
+$('go').onclick=play;$('t').oninput=e=>{if(anim)play();set(+e.target.value)};ctl.addEventListener('change',draw);
+const ro=new ResizeObserver(size);ro.observe(view);size();look('front');
+window.peak={pick,look,set,ren,scene,cam};
+pick(Math.max(0,VARIANTS.findIndex(v=>'#'+v.id===location.hash)));
+}</script></body></html>
