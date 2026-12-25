@@ -505,8 +505,8 @@ int main(int argc, char** argv)
 	Check();
 	// A short look stays cheap, a long one kills.
 	const Danger first = Looks(true, true);
-	// Indoors nine of ten are hit within 2.5 s. In the restaurant half the looks begin behind a guard's back, and in the street, from behind a car
-	// and far off, one sixth is hit. All together that is just under 80, and with only 12 fights a place it jumped between 75 and 83.
+	// Indoors nine of ten are hit within 2.5 s. In the restaurant it is less than half, because many guards there notice nothing for
+	// seconds, and in the street, from behind a car, one in six. All together that is 78 to 80, and with only 12 fights a place chance decided.
 	EXPECT(first.Looks > 180 && first.Hit[0] < 25.0 && first.Hit[2] > 60.0 && first.Hit[3] > 75.0);
 	return Report();
 }
