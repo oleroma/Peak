@@ -375,6 +375,78 @@
   }
  },
  {
+  "id": "Interior/BedDoubleMade",
+  "kind": "static_mesh",
+  "title": "Bed double made",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 textures Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade.glb",
+    "sha256": "3974914854d7dd355c441d3b6197c366a7e6c2742a88d2f6257f91854e8060fe",
+    "bytes": 195288
+   },
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade_color.jpg",
+    "sha256": "da47761eb6d831bc5e7f138d1d0004c22cb2bf719054ad547366bb0497fd88ad",
+    "bytes": 574938
+   },
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg",
+    "sha256": "242fddb4aff1f00afb8187c8cfa61b22b643a0003947457b5ea65f9ec60e7b1b",
+    "bytes": 356098
+   },
+   {
+    "path": "Interior/BedDoubleMade/BedDoubleMade_normal.jpg",
+    "sha256": "080e01730ec994fe774d57f6a37420e26b01150905be0f0750a897f25e7b201b",
+    "bytes": 534575
+   }
+  ],
+  "main": "Interior/BedDoubleMade/BedDoubleMade.glb",
+  "materials": {
+   "BedDoubleMade": {
+    "color": "Interior/BedDoubleMade/BedDoubleMade_color.jpg",
+    "orm": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg",
+    "normal": "Interior/BedDoubleMade/BedDoubleMade_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5131,
+  "box_cm": [
+   [
+    -91.2,
+    -0.2,
+    0.0
+   ],
+   [
+    99.8,
+    253.8,
+    98.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/BenchHall",
   "kind": "static_mesh",
   "title": "Hall bench with a cushion",

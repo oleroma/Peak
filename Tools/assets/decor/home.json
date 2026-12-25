@@ -404,6 +404,246 @@
      "bytes": 27950228
     }
    ]
+  },
+  "polyhaven/mocha_oak_veneer": {
+   "title": "Mocha Oak Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/mocha_oak_veneer",
+   "main": "mocha_oak_veneer_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/mocha_oak_veneer_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/mocha_oak_veneer/mocha_oak_veneer_1k.gltf",
+     "sha256": "861c3208f65c4e2a6cbc329badd7ab5c99323f724753c1abf52e224ad03e7651",
+     "bytes": 2814
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/textures/mocha_oak_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mocha_oak_veneer/mocha_oak_veneer_nor_gl_1k.jpg",
+     "sha256": "30808ae99f182e4b49b3a392d155ed9bf542b3c770ccda20608ea443b483b9e1",
+     "bytes": 332277
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/textures/mocha_oak_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mocha_oak_veneer/mocha_oak_veneer_diff_1k.jpg",
+     "sha256": "8f3a54d470b917b5297cda1535f9ef4339b7b4c3a929dbd6cd8bbaa4d79ba9b6",
+     "bytes": 561770
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/textures/mocha_oak_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mocha_oak_veneer/mocha_oak_veneer_arm_1k.jpg",
+     "sha256": "79d6c27d56f1f9bfb5c0f7a9b1dea51b499fc1b57cffee98503daa7400106564",
+     "bytes": 800218
+    },
+    {
+     "path": "DecorSources/polyhaven/mocha_oak_veneer/mocha_oak_veneer.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/mocha_oak_veneer/mocha_oak_veneer.bin",
+     "sha256": "b87f4fa0d35c04f9ed2f270ac143afb29bffd519669b67e2d48ace09ba18bc3f",
+     "bytes": 2369108
+    }
+   ]
+  },
+  "polyhaven/natural_walnut_veneer": {
+   "title": "Natural Walnut Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/natural_walnut_veneer",
+   "main": "natural_walnut_veneer_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/natural_walnut_veneer_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/natural_walnut_veneer/natural_walnut_veneer_1k.gltf",
+     "sha256": "0a9b17fd1084bb390c103f327cc9dec497969fc36ca842edcd66a1570bb8cc8e",
+     "bytes": 2853
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/textures/natural_walnut_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/natural_walnut_veneer/natural_walnut_veneer_nor_gl_1k.jpg",
+     "sha256": "da621d3c7e96740313b459a034a30f46271d91a9dcad0c0c657a1485e32d336b",
+     "bytes": 441987
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/textures/natural_walnut_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/natural_walnut_veneer/natural_walnut_veneer_diff_1k.jpg",
+     "sha256": "41fe45f6457bddd4d97627bc610d2980d91683bc521c9692a6c4f2a6a3b05efd",
+     "bytes": 633330
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/textures/natural_walnut_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/natural_walnut_veneer/natural_walnut_veneer_arm_1k.jpg",
+     "sha256": "1d6a823e4cd7132827300ec0dce2aef72e60293398f1366fef82f3000fb2ba6e",
+     "bytes": 534811
+    },
+    {
+     "path": "DecorSources/polyhaven/natural_walnut_veneer/natural_walnut_veneer.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/natural_walnut_veneer/natural_walnut_veneer.bin",
+     "sha256": "ff6dd908fae33ea63e417be3b28df0ffb5265d0add469d4e72c04ad8f6af6e1d",
+     "bytes": 2370132
+    }
+   ]
+  },
+  "polyhaven/oak_veneer_01": {
+   "title": "Oak Veneer 01",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/oak_veneer_01",
+   "main": "oak_veneer_01_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/oak_veneer_01/oak_veneer_01_1k.gltf",
+     "sha256": "7359a3775018abf3461931a52ad79a6e1a060762299ebafbfb2046fca34b74ab",
+     "bytes": 2551
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/oak_veneer_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/oak_veneer_01/oak_veneer_01.bin",
+     "sha256": "f670c46a4e475989bf4719bd6273647c99d9a28b06a04d597649fc3484657546",
+     "bytes": 2368628
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/textures/oak_veneer_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+     "sha256": "c14681f72f59f17bff568cae7a837641443b607b899f0c279cd64a5638f877a7",
+     "bytes": 641756
+    },
+    {
+     "path": "DecorSources/polyhaven/oak_veneer_01/textures/oak_veneer_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_arm_1k.jpg",
+     "sha256": "8bf4f36a9ba1d5377a2fa5273a2a0763775afe511b50293d71b159d15576cf1e",
+     "bytes": 982665
+    }
+   ]
+  },
+  "polyhaven/rough_linen": {
+   "title": "Rough Linen",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/rough_linen",
+   "main": "rough_linen_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/rough_linen/rough_linen_1k.gltf",
+     "sha256": "23b9bf7d634ad6a5fd47b76904b5b7af90e8b6da128536241c29901186efcf61",
+     "bytes": 4183
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_spec_ior_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_spec_ior_1k.jpg",
+     "sha256": "91e9ad0f3747aa8399e465c610f02b5142229383be9b74501f634843e1abef46",
+     "bytes": 1143593
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+     "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53",
+     "bytes": 916843
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+     "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57",
+     "bytes": 835801
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/textures/rough_linen_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_arm_1k.jpg",
+     "sha256": "e1ca6b51ed62834063253e08f8f2e23836aa00d72675b960ddd8e608d9f0c7e6",
+     "bytes": 1191393
+    },
+    {
+     "path": "DecorSources/polyhaven/rough_linen/rough_linen.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/rough_linen/rough_linen.bin",
+     "sha256": "50f832d997ce0632a9a68667db6e64d498d92c6320163a693583afd67de912ad",
+     "bytes": 2370548
+    }
+   ]
+  },
+  "polyhaven/white_maple_veneer": {
+   "title": "White Maple Veneer",
+   "author": "Jenelle van Heerden (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/white_maple_veneer",
+   "main": "white_maple_veneer_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/white_maple_veneer_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/white_maple_veneer/white_maple_veneer_1k.gltf",
+     "sha256": "9aa5df793e6914aedd6e48661be1fb011ec51c57c90f68cdde6b37eb031ffc03",
+     "bytes": 2830
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/textures/white_maple_veneer_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_maple_veneer/white_maple_veneer_nor_gl_1k.jpg",
+     "sha256": "fb63ac49ab9a8f1e650a7886e570bfb46a1970d73b9a943c29015f3f111078fc",
+     "bytes": 275968
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/textures/white_maple_veneer_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_maple_veneer/white_maple_veneer_diff_1k.jpg",
+     "sha256": "0cdcb6d726ca7e6039ab0eeb2b1828a0ef188b43c2370972cf6eebeaff76aaa0",
+     "bytes": 443279
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/textures/white_maple_veneer_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_maple_veneer/white_maple_veneer_arm_1k.jpg",
+     "sha256": "bf07d79f67eba8ef9747a0e259f37144cdd5506953b8dff2b4dfa1e17d35dcb5",
+     "bytes": 827642
+    },
+    {
+     "path": "DecorSources/polyhaven/white_maple_veneer/white_maple_veneer.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/white_maple_veneer/white_maple_veneer.bin",
+     "sha256": "3b2b3dc616e985f651833cd27764925f4daa90c9e2001b1cc77bbf0c260e7792",
+     "bytes": 2368916
+    }
+   ]
+  },
+  "polyhaven/wool_boucle": {
+   "title": "Wool Boucle",
+   "author": "colormass, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/wool_boucle",
+   "main": "wool_boucle_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/wool_boucle_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/wool_boucle/wool_boucle_1k.gltf",
+     "sha256": "10d78dcb687a4dce68264c7827773ef16cb5a0d634e2039ff07ea5ff9f759803",
+     "bytes": 4187
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_spec_ior_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_spec_ior_1k.jpg",
+     "sha256": "76350153d7cdacf1cda1f545365731922714b84b9f718d01b6b6f1c2630e9470",
+     "bytes": 1227535
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_nor_gl_1k.jpg",
+     "sha256": "2cc13a2be4d0bb942a59a86d613665c0d24ff201560daa4d841cee597af0c752",
+     "bytes": 1266355
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_diff_1k.jpg",
+     "sha256": "fee39653b3c78efe89636508f2c10ceb38ecb10c0d735ae8dd4e9935cf26540e",
+     "bytes": 1284379
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/textures/wool_boucle_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_arm_1k.jpg",
+     "sha256": "5a46c8ded370471c2f26a698e4b33abcaab59f823ead459b97c52297a096053b",
+     "bytes": 1561832
+    },
+    {
+     "path": "DecorSources/polyhaven/wool_boucle/wool_boucle.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/9k/wool_boucle/wool_boucle.bin",
+     "sha256": "a1d592281c008dc845ae1beb24fb19aafe119294645b0c5a702adcb46f6737bd",
+     "bytes": 2370164
+    }
+   ]
   }
  },
  "models": {
@@ -1512,6 +1752,14 @@
      ]
     ]
    ]
+  },
+  "BedDoubleMade": {
+   "from": "own",
+   "shape": "bed_double_made",
+   "pictures": {
+    "oak": "polyhaven/oak_veneer_01"
+   },
+   "texture": 2048
   }
  }
 }
