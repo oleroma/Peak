@@ -1,0 +1,153 @@
+[
+ {
+  "id": "Street/FrontShopDeli600",
+  "kind": "static_mesh",
+  "title": "Deli and grocery, lit, 600 wide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_shops.py",
+  "changes": "Made by us, with the CC0 textures floor_tiles_06, granite_tile_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontShopDeli600/FrontShopDeli600.glb",
+    "sha256": "29c2f204f5c010e0487349241883d5644c534e486c7fc149c3a91f3a075fe9e0",
+    "bytes": 3128308
+   },
+   {
+    "path": "Street/FrontSigns/a_color.jpg",
+    "sha256": "44195e20ff99d2aaf4fb4fac978462cdb68fa8e3d86a37a0cf1393240c81e4e8",
+    "bytes": 2061582
+   },
+   {
+    "path": "Street/FrontSigns/a_orm.jpg",
+    "sha256": "7a7879c2ed8bcb42f48454f208a2ac11ec31395ba5b167c78f037c1cac578170",
+    "bytes": 43817
+   },
+   {
+    "path": "Street/FrontSigns/paint_color.jpg",
+    "sha256": "7c9d1f1e0750501fb03754ffbd55d0109851acf89862d35605bbf459ae01ce02",
+    "bytes": 832314
+   },
+   {
+    "path": "Street/FrontSigns/paint_normal.jpg",
+    "sha256": "67eece0ed47238871398d6a9d94788b9d595d5cc87274a6ab4621a45c0dbaa7a",
+    "bytes": 368059
+   },
+   {
+    "path": "Street/FrontSigns/paint_orm.jpg",
+    "sha256": "6879a72507e931781e3d2958e3859f9edfa83250926a9400103106a814bd7895",
+    "bytes": 149361
+   },
+   {
+    "path": "Surfaces/floor_tiles_06/floor_tiles_06_arm_2k.jpg",
+    "sha256": "f3dd52d2363bbc52cfb7dae100a510b5f1f10c0505f9a76b7efb723e90e352cd",
+    "bytes": 267827,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_06/floor_tiles_06_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_06/floor_tiles_06_diff_2k.jpg",
+    "sha256": "fe326c219d096e8f5d31c9be6da5a617f34c58b3042d0733f7d4450a38906b37",
+    "bytes": 1394898,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_06/floor_tiles_06_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_06/floor_tiles_06_nor_gl_2k.jpg",
+    "sha256": "930ee26e4018f0d44d8f011b364b141c7ccf02bd3e47b85e591cbbaeb9f47046",
+    "bytes": 1010594,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_06/floor_tiles_06_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_arm_2k.jpg",
+    "sha256": "ccea1c0304ec2fae9510c4d07f9a5b1d9521e31ec217a152533ef9de4e6c6e38",
+    "bytes": 2024120,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
+    "sha256": "afb8a91d3f8d9a091698285025b50dfa46e4dd27c4f55645ed458dbf68ac302c",
+    "bytes": 4086873,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/granite_tile_03/granite_tile_03_nor_gl_2k.jpg",
+    "sha256": "dcc19d681cbf97a1cd4c16eeef0e6a82198d89183860abadb94049ade1216c94",
+    "bytes": 3183841,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontShopDeli600/FrontShopDeli600.glb",
+  "materials": {
+   "Floor": {
+    "color": "Surfaces/floor_tiles_06/floor_tiles_06_diff_2k.jpg",
+    "normal": "Surfaces/floor_tiles_06/floor_tiles_06_nor_gl_2k.jpg",
+    "orm": "Surfaces/floor_tiles_06/floor_tiles_06_arm_2k.jpg",
+    "roughness": 0.7
+   },
+   "Front": {
+    "color": "Street/FrontSigns/paint_color.jpg",
+    "normal": "Street/FrontSigns/paint_normal.jpg",
+    "orm": "Street/FrontSigns/paint_orm.jpg",
+    "tint": [
+     0.1461,
+     0.1635,
+     0.1529
+    ],
+    "roughness": 1.0
+   },
+   "Lit": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "emissive": "Street/FrontSigns/a_color.jpg",
+    "roughness": 0.35,
+    "metallic": 0.0,
+    "glow": [
+     4.5,
+     4.5,
+     4.5
+    ]
+   },
+   "Sheet": {
+    "color": "Street/FrontSigns/a_color.jpg",
+    "orm": "Street/FrontSigns/a_orm.jpg"
+   },
+   "Stone": {
+    "color": "Surfaces/granite_tile_03/granite_tile_03_diff_2k.jpg",
+    "normal": "Surfaces/granite_tile_03/granite_tile_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/granite_tile_03/granite_tile_03_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.5,
+     0.48
+    ],
+    "roughness": 0.62
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 63450,
+  "box_cm": [
+   [
+    -300.0,
+    -196.0,
+    0.0
+   ],
+   [
+    300.0,
+    108.1,
+    406.4
+   ]
+  ]
+ }
+]
