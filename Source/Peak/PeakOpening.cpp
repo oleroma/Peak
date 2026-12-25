@@ -7,6 +7,7 @@
 #include "PeakCharacter.h"
 #include "PeakCity.h"
 #include "PeakGameMode.h"
+#include "PeakPlayerController.h"
 #include "PeakSound.h"
 #include "PeakStory.h"
 #include "PeakTypes.h"
@@ -113,8 +114,11 @@ void APeakOpening::Hint(EHint Next)
 		Story->SetGoal(TEXT("He hasn't seen you. Get back behind the corner."));
 		break;
 	case EHint::Lean:
-		Story->SetGoal(TEXT("Lean round the corner to watch him: E, or tilt the pad to the right."));
+	{
+		const APeakPlayerController* Player = Cast<APeakPlayerController>(GetWorld()->GetFirstPlayerController());
+		Story->SetGoal(*(TEXT("Lean right to watch him round the corner: ") + (Player ? Player->LeanKeys() : FString(TEXT("hold E"))) + TEXT(".")));
 		break;
+	}
 	case EHint::Pass:
 		Story->SetGoal(TEXT("When he looks away, slip through the door on the right. Crouch to be quiet."));
 		break;

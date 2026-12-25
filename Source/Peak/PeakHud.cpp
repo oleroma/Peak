@@ -65,7 +65,7 @@ void APeakHud::DrawHUD()
 	const APeakPlayerController* Controls = Cast<APeakPlayerController>(GetOwningPlayerController());
 	if (Controls && Controls->IsMenuOpen())
 	{
-		Controls->AreCreditsOpen() ? DrawCredits(*Controls) : DrawMenu(*Controls);
+		Controls->AreCreditsOpen() ? DrawCredits(*Controls) : Controls->AreControlsOpen() ? DrawHelp(*Controls) : DrawMenu(*Controls);
 		return;
 	}
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
@@ -78,6 +78,7 @@ void APeakHud::DrawHUD()
 	{
 		// A party needs no heart rate on the screen.
 		DrawStory(*Story);
+		DrawLeanTip(Controls);
 		if (Controls && Controls->IsHelpVisible() && !Story->IsHeld())
 		{
 			DrawHelp(*Controls);
@@ -110,6 +111,7 @@ void APeakHud::DrawHUD()
 	{
 		DrawStory(*Story);
 	}
+	DrawLeanTip(Controls);
 	if (Controls && Controls->IsHelpVisible())
 	{
 		DrawHelp(*Controls);
@@ -150,7 +152,15 @@ void APeakHud::DrawStory(const APeakStory& Story)
 	Write(Goal, Left, Left + 32.0f * Unit, 20.0f, PeakHudStyle::Dim(PeakHudStyle::Ink, FMath::Lerp(0.35f, 1.0f, Bright)));
 	if (Story.CanSkip())
 	{
-		Write(TEXT("Enter or Share: skip"), Canvas->ClipX - Left, Canvas->ClipY - Left, 14.0f, PeakHudStyle::Faint, 1.0f);
+		Write((Controls ? Controls->KeyName(Prompt::Skip) : FString(TEXT("Enter"))) + TEXT(": skip"), Canvas->ClipX - Left, Canvas->ClipY - Left, PeakHudStyle::Body, PeakHudStyle::Faint, 1.0f);
+	}
+}
+
+void APeakHud::DrawLeanTip(const APeakPlayerController* Controls)
+{
+	if (Controls && Controls->IsLeanTipVisible())
+	{
+		Write(TEXT("Lean to look round corners: ") + Controls->LeanKeys(), Canvas->ClipX * 0.5f, Canvas->ClipY * 0.74f, 22.0f, PeakHudStyle::Ink, 0.5f);
 	}
 }
 
@@ -176,23 +186,25 @@ void APeakHud::DrawVitals(const APeakCharacter& Body)
 	};
 	const auto Reading = [Steady](bool bNormal) { return bNormal ? PeakHudStyle::Dim(PeakHudStyle::Ink, Steady) : PeakHudStyle::Warning; };
 
-	Row(FString::Printf(TEXT("SpO2  %.0f %%"), OxygenPercent), Reading(OxygenPercent >= 92.0));
+	Row(FString::Printf(TEXT("Blood oxygen  %.0f %%"), OxygenPercent), Reading(OxygenPercent >= 92.0));
 	Row(FString::Printf(TEXT("Blood volume  %.0f %%"), BloodPercent), Reading(BloodPercent >= 85.0));
-	Row(FString::Printf(TEXT("Mean pressure  %.0f mmHg"), Vitals.Pressure()), Reading(Vitals.Pressure() >= 65.0));
+	Row(FString::Printf(TEXT("Blood pressure  %.0f mmHg"), Vitals.Pressure()), Reading(Vitals.Pressure() >= 65.0));
 	Row(FString::Printf(TEXT("Heart rate  %.0f /min"), Vitals.HeartRate()), Reading(Vitals.HeartRate() <= 150.0));
 	Y -= 8.0f * Unit;
 
+	const WoundAdvice Advice = AdviceFor(Vitals);
+	const FString BandageKey = Controls ? Controls->KeyName(Prompt::Bandage) : FString(TEXT("H"));
 	if (Bleeding >= 0.05)
 	{
-		Row(FString::Printf(TEXT("Bleeding  %.1f ml/s"), Bleeding), PeakHudStyle::Warning);
+		Row(FString::Printf(TEXT("Bleeding  %.1f ml/s"), Bleeding) + (Advice == WoundAdvice::Bleeding ? TEXT(": ") + BandageKey + TEXT(" to bandage") : FString()), PeakHudStyle::Warning);
 	}
 	if (Vitals.Treating())
 	{
-		Row(FString::Printf(TEXT("Treating wound  %.0f %%"), 100.0 * Vitals.TreatmentProgress()), PeakHudStyle::Ink);
+		Row(FString::Printf(TEXT("Bandaging  %.0f %%"), 100.0 * Vitals.TreatmentProgress()), PeakHudStyle::Ink);
 	}
-	else if (Vitals.Conscious() && Vitals.LegWoundOpen())
+	else if (Advice == WoundAdvice::Leg)
 	{
-		Row(Controls && Controls->HasSonyLayout() ? TEXT("Cannot stand: D-pad up to bandage the leg") : TEXT("Cannot stand: H to bandage the leg"), PeakHudStyle::Warning);
+		Row(TEXT("Cannot stand: ") + BandageKey + TEXT(" to bandage the leg"), PeakHudStyle::Warning);
 	}
 	struct FLimb { Zone Where; const TCHAR* Name; };
 	static const FLimb Limbs[] = {
@@ -270,11 +282,11 @@ void APeakHud::DrawCollapse(const APeakCharacter& Body)
 	if (Body.Body().Alive() && !Body.Body().Dying())
 	{
 		Write(TEXT("UNCONSCIOUS"), X, Y, 40.0f, PeakHudStyle::Ink, 0.5f);
-		Write(TEXT("You come round if enough blood and oxygen still reach the brain."), X, Y + 56.0f * Unit, PeakHudStyle::Body, PeakHudStyle::Faint, 0.5f);
+		Write(TEXT("You come round if enough blood and oxygen still reach the brain."), X, Y + 56.0f * Unit, PeakHudStyle::Body, PeakHudStyle::Ink, 0.5f);
 		return;
 	}
 	Write(PeakHudStyle::DeathText(Body.Body().Death()), X, Y, 40.0f, PeakHudStyle::Warning, 0.5f);
-	Write(TEXT("Respawning in a few seconds"), X, Y + 56.0f * Unit, PeakHudStyle::Body, PeakHudStyle::Faint, 0.5f);
+	Write(TEXT("You start again in a few seconds"), X, Y + 56.0f * Unit, PeakHudStyle::Body, PeakHudStyle::Ink, 0.5f);
 }
 
 void APeakHud::DrawStatus(const APeakPlayerController* Controls)
@@ -319,55 +331,64 @@ void APeakHud::DrawStatus(const APeakPlayerController* Controls)
 void APeakHud::DrawMenu(const APeakPlayerController& Controls)
 {
 	const TArray<FPeakMenuRow> Rows = Controls.DescribeMenu();
-	const float Padding = 30.0f * Unit;
-	const float RowHeight = 35.0f * Unit;
-	const float Text = 21.0f; // still 14 pixels high at 720p
-	const float Width = FMath::Min(760.0f * Unit, Canvas->ClipX);
-	const float HeadingHeight = 38.0f * Unit;
-	int32 Headings = 0;
-	for (const FPeakMenuRow& Entry : Rows)
-	{
-		Headings += Entry.Heading.IsEmpty() ? 0 : 1;
-	}
-	const float Height = Padding * 2.0f + RowHeight * static_cast<float>(Rows.Num() + 1) + HeadingHeight * static_cast<float>(Headings);
+	const MenuShape Shape = APeakPlayerController::ShapeOf(Rows);
+	const float Padding = MenuShape::Padding * Unit;
+	const float RowHeight = MenuShape::RowHeight * Unit;
+	constexpr float Text = 21.0f; // still 14 pixels high at 720p
+	constexpr float Small = 18.0f;
+	const float Width = MenuShape::Width * Unit;
 	const float Left = (Canvas->ClipX - Width) * 0.5f;
 	const float Right = Left + Width - Padding;
-	const float BarLeft = Left + Width * 0.52f;
-	const float BarWidth = Width * 0.26f;
+	const float BarLeft = Left + MenuShape::BarLeft * Unit;
+	const float BarWidth = MenuShape::BarWidth * Unit;
 	const float Thin = FMath::Max(1.0f, 2.0f * Unit);
-	float Y = (Canvas->ClipY - Height) * 0.5f;
-	DrawRect(FLinearColor(0.004f, 0.006f, 0.007f, 0.86f), Left, Y, Width, Height);
-	Y += Padding * 0.6f;
+	DrawRect(FLinearColor(0.004f, 0.006f, 0.007f, 0.9f), Left, Shape.Top * Unit, Width, Shape.Height * Unit);
 	for (int32 Index = 0; Index < Rows.Num(); ++Index)
 	{
 		const FPeakMenuRow& Entry = Rows[Index];
+		const float Top = Shape.Rows[Index] * Unit;
+		const float Y = Top + 5.0f * Unit;
 		if (!Entry.Heading.IsEmpty())
 		{
-			Y += HeadingHeight * 0.3f;
-			Write(Entry.Heading, Left + Padding, Y, 15.0f, PeakHudStyle::Warning);
-			Y += HeadingHeight * 0.7f;
+			Write(Entry.Heading, Left + Padding, Top - 23.0f * Unit, Small, PeakHudStyle::Warning);
 		}
 		const bool bChosen = Index == Controls.GetMenuRow();
 		const FLinearColor& Ink = bChosen ? PeakHudStyle::Ink : PeakHudStyle::Faint;
 		if (bChosen)
 		{
-			DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.08f), Left, Y - 5.0f * Unit, Width, RowHeight);
-			DrawRect(PeakHudStyle::Warning, Left, Y - 5.0f * Unit, Thin * 1.5f, RowHeight);
+			DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.08f), Left, Top, Width, RowHeight);
+			DrawRect(PeakHudStyle::Warning, Left, Top, Thin * 1.5f, RowHeight);
 		}
 		Write(Entry.Label, Left + Padding, Y, Text, Ink);
 		Write(Entry.Value, Right, Y, Text, Ink, 1.0f);
 		if (Entry.Share >= 0.0f)
 		{
-			const float Middle = Y + Text * 0.5f * Unit;
+			const float Middle = Top + RowHeight * 0.5f;
 			DrawRect(FLinearColor(1.0f, 1.0f, 1.0f, 0.14f), BarLeft, Middle - Thin * 0.5f, BarWidth, Thin);
 			DrawRect(Ink, BarLeft, Middle - Thin * 0.5f, BarWidth * Entry.Share, Thin);
 			DrawRect(Ink, BarLeft + BarWidth * Entry.Share - Thin, Middle - 6.0f * Unit, Thin * 2.0f, 12.0f * Unit);
 		}
-		Y += RowHeight;
 	}
-	Y += RowHeight * 0.35f;
-	Write(TEXT("Up, down: choose     Left, right: change     Enter or Cross: press     Esc: back"),
-		Left + Padding, Y, 15.0f, PeakHudStyle::Faint);
+	float Y = Shape.HintTop() * Unit + 12.0f * Unit;
+	if (Rows.IsValidIndex(Controls.GetMenuRow()))
+	{
+		for (const FString& Line : Wrap(Rows[Controls.GetMenuRow()].Hint, Small, Width - Padding * 2.0f))
+		{
+			Write(Line, Left + Padding, Y, Small, PeakHudStyle::Ink);
+			Y += 24.0f * Unit;
+		}
+	}
+	const FString Keys = Controls.GetLastDevice() == InputDevice::Keyboard
+		? FString(TEXT("Mouse, or arrow keys and Enter     Esc or right button: back"))
+		: FString::Printf(TEXT("D-pad: choose and change     %s: press     %s: back"), *Controls.KeyName(Prompt::Press), *Controls.KeyName(Prompt::Back));
+	Write(Keys, Left + Padding, (Shape.Top + Shape.Height - 32.0) * Unit, Small, PeakHudStyle::Faint);
+	if (Controls.IsPointerVisible())
+	{
+		const FVector2D Tip(Canvas->ClipX * 0.5 + Controls.GetPointer().X * Unit, Controls.GetPointer().Y * Unit);
+		FCanvasTriangleItem Arrow(Tip, Tip + FVector2D(0.0, 22.0) * Unit, Tip + FVector2D(16.0, 16.0) * Unit, GWhiteTexture);
+		Arrow.SetColor(PeakHudStyle::Ink);
+		Canvas->DrawItem(Arrow);
+	}
 }
 
 TArray<FString> APeakHud::Wrap(const FString& Line, float Pixels, float Widest)
@@ -406,7 +427,7 @@ void APeakHud::DrawCredits(const APeakPlayerController& Controls)
 	const float Inner = Width - Padding * 2.0f;
 	DrawRect(FLinearColor(0.004f, 0.006f, 0.007f, 0.94f), Left - Padding, Top, Width, Height);
 	float Y = Top + Padding * 0.6f;
-	Write(TEXT("Models and textures by other people"), Left, Y, 15.0f, PeakHudStyle::Warning);
+	Write(TEXT("Models and textures by other people"), Left, Y, Small, PeakHudStyle::Warning);
 	Y += 34.0f * Unit;
 	int32 Index = Controls.GetFirstCredit();
 	for (; Index < Credits.Num(); ++Index)
@@ -432,57 +453,43 @@ void APeakHud::DrawCredits(const APeakPlayerController& Controls)
 		Y += 37.0f * Unit;
 	}
 	const FString Place = Credits.Num() == 0 ? TEXT("Assets/CREDITS.md is missing")
-		: FString::Printf(TEXT("%d to %d of %d     Up, down: move     Left, right: faster     Esc: back"), Controls.GetFirstCredit() + 1, Index, Credits.Num());
-	Write(Place, Left, Top + Height - Padding * 1.3f, 15.0f, PeakHudStyle::Faint);
+		: FString::Printf(TEXT("%d to %d of %d     Up, down: move     Left, right: faster     %s: back"), Controls.GetFirstCredit() + 1, Index, Credits.Num(), *Controls.KeyName(Prompt::Back));
+	Write(Place, Left, Top + Height - Padding * 1.3f, Small, PeakHudStyle::Faint);
 }
 
 void APeakHud::DrawHelp(const APeakPlayerController& Controls)
 {
-	struct FHelpRow { const TCHAR* Action; const TCHAR* Keys; const TCHAR* Sony; const TCHAR* Xbox; };
-	static const FHelpRow Rows[] = {
-		{TEXT("Move"), TEXT("W A S D"), TEXT("Left stick"), TEXT("Left stick")},
-		{TEXT("Look"), TEXT("Mouse"), TEXT("Turn and tilt the pad, right stick"), TEXT("Right stick, or phone")},
-		{TEXT("Lean"), TEXT("Q / E, or Alt + mouse"), TEXT("Roll the pad"), TEXT("LB + stick, or roll phone")},
-		{TEXT("Fire / aim"), TEXT("Left / right button"), TEXT("R2 / L2"), TEXT("RT / LT")},
-		{TEXT("Sprint"), TEXT("Shift"), TEXT("L3"), TEXT("Left stick press")},
-		{TEXT("Crouch"), TEXT("C or Ctrl, hold"), TEXT("Circle, toggle"), TEXT("B, toggle")},
-		{TEXT("Jump"), TEXT("Space"), TEXT("Cross"), TEXT("A")},
-		{TEXT("Reload"), TEXT("R"), TEXT("Square"), TEXT("X")},
-		{TEXT("Weapon"), TEXT("1 - 5, wheel"), TEXT("Triangle"), TEXT("Y")},
-		{TEXT("Treat wounds"), TEXT("H"), TEXT("D-pad up"), TEXT("D-pad up")},
-		{TEXT("Hold the gyro still"), TEXT(""), TEXT("L1, hold"), TEXT("LB, hold (phone)")},
-		{TEXT("Recentre / gyro on, off"), TEXT("T / G"), TEXT("Options / touchpad click"), TEXT("Menu / in settings (phone)")},
-		{TEXT("Gyro sensitivity"), TEXT(""), TEXT("D-pad left / right"), TEXT("Same (phone)")},
-		{TEXT("Lean by tilt or rate"), TEXT(""), TEXT("D-pad down"), TEXT("Same (phone)")},
-		{TEXT("Settings, sensitivity"), TEXT("Esc"), TEXT("Share / Create"), TEXT("View")},
-		{TEXT("This help"), TEXT("F1"), TEXT(""), TEXT("")}};
-	constexpr int32 RowCount = UE_ARRAY_COUNT(Rows);
-
+	constexpr float Columns[] = {250.0f, 530.0f, 870.0f}; // one per InputDevice
 	const float Padding = 24.0f * Unit;
 	const float RowHeight = 26.0f * Unit;
-	const float Width = FMath::Min(1080.0f * Unit, Canvas->ClipX);
-	const float Height = Padding * 2.0f + RowHeight * static_cast<float>(RowCount + 2);
+	const float Width = FMath::Min(1210.0f * Unit, Canvas->ClipX);
+	const float Height = Padding * 2.0f + RowHeight * static_cast<float>(UE_ARRAY_COUNT(HelpLines) + 3);
 	const float Left = (Canvas->ClipX - Width) * 0.5f;
 	float Y = (Canvas->ClipY - Height) * 0.5f;
-	DrawRect(FLinearColor(0.0f, 0.0f, 0.0f, 0.7f), Left, Y, Width, Height);
+	DrawRect(FLinearColor(0.004f, 0.006f, 0.007f, 0.86f), Left, Y, Width, Height);
 	Y += Padding;
 
-	const auto Line = [&](const FHelpRow& Entry, const FLinearColor& Ink)
+	const int32 Used = static_cast<int32>(Controls.GetLastDevice()); // its column is the bright one
+	const auto Line = [&](const HelpLine& Entry)
 	{
-		const float Inner = Left + Padding;
-		Write(Entry.Action, Inner, Y, PeakHudStyle::Body, PeakHudStyle::Faint);
-		Write(Entry.Keys, Inner + 235.0f * Unit, Y, PeakHudStyle::Body, Ink);
-		Write(Entry.Sony, Inner + 470.0f * Unit, Y, PeakHudStyle::Body, Ink);
-		Write(Entry.Xbox, Inner + 820.0f * Unit, Y, PeakHudStyle::Body, Ink);
+		Write(ANSI_TO_TCHAR(Entry.Action), Left + Padding, Y, PeakHudStyle::Body, PeakHudStyle::Ink);
+		for (int32 Column = 0; Column < InputDevices; ++Column)
+		{
+			Write(ANSI_TO_TCHAR(Entry.Keys[Column]), Left + Padding + Columns[Column] * Unit, Y, PeakHudStyle::Body, Column == Used ? PeakHudStyle::Ink : PeakHudStyle::Faint);
+		}
 		Y += RowHeight;
 	};
-	Line({TEXT(""), TEXT("Keyboard and mouse"), TEXT("DualSense / DualShock 4"), TEXT("Other pads")}, PeakHudStyle::Faint);
-	for (const FHelpRow& Entry : Rows)
+	Line({"", {"Keyboard and mouse", "DualSense / DualShock 4", "Other pads"}});
+	for (const HelpLine& Entry : HelpLines)
 	{
-		Line(Entry, PeakHudStyle::Ink);
+		Line(Entry);
 	}
+	Y += RowHeight * 0.4f;
 	const TCHAR* Phone = Controls.GetGyroSource() == EPeakGyroSource::Phone ? TEXT(".  Phone motion connected")
 		: Controls.IsPhoneServerFound() ? TEXT(".  Phone server found, but it sends no motion") : TEXT("");
 	Write((Controls.IsPadConnected() ? Controls.GetPadName() + TEXT(" connected") : FString(TEXT("No DualSense or DualShock 4 found"))) + Phone,
 		Left + Padding, Y, PeakHudStyle::Body, PeakHudStyle::Faint);
+	const FString Way = Controls.AreControlsOpen() ? Controls.KeyName(Prompt::Back) + TEXT(": back")
+		: Controls.KeyName(Prompt::Settings) + TEXT(": settings") + (Controls.GetLastDevice() == InputDevice::Keyboard ? TEXT("     F1: this help") : TEXT(""));
+	Write(Way, Left + Width - Padding, Y, PeakHudStyle::Body, PeakHudStyle::Ink, 1.0f);
 }
