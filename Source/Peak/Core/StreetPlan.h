@@ -140,12 +140,19 @@ struct StreetPlan
 		unsigned Seed = 0;
 	};
 
+	/** A round heap of rubble. */
+	struct Heap { Vec3 At; double Width = 800.0, Height = 300.0; };
+	/** Rubble that slid out from under a wall, given as the side of an outline, so it lies outside. */
+	struct Slide { Vec3 From, To; double Reach = 800.0; };
+
 	std::vector<Street> Streets;
 	Footprint Whole;                 // everything that is built. Convex
 	std::vector<CityBlock> Blocks;
 	std::vector<Footprint> Towers;   // the bases of all that stand or stood
 	std::vector<Footprint> Fallen;   // where a tower came down: nothing that stood there is left
 	std::vector<Footprint> Kept;     // but here the way leads through
+	std::vector<Heap> Heaps;
+	std::vector<Slide> Slides;
 	Footprint Play;                  // the player's world. Convex
 	Frame Last;                    // on the road where the way ends: x the way to go, y from the middle of the street to its right
 	std::vector<Frame> Cafes;      // the first of a row of tables, on the road
@@ -241,6 +248,10 @@ struct StreetPlan
 		plan.MakeSquare({-3800, 1000, 0});
 		plan.Fallen = {{{-2700, -1736, 0}, {-1700, 1300, 0}, {-500, 2000, 0}, {2100, 2000, 0}, {2000, -1200, 0}, {900, -2300, 0}, {-1700, -4100, 0}, {-2500, -4000, 0}}};
 		plan.Kept = {Box(-2700, -400, -1900, Cross + 1400)};
+		// It broke off above its first floors and leans to the north-west, on the corners of both others.
+		const Footprint& foot = plan.Towers[1];
+		plan.Slides = {{foot[0], foot[1], 850}, {foot[3], foot[0], 900}, {foot[1], foot[2], 420}, {foot[2], foot[3], 420}};
+		plan.Heaps = {{{-2480, -2230, 0}, 900, 330}, {{-1420, -2300, 0}, 1000, 380}, {{-1950, -3150, 0}, 620, 230}, {{-1750, -1500, 0}, 520, 190}, {{-2250, -1250, 0}, 260, 90}};
 		plan.Play = {{-5600, -4800, 0}, {-5600, 4600, 0}, {-3300, 8700, 0}, {-500, 8700, 0}, {3200, 4200, 0}, {3200, -4200, 0}, {800, -5500, 0}, {-3000, -5700, 0}};
 		plan.Last = {{crossing.x, 7200, Ground}, {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}};
 		plan.Cafes = {{plan.Last.ToWorld({-1200, -705, 0}), {0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}, {{-4550, 700, Pavement}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
