@@ -2308,6 +2308,345 @@
   ]
  },
  {
+  "id": "Street/FrontWaterTank",
+  "kind": "static_mesh",
+  "title": "Wooden water tank on a steel frame",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us, with the CC0 textures clean_asphalt from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontWaterTank/FrontWaterTank.glb",
+    "sha256": "25f2dd955409ddde2311296e6e156826bd39ad1b573660df9a3d79d17b0c13ae",
+    "bytes": 1184888
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   },
+   {
+    "path": "Street/FrontRoofPictures/staves_color.jpg",
+    "sha256": "b4398e588a88565dff251bbfd0fa0496d1a79cf9ea630e48cb554a94a940aea7",
+    "bytes": 396244
+   },
+   {
+    "path": "Street/FrontRoofPictures/staves_normal.jpg",
+    "sha256": "ae39eb7ffd95f2c74764cbbfae824285a6162257f6f0906300fb5acdcb688ca8",
+    "bytes": 2044590
+   },
+   {
+    "path": "Street/FrontRoofPictures/staves_orm.jpg",
+    "sha256": "1e5f6c8226512ca75dae83ca1e483f76896eeeaf966b8fd1e56f5d44c3efc2e8",
+    "bytes": 159557
+   },
+   {
+    "path": "Street/FrontRoofPictures/zinc_color.jpg",
+    "sha256": "bec615e225b7cccb52a3d5e2163b93fe940fe40106f463d22f5d30e03b09f5fc",
+    "bytes": 143617
+   },
+   {
+    "path": "Street/FrontRoofPictures/zinc_normal.jpg",
+    "sha256": "6df729d6119d2e9468df7a3f7bf3f63b187c5b7463bb4aca1c7df4f7a813ce56",
+    "bytes": 442959
+   },
+   {
+    "path": "Street/FrontRoofPictures/zinc_orm.jpg",
+    "sha256": "3cbe53bb87d5e3f92ce9b2df1b0fafd05cf26177308ce5b0eea1725a8245f5fb",
+    "bytes": 114726
+   },
+   {
+    "path": "Surfaces/clean_asphalt/clean_asphalt_arm_2k.jpg",
+    "sha256": "88e7f69b2b749559841c46c5f7732c1dc59f15acca7bb8f27c6a8b3a6f22cfac",
+    "bytes": 3461113,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/clean_asphalt/clean_asphalt_diff_2k.jpg",
+    "sha256": "9d58f263b695c268e391aa39ea2f6b30ab9f36d279715cc78593a4d43368039c",
+    "bytes": 3314999,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/clean_asphalt/clean_asphalt_nor_gl_2k.jpg",
+    "sha256": "ee6e217a75851a73ab0ce54501e787b63707e0cf8dfd7293989adf7d3e325162",
+    "bytes": 3923727,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clean_asphalt/clean_asphalt_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontWaterTank/FrontWaterTank.glb",
+  "materials": {
+   "Roof": {
+    "color": "Surfaces/clean_asphalt/clean_asphalt_diff_2k.jpg",
+    "normal": "Surfaces/clean_asphalt/clean_asphalt_nor_gl_2k.jpg",
+    "orm": "Surfaces/clean_asphalt/clean_asphalt_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.6,
+     0.58
+    ]
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.85,
+     0.82,
+     0.8
+    ]
+   },
+   "Stave": {
+    "color": "Street/FrontRoofPictures/staves_color.jpg",
+    "normal": "Street/FrontRoofPictures/staves_normal.jpg",
+    "orm": "Street/FrontRoofPictures/staves_orm.jpg",
+    "normal_strength": 0.9
+   },
+   "Steel": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tint": [
+     0.15,
+     0.115,
+     0.1
+    ],
+    "normal_strength": 0.6
+   },
+   "Zinc": {
+    "color": "Street/FrontRoofPictures/zinc_color.jpg",
+    "normal": "Street/FrontRoofPictures/zinc_normal.jpg",
+    "orm": "Street/FrontRoofPictures/zinc_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 27180,
+  "box_cm": [
+   [
+    -193.2,
+    -193.2,
+    -4.0
+   ],
+   [
+    201.4,
+    199.5,
+    829.5
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontWaterTankLow",
+  "kind": "static_mesh",
+  "title": "Lower wooden water tank",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_roofs.py",
+  "changes": "Made by us, with the CC0 textures weathered_brown_planks from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontWaterTankLow/FrontWaterTankLow.glb",
+    "sha256": "a3fe5ca4c19ace6ee3617c0d5c779306da85ac12b9786f0ca4dc1482c6aae8f1",
+    "bytes": 1008628
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_color.jpg",
+    "sha256": "4a3cfa2cb8eaf8de080ad23c4142407866542bca5d4d35139d05f87bcc7249aa",
+    "bytes": 183392
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_normal.jpg",
+    "sha256": "f0ab67937197494e01f82bb2250abd4047cf9f373d65cfefb8b07b5fbc0b10b6",
+    "bytes": 484865
+   },
+   {
+    "path": "Street/FrontRoofPictures/iron_orm.jpg",
+    "sha256": "26876ba6d0a5cf5d2c56da6dcd341517ab28191f668430e1320e5a38744fefc1",
+    "bytes": 181047
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_color.jpg",
+    "sha256": "4f3e820dffd699185ee1a123b7a57cba501efd037b14e8817af6f9d96aa56802",
+    "bytes": 261553
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_normal.jpg",
+    "sha256": "cbf3cc933c9be715fb5460faa698ad68399c674197c480471ddc4df3ef58b71b",
+    "bytes": 771771
+   },
+   {
+    "path": "Street/FrontRoofPictures/rust_orm.jpg",
+    "sha256": "ca6b5ef2813c304594e938ed746655849d9e4e474b36d63bfe6028242bf70063",
+    "bytes": 323337
+   },
+   {
+    "path": "Street/FrontRoofPictures/staves_color.jpg",
+    "sha256": "b4398e588a88565dff251bbfd0fa0496d1a79cf9ea630e48cb554a94a940aea7",
+    "bytes": 396244
+   },
+   {
+    "path": "Street/FrontRoofPictures/staves_normal.jpg",
+    "sha256": "ae39eb7ffd95f2c74764cbbfae824285a6162257f6f0906300fb5acdcb688ca8",
+    "bytes": 2044590
+   },
+   {
+    "path": "Street/FrontRoofPictures/staves_orm.jpg",
+    "sha256": "1e5f6c8226512ca75dae83ca1e483f76896eeeaf966b8fd1e56f5d44c3efc2e8",
+    "bytes": 159557
+   },
+   {
+    "path": "Street/FrontRoofPictures/zinc_color.jpg",
+    "sha256": "bec615e225b7cccb52a3d5e2163b93fe940fe40106f463d22f5d30e03b09f5fc",
+    "bytes": 143617
+   },
+   {
+    "path": "Street/FrontRoofPictures/zinc_normal.jpg",
+    "sha256": "6df729d6119d2e9468df7a3f7bf3f63b187c5b7463bb4aca1c7df4f7a813ce56",
+    "bytes": 442959
+   },
+   {
+    "path": "Street/FrontRoofPictures/zinc_orm.jpg",
+    "sha256": "3cbe53bb87d5e3f92ce9b2df1b0fafd05cf26177308ce5b0eea1725a8245f5fb",
+    "bytes": 114726
+   },
+   {
+    "path": "Surfaces/weathered_brown_planks/weathered_brown_planks_arm_2k.jpg",
+    "sha256": "61fbdcbd05b7fd66f11f691833dbca6fe458038e97695cfd4b8a96c4e0425311",
+    "bytes": 824806,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_brown_planks/weathered_brown_planks_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_brown_planks/weathered_brown_planks_diff_2k.jpg",
+    "sha256": "070ebc4c56a6729ca73a791f7cd3bab7670eb03bfa9ac0218864a554228bcc30",
+    "bytes": 911358,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_brown_planks/weathered_brown_planks_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/weathered_brown_planks/weathered_brown_planks_nor_gl_2k.jpg",
+    "sha256": "1c4882afd62de8da66b6e0730894e1a08db1e0cdd2370bd8bce77a6935d8812b",
+    "bytes": 1029733,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_brown_planks/weathered_brown_planks_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontWaterTankLow/FrontWaterTankLow.glb",
+  "materials": {
+   "Roof": {
+    "color": "Surfaces/weathered_brown_planks/weathered_brown_planks_diff_2k.jpg",
+    "normal": "Surfaces/weathered_brown_planks/weathered_brown_planks_nor_gl_2k.jpg",
+    "orm": "Surfaces/weathered_brown_planks/weathered_brown_planks_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.63,
+     0.62
+    ]
+   },
+   "Rust": {
+    "color": "Street/FrontRoofPictures/rust_color.jpg",
+    "normal": "Street/FrontRoofPictures/rust_normal.jpg",
+    "orm": "Street/FrontRoofPictures/rust_orm.jpg",
+    "tint": [
+     0.85,
+     0.82,
+     0.8
+    ]
+   },
+   "Stave": {
+    "color": "Street/FrontRoofPictures/staves_color.jpg",
+    "normal": "Street/FrontRoofPictures/staves_normal.jpg",
+    "orm": "Street/FrontRoofPictures/staves_orm.jpg",
+    "normal_strength": 0.9,
+    "tint": [
+     1.1,
+     0.93,
+     0.76
+    ]
+   },
+   "Steel": {
+    "color": "Street/FrontRoofPictures/iron_color.jpg",
+    "normal": "Street/FrontRoofPictures/iron_normal.jpg",
+    "orm": "Street/FrontRoofPictures/iron_orm.jpg",
+    "tint": [
+     0.15,
+     0.115,
+     0.1
+    ],
+    "normal_strength": 0.6
+   },
+   "Zinc": {
+    "color": "Street/FrontRoofPictures/zinc_color.jpg",
+    "normal": "Street/FrontRoofPictures/zinc_normal.jpg",
+    "orm": "Street/FrontRoofPictures/zinc_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 23168,
+  "box_cm": [
+   [
+    -163.7,
+    -163.7,
+    -4.0
+   ],
+   [
+    201.4,
+    169.5,
+    544.5
+   ]
+  ]
+ },
+ {
   "id": "Street/FrontWindowAirUnit",
   "kind": "static_mesh",
   "title": "Air conditioner in a window",

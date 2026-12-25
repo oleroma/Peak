@@ -71,12 +71,12 @@ def mixed(a, b, k):
 def keep(name, colour, height, rough, metal=0.0, occlusion=None, quality=86):
     """Writes colour (0..1 as seen on a screen), a normal map from `height` (in pixels) and occlusion, roughness, metal."""
     SHARED.mkdir(parents=True, exist_ok=True)
-    size = height.shape[0]
+    size = height.shape
     dx = (numpy.roll(height, -1, 1) - numpy.roll(height, 1, 1)) / 2
     dy = (numpy.roll(height, -1, 0) - numpy.roll(height, 1, 0)) / 2
     n = numpy.dstack([-dx, dy, numpy.ones_like(dx)])
     n /= numpy.linalg.norm(n, axis=2, keepdims=True)
-    orm = numpy.dstack([numpy.ones((size, size)) if occlusion is None else occlusion, numpy.broadcast_to(rough, (size, size)), numpy.broadcast_to(metal, (size, size))])
+    orm = numpy.dstack([numpy.ones(size) if occlusion is None else occlusion, numpy.broadcast_to(rough, size), numpy.broadcast_to(metal, size)])
     files = {}
     for role, picture, q in (("color", colour, quality), ("normal", n * 0.5 + 0.5, 88), ("orm", orm, 82)):
         path = SHARED / f"{name}_{role}.jpg"
@@ -1480,6 +1480,290 @@ def FrontMeters():
         iron.run([(-65, 0.2, z), (-63.2, 0.5, z), (-62.3, 6, z), (-61, 11, z), (-58, 11.9, z), (-55, 11, z), (-53.7, 6, z), (-52.8, 0.5, z), (-51, 0.2, z)], flat_bar(2.6, 0.35, 0.08), "Rust", (0, 1, 0.01))
     iron.done()
     done(kit, "Four electric meters with their pipes")
+
+
+# ---------------------------------------------------------------- on the roof
+
+PLANKS = [80, 237, 393, 552, 710, 868, 1025, 1181, 1338, 1496, 1653, 1813, 1973]  # borders between the boards of weathered_brown_planks at 2k
+HOOPS = [0.022, 0.060, 0.100, 0.143, 0.190, 0.241, 0.298, 0.362, 0.435, 0.518, 0.614, 0.726, 0.855, 0.962]  # of the tank's height, closer below where the water presses
+
+
+def picture_staves():
+    """Eight staves of a water tank from its foot to its rim: grey cedar with black runs under the hoops and a wet foot.
+    The boards are cut out of weathered_brown_planks (Poly Haven, CC0)."""
+    from scipy.ndimage import zoom
+    w, h, n = 1024, 2048, 128
+    source = numpy.asarray(Image.open(street.on_disk(street.surface("weathered_brown_planks")["color"])).convert("RGB"), float) / 255
+    r = numpy.random.default_rng(91)
+    out = numpy.zeros((h, w, 3))
+    for k, plank in enumerate(r.permutation(12)[:8]):
+        a, b = PLANKS[plank] + 5, PLANKS[plank + 1] - 5
+        board = numpy.roll(source[a:b], r.integers(2048), 1).transpose(1, 0, 2)
+        board = numpy.concatenate([board, board[::-1]])
+        board = numpy.asarray(Image.fromarray((board * 255).astype(numpy.uint8)).resize((n, h), Image.LANCZOS), float) / 255
+        out[:, k * n:(k + 1) * n] = board * r.uniform(0.86, 1.12)
+    grey = out.mean(2, keepdims=True)
+    y = (1 - (numpy.arange(h) + 0.5) / h)[:, None]  # 0 at the foot, 1 at the rim
+    out = out * 0.42 + grey * numpy.array([1.02, 1.0, 0.955]) * 0.58
+    out = out * (0.86 + 0.30 * y[..., None])  # the sun bleaches it above
+    x = numpy.arange(w)[None, :]
+    long = noise(2048, 6, 700, 1.0, 92, (1, 14))[:, :w]
+    fine = noise(2048, 2, 30, 0.8, 93, (1, 10))[:, :w]
+    each = numpy.repeat(r.uniform(-1, 1, 8), n)[None, :]  # every stave drinks differently
+    foot = ramp(0.16 + 0.07 * each + 0.05 * long - y, -0.03, 0.10)
+    out = mixed(out, out * [0.46, 0.44, 0.42], foot * 0.9)
+    runs = ramp(long + 0.35 * fine + 0.35 * each, 0.55, 1.35)
+    out = mixed(out, out * [0.45, 0.42, 0.40], runs * 0.8)
+    pale = ramp(-long - 0.3 * each, 0.7, 1.5)
+    out = mixed(out, out * 1.22, pale * 0.6)
+    column = noise(2048, 4, 60, 0.7, 94)[7, :w][None, :]
+    for hoop in HOOPS:
+        d = hoop - y  # below the hoop
+        length = 0.045 + 0.05 * ramp(column + 0.4 * each, -0.6, 1.2)
+        stain = numpy.where(d > 0, numpy.exp(-numpy.maximum(d, 0) / length), numpy.exp(-numpy.abs(d) / 0.0035)) * ramp(column + 0.4 * fine, -0.5, 0.9)
+        out = mixed(out, out * [0.55, 0.42, 0.33], numpy.clip(stain, 0, 1) * 0.75)
+    edge = numpy.minimum(x % n, n - 1 - x % n) / n
+    out *= (0.55 + 0.45 * ramp(edge, 0.0, 0.035))[..., None]
+    light = out.mean(2)
+    height = 5.0 * (light - soft_free(light, 9)) * 4 + 0.25 * fine
+    return keep("staves", out, height, 0.80 - 0.18 * foot + 0.05 * fine, quality=82)
+
+
+def soft_free(x, pixels):
+    """Blurs a picture of any size."""
+    from scipy.ndimage import gaussian_filter
+    return gaussian_filter(x, pixels, mode="wrap")
+
+
+def picture_tar():
+    """Rolled tar paper with grit, laid in three strips of 100 cm along u: black glue at the laps, dried puddles, dust. Covers 300 cm
+    and goes on at every side."""
+    s = 1024
+    wide, mid, fine, grit = noise(s, 120, 900, 1.3, 101), noise(s, 14, 160, 1.2, 102), noise(s, 3, 14, 0.6, 103), noise(s, 1.9, 3.2, 0.0, 104)
+    v = (1 - (numpy.arange(s) + 0.5) / s)[:, None] * 3  # strips, from below
+    lap = (v + 0.018 * mid) % 1.0
+    glue = numpy.maximum(ramp(lap, 0.955, 0.985), ramp(-lap, -0.022, -0.004)) * ramp(noise(s, 8, 120, 1.1, 105), -1.6, 0.2)
+    c = numpy.ones((s, s, 3)) * [0.235, 0.232, 0.228]
+    strip = numpy.floor(v).astype(int) % 3
+    c = c * numpy.array([0.93, 1.06, 1.0])[strip][..., None] * (1 + 0.13 * wide + 0.08 * mid + 0.05 * fine + 0.12 * grit)[..., None]
+    dust = ramp(wide + 0.5 * mid, 0.1, 1.2)
+    c = mixed(c, [0.40, 0.375, 0.34], dust * 0.42)
+    level = noise(s, 90, 420, 1.6, 106) + 0.10 * mid
+    pool, rim = ramp(level, 0.62, 0.70), numpy.exp(-((level - 0.62) / 0.035) ** 2)
+    c = mixed(c, c * [0.80, 0.78, 0.74] + [0.035, 0.03, 0.022], pool)
+    c = mixed(c, [0.44, 0.415, 0.37], rim * 0.40)
+    c = mixed(c, [0.085, 0.083, 0.082], glue * 0.85)
+    height = 0.55 * grit + 0.5 * fine * 0.6 + 1.3 * soft(mid, 3) + 1.6 * soft(glue, 1.2)
+    return keep("tar", c, height, 0.88 - 0.42 * glue - 0.10 * pool + 0.04 * fine)
+
+
+def picture_silver():
+    """The same roof under aluminium paint, as so many in New York: worn through at the laps and where water stands."""
+    s = 1024
+    tar = picture_tar()
+    under = numpy.asarray(Image.open(tar["color"]).convert("RGB"), float) / 255
+    wide, mid, fine, brush = noise(s, 120, 900, 1.3, 111), noise(s, 14, 160, 1.2, 112), noise(s, 3, 14, 0.6, 113), noise(s, 3, 60, 0.9, 114, (9, 1))
+    v = (1 - (numpy.arange(s) + 0.5) / s)[:, None] * 3
+    lap = v % 1.0
+    worn = ramp(noise(s, 4, 220, 1.35, 115) + 0.5 * numpy.exp(-numpy.minimum(lap, 1 - lap) / 0.03) + 0.35 * wide, 0.72, 0.95)
+    c = numpy.ones((s, s, 3)) * [0.56, 0.57, 0.575] * (1 + 0.08 * wide + 0.05 * mid + 0.05 * brush)[..., None]
+    dirt = ramp(-wide + 0.6 * mid, 0.0, 1.3)
+    c = mixed(c, [0.40, 0.385, 0.36], dirt * 0.6)
+    c = mixed(c, under, worn)
+    return keep("silver", c, 0.6 * soft(mid, 3) * 1.6 + 0.5 * brush + 0.4 * fine - 0.8 * soft(worn, 1), 0.52 + 0.30 * worn + 0.12 * dirt, metal=0.35 * (1 - worn) * (1 - 0.6 * dirt))
+
+
+def i_beam(wide, high, flange=1.4, web=1.0):
+    """Section of a steel beam, (across, up)."""
+    w, h, t = wide / 2, high / 2, web / 2
+    return [(-w, -h), (w, -h), (w, -h + flange), (t, -h + flange), (t, h - flange), (w, h - flange), (w, h), (-w, h), (-w, h - flange), (-t, h - flange), (-t, -h + flange), (-w, -h + flange)]
+
+
+def circle(radius, z, n, x=0.0, y=0.0, wobble=0.0, seed=0):
+    return [(x + radius * math.cos(2 * math.pi * k / n), y + radius * math.sin(2 * math.pi * k / n), z + wobble * math.sin(2 * math.pi * k / n * 2 + seed)) for k in range(n)]
+
+
+def staves(kit, slot, radius, z0, high, count, taper=0.985, thick=6.0, columns=8):
+    """The wooden wall of a tank: each stave a board of its own, one column of the picture."""
+    bm, r = bmesh.new(), kit.random
+    layer = bm.loops.layers.uv.new("UVMap")
+    order = []
+    while len(order) < count:
+        mix = list(range(columns))
+        r.shuffle(mix)
+        if order and mix[0] == order[-1]:
+            mix.reverse()
+        order += mix
+    for i in range(count):
+        a = 2 * math.pi * i / count
+        out, along = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
+        half = radius * math.tan(math.pi / count) - 0.12
+        push, flip, col = r.uniform(-0.35, 0.35), r.choice((-1, 1)), order[i]
+        section = [(-half, -thick), (half, -thick), (half, -0.7), (half - 0.7, 0), (-half + 0.7, 0), (-half, -0.7)]
+        rings = []
+        for z, k in ((z0 - r.uniform(0, 1.2), 1.0), (z0 + high + r.uniform(-1.4, 0.6), taper)):
+            rings.append([bm.verts.new(out * ((radius + push + d) * k) + along * (t * k) + V((0, 0, z))) for t, d in section])
+        n = len(section)
+        faces = [([rings[0][j], rings[0][(j + 1) % n], rings[1][(j + 1) % n], rings[1][j]], [(section[j][0], 0), (section[(j + 1) % n][0], 0), (section[(j + 1) % n][0], 1), (section[j][0], 1)]) for j in range(n)]
+        faces += [(ring, [(t, top + (d / high) * (1 if top == 0 else -1) * -1) for t, d in section]) for ring, top in ((rings[0], 0), (rings[1], 1))]
+        for ring, uvs in faces:
+            f = bm.faces.new(ring)
+            f.smooth = False
+            for loop, (t, v) in zip(f.loops, uvs):
+                loop[layer].uv = ((col + 0.5 + flip * t / half * 0.47) / columns, min(max(v, 0.001), 0.999))
+    return kit.add(bm, slot, uv="keep", smooth=False)
+
+
+def cone_roof(kit, slot, radius, z, rise, sides, wood, over=14.0, cap="Zinc"):
+    """A flat cone of boards: a panel for each side, strips over the seams, a cap."""
+    r = kit.random
+    for i in range(sides):
+        a0, a1 = 2 * math.pi * (i + 0.02) / sides, 2 * math.pi * (i + 0.98) / sides
+        lift = r.uniform(0, 0.9)
+        big, small = radius + over + r.uniform(-1.0, 1.0), 16.0
+        bm = bmesh.new()
+        corner = lambda q, a, h: (q * math.cos(a), q * math.sin(a), z + rise * (1 - (q - small) / (radius + over - small)) + lift + h)
+        rings = [[bm.verts.new(corner(big, a0, h)), bm.verts.new(corner(big, a1, h)), bm.verts.new(corner(small, a1, h)), bm.verts.new(corner(small, a0, h))] for h in (0, 2.2)]
+        for k in range(4):
+            bm.faces.new((rings[0][k], rings[0][(k + 1) % 4], rings[1][(k + 1) % 4], rings[1][k]))
+        bm.faces.new(rings[0]); bm.faces.new(rings[1])
+        kit.add(bm, slot, shift="random", smooth=False)
+    iron = Iron(kit, [wood, cap], 150, 7)
+    for i in range(sides):
+        a = 2 * math.pi * i / sides
+        out = V((math.cos(a), math.sin(a), 0))
+        iron.bar(out * (radius + over + 1.5) + V((0, 0, z + 3.0)), out * 18 + V((0, 0, z + rise + 3.0)), 7.5, 1.8, wood, broad=(out * 0.4 + V((0, 0, 1))), edge=0.3)
+    iron.done()
+    kit.lathe((0, 0, z + rise), [(30, -4.6), (30.6, -4.0), (12, 6.5), (9, 8.0), (9, 15), (13, 15.5), (13, 17), (4, 22), (0, 23)], cap, sides=20)
+
+
+def water_tank(name, seed, radius, high, legs, spread, roof, title, tint=None, roof_sides=16):
+    """New York's sign: cedar staves in iron hoops on a steel frame."""
+    kit = fronts.Kit(name, seed)
+    own(kit, "Stave", "staves", 0, normal_strength=0.9, **({"tint": tint} if tint else {}))
+    if roof == "tar":
+        kit.use("Roof", "clean_asphalt", tile=210, tint=[0.62, 0.60, 0.58])
+    else:
+        kit.use("Roof", "weathered_brown_planks", tile=190, tint=[0.62, 0.63, 0.62])
+    own(kit, "Steel", "iron", 130, tint=[0.15, 0.115, 0.10], normal_strength=0.6)
+    own(kit, "Rust", "rust", 120, tint=[0.85, 0.82, 0.8])
+    own(kit, "Zinc", "zinc", 110)
+    r = kit.random
+    iron = Iron(kit, ["Steel", "Rust", "Zinc", "Roof"], 130, seed)
+    beam, cross, wood = 30.0, 18.0, 12.0
+    z_main = legs + beam / 2
+    z_cross = legs + beam + cross / 2
+    z_wood = legs + beam + cross
+    z0 = z_wood + wood - 6  # the staves reach a little below the floor
+    # Legs with feet, struts, crossed rods with turnbuckles.
+    corners = [(-spread, -spread), (spread, -spread), (spread, spread), (-spread, spread)]
+    for x, y in corners:
+        iron.run([(x, y, 14), (x, y, legs * 0.5), (x, y, legs)], i_beam(18, 18), ["Steel", "Steel"], (0, 1, 0))
+        iron.plate((x, y, 13), (0, 0, 1), 34, 34, 2.4, "Rust", up=(0, 1, 0), edge=0.4)
+        iron.run([(x, y, -2), (x, y, 6), (x, y, 13)], flat_bar(50, 50, 2), "Roof", (0, 1, 0), scale=[1.12, 1.0, 0.92])
+        iron.plate((x, y, legs - 1.6), (0, 0, 1), 26, 26, 1.6, "Steel", up=(0, 1, 0))
+        for a in (-12, 12):
+            for b in (-12, 12):
+                iron.nut((x + a, y + b, 15.4), (0, 0, 1), 1.7, "Rust", 1.6)
+    levels = [legs * 0.5] if legs > 200 else []
+    for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]):
+        d = V((bx - ax, by - ay, 0)).normalized()
+        out = V((d.y, -d.x, 0))
+        for z in levels:
+            iron.run([V((ax, ay, z)) + d * 9 + out * 3, V((bx, by, z)) - d * 9 + out * 3], angle_iron(9, 0.9), "Steel", (0, 0, 1))
+        for base, top in ([(20, legs * 0.5 - 4), (legs * 0.5 + 6, legs - 6)] if levels else [(20, legs - 6)]):
+            for m, (p, q) in enumerate((((ax, ay, base), (bx, by, top)), ((bx, by, base), (ax, ay, top)))):
+                p, q = V(p) + out * (6.5 + 2.6 * m), V(q) + out * (6.5 + 2.6 * m)
+                e = (q - p).normalized()
+                iron.rod([p + e * 8, q - e * 8], 1.1, "Rust" if r.random() < 0.4 else "Steel", 6)
+                c = p.lerp(q, 0.36)
+                iron.run([c - e * 11, c - e * 9, c + e * 9, c + e * 11], round_bar(1.0, 6), "Rust", out, scale=[1.4, 2.4, 2.4, 1.4])
+                for end, s in ((p, 1), (q, -1)):
+                    iron.plate(end + e * s * 9 - out * 1.0, out, 13, 13, 1.0, "Steel", up=e)
+    # Beams under the tank, then timbers, then the floor.
+    for y in (-spread, spread):
+        iron.run([(-radius - 6, y, z_main), (0, y, z_main - 0.4), (radius + 6, y, z_main)], i_beam(16, beam, 1.7, 1.1), ["Steel", "Steel"], (0, 0, 1))
+        for x in (-spread, spread):
+            iron.plate((x, y - 7.4, z_main), (0, -1, 0), 14, beam - 5, 0.9, "Rust")
+            iron.plate((x, y + 7.4, z_main), (0, 1, 0), 14, beam - 5, 0.9, "Rust")
+    n = 7
+    for i in range(n):
+        x = (i / (n - 1) - 0.5) * 2 * (radius - 24)
+        half = math.sqrt(max((radius + 4) ** 2 - x * x, 900))
+        iron.run([(x, -half, z_cross), (x, half, z_cross)], i_beam(10, cross, 1.2, 0.8), "Rust" if r.random() < 0.3 else "Steel", (0, 0, 1))
+    n = 9
+    for i in range(n):
+        y = (i / (n - 1) - 0.5) * 2 * (radius - 14)
+        half = math.sqrt(max((radius - 7) ** 2 - y * y, 900))
+        kit.box((-half, y - 5, z_wood), (half, y + 5, z_wood + wood), "Roof" if roof != "tar" else "Stave", bevel=0.6, grain="x", shift="random")
+    kit.lathe((0, 0, z_wood + wood), [(0, 0), (radius - 5, 0), (radius - 5, 5), (0, 5)], "Roof", sides=40)
+    count = round(2 * math.pi * radius / 14.4)
+    staves(kit, "Stave", radius, z0, high, count)
+    for k, t in enumerate(HOOPS):
+        z = z0 + high * t
+        at = (radius + 0.75) * (1 - 0.015 * t)
+        ring = [(at * math.cos(a), at * math.sin(a), z + 0.5 * math.sin(2 * a + k) + 0.25 * math.sin(5 * a + 2 * k)) for a in (2 * math.pi * (j + 0.5) / count for j in range(count))]
+        iron.run(ring, round_bar(0.95, 6), "Rust" if k % 3 else "Steel", (0, 0, 1), closed=True)
+        for m in range(2):  # the shoes that draw the hoop tight
+            a = 0.7 + 2.4 * k + m * math.pi + r.uniform(-0.2, 0.2)
+            c, d = V((math.cos(a), math.sin(a), 0)) * (at + 1.4) + V((0, 0, z)), V((-math.sin(a), math.cos(a), 0))
+            iron.run([c - d * 5, c - d * 2, c + d * 2, c + d * 5], flat_bar(5.4, 3.6, 0.8), "Rust", (0, 0, 1) if False else V((math.cos(a), math.sin(a), 0)), scale=[0.7, 1, 1, 0.7])
+            for s in (-1, 1):
+                iron.rod([c + d * s * 4 + V((0, 0, s * 1.6)), c + d * s * 12 + V((0, 0, s * 1.6))], 0.95, "Rust", 6)
+                iron.run([c + d * s * 6 + V((0, 0, s * 1.6)), c + d * s * 8 + V((0, 0, s * 1.6))], round_bar(1.9, 6), "Rust", (0, 0, 1))
+    top = z0 + high
+    cone_roof(kit, "Roof", radius * 0.985, top - 3.5, radius * 0.50, roof_sides, "Roof" if roof != "tar" else "Stave")
+    # A hatch in the roof, beside the ladder.
+    slope = math.atan2(radius * 0.50, radius)
+    y_hatch = radius * 0.60
+    z_hatch = top - 3.5 + radius * 0.50 * (1 - (y_hatch - 16) / (radius + 14 - 16))
+    kit.box((-34, y_hatch - 36, z_hatch - 3), (34, y_hatch + 36, z_hatch + 13), "Roof", bevel=1.0, turn=("x", -math.degrees(slope), (0, y_hatch, z_hatch)), grain="y")
+    kit.box((-38, y_hatch - 40, z_hatch + 13.2), (38, y_hatch + 40, z_hatch + 17), "Zinc", bevel=0.8, turn=("x", -math.degrees(slope), (0, y_hatch, z_hatch)), grain="y")
+    # The ladder on the side of the street.
+    y = radius + 17
+    way = 44.0
+    for s in (-1, 1):
+        iron.run([(s * way / 2, y, 1), (s * way / 2, y, legs), (s * way / 2, y, top - 60), (s * way / 2, y, top + 34), (s * way / 2, y - 16, top + 48), (s * way / 2, y - 44, top + 44), (s * way / 2, y - 60, top + 16)], flat_bar(5.0, 1.1, 0.2), ["Steel", "Steel", "Rust", "Steel", "Steel", "Steel"], (1, 0, 0))
+        zs = [z0 + high * t for t in (0.08, 0.36, 0.66, 0.93)] + [legs - 12]
+        for z in zs:
+            back = radius - 1 if z > legs else spread + 8
+            iron.bar((s * (way / 2 + 1), back - 4, z), (s * (way / 2 + 1), y + 2, z), 4.0, 0.8, "Steel", broad=(1, 0, 0), rust=0.3)
+    z = 30.0
+    while z < top + 20:
+        iron.rod([(-way / 2 - 0.8, y, z), (way / 2 + 0.8, y, z)], 1.0, "Rust" if r.random() < 0.35 else "Steel", 6)
+        z += 30.5
+    # The riser in its tin box, pipes with a valve, the overflow.
+    side = 25.0
+    levels = [0, 4, legs * 0.33, legs * 0.66, z_wood + 2]
+    iron.run([(0, 0, z) for z in levels], flat_bar(2 * side, 2 * side, 1.2), "Zinc", (0, 1, 0))
+    for z in levels[1:-1]:
+        iron.run([(0, 0, z - 1.4), (0, 0, z + 1.4)], flat_bar(2 * side + 1.4, 2 * side + 1.4, 0.8), "Zinc", (0, 1, 0))
+    iron.run([(0, 0, -1), (0, 0, 7)], flat_bar(2 * side + 12, 2 * side + 12, 2), "Roof", (0, 1, 0), scale=[1.15, 0.94])
+    for x, yy, radius_, run_ in ((46, 26, 5.6, 150), (52, -34, 4.0, 120)):
+        iron.rod(rounded([(x, yy, z_wood + wood), (x, yy, 22), (x + run_, yy, 22), (x + run_, yy, -4)], 14, 5), radius_, "Zinc" if radius_ < 5 else "Steel", 12, broad=(0, 1, 0))
+        for t in (0.35, 0.8):
+            iron.run([(x + run_ * t, yy, 0), (x + run_ * t, yy, 17.5)], flat_bar(9, 12, 0.6), "Stave" if False else "Roof", (0, 1, 0))
+        iron.run([(x + run_ * 0.55 - 6, yy, 22), (x + run_ * 0.55 - 5, yy, 22), (x + run_ * 0.55 + 5, yy, 22), (x + run_ * 0.55 + 6, yy, 22)], round_bar(1, 12), "Rust", (0, 0, 1), scale=[radius_ + 3.4, radius_ + 3.6, radius_ + 3.6, radius_ + 3.4])
+        iron.rod([(x + run_ * 0.55, yy, 22), (x + run_ * 0.55, yy, 42)], 1.2, "Rust", 8)
+        iron.run([(x + run_ * 0.55 + 9 * math.cos(k * math.pi / 8), yy + 9 * math.sin(k * math.pi / 8), 40) for k in range(16)], round_bar(1.0, 6), "Rust", (0, 0, 1), closed=True)
+        iron.bar((x + run_ * 0.55 - 9, yy, 40), (x + run_ * 0.55 + 9, yy, 40), 1.6, 0.8, "Rust")
+    a = -0.55
+    c = V((math.cos(a), math.sin(a), 0))
+    iron.rod(rounded([c * (radius - 5) + V((0, 0, top - 22)), c * (radius + 14) + V((0, 0, top - 22)), c * (radius + 14) + V((0, 0, top - 95))], 9, 4), 4.4, "Zinc", 12, broad=(-c.y, c.x, 0))
+    b = V((math.cos(2.6), math.sin(2.6), 0))
+    iron.rod([b * (radius + 2.4) + V((0, 0, top - 6)), b * (radius + 3.2) + V((0, 0, z0 + high * 0.5)), b * (radius + 3) + V((0, 0, z0 - 4)), b * (radius - 20) + V((0, 0, legs + 10))], 1.4, "Zinc", 8, broad=(-b.y, b.x, 0))
+    iron.done()
+    done(kit, title, max_texture=2048, lods=[1.0, 0.4, 0.15])
+
+
+@model
+def FrontWaterTank():
+    water_tank("FrontWaterTank", 51, 180.0, 366.0, 300.0, 120.0, "tar", "Wooden water tank on a steel frame")
+
+
+@model
+def FrontWaterTankLow():
+    water_tank("FrontWaterTankLow", 52, 150.0, 300.0, 96.0, 102.0, "wood", "Lower wooden water tank", tint=[1.10, 0.93, 0.76], roof_sides=12)
 
 
 # ---------------------------------------------------------------- building
