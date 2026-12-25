@@ -134,6 +134,7 @@ struct Carrier
 		now.AtEdge = Way.AtEdge;
 		now.RollDeg = Lean;
 		now.Shots = Shots;
+		now.Side = hand;
 		const ShapeFrame held = CarriedOver(Handling.Update(now, dt).Gun, Id, Change, Peek.Holding());
 		const ShapeFrame dip = TurnedFrame({}, {Way.DipDeg, 0, 0});
 		Grip = eye + aside + canted.Turn(carry + turned.Turn(held.Origin - Vec3{Way.BackCm, 0, 0} - carry));
