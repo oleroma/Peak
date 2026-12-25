@@ -4092,7 +4092,7 @@ private:
 		}
 		const Frame shade = plumb({x0 + 40, y0 + 200, top});
 		Add(shade, {-1, -1, -70}, {1, 1, 0}, Surface::Steel);
-		Add(shade, {-20, -20, -92}, {20, 20, -70}, Surface::White);
+		Add(shade, {-20, -20, -92}, {20, 20, -70}, Surface::WarmLight); // the one lamp that still burns in here
 		// The rug crept downhill and folded up.
 		Add(Wreck, {x0 - 60, y0 + 120, z}, {x0 + 150, y0 + 285, z + 1.2}, Surface::Fabric);
 		Add(Wreck, {x0 - 52, y0 + 128, z + 1.2}, {x0 + 142, y0 + 277, z + 1.6}, Surface::White);
