@@ -104,6 +104,10 @@ private:
 	bool WaitsForFire(const APeakCharacter& Me, const FVector& Way);
 	/** Steps out of a narrow place when a mate stands close by: one burst must not get them all. */
 	bool LeavesDoorway(const APeakCharacter& Me);
+	/** Is there space for a whole body one step that way? */
+	bool HasRoom(const APeakCharacter& Me, const APeakGameMode& Mode, const FVector& Way) const;
+	/** Nobody walks on the spot: against a wall or a mate he steps round it at once. */
+	void GetUnstuck(const APeakCharacter& Me, double DeltaSeconds);
 	bool HasArrived() const { return Route.Num() > 0 && RouteIndex >= Route.Num(); }
 	void ClearRoute();
 	void Begin(EErrand NewErrand);
@@ -121,6 +125,20 @@ private:
 	/** The enemy keeps coming out at one place: fire at that edge, another angle, or straight up to it. */
 	void AnswerLooks(const APeakCharacter& Me, const APeakGameMode& Mode);
 	bool IsPushing() const { return Now < PushUntil; }
+	/** Straight up to the place, gun raised, after a word to the others. */
+	void StartPush(const APeakCharacter& Me);
+	/** The enemy's magazine is out: a moment to come out, or to run at him. */
+	void UseHisReload(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** Somebody who can see the edge keeps the enemy's head down while I reload. */
+	void AskForCover(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** How long to stay with the gun on the place where he went out of sight. */
+	void PlanHold(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** Mates who are after the same enemy. */
+	TArray<APeakBot*> Partners(const APeakCharacter& Me, const APeakGameMode& Mode) const;
+	/** The next place to look for him, one that no mate has seen or is on the way to. */
+	int32 PickSearch(const APeakCharacter& Me, const APeakGameMode& Mode);
+	/** A mate runs, reloads or bandages: somebody has to keep the enemy busy. */
+	bool NeedsCover(const APeakCharacter& Me, const APeakGameMode& Mode) const;
 	bool HasRoundsToSpare(const APeakCharacter& Me) const;
 	/** Round the side or straight at the enemy, while the others keep his head down. */
 	bool MateMoves(const APeakCharacter& Me, const APeakGameMode& Mode) const;
@@ -171,6 +189,17 @@ private:
 	double LastHit = -1000.0;
 	PeakCore::Nerve Nerves;
 	double LastCrack = -1000.0;
+	struct FLookedAt
+	{
+		FVector Place = FVector::ZeroVector;
+		double Time = 0.0;
+	};
+	TArray<FLookedAt> LookedPlaces; // on this hunt, the newest last
+	double HoldUntil = 0.0;
+	bool bCoversMate = false;       // see NeedsCover
+	double ExposedAt = 0.0;
+	double NextCovering = 0.0;
+	double ReloadFrom = -1.0;       // when he understands that the enemy reloads, negative when there is nothing to it
 	double HideUntil = 0.0;   // the longest that he stays where he took cover
 	double FireWaitSince = 0.0;
 	double FireFreeUntil = 0.0;
@@ -213,6 +242,7 @@ private:
 	{
 		double LastShot = -1000.0;
 		bool bFired = false; // ever
+		bool bReloads = false;
 		PeakCore::WeaponId Gun = PeakCore::WeaponId::Count;
 		int32 Ammo = 0;
 	};
@@ -247,6 +277,10 @@ private:
 	double StuckSince = 0.0;
 	double LastWalk = 0.0;
 	int32 StuckCount = 0;
+	double BlockedFor = 0.0;                // pushing against something, see GetUnstuck
+	double DetourUntil = -10.0;
+	int32 DetourTries = 0;
+	FVector DetourWay = FVector::ZeroVector;
 	double SidestepUntil = 0.0;
 	double SidestepSide = 1.0;
 	double StrafeUntil = 0.0;

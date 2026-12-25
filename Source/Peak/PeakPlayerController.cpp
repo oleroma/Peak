@@ -1,9 +1,11 @@
 #include "PeakPlayerController.h"
 
 #include "AudioDevice.h"
-#include "Core/Credits.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "Core/Lean.h"
 #include "Core/Quality.h"
+#include "Core/Screens.h"
 #include "Core/Weapons.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -13,9 +15,11 @@
 #include "Misc/Paths.h"
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
+#include "PeakHud.h"
 #include "PeakQuality.h"
 #include "PeakStory.h"
 
+#include <algorithm>
 #include <initializer_list>
 
 using namespace PeakCore;
@@ -31,21 +35,15 @@ constexpr float MaxSensitivity = 12.0f;
 constexpr double MenuRepeatDelay = 0.4;
 constexpr double MenuRepeatInterval = 0.07;
 
-/** The lines of the settings menu, from top to bottom. */
-enum EMenuRow : int32
-{
-	RowGraphics, RowBrightness, RowFov, RowCameraMotion, RowVolume,
-	RowMouse, RowStick, RowAimScale,
-	RowGyroOn, RowGyroYaw, RowGyroPitch, RowGyroLean, RowLeanMode, RowInvertPitch, RowInvertLean,
-	RowHoldGyro, RowRecentre,
-	RowControls, RowReset, RowCredits, RowResume, RowQuit, RowCount
-};
-
-/** A line that holds a setting. The others do something when pressed. */
-static bool IsSetting(int32 Row)
-{
-	return Row < RowHoldGyro;
-}
+constexpr double MinKeyLean = 0.2;
+constexpr double WheelLean = 0.1;       // one click, as a share of the full lean
+constexpr double TrialReachDeg = 60.0;  // from the middle of the field to its edge
+constexpr double EndReadSeconds = 3.0;  // nobody skips the last screen by accident
+constexpr double ReturnAfter = 0.8;     // seconds dead before a press counts, or the last shot would be one
+// Above the roofs south of the towers, with the fallen one leaning in the right half of the picture.
+const FVector TitleFrom(-1500.0, 7000.0, 6000.0);
+const FRotator TitleTowards(-9.0, -86.0, 0.0);
+constexpr float TitleFov = 80.0f;
 
 /** Radial deadzone, rescaled so that motion starts from zero at its edge. */
 static FVector2D ShapeStick(const FVector2D& Raw, double Deadzone, double Curve)
@@ -60,17 +58,17 @@ void APeakCamera::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTime)
 {
 	Super::UpdateViewTarget(OutVT, DeltaTime);
 	const float Zoom = FMath::Tan(FMath::DegreesToRadians(FieldOfView * 0.5f)) / FMath::Tan(FMath::DegreesToRadians(PeakDefaults::FieldOfView * 0.5f));
-	OutVT.POV.FOV = FMath::RadiansToDegrees(2.0f * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(OutVT.POV.FOV * 0.5f)) * Zoom));
-}
-
-MenuShape APeakPlayerController::ShapeOf(const TArray<FPeakMenuRow>& Rows)
-{
-	std::vector<bool> Headings;
-	for (const FPeakMenuRow& Entry : Rows)
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	const APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	const double Lying = Story && Cast<APeakCharacter>(OutVT.Target) ? Story->Lying() : 0.0;
+	if (Lying > 0.0)
 	{
-		Headings.push_back(!Entry.Heading.IsEmpty());
+		// Waking up on the floor. Only the picture lies there: the body stands already and can walk at any moment.
+		OutVT.POV.Location.Z -= 78.0 * Lying;
+		OutVT.POV.Rotation.Roll += 26.0 * Lying;
+		OutVT.POV.Rotation.Pitch += 14.0 * Lying;
 	}
-	return MenuShape(Headings);
+	OutVT.POV.FOV = FMath::RadiansToDegrees(2.0f * FMath::Atan(FMath::Tan(FMath::DegreesToRadians(OutVT.POV.FOV * 0.5f)) * Zoom));
 }
 
 APeakPlayerController::APeakPlayerController()
@@ -98,9 +96,9 @@ void APeakPlayerController::BeginPlay()
 
 void APeakPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (bMenuOpen && bSettingsChanged)
+	if (bSettingsChanged)
 	{
-		SaveConfig(); // the window was closed with the menu open
+		SaveConfig(); // the window was closed with the menu open, or the wheel changed the lean
 	}
 	PadReader.Reset(); // joins the reading thread
 	PhoneClient.Reset();
@@ -113,6 +111,8 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 
 	FPeakFrameInput Input;
+	GyroTurnedDeg = 0.0;
+	bRecentred = bRatchetHeld = false;
 	const bool bMenuWasOpen = bMenuOpen; // the press that closes the menu must not also do something in the game
 	UpdateGyroSource();
 	Device.SonyPresent(HasSonyLayout());
@@ -125,8 +125,8 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 	ReadGyroKeys();
 	ReadPhone(Input);
+	UpdateTitle(DeltaTime);
 	UpdateMenu(DeltaTime);
-	UpdateHelp(DeltaTime);
 
 	// A click that closed the menu must not fire the gun, however long the button stays down.
 	bMouseSpent = (bMouseSpent || bMenuOpen || bMenuWasOpen) && (IsInputKeyDown(EKeys::LeftMouseButton) || IsInputKeyDown(EKeys::RightMouseButton));
@@ -135,21 +135,34 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 		Input.bFireDown = Input.bFirePressed = Input.bAim = false;
 	}
 
-	const APeakGameMode* Mode = APeakGameMode::Get(this);
-	APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	APeakStory* Story = FindStory();
 	const bool bOtherShare = !HasSonyLayout() && WasInputKeyJustPressed(EKeys::Gamepad_Special_Left);
 	if (Story && !bMenuOpen && !bMenuWasOpen && (WasInputKeyJustPressed(EKeys::Enter) || bOtherShare || (PadPressed & PadShare)))
 	{
-		if (Story->Act() == EPeakAct::End)
-		{
-			RestartLevel();
-			return;
-		}
 		Story->SkipParty(); // does nothing after the party
 	}
 
 	APeakCharacter* Body = Cast<APeakCharacter>(GetPawn());
-	bLeanTip = Tip.Update(Body ? Body->LeanDeg() : 0.0, Body && Body->IsActive() && !bMenuOpen && !bHelpVisible && !(Story && Story->IsHeld()), DeltaTime);
+	if (IsTrying())
+	{
+		UpdateTrial(Input, DeltaTime);
+		if (Body)
+		{
+			Body->Intent = FPeakIntent();
+		}
+		return;
+	}
+	const APeakGameMode* Mode = APeakGameMode::Get(this);
+	if (Body && Mode && !bMenuOpen)
+	{
+		Witness.Update(*Mode, *Body, DeltaTime);
+		if (UpdateReturn(*Body, Input))
+		{
+			bMouseSpent = true; // that press must not fire the new gun
+			StandDown();
+			return;
+		}
+	}
 	if (!Body || !Body->IsActive() || bMenuOpen || bMenuWasOpen || (Story && Story->IsHeld()))
 	{
 		StandDown();
@@ -161,6 +174,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 	Look(*Body, Input.Look, DeltaTime);
 	Act(*Body, Input, DeltaTime);
+	UpdateLesson(*Body, DeltaTime);
 }
 
 bool APeakPlayerController::InputKey(const FInputKeyEventArgs& Params)
@@ -185,20 +199,31 @@ bool APeakPlayerController::InputKey(const FInputKeyEventArgs& Params)
 	return Super::InputKey(Params);
 }
 
-FString APeakPlayerController::KeyName(Prompt What) const
+HandsOn APeakPlayerController::GetHands() const
 {
-	return ANSI_TO_TCHAR(KeyOf(What, Device.Now()));
+	HandsOn Hands;
+	Hands.Pad = Device.Now();
+	// A pad that lies beside the keyboard is not what the player leans with. A phone may well be.
+	Hands.Gyro = bGyroOn && GyroSource != EPeakGyroSource::None && !(Hands.Pad == InputDevice::Keyboard && GyroSource == EPeakGyroSource::SonyPad);
+	Hands.Phone = GyroSource == EPeakGyroSource::Phone;
+	return Hands;
 }
 
-FString APeakPlayerController::LeanKeys() const
+FString APeakPlayerController::DescribeDevice() const
 {
-	if (Device.Now() == InputDevice::Keyboard)
+	if (GyroSource == EPeakGyroSource::Phone)
 	{
-		return KeyName(Prompt::Lean);
+		return FString(bPhonePad ? TEXT("Phone: gyro and buttons") : TEXT("Phone: gyro")) + (bGyroOn ? TEXT("") : TEXT(", turned off"));
 	}
-	// What rolls is the thing with the sensor in it, whatever has the buttons.
-	return GyroSource == EPeakGyroSource::None || !bGyroOn ? KeyName(Prompt::LeanByStick)
-		: FString(ANSI_TO_TCHAR(KeyOf(Prompt::Lean, GyroSource == EPeakGyroSource::Phone ? InputDevice::OtherPad : InputDevice::SonyPad)));
+	if (bPadConnected)
+	{
+		return GetPadName() + (bGyroOn ? TEXT(", gyro on") : TEXT(", gyro off"));
+	}
+	if (IsPhoneServerFound())
+	{
+		return TEXT("GyroPhone found, but the phone sends nothing yet");
+	}
+	return Device.Now() == InputDevice::OtherPad ? TEXT("Controller without gyro") : TEXT("Keyboard and mouse");
 }
 
 void APeakPlayerController::UpdateGyroSource()
@@ -253,8 +278,8 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 			Input.WeaponSlot = Index;
 		}
 	}
-	Input.WeaponStep += WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0;
-	Input.WeaponStep -= WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0;
+	Input.WheelStep += WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0;
+	Input.WheelStep -= WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0;
 }
 
 void APeakPlayerController::CollectPadSamples()
@@ -399,6 +424,11 @@ void APeakPlayerController::PressGyroButtons(uint32 Edges)
 {
 	if (bMenuOpen)
 	{
+		if (IsTrying() && (Edges & PadOptions))
+		{
+			Gyro.Recenter();
+			TrialLook = FVector2D::ZeroVector;
+		}
 		return; // the same buttons work the menu
 	}
 	if (Edges & PadTouch)
@@ -420,6 +450,7 @@ void APeakPlayerController::PressGyroButtons(uint32 Edges)
 	}
 	if (Edges & PadOptions)
 	{
+		bRecentred = true;
 		Gyro.Recenter();
 	}
 }
@@ -443,7 +474,9 @@ void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
 void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutch)
 {
 	// Fed even while the gyro is off, so that gravity and bias stay known.
-	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch && !bMenuOpen);
+	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch && (!bMenuOpen || IsTrying()));
+	GyroTurnedDeg += FMath::Abs(Turn.YawDeltaDeg);
+	bRatchetHeld |= bClutch && bGyroOn;
 	Input.Look += FVector2D(Turn.YawDeltaDeg, Turn.PitchDeltaDeg);
 	GyroLeanDeg = bGyroOn ? Turn.LeanTargetDeg : 0.0;
 }
@@ -464,130 +497,225 @@ void APeakPlayerController::AddSticks(FPeakFrameInput& Input, const FVector2D& L
 	Input.Look += FVector2D(Turn.X * StickYawDegPerSec, Turn.Y * StickPitchDegPerSec) * DeltaSeconds;
 }
 
-void APeakPlayerController::UpdateHelp(double DeltaSeconds)
+APeakStory* APeakPlayerController::FindStory() const
 {
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
-	if (WasInputKeyJustPressed(EKeys::F1))
-	{
-		bHelpVisible = !bHelpVisible;
-		HelpSecondsLeft = 0.0;
-	}
-	else if (HelpSecondsLeft > 0.0 && !(Mode && Mode->Story() && Mode->Story()->IsHeld())) // nobody can read it on the black screen
-	{
-		HelpSecondsLeft -= DeltaSeconds;
-		bHelpVisible = HelpSecondsLeft > 0.0;
-	}
+	return Mode ? Mode->Story() : nullptr;
 }
 
-SliderRange APeakPlayerController::RangeOf(int32 Row)
+SliderRange APeakPlayerController::RangeOf(MenuItem Item)
 {
-	switch (Row)
+	switch (Item)
 	{
-	case PeakInput::RowBrightness: return {0.8, 1.5, 0.05};
-	case PeakInput::RowFov: return {70.0, 110.0, 1.0};
-	case PeakInput::RowMouse: return {0.05, 10.0, 0.05, 0.01, 0.5, false};
-	case PeakInput::RowStick: return {60.0, 600.0, 10.0};
-	case PeakInput::RowAimScale: return {0.1, 1.5, 0.05};
-	case PeakInput::RowGyroYaw:
-	case PeakInput::RowGyroPitch: return {PeakInput::MinSensitivity, PeakInput::MaxSensitivity, PeakInput::SensitivityStep};
-	case PeakInput::RowGyroLean: return {0.25, 4.0, 0.05};
+	case MenuItem::Brightness: return {0.8, 1.5, 0.05};
+	case MenuItem::Fov: return {70.0, 110.0, 1.0};
+	case MenuItem::Mouse: return {0.05, 10.0, 0.05, 0.01, 0.5, false};
+	case MenuItem::Stick: return {60.0, 600.0, 10.0};
+	case MenuItem::AimScale: return {0.1, 1.5, 0.05};
+	case MenuItem::KeyDepth: return {PeakInput::MinKeyLean, 1.0, 0.05};
+	case MenuItem::GyroYaw:
+	case MenuItem::GyroPitch: return {PeakInput::MinSensitivity, PeakInput::MaxSensitivity, PeakInput::SensitivityStep};
+	case MenuItem::GyroLean: return {0.25, 4.0, 0.05};
 	default: return {0.0, 1.0, 0.05};
 	}
 }
 
-float* APeakPlayerController::SliderOf(int32 Row)
+float* APeakPlayerController::SliderOf(MenuItem Item)
 {
-	switch (Row)
+	switch (Item)
 	{
-	case PeakInput::RowBrightness: return &Brightness;
-	case PeakInput::RowFov: return &FieldOfView;
-	case PeakInput::RowCameraMotion: return &CameraMotion;
-	case PeakInput::RowVolume: return &SoundVolume;
-	case PeakInput::RowMouse: return &MouseSensitivity;
-	case PeakInput::RowStick: return &StickYawDegPerSec;
-	case PeakInput::RowAimScale: return &AimSensitivityScale;
-	case PeakInput::RowGyroYaw: return &GyroYawSensitivity;
-	case PeakInput::RowGyroPitch: return &GyroPitchSensitivity;
-	case PeakInput::RowGyroLean: return &GyroLeanSensitivity;
+	case MenuItem::Brightness: return &Brightness;
+	case MenuItem::Fov: return &FieldOfView;
+	case MenuItem::CameraMotion: return &CameraMotion;
+	case MenuItem::Volume: return &SoundVolume;
+	case MenuItem::Mouse: return &MouseSensitivity;
+	case MenuItem::Stick: return &StickYawDegPerSec;
+	case MenuItem::AimScale: return &AimSensitivityScale;
+	case MenuItem::KeyDepth: return &KeyLeanDepth;
+	case MenuItem::GyroYaw: return &GyroYawSensitivity;
+	case MenuItem::GyroPitch: return &GyroPitchSensitivity;
+	case MenuItem::GyroLean: return &GyroLeanSensitivity;
 	default: return nullptr;
 	}
 }
 
-TArray<FPeakMenuRow> APeakPlayerController::DescribeMenu() const
+MenuItem APeakPlayerController::ChosenItem() const
 {
-	const auto Times = [](float Value) { return FString::Printf(TEXT("%.2f"), Value); };
-	const auto Percent = [](float Value) { return FString::Printf(TEXT("%.0f %%"), Value * 100.0f); };
-	const auto OnOff = [](bool bOn) { return FString(bOn ? TEXT("On") : TEXT("Off")); };
-	const auto Slider = [](int32 Row, float Value) { return static_cast<float>(RangeOf(Row).Along(Value)); };
-	const bool bPhone = GyroSource == EPeakGyroSource::Phone;
-	const TCHAR* Hand = bPhone ? TEXT("phone") : TEXT("pad"); // the thing that is turned
-	// Whoever sits at the keyboard may still have a pad or phone beside it.
-	const auto PadKey = [this](Prompt What)
-	{
-		return Device.Now() == InputDevice::Keyboard ? KeyName(What) + TEXT(" or ") + ANSI_TO_TCHAR(KeyOf(What, InputDevice::SonyPad)) : KeyName(What);
-	};
-	const FString Sensor = bPhone ? FString(TEXT("phone")) : GyroSource == EPeakGyroSource::SonyPad ? GetPadName() : FString(TEXT("none connected"));
+	const APeakStory* Story = FindStory();
+	const std::vector<MenuItem> Rows = MenuRows(Page, Story && Story->IsAtTitle());
+	return MenuRow >= 0 && MenuRow < static_cast<int32>(Rows.size()) ? Rows[static_cast<size_t>(MenuRow)] : MenuItem::Count;
+}
 
-	TArray<FPeakMenuRow> Rows;
-	Rows.SetNum(PeakInput::RowCount);
-	const FString Level = ANSI_TO_TCHAR(QualityName(QualityToUse(GraphicsLevel, Peak::AutomaticQuality())));
-	Rows[PeakInput::RowGraphics] = {TEXT("Graphics"), GraphicsLevel < 0 ? Level + TEXT(" (automatic)") : Level, -1.0f, TEXT("Picture and sound"),
-		TEXT("A lower level runs faster. Automatic: chosen for your graphics card.")};
-	Rows[PeakInput::RowBrightness] = {TEXT("Brightness"), Percent(Brightness), Slider(PeakInput::RowBrightness, Brightness), FString(),
-		TEXT("How bright the whole picture is.")};
-	Rows[PeakInput::RowFov] = {TEXT("Field of view"), FString::Printf(TEXT("%.0f\u00b0"), FieldOfView), Slider(PeakInput::RowFov, FieldOfView), FString(),
-		TEXT("How much you see to the sides. Wider makes everything look smaller.")};
-	Rows[PeakInput::RowCameraMotion] = {TEXT("Camera motion"), Percent(CameraMotion), Slider(PeakInput::RowCameraMotion, CameraMotion), FString(),
-		TEXT("How much the view moves with your steps. Lower it if you feel sick.")};
-	Rows[PeakInput::RowVolume] = {TEXT("Volume"), Percent(SoundVolume), Slider(PeakInput::RowVolume, SoundVolume), FString(),
-		TEXT("How loud the game is.")};
-	Rows[PeakInput::RowMouse] = {TEXT("Mouse"), Times(MouseSensitivity), Slider(PeakInput::RowMouse, MouseSensitivity), TEXT("Sensitivity"),
-		FString::Printf(TEXT("Now %.0f cm of mouse turn you round once (360\u00b0) at 800 dpi, %.0f cm at 1600 dpi."),
-			MouseCmPerTurn(MouseSensitivity, 800.0), MouseCmPerTurn(MouseSensitivity, 1600.0))};
-	Rows[PeakInput::RowStick] = {TEXT("Stick"), FString::Printf(TEXT("%.0f\u00b0/s"), StickYawDegPerSec), Slider(PeakInput::RowStick, StickYawDegPerSec), FString(),
-		FString::Printf(TEXT("The right stick, pushed all the way, now turns you round once in %.1f s. Up and down is slower."), 360.0f / FMath::Max(StickYawDegPerSec, 1.0f))};
-	Rows[PeakInput::RowAimScale] = {TEXT("While aiming"), Percent(AimSensitivityScale), Slider(PeakInput::RowAimScale, AimSensitivityScale), FString(),
-		TEXT("Look speed over the sights, for mouse, stick and gyro. 100 % is the same as from the hip. Leaning stays the same.")};
-	Rows[PeakInput::RowGyroOn] = {TEXT("Gyro"), OnOff(bGyroOn), -1.0f, TEXT("Gyro: ") + Sensor,
-		GyroSource == EPeakGyroSource::None ? TEXT("Aim by moving the pad. Needs a DualSense, a DualShock 4 or a phone (DSU). None is connected now.")
-			: TEXT("Turn or tilt it to look, roll it to lean. Off: hold the shoulder button and use the right stick to lean.")};
-	Rows[PeakInput::RowGyroYaw] = {TEXT("Turn"), TEXT("x ") + Times(GyroYawSensitivity), Slider(PeakInput::RowGyroYaw, GyroYawSensitivity), FString(),
-		FString::Printf(TEXT("Turn the %s 10\u00b0 and you turn %.0f\u00b0. To turn round once (360\u00b0) your hand turns %.0f\u00b0. At x 1.00 both turn the same."), Hand, 10.0f * GyroYawSensitivity, HandDegPerTurn(GyroYawSensitivity))};
-	Rows[PeakInput::RowGyroPitch] = {TEXT("Up and down"), TEXT("x ") + Times(GyroPitchSensitivity), Slider(PeakInput::RowGyroPitch, GyroPitchSensitivity), FString(),
-		FString::Printf(TEXT("Tilt the %s 10\u00b0 and you look %.0f\u00b0 up or down."), Hand, 10.0f * GyroPitchSensitivity)};
-	Rows[PeakInput::RowGyroLean] = {TEXT("Lean"), TEXT("x ") + Times(GyroLeanSensitivity), Slider(PeakInput::RowGyroLean, GyroLeanSensitivity), FString(),
-		FString::Printf(TEXT("Roll the %s %.0f\u00b0 to the side to lean all the way (%.0f\u00b0)."), Hand, HandDegForFullLean(Gyro.Settings), Gyro.Settings.MaxLeanDeg)};
-	Rows[PeakInput::RowLeanMode] = {TEXT("Lean follows"), bGyroLeanRate ? TEXT("Movement") : TEXT("Tilt"), -1.0f, FString(),
-		bGyroLeanRate ? FString::Printf(TEXT("Rolling the %s adds to the lean, and it stays until you roll back or recentre."), Hand)
-			: FString::Printf(TEXT("Your lean is as far over as the %s is. Hold it level to stand straight."), Hand)};
-	Rows[PeakInput::RowInvertPitch] = {TEXT("Invert up and down"), OnOff(bInvertGyroPitch), -1.0f, FString(),
-		FString::Printf(TEXT("On: tilting the %s up looks down."), Hand)};
-	Rows[PeakInput::RowInvertLean] = {TEXT("Invert lean"), OnOff(bInvertGyroLean), -1.0f, FString(),
-		FString::Printf(TEXT("On: rolling the %s right leans left."), Hand)};
-	Rows[PeakInput::RowHoldGyro] = {TEXT("Pause the gyro (ratchet)"), TEXT("Hold ") + PadKey(Prompt::HoldGyro), -1.0f, FString(),
-		TEXT("In the game: hold it, bring your hand back to a comfortable place, let go. The view and the lean stay where they are meanwhile.")};
-	Rows[PeakInput::RowRecentre] = {TEXT("Recentre the gyro"), PadKey(Prompt::Recentre), -1.0f, FString(),
-		FString::Printf(TEXT("How you hold the %s now becomes standing straight. Press here, or use the button in the game."), Hand)};
-	Rows[PeakInput::RowControls] = {TEXT("Show all controls"), FString(), -1.0f, TEXT("Game"), TEXT("What every key and button does. F1 shows it in the game.")};
-	Rows[PeakInput::RowReset] = {TEXT("Reset all settings"), bResetAsked ? TEXT("Press again to reset") : TEXT(""), -1.0f, FString(), TEXT("Puts every setting on this page back to how the game came.")};
-	Rows[PeakInput::RowCredits] = {TEXT("Credits"), FString(), -1.0f, FString(), TEXT("Who made the models and textures.")};
-	Rows[PeakInput::RowResume] = {TEXT("Back to the game"), FString(), -1.0f, FString(), TEXT("Your settings are saved when you leave this page.")};
-	Rows[PeakInput::RowQuit] = {TEXT("Quit"), FString(), -1.0f, FString(), TEXT("Saves the settings and closes the game.")};
-	return Rows;
+FString APeakPlayerController::NoteOn(MenuItem Item) const
+{
+	const TCHAR* Hand = GyroSource == EPeakGyroSource::Phone ? TEXT("phone") : TEXT("controller"); // the thing that is turned
+	switch (Item)
+	{
+	case MenuItem::Checkpoint: return TEXT("Start again at the last place you reached.");
+	case MenuItem::Title: return TEXT("Leaves this run. What you did in it is lost.");
+	case MenuItem::Graphics: return TEXT("A lower level runs faster. Automatic: chosen for your graphics card.");
+	case MenuItem::Fov: return TEXT("How much you see to the sides. Wider makes everything look smaller.");
+	case MenuItem::CameraMotion: return TEXT("How much the view moves with your steps. Lower it if you feel sick.");
+	case MenuItem::Hints: return TEXT("What to press, at the moment you need it for the first time.");
+	case MenuItem::Mouse:
+		return FString::Printf(TEXT("Now %.0f cm of mouse turn you round once (360\u00b0) at 800 dpi, %.0f cm at 1600 dpi."), MouseCmPerTurn(MouseSensitivity, 800.0), MouseCmPerTurn(MouseSensitivity, 1600.0));
+	case MenuItem::Stick:
+		return FString::Printf(TEXT("The right stick, pushed all the way, turns you round once in %.1f s. Up and down is slower."), 360.0f / FMath::Max(StickYawDegPerSec, 1.0f));
+	case MenuItem::AimScale: return TEXT("Look speed over the sights, for mouse, stick and gyro. 100 % is the same as from the hip. Leaning stays the same.");
+	case MenuItem::KeyDepth: return TEXT("How far Q and E lean you. Turn the mouse wheel while you hold one to change it in the game. Alt and the mouse lean you by hand.");
+	case MenuItem::GyroOn:
+		return GyroSource == EPeakGyroSource::None ? FString(TEXT("Aim by moving the controller. Needs a DualSense, a DualShock 4 or a phone with GyroPhone. None is connected now."))
+			: FString::Printf(TEXT("Turn or tilt the %s to look, roll it to lean. Off: hold the shoulder button and use the right stick to lean."), Hand);
+	case MenuItem::GyroYaw:
+		return FString::Printf(TEXT("Turn the %s 10\u00b0 and you turn %.0f\u00b0: a full turn takes %.0f\u00b0 of your hand."), Hand, 10.0f * GyroYawSensitivity, HandDegPerTurn(GyroYawSensitivity));
+	case MenuItem::GyroPitch:
+		return FString::Printf(TEXT("Tilt the %s 10\u00b0 and you look %.0f\u00b0 up or down."), Hand, 10.0f * GyroPitchSensitivity);
+	case MenuItem::GyroLean:
+		return FString::Printf(TEXT("Roll the %s %.0f\u00b0 to the side to lean all the way (%.0f\u00b0)."), Hand, HandDegForFullLean(Gyro.Settings), Gyro.Settings.MaxLeanDeg);
+	case MenuItem::LeanFollows:
+		return bGyroLeanRate ? FString::Printf(TEXT("Rolling the %s adds to the lean, and it stays until you roll back or recentre."), Hand)
+			: FString::Printf(TEXT("Your lean is as far over as the %s is. Hold it level to stand straight."), Hand);
+	case MenuItem::InvertPitch: return FString::Printf(TEXT("On: tilting the %s up looks down."), Hand);
+	case MenuItem::InvertLean: return FString::Printf(TEXT("On: rolling the %s right leans left."), Hand);
+	case MenuItem::Ratchet: return TEXT("Hold it, bring your hands back to a comfortable place, let go. The view and the lean stay where they are meanwhile.");
+	case MenuItem::Recentre: return FString::Printf(TEXT("How you hold the %s now becomes standing straight. Press here, or use the button in the game."), Hand);
+	default: return FString();
+	}
+}
+
+Screens::MenuView APeakPlayerController::DescribeMenu() const
+{
+	const auto Text = [](const FString& Words) { return std::string(TCHAR_TO_UTF8(*Words)); };
+	const auto Times = [](float Value) { return Screens::Say("x %.2f", Value); };
+	const auto Percent = [](float Value) { return Screens::Say("%.0f %%", Value * 100.0f); };
+	const auto OnOff = [](bool bOn) { return std::string(bOn ? "On" : "Off"); };
+	// Key names without the brackets that are drawn as keys.
+	const auto Key = [this](const char* Action)
+	{
+		std::string Name = Prompt(Action, GetHands());
+		Name.erase(std::remove_if(Name.begin(), Name.end(), [](char C) { return C == '[' || C == ']'; }), Name.end());
+		return Name;
+	};
+	const APeakStory* Story = FindStory();
+	const bool bNoGyro = GyroSource == EPeakGyroSource::None;
+
+	Screens::MenuView View;
+	View.Title = Story && Story->IsAtTitle();
+	View.Heading = Page == MenuPage::Aim ? "Sensitivity and gyro" : Page == MenuPage::Picture ? "Picture and sound" : "";
+	View.Chosen = MenuRow;
+	View.Hands = GetHands();
+	View.Device = Text(DescribeDevice());
+	View.Note = Text(NoteOn(ChosenItem()));
+	View.Trial = Page == MenuPage::Aim;
+	View.TrialLean = TrialLeanDeg / LeanPose::FullLeanDeg;
+	View.TrialX = TrialLook.X / PeakInput::TrialReachDeg;
+	View.TrialY = TrialLook.Y / PeakInput::TrialReachDeg;
+	for (const MenuItem Item : MenuRows(Page, View.Title))
+	{
+		Screens::MenuLine Line;
+		Line.Heading = MenuHeading(Item);
+		Line.Arrows = IsSwitch(Item);
+		if (const float* Value = const_cast<APeakPlayerController*>(this)->SliderOf(Item))
+		{
+			Line.Share = RangeOf(Item).Along(*Value);
+		}
+		switch (Item)
+		{
+		case MenuItem::Play: Line.Label = View.Title ? "Play" : "Continue"; break;
+		case MenuItem::Aim: Line.Label = "Sensitivity and gyro"; break;
+		case MenuItem::Picture: Line.Label = "Picture and sound"; break;
+		case MenuItem::Controls: Line.Label = "Controls"; break;
+		case MenuItem::Checkpoint: Line.Label = "Back to the last checkpoint"; break;
+		case MenuItem::Title: Line.Label = "Start screen"; break;
+		case MenuItem::Credits: Line.Label = "Credits"; break;
+		case MenuItem::Quit: Line.Label = "Quit"; break;
+		case MenuItem::Mouse: Line.Label = "Mouse"; Line.Value = Times(MouseSensitivity); break;
+		case MenuItem::AimScale: Line.Label = "While aiming"; Line.Value = Percent(AimSensitivityScale); break;
+		case MenuItem::Stick: Line.Label = "Stick"; Line.Value = Screens::Say("%.0f\xC2\xB0/s", StickYawDegPerSec); break;
+		case MenuItem::KeyDepth: Line.Label = "Lean by key"; Line.Value = Percent(KeyLeanDepth); break;
+		case MenuItem::GyroOn: Line.Label = "Gyro"; Line.Value = bNoGyro ? "Not connected" : OnOff(bGyroOn); break;
+		case MenuItem::GyroYaw: Line.Label = "Turn"; Line.Value = Times(GyroYawSensitivity); break;
+		case MenuItem::GyroPitch: Line.Label = "Up and down"; Line.Value = Times(GyroPitchSensitivity); break;
+		case MenuItem::GyroLean: Line.Label = "Lean"; Line.Value = Times(GyroLeanSensitivity); break;
+		case MenuItem::LeanFollows: Line.Label = "Lean follows"; Line.Value = bGyroLeanRate ? "Movement" : "Tilt"; break;
+		case MenuItem::InvertPitch: Line.Label = "Invert up and down"; Line.Value = OnOff(bInvertGyroPitch); break;
+		case MenuItem::InvertLean: Line.Label = "Invert lean"; Line.Value = OnOff(bInvertGyroLean); break;
+		case MenuItem::Ratchet: Line.Label = "Pause the gyro (ratchet)"; Line.Value = "Hold " + Key("ratchet"); break;
+		case MenuItem::Recentre: Line.Label = "Recentre the gyro"; Line.Value = Key("recentre"); break;
+		case MenuItem::Graphics:
+			Line.Label = "Graphics";
+			Line.Value = QualityName(QualityToUse(GraphicsLevel, Peak::AutomaticQuality()));
+			Line.Value += GraphicsLevel < 0 ? " (automatic)" : "";
+			break;
+		case MenuItem::Brightness: Line.Label = "Brightness"; Line.Value = Percent(Brightness); break;
+		case MenuItem::Fov: Line.Label = "Field of view"; Line.Value = Screens::Say("%.0f\xC2\xB0", FieldOfView); break;
+		case MenuItem::CameraMotion: Line.Label = "Camera motion"; Line.Value = Percent(CameraMotion); break;
+		case MenuItem::Hints: Line.Label = "Hints"; Line.Value = OnOff(bHints); break;
+		case MenuItem::Volume: Line.Label = "Volume"; Line.Value = Percent(SoundVolume); break;
+		case MenuItem::ResetAim:
+		case MenuItem::ResetPicture: Line.Label = "Reset this page"; break;
+		default: Line.Label = "Back"; break;
+		}
+		Line.Off = bNoGyro && Item >= MenuItem::GyroOn && Item <= MenuItem::Recentre;
+		if (Asked == Item)
+		{
+			Line.Value = "Press again";
+		}
+		View.Lines.push_back(Line);
+	}
+	return View;
 }
 
 void APeakPlayerController::SetMenuOpen(bool bOpen)
 {
+	const APeakStory* Story = FindStory();
 	bMenuOpen = bOpen;
-	bCreditsOpen = bControlsOpen = bResetAsked = bPointer = false;
+	bPointer = bPageAlone = false;
+	Page = MenuPage::Home;
+	MenuRow = HomeRow = 0;
+	Asked = MenuItem::Count;
 	DraggedRow = INDEX_NONE;
 	Pointer = FVector2D(0.0, 540.0);
 	MenuRepeatSeconds = 0.0;
-	SetPause(bOpen);
+	TrialLook = FVector2D::ZeroVector;
+	SetPause(bOpen && !(Story && Story->IsAtTitle())); // behind the start screen the city burns on
 	if (!bOpen && bSettingsChanged)
 	{
 		SaveConfig();
 		bSettingsChanged = false;
+	}
+}
+
+void APeakPlayerController::OpenPage(MenuPage Next)
+{
+	if (Page == MenuPage::Home)
+	{
+		HomeRow = MenuRow;
+	}
+	if (Next == MenuPage::Credits)
+	{
+		ReadCreditsOnce();
+	}
+	Page = Next;
+	MenuRow = 0;
+	FirstCredit = 0;
+	Asked = MenuItem::Count;
+	DraggedRow = INDEX_NONE;
+	TrialLook = FVector2D::ZeroVector;
+}
+
+void APeakPlayerController::LeavePage()
+{
+	const APeakStory* Story = FindStory();
+	if (Page != MenuPage::Home && !bPageAlone)
+	{
+		const int32 Row = HomeRow;
+		OpenPage(MenuPage::Home);
+		MenuRow = Row;
+	}
+	else if (!(Story && Story->IsAtTitle()))
+	{
+		SetMenuOpen(false);
 	}
 }
 
@@ -622,32 +750,44 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 		return (PadHeld & Buttons) != 0;
 	};
 
-	const APeakGameMode* Mode = APeakGameMode::Get(this);
-	const APeakStory* Story = Mode ? Mode->Story() : nullptr;
-	// While the party or the end is on, Share skips or restarts instead.
-	const bool bShareTaken = Story && (Story->CanSkip() || Story->Act() == EPeakAct::End);
+	const APeakStory* Story = FindStory();
+	const bool bPress = Pressed({EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, PadCross);
 	if (!bMenuOpen)
 	{
+		if (Story && Story->Act() == EPeakAct::End)
+		{
+			const bool bLeave = Pressed({EKeys::Escape, EKeys::Gamepad_Special_Left, EKeys::Gamepad_FaceButton_Right}, PadShare | PadCircle);
+			if (Story->ActSeconds() > PeakInput::EndReadSeconds && (bPress || bLeave))
+			{
+				StartOver(bPress);
+			}
+			return;
+		}
+		// While the party is on, Share skips it instead.
+		const bool bShareTaken = Story && Story->CanSkip();
 		if (Pressed({EKeys::Escape}, 0u) || (!bShareTaken && Pressed({EKeys::Gamepad_Special_Left}, PadShare)))
 		{
 			SetMenuOpen(true);
 		}
+		else if (Pressed({EKeys::F1}, 0u))
+		{
+			SetMenuOpen(true);
+			OpenPage(MenuPage::Controls);
+			bPageAlone = true;
+		}
 		return;
 	}
-	const bool bBack = Pressed({EKeys::Escape, EKeys::RightMouseButton, EKeys::Gamepad_Special_Left, EKeys::Gamepad_Special_Right, EKeys::Gamepad_FaceButton_Right}, PadShare | PadOptions | PadCircle);
-	const bool bPress = Pressed({EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, PadCross);
-	if ((bCreditsOpen || bControlsOpen) && (bBack || bPress || Pressed({EKeys::LeftMouseButton, EKeys::F1}, 0u)))
+	if (Pressed({EKeys::Escape, EKeys::RightMouseButton, EKeys::Gamepad_Special_Left, EKeys::Gamepad_FaceButton_Right}, PadShare | PadCircle))
 	{
-		bCreditsOpen = bControlsOpen = false; // back to the settings, not to the game
+		LeavePage();
 		return;
 	}
-	if (bBack)
+	if (Page == MenuPage::Controls)
 	{
-		SetMenuOpen(false);
-		return;
-	}
-	if (bControlsOpen)
-	{
+		if (bPress || Pressed({EKeys::LeftMouseButton, EKeys::F1}, 0u))
+		{
+			LeavePage();
+		}
 		return;
 	}
 
@@ -656,50 +796,60 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 		Pressed({EKeys::Up, EKeys::W, EKeys::MouseScrollUp, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up}, PadUp));
 	const int32 Side = Across(Pressed({EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_LeftStick_Right}, PadRight),
 		Pressed({EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftStick_Left}, PadLeft));
-	if (bCreditsOpen)
+	const auto HeldDown = [&]
 	{
-		constexpr int32 Leap = 5;
-		const int32 Page = Across(Pressed({EKeys::PageDown}, 0u), Pressed({EKeys::PageUp}, 0u));
-		FirstCredit = FMath::Clamp(FirstCredit + Down + (Side + Page) * Leap, 0, FMath::Max(Credits.Num() - 1, 0));
+		return Across(Held({EKeys::Down, EKeys::S, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_LeftStick_Down}, PadDown),
+			Held({EKeys::Up, EKeys::W, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up}, PadUp));
+	};
+	if (Down != 0 || Side != 0)
+	{
+		MenuRepeatSeconds = PeakInput::MenuRepeatDelay;
+	}
+	MenuRepeatSeconds -= DeltaSeconds;
+	const bool bRepeat = MenuRepeatSeconds <= 0.0;
+	if (bRepeat)
+	{
+		MenuRepeatSeconds = PeakInput::MenuRepeatInterval;
+	}
+	if (Page == MenuPage::Credits)
+	{
+		constexpr int32 Leap = 12;
+		const int32 Leaps = Across(Pressed({EKeys::PageDown}, 0u), Pressed({EKeys::PageUp}, 0u));
+		FirstCredit = FMath::Clamp(FirstCredit + Down + (Side + Leaps) * Leap + (bRepeat ? HeldDown() : 0), 0, FMath::Max(CreditRows - 1, 0));
 		return;
 	}
 	if (UpdateMenuMouse())
 	{
 		return;
 	}
+	const int32 Rows = static_cast<int32>(MenuRows(Page, Story && Story->IsAtTitle()).size());
 	if (Down != 0)
 	{
-		MenuRow = (MenuRow + Down + PeakInput::RowCount) % PeakInput::RowCount;
+		MenuRow = (MenuRow + Down + Rows) % Rows;
 	}
 	if (Down != 0 || Side != 0)
 	{
-		bPointer = bResetAsked = false;
-		MenuRepeatSeconds = PeakInput::MenuRepeatDelay;
+		bPointer = false;
+		Asked = MenuItem::Count;
 	}
 	if (bPress)
 	{
-		PressMenuRow();
+		PressMenuItem();
 		return;
 	}
 	if (Side != 0)
 	{
 		ChangeSetting(Side);
 	}
-
-	// Held keys repeat. A switch must not flicker, and nothing runs past the first or last line.
-	MenuRepeatSeconds -= DeltaSeconds;
-	if (MenuRepeatSeconds <= 0.0)
+	else if (bRepeat && HeldDown() != 0)
 	{
-		MenuRepeatSeconds = PeakInput::MenuRepeatInterval;
+		MenuRow = FMath::Clamp(MenuRow + HeldDown(), 0, Rows - 1); // held keys do not run past the first or last line
+	}
+	else if (bRepeat && SliderOf(ChosenItem())) // a switch must not flicker
+	{
 		const int32 HeldSide = Across(Held({EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_LeftStick_Right}, PadRight),
 			Held({EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftStick_Left}, PadLeft));
-		const int32 HeldDown = Across(Held({EKeys::Down, EKeys::S, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_LeftStick_Down}, PadDown),
-			Held({EKeys::Up, EKeys::W, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up}, PadUp));
-		if (HeldDown != 0)
-		{
-			MenuRow = FMath::Clamp(MenuRow + HeldDown, 0, PeakInput::RowCount - 1);
-		}
-		else if (HeldSide != 0 && SliderOf(MenuRow))
+		if (HeldSide != 0)
 		{
 			ChangeSetting(HeldSide);
 		}
@@ -708,56 +858,69 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 
 bool APeakPlayerController::UpdateMenuMouse()
 {
+	const APeakHud* Screen = Cast<APeakHud>(GetHUD());
+	if (!Screen)
+	{
+		return false;
+	}
 	float MouseX = 0.0f;
 	float MouseY = 0.0f;
 	GetInputMouseDelta(MouseX, MouseY);
-	const MenuShape Shape = ShapeOf(DescribeMenu());
+	int32 Wide = 1920;
+	int32 High = 1080;
+	GetViewportSize(Wide, High);
+	const double HalfWidth = 540.0 * Wide / FMath::Max(High, 1);
 	const bool bMoved = MouseX != 0.0f || MouseY != 0.0f;
 	if (bMoved)
 	{
 		// One pixel per count, whatever the sensitivity in the game is.
-		int32 Wide = 1920;
-		int32 High = 1080;
-		GetViewportSize(Wide, High);
-		const double HalfWidth = 540.0 * Wide / FMath::Max(High, 1);
 		Pointer.X = FMath::Clamp(Pointer.X + MouseX / MouseDegPerCount, -HalfWidth, HalfWidth);
 		Pointer.Y = FMath::Clamp(Pointer.Y - MouseY / MouseDegPerCount, 0.0, 1080.0);
 		bPointer = true;
 	}
-	const int32 Under = Shape.RowAt(Pointer.X, Pointer.Y);
-	if (bMoved && DraggedRow == INDEX_NONE && Under != INDEX_NONE && Under != MenuRow)
+	// What was drawn last is what the player points at.
+	const std::vector<Spot>& Spots = Screen->GetSpots();
+	const double X = Pointer.X + HalfWidth;
+	const auto Under = std::find_if(Spots.begin(), Spots.end(), [&](const Spot& Place) { return Place.Has(X, Pointer.Y); });
+	const bool bUnder = Under != Spots.end();
+	if (bMoved && DraggedRow == INDEX_NONE && bUnder && Under->Row != MenuRow)
 	{
-		MenuRow = Under;
-		bResetAsked = false;
+		MenuRow = Under->Row;
+		Asked = MenuItem::Count;
 	}
 	const bool bClick = WasInputKeyJustPressed(EKeys::LeftMouseButton);
 	if (bClick && !bPointer)
 	{
-		PressMenuRow(); // chosen with the wheel
+		PressMenuItem(); // chosen with the wheel
 		return true;
 	}
-	if (bClick && Under != INDEX_NONE)
+	if (bClick && bUnder)
 	{
-		MenuRow = Under;
-		if (!SliderOf(Under))
+		MenuRow = Under->Row;
+		if (!SliderOf(ChosenItem()))
 		{
-			PressMenuRow();
+			PressMenuItem();
 			return true;
 		}
-		DraggedRow = MenuShape::OnBar(Pointer.X) ? Under : INDEX_NONE;
+		constexpr double Beside = 24.0; // still counts, or the ends could not be reached
+		DraggedRow = X > Under->SlideX - Beside && X < Under->SlideX + Under->SlideW + Beside ? Under->Row : INDEX_NONE;
 	}
 	if (DraggedRow == INDEX_NONE)
 	{
 		return false;
 	}
-	float& Value = *SliderOf(DraggedRow);
-	const float Wanted = static_cast<float>(RangeOf(DraggedRow).At(MenuShape::BarShare(Pointer.X)));
-	if (Wanted != Value)
+	const auto Dragged = std::find_if(Spots.begin(), Spots.end(), [this](const Spot& Place) { return Place.Row == DraggedRow; });
+	float* Value = SliderOf(ChosenItem());
+	if (Value && Dragged != Spots.end())
 	{
-		Value = Wanted;
-		ApplySettings();
+		const float Wanted = static_cast<float>(RangeOf(ChosenItem()).At(Dragged->Along(X)));
+		if (Wanted != *Value)
+		{
+			*Value = Wanted;
+			ApplySettings();
+		}
 	}
-	if (!IsInputKeyDown(EKeys::LeftMouseButton))
+	if (!Value || !IsInputKeyDown(EKeys::LeftMouseButton))
 	{
 		DraggedRow = INDEX_NONE;
 	}
@@ -766,33 +929,39 @@ bool APeakPlayerController::UpdateMenuMouse()
 
 void APeakPlayerController::ChangeSetting(int32 Direction)
 {
-	if (!PeakInput::IsSetting(MenuRow))
+	const MenuItem Item = ChosenItem();
+	if (float* Value = SliderOf(Item))
+	{
+		*Value = static_cast<float>(RangeOf(Item).Next(*Value, Direction));
+	}
+	else if (!IsSwitch(Item))
 	{
 		return;
 	}
-	if (float* Value = SliderOf(MenuRow))
+	switch (Item)
 	{
-		*Value = static_cast<float>(RangeOf(MenuRow).Next(*Value, Direction));
-	}
-	switch (MenuRow)
+	case MenuItem::Graphics:
 	{
-	case PeakInput::RowGraphics:
-		GraphicsLevel = (static_cast<int32>(QualityToUse(GraphicsLevel, Peak::AutomaticQuality())) + Direction + QualityLevels) % QualityLevels;
+		// Automatic comes before the first level and after the last.
+		const int32 Place = (GraphicsLevel + 1 + Direction + QualityLevels + 1) % (QualityLevels + 1);
+		GraphicsLevel = Place - 1;
 		break;
-	case PeakInput::RowGyroOn:
+	}
+	case MenuItem::GyroOn:
 		bGyroOn = !bGyroOn;
 		GyroLeanDeg = 0.0;
 		Gyro.Recenter();
 		break;
-	case PeakInput::RowLeanMode:
+	case MenuItem::LeanFollows:
 		bGyroLeanRate = !bGyroLeanRate;
 		Gyro.Recenter();
 		break;
-	case PeakInput::RowInvertPitch: bInvertGyroPitch = !bInvertGyroPitch; break;
-	case PeakInput::RowInvertLean:
+	case MenuItem::InvertPitch: bInvertGyroPitch = !bInvertGyroPitch; break;
+	case MenuItem::InvertLean:
 		bInvertGyroLean = !bInvertGyroLean;
 		Gyro.Recenter();
 		break;
+	case MenuItem::Hints: bHints = !bHints; break;
 	default: break;
 	}
 	ApplySettings();
@@ -801,7 +970,7 @@ void APeakPlayerController::ChangeSetting(int32 Direction)
 void APeakPlayerController::ApplySettings()
 {
 	bSettingsChanged = true;
-	if (MenuRow == PeakInput::RowStick)
+	if (ChosenItem() == MenuItem::Stick)
 	{
 		StickPitchDegPerSec = StickYawDegPerSec * (PeakDefaults::StickPitchDegPerSec / PeakDefaults::StickYawDegPerSec);
 	}
@@ -809,38 +978,54 @@ void APeakPlayerController::ApplySettings()
 	ApplyDisplaySettings();
 }
 
-void APeakPlayerController::PressMenuRow()
+void APeakPlayerController::PressMenuItem()
 {
-	const bool bSure = bResetAsked;
-	bResetAsked = false;
-	switch (MenuRow)
+	const MenuItem Item = ChosenItem();
+	APeakGameMode* Mode = APeakGameMode::Get(this);
+	APeakStory* Story = FindStory();
+	const bool bTitle = Story && Story->IsAtTitle();
+	// These lose something, so they are asked twice.
+	const bool bRisky = Item == MenuItem::ResetAim || Item == MenuItem::ResetPicture || Item == MenuItem::Title || Item == MenuItem::Checkpoint || (Item == MenuItem::Quit && !bTitle);
+	if (bRisky && Asked != Item)
 	{
-	case PeakInput::RowRecentre:
-		Gyro.Recenter();
+		Asked = Item;
+		return;
+	}
+	Asked = MenuItem::Count;
+	switch (Item)
+	{
+	case MenuItem::Play:
+		bTitle ? StartPlaying() : SetMenuOpen(false);
+		break;
+	case MenuItem::Aim: OpenPage(MenuPage::Aim); break;
+	case MenuItem::Picture: OpenPage(MenuPage::Picture); break;
+	case MenuItem::Controls: OpenPage(MenuPage::Controls); break;
+	case MenuItem::Credits: OpenPage(MenuPage::Credits); break;
+	case MenuItem::Checkpoint:
 		SetMenuOpen(false);
-		break;
-	case PeakInput::RowControls:
-		bControlsOpen = true;
-		break;
-	case PeakInput::RowReset:
-		bResetAsked = !bSure;
-		if (bSure)
+		if (Mode)
 		{
-			ResetSettings();
+			if (Story)
+			{
+				Story->GaveUp();
+			}
+			Mode->RestartPlayer(this);
 		}
 		break;
-	case PeakInput::RowCredits:
-		OpenCredits();
-		break;
-	case PeakInput::RowResume:
-		SetMenuOpen(false);
-		break;
-	case PeakInput::RowQuit:
+	case MenuItem::Title: StartOver(false); break;
+	case MenuItem::Quit:
 		SetMenuOpen(false);
 		ConsoleCommand(TEXT("quit"));
 		break;
+	case MenuItem::Recentre:
+		Gyro.Recenter();
+		TrialLook = FVector2D::ZeroVector;
+		break;
+	case MenuItem::ResetAim: ResetAiming(); break;
+	case MenuItem::ResetPicture: ResetPicture(); break;
+	case MenuItem::Back: LeavePage(); break;
 	default:
-		if (!SliderOf(MenuRow))
+		if (IsSwitch(Item))
 		{
 			ChangeSetting(1);
 		}
@@ -848,28 +1033,23 @@ void APeakPlayerController::PressMenuRow()
 	}
 }
 
-void APeakPlayerController::OpenCredits()
+void APeakPlayerController::ReadCreditsOnce()
 {
-	if (Credits.Num() == 0)
+	if (Credits.empty())
 	{
 		TArray<uint8> Bytes;
 		FFileHelper::LoadFileToArray(Bytes, *(FPaths::ProjectDir() / TEXT("Assets/CREDITS.md")));
-		for (const CreditLine& Entry : ReadCredits(std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num()))))
-		{
-			const FString Changes = Entry.Changes.empty() ? FString() : TEXT(" Changed: ") + FString(UTF8_TO_TCHAR(Entry.Changes.c_str()));
-			Credits.Add({UTF8_TO_TCHAR(Entry.Title.c_str()), FString(TEXT("By ")) + UTF8_TO_TCHAR(Entry.Author.c_str()) + TEXT(". ") + UTF8_TO_TCHAR(Entry.Licence.c_str()) + TEXT(".") + Changes, UTF8_TO_TCHAR(Entry.Link.c_str())});
-		}
+		Credits = ReadCredits(std::string(reinterpret_cast<const char*>(Bytes.GetData()), static_cast<size_t>(Bytes.Num())));
 	}
-	FirstCredit = 0;
-	bCreditsOpen = true;
 }
 
-void APeakPlayerController::ResetSettings()
+void APeakPlayerController::ResetAiming()
 {
 	MouseSensitivity = PeakDefaults::MouseSensitivity;
 	AimSensitivityScale = PeakDefaults::AimSensitivityScale;
 	StickYawDegPerSec = PeakDefaults::StickYawDegPerSec;
 	StickPitchDegPerSec = PeakDefaults::StickPitchDegPerSec;
+	KeyLeanDepth = PeakDefaults::KeyLeanDepth;
 	GyroYawSensitivity = PeakDefaults::GyroYawSensitivity;
 	GyroPitchSensitivity = PeakDefaults::GyroPitchSensitivity;
 	GyroLeanSensitivity = PeakDefaults::GyroLeanSensitivity;
@@ -877,14 +1057,137 @@ void APeakPlayerController::ResetSettings()
 	bGyroLeanRate = false;
 	bInvertGyroPitch = false;
 	bInvertGyroLean = false;
+	GyroLeanDeg = 0.0;
+	Gyro.Recenter();
+	ApplySettings();
+}
+
+void APeakPlayerController::ResetPicture()
+{
 	GraphicsLevel = PeakDefaults::GraphicsLevel;
 	Brightness = PeakDefaults::Brightness;
 	FieldOfView = PeakDefaults::FieldOfView;
 	CameraMotion = PeakDefaults::CameraMotion;
 	SoundVolume = PeakDefaults::SoundVolume;
-	GyroLeanDeg = 0.0;
-	Gyro.Recenter();
+	bHints = true;
 	ApplySettings();
+}
+
+// ---------------------------------------------------------------- start screen, trying and learning
+
+void APeakPlayerController::UpdateTitle(double DeltaSeconds)
+{
+	const APeakStory* Story = FindStory();
+	if (!Story || !Story->IsAtTitle())
+	{
+		return;
+	}
+	if (!bMenuOpen)
+	{
+		SetMenuOpen(true);
+	}
+	if (!TitleCamera)
+	{
+		FActorSpawnParameters Params;
+		Params.ObjectFlags |= RF_Transient;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		TitleCamera = GetWorld()->SpawnActor<ACameraActor>(PeakInput::TitleFrom, PeakInput::TitleTowards, Params);
+		if (!TitleCamera)
+		{
+			return;
+		}
+		TitleCamera->GetCameraComponent()->bConstrainAspectRatio = false;
+		TitleCamera->GetCameraComponent()->SetFieldOfView(PeakInput::TitleFov);
+	}
+	if (GetViewTarget() != TitleCamera)
+	{
+		SetViewTarget(TitleCamera); // a new pawn takes the view for itself
+	}
+	// It hangs in the air like a helicopter that does not quite keep still, and leans as the player's hands do.
+	TitleClock += DeltaSeconds;
+	const double Lean = TrialLeanDeg / LeanPose::FullLeanDeg;
+	const FVector Right = FRotationMatrix(PeakInput::TitleTowards).GetScaledAxis(EAxis::Y);
+	const FVector Drift(130.0 * FMath::Sin(TitleClock * 0.11), 0.0, 60.0 * FMath::Sin(TitleClock * 0.17));
+	const FRotator Turn = PeakInput::TitleTowards + FRotator(0.25 * FMath::Sin(TitleClock * 0.23), 0.8 * FMath::Sin(TitleClock * 0.07), TrialLeanDeg * 0.5);
+	TitleCamera->SetActorLocationAndRotation(PeakInput::TitleFrom + Drift + Right * (Lean * 420.0), Turn);
+}
+
+void APeakPlayerController::StartPlaying()
+{
+	SetMenuOpen(false);
+	if (APeakStory* Story = FindStory())
+	{
+		Story->Start();
+	}
+	if (GetPawn())
+	{
+		SetViewTarget(GetPawn());
+	}
+	if (TitleCamera)
+	{
+		TitleCamera->Destroy();
+		TitleCamera = nullptr;
+	}
+	Gyro.Recenter(); // the hands have just settled
+}
+
+void APeakPlayerController::StartOver(bool bAtOnce)
+{
+	SetMenuOpen(false); // saves, and ends the pause
+	APeakStory::SkipTitleOnce(bAtOnce);
+	RestartLevel();
+}
+
+bool APeakPlayerController::IsTrying() const
+{
+	const APeakStory* Story = FindStory();
+	return bMenuOpen && (Page == MenuPage::Aim || (Story && Story->IsAtTitle()));
+}
+
+void APeakPlayerController::UpdateTrial(const FPeakFrameInput& Input, double DeltaSeconds)
+{
+	TrialLeanDeg = UpdateLean(Input, DeltaSeconds);
+	TrialLook.X = FMath::Clamp(TrialLook.X + Input.Look.X, -PeakInput::TrialReachDeg, PeakInput::TrialReachDeg);
+	TrialLook.Y = FMath::Clamp(TrialLook.Y + Input.Look.Y, -PeakInput::TrialReachDeg, PeakInput::TrialReachDeg);
+}
+
+void APeakPlayerController::UpdateLesson(const APeakCharacter& Body, double DeltaSeconds)
+{
+	const APeakStory* Story = FindStory();
+	const WoundAdvice Advice = AdviceFor(Body.Body());
+	CoachView View;
+	View.Busy = Story && !Story->Hint().IsEmpty();
+	View.Gyro = GetHands().Gyro;
+	View.RatchetHeld = bRatchetHeld;
+	View.Recentred = bRecentred;
+	View.TurnedDeg = GyroTurnedDeg;
+	View.Armed = Body.IsArmed();
+	View.Reloading = Body.Weapon().Reloading();
+	View.Rounds = Body.Weapon().Ammo();
+	View.Magazine = Body.Weapon().Spec().MagazineSize;
+	View.Bleeding = Advice == WoundAdvice::Bleeding ? Body.Body().ExternalBleedingMlPerSec() : 0.0;
+	View.LegOpen = Advice == WoundAdvice::Leg;
+	View.Treating = Body.Body().Treating();
+	for (int32 Index = 0; Index < static_cast<int32>(WeaponId::Count); ++Index)
+	{
+		View.Guns += Body.HasWeapon(static_cast<WeaponId>(Index)) ? 1 : 0;
+	}
+	View.Swapped = LastGun != WeaponId::Count && LastGun != Body.Weapon().Current() && View.Guns > 1;
+	LastGun = Body.Weapon().Current();
+	Teaching = Teacher.Update(View, DeltaSeconds);
+}
+
+bool APeakPlayerController::UpdateReturn(const APeakCharacter& Body, const FPeakFrameInput& Input)
+{
+	APeakGameMode* Mode = APeakGameMode::Get(this);
+	const bool bGone = !Body.Body().Alive() || Body.Body().Dying();
+	const bool bPress = WasInputKeyJustPressed(EKeys::LeftMouseButton) || Input.bJump || WasInputKeyJustPressed(EKeys::Enter);
+	if (!Mode || !bGone || !bPress || Witness.DownFor() < PeakInput::ReturnAfter)
+	{
+		return false;
+	}
+	Mode->RestartPlayer(this);
+	return true;
 }
 
 void APeakPlayerController::Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime)
@@ -912,7 +1215,8 @@ double APeakPlayerController::UpdateLean(const FPeakFrameInput& Input, double De
 	}
 	if (Input.LeanKeys != 0.0)
 	{
-		ManualLeanDeg = KeyLeaning.Step(ManualLeanDeg, Input.LeanKeys > 0.0 ? Highest : Lowest, KeyLeanSpeed, DeltaSeconds);
+		const double Depth = Full * Clamp(KeyLeanDepth, PeakInput::MinKeyLean, 1.0);
+		ManualLeanDeg = KeyLeaning.Step(ManualLeanDeg, Clamp(Input.LeanKeys * Depth, Lowest, Highest), KeyLeanSpeed, DeltaSeconds);
 	}
 	else if (Input.bLeanStick)
 	{
@@ -972,13 +1276,25 @@ void APeakPlayerController::Act(APeakCharacter& Body, const FPeakFrameInput& Inp
 	Body.Intent.bAim = Input.bAim;
 	Body.Intent.bTrigger = UpdateTrigger(Input);
 
+	int32 WeaponStep = Input.WeaponStep;
+	if (Input.LeanKeys == 0.0)
+	{
+		WeaponStep += Input.WheelStep;
+	}
+	else if (Input.WheelStep != 0)
+	{
+		// Up leans farther out.
+		KeyLeanDepth = static_cast<float>(Clamp(KeyLeanDepth - PeakInput::WheelLean * Input.WheelStep, PeakInput::MinKeyLean, 1.0));
+		bSettingsChanged = true;
+	}
+
 	if (Input.WeaponSlot != INDEX_NONE)
 	{
 		Body.Equip(static_cast<WeaponId>(Input.WeaponSlot));
 	}
-	else if (Input.WeaponStep != 0)
+	else if (WeaponStep != 0)
 	{
-		Body.EquipNext(Input.WeaponStep);
+		Body.EquipNext(WeaponStep);
 	}
 	if (Input.bReload)
 	{

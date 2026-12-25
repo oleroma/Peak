@@ -16,7 +16,6 @@
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
 #include "PeakOpening.h"
-#include "PeakPlayerController.h"
 #include "PeakSound.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -27,8 +26,12 @@ using namespace PeakCore;
 static TAutoConsoleVariable<int32> CVarPeakSupplies(TEXT("peak.Supplies"), 0, TEXT("1 lays out cartridges and bandages. For when reloading and bandaging take from the story's bag."));
 static TAutoConsoleVariable<int32> CVarPeakParty(TEXT("peak.Party"), 0, TEXT("1 opens with the party. Otherwise the story starts with waking up. -PeakParty on the command line does the same as 1."));
 
+static TAutoConsoleVariable<int32> CVarPeakTitle(TEXT("peak.Title"), 1, TEXT("0 starts without the start screen. So does -PeakNoTitle on the command line, for tests that play by themselves."));
+
 namespace PeakScript
 {
+static bool bSkipTitleNext = false; // survives loading the level again
+constexpr double RiseFrom = 1.2, RiseTo = 4.4; // seconds of waking up
 constexpr double FlashSeconds = 0.13;
 constexpr float FlashBrightness = 3.0f;
 constexpr double CakeAt = 55.0;        // when the host stops waiting for the player to find her
@@ -36,7 +39,7 @@ constexpr double Blast[3] = {1.6, 3.4, 5.2};
 constexpr double CedarTilt[3] = {0.0, 5.0, 12.0};
 constexpr double BlastsEnd = 6.6;
 constexpr double PanicLead = 0.35;     // people are in full flight by the second flash
-constexpr double SilenceSeconds = 7.0;
+constexpr double SilenceSeconds = 4.6; // long enough for one line
 constexpr double CrewAhead = 1500.0;   // they are in their places before the player comes down the stairs
 constexpr double CrewNear = 600.0;     // and never appear closer than this
 constexpr int32 CrewAlive = 6;         // more than this at once is no fight any more
@@ -46,7 +49,6 @@ constexpr double StreetEnd = 350.0;
 constexpr double StreetFar = 5500.0;   // walked in the street. Whoever takes another direction gets away too
 constexpr double DarkAfter = 2.5;
 constexpr double LastSeconds = 7.0;
-constexpr double BlackSeconds = 3.5;   // before anything is written on it
 
 static FVector At(const Vec3& Place) { return Peak::ToUnreal(Place); }
 static uint32 Bit(WeaponId Weapon) { return 1u << static_cast<uint32>(Weapon); }
@@ -95,6 +97,8 @@ APeakStory::APeakStory()
 void APeakStory::Attach(APeakGameMode& Mode)
 {
 	Game = &Mode;
+	bAtTitle = CVarPeakTitle.GetValueOnGameThread() != 0 && !PeakScript::bSkipTitleNext && !FParse::Param(FCommandLine::Get(), TEXT("PeakNoTitle"));
+	PeakScript::bSkipTitleNext = false;
 	if (CVarPeakParty.GetValueOnGameThread() == 0 && !FParse::Param(FCommandLine::Get(), TEXT("PeakParty")))
 	{
 		Now = EPeakAct::Silence;
@@ -123,12 +127,40 @@ void APeakStory::Begin()
 		}
 	}
 
+	if (bAtTitle)
+	{
+		Game->City()->SetAfterBlast(true);
+		Game->Effects()->SetFiresBurning(true);
+		bBlastShown = true;
+		return;
+	}
+	Start();
+}
+
+void APeakStory::SkipTitleOnce(bool bSkip)
+{
+	PeakScript::bSkipTitleNext = bSkip;
+}
+
+double APeakStory::Lying() const
+{
+	if (bAtTitle || Now < EPeakAct::Silence || Now > EPeakAct::Waking || Score.Deaths > 0)
+	{
+		return 0.0;
+	}
+	return Now == EPeakAct::Silence ? 1.0 : 1.0 - FMath::SmoothStep(PeakScript::RiseFrom, PeakScript::RiseTo, Clock);
+}
+
+void APeakStory::Start()
+{
+	bAtTitle = false;
 	if (Now != EPeakAct::Party)
 	{
 		Enter(EPeakAct::Silence);
-		Say(TEXT("The lights went out. Then the whole city shook."), 6.0);
+		Say(TEXT("The lights went out. Then the whole city shook."), 4.0);
 		return;
 	}
+	bBlastShown = false;
 	Game->City()->SetAfterBlast(false);
 	Game->Effects()->SetFiresBurning(false);
 	PlaceGuests();
@@ -248,6 +280,7 @@ void APeakStory::Enter(EPeakAct Next)
 	Clock = 0.0;
 	Speech.Empty();
 	Goal.Empty();
+	Advice.Empty();
 	switch (Next)
 	{
 	case EPeakAct::Party:
@@ -300,9 +333,12 @@ void APeakStory::Enter(EPeakAct Next)
 		Guests.Empty();
 		Game->Dismiss(Host);
 		Host = nullptr;
-		Game->City()->SetPower(true);
-		Game->City()->SetAfterBlast(true);
-		Game->Effects()->SetFiresBurning(true);
+		if (!bBlastShown)
+		{
+			Game->City()->SetPower(true);
+			Game->City()->SetAfterBlast(true);
+			Game->Effects()->SetFiresBurning(true);
+		}
 		Pistol->SetVisibility(true);
 		SafePlace = PeakScript::At(Places.WakeUp);
 		MovePlayer(SafePlace, PeakScript::YawTo(SafePlace, PeakScript::At(Places.Corner)));
@@ -310,8 +346,6 @@ void APeakStory::Enter(EPeakAct Next)
 
 	case EPeakAct::Waking:
 	{
-		Say(TEXT("Radio: Floor thirty, clear."), 4.0);
-		Say(TEXT("Radio: Keep going down. Nobody leaves."), 5.0);
 		Opening = GetWorld()->SpawnActor<APeakOpening>();
 		if (Opening)
 		{
@@ -337,16 +371,8 @@ void APeakStory::Enter(EPeakAct Next)
 		break;
 
 	case EPeakAct::End:
-	{
-		Game->ClearCrew(false); // nobody shoots into the last lines
-		const int32 Seconds = FMath::FloorToInt32(Score.Seconds);
-		const APeakPlayerController* Player = Cast<APeakPlayerController>(GetWorld()->GetFirstPlayerController());
-		Say(TEXT(""), PeakScript::BlackSeconds);
-		Say(*FString::Printf(TEXT("time %d:%02d     shots %d     hits %d     deaths %d          %s: play again"),
-			Seconds / 60, Seconds % 60, Score.Shots(), Score.Hits(), Score.Deaths,
-			Player ? *Player->KeyName(PeakCore::Prompt::Skip) : TEXT("Enter")), 1.0e6);
+		Game->ClearCrew(false); // nobody shoots into the last screen
 		break;
-	}
 	}
 }
 
@@ -366,9 +392,14 @@ void APeakStory::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	APeakCharacter* Player = FindPlayer();
-	if (!Game || !Player)
+	if (!Game || !Player || bAtTitle)
 	{
 		return;
+	}
+	AdviceLeft -= DeltaSeconds;
+	if (AdviceLeft <= 0.0)
+	{
+		Advice.Empty();
 	}
 	const double Before = Clock;
 	Clock += DeltaSeconds;
@@ -609,7 +640,7 @@ void APeakStory::SendCrew(const APeakCharacter& Player)
 	NextCrew = Clock + 0.25;
 	// Whoever has just come back finds the guards of this place where they waited, also those in plain view. Later on
 	// nobody appears out of thin air.
-	const bool bJustBack = Score.Deaths > 0 && Player.GetGameTimeSinceCreation() < 1.0f;
+	const bool bJustBack = bCameBack && Player.GetGameTimeSinceCreation() < 1.0f;
 	int32 Alive = 0;
 	for (const TObjectPtr<APeakCharacter>& Person : Game->Characters())
 	{
@@ -645,7 +676,11 @@ void APeakStory::SendCrew(const APeakCharacter& Player)
 
 void APeakStory::StartAgain()
 {
-	++Score.Deaths;
+	Score.Deaths += bGaveUp ? 0 : 1;
+	bGaveUp = false;
+	bCameBack = true;
+	Blackness = 1.0; // and fades, as after a blink
+	Speech.Empty();
 	Score.Forget();
 	StreetWalked = QuietFor = 0.0;
 	LastStep = FVector::ZeroVector;
