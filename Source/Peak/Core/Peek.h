@@ -424,14 +424,18 @@ struct CornerCarry
 	/** The muzzle would end at reach ahead of the eye, and the line of the barrel is free for so much and gets shorter by closing. */
 	void Update(const CornerPeek& corner, double reachCm, double freeCm, double closingCmS, double muzzleForwardCm, double dt)
 	{
+		Update(corner.Settled(), corner.Near(), corner.RoomFor(1e6), reachCm, freeCm, closingCmS, muzzleForwardCm, dt);
+	}
+	/** The same for a gun held elsewhere: whether it stays there, whether it is there or on its way, and the room where it goes back to. */
+	void Update(bool settled, bool near, double homeRoomCm, double reachCm, double freeCm, double closingCmS, double muzzleForwardCm, double dt)
+	{
 		constexpr double Most = 34.0, PerSecond = 25.0;
-		const bool settled = corner.Settled();
 		// Who walks into a wall sees it coming, or the gun would have to be thrown up in front of it.
 		constexpr double RaiseSeconds = 0.32;
 		const double coming = freeCm - closingCmS * RaiseSeconds;
 		// Not more than a gun needs to be level, or raising it again begins late.
-		RoomCm = settled ? reachCm + 25.0 : Clamp(corner.RoomFor(coming), 0.0, reachCm + 25.0);
-		AtEdge = corner.Near();
+		RoomCm = settled ? reachCm + 25.0 : Clamp(std::min(coming, homeRoomCm), 0.0, reachCm + 25.0);
+		AtEdge = near;
 		const double need = settled ? std::max(reachCm - freeCm, 0.0) : 0.0, back = std::min(need, Most);
 		// Along the way of the muzzle, so that it is no faster while it dips.
 		const double wanted = back + muzzleForwardCm * std::acos(Clamp(1.0 - (need - back) / muzzleForwardCm, 0.2, 1.0));

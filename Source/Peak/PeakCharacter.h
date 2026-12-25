@@ -111,6 +111,8 @@ public:
 	/** While the gun is out round a corner, looking turns the hand instead of the view. */
 	void TurnHand(const FVector2D& Degrees) { Outreach.Turn(Degrees.X, Degrees.Y); HandTurned += Degrees * PeakCore::CornerTuning::HandSpeed.Now(); }
 	const PeakCore::HandSwap& GunHands() const { return Swap; }
+	/** How much the gun fires where the eye does not look: round an edge or over low cover. */
+	double BlindShare() const { return FMath::Max(Corner.Blind(), Outreach.Top().Share()); }
 	/** The gun is in the hand for a look out to this side, 1 right or -1 left. */
 	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
 	/** What the hands feel of where a gun round a corner points. Only of the player. */
@@ -146,6 +148,8 @@ private:
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
 	void WorkCorner(double DeltaSeconds, const PeakCore::Function& Condition);
+	/** How far it is free from a place in the body frame, cm. */
+	double FreeInBody(const FTransform& Frame, const PeakCore::Vec3& From, const PeakCore::Vec3& Direction, double Length) const;
 	/** Steps, landing, crouch, and what they do to the head and the gun. */
 	void UpdateMotion(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** The legs, the trunk and the arms: steps, hits and falls. */
