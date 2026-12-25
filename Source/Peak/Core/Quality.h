@@ -51,14 +51,16 @@ inline constexpr EngineSetting EngineSettings[] = {
 	{"r.ViewDistanceScale", {0.8, 0.9, 1, 1.2}}, // of small things that have a distance at which they vanish
 };
 
+constexpr int MostAsh = 72;
+
 /** What the game itself does more or less of. */
 struct QualityProfile
 {
 	int ShadowedLamps;  // the nearest ceiling lamps throw shadows
 	int ShadowedFires;
 	int FireLights;     // small fires that light their surroundings
-	int FlamesPerFire;
-	int PuffsPerFire;
+	int FlameSheets;    // per fire, one behind the other
+	int AshFlakes;      // that fall around the player under the open sky
 	double HitDebris;   // times the usual number of grains and sparks per bullet
 	bool FlashShadows;  // the player's muzzle flash throws shadows
 	bool Haze;          // lamps and fires draw cones in the dusty air
@@ -70,15 +72,14 @@ struct QualityProfile
 inline const QualityProfile& ProfileOf(QualityLevel level)
 {
 	static constexpr QualityProfile profiles[] = {
-		{0, 0, 8, 9, 9, 0.7, false, false, 4.6f, 0.0f, 0.0f, 0.0f},
-		{2, 0, 8, 9, 9, 1.0, false, false, 4.3f, 0.30f, -0.4f, 0.5f},
-		{4, 1, 12, 11, 11, 1.4, true, true, 4.1f, 0.34f, -0.5f, 0.6f},
-		{8, 2, 16, 13, 13, 1.8, true, true, 4.6f, 0.34f, -0.5f, 0.6f},
+		{0, 0, 8, 2, 28, 0.7, false, false, 4.6f, 0.0f, 0.0f, 0.0f},
+		{2, 0, 8, 3, 40, 1.0, false, false, 4.3f, 0.30f, -0.4f, 0.5f},
+		{4, 1, 12, 3, 56, 1.4, true, true, 4.1f, 0.34f, -0.5f, 0.6f},
+		{8, 2, 16, 4, MostAsh, 1.8, true, true, 4.6f, 0.34f, -0.5f, 0.6f},
 	};
 	static_assert(sizeof(profiles) / sizeof(profiles[0]) == static_cast<size_t>(QualityLevels), "one profile per level");
 	return profiles[static_cast<int>(level)];
 }
-constexpr int MostFlames = 13, MostPuffs = 13;
 
 /** Graphics built into the processor. The memory says nothing: some of them claim 8 GB of the PC's own. */
 inline bool IsIntegratedGpu(const std::string& name)

@@ -88,6 +88,8 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 | Bounced light | constant | constant | constant | Lumen |
 | Reflections on wet floors | sky and lamps | screen space | screen space | Lumen |
 | Light cones in the dust, shadows from muzzle flashes | no | no | yes | yes |
+| Sheets of flame per fire | 2 | 3 | 3 | 4 |
+| Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.

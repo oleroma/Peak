@@ -76,14 +76,15 @@ struct LampLook
 	double Reach;        // of its light, cm
 	double Strength;     // for LightField: the same light on a scale where somebody under a ceiling lamp has all of it
 	double Sight;        // for LightField: how far from the lamp the light still matters
+	Vec3 Colour;         // linear. All of them look about as bright at the same strength
 	double Falloff = 2.0; // how fast it fades on the way: at 1 what is near the lamp gets less than twice what the floor gets
 };
-constexpr LampLook CeilingLamp{19.5, 440.0, 1.6, 430.0, 1.0};
+constexpr LampLook CeilingLamp{16.5, 440.0, 1.6, 430.0, {1.0, 0.85, 0.66}, 1.0};
 /** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
  *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
-constexpr LampLook StreetLamp{7.8, 800.0, 1.25, 700.0};
-constexpr LampLook PavementLamp{6.0, 480.0, 0.7, 430.0}; // over a shop window or in a bus shelter
-constexpr LampLook VehicleLamp{15.0, 480.0, 1.2, 430.0}; // in the bus and the holds, above dark asphalt
+constexpr LampLook StreetLamp{8.6, 800.0, 1.25, 700.0, {1.0, 0.66, 0.30}}; // sodium
+constexpr LampLook PavementLamp{5.6, 480.0, 0.7, 430.0, {0.80, 0.84, 0.78}}; // over a shop window or in a bus shelter
+constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86}}; // in the bus and the holds, above dark asphalt
 
 /** Everything that hangs level and low, outside the standing towers, is in the street. The third tower leans. */
 inline const LampLook& LookOfLamp(const CityLayout& city, const Vec3& at, const Vec3& up)
@@ -117,14 +118,26 @@ struct FlashState
 };
 
 constexpr double FlashSlot = 48.0;
+constexpr int FlashSiteCount = 5;
+constexpr double FlashBearings[FlashSiteCount] = {0.9, 2.1, 3.3, 4.5, 5.8}; // around the plot
+
+/** When the flash of the running slot starts, or -1 when it has none. */
+inline double FlashStart(double time, int sites, double& slot)
+{
+	SlotAge(time, FlashSlot, slot);
+	return sites <= 0 || time < 0.0 || Chance01(5.0, slot) > 0.8 ? -1.0 : slot * FlashSlot + 6.0 + 32.0 * Chance01(3.0, slot);
+}
+
+/** Which of them the flash of this slot comes from. */
+inline int DistantSite(double slot, int sites = FlashSiteCount) { return std::min(static_cast<int>(Chance01(7.0, slot) * sites), sites - 1); }
 
 /** Now and then something far away lights the smoke for a second or two. Nobody ever sees what. */
 inline FlashState DistantFlash(double time, int sites)
 {
 	double slot = 0.0;
-	const double age = SlotAge(time, FlashSlot, slot) - (6.0 + 32.0 * Chance01(3.0, slot));
+	const double began = FlashStart(time, sites, slot), age = time - began;
 	FlashState flash;
-	if (sites <= 0 || age < 0.0 || age > 3.0 || Chance01(5.0, slot) > 0.8)
+	if (began < 0.0 || age < 0.0 || age > 3.0)
 	{
 		return flash;
 	}
@@ -133,7 +146,7 @@ inline FlashState DistantFlash(double time, int sites)
 		const double t = age - start;
 		return t <= 0.0 ? 0.0 : height * std::min(t / 0.04, 1.0) * std::exp(-t / 0.3);
 	};
-	flash.Site = std::min(static_cast<int>(Chance01(7.0, slot) * sites), sites - 1);
+	flash.Site = DistantSite(slot, sites);
 	flash.Strength = Clamp(pulse(0.0, 1.0) + pulse(0.25 + 0.3 * Chance01(9.0, slot), 0.6) + pulse(0.9, 0.35), 0.0, 1.0) * Ramp(3.0 - age, 0.0, 0.5);
 	return flash;
 }

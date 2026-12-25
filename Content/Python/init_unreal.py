@@ -25,6 +25,17 @@ def colour(material, x, y, default):
                 parameter_name="Color", default_value=unreal.LinearColor(*default))
 
 
+def whole_vector(material, x, y, name, default):
+    """A parameter with four numbers. The usual output of one has only three."""
+    parameter = node(material, unreal.MaterialExpressionVectorParameter, x, y,
+                     parameter_name=name, default_value=unreal.LinearColor(*default))
+    joined = node(material, unreal.MaterialExpressionAppendVector, x + 160, y)
+    LIB.connect_material_expressions(parameter, "", joined, "A")
+    if not LIB.connect_material_expressions(parameter, "A", joined, "B"):
+        raise RuntimeError(f"{name} has no fourth number")
+    return joined
+
+
 def scalar(material, x, y, name, default):
     return node(material, unreal.MaterialExpressionScalarParameter, x, y,
                 parameter_name=name, default_value=default)
@@ -755,42 +766,54 @@ def build_fire(material):
     build_blob(material, unreal.BlendMode.BLEND_ADDITIVE, (9.0, 2.6, 0.45, 1.0), 0.6)
 
 
-def build_flame(material):
-    """A sheet of fire that faces the eye. It is torn by noise that rises through it, dark where it is thin, with sparks above."""
-    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
-    code = """
-struct Fire
+AIR = """
+struct Air
 {
-    float dice(float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+    // Whole numbers go into the sine, so neighbours agree to the last digit about the corner they share, whatever order
+    // the graphics card adds in. Anything else tears.
+    float4 dice(float2 cell) { return frac(sin(cell.x + cell.y * 57.0 + float4(0.0, 1.0, 57.0, 58.0)) * 43758.5453); }
     float value(float2 p)
     {
         float2 cell = floor(p), f = p - cell;
         f = f * f * (3.0 - 2.0 * f);
-        return lerp(lerp(dice(cell), dice(cell + float2(1, 0)), f.x), lerp(dice(cell + float2(0, 1)), dice(cell + float2(1, 1)), f.x), f.y);
+        float4 corner = dice(cell);
+        return lerp(lerp(corner.x, corner.y, f.x), lerp(corner.z, corner.w, f.x), f.y);
     }
     float torn(float2 p) { return 0.55 * value(p) + 0.29 * value(p * 2.1 + 7.3) + 0.16 * value(p * 4.3 + 3.1); }
 };
-Fire fire;
+Air air;
+"""
+
+
+def build_flame(material):
+    """A sheet of fire that faces the eye. It is torn by noise that rises through it, dark where it is thin, with sparks above."""
+    unlit(material, unreal.BlendMode.BLEND_ADDITIVE)
+    code = AIR + """
 float seed = floor(Share * 64.0) * 1.7;
 float clock = fmod(Clock, 600.0) * lerp(0.85, 1.15, Share) + seed;
 float x = Card.x * 2.0 - 1.0, y = 1.0 - Card.y;
 // The whole flame sways more the higher it gets.
-float bent = x + (fire.value(float2(y * 1.7 - clock * 1.3, seed)) - 0.5) * 1.1 * y + (Share - 0.5) * 0.35 * y;
-float coarse = fire.torn(float2(bent * 2.3 + seed, y * 1.9 - clock * 1.55));
-float fine = fire.torn(float2(bent * 5.5 - seed, y * 3.4 - clock * 2.5));
-float tall = 0.72 + 0.5 * (fire.value(float2(bent * 2.6 + seed, clock * 1.1)) - 0.5);
-float wide = 0.62 * sqrt(saturate(1.0 - y / tall)) * smoothstep(-0.06, 0.10, y);
-float body = wide - abs(bent) * 0.9;
-float heat = saturate((body + (coarse - 0.52) * (0.35 + 1.5 * y) + (fine - 0.5) * 0.45) * 2.1);
-heat *= smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.86, abs(x)) * smoothstep(1.0, 0.9, y);
-float3 tone = lerp(float3(0.42, 0.045, 0.004), float3(1.0, 0.30, 0.028), smoothstep(0.08, 0.45, heat));
-tone = lerp(tone, float3(1.7, 0.86, 0.22), smoothstep(0.5, 1.0, heat) * (1.0 - 0.6 * y));
-float3 look = tone * smoothstep(0.02, 0.35, heat) * lerp(0.55, 1.15, fine);
+float bent = x + (air.value(float2(y * 1.7 - clock * 1.3, seed)) - 0.5) * 0.9 * y + (Share - 0.5) * 0.35 * y;
+// Licks are drawn out along their way up, and pushed about by slower air.
+float coarse = air.torn(float2(bent * 3.1 + seed, y * 1.5 - clock * 1.7));
+float fine = air.torn(float2(bent * 8.0 - seed + 1.6 * coarse, y * 3.2 - clock * 2.9));
+float tall = 0.66 + 0.6 * (air.value(float2(bent * 3.4 + seed, clock * 1.2)) - 0.5);
+float wide = 0.66 * sqrt(saturate(1.0 - y / tall)) * smoothstep(-0.10, 0.10, y);
+float foot = 0.02 + 0.10 * bent * bent + 0.05 * air.value(float2(bent * 6.0, clock * 1.6)); // it does not stand on a line
+float body = wide - abs(bent) * 0.95;
+float heat = saturate((body + (coarse - 0.55) * (0.5 + 1.9 * y) + (fine - 0.5) * (0.35 + 0.5 * y)) * 1.7);
+heat *= smoothstep(foot - 0.02, foot + 0.09, y) * smoothstep(1.0, 0.8, abs(x)) * smoothstep(1.0, 0.85, y);
+// Soot shows between the licks: only the middle of the foot is really yellow, and nothing is white.
+float core = smoothstep(0.35, 0.95, heat) * (1.0 - 0.75 * y);
+float3 tone = lerp(float3(0.30, 0.030, 0.002), float3(1.0, 0.27, 0.022), smoothstep(0.05, 0.5, heat));
+tone = lerp(tone, float3(1.4, 0.56, 0.095), core);
+float3 look = tone * smoothstep(0.02, 0.5, heat) * lerp(0.35, 1.2, fine * fine * 1.7);
 // Sparks ride up faster than the flame and go out on the way.
 float2 grid = float2(x * 7.0 + 0.8 * sin(y * 5.0 + clock), y * 8.0 - clock * 3.4);
 float2 cell = floor(grid);
-float lot = fire.dice(cell + seed);
-float2 spot = grid - cell - 0.5 - 0.3 * float2(fire.dice(cell + 3.1) - 0.5, fire.dice(cell + 5.7) - 0.5);
+float4 lots = air.dice(cell + floor(Share * 64.0));
+float lot = lots.x;
+float2 spot = grid - cell - 0.5 - 0.3 * (frac(lots.yz * 97.0) - 0.5);
 look += float3(2.4, 0.75, 0.10) * step(0.90, lot) * smoothstep(0.10, 0.02, length(spot * float2(1.0, 0.55))) * smoothstep(0.15, 0.4, y) * smoothstep(1.0, 0.6, y) * smoothstep(0.85, 0.5, abs(x));
 return look * Color * Behind;
 """
@@ -800,6 +823,95 @@ return look * Color * Behind;
                   Clock=node(material, unreal.MaterialExpressionTime, -800, 80),
                   Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, 160),
                   Behind=node(material, unreal.MaterialExpressionDepthFade, -800, 260, opacity_default=1.0, fade_distance_default=25.0))
+    LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
+
+
+def build_plume(material):
+    """The smoke of one fire on one card that faces the eye, lit from below by the air. In the open it leans with the wind
+    and thins out. In a room, whose card is lower than five metres, it spreads under the ceiling instead."""
+    unlit(material, unreal.BlendMode.BLEND_ALPHA_COMPOSITE)
+    code = AIR + """
+float share = floor(Share * 64.0) / 64.0, seed = share * 109.0;
+float high = 100.0 * length(AxisY); // of the card, cm
+float room = step(1.0, high) * step(high, 500.0);
+float x = Card.x * 2.0 - 1.0, up = 1.0 - Card.y;
+float clock = fmod(Clock, 900.0);
+float lean = AxisX.x / max(length(AxisX), 0.0001); // the wind blows along X, whichever side one looks from
+float middle = lerp(0.42 * lean * up * up, 0.0, room) + 0.05 * sin(up * 9.0 - clock * 0.7 + seed) * up;
+float spread = lerp(lerp(0.10, 0.50, sqrt(up)), 0.16 + 0.2 * up + 0.62 * smoothstep(0.72, 0.98, up), room);
+float2 p = float2((x - middle) * 2.6, up * lerp(6.5, 3.0, room) - clock * lerp(0.42, 0.55, room)) + seed;
+float warp = air.value(p * 0.9 + float2(3.7, clock * 0.05));
+p += 0.7 * (warp - 0.5);
+float puff = 0.52 * air.value(p) + 0.30 * air.value(p * 2.1 + 5.2) + 0.18 * air.value(p * 4.4 + 9.1);
+float off = (x - middle) / spread;
+float cover = smoothstep(0.05, 0.62, puff + 0.22 - 0.60 * off * off);
+cover *= smoothstep(0.03, 0.16, up) * smoothstep(1.0, 0.8, abs(x)) * lerp(1.0 - smoothstep(0.45, 1.0, up), smoothstep(1.0, 0.94, up) * 0.75, room);
+// Nobody gets a wall in the face who walks through it.
+cover = saturate(cover * Opacity * Near * Behind);
+float flicker = 0.82 + 0.12 * sin(clock * 7.0 + seed) + 0.08 * sin(clock * 17.3 + seed * 3.0);
+// Billows catch the fire on the side that faces down to it. The rest is soot against the sky.
+float lower = air.value(p + float2(0.0, 0.28));
+float facing = saturate(0.45 + 1.9 * (puff - lower));
+float3 hot = float3(1.0, 0.30, 0.055) * flicker * exp(-up * lerp(4.6, 2.2, room)) * (0.12 + facing * facing);
+float3 smoke = Color * (0.45 + 1.1 * puff) + hot * Heat;
+// Embers ride in it, and go out on the way.
+float2 grid = float2(x * 11.0 + 1.2 * sin(up * 7.0 + clock * 0.6), up * lerp(17.0, 6.0, room) - clock * lerp(1.1, 0.9, room));
+float2 cell = floor(grid);
+float4 lots = air.dice(cell + floor(Share * 64.0));
+float lot = lots.x;
+float2 spot = grid - cell - 0.5 - 0.5 * (frac(lots.yz * 97.0) - 0.5);
+float ember = step(0.93, lot) * smoothstep(0.075, 0.02, length(spot)) * smoothstep(0.75, 0.15, up) * smoothstep(1.25, 0.5, abs(off)) * Near;
+return float4(smoke * cover + float3(2.2, 0.62, 0.08) * ember, cover);
+"""
+    depth = node(material, unreal.MaterialExpressionPixelDepth, -1200, 500)
+    position = node(material, unreal.MaterialExpressionWorldPosition, -1700, 700)
+    look = custom(material, -400, 0, code, FLOAT4,
+                  Color=colour(material, -800, -300, (0.016, 0.0155, 0.015, 1.0)),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -120),
+                  Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -800, -40),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 40),
+                  Near=ramp(material, -900, 500, depth, *between(70.0, 320.0)),
+                  Behind=node(material, unreal.MaterialExpressionDepthFade, -800, 600, opacity_default=1.0, fade_distance_default=60.0),
+                  Heat=scalar(material, -800, 120, "Heat", 0.55), Opacity=scalar(material, -800, 200, "Opacity", 0.85),
+                  **{name: pin for name, pin in box_inputs(material, -1500, 700, position).items() if name in ("AxisX", "AxisY")})
+    LIB.connect_material_property(mask(material, -150, 0, look, r=True, g=True, b=True), "", PROP.MP_EMISSIVE_COLOR)
+    LIB.connect_material_property(mask(material, -150, 120, look, a=True), "", PROP.MP_OPACITY)
+
+
+def build_pall(material):
+    """The smoke of a whole city, hanging over it as one sheet: black where nothing burns, and lit from below where something
+    does. Opaque, so it costs a sky and nothing on top. PeakSkyline.cpp tells it where the fires are."""
+    unlit(material)
+    material.set_editor_property("two_sided", True)
+    fires = range(9)
+    code = AIR + """
+float2 at = (Card - 0.5) * Size; // metres from the middle of the sheet
+float2 p = at / 310.0 + float2(fmod(Clock, 36000.0) * -0.004, 0.0) + 200.0;
+p += 0.9 * (float2(air.value(p * 0.8 + 3.1), air.value(p * 0.8 + 41.7)) - 0.5);
+float distant = saturate(length(at) / 2600.0); // small billows go first, or they flicker
+float puff = 0.52 * air.value(p) + 0.30 * air.value(p * 2.2 + 5.2) + (0.18 * lerp(air.value(p * 4.9 + 9.1), 0.5, distant));
+float hang = smoothstep(0.30, 0.72, puff); // how low the smoke hangs there, and so how much light it gets
+float glow = 0.0;
+""" + "".join(f"""{{ float2 away = (at - Fire{n}.xy) / Fire{n}.z; float reach = 1.0 / (1.0 + dot(away, away)); glow += Fire{n}.w * reach * reach; }}
+""" for n in fires) + """
+// The haze in front swallows what is low over the horizon, but far fires still shine through it: this gives back most of it.
+float slant = sqrt(810000.0 + dot(at, at)) / 900.0;
+glow *= min(exp(0.36 * (slant - 1.0)), 9.0);
+float flicker = 0.93 + 0.05 * sin(Clock * 2.3) + 0.02 * sin(Clock * 7.1);
+float2 burst = (at - FlashAt.xy) / 520.0;
+float3 look = Color * (0.45 + 1.1 * hang) + Warm * glow * flicker * (0.10 + 1.25 * hang * hang);
+return look + float3(0.62, 0.72, 0.85) * FlashAt.z * (0.12 + hang) / (1.0 + dot(burst, burst));
+"""
+    look = custom(material, -400, 0, code, FLOAT3,
+                  Color=colour(material, -800, -300, (0.012, 0.0135, 0.0145, 1.0)),
+                  Warm=node(material, unreal.MaterialExpressionVectorParameter, -800, -180,
+                            parameter_name="Warm", default_value=unreal.LinearColor(0.34, 0.112, 0.03, 1.0)),
+                  Card=node(material, unreal.MaterialExpressionTextureCoordinate, -800, -60),
+                  Clock=node(material, unreal.MaterialExpressionTime, -800, 0),
+                  Size=scalar(material, -800, 60, "Size", 16000.0),
+                  FlashAt=node(material, unreal.MaterialExpressionVectorParameter, -800, 120,
+                               parameter_name="FlashAt", default_value=unreal.LinearColor(0.0, 0.0, 0.0, 0.0)),
+                  **{f"Fire{n}": whole_vector(material, -1000, 200 + 120 * n, f"Fire{n}", (0.0, 0.0, 300.0, 0.0)) for n in fires})
     LIB.connect_material_property(look, "", PROP.MP_EMISSIVE_COLOR)
 
 
@@ -855,7 +967,7 @@ def build_city(material):
     unlit(material)
     code = """
 float share = floor(Share * 64.0) / 64.0;
-float3 body = Color * (float3(0.10, 0.15, 0.15) + float3(0.20, 0.33, 0.31) * saturate(dot(Facing, float3(-0.522, -0.668, 0.530)))) * lerp(0.6, 1.3, share);
+float3 body = Color * (float3(0.11, 0.145, 0.16) + float3(0.22, 0.31, 0.345) * saturate(dot(Facing, float3(-0.522, -0.668, 0.530)))) * lerp(0.6, 1.3, share);
 if (Facing.z > 0.6)
 {
     return body;
@@ -1000,10 +1112,12 @@ MATERIALS = (
     ("M_Hole", 1, build_hole),
     ("M_Glow", 1, build_glow),
     ("M_Fire", 1, build_fire),
-    ("M_Flame", 1, build_flame),
+    ("M_Flame", 2, build_flame),
+    ("M_Plume", 1, build_plume),
+    ("M_Pall", 1, build_pall),
     ("M_Smoke", 2, build_smoke),
     ("M_LitPane", 2, build_lit_pane),
-    ("M_City", 1, build_city),
+    ("M_City", 2, build_city),
     ("M_Column", 1, build_column),
     ("M_Horizon", 1, build_horizon),
     ("M_Blink", 1, build_blink),
