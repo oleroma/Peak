@@ -3,6 +3,7 @@
 
 #include "Check.h"
 #include "EdgeCover.h"
+#include "Soil.h"
 
 using namespace PeakCore;
 
@@ -67,6 +68,39 @@ int main()
 	const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 	std::printf("%zu blocks in %.0f ms, %zu free on all sides, %zu with another finish\n", city.Blocks.size(), ms, open, others);
 	EXPECT(ms < 1500);
+
+	// Which blocks get another finish, how dirty they are, and where their tiles start.
+	const Soil soil(city);
+	size_t paved = 0, slabs = 0, panels = 0, clean = 0, filthy = 0;
+	for (const Block& b : city.Blocks)
+	{
+		const bool other = HasOtherFinish(b);
+		paved += static_cast<size_t>(other && b.Material == Surface::Concrete);
+		slabs += static_cast<size_t>(other && b.Material == Surface::TileFloor);
+		panels += static_cast<size_t>(other && b.Material == Surface::White);
+		const double dirt = soil.Of(b);
+		EXPECT(dirt > 0.0 && dirt <= 1.0);
+		clean += static_cast<size_t>(dirt < 0.25);
+		filthy += static_cast<size_t>(dirt >= 1.0);
+		if (b.Material == Surface::Asphalt)
+		{
+			EXPECT(dirt >= 1.0 && Dot(soil.ZeroOf(b), soil.ZeroOf(b)) == 0.0);
+		}
+	}
+	EXPECT(paved == 4 && slabs > 0 && panels > 20);
+	EXPECT(clean > 1000 && filthy > 1000);
+	const auto at = [&](Region where, const Vec3& place)
+	{
+		Block b;
+		b.Box.Origin = city.FrameOf(where).ToWorld(place);
+		b.Material = Surface::Drywall;
+		return b;
+	};
+	const Block here = at(Region::Birch, {-900, 300, 5 * 360.0 + 100}), there = at(Region::Birch, {1100, -1100, 5 * 360.0 + 300}), above = at(Region::Birch, {-900, 300, 20 * 360.0 + 100});
+	EXPECT(soil.Of(here) == soil.Of(there) && soil.Of(above) > soil.Of(here));
+	EXPECT(soil.Of(at(Region::Birch, {-3000, 0, 100})) >= 1.0); // the street
+	EXPECT_NEAR(cover.Look(blocks[1], {-50, 0, 0}).Centre.x, 0, 1e-9);
+	EXPECT_NEAR(soil.ZeroOf(here).x, city.FrameOf(Region::Birch).Origin.x, 1e-9);
 	EXPECT(open < city.Blocks.size() / 2 && others > 5);
 	return Report();
 }

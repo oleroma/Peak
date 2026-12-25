@@ -13,7 +13,8 @@
 namespace PeakCore
 {
 /** Thin sheets on a floor are floorboards, carpet or tiles rather than furniture of the same material. What is made of
- *  rubble but thin and large is a coat, a blanket or a mat, and what is black but too small for a road is plastic. */
+ *  rubble but thin and large is a coat, a blanket or a mat, and what is black but too small for a road is plastic. Tiles are
+ *  slabs of stone on the ground floors, wide white sheets are hung ceilings, and the long strips of concrete beside the road are paved. */
 inline bool HasOtherFinish(const Block& block)
 {
 	const Vec3& h = block.Half;
@@ -25,6 +26,18 @@ inline bool HasOtherFinish(const Block& block)
 	{
 		return std::max({h.x, h.y, h.z}) < 150.0;
 	}
+	if (block.Material == Surface::TileFloor)
+	{
+		return block.Box.Origin.z < 200.0;
+	}
+	if (block.Material == Surface::White)
+	{
+		return h.z <= 0.8 && std::max(h.x, h.y) >= 150.0;
+	}
+	if (block.Material == Surface::Concrete)
+	{
+		return h.z <= 8.0 && std::max(h.x, h.y) >= 1000.0;
+	}
 	return h.z <= 0.8 && std::min(h.x, h.y) >= 35.0;
 }
 
@@ -33,7 +46,7 @@ struct EdgeData
 {
 	int Open = 4095;            // 12 edges: along axis c, bit c * 4 + (lower other axis > 0) + 2 * (higher other axis > 0)
 	std::array<int, 2> Corners{}; // faces -x +x -y | +y -z +z, 4 bits each: something stands on the face at its -a +a -b +b edge
-	Vec3 Centre;                // along the block's own axes, so blocks of one wall share their texture
+	Vec3 Centre;                // along the block's own axes from `zero`, so blocks of one wall share their texture
 };
 
 class EdgeCover
@@ -64,12 +77,13 @@ public:
 		}
 	}
 
-	EdgeData Look(const Block& block) const
+	EdgeData Look(const Block& block, const Vec3& zero = {}) const
 	{
 		EdgeData found;
 		const Vec3 axes[3] = {block.Box.X, block.Box.Y, block.Box.Z};
 		const double half[3] = {block.Half.x, block.Half.y, block.Half.z};
-		found.Centre = {Dot(block.Box.Origin, axes[0]), Dot(block.Box.Origin, axes[1]), Dot(block.Box.Origin, axes[2])};
+		const Vec3 from = block.Box.Origin - zero;
+		found.Centre = {Dot(from, axes[0]), Dot(from, axes[1]), Dot(from, axes[2])};
 		found.Open = 0;
 		for (int along = 0; along < 3; ++along)
 		{

@@ -4,6 +4,7 @@
 #include "Core/PropRig.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "MeshDescription.h"
 #include "PeakAssets.h"
@@ -118,7 +119,7 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 	return Material;
 }
 
-UMaterialInstanceDynamic* APeakProps::PaintOf(int32 Paint, PeakCore::PropKind Kind)
+UMaterialInstanceDynamic* APeakProps::PaintOf(int32 Paint, PeakCore::PropKind Kind, UMaterialInterface* Own)
 {
 	using namespace PeakCore;
 	if (!IsVehicle(Kind) || FCStringAnsi::Strcmp(LookOf(static_cast<PropPaint>(Paint)).Material, "M_Paint") != 0)
@@ -127,12 +128,22 @@ UMaterialInstanceDynamic* APeakProps::PaintOf(int32 Paint, PeakCore::PropKind Ki
 	}
 	const bool bCar = Kind <= PropKind::CarLights || Kind >= PropKind::SedanDoor;
 	const int32 Lacquer = bCar && Paint == static_cast<int32>(PropPaint::White) ? static_cast<int32>(PropPaint::CarCream) : Paint; // white cars shine, white doors do not
-	TObjectPtr<UMaterialInstanceDynamic>& Material = CarPaints.FindOrAdd(Lacquer);
+	// A model with dust and wear painted for it alone brings an instance of M_Paint with that picture.
+	const UMaterial* Base = Own ? Own->GetMaterial() : nullptr;
+	UMaterialInterface* Painted = Base && Base->GetName() == TEXT("M_Paint") ? Own : nullptr;
+	TObjectPtr<UMaterialInstanceDynamic>& Material = CarPaints.FindOrAdd(FString::Printf(TEXT("%d %s"), Lacquer, *GetNameSafe(Painted)));
 	if (!Material)
 	{
-		Material = MaterialOf(LookOf(static_cast<PropPaint>(Lacquer)));
+		const PropLook& Look = LookOf(static_cast<PropPaint>(Lacquer));
+		Material = Painted ? UMaterialInstanceDynamic::Create(Painted, this) : MaterialOf(Look);
 		if (Material)
 		{
+			if (Painted)
+			{
+				Material->SetVectorParameterValue(TEXT("Color"), FLinearColor(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue)));
+				Material->SetScalarParameterValue(TEXT("Roughness"), static_cast<float>(Look.Roughness));
+				Material->SetScalarParameterValue(TEXT("Metallic"), static_cast<float>(Look.Metallic));
+			}
 			Material->SetScalarParameterValue(TEXT("Dirt"), 1.0f);
 			Material->SetScalarParameterValue(TEXT("Ash"), 1.0f);
 			Material->SetScalarParameterValue(TEXT("Wet"), 0.5f);
@@ -273,7 +284,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			const int32 Painted = Mesh->GetStaticMesh()->GetMaterialIndex(PaintSlot), Pane = Mesh->GetStaticMesh()->GetMaterialIndex(GlassSlot);
 			if (Painted != INDEX_NONE)
 			{
-				Mesh->SetMaterial(Painted, PaintOf(Paints[Batch], Kind));
+				Mesh->SetMaterial(Painted, PaintOf(Paints[Batch], Kind, Mesh->GetStaticMesh()->GetMaterial(Painted)));
 			}
 			if (const int32 Window = Mesh->GetStaticMesh()->GetMaterialIndex(RoomSlot); Window != INDEX_NONE && APeakSkyline::HasMaterial(TEXT("M_Room")))
 			{

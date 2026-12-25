@@ -15,6 +15,11 @@ ones stay, or, where there are none, these without pictures.
 
 What the game may set: Color (light of a lamp, times the power that is left), Level as number 0 of an instance (one lamp's
 own brightness, 0 is off), and for M_Room Lit (share of windows with light) and Bars (1 paints a frame and a cross into it).
+Numbers of an instance that is a model: 0 to 2 a colour that M_Paint multiplies its own with, 3 the chance from 0 to 1 by which
+M_Room picks a room, 4 whether that room is lit.
+
+A car may bring a picture painted for it, on the slot Paint ("mask" in its manifest entry, see peak_assets.py): red is dust,
+green how much of the light around reaches a seam, blue where the lacquer is rubbed off. Its colour stays the game's.
 """
 import pathlib
 import re
@@ -598,13 +603,16 @@ if (level > 0.4 && Ash > 0.0)
     float flakes = Texture2DSampleLevel(Smudges, SmudgesSampler, at.yx / 61.0 + lots.zw, max(lod + 0.6, 0.0)).a;
     ash = smoothstep(0.45, 0.97, level) * saturate(0.10 + 0.62 * cloud + 1.1 * flakes) * (1.0 - 0.8 * smudge.g) * Ash;
 }
-float cover = saturate(max(mud, max(veil, ash * 0.8)));
-float3 dust = lerp(float3(0.115, 0.095, 0.075), float3(0.30, 0.285, 0.265), saturate(ash / max(cover, 0.01)));
-float scratch = saturate(smudge.g * 3.2 - 2.35) * saturate(1.5 - Pixel * 3.0) * lacquer;
+float loose = saturate(max(mud, max(veil, ash * 0.8)));
+float cover = max(loose, saturate(Own.r));
+float3 dust = lerp(float3(0.115, 0.095, 0.075), float3(0.30, 0.285, 0.265), saturate(ash / max(loose, 0.01)));
+dust = lerp(dust, float3(0.16, 0.145, 0.12), saturate(Own.r / max(cover, 0.01) - loose));
+float bare = saturate(Own.b), scratch = max(saturate(smudge.g * 3.2 - 2.35) * saturate(1.5 - Pixel * 3.0) * lacquer, bare);
 Base = lerp(lerp(tone, tone * 0.5 + 0.16, scratch), dust, cover);
+Open = lerp(Own.g, 1.0, 0.5 * cover); // dust fills a seam
 Metal = metal * (1.0 - cover);
 Rough = lerp(lerp(max(Roughness, 0.2), 0.42, lacquer * 0.7), 0.95, cover);
-Coat = lacquer * (1.0 - 0.85 * cover);
+Coat = lacquer * (1.0 - 0.85 * cover) * (1.0 - 0.7 * bare);
 CoatRough = saturate(0.045 + 0.10 * veil + 0.28 * cover * cover + 0.10 * grease_of(smudge.b) + 0.25 * scratch);
 // Nobody sprays a car quite smooth: the skin of an orange, a wave every 6 mm. Water stands on it in drops.
 float peel = 0.0065 * saturate(1.25 - Pixel * 2.2) * lacquer;
@@ -623,8 +631,8 @@ RESULT = {"Glow": 3, "Base": 3, "Rough": 1, "Shine": 1, "Bend": 3}
 SHADERS = {
     "M_Glass": (GLASS, {**SPACE, **VIEW, "Color": 3, "Roughness": 1, "Cube": 1, "Shade": 1, "Frost": 1, "Soot": 1, "Burnt": 1, "Dirt": 1, "Full": 1, "Smudges": 0},
                 {"Base": 3, "Cover": 1, "Rough": 1, "Bend": 3, "Glow": 3}),
-    "M_Paint": (PAINT, {**SPACE, **VIEW, "Color": 3, "Roughness": 1, "Metallic": 1, "Dirt": 1, "Ash": 1, "Wet": 1, "Smudges": 0},
-                {"Base": 3, "Metal": 1, "Rough": 1, "Coat": 1, "CoatRough": 1, "Bend": 3}),
+    "M_Paint": (PAINT, {**SPACE, **VIEW, "Color": 3, "Own": 3, "Roughness": 1, "Metallic": 1, "Dirt": 1, "Ash": 1, "Wet": 1, "Smudges": 0},
+                {"Base": 3, "Metal": 1, "Rough": 1, "Coat": 1, "CoatRough": 1, "Bend": 3, "Open": 1}),
     "M_LitPane": (LIT, {**SPACE, **VIEW, "Color": 3, "Level": 1, "Clock": 1, "Grain": 1, "Full": 1, "Rooms": 0, "Screens": 0, "Smudges": 0}, RESULT),
     "M_Room": (PANE, {"Uv": 2, "DAtX": 3, "DAtY": 3, "DUvX": 2, "DUvY": 2, **VIEW, "Color": 3, "Seed": 1, "Level": 1, "Lit": 1, "Bars": 1, "Clock": 1, "Grain": 1, "Full": 1,
                       "Rooms": 0, "Smudges": 0}, RESULT),
@@ -640,9 +648,9 @@ NUMBERS = {
     "M_Room": {"Lit": 0.35, "Bars": 0.0},
 }
 COLOURS = {"M_Glass": (0.32, 0.45, 0.47), "M_Paint": (0.4, 0.4, 0.4), "M_LitPane": (1.5, 1.25, 0.9), "M_Room": (1.0, 1.0, 1.0), "M_Shade": (1.7, 0.85, 0.3)}
-OWN = {"M_Glass": {"Burnt": (0, 1.0)}, "M_LitPane": {"Level": (0, 1.0)}, "M_Shade": {"Level": (0, 1.0)}, "M_Room": {"Seed": (0, -1.0), "Level": (1, -1.0)}}  # custom numbers of an instance: which, and what counts without it
+OWN = {"M_Glass": {"Burnt": (0, 1.0)}, "M_LitPane": {"Level": (0, 1.0)}, "M_Shade": {"Level": (0, 1.0)}, "M_Room": {"Seed": (3, -1.0), "Level": (4, -1.0)}}  # custom numbers of an instance: which, and what counts without it
 PROPERTIES = {"Base": "MP_BASE_COLOR", "Cover": "MP_OPACITY", "Rough": "MP_ROUGHNESS", "Bend": "MP_NORMAL", "Glow": "MP_EMISSIVE_COLOR", "Metal": "MP_METALLIC",
-              "Shine": "MP_SPECULAR", "Coat": "MP_CUSTOM_DATA0", "CoatRough": "MP_CUSTOM_DATA1"}
+              "Shine": "MP_SPECULAR", "Coat": "MP_CUSTOM_DATA0", "CoatRough": "MP_CUSTOM_DATA1", "Open": "MP_AMBIENT_OCCLUSION"}
 tried = set()
 
 
@@ -681,6 +689,14 @@ def renew():
     init_unreal.main()
 
 
+def tinted(graph, material):
+    """The colour that the game sets. Lacquer also takes one from each instance, for hundreds of cars in one draw call."""
+    colour = graph.mask(graph.vector("Color", (*COLOURS[material], 1.0)), "rgb")
+    if material != "M_Paint":
+        return colour
+    return graph.code("return Color * Each;", "FLOAT3", Color=colour, Each=graph.instance_data(0, (1.0, 1.0, 1.0)))
+
+
 def source(graph, material, name):
     """The node behind one input of a shader."""
     e = unreal
@@ -710,7 +726,8 @@ def source(graph, material, name):
         "Clock": lambda: graph.node(e.MaterialExpressionTime),
         "Grain": lambda: graph.code("return InterleavedGradientNoise(Parameters.SvPosition.xy, View.StateFrameIndexMod8);", "FLOAT1"),  # from 0 to 1, another one in each pixel and frame
         "Full": lambda: graph.cheap(graph.constant(1.0), graph.constant(0.0)),
-        "Color": lambda: graph.mask(graph.vector("Color", (*COLOURS[material], 1.0)), "rgb"),
+        "Color": lambda: tinted(graph, material),
+        "Own": lambda: graph.code("return lerp(float3(0.0, 1.0, 0.0), Painted, Masked);", "FLOAT3", Painted=(graph.texture("MaskMap", "mask"), "RGB"), Masked=graph.scalar("Masked", 0.0)),
     }[name]()
 
 
@@ -774,8 +791,8 @@ def materials():
     early = 1 if missing() else 0  # without pictures it counts as older, so it is built again when they are there
     return (
         ("M_Glass", 3 - early, glass),
-        ("M_Paint", 2 - early, lambda material: solid(material, "M_Paint")),
+        ("M_Paint", 3 - early, lambda material: solid(material, "M_Paint")),
         ("M_LitPane", 3 - early, lambda material: solid(material, "M_LitPane")),
-        ("M_Room", 1 - early, lambda material: solid(material, "M_Room")),
+        ("M_Room", 2 - early, lambda material: solid(material, "M_Room")),
         ("M_Shade", 1, lambda material: solid(material, "M_Shade")),
     )

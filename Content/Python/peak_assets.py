@@ -244,12 +244,41 @@ class Graph:
         self.link(full, node, "Default")
         return self.link(low, node, "Low")
 
+    def best(self, full, less):
+        """`full` only when r.MaterialQualityLevel is 1 (high) or 3 (epic)."""
+        node = self.node(unreal.MaterialExpressionQualitySwitch)
+        self.link(less, node, "Default")
+        self.link(full, node, "High")
+        return self.link(full, node, "Epic")
+
+    def picture(self, name, role):
+        """A texture that the code of `code` samples by itself. An input called Map comes with its sampler MapSampler."""
+        sampler = {"TC_DEFAULT": "COLOR", "TC_NORMALMAP": "NORMAL", "TC_MASKS": "MASKS"}[ROLES[role][0]]
+        return self.node(unreal.MaterialExpressionTextureObjectParameter, parameter_name=name, texture=plain_texture(role),
+                         sampler_type=getattr(unreal.MaterialSamplerType, f"SAMPLERTYPE_{sampler}"))
+
+    def instance_data(self, first, default):
+        """Numbers that belong to each instance, two or three of them. Only the vertex shader can read them, so they are handed on from there."""
+        if len(default) == 3:
+            read = self.node(unreal.MaterialExpressionPerInstanceCustomData3Vector, data_index=first, const_default_value=unreal.LinearColor(*default, 0.0))
+        else:
+            read = self.node(unreal.MaterialExpressionAppendVector)
+            for at, name in enumerate("AB"):
+                self.link(self.node(unreal.MaterialExpressionPerInstanceCustomData, data_index=first + at, const_default_value=default[at]), read, name)
+        return self.link(read, self.node(unreal.MaterialExpressionVertexInterpolator))
+
 
 def build_model(graph, cut_out=False):
     """Everything with its own texture coordinates: guns, people, furniture. Three texture samples, a fourth only for
     materials that are cut out by a mask or that glow."""
     colour, normal, orm = graph.texture("ColorMap", "color"), graph.texture("NormalMap", "normal"), graph.texture("OrmMap", "orm")
-    base = graph.code("return Texel * Tint;", "FLOAT3", Texel=(colour, "RGB"), Tint=graph.mask(graph.vector("Tint", (1.0, 1.0, 1.0, 1.0)), "rgb"))
+    # One model in many colours, such as the parts of a house front. The random number keeps two of the same colour apart.
+    own = graph.code("return Colour * (1.0 + TintVary * (2.0 * Share - 1.0));", "FLOAT3", Colour=graph.instance_data(0, (1.0, 1.0, 1.0)),
+                     Share=graph.node(unreal.MaterialExpressionPerInstanceRandom), TintVary=graph.scalar("TintVary", 0.06))
+    tinted = graph.node(unreal.MaterialExpressionStaticSwitchParameter, parameter_name="TintPerInstance", default_value=False)
+    graph.link(own, tinted, "True", "A")
+    graph.link(graph.constant(1.0, 1.0, 1.0), tinted, "False", "B")
+    base = graph.code("return Texel * Tint * Own;", "FLOAT3", Texel=(colour, "RGB"), Tint=graph.mask(graph.vector("Tint", (1.0, 1.0, 1.0, 1.0)), "rgb"), Own=tinted)
     rest = graph.code("return float3(lerp(1.0, Orm.r, Occlusion), saturate(Orm.g * Roughness), saturate(Orm.b * Metallic));", "FLOAT3",
                       Orm=(orm, "RGB"), Occlusion=graph.scalar("Occlusion", 1.0), Roughness=graph.scalar("Roughness", 1.0),
                       Metallic=graph.scalar("Metallic", 1.0))
@@ -289,6 +318,11 @@ def build_surface(graph):
     peak_surface.build(graph)
 
 
+def build_street(graph):
+    import peak_surface
+    peak_surface.build_street(graph)
+
+
 def build_flames(graph):
     import peak_fire
     peak_fire.build_flames(graph)
@@ -299,7 +333,7 @@ def build_smoke(graph):
     peak_fire.build_smoke(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (2, build_surface),
+MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (2, build_surface), "M_RealStreet": (1, build_street),
                    "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke)}
 MADE = {}
 
@@ -386,11 +420,23 @@ def file_at(entry, path):
     raise ValueError(f"{path} is not among the files of the entry")
 
 
+def paint_material(entry, name, path, folder):
+    """Lacquer in the colour that the game gives it, with dust and wear painted for this model alone: see PAINT in peak_shine.py."""
+    parent = existing("/Game/Peak/M_Paint")
+    if not parent:
+        raise RuntimeError("M_Paint is not there yet. init_unreal.py makes it when the editor starts")
+    picture = file_at(entry, path)
+    texture = import_texture(picture.read_bytes(), picture.suffix.lower(), picture.stem, "mask", group_of(entry), entry.get("max_texture", 0))
+    return make_instance(f"{folder}/MI_{entry['id'].rsplit('/', 1)[-1]}_{clean(name)}", parent, {"MaskMap": texture}, {"Masked": 1.0}, {})
+
+
 def model_material(entry, name, given, own, folder):
     """An instance for one material: pictures from the manifest, and what it doesn't name from the model file itself."""
-    unknown = set(given) - {"color", "normal", "orm", "mask", "emissive", "tint", "roughness", "metallic", "occlusion", "glow", "normal_strength"}
+    unknown = set(given) - {"color", "normal", "orm", "mask", "emissive", "tint", "tinted", "roughness", "metallic", "occlusion", "glow", "normal_strength"}
     if unknown:
         raise ValueError(f"material {name} has unknown fields {sorted(unknown)}")
+    if name == "Paint" and "mask" in given:
+        return paint_material(entry, name, given["mask"], folder)
     named_here = {role: given[role] for role in ROLES if given.get(role, "alpha") != "alpha"}
     if named_here:  # pictures in the manifest replace all of the file's own, which are often the same in worse form
         own = {}
@@ -413,7 +459,7 @@ def model_material(entry, name, given, own, folder):
     in_alpha = given.get("mask") == "alpha" or (own.get("cut_out", False) and "mask" not in given)
     cut_out = in_alpha or "mask" in given
     vectors = {"Tint": given.get("tint", own.get("tint", (1.0, 1.0, 1.0))), "Emissive": glow}
-    switches = {"Glows": glows}
+    switches = {"Glows": glows, "TintPerInstance": bool(given.get("tinted"))}
     if cut_out:
         switches["MaskInColorAlpha"] = in_alpha
     asset = f"{folder}/MI_{entry['id'].rsplit('/', 1)[-1]}_{clean(name)}"
@@ -572,17 +618,32 @@ def import_skeletal(entry, folder, name):
     return [mesh]
 
 
+def street_map():
+    """The entry with the map of the whole street, which another thread draws. Until there is one, the street uses the picture it names itself."""
+    return next((entry for entry in fetch.entries() if entry["id"].endswith("/StreetMap")), None)
+
+
 def import_surface(entry, folder, name):
     import peak_surface
-    given = entry["materials"]["surface"]
+    pictures = {role: file_at(entry, path) for role, path in entry["materials"]["surface"].items()}
+    absent = {"color", "normal", "orm"} - set(pictures)
+    if absent and entry["id"] != "Surfaces/StreetMap":
+        raise ValueError(f"the surface has no {', '.join(sorted(absent))}")
+    drawn = street_map() if "street" in pictures else None
+    if drawn:
+        problem = next(filter(None, map(fetch.fetch, drawn["files"])), None)
+        if problem:
+            raise RuntimeError(problem)
+        pictures["street"] = file_at(drawn, drawn["materials"]["surface"]["street"])
     textures = {}
-    for role in ("color", "normal", "orm"):
-        path = file_at(entry, given[role])
-        textures[f"{role.capitalize()}Map"] = import_texture(
-            path.read_bytes(), path.suffix.lower(), path.stem, role, "WORLD", entry.get("max_texture", 0))
+    for role, path in pictures.items():
+        parameter, kind = peak_surface.PICTURES[role]
+        most = 0 if role in ("street", "detail") else entry.get("max_texture", 0)
+        textures[parameter] = import_texture(path.read_bytes(), path.suffix.lower(), path.stem, kind, "WORLD", most)
     textures["WearMap"] = import_texture(peak_surface.WEAR_MAP.read_bytes(), ".png", "Wear", "mask")
     scalars, vectors = peak_surface.parameters(entry)
-    return [make_instance(f"{folder}/MI_{name}", master("M_RealSurface"), textures, scalars, vectors)]
+    parent = master("M_RealStreet" if peak_surface.is_street(entry) else "M_RealSurface")
+    return [make_instance(f"{folder}/MI_{name}", parent, textures, scalars, vectors, peak_surface.switches(entry))]
 
 
 def import_flipbook(entry, folder, name):
@@ -602,8 +663,11 @@ PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "fli
 def signature_of(entry):
     """Changes with everything that can change the asset, but not with its credits."""
     kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "changes", "files")}
+    files = list(entry["files"])
+    if "street" in entry.get("materials", {}).get("surface", {}):
+        files += (street_map() or {"files": []})["files"]
     recipe = f"{VERSION}.{MESH_VERSION}" if entry["kind"] == "static_mesh" else VERSION
-    return digest(recipe, kept, sorted((file["path"], file["sha256"]) for file in entry["files"]))
+    return digest(recipe, kept, sorted((file["path"], file["sha256"]) for file in files))
 
 
 def expected(entry):

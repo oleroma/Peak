@@ -194,19 +194,25 @@ class Importer(unittest.TestCase):
         return sum(type(node).__name__ == "MaterialExpressionTextureSampleParameter2D" for node in self.nodes)
 
     def test_masters_build_and_stay_cheap(self):
-        self.assertEqual(self.samples(self.importer.build_surface), 5)
         self.assertEqual(self.samples(self.importer.build_model), 4)  # the glow only counts where it is switched on
+        # Assets/render/shader.py counts what is really sampled. Here it is only that a graphics card has 16 samplers, some of which Unreal needs.
+        for build, wanted in ((self.importer.build_surface, 6), (self.importer.build_street, 9)):
+            self.samples(build)
+            self.assertEqual(len({node.set["parameter_name"] for node in self.nodes if type(node).__name__.startswith("MaterialExpressionTexture")}), wanted)
 
     def test_shader_code_is_given_all_it_uses(self):
-        self.samples(self.importer.build_surface)
-        known = set(self.surface.NUMBERS) | set(self.surface.COLOURS) | {
-            "Local", "Facing", "AxisX", "AxisY", "AxisZ", "Origin", "Edges", "Pixel", "Texel", "WearNear", "WearFar", "Edge", "Share", "Orm", "Look"}
-        for node in self.nodes:
-            if "code" in node.set:
-                given = {pin.set["input_name"] for pin in node.set["inputs"]}
-                used = (known | given) & set(re.findall(r"(?<![.\w])[A-Za-z]\w*", node.set["code"]))
-                local = {word for word in used if re.search(rf"float\d? [^;]*\b{word}\b\s*[=,;]", node.set["code"])}
+        for build, numbers, colours in ((self.importer.build_surface, self.surface.NUMBERS, self.surface.COLOURS),
+                                        (self.importer.build_street, self.surface.STREET_NUMBERS, self.surface.STREET_COLOURS)):
+            self.samples(build)
+            code = [node.set for node in self.nodes if "code" in node.set]
+            known = set(numbers) | set(colours) | {pin.set["input_name"] for node in code for pin in node["inputs"]}
+            for node in code:
+                given = {pin.set["input_name"] for pin in node["inputs"]}
+                used = known & set(re.findall(r"(?<![.\w])[A-Za-z]\w*", node["code"]))
+                local = {word for word in used if re.search(rf"float\d? [^;]*\b{word}\b\s*[=,;]", node["code"])}
                 self.assertEqual(used - local, given - local)
+            made = {node.set["parameter_name"] for node in self.nodes if "parameter_name" in node.set}
+            self.assertEqual((set(numbers) | set(colours)) - made, {"Mixed"} & set(numbers))
 
     def test_nanite_draws_no_glass_and_no_guns(self):
         def mesh(*slots):
@@ -280,8 +286,12 @@ class Importer(unittest.TestCase):
                 self.assertIn(("/Game/Peak/Real/Weapons/Gun/MI_Gun_Gun_metal", "M_RealModel", {"ColorMap": "Weapons/Gun_Gun metal_color.png"}), made)
                 importer.import_entry({**entry, "id": "People/Man", "kind": "skeletal_mesh", "parts": {}, "lods": [1.0]})
                 self.assertIn("/Game/Peak/Real/People/Man/SK_Man", made)
-                importer.import_entry(next(entry for entry in fetch.entries() if entry["kind"] == "surface"))
+                surfaces = {entry["id"]: entry for entry in fetch.entries() if entry["kind"] == "surface"}
+                importer.import_entry(surfaces["Surfaces/Concrete"])
                 self.assertEqual(made[-2][1], "M_RealSurface")
+                importer.import_entry(surfaces["Surfaces/Street"])
+                self.assertEqual(made[-2][1], "M_RealStreet")
+                self.assertIn("StreetMap", made[-2][2])
             finally:
                 importer.mesh_options = fake_pipeline
                 for name, value in before.items():
@@ -324,6 +334,10 @@ class Importer(unittest.TestCase):
                         self.assertIn(material[role], paths, entry["id"])
             if entry["kind"] == "surface":
                 self.surface.parameters(entry)
+                self.assertTrue(set(self.surface.switches(entry)) <= {"Cells", "Twice", "Detail", "Relief"})
+                for role, path in entry["materials"]["surface"].items():
+                    self.assertIn(role, self.surface.PICTURES, entry["id"])
+                    self.assertIn(path, paths, entry["id"])
             else:
                 self.assertIn(entry["main"], paths, entry["id"])
             json.dumps(entry)

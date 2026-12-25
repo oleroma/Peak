@@ -415,7 +415,7 @@ class Set:
 
 LIGHT, WARM = (1.5, 1.25, .9), (1.7, .85, .3)  # the colours of Surface::Light and Surface::WarmLight in PeakCity.cpp
 FACES = dict(Roughness=.05, Cube=1, Shade=0, Frost=0, Soot=0, Burnt=1, Dirt=1, Color=(.32, .45, .47))
-CAR = dict(Dirt=1, Ash=1, Wet=.6)
+CAR = dict(Dirt=1, Ash=1, Wet=.6, Own=(0, 1, 0))
 
 
 def lamp(s, middle, size, colour=LIGHT, level=1.0, watts=0.0, share=None, look=None, tone=None):

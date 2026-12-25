@@ -8,6 +8,7 @@
 #include "Core/EdgeCover.h"
 #include "Core/Fires.h"
 #include "Core/Skyline.h"
+#include "Core/Soil.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
@@ -117,19 +118,20 @@ void APeakCity::Build()
 		{TEXT("M_Fabric"), TEXT("M_Surface"), FLinearColor(0.135f, 0.1f, 0.07f), 1.0f, 0.0f}};
 	static_assert(UE_ARRAY_COUNT(Looks) == static_cast<int32>(Surface::Count), "one look per surface");
 
-	// The real material for each, by its name in Assets/manifest/surfaces.json, with its usual finish and with the other one.
-	// The street keeps its own, for the puddles, and so do tiled floors, for the joints.
+	// The real material for each, by its name in Assets/manifest/surfaces.json, with its usual finish and with the other one (HasOtherFinish).
 	static const TCHAR* const Real[] = {
-		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Plaster"), nullptr, TEXT("Steel"), nullptr, TEXT("Wood"), TEXT("Rubble"), nullptr, TEXT("Fabric"), TEXT("White"), nullptr, nullptr,
-		nullptr, TEXT("OfficeCarpet"), TEXT("Carpet")};
+		TEXT("Concrete"), TEXT("DarkConcrete"), TEXT("Plaster"), nullptr, TEXT("Steel"), TEXT("Street"), TEXT("Wood"), TEXT("Rubble"), nullptr, TEXT("Fabric"), TEXT("White"), nullptr, nullptr,
+		TEXT("FloorTiles"), TEXT("OfficeCarpet"), TEXT("Carpet")};
 	static const TCHAR* const RealOther[] = {
-		TEXT("Concrete"), TEXT("OfficeCarpet"), TEXT("FloorTiles"), nullptr, TEXT("Steel"), TEXT("BlackPlastic"), TEXT("WoodFloor"), TEXT("Wool"), nullptr, TEXT("Carpet"), TEXT("White"), nullptr, nullptr,
-		nullptr, TEXT("OfficeCarpet"), TEXT("Carpet")};
+		TEXT("Pavement"), TEXT("OfficeCarpet"), TEXT("Plaster"), nullptr, TEXT("Steel"), TEXT("BlackPlastic"), TEXT("WoodFloor"), TEXT("Wool"), nullptr, TEXT("Carpet"), TEXT("CeilingPanels"), nullptr, nullptr,
+		TEXT("LobbyStone"), TEXT("OfficeCarpet"), TEXT("Carpet")};
 	static_assert(UE_ARRAY_COUNT(Real) == static_cast<int32>(Surface::Count) && UE_ARRAY_COUNT(RealOther) == static_cast<int32>(Surface::Count), "one per surface");
 
 	TArray<TArray<FTransform>> Instances;
-	TArray<TArray<float>> Edges; // six numbers per instance for the real materials
+	constexpr int32 PerInstance = 8;
+	TArray<TArray<float>> Edges; // so many numbers for each instance of the real materials, peak_surface.py lists them
 	const EdgeCover Cover(City->Blocks);
+	const Soil Dirt(*City);
 	Instances.SetNum(Surfaces.Num());
 	Edges.SetNum(Surfaces.Num());
 	CedarRoot->SetWorldLocation(Peak::ToUnreal(City->Places.CedarPivot));
@@ -146,9 +148,9 @@ void APeakCity::Build()
 			: HasOtherFinish(B) ? PeakCityMeshes::OtherFinish : 0;
 		const int32 Mesh = Layer + static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material);
 		Instances[Mesh].Add(Transform);
-		const EdgeData Edge = Cover.Look(B);
+		const EdgeData Edge = Cover.Look(B, Dirt.ZeroOf(B));
 		Edges[Mesh].Append({static_cast<float>(Edge.Open), static_cast<float>(Edge.Corners[0]), static_cast<float>(Edge.Corners[1]),
-			static_cast<float>(Edge.Centre.x), static_cast<float>(Edge.Centre.y), static_cast<float>(Edge.Centre.z)});
+			static_cast<float>(Edge.Centre.x), static_cast<float>(Edge.Centre.y), static_cast<float>(Edge.Centre.z), static_cast<float>(Dirt.Of(B)), 0.0f});
 	}
 	UStaticMesh* Cube = PeakAssets::Block();
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
@@ -198,10 +200,10 @@ void APeakCity::Build()
 		}
 		if (RealMaterial)
 		{
-			Surfaces[Index]->SetNumCustomDataFloats(6);
+			Surfaces[Index]->SetNumCustomDataFloats(PerInstance);
 			for (int32 Item = 0; Item < Instances[Index].Num(); ++Item)
 			{
-				Surfaces[Index]->SetCustomData(Item, MakeArrayView(&Edges[Index][Item * 6], 6), false);
+				Surfaces[Index]->SetCustomData(Item, MakeArrayView(&Edges[Index][Item * PerInstance], PerInstance), false);
 			}
 			Surfaces[Index]->MarkRenderStateDirty();
 		}
