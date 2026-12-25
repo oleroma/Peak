@@ -64,8 +64,9 @@ inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * spee
  */
 struct LegDrive
 {
-	static constexpr double PushOff = 1700.0; // from a standstill, falling as the legs have to move faster
-	static constexpr double Brake = 2100.0;
+	static constexpr double PushOff = 1400.0; // from a standstill, falling as the legs have to move faster
+	static constexpr double Brake = 2000.0;    // out of a slow step, when one foot is enough
+	static constexpr double BrakeRun = 1100.0; // out of a sprint, which takes several
 	static constexpr double Coast = 520.0;    // only slowing down
 	static constexpr double Grip = 1050.0;    // sideways, about what a boot holds on concrete
 	static constexpr double PushDelay = 0.02; // how long muscles take
@@ -96,6 +97,8 @@ struct LegDrive
 		return v;
 	}
 	void Reset() { Push = {}; }
+	/** The faster the body goes, the more steps it takes to stop or to turn round. Careful steps at a corner stay exact. */
+	static double Stopping(double speed) { return Lerp(Brake, BrakeRun, Ramp(speed, Pace::Walk, Pace::Sprint)); }
 
 private:
 	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength)
@@ -111,7 +114,7 @@ private:
 		const double along = Dot(pull, ahead);
 		const Vec3 across = pull - ahead * along;
 		const double kept = Clamp(Dot(wanted, ahead) / std::max(speed, 1.0), 0.0, 1.0);
-		const double most = along >= 0.0 ? PushOff * (1.0 - 0.72 * std::min(speed / Pace::Sprint, 1.0)) : Lerp(Brake, Coast, kept);
+		const double most = along >= 0.0 ? PushOff * (1.0 - 0.72 * std::min(speed / Pace::Sprint, 1.0)) : Lerp(Stopping(speed), Coast, kept);
 		// One pair of legs does both, so whoever turns hard has less left to speed up or stop with.
 		const double use = std::hypot(along / (most * strength), Length(across) / (Grip * strength));
 		return use > 1.0 ? pull * (1.0 / use) : pull;

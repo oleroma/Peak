@@ -73,14 +73,14 @@ static void TestStartAndStop()
 		jog.Go({Pace::Jog, 0, 0}, 0.1, rate);
 		EXPECT(jog.Velocity.x > 90 && jog.Velocity.x < 200); // felt at once, but no more than a push
 		const double start = 0.1 + jog.Until({Pace::Jog, 0, 0}, 0.9 * Pace::Jog, rate);
-		EXPECT(start > 0.15 && start < 0.3);
+		EXPECT(start > 0.15 && start < 0.35);
 		jog.Go({Pace::Jog, 0, 0}, 2.0, rate);
 		EXPECT_NEAR(jog.Velocity.x, Pace::Jog, 1.0);
 		EXPECT(jog.Fastest <= Pace::Jog + 0.5);
 		const double from = jog.At.x;
 		const double stop = jog.Until({}, 1.0, rate);
 		EXPECT(stop > 0.16 && stop < 0.45);
-		EXPECT_NEAR(jog.At.x - from, 32, 5); // one short step
+		EXPECT_NEAR(jog.At.x - from, 38, 5); // one step
 		const double rest = jog.At.x;
 		jog.Go({}, 1.0, rate);
 		EXPECT_NEAR(jog.At.x, rest, 1e-9); // stands
@@ -94,7 +94,35 @@ static void TestStartAndStop()
 		sprint.Go({top, 0, 0}, 3.0, rate);
 		const double run = sprint.At.x;
 		sprint.Go({}, 2.0, rate);
-		EXPECT_NEAR(sprint.At.x - run, 97, 10);
+		EXPECT_NEAR(sprint.At.x - run, 134, 10); // several
+	}
+}
+
+/** Weight is felt at speed. Aimed steps at a corner stay exact. */
+static void TestWeight()
+{
+	for (const double rate : Rates)
+	{
+		Runner aimed;
+		aimed.Go({0, 170, 0}, 1.0, rate);
+		const double from = aimed.At.y;
+		aimed.Go({}, 1.0, rate);
+		EXPECT(aimed.At.y - from < 15.0);
+
+		const auto turnRound = [&](double speed)
+		{
+			Runner r;
+			r.Go({0, speed, 0}, 3.0, rate);
+			double t = 0.0;
+			for (; t < 3.0 && r.Velocity.y > -0.9 * speed; t += 1.0 / rate)
+			{
+				r.Go({0, -speed, 0}, 1.0 / rate, rate);
+			}
+			return t;
+		};
+		EXPECT(turnRound(170) < 0.27);
+		EXPECT(turnRound(280) > 0.28 && turnRound(280) < 0.42);
+		EXPECT(turnRound(560) > 0.8);
 	}
 }
 
@@ -443,6 +471,7 @@ int main(int argc, char** argv)
 	}
 	TestSpring();
 	TestStartAndStop();
+	TestWeight();
 	TestTurning();
 	TestSameAtAnyFrameRate();
 	TestBreath();
