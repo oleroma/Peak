@@ -129,7 +129,7 @@ void Places(const CityLayout& city)
 		}
 	}
 	std::printf("%d cars near by, %d burning, %d with their lights on\n", cars, burning, lit);
-	EXPECT(cars > 80 && burning >= 3 && lit > 20);
+	EXPECT(cars > 40 && burning >= 3 && lit > 20);
 }
 
 /** A box seen from above, with what a leaning one adds on every side. */

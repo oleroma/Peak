@@ -11,6 +11,7 @@
 #include "StreetDress.h"
 #include "StreetGround.h"
 #include "StreetThings.h"
+#include "TowerSkin.h"
 #include "Vehicles.h"
 
 #include <cstring>
@@ -502,6 +503,22 @@ inline void CityLayout::SetOutCafes()
 			}
 		}
 	}
+}
+
+/** The outsides of the three towers, over the walls that CityLayout built. Doors and piers bring boxes of their own, and their lamps burn. */
+inline void CityLayout::CoverTowers()
+{
+	const size_t models = Outdoor.size(), boxes = Blocks.size();
+	DressTowers(Walls, Decks, Outdoor);
+	EachSolid(Outdoor, models, [this](const Frame& at, const Vec3& low, const Vec3& high, Surface s) { Add(at, low, high, s); });
+	Hide(boxes);
+	EachLight(Outdoor, models, [this](const Vec3& lens, const Placed& p)
+	{
+		if (lens.z < 400.0) // the line of light over the hall only glows
+		{
+			Add({lens, p.At.X, p.At.Y, p.At.Z}, {-14, -14, -1}, {14, 14, 1}, Surface::WarmLight);
+		}
+	});
 }
 
 /** Debris where a tower came down, for plans without a wreck of their own: PileUp has far more. */
