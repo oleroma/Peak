@@ -719,7 +719,7 @@ private:
 			else if ((b.Material == Surface::Drywall || b.Material == Surface::DarkConcrete || b.Material == Surface::Glass) && is(thin, 6) && is(h.z, (top - 215) * 0.5) && wide < 80)
 			{
 				const Frame under = Place(along, {0, 0, -h.z - 215});
-				show(PropKind::DoorFrame, under, b.Material == Surface::Drywall ? (leaning ? PropPaint::DarkConcrete : PropPaint::Wood) : PropPaint::Steel, {wide / 65.0, 1, 1});
+				show(PropKind::DoorFrame, under, b.Material == Surface::Drywall ? (leaning ? PropPaint::DarkConcrete : PropPaint::Linen) : PropPaint::Steel, {wide / 65.0, 1, 1});
 				const Region where = regionOf(b.Box.Origin);
 				if (!leaning && where != Region::Street)
 				{
@@ -2000,7 +2000,7 @@ private:
 		Add(wall, {-56, 0, 0}, {-46, 11, 212}, Surface::Wood);
 		Add(wall, {46, 0, 0}, {56, 11, 212}, Surface::Wood);
 		Add(wall, {-56, 0, 211}, {56, 11, 221}, Surface::Wood);
-		DressAs(Blocks.size() - 3, PropKind::DoorFrame, Place(wall, {0, 5.5, 0}), PropPaint::Wood, {0.725, 0.61, 0.985});
+		DressAs(Blocks.size() - 3, PropKind::DoorFrame, Place(wall, {0, 5.5, 0}), PropPaint::Linen, {0.725, 0.61, 0.985});
 		AddDoorLeaf(Place(wall, {hinge * 45.0, 3.6, 0}, hinge < 0.0 ? open : Pi - open), 89);
 	}
 
@@ -4543,7 +4543,7 @@ private:
 		}
 		if (doorOpen)
 		{
-			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {94, 3, 88}, body); // where the opening of the model is
+			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {116, 3, 88}, body); // where the opening of the model is
 		}
 		DressCar(from, f, body, lit, doorOpen, -1.0, Luck(f.Origin) * 3.0);
 	}
@@ -4553,7 +4553,7 @@ private:
 	{
 		static constexpr PropKind Bodies[] = {PropKind::Sedan, PropKind::Hatch, PropKind::Offroad, PropKind::BurntCar};
 		static constexpr PropKind Panes[] = {PropKind::SedanWindows, PropKind::HatchWindows, PropKind::OffroadWindows};
-		const size_t which = static_cast<size_t>(model);
+		const size_t which = static_cast<size_t>((doorOpen || lit) && model < 3.0 ? 0.0 : model); // the only real one whose door opens and whose lamps shine
 		const bool other = Luck(f.Origin, 1) < 0.5;
 		const PropPaint paint = body == Surface::White ? (other ? PropPaint::White : PropPaint::CarCream) : body == Surface::Fabric ? PropPaint::CarRed
 			: body == Surface::DarkConcrete ? PropPaint::CarBlue : body == Surface::Asphalt ? PropPaint::CarBlack : (other ? PropPaint::CarSilver : PropPaint::CarGreen);
@@ -4569,7 +4569,7 @@ private:
 		Show(set, Bodies[which], f, paint);
 		if (which == 3)
 		{
-			Show(panes, PropKind::HatchWindows, Place(f, {0, 0, -2}), PropPaint::White); // black with soot
+			Show(panes, PropKind::HatchWindows, Place(f, {0, 0, -2}), PropPaint::CarBlack); // black with soot
 			return;
 		}
 		Show(panes, Panes[which], f, PropPaint::White);
@@ -6248,10 +6248,10 @@ private:
 				// Left with the lights on and the driver's door open.
 				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
 				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
-				Add(car, {58, 90, 30}, {64, 175, 92}, body);
+				Add(car, {58, -195, 30}, {64, -90, 92}, body);
 			}
 			// The ground of the street lies two centimetres lower than the floors.
-			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, 1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
+			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, -1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
 		}
 		// Street lamps, most of them still lit.
 		for (double x = x0 + 500; x < x1; x += 1100)
