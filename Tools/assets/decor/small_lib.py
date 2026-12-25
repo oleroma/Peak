@@ -148,6 +148,7 @@ class Kit(Shape):
                 if picture is not None and heal:
                     picture = as_image(healed(lib.pixels(picture).convert("RGB"), heal), key)
                 self.looks[key] = Scan(picture, t["normal"] if normals else None, t["orm"] if rough is None else None, t["rough"] if rough is None else rough, t["metal"] if rough is None else 0.0, t["base"] if picture is None else (1, 1, 1))
+            drop_pockets(o)
             if total > tris:
                 lib.slim(o, max(12, lib.triangles(o) / total * tris))
             else:
@@ -691,6 +692,41 @@ def block(lo, hi):
     o = bpy.data.objects.new("block", mesh)
     bpy.context.scene.collection.objects.link(o)
     return o
+
+
+def drop_pockets(o):
+    """Takes closed hollows out of a scan, such as the one between a sole and its lining: shells that face inwards, which nobody can see."""
+    mesh = bmesh.new()
+    mesh.from_mesh(o.data)
+    number = mesh.faces.layers.int.new("number")
+    for index, face in enumerate(mesh.faces):
+        face[number] = index
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-6)  # the seams of the picture are no gaps
+    seen, gone, total = set(), set(), len(mesh.faces)
+    for first in mesh.faces:
+        if first in seen:
+            continue
+        shell, todo, shut = [], [first], True
+        seen.add(first)
+        while todo:
+            face = todo.pop()
+            shell.append(face)
+            for edge in face.edges:
+                shut = shut and len(edge.link_faces) == 2
+                for other in edge.link_faces:
+                    if other not in seen:
+                        seen.add(other)
+                        todo.append(other)
+        corners = ((face.verts[0].co, face.verts[i].co, face.verts[i + 1].co) for face in shell for i in range(1, len(face.verts) - 1))
+        if shut and sum(a.dot(b.cross(c)) for a, b, c in corners) < 0:
+            gone.update(face[number] for face in shell)
+    mesh.free()
+    if gone and len(gone) < total:
+        mesh = bmesh.new()
+        mesh.from_mesh(o.data)
+        bmesh.ops.delete(mesh, geom=[face for index, face in enumerate(mesh.faces) if index in gone], context="FACES")
+        mesh.to_mesh(o.data)
+        mesh.free()
 
 
 def lighten(o, tris, thick=0.0, relax=0, fine=1):

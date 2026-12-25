@@ -186,7 +186,9 @@ public:
 
 	void Stain(const char* id, const Frame& at, double wide, double high, double strength = 1.0, double along = 1.0, const Vec3& tint = {1, 1, 1})
 	{
-		Out.Marks.push_back({id, at, wide, high, along, strength, tint});
+		// Plaster dust is white as it comes from the ceiling, and grey once it lies on a floor.
+		const bool dust = std::strncmp(id, "Marks/Dust", 10) == 0;
+		Out.Marks.push_back({id, at, wide, high, along, dust ? strength * 0.7 : strength, dust ? Vec3{tint.x * 0.74, tint.y * 0.71, tint.z * 0.66} : tint});
 	}
 	/** On a wall, around a point at this height. Beyond the wall's end it would hang in the air. */
 	void OnWall(const char* id, double x, double y, double z, Quarter way, double wide, double high, double strength = 1.0, double along = 1.0)

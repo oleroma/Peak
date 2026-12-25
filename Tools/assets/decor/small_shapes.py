@@ -961,7 +961,7 @@ def _copies(tex, places, tris, size=None, tilt=None, **skin):
 
 
 def shoes_men(tex):
-    return _copies(tex, (dict(x=-8, y=2, yaw=8), dict(x=8, y=-3, yaw=-13, mirror=True)), 620, heal=((0.655, 0.725, 0.72, 0.80), (0.49, 0.48, 0.63, 0.61), (0.29, 0.85, 0.41, 0.95)), rough=0.5)
+    return _copies(tex, (dict(x=-8, y=2, yaw=8), dict(x=8, y=-3, yaw=-13, mirror=True)), 700, heal=((0.655, 0.725, 0.72, 0.80), (0.49, 0.48, 0.63, 0.61), (0.29, 0.85, 0.41, 0.95)), rough=0.5)
 
 
 def shoes_women(tex):

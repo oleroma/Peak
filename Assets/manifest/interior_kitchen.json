@@ -39,7 +39,8 @@
    "BarBack": {
     "color": "Interior/BarBack/BarBack_color.jpg",
     "normal": "Interior/BarBack/BarBack_normal.jpg",
-    "orm": "Interior/BarBack/BarBack_orm.jpg"
+    "orm": "Interior/BarBack/BarBack_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -244,7 +245,8 @@
    "BarCounter": {
     "color": "Interior/BarCounter/BarCounter_color.jpg",
     "normal": "Interior/BarCounter/BarCounter_normal.jpg",
-    "orm": "Interior/BarCounter/BarCounter_orm.jpg"
+    "orm": "Interior/BarCounter/BarCounter_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -382,7 +384,8 @@
    "BarCounterEnd": {
     "color": "Interior/BarCounterEnd/BarCounterEnd_color.jpg",
     "normal": "Interior/BarCounterEnd/BarCounterEnd_normal.jpg",
-    "orm": "Interior/BarCounterEnd/BarCounterEnd_orm.jpg"
+    "orm": "Interior/BarCounterEnd/BarCounterEnd_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -466,7 +469,8 @@
    "BarFridge": {
     "color": "Interior/BarFridge/BarFridge_color.jpg",
     "normal": "Interior/BarFridge/BarFridge_normal.jpg",
-    "orm": "Interior/BarFridge/BarFridge_orm.jpg"
+    "orm": "Interior/BarFridge/BarFridge_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -653,7 +657,8 @@
    "AECCLMDABDCAAAAAFMBAAAAAAAAAKFHNEHMO": {
     "color": "Interior/BarStoolPadded/color.jpg",
     "normal": "Interior/BarStoolPadded/normal.jpg",
-    "orm": "Interior/BarStoolPadded/orm.jpg"
+    "orm": "Interior/BarStoolPadded/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -739,7 +744,8 @@
    "BarStoolWood": {
     "color": "Interior/BarStoolWood/BarStoolWood_color.jpg",
     "normal": "Interior/BarStoolWood/BarStoolWood_normal.jpg",
-    "orm": "Interior/BarStoolWood/BarStoolWood_orm.jpg"
+    "orm": "Interior/BarStoolWood/BarStoolWood_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -824,7 +830,8 @@
    "BasinCabinet": {
     "color": "Interior/BasinCabinet/BasinCabinet_color.jpg",
     "normal": "Interior/BasinCabinet/BasinCabinet_normal.jpg",
-    "orm": "Interior/BasinCabinet/BasinCabinet_orm.jpg"
+    "orm": "Interior/BasinCabinet/BasinCabinet_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -909,7 +916,8 @@
    "BathMat": {
     "color": "Interior/BathMat/BathMat_color.jpg",
     "normal": "Interior/BathMat/BathMat_normal.jpg",
-    "orm": "Interior/BathMat/BathMat_orm.jpg"
+    "orm": "Interior/BathMat/BathMat_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -980,7 +988,8 @@
    "Bathtub": {
     "color": "Interior/Bathtub/Bathtub_color.jpg",
     "normal": "Interior/Bathtub/Bathtub_normal.jpg",
-    "orm": "Interior/Bathtub/Bathtub_orm.jpg"
+    "orm": "Interior/Bathtub/Bathtub_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1117,7 +1126,8 @@
    "BeerTap": {
     "color": "Interior/BeerTap/BeerTap_color.jpg",
     "normal": "Interior/BeerTap/BeerTap_normal.jpg",
-    "orm": "Interior/BeerTap/BeerTap_orm.jpg"
+    "orm": "Interior/BeerTap/BeerTap_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1189,7 +1199,8 @@
    "BinKitchen": {
     "color": "Interior/BinKitchen/BinKitchen_color.jpg",
     "normal": "Interior/BinKitchen/BinKitchen_normal.jpg",
-    "orm": "Interior/BinKitchen/BinKitchen_orm.jpg"
+    "orm": "Interior/BinKitchen/BinKitchen_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1274,7 +1285,8 @@
    "BoothBench": {
     "color": "Interior/BoothBench/BoothBench_color.jpg",
     "normal": "Interior/BoothBench/BoothBench_normal.jpg",
-    "orm": "Interior/BoothBench/BoothBench_orm.jpg"
+    "orm": "Interior/BoothBench/BoothBench_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1381,7 +1393,8 @@
    "BottleWater": {
     "color": "Interior/BottleWater/BottleWater_color.jpg",
     "normal": "Interior/BottleWater/BottleWater_normal.jpg",
-    "orm": "Interior/BottleWater/BottleWater_orm.jpg"
+    "orm": "Interior/BottleWater/BottleWater_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1451,7 +1464,8 @@
    "BottleWine": {
     "color": "Interior/BottleWine/BottleWine_color.jpg",
     "normal": "Interior/BottleWine/BottleWine_normal.jpg",
-    "orm": "Interior/BottleWine/BottleWine_orm.jpg"
+    "orm": "Interior/BottleWine/BottleWine_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1521,7 +1535,8 @@
    "BottlesBath": {
     "color": "Interior/BottlesBath/BottlesBath_color.jpg",
     "normal": "Interior/BottlesBath/BottlesBath_normal.jpg",
-    "orm": "Interior/BottlesBath/BottlesBath_orm.jpg"
+    "orm": "Interior/BottlesBath/BottlesBath_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1592,7 +1607,8 @@
    "BottlesBeer": {
     "color": "Interior/BottlesBeer/BottlesBeer_color.jpg",
     "normal": "Interior/BottlesBeer/BottlesBeer_normal.jpg",
-    "orm": "Interior/BottlesBeer/BottlesBeer_orm.jpg"
+    "orm": "Interior/BottlesBeer/BottlesBeer_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1663,7 +1679,8 @@
    "BottlesRow": {
     "color": "Interior/BottlesRow/BottlesRow_color.jpg",
     "normal": "Interior/BottlesRow/BottlesRow_normal.jpg",
-    "orm": "Interior/BottlesRow/BottlesRow_orm.jpg"
+    "orm": "Interior/BottlesRow/BottlesRow_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1734,7 +1751,8 @@
    "BowlStack": {
     "color": "Interior/BowlStack/BowlStack_color.jpg",
     "normal": "Interior/BowlStack/BowlStack_normal.jpg",
-    "orm": "Interior/BowlStack/BowlStack_orm.jpg"
+    "orm": "Interior/BowlStack/BowlStack_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1805,7 +1823,8 @@
    "BreadBasket": {
     "color": "Interior/BreadBasket/BreadBasket_color.jpg",
     "normal": "Interior/BreadBasket/BreadBasket_normal.jpg",
-    "orm": "Interior/BreadBasket/BreadBasket_orm.jpg"
+    "orm": "Interior/BreadBasket/BreadBasket_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1886,7 +1905,8 @@
    "CandleGlass": {
     "color": "Interior/CandleGlass/CandleGlass_color.jpg",
     "normal": "Interior/CandleGlass/CandleGlass_normal.jpg",
-    "orm": "Interior/CandleGlass/CandleGlass_orm.jpg"
+    "orm": "Interior/CandleGlass/CandleGlass_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -1988,7 +2008,8 @@
    "CashRegister": {
     "color": "Interior/CashRegister/CashRegister_color.jpg",
     "normal": "Interior/CashRegister/CashRegister_normal.jpg",
-    "orm": "Interior/CashRegister/CashRegister_orm.jpg"
+    "orm": "Interior/CashRegister/CashRegister_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -2101,7 +2122,8 @@
    "CerealBox": {
     "color": "Interior/CerealBox/CerealBox_color.jpg",
     "normal": "Interior/CerealBox/CerealBox_normal.jpg",
-    "orm": "Interior/CerealBox/CerealBox_orm.jpg"
+    "orm": "Interior/CerealBox/CerealBox_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2174,7 +2196,8 @@
    "dining_chair_02": {
     "color": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_diff_1k.jpg",
     "normal": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_nor_gl_1k.jpg",
-    "orm": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_arm_1k.jpg"
+    "orm": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_arm_1k.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2286,7 +2309,8 @@
    "ChairWicker": {
     "color": "Interior/ChairWicker/ChairWicker_color.jpg",
     "normal": "Interior/ChairWicker/ChairWicker_normal.jpg",
-    "orm": "Interior/ChairWicker/ChairWicker_orm.jpg"
+    "orm": "Interior/ChairWicker/ChairWicker_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2384,7 +2408,8 @@
    "CoffeeMachineBar": {
     "color": "Interior/CoffeeMachineBar/CoffeeMachineBar_color.jpg",
     "normal": "Interior/CoffeeMachineBar/CoffeeMachineBar_normal.jpg",
-    "orm": "Interior/CoffeeMachineBar/CoffeeMachineBar_orm.jpg"
+    "orm": "Interior/CoffeeMachineBar/CoffeeMachineBar_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2470,7 +2495,8 @@
    "CoffeeMachineHome": {
     "color": "Interior/CoffeeMachineHome/CoffeeMachineHome_color.jpg",
     "normal": "Interior/CoffeeMachineHome/CoffeeMachineHome_normal.jpg",
-    "orm": "Interior/CoffeeMachineHome/CoffeeMachineHome_orm.jpg"
+    "orm": "Interior/CoffeeMachineHome/CoffeeMachineHome_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2541,7 +2567,8 @@
    "CuttingBoard": {
     "color": "Interior/CuttingBoard/CuttingBoard_color.jpg",
     "normal": "Interior/CuttingBoard/CuttingBoard_normal.jpg",
-    "orm": "Interior/CuttingBoard/CuttingBoard_orm.jpg"
+    "orm": "Interior/CuttingBoard/CuttingBoard_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2612,7 +2639,8 @@
    "DishRack": {
     "color": "Interior/DishRack/DishRack_color.jpg",
     "normal": "Interior/DishRack/DishRack_normal.jpg",
-    "orm": "Interior/DishRack/DishRack_orm.jpg"
+    "orm": "Interior/DishRack/DishRack_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2684,7 +2712,8 @@
    "DishSoap": {
     "color": "Interior/DishSoap/DishSoap_color.jpg",
     "normal": "Interior/DishSoap/DishSoap_normal.jpg",
-    "orm": "Interior/DishSoap/DishSoap_orm.jpg"
+    "orm": "Interior/DishSoap/DishSoap_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2755,7 +2784,8 @@
    "FridgeOpen": {
     "color": "Interior/FridgeOpen/FridgeOpen_color.jpg",
     "normal": "Interior/FridgeOpen/FridgeOpen_normal.jpg",
-    "orm": "Interior/FridgeOpen/FridgeOpen_orm.jpg"
+    "orm": "Interior/FridgeOpen/FridgeOpen_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -2947,7 +2977,8 @@
    "FridgePro": {
     "color": "Interior/FridgePro/FridgePro_color.jpg",
     "normal": "Interior/FridgePro/FridgePro_normal.jpg",
-    "orm": "Interior/FridgePro/FridgePro_orm.jpg"
+    "orm": "Interior/FridgePro/FridgePro_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -3046,7 +3077,8 @@
    "FridgeShut": {
     "color": "Interior/FridgeShut/FridgeShut_color.jpg",
     "normal": "Interior/FridgeShut/FridgeShut_normal.jpg",
-    "orm": "Interior/FridgeShut/FridgeShut_orm.jpg"
+    "orm": "Interior/FridgeShut/FridgeShut_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3131,7 +3163,8 @@
    "FruitBowl": {
     "color": "Interior/FruitBowl/FruitBowl_color.jpg",
     "normal": "Interior/FruitBowl/FruitBowl_normal.jpg",
-    "orm": "Interior/FruitBowl/FruitBowl_orm.jpg"
+    "orm": "Interior/FruitBowl/FruitBowl_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3211,7 +3244,8 @@
    "GlassBeer": {
     "color": "Interior/GlassBeer/GlassBeer_color.jpg",
     "normal": "Interior/GlassBeer/GlassBeer_normal.jpg",
-    "orm": "Interior/GlassBeer/GlassBeer_orm.jpg"
+    "orm": "Interior/GlassBeer/GlassBeer_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3282,7 +3316,8 @@
    "GlassRackHanging": {
     "color": "Interior/GlassRackHanging/GlassRackHanging_color.jpg",
     "normal": "Interior/GlassRackHanging/GlassRackHanging_normal.jpg",
-    "orm": "Interior/GlassRackHanging/GlassRackHanging_orm.jpg"
+    "orm": "Interior/GlassRackHanging/GlassRackHanging_orm.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -3386,7 +3421,8 @@
    "GlassShort": {
     "color": "Interior/GlassShort/GlassShort_color.jpg",
     "normal": "Interior/GlassShort/GlassShort_normal.jpg",
-    "orm": "Interior/GlassShort/GlassShort_orm.jpg"
+    "orm": "Interior/GlassShort/GlassShort_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3465,7 +3501,8 @@
    "GlassWater": {
     "color": "Interior/GlassWater/GlassWater_color.jpg",
     "normal": "Interior/GlassWater/GlassWater_normal.jpg",
-    "orm": "Interior/GlassWater/GlassWater_orm.jpg"
+    "orm": "Interior/GlassWater/GlassWater_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3544,7 +3581,8 @@
    "GlassWine": {
     "color": "Interior/GlassWine/GlassWine_color.jpg",
     "normal": "Interior/GlassWine/GlassWine_normal.jpg",
-    "orm": "Interior/GlassWine/GlassWine_orm.jpg"
+    "orm": "Interior/GlassWine/GlassWine_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3615,7 +3653,8 @@
    "HoodPro": {
     "color": "Interior/HoodPro/HoodPro_color.jpg",
     "normal": "Interior/HoodPro/HoodPro_normal.jpg",
-    "orm": "Interior/HoodPro/HoodPro_orm.jpg"
+    "orm": "Interior/HoodPro/HoodPro_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -3791,7 +3830,8 @@
    "HostStand": {
     "color": "Interior/HostStand/HostStand_color.jpg",
     "normal": "Interior/HostStand/HostStand_normal.jpg",
-    "orm": "Interior/HostStand/HostStand_orm.jpg"
+    "orm": "Interior/HostStand/HostStand_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -3903,7 +3943,8 @@
    "IceBucket": {
     "color": "Interior/IceBucket/IceBucket_color.jpg",
     "normal": "Interior/IceBucket/IceBucket_normal.jpg",
-    "orm": "Interior/IceBucket/IceBucket_orm.jpg"
+    "orm": "Interior/IceBucket/IceBucket_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3974,7 +4015,8 @@
    "JarsRow": {
     "color": "Interior/JarsRow/JarsRow_color.jpg",
     "normal": "Interior/JarsRow/JarsRow_normal.jpg",
-    "orm": "Interior/JarsRow/JarsRow_orm.jpg"
+    "orm": "Interior/JarsRow/JarsRow_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4045,7 +4087,8 @@
    "KettleElectric": {
     "color": "Interior/KettleElectric/KettleElectric_color.jpg",
     "normal": "Interior/KettleElectric/KettleElectric_normal.jpg",
-    "orm": "Interior/KettleElectric/KettleElectric_orm.jpg"
+    "orm": "Interior/KettleElectric/KettleElectric_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4116,7 +4159,8 @@
    "KitchenBase60": {
     "color": "Interior/KitchenBase60/KitchenBase60_color.jpg",
     "normal": "Interior/KitchenBase60/KitchenBase60_normal.jpg",
-    "orm": "Interior/KitchenBase60/KitchenBase60_orm.jpg"
+    "orm": "Interior/KitchenBase60/KitchenBase60_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4200,7 +4244,8 @@
    "KitchenCorner": {
     "color": "Interior/KitchenCorner/KitchenCorner_color.jpg",
     "normal": "Interior/KitchenCorner/KitchenCorner_normal.jpg",
-    "orm": "Interior/KitchenCorner/KitchenCorner_orm.jpg"
+    "orm": "Interior/KitchenCorner/KitchenCorner_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4284,7 +4329,8 @@
    "KitchenCornerRight": {
     "color": "Interior/KitchenCornerRight/KitchenCornerRight_color.jpg",
     "normal": "Interior/KitchenCornerRight/KitchenCornerRight_normal.jpg",
-    "orm": "Interior/KitchenCornerRight/KitchenCornerRight_orm.jpg"
+    "orm": "Interior/KitchenCornerRight/KitchenCornerRight_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4368,7 +4414,8 @@
    "KitchenDrawers60": {
     "color": "Interior/KitchenDrawers60/KitchenDrawers60_color.jpg",
     "normal": "Interior/KitchenDrawers60/KitchenDrawers60_normal.jpg",
-    "orm": "Interior/KitchenDrawers60/KitchenDrawers60_orm.jpg"
+    "orm": "Interior/KitchenDrawers60/KitchenDrawers60_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4452,7 +4499,8 @@
    "KitchenEnd": {
     "color": "Interior/KitchenEnd/KitchenEnd_color.jpg",
     "normal": "Interior/KitchenEnd/KitchenEnd_normal.jpg",
-    "orm": "Interior/KitchenEnd/KitchenEnd_orm.jpg"
+    "orm": "Interior/KitchenEnd/KitchenEnd_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4541,7 +4589,8 @@
    "KitchenHob60": {
     "color": "Interior/KitchenHob60/KitchenHob60_color.jpg",
     "normal": "Interior/KitchenHob60/KitchenHob60_normal.jpg",
-    "orm": "Interior/KitchenHob60/KitchenHob60_orm.jpg"
+    "orm": "Interior/KitchenHob60/KitchenHob60_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -4640,7 +4689,8 @@
    "KitchenHood60": {
     "color": "Interior/KitchenHood60/KitchenHood60_color.jpg",
     "normal": "Interior/KitchenHood60/KitchenHood60_normal.jpg",
-    "orm": "Interior/KitchenHood60/KitchenHood60_orm.jpg"
+    "orm": "Interior/KitchenHood60/KitchenHood60_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -4752,7 +4802,8 @@
    "KitchenOpen60": {
     "color": "Interior/KitchenOpen60/KitchenOpen60_color.jpg",
     "normal": "Interior/KitchenOpen60/KitchenOpen60_normal.jpg",
-    "orm": "Interior/KitchenOpen60/KitchenOpen60_orm.jpg"
+    "orm": "Interior/KitchenOpen60/KitchenOpen60_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4916,7 +4967,8 @@
    "KitchenSink80": {
     "color": "Interior/KitchenSink80/KitchenSink80_color.jpg",
     "normal": "Interior/KitchenSink80/KitchenSink80_normal.jpg",
-    "orm": "Interior/KitchenSink80/KitchenSink80_orm.jpg"
+    "orm": "Interior/KitchenSink80/KitchenSink80_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5054,7 +5106,8 @@
    "KitchenTall60": {
     "color": "Interior/KitchenTall60/KitchenTall60_color.jpg",
     "normal": "Interior/KitchenTall60/KitchenTall60_normal.jpg",
-    "orm": "Interior/KitchenTall60/KitchenTall60_orm.jpg"
+    "orm": "Interior/KitchenTall60/KitchenTall60_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5138,7 +5191,8 @@
    "KitchenWall60": {
     "color": "Interior/KitchenWall60/KitchenWall60_color.jpg",
     "normal": "Interior/KitchenWall60/KitchenWall60_normal.jpg",
-    "orm": "Interior/KitchenWall60/KitchenWall60_orm.jpg"
+    "orm": "Interior/KitchenWall60/KitchenWall60_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5222,7 +5276,8 @@
    "KitchenWall60Open": {
     "color": "Interior/KitchenWall60Open/KitchenWall60Open_color.jpg",
     "normal": "Interior/KitchenWall60Open/KitchenWall60Open_normal.jpg",
-    "orm": "Interior/KitchenWall60Open/KitchenWall60Open_orm.jpg"
+    "orm": "Interior/KitchenWall60Open/KitchenWall60Open_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5399,7 +5454,8 @@
    "KnifeBlock": {
     "color": "Interior/KnifeBlock/KnifeBlock_color.jpg",
     "normal": "Interior/KnifeBlock/KnifeBlock_normal.jpg",
-    "orm": "Interior/KnifeBlock/KnifeBlock_orm.jpg"
+    "orm": "Interior/KnifeBlock/KnifeBlock_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5470,7 +5526,8 @@
    "KnifeRail": {
     "color": "Interior/KnifeRail/KnifeRail_color.jpg",
     "normal": "Interior/KnifeRail/KnifeRail_normal.jpg",
-    "orm": "Interior/KnifeRail/KnifeRail_orm.jpg"
+    "orm": "Interior/KnifeRail/KnifeRail_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5541,7 +5598,8 @@
    "LaundryBasket": {
     "color": "Interior/LaundryBasket/LaundryBasket_color.jpg",
     "normal": "Interior/LaundryBasket/LaundryBasket_normal.jpg",
-    "orm": "Interior/LaundryBasket/LaundryBasket_orm.jpg"
+    "orm": "Interior/LaundryBasket/LaundryBasket_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5627,7 +5685,8 @@
    "MenuCard": {
     "color": "Interior/MenuCard/MenuCard_color.jpg",
     "normal": "Interior/MenuCard/MenuCard_normal.jpg",
-    "orm": "Interior/MenuCard/MenuCard_orm.jpg"
+    "orm": "Interior/MenuCard/MenuCard_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5702,7 +5761,8 @@
    "Microwave": {
     "color": "Interior/Microwave/Microwave_color.jpg",
     "normal": "Interior/Microwave/Microwave_normal.jpg",
-    "orm": "Interior/Microwave/Microwave_orm.jpg"
+    "orm": "Interior/Microwave/Microwave_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5801,7 +5861,8 @@
    "MilkCarton": {
     "color": "Interior/MilkCarton/MilkCarton_color.jpg",
     "normal": "Interior/MilkCarton/MilkCarton_normal.jpg",
-    "orm": "Interior/MilkCarton/MilkCarton_orm.jpg"
+    "orm": "Interior/MilkCarton/MilkCarton_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5871,7 +5932,8 @@
    "MirrorCabinet": {
     "color": "Interior/MirrorCabinet/MirrorCabinet_color.jpg",
     "normal": "Interior/MirrorCabinet/MirrorCabinet_normal.jpg",
-    "orm": "Interior/MirrorCabinet/MirrorCabinet_orm.jpg"
+    "orm": "Interior/MirrorCabinet/MirrorCabinet_orm.jpg",
+    "tinted": true
    },
    "Mirror": {
     "tint": [
@@ -5991,7 +6053,8 @@
    "MugA": {
     "color": "Interior/MugA/MugA_color.jpg",
     "normal": "Interior/MugA/MugA_normal.jpg",
-    "orm": "Interior/MugA/MugA_orm.jpg"
+    "orm": "Interior/MugA/MugA_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6061,7 +6124,8 @@
    "MugB": {
     "color": "Interior/MugB/MugB_color.jpg",
     "normal": "Interior/MugB/MugB_normal.jpg",
-    "orm": "Interior/MugB/MugB_orm.jpg"
+    "orm": "Interior/MugB/MugB_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6159,7 +6223,8 @@
    "NeonBar": {
     "color": "Interior/NeonBar/NeonBar_color.jpg",
     "normal": "Interior/NeonBar/NeonBar_normal.jpg",
-    "orm": "Interior/NeonBar/NeonBar_orm.jpg"
+    "orm": "Interior/NeonBar/NeonBar_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6244,7 +6309,8 @@
    "PanFrying": {
     "color": "Interior/PanFrying/PanFrying_color.jpg",
     "normal": "Interior/PanFrying/PanFrying_normal.jpg",
-    "orm": "Interior/PanFrying/PanFrying_orm.jpg"
+    "orm": "Interior/PanFrying/PanFrying_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6315,7 +6381,8 @@
    "PaperTowel": {
     "color": "Interior/PaperTowel/PaperTowel_color.jpg",
     "normal": "Interior/PaperTowel/PaperTowel_normal.jpg",
-    "orm": "Interior/PaperTowel/PaperTowel_orm.jpg"
+    "orm": "Interior/PaperTowel/PaperTowel_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6386,7 +6453,8 @@
    "PassCounter": {
     "color": "Interior/PassCounter/PassCounter_color.jpg",
     "normal": "Interior/PassCounter/PassCounter_normal.jpg",
-    "orm": "Interior/PassCounter/PassCounter_orm.jpg"
+    "orm": "Interior/PassCounter/PassCounter_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -6538,7 +6606,8 @@
    "PendantBulb": {
     "color": "Interior/PendantBulb/PendantBulb_color.jpg",
     "normal": "Interior/PendantBulb/PendantBulb_normal.jpg",
-    "orm": "Interior/PendantBulb/PendantBulb_orm.jpg"
+    "orm": "Interior/PendantBulb/PendantBulb_orm.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -6645,7 +6714,8 @@
    "PizzaBox": {
     "color": "Interior/PizzaBox/PizzaBox_color.jpg",
     "normal": "Interior/PizzaBox/PizzaBox_normal.jpg",
-    "orm": "Interior/PizzaBox/PizzaBox_orm.jpg"
+    "orm": "Interior/PizzaBox/PizzaBox_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6716,7 +6786,8 @@
    "PlaceSettingClean": {
     "color": "Interior/PlaceSettingClean/PlaceSettingClean_color.jpg",
     "normal": "Interior/PlaceSettingClean/PlaceSettingClean_normal.jpg",
-    "orm": "Interior/PlaceSettingClean/PlaceSettingClean_orm.jpg"
+    "orm": "Interior/PlaceSettingClean/PlaceSettingClean_orm.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -6797,7 +6868,8 @@
    "PlaceSettingSpilled": {
     "color": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_color.jpg",
     "normal": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_normal.jpg",
-    "orm": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_orm.jpg"
+    "orm": "Interior/PlaceSettingSpilled/PlaceSettingSpilled_orm.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -6878,7 +6950,8 @@
    "PlaceSettingUsed": {
     "color": "Interior/PlaceSettingUsed/PlaceSettingUsed_color.jpg",
     "normal": "Interior/PlaceSettingUsed/PlaceSettingUsed_normal.jpg",
-    "orm": "Interior/PlaceSettingUsed/PlaceSettingUsed_orm.jpg"
+    "orm": "Interior/PlaceSettingUsed/PlaceSettingUsed_orm.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -6959,7 +7032,8 @@
    "PlateDinner": {
     "color": "Interior/PlateDinner/PlateDinner_color.jpg",
     "normal": "Interior/PlateDinner/PlateDinner_normal.jpg",
-    "orm": "Interior/PlateDinner/PlateDinner_orm.jpg"
+    "orm": "Interior/PlateDinner/PlateDinner_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7030,7 +7104,8 @@
    "PlateStack": {
     "color": "Interior/PlateStack/PlateStack_color.jpg",
     "normal": "Interior/PlateStack/PlateStack_normal.jpg",
-    "orm": "Interior/PlateStack/PlateStack_orm.jpg"
+    "orm": "Interior/PlateStack/PlateStack_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7101,7 +7176,8 @@
    "PotLarge": {
     "color": "Interior/PotLarge/PotLarge_color.jpg",
     "normal": "Interior/PotLarge/PotLarge_normal.jpg",
-    "orm": "Interior/PotLarge/PotLarge_orm.jpg"
+    "orm": "Interior/PotLarge/PotLarge_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7172,7 +7248,8 @@
    "PotSmall": {
     "color": "Interior/PotSmall/PotSmall_color.jpg",
     "normal": "Interior/PotSmall/PotSmall_normal.jpg",
-    "orm": "Interior/PotSmall/PotSmall_orm.jpg"
+    "orm": "Interior/PotSmall/PotSmall_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7243,7 +7320,8 @@
    "RangePro": {
     "color": "Interior/RangePro/RangePro_color.jpg",
     "normal": "Interior/RangePro/RangePro_normal.jpg",
-    "orm": "Interior/RangePro/RangePro_orm.jpg"
+    "orm": "Interior/RangePro/RangePro_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -7369,7 +7447,8 @@
    "ServingTrolley": {
     "color": "Interior/ServingTrolley/ServingTrolley_color.jpg",
     "normal": "Interior/ServingTrolley/ServingTrolley_normal.jpg",
-    "orm": "Interior/ServingTrolley/ServingTrolley_orm.jpg"
+    "orm": "Interior/ServingTrolley/ServingTrolley_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7468,7 +7547,8 @@
    "ShakerSet": {
     "color": "Interior/ShakerSet/ShakerSet_color.jpg",
     "normal": "Interior/ShakerSet/ShakerSet_normal.jpg",
-    "orm": "Interior/ShakerSet/ShakerSet_orm.jpg"
+    "orm": "Interior/ShakerSet/ShakerSet_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7539,7 +7619,8 @@
    "ShowerCabin": {
     "color": "Interior/ShowerCabin/ShowerCabin_color.jpg",
     "normal": "Interior/ShowerCabin/ShowerCabin_normal.jpg",
-    "orm": "Interior/ShowerCabin/ShowerCabin_orm.jpg"
+    "orm": "Interior/ShowerCabin/ShowerCabin_orm.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -7673,7 +7754,8 @@
    "SpiceRack": {
     "color": "Interior/SpiceRack/SpiceRack_color.jpg",
     "normal": "Interior/SpiceRack/SpiceRack_normal.jpg",
-    "orm": "Interior/SpiceRack/SpiceRack_orm.jpg"
+    "orm": "Interior/SpiceRack/SpiceRack_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7744,7 +7826,8 @@
    "SteelCounter": {
     "color": "Interior/SteelCounter/SteelCounter_color.jpg",
     "normal": "Interior/SteelCounter/SteelCounter_normal.jpg",
-    "orm": "Interior/SteelCounter/SteelCounter_orm.jpg"
+    "orm": "Interior/SteelCounter/SteelCounter_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7907,7 +7990,8 @@
    "SteelShelfPots": {
     "color": "Interior/SteelShelfPots/SteelShelfPots_color.jpg",
     "normal": "Interior/SteelShelfPots/SteelShelfPots_normal.jpg",
-    "orm": "Interior/SteelShelfPots/SteelShelfPots_orm.jpg"
+    "orm": "Interior/SteelShelfPots/SteelShelfPots_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8110,7 +8194,8 @@
    "SteelSink": {
     "color": "Interior/SteelSink/SteelSink_color.jpg",
     "normal": "Interior/SteelSink/SteelSink_normal.jpg",
-    "orm": "Interior/SteelSink/SteelSink_orm.jpg"
+    "orm": "Interior/SteelSink/SteelSink_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8261,7 +8346,8 @@
    "StockPots": {
     "color": "Interior/StockPots/StockPots_color.jpg",
     "normal": "Interior/StockPots/StockPots_normal.jpg",
-    "orm": "Interior/StockPots/StockPots_orm.jpg"
+    "orm": "Interior/StockPots/StockPots_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8359,7 +8445,8 @@
    "TableCloth": {
     "color": "Interior/TableCloth/TableCloth_color.jpg",
     "normal": "Interior/TableCloth/TableCloth_normal.jpg",
-    "orm": "Interior/TableCloth/TableCloth_orm.jpg"
+    "orm": "Interior/TableCloth/TableCloth_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8458,7 +8545,8 @@
    "TableClothRound": {
     "color": "Interior/TableClothRound/TableClothRound_color.jpg",
     "normal": "Interior/TableClothRound/TableClothRound_normal.jpg",
-    "orm": "Interior/TableClothRound/TableClothRound_orm.jpg"
+    "orm": "Interior/TableClothRound/TableClothRound_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8583,7 +8671,8 @@
    "TableDark": {
     "color": "Interior/TableDark/TableDark_color.jpg",
     "normal": "Interior/TableDark/TableDark_normal.jpg",
-    "orm": "Interior/TableDark/TableDark_orm.jpg"
+    "orm": "Interior/TableDark/TableDark_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8733,7 +8822,8 @@
    "TableRunner": {
     "color": "Interior/TableRunner/TableRunner_color.jpg",
     "normal": "Interior/TableRunner/TableRunner_normal.jpg",
-    "orm": "Interior/TableRunner/TableRunner_orm.jpg"
+    "orm": "Interior/TableRunner/TableRunner_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8804,7 +8894,8 @@
    "TakeawayBox": {
     "color": "Interior/TakeawayBox/TakeawayBox_color.jpg",
     "normal": "Interior/TakeawayBox/TakeawayBox_normal.jpg",
-    "orm": "Interior/TakeawayBox/TakeawayBox_orm.jpg"
+    "orm": "Interior/TakeawayBox/TakeawayBox_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8875,7 +8966,8 @@
    "TeaTowel": {
     "color": "Interior/TeaTowel/TeaTowel_color.jpg",
     "normal": "Interior/TeaTowel/TeaTowel_normal.jpg",
-    "orm": "Interior/TeaTowel/TeaTowel_orm.jpg"
+    "orm": "Interior/TeaTowel/TeaTowel_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8946,7 +9038,8 @@
    "Toaster": {
     "color": "Interior/Toaster/Toaster_color.jpg",
     "normal": "Interior/Toaster/Toaster_normal.jpg",
-    "orm": "Interior/Toaster/Toaster_orm.jpg"
+    "orm": "Interior/Toaster/Toaster_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9017,7 +9110,8 @@
    "Toilet": {
     "color": "Interior/Toilet/Toilet_color.jpg",
     "normal": "Interior/Toilet/Toilet_normal.jpg",
-    "orm": "Interior/Toilet/Toilet_orm.jpg"
+    "orm": "Interior/Toilet/Toilet_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9115,7 +9209,8 @@
    "ToiletPaper": {
     "color": "Interior/ToiletPaper/ToiletPaper_color.jpg",
     "normal": "Interior/ToiletPaper/ToiletPaper_normal.jpg",
-    "orm": "Interior/ToiletPaper/ToiletPaper_orm.jpg"
+    "orm": "Interior/ToiletPaper/ToiletPaper_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9186,7 +9281,8 @@
    "ToothbrushCup": {
     "color": "Interior/ToothbrushCup/ToothbrushCup_color.jpg",
     "normal": "Interior/ToothbrushCup/ToothbrushCup_normal.jpg",
-    "orm": "Interior/ToothbrushCup/ToothbrushCup_orm.jpg"
+    "orm": "Interior/ToothbrushCup/ToothbrushCup_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9257,7 +9353,8 @@
    "TowelRail": {
     "color": "Interior/TowelRail/TowelRail_color.jpg",
     "normal": "Interior/TowelRail/TowelRail_normal.jpg",
-    "orm": "Interior/TowelRail/TowelRail_orm.jpg"
+    "orm": "Interior/TowelRail/TowelRail_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9343,7 +9440,8 @@
    "TowelStack": {
     "color": "Interior/TowelStack/TowelStack_color.jpg",
     "normal": "Interior/TowelStack/TowelStack_normal.jpg",
-    "orm": "Interior/TowelStack/TowelStack_orm.jpg"
+    "orm": "Interior/TowelStack/TowelStack_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9414,7 +9512,8 @@
    "UtensilJar": {
     "color": "Interior/UtensilJar/UtensilJar_color.jpg",
     "normal": "Interior/UtensilJar/UtensilJar_normal.jpg",
-    "orm": "Interior/UtensilJar/UtensilJar_orm.jpg"
+    "orm": "Interior/UtensilJar/UtensilJar_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9490,7 +9589,8 @@
    "WashingMachine": {
     "color": "Interior/WashingMachine/WashingMachine_color.jpg",
     "normal": "Interior/WashingMachine/WashingMachine_normal.jpg",
-    "orm": "Interior/WashingMachine/WashingMachine_orm.jpg"
+    "orm": "Interior/WashingMachine/WashingMachine_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -9589,7 +9689,8 @@
    "WineBucket": {
     "color": "Interior/WineBucket/WineBucket_color.jpg",
     "normal": "Interior/WineBucket/WineBucket_normal.jpg",
-    "orm": "Interior/WineBucket/WineBucket_orm.jpg"
+    "orm": "Interior/WineBucket/WineBucket_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9661,7 +9762,8 @@
    "WineShelf": {
     "color": "Interior/WineShelf/WineShelf_color.jpg",
     "normal": "Interior/WineShelf/WineShelf_normal.jpg",
-    "orm": "Interior/WineShelf/WineShelf_orm.jpg"
+    "orm": "Interior/WineShelf/WineShelf_orm.jpg",
+    "tinted": true
    }
   },
   "place": {

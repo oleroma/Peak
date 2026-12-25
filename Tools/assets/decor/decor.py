@@ -534,6 +534,9 @@ def build(set_name, name):
             credit["licence"] = "CC-BY-4.0" if any(s["licence"] == "CC-BY-4.0" for s in others) else "CC0-1.0"
             credit["author"] = ", ".join(dict.fromkeys([s["author"] for s in others] + ["Off Kilter"]))
     size = [y - x for x, y in zip(low, high)]
+    for material in fields.values():  # a room may colour what has a picture of its own. Glass, lamps and screens stay as they are
+        if "color" in material and "emissive" not in material:
+            material["tinted"] = True
     entry = {"id": f"Interior/{name}", "kind": "static_mesh", **credit, "files": listed, "main": rel(main), "materials": fields, "place": {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]},
              "lods": [1.0, 0.4, 0.12] if count > 8000 else [1.0, 0.45, 0.15] if count > 2500 else [1.0, 0.4] if count > 700 else [1.0], "max_texture": how.get("texture", 1024), "triangles": count, "box_cm": [low, high],
              "decor": {"solid": solids(how, low, high), "sight": how.get("sight", sight(size)), "shadow": how.get("shadow", max(size) > 30), **({"light": lamp(how)} if "light" in how else {})}}

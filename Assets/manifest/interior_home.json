@@ -34,7 +34,8 @@
    "AIMODCEIDDCAAAAAFMBAAAAAAAAAELGKFINH": {
     "color": "Interior/ArmchairCosy/color.jpg",
     "normal": "Interior/ArmchairCosy/normal.jpg",
-    "orm": "Interior/ArmchairCosy/orm.jpg"
+    "orm": "Interior/ArmchairCosy/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -159,7 +160,8 @@
    "B07124WCZY_TRB_MDL_MR": {
     "color": "Interior/ArmchairHotel/color.jpg",
     "normal": "Interior/ArmchairHotel/normal.jpg",
-    "orm": "Interior/ArmchairHotel/orm.jpg"
+    "orm": "Interior/ArmchairHotel/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -284,7 +286,8 @@
    "B075X4PTSN_TRB_MDL_MR": {
     "color": "Interior/ArmchairLeather/color.jpg",
     "normal": "Interior/ArmchairLeather/normal.jpg",
-    "orm": "Interior/ArmchairLeather/orm.jpg"
+    "orm": "Interior/ArmchairLeather/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -409,7 +412,8 @@
    "BedChild": {
     "normal": "Interior/BedChild/BedChild_normal.jpg",
     "color": "Interior/BedChild/BedChild_color.jpg",
-    "orm": "Interior/BedChild/BedChild_orm.jpg"
+    "orm": "Interior/BedChild/BedChild_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -521,7 +525,8 @@
    "BedDoubleMade": {
     "normal": "Interior/BedDoubleMade/BedDoubleMade_normal.jpg",
     "color": "Interior/BedDoubleMade/BedDoubleMade_color.jpg",
-    "orm": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg"
+    "orm": "Interior/BedDoubleMade/BedDoubleMade_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -620,7 +625,8 @@
    "BedDoubleMessy": {
     "normal": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg",
     "color": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
-    "orm": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg"
+    "orm": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -719,7 +725,8 @@
    "BedHotel": {
     "normal": "Interior/BedHotel/BedHotel_normal.jpg",
     "color": "Interior/BedHotel/BedHotel_color.jpg",
-    "orm": "Interior/BedHotel/BedHotel_orm.jpg"
+    "orm": "Interior/BedHotel/BedHotel_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -818,7 +825,8 @@
    "BedSingle": {
     "normal": "Interior/BedSingle/BedSingle_normal.jpg",
     "color": "Interior/BedSingle/BedSingle_color.jpg",
-    "orm": "Interior/BedSingle/BedSingle_orm.jpg"
+    "orm": "Interior/BedSingle/BedSingle_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -930,7 +938,8 @@
    "ADCCMLDJFECAAAAAFMBAAAAAAAAABPMKPMJO": {
     "color": "Interior/BenchHall/color.jpg",
     "normal": "Interior/BenchHall/normal.jpg",
-    "orm": "Interior/BenchHall/orm.jpg"
+    "orm": "Interior/BenchHall/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1015,7 +1024,8 @@
    "BlanketFolded": {
     "normal": "Interior/BlanketFolded/BlanketFolded_normal.jpg",
     "color": "Interior/BlanketFolded/BlanketFolded_color.jpg",
-    "orm": "Interior/BlanketFolded/BlanketFolded_orm.jpg"
+    "orm": "Interior/BlanketFolded/BlanketFolded_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1086,7 +1096,8 @@
    "BlanketThrown": {
     "normal": "Interior/BlanketThrown/BlanketThrown_normal.jpg",
     "color": "Interior/BlanketThrown/BlanketThrown_color.jpg",
-    "orm": "Interior/BlanketThrown/BlanketThrown_orm.jpg"
+    "orm": "Interior/BlanketThrown/BlanketThrown_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1157,7 +1168,8 @@
    "BlindRoller": {
     "color": "Interior/BlindRoller/BlindRoller_color.jpg",
     "orm": "Interior/BlindRoller/BlindRoller_orm.jpg",
-    "normal": "Interior/BlindRoller/BlindRoller_normal.jpg"
+    "normal": "Interior/BlindRoller/BlindRoller_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1229,7 +1241,8 @@
    "BlindVenetian": {
     "color": "Interior/BlindVenetian/BlindVenetian_color.jpg",
     "orm": "Interior/BlindVenetian/BlindVenetian_orm.jpg",
-    "normal": "Interior/BlindVenetian/BlindVenetian_normal.jpg"
+    "normal": "Interior/BlindVenetian/BlindVenetian_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1300,7 +1313,8 @@
    "BookcaseLow": {
     "color": "Interior/BookcaseLow/BookcaseLow_color.jpg",
     "orm": "Interior/BookcaseLow/BookcaseLow_orm.jpg",
-    "normal": "Interior/BookcaseLow/BookcaseLow_normal.jpg"
+    "normal": "Interior/BookcaseLow/BookcaseLow_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1463,7 +1477,8 @@
    "BookcaseTall": {
     "color": "Interior/BookcaseTall/BookcaseTall_color.jpg",
     "orm": "Interior/BookcaseTall/BookcaseTall_orm.jpg",
-    "normal": "Interior/BookcaseTall/BookcaseTall_normal.jpg"
+    "normal": "Interior/BookcaseTall/BookcaseTall_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1671,7 +1686,8 @@
    "CeilingLampFlat": {
     "normal": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
     "color": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
-    "orm": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg"
+    "orm": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
@@ -1767,7 +1783,8 @@
    "B07QF9Y248_TRB_MDL_MR": {
     "color": "Interior/ChairDesk/color.jpg",
     "normal": "Interior/ChairDesk/normal.jpg",
-    "orm": "Interior/ChairDesk/orm.jpg"
+    "orm": "Interior/ChairDesk/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1866,7 +1883,8 @@
    "CoatRack": {
     "color": "Interior/CoatRack/CoatRack_color.jpg",
     "orm": "Interior/CoatRack/CoatRack_orm.jpg",
-    "normal": "Interior/CoatRack/CoatRack_normal.jpg"
+    "normal": "Interior/CoatRack/CoatRack_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1952,7 +1970,8 @@
    "B07GDSF3MR_MAT_MR": {
     "color": "Interior/CoffeeTableRound/color.jpg",
     "normal": "Interior/CoffeeTableRound/normal.jpg",
-    "orm": "Interior/CoffeeTableRound/orm.jpg"
+    "orm": "Interior/CoffeeTableRound/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2038,7 +2057,8 @@
    "ALHAPBNBHEBAAAAAFMBAAAAAAAAAPJNDGAAH": {
     "color": "Interior/CoffeeTableWood/color.jpg",
     "normal": "Interior/CoffeeTableWood/normal.jpg",
-    "orm": "Interior/CoffeeTableWood/orm.jpg"
+    "orm": "Interior/CoffeeTableWood/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2136,7 +2156,8 @@
    "AOLFBIDJKJBAAAAAFMBAAAAAAAAAOAFIHGLC": {
     "color": "Interior/ConsoleTable/color.jpg",
     "normal": "Interior/ConsoleTable/normal.jpg",
-    "orm": "Interior/ConsoleTable/orm.jpg"
+    "orm": "Interior/ConsoleTable/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2221,7 +2242,8 @@
    "CurtainOpen": {
     "normal": "Interior/CurtainOpen/CurtainOpen_normal.jpg",
     "color": "Interior/CurtainOpen/CurtainOpen_color.jpg",
-    "orm": "Interior/CurtainOpen/CurtainOpen_orm.jpg"
+    "orm": "Interior/CurtainOpen/CurtainOpen_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2293,7 +2315,8 @@
    "CurtainRail": {
     "color": "Interior/CurtainRail/CurtainRail_color.jpg",
     "orm": "Interior/CurtainRail/CurtainRail_orm.jpg",
-    "normal": "Interior/CurtainRail/CurtainRail_normal.jpg"
+    "normal": "Interior/CurtainRail/CurtainRail_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2364,7 +2387,8 @@
    "CurtainSheer": {
     "normal": "Interior/CurtainSheer/CurtainSheer_normal.jpg",
     "color": "Interior/CurtainSheer/CurtainSheer_color.jpg",
-    "orm": "Interior/CurtainSheer/CurtainSheer_orm.jpg"
+    "orm": "Interior/CurtainSheer/CurtainSheer_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2436,7 +2460,8 @@
    "CurtainShut": {
     "normal": "Interior/CurtainShut/CurtainShut_normal.jpg",
     "color": "Interior/CurtainShut/CurtainShut_color.jpg",
-    "orm": "Interior/CurtainShut/CurtainShut_orm.jpg"
+    "orm": "Interior/CurtainShut/CurtainShut_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2508,7 +2533,8 @@
    "CurtainTorn": {
     "normal": "Interior/CurtainTorn/CurtainTorn_normal.jpg",
     "color": "Interior/CurtainTorn/CurtainTorn_color.jpg",
-    "orm": "Interior/CurtainTorn/CurtainTorn_orm.jpg"
+    "orm": "Interior/CurtainTorn/CurtainTorn_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2580,7 +2606,8 @@
    "ACMFDGJPPICAAAAAFMBAAAAAAAAAJIFKGNAE": {
     "color": "Interior/CushionA/color.jpg",
     "normal": "Interior/CushionA/normal.jpg",
-    "orm": "Interior/CushionA/orm.jpg"
+    "orm": "Interior/CushionA/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2651,7 +2678,8 @@
    "ANDNHIJDOOBAAAAAFMBAAAAAAAAANHGLPCNF": {
     "color": "Interior/CushionPattern/color.jpg",
     "normal": "Interior/CushionPattern/normal.jpg",
-    "orm": "Interior/CushionPattern/orm.jpg"
+    "orm": "Interior/CushionPattern/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2722,7 +2750,8 @@
    "ALEMHFKLFCBAAAAAFMBAAAAAAAAAGMPEMGAD": {
     "color": "Interior/CushionStriped/color.jpg",
     "normal": "Interior/CushionStriped/normal.jpg",
-    "orm": "Interior/CushionStriped/orm.jpg"
+    "orm": "Interior/CushionStriped/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2793,7 +2822,8 @@
    "AFJDDHPOMPBAAAAAFMBAAAAAAAAAJPNBJDGA": {
     "color": "Interior/DeskHome/color.jpg",
     "normal": "Interior/DeskHome/normal.jpg",
-    "orm": "Interior/DeskHome/orm.jpg"
+    "orm": "Interior/DeskHome/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2892,7 +2922,8 @@
    "ACPEHBNCGPBAAAAAFMBAAAAAAAAAHKBEPFOG": {
     "color": "Interior/DiningChairPadded/color.jpg",
     "normal": "Interior/DiningChairPadded/normal.jpg",
-    "orm": "Interior/DiningChairPadded/orm.jpg"
+    "orm": "Interior/DiningChairPadded/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2991,7 +3022,8 @@
    "B07H37HWNR_MAT_MR": {
     "color": "Interior/DiningChairShell/color.jpg",
     "normal": "Interior/DiningChairShell/normal.jpg",
-    "orm": "Interior/DiningChairShell/orm.jpg"
+    "orm": "Interior/DiningChairShell/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3090,7 +3122,8 @@
    "ALKAMOGLMJBAAAAAFMBAAAAAAAAALKAEIPDM": {
     "color": "Interior/DiningChairWood/color.jpg",
     "normal": "Interior/DiningChairWood/normal.jpg",
-    "orm": "Interior/DiningChairWood/orm.jpg"
+    "orm": "Interior/DiningChairWood/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3189,7 +3222,8 @@
    "AKLKGLOCKDCAAAAAFMBAAAAAAAAAIEONGIBE": {
     "color": "Interior/DiningTableRound/color.jpg",
     "normal": "Interior/DiningTableRound/normal.jpg",
-    "orm": "Interior/DiningTableRound/orm.jpg"
+    "orm": "Interior/DiningTableRound/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3275,7 +3309,8 @@
    "AGOCJBLAKJBAAAAAFMBAAAAAAAAANALKELPH": {
     "color": "Interior/DiningTableWood/color.jpg",
     "normal": "Interior/DiningTableWood/normal.jpg",
-    "orm": "Interior/DiningTableWood/orm.jpg"
+    "orm": "Interior/DiningTableWood/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3412,7 +3447,8 @@
    "DoorMat": {
     "color": "Interior/DoorMat/DoorMat_color.jpg",
     "normal": "Interior/DoorMat/DoorMat_normal.jpg",
-    "orm": "Interior/DoorMat/DoorMat_orm.jpg"
+    "orm": "Interior/DoorMat/DoorMat_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3482,7 +3518,8 @@
    "AIICGLEHNFCAAAAAFMBAAAAAAAAAMLJGGEGD": {
     "color": "Interior/DresserTall/color.jpg",
     "normal": "Interior/DresserTall/normal.jpg",
-    "orm": "Interior/DresserTall/orm.jpg"
+    "orm": "Interior/DresserTall/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3568,7 +3605,8 @@
    "AKJLJKAFKHBAAAAAFMBAAAAAAAAAPAKMAGNE": {
     "color": "Interior/DresserWide/color.jpg",
     "normal": "Interior/DresserWide/normal.jpg",
-    "orm": "Interior/DresserWide/orm.jpg"
+    "orm": "Interior/DresserWide/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3659,7 +3697,8 @@
    "LampArc": {
     "normal": "Interior/LampArc/LampArc_normal.jpg",
     "color": "Interior/LampArc/LampArc_color.jpg",
-    "orm": "Interior/LampArc/LampArc_orm.jpg"
+    "orm": "Interior/LampArc/LampArc_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampArc/LampArc_normal.jpg",
@@ -3788,7 +3827,8 @@
    "LampBedside": {
     "normal": "Interior/LampBedside/LampBedside_normal.jpg",
     "color": "Interior/LampBedside/LampBedside_color.jpg",
-    "orm": "Interior/LampBedside/LampBedside_orm.jpg"
+    "orm": "Interior/LampBedside/LampBedside_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampBedside/LampBedside_normal.jpg",
@@ -3889,7 +3929,8 @@
    "LampDesk": {
     "normal": "Interior/LampDesk/LampDesk_normal.jpg",
     "color": "Interior/LampDesk/LampDesk_color.jpg",
-    "orm": "Interior/LampDesk/LampDesk_orm.jpg"
+    "orm": "Interior/LampDesk/LampDesk_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampDesk/LampDesk_normal.jpg",
@@ -3990,7 +4031,8 @@
    "LampFloor": {
     "normal": "Interior/LampFloor/LampFloor_normal.jpg",
     "color": "Interior/LampFloor/LampFloor_color.jpg",
-    "orm": "Interior/LampFloor/LampFloor_orm.jpg"
+    "orm": "Interior/LampFloor/LampFloor_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampFloor/LampFloor_normal.jpg",
@@ -4119,7 +4161,8 @@
    "LampTable": {
     "normal": "Interior/LampTable/LampTable_normal.jpg",
     "color": "Interior/LampTable/LampTable_color.jpg",
-    "orm": "Interior/LampTable/LampTable_orm.jpg"
+    "orm": "Interior/LampTable/LampTable_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampTable/LampTable_normal.jpg",
@@ -4221,7 +4264,8 @@
    "LampTableB": {
     "normal": "Interior/LampTableB/LampTableB_normal.jpg",
     "color": "Interior/LampTableB/LampTableB_color.jpg",
-    "orm": "Interior/LampTableB/LampTableB_orm.jpg"
+    "orm": "Interior/LampTableB/LampTableB_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampTableB/LampTableB_normal.jpg",
@@ -4323,7 +4367,8 @@
    "LampWall": {
     "normal": "Interior/LampWall/LampWall_normal.jpg",
     "color": "Interior/LampWall/LampWall_color.jpg",
-    "orm": "Interior/LampWall/LampWall_orm.jpg"
+    "orm": "Interior/LampWall/LampWall_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/LampWall/LampWall_normal.jpg",
@@ -4419,7 +4464,8 @@
    "B071J7Q9X4_TRB_MDL_MR": {
     "color": "Interior/LoungeChair/color.jpg",
     "normal": "Interior/LoungeChair/normal.jpg",
-    "orm": "Interior/LoungeChair/orm.jpg"
+    "orm": "Interior/LoungeChair/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4544,7 +4590,8 @@
    "LuggageRack": {
     "color": "Interior/LuggageRack/LuggageRack_color.jpg",
     "orm": "Interior/LuggageRack/LuggageRack_orm.jpg",
-    "normal": "Interior/LuggageRack/LuggageRack_normal.jpg"
+    "normal": "Interior/LuggageRack/LuggageRack_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4629,7 +4676,8 @@
    "B07VHNMRY8_MAT_MR": {
     "color": "Interior/MediaCabinet/color.jpg",
     "normal": "Interior/MediaCabinet/normal.jpg",
-    "orm": "Interior/MediaCabinet/orm.jpg"
+    "orm": "Interior/MediaCabinet/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4715,7 +4763,8 @@
    "MirrorHall": {
     "normal": "Interior/MirrorHall/MirrorHall_normal.jpg",
     "color": "Interior/MirrorHall/MirrorHall_color.jpg",
-    "orm": "Interior/MirrorHall/MirrorHall_orm.jpg"
+    "orm": "Interior/MirrorHall/MirrorHall_orm.jpg",
+    "tinted": true
    },
    "Mirror": {
     "tint": [
@@ -4795,7 +4844,8 @@
    "MirrorRound": {
     "normal": "Interior/MirrorRound/MirrorRound_normal.jpg",
     "color": "Interior/MirrorRound/MirrorRound_color.jpg",
-    "orm": "Interior/MirrorRound/MirrorRound_orm.jpg"
+    "orm": "Interior/MirrorRound/MirrorRound_orm.jpg",
+    "tinted": true
    },
    "Mirror": {
     "tint": [
@@ -4875,7 +4925,8 @@
    "MirrorTall": {
     "normal": "Interior/MirrorTall/MirrorTall_normal.jpg",
     "color": "Interior/MirrorTall/MirrorTall_color.jpg",
-    "orm": "Interior/MirrorTall/MirrorTall_orm.jpg"
+    "orm": "Interior/MirrorTall/MirrorTall_orm.jpg",
+    "tinted": true
    },
    "Mirror": {
     "tint": [
@@ -4968,7 +5019,8 @@
    "AKPDAJNCLDBAAAAAFMBAAAAAAAAAKKNBFFEP": {
     "color": "Interior/Nightstand/color.jpg",
     "normal": "Interior/Nightstand/normal.jpg",
-    "orm": "Interior/Nightstand/orm.jpg"
+    "orm": "Interior/Nightstand/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5053,7 +5105,8 @@
    "AGMECNHAGMCAAAAAFMBAAAAAAAAABDFJENAP": {
     "color": "Interior/NightstandHotel/color.jpg",
     "normal": "Interior/NightstandHotel/normal.jpg",
-    "orm": "Interior/NightstandHotel/orm.jpg"
+    "orm": "Interior/NightstandHotel/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5138,7 +5191,8 @@
    "AJBCEHEJFCCAAAAAFMBAAAAAAAAAGKEDDBKL": {
     "color": "Interior/OttomanRound/color.jpg",
     "normal": "Interior/OttomanRound/normal.jpg",
-    "orm": "Interior/OttomanRound/orm.jpg"
+    "orm": "Interior/OttomanRound/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5228,7 +5282,8 @@
    "PendantDrum": {
     "normal": "Interior/PendantDrum/PendantDrum_normal.jpg",
     "color": "Interior/PendantDrum/PendantDrum_color.jpg",
-    "orm": "Interior/PendantDrum/PendantDrum_orm.jpg"
+    "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/PendantDrum/PendantDrum_normal.jpg",
@@ -5329,7 +5384,8 @@
    "PendantGlass": {
     "normal": "Interior/PendantGlass/PendantGlass_normal.jpg",
     "color": "Interior/PendantGlass/PendantGlass_color.jpg",
-    "orm": "Interior/PendantGlass/PendantGlass_orm.jpg"
+    "orm": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/PendantGlass/PendantGlass_normal.jpg",
@@ -5430,7 +5486,8 @@
    "PendantMetal": {
     "normal": "Interior/PendantMetal/PendantMetal_normal.jpg",
     "color": "Interior/PendantMetal/PendantMetal_color.jpg",
-    "orm": "Interior/PendantMetal/PendantMetal_orm.jpg"
+    "orm": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "tinted": true
    },
    "Glow": {
     "normal": "Interior/PendantMetal/PendantMetal_normal.jpg",
@@ -5526,7 +5583,8 @@
    "RadiatorPanel": {
     "color": "Interior/RadiatorPanel/RadiatorPanel_color.jpg",
     "orm": "Interior/RadiatorPanel/RadiatorPanel_orm.jpg",
-    "normal": "Interior/RadiatorPanel/RadiatorPanel_normal.jpg"
+    "normal": "Interior/RadiatorPanel/RadiatorPanel_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5621,7 +5679,8 @@
    "RugBerber": {
     "color": "Interior/RugBerber/RugBerber_color.jpg",
     "normal": "Interior/RugBerber/RugBerber_normal.jpg",
-    "orm": "Interior/RugBerber/RugBerber_orm.jpg"
+    "orm": "Interior/RugBerber/RugBerber_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5701,7 +5760,8 @@
    "RugFloral": {
     "color": "Interior/RugFloral/RugFloral_color.jpg",
     "normal": "Interior/RugFloral/RugFloral_normal.jpg",
-    "orm": "Interior/RugFloral/RugFloral_orm.jpg"
+    "orm": "Interior/RugFloral/RugFloral_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5780,7 +5840,8 @@
    "RugModern": {
     "color": "Interior/RugModern/RugModern_color.jpg",
     "normal": "Interior/RugModern/RugModern_normal.jpg",
-    "orm": "Interior/RugModern/RugModern_orm.jpg"
+    "orm": "Interior/RugModern/RugModern_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5860,7 +5921,8 @@
    "RugPersian": {
     "color": "Interior/RugPersian/RugPersian_color.jpg",
     "normal": "Interior/RugPersian/RugPersian_normal.jpg",
-    "orm": "Interior/RugPersian/RugPersian_orm.jpg"
+    "orm": "Interior/RugPersian/RugPersian_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5940,7 +6002,8 @@
    "RugPersianBlue": {
     "color": "Interior/RugPersianBlue/RugPersianBlue_color.jpg",
     "normal": "Interior/RugPersianBlue/RugPersianBlue_normal.jpg",
-    "orm": "Interior/RugPersianBlue/RugPersianBlue_orm.jpg"
+    "orm": "Interior/RugPersianBlue/RugPersianBlue_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6020,7 +6083,8 @@
    "RugRound": {
     "color": "Interior/RugRound/RugRound_color.jpg",
     "normal": "Interior/RugRound/RugRound_normal.jpg",
-    "orm": "Interior/RugRound/RugRound_orm.jpg"
+    "orm": "Interior/RugRound/RugRound_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6100,7 +6164,8 @@
    "RugRunner": {
     "color": "Interior/RugRunner/RugRunner_color.jpg",
     "normal": "Interior/RugRunner/RugRunner_normal.jpg",
-    "orm": "Interior/RugRunner/RugRunner_orm.jpg"
+    "orm": "Interior/RugRunner/RugRunner_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6170,7 +6235,8 @@
    "ShelfWall": {
     "color": "Interior/ShelfWall/ShelfWall_color.jpg",
     "orm": "Interior/ShelfWall/ShelfWall_orm.jpg",
-    "normal": "Interior/ShelfWall/ShelfWall_normal.jpg"
+    "normal": "Interior/ShelfWall/ShelfWall_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6240,7 +6306,8 @@
    "ShoeRack": {
     "color": "Interior/ShoeRack/ShoeRack_color.jpg",
     "orm": "Interior/ShoeRack/ShoeRack_orm.jpg",
-    "normal": "Interior/ShoeRack/ShoeRack_normal.jpg"
+    "normal": "Interior/ShoeRack/ShoeRack_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6351,7 +6418,8 @@
    "AJPAPABLAICAAAAAFMBAAAAAAAAAKNPOEGCM": {
     "color": "Interior/SideTableWood/color.jpg",
     "normal": "Interior/SideTableWood/normal.jpg",
-    "orm": "Interior/SideTableWood/orm.jpg"
+    "orm": "Interior/SideTableWood/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6449,7 +6517,8 @@
    "ACHEMNPCEFCAAAAAFMBAAAAAAAAANEPDFMGD": {
     "color": "Interior/SideboardWood/color.jpg",
     "normal": "Interior/SideboardWood/normal.jpg",
-    "orm": "Interior/SideboardWood/orm.jpg"
+    "orm": "Interior/SideboardWood/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6535,7 +6604,8 @@
    "B07BW8MJR2_TRB_MDL_MR": {
     "color": "Interior/SofaCorner/color.jpg",
     "normal": "Interior/SofaCorner/normal.jpg",
-    "orm": "Interior/SofaCorner/orm.jpg"
+    "orm": "Interior/SofaCorner/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6673,7 +6743,8 @@
    "B072PZ4LVN_TRB_MDL_MR": {
     "color": "Interior/SofaGrey/color.jpg",
     "normal": "Interior/SofaGrey/normal.jpg",
-    "orm": "Interior/SofaGrey/orm.jpg"
+    "orm": "Interior/SofaGrey/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6798,7 +6869,8 @@
    "AEDACJDAGIBAAAAAFMBAAAAAAAAAKLJJEDGM": {
     "color": "Interior/SofaLeather/color.jpg",
     "normal": "Interior/SofaLeather/normal.jpg",
-    "orm": "Interior/SofaLeather/orm.jpg"
+    "orm": "Interior/SofaLeather/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6923,7 +6995,8 @@
    "AHPIACEDKKCAAAAAFMBAAAAAAAAAPLHIKJIE": {
     "color": "Interior/SofaTwo/color.jpg",
     "normal": "Interior/SofaTwo/normal.jpg",
-    "orm": "Interior/SofaTwo/orm.jpg"
+    "orm": "Interior/SofaTwo/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7048,7 +7121,8 @@
    "WallHooks": {
     "color": "Interior/WallHooks/WallHooks_color.jpg",
     "orm": "Interior/WallHooks/WallHooks_orm.jpg",
-    "normal": "Interior/WallHooks/WallHooks_normal.jpg"
+    "normal": "Interior/WallHooks/WallHooks_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7119,7 +7193,8 @@
    "WardrobeOpen": {
     "color": "Interior/WardrobeOpen/WardrobeOpen_color.jpg",
     "orm": "Interior/WardrobeOpen/WardrobeOpen_orm.jpg",
-    "normal": "Interior/WardrobeOpen/WardrobeOpen_normal.jpg"
+    "normal": "Interior/WardrobeOpen/WardrobeOpen_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7282,7 +7357,8 @@
    "WardrobeShut": {
     "color": "Interior/WardrobeShut/WardrobeShut_color.jpg",
     "orm": "Interior/WardrobeShut/WardrobeShut_orm.jpg",
-    "normal": "Interior/WardrobeShut/WardrobeShut_normal.jpg"
+    "normal": "Interior/WardrobeShut/WardrobeShut_normal.jpg",
+    "tinted": true
    }
   },
   "place": {

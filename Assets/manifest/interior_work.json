@@ -34,7 +34,8 @@
    "BarrierPost": {
     "color": "Interior/BarrierPost/BarrierPost_color.jpg",
     "orm": "Interior/BarrierPost/BarrierPost_orm.jpg",
-    "normal": "Interior/BarrierPost/BarrierPost_normal.jpg"
+    "normal": "Interior/BarrierPost/BarrierPost_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -118,7 +119,8 @@
    "BarrierPostBelt": {
     "color": "Interior/BarrierPostBelt/BarrierPostBelt_color.jpg",
     "orm": "Interior/BarrierPostBelt/BarrierPostBelt_orm.jpg",
-    "normal": "Interior/BarrierPostBelt/BarrierPostBelt_normal.jpg"
+    "normal": "Interior/BarrierPostBelt/BarrierPostBelt_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -203,7 +205,8 @@
    "BinderRow": {
     "color": "Interior/BinderRow/BinderRow_color.jpg",
     "orm": "Interior/BinderRow/BinderRow_orm.jpg",
-    "normal": "Interior/BinderRow/BinderRow_normal.jpg"
+    "normal": "Interior/BinderRow/BinderRow_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -273,7 +276,8 @@
    "CabinetFiles": {
     "color": "Interior/CabinetFiles/CabinetFiles_color.jpg",
     "orm": "Interior/CabinetFiles/CabinetFiles_orm.jpg",
-    "normal": "Interior/CabinetFiles/CabinetFiles_normal.jpg"
+    "normal": "Interior/CabinetFiles/CabinetFiles_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -358,7 +362,8 @@
    "CabinetFilesOpen": {
     "color": "Interior/CabinetFilesOpen/CabinetFilesOpen_color.jpg",
     "orm": "Interior/CabinetFilesOpen/CabinetFilesOpen_orm.jpg",
-    "normal": "Interior/CabinetFilesOpen/CabinetFilesOpen_normal.jpg"
+    "normal": "Interior/CabinetFilesOpen/CabinetFilesOpen_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -456,7 +461,8 @@
    "CabinetOffice": {
     "color": "Interior/CabinetOffice/CabinetOffice_color.jpg",
     "orm": "Interior/CabinetOffice/CabinetOffice_orm.jpg",
-    "normal": "Interior/CabinetOffice/CabinetOffice_normal.jpg"
+    "normal": "Interior/CabinetOffice/CabinetOffice_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -541,7 +547,8 @@
    "CableBundle": {
     "color": "Interior/CableBundle/CableBundle_color.jpg",
     "orm": "Interior/CableBundle/CableBundle_orm.jpg",
-    "normal": "Interior/CableBundle/CableBundle_normal.jpg"
+    "normal": "Interior/CableBundle/CableBundle_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -612,7 +619,8 @@
    "CableSpill": {
     "color": "Interior/CableSpill/CableSpill_color.jpg",
     "orm": "Interior/CableSpill/CableSpill_orm.jpg",
-    "normal": "Interior/CableSpill/CableSpill_normal.jpg"
+    "normal": "Interior/CableSpill/CableSpill_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -684,7 +692,8 @@
    "CableTray": {
     "color": "Interior/CableTray/CableTray_color.jpg",
     "orm": "Interior/CableTray/CableTray_orm.jpg",
-    "normal": "Interior/CableTray/CableTray_normal.jpg"
+    "normal": "Interior/CableTray/CableTray_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -755,7 +764,8 @@
    "CallPoint": {
     "color": "Interior/CallPoint/CallPoint_color.jpg",
     "orm": "Interior/CallPoint/CallPoint_orm.jpg",
-    "normal": "Interior/CallPoint/CallPoint_normal.jpg"
+    "normal": "Interior/CallPoint/CallPoint_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -825,7 +835,8 @@
    "Camera": {
     "color": "Interior/Camera/Camera_color.jpg",
     "orm": "Interior/Camera/Camera_orm.jpg",
-    "normal": "Interior/Camera/Camera_normal.jpg"
+    "normal": "Interior/Camera/Camera_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -895,7 +906,8 @@
    "B0856FQQKH_TRB_MDL_MR": {
     "color": "Interior/ChairCanteen/color.jpg",
     "normal": "Interior/ChairCanteen/normal.jpg",
-    "orm": "Interior/ChairCanteen/orm.jpg"
+    "orm": "Interior/ChairCanteen/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -994,7 +1006,8 @@
    "ALBMLPEDGCBAAAAAFMBAAAAAAAAAKMPBCDHM": {
     "color": "Interior/ChairConference/color.jpg",
     "normal": "Interior/ChairConference/normal.jpg",
-    "orm": "Interior/ChairConference/orm.jpg"
+    "orm": "Interior/ChairConference/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1106,7 +1119,8 @@
    "ChairMeeting": {
     "color": "Interior/ChairMeeting/ChairMeeting_color.jpg",
     "orm": "Interior/ChairMeeting/ChairMeeting_orm.jpg",
-    "normal": "Interior/ChairMeeting/ChairMeeting_normal.jpg"
+    "normal": "Interior/ChairMeeting/ChairMeeting_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1204,7 +1218,8 @@
    "B085554J7Q_TRB_MDL_MR": {
     "color": "Interior/ChairMeetingB/color.jpg",
     "normal": "Interior/ChairMeetingB/normal.jpg",
-    "orm": "Interior/ChairMeetingB/orm.jpg"
+    "orm": "Interior/ChairMeetingB/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1309,7 +1324,8 @@
     "mask": "Interior/ChairOffice/mask.jpg",
     "color": "Interior/ChairOffice/color.jpg",
     "normal": "Interior/ChairOffice/normal.jpg",
-    "orm": "Interior/ChairOffice/orm.jpg"
+    "orm": "Interior/ChairOffice/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1421,7 +1437,8 @@
    "B06W5XBL3D_MAT_MR": {
     "color": "Interior/ChairOfficeB/color.jpg",
     "normal": "Interior/ChairOfficeB/normal.jpg",
-    "orm": "Interior/ChairOfficeB/orm.jpg"
+    "orm": "Interior/ChairOfficeB/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1533,7 +1550,8 @@
    "B07MDJYKXR_MAT_MR": {
     "color": "Interior/ChairOfficeC/color.jpg",
     "normal": "Interior/ChairOfficeC/normal.jpg",
-    "orm": "Interior/ChairOfficeC/orm.jpg"
+    "orm": "Interior/ChairOfficeC/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1671,7 +1689,8 @@
    "AJOHOAJKHPBAAAAAFMBAAAAAAAAADMLGMPPD": {
     "color": "Interior/ChairVisitor/color.jpg",
     "normal": "Interior/ChairVisitor/normal.jpg",
-    "orm": "Interior/ChairVisitor/orm.jpg"
+    "orm": "Interior/ChairVisitor/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1770,7 +1789,8 @@
    "CoatStand": {
     "color": "Interior/CoatStand/CoatStand_color.jpg",
     "orm": "Interior/CoatStand/CoatStand_orm.jpg",
-    "normal": "Interior/CoatStand/CoatStand_normal.jpg"
+    "normal": "Interior/CoatStand/CoatStand_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1846,7 +1866,8 @@
    "CoolingUnit": {
     "color": "Interior/CoolingUnit/CoolingUnit_color.jpg",
     "orm": "Interior/CoolingUnit/CoolingUnit_orm.jpg",
-    "normal": "Interior/CoolingUnit/CoolingUnit_normal.jpg"
+    "normal": "Interior/CoolingUnit/CoolingUnit_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -1945,7 +1966,8 @@
    "CornerGuard": {
     "color": "Interior/CornerGuard/CornerGuard_color.jpg",
     "orm": "Interior/CornerGuard/CornerGuard_orm.jpg",
-    "normal": "Interior/CornerGuard/CornerGuard_normal.jpg"
+    "normal": "Interior/CornerGuard/CornerGuard_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2015,7 +2037,8 @@
    "DeskBench": {
     "color": "Interior/DeskBench/DeskBench_color.jpg",
     "orm": "Interior/DeskBench/DeskBench_orm.jpg",
-    "normal": "Interior/DeskBench/DeskBench_normal.jpg"
+    "normal": "Interior/DeskBench/DeskBench_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2126,7 +2149,8 @@
    "DeskExecutive": {
     "color": "Interior/DeskExecutive/DeskExecutive_color.jpg",
     "orm": "Interior/DeskExecutive/DeskExecutive_orm.jpg",
-    "normal": "Interior/DeskExecutive/DeskExecutive_normal.jpg"
+    "normal": "Interior/DeskExecutive/DeskExecutive_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2250,7 +2274,8 @@
    "DeskScreen": {
     "color": "Interior/DeskScreen/DeskScreen_color.jpg",
     "orm": "Interior/DeskScreen/DeskScreen_orm.jpg",
-    "normal": "Interior/DeskScreen/DeskScreen_normal.jpg"
+    "normal": "Interior/DeskScreen/DeskScreen_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2334,7 +2359,8 @@
    "DirectoryBoard": {
     "color": "Interior/DirectoryBoard/DirectoryBoard_color.jpg",
     "orm": "Interior/DirectoryBoard/DirectoryBoard_orm.jpg",
-    "normal": "Interior/DirectoryBoard/DirectoryBoard_normal.jpg"
+    "normal": "Interior/DirectoryBoard/DirectoryBoard_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2404,7 +2430,8 @@
    "DoorCardReader": {
     "color": "Interior/DoorCardReader/DoorCardReader_color.jpg",
     "orm": "Interior/DoorCardReader/DoorCardReader_orm.jpg",
-    "normal": "Interior/DoorCardReader/DoorCardReader_normal.jpg"
+    "normal": "Interior/DoorCardReader/DoorCardReader_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -2487,7 +2514,8 @@
    "DoorEntrance": {
     "color": "Interior/DoorEntrance/DoorEntrance_color.jpg",
     "orm": "Interior/DoorEntrance/DoorEntrance_orm.jpg",
-    "normal": "Interior/DoorEntrance/DoorEntrance_normal.jpg"
+    "normal": "Interior/DoorEntrance/DoorEntrance_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2573,7 +2601,8 @@
    "DoorFire": {
     "color": "Interior/DoorFire/DoorFire_color.jpg",
     "orm": "Interior/DoorFire/DoorFire_orm.jpg",
-    "normal": "Interior/DoorFire/DoorFire_normal.jpg"
+    "normal": "Interior/DoorFire/DoorFire_normal.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -2729,7 +2758,8 @@
    "DoorFrame90": {
     "color": "Interior/DoorFrame90/DoorFrame90_color.jpg",
     "orm": "Interior/DoorFrame90/DoorFrame90_orm.jpg",
-    "normal": "Interior/DoorFrame90/DoorFrame90_normal.jpg"
+    "normal": "Interior/DoorFrame90/DoorFrame90_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2839,7 +2869,8 @@
    "DoorFrameSteel": {
     "color": "Interior/DoorFrameSteel/DoorFrameSteel_color.jpg",
     "orm": "Interior/DoorFrameSteel/DoorFrameSteel_orm.jpg",
-    "normal": "Interior/DoorFrameSteel/DoorFrameSteel_normal.jpg"
+    "normal": "Interior/DoorFrameSteel/DoorFrameSteel_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2949,7 +2980,8 @@
    "DoorHotel": {
     "color": "Interior/DoorHotel/DoorHotel_color.jpg",
     "orm": "Interior/DoorHotel/DoorHotel_orm.jpg",
-    "normal": "Interior/DoorHotel/DoorHotel_normal.jpg"
+    "normal": "Interior/DoorHotel/DoorHotel_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -3047,7 +3079,8 @@
    "DoorOffice": {
     "color": "Interior/DoorOffice/DoorOffice_color.jpg",
     "orm": "Interior/DoorOffice/DoorOffice_orm.jpg",
-    "normal": "Interior/DoorOffice/DoorOffice_normal.jpg"
+    "normal": "Interior/DoorOffice/DoorOffice_normal.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -3193,7 +3226,8 @@
    "DoorPanelWhite": {
     "color": "Interior/DoorPanelWhite/DoorPanelWhite_color.jpg",
     "orm": "Interior/DoorPanelWhite/DoorPanelWhite_orm.jpg",
-    "normal": "Interior/DoorPanelWhite/DoorPanelWhite_normal.jpg"
+    "normal": "Interior/DoorPanelWhite/DoorPanelWhite_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3278,7 +3312,8 @@
    "DoorSteelService": {
     "color": "Interior/DoorSteelService/DoorSteelService_color.jpg",
     "orm": "Interior/DoorSteelService/DoorSteelService_orm.jpg",
-    "normal": "Interior/DoorSteelService/DoorSteelService_normal.jpg"
+    "normal": "Interior/DoorSteelService/DoorSteelService_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3364,7 +3399,8 @@
    "DuctBend": {
     "color": "Interior/DuctBend/DuctBend_color.jpg",
     "orm": "Interior/DuctBend/DuctBend_orm.jpg",
-    "normal": "Interior/DuctBend/DuctBend_normal.jpg"
+    "normal": "Interior/DuctBend/DuctBend_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3434,7 +3470,8 @@
    "DuctRound": {
     "color": "Interior/DuctRound/DuctRound_color.jpg",
     "orm": "Interior/DuctRound/DuctRound_orm.jpg",
-    "normal": "Interior/DuctRound/DuctRound_normal.jpg"
+    "normal": "Interior/DuctRound/DuctRound_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3505,7 +3542,8 @@
    "DuctStraight": {
     "color": "Interior/DuctStraight/DuctStraight_color.jpg",
     "orm": "Interior/DuctStraight/DuctStraight_orm.jpg",
-    "normal": "Interior/DuctStraight/DuctStraight_normal.jpg"
+    "normal": "Interior/DuctStraight/DuctStraight_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3576,7 +3614,8 @@
    "ElectricalPanel": {
     "color": "Interior/ElectricalPanel/ElectricalPanel_color.jpg",
     "orm": "Interior/ElectricalPanel/ElectricalPanel_orm.jpg",
-    "normal": "Interior/ElectricalPanel/ElectricalPanel_normal.jpg"
+    "normal": "Interior/ElectricalPanel/ElectricalPanel_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3647,7 +3686,8 @@
    "Extinguisher": {
     "color": "Interior/Extinguisher/Extinguisher_color.jpg",
     "orm": "Interior/Extinguisher/Extinguisher_orm.jpg",
-    "normal": "Interior/Extinguisher/Extinguisher_normal.jpg"
+    "normal": "Interior/Extinguisher/Extinguisher_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3732,7 +3772,8 @@
    "FireHoseCabinet": {
     "color": "Interior/FireHoseCabinet/FireHoseCabinet_color.jpg",
     "orm": "Interior/FireHoseCabinet/FireHoseCabinet_orm.jpg",
-    "normal": "Interior/FireHoseCabinet/FireHoseCabinet_normal.jpg"
+    "normal": "Interior/FireHoseCabinet/FireHoseCabinet_normal.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -3827,7 +3868,8 @@
    "Flipchart": {
     "color": "Interior/Flipchart/Flipchart_color.jpg",
     "orm": "Interior/Flipchart/Flipchart_orm.jpg",
-    "normal": "Interior/Flipchart/Flipchart_normal.jpg"
+    "normal": "Interior/Flipchart/Flipchart_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3897,7 +3939,8 @@
    "FloorTileUp": {
     "color": "Interior/FloorTileUp/FloorTileUp_color.jpg",
     "orm": "Interior/FloorTileUp/FloorTileUp_orm.jpg",
-    "normal": "Interior/FloorTileUp/FloorTileUp_normal.jpg"
+    "normal": "Interior/FloorTileUp/FloorTileUp_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -3968,7 +4011,8 @@
    "HandrailWall": {
     "color": "Interior/HandrailWall/HandrailWall_color.jpg",
     "orm": "Interior/HandrailWall/HandrailWall_orm.jpg",
-    "normal": "Interior/HandrailWall/HandrailWall_normal.jpg"
+    "normal": "Interior/HandrailWall/HandrailWall_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4053,7 +4097,8 @@
    "Keyboard": {
     "color": "Interior/Keyboard/Keyboard_color.jpg",
     "orm": "Interior/Keyboard/Keyboard_orm.jpg",
-    "normal": "Interior/Keyboard/Keyboard_normal.jpg"
+    "normal": "Interior/Keyboard/Keyboard_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4124,7 +4169,8 @@
    "LampOffice": {
     "color": "Interior/LampOffice/LampOffice_color.jpg",
     "orm": "Interior/LampOffice/LampOffice_orm.jpg",
-    "normal": "Interior/LampOffice/LampOffice_normal.jpg"
+    "normal": "Interior/LampOffice/LampOffice_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -4227,7 +4273,8 @@
    "LaptopOpen": {
     "color": "Interior/LaptopOpen/LaptopOpen_color.jpg",
     "orm": "Interior/LaptopOpen/LaptopOpen_orm.jpg",
-    "normal": "Interior/LaptopOpen/LaptopOpen_normal.jpg"
+    "normal": "Interior/LaptopOpen/LaptopOpen_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -4311,7 +4358,8 @@
    "Letterboxes": {
     "color": "Interior/Letterboxes/Letterboxes_color.jpg",
     "orm": "Interior/Letterboxes/Letterboxes_orm.jpg",
-    "normal": "Interior/Letterboxes/Letterboxes_normal.jpg"
+    "normal": "Interior/Letterboxes/Letterboxes_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4397,7 +4445,8 @@
    "LiftDoorsJammed": {
     "color": "Interior/LiftDoorsJammed/LiftDoorsJammed_color.jpg",
     "orm": "Interior/LiftDoorsJammed/LiftDoorsJammed_orm.jpg",
-    "normal": "Interior/LiftDoorsJammed/LiftDoorsJammed_normal.jpg"
+    "normal": "Interior/LiftDoorsJammed/LiftDoorsJammed_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4534,7 +4583,8 @@
    "LiftDoorsOpen": {
     "color": "Interior/LiftDoorsOpen/LiftDoorsOpen_color.jpg",
     "orm": "Interior/LiftDoorsOpen/LiftDoorsOpen_orm.jpg",
-    "normal": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg"
+    "normal": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -4764,7 +4814,8 @@
    "LiftDoorsShut": {
     "color": "Interior/LiftDoorsShut/LiftDoorsShut_color.jpg",
     "orm": "Interior/LiftDoorsShut/LiftDoorsShut_orm.jpg",
-    "normal": "Interior/LiftDoorsShut/LiftDoorsShut_normal.jpg"
+    "normal": "Interior/LiftDoorsShut/LiftDoorsShut_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -4853,7 +4904,8 @@
    "LiftIndicator": {
     "color": "Interior/LiftIndicator/LiftIndicator_color.jpg",
     "orm": "Interior/LiftIndicator/LiftIndicator_orm.jpg",
-    "normal": "Interior/LiftIndicator/LiftIndicator_normal.jpg"
+    "normal": "Interior/LiftIndicator/LiftIndicator_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -4937,7 +4989,8 @@
    "LiftPanel": {
     "color": "Interior/LiftPanel/LiftPanel_color.jpg",
     "orm": "Interior/LiftPanel/LiftPanel_orm.jpg",
-    "normal": "Interior/LiftPanel/LiftPanel_normal.jpg"
+    "normal": "Interior/LiftPanel/LiftPanel_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5021,7 +5074,8 @@
    "LightDownlight": {
     "color": "Interior/LightDownlight/LightDownlight_color.jpg",
     "orm": "Interior/LightDownlight/LightDownlight_orm.jpg",
-    "normal": "Interior/LightDownlight/LightDownlight_normal.jpg"
+    "normal": "Interior/LightDownlight/LightDownlight_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5104,7 +5158,8 @@
    "LightEmergency": {
     "color": "Interior/LightEmergency/LightEmergency_color.jpg",
     "orm": "Interior/LightEmergency/LightEmergency_orm.jpg",
-    "normal": "Interior/LightEmergency/LightEmergency_normal.jpg"
+    "normal": "Interior/LightEmergency/LightEmergency_normal.jpg",
+    "tinted": true
    },
    "Emergency": {
     "tint": [
@@ -5187,7 +5242,8 @@
    "LightLinear": {
     "color": "Interior/LightLinear/LightLinear_color.jpg",
     "orm": "Interior/LightLinear/LightLinear_orm.jpg",
-    "normal": "Interior/LightLinear/LightLinear_normal.jpg"
+    "normal": "Interior/LightLinear/LightLinear_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5270,7 +5326,8 @@
    "LightPanel60": {
     "color": "Interior/LightPanel60/LightPanel60_color.jpg",
     "orm": "Interior/LightPanel60/LightPanel60_orm.jpg",
-    "normal": "Interior/LightPanel60/LightPanel60_normal.jpg"
+    "normal": "Interior/LightPanel60/LightPanel60_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5353,7 +5410,8 @@
    "LightPanelHanging": {
     "color": "Interior/LightPanelHanging/LightPanelHanging_color.jpg",
     "orm": "Interior/LightPanelHanging/LightPanelHanging_orm.jpg",
-    "normal": "Interior/LightPanelHanging/LightPanelHanging_normal.jpg"
+    "normal": "Interior/LightPanelHanging/LightPanelHanging_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5436,7 +5494,8 @@
    "LightTube150": {
     "color": "Interior/LightTube150/LightTube150_color.jpg",
     "orm": "Interior/LightTube150/LightTube150_orm.jpg",
-    "normal": "Interior/LightTube150/LightTube150_normal.jpg"
+    "normal": "Interior/LightTube150/LightTube150_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5519,7 +5578,8 @@
    "LightTubeHanging": {
     "color": "Interior/LightTubeHanging/LightTubeHanging_color.jpg",
     "orm": "Interior/LightTubeHanging/LightTubeHanging_orm.jpg",
-    "normal": "Interior/LightTubeHanging/LightTubeHanging_normal.jpg"
+    "normal": "Interior/LightTubeHanging/LightTubeHanging_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -5602,7 +5662,8 @@
    "LobbyBench": {
     "color": "Interior/LobbyBench/LobbyBench_color.jpg",
     "orm": "Interior/LobbyBench/LobbyBench_orm.jpg",
-    "normal": "Interior/LobbyBench/LobbyBench_normal.jpg"
+    "normal": "Interior/LobbyBench/LobbyBench_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5713,7 +5774,8 @@
    "ACOHJIEDMKBAAAAAFMBAAAAAAAAANJKGLKMP": {
     "color": "Interior/LobbyChair/color.jpg",
     "normal": "Interior/LobbyChair/normal.jpg",
-    "orm": "Interior/LobbyChair/orm.jpg"
+    "orm": "Interior/LobbyChair/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5838,7 +5900,8 @@
    "B076Z2X6M5_TRB_MDL_MR": {
     "color": "Interior/LobbyChairB/color.jpg",
     "normal": "Interior/LobbyChairB/normal.jpg",
-    "orm": "Interior/LobbyChairB/orm.jpg"
+    "orm": "Interior/LobbyChairB/orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -5963,7 +6026,8 @@
    "LobbyTable": {
     "color": "Interior/LobbyTable/LobbyTable_color.jpg",
     "orm": "Interior/LobbyTable/LobbyTable_orm.jpg",
-    "normal": "Interior/LobbyTable/LobbyTable_normal.jpg"
+    "normal": "Interior/LobbyTable/LobbyTable_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6066,7 +6130,8 @@
    "MonitorCracked": {
     "color": "Interior/MonitorCracked/MonitorCracked_color.jpg",
     "orm": "Interior/MonitorCracked/MonitorCracked_orm.jpg",
-    "normal": "Interior/MonitorCracked/MonitorCracked_normal.jpg"
+    "normal": "Interior/MonitorCracked/MonitorCracked_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -6164,7 +6229,8 @@
    "MonitorOff": {
     "color": "Interior/MonitorOff/MonitorOff_color.jpg",
     "orm": "Interior/MonitorOff/MonitorOff_orm.jpg",
-    "normal": "Interior/MonitorOff/MonitorOff_normal.jpg"
+    "normal": "Interior/MonitorOff/MonitorOff_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6239,7 +6305,8 @@
    "MonitorOn": {
     "color": "Interior/MonitorOn/MonitorOn_color.jpg",
     "orm": "Interior/MonitorOn/MonitorOn_orm.jpg",
-    "normal": "Interior/MonitorOn/MonitorOn_normal.jpg"
+    "normal": "Interior/MonitorOn/MonitorOn_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -6342,7 +6409,8 @@
    "MonitorOnB": {
     "color": "Interior/MonitorOnB/MonitorOnB_color.jpg",
     "orm": "Interior/MonitorOnB/MonitorOnB_orm.jpg",
-    "normal": "Interior/MonitorOnB/MonitorOnB_normal.jpg"
+    "normal": "Interior/MonitorOnB/MonitorOnB_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -6440,7 +6508,8 @@
    "Mouse": {
     "color": "Interior/Mouse/Mouse_color.jpg",
     "orm": "Interior/Mouse/Mouse_orm.jpg",
-    "normal": "Interior/Mouse/Mouse_normal.jpg"
+    "normal": "Interior/Mouse/Mouse_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6510,7 +6579,8 @@
    "PaperStack": {
     "color": "Interior/PaperStack/PaperStack_color.jpg",
     "orm": "Interior/PaperStack/PaperStack_orm.jpg",
-    "normal": "Interior/PaperStack/PaperStack_normal.jpg"
+    "normal": "Interior/PaperStack/PaperStack_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6580,7 +6650,8 @@
    "PaperTray": {
     "color": "Interior/PaperTray/PaperTray_color.jpg",
     "orm": "Interior/PaperTray/PaperTray_orm.jpg",
-    "normal": "Interior/PaperTray/PaperTray_normal.jpg"
+    "normal": "Interior/PaperTray/PaperTray_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6651,7 +6722,8 @@
    "ParcelStack": {
     "color": "Interior/ParcelStack/ParcelStack_color.jpg",
     "orm": "Interior/ParcelStack/ParcelStack_orm.jpg",
-    "normal": "Interior/ParcelStack/ParcelStack_normal.jpg"
+    "normal": "Interior/ParcelStack/ParcelStack_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6762,7 +6834,8 @@
    "PcTower": {
     "color": "Interior/PcTower/PcTower_color.jpg",
     "orm": "Interior/PcTower/PcTower_orm.jpg",
-    "normal": "Interior/PcTower/PcTower_normal.jpg"
+    "normal": "Interior/PcTower/PcTower_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6847,7 +6920,8 @@
    "PedestalDrawers": {
     "color": "Interior/PedestalDrawers/PedestalDrawers_color.jpg",
     "orm": "Interior/PedestalDrawers/PedestalDrawers_orm.jpg",
-    "normal": "Interior/PedestalDrawers/PedestalDrawers_normal.jpg"
+    "normal": "Interior/PedestalDrawers/PedestalDrawers_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -6932,7 +7006,8 @@
    "PhoneDesk": {
     "color": "Interior/PhoneDesk/PhoneDesk_color.jpg",
     "orm": "Interior/PhoneDesk/PhoneDesk_orm.jpg",
-    "normal": "Interior/PhoneDesk/PhoneDesk_normal.jpg"
+    "normal": "Interior/PhoneDesk/PhoneDesk_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7003,7 +7078,8 @@
    "PinboardWall": {
     "color": "Interior/PinboardWall/PinboardWall_color.jpg",
     "orm": "Interior/PinboardWall/PinboardWall_orm.jpg",
-    "normal": "Interior/PinboardWall/PinboardWall_normal.jpg"
+    "normal": "Interior/PinboardWall/PinboardWall_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7074,7 +7150,8 @@
    "PipePair": {
     "color": "Interior/PipePair/PipePair_color.jpg",
     "orm": "Interior/PipePair/PipePair_orm.jpg",
-    "normal": "Interior/PipePair/PipePair_normal.jpg"
+    "normal": "Interior/PipePair/PipePair_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7145,7 +7222,8 @@
    "PipeSprinkler": {
     "color": "Interior/PipeSprinkler/PipeSprinkler_color.jpg",
     "orm": "Interior/PipeSprinkler/PipeSprinkler_orm.jpg",
-    "normal": "Interior/PipeSprinkler/PipeSprinkler_normal.jpg"
+    "normal": "Interior/PipeSprinkler/PipeSprinkler_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7221,7 +7299,8 @@
    "PrinterFloor": {
     "color": "Interior/PrinterFloor/PrinterFloor_color.jpg",
     "orm": "Interior/PrinterFloor/PrinterFloor_orm.jpg",
-    "normal": "Interior/PrinterFloor/PrinterFloor_normal.jpg"
+    "normal": "Interior/PrinterFloor/PrinterFloor_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -7320,7 +7399,8 @@
    "ProjectorCeiling": {
     "color": "Interior/ProjectorCeiling/ProjectorCeiling_color.jpg",
     "orm": "Interior/ProjectorCeiling/ProjectorCeiling_orm.jpg",
-    "normal": "Interior/ProjectorCeiling/ProjectorCeiling_normal.jpg"
+    "normal": "Interior/ProjectorCeiling/ProjectorCeiling_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7391,7 +7471,8 @@
    "RackEmpty": {
     "color": "Interior/RackEmpty/RackEmpty_color.jpg",
     "orm": "Interior/RackEmpty/RackEmpty_orm.jpg",
-    "normal": "Interior/RackEmpty/RackEmpty_normal.jpg"
+    "normal": "Interior/RackEmpty/RackEmpty_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7525,7 +7606,8 @@
    "RackOpen": {
     "color": "Interior/RackOpen/RackOpen_color.jpg",
     "orm": "Interior/RackOpen/RackOpen_orm.jpg",
-    "normal": "Interior/RackOpen/RackOpen_normal.jpg"
+    "normal": "Interior/RackOpen/RackOpen_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -7650,7 +7732,8 @@
    "RackShut": {
     "color": "Interior/RackShut/RackShut_color.jpg",
     "orm": "Interior/RackShut/RackShut_orm.jpg",
-    "normal": "Interior/RackShut/RackShut_normal.jpg"
+    "normal": "Interior/RackShut/RackShut_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -7764,7 +7847,8 @@
    "RadiatorOffice": {
     "color": "Interior/RadiatorOffice/RadiatorOffice_color.jpg",
     "orm": "Interior/RadiatorOffice/RadiatorOffice_orm.jpg",
-    "normal": "Interior/RadiatorOffice/RadiatorOffice_normal.jpg"
+    "normal": "Interior/RadiatorOffice/RadiatorOffice_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -7849,7 +7933,8 @@
    "ReceptionDesk": {
     "color": "Interior/ReceptionDesk/ReceptionDesk_color.jpg",
     "orm": "Interior/ReceptionDesk/ReceptionDesk_orm.jpg",
-    "normal": "Interior/ReceptionDesk/ReceptionDesk_normal.jpg"
+    "normal": "Interior/ReceptionDesk/ReceptionDesk_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8045,7 +8130,8 @@
    "SecurityDesk": {
     "color": "Interior/SecurityDesk/SecurityDesk_color.jpg",
     "orm": "Interior/SecurityDesk/SecurityDesk_orm.jpg",
-    "normal": "Interior/SecurityDesk/SecurityDesk_normal.jpg"
+    "normal": "Interior/SecurityDesk/SecurityDesk_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8242,7 +8328,8 @@
    "ServerTrolley": {
     "color": "Interior/ServerTrolley/ServerTrolley_color.jpg",
     "orm": "Interior/ServerTrolley/ServerTrolley_orm.jpg",
-    "normal": "Interior/ServerTrolley/ServerTrolley_normal.jpg"
+    "normal": "Interior/ServerTrolley/ServerTrolley_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8365,7 +8452,8 @@
    "SignExit": {
     "color": "Interior/SignExit/SignExit_color.jpg",
     "orm": "Interior/SignExit/SignExit_orm.jpg",
-    "normal": "Interior/SignExit/SignExit_normal.jpg"
+    "normal": "Interior/SignExit/SignExit_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8460,7 +8548,8 @@
    "SignExitDoor": {
     "color": "Interior/SignExitDoor/SignExitDoor_color.jpg",
     "orm": "Interior/SignExitDoor/SignExitDoor_orm.jpg",
-    "normal": "Interior/SignExitDoor/SignExitDoor_normal.jpg"
+    "normal": "Interior/SignExitDoor/SignExitDoor_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8555,7 +8644,8 @@
    "SignExitWall": {
     "color": "Interior/SignExitWall/SignExitWall_color.jpg",
     "orm": "Interior/SignExitWall/SignExitWall_orm.jpg",
-    "normal": "Interior/SignExitWall/SignExitWall_normal.jpg"
+    "normal": "Interior/SignExitWall/SignExitWall_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8650,7 +8740,8 @@
    "SignExitWallLeft": {
     "color": "Interior/SignExitWallLeft/SignExitWallLeft_color.jpg",
     "orm": "Interior/SignExitWallLeft/SignExitWallLeft_orm.jpg",
-    "normal": "Interior/SignExitWallLeft/SignExitWallLeft_normal.jpg"
+    "normal": "Interior/SignExitWallLeft/SignExitWallLeft_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -8735,7 +8826,8 @@
    "SmokeDetector": {
     "color": "Interior/SmokeDetector/SmokeDetector_color.jpg",
     "orm": "Interior/SmokeDetector/SmokeDetector_orm.jpg",
-    "normal": "Interior/SmokeDetector/SmokeDetector_normal.jpg"
+    "normal": "Interior/SmokeDetector/SmokeDetector_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8806,7 +8898,8 @@
    "Socket": {
     "color": "Interior/Socket/Socket_color.jpg",
     "orm": "Interior/Socket/Socket_orm.jpg",
-    "normal": "Interior/Socket/Socket_normal.jpg"
+    "normal": "Interior/Socket/Socket_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8877,7 +8970,8 @@
    "SocketDouble": {
     "color": "Interior/SocketDouble/SocketDouble_color.jpg",
     "orm": "Interior/SocketDouble/SocketDouble_orm.jpg",
-    "normal": "Interior/SocketDouble/SocketDouble_normal.jpg"
+    "normal": "Interior/SocketDouble/SocketDouble_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -8948,7 +9042,8 @@
    "SpeakerCeiling": {
     "color": "Interior/SpeakerCeiling/SpeakerCeiling_color.jpg",
     "orm": "Interior/SpeakerCeiling/SpeakerCeiling_orm.jpg",
-    "normal": "Interior/SpeakerCeiling/SpeakerCeiling_normal.jpg"
+    "normal": "Interior/SpeakerCeiling/SpeakerCeiling_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9018,7 +9113,8 @@
    "SpeedGate": {
     "color": "Interior/SpeedGate/SpeedGate_color.jpg",
     "orm": "Interior/SpeedGate/SpeedGate_orm.jpg",
-    "normal": "Interior/SpeedGate/SpeedGate_normal.jpg"
+    "normal": "Interior/SpeedGate/SpeedGate_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -9151,7 +9247,8 @@
    "SpeedGateNext": {
     "color": "Interior/SpeedGateNext/SpeedGateNext_color.jpg",
     "orm": "Interior/SpeedGateNext/SpeedGateNext_orm.jpg",
-    "normal": "Interior/SpeedGateNext/SpeedGateNext_normal.jpg"
+    "normal": "Interior/SpeedGateNext/SpeedGateNext_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -9271,7 +9368,8 @@
    "SpeedGateOpen": {
     "color": "Interior/SpeedGateOpen/SpeedGateOpen_color.jpg",
     "orm": "Interior/SpeedGateOpen/SpeedGateOpen_orm.jpg",
-    "normal": "Interior/SpeedGateOpen/SpeedGateOpen_normal.jpg"
+    "normal": "Interior/SpeedGateOpen/SpeedGateOpen_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -9391,7 +9489,8 @@
    "SprinklerHead": {
     "color": "Interior/SprinklerHead/SprinklerHead_color.jpg",
     "orm": "Interior/SprinklerHead/SprinklerHead_orm.jpg",
-    "normal": "Interior/SprinklerHead/SprinklerHead_normal.jpg"
+    "normal": "Interior/SprinklerHead/SprinklerHead_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9462,7 +9561,8 @@
    "StairRailing": {
     "color": "Interior/StairRailing/StairRailing_color.jpg",
     "orm": "Interior/StairRailing/StairRailing_orm.jpg",
-    "normal": "Interior/StairRailing/StairRailing_normal.jpg"
+    "normal": "Interior/StairRailing/StairRailing_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9573,7 +9673,8 @@
    "StairRailingSlope": {
     "color": "Interior/StairRailingSlope/StairRailingSlope_color.jpg",
     "orm": "Interior/StairRailingSlope/StairRailingSlope_orm.jpg",
-    "normal": "Interior/StairRailingSlope/StairRailingSlope_normal.jpg"
+    "normal": "Interior/StairRailingSlope/StairRailingSlope_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9879,7 +9980,8 @@
    "SwitchDouble": {
     "color": "Interior/SwitchDouble/SwitchDouble_color.jpg",
     "orm": "Interior/SwitchDouble/SwitchDouble_orm.jpg",
-    "normal": "Interior/SwitchDouble/SwitchDouble_normal.jpg"
+    "normal": "Interior/SwitchDouble/SwitchDouble_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -9949,7 +10051,8 @@
    "SwitchLight": {
     "color": "Interior/SwitchLight/SwitchLight_color.jpg",
     "orm": "Interior/SwitchLight/SwitchLight_orm.jpg",
-    "normal": "Interior/SwitchLight/SwitchLight_normal.jpg"
+    "normal": "Interior/SwitchLight/SwitchLight_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10019,7 +10122,8 @@
    "TableMeeting": {
     "color": "Interior/TableMeeting/TableMeeting_color.jpg",
     "orm": "Interior/TableMeeting/TableMeeting_orm.jpg",
-    "normal": "Interior/TableMeeting/TableMeeting_normal.jpg"
+    "normal": "Interior/TableMeeting/TableMeeting_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10130,7 +10234,8 @@
    "Thermostat": {
     "color": "Interior/Thermostat/Thermostat_color.jpg",
     "orm": "Interior/Thermostat/Thermostat_orm.jpg",
-    "normal": "Interior/Thermostat/Thermostat_normal.jpg"
+    "normal": "Interior/Thermostat/Thermostat_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10205,7 +10310,8 @@
    "UpsCabinet": {
     "color": "Interior/UpsCabinet/UpsCabinet_color.jpg",
     "orm": "Interior/UpsCabinet/UpsCabinet_orm.jpg",
-    "normal": "Interior/UpsCabinet/UpsCabinet_normal.jpg"
+    "normal": "Interior/UpsCabinet/UpsCabinet_normal.jpg",
+    "tinted": true
    },
    "Glow": {
     "tint": [
@@ -10314,7 +10420,8 @@
    "VendingMachine": {
     "color": "Interior/VendingMachine/VendingMachine_color.jpg",
     "orm": "Interior/VendingMachine/VendingMachine_orm.jpg",
-    "normal": "Interior/VendingMachine/VendingMachine_normal.jpg"
+    "normal": "Interior/VendingMachine/VendingMachine_normal.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -10438,7 +10545,8 @@
    "VentCeiling": {
     "color": "Interior/VentCeiling/VentCeiling_color.jpg",
     "orm": "Interior/VentCeiling/VentCeiling_orm.jpg",
-    "normal": "Interior/VentCeiling/VentCeiling_normal.jpg"
+    "normal": "Interior/VentCeiling/VentCeiling_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10508,7 +10616,8 @@
    "VentWall": {
     "color": "Interior/VentWall/VentWall_color.jpg",
     "orm": "Interior/VentWall/VentWall_orm.jpg",
-    "normal": "Interior/VentWall/VentWall_normal.jpg"
+    "normal": "Interior/VentWall/VentWall_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10578,7 +10687,8 @@
    "WallClockOffice": {
     "color": "Interior/WallClockOffice/WallClockOffice_color.jpg",
     "orm": "Interior/WallClockOffice/WallClockOffice_orm.jpg",
-    "normal": "Interior/WallClockOffice/WallClockOffice_normal.jpg"
+    "normal": "Interior/WallClockOffice/WallClockOffice_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10648,7 +10758,8 @@
    "WasteBin": {
     "color": "Interior/WasteBin/WasteBin_color.jpg",
     "orm": "Interior/WasteBin/WasteBin_orm.jpg",
-    "normal": "Interior/WasteBin/WasteBin_normal.jpg"
+    "normal": "Interior/WasteBin/WasteBin_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -10719,7 +10830,8 @@
    "WaterCooler": {
     "color": "Interior/WaterCooler/WaterCooler_color.jpg",
     "orm": "Interior/WaterCooler/WaterCooler_orm.jpg",
-    "normal": "Interior/WaterCooler/WaterCooler_normal.jpg"
+    "normal": "Interior/WaterCooler/WaterCooler_normal.jpg",
+    "tinted": true
    },
    "Glass": {
     "tint": [
@@ -10826,7 +10938,8 @@
    "WhiteboardWall": {
     "color": "Interior/WhiteboardWall/WhiteboardWall_color.jpg",
     "orm": "Interior/WhiteboardWall/WhiteboardWall_orm.jpg",
-    "normal": "Interior/WhiteboardWall/WhiteboardWall_normal.jpg"
+    "normal": "Interior/WhiteboardWall/WhiteboardWall_normal.jpg",
+    "tinted": true
    }
   },
   "place": {

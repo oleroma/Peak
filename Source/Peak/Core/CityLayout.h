@@ -5521,6 +5521,9 @@ private:
 		AddWall(g, false, 400, -1175, 0, {{-850, 120}});
 		AddWall(g, false, -400, -1175, -400, {{-700, 120}});
 		AddWall(g, true, -400, -1175, -800, {{-985, 120}});
+		AddWall(g, true, -540, -400, 400, {{-260, 130}, {240, 120}}); // the second flat: living room, kitchen, two bedrooms and one for guests
+		AddWall(g, true, -480, 400, 1175, {{665, 110}, {950, 110}});
+		AddWall(g, false, 800, -1175, -480, {{-757, 110}});
 		AddWalk(g, Region::Birch, K, {{640, 600}, {580, 460}, {580, 330}, {580, 60}, {330, 60}, {190, 60}, {390, -130}, {390, -290}, {470, -540}, {580, -560}, {700, -560}, {900, -400}, {980, -270}, {980, -120}, {620, -120},
 			{310, -600}, {190, -600}, {125, -250}, {60, -250}, {-480, -985}, {-600, -760}, {-620, -560}, {-700, -460}, {-700, -330}, {-640, -260}, {-300, -260}, {-60, -250}, {-300, 120}, {-250, 270},
 			{-760, 220}, {-850, 340}, {-850, 470}, {-700, 600}, {-350, 700}, {-150, 950}, {-800, 950}, {1060, 160}, {980, 330}});
@@ -6141,11 +6144,6 @@ private:
 			const Frame g = FloorOf(Region::Birch, HotelStorey);
 			AddLitCabinet(OnWall(g, {1168, -306, 0}, {-1, 0, 0}), 66, 204, cold);
 			AddCeilingLamp(g, 316, 40, true, warm);
-		}
-		{
-			// The flats: the lamp over the sideboard with the photographs. The one in the middle of the room lights his face.
-			const Frame g = FloorOf(Region::Birch, FlatsStorey);
-			AddCeilingLamp(g, -330, 318, false, warm);
 		}
 		{
 			// The restaurant: coolers for the cakes and the wine, and the menu on the wall of the stairs.
