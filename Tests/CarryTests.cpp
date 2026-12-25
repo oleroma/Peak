@@ -186,7 +186,7 @@ void TestStances()
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{
 				const double bow = std::asin(b.Chest.Z.x) * RadToDeg;
-				EXPECT(bow > 17.0 && bow < 27.0); // into the gun, as people do who expect it to kick
+				EXPECT(bow > 12.0 && bow < 20.0); // into the gun, as people do who expect it to kick
 				// Only the shoulder behind the stock comes up, and never to the ear. The other one stays down and goes forward after its hand.
 				const double rest = Dot(b.Shoulder[0] - b.Chest.Point({0, -18.5, 141}), b.Chest.Z), firing = Dot(b.Shoulder[1] - b.Chest.Point({0, 18.5, 141}), b.Chest.Z);
 				EXPECT(firing < 7.5 && (pistol ? rest < 6.0 : rest > -2.0 && rest < 3.0 && firing > rest + 3.0));

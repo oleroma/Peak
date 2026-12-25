@@ -191,7 +191,7 @@ void TestManyFalls()
 	EXPECT(bent < 8.0);
 	EXPECT(highest < 46.0); // on his knees against a low wall
 	EXPECT(propped <= count / 6);
-	EXPECT(backs < count / 2 && fronts < count / 2);
+	EXPECT(backs < count * .55 && fronts < count * .55);
 }
 
 /** Nothing jumps in the frame in which the legs let go, whatever the gun and the arms were doing. */

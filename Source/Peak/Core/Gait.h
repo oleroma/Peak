@@ -23,7 +23,7 @@ struct GroundPoint
 /** Whoever means to shoot ducks a little behind the gun, on bent knees: the share of a crouch, for Posture::Crouch. 1 cm is about 2 %. */
 inline double DuckBehindGun(double hold, double carry, double aim, double leanDeg)
 {
-	return hold * (1.0 - carry) * (.19 * Lerp(.6, 1.0, aim) + .12 * Ramp(std::fabs(leanDeg), 0.0, LeanPose::FullLeanDeg)); // deeper to reach round a corner
+	return hold * (1.0 - carry) * (.12 * Lerp(.6, 1.0, aim) + .12 * Ramp(std::fabs(leanDeg), 0.0, LeanPose::FullLeanDeg)); // deeper to reach round a corner
 }
 
 struct GaitInput
@@ -1243,7 +1243,7 @@ private:
 		const double steady = 1.0 - .75 * std::max(ready, in.Aim);
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
 			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X
-			+ carry * go * (5.0 * run + 3.0 * sprint) + into * Lerp(10.0, 17.0, in.Aim) * (1.0 - .6 * crouch) + 34.0 * in.Hunch * up * (1.0 - .6 * crouch);
+			+ carry * go * (5.0 * run + 3.0 * sprint) + into * Lerp(8.0, 12.5, in.Aim) * (1.0 - .6 * crouch) + 34.0 * in.Hunch * up * (1.0 - .6 * crouch);
 		chest.Roll = (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 8.0 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
 		chest.Yaw = (17.0 * (ready * (1.0 - .35 * sit) + poised) + 10.0 * (hold - ready - poised) * up * (1.0 - relaxed) + 9.0 * bladed - 14.0 * isosceles) * Handed + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X;
 		const double twisted = Wrap(Feet[0].Yaw + Wrap(Feet[1].Yaw - Feet[0].Yaw) * .5 - in.YawDeg - Lerp(1, 16.5 * Handed, Fights)), turned = Clamp(twisted, -50.0, 50.0) * (1.0 - Ramp(std::fabs(twisted), 110, 180));
