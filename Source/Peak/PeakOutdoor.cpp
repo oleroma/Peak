@@ -1,21 +1,32 @@
 #include "PeakOutdoor.h"
 
-#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Core/Vehicles.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PeakAssets.h"
+#include "PeakQuality.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPeakOutdoor, Log, All);
 
+static TAutoConsoleVariable<float> CVarPeakCityCells(TEXT("peak.CityCells"), 1.0f,
+	TEXT("Without Nanite: how large the parts are into which the models of the city are cut, times the usual size. 0: one part for each model. Counts from the next change of the graphics level on."));
+
 namespace PeakOutdoorLook
 {
 /** Sight and shadow by size: a thing goes when it would be about four pixels wide in full HD. */
-constexpr double SightPerRadius = 480.0, NearestSight = 1500.0, SmallestShadow = 8.0;
+constexpr double SightPerRadius = 480.0, NearestSight = 1500.0;
+constexpr double SmallestShadow = 8.0, SmallestShadowWithoutNanite = 40.0; // there every shadow is drawn from triangles again
+/** Without Nanite the city is cut into cubes, cm, with one component for each model in each cube. Only a whole component can be
+ *  skipped when a house hides it. Models with many triangles get small cubes, the others large ones, or there would be too many
+ *  components. Nanite looks at every place by itself, and each component costs time on the processor, so there it is one for each model.
+ *  Tools/preview/city/load.py counts what that saves and has the same numbers. */
+constexpr double HeavyCell = 2000.0, LightCell = 7000.0;
+constexpr int32 HeavyTriangles = 2000;
 constexpr int32 PlaceNumbers = 4; // tint and chance, what the materials read for each place
 
 /** The panes of a car, a bus or a lorry, not those of a shelter. */
@@ -74,26 +85,57 @@ UMaterialInterface* APeakOutdoor::MaterialFor(FName Slot, bool bVehicle)
 
 void APeakOutdoor::SetPower(bool bOn)
 {
+	bPower = bOn;
 	for (int32 Index = 0; Index < Lit.Num(); ++Index)
 	{
 		Lit[Index]->SetVectorParameterValue(TEXT("Emissive"), bOn ? LitColors[Index] : FLinearColor::Black);
 	}
 }
 
-void APeakOutdoor::Build(const PeakCore::PlacedList& Things, const TCHAR* What)
+void APeakOutdoor::Build(const PeakCore::PlacedList& InThings, const TCHAR* InWhat)
 {
-	const double Started = FPlatformTime::Seconds();
-	struct FBatch
+	Things = &InThings;
+	What = InWhat;
+	Place(Peak::Features().Nanite);
+}
+
+void APeakOutdoor::SetNanite(bool bOn)
+{
+	if (Things && bOn != bNanite)
 	{
-		UStaticMesh* Mesh = nullptr;
+		Place(bOn);
+	}
+}
+
+void APeakOutdoor::Place(bool bWithNanite)
+{
+	bNanite = bWithNanite;
+	for (UInstancedStaticMeshComponent* Old : Batches)
+	{
+		Old->DestroyComponent();
+	}
+	Batches.Reset();
+	Lit.Reset();
+	LitColors.Reset();
+	const double CellSize = bNanite ? 0.0 : FMath::Clamp(static_cast<double>(CVarPeakCityCells.GetValueOnGameThread()), 0.0, 100.0);
+	const double Started = FPlatformTime::Seconds();
+	struct FCell
+	{
 		TArray<FTransform> Places;
 		TArray<float> Numbers;
 	};
+	struct FBatch
+	{
+		UStaticMesh* Mesh = nullptr;
+		FVector Middle = FVector::ZeroVector;
+		double Cell = 0.0;
+		TMap<FIntVector, FCell> Cells;
+	};
 	TMap<FName, FBatch> Found; // by the name of the model
 	TSet<FName> Missing;
-	for (const PeakCore::Placed& Place : Things)
+	for (const PeakCore::Placed& Thing : *Things)
 	{
-		const FName Name(UTF8_TO_TCHAR(Place.Model));
+		const FName Name(UTF8_TO_TCHAR(Thing.Model));
 		FBatch* Batch = Found.Find(Name);
 		if (!Batch)
 		{
@@ -106,15 +148,22 @@ void APeakOutdoor::Build(const PeakCore::PlacedList& Things, const TCHAR* What)
 			}
 			Batch = &Found.Add(Name);
 			Batch->Mesh = Model;
+			if (Model)
+			{
+				Batch->Middle = Model->GetBounds().Origin;
+				Batch->Cell = CellSize * (Model->GetNumTriangles(0) < PeakOutdoorLook::HeavyTriangles ? PeakOutdoorLook::LightCell : PeakOutdoorLook::HeavyCell);
+			}
 		}
 		if (!Batch->Mesh)
 		{
 			continue;
 		}
-		FTransform Transform = Peak::ToUnreal(Place.At);
-		Transform.SetScale3D(Peak::ToUnreal(Place.Scale));
-		Batch->Places.Add(Transform);
-		Batch->Numbers.Append({static_cast<float>(Place.Tint.x), static_cast<float>(Place.Tint.y), static_cast<float>(Place.Tint.z), static_cast<float>(Place.Seed)});
+		FTransform Transform = Peak::ToUnreal(Thing.At);
+		Transform.SetScale3D(Peak::ToUnreal(Thing.Scale));
+		const FVector Where = Batch->Cell > 0.0 ? Transform.TransformPosition(Batch->Middle) / Batch->Cell : FVector::ZeroVector;
+		FCell& Cell = Batch->Cells.FindOrAdd(FIntVector(FMath::FloorToInt32(Where.X), FMath::FloorToInt32(Where.Y), FMath::FloorToInt32(Where.Z)));
+		Cell.Places.Add(Transform);
+		Cell.Numbers.Append({static_cast<float>(Thing.Tint.x), static_cast<float>(Thing.Tint.y), static_cast<float>(Thing.Tint.z), static_cast<float>(Thing.Seed)});
 	}
 
 	static const IConsoleVariable* SightVariable = IConsoleManager::Get().FindConsoleVariable(TEXT("peak.PropSight"));
@@ -128,16 +177,8 @@ void APeakOutdoor::Build(const PeakCore::PlacedList& Things, const TCHAR* What)
 			continue;
 		}
 		const double Radius = Batch.Mesh->GetBounds().SphereRadius;
-		UHierarchicalInstancedStaticMeshComponent* Mesh = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
-		Mesh->SetupAttachment(RootComponent);
-		Mesh->SetMobility(EComponentMobility::Static);
-		Mesh->SetStaticMesh(Batch.Mesh);
-		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Mesh->SetCanEverAffectNavigation(false);
-		Mesh->SetCastShadow(Radius > PeakOutdoorLook::SmallestShadow);
 		const int32 Sight = static_cast<int32>(FMath::Max(Radius * PeakOutdoorLook::SightPerRadius, PeakOutdoorLook::NearestSight) * Reach);
-		Mesh->SetCullDistances(Sight * 9 / 10, Sight);
-		Mesh->SetNumCustomDataFloats(PeakOutdoorLook::PlaceNumbers);
+		TArray<UMaterialInterface*> Materials; // for all cells the same, null where the model's own stays
 		const bool bVehicle = PeakOutdoorLook::IsVehicleGlass(Line.Key);
 		for (int32 Slot = 0; Slot < Batch.Mesh->GetStaticMaterials().Num(); ++Slot)
 		{
@@ -148,32 +189,56 @@ void APeakOutdoor::Build(const PeakCore::PlacedList& Things, const TCHAR* What)
 			{
 				if (UMaterialInterface* Own = MaterialFor(Batch.Mesh->GetStaticMaterials()[Slot].MaterialSlotName, bVehicle))
 				{
-					Mesh->SetMaterial(Slot, Own);
+					Materials.Add(Own);
 					continue;
 				}
 			}
+			Materials.Add(nullptr);
 			FLinearColor Glow = FLinearColor::Black;
 			if (Now && !Line.Key.ToString().Contains(TEXT("Candle")) && Now->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Emissive")), Glow) && Glow.GetMax() > 0.0f)
 			{
 				UMaterialInstanceDynamic* Shining = UMaterialInstanceDynamic::Create(Now, this);
-				Mesh->SetMaterial(Slot, Shining);
+				Materials.Last() = Shining;
 				Lit.Add(Shining);
 				LitColors.Add(Glow);
 			}
 		}
-		Mesh->RegisterComponent();
-		Mesh->AddInstances(Batch.Places, false, true, false);
-		for (int32 Index = 0; Index < Batch.Places.Num(); ++Index)
+		for (const TPair<FIntVector, FCell>& Part : Batch.Cells)
 		{
-			Mesh->SetCustomData(Index, MakeArrayView(&Batch.Numbers[Index * PeakOutdoorLook::PlaceNumbers], PeakOutdoorLook::PlaceNumbers), false);
+			const FCell& Cell = Part.Value;
+			// Not the hierarchical kind: that draws whole groups, up to 1024 places, where this one lets the card choose for each place.
+			UInstancedStaticMeshComponent* Mesh = NewObject<UInstancedStaticMeshComponent>(this);
+			Mesh->SetupAttachment(RootComponent);
+			Mesh->SetMobility(EComponentMobility::Static);
+			Mesh->SetStaticMesh(Batch.Mesh);
+			Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Mesh->SetCanEverAffectNavigation(false);
+			Mesh->SetCastShadow(Radius > (bNanite ? PeakOutdoorLook::SmallestShadow : PeakOutdoorLook::SmallestShadowWithoutNanite));
+			Mesh->SetCullDistances(Sight * 9 / 10, Sight);
+			Mesh->bUseGpuLodSelection = true;
+			Mesh->SetNumCustomDataFloats(PeakOutdoorLook::PlaceNumbers);
+			for (int32 Slot = 0; Slot < Materials.Num(); ++Slot)
+			{
+				if (Materials[Slot])
+				{
+					Mesh->SetMaterial(Slot, Materials[Slot]);
+				}
+			}
+			Mesh->RegisterComponent();
+			Mesh->AddInstances(Cell.Places, false, true, false);
+			for (int32 Index = 0; Index < Cell.Places.Num(); ++Index)
+			{
+				Mesh->SetCustomData(Index, MakeArrayView(&Cell.Numbers[Index * PeakOutdoorLook::PlaceNumbers], PeakOutdoorLook::PlaceNumbers), false);
+			}
+			Mesh->MarkRenderStateDirty();
+			Batches.Add(Mesh);
+			Count += Cell.Places.Num();
 		}
-		Mesh->MarkRenderStateDirty();
-		Batches.Add(Mesh);
-		Count += Batch.Places.Num();
 	}
+	SetPower(bPower);
 	for (const FName& Name : Missing)
 	{
 		UE_LOG(LogPeakOutdoor, Warning, TEXT("%s is not imported, its places stay empty"), *Name.ToString());
 	}
-	UE_LOG(LogPeakOutdoor, Log, TEXT("%d %s models of %d kinds, built in %.2f s"), Count, What, Batches.Num(), FPlatformTime::Seconds() - Started);
+	UE_LOG(LogPeakOutdoor, Log, TEXT("%d %s models of %d kinds in %d parts, built in %.2f s"), Count, *What, Found.Num() - Missing.Num(), Batches.Num(), FPlatformTime::Seconds() - Started);
 }

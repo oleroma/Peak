@@ -292,6 +292,33 @@ class Models:
                                            lambda slot: own[slot]() if slot in own else self.shelf.model_material(entry, slot, glb.looks(model)[slot]))
         return self.made[key]
 
+    def level_of(self, name, turn, move, nearer):
+        """The level of detail that the game picks for a model at this place without Nanite, and its share of the triangles."""
+        entry, _, pieces = self.pieces(name.partition(":")[0])
+        piece = pieces[name.partition(":")[2]]
+        shares = entry.get("lods", [1.0]) if piece.triangles > 300 else [1.0]
+        low, high = (np.array(corner) for corner in piece.bounds_cm())
+        away = np.linalg.norm(turn @ ((low + high) / 2) + move - np.array(self.level["eye"]))
+        size = 16 / 9 / math.tan(math.radians(self.level["fov"]) / 2) * np.linalg.norm(high - low) / 2 / max(away, 1.0) / nearer
+        sizes = entry.get("lod_sizes", (1.0, 0.25, 0.08, 0.03))
+        level = max([0] + [n for n in range(1, len(shares)) if size < sizes[n]])
+        return level, shares[level]
+
+    def simpler(self, name, share):
+        """The model with this share of its triangles, about as Unreal's own reduction leaves it."""
+        key = ("simpler", name, share)
+        if key not in self.made:
+            thing = bpy.data.objects.new(name, self.placed(name))
+            bpy.context.scene.collection.objects.link(thing)
+            weld = thing.modifiers.new("Weld", "WELD")
+            weld.merge_threshold = 0.0002
+            fewer = thing.modifiers.new("Fewer", "DECIMATE")
+            fewer.ratio = share
+            graph = bpy.context.evaluated_depsgraph_get()
+            self.made[key] = bpy.data.meshes.new_from_object(thing.evaluated_get(graph), preserve_all_data_layers=True, depsgraph=graph)
+            bpy.data.objects.remove(thing)
+        return self.made[key]
+
     def generated(self, prop):
         source = self.level["models"][str(prop["kind"])]
         painted = any(section["finish"] == 0 for section in source["sections"])
@@ -324,13 +351,18 @@ def place(name, mesh, pixels, turn, move, **facts):
     return thing
 
 
-def draw_placed(places, shelf, models):
-    """CityLayout::Outdoor and Decor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
+def draw_placed(places, shelf, models, nearer=0.0):
+    """CityLayout::Outdoor and Decor. Tint and chance of a place travel in the colour of the object, where the materials find them.
+    With a number for nearer they get the levels of detail of the game without Nanite, that many times closer than usual."""
     for name, *numbers in places:
         mesh = models.placed(name)
         if mesh:
             numbers = np.array(numbers)
-            thing = place(name, mesh, shelf.pixels, numbers[3:12].reshape(3, 3).T * numbers[12:15], numbers[:3], tint=numbers[15:18], seed=numbers[18])
+            turn = numbers[3:12].reshape(3, 3).T * numbers[12:15]
+            if nearer:
+                level, share = models.level_of(name, turn, numbers[:3], nearer)
+                mesh = models.simpler(name, share) if level else mesh
+            thing = place(name, mesh, shelf.pixels, turn, numbers[:3], tint=numbers[15:18], seed=numbers[18])
             thing.color = numbers[15:19]
 
 
@@ -674,6 +706,7 @@ def main():
     parser.add_argument("--size", type=int, nargs=2)
     parser.add_argument("--samples", type=int)
     parser.add_argument("--reach", type=float, default=4000.0, help="cm around the eye that are drawn")
+    parser.add_argument("--levels", type=float, default=0.0, metavar="SCALE", help="models as simple as without Nanite, with r.StaticMeshLODDistanceScale at this value: 2 on Low, 1.4 on Medium")
     parser.add_argument("--hour", type=float, default=0.0, help="0 is deep night, 1 the blue hour, as peak.Hour in the game")
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--ev", type=float, help="exposure as EV100, higher is darker; otherwise what the camera of the game settles on")
@@ -704,8 +737,8 @@ def main():
     draw_blocks(level, shelf)
     models = Models(level, shelf)
     draw_props(level, shelf, models)
-    draw_placed(level["outdoor"], shelf, models)
-    draw_placed(level["decor"], shelf, models)
+    draw_placed(level["outdoor"], shelf, models, options.levels)
+    draw_placed(level["decor"], shelf, models, options.levels)
     draw_marks(level, shelf)
     guards = draw_guards(level, shelf, guards_wanted(level, options))
     lights = {}

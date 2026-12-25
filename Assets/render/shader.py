@@ -199,6 +199,8 @@ class Loaded:
                 if value is not None:
                     sys.modules[each] = value
         self.assets.plain_texture = lambda role: role
+        # The importer asks peak_shine.py for this, which would be loaded with another stand-in by now.
+        self.assets.Graph.out = lambda graph, source, name: self.outputs.__setitem__(name, source if isinstance(source, tuple) else (source, ""))
 
     def graph(self, function):
         """{output: (node, name)}"""

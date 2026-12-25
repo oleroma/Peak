@@ -396,6 +396,17 @@ void APeakCity::SetPower(bool bOn)
 	}
 }
 
+void APeakCity::SetNanite(bool bOn)
+{
+	for (APeakOutdoor* Models : {Outdoor.Get(), Decor.Get()})
+	{
+		if (Models)
+		{
+			Models->SetNanite(bOn);
+		}
+	}
+}
+
 void APeakCity::SetCedarTilt(double Degrees)
 {
 	const FVector Over = FVector(-1.0, -1.0, 0.0).GetSafeNormal(); // the top goes north-west, between the two others

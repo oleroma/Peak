@@ -212,6 +212,12 @@ def tidy(o):
     o.data.polygons.foreach_set("material_index", index)
 
 
+def rough_shares(shares, count, lo, hi):
+    """Levels of detail for broken concrete, which there is a lot of. From afar 2000 triangles are enough for a heap and 300 for a lump."""
+    most = (2000 if math.dist(lo, hi) > 200 else 300) / count
+    return shares if len(shares) < 3 or most >= shares[2] else [1.0, min(shares[1], round(max(4 * most, 0.15), 3)), round(most, 4)]
+
+
 def write(name, package, objects, materials, files, credit, lods=None, max_texture=2048, sources=None, extra=None):
     """The .glb and the manifest entry of finished objects. The first object is the whole, others are parts under their names."""
     main = lib.export(objects, BUILT / "Street" / name / f"{name}.glb")
@@ -226,6 +232,8 @@ def write(name, package, objects, materials, files, credit, lods=None, max_textu
     entry["materials"] = materials
     entry["place"] = {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]}
     entry["lods"] = lods or ([1.0, 0.4, 0.12] if count > 6000 else [1.0, 0.45, 0.15] if count > 1500 else [1.0, 0.4] if count > 400 else [1.0])
+    if name.startswith(("Rubble", "Torn")):
+        entry["lods"] = rough_shares(entry["lods"], count, lo, hi)
     entry["max_texture"] = max_texture
     entry["triangles"] = count
     entry["box_cm"] = [[round(float(v), 1) for v in lo], [round(float(v), 1) for v in hi]]

@@ -42,6 +42,8 @@ public:
 	bool HasPower() const { return bPower; }
 	/** Lamps with real sizes and units that all throw shadows, or the spot lights of the lower levels, which end at the floor by themselves. With real ones the night may shine in through the windows. */
 	void SetRealLamps(bool bReal, bool bWindows);
+	/** Without Nanite the models of streets and rooms are set up in parts, so that hidden ones can be skipped. */
+	void SetNanite(bool bOn);
 	/** Tips the standing Cedar over its north-western corner. */
 	void SetCedarTilt(double Degrees);
 
