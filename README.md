@@ -4,7 +4,7 @@ First person shooter for Unreal Engine 5.7 on Windows. Yaw, pitch and **lean** a
 
 ## Run it
 
-1. Install Unreal 5.7 and Visual Studio Build Tools with MSVC 14.44, a Windows SDK and a .NET Framework 4.6.2+ developer pack.
+1. Install Unreal 5.7, best 5.7.4 or newer (before 5.7.3 Lumen and MegaLights can draw lines across the picture, before 5.7.4 traced rays can stop the game), and Visual Studio Build Tools with MSVC 14.44, a Windows SDK and a .NET Framework 4.6.2+ developer pack.
 2. Build:
    `"<UE_5.7>\Engine\Build\BatchFiles\Build.bat" PeakEditor Win64 Development -Project="<repo>\Peak.uproject" -WaitMutex`
 3. Open `Peak.uproject` and press Play, or start it directly:
