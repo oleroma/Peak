@@ -88,11 +88,96 @@ void TestCalls()
 }
 }
 
+namespace
+{
+void TestHolding()
+{
+	std::printf("holding and going\n");
+	for (double roll = 0.0; roll <= 1.0; roll += 0.25)
+	{
+		HoldFacts first, other, alone;
+		first.First = first.HasLine = other.HasLine = alone.HasLine = alone.Alone = true;
+		EXPECT(HoldSeconds(first, 1.0) < HoldSeconds(other, roll)); // he goes while the others still watch
+		EXPECT(HoldSeconds(alone, roll) > HoldSeconds(first, roll));
+		HoldFacts blind = other, scared = other;
+		blind.HasLine = false;
+		scared.Stress = 0.8;
+		EXPECT(HoldSeconds(blind, roll) < HoldSeconds(other, roll)); // nothing to watch from here
+		EXPECT(HoldSeconds(scared, roll) > HoldSeconds(other, roll));
+	}
+	const Candidate close{400.0, 0.0, false}, away{900.0, 0.0, false}, scared{400.0, 0.9, false}, hurt{200.0, 0.0, true};
+	EXPECT(GoesFirst(close, {away}) && !GoesFirst(away, {close}));
+	EXPECT(GoesFirst(away, {scared}) && !GoesFirst(scared, {away}));
+	EXPECT(GoesFirst(away, {hurt}) && !GoesFirst(hurt, {away}));
+	EXPECT(!GoesFirst(hurt, {}));
+	EXPECT(EmptyLookSeconds < 1.0 && HelpsAfterSeconds < 0.5);
+}
+
+void TestSearch()
+{
+	std::printf("where to look next\n");
+	// A corridor of nine places, 400 cm apart. He was lost in the middle.
+	std::vector<NavNode> nodes(9);
+	for (int i = 0; i < 9; ++i)
+	{
+		nodes[static_cast<size_t>(i)].Position = {400.0 * i, 0.0, 0.0};
+		if (i > 0) { nodes[static_cast<size_t>(i)].Links.push_back(i - 1); }
+		if (i < 8) { nodes[static_cast<size_t>(i)].Links.push_back(i + 1); }
+	}
+	const auto even = []() { return 0.5; };
+	const Vec3 me = nodes[4].Position;
+	const int free = NextPlace(nodes, 4, 5.0, me, {}, {}, even);
+	EXPECT(free == 3 || free == 5); // the next one, and not where he stands
+	EXPECT(NextPlace(nodes, 4, 5.0, me, {{nodes[3].Position, 1.0}}, {}, even) == 5);
+	EXPECT(NextPlace(nodes, 4, 5.0, me, {{nodes[5].Position, 1.0}}, {}, even) == 3);
+	EXPECT(NextPlace(nodes, 4, 5.0, me, {}, {nodes[2].Position}, even) == 5); // a mate looks there
+	EXPECT(NextPlace(nodes, 4, 5.0, me, {{nodes[3].Position, 30.0}, {nodes[5].Position, 2.0}}, {}, even) == 3); // long ago
+	EXPECT(NextPlace(nodes, -1, 5.0, me, {}, {}, even) == -1);
+	// Nobody looks where he cannot be yet.
+	const int soon = NextPlace(nodes, 0, 0.0, nodes[8].Position, {}, {}, even);
+	EXPECT(soon >= 0 && soon <= 2);
+	// Six looks in a row see six places.
+	std::vector<LookedAt> looked;
+	std::vector<bool> seen(9, false);
+	Vec3 at = me;
+	for (int i = 0; i < 6; ++i)
+	{
+		const int next = NextPlace(nodes, 4, 8.0 + 2.0 * i, at, looked, {}, even);
+		EXPECT(next >= 0 && !seen[static_cast<size_t>(next)]);
+		if (next < 0) { break; }
+		seen[static_cast<size_t>(next)] = true;
+		at = nodes[static_cast<size_t>(next)].Position;
+		for (LookedAt& l : looked) { l.Ago += 2.0; }
+		looked.push_back({at, 0.0});
+	}
+}
+
+void TestHisReload()
+{
+	std::printf("his reload\n");
+	ReloadFacts f;
+	f.DistanceCm = 600.0;
+	f.SameFloor = f.Rounds = true;
+	EXPECT(RushesReload(f, 0.2) && !RushesReload(f, 0.8)); // not every time
+	const auto never = [](ReloadFacts g) { EXPECT(!RushesReload(g, 0.0)); };
+	ReloadFacts g = f; g.DistanceCm = 1500.0; never(g);
+	g = f; g.SameFloor = false; never(g);
+	g = f; g.Rounds = false; never(g);
+	g = f; g.Hurt = true; never(g);
+	g = f; g.SomebodyMoves = true; never(g);
+	g = f; g.Stress = 0.5; never(g);
+	EXPECT(ReloadHeardAfter(0.0) > 0.3 && ReloadHeardAfter(1.0) < ReloadUsefulSeconds);
+}
+}
+
 int main()
 {
 	TestNerve();
 	TestWrongPlace();
 	TestCrossing();
 	TestCalls();
+	TestHolding();
+	TestSearch();
+	TestHisReload();
 	return Report();
 }

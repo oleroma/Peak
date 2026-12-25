@@ -1,13 +1,14 @@
 #pragma once
 #include "PeakCity.h"
 #include "Core/Encounters.h"
+#include "Core/Synth.h"
 
 class APeakCharacter;
 class APeakSound
 {
 public:
-	void Shout(const FVector&, float) { ++Shouts; }
-	int32 Shouts = 0;
+	void Speak(PeakCore::Bark What, const FVector&, float, uint32) { ++Said[static_cast<int32>(What)]; }
+	int32 Said[static_cast<int32>(PeakCore::Bark::Count)] = {};
 };
 class APeakGameMode : public AActor
 {

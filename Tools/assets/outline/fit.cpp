@@ -59,7 +59,7 @@ static double Score(vector<Field>& fields, const FitPart& p)
 static void Lay(vector<Field>& fields, const FitPart& p, int by) { Vec3 a, b; for (Field& f : fields) for (int k = 0; k <= p.Kind; ++k) { Ends(p, k, *f.Pose, a, b); Rows(f, a, b, p.R, [&](int x, int to) { for (; x <= to; ++x) f.Count[x] = (unsigned char)(f.Count[x] + by); }); } }
 int main(int argc, char** argv)
 {
-	const string who = argv[1]; const int rounds = atoi(argv[2]); vector<string> cases(argv + 3, argv + argc); vector<Dump> dumps(cases.size()); vector<Field> fields;
+	const string who = argv[1]; const int rounds = atoi(argv[2]); vector<string> cases(argv + 3, argv + argc); vector<Dump> dumps(cases.size()); vector<Field> fields; Outside = who != "PlayerArms";
 	const double views[][2] = {{0, 0}, {90, 0}, {45, 0}, {-45, 0}, {20, 0}, {-70, 0}, {0, 25}, {90, 25}, {45, -20}, {180, 40}};
 	for (size_t i = 0; i < cases.size(); ++i)
 	{

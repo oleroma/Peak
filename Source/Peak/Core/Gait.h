@@ -890,8 +890,12 @@ private:
 		hips.Bow = .42 * chest.Bow + 3.0 * run - 16.0 * sit;
 		chest.Yaw += (hips.Yaw - 15.0 * ready) * .22;
 		const double square = 1.0 - std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
+		// Seen from outside, the chest squares up behind a stock and moves over to the left under the head, so that the butt
+		// stands between collarbone and shoulder and not at the throat, and the head has to tip less to reach the sights.
+		const double pocket = in.Shouldered * square * in.Aim * ready * (1.0 - isosceles);
+		chest.Yaw -= (10.0 - 6.0 * bladed) * pocket;
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
-		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) + HeadRoll.X;
+		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) - 10.5 * pocket + HeadRoll.X;
 		head.Yaw = 2.0 * in.Aim;
 
 		// Where the head goes: with the aim, and a little with every step. Over a gun it stays level, because the player
@@ -936,7 +940,7 @@ private:
 		// At a left corner, and leaning far to the left anywhere, the chest stays behind instead: there it would be the
 		// first thing to be seen. To the right it goes less than half as far, so that neither side is much the better one to peek from.
 		const double braced = square * in.Aim * ready * (1.0 - isosceles);
-		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced;
+		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced + Vec3{-1.0, -4.0, 1.5} * pocket;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{

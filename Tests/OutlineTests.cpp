@@ -35,7 +35,7 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	pose.Lean.Posture = {crouch, down};
 	Gait gait;
 	GaitInput in;
-	in.Hold = 1.0;
+	in.Hold = in.Shouldered = 1.0;
 	in.Aim = aim;
 	in.Velocity = {speed, 0, 0};
 	constexpr double Dt = 1.0 / 120.0;
@@ -47,9 +47,10 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	}
 	GunHold hold;
 	hold.Firmness = conscious ? 1.0 : 0.0;
+	hold.Shouldered = 1.0;
 	const Vec3 origin = pose.AimPoint({});
 	hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - origin, pose.AimPoint({0, 1, 0}) - origin, pose.AimPoint({0, 0, 1}) - origin};
-	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim);
+	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim));
 	HoldGun(pose, hold);
 	out.Bones = PosePerson(PlaceBody(pose, hold), hold);
 	return out;
@@ -285,7 +286,7 @@ void TestCorners()
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {1, 0, 0}).Hit);
 	EXPECT(Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}).Struck(Organ::Brain));
 	// The top of the helmet, over the skull.
-	const TissueTrack rim = Shoot(who, outline, who.Bones[PersonBones::Head].At.Point({0, 0, 179.6}) + Vec3{300, 0, 0}, {-1, 0, 0});
+	const TissueTrack rim = Shoot(who, outline, who.Bones[PersonBones::Head].At.Point({0, 0, 180.2}) + Vec3{300, 0, 0}, {-1, 0, 0});
 	EXPECT(rim.Hit && rim.EntryZone == Zone::Head && !rim.Struck(Organ::Brain));
 	// Left is left.
 	for (const Attire outfit : {Attire::Player, Attire::Guest, Attire::GuestLongHair, Attire::Crew})
