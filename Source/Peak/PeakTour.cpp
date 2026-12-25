@@ -39,6 +39,7 @@
 #include "PeakPlayerController.h"
 #include "PeakQuality.h"
 #include "PeakTypes.h"
+#include "PeakVideoMemory.h"
 #include "RHI.h"
 #include "RHIGlobals.h"
 #include "RHIStats.h"
@@ -165,7 +166,7 @@ static std::vector<std::string> Joined(std::vector<std::string> First, const std
 static const std::vector<std::string>& NumberNames()
 {
 	static const std::vector<std::string> Names = {
-		"fps", "median_fps", "worst1_fps", "worst01_fps", "frame_ms", "longest_ms", "game_ms", "render_ms", "rhi_ms", "gpu_ms", "frames"};
+		"fps", "median_fps", "worst1_fps", "worst01_fps", "frame_ms", "longest_ms", "game_ms", "render_ms", "rhi_ms", "gpu_ms", "frames", "video_mb", "video_limit_mb"};
 	return Names;
 }
 }
@@ -886,7 +887,7 @@ void APeakTour::Tick(float DeltaSeconds)
 			const FString Path = Folder / Job.Picture + TEXT(".png");
 			IFileManager::Get().Delete(*Path); // of an earlier run into the same folder
 			PictureBytes = 0;
-			FScreenshotRequest::RequestScreenshot(Path, false, false, false, FIntRect());
+			FScreenshotRequest::RequestScreenshot(Path, false, false);
 			Stage = EStage::Shoot;
 			Frame = 0;
 		}
@@ -943,10 +944,12 @@ void APeakTour::WriteRow(const FJob& Job, const FString& Note, bool bMeasured)
 	std::string Picture;
 	if (bMeasured)
 	{
+		const Peak::FVideoMemory Memory = Peak::VideoMemory();
 		Numbers = {Rounded(Report.Average), Rounded(Report.Median), Rounded(Report.Worst1), Rounded(Report.Worst01), Rounded(Report.FrameMs, 2), Rounded(Report.LongestMs, 2),
-			Rounded(MeanOf(Samples.Game), 2), Rounded(MeanOf(Samples.Render), 2), Rounded(MeanOf(Samples.Rhi), 2), Rounded(MeanOf(Samples.Gpu), 2), std::to_string(Report.Frames)};
+			Rounded(MeanOf(Samples.Game), 2), Rounded(MeanOf(Samples.Render), 2), Rounded(MeanOf(Samples.Rhi), 2), Rounded(MeanOf(Samples.Gpu), 2), std::to_string(Report.Frames), Rounded(Memory.Used, 0), Rounded(Memory.Allowed, 0)};
 		Picture = Plain(Job.Picture + TEXT(".png"));
-		UE_LOG(LogPeakTour, Display, TEXT("%d of %d, %s: %.1f fps, worst 1 %% %.1f, GPU %.2f ms"), JobIndex + 1, Jobs.Num(), *Job.Picture, Report.Average, Report.Worst1, MeanOf(Samples.Gpu));
+		UE_LOG(LogPeakTour, Display, TEXT("%d of %d, %s: %.1f fps, worst 1 %% %.1f, GPU %.2f ms, %.0f MB on the card"), JobIndex + 1, Jobs.Num(), *Job.Picture, Report.Average, Report.Worst1, MeanOf(Samples.Gpu),
+			Memory.Used);
 	}
 	if (Job.Kind == EKind::Picture)
 	{
