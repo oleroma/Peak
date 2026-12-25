@@ -2865,15 +2865,20 @@ private:
 		}
 	}
 
-	void AddFire(const Vec3& at, double size)
+	/** A car burns by itself: what lies about under other fires would stick out over the edge of its roof. */
+	void AddFire(const Vec3& at, double size, bool onCar = false)
 	{
 		Fires.push_back({at, size});
 		const Frame world;
 		for (int n = 0; n < 3; ++n)
 		{
 			const Vec3 c = at + Vec3{Rng.Range(-0.5, 0.5) * size, Rng.Range(-0.5, 0.5) * size, 0};
-			const double r = Rng.Range(0.15, 0.4) * size;
-			Add(world, c - Vec3{r, r, 0}, c + Vec3{r, r, Rng.Range(4, 14)}, n == 0 ? Surface::Ember : Surface::DarkConcrete);
+			const double r = Rng.Range(0.15, 0.4) * size, up = Rng.Range(4, 14);
+			if (onCar)
+			{
+				continue;
+			}
+			Add(world, c - Vec3{r, r, 0}, c + Vec3{r, r, up}, n == 0 ? Surface::Ember : Surface::DarkConcrete);
 			if (n > 0)
 			{
 				ShowInside(Blocks.back(), PropKind::RockA, PropPaint::Asphalt, false);
@@ -5808,7 +5813,7 @@ private:
 
 	/**
 	 * Whoever stands guard in the street has to be found at a glance, and not because he shines: there is something lighter
-	 * behind him from wherever the player comes. In line with the street that is a lorry with its hold lit and a car on fire,
+	 * behind him from wherever the player comes. In line with the street that is a lorry with its hold lit and a fire beside it,
 	 * across it the shop windows of BuildHouseFront. Every lamp costs, so there are few, and each lights a pale thing.
 	 */
 	void LightTheLastPost(const Frame& street)
@@ -5829,7 +5834,7 @@ private:
 		Show(Blocks.back().Prop, PropKind::LorryCab, lorry, PropPaint::CarBlue);
 		ShowWheels(Blocks.back().Prop, lorry, {-190.0, 222.0}, 112, 46);
 		Add(lorry, {-200, -14, 312}, {-60, 14, 318}, Surface::Light);
-		AddFire({-890, -2100, 150}, 90);
+		AddFire({-890, -2100, -2}, 90);
 
 		const HouseFront shops{{}, {-5000, -4600, 0}, {6300, -3400, 0}, South};
 		for (const double x : {-1919.0, -469.0, 256.0})
@@ -6390,7 +6395,7 @@ private:
 			const double fate = Rng.Unit();
 			if (fate < 0.25)
 			{
-				AddFire({x, y, 150}, 90);
+				AddFire({x, y, 150}, 90, true);
 			}
 			else if (fate < 0.7)
 			{
