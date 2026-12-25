@@ -892,7 +892,7 @@ private:
 		const double square = 1.0 - std::max({AtEdge.Step(in.Corner < 0.0 ? 1.0 : .6 * in.Corner, 14.0, dt), Ramp(-lean, 0, 14), .6 * Ramp(lean, 0, 14)}); // 1 with the gun in the shoulder as it should be
 		// Seen from outside, the chest squares up behind a stock and moves over to the left under the head, so that the butt
 		// stands between collarbone and shoulder and not at the throat, and the head has to tip less to reach the sights.
-		const double pocket = in.Shouldered * square * in.Aim * ready * (1.0 - isosceles);
+		const double cheek = in.Shouldered * in.Aim * ready * (1.0 - isosceles), pocket = cheek * square;
 		chest.Yaw -= (10.0 - 6.0 * bladed) * pocket;
 		head.Bow = -Lerp(.85, .6, ready) * pose.AimPitchDeg + 3.0 * in.Aim + .5 * breath * deep * .3 + HeadBow.X;
 		head.Roll = lean * .94 + (7.0 + 9.0 * square * ready) * in.Aim * (1.0 - .85 * isosceles) - 10.5 * pocket + HeadRoll.X;
@@ -907,6 +907,7 @@ private:
 		height -= (Buckle[0].X + Buckle[1].X) * 5.0 * up;
 		const Vec3 eye = pose.AimPoint({0, 0, 165});
 		Vec3 centre = eye + Vec3{3.0 * in.Aim + 2.5 * ahead * up + (2.0 + 2.0 * carry) * sprint + 7.0 * carry * go * run, (.9 * go * stand + .7 * idle * shift) * steady + 2.0 * onBad * bad, height};
+		centre = centre - (pose.AimPoint({0, 1, 0}) - pose.AimPoint({})) * (6.0 * pocket + 4.0 * (cheek - pocket)); // the stock runs along the right cheek and not into the mouth
 
 		// Whoever brakes hard leans back against it and sinks into the knees.
 		const Vec3 against = Yawed(StopWay, -in.YawDeg) * (Stopped.X * up * (1.0 - .4 * ready)); // less with the gun up, or the arms would not reach it
@@ -940,7 +941,8 @@ private:
 		// At a left corner, and leaning far to the left anywhere, the chest stays behind instead: there it would be the
 		// first thing to be seen. To the right it goes less than half as far, so that neither side is much the better one to peek from.
 		const double braced = square * in.Aim * ready * (1.0 - isosceles);
-		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced + Vec3{-1.0, -4.0, 1.5} * pocket;
+		const Vec3 brace = Vec3{-1.0, -7.0, 4.0} * braced + Vec3{-4.0, -4.0, 1.5} * pocket
+			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0}; // leaning or looking up and down, as far from the butt as when level
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
