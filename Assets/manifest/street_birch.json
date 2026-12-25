@@ -951,8 +951,8 @@
   "files": [
    {
     "path": "Street/BirchPierCornerLeft/BirchPierCornerLeft.glb",
-    "sha256": "064ce2755ea3fee3074206fa0fff790a2685017e2aef8d2a04628ead9de8b667",
-    "bytes": 3408
+    "sha256": "b7af40fdde049a1ead5193a9b0fcf206b2c4b96a3706922ea360558045505076",
+    "bytes": 3688
    },
    {
     "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
@@ -999,7 +999,7 @@
    1.0
   ],
   "max_texture": 2048,
-  "triangles": 36,
+  "triangles": 40,
   "box_cm": [
    [
     -15.0,
@@ -1024,8 +1024,8 @@
   "files": [
    {
     "path": "Street/BirchPierCornerRight/BirchPierCornerRight.glb",
-    "sha256": "ce968803ac0799feea2c77db83fe873f32c74262d79dc79d3b054762b13cf184",
-    "bytes": 3404
+    "sha256": "377ca298059c474dc80efb41414887335f7695f8665e8530fbcc57e9c3c4b7b1",
+    "bytes": 3684
    },
    {
     "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
@@ -1072,7 +1072,7 @@
    1.0
   ],
   "max_texture": 2048,
-  "triangles": 36,
+  "triangles": 40,
   "box_cm": [
    [
     364.4,
@@ -1926,8 +1926,8 @@
   "files": [
    {
     "path": "Street/BirchWall/BirchWall.glb",
-    "sha256": "8ab9fc1bccce98161e407f461806713370590e2c45286cbd0fc89c817bfe3288",
-    "bytes": 133724
+    "sha256": "cb3cf13ee29aec8315f83b7608066d833415565f94f00cf850e6e2877d7d1a1f",
+    "bytes": 133648
    },
    {
     "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
@@ -1995,9 +1995,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -2017,7 +2017,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2676,
+  "triangles": 2674,
   "box_cm": [
    [
     0.0,
@@ -2042,8 +2042,8 @@
   "files": [
    {
     "path": "Street/BirchWallCornerLeft/BirchWallCornerLeft.glb",
-    "sha256": "3d04385538df0f6f8cab8fabacac87139717ce26eed8549b4e86128ef30756b9",
-    "bytes": 133980
+    "sha256": "a6f97c073cd3bc1492382746f7619e7762d76a69a3641d26da9739b635c29e7f",
+    "bytes": 134184
    },
    {
     "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
@@ -2133,7 +2133,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2680,
+  "triangles": 2682,
   "box_cm": [
    [
     -15.0,
@@ -2158,8 +2158,8 @@
   "files": [
    {
     "path": "Street/BirchWallCornerRight/BirchWallCornerRight.glb",
-    "sha256": "6624486112a64b0f2c9f095d04f6d3b5f28834929ec71e1c9192fb711241428b",
-    "bytes": 133980
+    "sha256": "b11fd5264510d58f0dc8ce31edb1bbb46f361e48310463a2e3a15862c5d045af",
+    "bytes": 134184
    },
    {
     "path": "Surfaces/brick_wall_13/brick_wall_13_arm_2k.jpg",
@@ -2249,7 +2249,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2680,
+  "triangles": 2682,
   "box_cm": [
    [
     0.0,

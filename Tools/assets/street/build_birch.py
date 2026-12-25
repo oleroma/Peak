@@ -92,6 +92,7 @@ def masonry(kit, path, begins, z0=LOW, z1=TOP, first=False, last=False, chamfer=
             strip(b, V(path[i + 1]) + way[i + 1] * chamfer, ub, ub + 0.02)
     # Closed above, below and where the path goes on: seen only where the next tile is gone.
     ring = [*path, (path[-1][0], 0.0), (path[0][0], 0.0)] if min(path[0][1], path[-1][1]) > 0 else [(x, max(y, 0.0)) for x, y in path] + [(path[0][0] if path[0][1] > path[-1][1] else path[-1][0], 0.0)]
+    ring = [q for q, before in zip(ring, ring[-1:] + ring[:-1]) if math.dist(q, before) > 0.01]
     for z, up in ((z0, False), (z1, True)):
         f = bm.faces.new([bm.verts.new((x, y, z)) for x, y in ring])
         f.normal_update()
@@ -125,7 +126,7 @@ def pier_left(kit, z0=LOW, z1=TOP, corner=False, column=False):
     enough to hide the column behind it."""
     if corner:
         inner = [(x + COLUMN - EDGE_L if x == EDGE_L else x, y) for x, y in HALF_LEFT[0]] if column else HALF_LEFT[0]
-        masonry(kit, [(-15, STEP), (-15, FACE), *inner], [2, 3, 5, 6, 7, 8.22 if column else 8, 10 if column else 9], z0, z1)
+        masonry(kit, [(0, 0), (-15, STEP), (-15, FACE), *inner], [0.5, 2, 3, 5, 6, 7, 8.22 if column else 8, 10 if column else 9], z0, z1)
     else:
         masonry(kit, [(0, FACE), *HALF_LEFT[0]], [3.75, *HALF_LEFT[1]], z0, z1, first=True)
 
@@ -133,7 +134,7 @@ def pier_left(kit, z0=LOW, z1=TOP, corner=False, column=False):
 def pier_right(kit, z0=LOW, z1=TOP, corner=False, column=False):
     if corner:
         inner = [(x - COLUMN + EDGE_L if x == EDGE_R else x, y) for x, y in HALF_RIGHT[0]] if column else HALF_RIGHT[0]
-        masonry(kit, [*inner, (415, FACE), (415, STEP)], [-3.48 if column else -2.48, -2 if column else -1, 0, 1, 2, 3, 5], z0, z1)
+        masonry(kit, [*inner, (415, FACE), (415, STEP), (400, 0)], [-3.48 if column else -2.48, -2 if column else -1, 0, 1, 2, 3, 5, 6.5], z0, z1)
     else:
         masonry(kit, [*HALF_RIGHT[0], (400, FACE)], [*HALF_RIGHT[1], 3], z0, z1, last=True)
 
