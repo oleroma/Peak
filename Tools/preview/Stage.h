@@ -33,7 +33,6 @@
 #include <vector>
 
 #include "Film.h"
-#include "Letters.h"
 #include "Models.h"
 #include "PersonRig.h"
 #include "WeaponMotion.h"
@@ -292,7 +291,7 @@ public:
 		Develop();
 		for (const Text& text : Texts)
 		{
-			Print(text);
+			WriteOn(Picture, text.X, text.Y, text.Words, text.Size);
 		}
 		took(4);
 		return Picture;
@@ -1681,28 +1680,6 @@ private:
 				}
 			}
 		});
-	}
-
-	void Print(const Text& text)
-	{
-		int left = text.X;
-		for (const char c : text.Words)
-		{
-			const unsigned char* rows = Letter(c);
-			// A dark edge below and right keeps white letters readable on a light floor.
-			for (int pass = 0; pass < 2; ++pass)
-			{
-				for (int k = 0; k < 35 * text.Size * text.Size; ++k)
-				{
-					const int px = k % (5 * text.Size), py = k / (5 * text.Size), x = left + px + (pass == 0 ? 1 : 0), y = text.Y + py + (pass == 0 ? 1 : 0);
-					if (rows[py / text.Size] >> (4 - px / text.Size) & 1 && x >= 0 && y >= 0 && x < Wide && y < High)
-					{
-						std::fill_n(&Picture.Rgb[(static_cast<size_t>(y) * static_cast<size_t>(Wide) + static_cast<size_t>(x)) * 3], 3, static_cast<uint8_t>(pass == 0 ? 30 : 245));
-					}
-				}
-			}
-			left += 6 * text.Size;
-		}
 	}
 
 	int Wide, High;

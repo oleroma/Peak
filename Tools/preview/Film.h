@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#include "Letters.h"
+
 namespace Preview
 {
 struct Image
@@ -15,6 +17,26 @@ struct Image
 	int Width = 0, Height = 0;
 	std::vector<uint8_t> Rgb; // rows from the top, three bytes a point
 };
+
+/** White letters with a dark edge below and right, which keeps them readable on a light floor. A letter is 6 x 7 times the size. */
+inline void WriteOn(Image& picture, int x, int y, const std::string& text, int size = 2)
+{
+	for (const char c : text)
+	{
+		const unsigned char* rows = Letter(c);
+		for (int k = 0; k < 2 * 35 * size * size; ++k)
+		{
+			const bool light = k >= 35 * size * size; // over the dark ones
+			const int point = k % (35 * size * size), across = point % (5 * size), down = point / (5 * size);
+			const int px = x + across + (light ? 0 : 1), py = y + down + (light ? 0 : 1);
+			if ((rows[down / size] >> (4 - across / size) & 1) != 0 && px >= 0 && py >= 0 && px < picture.Width && py < picture.Height)
+			{
+				std::fill_n(&picture.Rgb[(static_cast<size_t>(py) * static_cast<size_t>(picture.Width) + static_cast<size_t>(px)) * 3], 3, static_cast<uint8_t>(light ? 245 : 30));
+			}
+		}
+		x += 6 * size;
+	}
+}
 
 namespace FilmDetail
 {
