@@ -1561,7 +1561,7 @@ void APeakBot::DoFight(const APeakCharacter& Me, const PeakCore::CityLayout& Lay
 			return;
 		}
 		// A step to the side did not help, so round the door frame and closer.
-		if (Now >= NextPath && TakesTurn() && (RouteIndex >= Route.Num() || Now - BlockedSince < 2.0 * SideStepSeconds))
+		if (Now >= NextPath && (RouteIndex >= Route.Num() || Now - BlockedSince < 2.0 * SideStepSeconds) && TakesTurn())
 		{
 			SetCourse(Me, Layout, NodeFacing(Layout, KnownFeet));
 			BlockedSince = Now - 2.0 * SideStepSeconds;
