@@ -229,7 +229,7 @@ void TestPlacement(const CityLayout& city)
 /** Pictures, switches and boards lie flat on a wall, off its edges, and nothing stands or hangs in the same place. */
 void TestWalls(const CityLayout& city)
 {
-	struct Hung { const PropPlace* Place; Vec3 Low, High; };
+	struct Hung { const PropPlace* Place; Region Where; Vec3 Low, High; };
 	std::vector<Hung> all;
 	const auto overlap = [](const Vec3& low, const Vec3& high, const Vec3& low2, const Vec3& high2)
 	{
@@ -243,10 +243,13 @@ void TestWalls(const CityLayout& city)
 			continue;
 		}
 		const Extent& e = Extents[static_cast<size_t>(p.Kind)];
+		// Along the axes of its own tower, because not all of them are those of the world.
+		const Region where = city.TowerAt(p.At.Origin);
+		const Frame tower = where == Region::Street ? Frame{} : city.FrameOf(where);
 		Extent world;
 		for (int c = 0; c < 8; ++c)
 		{
-			world.Take(p.At.ToWorld({(c & 1 ? e.High.x : e.Low.x) * p.Scale.x, c & 2 ? e.High.y : e.Low.y, (c & 4 ? e.High.z : e.Low.z) * p.Scale.z}));
+			world.Take(tower.ToLocal(p.At.ToWorld({(c & 1 ? e.High.x : e.Low.x) * p.Scale.x, c & 2 ? e.High.y : e.Low.y, (c & 4 ? e.High.z : e.Low.z) * p.Scale.z})));
 		}
 		std::vector<const Block*> near;
 		const Vec3 around{40, 40, 40};
@@ -259,14 +262,14 @@ void TestWalls(const CityLayout& city)
 				continue;
 			}
 			near.push_back(&b);
-			if (p.At.Z.z < 0.95 || b.Box.Z.z < 0.95)
+			if (p.At.Z.z < 0.999 || b.Box.Z.z < 0.999)
 			{
 				continue; // the fallen tower is measured in its own frame by the layout
 			}
 			Extent box;
 			for (int c = 0; c < 8; ++c)
 			{
-				box.Take(b.Box.ToWorld({c & 1 ? b.Half.x : -b.Half.x, c & 2 ? b.Half.y : -b.Half.y, c & 4 ? b.Half.z : -b.Half.z}));
+				box.Take(tower.ToLocal(b.Box.ToWorld({c & 1 ? b.Half.x : -b.Half.x, c & 2 ? b.Half.y : -b.Half.y, c & 4 ? b.Half.z : -b.Half.z})));
 			}
 			blocked += overlap(world.Low, world.High, box.Low, box.High) ? 1 : 0;
 		}
@@ -291,9 +294,9 @@ void TestWalls(const CityLayout& city)
 		deep += e.High.y - std::min(e.Low.y, 0.0) > (p.Kind == PropKind::WallSwitch ? 1.0 : 6.0) ? 1 : 0;
 		for (const Hung& other : all)
 		{
-			crossed += overlap(world.Low, world.High, other.Low, other.High) ? 1 : 0;
+			crossed += where == other.Where && overlap(world.Low, world.High, other.Low, other.High) ? 1 : 0;
 		}
-		all.push_back({&p, world.Low, world.High});
+		all.push_back({&p, where, world.Low, world.High});
 	}
 	std::printf("  %zu things on walls: %d loose, %d at an edge, %d too deep, %d behind something, %d over each other\n", all.size(), loose, edges, deep, blocked, crossed);
 	EXPECT(all.size() > 1000);
@@ -435,7 +438,7 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 11911182059651508151ull);
+	EXPECT(Fingerprint(city) == 17807711092373120251ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);

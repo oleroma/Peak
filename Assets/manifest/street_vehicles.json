@@ -127,6 +127,304 @@
   ]
  },
  {
+  "id": "Street/CarEstate",
+  "kind": "static_mesh",
+  "title": "'80s Generic USA Station wagon - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787",
+  "changes": "Scaled to our size, badges removed, plates blank, tyres plain, panes, lamps and the driver's door separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/CarEstate/CarEstate.glb",
+    "sha256": "8b6cfc944a576aac199ca473699be0a628bd21ad4e7c57bf788731dfe7fecac7",
+    "bytes": 826012
+   },
+   {
+    "path": "Street/CarEstate/CarEstate_color.jpg",
+    "sha256": "d530d75d9f9830f0a9af856a475ed96e3db34638ddbd0cded74e7e441f6ad2a1",
+    "bytes": 199084
+   },
+   {
+    "path": "Street/CarEstate/CarEstate_normal.jpg",
+    "sha256": "6c7fd6f79c3e1bf5d6728dda776f17941d66a10c42df5d4add54ef813687f7f5",
+    "bytes": 319921
+   },
+   {
+    "path": "Street/CarEstate/CarEstate_orm.jpg",
+    "sha256": "0700f80c80fb7c5cb5fa483655cb8e8f68dc1d3e40c65b8532ef851bf6a3fe8d",
+    "bytes": 86512
+   }
+  ],
+  "main": "Street/CarEstate/CarEstate.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Door": "Door",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarEstate/CarEstate_color.jpg",
+    "orm": "Street/CarEstate/CarEstate_orm.jpg",
+    "normal": "Street/CarEstate/CarEstate_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.1176
+  ],
+  "max_texture": 4096,
+  "triangles": 23816,
+  "box_cm": [
+   [
+    -247.0,
+    -93.5,
+    0.0
+   ],
+   [
+    251.7,
+    93.5,
+    143.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/CarHatchback",
+  "kind": "static_mesh",
+  "title": "Honda Fit",
+  "author": "Francesco Coldesina",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/240e909a9180493ebdc1def6cbdde88f",
+  "changes": "Scaled to our size, painted by the game, badges and writing removed, fewer triangles, tail lamps red, panes and lamps separated",
+  "files": [
+   {
+    "path": "Street/CarHatchback/CarHatchback.glb",
+    "sha256": "6d8708e23932e732feb5c389575c126b2dda793cf637424b5036e666369b9aa2",
+    "bytes": 7236028
+   },
+   {
+    "path": "Street/CarHatchback/CarHatchback_color.jpg",
+    "sha256": "7573fe4c228c0b4a96e5aa0a3bf2a64523ab5ce01c51d2e4bafc8ffeccec0fa0",
+    "bytes": 345174
+   },
+   {
+    "path": "Street/CarHatchback/CarHatchback_normal.jpg",
+    "sha256": "98f8e54109b27617b39be5134a74f065656de145871a4e2a0595e9a941eb5cc2",
+    "bytes": 28908
+   },
+   {
+    "path": "Street/CarHatchback/CarHatchback_orm.jpg",
+    "sha256": "b3d4250af888302546972891ca536e646772b8dd9776ee73eccea5d2b6667709",
+    "bytes": 164125
+   }
+  ],
+  "main": "Street/CarHatchback/CarHatchback.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarHatchback/CarHatchback_color.jpg",
+    "orm": "Street/CarHatchback/CarHatchback_orm.jpg",
+    "normal": "Street/CarHatchback/CarHatchback_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.219,
+   0.0205
+  ],
+  "max_texture": 4096,
+  "triangles": 136711,
+  "box_cm": [
+   [
+    -203.0,
+    -100.2,
+    -0.0
+   ],
+   [
+    203.0,
+    100.2,
+    151.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CarPickup",
+  "kind": "static_mesh",
+  "title": "Low Poly Vehicle Mini Pack 4",
+  "author": "Vladek",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/e317cd11c0e44e328403718ba7e9b120",
+  "changes": "One of the four cars, scaled to our size, painted by the game, plates added, panes and lamps separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/CarPickup/CarPickup.glb",
+    "sha256": "2b991e810a653f6a2f04f48a68c9178eea9b830493d51479924c37edf8cafd9b",
+    "bytes": 5034932
+   },
+   {
+    "path": "Street/CarPickup/CarPickup_color.jpg",
+    "sha256": "79bd88080bf6ad2e5739d721db17f8ade936eb92f95018485cda71a8965ed4c3",
+    "bytes": 114439
+   },
+   {
+    "path": "Street/CarPickup/CarPickup_normal.jpg",
+    "sha256": "386e6949a27c2306e2df58d6de27b21c59a9ff9dbdb409b89be028ccc7f273d1",
+    "bytes": 640525
+   },
+   {
+    "path": "Street/CarPickup/CarPickup_orm.jpg",
+    "sha256": "470ec958bb2f80ff6ccb7b8b692149e32b7cb6e6726ed92ea2e1978f4ead933c",
+    "bytes": 276329
+   }
+  ],
+  "main": "Street/CarPickup/CarPickup.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarPickup/CarPickup_color.jpg",
+    "orm": "Street/CarPickup/CarPickup_orm.jpg",
+    "normal": "Street/CarPickup/CarPickup_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.39,
+   0.0364
+  ],
+  "max_texture": 4096,
+  "triangles": 76848,
+  "box_cm": [
+   [
+    -249.0,
+    -99.0,
+    0.0
+   ],
+   [
+    249.6,
+    99.0,
+    216.8
+   ]
+  ]
+ },
+ {
   "id": "Street/CarPolice",
   "kind": "static_mesh",
   "title": "2001 Crown Victoria Police Interceptor",
@@ -350,6 +648,105 @@
     222.4,
     100.2,
     142.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CarSuv",
+  "kind": "static_mesh",
+  "title": "Low Poly Vehicle Mini Pack 4",
+  "author": "Vladek",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/e317cd11c0e44e328403718ba7e9b120",
+  "changes": "One of the four cars, scaled to our size, painted by the game, bars and plates added, panes and lamps separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/CarSuv/CarSuv.glb",
+    "sha256": "0f2ff8a5a22e2ad55ae35f4392ec6760d693633ddb501ad5d6d993b9d2363ffc",
+    "bytes": 4234548
+   },
+   {
+    "path": "Street/CarSuv/CarSuv_color.jpg",
+    "sha256": "43bef3e57a59317584e6467534d396ec24a728b92598ecec7dfb8820330ed183",
+    "bytes": 92843
+   },
+   {
+    "path": "Street/CarSuv/CarSuv_normal.jpg",
+    "sha256": "cc46fff617a69644e078faea4a014b3b59d6047af07fde70bea1613242c9a983",
+    "bytes": 583525
+   },
+   {
+    "path": "Street/CarSuv/CarSuv_orm.jpg",
+    "sha256": "b6c26b7132026668d6b592f0f3ae3997048739c50b4e71dfa78ea73e2f73a14e",
+    "bytes": 229467
+   }
+  ],
+  "main": "Street/CarSuv/CarSuv.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarSuv/CarSuv_color.jpg",
+    "orm": "Street/CarSuv/CarSuv_orm.jpg",
+    "normal": "Street/CarSuv/CarSuv_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.0458
+  ],
+  "max_texture": 4096,
+  "triangles": 61100,
+  "box_cm": [
+   [
+    -242.0,
+    -98.3,
+    0.0
+   ],
+   [
+    242.0,
+    98.3,
+    189.4
    ]
   ]
  },

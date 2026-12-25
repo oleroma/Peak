@@ -1,5 +1,3221 @@
 [
  {
+  "id": "Street/AlderBlindsA",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsA/AlderBlindsA.glb",
+    "sha256": "dcfcfa18fc843bbda710791701bf411f3653b89a95b29318cde8cefa0b2e2061",
+    "bytes": 101076
+   }
+  ],
+  "main": "Street/AlderBlindsA/AlderBlindsA.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1536,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    94.0
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsB",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsB/AlderBlindsB.glb",
+    "sha256": "f246e627715b819c8c0ce2749b31d1f3d2fdd2034a16842a778902e669064ef6",
+    "bytes": 77220
+   }
+  ],
+  "main": "Street/AlderBlindsB/AlderBlindsB.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1272,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    196.4
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsC",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsC/AlderBlindsC.glb",
+    "sha256": "65ccaa37f6c3bdc712f771733d2007982acda248511daf05bb3e8b88061cdd91",
+    "bytes": 72292
+   }
+  ],
+  "main": "Street/AlderBlindsC/AlderBlindsC.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1176,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    94.0
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsD",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsD/AlderBlindsD.glb",
+    "sha256": "36947e139bcf2d06f853add29d258974b50d31c982253621f9ce2ca6d565951d",
+    "bytes": 51460
+   }
+  ],
+  "main": "Street/AlderBlindsD/AlderBlindsD.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 904,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    196.4
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsLoose",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsLoose/AlderBlindsLoose.glb",
+    "sha256": "5abef02ecb088f77bfa8d8f0cce0904995d0889f29f71a22714a660af1b93a13",
+    "bytes": 61532
+   }
+  ],
+  "main": "Street/AlderBlindsLoose/AlderBlindsLoose.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 960,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    61.3
+   ],
+   [
+    263.2,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsA",
+  "kind": "static_mesh",
+  "title": "Curtains of a flat, open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsA/AlderCurtainsA.glb",
+    "sha256": "0765f8fcc8c5d1a749303c36f238eddb183ce163c3ef5677bdde9d3a83a8ec8f",
+    "bytes": 61424
+   }
+  ],
+  "main": "Street/AlderCurtainsA/AlderCurtainsA.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Sand": {
+    "tint": [
+     0.3663,
+     0.3005,
+     0.2016
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1444,
+  "box_cm": [
+   [
+    2.0,
+    -20.8,
+    92.0
+   ],
+   [
+    398.0,
+    -11.6,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsB",
+  "kind": "static_mesh",
+  "title": "Curtains of a flat, half drawn",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsB/AlderCurtainsB.glb",
+    "sha256": "230518e5c0e617da129d278b70397d32dd686893eb00cdbba3c9acad01d676b1",
+    "bytes": 114764
+   }
+  ],
+  "main": "Street/AlderCurtainsB/AlderCurtainsB.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Linen": {
+    "tint": [
+     0.5647,
+     0.5333,
+     0.4564
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2760,
+  "box_cm": [
+   [
+    2.0,
+    -20.6,
+    92.0
+   ],
+   [
+    398.0,
+    -11.7,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsC",
+  "kind": "static_mesh",
+  "title": "Curtains of a flat, nearly closed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsC/AlderCurtainsC.glb",
+    "sha256": "432dc57850c550c7ac25a2212d7706002ae8db3e1d9357448b91e15e4e062d93",
+    "bytes": 158528
+   }
+  ],
+  "main": "Street/AlderCurtainsC/AlderCurtainsC.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Rust": {
+    "tint": [
+     0.1559,
+     0.0545,
+     0.0296
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3824,
+  "box_cm": [
+   [
+    2.0,
+    -20.3,
+    92.0
+   ],
+   [
+    398.0,
+    -12.1,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsD",
+  "kind": "static_mesh",
+  "title": "Roller blinds of a flat",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsD/AlderCurtainsD.glb",
+    "sha256": "af06dbdd92735efb3e1c1efcc01b14e5ac02c9ae9b9b3d553d9ebfd7900b2864",
+    "bytes": 28568
+   }
+  ],
+  "main": "Street/AlderCurtainsD/AlderCurtainsD.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Linen": {
+    "tint": [
+     0.5647,
+     0.5333,
+     0.4564
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 660,
+  "box_cm": [
+   [
+    5.0,
+    -18.3,
+    165.0
+   ],
+   [
+    395.0,
+    -13.2,
+    333.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderDoor",
+  "kind": "static_mesh",
+  "title": "Open doors under a canopy",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderDoor/AlderDoor.glb",
+    "sha256": "fa484b0aa7e71e80d4f825b764b39a42e5cd3858d083e55f1731eb6a1c9835b0",
+    "bytes": 347656
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderDoor/AlderDoor.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Soffit": {
+    "tint": [
+     0.5841,
+     0.5333,
+     0.4452
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8028,
+  "box_cm": [
+   [
+    0.0,
+    -20.0,
+    -25.0
+   ],
+   [
+    400.0,
+    286.7,
+    648.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     35.0,
+     -2,
+     0
+    ],
+    [
+     110.0,
+     0,
+     335.0
+    ]
+   ],
+   [
+    [
+     290.0,
+     -2,
+     0
+    ],
+    [
+     365.0,
+     0,
+     335.0
+    ]
+   ],
+   [
+    [
+     110.0,
+     -2,
+     240.0
+    ],
+    [
+     290.0,
+     0,
+     335.0
+    ]
+   ],
+   [
+    [
+     101.0,
+     5,
+     0
+    ],
+    [
+     105.0,
+     92,
+     236
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     296
+    ],
+    [
+     400.0,
+     285,
+     321
+    ]
+   ],
+   [
+    [
+     292.0,
+     5,
+     0
+    ],
+    [
+     304.0,
+     38,
+     13
+    ]
+   ],
+   [
+    [
+     302.0,
+     36,
+     0
+    ],
+    [
+     316.0,
+     70,
+     13
+    ]
+   ],
+   [
+    [
+     292.0,
+     5,
+     102
+    ],
+    [
+     304.0,
+     38,
+     108
+    ]
+   ],
+   [
+    [
+     302.0,
+     36,
+     102
+    ],
+    [
+     316.0,
+     70,
+     108
+    ]
+   ],
+   [
+    [
+     318.0,
+     80,
+     0
+    ],
+    [
+     326.0,
+     88,
+     230
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete",
+   "Glass",
+   "Glass",
+   "Glass",
+   "Glass",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel"
+  ],
+  "lens": [
+   200.0,
+   145.0,
+   290.0
+  ]
+ },
+ {
+  "id": "Street/AlderDoorTerrace",
+  "kind": "static_mesh",
+  "title": "Door onto a terrace",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderDoorTerrace/AlderDoorTerrace.glb",
+    "sha256": "69dd71ecdb162e95353ad6aded0443d754985aabdb947ce09a519035eccde351",
+    "bytes": 62112
+   }
+  ],
+  "main": "Street/AlderDoorTerrace/AlderDoorTerrace.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1380,
+  "box_cm": [
+   [
+    0.0,
+    -20.0,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    341.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -20,
+     0
+    ],
+    [
+     103.0,
+     0,
+     90.0
+    ]
+   ],
+   [
+    [
+     297.0,
+     -20,
+     0
+    ],
+    [
+     400.0,
+     0,
+     90.0
+    ]
+   ],
+   [
+    [
+     103.0,
+     -10,
+     0
+    ],
+    [
+     110.0,
+     9,
+     335.0
+    ]
+   ],
+   [
+    [
+     290.0,
+     -10,
+     0
+    ],
+    [
+     297.0,
+     9,
+     335.0
+    ]
+   ],
+   [
+    [
+     110.0,
+     -10,
+     240.0
+    ],
+    [
+     290.0,
+     7,
+     248.0
+    ]
+   ],
+   [
+    [
+     0,
+     -4,
+     90.0
+    ],
+    [
+     103.0,
+     -2,
+     335.0
+    ]
+   ],
+   [
+    [
+     297.0,
+     -4,
+     90.0
+    ],
+    [
+     400.0,
+     -2,
+     335.0
+    ]
+   ],
+   [
+    [
+     110.0,
+     -4,
+     248.0
+    ],
+    [
+     290.0,
+     -2,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Glass",
+   "Glass",
+   "Glass"
+  ]
+ },
+ {
+  "id": "Street/AlderEdge",
+  "kind": "static_mesh",
+  "title": "Bronze edge with a line of light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderEdge/AlderEdge.glb",
+    "sha256": "08fa960aa68915cba4fc62f2c523328e67775799af9049d89736df62badcd772",
+    "bytes": 67980
+   }
+  ],
+  "main": "Street/AlderEdge/AlderEdge.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1534,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    27.1,
+    334.7
+   ]
+  ],
+  "solid": false,
+  "lens": [
+   200.0,
+   13.0,
+   -29.0
+  ]
+ },
+ {
+  "id": "Street/AlderEdgeCornerLeft",
+  "kind": "static_mesh",
+  "title": "Bronze edge with a line of light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderEdgeCornerLeft/AlderEdgeCornerLeft.glb",
+    "sha256": "b8e37eb1ed117c1d2edd322a25fa39105c7298fda787bafa28534b6e43eb8758",
+    "bytes": 67840
+   }
+  ],
+  "main": "Street/AlderEdgeCornerLeft/AlderEdgeCornerLeft.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1526,
+  "box_cm": [
+   [
+    -27.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    27.1,
+    334.7
+   ]
+  ],
+  "solid": false,
+  "lens": [
+   200.0,
+   13.0,
+   -29.0
+  ]
+ },
+ {
+  "id": "Street/AlderEdgeCornerRight",
+  "kind": "static_mesh",
+  "title": "Bronze edge with a line of light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderEdgeCornerRight/AlderEdgeCornerRight.glb",
+    "sha256": "2fd35ddeceb3982a2893120324d856ed2df70cfbd1be6439752169dca708a3dd",
+    "bytes": 67392
+   }
+  ],
+  "main": "Street/AlderEdgeCornerRight/AlderEdgeCornerRight.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1526,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    427.0,
+    27.1,
+    334.7
+   ]
+  ],
+  "solid": false,
+  "lens": [
+   200.0,
+   13.0,
+   -29.0
+  ]
+ },
+ {
+  "id": "Street/AlderFoot",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderFoot/AlderFoot.glb",
+    "sha256": "992848983d38bd5fafe0857b19577356a0f23ed7a531f1e8c3942e007f32570c",
+    "bytes": 18696
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderFoot/AlderFoot.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 280,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -25.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete"
+  ]
+ },
+ {
+  "id": "Street/AlderFootCornerLeft",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderFootCornerLeft/AlderFootCornerLeft.glb",
+    "sha256": "2d5dea3cc94f3677e7a23fce5f0e8f9185f3d77a91714d0899dd4958a831ce35",
+    "bytes": 19168
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderFootCornerLeft/AlderFootCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 296,
+  "box_cm": [
+   [
+    -21.7,
+    -1.9,
+    -25.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -22.0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete"
+  ]
+ },
+ {
+  "id": "Street/AlderFootCornerRight",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderFootCornerRight/AlderFootCornerRight.glb",
+    "sha256": "d70842f8911d951523451631f708c5ee3fab0c11d7ade5c5f26bc476d60af601",
+    "bytes": 19104
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderFootCornerRight/AlderFootCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 296,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -25.0
+   ],
+   [
+    421.7,
+    22.1,
+    335.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     422.0,
+     22.0,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete"
+  ]
+ },
+ {
+  "id": "Street/AlderHall",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderHall/AlderHall.glb",
+    "sha256": "b8d132b9937788489b9de21bd863860512565b82f6468995d21fb0aede0e1108",
+    "bytes": 21032
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderHall/AlderHall.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 328,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderHallCornerLeft",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderHallCornerLeft/AlderHallCornerLeft.glb",
+    "sha256": "5965d0e2871fce47fb939900bb5cef350b5f1c769242bfc53dcd9f56fdfd72a8",
+    "bytes": 21636
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderHallCornerLeft/AlderHallCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 344,
+  "box_cm": [
+   [
+    -21.7,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderHallCornerRight",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderHallCornerRight/AlderHallCornerRight.glb",
+    "sha256": "d0a46c23180fe1e3d710f842a74c1474184b16fe2024fa21172b82aa0e9c1355",
+    "bytes": 21568
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderHallCornerRight/AlderHallCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 344,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    421.7,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderLoose",
+  "kind": "static_mesh",
+  "title": "Bronze wall with a sheet missing",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderLoose/AlderLoose.glb",
+    "sha256": "b7321a89490f189df6998440aa211eb6d78f24789a49b910d8b161781f44e805",
+    "bytes": 72276
+   }
+  ],
+  "main": "Street/AlderLoose/AlderLoose.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   },
+   "Wool": {
+    "tint": [
+     0.2346,
+     0.1981,
+     0.1221
+    ],
+    "roughness": 0.95,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1776,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderOpenA",
+  "kind": "static_mesh",
+  "title": "Bronze wall without panes, bent",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderOpenA/AlderOpenA.glb",
+    "sha256": "abf92ad5afcd4f231489f20a0237e84ef84c0217b34d57494a842371ce6dafd4",
+    "bytes": 134160
+   }
+  ],
+  "main": "Street/AlderOpenA/AlderOpenA.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3788,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    27.9,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderOpenB",
+  "kind": "static_mesh",
+  "title": "Bronze wall without panes, bent",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderOpenB/AlderOpenB.glb",
+    "sha256": "c6727b879db3924e4ea7ba31a03bc7df38b057e4638ba332a00141cbdb1dab5c",
+    "bytes": 109064
+   }
+  ],
+  "main": "Street/AlderOpenB/AlderOpenB.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2992,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    20.2,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShardsA",
+  "kind": "static_mesh",
+  "title": "Broken panes in their frames",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShardsA/AlderShardsA.glb",
+    "sha256": "034e73916ab4aef0239b49d256d4d1933998eed4368d0f3b2d4007d574299172",
+    "bytes": 25992
+   }
+  ],
+  "main": "Street/AlderShardsA/AlderShardsA.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 372,
+  "box_cm": [
+   [
+    2.1,
+    -3.1,
+    92.4
+   ],
+   [
+    397.9,
+    -2.1,
+    334.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShardsB",
+  "kind": "static_mesh",
+  "title": "Broken panes in their frames",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShardsB/AlderShardsB.glb",
+    "sha256": "5d3830691f012434dd845830dc5316817600aaeaf386d2939a4f909d339b54d2",
+    "bytes": 12132
+   }
+  ],
+  "main": "Street/AlderShardsB/AlderShardsB.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 164,
+  "box_cm": [
+   [
+    2.1,
+    -3.1,
+    92.4
+   ],
+   [
+    397.9,
+    -2.1,
+    334.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShardsC",
+  "kind": "static_mesh",
+  "title": "Broken panes in their frames",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShardsC/AlderShardsC.glb",
+    "sha256": "2aea76c7d38aeb19c3f6c3daa59a954f4bf5ac5e31faf98a8c6628e8d4aa5b68",
+    "bytes": 7692
+   }
+  ],
+  "main": "Street/AlderShardsC/AlderShardsC.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 96,
+  "box_cm": [
+   [
+    2.1,
+    -3.1,
+    92.4
+   ],
+   [
+    397.9,
+    -2.1,
+    334.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShut",
+  "kind": "static_mesh",
+  "title": "Jammed revolving door under a canopy",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderShut/AlderShut.glb",
+    "sha256": "71ddf73fcc6d43c9209a7223aee44dba87f795a6699d7ac331a85de86b9eb26a",
+    "bytes": 218436
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderShut/AlderShut.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Soffit": {
+    "tint": [
+     0.5841,
+     0.5333,
+     0.4452
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5256,
+  "box_cm": [
+   [
+    0.0,
+    -96.4,
+    -25.0
+   ],
+   [
+    400.0,
+    285.0,
+    648.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     108.0,
+     -69.0,
+     0
+    ],
+    [
+     111.0,
+     63.0,
+     232.0
+    ]
+   ],
+   [
+    [
+     289.0,
+     -69.0,
+     0
+    ],
+    [
+     292.0,
+     63.0,
+     232.0
+    ]
+   ],
+   [
+    [
+     198.0,
+     -87.0,
+     0
+    ],
+    [
+     201.0,
+     81.0,
+     228
+    ]
+   ],
+   [
+    [
+     107.0,
+     -96.0,
+     232.0
+    ],
+    [
+     293.0,
+     90.0,
+     253
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     296
+    ],
+    [
+     400.0,
+     285,
+     321
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete",
+   "Glass",
+   "Glass",
+   "Glass",
+   "Steel",
+   "Steel"
+  ],
+  "lens": [
+   200.0,
+   145.0,
+   290.0
+  ]
+ },
+ {
+  "id": "Street/AlderShutWall",
+  "kind": "static_mesh",
+  "title": "Louvres in a bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShutWall/AlderShutWall.glb",
+    "sha256": "00585e6966ee5d399a88e6f6086a60a65815c7f005e15968cc89590ad4ef63f7",
+    "bytes": 139344
+   }
+  ],
+  "main": "Street/AlderShutWall/AlderShutWall.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2832,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    341.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShutWallCornerLeft",
+  "kind": "static_mesh",
+  "title": "Louvres in a bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShutWallCornerLeft/AlderShutWallCornerLeft.glb",
+    "sha256": "a6408c36523e60a75371ce99e2dcff13adb5f4868ab97395ad55dec0a2052076",
+    "bytes": 139080
+   }
+  ],
+  "main": "Street/AlderShutWallCornerLeft/AlderShutWallCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2824,
+  "box_cm": [
+   [
+    -14.7,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    15.0,
+    341.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShutWallCornerRight",
+  "kind": "static_mesh",
+  "title": "Louvres in a bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderShutWallCornerRight/AlderShutWallCornerRight.glb",
+    "sha256": "759fcaece2d9eb516f974c98afe75fbdae80198c08c1193c114da8662a92c61a",
+    "bytes": 138824
+   }
+  ],
+  "main": "Street/AlderShutWallCornerRight/AlderShutWallCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2824,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    414.7,
+    15.0,
+    341.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderSill",
+  "kind": "static_mesh",
+  "title": "Pots in a window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderSill/AlderSill.glb",
+    "sha256": "59e9c9e7dd12b67a3b65524dcc3eab18a8be6a8dd54e20736b3e3d58b533f661",
+    "bytes": 107312
+   }
+  ],
+  "main": "Street/AlderSill/AlderSill.glb",
+  "materials": {
+   "Clay": {
+    "tint": [
+     0.2542,
+     0.1022,
+     0.0545
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Leaf": {
+    "tint": [
+     0.0452,
+     0.0685,
+     0.0242
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Linen": {
+    "tint": [
+     0.5647,
+     0.5333,
+     0.4564
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2080,
+  "box_cm": [
+   [
+    48.0,
+    -25.5,
+    90.0
+   ],
+   [
+    336.8,
+    -6.5,
+    168.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderStumpA",
+  "kind": "static_mesh",
+  "title": "Torn bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderStumpA/AlderStumpA.glb",
+    "sha256": "de2794754c1e31ac349419f1b7fa72dadabbb5640b4cae3102d63bf59dbbb8ab",
+    "bytes": 193076
+   }
+  ],
+  "main": "Street/AlderStumpA/AlderStumpA.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6018,
+  "box_cm": [
+   [
+    0.0,
+    -3.9,
+    -26.0
+   ],
+   [
+    400.0,
+    119.8,
+    95.9
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderStumpB",
+  "kind": "static_mesh",
+  "title": "Torn bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderStumpB/AlderStumpB.glb",
+    "sha256": "03e6be74aed065642e3ebddb133710d86a27e3baf717d4611c49061818e25764",
+    "bytes": 197252
+   }
+  ],
+  "main": "Street/AlderStumpB/AlderStumpB.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6058,
+  "box_cm": [
+   [
+    0.0,
+    -4.0,
+    -26.0
+   ],
+   [
+    400.0,
+    113.7,
+    101.6
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderStumpCornerLeft",
+  "kind": "static_mesh",
+  "title": "Torn bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderStumpCornerLeft/AlderStumpCornerLeft.glb",
+    "sha256": "17981e58ae89afa32f5766c36a28d424e6e823cc878cfb8bf17a566c57be8acd",
+    "bytes": 196280
+   }
+  ],
+  "main": "Street/AlderStumpCornerLeft/AlderStumpCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6050,
+  "box_cm": [
+   [
+    -14.7,
+    -3.7,
+    -26.0
+   ],
+   [
+    400.0,
+    120.4,
+    97.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderStumpCornerRight",
+  "kind": "static_mesh",
+  "title": "Torn bronze wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderStumpCornerRight/AlderStumpCornerRight.glb",
+    "sha256": "817fd89def6a095e7311783e6249e7e717a6f9d9eb90422b7f1cffdc9cbc62f6",
+    "bytes": 196792
+   }
+  ],
+  "main": "Street/AlderStumpCornerRight/AlderStumpCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6050,
+  "box_cm": [
+   [
+    0.0,
+    -3.9,
+    -26.0
+   ],
+   [
+    414.7,
+    115.2,
+    95.7
+   ]
+  ]
+ },
+ {
   "id": "Street/AlderTop",
   "kind": "static_mesh",
   "title": "Bronze parapet",
@@ -10,8 +3226,8 @@
   "files": [
    {
     "path": "Street/AlderTop/AlderTop.glb",
-    "sha256": "2673a25bcf9820f5cbbeda02e6da6321a905e5303a27786f4943d44c3b9264a8",
-    "bytes": 64056
+    "sha256": "362ed3882327df492e68cf875fd807c80fe2d76f848c8a5dfc2309ffcf523d78",
+    "bytes": 56856
    }
   ],
   "main": "Street/AlderTop/AlderTop.glb",
@@ -55,11 +3271,10 @@
   },
   "lods": [
    1.0,
-   0.45,
-   0.15
+   0.4
   ],
   "max_texture": 2048,
-  "triangles": 1708,
+  "triangles": 1452,
   "box_cm": [
    [
     0.0,
@@ -84,8 +3299,8 @@
   "files": [
    {
     "path": "Street/AlderTopCornerLeft/AlderTopCornerLeft.glb",
-    "sha256": "921c783fff6d2de2b205fd55e706e6cb3e3e4ed1290c9528fa5b0fe61598a79d",
-    "bytes": 62928
+    "sha256": "71481635b3979a449eb990145d9db147dd0e84007b9babbc247d808c7759bf73",
+    "bytes": 56656
    }
   ],
   "main": "Street/AlderTopCornerLeft/AlderTopCornerLeft.glb",
@@ -129,11 +3344,10 @@
   },
   "lods": [
    1.0,
-   0.45,
-   0.15
+   0.4
   ],
   "max_texture": 2048,
-  "triangles": 1668,
+  "triangles": 1444,
   "box_cm": [
    [
     -17.5,
@@ -158,8 +3372,8 @@
   "files": [
    {
     "path": "Street/AlderTopCornerRight/AlderTopCornerRight.glb",
-    "sha256": "78c518537026349aa76a3ad5635fc03bf99a5556c7335a3b61aa0e263844de05",
-    "bytes": 62828
+    "sha256": "89c4d29e69c64e048eb734c7e37ae492a7a0158f17ea009b4ad8e1b92bd3bef7",
+    "bytes": 56588
    }
   ],
   "main": "Street/AlderTopCornerRight/AlderTopCornerRight.glb",
@@ -203,11 +3417,10 @@
   },
   "lods": [
    1.0,
-   0.45,
-   0.15
+   0.4
   ],
   "max_texture": 2048,
-  "triangles": 1668,
+  "triangles": 1444,
   "box_cm": [
    [
     0.0,
@@ -232,8 +3445,8 @@
   "files": [
    {
     "path": "Street/AlderWallA/AlderWallA.glb",
-    "sha256": "3d68e8af6ebc53f2d5976a2970997415107db1de6c365ca4c76dfbf423a7863a",
-    "bytes": 77324
+    "sha256": "73532250b51e35d240010a481ed66b34fe27f39e3003a881807f0f264c3cac74",
+    "bytes": 65376
    }
   ],
   "main": "Street/AlderWallA/AlderWallA.glb",
@@ -281,7 +3494,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2044,
+  "triangles": 1632,
   "box_cm": [
    [
     0.0,
@@ -306,8 +3519,8 @@
   "files": [
    {
     "path": "Street/AlderWallB/AlderWallB.glb",
-    "sha256": "e9ba87de5bfc217b332bdac10322bc6a9c62b7556b64fe012cb589d13ee344d6",
-    "bytes": 77900
+    "sha256": "2f3e18e17e808cb30b8338f064f9912d7c2169f62da0a791027426116cdb25f2",
+    "bytes": 65952
    }
   ],
   "main": "Street/AlderWallB/AlderWallB.glb",
@@ -355,7 +3568,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2044,
+  "triangles": 1632,
   "box_cm": [
    [
     0.0,
@@ -380,8 +3593,8 @@
   "files": [
    {
     "path": "Street/AlderWallC/AlderWallC.glb",
-    "sha256": "793c20926f30315195108c86fd7d6cb280d68eac12f3e9967e62ff4a3fe9ffb4",
-    "bytes": 77388
+    "sha256": "4feeacdaca9b52c4a754e33672a7cbff792ac8f1b90aa414bf2e527abc887ad5",
+    "bytes": 65440
    }
   ],
   "main": "Street/AlderWallC/AlderWallC.glb",
@@ -429,7 +3642,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2044,
+  "triangles": 1632,
   "box_cm": [
    [
     0.0,
@@ -454,8 +3667,8 @@
   "files": [
    {
     "path": "Street/AlderWallCornerLeft/AlderWallCornerLeft.glb",
-    "sha256": "2fea39824a0dead170223f055b8f0758203cee2ee335f9916730bebb4972d71b",
-    "bytes": 76192
+    "sha256": "708b494ee3e50eae341886c748aefd4c3977b7de21850ad0a3bb48cedba4e2a2",
+    "bytes": 65236
    }
   ],
   "main": "Street/AlderWallCornerLeft/AlderWallCornerLeft.glb",
@@ -503,7 +3716,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2004,
+  "triangles": 1624,
   "box_cm": [
    [
     -14.7,
@@ -528,8 +3741,8 @@
   "files": [
    {
     "path": "Street/AlderWallCornerRight/AlderWallCornerRight.glb",
-    "sha256": "c0607f528d845d07563f1c4ac13c44f3108fa2fb70d828af8ad8285ed59f5d6e",
-    "bytes": 76032
+    "sha256": "bbaf21b02339b94372a3171b3b2a4c6dde4eaf631c05f7ea21dc657c9cc90096",
+    "bytes": 65044
    }
   ],
   "main": "Street/AlderWallCornerRight/AlderWallCornerRight.glb",
@@ -577,7 +3790,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2004,
+  "triangles": 1624,
   "box_cm": [
    [
     0.0,
@@ -602,8 +3815,8 @@
   "files": [
    {
     "path": "Street/AlderWallNookLeft/AlderWallNookLeft.glb",
-    "sha256": "4bf3aecbdafcc22fc3e7f5c015d650e77cf3ba4e0753b352a34be732e87a59b0",
-    "bytes": 76124
+    "sha256": "baf16a0573820e00a32ec9e8fa8522a9a7da96327c8b9309c8183135b746d1e3",
+    "bytes": 64780
    }
   ],
   "main": "Street/AlderWallNookLeft/AlderWallNookLeft.glb",
@@ -651,7 +3864,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2012,
+  "triangles": 1616,
   "box_cm": [
    [
     0.0,
@@ -676,8 +3889,8 @@
   "files": [
    {
     "path": "Street/AlderWallNookRight/AlderWallNookRight.glb",
-    "sha256": "5a55484539642d4bb019393164b8c0df68761e1caeddf174cf6c5db733d22cb7",
-    "bytes": 76252
+    "sha256": "90afbfb971f963eb52a35f8a5d0c4bfb4040bb25e05df217ca0cacd16e37c37d",
+    "bytes": 64912
    }
   ],
   "main": "Street/AlderWallNookRight/AlderWallNookRight.glb",
@@ -725,7 +3938,7 @@
    0.15
   ],
   "max_texture": 2048,
-  "triangles": 2012,
+  "triangles": 1616,
   "box_cm": [
    [
     0.0,
