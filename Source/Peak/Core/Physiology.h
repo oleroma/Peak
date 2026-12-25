@@ -43,6 +43,7 @@ class Physiology
 public:
 	static constexpr double FullBloodMl = 5000.0;
 	static constexpr double BrainSurvivalSeconds = 25.0; // minutes in reality
+	static constexpr double CannotWaitMlPerSec = 8.0;    // bleeding faster than this comes before getting up
 
 	const std::vector<Wound>& Wounds() const { return WoundList; }
 	double BloodMl() const { return Blood; }
@@ -56,6 +57,14 @@ public:
 	/** What it was, or what it will be within seconds. */
 	CauseOfDeath Death() const { return Alive() ? Mortal : Cause; }
 	bool Treating() const { return TreatIndex >= 0; }
+	/** A shot or broken leg that nobody has bandaged yet: it keeps the body on the floor. */
+	bool LegWoundOpen() const
+	{
+		return std::any_of(WoundList.begin(), WoundList.end(), [](const Wound& w)
+		{
+			return !w.Treated && IsLeg(w.Where);
+		});
+	}
 	double TreatmentProgress() const { return Treating() ? 1.0 - TreatLeft / TreatDuration : 0.0; }
 	double LimbDamage(Zone limb) const { return Muscle[LimbIndex(limb)]; }
 	bool Broken(Zone limb) const { return Fracture[LimbIndex(limb)]; }
@@ -221,7 +230,7 @@ public:
 		}
 	}
 
-	/** Starts on the wound that bleeds most among those hands can reach. */
+	/** Starts on the wound that bleeds most among those hands can reach, or on the leg that keeps the body down if nothing bleeds badly. */
 	bool StartTreatment()
 	{
 		if (!Conscious() || Treating())
@@ -236,6 +245,17 @@ public:
 			{
 				worst = w.External;
 				TreatIndex = static_cast<int>(i);
+			}
+		}
+		if (worst < CannotWaitMlPerSec)
+		{
+			for (size_t i = 0; i < WoundList.size(); ++i)
+			{
+				if (!WoundList[i].Treated && IsLeg(WoundList[i].Where))
+				{
+					TreatIndex = static_cast<int>(i);
+					break;
+				}
 			}
 		}
 		if (!Treating())
@@ -331,14 +351,6 @@ private:
 	static bool IsLimb(Zone z) { return z >= Zone::LeftArm && z <= Zone::RightLeg; }
 	static int LimbIndex(Zone z) { return static_cast<int>(z) - static_cast<int>(Zone::LeftArm); }
 	static double Severity(double cubicCm) { return Lerp(0.6, 1.6, Ramp(cubicCm, 0.0, 12.0)); }
-
-	bool LegWoundOpen() const
-	{
-		return std::any_of(WoundList.begin(), WoundList.end(), [](const Wound& w)
-		{
-			return !w.Treated && IsLeg(w.Where);
-		});
-	}
 
 	double LimbFunction(Zone limb) const
 	{

@@ -101,6 +101,7 @@ public:
 	virtual void PlayerTick(float DeltaTime) override;
 
 	bool IsPadConnected() const { return bPadConnected; }
+	bool HasSonyLayout() const { return bPadConnected || bPhonePad; }
 	FString GetPadName() const { return PadReader ? PadReader->GetDeviceName() : FString(); }
 	EPeakGyroSource GetGyroSource() const { return GyroSource; }
 	/** The phone sends the buttons and sticks too, so no other controller is needed. */
@@ -153,7 +154,6 @@ private:
 	void ReadMouseAndKeyboard(FPeakFrameInput& Input) const;
 	void CollectPadSamples();
 	/** A pad with the Sony layout, real or on the phone. */
-	bool HasSonyLayout() const { return bPadConnected || bPhonePad; }
 	void ReadSonyPad(FPeakFrameInput& Input, double DeltaSeconds);
 	void ReadOtherPad(FPeakFrameInput& Input, double DeltaSeconds) const;
 	void ReadGyroKeys();

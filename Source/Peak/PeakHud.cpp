@@ -162,7 +162,7 @@ void APeakHud::DrawVitals(const APeakCharacter& Body)
 	const double Bleeding = Vitals.BleedingMlPerSec();
 	const APeakPlayerController* Controls = Cast<APeakPlayerController>(GetOwningPlayerController());
 	// A healthy body feels like nothing. The numbers come with the first drop of blood lost, or on F1.
-	const bool bMatters = Bleeding >= 0.05 || Vitals.Treating() || Vitals.BloodMl() < LastBlood - 0.5 || OxygenPercent < 92.0
+	const bool bMatters = Bleeding >= 0.05 || Vitals.Treating() || Vitals.LegWoundOpen() || Vitals.BloodMl() < LastBlood - 0.5 || OxygenPercent < 92.0
 		|| BloodPercent < 85.0 || Vitals.Pressure() < 65.0 || (Controls && Controls->IsHelpVisible());
 	LastBlood = Vitals.BloodMl();
 	const float Steady = VitalsShown.Update(bMatters, 6.0f, RenderDelta);
@@ -189,6 +189,10 @@ void APeakHud::DrawVitals(const APeakCharacter& Body)
 	if (Vitals.Treating())
 	{
 		Row(FString::Printf(TEXT("Treating wound  %.0f %%"), 100.0 * Vitals.TreatmentProgress()), PeakHudStyle::Ink);
+	}
+	else if (Vitals.Conscious() && Vitals.LegWoundOpen())
+	{
+		Row(Controls && Controls->HasSonyLayout() ? TEXT("Cannot stand: D-pad up to bandage the leg") : TEXT("Cannot stand: H to bandage the leg"), PeakHudStyle::Warning);
 	}
 	struct FLimb { Zone Where; const TCHAR* Name; };
 	static const FLimb Limbs[] = {
