@@ -36,7 +36,7 @@ public:
 		Vec3 Way;                                  // level, in the world. Its length is the share of the full speed
 		double LookYawDeg = 0.0, LookPitchDeg = 0.0; // the body turns with the look
 		double TurnSpeed = 90.0, TurnPush = 260.0; // of a calm man. Alert 140 and 500, following an enemy 240 and 1500
-		double Ease = 1.1;                         // how fast the wish to move grows, per second. 2.4 on the search, 9 in a hurry and in a fight
+		double Ease = 3.5;                         // how fast the wish to move grows, per second. 9 in a hurry and in a fight
 		double LeanDeg = 0.0;                      // out of cover, positive to the right
 		bool Aim = false, GunUp = false, Crouch = false, Sprint = false, Trigger = false;
 		bool LeftHanded = false;                   // the gun belongs in the left hand
@@ -101,7 +101,7 @@ public:
 			Walk(dt);
 		}
 		const double speed = Speed();
-		Vitals.Update(dt, Clamp((speed - 150.0) / (GuardLegs::Run - 150.0), 0.0, 1.0));
+		Vitals.Update(dt, Clamp((speed - 150.0) / (SprintSpeed - 150.0), 0.0, 1.0));
 		Reaction.Update(dt);
 		Function condition = Vitals.GetFunction();
 		if (Fainted)
@@ -194,14 +194,47 @@ public:
 	WeaponId Weapon() const { return Id; }
 
 private:
+	static constexpr double WalkSpeed = 330.0, SprintSpeed = 620.0, CrouchSpeed = 170.0;
+
 	double Roll() { return std::uniform_real_distribution<double>(0.0, 1.0)(Dice); }
 
-	/** What UPeakMovement makes of the wish. */
+	/** The engine's legs with the numbers of the bots: a push of 1700, friction that bends the way, and a brake that bites hard. */
 	void Walk(double dt)
 	{
-		const double length = Length(Steps);
-		Drive.Guard = true;
-		Moving = Drive.Update(Moving, Steps * (TopSpeed / std::max(length, 1.0)), GetWeapon(Id).LoadedMassKg, dt);
+		constexpr double Push = 1700.0, Brake = 1500.0, Turning = 7.0, Stopping = 14.0, Stands = 10.0, LongestStep = 1.0 / 33.0;
+		const double length = Length(Steps), share = std::min(length, 1.0), most = TopSpeed * share, before = Speed();
+		const Vec3 way = Normalized(Steps, {1, 0, 0}), push = way * (share > 0.0 ? Push * share : 0.0);
+		const auto tooFast = [&] { return Speed() > most * 1.005; };
+		if (share <= 0.0 || tooFast())
+		{
+			const Vec3 old = Moving;
+			const bool fast = tooFast();
+			for (double left = dt; left > 1e-6 && Speed() > 0.0;)
+			{
+				const double h = left > LongestStep ? std::min(LongestStep, left * 0.5) : left;
+				left -= h;
+				const Vec3 next = Moving - (Moving * Stopping + Normalized(Moving) * Brake) * h;
+				Moving = Dot(next, old) <= 0.0 ? Vec3{} : next;
+			}
+			if (Speed() <= Stands)
+			{
+				Moving = {};
+			}
+			if (fast && Speed() < most && Dot(push, old) > 0.0)
+			{
+				Moving = Normalized(old) * most;
+			}
+		}
+		else
+		{
+			Moving = Moving - (Moving - way * before) * std::min(dt * Turning, 1.0);
+		}
+		if (share > 0.0)
+		{
+			const double limit = tooFast() ? Speed() : most;
+			Moving += push * dt;
+			Moving = Moving * std::min(limit / std::max(Speed(), 1e-9), 1.0);
+		}
 		Place += Moving * dt;
 	}
 
@@ -213,7 +246,7 @@ private:
 		down = condition.Conscious ? Seat.Update(!condition.CanStand, dt) : down;
 		Sprinting = Wish.Sprint && condition.CanSprint && Ahead > 0.5 && !low && !Wish.Aim;
 		Breath.Update(Sprinting && Speed() > Pace::Jog, dt);
-		TopSpeed = low ? GuardLegs::Crouch : Sprinting ? GuardLegs::Run : GuardLegs::Walk * (Ahead < -0.1 ? 0.75 : 1.0);
+		TopSpeed = low ? CrouchSpeed : Sprinting ? SprintSpeed : WalkSpeed * (Ahead < -0.1 ? 0.75 : 1.0);
 		TopSpeed *= condition.MoveSpeed * Lerp(1.0, 0.6, Ads);
 		TopSpeed *= 1.0 - 0.45 * condition.Limp * std::max(std::sin(Pose.StridePhase) * (condition.LimpSide < 0.0 ? -1.0 : 1.0), 0.0);
 	}
@@ -452,7 +485,6 @@ private:
 	BodyMotion Motion;
 	LeanMotion Leaning;
 	Gait Stride;
-	LegDrive Drive;
 	RunCarry Across;
 	ShotKick Recoil;
 	HeadTurn Neck;

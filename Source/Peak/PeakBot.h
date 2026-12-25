@@ -100,8 +100,6 @@ private:
 	/** What is left of the route, in cm. */
 	double RouteLeft(const APeakCharacter& Me) const;
 	bool IsRunning(const APeakCharacter& Me) const;
-	bool HasFarToGo() const;
-	double PaceAhead(const FVector& Feet) const;
 	/** The node to go to for a look at a place. The nearest one may be behind a wall. */
 	int32 NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const;
 	/** Long searches are spread out: only one of the crew does one in a frame. */

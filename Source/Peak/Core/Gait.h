@@ -8,7 +8,6 @@
 #pragma once
 
 #include "Anatomy.h"
-#include "Motion.h"
 #include "Ragdoll.h"
 #include "Strides.h"
 
@@ -481,7 +480,6 @@ private:
 			Theirs = *in.Recorded;
 		}
 		const bool retraces = in.Recorded && in.Follow > .5 && afoot;
-		Drive(flat, dt);
 		Brake(in, afoot && !retraces, flat, crouch, dt);
 		const bool going = afoot && flat > (Going ? 14.0 : 24.0) && !Braking;
 		Moving.Step(going ? Ramp(flat, 0, 90) : 0.0, 13.0, dt);
@@ -515,18 +513,7 @@ private:
 		Strides = going && !retraces && Outside > .5 && off < (Strides ? 55.0 : 40.0) && crouch < (Strides ? .45 : .35) && in.Limp < .1 && std::fabs(Slope) < (Strides ? .16 : .1);
 		Following.Step(retraces || Strides ? 1.0 : 0.0, 14.0, dt);
 		Steady.Step(Strides ? 1.0 : 0.0, 14.0, dt);
-		if (Strides)
-		{
-			// Whoever brakes hard takes short, quick steps, four in a second, and runs them as he ran before.
-			const double brakes = std::max(-Dot(Effort, Heading), 0.0);
-			Form = std::max(flat, Form - Lerp(2500.0, 200.0, brakes) * dt);
-			Now.Duty = RecordedStrides::Duty(Form);
-			Now.Length = Lerp(Now.Length, std::min(std::max(.46 * flat, 40.0), Now.Length), brakes);
-		}
-		else
-		{
-			Form = 0.0;
-		}
+		Now.Duty = Strides ? RecordedStrides::Duty(flat) : Now.Duty;
 		if (going && !Going && !retraces)
 		{
 			// Off with the foot that is already behind, or with the good one's support if one is hurt.
@@ -551,7 +538,7 @@ private:
 		if (Strides)
 		{
 			// Their way straight ahead is the way that he goes, and his hips turn into it.
-			Theirs = RecordedStrides::At(Form, Now.Length, Cycle);
+			Theirs = RecordedStrides::At(flat, Now.Length, Cycle);
 			for (MotionFrame::Foot& foot : Theirs.Feet)
 			{
 				foot.At = Yawed({foot.At.x, 0, foot.At.z}, way) + Yawed({0, foot.At.y, 0}, HipYaw.X);
@@ -592,7 +579,7 @@ private:
 				foot.Retraces = false;
 				if (foot.Swing)
 				{
-					Lift(foot, going && at > duty ? (at - duty) / (1.0 - duty) : 0.0, going ? 0.0 : Lerp(.24, .1, foot.Done));
+					Lift(foot, going && at > duty ? (at - duty) / (1.0 - duty) : 0.0, going ? 0.0 : .24);
 				}
 			}
 			if (sitting >= .3)
@@ -715,28 +702,12 @@ private:
 		return 27.2 - (fast - 330.0) / 6.379 + 113.2 * std::log(2500.0 / (4605.2 - 6.379 * fast)) + (v * v - fast * fast) / 1300.0;
 	}
 
-	/**
-	 * Nobody goes faster, slower or round a corner without setting the feet against it: ahead of the body to stop, behind it to get
-	 * going, and to the outside of a bend. The trunk leans the other way. How far is measured on recorded people.
-	 */
-	void Drive(double flat, double dt)
-	{
-		Heading = flat > 5.0 ? Vec3{Speed.x, Speed.y, 0} * (1.0 / std::max(std::hypot(Speed.x, Speed.y), 1e-6)) : Heading;
-		const Vec3 all = Strides || (Braking && Outside > .5) ? Push * (1.0 / 560.0) : Vec3{};
-		Effort += (all * (1.0 / std::max(Length(all), 1.0)) - Effort) * (1.0 - std::exp(-12.0 * dt));
-		const double along = Dot(Effort, Heading);
-		Footing = Heading * -(along < 0.0 ? 30.0 * along : 16.0 * along) - (Effort - Heading * along) * 20.0;
-		Fastest = std::max(flat, Fastest - 150.0 * dt);
-	}
-
 	/** Whoever stops out of a run leaves the stride: the weight stays behind the feet until they have caught it. */
 	void Brake(const GaitInput& in, bool afoot, double flat, double crouch, double dt)
 	{
 		const Vec3 dir = flat > 1.0 ? Vec3{in.Velocity.x / flat, in.Velocity.y / flat, 0} : StopWay;
 		const double against = -Dot(Push, dir), size = Length(Push);
-		// Somebody seen from outside keeps to his stride until the last step, see Drive().
-		const bool stops = Strides ? flat < 155.0 && flat > 40.0 : flat > 230.0;
-		if (!Braking && Going && afoot && stops && crouch < .3 && in.Limp < .3 && against > 500.0 && against > .85 * size)
+		if (!Braking && Going && afoot && flat > 230.0 && crouch < .3 && in.Limp < .3 && against > 500.0 && against > .85 * size)
 		{
 			Braking = true;
 			StopWay = dir;
@@ -751,18 +722,18 @@ private:
 			Braking = false;
 			if (afoot && flat < 60.0)
 			{
-				ChestBow.V += (Outside > .5 ? 80.0 * Ramp(Fastest, 60, 450) : 55.0 * Stopped.X) * Yawed(StopWay, -in.YawDeg).x; // the weight comes forward over the front leg
+				ChestBow.V += 55.0 * Stopped.X * Yawed(StopWay, -in.YawDeg).x; // the weight comes forward over the front leg
 			}
 		}
 		Stopped.Step(Braking ? Ramp(Haste, 180, 560) * Ramp(flat, 60, 380) : 0.0, Braking ? Lerp(12.0, 20.0, Ramp(flat, 200, 400)) : 10.0, dt);
-		StopAt = in.Position + StopWay * (Outside > .5 ? GuardLegs::StopsIn(flat) : StopsIn(flat));
+		StopAt = in.Position + StopWay * StopsIn(flat);
 	}
 
 	/** Where a foot of somebody who brakes should come down in so many seconds: where it will stand in the end, or as near as the leg reaches. */
 	Vec3 BrakesAt(int side, const GaitInput& in, double flat, double seconds, double& yaw) const
 	{
 		const Vec3 place = StopAt + Yawed(StandingAt(side, in.Hold, 0.0, yaw), in.YawDeg);
-		const double covered = std::min(flat * seconds * (1.0 - .9 * seconds * 1.0), Outside > .5 ? GuardLegs::StopsIn(flat) : StopsIn(flat));
+		const double covered = std::min(flat * seconds * (1.0 - .9 * seconds * 1.0), StopsIn(flat));
 		const double wanted = Dot(place - in.Position, StopWay), most = covered + 34.0 + 13.0 * Stopped.X;
 		return place + StopWay * std::min(most - wanted, 0.0);
 	}
@@ -944,7 +915,7 @@ private:
 		const MotionFrame::Foot& theirs = Theirs.Feet[side];
 		const Foot& other = Feet[1 - side];
 		const Vec3 hips = Strides ? Seat : Vec3{Under.x, Under.y * Bound + Aside, 0}; // of somebody who stands still, a recording has the rest
-		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg) + (Strides ? Footing : Vec3{});
+		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg);
 		const double yaw = in.YawDeg + theirs.Yaw, away = std::hypot(foot.At.x - at.x, foot.At.y - at.y);
 		const bool stands = theirs.Stands > .5;
 		if (!foot.Retraces)
@@ -958,7 +929,7 @@ private:
 		}
 		if (!foot.Swing)
 		{
-			const bool lost = away > (other.Swing ? 34.0 : 16.0) + .05 * flat + Length(Footing) || (std::fabs(Wrap(foot.Yaw - yaw)) > 40.0 && !other.Swing);
+			const bool lost = away > (other.Swing ? 34.0 : 16.0) + .05 * flat || (std::fabs(Wrap(foot.Yaw - yaw)) > 40.0 && !other.Swing);
 			if (stands && !lost)
 			{
 				foot.Pitch += (theirs.Pitch - foot.Pitch) * (1.0 - std::exp(-38.0 * dt));
@@ -1134,14 +1105,6 @@ private:
 		head.Bow += 3.0 * against.x;
 		const double heavy = Ramp(Haste, 330, 560);
 		centre += against * (-5.0 * heavy * hold) + Vec3{0, 0, -11.0 * hold * (1.0 - .4 * ready) * heavy * Stopped.X * up};
-
-		// The same for somebody seen from outside, all the way from a run to standing, and from standing to a run.
-		const Vec3 effort = Yawed(Effort, -in.YawDeg) * (up * (1.0 - .45 * in.Aim));
-		chest.Bow += (effort.x < 0.0 ? 15.0 : 17.0) * effort.x;
-		chest.Roll += 11.0 * effort.y;
-		hips.Bow += (effort.x < 0.0 ? 16.0 : 4.0) * effort.x;
-		head.Bow -= 6.0 * effort.x;
-		centre += Vec3{(effort.x < 0.0 ? 4.0 : 6.0) * effort.x, 3.0 * effort.y, -5.0 * Length(effort) + 9.0 * std::min(effort.x, 0.0)}; // he sits down into his knees to stop
 
 		const Suffering pain = Hurting(in, sit);
 		chest.Bow += pain.Chest.Bow;
@@ -1566,11 +1529,6 @@ private:
 	Vec3 StopWay{1, 0, 0}, StopAt; // the way somebody was going who brakes, and where that will end
 	double Haste = 0.0;            // how fast they were
 	GaitFollow Stopped;            // 1 while they lean against it
-	Vec3 Effort;                   // what the legs of somebody seen from outside do to his speed, 1 for all that they can. In the world
-	Vec3 Footing;                  // how far from their places his feet come down for it
-	Vec3 Heading{1, 0, 0};         // the way that he goes
-	double Fastest = 0.0;          // his speed a moment ago
-	double Form = 0.0;             // the speed whose stride he runs, which is higher than his own while he brakes
 	Foot Feet[2];
 	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft, Squared;
 	MotionFrame Theirs;            // the recorded person, as last seen
