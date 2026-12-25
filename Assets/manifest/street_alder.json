@@ -1,8 +1,542 @@
 [
  {
+  "id": "Street/AlderBlindsA",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsA/AlderBlindsA.glb",
+    "sha256": "dcfcfa18fc843bbda710791701bf411f3653b89a95b29318cde8cefa0b2e2061",
+    "bytes": 101076
+   }
+  ],
+  "main": "Street/AlderBlindsA/AlderBlindsA.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1536,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    94.0
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsB",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsB/AlderBlindsB.glb",
+    "sha256": "f246e627715b819c8c0ce2749b31d1f3d2fdd2034a16842a778902e669064ef6",
+    "bytes": 77220
+   }
+  ],
+  "main": "Street/AlderBlindsB/AlderBlindsB.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1272,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    196.4
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsC",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsC/AlderBlindsC.glb",
+    "sha256": "65ccaa37f6c3bdc712f771733d2007982acda248511daf05bb3e8b88061cdd91",
+    "bytes": 72292
+   }
+  ],
+  "main": "Street/AlderBlindsC/AlderBlindsC.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1176,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    94.0
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsD",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsD/AlderBlindsD.glb",
+    "sha256": "36947e139bcf2d06f853add29d258974b50d31c982253621f9ce2ca6d565951d",
+    "bytes": 51460
+   }
+  ],
+  "main": "Street/AlderBlindsD/AlderBlindsD.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 904,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    196.4
+   ],
+   [
+    396.5,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderBlindsLoose",
+  "kind": "static_mesh",
+  "title": "Blinds in an office window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderBlindsLoose/AlderBlindsLoose.glb",
+    "sha256": "5abef02ecb088f77bfa8d8f0cce0904995d0889f29f71a22714a660af1b93a13",
+    "bytes": 61532
+   }
+  ],
+  "main": "Street/AlderBlindsLoose/AlderBlindsLoose.glb",
+  "materials": {
+   "Slats": {
+    "tint": [
+     0.4851,
+     0.4452,
+     0.3613
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 960,
+  "box_cm": [
+   [
+    3.5,
+    -19.0,
+    61.3
+   ],
+   [
+    263.2,
+    -13.0,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsA",
+  "kind": "static_mesh",
+  "title": "Curtains of a flat, open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsA/AlderCurtainsA.glb",
+    "sha256": "0765f8fcc8c5d1a749303c36f238eddb183ce163c3ef5677bdde9d3a83a8ec8f",
+    "bytes": 61424
+   }
+  ],
+  "main": "Street/AlderCurtainsA/AlderCurtainsA.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Sand": {
+    "tint": [
+     0.3663,
+     0.3005,
+     0.2016
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1444,
+  "box_cm": [
+   [
+    2.0,
+    -20.8,
+    92.0
+   ],
+   [
+    398.0,
+    -11.6,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsB",
+  "kind": "static_mesh",
+  "title": "Curtains of a flat, half drawn",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsB/AlderCurtainsB.glb",
+    "sha256": "230518e5c0e617da129d278b70397d32dd686893eb00cdbba3c9acad01d676b1",
+    "bytes": 114764
+   }
+  ],
+  "main": "Street/AlderCurtainsB/AlderCurtainsB.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Linen": {
+    "tint": [
+     0.5647,
+     0.5333,
+     0.4564
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2760,
+  "box_cm": [
+   [
+    2.0,
+    -20.6,
+    92.0
+   ],
+   [
+    398.0,
+    -11.7,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsC",
+  "kind": "static_mesh",
+  "title": "Curtains of a flat, nearly closed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsC/AlderCurtainsC.glb",
+    "sha256": "432dc57850c550c7ac25a2212d7706002ae8db3e1d9357448b91e15e4e062d93",
+    "bytes": 158528
+   }
+  ],
+  "main": "Street/AlderCurtainsC/AlderCurtainsC.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Rust": {
+    "tint": [
+     0.1559,
+     0.0545,
+     0.0296
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3824,
+  "box_cm": [
+   [
+    2.0,
+    -20.3,
+    92.0
+   ],
+   [
+    398.0,
+    -12.1,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderCurtainsD",
+  "kind": "static_mesh",
+  "title": "Roller blinds of a flat",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderCurtainsD/AlderCurtainsD.glb",
+    "sha256": "af06dbdd92735efb3e1c1efcc01b14e5ac02c9ae9b9b3d553d9ebfd7900b2864",
+    "bytes": 28568
+   }
+  ],
+  "main": "Street/AlderCurtainsD/AlderCurtainsD.glb",
+  "materials": {
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Linen": {
+    "tint": [
+     0.5647,
+     0.5333,
+     0.4564
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 660,
+  "box_cm": [
+   [
+    5.0,
+    -18.3,
+    165.0
+   ],
+   [
+    395.0,
+    -13.2,
+    333.4
+   ]
+  ]
+ },
+ {
   "id": "Street/AlderDoor",
   "kind": "static_mesh",
-  "title": "Revolving door, open doors and a canopy",
+  "title": "Open doors under a canopy",
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/street/build_alder.py",
@@ -10,8 +544,8 @@
   "files": [
    {
     "path": "Street/AlderDoor/AlderDoor.glb",
-    "sha256": "34f0b6759e5bcb6f7c6cfffca564811efa4f26d633027ab3f91164e6d1bb6159",
-    "bytes": 330860
+    "sha256": "fa484b0aa7e71e80d4f825b764b39a42e5cd3858d083e55f1731eb6a1c9835b0",
+    "bytes": 347656
    },
    {
     "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
@@ -87,23 +621,14 @@
     "roughness": 0.35,
     "metallic": 0.0
    },
-   "Letters": {
+   "Soffit": {
     "tint": [
      0.5841,
-     0.3916,
-     0.162
+     0.5333,
+     0.4452
     ],
-    "roughness": 0.3,
-    "metallic": 0.95
-   },
-   "Panel": {
-    "tint": [
-     0.0545,
-     0.0382,
-     0.0273
-    ],
-    "roughness": 0.42,
-    "metallic": 0.9
+    "roughness": 0.55,
+    "metallic": 0.0
    },
    "Stone": {
     "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
@@ -132,16 +657,16 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 7704,
+  "triangles": 8028,
   "box_cm": [
    [
-    -6.0,
-    -99.4,
+    0.0,
+    -20.0,
     -25.0
    ],
    [
-    406.0,
-    286.6,
+    400.0,
+    286.7,
     648.0
    ]
   ],
@@ -149,40 +674,162 @@
   "boxes": [
    [
     [
-     37.0,
-     -98,
+     0,
+     -1,
      0
     ],
     [
-     221.0,
-     86,
-     252
+     35.0,
+     22.0,
+     335.0
     ]
    ],
    [
     [
-     224.0,
-     -8,
+     365.0,
+     -1,
      0
     ],
     [
-     232.0,
-     8,
-     239
+     400.0,
+     22.0,
+     335.0
     ]
    ],
    [
     [
-     357.0,
-     -8,
+     35.0,
+     -2,
      0
     ],
     [
-     366.0,
-     8,
-     239
+     110.0,
+     0,
+     335.0
+    ]
+   ],
+   [
+    [
+     290.0,
+     -2,
+     0
+    ],
+    [
+     365.0,
+     0,
+     335.0
+    ]
+   ],
+   [
+    [
+     110.0,
+     -2,
+     240.0
+    ],
+    [
+     290.0,
+     0,
+     335.0
+    ]
+   ],
+   [
+    [
+     101.0,
+     5,
+     0
+    ],
+    [
+     105.0,
+     92,
+     236
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     296
+    ],
+    [
+     400.0,
+     285,
+     321
+    ]
+   ],
+   [
+    [
+     292.0,
+     5,
+     0
+    ],
+    [
+     304.0,
+     38,
+     13
+    ]
+   ],
+   [
+    [
+     302.0,
+     36,
+     0
+    ],
+    [
+     316.0,
+     70,
+     13
+    ]
+   ],
+   [
+    [
+     292.0,
+     5,
+     102
+    ],
+    [
+     304.0,
+     38,
+     108
+    ]
+   ],
+   [
+    [
+     302.0,
+     36,
+     102
+    ],
+    [
+     316.0,
+     70,
+     108
+    ]
+   ],
+   [
+    [
+     318.0,
+     80,
+     0
+    ],
+    [
+     326.0,
+     88,
+     230
     ]
    ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete",
+   "Glass",
+   "Glass",
+   "Glass",
+   "Glass",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel",
+   "Steel"
   ],
   "lens": [
    200.0,
@@ -288,6 +935,12 @@
     27.1,
     334.7
    ]
+  ],
+  "solid": false,
+  "lens": [
+   200.0,
+   13.0,
+   -29.0
   ]
  },
  {
@@ -388,6 +1041,12 @@
     27.1,
     334.7
    ]
+  ],
+  "solid": false,
+  "lens": [
+   200.0,
+   13.0,
+   -29.0
   ]
  },
  {
@@ -488,6 +1147,12 @@
     27.1,
     334.7
    ]
+  ],
+  "solid": false,
+  "lens": [
+   200.0,
+   13.0,
+   -29.0
   ]
  },
  {
@@ -580,6 +1245,37 @@
     22.1,
     335.0
    ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete"
   ]
  },
  {
@@ -672,6 +1368,37 @@
     22.1,
     335.0
    ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -22.0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete"
   ]
  },
  {
@@ -764,6 +1491,37 @@
     22.1,
     335.0
    ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     422.0,
+     22.0,
+     335.0
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete"
   ]
  },
  {
@@ -1432,6 +2190,319 @@
     397.9,
     -2.1,
     334.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderShut",
+  "kind": "static_mesh",
+  "title": "Jammed revolving door under a canopy",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderShut/AlderShut.glb",
+    "sha256": "71ddf73fcc6d43c9209a7223aee44dba87f795a6699d7ac331a85de86b9eb26a",
+    "bytes": 218436
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderShut/AlderShut.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Soffit": {
+    "tint": [
+     0.5841,
+     0.5333,
+     0.4452
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5256,
+  "box_cm": [
+   [
+    0.0,
+    -96.4,
+    -25.0
+   ],
+   [
+    400.0,
+    285.0,
+    648.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     35.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     365.0,
+     -1,
+     0
+    ],
+    [
+     400.0,
+     22.0,
+     335.0
+    ]
+   ],
+   [
+    [
+     108.0,
+     -69.0,
+     0
+    ],
+    [
+     111.0,
+     63.0,
+     232.0
+    ]
+   ],
+   [
+    [
+     289.0,
+     -69.0,
+     0
+    ],
+    [
+     292.0,
+     63.0,
+     232.0
+    ]
+   ],
+   [
+    [
+     198.0,
+     -87.0,
+     0
+    ],
+    [
+     201.0,
+     81.0,
+     228
+    ]
+   ],
+   [
+    [
+     107.0,
+     -96.0,
+     232.0
+    ],
+    [
+     293.0,
+     90.0,
+     253
+    ]
+   ],
+   [
+    [
+     0,
+     1,
+     296
+    ],
+    [
+     400.0,
+     285,
+     321
+    ]
+   ]
+  ],
+  "stuff": [
+   "Concrete",
+   "Concrete",
+   "Glass",
+   "Glass",
+   "Glass",
+   "Steel",
+   "Steel"
+  ],
+  "lens": [
+   200.0,
+   145.0,
+   290.0
+  ]
+ },
+ {
+  "id": "Street/AlderSill",
+  "kind": "static_mesh",
+  "title": "Pots in a window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderSill/AlderSill.glb",
+    "sha256": "59e9c9e7dd12b67a3b65524dcc3eab18a8be6a8dd54e20736b3e3d58b533f661",
+    "bytes": 107312
+   }
+  ],
+  "main": "Street/AlderSill/AlderSill.glb",
+  "materials": {
+   "Clay": {
+    "tint": [
+     0.2542,
+     0.1022,
+     0.0545
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Leaf": {
+    "tint": [
+     0.0452,
+     0.0685,
+     0.0242
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Linen": {
+    "tint": [
+     0.5647,
+     0.5333,
+     0.4564
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2080,
+  "box_cm": [
+   [
+    48.0,
+    -25.5,
+    90.0
+   ],
+   [
+    336.8,
+    -6.5,
+    168.6
    ]
   ]
  },

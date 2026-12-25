@@ -4,6 +4,8 @@
 
 #include "TowerWalls.h"
 
+#include <iterator>
+
 namespace PeakCore
 {
 struct SkinAlder
@@ -14,14 +16,14 @@ struct SkinAlder
 		if (const char* wall = WallOf(tile))
 		{
 			put(wall);
-			if (tile.Storey == 0 && tile.Is == State::Door)
-			{
-				put("Street/AlderDoor:Lamps");
-			}
-			if (tile.Storey == 2)
-			{
-				put(tile.Left == End::Corner ? "Street/AlderEdgeCornerLeft:Lamps" : tile.Right == End::Corner ? "Street/AlderEdgeCornerRight:Lamps" : "Street/AlderEdge:Lamps");
-			}
+		}
+		if (const char* lamps = LampsOf(tile))
+		{
+			put(lamps);
+		}
+		if (const char* hangs = BehindTheGlass(tile))
+		{
+			put(hangs);
 		}
 		if (tile.Is == State::Open && tile.Storey > 2)
 		{
@@ -78,7 +80,40 @@ private:
 		static constexpr const char* Foot[] = {"Street/AlderFoot", "Street/AlderFootCornerLeft", "Street/AlderFootCornerRight"};
 		static constexpr const char* Hall[] = {"Street/AlderHall", "Street/AlderHallCornerLeft", "Street/AlderHallCornerRight"};
 		static constexpr const char* Edge[] = {"Street/AlderEdge", "Street/AlderEdgeCornerLeft", "Street/AlderEdgeCornerRight"};
-		return tile.Is == State::Door ? "Street/AlderDoor" : tile.Storey == 0 ? Foot[end] : tile.Storey == 1 ? Hall[end] : Edge[end];
+		if (tile.Storey == 0 && (tile.Is == State::Door || tile.Is == State::Shut))
+		{
+			return tile.Is == State::Door ? "Street/AlderDoor" : "Street/AlderShut";
+		}
+		return tile.Storey == 0 ? Foot[end] : tile.Storey == 1 ? Hall[end] : Edge[end];
+	}
+	/** The light over the doors still burns, the line of light round the foot has gaps. */
+	static const char* LampsOf(const WallTile& tile)
+	{
+		if (tile.Storey == 0 && (tile.Is == State::Door || tile.Is == State::Shut))
+		{
+			return tile.Is == State::Door ? "Street/AlderDoor:Lamps" : "Street/AlderShut:Lamps";
+		}
+		if (tile.Storey != 2 || tile.Is == State::Torn || tile.Shaken || Pick(tile.Seed, 3, 10) > 7)
+		{
+			return nullptr;
+		}
+		return tile.Left == End::Corner ? "Street/AlderEdgeCornerLeft:Lamps" : tile.Right == End::Corner ? "Street/AlderEdgeCornerRight:Lamps" : "Street/AlderEdge:Lamps";
+	}
+
+	/** Office blinds stop in three places, as the architect wanted it. Where people live each window is their own. */
+	static const char* BehindTheGlass(const WallTile& tile)
+	{
+		static constexpr const char* Office[] = {"Street/AlderBlindsA", "Street/AlderBlindsB", "Street/AlderBlindsB", "Street/AlderBlindsC", "Street/AlderBlindsD", "Street/AlderBlindsD", nullptr, nullptr, nullptr};
+		static constexpr const char* Flat[] = {"Street/AlderCurtainsA", "Street/AlderCurtainsA", "Street/AlderCurtainsB", "Street/AlderCurtainsC", "Street/AlderCurtainsD", "Street/AlderSill", nullptr, nullptr};
+		if (tile.Is != State::Whole || tile.Storey < 2)
+		{
+			return nullptr;
+		}
+		if (tile.Shaken && !tile.Home && Pick(tile.Seed, 4, 10) < 4)
+		{
+			return "Street/AlderBlindsLoose";
+		}
+		return tile.Home ? Flat[Pick(tile.Seed, 5, std::size(Flat))] : Office[Pick(tile.Seed, 5, std::size(Office))];
 	}
 
 	/** One of `count` things. Another `salt` gives a choice that has nothing to do with the first. */

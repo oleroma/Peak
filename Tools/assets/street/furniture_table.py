@@ -36,7 +36,7 @@ def rows():
     models = {}
     for path in sorted((ROOT / "Assets" / "manifest").glob("street_*.json")):
         for entry in json.loads(path.read_text()):
-            if "solid" in entry and (path.name.startswith("street_furniture") or path.name == "street_ground.json"):
+            if "solid" in entry and path.name.startswith(("street_furniture", "street_ground.json", "street_alder.json")):
                 models[entry["id"]] = entry
     for name, entry in sorted(models.items()):
         solid, short = entry.get("solid", True), name.split("/")[1]
