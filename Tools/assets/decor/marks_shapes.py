@@ -608,3 +608,308 @@ def paint_blistered(c, p, dark=0.55, big=4.2):
     heat = zone * (0.42 + 0.16 * dirt(c, p, 70))
     return layers(((dark * (0.55 * heat + 0.35 * shade * zone + 0.75 * burst + 0.95 * edge) + 0.30 * zone ** 2) * out, SOOT), ((0.75 * heat + 0.55 * burst + 0.65 * edge) * out, SCORCH),
                   normal=normal, present=0.9 * np.clip(zone * 1.5, 0, 1) * out)
+
+
+# ---------------------------------------------------------------- dirt and use
+
+
+DIRT = (0.86, 1.0, 1.24)  # dust and skin fat on paint: grey with a touch of brown
+RUBBER = (0.97, 1.0, 1.03)
+
+
+def photo(c, p, key, size, kind="Opacity", spread=0.35, turn=None):
+    """A photographed dirt that joins itself, as a factor around 1."""
+    picture = p.grey(key, kind)
+    turn = c.rng.uniform(0, 360) if turn is None else turn
+    if c.repeat == "x":  # it only fits together if the size goes into the width and it is not turned
+        size, turn = c.w / max(1, round(c.w / size)), 0
+    a = c.spread(picture, size, c.rng.uniform(0, size, 2), turn)
+    return np.clip(1 + spread * (a - picture.mean()) / picture.std(), 0, 3).astype(np.float32)
+
+
+def scuffs(c, p, strokes):
+    """Rubber and wood rubbed along a wall: each stroke is (x, y, length, width, turn, bend, strength). It is streaked along its way like
+    paint from a dry brush, which it takes from a photograph."""
+    brush = p.grey("ambientcg/Smear006")
+    out = c.zeros()
+    for x, y, length, width, turn, bend, strong in strokes:
+        cs, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        u0, v0, du, dv = c.rng.uniform(0, 1), c.rng.uniform(0, 1), 0.10 + length * 0.012, 0.035 + width * 0.030
+        lead, trail = c.rng.uniform(0.04, 0.2), c.rng.uniform(0.25, 0.7)
+        press = np.convolve(np.pad(c.rng.uniform(0.0, 1.25, 11), 1, mode="edge"), (0.25, 0.5, 0.25), "valid")
+        reach = length * 0.62 + width + abs(bend)
+        for shift in ((-c.w, 0, c.w) if c.repeat == "x" else (0,)):
+            x0, x1, y0, y1 = (int(np.clip(v, 0, size)) for v, size in (((x + shift - reach) * c.sx, c.pw), ((x + shift + reach) * c.sx, c.pw), ((y - reach) * c.sy, c.ph), ((y + reach) * c.sy, c.ph)))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            part = np.s_[y0:y1, x0:x1]
+            dx, dy = c.X[part] - x - shift, c.Y[part] - y
+            s, t = (dx * cs + dy * sn) / length + 0.5, dy * cs - dx * sn
+            t = (t - bend * (4 * (s - 0.5) ** 2 - 0.5)) / (width / 2)
+            streak = sample(brush, (u0 + s * du) * brush.shape[1], (v0 + t * dv) * brush.shape[0], True, True)
+            taper = smooth(0, lead, s) * smooth(1, 1 - trail, s)
+            body = smooth(1.0, 0.55, np.abs(t) + 0.25 * (1 - taper))
+            pressed = np.interp(s, np.linspace(0, 1, 11), press).astype(np.float32)
+            value = body * np.clip(streak * 1.5 - 0.62 + 0.35 * taper + 0.45 * pressed, 0, 1) * np.clip(taper * 1.6, 0, 1) * np.clip(pressed * 1.3, 0, 1) * strong
+            out[part] = 1 - (1 - out[part]) * (1 - np.clip(value, 0, 1))
+    return out
+
+
+@mark
+def dirt_skirting(c, p, dark=0.50, marks=26):
+    """What gathers just above a skirting: dust, splashes from the mop, black marks of shoes. The skirting is at the lower side."""
+    up = c.h - c.Y
+    uneven = 1 + 0.30 * c.noise(70, 9, 1.5) + 0.16 * c.noise(8, 1.5, 1.1)
+    dust = 0.62 * np.exp(-(up / (4.6 * np.clip(uneven, 0.3, 2))) ** 1.1) + 0.30 * np.exp(-(up / (13 * np.clip(uneven, 0.4, 1.8))) ** 1.6)
+    dust *= photo(c, p, "ambientcg/SurfaceImperfections014", 100, spread=0.30) * np.clip(uneven, 0.4, 1.7)
+    dust += 0.40 * np.exp(-up / 0.8)
+    strokes = []
+    for _ in range(marks):
+        length = float(np.clip(c.rng.lognormal(1.55, 0.55), 1.8, 17))
+        strokes.append((c.rng.uniform(0, c.w), c.h - float(np.clip(c.rng.gamma(2.2, 3.6), 2.0, 24)), length, float(np.clip(length * c.rng.uniform(0.04, 0.12), 0.3, 1.3)), c.rng.normal(0, 11) + c.rng.choice([0, 180]), c.rng.normal(0, 0.035) * length, c.rng.uniform(0.25, 0.9)))
+    rubbed = scuffs(c, p, strokes)
+    out = c.edges(bottom=1.3, top=9, clear=0.1)
+    return layers((dark * dust * out, DIRT), (1.5 * rubbed * out, RUBBER))
+
+
+@mark
+def dirt_corner(c, p, dark=0.62):
+    """The corner of a room from floor to ceiling: a dark line in the corner itself, dust and touches of hands beside it. The corner is the
+    left side of the picture."""
+    uneven = np.clip(1 + 0.32 * c.noise(90, 10, 1.6, (1, 2.2)) + 0.12 * c.noise(7, 1.5, 1.0), 0.25, 2)
+    ends = 0.72 + 0.60 * np.exp(-(c.h - c.Y) / 26) + 0.45 * np.exp(-c.Y / 18)
+    dust = (0.55 * np.exp(-c.X / (2.6 * uneven)) + 0.30 * np.exp(-(c.X / (11 * uneven)) ** 1.4)) * ends * uneven
+    dust += 0.55 * np.exp(-c.X / 0.55) * np.clip(0.8 + 0.4 * c.noise(30, 3, 1.2, (0.2, 1)), 0.2, 1.6)
+    dust *= photo(c, p, "ambientcg/SurfaceImperfections015", 90, spread=0.28)
+    return layers((dark * dust * c.edges(right=16, top=9, bottom=9), DIRT))
+
+
+@mark
+def dirt_ceiling_edge(c, p, dark=0.55):
+    """The dust that warm air leaves on a wall under the ceiling: the ceiling is at the upper side."""
+    uneven = np.clip(1 + 0.34 * c.noise(60, 9, 1.6) + 0.13 * c.noise(7, 1.6, 1.1), 0.25, 2)
+    dust = 0.42 * np.exp(-(c.Y / (3.8 * uneven)) ** 1.1) + 0.32 * np.exp(-(c.Y / (14 * uneven)) ** 1.5) + 0.45 * np.exp(-c.Y / 0.8)
+    dust *= photo(c, p, "ambientcg/SurfaceImperfections014", 100, spread=0.26) * uneven
+    return layers((dark * dust * c.edges(top=1.3, bottom=12, clear=0.1), DIRT))
+
+
+@mark
+def scuff_marks(c, p, count=18, lines=(), dark=1.7, long=(2.0, 0.55), tilt=20.0):
+    """Black marks of heels, chairs and suitcases. lines: a row of rubs at one height (share of the height), as chair backs leave them."""
+    strokes = []
+    for _ in range(count):
+        length = float(np.clip(c.rng.lognormal(*long), 2.5, 0.36 * c.w))
+        x, y = (float(np.clip(c.rng.normal(0.5, 0.19), 0.20, 0.80)) * side for side in (c.w, c.h))
+        turn, strong = c.rng.normal(0, tilt) + c.rng.choice([0, 180]), c.rng.uniform(0.25, 1.0)
+        strokes.append((x, y, length, float(np.clip(length * c.rng.uniform(0.03, 0.10), 0.25, 1.5)), turn, c.rng.normal(0, 0.045) * length, strong))
+        for _ in range(c.rng.choice([0, 0, 1, 2])):  # an edge of a sole leaves several beside each other
+            strokes.append((x + c.rng.normal(0, 1.5), y + c.rng.normal(0, 1.1), length * c.rng.uniform(0.3, 0.9), c.rng.uniform(0.15, 0.5), turn + c.rng.normal(0, 3), c.rng.normal(0, 0.03) * length, strong * c.rng.uniform(0.3, 0.9)))
+    for height, rubs in lines:
+        for _ in range(rubs):
+            length = float(np.clip(c.rng.lognormal(2.3, 0.6), 3, 0.30 * c.w))
+            strokes.append((c.rng.uniform(0.22, 0.78) * c.w, height * c.h + c.rng.normal(0, 1.2), length, c.rng.uniform(0.25, 1.6), c.rng.normal(0, 1.6) + c.rng.choice([0, 180]), c.rng.normal(0, 0.2), c.rng.uniform(0.12, 0.7)))
+    rubbed = scuffs(c, p, strokes)
+    haze = c.blur(rubbed, 3.0) * 0.45 * photo(c, p, "ambientcg/SurfaceImperfections014", 70)
+    out = c.edges(5, 5, 5, 5)
+    return layers((dark * rubbed * out, RUBBER), (0.34 * haze * out, DIRT))
+
+
+@mark
+def hands_door(c, p, dark=0.52, spots=((0.50, 0.50, 0.20, 0.17), (0.53, 0.36, 0.17, 0.12))):
+    """Where many hands have reached for a handle or a switch: a greasy shade with single prints in it."""
+    far = c.zeros()
+    for x, y, a, b in spots:
+        far = np.maximum(far, np.exp(-(((c.X / c.w - x) / a) ** 2 + ((c.Y / c.h - y) / b) ** 2) ** 0.8))
+    far = np.clip(far * (1 + 0.30 * c.noise(18, 3, 1.5)), 0, 1.5)
+    prints = c.spread(p.grey("ambientcg/Fingerprints002"), 34, c.rng.uniform(0, 30, 2), 20)
+    fine = c.spread(p.grey("ambientcg/Fingerprints007"), 40, c.rng.uniform(0, 30, 2), -15)
+    shade = far * (0.32 + 1.05 * np.clip(prints - 0.12, 0, None) + 0.55 * fine) + 0.18 * smooth(0.10, 0.8, far) * np.clip(prints * 2 - 0.5, 0, 1)
+    return layers((dark * shade * c.edges(7, 7, 7, 7), (0.72, 1.0, 1.42)))
+
+
+@mark
+def picture_ghost(c, p, frame=(60.0, 80.0), dark=0.40):
+    """A picture hung here for years: the wall behind it stayed clean, around it hangs the dust, most of it on its upper edge. In the middle of
+    the upper part is the nail."""
+    wide, high = frame
+    dx, dy = np.abs(c.X - c.w / 2) - wide / 2, np.abs(c.Y - c.h / 2) - high / 2
+    wobble = 0.10 * c.noise(20, 2, 1.4)
+    apart = np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) + wobble
+    outside = smooth(-0.12, 0.28, apart)
+    top = smooth(c.h / 2 + high * 0.1, c.h / 2 - high * 0.55, c.Y)
+    above = np.exp(-np.clip(c.h / 2 - high / 2 - c.Y, 0, None) / 6.0) * (c.Y < c.h / 2 - high / 2 + 0.5) * smooth(wide / 2 + 5, wide / 2 - 4, np.abs(c.X - c.w / 2))
+    near = np.clip(apart, 0, None)
+    dust = outside * (0.44 * np.exp(-near / 8.5) + 0.34 * np.exp(-near / 1.3)) * (0.62 + 0.55 * top) + 0.42 * above * outside
+    runs_ = np.clip(c.noise(5, 0.8, 1.0, (1, 30)), 0, None) * outside * np.exp(-near / 5) * 0.10 * smooth(c.h * 0.2, c.h * 0.6, c.Y)
+    dust = (dust + runs_) * photo(c, p, "ambientcg/SurfaceImperfections014", 90, spread=0.24) * np.clip(1 + 0.16 * c.noise(30, 6, 1.5), 0.4, 1.6)
+    line = np.exp(-((apart - 0.12) / 0.22) ** 2) * np.clip(0.55 + 0.45 * c.noise(16, 2, 1.2), 0, 1.3) * 0.42
+    x, y = c.w / 2 + 0.8, c.h / 2 - high / 2 + 7.5
+    nail = smooth(0.42, 0.26, np.hypot(c.X - x, c.Y - y))
+    under = np.exp(-(((c.X - x) / 0.35) ** 2)) * smooth(y, y + 0.6, c.Y) * np.exp(-np.clip(c.Y - y, 0, None) / 1.8) * 0.5
+    rub = 0.22 * np.exp(-((np.abs(c.X - c.w / 2) - wide * 0.40) / 0.5) ** 2 - ((c.Y - c.h / 2 - high * 0.485) / 0.9) ** 2)  # where its lower corners touched
+    out = c.edges(9, 9, 6, 9)
+    return layers((dark * (dust + line) * out + 1.9 * nail + 0.35 * under + rub, DIRT))
+
+
+COFFEE = (0.62, 1.0, 1.55)
+WINE = (0.44, 1.25, 0.98)
+
+
+@mark
+def rings_coffee(c, p, rings=((0.36, 0.38, 8.2, 2, 0.95), (0.60, 0.49, 8.2, 3, 0.85), (0.41, 0.66, 7.6, 5, 0.7), (0.72, 0.29, 8.2, 4, 0.55)), dark=0.95):
+    """Rings that cups left, out of photographs: x, y, width, which ring, how strong."""
+    sheet = p.grey("ambientcg/SurfaceImperfections004")
+    middles = ((193, 86), (423, 90), (206, 285), (436, 297), (206, 540), (441, 540))
+    side = sheet.shape[0]
+    spill = c.zeros()
+    for x, y, size, which, strong in rings:
+        u, v = (round(k * side / 640) for k in middles[which])
+        r = round(76 * side / 640)
+        one = sheet[max(v - r, 0):v + r, u - r:u + r]
+        if one.shape[0] < 2 * r:
+            one = np.pad(one, ((2 * r - one.shape[0], 0), (0, 0)))
+        spill = 1 - (1 - spill) * (1 - np.clip(c.stamp(one, size * 152 / 126, (x * c.w, y * c.h), c.rng.uniform(0, 360)) * 1.15, 0, 1) * strong)
+    pen = c.pen(4)
+    for _ in range(11):
+        pen.dot(c.rng.uniform(0.16, 0.84) * c.w, c.rng.uniform(0.16, 0.84) * c.h, float(np.clip(c.rng.lognormal(-1.9, 0.5), 0.06, 0.4)))
+    drops = c.rounded(pen.done(), 0.05)
+    spill = np.maximum(spill, 0.35 * drops + 0.9 * np.clip(drops - c.blur(drops, 0.06), 0, 1) * drops)
+    return layers((dark * spill * c.edges(2, 2, 2, 2), COFFEE))
+
+
+@mark
+def spill(c, p, tint="wine", dark=1.1, aim=-25.0, size=0.21, drops=70, edge=0.75, runny=0.5):
+    """A glass was knocked over: a pool that shot out one way, drops and splashes ahead of it, darker where it dries at the rim."""
+    cs, sn = math.cos(math.radians(aim)), -math.sin(math.radians(aim))
+    small = min(c.w, c.h)
+    middle = np.array([c.w * (0.5 - cs * 0.13), c.h * (0.5 - sn * 0.13)])
+    far = np.full_like(c.X, 1e3)
+    lobes = [(0.0, 0.0, 1.0)] + [(c.rng.uniform(0.35, 1.25), c.rng.normal(0, 0.42), c.rng.uniform(0.30, 0.66)) for _ in range(7)]
+    for along, aside, r in lobes:
+        x, y = middle + small * size * (along * np.array([cs, sn]) + aside * np.array([-sn, cs]))
+        dx, dy = c.X - x, c.Y - y
+        one = np.hypot((dx * cs + dy * sn) / (1.25 if along else 1.0), dy * cs - dx * sn) / (r * size * small)
+        far = -np.log(np.exp(-5 * far) + np.exp(-5 * one)) / 5
+    pool = c.rounded(smooth(1.02, 0.98, far + 0.10 * c.noise(small * 0.36, 6.0, 2.2)), 0.55)
+    pen = c.pen(4)
+    for _ in range(drops):
+        turn = c.rng.normal(0, 0.55) if c.rng.random() < 0.8 else c.rng.uniform(0, 6.3)
+        reach = small * size * c.rng.uniform(1.1, 1.2 + 1.15 * math.exp(-abs(turn) * 0.8))
+        way = np.array([cs * math.cos(turn) - sn * math.sin(turn), sn * math.cos(turn) + cs * math.sin(turn)])
+        at, r = middle + way * reach, float(np.clip(c.rng.lognormal(-1.7, 0.75), 0.05, 1.1)) * small / 60
+        stretch = 1 + c.rng.uniform(0.2, 3.2) * (reach / small)
+        for k in np.linspace(-1, 1, 15):  # a drop, drawn out the way it flew
+            pen.dot(*(at + way * r * stretch * k), r * math.sqrt(1.02 - k * k) * (1 + 0.25 * k))
+    splash = pen.done()
+    wet = np.maximum(pool, splash)
+    into = c.distance(wet < 0.5, 4.0)
+    rim = np.exp(-into / 0.32) * wet
+    soaked = c.blur(wet, 0.7) * (1 - wet)
+    thick = (0.62 * wet * (1 + 0.16 * c.noise(small * 0.3, 2, 1.6)) + edge * rim + runny * 0.10 * soaked) * np.clip(photo(c, p, "ambientcg/SurfaceImperfections016", 50, spread=0.10), 0.5, 1.5)
+    colors = {"wine": WINE, "coffee": COFFEE}
+    out = c.edges(2.5, 2.5, 2.5, 2.5)
+    return layers((dark * thick * out, colors[tint]), (0.10 * wet * out, WATER), present=0.85 * wet * out)
+
+
+@mark
+def spill_food(c, p, strands=34):
+    """A plate of spaghetti went down: tomato sauce, smeared to one side, and the heap of strands on it."""
+    small = min(c.w, c.h)
+    x0, y0 = c.w * 0.49, c.h * 0.51
+    dx, dy = c.X - x0, c.Y - y0
+    r = np.hypot(dx * 0.92 + dy * 0.12, dy * 1.10) / small
+    pen = c.pen(4)
+    for _ in range(46):
+        turn, far = c.rng.uniform(0, 6.3), small * c.rng.triangular(0.22, 0.26, 0.42)
+        size = float(np.clip(c.rng.lognormal(-1.9, 0.7), 0.05, 0.8))
+        for k in np.linspace(-1, 1, 9):
+            pen.dot(x0 + math.cos(turn) * (far + size * 1.5 * k), y0 + math.sin(turn) * (far + size * 1.5 * k), size * math.sqrt(1.02 - k * k))
+    body = c.rounded(smooth(0.235, 0.225, r + 0.045 * c.noise(small * 0.4, 5, 2.0)), 0.4)
+    sauce = np.maximum(body, pen.done())
+    look, place = p.color("ambientcg/Smear008", "Color"), (7, 3)
+    relief = c.spread(p.grey("ambientcg/Smear008", "Displacement"), 30, place)
+    light = c.spread(look.mean(-1), 30, place)
+    light = light / light.mean()
+    lumps = np.clip(c.noise(1.6, 0.35, 0.8), -1.5, 3)
+    red = np.array([0.335, 0.034, 0.008], np.float32) * (0.35 + 0.65 * light + 0.10 * lumps)[..., None]
+    edge = np.exp(-c.distance(sauce < 0.5, 1.6) / 0.35)
+    red = np.clip(red * (1 + 0.35 * edge)[..., None], 0, 1)
+    height = sauce * (0.10 + 0.10 * relief + 0.04 * lumps)
+    color, heap = red, c.zeros()
+    for k in range(strands):  # one over the other
+        turn = c.rng.uniform(0, 6.3)
+        at = np.array([x0, y0]) + c.rng.normal(0, small * 0.060, 2)
+        bend, points = c.rng.normal(0, 0.30), [at]
+        for _ in range(26):
+            bend = 0.86 * bend + c.rng.normal(0, 0.085)
+            home = math.atan2(y0 - at[1], x0 - at[0])
+            away = math.hypot(x0 - at[0], y0 - at[1]) / (small * 0.20)
+            turn += bend + 0.24 * min(away, 1.6) ** 2 * math.sin(home - turn)
+            at = at + 0.95 * np.array([math.cos(turn), math.sin(turn)])
+            points.append(at)
+        one = c.pen(4)
+        one.line(curve(np.array(points), 6), 0.27)
+        flat = one.done()
+        soft = c.blur(flat, 0.07)
+        round_ = np.clip(soft / max(soft.max(), 1e-3), 0, 1)
+        shade = c.blur(np.roll(np.roll(flat, 2, 0), 2, 1), 0.13)
+        color = color * (1 - 0.62 * np.clip(shade * 1.25 - flat, 0, 1))[..., None]
+        tone = np.array([0.62, 0.39, 0.135], np.float32) * c.rng.uniform(0.85, 1.08)
+        coated = np.clip(smooth(-0.4, 1.3, c.noise(6, 0.7, 1.3)) * 0.85, 0, 1)[..., None]
+        strand = (tone * (1 - coated) + np.array([0.46, 0.105, 0.018], np.float32) * coated) * (0.42 + 0.58 * round_[..., None])
+        color = over(color, strand, flat)
+        height = np.maximum(height, flat * (0.05 + 0.22 * round_ + 0.006 * k))
+        heap = np.maximum(heap, flat)
+    for _ in range(13):  # basil and pieces of tomato
+        x, y = np.array([x0, y0]) + c.rng.normal(0, small * 0.10, 2)
+        one, size, turn = c.pen(4), c.rng.uniform(0.25, 0.8), c.rng.uniform(0, 6.3)
+        ring = [(x + size * (math.cos(a) * math.cos(turn) - 0.5 * math.sin(a) * math.sin(turn)) * w, y + size * (math.cos(a) * math.sin(turn) + 0.5 * math.sin(a) * math.cos(turn)) * w) for a, w in zip(np.linspace(0, 6.28, 12, endpoint=False), c.rng.uniform(0.75, 1.2, 12))]
+        one.polygon(curve(ring, 4, True))
+        flat = one.done()
+        tone = np.array([0.045, 0.105, 0.018] if c.rng.random() < 0.55 else [0.42, 0.040, 0.012], np.float32)
+        color = over(color * (1 - 0.5 * np.clip(c.blur(np.roll(flat, 2, 0), 0.12) - flat, 0, 1))[..., None], tone * (0.6 + 0.6 * c.blur(flat, 0.12))[..., None], flat)
+        height = np.maximum(height, flat * 0.25)
+        heap = np.maximum(heap, flat)
+    mask = np.maximum(np.clip(sauce * (0.80 + 0.30 * light), 0, 1), heap) * c.edges(2, 2, 2, 2)
+    return {"color": np.clip(color, 0.03, 0.8), "mask": mask, "normal": c.normal(c.blur(height, 0.05), 0.7)}
+
+
+@mark
+def wear_path(c, p, dark=0.34):
+    """Years of feet along a corridor: darker and flatter in the middle, softly fading to both sides."""
+    middle = c.h / 2 + 4 * c.noise(120, 30, 1.8)
+    band = np.exp(-(np.abs(c.Y - middle) / (c.h * 0.23)) ** 2.4)
+    worn = band * np.clip(0.75 + 0.22 * c.noise(46, 7, 1.4, (2.2, 1)) + 0.10 * c.noise(9, 1.5, 1.0, (2, 1)), 0.1, 1.6)
+    worn *= photo(c, p, "ambientcg/SurfaceImperfections016", 100, spread=0.22)
+    return layers((dark * worn * c.edges(top=c.h * 0.2, bottom=c.h * 0.2), DIRT))
+
+
+@mark
+def dirt_floor(c, p, dark=0.40, rubs=60):
+    """Grey dirt that was walked in, for anywhere on a floor: dust in the grain of the floor, faint rubs of soles."""
+    r = np.hypot(c.X / c.w - 0.5, c.Y / c.h - 0.5) * 2 + 0.15 * c.noise(c.w * 0.4, 14, 1.8)
+    body = smooth(0.95, 0.20, r)
+    fine = photo(c, p, "ambientcg/SurfaceImperfections015", 120, spread=0.55) * photo(c, p, "ambientcg/SurfaceImperfections008", 210, spread=0.42)
+    dust = body ** 1.4 * (0.60 + 0.12 * c.noise(50, 8, 1.6)) * np.clip(fine, 0.05, 2.6)
+    strokes = [(c.w * float(np.clip(c.rng.normal(0.5, 0.17), 0.15, 0.85)), c.h * float(np.clip(c.rng.normal(0.5, 0.17), 0.15, 0.85)), c.rng.uniform(5, 24), c.rng.uniform(0.6, 5.0), c.rng.uniform(0, 360), c.rng.normal(0, 0.8), c.rng.uniform(0.04, 0.32)) for _ in range(rubs)]
+    return layers((dark * np.clip(dust, 0, 2.5) * c.edges(12, 12, 12, 12), DIRT), (0.8 * scuffs(c, p, strokes) * c.edges(12, 12, 12, 12), RUBBER))
+
+
+@mark
+def drag_marks(c, p, dark=1.35, tracks=((0.34, 8.0), (0.66, 7.0))):
+    """Something heavy was pulled away in a hurry: two dark, streaked tracks from the upper end down, that jerk aside and end."""
+    brush = p.grey("ambientcg/Smear006")
+    way = Canvas((c.h, 1), (c.ph, 2), 0)
+    way.rng = c.rng
+    sway = 3.0 * way.noise(230, 90, 2.4)[0]
+    out = c.zeros()
+    for at, wide in tracks:
+        own = sway + 0.5 * way.noise(160, 60, 2.2)[0]
+        t = (c.X - at * c.w - own[:, None]) / (wide / 2 * (1 + 0.10 * way.noise(90, 20, 1.6)[0][:, None]))
+        u, v = c.Y / 85 + c.rng.uniform(0, 1), t * 0.085 + c.rng.uniform(0, 1)
+        streak = sample(brush, u * brush.shape[1], v * brush.shape[0], True, True)
+        press = np.clip(0.80 + 0.26 * way.noise(90, 14, 1.4)[0] + 0.12 * way.noise(6, 1.5, 0.9)[0], 0.1, 1.3)[:, None]
+        length = smooth(5, 26, c.Y) * smooth(c.h - 6, c.h * 0.62, c.Y)
+        out = np.maximum(out, smooth(1.05, 0.70, np.abs(t)) * np.clip(streak * 1.55 - 0.42 + 0.35 * press, 0, 1) * length * press)
+    haze = c.blur(out, 3) * 0.3
+    return layers((dark * out * c.edges(4, 4, 3, 3), RUBBER), (0.4 * haze * c.edges(4, 4, 3, 3), DIRT))

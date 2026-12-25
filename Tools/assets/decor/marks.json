@@ -1,7 +1,13 @@
 {
  "sources": {
+  "ambientcg/Fingerprints002": {"title": "Fingerprints 002", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Fingerprints002", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-3/94e612aa6d4b2def353344b4862fbb009baa3996/Fingerprints002/1K-JPG/Fingerprints002_1K-JPG_Opacity.jpg", "sha256": "bb52b629b769ec9731adc1fdcf12c2ac9976416a6938cd635da8c9991bfc1e99", "bytes": 681732}
+  }},
   "ambientcg/Fingerprints004": {"title": "Fingerprints 004", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Fingerprints004", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-3/94e612aa6d4b2def353344b4862fbb009baa3996/Fingerprints004/2K-JPG/Fingerprints004_2K-JPG_Opacity.jpg", "sha256": "5c86438a6bcc3927bc1661dd03f8f18d2f2ec2372156f17eecc96167e0b3dfea", "bytes": 1338206}
+  }},
+  "ambientcg/Fingerprints007": {"title": "Fingerprints 007", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Fingerprints007", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-3/94e612aa6d4b2def353344b4862fbb009baa3996/Fingerprints007/1K-JPG/Fingerprints007_1K-JPG_Opacity.jpg", "sha256": "4d1e6daa4d47171d8cee580c3867b488e20b68c3c4b2c90772ca1325957f0e01", "bytes": 596415}
   }},
   "ambientcg/Leaking017B": {"title": "Leaking 017 B", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Leaking017B", "files": {
    "Roughness": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-decals/6634a94cd1fef8ecbc6e6a9137ee0b9460775ae8/Leaking017B/1K-JPG/Leaking017B_1K-JPG_Roughness.jpg", "sha256": "ba3796584c38815486da5263ba6503073d26d2bf771396b4895cabe8c7428d2c", "bytes": 276961}
@@ -9,11 +15,25 @@
   "ambientcg/Smear005": {"title": "Smear 005", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Smear005", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-7/f940563ad0879a3ce3f59560c84e1aaab46503a0/Smear005/2K-JPG/Smear005_2K-JPG_Opacity.jpg", "sha256": "668c494b6dcf68b8af7be4e69e33bf5dabbc89accd5fc68b5f6aefc9532cbfaf", "bytes": 1104899}
   }},
+  "ambientcg/Smear006": {"title": "Smear 006", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Smear006", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-7/f940563ad0879a3ce3f59560c84e1aaab46503a0/Smear006/1K-JPG/Smear006_1K-JPG_Opacity.jpg", "sha256": "410f925d594371fee451cec59b51265a0e75570e2164f4e7d6d9ac90ae4d0549", "bytes": 1238452}
+  }},
+  "ambientcg/Smear008": {"title": "Smear 008", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=Smear008", "files": {
+   "Color": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-7/f940563ad0879a3ce3f59560c84e1aaab46503a0/Smear008/1K-JPG/Smear008_1K-JPG_Color.jpg", "sha256": "34046eb228f29cb0797f912ad0367439ed19549803e2ffad40a9f86947d21cdb", "bytes": 1697551},
+   "Displacement": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-7/f940563ad0879a3ce3f59560c84e1aaab46503a0/Smear008/1K-JPG/Smear008_1K-JPG_Displacement.jpg", "sha256": "1c7e8739c42457412a8bfe271750130593753ccaf72ad84c7ac2b2cf8fa858d1", "bytes": 698045},
+   "NormalGL": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-more-7/f940563ad0879a3ce3f59560c84e1aaab46503a0/Smear008/1K-JPG/Smear008_1K-JPG_NormalGL.jpg", "sha256": "8c4f8a0a123edc3806ac494764b0d4ffa4b7c42f242051c05fd21ed4293cf6ba", "bytes": 868370}
+  }},
   "ambientcg/SurfaceImperfections002": {"title": "Surface Imperfections 002", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections002", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections002/1K-JPG/SurfaceImperfections002_1K-JPG_Opacity.jpg", "sha256": "79bb74885fc47d54689aea9889fe65bdae964243bcaede8ec12775a31132cc75", "bytes": 604770}
   }},
   "ambientcg/SurfaceImperfections003": {"title": "Surface Imperfections 003", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections003", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections003/1K-JPG/SurfaceImperfections003_1K-JPG_Opacity.jpg", "sha256": "ecc539355a36d35de9f4662160b8c46a0920fc30858dbd583a7f667dfb7625cd", "bytes": 564736}
+  }},
+  "ambientcg/SurfaceImperfections004": {"title": "Surface Imperfections 004", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections004", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections004/2K-JPG/SurfaceImperfections004_2K-JPG_Opacity.jpg", "sha256": "4bfe1af096215341107a2d19cb463f757e0f28e230c36b7332fff1f23817ad1b", "bytes": 485316}
+  }},
+  "ambientcg/SurfaceImperfections006": {"title": "Surface Imperfections 006", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections006", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections006/1K-JPG/SurfaceImperfections006_1K-JPG_Opacity.jpg", "sha256": "3e3654a01f15a641c8e255ec9dcefc9ea6c8eddb7da71b8a68047b60641c2b63", "bytes": 174120}
   }},
   "ambientcg/SurfaceImperfections008": {"title": "Surface Imperfections 008", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections008", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections008/1K-JPG/SurfaceImperfections008_1K-JPG_Opacity.jpg", "sha256": "7f1b2eea14e8e425ac0bcfdf51d996cc7266695f7ec46d123bd028942d4475b7", "bytes": 652005}
@@ -21,11 +41,17 @@
   "ambientcg/SurfaceImperfections010": {"title": "Surface Imperfections 010", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections010", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections010/2K-JPG/SurfaceImperfections010_2K-JPG_Opacity.jpg", "sha256": "2025f0e874808a4c9d11c580956ff8760c8ec925b94a160bfeaf7d780a74a57c", "bytes": 1329631}
   }},
+  "ambientcg/SurfaceImperfections013": {"title": "Surface Imperfections 013", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections013", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections013/1K-JPG/SurfaceImperfections013_1K-JPG_Opacity.jpg", "sha256": "de45661fa528ac38aeaeca2c06d1d43875a80eb0e1df1782f86a75259bee5973", "bytes": 1100176}
+  }},
   "ambientcg/SurfaceImperfections014": {"title": "Surface Imperfections 014", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections014", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections014/1K-JPG/SurfaceImperfections014_1K-JPG_Opacity.jpg", "sha256": "94b7f6f883d714ca15e91a4e76c6e174b4bd3d121f2754c652096833032eed7b", "bytes": 903322}
   }},
   "ambientcg/SurfaceImperfections015": {"title": "Surface Imperfections 015", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections015", "files": {
    "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections015/1K-JPG/SurfaceImperfections015_1K-JPG_Opacity.jpg", "sha256": "3ebc93aa0c870c3203a8a63b81d1ec873b0a31001edc8857d2e75515b4ccc5e9", "bytes": 896781}
+  }},
+  "ambientcg/SurfaceImperfections016": {"title": "Surface Imperfections 016", "author": "ambientCG (Lennart Demes)", "licence": "CC0-1.0", "source": "https://ambientcg.com/view?id=SurfaceImperfections016", "files": {
+   "Opacity": {"url": "https://raw.githubusercontent.com/zuujis-cc0/ambientcg-materials-surface-imperfections/5b5eed7df964d7ab3a06222396dd6bd84a504b80/SurfaceImperfections016/1K-JPG/SurfaceImperfections016_1K-JPG_Opacity.jpg", "sha256": "b3b277147721237ad0ba230cbba0dd2f13e6953cf968acd95e3cccdcb18f9351", "bytes": 896492}
   }},
   "polyhaven/concrete_block_wall": {"title": "Concrete Block Wall", "author": "Charlotte Baglioni (Poly Haven)", "licence": "CC0-1.0", "source": "https://polyhaven.com/a/concrete_block_wall", "files": {
    "Diffuse": {"url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_diff_1k.jpg", "sha256": "cf80ccec877fc8d18e81b03479a8cd60763a51975de1735fb429af52d8e82421", "bytes": 848947},
@@ -69,6 +95,20 @@
   "CrackStair": {"title": "Crack along the joints of the blocks", "make": "crack_stairs", "size_cm": [170, 130], "pixels": [1024, 1024], "how": "stain", "roughness": 0.95, "seed": 6},
   "PlasterOff": {"title": "Plaster fallen off blockwork", "make": "plaster_off", "size_cm": [90, 70], "pixels": [1024, 1024], "how": "cover", "roughness": 0.92, "seed": 3},
   "PlasterOffB": {"title": "Much plaster fallen off blockwork", "make": "plaster_off", "size_cm": [160, 120], "pixels": [1024, 1024], "how": "cover", "roughness": 0.92, "seed": 8, "numbers": {"spots": [[0.4, 0.46, 0.27, 0.28], [0.64, 0.62, 0.2, 0.2]], "plate": 12, "cracks": 9, "band": 4}},
-  "PaintBlistered": {"title": "Paint blistered by heat", "make": "paint_blistered", "size_cm": [100, 100], "pixels": [1024, 1024], "how": "stain", "roughness": 0.6, "seed": 5}
+  "PaintBlistered": {"title": "Paint blistered by heat", "make": "paint_blistered", "size_cm": [100, 100], "pixels": [1024, 1024], "how": "stain", "roughness": 0.6, "seed": 5},
+  "DirtSkirting": {"title": "Dirt above a skirting", "make": "dirt_skirting", "size_cm": [200, 35], "pixels": [1024, 256], "how": "stain", "roughness": 0.9, "repeat": "x", "seed": 3},
+  "DirtCorner": {"title": "Dirt in the corner of a room", "make": "dirt_corner", "size_cm": [40, 270], "pixels": [256, 1024], "how": "stain", "roughness": 0.95, "touches": ["left"], "seed": 4},
+  "DirtCeilingEdge": {"title": "Dust under a ceiling", "make": "dirt_ceiling_edge", "size_cm": [200, 40], "pixels": [1024, 256], "how": "stain", "roughness": 0.95, "repeat": "x", "seed": 5},
+  "ScuffsA": {"title": "Black heel marks", "make": "scuff_marks", "size_cm": [90, 50], "pixels": [1024, 512], "how": "stain", "roughness": 0.7, "seed": 6, "numbers": {"count": 16}},
+  "ScuffsB": {"title": "Marks of chair backs", "make": "scuff_marks", "size_cm": [130, 45], "pixels": [1024, 512], "how": "stain", "roughness": 0.7, "seed": 7, "numbers": {"count": 5, "lines": [[0.44, 16], [0.56, 9]], "dark": 1.3}},
+  "HandsDoor": {"title": "Greasy shade of many hands", "make": "hands_door", "size_cm": [60, 70], "pixels": [512, 512], "how": "stain", "roughness": 0.45, "seed": 8},
+  "PictureGhost": {"title": "Where a picture hung", "make": "picture_ghost", "size_cm": [90, 110], "pixels": [512, 512], "how": "stain", "roughness": 0.95, "seed": 9},
+  "RingsCoffee": {"title": "Rings of coffee cups", "make": "rings_coffee", "size_cm": [36, 36], "pixels": [512, 512], "how": "stain", "roughness": 0.4, "seed": 2},
+  "SpillWine": {"title": "Spilt red wine", "make": "spill", "size_cm": [80, 80], "pixels": [512, 512], "how": "stain", "roughness": 0.3, "seed": 11, "numbers": {"tint": "wine", "dark": 3.1}},
+  "SpillCoffee": {"title": "Spilt coffee", "make": "spill", "size_cm": [70, 70], "pixels": [512, 512], "how": "stain", "roughness": 0.25, "seed": 14, "numbers": {"tint": "coffee", "dark": 2.1, "aim": 60}},
+  "SpillFood": {"title": "Spilt pasta", "make": "spill_food", "size_cm": [50, 50], "pixels": [512, 512], "how": "cover", "roughness": 0.35, "seed": 5},
+  "WearPath": {"title": "Worn path along a corridor", "make": "wear_path", "size_cm": [200, 90], "pixels": [1024, 512], "how": "stain", "roughness": 0.9, "repeat": "x", "seed": 6},
+  "DirtFloor": {"title": "Grey dirt on a floor", "make": "dirt_floor", "size_cm": [200, 200], "pixels": [1024, 1024], "how": "stain", "roughness": 0.95, "seed": 7},
+  "DragMarks": {"title": "Tracks of something dragged", "make": "drag_marks", "size_cm": [80, 250], "pixels": [512, 1024], "how": "stain", "roughness": 0.8, "seed": 8}
  }
 }
