@@ -1,6 +1,7 @@
 #include "PeakPerson.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Core/Outline.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/Actor.h"
 #include "PeakAssets.h"
@@ -19,21 +20,30 @@ FMatrix ToMatrix(const PersonBone& Bone)
 	return FMatrix(Peak::ToUnreal(Bone.At.X), Peak::ToUnreal(Bone.At.Y), Peak::ToUnreal(Bone.At.Z) * Bone.Stretch, Peak::ToUnreal(Bone.At.Origin));
 }
 
-const TCHAR* IdOf(Attire Outfit)
+// In the order of OutlineData::Guard.
+constexpr const TCHAR* Guards[] = {TEXT("People/Crew"), TEXT("People/CrewDark"), TEXT("People/CrewCamo"), TEXT("People/CrewHeavy"), TEXT("People/CrewBrown")};
+static_assert(UE_ARRAY_COUNT(Guards) == OutlineData::GuardLooks, "every guard needs an outline");
+
+const TCHAR* IdOf(Attire Outfit, int32 Look)
 {
 	switch (Outfit)
 	{
 	case Attire::Player: return TEXT("People/PlayerArms");
-	case Attire::Crew: return TEXT("People/Crew");
+	case Attire::Crew: return Guards[Look];
 	case Attire::GuestLongHair: return TEXT("People/GuestWoman");
 	default: return TEXT("People/GuestMan");
 	}
 }
 }
 
-UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces)
+UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, int32& Look, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces)
 {
-	USkeletalMesh* Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit));
+	USkeletalMesh* Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit, Look));
+	if (!Mesh && Look != 0)
+	{
+		Look = 0; // not imported yet
+		Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit, Look));
+	}
 	if (!Mesh)
 	{
 		return nullptr;
