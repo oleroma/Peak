@@ -271,10 +271,11 @@ def draw():
     bars = ndimage.map_coordinates(flattened(h, frame < -4, 1.7, reach=6.0, low=-0.55), at, order=1)
     lid = rounded(X, Y, half, 41.8, 1.0)
     outer = rounded(X, Y, 33.2, 48.2, 1.2) - wobble(51, 9, 0.35)
-    metal = blur(from_above("water")[0], (3, 3, 0))[CELL // 2, CELL // 2] * 1.3
+    rust = smooth(noisy(56, 9, 5), 0.45, 0.8)[..., None] * 0.7
+    metal = np.array([0.088, 0.078, 0.071]) * (1 - rust) + np.array([0.125, 0.062, 0.034]) * rust
     u.lay(np.ones(SHAPE, np.float32), grey(gp.linear(gp.photo("granular_concrete", "color", 1890))[:CELL, :CELL]) * 0.40, gp.slopes_of(gp.photo("granular_concrete", "normal", 1890))[:CELL, :CELL], 0.92, 0.0,
           0.16 + 0.55 * smooth(-outer, 0, 1.2) + 0.08 * noisy(53, 2, 3), 1.0)
-    u.iron(1 - smooth(rounded(X, Y, 30, 45, 1.5), -0.2, 0.1), (metal * (0.7 + 0.6 * noisy(54, 7))[..., None]), np.zeros(SHAPE, np.float32) - 0.05, top=1.0)
+    u.iron(1 - smooth(rounded(X, Y, 30, 45, 1.5), -0.2, 0.1), metal * (0.6 + 0.8 * noisy(54, 7))[..., None], np.zeros(SHAPE, np.float32) - 0.05, top=1.0)
     plate = plate.mean(-1, keepdims=True) * np.array([1.02, 0.98, 0.94]) * 0.75 + plate * 0.25  # steel rather than rust, or it looks like parquet
     u.iron(1 - smooth(lid, -0.2, 0.1), plate ** 1.1 * 0.42 * (0.6 + 0.7 * noisy(55, 12)[..., None]), bars, top=1.0, grime=0.7)
     u.cut(lid - 0.1, 0.28, 0.45)
@@ -294,7 +295,7 @@ def draw():
     r = R_at(*at)
     outer = r - 21 - wobble(61, 11, 2.6)
     w.collar(r - 14.6, outer, top=0.95)
-    w.iron(1 - smooth(r, 14.2, 14.6), metal * (0.7 + 0.6 * noisy(62, 6))[..., None], -0.05 * noisy(63, 2, 3), top=1.05, bright=0.5)
+    w.iron(1 - smooth(r, 14.2, 14.6), metal * (0.6 + 0.8 * noisy(62, 6))[..., None], -0.05 * noisy(63, 2, 3), top=1.05, bright=0.5)
     w.iron(1 - smooth(r, 12.2, 12.5), resized(rgb, k, at) * 1.1, resized(np.clip(np.nan_to_num(h, nan=2.6) - 3.38, -0.75, 0), k, at, fill=-0.7) * 0.8, top=1.05)
     w.cut(r - 12.7, 0.22, 0.4)
     w.cut(r - 14.7, 0.25, 0.3)
@@ -310,8 +311,8 @@ def draw():
     lid = rounded(x, y, 9.8, 9.8, 1.2)
     letters = lettering("GAS", 5.2, at)
     studs = smooth(0.62 - np.hypot((x + 50) % 2.6 - 1.3, (y + 50) % 2.6 - 1.3), 0, 0.3) * (np.abs(y) > 4.6)
-    g.iron(1 - smooth(box, -0.2, 0.1), metal * (0.7 + 0.6 * noisy(72, 6))[..., None], -0.05 * noisy(73, 2, 3), top=1.05, bright=0.5)
-    g.iron(1 - smooth(lid, -0.2, 0.1), metal * (0.75 + 0.6 * noisy(74, 5))[..., None], np.maximum(blur(letters, 0.8), studs) * 0.42 - 0.45, top=1.08)
+    g.iron(1 - smooth(box, -0.2, 0.1), metal * (0.6 + 0.8 * noisy(72, 6))[..., None], -0.05 * noisy(73, 2, 3), top=1.05, bright=0.5)
+    g.iron(1 - smooth(lid, -0.2, 0.1), metal * (0.6 + 0.8 * noisy(74, 5))[..., None], np.maximum(blur(letters, 0.8), studs) * 0.42 - 0.45, top=1.08)
     g.cut(lid - 0.1, 0.22, 0.4)
     g.cut(box - 0.1, 0.25, 0.3)
     small.append(((1, -1), g))

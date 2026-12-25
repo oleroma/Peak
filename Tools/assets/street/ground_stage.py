@@ -24,7 +24,7 @@ PAVED, ROAD, DEEP = 10.0, -2.0, 250.0
 # Name: eye, look.
 VIEWS = {"eye": ((-560, -95, 165), (500, 70, -10)), "kerb": ((-60, 215, 95), (62, 5, 2)), "down": ((-150, -125, 175), (30, -100, 10)), "road": ((-420, 330, 160), (420, 260, -40)),
          "day": ((-560, -95, 165), (500, 70, -10)), "stones": ((-190, 95, 60), (-60, 0, 5)), "holes": ((-390, 300, 150), (60, 235, -20)),
-         "square": ((-420, 200, 140), (-215, 182, -2)), "lids": ((190, -170, 150), (330, -30, 5))}
+         "square": ((-420, 200, 140), (-215, 182, -2)), "works": ((420, 260, 160), (900, 330, 60)), "lids": ((190, -170, 150), (330, -30, 5))}
 _known, _shapes = {}, {}
 
 
@@ -137,13 +137,13 @@ def street(x0=-900, x1=1500, seed=3, wide=950, house=True, things=True):
     basin = "Street/CatchBasin" in _known or any(e["id"] == "Street/CatchBasin" for m in st.MANIFESTS.glob("street_ground.json") for e in json.loads(m.read_text(encoding="utf-8")))
     for i in range(int((x1 - x0) / 180)):
         x = x0 + 90 + 180 * i
-        name = "CatchBasin" if basin and things and abs(x - 90) < 1 else ("KerbA", "KerbB", "KerbC", "KerbD")[(i * 7 + seed) % 4] if i % 9 != 7 else "KerbSteel"
+        name = "KerbRamp" if things and abs(x - 810) < 1 else "CatchBasin" if basin and things and abs(x - 90) < 1 else ("KerbA", "KerbB", "KerbC", "KerbD")[(i * 7 + seed) % 4] if i % 9 != 7 else "KerbSteel"
         put(f"Street/{name}", (x, 0, PAVED), tint=float(random.uniform(0.85, 1.08)))
     if things:
-        for cx, cy, sx, sy in ((-330, 420, 260, 170), (420, 190, 330, 120), (980, 520, 210, 260)):
+        for cx, cy, sx, sy in ((-330, 420, 260, 170), (420, 190, 330, 120), (1240, 620, 210, 260)):
             box((0, 0, 0), (0, 0, ROAD + 0.25), "Surfaces/StreetAsphaltPatch", ragged(cx, cy, sx, sy, random))
         for name, at, yaw in (("ManholeA", (70, 330, ROAD), 20), ("ManholeB", (560, 420, ROAD), 0), ("ManholeC", (-240, 180, ROAD), 70), ("CoverWater", (300, 110, ROAD), 30), ("CoverGas", (-60, 160, ROAD), 0),
-                              ("CoverUtility", (320, -70, PAVED + 1.2), 0), ("CoalCover", (-160, -205, PAVED + 1.2), 25)):
+                              ("CoverUtility", (320, -70, PAVED + 1.2), 0), ("CoalCover", (-160, -205, PAVED + 1.2), 25), ("RoadPlate", (1010, 330, ROAD), 4), ("SteamStack", (760, 520, ROAD), 0)):
             try:
                 put(f"Street/{name}", at, yaw=yaw)
             except KeyError:
