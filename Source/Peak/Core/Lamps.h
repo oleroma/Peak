@@ -36,7 +36,7 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half)
 	light.Length = std::max(half.x, half.y) * 2.0;
 	light.Colour = look.Colour;
 	light.Candela = &look == &StreetLamp ? 150.0 : &look == &PavementLamp ? 26.0 : &look == &VehicleLamp ? 22.0 : 36.0;
-	light.Reach = &look == &StreetLamp ? 2600.0 : 1400.0;
+	light.Reach = &look == &StreetLamp ? 2600.0 : 1050.0; // further, and thirty lights reach some corners: noise, and nothing to see for it
 	return light;
 }
 

@@ -101,6 +101,9 @@ APeakSky::APeakSky()
 void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCore::LensLook& Eye)
 {
 	Ambient = Eye.Ambient;
+	// The haze in the street keeps its brightness, however little the sky gives to the rooms.
+	SkyLight->VolumetricScatteringIntensity = Profile.Ambient / Eye.Ambient;
+	SkyLight->MarkRenderStateDirty();
 	ShowFlash();
 	Haze->SetVolumetricFog(Profile.Haze);
 	FPostProcessSettings& Look = Lens->Settings;
