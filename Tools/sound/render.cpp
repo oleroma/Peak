@@ -11,6 +11,7 @@
 
 #include "SoundPaths.h"
 #include "Synth.h"
+#include "WavFile.h"
 
 using namespace PeakCore;
 
@@ -168,6 +169,21 @@ int main(int count, char** arguments)
 {
 	const std::string folder = count > 1 ? arguments[1] : ".";
 	SoundBank bank;
+	const char* const files[] = {"M4A1", "AKM", "MP5A3", "Glock17", "M870"}; // run it from the root of the project
+	for (int gun = 0; gun < SoundBank::Guns; ++gun)
+	{
+		for (int take = 1; take < 10; ++take)
+		{
+			std::ifstream file("Content/Sounds/" + std::string(files[gun]) + "_" + std::to_string(take) + ".wav", std::ios::binary);
+			const std::vector<char> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+			const Synth::Clip clip = ReadWav(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size(), Synth::Rate);
+			if (!clip.empty())
+			{
+				bank.Recorded[gun].push_back(clip);
+			}
+		}
+		std::fprintf(stderr, "%s: %zu recordings\n", files[gun], bank.Recorded[gun].size());
+	}
 	for (const std::function<void()>& job : bank.Plan())
 	{
 		job();
@@ -218,9 +234,9 @@ int main(int count, char** arguments)
 		const Synth::Clip& step = bank.Steps[0][static_cast<int>(StepGait::Run)][static_cast<size_t>(rng.Index(SoundBank::StepKinds))];
 		fight.push_back({at, Roomed(step, bank.StepTails[static_cast<int>(RoomKind::Corridor)][0], Synth::EchoOf(RoomKind::Corridor).Step), 0.6 * 0.55, 6000.0, false});
 	}
-	fight.push_back({0.2, bank.Voices[static_cast<int>(Bark::Contact)][0], 0.6, 9000.0, false});
-	fight.push_back({4.4, bank.Voices[static_cast<int>(Bark::Hurt)][1], 0.7, 12000.0, false});
-	fight.push_back({8.8, bank.Voices[static_cast<int>(Bark::Order)][2], 0.6, 6000.0, false});
+	fight.push_back({0.2, bank.Voices[static_cast<int>(Bark::Contact)][0], 0.3, 9000.0, false});
+	fight.push_back({4.4, bank.Voices[static_cast<int>(Bark::Hurt)][1], 0.35, 12000.0, false});
+	fight.push_back({8.8, bank.Voices[static_cast<int>(Bark::Order)][2], 0.3, 6000.0, false});
 	Synth::Clip mixed;
 	const double least = Mix(fight, 10.0, mixed);
 	Row("fight_five_men", mixed);

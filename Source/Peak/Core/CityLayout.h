@@ -21,6 +21,7 @@
 #include <queue>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "Ballistics.h"
@@ -295,6 +296,7 @@ public:
 		BuildWay();
 		LinkNavigation();
 		KeepFiresOffRoutes();
+		DropWhatHangs();
 		// Only the picture changes from here on.
 		KeepWholeSets();
 		DressSmallThings();
@@ -719,7 +721,7 @@ private:
 			else if ((b.Material == Surface::Drywall || b.Material == Surface::DarkConcrete || b.Material == Surface::Glass) && is(thin, 6) && is(h.z, (top - 215) * 0.5) && wide < 80)
 			{
 				const Frame under = Place(along, {0, 0, -h.z - 215});
-				show(PropKind::DoorFrame, under, b.Material == Surface::Drywall ? (leaning ? PropPaint::DarkConcrete : PropPaint::Wood) : PropPaint::Steel, {wide / 65.0, 1, 1});
+				show(PropKind::DoorFrame, under, b.Material == Surface::Drywall ? (leaning ? PropPaint::DarkConcrete : PropPaint::Linen) : PropPaint::Steel, {wide / 65.0, 1, 1});
 				const Region where = regionOf(b.Box.Origin);
 				if (!leaning && where != Region::Street)
 				{
@@ -2000,7 +2002,7 @@ private:
 		Add(wall, {-56, 0, 0}, {-46, 11, 212}, Surface::Wood);
 		Add(wall, {46, 0, 0}, {56, 11, 212}, Surface::Wood);
 		Add(wall, {-56, 0, 211}, {56, 11, 221}, Surface::Wood);
-		DressAs(Blocks.size() - 3, PropKind::DoorFrame, Place(wall, {0, 5.5, 0}), PropPaint::Wood, {0.725, 0.61, 0.985});
+		DressAs(Blocks.size() - 3, PropKind::DoorFrame, Place(wall, {0, 5.5, 0}), PropPaint::Linen, {0.725, 0.61, 0.985});
 		AddDoorLeaf(Place(wall, {hinge * 45.0, 3.6, 0}, hinge < 0.0 ? open : Pi - open), 89);
 	}
 
@@ -2704,7 +2706,7 @@ private:
 		};
 		if (wall == Wall::Full)
 		{
-			piece(0, Tile, z, top, Surface::DarkConcrete);
+			piece(0, Tile, z > 1 ? z - SlabThickness : z, top, Surface::DarkConcrete); // where the next slab is gone one would look through
 			return;
 		}
 		piece(0, 135, z, top, Surface::Drywall);
@@ -2790,15 +2792,23 @@ private:
 	}
 
 	/** The flights fell down the shaft, and what is left of the next landing burns. */
-	void EmitBurntStairs(const Frame& f, int stair, double z)
+	void EmitBurntStairs(const Frame& f, int stair, double z, bool floorBelow = true)
 	{
 		const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]);
 		const double up = z + StoreyHeight;
 		Add(f, {x0, y0, up - SlabThickness}, {x0 + Tile, y0 + Tile, up}, Surface::Rubble);
-		Add(f, {x0 + 40, y0 + 30, z + 10}, {x0 + Tile - 60, y0 + 196, z + 95}, Surface::Rubble); // the way up from below stays open
+		const size_t heap = Blocks.size();
+		Add(f, {x0 + 40, y0 + 30, z + 10}, {x0 + Tile - 60, y0 + 196, z + 95}, Surface::Rubble);
 		// Under the upper flight, where nobody has to walk.
 		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 300, up}), 55);
 		AddFire(f.ToWorld({x0 + Tile * 0.5, y0 + 110, z + 95}), 60);
+		if (!floorBelow)
+		{
+			// The flight up to here still stands and the shaft is open: the heap would hang in the air.
+			const auto first = Blocks.begin() + static_cast<std::ptrdiff_t>(heap);
+			Blocks.erase(first, first + 1);
+			Blocks.resize(Blocks.size() - 3);
+		}
 	}
 
 	/** Furniture and barricades. They stay off the centre lines, which are the walking routes. */
@@ -3265,6 +3275,133 @@ private:
 		}
 	}
 
+	static bool Covers(const Block& b, const Vec3& p, double margin = 0.0)
+	{
+		const Vec3 q = b.Box.ToLocal(p);
+		return std::fabs(q.x) <= b.Half.x + margin && std::fabs(q.y) <= b.Half.y + margin && std::fabs(q.z) <= b.Half.z + margin;
+	}
+
+	bool Solid(const Vec3& p, size_t before, double margin = 0.0) const
+	{
+		return std::any_of(Blocks.begin(), Blocks.begin() + static_cast<std::ptrdiff_t>(before), [&](const Block& b) { return b.When != Moment::Before && b.Material != Surface::Glass && Covers(b, p, margin); });
+	}
+
+	/** Whether a loose piece sticks in something that was there before it. */
+	bool Held(size_t piece) const
+	{
+		const Block b = Blocks[piece];
+		for (int n = 0; n < 125; ++n)
+		{
+			if (Solid(b.Box.ToWorld({(n % 5 - 2) * 0.5 * b.Half.x, (n / 5 % 5 - 2) * 0.5 * b.Half.y, (n / 25 - 2) * 0.5 * b.Half.z}), piece))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether it reaches into the rooms of a tower that stands. */
+	bool InTower(const Block& b) const
+	{
+		for (int n = 0; n <= 10; ++n)
+		{
+			const Vec3 p = b.Box.ToWorld({(n - 5) * 0.2 * b.Half.x, 0, 0});
+			if ((std::fabs(p.x - Alder.Origin.x) < HalfWidth || std::fabs(p.x - Birch.Origin.x) < HalfWidth) && std::fabs(p.y) < HalfWidth)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool InBuilding(const Vec3& world) const
+	{
+		for (const Region where : {Region::Alder, Region::Birch, Region::Wreck})
+		{
+			const Vec3 p = FrameOf(where).ToLocal(world);
+			if (std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth && p.z > 0.0)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Lamps without a ceiling, fires without a floor and furniture whose floor Cedar took with it. */
+	void DropWhatHangs()
+	{
+		const size_t all = Blocks.size();
+		std::vector<char> gone(all, 0);
+		const auto lamp = [](const Block& b) { return b.Material == Surface::Light && std::fabs(b.Half.x - 70) < 0.1 && std::fabs(b.Half.y - 14) < 0.1 && std::fabs(b.Half.z - 3) < 0.1; };
+		for (size_t i = 0; i < all; ++i)
+		{
+			gone[i] = lamp(Blocks[i]) && InBuilding(Blocks[i].Box.Origin) && !Solid(Blocks[i].Box.ToWorld({0, 0, 12}), all);
+		}
+		for (size_t f = Fires.size(); f-- > 0;)
+		{
+			const Vec3 at = Fires[f].Position;
+			bool held = false;
+			for (int n = 0; n < 5 && !held; ++n)
+			{
+				held = Solid(at + Vec3{(n == 1) - (n == 2) + 0.0, (n == 3) - (n == 4) + 0.0, 0.0} * (Fires[f].Size * 0.4) + Vec3{0, 0, -10}, all, 12.0);
+			}
+			if (held)
+			{
+				continue;
+			}
+			for (size_t i = 0; i < all; ++i)
+			{
+				const Block& b = Blocks[i];
+				gone[i] |= (b.Material == Surface::Ember || b.Material == Surface::DarkConcrete) && b.Half.z < 7.1 && b.Half.x <= Fires[f].Size * 0.41 && b.Box.X.x > 0.999
+					&& std::fabs(b.Box.Origin.z - b.Half.z - at.z) < 0.1 && std::fabs(b.Box.Origin.x - at.x) <= Fires[f].Size * 0.51 && std::fabs(b.Box.Origin.y - at.y) <= Fires[f].Size * 0.51;
+			}
+			Fires.erase(Fires.begin() + static_cast<std::ptrdiff_t>(f));
+		}
+		// Furniture stood on slabs that Cedar tore out.
+		std::unordered_set<int> sets;
+		for (size_t i = 0; i < all; ++i)
+		{
+			const Block& b = Blocks[i];
+			const double foot = b.Box.Origin.z - b.Half.z;
+			const Frame& tower = b.Box.Origin.x > 0 ? Birch : Alder;
+			if (b.Box.Z.z < 0.999 || b.When != Moment::Always || std::fabs(b.Box.Origin.x - tower.Origin.x) > HalfWidth - 30 || std::fabs(b.Box.Origin.y) > HalfWidth - 30 || foot < 300
+				|| std::fabs(foot - std::round(foot / StoreyHeight) * StoreyHeight) > 1.5 || b.Half.x > 110 || b.Half.y > 110 || b.Half.z > 110 || b.Half.z < 2)
+			{
+				continue;
+			}
+			bool held = false;
+			for (int n = 0; n < 9 && !held; ++n)
+			{
+				held = Solid(b.Box.ToWorld({(n % 3 - 1) * 0.95 * b.Half.x, (n / 3 - 1) * 0.95 * b.Half.y, -b.Half.z - 4}), all);
+			}
+			if (!held)
+			{
+				gone[i] = 1;
+				if (b.Prop >= 0)
+				{
+					sets.insert(b.Prop);
+				}
+			}
+		}
+		// Whatever stood on that, one layer after the other.
+		for (int layer = 0; layer < 3; ++layer)
+		{
+			for (size_t i = 0; i < all; ++i)
+			{
+				gone[i] |= Blocks[i].Prop >= 0 && sets.count(Blocks[i].Prop) > 0;
+			}
+		}
+		size_t kept = 0;
+		for (size_t i = 0; i < all; ++i)
+		{
+			if (!gone[i])
+			{
+				Blocks[kept++] = Blocks[i];
+			}
+		}
+		Blocks.resize(kept);
+	}
+
 	/** Bent reinforcement and dangling concrete at the break, and pieces jammed in where the towers meet. */
 	void EmitTornEdges()
 	{
@@ -3289,6 +3426,7 @@ private:
 				continue;
 			}
 			const Frame f = turned(at);
+			const size_t made = Blocks.size();
 			if (n % 3 != 0)
 			{
 				const double reach = Rng.Range(60, 190);
@@ -3298,6 +3436,10 @@ private:
 			{
 				const double size = Rng.Range(30, 120);
 				Add(f, {-size, -size * 0.8, -9}, {size, size * 0.8, 9}, Surface::Rubble);
+			}
+			if (InTower(Blocks.back()) || !Held(made))
+			{
+				Blocks.pop_back();
 			}
 		}
 		for (int n = 0; n < 70; ++n)
@@ -3309,10 +3451,16 @@ private:
 			}
 			const double size = Rng.Range(25, 130);
 			const Vec3 at{Birch.Origin.x - HalfWidth + Rng.Range(-60, 160) + up * 0.27, y, 15 * StoreyHeight + up};
+			const size_t made = Blocks.size();
 			Add(turned(at), {-size, -size * 0.7, -size * 0.12}, {size, size * 0.7, size * 0.12}, Surface::Rubble);
+			const bool held = Held(made);
 			if (n % 12 == 0)
 			{
 				AddFire(at, 100);
+			}
+			if (!held)
+			{
+				Blocks.erase(Blocks.begin() + static_cast<std::ptrdiff_t>(made));
 			}
 		}
 	}
@@ -4143,7 +4291,7 @@ private:
 		{
 			for (int k = shaft.From - 1; k >= shaft.To; --k)
 			{
-				BlockStairs(shaft.Where, shaft.Stair, k);
+				BlockStairs(shaft.Where, shaft.Stair, k, k > shaft.To || k == 0);
 			}
 		}
 		// The slabs that hang below the office and the restaurant would lead round them.
@@ -4191,7 +4339,7 @@ private:
 	}
 
 	/** Takes one flight out and leaves what EmitBurntStairs leaves. */
-	void BlockStairs(Region where, int stair, int k)
+	void BlockStairs(Region where, int stair, int k, bool floorBelow)
 	{
 		const Frame& f = FrameOf(where);
 		const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]), z = k * StoreyHeight;
@@ -4202,7 +4350,7 @@ private:
 		};
 		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.When != Moment::Before && inFlight(b.Box.Origin); }), Blocks.end());
 		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return inFlight(n.Position); }), Nodes.end());
-		EmitBurntStairs(f, stair, z);
+		EmitBurntStairs(f, stair, z, floorBelow);
 		Fires.pop_back(); // one fire for each landing is enough
 	}
 
@@ -4543,7 +4691,7 @@ private:
 		}
 		if (doorOpen)
 		{
-			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {94, 3, 88}, body); // where the opening of the model is
+			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {116, 3, 88}, body); // where the opening of the model is
 		}
 		DressCar(from, f, body, lit, doorOpen, -1.0, Luck(f.Origin) * 3.0);
 	}
@@ -4553,7 +4701,7 @@ private:
 	{
 		static constexpr PropKind Bodies[] = {PropKind::Sedan, PropKind::Hatch, PropKind::Offroad, PropKind::BurntCar};
 		static constexpr PropKind Panes[] = {PropKind::SedanWindows, PropKind::HatchWindows, PropKind::OffroadWindows};
-		const size_t which = static_cast<size_t>(model);
+		const size_t which = static_cast<size_t>((doorOpen || lit) && model < 3.0 ? 0.0 : model); // the only real one whose door opens and whose lamps shine
 		const bool other = Luck(f.Origin, 1) < 0.5;
 		const PropPaint paint = body == Surface::White ? (other ? PropPaint::White : PropPaint::CarCream) : body == Surface::Fabric ? PropPaint::CarRed
 			: body == Surface::DarkConcrete ? PropPaint::CarBlue : body == Surface::Asphalt ? PropPaint::CarBlack : (other ? PropPaint::CarSilver : PropPaint::CarGreen);
@@ -4569,7 +4717,7 @@ private:
 		Show(set, Bodies[which], f, paint);
 		if (which == 3)
 		{
-			Show(panes, PropKind::HatchWindows, Place(f, {0, 0, -2}), PropPaint::White); // black with soot
+			Show(panes, PropKind::HatchWindows, Place(f, {0, 0, -2}), PropPaint::CarBlack); // black with soot
 			return;
 		}
 		Show(panes, Panes[which], f, PropPaint::White);
@@ -4863,7 +5011,7 @@ private:
 		ClearFloor(Region::Birch, K, Birch.ToWorld(Spot(4, 3, K, 125, 120))); // the luggage stays
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{580, 110}});
-		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, false, 800, 400, 1175, {{640, 130}}); // the way out from below the hanging slab
 		AddWall(g, true, 876, 400, 800);
 		AddWall(g, true, 250, -800, 400, {{-600, 100}, {60, 110}});
 		AddWall(g, false, -794, 0, 250);
@@ -5005,7 +5153,8 @@ private:
 		ClearFloor(Region::Birch, K);
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{600, 130}});
-		AddWall(g, false, 800, -400, 1175);
+		AddWall(g, false, 800, -400, 0); // from 0 to 400 the wall of the stairs stands there already
+		AddWall(g, false, 800, 400, 1175);
 		// The kitchen stands in the middle: the guests' tables on both sides of it, and a short cut through it.
 		AddWall(g, false, -40, 330, 850, {{460, 120}});
 		AddWall(g, false, -520, 330, 850, {{720, 120}});
@@ -6248,10 +6397,10 @@ private:
 				// Left with the lights on and the driver's door open.
 				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
 				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
-				Add(car, {58, 90, 30}, {64, 175, 92}, body);
+				Add(car, {58, -195, 30}, {64, -90, 92}, body);
 			}
 			// The ground of the street lies two centimetres lower than the floors.
-			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, 1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
+			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, -1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
 		}
 		// Street lamps, most of them still lit.
 		for (double x = x0 + 500; x < x1; x += 1100)

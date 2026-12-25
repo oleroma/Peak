@@ -8,7 +8,7 @@ namespace PeakCore
 class SentryWatch
 {
 public:
-	static constexpr double FirstLookAway = 3.5; // after the player first saw him, to get back behind the corner
+	static constexpr double FirstLookAway = 5.0; // after the player first saw him: to understand, and to get back behind the corner
 	static constexpr double LookAway = 7.0;
 	static constexpr double Turning = 0.9;
 	static constexpr double Watching = 3.5;

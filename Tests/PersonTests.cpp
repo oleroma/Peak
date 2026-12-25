@@ -392,7 +392,8 @@ void TestShoulderedArm()
 				BodyPose pose;
 				Gait gait;
 				GaitInput stand;
-				stand.Hold = stand.Aim = 1.0;
+				stand.Hold = stand.Aim = stand.Shouldered = 1.0;
+				stand.Stance = GunStance(id);
 				pose.Lean.AngleDeg = lean;
 				pose.Lean.Posture.Crouch = crouch;
 				for (int i = 0; i < 90; ++i)
