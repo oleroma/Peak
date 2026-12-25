@@ -27,13 +27,23 @@ def slab(lo, hi, look, tile):
     return o
 
 
-def stage(light="day", long=3000, deep=400):
+def stage(light="day", long=3000, deep=400, hole=None):
+    """`hole` is (x0, y0, x1, y1) in the pavement, for stairs down."""
     s = street.studio(light)
-    street.ground("asphalt_02", 300, z=-12, reach=5000)
+    street.ground("asphalt_02", 300, z=-12 if not hole else -200, reach=5000)
+    if hole:
+        slab((-1500, 0.5, -40), (1500, 1500, -12), "asphalt_02", 300)
     x = -long / 2
     while x < long / 2:  # flags of 150 cm with open joints
         for y in range(0, int(deep), 150):
-            slab((x + 0.5, -y - 150 + 0.5, -10), (x + 149.5, -y - 0.5 - (16 if y == 0 else 0), 1.2), "concrete_pavement", 260)
+            a, b = [x + 0.5, -y - 150 + 0.5], [x + 149.5, -y - 0.5 - (16 if y == 0 else 0)]
+            parts = [(a, b)]
+            if hole and a[0] < hole[2] and b[0] > hole[0] and a[1] < hole[3] and b[1] > hole[1]:
+                u0, u1, v0, v1 = max(a[0], hole[0]), min(b[0], hole[2]), max(a[1], hole[1]), min(b[1], hole[3])
+                parts = [((a[0], a[1]), (u0, b[1])), ((u1, a[1]), (b[0], b[1])), ((u0, a[1]), (u1, v0)), ((u0, v1), (u1, b[1]))]
+            for lo, hi in parts:
+                if hi[0] - lo[0] > 1 and hi[1] - lo[1] > 1:
+                    slab((*lo, -10), (*hi, 1.2), "concrete_pavement", 260)
         slab((x + 0.4, -15.5, -14), (x + 149.6, 0, 1.2), "concrete_floor_02", 200)
         x += 150
     return s
