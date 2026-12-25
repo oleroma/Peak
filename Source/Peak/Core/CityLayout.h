@@ -681,6 +681,18 @@ private:
 				shell.push_back({low, high, b.Material});
 			}
 		}
+		if (where == Region::Birch && k == BirchStoreys - 1)
+		{
+			// The slab above the highest storey is a terrace, which BuildShells() lays later.
+			for (int n = 0; n < Tiles * Tiles; ++n)
+			{
+				const double x = TileStart(n / Tiles), y = TileStart(n % Tiles);
+				if (!IsStair(n / Tiles, n % Tiles))
+				{
+					shell.push_back({{x, y, StoreyHeight - SlabThickness}, {x + Tile, y + Tile, StoreyHeight}, Surface::Concrete});
+				}
+			}
+		}
 		++SetCount;
 		Furnished.insert(static_cast<int>(where) * 100 + k);
 		const auto solid = [this](const Frame& at, const std::vector<ModelBox>& boxes)

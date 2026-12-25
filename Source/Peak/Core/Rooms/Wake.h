@@ -14,6 +14,7 @@ inline void WakeFlat(RoomKit& r)
 	look.Walls = "PaintGreenDeep";
 	look.Floor = "FloorHerringbone";
 	look.SkirtingHigh = 11;
+	look.Cornice = "PaintWhite";
 	r.Room(414, 66, 876, 400, look);
 	look.Walls = "PaintWarm";
 	r.Room(494, -90, 706, 66, look);
@@ -113,6 +114,7 @@ inline void WakeCorridor(RoomKit& r)
 	look.Lower = "PanelWalnut";
 	look.LowerTo = 112;
 	look.Floor = "CarpetHotel";
+	look.Cornice = "PaintWhite";
 	look.Skirting = "PanelWalnut";
 	r.Room(-1200, -316, 876, -84, look);
 	LineWindows(r, Way::North, -316, -84, look.Walls);
