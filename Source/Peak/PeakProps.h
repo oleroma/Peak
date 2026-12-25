@@ -34,8 +34,8 @@ private:
 		int32 Instance = 0; // in that batch
 	};
 
-	/** The line of Core/PropRig.h whose real model is there to be drawn at this place, INDEX_NONE when the generated one is needed. */
-	static int32 RealOf(const PeakCore::PropPlace& Place);
+	/** The line of Core/PropRig.h whose real model is there to be drawn, INDEX_NONE when the generated one is needed. */
+	static int32 RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint);
 	UStaticMesh* ModelOf(PeakCore::PropKind Kind);
 	UMaterialInstanceDynamic* MaterialOf(const PeakCore::PropLook& Look);
 

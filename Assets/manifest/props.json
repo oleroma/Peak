@@ -1185,8 +1185,8 @@
   "files": [
    {
     "path": "Props/PoolTable/PoolTable.glb",
-    "sha256": "d0c0afec17ed9b169f4c2c68685f2bdacc0978a923155f684e6e6496a50b312d",
-    "bytes": 204364
+    "sha256": "3c0fc8dd66ea53cf91e3ca417069fdd0b8a426a7f66f414dc45faf267022c8c9",
+    "bytes": 204716
    },
    {
     "path": "Props/PoolTable/color.jpg",
@@ -1252,23 +1252,23 @@
   "files": [
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA.glb",
-    "sha256": "43b9e50f3f3ddcdbe4ffb5da36d8a9960ef7f55fb62c69c97b8830cce22504c6",
-    "bytes": 161396
+    "sha256": "43371d4a8986d706b9eeeb22ad6eae42d2be064a7cad0adcdde4c862f8ae1a18",
+    "bytes": 169144
    },
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA_color.jpg",
-    "sha256": "ae6252548b7b5681fcfe17f4b415a15416940f984e3d492cd2c5a0c37e6946f6",
-    "bytes": 178250
+    "sha256": "c2e8b6b800d4f08cb833c1beec36d22f1b449a42382ba73ae3b4ce207397a521",
+    "bytes": 189155
    },
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA_normal.jpg",
-    "sha256": "448ce2a712e60b1ac9c9d5cea221a4977c71cc55ff8222a03db035fef5febf1d",
-    "bytes": 294609
+    "sha256": "36257cd9440c34d33cfc9ae7aa637fbfe9e876f38b28d39cfd3e81f507615863",
+    "bytes": 299952
    },
    {
     "path": "Props/ConcreteSlabA/ConcreteSlabA_orm.jpg",
-    "sha256": "0f20ee53d02f958ef614ccc8629483c14172fff5d75d4c5bfe2d6adc968eb653",
-    "bytes": 150845
+    "sha256": "d069e429d162a7090e917df3ebe57fa4e90b69044095e6d02a7b89f99e1e17ed",
+    "bytes": 167077
    }
   ],
   "main": "Props/ConcreteSlabA/ConcreteSlabA.glb",
@@ -1294,7 +1294,45 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3501,
+  "triangles": 3662,
+  "hit_boxes_cm": [
+   [
+    [
+     -75.0,
+     -55.0,
+     -17.0
+    ],
+    [
+     28.5,
+     28.6,
+     17.0
+    ]
+   ],
+   [
+    [
+     28.5,
+     -24.2,
+     -17.0
+    ],
+    [
+     75.0,
+     55.0,
+     17.0
+    ]
+   ],
+   [
+    [
+     -42.0,
+     28.6,
+     -17.0
+    ],
+    [
+     28.5,
+     55.0,
+     17.0
+    ]
+   ]
+  ],
   "box_cm": [
    [
     -75.0,
@@ -1319,23 +1357,23 @@
   "files": [
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB.glb",
-    "sha256": "d7a6a1c80c320ece84da8542865479d3add0a87f919993b3c4fe98d788affafa",
-    "bytes": 148080
+    "sha256": "c5e70bdaab9548544ab222e9bea5b4edcc855f0d463869209e839febfca1f5b4",
+    "bytes": 159680
    },
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB_color.jpg",
-    "sha256": "2f29baa7dee58e79b19aa048444750d634396e3d29a4f29578e949f106169412",
-    "bytes": 174058
+    "sha256": "e61b12c066c46a52f6e06b8187c236d91e3e688db7a167528b3df0c4e8267f55",
+    "bytes": 184735
    },
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB_normal.jpg",
-    "sha256": "9f142709b9ac7fc7c2aa212e89ac2dcfecc8d4e19bc845307f4179800be702ad",
-    "bytes": 328764
+    "sha256": "211689bade30dfdfc9fb1e0e521e2f876f8848c39a8d43cec14c35fc050a0d90",
+    "bytes": 313991
    },
    {
     "path": "Props/ConcreteSlabB/ConcreteSlabB_orm.jpg",
-    "sha256": "4a9c5b1d5b5d87dc9afe36679fe5d4d129d8c828b0e3c6234cb4cb9db919c659",
-    "bytes": 129396
+    "sha256": "0fdb5fbd69cd195f6f03ff05af7d636b3dd3a93e9c9af6556efd5e17b77272c1",
+    "bytes": 163883
    }
   ],
   "main": "Props/ConcreteSlabB/ConcreteSlabB.glb",
@@ -1361,7 +1399,45 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3239,
+  "triangles": 3407,
+  "hit_boxes_cm": [
+   [
+    [
+     -75.0,
+     -34.1,
+     -17.0
+    ],
+    [
+     75.0,
+     23.1,
+     17.0
+    ]
+   ],
+   [
+    [
+     -39.0,
+     23.1,
+     -17.0
+    ],
+    [
+     43.5,
+     55.0,
+     17.0
+    ]
+   ],
+   [
+    [
+     -6.0,
+     -55.0,
+     -17.0
+    ],
+    [
+     55.5,
+     -34.1,
+     17.0
+    ]
+   ]
+  ],
   "box_cm": [
    [
     -75.0,
@@ -1386,23 +1462,23 @@
   "files": [
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC.glb",
-    "sha256": "b11c77bbc47026db77bd1e9aa86ff97c5490c84fbd61c732c2e3e7ee89a19713",
-    "bytes": 170808
+    "sha256": "e7482af0395b0e71dd2ad041d9e8df8d7c7d0acc1fb71764ad80133d4339efe3",
+    "bytes": 170464
    },
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC_color.jpg",
-    "sha256": "6c772b2dc1e736f11f56ea5a9eacdf0fdf0d5f46a7e0c4dd2b33d2614a7ff76c",
-    "bytes": 175891
+    "sha256": "48ddc31e304490a9dc18b456e0619bb4a4d67f3085f641166ca2c5220d6910f8",
+    "bytes": 191510
    },
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC_normal.jpg",
-    "sha256": "d9186b98facd5cb18d92b0b41e3b23cf0f519c4393269c8bf102de589078e69c",
-    "bytes": 338510
+    "sha256": "2451cf58c2e8099958fca493c3d6169ee1ae81f0fbf2705a29f6f6fbe7e936e1",
+    "bytes": 325245
    },
    {
     "path": "Props/ConcreteSlabC/ConcreteSlabC_orm.jpg",
-    "sha256": "7ede02c02cd721745df26ff5e015778756af62345302daa75f9ad7262ab2b5ee",
-    "bytes": 141800
+    "sha256": "850df666f20285dde3484c845eb5bd3a1549de040a785d84d22b37e366e7a086",
+    "bytes": 175476
    }
   ],
   "main": "Props/ConcreteSlabC/ConcreteSlabC.glb",
@@ -1428,7 +1504,45 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 3555,
+  "triangles": 3674,
+  "hit_boxes_cm": [
+   [
+    [
+     -75.0,
+     -44.0,
+     -17.0
+    ],
+    [
+     -9.0,
+     55.0,
+     17.0
+    ]
+   ],
+   [
+    [
+     -9.0,
+     -55.0,
+     -17.0
+    ],
+    [
+     42.0,
+     37.4,
+     17.0
+    ]
+   ],
+   [
+    [
+     42.0,
+     -31.9,
+     -17.0
+    ],
+    [
+     75.0,
+     18.7,
+     17.0
+    ]
+   ]
+  ],
   "box_cm": [
    [
     -75.0,
@@ -1498,12 +1612,12 @@
   "box_cm": [
    [
     -96.8,
-    -95.8,
+    -92.8,
     -1.0
    ],
    [
     94.8,
-    92.8,
+    95.8,
     5.9
    ]
   ]

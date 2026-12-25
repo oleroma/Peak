@@ -78,7 +78,7 @@ MODELS = {
     "CafeChair": dict(source="cafe", file="outdoor_table_chair_set_01_1k.gltf", yaw=-90, tris=3700, size=512, pick="chair_01$"),
     "Extinguisher": dict(source="extinguisher", file="korean_fire_extinguisher_01_1k.gltf", tris=2500, size=512, rules={"glass": "drop"}, body=lambda a, b: a[0] > -10 and b[0] < 10, stand=lambda a, b: b[2] < 20),
     "ServerRack": dict(source="rack", file="rack.glb", tris=8000, size=1024),
-    "PoolTable": dict(source="pool", file="scene.gltf", tris=6000, size=1024),
+    "PoolTable": dict(source="pool", file="scene.gltf", tris=6000, size=1024, body=lambda a, b: True, stand=lambda a, b: a[2] > 118),  # its cue hangs in the air
     "Suitcase": dict(source="suitcase", file="scene.gltf", tris=4000, size=512, drop=r"^Sweep_2|^Cube_Mat", recolour={"Mat.1": (0.018, 0.026, 0.045, 1.0)}),
     "Locker": dict(source="locker", file="sf_locker.gltf", tris=3500, size=1024),
     "CarSedan": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=20000, size=512, car=True),

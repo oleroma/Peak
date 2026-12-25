@@ -47,7 +47,7 @@ int main()
 	const CityLayout city;
 	const CityLayout::Scene& p = city.Places;
 	std::printf("%zu blocks\n", city.Blocks.size());
-	EXPECT(city.Blocks.size() < 28000);
+	EXPECT(city.Blocks.size() < 29000);
 
 	EXPECT(Reach(city, p.Sorting, Region::Birch, 28) < 200);
 	EXPECT(Reach(city, p.DrilledColumns, Region::Wreck, 17) < 200);
