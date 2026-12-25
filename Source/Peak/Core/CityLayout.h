@@ -6328,13 +6328,13 @@ private:
 		bandage({530, 60}, 75);
 
 		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, OfficeStorey, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
-		crew(MP5A3, {-90, -260}, {540, -260}, {-730, 0}, {220, 260});
+		crew(MP5A3, {-90, 0}, {540, -260}, {-730, 0}, {220, 260});
 		crew(Glock17, {200, -985}, {500, -600}, {820, -700}, {900, -290});
 		rounds(Glock17, 10, {860, -1130}, 90);
 		bandage({480, 1080}, 76);
 
 		stop("hotel", "This way is blocked too. Cross over.", Region::Birch, HotelStorey, Tension::Fight, {-560, -680}, {-650, -295}, {445, 698}, {200, -295}, {-200, 130});
-		crew(MP5A3, {850, -300}, {-650, -295}, {200, -295}, {600, 80});
+		crew(MP5A3, {460, -100}, {-650, -295}, {200, -295}, {600, 80});
 		crew(MP5A3, {200, -60}, {-60, -110}, {-320, 270}, {-800, -100});
 		rounds(MP5A3, 20, {-950, 300}, 55);
 		bandage({460, 330}, 74);
@@ -6391,11 +6391,11 @@ private:
 		bandage({1000, 600}, 0);
 
 		stop("quiet crossing", "Blocked again. Cross over.", Region::Alder, QuietStorey, Tension::Uneasy, {620, 560}, {600, 200}, {-445, -502});
-		crew(MP5A3, {-600, -200}, {200, -200}, {-600, 200}, {200, 200});
+		crew(MP5A3, {-200, -200}, {600, 200}, {-600, -200}, {200, -200});
 
 		stop("parking deck", "Get out of here.", Region::Alder, DeckStorey, Tension::Worst, {-600, -640}, {-650, -300}, {445, 698}, {-300, -250}, {-60, -985});
 		crew(M4A1, {430, -210}, {-650, -230}, {400, 100}, {430, -960});
-		crew(M870, {-60, -985}, {-540, -985}, {68, -640}, {-650, -300});
+		crew(M870, {0, -860}, {-540, -985}, {68, -640}, {-650, -300});
 		crew(AKM, {840, 330}, {430, -210}, {1040, 0}, {500, 470});
 		rounds(M4A1, 10, {300, 330}, 0);
 		rounds(M870, 4, {-660, -110}, 0);
@@ -6411,6 +6411,8 @@ private:
 		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, 775}, {-2700, -25}, {500, -425}); // past the last tables of the cafe, under a lamp
 		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
 		crew(M4A1, {-1150, 325}, {-3100, 775}, {-1100, 775}, {-1900, -25});
+		// Among the stopped cars nobody sees the first one well. This one stands by the last of them and has whoever hides there from the front.
+		crew(M4A1, {-200, -450}, {-3100, 775}, {-200, -450}, {-200, -450});
 		bandage({-2500, 775}, 0);
 	}
 
