@@ -333,6 +333,43 @@ void TestHands()
 	}
 }
 
+/** Each hand closes on the gun it holds: fingers lie along the handguard and reach round the grip, instead of a fist beside it. */
+void TestFingersOnEachGun()
+{
+	// The handguard as drawn, across and up and down, where the hand lies.
+	struct Guard { WeaponId Id; double Half, Low, High; };
+	const auto joint = [](WeaponId id, int side, PersonBones::SideBone bone)
+	{
+		const GunHold hold = Holding(BodyPose(), id, 0, 1);
+		return PersonRig::SeenFrom(hold.Gun, PosePerson(PlaceBody(BodyPose(), hold), hold)[static_cast<size_t>(PersonBones::Of(bone, side))].At).Origin;
+	};
+	for (const Guard& g : {Guard{WeaponId::M4A1, 2.6, -2.5, 2.5}, Guard{WeaponId::AKM, 2.4, -3.4, 3.7}, Guard{WeaponId::MP5A3, 2.4, -3.3, 3.7}, Guard{WeaponId::M870, 2.0, -5.2, 1.2}})
+	{
+		const auto away = [&](const Vec3& p) { return std::hypot(std::max(std::fabs(p.y) - g.Half, 0.0), std::max({g.Low - p.z, p.z - g.High, 0.0})); };
+		for (const auto bone : {PersonBones::Index2, PersonBones::Index3, PersonBones::Middle2, PersonBones::Middle3, PersonBones::Ring2, PersonBones::Ring3, PersonBones::Pinky3})
+		{
+			const Vec3 at = joint(g.Id, 0, bone);
+			EXPECT(at.y > 1.5 && away(at) > .25 && away(at) < 2.9); // half a finger is .8 and a knuckle stands out a little
+		}
+		const Vec3 thumb = joint(g.Id, 0, PersonBones::Thumb3);
+		EXPECT(thumb.y < -1.5 && away(thumb) > .25 && away(thumb) < 2.4);
+	}
+	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
+	{
+		const WeaponId id = static_cast<WeaponId>(w);
+		EXPECT(joint(id, 1, PersonBones::Middle3).y < 1.0);  // round the front of the grip
+		EXPECT(joint(id, 1, PersonBones::Thumb3).y < -1.0);  // and the thumb over its back
+		const Vec3 index = joint(id, 1, PersonBones::Index3);
+		EXPECT(index.x > -1.5 && index.x < 4.5 && index.z < -2.0 && index.z > -7.0); // in the trigger guard
+		for (const bool left : {false, true})
+		{
+			const HandPose& hand = GunHand(id, left);
+			EXPECT(Length(Cross(hand.Wrist.X, hand.Wrist.Y) - hand.Wrist.Z) < 1e-6);
+			EXPECT(Length(hand.Wrist.Origin - PersonData::Hand(HoldOf(id, left).Shape).Wrist.Origin) < 6.0); // the arm that can be hit ends there
+		}
+	}
+}
+
 /** Aiming a pistol, each hand stands on its own side and its forearm leaves the view to its own side, not up the middle. */
 void TestPistolIsSeen()
 {
@@ -412,6 +449,7 @@ int main()
 	TestOnTheCapsules("guest", GuestManSkin);
 	TestNothingInvisible(CrewSkin);
 	TestHands();
+	TestFingersOnEachGun();
 	TestPistolIsSeen();
 	TestReload();
 	return Report();
