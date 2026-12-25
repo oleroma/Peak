@@ -5,11 +5,13 @@ import sys; sys.path.insert(0,str(ROOT/'Tools'/'assets'))
 import glb,numpy as np,struct
 for n in ('Crew','GuestMan','GuestWoman','PlayerArms'):
     m=glb.Model(ROOT/f'Assets/Built/People/{n}/{n}.glb'); joints=[m.list('nodes')[j]['name'] for j in m.list('skins')[0]['joints']]
+    lined=m.json['asset'].get('extras',{}).get('lined',{})
     P,J,W,F,M,base=[],[],[],[],[],0
     for k,p in enumerate(m.list('meshes')[0]['primitives']):
         g=lambda a,w: np.array(m.accessor(p['attributes'][a])).reshape(-1,w)
         v=g('POSITION',3)[:,[0,2,1]]*100; f=np.array(m.accessor(p['indices'])).reshape(-1,3)
-        P.append(v); J.append(g('JOINTS_0',4)); W.append(g('WEIGHTS_0',4)); F.append(f+base); M.append(np.full(len(f),k)); base+=len(v)
+        f=f[:len(f)-lined.get(m.list('materials')[p['material']]['name'],0)]; v=v[:f.max()+1] # not the inner face that lining.py adds
+        P.append(v); J.append(g('JOINTS_0',4)[:len(v)]); W.append(g('WEIGHTS_0',4)[:len(v)]); F.append(f+base); M.append(np.full(len(f),k)); base+=len(v)
     P,J,W,F,M=map(np.concatenate,(P,J,W,F,M))
     # weld and find pieces
     key=np.round(P,2); _,w=np.unique(key,axis=0,return_inverse=True); w=w.ravel(); par=np.arange(w.max()+1)
