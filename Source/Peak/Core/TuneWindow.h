@@ -556,7 +556,7 @@ private:
 		else if (row.Of)
 		{
 			const std::string unit = *row.Of->Unit ? std::string(" ") + row.Of->Unit : std::string();
-			note = "Default " + row.Of->TextOf(row.Of->Default) + unit + ". " + row.Of->Note;
+			note = "Default: " + row.Of->TextOf(row.Of->Default) + unit + ". " + row.Of->Note;
 		}
 		else if (row.Kind == RowKind::Action)
 		{
