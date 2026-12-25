@@ -612,13 +612,8 @@ inline void CityLayout::AddStoppedCar(const Frame& at, double fate, bool parked)
 		AddFire(at.Origin + Vec3{0, 0, 110}, 90, true);
 		return;
 	}
-	if (parked && kind > 0.78) // the shapes that Vehicles.h does not have
-	{
-		static constexpr Surface Paints[] = {Surface::White, Surface::Steel, Surface::Steel, Surface::Fabric, Surface::DarkConcrete, Surface::Asphalt, Surface::Asphalt};
-		AddCar(at, Paints[static_cast<size_t>(paint * 7.0)], false, false, 1.0 + Luck(at.Origin) * 1.999);
-		return;
-	}
-	const VehicleSpec& v = kind < (parked ? 0.04 : 0.30) ? Vehicles::CarTaxi : kind > (parked ? 0.70 : 0.90) ? Vehicles::DeliveryVan : !parked && kind > 0.86 ? Vehicles::CarPolice : Vehicles::CarSaloon;
+	static const VehicleSpec* const Usual[] = {&Vehicles::CarSaloon, &Vehicles::CarHatchback, &Vehicles::CarSuv, &Vehicles::CarSaloon, &Vehicles::CarEstate, &Vehicles::CarPickup, &Vehicles::CarHatchback, &Vehicles::CarSuv};
+	const VehicleSpec& v = kind < (parked ? 0.04 : 0.30) ? Vehicles::CarTaxi : kind > (parked ? 0.88 : 0.90) ? Vehicles::DeliveryVan : !parked && kind > 0.86 ? Vehicles::CarPolice : *Usual[static_cast<size_t>(Luck(at.Origin, 11) * 8.0)];
 	AddVehicle(v, at, open, lit, paint);
 }
 
@@ -685,10 +680,10 @@ inline void CityLayout::CloseStreets()
 /** From either door to the cafe at the far end: cars to go between, the last lamps, and then nothing more to get past. */
 inline void CityLayout::BuildLastStretch()
 {
-	struct Stopped { double X, Y, Turn; Surface Body; bool Lit, Open; };
-	static constexpr Stopped Cars[] = {
-		{-2900, 565, 0.4, Surface::White, true, true}, {-3322, 257, -0.2, Surface::Steel, false, false}, {-2110, -215, 2.9, Surface::Fabric, false, true},
-		{-1310, -235, 0.1, Surface::DarkConcrete, true, true}, {-890, 175, -0.4, Surface::Steel, false, false}};
+	struct Stopped { double X, Y, Turn; const VehicleSpec& Kind; bool Lit, Open; double Paint; };
+	static const Stopped Cars[] = {
+		{-2900, 565, 0.4, Vehicles::CarSaloon, true, true, 0.1}, {-3322, 257, -0.2, Vehicles::CarSuv, false, false, 0.4}, {-2110, -215, 2.9, Vehicles::CarEstate, false, true, 0.6},
+		{-1310, -235, 0.1, Vehicles::CarHatchback, true, true, 0.8}, {-890, 92, 0.06, Vehicles::WreckBurntSaloon, false, false, 0.0}};
 	const Frame& street = Plan.Last;
 	const auto free = [&](const Vec3& spot)
 	{
@@ -702,7 +697,7 @@ inline void CityLayout::BuildLastStretch()
 	{
 		if (free({c.X, c.Y, 0}))
 		{
-			AddCar(Place(street, {c.X, c.Y, 0}, c.Turn), c.Body, c.Lit, c.Open);
+			AddVehicle(c.Kind, Place(street, {c.X, c.Y, 0}, c.Turn), c.Open, c.Lit, c.Paint);
 		}
 	}
 	// A bus with its lights on, and a delivery van with its hold open and lit: tall enough to stand behind.
@@ -722,7 +717,7 @@ inline void CityLayout::LightTheLastPost()
 	const Frame& street = Plan.Last;
 	const double fronts = -Plan.Streets[static_cast<size_t>(Plan.StreetAt(street.Origin))].Half, pavement = StreetPlan::Pavement - StreetPlan::Ground;
 	AddVehicle(Vehicles::BoxLorry, Place(street, {-690, -85, 0}), false, true, 0);
-	AddFire(street.ToWorld({-890, 175, 0}), 90);
+	AddFire(street.ToWorld({-925, 110, 90}), 110, true);
 
 	// What falls out of three shop windows. The lamps themselves hang inside, so nothing is seen here.
 	const size_t shops = Blocks.size();
