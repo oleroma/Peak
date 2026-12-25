@@ -419,7 +419,7 @@ def guard(name, soldiers, plan):
                     arrays[k].append(a)
                 start += len(p["points"])
                 kind = LABELS[s.key].get(i, "gear")
-                loose.append(np.full(len(p["tris"]), kind == "gear"))
+                loose.append(np.full(len(p["tris"]), kind == "gear") | HANGS.get((s.key, i), lambda at: np.zeros(len(at), bool))(p["points"][p["tris"]].mean(1)))
                 label += [kind] * len(p["points"])
         arrays = [np.concatenate(a) for a in arrays]
         loose = np.concatenate(loose)
@@ -436,6 +436,10 @@ def guard(name, soldiers, plan):
 # What the parts are, for the tests. All others are gear: pouches, headsets and goggles, which a bullet passes without harm.
 LABELS = {"tac": {0: "skin", 1: "balaclava", 4: "vest", 5: "shirt", 6: "balaclava", 8: "trousers", 9: "arm", 10: "vest", 2: "vest", 13: "shoes"},
           "swat": {0: "shoes", 1: "balaclava", 2: "skin", 3: "skin", 4: "balaclava", 6: "vest", 7: "arm"}, "forest": {0: "balaclava", 1: "vest", 2: "vest"}, "gloves": {0: "arm"}, "eyes": {0: "skin"}, "band": {0: "vest"}}
+
+
+# Gear that is of one piece with the clothes: the operator's pack with its loose straps.
+HANGS = {("swat", 6): lambda at: (at[:, 0] < -17) & (at[:, 2] > 99) & (at[:, 2] < 125)}
 
 
 def entry(name, how, sections, files):

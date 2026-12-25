@@ -307,8 +307,8 @@ void TestCorners()
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}, 250.0).Hit);
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {1, 0, 0}).Hit);
 	EXPECT(Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}).Struck(Organ::Brain));
-	// The top of the helmet, over the skull.
-	const TissueTrack rim = Shoot(who, outline, who.Bones[PersonBones::Head].At.Point({0, 0, 180.2}) + Vec3{300, 0, 0}, {-1, 0, 0});
+	// The top of the helmet, over the skull. The first guard wears a cap, the fourth a helmet.
+	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 3), who.Bones[PersonBones::Head].At.Point({0, 0, 180.2}) + Vec3{300, 0, 0}, {-1, 0, 0});
 	EXPECT(rim.Hit && rim.EntryZone == Zone::Head && !rim.Struck(Organ::Brain));
 	// Left is left.
 	for (const Attire outfit : {Attire::Player, Attire::Guest, Attire::GuestLongHair, Attire::Crew})

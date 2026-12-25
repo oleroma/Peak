@@ -37,7 +37,7 @@ for f,n in order:
         if not l.startswith('\t{'): continue
         l=l.split('//')[0].rstrip()
         m=re.match(r'\t\{(\w+), (\{.*?\}), (\w+), (\{.*?\}), ([\d.]+), Zone::(\w+), (\w+)\},',l); a,A,b,B,r,z,both=m.groups()
-        c=lambda x: x if x in('Head','Neck','Torso','Hips') else f'R({x})'
+        c=lambda x: x if x in('Head','Neck','Torso','Hips','Belly') else 'Right'+x if x in('Clavicle','Toes') else f'R({x})'
         z={'Arm':'RightArm','Leg':'RightLeg'}.get(z,z)
         A,B=(re.sub(r'(\d)\.0\b',r'\1',x).replace('-0,','0,').replace('-0}','0}') for x in (A,B))
         s+=f'\t\t{{{c(a)}, {A}, {c(b)}, {B}, {r}, Zone::{z}, {both}}},\n'
@@ -90,7 +90,7 @@ inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPos
 		return now.At.Point({Dot(d, rest.X), Dot(d, rest.Y), Dot(d, rest.Z) * now.Stretch}); // as the skin is
 	};
 	const auto left = [](const Vec3& p) { return Vec3{p.x, -p.y, p.z}; };
-	const auto leftBone = [](int bone) { return bone >= FirstSide ? bone - PerSide : bone; };
+	const auto leftBone = [](int bone) { return bone == RightClavicle || bone == RightToes ? bone - 1 : bone >= FirstSide && bone < Belly ? bone - PerSide : bone; };
 	for (const OutlinePart& part : parts)
 	{
 		out.push_back({carried(part.BoneA, part.A), carried(part.BoneB, part.B), part.Radius, part.Id});
