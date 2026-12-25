@@ -170,10 +170,16 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 	return Material;
 }
 
+UStaticMesh* APeakProps::MeshOf(int32 Rig)
+{
+	const PeakCore::PropRig& Line = PeakCore::GetPropRig(Rig);
+	return PeakAssets::Mesh(UTF8_TO_TCHAR(Line.Asset), UTF8_TO_TCHAR(Line.Part));
+}
+
 int32 APeakProps::RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint)
 {
 	const int32 Rig = PeakCore::FindPropRig(Kind, Paint);
-	return Rig >= 0 && PeakAssets::Mesh(UTF8_TO_TCHAR(PeakCore::GetPropRig(Rig).Asset)) ? Rig : INDEX_NONE;
+	return Rig >= 0 && MeshOf(Rig) ? Rig : INDEX_NONE;
 }
 
 bool APeakProps::Build(const PeakCore::CityLayout& City)
@@ -208,6 +214,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			GlassSets.Add(B.Prop);
 		}
 	}
+	const FName PaintSlot(TEXT("Paint")), GlassSlot(TEXT("Glass")); // of real cars
 	constexpr int32 PaintCount = static_cast<int32>(PropPaint::Count);
 	TMap<int32, int32> BatchOf; // kind, colour or real model, and moment
 	TArray<TArray<FTransform>> Places;
@@ -218,10 +225,14 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 	for (const PropPlace& Place : City.Props)
 	{
 		const int32 Real = RealOf(Place.Kind, Place.Paint);
-		const bool bPainted = Real == INDEX_NONE && Finishes[static_cast<int32>(Place.Kind)].Contains(static_cast<int32>(PropFinish::Paint));
+		if (Real != INDEX_NONE && GetPropRig(Real).Nothing)
+		{
+			continue;
+		}
+		const bool bPainted = Real == INDEX_NONE ? Finishes[static_cast<int32>(Place.Kind)].Contains(static_cast<int32>(PropFinish::Paint)) : MeshOf(Real)->GetMaterialIndex(PaintSlot) != INDEX_NONE;
 		const int32 Paint = bPainted ? static_cast<int32>(Place.Paint) : 0;
-		const int32 Dress = Real == INDEX_NONE ? Paint : PaintCount + Real;
-		const int32 Key = (static_cast<int32>(Place.Kind) * (PaintCount + PropRigCount) + Dress) * static_cast<int32>(Moment::Count) + static_cast<int32>(Place.When);
+		const int32 Dress = (Real + 1) * PaintCount + Paint; // INDEX_NONE is -1
+		const int32 Key = (static_cast<int32>(Place.Kind) * (PropRigCount + 1) * PaintCount + Dress) * static_cast<int32>(Moment::Count) + static_cast<int32>(Place.When);
 		int32& Batch = BatchOf.FindOrAdd(Key, INDEX_NONE);
 		if (Batch == INDEX_NONE)
 		{
@@ -256,13 +267,30 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		Mesh->SetupAttachment(RootComponent);
 		Mesh->SetMobility(Changes[Batch] ? EComponentMobility::Movable : EComponentMobility::Static);
 		const bool bReal = Reals[Batch] != INDEX_NONE;
-		Mesh->SetStaticMesh(bReal ? PeakAssets::Mesh(UTF8_TO_TCHAR(GetPropRig(Reals[Batch]).Asset)) : Models[static_cast<int32>(Kind)].Get());
+		Mesh->SetStaticMesh(bReal ? MeshOf(Reals[Batch]) : Models[static_cast<int32>(Kind)].Get());
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Mesh->SetCanEverAffectNavigation(false);
 		Mesh->SetCastShadow(PropShadow(Kind));
 		const int32 Sight = static_cast<int32>(PropSight(Kind) * Reach);
 		Mesh->SetCullDistances(Sight * 9 / 10, Sight);
 		const TArray<int32>& Slots = Finishes[static_cast<int32>(Kind)];
+		if (bReal)
+		{
+			// Only the paint and the panes of a car are ours. Panes made for one paint alone are not to be seen through.
+			const int32 Painted = Mesh->GetStaticMesh()->GetMaterialIndex(PaintSlot), Pane = Mesh->GetStaticMesh()->GetMaterialIndex(GlassSlot);
+			if (Painted != INDEX_NONE)
+			{
+				Mesh->SetMaterial(Painted, PaintMaterials[Paints[Batch]]);
+			}
+			if (Kind == PropKind::CarLights) // only the lenses
+			{
+				Mesh->SetMaterial(0, FinishMaterials[static_cast<int32>(PropFinish::Glow)]);
+			}
+			if (Pane != INDEX_NONE && GetPropRig(Reals[Batch]).Only == PropPaint::Count)
+			{
+				Mesh->SetMaterial(Pane, FinishMaterials[static_cast<int32>(PropFinish::Glass)]);
+			}
+		}
 		for (int32 Slot = 0; !bReal && Slot < Slots.Num(); ++Slot) // a real model brings its own materials
 		{
 			Mesh->SetMaterial(Slot, Slots[Slot] == static_cast<int32>(PropFinish::Paint) ? PaintMaterials[Paints[Batch]] : FinishMaterials[Slots[Slot]]);
