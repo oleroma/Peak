@@ -16,8 +16,8 @@ namespace HandLineTuning
 {
 inline TunedSwitch Seen{"Corners", "Helper line", true, "The direction of a gun that the eye cannot see, from the barrel on."};
 inline Tuned Length{"Corners", "Line length", 900.0, 100.0, 5000.0, 50.0, "cm", "It fades out on the way. It never shows what is there."};
-inline Tuned Bright{"Corners", "Line strength", .75, .1, 1.0, .05, "", "At the barrel."};
-inline Tuned Thick{"Corners", "Line thickness", .55, .1, 2.0, .05, "cm", ""};
+inline Tuned Bright{"Corners", "Line strength", .9, .1, 1.0, .05, "", "At the barrel."};
+inline Tuned Thick{"Corners", "Line thickness", .8, .1, 2.0, .05, "cm", ""};
 }
 
 /** One piece of the line on the screen. */
