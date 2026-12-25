@@ -25,16 +25,45 @@ struct SkinCedar
 			}
 			return;
 		}
-		if (tile.Is == WallTile::State::Whole || tile.Is == WallTile::State::Open)
+		const bool open = tile.Is == WallTile::State::Open;
+		for (int n = 0; n < 2; ++n)
 		{
-			for (int n = 0; n < 2; ++n)
+			const double x = n * Frames;
+			switch (tile.Is)
 			{
-				Put(n == 0 ? "Street/CedarFrameL" : "Street/CedarFrameR", tile, n * Frames, 10 + n, out);
-			}
-			if (tile.Is == WallTile::State::Whole)
+			case WallTile::State::Whole:
+			case WallTile::State::Open:
 			{
-				Blinds(tile, out);
+				const bool cracked = Roll(tile, 70 + n) < (open ? 0.36 : tile.Shaken ? 0.22 : 0.0);
+				Put(n == 0 ? cracked ? "Street/CedarFrameCrackL" : "Street/CedarFrameL" : cracked ? "Street/CedarFrameCrackR" : "Street/CedarFrameR", tile, x, 10 + n, out);
+				if (open && Roll(tile, 72 + n) < 0.8)
+				{
+					Put(n == 0 ? "Street/CedarShardsL" : "Street/CedarShardsR", tile, x, 74 + n, out);
+				}
+				break;
 			}
+			case WallTile::State::Stump:
+			{
+				static constexpr const char* Stumps[] = {"Street/CedarStumpA", "Street/CedarStumpB", "Street/CedarStumpC"};
+				const double high = tile.Seed + 0.24 * (Roll(tile, 76 + n) - 0.5); // the lower the parapet behind it, the lower the frame
+				Put(Stumps[high < 0.4 ? 0 : high < 0.72 ? 1 : 2], tile, x, 10 + n, out);
+				break;
+			}
+			case WallTile::State::Blind: Put("Street/CedarFrameShut", tile, x, 10 + n, out); break;
+			default: break;
+			}
+		}
+		if (tile.Is == WallTile::State::Whole)
+		{
+			Blinds(tile, out);
+		}
+		else if (open && Roll(tile, 78) < 0.35)
+		{
+			Put("Street/CedarBlindShort", tile, Roll(tile, 79) < 0.5 ? 102.5 : 297.5, 14, out); // one still hangs there, crooked
+		}
+		else if (tile.Is == WallTile::State::Stump && tile.At.Y.z < 0.12 && Roll(tile, 60) < 0.22)
+		{
+			Dangle(tile, 20.0 + 170.0 * Roll(tile, 61), out);
 		}
 		if (tile.Right == WallTile::End::Corner)
 		{

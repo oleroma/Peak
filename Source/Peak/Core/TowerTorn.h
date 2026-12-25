@@ -64,8 +64,9 @@ inline void Put(PlacedList& out, const char* model, const Frame& at, unsigned se
 	out.push_back(p);
 }
 
-/** Broken floor along an edge of any length. The pieces come 400, 200 and 100 cm long and are stretched a little to fit. */
-inline void Floor(const Frame& edge, double length, unsigned seed, PlacedList& out)
+/** Broken floor along an edge of any length. The pieces come 400, 200 and 100 cm long and are stretched a little to fit. They reach
+ *  up to 90 cm out over the edge, times `far`. */
+inline void Floor(const Frame& edge, double length, unsigned seed, PlacedList& out, double far = 1.0)
 {
 	static constexpr const char* Long[] = {"Street/TornEdge400A", "Street/TornEdge400B", "Street/TornEdge400C"};
 	static constexpr const char* Middle[] = {"Street/TornEdge200A", "Street/TornEdge200B", "Street/TornEdge200C"};
@@ -84,7 +85,7 @@ inline void Floor(const Frame& edge, double length, unsigned seed, PlacedList& o
 			kind = (kind + 1) % 3; // never the same one twice in a row
 		last = size == 1 ? -1 : kind;
 		const char* model = size == 4 ? Long[kind] : size == 2 ? Middle[kind] : "Street/TornEdge100A";
-		Put(out, model, On(edge, {-length * 0.5 + (done + size * 0.5) * 100.0 * stretch, 0, 0}), seed, k * 5u + 2u, {stretch, 1, 1});
+		Put(out, model, On(edge, {-length * 0.5 + (done + size * 0.5) * 100.0 * stretch, 0, 0}), seed, k * 5u + 2u, {stretch, far, 1});
 		done += size;
 	}
 }
@@ -216,5 +217,38 @@ inline void TornBelow(const DeckTile& bay, PlacedList& out)
 			Hang(FromFloor, Plumb(edge), 800.0, seed + 100u + static_cast<unsigned>(n), open, out);
 		}
 	}
+}
+
+/** A piece of floor that broke loose and is walked on: plates that cracked apart and hang together by their bars. `at` lies on its
+ *  surface in the middle of one end, x along it. `half` to both sides. */
+inline void TornWalk(const Frame& at, double length, double half, unsigned seed, PlacedList& out)
+{
+	using namespace TornParts;
+	static constexpr const char* Plates[] = {"Street/TornWalkA", "Street/TornWalkB", "Street/TornWalkC", "Street/TornWalkD", "Street/TornWalkE"};
+	constexpr double Long = 219.25, Half = 170.0;
+	const int count = std::max(1, static_cast<int>(std::lround(length / Long)));
+	const double each = length / count;
+	int last = -1;
+	for (int n = 0; n < count; ++n)
+	{
+		const unsigned question = 10u + static_cast<unsigned>(n) * 7u;
+		int kind = std::min(4, static_cast<int>(Luck(seed, question) * 5.0));
+		if (kind == last)
+		{
+			kind = (kind + 1 + static_cast<int>(Luck(seed, question + 1u) * 3.999)) % 5;
+		}
+		last = kind;
+		// It sagged a little where it cracked. Turned round, a plate fits just as well.
+		const double sink = (n == 0 || n == count - 1 ? 0.0 : -1.2 * Luck(seed, question + 2u));
+		Frame place = On(at, {(n + 0.5) * each, 0, sink}, Luck(seed, question + 3u) < 0.5 ? 0.0 : 3.14159265);
+		place = On(place, {0, 0, 0}, 0.0, (Luck(seed, question + 4u) - 0.5) * 0.008);
+		Put(out, Plates[kind], place, seed, question + 5u, {each / Long, half / Half, 1});
+	}
+}
+
+/** Crushed concrete where such a piece ran out on a floor. `at` on that floor, x up the slab. */
+inline void TornFoot(const Frame& at, double half, unsigned seed, PlacedList& out)
+{
+	TornParts::Put(out, "Street/TornWalkFoot", TornParts::On(at, {0, 0, 0}), seed, 80u, {1, half / 170.0, 1});
 }
 }

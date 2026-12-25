@@ -428,6 +428,310 @@
   ]
  },
  {
+  "id": "Street/CedarFrameCrackL",
+  "kind": "static_mesh",
+  "title": "Cedar, a cracked window frame",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarFrameCrackL/CedarFrameCrackL.glb",
+    "sha256": "0266538fc485e8903788bd829acbb95fd139c525ff3d27370f21e4a5dadc40b8",
+    "bytes": 424300
+   },
+   {
+    "path": "Street/CedarPictures/metal_color.jpg",
+    "sha256": "9455cdb263e20b41103e1e5f8cc6ff740149773b3d1427c89aa6790d0f0b686f",
+    "bytes": 100821
+   },
+   {
+    "path": "Street/CedarPictures/metal_normal.jpg",
+    "sha256": "5eb2eb18c5a16d516da9685eedf2899e186caeca141e282482fda9cdf5f9fc01",
+    "bytes": 28831
+   },
+   {
+    "path": "Street/CedarPictures/metal_orm.jpg",
+    "sha256": "75d725c9b77d0e68e624135a6c5946d75f7048a47843ccf9b510206b576e7986",
+    "bytes": 102749
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/CedarFrameCrackL/CedarFrameCrackL.glb",
+  "materials": {
+   "Alu": {
+    "color": "Street/CedarPictures/metal_color.jpg",
+    "normal": "Street/CedarPictures/metal_normal.jpg",
+    "orm": "Street/CedarPictures/metal_orm.jpg",
+    "tint": [
+     0.052,
+     0.043,
+     0.036
+    ],
+    "roughness": 0.95,
+    "metallic": 0.9
+   },
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   },
+   "Seal": {
+    "tint": [
+     0.011,
+     0.0103,
+     0.0091
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   },
+   "Slat": {
+    "tint": [
+     0.7157,
+     0.6795,
+     0.5906
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 13873,
+  "box_cm": [
+   [
+    -0.9,
+    -25.8,
+    -25.9
+   ],
+   [
+    199.2,
+    30.0,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarFrameCrackR",
+  "kind": "static_mesh",
+  "title": "Cedar, a cracked window frame",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarFrameCrackR/CedarFrameCrackR.glb",
+    "sha256": "c6890488628f5c6df0a7034b9c74bd960b2ad0554a75b0ae64d9dab68de447d9",
+    "bytes": 472924
+   },
+   {
+    "path": "Street/CedarPictures/metal_color.jpg",
+    "sha256": "9455cdb263e20b41103e1e5f8cc6ff740149773b3d1427c89aa6790d0f0b686f",
+    "bytes": 100821
+   },
+   {
+    "path": "Street/CedarPictures/metal_normal.jpg",
+    "sha256": "5eb2eb18c5a16d516da9685eedf2899e186caeca141e282482fda9cdf5f9fc01",
+    "bytes": 28831
+   },
+   {
+    "path": "Street/CedarPictures/metal_orm.jpg",
+    "sha256": "75d725c9b77d0e68e624135a6c5946d75f7048a47843ccf9b510206b576e7986",
+    "bytes": 102749
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/CedarFrameCrackR/CedarFrameCrackR.glb",
+  "materials": {
+   "Alu": {
+    "color": "Street/CedarPictures/metal_color.jpg",
+    "normal": "Street/CedarPictures/metal_normal.jpg",
+    "orm": "Street/CedarPictures/metal_orm.jpg",
+    "tint": [
+     0.052,
+     0.043,
+     0.036
+    ],
+    "roughness": 0.95,
+    "metallic": 0.9
+   },
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   },
+   "Seal": {
+    "tint": [
+     0.011,
+     0.0103,
+     0.0091
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   },
+   "Slat": {
+    "tint": [
+     0.7157,
+     0.6795,
+     0.5906
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 14029,
+  "box_cm": [
+   [
+    -0.9,
+    -25.8,
+    -44.7
+   ],
+   [
+    199.2,
+    30.0,
+    335.0
+   ]
+  ]
+ },
+ {
   "id": "Street/CedarFrameHung",
   "kind": "static_mesh",
   "title": "Cedar, a frame that hangs by one bolt",
@@ -790,6 +1094,545 @@
    [
     199.2,
     30.0,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarFrameShut",
+  "kind": "static_mesh",
+  "title": "Cedar, a window frame with a panel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarFrameShut/CedarFrameShut.glb",
+    "sha256": "19046c9bcc43b26f2a1ffff6db1d317e81f7550ff3aa658604abc30c9b4cb0b3",
+    "bytes": 52920
+   },
+   {
+    "path": "Street/CedarPictures/metal_color.jpg",
+    "sha256": "9455cdb263e20b41103e1e5f8cc6ff740149773b3d1427c89aa6790d0f0b686f",
+    "bytes": 100821
+   },
+   {
+    "path": "Street/CedarPictures/metal_normal.jpg",
+    "sha256": "5eb2eb18c5a16d516da9685eedf2899e186caeca141e282482fda9cdf5f9fc01",
+    "bytes": 28831
+   },
+   {
+    "path": "Street/CedarPictures/metal_orm.jpg",
+    "sha256": "75d725c9b77d0e68e624135a6c5946d75f7048a47843ccf9b510206b576e7986",
+    "bytes": 102749
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   }
+  ],
+  "main": "Street/CedarFrameShut/CedarFrameShut.glb",
+  "materials": {
+   "Alu": {
+    "color": "Street/CedarPictures/metal_color.jpg",
+    "normal": "Street/CedarPictures/metal_normal.jpg",
+    "orm": "Street/CedarPictures/metal_orm.jpg",
+    "tint": [
+     0.052,
+     0.043,
+     0.036
+    ],
+    "roughness": 0.95,
+    "metallic": 0.9
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   },
+   "Seal": {
+    "tint": [
+     0.011,
+     0.0103,
+     0.0091
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1580,
+  "box_cm": [
+   [
+    -0.9,
+    -7.5,
+    -25.9
+   ],
+   [
+    199.2,
+    30.0,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarShardsL",
+  "kind": "static_mesh",
+  "title": "Cedar, glass left in a window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarShardsL/CedarShardsL.glb",
+    "sha256": "9212bc4804097fe33d8eb2546b237e7d21840d5c4acbe60f7ebfc6b34c942bf6",
+    "bytes": 21260
+   }
+  ],
+  "main": "Street/CedarShardsL/CedarShardsL.glb",
+  "materials": {},
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 320,
+  "box_cm": [
+   [
+    22.8,
+    -7.4,
+    93.0
+   ],
+   [
+    182.2,
+    -6.4,
+    302.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarShardsR",
+  "kind": "static_mesh",
+  "title": "Cedar, glass left in a window",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarShardsR/CedarShardsR.glb",
+    "sha256": "7c13c9e4142fe4392b88f8bda1046ee16aab3d6310b6ea505ba2a89bac1a9243",
+    "bytes": 15244
+   }
+  ],
+  "main": "Street/CedarShardsR/CedarShardsR.glb",
+  "materials": {},
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 224,
+  "box_cm": [
+   [
+    17.8,
+    -7.4,
+    93.0
+   ],
+   [
+    177.2,
+    -6.4,
+    302.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarStumpA",
+  "kind": "static_mesh",
+  "title": "Cedar, what stands of a window frame",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarStumpA/CedarStumpA.glb",
+    "sha256": "91038c97fa739083c02836d3aa104b9a11644530809ce7f20d43788e92f2e5fd",
+    "bytes": 391600
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/CedarStumpA/CedarStumpA.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   },
+   "Seal": {
+    "tint": [
+     0.011,
+     0.0103,
+     0.0091
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 11398,
+  "box_cm": [
+   [
+    -0.9,
+    -5.3,
+    -25.9
+   ],
+   [
+    199.2,
+    51.9,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarStumpB",
+  "kind": "static_mesh",
+  "title": "Cedar, what stands of a window frame",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarStumpB/CedarStumpB.glb",
+    "sha256": "49e16104a61105bce7976ae06b33ea106277b52e43f76334ebde6c1ee0662ddd",
+    "bytes": 379264
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/CedarStumpB/CedarStumpB.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   },
+   "Seal": {
+    "tint": [
+     0.011,
+     0.0103,
+     0.0091
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 10698,
+  "box_cm": [
+   [
+    -0.9,
+    -18.7,
+    -25.9
+   ],
+   [
+    199.2,
+    42.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CedarStumpC",
+  "kind": "static_mesh",
+  "title": "Cedar, what stands of a window frame",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_cedar.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/CedarStumpC/CedarStumpC.glb",
+    "sha256": "c06d8eacb4f7634a9799448e59b4ac21e3929440dc82711fab64ad5c191fd3b3",
+    "bytes": 404764
+   },
+   {
+    "path": "Street/CedarPictures/precast_color.jpg",
+    "sha256": "a303f83bd5e5998e44957e3e8e2a1d6ebcf53ac5977d7cfe601545ea4f2a88ca",
+    "bytes": 830538
+   },
+   {
+    "path": "Street/CedarPictures/precast_normal.jpg",
+    "sha256": "4263a6f2ed99867dede39d1f5241f1e287d0ad54664d737181eafb9e081a1aee",
+    "bytes": 1485486
+   },
+   {
+    "path": "Street/CedarPictures/precast_orm.jpg",
+    "sha256": "b63f88265bc9965d37e535a2bb7e302bc9e2ddd138c4926821cbd121f22a90d1",
+    "bytes": 74768
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   }
+  ],
+  "main": "Street/CedarStumpC/CedarStumpC.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Precast": {
+    "color": "Street/CedarPictures/precast_color.jpg",
+    "normal": "Street/CedarPictures/precast_normal.jpg",
+    "orm": "Street/CedarPictures/precast_orm.jpg"
+   },
+   "Seal": {
+    "tint": [
+     0.011,
+     0.0103,
+     0.0091
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 10915,
+  "box_cm": [
+   [
+    -0.9,
+    -12.2,
+    -25.9
+   ],
+   [
+    199.2,
+    44.2,
     335.0
    ]
   ]

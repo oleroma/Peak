@@ -250,6 +250,18 @@ def frame(name, mirror=False, seed=1):
     k.finish(PACKAGE, title="Cedar, a precast window frame", sharp=32)
 
 
+def shut(name, mirror=False, seed=1):
+    """The same frame round a wall without a window: a dark enamelled panel sits where the pane would be."""
+    k = start(name, seed)
+    concrete(k, mirror)
+    x0, z0, x1, z1 = WINDOW[0] + .7, WINDOW[1] + .5, WINDOW[2] - .7, WINDOW[3] - .7
+    for low, high in (((x0, -6.5, z0), (x0 + 3.4, -1.6, z1)), ((x1 - 3.4, -6.5, z0), (x1, -1.6, z1)), ((x0, -6.5, z0), (x1, -1.6, z0 + 3.4)), ((x0, -6.5, z1 - 3.4), (x1, -1.6, z1))):
+        bar(k, low, high, mirror)
+    bar(k, (x0 + 2, -7.5, z0 + 2), (x1 - 2, -3.2, z1 - 2), mirror, bevel=.2)
+    joints(k)
+    k.finish(PACKAGE, title="Cedar, a window frame with a panel", sharp=32)
+
+
 def corner(name):
     """Goes round the corner of the building between the last frames of both walls. Its origin is the corner of the wall: the next wall
     begins at x = 0 and runs towards -y."""
@@ -401,7 +413,79 @@ def blind(name, drop, seed, crooked=0.0, wide=155.0, gap=5.0):
     k.finish(PACKAGE, title="Cedar, a blind", sharp=30)
 
 
+# ---------------------------------------------------------------- frames that took a hit
+
+def stump(name, seed, top, mirror=False):
+    """What stands of a frame whose window is gone, up to about `top`, its two uprights a little higher, with their bars."""
+    k = start(name, seed)
+    r = np.random.default_rng(seed)
+    a, b, slope, wave = r.uniform(12, 60), r.uniform(4, 40), r.uniform(-.09, .09), r.uniform(0, 6, 3)
+
+    def gone_(x, y, z):
+        rag = 7 * np.sin(x / 15 + wave[0]) + 4 * np.sin(x / 6.1 + wave[1]) + 3 * np.sin(y / 7 + wave[2])
+        return z - (top + slope * (x - 100) + rag + a * np.clip(1 - x / 26, 0, 1) + b * np.clip(1 - (200 - x) / 26, 0, 1) - .25 * (y - 15))
+
+    gone.Broken(seed, [gone_], rough=.8, bars=(12, 62), mirror=mirror, hi=(200, FRONT, top + 82)).put(k, 9000)
+    joints(k)
+    k.finish(PACKAGE, title="Cedar, what stands of a window frame", sharp=45)
+
+
+def cracked(name, seed, away, mirror=False, upright=True):
+    """A frame that still holds, but pieces of it broke off."""
+    k = start(name, seed)
+    gone.Broken(seed, away, rough=.7, bars=(10, 40), mirror=mirror).put(k, 13000)
+    window(k, mirror, upright)
+    joints(k)
+    k.finish(PACKAGE, title="Cedar, a cracked window frame", sharp=45)
+
+
+def shards(name, seed, much, mirror=False):
+    """Teeth of glass that stay in the frame when the pane goes, longest in the corners. In the plane of the pane, on the floor."""
+    k = start(name, seed)
+    r = np.random.default_rng(seed)
+    x0, z0, x1, z1 = WINDOW[0] + 3.4, WINDOW[1] + 3.6, WINDOW[2] - 3.4, WINDOW[3] - 3.6
+    corners = [np.array(p, float) for p in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+    for side in range(4):
+        a, b = corners[side], corners[(side + 1) % 4]
+        long = np.linalg.norm(b - a)
+        along = (b - a) / long
+        inward = np.array([-along[1], along[0]])
+        at = 0.0
+        while at < long - 4:
+            end = min(at + float(r.uniform(9, 42)), long)
+            near = min(at, long - end) < 12
+            if r.random() < much * (1.5 if near else 1.0) * (1.25 if side == 0 else .8):
+                reach = float(r.uniform(5, 24) * (1.7 if near else 1.0) * (1.2 if side == 0 else .9))
+                peak = r.uniform(.15, .85)
+                teeth = sorted([(end - (end - at) * q, reach * h) for q, h in ((r.uniform(.05, .3), r.uniform(.2, .6)), (1 - peak, 1.0), (r.uniform(.7, .95), r.uniform(.15, .7)))], key=lambda p: -p[0])
+                q = np.array([a + along * p[0] + inward * (p[1] - .6) for p in [(at, 0), (end, 0)] + teeth])
+                if mirror:
+                    q = (q * [-1, 1] + [200, 0])[::-1]
+                bm = bmesh.new()
+                front, back = ([bm.verts.new((x, y, z)) for x, z in q] for y in (-6.4, -7.4))
+                bm.faces.new(front[::-1]), bm.faces.new(back)
+                for n in range(len(q)):
+                    m = (n + 1) % len(q)
+                    bm.faces.new((front[n], front[m], back[m], back[n]))
+                bm.normal_update()
+                bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+                k.add(bm, "Glass", smooth=False)
+            at = end + float(r.uniform(0, 14))
+    k.finish(PACKAGE, title="Cedar, glass left in a window", sharp=20)
+
+
+CORNER = [gone.both(gone.plane((176, 15, 296), (.75, .1, .66)), gone.plane((150, 0, 262), (0, 0, 1)))]  # the head broke off at one side
+FIELDS = [gone.both(gone.plane((62, 15, 26), (-.6, .25, -.75)), gone.plane((100, 0, 74), (0, 0, -1)))]  # a lower corner went
+
 MODELS = {
+    "CedarStumpA": lambda n: stump(n, 41, 34),
+    "CedarStumpB": lambda n: stump(n, 42, 52),
+    "CedarStumpC": lambda n: stump(n, 43, 68, mirror=True),
+    "CedarFrameCrackL": lambda n: cracked(n, 45, CORNER),
+    "CedarFrameCrackR": lambda n: cracked(n, 46, FIELDS, mirror=True, upright=False),
+    "CedarShardsL": lambda n: shards(n, 47, .7),
+    "CedarShardsR": lambda n: shards(n, 48, .42, mirror=True),
+    "CedarFrameShut": lambda n: shut(n),
     "CedarFrameL": lambda n: frame(n),
     "CedarFrameR": lambda n: frame(n, mirror=True),
     "CedarCorner": corner,

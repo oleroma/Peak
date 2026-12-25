@@ -72,6 +72,7 @@ int main()
 """
 WHOLE, OPEN, STUMP, TORN, BLIND, DOOR = range(6)
 ABOVE, BELOW = 100, 101  # floors that lost the storey over or under them
+DAMAGE = [(.42, .32, .24), (.10, .28, .42), (.02, .12, .48), (0, .03, .34), (0, 0, .14)]  # torn, stump, open: by storeys to the next break
 GOES_ON, CORNER = 0, 1
 PIERS = ((0, 20), (185, 215), (380, 400))
 
@@ -176,7 +177,10 @@ def cedar(rows):
             for gone_, state, up in (((i, j, storey - 1) not in there_is, BELOW, -180), ((i, j, storey + 1) not in there_is and not top, ABOVE, 180)):
                 if gone_:
                     tiles.append((np.array([f[0] + f[3] * up, *f[1:]]), state, *open_, True, luck(part, i, j, storey, state)))
-            broken = (i, j, storey - 1) not in there_is or ((i, j, storey + 1) not in there_is and not top)
+            highest = max(c[2] for c in there_is)
+            away = storey if part == 2 else min(storey, highest - storey) if part == 1 else 0
+            if (i, j, storey - 1) not in there_is or ((i, j, storey + 1) not in there_is and not top):
+                away = 0
             floors.append((f, (-400, -400, -205), (400, 400, -180)))
             if i == j == 0:
                 cores.append((f, (-395, -395, -180), (395, 395, 180)))
@@ -188,7 +192,10 @@ def cedar(rows):
                 for n in range(2):
                     origin = f[0] + y * 400 + x * (n * 400 - 400) - f[3] * 180
                     along_right = along * (1 if out in ((0, 1), (-1, 0)) else -1)
-                    state = TORN if broken and luck(part, i, j, storey, out, n, 1) < (.55 if part == 2 or storey > 1 else .25) else WHOLE
+                    # Everything beside a break is broken, and that fades with the distance.
+                    torn, stump, gone_ = DAMAGE[min(away, len(DAMAGE) - 1)]
+                    roll = luck(part, i, j, storey, out, n, 1)
+                    state = TORN if roll < torn else STUMP if roll < torn + stump else OPEN if roll < torn + stump + gone_ else WHOLE
                     tiles.append((np.array([origin, x, y, f[3]]), state, CORNER if along_right == -1 and n == 0 else GOES_ON, CORNER if along_right == 1 and n == 1 else GOES_ON,
                                   part * 14 - 12 + storey, False, False, luck(part, i, j, storey, out, n)))
     boxed("floors", floors, (.40, .39, .37))
