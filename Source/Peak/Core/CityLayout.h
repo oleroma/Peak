@@ -620,6 +620,12 @@ private:
 					Frame flat = turned(b, thin);
 					flat.Origin = b.Box.Origin;
 					become(PropKind::SlabPiece, flat, PaintOf(b.Material), thin == 0 ? Vec3{h.y, h.z, h.x} : thin == 1 ? Vec3{h.z, h.x, h.y} : h);
+					// Those that lie in the street have crumbs around their foot. The street is 2 cm below the floors.
+					if (h.x > 40.0 && thin == 2 && b.Box.Z.z > 0.8 && std::fabs(b.Box.Origin.z) < 40.0 && std::fabs(b.Box.Origin.z - h.z * 0.5) < h.z)
+					{
+						const Frame ground = Place(Frame{}, {b.Box.Origin.x, b.Box.Origin.y, -2}, std::atan2(b.Box.X.y, b.Box.X.x));
+						Props.push_back({PropKind::SlabCrumbs, PropPaint::Rubble, ground, {h.x / PropShapes::SlabSize.x, h.y / PropShapes::SlabSize.y, h.x / PropShapes::SlabSize.x}, b.When, -1});
+					}
 				}
 				else
 				{
