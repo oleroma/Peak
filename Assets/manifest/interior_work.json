@@ -15,18 +15,18 @@
    },
    {
     "path": "Interior/BarrierPost/BarrierPost_color.jpg",
-    "sha256": "47f745069902b9468c1beea96bbeff02323c9e52bf080ed90470c3a8d84a662e",
-    "bytes": 23101
+    "sha256": "28b05bd99ed67ea8eb84bb92391cb92b0c7af18405529a86cfab02ce89c9acf5",
+    "bytes": 18734
    },
    {
     "path": "Interior/BarrierPost/BarrierPost_orm.jpg",
-    "sha256": "e7192edd593afa87df388ec139a0d65e011042cba09ce5ec8cd407681715a821",
-    "bytes": 38838
+    "sha256": "6558c1cb1da17763579cac6f0db398ce419bb1bbec71055a9373bec97e2fd52f",
+    "bytes": 29008
    },
    {
     "path": "Interior/BarrierPost/BarrierPost_normal.jpg",
-    "sha256": "9f4a5df403c94bc8dbc7fbfaaefdaf755cd882d00e8141758533f787a55c06fd",
-    "bytes": 8760
+    "sha256": "527c607dee2efebca0cd2661adf14008186e67c959584619d6c2f87a7e8cf181",
+    "bytes": 8354
    }
   ],
   "main": "Interior/BarrierPost/BarrierPost.glb",
@@ -99,18 +99,18 @@
    },
    {
     "path": "Interior/BarrierPostBelt/BarrierPostBelt_color.jpg",
-    "sha256": "2ab9953608f2d3bfd0de5b13d399b489012f91c7704adbe28d160c55a1030e2d",
-    "bytes": 28535
+    "sha256": "01805afcb4a0a43595f318559fa2eccd2296af6aee3cc6edda74e53b266df5e5",
+    "bytes": 23693
    },
    {
     "path": "Interior/BarrierPostBelt/BarrierPostBelt_orm.jpg",
-    "sha256": "50ff4d14da1279786d80bc0d4fba66a62abef8b67cb39ff0f8bfcaf7d9b541b0",
-    "bytes": 47957
+    "sha256": "5346481ac837abc8d01aa5133d4772ed8c492ab5758d16843dfcfb4f0f2206e4",
+    "bytes": 37970
    },
    {
     "path": "Interior/BarrierPostBelt/BarrierPostBelt_normal.jpg",
-    "sha256": "cd3dc8b3d937183de4dd60fefb53060314baf378568c9e1260008c0a6a288fad",
-    "bytes": 30477
+    "sha256": "e08da910e888541784f3c7f8c86c9432e96f4941c9ba049e01b11c3491798d3c",
+    "bytes": 30002
    }
   ],
   "main": "Interior/BarrierPostBelt/BarrierPostBelt.glb",
@@ -588,23 +588,23 @@
   "files": [
    {
     "path": "Interior/CableSpill/CableSpill.glb",
-    "sha256": "f8c21d5ca4cc75379b500a9345fd1232bedbaa49a29127b81ac14ab9c20edbd6",
-    "bytes": 115200
+    "sha256": "edeb0c28eb2357660a2c7583c13d73c1151e29da4b2e5b2825a6a5c08866d4c0",
+    "bytes": 219992
    },
    {
     "path": "Interior/CableSpill/CableSpill_color.jpg",
-    "sha256": "cee06b4d476fd41fd765651dfef29f7e3e21504f38ef7ce2b4b52f76af3940ad",
-    "bytes": 65652
+    "sha256": "ece9d75a71e80cecda206c3139b73c17e154c7915b274e7195c5d6785c1b82a3",
+    "bytes": 97846
    },
    {
     "path": "Interior/CableSpill/CableSpill_orm.jpg",
-    "sha256": "16420ae6ff0449c9e3bd06c3594a5f60b24451a22ae4b6f487d33c55ff8a42ea",
-    "bytes": 76964
+    "sha256": "0a03c8c4b56a0319a0e428b769e7446d0a0ccf6f70b5225645d3c152559f8102",
+    "bytes": 100967
    },
    {
     "path": "Interior/CableSpill/CableSpill_normal.jpg",
-    "sha256": "aa1b9c2030aea19b5cc87721723e3cc616c2004f4abca0061660ea355a406fb8",
-    "bytes": 10500
+    "sha256": "510534fc893a5ec98cbeef31244ce86fb4af95399cb257011362da7dd3cf62d1",
+    "bytes": 19342
    }
   ],
   "main": "Interior/CableSpill/CableSpill.glb",
@@ -630,22 +630,22 @@
    0.15
   ],
   "max_texture": 512,
-  "triangles": 2614,
+  "triangles": 4772,
   "box_cm": [
    [
-    -66.6,
-    -58.4,
-    -0.7
+    -46.9,
+    -58.3,
+    0.0
    ],
    [
-    66.6,
-    61.5,
-    8.5
+    45.3,
+    23.1,
+    4.7
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 4600,
+   "sight": 3200,
    "shadow": true
   }
  },
@@ -1796,8 +1796,8 @@
    },
    {
     "path": "Interior/CoolingUnit/CoolingUnit_color.jpg",
-    "sha256": "36483535a1bf75ec6d68e33299135a0f09c20f65d4ef8c653a4e2ef43501250f",
-    "bytes": 115870
+    "sha256": "d3c5f34db465718a93fe6d72bc25f3033b68f14d023cfaf25fe0c40db78d1373",
+    "bytes": 124079
    },
    {
     "path": "Interior/CoolingUnit/CoolingUnit_orm.jpg",
@@ -3847,23 +3847,23 @@
   "files": [
    {
     "path": "Interior/FloorTileUp/FloorTileUp.glb",
-    "sha256": "307414c5d98255d966bbfee01f51a5339f7fd0df1aa7ca84dd1049c02ac7d5f4",
-    "bytes": 39004
+    "sha256": "2f497f266deb9d04538c53d7177314a4d57973601dc54171c9b67360fb00999a",
+    "bytes": 55368
    },
    {
     "path": "Interior/FloorTileUp/FloorTileUp_color.jpg",
-    "sha256": "859da846ba9c72d19233366e432ed8f4147bcb1e1acda937c28c93dcd27e859a",
-    "bytes": 43826
+    "sha256": "123c8795f1c23a010881ab45b727dc61218ff36e3317cd8212559c1f1d2fde4f",
+    "bytes": 41510
    },
    {
     "path": "Interior/FloorTileUp/FloorTileUp_orm.jpg",
-    "sha256": "95cf4723d43bfd5b45e8824b2028d56195ba886941aa97244d22076f71700a0f",
-    "bytes": 44532
+    "sha256": "486e8998bd7ed8bac5a23641c0abd649e51abf256b6e68f360603b88329cb2a9",
+    "bytes": 42022
    },
    {
     "path": "Interior/FloorTileUp/FloorTileUp_normal.jpg",
-    "sha256": "05fc545a02a7c416586fbf4f56758ff71d3c175078fd9b40419ad78f5078c661",
-    "bytes": 14007
+    "sha256": "9a7c13559176000ddd9a0e085cbefd861e8dbed3e1e5f1dd37157754ba1740d1",
+    "bytes": 13738
    }
   ],
   "main": "Interior/FloorTileUp/FloorTileUp.glb",
@@ -3888,12 +3888,12 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 816,
+  "triangles": 1248,
   "box_cm": [
    [
     -54.3,
     -30.0,
-    -0.1
+    0.0
    ],
    [
     76.4,
@@ -3923,18 +3923,18 @@
    },
    {
     "path": "Interior/HandrailWall/HandrailWall_color.jpg",
-    "sha256": "d3139f831fa3acb2927f42ef49ea7151da029618725d74ac258d0949ea839e76",
-    "bytes": 14600
+    "sha256": "6fa2bbf1bb97b2f0d7a8a3bfe85046552d10fdbbae4ab440df78125df3f9f977",
+    "bytes": 17410
    },
    {
     "path": "Interior/HandrailWall/HandrailWall_orm.jpg",
-    "sha256": "d459be6ddb38c1bb203b7c4fa19f7d98e0d457d12beaa76162936b421a9ff13c",
-    "bytes": 24732
+    "sha256": "7c007ad2ceae712301ba895500ca50a31fb2a70daaaded6e6b22b331537e44a0",
+    "bytes": 20838
    },
    {
     "path": "Interior/HandrailWall/HandrailWall_normal.jpg",
-    "sha256": "2b3c94436c52f9b530f9f4ad77df881afc6e62e7fa42e1c10a79156efeda7db1",
-    "bytes": 6283
+    "sha256": "17d9893663be5ae867e8469fc840029bc85b3382a92b7ef38de6bcb10fc3f26d",
+    "bytes": 5867
    }
   ],
   "main": "Interior/HandrailWall/HandrailWall.glb",
@@ -4252,18 +4252,18 @@
    },
    {
     "path": "Interior/Letterboxes/Letterboxes_color.jpg",
-    "sha256": "484c5f1670c95a6a5488ab99c3b9f5e336ef611a1a22ec1c27436f48d54cc482",
-    "bytes": 140851
+    "sha256": "bd4beea4397b1fb1b82236de28865804910988c74689630bd3e3a714ab78c690",
+    "bytes": 174609
    },
    {
     "path": "Interior/Letterboxes/Letterboxes_orm.jpg",
-    "sha256": "2609135e9fa9b2b33f4b66e96b0a6992c505936a0750ed9e8298be1293e216e4",
-    "bytes": 257901
+    "sha256": "a6bebbfc2f94d42387b995748a440e796ccb3ae3f6fab96ef32885ee4639d9d2",
+    "bytes": 253486
    },
    {
     "path": "Interior/Letterboxes/Letterboxes_normal.jpg",
-    "sha256": "b7fff05099280b85e41ec2dcdce259b521ca7ae08ec76778a5259d802c7001cc",
-    "bytes": 89405
+    "sha256": "498462975b2f335b80e09187311bf2501390f9bbe72c38e319fe1299495883e4",
+    "bytes": 88803
    }
   ],
   "main": "Interior/Letterboxes/Letterboxes.glb",
@@ -4338,18 +4338,18 @@
    },
    {
     "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_color.jpg",
-    "sha256": "18e5c5ae87792fbfdbc9cef9430856474812b0e34a6c46fe7f5be5d9ffdb1276",
-    "bytes": 83643
+    "sha256": "c2b185d9e0dd8bec7e99157e2e19685c798ac925c96be94dec6ad32764a0e3c9",
+    "bytes": 91435
    },
    {
     "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_orm.jpg",
-    "sha256": "fe23c3357a37906815545468205675f90073f70fc7802f0d63dd09407c790407",
-    "bytes": 163588
+    "sha256": "88c365c42675300e2bb9c2431e6d3f32e89897763746dc76e6476684e6b2ea4b",
+    "bytes": 159698
    },
    {
     "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_normal.jpg",
-    "sha256": "e49df13996bc05d9a0077fc1c201ac3c82a534911177f4271bd40cc6a4cdfc2d",
-    "bytes": 253206
+    "sha256": "11b1bbd0f0ac10476fe7481ccd977242cef52df3a37295092a3f8747f74ed05a",
+    "bytes": 253230
    }
   ],
   "main": "Interior/LiftDoorsJammed/LiftDoorsJammed.glb",
@@ -4475,18 +4475,18 @@
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_color.jpg",
-    "sha256": "fb302d2da4fdcea70c1d29b1ba79ce5b7f4816a93f41a122c8f41376b06317ad",
-    "bytes": 133837
+    "sha256": "c84f6a78701bb42f94974486f8b448cbb73790303d7b4d276a7f198998174436",
+    "bytes": 138062
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_orm.jpg",
-    "sha256": "a3521c5737ed534663eab73bddb70171509f28900ef489343ac2fc75175cc831",
-    "bytes": 168628
+    "sha256": "b481636e3f7ab58989645e6a0284da8ba361729b4e215f94be86c30c40539103",
+    "bytes": 165913
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg",
-    "sha256": "e8c9382b66df4731695cf281cf0861811cda5ab84422fe5cbb0db82ded82c000",
-    "bytes": 59481
+    "sha256": "87ae7f02a845610b7742b26bea686651a0ae3986eef2c7085eada32ce0c99625",
+    "bytes": 59405
    }
   ],
   "main": "Interior/LiftDoorsOpen/LiftDoorsOpen.glb",
@@ -4705,18 +4705,18 @@
    },
    {
     "path": "Interior/LiftDoorsShut/LiftDoorsShut_color.jpg",
-    "sha256": "c0b929d3f0d0b82ae76c805c3f39a65a30e2d9132312bc26ee06006b318ab749",
-    "bytes": 62870
+    "sha256": "c63868e096ecb7ea09c4d0cffe3cd522a866716e17b94a0b595f56e7df11822e",
+    "bytes": 90679
    },
    {
     "path": "Interior/LiftDoorsShut/LiftDoorsShut_orm.jpg",
-    "sha256": "7e33dc20fe6dabddc3ca36fa19dc004c0429acb527caca3fbd81d90003a1d58e",
-    "bytes": 130096
+    "sha256": "7a346acd39ff1957b8be1254586f1400b72a81441f42f1ef64fce864e88852c4",
+    "bytes": 116426
    },
    {
     "path": "Interior/LiftDoorsShut/LiftDoorsShut_normal.jpg",
-    "sha256": "22071ff08e5a0f0f7b9f59c143231266ad0bb2f94eb5de30c84ba892350e290a",
-    "bytes": 59822
+    "sha256": "35acd74cc586815038c70327c33a7e76302cd17bdef46c63ef740122c1944dfb",
+    "bytes": 59663
    }
   ],
   "main": "Interior/LiftDoorsShut/LiftDoorsShut.glb",
@@ -5538,23 +5538,23 @@
   "files": [
    {
     "path": "Interior/LobbyBench/LobbyBench.glb",
-    "sha256": "a1511ed43a3347025f6ca593562adff1cb82a6200c69c1c100b3295b4a3db9e3",
-    "bytes": 56680
+    "sha256": "c2316ddaff382066932d899e39a029cf91609e57fda23c4ff7d7887901508bea",
+    "bytes": 75500
    },
    {
     "path": "Interior/LobbyBench/LobbyBench_color.jpg",
-    "sha256": "7e96ebf18dab9f02131f33e15784de80c9c04de0fc70ab3a2c83e02e073f7f9d",
-    "bytes": 57253
+    "sha256": "d433b912497b7af3a4bb06f034e9a241ef0c7de3910a91ce34cfc6a0348a12fd",
+    "bytes": 76281
    },
    {
     "path": "Interior/LobbyBench/LobbyBench_orm.jpg",
-    "sha256": "76ec118969af7b54d0fa993b6fca95399f83f4488ff7c36b9beb2b9fe7835173",
-    "bytes": 151452
+    "sha256": "8b8c2ffe04e57e805c96f12e5c20ab512b32eddb387ea883609526875ba23880",
+    "bytes": 139585
    },
    {
     "path": "Interior/LobbyBench/LobbyBench_normal.jpg",
-    "sha256": "866c0fe1e0f2b118b1c97632a89e849b2a3235b221b5b8273d8f7a11db14efe5",
-    "bytes": 371807
+    "sha256": "c4fae53905ced5e52927425a85d4e62c2c807df4f8fd0c8e40c9ba493792f3db",
+    "bytes": 100469
    }
   ],
   "main": "Interior/LobbyBench/LobbyBench.glb",
@@ -5579,7 +5579,7 @@
    0.4
   ],
   "max_texture": 1024,
-  "triangles": 1584,
+  "triangles": 2352,
   "box_cm": [
    [
     -75.0,
@@ -5869,7 +5869,7 @@
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/work_shapes.py",
-  "changes": "Made by us, with the CC0 works Marble 01 from polyhaven.com.",
+  "changes": "Made by us.",
   "files": [
    {
     "path": "Interior/LobbyTable/LobbyTable.glb",
@@ -5878,13 +5878,13 @@
    },
    {
     "path": "Interior/LobbyTable/LobbyTable_color.jpg",
-    "sha256": "bbc58157ecd3d42071d8146d909caa50daa1ccd9d5bbc785204cdbc4cfa6b90a",
-    "bytes": 89339
+    "sha256": "a0fae983a4ce0e0ea5a9c5d8bf1f6e6c336ba62315aecaf89770c6ef863aad98",
+    "bytes": 67282
    },
    {
     "path": "Interior/LobbyTable/LobbyTable_orm.jpg",
-    "sha256": "befd15edd9a81ff4e2de05ea19d918ccb3e2fca05ac8685b25578ecdf22a3e9b",
-    "bytes": 90349
+    "sha256": "6319d4d4311f157981191a9456ef59ac74e81de44daa11705b035c500fdf4f0d",
+    "bytes": 87008
    },
    {
     "path": "Interior/LobbyTable/LobbyTable_normal.jpg",
@@ -6519,23 +6519,23 @@
   "files": [
    {
     "path": "Interior/ParcelStack/ParcelStack.glb",
-    "sha256": "4e20ffc2001c58437d502c2352eaf9cb3d9dad5456fb49cc76d0cadff2c44994",
-    "bytes": 30892
+    "sha256": "98c1fa3f12b1083d354be57714f49ba829d8e28b318280b657ca19216cac8e1a",
+    "bytes": 52124
    },
    {
     "path": "Interior/ParcelStack/ParcelStack_color.jpg",
-    "sha256": "6d813222feb67f9303fefcea0f93d0eadd75c9b0f47df36e91ba6a1e2f2d501d",
-    "bytes": 77327
+    "sha256": "c806f2e4780c884edec0eb5cb6db942468ef0510b3e2f442b07d569c1b85d05d",
+    "bytes": 75573
    },
    {
     "path": "Interior/ParcelStack/ParcelStack_orm.jpg",
-    "sha256": "6e5d3f8b38c9a345b6b051f8f5918067d0f07603f9f6bf1b518c9da89bb99fd6",
-    "bytes": 123888
+    "sha256": "bf42f402d2f214d528652c0e48a810c0e65710d5d4ffc780bb6e5864c0f1363e",
+    "bytes": 123696
    },
    {
     "path": "Interior/ParcelStack/ParcelStack_normal.jpg",
-    "sha256": "5240d5e9df9d0b25da51e8d7dc14021ca22f190830603f09beb850e70c4cb69e",
-    "bytes": 180306
+    "sha256": "42a6e489ca11776ad2d216f4a1ec196d6a667ada293ecae1efd1280af26d6015",
+    "bytes": 172845
    }
   ],
   "main": "Interior/ParcelStack/ParcelStack.glb",
@@ -6556,19 +6556,20 @@
    ]
   },
   "lods": [
-   1.0
+   1.0,
+   0.4
   ],
   "max_texture": 1024,
-  "triangles": 558,
+  "triangles": 1402,
   "box_cm": [
    [
     -35.0,
     -23.4,
-    -0.1
+    -0.0
    ],
    [
     46.9,
-    21.5,
+    27.9,
     70.1
    ]
   ],
@@ -7712,7 +7713,7 @@
   "author": "Peak",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/work_shapes.py",
-  "changes": "Made by us, with the CC0 works Marble 01, Smoked Walnut Veneer from polyhaven.com.",
+  "changes": "Made by us, with the CC0 works Smoked Walnut Veneer from polyhaven.com.",
   "files": [
    {
     "path": "Interior/ReceptionDesk/ReceptionDesk.glb",
@@ -7721,13 +7722,13 @@
    },
    {
     "path": "Interior/ReceptionDesk/ReceptionDesk_color.jpg",
-    "sha256": "cfaf34980a764bd89a94fdbe9c1ec6ba0201e42c6e843b253d9f8cf7efe9cc3d",
-    "bytes": 458844
+    "sha256": "6abaf62df87a63ea0cd9ce814b3a7b00df7ded6b5d61424d81ccd2395dcbaea1",
+    "bytes": 416326
    },
    {
     "path": "Interior/ReceptionDesk/ReceptionDesk_orm.jpg",
-    "sha256": "2cf3fe105bcd5be0946576d2560c721c12374f1305c8fdcfcbbc088eb19d36ed",
-    "bytes": 653948
+    "sha256": "a6f5e228e870f607a02a40661fa085cc9bd024670d66acee420e573e46183409",
+    "bytes": 650166
    },
    {
     "path": "Interior/ReceptionDesk/ReceptionDesk_normal.jpg",
@@ -7946,9 +7947,9 @@
     ],
     "roughness": 0.25,
     "glow": [
-     1.3,
-     1.3,
-     1.3
+     0.95,
+     0.97,
+     1.0
     ],
     "emissive": "Interior/SecurityDesk/Glow_emissive.jpg"
    }
@@ -8877,18 +8878,18 @@
    },
    {
     "path": "Interior/SpeedGate/SpeedGate_color.jpg",
-    "sha256": "70572edb511995134da3f495b5e5a43ea6c7bd211f6968d69cc0a207e841f6dc",
-    "bytes": 62284
+    "sha256": "07c2701196eba94be4b24e171b8f09a6067ac6926058cde33c1381f03a2bd794",
+    "bytes": 94729
    },
    {
     "path": "Interior/SpeedGate/SpeedGate_orm.jpg",
-    "sha256": "578647eb769e0759491fd7d10bb6d4b5f27989468b67b17dc0fd6a513c360fd0",
-    "bytes": 171600
+    "sha256": "086f6a705b41cf5a44f1cdc95693b00528de0c9507a60f6404fce9dc66f42b82",
+    "bytes": 159438
    },
    {
     "path": "Interior/SpeedGate/SpeedGate_normal.jpg",
-    "sha256": "92b27f4652133ff4220376c3cc0ad9861f2251be21c0753d838b7a007c6184f0",
-    "bytes": 83767
+    "sha256": "16be075ec2171a33d678e1ddcfcf97e00b8b5bbcdd1ccfb4c03eb80e242dd1d1",
+    "bytes": 83634
    }
   ],
   "main": "Interior/SpeedGate/SpeedGate.glb",
@@ -9010,18 +9011,18 @@
    },
    {
     "path": "Interior/SpeedGateNext/SpeedGateNext_color.jpg",
-    "sha256": "75791a1ae558d89ffd3fb9995d70b768e2b2d3c01e80c5ed193f6dc89483ab5c",
-    "bytes": 56313
+    "sha256": "09dd8fe46d612e3d68819a1bfc1e3add94573181f7aa2f5a9f1eef39177ee3ab",
+    "bytes": 85794
    },
    {
     "path": "Interior/SpeedGateNext/SpeedGateNext_orm.jpg",
-    "sha256": "2ff4b95defa82670ecfde7616c4eff7824ebdfbe5a820195764348bf7be7b38f",
-    "bytes": 155080
+    "sha256": "35319ce156170e9bb05d37177ea2d414b680597d8c43ece7a1614ac86435b52b",
+    "bytes": 140720
    },
    {
     "path": "Interior/SpeedGateNext/SpeedGateNext_normal.jpg",
-    "sha256": "09752fe02a53c82952a18a4bf8e96506910edca3ab645c4f144063a166dc0680",
-    "bytes": 76321
+    "sha256": "1d0226e892fead827ed3f8dcaa714e8412b1d3defec434523240b390995a59d5",
+    "bytes": 76058
    }
   ],
   "main": "Interior/SpeedGateNext/SpeedGateNext.glb",
@@ -9130,18 +9131,18 @@
    },
    {
     "path": "Interior/SpeedGateOpen/SpeedGateOpen_color.jpg",
-    "sha256": "7f9920571722470584453b10ecd66aced048f347561f682457c7836373c5070e",
-    "bytes": 62220
+    "sha256": "a4d26af8d6a2145d6357d016df900a9cf057897a0566e0266b6c6414834f2449",
+    "bytes": 95507
    },
    {
     "path": "Interior/SpeedGateOpen/SpeedGateOpen_orm.jpg",
-    "sha256": "5c65fa46474ba347943bea0b1e5e9eac97c782c14b2e5ecaf95d05231d8426dc",
-    "bytes": 173994
+    "sha256": "35ff44a118facf3f2294d2e31c18260bd071394955ed1080a7d2c75bce4c8502",
+    "bytes": 162803
    },
    {
     "path": "Interior/SpeedGateOpen/SpeedGateOpen_normal.jpg",
-    "sha256": "87c4b83733a59e2ef5b46df3c1547b822782fb06dd970b711ffbcdf85b870e2e",
-    "bytes": 84065
+    "sha256": "e2d09b3d805b4ab09a6dab961ea930a7493806bc241d39f9c8d96f204d5d914b",
+    "bytes": 83937
    }
   ],
   "main": "Interior/SpeedGateOpen/SpeedGateOpen.glb",
@@ -9321,18 +9322,18 @@
    },
    {
     "path": "Interior/StairRailing/StairRailing_color.jpg",
-    "sha256": "690078e13013b639ee84b0967456a9a079ee2f34b6c6f464433047159a6c25a0",
-    "bytes": 50040
+    "sha256": "71a4c073560c4c93584897843391e5a4a557e96b1814d30bb22e3a41f743ecfc",
+    "bytes": 54461
    },
    {
     "path": "Interior/StairRailing/StairRailing_orm.jpg",
-    "sha256": "0d98cf4de047592a9d13e825ff7773eb72fa347ae91f465f9f0e6b8c75f1b811",
-    "bytes": 135980
+    "sha256": "2dfa5d3ac4ec1d60cd98597da4c226fbec7b8882234652772ac5d435c157967d",
+    "bytes": 132951
    },
    {
     "path": "Interior/StairRailing/StairRailing_normal.jpg",
-    "sha256": "d2ad02880c5441a0b40a4056e7d5edf23e574868ace0225110768987974ad8ba",
-    "bytes": 125709
+    "sha256": "dc2499f0e6e870fa69d33dceb27d7d2beaa40ea1b986aa4c75b625bfaf8f5d2b",
+    "bytes": 125340
    }
   ],
   "main": "Interior/StairRailing/StairRailing.glb",
@@ -9432,18 +9433,18 @@
    },
    {
     "path": "Interior/StairRailingSlope/StairRailingSlope_color.jpg",
-    "sha256": "9c52bf10f4969f18837cb3bea8c56cd69f1ed41da70ff607d2a8f03ec5bf4295",
-    "bytes": 56250
+    "sha256": "ad94a1226109c638fe832d97215dec0b2887b2d856597d4f40e970b0ead5b02c",
+    "bytes": 61156
    },
    {
     "path": "Interior/StairRailingSlope/StairRailingSlope_orm.jpg",
-    "sha256": "a06e3db3eb209b4084af8eff7e7fff2ab445900f9d27f6f8b21983c55943bc5b",
-    "bytes": 111707
+    "sha256": "b2db9ee39fe9100cbcc07f1db228285e893f2317428f8f68cfce4b6a7368d048",
+    "bytes": 110379
    },
    {
     "path": "Interior/StairRailingSlope/StairRailingSlope_normal.jpg",
-    "sha256": "7bba4f845b66404d0b2a1aec6d8f0c936a194f35bd87aed4b52e006ceec4adb4",
-    "bytes": 88692
+    "sha256": "836cb823c58b58e5df78b75fb0f44e3ec4b932eae4ae1e9ec86cea4264dcc367",
+    "bytes": 88526
    }
   ],
   "main": "Interior/StairRailingSlope/StairRailingSlope.glb",
