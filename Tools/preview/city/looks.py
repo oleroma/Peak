@@ -58,6 +58,7 @@ class Shelf:
         quality = (root / "Source" / "Peak" / "Core" / "Quality.h").read_text(encoding="utf-8")
         lens = [float(number) for number in re.findall(r"-?[\d.]+(?=f)", re.findall(r"return \{([^}]*)\}", quality[quality.index("LensFor"):])[1])]
         self.ambient, self.leak, self.moon = lens[0], LEAK * 1.5 / lens[0], lens[-1]
+        self.film = dict(zip(("bloom_strength", "darkest", "brightest", "highlights", "shadows", "shoulder"), lens[2:8]))
 
     def path(self, entry, name):
         for file in entry["files"]:

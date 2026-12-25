@@ -530,7 +530,7 @@ def main():
     parser.add_argument("--samples", type=int)
     parser.add_argument("--reach", type=float, default=4000.0, help="cm around the eye that are drawn")
     parser.add_argument("--threads", type=int, default=2)
-    parser.add_argument("--ev", type=float, default=-0.6, help="exposure as EV100, higher is darker")
+    parser.add_argument("--ev", type=float, help="exposure as EV100, higher is darker; otherwise what the camera of the game settles on")
     parser.add_argument("--noisy", action="store_true", help="without the noise filter")
     parser.add_argument("--keep", action="store_true", help="also saves the light in cd/m2 as <picture>.npy, for other exposures later")
     parser.add_argument("--beside", help="a picture of the game: also writes <picture>_beside.jpg")
@@ -565,11 +565,13 @@ def main():
     done = time.time()
     if options.keep:
         np.save(pathlib.Path(options.picture).with_suffix(".npy"), light.astype(np.float32))
-    shown = film.develop(light, ev=options.ev)
+    limits = [shelf.film.pop(name) for name in ("darkest", "brightest")]
+    ev = film.exposure(light, *limits) if options.ev is None else options.ev
+    shown = film.develop(light, ev=ev, **shelf.film)
     film.save(shown, options.picture)
     if options.beside:
         film.beside(options.beside, options.picture, pathlib.Path(options.picture).with_name(pathlib.Path(options.picture).stem + "_beside.jpg"))
-    print(f"{options.picture}: {ready - started:.0f} s to build, {done - ready:.0f} s to draw ({time.process_time():.0f} s of the processor in all), middle of the picture {np.median(light.mean(2)):.3f} cd/m2")
+    print(f"{options.picture}: {ready - started:.0f} s to build, {done - ready:.0f} s to draw ({time.process_time():.0f} s of the processor in all), middle of the picture {np.median(light.mean(2)):.3f} cd/m2, EV {ev:.2f}")
     return 0
 
 
