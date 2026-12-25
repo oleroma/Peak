@@ -68,3 +68,18 @@ I ran `Tests/cover_check.py` myself and it replaces my own script. 22 of 22 test
 - **P2, new, lower priority: air that stops bullets.** A shot that is stopped by nothing is worse than one that passes a thin leg. Share of the drawn outline that is only box: gym machine 145 % and dining chair 102 %, shop shelf 51 % from the side, bus stop 47 %, trolley 38 %, folding table 28 %. Thin frames should get thin boxes or none. Pass: below 10 % air each. The bus lets shots through 19 % of its side; it is the largest cover in the street, so below 5 % between the wheels and the window line.
 
 **O2 light on people and O3 front post** are written (a fill light on people only, tied to the light at their place; a black blade with a small dot). Both are the right idea. Judged in the game.
+
+## New commit 4094d77, "the gun sees a wall coming" (peeking branch, 00:50 UTC)
+
+**Rejected: the aimed gun jumps up when the player only turns (Q1, first priority).** The commit reads how fast the traced distance shrinks. Turning towards a wall shrinks it as well. `Tests/bar/Turn.cpp`: standing still, aiming, turning from along a long wall to square on it. The gun is level at the start and has room at every angle:
+
+| Wall | 60 deg/s | 120 deg/s | 200 deg/s | 360 deg/s |
+|---|---|---|---|---|
+| 130 cm | level | 64 deg up, 0.42 s | 64 deg up, 0.50 s | 64 deg up, 0.49 s |
+| 160 cm | level | 64 deg up, 0.34 s | 64 deg up, 0.53 s | 64 deg up, 0.45 s |
+| 200 cm | level | 64 deg up, 0.48 s | 64 deg up, 0.47 s | 64 deg up, 0.40 s |
+| 250 cm | level | level | 64 deg up, 0.35 s | 64 deg up, 0.37 s |
+
+That is the M4; the 870 is the same or worse. The version before it stays level in all 32 cases. In a corridor or room this takes the gun away for half a second in nearly every quick turn, which is when the player needs it.
+
+Change: take the speed the body walks at towards the wall, not the change of the traced distance. Turning then costs nothing. Pass when `Turn.cpp` prints 0.0 everywhere and walking into walls stays as good as in 4094d77. 22 of 22 test programs pass, so the case needs a test of its own.
