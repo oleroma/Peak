@@ -748,7 +748,7 @@ inline void CityLayout::LightTheLastPost()
 		Add(street, {x - 70, fronts + 30, pavement + 214}, {x + 70, fronts + 57, pavement + 219}, Surface::WarmLight);
 	}
 	Hide(shops);
-	const Frame stop = OnWall(street, {-1370, fronts + 60, pavement}, street.Y);
+	const Frame stop = OnWall(street, {-1370, fronts + 60, pavement}, {0, 1, 0});
 	const size_t shelter = Blocks.size(), from = Outdoor.size();
 	for (const char* part : {"Street/BusShelter", "Street/BusShelter:Windows", "Street/BusShelter:Lamps"})
 	{

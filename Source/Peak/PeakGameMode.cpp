@@ -84,7 +84,7 @@ bool PickLeaningTower(const PeakCore::CityLayout& Layout, FVector& OutFeet)
 	TArray<FVector> Places;
 	for (const PeakCore::NavNode& Node : Layout.Nodes)
 	{
-		if (Node.Where == PeakCore::Region::Wreck && Node.Storey >= 2 && Node.Storey <= 5)
+		if (Node.Where == PeakCore::Region::Wreck && Node.Storey >= 9 && Node.Storey <= 12)
 		{
 			Places.Add(Peak::ToUnreal(Node.Position));
 		}
