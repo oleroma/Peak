@@ -496,7 +496,7 @@ inline Script KalashnikovReload(bool empty)
 		s.Spin = {150, 40, 110};
 		s.Hand.push_back({vest + .01, seat + .025, grip, GunPart::Magazine, {-3, -5, -3}});
 		// Over the top to the handle on the right, back to the stop, and let fly.
-		s.Hand.push_back({.755, .842, {{8.9, -4.3, 5.7}, {.30, .92, -.16}, {-.62, .10, -.78}, LeftGrip::Open}, GunPart::Bolt, {3, -7, 6}});
+		s.Hand.push_back({.755, .842, {{8.6, -4.6, 5.3}, {.26, .93, -.24}, {-.66, .02, -.75}, LeftGrip::Magazine}, GunPart::Bolt, {3, -7, 6}});
 		s.TakesBolt = true;
 		s.Bolt = {.768, .825, .842, .014};
 		s.Events.push_back({.822, GunSound::BoltBack, {-58, 4, 8}, {34, 6, 24}, {-6, 0, 2}, 4});
@@ -534,7 +534,7 @@ inline Script SubmachineGunReload(bool empty)
 	s.Gun = {{0, {}, {}}};
 	if (empty)
 	{
-		const HandPoint cocking{{15.4, -6.3, -1.0}, {.78, .30, .52}, {-.2, .95, -.2}, LeftGrip::Open};
+		const HandPoint cocking{{15.4, -6.3, -1.0}, {.78, .30, .52}, {-.2, .95, -.2}, LeftGrip::Magazine};
 		s.Hand.push_back({.080, .172, cocking, GunPart::Handle, {1, -4, 2}});
 		s.TakesBolt = true;
 		s.Bolt = s.Handle = {.092, .152, .846, .018};
@@ -1007,6 +1007,14 @@ private:
 			Rattle[2].Speed += rattle * 75.0 * (Dice.Unit() < .5 ? -1.0 : 1.0);
 			Elbow[0].Speed += 70.0 * rattle;
 			Elbow[1].Speed += 120.0 * rattle;
+			// The arms behind it swing slower than the gun, and stiffen when shot follows shot. From the hip it wanders with them,
+			// at the eye they only let it come back and forth a little along the line of sight.
+			const double wander = 1.0 - Clamp(in.AimAlpha, 0.0, 1.0), soft = 1.0 - Clamp(-Layer[0].At / 1.1, 0.0, 1.0), limp = (1.0 - Clamp(Layer[3].At / 4.0, 0.0, 1.0)) * wander;
+			Layer[0].Speed -= .14 * std::min(back, 200.0) * soft * Lerp(.30, 1.0, wander);
+			Layer[2].Speed += .05 * back * limp;
+			Layer[3].Speed += .32 * back * limp;
+			Layer[4].Speed += Dice.Range(-.14, .12) * back * wander;
+			Layer[5].Speed += Dice.Range(-.34, .24) * back * wander;
 			SinceShot = 0.0;
 			CaseIn = true;
 			Pumped = 0;
