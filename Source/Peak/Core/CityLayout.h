@@ -4553,7 +4553,7 @@ private:
 	{
 		static constexpr PropKind Bodies[] = {PropKind::Sedan, PropKind::Hatch, PropKind::Offroad, PropKind::BurntCar};
 		static constexpr PropKind Panes[] = {PropKind::SedanWindows, PropKind::HatchWindows, PropKind::OffroadWindows};
-		const size_t which = static_cast<size_t>(doorOpen && model < 3.0 ? 0.0 : model); // the only real one whose door opens
+		const size_t which = static_cast<size_t>((doorOpen || lit) && model < 3.0 ? 0.0 : model); // the only real one whose door opens and whose lamps shine
 		const bool other = Luck(f.Origin, 1) < 0.5;
 		const PropPaint paint = body == Surface::White ? (other ? PropPaint::White : PropPaint::CarCream) : body == Surface::Fabric ? PropPaint::CarRed
 			: body == Surface::DarkConcrete ? PropPaint::CarBlue : body == Surface::Asphalt ? PropPaint::CarBlack : (other ? PropPaint::CarSilver : PropPaint::CarGreen);

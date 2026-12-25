@@ -20,7 +20,7 @@ struct PropRig
 };
 
 /** The first line that fits a kind and its paint counts. */
-inline constexpr int PropRigCount = 55;
+inline constexpr int PropRigCount = 56;
 inline const PropRig& GetPropRig(int index)
 {
 	static const PropRig Rigs[PropRigCount] = {
@@ -47,13 +47,14 @@ inline const PropRig& GetPropRig(int index)
 		{PropKind::SlabPieceB, "Props/ConcreteSlabB", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}},
 		{PropKind::SlabPieceC, "Props/ConcreteSlabC", false, {0, 0, 0}, {1 / 75.0, 1 / 55.0, 1 / 17.0}},
 		{PropKind::Crumbs, "Props/ConcreteCrumbs"},
-		// Cars. Only the sedan has a door that opens, the left one, so CityLayout leaves only sedans standing open.
+		// Cars. Only the sedan has a door that opens, the left one, and lamps that shine, so CityLayout leaves only sedans open or lit.
 		{PropKind::Sedan, "Props/CarSedanOpen"},
 		{PropKind::SedanWindows, "Props/CarSedanOpen", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "Glass"},
 		{PropKind::CarDoor, "Props/CarDoor"},
 		{PropKind::SedanDoor, "Props/CarDoor", true, {109, -65.8, 2.1}, {1.086, 2.17, 0.969}},
 		{PropKind::SedanDoorRight, "Props/CarSedanOpen", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
 		{PropKind::CarDoorway, "Props/CarSedanOpen", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "", true},
+		{PropKind::CarLights, "Props/CarSedanOpen", false, {0, 0, 7}, {1, 1, 1}, PropPaint::Count, "Lamps"},
 		{PropKind::Hatch, "Props/CarHatchback"},
 		{PropKind::HatchWindows, "Props/CarBurnt", false, {0, 0, 2}, {1, 1, 1}, PropPaint::CarBlack, "Glass"}, // black with soot
 		{PropKind::HatchWindows, "Props/CarHatchback", false, {0, 0, 0}, {1, 1, 1}, PropPaint::Count, "Glass"},

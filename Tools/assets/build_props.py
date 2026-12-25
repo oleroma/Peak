@@ -195,7 +195,7 @@ def convert(name, how):
         # The left front door: its skin, its window and the card inside. Left is -y in the layout.
         door = [o for o in objects if o.name in ("Object_35", "Object_37", "Object_39", "Object_41", "Object_43", "Object_45") and sum(lib.bounds([o])[k][1] for k in (0, 1)) < 0]
         assert len(door) == 3, [o.name for o in door]
-        full = BOXES["CarSedan"]
+        full = BOXES["CarSedanOpen"]
         fit_car(lib, objects, *full)
         print(f"  {name}: the closed door fills", [[round(float(v), 1) for v in c] for c in lib.bounds(door)])
         if name == "CarSedanOpen":
@@ -299,6 +299,13 @@ def convert(name, how):
             weight = {"Paint": 1.4, "Glass": 1.2, "tire_low": 9, "Rubber": 9}.get(slot, 0.55)
         lib.slim(o, max(60, before / total * how["tris"] * weight if total > how["tris"] else before))
         out.setdefault(node, []).append(o)
+        if slot == "Glow" and name == "CarSedanOpen":  # the lenses once more, a little in front, for a car whose lights are on
+            lit = o.copy()
+            lit.data = o.data.copy()
+            bpy.context.scene.collection.objects.link(lit)
+            for v in lit.data.vertices:
+                v.co.x += 0.004
+            out.setdefault("Lamps", []).append(lit)
     objects = [lib.join(g, node or name) for node, g in out.items()]
     if how.get("cut"):
         for o in split(lib, objects[0], how["cut"], "cut", name):
@@ -379,13 +386,13 @@ def charred(colour):
     r = np.random.default_rng(4)
     w, h = colour.size
     noise = lambda n: np.asarray(Image.fromarray(r.integers(0, 256, (n, n), np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
-    cloud = noise(12) * .45 + noise(40) * .3 + noise(150) * .25
+    cloud = noise(7) * .4 + noise(30) * .2 + noise(120) * .2 + noise(500) * .2
     grain = noise(400)[..., None]
     old = np.asarray(colour.convert("L"), np.float32)[..., None] / 255
     step = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)[..., None]
-    out = np.full((h, w, 3), (.10, .095, .09), np.float32)
-    out += step(cloud, .5, .62) * (np.float32([.36, .2, .12]) - out)  # rust
-    out += step(noise(18) * .6 + noise(90) * .4, .58, .72) * (np.float32([.42, .4, .38]) - out)  # ash
+    out = np.full((h, w, 3), (.075, .07, .067), np.float32)
+    out += step(cloud, .48, .66) * (np.float32([.21, .135, .095]) - out)  # rust
+    out += step(noise(9) * .5 + noise(60) * .2 + noise(400) * .3, .56, .78) * (np.float32([.27, .26, .25]) - out)  # ash
     out *= (.55 + .6 * old) * (.75 + .5 * grain)
     return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
 

@@ -282,6 +282,10 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			{
 				Mesh->SetMaterial(Painted, PaintMaterials[Paints[Batch]]);
 			}
+			if (Kind == PropKind::CarLights) // only the lenses
+			{
+				Mesh->SetMaterial(0, FinishMaterials[static_cast<int32>(PropFinish::Glow)]);
+			}
 			if (Pane != INDEX_NONE && GetPropRig(Reals[Batch]).Only == PropPaint::Count)
 			{
 				Mesh->SetMaterial(Pane, FinishMaterials[static_cast<int32>(PropFinish::Glass)]);
