@@ -117,7 +117,7 @@ void FPeakTuner::AddLinks()
 	Setting("Gyro", "Turn", &C.GyroYawSensitivity, PeakDefaults::GyroYawSensitivity, 0.5, 12.0, 0.25, "x", "Degrees in the game for one of your hand.", false);
 	Setting("Gyro", "Up and down", &C.GyroPitchSensitivity, PeakDefaults::GyroPitchSensitivity, 0.5, 12.0, 0.25, "x", "Degrees in the game for one of your hand.", false);
 	Setting("Gyro", "Roll to lean", &C.GyroLeanSensitivity, PeakDefaults::GyroLeanSensitivity, 0.25, 4.0, 0.05, "x", "Degrees of lean for one of your hand.", false);
-	Switch("Gyro", "Lean follows", &C.bGyroLeanRate, false, "Tilt: as far over as the hand is. Movement: adds up and stays.", {"Tilt", "Movement"});
+	Switch("Lean", "Lean follows", &C.bGyroLeanRate, false, "Ground: as far over as the phone is. Ratchet: adds up like turning.", {"Ground", "Ratchet"});
 	Switch("Gyro", "Gyro", &C.bGyroOn, true, "Off: hold the shoulder button and lean with the right stick.");
 	Setting("Mouse and stick", "Look while aiming", &C.AimSensitivityScale, PeakDefaults::AimSensitivityScale, 0.1, 1.5, 0.05, "x", "For mouse, stick and gyro. Leaning stays the same.", false);
 	Setting("Mouse and stick", "Mouse", &C.MouseSensitivity, PeakDefaults::MouseSensitivity, 0.05, 10.0, 0.05, "x", "", false);
