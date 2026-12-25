@@ -65,6 +65,7 @@ constexpr double MostSeconds = 45.0 * 60.0;
 constexpr double MostStreaming = 15.0;      // seconds at one place. Some textures never come when the memory is full
 constexpr double MostCompiling = 15.0 * 60.0; // seconds for a single shader
 constexpr int32 MostShootFrames = 900;
+constexpr int32 RestFrames = 30;            // PeakQuality.cpp looks at its own variables four times a second
 constexpr int32 Seed = 1912;
 
 static FRHIGPUFrameTimeHistory::FState GpuHistory;
@@ -736,7 +737,6 @@ bool APeakTour::BeginJob()
 {
 	using namespace PeakTourDetail;
 	const FJob& Job = Jobs[JobIndex];
-	TurnBack();
 	SwitchNote.Reset();
 	if (Job.Switch != INDEX_NONE)
 	{
@@ -776,7 +776,6 @@ void APeakTour::NextJob()
 			return;
 		}
 	}
-	TurnBack();
 	Finish(bMissedPicture ? 4 : 0, bMissedPicture ? TEXT("complete, but a picture is missing") : TEXT("complete"));
 }
 
@@ -907,9 +906,16 @@ void APeakTour::Tick(float DeltaSeconds)
 			Complain(TEXT("The engine did not save ") + Job.Picture);
 		}
 		EndJob();
-		NextJob();
+		Stage = EStage::Rest;
+		Frame = 0;
 		return;
 	}
+	case EStage::Rest:
+		if (Frame >= RestFrames)
+		{
+			NextJob();
+		}
+		return;
 	default:
 		return;
 	}
@@ -924,6 +930,7 @@ void APeakTour::EndJob()
 	}
 	WriteRow(Job, SwitchNote, true);
 	WriteTables();
+	TurnBack();
 }
 
 void APeakTour::WriteRow(const FJob& Job, const FString& Note, bool bMeasured)

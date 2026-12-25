@@ -48,8 +48,8 @@ public:
 private:
 	enum class EKind : uint8 { Picture, Switch, Fight };
 	/** Start: the game is still being built. Hold: something is loading, the world's clock stands. Settle: light and shadows gather over
-	 *  the frames. Shoot: the picture is on its way to the disk. */
-	enum class EStage : uint8 { Start, Hold, Settle, Measure, Shoot, Over };
+	 *  the frames. Shoot: the picture is on its way to the disk. Rest: the game takes note of variables that were put back. */
+	enum class EStage : uint8 { Start, Hold, Settle, Measure, Shoot, Rest, Over };
 
 	struct FView
 	{

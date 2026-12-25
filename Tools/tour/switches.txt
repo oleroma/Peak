@@ -1,0 +1,35 @@
+# What the tour (-PeakTour) switches off, one line after the other, to see what it costs and whether it shows.
+#
+#   name: variable value, variable value     sets console variables and puts them back afterwards
+#   name: hide Flames, hide Smoke            hides every part of the game whose name begins like that
+#
+# A variable that the engine or the game does not have, or that has this value already, is left out with a note in
+# switches.csv. The "peak." ones are the game's own and change everything that belongs to a feature, the lamps too.
+
+# A lit room, a burning room and the street.
+spots: s01_office, s05_fallen_tower, s16_street
+
+No Lumen: peak.Lumen 0
+No bounced light: r.DynamicGlobalIlluminationMethod 0
+No Lumen reflections: r.ReflectionMethod 2
+No reflections: r.ReflectionMethod 0, r.SSR.Quality 0
+No traced rays: peak.Rays 0
+Lumen without rays: r.Lumen.HardwareRayTracing 0
+Coarse bounced light: r.Lumen.ScreenProbeGather.DownsampleFactor 32
+No reflections on glass: r.Lumen.TranslucencyReflections.FrontLayer.Allow 0
+No MegaLights: peak.MegaLights 0
+Real lamps without MegaLights: r.MegaLights.Allow 0
+Simple lamps: peak.RealLamps 0
+No virtual shadows: peak.VirtualShadows 0
+No Nanite: peak.Nanite 0
+No shadows: r.ShadowQuality 0
+No fog: r.VolumetricFog 0
+No bloom: r.BloomQuality 0
+No corner shadows: r.AmbientOcclusionLevels 0
+No flames: hide Flames
+No smoke: hide Smoke
+No fire at all: hide Flames, hide Smoke, hide FallingAsh, hide PointLightComponent
+FXAA: r.AntiAliasingMethod 1
+TAA: r.AntiAliasingMethod 2
+Sharper by half: r.ScreenPercentage 100
+Half the pixels: r.ScreenPercentage 50
