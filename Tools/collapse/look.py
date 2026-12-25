@@ -1,31 +1,26 @@
 import sys,numpy as np
-from judge import R
+from way import R,load
 from PIL import Image,ImageDraw
-def draw(fn,frames=(0,-1),W=420,Ht=620):
-    d=np.load(fn,allow_pickle=True);T=d['T'];I=d['info'];ims=[]
-    for f in frames:
-        im=Image.new('RGB',(W,Ht),'#dde');g=ImageDraw.Draw(im);E=T[f];L=[]
-        n=np.array([[-1,-1],[1,-1],[1,1],[-1,1]])
-        for i in range(1,len(I)):
-            m=R(E[i,3:]);s=np.array(I[i][4:7],float)/2
-            # view from the south, slightly from above and the side
-            c=np.array([[x*s[0],y*s[1],z*s[2]] for x in(-1,1) for y in(-1,1) for z in(-1,1)])@m.T+E[i,:3]
-            for ax in range(3):
-                for sg in(-1,1):
-                    nn=m[:,ax]*sg;v=np.array([.35,.9,.25])
-                    if nn@v<=0: continue
-                    o=[k for k in range(3) if k!=ax];p=np.zeros((4,3));p[:,ax]=sg*s[ax];p[:,o[0]]=n[:,0]*s[o[0]];p[:,o[1]]=n[:,1]*s[o[1]]
-                    L.append(((E[i,:3]+m@(p.mean(0)))@v,p@m.T+E[i,:3],I[i][0],nn))
-        for q,p,k,nn in sorted(L,key=lambda t:t[0]):
-            sc=5.2;X=W/2+(p[:,0]-p[:,1]*.39-2)*sc*.75;Y=Ht-60-(p[:,2]-p[:,1]*.2)*sc*.95+0
-            base={'A':(150,170,200),'A0':(110,130,165),'B':(150,170,200),'B0':(110,130,165),'C':(230,140,70),'r':(90,80,70)}[k];l=.65+.35*max(nn@np.array([.3,.6,.7]),0)
-            g.polygon(list(zip(X,Y)),fill=tuple(int(c*l) for c in base),outline=(40,40,40))
-        ims.append(im)
-    return ims
+from concurrent.futures import ProcessPoolExecutor
+def one(a):
+    fn,f,view,W,Hh=a;T,I,P,cut=load(fn);E=T[f];L=[];v=np.array(view,float);v/=np.linalg.norm(v);r=np.cross(v,[0,0,1]);r/=np.linalg.norm(r);up=np.cross(r,v)
+    im=Image.new('RGB',(W,Hh),'#dde');g=ImageDraw.Draw(im);n=np.array([[-1,-1],[1,-1],[1,1],[-1,1]]);k=W/150
+    for i in range(1,len(I)):
+        m=R(E[i,3:]);s=np.array(I[i][4:7],float)/2;h=I[i][0]
+        for ax in range(3):
+            for sg in(-1,1):
+                nn=m[:,ax]*sg
+                if nn@v<=0: continue
+                o=[q for q in range(3) if q!=ax];p=np.zeros((4,3));p[:,ax]=sg*s[ax];p[:,o[0]]=n[:,0]*s[o[0]];p[:,o[1]]=n[:,1]*s[o[1]];p=p@m.T+E[i,:3]
+                L.append((p.mean(0)@v,p,h,nn))
+    for q,p,h,nn in sorted(L,key=lambda t:t[0]):
+        c={'A':(200,205,215),'B':(120,150,180),'C':(230,140,70),'r':(90,80,70)}[h[0]];l=.6+.4*max(nn@np.array([-.5,.5,.7]),0)
+        g.polygon(list(zip(W/2-(p@r)*k*-1,Hh*.72-(p@up)*k)),fill=tuple(int(x*l) for x in c),outline=(50,50,50))
+    g.text((6,6),fn+' %d'%f,fill='black');return im
+VIEW=[(.25,1,.18),(-1,.35,.3),(.15,.35,1)]
 if __name__=='__main__':
-    out=sys.argv[1];rows=[draw(f,(12,-1)) for f in sys.argv[2:]]
-    S=Image.new('RGB',(840*min(3,len(rows)),620*((len(rows)+2)//3)))
-    for n,r in enumerate(rows):
-        for k,im in enumerate(r):
-            ImageDraw.Draw(im).text((8,8),sys.argv[2+n],fill='black');S.paste(im,(840*(n%3)+420*k,620*(n//3)))
-    S.save(out)
+    fs=sys.argv[2:];J=[(f,-1,v,430,430) for f in fs for v in VIEW]
+    with ProcessPoolExecutor(4) as x: ims=list(x.map(one,J))
+    c=2 if len(fs)>1 else 1;S=Image.new('RGB',(1290*c,430*((len(fs)+c-1)//c)))
+    for q,im in enumerate(ims): S.paste(im,(430*(q%3)+1290*((q//3)%c),430*(q//3//c)))
+    S.save(sys.argv[1])

@@ -1,57 +1,69 @@
-"""Best falls -> files for the page: movement, rooms, and the way on foot from Birch to Alder."""
-import sys,json,base64,heapq,numpy as np
-from judge import R,H
-def go(src,name):
-    d=np.load(f'f/{src}.npz',allow_pickle=True);T=d['T'];I=d['info'];P=json.loads(str(d['P']));E=T[-1]
-    AF,BF=float(d['AX'])+12,float(d['BX'])-12
-    C=[i for i,r in enumerate(I) if r[0]=='C'];Rm={i:R(E[i,3:]) for i in C}
-    tilt={i:float(np.degrees(np.arccos(np.clip(Rm[i][2,2],-1,1)))) for i in C}
-    W=[i for i in C if tilt[i]<40];s=np.array([4,4,1.8])
-    g=np.array([[a,b,c] for a in np.linspace(-1,1,5) for b in np.linspace(-1,1,5) for c in(-1,-.5,0,.5,1)])
-    cor={i:E[i,:3]+(g*s)@Rm[i].T for i in W}
-    def gap(u,v):
-        q=1e9
-        for x,y in((u,v),(v,u)):
-            l=np.abs((cor[x]-E[y,:3])@Rm[y])-s;q=min(q,np.linalg.norm(np.maximum(l,0),axis=1).min())
-        return q
-    foot={i:E[i,:3]-Rm[i][:,2]*1.65 for i in W}
-    adj={i:[] for i in W}
-    for a in range(len(W)):
-        for b in range(a+1,len(W)):
-            u,v=W[a],W[b]
-            if np.linalg.norm(E[u,:3]-E[v,:3])<10.5:
-                q=gap(u,v)
-                if q<1.6:
-                    dz=abs(foot[u][2]-foot[v][2]);dh=np.hypot(*(foot[u]-foot[v])[:2]);c=np.linalg.norm(foot[u]-foot[v])+q*8+max(0,dz-dh)*2+(tilt[u]+tilt[v])*.05
-                    adj[u].append((v,c));adj[v].append((u,c))
-    startB={i:BF-cor[i][:,0].max() for i in W if BF-cor[i][:,0].max()<2.2 and abs(E[i,1])<12}
-    endA={i:cor[i][:,0].min()-AF for i in W if cor[i][:,0].min()-AF<2.2 and abs(E[i,1])<12}
-    # come in as high as possible from Birch, leave as low as possible into Alder
-    top=max(foot[i][2] for i in startB);low=min(foot[i][2] for i in endA if foot[i][2]>8)
-    D={i:0 for i in startB if foot[i][2]>top-4};pv={};h=[(0,i) for i in D];heapq.heapify(h);best=None
+"""f/<name>.npz to site/<name>.json for the page, and the plan of the towers for whoever builds the streets."""
+import sys,json,base64,heapq,math,os,numpy as np
+from way import *
+from plans import *
+def route(d,ka,kb):
+    foot,adj,tilt,I=d['foot'],d['adj'],d['tilt'],d['I'];LS,LE=d['L'+ka],d['L'+kb]
+    top=max(foot[u][2] for u in LS);low=min(foot[u][2] for u in LE)
+    D={u:0 for u in LS if foot[u][2]>top-1.5};pv={};h=[(0,u) for u in D];heapq.heapify(h);end=None
     while h:
         c,u=heapq.heappop(h)
         if c>D[u]: continue
-        if u in endA and 8<foot[u][2]<low+4: best=u;break
+        if u in LE and foot[u][2]<low+1.5: end=u;break
         for v,w in adj[u]:
             if c+w<D.get(v,1e9): D[v]=c+w;pv[v]=u;heapq.heappush(h,(c+w,v))
-    if best is None: print(name,'NO WAY',len(startB),len(endA));way=[]
-    else:
-        way=[best]
-        while way[-1] in pv: way.append(pv[way[-1]])
-        way=way[::-1]
-    pts=[foot[i].tolist() for i in way]
-    if pts: 
-        f=lambda z:round(z/H)*H
-        pts=[[BF+3,pts[0][1],f(pts[0][2])]]+pts+[[AF-3,pts[-1][1],f(pts[-1][2])]]
-    fl=lambda S:sorted({int(round(foot[i][2]/H)) for i in S})
-    F=T[:141];K=np.concatenate([F,E[None]])
-    mov=np.linalg.norm(K[:,:,:3]-K[0,:,:3],axis=2).max(0)>.03
-    m=[i for i in range(1,len(I)) if mov[i]]
-    q=K[:,m];pos=np.round(q[:,:,:3]*100).clip(-32000,32000).astype('<i2');rot=np.round(q[:,:,3:]*32000).astype('<i2')
-    b=np.concatenate([pos,rot],2).tobytes()
-    st=[[I[i][0],*map(float,I[i][4:7]),*np.round(T[0,i],3).tolist()] for i in range(1,len(I))]
-    json.dump(dict(name=name,a=P['a'],b=P['b'],AX=float(d['AX']),BX=float(d['BX']),bodies=st,moving=[i-1 for i in m],frames=len(K),cut=P['cut'],way=np.round(pts,2).tolist(),data=base64.b64encode(b).decode()),open(f'site/{name}.json','w'))
-    big=[round(tilt[i]) for i in way]
-    print(name,'in from Birch',fl(startB),'| out to Alder',fl(endA),'| way',[round(p[2]/H,1) for p in pts],'tilts',big,'len %.0f m'%sum(np.linalg.norm(np.subtract(pts[i],pts[i+1])) for i in range(len(pts)-1)),len(m),P['a'],P['b'])
-for a in sys.argv[1:]: go(*a.split('='))
+    way=[end]
+    while way[-1] in pv: way.append(pv[way[-1]])
+    way=way[::-1];a,b=LS[way[0]][0],LE[way[-1]][0]
+    pts=[foot[a]]+[foot[i] for i in way]+[foot[b]];m=[tilt[i] for i in way]
+    return pts,(ka,int(I[a][3]),kb,int(I[b][3]),round(np.median(m)),round(min(m)),round(max(m)),round(sum(np.linalg.norm(pts[i]-pts[i+1]) for i in range(len(pts)-1))))
+ST=dict(gate=(44,46),gorge=(2,60),corner=(34,54),gap=(36,54))   # where the page looks from at street level
+def city(P,E,I,phi,seed,front,cam):
+    """Plain houses round the towers, only so that they do not stand in a desert."""
+    rng=np.random.default_rng(seed);keep=np.array([p for k in 'AFB' for q in bays(P[k]) for p in q]);keep=np.concatenate([keep,E[[i for i in range(1,len(I)) if E[i,2]<60],:2]])
+    c,s=math.cos(math.radians(phi)),math.sin(math.radians(phi));out=[];bw,bd,st=78,52,20;f=np.array(front,float);f/=np.linalg.norm(f)
+    for a in range(-5,6):
+        for b in range(-7,8):
+            x0,y0=a*(bw+st)+st/2,b*(bd+st)+st/2;x=0
+            while x<bw-9:
+                w=min(rng.uniform(13,24),bw-x)
+                for row in(0,1):
+                    u,v=x0+x+w/2,y0+bd*(.25+.5*row);px,py=u*c-v*s,u*s+v*c;r=math.hypot(px,py)
+                    if r>390: continue
+                    dd=np.min(np.hypot(keep[:,0]-px,keep[:,1]-py));half=math.hypot(w,bd/2)/2
+                    if dd<half+13: continue
+                    q=np.array(cam)*(np.linspace(0,1.12,30)[:,None]);t=np.hypot(q[:,0]-px,q[:,1]-py)-half-np.linspace(24,7,30)
+                    if t.min()<0: continue
+                    ahead=(px*f[0]+py*f[1])/max(r,1);h=rng.uniform(14,34)+(rng.random()<.16)*rng.uniform(15,45)*(r>130)
+                    if ahead>.45: h=min(h,rng.uniform(9,17) if r<260 else 24)
+                    out.append([round(px,1),round(py,1),round(w-.3,1),round(bd/2-.3,1),round(h,1),phi])
+                    if rng.random()<.4: out.append([round(px,1),round(py,1),round(w*.55,1),round(bd*.3,1),round(h+rng.uniform(3,7),1),phi])
+                x+=w
+    return out,dict(phi=phi,bw=bw,bd=bd,st=st)
+def go(name,phi,front):
+    r,d=study(f'f/{name}.npz');T,I,P,E=d['T'],d['I'],d['P'],d['E'];print(json.dumps(r))
+    pts,facts=max((route(d,*k) for k in(('A','B'),('B','A'))),key=lambda q:q[1][1]-q[1][3]) if d['LA'] else ([],None)
+    print(name,'WAY',facts,'streets',[round(street(P[a],P[b]),1) for a,b in('AF','BF','AB')],{k:(P[k]['s'],len(SHAPES[P[k]['s']])) for k in 'AFB'})
+    K=np.concatenate([T[:141],E[None]]);mov=np.linalg.norm(K[:,:,:3]-K[0,:,:3],axis=2).max(0)>.03;m=[i for i in range(1,len(I)) if mov[i]];q=K[:,m]
+    b=np.concatenate([np.round(q[:,:,:3]*100).clip(-32000,32000),np.round(q[:,:,3:]*32000)],2).astype('<i2').tobytes()
+    st=[[I[i][0],*[round(float(x),2) for x in I[i][4:7]],*np.round(T[0,i].astype(float),3).tolist()] for i in range(1,len(I))]
+    cy,grid=city(P,E,I,phi,3,front,ST[name])
+    json.dump(dict(name=name,bodies=st,moving=[i-1 for i in m],frames=len(K),cut=np.round(d['cut'],2).tolist(),yaw=P['F']['r'],way=np.round(pts,2).tolist(),city=cy,grid=grid,data=base64.b64encode(b).decode()),open(f'site/{name}.json','w'))
+    # outline of each base for the street plan
+    os.makedirs('/mnt/project-files/streets/plans',exist_ok=True);tw=[]
+    for k in 'AFB':
+        t=P[k];p=SHAPES[t['s']];cx,cy_=centre(p);a=math.radians(t['r']);c,s=math.cos(a),math.sin(a);cells=p[0];ed={}
+        for i,j in cells:
+            for e in(((i,j),(i+1,j)),((i+1,j),(i+1,j+1)),((i+1,j+1),(i,j+1)),((i,j+1),(i,j))):
+                if (e[1],e[0]) in ed: del ed[e[1],e[0]]
+                else: ed[e]=1
+        nx={a_:b_ for a_,b_ in ed};z=min(nx);loop=[z]
+        while nx[loop[-1]]!=z: loop.append(nx[loop[-1]])
+        loop=[q for n,q in enumerate(loop) if (loop[n-1][0]-q[0])*(loop[(n+1)%len(loop)][1]-q[1])!=(loop[n-1][1]-q[1])*(loop[(n+1)%len(loop)][0]-q[0])]
+        w=lambda i,j:[round(100*(t['x']+(i-cx-.5)*8*c-(j-cy_-.5)*8*s)),round(100*(t['y']+(i-cx-.5)*8*s+(j-cy_-.5)*8*c))]
+        tw.append(dict(name={'A':'Alder','F':'Cedar','B':'Birch'}[k],base=[w(*q) for q in loop],height=len(p)*360,falls=k=='F'))
+    json.dump(dict(towers=tw),open(f'/mnt/project-files/streets/plans/{name}.json','w'),indent=1)
+F=dict(corner=(0,(.55,1)),gate=(0,(1,.45)),gap=(12,(.5,1)),gorge=(-14,(.35,1)))
+if __name__=='__main__':
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as x: list(x.map(go,*zip(*[(n,*F[n]) for n in sys.argv[1:] or F])))
