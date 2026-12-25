@@ -60,7 +60,7 @@ struct Actor
 			Grasp *= std::exp(-8.0 * dt);
 		}
 		const double speed = Length(In.Velocity);
-		Carry.Update(CarriesAcross(speed, !In.Conscious || In.Aim > 0.0, Carry.Share() > .5), Body.Phase(), speed, dt);
+		Carry.Update(CarriesAcross(!In.Conscious || In.Aim > 0.0 ? GunWish::Used : GunWish::Rests, speed, Body.Brakes(), Carry.Share() > .5), Body.Phase(), speed, dt);
 		In.Carry = Carry.Share();
 		Body.Update(Pose, In, dt, [this](double x, double y, double z) { return World.Under(x, y, z); }, World);
 		GunHold hold;

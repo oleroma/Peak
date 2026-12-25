@@ -4,6 +4,7 @@
 #include "CollisionQueryParams.h"
 #include "Core/Cheats.h"
 #include "Core/Exposure.h"
+#include "Core/Motion.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "PeakCharacter.h"
@@ -175,8 +176,8 @@ void APeakBot::Tick(float DeltaSeconds)
 	// The lean flows like a thumbstick or a tilted pad would move it. The body limits the speed further.
 	LeanWish = PeakCore::MoveTowards(LeanWish, LeanGoal, 140.0 * DeltaSeconds);
 
-	// The legs follow the wish: a calm man sets off and stops softly, a corner or a fight needs exact steps.
-	const double Ease = PeekSide != 0.0 || bVisible || bRushing ? 9.0 : Errand == EErrand::Hide ? 7.0 : 3.5;
+	// The legs follow the wish: a calm man sets off and stops within a step or two, a corner or a fight needs exact steps. What legs can do at all is in GuardLegs.
+	const double Ease = PeekSide != 0.0 || bVisible || bRushing || Errand == EErrand::Hide ? 9.0 : Enemy.IsValid() ? 2.4 : 1.1;
 	Stride += (MoveWish - Stride).GetClampedToMaxSize(Ease * DeltaSeconds);
 	GetUnstuck(*Me, DeltaSeconds);
 	const FVector Local = FRotator(0.0, GetControlRotation().Yaw, 0.0).UnrotateVector(Stride);
@@ -185,12 +186,16 @@ void APeakBot::Tick(float DeltaSeconds)
 	Wish.LeanTargetDeg = LeanWish;
 	Wish.bCrouch = bTreating || Now < CrouchUntil;
 	const bool bRunning = IsRunning(*Me); // nobody sprints with the gun at the eye
-	Wish.bAim = !bTreating && !bRunning && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Errand != EErrand::Flank && (bSuppress || Now - KnownTime < 4.0)
+	bGunHidden = HidesGun(*Me);
+	Wish.bAim = !bTreating && !bRunning && !bGunHidden && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Errand != EErrand::Flank && (bSuppress || Now - KnownTime < 4.0)
 		&& FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
-	Wish.bSprint = (!Enemy.IsValid() && !bPosted && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || bRunning;
+	Wish.bSprint = bRunning || HasFarToGo();
 	Wish.bTrigger = bTrigger;
-	Wish.bGunUp = !bRunning && (bVisible || Mood == PeakCore::CrewMood::Suspicious || PeekSide != 0.0 || (Enemy.IsValid() && Errand != EErrand::Flank)); // whoever may meet somebody at any step
+	Wish.bGunUp = !bRunning && !bGunHidden && (bVisible || Mood == PeakCore::CrewMood::Suspicious || PeekSide != 0.0 || (Enemy.IsValid() && Errand != EErrand::Flank)); // whoever may meet somebody at any step
 	Wish.HandSide = Hands.Update(PeekSide < 0.0 ? -1 : PeekSide > 0.0 ? 1 : 0, bVisible, DeltaSeconds);
+	Wish.bAlert = !PeakCore::IsCalm(Mood);
+	Wish.bFaces = true;
+	Wish.FaceYaw = BodyYaw;
 	Me->Intent = Wish;
 }
 
@@ -1169,6 +1174,34 @@ bool APeakBot::IsRunning(const APeakCharacter& Me) const
 	return bRushing && !bVisible && Mood != PeakCore::CrewMood::Fighting && PeekSide == 0.0 && RouteLeft(Me) > LastSteps;
 }
 
+/** Nothing going on and a long way ahead: nobody sees him, and the others wait for him. */
+bool APeakBot::HasFarToGo() const
+{
+	return !Enemy.IsValid() && !bPosted && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16;
+}
+
+/** The fastest that he can go now, in cm/s, and still get round the next corners and stand at the end of his way. */
+double APeakBot::PaceAhead(const FVector& Feet) const
+{
+	constexpr double Looks = 400.0;
+	double Most = 1.0e4, Left = -PeakCore::GuardLegs::TurnsOff;
+	FVector From = Feet;
+	for (int32 Index = RouteIndex; Index < Route.Num() && Left < Looks; ++Index)
+	{
+		const FVector Leg = Route[Index] - From;
+		Left += Leg.Size2D();
+		double After = PeakCore::GuardLegs::Before(PeakCore::GuardLegs::TurnsOff, 0.0);
+		if (Index + 1 < Route.Num())
+		{
+			const double Same = FVector::DotProduct(Leg.GetSafeNormal2D(), (Route[Index + 1] - Route[Index]).GetSafeNormal2D());
+			After = PeakCore::GuardLegs::RoundCorner(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Same, -1.0, 1.0))));
+		}
+		Most = FMath::Min(Most, PeakCore::GuardLegs::Before(Left, After));
+		From = Route[Index];
+	}
+	return Most;
+}
+
 int32 APeakBot::NodeFacing(const PeakCore::CityLayout& Layout, const FVector& Feet) const
 {
 	constexpr double Reach = 900.0;
@@ -1248,7 +1281,9 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 		StuckSince = Now; // stands because he wants to
 		return true;
 	}
-	MoveWish = Way * Pace;
+	// Slower before a corner and before the end of the way, as anybody has to be who weighs something.
+	const double Full = (IsRunning(Me) || HasFarToGo() ? PeakCore::GuardLegs::Run : PeakCore::GuardLegs::Walk) * FMath::Max(Me.Body().GetFunction().MoveSpeed, 0.1);
+	MoveWish = Way * FMath::Min(Pace, PaceAhead(Feet) / Full);
 	return true;
 }
 
@@ -2184,7 +2219,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	const bool bWounded = WoundUrgency > PeakBotDetail::SeriousWound && Now >= NextTreatment;
 	if (bExposed)
 	{
-		if (bVisible && bMuzzleBlocked)
+		if (bVisible && bMuzzleBlocked && Me.GunAtShoulder())
 		{
 			PeekLean = FMath::Min(PeekLean + 3.0, PeakCore::LeanPose::FullLeanDeg.Now()); // the gun has to come round the corner too
 		}
@@ -2254,6 +2289,14 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	PhaseUntil = Now + PeakCore::PeekStay(FMath::FRand()) * Nerves.Stay();
 }
 
+bool APeakBot::HidesGun(const APeakCharacter& Me) const
+{
+	// The body takes the gun up as it goes out, and a short pause is not worth the way down.
+	constexpr double UpBefore = 0.15, LeastPause = 0.8;
+	return PeekSide != 0.0 && !bExposed && !bVisible && !bSuppress && FVector::Dist2D(PeekSpot, PeakBotDetail::FeetOf(Me)) <= 12.0
+		&& Me.HandsReadyFor(PeekSide < 0.0 ? -1 : 1) && PhaseUntil - Now > (bGunHidden ? UpBefore : LeastPause);
+}
+
 // Hands
 
 bool APeakBot::CareForSelf(APeakCharacter& Me)
@@ -2314,6 +2357,7 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 	const FVector Eye = Me.EyeLocation();
 	const FRotator Current = GetControlRotation();
 	FRotator Want(0.0, LookYaw, 0.0);
+	double Glance = 0.0; // what the head does alone
 	double Speed = 150.0, Push = 500.0; // degrees per second, and per second squared
 	const bool bTrack = bVisible && Enemy.IsValid();
 	if (bTrack)
@@ -2380,11 +2424,13 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 				GlanceYaw = Next.YawDeg;
 				GlanceUntil = Now + Next.Seconds;
 			}
-			Want.Yaw += GlanceYaw;
+			Glance = GlanceYaw;
 			Speed = PeakCore::IsCalm(Mood) ? 90.0 : 140.0;
 			Push = PeakCore::IsCalm(Mood) ? 260.0 : 500.0;
 		}
 	}
+	BodyYaw = Want.Yaw;
+	Want.Yaw += Glance;
 	Want.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Want.Pitch), -80.0, 80.0);
 
 	FVector2D Turn(FRotator::NormalizeAxis(Want.Yaw - Current.Yaw), FRotator::NormalizeAxis(Want.Pitch - Current.Pitch));

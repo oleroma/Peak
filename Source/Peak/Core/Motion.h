@@ -60,6 +60,35 @@ inline double Load(double gunKg) { return 1.0 - 0.01 * std::max(gunKg, 0.0); }
 inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * speed) * Lerp(1.0, 0.75, crouch); }
 }
 
+/** What a pair of legs can do at one speed, in cm/s2: go faster, stop, slow down a little, and hold sideways. */
+struct LegLimits { double Push, Brake, Coast, Grip; };
+
+/**
+ * The legs of a guard. He is seen from outside, and whoever stops from a run within one step looks like a toy: he gets no more
+ * than people can do, so that he takes two or three steps to stop and is slower round a corner. Small steps stay exact.
+ */
+struct GuardLegs
+{
+	static constexpr double Walk = 330.0, Run = 620.0, Crouch = 170.0; // the most in cm/s, he mostly takes a share of it
+	static constexpr double Grip = 850.0, Slows = 520.0;
+	static constexpr double TurnsOff = 60.0; // how far before a corner he begins to turn
+
+	static LegLimits At(double speed)
+	{
+		return {Lerp(1500.0, 560.0, Ramp(speed, 60.0, 480.0)), Lerp(1300.0, Slows, Ramp(speed, 110.0, 480.0)), Slows, Grip};
+	}
+	/** The fastest that he gets round a corner without being carried past the new way. Degrees is by how much the way turns. */
+	static double RoundCorner(double degrees) { return std::sqrt(Grip * TurnsOff / std::max(std::sin(Clamp(degrees, 0.0, 180.0) * 0.5 * DegToRad), 0.05)); }
+	/** The way that he still needs to stand. */
+	static double StopsIn(double speed)
+	{
+		const double v = speed * speed;
+		return speed < 86.0 ? 0.066 * speed : speed < 200.0 ? 5.7 + (v - 7400.0) / 2600.0 : speed < 330.0 ? 18.2 + (v - 40000.0) / 1800.0 : 56.5 + (v - 108900.0) / 1240.0;
+	}
+	/** The most speed so far from a place where it has to be down to another one. */
+	static double Before(double distance, double after) { return std::sqrt(after * after + 2.0 * Slows * std::max(distance, 0.0)); }
+};
+
 /**
  * Turns the speed somebody wants into the speed a heavy body gets. The push itself builds up within about 17 ms, so the
  * answer to the stick is immediate and only the speed is late.
@@ -75,7 +104,8 @@ struct LegDrive
 	static constexpr double PushDelay = 0.0165; // how long muscles take
 	static constexpr double Settle = 0.066;   // four times PushDelay, or it would swing past the wanted speed
 
-	Vec3 Push; // cm/s2, on the ground plane
+	Vec3 Push;          // cm/s2, on the ground plane
+	bool Guard = false; // the legs of a guard and not of the player
 
 	/** The new velocity. Heights are left alone. */
 	Vec3 Update(const Vec3& velocity, const Vec3& wanted, double gunKg, double dt)
@@ -87,7 +117,7 @@ struct LegDrive
 		for (int n = 0; n < steps; ++n)
 		{
 			const Vec3 missing{wanted.x - v.x, wanted.y - v.y, 0.0};
-			const Vec3 pull = Limit(missing * (1.0 / Settle), v, wanted, strength);
+			const Vec3 pull = Limit(missing * (1.0 / Settle), v, wanted, strength, Guard);
 			const Vec3 before = Push;
 			Push += (pull - Push) * blend;
 			v += (before + Push) * (0.5 * h);
@@ -103,9 +133,10 @@ struct LegDrive
 	/** The faster the body goes, the more steps it takes to stop or to turn round. Careful steps at a corner stay exact. */
 	static double Stopping(double speed) { return Lerp(Brake, BrakeRun, Ramp(speed, Pace::Jog, Pace::Sprint)); }
 	static double Pushing(double speed) { return Lerp(PushStep, PushRun * (1.0 - 0.72 * std::min(speed / Pace::Sprint, 1.0)), Ramp(speed, Pace::Walk, Pace::Jog + 60.0)); }
+	static LegLimits At(double speed) { return {Pushing(speed), Stopping(speed), Coast, Grip}; }
 
 private:
-	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength)
+	static Vec3 Limit(const Vec3& pull, const Vec3& v, const Vec3& wanted, double strength, bool guard)
 	{
 		const double speed = std::hypot(v.x, v.y);
 		const double size = std::hypot(pull.x, pull.y);
@@ -118,9 +149,10 @@ private:
 		const double along = Dot(pull, ahead);
 		const Vec3 across = pull - ahead * along;
 		const double kept = Clamp(Dot(wanted, ahead) / std::max(speed, 1.0), 0.0, 1.0);
-		const double most = along >= 0.0 ? Pushing(speed) : Lerp(Stopping(speed), Coast, kept);
+		const LegLimits can = guard ? GuardLegs::At(speed) : At(speed);
+		const double most = along >= 0.0 ? can.Push : Lerp(can.Brake, can.Coast, kept);
 		// One pair of legs does both, so whoever turns hard has less left to speed up or stop with.
-		const double use = std::hypot(along / (most * strength), Length(across) / (Grip * strength));
+		const double use = std::hypot(along / (most * strength), Length(across) / (can.Grip * strength));
 		return use > 1.0 ? pull * (1.0 / use) : pull;
 	}
 };
