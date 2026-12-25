@@ -207,9 +207,9 @@ void None()
 void Table()
 {
 	bool sorted = true, sane = true;
-	for (const ThingSpec* row = std::begin(Things); row != std::end(Things); ++row)
+	for (const ThingSpec* row = std::begin(StreetThingTable); row != std::end(StreetThingTable); ++row)
 	{
-		sorted &= row == std::begin(Things) || std::strcmp((row - 1)->Model, row->Model) <= 0;
+		sorted &= row == std::begin(StreetThingTable) || std::strcmp((row - 1)->Model, row->Model) <= 0;
 		sane &= row->Low.x < row->High.x && row->Low.y < row->High.y && row->Low.z < row->High.z;
 	}
 	EXPECT(sorted);
