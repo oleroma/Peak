@@ -192,7 +192,8 @@ void SeesTheWallComing()
 			c.Around.SlantDeg = slant;
 			const double dt = 1.0 / hz;
 			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
-			for (double t = 0.0; t < 3.5; t += dt)
+			double standing = 0.0;
+			for (double t = 0.0; t < 5.0; t += dt)
 			{
 				const Vec3 grip = c.Grip;
 				c.Velocity.x = MoveTowards(c.Velocity.x, c.Around.Plane > 34.0 ? speed : 0.0, 1400.0 * dt);
@@ -201,7 +202,8 @@ void SeesTheWallComing()
 				fastest = std::max(fastest, Length(c.Grip - grip) / dt);
 				deepest = std::max(deepest, c.Inside());
 				// It does not go to and fro in front of the wall either.
-				restless = t > 3.0 && c.Velocity.x <= 0.0 ? std::max(restless, Length(c.Grip - grip) / dt) : restless;
+				standing = c.Velocity.x <= 0.0 && t > 0.1 ? standing + dt : 0.0;
+				restless = standing > 1.0 ? std::max(restless, Length(c.Grip - grip) / dt) : restless;
 			}
 			still = std::max(still, c.Inside());
 		}
