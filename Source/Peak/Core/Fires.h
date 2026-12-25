@@ -28,7 +28,9 @@ inline FireShine ShineOf(double radius)
 {
 	if (radius >= BigFire)
 	{
-		return {5.4, radius * 12.0, 5.0};
+		// On a roof, and lights throw no shadow: with more reach it lay evenly over the whole street below, through its own house.
+		// This is as far as LightField in Tactics.h says that it goes.
+		return {5.4, 1080.0 * std::pow(radius / 90.0, 0.65), 3.0};
 	}
 	return {15.0, std::max(radius * 12.0, 620.0), 4.6};
 }

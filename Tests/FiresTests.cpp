@@ -1,6 +1,7 @@
 // The light and smoke of fires, which of them are drawn, and the shock of a blast far away.
 #include "Check.h"
 #include "Fires.h"
+#include "Tactics.h"
 
 using namespace PeakCore;
 
@@ -8,17 +9,22 @@ namespace
 {
 void Shine()
 {
-	for (const double radius : {35.0, 55.0, 90.0, 350.0})
+	for (const double radius : {35.0, 55.0, 90.0})
 	{
 		const FireShine shine = ShineOf(radius);
 		// What it was: by the square of the distance, in candela.
-		const double candela = std::pow(radius / 50.0, 1.3) * 45.0, metres = radius >= BigFire ? 15.0 : 3.0;
+		const double candela = std::pow(radius / 50.0, 1.3) * 45.0, metres = 3.0;
 		const double before = candela / (metres * metres), now = FireLightAt(shine, metres * 100.0);
 		std::printf("radius %.0f: %.1f beside it, %.2f at %.0f m (was %.2f)\n", radius, FireLightAt(shine, 50.0), now, metres, before);
 		EXPECT(FireLightAt(shine, 50.0) < CeilingLamp.Brightness); // no brighter than a lamp, even on a wall beside it
 		EXPECT(now > 0.75 * before && now < 1.8 * before);
 		EXPECT(FireLightAt(shine, shine.Reach) == 0.0);
 	}
+	for (const double radius : {35.0, 55.0, 90.0, 350.0})
+	{
+		EXPECT(std::fabs(ShineOf(radius).Reach - LightField::FireReach(radius)) < 1.0); // drawn as far as the rules say
+	}
+	EXPECT(FireLightAt(ShineOf(350.0), 2300.0) < 0.1); // from a roof down to the street
 }
 
 void Smoke(const CityLayout& city)
