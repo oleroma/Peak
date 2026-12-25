@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Core/Coach.h"
+#include "Core/Credits.h"
 #include "Core/GyroAim.h"
 #include "Core/MenuRules.h"
 #include "Core/PadReports.h"
@@ -10,10 +12,13 @@
 #include "GameFramework/PlayerController.h"
 #include "PeakDsuClient.h"
 #include "PeakPadReader.h"
+#include "PeakWitness.h"
 #include "PeakPlayerController.generated.h"
 
 class APeakCharacter;
+class ACameraActor;
 class APeakQuality;
+class APeakStory;
 
 /** The settings a fresh game starts with, and what the settings menu goes back to. */
 namespace PeakDefaults
@@ -30,25 +35,8 @@ constexpr float Brightness = 1.0f;
 constexpr float FieldOfView = 90.0f;
 constexpr float CameraMotion = 1.0f;
 constexpr float SoundVolume = 1.0f;
+constexpr float KeyLeanDepth = 1.0f;
 }
-
-/** One line of the settings menu. Lines without a value are pressed instead of changed. */
-struct FPeakMenuRow
-{
-	FString Label;
-	FString Value;
-	float Share = -1.0f; // how far a slider is along its way, 0 to 1. Negative: it is not one
-	FString Heading;     // stands above this line
-	FString Hint;        // what it does, shown while the line is chosen
-};
-
-/** A work by somebody else that the game shows. */
-struct FPeakCredit
-{
-	FString Title;
-	FString Terms; // who made it, under which licence, and what we changed
-	FString Link;
-};
 
 /** Widens or narrows the character's view by the setting. Aiming keeps the magnification it has over the hip. */
 UCLASS()
@@ -87,6 +75,7 @@ struct FPeakFrameInput
 	bool bJump = false;
 	bool bReload = false;
 	bool bTreat = false;
+	int32 WheelStep = 0;
 	int32 WeaponStep = 0;
 	int32 WeaponSlot = INDEX_NONE;
 };
@@ -106,35 +95,30 @@ public:
 
 	bool IsPadConnected() const { return bPadConnected; }
 	bool HasSonyLayout() const { return bPadConnected || bPhonePad; }
-	/** What the player used last. The names of keys on the screen are for this one. */
-	PeakCore::InputDevice GetLastDevice() const { return Device.Now(); }
-	FString KeyName(PeakCore::Prompt What) const;
-	/** How to lean with the device used last. */
-	FString LeanKeys() const;
-	/** The one line about leaning in the first minute. */
-	bool IsLeanTipVisible() const { return bLeanTip; }
+	/** What the player has in the hands. The names of keys on the screen are for this. */
+	PeakCore::HandsOn GetHands() const;
+	/** What to press now, unless hints are off. */
+	PeakCore::Lesson GetLesson() const { return bHints ? Teaching : PeakCore::Lesson::None; }
+	bool ShowsHints() const { return bHints; }
+	const FPeakWitness& GetWitness() const { return Witness; }
+	/** The controller and where motion comes from, in a few words. */
+	FString DescribeDevice() const;
 	FString GetPadName() const { return PadReader ? PadReader->GetDeviceName() : FString(); }
 	EPeakGyroSource GetGyroSource() const { return GyroSource; }
 	/** The phone sends the buttons and sticks too, so no other controller is needed. */
 	bool IsPhonePad() const { return bPhonePad; }
 	bool IsPhoneServerFound() const { return PhoneClient && PhoneClient->IsServerFound(); }
 	bool IsGyroOn() const { return bGyroOn; }
-	double GetGyroSensitivity() const { return Gyro.Settings.YawSensitivity; }
-	PeakCore::LeanMode GetLeanMode() const { return Gyro.Settings.Mode; }
-	bool IsHelpVisible() const { return bHelpVisible; }
 	bool IsMenuOpen() const { return bMenuOpen; }
-	int32 GetMenuRow() const { return MenuRow; }
+	PeakCore::MenuPage GetMenuPage() const { return Page; }
+	PeakCore::Screens::MenuView DescribeMenu() const;
 	/** The mouse pointer in the menu: pixels at 1080, from the middle and from the top. Only while the mouse is used. */
 	bool IsPointerVisible() const { return bPointer; }
 	FVector2D GetPointer() const { return Pointer; }
-	static PeakCore::MenuShape ShapeOf(const TArray<FPeakMenuRow>& Rows);
-	/** The table of controls, opened from the settings. */
-	bool AreControlsOpen() const { return bControlsOpen; }
-	/** The credits stand in front of the settings while they are open. The first line shown can be moved. */
-	bool AreCreditsOpen() const { return bCreditsOpen; }
 	int32 GetFirstCredit() const { return FirstCredit; }
-	const TArray<FPeakCredit>& GetCredits() const { return Credits; }
-	TArray<FPeakMenuRow> DescribeMenu() const;
+	/** Whoever draws them knows how many lines they take. */
+	void SetCreditRows(int32 Count) { CreditRows = Count; }
+	const std::vector<PeakCore::CreditLine>& GetCredits() const { return Credits; }
 
 	/** Multiplies the engine's mouse axis, which is 0.07 per count: 1 turns 0.07 degrees per count. */
 	UPROPERTY(Config) float MouseSensitivity = PeakDefaults::MouseSensitivity;
@@ -146,6 +130,10 @@ public:
 	UPROPERTY(Config) float StickCurve = 1.8f;
 	/** The fastest a lean by key gets. It takes a moment to reach and to stop. */
 	UPROPERTY(Config) float KeyLeanSpeed = 230.0f;
+	/** How far a lean by key goes, as a share of the full lean. The wheel changes it while a key is held. */
+	UPROPERTY(Config) float KeyLeanDepth = PeakDefaults::KeyLeanDepth;
+	/** What to press, at the moment it is needed. */
+	UPROPERTY(Config) bool bHints = true;
 	UPROPERTY(Config) float GyroYawSensitivity = PeakDefaults::GyroYawSensitivity;
 	UPROPERTY(Config) float GyroPitchSensitivity = PeakDefaults::GyroPitchSensitivity;
 	UPROPERTY(Config) float GyroLeanSensitivity = PeakDefaults::GyroLeanSensitivity;
@@ -181,20 +169,36 @@ private:
 	/** With the shoulder held the right stick leans, for pads without a gyro or with the gyro off. */
 	void LeanWithStick(FPeakFrameInput& Input, FVector2D& RightStick) const;
 	void AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const;
-	void UpdateHelp(double DeltaSeconds);
+	APeakStory* FindStory() const;
 	void SetMenuOpen(bool bOpen);
-	/** Opens, closes and works the settings menu. */
+	void OpenPage(PeakCore::MenuPage Next);
+	/** One page back, or back to the game. */
+	void LeavePage();
+	/** Opens, closes and works the menu. */
 	void UpdateMenu(double DeltaSeconds);
 	/** Pointing, clicking and dragging. Returns true when it did something. */
 	bool UpdateMenuMouse();
+	PeakCore::MenuItem ChosenItem() const;
 	/** The number behind a sliding line, or null, and how far it slides. */
-	float* SliderOf(int32 Row);
-	static PeakCore::SliderRange RangeOf(int32 Row);
+	float* SliderOf(PeakCore::MenuItem Item);
+	static PeakCore::SliderRange RangeOf(PeakCore::MenuItem Item);
+	FString NoteOn(PeakCore::MenuItem Item) const;
 	void ChangeSetting(int32 Direction);
 	void ApplySettings();
-	void PressMenuRow();
-	void OpenCredits();
-	void ResetSettings();
+	void PressMenuItem();
+	void ReadCreditsOnce();
+	void ResetAiming();
+	void ResetPicture();
+	/** The start screen: the burning city from above the roofs, which leans with the hands. */
+	void UpdateTitle(double DeltaSeconds);
+	void StartPlaying();
+	void StartOver(bool bAtOnce);
+	/** In the menu the hands may show what they would do in the game. */
+	bool IsTrying() const;
+	void UpdateTrial(const FPeakFrameInput& Input, double DeltaSeconds);
+	void UpdateLesson(const APeakCharacter& Body, double DeltaSeconds);
+	/** Pressing something brings a dead player back sooner. Returns true when it did. */
+	bool UpdateReturn(const APeakCharacter& Body, const FPeakFrameInput& Input);
 	void Look(APeakCharacter& Body, const FVector2D& Degrees, float DeltaTime);
 	double UpdateLean(const FPeakFrameInput& Input, double DeltaSeconds);
 	bool UpdateTrigger(const FPeakFrameInput& Input);
@@ -218,27 +222,36 @@ private:
 	double GyroLeanDeg = 0.0;
 	PeakCore::KeyLean KeyLeaning;
 	double ManualLeanDeg = 0.0;        // mouse, keys or stick, on top of the gyro
-	double HelpSecondsLeft = 6.0; // gone before the first corner, where it would hide the guard
-	int32 MenuRow = 0;
-	TArray<FPeakCredit> Credits; // read when they are first opened
+	UPROPERTY() TObjectPtr<ACameraActor> TitleCamera;
+	double TitleClock = 0.0;
+	double TrialLeanDeg = 0.0;
+	FVector2D TrialLook = FVector2D::ZeroVector; // degrees
+	PeakCore::MenuPage Page = PeakCore::MenuPage::Home;
+	int32 MenuRow = 0;                 // of the page
+	int32 HomeRow = 0;
+	bool bPageAlone = false;           // opened from the game: leaving it goes back there
+	std::vector<PeakCore::CreditLine> Credits; // read when they are first opened
 	int32 FirstCredit = 0;
-	bool bCreditsOpen = false;
+	int32 CreditRows = 0;
 	double MenuRepeatSeconds = 0.0;    // until a held direction does its work again
 	uint32 MenuPadHeld = 0;            // the d-pad and the left stick in the last frame
 	PeakCore::LastDevice Device;
-	PeakCore::LeanTip Tip;
+	PeakCore::Coach Teacher;
+	PeakCore::Lesson Teaching = PeakCore::Lesson::None;
+	double GyroTurnedDeg = 0.0;        // in this frame, either way
+	bool bRecentred = false;           // in this frame
+	bool bRatchetHeld = false;
+	PeakCore::WeaponId LastGun = PeakCore::WeaponId::Count;
+	FPeakWitness Witness;
 	FVector2D Pointer = FVector2D(0.0, 540.0);
 	int32 DraggedRow = INDEX_NONE;
 	bool bPointer = false;
-	bool bControlsOpen = false;
-	bool bResetAsked = false;          // pressed once: the next press resets
+	PeakCore::MenuItem Asked = PeakCore::MenuItem::Count; // pressed once: the next press does it
 	bool bSettingsChanged = false;     // since they were last saved
 	bool bMouseSpent = false;          // the button that closed the menu is still down
-	bool bLeanTip = false;
 	bool bMenuOpen = false;
 	bool bPadConnected = false;
 	bool bPhonePad = false;
-	bool bHelpVisible = true;
 	bool bCrouchToggled = false;
 	bool bSprintLatched = false;
 	bool bTriggerSent = false;
