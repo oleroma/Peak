@@ -40,53 +40,53 @@
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "ec852e998efabe929f4ad9af81569337110055b942afbaf6d6355af85caf8727",
-    "bytes": 1713424
+    "sha256": "b01f71e0152a756c4ca4ee137f3b356b60f72bcccc63f6f59971e2da60f8b304",
+    "bytes": 1713200
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "ec9c12a52e80bed76c668cd599b1cfed73ba9bdf2bd7ddba5a46acfbb5729743",
-    "bytes": 396341
+    "sha256": "deefabec8dbc0cd7ef847fe0ef581d23e28d761bb9b819866a07fd9cc576dfb2",
+    "bytes": 396111
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "abd505f7845b5416184d36ce58d14683da15ed1ed61b9b946aedfd9272eb560d",
-    "bytes": 1391038
+    "sha256": "555ac443ab398944c5862cb6525c8c93a9891983967debfe1839d09186a78cab",
+    "bytes": 1391828
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "92998850f35776c852715182d918ca2b63ddfbc685fc976cee9914802b8df4fc",
-    "bytes": 507341
+    "sha256": "657ff2ff20860d2d002477354008917a6a1918e185d2af80bb7f5176018d0c18",
+    "bytes": 507269
    },
    {
     "path": "People/Crew/T_CrewKit_Color.jpg",
-    "sha256": "9449679904aad867e42278272bf966fbf3cb9c2a9b434d59d4a15cc84bbc1c37",
-    "bytes": 497537
+    "sha256": "3765d67d1e55ad151e2dec1cf12aca5e1c8a1fe51604134ca41abc7bf234c9c3",
+    "bytes": 498035
    },
    {
     "path": "People/Crew/T_CrewKit_Normal.jpg",
-    "sha256": "582a5ed80c80339fa4fc32427841e9506438a39653e349921bed6042a8d95e86",
-    "bytes": 2046881
+    "sha256": "160ab40a18445d6a4d5c9239b868d8c86c005897ed4a74ca5e1545a494cf7e86",
+    "bytes": 2046712
    },
    {
     "path": "People/Crew/T_CrewKit_ORM.jpg",
-    "sha256": "0f2e8e715f4703a98eedd5c05575cd75d0a64cef27f6ab719185e4d80a0f5b45",
-    "bytes": 973402
+    "sha256": "4bee34cca77fe931bef79a09b6a3eb9c78cd862902d054a2acd71af894bb3d4c",
+    "bytes": 973832
    },
    {
     "path": "People/Crew/T_CrewHead_Color.jpg",
-    "sha256": "d7c83e9df69cba4ed21731618e4aee295f6d86d23a6b04b6436afc86ccc037a2",
-    "bytes": 419966
+    "sha256": "6522afe64f78777c4535d67cabe35f864af0c98620c249e0c9f021065c0c83a0",
+    "bytes": 420333
    },
    {
     "path": "People/Crew/T_CrewHead_Normal.jpg",
-    "sha256": "0ec41bca669df499b9a198e93758c0f82abf4961081601285a8de72508e160f1",
-    "bytes": 1027453
+    "sha256": "13597c8cd6750689e3d2eabc9ce284d8d34034d22ce5afbc3008fa6e1294ac58",
+    "bytes": 1026680
    },
    {
     "path": "People/Crew/T_CrewHead_ORM.jpg",
-    "sha256": "b2c244e38a6efaf07a0d4db35a7a7d7ad8ad5da0a6fa4fe9b3c23150ce754aab",
-    "bytes": 409469
+    "sha256": "a10ea71e8400db7d54b1181c15eef2e65a3ca81f415e552dca21e44abf3558ed",
+    "bytes": 409494
    }
   ],
   "main": "People/Crew/Crew.glb",
@@ -170,53 +170,53 @@
   "files": [
    {
     "path": "People/CrewBrown/CrewBrown.glb",
-    "sha256": "373cc9bfdf83c3a66e66c5aec9e4acb8de0b119ab2181459dac08631db943e9f",
+    "sha256": "61fd950729cf7676d3cb63e0743354507f8efbad2d924982c84862c2f40d90bb",
     "bytes": 1597564
    },
    {
     "path": "People/CrewBrown/T_CrewBrownCloth_Color.jpg",
-    "sha256": "ee50878a2423f62c146c7f687e060b0baf00585de6fc0221c5816ef78d3a99fc",
-    "bytes": 442097
+    "sha256": "37fee77a5ad71f5456ec1497cdbcff238fd2a4b3755d7bd50c407ab7317f2d42",
+    "bytes": 442701
    },
    {
     "path": "People/CrewBrown/T_CrewBrownCloth_Normal.jpg",
-    "sha256": "9a0ddc111e5b73bbcb0aebb8a8e3e2961abe2984d1ea7a43686eb51da65c5ef3",
-    "bytes": 1397087
+    "sha256": "08674914ad844a14b661cd88dd40ab55e390969367317eb7df2d346610e45744",
+    "bytes": 1396504
    },
    {
     "path": "People/CrewBrown/T_CrewBrownCloth_ORM.jpg",
-    "sha256": "31aa760a0a6fefb758fa13b9ba4989bbc6bb8d8c30b6cd327b66492d310ee205",
-    "bytes": 507672
+    "sha256": "2f99e71d17c632de242ea43102d937aa32f453e80242d4c75d527ee9e1caf259",
+    "bytes": 507483
    },
    {
     "path": "People/CrewBrown/T_CrewBrownKit_Color.jpg",
-    "sha256": "17fb06127794a13568e1169a8b2095902bef96864010d5ff03c8722b119ac9d7",
-    "bytes": 488266
+    "sha256": "bc9e6b4de15aea5ea309b96cfd72dddf8107bf8d2feec4d357cbd2e1ae6e9fee",
+    "bytes": 488528
    },
    {
     "path": "People/CrewBrown/T_CrewBrownKit_Normal.jpg",
-    "sha256": "8ee640a39e93eab574ef374941a73e2303efc57c5e452aea5733df944446db89",
-    "bytes": 2056571
+    "sha256": "8cc14bdcdb2de4a5dd765c16ed41fc3a0e841fec75c4cd6f9f58974c3f11a9b7",
+    "bytes": 2053307
    },
    {
     "path": "People/CrewBrown/T_CrewBrownKit_ORM.jpg",
-    "sha256": "4c8c587a78e6979f2c44b59406f84390bde9629a9e307b470cf82d7a228eacda",
-    "bytes": 973156
+    "sha256": "bb991dfcd0599e1e969ac1a5c4978a47670a7fa0272352b5322917eb4c6c9802",
+    "bytes": 973248
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_Color.jpg",
-    "sha256": "fcf6cf246fa051212e2aafd8d891611d6325718e8561c56d7de8918d3e204174",
-    "bytes": 299413
+    "sha256": "fa30a661a08f46d65674a54e22ad3d658d3d55afcdda75c2adf55cff1e4db7a8",
+    "bytes": 298498
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_Normal.jpg",
-    "sha256": "d56519084271e0f207c41367261fd5be9a619c0262d4f67d1be2e311ec9415ea",
-    "bytes": 749360
+    "sha256": "2c2f21cec1abf04f7320f815155bca45cffdeb8ad5431a3cfa6a29a40d367145",
+    "bytes": 749207
    },
    {
     "path": "People/CrewBrown/T_CrewBrownHead_ORM.jpg",
-    "sha256": "4708ae4b9a4d80ab5cd39a0c194873a3f67f4b049e6d2e3e4985bcdc44b6154c",
-    "bytes": 221834
+    "sha256": "66928c2c6bad9028fdf38b1bbd1a1f50da577a9f4aa40d6c999ad09351079237",
+    "bytes": 221870
    }
   ],
   "main": "People/CrewBrown/CrewBrown.glb",
@@ -300,23 +300,23 @@
   "files": [
    {
     "path": "People/CrewCamo/CrewCamo.glb",
-    "sha256": "ac3eead4a6b840fc144a51601636e38438afb0110849b766367d9b0752c3a081",
-    "bytes": 1995920
+    "sha256": "a64dee5d76f178814e22e4fd3ad871818020ee45c0057d09d52b0d4772aacd2d",
+    "bytes": 1996348
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_Color.jpg",
-    "sha256": "359e38d380d9ee3fe2acecbe2bc16692a568b17710f05a31baa70b4a0f87f778",
-    "bytes": 975948
+    "sha256": "1db286ecc7bb52adc89aa351c62fc669b345d648be58240324f6a2d3667f32be",
+    "bytes": 976885
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_Normal.jpg",
-    "sha256": "e326cf21a3401dd284ba56c7608bf1bc1e46a9f350adc9cd6b268e9e2df3884b",
-    "bytes": 1254591
+    "sha256": "2eb9ac1c8814b092845b3aa859739becfc25176c3c058239216cf1f24b01076c",
+    "bytes": 1256728
    },
    {
     "path": "People/CrewCamo/T_CrewCamoAll_ORM.jpg",
-    "sha256": "1043b1d037b38dc888a15a474fb9d41836acfe81d62360c43c02343fc09981f2",
-    "bytes": 1140741
+    "sha256": "a14abc05c50f2300671536cdc7a726f896faefd434667ae8f6e53f3856131cb2",
+    "bytes": 1145884
    },
    {
     "path": "People/CrewCamo/T_CrewCamoGloves_Color.jpg",
@@ -357,8 +357,8 @@
    ]
   },
   "triangles": {
-   "whole": 38053,
-   "CrewCamoAll": 31653,
+   "whole": 38051,
+   "CrewCamoAll": 31651,
    "CrewCamoGloves": 6400
   },
   "lods": [
@@ -388,38 +388,38 @@
   "files": [
    {
     "path": "People/CrewDark/CrewDark.glb",
-    "sha256": "8fdd3e107318bd1bac976b30ac960b76a567299196ecd5c4bb135592c9a31a3e",
-    "bytes": 1359648
+    "sha256": "44b84b700e9fb04102696cb8818f216cfb36521eddcc44db32ed456756caa31f",
+    "bytes": 1360092
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_Color.jpg",
-    "sha256": "20ed87b1f01cb2cc7441378896769126ce0926b33100d25c4efd9bfe558fbe21",
-    "bytes": 321976
+    "sha256": "ad93dec44a64e4743094f6bf25326be32cc4d567d24a4788bd790287e3073c07",
+    "bytes": 320660
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_Normal.jpg",
-    "sha256": "c1ac7af77088bf993f0db4f55550b2e86d7ff595556fd309e2ea468b098e2ece",
-    "bytes": 1828426
+    "sha256": "ce8ae78b1328eaf406eed59704cf369fe76137280babf4a79a1a3cf242c7b900",
+    "bytes": 1832742
    },
    {
     "path": "People/CrewDark/T_CrewDarkCloth_ORM.jpg",
-    "sha256": "4570ed7042a59ffb6324a6f2860b8e3699658e18d6ba4de3720d0ebd7e6fb507",
-    "bytes": 426028
+    "sha256": "bb8d218157cc1e5060e3e260c099a50db330d542a91e2af90e3ad00ef6aa5295",
+    "bytes": 426540
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_Color.jpg",
-    "sha256": "e33089a509ffa6bf0506863d13b6d3838ac8467c05e2f8536bc3774d888f8267",
-    "bytes": 429865
+    "sha256": "5a1d922039d782980c14e15b4b9100630a3651f921d076a1ae5fee1ca38c4d10",
+    "bytes": 429925
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_Normal.jpg",
-    "sha256": "8279faf7a7b9b6572a570bb1d30cb5af11850ae90671afa8077e76dd357b0c71",
-    "bytes": 1582891
+    "sha256": "535357c57ae9839dd813597fac4080601524d5030850a8bac1868eb705751a9d",
+    "bytes": 1580230
    },
    {
     "path": "People/CrewDark/T_CrewDarkHead_ORM.jpg",
-    "sha256": "6797dfce19b4a11d463160d3133be16b6396de84b49dc0c3929ffe33f9c8dde4",
-    "bytes": 715547
+    "sha256": "c3b9170e94b17ccd2510ae47dc5c24df4328438bb5de743382390c004bda8eb3",
+    "bytes": 713942
    },
    {
     "path": "People/CrewDark/T_CrewDarkGear_Color.jpg",
@@ -518,53 +518,53 @@
   "files": [
    {
     "path": "People/CrewHeavy/CrewHeavy.glb",
-    "sha256": "d8ca79cf947074eb7c0c3048d518515e1609b0c86001e7f8c670d85562ee95d6",
-    "bytes": 1548324
+    "sha256": "10af5126c7d3b020ea79ba5f82977aacc7e8c734335eab71dd14c06da8314d90",
+    "bytes": 1548676
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyCloth_Color.jpg",
-    "sha256": "d6f134dc9d1b07d5fc54ca8b249d77daae411be80b1d0782a3483a8bc1925c62",
-    "bytes": 399574
+    "sha256": "569f34c7f1c48de4bd9bf13e17c149bc12b7011604c8b13028c9e2737e058e0b",
+    "bytes": 397600
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyCloth_Normal.jpg",
-    "sha256": "54a7d80587bac805692f36c87376c667bf11b1a7f1d319802be37b25ffe9df2f",
-    "bytes": 1383733
+    "sha256": "183886967d4a53bc71aac04406eaaa82b6c9d49036f9ce0a22da1e4308aac7b9",
+    "bytes": 1380594
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyCloth_ORM.jpg",
-    "sha256": "6d15ea7f92e1dbed6a613d1248bb8e9394fa2fbf74c2258005774f1998d42988",
-    "bytes": 507818
+    "sha256": "9bc47a1b3c158850103707211ec1af47a07bceb67db9914bc22301097819b373",
+    "bytes": 508152
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyKit_Color.jpg",
-    "sha256": "926492ceb8ccbc55107a0dc86f81ee240c58f051b36294f930efff3240d1a6dc",
-    "bytes": 452978
+    "sha256": "2c630baf19f8228df0c8caee468b0b2756e35eb0efaec6e70dc938bfedb2ea3e",
+    "bytes": 452961
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyKit_Normal.jpg",
-    "sha256": "4d3a44a238832cf1b845b2ca231046bf4deea42fa63dc344b89ddebe76e45ffb",
-    "bytes": 1485065
+    "sha256": "58dba1d7b1311c69665d5b5460750d55511bedd55461b76ce93b6ab17c1af311",
+    "bytes": 1485769
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyKit_ORM.jpg",
-    "sha256": "992df2cb3205c1569cb15b8652f98a67b5877bfab18c612dd23bbc6a995d8b28",
-    "bytes": 760057
+    "sha256": "a31c591d92e2e5b68ee9148978811fbe5efb2b2352a3e522b54a835b8dfcf354",
+    "bytes": 759939
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_Color.jpg",
-    "sha256": "3a9c5cfa5ce7b60ed591459ed03155d49fe0d9afa640c6999da6e6f5b6034121",
-    "bytes": 453448
+    "sha256": "740eae5d4179e5e7d393c5132a29bb1dc66743810f2d452ac52c94b9b7c41425",
+    "bytes": 452016
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_Normal.jpg",
-    "sha256": "03cbf463ae3893a5af36d5dd780fc489c12fd8b2f8ec5d849af28337df7466b9",
-    "bytes": 1112985
+    "sha256": "305e873f7663469341c735f59f728c0a2f741e2a1f60061f510aa1b9b5ef7e14",
+    "bytes": 1111188
    },
    {
     "path": "People/CrewHeavy/T_CrewHeavyHead_ORM.jpg",
-    "sha256": "b9aa96476710922c4ac8ffbf39a340b4a645703966c1bcacfd1490a01eead8cf",
-    "bytes": 526911
+    "sha256": "10e6af9892ba963f0717b25d65b1c4f83eb677d9f8196a5c0d4ce9fc10dd7c52",
+    "bytes": 525743
    }
   ],
   "main": "People/CrewHeavy/CrewHeavy.glb",

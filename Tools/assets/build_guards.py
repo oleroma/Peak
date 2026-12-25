@@ -146,13 +146,29 @@ def swat_shape(part, p):
     return np.stack([(p[:, 0] + 2) * 1.12 - 2, side * (10.8 + (np.abs(p[:, 1]) - 10.8) * 1.08), p[:, 2] * 1.05], 1)
 
 
+def sloped(at, normal, weights, how):
+    """Shoulders that hang: the top of the trunk and of the sleeves goes down by how[1] at the distances how[0] from the
+    middle, cm, all of it above 146 and nothing under 126. The head and the mask on it stay."""
+    collar = smooth((np.hypot(at[:, 0] + 1, at[:, 1]) - 7.5) / 1.5) * smooth((159 - at[:, 2]) / 2)  # turns with the head, but is cloth
+    free = 1 - weights[:, BONES.index("Head")] * (1 - collar)
+
+    def lower(p):
+        return p - [[0, 0, 1.0]] * (np.interp(np.abs(p[:, 1]), *how) * smooth((p[:, 2] - 126) / 20) * free)[:, None]
+    new = lower(at)
+    side = unit(np.cross(normal, np.where(np.abs(normal[:, 2:]) < .9, [[0, 0, 1.0]], [[1.0, 0, 0]])))
+    other = np.cross(normal, side)
+    return new, unit(np.cross(lower(at + side * .05) - new, lower(at + other * .05) - new))
+
+
 # move: parts that their author left lying beside the body, cm. swing: parts turned up about a hinge. round: how often the
 # triangles of a part are split to smooth its outline, count: how many it may have in the end. drop: points by their
-# place in the picture that go, such as the black shell in front of the operator's eyes.
+# place in the picture that go, such as the black shell in front of the operator's eyes. slope: see sloped. Their authors drew
+# the shoulders up to the jaw. Measured on photographs of a standing soldier: the cloth lies 8 cm under the eyes beside the
+# collar, 10 cm at 12 cm from the middle, 15 cm at 20 cm and 19 cm at 24 cm.
 BASES = {
-    "tac": dict(shape=tac_shape, fit=dict(legs=.9, head=(-1.2, 0, 0)), move={7: (-1.5, 0, -21.5)}, round={5: 1, 8: 1, 9: 1, 13: 1, 1: 1, 6: 1, 4: 1}, count={2: 1600, 10: 1600, 7: 3000, 0: 1400}),
-    "swat": dict(shape=swat_shape, fit=dict(), swing={5: ((14.0, 0, 174.0), -62)}, move={5: (-1.5, 0, -1.0)}, drop={3: lambda uv: (uv[:, 0] > .86) & (uv[:, 1] < .14)}, round={6: 1, 7: 1, 4: 1}, count={0: 3000, 1: 5000, 2: 1800, 5: 2600, 6: 16000}),
-    "forest": dict(fit=dict(), count={1: 30000, 2: 3000}, renamed=palm_first({"Left": (31, 32, 33, 34), "Right": (54, 55, 56, 57)})),
+    "tac": dict(slope=((0, 5, 9, 13, 18, 22, 28), (0, 0, -1.5, 0, 1, 1.8, 1.8)), shape=tac_shape, fit=dict(legs=.9, head=(-1.2, 0, 0)), move={7: (-1.5, 0, -21.5)}, round={5: 1, 8: 1, 9: 1, 13: 1, 1: 1, 6: 1, 4: 1}, count={2: 1600, 10: 1600, 7: 3000, 0: 1400}),
+    "swat": dict(slope=((0, 5, 9, 12, 16, 20, 28), (2, 2.5, 3.5, 4.2, 4.5, 3, 2.2)), shape=swat_shape, fit=dict(), swing={5: ((14.0, 0, 174.0), -62)}, move={5: (-1.5, 0, -1.0)}, drop={3: lambda uv: (uv[:, 0] > .86) & (uv[:, 1] < .14)}, round={6: 1, 7: 1, 4: 1}, count={0: 3000, 1: 5000, 2: 1800, 5: 2600, 6: 16000}),
+    "forest": dict(slope=((0, 5, 8, 12, 16, 20, 28), (1.5, 2, 2.5, 2.7, 2.2, 2.2, 1.8)), fit=dict(), count={1: 30000, 2: 3000}, renamed=palm_first({"Left": (31, 32, 33, 34), "Right": (54, 55, 56, 57)})),
 }
 
 
@@ -184,6 +200,7 @@ class Soldier:
                 at, normal = pivot + (at - pivot) @ turn.T, normal @ turn.T
             tris = p["tris"][(length < 2.5 * size + 1.5) | (length < 6)]  # strayed points draw spikes
             at = how["shape"](i, at) if "shape" in how else at
+            at, normal = sloped(at, normal, weights, how["slope"])
             used = np.unique(tris)
             new = np.zeros(len(at), int)
             new[used] = np.arange(len(used))
