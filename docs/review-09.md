@@ -35,3 +35,9 @@ Seen: 12 pictures from the PC at 1280 x 720 (`pictures/01-50`). Frame rates and 
 Every open doubt about feel needs moving pictures now. Three clips of 5 to 10 s, or 10 pictures a second in one sheet: a fast peek and back with a shot; running, stopping, turning; a guard hit in the leg and one hit in the chest.
 
 Order: O3, O1, motion, K3, O2, O4, O5.
+
+## Retest at cc0769a (models branch, 2026-12-25 00:01 UTC)
+
+- **O4 / N2 cuffs: pass** in the previews, both cuffs, guard and player. To be seen once in the game.
+- **N3 falls: pass.** Ten different bodies: back, side, front, a knee drawn up. They read as people who fell. In the fifth of `ten_falls` the second leg ends in a short stump at the hip as seen from above; look at it from the side.
+- 22 of 22 test programs pass.
