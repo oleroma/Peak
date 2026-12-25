@@ -840,11 +840,17 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
 	const double Reach = Carry.x + Shown.MuzzleForwardCm + 4.0;
-	constexpr double Beyond = 40.0;
 	FHitResult Wall;
-	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + Beyond), ECC_Visibility);
-	const double Free = bWall ? static_cast<double>(Wall.Distance) : 1e6;
-	CornerWay.Update(Corner, Reach, Free, Shown.MuzzleForwardCm, DeltaSeconds);
+	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + CornerCarry::SeesCm), ECC_Visibility);
+	double Free = 1e6, Closing = 0.0;
+	if (bWall)
+	{
+		const Vec3 Along = Peak::ToCore(Aim.GetForwardVector()), Normal = Peak::ToCore(Wall.ImpactNormal);
+		const double AtEye = HipHold(ShownGun).y * (1.0 - Path.Share), AtHip = Handling.Level() < 1.0 ? HipHold(ShownGun).y : Carry.y;
+		Free = CornerCarry::Narrowest(Wall.Distance, AtEye - Carry.y, AtHip - Carry.y, Peak::ToCore(Canted.GetRightVector()), Along, Normal);
+		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
+	}
+	CornerWay.Update(Corner, Reach, Free, Closing, Shown.MuzzleForwardCm, DeltaSeconds);
 
 	const FRotator View = ViewTilted();
 	GunInput Now;

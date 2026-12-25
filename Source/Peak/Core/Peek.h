@@ -384,18 +384,41 @@ private:
 /** Keeps the gun out of the wall on its way to an edge, at it and back. Fed once a frame, after CornerPeek. */
 struct CornerCarry
 {
+	static constexpr double SeesCm = 260.0; // beyond the muzzle of a level gun
+
 	double RoomCm = 1e6; // for the high ready
 	bool AtEdge = false; // which it then takes calmly: nothing pushes the gun, it waits at the edge until it is up
 	double BackCm = 0.0; // drawn straight back
 	double DipDeg = 0.0; // and what the arms cannot take back, the muzzle does by pointing down
 
-	/** The muzzle would end at reach ahead of the eye, and the line of the barrel is free for so much. */
-	void Update(const CornerPeek& corner, double reachCm, double freeCm, double muzzleForwardCm, double dt)
+	/** How fast the body's own steps make the line of the barrel shorter, cm/s. Turning does that too, but it is no way into a wall. */
+	static double Closing(const Vec3& velocity, const Vec3& along, const Vec3& wallNormal)
+	{
+		const double most = Length(velocity) * 1.5;
+		return Clamp(-Dot(velocity, wallNormal) / std::max(-Dot(along, wallNormal), 0.2), 0.0, most);
+	}
+
+	/**
+	 * A gun that is raised also goes back to the hip, and to the eye again once it is level. Beside a slanted wall there is
+	 * more room at one of the two, and it would go to and fro between them for ever. So it is raised as soon as either has too
+	 * little: what is free ahead of the gun when it moves to the right by the one shift or by the other.
+	 */
+	static double Narrowest(double freeCm, double oneShift, double otherShift, const Vec3& toTheRight, const Vec3& along, const Vec3& wallNormal)
+	{
+		const double less = Dot(wallNormal, toTheRight) / std::min(Dot(wallNormal, along), -0.4);
+		return freeCm - std::max({oneShift * less, otherShift * less, 0.0});
+	}
+
+	/** The muzzle would end at reach ahead of the eye, and the line of the barrel is free for so much and gets shorter by closing. */
+	void Update(const CornerPeek& corner, double reachCm, double freeCm, double closingCmS, double muzzleForwardCm, double dt)
 	{
 		constexpr double Most = 34.0, PerSecond = 25.0;
 		const bool settled = corner.Settled();
+		// Who walks into a wall sees it coming, or the gun would have to be thrown up in front of it.
+		constexpr double RaiseSeconds = 0.32;
+		const double coming = freeCm - closingCmS * RaiseSeconds;
 		// Not more than a gun needs to be level, or raising it again begins late.
-		RoomCm = settled ? reachCm + 25.0 : std::min(corner.RoomFor(freeCm), reachCm + 25.0);
+		RoomCm = settled ? reachCm + 25.0 : Clamp(corner.RoomFor(coming), 0.0, reachCm + 25.0);
 		AtEdge = corner.Near();
 		const double need = settled ? std::max(reachCm - freeCm, 0.0) : 0.0, back = std::min(need, Most);
 		// Along the way of the muzzle, so that it is no faster while it dips.
