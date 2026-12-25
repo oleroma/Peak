@@ -1373,6 +1373,10 @@ void APeakCharacter::Reload()
 	if (IsActive() && IsArmed())
 	{
 		Guns[static_cast<int32>(Held)].StartReload();
+		if (Weapon().Reloading())
+		{
+			Vitals.CancelTreatment(); // both hands are needed for one or the other
+		}
 	}
 }
 
@@ -1382,8 +1386,8 @@ void APeakCharacter::ToggleTreatment()
 	{
 		Vitals.CancelTreatment();
 	}
-	else
+	else if (Vitals.StartTreatment())
 	{
-		Vitals.StartTreatment();
+		Guns[static_cast<int32>(Held)].CancelReload();
 	}
 }
