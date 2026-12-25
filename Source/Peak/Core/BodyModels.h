@@ -886,6 +886,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			}
 			const double tucked = i == 1 && !pistol ? outside : 0.0;
 			shoulder += (chest.X * 3.0 + chest.Z * 5.5) * (tucked * firm); // comes forward and up to the stock
+			shoulder += (i == 0 || pistol ? chest.X * 2.5 + chest.Z * 8.0 : chest.X * -3.0 + chest.Y * -1.0 + chest.Z * 7.0) * (bones.Shrug * firm);
 			if (outside > 0.0 && turn.Up != 0.0)
 			{
 				// The wrist sinks behind the grip and comes round it towards the elbow.

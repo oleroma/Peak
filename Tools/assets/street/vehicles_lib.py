@@ -189,6 +189,7 @@ def solid(o, thickness):
     m = o.modifiers.new("solid", "SOLIDIFY")
     m.thickness, m.offset, m.use_even_offset, m.use_rim = thickness / 100, -1, False, True
     bpy.ops.object.modifier_apply(modifier="solid")
+    lib.weigh(o)
 
 
 def fewer(o, target):
@@ -414,14 +415,22 @@ class Vehicle:
         self.parts.setdefault(name, []).extend(objects)
         return objects
 
-    def shine(self, slot, objects, choose=None, out=0.4):
+    def shine(self, slot, objects, choose=None, out=0.4, between=None):
         """A copy of lenses, `out` cm in front of them, that shines: it goes to the part Lamps, so a place can leave it out. `choose(centre,
-        normal, colour)` narrows it down to some faces; the colour is that of the maker's picture there, 0 to 1."""
+        normal, colour)` narrows it down to some faces; the colour is that of the maker's picture there, 0 to 1. `between` two heights in cm
+        cuts a field out of a lens with several colours."""
         made = []
         for o in objects:
             q = o.copy()
             q.data, q.name = o.data.copy(), "lamp"
             bpy.context.scene.collection.objects.link(q)
+            if between:
+                b = bmesh.new()
+                b.from_mesh(q.data)
+                for z, way in zip(between, (-1, 1)):
+                    bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, z / 100), plane_no=(0, 0, way), clear_outer=True)
+                b.to_mesh(q.data)
+                b.free()
             if choose:
                 colours = self._colours(q)
                 b = bmesh.new()
@@ -441,23 +450,45 @@ class Vehicle:
             made.append(q)
         return self.part("Lamps", made)
 
+    def seen(self, o):
+        """Red, green, blue and alpha of the maker's picture in the middle of each face, 0 to 1."""
+        n = len(o.data.polygons)
+        count, slot, corner = (numpy.empty(k, numpy.int32) for k in (n, n, len(o.data.loops)))
+        o.data.polygons.foreach_get("loop_total", count)
+        o.data.polygons.foreach_get("material_index", slot)
+        out, middle = numpy.full((n, 4), 0.5, numpy.float32), numpy.zeros((n, 2))
+        if o.data.uv_layers:
+            uv = numpy.empty(len(corner) * 2, numpy.float32)
+            o.data.uv_layers[0].data.foreach_get("uv", uv)
+            of = numpy.repeat(numpy.arange(n), count)
+            middle = numpy.stack([numpy.bincount(of, uv.reshape(-1, 2)[:, k], n) / count for k in (0, 1)], 1) % 1
+        for i, s in enumerate(o.material_slots):
+            known, mine = lib.source_textures(s.material), slot == i
+            if known["color"] is None or not o.data.uv_layers:
+                out[mine] = (*known["base"][:3], 1)
+                continue
+            image = numpy.asarray(lib.pixels(known["color"]))
+            h, w = image.shape[:2]
+            out[mine] = image[((1 - middle[mine, 1]) * h).astype(int).clip(0, h - 1), (middle[mine, 0] * w).astype(int).clip(0, w - 1)] / 255
+        return out
+
     def _colours(self, o):
         """The colour of the maker's picture in the middle of each face."""
-        pictures = []
-        for s in o.material_slots:
-            known = lib.source_textures(s.material)
-            pictures.append((numpy.asarray(lib.pixels(known["color"]).convert("RGB")), None) if known["color"] else (None, known["base"]))
-        uv = o.data.uv_layers[0].data if o.data.uv_layers else None
+        return [tuple(float(x) for x in c) for c in self.seen(o)[:, :3]]
+
+    def pick(self, objects, mask, name):
+        """Faces become objects of their own: `mask(o)` gives a truth value for each face of an object."""
         out = []
-        for f in o.data.polygons:
-            image, base = pictures[f.material_index]
-            if image is None or uv is None:
-                out.append(tuple(base or (0.5, 0.5, 0.5)))
-                continue
-            u, v = (sum(uv[l].uv[k] for l in f.loop_indices) / f.loop_total % 1 for k in (0, 1))
-            h, w = image.shape[:2]
-            out.append(tuple(image[min(h - 1, int((1 - v) * h)), min(w - 1, int(u * w))] / 255))
+        for o in list(objects):
+            each = iter(numpy.asarray(mask(o)).tolist())
+            out += self.cut([o], lambda centre, normal, material: next(each), name)
         return out
+
+    def whole(self, name):
+        """All objects as one, for sources that come in random pieces."""
+        o = lib.join(self.objects, name)
+        self.objects = [o]
+        return o
 
     CELLS, PALETTE = 8, 256  # colours in a row of the palette and its size in pixels
 

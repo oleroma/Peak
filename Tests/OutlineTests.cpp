@@ -32,7 +32,7 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	Posed out{name, {}, {}};
 	BodyPose& pose = out.Pose;
 	pose.Lean.AngleDeg = lean;
-	pose.Lean.Posture = {crouch, down};
+	pose.Lean.Posture = {crouch + DuckBehindGun(1.0, 0.0, aim, lean) * (1.0 - crouch), down};
 	Gait gait;
 	GaitInput in;
 	in.Hold = in.Shouldered = 1.0;
