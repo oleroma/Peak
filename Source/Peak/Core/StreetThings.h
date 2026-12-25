@@ -29,7 +29,7 @@ struct ThingSpec
 	Surface Stuff;  // what a bullet meets
 };
 
-inline constexpr ThingSpec Things[] = {
+inline constexpr ThingSpec StreetThingTable[] = {
 	// The table begins, written by Tools/assets/street/furniture_table.py
 	{"Street/BasketFallen", {-40, -40, 0}, {60, 40, 58}, true, {0, 0, 0}, false, Surface::White},
 	{"Street/BasketFull", {-28, -28, 0}, {28, 28, 92}, true, {0, 0, 0}, false, Surface::White},
@@ -128,9 +128,9 @@ inline constexpr ThingSpec Things[] = {
 inline std::pair<const ThingSpec*, const ThingSpec*> SpecsOf(const char* model)
 {
 	const auto before = [](const ThingSpec& a, const char* b) { return std::strcmp(a.Model, b) < 0; };
-	const ThingSpec* first = std::lower_bound(std::begin(Things), std::end(Things), model, before);
+	const ThingSpec* first = std::lower_bound(std::begin(StreetThingTable), std::end(StreetThingTable), model, before);
 	const ThingSpec* last = first;
-	while (last != std::end(Things) && std::strcmp(last->Model, model) == 0)
+	while (last != std::end(StreetThingTable) && std::strcmp(last->Model, model) == 0)
 	{
 		++last;
 	}
