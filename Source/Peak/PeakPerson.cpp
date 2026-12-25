@@ -84,14 +84,14 @@ bool UPeakPerson::FindBones()
 			{
 				Bone.Ours = Ours;
 				Bone.FromBind = InMesh[Index].ToMatrixWithScale() * PeakPersonDetail::ToMatrix({PersonData::Bind()[Ours], 1.0}).Inverse();
-				++Found;
+				Found += Ours < PersonBones::Belly ? 1 : 0; // a mesh may do without the late ones
 			}
 		}
 		Bones.Add(Bone);
 	}
 	Placed.SetNum(Bones.Num());
 	Wanted.SetNum(Bones.Num());
-	return Found == PersonBones::Count;
+	return Found == PersonBones::Belly;
 }
 
 void UPeakPerson::RefreshBoneTransforms(FActorComponentTickFunction* TickFunction)

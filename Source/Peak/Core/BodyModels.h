@@ -797,6 +797,7 @@ inline HandTurn TurnTowardsArm(WeaponId id, bool left)
 struct BodyPlacements
 {
 	BodyPlacement Pieces[static_cast<int>(BodyPiece::Count)];
+	double ToeBend[2] = {0, 0}; // from BodyBones
 
 	BodyPlacement& Of(BodyPiece piece) { return Pieces[static_cast<int>(piece)]; }
 	const BodyPlacement& Of(BodyPiece piece) const { return Pieces[static_cast<int>(piece)]; }
@@ -932,6 +933,7 @@ inline void PlaceBones(const BodyPose& pose, const GunHold& hold, BodyPlacements
 		of(BodyPiece::LeftThigh) = {bone(leg[1], leg[0]), Length(leg[0] - leg[1]) / ThighLength};
 		of(BodyPiece::LeftShin) = {bone(leg[2], leg[1]), Length(leg[1] - leg[2]) / ShinLength};
 		of(BodyPiece::LeftFoot) = {{bones->Foot[i].Origin, bones->Foot[i].X, bones->Foot[i].Y, bones->Foot[i].Z}, 1.0};
+		out.ToeBend[i] = bones->ToeBend[i];
 	}
 	if (bones->Body)
 	{
