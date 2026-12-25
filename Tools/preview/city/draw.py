@@ -3,7 +3,7 @@
     /opt/bl/bin/python Tools/preview/city/draw.py s01_office_1 office.png --draft
     /opt/bl/bin/python Tools/preview/city/draw.py --eye 4290 560 9525 --at 4290 260 9525 --fov 90 here.png
 
-It needs Blender's Python module (pip install bpy numpy pillow) and g++. README.md beside this file says the rest.
+It needs Blender's Python module (pip install bpy numpy pillow), g++ and clang++. README.md beside this file says the rest.
 """
 import argparse
 import hashlib
@@ -27,11 +27,12 @@ sys.path[:0] = [str(HERE), str(ROOT / "Tools" / "assets")]
 import film  # noqa: E402
 import looks  # noqa: E402
 import glb  # noqa: E402
+from pixels import FLIP, Pixels  # noqa: E402
 from sheet import Sheet  # noqa: E402
 
 CACHE = pathlib.Path(os.environ.get("PEAK_PREVIEW_CACHE", pathlib.Path(tempfile.gettempdir()) / "peak_preview"))
 CORE = ROOT / "Source" / "Peak" / "Core"
-FLIP = np.array([1.0, -1.0, 1.0])  # the game's axes are left-handed, Blender's are not
+APART = 0.03  # cm
 
 
 # ---------------------------------------------------------------- the level
@@ -60,97 +61,60 @@ def read_level(options):
         place = [options.spot]
     with tempfile.TemporaryDirectory() as folder:
         file = pathlib.Path(folder) / "level.json"
-        subprocess.run([str(tool), str(file), *place, str(options.reach)], check=True)
+        subprocess.run([str(tool), str(file), *place, str(options.reach), str(options.hour)], check=True)
         level = json.loads(file.read_text(encoding="utf-8"))
     level["fov"] = options.fov or level["fov"]
     return level
 
 
+def look_around(level, options):
+    """Everything beyond the ground plan as the eye sees it, and the dome of the sky alone, drawn with the shaders of the game."""
+    build = CACHE / f"skyline_{hashlib.sha256(str(ROOT).encode()).hexdigest()[:8]}"  # every working copy has shaders of its own
+    lights = []
+    with tempfile.TemporaryDirectory() as folder:
+        for only_dome, wide in ((0, 2048 if options.draft else 4096), (1, 256)):
+            file = pathlib.Path(folder) / f"light{only_dome}.npy"
+            subprocess.run([sys.executable, str(ROOT / "Tools" / "preview" / "skyline" / "view.py"), "--light", str(file), "--eye", *(str(value) for value in level["eye"]),
+                            "--size", str(wide), str(wide // 2), "--samples", "2", "--build", str(build), f"hour={options.hour}", f"dome={only_dome}", f"threads={options.threads}"], check=True)
+            lights.append(np.load(file))
+    rows = len(lights[1])
+    share = np.maximum(np.sin((0.5 - (np.arange(rows) + 0.5) / rows) * 2.0 * math.pi), 0.0)  # of the ground's light, from every height
+    level["sky"]["mean"] = (lights[1].mean(1) * share[:, None]).sum(0) / share.sum()
+    return lights
+
+
+def as_sky(name, light):
+    picture = bpy.data.images.new(name, light.shape[1], light.shape[0], float_buffer=True, is_data=True)
+    picture.pixels.foreach_set(np.concatenate([light[::-1], np.ones((*light.shape[:2], 1), np.float32)], 2).ravel())
+    return picture
+
+
 # ---------------------------------------------------------------- boxes
 
-OPEN_SIDES = {  # for each axis across the face: which edge its lower and its upper side are, EdgeCover.h has the order
-    0: (lambda fs, sa: 8 + fs + 2 * sa, lambda fs, sb: 4 + fs + 2 * sb),
-    1: (lambda fs, sa: 8 + sa + 2 * fs, lambda fs, sb: fs + 2 * sb),
-    2: (lambda fs, sa: 4 + sa + 2 * fs, lambda fs, sb: sb + 2 * fs)}
-NOTHING = 1000.0  # cm to an edge that is not there
-APART = 0.03  # cm
-
-
-def boxes_to_mesh(name, blocks, material, tile, grain):
-    """One mesh of all boxes with the same surface; tile is 0 where that is not a scanned one. What M_RealSurface works out for each pixel (Content/Python/peak_surface.py)
-    changes evenly over a face, so it is worked out here once for each corner."""
-    data = np.asarray(blocks, dtype=np.float64)
-    at, axes, half, centre = data[:, 2:5], data[:, 5:14].reshape(-1, 3, 3), data[:, 14:17], data[:, 17:20]
-    bits = data[:, 20:23].astype(np.int64)
+def boxes_to_mesh(name, blocks, which, dice, material, shine=None):
+    """One mesh of all boxes with the same surface. Each corner carries the code by which pixels.py knows its face, and for what glows the light that others get from it."""
+    data = blocks[which]
+    at, axes, half = data[:, 2:5], data[:, 5:14].reshape(-1, 3, 3), data[:, 14:17]
     count = len(data)
-    dice = np.random.default_rng(3).random(count)
-    half = half + dice[:, None] * APART  # boxes of one wall lie in one plane, and rays that start in two faces at once see black
-    points, uvs, nears, edges, corners, alongs, acrosses, shares, cards = ([] for _ in range(9))
+    if (np.linalg.det(axes) < 0).any():
+        raise RuntimeError("a box is mirrored")
+    half = half + dice[which, None] * APART  # boxes of one wall lie in one plane, and rays that start in two faces at once see black
+    points, codes = [], []
     for f in range(3):
         a, b = [axis for axis in range(3) if axis != f]
         for fs in range(2):
-            sign = 1.0 if fs else -1.0
-            ha, hb = half[:, a], half[:, b]
-            # Round the face so that its front is outside, seen in Blender's axes.
             outline = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-            hand = np.linalg.det(axes)
-            if (f == 1) != (fs == 0):
+            if (f == 1) != (fs == 0):  # round the face so that its front is outside, seen in Blender's axes
                 outline = outline[::-1]
-            pa = np.stack([ha * way[0] for way in outline], 1)
-            pb = np.stack([hb * way[1] for way in outline], 1)
             local = np.zeros((count, 4, 3))
-            local[:, :, a], local[:, :, b], local[:, :, f] = pa, pb, (sign * half[:, f])[:, None]
-            world = at[:, None] + np.einsum("nci,nij->ncj", local, axes)
-            if (hand < 0).any():
-                raise RuntimeError("a box is mirrored")
-            points.append(world * FLIP * 0.01)
-            qa, qb = pa + centre[:, a, None], pb + centre[:, b, None]
-            if f != 2:
-                qb = -qb
-            plane = np.floor((sign * half[:, f] + centre[:, f]) / 8.0 + 0.37) + 57.0 * f + 131.0 * fs
-            start = np.stack([np.sin(plane * 12.9898 + 1.7), np.sin(plane * 78.233 + 0.3)], 1) * 43758.5453
-            start -= np.floor(start)
-            turned = (grain > 0.5) & ((hb > ha) == (grain < 1.5))
-            u, v = np.where(turned[:, None], qb, qa), np.where(turned[:, None], qa, qb)
-            uv = np.stack([u / (tile or 100.0) + start[:, 0, None], v / (tile or 100.0) + start[:, 1, None]], 2)
-            near = np.stack([qa / 97.0 + start[:, 1, None], qb / 97.0 + start[:, 0, None]], 2)
-            uvs.append(uv)
-            nears.append(near)
-            # Centimetres to each side: along +a, -a, +b, -b.
-            sides = np.stack([ha[:, None] - pa, ha[:, None] + pa, hb[:, None] - pb, hb[:, None] + pb], 2)
-            side = f * 2 + fs
-            word, first = bits[:, 1 if side < 3 else 2], (side if side < 3 else side - 3) * 4
-            for_a, for_b = OPEN_SIDES[f]
-            is_open = np.stack([(bits[:, 0] >> bit) & 1 for bit in (for_a(fs, 1), for_a(fs, 0), for_b(fs, 1), for_b(fs, 0))], 1)
-            stands = np.stack([(word >> (first + bit)) & 1 for bit in (1, 0, 3, 2)], 1)
-            edge = np.where(is_open[:, None, :] == 1, sides, NOTHING)
-            corner = np.where(stands[:, None, :] == 1, sides, NOTHING)
-            # The edges in the order of the texture's two ways: +along, -along, +across, -across.
-            down = 1.0 if f == 2 else -1.0
-            way_a, way_b = axes[:, a], axes[:, b] * down
-            order_plain = [0, 1, 2, 3] if f == 2 else [0, 1, 3, 2]
-            order_turned = [2, 3, 0, 1] if f == 2 else [3, 2, 0, 1]
-            edges.append(np.where(turned[:, None, None], edge[:, :, order_turned], edge[:, :, order_plain]))
-            corners.append(corner)
-            alongs.append(np.repeat(np.where(turned[:, None], way_b, way_a)[:, None] * FLIP, 4, 1))
-            acrosses.append(np.repeat(np.where(turned[:, None], way_a, way_b)[:, None] * FLIP, 4, 1))
-            shares.append(np.repeat(dice[:, None], 4, 1))
-            cards.append(np.stack([pa / ha[:, None], -pb / hb[:, None]], 2) * 0.5 + 0.5)
+            local[:, :, a], local[:, :, b] = (half[:, axis, None] * [way[n] for way in outline] for n, axis in enumerate((a, b)))
+            local[:, :, f] = half[:, f, None] * (1.0 if fs else -1.0)
+            points.append((at[:, None] + np.einsum("nci,nij->ncj", local, axes)) * FLIP * 0.01)
+            codes.append(np.repeat(which * 6 + f * 2 + fs + 1, 4))
     mesh = quads(name, np.concatenate(points).reshape(-1, 3))
-    corner_layer(mesh, "Uv", np.concatenate(uvs).reshape(-1, 2) * (1.0, -1.0))
-    corner_layer(mesh, "Near", np.concatenate(nears).reshape(-1, 2) * (1.0, -1.0))
-    corner_layer(mesh, "Edges", np.concatenate(edges).reshape(-1, 4))
-    corner_layer(mesh, "Corners", np.concatenate(corners).reshape(-1, 4))
-    corner_layer(mesh, "Along", np.concatenate(alongs).reshape(-1, 3))
-    corner_layer(mesh, "Across", np.concatenate(acrosses).reshape(-1, 3))
-    corner_layer(mesh, "Share", np.concatenate(shares).reshape(-1))
-    if not tile:
-        # M_LitPane draws a dim picture on everything that has the size of a screen.
-        size = data[:, 14:17] * 2.0
-        wide = size[:, :2].max(1)
-        screen = (size[:, :2].min(1) < 1.7) & (size[:, 2] > 18.0) & (size[:, 2] < 62.0) & (wide > 28.0) & (wide < 130.0)
-        corner_layer(mesh, "Card", np.concatenate(cards).reshape(-1, 2))
-        corner_layer(mesh, "Screen", np.tile(np.repeat(screen, 4), 6).astype(np.float32))
+    corner_layer(mesh, "Code", np.concatenate(codes))
+    if shine is not None:
+        corner_layer(mesh, "Shine", np.tile(np.repeat(shine, 4, 0), (6, 1)))
     mesh.materials.append(material)
     return show(name, mesh)
 
@@ -200,23 +164,28 @@ def show(name, data, matrix=None):
     return thing
 
 
+def with_linings(level, shelf):
+    """The blocks, and behind them CityLayout::Linings as blocks of kinds of their own: paint, paper and floors by the name of their finish."""
+    finishes = sorted({row[0] for row in level["linings"]})
+    shelf.finishes = {len(looks.KINDS) + number: finish for number, finish in enumerate(finishes)}
+    kinds = {finish: kind for kind, finish in shelf.finishes.items()}
+    sheets = [[kinds[finish], 0, *numbers[:18], 0, 0, 0, 0, 1.0, numbers[18]] for finish, *numbers in level["linings"]]
+    return np.array(level["blocks"] + sheets, float)
+
+
 def draw_blocks(level, shelf):
-    groups = {}
-    for block in level["blocks"]:
-        kind, other, has_light = block[0], block[1], block[23]
-        surface = shelf.surface_of(kind, other)
-        # The boxes of lamps glow for the eye alone: what they give the room comes from a light of their size.
-        key = ("surface", surface) if surface else ("kind", kind, bool(has_light), round(block[24], 2))
-        groups.setdefault(key, []).append(block)
-    for key, blocks in groups.items():
-        if key[0] == "surface":
-            entry = shelf.surfaces[key[1]]
-            boxes_to_mesh(key[1], blocks, shelf.real_surface(key[1]), entry["tile_cm"], entry.get("look", {}).get("Grain", 0.0))
-        else:
-            _, kind, has_light, level_of = key
-            thing = boxes_to_mesh(looks.KINDS[kind], blocks, shelf.simple_surface(kind, has_light, level_of), 0.0, 0.0)
-            if looks.KINDS[kind] == "Glass":
-                thing.visible_shadow = False
+    blocks = with_linings(level, shelf)
+    dice = np.random.default_rng(3).random(len(blocks))
+    shelf.pixels.set_blocks(blocks, dice)
+    # The boxes of lamps glow for the eye alone: what they give the room comes from a light of their size.
+    kinds, group = np.unique(blocks[:, [0, 1, 23]].astype(int), axis=0, return_inverse=True)
+    for number, (kind, other, own_light) in enumerate(kinds.tolist()):
+        which = np.nonzero(group.ravel() == number)[0]
+        material, shine = shelf.on_blocks(kind, other, bool(own_light), which)
+        name = shelf.finishes.get(kind) or looks.KINDS[kind]
+        thing = boxes_to_mesh(name, blocks, which, dice, material, shine)
+        if name == "Glass":
+            thing.visible_shadow = False
 
 
 # ---------------------------------------------------------------- models
@@ -247,6 +216,9 @@ def mesh_of(name, points, normals, uvs, faces, slots, materials):
     return mesh
 
 
+OUTDOOR_ROOM = (0.02, 0.022, 0.025)  # MaterialFor in PeakOutdoor.cpp
+
+
 class Models:
     """Meshes of the real models and of the generated ones, each made once."""
 
@@ -273,13 +245,15 @@ class Models:
         entry, model, pieces = found
         names = [glb.material_name(model, index) for index in pieces[prop["part"]].by_material]
         paint = prop["paint"] if "Paint" in names else -1
-        key = (prop["asset"], prop["part"], paint, prop["one_paint"], prop["kind"] == self.shelf.car_lights)
+        key = (prop["asset"], prop["part"], paint, prop["one_paint"], prop["vehicle"], prop["kind"] == self.shelf.car_lights)
         if key not in self.made:
             def material_of(name):
                 if name == "Paint":
-                    return self.shelf.paint(self.level["paints"][paint])
+                    return self.shelf.paint(self.level["paints"][paint], prop["kind"] in self.shelf.shades, prop["vehicle"])
                 if name == "Glass" and not prop["one_paint"]:
-                    return self.shelf.paint(self.level["finishes"][self.shelf.glass_finish])
+                    return self.shelf.paint(self.level["finishes"][self.shelf.glass_finish], vehicle=prop["vehicle"])
+                if name == "Room":
+                    return self.shelf.room((1.0, 1.0, 1.0))
                 if key[-1]:
                     return self.shelf.paint(self.level["finishes"][self.shelf.glow_finish])
                 return self.shelf.model_material(entry, name, glb.looks(model)[name])
@@ -310,7 +284,7 @@ class Models:
             self.made[key] = None
             if found and part in found[2]:
                 entry, model, pieces = found
-                own = {"Paint": self.shelf.own_paint, "Room": self.shelf.room,
+                own = {"Paint": self.shelf.own_paint, "Room": lambda: self.shelf.room(OUTDOOR_ROOM),
                        "Glass": lambda: self.shelf.paint(self.level["finishes"][self.shelf.glass_finish])}
                 self.made[key] = self.join(name, model, pieces[part],
                                            lambda slot: own[slot]() if slot in own else self.shelf.model_material(entry, slot, glb.looks(model)[slot]))
@@ -324,7 +298,7 @@ class Models:
             faces = [np.array(section["corners"], np.int32).reshape(-1, 3) for section in source["sections"]]
             slots = [np.full(len(part), index) for index, part in enumerate(faces)]
             lamp = prop["kind"] in self.shelf.shades
-            materials = [self.shelf.paint(self.level["paints"][prop["paint"]] if section["finish"] == 0 else self.level["finishes"][section["finish"]], lamp)
+            materials = [self.shelf.paint(self.level["paints"][prop["paint"]] if section["finish"] == 0 else self.level["finishes"][section["finish"]], lamp, prop["vehicle"])
                          for section in source["sections"]]
             points, normals = (np.array(source[name]).reshape(-1, 3) * FLIP for name in ("points", "normals"))
             faces = np.concatenate(faces)
@@ -341,40 +315,39 @@ def matrix_in_blender(turn, move):
     return Matrix(matrix.tolist())
 
 
-def draw_placed(places, models):
+def place(name, mesh, pixels, turn, move, **facts):
+    """A model where it stands, with the number by which pixels.py knows it."""
+    thing = show(name, mesh, matrix_in_blender(turn, move))
+    thing.pass_index = pixels.model(turn, move, **facts)
+    return thing
+
+
+def draw_placed(places, shelf, models):
     """CityLayout::Outdoor and Decor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
     for name, *numbers in places:
         mesh = models.placed(name)
         if mesh:
             numbers = np.array(numbers)
-            thing = show(name, mesh, matrix_in_blender(numbers[3:12].reshape(3, 3).T * numbers[12:15], numbers[:3]))
+            thing = place(name, mesh, shelf.pixels, numbers[3:12].reshape(3, 3).T * numbers[12:15], numbers[:3], tint=numbers[15:18], seed=numbers[18])
             thing.color = numbers[15:19]
 
 
-def draw_covers(level, shelf):
-    """CityLayout::Linings and Marks: the paint, paper and floors of Core/Indoors.h and the soot, cracks and stains on them."""
-    sheets = {}
-    for finish, *numbers in level.get("linings", ()):
-        sheets.setdefault(finish, []).append([0, 0, *numbers, 0, 0, 0])
-    for finish, rows in sheets.items():
-        entry = shelf.surfaces[finish]
-        boxes_to_mesh(finish, rows, shelf.real_surface(finish), entry["tile_cm"], entry.get("look", {}).get("Grain", 0.0))
+def draw_marks(level, shelf):
+    """CityLayout::Marks: soot, cracks and stains. They darken or hide what pixels.py has worked out for the wall below them."""
     marks = {}
-    for name, *numbers in level.get("marks", ()):
+    for name, *numbers in level["marks"]:
         marks.setdefault(name, []).append(numbers)
     for name, rows in marks.items():
         rows = np.array(rows)
-        right, up = rows[:, 3:6] * rows[:, 12, None] * 0.5, rows[:, 9:12] * rows[:, 13, None] * 0.5
-        middle = rows[:, :3]
+        middle, right, up = rows[:, :3], rows[:, 3:6] * rows[:, 12, None] * 0.5, rows[:, 9:12] * rows[:, 13, None] * 0.5
+        # Seen from the front a frame's x points to the left, because y comes out of the surface and the axes are left-handed.
         mesh = quads(name, (np.stack([middle + right - up, middle - right - up, middle - right + up, middle + right + up], 1) * FLIP * 0.01).reshape(-1, 3))
-        along = rows[:, 14]
-        # Seen from the front the frame's x points to the left, because y comes out of the surface and the axes are left-handed.
-        corner_layer(mesh, "Card", np.stack([np.stack([along * u, np.full(len(rows), v)], 1) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))], 1).reshape(-1, 2))
+        corner_layer(mesh, "Card", np.stack([np.stack([rows[:, 14] * u, np.full(len(rows), v)], 1) for u, v in ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))], 1).reshape(-1, 2))
         corner_layer(mesh, "Strength", np.repeat(rows[:, 15], 4))
         corner_layer(mesh, "Tint", np.repeat(rows[:, 16:19], 4, 0))
         mesh.materials.append(shelf.mark(name))
         thing = show(name, mesh)
-        thing.visible_shadow = False
+        thing.visible_shadow = thing.visible_diffuse = False
 
 
 def draw_props(level, shelf, models):
@@ -388,7 +361,7 @@ def draw_props(level, shelf, models):
             turn, move = turn @ fit, move + turn @ np.array(prop["offset"])
         else:
             mesh = models.generated(prop)
-        show(mesh.name, mesh, matrix_in_blender(turn, move))
+        place(mesh.name, mesh, shelf.pixels, turn, move)
 
 
 # ---------------------------------------------------------------- light
@@ -476,74 +449,30 @@ def draw_moon(shelf):
     show("Moon", light, way.to_track_quat("-Z", "Y").to_matrix().to_4x4())
 
 
-# ---------------------------------------------------------------- the city behind the arena
+# ---------------------------------------------------------------- the lights of the cars
 
-WINDOW = (1.3, 0.75, 0.32)
-DISTRICTS = {0: ("Lit", 0.10, WINDOW, 0.10, 0.0), 1: ("Dark", 0.07, WINDOW, 0.006, 0.0), 2: ("Burning", (0.06, 0.055, 0.05), (2.2, 0.7, 0.12), 0.2, 1.0)}
-CAR_LIGHTS = {0: (2.5, 2.3, 1.9), 1: (1.8, 0.12, 0.05), 2: (3.0, 1.1, 0.1)}
-
-
-def only_seen(thing):
-    """It throws no shadow and no light, as in the game, where the far city has a material without light."""
-    thing.visible_shadow = thing.visible_diffuse = False
-    return thing
+CAR_LIGHTS = {1: (1.8, 0.12, 0.05), 2: (3.0, 1.1, 0.1)}
 
 
 def plain_boxes(name, at, axes, half, material):
-    count, dice = len(at), np.random.default_rng(7).random(len(at))
     corners = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
     world = at[:, None] + np.einsum("ck,nk,nkj->ncj", corners, half, axes)
     sides = np.array([(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
     mesh = quads(name, (world[:, sides] * FLIP * 0.01).reshape(-1, 3))
-    corner_layer(mesh, "Share", np.repeat(dice, 24))
     mesh.materials.append(material)
-    return only_seen(show(name, mesh))
+    thing = show(name, mesh)
+    thing.visible_shadow = thing.visible_diffuse = False  # as in the game, where these have a material without light
 
 
-def card(name, foot, middle, width, height, make):
-    """APeakSkyline::AddCard: it faces the arena. make gets the way it goes to the right."""
-    to_arena = np.array([middle[0] - foot[0], -foot[1], 0.0])
-    to_arena /= np.linalg.norm(to_arena)
-    right = np.array([to_arena[1], -to_arena[0], 0.0])
-    low, high = foot - right * width * 0.5, foot + right * width * 0.5
-    up = np.array([0.0, 0.0, height])
-    mesh = quads(name, np.stack([low, high, high + up, low + up]) * FLIP * 0.01)
-    corner_layer(mesh, "Card", [(0, 0), (1, 0), (1, 1), (0, 1)])
-    mesh.materials.append(make(right))
-    only_seen(show(name, mesh))
-
-
-def draw_far(level, shelf, made):
-    far = level["far"]
-    middle = np.array(far["middle"])
-    rows = np.array(far["blocks"])
-    pitch, yaw, roll = np.radians(rows[:, 8]), np.radians(rows[:, 9]), np.radians(rows[:, 7])
-    (sp, sy, sr), (cp, cy, cr) = np.sin([pitch, yaw, roll]), np.cos([pitch, yaw, roll])
-    axes = np.stack([np.stack([cp * cy, cp * sy, sp], 1), np.stack([sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, -sr * cp], 1),
-                     np.stack([-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp], 1)], 1)  # FRotationMatrix
-    for kind, (name, colour, window, lit, fire) in DISTRICTS.items():
-        these = rows[:, 0] == kind
-        if these.any():
-            plain_boxes(name, rows[these, 1:4], axes[these], rows[these, 4:7], shelf.district(name, colour, window, lit, fire))
-    wide = far["reach"] * 1.4
-    plain_boxes("Ground", middle[None] - (0.0, 0.0, 20.0), np.eye(3)[None], np.array([[wide, wide, 20.0]]), shelf.district("Ground", 0.03, WINDOW, 0.0, 0.0))
-    lights = np.array(far["lights"])
+def draw_cars(level, shelf, made):
+    bulbs = np.array(level["bulbs"])
     for kind, colour in CAR_LIGHTS.items():
-        these = lights[lights[:, 0] == kind]
+        these = bulbs[bulbs[:, 0] == kind]
         if len(these):
             plain_boxes(f"CarLight{kind}", these[:, 1:4], these[:, 4:13].reshape(-1, 3, 3), these[:, 13:16] * 0.5, shelf.bulb(f"CarLight{kind}", colour))
-    for beam in far["beams"]:
+    for beam in level["beams"]:
         light = light_like(made, "SPOT", 260.0, (1.0, 0.88, 0.7), 1500.0, spot_size=math.radians(68.0), spot_blend=0.7, shadow_soft_size=0.1)
         show("Beam", light, turned(np.array(beam[:3]) * FLIP, np.array(beam[3:]) * FLIP, (0.0, 0.0, 1.0)))
-    for number, (x, y, z, width, height, heat, seed) in enumerate(far["fires"]):
-        card("Smoke", np.array([x, y, z]), middle, width, height, lambda right: shelf.column(number, z, height, heat, seed, 0.7 * right[0]))
-    for number, (bearing, strength) in enumerate(((0.4, 0.15), (2.6, 0.11), (4.4, 0.18))):
-        foot = middle + np.array([math.cos(bearing), math.sin(bearing), 0.0]) * 125000.0
-        card("Glow", foot, middle, 190000.0, 42000.0, lambda right: shelf.horizon(number, tuple(v * strength for v in (1.0, 0.34, 0.09)), middle[2], 42000.0))
-    high, half = 90000.0, 8.0e5
-    mesh = quads("Pall", (np.array([(-half, -half, high), (half, -half, high), (half, half, high), (-half, half, high)]) + (middle[0], 0.0, 0.0)) * FLIP * 0.01)
-    mesh.materials.append(shelf.pall(middle, far["fires"]))
-    only_seen(show("Pall", mesh))
 
 
 # ---------------------------------------------------------------- the picture
@@ -579,7 +508,7 @@ def render(options, size):
     scene.render.threads_mode, scene.render.threads = "FIXED", options.threads
     scene.render.resolution_percentage = 100
     settings = scene.render.image_settings
-    settings.file_format, settings.color_mode, settings.color_depth = "OPEN_EXR", "RGB", "32"
+    settings.file_format, settings.color_mode, settings.color_depth, settings.exr_codec = "OPEN_EXR", "RGB", "32", "ZIP"
     scene.view_settings.view_transform = "Raw"
     if options.draft:
         scene.render.use_simplify = True
@@ -606,8 +535,9 @@ def main():
     parser.add_argument("--size", type=int, nargs=2)
     parser.add_argument("--samples", type=int)
     parser.add_argument("--reach", type=float, default=4000.0, help="cm around the eye that are drawn")
+    parser.add_argument("--hour", type=float, default=0.0, help="0 is deep night, 1 the blue hour, as peak.Hour in the game")
     parser.add_argument("--threads", type=int, default=2)
-    parser.add_argument("--ev", type=float, default=-0.6, help="exposure as EV100, higher is darker")
+    parser.add_argument("--ev", type=float, help="exposure as EV100, higher is darker; otherwise what the camera of the game settles on")
     parser.add_argument("--noisy", action="store_true", help="without the noise filter")
     parser.add_argument("--keep", action="store_true", help="also saves the light in cd/m2 as <picture>.npy, for other exposures later")
     parser.add_argument("--beside", help="a picture of the game: also writes <picture>_beside.jpg")
@@ -623,31 +553,35 @@ def main():
 
     started = time.time()
     level = read_level(options)
+    around, dome = look_around(level, options)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    shelf = looks.Shelf(ROOT, level)
+    shelf = looks.Shelf(ROOT, level, Pixels(level, size, options.threads))
     draw_blocks(level, shelf)
     models = Models(level, shelf)
     draw_props(level, shelf, models)
-    draw_placed(level.get("outdoor", ()), models)
-    draw_placed(level.get("decor", ()), models)
-    draw_covers(level, shelf)
+    draw_placed(level["outdoor"], shelf, models)
+    draw_placed(level["decor"], shelf, models)
+    draw_marks(level, shelf)
     lights = {}
     draw_lamps(level, lights)
     draw_fires(level, shelf, lights)
-    draw_far(level, shelf, lights)
+    draw_cars(level, shelf, lights)
     draw_moon(shelf)
-    shelf.sky()
+    shelf.sky(as_sky("Around", around), as_sky("Dome", dome))
     set_camera(level, size)
+    shelf.pixels.work_out(bpy.context.scene)
     ready = time.time()
     light = render(options, size)
     done = time.time()
     if options.keep:
         np.save(pathlib.Path(options.picture).with_suffix(".npy"), light.astype(np.float32))
-    shown = film.develop(light, ev=options.ev)
+    limits = [shelf.film.pop(name) for name in ("darkest", "brightest")]
+    ev = film.exposure(light, *limits) if options.ev is None else options.ev
+    shown = film.develop(light, ev=ev, **shelf.film)
     film.save(shown, options.picture)
     if options.beside:
         film.beside(options.beside, options.picture, pathlib.Path(options.picture).with_name(pathlib.Path(options.picture).stem + "_beside.jpg"))
-    print(f"{options.picture}: {ready - started:.0f} s to build, {done - ready:.0f} s to draw ({time.process_time():.0f} s of the processor in all), middle of the picture {np.median(light.mean(2)):.3f} cd/m2")
+    print(f"{options.picture}: {ready - started:.0f} s to build, {done - ready:.0f} s to draw ({time.process_time():.0f} s of the processor in all), middle of the picture {np.median(light.mean(2)):.3f} cd/m2, EV {ev:.2f}")
     return 0
 
 

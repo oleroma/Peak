@@ -1,10 +1,10 @@
 // Writes everything that can be seen from one place of the city to a file, for draw.py: boxes with their surfaces, models,
-// panes, lamps and fires with the light of Core/Lamps.h, the city behind the arena, the moon and the sky.
+// panes, lamps and fires with the light of Core/Lamps.h, the lights of the cars, and how bright moon, sky and haze are.
 //
 //     g++ -std=c++20 -O2 -ISource/Peak/Core Tools/preview/city/dump.cpp -o dump
 //     ./dump --list
-//     ./dump out.json s01_office_1 3000          a place of Core/Spots.h and how far to look, cm
-//     ./dump out.json x y z x y z fov 3000       eye, what it looks at, degrees across
+//     ./dump out.json s01_office_1 3000 0        a place of Core/Spots.h, how far to look, cm, and the hour of Core/Hour.h
+//     ./dump out.json x y z x y z fov 3000 0     eye, what it looks at, degrees across
 //
 // It decides what is drawn and what is lit the way PeakCity.cpp and PeakProps.cpp do. A change there belongs here too.
 #include <cstdio>
@@ -13,13 +13,17 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 
 #include "Bars.h"
 #include "EdgeCover.h"
 #include "Fires.h"
+#include "Hour.h"
 #include "Lamps.h"
 #include "PropRig.h"
+#include "Quality.h"
 #include "Skyline.h"
+#include "Soil.h"
 #include "Spots.h"
 
 using namespace PeakCore;
@@ -158,6 +162,26 @@ std::vector<Lamp> CityLamps(const CityLayout& city)
 	return lamps;
 }
 
+/** PeakCityMeshes::SootAt of PeakCity.cpp. */
+double SootAt(const CityLayout& city, const Vec3& place)
+{
+	double most = 0.0;
+	for (const Fire& flames : city.Fires)
+	{
+		Vec3 away = place - flames.Position;
+		away.z *= away.z > 0.0 ? 0.45 : 1.5;
+		most = std::max(most, 1.3 * (1.0 - Length(away) / (150.0 + 3.0 * flames.Size)));
+	}
+	return std::min(most, 1.0);
+}
+
+/** APeakProps::PaintOf: white cars shine, white doors do not. */
+PropPaint LacquerOf(PropKind kind, PropPaint paint)
+{
+	const bool car = kind <= PropKind::CarLights || kind >= PropKind::SedanDoor;
+	return IsVehicle(kind) && car && paint == PropPaint::White ? PropPaint::CarCream : paint;
+}
+
 bool IsShade(PropKind kind) { return kind == PropKind::TableLamp || kind == PropKind::FloorLamp || kind == PropKind::PendantLamp || kind == PropKind::WallLamp; }
 
 /** The middle of the shade or bulb, which is the part in the colour of the placement. */
@@ -240,80 +264,48 @@ void WriteModel(Writer& w, const ShapeMesh& mesh)
 	w.Close('}');
 }
 
-/** The city behind the arena, its traffic and its smoke, as APeakSkyline shows them after the blast. */
-void WriteFar(Writer& w, const CityLayout& city)
+/** The haze and the light of the sky at an hour, as PeakSky.cpp sets them. */
+void WriteSky(Writer& w, double hour)
 {
-	const Skyline plan;
-	w.Key("far");
+	const HourLook look = LookOfHour(hour);
+	w.Key("sky");
 	w.Open('{');
-	w.KeyPlace("middle", {Skyline::PlotX, 0, Skyline::GroundZ});
-	w.KeyNumber("reach", Skyline::Reach);
-	w.Key("blocks"); // kind, centre (3), half (3), degrees about X, about Y and about Z
+	w.KeyWay("haze", look.Haze);
+	w.KeyWay("floor", look.Floor);
+	w.KeyNumber("moon", look.Moon);
+	w.KeyNumber("sky_light", look.SkyLight);
+	w.KeyNumber("most_fog", CityAir::Most);
+	w.Key("fogs"); // density and falloff, both per 1000 cm as the engine has them
 	w.Open('[');
-	const auto block = [&w](const auto& b)
-	{
-		if (b.Kind == District::Whole)
-		{
-			return; // stands only before the blast
-		}
-		w.Open('[');
-		w.Whole(static_cast<long>(b.Kind));
-		w.Place(b.Centre);
-		w.Way(b.Half);
-		w.Number(b.Lean);
-		w.Number(b.LeanToo);
-		if constexpr (requires { b.Yaw; })
-		{
-			w.Number(b.Yaw);
-		}
-		else
-		{
-			w.Number(0.0);
-		}
-		w.Close(']');
-	};
-	for (const SkyBlock& b : plan.Blocks)
-	{
-		block(b);
-	}
-	w.Close(']');
-	w.Key("fires"); // foot (3), width, height, heat, seed
-	w.Open('[');
-	for (const SkyFire& fire : plan.Fires)
+	for (const auto& [density, falloff] : {std::pair{CityAir::Density, CityAir::Falloff}, std::pair{CityAir::DustDensity, CityAir::DustFalloff}})
 	{
 		w.Open('[');
-		w.Place(fire.Base);
-		w.Number(fire.Width);
-		w.Number(fire.Height);
-		w.Number(fire.Heat);
-		w.Number(fire.Seed);
+		w.Number(density);
+		w.Number(falloff);
 		w.Close(']');
 	}
 	w.Close(']');
-	w.Key("lights"); // kind, frame (12), size (3)
+	w.Close('}');
+}
+
+/** The lights of the cars in the street, as APeakSkyline::AddCars and ShareBeams have them on a level of High. */
+void WriteCars(Writer& w, const CityLayout& city)
+{
+	w.Key("bulbs"); // kind, frame (12), size (3)
 	w.Open('[');
-	const auto light = [&w](CarLight kind, const Frame& at, const Vec3& size)
-	{
-		w.Open('[');
-		w.Whole(static_cast<long>(kind));
-		w.Axes(at);
-		w.Way(size);
-		w.Close(']');
-	};
-	for (const SkyLamp& lamp : plan.Lamps)
-	{
-		light(lamp.Kind, {lamp.At, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, {lamp.Size, lamp.Size, lamp.Size * 0.5});
-	}
-	std::vector<Frame> beams;
 	int number = 0;
-	for (const ParkedCar& car : FindCars(city)) // APeakSkyline::AddCars
+	for (const ParkedCar& car : FindCars(city))
 	{
 		++number;
-		const auto bulb = [&light, &car](const Vec3& at, const Vec3& size, CarLight kind)
+		const auto bulb = [&w, &car](const Vec3& at, const Vec3& size, CarLight kind)
 		{
 			Frame place = car.At;
 			place.Origin = car.At.ToWorld(at);
-			light(kind, place, size);
+			w.Open('[');
+			w.Whole(static_cast<long>(kind));
+			w.Axes(place);
+			w.Way(size);
+			w.Close(']');
 		};
 		if (car.Burning)
 		{
@@ -331,27 +323,20 @@ void WriteFar(Writer& w, const CityLayout& city)
 		{
 			bulb({-226, -62, 62}, {4, 30, 12}, CarLight::Red);
 			bulb({-226, 62, 62}, {4, 30, 12}, CarLight::Red);
-			if (beams.size() < 4)
-			{
-				Frame beam = car.At;
-				beam.Origin = car.At.ToWorld({240, 0, 62});
-				beam.X = Normalized(car.At.X - car.At.Z * 0.06);
-				beams.push_back(beam);
-			}
 		}
 	}
 	w.Close(']');
 	w.Key("beams"); // of headlights that really light the street: from where and which way
 	w.Open('[');
-	for (const Frame& beam : beams)
+	const std::vector<Frame> beams = FindBeams(city);
+	for (size_t n = 0; n < beams.size() && n < static_cast<size_t>(ProfileOf(QualityLevel::High).HeadLights); ++n)
 	{
 		w.Open('[');
-		w.Place(beam.Origin);
-		w.Way(beam.X);
+		w.Place(beams[n].Origin);
+		w.Way(beams[n].X);
 		w.Close(']');
 	}
 	w.Close(']');
-	w.Close('}');
 }
 
 /** The cards with flames and smoke that APeakEffects::ShowSheets puts around a fire, half a minute after they began. */
@@ -407,10 +392,11 @@ void WritePlaced(Writer& w, const char* key, const PlacedList& list, const Spot&
 	w.Close(']');
 }
 
-/** Paint, paper, floors and what use and fire left on them, see Core/Indoors.h. */
+/** Paint, paper and floors, and what use and fire left on them, see Core/Indoors.h. */
 void WriteCovers(Writer& w, const CityLayout& city, const Spot& spot, double reach)
 {
-	w.Key("linings"); // finish, frame (12), half (3), centre (3)
+	const Soil dirt(city);
+	w.Key("linings"); // finish, frame (12), half (3), centre (3), soil
 	w.Open('[');
 	for (const Lining& sheet : city.Linings)
 	{
@@ -418,12 +404,14 @@ void WriteCovers(Writer& w, const CityLayout& city, const Spot& spot, double rea
 		{
 			continue;
 		}
-		const Vec3 at = sheet.Box.Origin;
+		const Block like{sheet.Box, sheet.Half, Surface::White};
+		const Vec3 at = sheet.Box.Origin - dirt.ZeroOf(like);
 		w.Open('[');
 		w.Text(sheet.Finish);
 		w.Axes(sheet.Box);
 		w.Way(sheet.Half);
 		w.Place({Dot(at, sheet.Box.X), Dot(at, sheet.Box.Y), Dot(at, sheet.Box.Z)});
+		w.Number(dirt.Of(like));
 		w.Close(']');
 	}
 	w.Close(']');
@@ -448,7 +436,7 @@ void WriteCovers(Writer& w, const CityLayout& city, const Spot& spot, double rea
 	w.Close(']');
 }
 
-void WriteCity(const CityLayout& city, const Spot& spot, double reach)
+void WriteCity(const CityLayout& city, const Spot& spot, double reach, double hour)
 {
 	Writer w;
 	w.Open('{');
@@ -478,8 +466,10 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		levels[lamp.Block] = lamp.Level;
 	}
 
-	// kind, finish, frame (12), half (3), centre (3), edges (3), 1 for a lamp with a light of its own, how bright it glows
+	// kind, finish, frame (12), half (3), centre (3), edges (3), 1 for a lamp with a light of its own, how bright it glows or how
+	// much soot is on a pane, how far the disaster has reached it
 	const EdgeCover cover(city.Blocks);
+	const Soil dirt(city);
 	w.Key("blocks");
 	w.Open('[');
 	for (size_t n = 0; n < city.Blocks.size(); ++n)
@@ -490,11 +480,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 			continue;
 		}
 		const auto level = levels.find(n);
-		if (level != levels.end() && level->second <= 0.0)
-		{
-			continue; // a dead tube is taken away
-		}
-		const EdgeData edge = cover.Look(b);
+		const EdgeData edge = cover.Look(b, dirt.ZeroOf(b));
 		w.Open('[');
 		w.Whole(static_cast<long>(b.Material));
 		w.Whole(HasOtherFinish(b) ? 1 : 0);
@@ -505,7 +491,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		w.Whole(edge.Corners[0]);
 		w.Whole(edge.Corners[1]);
 		w.Whole(level != levels.end());
-		w.Number(level != levels.end() ? level->second : 1.0);
+		w.Number(level != levels.end() ? level->second : b.Material == Surface::Glass ? SootAt(city, b.Box.Origin) : 1.0);
+		w.Number(dirt.Of(b));
 		w.Close(']');
 	}
 	w.Close(']');
@@ -527,7 +514,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		}
 		w.Open('{');
 		w.KeyNumber("kind", static_cast<double>(place.Kind));
-		w.KeyNumber("paint", static_cast<double>(place.Paint));
+		w.KeyNumber("paint", static_cast<double>(LacquerOf(place.Kind, place.Paint)));
+		w.KeyNumber("vehicle", IsVehicle(place.Kind));
 		w.Key("frame");
 		w.Open('[');
 		w.Axes(place.At);
@@ -646,7 +634,8 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach)
 		w.Close('}');
 	}
 	w.Close(']');
-	WriteFar(w, city);
+	WriteSky(w, hour);
+	WriteCars(w, city);
 	w.Close('}');
 }
 }
@@ -664,7 +653,7 @@ int main(int argc, char** argv)
 		return 0;
 	}
 	Spot spot;
-	if (argc == 4)
+	if (argc == 5)
 	{
 		for (const Spot& one : spots)
 		{
@@ -679,13 +668,13 @@ int main(int argc, char** argv)
 			return 1;
 		}
 	}
-	else if (argc == 10)
+	else if (argc == 11)
 	{
 		spot = {"here", {std::atof(argv[2]), std::atof(argv[3]), std::atof(argv[4])}, {std::atof(argv[5]), std::atof(argv[6]), std::atof(argv[7])}, std::atof(argv[8])};
 	}
 	else
 	{
-		std::fprintf(stderr, "dump --list | dump file place reach | dump file x y z x y z fov reach\n");
+		std::fprintf(stderr, "dump --list | dump file place reach hour | dump file x y z x y z fov reach hour\n");
 		return 1;
 	}
 	Out = std::fopen(argv[1], "wb");
@@ -694,6 +683,6 @@ int main(int argc, char** argv)
 		std::fprintf(stderr, "%s cannot be written\n", argv[1]);
 		return 1;
 	}
-	WriteCity(city, spot, std::atof(argv[argc - 1]));
+	WriteCity(city, spot, std::atof(argv[argc - 2]), std::atof(argv[argc - 1]));
 	return std::fclose(Out) == 0 ? 0 : 1;
 }

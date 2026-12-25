@@ -16,6 +16,7 @@ public class Peak : ModuleRules
 		{
 			// DualSense and DualShock 4 motion sensors are read straight from the HID driver.
 			PublicSystemLibraries.AddRange(new[] { "hid.lib", "setupapi.lib" });
+			PublicSystemLibraries.Add("dxgi.lib"); // tells the tour how much video memory the game holds
 		}
 	}
 }

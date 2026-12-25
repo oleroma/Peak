@@ -13,7 +13,7 @@ BLUE_AP1 = AP0_TO_AP1 @ BLUE @ AP1_TO_AP0
 WIDE_TO_XYZ = np.array([[0.5441691, 0.2395926, 0.1666943], [0.2394656, 0.7021530, 0.0583814], [-0.0023439, 0.0361834, 1.0552183]])
 XYZ_TO_AP1 = np.array([[1.6410233797, -0.3248032942, -0.2364246952], [-0.6636628587, 1.6153315917, 0.0167563477], [0.0117218943, -0.0082844420, 0.9883948585]])
 EXPAND = XYZ_TO_AP1 @ WIDE_TO_XYZ @ AP1_TO_SRGB
-SLOPE, TOE, SHOULDER, BLACK, WHITE = 0.88, 0.55, 0.26, 0.0, 0.04
+SLOPE, TOE, BLACK, WHITE = 0.88, 0.55, 0.0, 0.04
 
 
 def turn(colour, matrix):
@@ -25,7 +25,7 @@ def smoothstep(low, high, value):
     return t * t * (3.0 - 2.0 * t)
 
 
-def tone(ap1):
+def tone(ap1, shoulder_height):
     """FilmToneMap in TonemapCommon.ush."""
     ap0 = turn(ap1, AP1_TO_AP0)
     most, least = ap0.max(-1), ap0.min(-1)
@@ -47,11 +47,11 @@ def tone(ap1):
     work = np.maximum(turn(ap0, AP0_TO_AP1), 0.0)
     grey = (work @ LUMA)[..., None]
     work = grey + (work - grey) * 0.96
-    toe_scale, shoulder_scale = 1.0 + BLACK - TOE, 1.0 + WHITE - SHOULDER
+    toe_scale, shoulder_scale = 1.0 + BLACK - TOE, 1.0 + WHITE - shoulder_height
     bt = (0.18 + BLACK) / toe_scale - 1.0
     toe_match = np.log10(0.18) - 0.5 * np.log((1.0 + bt) / (1.0 - bt)) * (toe_scale / SLOPE)
     straight_match = (1.0 - TOE) / SLOPE - toe_match
-    shoulder_match = SHOULDER / SLOPE - straight_match
+    shoulder_match = shoulder_height / SLOPE - straight_match
     log = np.log10(np.maximum(work, 1e-10))
     straight = SLOPE * (log + straight_match)
     toe = -BLACK + 2.0 * toe_scale / (1.0 + np.exp((-2.0 * SLOPE / toe_scale) * (log - toe_match)))
@@ -91,9 +91,40 @@ def bloom(light, strength):
     return light + strength * np.maximum(soft[pad:-pad, pad:-pad], 0.0)
 
 
-def develop(light, ev=0.0, bloom_strength=0.34, vignette=0.5, graded=True):
+def exposure(light, darkest, brightest):
+    """The EV that the camera settles on: the engine brings the middle of what it sees to a grey of 18 percent, without the darkest
+    and the brightest tenth, and stays between the two limits."""
+    luma = np.sort((np.maximum(light[..., :3], 0.0) @ (0.2126, 0.7152, 0.0722)).ravel())
+    middle = np.log2(np.maximum(luma[len(luma) // 10:len(luma) * 9 // 10], 2.0 ** -10)).mean()
+    return float(np.clip(middle - np.log2(0.18 * 1.2), darkest, brightest))
+
+
+def local_exposure(colour, highlights, shadows):
+    """As the engine's local exposure does it: bright and dark parts of the picture, as broad patches, come nearer to its middle grey, and what is finer keeps its contrast."""
+    log = np.log2(np.maximum(colour @ (0.2126, 0.7152, 0.0722), 2.0 ** -10))
+    height, width = log.shape
+    pad = width // 4
+    whole = np.pad(log, pad, mode="edge")
+    fy, fx = np.fft.fftfreq(whole.shape[0])[:, None], np.fft.rfftfreq(whole.shape[1])[None]
+
+    def soft(values, sigma):
+        return np.fft.irfft2(np.fft.rfft2(values) * np.exp(-2.0 * (np.pi * sigma) ** 2 * (fx * fx + fy * fy)), s=whole.shape)
+    # A blur that stops at edges: one for each of a few levels of brightness, and between them the one that a point belongs to.
+    levels, share, total = np.arange(np.floor(log.min()), np.ceil(log.max()) + 1.0), 0.0, 0.0
+    for level in levels:
+        near = np.maximum(1.0 - np.abs(whole - level), 0.0)
+        own = np.maximum(1.0 - np.abs(log - level), 0.0)
+        weight, value = (soft(each, width / 40.0)[pad:-pad, pad:-pad] for each in (near, near * whole))
+        share, total = share + own * value / np.maximum(weight, 1e-4), total + own
+    base = 0.4 * share / np.maximum(total, 1e-4) + 0.6 * soft(whole, width / 14.0)[pad:-pad, pad:-pad] - np.log2(0.18)
+    return colour * np.exp2(base * (np.where(base > 0.0, highlights, shadows) - 1.0))[..., None]
+
+
+def develop(light, ev=0.0, bloom_strength=0.34, vignette=0.5, graded=True, highlights=1.0, shadows=1.0, shoulder=0.26):
     """Numbers from 0 to 1, ready to be saved."""
     colour = np.maximum(light[..., :3], 0.0) / (1.2 * 2.0 ** ev)
+    if highlights < 1.0 or shadows < 1.0:
+        colour = local_exposure(colour, highlights, shadows)
     if bloom_strength > 0.0:
         colour = bloom(np.minimum(colour, 200.0), bloom_strength)
     height, width = colour.shape[:2]
@@ -110,7 +141,7 @@ def develop(light, ev=0.0, bloom_strength=0.34, vignette=0.5, graded=True):
     if graded:
         ap1 = grade(ap1)
     ap1 = ap1 + (turn(ap1, BLUE_AP1) - ap1) * 0.6
-    ap1 = tone(ap1)
+    ap1 = tone(ap1, shoulder)
     ap1 = ap1 + (turn(ap1, np.linalg.inv(BLUE_AP1)) - ap1) * 0.6
     shown = np.clip(turn(ap1, AP1_TO_SRGB), 0.0, 1.0)
     return np.where(shown <= 0.0031308, shown * 12.92, 1.055 * shown ** (1.0 / 2.4) - 0.055)

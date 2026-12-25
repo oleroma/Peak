@@ -415,11 +415,11 @@ class Material:
         lines = "\n        ".join(writer.lines + results)
         text = IN_CPP + UNPACK % "INLINE" + writer.bodies("INLINE ") + f"""
 struct Px {{ float3 local, normal, eye; float depth, random; float4 data0, data1; float3 axis[3]; }};
-extern "C" void run(long count, const float* given, const float* block, const float* numbers, const Texture2D* textures, float* out)
+extern "C" void run(long count, const float* given, const float* block, long step, const float* numbers, const Texture2D* textures, float* out)
 {{
     {chr(10).join(declared)}
     #define V(p) float3{{(p)[0], (p)[1], (p)[2]}}
-    for (long i = 0; i < count; ++i, given += {3 * PIXEL}, out += {sum(OUTPUTS.values())})
+    for (long i = 0; i < count; ++i, given += {3 * PIXEL}, block += step, out += {sum(OUTPUTS.values())})
     {{
         Px px[3];
         for (int k = 0; k < 3; ++k)
@@ -444,22 +444,24 @@ extern "C" void run(long count, const float* given, const float* block, const fl
             if made.returncode:
                 raise RuntimeError(made.stderr[:4000])
         self.library = ctypes.CDLL(str(library))
-        self.library.run.argtypes = [ctypes.c_long] + [ctypes.c_void_p] * 5
+        self.library.run.argtypes = [ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long] + [ctypes.c_void_p] * 3
         self.c_textures = (CTexture * max(len(self.pictures), 1))(*[
             CTexture(p.data.ctypes.data, p.curve.ctypes.data, p.width, p.height, p.levels, 0) for p in self.pictures])
 
     def run(self, local, normal, eye, depth, axes, random=0.5, data=(4095.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0), threads=2):
-        """local, eye: (count, 3, 3) and depth: (count, 3) for the pixel and its neighbours to the right and below. normal, axes, random and data belong to the block."""
+        """local, eye: (count, 3, 3) and depth: (count, 3) for the pixel and its neighbours to the right and below. normal, axes, random and data belong
+        to the block. When axes has one more dimension, all four come with a row for each point, and normal as (count, 1, 3)."""
         count = len(local)
         given = numpy.empty((count, 3, PIXEL), "float32")
         given[..., 0:3], given[..., 3:6], given[..., 6:9], given[..., 9] = local, normal, eye, depth
         given[..., 10] = 0
-        block = numpy.array([*numpy.asarray(axes, float).reshape(-1), random, *data], "float32")
+        many = numpy.ndim(axes) == 3
+        block = numpy.column_stack([numpy.reshape(axes, (count, 9)), random, data]).astype("float32") if many else numpy.array([*numpy.asarray(axes, float).reshape(-1), random, *data], "float32")
         out = numpy.empty((count, sum(OUTPUTS.values())), "float32")
 
         def part(first):
             last = min(first + 20000, count)
-            self.library.run(last - first, given[first:].ctypes.data, block.ctypes.data, self.values.ctypes.data, ctypes.addressof(self.c_textures), out[first:].ctypes.data)
+            self.library.run(last - first, given[first:].ctypes.data, (block[first:] if many else block).ctypes.data, BLOCK if many else 0, self.values.ctypes.data, ctypes.addressof(self.c_textures), out[first:].ctypes.data)
         with ThreadPoolExecutor(threads) as pool:
             list(pool.map(part, range(0, count, 20000)))
         answer, at = {}, 0

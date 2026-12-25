@@ -37,7 +37,8 @@
    "DetailTone": 0.2,
    "DetailRough": 0.06,
    "DetailNormal": 0.45,
-   "Dirt": 0.4
+   "Dirt": 0.4,
+   "Tread": 0.45
   },
   "files": [
    {
@@ -101,7 +102,8 @@
    "RoughVary": 0.12,
    "Paths": -0.12,
    "DetailTone": 0.25,
-   "DetailNormal": 0.5
+   "DetailNormal": 0.5,
+   "Tread": 0.3
   },
   "files": [
    {
@@ -1425,7 +1427,8 @@
    "Dust": 0.18,
    "Vary": 0.12,
    "PlainRoughness": 1.0,
-   "Mixed": 0
+   "Mixed": 0,
+   "Roughness": 1.25
   },
   "files": [
    {
@@ -1477,7 +1480,8 @@
    "Dust": 0.18,
    "Vary": 0.25,
    "PlainRoughness": 1.0,
-   "Mixed": 0
+   "Mixed": 0,
+   "Roughness": 1.25
   },
   "files": [
    {
@@ -1739,7 +1743,8 @@
     2.902,
     2.742,
     2.694
-   ]
+   ],
+   "Roughness": 1.5
   },
   "files": [
    {
@@ -1799,7 +1804,8 @@
     0.532,
     0.544,
     0.64
-   ]
+   ],
+   "Roughness": 1.5
   },
   "files": [
    {

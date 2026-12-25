@@ -151,6 +151,10 @@ class Sheet:
         """The normal of the face, in Blender's axes."""
         return self.shared("facing", lambda: self.out(self.node("ShaderNodeNewGeometry"), "True Normal", True))
 
+    def scene(self, name):
+        """A number that the scene holds, the same everywhere."""
+        return self.shared(("scene", name), lambda: self.out(self.node("ShaderNodeAttribute", attribute_type="VIEW_LAYER", attribute_name=name), "Fac"))
+
     def place(self):
         """Where in the world, in the centimetres and axes of the game."""
         def make():
@@ -188,7 +192,12 @@ class Sheet:
         node = self.node("ShaderNodeTexImage", {"Vector": uv}, image=picture, extension=extension)
         return self.out(node, "Color", True), self.out(node, "Alpha")
 
-    def principled(self, colour, roughness, metallic=0.0, normal=None, specular=0.5, alpha=None, glow=None):
+    def texel(self, image, place):
+        """The one point of a picture that lies there: three numbers and the fourth."""
+        node = self.node("ShaderNodeTexImage", {"Vector": place}, image=image, extension="EXTEND", interpolation="Closest")
+        return self.out(node, "Color", True), self.out(node, "Alpha")
+
+    def principled(self, colour, roughness, metallic=0.0, normal=None, specular=0.5, alpha=None, glow=None, coat=None):
         node = self.node("ShaderNodeBsdfPrincipled", {"Base Color": colour, "Roughness": roughness, "Metallic": metallic, "Specular IOR Level": specular})
         if normal is not None:
             self.put(node.inputs["Normal"], normal)
@@ -197,6 +206,9 @@ class Sheet:
         if glow is not None:
             self.put(node.inputs["Emission Color"], glow)
             node.inputs["Emission Strength"].default_value = 1.0
+        if coat is not None:
+            for name, value in zip(("Coat Weight", "Coat Roughness", "Coat Normal"), (*coat, normal)):
+                self.put(node.inputs[name], value)
         return node.outputs[0]
 
     def emission(self, colour, strength=1.0):
