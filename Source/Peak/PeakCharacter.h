@@ -9,6 +9,7 @@
 #include "Core/Motion.h"
 #include "Core/Peek.h"
 #include "Core/Physiology.h"
+#include "Core/RunCarry.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -30,6 +31,7 @@ struct FPeakIntent
 	bool bCrouch = false;
 	bool bAim = false;
 	bool bTrigger = false;
+	bool bGunUp = false;                    // keeps the gun at the shoulder while running, of the bots
 };
 
 /** Walks like 85 kg when a person plays, and as the engine does for the bots, whose routes were tuned that way. */
@@ -190,6 +192,7 @@ private:
 	PeakCore::LeanWeight GunWeight;
 	PeakCore::BodyMotion Motion;
 	PeakCore::Gait Stride;
+	PeakCore::RunCarry Across;                     // the gun of somebody else who runs; the player's own is in Motion
 	PeakCore::WeaponMotion Handling;
 	PeakCore::WeaponId ShownGun = PeakCore::WeaponId::M4A1; // differs from Held while one is put away for the other
 	bool bGunOut = true;

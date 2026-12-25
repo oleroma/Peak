@@ -744,6 +744,13 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 
 void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 {
+	if (!IsPlayerControlled())
+	{
+		const double Pace2D = GetVelocity().Size2D();
+		const bool bHandsBusy = !IsArmed() || Vitals.Treating() || Weapon().Reloading() || !Handling.Ready();
+		const bool bNeeded = Intent.bAim || Intent.bTrigger || Intent.bGunUp || bIsCrouched || bHandsBusy || !Condition.Conscious;
+		Across.Update(CarriesAcross(Pace2D, bNeeded, Across.Share() > 0.5), Stride.Phase(), Pace2D, DeltaSeconds);
+	}
 	GaitInput In;
 	In.Position = Peak::ToCore(BodyFrame().GetLocation());
 	In.YawDeg = GetActorRotation().Yaw;
@@ -752,6 +759,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
 	In.Aim = Ads;
+	In.Carry = Across.Share();
 	In.Corner = Corner.Side();
 	In.Limp = Condition.Limp;
 	In.LimpSide = Condition.LimpSide;
@@ -805,7 +813,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	// Whoever goes down lets go of the gun, unless the finger is clamped on it.
 	const bool bHolds = IsArmed() && (Condition.Conscious || bClamped);
 	Grasp = FMath::FInterpTo(Grasp, bHolds && Handling.InHand() ? 1.0 : 0.0, DeltaSeconds, 8.0);
-	const bool bTrigger = IsArmed() && Handling.Ready() && ((Intent.bTrigger && Condition.Conscious) || bClamped);
+	const bool bTrigger = IsArmed() && Handling.Ready() && ((Intent.bTrigger && Condition.Conscious && Across.AtShoulder()) || bClamped);
 	if (bTrigger && Vitals.Treating())
 	{
 		Vitals.CancelTreatment();
@@ -900,6 +908,12 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		// An aimed gun cants about the line of sight as the body leans, which never moves what the sights cover.
 		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Corner.Holding())).Quaternion();
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Carried.Quaternion() * InView.GetRotation());
+		if (Across.Share() > 0.0)
+		{
+			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
+			const ShapeFrame Shouldered{Peak::ToCore(Raised.GetLocation()), Peak::ToCore(Raised.GetUnitAxis(EAxis::X)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Y)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Z))};
+			WeaponRoot->SetWorldTransform(PeakBody::ToTransform(Across.Place(Shouldered, Pose.Bones.Chest, ShownGun)) * Frame);
+		}
 	}
 	ShowHandling();
 	FlyCases(DeltaSeconds);
@@ -1125,6 +1139,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Firmness = Grasp;
 		const GunPose& Gunwork = Handling.Pose();
 		Grip.Left = &Gunwork.Left;
+		Grip.Carried = Across.Share();
 		HoldGun(Pose, Grip);
 		for (int32 Side = 0; Side < 2; ++Side)
 		{
