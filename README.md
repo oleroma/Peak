@@ -6,13 +6,13 @@ The game was first called Peak. The repository, the project file, the code and t
 
 ## Run it
 
-1. Install Unreal 5.7 and Visual Studio Build Tools with MSVC 14.44, a Windows SDK and a .NET Framework 4.6.2+ developer pack.
+1. Install Unreal 5.7, best 5.7.4 or newer (before 5.7.3 Lumen and MegaLights can draw lines across the picture, before 5.7.4 traced rays can stop the game), and Visual Studio Build Tools with MSVC 14.44, a Windows SDK and a .NET Framework 4.6.2+ developer pack.
 2. Build:
    `"<UE_5.7>\Engine\Build\BatchFiles\Build.bat" PeakEditor Win64 Development -Project="<repo>\Peak.uproject" -WaitMutex`
 3. Open `Peak.uproject` and press Play, or start it directly:
    `"<UE_5.7>\Engine\Binaries\Win64\UnrealEditor.exe" "<repo>\Peak.uproject" -game -windowed -ResX=1280 -ResY=720`
 
-There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens. Without them the game uses a plain engine material.
+There is no level file: the game mode builds the city on Unreal's empty `Entry` map. `Content/Python/init_unreal.py` creates the materials the first time the editor opens, and turns the walls and the generated props into models that Nanite and Lumen understand. Without them the game uses a plain engine material and builds the props itself. Start the editor once after every update, before the game.
 
 The game opens on its start screen, above the burning city. Play begins when you wake up on the top floor. Find the pistol, cross into the fallen tower and get down to the street. Dying puts you back at most five floors; after a moment any press starts you again. `-PeakNoTitle` on the command line, or `peak.Title 0`, goes past the start screen, for tests that play by themselves. `-PeakParty` on the command line plays the party before it, which Enter (Share on a pad) skips. `-PeakArena` on the command line starts in the leaning tower with every weapon.
 
@@ -131,16 +131,34 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 
 | | Low | Medium | High | Ultra |
 |---|---|---|---|---|
-| Meant for | graphics in the processor | 4 GB cards | 6 GB cards | RTX 5060, 8 GB |
-| Sharpness | 75 %, FXAA | 80 %, TAA | 85 %, TSR | 100 %, TSR |
-| Lamps with shadows | the guard's | 2 more | 4 more | 8 more |
-| Bounced light | constant | constant | constant | Lumen |
-| Reflections on wet floors | sky and lamps | screen space | screen space | Lumen |
-| Light cones in the dust, shadows from muzzle flashes | no | no | yes | yes |
+| Meant for | graphics in the processor | 4 GB cards | RTX 5060, 8 GB | larger cards |
+| Sharpness | 75 %, FXAA | 80 %, TAA | 75 %, TSR | 100 %, TSR |
+| Lamps | spot lights | spot lights | real sizes and units | the same |
+| Lamps with shadows | the guard's | 2 more | all, and all fires (MegaLights) | the same |
+| Shadows of the moon | 2 cascades | 2 cascades | virtual shadow maps | the same, finer |
+| Bounced light | constant | constant | Lumen, with rays | the same, finer |
+| Reflections on wet floors | sky and lamps | screen space | Lumen, with rays | the same, finer |
+| Models | levels of detail | levels of detail | Nanite | Nanite |
+| Light cones in the dust, shadows from muzzle flashes | no | no | yes | finer |
 | Sheets of flame per fire | 2 | 3 | 3 | 4 |
 | Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
 
+A card that traces no rays gets Lumen in software on High and Ultra, spot lights, and shadows from the 4 or 8 nearest lamps. Every large feature can be switched off alone in the console, to see what it costs or whether it is what broke: `peak.Lumen`, `peak.Rays`, `peak.MegaLights`, `peak.Nanite`, `peak.VirtualShadows` and `peak.RealLamps`, each 0 or 1. The log says after "Peak: graphics" what really runs.
+
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
+
+### Pictures and speed of the whole city
+
+Double-click `Tour Peak.bat`. It builds the game, imports what is new, and sends it past every place in `Core/Spots.h` and through two fights, first on High, then on Low. Nobody has to play, but nothing else should run on the PC. After about half an hour, or two after a large update, a page opens: every place beside how it looked before, frame times, video memory, what each feature costs, and what went wrong. It is kept in `Saved/Tour/<date>/tour.html`. Older pictures under the same names in `Saved/Tour/Before` stand on the left, otherwise those of the last tour.
+
+One level by itself: start the game with `-PeakTour -PeakTourLevel=High`. More words for the command line:
+
+- `-PeakTourOut=FOLDER`, inside `Saved/Tour` unless it is a whole path
+- `-PeakTourOnly=s01,c03` for some places, `-PeakTourSkip=pictures,switches,fight` for less
+- `-PeakTourSwitches=FILE` instead of `Tools/tour/switches.txt`, the list of what is switched off to see its cost
+- `-PeakTourHud`, `-PeakTourGun` and `-PeakTourGuards` leave these in the pictures
+
+The game ends with 0 when all went well, 2 if the city did not start, 3 after 45 minutes, 4 if a picture is missing, 5 without a folder to write into, 6 with nothing to do. `python Tools/tour/sheet.py FOLDER [FOLDER...] [--before FOLDER]` makes the page again, and sheets of pictures too where Pillow is installed.
 
 Weapons are blocks built from real dimensions, bodies are shaped at start-up by `Core/BodyShape.h` around the zones that can be hit; there are no art assets. Sounds are computed at start-up by `Core/Synth.h`; `Core/SoundPaths.h` finds the door or stair they are heard through, and `Tools/sound/render.cpp` writes them to WAV files.

@@ -172,12 +172,16 @@ private:
 		Spot best;
 		const Known* target = Nearest();
 		if (!target) { return best; }
+		// He looks along the walls around him, and not every tower stands along the axes of the world.
+		const PeakCore::CityLayout& map = City.Layout();
+		const PeakCore::Region where = map.TowerAt(Peak::ToCore(Me.Feet));
+		const PeakCore::Frame& walls = where == PeakCore::Region::Street ? map.Plan.Last : map.FrameOf(where);
 		double least = 1e30;
 		for (int x = -9; x <= 9; ++x)
 		{
 			for (int y = -9; y <= 9; ++y)
 			{
-				const FVector to = Me.Feet + FVector(35.0 * x, 35.0 * y, 0.0);
+				const FVector to = Me.Feet + Peak::ToUnreal(walls.X * (35.0 * x) + walls.Y * (35.0 * y));
 				const double way = (to - Me.Feet).Size2D();
 				if (way > 320.0 || (another && (to - Here.Feet).Size2D() < 50.0)) { continue; }
 				const double yaw = (target->Head - to).Rotation().Yaw;

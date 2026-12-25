@@ -26,23 +26,16 @@
 
 #include "Ballistics.h"
 #include "Encounters.h"
+#include "Frame.h"
+#include "Fronts.h"
+#include "Placed.h"
 #include "PropModels.h"
+#include "StreetPlan.h"
+#include "TowerWalls.h"
+#include "Vehicles.h"
 
 namespace PeakCore
 {
-struct Frame
-{
-	Vec3 Origin;
-	Vec3 X{1, 0, 0}, Y{0, 1, 0}, Z{0, 0, 1};
-
-	Vec3 ToWorld(const Vec3& p) const { return Origin + X * p.x + Y * p.y + Z * p.z; }
-	Vec3 ToLocal(const Vec3& p) const
-	{
-		const Vec3 d = p - Origin;
-		return {Dot(d, X), Dot(d, Y), Dot(d, Z)};
-	}
-};
-
 /** Most of the city is always there. The leaning tower exists after the blast, the standing one before it. */
 enum class Moment : uint8_t { Always, Before, After, Count };
 
@@ -206,7 +199,7 @@ private:
 	{
 		if (std::fabs(rate) < 1e-9)
 		{
-			return std::fabs(start) <= half;
+			return std::fabs(start) <= half + 1e-6; // tiles of a tower that stands askew meet without a gap
 		}
 		const double a = (-half - start) / rate, b = (half - start) / rate;
 		low = std::max(low, std::min(a, b));
@@ -228,22 +221,40 @@ public:
 	static constexpr double SlabThickness = 25.0;
 	static constexpr double WallThickness = 25.0;
 
-	static constexpr int AlderStoreys = 27;
-	static constexpr int BirchStoreys = 30;
+	static constexpr int AlderStoreys = 22;
+	static constexpr int BirchStoreys = 28;  // as far as one gets inside. The narrow top above them is shut
+	static constexpr int BirchTop = 34;
 	static constexpr int WreckStoreys = 22;
-	static constexpr double WreckTiltDeg = 15.0;
+	static constexpr int WreckStump = 2;     // Cedar's storeys below this one still stand
+	static constexpr int WreckBreak = 13;    // and from this one up it folded back against both neighbours
+	static constexpr int WreckHead = 14;     // the first whole storey of the upper part
+
+	/** The storeys that were laid out by hand. */
+	static constexpr int WakeStorey = 27, ListsStorey = 26, OfficeStorey = 24, HotelStorey = 22, FlatsStorey = 20, RestaurantStorey = 18, CrossingStorey = 16, RuinStorey = 14, ServerStorey = 12; // Birch
+	static constexpr int ColumnsStorey = 17, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9; // Cedar
+	static constexpr int UntouchedStorey = 6, QuietStorey = 4, DeckStorey = 2;                                    // Alder
 
 	std::vector<Block> Blocks;
 	std::vector<NavNode> Nodes;
 	std::vector<Fire> Fires;
 	std::vector<PropPlace> Props;
+	/** The streets around the towers, every house along them, and all models that stand outdoors and are only looked at. */
+	StreetPlan Plan;
+	std::vector<FrontLot> Houses;
+	PlacedList Outdoor;
+	/** The outer walls, roofs and terraces of the towers as they stand and lie now, for DressTowers() in TowerSkin.h. */
+	std::vector<WallTile> Walls;
+	std::vector<DeckTile> Decks;
+	/** Where the player's world ends. Only people stop there: nobody sees these, and bullets fly through. */
+	std::vector<Block> Fences;
 
 	/** Spots the story needs, all on the floor. */
 	struct Scene
 	{
+		Frame Party, Top;    // which way the two floors below look: x to the north
 		Vec3 PartyStart, PartyCentre, Cake, Doorway, PhoneCall;
 		Vec3 NeighbourLamp;  // in a window of the tower across
-		Vec3 CedarPivot;     // the edge the standing Cedar falls over
+		Vec3 CedarPivot;     // the corner the standing Cedar falls over
 		// The top floor of Birch, in the order the player gets to them.
 		Vec3 WakeUp;
 		Vec3 Corner;         // the last place out of the guard's sight
@@ -252,48 +263,58 @@ public:
 		Vec3 Pistol;         // beside the body
 		Vec3 Ambush;         // out of sight behind the far door
 		Vec3 AmbushDoor;     // in that door
-		Vec3 Sorting;        // Birch, storey 28: between the lists and the stretchers
+		Vec3 Sorting;        // Birch, storey 26: between the lists and the stretchers
 		Vec3 DrilledColumns; // Wreck, storey 17: beside the open tool case, two drilled columns in view
-		Vec3 ShutRoom;       // Wreck, storey 9: a corner nobody can reach, behind the fallen beam
-		Vec3 ShutRoomLamp;   // Wreck, storey 9: still lit, on the window sill of that room, facing Birch
+		Vec3 ShutRoom;       // Wreck, storey 11: a corner nobody can reach, behind the fallen beam
+		Vec3 ShutRoomLamp;   // Wreck, storey 11: still lit, on the window sill of that room, facing Birch
 	} Places;
 
 	/** The way from the top floor to the street, place by place: checkpoints, crew and supplies. */
 	std::vector<WayStop> Way;
 
 	/** Fire has taken the stairs from this storey of Birch up to the next. */
-	static constexpr int BurningStorey = 17;
+	static constexpr int BurningStorey = CrossingStorey - 1;
 
 	/** Storeys with no way further down. Cedar leads round the first, and only Alder leads round the other two. */
 	static bool IsDeadEnd(Region where, int k)
 	{
-		return where == Region::Birch ? k == BurningStorey + 1 || k == 13 : where == Region::Wreck && k == 4;
+		return where == Region::Birch ? k == CrossingStorey || k == ServerStorey : where == Region::Wreck && k == LedgeStorey;
 	}
 
 	explicit CityLayout(uint64_t seed = 7) : Rng(seed), Extra(seed + 1912)
 	{
-		Birch.Origin = {3690, 0, 0};
-		Alder.Origin = {-2430, 0, 0};
-		const double tilt = WreckTiltDeg * DegToRad;
-		Wreck.X = {std::cos(tilt), 0, -std::sin(tilt)};
-		Wreck.Z = {std::sin(tilt), 0, std::cos(tilt)};
-		// The wreck stands on the lower edge of its base.
-		const Vec3 lip{1000, 0, 0};
-		Wreck.Origin = lip - Wreck.X * HalfWidth;
+		// All three look the same way: x to the north, y to the east. The core of each is a square of 6 by 6 tiles, see Stands().
+		constexpr double Turned = 8.0 * DegToRad; // Birch stands along another street
+		const Vec3 north{0, -1, 0}, east{1, 0, 0};
+		Alder = {{-5400, -600, 0}, north, east, {0, 0, 1}};
+		Birch = {{-196.7, -4144.3, 0}, {-std::sin(Turned), -std::cos(Turned), 0}, {std::cos(Turned), -std::sin(Turned), 0}, {0, 0, 1}};
+		Cedar = {{0, 0, 0}, north, east, {0, 0, 1}};
+		// How it came to rest in the simulation, see Tools/collapse. The origins are those of storey 0, though both parts begin further up.
+		const auto lying = [](const Vec3& origin, const Vec3& x, const Vec3& up)
+		{
+			Frame f;
+			f.Origin = origin;
+			f.Z = Normalized(up);
+			f.X = Normalized(x - f.Z * Dot(x, f.Z));
+			f.Y = Cross(f.Z, f.X);
+			return f;
+		};
+		Wreck = lying({470, 488.3, -13.6}, {0.0431, -0.9573, -0.2859}, {-0.2694, -0.2867, 0.9194});
+		WreckTop = lying({-604.3, -578.1, -645.8}, {0.0104, -0.9905, -0.137}, {-0.1061, -0.1373, 0.9848});
 
+		Plan = StreetPlan::TheCorner({{-1552, -5166, 0}, {-1218, -2789, 0}, {2744, -3346, 0}, {2410, -5723, 0}});
 		BuildStreet();
 		BuildTower(Region::Birch, Birch, BirchStoreys);
 		BuildTower(Region::Alder, Alder, AlderStoreys);
-		Carve(Birch, 15);
-		Carve(Alder, 2);
 		BuildStandingCedar();
 		Stage = Moment::After;
 		BuildWreck();
 		Stage = Moment::Always;
-		BuildBridge();
 		SetPlaces();
 		BuildStoryPlaces();
 		BuildWay();
+		CutCorners();
+		BuildShells();
 		LinkNavigation();
 		KeepFiresOffRoutes();
 		DropWhatHangs();
@@ -303,6 +324,13 @@ public:
 		DressBuilding();
 		LayFloors();
 		DressWalls();
+	}
+
+	/** Only the streets and houses of a plan, for pictures of a city whose towers are still being shaped. */
+	explicit CityLayout(const StreetPlan& plan) : Plan(plan), Rng(7), Extra(1919)
+	{
+		BuildStreet();
+		BuildLastStretch();
 	}
 
 	/** Shortest walking route between two nodes, both included. Empty when there is none. */
@@ -372,23 +400,98 @@ public:
 		return best;
 	}
 
-	const Frame& FrameOf(Region where) const { return where == Region::Alder ? Alder : where == Region::Birch ? Birch : Wreck; }
+	const Frame& FrameOf(Region where, int k = 0) const { return where == Region::Alder ? Alder : where == Region::Birch ? Birch : k >= WreckBreak ? WreckTop : Wreck; }
 
-private:
-	enum class Facade : uint8_t { Window, Solid, Open, Missing };
-	enum Side { West, East, North, South };
+	/**
+	 * Which tiles of a storey exist. The core is 0 to 5 both ways. Alder is an L up to storey 8 and a bar above, Birch steps back
+	 * three times, and both reach beyond their cores. What lies outside a core is only a shell, but some of it can be walked.
+	 */
+	static constexpr bool Stands(Region where, int k, int i, int j)
+	{
+		if (k < 0)
+		{
+			return false;
+		}
+		const bool core = i >= 0 && i < Tiles && j >= 0 && j < Tiles;
+		switch (where)
+		{
+		case Region::Alder:
+			return k < AlderStoreys && ((i >= 2 && i < Tiles && j >= 0 && j < 10) || (k < 9 && i >= -4 && i < Tiles && j >= 0 && j < 4));
+		case Region::Birch:
+			return k < 9 ? i >= 0 && i < Tiles && j >= 0 && j < 10 : k < 22 ? i >= 0 && i < Tiles && j >= 0 && j < 8 : k < BirchStoreys ? core : k < BirchTop && i >= 2 && i < Tiles && j >= 0 && j < 4;
+		case Region::Wreck: // the far side of storey 12 was crushed, and nothing is left of 13
+			return core && k < WreckStoreys && k != WreckBreak && (k != WreckBreak - 1 || j / 2 - i / 2 <= 0);
+		default:
+			return false;
+		}
+	}
+	/** Where one can walk on from the core into what lies beside it. Everywhere else a wall stands in between. */
+	static constexpr bool IsWingOpen(Region where, int k) { return where == Region::Alder && (k == 7 || (k >= 12 && k < 20)); }
 
-	/** A way between a storey of the wreck and one of a standing tower, through row j on both sides. */
+	/** The part of the wreck in which up is this way. */
+	const Frame& PartOf(const Vec3& up) const { return Dot(up, WreckTop.Z) > Dot(up, Wreck.Z) ? WreckTop : Wreck; }
+
+	/** From a spot in an outer wall to the middle of the tile behind it. */
+	Vec3 Inwards(const Vec3& world, const Vec3& up) const
+	{
+		const bool leaning = up.z < 0.999;
+		const Region where = leaning ? Region::Wreck : TowerAt(world);
+		if (where == Region::Street)
+		{
+			return Cedar.Origin - world;
+		}
+		const Frame& tower = leaning ? PartOf(up) : FrameOf(where);
+		Vec3 p = tower.ToLocal(world);
+		p.x = TileCentre(static_cast<int>(std::floor((p.x + HalfWidth) / Tile)));
+		p.y = TileCentre(static_cast<int>(std::floor((p.y + HalfWidth) / Tile)));
+		return tower.ToWorld(p) - world;
+	}
+
+	/**
+	 * A way between a storey of the wreck and one of a standing tower. Birch lies at the wreck's northern face (+x), Alder at its
+	 * western one (-y). Row is the wreck's tile along that face, At the middle of the opening along the wall of the tower.
+	 */
 	struct Passage
 	{
 		int WreckStorey;
 		Region Tower;
 		int TowerStorey;
-		int J;
+		int Row;
+		double At;
 	};
-	static constexpr Passage Passages[5] = {
-		{1, Region::Alder, 2, 0}, {4, Region::Alder, 6, 3},
-		{13, Region::Birch, 13, 2}, {16, Region::Birch, 15, 2}, {19, Region::Birch, 18, 2}};
+	static constexpr Passage Passages[] = {
+		{18, Region::Birch, CrossingStorey, 5, -200}, {17, Region::Birch, 15, 5, -200}, {16, Region::Birch, RuinStorey, 5, -200}, {BarStorey, Region::Birch, ServerStorey, 5, -200},
+		{18, Region::Alder, 16, 1, 200}, {17, Region::Alder, 15, 1, 200}, {16, Region::Alder, 14, 1, 200}, {15, Region::Alder, 13, 1, 200},
+		{LedgeStorey, Region::Alder, 7, 3, 0}};
+
+	/** Which standing tower a spot is in, or Region::Street. */
+	Region TowerAt(const Vec3& world, double margin = 1.0) const
+	{
+		for (const Region where : {Region::Birch, Region::Alder})
+		{
+			const Vec3 p = FrameOf(where).ToLocal(world);
+			const int k = static_cast<int>(Clamp(std::floor(p.z / StoreyHeight), 0.0, 99.0));
+			for (const double dx : {-margin, margin})
+			{
+				for (const double dy : {-margin, margin})
+				{
+					const int i = static_cast<int>(std::floor((p.x + dx + HalfWidth) / Tile)), j = static_cast<int>(std::floor((p.y + dy + HalfWidth) / Tile));
+					if (Stands(where, k, i, j) || Stands(where, k - 1, i, j))
+					{
+						return where;
+					}
+				}
+			}
+		}
+		return Region::Street;
+	}
+
+private:
+	enum class Facade : uint8_t { Window, Solid, Open, Missing };
+	enum Side { West, East, North, South };
+
+	/** Whether a passage needs this tile of the tower's wall gone. */
+	static bool IsOpened(const Passage& p, int tile) { return std::fabs(TileCentre(tile) - p.At) < Tile * 0.5 + 165.0; }
 
 	struct Storey
 	{
@@ -532,7 +635,7 @@ private:
 				++left[static_cast<size_t>(b.Prop)];
 			}
 		}
-		const auto whole = [&](int set) { return set < 0 || (left[static_cast<size_t>(set)] > 0 && left[static_cast<size_t>(set)] == made[static_cast<size_t>(set)]); };
+		const auto whole = [&](int set) { return set < 0 || set == Unseen || (left[static_cast<size_t>(set)] > 0 && left[static_cast<size_t>(set)] == made[static_cast<size_t>(set)]); };
 		Props.erase(std::remove_if(Props.begin(), Props.end(), [&](const PropPlace& p) { return !whole(p.Set); }), Props.end());
 		for (Block& b : Blocks)
 		{
@@ -555,8 +658,9 @@ private:
 			s.Foot.Y = b.Box.X * -1.0;
 			std::swap(s.Long, s.Deep);
 		}
-		const Region where = std::fabs(b.Box.Origin.x - Birch.Origin.x) < HalfWidth ? Region::Birch : b.Box.Z.z < 0.999 ? Region::Wreck : Region::Alder;
-		if (Dot(b.Box.Origin - FrameOf(where).Origin, s.Foot.Y) < 0.0)
+		const Region where = b.Box.Z.z < 0.999 ? Region::Wreck : TowerAt(b.Box.Origin);
+		const Frame& tower = where == Region::Wreck ? PartOf(b.Box.Z) : where == Region::Street ? Cedar : FrameOf(where);
+		if (Dot(b.Box.Origin - (tower.Origin + tower.Z * Dot(b.Box.Origin - tower.Origin, tower.Z)), s.Foot.Y) < 0.0)
 		{
 			s.Foot.X = s.Foot.X * -1.0;
 			s.Foot.Y = s.Foot.Y * -1.0;
@@ -564,6 +668,9 @@ private:
 		s.Foot.Origin = b.Box.Origin - b.Box.Z * b.Half.z;
 		return s;
 	}
+
+	/** Whether this is the way up in one of the two parts of the wreck. */
+	bool Leans(const Vec3& up) const { return std::fabs(Dot(up, Wreck.Z)) > 0.999 || std::fabs(Dot(up, WreckTop.Z)) > 0.999; }
 
 	/** Single boxes that are clearly one thing: bottles, cups, bars, cabinets and everything that broke off. */
 	void DressSmallThings()
@@ -614,7 +721,7 @@ private:
 				rod = {rod.Origin, rod.Z, rod.X, rod.Y};
 				become(PropKind::Rod, rod, PaintOf(b.Material), {longest * 2.0, axis == 0 ? a : c, axis == 0 ? c : a});
 			}
-			else if ((b.Material == Surface::Rubble || (dark && std::fabs(b.Box.Z.z) < 0.995 && std::fabs(Dot(b.Box.Z, Wreck.Z)) < 0.999)) && longest < 155.0 && longest > 2.0 && least > 0.9)
+			else if ((b.Material == Surface::Rubble || (dark && std::fabs(b.Box.Z.z) < 0.995 && !Leans(b.Box.Z))) && longest < 155.0 && longest > 2.0 && least > 0.9)
 			{
 				if (least < 0.36 * longest)
 				{
@@ -650,7 +757,7 @@ private:
 					ShowInside(b, Luck(b.Box.Origin) < 0.5 ? PropKind::RockA : PropKind::RockB, PaintOf(b.Material), false);
 				}
 			}
-			else if (Dot(b.Box.Z, b.Box.Z.z > 0.999 ? Vec3{0, 0, 1} : Wreck.Z) > 0.999 && longest < 170.0 && least > 17.0
+			else if ((b.Box.Z.z > 0.999 || (b.Box.Z.z > 0.0 && Leans(b.Box.Z))) && longest < 170.0 && least > 17.0
 				&& (b.Material == Surface::Steel || b.Material == Surface::Wood || b.Material == Surface::White))
 			{
 				const Standing s = StandingBox(b);
@@ -688,10 +795,7 @@ private:
 		index.Build(Blocks);
 		const double sill = 90.0, top = StoreyHeight - SlabThickness;
 		const int hidden = SetCount++;
-		const auto regionOf = [this](const Vec3& p)
-		{
-			return std::fabs(p.x - Birch.Origin.x) < HalfWidth + 1 && std::fabs(p.y) < HalfWidth + 1 ? Region::Birch : std::fabs(p.x - Alder.Origin.x) < HalfWidth + 1 && std::fabs(p.y) < HalfWidth + 1 ? Region::Alder : Region::Street;
-		};
+		const auto regionOf = [this](const Vec3& p) { return TowerAt(p); };
 		constexpr int Levels = 32;
 		std::vector<char> floor(static_cast<size_t>(3 * Levels * Tiles * Tiles), 0);
 		const auto cell = [](int tower, int k, int i, int j) { return static_cast<size_t>(((tower * Levels + k) * Tiles + i) * Tiles + j); };
@@ -740,17 +844,16 @@ private:
 			{
 				b.Prop = hidden;
 			}
-			else if (b.Material == Surface::Glass && is(thin, 1) && is(wide, Tile * 0.5) && is(h.z, (top - sill) * 0.5))
+			else if (b.Material == Surface::Glass && is(thin, 1) && wide > 60 && h.z > 90 && std::fabs(Dot(Inwards(b.Box.Origin, b.Box.Z), along.Y)) > 180)
 			{
-				const Vec3 tower = leaning ? Wreck.Origin : FrameOf(regionOf(b.Box.Origin)).Origin;
-				if (Dot(tower - b.Box.Origin, along.Y) < 0.0)
+				if (Dot(Inwards(b.Box.Origin, b.Box.Z), along.Y) < 0.0)
 				{
 					along.X = along.X * -1.0;
 					along.Y = along.Y * -1.0;
 				}
-				show(PropKind::WindowFrame, Place(along, {0, 0, -h.z}), PropPaint::White, {1, 1, 1});
+				show(PropKind::WindowFrame, Place(along, {0, 0, -h.z}), PropPaint::White, {wide / (Tile * 0.5), 1, h.z / ((top - sill) * 0.5)});
 				const Frame wall = Place(along, {0, WallThickness - 1.0, -h.z - sill});
-				bool free = Luck(b.Box.Origin) < 0.45;
+				bool free = Luck(b.Box.Origin) < 0.45 && h.z < 150; // not where the glass reaches down to the floor
 				for (const double x : {-60.0, -20.0, 20.0, 60.0})
 				{
 					const Vec3 spot = wall.ToWorld({x, 9, 0});
@@ -785,7 +888,7 @@ private:
 			if (is(h.x, Tile * 0.5) && is(h.y, Tile * 0.5) && is(h.z, SlabThickness * 0.5))
 			{
 				const int tower = leaning ? 2 : regionOf(b.Box.Origin) == Region::Birch ? 1 : 0;
-				const Vec3 p = FrameOf(towers[tower]).ToLocal(b.Box.Origin);
+				const Vec3 p = (tower == 2 ? PartOf(b.Box.Z) : FrameOf(towers[tower])).ToLocal(b.Box.Origin);
 				const int i = static_cast<int>(std::floor((p.x + HalfWidth) / Tile)), j = static_cast<int>(std::floor((p.y + HalfWidth) / Tile)), k = static_cast<int>(std::lround((p.z + SlabThickness * 0.5) / StoreyHeight));
 				if (i >= 0 && i < Tiles && j >= 0 && j < Tiles && k >= 0 && k < Levels)
 				{
@@ -797,11 +900,11 @@ private:
 		// Where a floor stops, it is broken off. Below a floor hang the pipes of the storey underneath.
 		for (int tower = 0; tower < 3; ++tower)
 		{
-			const Frame& f = FrameOf(towers[tower]);
 			const Moment when = tower == 2 ? Moment::After : Moment::Always;
 			const std::vector<Storey>& plan = Plans[static_cast<int>(towers[tower])];
 			for (int k = 1; k < Levels; ++k)
 			{
+				const Frame& f = FrameOf(towers[tower], k);
 				for (int n = 0; n < Tiles * Tiles; ++n)
 				{
 					const int i = n / Tiles, j = n % Tiles;
@@ -814,6 +917,10 @@ private:
 					{
 						const int di = side == West ? -1 : side == East ? 1 : 0, dj = side == North ? -1 : side == South ? 1 : 0;
 						const bool outer = IsOuter(static_cast<Side>(side), i, j);
+						if (outer && (Stands(towers[tower], k, i + di, j + dj) || Stands(towers[tower], k - 1, i + di, j + dj)))
+						{
+							continue;
+						}
 						if (!outer && (floor[cell(tower, k, i + di, j + dj)] || (tower != 2 && IsStair(i + di, j + dj))))
 						{
 							continue;
@@ -823,7 +930,7 @@ private:
 						for (const double along : {-60.0, 60.0})
 						{
 							const Vec3 p = f.ToWorld(rim + Vec3{dj * along, di * along, 0});
-							walled = walled || (outer && index.SegmentBlocked(p.x, p.y, p.z + 6, p.z + 120));
+							walled = walled || ((outer || !Stands(towers[tower], k, i + di, j + dj)) && index.SegmentBlocked(p.x, p.y, p.z + 6, p.z + 120));
 						}
 						if (!walled)
 						{
@@ -832,13 +939,13 @@ private:
 						}
 					}
 					const bool home = plan.size() >= static_cast<size_t>(k) && plan[static_cast<size_t>(k - 1)].Home[i][j];
-					const bool hung = (towers[tower] == Region::Birch && (k == 27 || k == 25 || k == 30)) || (towers[tower] == Region::Alder && k == 1);
+					const bool hung = (towers[tower] == Region::Birch && (k == OfficeStorey + 1 || k == HotelStorey + 1 || k == WakeStorey + 1)) || (towers[tower] == Region::Alder && k == 1);
 					const Frame below = Place(f, centre - Vec3{0, 0, SlabThickness});
 					if (hung)
 					{
 						Props.push_back({PropKind::CeilingGrid, PropPaint::White, below, {1, 1, 1}, when, -1});
 					}
-					else if (!home && (j == 2 || Luck(centre) < 0.22) && !(towers[tower] == Region::Birch && (k == 23 || k == 21)))
+					else if (!home && (j == 2 || Luck(centre) < 0.22) && !(towers[tower] == Region::Birch && (k == FlatsStorey + 1 || k == RestaurantStorey + 1)))
 					{
 						Props.push_back({PropKind::CeilingServices, PropPaint::Steel, Place(below, {0, -110, 0}), {1, 1, 1}, when, -1});
 					}
@@ -863,31 +970,31 @@ private:
 		using enum Surface;
 		const auto is = [&](Region tower, int storey) { return where == tower && k == storey; };
 		const Covering northLanding{-W, -800, -400, -400, TileFloor}, southLanding{400, 400, W, 800, TileFloor};
-		if (is(Region::Birch, 29)) // the corridor, the flat, the room next door and the side with the windows
+		if (is(Region::Birch, WakeStorey)) // the corridor, the flat, the room next door and the side with the windows
 		{
 			return {{-W, -W, W, W, Carpet}, {-W, -316, 876, -84, TileFloor}, {-W, -84, 876, 400, Wood}, {876, -W, W, W, Wood}, {414, 400, 876, W, TileFloor}};
 		}
-		if (is(Region::Birch, 28) || is(Region::Birch, 27)) // where the lists were kept, somebody tidied up first
+		if (is(Region::Birch, ListsStorey) || is(Region::Birch, ListsStorey - 1)) // where the lists were kept, somebody tidied up first
 		{
 			return {{-W, -W, W, W, Carpet}, southLanding};
 		}
-		if (is(Region::Birch, 26))
+		if (is(Region::Birch, OfficeStorey))
 		{
 			return {{-W, -W, W, W, Carpet}, {400, -W, W, -400, TileFloor}, {-W, 800, W, W, WarmCarpet}, northLanding, southLanding};
 		}
-		if (is(Region::Birch, 24))
+		if (is(Region::Birch, HotelStorey))
 		{
 			return {{-W, -W, W, W, WarmCarpet}, northLanding, southLanding};
 		}
-		if (is(Region::Birch, 22)) // kitchen and bathroom lie side by side, the hall is everybody's
+		if (is(Region::Birch, FlatsStorey)) // kitchen and bathroom lie side by side, the hall is everybody's
 		{
 			return {{-W, -W, W, W, Wood}, {250, -700, W, -200, TileFloor}, {0, -W, 250, 400, WarmCarpet}, northLanding, southLanding};
 		}
-		if (is(Region::Birch, 20)) // where Cedar tore the edge off, nothing is left on the slab
+		if (is(Region::Birch, RestaurantStorey)) // where Cedar tore the edge off, nothing is left on the slab
 		{
 			return {{-335, -W, W, W, Wood}, {330, -520, 850, -40, TileFloor}, {-335, 400, 400, W, Wood}, southLanding};
 		}
-		if (is(Region::Birch, 13)) // machines stand on concrete, the guard and the night shift do not
+		if (is(Region::Birch, ServerStorey)) // machines stand on concrete, the guard and the night shift do not
 		{
 			return {{-W, -400, -150, 400, TileFloor}, {-W, 400, 400, W, Carpet}, northLanding, southLanding};
 		}
@@ -895,7 +1002,7 @@ private:
 		{
 			return {{-W, -W, W, W, TileFloor}, {0, -W, W, -400, Concrete}}; // the post room is none of the guests' business
 		}
-		if (is(Region::Alder, 2))
+		if (is(Region::Alder, DeckStorey))
 		{
 			return {{-W, -W, W, W, Concrete}}; // cars
 		}
@@ -1045,7 +1152,7 @@ private:
 					for (int side = 0; side < 4; ++side)
 					{
 						const int di = side == West ? -1 : side == East ? 1 : 0, dj = side == North ? -1 : side == South ? 1 : 0;
-						if (isWhole(storey, x + di, y + dj))
+						if (isWhole(storey, x + di, y + dj) || (IsOuter(static_cast<Side>(side), x, y) && Stands(where, storey, x + di, y + dj) && IsWingOpen(where, storey)))
 						{
 							continue;
 						}
@@ -1055,7 +1162,7 @@ private:
 						{
 							off = stairsToo ? 8.0 : 0.0;
 						}
-						else if (IsOuter(static_cast<Side>(side), x, y))
+						else if (IsOuter(static_cast<Side>(side), x, y) || !Stands(where, storey, x + di, y + dj))
 						{
 							int walled = 0;
 							for (const double along : {-120.0, 0.0, 120.0})
@@ -1076,14 +1183,14 @@ private:
 			{
 				const Storey& s = plan[static_cast<size_t>(storey)];
 				const Frame g = FloorOf(where, storey);
-				const bool ruin = where == Region::Birch && storey >= 15 && storey <= 19;
+				const bool ruin = where == Region::Birch && IsRuin(storey);
 				std::vector<Covering> parts = CoveringsOf(where, storey), above;
 				const bool byHand = !parts.empty();
 				// Whoever rented a storey chose one floor for all its rooms; homes have boards.
 				const double taste = Luck({0, 0, storey * StoreyHeight}, static_cast<int>(where) + 30);
 				const Surface common = taste < 0.35 ? Surface::Carpet : taste < 0.65 ? Surface::WarmCarpet : taste < 0.8 ? Surface::TileFloor : Surface::Wood;
-				const bool plastered = where == Region::Birch && (storey == 20 || storey == 22);
-				const bool hung = where == Region::Birch ? storey == 29 || storey == 26 || storey == 24 : storey == 0;
+				const bool plastered = where == Region::Birch && (storey == RestaurantStorey || storey == FlatsStorey);
+				const bool hung = where == Region::Birch ? storey == WakeStorey || storey == OfficeStorey || storey == HotelStorey : storey == 0;
 				for (int n = 0; n < Tiles * Tiles; ++n)
 				{
 					const int x = n / Tiles, y = n % Tiles;
@@ -1091,7 +1198,7 @@ private:
 					const bool home = !byHand && s.Home[x][y];
 					if (home || plastered || hung)
 					{
-						above.push_back({x0, y0, x1, y1, Surface::Drywall});
+						above.push_back({x0, y0, x1, y1, hung ? Surface::White : Surface::Drywall});
 					}
 					if (byHand)
 					{
@@ -1111,7 +1218,7 @@ private:
 				}
 				keepOff(parts, storey, true);
 				Lay(g, 0.0, Thick, parts);
-				// Plaster hides the slab above. It ends above the lamps, whose tops are 1 cm below the slab, and between the rails of a hung ceiling.
+				// Plaster, or white panels, hide the slab above. They end above the lamps, whose tops are 1 cm below the slab, and between the rails of a hung ceiling.
 				keepOff(above, storey + 1, false);
 				Lay(g, StoreyHeight - SlabThickness - Thick, StoreyHeight - SlabThickness, above);
 			}
@@ -1122,6 +1229,9 @@ private:
 
 	/** What a wall belongs to decides what hangs on it. */
 	enum class WallUse : uint8_t { Flat, WetRoom, Hall, HotelRoom, HotelCorridor, Restaurant, Office, Lobby, Service, Shaft, Ruin };
+
+	/** The storeys of Birch that Cedar struck. */
+	static constexpr bool IsRuin(int k) { return k >= RuinStorey - 1 && k <= RestaurantStorey - 1; }
 
 	static WallUse WallUseAt(Region where, int k, double x, double y, bool home)
 	{
@@ -1134,21 +1244,25 @@ private:
 		{
 			switch (k)
 			{
-			case 29: return within(-HalfWidth, -316, 876, -84) || y > 400 ? WallUse::Hall : WallUse::Flat;
-			case 28: case 27: case 26: return WallUse::Office;
-			case 24: return within(-HalfWidth, -400, HalfWidth, -190) || y < -400 || y > 400 ? WallUse::HotelCorridor : WallUse::HotelRoom;
-			case 22: return within(250, -700, HalfWidth, -200) ? WallUse::WetRoom : within(0, -800, 250, 400) || y > 400 || (x < -400 && y < -400) ? WallUse::Hall : WallUse::Flat;
-			case 20: return within(330, -520, 850, -40) ? WallUse::Service : WallUse::Restaurant;
-			case 13: return y > 400 && x < 400 ? WallUse::Office : WallUse::Service;
-			case 15: case 16: case 17: case 18: case 19: return WallUse::Ruin;
-			default: break;
+			case WakeStorey: return within(-HalfWidth, -316, 876, -84) || y > 400 ? WallUse::Hall : WallUse::Flat;
+			case ListsStorey: case ListsStorey - 1: case OfficeStorey: return WallUse::Office;
+			case HotelStorey: return within(-HalfWidth, -400, HalfWidth, -190) || y < -400 || y > 400 ? WallUse::HotelCorridor : WallUse::HotelRoom;
+			case FlatsStorey: return within(250, -700, HalfWidth, -200) ? WallUse::WetRoom : within(0, -800, 250, 400) || y > 400 || (x < -400 && y < -400) ? WallUse::Hall : WallUse::Flat;
+			case RestaurantStorey: return within(330, -520, 850, -40) ? WallUse::Service : WallUse::Restaurant;
+			case ServerStorey: return y > 400 && x < 400 ? WallUse::Office : WallUse::Service;
+			default:
+				if (IsRuin(k))
+				{
+					return WallUse::Ruin;
+				}
+				break;
 			}
 		}
 		if (where == Region::Alder && k == 0)
 		{
 			return y < -400 && x > 0 ? WallUse::Service : WallUse::Lobby;
 		}
-		if (where == Region::Alder && k == 2)
+		if (where == Region::Alder && k == DeckStorey)
 		{
 			return WallUse::Service;
 		}
@@ -1737,10 +1851,13 @@ private:
 		switch (where)
 		{
 		case Region::Alder: return 0.03;
-		case Region::Birch: return k >= 15 && k <= 21 ? 0.2 : 0.06 + 0.005 * k;
+		case Region::Birch: return k >= RuinStorey && k <= RestaurantStorey + 1 ? 0.2 : 0.06 + 0.005 * k;
 		default: return 0.35;
 		}
 	}
+
+	/** Cedar tore the edge off the restaurant. */
+	static bool IsTorn(Region where, int k, int i) { return where == Region::Birch && k == RestaurantStorey && i < 2; }
 
 	Storey PlanStorey(Region where, int k, int storeys)
 	{
@@ -1751,7 +1868,7 @@ private:
 			for (int j = 0; j < Tiles; ++j)
 			{
 				s.Slab[i][j] = k == 0 || IsProtected(i, j) || !Rng.Chance(damage);
-				if (IsStair(i, j))
+				if (IsStair(i, j) || !Stands(where, k, i, j) || IsTorn(where, k, i))
 				{
 					s.Slab[i][j] = false;
 				}
@@ -1772,7 +1889,7 @@ private:
 			}
 		}
 		// Whole corners of a floor are either untouched or not, so the two meet at a wall.
-		const double untouched = where == Region::Alder ? 0.6 : where == Region::Birch && (k < 15 || k > 21) ? 0.4 : 0.0;
+		const double untouched = where == Region::Alder ? 0.6 : where == Region::Birch && (k < RuinStorey || k > RestaurantStorey + 1) ? 0.4 : 0.0;
 		for (int corner = 0; corner < 4 && k > 0; ++corner)
 		{
 			const bool party = where == Region::Alder && k == PartyStorey && corner == PartyCorner;
@@ -1783,7 +1900,7 @@ private:
 			for (int n = 0; n < 9; ++n)
 			{
 				const int i = corner % 2 * 3 + n % 3, j = corner / 2 * 3 + n / 3;
-				if (IsStair(i, j))
+				if (IsStair(i, j) || !Stands(where, k, i, j))
 				{
 					continue;
 				}
@@ -1805,8 +1922,8 @@ private:
 			}
 		}
 		// Slabs that dropped at one end make extra ways up through the damaged towers.
-		const bool canDrop = where == Region::Birch;
-		if (canDrop && k + 1 < storeys && k % 3 == 1)
+		// Not where one of them would lead round a part of the way.
+		if (where == Region::Birch && k + 1 < storeys && (k == ListsStorey || k == FlatsStorey || k == ServerStorey || (k < 11 && k % 3 == 1)))
 		{
 			s.RampTile = 3;
 		}
@@ -1854,7 +1971,6 @@ private:
 				BuildTopFloor(k);
 			}
 		}
-		EmitRoof(f, storeys, where);
 		Plans[static_cast<int>(where)] = std::move(plan);
 	}
 
@@ -1886,13 +2002,13 @@ private:
 				}
 			}
 		}
-		EmitColumns(f, z, top);
+		EmitColumns(f, z, top, Region::Birch, k);
 		for (int side = 0; side < 4; ++side)
 		{
 			for (int n = 0; n < Tiles; ++n)
 			{
 				// One hole in the outer wall, beside the way down: the first look at the burning city.
-				EmitFacade(f, static_cast<Side>(side), n, z, side == East && n == 3 ? Facade::Missing : Facade::Window, Region::Birch, side != South);
+				EmitFacade(f, static_cast<Side>(side), OuterI(side, n), OuterJ(side, n), z, side == East && n == 3 ? Facade::Missing : Facade::Window, Region::Birch, k, side != South);
 			}
 		}
 		for (int stair = 0; stair < 2; ++stair)
@@ -2533,44 +2649,28 @@ private:
 		Add(g, {560, 586, 328}, {700, 614, 334}, Surface::Light);
 	}
 
-	void OpenPassages(Region where, std::vector<Storey>& plan)
+	/** The ways into Birch. Those into Alder lead through its long side wing, which is only built with the shells. */
+	static void OpenPassages(Region where, std::vector<Storey>& plan)
 	{
-		const auto at = [&plan](int k) -> Storey& { return plan[static_cast<size_t>(k)]; };
-		at(BridgeStorey).Outer[where == Region::Alder ? East : West][BridgeTile] = Facade::Open;
 		for (const Passage& p : Passages)
 		{
-			if (p.Tower != where)
+			for (int j = 0; j < Tiles && p.Tower == where && where == Region::Birch; ++j)
 			{
-				continue;
-			}
-			const bool east = where == Region::Alder; // the side of this tower that faces the wreck
-			const int edge = east ? 5 : 0, next = east ? 4 : 1;
-			Storey& s = at(p.TowerStorey);
-			s.Outer[east ? East : West][p.J] = Facade::Open;
-			s.Slab[edge][p.J] = s.Slab[next][p.J] = true;
-			s.WallEast[east ? 4 : 0][p.J] = false;
-			for (int up = 0; up < 2; ++up)
-			{
-				at(p.TowerStorey + up).Home[edge][p.J] = at(p.TowerStorey + up).Home[next][p.J] = false;
-			}
-			if (p.J < 2)
-			{
-				s.Slab[next][1] = true;
-			}
-			if (WreckEdge(p).z > p.TowerStorey * StoreyHeight)
-			{
-				// The rubble slopes down into this storey, and people on it need the height of two.
-				at(p.TowerStorey + 1).Slab[edge][p.J] = false;
-				at(p.TowerStorey + 1).Outer[east ? East : West][p.J] = Facade::Open;
+				if (!IsOpened(p, j))
+				{
+					continue;
+				}
+				Storey& s = plan[static_cast<size_t>(p.TowerStorey)];
+				s.Outer[West][j] = Facade::Open;
+				s.Slab[0][j] = s.Slab[1][j] = true;
+				s.WallEast[0][j] = false;
+				for (int up = 0; up < 2; ++up)
+				{
+					Storey& home = plan[static_cast<size_t>(p.TowerStorey + up)];
+					home.Home[0][j] = home.Home[1][j] = false;
+				}
 			}
 		}
-	}
-
-	/** Where the wreck's floor ends at a passage, in the middle of the row. */
-	Vec3 WreckEdge(const Passage& p) const
-	{
-		const double x = p.Tower == Region::Alder ? -HalfWidth + 20.0 : HalfWidth - 20.0;
-		return Wreck.ToWorld({x, TileCentre(p.J), p.WreckStorey * StoreyHeight});
 	}
 
 	void EmitStorey(const Frame& f, const Storey& s, int k, Region where)
@@ -2583,7 +2683,7 @@ private:
 			for (int j = 0; j < Tiles; ++j)
 			{
 				const double x0 = TileStart(i), y0 = TileStart(j);
-				if (!s.Slab[i][j] && IsDeadEnd(where, k) && !(upright && IsStair(i, j)))
+				if (!s.Slab[i][j] && IsDeadEnd(where, k) && Stands(where, k, i, j) && !(upright && IsStair(i, j)))
 				{
 					// Otherwise a jump through a hole would skip a part of the way.
 					Add(f, {x0, y0, z - SlabThickness}, {x0 + Tile, y0 + Tile, z}, Surface::Rubble);
@@ -2619,7 +2719,7 @@ private:
 						Add(f, {x0 + 180, y0 + 180, ceiling - 14}, {x0 + 220, y0 + 220, ceiling - 1}, Surface::WarmLight);
 					}
 				}
-				else if (Rng.Chance(upright ? 0.08 : 0.05))
+				else if (Rng.Chance(upright ? 0.08 : 0.05) && Stands(where, k, i, j))
 				{
 					// Emergency lighting that still has power. From afar these are the lit windows.
 					const double lx = x0 + Tile * 0.5, ly = y0 + Tile * 0.5;
@@ -2629,17 +2729,25 @@ private:
 				EmitWall(f, x0, y0 + Tile, z, ceiling, false, PartitionAt(s.WallSouth[i][j], i, j, i, j + 1, upright));
 			}
 		}
-		EmitColumns(f, z, ceiling);
+		EmitColumns(f, z, ceiling, where, k);
 		for (int side = 0; side < 4; ++side)
 		{
 			for (int n = 0; n < Tiles; ++n)
 			{
-				EmitFacade(f, static_cast<Side>(side), n, z, s.Outer[side][n], where,
-					s.Home[side == West ? 0 : side == East ? Tiles - 1 : n][side == North ? 0 : side == South ? Tiles - 1 : n]);
+				const int i = OuterI(side, n), j = OuterJ(side, n);
+				if (Stands(where, k, i, j))
+				{
+					const bool wing = Stands(where, k, i + StepI(side), j + StepJ(side));
+					EmitFacade(f, static_cast<Side>(side), i, j, z, !wing ? s.Outer[side][n] : IsWingOpen(where, k) ? Facade::Open : Facade::Solid, where, k, s.Home[i][j]);
+				}
 			}
 		}
 		for (int stair = 0; stair < 2 && upright; ++stair)
 		{
+			if (!HasStairs(where, k, stair))
+			{
+				continue;
+			}
 			if (where == Region::Birch && IsDeadEnd(where, k + 1))
 			{
 				const Random before = Rng;
@@ -2657,14 +2765,28 @@ private:
 			const double x0 = TileStart(s.RampTile), run = Tile * 2.0;
 			const double angle = std::atan2(StoreyHeight, run), length = std::hypot(run, StoreyHeight);
 			Frame ramp;
-			ramp.X = {std::cos(angle), 0, std::sin(angle)};
-			ramp.Z = {-std::sin(angle), 0, std::cos(angle)};
+			ramp.X = f.X * std::cos(angle) + f.Z * std::sin(angle);
+			ramp.Y = f.Y;
+			ramp.Z = f.Z * std::cos(angle) - f.X * std::sin(angle);
 			ramp.Origin = f.ToWorld({x0, TileStart(5), z});
 			Add(ramp, {0, 30, -SlabThickness}, {length, Tile - 30, 0}, Surface::DarkConcrete);
 			AddNode(f.ToWorld({x0 + 40, TileCentre(5), z + 18}), where, k);
 			AddNode(f.ToWorld({x0 + run * 0.5, TileCentre(5), z + StoreyHeight * 0.5}), where, k);
 			AddNode(f.ToWorld({x0 + run - 40, TileCentre(5), z + StoreyHeight - 18}), where, k);
 		}
+	}
+
+	/** The outer tile number n of the core on a side, and the step that leads out there. */
+	static constexpr int OuterI(int side, int n) { return side == West ? 0 : side == East ? Tiles - 1 : n; }
+	static constexpr int OuterJ(int side, int n) { return side == North ? 0 : side == South ? Tiles - 1 : n; }
+	static constexpr int StepI(int side) { return side == West ? -1 : side == East ? 1 : 0; }
+	static constexpr int StepJ(int side) { return side == North ? -1 : side == South ? 1 : 0; }
+
+	/** Whether a flight leads up from this storey. Both its well and the tile in front of it have to go on above. */
+	static bool HasStairs(Region where, int k, int stair)
+	{
+		const int i = StairI[stair], j = StairJ[stair], front = StairFront[stair];
+		return Stands(where, k, i, j) && Stands(where, k, front, j) && Stands(where, k + 1, i, j) && Stands(where, k + 1, front, j);
 	}
 
 	enum class Wall { None, Door, Full };
@@ -2714,53 +2836,177 @@ private:
 		piece(135, 265, z + 215, top, Surface::Drywall);
 	}
 
-	void EmitColumns(const Frame& f, double z, double top)
+	void EmitColumns(const Frame& f, double z, double top, Region where, int k)
 	{
 		const double edge = HalfWidth - 25.0;
 		for (int a = 0; a <= 3; ++a)
 		{
 			for (int b = 0; b <= 3; ++b)
 			{
+				bool held = false;
+				for (int n = 0; n < 4; ++n)
+				{
+					const int i = a * 2 - n % 2, j = b * 2 - n / 2;
+					held = held || (i >= 0 && i < Tiles && j >= 0 && j < Tiles && Stands(where, k, i, j));
+				}
+				if (!held)
+				{
+					continue;
+				}
 				const double x = Clamp(-HalfWidth + a * 800.0, -edge, edge), y = Clamp(-HalfWidth + b * 800.0, -edge, edge);
 				Add(f, {x - 25, y - 25, z}, {x + 25, y + 25, top}, Surface::Concrete);
 			}
 		}
 	}
 
-	void EmitFacade(const Frame& f, Side side, int n, double z, Facade kind, Region where, bool home)
+	void EmitFacade(const Frame& f, Side side, int i, int j, double z, Facade kind, Region where, int k, bool home)
 	{
 		const auto piece = [&](double lo, double hi, double thickness, Surface s)
 		{
-			const double a = TileStart(n), b = a + Tile, outer = HalfWidth, inner = HalfWidth - thickness;
+			const double x0 = TileStart(i), y0 = TileStart(j), x1 = x0 + Tile, y1 = y0 + Tile;
 			switch (side)
 			{
-			case West: Add(f, {-outer, a, z + lo}, {-inner, b, z + hi}, s); break;
-			case East: Add(f, {inner, a, z + lo}, {outer, b, z + hi}, s); break;
-			case North: Add(f, {a, -outer, z + lo}, {b, -inner, z + hi}, s); break;
-			case South: Add(f, {a, inner, z + lo}, {b, outer, z + hi}, s); break;
+			case West: Add(f, {x0, y0, z + lo}, {x0 + thickness, y1, z + hi}, s); break;
+			case East: Add(f, {x1 - thickness, y0, z + lo}, {x1, y1, z + hi}, s); break;
+			case North: Add(f, {x0, y0, z + lo}, {x1, y0 + thickness, z + hi}, s); break;
+			case South: Add(f, {x0, y1 - thickness, z + lo}, {x1, y1, z + hi}, s); break;
+			}
+		};
+		// Upright pieces between two heights, measured from the left as seen from outside.
+		const WallPlan plan = WallPlanOf(LookOf(where), k);
+		const Frame wall = WallFrame(f, side, i, j, z);
+		const auto upright = [&](double from, double to, double front, double thickness, Surface s)
+		{
+			if (to - from > 1.0)
+			{
+				Add(wall, {from, -front - thickness, plan.Sill}, {to, -front, plan.Head}, s);
 			}
 		};
 		const double top = StoreyHeight - SlabThickness;
+		WallTile::State state = WallTile::State::Whole;
 		switch (kind)
 		{
 		case Facade::Window:
-			piece(0, 90, WallThickness, Surface::Concrete);
-			if (home || Rng.Chance(where == Region::Alder ? 0.85 : where == Region::Wreck ? 0.25 : 0.6))
+		{
+			const bool glazed = home || Rng.Chance(where == Region::Alder ? 0.85 : where == Region::Wreck ? 0.25 : 0.6);
+			state = glazed ? WallTile::State::Whole : WallTile::State::Open;
+			piece(0, plan.Sill, WallThickness, Surface::Concrete);
+			if (plan.Head < top)
 			{
-				piece(90, top, 2.0, Surface::Glass);
+				piece(plan.Head, top, WallThickness, Surface::Concrete);
+			}
+			double left = 0.0;
+			for (int n = 0; n <= plan.PierCount; ++n)
+			{
+				const WallPlan::Pier pier = n < plan.PierCount ? plan.Piers[static_cast<size_t>(n)] : WallPlan::Pier{Tile, Tile};
+				if (glazed)
+				{
+					upright(left, pier.From, plan.PierCount == 0 ? 0.0 : plan.Pane, 2.0, Surface::Glass);
+				}
+				upright(pier.From, pier.To, 0.0, WallThickness, Surface::Concrete);
+				left = pier.To;
 			}
 			break;
+		}
 		case Facade::Solid:
+			state = WallTile::State::Blind;
 			piece(0, top, WallThickness, Surface::Concrete);
 			break;
 		case Facade::Missing:
+			state = WallTile::State::Torn;
 			if (Rng.Chance(0.6))
 			{
+				state = WallTile::State::Stump;
 				piece(0, Rng.Range(20, 75), WallThickness, Surface::Rubble);
 			}
 			break;
 		case Facade::Open:
+			state = WallTile::State::Torn;
+			if (k == 0 && where == Region::Alder && !IsLobbyDoor(i, j, side))
+			{
+				state = WallTile::State::Shut; // BuildLobby lets a shutter down behind it
+			}
+			else if (k == 0 || k == BirchStoreys)
+			{
+				state = WallTile::State::Door;
+				for (int n = 0; n < plan.PierCount; ++n)
+				{
+					const WallPlan::Pier& pier = plan.Piers[static_cast<size_t>(n)];
+					if (pier.To <= DoorWay::From || pier.From >= DoorWay::To)
+					{
+						upright(pier.From, pier.To, 0.0, WallThickness, Surface::Concrete);
+					}
+				}
+			}
 			break;
+		}
+		if (Stage != Moment::Before && !Stands(where, k, i + StepI(side), j + StepJ(side)))
+		{
+			NoteWall(wall, side, i, j, k, where, state, home);
+		}
+	}
+
+	static constexpr TowerLook LookOf(Region where) { return where == Region::Alder ? TowerLook::Alder : where == Region::Birch ? TowerLook::Birch : TowerLook::Cedar; }
+
+	/** A tile of an outer wall as seen from outside: its lower left corner on the outer plane, x along the wall, y out. */
+	static Frame WallFrame(const Frame& f, int side, int i, int j, double z)
+	{
+		const Vec3 out = f.X * StepI(side) + f.Y * StepJ(side), along = Cross(out, f.Z);
+		const Vec3 middle = f.ToWorld({TileCentre(i) + StepI(side) * Tile * 0.5, TileCentre(j) + StepJ(side) * Tile * 0.5, z});
+		return {middle - along * (Tile * 0.5), along, out, f.Z};
+	}
+
+	/** Writes a tile of an outer wall down for the models that go in front of it. */
+	void NoteWall(const Frame& at, int side, int i, int j, int k, Region where, WallTile::State state, bool home)
+	{
+		WallTile tile;
+		tile.At = at;
+		tile.Look = LookOf(where);
+		tile.Is = state;
+		if (k == 0 && where == Region::Alder && state == WallTile::State::Whole && IsLobbyDoor(i + 1, j, side))
+		{
+			tile.Is = WallTile::State::Shut; // beside the one that opens
+		}
+		const int di = StepI(side), dj = StepJ(side);
+		const auto end = [&](int way)
+		{
+			const int ni = i + dj * way, nj = j - di * way; // the next tile along the wall
+			return !Stands(where, k, ni, nj) ? WallTile::End::Corner : Stands(where, k, ni + di, nj + dj) ? WallTile::End::Nook : WallTile::End::GoesOn;
+		};
+		tile.Left = end(-1);
+		tile.Right = end(1);
+		tile.Storey = k;
+		tile.Last = !Stands(where, k + 1, i, j);
+		tile.Home = home;
+		tile.Shaken = where == Region::Wreck ? k <= WreckStump || (k >= WreckBreak - 2 && k <= WreckHead) : where == Region::Birch ? side == West && k >= ServerStorey - 1 && k <= RestaurantStorey + 1
+			: side == South && j == 9 && k >= 11;
+		tile.Seed = Luck(at.Origin, 3);
+		Walls.push_back(tile);
+	}
+
+	/** The roofs and terraces of a tower, bay by bay. */
+	void NoteDecks(const Frame& f, Region where, int storeys)
+	{
+		for (int k = 0; k < storeys; ++k)
+		{
+			for (int i = -4; i < Tiles; i += 2)
+			{
+				for (int j = 0; j < 10; j += 2)
+				{
+					if (!Stands(where, k, i, j) || Stands(where, k + 1, i, j))
+					{
+						continue;
+					}
+					DeckTile deck;
+					deck.At = Place(f, {TileStart(i + 1), TileStart(j + 1), (k + 1) * StoreyHeight});
+					deck.Look = LookOf(where);
+					deck.Top = k == storeys - 1;
+					deck.Edge = {!Stands(where, k, i + 2, j), !Stands(where, k, i, j + 2), !Stands(where, k, i - 2, j), !Stands(where, k, i, j - 2)};
+					deck.Shaken = where == Region::Wreck;
+					deck.Seed = Luck(deck.At.Origin, 4);
+					Decks.push_back(deck);
+				}
+			}
 		}
 	}
 
@@ -3082,75 +3328,166 @@ private:
 		}
 	}
 
-	void EmitRoof(const Frame& f, int storeys, Region where)
+	/** Takes out what was laid out by hand where the L has its inner corner. */
+	void CutCorners()
 	{
-		const double z = storeys * StoreyHeight;
-		for (int i = 0; i < Tiles; ++i)
+		const auto outside = [this](const Vec3& world)
 		{
-			for (int j = 0; j < Tiles; ++j)
+			const Vec3 p = Alder.ToLocal(world);
+			const int k = static_cast<int>(std::floor((p.z + SlabThickness) / StoreyHeight));
+			const int i = static_cast<int>(std::floor((p.x + HalfWidth) / Tile)), j = static_cast<int>(std::floor((p.y + HalfWidth) / Tile));
+			return k >= 0 && k < AlderStoreys && i >= 0 && i < Tiles && j >= 0 && j < Tiles && !Stands(Region::Alder, k, i, j);
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.Box.Origin.z > 400.0 && outside(b.Box.Origin); }), Blocks.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return n.Where == Region::Alder && outside(n.Position); }), Nodes.end());
+		Fires.erase(std::remove_if(Fires.begin(), Fires.end(), [&](const Fire& fire) { return fire.Position.z > 400.0 && outside(fire.Position); }), Fires.end());
+	}
+
+	/** Everything of the standing towers outside their cores, their roofs and terraces, and Birch's narrow top. */
+	void BuildShells()
+	{
+		const Random before = Rng;
+		Rng = Random(4211);
+		for (const Region where : {Region::Alder, Region::Birch})
+		{
+			const Frame& f = FrameOf(where);
+			const int storeys = where == Region::Birch ? BirchTop : AlderStoreys, inside = where == Region::Birch ? BirchStoreys : AlderStoreys;
+			for (int k = 0; k < storeys; ++k)
 			{
-				if (IsStair(i, j))
+				const double z = k * StoreyHeight, top = z + StoreyHeight - SlabThickness;
+				for (int i = -4; i < Tiles; ++i)
 				{
-					continue;
+					for (int j = 0; j < 10; ++j)
+					{
+						if (Stands(where, k, i, j))
+						{
+							EmitShellTile(f, where, k, i, j, i >= 0 && j < Tiles && k < inside);
+						}
+					}
 				}
-				Add(f, {TileStart(i), TileStart(j), z - SlabThickness}, {TileStart(i) + Tile, TileStart(j) + Tile, z}, Surface::Concrete);
-				AddNode(f.ToWorld({TileCentre(i), TileCentre(j), z}), where, storeys);
+				for (int i = -4; i <= Tiles; i += 2)
+				{
+					for (int j = 0; j <= 10; j += 2)
+					{
+						if (i >= 0 && j <= Tiles && k < inside)
+						{
+							continue; // the core has its own
+						}
+						int wayX = 0, wayY = 0, held = 0;
+						for (int n = 0; n < 4; ++n)
+						{
+							const int di = n % 2 - 1, dj = n / 2 - 1;
+							if (Stands(where, k, i + di, j + dj))
+							{
+								++held;
+								wayX += di * 2 + 1;
+								wayY += dj * 2 + 1;
+							}
+						}
+						if (held > 0)
+						{
+							const auto shifted = [held](double at, int way) { return at + (held == 4 || way == 0 ? 0.0 : way > 0 ? 25.0 : -25.0); };
+							const double x = shifted(TileStart(i), wayX), y = shifted(TileStart(j), wayY);
+							Add(f, {x - 25, y - 25, z}, {x + 25, y + 25, top}, Surface::Concrete);
+						}
+					}
+				}
 			}
 		}
+		// One flight ends in the shut top of Birch and opens onto the terrace, the other on the terrace itself.
+		const double z = BirchStoreys * StoreyHeight;
 		for (int stair = 0; stair < 2; ++stair)
 		{
-			const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]);
-			const double front = StairFront[stair] < StairI[stair] ? x0 : x0 + Tile;
-			const double back = StairFront[stair] < StairI[stair] ? x0 + Tile : x0;
-			Add(f, {x0, y0 - 6, z}, {x0 + Tile, y0 + 6, z + 110}, Surface::DarkConcrete);
-			Add(f, {x0, y0 + Tile - 6, z}, {x0 + Tile, y0 + Tile + 6, z + 110}, Surface::DarkConcrete);
-			Add(f, {back - 6, y0, z}, {back + 6, y0 + Tile, z + 110}, Surface::DarkConcrete);
-			Add(f, {front - 6, y0, z}, {front + 6, y0 + 200, z + 110}, Surface::DarkConcrete);
+			const double x0 = TileStart(StairI[stair]), y0 = TileStart(StairJ[stair]), high = z + (stair == 0 ? StoreyHeight - SlabThickness : 110.0);
+			const double back = stair == 0 ? x0 + Tile : x0;
+			Add(Birch, {x0, y0 - 6, z}, {x0 + Tile, y0 + 6, high}, Surface::DarkConcrete);
+			Add(Birch, {x0, y0 + Tile - 6, z}, {x0 + Tile, y0 + Tile + 6, high}, Surface::DarkConcrete);
+			Add(Birch, {back - 6, y0, z}, {back + 6, y0 + Tile, high}, Surface::DarkConcrete);
+		}
+		NoteDecks(Alder, Region::Alder, AlderStoreys);
+		NoteDecks(Birch, Region::Birch, BirchTop);
+		NoteDecks(WreckTop, Region::Wreck, WreckStoreys);
+		Rng = before;
+	}
+
+	void EmitShellTile(const Frame& f, Region where, int k, int i, int j, bool core)
+	{
+		const double z = k * StoreyHeight, x0 = TileStart(i), y0 = TileStart(j);
+		const bool open = IsWingOpen(where, k);
+		const auto slab = [&](double level, Surface s) { Add(f, {x0, y0, level - SlabThickness}, {x0 + Tile, y0 + Tile, level}, s); };
+		const bool shaft = where == Region::Alder && k >= 9 && i == StairI[0] && j == StairJ[0]; // no stairs up there any more
+		if ((!core || shaft) && !(where == Region::Birch && k == BirchStoreys && i == StairI[0] && j == StairJ[0]))
+		{
+			slab(z, Surface::Concrete);
+			if (Rng.Chance(0.08))
+			{
+				Add(f, {x0 + 130, y0 + 186, z + StoreyHeight - SlabThickness - 7}, {x0 + 270, y0 + 214, z + StoreyHeight - SlabThickness - 1}, Surface::Light);
+			}
+		}
+		if (!core && open)
+		{
+			AddNode(f.ToWorld({x0 + Tile * 0.5, y0 + Tile * 0.5, z}), where, k);
 		}
 		for (int side = 0; side < 4; ++side)
 		{
-			for (int n = 0; n < Tiles; ++n)
+			if (Stands(where, k, i + StepI(side), j + StepJ(side)) || (core && IsOuter(static_cast<Side>(side), i, j)))
 			{
-				const double a = TileStart(n), b = a + Tile, o = HalfWidth, i = HalfWidth - WallThickness;
-				const Vec3 lo = side == West ? Vec3{-o, a, z} : side == East ? Vec3{i, a, z} : side == North ? Vec3{a, -o, z} : Vec3{a, i, z};
-				const Vec3 hi = side == West ? Vec3{-i, b, z} : side == East ? Vec3{o, b, z} : side == North ? Vec3{b, -i, z} : Vec3{b, o, z};
-				Add(f, lo, hi + Vec3{0, 0, 105}, Surface::Concrete);
+				continue;
 			}
-		}
-		Add(f, {500, -900, z}, {900, -600, z + 220}, Surface::Steel); // plant room
-		DressAs(Blocks.size() - 1, PropKind::RoofUnit, Place(f, {700, -750, z}), PropPaint::Steel, {4, 3, 2.2});
-		Add(f, {-900, 700, z}, {-600, 1000, z + 160}, Surface::Steel);
-		DressAs(Blocks.size() - 1, PropKind::RoofUnit, Place(f, {-750, 850, z}), PropPaint::Steel, {3, 3, 1.6});
-	}
-
-	bool InsideWreck(const Vec3& world, double margin) const
-	{
-		const Vec3 p = Wreck.ToLocal(world);
-		return std::fabs(p.x) < HalfWidth + margin && std::fabs(p.y) < HalfWidth + margin
-			&& p.z > 0.0 && p.z < WreckStoreys * StoreyHeight + margin;
-	}
-
-	/** Removes everything the wreck went through in a standing tower, above the floor of the given storey. */
-	void Carve(const Frame& tower, int storey)
-	{
-		const auto crushed = [&](const Block& b)
-		{
-			if (std::fabs(b.Box.Origin.x - tower.Origin.x) > HalfWidth || std::fabs(b.Box.Origin.y) > HalfWidth
-				|| b.Box.Origin.z < storey * StoreyHeight)
+			const double roll = Rng.Unit();
+			// Where the fallen tower lies against it nothing can be seen through, so nobody expects a way.
+			const bool struck = where == Region::Alder && side == South && j == 9 && k >= 11 && k < 20;
+			Facade kind = struck || roll < 0.08 ? Facade::Solid : roll < 0.1 && !open ? Facade::Missing : Facade::Window;
+			for (const Passage& p : Passages)
 			{
-				return false;
-			}
-			for (int n = 0; n < 27; ++n)
-			{
-				const Vec3 corner{(n % 3 - 1) * b.Half.x * 0.95, (n / 3 % 3 - 1) * b.Half.y * 0.95, (n / 9 - 1) * b.Half.z * 0.95};
-				if (InsideWreck(b.Box.ToWorld(corner), 5.0))
+				if (p.Tower == where && where == Region::Alder && p.TowerStorey == k && side == South && j == 9 && IsOpened(p, i))
 				{
-					return true;
+					kind = Facade::Open;
 				}
 			}
-			return false;
+			if ((where == Region::Birch && k == BirchStoreys && i == StairI[0] && j == StairJ[0] && side == West) || (where == Region::Alder && k == 0 && IsLobbyDoor(i, j, side)))
+			{
+				kind = Facade::Open;
+			}
+			EmitFacade(f, static_cast<Side>(side), i, j, z, kind, where, k, false);
+		}
+		if (Stands(where, k + 1, i, j))
+		{
+			return;
+		}
+		const double roof = z + StoreyHeight;
+		const bool terrace = where == Region::Birch && k == BirchStoreys - 1;
+		if (!(terrace && IsStair(i, j)))
+		{
+			slab(roof, Surface::Concrete);
+			if (terrace)
+			{
+				AddNode(f.ToWorld({x0 + Tile * 0.5, y0 + Tile * 0.5, roof}), where, k + 1);
+			}
+		}
+		for (int side = 0; side < 4; ++side)
+		{
+			if (!Stands(where, k, i + StepI(side), j + StepJ(side)))
+			{
+				const double x1 = x0 + Tile, y1 = y0 + Tile, t = RoofWallThickness;
+				const Vec3 lo{side == East ? x1 - t : x0, side == South ? y1 - t : y0, roof}, hi{side == West ? x0 + t : x1, side == North ? y0 + t : y1, roof + RoofWallHeight};
+				Add(f, lo, hi, Surface::Concrete);
+			}
+		}
+	}
+
+	/** The doors from the lobby to the court, beside the inner corner of the L. */
+	static constexpr bool IsLobbyDoor(int i, int j, int side) { return i == 1 && j == 3 && side == South; }
+
+	/** Whether a spot is in one of the two parts of the fallen tower. */
+	bool InsideWreck(const Vec3& world, double margin) const
+	{
+		const auto within = [&](const Frame& part, int lowest, int end)
+		{
+			const Vec3 p = part.ToLocal(world);
+			return std::fabs(p.x) < HalfWidth + margin && std::fabs(p.y) < HalfWidth + margin && p.z >= lowest * StoreyHeight && p.z < end * StoreyHeight;
 		};
-		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), crushed), Blocks.end());
+		return within(Wreck, WreckStump, WreckBreak) || within(WreckTop, WreckHead, WreckStoreys);
 	}
 
 	/**
@@ -3159,38 +3496,48 @@ private:
 	 */
 	static bool IsWreckRoute(int k, int i, int j)
 	{
+		const bool odd = k % 2 == 1;
 		for (const Passage& p : Passages)
 		{
-			if (p.WreckStorey == k && p.J == j && (p.Tower == Region::Alder ? i <= 1 : i >= 2))
+			if (p.WreckStorey != k)
+			{
+				continue;
+			}
+			if (p.Tower == Region::Birch ? i == 5 && (odd ? j >= 2 : j == 5) : (j == 0 && i >= 1 && i <= std::max(p.Row, 2)) || (i == 2 && j <= 2))
 			{
 				return true;
 			}
 		}
-		if (k % 2 == 1)
-		{
-			return (j == 2 && i >= 2) || (i == 2 && j <= 2) || (i == 1 && j == 0) || (k == 1 && i == 5 && j == 3);
-		}
-		return (j == 3 && (i == 1 || i == 2)) || (i == 2 && j >= 2) || (j == 5 && i >= 2 && i <= 4);
+		return odd ? (j == 2 && i >= 2) || (i == 2 && j <= 2) || (i == 1 && j == 0) : (j == 3 && (i == 1 || i == 2)) || (i == 2 && j >= 2) || (j == 5 && i >= 2 && i <= 4);
 	}
 	/** Where the slab of this storey broke loose to become the way up from the one below. */
 	static bool IsWreckHole(int k, int i, int j)
 	{
-		return k % 2 == 1 ? i == 4 && (j == 3 || j == 4) : i == 1 && (j == 1 || j == 2);
+		if (k == WreckHead)
+		{
+			return i == 0 && j >= 3; // the way through the break
+		}
+		return k > WreckStump && (k % 2 == 1 ? i == 4 && (j == 3 || j == 4) : i == 1 && (j == 1 || j == 2));
 	}
 
 	void BuildWreck()
 	{
-		for (int k = 0; k < WreckStoreys; ++k)
+		for (int k = WreckStump; k < WreckStoreys; ++k)
 		{
-			Storey s = PlanStorey(Region::Wreck, k + 1, WreckStoreys);
+			if (k == WreckBreak)
+			{
+				continue;
+			}
+			Storey s = PlanStorey(Region::Wreck, k, WreckStoreys);
+			const bool broken = k == WreckBreak - 1; // half of it lies open under the sky
 			for (int i = 0; i < Tiles; ++i)
 			{
 				for (int j = 0; j < Tiles; ++j)
 				{
 					const bool route = IsWreckRoute(k, i, j);
-					s.Slab[i][j] = k > 0 && !IsWreckHole(k, i, j) && (route || Rng.Chance(0.7));
+					s.Slab[i][j] = !IsWreckHole(k, i, j) && (route || broken || Rng.Chance(0.7));
 					// Doorways are too low to pass at this angle, so nothing may stand across the way up.
-					const auto open = [k](int a, int b) { return IsWreckRoute(k, a, b) || IsWreckHole(k + 1, a, b); };
+					const auto open = [k, broken](int a, int b) { return broken || IsWreckRoute(k, a, b) || IsWreckHole(k + 1, a, b); };
 					s.WallEast[i][j] = s.WallEast[i][j] && !open(i, j) && !open(i + 1, j);
 					s.WallSouth[i][j] = s.WallSouth[i][j] && !open(i, j) && !open(i, j + 1);
 				}
@@ -3199,37 +3546,16 @@ private:
 			{
 				if (p.WreckStorey == k)
 				{
-					s.Outer[p.Tower == Region::Alder ? West : East][p.J] = Facade::Open;
+					s.Outer[p.Tower == Region::Alder ? North : East][p.Row] = Facade::Open;
 				}
 			}
-			if (k == 0)
-			{
-				for (auto& side : s.Outer)
-				{
-					for (Facade& outer : side)
-					{
-						outer = Rng.Chance(0.25) ? Facade::Solid : Facade::Missing;
-					}
-				}
-			}
-			EmitStorey(Wreck, s, k, Region::Wreck);
-			if (k > 0 && k + 1 < WreckStoreys && !IsDeadEnd(Region::Wreck, k + 1))
+			EmitStorey(FrameOf(Region::Wreck, k), s, k, Region::Wreck);
+			if (k + 1 < WreckStoreys && k + 1 != WreckBreak && !broken && !IsDeadEnd(Region::Wreck, k + 1))
 			{
 				EmitHangingSlab(k);
 			}
 		}
-
-		// Up from the street to the first floor that is still there.
-		const Vec3 foot{50, 0, 0}, head = Wreck.ToWorld({TileStart(5) + 4.0, 0, StoreyHeight});
-		const double angle = std::atan2(head.z - foot.z, head.x - foot.x);
-		Frame ramp;
-		ramp.Origin = foot;
-		ramp.X = {std::cos(angle), 0, std::sin(angle)};
-		ramp.Z = {-std::sin(angle), 0, std::cos(angle)};
-		Add(ramp, {0, 40, -SlabThickness}, {Length(head - foot), Tile - 40, 0}, Surface::DarkConcrete);
-		AddNode({foot.x - 120, Tile * 0.5, 0}, Region::Street, 0);
-		AddNode({foot.x + 40, Tile * 0.5, 40 * std::tan(angle)}, Region::Wreck, 0);
-		AddNode({(foot.x + head.x) * 0.5, Tile * 0.5, (foot.z + head.z) * 0.5}, Region::Wreck, 0);
+		BuildBreak();
 		for (const Passage& p : Passages)
 		{
 			EmitPassage(p);
@@ -3237,29 +3563,185 @@ private:
 		EmitTornEdges();
 	}
 
-	/** A slope of debris from the wreck's floor onto the floor of the neighbour. */
-	void EmitPassage(const Passage& p)
+	/** One room of 8 by 8 m that came to rest on its own. Its frame lies on the floor. What was pushed out of the break is torn to pieces. */
+	void EmitLooseRoom(const Frame& f, bool floor, bool torn)
 	{
-		const double way = p.Tower == Region::Alder ? -1.0 : 1.0;
-		const double face = p.Tower == Region::Alder ? Alder.Origin.x + HalfWidth : Birch.Origin.x - HalfWidth;
-		Vec3 from = WreckEdge(p);
-		AddNode(from, Region::Wreck, p.WreckStorey);
-		if (p.Tower == Region::Alder)
+		const double top = StoreyHeight - SlabThickness;
+		if (torn)
 		{
-			// The floor rises towards its western edge, which would stand out of a slope that begins further in.
-			from = Wreck.ToWorld({-HalfWidth, TileCentre(p.J), p.WreckStorey * StoreyHeight});
+			// The half towards the towers held together, the outer one hangs from it in strips.
+			for (const double level : {0.0, StoreyHeight})
+			{
+				double y = -397.0;
+				while (y < 380.0)
+				{
+					const double wide = std::min(Rng.Range(90, 210), 397.0 - y), kept = Rng.Range(-60, 190), hangs = Rng.Range(120, 330), angle = Rng.Range(0.7, 1.5);
+					Add(f, {-397, y, level - SlabThickness}, {kept, y + wide, level}, Surface::DarkConcrete);
+					if (Rng.Chance(0.7))
+					{
+						Frame strip;
+						strip.Origin = f.ToWorld({kept - 4, y + wide * 0.5, level});
+						strip.X = f.X * std::cos(angle) - f.Z * std::sin(angle);
+						strip.Y = f.Y;
+						strip.Z = Cross(strip.X, strip.Y);
+						Add(strip, {0, -wide * 0.46, -SlabThickness}, {hangs, wide * 0.46, 0}, Surface::DarkConcrete);
+					}
+					for (int n = 0; n < 2; ++n)
+					{
+						const Vec3 from{kept - 20, y + wide * (0.3 + 0.4 * n), level - 12};
+						AddLine(f, from, from + Vec3{Rng.Range(60, 160), Rng.Range(-30, 30), Rng.Range(-110, 10)}, 1.6, Surface::Steel);
+					}
+					y += wide;
+				}
+			}
+			for (const double y : {-372.0, 372.0})
+			{
+				Add(f, {-397, y - 25, 0}, {-347, y + 25, top}, Surface::Concrete);
+			}
+			return;
 		}
-		const double height = p.TowerStorey * StoreyHeight, gap = (face - from.x) * way;
-		const double run = std::max(gap + 25.0, std::fabs(from.z - height) / 0.62);
-		const Vec3 to{from.x + way * run, from.y, height};
+		if (floor)
+		{
+			Add(f, {-397, -397, -SlabThickness}, {397, 397, 0}, Surface::DarkConcrete);
+		}
+		Add(f, {-397, -397, top}, {397, 397, StoreyHeight}, Surface::DarkConcrete);
+		for (int n = 0; n < 4; ++n)
+		{
+			const double x = n % 2 == 0 ? -372 : 372, y = n / 2 == 0 ? -372 : 372;
+			Add(f, {x - 25, y - 25, 0}, {x + 25, y + 25, top}, Surface::Concrete);
+		}
+		for (int side = 0; side < 4; ++side)
+		{
+			for (int n = 0; n < 2; ++n)
+			{
+				if (Rng.Chance(0.35))
+				{
+					continue;
+				}
+				const double a = n * 397.0 - 397.0, b = a + 397.0, high = Rng.Range(40, 90), in = 372;
+				const Vec3 lo = side == West ? Vec3{-397, a, 0} : side == East ? Vec3{in, a, 0} : side == North ? Vec3{a, -397, 0} : Vec3{a, in, 0};
+				const Vec3 hi = side == West ? Vec3{-in, b, high} : side == East ? Vec3{397, b, high} : side == North ? Vec3{b, -in, high} : Vec3{b, 397, high};
+				Add(f, lo, hi, Surface::Concrete);
+			}
+		}
+	}
+
+	/**
+	 * Two thirds up the tower folded: the far side of storeys 12 and 13 was crushed, and what stood above slid back upright. One gets
+	 * down from the upper part to the lower one over a slab that hangs from its lowest floor, under the open sky.
+	 */
+	void BuildBreak()
+	{
+		struct Lost { Vec3 At, X, Y; bool Floor; };
+		static constexpr Lost Rooms[] = {
+			// what still stands at the foot
+			{{160, 903, -3}, {0, -1, 0}, {1, 0, 0}, false}, {{960, 103, -3}, {0, -1, 0}, {1, 0, 0}, false}, {{960, 903, -3}, {0, -1, 0}, {1, 0, 0}, false},
+			{{431, 1087, 350}, {0.0311, -0.9995, 0}, {0.9995, 0.0311, 0}, true}, {{1256, 312, 351}, {0.0311, -0.9995, 0}, {0.9995, 0.0311, 0}, true}, {{1231, 1112, 351}, {0.0311, -0.9995, 0}, {0.9995, 0.0311, 0}, true},
+			// what was pushed out of the break and hangs between the neighbours
+			{{-2130, -1439, 3706}, {0.0001, -0.9547, -0.2977}, {0.9630, -0.0801, 0.2573}, true}, {{-2130, -2203, 3468}, {0.0001, -0.9546, -0.2978}, {0.9630, -0.0802, 0.2573}, true}, {{-1359, -2267, 3674}, {0.0001, -0.9546, -0.2978}, {0.9630, -0.0802, 0.2573}, true}};
+		for (const Lost& room : Rooms)
+		{
+			Frame f;
+			f.Origin = room.At;
+			f.X = Normalized(room.X);
+			f.Z = Normalized(Cross(f.X, room.Y));
+			f.Y = Cross(f.Z, f.X);
+			EmitLooseRoom(f, room.Floor, room.At.x < -1000);
+		}
+
+		// Storey 12: walls where it broke, and the slab above the rooms that held.
+		constexpr int K = WreckBreak - 1;
+		const double z = K * StoreyHeight;
+		for (int i = 0; i < Tiles; ++i)
+		{
+			for (int j = 0; j < Tiles; ++j)
+			{
+				if (!Stands(Region::Wreck, K, i, j))
+				{
+					continue;
+				}
+				Add(Wreck, {TileStart(i), TileStart(j), z + StoreyHeight - SlabThickness}, {TileStart(i + 1), TileStart(j + 1), z + StoreyHeight}, Surface::Concrete);
+				for (int side = 0; side < 4; ++side)
+				{
+					if (!IsOuter(static_cast<Side>(side), i, j) && !Stands(Region::Wreck, K, i + StepI(side), j + StepJ(side)))
+					{
+						const double roll = Rng.Unit();
+						const Facade kind = IsWreckHole(K, i, j) ? Facade::Open : roll < 0.5 ? Facade::Solid : Facade::Missing;
+						EmitFacade(Wreck, static_cast<Side>(side), i, j, z, kind, Region::Wreck, K, false);
+					}
+				}
+			}
+		}
+		// Above the highest storey the roof still lies.
+		for (int n = 0; n < Tiles * Tiles; ++n)
+		{
+			const double x = TileStart(n / Tiles), y = TileStart(n % Tiles), roof = WreckStoreys * StoreyHeight;
+			Add(WreckTop, {x, y, roof - SlabThickness}, {x + Tile, y + Tile, roof}, Surface::Concrete);
+		}
+
+		const Vec3 from = WreckTop.ToWorld({TileCentre(0), 0, WreckHead * StoreyHeight}), to = Wreck.ToWorld({TileCentre(1), 680, z});
+		AddSlope(from, to, 165, Surface::DarkConcrete);
+		for (const double t : {0.04, 0.35, 0.65, 0.96})
+		{
+			AddNode(from + (to - from) * t, Region::Wreck, K);
+		}
+		AddNode(from - Normalized(to - from) * 60.0, Region::Wreck, WreckHead);
+		AddNode(to + Normalized(to - from) * 60.0, Region::Wreck, K);
+
+		// What the crushed storeys became.
+		Random crushed(4212);
+		for (int n = 0; n < 70; ++n)
+		{
+			const Vec3 at{crushed.Range(-1180, 380), crushed.Range(-380, 1180), z + crushed.Range(-5, 30)};
+			if (Stands(Region::Wreck, K, static_cast<int>((at.x + HalfWidth) / Tile), static_cast<int>((at.y + HalfWidth) / Tile)) || (at.x > -1020 && at.x < 120 && at.y < 1000))
+			{
+				continue; // the ways across stay free
+			}
+			const double size = crushed.Range(25, 110);
+			Add(Sloped(Wreck, at, crushed.Range(0, 2.0 * Pi), crushed.Range(-0.7, 0.7)), {-size, -size * 0.7, -size * 0.14}, {size, size * 0.7, size * 0.14}, n % 5 == 0 ? Surface::DarkConcrete : Surface::Rubble);
+		}
+	}
+
+	/** A slab between two places, level across. The surface is where the feet are. */
+	void AddSlope(const Vec3& from, const Vec3& to, double half, Surface s)
+	{
 		Frame slope;
 		slope.Origin = from;
 		slope.X = Normalized(to - from);
-		slope.Y = {0, way, 0};
+		slope.Y = Normalized(Cross({0, 0, 1}, slope.X));
 		slope.Z = Cross(slope.X, slope.Y);
-		Add(slope, {0, -165, -SlabThickness}, {Length(to - from), 165, 0}, Surface::Rubble);
-		AddNode((from + to) * 0.5, Region::Wreck, p.WreckStorey);
-		AddNode(to + Vec3{way * 25.0, 0, 0}, p.Tower, p.TowerStorey);
+		Add(slope, {0, -half, -SlabThickness}, {Length(to - from), half, 0}, s);
+	}
+
+	/** A slope of debris from the wreck's floor onto the floor of the neighbour. */
+	void EmitPassage(const Passage& p)
+	{
+		const bool alder = p.Tower == Region::Alder;
+		const Frame& wreck = FrameOf(Region::Wreck, p.WreckStorey);
+		const Frame& tower = FrameOf(p.Tower);
+		const double z = p.WreckStorey * StoreyHeight, height = p.TowerStorey * StoreyHeight, face = alder ? TileStart(10) : -HalfWidth, way = alder ? -1.0 : 1.0;
+		const auto edge = [&](double in) { return wreck.ToWorld(alder ? Vec3{TileCentre(p.Row), -HalfWidth + in, z} : Vec3{HalfWidth - in, TileCentre(p.Row), z}); };
+		const Vec3 from = edge(0.0), at = tower.ToLocal(from);
+		const double gap = (face - (alder ? at.y : at.x)) * way, run = std::max(gap + 25.0, std::fabs(from.z - height) / 0.62);
+		const double end = (alder ? at.y : at.x) + way * run;
+		const Vec3 to = tower.ToWorld(alder ? Vec3{p.At, end, height} : Vec3{end, p.At, height});
+		AddSlope(from, to, 165, Surface::Rubble);
+		AddNode(edge(20.0), Region::Wreck, p.WreckStorey);
+		const int pieces = std::max(static_cast<int>(std::ceil(run / 450.0)), 2);
+		for (int n = 1; n < pieces; ++n)
+		{
+			AddNode(from + (to - from) * (static_cast<double>(n) / pieces), Region::Wreck, p.WreckStorey);
+		}
+		AddNode(tower.ToWorld(alder ? Vec3{p.At, end + way * 25.0, height} : Vec3{end + way * 25.0, p.At, height}), p.Tower, p.TowerStorey);
+		if (run > 600.0)
+		{
+			// A piece of floor as long as this only lies there because two girders came down with it.
+			const Vec3 along = Normalized(to - from), across = Normalized(Cross({0, 0, 1}, along)), down{0, 0, -SlabThickness - 12.0};
+			for (const double side : {-120.0, 120.0})
+			{
+				AddLine(Frame{}, from - along * 60.0 + across * side + down, to + along * 60.0 + across * side + down, 11, Surface::Steel);
+			}
+		}
 	}
 
 	void EmitHangingSlab(int k)
@@ -3268,15 +3750,16 @@ private:
 		const double run = Tile * 2.0, angle = std::atan2(StoreyHeight, run), z = k * StoreyHeight;
 		const double x0 = TileStart(south ? 1 : 4), y0 = south ? TileStart(1) : TileStart(5), way = south ? 1.0 : -1.0;
 		Frame slab;
-		slab.Origin = Wreck.ToWorld({x0, y0, z});
-		slab.X = Wreck.X;
-		slab.Y = Wreck.Y * (way * std::cos(angle)) + Wreck.Z * std::sin(angle);
+		const Frame& part = FrameOf(Region::Wreck, k);
+		slab.Origin = part.ToWorld({x0, y0, z});
+		slab.X = part.X;
+		slab.Y = part.Y * (way * std::cos(angle)) + part.Z * std::sin(angle);
 		slab.Z = Cross(slab.X, slab.Y);
 		const double under = south ? -SlabThickness : 0.0;
 		Add(slab, {30, 0, under}, {Tile - 30, std::hypot(run, StoreyHeight), under + SlabThickness}, Surface::DarkConcrete);
 		for (const double t : {0.06, 0.5, 0.94})
 		{
-			AddNode(Wreck.ToWorld({x0 + Tile * 0.5, y0 + way * run * t, z + StoreyHeight * t}), Region::Wreck, k);
+			AddNode(part.ToWorld({x0 + Tile * 0.5, y0 + way * run * t, z + StoreyHeight * t}), Region::Wreck, k);
 		}
 	}
 
@@ -3310,8 +3793,7 @@ private:
 	{
 		for (int n = 0; n <= 10; ++n)
 		{
-			const Vec3 p = b.Box.ToWorld({(n - 5) * 0.2 * b.Half.x, 0, 0});
-			if ((std::fabs(p.x - Alder.Origin.x) < HalfWidth || std::fabs(p.x - Birch.Origin.x) < HalfWidth) && std::fabs(p.y) < HalfWidth)
+			if (TowerAt(b.Box.ToWorld({(n - 5) * 0.2 * b.Half.x, 0, 0})) != Region::Street)
 			{
 				return true;
 			}
@@ -3319,18 +3801,7 @@ private:
 		return false;
 	}
 
-	bool InBuilding(const Vec3& world) const
-	{
-		for (const Region where : {Region::Alder, Region::Birch, Region::Wreck})
-		{
-			const Vec3 p = FrameOf(where).ToLocal(world);
-			if (std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth && p.z > 0.0)
-			{
-				return true;
-			}
-		}
-		return false;
-	}
+	bool InBuilding(const Vec3& world) const { return TowerAt(world) != Region::Street || InsideWreck(world, 0.0); }
 
 	/** Lamps without a ceiling, fires without a floor and furniture whose floor Cedar took with it. */
 	void DropWhatHangs()
@@ -3368,8 +3839,9 @@ private:
 		{
 			const Block& b = Blocks[i];
 			const double foot = b.Box.Origin.z - b.Half.z;
-			const Frame& tower = b.Box.Origin.x > 0 ? Birch : Alder;
-			if (b.Box.Z.z < 0.999 || b.When != Moment::Always || std::fabs(b.Box.Origin.x - tower.Origin.x) > HalfWidth - 30 || std::fabs(b.Box.Origin.y) > HalfWidth - 30 || foot < 300
+			const Region where = TowerAt(b.Box.Origin);
+			const Vec3 inside = FrameOf(where).ToLocal(b.Box.Origin);
+			if (b.Box.Z.z < 0.999 || b.When != Moment::Always || where == Region::Street || std::fabs(inside.x) > HalfWidth - 30 || std::fabs(inside.y) > HalfWidth - 30 || foot < 300
 				|| std::fabs(foot - std::round(foot / StoreyHeight) * StoreyHeight) > 1.5 || b.Half.x > 110 || b.Half.y > 110 || b.Half.z > 110 || b.Half.z < 2)
 			{
 				continue;
@@ -3422,17 +3894,15 @@ private:
 		};
 		for (int n = 0; n < 150; ++n)
 		{
-			// All around the lower rim, but clear of the way in.
+			// All around both rims of the break, and the lower one of all.
+			const int rim = n % 3;
 			const bool lengthwise = Rng.Chance(0.5);
 			const double along = Rng.Range(-HalfWidth, HalfWidth), edge = Rng.Chance(0.5) ? HalfWidth : -HalfWidth;
-			const Vec3 at = Wreck.ToWorld({lengthwise ? along : edge, lengthwise ? edge : along, Rng.Range(-30, 320)});
-			if ((std::fabs(at.y - 200.0) < 330.0 && at.x > -100.0) || (at.y < -600.0 && at.x < -700.0))
-			{
-				continue;
-			}
+			const double level = rim == 0 ? WreckStump * StoreyHeight : rim == 1 ? (WreckBreak - 1) * StoreyHeight : WreckHead * StoreyHeight;
+			const Vec3 at = (rim == 2 ? WreckTop : Wreck).ToWorld({lengthwise ? along : edge, lengthwise ? edge : along, level - Rng.Range(-10, 60)});
 			const Frame f = turned(at);
 			const size_t made = Blocks.size();
-			if (n % 3 != 0)
+			if (n % 4 != 0)
 			{
 				const double reach = Rng.Range(60, 190);
 				Add(f, {-reach, -1.6, -1.6}, {reach, 1.6, 1.6}, Surface::Steel);
@@ -3447,62 +3917,19 @@ private:
 				Blocks.pop_back();
 			}
 		}
-		for (int n = 0; n < 70; ++n)
+		// Pieces jammed in where it lies against the neighbours, away from the ways across.
+		for (int n = 0; n < 90; ++n)
 		{
-			const double y = Rng.Range(-HalfWidth, HalfWidth), up = Rng.Range(0, 6.0 * StoreyHeight);
-			if (std::fabs(y + 200.0) < 380.0) // the row of the passages
-			{
-				continue;
-			}
+			const bool alder = n % 2 == 0;
+			const double along = alder ? Rng.Range(420, HalfWidth) : Rng.Range(-HalfWidth, -480), up = Rng.Range(15.0, 20.0) * StoreyHeight, off = Rng.Range(-20, 90);
+			const Vec3 at = alder ? Alder.ToWorld({along, TileStart(10) + off, up}) : Birch.ToWorld({-HalfWidth - off, along, up});
 			const double size = Rng.Range(25, 130);
-			const Vec3 at{Birch.Origin.x - HalfWidth + Rng.Range(-60, 160) + up * 0.27, y, 15 * StoreyHeight + up};
 			const size_t made = Blocks.size();
 			Add(turned(at), {-size, -size * 0.7, -size * 0.12}, {size, size * 0.7, size * 0.12}, Surface::Rubble);
-			const bool held = Held(made);
-			if (n % 12 == 0)
+			if (!Held(made))
 			{
-				AddFire(at, 100);
+				Blocks.pop_back();
 			}
-			if (!held)
-			{
-				Blocks.erase(Blocks.begin() + static_cast<std::ptrdiff_t>(made));
-			}
-		}
-	}
-
-	/** The bridge high above the top of the wreck. The blast took its middle, so it leads nowhere. */
-	void BuildBridge()
-	{
-		const double start = Alder.Origin.x + HalfWidth, end = Birch.Origin.x - HalfWidth;
-		BuildSpan({start, TileCentre(BridgeTile), BridgeStorey * StoreyHeight}, {1, 0, 0}, end - start);
-	}
-
-	/** A walkway 3 metres wide with rails that are missing here and there. */
-	void BuildSpan(const Vec3& start, const Vec3& along, double length)
-	{
-		Frame f;
-		f.Origin = start;
-		f.X = along;
-		f.Y = Cross(f.Z, along);
-		const int pieces = static_cast<int>(std::ceil(length / 400.0));
-		const double piece = length / pieces;
-		const int storey = static_cast<int>(std::lround(start.z / StoreyHeight));
-		for (int n = 0; n < pieces; ++n)
-		{
-			if (n > 2 && n < pieces - 3)
-			{
-				continue;
-			}
-			const double a = n * piece, b = a + piece;
-			Add(f, {a, -150, -SlabThickness}, {b, 150, 0}, Surface::Concrete);
-			for (const double side : {-1.0, 1.0})
-			{
-				if (Rng.Chance(0.8))
-				{
-					Add(f, {a, side * 145 - 5, 0}, {b, side * 145 + 5, 110}, Surface::Steel);
-				}
-			}
-			AddNode(f.ToWorld({(a + b) * 0.5, 0, 0}), Region::Bridge, storey);
 		}
 	}
 
@@ -3510,8 +3937,7 @@ private:
 	void BuildStandingCedar()
 	{
 		Stage = Moment::Before;
-		Frame cedar;
-		cedar.Origin = {CedarX, 0, 0};
+		const Frame& cedar = Cedar;
 		for (int k = 0; k <= WreckStoreys; ++k)
 		{
 			const double z = k * StoreyHeight;
@@ -3525,7 +3951,7 @@ private:
 			{
 				for (int n = 0; n < Tiles; ++n)
 				{
-					EmitFacade(cedar, static_cast<Side>(side), n, z, Facade::Window, Region::Alder, true);
+					EmitFacade(cedar, static_cast<Side>(side), OuterI(side, n), OuterJ(side, n), z, Facade::Window, Region::Wreck, k, true);
 					if (!Rng.Chance(0.4))
 					{
 						continue;
@@ -3549,13 +3975,15 @@ private:
 	void SetPlaces()
 	{
 		const auto alder = [this](double i, double j) { return Alder.ToWorld({TileStart(0) + i * Tile, TileStart(0) + j * Tile, PartyStorey * StoreyHeight}); };
+		Places.Party = Alder;
+		Places.Top = Birch;
 		Places.PartyStart = alder(3.5, 0.5);
 		Places.PartyCentre = alder(4.5, 1.5);
-		Places.Cake = alder(4.5, 2.5) + Vec3{-107, 117, 0};
+		Places.Cake = alder(4.5 - 107 / Tile, 2.5 + 117 / Tile);
 		Places.Doorway = alder(4.5, 3.0);
 		Places.PhoneCall = alder(4.85, 3.5);
-		Places.NeighbourLamp = {CedarX - HalfWidth + 40, Alder.Origin.y + TileCentre(1), PartyStorey * StoreyHeight + 130};
-		Places.CedarPivot = {CedarX + HalfWidth, 0, 0};
+		Places.NeighbourLamp = Cedar.ToWorld({TileCentre(4), -HalfWidth + 40, PartyStorey * StoreyHeight + 130});
+		Places.CedarPivot = Cedar.ToWorld({HalfWidth, -HalfWidth, 0});
 	}
 
 	/** A frame standing at a spot of another one, turned by yaw around the vertical. */
@@ -3577,7 +4005,8 @@ private:
 	/** A wall seen from in front: x to the right, y out of the wall, z up. */
 	static Frame OnWall(const Frame& f, const Vec3& at, const Vec3& out)
 	{
-		return {f.ToWorld(at), Cross(out, f.Z), out, f.Z};
+		const Vec3 y = f.X * out.x + f.Y * out.y;
+		return {f.ToWorld(at), Cross(y, f.Z), y, f.Z};
 	}
 
 	/** The middle of a tile on a storey, or a spot off it. */
@@ -3751,7 +4180,7 @@ private:
 		static constexpr Drilled Columns[] = {
 			{17, 1, 1, East, North}, {17, 2, 1, West, South}, {17, 1, 0, East, South},
 			{16, 2, 2, East, North}, {16, 2, 3, East, North}, {16, 3, 2, West, South}, {16, 2, 1, East, South},
-			{15, 1, 1, East, South}, {14, 2, 2, East, North}, {13, 2, 1, East, South}, {13, 3, 1, West, South}};
+			{15, 1, 1, East, South}, {18, 2, 2, East, North}, {18, 2, 1, East, South}, {18, 3, 1, West, South}};
 		const auto at = [](int a, int b, double z)
 		{
 			const double edge = HalfWidth - 25.0;
@@ -3764,7 +4193,7 @@ private:
 			for (const Side side : {c.First, c.Second})
 			{
 				const Vec3 out = side == West ? Vec3{-1, 0, 0} : side == East ? Vec3{1, 0, 0} : side == North ? Vec3{0, -1, 0} : Vec3{0, 1, 0};
-				const Frame face = OnWall(Wreck, at(c.A, c.B, z) + out * 25.0, Wreck.X * out.x + Wreck.Y * out.y);
+				const Frame face = OnWall(WreckTop, at(c.A, c.B, z) + out * 25.0, out);
 				for (int row = 0; row < 5; ++row)
 				{
 					const double h = 62 + row * 26.0;
@@ -3787,8 +4216,8 @@ private:
 			const Vec3 foot = at(c.A, c.B, z);
 			if (c.A < 3)
 			{
-				Add(Wreck, foot + Vec3{25, -28, 0}, foot + Vec3{46, 22, 3}, Surface::Drywall);
-				Add(Wreck, foot + Vec3{25, -16, 3}, foot + Vec3{36, 12, 7}, Surface::Drywall);
+				Add(WreckTop, foot + Vec3{25, -28, 0}, foot + Vec3{46, 22, 3}, Surface::Drywall);
+				Add(WreckTop, foot + Vec3{25, -16, 3}, foot + Vec3{36, 12, 7}, Surface::Drywall);
 			}
 		}
 		// From column to column under the ceiling, high enough to walk below.
@@ -3800,7 +4229,7 @@ private:
 			{
 				const double t = n / 6.0;
 				const Vec3 next = from + (to - from) * t - Vec3{0, 0, 120.0 * t * (1.0 - t)};
-				AddLine(Wreck, last, next, 1.0, Surface::Fabric);
+				AddLine(WreckTop, last, next, 1.0, Surface::Fabric);
 				last = next;
 			}
 		};
@@ -3809,12 +4238,12 @@ private:
 		wire(16, 2, 1, 2, 2);
 		wire(16, 2, 2, 2, 3);
 		wire(16, 3, 1, 3, 2);
-		wire(13, 2, 1, 3, 1);
+		wire(18, 2, 1, 3, 1);
 
 		// The open tool case slid down the floor until a column stopped it: a drill, two bits and a reel of wire.
 		const Vec3 column = at(2, 1, 17 * StoreyHeight);
-		Places.DrilledColumns = Wreck.ToWorld(column + Vec3{-75, 45, 0});
-		const Frame tools = Place(Wreck, column + Vec3{-62, 0, 0}, 0.2);
+		Places.DrilledColumns = WreckTop.ToWorld(column + Vec3{-75, 45, 0});
+		const Frame tools = Place(WreckTop, column + Vec3{-62, 0, 0}, 0.2);
 		Add(tools, {-22, -34, 0}, {22, 34, 4}, Surface::Steel);
 		Add(tools, {-22, -34, 4}, {-20, 34, 13}, Surface::Steel);
 		Add(tools, {20, -34, 4}, {22, 34, 13}, Surface::Steel);
@@ -3824,13 +4253,13 @@ private:
 		Add(tools, {-10.5, 4, 8}, {-7.5, 30, 11}, Surface::White);
 		Add(tools, {8, -26, 4}, {11, 8, 7}, Surface::White);
 		Add(tools, {2, 14, 4}, {18, 30, 18}, Surface::Fabric);
-		AddList(Place(Wreck, column + Vec3{-110, 55, 0}, 0.5), 5);
+		AddList(Place(WreckTop, column + Vec3{-110, 55, 0}, 0.5), 5);
 	}
 
 	/** An old man's tidy room, two minutes after the floor became a slope. Everything he owned went to the low wall. */
 	void BuildShutRoom()
 	{
-		constexpr int K = 9;
+		constexpr int K = ShutRoomStorey;
 		const double z = K * StoreyHeight, top = z + StoreyHeight - SlabThickness;
 		const double x0 = TileStart(5), low = HalfWidth - WallThickness, y0 = TileStart(2), y1 = TileStart(3);
 		Add(Wreck, {x0, y0 - 6, z}, {HalfWidth, y0 + 6, top}, Surface::Drywall);
@@ -3840,6 +4269,8 @@ private:
 		{
 			Frame f;
 			f.Origin = Wreck.ToWorld(nail);
+			f.X = Normalized({Wreck.X.x, Wreck.X.y, 0});
+			f.Y = Cross(f.Z, f.X);
 			return f;
 		};
 		const double sizes[4][2] = {{17, 44}, {24, 34}, {15, 38}, {21, 30}};
@@ -3977,7 +4408,7 @@ private:
 			}
 		};
 
-		int k = 28;
+		int k = ListsStorey;
 		Places.Sorting = Birch.ToWorld(Spot(4, 3, k));
 		Frame table = Place(Birch, Spot(4, 3, k, -108, -110));
 		AddFoldingTable(table);
@@ -4006,7 +4437,7 @@ private:
 		}
 
 		// One floor down, what they took from people.
-		k = 27;
+		k = ListsStorey - 1;
 		table = Place(Birch, Spot(4, 3, k, -108, -110));
 		AddFoldingTable(table);
 		belongings(table, -46);
@@ -4037,7 +4468,7 @@ private:
 		AddWorkLamp(Birch, Spot(4, 3, k, 172, 178), Spot(4, 3, k, 0, -80));
 
 		// They searched on the way down: a panel at each door, with one stroke for every person found behind it.
-		for (k = 28; k > BurningStorey; --k)
+		for (k = ListsStorey; k > BurningStorey; --k)
 		{
 			const Storey& s = Plans[static_cast<int>(Region::Birch)][static_cast<size_t>(k)];
 			const auto mark = [this](const Vec3& at, const Vec3& out)
@@ -4070,7 +4501,7 @@ private:
 			{
 				mark(Spot(4, 2, k, 88, 206), {0, 1, 0});
 			}
-			if (k < 27 && k % 2 == 0)
+			if (k < ListsStorey - 1 && k % 2 == 0)
 			{
 				for (int n = 0; n < 2; ++n)
 				{
@@ -4078,9 +4509,9 @@ private:
 				}
 			}
 		}
-		AddCrate(Place(Birch, Spot(4, 4, 25, 130, -140), 0.2));
-		AddStretcher(Place(Birch, Spot(4, 4, 23, 118, 60), 0.15), true);
-		AddStretcher(OnBack(Place(Birch, Spot(4, 4, 20, 100, 165) + Vec3{0, 0, 28}, Pi * 0.5)), false);
+		AddCrate(Place(Birch, Spot(4, 4, 23, 130, -140), 0.2));
+		AddStretcher(Place(Birch, Spot(4, 4, 21, 118, 60), 0.15), true);
+		AddStretcher(OnBack(Place(Birch, Spot(4, 4, 19, 100, 165) + Vec3{0, 0, 28}, Pi * 0.5)), false);
 	}
 
 	/** The same room as at the start of the evening. Nobody has touched the cake. */
@@ -4245,7 +4676,7 @@ private:
 		Add(rails, {-17, -19, 12}, {17, 11, 15}, Surface::Fabric);
 
 		// Birch 22: packed for the morning, the tickets on top and a very small suitcase next to the large one.
-		const Frame luggage = at(Region::Birch, 4, 3, 22, 125, 120, 0, 0.3);
+		const Frame luggage = at(Region::Birch, 4, 3, FlatsStorey, 125, 120, 0, 0.3);
 		Add(luggage, {-34, -13, 3}, {34, 13, 52}, Surface::DarkConcrete);
 		Add(luggage, {-12, -2, 52}, {12, 2, 57}, Surface::Steel);
 		Add(luggage, {-26, -13.6, 3}, {-22, 13.6, 52.6}, Surface::Wood);
@@ -4290,8 +4721,8 @@ private:
 		// From, down to: the stairs between them are gone.
 		struct Burnt { Region Where; int Stair, From, To; };
 		static constexpr Burnt Shafts[] = {
-			{Region::Birch, 0, 28, 26}, {Region::Birch, 1, 26, 24}, {Region::Birch, 0, 24, 22}, {Region::Birch, 0, 22, 21}, {Region::Birch, 1, 22, 21}, {Region::Birch, 1, 20, 19},
-			{Region::Birch, 0, 19, 18}, {Region::Birch, 0, 15, 13}, {Region::Alder, 0, 6, 4}, {Region::Alder, 1, 4, 2}, {Region::Alder, 0, 2, 0}};
+			{Region::Birch, 0, 26, 24}, {Region::Birch, 1, 24, 22}, {Region::Birch, 0, 22, 20}, {Region::Birch, 0, 20, 19}, {Region::Birch, 1, 20, 19}, {Region::Birch, 1, 18, 17},
+			{Region::Birch, 0, 17, 16}, {Region::Birch, 1, 15, 14}, {Region::Birch, 0, 14, 12}, {Region::Alder, 1, 14, 13}, {Region::Alder, 1, 12, 11}, {Region::Alder, 1, 7, 6}, {Region::Alder, 0, 6, 4}, {Region::Alder, 1, 4, 2}, {Region::Alder, 0, 2, 0}};
 		for (const Burnt& shaft : Shafts)
 		{
 			for (int k = shaft.From - 1; k >= shaft.To; --k)
@@ -4299,15 +4730,12 @@ private:
 				BlockStairs(shaft.Where, shaft.Stair, k, k > shaft.To || k == 0);
 			}
 		}
-		// The slabs that hang below the office and the restaurant would lead round them.
-		RemoveRamp(25);
-		RemoveRamp(19);
 		CloseCedar();
-		for (const int k : {27, 25, 23, 21, 19, 14})
+		for (const int k : {25, 23, 21, 19, 17, 13})
 		{
 			FillHoles(Region::Birch, k, Surface::Rubble); // a jump through a hole would skip a part of the way
 		}
-		for (const int k : {5, 4, 3, 1})
+		for (const int k : {12, 7, 5, 4, 3, 1})
 		{
 			FillHoles(Region::Alder, k, Surface::Rubble);
 		}
@@ -4328,7 +4756,7 @@ private:
 	}
 
 	/** A storey, seen from the middle of its floor. */
-	Frame FloorOf(Region where, int k) const { return Place(FrameOf(where), {0, 0, k * StoreyHeight}); }
+	Frame FloorOf(Region where, int k) const { return Place(FrameOf(where, k), {0, 0, k * StoreyHeight}); }
 
 	static bool InStairwell(const Vec3& p, double margin)
 	{
@@ -4359,24 +4787,11 @@ private:
 		Fires.pop_back(); // one fire for each landing is enough
 	}
 
-	/** The slab in Birch that hangs from the storey above this one. */
-	void RemoveRamp(int k)
-	{
-		const double z = k * StoreyHeight;
-		const auto onRamp = [&](const Vec3& world)
-		{
-			const Vec3 p = Birch.ToLocal(world);
-			return p.y > 800 && p.x > 0 && p.x < 800 && p.z > z + 5 && p.z < z + StoreyHeight - 5;
-		};
-		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return std::fabs(b.Box.X.z) > 0.1 && onRamp(b.Box.Origin); }), Blocks.end());
-		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return onRamp(n.Position); }), Nodes.end());
-	}
-
 	/** Where a slab hangs down from this storey to the one below. */
 	static bool IsWayHole(Region where, int k, int i, int j)
 	{
 		return where == Region::Wreck ? k != ClosedStorey && IsWreckHole(k, i, j) : where == Region::Birch
-			&& ((k == 23 && j == 5 && (i == 3 || i == 4)) || (k == 22 && j == 0 && (i == 2 || i == 3)) || (k == 20 && j == 0 && (i == 3 || i == 4)));
+			&& ((k == FlatsStorey + 1 && j == 5 && (i == 3 || i == 4)) || (k == FlatsStorey && j == 0 && (i == 2 || i == 3)) || (k == RestaurantStorey && ((j == 0 && (i == 3 || i == 4)) || IsTorn(where, k, i))));
 	}
 
 	/** Below this storey Cedar burns too, so one has to go back into Birch for three floors. */
@@ -4387,7 +4802,7 @@ private:
 		const double z = (ClosedStorey - 1) * StoreyHeight;
 		const auto hangs = [&](const Block& b)
 		{
-			const Vec3 p = Wreck.ToLocal(b.Box.Origin);
+			const Vec3 p = WreckTop.ToLocal(b.Box.Origin);
 			return b.Material == Surface::DarkConcrete && std::fabs(b.Half.x - (Tile * 0.5 - 30)) < 1 && b.Half.y > Tile && p.z > z && p.z < z + StoreyHeight;
 		};
 		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), hangs), Blocks.end());
@@ -4416,8 +4831,8 @@ private:
 		const double run = highX - lowX, length = std::hypot(run, StoreyHeight);
 		Frame slab;
 		slab.Origin = Birch.ToWorld({lowX, 0, z});
-		slab.X = Normalized({run, 0, StoreyHeight});
-		slab.Y = {0, run > 0 ? 1.0 : -1.0, 0};
+		slab.X = Normalized(Birch.X * run + Birch.Z * StoreyHeight);
+		slab.Y = Birch.Y * (run > 0 ? 1.0 : -1.0);
 		slab.Z = Cross(slab.X, slab.Y);
 		const double a = run > 0 ? -1170 : 830;
 		Add(slab, {0, a, -SlabThickness}, {length, a + 340, 0}, Surface::DarkConcrete);
@@ -4431,7 +4846,7 @@ private:
 	/** Lays the missing slabs of a storey, except where Cedar went through and where a slab hangs down on purpose. */
 	void FillHoles(Region where, int k, Surface s)
 	{
-		const Frame& f = FrameOf(where);
+		const Frame& f = FrameOf(where, k);
 		bool there[Tiles][Tiles] = {};
 		for (const Block& b : Blocks)
 		{
@@ -4446,20 +4861,12 @@ private:
 		{
 			for (int j = 0; j < Tiles; ++j)
 			{
-				if (there[i][j] || IsWayHole(where, k, i, j) || (where != Region::Wreck && IsStair(i, j)))
+				if (there[i][j] || !Stands(where, k, i, j) || IsWayHole(where, k, i, j) || (where != Region::Wreck && IsStair(i, j)))
 				{
 					continue;
 				}
 				const Vec3 lo{TileStart(i), TileStart(j), k * StoreyHeight - SlabThickness}, hi = lo + Vec3{Tile, Tile, SlabThickness};
-				bool crushed = false;
-				for (int n = 0; n < 9 && where != Region::Wreck; ++n)
-				{
-					crushed |= InsideWreck(f.ToWorld({Lerp(lo.x, hi.x, n % 3 * 0.5), Lerp(lo.y, hi.y, n / 3 * 0.5), hi.z}), 5.0);
-				}
-				if (!crushed)
-				{
-					Add(f, lo, hi, s);
-				}
+				Add(f, lo, hi, s);
 			}
 		}
 	}
@@ -4470,7 +4877,7 @@ private:
 	 */
 	void ClearFloor(Region where, int k, const Vec3& keep = {0, 0, -1e6})
 	{
-		const Frame& f = FrameOf(where);
+		const Frame& f = FrameOf(where, k);
 		const double z = k * StoreyHeight, edge = HalfWidth - 35.0;
 		const auto inside = [&](const Vec3& world, double low)
 		{
@@ -4677,8 +5084,8 @@ private:
 		}
 	}
 
-	/** Front along x. Somebody got out and ran, or never got in. */
-	void AddCar(const Frame& f, Surface body, bool lit, bool doorOpen)
+	/** Front along x. Somebody got out and ran, or never got in. The model is 0 to 3 for one that still drives and 3 for a burnt one. */
+	void AddCar(const Frame& f, Surface body, bool lit, bool doorOpen, double model = -1.0)
 	{
 		const size_t from = Blocks.size();
 		Add(f, {-222, -88, 30}, {222, 88, 88}, body);
@@ -4698,7 +5105,7 @@ private:
 		{
 			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {116, 3, 88}, body); // where the opening of the model is
 		}
-		DressCar(from, f, body, lit, doorOpen, -1.0, Luck(f.Origin) * 3.0);
+		DressCar(from, f, body, lit, doorOpen, -1.0, model < 0.0 ? Luck(f.Origin) * 3.0 : model);
 	}
 
 	/** Which car stands for these boxes. The side is where the door is open. */
@@ -4789,7 +5196,7 @@ private:
 	/** Birch 26. Down one stair and across to the other: straight through between the desks, by the kitchen and copy room, or by the meeting rooms. */
 	void BuildOffice()
 	{
-		constexpr int K = 26;
+		constexpr int K = OfficeStorey;
 		ClearFloor(Region::Birch, K);
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{600, 130}});
@@ -4890,7 +5297,7 @@ private:
 	/** Birch 24. A corridor that can be watched from end to end, and next to it a row of rooms with doors between them. */
 	void BuildHotel()
 	{
-		constexpr int K = 24;
+		constexpr int K = HotelStorey;
 		ClearFloor(Region::Birch, K);
 		const Frame g = FloorOf(Region::Birch, K);
 		constexpr double DoorSide = -400, RoomSide = -190, Gallery = 900;
@@ -5012,7 +5419,7 @@ private:
 	/** Birch 22. Two flats knocked into the way: dinner in one, a child's bedroom in the other. */
 	void BuildFlats()
 	{
-		constexpr int K = 22;
+		constexpr int K = FlatsStorey;
 		ClearFloor(Region::Birch, K, Birch.ToWorld(Spot(4, 3, K, 125, 120))); // the luggage stays
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{580, 110}});
@@ -5154,7 +5561,7 @@ private:
 	/** Birch 20. Every table is laid and every candle burns, and where the western windows were is another tower. */
 	void BuildRestaurant()
 	{
-		constexpr int K = 20;
+		constexpr int K = RestaurantStorey;
 		ClearFloor(Region::Birch, K);
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{600, 130}});
@@ -5241,7 +5648,7 @@ private:
 	/** Birch 13. Everything else in the city is dark, but these fans still run. */
 	void BuildServerRoom()
 	{
-		constexpr int K = 13;
+		constexpr int K = ServerStorey;
 		ClearFloor(Region::Birch, K);
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{620, 120}});
@@ -5340,7 +5747,7 @@ private:
 	/** Cedar 10. The counter was bolted to the floor and everything that was not lies along the lower wall. */
 	void BuildBar()
 	{
-		constexpr int K = 10;
+		constexpr int K = BarStorey;
 		Stage = Moment::After;
 		ClearFloor(Region::Wreck, K);
 		const Frame g = FloorOf(Region::Wreck, K);
@@ -5350,14 +5757,14 @@ private:
 		AddWall(g, true, 860, 250, 700);
 		AddWall(g, true, -400, 560, 1175, {{960, 170}});
 		AddWall(g, false, 0, 100, 400, {}, Surface::Drywall);
-		AddWalk(g, Region::Wreck, K, {{600, 1000}, {200, 1000}, {-150, 960}, {-340, 960}, {-460, 960}, {-600, 800}, {-600, 480}, {-600, 200}, {-300, 480}, {-300, 200}, {-290, 692}, {-160, 692}, {-50, 690}, {-50, 500}, {-240, 60}, {-20, 60}, {200, 80}, {250, 400}, {230, 740}, {1000, 900}, {1000, 500}, {1000, 100},
-			{820, -120}, {500, -120}, {100, -160}, {-200, -160}, {-300, 0}, {-900, 200}, {-900, 700}, {-900, -300}, {200, -600}, {-200, -600}, {600, -600}});
+		AddWalk(g, Region::Wreck, K, {{600, 1000}, {200, 1000}, {-150, 960}, {-340, 960}, {-460, 960}, {-600, 800}, {-600, 480}, {-600, 200}, {-300, 480}, {-300, 200}, {-290, 668}, {-160, 668}, {-50, 668}, {-50, 500}, {-240, 60}, {-20, 60}, {200, 80}, {250, 400}, {230, 740}, {1000, 900}, {1000, 500}, {1000, 100},
+			{820, -120}, {500, -120}, {100, -160}, {-200, -160}, {-300, 0}, {-600, -220}, {-980, -220}, {200, -600}, {-200, -600}, {600, -600}});
 
 		// Counter, shelves behind it, the last lamps above it hanging plumb.
-		Add(g, {-190, 220, 0}, {-130, 640, 108}, Surface::Wood);
-		Add(g, {-204, 210, 108}, {-120, 650, 114}, Surface::DarkConcrete);
-		Add(g, {-196, 220, 18}, {-192, 640, 22}, Surface::Steel);
-		DressAs(Blocks.size() - 3, PropKind::BarCounter, Place(g, {-160, 430, 0}, -Pi * 0.5), PropPaint::Wood, {1.018, 1, 1});
+		Add(g, {-190, 220, 0}, {-130, 600, 108}, Surface::Wood);
+		Add(g, {-204, 210, 108}, {-120, 610, 114}, Surface::DarkConcrete);
+		Add(g, {-196, 220, 18}, {-192, 600, 22}, Surface::Steel);
+		DressAs(Blocks.size() - 3, PropKind::BarCounter, Place(g, {-160, 410, 0}, -Pi * 0.5), PropPaint::Wood, {0.921, 1, 1});
 		Random bottles(551);
 		for (const double h : {90.0, 135.0, 180.0})
 		{
@@ -5377,7 +5784,7 @@ private:
 				Add(g, {42, y, h + 4}, {50, y + 9, h + 32}, n % 3 == 0 ? Surface::DarkConcrete : Surface::Glass);
 			}
 		}
-		for (const double y : {280.0, 430.0, 580.0})
+		for (const double y : {280.0, 410.0, 540.0})
 		{
 			Frame lamp;
 			lamp.Origin = g.ToWorld({-160, y, 334});
@@ -5400,7 +5807,7 @@ private:
 			Soften(Blocks.size() - 1);
 		}
 		// Tables, stools, glasses and people's coats, all of it at the lower wall.
-		for (int n = 0; n < 9; ++n)
+		for (int n = 0; n < 7; ++n) // further on is the way in
 		{
 			const double x = 1110 - bottles.Range(0, 60), y = 200 + n * 95.0;
 			const Frame heap = Sloped(g, {x, y, 30}, bottles.Range(0, Pi), bottles.Range(-0.6, 0.6));
@@ -5423,11 +5830,11 @@ private:
 		}
 		for (int n = 0; n < 14; ++n)
 		{
-			const Vec3 at{1168 - bottles.Range(8, 90), bottles.Range(130, 1100), 3};
+			const Vec3 at{1168 - bottles.Range(8, 90), bottles.Range(130, 790), 3};
 			Add(Place(g, at, bottles.Range(0, Pi)), {-14, -4, -3}, {14, 4, 5}, n % 2 == 0 ? Surface::Glass : Surface::DarkConcrete);
 		}
 		// Benches along the wall that is up now: they were screwed down.
-		for (const double y : {850.0, 1070.0})
+		for (const double y : {-640.0, -860.0})
 		{
 			Add(g, {-1160, y - 90, 0}, {-1105, y + 90, 46}, Surface::Fabric);
 			Add(g, {-1172, y - 90, 46}, {-1150, y + 90, 110}, Surface::Fabric);
@@ -5446,7 +5853,7 @@ private:
 	/** Cedar 6. Shelves that fell against each other like dominoes, with room to crawl between and to look round. */
 	void BuildShop()
 	{
-		constexpr int K = 6;
+		constexpr int K = ShopStorey;
 		Stage = Moment::After;
 		ClearFloor(Region::Wreck, K);
 		const Frame g = FloorOf(Region::Wreck, K);
@@ -5520,7 +5927,7 @@ private:
 	/** Alder 2. Bonnets to crouch behind, headlights in the eyes, and no wall that helps for long. */
 	void BuildParkingDeck()
 	{
-		constexpr int K = 2;
+		constexpr int K = DeckStorey;
 		ClearFloor(Region::Alder, K);
 		const Frame g = FloorOf(Region::Alder, K);
 		AddWall(g, false, 400, 400, 1175, {{500, 130}, {1020, 140}}, Surface::DarkConcrete);
@@ -5576,7 +5983,7 @@ private:
 		constexpr int K = 0;
 		ClearFloor(Region::Alder, K);
 		const Frame g = FloorOf(Region::Alder, K);
-		// Six of the eight ways out.
+		// All the old ways out. The one that is left is in the inner corner of the L, towards the court.
 		const auto shutter = [&](const Vec3& at, const Vec3& out)
 		{
 			const Frame front = OnWall(g, at, out);
@@ -5590,7 +5997,7 @@ private:
 		shutter({600, 1180, 0}, {0, -1, 0});
 		shutter({1180, 600, 0}, {-1, 0, 0});
 		shutter({1180, -600, 0}, {-1, 0, 0});
-		shutter({-1180, 600, 0}, {1, 0, 0});
+		shutter({-600, -1180, 0}, {0, 1, 0});
 		AddCollapse(g, {410, -1190, 0}, {790, -1040, 0}, 581);
 		AddFire(g.ToWorld({600, -1010, 0}), 45);
 
@@ -5599,23 +6006,20 @@ private:
 		AddWall(g, true, 876, 400, 800);
 		AddWall(g, false, -400, 0, 1175, {{250, 130}});  // the post room and the way behind it
 		AddWall(g, true, 0, -1175, -800, {{-985, 130}});
-		AddWalk(g, Region::Alder, K, {{640, 600}, {600, 470}, {600, 320}, {640, 730}, {640, 880}, {640, 1040}, {200, 960}, {-200, 960}, {-560, 960}, {-900, 800}, {-1000, 400}, {-1000, 0}, {-1000, -320}, {-960, -600}, {-600, -960}, {-720, -720}, {-560, -480},
-			{-600, -200}, {-560, 200}, {-560, 560}, {300, 230}, {300, -80}, {250, -330}, {250, -480}, {200, -700}, {130, -985}, {-140, -985}, {-380, -985}, {0, -240}, {-280, -300}, {-120, 640}, {700, 0}, {1000, 200}, {1000, -200}, {1040, 600}, {980, 980}});
+		AddWalk(g, Region::Alder, K, {{640, 600}, {600, 470}, {600, 320}, {640, 730}, {640, 880}, {640, 1040}, {200, 960}, {-200, 960}, {-90, 760}, {-90, 560}, {-90, 380}, {-90, 200}, {-100, 0}, {-100, -150}, {-1000, 260}, {-1000, -60}, {-1000, -320}, {-960, -600}, {-600, -960}, {-720, -720}, {-560, -480},
+			{-600, -200}, {-600, 200}, {-600, 330}, {-600, 520}, {300, 230}, {300, -80}, {250, -330}, {250, -480}, {200, -700}, {130, -985}, {-140, -985}, {-380, -985}, {0, -240}, {-280, -300}, {-120, 640}, {700, 0}, {1000, 200}, {1000, -200}, {1040, 600}, {980, 980}});
 
 		// The reception desk, an L with a lamp and a cup that still steams.
 		Add(g, {-330, -60, 0}, {-280, 330, 110}, Surface::Wood);
-		Add(g, {-280, 280, 0}, {-60, 330, 110}, Surface::Wood);
+		Add(g, {-280, 280, 0}, {-165, 330, 110}, Surface::Wood);
 		Add(g, {-344, -70, 110}, {-268, 340, 115}, Surface::White);
-		Add(g, {-268, 268, 110}, {-54, 340, 115}, Surface::White);
+		Add(g, {-268, 268, 110}, {-159, 340, 115}, Surface::White);
 		const int desk = Dress(Blocks.size() - 4);
 		for (int n = 0; n < 4; ++n)
 		{
 			Show(desk, PropKind::Reception, Place(g, {-306, -18 + n * 102.0, 0}, -Pi * 0.5), PropPaint::White, {1.02, 1, 1});
 		}
-		for (int n = 0; n < 2; ++n)
-		{
-			Show(desk, PropKind::Reception, Place(g, {-216 + n * 108.0, 304, 0}, Pi), PropPaint::White, {1.08, 1, 1});
-		}
+		Show(desk, PropKind::Reception, Place(g, {-216, 304, 0}, Pi), PropPaint::White, {1.08, 1, 1});
 		Add(g, {-316, 120, 115}, {-294, 142, 146}, Surface::WarmLight);
 		Add(g, {-316, 40, 115}, {-308, 48, 125}, Surface::White);
 		Add(g, {-270, 60, 86}, {-262, 130, 124}, Surface::Light);
@@ -5630,11 +6034,11 @@ private:
 			}
 		}
 		// Seats, planters to crouch behind, and luggage that nobody will fetch.
-		AddSofa(Place(g, {-820, 300, 0}, Pi * 0.5), 110);
-		AddSofa(Place(g, {-1165, 300, 0}, -Pi * 0.5), 110);
-		Add(g, {-1040, 240, 34}, {-960, 340, 38}, Surface::Glass);
-		Add(g, {-1010, 280, 0}, {-990, 300, 34}, Surface::Steel);
-		for (const FlatPoint& p : {FlatPoint{-780, -120}, FlatPoint{-420, 480}, FlatPoint{480, 60}, FlatPoint{-300, 820}})
+		AddSofa(Place(g, {-870, 120, 0}, Pi * 0.5), 110);
+		AddSofa(Place(g, {-1155, 120, 0}, -Pi * 0.5), 110);
+		Add(g, {-1050, 60, 34}, {-970, 160, 38}, Surface::Glass);
+		Add(g, {-1020, 100, 0}, {-1000, 120, 34}, Surface::Steel);
+		for (const FlatPoint& p : {FlatPoint{-780, -120}, FlatPoint{-260, 480}, FlatPoint{480, 60}, FlatPoint{-300, 820}})
 		{
 			Add(g, {p.X - 70, p.Y - 26, 0}, {p.X + 70, p.Y + 26, 72}, Surface::DarkConcrete);
 			AddPlant(Place(g, {p.X - 32, p.Y, 50}), 90);
@@ -5642,19 +6046,12 @@ private:
 		}
 		for (int n = 0; n < 4; ++n)
 		{
-			Add(Place(g, {-700 + n * 58.0, 640 + n % 2 * 46.0, 0}, n * 0.5), {-26, -13, 0}, {26, 13, 48 + n * 9.0}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Fabric);
+			Add(Place(g, {-1130 + n * 58.0, -860 + n % 2 * 46.0, 0}, n * 0.5), {-26, -13, 0}, {26, 13, 48 + n * 9.0}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Fabric);
 			static constexpr PropPaint Leather[] = {PropPaint::Navy, PropPaint::CarRed, PropPaint::CarBlack, PropPaint::Olive};
-			DressAs(Blocks.size() - 1, PropKind::Suitcase, Place(g, {-700 + n * 58.0, 640 + n % 2 * 46.0, 0}, n * 0.5), Leather[n], {0.765, 1, (48 + n * 9.0) / 56.0});
+			DressAs(Blocks.size() - 1, PropKind::Suitcase, Place(g, {-1130 + n * 58.0, -860 + n % 2 * 46.0, 0}, n * 0.5), Leather[n], {0.765, 1, (48 + n * 9.0) / 56.0});
 		}
-		// The doors to the street: glass, one leaf broken.
-		for (const double x : {-790.0, -410.0})
-		{
-			Add(g, {x - 8, -1190, 0}, {x + 8, -1160, 300}, Surface::Steel);
-		}
-		Add(g, {-782, -1178, 4}, {-690, -1172, 290}, Surface::Glass);
-		Add(g, {-510, -1178, 4}, {-418, -1172, 290}, Surface::Glass);
-		Add(g, {-800, -1185, 300}, {-400, -1160, 335}, Surface::Steel);
-		Add(g, {-760, -1150, 0}, {-440, -1040, 1.5}, Surface::Rubble);
+		// The doors to the court are models, see TowerSkin.h. The glass of one lies on the floor.
+		Add(g, {-760, 240, 0}, {-440, 350, 1.5}, Surface::Rubble);
 		// The post room: parcels to the ceiling.
 		Random post(582);
 		for (int n = 0; n < 8; ++n)
@@ -5667,88 +6064,12 @@ private:
 			DressAs(Blocks.size() - 1, PropKind::Carton, parcel, PropPaint::Carton, {s / 50.0, 0.72, high / 100.0});
 		}
 		Add(g, {40, -640, 0}, {90, -450, 190}, Surface::Steel);
-		for (const FlatPoint& p : {FlatPoint{600, 600}, FlatPoint{-600, -240}, FlatPoint{-560, 760}, FlatPoint{240, -620}, FlatPoint{700, 100}})
+		for (const FlatPoint& p : {FlatPoint{600, 600}, FlatPoint{-600, -240}, FlatPoint{-200, 760}, FlatPoint{240, -620}, FlatPoint{700, 100}})
 		{
 			AddCeilingLamp(g, p.X, p.Y);
 		}
-		AddLitter(g, {-1000, -900, 0}, {-400, 700, 0}, 12, 583);
+		AddLitter(g, {-1000, -900, 0}, {-400, 380, 0}, 12, 583);
 		AddShoe(Place(g, {-560, -820, 0}, 1.9), Surface::Fabric);
-	}
-
-	/** From either door to the cafe at the far end: cars to go between, the last lamps, and then nothing more to get past. */
-	void BuildLastStretch()
-	{
-		struct Stopped { double X, Y, Turn; Surface Body; bool Lit, Open; };
-		static constexpr Stopped Cars[] = {
-			{-2900, -1710, 0.4, Surface::White, true, true}, {-3322, -2018, -0.2, Surface::Steel, false, false}, {-2110, -2490, 2.9, Surface::Fabric, false, true},
-			{-1310, -2510, 0.1, Surface::DarkConcrete, true, true}, {-890, -2100, -0.4, Surface::Steel, false, false}};
-		const Frame street{{0, 0, -2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-		const auto free = [&](const Vec3& at)
-		{
-			return std::none_of(Blocks.begin(), Blocks.end(), [&](const Block& b)
-			{
-				return b.When != Moment::Before && b.Box.Origin.z > -20 && b.Box.Origin.z < 300 && std::hypot(b.Box.Origin.x - at.x, b.Box.Origin.y - at.y) < 250;
-			});
-		};
-		for (const Stopped& c : Cars)
-		{
-			if (free({c.X, c.Y, 0}))
-			{
-				AddCar(Place(street, {c.X, c.Y, 0}, c.Turn), c.Body, c.Lit, c.Open);
-			}
-		}
-		// A bus with its lights on and its doors open, and a delivery van: tall enough to stand behind.
-		const Frame bus = Place(street, {-2500, -2100, 0});
-		const size_t busFrom = Blocks.size();
-		Add(bus, {-560, -118, 32}, {560, 118, 120}, Surface::Fabric);
-		Add(bus, {-556, -114, 120}, {556, 114, 236}, Surface::Glass);
-		Add(bus, {-560, -118, 236}, {560, 118, 300}, Surface::White);
-		for (int post = 0; post < 7; ++post)
-		{
-			const double x = -556 + post * 185.0;
-			Add(bus, {x - 5, -119, 120}, {x + 5, -112, 236}, Surface::DarkConcrete);
-			Add(bus, {x - 5, 112, 120}, {x + 5, 119, 236}, Surface::DarkConcrete);
-		}
-		for (const double x : {-400.0, 380.0})
-		{
-			Add(bus, {x - 48, -120, 0}, {x + 48, -86, 90}, Surface::Asphalt);
-			Add(bus, {x - 48, 86, 0}, {x + 48, 120, 90}, Surface::Asphalt);
-		}
-		for (const double x : {-545.0, 545.0}) // its corners are wide enough to hide a face
-		{
-			Add(bus, {x - 13, -118, 120}, {x + 13, -86, 236}, Surface::White);
-			Add(bus, {x - 13, 86, 120}, {x + 13, 118, 236}, Surface::White);
-		}
-		Add(bus, {-460, -13, 228}, {460, 13, 234}, Surface::Light); // wide enough to count as a lamp
-		Add(bus, {558, -96, 60}, {562, -60, 80}, Surface::WarmLight);
-		Add(bus, {558, 60, 60}, {562, 96, 80}, Surface::WarmLight);
-		DressBus(busFrom, bus);
-		const Frame van = Place(street, {-1690, -2110, 0}, 0.1);
-		const size_t vanFrom = Blocks.size();
-		// Its side door is open and the light in the hold is on: whoever stands before it stands out.
-		Add(van, {-240, -98, 30}, {130, 98, 62}, Surface::White);
-		Add(van, {-240, -98, 216}, {130, 98, 232}, Surface::White);
-		Add(van, {-240, 92, 62}, {130, 98, 216}, Surface::White);
-		Add(van, {-240, -98, 62}, {-234, 92, 216}, Surface::White);
-		Add(van, {124, -98, 62}, {130, 92, 216}, Surface::White);
-		Add(van, {-234, -98, 62}, {-130, -92, 216}, Surface::White);
-		Add(van, {50, -98, 62}, {124, -92, 216}, Surface::White);
-		Add(van, {-232, -104, 62}, {-60, -100, 216}, Surface::White); // the door, slid back
-		Add(van, {-80, -20, 210}, {40, 10, 216}, Surface::Light);
-		for (const double side : {-1.0, 1.0})
-		{
-			Add(van, {234, side * 72 - 14, 70}, {237, side * 72 + 14, 88}, Surface::WarmLight);
-		}
-		Add(van, {130, -94, 30}, {235, 94, 112}, Surface::White);
-		Add(van, {130, -90, 112}, {180, 90, 205}, Surface::Glass);
-		for (const double x : {-150.0, 150.0})
-		{
-			Add(van, {x - 36, -100, 0}, {x + 36, 100, 70}, Surface::Asphalt);
-		}
-		const int metal = DressVehicle(vanFrom, van, PropKind::VanBody, PropPaint::White, PropKind::VanWindows);
-		Show(metal, PropKind::VanTrim, van, PropPaint::White);
-		ShowWheels(metal, van, {-150.0, 150.0}, 98, 33);
-		LightTheLastPost(street);
 	}
 
 	/** The boxes since then get a body, and those of glass among them panes that can break. Returns the set of the body. */
@@ -5777,99 +6098,11 @@ private:
 			Show(set, PropKind::HeavyWheel, Place(f, {x, -out, radius}, Pi), PropPaint::White, {size, size, size});
 		}
 	}
-	/** One sees and shoots through it at the height of the windows; the seats end where the box below them does. */
-	void DressBus(size_t from, const Frame& bus)
-	{
-		const int set = DressVehicle(from, bus, PropKind::BusBody, PropPaint::CarRed, PropKind::BusWindows);
-		Show(set, PropKind::BusTrim, bus);
-		Show(set, PropKind::BusSign, bus);
-		Show(set, PropKind::BusCab, bus);
-		for (int bay = 0; bay < 6; ++bay)
-		{
-			// The first and the last window are shorter, there the corners are round.
-			const double a = std::max(-556 + bay * 185.0, -530.0), b = std::min(-371 + bay * 185.0, 530.0), x = (a + b) * 0.5, wide = (b - a) / 185.0;
-			const bool door = bay == 3 || bay == 5;
-			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}), PropPaint::White, {wide, 1, 1});
-			Show(set, PropKind::BusBay, Place(bus, {x, 0, 0}, Pi), PropPaint::White, {wide, 1, 1});
-			if (door)
-			{
-				const double left = bay == 5 ? 437.0 : x - 83.0, right = bay == 5 ? 527.0 : x + 83.0;
-				Show(set, PropKind::BusDoor, Place(bus, {(left + right) * 0.5, 0, 0}), PropPaint::White, {(right - left) / 166.0, 1, 1});
-			}
-			for (const double at : {-44.0, 42.0})
-			{
-				if (!door)
-				{
-					Show(set, PropKind::BusSeats, Place(bus, {x + at, 0, 0}), PropPaint::Mustard);
-				}
-				if (bay < 5) // the driver has the last window to himself
-				{
-					Show(set, PropKind::BusSeats, Place(bus, {x - at, 0, 0}, Pi), PropPaint::Mustard);
-				}
-			}
-		}
-		ShowWheels(set, bus, {-400.0, 380.0}, 116, 46);
-	}
-
-	/**
-	 * Whoever stands guard in the street has to be found at a glance, and not because he shines: there is something lighter
-	 * behind him from wherever the player comes. In line with the street that is a lorry with its hold lit and a fire beside it,
-	 * across it the shop windows of BuildHouseFront. Every lamp costs, so there are few, and each lights a pale thing.
-	 */
-	void LightTheLastPost(const Frame& street)
-	{
-		const Frame lorry = Place(street, {-690, -2360, 0});
-		const size_t from = Blocks.size();
-		Add(lorry, {-310, -120, 70}, {130, 120, 100}, Surface::Steel);
-		Add(lorry, {-310, -120, 100}, {130, -115, 326}, Surface::White);
-		Add(lorry, {-310, 115, 100}, {130, 120, 326}, Surface::White);
-		Add(lorry, {-310, -115, 320}, {130, 115, 326}, Surface::White);
-		Add(lorry, {124, -115, 100}, {130, 115, 320}, Surface::White);
-		Add(lorry, {138, -108, 48}, {310, 108, 242}, Surface::Steel);
-		for (const double x : {-190.0, 222.0})
-		{
-			Add(lorry, {x - 42, -112, 0}, {x + 42, 112, 70}, Surface::Asphalt);
-		}
-		DressAs(from, PropKind::Lorry, lorry, PropPaint::CarBlue);
-		Show(Blocks.back().Prop, PropKind::LorryCab, lorry, PropPaint::CarBlue);
-		ShowWheels(Blocks.back().Prop, lorry, {-190.0, 222.0}, 112, 46);
-		Add(lorry, {-200, -14, 312}, {-60, 14, 318}, Surface::Light);
-		AddFire({-890, -2100, -2}, 90);
-
-		const HouseFront shops{{}, {-5000, -4600, 0}, {6300, -3400, 0}, South};
-		for (const double x : {-1919.0, -469.0, 256.0})
-		{
-			AddOnFront(shops, x - 70, x + 70, 30, 57, PavementTop + 214, PavementTop + 219, Surface::WarmLight);
-		}
-		const Frame stop = shops.Foot(-1370, 60, PavementTop);
-		const size_t shelter = Blocks.size();
-		Add(stop, {-155, -125, 232}, {155, 5, 242}, Surface::Steel);
-		for (const double x : {-150.0, -3.0, 144.0})
-		{
-			Add(stop, {x, -4, 0}, {x + 6, 2, 232}, Surface::Steel);
-		}
-		Add(stop, {-147, -3, 26}, {147, 1, 31}, Surface::Steel);
-		Add(stop, {-147, -3, 206}, {147, 1, 211}, Surface::Steel);
-		Add(stop, {140, -118, 20}, {154, -4, 34}, Surface::Steel); // around the poster
-		Add(stop, {140, -118, 206}, {154, -4, 220}, Surface::Steel);
-		Add(stop, {140, -118, 0}, {154, -110, 232}, Surface::Steel);
-		Add(stop, {140, -12, 20}, {154, -4, 220}, Surface::Steel);
-		Add(stop, {-125, -48, 42}, {90, -14, 47}, Surface::Wood);
-		for (const double x : {-105.0, 65.0})
-		{
-			Add(stop, {x, -42, 0}, {x + 5, -20, 42}, Surface::Steel);
-		}
-		DressAs(shelter, PropKind::BusStop, stop);
-		Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
-		Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
-		Add(stop, {-60, -76, 226}, {60, -48, 231}, Surface::Light);
-	}
-
 	/** A box on a wall with a lit front, as advertising has it: a headline, a row of houses, small print. It is no white hole. */
 	void AddLightBox(const Frame& wall, double half, double low, double high, Surface glow)
 	{
 		Add(wall, {-half - 4, 0, low - 4}, {half + 4, 7, high + 4}, Surface::Asphalt);
-		Add(wall, {-half, 7, low}, {half, 8, high}, glow);
+		Add(wall, {-half, 7.2, low}, {half, 8, high}, glow);
 		Add(wall, {-half * 0.8, 8, high - 22}, {half * 0.35, 8.6, high - 12}, Surface::DarkConcrete);
 		Add(wall, {-half * 0.8, 8, high - 33}, {half * 0.05, 8.6, high - 28}, Surface::DarkConcrete);
 		for (int n = 0; n < 6; ++n)
@@ -5915,7 +6148,7 @@ private:
 		const Surface warm = Surface::WarmLight, cold = Surface::Light;
 		{
 			// The office: the plan of the week behind the first, the machine at the end of the aisle, the files behind the second.
-			const Frame g = FloorOf(Region::Birch, 26);
+			const Frame g = FloorOf(Region::Birch, OfficeStorey);
 			Add(g, {-372, -393, 66}, {-6, -389, 204}, Surface::White);
 			for (int n = 0; n < 9; ++n)
 			{
@@ -5928,18 +6161,18 @@ private:
 		}
 		{
 			// The hotel: drinks at the end of the corridor, and in the room the lamp over the wardrobe wall.
-			const Frame g = FloorOf(Region::Birch, 24);
+			const Frame g = FloorOf(Region::Birch, HotelStorey);
 			AddLitCabinet(OnWall(g, {1168, -306, 0}, {-1, 0, 0}), 66, 204, cold);
 			AddCeilingLamp(g, 316, 40, true, warm);
 		}
 		{
 			// The flats: the lamp over the sideboard with the photographs. The one in the middle of the room lights his face.
-			const Frame g = FloorOf(Region::Birch, 22);
+			const Frame g = FloorOf(Region::Birch, FlatsStorey);
 			AddCeilingLamp(g, -330, 318, false, warm);
 		}
 		{
 			// The restaurant: coolers for the cakes and the wine, and the menu on the wall of the stairs.
-			const Frame g = FloorOf(Region::Birch, 20);
+			const Frame g = FloorOf(Region::Birch, RestaurantStorey);
 			AddLitCabinet(OnWall(g, {1168, -566, 0}, {-1, 0, 0}), 46, 186, warm);
 			AddLitCabinet(Place(g, {190, -798, 0}), 52, 186, warm);
 			Add(g, {6, -700, 74}, {9, -500, 206}, Surface::White);
@@ -5952,12 +6185,12 @@ private:
 		}
 		{
 			// The ruin: one lamp of the flat behind him still burns.
-			const Frame g = FloorOf(Region::Birch, 15);
+			const Frame g = FloorOf(Region::Birch, RuinStorey);
 			AddCeilingLamp(g, 712, 230, true, warm);
 		}
 		{
 			// The server room: the gate he stands before is framed with light.
-			const Frame g = FloorOf(Region::Birch, 13);
+			const Frame g = FloorOf(Region::Birch, ServerStorey);
 			for (const double y : {-207.0, -79.0})
 			{
 				Add(g, {-144, y, 20}, {-140, y + 16, 214}, cold);
@@ -5966,40 +6199,37 @@ private:
 		Stage = Moment::After;
 		{
 			// The bar: the jukebox and a poster, bottles along the low wall and in the room, and the cooler that slid away and still runs.
-			const Frame g = FloorOf(Region::Wreck, 10);
-			AddLitCabinet(OnWall(g, {-850, 1168, 0}, {0, -1, 0}), 48, 150, warm);
-			AddLightBox(OnWall(g, {-1040, 1166, 0}, {0, -1, 0}), 50, 60, 170, warm);
+			const Frame g = FloorOf(Region::Wreck, BarStorey);
+			AddLitCabinet(OnWall(g, {-700, 1168, 0}, {0, -1, 0}), 48, 150, warm);
+			AddLightBox(OnWall(g, {-560, 1166, 0}, {0, -1, 0}), 50, 60, 170, warm);
 			AddCeilingLamp(g, -1080, 640, true, warm);
-			for (const double y : {-130.0, 200.0, 288.0, 376.0})
-			{
-				AddLitCabinet(OnWall(g, {-1168, y, 0}, g.X), 36, 170, warm);
-			}
+			AddLitCabinet(OnWall(g, {-1168, -330, 0}, {1, 0, 0}), 36, 170, warm);
 			for (const double y : {5.0, 83.0}) // these stand in the room, screwed to the floor
 			{
-				AddLitCabinet(OnWall(g, {-790, y, 0}, g.X), 38, 196, warm);
+				AddLitCabinet(OnWall(g, {-790, y, 0}, {1, 0, 0}), 38, 196, warm);
 			}
 			AddLitCabinet(Place(g, {66, -346, 0}, 0.75), 98, 186, cold);
 		}
 		{
 			// The shop: coolers along the low wall and across the aisle, and the offers of the week behind the tills.
-			const Frame g = FloorOf(Region::Wreck, 6);
+			const Frame g = FloorOf(Region::Wreck, ShopStorey);
 			for (const double y : {-60.0, -240.0})
 			{
-				AddLitCabinet(OnWall(g, {-1168, y, 0}, g.X), 80, 190, cold);
+				AddLitCabinet(OnWall(g, {-1168, y, 0}, {1, 0, 0}), 80, 190, cold);
 			}
 			AddLitCabinet(Place(g, {60, -480, 0}), 110, 190, cold);
-			AddLightBox(OnWall(g, {-1166, 500, 0}, g.X), 82, 34, 198, warm);
+			AddLightBox(OnWall(g, {-1166, 500, 0}, {1, 0, 0}), 82, 34, 198, warm);
 			AddLightBox(OnWall(g, {-820, 1166, 0}, {0, -1, 0}), 75, 50, 190, warm);
 		}
 		Stage = Moment::Always;
 		{
 			// The quiet crossing: somebody left the light on in the room behind him.
-			const Frame g = FloorOf(Region::Alder, 4);
+			const Frame g = FloorOf(Region::Alder, QuietStorey);
 			AddCeilingLamp(g, -1010, -200, true, warm);
 		}
 		{
 			// The parking deck: the machine for the tickets, the way out on the wall, and the white band round the garage.
-			const Frame g = FloorOf(Region::Alder, 2);
+			const Frame g = FloorOf(Region::Alder, DeckStorey);
 			AddLitCabinet(OnWall(g, {225, -1055, 0}, {-1, 0, 0}), 40, 180, cold);
 			AddLightBox(OnWall(g, {-150, -1168, 0}, {0, 1, 0}), 65, 60, 190, warm);
 			Add(g, {572, 391.5, 60}, {944, 394, 200}, Surface::White);
@@ -6023,19 +6253,23 @@ private:
 		const auto stop = [this](const char* name, const char* goal, Region where, int k, Tension mood, FlatPoint arrive, FlatPoint look, FlatPoint leave,
 			FlatPoint first = {}, FlatPoint second = {})
 		{
-			const Frame g = where == Region::Street ? Frame{} : FloorOf(where, k);
-			const auto at = [&](const FlatPoint& p) { return g.ToWorld({p.X, p.Y, where == Region::Street ? -2.0 : 0.0}); };
+			const Frame g = where == Region::Street ? Plan.Last : FloorOf(where, k);
+			const auto at = [&](const FlatPoint& p) { return g.ToWorld({p.X, p.Y, 0}); };
 			const bool two = first.X != 0.0 || first.Y != 0.0;
 			Way.push_back({name, goal, where, k, mood, at(arrive), at(look), at(leave), {two ? at(first) : Vec3{}, two ? at(second) : Vec3{}}, {}, {}, g.Z});
 		};
 		const auto on = [this](FlatPoint p, double height)
 		{
 			const WayStop& last = Way.back();
-			return last.Where == Region::Street ? Vec3{p.X, p.Y, height - 2} : FloorOf(last.Where, last.Storey).ToWorld({p.X, p.Y, height});
+			return (last.Where == Region::Street ? Plan.Last : FloorOf(last.Where, last.Storey)).ToWorld({p.X, p.Y, height});
 		};
 		const auto crew = [&](WeaponId gun, FlatPoint feet, FlatPoint look, FlatPoint rounds, FlatPoint flank)
 		{
 			Way.back().Crew.push_back({on(feet, 0), on(look, 0), on(rounds, 0), on(flank, 0), gun});
+			if (Way.back().Where == Region::Street)
+			{
+				AddNode(on(feet, 0), Region::Street, 0); // the points out there lie far apart
+			}
 		};
 		const auto rounds = [&](WeaponId gun, int count, FlatPoint p, double height)
 		{
@@ -6051,29 +6285,29 @@ private:
 		};
 		using enum WeaponId;
 
-		stop("lists", "Get down to the street.", Region::Birch, 28, Tension::Quiet, {600, 480}, {600, 200}, {445, 698});
+		stop("lists", "Get down to the street.", Region::Birch, ListsStorey, Tension::Quiet, {600, 480}, {600, 200}, {445, 698});
 		rounds(Glock17, 17, {492, 90}, 75);
 		bandage({530, 60}, 75);
 
-		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, 26, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
+		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, OfficeStorey, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
 		crew(MP5A3, {-90, -260}, {540, -260}, {-730, 0}, {220, 260});
 		crew(Glock17, {200, -985}, {500, -600}, {820, -700}, {900, -290});
 		rounds(Glock17, 10, {860, -1130}, 90);
 		bandage({480, 1080}, 76);
 
-		stop("hotel", "This way is blocked too. Cross over.", Region::Birch, 24, Tension::Fight, {-560, -680}, {-650, -295}, {445, 698}, {200, -295}, {-200, 130});
+		stop("hotel", "This way is blocked too. Cross over.", Region::Birch, HotelStorey, Tension::Fight, {-560, -680}, {-650, -295}, {445, 698}, {200, -295}, {-200, 130});
 		crew(MP5A3, {850, -300}, {-650, -295}, {200, -295}, {600, 80});
 		crew(MP5A3, {200, -60}, {-60, -110}, {-320, 270}, {-800, -100});
 		rounds(MP5A3, 20, {-950, 300}, 55);
 		bandage({460, 330}, 74);
 
-		stop("flats", "Go through the flats.", Region::Birch, 22, Tension::Uneasy, {620, 560}, {580, 330}, {-480, -985}, {330, 60}, {310, -600});
+		stop("flats", "Go through the flats.", Region::Birch, FlatsStorey, Tension::Uneasy, {620, 560}, {580, 330}, {-480, -985}, {330, 60}, {310, -600});
 		crew(Glock17, {-300, 120}, {-60, -250}, {-760, 220}, {125, -250});
 		weapon(M870, 6, {-430, 520}, 0);
 		rounds(M870, 6, {-480, 500}, 0);
 		bandage({600, -250}, 84);
 
-		stop("restaurant", "Get to the other side.", Region::Birch, 20, Tension::Worst, {620, 560}, {600, 330}, {930, -800}, {930, -250}, {262, -280});
+		stop("restaurant", "Get to the other side.", Region::Birch, RestaurantStorey, Tension::Worst, {620, 560}, {600, 330}, {930, -800}, {930, -250}, {262, -280});
 		crew(M870, {930, -560}, {600, 60}, {930, 60}, {262, 60});
 		crew(MP5A3, {600, -280}, {460, 40}, {720, -440}, {20, 60});
 		crew(MP5A3, {262, -600}, {262, 60}, {600, -600}, {600, 60});
@@ -6081,47 +6315,47 @@ private:
 		rounds(M870, 6, {-110, 176}, 75);
 		bandage({360, -480}, 88);
 
-		stop("fallen tower", "Cross into the tower that fell.", Region::Birch, 18, Tension::Quiet, {600, 600}, {600, 200}, {-600, -200});
+		stop("fallen tower", "Cross into the tower that fell.", Region::Birch, CrossingStorey, Tension::Quiet, {600, 600}, {600, 200}, {-600, -200});
 		bandage({700, 560}, 0);
 
-		stop("columns", "Climb down through the fallen tower.", Region::Wreck, 17, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
+		stop("columns", "Climb down through the fallen tower.", Region::Wreck, ColumnsStorey, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
 		rounds(M4A1, 10, {300, -480}, 0);
 
-		stop("ruin", "Back out again. Find stairs that still stand.", Region::Birch, 15, Tension::Uneasy, {-921, -200}, {-200, -200}, {445, 698});
+		stop("ruin", "Back out again. Find stairs that still stand.", Region::Birch, RuinStorey, Tension::Uneasy, {-921, -200}, {-200, -200}, {445, 698});
 		crew(M4A1, {600, 200}, {-200, 200}, {200, -200}, {200, 200});
 		bandage({-560, -650}, 0);
 
-		stop("server room", "Out through the west side.", Region::Birch, 13, Tension::Fight, {620, 560}, {620, 332}, {-1000, -200}, {60, 105}, {200, -1050});
+		stop("server room", "Out through the west side.", Region::Birch, ServerStorey, Tension::Fight, {620, 560}, {620, 332}, {-1000, -200}, {60, 105}, {200, -1050});
 		crew(M4A1, {60, -135}, {1080, -135}, {-215, -135}, {60, 105});
 		crew(MP5A3, {-400, 0}, {-215, 105}, {-700, 250}, {200, -1050});
 		weapon(M4A1, 20, {-520, 40}, 74);
 		rounds(M4A1, 10, {-600, 50}, 74);
 		bandage({-470, 560}, 74);
 
-		stop("bar", "Keep going down.", Region::Wreck, 10, Tension::Fight, {600, 1000}, {200, 1000}, {-600, 200}, {-340, 960}, {500, -120});
+		stop("bar", "Keep going down.", Region::Wreck, BarStorey, Tension::Fight, {600, 1000}, {200, 1000}, {-980, -220}, {-340, 960}, {500, -120});
 		crew(AKM, {-600, 800}, {-340, 960}, {-600, 200}, {-300, 200});
 		crew(M4A1, {-240, 60}, {200, 80}, {-300, 480}, {100, -160});
 		rounds(AKM, 15, {-60, 600}, 0);
 		weapon(AKM, 15, {-80, 520}, 0);
 		bandage({-160, 330}, 114);
 
-		stop("shut room", "Keep going down.", Region::Wreck, 9, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
+		stop("shut room", "Keep going down.", Region::Wreck, ShutRoomStorey, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
 		bandage({560, -300}, 0);
 
-		stop("shop", "Keep going down.", Region::Wreck, 6, Tension::Fight, {600, 1000}, {250, 1010}, {-600, 200}, {-100, 1010}, {450, -120});
+		stop("shop", "Keep going down.", Region::Wreck, ShopStorey, Tension::Fight, {600, 1000}, {250, 1010}, {-600, 200}, {-100, 1010}, {450, -120});
 		crew(M870, {-600, 750}, {-300, 990}, {-600, 200}, {-300, 180});
 		crew(AKM, {-250, -120}, {450, -120}, {-600, 200}, {0, 160});
 		rounds(M870, 6, {-720, 430}, 90);
 		bandage({-670, 640}, 0);
 
-		stop("untouched flats", "The other tower still stands. Go down there.", Region::Alder, 6, Tension::Quiet, {1080, 200}, {1000, 600}, {445, 698});
+		stop("untouched flats", "The other tower still stands. Go down there.", Region::Alder, UntouchedStorey, Tension::Quiet, {1080, 200}, {1000, 600}, {445, 698});
 		rounds(MP5A3, 10, {700, 700}, 0);
 		bandage({1000, 600}, 0);
 
-		stop("quiet crossing", "Blocked again. Cross over.", Region::Alder, 4, Tension::Uneasy, {620, 560}, {600, 200}, {-445, -502});
+		stop("quiet crossing", "Blocked again. Cross over.", Region::Alder, QuietStorey, Tension::Uneasy, {620, 560}, {600, 200}, {-445, -502});
 		crew(MP5A3, {-600, -200}, {200, -200}, {-600, 200}, {200, 200});
 
-		stop("parking deck", "Get out of here.", Region::Alder, 2, Tension::Worst, {-600, -640}, {-650, -300}, {445, 698}, {-300, -250}, {-60, -985});
+		stop("parking deck", "Get out of here.", Region::Alder, DeckStorey, Tension::Worst, {-600, -640}, {-650, -300}, {445, 698}, {-300, -250}, {-60, -985});
 		crew(M4A1, {430, -210}, {-650, -230}, {400, 100}, {430, -960});
 		crew(M870, {-60, -985}, {-540, -985}, {68, -640}, {-650, -300});
 		crew(AKM, {840, 330}, {430, -210}, {1040, 0}, {500, 470});
@@ -6130,348 +6364,40 @@ private:
 		rounds(AKM, 10, {1080, -300}, 0);
 		bandage({620, 640}, 0);
 
-		stop("lobby", "Out through the front door.", Region::Alder, 0, Tension::Fight, {600, 520}, {600, 320}, {-600, -960}, {300, -80}, {200, 960});
-		crew(MP5A3, {-600, -200}, {300, -80}, {-560, 560}, {-280, -300});
-		crew(M4A1, {-560, 960}, {200, 960}, {-900, 800}, {-600, -200});
+		stop("lobby", "Out through the front door.", Region::Alder, 0, Tension::Fight, {600, 520}, {600, 320}, {-600, 330}, {300, -80}, {-90, 560});
+		crew(MP5A3, {-600, -200}, {300, -80}, {-600, 200}, {-280, -300});
+		crew(M4A1, {-200, 1000}, {200, 960}, {-90, 560}, {-600, -200});
 		rounds(MP5A3, 10, {-300, 90}, 115);
-		bandage({-160, 300}, 115);
+		bandage({-200, 300}, 115);
 
-		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, -1500}, {-2700, -2300}, {StreetEndX, StreetEndY});
+		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, 775}, {-2700, -25}, {500, -425}); // past the last tables of the cafe, under a lamp
 		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
-		crew(M4A1, {-1150, -1950}, {-3100, -1500}, {-1100, -1500}, {-1900, -2300});
-		bandage({-2500, -1500}, 0);
+		crew(M4A1, {-1150, 325}, {-3100, 775}, {-1100, 775}, {-1900, -25});
+		bandage({-2500, 775}, 0);
 	}
 
-	/** Where it is over: past the last tables of the cafe, under a lamp. */
-	static constexpr double StreetEndX = 500.0, StreetEndY = -2700.0;
+	// Outdoors, in StreetLayout.h
+	void BuildStreet();
+	void Hide(size_t from);
+	void AddBetween(const Vec3& a, const Vec3& b, Surface s);
+	void Cover(const Footprint& shape, double low, double top, Surface s);
+	void LayGround();
+	void BuildHouses();
+	void BuildPavements();
+	void PaintRoads();
+	void AddStreetLamp(const Frame& foot, bool tall, bool lit);
+	void LightTheStreets();
+	void DressStreets();
+	void SetOutCafes();
+	void StrewRubble();
+	void PileUp();
+	void AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit, double paint);
+	void AddStoppedCar(const Frame& at, double fate, bool parked);
+	void StopTraffic();
+	void CloseStreets();
+	void BuildLastStretch();
+	void LightTheLastPost();
 
-	/** The side of a house that looks onto the street, measured along the wall, out of it and up. */
-	struct HouseFront
-	{
-		Frame World;
-		Vec3 Low, High; // the whole house
-		Side Towards;
-
-		bool AlongX() const { return Towards == North || Towards == South; }
-		double From() const { return AlongX() ? Low.x : Low.y; }
-		double To() const { return AlongX() ? High.x : High.y; }
-		double Out() const { return Towards == South || Towards == East ? 1.0 : -1.0; }
-		double Face() const { return Towards == North ? Low.y : Towards == South ? High.y : Towards == West ? Low.x : High.x; }
-		Vec3 At(double along, double out, double z) const
-		{
-			const double depth = Face() + Out() * out;
-			return AlongX() ? Vec3{along, depth, z} : Vec3{depth, along, z};
-		}
-		/** For the models that stand on the wall with the street at -y. */
-		Frame Foot(double along, double out, double z) const
-		{
-			const Vec3 in = AlongX() ? Vec3{0, -Out(), 0} : Vec3{-Out(), 0, 0};
-			return {At(along, out, z), Cross(in, {0, 0, 1}), in, {0, 0, 1}};
-		}
-	};
-
-	void AddOnFront(const HouseFront& front, double from, double to, double back, double out, double bottom, double top, Surface s)
-	{
-		const Vec3 a = front.At(from, back, bottom), b = front.At(to, out, top);
-		Add(front.World, {std::min(a.x, b.x), std::min(a.y, b.y), bottom}, {std::max(a.x, b.x), std::max(a.y, b.y), top}, s);
-	}
-
-	static constexpr double FrontDepth = 18.0; // what stands out between the windows, so that they lie in hollows
-	static constexpr double PavementTop = 10.0, PavementWidth = 250.0;
-
-	/** Frame, glass and sill, and now and then a blind or a cooler: nobody left all of them alike. */
-	void DressHouseWindow(const HouseFront& front, double middle, double z, bool lit)
-	{
-		const Vec3 spot = front.At(middle, 0, z);
-		const double house = Luck(front.Low, 5), luck = Luck(spot, 1);
-		const auto show = [&](PropKind kind, const Frame& at, PropPaint paint, const Vec3& scale = {1, 1, 1}) { Props.push_back({kind, paint, at, scale, Moment::Always, -1}); };
-		show(PropKind::HouseWindow, front.Foot(middle, 0, z), house < 0.55 ? PropPaint::White : PropPaint::Steel);
-		if (luck < 0.42)
-		{
-			const double drop = luck < 0.1 && !lit ? 144.0 : 25.0 + 90.0 * Luck(spot, 2);
-			show(PropKind::HouseBlind, front.Foot(middle, 0, z + 147), lit ? PropPaint::Wood : luck < 0.2 ? PropPaint::Drywall : PropPaint::DarkConcrete, {1, 1, drop});
-		}
-		if (z > 400 && Luck(spot, 3) < 0.07)
-		{
-			show(PropKind::AirUnit, front.Foot(middle, FrontDepth, z - 95), PropPaint::White);
-		}
-	}
-
-	/** What makes a tall block a house: a skin with hollows for the windows, ledges, a cornice, pipes and a ground floor. */
-	void BuildHouseFront(const HouseFront& front)
-	{
-		const double from = front.From(), to = front.To(), high = front.High.z, look = Luck(front.Low, 5);
-		// Plaster, stone and dark red brick, never the same three times in a row.
-		const Surface skin = look < 0.3 ? Surface::Concrete : look < 0.55 ? Surface::Drywall : look < 0.8 ? Surface::DarkConcrete : Surface::Fabric;
-		const Surface trim = skin == Surface::Concrete || skin == Surface::Drywall ? Surface::DarkConcrete : Surface::Concrete;
-		const bool upright = Luck(front.Low, 6) < 0.5; // which of the two stands further out
-		const double pier = upright ? FrontDepth : FrontDepth - 4.0, band = upright ? FrontDepth - 4.0 : FrontDepth;
-		double edge = from;
-		for (double c = from + 130; c < to - 200; c += 230)
-		{
-			AddOnFront(front, edge, c, 0, pier, 300, high, skin);
-			edge = c + 110;
-		}
-		AddOnFront(front, edge, to, 0, pier, 300, high, skin);
-		double above = 300;
-		for (double z = 310; z < high - 190; z += 340)
-		{
-			AddOnFront(front, from, to, 0, band, above, z, skin);
-			above = z + 150;
-		}
-		AddOnFront(front, from, to, 0, band, above, high, skin);
-		AddOnFront(front, from, to, 0, 26, 280, 302, trim);
-		if (high > 1700)
-		{
-			AddOnFront(front, from, to, 0, 23, 972, 984, trim);
-		}
-		AddOnFront(front, from, to, 0, 40, high - 26, high + 6, trim);
-		AddOnFront(front, from, to, 0, 30, high - 44, high - 26, trim);
-		const double pipe = to - 70;
-		Props.push_back({PropKind::Rod, PropPaint::Steel, {front.At(pipe, 26, PavementTop), {0, 0, 1}, {1, 0, 0}, {0, 1, 0}}, {high - 40 - PavementTop, 5.5, 5.5}, Moment::Always, -1});
-
-		const int bays = std::max(static_cast<int>(std::lround((to - from) / 360.0)), 1);
-		const double wide = (to - from) / bays;
-		for (int n = 0; n <= bays; ++n)
-		{
-			AddOnFront(front, std::max(from + n * wide - 20, from), std::min(from + n * wide + 20, to), 0, 22, -2, 280, skin);
-		}
-		for (int n = 0; n < bays; ++n)
-		{
-			const double middle = from + (n + 0.5) * wide;
-			const Frame foot = front.Foot(middle, 0, PavementTop);
-			const Vec3 fit{(wide - 40) / 320.0, 1, 1}, spot = foot.Origin;
-			const auto show = [&](PropKind kind, const Frame& at, PropPaint paint) { Props.push_back({kind, paint, at, fit, Moment::Always, -1}); };
-			static constexpr PropPaint Colours[] = {PropPaint::CarGreen, PropPaint::Navy, PropPaint::CarRed, PropPaint::Steel, PropPaint::Wood, PropPaint::CarBlue};
-			const PropPaint colour = Colours[static_cast<size_t>(Luck(spot, 1) * 6.0)];
-			// The last stretch of the way runs along this side: its shops are lit, so that whoever stands there is seen against them.
-			const bool onTheWay = front.Towards == South && middle > -3300 && middle < 1300;
-			const double use = Luck(spot, 2);
-			if (n == bays / 2 && !onTheWay)
-			{
-				show(PropKind::HouseDoor, foot, Luck(spot, 3) < 0.5 ? PropPaint::Wood : colour);
-			}
-			else if (use < (onTheWay ? 0.62 : 0.24) || (onTheWay && middle > -700 && middle < 600)) // right behind him, seen from the door of the tower
-			{
-				show(PropKind::ShopFront, foot, colour);
-				AddOnFront(front, middle - (wide - 60) * 0.5, middle + (wide - 60) * 0.5, 0.9, 3.2, PavementTop + 20, PavementTop + 220, Luck(spot, 4) < 0.6 ? Surface::WarmLight : Surface::Light);
-				if (Luck(spot, 5) < 0.4)
-				{
-					show(PropKind::Awning, front.Foot(middle, 26, PavementTop + 268), colour);
-				}
-			}
-			else if (use < (onTheWay ? 0.72 : 0.5))
-			{
-				show(PropKind::ShopFront, foot, colour);
-			}
-			else if (use < 0.84)
-			{
-				show(PropKind::ShopShutter, foot, Luck(spot, 3) < 0.6 ? PropPaint::Steel : colour);
-			}
-			else
-			{
-				show(PropKind::HouseDoor, foot, Luck(spot, 3) < 0.5 ? PropPaint::Wood : colour);
-			}
-		}
-	}
-
-	/** Kerbs, pavements, paint, lids and bins between the houses. */
-	void BuildRoad(double x0, double y0, double x1, double y1)
-	{
-		const Frame world;
-		constexpr double Ground = -2.0, Kerb = 16.0;
-		for (const double side : {-1.0, 1.0})
-		{
-			const double wall = side < 0 ? y0 : y1, edge = wall - side * PavementWidth, lip = edge - side * Kerb;
-			Add(world, {x0, std::min(wall, edge), Ground}, {x1, std::max(wall, edge), PavementTop}, Surface::Concrete);
-			Add(world, {x0 + PavementWidth, std::min(edge, lip), Ground}, {x1 - PavementWidth, std::max(edge, lip), PavementTop}, Surface::DarkConcrete);
-			const double wallX = side < 0 ? x0 : x1, edgeX = wallX - side * PavementWidth, lipX = edgeX - side * Kerb;
-			Add(world, {std::min(wallX, edgeX), y0 + PavementWidth, Ground}, {std::max(wallX, edgeX), y1 - PavementWidth, PavementTop}, Surface::Concrete);
-			Add(world, {std::min(edgeX, lipX), y0 + PavementWidth + Kerb, Ground}, {std::max(edgeX, lipX), y1 - PavementWidth - Kerb, PavementTop}, Surface::DarkConcrete);
-			// Paint is half a centimetre thick here, or it flickers against the road.
-			for (double x = x0 + 900; x < x1 - 1000; x += 600)
-			{
-				Add(world, {x, side * 2270 - 6, Ground}, {x + 280, side * 2270 + 6, Ground + 0.5}, Surface::White);
-			}
-			const double middle = side < 0 ? -4330 : 5600;
-			for (double y = -1700; y < 1700; y += 600)
-			{
-				Add(world, {middle - 6, y, Ground}, {middle + 6, y + 280, Ground + 0.5}, Surface::White);
-			}
-			// A crossing at each end of the long streets.
-			for (const double x : {-3900.0, 2150.0})
-			{
-				for (double y = 1330; y < 3080; y += 110)
-				{
-					Add(world, {x, side * y - 26, Ground}, {x + 300, side * y + 26, Ground + 0.5}, Surface::White);
-				}
-			}
-			for (double x = x0 + 1040; x < x1 - 600; x += 1310)
-			{
-				Props.push_back({PropKind::Drain, PropPaint::Steel, Place(world, {x, lip - side * 24, Ground}), {1, 1, 1}, Moment::Always, -1});
-				Props.push_back({PropKind::Manhole, PropPaint::Steel, Place(world, {x + 520, side * 2050, Ground}, x), {1, 1, 1}, Moment::Always, -1});
-				const size_t from = Blocks.size();
-				Add(world, {x + 178, edge + side * 40 - 20, PavementTop}, {x + 218, edge + side * 40 + 20, PavementTop + 84}, Surface::Steel);
-				DressAs(from, PropKind::LitterBin, Place(world, {x + 198, edge + side * 40, PavementTop}, side < 0 ? Pi : 0.0), PropPaint::CarGreen);
-			}
-		}
-	}
-
-	void BuildStreet()
-	{
-		const Frame world;
-		const double x0 = -5000, x1 = 6300, y0 = -3400, y1 = 3400;
-		Add(world, {x0, y0, -60}, {x1, y1, -2}, Surface::Asphalt);
-		// The surrounding blocks close the arena. Most still have lights on, a few burn at the top.
-		const auto block = [&](const Vec3& lo, Vec3 hi, Side towards)
-		{
-			hi.z = Rng.Range(1400, 4200);
-			Add(world, lo, hi, Surface::DarkConcrete);
-			const HouseFront front{world, lo, hi, towards};
-			// The rows start above the shops.
-			for (double z = 310; z < hi.z - 190; z += 340)
-			{
-				for (double c = front.From() + 130; c < front.To() - 200; c += 230)
-				{
-					const bool lit = Rng.Chance(0.1);
-					if (lit)
-					{
-						AddOnFront(front, c, c + 110, -2, 2, z, z + 150, Rng.Chance(0.75) ? Surface::WarmLight : Surface::Light);
-					}
-					DressHouseWindow(front, c + 55, z, lit);
-				}
-			}
-			BuildHouseFront(front);
-			if (Rng.Chance(0.25))
-			{
-				AddFire({(lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z}, 350);
-			}
-		};
-		for (double a = x0; a < x1; a += 1450)
-		{
-			const double b = std::min(a + 1450, x1);
-			block({a, y0 - 1200, -60}, {b, y0, 0}, South);
-			block({a, y1, -60}, {b, y1 + 1200, 0}, North);
-		}
-		for (double a = y0; a < y1; a += 1300)
-		{
-			const double b = std::min(a + 1300, y1);
-			block({x0 - 1200, a, -60}, {x0, b, 0}, East);
-			block({x1, a, -60}, {x1 + 1200, b, 0}, West);
-		}
-		const auto outdoors = [this](double x, double y, double margin)
-		{
-			for (const Frame* tower : {&Alder, &Birch})
-			{
-				if (std::fabs(x - tower->Origin.x) < HalfWidth + margin && std::fabs(y - tower->Origin.y) < HalfWidth + margin)
-				{
-					return false;
-				}
-			}
-			return true;
-		};
-		for (int n = 0; n < 34; ++n)
-		{
-			const double x = Rng.Range(x0 + 400, x1 - 400), y = Rng.Range(y0 + 400, y1 - 400), yaw = Rng.Range(0, Pi);
-			const bool underWreck = std::fabs(x) < 1700 && std::fabs(y) < 1500;
-			if (underWreck || !outdoors(x, y, 420))
-			{
-				continue;
-			}
-			const size_t from = Blocks.size();
-			Frame car;
-			car.Origin = {x, y, 0};
-			car.X = {std::cos(yaw), std::sin(yaw), 0};
-			car.Y = {-std::sin(yaw), std::cos(yaw), 0};
-			const Surface body = Rng.Chance(0.35) ? Surface::White : Surface::Steel;
-			Add(car, {-222, -88, 28}, {222, 88, 87}, body);
-			Add(car, {-120, -78, 87}, {95, 78, 138}, Surface::Glass);
-			Add(car, {-110, -80, 138}, {80, 80, 144}, body);
-			for (const double wheel : {-140.0, 140.0}) // shots along the ground stop at them and pass between them
-			{
-				Add(car, {wheel - 32, -91, -2}, {wheel + 32, -64, 60}, Surface::Asphalt);
-				Add(car, {wheel - 32, 64, -2}, {wheel + 32, 91, 60}, Surface::Asphalt);
-			}
-			const double fate = Rng.Unit();
-			if (fate < 0.25)
-			{
-				AddFire({x, y, 150}, 90, true);
-			}
-			else if (fate < 0.7)
-			{
-				// Left with the lights on and the driver's door open.
-				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
-				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
-				Add(car, {58, -195, 30}, {64, -90, 92}, body);
-			}
-			// The ground of the street lies two centimetres lower than the floors.
-			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, -1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
-		}
-		// Street lamps, most of them still lit.
-		for (double x = x0 + 500; x < x1; x += 1100)
-		{
-			for (const double y : {y0 + 180, y1 - 180})
-			{
-				const double in = y < 0 ? 1.0 : -1.0;
-				Add(world, {x - 6, y - 6, -2}, {x + 6, y + 6, 560}, Surface::Steel);
-				Add(world, {x - 5, std::min(y, y + in * 140), 552}, {x + 5, std::max(y, y + in * 140), 560}, Surface::Steel);
-				DressAs(Blocks.size() - 2, PropKind::StreetLamp, Place(world, {x, y, 0}, in > 0 ? 0.0 : Pi));
-				Add(world, {x - 14, y + in * 115 - 25, 544}, {x + 14, y + in * 115 + 25, 552}, Rng.Chance(0.7) ? Surface::WarmLight : Surface::Steel);
-			}
-		}
-		// A pavement cafe on each long side, left in a hurry.
-		for (int n = 0; n < 14; ++n)
-		{
-			const bool north = n < 7;
-			const double x = (north ? -1200 : 1500) + n % 7 * 260.0, y = north ? y0 + 420 : y1 - 420;
-			Add(world, {x - 35, y - 35, 72}, {x + 35, y + 35, 75}, Surface::White);
-			Add(world, {x - 4, y - 4, -2}, {x + 4, y + 4, 72}, Surface::Steel);
-			DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(world, {x, y, -2}), PropPaint::White, {0.78, 0.78, 1.02});
-			Add(world, {x - 20, y - 18, 75}, {x - 12, y - 10, 85}, Surface::White);
-			AddDiningChair(Place(world, {x + 75, y, -2}, Pi), PropPaint::Wood);
-			if (Rng.Chance(0.6))
-			{
-				Add(world, {x + 5, y + 60, -2}, {x + 40, y + 78, 26}, Surface::Fabric); // a dropped bag
-				DressAs(Blocks.size() - 1, PropKind::Bag, Place(world, {x + 22, y + 69, -2}), PropPaint::Navy, {0.67, 0.7, 1});
-			}
-		}
-		// Debris around the foot of the leaning tower.
-		for (int n = 0; n < 90; ++n)
-		{
-			const double x = Rng.Range(-1150, Birch.Origin.x - HalfWidth - 150), y = Rng.Range(-1700, 1700);
-			const bool wayIn = x < 1100 && y > -100 && y < 500;
-			if (wayIn)
-			{
-				continue;
-			}
-			const double size = Rng.Range(25, 150), yaw = Rng.Range(0, Pi), pitch = Rng.Range(-0.6, 0.6);
-			Frame chunk;
-			chunk.X = {std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch)};
-			chunk.Y = {-std::sin(yaw), std::cos(yaw), 0};
-			chunk.Z = Cross(chunk.X, chunk.Y);
-			chunk.Origin = {x, y, size * 0.2};
-			Add(chunk, {-size, -size * 0.7, -size * 0.3}, {size, size * 0.7, size * 0.3}, Surface::Rubble);
-			const double strewn = 0.7 + size * 0.011; // it broke once more when it came down
-			Props.push_back({PropKind::Crumbs, PropPaint::Rubble, Place(world, {x, y, -2}, yaw), {strewn, strewn, 0.8 + size * 0.004}});
-			if (n % 9 == 0)
-			{
-				AddFire({x, y, size * 0.3}, 80);
-			}
-		}
-		for (double x = x0 + 300; x < x1 - 200; x += 400)
-		{
-			for (double y = y0 + 300; y < y1 - 200; y += 400)
-			{
-				if (outdoors(x, y, 60))
-				{
-					AddNode({x, y, -2}, Region::Street, 0);
-				}
-			}
-		}
-		BuildRoad(x0, y0, x1, y1);
-	}
-
-	/** Connects nodes that a person can really walk between, then drops whatever the street cannot reach. */
 	void LinkNavigation()
 	{
 		BlockIndex index;
@@ -6577,12 +6503,10 @@ private:
 		Nodes = std::move(kept);
 	}
 
-	static constexpr double CedarX = 400.0; // where Cedar stood
-	static constexpr int BridgeStorey = 24;
-	static constexpr int BridgeTile = 2;
 	static constexpr int PartyStorey = 7, PartyCorner = 1; // faces Cedar
 
-	Frame Alder, Birch, Wreck;
+	Frame Alder, Birch, Cedar;  // Cedar is the third tower while it still stood
+	Frame Wreck, WreckTop;      // its lower and its upper part now
 	Random Rng;
 	Random Extra; // for the story places, so that they do not change the rest of the city
 	std::vector<Storey> Plans[static_cast<int>(Region::Count)];
@@ -6590,5 +6514,8 @@ private:
 	std::vector<std::pair<PropKind, Frame>> Pictures; // hung so far, and where
 	int SetCount = 0;
 	std::unordered_map<int, int> SetSizes; // boxes in each set when it was made
+	int Unseen = -1; // the set of all boxes behind the models in Outdoor
 };
 }
+
+#include "StreetLayout.h"

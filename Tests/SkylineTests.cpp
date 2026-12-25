@@ -104,8 +104,7 @@ void Places(const CityLayout& city)
 		// Into the building means closer to its middle.
 		if (h.At.Z.z > 0.999)
 		{
-			const Vec3 tower{h.At.Origin.x < 650 ? -2430.0 : 3690.0, 0, h.At.Origin.z};
-			EXPECT(Length(h.At.ToWorld({0, 100, 0}) - tower) < Length(h.At.Origin - tower));
+			EXPECT(city.TowerAt(h.At.ToWorld({0, 100, 100}), 0) != Region::Street);
 		}
 	}
 	for (const Block& b : city.Blocks)
@@ -124,32 +123,176 @@ void Places(const CityLayout& city)
 	EXPECT(burning >= 1 && lit >= 2);
 }
 
-void Horizon()
+/** A box seen from above, with what a leaning one adds on every side. */
+struct Shadow
 {
-	const Skyline sky;
-	int kinds[static_cast<int>(District::Count)] = {};
-	double tallest = 0.0;
+	Vec3 Middle, X, Y;
+	double HalfX, HalfY;
+
+	explicit Shadow(const SkyBlock& b) : Middle{b.Centre.x, b.Centre.y, 0}
+	{
+		const double yaw = b.Yaw * DegToRad, fall = b.Half.z * std::sin((std::fabs(b.Lean) + std::fabs(b.LeanToo)) * DegToRad);
+		X = {std::cos(yaw), std::sin(yaw), 0};
+		Y = Outwards(X);
+		// The slabs of a gable roof are measured along the slope.
+		HalfX = b.Half.x * std::cos(b.LeanToo * DegToRad) + fall;
+		HalfY = b.Half.y * std::cos(b.Lean * DegToRad) + fall;
+	}
+	double Along(const Vec3& axis) const { return HalfX * std::fabs(Dot(X, axis)) + HalfY * std::fabs(Dot(Y, axis)); }
+	/** Whether it reaches into a rectangle with its own axes, its origin in the middle. */
+	bool Touches(const Frame& f, double halfX, double halfY) const
+	{
+		const Vec3 at = f.ToLocal({Middle.x, Middle.y, f.Origin.z}), gap = Middle - Vec3{f.Origin.x, f.Origin.y, 0};
+		return std::fabs(at.x) < halfX + Along(f.X) && std::fabs(at.y) < halfY + Along(f.Y)
+			&& std::fabs(Dot(gap, X)) < HalfX + halfX * std::fabs(Dot(f.X, X)) + halfY * std::fabs(Dot(f.Y, X))
+			&& std::fabs(Dot(gap, Y)) < HalfY + halfX * std::fabs(Dot(f.X, Y)) + halfY * std::fabs(Dot(f.Y, Y));
+	}
+	bool Covers(const Vec3& p) const
+	{
+		const Vec3 gap{p.x - Middle.x, p.y - Middle.y, 0};
+		return std::fabs(Dot(gap, X)) <= HalfX + 1.0 && std::fabs(Dot(gap, Y)) <= HalfY + 1.0;
+	}
+};
+
+/** The streets of the plan go on, and between them and the grid stands a city. */
+void Joins(const Skyline& sky, const StreetPlan& plan)
+{
+	int leave = 0;
+	for (const StreetPlan::Street& street : plan.Streets)
+	{
+		for (const Vec3& end : {street.From, street.To})
+		{
+			if (Inside(plan.Whole, end, -50.0))
+			{
+				continue;
+			}
+			++leave;
+			const auto same = [&](const StreetPlan::Street& way)
+			{
+				const Vec3& near = Length(way.From - end) < Length(way.To - end) ? way.From : way.To;
+				return Length(near - end) < 1.0 && way.Half == street.Half && way.Walk == street.Walk && way.Length() > Skyline::GoesOn && std::fabs(std::fabs(Dot(way.Along(), street.Along())) - 1.0) < 1e-9;
+			};
+			EXPECT(std::any_of(sky.Ways.begin(), sky.Ways.end(), same));
+		}
+	}
+	EXPECT(leave >= 4 && static_cast<int>(sky.Ways.size()) == leave);
+
+	std::vector<Shadow> shadows;
 	for (const SkyBlock& b : sky.Blocks)
 	{
-		++kinds[static_cast<int>(b.Kind)];
-		tallest = std::max(tallest, b.Centre.z + b.Half.z);
-		EXPECT(b.Half.x > 100.0 && b.Half.y > 100.0 && b.Half.z > 100.0);
-		// Nothing may stand in the arena or lean into it.
-		const double fall = b.Half.z * 2.0 * std::sin((std::fabs(b.Lean) + std::fabs(b.LeanToo)) * DegToRad);
-		EXPECT(!Skyline::OnPlot(b.Centre.x, b.Centre.y, std::max(b.Half.x, b.Half.y) + fall * 0.5));
+		shadows.emplace_back(b);
 	}
-	std::printf("%zu blocks: %d lit, %d dark, %d burning, %d whole, tallest %.0f, %zu lamps\n", sky.Blocks.size(), kinds[0], kinds[1], kinds[2], kinds[3], tallest, sky.Lamps.size());
-	EXPECT(sky.Blocks.size() > 800 && sky.Blocks.size() < 3500);
-	EXPECT(kinds[1] > kinds[0] && kinds[0] > 150 && kinds[2] > 15 && kinds[3] > 5);
-	EXPECT(sky.Lamps.size() > 200);
+	for (const StreetPlan::Street& way : sky.Ways)
+	{
+		// Free of houses to its very end, and lined with them on both sides. Eaves and leaning ruins hang over the pavement.
+		const double length = way.Length();
+		const Frame road{way.Axes().ToWorld({length * 0.5, 0, 0}), way.Along(), Outwards(way.Along()), {0, 0, 1}};
+		std::vector<const Shadow*> beside;
+		bool free = true;
+		for (size_t n = 0; n < shadows.size(); ++n)
+		{
+			free = free && !shadows[n].Touches(road, length * 0.5, way.Half - (sky.Blocks[n].Kind == District::Burning ? way.Walk : 40.0));
+			if (sky.Blocks[n].Centre.z - sky.Blocks[n].Half.z < Skyline::GroundZ + 1.0 && shadows[n].Touches(road, length * 0.5, way.Half + 400.0))
+			{
+				beside.push_back(&shadows[n]);
+			}
+		}
+		EXPECT(free);
+		for (const double side : {-1.0, 1.0})
+		{
+			int walls = 0, places = 0;
+			for (double at = 200.0; at < length - 200.0; at += 100.0)
+			{
+				// Where two streets meet at a slant there is no room for a house between them.
+				const auto taken = [&](double back)
+				{
+					const Vec3 p = way.Axes().ToWorld({at, side * (way.Half + back), 0});
+					return !sky.InGap(p.x, p.y) || std::any_of(sky.Ways.begin(), sky.Ways.end(), [&](const StreetPlan::Street& other)
+					{
+						const Vec3 there = other.Axes().ToLocal(p);
+						return &other != &way && std::fabs(there.y) < other.Half && there.x > 0.0 && there.x < other.Length();
+					});
+				};
+				if (taken(100.0) || taken(600.0) || taken(1300.0))
+				{
+					continue;
+				}
+				++places;
+				const Vec3 behind = way.Axes().ToWorld({at, side * (way.Half + 300.0), 0});
+				walls += std::any_of(beside.begin(), beside.end(), [&behind](const Shadow* s) { return s->Covers(behind); }) ? 1 : 0;
+			}
+			// The rest are crossings and gaps. A street that runs across the grid leaves corners too sharp to build in.
+			const bool slanting = std::fabs(way.Along().x) > 0.3 && std::fabs(way.Along().y) > 0.3;
+			EXPECT(places < 60 || walls > places * (slanting ? 0.4 : 0.6));
+		}
+		int lamps = 0, cars = 0;
+		for (const SkyLamp& lamp : sky.Lamps)
+		{
+			const Vec3 at = way.Axes().ToLocal(lamp.At);
+			const bool here = at.x > 0.0 && at.x < length && std::fabs(at.y) < way.Half;
+			lamps += here && lamp.Kind == CarLight::Street ? 1 : 0;
+			cars += here && lamp.Kind != CarLight::Street ? 1 : 0;
+		}
+		EXPECT(lamps >= 6 && (cars >= 12 || way.Traffic < 0.5));
+	}
+}
+
+void Horizon(const StreetPlan& plan)
+{
+	const Skyline sky(plan);
+	int kinds[static_cast<int>(District::Count)] = {}, beside = 0;
+	double tallest = 0.0;
+	Vec3 low{1e30, 1e30, 0}, high{-1e30, -1e30, 0};
+	for (const Vec3& at : plan.Whole)
+	{
+		low = {std::min(low.x, at.x), std::min(low.y, at.y), 0};
+		high = {std::max(high.x, at.x), std::max(high.y, at.y), 0};
+	}
+	const Frame whole{(low + high) * 0.5};
+	for (size_t n = 0; n < sky.Blocks.size(); ++n)
+	{
+		const SkyBlock& b = sky.Blocks[n];
+		++kinds[static_cast<int>(b.Kind)];
+		beside += sky.InGap(b.Centre.x, b.Centre.y) ? 1 : 0;
+		tallest = std::max(tallest, b.Centre.z + b.Half.z);
+		EXPECT(b.Half.x > 3.0 && b.Half.y > 3.0 && b.Half.z > 3.0 && b.Half.x < 6200.0 && b.Half.y < 6200.0);
+		EXPECT(!Shadow(b).Touches(whole, (high.x - low.x) * 0.5 + 50.0, (high.y - low.y) * 0.5 + 50.0));
+		// On the ground, or on something of the same house that reaches up to it.
+		const double foot = b.Centre.z - b.Half.z * std::cos(b.Lean * DegToRad) * std::cos(b.LeanToo * DegToRad);
+		bool held = foot < Skyline::GroundZ + 1.0 || b.Look == Front::Roof;
+		for (size_t back = 1; back <= 40 && back <= n && !held; ++back)
+		{
+			const SkyBlock& under = sky.Blocks[n - back];
+			// A tank stands on four thin legs, so either may be the wider one.
+			held = foot < under.Centre.z + under.Half.z + 1.0 && foot > under.Centre.z - under.Half.z - 1.0 && (Shadow(under).Covers(b.Centre) || Shadow(b).Covers(under.Centre));
+		}
+		EXPECT(held);
+	}
+	std::printf("%zu boxes, %d of them between the plan and the grid: %d lit, %d dark, %d burning, %d whole, tallest %.0f, %zu pieces of ground, %zu lamps, %zu streets go on\n", sky.Blocks.size(), beside, kinds[0],
+		kinds[1], kinds[2], kinds[3], tallest, sky.Roads.size(), sky.Lamps.size(), sky.Ways.size());
+	// Twelve triangles each. The 780M draws them all.
+	EXPECT(sky.Blocks.size() > 8000 && sky.Blocks.size() < 14000 && beside > 600);
+	EXPECT(kinds[1] > kinds[0] && kinds[0] > 2000 && kinds[2] > 100 && kinds[3] > 20);
+	EXPECT(tallest > 20000.0 && tallest < 40000.0);
+	EXPECT(sky.Roads.size() > 1000 && sky.Roads.size() < 1500);
+	EXPECT(sky.Lamps.size() > 1000 && sky.Lamps.size() < 3000);
+	int lamps[static_cast<int>(CarLight::Count)] = {};
 	for (const SkyLamp& l : sky.Lamps)
 	{
-		EXPECT(!Skyline::OnPlot(l.At.x, l.At.y, 0.0));
+		++lamps[static_cast<int>(l.Kind)];
+		EXPECT(!Inside(plan.Whole, l.At, -50.0));
 	}
+	EXPECT(std::all_of(std::begin(lamps), std::end(lamps), [](int n) { return n > 30; }));
+	Joins(sky, plan);
 
-	// A fire on every side, and never so many columns in one direction that they pile up on the screen.
-	EXPECT(sky.Fires.size() == static_cast<size_t>(Skyline::FireCount));
+	// A fire on every side, none in the plan, and never so many columns in one direction that they pile up on the screen.
+	EXPECT(sky.Fires.size() == static_cast<size_t>(Skyline::FireCount) && sky.Smokes.size() <= 8);
+	EXPECT(sky.Glows.size() == static_cast<size_t>(Skyline::GlowCount)); // as many as M_NightSky has room for
 	const Vec3 eye{Skyline::PlotX, 0, 9000};
+	for (const SkyFire& f : sky.Fires)
+	{
+		EXPECT(!Inside(plan.Whole, f.Base, 2000.0));
+	}
 	for (int look = 0; look < 72; ++look)
 	{
 		const double angle = look * Pi / 36.0;
@@ -165,8 +308,75 @@ void Horizon()
 		EXPECT(inView);
 		EXPECT(across <= 3);
 	}
-	const Skyline again;
+	const Skyline again(plan);
 	EXPECT(again.Blocks.size() == sky.Blocks.size() && again.Blocks.back().Centre.x == sky.Blocks.back().Centre.x);
+}
+
+/** What stands beyond the last street all around does not hang on the plan, so a tower moved today moves no skyline. */
+void SameFarAway(const Skyline& a, const Skyline& b)
+{
+	const auto far = [](const Skyline& sky)
+	{
+		std::vector<double> places;
+		for (const SkyBlock& block : sky.Blocks)
+		{
+			if (std::max(std::fabs(block.Centre.x), std::fabs(block.Centre.y)) > 40000.0 && block.Kind != District::Burning && block.Kind != District::Whole)
+			{
+				places.push_back(block.Centre.x * 3.0 + block.Centre.y);
+			}
+		}
+		return places;
+	};
+	const std::vector<double> one = far(a), other = far(b);
+	std::printf("%zu and %zu boxes far away\n", one.size(), other.size());
+	EXPECT(std::fabs(static_cast<double>(one.size()) / static_cast<double>(other.size()) - 1.0) < 0.05);
+}
+
+void Beams(const CityLayout& city)
+{
+	const std::vector<Frame> beams = FindBeams(city);
+	EXPECT(beams.size() > 10 && beams.size() <= static_cast<size_t>(MostBeams));
+	for (size_t n = 0; n < beams.size(); ++n)
+	{
+		EXPECT_NEAR(Length(beams[n].X), 1.0, 1e-9);
+		EXPECT(beams[n].X.z < 0.0 && Inside(city.Plan.Play, beams[n].Origin, 1600.0)); // down on the road
+		for (size_t other = 0; other < n; ++other)
+		{
+			EXPECT(Length(beams[n].Origin - beams[other].Origin) >= 700.0);
+		}
+	}
+}
+
+void Hours()
+{
+	const auto light = [](const Vec3& colour) { return colour.x * 0.3 + colour.y * 0.59 + colour.z * 0.11; };
+	const HourLook night = LookOfHour(0.0), dusk = LookOfHour(1.0);
+	EXPECT(night.Moon == 1.0 && night.SkyLight == 1.0 && light(night.High) == 0.0 && light(night.Low) == 0.0 && light(night.Band) == 0.0);
+	EXPECT(dusk.Moon == 0.0 && dusk.Photo == 0.0);
+	EXPECT(dusk.High.z > dusk.High.y * 2.0 && dusk.High.y > dusk.High.x); // deep blue
+	EXPECT(dusk.Band.x > dusk.Band.y * 2.0 && dusk.Band.y > dusk.Band.z * 2.0);
+	EXPECT(light(dusk.Low) < 0.15 && light(dusk.High) < 0.05); // a lit window gives 0.5 to 2
+	for (double hour = 0.0; hour < 1.0; hour += 0.05)
+	{
+		const HourLook now = LookOfHour(hour), later = LookOfHour(hour + 0.05);
+		EXPECT(later.Moon < now.Moon && later.Photo < now.Photo && later.SkyLight < now.SkyLight);
+		EXPECT(light(later.High) > light(now.High) && light(later.Haze) > light(now.Haze) && light(later.Mist) > light(now.Mist) && light(later.Floor) > light(now.Floor));
+	}
+	EXPECT(LookOfHour(-1.0).Moon == 1.0 && LookOfHour(7.0).Moon == 0.0);
+
+	// How much of a light is left of it in the haze of a street and on the way down from a top floor.
+	const auto left = [](double from, double to, double far)
+	{
+		const auto layer = [&](double density, double falloff)
+		{
+			const double fall = falloff * (to - from) / 1000.0;
+			return density / 1000.0 * std::exp2(-falloff * from / 1000.0) * (std::fabs(fall) > 1e-4 ? (1.0 - std::exp2(-fall)) / (fall * std::log(2.0)) : 1.0) * far;
+		};
+		return std::exp2(-layer(CityAir::Density, CityAir::Falloff) - layer(CityAir::DustDensity, CityAir::DustFalloff));
+	};
+	std::printf("the haze leaves %.2f at 100 m down a street, %.2f at 170 m, %.2f of a street 300 m away from the top floor\n", left(165, 165, 10000), left(165, 165, 17000), left(10600, 0, 31800));
+	EXPECT(left(165, 165, 4000) > 0.65 && left(165, 165, 10000) < 0.5 && left(165, 165, 17000) < 0.27);
+	EXPECT(left(10600, 0, 31800) > 0.37);
 }
 }
 
@@ -174,7 +384,12 @@ int main()
 {
 	Timing();
 	Drifting();
-	Places(CityLayout());
-	Horizon();
+	Hours();
+	const CityLayout city;
+	Places(city);
+	Beams(city);
+	Horizon(city.Plan);
+	Horizon(StreetPlan::TheCorner());
+	SameFarAway(Skyline(city.Plan), Skyline(StreetPlan::TheCorner()));
 	return Report();
 }

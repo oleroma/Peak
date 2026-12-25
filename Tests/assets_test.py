@@ -194,19 +194,68 @@ class Importer(unittest.TestCase):
         return sum(type(node).__name__ == "MaterialExpressionTextureSampleParameter2D" for node in self.nodes)
 
     def test_masters_build_and_stay_cheap(self):
-        self.assertEqual(self.samples(self.importer.build_surface), 5)
         self.assertEqual(self.samples(self.importer.build_model), 4)  # the glow only counts where it is switched on
+        # Assets/render/shader.py counts what is really sampled. Here it is only that a graphics card has 16 samplers, some of which Unreal needs.
+        for build, wanted in ((self.importer.build_surface, 6), (self.importer.build_street, 9)):
+            self.samples(build)
+            self.assertEqual(len({node.set["parameter_name"] for node in self.nodes if type(node).__name__.startswith("MaterialExpressionTexture")}), wanted)
 
     def test_shader_code_is_given_all_it_uses(self):
-        self.samples(self.importer.build_surface)
-        known = set(self.surface.NUMBERS) | set(self.surface.COLOURS) | {
-            "Local", "Facing", "AxisX", "AxisY", "AxisZ", "Origin", "Edges", "Pixel", "Texel", "WearNear", "WearFar", "Edge", "Share", "Orm", "Look"}
-        for node in self.nodes:
-            if "code" in node.set:
-                given = {pin.set["input_name"] for pin in node.set["inputs"]}
-                used = (known | given) & set(re.findall(r"(?<![.\w])[A-Za-z]\w*", node.set["code"]))
-                local = {word for word in used if re.search(rf"float\d? [^;]*\b{word}\b\s*[=,;]", node.set["code"])}
+        for build, numbers, colours in ((self.importer.build_surface, self.surface.NUMBERS, self.surface.COLOURS),
+                                        (self.importer.build_street, self.surface.STREET_NUMBERS, self.surface.STREET_COLOURS)):
+            self.samples(build)
+            code = [node.set for node in self.nodes if "code" in node.set]
+            known = set(numbers) | set(colours) | {pin.set["input_name"] for node in code for pin in node["inputs"]}
+            for node in code:
+                given = {pin.set["input_name"] for pin in node["inputs"]}
+                used = known & set(re.findall(r"(?<![.\w])[A-Za-z]\w*", node["code"]))
+                local = {word for word in used if re.search(rf"float\d? [^;]*\b{word}\b\s*[=,;]", node["code"])}
                 self.assertEqual(used - local, given - local)
+            made = {node.set["parameter_name"] for node in self.nodes if "parameter_name" in node.set}
+            self.assertEqual((set(numbers) | set(colours)) - made, {"Mixed"} & set(numbers))
+
+    def test_nanite_draws_no_glass_and_no_guns(self):
+        def mesh(*slots):
+            named = [types.SimpleNamespace(get_editor_property=lambda key, slot=slot: slot) for slot in slots]
+            return types.SimpleNamespace(get_editor_property=lambda field: named)
+
+        def material(kind):
+            return types.SimpleNamespace(get_base_material=lambda: types.SimpleNamespace(get_editor_property=lambda name: kind))
+        blend = self.unreal.BlendMode
+        materials = {"Metal": material(blend.BLEND_OPAQUE), "Leaves": material(blend.BLEND_MASKED), "Glass": material(blend.BLEND_OPAQUE),
+                     "Shine": material(blend.BLEND_TRANSLUCENT)}
+        takes = self.importer.takes_nanite
+        self.assertTrue(takes({"id": "Props/Car"}, mesh("Metal", "Leaves"), materials))
+        self.assertFalse(takes({"id": "Props/Car"}, mesh("Metal", "Glass"), materials))
+        self.assertFalse(takes({"id": "Props/Car"}, mesh("Metal", "Shine"), materials))
+        self.assertFalse(takes({"id": "Weapons/M4A1"}, mesh("Metal"), materials))
+
+    def test_a_new_mesh_recipe_leaves_pictures_and_people_alone(self):
+        importer, signatures = self.importer, []
+        for version in (importer.MESH_VERSION, importer.MESH_VERSION + 1):
+            before, importer.MESH_VERSION = importer.MESH_VERSION, version
+            signatures.append([importer.signature_of({"id": "A/B", "kind": kind, "files": []}) for kind in ("static_mesh", "skeletal_mesh", "surface")])
+            importer.MESH_VERSION = before
+        self.assertEqual([a == b for a, b in zip(*signatures)], [False, True, True])
+
+    def test_what_shines_is_given_all_it_uses(self):
+        shine = importlib.import_module("peak_shine")
+        shine.picture = lambda name: name
+        for waiting in (False, True):  # before the pictures are imported the materials are built without them
+            shine.missing = lambda waiting=waiting: waiting
+            shine.tried.clear()
+            for name, _, build in shine.materials():
+                _, inputs, outputs = shine.SHADERS[name]
+                for tries in (1, len(outputs)):  # when Unreal refuses one node with many results, there is one for each
+                    self.nodes.clear()
+                    build(FakeNode())
+                    codes = [node.set for node in self.nodes if node.set.get("description") == name]
+                    self.assertEqual(len(codes), tries, name)
+                    for code in codes:
+                        self.assertEqual([pin.set["input_name"] for pin in code["inputs"]], [key for key, count in inputs.items() if count or not waiting])
+                        self.assertNotRegex(code["code"], r"Texture2DSample" if waiting else r"chance\.none")
+                        for word in outputs:
+                            self.assertRegex(code["code"], rf"\b{word}\b", name)
 
     def test_every_kind_runs_through(self):
         """Not what Unreal does with it, only that our side has no slip: names, files, materials, expected assets."""
@@ -219,14 +268,14 @@ class Importer(unittest.TestCase):
                 "STAGING": pathlib.Path(folder), "file_at": lambda entry, wanted: path, "assign": lambda *_: None, "check_bounds": lambda *_: None,
                 "finish": lambda asset, signature: made.append(signature), "run_import": lambda staged, *_: made.append(staged.name) or [],
                 "import_texture": lambda data, extension, name, role, *_: f"{name}_{role}{extension}", "master": lambda name: name,
-                "named": lambda assets, kind, where, name: made.append(f"{where}/{name}") or types.SimpleNamespace(get_name=lambda: name),
+                "named": lambda assets, kind, where, name: made.append(f"{where}/{name}") or types.SimpleNamespace(get_name=lambda: name, get_editor_property=lambda field: []),
                 "make_instance": lambda path, parent, textures, scalars, vectors, switches=None: made.append((path, parent, textures)) or path,
                 "ASSETS": types.SimpleNamespace(does_asset_exist=lambda path: True, load_asset=lambda path: path, save_loaded_asset=lambda *_: True)}
             before = {name: getattr(importer, name) for name in changes}
             for name, value in changes.items():
                 setattr(importer, name, value)
             subsystem = types.SimpleNamespace(**{name: lambda *_: anything.Answer() for name in ("get_lod_build_settings", "set_lod_build_settings", "set_nanite_settings",
-                "remove_collisions", "add_simple_collisions", "get_lod_count")}, get_nanite_settings=lambda mesh: types.SimpleNamespace(get_editor_property=lambda name: False))
+                "remove_collisions", "add_simple_collisions", "get_lod_count")}, get_nanite_settings=lambda mesh: FakeNode())
             anything.get_editor_subsystem = lambda kind: subsystem
             fake_pipeline = importer.mesh_options
             importer.mesh_options = lambda *_: None
@@ -237,8 +286,12 @@ class Importer(unittest.TestCase):
                 self.assertIn(("/Game/Peak/Real/Weapons/Gun/MI_Gun_Gun_metal", "M_RealModel", {"ColorMap": "Weapons/Gun_Gun metal_color.png"}), made)
                 importer.import_entry({**entry, "id": "People/Man", "kind": "skeletal_mesh", "parts": {}, "lods": [1.0]})
                 self.assertIn("/Game/Peak/Real/People/Man/SK_Man", made)
-                importer.import_entry(next(entry for entry in fetch.entries() if entry["kind"] == "surface"))
+                surfaces = {entry["id"]: entry for entry in fetch.entries() if entry["kind"] == "surface"}
+                importer.import_entry(surfaces["Surfaces/Concrete"])
                 self.assertEqual(made[-2][1], "M_RealSurface")
+                importer.import_entry(surfaces["Surfaces/Street"])
+                self.assertEqual(made[-2][1], "M_RealStreet")
+                self.assertIn("StreetMap", made[-2][2])
             finally:
                 importer.mesh_options = fake_pipeline
                 for name, value in before.items():
@@ -284,6 +337,10 @@ class Importer(unittest.TestCase):
                         self.assertIn(material[role], paths, entry["id"])
             if entry["kind"] == "surface":
                 self.surface.parameters(entry)
+                self.assertTrue(set(self.surface.switches(entry)) <= {"Cells", "Twice", "Detail", "Relief"})
+                for role, path in entry["materials"]["surface"].items():
+                    self.assertIn(role, self.surface.PICTURES, entry["id"])
+                    self.assertIn(path, paths, entry["id"])
             else:
                 self.assertIn(entry["main"], paths, entry["id"])
             json.dumps(entry)

@@ -1,0 +1,113 @@
+#include "Check.h"
+#include "Lamps.h"
+
+using namespace PeakCore;
+
+static bool Inside(const Block& b, const Vec3& p)
+{
+	const Vec3 in = b.Box.ToLocal(p);
+	return std::fabs(in.x) < b.Half.x && std::fabs(in.y) < b.Half.y && std::fabs(in.z) < b.Half.z;
+}
+
+/** Whether something solid stands around this point, so that the light in it would light nothing. */
+static bool Buried(const CityLayout& city, const Vec3& p, Moment when, const Block* lamp)
+{
+	for (const Block& b : city.Blocks)
+	{
+		const bool together = b.When == Moment::Always || when == Moment::Always || b.When == when;
+		if (&b != lamp && together && b.Material != Surface::Glass && Inside(b, p))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+static void Panels(const CityLayout& city)
+{
+	int lamps = 0, buried = 0, street = 0;
+	for (const Block& b : city.Blocks)
+	{
+		if (!IsPanelLamp(b))
+		{
+			continue;
+		}
+		++lamps;
+		const Vec3 below = b.Box.Origin - b.Box.Z * 8.0; // where PeakCity.cpp hangs the light
+		buried += Buried(city, below, b.When, &b) ? 1 : 0;
+		const LampLook& look = LookOfLamp(city, b.Box.Origin, b.Box.Z);
+		const LampLight light = LightOfLamp(look, b.Half);
+		const bool outdoors = &look == &StreetLamp || &look == &TallStreetLamp;
+		street += outdoors ? 1 : 0;
+		EXPECT(light.Form == LampLight::Shape::Panel && light.Width > 0.0 && light.Length >= light.Width);
+		EXPECT((light.Candela > 200.0) == outdoors);
+		// At the edge of its reach a lamp is dimmer than moonlight, or one would see where its light is cut off.
+		EXPECT(light.Candela * 1.0e4 / (light.Reach * light.Reach) < 1.0);
+	}
+	EXPECT(lamps > 300 && street > 10);
+	EXPECT(buried <= lamps / 50);
+	std::printf("%d panels, %d of them in the street, %d behind something\n", lamps, street, buried);
+
+	// Straight under a street lamp there is as much light as under a ceiling lamp, from twice as high.
+	const LampLight office = LightOfLamp(CeilingLamp, {70, 14, 3}), road = LightOfLamp(StreetLamp, {14, 25, 4}), wide = LightOfLamp(TallStreetLamp, {14, 25, 4});
+	EXPECT_NEAR(office.Candela * 1.0e4 / (330.0 * 330.0), 9.5, 2.5);
+	EXPECT_NEAR(road.Candela * 1.0e4 / (540.0 * 540.0), 11.0, 2.5);
+	EXPECT_NEAR(wide.Candela * 1.0e4 / (850.0 * 850.0), 11.0, 2.5);
+}
+
+static void Shades(const CityLayout& city)
+{
+	const std::vector<ShadeLamp> lamps = ShadeLampsOf(city);
+	int buried = 0;
+	for (const ShadeLamp& lamp : lamps)
+	{
+		EXPECT(lamp.Light.Candela > 0.0 && lamp.Light.Candela < 35.0 && lamp.Light.Reach > 300.0);
+		EXPECT(lamp.Light.Form == LampLight::Shape::Panel ? lamp.Light.Width > 0.0 : lamp.Light.Radius > 0.0);
+		// The glowing box of the lamp itself is around the light. Nothing else may be.
+		for (const Block& b : city.Blocks)
+		{
+			if (b.Prop < 0 && b.Material != Surface::Glass && (b.When == Moment::Always || b.When == lamp.When) && Inside(b, lamp.At))
+			{
+				++buried;
+			}
+		}
+	}
+	EXPECT(lamps.size() > 100);
+	EXPECT(buried <= static_cast<int>(lamps.size()) / 50);
+	std::printf("%d lamps with a shade, %d behind something\n", static_cast<int>(lamps.size()), buried);
+}
+
+static void Shadows()
+{
+	// What throws a shadow by moonlight does so by lamplight. What glows and what is made of glass never does.
+	for (int index = 0; index < static_cast<int>(PropKind::Count); ++index)
+	{
+		const PropKind kind = static_cast<PropKind>(index);
+		EXPECT(!PropShadow(kind) || PropShadowOfLamps(kind));
+	}
+	for (const PropKind kind : {PropKind::TableLamp, PropKind::FloorLamp, PropKind::WallLamp, PropKind::PendantLamp, PropKind::Bulb, PropKind::Candle, PropKind::SedanWindows, PropKind::Portrait})
+	{
+		EXPECT(!PropShadowOfLamps(kind));
+	}
+	EXPECT(PropShadowOfLamps(PropKind::Table) && PropShadowOfLamps(PropKind::OfficeChair) && PropShadowOfLamps(PropKind::Bookcase));
+}
+
+static void Burning()
+{
+	EXPECT_NEAR(LightOfFire(90.0).Candela, 130.0, 0.1);
+	for (double radius = 20.0; radius < 400.0; radius += 20.0)
+	{
+		const FireLight small = LightOfFire(radius), large = LightOfFire(radius + 20.0);
+		EXPECT(large.Candela > small.Candela && large.Radius > small.Radius && large.Reach >= small.Reach && small.Height > small.Radius);
+	}
+}
+
+int main()
+{
+	const CityLayout city;
+	Panels(city);
+	Shades(city);
+	Shadows();
+	Burning();
+	return Report();
+}
