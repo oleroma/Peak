@@ -79,21 +79,17 @@ struct LampLook
 	Vec3 Colour;         // linear. All of them look about as bright at the same strength
 	double Falloff = 2.0; // how fast it fades on the way: at 1 what is near the lamp gets less than twice what the floor gets
 };
-constexpr LampLook CeilingLamp{16.5, 440.0, 1.6, 430.0, {1.0, 0.85, 0.66}, 1.0};
+inline constexpr LampLook CeilingLamp{16.5, 440.0, 1.6, 430.0, {1.0, 0.85, 0.66}, 1.0};
 /** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
  *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
-constexpr LampLook StreetLamp{8.6, 800.0, 1.25, 700.0, {1.0, 0.66, 0.30}}; // sodium
-constexpr LampLook PavementLamp{5.6, 480.0, 0.7, 430.0, {0.80, 0.84, 0.78}}; // over a shop window or in a bus shelter
-constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86}}; // in the bus and the holds, above dark asphalt
+inline constexpr LampLook StreetLamp{8.6, 800.0, 1.25, 700.0, {1.0, 0.66, 0.30}}; // sodium
+inline constexpr LampLook PavementLamp{5.6, 480.0, 0.7, 430.0, {0.80, 0.84, 0.78}}; // over a shop window or in a bus shelter
+inline constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86}}; // in the bus and the holds, above dark asphalt
 
 /** Everything that hangs level and low, outside the standing towers, is in the street. The third tower leans. */
 inline const LampLook& LookOfLamp(const CityLayout& city, const Vec3& at, const Vec3& up)
 {
-	const auto under = [&at](const Frame& tower)
-	{
-		return std::max(std::fabs(at.x - tower.Origin.x), std::fabs(at.y - tower.Origin.y)) < CityLayout::HalfWidth;
-	};
-	if (at.z > 700.0 || up.z < 0.99 || under(city.FrameOf(Region::Alder)) || under(city.FrameOf(Region::Birch)))
+	if (at.z > 700.0 || up.z < 0.99 || city.TowerAt(at) != Region::Street)
 	{
 		return CeilingLamp;
 	}
@@ -209,8 +205,6 @@ inline Drift DustDrift(double seed, double life)
 inline std::vector<Hole> FindHoles(const CityLayout& city)
 {
 	std::vector<Hole> holes;
-	const double tilt = CityLayout::WreckTiltDeg * DegToRad;
-	const Vec3 wreck = Vec3{1000, 0, 0} - Vec3{std::cos(tilt), 0, -std::sin(tilt)} * CityLayout::HalfWidth;
 	for (const Block& b : city.Blocks)
 	{
 		const bool alongX = std::fabs(b.Half.x - CityLayout::Tile * 0.5) < 0.1 && std::fabs(b.Half.y - CityLayout::WallThickness * 0.5) < 0.1;
@@ -219,17 +213,15 @@ inline std::vector<Hole> FindHoles(const CityLayout& city)
 		{
 			continue;
 		}
-		const bool leaning = b.Box.Z.z < 0.999;
-		const Vec3 tower = leaning ? wreck : Vec3{b.Box.Origin.x < 650.0 ? -2430.0 : 3690.0, 0, 0};
 		const Vec3 thin = alongX ? b.Box.Y : b.Box.X;
-		const double out = Dot(b.Box.Origin - tower, thin);
-		if (std::fabs(std::fabs(out) - (CityLayout::HalfWidth - CityLayout::WallThickness * 0.5)) > 1.0)
+		const double in = Dot(city.Inwards(b.Box.Origin, b.Box.Z), thin);
+		if (std::fabs(std::fabs(in) - (CityLayout::Tile - CityLayout::WallThickness) * 0.5) > 1.0)
 		{
 			continue; // not in an outer wall
 		}
 		Hole h;
 		h.At.Origin = b.Box.Origin - b.Box.Z * b.Half.z;
-		h.At.Y = thin * (out > 0.0 ? -1.0 : 1.0);
+		h.At.Y = thin * (in > 0.0 ? 1.0 : -1.0);
 		h.At.Z = b.Box.Z;
 		h.At.X = Cross(h.At.Y, h.At.Z);
 		h.Seed = static_cast<double>(holes.size() % 997) * 1.618;

@@ -14,6 +14,7 @@
 #include "Check.h"
 #include "CityLayout.h"
 #include "PropRig.h"
+#include "ShapeHash.h"
 
 using namespace PeakCore;
 
@@ -412,13 +413,29 @@ void TestRealModels()
 }
 }
 
+/** Assets are found by these numbers, so two models with the same one would swap places. */
+void TestHashes()
+{
+	std::map<uint64_t, int> seen;
+	for (int kind = 0; kind < KindCount; ++kind)
+	{
+		ShapeMesh model = MakePropModel(static_cast<PropKind>(kind), true);
+		const uint64_t hash = ShapeHash(model);
+		EXPECT(seen.emplace(hash, kind).second);
+		EXPECT(ShapeHash(MakePropModel(static_cast<PropKind>(kind), true)) == hash && ShapeHash(model, 2) != hash);
+		model.Vertices.back().At.z += 0.01;
+		EXPECT(ShapeHash(model) != hash);
+	}
+}
+
 int main()
 {
 	TestModels();
+	TestHashes();
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 15421361877972363506ull);
+	EXPECT(Fingerprint(city) == 11911182059651508151ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);

@@ -1,8 +1,14 @@
 // The screens: does everything stay on the picture, fit every controller, and say the right thing at the right time?
 // peak_screen_tests --draw file.json width widths.txt writes every screen out. Tools/screens.py paints them.
 #include "Check.h"
+#include "Cheats.h"
 #include "CityLayout.h"
 #include "Coach.h"
+#include "CornerShot.h"
+#include "CrewSense.h"
+#include "Motion.h"
+#include "ShotKick.h"
+#include "TuneWindow.h"
 #include "MenuRules.h"
 #include "Screens.h"
 
@@ -42,7 +48,7 @@ std::vector<CreditLine> Names()
 Screens::MenuView View(MenuPage page, bool title, const HandsOn& hands)
 {
 	static const char* const names[] = {
-		"Play", "Sensitivity and gyro", "Picture and sound", "Controls", "Back to the last checkpoint", "Start screen", "Credits", "Quit",
+		"Play", "Sensitivity and gyro", "Picture and sound", "Controls", "Debug and tuning", "Back to the last checkpoint", "Start screen", "Credits", "Quit",
 		"Mouse", "Over the sights", "Stick", "Lean by key", "Gyro", "Turning", "Up and down", "Leaning", "Lean follows", "Invert up and down", "Invert lean", "Pause the gyro (ratchet)", "Recentre", "Reset this page",
 		"Graphics", "Brightness", "Field of view", "Camera motion", "Hints", "Volume", "Reset this page", "Back"};
 	static_assert(std::size(names) == static_cast<size_t>(MenuItem::Count));
@@ -132,6 +138,50 @@ Screens::BodyView Hurt()
 	return v;
 }
 
+/** The tuning window with two values changed, in hand or left open beside the game. */
+void DrawTuning(Sheet& sheet, const HandsOn& hands, bool inHand)
+{
+	TuneWindow window;
+	if (inHand)
+	{
+		CornerTuning::HandSpeed.Set(0.8);
+		window.Take();
+		window.Draw(sheet, hands, 0.0);
+		Tuning::ResetAll();
+		return;
+	}
+	Pace::Jog.Set(360.0);
+	LegDrive::BrakeRun.Set(900.0);
+	window.Take();
+	TuneHands keys;
+	keys.PageWidth = sheet.Width;
+	keys.Seconds = 0.016;
+	bool changed = false;
+	const auto down = [&](int way)
+	{
+		keys.Down = way;
+		window.Update(keys, changed);
+		keys.Down = 0;
+		window.Update(keys, changed);
+	};
+	keys.Leap = 1;
+	while (window.GetRows().empty() || window.GetRows()[static_cast<size_t>(window.GetIndex())].Label != "Movement")
+	{
+		window.Update(keys, changed);
+	}
+	keys.Leap = 0;
+	keys.Press = true;
+	window.Update(keys, changed);
+	keys.Press = false;
+	for (int n = 0; n < 9; ++n)
+	{
+		down(1);
+	}
+	window.LetGo();
+	window.Draw(sheet, hands, 0.0);
+	Tuning::ResetAll();
+}
+
 using Painter = std::function<void(Sheet&)>;
 std::vector<std::pair<std::string, Painter>> AllScreens(const HandsOn& hands)
 {
@@ -159,6 +209,8 @@ std::vector<std::pair<std::string, Painter>> AllScreens(const HandsOn& hands)
 				DrawSpeech(s, "They are on this floor.", 940.0);
 				DrawDot(s, 1.0);
 			}},
+		{"tuning", [=](Sheet& s) { DrawTuning(s, hands, true); }},
+		{"tuning beside", [=](Sheet& s) { DrawTuning(s, hands, false); }},
 		{"death", [=](Sheet& s) { DrawDeath(s, Death(hands)); }},
 		{"end", [=](Sheet& s) { DrawEnd(s, {9.0, 1427.0, 212, 71, 6, hands}); }}};
 }
@@ -184,6 +236,23 @@ void TestScreensFit()
 	const Spot& mouse = sheet.Spots[0];
 	EXPECT(mouse.SlideW > 0.0 && mouse.Has(mouse.SlideX, mouse.Y + 5.0));
 	EXPECT_NEAR(mouse.Along(mouse.SlideX + 0.25 * mouse.SlideW), 0.25, 1e-9);
+}
+
+/** Every name stays left of its bar and every note is shown to its end. */
+void TestTuningFits()
+{
+	const Sheet sheet(1920.0, Rule);
+	Tunable::Each([&](const Tunable& one)
+	{
+		const double name = TuneWindow::Pad + 20.0 + sheet.WidthOf(one.Name, Screens::Smallest), value = sheet.WidthOf(one.TextOf(one.Default) + " " + one.Unit, Screens::Smallest);
+		const size_t lines = sheet.Wrap("Default " + one.TextOf(one.Default) + " " + one.Unit + ". " + one.Note, Screens::Smallest, TuneWindow::Wide - 2.0 * TuneWindow::Pad).size();
+		const bool fits = one.Slides() ? name < TuneWindow::BarFrom - 8.0 && value < TuneWindow::Wide - TuneWindow::BarFrom - TuneWindow::BarWide - TuneWindow::Pad - 8.0 : name + value < TuneWindow::Wide - 30.0;
+		if (!fits || lines > 3)
+		{
+			std::printf("  too long: %s / %s\n", one.Section, one.Name);
+			EXPECT(false);
+		}
+	});
 }
 
 void TestMenuReachesEverything()
@@ -435,6 +504,7 @@ int main(int argc, char** argv)
 	}
 	TestScreensFit();
 	TestMenuReachesEverything();
+	TestTuningFits();
 	TestPrompts();
 	TestClearView();
 	TestCoach();

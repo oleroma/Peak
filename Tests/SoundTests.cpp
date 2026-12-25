@@ -506,13 +506,37 @@ static Synth::Clip Played(WeaponId id, uint64_t seed)
 	const Synth::Clip recorded = ReadWav(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size(), Synth::Rate);
 	if (recorded.empty() && missing++ == 0)
 	{
-		std::printf("  no recordings here: the computed shots are tested\n");
+		std::printf("  the recordings in Content/Sounds are not here, only their Git LFS pointers: run git lfs pull\n");
 	}
 	return recorded.empty() ? Synth::Shot(VoiceOf(id), seed) : Synth::Dress(recorded, VoiceOf(id), seed);
 }
 
+/** One clear fault where the recordings are missing, in place of a list of odd ones. */
+static bool HasRecordings()
+{
+	static const bool here = []
+	{
+		const std::string credits = PEAK_CREDITS;
+		std::ifstream file(credits.substr(0, credits.rfind("/Assets/")) + "/Content/Sounds/M4A1_1.wav", std::ios::binary);
+		char head[4] = {};
+		file.read(head, 4);
+		const bool isWave = std::string(head, 4) == "RIFF";
+		if (!isWave)
+		{
+			std::printf("  run git lfs pull: Content/Sounds holds only pointers to the recordings\n");
+		}
+		EXPECT(isWave);
+		return isWave;
+	}();
+	return here;
+}
+
 static void TestShots()
 {
+	if (!HasRecordings()) // the limits below are those of the recordings, not of the computed shots
+	{
+		return;
+	}
 	const auto shot = [](WeaponId id) { return Played(id, 1); };
 	for (int n = 0; n < SoundBank::Guns; ++n)
 	{
@@ -559,6 +583,10 @@ static double Apart(const Synth::Clip& a, const Synth::Clip& b)
 /** Five guns are five sounds, two shots of one are not the same one, and far away the boom is left. */
 static void TestGunsApart()
 {
+	if (!HasRecordings()) // the limits below are those of the recordings, not of the computed shots
+	{
+		return;
+	}
 	double same = 0.0, other = 1e9;
 	for (int a = 0; a < SoundBank::Guns; ++a)
 	{

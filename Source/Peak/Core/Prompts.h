@@ -40,6 +40,8 @@ inline constexpr Entry Buttons[] = {
 	{"crouch", "[C]", "[Circle]", "[B]"},
 	{"jump", "[Space]", "[Cross]", "[A]"},
 	{"reload", "[R]", "[Square]", "[X]"},
+	{"round", "[Mouse 4]", "[R1]", "[RB]"},
+	{"hands", "[F]", "[R3]", "[RS]"},
 	{"weapon", "[Wheel]", "[Triangle]", "[Y]"},
 	{"treat", "[H]", "[D-pad up]", "[D-pad up]"},
 	{"ratchet", "[Tab]", "[L1]", "[LB]"},

@@ -1,10 +1,12 @@
 """Writes Assets/manifest/surfaces.json and what belongs to it in Assets/Built/Surfaces. Only needed to change the choice.
 
     python Tools/assets/make_surfaces.py <folder with clones of the zuujis-cc0 mirrors>
+    python Tools/assets/make_surfaces.py <the same folder> --close   also cuts the close-up pictures out of the largest scans, 360 MB
 
 The pictures come from Poly Haven and ambientCG through the mirrors at github.com/zuujis-cc0, whose files are the unchanged
-originals. Poly Haven has occlusion, roughness and metal in one picture already, for ambientCG they are packed here.
-Three more pictures are drawn here from nothing: the ceiling panels and the map of wear. Needs numpy and Pillow.
+originals. "git clone --filter=blob:none --no-checkout" is enough of a clone. Poly Haven has occlusion, roughness and metal in one picture
+already, for ambientCG they are packed here. The ceiling panels, the map of wear and a stand-in for the map of the street are
+drawn here from nothing. Needs numpy and Pillow.
 """
 import hashlib
 import io
@@ -46,7 +48,7 @@ def mirrors(folder):
 def pick(files, size):
     maps = {}
     for file in files:
-        match = re.search(rf"_{size}K-JPG_(Color|NormalGL|Roughness|Metalness|AmbientOcclusion)\.jpg$|_(diff|nor_gl|arm)_{size}k\.jpg$", file[2])
+        match = re.search(rf"_{size}K-JPG_(Color|NormalGL|Roughness|Metalness|AmbientOcclusion|Displacement)\.jpg$|_(diff|nor_gl|arm|disp)_{size}k\.jpg$", file[2])
         if match:
             maps[match.group(1) or match.group(2)] = file
     return maps
@@ -58,12 +60,13 @@ def described(file):
             "url": f"https://raw.githubusercontent.com/zuujis-cc0/{repository}/{commit}/{path}"}
 
 
-def picture(file):
-    with urllib.request.urlopen(described(file)["url"], timeout=120) as answer:
+def picture(file, mode="L", box=None):
+    with urllib.request.urlopen(described(file)["url"], timeout=300) as answer:
         data = answer.read()
     if hashlib.sha256(data).hexdigest() != file[4]:
         raise ValueError(f"{file[2]} is not the expected file")
-    return numpy.asarray(Image.open(io.BytesIO(data)).convert("L"))
+    image = Image.open(io.BytesIO(data))
+    return numpy.asarray((image.crop(box) if box else image).convert(mode))
 
 
 def built(name):
@@ -101,46 +104,158 @@ def draw_wear():
     Image.fromarray((rgb * 255 + 0.5).astype("uint8")).save(BUILT / "Wear.png", optimize=True)
 
 
+def slope(height, per_pixel):
+    """The two slopes of a height, both in the units of per_pixel, across the seam as well."""
+    return ((numpy.roll(height, -1, 1) - numpy.roll(height, 1, 1)) / (2 * per_pixel), (numpy.roll(height, -1, 0) - numpy.roll(height, 1, 0)) / (2 * per_pixel))
+
+
+def smaller(values, by):
+    h, w = values.shape[0] // by, values.shape[1] // by
+    return values.reshape(h, by, w, by, *values.shape[2:]).mean((1, 3))
+
+
+def save(name, values, **options):
+    Image.fromarray((numpy.clip(values, 0, 1) * 255 + 0.5).astype("uint8")).save(BUILT / name, **options)
+
+
 def draw_ceiling():
-    """Four mineral fibre panels of 60 cm in a thin white grid, with pinholes and the odd water stain."""
-    size, tile = 1024, 120.0
-    cm = (numpy.arange(size) + 0.5) * tile / size
-    x, y = numpy.meshgrid(cm, cm)
-    inside = numpy.minimum(numpy.minimum(x % 60, 60 - x % 60), numpy.minimum(y % 60, 60 - y % 60))
-    grid = numpy.clip((1.2 - inside) / 0.15 + 0.5, 0, 1)
-    gap = numpy.exp(-((inside - 1.35) / 0.16) ** 2)
-    random = numpy.random.default_rng(7)
-    holes = numpy.zeros((size, size))
-    for _ in range(9000):
-        a, b, r = random.integers(0, size), random.integers(0, size), random.uniform(0.7, 2.2)
-        reach = numpy.arange(-3, 4)
-        dent = numpy.exp(-(reach[:, None] ** 2 + reach[None] ** 2 * random.uniform(0.4, 1.0)) / r ** 2)
-        rows, columns = numpy.ix_((a + reach) % size, (b + reach) % size)
-        holes[rows, columns] = numpy.maximum(holes[rows, columns], dent * random.uniform(0.4, 1.0))
-    holes *= (1 - grid) * (inside > 1.6)
-    grain = layered(size, 128, 3, 3) - 0.5
-    height = -0.10 * holes - 0.35 * gap + 0.02 * grain * (1 - grid) + 0.15 * grid
-    per_pixel = tile / size
-    slope_x = (numpy.roll(height, -1, 1) - numpy.roll(height, 1, 1)) / (2 * per_pixel)
-    slope_y = (numpy.roll(height, -1, 0) - numpy.roll(height, 1, 0)) / (2 * per_pixel)
-    normal = numpy.stack([-slope_x, slope_y, numpy.ones_like(height)], -1)  # OpenGL: green points up in the picture
-    normal /= numpy.linalg.norm(normal, axis=-1, keepdims=True)
-    stain = numpy.clip(layered(size, 3, 60, 4) * 2.4 - 1.75, 0, 1)
-    ring = numpy.exp(-((stain - 0.12) / 0.07) ** 2) * (1 - grid)
-    shade = 0.80 + 0.05 * grain + 0.05 * grid - 0.35 * holes - 0.45 * gap
-    colour = shade[..., None] * numpy.array([1.0, 0.985, 0.95])
-    colour *= 1 - ring[..., None] * numpy.array([0.12, 0.2, 0.33]) - (stain * (1 - grid))[..., None] * numpy.array([0.05, 0.09, 0.16])
-    srgb = numpy.clip(colour, 0, 1) ** (1 / 2.2)
-    orm = numpy.stack([1 - 0.6 * gap - 0.5 * holes, 0.95 - 0.45 * grid, 0 * grid], -1)
-    for name, data in (("CeilingPanels_Color", srgb), ("CeilingPanels_NormalGL", normal * 0.5 + 0.5), ("CeilingPanels_ORM", orm)):
-        Image.fromarray((numpy.clip(data, 0, 1) * 255 + 0.5).astype("uint8")).save(BUILT / f"{name}.jpg", quality=93, subsampling=0)
+    """60 cm of white mineral fibre board: sand-like grain, pinholes, and the short crooked fissures that swallow the sound."""
+    size, cm = 2048, 60.0
+    per_pixel, random = cm / size, numpy.random.default_rng(7)
+    depth = numpy.zeros((size, size))
+
+    def dent(x, y, r, deep):
+        reach = numpy.arange(-int(r * 1.6 + 2), int(r * 1.6 + 3))
+        rows, columns = numpy.ix_((int(y) + reach) % size, (int(x) + reach) % size)
+        away = numpy.hypot(reach[:, None] - y % 1, reach[None] - x % 1) / r
+        depth[rows, columns] = numpy.maximum(depth[rows, columns], deep * numpy.clip(1.6 - 1.2 * away, 0, 1))
+    for _ in range(5200):
+        dent(*random.random(2) * size, random.uniform(1.0, 2.6), random.uniform(0.3, 0.8))
+    for _ in range(900):
+        x, y = random.random(2) * size
+        way, wide, steps = random.normal(0.3, 0.55), random.uniform(1.6, 4.2), int(random.gamma(2.2, 9.0)) + 3
+        for step in range(steps):
+            r = wide * (0.45 + 0.55 * numpy.sin(numpy.pi * (step + 0.7) / (steps + 0.4))) * random.uniform(0.75, 1.25)
+            dent(x, y, r, random.uniform(0.7, 1.0))
+            way += random.normal(0, 0.38)
+            x, y = x + numpy.cos(way) * wide * 0.8, y + numpy.sin(way) * wide * 0.8
+    grain = layered(size, 256, 3, 3) - 0.5
+    height = -0.12 * depth + 0.03 * grain + 0.02 * (layered(size, 24, 9, 3) - 0.5)
+    across, down = slope(height, per_pixel)
+    normal = numpy.stack([-across, down, numpy.ones_like(height)], -1)  # OpenGL: green points up in the picture
+    normal = smaller(normal / numpy.linalg.norm(normal, axis=-1, keepdims=True), 2)
+    shade = 0.80 + 0.05 * grain + 0.03 * (layered(size, 6, 60, 4) - 0.5) - 0.52 * depth ** 1.5
+    colour = smaller(shade[..., None] * numpy.array([1.0, 0.99, 0.96]), 2)
+    hollow = smaller(depth, 2)
+    save("CeilingPanels_Color.jpg", numpy.clip(colour, 0, 1) ** (1 / 2.2), quality=93, subsampling=0)
+    save("CeilingPanels_NormalGL.jpg", normal * 0.5 + 0.5, quality=93, subsampling=0)
+    save("CeilingPanels_ORM.jpg", numpy.stack([1 - 0.7 * hollow, 0.93 + 0.05 * hollow, 0 * hollow], -1), quality=90, subsampling=0)
 
 
-def main(folder):
+def draw_street():
+    """A stand-in for the map of the street, 5.5 cm a pixel: the channels are described in Content/Python/peak_surface.py."""
+    width, height = 2048, 1232
+    random = numpy.random.default_rng(12)
+    cm = 11300.0 / width
+    x, y = numpy.meshgrid(numpy.arange(width) * cm, numpy.arange(height) * cm)
+    cut = lambda values: values[:height, :width]  # noqa: E731
+    mended = numpy.zeros((height, width))
+    for _ in range(70):  # trenches and squares that were dug up and filled
+        long, wide = random.uniform(120, 900), random.uniform(60, 220)
+        a, b = (long, wide) if random.random() < 0.5 else (wide, long)
+        inside = numpy.minimum(a / 2 - abs(x - random.uniform(0, 11300)), b / 2 - abs(y - random.uniform(0, 6800)))
+        mended = numpy.maximum(mended, numpy.clip(inside / cm + 0.5, 0, 1))
+    crack = numpy.zeros((height, width))
+    for _ in range(150):
+        px, py, way = random.uniform(0, width), random.uniform(0, height), random.uniform(0, 2 * numpy.pi)
+        for _ in range(int(random.gamma(2.0, 90.0))):
+            way += random.normal(0, 0.16)
+            px, py = px + 0.5 * numpy.cos(way), py + 0.5 * numpy.sin(way)
+            i, j = int(py) % height, int(px) % width
+            crack[i, j] = max(crack[i, j], random.uniform(0.3, 0.5))
+            if random.random() < 0.004:
+                way += random.choice((-1, 1)) * random.uniform(0.6, 1.3)
+    marks = numpy.zeros((height, width))
+    for lane in numpy.arange(260, 6800, 340):  # where the wheels run, a little darker
+        for side in (-75, 75):
+            marks = numpy.maximum(marks, 0.22 * numpy.exp(-((y - lane - side) / 26) ** 2))
+    for _ in range(26):  # someone braked
+        start, lane, length, bend = random.uniform(0, 10000), random.uniform(200, 6600), random.uniform(300, 1300), random.uniform(-2e-4, 2e-4)
+        along = x - start
+        for side in (-72, 72):
+            off = abs(y - lane - side - bend * along ** 2)
+            marks = numpy.maximum(marks, numpy.clip(1.5 - off / 7, 0, 1) * numpy.clip(along / 120, 0, 1) * numpy.clip((length - along) / 40, 0, 1) * 0.85)
+    for _ in range(90):  # oil
+        r = random.gamma(2.0, 9.0)
+        marks = numpy.maximum(marks, random.uniform(0.4, 0.9) * numpy.exp(-((x - random.uniform(0, 11300)) ** 2 + (y - random.uniform(0, 6800)) ** 2) / (2 * r * r)))
+    blotch = cut(layered(width, 14, 70, 5))
+    marks *= 0.6 + 0.8 * cut(layered(width, 90, 71, 3))
+    dust = numpy.clip(1.6 * cut(layered(width, 10, 80, 6)) - 0.68 - 0.5 * marks, 0, 1)
+    low = numpy.clip(0.62 + 0.9 * (cut(layered(width, 16, 90, 4)) - 0.5) + 0.12 * (blotch - 0.5) + 0.05 * (mended > 0.5) - 0.3 * crack, 0, 1)
+    save("Street_StandIn.png", numpy.stack([numpy.maximum(mended, crack), marks, dust, low], -1), optimize=True)
+
+
+# Close-up pictures: set, resolution in K, pixels per centimetre there, the corner of an even stretch, and its size in centimetres.
+CLOSE = {
+    "Paint": ("plastered_wall_02", 8, 36.7, (2784, 5336), 22.0),
+    "Concrete": ("concrete_floor_worn_001", 16, 54.6, (14000, 10360), 18.0),
+    "Asphalt": ("worn_asphalt", 8, 41.0, (6160, 280), 24.0),
+    "Wood": ("oak_veneer_01", 8, 44.8, (3360, 2240), 22.0),
+}
+
+
+def blurred(values, radius):
+    """Around the edges it goes on with the other side."""
+    size = values.shape[0]
+    away = numpy.minimum(numpy.arange(size), size - numpy.arange(size))
+    weight = numpy.exp(-0.5 * (away / radius) ** 2)
+    turn = numpy.fft.fft(weight / weight.sum())
+    return numpy.fft.ifft2(numpy.fft.fft2(values, axes=(0, 1)) * (turn[:, None] * turn[None])[(...,) + (None,) * (values.ndim - 2)], axes=(0, 1)).real
+
+
+def cut_close(sets):
+    """Red and green: the slope, in Unreal's form. Blue: lighter or darker. All without what is broader than a few centimetres, which would show as a repeat."""
+    for name, (source, size, density, corner, cm) in CLOSE.items():
+        side, seam = int(cm * density), int(cm * density * 0.15)
+        box = (*corner, corner[0] + side + seam, corner[1] + side + seam)
+        maps = pick(sets[source], size)
+        colour, normal = picture(maps["diff"], "RGB", box) / 255.0, picture(maps["nor_gl"], "RGB", box) / 127.5 - 1.0
+        tone = numpy.log(numpy.maximum((colour ** 2.2).mean(-1), 1e-3))
+        data = numpy.stack([normal[..., 0], -normal[..., 1], tone], -1)
+        data -= data.mean((0, 1))
+        for _ in range(2):  # what stands over at one side fades into the other, without losing contrast
+            fade = numpy.linspace(0, 1, seam)[:, None, None]
+            data[:seam] = (data[:seam] * fade + data[side:side + seam] * (1 - fade)) / numpy.sqrt(fade ** 2 + (1 - fade) ** 2)
+            data = data[:side].transpose(1, 0, 2)
+        data -= blurred(data, side * 0.09)
+        spread = numpy.sqrt((data ** 2).mean((0, 1)))
+        data = numpy.clip(data / numpy.array([max(spread[:2])] * 2 + [spread[2]]) * 0.27, -1, 1)
+        image = Image.fromarray((data * 127.5 + 127.5).round().astype("uint8")).resize((1024, 1024), Image.LANCZOS)
+        image.save(BUILT / f"Close_{name}.jpg", quality=90, subsampling=0)
+
+
+def packed(maps, name, blue):
+    """Occlusion, roughness and a third picture in one. Without a picture of the occlusion it is made from the height."""
+    rough = picture(maps["Roughness"])
+    third = picture(maps[blue]) if blue in maps else numpy.zeros_like(rough)
+    if "AmbientOcclusion" in maps:
+        shade = picture(maps["AmbientOcclusion"])
+    elif "Displacement" in maps:
+        high = picture(maps["Displacement"]) / 255.0
+        shade = (numpy.clip(1 - 1.5 * numpy.maximum(blurred(high, 6) - high, 0), 0, 1) * 255).astype("uint8")
+    else:
+        shade = numpy.full_like(rough, 255)
+    Image.fromarray(numpy.stack([shade, rough, third], -1)).save(BUILT / name, quality=88)
+
+
+def main(folder, close=False):
     BUILT.mkdir(parents=True, exist_ok=True)
     draw_wear()
     draw_ceiling()
+    draw_street()
     sets, entries = mirrors(folder), []
+    if close:
+        cut_close(sets)
     for name, choice in SURFACES.items():
         source, size = choice["set"], choice.get("k", 1)
         entry = {"id": f"Surfaces/{name}", "kind": "surface", "licence": CC0, "tile_cm": choice["tile_cm"], "max_texture": size * 1024}
@@ -153,14 +268,24 @@ def main(folder):
                 files = {"color": described(maps["diff"]), "normal": described(maps["nor_gl"]), "orm": described(maps["arm"])}
                 entry.update(title=source.replace("_", " ").capitalize(), author="Poly Haven", source=f"https://polyhaven.com/a/{source}", changes="none")
             else:
-                rough = picture(maps["Roughness"])
-                full = numpy.full_like(rough, 255)
-                shade = picture(maps["AmbientOcclusion"]) if "AmbientOcclusion" in maps else full
-                metal = picture(maps["Metalness"]) if "Metalness" in maps else full * 0
-                Image.fromarray(numpy.stack([shade, rough, metal], -1)).save(BUILT / f"{source}_ORM.jpg", quality=88)
-                files = {"color": described(maps["Color"]), "normal": described(maps["NormalGL"]), "orm": built(f"{source}_ORM.jpg")}
+                street = "patch" in choice  # its stones stand out of water and dust, so their height is needed, and nothing on it is metal
+                pack = f"{source}_ORH.jpg" if street else f"{source}_ORM.jpg"
+                packed(maps, pack, "Displacement" if street else "Metalness")
+                files = {"color": described(maps["Color"]), "normal": described(maps["NormalGL"]), "orm": built(pack)}
                 entry.update(title=source, author="ambientCG (Lennart Demes)", source=f"https://ambientcg.com/view?id={source}",
                              changes="occlusion, roughness and metal packed into one picture")
+            if choice["look"].get("ReliefCm"):
+                files["height"] = described(maps.get("disp") or maps["Displacement"])
+        if "patch" in choice:
+            second = pick(sets[choice["patch"]], size)
+            packed(second, f"{choice['patch']}_ORH.jpg", "Displacement")
+            files.update(patch_color=described(second["Color"]), patch_normal=described(second["NormalGL"]), patch_orm=built(f"{choice['patch']}_ORH.jpg"),
+                         street=built("Street_StandIn.png"))
+            entry.update(title=f"{source} and {choice['patch']}", changes="occlusion, roughness and height packed into one picture")
+        if "close" in choice:
+            files["detail"] = built(f"Close_{choice['close']}.jpg")
+            also = f"close-up picture cut out of Poly Haven's {CLOSE[choice['close']][0]} (CC0)"
+            entry["changes"] = also if entry["changes"] == "none" else f"{entry['changes']}; {also}"
         entry["materials"] = {"surface": {role: file["path"] for role, file in files.items()}}
         entry["look"] = choice.get("look", {})
         entry["files"] = list(files.values())
@@ -172,4 +297,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--close" in sys.argv)

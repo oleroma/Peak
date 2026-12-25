@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/CityLayout.h"
+#include "Core/Lamps.h"
 #include "Core/Skyline.h"
 #include "GameFramework/Actor.h"
 #include "PeakCity.generated.h"
@@ -10,6 +11,7 @@ class APeakOutdoor;
 class APeakProps;
 class APeakSkyline;
 class UInstancedStaticMeshComponent;
+class ULocalLightComponent;
 class UMaterialInstanceDynamic;
 class USpotLightComponent;
 struct FHitResult;
@@ -37,13 +39,26 @@ public:
 	/** Every lamp and lit window in the city. */
 	void SetPower(bool bOn);
 	bool HasPower() const { return bPower; }
-	/** Tips the standing Cedar over its eastern edge. */
+	/** Lamps with real sizes and units that all throw shadows, or the spot lights of the lower levels, which end at the floor by themselves. */
+	void SetRealLamps(bool bReal);
+	/** Tips the standing Cedar over its north-western corner. */
 	void SetCedarTilt(double Degrees);
 
 	/** Breaks a window pane. */
 	void Shatter(const FHitResult& Hit);
 
 private:
+	/** A lamp has a spot light for the lower levels and one of real size for the higher ones. Only one of the two shines. */
+	struct FLamp
+	{
+		PeakCore::Moment When = PeakCore::Moment::Always;
+		float Brightness = 0.0f;  // of the spot light when nothing is wrong
+		PeakCore::LampLight Real;
+		FTransform Place;         // of the one of real size, which shines along x and is longest along z
+		float Fault = 1.0f;       // what a damaged supply leaves of it, 0 when it is out
+		float Sag = 1.0f;         // what a shaking building leaves of it
+	};
+
 	/** A lamp whose supply was damaged. Light and tube go dark together. */
 	struct FFaultyLamp
 	{
@@ -53,21 +68,28 @@ private:
 		FTransform Tube;
 		PeakCore::LampFault Fault = PeakCore::LampFault::None;
 		double Seed = 0.0;
-		float Brightness = 0.0f; // of the light when nothing is wrong
-		float Level = 1.0f; // of the light, 0 when it is out
 	};
 
-	/** Real light under the ceiling lamps among these instances. Windows and small bulbs only glow. */
+	/** Light under the ceiling lamps among these instances. Windows and small bulbs only glow. */
 	void AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool bCanFail);
+	/** Lamps on tables, on stands and on cords. On the lower levels only their shades glow. */
+	void AddShadeLamps();
+	ULocalLightComponent* MakeRealLight(const FLamp& Lamp);
+	/** Switches and sets both lights of a lamp. Costs nothing when nothing changed. */
+	void ShowLamp(int32 Index);
+	bool IsPresent(PeakCore::Moment When) const;
 	/** How much of the power there is, 0 to 1, while the building shakes. */
 	void DimLamps(float Power, const FVector& Eye);
+	/** Gives the tubes, windows and screens the light that ShownPower and bPower leave them. */
+	void ShowPower();
 	/** Shows what belongs to the present moment, with or without power. */
 	void Refresh();
 	bool IsPresent(int32 Mesh) const;
 
-	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Lamps;
-	TArray<int32> LampMeshes; // the mesh each lamp hangs from
-	TArray<float> LampBrightness;
+	TArray<FLamp> Lamps;
+	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> SpotLights; // one per lamp, null for those that only glow on the lower levels
+	UPROPERTY() TArray<TObjectPtr<ULocalLightComponent>> RealLights; // one per lamp, none at all until a level wants them
+	bool bRealLamps = false;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> LitLooks; // of tubes, windows and screens
 	TArray<FLinearColor> LitColors;
 	TSet<int32> Dimmed;
@@ -82,7 +104,7 @@ private:
 	UPROPERTY() TObjectPtr<APeakSkyline> Horizon; // the rest of the city
 
 	UPROPERTY()
-	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn, then again for the other finish, for what is drawn as a model and for rods
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn, then again for the other finish, for lamps, for what is drawn as a model and for rods
 
 	TUniquePtr<PeakCore::CityLayout> City;
 };

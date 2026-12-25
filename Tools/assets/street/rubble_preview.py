@@ -1,0 +1,170 @@
+"""Draws what Core/RubblePiles.h puts down, in plain colours: the shape is what counts here.
+
+    python Tools/assets/street/rubble_preview.py out.jpg "Pile(foot, 800, 260, 1, out);" --eye 500 900 165 --at 0 0 100
+
+The line of C++ is compiled with the header, so the picture shows what the game gets. `foot` is the world: cm, x east, y south
+(towards the viewer), z up. Several lines may be given. Without --eye the camera stands at eye height before the whole.
+"""
+import argparse
+import math
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+import street_lib as s  # noqa: E402  first: it brings Blender
+import bpy  # noqa: E402
+import mathutils  # noqa: E402
+import json  # noqa: E402
+
+DUMP = """#include "RubblePiles.h"
+#include <cstdio>
+using namespace PeakCore;
+int main()
+{
+	PlacedList out;
+	const Frame foot;
+	%s
+	for (const Placed& p : out)
+	{
+		std::printf("%%s", p.Model);
+		for (const Vec3& v : {p.At.Origin, p.At.X, p.At.Y, p.At.Z, p.Scale, p.Tint})
+			std::printf(" %%.5f %%.5f %%.5f", v.x, v.y, v.z);
+		std::printf("\\n");
+	}
+}
+"""
+PLAIN = {"Face": (.40, .40, .385), "Break": (.47, .455, .43), "Heap": (.40, .39, .375), "Bar": (.17, .075, .045), "Wall": (.52, .50, .44), "Tiles": (.44, .46, .45),
+         "Deck": (.45, .47, .49), "Tin": (.45, .47, .49), "Carpet": (.10, .12, .16), "Cloth": (.32, .18, .11), "Wool": (.5, .38, .18)}
+
+
+def placements(code):
+    with tempfile.TemporaryDirectory() as folder:
+        file = pathlib.Path(folder) / "dump.cpp"
+        file.write_text(DUMP % "\n\t".join(code), encoding="utf-8")
+        subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wshadow", "-Wconversion", "-Werror", f"-I{s.ROOT / 'Source/Peak/Core'}", str(file), "-o", f"{folder}/dump"], check=True)
+        start = time.time()
+        text = subprocess.run([f"{folder}/dump"], check=True, capture_output=True, text=True).stdout
+    print(f"{len(text.splitlines())} pieces in {time.time() - start:.3f} s", flush=True)
+    for line in text.splitlines():
+        name, *n = line.split()
+        n = list(map(float, n))
+        yield name, [n[i:i + 3] for i in range(0, 18, 3)]
+
+
+def material(slot, look):
+    """One even colour for each slot, whatever pictures it has. The tint of a place is the colour of its object."""
+    key = f"plain {slot}" if slot in PLAIN else f"plain {slot} {look.get('tint')}"
+    if key in bpy.data.materials:
+        return bpy.data.materials[key]
+    m = bpy.data.materials.new(key)
+    m.use_nodes = True
+    t, b = m.node_tree, m.node_tree.nodes["Principled BSDF"]
+    colour = PLAIN.get(slot) or look.get("tint", (.03, .04, .04) if slot == "Glass" else (.4, .4, .4))
+    info, mix = t.nodes.new("ShaderNodeObjectInfo"), t.nodes.new("ShaderNodeMix")
+    mix.data_type, mix.blend_type, mix.inputs[0].default_value = "RGBA", "MULTIPLY", 1.0
+    mix.inputs[6].default_value = (*colour, 1)
+    t.links.new(info.outputs["Color"], mix.inputs[7])
+    t.links.new(mix.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = .08 if slot == "Glass" else max(look.get("roughness", .85), .4)
+    b.inputs["Metallic"].default_value = look.get("metallic", 0.0) if slot not in PLAIN else 0.0
+    return m
+
+
+def put(everything, entries, missing=None):
+    """Places the models: one mesh each, however often it is used."""
+    kept, bounds = {}, [mathutils.Vector((1e9,) * 3), mathutils.Vector((-1e9,) * 3)]
+    for name, (p, X, Y, Z, scale, tint) in everything:
+        if name not in entries:
+            if missing is not None:
+                missing.add(name)
+            continue
+        if name not in kept:
+            old = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=str(s.BUILT / entries[name]["main"]))
+            kept[name] = [o for o in bpy.data.objects if o not in old and o.type == "MESH"]
+            for o in kept[name]:
+                o.hide_render = o.hide_viewport = True
+                for slot in o.material_slots:
+                    plain = slot.material.name.split(".")[0]
+                    slot.material = material(plain, entries[name].get("materials", {}).get(plain, {}))
+        flip, m = (lambda v: (v[0], -v[1], v[2])), mathutils.Matrix.Identity(4)
+        for column, axis, k in ((0, X, scale[0]), (1, [-c for c in Y], scale[1]), (2, Z, scale[2])):
+            for row, v in enumerate(flip(axis)):
+                m[row][column] = v * k
+        for row, v in enumerate(flip(p)):
+            m[row][3] = v / 100
+        for o in kept[name]:
+            new = bpy.data.objects.new(name, o.data)
+            new.matrix_world = m @ o.matrix_world
+            new.color = (*tint, 1)
+            bpy.context.scene.collection.objects.link(new)
+            for corner in o.bound_box:
+                w = new.matrix_world @ mathutils.Vector(corner)
+                bounds = [mathutils.Vector(map(min, bounds[0], w)), mathutils.Vector(map(max, bounds[1], w))]
+    return bounds
+
+
+def person(at, colour=(.10, .14, .20)):
+    """Somebody 178 cm tall, for the size of things: a plain figure of round parts."""
+    m = bpy.data.materials.new("person")
+    m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colour, 1)
+    parts = [((0, 0, 167), (9, 10, 12)), ((0, 0, 126), (19, 11, 27)), ((0, 0, 99), (16, 11, 15)), ((-10, 0, 52), (8, 8, 50)), ((10, 0, 52), (8, 8, 50)), ((-24, 2, 114), (5.5, 6, 33)), ((24, 2, 114), (5.5, 6, 33)), ((-11, 6, 5), (6, 13, 5)), ((11, 6, 5), (6, 13, 5))]
+    for c, r in parts:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, location=s.lib.place([a + b for a, b in zip(at, c)]))
+        o = bpy.context.object
+        o.scale = [q / 100 for q in r]
+        o.data.materials.append(m)
+        o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
+
+
+def plain_ground(colour=(.13, .13, .135), z=0.0, reach=400):
+    mesh = bpy.data.meshes.new("Ground")
+    mesh.from_pydata([(-reach, -reach, z), (reach, -reach, z), (reach, reach, z), (-reach, reach, z)], [], [(0, 1, 2, 3)])
+    m = bpy.data.materials.new("Ground")
+    m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colour, 1)
+    m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .9
+    mesh.materials.append(m)
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("Ground", mesh))
+
+
+def scene():
+    s.studio("day", int(os.environ.get("THREADS", "2")))
+    sun = bpy.data.objects["Sun"]
+    sun.data.energy, sun.rotation_euler = 4.0, (math.radians(52), 0, math.radians(48))
+    plain_ground()
+    return {e["id"]: e for m in sorted(s.MANIFESTS.glob("*.json")) for e in json.loads(m.read_text(encoding="utf-8")) if "main" in e}
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("out")
+    a.add_argument("code", nargs="+")
+    a.add_argument("--eye", type=float, nargs=3)
+    a.add_argument("--at", type=float, nargs=3)
+    a.add_argument("--fov", type=float, default=70)
+    a.add_argument("--size", type=int, nargs=2, default=(960, 540))
+    a.add_argument("--samples", type=int, default=20)
+    a.add_argument("--person", type=float, nargs=2, action="append", default=[], help="somebody stands here")
+    o = a.parse_args()
+    entries, missing = scene(), set()
+    lo, hi = put(placements(o.code), entries, missing)
+    if missing:
+        print("no such model:", *sorted(missing))
+    middle, wide = (lo + hi) / 2 * 100, (hi - lo).length * 100
+    at = o.at or (middle.x, -middle.y, max(middle.z * .9, 40))
+    eye = o.eye or (at[0] + wide * .25, at[1] + wide * .62, 165)
+    for x, y in o.person:
+        person((x, y, 0))
+    s.shoot(o.out, eye, at, o.fov, tuple(o.size), o.samples)
+    print(f"box {[round(v * 100) for v in (lo.x, -hi.y, lo.z)]} to {[round(v * 100) for v in (hi.x, -lo.y, hi.z)]}")
+
+
+if __name__ == "__main__":
+    main()

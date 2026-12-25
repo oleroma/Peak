@@ -2,14 +2,15 @@
 #pragma once
 
 #include "PeakMath.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
 /** Difficulty. Making the crew harder or easier should only need these. */
 namespace CrewTuning
 {
-constexpr double NoticeSeconds = 1.1;       // to recognise a whole standing person 10 m ahead
-constexpr double SurpriseSeconds = 0.8;     // from recognising to raising the gun, on average
+inline Tuned NoticeSeconds{"Enemies", "Time to notice you", 1.1, 0.2, 5.0, 0.1, "s", "To recognise a whole standing person 10 m ahead."};
+inline Tuned SurpriseSeconds{"Enemies", "Time to react", 0.8, 0.0, 3.0, 0.05, "s", "From recognising you to raising the gun."};
 /** How far off the aim starts, at least how far that is up close, and how long it takes to shrink to a third. */
 struct AimStart { double MissDeg, MissCm, SettleSeconds; };
 constexpr AimStart Surprised{4.5, 55.0, 1.1}; // the first burst passes a body by
@@ -17,9 +18,9 @@ constexpr AimStart Waiting{1.6, 24.0, 0.35};   // the gun already points at that
 constexpr double ExpectedSeconds = 10.0;      // news older than this no longer keeps a gun on the spot
 constexpr double ExpectedDeg = 20.0;          // and it has to be about where they look
 // How long someone may show how much of themselves to a gun that waits for them. At 1 the trigger is pulled.
-constexpr double DangerPerSecond = 2.8;       // with the whole body in view 9 m away
+inline Tuned DangerPerSecond{"Enemies", "Danger of a peek", 2.8, 0.3, 10.0, 0.1, "/s", "At 1 a waiting gun fires. Whole body in view, 9 m away."};
 constexpr double DangerShareExponent = 0.5;   // half of the body is more than half as dangerous
-constexpr double DangerFades = 0.3;           // seconds in cover until a third is left
+inline Tuned DangerFades{"Enemies", "Danger fades in cover", 0.3, 0.05, 2.0, 0.05, "s", "Until a third of it is left."};
 constexpr double DangerMost = 4.0;
 constexpr double ShortLook = 0.5, LongLook = 0.9; // seconds out of cover in one go
 constexpr double LongLookDanger = 6.0;        // times the usual danger from then on
@@ -29,13 +30,14 @@ constexpr double SamePlaceCm = 60.0;          // across. A head that comes out a
 constexpr double SamePlaceSeconds = 20.0;     // and this long nobody forgets it
 constexpr double HiddenLeast = 0.12;          // out of view for less than this is no new look
 constexpr double HiddenFully = 0.3;           // and from here on it is a whole one
-constexpr double DangerPerRepeat = 0.9;       // the first fast peek is cheap, the third at the same place is not
+inline Tuned DangerPerRepeat{"Enemies", "Same corner again", 0.9, 0.0, 3.0, 0.1, "x", "Added to the danger for each earlier peek at one place."};
 constexpr double WaitingErrorDeg = 0.4;       // what is left of the wander once they have the corner in their sights
 constexpr double WaitingPause = 0.2;         // of the usual pause between two bursts: staying out is what kills
-constexpr double SettledErrorDeg = 0.9;     // what remains after aiming for a long time
-constexpr double HearingScale = 1.0;
-constexpr int MaxShooters = 2;              // the others move or wait while this many fire
-constexpr double HuntSeconds = 30.0;        // how long a lost enemy is looked for without any news
+inline Tuned FirstMiss{"Enemies", "First shots miss by", 1.0, 0.0, 3.0, 0.1, "x", "How far off their aim starts when they meet you."};
+inline Tuned SettledErrorDeg{"Enemies", "Aim wanders", 0.9, 0.0, 4.0, 0.1, "\xC2\xB0", "What is left after aiming for a long time."};
+inline Tuned HearingScale{"Enemies", "Hearing", 1.0, 0.0, 3.0, 0.1, "x", "How far they hear steps, reloads and shots."};
+inline Tuned MaxShooters{"Enemies", "Shoot at once", 2.0, 0.0, 8.0, 1.0, "", "The others move or wait while this many fire."};
+inline Tuned HuntSeconds{"Enemies", "Look for you", 30.0, 5.0, 180.0, 5.0, "s", "Without any news of you."};
 }
 
 enum class CrewMood : uint8_t
@@ -290,7 +292,7 @@ inline double MissDeg(double trackSeconds, double rangeCm, bool expected)
 {
 	const CrewTuning::AimStart& start = expected ? CrewTuning::Waiting : CrewTuning::Surprised;
 	const double close = std::atan2(start.MissCm, rangeCm) * RadToDeg;
-	return Clamp(close, start.MissDeg, 14.0) * std::exp(-trackSeconds / start.SettleSeconds);
+	return CrewTuning::FirstMiss * Clamp(close, start.MissDeg, 14.0) * std::exp(-trackSeconds / start.SettleSeconds);
 }
 
 /** The wander that never goes away. Running helps against it. */

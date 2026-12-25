@@ -6,7 +6,7 @@
 
 namespace PeakCore
 {
-enum class Lesson : uint8_t { None, Leg, Bandage, Reload, Ratchet, Recentre, Weapon, Count };
+enum class Lesson : uint8_t { None, Leg, Bandage, Reload, Ratchet, Recentre, Weapon, Hands, Round, Count };
 
 /** What happens to the player in this moment. */
 struct CoachView
@@ -22,6 +22,10 @@ struct CoachView
 	bool Treating = false, LegOpen = false;
 	int Guns = 0;
 	bool Swapped = false;
+	bool FarHand = false;   // aims round a corner with the gun on the other side's shoulder
+	bool HandsSwapped = false; // by the player
+	bool AtCorner = false;  // hidden behind an edge that the gun could go round, where that has a button
+	bool WentRound = false; // and it did
 };
 
 inline const char* LessonText(Lesson lesson)
@@ -34,6 +38,8 @@ inline const char* LessonText(Lesson lesson)
 	case Lesson::Ratchet: return "Hold {ratchet} to bring your hands back without turning";
 	case Lesson::Recentre: return "{recentre} Make the way you hold it now the middle";
 	case Lesson::Weapon: return "{weapon} Change the gun";
+	case Lesson::Hands: return "{hands} Gun to the other shoulder";
+	case Lesson::Round: return "Hold {round} to shoot round the corner";
 	default: return "";
 	}
 }
@@ -53,6 +59,8 @@ public:
 		Learn(Lesson::Ratchet, v.RatchetHeld);
 		Learn(Lesson::Recentre, v.Recentred);
 		Learn(Lesson::Weapon, v.Swapped);
+		Learn(Lesson::Hands, v.HandsSwapped);
+		Learn(Lesson::Round, v.WentRound);
 
 		if (Now != Lesson::None && (!Needed(Now, v) || Shown > Longest))
 		{
@@ -109,6 +117,8 @@ private:
 		case Lesson::Ratchet: return v.Gyro && Turned > TurnedFar;
 		case Lesson::Recentre: return v.Gyro && Turned > 3.0 * TurnedFar;
 		case Lesson::Weapon: return HadGuns > 1;
+		case Lesson::Hands: return v.FarHand;
+		case Lesson::Round: return v.AtCorner;
 		default: return false;
 		}
 	}

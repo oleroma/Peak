@@ -84,7 +84,7 @@ bool PickLeaningTower(const PeakCore::CityLayout& Layout, FVector& OutFeet)
 	TArray<FVector> Places;
 	for (const PeakCore::NavNode& Node : Layout.Nodes)
 	{
-		if (Node.Where == PeakCore::Region::Wreck && Node.Storey >= 2 && Node.Storey <= 5)
+		if (Node.Where == PeakCore::Region::Wreck && Node.Storey >= 9 && Node.Storey <= 12)
 		{
 			Places.Add(Peak::ToUnreal(Node.Position));
 		}
@@ -128,7 +128,7 @@ void APeakGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 	{
 		for (const PeakCore::Fire& Fire : CityActor->Layout().Fires)
 		{
-			EffectsActor->AddFire(Peak::ToUnreal(Fire.Position), Fire.Size, PeakCore::RoomAbove(CityActor->Layout(), Fire.Position, 2600.0));
+			EffectsActor->AddFire(CityActor->Layout(), Fire);
 		}
 	}
 	BallisticsActor = PeakGameModeDetail::SpawnFixture<APeakBallistics>(World);
