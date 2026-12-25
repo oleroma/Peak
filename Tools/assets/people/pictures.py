@@ -304,7 +304,9 @@ def main():
         def make(path):
             corridor()
             area((-40, 60, 235), (50, 5, 140), 60, 22, (1, .88, .74))
+            r.lib.peak_outside(0)
             armed("PlayerArms", weapon_name, **pose)
+            r.lib.peak_outside(1)
             lean = np.radians(pose.get("lean", 0))
             shoot(path, (8, 0, 165), (108, 0, 165), fov=fov)
         return make

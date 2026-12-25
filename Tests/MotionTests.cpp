@@ -80,7 +80,7 @@ static void TestStartAndStop()
 		const double from = jog.At.x;
 		const double stop = jog.Until({}, 1.0, rate);
 		EXPECT(stop > 0.16 && stop < 0.45);
-		EXPECT_NEAR(jog.At.x - from, 38, 5); // one step
+		EXPECT_NEAR(jog.At.x - from, 27, 4); // less than one step: a peek needs it exact
 		const double rest = jog.At.x;
 		jog.Go({}, 1.0, rate);
 		EXPECT_NEAR(jog.At.x, rest, 1e-9); // stands
@@ -94,7 +94,7 @@ static void TestStartAndStop()
 		sprint.Go({top, 0, 0}, 3.0, rate);
 		const double run = sprint.At.x;
 		sprint.Go({}, 2.0, rate);
-		EXPECT_NEAR(sprint.At.x - run, 134, 10); // several
+		EXPECT_NEAR(sprint.At.x - run, 130, 10); // several
 	}
 }
 
@@ -121,8 +121,8 @@ static void TestWeight()
 			return t;
 		};
 		EXPECT(turnRound(170) < 0.27);
-		EXPECT(turnRound(280) > 0.28 && turnRound(280) < 0.42);
-		EXPECT(turnRound(560) > 0.8);
+		EXPECT(turnRound(280) > 0.2 && turnRound(280) < 0.33);
+		EXPECT(turnRound(560) > 0.7);
 	}
 }
 

@@ -147,6 +147,22 @@ inline Vec3 SightedHold(WeaponId id)
 	return {ahead, 0.0, -GetWeapon(id).SightHeightCm};
 }
 
+/**
+ * How much farther out and lower the gun is on somebody seen from outside, in the frame of the view. Close to the eye as the
+ * player's own, it would fold the firing arm. Here the stock stands in the shoulder pocket, and the head comes down to it.
+ */
+inline Vec3 ShoulderedHold(WeaponId id, double aimed)
+{
+	const auto between = [aimed](const Vec3& ready, const Vec3& up) { return ready * (1.0 - aimed) + up * aimed; };
+	switch (id)
+	{
+	case WeaponId::Glock17: return {};
+	case WeaponId::AKM: return between({9, 0, 0}, {8, 0, -3});
+	case WeaponId::M870: return between({8, 0, 0}, {2, 0, -3});
+	default: return between({9, 0, 0}, {11, 0, -3});
+	}
+}
+
 /** How far open the action is, 0 to 1, this long after a shot. The gas throws it back, the spring only pushes it home. */
 inline double BoltCycle(WeaponId id, double seconds)
 {

@@ -709,6 +709,7 @@ struct GunHold
 	double Firmness = 0.0;
 	const struct HandHold* Left = nullptr; // where the left hand is while it works on the gun, else on the handguard
 	double Carried = 0.0;  // RunCarry::Share: across the chest the elbows stand out
+	double Shouldered = 0.0; // 1 for somebody seen from outside, whose gun is out at ShoulderedHold: elbow tucked in, wrist straight
 	double Off[2] = {0, 0}; // from BodyBones::Off: hands that do something else
 
 	double Firm(bool left) const { return Clamp(Firmness, 0.0, 1.0) * (1.0 - Clamp(Off[left ? 0 : 1], 0.0, 1.0)); }
@@ -837,18 +838,28 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 		if (firm > 0.0)
 		{
 			const HandHold grip = i == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, i == 0);
-			const ShapeFrame holding = hold.Gun.Inside(grip.At);
-			const Vec3 held = holding.Point(grip.Wrist);
+			ShapeFrame holding = hold.Gun.Inside(grip.At);
+			Vec3 held = holding.Point(grip.Wrist);
+			const double tucked = i == 1 && hold.Id != WeaponId::Glock17 ? hold.Shouldered * (1.0 - hold.Carried) : 0.0;
+			if (tucked > 0.0)
+			{
+				// The shoulder comes up to the stock, and the wrist sinks behind the grip towards the elbow.
+				shoulder += chest.Z * (4.0 * tucked * firm);
+				const Vec3 pivot = holding.Origin;
+				const double turn = 16.0 * tucked * DegToRad;
+				holding = {pivot, RotateAround(holding.X, holding.Y, -turn), holding.Y, RotateAround(holding.Z, holding.Y, -turn)};
+				held = holding.Point(grip.Wrist);
+			}
 			// The shoulder blade slides forward after a far hand.
 			const Vec3 out = held - shoulder;
-			const Vec3 slid = shoulder + Normalized(out) * Clamp((Length(out) - 46.0) * .5, 0.0, 5.0);
+			const Vec3 slid = shoulder + Normalized(out) * (Clamp((Length(out) - 46.0) * .5, 0.0, 5.0) + Clamp((Length(out) - 56.0) * .7, 0.0, 4.0));
 			const double upper = UpperArmLength * 1.04, fore = ForearmLength * 1.06;
 			const double far = std::max(Length(held - slid), 12.0), stretch = std::max(far / (.985 * (upper + fore)), 1.0);
 			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);
 			// Elbows hang under the gun, the firing one a little further out. Those of a pistol spread, so that the shooter sees
 			// it between the forearms and not behind them.
 			const bool pistol = hold.Id == WeaponId::Glock17;
-			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : .62;
+			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : Lerp(.62, .3, tucked);
 			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, pistol ? 1.7 : i == 0 ? 1.0 : 1.3, hold.Carried)) - chest.X * Lerp(.25, .55, hold.Carried);
 			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
