@@ -216,7 +216,7 @@ inline void DoctorsRoom(RoomKit& r)
 	r.On(desk, "Interior/DoctorThings", 4, 14, 76, 190);
 	r.On(desk, "Interior/BooksStack", 34, -20, 76, 10);
 	r.Stand("Interior/ChairOfficeC", -590, 556, Way::West, 24);
-	r.Stand("Interior/ChairVisitor", -640, 372, Way::East, 16);
+	r.Stand("Interior/ChairVisitor", -590, 384, Way::East, 16);
 	r.Put("Interior/ChairVisitor", RoomKit::Tipped(r.At(-520, 350, 33, Way::East, -40), 90));
 	for (const double x : {-770.0, -688.0})
 	{
@@ -227,7 +227,7 @@ inline void DoctorsRoom(RoomKit& r)
 	r.Stand("Interior/CabinetOffice", -470, 214, Way::East);
 	r.Stand("Props/Plant", r.At(-440, 570, RoomKit::Ground, Way::East), {{Surface::White, {-15, -15, 0}, {15, 15, 34}}});
 	r.Put("Interior/PapersLoose", -700, 330, Way::East, 100);
-	r.Put("Interior/BookOpen", -742, 420, Way::East, 40);
+	r.Put("Interior/BookOpen", -600, 300, Way::East, 40);
 	ClinicLampOff(r, -616, 410);
 }
 
@@ -265,11 +265,11 @@ inline void TreatmentHall(RoomKit& r)
 	bare.Ceiling = "CeilingConcrete";
 	r.Room(-1200, -400, Torn, 6, bare);
 	r.DoorFrames(-1170, -390, 0, 210, "Interior/DoorFrame90", nullptr, {0.86, 0.9, 0.9});
-	r.DoorLeaf("Interior/DoorOffice", -610, 6, Way::West, false, 92, 110, ClinicLeaf);
+	r.DoorLeaf("Interior/DoorOffice", -610, 6, Way::West, true, 171, 110, ClinicLeaf);
 
 	r.Hang("Interior/XrayBoxOn", -478, 0, 152, Way::West);
 	r.Stand("Interior/ExamCouch", -462, -286, Way::South);
-	r.Stand("Interior/StoolClinic", -500, -120, Way::East);
+	r.Stand("Interior/StoolClinic", -516, -166, Way::East);
 	r.Stand("Interior/CurtainClinicOpen", -632, -308, Way::South);
 	r.Stand("Interior/MonitorPatient", -426, -152, Way::South, -20);
 
@@ -284,7 +284,7 @@ inline void TreatmentHall(RoomKit& r)
 	// The last one was thrown towards the gap, and its paper leads there.
 	r.Stand("Interior/ExamCouch", -930, -330, Way::East, -13);
 	r.Put("Interior/PaperStrip", -1010, -190, Way::West, -14);
-	r.Stand("Interior/CurtainClinicTorn", -1000, -196, Way::East, -3);
+	r.Stand("Interior/CurtainClinicTorn", -960, -212, Way::East, -3);
 	r.Put("Interior/DripStand", RoomKit::Leaning(r.At(-1060, -110, 9, Way::East, 200), 83));
 	r.Put("Interior/StoolClinic", RoomKit::Tipped(r.At(-960, -96, 18.5, Way::East, 50), 90));
 	r.Put("Interior/TrayInstruments", RoomKit::Leaning(r.At(-900, -120, 1, Way::East, 40), 4));
@@ -307,8 +307,7 @@ inline void TreatmentHall(RoomKit& r)
 	ClinicLampOff(r, -700, -100);
 	ClinicLampOff(r, -500, -200);
 
-	r.Hang("Interior/DispensersWall", -716, 0, 138, Way::West);
-	r.Stand("Interior/BinPedal", -760, -24, Way::West);
+	r.Stand("Interior/BinPedal", -790, -24, Way::West);
 	r.OnFloor("Marks/DragMarks", -1040, -230, 90, 260, 80, 0.9);
 	r.OnFloor("Marks/DustSpread", -1040, -200, 300, 340, 0, 0.9);
 	r.OnFloor("Marks/DustFootprints", -760, -110, 110, 300, 90, 0.7);
