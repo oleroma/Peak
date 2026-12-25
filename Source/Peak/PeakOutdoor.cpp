@@ -71,7 +71,15 @@ UMaterialInterface* APeakOutdoor::MaterialFor(FName Slot, bool bVehicle)
 	return nullptr;
 }
 
-void APeakOutdoor::Build(const PeakCore::CityLayout& City)
+void APeakOutdoor::SetPower(bool bOn)
+{
+	for (int32 Index = 0; Index < Lit.Num(); ++Index)
+	{
+		Lit[Index]->SetVectorParameterValue(TEXT("Emissive"), bOn ? LitColors[Index] : FLinearColor::Black);
+	}
+}
+
+void APeakOutdoor::Build(const PeakCore::PlacedList& Things, const TCHAR* What)
 {
 	const double Started = FPlatformTime::Seconds();
 	struct FBatch
@@ -82,7 +90,7 @@ void APeakOutdoor::Build(const PeakCore::CityLayout& City)
 	};
 	TMap<FName, FBatch> Found; // by the name of the model
 	TSet<FName> Missing;
-	for (const PeakCore::Placed& Place : City.Outdoor)
+	for (const PeakCore::Placed& Place : Things)
 	{
 		const FName Name(UTF8_TO_TCHAR(Place.Model));
 		FBatch* Batch = Found.Find(Name);
@@ -133,14 +141,23 @@ void APeakOutdoor::Build(const PeakCore::CityLayout& City)
 		for (int32 Slot = 0; Slot < Batch.Mesh->GetStaticMaterials().Num(); ++Slot)
 		{
 			// A slot the importer already gave a material of its own keeps it.
-			const UMaterialInterface* Now = Batch.Mesh->GetMaterial(Slot);
+			UMaterialInterface* Now = Batch.Mesh->GetMaterial(Slot);
 			const UMaterial* Base = Now ? Now->GetMaterial() : nullptr;
 			if (!Base || Base->GetName().StartsWith(TEXT("M_RealModel")))
 			{
 				if (UMaterialInterface* Own = MaterialFor(Batch.Mesh->GetStaticMaterials()[Slot].MaterialSlotName, bVehicle))
 				{
 					Mesh->SetMaterial(Slot, Own);
+					continue;
 				}
+			}
+			FLinearColor Glow = FLinearColor::Black;
+			if (Now && !Line.Key.ToString().Contains(TEXT("Candle")) && Now->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Emissive")), Glow) && Glow.GetMax() > 0.0f)
+			{
+				UMaterialInstanceDynamic* Shining = UMaterialInstanceDynamic::Create(Now, this);
+				Mesh->SetMaterial(Slot, Shining);
+				Lit.Add(Shining);
+				LitColors.Add(Glow);
 			}
 		}
 		Mesh->RegisterComponent();
@@ -157,5 +174,5 @@ void APeakOutdoor::Build(const PeakCore::CityLayout& City)
 	{
 		UE_LOG(LogPeakOutdoor, Warning, TEXT("%s is not imported, its places stay empty"), *Name.ToString());
 	}
-	UE_LOG(LogPeakOutdoor, Log, TEXT("%d outdoor models of %d kinds, built in %.2f s"), Count, Batches.Num(), FPlatformTime::Seconds() - Started);
+	UE_LOG(LogPeakOutdoor, Log, TEXT("%d %s models of %d kinds, built in %.2f s"), Count, What, Batches.Num(), FPlatformTime::Seconds() - Started);
 }

@@ -333,8 +333,19 @@ def build_smoke(graph):
     peak_fire.build_smoke(graph)
 
 
+def build_mark(graph):
+    import peak_marks
+    peak_marks.build_stain(graph)
+
+
+def build_mark_cover(graph):
+    import peak_marks
+    peak_marks.build_cover(graph)
+
+
 MASTER_BUILDERS = {"M_RealModel": (3, build_model), "M_RealModelCutOut": (3, build_model_cut_out), "M_RealSurface": (3, build_surface), "M_RealStreet": (2, build_street),
-                   "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke)}
+                   "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke),
+                   "M_RealMark": (1, build_mark), "M_RealMarkCover": (1, build_mark_cover)}
 MADE = {}
 
 
@@ -360,7 +371,7 @@ def master(name):
             if name.startswith("M_RealModel"):
                 material.set_editor_property("used_with_skeletal_mesh", True)
                 material.set_editor_property("used_with_morph_targets", True)
-            optional(material, used_with_static_mesh=True, used_with_nanite=name not in ("M_RealFlames", "M_RealSmoke"))
+            optional(material, used_with_static_mesh=True, used_with_nanite=name not in ("M_RealFlames", "M_RealSmoke", "M_RealMark"))
             build(Graph(material))
             LIB.recompile_material(material)
             finish(material, signature)
@@ -659,13 +670,26 @@ def import_flipbook(entry, folder, name):
     return [make_instance(f"{folder}/MI_{name}", master(parent), textures, scalars, {})]
 
 
-IMPORTERS = {"static_mesh": import_static, "skeletal_mesh": import_skeletal, "surface": import_surface, "flipbook": import_flipbook}
-PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "flipbook": "MI_"}
+def import_mark(entry, folder, name):
+    import peak_marks
+    parent, scalars = peak_marks.parameters(entry)
+    textures = {}
+    for role, path in entry["materials"]["mark"].items():
+        if role in ROLES:
+            picture = file_at(entry, path)
+            textures[f"{role.capitalize()}Map"] = import_texture(picture.read_bytes(), picture.suffix.lower(), picture.stem, role, "WORLD", entry.get("max_texture", 0))
+    if parent == "M_RealMark":
+        textures.pop("NormalMap", None)
+    return [make_instance(f"{folder}/MI_{name}", master(parent), textures, scalars, {})]
+
+
+IMPORTERS = {"static_mesh": import_static, "skeletal_mesh": import_skeletal, "surface": import_surface, "flipbook": import_flipbook, "mark": import_mark}
+PREFIXES = {"static_mesh": "SM_", "skeletal_mesh": "SK_", "surface": "MI_", "flipbook": "MI_", "mark": "MI_"}
 
 
 def signature_of(entry):
     """Changes with everything that can change the asset, but not with its credits."""
-    kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "changes", "files")}
+    kept = {key: value for key, value in entry.items() if key not in ("title", "author", "licence", "source", "sources", "changes", "files", "decor")}
     files = list(entry["files"])
     if "street" in entry.get("materials", {}).get("surface", {}):
         files += (street_map() or {"files": []})["files"]

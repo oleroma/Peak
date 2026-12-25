@@ -40,8 +40,10 @@ class Shelf:
             raise RuntimeError("PeakCity.cpp has other surfaces than looks.py knows")
         self.real_names, self.looks = names, [(row[0], *(float(value) for value in row[1:])) for row in looks]
         manifest = root / "Assets" / "manifest"
-        self.surfaces = {entry["id"].split("/")[1]: entry for entry in json.loads((manifest / "surfaces.json").read_text(encoding="utf-8"))}
-        self.props = {entry["id"]: entry for file in (*(manifest / f"{kind}.json" for kind in ("props", "people", "weapons")), *sorted(manifest.glob("street_*.json")))
+        self.surfaces = {entry["id"].split("/")[1]: entry for file in ("surfaces.json", "finishes.json") for entry in json.loads((manifest / file).read_text(encoding="utf-8"))}
+        self.finishes = {}  # which kinds of block are linings, and of what
+        self.marks = {entry["id"]: entry for entry in json.loads((manifest / "marks.json").read_text(encoding="utf-8"))}
+        self.props = {entry["id"]: entry for file in (*(manifest / f"{kind}.json" for kind in ("props", "people", "weapons")), *sorted(manifest.glob("street_*.json")), *sorted(manifest.glob("interior_*.json")))
                       for entry in json.loads(file.read_text(encoding="utf-8"))}
         self.fires = json.loads((manifest / "fire.json").read_text(encoding="utf-8"))
         source = (root / "Content" / "Python" / "peak_fire.py").read_text(encoding="utf-8")
@@ -74,8 +76,8 @@ class Shelf:
 
     def on_blocks(self, kind, other, own_light, which):
         """The material of these blocks, all of one kind, and what each of them glows for bounced light where it does."""
-        surface = self.real_names[other][kind]
-        name, *colour, roughness, _ = self.looks[kind]
+        surface = self.finishes.get(kind) or self.real_names[other][kind]
+        name, *colour, roughness, _ = self.looks[kind if kind < len(self.looks) else 0]
         if surface:
             run, shine = self.pixels.surface(self.surfaces[surface]), None
             base, _ = self.pixels.mean(run, which[::max(1, len(which) // 300)], 24)
@@ -282,6 +284,21 @@ class Shelf:
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
             s.finish(surface)
         return self.once(f"{entry['id']} {name} {fill:.3f}", build)
+
+    def mark(self, name):
+        """M_Mark and M_MarkCover of peak_assets.py: soot and cracks darken what lies under them, torn plaster hides it."""
+        entry = self.marks[name]
+        given = entry["materials"]["mark"]
+
+        def build(s):
+            uv, strength = s.attribute("Card")[0], s.attribute("Strength")[2]
+            colour = s.image(self.path(entry, given["color"]), uv, True)[0] * s.attribute("Tint")[0]
+            cover = s.image(self.path(entry, given["mask"]), uv)[0][0] * strength
+            if entry["how"] == "cover":
+                s.finish(s.mix(s.clear(), self.seen(s, s.principled(colour, given.get("roughness", 0.95)), colour), s.saturate(cover)))
+            else:
+                s.finish(s.node("ShaderNodeBsdfTransparent", {"Color": colour * cover + (1.0 - cover)}).outputs[0])
+        return self.once(name, build)
 
     # ------------------------------------------------------------ slots that every place colours for itself
 

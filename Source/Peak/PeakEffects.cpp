@@ -715,7 +715,7 @@ void APeakEffects::BulletMark(const FVector& At, const FVector& Normal, PeakCore
 void APeakEffects::Stamp(UInstancedStaticMeshComponent* Mesh, int32& Next, int32 Limit, const FVector& At, const FVector& Normal, double RadiusCm)
 {
 	// A disc a millimetre thick. Each lies at a slightly different height so overlapping ones do not flicker.
-	const double Lift = 0.05 + 0.0004 * (Next % 200);
+	const double Lift = 0.55 + 0.0004 * (Next % 200); // above paint and floorboards (Core/Indoors.h), which are thinner than that and stop no bullet
 	FTransform Disc(FRotationMatrix::MakeFromZ(Normal).ToQuat(), At + Normal * Lift, FVector(RadiusCm / 50.0, RadiusCm / 50.0, 0.001));
 	if (bMarkCards)
 	{

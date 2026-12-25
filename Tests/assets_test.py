@@ -186,6 +186,7 @@ class Importer(unittest.TestCase):
         sys.modules["unreal"] = cls.unreal
         cls.importer = importlib.import_module("peak_assets")
         cls.surface = importlib.import_module("peak_surface")
+        cls.marks = importlib.import_module("peak_marks")
         cls.importer.plain_texture = lambda role: role
 
     def samples(self, build):
@@ -213,6 +214,14 @@ class Importer(unittest.TestCase):
                 self.assertEqual(used - local, given - local)
             made = {node.set["parameter_name"] for node in self.nodes if "parameter_name" in node.set}
             self.assertEqual((set(numbers) | set(colours)) - made, {"Mixed"} & set(numbers))
+
+    def test_marks_are_given_all_they_use(self):
+        for build, pictures in ((self.marks.build_stain, {"ColorMap", "MaskMap"}), (self.marks.build_cover, {"ColorMap", "MaskMap", "NormalMap"})):
+            self.samples(build)
+            self.assertEqual({node.set["parameter_name"] for node in self.nodes if type(node).__name__.startswith("MaterialExpressionTextureS")}, pictures)
+            for code in [node.set for node in self.nodes if "code" in node.set]:
+                for pin in code["inputs"]:
+                    self.assertRegex(code["code"], rf"\b{pin.set['input_name']}\b")
 
     def test_nanite_draws_no_glass_and_no_guns(self):
         def mesh(*slots):
@@ -329,6 +338,12 @@ class Importer(unittest.TestCase):
                 importer.import_entry(surfaces["Surfaces/Street"])
                 self.assertEqual(made[-2][1], "M_RealStreet")
                 self.assertIn("StreetMap", made[-2][2])
+                marks = {entry["id"]: entry for entry in fetch.entries() if entry["kind"] == "mark"}
+                for mark, parent, pictures in (("Marks/SootFan", "M_RealMark", {"ColorMap", "MaskMap"}), ("Marks/DustSpread", "M_RealMarkCover", {"ColorMap", "MaskMap", "NormalMap"})):
+                    made.clear()
+                    importer.import_entry(marks[mark])
+                    instance, master, given = next(one for one in made if isinstance(one, tuple))
+                    self.assertEqual((instance, master, set(given)), (f"/Game/Peak/Real/{mark}/MI_{mark[6:]}", parent, pictures))
             finally:
                 importer.mesh_options = fake_pipeline
                 for name, value in before.items():
@@ -378,6 +393,12 @@ class Importer(unittest.TestCase):
                 for role, path in entry["materials"]["surface"].items():
                     self.assertIn(role, self.surface.PICTURES, entry["id"])
                     self.assertIn(path, paths, entry["id"])
+            elif entry["kind"] == "mark":
+                self.marks.parameters(entry)
+                self.assertGreater(min(entry["size_cm"]), 0, entry["id"])
+                for role in ("color", "mask", "normal"):
+                    if role in entry["materials"]["mark"]:
+                        self.assertIn(entry["materials"]["mark"][role], paths, entry["id"])
             else:
                 self.assertIn(entry["main"], paths, entry["id"])
             json.dumps(entry)

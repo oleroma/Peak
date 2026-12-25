@@ -7,6 +7,7 @@
 #include "GameFramework/Actor.h"
 #include "PeakCity.generated.h"
 
+class APeakIndoors;
 class APeakOutdoor;
 class APeakProps;
 class APeakSkyline;
@@ -101,6 +102,8 @@ private:
 	UPROPERTY() TObjectPtr<USceneComponent> CedarRoot;
 	UPROPERTY() TObjectPtr<APeakProps> Props;
 	UPROPERTY() TObjectPtr<APeakOutdoor> Outdoor; // fronts, vehicles and rubble by the names of their models
+	UPROPERTY() TObjectPtr<APeakOutdoor> Decor;   // what stands and lies in the rooms
+	UPROPERTY() TObjectPtr<APeakIndoors> Indoors; // paint, paper and floors, and what use and fire left on them
 	UPROPERTY() TObjectPtr<APeakSkyline> Horizon; // the rest of the city
 
 	UPROPERTY()

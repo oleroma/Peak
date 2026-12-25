@@ -42,7 +42,7 @@ def built(source, *folders, mark=""):
     """The program that this source makes. It is compiled again when it or a header in one of the folders has changed."""
     CACHE.mkdir(parents=True, exist_ok=True)
     seen = hashlib.sha256(mark.encode())
-    for path in (source, *(header for folder in folders for header in sorted(folder.glob("*.h")))):
+    for path in (source, *(header for folder in folders for header in sorted(folder.rglob("*.h")))):
         seen.update(path.name.encode())
         seen.update(path.read_bytes())
     tool = CACHE / f"{source.stem}_{seen.hexdigest()[:16]}"
@@ -169,8 +169,17 @@ def show(name, data, matrix=None):
     return thing
 
 
+def with_linings(level, shelf):
+    """The blocks, and behind them CityLayout::Linings as blocks of kinds of their own: paint, paper and floors by the name of their finish."""
+    finishes = sorted({row[0] for row in level["linings"]})
+    shelf.finishes = {len(looks.KINDS) + number: finish for number, finish in enumerate(finishes)}
+    kinds = {finish: kind for kind, finish in shelf.finishes.items()}
+    sheets = [[kinds[finish], 0, *numbers[:18], 0, 0, 0, 0, 1.0, numbers[18]] for finish, *numbers in level["linings"]]
+    return np.array(level["blocks"] + sheets, float)
+
+
 def draw_blocks(level, shelf):
-    blocks = np.array(level["blocks"], float)
+    blocks = with_linings(level, shelf)
     dice = np.random.default_rng(3).random(len(blocks))
     shelf.pixels.set_blocks(blocks, dice)
     # The boxes of lamps glow for the eye alone: what they give the room comes from a light of their size.
@@ -178,8 +187,9 @@ def draw_blocks(level, shelf):
     for number, (kind, other, own_light) in enumerate(kinds.tolist()):
         which = np.nonzero(group.ravel() == number)[0]
         material, shine = shelf.on_blocks(kind, other, bool(own_light), which)
-        thing = boxes_to_mesh(looks.KINDS[kind], blocks, which, dice, material, shine)
-        if looks.KINDS[kind] == "Glass":
+        name = shelf.finishes.get(kind) or looks.KINDS[kind]
+        thing = boxes_to_mesh(name, blocks, which, dice, material, shine)
+        if name == "Glass":
             thing.visible_shadow = False
 
 
@@ -314,14 +324,31 @@ def place(name, mesh, pixels, turn, move, **facts):
     return thing
 
 
-def draw_outdoor(level, shelf, models):
-    """CityLayout::Outdoor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
-    for name, *numbers in level.get("outdoor", ()):
+def draw_placed(places, shelf, models):
+    """CityLayout::Outdoor and Decor. Tint and chance of a place travel in the colour of the object, where the materials find them."""
+    for name, *numbers in places:
         mesh = models.placed(name)
         if mesh:
             numbers = np.array(numbers)
             thing = place(name, mesh, shelf.pixels, numbers[3:12].reshape(3, 3).T * numbers[12:15], numbers[:3], tint=numbers[15:18], seed=numbers[18])
             thing.color = numbers[15:19]
+
+
+def draw_marks(level, shelf):
+    """CityLayout::Marks: soot, cracks and stains. They darken or hide what pixels.py has worked out for the wall below them."""
+    marks = {}
+    for name, *numbers in level["marks"]:
+        marks.setdefault(name, []).append(numbers)
+    for name, rows in marks.items():
+        rows = np.array(rows)
+        middle, right, up = rows[:, :3], rows[:, 3:6] * rows[:, 12, None] * 0.5, rows[:, 9:12] * rows[:, 13, None] * 0.5
+        mesh = quads(name, (np.stack([middle - right - up, middle + right - up, middle + right + up, middle - right + up], 1) * FLIP * 0.01).reshape(-1, 3))
+        corner_layer(mesh, "Card", np.stack([np.stack([rows[:, 14] * u, np.full(len(rows), v)], 1) for u, v in ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))], 1).reshape(-1, 2))
+        corner_layer(mesh, "Strength", np.repeat(rows[:, 15], 4))
+        corner_layer(mesh, "Tint", np.repeat(rows[:, 16:19], 4, 0))
+        mesh.materials.append(shelf.mark(name))
+        thing = show(name, mesh)
+        thing.visible_shadow = thing.visible_diffuse = False
 
 
 def draw_props(level, shelf, models):
@@ -626,7 +653,9 @@ def main():
     draw_blocks(level, shelf)
     models = Models(level, shelf)
     draw_props(level, shelf, models)
-    draw_outdoor(level, shelf, models)
+    draw_placed(level["outdoor"], shelf, models)
+    draw_placed(level["decor"], shelf, models)
+    draw_marks(level, shelf)
     guards = draw_guards(level, shelf, guards_wanted(level, options))
     lights = {}
     draw_lamps(level, lights)

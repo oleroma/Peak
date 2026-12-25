@@ -1,6 +1,7 @@
-// How people who run carry their gun, as others see it: a long one across the chest with the muzzle up to the left, a
-// pistol close to the chest, both hands on it. It hangs on the chest, so it goes with the turning shoulders, and it is heavy:
-// every step moves it a little and a little late. For the player's own view see Core/Motion.h.
+// How people who run carry their gun, as others see it: a long one with the stock in the shoulder and the muzzle low in front,
+// as soldiers do who may have to shoot at the next corner, and a pistol close to the chest, both hands on it. It hangs on the
+// chest, so it goes with the turning shoulders, and it is heavy: every step moves it a little and a little late. For the
+// player's own view see Core/Motion.h.
 //
 // For one person and frame: Update, Gait::Update with Share() in GaitInput::Carry, then Place with the gun where it would
 // be if nobody ran, and HoldGun with Share() in GunHold::Carried.
@@ -20,7 +21,7 @@ inline bool CarriesAcross(double speed, bool needed, bool carriedNow)
 class RunCarry
 {
 public:
-	/** 0 with the gun at the shoulder, 1 across the chest. */
+	/** 0 with the gun up at the shoulder, 1 down for running. */
 	double Share() const { return Clamp(Way.X, 0.0, 1.0); }
 	/** Up far enough for a shot to go where the eye looks. */
 	bool AtShoulder() const { return Way.X < .04; }
@@ -36,11 +37,14 @@ public:
 
 		const double size = Ramp(speed, 60, 330) * Lerp(.62, 1.0, Ramp(speed, 330, 620)), turn = 2.0 * Pi * phase;
 		const double side = std::cos(turn), step = std::cos(2.0 * turn); // 1 when the right foot lands, 1 when either does
-		Follow(Bob, -2.6 * size * step, dt);
-		Follow(Aside, 1.9 * size * side, dt);
-		Follow(Dips, 5.0 * size * step, dt);
-		Follow(Swings, -5.5 * size * side, dt);
-		Follow(Rolls, 5.0 * size * side, dt);
+		Follow(Bob, -2.6 * size * step, 17.0, dt);
+		Follow(Aside, 1.9 * size * side, 17.0, dt);
+		// It weighs three or four kilos, so it comes after a chest that turns and nods with every step, and swings back past it.
+		const MotionFrame::Tilt turns = RecordedStrides::At(std::max(speed, 60.0), 100.0, phase).Chest;
+		Follow(Yaw, turns.Yaw, 30.0, dt);
+		Follow(Bow, turns.Bow, 36.0, dt);
+		Follow(Roll, turns.Roll, 36.0, dt);
+		Late = {Clamp(Yaw.X - turns.Yaw, -8.0, 8.0) * size, Clamp(Bow.X - turns.Bow, -6.0, 6.0) * size, Clamp(Roll.X - turns.Roll, -6.0, 6.0) * size};
 	}
 
 	/** The gun in the body frame. Raised is where it is at the shoulder, chest is the one of BodyBones. */
@@ -51,7 +55,7 @@ public:
 		{
 			return raised;
 		}
-		const ShapeFrame trunk{chest.Origin, chest.X, chest.Y, chest.Z}, down = trunk.Inside(Swung(Across(id)));
+		const ShapeFrame trunk{chest.Origin, chest.X, chest.Y, chest.Z}, down = trunk.Inside(Swung(RestOf(id)));
 		// The shortest turn from one to the other, and the grip on a flat arc in front of the ribs.
 		const Vec3 twice = Cross(raised.X, down.X) + Cross(raised.Y, down.Y) + Cross(raised.Z, down.Z);
 		const double sine = Length(twice) * .5, cosine = (Dot(raised.X, down.X) + Dot(raised.Y, down.Y) + Dot(raised.Z, down.Z) - 1.0) * .5;
@@ -62,25 +66,34 @@ public:
 	}
 
 	/** Where a gun rests on somebody who runs, in the frame of the upright chest. */
-	static ShapeFrame Across(WeaponId id)
+	static ShapeFrame Across(WeaponId id) { return Lying(RestOf(id), 0.0, 0.0, 0.0); }
+
+private:
+	/** The point of the gun that stays where it is on the chest, the end of the stock or the grip of a pistol, and where the muzzle points. */
+	struct Rest
+	{
+		Vec3 At, Butt;
+		double Left, Down, Roll; // degrees, roll leans the sights out to the front
+	};
+	static Rest RestOf(WeaponId id)
 	{
 		switch (id)
 		{
-		case WeaponId::Glock17: return Pointing({29.0, 2.0, 130.0}, 30.0, 26.0, 28.0);
-		case WeaponId::M870: return Pointing({29.0, 12.5, 130.0}, 62.0, 34.0, 0.0);
-		case WeaponId::MP5A3: return Pointing({29.0, 10.5, 130.0}, 64.0, 34.0, 0.0);
-		default: return Pointing({29.0, 11.0, 130.0}, 64.0, 34.0, 0.0);
+		case WeaponId::Glock17: return {{35.0, 3.0, 121.0}, {}, 12.0, 20.0, 0.0};
+		case WeaponId::AKM: return {{13.0, 11.5, 144.0}, {-31.0, 0, -3.2}, 16.0, 33.0, 0.0};
+		case WeaponId::MP5A3: return {{13.0, 11.5, 143.0}, {-35.0, 0, -5.1}, 16.0, 33.0, 0.0};
+		case WeaponId::M870: return {{11.5, 11.0, 142.0}, {-36.5, 0, -9.0}, 27.0, 28.0, 0.0};
+		default: return {{13.0, 11.5, 143.0}, {-30.2, 0, -5.3}, 16.0, 33.0, 0.0};
 		}
 	}
-
-private:
-	/** Left and up are where the muzzle points, roll leans the sights out to the front. Degrees. */
-	static ShapeFrame Pointing(const Vec3& at, double left, double up, double roll)
+	static ShapeFrame Lying(const Rest& rest, double dips, double swings, double rolls)
 	{
-		ShapeFrame f{at};
-		Turn(f, f.X, roll);
-		Turn(f, {0, 1, 0}, -up);
-		Turn(f, {0, 0, 1}, -left);
+		ShapeFrame f;
+		Turn(f, f.X, rest.Roll);
+		Turn(f, {0, 1, 0}, rest.Down + dips);
+		Turn(f, {0, 0, 1}, -rest.Left + swings);
+		Turn(f, {1, 0, 0}, rolls);
+		f.Origin = rest.At - f.Turn(rest.Butt);
 		return f;
 	}
 	static void Turn(ShapeFrame& f, const Vec3& axis, double degrees)
@@ -90,23 +103,23 @@ private:
 		f.Y = RotateAround(f.Y, about, degrees * DegToRad);
 		f.Z = RotateAround(f.Z, about, degrees * DegToRad);
 	}
-	ShapeFrame Swung(ShapeFrame f) const
+	ShapeFrame Swung(Rest rest) const
 	{
-		f.Origin += Vec3{.35 * std::fabs(Aside.X), Aside.X, Bob.X};
-		Turn(f, {0, 1, 0}, Dips.X);
-		Turn(f, {0, 0, 1}, Swings.X);
-		Turn(f, {1, 0, 0}, Rolls.X);
-		return f;
+		// The shoulder holds a stock where it is, so that only the muzzle goes up and down.
+		const double loose = Length(rest.Butt) > 0.0 ? .35 : 1.0;
+		rest.At += Vec3{.35 * std::fabs(Aside.X), Aside.X, Bob.X} * loose;
+		return Lying(rest, Late.Bow, Late.Yaw, -Late.Roll);
 	}
-	static void Follow(GaitSpring& spring, double target, double dt)
+	static void Follow(GaitSpring& spring, double target, double quick, double dt)
 	{
 		spring.X -= target;
-		spring.Step(17.0, .55, dt);
+		spring.Step(quick, .55, dt);
 		spring.X += target;
 	}
 
 	GaitFollow Wish, Way;
 	double Haste = 19.0;
-	GaitSpring Bob, Aside, Dips, Swings, Rolls;
+	GaitSpring Bob, Aside, Yaw, Bow, Roll;
+	MotionFrame::Tilt Late; // how far the gun is behind the chest
 };
 }

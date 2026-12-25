@@ -17,6 +17,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Materials/Material.h"
 #include "PeakAssets.h"
+#include "PeakIndoors.h"
 #include "PeakOutdoor.h"
 #include "PeakProps.h"
 #include "PeakQuality.h"
@@ -226,7 +227,17 @@ void APeakCity::Build()
 	Outdoor = GetWorld()->SpawnActor<APeakOutdoor>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	if (Outdoor)
 	{
-		Outdoor->Build(*City);
+		Outdoor->Build(City->Outdoor, TEXT("outdoor"));
+	}
+	Decor = GetWorld()->SpawnActor<APeakOutdoor>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Decor)
+	{
+		Decor->Build(City->Decor, TEXT("indoor"));
+	}
+	Indoors = GetWorld()->SpawnActor<APeakIndoors>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Indoors)
+	{
+		Indoors->Build(*City, Dirt);
 	}
 	for (const Block& B : City->Fences) // only people stop here, bullets and glances pass
 	{
@@ -278,6 +289,10 @@ void APeakCity::Refresh()
 	{
 		Props->SetAfterBlast(bAfterBlast);
 		Props->SetPower(bPower);
+	}
+	if (Decor)
+	{
+		Decor->SetPower(bPower);
 	}
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
