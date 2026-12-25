@@ -10,6 +10,7 @@
 class UInstancedStaticMeshComponent;
 class UPointLightComponent;
 class UStaticMesh;
+class UStaticMeshComponent;
 
 /** Blood in the air and on surfaces, bullet marks, dust, tracers, fires, and what blows in through the holes. Instanced, with fixed limits. */
 UCLASS()

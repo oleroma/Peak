@@ -7,6 +7,7 @@
 
 class UHierarchicalInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UStaticMesh;
 
 /** Furniture, cars, rubble and trims. They are only looked at: APeakCity keeps the boxes that stop people and bullets. */

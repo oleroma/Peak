@@ -1286,13 +1286,13 @@ void APeakEffects::AnimateBits(double DeltaSeconds)
 			continue;
 		}
 		P.Position = Next;
-		const int32 Drawn = static_cast<int32>(P.Kind);
-		bDrawn[Drawn] = true;
-		if (Shown[Drawn].IsEmpty())
+		const int32 Sort = static_cast<int32>(P.Kind);
+		bDrawn[Sort] = true;
+		if (Shown[Sort].IsEmpty())
 		{
-			Shown[Drawn].Init(PeakEffectLimits::Hidden, Particles.Num());
+			Shown[Sort].Init(PeakEffectLimits::Hidden, Particles.Num());
 		}
-		FTransform& Place = Shown[Drawn][Index];
+		FTransform& Place = Shown[Sort][Index];
 		if (P.Kind == EBit::Blood)
 		{
 			// Fast drops are drawn out along their way.

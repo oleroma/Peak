@@ -104,6 +104,7 @@ inline constexpr EngineSetting EngineSettings[] = {
 };
 
 constexpr int MostAsh = 72;
+constexpr int MostBeams = 16; // cars whose headlights light the street
 
 /** What the game itself does more or less of. */
 struct QualityProfile
@@ -111,6 +112,7 @@ struct QualityProfile
 	int ShadowedLamps;  // the nearest ceiling lamps throw shadows
 	int ShadowedFires;
 	int FireLights;     // small fires that light their surroundings
+	int HeadLights;     // cars whose headlights light the street, FindBeams in Skyline.h says which
 	int FlameSheets;    // per fire, one behind the other
 	int AshFlakes;      // that fall around the player under the open sky
 	double HitDebris;   // times the usual number of grains and sparks per bullet
@@ -124,10 +126,10 @@ struct QualityProfile
 inline const QualityProfile& ProfileOf(QualityLevel level)
 {
 	static constexpr QualityProfile profiles[] = {
-		{0, 0, 8, 2, 28, 0.7, false, false, 4.6f, 0.0f, 0.0f, 0.0f},
-		{2, 0, 8, 3, 40, 1.0, false, false, 4.3f, 0.30f, -0.4f, 0.5f},
-		{4, 1, 12, 3, 56, 1.4, true, true, 4.1f, 0.34f, -0.5f, 0.6f},
-		{8, 2, 16, 4, MostAsh, 1.8, true, true, 4.6f, 0.34f, -0.5f, 0.6f},
+		{0, 0, 8, 4, 2, 28, 0.7, false, false, 4.6f, 0.0f, 0.0f, 0.0f},
+		{2, 0, 8, 6, 3, 40, 1.0, false, false, 4.3f, 0.30f, -0.4f, 0.5f},
+		{4, 1, 12, 12, 3, 56, 1.4, true, true, 4.1f, 0.34f, -0.5f, 0.6f},
+		{8, 2, 16, MostBeams, 4, MostAsh, 1.8, true, true, 4.6f, 0.34f, -0.5f, 0.6f},
 	};
 	static_assert(sizeof(profiles) / sizeof(profiles[0]) == static_cast<size_t>(QualityLevels), "one profile per level");
 	return profiles[static_cast<int>(level)];
