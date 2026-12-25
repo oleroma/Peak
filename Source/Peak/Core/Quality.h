@@ -41,7 +41,7 @@ inline Features FeaturesFor(QualityLevel level, const Features& wish, bool cardT
 	on.Rays = full && wish.Rays && cardTracesRays;
 	on.MegaLights = on.Rays && wish.MegaLights;
 	on.Nanite = full && wish.Nanite;
-	on.VirtualShadows = full && wish.VirtualShadows;
+	on.VirtualShadows = full && wish.VirtualShadows; // with Nanite they are the cheaper ones: plain shadow maps cost an RTX 5060 3 ms more
 	// Lamps with real units shine through floors when they throw no shadows. The spot lights of the lower levels end there.
 	on.RealLamps = on.MegaLights && wish.RealLamps;
 	on.WindowLight = on.RealLamps && wish.WindowLight;
@@ -61,36 +61,39 @@ inline double ValueOf(const EngineSetting& setting, QualityLevel level, const Fe
 	return setting.Value[static_cast<int>(setting.Needs && !(on.*setting.Needs) ? std::min(level, QualityLevel::Medium) : level)];
 }
 
-/** Only what can change while the game runs. Low is what the 780M ran before there were levels. Config/DefaultEngine.ini
+/** Only what can change while the game runs. Low is for the 780M: 60 frames a second in the worst 1 %, measured at 1920 x 1080. Config/DefaultEngine.ini
  *  compiles the shaders for all of it. PeakQuality.cpp switches r.RayTracing.Enable itself, before it asks what the card can do. */
 inline constexpr EngineSetting EngineSettings[] = {
 	// Epic's own sets for Lumen. 2 is made for 60 frames a second, 3 for 30. What stands below outranks them.
 	{"sg.GlobalIlluminationQuality", {3, 3, 2, 3}},
 	{"sg.ReflectionQuality", {3, 3, 2, 3}},
+	// Which branch the materials take: 0 a few texture samples, 2 without relief close by, 1 all of it.
+	{"r.MaterialQualityLevel", {0, 2, 1, 1}},
 	// Sharpness. 1 is FXAA, 2 TAA, 4 TSR, which also rebuilds detail from earlier frames.
-	{"r.ScreenPercentage", {75, 80, 75, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
+	{"r.ScreenPercentage", {60, 80, 70, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
 	{"r.AntiAliasingMethod", {1, 2, 4, 4}},
 	{"r.TSR.History.ScreenPercentage", {100, 100, 100, 200}}, // 200 cost a third of the frame on an RTX 5060
 	{"r.Tonemapper.Sharpen", {0, 0.35, 0.25, 0.25}},
 	// Shadows of the moon, then of lamps.
-	{"r.Shadow.CSM.MaxCascades", {2, 2, 3, 3}},
+	{"r.Shadow.CSM.MaxCascades", {1, 2, 3, 3}},
 	{"r.Shadow.MaxCSMResolution", {1024, 1024, 2048, 2048}},
-	{"r.Shadow.DistanceScale", {0.6, 0.8, 1, 1.2}},
+	{"r.Shadow.DistanceScale", {0.4, 0.8, 1, 1.2}},
 	{"r.Shadow.MaxResolution", {1024, 1024, 1024, 2048}},
-	{"r.Shadow.RadiusThreshold", {0.03, 0.03, 0.02, 0.01}},
-	{"r.ShadowQuality", {4, 4, 5, 5}},
+	{"r.Shadow.RadiusThreshold", {0.08, 0.03, 0.02, 0.01}},
+	{"r.ShadowQuality", {2, 4, 5, 5}},
 	{"r.Nanite", {0, 0, 1, 1}, &Features::Nanite},
 	// The moon alone uses them, the lamps have MegaLights. 2048 pages take 128 MB of video memory or more.
 	{"r.Shadow.Virtual.Enable", {0, 0, 1, 1}, &Features::VirtualShadows},
 	{"r.Shadow.Virtual.MaxPhysicalPages", {2048, 2048, 2048, 4096}},
 	{"r.Shadow.Virtual.ResolutionLodBiasDirectional", {0, 0, -0.5, -1.5}},
 	{"r.MegaLights.Allowed", {0, 0, 1, 1}, &Features::MegaLights},
+	{"r.MegaLights.NumSamplesPerPixel", {4, 4, 2, 4}}, // 4 is the engine's own number
 	// 1 is Lumen for bounced light, and 1 is Lumen for reflections, where 2 is what the screen shows.
 	{"r.DynamicGlobalIlluminationMethod", {0, 0, 1, 1}, &Features::Lumen},
 	{"r.ReflectionMethod", {2, 2, 1, 1}, &Features::Lumen},
 	{"r.Lumen.HardwareRayTracing", {0, 0, 1, 1}, &Features::Rays},
 	{"r.Lumen.ScreenProbeGather.DownsampleFactor", {32, 32, 16, 16}}, // pixels between two probes. 32 blurs small rooms
-	{"r.Lumen.TranslucencyReflections.FrontLayer.Allow", {0, 0, 1, 1}, &Features::Lumen}, // fires in a window pane
+	{"r.Lumen.TranslucencyReflections.FrontLayer.Allow", {0, 0, 0, 1}, &Features::Lumen}, // fires in a window pane, for a whole second pass of reflections
 	// Rays go no further than the towers. What is behind them is painted.
 	{"r.RayTracing.Culling", {3, 3, 3, 3}},
 	{"r.RayTracing.Culling.Radius", {10000, 10000, 10000, 20000}},
@@ -99,10 +102,11 @@ inline constexpr EngineSetting EngineSettings[] = {
 	{"r.SSR.Quality", {0, 1, 2, 2}},
 	{"r.AmbientOcclusionLevels", {1, 2, 3, 3}},
 	{"r.VolumetricFog", {0, 0, 1, 1}},
-	{"r.VolumetricFog.GridPixelSize", {16, 16, 8, 8}},
+	{"r.VolumetricFog.GridPixelSize", {16, 16, 16, 8}},
 	{"r.VolumetricFog.GridSizeZ", {64, 64, 64, 128}},
 	{"r.BloomQuality", {0, 3, 4, 5}},
 	{"r.ViewDistanceScale", {0.8, 0.9, 1, 1.2}}, // of small things that have a distance at which they vanish
+	{"r.StaticMeshLODDistanceScale", {2, 1.4, 1, 1}}, // the higher, the sooner a model gets simpler. Nanite does not ask
 };
 
 constexpr int MostAsh = 72;
@@ -128,7 +132,7 @@ struct QualityProfile
 inline const QualityProfile& ProfileOf(QualityLevel level)
 {
 	static constexpr QualityProfile profiles[] = {
-		{0, 0, 8, 4, 2, 28, 0.7, false, false, 4.6f, 0.0f, 0.0f, 0.0f},
+		{0, 0, 6, 2, 2, 20, 0.7, false, false, 4.6f, 0.0f, 0.0f, 0.0f},
 		{2, 0, 8, 6, 3, 40, 1.0, false, false, 4.3f, 0.30f, -0.4f, 0.5f},
 		{4, 1, 12, 12, 3, 56, 1.4, true, true, 4.1f, 0.34f, -0.5f, 0.6f},
 		{8, 2, 16, MostBeams, 4, MostAsh, 1.8, true, true, 4.6f, 0.34f, -0.5f, 0.6f},

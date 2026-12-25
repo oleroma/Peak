@@ -36,9 +36,10 @@ static void Settings()
 		EXPECT(same == 1);
 		EXPECT(std::strncmp(a.Name, "r.", 2) == 0 || std::strncmp(a.Name, "sg.", 3) == 0);
 	}
-	// The light profile the 780M was measured with.
-	EXPECT(ValueOf("r.ScreenPercentage", QualityLevel::Low) == 75);
+	// What the 780M needs, whose graphics unit is the limit everywhere.
+	EXPECT(ValueOf("r.ScreenPercentage", QualityLevel::Low) == 60);
 	EXPECT(ValueOf("r.AntiAliasingMethod", QualityLevel::Low) == 1);
+	EXPECT(ValueOf("r.MaterialQualityLevel", QualityLevel::Low) == 0 && ValueOf("r.MaterialQualityLevel", QualityLevel::High) == 1); // the engine's own number is 1
 	for (const char* off : {"r.DynamicGlobalIlluminationMethod", "r.DistanceFieldAO", "r.SSR.Quality", "r.VolumetricFog", "r.BloomQuality"})
 	{
 		EXPECT(ValueOf(off, QualityLevel::Low) == 0);

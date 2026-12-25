@@ -59,6 +59,8 @@ private:
 		float Fault = 1.0f;       // what a damaged supply leaves of it, 0 when it is out
 		float Sag = 1.0f;         // what a shaking building leaves of it. Of a window: how much brighter the sky is than in the deep night
 		bool bWindow = false;     // the night outside, which needs no power
+		bool bInside = false;     // hangs in a tower, not in the street
+		bool bAwake = true;       // could be seen from where the player is
 		double Back = 0.0;        // how far outside of its window that light hangs
 	};
 
@@ -85,6 +87,8 @@ private:
 	bool IsPresent(PeakCore::Moment When) const;
 	/** The blue hour and whatever blows up on the horizon shine in through the windows. */
 	void LightWindows(double Now, const FVector& Eye);
+	/** Lamps on storeys nobody can see from here cost as much as those in the room, so they go out. */
+	void WakeLamps(const FVector& Eye);
 	/** How much of the power there is, 0 to 1, while the building shakes. */
 	void DimLamps(float Power, const FVector& Eye);
 	/** Gives the tubes, windows and screens the light that ShownPower and bPower leave them. */
@@ -105,6 +109,7 @@ private:
 	double ShownFlash = 0.0;
 	float ShownDusk = 1.0f;
 	FVector ShownFrom = FVector(1.0e9); // the place of the eye that the windows were last lit for
+	FVector WokenFrom = FVector(1.0e9); // the place of the eye that lamps were last woken for
 	float ShownPower = 1.0f;
 	TArray<FFaultyLamp> FaultyLamps;
 	bool bAfterBlast = true;

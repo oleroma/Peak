@@ -145,10 +145,38 @@ static void Burning()
 	}
 }
 
+static void Sleeping(const CityLayout& city)
+{
+	const Vec3 eye{0, 0, 5000};
+	EXPECT(LampMatters({900, 0, 5150}, true, eye, true) && LampMatters({900, 0, 5150 + CityLayout::StoreyHeight}, true, eye, true)); // this storey and the next
+	EXPECT(!LampMatters({300, 0, 5150 + 3 * CityLayout::StoreyHeight}, true, eye, true));
+	EXPECT(LampMatters({300, 0, 5150 + 3 * CityLayout::StoreyHeight}, true, eye, false)); // from outside through the windows
+	EXPECT(LampMatters({0, 9000, 300}, false, eye, true) && !LampMatters({0, 9000, 300}, true, eye, true));
+	// Every lamp of every tower, for an eye beside each of them: it burns itself, and most others sleep.
+	std::vector<Vec3> all;
+	for (const Block& block : city.Blocks)
+	{
+		if (IsPanelLamp(block) && InsideTower(city, block.Box.Origin))
+		{
+			all.push_back(block.Box.Origin);
+		}
+	}
+	double awake = 0.0;
+	for (const Vec3& from : all)
+	{
+		EXPECT(LampMatters(from, true, from, true));
+		awake += static_cast<double>(std::count_if(all.begin(), all.end(), [&](const Vec3& lamp) { return LampMatters(lamp, true, from, true); }));
+	}
+	awake /= static_cast<double>(all.size() * all.size());
+	std::printf("%d ceiling lamps in the towers, %.0f %% of them awake\n", static_cast<int>(all.size()), awake * 100.0);
+	EXPECT(awake < 0.5);
+}
+
 int main()
 {
 	const CityLayout city;
 	Panels(city);
+	Sleeping(city);
 	Shades(city);
 	Windows(city);
 	Shadows();
