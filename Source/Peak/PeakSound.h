@@ -132,6 +132,8 @@ private:
 		double Hidden = 0.0;
 	};
 
+	/** Shots from Content/Sounds. What is missing there is computed. */
+	void LoadRecordings();
 	FVoice MakeVoice();
 	/** Fills the voice and starts it. */
 	void Play(FVoice& Voice, const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
@@ -159,6 +161,8 @@ private:
 	void ProbeRoom();
 	/** Wind, fire and lamps around the player, and what the city does by itself. */
 	void UpdatePlace(float DeltaSeconds);
+	/** The boom of what lit the horizon a moment ago. */
+	void HearFlash(const FVector& Ear, double Open);
 	void UpdateBody(float DeltaSeconds);
 	/** What is left of a voice's volume at the ear by distance alone, as the engine will work it out. */
 	double DistanceGain(const FNoise& Heard, const FVector& Ear) const;
@@ -193,6 +197,8 @@ private:
 	double BodyExertion = 0.0, BodyHeartRate = 0.0, BodyHurt = 0.0;
 	double NextProbe = 0.0;
 	double NextBandage = 0.0;
+	double FlashUntil = 0.0;
+	bool bFlashWas = false;
 	double NextLook = 0.0; // for fires and lamps
 	FVector WindFrom = FVector::ZeroVector;
 	FVector NearFire = FVector::ZeroVector;
