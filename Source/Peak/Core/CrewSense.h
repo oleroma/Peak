@@ -23,6 +23,7 @@ constexpr double DangerFades = 0.3;           // seconds in cover until a third 
 constexpr double DangerMost = 4.0;
 constexpr double ShortLook = 0.5, LongLook = 0.9; // seconds out of cover in one go
 constexpr double LongLookDanger = 6.0;        // times the usual danger from then on
+constexpr double LongLookShare = 0.35;        // with this much of the outline in view, and less with less
 constexpr double SleeveShare = 0.06;          // of the outline
 constexpr double SamePlaceCm = 60.0;          // across. A head that comes out at the same edge again was waited for
 constexpr double SamePlaceSeconds = 20.0;     // and this long nobody forgets it
@@ -169,11 +170,12 @@ inline double DangerRate(double share, double distanceCm, double repeats)
 
 /**
  * A short look costs what DangerRate says. Whoever stays out gives them the time to line it up, and from then on
- * the danger rises several times as fast. That is what makes a long look deadly even from far away.
+ * the danger rises several times as fast. The less of him shows, the less it does: a lean that hides nearly all of him stays worth it.
  */
-inline double StaysOut(double shownFor)
+inline double StaysOut(double shownFor, double share)
 {
-	return Lerp(1.0, CrewTuning::LongLookDanger, Ramp(shownFor, CrewTuning::ShortLook, CrewTuning::LongLook));
+	const double most = Lerp(1.0, CrewTuning::LongLookDanger, std::min(share / CrewTuning::LongLookShare, 1.0));
+	return Lerp(1.0, most, Ramp(shownFor, CrewTuning::ShortLook, CrewTuning::LongLook));
 }
 /** How long somebody has been out. A sleeve past the edge does not count, and behind cover it is soon forgotten. */
 inline double StepShown(double shownFor, double share, double dt)

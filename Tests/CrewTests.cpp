@@ -257,18 +257,21 @@ void TestDangerOfPeeking()
 	}
 
 	// Staying out: nothing changes within half a second, and then the danger runs away.
-	EXPECT(StaysOut(0.0) == 1.0 && StaysOut(0.5) == 1.0 && StaysOut(1.0) > 4.0);
+	EXPECT(StaysOut(0.0, 1.0) == 1.0 && StaysOut(0.5, 1.0) == 1.0 && StaysOut(1.0, 1.0) > 4.0);
+	EXPECT(StaysOut(1.0, 0.07) < 0.5 * StaysOut(1.0, 0.35));
 	const auto fires = [](double share, double range)
 	{
 		double danger = 0.0, shown = 0.0, t = 0.0;
 		for (; danger < DangerNeeded(0.5) && t < 10.0; t += 0.01)
 		{
 			shown = StepShown(shown, share, 0.01);
-			danger = StepDanger(danger, DangerRate(share, range, 0.0) * StaysOut(shown), 0.01);
+			danger = StepDanger(danger, DangerRate(share, range, 0.0) * StaysOut(shown, share), 0.01);
 		}
 		return t;
 	};
-	EXPECT(fires(0.14, 1500.0) > 0.6 && fires(0.14, 1500.0) < 1.0); // a head far away, looking for too long
+	std::printf("  fired at after, 9 m: showing 7%% %.2f s, 12%% %.2f s, 35%% %.2f s, all %.2f s; 25 m, 7%%: %.2f s\n", fires(0.07, 900.0), fires(0.12, 900.0), fires(0.35, 900.0), fires(1.0, 900.0), fires(0.07, 2500.0));
+	EXPECT(fires(0.14, 1500.0) > 0.6 && fires(0.14, 1500.0) < 1.1); // a head far away, looking for too long
+	EXPECT(fires(0.07, 900.0) >= 2.7 * fires(1.0, 900.0)); // how much shows counts as well as how long
 	EXPECT(StepShown(0.5, 0.0, 0.2) < 0.01 && StepShown(0.5, 0.03, 0.2) < 0.01); // behind cover, or only a sleeve out
 	EXPECT(DangerRate(0.0, 900.0, 3) == 0.0 && after(Whole, 60.0, 900.0) <= CrewTuning::DangerMost);
 	EXPECT(std::tan(WaitingWanderDeg(1.5, 1200.0, 0.0) * DegToRad) * 1200.0 < 14.0);

@@ -551,7 +551,7 @@ void APeakBot::Sense(APeakCharacter& Me, const APeakGameMode& Mode)
 	Awareness = bFreshStart ? FMath::Min(Awareness, PeakCore::SparedAwareness) : Awareness; // or he would shoot the moment it is over
 	ShownFor = PeakCore::StepShown(ShownFor, Seen ? Share : 0.0, Elapsed);
 	Danger = PeakCore::StepDanger(Danger, Seen && bExpected
-		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * PeakCore::WatchedClearness(SightClear, Places.Repeats) * PeakCore::StaysOut(ShownFor) : 0.0, Elapsed);
+		? PeakCore::DangerRate(Share, FVector::Dist(Seen->ChestLocation(), Me.EyeLocation()), Places.Repeats) * PeakCore::WatchedClearness(SightClear, Places.Repeats) * PeakCore::StaysOut(ShownFor, Share) : 0.0, Elapsed);
 
 	if (Seen && Awareness >= 1.0)
 	{
