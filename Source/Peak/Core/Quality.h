@@ -70,17 +70,18 @@ inline constexpr EngineSetting EngineSettings[] = {
 	// Which branch the materials take: 0 a few texture samples, 2 without relief close by, 1 all of it.
 	{"r.MaterialQualityLevel", {0, 2, 1, 1}},
 	// Sharpness. 1 is FXAA, 2 TAA, 4 TSR, which also rebuilds detail from earlier frames.
-	{"r.ScreenPercentage", {60, 80, 70, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
+	{"r.ScreenPercentage", {67, 80, 70, 100}}, // bounced light and rays cost by the pixel, and TSR hides the difference
 	{"r.AntiAliasingMethod", {1, 2, 4, 4}},
 	{"r.TSR.History.ScreenPercentage", {100, 100, 100, 200}}, // 200 cost a third of the frame on an RTX 5060
 	{"r.Tonemapper.Sharpen", {0, 0.35, 0.25, 0.25}},
 	// Shadows of the moon, then of lamps.
-	{"r.Shadow.CSM.MaxCascades", {1, 2, 3, 3}},
+	// One coarse cascade with a cheap filter drew long dark streaks over the road on Low.
+	{"r.Shadow.CSM.MaxCascades", {2, 2, 3, 3}},
 	{"r.Shadow.MaxCSMResolution", {1024, 1024, 2048, 2048}},
-	{"r.Shadow.DistanceScale", {0.4, 0.8, 1, 1.2}},
+	{"r.Shadow.DistanceScale", {0.6, 0.8, 1, 1.2}},
 	{"r.Shadow.MaxResolution", {1024, 1024, 1024, 2048}},
-	{"r.Shadow.RadiusThreshold", {0.08, 0.03, 0.02, 0.01}},
-	{"r.ShadowQuality", {2, 4, 5, 5}},
+	{"r.Shadow.RadiusThreshold", {0.05, 0.03, 0.02, 0.01}},
+	{"r.ShadowQuality", {4, 4, 5, 5}},
 	{"r.Nanite", {0, 0, 1, 1}, &Features::Nanite},
 	// The moon alone uses them, the lamps have MegaLights. 2048 pages take 128 MB of video memory or more.
 	{"r.Shadow.Virtual.Enable", {0, 0, 1, 1}, &Features::VirtualShadows},
