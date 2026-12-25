@@ -6,6 +6,8 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <sstream>
 #include <string>
@@ -60,7 +62,7 @@ inline FrameReport ReportOf(std::vector<double> ms)
 	return report;
 }
 
-inline std::string Trimmed(const std::string& text)
+inline std::string Stripped(const std::string& text)
 {
 	const char* const space = " \t\r\n";
 	const size_t first = text.find_first_not_of(space);
@@ -80,7 +82,7 @@ inline std::vector<std::string> CommaList(const std::string& text)
 	std::istringstream stream(text);
 	for (std::string part; std::getline(stream, part, ',');)
 	{
-		if (part = Trimmed(part); !part.empty())
+		if (part = Stripped(part); !part.empty())
 		{
 			parts.push_back(part);
 		}
@@ -93,7 +95,7 @@ inline int LevelFromName(const std::string& name)
 {
 	for (int level = 0; level < QualityLevels; ++level)
 	{
-		if (Lowered(QualityName(static_cast<QualityLevel>(level))) == Lowered(Trimmed(name)))
+		if (Lowered(QualityName(static_cast<QualityLevel>(level))) == Lowered(Stripped(name)))
 		{
 			return level;
 		}
@@ -131,6 +133,33 @@ inline std::vector<int> TourOrder(const std::vector<std::string>& names, const s
 		}
 	}
 	return order;
+}
+
+/** A number for a table. */
+inline std::string Rounded(double value, int digits = 1)
+{
+	char text[64];
+	std::snprintf(text, sizeof text, "%.*f", digits, value);
+	return text;
+}
+
+/** Whether a console variable has this value: 1, 1.0 and true are the same. */
+inline bool SameValue(const std::string& a, const std::string& b)
+{
+	const auto number = [](std::string text, double& value)
+	{
+		text = Lowered(Stripped(text));
+		if (text == "true" || text == "false")
+		{
+			value = text == "true" ? 1.0 : 0.0;
+			return true;
+		}
+		char* end = nullptr;
+		value = std::strtod(text.c_str(), &end);
+		return !text.empty() && *end == '\0';
+	};
+	double x = 0.0, y = 0.0;
+	return number(a, x) && number(b, y) ? std::fabs(x - y) < 1.0e-4 : Lowered(Stripped(a)) == Lowered(Stripped(b));
 }
 
 /** One cell of a table. Quotes only where a comma would break it. */
@@ -213,14 +242,14 @@ inline SwitchList ReadSwitches(const std::string& text)
 	for (std::string line; std::getline(lines, line);)
 	{
 		++number;
-		line = Trimmed(line.substr(0, line.find('#')));
+		line = Stripped(line.substr(0, line.find('#')));
 		if (line.empty())
 		{
 			continue;
 		}
 		const auto complain = [&](const std::string& why) { list.Problems.push_back("line " + std::to_string(number) + ": " + why); };
 		const size_t colon = line.find(':');
-		const std::string name = Trimmed(line.substr(0, colon));
+		const std::string name = Stripped(line.substr(0, colon));
 		const std::vector<std::string> parts = colon == std::string::npos ? std::vector<std::string>() : CommaList(line.substr(colon + 1));
 		if (FileWord(name).empty() || parts.empty())
 		{
@@ -369,8 +398,8 @@ inline TourHands HandsAt(double seconds)
 /** The commit in .git: its own number, or the branch whose file has it. Head is the text of .git/HEAD. */
 inline std::string BranchOf(const std::string& head)
 {
-	const std::string text = Trimmed(head);
-	return text.rfind("ref: ", 0) == 0 ? Trimmed(text.substr(5)) : std::string();
+	const std::string text = Stripped(head);
+	return text.rfind("ref: ", 0) == 0 ? Stripped(text.substr(5)) : std::string();
 }
 
 /** The same from .git/packed-refs, where git keeps the branches that nobody has changed for a while. */
@@ -379,7 +408,7 @@ inline std::string PackedCommit(const std::string& packed, const std::string& br
 	std::istringstream lines(packed);
 	for (std::string line; std::getline(lines, line);)
 	{
-		line = Trimmed(line);
+		line = Stripped(line);
 		const size_t gap = line.find(' ');
 		if (gap != std::string::npos && line.substr(gap + 1) == branch)
 		{

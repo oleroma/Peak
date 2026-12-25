@@ -40,6 +40,9 @@ static void Words()
 	EXPECT(LevelFromName("high") == static_cast<int>(QualityLevel::High));
 	EXPECT(LevelFromName(" Low ") == 0);
 	EXPECT(LevelFromName("best") == -1 && LevelFromName("") == -1);
+	EXPECT(Rounded(59.96) == "60.0" && Rounded(3.14159, 2) == "3.14" && Rounded(30.0, 0) == "30");
+	EXPECT(SameValue("1", "1.0") && SameValue("true", "1") && SameValue("0", "False") && SameValue("Lumen", "lumen"));
+	EXPECT(!SameValue("1", "2") && !SameValue("", "0") && !SameValue("1x", "1"));
 	EXPECT(CsvRow({"a", "b,c", "say \"no\""}) == "a,\"b,c\",\"say \"\"no\"\"\"\n");
 	EXPECT(FileWord("No bounced light (Lumen)") == "no_bounced_light_lumen");
 	EXPECT(FileWord(" - ").empty());
