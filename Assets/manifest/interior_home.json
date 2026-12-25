@@ -447,6 +447,204 @@
   }
  },
  {
+  "id": "Interior/BedDoubleMessy",
+  "kind": "static_mesh",
+  "title": "Double bed somebody just got out of",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy.glb",
+    "sha256": "671ee73497fa99097eadd45767bf910a02175dd4df4c4edbed49499a53bff68a",
+    "bytes": 179528
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
+    "sha256": "d3afda8131b851b94986ec2434d5c48c6bb7dd95ac7ce9553f91b0a0b96fa7d2",
+    "bytes": 391411
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
+    "sha256": "62304763a1ec6a04e313e1bd0b4704b322ca94154955abd6743f83fbf9266051",
+    "bytes": 182645
+   },
+   {
+    "path": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg",
+    "sha256": "2ddca6135a8b01df0590a7440c784d274f9f788d22bbf258e6581441288cbbba",
+    "bytes": 457957
+   }
+  ],
+  "main": "Interior/BedDoubleMessy/BedDoubleMessy.glb",
+  "materials": {
+   "BedDoubleMessy": {
+    "color": "Interior/BedDoubleMessy/BedDoubleMessy_color.jpg",
+    "orm": "Interior/BedDoubleMessy/BedDoubleMessy_orm.jpg",
+    "normal": "Interior/BedDoubleMessy/BedDoubleMessy_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4833,
+  "box_cm": [
+   [
+    -102.5,
+    0.0,
+    0.0
+   ],
+   [
+    88.1,
+    232.6,
+    108.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -86.0,
+      0.0,
+      6.0
+     ],
+     [
+      86.0,
+      9.0,
+      108.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -86.0,
+      9.0,
+      12.0
+     ],
+     [
+      86.0,
+      216.0,
+      53.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BedHotel",
+  "kind": "static_mesh",
+  "title": "Hotel bed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BedHotel/BedHotel.glb",
+    "sha256": "cbe0dd8c4298efcd56646a5f4c87b33df76056536496c9a79d90796f0b1ac91b",
+    "bytes": 234976
+   },
+   {
+    "path": "Interior/BedHotel/BedHotel_color.jpg",
+    "sha256": "2f159a53f0c7a59706dfa08052366905ca5bfe39fe82cca7ec8063efdd1c093b",
+    "bytes": 379549
+   },
+   {
+    "path": "Interior/BedHotel/BedHotel_orm.jpg",
+    "sha256": "ffff39b8c1ee65b17544103978936961e59321033f172e596ecb526e9716206f",
+    "bytes": 273222
+   },
+   {
+    "path": "Interior/BedHotel/BedHotel_normal.jpg",
+    "sha256": "4adcaceb30cc4ce3d70c8c8fd60efe4ad84281a2590b3366ec0e2235ad8b75c9",
+    "bytes": 352652
+   }
+  ],
+  "main": "Interior/BedHotel/BedHotel.glb",
+  "materials": {
+   "BedHotel": {
+    "color": "Interior/BedHotel/BedHotel_color.jpg",
+    "orm": "Interior/BedHotel/BedHotel_orm.jpg",
+    "normal": "Interior/BedHotel/BedHotel_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 7151,
+  "box_cm": [
+   [
+    -119.5,
+    -2.8,
+    0.0
+   ],
+   [
+    119.5,
+    211.6,
+    124.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -118.0,
+      0.0,
+      22.0
+     ],
+     [
+      118.0,
+      8.6,
+      124.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -92.0,
+      8.6,
+      4.0
+     ],
+     [
+      92.0,
+      212.0,
+      62.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/BenchHall",
   "kind": "static_mesh",
   "title": "Hall bench with a cushion",
@@ -529,6 +727,107 @@
    ],
    "sight": 4100,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CeilingLampFlat",
+  "kind": "static_mesh",
+  "title": "Flat ceiling lamp",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat.glb",
+    "sha256": "758bf9afabfff40953bb6fa259315b7ca9d257bd177c3cc8e7c85baea10b2eab",
+    "bytes": 42876
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
+    "sha256": "3b2776f6f9a748925809c956eefde56bdbfe07beb7e8f4053109e764202b2634",
+    "bytes": 22737
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "sha256": "d6a85bea639f3f5800fba01be2d87ea327c72d5889aafc68311ada83047f46ca",
+    "bytes": 33107
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
+    "sha256": "04ae29f0d9e46dd7c33bfc11bef9ea47f2f895f65e0629da40df3d86e910b666",
+    "bytes": 6980
+   },
+   {
+    "path": "Interior/CeilingLampFlat/CeilingLampFlat_emissive.jpg",
+    "sha256": "9685deaf5e359e2aaa60b5adbce9d13a05ce2f4c5642f99143b93b3c9926d03b",
+    "bytes": 10677
+   }
+  ],
+  "main": "Interior/CeilingLampFlat/CeilingLampFlat.glb",
+  "materials": {
+   "CeilingLampFlat": {
+    "color": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
+    "orm": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "normal": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/CeilingLampFlat/CeilingLampFlat_color.jpg",
+    "orm": "Interior/CeilingLampFlat/CeilingLampFlat_orm.jpg",
+    "normal": "Interior/CeilingLampFlat/CeilingLampFlat_normal.jpg",
+    "emissive": "Interior/CeilingLampFlat/CeilingLampFlat_emissive.jpg",
+    "glow": [
+     4.8,
+     3.84,
+     2.64
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1284,
+  "box_cm": [
+   [
+    -22.5,
+    -23.0,
+    -9.1
+   ],
+   [
+    22.5,
+    22.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -13
+    ],
+    "share": 1.3,
+    "reach": 798,
+    "color": [
+     1,
+     0.74,
+     0.48
+    ]
+   }
   }
  },
  {
@@ -896,6 +1195,506 @@
     ]
    ],
    "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainOpen",
+  "kind": "static_mesh",
+  "title": "Curtain, drawn aside",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen.glb",
+    "sha256": "6107094c918e4e1bf6b26c9319ec4891feb9908dc561ce6b3c465032d6700ed0",
+    "bytes": 166424
+   },
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen_color.jpg",
+    "sha256": "4e05c03909e815f4e4db25c46d799e9001219cced67a59f8bbdc76cf6ac09573",
+    "bytes": 112381
+   },
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen_orm.jpg",
+    "sha256": "35aa688c5ef52e55065f19ee993580a86ece6d66eaac8b2539d8cc2f157592a3",
+    "bytes": 124898
+   },
+   {
+    "path": "Interior/CurtainOpen/CurtainOpen_normal.jpg",
+    "sha256": "7f98bc3b24d151f3cb17a060efe6ceba05f41cbef965c9a7f12b5b2626561302",
+    "bytes": 136365
+   }
+  ],
+  "main": "Interior/CurtainOpen/CurtainOpen.glb",
+  "materials": {
+   "CurtainOpen": {
+    "color": "Interior/CurtainOpen/CurtainOpen_color.jpg",
+    "orm": "Interior/CurtainOpen/CurtainOpen_orm.jpg",
+    "normal": "Interior/CurtainOpen/CurtainOpen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4089,
+  "box_cm": [
+   [
+    -25.2,
+    0.7,
+    0.3
+   ],
+   [
+    23.4,
+    12.9,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainRail",
+  "kind": "static_mesh",
+  "title": "Curtain rail",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainRail/CurtainRail.glb",
+    "sha256": "bcac8c14a8a1ab68ac14d14bb17ccadfb3f1a08e17ba5d6f827ebeb6703b1b65",
+    "bytes": 97684
+   },
+   {
+    "path": "Interior/CurtainRail/CurtainRail_color.jpg",
+    "sha256": "3ad346193ba8497fdcad3883dd2aa266e616a50024b91f1c184944d2472ed81a",
+    "bytes": 1852
+   },
+   {
+    "path": "Interior/CurtainRail/CurtainRail_orm.jpg",
+    "sha256": "9409cb63d4def78288e37bef68734e31b8deb165398eb6091fd08105e3f673dd",
+    "bytes": 6777
+   },
+   {
+    "path": "Interior/CurtainRail/CurtainRail_normal.jpg",
+    "sha256": "0a423d4cefab5472c4a6805b76fb601f59149aa1c06b7c2b6c752ebe828d735a",
+    "bytes": 5705
+   }
+  ],
+  "main": "Interior/CurtainRail/CurtainRail.glb",
+  "materials": {
+   "CurtainRail": {
+    "color": "Interior/CurtainRail/CurtainRail_color.jpg",
+    "orm": "Interior/CurtainRail/CurtainRail_orm.jpg",
+    "normal": "Interior/CurtainRail/CurtainRail_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2196,
+  "box_cm": [
+   [
+    -126.6,
+    -0.0,
+    264.0
+   ],
+   [
+    126.6,
+    10.5,
+    272.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainShut",
+  "kind": "static_mesh",
+  "title": "Curtain, drawn",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainShut/CurtainShut.glb",
+    "sha256": "08fcfea2d5e16516526d56fd70c18eb754cdf3e0a161da6bc22ead6d07e75b6c",
+    "bytes": 255072
+   },
+   {
+    "path": "Interior/CurtainShut/CurtainShut_color.jpg",
+    "sha256": "7123adcaad46b5ff970f23275e19459985545b8ca65ba625a2111659bd83b5bf",
+    "bytes": 146001
+   },
+   {
+    "path": "Interior/CurtainShut/CurtainShut_orm.jpg",
+    "sha256": "5dbaf5ecf3bd6a6c1feffac5a27dcb79c27507ffeffa57889a9038d05124ff0e",
+    "bytes": 148214
+   },
+   {
+    "path": "Interior/CurtainShut/CurtainShut_normal.jpg",
+    "sha256": "f59fb06684f59661677d5d75735e098ce9c7992d0eaef0be3c31c1ef0a539912",
+    "bytes": 128515
+   }
+  ],
+  "main": "Interior/CurtainShut/CurtainShut.glb",
+  "materials": {
+   "CurtainShut": {
+    "color": "Interior/CurtainShut/CurtainShut_color.jpg",
+    "orm": "Interior/CurtainShut/CurtainShut_orm.jpg",
+    "normal": "Interior/CurtainShut/CurtainShut_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6064,
+  "box_cm": [
+   [
+    -65.2,
+    1.1,
+    0.3
+   ],
+   [
+    65.3,
+    13.5,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainTorn",
+  "kind": "static_mesh",
+  "title": "Curtain, torn down",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn.glb",
+    "sha256": "faf27c0664b6b9de44f26f0909558aff603fab24057522539e30471ce54f4240",
+    "bytes": 194144
+   },
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn_color.jpg",
+    "sha256": "8ae4076a28e6525bfd2769fde32d9f855d3b63be95b0851ead69d813ef426327",
+    "bytes": 92480
+   },
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn_orm.jpg",
+    "sha256": "bc01a6667792df70e01b8012599489892bffeb34e7637a9b827834a89d93fbfd",
+    "bytes": 99456
+   },
+   {
+    "path": "Interior/CurtainTorn/CurtainTorn_normal.jpg",
+    "sha256": "6e3e4808f23703c186cf1f147c9f6c3175e318b6d83cf82ee5ed29f2a2984a69",
+    "bytes": 132356
+   }
+  ],
+  "main": "Interior/CurtainTorn/CurtainTorn.glb",
+  "materials": {
+   "CurtainTorn": {
+    "color": "Interior/CurtainTorn/CurtainTorn_color.jpg",
+    "orm": "Interior/CurtainTorn/CurtainTorn_orm.jpg",
+    "normal": "Interior/CurtainTorn/CurtainTorn_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5046,
+  "box_cm": [
+   [
+    -48.1,
+    1.4,
+    33.1
+   ],
+   [
+    48.6,
+    21.4,
+    271.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CushionA",
+  "kind": "static_mesh",
+  "title": "Cushion, woven, ivory",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BMTXHZS",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CushionA/CushionA.glb",
+    "sha256": "6cf67d791abcc88f0aff591dbfc5102d3d1769cf4216d2065268dd752325fcfe",
+    "bytes": 22760
+   },
+   {
+    "path": "Interior/CushionA/color.jpg",
+    "sha256": "ebe22d5e03df6582e4bff555380f128aa40862da2d2cf93b7946816e827dff5d",
+    "bytes": 51828
+   },
+   {
+    "path": "Interior/CushionA/normal.jpg",
+    "sha256": "f93c9e55b9c283e4692a2ccea6b65a1820d203e17cf452f93144611488cb9f42",
+    "bytes": 62423
+   },
+   {
+    "path": "Interior/CushionA/orm.jpg",
+    "sha256": "9619cbfb49e84a341711c296b1a2066450495b22bb5bf1a303a9639eacd8b635",
+    "bytes": 1824
+   }
+  ],
+  "main": "Interior/CushionA/CushionA.glb",
+  "materials": {
+   "ACMFDGJPPICAAAAAFMBAAAAAAAAAJIFKGNAE": {
+    "color": "Interior/CushionA/color.jpg",
+    "normal": "Interior/CushionA/normal.jpg",
+    "orm": "Interior/CushionA/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 900,
+  "box_cm": [
+   [
+    -22.9,
+    -0.0,
+    -0.0
+   ],
+   [
+    22.9,
+    24.4,
+    40.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CushionPattern",
+  "kind": "static_mesh",
+  "title": "Cushion with a drawn pattern",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074VJYSKZ",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CushionPattern/CushionPattern.glb",
+    "sha256": "594232acf1c461bc3950bc5b5bd98fc70e21719ef933cd3ee45c9c544aefaca0",
+    "bytes": 24772
+   },
+   {
+    "path": "Interior/CushionPattern/color.jpg",
+    "sha256": "d1bec7d26e408eb3c032958e7006c06f830ea53f64ad89627853d94b9effc2f3",
+    "bytes": 102802
+   },
+   {
+    "path": "Interior/CushionPattern/normal.jpg",
+    "sha256": "ebb29e943bb9a20093238d81992d4b2cb124148182d5f9e31bbb3672cbdd4a93",
+    "bytes": 138682
+   },
+   {
+    "path": "Interior/CushionPattern/orm.jpg",
+    "sha256": "e85e317400523e4336e60c83fbcec14a51b340afdfb1a86c795aa5884b454ecd",
+    "bytes": 1824
+   }
+  ],
+  "main": "Interior/CushionPattern/CushionPattern.glb",
+  "materials": {
+   "ANDNHIJDOOBAAAAAFMBAAAAAAAAANHGLPCNF": {
+    "color": "Interior/CushionPattern/color.jpg",
+    "normal": "Interior/CushionPattern/normal.jpg",
+    "orm": "Interior/CushionPattern/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 898,
+  "box_cm": [
+   [
+    -24.8,
+    0.0,
+    -0.0
+   ],
+   [
+    24.9,
+    35.4,
+    37.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CushionStriped",
+  "kind": "static_mesh",
+  "title": "Striped cushion, lying",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07JKJKH43",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CushionStriped/CushionStriped.glb",
+    "sha256": "593c3da22960b89568fcbccd6e0ff448a28b9a10c394f0710bc2c3ed78112bdc",
+    "bytes": 23916
+   },
+   {
+    "path": "Interior/CushionStriped/color.jpg",
+    "sha256": "d547376f42a54feb77e061ac4ba04b9a405d6403726b572a246cf17a7c1962e0",
+    "bytes": 50296
+   },
+   {
+    "path": "Interior/CushionStriped/normal.jpg",
+    "sha256": "721a40892fd4efea9c5ed28705f8b66bc67303c8031f8ca92e9a2084f8f556da",
+    "bytes": 75156
+   },
+   {
+    "path": "Interior/CushionStriped/orm.jpg",
+    "sha256": "c88e2c4e618ddf7476a298a4777f6bd1c7e612e89abc3298757253cb5010c374",
+    "bytes": 5130
+   }
+  ],
+  "main": "Interior/CushionStriped/CushionStriped.glb",
+  "materials": {
+   "ALEMHFKLFCBAAAAAFMBAAAAAAAAAGMPEMGAD": {
+    "color": "Interior/CushionStriped/color.jpg",
+    "normal": "Interior/CushionStriped/normal.jpg",
+    "orm": "Interior/CushionStriped/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 900,
+  "box_cm": [
+   [
+    -23.0,
+    -23.5,
+    0.0
+   ],
+   [
+    23.0,
+    23.6,
+    14.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
    "shadow": true
   }
  },
@@ -1519,6 +2318,76 @@
   }
  },
  {
+  "id": "Interior/DoorMat",
+  "kind": "static_mesh",
+  "title": "Door mat of coconut fibre",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DoorMat/DoorMat.glb",
+    "sha256": "9cdd2cd044023fcbd8cc5f590882907f12eb3af8b1ca4b754d00a2fda125b277",
+    "bytes": 4824
+   },
+   {
+    "path": "Interior/DoorMat/DoorMat_color.jpg",
+    "sha256": "2b2d4561c34c5738babf50db7d29ee34a63fafc858a7e45f84006e778e2332f4",
+    "bytes": 137500
+   },
+   {
+    "path": "Interior/DoorMat/DoorMat_normal.jpg",
+    "sha256": "637e0f960b98d1f54823931195bbdc9b8e7bfec6925b3e8b95948cf446be2567",
+    "bytes": 465539
+   },
+   {
+    "path": "Interior/DoorMat/DoorMat_orm.jpg",
+    "sha256": "34f6674d57dbe19c6b66961105915c2b5f8487f31da31d20bc56f687d1624501",
+    "bytes": 13826
+   }
+  ],
+  "main": "Interior/DoorMat/DoorMat.glb",
+  "materials": {
+   "DoorMat": {
+    "color": "Interior/DoorMat/DoorMat_color.jpg",
+    "normal": "Interior/DoorMat/DoorMat_normal.jpg",
+    "orm": "Interior/DoorMat/DoorMat_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 768,
+  "triangles": 98,
+  "box_cm": [
+   [
+    -37.6,
+    -22.6,
+    0.0
+   ],
+   [
+    37.8,
+    22.8,
+    1.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2600,
+   "shadow": false
+  }
+ },
+ {
   "id": "Interior/DresserTall",
   "kind": "static_mesh",
   "title": "Tall chest of drawers",
@@ -1688,6 +2557,768 @@
    ],
    "sight": 5400,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LampArc",
+  "kind": "static_mesh",
+  "title": "Arc lamp on a block of marble",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampArc/LampArc.glb",
+    "sha256": "88109d135f54bc98a7a0924846a0d24777f093e5dfc3521fe902c67778265c0a",
+    "bytes": 65976
+   },
+   {
+    "path": "Interior/LampArc/LampArc_color.jpg",
+    "sha256": "18339009f5404ce2f5acebdb9879dc603e2c35eb53357474084ba3d1ea4b41fa",
+    "bytes": 73902
+   },
+   {
+    "path": "Interior/LampArc/LampArc_orm.jpg",
+    "sha256": "7e1fa0d4ceced7698cdcfb49d5f94907b268aff38f1aad608035da0744ce634f",
+    "bytes": 101317
+   },
+   {
+    "path": "Interior/LampArc/LampArc_normal.jpg",
+    "sha256": "8d84489e3ea0f924fc6774603c29ecb90a9e035aa20c4b7f3b2313bc833ba247",
+    "bytes": 27492
+   },
+   {
+    "path": "Interior/LampArc/LampArc_emissive.jpg",
+    "sha256": "14abaa9c77fc54e34105aa02e8cb9d782344f84a1961bf5b650a6a001f2e10ae",
+    "bytes": 3333
+   }
+  ],
+  "main": "Interior/LampArc/LampArc.glb",
+  "materials": {
+   "LampArc": {
+    "color": "Interior/LampArc/LampArc_color.jpg",
+    "orm": "Interior/LampArc/LampArc_orm.jpg",
+    "normal": "Interior/LampArc/LampArc_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampArc/LampArc_color.jpg",
+    "orm": "Interior/LampArc/LampArc_orm.jpg",
+    "normal": "Interior/LampArc/LampArc_normal.jpg",
+    "emissive": "Interior/LampArc/LampArc_emissive.jpg",
+    "glow": [
+     6.6,
+     4.51,
+     2.42
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1885,
+  "box_cm": [
+   [
+    -17.0,
+    -58.1,
+    0.0
+   ],
+   [
+    17.0,
+    131.3,
+    195.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Concrete",
+     [
+      -17.0,
+      -12.0,
+      0.0
+     ],
+     [
+      17.0,
+      12.0,
+      14.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -2.2,
+      -2.2,
+      14.0
+     ],
+     [
+      2.2,
+      2.2,
+      110.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     116,
+     130
+    ],
+    "share": 1.6,
+    "reach": 885,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampBedside",
+  "kind": "static_mesh",
+  "title": "Bedside lamp, ball of opal glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Oak Veneer 01 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LampBedside/LampBedside.glb",
+    "sha256": "69994c1fa528bf091347be086c2faf30ca489284e29f60b015559c46dbca1db0",
+    "bytes": 57324
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_color.jpg",
+    "sha256": "2881aab61f534d569af6eed813144f13e31a3bed8a4d44cde41261ed7352db64",
+    "bytes": 35920
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_orm.jpg",
+    "sha256": "a9cb712852eb2f1d614d51bc42289947f516d4be8a9fa134c9a6131f46b33744",
+    "bytes": 39586
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_normal.jpg",
+    "sha256": "fd5ae336810e7fc2a3c7422c3394de0c70e7a68784238c4eb94da67c77cad6c3",
+    "bytes": 6983
+   },
+   {
+    "path": "Interior/LampBedside/LampBedside_emissive.jpg",
+    "sha256": "dc4ba93fe20a8a2bbba1c8b53fbc90e27d0cbe13d9c068a9c2cd5f1bd9dd5b9e",
+    "bytes": 19124
+   }
+  ],
+  "main": "Interior/LampBedside/LampBedside.glb",
+  "materials": {
+   "LampBedside": {
+    "color": "Interior/LampBedside/LampBedside_color.jpg",
+    "orm": "Interior/LampBedside/LampBedside_orm.jpg",
+    "normal": "Interior/LampBedside/LampBedside_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampBedside/LampBedside_color.jpg",
+    "orm": "Interior/LampBedside/LampBedside_orm.jpg",
+    "normal": "Interior/LampBedside/LampBedside_normal.jpg",
+    "emissive": "Interior/LampBedside/LampBedside_emissive.jpg",
+    "glow": [
+     5.4,
+     3.69,
+     1.98
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1662,
+  "box_cm": [
+   [
+    -9.0,
+    -24.2,
+    0.0
+   ],
+   [
+    9.0,
+    9.0,
+    26.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     18
+    ],
+    "share": 0.5,
+    "reach": 495,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampDesk",
+  "kind": "static_mesh",
+  "title": "Jointed desk lamp",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampDesk/LampDesk.glb",
+    "sha256": "1e70fd2524cd9cf62269f3f5f0cb4dc63298b7f0699fb3fa8fc375c65bce2d10",
+    "bytes": 59196
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_color.jpg",
+    "sha256": "6144121e397d6c2f4ea4c96feaf6d3f642b6b9d03c253568f782bc9548bdb9ac",
+    "bytes": 83348
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_orm.jpg",
+    "sha256": "822329c172dc877c792b34a515dcf212ed4fc76b5256bf371392078747070697",
+    "bytes": 128616
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_normal.jpg",
+    "sha256": "a909db8adb7310ca1800f2fb0e4c305600db0b44268f310dbb83016ee8afa49a",
+    "bytes": 39847
+   },
+   {
+    "path": "Interior/LampDesk/LampDesk_emissive.jpg",
+    "sha256": "e1f0a1d6bd2ee3cdc37b346c0c2eb49aa5fef4b235b316586555f6134a6d6909",
+    "bytes": 3673
+   }
+  ],
+  "main": "Interior/LampDesk/LampDesk.glb",
+  "materials": {
+   "LampDesk": {
+    "color": "Interior/LampDesk/LampDesk_color.jpg",
+    "orm": "Interior/LampDesk/LampDesk_orm.jpg",
+    "normal": "Interior/LampDesk/LampDesk_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampDesk/LampDesk_color.jpg",
+    "orm": "Interior/LampDesk/LampDesk_orm.jpg",
+    "normal": "Interior/LampDesk/LampDesk_normal.jpg",
+    "emissive": "Interior/LampDesk/LampDesk_emissive.jpg",
+    "glow": [
+     7.2,
+     5.52,
+     3.6
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1560,
+  "box_cm": [
+   [
+    -9.4,
+    -38.2,
+    0.0
+   ],
+   [
+    9.4,
+    9.5,
+    60.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     11,
+     41
+    ],
+    "share": 0.8,
+    "reach": 626,
+    "color": [
+     1,
+     0.72,
+     0.45
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampFloor",
+  "kind": "static_mesh",
+  "title": "Floor lamp with a fabric shade",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampFloor/LampFloor.glb",
+    "sha256": "2b107c82e2864fa209a164faa1da48e97530055d2312671d0856fcc51a7bbaaa",
+    "bytes": 89440
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_color.jpg",
+    "sha256": "d37e26f55bfff944aa12cdf9bad3ae95bcb448d0481d0a045319b0645cfa2896",
+    "bytes": 149293
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_orm.jpg",
+    "sha256": "867f193c3fb73c79bb6bcf4c728aee8eacd8bb12c37b37b1d53d045b489b1637",
+    "bytes": 110587
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_normal.jpg",
+    "sha256": "5f4c0eca0c25730a3da3a9c6ea8b80325843818f52a0807a30160734ea22cfab",
+    "bytes": 88114
+   },
+   {
+    "path": "Interior/LampFloor/LampFloor_emissive.jpg",
+    "sha256": "ee670be9536408c1f4c6c52e2e6986661b097b0e380458a6652b04a73981a0af",
+    "bytes": 20760
+   }
+  ],
+  "main": "Interior/LampFloor/LampFloor.glb",
+  "materials": {
+   "LampFloor": {
+    "color": "Interior/LampFloor/LampFloor_color.jpg",
+    "orm": "Interior/LampFloor/LampFloor_orm.jpg",
+    "normal": "Interior/LampFloor/LampFloor_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampFloor/LampFloor_color.jpg",
+    "orm": "Interior/LampFloor/LampFloor_orm.jpg",
+    "normal": "Interior/LampFloor/LampFloor_normal.jpg",
+    "emissive": "Interior/LampFloor/LampFloor_emissive.jpg",
+    "glow": [
+     6.0,
+     4.1,
+     2.2
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2396,
+  "box_cm": [
+   [
+    -23.2,
+    -59.6,
+    0.0
+   ],
+   [
+    23.2,
+    23.2,
+    155.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -14.0,
+      -14.0,
+      0.0
+     ],
+     [
+      14.0,
+      14.0,
+      2.5
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -2.0,
+      -2.0,
+      2.5
+     ],
+     [
+      2.0,
+      2.0,
+      126.0
+     ]
+    ]
+   ],
+   "sight": 5400,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     5,
+     138
+    ],
+    "share": 1.4,
+    "reach": 828,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampTable",
+  "kind": "static_mesh",
+  "title": "Table lamp, glazed vase",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampTable/LampTable.glb",
+    "sha256": "eaa73fe91c9cb703afbe508bde131c3ecee0b9afa9fbd7593063ddb7393ba8d4",
+    "bytes": 96712
+   },
+   {
+    "path": "Interior/LampTable/LampTable_color.jpg",
+    "sha256": "6a67ba226b70ec7f18177b2c7f4d279709591956b8461b78d2f69c9cb4f06355",
+    "bytes": 159634
+   },
+   {
+    "path": "Interior/LampTable/LampTable_orm.jpg",
+    "sha256": "35925266b7416326d3b89d721942ea6e7bd3b91629c8e8a69f5099ac7b8b2e8b",
+    "bytes": 112289
+   },
+   {
+    "path": "Interior/LampTable/LampTable_normal.jpg",
+    "sha256": "75cf6a6050412454b51a88f376443dbdac37785085d95a2cf5b6b82acf95915a",
+    "bytes": 103688
+   },
+   {
+    "path": "Interior/LampTable/LampTable_emissive.jpg",
+    "sha256": "1ad94a00c77cb11acd5539cfb479af7d808214268979ee634088b7aba83c2ad9",
+    "bytes": 29692
+   }
+  ],
+  "main": "Interior/LampTable/LampTable.glb",
+  "materials": {
+   "LampTable": {
+    "color": "Interior/LampTable/LampTable_color.jpg",
+    "orm": "Interior/LampTable/LampTable_orm.jpg",
+    "normal": "Interior/LampTable/LampTable_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampTable/LampTable_color.jpg",
+    "orm": "Interior/LampTable/LampTable_orm.jpg",
+    "normal": "Interior/LampTable/LampTable_normal.jpg",
+    "emissive": "Interior/LampTable/LampTable_emissive.jpg",
+    "glow": [
+     6.0,
+     4.1,
+     2.2
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2669,
+  "box_cm": [
+   [
+    -20.2,
+    -26.2,
+    0.0
+   ],
+   [
+    20.2,
+    20.2,
+    57.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     4,
+     44
+    ],
+    "share": 1.0,
+    "reach": 700,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampTableB",
+  "kind": "static_mesh",
+  "title": "Table lamp on three legs",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us, with the CC0 works Natural Walnut Veneer from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/LampTableB/LampTableB.glb",
+    "sha256": "0b5bfccb2b6421a4212c53a40f0e39990c7c2cddb39ef560d367c4d28f95d93e",
+    "bytes": 79616
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_color.jpg",
+    "sha256": "f913283502aef82e1adfae3be3005b3746b343642f962c6132f64caadc25795e",
+    "bytes": 165065
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_orm.jpg",
+    "sha256": "07e07aafb34ae8b0f7eb1e890f8a6496c139feb8a5426bbd2f27a06f5ef18386",
+    "bytes": 107649
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_normal.jpg",
+    "sha256": "cb514e350e09ae1f242f6defcde58d9f03c62989b3cdced040cc6128741932c2",
+    "bytes": 117133
+   },
+   {
+    "path": "Interior/LampTableB/LampTableB_emissive.jpg",
+    "sha256": "7256fbe95bde452bd87f8ce186b836fb75c3893484cde4a46295cb2e966b5f57",
+    "bytes": 28846
+   }
+  ],
+  "main": "Interior/LampTableB/LampTableB.glb",
+  "materials": {
+   "LampTableB": {
+    "color": "Interior/LampTableB/LampTableB_color.jpg",
+    "orm": "Interior/LampTableB/LampTableB_orm.jpg",
+    "normal": "Interior/LampTableB/LampTableB_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampTableB/LampTableB_color.jpg",
+    "orm": "Interior/LampTableB/LampTableB_orm.jpg",
+    "normal": "Interior/LampTableB/LampTableB_normal.jpg",
+    "emissive": "Interior/LampTableB/LampTableB_emissive.jpg",
+    "glow": [
+     6.0,
+     4.1,
+     2.2
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2076,
+  "box_cm": [
+   [
+    -17.2,
+    -26.2,
+    0.0
+   ],
+   [
+    17.2,
+    17.2,
+    49.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1700,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     4,
+     38.5
+    ],
+    "share": 0.9,
+    "reach": 664,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/LampWall",
+  "kind": "static_mesh",
+  "title": "Wall lamp with half a shade",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LampWall/LampWall.glb",
+    "sha256": "987c93e88b63cb5db94dff669a0557b0e916be500384bf5bcbb91772958572f3",
+    "bytes": 46480
+   },
+   {
+    "path": "Interior/LampWall/LampWall_color.jpg",
+    "sha256": "77c463cc747d75f791d56a133e31e3201ff88746c2ba87af6106c4ae009d775b",
+    "bytes": 48387
+   },
+   {
+    "path": "Interior/LampWall/LampWall_orm.jpg",
+    "sha256": "a42d4ab58b12ba2ecaf652a0f0253c26aff35e52a64bbfe96b025aa84a554520",
+    "bytes": 35987
+   },
+   {
+    "path": "Interior/LampWall/LampWall_normal.jpg",
+    "sha256": "7bcdc98ccd8ab10ba04bd754ce2de38212d18fa805c81a6b0599e983e453ee86",
+    "bytes": 28804
+   },
+   {
+    "path": "Interior/LampWall/LampWall_emissive.jpg",
+    "sha256": "6d2a283b3b11a87ed45dbaac658aca1033f6dfdecf83cb7b39c2b50b0724a3c8",
+    "bytes": 27632
+   }
+  ],
+  "main": "Interior/LampWall/LampWall.glb",
+  "materials": {
+   "LampWall": {
+    "color": "Interior/LampWall/LampWall_color.jpg",
+    "orm": "Interior/LampWall/LampWall_orm.jpg",
+    "normal": "Interior/LampWall/LampWall_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/LampWall/LampWall_color.jpg",
+    "orm": "Interior/LampWall/LampWall_orm.jpg",
+    "normal": "Interior/LampWall/LampWall_normal.jpg",
+    "emissive": "Interior/LampWall/LampWall_emissive.jpg",
+    "glow": [
+     6.0,
+     4.1,
+     2.2
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1158,
+  "box_cm": [
+   [
+    -13.2,
+    0.0,
+    -13.0
+   ],
+   [
+    13.1,
+    14.9,
+    11.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false,
+   "light": {
+    "at": [
+     0,
+     8,
+     13
+    ],
+    "share": 0.6,
+    "reach": 542,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
   }
  },
  {
@@ -2154,6 +3785,707 @@
    ],
    "sight": 2000,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PendantDrum",
+  "kind": "static_mesh",
+  "title": "Hanging lamp, fabric drum",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantDrum/PendantDrum.glb",
+    "sha256": "37e2ab1c41cd42d2b0bc76948b058c13602cd290c1907031c38763a7343f55b0",
+    "bytes": 66880
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_color.jpg",
+    "sha256": "0fd2d4ea085bab497b17d20bd1ccb1059b9aaea87ca30332ef88121e227f247b",
+    "bytes": 133992
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "sha256": "95b3cef08ef645735ae600da12107997be204e9ac30acf0b954446a5eef2618e",
+    "bytes": 75889
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_normal.jpg",
+    "sha256": "29b6a337190a4f9288c9ca1989f7d4ae7948033f714eac59c1af1e25a0fa47f7",
+    "bytes": 114808
+   },
+   {
+    "path": "Interior/PendantDrum/PendantDrum_emissive.jpg",
+    "sha256": "0a1655b684250294b02785bda933e2e587daf3edafb557cdf90a526802608b87",
+    "bytes": 22891
+   }
+  ],
+  "main": "Interior/PendantDrum/PendantDrum.glb",
+  "materials": {
+   "PendantDrum": {
+    "color": "Interior/PendantDrum/PendantDrum_color.jpg",
+    "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "normal": "Interior/PendantDrum/PendantDrum_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/PendantDrum/PendantDrum_color.jpg",
+    "orm": "Interior/PendantDrum/PendantDrum_orm.jpg",
+    "normal": "Interior/PendantDrum/PendantDrum_normal.jpg",
+    "emissive": "Interior/PendantDrum/PendantDrum_emissive.jpg",
+    "glow": [
+     6.0,
+     4.1,
+     2.2
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1857,
+  "box_cm": [
+   [
+    -23.2,
+    -23.2,
+    -92.1
+   ],
+   [
+    23.2,
+    23.2,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -95
+    ],
+    "share": 1.2,
+    "reach": 767,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PendantGlass",
+  "kind": "static_mesh",
+  "title": "Hanging lamp, ball of opal glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantGlass/PendantGlass.glb",
+    "sha256": "8168dd274764076ec7e09af5012044695107c3ef43ca1d6407c7b824bbc10222",
+    "bytes": 59292
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_color.jpg",
+    "sha256": "a000f5415da4e4176351de37bb0d483ac241c33623d3fceccc46e73dd1980268",
+    "bytes": 33675
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "sha256": "b4799e551d6451dffb4068e104ced2d00cd2c28219accbfd280ecc5b0de81474",
+    "bytes": 41259
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_normal.jpg",
+    "sha256": "3016a4673e60ba99ecd75754c9c5aa3e0cba96311d84cf1c229c07bff0317485",
+    "bytes": 8749
+   },
+   {
+    "path": "Interior/PendantGlass/PendantGlass_emissive.jpg",
+    "sha256": "7513c76dbb391ef51df35dd1afa80566a990fa3c69e20ec15b0ebd3a99d049d2",
+    "bytes": 22688
+   }
+  ],
+  "main": "Interior/PendantGlass/PendantGlass.glb",
+  "materials": {
+   "PendantGlass": {
+    "color": "Interior/PendantGlass/PendantGlass_color.jpg",
+    "orm": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "normal": "Interior/PendantGlass/PendantGlass_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/PendantGlass/PendantGlass_color.jpg",
+    "orm": "Interior/PendantGlass/PendantGlass_orm.jpg",
+    "normal": "Interior/PendantGlass/PendantGlass_normal.jpg",
+    "emissive": "Interior/PendantGlass/PendantGlass_emissive.jpg",
+    "glow": [
+     5.7,
+     3.89,
+     2.09
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1792,
+  "box_cm": [
+   [
+    -14.0,
+    -14.0,
+    -94.2
+   ],
+   [
+    14.0,
+    14.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -97
+    ],
+    "share": 1.1,
+    "reach": 734,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PendantMetal",
+  "kind": "static_mesh",
+  "title": "Hanging lamp, enamelled dome",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantMetal/PendantMetal.glb",
+    "sha256": "12f694120a4a4b6e971ce59d9d71dc65340805974971f5f118be816e56e79477",
+    "bytes": 50708
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_color.jpg",
+    "sha256": "08770f4615477b8a07646bfda5542a98819ceb94ea41883abf8f49b82ce5246b",
+    "bytes": 103712
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "sha256": "1d193f761155eef1afe51a3ec969699832cce3bd8dbdb96b9aabae9709c001bd",
+    "bytes": 106176
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_normal.jpg",
+    "sha256": "09fb254b5ea0a711759aa9333fd65085435aa75034e51e7c81563e1bf34cd3d9",
+    "bytes": 24084
+   },
+   {
+    "path": "Interior/PendantMetal/PendantMetal_emissive.jpg",
+    "sha256": "c29ab4853a5dfe4cbb19cf6f0befc1f40285100f8728668d8ccb60c818b101c8",
+    "bytes": 17160
+   }
+  ],
+  "main": "Interior/PendantMetal/PendantMetal.glb",
+  "materials": {
+   "PendantMetal": {
+    "color": "Interior/PendantMetal/PendantMetal_color.jpg",
+    "orm": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "normal": "Interior/PendantMetal/PendantMetal_normal.jpg"
+   },
+   "Glow": {
+    "color": "Interior/PendantMetal/PendantMetal_color.jpg",
+    "orm": "Interior/PendantMetal/PendantMetal_orm.jpg",
+    "normal": "Interior/PendantMetal/PendantMetal_normal.jpg",
+    "emissive": "Interior/PendantMetal/PendantMetal_emissive.jpg",
+    "glow": [
+     7.2,
+     4.92,
+     2.64
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1450,
+  "box_cm": [
+   [
+    -19.5,
+    -19.5,
+    -89.9
+   ],
+   [
+    19.5,
+    19.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3100,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -86
+    ],
+    "share": 1.1,
+    "reach": 734,
+    "color": [
+     1,
+     0.62,
+     0.32
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/RugBerber",
+  "kind": "static_mesh",
+  "title": "Berber rug, white wool with dark lines",
+  "author": "Amazon.com (Amazon Berkeley Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B07Q9CTQ2K",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07Q9CTQ2K",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugBerber/RugBerber.glb",
+    "sha256": "3520fa43fd6b01686f88385bdd8d40bf13b359b14ceeafe9e68b6abaf958bfc8",
+    "bytes": 20520
+   },
+   {
+    "path": "Interior/RugBerber/RugBerber_color.jpg",
+    "sha256": "7cf1a8eeabc90d59feb99218a089b6d97131e2a771f41ad21c9d8b1e0c1a5987",
+    "bytes": 551930
+   },
+   {
+    "path": "Interior/RugBerber/RugBerber_normal.jpg",
+    "sha256": "340d383a15faba948e83f1e562dc5111702c72e0735e27ecbffc384dcb296c8b",
+    "bytes": 1109935
+   },
+   {
+    "path": "Interior/RugBerber/RugBerber_orm.jpg",
+    "sha256": "4b41ed9ce9c1d0280113642ca57b2e74a7b11afcadc0dddf742b1a9e059620c8",
+    "bytes": 74601
+   }
+  ],
+  "main": "Interior/RugBerber/RugBerber.glb",
+  "materials": {
+   "RugBerber": {
+    "color": "Interior/RugBerber/RugBerber_color.jpg",
+    "normal": "Interior/RugBerber/RugBerber_normal.jpg",
+    "orm": "Interior/RugBerber/RugBerber_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1448,
+  "triangles": 706,
+  "box_cm": [
+   [
+    -85.3,
+    -120.3,
+    0.0
+   ],
+   [
+    85.3,
+    120.3,
+    1.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugModern",
+  "kind": "static_mesh",
+  "title": "Grey rug, abstract",
+  "author": "Amazon.com (Amazon Berkeley Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B0732D26B2",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0732D26B2",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugModern/RugModern.glb",
+    "sha256": "3477d24b75b878bd2867c73cf16a0e3e85e081dacc9207050af8ecd124bc9bc6",
+    "bytes": 18696
+   },
+   {
+    "path": "Interior/RugModern/RugModern_color.jpg",
+    "sha256": "edb0be210f5cacaac98fcb75fcf9b283f4023a4b20aaf33d7e398d7e6b00c147",
+    "bytes": 390886
+   },
+   {
+    "path": "Interior/RugModern/RugModern_normal.jpg",
+    "sha256": "904c066a31a3997e776272b3d920309e3653f849852b70a5501a57f104c3eaa5",
+    "bytes": 535328
+   },
+   {
+    "path": "Interior/RugModern/RugModern_orm.jpg",
+    "sha256": "5924fa7288916c663de1e008123ff685446cd42f14ebf6c7aa1ff783edf71efc",
+    "bytes": 18699
+   }
+  ],
+  "main": "Interior/RugModern/RugModern.glb",
+  "materials": {
+   "RugModern": {
+    "color": "Interior/RugModern/RugModern_color.jpg",
+    "normal": "Interior/RugModern/RugModern_normal.jpg",
+    "orm": "Interior/RugModern/RugModern_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1472,
+  "triangles": 632,
+  "box_cm": [
+   [
+    -80.3,
+    -115.3,
+    0.0
+   ],
+   [
+    80.3,
+    115.3,
+    6.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugPersian",
+  "kind": "static_mesh",
+  "title": "Persian rug with fringes",
+  "author": "Amazon.com (Amazon Berkeley Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B075Z99LDZ",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075Z99LDZ",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugPersian/RugPersian.glb",
+    "sha256": "f375d4c66d4656b34747877e1a03fafe0d35a61ee38a2ddba19a88051441ae89",
+    "bytes": 82492
+   },
+   {
+    "path": "Interior/RugPersian/RugPersian_color.jpg",
+    "sha256": "e7118543136d46dc4dc91d997c87f43edf74291a30511f73032a20756216a103",
+    "bytes": 723294
+   },
+   {
+    "path": "Interior/RugPersian/RugPersian_normal.jpg",
+    "sha256": "2c0c5201d8861b282486b4410cbb25d2eddeddcb067f8b8a84e34feff1c2fbde",
+    "bytes": 451463
+   },
+   {
+    "path": "Interior/RugPersian/RugPersian_orm.jpg",
+    "sha256": "7052e36d85aed319293172020fdea1c7d6a5d7638512443c2b47c75e7755c127",
+    "bytes": 32463
+   }
+  ],
+  "main": "Interior/RugPersian/RugPersian.glb",
+  "materials": {
+   "RugPersian": {
+    "color": "Interior/RugPersian/RugPersian_color.jpg",
+    "normal": "Interior/RugPersian/RugPersian_normal.jpg",
+    "orm": "Interior/RugPersian/RugPersian_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1536,
+  "triangles": 1742,
+  "box_cm": [
+   [
+    -98.3,
+    -150.3,
+    0.0
+   ],
+   [
+    98.3,
+    150.3,
+    1.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugRound",
+  "kind": "static_mesh",
+  "title": "Round rug",
+  "author": "Amazon.com (Amazon Berkeley Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B07QB8JS2N",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QB8JS2N",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugRound/RugRound.glb",
+    "sha256": "d7b0cd3e0e9d0d736602143bf995ff24d1215b4cd0af5abc67fe396cdeb1995d",
+    "bytes": 22104
+   },
+   {
+    "path": "Interior/RugRound/RugRound_color.jpg",
+    "sha256": "4637a34a19e20b5620ede287ab8ffe8a996b57a5d79ce10eaaa7a8bbb6c1a20a",
+    "bytes": 243613
+   },
+   {
+    "path": "Interior/RugRound/RugRound_normal.jpg",
+    "sha256": "e18422931e42f5800ed45f9ea4c5d98f4cb48379f34da2911b73f451a092d6f8",
+    "bytes": 354166
+   },
+   {
+    "path": "Interior/RugRound/RugRound_orm.jpg",
+    "sha256": "1c4d22e2a930d2491188bc847f6d43a9b91b451ec67e45d1fc5195ac57990efa",
+    "bytes": 15008
+   }
+  ],
+  "main": "Interior/RugRound/RugRound.glb",
+  "materials": {
+   "RugRound": {
+    "color": "Interior/RugRound/RugRound_color.jpg",
+    "normal": "Interior/RugRound/RugRound_normal.jpg",
+    "orm": "Interior/RugRound/RugRound_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 784,
+  "box_cm": [
+   [
+    -74.9,
+    -75.2,
+    0.0
+   ],
+   [
+    75.1,
+    74.8,
+    1.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/RugRunner",
+  "kind": "static_mesh",
+  "title": "Long narrow rug for a hallway",
+  "author": "Amazon.com (Amazon Berkeley Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/home_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "B075Z8HXFM",
+    "author": "Amazon.com (Amazon Berkeley Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075Z8HXFM",
+    "taken_from": "amazon-berkeley-objects.s3.amazonaws.com"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/RugRunner/RugRunner.glb",
+    "sha256": "0958ead23e572524407808f9d89934f53bbe328e27137550c0b3713a7592afa5",
+    "bytes": 31132
+   },
+   {
+    "path": "Interior/RugRunner/RugRunner_color.jpg",
+    "sha256": "c0cf869fd65716cf9213f8914b88d8c2480805403983abb5afbe995b3b5417b7",
+    "bytes": 364474
+   },
+   {
+    "path": "Interior/RugRunner/RugRunner_normal.jpg",
+    "sha256": "d4671ae2d9ea2c2d643d3448b109767d5a53736d3da8fa0311dc616a274e1eef",
+    "bytes": 322335
+   },
+   {
+    "path": "Interior/RugRunner/RugRunner_orm.jpg",
+    "sha256": "b3d68c3b785151dd611717697ac0467f79c3efc12d20a36fd21b4d0bc6a04855",
+    "bytes": 15460
+   }
+  ],
+  "main": "Interior/RugRunner/RugRunner.glb",
+  "materials": {
+   "RugRunner": {
+    "color": "Interior/RugRunner/RugRunner_color.jpg",
+    "normal": "Interior/RugRunner/RugRunner_normal.jpg",
+    "orm": "Interior/RugRunner/RugRunner_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1536,
+  "triangles": 608,
+  "box_cm": [
+   [
+    -35.3,
+    -110.1,
+    0.0
+   ],
+   [
+    35.3,
+    110.1,
+    1.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": false
   }
  },
  {
