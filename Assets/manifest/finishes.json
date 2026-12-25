@@ -1063,7 +1063,8 @@
    "DirtCm": 4.0,
    "Dust": 0.1,
    "PlainRoughness": 0.5,
-   "Mixed": 0
+   "Mixed": 0,
+   "Roughness": 4.4
   },
   "files": [
    {
@@ -1641,7 +1642,8 @@
    "DirtCm": 5.0,
    "Dust": 0.1,
    "PlainRoughness": 0.2,
-   "Mixed": 0
+   "Mixed": 0,
+   "Roughness": 1.5
   },
   "files": [
    {
