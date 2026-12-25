@@ -74,6 +74,8 @@ struct FPeakFrameInput
 	bool bCrouchToggle = false;
 	bool bJump = false;
 	bool bReload = false;
+	bool bSwapHands = false;
+	bool bRound = false;
 	bool bTreat = false;
 	int32 WheelStep = 0;
 	int32 WeaponStep = 0;
@@ -240,6 +242,7 @@ private:
 	PeakCore::Lesson Teaching = PeakCore::Lesson::None;
 	double GyroTurnedDeg = 0.0;        // in this frame, either way
 	bool bRecentred = false;           // in this frame
+	bool bSwappedHands = false;        // in this frame
 	bool bRatchetHeld = false;
 	PeakCore::WeaponId LastGun = PeakCore::WeaponId::Count;
 	FPeakWitness Witness;

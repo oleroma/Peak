@@ -35,6 +35,8 @@ private:
 	void DrawMenus(PeakCore::Sheet& Page, APeakPlayerController& Controls, const APeakStory* Story);
 	void DrawPlay(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakStory* Story);
 	void DrawVitals(PeakCore::Sheet& Page, const APeakCharacter& Body);
+	/** The direction of a gun that the eye cannot see, over everything. */
+	void DrawFeltAim(const APeakCharacter& Body);
 	void DrawWeapon(PeakCore::Sheet& Page, const APeakCharacter& Body);
 	void DrawLoss(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakCharacter& Body);
 	/** Where to go, what to press and what is said. */

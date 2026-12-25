@@ -3,7 +3,10 @@
 #include "CoreMinimal.h"
 #include "Core/BodyModels.h"
 #include "Core/Exposure.h"
+#include "Core/CornerShot.h"
 #include "Core/Gait.h"
+#include "Core/HandLine.h"
+#include "Core/HandSwap.h"
 #include "Core/WeaponMotion.h"
 #include "Core/HitReaction.h"
 #include "Core/Motion.h"
@@ -32,6 +35,7 @@ struct FPeakIntent
 	bool bCrouch = false;
 	bool bAim = false;
 	bool bTrigger = false;
+	bool bRound = false;                    // shoot round the corner with the head hidden
 	bool bGunUp = false;                    // keeps the gun at the shoulder while running, of the bots
 };
 
@@ -81,6 +85,8 @@ public:
 	bool IsArmed() const { return HasWeapon(Held); }
 	void EquipNext(int32 Step);
 	void Reload();
+	/** The gun goes to the other hand and shoulder, and back again if that is just happening. */
+	void SwapHands();
 	void ToggleTreatment();
 
 	/** Applies a projectile's path through the body. Direction is the bullet's, in world space. */
@@ -100,6 +106,14 @@ public:
 	bool IsActive() const { return Vitals.Conscious(); }
 	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
 	const PeakCore::CornerPeek& Peeking() const { return Corner; }
+	const PeakCore::CornerShot& RoundCorner() const { return Round; }
+	/** While the gun is out round a corner, looking turns the hand instead of the view. */
+	void TurnHand(const FVector2D& Degrees) { Round.Turn(Degrees.X, Degrees.Y); HandTurned += Degrees * PeakCore::CornerTuning::HandSpeed.Now(); }
+	const PeakCore::HandSwap& GunHands() const { return Swap; }
+	/** What the hands feel of where a gun round a corner points. Only of the player. */
+	const PeakCore::HandLine& FeltAim() const { return Felt; }
+	/** The way a bullet leaves the barrel now, before it spreads. */
+	FVector BoreDirection() const;
 	/** How the body moves: velocity, acceleration, distance walked, phase of the steps, feet that landed this frame, landing. */
 	const PeakCore::BodyMotion& BodyInMotion() const { return Motion; }
 	/** Hands this frame's wish to walk to the movement component, just before it moves. */
@@ -180,6 +194,8 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMesh> BallModel;
 
 	/** Where the gun points relative to the view: sway, and whatever a hit does to it. */
+	/** The hand against the view, for a gun round a corner. */
+	FQuat HandTurn() const { return FRotator(Round.PitchDeg() + Recoil.PitchDeg() * KickToHand, Round.YawDeg() + Recoil.YawDeg() * KickToHand, Round.RollDeg()).Quaternion(); }
 	FQuat GunOffset() const { return FRotator(Sway.Y + Reaction.PitchDeg(), Sway.X + Reaction.YawDeg(), 0.0).Quaternion(); }
 
 	/** The eye with the body's movement in it. The camera, the gun and the shot all start here, so they always agree. */
@@ -195,6 +211,11 @@ private:
 	PeakCore::LeanMotion Lean;
 	PeakCore::CornerPeek Corner;
 	PeakCore::LeanWeight GunWeight;
+	PeakCore::HandSwap Swap;                       // which hand and shoulder have the gun
+	PeakCore::HandLine Felt;
+	PeakCore::CornerShot Round;                    // the gun out alone, and the controller with it
+	FVector2D HandTurned = FVector2D::ZeroVector;  // by the player, since the last frame
+	double KickToHand = 0.0;                       // 1 while a shot throws the hand and not the head
 	PeakCore::BodyMotion Motion;
 	PeakCore::Gait Stride;
 	PeakCore::RunCarry Across;                     // the gun of somebody else who runs; the player's own is in Motion
@@ -232,13 +253,13 @@ private:
 
 	PeakCore::Attire Wears = PeakCore::Attire::Guest;
 	int32 LookIndex = 0;                           // of PeakCore::LookOf
-	int32 Hands[2] = {-1, -1};                     // left and right, as drawn now: a HandShape, or 100 and the gun for a hand with its magazine
+	int32 Hands[2] = {-1, -1};                     // left and right, as drawn now: a HandShape, or 100 and the gun for a hand with its magazine, and 1000 more for the mesh of the other hand in a mirror
 	double Grasp = 0.0;                            // 1 with both hands on the gun, 0 when they have let go
 	double Cramped = 0.0;                          // 1 when only a dying hand still holds the gun
 
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;
-	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right
+	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right, negative in the left hand
 	PeakCore::CornerCarry CornerWay;               // keeps the gun out of the wall beside a corner
 	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
 	FVector GunLine = FVector::ZeroVector;         // beside the eye, where the line of the barrel begins

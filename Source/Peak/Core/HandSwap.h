@@ -1,0 +1,298 @@
+// Which hand and shoulder have the gun, and how it goes from one to the other.
+//
+// Everything about holding, aiming and reloading is made for somebody right-handed. The other side is the same thing in a
+// mirror: the body and the gun's place are turned over, asked, and turned back. Only the gun itself stays as it is built.
+// Halfway, both answers are mixed for each hand on its own, so one hand always has the gun and nothing jumps, whenever the
+// player changes their mind.
+#pragma once
+
+#include "PersonRig.h"
+#include "Tuning.h"
+
+namespace PeakCore
+{
+namespace HandTuning
+{
+inline TunedChoice BlindHand{"Corners", "Hand round a corner", 0, {"The far one: left at a right corner", "The near one: right at a right corner", "The one that has the gun"},
+	"Which hand fires while the head stays hidden. The gun goes there by itself."};
+inline Tuned SwapTime{"Corners", "Changing hands", 1.0, .3, 3.0, .05, "x", "How long it takes. 1 is .36 s for the pistol and about .55 s for a rifle."};
+constexpr double BlindSeconds = .12;    // the lean has to rest behind an edge this long: who only rolls past keeps their hands
+constexpr double RestingDegPerSec = 60.0;
+constexpr double HomeSeconds = .6;      // and away from the edge the gun waits this long before it goes back
+constexpr double Firm = .12;            // of the change, at both ends: the trigger finger is there
+}
+
+// ---------------------------------------------------------------- the mirror
+
+inline Vec3 Mirrored(const Vec3& v) { return {v.x, -v.y, v.z}; }
+inline ShapeFrame Mirrored(const ShapeFrame& f) { return PersonRig::Mirrored(f); }
+inline BoneFrame Mirrored(const BoneFrame& f) { return {Mirrored(f.Origin), Mirrored(f.X), -Mirrored(f.Y), Mirrored(f.Z)}; }
+
+/** The same body in a mirror: its left hand is the right one of the other. Off stays, because it counts by what a hand does and not by its side. */
+inline BodyPose Mirrored(const BodyPose& pose)
+{
+	BodyPose out = pose;
+	out.Lean.AngleDeg = -pose.Lean.AngleDeg;
+	out.StridePhase = pose.StridePhase + Pi;
+	out.HandsAside = -pose.HandsAside;
+	const BodyBones& from = pose.Bones;
+	BodyBones& to = out.Bones;
+	to.Head = Mirrored(from.Head);
+	to.Chest = Mirrored(from.Chest);
+	to.Pelvis = Mirrored(from.Pelvis);
+	for (int i = 0; i < 2; ++i)
+	{
+		const int o = 1 - i;
+		to.Shoulder[i] = Mirrored(from.Shoulder[o]);
+		to.Elbow[i] = Mirrored(from.Elbow[o]);
+		to.Wrist[i] = Mirrored(from.Wrist[o]);
+		to.Hand[i] = Mirrored(from.Hand[o]);
+		to.Palm[i] = Mirrored(from.Palm[o]);
+		for (int joint = 0; joint < 4; ++joint)
+		{
+			to.Leg[i][joint] = Mirrored(from.Leg[o][joint]);
+		}
+		to.LegRight[i] = -Mirrored(from.LegRight[o]); // still to the right
+		to.Foot[i] = Mirrored(from.Foot[o]);
+		to.ToeBend[i] = from.ToeBend[o];
+		to.FreeElbow[i] = Mirrored(from.FreeElbow[o]);
+		to.FreeHand[i] = Mirrored(from.FreeHand[o]);
+	}
+	return out;
+}
+
+inline PersonPose Mirrored(const PersonPose& pose)
+{
+	using namespace PersonBones;
+	PersonPose out;
+	for (int bone = 0; bone < Count; ++bone)
+	{
+		int other = bone;
+		if (bone >= FirstSide && bone < Belly)
+		{
+			other = bone < Of(UpperArm, 1) ? bone + PerSide : bone - PerSide;
+		}
+		else if (bone > Belly)
+		{
+			other = bone == LeftClavicle ? RightClavicle : bone == RightClavicle ? LeftClavicle : bone == LeftToes ? RightToes : LeftToes;
+		}
+		const PersonBone& from = pose[static_cast<size_t>(other)];
+		out[static_cast<size_t>(bone)] = {Mirrored(from.At), from.Stretch};
+	}
+	return out;
+}
+
+// ---------------------------------------------------------------- the change
+
+/** What decides about the hands in this frame. */
+struct HandInput
+{
+	WeaponId Gun = WeaponId::M4A1;
+	double Handling = 1.0;
+	int Corner = 0;             // the side of the edge that the gun is held at, 0 for none
+	double Blind = 0.0;         // CornerPeek::Blind
+	bool Round = false;         // CornerShot::Steers: it is meant, nothing to wait for
+	bool Aiming = false;
+	bool Trigger = false;
+	double LeanDegPerSec = 0.0;
+	bool Free = true;           // the hands do nothing else with the gun
+};
+
+class HandSwap
+{
+public:
+	/** The player wants it in the other hand. During a change that is the one it came from. At an edge this wins over the rule for firing round it. */
+	void Press()
+	{
+		Own = -Wanted;
+		Wanted = Own;
+		ByHand = true;
+	}
+
+	void Update(const HandInput& in, double dt)
+	{
+		using namespace HandTuning;
+		SinceEdge = in.Corner != 0 || in.Aiming || in.Trigger ? 0.0 : SinceEdge + dt;
+		const bool blind = in.Corner != 0 && in.Blind > .5 && !in.Aiming && BlindHand != 2;
+		Waited = in.Round && in.Corner != 0 && BlindHand != 2 ? BlindSeconds : blind && std::fabs(in.LeanDegPerSec) < RestingDegPerSec ? Waited + dt : 0.0;
+		if (Waited >= BlindSeconds)
+		{
+			AtEdge = BlindHand == 0 ? -in.Corner : in.Corner;
+		}
+		else if (SinceEdge > HomeSeconds)
+		{
+			// Never with the head out: either shoulder is good for that, and a change would cost the shot.
+			AtEdge = 0;
+			ByHand = false;
+		}
+		Wanted = AtEdge == 0 || ByHand ? Own : AtEdge;
+		if (in.Free)
+		{
+			Goal = Wanted;
+		}
+		At = MoveTowards(At, Goal > 0 ? 0.0 : 1.0, dt * std::max(in.Handling, .2) / Seconds(in.Gun));
+	}
+
+	/** Whoever starts anew, has the gun in the right hand. */
+	void Reset() { *this = HandSwap(); }
+
+	/** How long practised hands take. */
+	static double Seconds(WeaponId id)
+	{
+		return HandTuning::SwapTime * (id == WeaponId::Glock17 ? .36 : .42 + .03 * GetWeapon(id).LoadedMassKg);
+	}
+
+	/** 0 right-handed, 1 left-handed. */
+	double Change() const { return At; }
+	/** The side of the gun: 1 the right shoulder, -1 the left one, and all between on the way. */
+	double Side() const { return 1.0 - 2.0 * Crossed(At); }
+	/** The hand on the trigger, or the one that had it last. */
+	bool LeftHanded() const { return At > .5; }
+	bool Changing() const { return At > 0.0 && At < 1.0; }
+	/** A finger is on the trigger and the stock is where it belongs. */
+	bool CanFire() const { return At <= HandTuning::Firm || At >= 1.0 - HandTuning::Firm; }
+
+	/** How far the gun is across the chest. */
+	static double Crossed(double change) { return HandEase(Ramp(change, .16, .84)); }
+	/**
+	 * How far each hand is on its way from one job to the other. First the left one comes back along the handguard and has the
+	 * gun alone. The right one goes from the grip to the front, and once it holds, the left one takes the grip.
+	 */
+	static double HandShare(int hand, double change) { return hand == 0 ? HandEase(Ramp(change, .56, .88)) : HandEase(Ramp(change, .26, .56)); }
+	/** How far back the left hand comes for that, up to the magazine well. */
+	static double SlideCm(WeaponId id, double change)
+	{
+		static constexpr double Most[] = {3.0, 5.0, 4.0, 0.0, 7.0};
+		return Most[static_cast<int>(id)] * HandEase(Ramp(change, 0.0, .24));
+	}
+
+private:
+	double At = 0.0;
+	int Own = 1, Wanted = 1, Goal = 1; // 1 right, -1 left
+	int AtEdge = 0;                    // the hand for firing round the edge, 0 for no wish
+	bool ByHand = false;
+	double Waited = 0.0, SinceEdge = 10.0;
+};
+
+/** A gun held by a right-handed person, in any frame whose y is to the right, on its way to the other shoulder. Quiet 1 is for one that lies on an edge. */
+inline ShapeFrame CarriedOver(const ShapeFrame& right, WeaponId id, double change, double quiet = 0.0)
+{
+	const double c = HandSwap::Crossed(change);
+	if (c <= 0.0 || c >= 1.0)
+	{
+		return c <= 0.0 ? right : Mirrored(right);
+	}
+	// Close to the body and with the muzzle up, as it is handed over.
+	const bool pistol = id == WeaponId::Glock17;
+	const double bump = 16.0 * c * c * (1.0 - c) * (1.0 - c) * (1.0 - .75 * quiet);
+	return BodyShapes::Mix(right, Mirrored(right), c).Inside(TurnedFrame(Vec3{pistol ? -9.0 : -4.0, 0, pistol ? -1.0 : -2.5} * bump, {(pistol ? 10.0 : 13.0) * bump, 0, 0}));
+}
+
+// ---------------------------------------------------------------- the body
+
+/** Both ways to hold one gun, for PosePerson. The second is seen in the mirror. */
+struct HeldBody
+{
+	BodyPlacements Places; // as drawn and hit
+	BodyPlacements Ways[2];
+	GunHold Holds[2];
+	double Change = 0.0;
+};
+
+/** HoldGun and PlaceBody for hands that may be changing. The gun is where it really is, and hold.Left is the hand in front as somebody right-handed has it. */
+inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change)
+{
+	HeldBody out;
+	out.Change = Clamp(change, 0.0, 1.0);
+	HandHold front = hold.Left ? *hold.Left : HoldOf(hold.Id, true);
+	const BodyPose before = pose;
+	if (out.Change < 1.0)
+	{
+		HandHold slid = front;
+		slid.At.Origin.x -= HandSwap::SlideCm(hold.Id, out.Change);
+		out.Holds[0] = hold;
+		out.Holds[0].Left = &slid;
+		HoldGun(pose, out.Holds[0]);
+		out.Ways[0] = PlaceBody(pose, out.Holds[0]);
+		out.Holds[0].Left = nullptr;
+		if (out.Change <= 0.0)
+		{
+			out.Places = out.Ways[0];
+			return out;
+		}
+	}
+	BodyPose mirror = Mirrored(before);
+	out.Holds[1] = hold;
+	out.Holds[1].Gun = Mirrored(hold.Gun);
+	out.Holds[1].Left = &front;
+	HoldGun(mirror, out.Holds[1]);
+	out.Ways[1] = PlaceBody(mirror, out.Holds[1]);
+	out.Holds[1].Left = nullptr;
+	const BodyBones other = Mirrored(mirror).Bones;
+	BodyBones& bones = pose.Bones;
+	bones.Arms = true;
+	for (int i = 0; i < 2; ++i)
+	{
+		const double t = out.Change >= 1.0 ? 1.0 : HandSwap::HandShare(i, out.Change);
+		const auto mix = [t](const Vec3& a, const Vec3& b) { return a * (1.0 - t) + b * t; };
+		// The mesh of a hand changes at once, so it stays that of one way and only its wrist is carried along.
+		const Vec3 wrist = mix(bones.Wrist[i], other.Wrist[i]);
+		const BoneFrame hand = t < .5 ? bones.Hand[i] : other.Hand[i];
+		const Vec3 moved = wrist - (t < .5 ? bones.Wrist[i] : other.Wrist[i]);
+		bones.Hand[i] = {hand.Origin + moved, hand.X, hand.Y, hand.Z};
+		bones.Wrist[i] = wrist;
+		bones.Shoulder[i] = mix(bones.Shoulder[i], other.Shoulder[i]);
+		bones.Elbow[i] = mix(bones.Elbow[i], other.Elbow[i]);
+		bones.Palm[i] = mix(bones.Palm[i], other.Palm[i]);
+	}
+	out.Places = PlaceBody(pose, hold);
+	return out;
+}
+
+/** All bones of somebody whose hands may be changing. The work is that of the hand in front, whichever it is. */
+inline PersonPose PosePerson(const HeldBody& held, const LeftHandWork& work = {})
+{
+	using namespace PersonBones;
+	using namespace PersonRig;
+	if (held.Change <= 0.0)
+	{
+		return PosePerson(held.Ways[0], held.Holds[0], work);
+	}
+	const PersonPose left = Mirrored(PosePerson(held.Ways[1], held.Holds[1], work));
+	if (held.Change >= 1.0)
+	{
+		return left;
+	}
+	PersonPose out = PosePerson(held.Ways[0], held.Holds[0], work);
+	const auto mix = [](const PersonBone& a, const PersonBone& b, double t) { return PersonBone{BodyShapes::Mix(a.At, b.At, t), Lerp(a.Stretch, b.Stretch, t)}; };
+	const double crossed = HandSwap::Crossed(held.Change);
+	for (const Bone bone : {Neck, Head})
+	{
+		out[bone] = mix(out[bone], left[bone], crossed); // the other cheek, and the other eye
+	}
+	for (int side = 0; side < 2; ++side)
+	{
+		const double t = HandSwap::HandShare(side, held.Change), open = .7 * 4.0 * t * (1.0 - t);
+		const size_t hand = static_cast<size_t>(Of(Hand, side)), blade = static_cast<size_t>(LeftClavicle + side);
+		const ShapeFrame from = out[hand].At, to = left[hand].At;
+		out[blade] = mix(out[blade], left[blade], t);
+		for (int which = UpperArm; which <= Hand; ++which)
+		{
+			const size_t bone = static_cast<size_t>(Of(static_cast<SideBone>(which), side));
+			out[bone] = mix(out[bone], left[bone], t);
+		}
+		for (int f = 0; f < 5; ++f)
+		{
+			// In the hand's own frame, or fingers would shrink while it turns. They open between one hold and the next.
+			const std::array<ShapeFrame, 3> loose = Finger(out[hand].At, f, PersonData::Hand(HandShape::Relaxed).Fingers[f], side);
+			for (int joint = 0; joint < 3; ++joint)
+			{
+				const size_t bone = static_cast<size_t>(Of(static_cast<SideBone>(Thumb1 + 3 * f + joint), side));
+				const ShapeFrame closed = out[hand].At.Inside(BodyShapes::Mix(SeenFrom(from, out[bone].At), SeenFrom(to, left[bone].At), t));
+				out[bone].At = BodyShapes::Mix(closed, loose[static_cast<size_t>(joint)], open);
+			}
+		}
+	}
+	return out;
+}
+}

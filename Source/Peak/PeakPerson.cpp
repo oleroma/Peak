@@ -102,11 +102,11 @@ void UPeakPerson::RefreshBoneTransforms(FActorComponentTickFunction* TickFunctio
 	}
 }
 
-void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, const GunHold& Hold, LeftGrip Grip, double DeltaSeconds, bool bArms)
+void UPeakPerson::Follow(const FTransform& Frame, const HeldBody& Body, LeftGrip Grip, double DeltaSeconds, bool bArms)
 {
 	LeftHand.Step(Grip, DeltaSeconds);
 	SetWorldTransform(Frame);
-	Drawn = PosePerson(Places, Hold, LeftHand);
+	Drawn = PosePerson(Body, LeftHand);
 	bPlaced = true;
 	if (BoneSpaceTransforms.Num() != Bones.Num())
 	{
