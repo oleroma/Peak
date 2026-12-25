@@ -31,7 +31,7 @@ enum class Player
 const char* NameOf(const APeakBot& b)
 {
 	static const char* Errands[] = {"rounds", "search", "hide", "flank", "check"};
-	return b.PeekSide != 0.0 ? (b.bExposed ? "leans out" : "at corner") : b.bSuppress ? "covers" : b.IsPushing() ? "pushes" : Errands[static_cast<int>(b.Errand)];
+	return b.bCoversMate && b.WatchesPlace(*static_cast<APeakCharacter*>(b.Pawn)) && b.Errand != APeakBot::EErrand::Hide ? (b.bSuppress ? "fires for a mate" : "holds for a mate") : b.PeekSide != 0.0 ? (b.bExposed ? "leans out" : "at corner") : b.bSuppress ? "covers" : b.IsPushing() ? "pushes" : Errands[static_cast<int>(b.Errand)];
 }
 const char* NameOf(CrewMood m)
 {
@@ -48,10 +48,16 @@ struct Outcome
 	bool Surprised = false;     // the first who saw him suspected nothing
 	int Down = 0, Crew = 0, MatesHit = 0, Shots = 0, Hits = 0;
 	double Longest = 0.0;       // blocked while walking
+	double Together = 0.0;      // seconds of all guards who have a mate in the fight
+	double Needed = 0.0;        // of those, while a mate ran, reloaded or bandaged himself
+	double Held = 0.0;          // of those, with an eye on the player or on where he must be
+	double HeldBlind = 0.0;     // the same without seeing him
+	int CoverShots = 0;
 	double Traces = 0.0;        // a second and guard
 	double MicroSeconds = 0.0;  // of thinking, a guard and frame
 	double WorstFrame = 0.0;    // of all of them together
 	std::map<std::string, double> Doing; // seconds
+	int Said[static_cast<int>(Bark::Count)] = {};
 };
 
 APeakCity* City = nullptr;
@@ -150,6 +156,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	double spent = 0.0, guardFrames = 0.0;
 	std::vector<CrewMood> moodWas(stop.Crew.size() + 1, CrewMood::Searching);
 	std::map<int, int> visits;
+	std::vector<int> shotsWere(stop.Crew.size() + 1, 0);
 	std::vector<int> wasAt(stop.Crew.size() + 1, -1);
 	std::vector<Vec3> escape;
 	size_t leg = 0;
@@ -187,6 +194,20 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 			crewShots += arena.Bodies[i]->Shots;
 			crewHits += arena.Bodies[i]->Hits;
 			if (arena.Bodies[i]->IsActive()) { out.Doing[NameOf(*arena.Minds[i])] += Dt; }
+			const APeakBot& mind = *arena.Minds[i];
+			if (arena.Bodies[i]->IsActive() && mind.Enemy.IsValid() && !IsCalm(mind.Mood) && !mind.Partners(*arena.Bodies[i], arena.Mode).IsEmpty())
+			{
+				out.Together += Dt;
+				if (mind.NeedsCover(*arena.Bodies[i], arena.Mode))
+				{
+					const bool holds = mind.bCoversMate && mind.WatchesPlace(*arena.Bodies[i]) && mind.Errand != APeakBot::EErrand::Hide;
+					out.Needed += Dt;
+					out.Held += holds || mind.bVisible ? Dt : 0.0;
+					out.HeldBlind += holds ? Dt : 0.0;
+					out.CoverShots += arena.Bodies[i]->Shots - shotsWere[i];
+				}
+			}
+			shotsWere[i] = arena.Bodies[i]->Shots;
 			if (arena.Minds[i]->bVisible && out.SeenAt < 0.0) { out.SeenAt = t; out.Surprised = IsCalm(moodWas[i]) && arena.Bodies[i]->Body().Wounds().empty(); }
 			moodWas[i] = arena.Minds[i]->Mood;
 		}
@@ -198,7 +219,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 			{
 				if (arena.Minds[i]->bVisible) { out.FoundAfter = t - out.HiddenAt; }
 				const int node = City->Layout().NearestNode(Peak::ToCore(arena.Bodies[i]->Feet));
-				if (node != wasAt[i] && arena.Bodies[i]->IsActive()) { wasAt[i] = node; ++visits[node]; }
+				if (node != wasAt[i] && !IsCalm(arena.Minds[i]->Mood) && arena.Bodies[i]->IsActive()) { wasAt[i] = node; ++visits[node]; }
 			}
 		}
 		if (log && t >= nextLog)
@@ -225,9 +246,15 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 		out.MatesHit += arena.Bodies[i]->MatesHit;
 		out.Shots += arena.Bodies[i]->Shots;
 		out.Hits += arena.Bodies[i]->Hits;
+		if (std::getenv("STUCK") && arena.Bodies[i]->LongestBlocked > 1.0)
+		{
+			const APeakCharacter& b = *arena.Bodies[i];
+			std::printf("    stuck %.1f s until %.1f, seed %d %s guard %zu at %.0f %.0f\n", b.LongestBlocked, b.StuckAtTime, seed, stop.Name, i, b.StuckPlace.X, b.StuckPlace.Y);
+		}
 		out.Longest = std::max(out.Longest, arena.Bodies[i]->LongestBlocked);
 	}
 	for (const auto& [node, times] : visits) { ++out.Covered; out.Twice += times - 1; }
+	std::copy(std::begin(arena.Mode.TheSound.Said), std::end(arena.Mode.TheSound.Said), out.Said);
 	out.Traces = static_cast<double>(traces) / std::max(guardFrames * Dt, 0.01);
 	out.MicroSeconds = spent / std::max(guardFrames, 1.0);
 	return out;
@@ -241,16 +268,18 @@ void Numbers(int only)
 		std::printf("the player %s\n", how == Player::Fights ? "fights" : how == Player::Hides ? "shoots and hides" : "cannot be hurt");
 		Outcome all;
 		std::map<std::string, double> doing;
+		int said[static_cast<int>(Bark::Count)] = {};
 		double total = 0.0;
 		for (const WayStop& stop : City->Layout().Way)
 		{
 			if (stop.Crew.empty()) { continue; }
 			constexpr int Fights = 6;
-			double won = 0, down = 0, seconds = 0, reach = 0, traces = 0, micro = 0, worst = 0, stuck = 0, covered = 0, twice = 0, found = 0, after = 0, mates = 0, shots = 0, hits = 0, seen = 0;
+			double won = 0, down = 0, seconds = 0, reach = 0, traces = 0, micro = 0, worst = 0, stuck = 0, covered = 0, twice = 0, found = 0, after = 0, mates = 0, shots = 0, hits = 0, seen = 0, together = 0, needed = 0, held = 0, blind = 0, cover = 0;
 			for (int seed = 1; seed <= Fights; ++seed)
 			{
 				const Outcome o = Run(stop, seed, how, 60.0, false);
 				won += o.PlayerDown;
+				for (size_t i = 0; i < std::size(said); ++i) { said[i] += o.Said[i]; }
 				down += static_cast<double>(o.Down) / o.Crew;
 				seconds += o.Seconds;
 				reach += o.FirstShot >= 0.0 && o.SeenAt >= 0.0 ? o.FirstShot - o.SeenAt : 0.0;
@@ -266,13 +295,18 @@ void Numbers(int only)
 				mates += o.MatesHit;
 				shots += o.Shots;
 				hits += o.Hits;
+				together += o.Together; needed += o.Needed; held += o.Held; blind += o.HeldBlind; cover += o.CoverShots;
 				for (const auto& [name, s] : o.Doing) { doing[name] += s; total += s; }
 			}
 			std::printf("  %-22.22s %zu guards: player down %3.0f%%, guards down %3.0f%%, %4.1f s, seen at %4.1f, shot after %4.2f s, %3.0f shots %2.0f%% hit, mates hit %.0f, stuck %.1f s, %4.0f lines/s, %4.1f us, worst %4.0f us\n",
 				stop.Name, stop.Crew.size(), 100 * won / Fights, 100 * down / Fights, seconds / Fights, seen / Fights, reach / Fights, shots / Fights, shots > 0 ? 100 * hits / shots : 0.0, mates, stuck, traces / Fights, micro / Fights, worst);
+			if (stop.Crew.size() > 1) { std::printf("      covers a mate %.0f%% of the fight, answered %.0f%% of the calls for it, %.1f shots for him\n", 100 * blind / std::max(together, 0.01), 100 * held / std::max(needed, 0.01), cover / Fights); }
 			if (how == Player::Hides) { std::printf("      found %.0f of %d after %4.1f s, places visited %4.1f, again %4.1f\n", found, Fights, found > 0 ? after / found : 0.0, covered / Fights, twice / Fights); }
 		}
 		for (const auto& [name, s] : doing) { std::printf("  %s %.0f%%", name.c_str(), 100 * s / total); }
+		std::printf("\n  calls:");
+		static const char* Calls[] = {"contact", "he reloads", "moving", "reloading", "lost", "man down", "hit", "dying"};
+		for (size_t i = 0; i < std::size(said); ++i) { std::printf("  %s %d", Calls[i], said[i]); }
 		std::printf("\n");
 	}
 }
@@ -287,7 +321,7 @@ void Check()
 			const Outcome o = Run(stop, seed, Player::Lasts, 45.0, false);
 			const int before = Failures;
 			EXPECT(o.MatesHit == 0);
-			EXPECT(o.Longest < 4.0);
+			EXPECT(o.Longest < 1.0);
 			EXPECT(o.Traces < 1000.0); // a second and guard: what their eyes and feet cost
 			EXPECT(!o.Surprised || o.FirstShot < 0.0 || o.FirstShot - o.SeenAt > 0.4);
 			if (Failures > before) { std::printf("  %s, seed %d: mates hit %d, stuck %.1f s, %.0f lines\n", stop.Name, seed, o.MatesHit, o.Longest, o.Traces); }

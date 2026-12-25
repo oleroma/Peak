@@ -206,6 +206,7 @@ struct FHitResult
 class UObject
 {
 public:
+	uint32 GetUniqueID() const { return 1; }
 	virtual ~UObject() = default;
 };
 class AActor;
@@ -260,4 +261,5 @@ protected:
 template <typename T> bool IsValid(const T* p) { return p != nullptr; }
 template <typename T> bool IsValid(const TObjectPtr<T>& p) { return p.P != nullptr; }
 template <typename To, typename From> To* Cast(From* p) { return dynamic_cast<To*>(p); }
+template <typename To, typename From> To* CastChecked(From* p) { return dynamic_cast<To*>(p); }
 template <typename To, typename From> const To* Cast(const From* p) { return dynamic_cast<const To*>(p); }
