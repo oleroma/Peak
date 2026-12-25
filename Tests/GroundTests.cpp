@@ -71,7 +71,7 @@ void Lay(const StreetPlan& plan)
 			const Frame f = block.Axes(side);
 			for (double s = 4.0; s < block.LengthOf(side); s += 97.0)
 			{
-				for (double y = 6.0; y < GroundDress::WalkOf(plan, block, side); y += 71.0)
+				for (double y = 6.0; y < plan.WalkOf(block, side); y += 71.0)
 				{
 					const Vec3 spot = f.ToWorld({s, y, 0});
 					if (Inside(plan.Play, spot, 1000.0) && !plan.InTower(spot, 100.0))

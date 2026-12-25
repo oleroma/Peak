@@ -44,6 +44,7 @@ class Sheet:
 
     def __init__(self, owner):
         owner.use_nodes = True
+        self.owner = owner
         self.tree = owner.node_tree
         self.tree.nodes.clear()
         self.known = {}  # nodes that every use can share
@@ -163,10 +164,23 @@ class Sheet:
     def ray(self, name):
         return self.out(self.shared("ray", lambda: self.node("ShaderNodeLightPath")), name)
 
-    def noise(self, place, scale, detail=0.0, two=False):
+    def noise(self, place, scale, detail=0.0):
         """Between 0 and 1. Scale is per centimetre."""
         node = self.node("ShaderNodeTexNoise", {"Vector": place, "Scale": scale, "Detail": detail}, noise_dimensions="3D")
         return self.out(node, 0)
+
+    def dice(self, value):
+        """frac(sin(value) * 43758.5453), the random number of all shader code of the game."""
+        return self.calc("FRACT", self.sin(value) * 43758.5453)
+
+    def value(self, x, y):
+        """air.value of the game's materials: a random number in every square, evened out between them."""
+        cx, cy = self.calc("FLOOR", x), self.calc("FLOOR", y)
+        fx, fy = x - cx, y - cy
+        fx, fy = fx * fx * (3.0 - fx * 2.0), fy * fy * (3.0 - fy * 2.0)
+        corner = [self.out(self.node("ShaderNodeTexWhiteNoise", {"Vector": self.join(cx + a, cy + b)}, noise_dimensions="2D"), "Value")
+                  for a, b in ((0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0))]
+        return self.lerp(self.lerp(corner[0], corner[1], fx), self.lerp(corner[2], corner[3], fx), fy)
 
     def image(self, path, uv, colour=False, extension="REPEAT"):
         picture = bpy.data.images.load(str(path), check_existing=True)
@@ -187,6 +201,10 @@ class Sheet:
 
     def emission(self, colour, strength=1.0):
         return self.node("ShaderNodeEmission", {"Color": colour, "Strength": strength}).outputs[0]
+
+    def add(self, a, b):
+        """The light of two finished surfaces together."""
+        return self.node("ShaderNodeAddShader", {0: a, 1: b}).outputs[0]
 
     def clear(self):
         return self.node("ShaderNodeBsdfTransparent").outputs[0]

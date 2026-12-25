@@ -1097,7 +1097,7 @@ private:
 					const bool home = !byHand && s.Home[x][y];
 					if (home || plastered || hung)
 					{
-						above.push_back({x0, y0, x1, y1, Surface::Drywall});
+						above.push_back({x0, y0, x1, y1, hung ? Surface::White : Surface::Drywall});
 					}
 					if (byHand)
 					{
@@ -1117,7 +1117,7 @@ private:
 				}
 				keepOff(parts, storey, true);
 				Lay(g, 0.0, Thick, parts);
-				// Plaster hides the slab above. It ends above the lamps, whose tops are 1 cm below the slab, and between the rails of a hung ceiling.
+				// Plaster, or white panels, hide the slab above. They end above the lamps, whose tops are 1 cm below the slab, and between the rails of a hung ceiling.
 				keepOff(above, storey + 1, false);
 				Lay(g, StoreyHeight - SlabThickness - Thick, StoreyHeight - SlabThickness, above);
 			}
@@ -5711,7 +5711,7 @@ private:
 	void AddLightBox(const Frame& wall, double half, double low, double high, Surface glow)
 	{
 		Add(wall, {-half - 4, 0, low - 4}, {half + 4, 7, high + 4}, Surface::Asphalt);
-		Add(wall, {-half, 7, low}, {half, 8, high}, glow);
+		Add(wall, {-half, 7.2, low}, {half, 8, high}, glow);
 		Add(wall, {-half * 0.8, 8, high - 22}, {half * 0.35, 8.6, high - 12}, Surface::DarkConcrete);
 		Add(wall, {-half * 0.8, 8, high - 33}, {half * 0.05, 8.6, high - 28}, Surface::DarkConcrete);
 		for (int n = 0; n < 6; ++n)
