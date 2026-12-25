@@ -90,20 +90,27 @@ APeakSky::APeakSky()
 	Look.ColorGainShadows = FVector4(0.93, 1.0, 1.06, 1.0);
 	Look.bOverride_ColorGainHighlights = true;
 	Look.ColorGainHighlights = FVector4(1.04, 1.0, 0.95, 1.0);
-	// Lumen shuts the sky out of closed rooms. This much still gets in, or they would be pitch black.
+	// Lumen shuts the sky out of closed rooms. This is how much of it still gets in.
 	Look.bOverride_LumenSkylightLeaking = true;
-	Look.LumenSkylightLeaking = 0.35f;
+	// The eye sees a lamp and what stands beside it at once, a camera burns out or drowns one of them.
+	Look.bOverride_LocalExposureHighlightContrastScale = true;
+	Look.bOverride_LocalExposureShadowContrastScale = true;
+	Look.bOverride_FilmShoulder = true;
 }
 
-void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile)
+void APeakSky::SetQuality(const PeakCore::QualityProfile& Profile, const PeakCore::LensLook& Eye)
 {
-	Ambient = Profile.Ambient;
+	Ambient = Eye.Ambient;
 	ShowFlash();
 	Haze->SetVolumetricFog(Profile.Haze);
 	FPostProcessSettings& Look = Lens->Settings;
-	Look.BloomIntensity = Profile.Bloom;
-	Look.AutoExposureMinBrightness = Profile.DarkestEv;
-	Look.AutoExposureMaxBrightness = Profile.BrightestEv;
+	Look.BloomIntensity = Eye.Bloom;
+	Look.AutoExposureMinBrightness = Eye.DarkestEv;
+	Look.AutoExposureMaxBrightness = Eye.BrightestEv;
+	Look.LumenSkylightLeaking = Eye.SkyLeak;
+	Look.LocalExposureHighlightContrastScale = Eye.Highlights;
+	Look.LocalExposureShadowContrastScale = Eye.Shadows;
+	Look.FilmShoulder = Eye.Shoulder;
 }
 
 void APeakSky::SetBrightness(float Brightness)

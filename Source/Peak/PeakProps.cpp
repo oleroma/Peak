@@ -271,6 +271,10 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Mesh->SetCanEverAffectNavigation(false);
 		Mesh->SetCastShadow(PropShadow(Kind));
+		// A lit shade has a light in it. If Lumen counted its glow too, the room would be twice as bright.
+		const bool bShade = Kind == PropKind::TableLamp || Kind == PropKind::FloorLamp || Kind == PropKind::WallLamp || Kind == PropKind::PendantLamp;
+		// And what glows and is as small as a flame makes the bounced light flicker.
+		Mesh->SetAffectDynamicIndirectLighting(!bShade && Kind != PropKind::Bulb && Kind != PropKind::Candle);
 		const int32 Sight = static_cast<int32>(PropSight(Kind) * Reach);
 		Mesh->SetCullDistances(Sight * 9 / 10, Sight);
 		const TArray<int32>& Slots = Finishes[static_cast<int32>(Kind)];
@@ -298,6 +302,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		Mesh->RegisterComponent();
 		Mesh->AddInstances(Places[Batch], false, true, false);
 		Batches.Add(Mesh);
+		BatchKinds.Add(Kind);
 	}
 	UE_LOG(LogPeakProps, Log, TEXT("%d models in %d batches, built in %.2f s"), static_cast<int32>(City.Props.size()), Batches.Num(), FPlatformTime::Seconds() - Started);
 	return true;
@@ -308,6 +313,14 @@ void APeakProps::SetAfterBlast(bool bAfter)
 	for (int32 Batch = 0; Batch < Batches.Num(); ++Batch)
 	{
 		Batches[Batch]->SetVisibility(Moments[Batch] == PeakCore::Moment::Always || (Moments[Batch] == PeakCore::Moment::After) == bAfter);
+	}
+}
+
+void APeakProps::SetLampShadows(bool bOn)
+{
+	for (int32 Batch = 0; Batch < Batches.Num(); ++Batch)
+	{
+		Batches[Batch]->SetCastShadow(PeakCore::PropShadow(BatchKinds[Batch]) || (bOn && PeakCore::PropShadowOfLamps(BatchKinds[Batch])));
 	}
 }
 

@@ -24,6 +24,8 @@ public:
 	void SetAfterBlast(bool bAfter);
 	/** Lamp shades and candles go dark with everything else. */
 	void SetPower(bool bOn);
+	/** With lamps that all throw shadows, furniture throws them too. Otherwise only what stands in the moonlight. */
+	void SetLampShadows(bool bOn);
 	/** Takes the models of one set away: a bottle, or the windows of a car. */
 	void Break(int32 Set);
 
@@ -42,7 +44,8 @@ private:
 	UMaterialInstanceDynamic* MaterialOf(const PeakCore::PropLook& Look);
 
 	UPROPERTY() TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Batches;
-	TArray<PeakCore::Moment> Moments; // of each batch
+	TArray<PeakCore::Moment> Moments;    // of each batch
+	TArray<PeakCore::PropKind> BatchKinds; // the same
 
 	UPROPERTY() TArray<TObjectPtr<UStaticMesh>> Models; // one per PeakCore::PropKind, null when the engine could not build it
 	TArray<TArray<int32>> Finishes;                     // which finish each material slot of a model takes

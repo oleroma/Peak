@@ -1,6 +1,8 @@
 #include "PeakCity.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/RectLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Core/Bars.h"
 #include "Core/EdgeCover.h"
@@ -11,8 +13,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Materials/Material.h"
 #include "PeakAssets.h"
 #include "PeakProps.h"
+#include "PeakQuality.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -26,8 +30,8 @@ constexpr int32 Moments = static_cast<int32>(Moment::Count);
 static Surface KindOf(int32 Mesh) { return static_cast<Surface>(Mesh % Kinds); }
 static Moment MomentOf(int32 Mesh) { return static_cast<Moment>(Mesh / Kinds % Moments); }
 constexpr int32 PerLayer = Kinds * Moments;
-/** Every surface has four meshes: its usual finish, another one such as floorboards, the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps, and the rods among those, which nobody gets caught on. */
-constexpr int32 OtherFinish = PerLayer, Dressed = PerLayer * 2, Rods = PerLayer * 3, AllMeshes = PerLayer * 4;
+/** Every surface has five meshes: its usual finish, another one such as floorboards, the glowing panels that have a light of their own, the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps, and the rods among those, which nobody gets caught on. */
+constexpr int32 OtherFinish = PerLayer, Panels = PerLayer * 2, Dressed = PerLayer * 3, Rods = PerLayer * 4, AllMeshes = PerLayer * 5;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
@@ -48,7 +52,7 @@ APeakCity::APeakCity()
 	CedarRoot->SetMobility(EComponentMobility::Movable);
 	static const TCHAR* const Prefixes[] = {TEXT(""), TEXT("Before"), TEXT("After")};
 	static_assert(UE_ARRAY_COUNT(Prefixes) == static_cast<int32>(Moment::Count), "one prefix per moment");
-	static const TCHAR* const LayerNames[] = {TEXT(""), TEXT("Other"), TEXT("Dressed"), TEXT("Rods")};
+	static const TCHAR* const LayerNames[] = {TEXT(""), TEXT("Other"), TEXT("Panel"), TEXT("Dressed"), TEXT("Rods")};
 	for (int32 Index = 0; Index < PeakCityMeshes::AllMeshes; ++Index)
 	{
 		const bool bCedar = PeakCityMeshes::MomentOf(Index) == Moment::Before;
@@ -69,6 +73,8 @@ APeakCity::APeakCity()
 		}
 		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember
 			&& Kind < Surface::TileFloor && !PeakCityMeshes::IsDressed(Index)); // what lies flat on a floor throws none
+		// Lumen gets the light of a lamp from its light. With the glowing panel as well it would count twice.
+		Mesh->SetAffectDynamicIndirectLighting(Index < PeakCityMeshes::Panels || Index >= PeakCityMeshes::Dressed);
 		Surfaces.Add(Mesh);
 	}
 }
@@ -122,14 +128,16 @@ void APeakCity::Build()
 	for (const Block& B : City->Blocks)
 	{
 		FTransform Transform = Peak::ToUnreal(B.Box);
-		Transform.SetScale3D(Peak::ToUnreal(B.Half) / 50.0); // the engine cube is 100 wide
-		const int32 Layer = bModels && GivesWay(B) ? PeakCityMeshes::Rods : bModels && B.Prop >= 0 ? PeakCityMeshes::Dressed : HasOtherFinish(B) ? PeakCityMeshes::OtherFinish : 0;
+		Transform.SetScale3D(Peak::ToUnreal(B.Half) / 50.0); // the cube is 100 wide
+		const int32 Layer = bModels && GivesWay(B) ? PeakCityMeshes::Rods : bModels && B.Prop >= 0 ? PeakCityMeshes::Dressed : IsPanelLamp(B) ? PeakCityMeshes::Panels
+			: HasOtherFinish(B) ? PeakCityMeshes::OtherFinish : 0;
 		const int32 Mesh = Layer + static_cast<int32>(B.When) * PeakCityMeshes::Kinds + static_cast<int32>(B.Material);
 		Instances[Mesh].Add(Transform);
 		const EdgeData Edge = Cover.Look(B);
 		Edges[Mesh].Append({static_cast<float>(Edge.Open), static_cast<float>(Edge.Corners[0]), static_cast<float>(Edge.Corners[1]),
 			static_cast<float>(Edge.Centre.x), static_cast<float>(Edge.Centre.y), static_cast<float>(Edge.Centre.z)});
 	}
+	UStaticMesh* Cube = PeakAssets::Block();
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
 		const FLook& Look = Looks[Index % PeakCityMeshes::Kinds];
@@ -152,11 +160,22 @@ void APeakCity::Build()
 				LitColors.Add(Look.Color);
 			}
 		}
-		Surfaces[Index]->AddInstances(Instances[Index], false, true);
 		const TCHAR* RealName = PeakCityMeshes::IsDressed(Index) ? nullptr : (Index < PeakCityMeshes::OtherFinish ? Real : RealOther)[Index % PeakCityMeshes::Kinds];
-		if (UMaterialInterface* RealMaterial = RealName ? PeakAssets::Surface(FString(TEXT("Surfaces/")) + RealName) : nullptr)
+		UMaterialInterface* RealMaterial = RealName ? PeakAssets::Surface(FString(TEXT("Surfaces/")) + RealName) : nullptr;
+		if (RealMaterial)
 		{
 			Surfaces[Index]->SetMaterial(0, RealMaterial);
+		}
+		// Lumen only sees instances of a cube with Nanite. Without the flag on its material Nanite would draw it in plain grey.
+		const UMaterialInterface* Shown = Surfaces[Index]->GetMaterial(0);
+		const UMaterial* Base = Shown ? Shown->GetMaterial() : nullptr;
+		if (Cube && Base && Base->bUsedWithNanite && !PeakCityMeshes::IsDressed(Index))
+		{
+			Surfaces[Index]->SetStaticMesh(Cube);
+		}
+		Surfaces[Index]->AddInstances(Instances[Index], false, true);
+		if (RealMaterial)
+		{
 			Surfaces[Index]->SetNumCustomDataFloats(6);
 			for (int32 Item = 0; Item < Instances[Index].Num(); ++Item)
 			{
@@ -177,18 +196,23 @@ void APeakCity::Build()
 			AddLamps(Index, Instances[Index], false);
 		}
 	}
+	AddShadeLamps();
 	Horizon = GetWorld()->SpawnActor<APeakSkyline>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	if (Horizon)
 	{
 		Horizon->Build(*City);
 	}
-	Refresh();
+	SetRealLamps(Peak::Features().RealLamps);
+}
+
+bool APeakCity::IsPresent(Moment When) const
+{
+	return When == Moment::Always || (When == Moment::After) == bAfterBlast;
 }
 
 bool APeakCity::IsPresent(int32 Mesh) const
 {
-	const Moment When = PeakCityMeshes::MomentOf(Mesh);
-	return When == Moment::Always || (When == Moment::After) == bAfterBlast;
+	return IsPresent(PeakCityMeshes::MomentOf(Mesh));
 }
 
 void APeakCity::Refresh()
@@ -207,12 +231,74 @@ void APeakCity::Refresh()
 	}
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
-		Lamps[Index]->SetVisibility(bPower && IsPresent(LampMeshes[Index]));
+		ShowLamp(Index);
 	}
-	for (const FFaultyLamp& Lamp : FaultyLamps)
+}
+
+void APeakCity::ShowLamp(int32 Index)
+{
+	const FLamp& Lamp = Lamps[Index];
+	const float Share = Lamp.Fault * Lamp.Sag;
+	const auto Show = [bLit = bPower && Share > 0.0f && IsPresent(Lamp.When)](ULocalLightComponent* Light, bool bUsed, float Intensity)
 	{
-		Lamps[Lamp.Lamp]->SetVisibility(bPower && Lamp.Level > 0.0f && IsPresent(Lamp.Mesh));
+		if (Light)
+		{
+			if (bUsed && bLit)
+			{
+				Light->SetIntensity(Intensity);
+			}
+			Light->SetVisibility(bUsed && bLit);
+		}
+	};
+	Show(SpotLights[Index].Get(), !bRealLamps, Lamp.Brightness * Share);
+	Show(RealLights.IsValidIndex(Index) ? RealLights[Index].Get() : nullptr, bRealLamps, static_cast<float>(Lamp.Real.Candela) * Share);
+}
+
+void APeakCity::SetRealLamps(bool bReal)
+{
+	bRealLamps = bReal;
+	for (int32 Index = RealLights.Num(); bReal && Index < Lamps.Num(); ++Index)
+	{
+		RealLights.Add(MakeRealLight(Lamps[Index]));
 	}
+	if (Props)
+	{
+		Props->SetLampShadows(bReal);
+	}
+	Refresh();
+}
+
+ULocalLightComponent* APeakCity::MakeRealLight(const FLamp& Lamp)
+{
+	ULocalLightComponent* Light = nullptr;
+	if (Lamp.Real.Form == LampLight::Shape::Panel)
+	{
+		URectLightComponent* Panel = NewObject<URectLightComponent>(this);
+		Panel->SetSourceWidth(static_cast<float>(Lamp.Real.Width));
+		Panel->SetSourceHeight(static_cast<float>(Lamp.Real.Length));
+		Panel->SetBarnDoorLength(0.0f); // it hangs below its tray, so nothing cuts its light off at the sides
+		Light = Panel;
+	}
+	else
+	{
+		UPointLightComponent* Bulb = NewObject<UPointLightComponent>(this);
+		Bulb->SetSourceRadius(static_cast<float>(Lamp.Real.Radius));
+		Bulb->SetSoftSourceRadius(static_cast<float>(Lamp.Real.Radius));
+		Light = Bulb;
+	}
+	Light->SetupAttachment(RootComponent);
+	Light->SetMobility(EComponentMobility::Movable);
+	Light->SetWorldTransform(Lamp.Place);
+	Light->SetIntensityUnits(ELightUnits::Candelas);
+	Light->SetIntensity(static_cast<float>(Lamp.Real.Candela));
+	Light->SetLightColor(FLinearColor(static_cast<float>(Lamp.Real.Colour.x), static_cast<float>(Lamp.Real.Colour.y), static_cast<float>(Lamp.Real.Colour.z)));
+	Light->SetAttenuationRadius(static_cast<float>(Lamp.Real.Reach));
+	Light->SetCastShadows(true);
+	Light->MaxDrawDistance = 12000.0f; // the pools of light down the street belong to the picture
+	Light->MaxDistanceFadeRange = 2000.0f;
+	Light->SetVisibility(false);
+	Light->RegisterComponent();
+	return Light;
 }
 
 void APeakCity::SetAfterBlast(bool bAfter)
@@ -246,36 +332,43 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool b
 	for (int32 Index = 0; Index < Instances.Num(); ++Index)
 	{
 		const FTransform& Tube = Instances[Index];
-		const FVector Size = Tube.GetScale3D();
-		if (Size.Z > 0.15 || FMath::Min(Size.X, Size.Y) < 0.25)
+		const Vec3 Half = Peak::ToCore(Tube.GetScale3D() * 50.0);
+		if (!IsPanelLamp({{}, Half, PeakCityMeshes::KindOf(Mesh)}))
 		{
 			continue;
 		}
-		USpotLightComponent* Lamp = NewObject<USpotLightComponent>(this);
-		Lamp->SetupAttachment(RootComponent);
-		Lamp->SetMobility(EComponentMobility::Movable);
+		USpotLightComponent* Light = NewObject<USpotLightComponent>(this);
+		Light->SetupAttachment(RootComponent);
+		Light->SetMobility(EComponentMobility::Movable);
 		// No shadows, so the cone ends at the floor instead of lighting the storey below.
 		const FVector Down = -Tube.GetRotation().GetUpVector();
-		Lamp->SetWorldLocationAndRotation(Tube.GetLocation() + Down * 8.0, Down.Rotation());
-		Lamp->SetCastShadows(false);
+		Light->SetWorldLocationAndRotation(Tube.GetLocation() + Down * 8.0, Down.Rotation());
+		Light->SetCastShadows(false);
 		// Not by the square of the distance: next to a wall that burns the picture out, and the floor stays dark.
-		Lamp->SetUseInverseSquaredFalloff(false);
+		Light->SetUseInverseSquaredFalloff(false);
 		// Rooms, the street and what stands in it each have their own brightness.
 		const LampLook& Shine = LookOfLamp(*City, Peak::ToCore(Tube.GetLocation()), Peak::ToCore(Tube.GetRotation().GetUpVector()));
-		Lamp->SetLightFalloffExponent(static_cast<float>(Shine.Falloff));
-		Lamp->SetIntensity(static_cast<float>(Shine.Brightness));
+		Light->SetLightFalloffExponent(static_cast<float>(Shine.Falloff));
+		Light->SetIntensity(static_cast<float>(Shine.Brightness));
 		const bool bCosy = !bCanFail && Shine.Falloff < 1.5; // the lamps of flats and hotels
-		Lamp->SetLightColor(bCosy ? FLinearColor(1.0f, 0.6f, 0.28f) : FLinearColor(static_cast<float>(Shine.Colour.x), static_cast<float>(Shine.Colour.y), static_cast<float>(Shine.Colour.z)));
-		Lamp->SetAttenuationRadius(static_cast<float>(Shine.Reach));
-		Lamp->SetInnerConeAngle(static_cast<float>(LampInnerDeg));
-		Lamp->SetOuterConeAngle(static_cast<float>(LampOuterDeg));
-		Lamp->SetSpecularScale(0.3f);
-		Lamp->MaxDrawDistance = 9000.0f; // from the far side of the plot the glowing tube is enough
-		Lamp->MaxDistanceFadeRange = 1500.0f;
-		Lamp->RegisterComponent();
-		Lamps.Add(Lamp);
-		LampMeshes.Add(Mesh);
-		LampBrightness.Add(static_cast<float>(Shine.Brightness));
+		const Vec3 Colour = bCosy ? Vec3{1.0, 0.6, 0.28} : Shine.Colour;
+		Light->SetLightColor(FLinearColor(static_cast<float>(Colour.x), static_cast<float>(Colour.y), static_cast<float>(Colour.z)));
+		Light->SetAttenuationRadius(static_cast<float>(Shine.Reach));
+		Light->SetInnerConeAngle(static_cast<float>(LampInnerDeg));
+		Light->SetOuterConeAngle(static_cast<float>(LampOuterDeg));
+		Light->SetSpecularScale(0.3f);
+		Light->MaxDrawDistance = 9000.0f; // from the far side of the plot the glowing tube is enough
+		Light->MaxDistanceFadeRange = 1500.0f;
+		Light->RegisterComponent();
+		SpotLights.Add(Light);
+
+		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
+		Lamp.When = PeakCityMeshes::MomentOf(Mesh);
+		Lamp.Brightness = static_cast<float>(Shine.Brightness);
+		Lamp.Real = LightOfLamp(Shine, Half);
+		Lamp.Real.Colour = Colour;
+		const FVector Long = Half.x > Half.y ? Tube.GetRotation().GetAxisX() : Tube.GetRotation().GetAxisY();
+		Lamp.Place = FTransform(FRotationMatrix::MakeFromXZ(Down, Long).ToQuat(), Tube.GetLocation() + Down * 8.0);
 
 		// Most lamps in the leaning tower are failing, few in the standing ones.
 		const bool bTilted = Tube.GetRotation().GetUpVector().Z < 0.99;
@@ -299,8 +392,19 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool b
 			Faulty.Tube = Tube;
 			Faulty.Fault = Fault;
 			Faulty.Seed = Seed;
-			Faulty.Brightness = static_cast<float>(Shine.Brightness);
 		}
+	}
+}
+
+void APeakCity::AddShadeLamps()
+{
+	for (const ShadeLamp& Shade : ShadeLampsOf(*City))
+	{
+		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
+		Lamp.When = Shade.When;
+		Lamp.Real = Shade.Light;
+		Lamp.Place = FTransform(FRotationMatrix::MakeFromX(Peak::ToUnreal(Shade.Down)).ToQuat(), Peak::ToUnreal(Shade.At));
+		SpotLights.Add(nullptr);
 	}
 }
 
@@ -311,19 +415,14 @@ void APeakCity::DimLamps(float Power, const FVector& Eye)
 		return; // nearly always
 	}
 	ShownPower = Power;
-	TMap<int32, float> Levels;
-	for (const FFaultyLamp& Lamp : FaultyLamps)
-	{
-		Levels.Add(Lamp.Lamp, Lamp.Level);
-	}
 	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
 	{
 		// Those further away only show their tubes, which all dim together.
-		const bool bNear = FVector::DistSquared(Lamps[Index]->GetComponentLocation(), Eye) < FMath::Square(PeakCityMeshes::SagSight);
+		const bool bNear = FVector::DistSquared(Lamps[Index].Place.GetLocation(), Eye) < FMath::Square(PeakCityMeshes::SagSight);
 		if (Power < 1.0f ? bNear : Dimmed.Contains(Index))
 		{
-			const float* Level = Levels.Find(Index);
-			Lamps[Index]->SetIntensity(LampBrightness[Index] * (Level ? *Level : 1.0f) * Power);
+			Lamps[Index].Sag = Power;
+			ShowLamp(Index);
 			Dimmed.Add(Index);
 		}
 	}
@@ -350,28 +449,25 @@ void APeakCity::Tick(float DeltaSeconds)
 		return;
 	}
 	TArray<int32, TInlineAllocator<4>> Switched;
-	for (FFaultyLamp& Lamp : FaultyLamps)
+	for (const FFaultyLamp& Lamp : FaultyLamps)
 	{
 		if (!IsPresent(Lamp.Mesh) || FVector::DistSquared(Lamp.Tube.GetLocation(), Eye) > FMath::Square(PeakCityMeshes::FlickerSight))
 		{
 			continue;
 		}
 		const float Level = static_cast<float>(LampLevel(Lamp.Fault, Lamp.Seed, Now));
-		if (Level == Lamp.Level)
+		float& Shown = Lamps[Lamp.Lamp].Fault;
+		if (Level == Shown)
 		{
 			continue;
 		}
-		const bool bOn = Level > 0.0f, bWasOn = Lamp.Level > 0.0f;
-		Lamp.Level = Level;
-		if (bOn)
-		{
-			Lamps[Lamp.Lamp]->SetIntensity(Lamp.Brightness * Level * ShownPower);
-		}
+		const bool bOn = Level > 0.0f, bWasOn = Shown > 0.0f;
+		Shown = Level;
+		ShowLamp(Lamp.Lamp);
 		if (bOn == bWasOn)
 		{
 			continue;
 		}
-		Lamps[Lamp.Lamp]->SetVisibility(bOn);
 		FTransform Tube = Lamp.Tube;
 		if (!bOn)
 		{

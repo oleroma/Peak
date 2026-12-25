@@ -10,6 +10,7 @@ class USkyLightComponent;
 
 namespace PeakCore
 {
+struct LensLook;
 struct QualityProfile;
 }
 
@@ -25,7 +26,7 @@ public:
 	/** Something flashes on the horizon, 0 to 1. The haze and, faintly, the rooms answer. */
 	void SetFlash(double Strength);
 
-	void SetQuality(const PeakCore::QualityProfile& Profile);
+	void SetQuality(const PeakCore::QualityProfile& Profile, const PeakCore::LensLook& Eye);
 	/** The gamma of the picture. It lifts the dark parts and leaves black and white alone. */
 	void SetBrightness(float Brightness);
 
