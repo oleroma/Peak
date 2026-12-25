@@ -44,7 +44,8 @@ private:
 	/** The controller and, without a story, the kills: for a moment after they change. */
 	void DrawStatus(PeakCore::Sheet& Page, const APeakPlayerController& Controls, bool bStory);
 	void Paint(const PeakCore::Sheet& Page);
-	void DrawPointer(const APeakPlayerController& Controls);
+	/** Tip in screen pixels. */
+	void DrawPointer(const FVector2D& Tip);
 
 	float Unit = 1.0f; // screen pixels per pixel at 1080
 	std::vector<PeakCore::Spot> Spots;

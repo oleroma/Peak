@@ -13,6 +13,7 @@
 #include "PeakGameMode.h"
 #include "PeakPlayerController.h"
 #include "PeakStory.h"
+#include "PeakTuner.h"
 #include "PeakTypes.h"
 #include "Rendering/SlateRenderer.h"
 
@@ -93,12 +94,20 @@ void APeakHud::DrawHUD()
 			DrawFeltAim(*Body);
 		}
 		DrawPlay(Page, *Controls, Story);
+		if (FPeakTuner* Tuner = Controls->GetTuner())
+		{
+			Tuner->Draw(*this, Page, Unit);
+		}
 	}
 	Spots = Page.Spots;
 	Paint(Page);
 	if (Controls->IsMenuOpen() && Controls->IsPointerVisible())
 	{
-		DrawPointer(*Controls);
+		DrawPointer(FVector2D(Canvas->ClipX * 0.5 + Controls->GetPointer().X * Unit, Controls->GetPointer().Y * Unit));
+	}
+	else if (const FPeakTuner* Tuner = Controls->GetTuner(); !Controls->IsMenuOpen() && Tuner && Tuner->HasMouse())
+	{
+		DrawPointer(Tuner->GetPointer() * Unit);
 	}
 }
 
@@ -122,10 +131,9 @@ void APeakHud::Paint(const Sheet& Page)
 	}
 }
 
-void APeakHud::DrawPointer(const APeakPlayerController& Controls)
+void APeakHud::DrawPointer(const FVector2D& Tip)
 {
 	const double Scale = Unit;
-	const FVector2D Tip(Canvas->ClipX * 0.5 + Controls.GetPointer().X * Scale, Controls.GetPointer().Y * Scale);
 	FCanvasTriangleItem Arrow(Tip, Tip + FVector2D(0.0, 24.0) * Scale, Tip + FVector2D(17.0, 17.0) * Scale, GWhiteTexture);
 	Arrow.SetColor(FLinearColor(0.86f, 0.86f, 0.82f, 1.0f));
 	Canvas->DrawItem(Arrow);

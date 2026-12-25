@@ -13,12 +13,16 @@
 #include "PeakDsuClient.h"
 #include "PeakPadReader.h"
 #include "PeakWitness.h"
+
+#include <memory>
+
 #include "PeakPlayerController.generated.h"
 
 class APeakCharacter;
 class ACameraActor;
 class APeakQuality;
 class APeakStory;
+class FPeakTuner;
 
 /** The settings a fresh game starts with, and what the settings menu goes back to. */
 namespace PeakDefaults
@@ -36,6 +40,9 @@ constexpr float FieldOfView = 90.0f;
 constexpr float CameraMotion = 1.0f;
 constexpr float SoundVolume = 1.0f;
 constexpr float KeyLeanDepth = 1.0f;
+constexpr float KeyLeanSpeed = 230.0f;
+constexpr float StickDeadzone = 0.12f;
+constexpr float StickCurve = 1.8f;
 }
 
 /** Widens or narrows the character's view by the setting. Aiming keeps the magnification it has over the hip. */
@@ -102,6 +109,8 @@ public:
 	/** What to press now, unless hints are off. */
 	PeakCore::Lesson GetLesson() const { return bHints ? Teaching : PeakCore::Lesson::None; }
 	bool ShowsHints() const { return bHints; }
+	/** The tuning window. Null before the game began. */
+	FPeakTuner* GetTuner() const { return Tuner.get(); }
 	const FPeakWitness& GetWitness() const { return Witness; }
 	/** The controller and where motion comes from, in a few words. */
 	FString DescribeDevice() const;
@@ -128,10 +137,10 @@ public:
 	UPROPERTY(Config) float AimSensitivityScale = PeakDefaults::AimSensitivityScale;
 	UPROPERTY(Config) float StickYawDegPerSec = PeakDefaults::StickYawDegPerSec;
 	UPROPERTY(Config) float StickPitchDegPerSec = PeakDefaults::StickPitchDegPerSec;
-	UPROPERTY(Config) float StickDeadzone = 0.12f;
-	UPROPERTY(Config) float StickCurve = 1.8f;
+	UPROPERTY(Config) float StickDeadzone = PeakDefaults::StickDeadzone;
+	UPROPERTY(Config) float StickCurve = PeakDefaults::StickCurve;
 	/** The fastest a lean by key gets. It takes a moment to reach and to stop. */
-	UPROPERTY(Config) float KeyLeanSpeed = 230.0f;
+	UPROPERTY(Config) float KeyLeanSpeed = PeakDefaults::KeyLeanSpeed;
 	/** How far a lean by key goes, as a share of the full lean. The wheel changes it while a key is held. */
 	UPROPERTY(Config) float KeyLeanDepth = PeakDefaults::KeyLeanDepth;
 	/** What to press, at the moment it is needed. */
@@ -157,6 +166,8 @@ public:
 	UPROPERTY(Config) int32 PhoneGyroPort = 26760;
 
 private:
+	friend class FPeakTuner; // it changes the settings while the game runs
+
 	void UpdateGyroSource();
 	void ReadMouseAndKeyboard(FPeakFrameInput& Input) const;
 	void CollectPadSamples();
@@ -167,11 +178,13 @@ private:
 	void ReadPhone(FPeakFrameInput& Input);
 	void PressGyroButtons(uint32 Edges);
 	void StepGyroSensitivity(uint32 Edges);
-	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutch);
+	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutchDown);
 	/** With the shoulder held the right stick leans, for pads without a gyro or with the gyro off. */
 	void LeanWithStick(FPeakFrameInput& Input, FVector2D& RightStick) const;
 	void AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const;
 	APeakStory* FindStory() const;
+	/** The tuning window has answered this frame's keys already. */
+	bool TunerTookKeys() const;
 	void SetMenuOpen(bool bOpen);
 	void OpenPage(PeakCore::MenuPage Next);
 	/** One page back, or back to the game. */
@@ -244,6 +257,9 @@ private:
 	bool bRecentred = false;           // in this frame
 	bool bSwappedHands = false;        // in this frame
 	bool bRatchetHeld = false;
+	bool bRatchetOn = false;           // stays on by itself when the button works as a switch
+	bool bClutchWasDown = false;
+	std::shared_ptr<FPeakTuner> Tuner; // shared, because only the cpp file knows how to delete it
 	PeakCore::WeaponId LastGun = PeakCore::WeaponId::Count;
 	FPeakWitness Witness;
 	FVector2D Pointer = FVector2D(0.0, 540.0);

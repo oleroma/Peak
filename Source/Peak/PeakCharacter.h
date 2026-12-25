@@ -130,6 +130,8 @@ public:
 	FVector ChestLocation() const;
 	FVector HeadLocation() const;
 	FVector MuzzleLocation() const;
+	/** Where the barrel points. The sights may show something else, right after a shot or at a corner. */
+	FVector MuzzleDirection() const;
 	/** The present view including recoil. */
 	FRotator ViewRotation() const;
 

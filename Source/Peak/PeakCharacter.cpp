@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Core/Cheats.h"
 #include "Core/Gear.h"
 #include "Core/Outline.h"
 #include "Engine/HitResult.h"
@@ -32,7 +33,7 @@ namespace PeakBody
 constexpr double WalkSpeed = 330.0;
 constexpr double SprintSpeed = 620.0;
 constexpr double CrouchSpeed = 170.0;
-constexpr double LeanDegPerSecond = 420.0;
+static Tuned LeanDegPerSecond{"Lean", "Fastest lean", 420.0, 60.0, 1000.0, 20.0, "\xC2\xB0/s", "The body follows the hand exactly up to this speed."};
 constexpr double RifleForward = 30.0; // from the eye to the grip while aiming
 constexpr double PistolForward = 48.0;
 
@@ -44,7 +45,10 @@ FTransform ToTransform(const ShapeFrame& Frame)
 static TAutoConsoleVariable<float> CameraMotion(TEXT("peak.CameraMotion"), 1.0f,
 	TEXT("How much walking, landing and breathing move the view: 0 not at all, 0.5 reduced, 1 full. For people it makes sick."), ECVF_Default);
 constexpr float HipFov = 90.0f;
-constexpr float AimFov = 65.0f;
+static Tuned AimFov{"Aiming", "Field of view", 65.0, 35.0, 90.0, 1.0, "\xC2\xB0", "While aiming, out of 90. Less is closer."};
+static Tuned AimTime{"Aiming", "Time to raise the gun", 1.0, 0.2, 3.0, 0.05, "x", "To the eye. Each gun has its own time."};
+static Tuned SwaySize{"Aiming", "Gun sways", 1.0, 0.0, 4.0, 0.1, "x", "Of your gun. Wounds and breath add to it."};
+static Tuned GunKick{"Recoil", "Gun kicks", 1.0, 0.0, 3.0, 0.05, "x", "How far the gun moves in the hands."};
 }
 
 // ---------------------------------------------------------------- the legs
@@ -433,6 +437,11 @@ FVector APeakCharacter::ChestLocation() const
 FVector APeakCharacter::HeadLocation() const
 {
 	return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 166.0})));
+}
+
+FVector APeakCharacter::MuzzleDirection() const
+{
+	return WeaponRoot->GetForwardVector();
 }
 
 FVector APeakCharacter::MuzzleLocation() const
@@ -892,7 +901,7 @@ void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 	const HandSway Wander = bPlayer && IsArmed() ? SwayOf(ShownGun) : HandSway{1.0, 1.0};
 	SwayTime += DeltaSeconds * Wander.Tempo;
 	const double T = SwayTime;
-	const double Steadiness = (bIsCrouched ? 0.65 : 1.0) * Corner.SwayScale() * Wander.Size;
+	const double Steadiness = (bIsCrouched ? 0.65 : 1.0) * Corner.SwayScale() * Wander.Size * (bPlayer ? PeakBody::SwaySize.Now() : 1.0);
 	Sway.X = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.13) + 0.3 * FMath::Sin(T * 2.71 + 1.0) + 0.1 * FMath::Sin(T * 7.3));
 	Sway.Y = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.57 + 2.0) + 0.3 * FMath::Sin(T * 3.19) + 0.1 * FMath::Sin(T * 8.9));
 
@@ -900,7 +909,7 @@ void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 	Camera->SetWorldLocationAndRotation(ViewPoint(), EyeTurn());
 	// The picture draws in together with the gun, which starts and arrives gently, and opens for a moment when a shot shoves the shooter.
 	const double Shove = bPlayer ? Recoil.WidenDeg() * PeakBody::CameraMotion.GetValueOnGameThread() : 0.0;
-	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(PeakBody::HipFov, PeakBody::AimFov, AimPathAt(ShownGun, Ads).Share) + Shove));
+	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(static_cast<double>(PeakBody::HipFov), PeakBody::AimFov.Now(), AimPathAt(ShownGun, Ads).Share) + Shove));
 }
 
 void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition)
@@ -908,7 +917,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	WeaponAction& Gun = Guns[static_cast<int32>(Held)];
 	const WeaponSpec& Spec = Gun.Spec();
 	const bool bBusy = Vitals.Treating() || Gun.Reloading() || (IsArmed() && !Handling.Ready());
-	const double AimRate = DeltaSeconds * FMath::Max(Condition.Handling, 0.2) / Spec.AdsSeconds;
+	const double AimRate = DeltaSeconds * FMath::Max(Condition.Handling, 0.2) / (Spec.AdsSeconds * PeakBody::AimTime);
 	const double AimGoal = (Intent.bAim || Corner.OnSights()) && IsArmed() && !bBusy ? (IsPlayerControlled() ? Corner.AimLimit() : 1.0) : 0.0;
 	Ads = MoveTowards(Ads, AimGoal, AimRate);
 
@@ -925,6 +934,10 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	const bool bAims = IsPlayerControlled() && Condition.Conscious;
 	const bool bPulls = Patience.Update(bTrigger, bAims && Handling.Levelling(), IsArmed() && Handling.Ready() && Gun.Ammo() > 0 && !Gun.Reloading(), Spec.Mode == FireMode::Auto);
 	const int32 Shots = Gun.Update(DeltaSeconds, bPulls, Condition.Handling);
+	if (Cheats::EndlessRounds && IsPlayerControlled() && !Gun.Reloading())
+	{
+		Gun.TopUp();
+	}
 	const APeakGameMode* Game = APeakGameMode::Get(this);
 	if (bTrigger && Gun.Ammo() == 0 && !Gun.Reloading() && Shots == 0)
 	{
@@ -986,7 +999,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AimAlpha = Ads;
 	Now.Handling = Condition.Handling;
 	Now.Crouch = bIsCrouched ? 1.0 : 0.0;
-	Now.KickScale = Corner.KickScale();
+	Now.KickScale = Corner.KickScale() * PeakBody::GunKick;
 	Now.FreeCm = CornerWay.RoomCm;
 	Now.AtEdge = CornerWay.AtEdge;
 	Now.YawDeg = View.Yaw;
@@ -1352,7 +1365,7 @@ void APeakCharacter::UpdateBodyMeshes()
 
 void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDirection, APeakCharacter* Shooter)
 {
-	if (!Track.Hit)
+	if (!Track.Hit || (Cheats::Unhurt && IsPlayerControlled()))
 	{
 		return;
 	}
@@ -1499,7 +1512,10 @@ void APeakCharacter::SmokeBarrel(double DeltaSeconds, int32 Shots)
 void APeakCharacter::Landed(const FHitResult& Hit)
 {
 	const double FallCmS = FMath::Abs(GetCharacterMovement()->Velocity.Z);
-	Vitals.ApplyFall(FallCmS / 100.0);
+	if (!Cheats::Unhurt || !IsPlayerControlled())
+	{
+		Vitals.ApplyFall(FallCmS / 100.0);
+	}
 	Motion.Land(FallCmS);
 	const APeakGameMode* Game = APeakGameMode::Get(this);
 	if (Game && Game->Sound() && FallCmS > 120.0)
