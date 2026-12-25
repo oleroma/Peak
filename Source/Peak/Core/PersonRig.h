@@ -131,10 +131,9 @@ inline ShapeFrame Bent(const ShapeFrame& bone, double bend, double spread, doubl
 }
 
 /** The three joints of one finger, counted from the thumb, on a hand that is where the first argument says. */
-inline std::array<ShapeFrame, 3> Finger(const ShapeFrame& hand, int finger, const FingerPose& pose, int side)
+inline std::array<ShapeFrame, 3> Finger(const ShapeFrame& hand, int finger, const FingerPose& pose, int side, const std::array<ShapeFrame, PersonBones::Count>& bind = PersonData::Bind())
 {
 	using namespace PersonBones;
-	const auto& bind = PersonData::Bind();
 	const auto rest = [&](int which) -> const ShapeFrame& { return bind[static_cast<size_t>(FirstSide + side * PerSide + which)]; };
 	const double bends[] = {pose.Bend1, pose.Bend2, pose.Bend3};
 	std::array<ShapeFrame, 3> out;
@@ -229,9 +228,17 @@ inline HandPose OnTheGun(const GunHold& hold, bool left)
 			out.Fingers[f] = Between(out.Fingers[f], other.Fingers[f], t);
 		}
 	};
-	towards(GuardHand(hold.Id, left, GuardGrip::Ready), Clamp(hold.Shouldered, 0.0, 1.0));
-	towards(GuardHand(hold.Id, left, GuardGrip::Aimed), Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0));
-	towards(GuardHand(hold.Id, left, GuardGrip::Calm), Clamp(hold.Shouldered * hold.Carried * hold.Rests, 0.0, 1.0));
+	const double seen = Clamp(hold.Shouldered, 0.0, 1.0), raised = Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0);
+	if (hold.Man)
+	{
+		towards(GuardHand(hold.Id, left, GuardGrip::Ready), seen);
+		towards(GuardHand(hold.Id, left, GuardGrip::Aimed), raised);
+		towards(GuardHand(hold.Id, left, GuardGrip::Calm), Clamp(hold.Shouldered * hold.Carried * hold.Rests, 0.0, 1.0));
+	}
+	else
+	{
+		towards(ShoulderedHand(hold.Id, left), raised);
+	}
 	return out;
 }
 
@@ -290,7 +297,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 	using namespace PersonRig;
 	PersonPose out;
 	const ShapeFrame& torso = places.Of(BodyPiece::Torso).At;
-	const auto& bind = PersonData::Bind();
+	const auto& bind = hold.Man ? ManBind() : PersonData::Bind();
 	out[Torso].At = torso;
 	out[Head].At = OnTheStock(places.Of(BodyPiece::Head).At, hold);
 	{
@@ -341,7 +348,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		bone(Hand).At = hand;
 		for (int f = 0; f < 5; ++f)
 		{
-			const auto joints = Finger(hand, f, Between(open.Fingers[f], closed.Fingers[f], grip), side);
+			const auto joints = Finger(hand, f, Between(open.Fingers[f], closed.Fingers[f], grip), side, bind);
 			for (int joint = 0; joint < 3; ++joint)
 			{
 				bone(static_cast<SideBone>(Thumb1 + 3 * f + joint)).At = joints[static_cast<size_t>(joint)];

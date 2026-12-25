@@ -724,6 +724,7 @@ struct GunHold
 	double Carried = 0.0;  // RunCarry::Share: with a pistol at the chest the elbows stand out
 	double Rests = 0.0;    // RunCarry::Rests: standing or walking with it, the hands settle
 	double Shouldered = 0.0; // 1 for somebody seen from outside, whose gun is out at ShoulderedHold: elbow tucked in, wrist straight
+	bool Man = false;      // his mesh is one of the Man ones, with hands of their true size, see GuardHands.h
 	double Off[2] = {0, 0}; // from BodyBones::Off: hands that do something else
 	const ArmWork* Arms = nullptr; // for the player's own arms
 

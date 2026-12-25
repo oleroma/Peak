@@ -206,7 +206,7 @@ void TestStands()
 	const auto bow = [](const BoneFrame& f) { return std::atan2(f.Z.x, f.Z.z) * RadToDeg; };
 	const double hollow = bow(b.Pelvis) - bow(b.Chest), behind = b.Head.Point({-1, 0, 163}).x - b.Chest.Point({-1.5, 0, 150}).x;
 	std::printf("  his back bends by %.0f deg at the waist, the ears are %.1f cm ahead of the collar\n", hollow, behind);
-	EXPECT(hollow > 10.0 && hollow < 24.0);
+	EXPECT(hollow > 6.0 && hollow < 24.0);
 	EXPECT(behind > 3.0 && behind < 10.0);
 	EXPECT(bent < 27.0);
 	EXPECT(g.Steps[0] + g.Steps[1] <= 8);

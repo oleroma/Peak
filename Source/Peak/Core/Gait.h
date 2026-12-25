@@ -1288,7 +1288,7 @@ private:
 		const double low = RootZ.X - in.Position.z;
 		const double wave = (1.5 * (1.0 - Now.Run) - 3.4 * Now.Run - .6 * Now.Sprint) * go * twice * (1.0 - .4 * crouch) * (1.0 - .85 * ready);
 		const double sag = (Lerp(1.0 - relaxed, 2.8, sprint) * up * (1.0 - crouch) + (1.2 + 2.2 * Now.Run + 1.8 * Now.Sprint) * go * (1.0 - .5 * crouch)) * (1.0 - ready) + 2.4 * limp * up;
-		double height = low + wave - sag - 3.6 * onBad + .25 * breath * deep * up + (Dip.X < 0.0 ? Dip.X : Dip.X * .3) * up + stature * (1.0 - .5 * crouch) * up + 2.2 * relaxed * (1.0 - crouch);
+		double height = low + wave - sag - 3.6 * onBad + .25 * breath * deep * up + (Dip.X < 0.0 ? Dip.X : Dip.X * .3) * up + stature * (1.0 - .5 * crouch) * up + 3.2 * relaxed * (1.0 - crouch);
 		height -= (Buckle[0].X + Buckle[1].X) * 5.0 * up;
 		const Vec3 eye = pose.AimPoint({0, 0, 165});
 		Vec3 centre = eye + Vec3{3.0 * in.Aim + 2.5 * ahead * up + (2.0 + 2.0 * carry) * sprint + 7.0 * carry * go * run, (.9 * go * stand + .7 * idle * shift) * steady + 2.0 * onBad * bad, height};
@@ -1346,8 +1346,9 @@ private:
 		const double rushes = in.Shouldered * carry * Ramp(Now.Run * walks + Sunk.X, 0, 1) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
 		const double leansBack = relaxed * (1.0 - .5 * walks); // half as much of it in a walk, and the eyes go to the ground ahead
 		head.Bow += 11.0 * rushes - 1.0 * relaxed + 5.0 * relaxed * walks;
-		chest.Bow += 1.5 * rushes - 8.0 * leansBack;
-		hips.Bow += 9.0 * leansBack; // after a photo of a soldier: the small of the back is hollow, the vest pulls the shoulders back behind the ears, and the head comes forward over it
+		chest.Bow += 1.5 * rushes - 2.0 * leansBack;
+		hips.Bow += 7.0 * leansBack; // after a photo of a soldier: the small of the back is hollow, the vest pulls the shoulders back behind the ears, and the head comes forward over it
+		sway.x += 1.5 * leansBack;
 		centre += Vec3{5.0, 0, -1.0} * rushes;
 		bend();
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
@@ -1363,9 +1364,9 @@ private:
 			+ Vec3{-5.5 + 4.5 * isosceles, 0, 1.0 - crouch} * (into * Lerp(.8, 1.0, in.Aim)) // the head goes out in front, over the stock
 			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack;
 		// A head that ends nearly flat would lift the ribs off the belt: the neck gives some of that, and the hips come along a little.
-		const double far = stands * lean / LeanPose::FullLeanDeg * (1.0 - crouch);
-		const Vec3 settles{0, 0, -4.0 * std::fabs(far)};
-		sway.y += 1.5 * far;
+		const double leant = stands * lean / LeanPose::FullLeanDeg * (1.0 - crouch);
+		const Vec3 settles{0, 0, -4.0 * std::fabs(leant)};
+		sway.y += 1.5 * leant;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{
