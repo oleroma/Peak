@@ -32,8 +32,8 @@ class RunCarry
 public:
 	/** 0 with the gun up at the shoulder, 1 down for running. */
 	double Share() const { return Clamp(Way.X, 0.0, 1.0); }
-	/** 1 for somebody who stands or walks, 0 in a run. */
-	double Rests() const { return Clamp(Calm.X + Steep.X, 0.0, 1.0); }
+	/** 1 for somebody who stands or walks and expects nothing, 0 in a run and behind a corner, where the elbows stay in. */
+	double Rests() const { return Clamp(Calm.X, 0.0, 1.0); }
 	/** Up far enough for a shot to go where the eye looks. */
 	bool AtShoulder() const { return Way.X < .04; }
 
@@ -70,7 +70,14 @@ public:
 		{
 			return raised;
 		}
-		const ShapeFrame trunk{chest.Origin, chest.X, chest.Y, chest.Z}, down = trunk.Inside(Swung(RestOf(id), id));
+		const ShapeFrame trunk{chest.Origin, chest.X, chest.Y, chest.Z};
+		ShapeFrame down = trunk.Inside(Swung(RestOf(id), id));
+		// It is heavy: when he leans round an edge the muzzle doesn't swing back with his ribs, into the wall, but keeps hanging and comes out with him.
+		constexpr double Hangs = 1.4;
+		const Vec3 butt = RestOf(id).Butt, held = down.Point(butt);
+		const double leans = -std::asin(Clamp(chest.Y.z, -1.0, 1.0)) * Steep.X * Hangs;
+		down = {held, RotateAround(down.X, chest.X, leans), RotateAround(down.Y, chest.X, leans), RotateAround(down.Z, chest.X, leans)};
+		down.Origin = held - down.Turn(butt);
 		// The shortest turn from one to the other, and the grip on a flat arc in front of the ribs.
 		const Vec3 twice = Cross(raised.X, down.X) + Cross(raised.Y, down.Y) + Cross(raised.Z, down.Z);
 		const double sine = Length(twice) * .5, cosine = (Dot(raised.X, down.X) + Dot(raised.Y, down.Y) + Dot(raised.Z, down.Z) - 1.0) * .5;
