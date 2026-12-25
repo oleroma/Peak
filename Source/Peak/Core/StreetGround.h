@@ -31,9 +31,9 @@ public:
 			if (street.Traffic > 0.0)
 			{
 				PaintLanes(street, static_cast<int>(n));
-				PaintCrossings(street, n);
 			}
 		}
+		PaintCrossings();
 	}
 
 	void Litter(const std::vector<Block>& blocks)
@@ -119,39 +119,95 @@ private:
 		}
 	}
 
-	/** Bars where people cross, the line where cars wait, and arrows before it. */
-	void PaintCrossings(const StreetPlan::Street& street, size_t self)
+	/** Where one street meets another, for either side of the other one. */
+	struct Mouth
 	{
-		const Frame f = street.Axes();
-		const double road = street.Road(), length = street.Length();
-		const std::vector<double> lanes = street.Lanes();
-		for (size_t m = 0; m < Plan.Streets.size(); ++m)
+		const StreetPlan::Street &Street, &Other;
+		Frame F, G;
+		double Slope, Side;
+		double Away; // which way along the street leads out of the crossing, 1 or -1
+
+		/** How far along the street it is to the line `edge` from the middle of the other one. */
+		double Reaches(double y, double edge) const { return (Side * edge - G.ToLocal(F.ToWorld({0, y, 0})).y) / Slope; }
+		/** Whether the crossing reaches this spot: a street may end before it. */
+		bool Meets(double s, double y) const
 		{
-			const StreetPlan::Street& other = Plan.Streets[m];
-			const Frame g = other.Axes();
+			const double over = G.ToLocal(F.ToWorld({s, y, 0})).x;
+			return over > 0 && over < Other.Length() && s > 0 && s < Street.Length();
+		}
+	};
+	template <class Set>
+	static void EachMouth(const StreetPlan& plan, size_t self, const Set& set)
+	{
+		const StreetPlan::Street& street = plan.Streets[self];
+		for (size_t m = 0; m < plan.Streets.size(); ++m)
+		{
+			const Frame f = street.Axes(), g = plan.Streets[m].Axes();
 			const double slope = Dot(f.X, g.Y);
 			if (m == self || std::fabs(slope) < 0.25)
 			{
 				continue;
 			}
-			// How far along this street the kerb of the other one lies, `edge` from its middle.
-			const auto reaches = [&](double y, double edge) { return (edge - g.ToLocal(f.ToWorld({0, y, 0})).y) / slope; };
-			const auto meets = [&](double s, double y)
-			{
-				const double over = g.ToLocal(f.ToWorld({s, y, 0})).x;
-				return over > 0 && over < other.Length() && s > 0 && s < length;
-			};
 			for (const double side : {-1.0, 1.0})
 			{
-				const double away = side * slope > 0 ? 1.0 : -1.0; // which way along this street leads out of the crossing
+				set(Mouth{street, plan.Streets[m], f, g, slope, side, side * slope > 0 ? 1.0 : -1.0});
+			}
+		}
+	}
+	static constexpr double Bars = 45.0, BarLong = 300.0, StopBefore = 120.0; // crossings for people, and how far before them cars wait
+
+public:
+	/** The middle of the line where a lane waits before a crossing, with X the way the cars look. */
+	template <class Set>
+	static void EachStop(const StreetPlan& plan, const Set& set)
+	{
+		for (size_t self = 0; self < plan.Streets.size(); ++self)
+		{
+			const StreetPlan::Street& street = plan.Streets[self];
+			if (street.Traffic <= 0.0)
+			{
+				continue;
+			}
+			const std::vector<double> lanes = street.Lanes();
+			EachMouth(plan, self, [&](const Mouth& mouth)
+			{
+				for (size_t lane = 1; lane + 1 < lanes.size(); ++lane)
+				{
+					const double y = lanes[lane], ahead = street.OneWay || y > 0.0 ? 1.0 : -1.0;
+					const double s = mouth.Reaches(y, mouth.Other.Road() + Bars) + mouth.Away * (BarLong + StopBefore);
+					// Cars that drive away from the crossing don't wait, and nobody waits in the middle of the next one.
+					if (ahead != mouth.Away && mouth.Meets(s, y) && plan.StreetAt(mouth.F.ToWorld({s + mouth.Away * 500.0, y, 0}), 0.0, static_cast<int>(self)) < 0)
+					{
+						set(GroundDress::On(mouth.F, {s, y, 0}, ahead > 0.0 ? 0.0 : Pi), street);
+					}
+				}
+			});
+		}
+	}
+
+private:
+	/** Bars where people cross, the line where cars wait, and arrows before it. */
+	void PaintCrossings()
+	{
+		for (size_t self = 0; self < Plan.Streets.size(); ++self)
+		{
+			const StreetPlan::Street& street = Plan.Streets[self];
+			const double road = street.Road();
+			const std::vector<double> lanes = street.Lanes();
+			if (street.Traffic <= 0.0)
+			{
+				continue;
+			}
+			EachMouth(Plan, self, [&](const Mouth& mouth)
+			{
 				for (double y = 60.0 - road; y < road - 40.0; y += 110.0)
 				{
-					const double from = reaches(y, side * (other.Road() + 45.0)), to = from + away * 300.0;
-					if (!meets(from, y) || !meets(to, y))
+					const double from = mouth.Reaches(y, mouth.Other.Road() + Bars), to = from + mouth.Away * BarLong;
+					if (!mouth.Meets(from, y) || !mouth.Meets(to, y))
 					{
 						continue;
 					}
-					const Frame at = GroundDress::On(f, {(from + to) * 0.5, y, 0});
+					const Frame at = GroundDress::On(mouth.F, {(from + to) * 0.5, y, 0});
 					Dice dice(at.Origin, 62);
 					double track = 1e9; // from the nearest wheels
 					for (const double lane : lanes)
@@ -160,29 +216,21 @@ private:
 					}
 					Mark(track < 30.0 && dice.Next() < 0.8 ? "Street/MarkBarB" : dice.Next() < 0.5 ? "Street/MarkBar" : "Street/MarkBarC", at, {1, 1, 1}, dice);
 				}
-				for (size_t lane = 1; lane + 1 < lanes.size(); ++lane)
-				{
-					const double y = lanes[lane], ahead = street.OneWay || y > 0.0 ? 1.0 : -1.0;
-					if (ahead == away)
-					{
-						continue; // these cars drive away from it
-					}
-					const double stop = reaches(y, side * (other.Road() + 45.0)) + away * 420.0;
-					if (!meets(stop, y) || Plan.StreetAt(f.ToWorld({stop + away * 500.0, y, 0}), 0.0, static_cast<int>(self)) >= 0)
-					{
-						continue;
-					}
-					const Frame line = GroundDress::On(f, {stop, y, 0}, Pi * 0.5);
-					Dice dice(line.Origin, 63);
-					Mark("Street/MarkLine", line, {StreetPlan::LaneWidth / 300.0, 1.3, 1}, dice);
-					if (stop + away * 700.0 > 0.0 && stop + away * 700.0 < length)
-					{
-						const bool turns = lane == 1 && dice.Next() < 0.6;
-						Mark(turns ? "Street/MarkArrowLeft" : "Street/MarkArrow", GroundDress::On(f, {stop + away * 480.0, y, 0}, ahead > 0.0 ? 0.0 : Pi), {1.3, 1.3, 1}, dice);
-					}
-				}
-			}
+			});
 		}
+		EachStop(Plan, [&](const Frame& at, const StreetPlan::Street& street)
+		{
+			Dice dice(at.Origin, 63);
+			Mark("Street/MarkLine", GroundDress::On(at, {0, 0, 0}, Pi * 0.5), {StreetPlan::LaneWidth / 300.0, 1.3, 1}, dice);
+			const Frame arrow = GroundDress::On(at, {-480, 0, 0});
+			const double y = street.Axes().ToLocal(at.Origin).y, along = street.Axes().ToLocal(GroundDress::On(at, {-700, 0, 0}).Origin).x;
+			if (along > 0.0 && along < street.Length())
+			{
+				const std::vector<double> lanes = street.Lanes();
+				const bool turns = std::fabs(y - lanes[1]) < 1.0 && dice.Next() < 0.6;
+				Mark(turns ? "Street/MarkArrowLeft" : "Street/MarkArrow", arrow, {1.3, 1.3, 1}, dice);
+			}
+		});
 	}
 
 	// ------------------------------------------------------------ what lies about

@@ -284,6 +284,13 @@ class Sheet:
                 raise ValueError(f"sheet {self.name}: {self.used} rows are needed, there are {self.height}")
         return self.places
 
+    def count(self, kind):
+        """How many pictures of a kind there are: box0, box1 ..."""
+        n = 0
+        while f"{kind}{n}" in self.items:
+            n += 1
+        return n
+
     def uv(self, key, inset=0.75):
         """(u0, v0, u1, v1) with v upwards, a little inside the edges."""
         x, y, w, h = self.layout()[key]
@@ -339,11 +346,20 @@ SWATCHES = {  # name: colour, roughness, metal, own light
     "wall_red": ("#571d18", .7, 0), "wall_dark": ("#2a221c", .6, 0), "stain_amber": ("#c98228", .25, 0, .8), "stain_green": ("#2f7a44", .25, 0, .8), "stain_red": ("#a02418", .25, 0, .9), "stain_clear": ("#c9b48c", .25, 0, .45), "glow_warm": ("#e0a868", .5, 0, 1.1), "glow_soft": ("#d0a878", .5, 0, .5), "curtain": ("#4a1512", .9, 0), "ceiling": ("#b9b7af", .8, 0), "shadow": ("#0a0a0a", .9, 0), "leaf": ("#2f4d1c", .6, 0), "leaf_light": ("#5d7a2c", .6, 0), "orange": ("#d8741a", .55, 0), "ice": ("#b9d2dc", .2, 0)}
 
 
-def add_swatches(sheet, size=40):
-    for i, (key, (colour, rough, metal, *glow)) in enumerate(SWATCHES.items()):
+SWATCHES_B = {  # further ones, for the second sheet
+    "violet": ("#8a5aff", .3, 0, 7), "lit_white": ("#e6ecee", .6, 0, .32), "lit_warm": ("#e8cfa4", .6, 0, .30), "lit_pink": ("#eec0c6", .6, 0, .30), "lit_aqua": ("#bfe0e2", .6, 0, .30), "lit_steel": ("#c6cccf", .35, .6, .12),
+    "tooth": ("#e9e6dc", .35, 0), "pink": ("#e59fae", .5, 0), "rose": ("#c8506e", .6, 0), "plum": ("#4e1734", .5, 0), "teal": ("#0f6a64", .4, 0), "teal_glow": ("#28c8b4", .4, 0, 2.4), "ember": ("#ff7a20", .5, 0, 3.0),
+    "cloth_blue": ("#5a7cb0", .9, 0), "cloth_white": ("#dedbd2", .9, 0), "cloth_red": ("#b04038", .9, 0), "cloth_sand": ("#c8ad84", .9, 0), "chair_orange": ("#e07a1c", .35, 0), "chair_teal": ("#1f8f96", .35, 0), "chair_yellow": ("#e6b422", .35, 0),
+    "rope": ("#b89a62", .9, 0), "crust": ("#b06a2a", .75, 0), "lamp": ("#ffd9a0", .5, 0, 3.2), "panel": ("#f2f6ff", .5, 0, 4.0), "straw": ("#c9a24e", .9, 0), "hose": ("#2c7a3a", .45, 0), "red_enamel": ("#b3211a", .3, 0), "zinc": ("#a9b0b2", .42, .9), "steel_light": ("#c3c7c8", .34, .85), "concrete": ("#8c8a84", .9, 0),
+    "nail0": ("#b8142e", .15, 0), "nail1": ("#e2446a", .15, 0), "nail2": ("#f29ab2", .15, 0), "nail3": ("#6e0f2c", .15, 0), "nail4": ("#e8683c", .15, 0), "nail5": ("#7c3f9a", .15, 0), "nail6": ("#2f55ac", .15, 0), "nail7": ("#2a9c98", .15, 0),
+    "nail8": ("#e6bd44", .15, 0), "nail9": ("#221d28", .15, 0), "nail10": ("#d9a78f", .15, 0), "nail11": ("#f2dcd6", .15, 0)}
+
+
+def add_swatches(sheet, size=40, more={}):
+    for i, (key, (colour, rough, metal, *glow)) in enumerate([*SWATCHES.items(), *more.items()]):
         def paint(w, h, colour=colour, i=i, key=key):
             a = numpy.broadcast_to(numpy.array(rgb(colour), numpy.float32) / 255, (h, w, 3))
-            shiny = key.startswith(("white", "cold", "warm", "amber", "neon", "led"))
+            shiny = key.startswith(("white", "cold", "warm", "amber", "neon", "led", "violet", "ember", "lamp", "panel"))
             return pic(a if shiny else a * (0.9 + 0.2 * field(w, h, 12, 100 + i, 3))[..., None])
         sheet.add("." + key, size, size, paint, rough, metal, glow[0] if glow else 0)
 
@@ -661,8 +677,9 @@ def deli_sign(w, h):
     write(d, (w * .858, h * .28), "OPEN 24 HOURS", fitted("oswald-700", "OPEN 24 HOURS", w * .10, h * .2), "#a81a16")
     write(d, (w * .858, h * .54), "555-0117", fitted("oswald-700", "555-0117", w * .10, h * .2), "#1a1a1a")
     f = fitted("oswald-600", "HOT & COLD SANDWICHES", w * .3, h * .115)
-    for i, s in enumerate(("HOT & COLD SANDWICHES", "FRESH FRUIT", "SALAD BAR", "FLOWERS", "COLD BEER", "ATM", "COFFEE")):
-        write(d, (w * (.115 + .1285 * i + (0.02 if i else 0)), h * .895), s, f, "#ffffff")
+    # Each word stays on its own one of the four sheets of plastic, clear of the joints.
+    for x, s in ((.125, "HOT & COLD SANDWICHES"), (.314, "FRESH FRUIT"), (.434, "SALAD BAR"), (.561, "FLOWERS"), (.684, "COLD BEER"), (.804, "ATM"), (.921, "COFFEE")):
+        write(d, (w * x, h * .895), s, f, "#ffffff")
     im = worn(im, 11, fade=.05, dirt=.05, streaks=.12, low=.2, high=.12, spots=.05)
     # Joints between the sheets of plastic.
     d = ImageDraw.Draw(im, "RGBA")
@@ -933,14 +950,853 @@ def ice_box(w, h):
     return worn(twice(w, h, draw), 61, fade=.1, dirt=.2, streaks=.35, low=.6, high=.1, chips=.03, under="#6a4a34", spots=.12)
 
 
-def fluted(w, h):
-    """The inside of a cardboard price card: fruit names with prices, one of twelve per call."""
-    return blank(w, h, "#f4d21c")
-
-
 PRICES = (("APPLES", "4 for $3"), ("ORANGES", "5 for $4"), ("LEMONS", "3 for $2"), ("LIMES", "6 for $2"), ("PEARS", "$2.49 lb"), ("MANGOS", "2 for $5"), ("TOMATO", "$1.99 lb"), ("AVOCADO", "2 for $4"))
 FRUIT = {"apple": ("food_apple_01", None), "lemon": ("lemon", None), "lime": ("food_lime_01", None), "pear": ("food_pears_asian_01", None), "pomegranate": ("food_pomegranate_01", None),
          "avocado": ("food_avocado_01", None), "banana": ("bananas", None), "onion": ("yellow_onion", None), "potato": ("sweet_potato", None)}
+
+
+# ---------------------------------------------------------------- sheets B and C: laundry, pizza, pharmacy, books, hardware, barber, tailor, bank, hotel
+
+
+def laundry_sign(w, h):
+    im = gradient(w, h, "#dfeff8", "#8cc4e6")
+    d = ImageDraw.Draw(im)
+    rng = random.Random(3)
+    for _ in range(60):
+        r, x, y = rng.uniform(.03, .16) * h, rng.choice((rng.uniform(0, .13), rng.uniform(.87, 1), rng.uniform(0, 1))) * w, rng.uniform(.05, .95) * h
+        d.ellipse([x - r, y - r, x + r, y + r], fill="#c8e6f6", outline="#ffffff", width=max(2, int(r * .12)))
+        d.ellipse([x - r * .5, y - r * .6, x - r * .15, y - r * .25], fill="#ffffff")
+    write(d, (w * .345, h * .40), "BRIGHT BUBBLE", fitted("bungee", "BRIGHT BUBBLE", w * .46, h * .50), "#1a4fa0", stroke=int(h * .02), edge="#ffffff")
+    write(d, (w * .765, h * .40), "LAUNDROMAT", fitted("anton", "LAUNDROMAT", w * .28, h * .44), "#d8261c", stroke=int(h * .014), edge="#ffffff")
+    d.rectangle([0, h * .78, w, h], fill="#1a4fa0")
+    write(d, (w / 2, h * .885), "WASH  •  DRY  •  FOLD  •  DROP-OFF SERVICE  •  OPEN 6 AM — 11 PM  •  LAST WASH 9:30", fitted("oswald-600", "WASH  •  DRY  •  FOLD  •  DROP-OFF SERVICE  •  OPEN 6 AM — 11 PM  •  LAST WASH 9:30", w * .88, h * .13), "#ffffff")
+    return light_box(worn(im, 111, fade=.04, dirt=.08, streaks=.16, low=.2, high=.12, spots=.05), 4, 7)
+
+
+def pizza(d, x, y, r, seed=0, cut=None):
+    """A pizza from above; `cut` = (from, to) in degrees leaves only a slice."""
+    rng = random.Random(seed)
+    span = cut or (0, 360)
+    d.pieslice([x - r, y - r, x + r, y + r], *span, fill="#b9722c")
+    d.pieslice([x - r * .97, y - r * .97, x + r * .97, y + r * .97], *span, fill="#d99a48")
+    d.pieslice([x - r * .88, y - r * .88, x + r * .88, y + r * .88], *span, fill="#c23a16")
+    d.pieslice([x - r * .85, y - r * .85, x + r * .85, y + r * .85], *span, fill="#edbf52")
+    for n, size, colours in ((60, .10, ("#f6d47a", "#e4a83c", "#f2c860")), (11, .115, ("#a82a18", "#8f2012")), (14, .035, ("#2f6a24", "#3f7a2c"))):
+        for _ in range(n):
+            t, q, s = math.radians(rng.uniform(*span)), rng.random() ** .5 * .76 * r, r * size * rng.uniform(.8, 1.15)
+            px, py = x + math.cos(t) * q, y + math.sin(t) * q
+            d.ellipse([px - s, py - s, px + s, py + s], fill=rng.choice(colours))
+
+
+def pizza_sign(w, h):
+    im = blank(w, h, "#f3ede0")
+    d = ImageDraw.Draw(im)
+    for y0, y1, c in ((0, .07, "#1d6a35"), (.93, 1, "#b81e18")):
+        d.rectangle([0, h * y0, w, h * y1], fill=c)
+    for x in (.075, .925):
+        pizza(d, w * x, h * .5, h * .36, int(x * 100))
+    write(d, (w * .355, h * .48), "Nonna Fina", fitted("pacifico", "Nonna Fina", w * .36, h * .70), "#b81e18", shade=(h * .012, h * .02, "#d9cdb4"))
+    write(d, (w * .725, h * .40), "PIZZERIA", fitted("alfa-slab-one", "PIZZERIA", w * .27, h * .36), "#1d6a35")
+    write(d, (w * .725, h * .76), "SLICES • HEROS • CALZONES  555-0138", fitted("oswald-600", "SLICES • HEROS • CALZONES  555-0138", w * .27, h * .13), "#2a2420")
+    return light_box(worn(im, 113, fade=.05, dirt=.12, streaks=.2, low=.2, high=.2, spots=.06), 4, 9)
+
+
+def pizza_menu(title, rows, seed):
+    def paint(w, h):
+        def draw(im, d, w, h):
+            d.rectangle([0, 0, w, h], fill="#b01c16")
+            d.rectangle([w * .02, h * .16, w * .98, h * .98], fill="#fbf5e4")
+            write(d, (w / 2, h * .085), title, fitted("alfa-slab-one", title, w * .8, h * .10), "#ffffff")
+            pizza(d, w * .19, h * .57, h * .27, seed)
+            f = min((fitted("oswald-600", a, w * .40, h * .62 / len(rows)) for a, _ in rows), key=lambda f: f.size)
+            for i, (a, b) in enumerate(rows):
+                y = h * (.19 + .77 * (i + .5) / len(rows))
+                write(d, (w * .37, y), a, f, "#2a1c14", "lm")
+                write(d, (w * .95, y), b, f, "#b01c16", "rm")
+        return twice(w, h, draw)
+    return paint
+
+
+def pharmacy_band(w, h):
+    im = blank(w, h, "#e9edf0")
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, h * .72, w, h], fill="#1b4c9a")
+    f = fitted("oswald-600", "SURGICAL SUPPLIES", w * .2, h * .15)
+    for i, t in enumerate(("PRESCRIPTIONS", "VITAMINS", "COSMETICS", "SURGICAL SUPPLIES", "555-0155")):
+        write(d, (w * (.12 + .19 * i), h * .86), t, f, "#ffffff")
+    return light_box(worn(im, 115, fade=.05, dirt=.1, streaks=.2, low=.2, high=.2, spots=.05), 5, 12)
+
+
+def books_sign(w, h):
+    im = gradient(w, h, "#24304a", "#1c263c")
+    d = ImageDraw.Draw(im)
+    ink = "#e2d3a8"
+    d.rectangle([h * .07, h * .07, w - h * .07, h - h * .07], outline=ink, width=int(h * .014))
+    write(d, (w * .47, h * .43), "PAPER LANTERN", fitted("rye", "PAPER LANTERN", w * .56, h * .46), ink, shade=(h * .015, h * .02, "#0c1220"))
+    write(d, (w * .47, h * .79), "OLD, RARE & READ BOOKS  •  BOUGHT AND SOLD", fitted("special-elite", "OLD, RARE & READ BOOKS  •  BOUGHT AND SOLD", w * .52, h * .12), ink)
+    for x in (.09, .87):  # lanterns
+        cx, cy, r = w * x, h * .5, h * .24
+        d.ellipse([cx - r * 1.1, cy - r, cx + r * 1.1, cy + r], fill="#c8452a", outline=ink, width=3)
+        for i in range(-3, 4):
+            d.line([(cx - r * math.sqrt(max(0, 1 - (i / 4) ** 2)), cy + i * r / 4), (cx + r * math.sqrt(max(0, 1 - (i / 4) ** 2)), cy + i * r / 4)], fill="#8a2a18", width=3)
+        d.rectangle([cx - r * .35, cy - r * 1.16, cx + r * .35, cy - r * .96], fill=ink)
+        d.rectangle([cx - r * .35, cy + r * .96, cx + r * .35, cy + r * 1.16], fill=ink)
+    return worn(im, 121, fade=.15, dirt=.2, streaks=.4, chips=.07, under="#7a7466", low=.3, high=.35, spots=.12)
+
+
+def hardware_sign(w, h):
+    im = blank(w, h, "#efb416")
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, h * .74, w, h], fill="#b3211a")
+    write(d, (w * .435, h * .38), "KOWAL HARDWARE", fitted("anton", "KOWAL HARDWARE", w * .60, h * .50), "#161412", gap=h * .012)
+    write(d, (w * .885, h * .28), "SINCE 1962", fitted("oswald-600", "SINCE 1962", w * .12, h * .16), "#161412")
+    write(d, (w * .885, h * .53), "555-0104", fitted("anton", "555-0104", w * .16, h * .24), "#b3211a")
+    x, y, r = w * .06, h * .37, h * .27  # a wrench
+    d.line([(x - r * .8, y + r * .8), (x + r * .55, y - r * .55)], fill="#161412", width=int(h * .10))
+    d.ellipse([x + r * .1, y - r * 1.1, x + r * 1.1, y - r * .1], fill="#161412")
+    d.polygon([(x + r * .55, y - r * .75), (x + r * 1.25, y - r * 1.45), (x + r * 1.4, y - r * .9), (x + r * .8, y - r * .45)], fill="#efb416")
+    f = fitted("oswald-700", "PLUMBING", w * .10, h * .16)
+    for i, t in enumerate(("PAINT", "KEYS CUT", "PLUMBING", "LOCKS", "ELECTRIC", "GLASS CUT", "TOOLS")):
+        write(d, (w * (.08 + .14 * i), h * .87), t, f, "#ffffff")
+    return worn(im, 123, fade=.15, dirt=.2, streaks=.4, chips=.05, under="#6a5a40", low=.3, high=.3, spots=.12, screws=[(w * a, b) for a in (.01, .34, .67, .99) for b in (h * .08, h * .92)])
+
+
+def barber_sign(w, h):
+    im = gradient(w, h, "#5a1a1c", "#451214")
+    d = ImageDraw.Draw(im)
+    gold = "#dcb25a"
+    write(d, (w * .5, h * .37), "VINCENZO’S", fitted("limelight", "VINCENZO’S", w * .56, h * .46), gold, shade=(3, 4, "#1a0506"), gap=h * .02)
+    write(d, (w * .5, h * .77), "BARBER SHOP  —  HOT TOWEL SHAVES", fitted("oswald-500", "BARBER SHOP  —  HOT TOWEL SHAVES", w * .56, h * .16), "#f0e6d0", gap=2)
+    for x0, x1 in ((.02, .16), (.84, .98)):
+        for i in range(7):
+            a, b = w * (x0 + (x1 - x0) * i / 7), w * (x0 + (x1 - x0) * (i + 1) / 7)
+            d.polygon([(a, h * .75), (b, h * .75), (b + h * .12, h * .25), (a + h * .12, h * .25)], fill=("#b8221c", "#f0ece0", "#23407e", "#f0ece0")[i % 4])
+    return worn(im, 125, fade=.1, dirt=.2, streaks=.3, chips=.04, under="#8a6a50", low=.25, high=.3, spots=.1)
+
+
+def tailor_sign(w, h):
+    im = blank(w, h, "#121314")
+    d = ImageDraw.Draw(im)
+    gold = "#cfa75a"
+    d.rectangle([h * .08, h * .10, w - h * .08, h * .90], outline=gold, width=3)
+    write(d, (w * .5, h * .40), "M. ADLER", fitted("playfair-display-700", "M. ADLER", w * .40, h * .40), gold, gap=h * .05)
+    write(d, (w * .5, h * .74), "TAILOR  •  ALTERATIONS  •  DRY CLEANING", fitted("playfair-display-500", "TAILOR  •  ALTERATIONS  •  DRY CLEANING", w * .56, h * .13), gold, gap=1)
+    a = arr(im)
+    lit = smooth(a.mean(2), .25, .5)
+    a = mixed(a, a * (.5 + .8 * field(w, h, 12, 9, 5, .7))[..., None], lit)
+    return worn(pic(a), 127, fade=.06, dirt=.15, streaks=.25, low=.25, high=.3, spots=.1, chips=.03, under="#5a5a58")
+
+
+def ghost_sign(w, h):
+    """Where a shop's letters were taken down: paler shadows of them, holes and streaks of rust."""
+    im = blank(w, h, "#8f9a86")
+    a = arr(im) * (.8 + .3 * field(w, h, 300, 5))[..., None]
+    mask = Image.new("L", (w, h))
+    write(ImageDraw.Draw(mask), (w * .5, h * .5), "ELEGANCE FLORIST", fitted("alfa-slab-one", "ELEGANCE FLORIST", w * .8, h * .5), 255)
+    m = numpy.asarray(mask.filter(ImageFilter.GaussianBlur(3)), numpy.float32) / 255
+    a = mixed(a, a * 1.32 + .05, m * .8)
+    im = pic(a)
+    d = ImageDraw.Draw(im)
+    rng = random.Random(3)
+    holes = []
+    for i in range(34):
+        x, y = w * rng.uniform(.1, .9), h * rng.choice((.34, .66)) + rng.uniform(-6, 6)
+        holes.append((x, y))
+        d.ellipse([x - 3, y - 3, x + 3, y + 3], fill="#1c1a16")
+    return worn(im, 129, fade=.15, dirt=.35, streaks=.7, chips=.1, under="#5a5548", low=.35, high=.4, spots=.2, screws=holes)
+
+
+def price_board(title, rows, ground="#f4f6f8", ink="#1a3f8a", accent="#c8281c"):
+    def paint(w, h):
+        def draw(im, d, w, h):
+            d.rectangle([0, 0, w, h], fill=ground)
+            d.rectangle([0, 0, w, h * .18], fill=ink)
+            write(d, (w / 2, h * .09), title, fitted("anton", title, w * .86, h * .11), "#ffffff")
+            for i, (a, b) in enumerate(rows):
+                y = h * (.20 + .78 * (i + .5) / len(rows))
+                write(d, (w * .05, y), a, font("oswald-500", min(h * .5 / len(rows), w * .075)), ink, "lm")
+                write(d, (w * .95, y), b, font("oswald-700", min(h * .55 / len(rows), w * .09)), accent, "rm")
+                d.line([(w * .05, y + h * .39 / len(rows)), (w * .95, y + h * .39 / len(rows))], fill="#b8c0c8", width=1)
+        return worn(twice(w, h, draw), 9, fade=.05, dirt=.08, streaks=.05, spots=.05)
+    return paint
+
+
+def washer_panel(w, h):
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#c4c8ca")
+        d.rectangle([w * .04, h * .15, w * .55, h * .85], fill="#1d3f7c")
+        write(d, (w * .30, h * .5), "18 LB", fitted("anton", "18 LB", w * .3, h * .45), "#ffffff")
+        d.rectangle([w * .60, h * .2, w * .76, h * .6], fill="#101410")
+        write(d, (w * .68, h * .4), "32", fitted("oswald-700", "32", w * .1, h * .3), "#f03020")
+        for i in range(4):
+            x = w * (.80 + .05 * i)
+            d.ellipse([x - h * .1, h * .3, x + h * .1, h * .5], fill=("#e8c020", "#d8d8d8", "#d8d8d8", "#30a040")[i])
+        d.rectangle([w * .62, h * .7, w * .74, h * .82], fill="#303234")
+    return twice(w, h, draw)
+
+
+def label(seed, words, colours, faces=("anton", "righteous", "alfa-slab-one", "passion-one")):
+    """A simple label: detergent, medicine, paint."""
+    def paint(w, h):
+        def draw(im, d, w, h):
+            rng = random.Random(seed * 41 + len(words))
+            a, b = rng.sample(colours, 2)
+            d.rectangle([0, 0, w, h], fill=a)
+            style = seed % 3
+            if style == 0:
+                d.rectangle([0, h * .62, w, h], fill=b)
+            elif style == 1:
+                d.polygon([(0, h * .75), (w, h * .5), (w, h), (0, h)], fill=b)
+            else:
+                d.ellipse([w * .08, h * .18, w * .92, h * .72], fill=b)
+            word = words[seed % len(words)]
+            ground = b if style == 2 else a
+            write(d, (w / 2, h * (.45 if style == 2 else .34)), word, fitted(faces[seed % len(faces)], word, w * .74, h * .26), "#ffffff" if sum(rgb(ground)) < 420 else "#16264a")
+            for i in range(2):
+                d.rectangle([w * .2, h * (.80 + .07 * i), w * .8, h * (.825 + .07 * i)], fill="#ffffff" if sum(rgb(b)) < 420 else "#505860")
+        return twice(w, h, draw)
+    return paint
+
+
+PILLS = ("Calmex", "VITA-C", "Dolorin", "Sinufree", "Tussol", "Zincora", "B-12", "Allerstop", "Magnesia", "Bandages", "Ferrin", "Coldease", "Omega 3", "Lozenges", "Eye Drops", "Aspirin")
+SUDS = ("SUDSY", "BRITE-O", "Lavendol", "WHIRLEE", "Softy", "Snowline", "FRESHLANE", "OXY-BLU")
+PAINTS = ("Harbor White", "Interior Matte", "EXTERIOR", "Primer", "Enamel", "Floor & Deck", "Varnish", "Barn Red")
+
+
+def book_cover(seed):
+    def paint(w, h):
+        def draw(im, d, w, h):
+            rng = random.Random(seed * 29 + 4)
+            a, b = rng.sample(("#7a1c18", "#1c3a5a", "#d8c8a0", "#2a4a34", "#c8862a", "#1a1a1e", "#8a8f96", "#e8e2d0", "#5a2a5a", "#b8482a", "#2a6a70"), 2)
+            d.rectangle([0, 0, w, h], fill=a)
+            k = seed % 4
+            if k == 0:
+                d.ellipse([w * .2, h * .35, w * .8, h * .35 + w * .6], fill=b)
+            elif k == 1:
+                for i in range(6):
+                    d.line([(0, h * (.4 + .1 * i)), (w, h * (.3 + .1 * i + .05 * (i % 2)))], fill=b, width=int(h * .03))
+            elif k == 2:
+                d.polygon([(0, h), (w * .35, h * .5), (w * .6, h * .75), (w, h * .42), (w, h)], fill=b)
+            else:
+                d.rectangle([w * .08, h * .06, w * .92, h * .94], outline=b, width=int(w * .02))
+            title = ("The Salt Road", "NIGHT FERRY", "Winter Maps", "A Quiet Trade", "Harbor Lights", "THE LONG BLOCK", "Seven Bridges", "Rust & Honey", "Uptown Rain", "The Glass Orchard", "FAULT LINES", "Small Hours", "Ash Wednesday Blues", "Letters to Ida", "The Map Seller", "Low Tide")[seed % 16]
+            ink = "#f4ecd8" if sum(rgb(a)) < 380 else "#1c1814"
+            words = title.split(" ")
+            half = max(1, len(words) // 2)
+            for i, t in enumerate((" ".join(words[:half]), " ".join(words[half:]))):
+                if t:
+                    write(d, (w / 2, h * (.14 + .12 * i)), t, fitted(("playfair-display-800", "oswald-600", "abril-fatface", "special-elite")[seed % 4], t, w * .8, h * .09), ink)
+            write(d, (w / 2, h * .91), ("E. Marlowe Finn", "T. Okonjo", "Ruth Vandermeer", "J. L. Castellane", "Ada Prewitt")[seed % 5], font("oswald-400", h * .045), ink)
+        return worn(twice(w, h, draw), seed + 200, fade=.12, dirt=.12, streaks=0, low=.05, high=.05, spots=.05)
+    return paint
+
+
+def spine(seed):
+    def paint(w, h):
+        rng = random.Random(seed * 19 + 2)
+        a = rng.choice(("#5a1c18", "#1c2f4a", "#c8b88c", "#24402e", "#9a6a2a", "#1e1c1c", "#6a6e72", "#d8d2c0", "#4a2848", "#8a3a22", "#2a5458", "#3a2618", "#7a7050"))
+        ink = "#e8d8a8" if sum(rgb(a)) < 380 else "#241c14"
+        im = Image.new("RGB", (h * 2, w * 2), a)
+        d = ImageDraw.Draw(im)
+        t = rng.choice(("THE SALT ROAD", "Night Ferry", "WINTER MAPS", "Harbor Lights", "POEMS", "History of Glass", "Birds of the Coast", "SEVEN BRIDGES", "Collected Letters", "ATLAS", "Kitchen Garden", "THE LONG BLOCK", "Fault Lines", "Essays II"))
+        write(d, (h, w), t, fitted(rng.choice(("playfair-display-700", "oswald-500", "special-elite", "abril-fatface")), t, h * 1.3, w * 1.0), ink)
+        for x in (.08, .92, .12):
+            d.line([(h * 2 * x, 0), (h * 2 * x, w * 2)], fill=ink, width=3)
+        im = im.rotate(270, expand=True).resize((w, h), Image.LANCZOS)
+        x = numpy.linspace(-1, 1, w, dtype=numpy.float32)[None, :, None]
+        return pic(arr(im) * (1.05 - .45 * x ** 2) * (.85 + .3 * field(w, h, 20, seed))[..., None])
+    return paint
+
+
+def heads(w, h):
+    """The old chart of haircuts on a barber's wall."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#efe6d0")
+        write(d, (w / 2, h * .06), "OFFICIAL HAIR STYLES", fitted("anton", "OFFICIAL HAIR STYLES", w * .8, h * .06), "#a81e18")
+        rng = random.Random(5)
+        for r in range(4):
+            for c in range(4):
+                x, y, s = w * (.14 + .24 * c), h * (.24 + .21 * r), w * .075
+                skin, hair = rng.choice(("#d9ad88", "#8a5a3a", "#c08a64", "#e4bd9a")), rng.choice(("#1c1612", "#3a2416", "#5a3a1e", "#88603a"))
+                d.rectangle([x - s * .4, y + s * .7, x + s * .4, y + s * 1.5], fill=skin)
+                d.ellipse([x - s * .8, y - s, x + s * .8, y + s * 1.2], fill=skin)
+                top = rng.uniform(1.2, 1.7)
+                d.pieslice([x - s * .95, y - s * top, x + s * .95, y + s * .9], 180, 360, fill=hair)
+                d.rectangle([x - s * .95, y - s * .3, x - s * .72, y + s * .25], fill=hair)
+                d.rectangle([x + s * .72, y - s * .3, x + s * .95, y + s * .25], fill=hair)
+                d.polygon([(x - s * 1.3, y + s * 2), (x - s * .5, y + s * 1.3), (x + s * .5, y + s * 1.3), (x + s * 1.3, y + s * 2)], fill="#e8e8e8")
+    return worn(twice(w, h, draw), 15, fade=.2, dirt=.15, streaks=0, spots=.1)
+
+
+def box_sign(kind):
+    """The pictures of the signs that hang over the pavement."""
+    def paint(w, h):
+        def draw(im, d, w, h):
+            if kind == "shoe":
+                d.rectangle([0, 0, w, h], fill="#f2e8cc")
+                d.rectangle([0, h * .70, w, h], fill="#7a1c18")
+                b = [(.18, .16), (.40, .16), (.42, .38), (.60, .45), (.80, .47), (.85, .56), (.84, .62), (.18, .62)]
+                d.polygon([(w * x, h * y) for x, y in b], fill="#3a1f12")
+                d.rectangle([w * .17, h * .61, w * .86, h * .645], fill="#16100c")
+                d.rectangle([w * .17, h * .61, w * .32, h * .675], fill="#16100c")
+                for i in range(4):
+                    d.line([(w * (.42 + .035 * i), h * (.27 + .055 * i)), (w * (.34 + .035 * i), h * (.31 + .05 * i))], fill="#d8c090", width=int(w * .008))
+                write(d, (w / 2, h * .855), "SHOE REPAIR", fitted("alfa-slab-one", "SHOE REPAIR", w * .86, h * .17), "#f2e8cc")
+            elif kind == "keys":
+                d.rectangle([0, 0, w, h], fill="#f2c81e")
+                r = h * .16
+                d.ellipse([w * .10, h * .30 - r, w * .10 + 2 * r, h * .30 + r], fill="#1a1a1a")
+                d.ellipse([w * .10 + r * .6, h * .30 - r * .4, w * .10 + r * 1.4, h * .30 + r * .4], fill="#f2c81e")
+                d.rectangle([w * .10 + r * 1.8, h * .265, w * .88, h * .335], fill="#1a1a1a")
+                for x, k in ((.70, .1), (.76, .07), (.82, .12)):
+                    d.rectangle([w * x, h * .33, w * (x + .035), h * (.33 + k)], fill="#1a1a1a")
+                write(d, (w / 2, h * .62), "LOCKSMITH", fitted("anton", "LOCKSMITH", w * .84, h * .22), "#b01c14")
+                write(d, (w / 2, h * .86), "KEYS MADE  •  24 HOURS", fitted("oswald-700", "KEYS MADE  •  24 HOURS", w * .84, h * .11), "#1a1a1a")
+            else:
+                im.paste(gradient(w, h, "#2a1450", "#5a1a6a"))
+                d = ImageDraw.Draw(im)
+                x, y, r = w / 2, h * .36, h * .2
+                d.polygon([(x - r * 2, y), (x - r, y - r * .9), (x, y - r * 1.15), (x + r, y - r * .9), (x + r * 2, y), (x + r, y + r * .9), (x, y + r * 1.15), (x - r, y + r * .9)], fill="#f4e8c8")
+                d.ellipse([x - r * .85, y - r * .85, x + r * .85, y + r * .85], fill="#2a7a8a")
+                d.ellipse([x - r * .4, y - r * .4, x + r * .4, y + r * .4], fill="#0c0c14")
+                for i in range(12):
+                    t = i / 12 * 6.283
+                    d.line([(x + math.cos(t) * r * 2.1, y + math.sin(t) * r * 1.4), (x + math.cos(t) * r * 2.5, y + math.sin(t) * r * 1.7)], fill="#f4c840", width=int(h * .012))
+                write(d, (w / 2, h * .74), "Psychic Reader", fitted("lobster", "Psychic Reader", w * .84, h * .2), "#f4c840")
+                write(d, (w / 2, h * .91), "PALM  •  TAROT  •  WALK IN", fitted("oswald-600", "PALM  •  TAROT  •  WALK IN", w * .7, h * .07), "#f4e8c8")
+        im = worn(twice(w, h, draw), len(kind) * 7, fade=.06, dirt=.12, streaks=.25, low=.2, high=.25, spots=.08)
+        return light_box(im, 1, 3, 1.0, .6)
+    return paint
+
+
+def canopy_text(w, h):
+    im = blank(w, h, "#4a1216")
+    a = arr(im) * (.85 + .25 * field(w, h, 5, 3, 2))[..., None]
+    im = pic(a)
+    d = ImageDraw.Draw(im)
+    gold = "#d9b45c"
+    d.rectangle([0, h * .06, w, h * .10], fill=gold)
+    d.rectangle([0, h * .90, w, h * .94], fill=gold)
+    write(d, (w / 2, h * .5), "HOTEL ALDERMERE", fitted("playfair-display-800", "HOTEL ALDERMERE", w * .84, h * .5, .1), gold, gap=h * .06)
+    return worn(im, 131, fade=.08, dirt=.15, streaks=.15, low=.2, high=.1, spots=.05)
+
+
+def kraft(seed, news=False):
+    """Paper taped to the panes of an empty shop."""
+    def paint(w, h):
+        if news:
+            im = blank(w, h, "#c9c3b2")
+            k = 3
+            for i in range(k):
+                for j in range(2):
+                    p = press((seed + i * 2 + j * 4) % 8 // 2 * 2)(w // k + 14, h // 2 + 14)
+                    im.paste(p.rotate(random.Random(seed + i * 5 + j).uniform(-3, 3), expand=False, fillcolor=(196, 190, 174)), (i * w // k - 5, j * h // 2 - 5))
+            a = arr(im)
+        else:
+            a = numpy.ones((h, w, 3), numpy.float32) * numpy.array(rgb("#9a7a52"), numpy.float32) / 255
+        folds = field(w, h, 120, seed, 6, .62)
+        gx = numpy.gradient(folds)[1] * 26
+        a = a * (.86 + .22 * field(w, h, 260, seed + 3) + numpy.clip(gx, -.16, .16))[..., None]
+        im = pic(a)
+        d = ImageDraw.Draw(im, "RGBA")
+        rng = random.Random(seed)
+        for x in (.0, .34, .67):
+            d.line([(w * x + 3, 0), (w * x + rng.uniform(-6, 10), h)], fill=(60, 42, 24, 110), width=3)
+        for _ in range(10):  # tape
+            x, y, l = rng.choice((0, .34, .67, 1)) * w, rng.uniform(0, 1) * h, rng.uniform(24, 60)
+            d.rectangle([x - l, y - 8, x + l, y + 8], fill=(214, 204, 170, 130))
+        return im
+    return paint
+
+
+def rent(w, h):
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#c41d18")
+        d.rectangle([w * .03, h * .04, w * .97, h * .96], outline="#ffffff", width=int(w * .012))
+        write(d, (w / 2, h * .16), "RETAIL SPACE", fitted("anton", "RETAIL SPACE", w * .72, h * .13), "#ffffff")
+        write(d, (w / 2, h * .42), "FOR RENT", fitted("alfa-slab-one", "FOR RENT", w * .84, h * .24), "#ffffff")
+        d.rectangle([w * .03, h * .60, w * .97, h * .96], fill="#ffffff")
+        write(d, (w / 2, h * .70), "555-0142", fitted("anton", "555-0142", w * .7, h * .14), "#c41d18")
+        write(d, (w / 2, h * .87), "OSTREICH REALTY  •  1,200 SQ FT", fitted("oswald-600", "OSTREICH REALTY  •  1,200 SQ FT", w * .8, h * .07), "#1c1c1c")
+    return worn(twice(w, h, draw), 19, fade=.12, dirt=.1, streaks=.1, spots=.05)
+
+
+def cloth_weave(kind):
+    def paint(w, h):
+        x, y = numpy.meshgrid(numpy.arange(w), numpy.arange(h))
+        base = {"pinstripe": "#23262e", "tweed": "#6a5a44", "navy": "#1c2846", "grey": "#55585c"}[kind]
+        a = numpy.ones((h, w, 3), numpy.float32) * numpy.array(rgb(base), numpy.float32) / 255
+        if kind == "pinstripe":
+            a[:, x[0] % 14 == 0] = .55
+        elif kind == "tweed":
+            a *= (.75 + .5 * ((x + y) % 6 < 3) * ((x - y) % 6 < 3))[..., None]
+        a *= (.85 + .3 * field(w, h, 4, 3, 2))[..., None]
+        return pic(a)
+    return paint
+
+
+def stripes_pole(w, h):
+    """The stripes that turn in a barber's pole."""
+    x, y = numpy.meshgrid(numpy.arange(w) / w, numpy.arange(h) / h)
+    t = (x + y * 3) % 1
+    a = numpy.ones((h, w, 3), numpy.float32) * .95
+    a[(t > .05) & (t < .30)] = numpy.array(rgb("#c0201a"), numpy.float32) / 255
+    a[(t > .55) & (t < .80)] = numpy.array(rgb("#1c3f8c"), numpy.float32) / 255
+    return pic(a)
+
+
+def plate(lines, ground="#d8d8d0", ink="#1c1c1c", face="oswald-600", seed=0):
+    """An enamelled plate on a wall."""
+    def paint(w, h):
+        def draw(im, d, w, h):
+            d.rectangle([0, 0, w, h], fill=ground)
+            k = int(min(w, h) * .05)
+            d.rectangle([k, k, w - k, h - k], outline=ink, width=max(2, k // 2))
+            for i, t in enumerate(lines):
+                write(d, (w / 2, h * (i + .5 + .2) / (len(lines) + .4)), t, fitted(face, t, w * .8, h * .62 / len(lines)), ink)
+        return worn(twice(w, h, draw), seed + 300, fade=.12, dirt=.2, streaks=.3, chips=.06, under="#5a3a22", spots=.15)
+    return paint
+
+
+def stained(w, h):
+    """Leaded glass over a tavern's window: diamonds in a border of coloured squares, a round field with a letter."""
+    S = 2
+    W, H = w * S, h * S
+    rng = random.Random(12)
+    im = blank(W, H, "#1a1612")
+    d = ImageDraw.Draw(im)
+    lead = 5
+    amber, clear, green, red = ("#c98a34", "#b87a2c", "#d09a48"), ("#b7a684", "#a89670", "#c2b48f", "#ad9f7f"), ("#3c6a44", "#2f5a38"), ("#8c2a1c", "#742014")
+    b = H * .13
+    size = H * .16
+    for i in range(-2, int(W / size) + 3):  # diamonds
+        for j in range(-1, int(H / size) + 3):
+            cx, cy = (i + .5 * (j % 2)) * size, j * size * .82
+            q = [(cx, cy - size * .80), (cx + size * .49, cy), (cx, cy + size * .80), (cx - size * .49, cy)]
+            d.polygon(q, fill=rng.choice(clear), outline="#1a1612")
+            d.line(q + q[:1], fill="#1a1612", width=lead)
+    for k in range(int(W / b) + 1):  # border
+        for y0 in (0, H - b):
+            d.rectangle([k * b, y0, (k + 1) * b, y0 + b], fill=rng.choice(amber if k % 3 else green), outline="#1a1612", width=lead)
+    for k in range(1, int(H / b)):
+        for x0 in (0, W - b):
+            d.rectangle([x0, k * b, x0 + b, (k + 1) * b], fill=rng.choice(amber if k % 3 else red), outline="#1a1612", width=lead)
+    r = H * .30
+    d.ellipse([W / 2 - r * 1.25, H / 2 - r * 1.25, W / 2 + r * 1.25, H / 2 + r * 1.25], fill="#c98a34", outline="#1a1612", width=lead)
+    for i in range(12):
+        t = i / 12 * 6.283
+        d.line([(W / 2 + math.cos(t) * r, H / 2 + math.sin(t) * r), (W / 2 + math.cos(t) * r * 1.25, H / 2 + math.sin(t) * r * 1.25)], fill="#1a1612", width=lead)
+    d.ellipse([W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r], fill="#2c5634", outline="#1a1612", width=lead)
+    write(d, (W / 2, H / 2), "D", fitted("playfair-display-900", "D", r, r * 1.05), "#e4c27a")
+    a = arr(im.resize((w, h), Image.LANCZOS))
+    a *= (.62 + .7 * field(w, h, 26, 4, 5, .65))[..., None]  # old glass is full of streaks and bubbles
+    x = numpy.linspace(-1, 1, w, dtype=numpy.float32)[None, :, None]
+    return pic(a * (1.05 - .4 * x ** 2))
+
+
+# ---------------------------------------------------------------- sheet B, what the second row of shops needs besides
+
+
+def lit_board(words, ground, ink, face="oswald-600", seed=0, wide=.86, high=.56, gap=0, mark=None, wear=.05):
+    """A small sign with a tube behind it: one line of text, with a mark before it if `mark` draws one."""
+    def paint(w, h):
+        im = blank(w, h, ground)
+        d = ImageDraw.Draw(im)
+        left = h * 1.05 if mark else 0
+        if mark:
+            mark(d, h * .60, h * .5, h * .34, ink)
+        write(d, (left + (w - left) / 2, h * .5), words, fitted(face, words, (w - left) * wide, h * high, gap / max(1, h)), ink, gap=gap)
+        return light_box(worn(im, 400 + seed, fade=wear, dirt=wear, streaks=wear * 2, low=wear, high=wear, spots=0), max(1, round(w / 420)), seed, 1.0, .66)
+    return paint
+
+
+def bridge(d, x, y, r, ink):
+    """The mark of the bank: a bridge of two towers in a ring."""
+    n = max(2, int(r * .11))
+    d.ellipse([x - r, y - r, x + r, y + r], outline=ink, width=n)
+    for s in (-1, 1):
+        d.line([(x + s * r * .42, y - r * .58), (x + s * r * .42, y + r * .62)], fill=ink, width=int(n * 1.4))
+    d.line([(x - r * .92, y + r * .28), (x + r * .92, y + r * .28)], fill=ink, width=int(n * 1.3))
+    rope = [(x + r * u, y - r * .52 + r * .62 * (1 - (abs(abs(u) - 0) / .42) ** 2 if abs(u) < .42 else ((abs(u) - .42) / .5) ** 1.2)) for u in (i / 20 * .92 for i in range(-20, 21))]
+    d.line(rope, fill=ink, width=max(2, int(n * .8)))
+
+
+def bank_wall(w, h):
+    """The band over the cash machines."""
+    im = gradient(w, h, "#0c5a55", "#0a4642")
+    d = ImageDraw.Draw(im)
+    left = w * .172  # clear of the bars between the panes, as one sees it from the pavement
+    bridge(d, left + h * .72, h * .5, h * .33, "#eef6f2")
+    write(d, (left + h * 1.25, h * .5), "CASTERLINE BANK", fitted("oswald-600", "CASTERLINE BANK", w * .34, h * .46), "#eef6f2", "lm")
+    write(d, (w * .965, h * .5), "CASH  •  DEPOSITS  •  BALANCES, DAY AND NIGHT", fitted("oswald-400", "CASH  •  DEPOSITS  •  BALANCES, DAY AND NIGHT", w * .30, h * .28), "#a8e0d0", "rm")
+    return light_box(im, 6, 21, 1.0, .72)
+
+
+def cash_screen(w, h):
+    def draw(im, d, w, h):
+        im.paste(gradient(w, h, "#0f7a72", "#0a4e58"))
+        d = ImageDraw.Draw(im)
+        bridge(d, w * .5, h * .24, h * .15, "#ffffff")
+        write(d, (w * .5, h * .52), "WELCOME", fitted("oswald-600", "WELCOME", w * .56, h * .16), "#ffffff")
+        write(d, (w * .5, h * .70), "Please insert your card", font("oswald-400", h * .085), "#d8f4ec")
+        for i in range(3):
+            for x in (.02, .80):
+                d.rectangle([w * x, h * (.82 + .06 * i) - h * .10, w * (x + .18), h * (.86 + .06 * i) - h * .10], fill="#f0c040" if i == 0 else "#d8f0ea")
+    return twice(w, h, draw)
+
+
+def cash_face(w, h):
+    """The face of a cash machine below its screen: keys, slots, lamps that show where the card goes."""
+    def draw(im, d, w, h):
+        im.paste(gradient(w, h, "#5a6268", "#3c4348"))
+        d = ImageDraw.Draw(im)
+        for r in range(4):
+            for c in range(4):
+                x, y = w * (.10 + .125 * c), h * (.10 + .19 * r)
+                fill = ("#c02a20", "#e0b020", "#2a9a48", "#d0d4d6")[r] if c == 3 else "#d0d4d6"
+                d.rounded_rectangle([x, y, x + w * .105, y + h * .15], h * .02, fill=fill)
+                if c < 3:
+                    write(d, (x + w * .052, y + h * .075), "123456789*0#"[r * 3 + c], font(SANS_BOLD, h * .10), "#202428")
+        d.rectangle([w * .66, h * .12, w * .94, h * .19], fill="#0c0e10")
+        d.rectangle([w * .66, h * .22, w * .94, h * .26], fill="#38f080")
+        d.rectangle([w * .66, h * .44, w * .94, h * .50], fill="#0c0e10")
+        write(d, (w * .80, h * .60), "RECEIPT", font("oswald-500", h * .09), "#e8ecee")
+        d.rectangle([w * .10, h * .90, w * .56, h * .97], fill="#0c0e10")
+        d.rectangle([w * .66, h * .78, w * .94, h * .94], fill="#0f6a64")
+        write(d, (w * .80, h * .86), "NO FEE", font("oswald-600", h * .10), "#ffffff")
+    return twice(w, h, draw)
+
+
+def slips(w, h):
+    """Paying-in slips in their holder."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#e8efe8")
+        d.rectangle([0, 0, w, h * .24], fill="#0f6a64")
+        write(d, (w / 2, h * .12), "DEPOSIT", fitted("oswald-600", "DEPOSIT", w * .6, h * .15), "#ffffff")
+        for i in range(5):
+            d.line([(w * .08, h * (.36 + .13 * i)), (w * .92, h * (.36 + .13 * i))], fill="#7a9a90", width=2)
+    return twice(w, h, draw)
+
+
+def clock_face(w, h):
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#1a1c1e")
+        r = w * .47
+        d.ellipse([w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r], fill="#f4f4ee")
+        for i in range(12):
+            t = i * math.pi / 6
+            d.line([(w / 2 + math.sin(t) * r * .80, h / 2 - math.cos(t) * r * .80), (w / 2 + math.sin(t) * r * .94, h / 2 - math.cos(t) * r * .94)], fill="#1a1c1e", width=int(w * (.035 if i % 3 == 0 else .018)))
+        for turn, long, wide in ((9.62 / 12, .50, .045), (37 / 60, .76, .030)):  # 9:37 in the evening
+            t = turn * 2 * math.pi
+            d.line([(w / 2 - math.sin(t) * r * .12, h / 2 + math.cos(t) * r * .12), (w / 2 + math.sin(t) * r * long, h / 2 - math.cos(t) * r * long)], fill="#1a1c1e", width=int(w * wide))
+    return twice(w, h, draw)
+
+
+def led_cross(w, h):
+    """The sign of every pharmacy: a cross of green lamps, one ring in the other."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#03120a")
+
+        def plus(k, c, arm=.36):
+            a, b = k * w, (k - .5) * w + .5 * w * arm
+            d.rectangle([w / 2 - b, h / 2 - a, w / 2 + b, h / 2 + a], fill=c)
+            d.rectangle([w / 2 - a, h / 2 - b, w / 2 + a, h / 2 + b], fill=c)
+        for k, c in ((.5, "#0a3a1c"), (.485, "#2cff74"), (.455, "#04200f"), (.435, "#1ed85c"), (.40, "#04200f"), (.385, "#17b34a")):
+            plus(k, c)
+        write(d, (w / 2, h * .495), "Rx", fitted("playfair-display-900", "Rx", w * .25, h * .20), "#f4fff6")
+    return twice(w, h, draw)
+
+
+def drum(seed):
+    """What turns behind the round door of a washer: cloth in a few colours, suds, the shine of the glass."""
+    def paint(w, h):
+        rng = random.Random(seed * 7 + 3)
+        cloth = rng.sample(("#c8402c", "#e8e4da", "#2c5aa0", "#e0b43a", "#3a7a58", "#d87a9a", "#f0f0ec", "#6a4a8a", "#8fb4d0", "#d8d0bc"), 4)
+        a = numpy.ones((h, w, 3), numpy.float32) * numpy.array([.075, .095, .11], numpy.float32)
+        y, x = numpy.mgrid[0:h, 0:w].astype(numpy.float32)
+        dx, dy = (x / w - .5) * 2, (y / h - .5) * 2
+        r, t = numpy.sqrt(dx ** 2 + dy ** 2), numpy.arctan2(dy, dx)
+        bend = field(w, h, 50, seed + 40, 3)
+        full = smooth(r + .5 * (bend - .5), .12, .34) if seed % 4 else smooth(dy + .35 * dx + .6 * (bend - .5), .12, .30)  # one in four stands still
+        for i, c in enumerate(cloth):
+            band = smooth(numpy.sin(t * 2 + r * 4.5 + i * 1.57 + bend * 7), .05, .22)
+            fold = .50 + .85 * field(w, h, 13, seed + i * 3, 3, stretch=(2.0, .8))
+            a = mixed(a, numpy.array(rgb(c), numpy.float32)[None, None] / 255 * fold[..., None], band * full)
+        a = a * (1.05 - .8 * smooth(r, .60, 1.0))[..., None]
+        glint = smooth(-numpy.abs(r - .74), -.09, -.02) * smooth(numpy.cos(t + 2.2), .70, .97)
+        return pic(a + glint[..., None] * .42)
+    return paint
+
+
+def vend_soap(w, h):
+    """A machine that sells soap by the box."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#e8b81c")
+        d.rectangle([0, 0, w, h * .16], fill="#1a4fa0")
+        write(d, (w / 2, h * .08), "SOAP  •  $1.50", fitted("anton", "SOAP  •  $1.50", w * .84, h * .09), "#ffffff")
+        for r in range(3):
+            for c in range(3):
+                x, y = w * (.09 + .285 * c), h * (.20 + .21 * r)
+                d.rectangle([x, y, x + w * .25, y + h * .18], fill="#20282e")
+                im.paste(label((r * 3 + c) % 12, SUDS, ("#e8581c", "#1c5ab0", "#38a048", "#f0c020", "#7a3a9a", "#ffffff", "#20a0b8", "#d02a5a"))(int(w * .17), int(h * .16)), (int(x + w * .04), int(y + h * .012)))
+        d = ImageDraw.Draw(im)
+        d.rectangle([w * .09, h * .86, w * .62, h * .96], fill="#14181a")
+        d.rectangle([w * .72, h * .86, w * .90, h * .96], fill="#c8ccd0")
+    return twice(w, h, draw)
+
+
+def pegboard(w, h):
+    im = blank(w, h, "#a8804e")
+    d = ImageDraw.Draw(im)
+    step = 11
+    for y in range(step // 2, h, step):
+        for x in range(step // 2, w, step):
+            d.ellipse([x - 1.7, y - 1.7, x + 1.7, y + 1.7], fill="#4a3218")
+    return pic(arr(im) * (.85 + .3 * field(w, h, 90, 5))[..., None])
+
+
+def key_board(w, h):
+    """Blank keys on hooks, row under row."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#8a1c16")
+        write(d, (w / 2, h * .085), "KEYS CUT WHILE YOU WAIT", fitted("anton", "KEYS CUT WHILE YOU WAIT", w * .9, h * .10), "#f4d21c")
+        rng = random.Random(9)
+        for r in range(6):
+            for c in range(12):
+                x, y, s = w * (.06 + .08 * c), h * (.20 + .13 * r), h * .022
+                metal = rng.choice(("#c8a04a", "#d8dadc", "#b08a3a", "#c0c4c8", "#c8a04a", "#3a6ab0" if rng.random() < .3 else "#d0b060"))
+                d.ellipse([x - s, y - s, x + s, y + s], fill=metal)
+                d.rectangle([x - s * .30, y + s * .5, x + s * .30, y + s * 3.6], fill=metal)
+                d.rectangle([x, y + s * 2.4, x + s * .75, y + s * 3.0], fill=metal)
+                d.ellipse([x - s * .32, y - s * .6, x + s * .32, y + s * .04], fill="#30100c")
+    return twice(w, h, draw)
+
+
+def prism(w, h):
+    """Small panes of ribbed glass over an old shop window, with the light of the bulbs in them."""
+    a = numpy.ones((h, w, 3), numpy.float32)
+    n, m = 14, 3
+    rng = random.Random(4)
+    for i in range(n):
+        for j in range(m):
+            x0, x1, y0, y1 = int(w * i / n), int(w * (i + 1) / n), int(h * j / m), int(h * (j + 1) / m)
+            tone = numpy.array(rng.choice(((.86, .66, .36), (.92, .74, .44), (.78, .62, .38), (.70, .66, .44))), numpy.float32) * rng.uniform(.72, 1.08)
+            rib = .74 + .26 * numpy.sin(numpy.linspace(0, 9 * 2 * math.pi, y1 - y0, dtype=numpy.float32))[:, None, None]
+            a[y0:y1, x0:x1] = tone * rib
+    im = pic(a * (.7 + .6 * field(w, h, 120, 8))[..., None])
+    d = ImageDraw.Draw(im)
+    for i in range(n + 1):
+        d.line([(w * i / n, 0), (w * i / n, h)], fill="#17120c", width=7)
+    for j in range(m + 1):
+        d.line([(0, h * j / m), (w, h * j / m)], fill="#17120c", width=7)
+    return im
+
+
+def nails_sign(w, h):
+    """The face of the round awning, lit from inside: ten moons over the name."""
+    im = gradient(w, h, "#f8c6d2", "#e77f9f")
+    d = ImageDraw.Draw(im)
+    plum = "#5a1238"
+    write(d, (w * .5, h * .50), "Ten Moons", fitted("pacifico", "Ten Moons", w * .46, h * .46), plum, shade=(h * .008, h * .012, "#fbe3ea"))
+    d.rectangle([0, h * .80, w, h], fill=plum)
+    write(d, (w * .5, h * .895), "NAILS  •  SPA  •  WAXING  •  WALK-INS WELCOME  •  555-0163", fitted("oswald-600", "NAILS  •  SPA  •  WAXING  •  WALK-INS WELCOME  •  555-0163", w * .86, h * .11), "#fbdfe7")
+    for i in range(10):  # from new to full and back
+        u = (i + .5) / 10
+        x, y = w * (.5 + .37 * math.sin((u - .5) * 2.5) / math.sin(1.25)), h * (.74 - .60 * math.cos((u - .5) * 2.5))
+        r = h * .042
+        d.ellipse([x - r, y - r, x + r, y + r], fill="#fff6f0")
+        off = (u - .5) * 2 * r * 1.5
+        if abs(off) > r * .2:
+            ground = im.getpixel((int(min(max(x + math.copysign(r * 1.4, off), 0), w - 1)), int(y)))
+            s = math.copysign(2 * r - abs(off) + r * .1, off)
+            d.ellipse([x - r + s, y - r, x + r + s, y + r], fill=ground)
+    return light_box(worn(im, 141, fade=.03, dirt=.05, streaks=.08, low=.08, high=.1, spots=.03), 3, 6, 1.0, .72)
+
+
+def lacquer(w, h):
+    """A colour chart of nail polish: rows of little drops on card."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#fbf2f0")
+        rng = random.Random(6)
+        for r in range(9):
+            for c in range(12):
+                x, y, q = w * (.07 + .078 * c), h * (.08 + .105 * r), w * .026
+                hue = rng.choice(("#c01838", "#e84a6a", "#f49ab0", "#7a1030", "#b8204a", "#f0c0c0", "#e86a3a", "#8a4aa0", "#3a5ab0", "#30a0a0", "#e8c048", "#2a2430", "#d8a890", "#c8c8d0"))
+                d.ellipse([x - q, y - q * 1.5, x + q, y + q * 1.5], fill=hue)
+                d.ellipse([x - q * .5, y - q, x, y - q * .2], fill="#ffffff")
+    return twice(w, h, draw)
+
+
+def slice_picture(im, d, w, h, r):
+    """A slice of pizza, its tip downwards."""
+    x, y, R = w * .5, h * .80, h * .52
+    whole = im.copy()
+    pizza(ImageDraw.Draw(whole), x, y, R, 8)
+    mask = Image.new("L", im.size)
+    ImageDraw.Draw(mask).pieslice([x - R, y - R, x + R, y + R], 240, 300, fill=255)
+    im.paste(whole, (0, 0), mask)
+
+
+def flour(w, h):
+    """The side of a pizza box."""
+    def draw(im, d, w, h):
+        d.rectangle([0, 0, w, h], fill="#d8c8a4")
+        write(d, (w * .5, h * .5), "HOT & FRESH", fitted("alfa-slab-one", "HOT & FRESH", w * .7, h * .6), "#b81e18")
+    return twice(w, h, draw)
+
+
+def top_of(seed):
+    """A whole pizza from above, on its tray."""
+    def paint(w, h):
+        def draw(im, d, w, h):
+            d.rectangle([0, 0, w, h], fill="#b9722c")
+            rng = random.Random(seed * 3 + 1)
+            x, y, r = w / 2, h / 2, w * .5
+            kind = seed % 4
+            sauce, cheese = ("#c23a16", "#edbf52") if kind != 1 else ("#e8d8a8", "#f4e6b8")
+            d.ellipse([x - r * .90, y - r * .90, x + r * .90, y + r * .90], fill=sauce)
+            d.ellipse([x - r * .86, y - r * .86, x + r * .86, y + r * .86], fill=cheese)
+
+            def spots(n, size, colours, edge=None):
+                for _ in range(n):
+                    t, q, s = rng.uniform(0, 6.283), rng.random() ** .5 * .78 * r, r * size * rng.uniform(.8, 1.2)
+                    px, py = x + math.cos(t) * q, y + math.sin(t) * q
+                    d.ellipse([px - s, py - s * rng.uniform(.7, 1), px + s, py + s], fill=rng.choice(colours), outline=edge)
+            spots(46, .11, ("#f6d47a", "#e4a83c", "#f2c860", "#d8923a") if kind != 1 else ("#fbf2d0", "#f0dca0", "#e8c878"))
+            if kind == 0:
+                spots(22, .085, ("#a82a18", "#8f2012", "#b83420"), "#6a160c")
+            elif kind == 1:
+                spots(26, .05, ("#2f6a24", "#3f7a2c", "#24541c"))
+            elif kind == 2:
+                spots(18, .075, ("#8a5a30", "#6a4020"))
+                spots(20, .05, ("#3f7a2c", "#c02a1c"))
+            else:
+                spots(30, .05, ("#c23a16", "#d04a1c"))
+                spots(8, .06, ("#2f6a24",))
+            for i in range(4):
+                t = i * math.pi / 4 + .2
+                d.line([(x - math.cos(t) * r * .92, y - math.sin(t) * r * .92), (x + math.cos(t) * r * .92, y + math.sin(t) * r * .92)], fill="#a86a28", width=max(2, int(r * .018)))
+        return twice(w, h, draw)
+    return paint
+
+
+def build_b(s):
+    """Laundry, pizza, pharmacy, hardware, nails, bank."""
+    s.add("laundry_sign", 2720, 330, laundry_sign, .3, glow=1.7)
+    s.add("pizza_sign", 2720, 330, pizza_sign, .3, glow=1.6)
+    s.add("pharmacy_band", 3500, 330, pharmacy_band, .35, glow=1.1)
+    s.add("hardware_sign", 2700, 330, hardware_sign, .45)
+    s.add("nails_sign", 1760, 480, nails_sign, .4, glow=1.05)
+    s.add("pizza_awning", 1900, 460, awning("#a81712", "#e8dcc4", 75, step=.0, words="PIZZA   •   SLICES   •   HEROS   •   CALZONES", face="alfa-slab-one", ink="#f8edd2", low=.25), .85)
+    # Pharmacy
+    s.add("cross", 420, 420, led_cross, .3, glow=4.5)
+    s.add("rx", 1100, 130, lit_board("PRESCRIPTIONS", "#1b4c9a", "#ffffff", "oswald-600", 1), .35, glow=1.6)
+    for i, t in enumerate(("1  COLD & FLU", "2  VITAMINS", "3  HAIR & SKIN", "4  FIRST AID")):
+        s.add(f"aisle{i}", 380, 90, lit_board(t, "#e8eef4", "#1b4c9a", "oswald-600", 11 + i), .4, glow=.5)
+    s.add("poster_flu", 290, 400, poster([("FLU SHOTS", .16, .16, "#ffffff", "anton"), ("HERE", .36, .16, "#f8d840", "alfa-slab-one"), ("NO APPOINTMENT", .60, .08, "#ffffff"), ("NO WAITING", .72, .08, "#ffffff"), ("ASK INSIDE", .90, .08, "#f8d840")], ("#1a6ab8", "#0c3a7a"), "#ffffff", seed=31), .4, glow=.28)
+    s.add("poster_sale", 290, 400, poster([("SALE", .22, .26, "#ffffff", "alfa-slab-one"), ("50%", .52, .26, "#f8e040", "anton"), ("OFF", .74, .13, "#ffffff", "anton"), ("SELECTED ITEMS", .92, .06, "#ffffff")], "#d0201a", seed=32), .4, glow=.28)
+    s.add("poster_photo", 290, 200, poster([("PASSPORT", .25, .26, "#ffffff"), ("PHOTOS", .55, .26, "#ffffff"), ("WHILE YOU WAIT", .85, .13, "#f8e040")], "#2a5a9a", seed=33), .4, glow=.28)
+    s.add("automatic", 200, 110, sticker(["AUTOMATIC", "DOOR"], "#1b4c9a", "#ffffff", face="oswald-700"), .4, glow=.22)
+    # Pizza
+    s.add("menu_pizza1", 560, 390, pizza_menu("PIZZA PIES", (("CHEESE", "18.00"), ("PEPPERONI", "21.00"), ("SAUSAGE & PEPPERS", "23.00"), ("WHITE", "22.00"), ("GRANDMA", "24.00"), ("SLICE", "3.50")), 1), .3, glow=1.3)
+    s.add("menu_pizza2", 560, 390, pizza_menu("HOT HEROS", (("MEATBALL PARM", "11.50"), ("CHICKEN PARM", "12.00"), ("EGGPLANT PARM", "11.00"), ("SAUSAGE", "11.00"), ("CALZONE", "9.50"), ("GARLIC KNOTS", "4.00")), 2), .3, glow=1.3)
+    for i in range(4):
+        s.add(f"pie{i}", 360, 360, top_of(i), .55, glow=.12)
+    s.add("pie_box", 260, 34, flour, .85)
+    s.add("poster_slice", 290, 400, poster([("2 SLICES", .10, .11, "#b81e18", "alfa-slab-one"), ("+ SODA", .21, .09, "#1d6a35", "anton"), ("$7.95", .90, .14, "#b81e18", "alfa-slab-one")], "#fbf3dc", picture=slice_picture, seed=34), .4, glow=.28)
+    # Laundry
+    s.add("price_wash", 330, 400, price_board("PRICES", (("TOP LOAD", "$3.25"), ("DOUBLE LOAD", "$5.50"), ("TRIPLE LOAD", "$7.75"), ("DRY 6 MIN", "25¢"), ("SOAP", "$1.50"), ("DROP-OFF /LB", "$1.40"))), .4, glow=.3)
+    s.add("washer_panel", 300, 80, washer_panel, .35, glow=.35)
+    s.add("poster_fold", 290, 400, poster([("WASH", .15, .16, "#ffffff", "anton"), ("DRY", .35, .16, "#ffffff", "anton"), ("FOLD", .55, .16, "#ffffff", "anton"), ("WE DO IT", .75, .09, "#f8e040"), ("FOR YOU", .87, .09, "#f8e040")], ("#2a8ac8", "#1a4fa0"), seed=35), .4, glow=.28)
+    for i in range(8):
+        s.add(f"drum{i}", 200, 200, drum(i), .12, glow=.35)
+    s.add("vend_soap", 300, 420, vend_soap, .4, glow=.4)
+    # Hardware
+    s.add("pegboard", 520, 520, pegboard, .8, glow=.16)
+    s.add("key_board", 440, 300, key_board, .4)
+    s.add("prism", 1200, 260, prism, .15, glow=.9)
+    for i in range(8):
+        s.add(f"paint{i}", 200, 100, label(i, PAINTS, ("#f0ece0", "#1c3a6a", "#b8281c", "#2a2a2c", "#d8a828", "#3a7a4a")), .4)
+    for i in range(10):
+        s.add(f"screw{i}", 110, 80, label(i, ("SCREWS", "NAILS", "BOLTS", "HOOKS", "ANCHORS", "FUSES", "HINGES", "BULBS", "WASHERS", "TAPE"), ("#f0ece0", "#c8a020", "#b8281c", "#1c3a6a", "#2a2a2c", "#d86a1c")), .5)
+    # Nails
+    s.add("price_nails", 300, 400, price_board("NAIL MENU", (("MANICURE", "$18"), ("GEL MANICURE", "$32"), ("PEDICURE", "$35"), ("MANI + PEDI", "$48"), ("POLISH CHANGE", "$9"), ("KIDS", "$12")), "#fdf3f3", "#8a2050", "#c02a5a"), .4, glow=.25)
+    s.add("poster_nails", 290, 400, poster([("MANI", .16, .17, "#ffffff", "abril-fatface"), ("+ PEDI", .35, .15, "#ffffff", "abril-fatface"), ("$48", .62, .26, "#ffe0c0", "alfa-slab-one"), ("MON — THU", .88, .08, "#ffffff")], ("#d8487a", "#8a2050"), seed=37), .4, glow=.28)
+    s.add("lacquer", 330, 260, lacquer, .4)
+    # Bank
+    s.add("bank_wall", 2300, 170, bank_wall, .35, glow=1.5)
+    s.add("cash_top", 330, 90, lit_board("24 HOUR CASH", "#0f7a72", "#ffffff", "oswald-600", 41), .3, glow=2.4)
+    s.add("cash_screen", 300, 220, cash_screen, .2, glow=3.2)
+    s.add("cash_face", 340, 260, cash_face, .35, glow=.45)
+    s.add("mark", 200, 200, lambda w, h: twice(w, h, lambda im, d, W, H: (d.rectangle([0, 0, W, H], fill="#0f6a64"), bridge(d, W / 2, H / 2, W * .40, "#ffffff"), None)[2]), .3, glow=2.2)
+    s.add("slips", 90, 120, slips, .7, glow=.2)
+    s.add("poster_bank", 290, 400, poster([("4.10%", .30, .22, "#ffffff", "playfair-display-800"), ("ON 12-MONTH", .52, .07, "#ffffff"), ("CERTIFICATES", .62, .08, "#ffffff"), ("CASTERLINE BANK", .90, .06, "#d9e8c0", "oswald-600")], ("#0f6a64", "#083a3a"), seed=36), .4, glow=1.0)
+    s.add("poster_loan", 290, 400, poster([("A HOME", .16, .13, "#0a4642", "playfair-display-800"), ("OF YOUR OWN", .29, .10, "#0a4642", "playfair-display-800"), ("ASK FOR A LOAN", .90, .07, "#ffffff", "oswald-600")], ("#f4e6c0", "#e08a4a"), picture=lambda im, d, w, h, r: (d.polygon([(w * .22, h * .58), (w * .5, h * .42), (w * .78, h * .58)], fill="#0f6a64"), d.rectangle([w * .28, h * .58, w * .72, h * .78], fill="#fbf6ea"), d.rectangle([w * .45, h * .64, w * .55, h * .78], fill="#0f6a64"), d.rectangle([0, h * .78, w, h], fill="#0f6a64")), seed=38), .4, glow=1.0)
+    s.add("clock", 180, 180, clock_face, .3)
+    # On doors and panes of all of them
+    s.add("hours_b", 170, 200, hours("OPEN", [("MON — FRI", "8 — 11"), ("SAT", "8 — 11"), ("SUN", "9 — 10")], "#eef1ee", "#1b3c6a"), .4, glow=.22)
+    s.add("hours_late", 170, 200, hours("HOURS", [("MON — THU", "11 — 11"), ("FRI — SAT", "11 — 2"), ("SUN", "12 — 10")], "#8a1814"), .4, glow=.22)
+    s.add("closed", 240, 130, sticker(["CLOSED"], "#b01c16", "#ffffff"), .4, glow=.22)
+    s.add("open_card", 240, 130, sticker(["OPEN"], "#1c5a94", "#ffffff"), .4, glow=.22)
+    s.add("cards", 200, 130, sticker(["CREDIT & DEBIT", "ACCEPTED HERE"], "#f4f2ea", "#1c4a94", face="oswald-600"), .4, glow=.22)
+    s.add("pull", 120, 60, sticker(["PULL"], "#1a1a1c", "#f4f0e4"), .4, glow=.22)
+    s.add("push", 120, 60, sticker(["PUSH"], "#1a1a1c", "#f4f0e4"), .4, glow=.22)
+    s.add("alarm", 120, 120, sticker(["ALARM", "24 HR", "555-0100"], "#1c3a80", "#f0e8c0", face="oswald-700"), .4, glow=.22)
+    s.add("locksmith", 130, 70, sticker(["LOCKSMITH", "24 HR 555-0171"], "#f2d21c", "#181818", face="oswald-700"), .5, glow=.2)
+    s.add("camera", 170, 120, sticker(["SMILE", "YOU’RE ON CAMERA"], "#f0c81c", "#141414", face="oswald-700"), .4, glow=.22)
+    s.add("inspection", 130, 170, sticker(["A", "SANITARY", "INSPECTION", "GRADE"], "#e8eef4", "#1c4a94", face="oswald-600"), .4, glow=.22)
+    s.add("tag1", 90, 90, sticker(["ZIMT"], "#e8e8e4", "#1a5a8a", face="rock-salt"), .5, glow=.2)
+    s.add("nosmoke", 130, 130, sticker(["NO", "SMOKING"], "#f0eee6", "#c01c14"), .4, glow=.22)
+    # Goods
+    for i in range(24):
+        s.add(f"pill{i}", 130, 80, label(i, PILLS, ("#ffffff", "#e8f0f4", "#1c5ab0", "#d8302a", "#28906a", "#f0b020", "#5a3a9a", "#30a0c0")), .45)
+    for i in range(16):
+        s.add(f"suds{i}", 120, 170, label(i, SUDS, ("#e8581c", "#1c5ab0", "#38a048", "#f0c020", "#7a3a9a", "#ffffff", "#20a0b8", "#d02a5a")), .35)
+    for i in range(18):
+        s.add(f"drink{i}", 90, 130, goods_drink(i), .12, glow=.2)
+    for i in range(10):
+        s.add(f"bag{i}", 140, 190, goods_bag(i + 4), .28)
+    for i in range(12):
+        w, h = ((150, 210), (170, 200), (130, 200), (210, 150), (120, 170))[i % 5]
+        s.add(f"box{i}", w, h, goods_box(i + 20), .45)
+    for i in range(8):
+        s.add(f"press{i}", 170, 220, press(i + 4), .7)
+    s.add("ph_plant", 300, 300, model_picture("potted_plant_04"), .7)
+    add_swatches(s, more=SWATCHES_B)
+
+
+def build_c(s):
+    """Lettering for a third set, not drawn yet: books, barber, tailor, a hotel's canopy, shops to let."""
+    s.add("books_sign", 2100, 300, books_sign, .6)
+    s.add("barber_sign", 2100, 300, barber_sign, .4)
+    s.add("tailor_sign", 2100, 290, tailor_sign, .3)
+    s.add("ghost_sign", 2700, 300, ghost_sign, .7)
+    s.add("canopy", 1500, 200, canopy_text, .8)
+    s.add("price_hair", 260, 360, price_board("PRICES", (("HAIRCUT", "$22"), ("SHAVE", "$18"), ("BEARD", "$12"), ("KIDS", "$16"), ("SENIORS", "$15")), "#f0e8d4", "#4a1216", "#1c3f7c"), .5, glow=.1)
+    s.add("heads", 330, 440, heads, .6, glow=.1)
+    s.add("rent", 520, 360, rent, .5)
+    s.add("permit", 200, 270, plate(["WORK PERMIT", "No. 2214-B", "POST UNTIL", "COMPLETION"], "#f0ece0", "#1c4a94", "special-elite", 3), .8)
+    s.add("kraft", 620, 620, kraft(5), .85)
+    s.add("news", 620, 560, kraft(7, True), .85)
+    s.add("plate_service", 300, 130, plate(["SERVICE ENTRANCE", "ALL DELIVERIES 7 — 11 AM"], seed=1), .4)
+    s.add("plate_stand", 200, 90, plate(["STANDPIPE"], "#a81c16", "#f0ece0", seed=2), .4)
+    s.add("plate_sprinkler", 200, 110, plate(["SPRINKLER", "SHUT-OFF VALVE"], "#a81c16", "#f0ece0", seed=3), .4)
+    s.add("plate_park", 220, 220, plate(["NO", "PARKING", "ACTIVE", "DRIVEWAY"], "#f0ece0", "#b01c16", "anton", 4), .5)
+    s.add("plate_hotel", 200, 260, plate(["HOTEL", "ALDERMERE", "RESIDENTS", "& GUESTS"], "#a98442", "#2a1c0c", "playfair-display-700", 5), .3, .8)
+    s.add("back5", 200, 130, handwritten(["Back in", "10 min", "— Sal"], seed=5), .8)
+    for kind in ("shoe", "keys", "eye"):
+        s.add(f"hang_{kind}", 460, 330, box_sign(kind), .3, glow=1.5)
+    s.add("pole", 120, 360, stripes_pole, .25, glow=1.2)
+    s.add("stained", 520, 330, stained, .2, glow=.75)
+    for k in ("pinstripe", "tweed", "navy", "grey"):
+        s.add(f"cloth_{k}", 160, 160, cloth_weave(k), .9)
+    for i in range(24):
+        s.add(f"cover{i}", 120, 176, book_cover(i), .5)
+    for i in range(36):
+        s.add(f"spine{i}", 26 + (i * 7) % 26, 176, spine(i), .65)
+    s.add("ph_barber", 512, 512, model_picture("BarberShopChair_01"), .4)
+    s.add("ph_hydrant", 256, 256, model_picture("fire_hydrant"), .5)
+    add_swatches(s)
 
 
 @functools.lru_cache(None)
@@ -1006,7 +1862,9 @@ def sheet(name):
         s.add("crate_wood", 460, 460, model_picture("wooden_crate_01"), .8)
         s.add("crate_plastic", 460, 460, model_picture("plastic_crate_02"), .5)
         add_goods(s)
-        add_swatches(s)
+        add_swatches(s)  # full: one more part would move the others, and ten built shops point at them
+    elif name in "bc":
+        {"b": build_b, "c": build_c}[name](s)
     else:
         raise KeyError(name)
     return s

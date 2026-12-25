@@ -1,0 +1,18 @@
+{
+ "plot": [
+  -8000.0,
+  -6000.0,
+  15564.8,
+  15564.8
+ ],
+ "cm_per_pixel": 3.8,
+ "size": [
+  4096,
+  4096
+ ],
+ "first_row": "the smallest y, first column the smallest x",
+ "red": "0.08 old asphalt, 0.46 tar, from 0.62 on a patch, 1 a new one",
+ "green": "rubber, oil, soot, open cracks",
+ "blue": "dust and ash",
+ "alpha": "height: water stands below 0.3, a centimetre is 0.11"
+}
