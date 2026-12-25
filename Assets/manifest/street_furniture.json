@@ -1804,8 +1804,8 @@
   "files": [
    {
     "path": "Street/LampCobra/LampCobra.glb",
-    "sha256": "9e4a6614fcc686ef41d152ddb15293510b75d06595627d0149e7a2ecaedc904d",
-    "bytes": 122852
+    "sha256": "9b79b439080e85d05187d61f0e258a3282953d0432d506f9d4c1c6215f6c5952",
+    "bytes": 122840
    },
    {
     "path": "Street/FurniturePictures/Metal_color.jpg",
@@ -1939,15 +1939,15 @@
    ],
    [
     17.7,
-    147.5,
-    565.0
+    141.5,
+    566.0
    ]
   ],
   "solid": true,
   "lens": [
    0.0,
-   121.0,
-   549.0
+   115.0,
+   550.0
   ],
   "boxes": [
    [
@@ -1971,7 +1971,7 @@
     [
      10,
      10,
-     560
+     561
     ]
    ]
   ]

@@ -287,8 +287,8 @@ def cobra(name, high, reach, kinds="", lit=True, bend=None):
 
 @maker
 def LampCobra():
-    kit, lens, _ = cobra("LampCobra", 560, 76)
-    finish(kit, "Street lamp with a cobra head", lens, boxes=[[[-17, -17, 0], [17, 17, 5]], [[-10, -10, 0], [10, 10, 560]]])
+    kit, lens, _ = cobra("LampCobra", 561, 70)  # the lens hangs where the lamps of StreetLayout.h have their light
+    finish(kit, "Street lamp with a cobra head", lens, boxes=[[[-17, -17, 0], [17, 17, 5]], [[-10, -10, 0], [10, 10, 561]]])
 
 
 @maker
