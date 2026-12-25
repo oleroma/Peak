@@ -263,6 +263,7 @@ int main(int count, char** given)
 			in.Hold = 1.0;
 			in.Aim = c.Ads;
 			in.Corner = c.Peek.Side();
+			in.Side = 1.0 - 2.0 * HandSwap::Crossed(c.Change);
 			gait.Update(pose, in, Dt, Floor);
 			if (std::floor(time * Fps) == std::floor((time + Dt) * Fps)) { continue; }
 			Moment now;

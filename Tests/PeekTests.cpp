@@ -830,14 +830,12 @@ struct Doorway
 		GaitInput stand;
 		stand.Hold = 1.0;
 		stand.Aim = aiming ? 1.0 : 0.0;
-		// Somebody left-handed stands as somebody right-handed does at the other corner.
-		stand.Corner = peek.Side() * hand;
-		Pose = leftHanded ? Mirrored(Pose) : Pose;
+		stand.Corner = peek.Side();
+		stand.Side = hand;
 		for (int i = 0; i < 120; ++i)
 		{
 			gait.Update(Pose, stand, 1.0 / 60.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
 		}
-		Pose = leftHanded ? Mirrored(Pose) : Pose;
 		const double lean = (in.LeanDeg + peek.CantDeg()) * DegToRad;
 		const Vec3 eye = Pose.EyePoint(), y{0, std::cos(lean), -std::sin(lean)}, z{0, std::sin(lean), std::cos(lean)};
 		Vec3 held = aiming ? SightedHold(Id) : HipHold(Id);

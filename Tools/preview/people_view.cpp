@@ -148,7 +148,7 @@ std::vector<Scene> Scenes()
 		all.push_back({way < 0 ? "peek_left" : "peek_right", way < 0 ? "takes the gun in the left hand and leans out left" : "leans out right", 6.0, Vec3{520.0, 60.0, 25.0}, 480, [way](int frame, Guard&)
 		{
 			Guard::Orders orders = Fighting();
-			orders.Hand = Within(frame, .5, 4.6) ? way : 1;
+			orders.LeftHanded = way < 0 && Within(frame, .5, 4.6);
 			// APeakBot moves its wish for a lean by 140 degrees a second.
 			const double out = std::clamp((Seconds(frame) - 1.4) * 140.0, 0.0, 26.0), back = std::clamp((Seconds(frame) - 3.6) * 140.0, 0.0, 26.0);
 			orders.LeanDeg = way * (out - back);
