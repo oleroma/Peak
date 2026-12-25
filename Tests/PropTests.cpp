@@ -245,7 +245,7 @@ void TestWalls(const CityLayout& city)
 		const Extent& e = Extents[static_cast<size_t>(p.Kind)];
 		// Along the axes of its own tower, because not all of them are those of the world.
 		const Region where = city.TowerAt(p.At.Origin);
-		const Frame tower = where == Region::Street ? Frame{} : city.FrameOf(where);
+		const Frame tower = where == Region::Street ? Frame{} : where == Region::Wreck ? city.PartOf(p.At.Z) : city.FrameOf(where);
 		Extent world;
 		for (int c = 0; c < 8; ++c)
 		{

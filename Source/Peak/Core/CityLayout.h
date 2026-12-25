@@ -3570,7 +3570,8 @@ private:
 				for (int j = 0; j < Tiles; ++j)
 				{
 					const bool route = IsWreckRoute(k, i, j);
-					s.Slab[i][j] = !IsWreckHole(k, i, j) && (route || broken || Rng.Chance(0.7));
+					const bool lies = (k == ColumnsStorey && i == 3 && j == 1) || (k == ShutRoomStorey && i == 2 && j == 3); // the rounds, and where one looks round
+					s.Slab[i][j] = !IsWreckHole(k, i, j) && (route || broken || Rng.Chance(0.7) || lies);
 					// Doorways are too low to pass at this angle, so nothing may stand across the way up.
 					const auto open = [k, broken](int a, int b) { return broken || IsWreckRoute(k, a, b) || IsWreckHole(k + 1, a, b); };
 					s.WallEast[i][j] = s.WallEast[i][j] && !open(i, j) && !open(i + 1, j);
