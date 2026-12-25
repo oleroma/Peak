@@ -3,6 +3,8 @@
 #include "Fires.h"
 #include "Tactics.h"
 
+#include <algorithm>
+
 using namespace PeakCore;
 
 namespace
@@ -25,6 +27,27 @@ void Shine()
 		EXPECT(std::fabs(ShineOf(radius).Reach - LightField::FireReach(radius)) < 1.0); // drawn as far as the rules say
 	}
 	EXPECT(FireLightAt(ShineOf(350.0), 2300.0) < 0.1); // from a roof down to the street
+}
+
+/** Down in the street, where the player walks round them, no flame hangs in the air. */
+void Ground(const CityLayout& city)
+{
+	int street = 0;
+	for (const Fire& fire : city.Fires)
+	{
+		if (fire.Position.z < -50.0 || fire.Position.z > 200.0)
+		{
+			continue;
+		}
+		++street;
+		const bool held = fire.Position.z < 10.0 || std::any_of(city.Blocks.begin(), city.Blocks.end(), [&](const Block& b)
+		{
+			const Vec3 at = b.Box.ToLocal(fire.Position - Vec3{0, 0, 10});
+			return b.When != Moment::Before && std::fabs(at.x) <= b.Half.x && std::fabs(at.y) <= b.Half.y && std::fabs(at.z) <= b.Half.z;
+		});
+		EXPECT(held);
+	}
+	EXPECT(street > 10);
 }
 
 void Smoke(const CityLayout& city)
@@ -118,6 +141,7 @@ int main()
 {
 	const CityLayout city;
 	Shine();
+	Ground(city);
 	Smoke(city);
 	Slots(city);
 	Tremor();
