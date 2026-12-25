@@ -1099,7 +1099,153 @@
     245.1
    ]
   ],
-  "solid": true
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -112,
+     -90,
+     0
+    ],
+    [
+     112,
+     -5,
+     235
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/CafeUmbrellaUp",
+  "kind": "static_mesh",
+  "title": "Umbrella of a cafe",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures green_metal_rust, rough_linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/CafeUmbrellaUp/CafeUmbrellaUp.glb",
+    "sha256": "2eec84368184fc866bde5a952198e13cd9a4f42aa5da52c930d1316f823b3c01",
+    "bytes": 84092
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rough_linen/rough_linen_arm_2k.jpg",
+    "sha256": "c5f29705fc1843c15f48ca187bec1d8b61bccb5859cbbf9a8b793eb172f0593b",
+    "bytes": 5194705,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rough_linen/rough_linen_diff_2k.jpg",
+    "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4",
+    "bytes": 3607181,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/rough_linen/rough_linen_nor_gl_2k.jpg",
+    "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6",
+    "bytes": 3849356,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/CafeUmbrellaUp/CafeUmbrellaUp.glb",
+  "materials": {
+   "Cloth": {
+    "color": "Surfaces/rough_linen/rough_linen_diff_2k.jpg",
+    "normal": "Surfaces/rough_linen/rough_linen_nor_gl_2k.jpg",
+    "orm": "Surfaces/rough_linen/rough_linen_arm_2k.jpg",
+    "tint": [
+     0.4,
+     0.055,
+     0.045
+    ]
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.4459,
+     0.4819,
+     0.4819
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.7,
+    "metallic": 1.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2274,
+  "box_cm": [
+   [
+    -128.4,
+    -128.4,
+    0.0
+   ],
+   [
+    128.4,
+    128.4,
+    245.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -24,
+     -24,
+     0
+    ],
+    [
+     24,
+     24,
+     8
+    ]
+   ],
+   [
+    [
+     -3,
+     -3,
+     0
+    ],
+    [
+     3,
+     3,
+     240
+    ]
+   ]
+  ]
  },
  {
   "id": "Street/Hydrant",
