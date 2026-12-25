@@ -42,6 +42,10 @@ private:
 	static int32 RealOf(PeakCore::PropKind Kind, PeakCore::PropPaint Paint);
 	UStaticMesh* ModelOf(PeakCore::PropKind Kind);
 	UMaterialInstanceDynamic* MaterialOf(const PeakCore::PropLook& Look);
+	/** The paint of a placement. On a car it is lacquer that stands in the street, with dirt and ash on it. */
+	UMaterialInstanceDynamic* PaintOf(int32 Paint, PeakCore::PropKind Kind);
+	/** Window glass, thicker and darker in a car. */
+	UMaterialInstanceDynamic* PaneOf(PeakCore::PropKind Kind);
 
 	UPROPERTY() TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Batches;
 	TArray<PeakCore::Moment> Moments;    // of each batch
@@ -53,6 +57,9 @@ private:
 
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> FinishMaterials;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> PaintMaterials;
+	UPROPERTY() TMap<int32, TObjectPtr<UMaterialInstanceDynamic>> CarPaints;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> CarPane;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> RoomPane;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Glowing;
 	TArray<FLinearColor> GlowColors;
 

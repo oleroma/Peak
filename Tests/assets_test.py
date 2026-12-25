@@ -232,6 +232,25 @@ class Importer(unittest.TestCase):
             importer.MESH_VERSION = before
         self.assertEqual([a == b for a, b in zip(*signatures)], [False, True, True])
 
+    def test_what_shines_is_given_all_it_uses(self):
+        shine = importlib.import_module("peak_shine")
+        shine.picture = lambda name: name
+        for waiting in (False, True):  # before the pictures are imported the materials are built without them
+            shine.missing = lambda waiting=waiting: waiting
+            shine.tried.clear()
+            for name, _, build in shine.materials():
+                _, inputs, outputs = shine.SHADERS[name]
+                for tries in (1, len(outputs)):  # when Unreal refuses one node with many results, there is one for each
+                    self.nodes.clear()
+                    build(FakeNode())
+                    codes = [node.set for node in self.nodes if node.set.get("description") == name]
+                    self.assertEqual(len(codes), tries, name)
+                    for code in codes:
+                        self.assertEqual([pin.set["input_name"] for pin in code["inputs"]], [key for key, count in inputs.items() if count or not waiting])
+                        self.assertNotRegex(code["code"], r"Texture2DSample" if waiting else r"chance\.none")
+                        for word in outputs:
+                            self.assertRegex(code["code"], rf"\b{word}\b", name)
+
     def test_every_kind_runs_through(self):
         """Not what Unreal does with it, only that our side has no slip: names, files, materials, expected assets."""
         importer, made = self.importer, []

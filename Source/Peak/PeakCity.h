@@ -79,6 +79,8 @@ private:
 	bool IsPresent(PeakCore::Moment When) const;
 	/** How much of the power there is, 0 to 1, while the building shakes. */
 	void DimLamps(float Power, const FVector& Eye);
+	/** Gives the tubes, windows and screens the light that ShownPower and bPower leave them. */
+	void ShowPower();
 	/** Shows what belongs to the present moment, with or without power. */
 	void Refresh();
 	bool IsPresent(int32 Mesh) const;

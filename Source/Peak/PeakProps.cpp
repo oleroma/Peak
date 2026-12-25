@@ -103,19 +103,59 @@ UMaterialInstanceDynamic* APeakProps::MaterialOf(const PeakCore::PropLook& Look)
 {
 	const FString Name(Look.Material);
 	const FLinearColor Color(static_cast<float>(Look.Red), static_cast<float>(Look.Green), static_cast<float>(Look.Blue));
-	UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, APeakSkyline::HasMaterial(*Name) ? *Name : TEXT("M_Surface"), Color);
+	UMaterialInstanceDynamic* Material = Peak::MakeMaterial(this, APeakSkyline::HasMaterial(*Name) ? *Name : Name == TEXT("M_Shade") ? TEXT("M_Glow") : TEXT("M_Surface"), Color);
 	if (Material)
 	{
 		Material->SetScalarParameterValue(TEXT("Roughness"), static_cast<float>(Look.Roughness));
 		Material->SetScalarParameterValue(TEXT("Metallic"), static_cast<float>(Look.Metallic));
 		Material->SetScalarParameterValue(TEXT("Cube"), 0.0f); // the patterns must not look for the edges of a box here
-		if (Name == TEXT("M_Glow"))
+		if (Name == TEXT("M_Glow") || Name == TEXT("M_Shade"))
 		{
 			Glowing.Add(Material);
 			GlowColors.Add(Color);
 		}
 	}
 	return Material;
+}
+
+UMaterialInstanceDynamic* APeakProps::PaintOf(int32 Paint, PeakCore::PropKind Kind)
+{
+	using namespace PeakCore;
+	if (!IsVehicle(Kind) || FCStringAnsi::Strcmp(LookOf(static_cast<PropPaint>(Paint)).Material, "M_Paint") != 0)
+	{
+		return PaintMaterials[Paint];
+	}
+	const bool bCar = Kind <= PropKind::CarLights || Kind >= PropKind::SedanDoor;
+	const int32 Lacquer = bCar && Paint == static_cast<int32>(PropPaint::White) ? static_cast<int32>(PropPaint::CarCream) : Paint; // white cars shine, white doors do not
+	TObjectPtr<UMaterialInstanceDynamic>& Material = CarPaints.FindOrAdd(Lacquer);
+	if (!Material)
+	{
+		Material = MaterialOf(LookOf(static_cast<PropPaint>(Lacquer)));
+		if (Material)
+		{
+			Material->SetScalarParameterValue(TEXT("Dirt"), 1.0f);
+			Material->SetScalarParameterValue(TEXT("Ash"), 1.0f);
+			Material->SetScalarParameterValue(TEXT("Wet"), 0.5f);
+		}
+	}
+	return Material;
+}
+
+UMaterialInstanceDynamic* APeakProps::PaneOf(PeakCore::PropKind Kind)
+{
+	if (!PeakCore::IsVehicle(Kind))
+	{
+		return FinishMaterials[static_cast<int32>(PeakCore::PropFinish::Glass)];
+	}
+	if (!CarPane)
+	{
+		CarPane = MaterialOf(PeakCore::LookOf(PeakCore::PropFinish::Glass));
+		if (CarPane)
+		{
+			CarPane->SetScalarParameterValue(TEXT("Shade"), 0.35f);
+		}
+	}
+	return CarPane;
 }
 
 UStaticMesh* APeakProps::MeshOf(int32 Rig)
@@ -163,6 +203,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		}
 	}
 	const FName PaintSlot(TEXT("Paint")), GlassSlot(TEXT("Glass")); // of real cars
+	const FName RoomSlot(TEXT("Room")); // the windows of house fronts, with a room behind each
 	constexpr int32 PaintCount = static_cast<int32>(PropPaint::Count);
 	TMap<int32, int32> BatchOf; // kind, colour or real model, and moment
 	TArray<TArray<FTransform>> Places;
@@ -232,7 +273,12 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			const int32 Painted = Mesh->GetStaticMesh()->GetMaterialIndex(PaintSlot), Pane = Mesh->GetStaticMesh()->GetMaterialIndex(GlassSlot);
 			if (Painted != INDEX_NONE)
 			{
-				Mesh->SetMaterial(Painted, PaintMaterials[Paints[Batch]]);
+				Mesh->SetMaterial(Painted, PaintOf(Paints[Batch], Kind));
+			}
+			if (const int32 Window = Mesh->GetStaticMesh()->GetMaterialIndex(RoomSlot); Window != INDEX_NONE && APeakSkyline::HasMaterial(TEXT("M_Room")))
+			{
+				RoomPane = RoomPane ? RoomPane.Get() : Peak::MakeMaterial(this, TEXT("M_Room"), FLinearColor::White);
+				Mesh->SetMaterial(Window, RoomPane);
 			}
 			if (Kind == PropKind::CarLights) // only the lenses
 			{
@@ -240,12 +286,13 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 			}
 			if (Pane != INDEX_NONE && GetPropRig(Reals[Batch]).Only == PropPaint::Count)
 			{
-				Mesh->SetMaterial(Pane, FinishMaterials[static_cast<int32>(PropFinish::Glass)]);
+				Mesh->SetMaterial(Pane, PaneOf(Kind));
 			}
 		}
 		for (int32 Slot = 0; !bReal && Slot < Slots.Num(); ++Slot) // a real model brings its own materials
 		{
-			Mesh->SetMaterial(Slot, Slots[Slot] == static_cast<int32>(PropFinish::Paint) ? PaintMaterials[Paints[Batch]] : FinishMaterials[Slots[Slot]]);
+			const PropFinish Finish = static_cast<PropFinish>(Slots[Slot]);
+			Mesh->SetMaterial(Slot, Finish == PropFinish::Paint ? PaintOf(Paints[Batch], Kind) : Finish == PropFinish::Glass ? PaneOf(Kind) : FinishMaterials[Slots[Slot]].Get());
 		}
 		Mesh->RegisterComponent();
 		Mesh->AddInstances(Places[Batch], false, true, false);
@@ -278,6 +325,10 @@ void APeakProps::SetPower(bool bOn)
 	for (int32 Index = 0; Index < Glowing.Num(); ++Index)
 	{
 		Glowing[Index]->SetVectorParameterValue(TEXT("Color"), bOn ? GlowColors[Index] : FLinearColor(0.01f, 0.01f, 0.01f));
+	}
+	if (RoomPane)
+	{
+		RoomPane->SetVectorParameterValue(TEXT("Color"), bOn ? FLinearColor::White : FLinearColor::Black);
 	}
 }
 

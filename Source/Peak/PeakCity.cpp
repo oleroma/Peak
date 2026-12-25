@@ -35,6 +35,19 @@ constexpr int32 OtherFinish = PerLayer, Panels = PerLayer * 2, Dressed = PerLaye
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
 constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
+
+/** How much soot the nearest fire has left on a pane, 0 to 1. It rises, so panes above a fire get more than those beside it. */
+static float SootAt(const CityLayout& City, const FVector& Place)
+{
+	double Most = 0.0;
+	for (const Fire& Flames : City.Fires)
+	{
+		FVector Away = Place - Peak::ToUnreal(Flames.Position);
+		Away.Z *= Away.Z > 0.0 ? 0.45 : 1.5;
+		Most = FMath::Max(Most, 1.3 * (1.0 - Away.Size() / (150.0 + 3.0 * Flames.Size)));
+	}
+	return static_cast<float>(FMath::Min(Most, 1.0));
+}
 }
 
 APeakCity::APeakCity()
@@ -174,6 +187,15 @@ void APeakCity::Build()
 			Surfaces[Index]->SetStaticMesh(Cube);
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
+		if (const Surface Own = PeakCityMeshes::KindOf(Index); Own == Surface::Light || Own == Surface::WarmLight || Own == Surface::Glass)
+		{
+			// The number that peak_shine.py reads: how bright this lamp is, or how much soot is on this pane.
+			Surfaces[Index]->SetNumCustomDataFloats(1);
+			for (int32 Item = 0; Item < Instances[Index].Num(); ++Item)
+			{
+				Surfaces[Index]->SetCustomDataValue(Item, 0, Own == Surface::Glass ? PeakCityMeshes::SootAt(*City, Instances[Index][Item].GetLocation()) : 1.0f, false);
+			}
+		}
 		if (RealMaterial)
 		{
 			Surfaces[Index]->SetNumCustomDataFloats(6);
@@ -220,10 +242,14 @@ void APeakCity::Refresh()
 	for (int32 Index = 0; Index < Surfaces.Num(); ++Index)
 	{
 		const Surface Kind = PeakCityMeshes::KindOf(Index);
-		const bool bLamp = Kind == Surface::Light || Kind == Surface::WarmLight;
-		Surfaces[Index]->SetVisibility(IsPresent(Index) && (bPower || !bLamp) && !PeakCityMeshes::IsDressed(Index));
+		Surfaces[Index]->SetVisibility(IsPresent(Index) && !PeakCityMeshes::IsDressed(Index));
+		if (UMaterialInstanceDynamic* Pane = Kind == Surface::Glass ? Cast<UMaterialInstanceDynamic>(Surfaces[Index]->GetMaterial(0)) : nullptr)
+		{
+			Pane->SetScalarParameterValue(TEXT("Soot"), bAfterBlast ? 1.0f : 0.0f);
+		}
 		Surfaces[Index]->SetCollisionEnabled(IsPresent(Index) ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 	}
+	ShowPower();
 	if (Props)
 	{
 		Props->SetAfterBlast(bAfterBlast);
@@ -429,9 +455,14 @@ void APeakCity::DimLamps(float Power, const FVector& Eye)
 	{
 		Dimmed.Reset();
 	}
+	ShowPower();
+}
+
+void APeakCity::ShowPower()
+{
 	for (int32 Index = 0; Index < LitLooks.Num(); ++Index)
 	{
-		LitLooks[Index]->SetVectorParameterValue(TEXT("Color"), LitColors[Index] * Power);
+		LitLooks[Index]->SetVectorParameterValue(TEXT("Color"), LitColors[Index] * (bPower ? ShownPower : 0.0f));
 	}
 }
 
@@ -463,16 +494,11 @@ void APeakCity::Tick(float DeltaSeconds)
 		const bool bOn = Level > 0.0f, bWasOn = Shown > 0.0f;
 		Shown = Level;
 		ShowLamp(Lamp.Lamp);
+		Surfaces[Lamp.Mesh]->SetCustomDataValue(Lamp.Index, 0, Level, false); // a tube that is out stays hanging there, dark
 		if (bOn == bWasOn)
 		{
 			continue;
 		}
-		FTransform Tube = Lamp.Tube;
-		if (!bOn)
-		{
-			Tube.SetScale3D(FVector(1.0e-3));
-		}
-		Surfaces[Lamp.Mesh]->UpdateInstanceTransform(Lamp.Index, Tube, true, false, true);
 		Switched.AddUnique(Lamp.Mesh);
 	}
 	for (const int32 Mesh : Switched)

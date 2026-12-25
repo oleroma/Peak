@@ -11,6 +11,7 @@ manifest. The models are taken apart by Tools/assets/glb.py before Unreal sees t
 merging, naming and origins differ from file to file.
 """
 import hashlib
+import importlib
 import json
 import pathlib
 import re
@@ -133,11 +134,16 @@ ROLES = {
 }
 
 
+def texture_path(data, name, role, group="WORLD", most=0):
+    """Where import_texture puts a picture, and its fingerprint."""
+    signature = digest(VERSION, hashlib.sha256(data).hexdigest(), role, group, most)
+    return f"{TEXTURES}/T_{clean(name)[:40]}_{role}_{signature[:8]}", signature
+
+
 def import_texture(data, extension, name, role, group="WORLD", most=0):
     """Textures live together in one folder under a name with their fingerprint, so assets that share a picture share it here."""
-    signature = digest(VERSION, hashlib.sha256(data).hexdigest(), role, group, most)
-    asset_name = f"T_{clean(name)[:40]}_{role}_{signature[:8]}"
-    path = f"{TEXTURES}/{asset_name}"
+    path, signature = texture_path(data, name, role, group, most)
+    asset_name = path.rsplit("/", 1)[1]
     if tag_of(path) == signature:
         return ASSETS.load_asset(path)
     STAGING.mkdir(parents=True, exist_ok=True)
@@ -668,6 +674,11 @@ def main(arguments):
             except Exception as error:
                 failed.append(name)
                 unreal.log_warning(f"Peak: {error}")
+    try:
+        importlib.import_module("peak_shine").renew()
+    except Exception as error:
+        failed.append("Shine")
+        unreal.log_warning(f"Peak: {error}")
     summary = f"Peak: {done} imported, {kept} unchanged, {len(failed)} failed of {len(entries)} assets in {time.time() - started:.0f} s"
     (unreal.log_warning if failed else unreal.log)(summary + (f". Failed: {', '.join(failed)}" if failed else ""))
     return 1 if failed else 0

@@ -5869,7 +5869,7 @@ private:
 	void AddLightBox(const Frame& wall, double half, double low, double high, Surface glow)
 	{
 		Add(wall, {-half - 4, 0, low - 4}, {half + 4, 7, high + 4}, Surface::Asphalt);
-		Add(wall, {-half, 7, low}, {half, 8, high}, glow);
+		Add(wall, {-half, 7.2, low}, {half, 8, high}, glow);
 		Add(wall, {-half * 0.8, 8, high - 22}, {half * 0.35, 8.6, high - 12}, Surface::DarkConcrete);
 		Add(wall, {-half * 0.8, 8, high - 33}, {half * 0.05, 8.6, high - 28}, Surface::DarkConcrete);
 		for (int n = 0; n < 6; ++n)

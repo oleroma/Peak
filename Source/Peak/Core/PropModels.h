@@ -45,9 +45,9 @@ inline const PropLook& LookOf(PropPaint paint)
 	static constexpr PropLook Looks[] = {
 		{"M_Concrete", .36, .34, .31, .9, 0}, {"M_Concrete", .16, .155, .15, .9, 0}, {"M_Plaster", .5, .475, .415, .95, 0}, {"M_Glass", .32, .45, .47, .06, 0},
 		{"M_Metal", .13, .14, .16, .45, .8}, {"M_Surface", .045, .045, .05, .7, 0}, {"M_Wood", .23, .12, .055, .6, 0}, {"M_Concrete", .27, .25, .225, 1, 0},
-		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Paint", .405, .396, .378, .45, 0}, {"M_Glow", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
-		{"M_Paint", .19, .012, .01, .22, .1}, {"M_Paint", .018, .045, .11, .22, .2}, {"M_Paint", .33, .34, .35, .26, .5}, {"M_Paint", .013, .014, .016, .2, .1},
-		{"M_Paint", .5, .47, .4, .28, 0}, {"M_Paint", .02, .055, .04, .24, .2}, {"M_Fabric", .035, .05, .085, 1, 0}, {"M_Fabric", .085, .09, .055, 1, 0},
+		{"M_Glow", 1.5, 1.25, .9, 1, 0}, {"M_Fabric", .17, .07, .06, 1, 0}, {"M_Paint", .405, .396, .378, .45, 0}, {"M_Shade", 1.7, .85, .3, 1, 0}, {"M_Glow", 2, .35, .04, 1, 0},
+		{"M_Paint", .135, .009, .01, .22, .25}, {"M_Paint", .012, .028, .075, .22, .4}, {"M_Paint", .42, .43, .44, .26, .75}, {"M_Paint", .008, .008, .009, .2, .1},
+		{"M_Paint", .66, .655, .63, .24, 0}, {"M_Paint", .02, .045, .035, .24, .4}, {"M_Fabric", .035, .05, .085, 1, 0}, {"M_Fabric", .085, .09, .055, 1, 0},
 		{"M_Fabric", .26, .15, .035, 1, 0}, {"M_Fabric", .46, .43, .37, 1, 0}, {"M_Body", .27, .17, .085, .95, 0}, {"M_Body", .01, .05, .02, .1, 0}, {"M_Body", .06, .022, .006, .1, 0}};
 	static_assert(sizeof(Looks) / sizeof(Looks[0]) == static_cast<size_t>(PropPaint::Count), "one look per paint");
 	return Looks[static_cast<size_t>(paint)];
@@ -83,6 +83,12 @@ enum class PropKind : uint8_t
 	Bridge, Plains, Arches, Blocks, Stem, Couple, Dog, Cottage,
 	Count
 };
+
+/** Cars, buses and lorries with everything on them. */
+inline bool IsVehicle(PropKind kind)
+{
+	return kind <= PropKind::CarLights || kind == PropKind::Lorry || (kind >= PropKind::BusBody && kind <= PropKind::CarDoorRight);
+}
 
 /** How far a kind is drawn, in centimetres. Small things go first; nothing pops at arm's length. */
 inline double PropSight(PropKind kind)
