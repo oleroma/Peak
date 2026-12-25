@@ -1193,6 +1193,10 @@ void APeakCharacter::UpdateBodyMeshes()
 		const BodyPlacements Places = PlaceBody(Pose, Grip);
 		for (int32 Index = 0; Index < BodyModels.Num(); ++Index)
 		{
+			if (!BodyModels[Index]->GetAttachParent())
+			{
+				continue; // the real person is drawn instead, see UPeakPerson::Wear
+			}
 			const BodyPlacement& Place = Places.Pieces[Index];
 			const FQuat Turn = FMatrix(Peak::ToUnreal(Place.At.X), Peak::ToUnreal(Place.At.Y), Peak::ToUnreal(Place.At.Z), FVector::ZeroVector).ToQuat();
 			BodyModels[Index]->SetWorldTransform(FTransform(Frame.GetRotation() * Turn, Frame.TransformPosition(Peak::ToUnreal(Place.At.Origin)), FVector(1.0, 1.0, Place.Length)));

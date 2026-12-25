@@ -60,6 +60,7 @@ UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, const TArray<TObjec
 		{
 			Pieces[Index]->SetCastHiddenShadow(false);
 			Pieces[Index]->SetVisibility(false);
+			Pieces[Index]->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform); // or every step of the capsule would move them too
 		}
 	}
 	return Person;
