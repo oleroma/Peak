@@ -294,7 +294,8 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		const Vec3 elbow = piece(BodyPiece::LeftUpperArm).At.Origin, wrist = hand.Origin;
 		const Vec3 upperAxis = Normalized(shoulder - elbow), lowerAxis = Normalized(elbow - wrist);
 		const Vec3 upperFront = Normalized(piece(BodyPiece::LeftUpperArm).At.X * .12 - (lowerAxis - upperAxis * Dot(lowerAxis, upperAxis)));
-		const Vec3 lowerFront = Normalized(upperFront - lowerAxis * Dot(upperFront, lowerAxis), piece(BodyPiece::LeftForearm).At.X);
+		// Both halves share the elbow's hinge. Projecting the front of the upper arm instead would turn the forearm half around once the elbow closes past a right angle.
+		const Vec3 lowerFront = Normalized(Cross(Cross(upperAxis, upperFront), lowerAxis), piece(BodyPiece::LeftForearm).At.X);
 		const ShapeFrame upper = Orthonormal(elbow, upperFront, upperAxis), lower = Orthonormal(wrist, lowerFront, lowerAxis);
 		bone(UpperArmTwist) = {upper, Length(shoulder - elbow) / BodyShapes::UpperArmLength};
 		bone(Elbow).At = Orthonormal(elbow, upper.X + lower.X, upper.Z + lower.Z); // keeps a bent arm as thick as a straight one
@@ -308,14 +309,16 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 			bone(UpperArm) = {Turned(swung, upperAxis, .35 * TwistBetween(swung, upper)), bone(UpperArmTwist).Stretch};
 		}
 		const double lowerStretch = Length(elbow - wrist) / BodyShapes::ForearmLength;
-		bone(Forearm) = {lower, lowerStretch};
 		{
-			// The bones of the forearm turn with the hand, all of it at the wrist and nothing at the elbow.
+			// The bones of the forearm turn with the hand, all of it at the wrist and little at the elbow.
 			const ShapeFrame carried = Carried(lower, rest(Forearm), rest(Hand));
 			const Vec3 axis = Cross(carried.Z, hand.Z);
 			const double sine = Length(axis);
 			const ShapeFrame bentOnly = sine > 1e-6 ? Turned(carried, axis * (1.0 / sine), std::atan2(sine, Dot(carried.Z, hand.Z))) : carried;
-			bone(ForearmTwist) = {Turned(lower, lower.Z, .8 * TwistBetween(bentOnly, hand)), lowerStretch};
+			// Skin between two bones that differ by a wide turn is drawn in like a wrung cloth, so the turn is spread along the arm.
+			const double turn = TwistBetween(bentOnly, hand);
+			bone(Forearm) = {Turned(lower, lower.Z, .3 * turn), lowerStretch};
+			bone(ForearmTwist) = {Turned(lower, lower.Z, .8 * turn), lowerStretch};
 		}
 
 		const BodyPlacement &thigh = piece(BodyPiece::LeftThigh), &shin = piece(BodyPiece::LeftShin);
