@@ -609,6 +609,93 @@ def StumpHigh(kit):
     stump(kit, 29, 75)
 
 
+# ---------------------------------------------------------------- the edges of a hole in the wall
+# Not finished, and neither exported nor placed by SkinBirch.h yet: meant for the tiles beside, below and above one that is Torn.
+WYTHES = ((-25.2, -16.8, "Common", 35), (-16.8, -8.4, "Common", 35), (-8.4, 0.3, "Common", 35), (0.3, 5, "Brick", 35), (5, 15, "Brick", 25), (15, 25, "Brick", 15))
+
+
+def torn_side(kit, seed, side):
+    """The end of a wall beside a hole: half a pier, broken off row by row. `side` 1: it stands at x 0 and reaches to the right, -1: at 400 and to
+    the left. It never reaches further than the pier did."""
+    look(kit, "Brick", "Common", "Mortar")
+    rng = random.Random(seed)
+    reach = ragged(rng, 0, 38, long=STOREY, step=22)
+    put = (lambda x: x) if side > 0 else (lambda x: 400 - x)
+    for r in range(54):
+        z = LOW + r * ROW
+        for w, (y0, y1, slot, most) in enumerate(WYTHES):
+            long = min(most, reach(z - LOW) + rng.uniform(-7, 5) - (4 if w in (0, 5) else 0))
+            n = 1 if (r + w) % 2 else 2  # a header first, then a stretcher, and the other way round in the next row
+            x = -2.0
+            while long - x > 5:
+                wide = min(10.0 * n, long - x if long - x < 13 else 10.0 * n)
+                end = x + wide
+                last = end + 6 > long
+                n = 2
+                a, b = sorted((put(x), put(end)))
+                kit.box((a, y0 + 0.6, z - 0.5), (b, y1 - 0.6, z + ROW - 0.3), "Mortar", bevel=0)
+                if y1 - y0 > 6 or not last:
+                    loose(kit, rng, ((a + b) / 2, (y0 + y1) / 2, z + ROW / 2), (wide - 0.8, y1 - y0 - 0.2, ROW - 0.9), slot,
+                          (rng.uniform(-2, 2), rng.uniform(-2, 2), rng.uniform(-4, 4)) if last else (0, 0, 0))
+                x = end
+
+
+@model
+def BreakLeft(kit):
+    """What still sticks to the wall on the left of a hole."""
+    torn_side(kit, 7, 1)
+
+
+@model
+def BreakRight(kit):
+    torn_side(kit, 19, -1)
+
+
+@model
+def BreakBelow(kit):
+    """On top of the wall below a hole, along the edge of its floor: a crest of broken bricks."""
+    look(kit, "Brick", "Common", "Mortar")
+    rng = random.Random(41)
+    top = ragged(rng, LOW - 2, 12, step=24)
+    kit.box((0, 0.6, LOW - 1), (400, 6, LOW + 1.5), "Mortar", bevel=0)
+    heap(kit, rng, 0, 400, [(0.4, 8.6, "Common", 0)], LOW, top, 7)
+    for a, b in ((0, 15), (385, 400)):
+        heap(kit, rng, a, b, [(5, 15, "Brick", 0), (15, 25, "Brick", 1)], LOW, top, 7)
+    for a, b in ((15, 25), (375, 385), (195, 205)):
+        heap(kit, rng, a, b, [(5, 15, "Brick", 1)], LOW, top, 7)
+
+
+@model
+def BreakAbove(kit):
+    """Under the wall above a hole: the bent steel it stands on, with mortar and a few bricks that still stick to it."""
+    look(kit, "Brick", "Common", "Mortar")
+    kit.use("Rust", "rusty_metal_02", tile=130, tint=[0.62, 0.52, 0.46])
+    rng = random.Random(53)
+    n = 24
+    sag = ragged(rng, 0, 1.0, step=70)
+    line = [(400 * i / n, -2.6 * sag(400 * i / n) * math.sin(math.pi * i / n) ** 0.5 - (5.5 if 8 < i < 12 else 0)) for i in range(n + 1)]
+    for (x0, d0), (x1, d1) in zip(line, line[1:]):  # an angle iron along the edge of the slab
+        for y0, y1, lo, hi in ((0.4, 17, -1.2, 0.0), (0.4, 1.6, -9.0, -1.2)):
+            bm = bmesh.new()
+            vs = [bm.verts.new((x, y, TOP + d + z)) for x, d in ((x0, d0), (x1, d1)) for y in (y0, y1) for z in (lo, hi)]
+            for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+                bm.faces.new([vs[i] for i in f])
+            kit.add(bm, "Rust", grain="x", smooth=False)
+    for x0, x1, y1, how in ((0, 15, 25, 0.8), (15, 25, 15, 0.7), (195, 205, 15, 0.8), (375, 385, 15, 0.7), (385, 400, 25, 0.8), (40, 180, 6, 0.35), (220, 360, 6, 0.35)):
+        x = x0
+        while x < x1 - 3:
+            wide = min(rng.choice((10, 20)), x1 - x)
+            deep = rng.randint(1, 3) if how > 0.5 else 1
+            for r in range(deep):
+                if rng.random() < how / (1 + 0.6 * r):
+                    y0 = max(0.6, y1 - 10)
+                    kit.box((x + 0.3, y0 + 0.4, TOP - (r + 1) * ROW), (x + wide - 0.3, y1 - 0.4, TOP - r * ROW + 0.3), "Mortar", bevel=0.4)
+                    loose(kit, rng, (x + wide / 2, (y0 + y1) / 2, TOP - (r + 0.5) * ROW - 0.4), (wide - 0.8, max(4, y1 - y0 - 0.3), ROW - 1), "Brick" if how > 0.5 else "Common", (rng.uniform(-3, 3), rng.uniform(-3, 3), rng.uniform(-3, 3)))
+                else:
+                    break
+            x += wide
+
+
 # ---------------------------------------------------------------- where the tower steps back
 
 RIM = STOREY + 105.0  # the upper edge of the wall round a roof
