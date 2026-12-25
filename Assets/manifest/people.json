@@ -47,23 +47,23 @@
   "files": [
    {
     "path": "People/Crew/Crew.glb",
-    "sha256": "d3d4827fbd9cd5f94f88bfa44df5bce880458107f204d5f933fced3be8ff8b02",
+    "sha256": "7a12dfc996252f06feb2348f86649f044e10adfd464778c27fbc738d7f7adbe9",
     "bytes": 1136852
    },
    {
     "path": "People/Crew/T_CrewCloth_Color.jpg",
-    "sha256": "861fbdb9d87885b6ac00633a64cf95a1924144aa7c189e506df6b908e1bc85a4",
-    "bytes": 345845
+    "sha256": "6b05f03631d5f7b6e0f86cf8c4d9aff24fd93bd3af067c33647e79027bb95468",
+    "bytes": 345805
    },
    {
     "path": "People/Crew/T_CrewCloth_Normal.jpg",
-    "sha256": "c0d08ccd4f6d14891439cc2e30c9aaf575ad8042b9ef24c1cb91b974759039fe",
-    "bytes": 1424314
+    "sha256": "c637eb48cfe187420ae19b0cd90334530b384a3a3ec31672b7fc31000709bbec",
+    "bytes": 1425578
    },
    {
     "path": "People/Crew/T_CrewCloth_ORM.jpg",
-    "sha256": "2189a4bbe82d5f45d157352e833c8070b03fc1a8769082e52a50411fe1590f98",
-    "bytes": 740922
+    "sha256": "536407d0cc8f3562365df2cce325edb501ea57bb5b75bb15439e1885b8c56457",
+    "bytes": 740954
    },
    {
     "path": "People/Crew/T_CrewVest_Color.jpg",
@@ -500,23 +500,23 @@
   "files": [
    {
     "path": "People/PlayerArms/PlayerArms.glb",
-    "sha256": "22ce57cb64006d7c9ed2539bd09ada04cd83432414f8fb4ee0732b06237c485a",
-    "bytes": 448352
+    "sha256": "05a3eb973e1ae981437c2e187ce04798fc087c27142c6b17c4f6087d38d9e84e",
+    "bytes": 464732
    },
    {
     "path": "People/PlayerArms/T_PlayerSleeves_Color.jpg",
-    "sha256": "4f10ffa77bdb5bebe62deda0179517069d7713af30017d80632871ebb6620e38",
-    "bytes": 860694
+    "sha256": "16a1c621d50af0a9aaaca69ddc12a532de4cabedbbfe5824db3d9b3522d3498e",
+    "bytes": 848780
    },
    {
     "path": "People/PlayerArms/T_PlayerSleeves_Normal.jpg",
-    "sha256": "37828278543eae7ccd0082a173cd7f7255d3aec92dcd3ee815f5cc27785c646d",
-    "bytes": 1924189
+    "sha256": "776c3fa55074c1c743d85c804b52c29107d6e6ec42deccfe334436b1f2c832ff",
+    "bytes": 1968718
    },
    {
     "path": "People/PlayerArms/T_PlayerSleeves_ORM.jpg",
-    "sha256": "17104ed430d9ae80aa29f0c542599a35067dba4681858e201ebd9f2d38ef0441",
-    "bytes": 754451
+    "sha256": "009c08cac879882a217528cc7b9f76ce15faa82ddb26860d375d17a66c1d4481",
+    "bytes": 747842
    },
    {
     "path": "People/PlayerArms/T_PlayerHands_Color.jpg",
@@ -557,10 +557,10 @@
    ]
   },
   "triangles": {
-   "whole": 13862,
-   "sleeves": 4556,
+   "whole": 14288,
+   "sleeves": 4551,
    "gloves": 5608,
-   "trousers": 2599,
+   "trousers": 3030,
    "shoes": 1099
   },
   "lods": [

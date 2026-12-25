@@ -140,6 +140,19 @@ def add_lips(part, inwards, thick=.25, deep=2.5, plain=False):
     return part
 
 
+def open_points(part):
+    count = {}
+    for f in part.faces:
+        for i, j in zip(f, list(f[1:]) + [f[0]]):
+            e = min(i, j), max(i, j)
+            count[e] = count.get(e, 0) + 1
+    return sorted({i for e, n in count.items() if n == 1 for i in e})
+
+
+def unit(v):
+    return v / max(np.linalg.norm(v), 1e-9)
+
+
 def vertex_normals(part):
     n = np.zeros_like(part.points)
     for f in part.faces:
@@ -292,9 +305,14 @@ def finish(human, light, now, name, most=3.0):
     moved *= np.minimum(1, most / np.maximum(size, 1e-9))
     part.points = rest + np.einsum("nji,nj->ni", turn, moved)
     cuffs = [human.bind[s + "Forearm"][:3, 2] for s in SIDES]
+    wrists = [np.mean([p for p in part.points[open_points(part)] if p[1] * sign > 30], 0) for sign in (1, -1)]
+
     def way(p):
         if abs(p[1]) > 30:
-            return cuffs[0 if p[1] > 0 else 1]
+            # Short and inwards: a dent in the cuff must not reach the folded edge, or it shows on the outside.
+            side = 0 if p[1] > 0 else 1
+            out = p - wrists[side]
+            return cuffs[side] * .5 - unit(out - cuffs[side] * (out @ cuffs[side])) * .2
         if abs(p[1]) > 13 and p[2] > 115:
             return np.array([0, np.sign(p[1]), 0])
         return np.array([0, 0, -1.0 if p[2] > 125 else 1.0])
