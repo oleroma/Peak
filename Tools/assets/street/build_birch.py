@@ -41,13 +41,18 @@ def model(f):
 
 def look(kit, *slots):
     known = {"Brick": lambda: kit.use("Brick", "brick_wall_13", tile=26 * ROW, tint=[1.72, 1.40, 1.02]),
-             "Stone": lambda: kit.use("Stone", "white_plaster_02", tile=190, tint=[2.3, 2.15, 1.85], normal_strength=0.55),
+             "Stone": lambda: kit.use("Stone", "white_plaster_02", tile=190, tint=[2.75, 2.62, 2.32], normal_strength=0.55),
              "Relief": lambda: kit.use("Relief", "white_plaster_02", tile=120, tint=[0.36, 0.23, 0.14], roughness=0.62, metallic=0.35),
              "Frame": lambda: kit.plain("Frame", "#23282a", 0.42, 0.3),
              "Common": lambda: kit.use("Common", "medieval_red_brick", tile=30 * ROW, tint=[0.95, 0.80, 0.70]),
              "Mortar": lambda: kit.use("Mortar", "white_plaster_02", tile=60, tint=[1.35, 1.22, 1.02]),
              "Plaster": lambda: kit.use("Plaster", "white_plaster_02", tile=150, tint=[2.1, 2.0, 1.75], normal_strength=0.4),
-             "Glass": lambda: None}
+             "Glass": lambda: None,
+             "Dark": lambda: kit.plain("Dark", "#0b0d0f", 0.18),
+             "Glow": lambda: kit.plain("Glow", "#ffdca6", 0.5, glow=(3.2, 2.0, 0.95)),
+             "Red": lambda: kit.plain("Red", "#ff5a3c", 0.4, glow=(9.0, 0.8, 0.4)),
+             "Copper": lambda: kit.use("Copper", "white_plaster_02", tile=150, tint=[0.62, 0.98, 0.80], roughness=0.8),
+             "Cloth": lambda: kit.paint("Cloth", "#d8d2c0", rough=0.9)}
     for s in slots:
         known[s]()
         if s == "Brick":
@@ -673,6 +678,125 @@ def BandCornerLeft(kit):
 @model
 def BandCornerRight(kit):
     band(kit, right=True)
+
+
+# ---------------------------------------------------------------- the crown
+
+def stone_box(kit, lo, hi, bevel=1.5, slot="Stone"):
+    kit.box(lo, hi, slot, bevel=bevel)
+
+
+def crown_wall(kit, length, z0, z1, fins, turn, face, lift):
+    """One wall of a tier of the crown, from the middle axis of the tower to its corner: upright fins of stone, and between them tall slots with
+    a grille. `face`: how far it is from the middle. `turn` True builds the wall that looks along x. `lift`: how much higher the fins get
+    towards the middle."""
+    at = (lambda u, v, z: (-400 + v, -400 + u, z)) if turn else (lambda u, v, z: (-400 + u, -400 + v, z))
+
+    def block(u0, u1, v0, v1, lo, hi, slot="Stone", bevel=1.5):
+        a, b = at(u0, v0, lo), at(u1, v1, hi)
+        kit.box(tuple(min(p, q) for p, q in zip(a, b)), tuple(max(p, q) for p, q in zip(a, b)), slot, bevel=bevel)
+
+    step = length / fins
+    wide = step * 0.36
+    block(0, length, face - 46, face - 40, z0, z1 - 30, "Dark", 0)
+    block(0, length, face - 40, face, z0, z0 + 46)
+    block(0, length, face - 40, face, z1 - 62, z1)
+    block(0, length, face - 40, face + 5, z1 - 14, z1 + 4)
+    for i in range(fins + 1):
+        c = i * step
+        a, b = max(c - wide / 2, 0), min(c + wide / 2, length)
+        top = z1 + 22 + lift * (1 - i / fins) + (18 if i == fins else 0)
+        block(a, b, face - 40, face + 16, z0, top)
+        block(max(c - wide * 0.28, 0), min(c + wide * 0.28, length), face - 34, face + 24, z0, top - 46)
+        block(max(c - wide * 0.3, 0), min(c + wide * 0.3, length), face - 34, face + 9, top - 2, top + 26)
+    rows = max(2, round((z1 - z0 - 108) / 62))
+    high = (z1 - z0 - 108) / rows
+    for i in range(fins):
+        a, b = i * step + wide / 2 - 1, (i + 1) * step - wide / 2 + 1
+        for k in range(rows + 1):  # a grille: small square holes, as if it were lace
+            z = z0 + 46 + k * high
+            block(a, b, face - 30, face - 12, z - 7, z + 7, bevel=0.8)
+        m = (a + b) / 2
+        block(m - 5, m + 5, face - 31, face - 10, z0 + 40, z1 - 58, bevel=0.8)
+
+
+@model
+def Crown(kit):
+    """A quarter of what stands on the highest roof: three tiers of pale stone like lace, for the bay whose edges towards +x and +y are open.
+    Its origin is the middle of the bay on the slab, the axis of the tower stands at -400, -400."""
+    look(kit, "Stone", "Dark", "Copper", "Relief", "Glow")
+    tiers = ((670, 0, 640, 6, 70), (470, 640, 1090, 4, 60), (280, 1090, 1480, 3, 50))
+    for size, z0, z1, fins, lift in tiers:
+        crown_wall(kit, size, z0, z1, fins, False, size, lift)
+        crown_wall(kit, size, z0, z1, fins, True, size, lift)
+        kit.box((-400, -400, z1 - 40), (-400 + size - 20, -400 + size - 20, z1 - 6), "Stone", bevel=0)
+        # The corner is cut into steps, like everything on this tower.
+        for d, more in ((0, 0), (26, 34)):
+            kit.box((-400 + size - 44, -400 + size - 44, z0), (-400 + size + 14 - d, -400 + size + 14 - d, z1 + 30 + more), "Stone", bevel=1.5)
+        # The light behind the grille.
+        for side in (0, 1):
+            a, b = (-400, -400 + size - 45.5), (-400 + size - 50, -400 + size - 45)
+            lo, hi = ((a[0], a[1], z0 + 60), (b[0], b[1], z1 - 70)) if side == 0 else ((a[1], a[0], z0 + 60), (b[1], b[0], z1 - 70))
+            points = [(lo[0], hi[1] + 5.4, lo[2]), (hi[0], hi[1] + 5.4, lo[2]), (hi[0], hi[1] + 5.4, hi[2]), (lo[0], hi[1] + 5.4, hi[2])] if side == 0 else \
+                     [(hi[0] + 5.4, lo[1], lo[2]), (hi[0] + 5.4, hi[1], lo[2]), (hi[0] + 5.4, hi[1], hi[2]), (hi[0] + 5.4, lo[1], hi[2])]
+            kit.quad(points, (0, 1, 0) if side == 0 else (1, 0, 0), "Glow", node="Lamps")
+    z = 1480
+    for size, high in ((236, 70), (190, 90), (140, 110), (92, 120), (54, 120)):  # a roof of green copper in steps
+        kit.box((-400, -400, z - 4), (-400 + size, -400 + size, z + high), "Copper", bevel=2.5)
+        kit.box((-400, -400, z + high - 9), (-400 + size + 5, -400 + size + 5, z + high + 2), "Copper", bevel=1.5)
+        z += high
+
+
+@model
+def Mast(kit):
+    """On the tip of the crown, with a red light for aeroplanes. Its origin is the axis of the tower on the slab of the highest roof."""
+    look(kit, "Relief", "Red")
+    z = 1980.0
+    for radius, high in ((34, 70), (24, 120), (15, 330), (9, 360), (4.5, 300)):
+        kit.lathe((0, 0, z), [(0, 0), (radius, 0), (radius, high - 8), (radius * 0.8, high), (0, high)], "Relief", sides=16)
+        kit.lathe((0, 0, z + high - 14), [(radius + 4, 0), (radius + 4, 7), (radius, 11), (0, 11)], "Relief", sides=16)
+        z += high
+    for q in range(4):
+        t = math.pi / 4 + q * math.pi / 2
+        kit.rod((math.cos(t) * 46, math.sin(t) * 46, 1975), (math.cos(t) * 13, math.sin(t) * 13, 2440), 3.2, "Relief", sides=8)
+    kit.lathe((0, 0, z), [(0, 0), (9, 0), (10, 6), (10, 18), (6, 25), (0, 27)], "Red", sides=14, node="Lamps")
+
+
+# ---------------------------------------------------------------- behind the panes
+
+@model
+def Shade(kit):
+    """A roller blind, 100 long, to be stretched. It hangs from z 0 behind the window whose left edge is at x 0."""
+    look(kit, "Cloth", "Frame")
+    n, bm = 26, bmesh.new()
+    rows = []
+    for z in (0.0, -30.0, -65.0, -98.8):
+        rows.append([bm.verts.new((-3 + 156 * i / n, -27 + math.sin(i * 0.9 + z * 0.02) * 0.35 * (-z / 100) + math.sin(i * 0.23) * 0.5, z)) for i in range(n + 1)])
+    for back in (False, True):
+        for a, b in zip(rows, rows[1:]):
+            for i in range(n):
+                q = (a[i], a[i + 1], b[i + 1], b[i])
+                f = bm.faces.new([bm.verts.new(v.co + V((0, -0.25 if back else 0.0, 0))) for v in q])
+                f.normal_update()
+                if (f.normal.y < 0) != back:
+                    f.normal_flip()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    street._add_open(kit, bm, "Cloth", smooth=False)
+    kit.box((-3, -27.9, -100), (153, -26.1, -97.4), "Cloth", bevel=0.5, grain="x")
+    kit.rod((-4, -28.6, 0.5), (154, -28.6, 0.5), 2.2, "Cloth", sides=10)
+
+
+# ---------------------------------------------------------------- terraces
+
+@model
+def Deck(kit):
+    """The floor of a terrace, 8 x 8 m: quarry tiles with a joint every 4 m, a shade above the slab."""
+    kit.use("Tiles", "floor_tiles_08", tile=400 / 3, tint=[0.95, 0.84, 0.76])
+    look(kit, "Mortar")
+    kit.quad([(-400, -400, 0.35), (400, -400, 0.35), (400, 400, 0.35), (-400, 400, 0.35)], (0, 0, 1), "Mortar")
+    for x in (-400, 0):
+        for y in (-400, 0):
+            kit.quad([(x + 1, y + 1, 0.7), (x + 399, y + 1, 0.7), (x + 399, y + 399, 0.7), (x + 1, y + 399, 0.7)], (0, 0, 1), "Tiles")
 
 
 def build(name):

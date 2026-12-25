@@ -39,9 +39,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -115,9 +115,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -191,9 +191,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -307,9 +307,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -340,6 +340,220 @@
     374.8,
     15.0,
     335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchCrown",
+  "kind": "static_mesh",
+  "title": "Birch Crown",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchCrown/BirchCrown.glb",
+    "sha256": "10f6cd8f6e55e4a3acfde8ddcf9c1520f0bfe41b2239395e64f06457c2750cb8",
+    "bytes": 672728
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchCrown/BirchCrown.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Copper": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.98,
+     0.8
+    ],
+    "roughness": 0.8
+   },
+   "Dark": {
+    "tint": [
+     0.0033,
+     0.004,
+     0.0048
+    ],
+    "roughness": 0.18,
+    "metallic": 0.0
+   },
+   "Glow": {
+    "tint": [
+     1.0,
+     0.7157,
+     0.3813
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "glow": [
+     3.2,
+     2.0,
+     0.95
+    ]
+   },
+   "Stone": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     2.75,
+     2.62,
+     2.32
+    ],
+    "normal_strength": 0.55
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 16312,
+  "box_cm": [
+   [
+    -400.0,
+    -400.0,
+    0.0
+   ],
+   [
+    294.0,
+    294.0,
+    1992.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchDeck",
+  "kind": "static_mesh",
+  "title": "Birch Deck",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures floor_tiles_08, white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchDeck/BirchDeck.glb",
+    "sha256": "77617238e6449bc24e74a56e7f70c12ea62f3092e36ff167bb482ca0ce9302ed",
+    "bytes": 2724
+   },
+   {
+    "path": "Surfaces/floor_tiles_08/floor_tiles_08_arm_2k.jpg",
+    "sha256": "51e610d9f82d13510c9674b303170a4d90494e59ffc0041ebf0249421a5d3a95",
+    "bytes": 368629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_08/floor_tiles_08_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_08/floor_tiles_08_diff_2k.jpg",
+    "sha256": "a5b2236265c8714ab243e70c624eb0db1231cb11795e50da9781e69556e04312",
+    "bytes": 1781345,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_08/floor_tiles_08_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/floor_tiles_08/floor_tiles_08_nor_gl_2k.jpg",
+    "sha256": "67f3502751728a0c486bf1f6c0ad27226a0e14a8b23cea54fb427491b9ee827a",
+    "bytes": 1606014,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/floor_tiles_08/floor_tiles_08_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchDeck/BirchDeck.glb",
+  "materials": {
+   "Mortar": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     1.35,
+     1.22,
+     1.02
+    ]
+   },
+   "Tiles": {
+    "color": "Surfaces/floor_tiles_08/floor_tiles_08_diff_2k.jpg",
+    "normal": "Surfaces/floor_tiles_08/floor_tiles_08_nor_gl_2k.jpg",
+    "orm": "Surfaces/floor_tiles_08/floor_tiles_08_arm_2k.jpg",
+    "tint": [
+     0.95,
+     0.84,
+     0.76
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 10,
+  "box_cm": [
+   [
+    -400.0,
+    -400.0,
+    0.3
+   ],
+   [
+    400.0,
+    400.0,
+    0.7
    ]
   ]
  },
@@ -411,9 +625,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -527,9 +741,9 @@
     "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
     "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
     "tint": [
-     2.3,
-     2.15,
-     1.85
+     2.75,
+     2.62,
+     2.32
     ],
     "normal_strength": 0.55
    }
@@ -560,6 +774,99 @@
     364.4,
     29.0,
     335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchMast",
+  "kind": "static_mesh",
+  "title": "Birch Mast",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us, with the CC0 textures white_plaster_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/BirchMast/BirchMast.glb",
+    "sha256": "65df286daa885b03ee184f69a99a2e44efa318cc2660fb43a2572fc569b3f8be",
+    "bytes": 47764
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "sha256": "acdb65bfabb3613812bdad9156021400e518bdf4998c011921ce43695a5e24d4",
+    "bytes": 894383,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/BirchMast/BirchMast.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Red": {
+    "tint": [
+     1.0,
+     0.1022,
+     0.0452
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     0.8,
+     0.4
+    ]
+   },
+   "Relief": {
+    "color": "Surfaces/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "normal": "Surfaces/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/white_plaster_02/white_plaster_02_arm_2k.jpg",
+    "tint": [
+     0.36,
+     0.23,
+     0.14
+    ],
+    "roughness": 0.62,
+    "metallic": 0.35
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1232,
+  "box_cm": [
+   [
+    -38.0,
+    -38.0,
+    1974.8
+   ],
+   [
+    38.0,
+    38.0,
+    3187.0
    ]
   ]
  },
@@ -852,6 +1159,62 @@
     400.0,
     25.0,
     335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/BirchShade",
+  "kind": "static_mesh",
+  "title": "Birch Shade",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_birch.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/BirchShade/BirchShade.glb",
+    "sha256": "e536e28f28ee4ffb76bb6a2edbdc1fa633260d0fae1a28325e1c5548d0ce5912",
+    "bytes": 27484
+   }
+  ],
+  "main": "Street/BirchShade/BirchShade.glb",
+  "materials": {
+   "Cloth": {
+    "tint": [
+     0.6867,
+     0.6445,
+     0.5271
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 432,
+  "box_cm": [
+   [
+    -4.0,
+    -30.7,
+    -100.0
+   ],
+   [
+    154.0,
+    -26.1,
+    2.7
    ]
   ]
  },
