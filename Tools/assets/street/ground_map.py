@@ -658,7 +658,7 @@ def main():
     if folder == MAPS:
         files = [{"path": f"Street/Maps/{path.name}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size} for path in (folder / "StreetMap.png",)]
         entry = {"id": "Surfaces/StreetMap", "kind": "surface", "title": "Map of the road around the towers", "author": "Peak", "licence": "CC0-1.0",
-                 "source": "Tools/assets/street/ground_map.py", "changes": "Made by us.", "materials": {"surface": {"street": files[0]["path"]}}, "files": files}
+                 "source": "Tools/assets/street/ground_map.py", "changes": "Made by us.", "tile_cm": m.w * m.cm, "materials": {"surface": {"street": files[0]["path"]}}, "files": files}
         (ROOT / "Assets" / "manifest" / "street_ground_map.json").write_text(json.dumps([entry], indent=1) + "\n")
     for n in ("patch", "tar", "mark", "dust", "high"):
         v = m.layers[n][road]

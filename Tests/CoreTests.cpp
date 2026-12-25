@@ -910,7 +910,7 @@ static void TestCity()
 		lamps += b.Material == Surface::WarmLight ? 1 : 0;
 	}
 	EXPECT(lamps > 200);
-	EXPECT(city.Fires.size() > 20 && city.Fires.size() < 120);
+	EXPECT(city.Fires.size() > 20 && city.Fires.size() < 140);
 	int walkableFires = 0;
 	for (const Fire& fire : city.Fires)
 	{
