@@ -273,6 +273,9 @@ public:
 		Show(in);
 	}
 
+	/** How far below the body a foot has to look for the ground: down a stair it lands well ahead, several treads lower. */
+	double FootReach() const { return 60.0 + Clamp(-Slope * 0.3, 0.0, 70.0); }
+
 private:
 	static constexpr double HardestShove = 1400.0;
 	static constexpr double GunDropOmega = 7.0;
@@ -301,7 +304,8 @@ private:
 	{
 		CrouchMass.Update(in.Crouched ? 1.0 : 0.0, in.Crouched ? 13.0 : 10.5, h); // down is easier than up
 		Crouch = Clamp(CrouchMass.X, 0.0, 1.0);
-		StrideLength = Pace::StrideCm(Speed, Crouch);
+		// Two or three treads at a time on a stair, not five.
+		StrideLength = Pace::StrideCm(Speed, Crouch) * (1.0 - 0.38 * Ramp(std::fabs(Slope) / std::max(Speed, 60.0), 0.15, 0.55));
 		Amount.Update(Grounded ? Clamp(Speed / 450.0, 0.0, 1.0) : 0.0, 14.0, h);
 		StrideAmount = Clamp(Amount.X, 0.0, 1.0);
 		if (!Grounded)

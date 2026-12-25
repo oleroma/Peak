@@ -390,6 +390,12 @@ static void TestLongStair()
 		}
 		EXPECT(fastest < 1.5 * steady + 0.5);
 		EXPECT(furthest < 30.0);
+		// The legs take a few treads at a time, and look for the ground as far down as they land.
+		const double ahead = down.Body.StrideLength * 0.5;
+		EXPECT(down.Body.StrideLength < 0.7 * Pace::StrideCm(330.0, 0.0));
+		EXPECT(down.Body.FootReach() > ahead * 18.0 / 27.0 + 18.0);
+		down.Go(1.5, rate, {});
+		EXPECT_NEAR(down.Body.FootReach(), 60.0, 1.0);
 	}
 }
 
