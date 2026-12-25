@@ -40,7 +40,7 @@ struct FPeakIntent
 	int32 HandSide = 0;                     // the hand that a bot wants on the trigger: 1 the right one, -1 the left one
 };
 
-/** Walks like 85 kg when a person plays, and as the engine does for the bots, whose routes were tuned that way. */
+/** Walks with the legs of Core/Motion.h and not with the engine's: 85 kg when a person plays, and what GuardLegs can do for the crew. */
 UCLASS()
 class PEAK_API UPeakMovement : public UCharacterMovementComponent
 {
@@ -50,8 +50,9 @@ public:
 	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 
-	/** Both are written by the character every tick. */
-	bool bHeavy = false;
+	/** Written by the character every tick. */
+	bool bLegs = false;  // somebody conscious stands on them
+	bool bGuard = false; // and he is one of the crew
 	double GunKg = 0.0;
 
 private:

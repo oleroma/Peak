@@ -4,6 +4,7 @@
 #include "Core/Exposure.h"
 #include "Core/HandSwap.h"
 #include "Core/HitReaction.h"
+#include "Core/Motion.h"
 #include "Core/Physiology.h"
 #include "Core/Weapons.h"
 
@@ -57,6 +58,7 @@ public:
 	PeakCore::BodyPose Pose;
 	PeakCore::WeaponAction Gun;
 	PeakCore::HandSwap Swap;
+	PeakCore::LegDrive Legs;
 	FVector Feet, Velocity;
 	FVector2D Recoil, Sway;
 	bool bUnhurt = false;
