@@ -137,7 +137,7 @@ static void Shadows()
 
 static void Burning()
 {
-	EXPECT_NEAR(LightOfFire(90.0).Candela, 130.0, 0.1);
+	EXPECT_NEAR(LightOfFire(90.0).Candela, 80.0, 0.1);
 	for (double radius = 20.0; radius < 400.0; radius += 20.0)
 	{
 		const FireLight small = LightOfFire(radius), large = LightOfFire(radius + 20.0);

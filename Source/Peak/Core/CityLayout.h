@@ -5211,7 +5211,7 @@ private:
 		DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(g, {-1000, -605, 0}), PropPaint::Wood, {0.95, 0.95, 0.533});
 		Add(Place(g, {-1000, -610, 40}, 0.3), {-14, -20, 0}, {14, 20, 1.5}, Surface::White);
 		AddPlant(Place(g, {-1110, -460, 0}), 130);
-		AddCeilingLamp(g, -700, -600, false, Surface::WarmLight);
+		AddCeilingLamp(g, -700, -600, false, Surface::White); // out: the landing has the fire and what falls in from the corridor
 		AddCeilingLamp(g, 700, 600, false, Surface::WarmLight);
 		AddPlant(Place(g, {450, 450, 0}), 120);
 		AddLitter(g, {-900, -350, 0}, {900, -240, 0}, 10, 512);
@@ -5598,10 +5598,9 @@ private:
 		AddCollapse(g, {920, 30, 0}, {1000, 230, 0}, 571);
 		AddFire(g.ToWorld({1120, 130, 0}), 65);
 		AddFire(g.ToWorld({-60, 1120, 0}), 60);
-		for (const double x : {-900.0, 60.0, 860.0})
-		{
-			AddCeilingLamp(g, x, -230);
-		}
+		AddCeilingLamp(g, -900, -230);
+		AddCeilingLamp(g, 60, -230);
+		AddCeilingLamp(g, 860, -230, false, Surface::White); // out: here the fire and the headlights are the light
 		AddCeilingLamp(g, 640, 600);
 		AddCeilingLamp(g, 100, -985);
 		// The pay machine, a pillar guard and shopping that rolled out of a boot.

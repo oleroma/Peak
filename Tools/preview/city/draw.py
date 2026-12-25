@@ -545,6 +545,7 @@ def draw_burning(level, shelf):
         mesh.materials.append(shelf.burning(sheet))
         thing = show("Burning", mesh)
         thing.visible_shadow = thing.visible_diffuse = False
+        belongs_to(thing, "flames")
 
 
 def draw_moon(shelf):

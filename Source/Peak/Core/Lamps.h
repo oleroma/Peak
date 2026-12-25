@@ -3,7 +3,7 @@
 // lights of LampLook in Skyline.h, and LightField in Tactics.h, the rule for who sees whom, reads neither.
 //
 // The scale is that of the picture and not of a real night, but what stands beside each other is as in a real one: under a street
-// lamp there is about as much light as under a ceiling lamp, a fire of a metre gives a little more than a lamp, a shade on a table
+// lamp there is about as much light as under a ceiling lamp, a fire of a metre gives two thirds of what a lamp does, a shade on a table
 // a seventh of it, and all of them far more than the moon. At EV -0.4 a pale wall under a lamp looks as it does in a photo.
 // The colours are what a camera shows that is set between lamplight and daylight, or every room would drown in orange.
 #pragma once
@@ -313,7 +313,7 @@ inline std::vector<WindowLight> WindowLightsOf(const CityLayout& city)
 	return lights;
 }
 
-constexpr double OpenFire = 3.0; // times as much light as the same fire in a room, whose eyes are used to less
+constexpr double OpenFire = 4.9; // times as much light as the same fire in a room, where the wall beside it would hide its flames in white
 
 /** A fire of this radius in cm, as one soft ball of light in the upper half of its flames: any lower, and it burns the ground white. Under a ceiling, which is `above` over it, it stays below it. */
 struct FireLight
@@ -325,7 +325,7 @@ struct FireLight
 inline FireLight LightOfFire(double radius, double above = LowRoom)
 {
 	const double size = radius / 90.0;
-	FireLight fire{130.0 * std::pow(size, 1.6), radius * 0.45, std::max(std::min(radius * 1.6, 200.0), radius * 0.9), 900.0 + 900.0 * size, {1.0, 0.42, 0.12}};
+	FireLight fire{80.0 * std::pow(size, 1.6), radius * 0.45, std::max(std::min(radius * 1.6, 200.0), radius * 0.9), 900.0 + 900.0 * size, {1.0, 0.42, 0.12}};
 	if (above > LowRoom)
 	{
 		// In the open the flames stand twice as high, and the wet road, the cars and the smoke take up their light from far away.

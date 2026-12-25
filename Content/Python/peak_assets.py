@@ -355,7 +355,7 @@ def build_mark_cover(graph):
 
 
 MASTER_BUILDERS = {"M_RealModel": (4, build_model), "M_RealModelCutOut": (4, build_model_cut_out), "M_RealSurface": (4, build_surface), "M_RealStreet": (3, build_street),
-                   "M_RealFlames": (1, build_flames), "M_RealSmoke": (1, build_smoke),
+                   "M_RealFlames": (2, build_flames), "M_RealSmoke": (1, build_smoke),
                    "M_RealMark": (1, build_mark), "M_RealMarkCover": (1, build_mark_cover)}
 MADE = {}
 
