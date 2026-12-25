@@ -256,8 +256,11 @@ inline void CityLayout::BuildHouses()
 		const StreetPlan::CityBlock& block = Plan.Blocks[static_cast<size_t>(row.Block)];
 		const Frame wallLine = block.Axes(row.Side);
 		const double length = block.LengthOf(row.Side);
-		for (const House& h : rows[r])
+		const auto turnTo = [&](int next) { return std::acos(Clamp(Dot(block.Along(row.Side), block.Along(next)), -1.0, 1.0)); };
+		for (size_t n = 0; n < rows[r].size(); ++n)
 		{
+			const House& h = rows[r][n];
+			const bool roundLeft = row.RoundLeft && n == 0, roundRight = row.RoundRight && n + 1 == rows[r].size();
 			Random luck(h.Lot.Seed + 900u);
 			double low = 0.0, back = 0.0;
 			for (int step = 0; step <= h.Steps; ++step)
@@ -274,6 +277,8 @@ inline void CityLayout::BuildHouses()
 				lot.Foot = Place(wallLine, {(from + to) * 0.5, -back, low});
 				lot.Width = to - from;
 				lot.Height = high;
+				lot.TurnLeft = roundLeft ? turnTo(block.Before(row.Side)) : 0.0;
+				lot.TurnRight = roundRight ? turnTo(block.After(row.Side)) : 0.0;
 				const Frame& foot = lot.Foot;
 				const double shopFloor = step > 0 ? 0.0 : Shops;
 				if (h.Body)
@@ -290,6 +295,26 @@ inline void CityLayout::BuildHouses()
 						{
 							// The two sides of a wedge overlap behind the walls.
 							Add(wallLine, {p.From, -p.Depth, shops ? -70.0 : low + shopFloor}, {p.To, -behind, shops ? Shops : low + deck - (h.Roof ? 0.0 : 0.4 * (1 + row.Side % 3))}, Surface::DarkConcrete);
+						}
+					}
+					if (pieces.size() == 1 && Inside(Plan.Play, foot.Origin, 4000.0))
+					{
+						// Bare walls: the back, and the sides above lower neighbours or where nobody has built.
+						const StreetPlan::Piece& p = pieces.front();
+						const auto roofOf = [&](size_t other) { return step > 0 ? low : rows[r][other].Lot.Height - 101.0; };
+						const auto dress = [&](const Vec3& left, const Vec3& x, const Vec3& y, double wide, double above)
+						{
+							BuildSide({wallLine.ToWorld(left), x, y, wallLine.Z}, wide, above, low + deck, lot, Outdoor);
+						};
+						const Vec3 &a = wallLine.X, &b = wallLine.Y;
+						dress({p.To, -p.Depth, 0}, a * -1.0, b * -1.0, p.To - p.From, low);
+						if (!roundLeft)
+						{
+							dress({p.From, -p.Depth, 0}, b, a * -1.0, p.Depth - back, n > 0 ? roofOf(n - 1) : low);
+						}
+						if (!roundRight)
+						{
+							dress({p.To, -back, 0}, b * -1.0, a, p.Depth - back, n + 1 < rows[r].size() ? roofOf(n + 1) : low);
 						}
 					}
 					if (h.Roof && step == h.Steps)
@@ -571,11 +596,12 @@ inline void CityLayout::PileUp()
 	}
 }
 
-/** A vehicle from Vehicles.h. Its boxes stop people and bullets, its lamps light the road. Far off only the lamps matter. */
+/** A vehicle from Vehicles.h. Its boxes stop people and bullets, its lamps light the road. Far off only the lamps matter, and what burns
+ *  needs something under the flames. */
 inline void CityLayout::AddVehicle(const VehicleSpec& v, const Frame& at, bool open, bool lit, double paint)
 {
 	const size_t from = Blocks.size();
-	if (Inside(Plan.Play, at.Origin, 2000.0))
+	if (!v.Lamps || Inside(Plan.Play, at.Origin, 2000.0))
 	{
 		EachVehicleBox(v, at, open, [this](const Frame& f, const Vec3& half, Surface s, bool) { Add(f, half * -1.0, half, s); });
 	}
@@ -609,7 +635,7 @@ inline void CityLayout::AddStoppedCar(const Frame& at, double fate, bool parked)
 	if (burns)
 	{
 		AddVehicle(*Vehicles::Burnt[static_cast<size_t>(kind * 2.6)], at, false, false, 0);
-		AddFire(at.Origin + Vec3{0, 0, 110}, 90, true);
+		AddFire(at.Origin + Vec3{0, 0, 90}, 90, true); // out of the seats
 		return;
 	}
 	static const VehicleSpec* const Usual[] = {&Vehicles::CarSaloon, &Vehicles::CarHatchback, &Vehicles::CarSuv, &Vehicles::CarSaloon, &Vehicles::CarEstate, &Vehicles::CarPickup, &Vehicles::CarHatchback, &Vehicles::CarSuv};
