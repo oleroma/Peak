@@ -19,6 +19,7 @@ Coarse bounced light: r.Lumen.ScreenProbeGather.DownsampleFactor 32
 No reflections on glass: r.Lumen.TranslucencyReflections.FrontLayer.Allow 0
 No MegaLights: peak.MegaLights 0
 Simple lamps: peak.RealLamps 0
+No light from the windows: peak.WindowLight 0
 No virtual shadows: peak.VirtualShadows 0
 No Nanite: peak.Nanite 0
 No shadows: r.ShadowQuality 0

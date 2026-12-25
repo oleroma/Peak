@@ -592,6 +592,19 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 		WriteLight(w, lamp.Light, 1.0);
 		w.Close('}');
 	}
+	for (const WindowLight& window : WindowLightsOf(city))
+	{
+		if (Length(window.At - spot.Eye) > reach + window.Light.Reach)
+		{
+			continue;
+		}
+		w.Open('{');
+		w.KeyPlace("at", window.At);
+		w.KeyWay("down", window.In);
+		w.KeyWay("along", window.Along);
+		WriteLight(w, window.Light, LookOfHour(hour).Windows);
+		w.Close('}');
+	}
 	for (const PropPlace& place : city.Props)
 	{
 		if (place.When == Moment::Before || !IsShade(place.Kind) || place.Paint != PropPaint::WarmLight || Length(place.At.Origin - spot.Eye) > reach + LightOfShade().Reach)

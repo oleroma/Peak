@@ -27,6 +27,7 @@ struct Features
 	bool Nanite = false;
 	bool VirtualShadows = false; // of the moon, sharp down to a railing
 	bool RealLamps = false;      // lamps and fires in the units and sizes of Core/Lamps.h
+	bool WindowLight = false;    // beside them the cold light of the night, one more lamp for every window near the player
 
 	bool operator==(const Features&) const = default;
 };
@@ -43,6 +44,7 @@ inline Features FeaturesFor(QualityLevel level, const Features& wish, bool cardT
 	on.VirtualShadows = full && wish.VirtualShadows;
 	// Lamps with real units shine through floors when they throw no shadows. The spot lights of the lower levels end there.
 	on.RealLamps = on.MegaLights && wish.RealLamps;
+	on.WindowLight = on.RealLamps && wish.WindowLight;
 	return on;
 }
 

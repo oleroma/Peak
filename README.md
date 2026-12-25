@@ -144,7 +144,7 @@ The settings menu (Esc) has four levels, and changes them while the game runs. T
 | Falling ash in the street | 28 flakes | 40 | 56 | 72 |
 | Bloom, eyes that adapt a little | no | yes | yes | yes |
 
-A card that traces no rays gets Lumen in software on High and Ultra, spot lights, and shadows from the 4 or 8 nearest lamps. Every large feature can be switched off alone in the console, to see what it costs or whether it is what broke: `peak.Lumen`, `peak.Rays`, `peak.MegaLights`, `peak.Nanite`, `peak.VirtualShadows` and `peak.RealLamps`, each 0 or 1. The log says after "Peak: graphics" what really runs.
+A card that traces no rays gets Lumen in software on High and Ultra, spot lights, and shadows from the 4 or 8 nearest lamps. Every large feature can be switched off alone in the console, to see what it costs or whether it is what broke: `peak.Lumen`, `peak.Rays`, `peak.MegaLights`, `peak.Nanite`, `peak.VirtualShadows`, `peak.RealLamps` and `peak.WindowLight`, each 0 or 1. The log says after "Peak: graphics" what really runs.
 
 Until somebody chooses, every start picks the level from the graphics card. The choice is kept in `GameUserSettings.ini` and always wins; "Reset all to default" makes it automatic again.
 

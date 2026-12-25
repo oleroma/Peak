@@ -77,6 +77,37 @@ static void Shades(const CityLayout& city)
 	std::printf("%d lamps with a shade, %d behind something\n", static_cast<int>(lamps.size()), buried);
 }
 
+/** The night comes in through every window, from the plane of the wall into the room behind it. */
+static void Windows(const CityLayout& city)
+{
+	const std::vector<WindowLight> lights = WindowLightsOf(city);
+	int astray = 0, shaded = 0;
+	for (const WindowLight& window : lights)
+	{
+		const LampLight& light = window.Light;
+		EXPECT(light.Form == LampLight::Shape::Panel && light.Candela > 0.0 && light.Candela <= NightGlow * light.Width * light.Length * 1.0e-4 + 1.0e-9);
+		EXPECT(light.Length >= light.Width && light.Length <= 800.0 && light.Reach > light.Length);
+		EXPECT_NEAR(Length(window.In), 1.0, 1.0e-6);
+		EXPECT_NEAR(Dot(window.In, window.Along), 0.0, 1.0e-6);
+		if (window.Along.z == 0.0 && window.In.z == 0.0) // of a tower that stands upright
+		{
+			astray += city.TowerAt(window.At + window.In * 60.0) == Region::Street ? 1 : 0;
+		}
+		shaded += light.Candela < NightGlow * light.Width * light.Length * 0.35e-4 ? 1 : 0;
+		// Right behind the window there is a tenth of what lies under a ceiling lamp.
+		EXPECT(light.Candela * 1.0e4 / (200.0 * 200.0) < 13.0);
+	}
+	EXPECT(lights.size() > 600 && lights.size() < 1500);
+	EXPECT(astray == 0);
+	EXPECT(shaded > 20); // another tower stands before them
+	const FlashState quiet, blast{1.0, 2};
+	const Vec3 towards{-std::cos(FlashBearings[2]), -std::sin(FlashBearings[2]), 0.0}; // into a room whose window looks at it
+	EXPECT(FlashInWindow(towards, quiet) == 1.0);
+	EXPECT_NEAR(FlashInWindow(towards, blast), 10.0, 1.0e-6);
+	EXPECT(FlashInWindow(towards * -1.0, blast) < 1.5);
+	std::printf("%d windows let the night in, %d of them with a tower before them\n", static_cast<int>(lights.size()), shaded);
+}
+
 static void Shadows()
 {
 	// What throws a shadow by moonlight does so by lamplight. What glows and what is made of glass never does.
@@ -107,6 +138,7 @@ int main()
 	const CityLayout city;
 	Panels(city);
 	Shades(city);
+	Windows(city);
 	Shadows();
 	Burning();
 	return Report();

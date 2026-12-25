@@ -31,6 +31,7 @@ struct HourLook
 	Vec3 Walls;       // what the sky gives to a wall, times that of the deep night
 	double SkyLight;  // times the strength of the engine's sky light, which has to stand in for less as the sky itself gets brighter
 	Vec3 Floor;       // what comes up from the floors, for the lower half of the sky light
+	double Windows;   // times what comes in through the windows in the deep night (Lamps.h)
 };
 
 /** The sun went down behind the houses in the south-west. */
@@ -56,6 +57,7 @@ inline HourLook LookOfHour(double hour)
 	// There is less red in it than in what arrives, because the tint of the sky light comes on top: a warm grey. With as much red
 	// as the rest every ceiling in the city is salmon.
 	look.Floor = blend({0.0185, 0.0265, 0.0252}, {0.028, 0.042, 0.050});
+	look.Windows = 1.0 + 2.0 * day;
 	return look;
 }
 }

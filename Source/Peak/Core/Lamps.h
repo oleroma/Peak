@@ -155,6 +155,124 @@ inline std::vector<ShadeLamp> ShadeLampsOf(const CityLayout& city)
 	return lamps;
 }
 
+/** The night that comes in where the outer wall is open or has a window. */
+struct WindowLight
+{
+	LampLight Light; // a flat one as large as the opening, along its long side
+	Vec3 At, In, Along;
+};
+
+/**
+ * What an open window gives off, cd/m2. The clouds and the city behind it are a tenth as bright: films light their nights the same way,
+ * so that a dark room has a cold edge of light on its floor, and a man in front of a window an outline. A ceiling lamp makes a pool
+ * twenty times as bright.
+ */
+constexpr double NightGlow = 1.2;
+constexpr double WindowReach = 1100.0; // three or four steps into the room there is something to see by, and nothing beyond
+
+/** How much of the sky and of the city's glow a spot in an outer wall has before it, 1 for all of it. The towers stand close to each other. */
+inline double OpenView(const CityLayout& city, const Vec3& at, const Vec3& out)
+{
+	const auto built = [&city](const Vec3& p)
+	{
+		if (city.TowerAt(p) != Region::Street)
+		{
+			return true;
+		}
+		for (const int part : {0, CityLayout::WreckBreak})
+		{
+			const Vec3 in = city.FrameOf(Region::Wreck, part).ToLocal(p);
+			const int k = static_cast<int>(std::floor(in.z / CityLayout::StoreyHeight));
+			const int i = static_cast<int>(std::floor((in.x + CityLayout::HalfWidth) / CityLayout::Tile)), j = static_cast<int>(std::floor((in.y + CityLayout::HalfWidth) / CityLayout::Tile));
+			if ((k >= CityLayout::WreckBreak) == (part > 0) && CityLayout::Stands(Region::Wreck, k, i, j))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	int open = 0, rays = 0;
+	for (const double turn : {-0.7, 0.0, 0.7})
+	{
+		for (const double rise : {0.0, 0.5})
+		{
+			const Vec3 side = Cross({0, 0, 1}, out), way = Normalized(out * std::cos(turn) + side * std::sin(turn) + Vec3{0, 0, rise});
+			bool free = true;
+			for (double far = 150.0; far < 4000.0 && free; far *= 1.5)
+			{
+				free = !built(at + way * far);
+			}
+			open += free ? 1 : 0;
+			++rays;
+		}
+	}
+	return static_cast<double>(open) / rays;
+}
+
+/** How many times as bright a window is while something blows up on the horizon, most of all when it looks that way. */
+inline double FlashInWindow(const Vec3& in, const FlashState& flash)
+{
+	const double bearing = FlashBearings[flash.Site], facing = -(in.x * std::cos(bearing) + in.y * std::sin(bearing));
+	return 1.0 + 9.0 * flash.Strength * Clamp(0.2 + 0.8 * facing, 0.0, 1.0);
+}
+
+/** One for every opening of 4 m, or for two beside each other. */
+inline std::vector<WindowLight> WindowLightsOf(const CityLayout& city)
+{
+	const auto share = [](const WallTile& tile) // of the light outside that the wall lets in
+	{
+		switch (tile.Is)
+		{
+		case WallTile::State::Whole: return tile.Home ? 0.5 : 0.7; // dusty panes, and blinds or curtains beside them
+		case WallTile::State::Open: case WallTile::State::Stump: case WallTile::State::Torn: return 1.0;
+		case WallTile::State::Door: return 0.4;
+		default: return 0.0;
+		}
+	};
+	std::vector<WindowLight> lights;
+	for (size_t n = 0; n < city.Walls.size(); ++n)
+	{
+		const WallTile& tile = city.Walls[n];
+		double glow = share(tile);
+		if (glow <= 0.0)
+		{
+			continue;
+		}
+		Vec3 left = tile.At.Origin;
+		double wide = WallPlan::Tile;
+		if (n + 1 < city.Walls.size())
+		{
+			const WallTile& next = city.Walls[n + 1];
+			const Vec3 step = next.At.Origin - left;
+			if (next.Storey == tile.Storey && share(next) > 0.0 && Dot(next.At.Y, tile.At.Y) > 0.999 && std::fabs(Length(step) - WallPlan::Tile) < 1.0 && std::fabs(Dot(step, tile.At.Y)) < 1.0)
+			{
+				glow = (glow + share(next)) * 0.5;
+				left = Dot(step, tile.At.X) < 0.0 ? next.At.Origin : left;
+				wide *= 2.0;
+				++n;
+			}
+		}
+		const WallPlan plan = WallPlanOf(tile.Look, tile.Storey);
+		const bool gone = tile.Is == WallTile::State::Stump || tile.Is == WallTile::State::Torn;
+		const double low = gone ? 0.0 : plan.Sill, high = gone ? WallPlan::Ceiling : plan.Head;
+		WindowLight light;
+		light.At = left + tile.At.X * (wide * 0.5) + tile.At.Z * ((low + high) * 0.5) - tile.At.Y * 1.0;
+		light.In = -tile.At.Y;
+		light.Along = tile.At.X;
+		glow *= OpenView(city, light.At, tile.At.Y);
+		light.Light.Width = high - low;
+		light.Light.Length = wide;
+		light.Light.Candela = NightGlow * glow * light.Light.Width * light.Light.Length * 1.0e-4;
+		light.Light.Reach = WindowReach;
+		light.Light.Colour = {0.50, 0.70, 1.0};
+		if (glow > 0.05)
+		{
+			lights.push_back(light);
+		}
+	}
+	return lights;
+}
+
 /** A fire of this radius in cm, as one soft ball of light in the upper half of its flames: any lower, and it burns the ground white. Under a ceiling it stays below it. */
 struct FireLight
 {
