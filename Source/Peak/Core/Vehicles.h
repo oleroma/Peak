@@ -1,6 +1,6 @@
 // Vehicles that stand about: the models they are drawn with and the boxes that stop people and bullets.
-// Everything is measured from the models of Tools/assets/street/build_vehicles.py and vehicles_wrecks.py, in cm. x points to the
-// front, y negative is the driver's side, z counts from the road.
+// Everything is measured from the models of Tools/assets/street/build_vehicles.py, vehicles_more.py and vehicles_wrecks.py, in cm. x points
+// to the front, y negative is the driver's side, z counts from the road.
 #pragma once
 
 #include "Ballistics.h"
@@ -123,6 +123,61 @@ inline const VehicleSpec CarPolice{"Street/CarPolice", "Street/CarPolice:Windows
 		B::Upright({-20, -72, 96}, {-6, 72, 118}, Surface::Fabric), // seats
 		B::Across(94, 95, 29, 139, 70), B::Across(-163, 99, -114, 137, 68), B::Across(-20, 95, -26, 138, 65),
 		B::Along(-135, 70, -78, 95, -60, 137), B::Along(-135, 70, 78, 95, 60, 137)}, 148.5, -122.0, 33.3, 87)};
+
+inline const VehicleSpec CarHatchback{"Street/CarHatchback", "Street/CarHatchback:Windows", nullptr, "Street/CarHatchback:Lamps",
+	{-203, -85, 0}, {203, 85, 151}, 116.6, -136.0, 32.3, {174, -60, 78}, {-182, -64, 91},
+	Parts({
+		B::Upright({-201, -80, 28}, {-168, 80, 100}, Surface::Steel), // tailgate
+		B::Upright({-168, -84, 22}, {90, 84, 92}, Surface::Steel),
+		B::Upright({90, -84, 22}, {150, 84, 96}, Surface::Steel),
+		B::Upright({150, -72, 24}, {198, 72, 76}, Surface::Steel),
+		B::Upright({-160, -58, 141}, {18, 58, 150}, Surface::Steel), // roof
+		B::Upright({-34, -62, 92}, {-21, 62, 115}, Surface::Fabric), // seats
+		B::Across(122, 100, 30, 138, 62), B::Across(-192, 104, -166, 142, 58),
+		B::Along(-165, 72, -77, 92, -61, 139), B::Along(-165, 72, 77, 92, 61, 139)}, 116.6, -136.0, 32.3, 84)};
+
+/** A long one of the eighties, its front wheels turned. */
+inline const VehicleSpec CarEstate{"Street/CarEstate", "Street/CarEstate:Windows", "Street/CarEstate:Door", "Street/CarEstate:Lamps",
+	{-247, -89, 0}, {247, 89, 143}, 142.0, -120.9, 30.5, {213, -60, 70}, {-231, -67, 71},
+	Parts({
+		B::Upright({-246, -80, 30}, {-212, 80, 100}, Surface::Steel), // tailgate
+		B::Upright({-212, -87, 24}, {88, 87, 92}, Surface::Steel),
+		B::Upright({88, -87, 24}, {206, 87, 90}, Surface::Steel),
+		B::Upright({206, -80, 28}, {246, 80, 74}, Surface::Steel),
+		B::Upright({-182, -58, 131}, {24, 58, 142}, Surface::Steel), // roof and rack
+		B::Upright({-26, -66, 92}, {-14, 66, 113}, Surface::Fabric), // seats
+		B::Across(92, 97, 28, 131, 63), B::Across(-206, 106, -174, 131, 56),
+		B::Along(-196, 62, -76, 92, -61, 131), B::Along(-196, 62, 76, 92, 61, 131)}, 142.0, -120.9, 30.5, 88),
+	{86, -80, 0}, 62 * DegToRad, {B::Upright({-20, -87, 31}, {86, -74, 92}, Surface::Steel), B::Along(-14, 64, -75, 92, -61, 130)}};
+
+/** High enough to hide a man who stands bent. */
+inline const VehicleSpec CarSuv{"Street/CarSuv", "Street/CarSuv:Windows", nullptr, "Street/CarSuv:Lamps",
+	{-242, -88, 0}, {242, 88, 189}, 162.5, -113.5, 41.5, {217, -50, 93}, {-226, -77, 89},
+	Parts({
+		B::Upright({-242, -88, 44}, {-222, 88, 66}, Surface::Steel), // bumpers
+		B::Upright({214, -88, 45}, {242, 88, 65}, Surface::Steel),
+		B::Upright({-228, -81, 46}, {92, 81, 122}, Surface::Steel),
+		B::Upright({92, -81, 46}, {216, 81, 120}, Surface::Steel),
+		B::Upright({-216, -74, 180}, {38, 74, 188}, Surface::Steel), // roof
+		B::Upright({-18, -66, 122}, {-6, 66, 150}, Surface::Fabric), // seats
+		B::Across(88, 127, 38, 182, 72), B::Across(-228, 124, -214, 180, 72),
+		B::Along(-214, 72, -80, 122, -73, 181), B::Along(-214, 72, 80, 122, 73, 181)}, 162.5, -113.5, 41.5, 78)};
+
+/** A spare wheel and lamps on its roof, a frame of bars over the open bed. */
+inline const VehicleSpec CarPickup{"Street/CarPickup", "Street/CarPickup:Windows", nullptr, "Street/CarPickup:Lamps",
+	{-249, -88, 0}, {249, 88, 216}, 172.5, -149.5, 41.5, {228, -48, 93}, {-229, -77, 89},
+	Parts({
+		B::Upright({-249, -88, 44}, {-232, 88, 66}, Surface::Steel), // bumpers
+		B::Upright({224, -88, 45}, {249, 88, 65}, Surface::Steel),
+		B::Upright({-232, -82, 46}, {-60, 82, 76}, Surface::Steel), // the bed and its sides
+		B::Upright({-232, -82, 76}, {-60, -74, 124}, Surface::Steel), B::Upright({-232, 74, 76}, {-60, 82, 124}, Surface::Steel),
+		B::Upright({-236, -80, 66}, {-228, 80, 124}, Surface::Steel),
+		B::Upright({-60, -81, 46}, {100, 81, 125}, Surface::Steel), // cab
+		B::Upright({100, -82, 46}, {226, 82, 120}, Surface::Steel),
+		B::Upright({-52, -74, 180}, {46, 74, 189}, Surface::Steel),
+		B::Upright({-44, -40, 190}, {30, 40, 216}, Surface::Asphalt), // what it carries on the roof
+		B::Across(97, 128, 48, 182, 72), B::Across(-52, 126, -47, 181, 68),
+		B::Along(-20, 76, -79, 125, -73, 182), B::Along(-20, 76, 79, 125, 73, 182)}, 172.5, -149.5, 41.5, 80)};
 
 /** Its hold is open at the back, lit and half full. The walls hide whoever stands in it and stop next to nothing. */
 inline const VehicleSpec BoxLorry{"Street/BoxLorry", "Street/BoxLorry:Windows", nullptr, "Street/BoxLorry:Lamps",
