@@ -13,6 +13,7 @@
 #include <random>
 
 #include "Gait.h"
+#include "HandSwap.h"
 #include "HitReaction.h"
 #include "Motion.h"
 #include "PersonRig.h"
@@ -37,6 +38,7 @@ public:
 		double TurnSpeed = 90.0, TurnPush = 260.0; // of a calm man. Alert 140 and 500, following an enemy 240 and 1500
 		double Ease = 3.5;                         // how fast the wish to move grows, per second. 9 in a hurry and in a fight
 		double LeanDeg = 0.0;                      // out of cover, positive to the right
+		int Hand = 1;                              // the one on the trigger, -1 the left one. See GuardHands
 		bool Aim = false, GunUp = false, Crouch = false, Sprint = false, Trigger = false;
 	};
 
@@ -100,6 +102,12 @@ public:
 		}
 		Leaning.Update(condition.Conscious ? Wish.LeanDeg : 0.0, -LeanPose::FullLeanDeg, LeanPose::FullLeanDeg, 260.0, dt);
 		Pose.Lean.AngleDeg = Leaning.AngleDeg;
+		HandInput hands;
+		hands.Gun = Id;
+		hands.Handling = condition.Handling;
+		hands.Asked = Wish.Hand;
+		hands.Free = condition.Conscious && !Reaction.Shocked() && !Action.Reloading() && Handling.Ready() && Across.AtShoulder();
+		Swap.Update(hands, dt);
 		UpdateMovement(condition, dt);
 		UpdateMotion(condition, dt);
 		UpdateGait(condition, dt);
@@ -160,6 +168,7 @@ public:
 	const Vec3& Velocity() const { return Moving; }
 	double Speed() const { return std::hypot(Moving.x, Moving.y); }
 	double Aimed() const { return Ads; }
+	const HandSwap& Hands() const { return Swap; }
 	double Carried() const { return Across.Share(); }
 	WeaponId Weapon() const { return Id; }
 
@@ -246,7 +255,7 @@ private:
 
 	void UpdateGait(const Function& condition, double dt)
 	{
-		const bool busy = Action.Reloading() || !Handling.Ready();
+		const bool busy = Action.Reloading() || !Handling.Ready() || Swap.Changing();
 		const bool needed = Wish.Aim || Wish.Trigger || Wish.GunUp || Low || busy || !condition.Conscious;
 		Across.Update(CarriesAcross(Speed(), needed, Across.Share() > 0.5), Stride.Phase(), Speed(), dt);
 		GaitInput in;
@@ -308,7 +317,7 @@ private:
 		const bool clamped = Reaction.FingerClamped() && (condition.Conscious || Vitals.Dying());
 		const bool holds = condition.Conscious || (Vitals.Dying() && Reaction.Gripping());
 		Grasp += ((holds && Handling.InHand() ? 1.0 : 0.0) - Grasp) * std::min(8.0 * dt, 1.0);
-		const bool trigger = Handling.Ready() && ((Wish.Trigger && condition.Conscious && Across.AtShoulder()) || clamped);
+		const bool trigger = Handling.Ready() && ((Swap.CanFire() && Wish.Trigger && condition.Conscious && Across.AtShoulder()) || clamped);
 		const int shots = Action.Update(dt, trigger, condition.Handling);
 		if (trigger && Action.Ammo() == 0 && !Action.Reloading() && shots == 0)
 		{
@@ -324,7 +333,9 @@ private:
 		const ShapeFrame aim = seen.Inside(TurnedFrame({}, {SwayPitch + Reaction.PitchDeg(), SwayYaw + Reaction.YawDeg(), 0}));
 
 		const double share = AimPathAt(Id, Ads).Share * Handling.Level();
-		const Vec3 outside = ShoulderedHold(Id, share);
+		const double hand = Swap.Side();
+		Vec3 outside = ShoulderedHold(Id, share);
+		outside.y *= hand;
 		GunInput now;
 		now.Wanted = Id;
 		now.Shots = shots;
@@ -336,6 +347,7 @@ private:
 		now.AimAlpha = Ads;
 		now.Handling = condition.Handling;
 		now.Crouch = Low ? 1.0 : 0.0;
+		now.Side = hand;
 		now.YawDeg = look.y;
 		now.PitchDeg = look.x;
 		now.RollDeg = look.z;
@@ -349,25 +361,26 @@ private:
 		else
 		{
 			Dropped = false;
-			Vec3 offset = held.Gun.Origin + outside * HeldOut(Id, held);
+			const ShapeFrame inView = CarriedOver(held.Gun, Id, Swap.Change(), 0.0);
+			Vec3 offset = inView.Origin + outside * HeldOut(Id, held);
 			ShapeFrame carried;
 			if (condition.Conscious)
 			{
 				// With the other hand on a wound the gun sinks until it is needed.
 				const double rests = Pose.Bones.Off[0] * (1.0 - Ads);
-				offset += Vec3{-3.0, 2.0, -8.0} * rests;
-				carried = TurnedFrame({}, {-26.0 * rests, -12.0 * rests, 0});
+				offset += Vec3{-3.0, 2.0 * hand, -8.0} * rests;
+				carried = TurnedFrame({}, {-26.0 * rests, -12.0 * hand * rests, 0});
 			}
-			Gun = aim.Inside(carried).Inside(OnlyTurn(held.Gun));
+			Gun = aim.Inside(carried).Inside(OnlyTurn(inView));
 			Gun.Origin = eye + aim.Turn(offset);
 			if (Across.Share() > 0.0)
 			{
-				Gun = body.Inside(Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
+				Gun = body.Inside(Swap.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
 			}
 			Cramped = condition.Conscious ? 0.0 : std::min(Cramped + dt / 0.2, 1.0);
 			if (Cramped > 0.0)
 			{
-				const ShapeFrame fist = body.Inside(GunInHand(Pose.Bones, Id, Reaction.YawDeg(), Reaction.PitchDeg()));
+				const ShapeFrame fist = body.Inside(Swap.LeftHanded() ? Mirrored(GunInHand(Mirrored(Pose).Bones, Id, -Reaction.YawDeg(), Reaction.PitchDeg())) : GunInHand(Pose.Bones, Id, Reaction.YawDeg(), Reaction.PitchDeg()));
 				const Vec3 at = Gun.Origin * (1.0 - Cramped) + fist.Origin * Cramped;
 				Gun = Turning(Gun, fist, Cramped);
 				Gun.Origin = at;
@@ -424,10 +437,9 @@ private:
 		Grip.Left = &Handling.Pose().Left;
 		Grip.Carried = Across.Share();
 		Grip.Shouldered = 1.0;
-		HoldGun(Pose, Grip);
-		const BodyPlacements places = PlaceBody(Pose, Grip);
+		const HeldBody both = HoldEitherWay(Pose, Grip, Swap.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
-		Bones = PosePerson(places, Grip, LeftHand);
+		Bones = PosePerson(both, LeftHand);
 	}
 
 	WeaponId Id;
@@ -447,6 +459,7 @@ private:
 	ShotKick Recoil;
 	HeadTurn Neck;
 	LeftHandWork LeftHand;
+	HandSwap Swap;
 	BodyPose Pose;
 	GunHold Grip;
 	PersonPose Bones{};

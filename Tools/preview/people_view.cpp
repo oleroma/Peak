@@ -143,6 +143,18 @@ std::vector<Scene> Scenes()
 		orders.Way = {Within(frame, 2.6, 5.0) ? 1.0 : 0.0, 0, 0};
 		return orders;
 	}});
+	for (const int way : {-1, 1})
+	{
+		all.push_back({way < 0 ? "peek_left" : "peek_right", way < 0 ? "takes the gun in the left hand and leans out left" : "leans out right", 6.0, Vec3{520.0, 60.0, 25.0}, 480, [way](int frame, Guard&)
+		{
+			Guard::Orders orders = Fighting();
+			orders.Hand = Within(frame, .5, 4.6) ? way : 1;
+			// APeakBot moves its wish for a lean by 140 degrees a second.
+			const double out = std::clamp((Seconds(frame) - 1.4) * 140.0, 0.0, 26.0), back = std::clamp((Seconds(frame) - 3.6) * 140.0, 0.0, 26.0);
+			orders.LeanDeg = way * (out - back);
+			return orders;
+		}});
+	}
 	all.push_back({"fall_leg", "shot in the leg and unconscious", 5.0, side, 800, [](int frame, Guard& guard)
 	{
 		if (frame == Rate)
