@@ -1,0 +1,347 @@
+[
+ {
+  "id": "Street/TreePearA",
+  "kind": "static_mesh",
+  "title": "Pear tree of a New York street",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_trees.py",
+  "changes": "Grown and drawn by us, with the CC0 texture bark_brown_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/TreePearA/TreePearA.glb",
+    "sha256": "0ab1bc7a12828fa735f2b0ed17cec95d7da20e6ebcbb71107f5bab6d6cc45fee",
+    "bytes": 1019672
+   },
+   {
+    "path": "Street/TreePictures/Pear_color.jpg",
+    "sha256": "dc3db0faa5f30376f0b5937b0d60ffd99d5d04c37017fbb08ef05c194ec6f7d2",
+    "bytes": 81002
+   },
+   {
+    "path": "Street/TreePictures/Pear_mask.jpg",
+    "sha256": "5f0c491423dbfc89d2a80f9996ae47220bc52134ba1f0eeee28b19edfbeb1eca",
+    "bytes": 103311
+   },
+   {
+    "path": "Street/TreePictures/Pear_normal.jpg",
+    "sha256": "ec7b6441758c65ac631270c2271ba8e3219af8b37b814aad81792ccd56d58867",
+    "bytes": 88006
+   },
+   {
+    "path": "Surfaces/bark_brown_02/bark_brown_02_arm_2k.jpg",
+    "sha256": "d04abcb75755426cb9ae4f3190d5149f631ac35d100b921caeb565e44cd7365a",
+    "bytes": 849538,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/bark_brown_02/bark_brown_02_diff_2k.jpg",
+    "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e",
+    "bytes": 2356592,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+    "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41",
+    "bytes": 3707907,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/TreePearA/TreePearA.glb",
+  "materials": {
+   "Bark": {
+    "color": "Surfaces/bark_brown_02/bark_brown_02_diff_2k.jpg",
+    "normal": "Surfaces/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/bark_brown_02/bark_brown_02_arm_2k.jpg",
+    "tint": [
+     0.75,
+     0.75,
+     0.75
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Leaves": {
+    "color": "Street/TreePictures/Pear_color.jpg",
+    "normal": "Street/TreePictures/Pear_normal.jpg",
+    "mask": "Street/TreePictures/Pear_mask.jpg",
+    "roughness": 0.62,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.2
+  ],
+  "max_texture": 2048,
+  "triangles": 26501,
+  "box_cm": [
+   [
+    -236.3,
+    -226.1,
+    -1.1
+   ],
+   [
+    253.2,
+    261.4,
+    792.7
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -14,
+     -14,
+     0
+    ],
+    [
+     14,
+     14,
+     205
+    ]
+   ]
+  ],
+  "keep_area": true
+ },
+ {
+  "id": "Street/TreePearB",
+  "kind": "static_mesh",
+  "title": "Young pear tree of a New York street",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_trees.py",
+  "changes": "Grown and drawn by us, with the CC0 texture bark_brown_02 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/TreePearB/TreePearB.glb",
+    "sha256": "3a4e7d50127c36da51f574986d5da6cf4850e9ccb5723f36a6de90510d4a9cd1",
+    "bytes": 467688
+   },
+   {
+    "path": "Street/TreePictures/Pear_color.jpg",
+    "sha256": "dc3db0faa5f30376f0b5937b0d60ffd99d5d04c37017fbb08ef05c194ec6f7d2",
+    "bytes": 81002
+   },
+   {
+    "path": "Street/TreePictures/Pear_mask.jpg",
+    "sha256": "5f0c491423dbfc89d2a80f9996ae47220bc52134ba1f0eeee28b19edfbeb1eca",
+    "bytes": 103311
+   },
+   {
+    "path": "Street/TreePictures/Pear_normal.jpg",
+    "sha256": "ec7b6441758c65ac631270c2271ba8e3219af8b37b814aad81792ccd56d58867",
+    "bytes": 88006
+   },
+   {
+    "path": "Surfaces/bark_brown_02/bark_brown_02_arm_2k.jpg",
+    "sha256": "d04abcb75755426cb9ae4f3190d5149f631ac35d100b921caeb565e44cd7365a",
+    "bytes": 849538,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/bark_brown_02/bark_brown_02_diff_2k.jpg",
+    "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e",
+    "bytes": 2356592,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+    "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41",
+    "bytes": 3707907,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/TreePearB/TreePearB.glb",
+  "materials": {
+   "Bark": {
+    "color": "Surfaces/bark_brown_02/bark_brown_02_diff_2k.jpg",
+    "normal": "Surfaces/bark_brown_02/bark_brown_02_nor_gl_2k.jpg",
+    "orm": "Surfaces/bark_brown_02/bark_brown_02_arm_2k.jpg",
+    "tint": [
+     0.75,
+     0.75,
+     0.75
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Leaves": {
+    "color": "Street/TreePictures/Pear_color.jpg",
+    "normal": "Street/TreePictures/Pear_normal.jpg",
+    "mask": "Street/TreePictures/Pear_mask.jpg",
+    "roughness": 0.62,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.2
+  ],
+  "max_texture": 2048,
+  "triangles": 12026,
+  "box_cm": [
+   [
+    -182.9,
+    -178.1,
+    -0.8
+   ],
+   [
+    159.2,
+    191.3,
+    608.6
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -10,
+     -10,
+     0
+    ],
+    [
+     10,
+     10,
+     195
+    ]
+   ]
+  ],
+  "keep_area": true
+ },
+ {
+  "id": "Street/TreePlaneA",
+  "kind": "static_mesh",
+  "title": "London plane of a New York street",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture_trees.py",
+  "changes": "Grown and drawn by us, with the CC0 texture bark_platanus from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/TreePlaneA/TreePlaneA.glb",
+    "sha256": "4e30b4296f4996845ee915ca3f3822214a643bbb3637053bd9ee696dbd500c0c",
+    "bytes": 1170764
+   },
+   {
+    "path": "Street/TreePictures/Plane_color.jpg",
+    "sha256": "e4cabcf3c1fc05e3f30f07c3a65380aca29b1af9a0a6a2d4f0c2329b00fa67a9",
+    "bytes": 72934
+   },
+   {
+    "path": "Street/TreePictures/Plane_mask.jpg",
+    "sha256": "8744d157ee667be6eca3a491d0cddcec7c973bbcfc99dc41c3e9aba135088864",
+    "bytes": 102531
+   },
+   {
+    "path": "Street/TreePictures/Plane_normal.jpg",
+    "sha256": "44934631b454c6b6781a9ec1279ba2eca51c90d80c8c2c3a2aafccf5d6061ceb",
+    "bytes": 88981
+   },
+   {
+    "path": "Surfaces/bark_platanus/bark_platanus_arm_2k.jpg",
+    "sha256": "a06c103da007483548a799788f8ca2bd2bc09c667401f1da12c6a2e5c03dcce1",
+    "bytes": 2416426,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/bark_platanus/bark_platanus_diff_2k.jpg",
+    "sha256": "68b2a75c71674dce0a1139aa0602df7b7e6d26cc0b3286f6e1e6bf33965cfd17",
+    "bytes": 3471181,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/bark_platanus/bark_platanus_nor_gl_2k.jpg",
+    "sha256": "6c4739aa0c2393661d3bef8368a27de8d3785c9445f98bc94c9a148154ed54ae",
+    "bytes": 5050600,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/TreePlaneA/TreePlaneA.glb",
+  "materials": {
+   "Bark": {
+    "color": "Surfaces/bark_platanus/bark_platanus_diff_2k.jpg",
+    "normal": "Surfaces/bark_platanus/bark_platanus_nor_gl_2k.jpg",
+    "orm": "Surfaces/bark_platanus/bark_platanus_arm_2k.jpg",
+    "tint": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Leaves": {
+    "color": "Street/TreePictures/Plane_color.jpg",
+    "normal": "Street/TreePictures/Plane_normal.jpg",
+    "mask": "Street/TreePictures/Plane_mask.jpg",
+    "roughness": 0.62,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.2
+  ],
+  "max_texture": 2048,
+  "triangles": 32931,
+  "box_cm": [
+   [
+    -386.7,
+    -363.1,
+    -1.9
+   ],
+   [
+    428.1,
+    396.0,
+    981.2
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     -19,
+     -19,
+     0
+    ],
+    [
+     19,
+     19,
+     270
+    ]
+   ]
+  ],
+  "keep_area": true
+ }
+]
