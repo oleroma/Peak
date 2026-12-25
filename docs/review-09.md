@@ -85,3 +85,5 @@ That is the M4; the 870 is the same or worse. The version before it stays level 
 Change: take the speed the body walks at towards the wall, not the change of the traced distance. Turning then costs nothing. Pass when `Turn.cpp` prints 0.0 everywhere and walking into walls stays as good as in 4094d77. 22 of 22 test programs pass, so the case needs a test of its own.
 
 **P2 fixed** at 7278dbb: my run of `cover_check.py` gives at most 2 % air on the six pieces, the bus lets through 9 % and 11 % and none of it between wheels and windows. 22 of 22 pass. The office chair (17 % air from one side) is thin and small: accepted as it is.
+
+**Q1 fixed** at 0f09352: `Turn.cpp` prints 0.0 in all 32 cases, times and exposure at the corner are unchanged, 22 of 22 pass, turning has its own test. With the wall gone an aimed M4 is level after 133 ms (it was 50): that is a hand's speed, accepted.
