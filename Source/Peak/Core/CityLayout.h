@@ -2835,9 +2835,18 @@ private:
 		}
 		else if (kind < 0.7)
 		{
-			Add(f, {cx - 45, cy - 25, z}, {cx + 45, cy + 25, z + 135}, Surface::Steel); // filing cabinets
-			const bool fit = Luck({cx, cy, z}) < 0.25; // or somebody who trained at home
-			DressAs(Blocks.size() - 1, fit ? PropKind::GymMachine : PropKind::Filing, Place(f, {cx, cy, z}, cy > TileCentre(j) ? 0.0 : Pi), PropPaint::Steel);
+			const bool fit = Luck({cx, cy, z}) < 0.25; // filing cabinets, or somebody who trained at home
+			const Frame at = Place(f, {cx, cy, z}, cy > TileCentre(j) ? 0.0 : Pi);
+			const size_t from = Blocks.size();
+			if (fit)
+			{
+				AddGymMachine(at);
+			}
+			else
+			{
+				Add(f, {cx - 45, cy - 25, z}, {cx + 45, cy + 25, z + 135}, Surface::Steel);
+			}
+			DressAs(from, fit ? PropKind::GymMachine : PropKind::Filing, at, PropPaint::Steel);
 		}
 		else
 		{
@@ -2982,9 +2991,7 @@ private:
 			Add(tile, {-170, -165, 14}, {-60, -91, 45}, Surface::Fabric);
 			Add(tile, {-170, -165, 45}, {-60, -140, 86}, Surface::Fabric);
 			DressAs(Blocks.size() - 2, PropKind::Sofa, Place(tile, {-115, -165, 0}), PropPaint::Navy, {0.53, 0.88, 1.02});
-			Add(tile, {80, 100, 0}, {125, 104, 45}, Surface::Wood);
-			Add(tile, {80, 60, 0}, {84, 100, 42}, Surface::Wood);
-			DressAs(Blocks.size() - 2, PropKind::DiningChair, Place(OnSide(Place(tile, {100, 104, 21}, 0.2)), {0, 0, 0}), PropPaint::Wood);
+			AddDiningChair(OnSide(Place(tile, {100, 104, 21}, 0.2)), PropPaint::Wood);
 			bottle(150, 80, 0);
 			break;
 		}
@@ -3051,13 +3058,8 @@ private:
 			}
 			Add(room, {95, -14, 76}, {120, 14, 86}, Surface::White);
 			DressAs(Blocks.size() - 1, PropKind::Pot, Place(room, {107, 0, 76}), PropPaint::White, {1, 1, 0.8});
-			Add(room, {4, -70, 0}, {34, -32, 45}, Surface::Wood);
-			Add(room, {4, 32, 0}, {34, 70, 45}, Surface::Wood);
-			{
-				const int set = Dress(Blocks.size() - 2);
-				Show(set, PropKind::DiningChair, Place(room, {26, -51, 0}), PropPaint::Wood);
-				Show(set, PropKind::DiningChair, Place(room, {24, 51, 0}, 0.2), PropPaint::Wood);
-			}
+			AddDiningChair(Place(room, {26, -51, 0}), PropPaint::Wood);
+			AddDiningChair(Place(room, {24, 51, 0}, 0.2), PropPaint::Wood);
 			Add(room, {4, 105, 0}, {44, 150, 80}, Surface::Wood);
 			DressAs(Blocks.size() - 1, PropKind::NightTable, Place(room, {24, 127, 0}, Pi * 0.5), PropPaint::Wood, {1.1, 1.1, 1.6});
 			lamp(24, 128, 80);
@@ -3465,23 +3467,38 @@ private:
 	}
 
 	/** Upright, on its back or on its side; the frame's origin is on the floor. */
+	/** The seat and the back stop bullets, the thin legs do not. */
+	void AddDiningChair(const Frame& f, PropPaint paint)
+	{
+		Add(f, {-19, -20, 37}, {20, 20, 48}, Surface::Wood);
+		Add(f, {-20, -15.5, 48}, {-13, 15.5, 92}, Surface::Wood);
+		DressAs(Blocks.size() - 2, PropKind::DiningChair, f, paint);
+	}
+
+	/** A tower for pulling weights down, its plates at +y and the seat before them. */
+	void AddGymMachine(const Frame& f)
+	{
+		for (const double x : {-41.0, 41.0})
+		{
+			Add(f, {x - 3, -24, 0}, {x + 3, 24, 5}, Surface::Steel);
+			Add(f, {x - 3, 14, 5}, {x + 3, 20, 128}, Surface::Steel);
+		}
+		Add(f, {-44, 14, 128}, {44, 20, 135}, Surface::Steel);
+		Add(f, {-16, 9, 5}, {16, 23, 53}, Surface::Steel);
+		Add(f, {-18, -24, 40}, {18, 8, 49}, Surface::Fabric);
+		Add(f, {-4, -18, 0}, {4, -10, 40}, Surface::Steel);
+		Add(f, {-20, -24, 54}, {20, -16, 62}, Surface::Fabric);
+	}
+
 	enum class Pose { Upright, Back, Side };
 	void AddChair(Frame f, Pose pose)
 	{
-		const size_t from = Blocks.size();
 		if (pose != Pose::Upright)
 		{
 			f = pose == Pose::Back ? OnBack(f) : OnSide(f);
 			f.Origin = f.Origin + (pose == Pose::Back ? f.X : f.Y) * 21.0;
 		}
-		Add(f, {-21, -21, 43}, {21, 21, 47}, Surface::Wood);
-		Add(f, {-21, -21, 60}, {-18, 21, 92}, Surface::Wood);
-		for (const double y : {-21.0, 18.0})
-		{
-			Add(f, {-21, y, 0}, {-18, y + 3, 60}, Surface::Wood);
-			Add(f, {18, y, 0}, {21, y + 3, 43}, Surface::Wood);
-		}
-		DressAs(from, PropKind::DiningChair, f, Luck(f.Origin) < 0.8 ? PropPaint::Wood : PropPaint::White);
+		AddDiningChair(f, Luck(f.Origin) < 0.8 ? PropPaint::Wood : PropPaint::White);
 	}
 
 	/** Printed pages. The dark lines are names. */
@@ -3498,10 +3515,11 @@ private:
 	{
 		const size_t from = Blocks.size();
 		Add(f, {-75, -30, 71}, {75, 30, 74}, Surface::White);
-		for (const double x : {-62.0, 62.0})
+		for (const double x : {-67.5, 67.5})
 		{
-			AddLine(f, {x, -26, 0}, {x, 26, 71}, 1.5, Surface::Steel);
-			AddLine(f, {x, 26, 0}, {x, -26, 71}, 1.5, Surface::Steel);
+			Add(f, {x - 1.5, -26, 0}, {x + 1.5, -22.5, 71}, Surface::Steel);
+			Add(f, {x - 1.5, 22.5, 0}, {x + 1.5, 26, 71}, Surface::Steel);
+			Add(f, {x - 1.5, -22.5, 44}, {x + 1.5, 22.5, 47}, Surface::Steel);
 		}
 		DressAs(from, PropKind::FoldingTable, f);
 	}
@@ -4592,16 +4610,24 @@ private:
 		const size_t from = Blocks.size();
 		Random goods(seed);
 		static constexpr Surface Kinds[] = {Surface::White, Surface::Fabric, Surface::DarkConcrete, Surface::Drywall, Surface::Wood};
-		Add(f, {-half, -3, 0}, {half, 3, 190}, Surface::Steel);
-		for (int shelf = 0; shelf < 4; ++shelf)
+		Add(f, {-half, -2, 11}, {half, 2, 190}, Surface::Steel);
+		Add(f, {-half, -36, 0}, {half, 36, 11}, Surface::White);
+		// How high a shelf lies, how far it reaches to either side and how high its goods stand on the average.
+		struct Shelf
 		{
-			const double h = 8 + shelf * 46.0;
-			Add(f, {-half, -36, h}, {half, 36, h + 3}, Surface::White);
-			const double split = goods.Range(-0.5, 0.4) * half;
-			Add(f, {-half + 4, -32, h + 3}, {split, 32, h + goods.Range(20, 36)}, Kinds[goods.Index(5)]);
-			if (shelf % 2 == 0)
+			double Z, Deep, Goods;
+		};
+		static constexpr Shelf Shelves[] = {{11, 36, 30}, {52, 32, 74}, {88, 32, 110}, {122, 28, 138}, {154, 26, 177}};
+		for (const Shelf& shelf : Shelves)
+		{
+			if (shelf.Z > 11)
 			{
-				Add(f, {split + 6, -30, h + 3}, {half - goods.Range(4, 40), 30, h + goods.Range(18, 34)}, Kinds[goods.Index(5)]);
+				Add(f, {-half, -shelf.Deep, shelf.Z - 3}, {half, shelf.Deep, shelf.Z}, Surface::White);
+			}
+			for (const double side : {-1.0, 1.0}) // one row at the front, nothing behind it
+			{
+				const double middle = side * (shelf.Deep - 7);
+				Add(f, {-half + 3, middle - 5, shelf.Z}, {half - 3, middle + 5, shelf.Goods}, Kinds[goods.Index(5)]);
 			}
 		}
 		DressAs(from, PropKind::ShopShelf, f, PropPaint::Mustard, {half / 160.0, 1, 1});
@@ -5309,13 +5335,13 @@ private:
 		for (int n = 0; n < 5; ++n)
 		{
 			const Frame trolley = Place(g, {1105 - n % 2 * 20.0, 160 + n * 130.0, 0}, n * 0.6 - 1.0);
-			for (const double side : {-26.0, 24.0})
+			for (const double side : {-26.0, 23.0}) // bullets pass through the wire, its frame stops them
 			{
-				Add(trolley, {-44, side, 46}, {44, side + 2, 96}, Surface::Steel);
-				Add(trolley, {-40, side, 6}, {40, side + 2, 12}, Surface::Steel);
+				Add(trolley, {-44, side, 90}, {44, side + 3, 94}, Surface::Steel);
+				Add(trolley, {-38, side, 9}, {42, side + 3, 13}, Surface::Steel);
 			}
-			Add(trolley, {-44, -26, 44}, {44, 26, 47}, Surface::Steel);
-			Add(trolley, {42, -26, 46}, {44, 26, 96}, Surface::Steel);
+			Add(trolley, {-40, -24, 45}, {40, 24, 47}, Surface::Steel);
+			Add(trolley, {-46, -25, 96}, {-42, 25, 100}, Surface::Steel);
 			const int basket = Dress(Blocks.size() - 6);
 			Show(basket, PropKind::Trolley, trolley);
 			Add(trolley, {-20, -18, 47}, {16, 14, 70}, n % 2 == 0 ? Surface::Fabric : Surface::White);
@@ -5531,7 +5557,13 @@ private:
 		}
 		for (const double x : {-400.0, 380.0})
 		{
-			Add(bus, {x - 50, -120, 0}, {x + 50, 120, 90}, Surface::Asphalt);
+			Add(bus, {x - 48, -120, 0}, {x + 48, -86, 90}, Surface::Asphalt);
+			Add(bus, {x - 48, 86, 0}, {x + 48, 120, 90}, Surface::Asphalt);
+		}
+		for (const double x : {-545.0, 545.0}) // its corners are wide enough to hide a face
+		{
+			Add(bus, {x - 13, -118, 120}, {x + 13, -86, 236}, Surface::White);
+			Add(bus, {x - 13, 86, 120}, {x + 13, 118, 236}, Surface::White);
 		}
 		Add(bus, {-460, -13, 228}, {460, 13, 234}, Surface::Light); // wide enough to count as a lamp
 		Add(bus, {558, -96, 60}, {562, -60, 80}, Surface::WarmLight);
@@ -5658,9 +5690,21 @@ private:
 		const Frame stop = shops.Foot(-1370, 60, PavementTop);
 		const size_t shelter = Blocks.size();
 		Add(stop, {-155, -125, 232}, {155, 5, 242}, Surface::Steel);
-		Add(stop, {-150, -4, 0}, {150, 2, 31}, Surface::Steel);
-		Add(stop, {-125, -48, 0}, {90, -14, 47}, Surface::Wood);
-		Add(stop, {140, -118, 0}, {154, -4, 34}, Surface::Steel);
+		for (const double x : {-150.0, -3.0, 144.0})
+		{
+			Add(stop, {x, -4, 0}, {x + 6, 2, 232}, Surface::Steel);
+		}
+		Add(stop, {-147, -3, 26}, {147, 1, 31}, Surface::Steel);
+		Add(stop, {-147, -3, 206}, {147, 1, 211}, Surface::Steel);
+		Add(stop, {140, -118, 20}, {154, -4, 34}, Surface::Steel); // around the poster
+		Add(stop, {140, -118, 206}, {154, -4, 220}, Surface::Steel);
+		Add(stop, {140, -118, 0}, {154, -110, 232}, Surface::Steel);
+		Add(stop, {140, -12, 20}, {154, -4, 220}, Surface::Steel);
+		Add(stop, {-125, -48, 42}, {90, -14, 47}, Surface::Wood);
+		for (const double x : {-105.0, 65.0})
+		{
+			Add(stop, {x, -42, 0}, {x + 5, -20, 42}, Surface::Steel);
+		}
 		DressAs(shelter, PropKind::BusStop, stop);
 		Add(stop, {-147, -2, 31}, {144, 0, 206}, Surface::Glass);
 		Add(stop, {145, -110, 34}, {149, -12, 206}, Surface::Light);
@@ -6230,8 +6274,7 @@ private:
 			Add(world, {x - 4, y - 4, -2}, {x + 4, y + 4, 72}, Surface::Steel);
 			DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(world, {x, y, -2}), PropPaint::White, {0.78, 0.78, 1.02});
 			Add(world, {x - 20, y - 18, 75}, {x - 12, y - 10, 85}, Surface::White);
-			Add(world, {x + 55, y - 20, -2}, {x + 95, y + 20, 44}, Surface::Wood);
-			DressAs(Blocks.size() - 1, PropKind::DiningChair, Place(world, {x + 75, y, -2}, Pi));
+			AddDiningChair(Place(world, {x + 75, y, -2}, Pi), PropPaint::Wood);
 			if (Rng.Chance(0.6))
 			{
 				Add(world, {x + 5, y + 60, -2}, {x + 40, y + 78, 26}, Surface::Fabric); // a dropped bag
