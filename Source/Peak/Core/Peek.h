@@ -384,6 +384,8 @@ private:
 /** Keeps the gun out of the wall on its way to an edge, at it and back. Fed once a frame, after CornerPeek. */
 struct CornerCarry
 {
+	static constexpr double SeesCm = 260.0; // beyond the muzzle of a level gun
+
 	double RoomCm = 1e6; // for the high ready
 	bool AtEdge = false; // which it then takes calmly: nothing pushes the gun, it waits at the edge until it is up
 	double BackCm = 0.0; // drawn straight back
@@ -394,8 +396,15 @@ struct CornerCarry
 	{
 		constexpr double Most = 34.0, PerSecond = 25.0;
 		const bool settled = corner.Settled();
+		// A wall that comes nearer is seen coming, or the gun would have to be thrown up in front of it. An edge that the
+		// line crosses is no wall coming: the distance leaps there.
+		constexpr double RaiseSeconds = 0.32, Leap = 1000.0;
+		const double closing = dt > 0.0 ? (LastFree - freeCm) / dt : 0.0;
+		LastFree = freeCm;
+		Closing = closing > Leap || closing < -Leap ? 0.0 : closing > Closing ? closing : std::max(closing, Closing - Leap * 3.0 * dt);
+		const double coming = freeCm - std::max(Closing, 0.0) * RaiseSeconds;
 		// Not more than a gun needs to be level, or raising it again begins late.
-		RoomCm = settled ? reachCm + 25.0 : std::min(corner.RoomFor(freeCm), reachCm + 25.0);
+		RoomCm = settled ? reachCm + 25.0 : Clamp(corner.RoomFor(coming), 0.0, reachCm + 25.0);
 		AtEdge = corner.Near();
 		const double need = settled ? std::max(reachCm - freeCm, 0.0) : 0.0, back = std::min(need, Most);
 		// Along the way of the muzzle, so that it is no faster while it dips.
@@ -408,6 +417,7 @@ struct CornerCarry
 
 private:
 	double Way = 0.0;
+	double LastFree = 1e6, Closing = 0.0;
 };
 
 /**
