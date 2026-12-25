@@ -79,12 +79,12 @@ struct LampLook
 	Vec3 Colour;         // linear. All of them look about as bright at the same strength
 	double Falloff = 2.0; // how fast it fades on the way: at 1 what is near the lamp gets less than twice what the floor gets
 };
-constexpr LampLook CeilingLamp{16.5, 440.0, 1.6, 430.0, {1.0, 0.85, 0.66}, 1.0};
+inline constexpr LampLook CeilingLamp{16.5, 440.0, 1.6, 430.0, {1.0, 0.85, 0.66}, 1.0};
 /** A street lamp hangs at 5.5 m, over pale concrete that throws back more than three times as much as a carpet. What is right for a room burns the
  *  pavement out. So there is a pool of light under it, about as bright as an office floor, and the dark before the next lamp. */
-constexpr LampLook StreetLamp{8.6, 800.0, 1.25, 700.0, {1.0, 0.66, 0.30}}; // sodium
-constexpr LampLook PavementLamp{5.6, 480.0, 0.7, 430.0, {0.80, 0.84, 0.78}}; // over a shop window or in a bus shelter
-constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86}}; // in the bus and the holds, above dark asphalt
+inline constexpr LampLook StreetLamp{8.6, 800.0, 1.25, 700.0, {1.0, 0.66, 0.30}}; // sodium
+inline constexpr LampLook PavementLamp{5.6, 480.0, 0.7, 430.0, {0.80, 0.84, 0.78}}; // over a shop window or in a bus shelter
+inline constexpr LampLook VehicleLamp{14.0, 480.0, 1.2, 430.0, {0.78, 0.84, 0.86}}; // in the bus and the holds, above dark asphalt
 
 /** Everything that hangs level and low, outside the standing towers, is in the street. The third tower leans. */
 inline const LampLook& LookOfLamp(const CityLayout& city, const Vec3& at, const Vec3& up)
@@ -252,17 +252,17 @@ inline std::vector<ParkedCar> FindCars(const CityLayout& city)
 	std::vector<ParkedCar> cars;
 	for (const Block& b : city.Blocks)
 	{
-		if (b.Material == Surface::Glass && std::fabs(b.Half.x - 107.5) < 0.1 && std::fabs(b.Half.y - 78.0) < 0.1 && std::fabs(b.Half.z - 25.5) < 0.1)
+		if (b.Material == Surface::Glass && std::fabs(b.Half.x - 108.5) < 0.1 && std::fabs(b.Half.y - 78.0) < 0.1 && std::fabs(b.Half.z - 25.0) < 0.1)
 		{
 			ParkedCar car;
 			car.At = b.Box;
-			car.At.Origin = b.Box.ToWorld({12.5, 0, -112.5});
+			car.At.Origin = b.Box.ToWorld({16.5, 0, -113});
 			cars.push_back(car);
 		}
 	}
 	for (ParkedCar& car : cars)
 	{
-		const Vec3 lamp = car.At.ToWorld({226.5, -65, 62.5});
+		const Vec3 lamp = car.At.ToWorld({222.5, -68, 65});
 		for (const Block& b : city.Blocks)
 		{
 			car.LightsOn = car.LightsOn || (b.Material == Surface::WarmLight && Length(b.Box.Origin - lamp) < 5.0);

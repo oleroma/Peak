@@ -5,6 +5,7 @@
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
+#include "PhysicsEngine/BodySetup.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPeakAssets, Log, All);
 
@@ -60,4 +61,23 @@ USkeletalMesh* PeakAssets::Person(const FString& Id)
 UMaterialInterface* PeakAssets::Surface(const FString& Id)
 {
 	return PeakAssetsDetail::Find<UMaterialInterface>(TEXT("MI_"), Id, FString());
+}
+
+UStaticMesh* PeakAssets::Block()
+{
+	static const TCHAR* const Package = TEXT("/Game/Peak/SM_Block");
+	UStaticMesh* Cube = FPackageName::DoesPackageExist(Package) ? LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Peak/SM_Block.SM_Block")) : nullptr;
+	if (!Cube)
+	{
+		UE_LOG(LogPeakAssets, Warning, TEXT("No %s, so Lumen does not see walls and floors. Opening the project in the editor makes it"), Package);
+		return nullptr;
+	}
+	// Everybody stands on it. One that has the wrong size or cannot be stood on is worse than none.
+	const UBodySetup* Body = Cube->GetBodySetup();
+	if (!Body || Body->AggGeom.GetElementCount() == 0 || !Cube->GetBounds().BoxExtent.Equals(FVector(50.0), 0.5))
+	{
+		UE_LOG(LogPeakAssets, Warning, TEXT("%s is not a solid cube of 100 cm, so the engine's own is drawn"), Package);
+		return nullptr;
+	}
+	return Cube;
 }
