@@ -552,7 +552,7 @@ void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Conditi
 		UnCrouch();
 	}
 	double& Down = Pose.Lean.Posture.Down;
-	Down = Condition.Conscious ? FMath::FInterpTo(Down, Condition.CanStand ? 0.0 : 1.0, DeltaSeconds, 7.0) : Down;
+	Down = Condition.Conscious ? Seat.Update(!Condition.CanStand, DeltaSeconds) : Down;
 	if (Down > 0.0)
 	{
 		constexpr double Bent = 30.0, Stretched = 85.0;
@@ -759,6 +759,13 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Stature = LookOf(LookIndex).Stature;
 	In.StrideCm = Motion.StrideLength;
 	In.StridePhase = Motion.StridePhase;
+	const WeaponAction& Gunfire = Guns[static_cast<int32>(Held)];
+	In.Alive = Vitals.Alive() && !Vitals.Dying();
+	In.Grip = !Condition.Conscious && Vitals.Dying() && IsArmed() && Reaction.Gripping();
+	In.Busy = Intent.bTrigger || bTriggerWas || Reaction.FingerClamped() || Vitals.Treating() || Gunfire.Reloading() || (IsArmed() && !Handling.Ready());
+	In.Nurses = !IsPlayerControlled();
+	In.Weak = 1.0 - Condition.Vision;
+	In.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
 	// Joints of a falling body ask from up to 60 cm above the floor they will lie on.
 	const double Below = Condition.Conscious ? 60.0 : 160.0;
 	Stride.Update(Pose, In, DeltaSeconds, [this, Below](double X, double Y, double Near)
@@ -803,7 +810,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 
 	const bool bClamped = Reaction.FingerClamped() && (Condition.Conscious || Vitals.Dying());
 	// Whoever goes down lets go of the gun, unless the finger is clamped on it.
-	const bool bHolds = IsArmed() && (Condition.Conscious || bClamped);
+	const bool bHolds = IsArmed() && (Condition.Conscious || (Vitals.Dying() && Reaction.Gripping()));
 	Grasp = FMath::FInterpTo(Grasp, bHolds && Handling.InHand() ? 1.0 : 0.0, DeltaSeconds, 8.0);
 	const bool bTrigger = IsArmed() && Handling.Ready() && ((Intent.bTrigger && Condition.Conscious) || bClamped);
 	if (bTrigger && Vitals.Treating())
@@ -891,9 +898,25 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 			Offset += Peak::ToUnreal(Motion.GunShift) * Loose;
 			Carried += FRotator(Motion.GunPitchDeg, Motion.GunYawDeg, Motion.GunRollDeg) * Loose;
 		}
+		else if (Condition.Conscious)
+		{
+			// With the other hand on a wound the gun sinks until it is needed.
+			const double Rests = Pose.Bones.Off[0] * (1.0 - Ads);
+			Offset += FVector(-3.0, 2.0, -8.0) * Rests;
+			Carried += FRotator(-26.0, -12.0, 0.0) * Rests;
+		}
 		// An aimed gun cants about the line of sight as the body leans, which never moves what the sights cover.
 		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max(Ads, Corner.Holding())).Quaternion();
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Carried.Quaternion() * InView.GetRotation());
+		Cramped = Condition.Conscious ? 0.0 : FMath::Min(Cramped + DeltaSeconds / 0.2, 1.0);
+		if (Cramped > 0.0)
+		{
+			// Whoever falls dying does not aim any more: the gun goes where the hand goes.
+			const ShapeFrame Fist = GunInHand(Pose.Bones, ShownGun, Reaction.YawDeg(), Reaction.PitchDeg());
+			const FQuat FistTurn = Frame.GetRotation() * FMatrix(Peak::ToUnreal(Fist.X), Peak::ToUnreal(Fist.Y), Peak::ToUnreal(Fist.Z), FVector::ZeroVector).ToQuat();
+			const FVector FistAt = Frame.TransformPosition(Peak::ToUnreal(Fist.Origin));
+			WeaponRoot->SetWorldLocationAndRotation(FMath::Lerp(WeaponRoot->GetComponentLocation(), FistAt, Cramped), FQuat::Slerp(WeaponRoot->GetComponentQuat(), FistTurn, Cramped));
+		}
 	}
 	ShowHandling();
 	FlyCases(DeltaSeconds);
@@ -1063,6 +1086,10 @@ void APeakCharacter::Fire(const Function& Condition)
 	const double Rise = ZeroAngleRad(Round, 0.0, Spec.ZeroRangeM);
 	FVector Bore = (Zero - Muzzle).GetSafeNormal();
 	Bore = FQuat(View.GetRightVector(), -Rise).RotateVector(Bore);
+	if (!Condition.Conscious)
+	{
+		Bore = WeaponRoot->GetForwardVector(); // nobody aims: it goes where the barrel points
+	}
 
 	FHitResult Wall;
 	const auto Blocked = [this, &Wall](const FVector& From, const FVector& To) { return GetWorld()->LineTraceSingleByChannel(Wall, From, To, ECC_Visibility); };
@@ -1117,6 +1144,8 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Gun = {Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
 		Grip.Id = ShownGun;
 		Grip.Firmness = Grasp;
+		Grip.Off[0] = Pose.Bones.Off[0];
+		Grip.Off[1] = Pose.Bones.Off[1];
 		const GunPose& Gunwork = Handling.Pose();
 		Grip.Left = &Gunwork.Left;
 		HoldGun(Pose, Grip);

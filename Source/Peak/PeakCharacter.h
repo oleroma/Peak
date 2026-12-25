@@ -190,6 +190,7 @@ private:
 	PeakCore::LeanWeight GunWeight;
 	PeakCore::BodyMotion Motion;
 	PeakCore::Gait Stride;
+	PeakCore::Sinking Seat;                        // to the floor, when a leg gives way
 	PeakCore::WeaponMotion Handling;
 	PeakCore::WeaponId ShownGun = PeakCore::WeaponId::M4A1; // differs from Held while one is put away for the other
 	bool bGunOut = true;
@@ -219,6 +220,7 @@ private:
 	int32 LookIndex = 0;                           // of PeakCore::LookOf
 	int32 Hands[2] = {-1, -1};                     // left and right, as drawn now: a HandShape, or 100 and the gun for a hand with its magazine
 	double Grasp = 0.0;                            // 1 with both hands on the gun, 0 when they have let go
+	double Cramped = 0.0;                          // 1 when only a dying hand still holds the gun
 
 	uint32 Owned = ~0u;                            // one bit per weapon
 	double Ads = 0.0;

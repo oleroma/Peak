@@ -293,7 +293,7 @@ void TestFalls()
 			const Vec3 now = w.World(w.Pose.Bones.Chest.Point({0, 0, 130}));
 			EXPECT(Length(now - last) < 22.0); // falls, and never jumps
 			last = now;
-			if (seconds < (w.Slope > 0.0 ? 1.4 : 1.2)) // who runs down a slope is still falling after the first second
+			if (seconds < (w.Slope > 0.0 ? 1.9 : 1.6)) // a collapse takes about a second, and a runner slides on
 			{
 				downAt = now;
 			}
@@ -451,6 +451,190 @@ void TestReactions()
 	}
 }
 
+/** Falls take the time that weight needs, end on the floor, and tell the living from the dead. */
+void TestCollapse()
+{
+	const auto low = [](const BodyPose& pose)
+	{
+		double least = 1e9;
+		for (const auto& part : BodyZones(pose))
+		{
+			least = std::min(least, std::min(part.A.z, part.B.z) - part.Radius);
+		}
+		return least;
+	};
+	double soonest = 1e9, latest = 0.0, mean = 0.0, deepest = 0.0, floating = 0.0, jump = 0.0, whip = 0.0;
+	int falls = 0;
+	for (const Zone where : {Zone::Thorax, Zone::Head, Zone::Abdomen})
+	{
+		for (int k = 0; k < 48; ++k)
+		{
+			Walker w = Make(k % 4 == 1 ? Case{{500, 0, 0}, 0, 1, 0, 0, 0} : k % 4 == 2 ? Case{{140, 0, 0}, 0, 1, 0, 0, 0} : Case{{}, 0, 1, 0, 0, 0});
+			for (int i = 0; i < 80 + 7 * k; ++i)
+			{
+				w.Step(1.0 / 60.0);
+			}
+			w.Body.Hit(where, {std::cos(k * 1.3), std::sin(k * 1.3), 0}, 1.0);
+			w.In.Conscious = w.In.Alive = false;
+			const double hips = w.Pose.Bones.Pelvis.Point({0, 0, 95}).z, chest = w.Pose.Bones.Chest.Point({0, 0, 130}).z;
+			double down = 0.0;
+			BodyBones last = w.Pose.Bones;
+			for (int i = 1; i <= 300; ++i)
+			{
+				const double t = i / 60.0;
+				w.In.Grip = where == Zone::Thorax && k % 2 == 0 && t < .9;
+				if (w.In.Grip && i % 5 == 0)
+				{
+					w.Body.Kick(2.0);
+				}
+				w.Step(1.0 / 60.0);
+				const BodyBones& b = w.Pose.Bones;
+				// Gravity and the little that a stride or the bullet had downwards.
+				const double free = 490.5 * t * t + 70.0 * t + 3.0;
+				EXPECT(b.Pelvis.Point({0, 0, 95}).z > hips - free);
+				EXPECT(b.Chest.Point({0, 0, 130}).z > chest - free);
+				down = down <= 0.0 && b.Chest.Point({0, 0, 130}).z < 36.0 ? t : down;
+				for (int s = 0; s < 2; ++s)
+				{
+					jump = std::max({jump, Length(b.Leg[s][1] - last.Leg[s][1]), Length(b.Leg[s][2] - last.Leg[s][2]), Length(b.FreeElbow[s] - last.FreeElbow[s]), Length(b.Shoulder[s] - last.Shoulder[s])});
+					whip = std::max(whip, t > .4 ? b.Leg[s][2].z - std::max(b.Leg[s][0].z, 10.0) : 0.0);
+				}
+				last = b;
+			}
+			EXPECT(down > (where == Zone::Head ? .5 : .55) && down < 1.5);
+			soonest = std::min(soonest, down);
+			latest = std::max(latest, down);
+			mean += down;
+			++falls;
+			const double lies = low(w.Pose);
+			deepest = std::min(deepest, lies);
+			floating = std::max(floating, lies);
+			EXPECT(w.Body.AtRest());
+			// The dead do not move any more.
+			const Vec3 head = w.Pose.Bones.Head.Origin, hand = w.Pose.Bones.FreeHand[0].Origin;
+			for (int i = 0; i < 60; ++i)
+			{
+				w.Step(1.0 / 60.0);
+			}
+			EXPECT(Length(w.Pose.Bones.Head.Origin - head) + Length(w.Pose.Bones.FreeHand[0].Origin - hand) < .01);
+		}
+	}
+	std::printf("  collapse: chest down after %.2f to %.2f s, %.2f on average; lies %.1f cm in the floor to %.1f above it; joints move %.0f cm a frame at most, feet %.0f above the hips\n", soonest, latest, mean / falls, -deepest, floating, jump, whip);
+	EXPECT(mean / falls > .7 && mean / falls < 1.2);
+	EXPECT(floating < 2.0 && deepest > -4.5); // the capsules are thicker than wrists and ankles
+	EXPECT(jump < 24.0); // a hand or foot that whips round
+	EXPECT(whip < 35.0);
+}
+
+/** Somebody with a shot leg sits down in the time it takes, and is never still while he lives. */
+void TestWounded()
+{
+	Walker w;
+	w.In.Hold = 1;
+	w.In.Nurses = true;
+	for (int i = 0; i < 90; ++i)
+	{
+		w.Step(1.0 / 60.0);
+	}
+	w.Body.Hit(Zone::RightLeg, {-1, 0, 0}, 1.0);
+	w.In.Limp = .8;
+	w.In.LimpSide = 1;
+	w.In.Effort = .8;
+	Sinking sinking;
+	double drop = 0.0, was = 0.0, speed = 0.0, seconds = 0.0;
+	Vec3 heads[2] = {{1e9, 1e9, 1e9}, {-1e9, -1e9, -1e9}};
+	BodyBones last = w.Pose.Bones;
+	double jump = 0.0, still = 0.0, longest = 0.0;
+	const auto wound = [&] { return (w.Pose.Bones.Leg[1][0] + w.Pose.Bones.Leg[1][1]) * .5; };
+	for (int i = 0; i < 420; ++i)
+	{
+		w.Pose.Lean.Posture.Down = drop = sinking.Update(true, 1.0 / 60.0);
+		seconds += drop < .98 ? 1.0 / 60.0 : 0.0;
+		const double now = (drop - was) * 82.0 * 60.0;
+		EXPECT(now - speed < 981.0 / 60.0 + .5);
+		speed = now;
+		was = drop;
+		w.In.BloodLoss = i / 420.0 * .3;
+		w.Step(1.0 / 60.0);
+		const BodyBones& b = w.Pose.Bones;
+		const double moved = Length(b.Head.X - last.Head.X) * 20.0 + Length(b.Chest.Point({0, 0, 130}) - last.Chest.Point({0, 0, 130}));
+		if (i > 100)
+		{
+			still = moved < .02 ? still + 1.0 / 60.0 : 0.0;
+			longest = std::max(longest, still);
+			const Vec3 nose = b.Head.Point({12, 0, 165});
+			heads[0] = {std::min(heads[0].x, nose.x), std::min(heads[0].y, nose.y), std::min(heads[0].z, nose.z)};
+			heads[1] = {std::max(heads[1].x, nose.x), std::max(heads[1].y, nose.y), std::max(heads[1].z, nose.z)};
+			EXPECT(b.Off[0] > .8 && b.Off[1] == 0.0); // one hand on the wound, the other one on the gun
+			EXPECT(Length(b.FreeHand[0].Origin - wound()) < 26.0);
+		}
+		jump = std::max({jump, Length(b.Leg[0][2] - last.Leg[0][2]), Length(b.Leg[1][2] - last.Leg[1][2]), Length(b.FreeHand[0].Origin - last.FreeHand[0].Origin)});
+		last = b;
+	}
+	EXPECT(seconds > .6 && seconds < 1.0);
+	EXPECT(jump < 14.0); // the hand on its way to the wound
+	EXPECT(longest < .15);
+	EXPECT(Length(heads[1] - heads[0]) > 4.0);
+	for (const auto& part : BodyZones(w.Pose))
+	{
+		EXPECT(std::min(part.A.z, part.B.z) > 1.0);
+	}
+	// Both hands go back to the gun to shoot.
+	w.In.Busy = true;
+	for (int i = 0; i < 40; ++i)
+	{
+		w.Step(1.0 / 60.0);
+	}
+	EXPECT(w.Pose.Bones.Off[0] < .1);
+	// Out of the sitting pose he sinks without a jump, and still breathes.
+	w.In.Busy = false;
+	w.In.Conscious = false;
+	last = w.Pose.Bones;
+	double least = 1e9, most = -1e9;
+	for (int i = 0; i < 700; ++i)
+	{
+		w.Step(1.0 / 60.0);
+		EXPECT(Length(w.Pose.Bones.Chest.Point({0, 0, 130}) - last.Chest.Point({0, 0, 130})) < 9.0);
+		last = w.Pose.Bones;
+		if (i > 400)
+		{
+			least = std::min(least, last.Chest.Origin.z);
+			most = std::max(most, last.Chest.Origin.z);
+		}
+	}
+	EXPECT(most - least > .5 && most - least < 2.0);
+	std::printf("  out cold: the chest rises %.2f cm\n", most - least);
+	std::printf("  wounded: sits after %.2f s, never still for more than %.2f s, the head moves within %.0f cm, joints %.1f cm a frame\n", seconds, longest, Length(heads[1] - heads[0]), jump);
+}
+
+/** The gun of a dying man stays in his hand and out of the floor. */
+void TestCrampedHand()
+{
+	Walker w;
+	w.In.Hold = 1;
+	for (int i = 0; i < 60; ++i)
+	{
+		w.Step(1.0 / 60.0);
+	}
+	w.Body.Hit(Zone::Thorax, {-1, 0, 0}, 1.0);
+	w.In.Conscious = w.In.Alive = false;
+	w.In.Grip = true;
+	for (int i = 0; i < 80; ++i)
+	{
+		w.Step(1.0 / 60.0);
+		const ShapeFrame gun = GunInHand(w.Pose.Bones, WeaponId::M4A1, 40.0 * std::sin(i * .3), 30.0 * std::cos(i * .2));
+		EXPECT(gun.Point({50, 0, 0}).z > -4.0);
+		GunHold hold;
+		hold.Gun = gun;
+		hold.Firmness = 1.0;
+		hold.Off[0] = w.Pose.Bones.Off[0];
+		hold.Off[1] = w.Pose.Bones.Off[1];
+		BodyPose shown = w.Pose;
+		HoldGun(shown, hold);
+		EXPECT(i < 8 || Length(shown.Bones.Wrist[1] - w.Pose.Bones.FreeHand[1].Origin) < 1.0);
+	}
+}
+
 void TestCost()
 {
 	std::vector<Walker> crowd;
@@ -487,6 +671,9 @@ int main()
 	TestTurning();
 	TestFirstStep();
 	TestFalls();
+	TestCollapse();
+	TestWounded();
+	TestCrampedHand();
 	TestHitsWhatIsSeen();
 	TestReactions();
 	TestCost();
