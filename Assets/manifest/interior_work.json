@@ -931,26 +931,26 @@
     [
      "White",
      [
-      -21.0,
-      -18.0,
+      -19.0,
+      -13.0,
       40.0
      ],
      [
-      21.0,
-      22.0,
-      46.0
+      19.0,
+      24.0,
+      47.0
      ]
     ],
     [
      "White",
      [
-      -24.0,
-      -24.0,
-      62.0
+      -25.0,
+      -23.0,
+      63.0
      ],
      [
-      24.0,
-      -17.0,
+      25.0,
+      -12.0,
       79.0
      ]
     ]
@@ -1030,40 +1030,40 @@
     [
      "Fabric",
      [
-      -26.0,
-      -22.0,
-      38.0
+      -27.0,
+      -20.0,
+      41.0
      ],
      [
-      26.0,
-      32.0,
-      50.0
+      28.0,
+      36.0,
+      52.0
      ]
     ],
     [
      "Fabric",
      [
       -27.0,
-      -37.0,
-      50.0
+      -35.0,
+      52.0
      ],
      [
-      27.0,
-      -20.0,
+      29.0,
+      -21.0,
       92.0
      ]
     ],
     [
      "Steel",
      [
-      -5.0,
-      -5.0,
+      -4.0,
+      -4.0,
       0.0
      ],
      [
-      5.0,
-      5.0,
-      38.0
+      4.0,
+      4.0,
+      41.0
      ]
     ]
    ],
@@ -1246,20 +1246,20 @@
      ],
      [
       22.0,
-      26.0,
-      46.0
+      27.0,
+      47.0
      ]
     ],
     [
      "White",
      [
       -22.0,
-      -27.0,
-      46.0
+      -25.0,
+      47.0
      ],
      [
       22.0,
-      -18.0,
+      -14.0,
       79.0
      ]
     ]
@@ -1345,40 +1345,40 @@
     [
      "Fabric",
      [
+      -22.0,
       -23.0,
-      -20.0,
-      40.0
+      43.0
      ],
      [
+      22.0,
       23.0,
-      24.0,
-      52.0
+      54.0
      ]
     ],
     [
      "Fabric",
      [
       -22.0,
-      -28.0,
-      60.0
+      -25.0,
+      58.0
      ],
      [
       22.0,
-      -18.0,
+      -14.0,
       102.0
      ]
     ],
     [
      "Steel",
      [
-      -5.0,
-      -5.0,
+      -4.0,
+      -2.0,
       0.0
      ],
      [
-      5.0,
-      5.0,
-      40.0
+      4.0,
+      6.0,
+      43.0
      ]
     ]
    ],
@@ -1457,40 +1457,40 @@
     [
      "Fabric",
      [
-      -24.0,
+      -21.0,
       -20.0,
-      36.0
+      38.0
      ],
      [
-      24.0,
-      24.0,
-      48.0
+      22.0,
+      25.0,
+      49.0
      ]
     ],
     [
      "Fabric",
      [
-      -20.0,
-      -26.0,
-      52.0
+      -17.0,
+      -21.0,
+      50.0
      ],
      [
-      20.0,
-      -15.0,
+      18.0,
+      -10.0,
       90.0
      ]
     ],
     [
      "Steel",
      [
-      -5.0,
-      -5.0,
+      -4.0,
+      -1.0,
       0.0
      ],
      [
+      4.0,
       5.0,
-      5.0,
-      36.0
+      38.0
      ]
     ]
    ],
@@ -1569,40 +1569,66 @@
     [
      "Fabric",
      [
-      -31.0,
-      -26.0,
-      30.0
+      -27.0,
+      -20.0,
+      33.0
      ],
      [
-      31.0,
-      28.0,
-      44.0
+      27.0,
+      26.0,
+      46.0
      ]
     ],
     [
      "Fabric",
      [
-      -30.0,
-      -30.0,
-      44.0
+      -24.0,
+      -27.0,
+      46.0
      ],
      [
-      30.0,
+      24.0,
       -14.0,
       81.0
      ]
     ],
     [
+     "Fabric",
+     [
+      -29.0,
+      -18.0,
+      46.0
+     ],
+     [
+      -22.0,
+      14.0,
+      60.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      22.0,
+      -18.0,
+      46.0
+     ],
+     [
+      29.0,
+      14.0,
+      60.0
+     ]
+    ],
+    [
      "Steel",
      [
-      -5.0,
-      -5.0,
+      -4.0,
+      -4.0,
       0.0
      ],
      [
-      5.0,
-      5.0,
-      30.0
+      4.0,
+      4.0,
+      33.0
      ]
     ]
    ],
@@ -1681,14 +1707,14 @@
     [
      "Fabric",
      [
-      -26.0,
+      -24.0,
       -22.0,
-      36.0
+      37.0
      ],
      [
-      26.0,
-      31.0,
-      47.0
+      24.0,
+      32.0,
+      50.0
      ]
     ],
     [
@@ -1696,11 +1722,11 @@
      [
       -25.0,
       -32.0,
-      47.0
+      50.0
      ],
      [
       25.0,
-      -18.0,
+      -17.0,
       91.0
      ]
     ]
@@ -4144,7 +4170,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     16,
+     37
+    ],
+    "share": 0.7,
+    "reach": 586,
+    "color": [
+     1.0,
+     0.86,
+     0.66
+    ]
+   }
   }
  },
  {
@@ -4252,13 +4292,13 @@
    },
    {
     "path": "Interior/Letterboxes/Letterboxes_color.jpg",
-    "sha256": "bd4beea4397b1fb1b82236de28865804910988c74689630bd3e3a714ab78c690",
-    "bytes": 174609
+    "sha256": "d1cd70db3120f24334b67f7fd09f6823952fc070f145a02357bc0f10fcd02a83",
+    "bytes": 155199
    },
    {
     "path": "Interior/Letterboxes/Letterboxes_orm.jpg",
-    "sha256": "a6bebbfc2f94d42387b995748a440e796ccb3ae3f6fab96ef32885ee4639d9d2",
-    "bytes": 253486
+    "sha256": "eb335bf5d0d731704b3f284d1088d69631a9ed7739ee3b23e893a62856c5f728",
+    "bytes": 242447
    },
    {
     "path": "Interior/Letterboxes/Letterboxes_normal.jpg",
@@ -4338,13 +4378,13 @@
    },
    {
     "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_color.jpg",
-    "sha256": "c2b185d9e0dd8bec7e99157e2e19685c798ac925c96be94dec6ad32764a0e3c9",
-    "bytes": 91435
+    "sha256": "723eedc81d63e943944a17bc377a5a82fd8cd37889e50a98f762f271745eebbd",
+    "bytes": 85786
    },
    {
     "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_orm.jpg",
-    "sha256": "88c365c42675300e2bb9c2431e6d3f32e89897763746dc76e6476684e6b2ea4b",
-    "bytes": 159698
+    "sha256": "1cd680e85ec3f594e14362982e237a5f9bf9124cd3390e8f9044b8f7e9e10d62",
+    "bytes": 156836
    },
    {
     "path": "Interior/LiftDoorsJammed/LiftDoorsJammed_normal.jpg",
@@ -4475,13 +4515,13 @@
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_color.jpg",
-    "sha256": "c84f6a78701bb42f94974486f8b448cbb73790303d7b4d276a7f198998174436",
-    "bytes": 138062
+    "sha256": "6a4e09f3eec5ad8a834fd2a34e50b532932b73913443d2ca9a567347cb7b1038",
+    "bytes": 134305
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_orm.jpg",
-    "sha256": "b481636e3f7ab58989645e6a0284da8ba361729b4e215f94be86c30c40539103",
-    "bytes": 165913
+    "sha256": "711f9f249a3f9297cbf2dc48ee6f98a268c1129c7a8d307b5ab1bca3321b99fe",
+    "bytes": 164357
    },
    {
     "path": "Interior/LiftDoorsOpen/LiftDoorsOpen_normal.jpg",
@@ -4705,13 +4745,13 @@
    },
    {
     "path": "Interior/LiftDoorsShut/LiftDoorsShut_color.jpg",
-    "sha256": "c63868e096ecb7ea09c4d0cffe3cd522a866716e17b94a0b595f56e7df11822e",
-    "bytes": 90679
+    "sha256": "740897b016f26fdbcb526ee6e8cd21785928332e024134e1bf412c196d337f87",
+    "bytes": 73477
    },
    {
     "path": "Interior/LiftDoorsShut/LiftDoorsShut_orm.jpg",
-    "sha256": "7a346acd39ff1957b8be1254586f1400b72a81441f42f1ef64fce864e88852c4",
-    "bytes": 116426
+    "sha256": "26e7a68a53993106b077cc4ee780af80523aae11a7d425148c9bbe3d10ea6158",
+    "bytes": 104259
    },
    {
     "path": "Interior/LiftDoorsShut/LiftDoorsShut_normal.jpg",
@@ -5543,13 +5583,13 @@
    },
    {
     "path": "Interior/LobbyBench/LobbyBench_color.jpg",
-    "sha256": "d433b912497b7af3a4bb06f034e9a241ef0c7de3910a91ce34cfc6a0348a12fd",
-    "bytes": 76281
+    "sha256": "3575c6d7269bac4358035ca3eb778e284b08677fe36b42f58477d2de677bbb72",
+    "bytes": 61998
    },
    {
     "path": "Interior/LobbyBench/LobbyBench_orm.jpg",
-    "sha256": "8b8c2ffe04e57e805c96f12e5c20ab512b32eddb387ea883609526875ba23880",
-    "bytes": 139585
+    "sha256": "b6e317fa053e60dd041249725e31eb75a49a0451343f7b87d0c1e4f4f5b5a6d6",
+    "bytes": 130243
    },
    {
     "path": "Interior/LobbyBench/LobbyBench_normal.jpg",
@@ -5709,27 +5749,53 @@
     [
      "Fabric",
      [
-      -34.0,
-      -30.0,
-      18.0
+      -36.0,
+      -28.0,
+      24.0
      ],
      [
-      34.0,
-      40.0,
+      36.0,
+      42.0,
       46.0
      ]
     ],
     [
      "Fabric",
      [
-      -34.0,
-      -43.0,
+      -35.0,
+      -42.0,
       46.0
      ],
      [
-      34.0,
+      35.0,
       -20.0,
-      86.0
+      87.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -36.0,
+      -20.0,
+      46.0
+     ],
+     [
+      -27.0,
+      20.0,
+      56.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      27.0,
+      -20.0,
+      46.0
+     ],
+     [
+      36.0,
+      20.0,
+      56.0
      ]
     ]
    ],
@@ -5808,14 +5874,14 @@
     [
      "Fabric",
      [
-      -31.0,
       -30.0,
-      20.0
+      -26.0,
+      32.0
      ],
      [
+      30.0,
       31.0,
-      31.0,
-      44.0
+      46.0
      ]
     ],
     [
@@ -5823,7 +5889,7 @@
      [
       -31.0,
       -31.0,
-      44.0
+      46.0
      ],
      [
       31.0,
@@ -5836,25 +5902,25 @@
      [
       -31.0,
       -20.0,
-      44.0
+      46.0
      ],
      [
-      -22.0,
-      24.0,
-      60.0
+      -23.0,
+      29.0,
+      63.0
      ]
     ],
     [
      "Fabric",
      [
-      22.0,
+      23.0,
       -20.0,
-      44.0
+      46.0
      ],
      [
       31.0,
-      24.0,
-      60.0
+      29.0,
+      63.0
      ]
     ]
    ],
@@ -6046,7 +6112,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.06,
+    "reach": 200,
+    "color": [
+     0.7,
+     0.82,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -6205,7 +6285,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.08,
+    "reach": 200,
+    "color": [
+     0.8,
+     0.9,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -6294,7 +6388,21 @@
   "decor": {
    "solid": [],
    "sight": 1800,
-   "shadow": true
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     10,
+     36
+    ],
+    "share": 0.1,
+    "reach": 221,
+    "color": [
+     0.85,
+     0.92,
+     1.0
+    ]
+   }
   }
  },
  {
@@ -8061,6 +8169,19 @@
       30.0,
       71.0
      ]
+    ],
+    [
+     "Steel",
+     [
+      -56.0,
+      10.0,
+      76.0
+     ],
+     [
+      56.0,
+      20.0,
+      141.0
+     ]
     ]
    ],
    "sight": 6000,
@@ -8878,13 +8999,13 @@
    },
    {
     "path": "Interior/SpeedGate/SpeedGate_color.jpg",
-    "sha256": "07c2701196eba94be4b24e171b8f09a6067ac6926058cde33c1381f03a2bd794",
-    "bytes": 94729
+    "sha256": "2616b6de48f7c01183a4f8cd45924c942d838ca0cb1892c7da8e309fcef6a56c",
+    "bytes": 76326
    },
    {
     "path": "Interior/SpeedGate/SpeedGate_orm.jpg",
-    "sha256": "086f6a705b41cf5a44f1cdc95693b00528de0c9507a60f6404fce9dc66f42b82",
-    "bytes": 159438
+    "sha256": "81966fa8bbaf2dfe9478d1d1a721dde1f88b38e4b5bb8f7362041292038edebf",
+    "bytes": 145245
    },
    {
     "path": "Interior/SpeedGate/SpeedGate_normal.jpg",
@@ -9011,13 +9132,13 @@
    },
    {
     "path": "Interior/SpeedGateNext/SpeedGateNext_color.jpg",
-    "sha256": "09dd8fe46d612e3d68819a1bfc1e3add94573181f7aa2f5a9f1eef39177ee3ab",
-    "bytes": 85794
+    "sha256": "cddb1069625aafdd92d65806866b48847838562bc6d232140d7dc4f4c014504d",
+    "bytes": 67496
    },
    {
     "path": "Interior/SpeedGateNext/SpeedGateNext_orm.jpg",
-    "sha256": "35319ce156170e9bb05d37177ea2d414b680597d8c43ece7a1614ac86435b52b",
-    "bytes": 140720
+    "sha256": "6815e7fd02e29e9c217cbdf205085c8bd87408ab612f24792a277063a047db2c",
+    "bytes": 126442
    },
    {
     "path": "Interior/SpeedGateNext/SpeedGateNext_normal.jpg",
@@ -9131,13 +9252,13 @@
    },
    {
     "path": "Interior/SpeedGateOpen/SpeedGateOpen_color.jpg",
-    "sha256": "a4d26af8d6a2145d6357d016df900a9cf057897a0566e0266b6c6414834f2449",
-    "bytes": 95507
+    "sha256": "619ddd6abf7f57207ba3c35f77ecfbcd363607c98a61fa5767077a4acfcfa7df",
+    "bytes": 76411
    },
    {
     "path": "Interior/SpeedGateOpen/SpeedGateOpen_orm.jpg",
-    "sha256": "35ff44a118facf3f2294d2e31c18260bd071394955ed1080a7d2c75bce4c8502",
-    "bytes": 162803
+    "sha256": "7dfbf77d5e44db9ec30ea4d1606d0c5bc3bfea72249671149e6ab7fc9cdd52d8",
+    "bytes": 148393
    },
    {
     "path": "Interior/SpeedGateOpen/SpeedGateOpen_normal.jpg",

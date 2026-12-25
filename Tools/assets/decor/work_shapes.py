@@ -211,9 +211,9 @@ def stainless(rough=0.3, tone="#ffffff", **more):
     line = sum(numpy.interp(numpy.arange(n), numpy.linspace(0, n, n // wide + 1), numpy.append(v := rng.normal(0, 1, n // wide), v[0])) * k for wide, k in ((1, 0.8), (3, 0.9), (9, 0.7), (40, 0.5)))
     long = _waves(n, 6, rng, 2, 0.5)
     streaks = line[None, :] * (0.6 + 0.8 * long)
-    colour = numpy.clip(178 + streaks * 5.0, 0, 255)[..., None] * numpy.array((0.985, 1.0, 1.012))
+    colour = numpy.clip(178 + streaks * 2.6, 0, 255)[..., None] * numpy.array((0.985, 1.0, 1.012))
     path = art("brushed", Image.fromarray(numpy.clip(colour, 0, 255).astype("uint8")))
-    shine = art("brushed_rough", Image.fromarray(numpy.clip(128 + streaks * 16, 0, 255).astype("uint8")))
+    shine = art("brushed_rough", Image.fromarray(numpy.clip(128 + streaks * 8, 0, 255).astype("uint8")))
     return Look(tone, rough, 1.0, **{"picture": path, "picture_rough": shine, "picture_cm": 90, "vary": 0.012, "dirt": 0.16, "smudge": 0.045, "scratch": 0.12, **more})
 
 
