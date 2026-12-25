@@ -92,6 +92,14 @@ bool UPeakPerson::FindBones()
 	return Found == PersonBones::Count;
 }
 
+void UPeakPerson::RefreshBoneTransforms(FActorComponentTickFunction* TickFunction)
+{
+	if (!TickFunction)
+	{
+		Super::RefreshBoneTransforms(TickFunction);
+	}
+}
+
 void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, const GunHold& Hold, LeftGrip Grip, double DeltaSeconds, bool bArms)
 {
 	LeftHand.Step(Grip, DeltaSeconds);

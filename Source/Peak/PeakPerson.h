@@ -21,6 +21,9 @@ public:
 	/** Frame is the body's in the world, Grip what the left hand does at the gun. Without arms the player does not see their own empty hands. */
 	void Follow(const FTransform& Frame, const PeakCore::BodyPlacements& Places, const PeakCore::GunHold& Hold, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);
 
+	/** The engine's own tick asks for this a second time every frame. It still chooses the level of detail, but the bones only change in Follow. */
+	virtual void RefreshBoneTransforms(FActorComponentTickFunction* TickFunction = nullptr) override;
+
 private:
 	bool FindBones();
 
