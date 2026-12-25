@@ -102,7 +102,7 @@ inline void CityLayout::TearOpen()
 		return index.FindGround(at.x, at.y, at.z - far, at.z - 45.0, ground) ? at.z - ground : far;
 	};
 
-	// Nothing hangs in anybody's way: what would reach lower than a head is shortened, or taken away.
+	// Nothing hangs in anybody's way: what would reach lower than a head is shortened, or taken away. Every floor keeps its torn end.
 	const auto tooLow = [&](Placed& p)
 	{
 		const double far = HangsDown(p.Model);
@@ -121,6 +121,12 @@ inline void CityLayout::TearOpen()
 		const double fits = (free - 196.0) / far;
 		if (free >= 600.0 || fits >= 1.0)
 		{
+			return false;
+		}
+		if (std::strncmp(p.Model, "Street/TornEdge", 15) == 0) // the floor still ends there: a break from which nothing hangs
+		{
+			const bool wide = std::strcmp(p.Model, "Street/TornEdge400B") == 0, other = Luck(p.At.Origin, 43) < 0.5;
+			p.Model = wide ? other ? "Street/TornEdge400C" : "Street/TornEdge400A" : other ? "Street/TornEdge200C" : "Street/TornEdge200A";
 			return false;
 		}
 		p.Scale.z *= fits;
