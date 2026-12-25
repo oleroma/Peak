@@ -671,6 +671,13 @@ PROPERTIES = {"Base": "MP_BASE_COLOR", "Cover": "MP_OPACITY", "Rough": "MP_ROUGH
 tried = set()
 
 
+def connect(node, output, name):
+    """Joins a node to an input of its material. Python knows no names for those of the clear coat."""
+    if name in ("MP_CUSTOM_DATA0", "MP_CUSTOM_DATA1"):
+        return unreal.PeakBake.connect_coat(node, output, name == "MP_CUSTOM_DATA1")
+    return unreal.MaterialEditingLibrary.connect_material_property(node, output, getattr(unreal.MaterialProperty, name))
+
+
 @functools.lru_cache(None)
 def description(name):
     """How peak_assets.import_texture is asked for a picture: the file, its name there, its role, and the largest size."""
@@ -839,7 +846,7 @@ def over(name, recipe):
             shader(material, name, {"Shine": graph.constant(0.5), "Open": graph.constant(1.0), **plain})
             return
         for key, node in plain.items():
-            unreal.MaterialEditingLibrary.connect_material_property(node, "", getattr(unreal.MaterialProperty, PROPERTIES[key]))
+            connect(node, "", PROPERTIES[key])
         material.set_editor_property("tangent_space_normal", False)
     return build
 

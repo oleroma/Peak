@@ -199,7 +199,7 @@ class Graph:
 
     def out(self, source, name):
         node, output = source if isinstance(source, tuple) else (source, "")
-        if not LIB.connect_material_property(node, output, getattr(PROP, name)):
+        if not importlib.import_module("peak_shine").connect(node, output, name):
             raise RuntimeError(f"{name} could not be connected")
 
     def scalar(self, name, default):
