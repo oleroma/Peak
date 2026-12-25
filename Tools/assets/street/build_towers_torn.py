@@ -216,29 +216,30 @@ def sheet(kit, points, thick, slot, tile=None, node="", uv=None, shift=True):
 
 def deck(kit, seed, x0, x1, start, reach, drop):
     """The steel sheets the floor was poured on, 60 cm wide with deep ribs that run out of the building. Each was peeled off
-    on its own: it kinks where it gave way, its ribs are flat in the kink and stiff again behind it."""
+    on its own: it kinks where it gave way, its ribs are flat in the kink and stiff again behind it, and its end is ripped."""
     r = np.random.default_rng(seed + 8)
-    prof = [(0, 0), (6.2, 0), (8.2, 1), (15.8, 1), (17.8, 0)]
+    us = np.arange(0, 60.1, 2.0)
+    ribs = -5.2 * np.interp(us % 20, [0, 5.8, 8.2, 15.8, 18, 20], [0, 0, 1, 1, 0, 0])
     for k in range(int(round((x1 - x0) / 60))):
-        us = np.array([i * 20 + u for i in range(3) for u, _ in prof] + [60.0])
-        ribs = np.array([-5.2 * h for _ in range(3) for _, h in prof] + [0.0])
-        long, fall = reach * r.uniform(.62, 1.12), drop * r.uniform(.5, 1.25)
-        kinks = sorted(r.uniform(.22, .85, 2))
-        share, t = r.uniform(.45, .8), np.unique(np.concatenate([np.linspace(0, 1, 14)] + [np.linspace(c - .07, c + .07, 6) for c in kinks]))
-        # The far end is torn, not cut: one corner is missing, or a rib was ripped open.
-        gone = np.clip(r.uniform(-.5, .5) * (us / 60 - .5) * 2, 0, .4) + .05 * (.5 + .5 * wander(us, seed + k + 4, 6))
-        slant = r.uniform(-.09, .09)
+        long, fall = reach * r.uniform(.5, .82), drop * r.uniform(.5, 1.2)
+        kinks = sorted(r.uniform(.3, .85, 2))
+        share, t = r.uniform(.45, .8), np.unique(np.concatenate([np.linspace(0, 1, 9)] + [np.linspace(c - .07, c + .07, 5) for c in kinks]))
+        # Ripped, not cut: blunt steps where it tore from rib to rib, small teeth on them, and one corner folded back.
+        knots = np.sort(r.uniform(4, 56, 4))
+        step = np.interp(us, np.ravel([[q - 1.2, q + 1.2] for q in knots]), np.repeat(r.uniform(0, .20, 5), 2)[1:-1])
+        gone = step + .035 * (.5 + .5 * wander(us, seed + k + 4, 5))
+        corner, side = np.clip((us - 34) / 26, 0, 1), r.choice([-1, 1])
+        corner = corner if side > 0 else corner[::-1]
         y, z = np.full(len(us), float(start)), np.zeros(len(us))
         rows, was = [], 0.0
         for at in t:
-            here = at + slant * (us / 60 - .5)
-            turn = [np.clip((here - c + .05) / .10, 0, 1) for c in kinks]
-            a = fall * (share * turn[0] + (1 - share) * turn[1]) + .10 * fall * here
-            flat = 1 - .8 * np.maximum(*[np.clip(1 - np.abs(here - c) / .09, 0, 1) for c in kinks])
+            turn = [np.clip((at + .05 * wander(us, seed + k, 30) - c + .05) / .10, 0, 1) for c in kinks]
+            a = fall * (share * turn[0] + (1 - share) * turn[1]) + .10 * fall * at + 1.5 * corner * np.clip((at - .62) / .38, 0, 1)
+            flat = 1 - .6 * np.max([np.clip(1 - np.abs(at - c) / .09, 0, 1) for c in kinks])
             ds = (at - was) * long * (1 - gone)
             y, z, was = y + ds * np.cos(a), z - ds * np.sin(a), at
-            sag = 1.6 * wander(us + 9 * k, seed + 14, 30) * at
-            rows.append(np.stack([x0 + k * 60 + us - .3 + at * long * slant * .4, y + ribs * flat * np.sin(a), z + ribs * flat * np.cos(a) + sag - 25.9 - .3 * (k % 2)], -1))
+            sag = (1.6 * wander(us + 9 * k, seed + 14, 30) + 1.1 * wander(us + 31 * at, seed + 15, 11)) * at
+            rows.append(np.stack([x0 + k * 60 + us - .3, y + ribs * flat * np.sin(a), z + ribs * flat * np.cos(a) + sag - 25.9 - .3 * (k % 2)], -1))
         sheet(kit, np.array(rows), .28, "Deck")
 
 
