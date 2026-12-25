@@ -132,7 +132,7 @@ void TestWholeWay()
 			w, off, stretch, gunNear, passing, armNear, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
 		EXPECT(off < 1.5);
 		EXPECT(wristUp[1] < 56.0); // it was over 100 with the gun as close as the player's own
-		EXPECT(wristUp[0] < (id == WeaponId::Glock17 ? 56.0 : 48.0)); // a palm under a handguard bends up to 70
+		EXPECT(wristUp[0] < (id == WeaponId::Glock17 ? 56.0 : 42.0));
 		EXPECT(stretch < 1.01);
 		EXPECT(gunNear > 3.0); // a vest is that thick
 		EXPECT(passing > 0.0); // the stock leaves the shoulder
@@ -182,7 +182,7 @@ void TestStances()
 			}
 		}
 		std::printf("  gun %d aimed in every posture: wrists %.0f %.0f deg\n", w, wrist[0], wrist[1]);
-		EXPECT(wrist[0] < (pistol ? 58.0 : 54.0));
+		EXPECT(wrist[0] < (pistol ? 58.0 : 48.0));
 		EXPECT(wrist[1] < 66.0);
 	}
 }

@@ -223,6 +223,7 @@ private:
 	bool bExpected = false;                   // the enemy came into view where the gun already pointed
 	bool bWaiting = false;                    // and that still helps the aim
 	double Danger = 0.0;                      // to that enemy, see PeakCore::DangerRate
+	double ShownFor = 0.0; // seconds of this look, see PeakCore::StaysOut
 	double DangerLimit = 1.0;                 // where this finger moves
 	PeakCore::PlaceMemory Places;             // where Watched came out, and how often
 	double Share = 0.0;                       // of Watched that shows

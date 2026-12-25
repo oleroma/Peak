@@ -4,6 +4,8 @@
 #include "Core/Lean.h"
 #include "Core/Screens.h"
 #include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/Font.h"
 #include "Fonts/FontMeasure.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Framework/Application/SlateApplication.h"
@@ -12,7 +14,6 @@
 #include "PeakPlayerController.h"
 #include "PeakStory.h"
 #include "Rendering/SlateRenderer.h"
-#include "Styling/CoreStyle.h"
 
 using namespace PeakCore;
 
@@ -37,7 +38,8 @@ static FString Text(const std::string& Words)
 static FSlateFontInfo Font(double Pixels, Face Weight)
 {
 	const FName Name = Weight == Face::Bold ? FName(TEXT("Bold")) : Weight == Face::Light ? FName(TEXT("Light")) : FName(TEXT("Regular"));
-	return FCoreStyle::GetDefaultFontStyle(Name, static_cast<float>(Pixels / LinesPerEm * 0.75)); // in points, at 96 to the inch
+	// The same Roboto as FCoreStyle's, but as an asset: the canvas draws nothing at all from a font without one.
+	return FSlateFontInfo(GEngine->GetLargeFont(), static_cast<float>(Pixels / LinesPerEm * 0.75), Name); // in points, at 96 to the inch
 }
 
 static const char* CauseText(CauseOfDeath Cause)
@@ -97,7 +99,7 @@ void APeakHud::DrawHUD()
 
 void APeakHud::Paint(const Sheet& Page)
 {
-	for (const Mark& Entry : Page.Marks)
+	for (const PeakCore::Mark& Entry : Page.Marks) // every engine object has a Mark of its own
 	{
 		const FLinearColor Ink(static_cast<float>(Entry.Ink.R), static_cast<float>(Entry.Ink.G), static_cast<float>(Entry.Ink.B), static_cast<float>(Entry.Ink.A));
 		if (Entry.Words.empty())

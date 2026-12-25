@@ -711,7 +711,7 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 		const APeakGameMode* Game = APeakGameMode::Get(this);
 		if (Game && Game->Sound())
 		{
-			Game->Sound()->Thud(MuzzleLocation(), 0.12f);
+			Game->Sound()->GunTouch(Held, MuzzleLocation());
 		}
 	}
 }

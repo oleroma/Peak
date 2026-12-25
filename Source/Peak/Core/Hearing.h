@@ -259,7 +259,7 @@ private:
 class PlaceClock
 {
 public:
-	enum class Event { None, Siren, Alarm, Thud, Creak, Debris, Fight, Helicopter, Blast, Count };
+	enum class Event { None, Siren, Alarm, Thud, Creak, Debris, Fight, Helicopter, Count }; // the blasts belong to the flashes, see DistantFlash
 
 	explicit PlaceClock(uint64_t seed) : Rng(seed), Wait(Rng.Range(8.0, 16.0)) {}
 	/** A shot: the city holds its breath, and whoever survives hears the silence. */
@@ -280,10 +280,10 @@ public:
 		if (Rng.Chance(0.5))
 		{
 			const double which = Rng.Unit();
-			Event far = which < 0.55 ? Event::Fight : which < 0.82 ? Event::Blast : Event::Helicopter;
-			far = far != Last ? far : far == Event::Fight ? Event::Blast : Event::Fight;
+			Event far = which < 0.72 ? Event::Fight : Event::Helicopter;
+			far = far != Last ? far : far == Event::Fight ? Event::Creak : Event::Fight;
 			Last = far;
-			Wait = Rng.Range(12.0, 30.0) + (far == Event::Helicopter ? 16.0 : far == Event::Fight ? 8.0 : 3.0);
+			Wait = Rng.Range(12.0, 30.0) + (far == Event::Helicopter ? 16.0 : 8.0);
 			return far;
 		}
 		Event next = pick < 0.22 ? Event::Thud : pick < 0.62 ? Event::Creak : pick < 1.0 ? Event::Debris : pick < 1.0 + 0.9 * alive ? Event::Siren : Event::Alarm;

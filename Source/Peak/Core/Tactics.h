@@ -107,7 +107,7 @@ public:
  */
 inline double FillLight(double light, double distanceCm)
 {
-	constexpr double Full = 0.6; // about what the walls of a lit office shine with
+	constexpr double Full = 0.36; // more, and people have no dark side and look pasted in
 	return Full * Ramp(light, 0.3, 1.0) * Lerp(1.0, 0.3, Ramp(distanceCm, 400.0, 2000.0));
 }
 

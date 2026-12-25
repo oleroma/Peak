@@ -35,4 +35,8 @@ target_include_directories(peak_fight_tests BEFORE PRIVATE fight/unreal)
 if(NOT MSVC)
   target_compile_options(peak_fight_tests PRIVATE -Wall -Wextra -Wshadow)
 endif()
+if(MSVC)
+  # Its names of functions say who may call them, so both sides have to see the same, as the test opens them all.
+  set_source_files_properties(${fight}/PeakBot.cpp PROPERTIES COMPILE_DEFINITIONS "private=public;protected=public;_ALLOW_KEYWORD_MACROS")
+endif()
 add_test(NAME fight COMMAND peak_fight_tests)
