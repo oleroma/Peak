@@ -54,6 +54,15 @@ public:
 		LookYaw = yawDeg;
 	}
 
+	/** From now on he goes where a recorded person went, and does what they did. A null pointer gives him back to the bot. Waiting, he is held in the first frame. */
+	void Retrace(const MotionBank* bank, const MotionBank::Clip* clip, bool waits = false)
+	{
+		Bank = bank;
+		Played = clip;
+		Frames = 0.0;
+		Waits = waits;
+	}
+
 	void Step(const Orders& orders, double dt)
 	{
 		// APeakBot::Tick. Whoever is down wants nothing.
@@ -61,7 +70,7 @@ public:
 		if (Vitals.Conscious() && !Fainted)
 		{
 			double yaw = 0.0, pitch = 0.0;
-			Neck.Step(std::remainder(orders.LookYawDeg - LookYaw, 360.0), orders.LookPitchDeg - LookPitch, orders.TurnSpeed, orders.TurnPush, dt, yaw, pitch);
+			Neck.Step(Played ? 0.0 : std::remainder(orders.LookYawDeg - LookYaw, 360.0), orders.LookPitchDeg - LookPitch, orders.TurnSpeed, orders.TurnPush, dt, yaw, pitch);
 			LookYaw += yaw;
 			LookPitch += pitch;
 			const Vec3 missing = orders.Way - Steps;
@@ -77,7 +86,20 @@ public:
 
 		// The movement component, then APeakCharacter::Tick.
 		Low = WantsLow;
-		Walk(dt);
+		if (Played)
+		{
+			const double passes = Waits ? 0.0 : dt;
+			Frames += passes * Bank->FramesPerSecond();
+			Theirs = Bank->At(*Played, Frames);
+			LookYaw += Theirs.Going.z * passes;
+			const double c = std::cos(LookYaw * DegToRad), s = std::sin(LookYaw * DegToRad);
+			Moving = {Theirs.Going.x * c - Theirs.Going.y * s, Theirs.Going.x * s + Theirs.Going.y * c, 0};
+			Place += Moving * passes;
+		}
+		else
+		{
+			Walk(dt);
+		}
 		const double speed = Speed();
 		Vitals.Update(dt, Clamp((speed - 150.0) / (SprintSpeed - 150.0), 0.0, 1.0));
 		Reaction.Update(dt);
@@ -274,6 +296,8 @@ private:
 		in.Stature = Stature;
 		in.StrideCm = Motion.StrideLength;
 		in.StridePhase = Motion.StridePhase;
+		in.Recorded = Played ? &Theirs : nullptr;
+		in.Follow = Played ? 1.0 : 0.0;
 		in.Alive = Vitals.Alive() && !Vitals.Dying();
 		in.Grip = !condition.Conscious && Vitals.Dying() && Reaction.Gripping();
 		in.Busy = Wish.Trigger || TriggerWas || Reaction.FingerClamped() || busy;
@@ -327,7 +351,7 @@ private:
 
 		const ShapeFrame body = Frame();
 		const Vec3 eye = body.Point(Pose.EyePoint() + Motion.HeadShift);
-		const Vec3 look{Clamp(LookPitch + Recoil.PitchDeg(), -89.0, 89.0), LookYaw + Recoil.YawDeg(), Leaning.AngleDeg + Motion.ViewRollDeg};
+		const Vec3 look{Clamp(LookPitch + Recoil.PitchDeg(), -89.0, 89.0), LookYaw + Recoil.YawDeg() + Pose.TurnedDeg, Leaning.AngleDeg + Motion.ViewRollDeg};
 		const ShapeFrame view = TurnedFrame({}, look);
 		const ShapeFrame seen = Pose.Bones.Limp > 0.0 ? Turning(view, OnlyTurn(body.Inside({{}, Pose.Bones.Head.X, Pose.Bones.Head.Y, Pose.Bones.Head.Z})), Pose.Bones.Limp) : view;
 		const ShapeFrame aim = seen.Inside(TurnedFrame({}, {SwayPitch + Reaction.PitchDeg(), SwayYaw + Reaction.YawDeg(), 0}));
@@ -443,6 +467,11 @@ private:
 		Bones = PosePerson(both, LeftHand);
 	}
 
+	const MotionBank* Bank = nullptr;
+	const MotionBank::Clip* Played = nullptr;
+	double Frames = 0.0;
+	bool Waits = false;
+	MotionFrame Theirs;
 	WeaponId Id;
 	double Stature;
 	std::mt19937 Dice;
