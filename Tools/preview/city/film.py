@@ -66,13 +66,13 @@ def tone(ap1, shoulder_height):
     return np.maximum(grey + (shown - grey) * 0.93, 0.0)
 
 
-def grade(ap1):
+def grade(ap1, contrast):
     """The numbers of PeakSky.cpp: a little less colour, more contrast, cold shadows, warm lights."""
     luma = (ap1 @ LUMA)[..., None]
 
     def corrected(gain):
         work = np.maximum(luma + (ap1 - luma) * 0.93, 0.0)
-        return (work / 0.18) ** 1.05 * 0.18 * np.array(gain)
+        return (work / 0.18) ** contrast * 0.18 * np.array(gain)
     shadows, lights = 1.0 - smoothstep(0.0, 0.09, luma), smoothstep(0.5, 1.0, luma)
     return corrected((0.93, 1.0, 1.06)) * shadows + corrected((1.0, 1.0, 1.0)) * (1.0 - shadows - lights) + corrected((1.04, 1.0, 0.95)) * lights
 
@@ -120,7 +120,7 @@ def local_exposure(colour, highlights, shadows):
     return colour * np.exp2(base * (np.where(base > 0.0, highlights, shadows) - 1.0))[..., None]
 
 
-def develop(light, ev=0.0, bloom_strength=0.34, vignette=0.5, graded=True, highlights=1.0, shadows=1.0, shoulder=0.26):
+def develop(light, ev=0.0, bloom_strength=0.34, vignette=0.5, graded=True, highlights=1.0, shadows=1.0, shoulder=0.26, contrast=1.05):
     """Numbers from 0 to 1, ready to be saved."""
     colour = np.maximum(light[..., :3], 0.0) / (1.2 * 2.0 ** ev)
     if highlights < 1.0 or shadows < 1.0:
@@ -139,7 +139,7 @@ def develop(light, ev=0.0, bloom_strength=0.34, vignette=0.5, graded=True, highl
     amount = (1.0 - np.exp2(-4.0 * distance)) * (1.0 - np.exp2(-4.0 * luma * luma))
     ap1 = ap1 + (turn(ap1, EXPAND) - ap1) * amount[..., None]
     if graded:
-        ap1 = grade(ap1)
+        ap1 = grade(ap1, contrast)
     ap1 = ap1 + (turn(ap1, BLUE_AP1) - ap1) * 0.6
     ap1 = tone(ap1, shoulder)
     ap1 = ap1 + (turn(ap1, np.linalg.inv(BLUE_AP1)) - ap1) * 0.6

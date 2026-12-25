@@ -238,6 +238,7 @@ inline std::vector<Hole> FindHoles(const CityLayout& city)
 struct ParkedCar
 {
 	Frame At; // on the ground below its middle, X forwards
+	PropKind Kind = PropKind::Sedan;
 	bool LightsOn = false;
 	bool Burning = false;
 };
@@ -266,6 +267,13 @@ inline std::vector<ParkedCar> FindCars(const CityLayout& city)
 		for (const Fire& f : city.Fires)
 		{
 			car.Burning = car.Burning || std::hypot(f.Position.x - car.At.Origin.x, f.Position.y - car.At.Origin.y) < 60.0;
+		}
+		for (const PropPlace& prop : city.Props)
+		{
+			if ((prop.Kind == PropKind::Hatch || prop.Kind == PropKind::Offroad) && Length(prop.At.Origin - car.At.Origin) < 60.0)
+			{
+				car.Kind = prop.Kind;
+			}
 		}
 	}
 	return cars;
@@ -389,6 +397,39 @@ struct SkyGlow
 };
 
 enum class CarLight : uint8_t { White, Red, Hazard, Beacon, Street, Count }; // the last is the head of a street lamp
+
+/** What glows on a parked car, a finger's breadth in front of the lamps of its model. */
+struct CarBulb
+{
+	Vec3 At, Size; // in the axes of the car
+	CarLight Kind;
+};
+
+/** The red lamps of a car whose lights were left on, and the blinking ones that every second car of a street has. */
+inline std::vector<CarBulb> BulbsOf(const ParkedCar& car, bool blinks)
+{
+	std::vector<CarBulb> bulbs;
+	if (car.Burning)
+	{
+		return bulbs;
+	}
+	// Measured on Props/CarSedanOpen, CarHatchback and CarSuv.
+	const Vec3 front = car.Kind == PropKind::Hatch ? Vec3{193, 63, 77} : car.Kind == PropKind::Offroad ? Vec3{205, 64, 82} : Vec3{196, 61, 67};
+	const Vec3 back = car.Kind == PropKind::Hatch ? Vec3{-205, 62, 90} : car.Kind == PropKind::Offroad ? Vec3{-210, 68, 85} : Vec3{-210, 64, 80};
+	for (const double side : {-1.0, 1.0})
+	{
+		if (car.LightsOn || blinks)
+		{
+			bulbs.push_back({{front.x, front.y * side, front.z}, {4, 9, 5}, CarLight::Hazard});
+			bulbs.push_back({{back.x, back.y * side, back.z}, {4, 9, 5}, CarLight::Hazard});
+		}
+		if (car.LightsOn)
+		{
+			bulbs.push_back({{back.x, (back.y - 13.0) * side, back.z}, {4, 15, 7}, CarLight::Red});
+		}
+	}
+	return bulbs;
+}
 
 struct SkyLamp
 {

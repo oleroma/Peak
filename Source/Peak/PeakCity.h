@@ -59,6 +59,7 @@ private:
 		float Fault = 1.0f;       // what a damaged supply leaves of it, 0 when it is out
 		float Sag = 1.0f;         // what a shaking building leaves of it. Of a window: how much brighter the sky is than in the deep night
 		bool bWindow = false;     // the night outside, which needs no power
+		double Back = 0.0;        // how far outside of its window that light hangs
 	};
 
 	/** A lamp whose supply was damaged. Light and tube go dark together. */
