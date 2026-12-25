@@ -439,14 +439,18 @@ FVector APeakCharacter::MuzzleLocation() const
 FRotator APeakCharacter::ViewRotation() const
 {
 	const FRotator Control = Controller ? GetControlRotation() : GetActorRotation();
-	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + RecoilShown.Y, -89.0, 89.0);
-	return FRotator(Pitch, Control.Yaw + RecoilShown.X, Lean.AngleDeg);
+	const double Pitch = FMath::Clamp(FRotator::NormalizeAxis(Control.Pitch) + Recoil.PitchDeg(), -89.0, 89.0);
+	return FRotator(Pitch, Control.Yaw + Recoil.YawDeg(), Lean.AngleDeg);
 }
 
 FRotator APeakCharacter::ViewTilted() const
 {
 	FRotator View = ViewRotation();
 	View.Roll += Motion.ViewRollDeg;
+	if (IsPlayerControlled())
+	{
+		View.Roll += Recoil.RollDeg() * PeakBody::CameraMotion.GetValueOnGameThread(); // around the line of sight, so nothing goes astray
+	}
 	return View;
 }
 
@@ -795,18 +799,42 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 
 void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
 {
-	Recoil *= FMath::Exp(-7.0 * DeltaSeconds);
-	RecoilShown = FMath::Lerp(RecoilShown, Recoil, 1.0 - FMath::Exp(-45.0 * DeltaSeconds));
+	const bool bPlayer = IsPlayerControlled();
+	if (Controller)
+	{
+		FRotator Looks = Controller->GetControlRotation();
+		if (bPlayer)
+		{
+			const ShotKick::Turn Kept = Recoil.Answer(FRotator::NormalizeAxis(Looks.Yaw - LookedAt.Yaw), FRotator::NormalizeAxis(Looks.Pitch - LookedAt.Pitch));
+			Looks.Yaw += Kept.Yaw;
+			Looks.Pitch += Kept.Pitch;
+		}
+		const ShotKick::Turn Thrown = Recoil.Update(DeltaSeconds);
+		if (FMath::Abs(Thrown.Pitch) + FMath::Abs(Thrown.Yaw) > 1.0e-6 || !Looks.Equals(Controller->GetControlRotation(), 1.0e-6))
+		{
+			Looks.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Looks.Pitch) + Thrown.Pitch, -88.0, 88.0);
+			Looks.Yaw += Thrown.Yaw;
+			Controller->SetControlRotation(Looks);
+		}
+		LookedAt = Controller->GetControlRotation();
+	}
+	else
+	{
+		Recoil.Update(DeltaSeconds);
+	}
 
-	SwayTime += DeltaSeconds;
+	const HandSway Wander = bPlayer && IsArmed() ? SwayOf(ShownGun) : HandSway{1.0, 1.0};
+	SwayTime += DeltaSeconds * Wander.Tempo;
 	const double T = SwayTime;
-	const double Steadiness = (bIsCrouched ? 0.65 : 1.0) * Corner.SwayScale();
+	const double Steadiness = (bIsCrouched ? 0.65 : 1.0) * Corner.SwayScale() * Wander.Size;
 	Sway.X = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.13) + 0.3 * FMath::Sin(T * 2.71 + 1.0) + 0.1 * FMath::Sin(T * 7.3));
 	Sway.Y = Condition.SwayDeg * Steadiness * (0.6 * FMath::Sin(T * 1.57 + 2.0) + 0.3 * FMath::Sin(T * 3.19) + 0.1 * FMath::Sin(T * 8.9));
 
 	// The whole view turns with the torso, so the horizon tilts by exactly the angle leaned.
 	Camera->SetWorldLocationAndRotation(ViewPoint(), EyeTurn());
-	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(PeakBody::HipFov, PeakBody::AimFov, Ads)));
+	// The picture draws in together with the gun, which starts and arrives gently, and opens for a moment when a shot shoves the shooter.
+	const double Shove = bPlayer ? Recoil.WidenDeg() * PeakBody::CameraMotion.GetValueOnGameThread() : 0.0;
+	Camera->SetFieldOfView(static_cast<float>(FMath::Lerp(PeakBody::HipFov, PeakBody::AimFov, AimPathAt(ShownGun, Ads).Share) + Shove));
 }
 
 void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition)
@@ -884,6 +912,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AimAlpha = Ads;
 	Now.Handling = Condition.Handling;
 	Now.Crouch = bIsCrouched ? 1.0 : 0.0;
+	Now.KickScale = Corner.KickScale();
 	Now.FreeCm = CornerWay.RoomCm;
 	Now.AtEdge = CornerWay.AtEdge;
 	Now.YawDeg = View.Yaw;
@@ -1100,7 +1129,10 @@ void APeakCharacter::Fire(const Function& Condition)
 	const WeaponSpec& Spec = Weapon().Spec();
 	const Cartridge& Round = Spec.Round;
 	const FVector Eye = ViewPoint();
-	const FQuat View = ViewTilted().Quaternion() * GunOffset();
+	// In a burst the barrel is still up from the shot before. The bullet goes where the player sees the sights, not where they will settle.
+	const GunPose& Held3D = Handling.Pose();
+	const FRotator Astray = IsPlayerControlled() ? FRotator(Held3D.AimOffPitch, Held3D.AimOffYaw, 0.0) : FRotator::ZeroRotator;
+	const FQuat View = ViewTilted().Quaternion() * GunOffset() * Astray.Quaternion();
 	FVector Muzzle = MuzzleLocation();
 
 	// The bore points at the zero distance on the sight line, raised for drop along the gun's own up axis.
@@ -1141,19 +1173,9 @@ void APeakCharacter::Fire(const Function& Condition)
 
 	// Recoil lifts the gun along its own up axis, so a lean turns the climb into a diagonal.
 	const double Control = FMath::Pow(FMath::Max(Condition.Handling, 0.15), 0.7) * (bIsCrouched ? 1.18 : 1.0) * FMath::Lerp(0.85, 1.0, Ads);
-	const double Up = Spec.MuzzleRiseDeg() * Corner.KickScale() / Control * FMath::FRandRange(0.88, 1.12);
-	const double Side = Up * FMath::FRandRange(-0.32, 0.38);
-	const double Roll = FMath::DegreesToRadians(Lean.AngleDeg);
-	const FVector2D KickDeg(Up * FMath::Sin(Roll) + Side * FMath::Cos(Roll), Up * FMath::Cos(Roll) - Side * FMath::Sin(Roll));
-	Recoil += KickDeg * 0.6;
+	const double Up = Spec.MuzzleRiseDeg() * Corner.KickScale() / Control;
+	Recoil.Shot(Held, Up, Lean.AngleDeg, [] { return static_cast<double>(FMath::FRand()); });
 	Stride.Kick(Up);
-	if (Controller)
-	{
-		FRotator Rotation = Controller->GetControlRotation();
-		Rotation.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Rotation.Pitch) + KickDeg.Y * 0.4, -88.0, 88.0);
-		Rotation.Yaw += KickDeg.X * 0.4;
-		Controller->SetControlRotation(Rotation);
-	}
 	MakeNoise(1.0f, this, Muzzle);
 }
 
@@ -1276,7 +1298,7 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 		}
 	}
 	// The head jerks too, a little.
-	Recoil += FVector2D(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
+	Recoil.Jerk(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
 }
 
 void APeakCharacter::Bleed(double DeltaSeconds)

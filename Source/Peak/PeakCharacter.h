@@ -10,6 +10,7 @@
 #include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/RunCarry.h"
+#include "Core/ShotKick.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -234,8 +235,8 @@ private:
 	double CrouchKept = 1.0;                       // less when aiming over low cover
 	double SwayTime = 0.0;
 	FVector2D Sway = FVector2D::ZeroVector;        // yaw, pitch in degrees
-	FVector2D Recoil = FVector2D::ZeroVector;      // yaw, pitch in degrees, recovering
-	FVector2D RecoilShown = FVector2D::ZeroVector;
+	PeakCore::ShotKick Recoil;                     // of the view
+	FRotator LookedAt = FRotator::ZeroRotator;     // the control rotation as it was left last frame, to know what the hands did since
 	bool bOutOfTheWay = false;                     // lying down, others walk over
 	double Fill = 0.0;                             // of PeakCore::FillLight, as drawn
 	double FillWait = 0.0;                         // seconds until it is looked up again

@@ -1,6 +1,6 @@
 // How a gun is handled: what its parts do when it fires, how the hands reload it, and how its weight shows in recoil,
-// in turning, near walls and on the way up to the eye. Only what is drawn; the rules stay in Weapons.h and the aim is
-// never touched. Whatever is disturbed comes back to exactly where the player aims.
+// in turning, near walls and on the way up to the eye. The rules stay in Weapons.h. Whatever is disturbed comes back to
+// exactly where the player aims, and AimOff says how far a shot goes astray until then.
 // Gun frame as in Weapons.h. View frame: origin at the eye, x along the aim. Turns are pitch, yaw, roll in degrees,
 // signed as the engine's.
 #pragma once
@@ -606,6 +606,7 @@ struct GunInput
 	double AimAlpha = 0.0;    // the character's Ads, 0 to 1
 	double Handling = 1.0;
 	double Crouch = 0.0;
+	double KickScale = 1.0;   // less for a gun that rests on something
 	double FreeCm = 1e6;      // clear distance ahead of the eye along the aim
 	bool AtEdge = false;      // beside a corner the gun is raised without haste
 	double YawDeg = 0.0, PitchDeg = 0.0, RollDeg = 0.0; // the view with its recoil
@@ -628,6 +629,7 @@ struct GunPose
 	HandHold Left;                   // in the gun's frame; for LeftGrip::Hold the shape is HoldOf's
 	LeftGrip Grip = LeftGrip::Hold;
 	std::vector<FlyingCase> Cases;   // that left this frame
+	double AimOffPitch = 0.0, AimOffYaw = 0.0; // where the barrel of the last shot pointed beside the line of sight, still up from the shot before
 	std::vector<GunSound> Sounds;    // to be heard this frame
 };
 
@@ -802,12 +804,14 @@ private:
 			}
 			const double momentum = spec.RecoilVelocity() * spec.LoadedMassKg, mass = spec.LoadedMassKg + works.BodyMassKg;
 			// The same control over the gun as in PeakCharacter's kick of the view.
-			const double control = std::pow(std::max(in.Handling, .15), .7) * (1.0 + .18 * in.Crouch) * Lerp(.85, 1.0, in.AimAlpha);
-			const double back = 100.0 * momentum / mass / control;
+			const double control = std::pow(std::max(in.Handling, .15), .7) * (1.0 + .18 * in.Crouch) * Lerp(.85, 1.0, in.AimAlpha) / in.KickScale;
+			Result.AimOffPitch = SoftLimit(Recoil[3].At, 12.0); // the bullet is gone before its own kick moves anything
+			Result.AimOffYaw = SoftLimit(Recoil[4].At, 5.0);
+			const double back = PushScale * 100.0 * momentum / mass / control;
 			const double radius = works.TurnRadiusCm / 100.0;
 			const double turn = momentum * works.BoreOverSupport / 100.0 / (mass * radius * radius) * RadToDeg / control;
-			const double side = Dice.Range(-.22, .28);
-			Kick({-back, back * side * .12, back * .05}, {turn * Dice.Range(.9, 1.1), turn * side, turn * Dice.Range(-.5, .2)});
+			const double side = Dice.Range(-.06, .12);
+			Kick({-back, back * side * .12, back * .05}, {turn * Dice.Range(.9, 1.1), turn * side, turn * Dice.Range(-.55, -.15)});
 			SinceShot = 0.0;
 			CaseIn = true;
 			Pumped = 0;
@@ -927,6 +931,13 @@ private:
 		const Vec3 place = hip * (1.0 - aim.Share) + sighted * aim.Share + Vec3{-Back, -3.0 * raised, -aim.DipCm - 5.0 * raised}, way = place - Place;
 		const double most = 370.0 * dt, far = Length(way);
 		Place = Fresh || far <= most ? place : Place + way * (most / far);
+		if (in.AimAlpha > .999 && LastAim <= .999 && LastAim > 0.0 && !in.AtEdge && !Fresh)
+		{
+			// The weight arrives a moment after the sights: it sinks into the shoulder, and the barrel stays on the target.
+			const double heavy = Clamp(mass / 3.6, .3, 1.1);
+			Kick({-16.0 * heavy, 0, -11.0 * heavy}, {0, 0, -34.0 * heavy});
+		}
+		LastAim = in.AimAlpha;
 		Vec3 at = Place;
 		Vec3 turn{Pitch - aim.DipCm * 1.4, 7.0 * raised, aim.RollDeg - 14.0 * raised};
 
@@ -978,10 +989,10 @@ private:
 		turn += Vec3{lagPitch, lagYaw, SoftLimit(Lag[1].At, 8.0) * .7 * Lerp(1.0, .25, aim.Share) + SoftLimit(Lag[3].At, 4.0) * 1.2 * loose};
 
 		// Recoil: the shoulder is a stiff spring, the wrists behind a pistol a softer one.
-		const double stiff = pistol ? 24.0 : 28.0;
+		const double stiff = pistol ? 27.0 : 26.0;
 		for (int i = 0; i < 6; ++i)
 		{
-			Recoil[i].Step(0.0, stiff, i < 3 ? .78 : pistol ? .72 : .62, dt);
+			Recoil[i].Step(0.0, stiff, i < 3 ? .78 : pistol ? .85 : .66, dt);
 		}
 		ShapeFrame shaken = Around(works.Support, {SoftLimit(Recoil[3].At, 12.0), SoftLimit(Recoil[4].At, 5.0), SoftLimit(Recoil[5].At, 8.0)});
 		shaken.Origin += Vec3{SoftLimit(Recoil[0].At, 7.0), SoftLimit(Recoil[1].At, 3.0), SoftLimit(Recoil[2].At, 3.0)};
@@ -1039,6 +1050,8 @@ private:
 		Result.Grip = hand.Grip;
 	}
 
+	static constexpr double PushScale = 1.45; // the arms give more than their mass alone would
+
 	GunPose Result;
 	WeaponId Now = WeaponId::M4A1;
 	bool Out = false;
@@ -1060,7 +1073,7 @@ private:
 	DampedSpring Squeeze, Low, Space;
 	double LevelShare = 1.0, Pitch = 0.0, Back = 0.0;
 	Vec3 Place;
-	double LastYaw = 0.0, LastPitch = 0.0;
+	double LastYaw = 0.0, LastPitch = 0.0, LastAim = 0.0;
 	Vec3 LastVelocity;
 	Vec3 ShownAt, ShownTurn;
 	Leftover GunAt, GunTurn, HandLeft[3];

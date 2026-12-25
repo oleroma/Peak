@@ -235,6 +235,74 @@ void TestFire()
 	}
 }
 
+/** In a burst the barrel is still up from the shot before, and the bullet goes where it points. */
+void TestShotsFollowTheSights()
+{
+	for (const WeaponId id : AllGuns)
+	{
+		Shooter s(id), resting(id);
+		s.In.AimAlpha = resting.In.AimAlpha = 1.0;
+		resting.In.KickScale = .5;
+		s.Run(.5);
+		resting.Run(.5);
+		Vec3 along = s.Motion.Pose().Gun.X;
+		double most = 0.0, rested = 0.0;
+		int shots = 0;
+		for (int i = 0; i < 240 && shots < 6; ++i)
+		{
+			const bool trigger = GetWeapon(id).Mode == FireMode::Auto || i % 34 < 2;
+			s.Step(1.0 / 240, trigger);
+			resting.Step(1.0 / 240, trigger);
+			if (s.In.Shots > 0)
+			{
+				const GunPose& pose = s.Motion.Pose();
+				EXPECT_NEAR(std::asin(along.z) * RadToDeg, pose.AimOffPitch, .06);
+				EXPECT_NEAR(std::atan2(along.y, along.x) * RadToDeg, pose.AimOffYaw, .06);
+				EXPECT(shots > 0 || (std::fabs(pose.AimOffPitch) < 1e-6 && std::fabs(pose.AimOffYaw) < 1e-6)); // the first one is true
+				most = std::max(most, pose.AimOffPitch);
+				rested = std::max(rested, resting.Motion.Pose().AimOffPitch);
+				++shots;
+			}
+			along = s.Motion.Pose().Gun.X;
+		}
+		std::printf("%s: up to %.2f degrees off, %.2f resting\n", GetWeapon(id).Name, most, rested);
+		EXPECT(id == WeaponId::M870 ? most < .05 : most > .15 && most < 1.2);
+		EXPECT(id == WeaponId::M870 || rested < .6 * most);
+	}
+}
+
+/** Arriving on the sights the weight can be seen, and the barrel stays on the target. */
+void TestArrivesWithWeight()
+{
+	for (const WeaponId id : AllGuns)
+	{
+		Shooter s(id);
+		s.Run(.3);
+		double sunk = 0.0, astray = 0.0, after = 0.0;
+		for (int i = 0; i < 240; ++i)
+		{
+			s.In.AimAlpha = std::min(1.0, s.In.AimAlpha + 1.0 / 240 / GetWeapon(id).AdsSeconds);
+			s.Step(1.0 / 240);
+			if (s.In.AimAlpha >= 1.0)
+			{
+				const ShapeFrame gun = s.Motion.Pose().Gun;
+				sunk = std::max(sunk, SightedHold(id).z - gun.Origin.z);
+				after += 1.0 / 240;
+				if (after > .02)
+				{
+					astray = std::max(astray, std::hypot(gun.X.y, gun.X.z) * RadToDeg);
+				}
+				if (after > .25)
+				{
+					EXPECT(Length(gun.Origin - SightedHold(id)) < .03);
+				}
+			}
+		}
+		EXPECT(sunk > .03 && sunk < .6);
+		EXPECT(astray < .3);
+	}
+}
+
 /** Runs one reload and looks at every frame of it. */
 void CheckReload(WeaponId id, int left, double dt, double handling)
 {
@@ -508,6 +576,8 @@ int main()
 	TestParts();
 	TestAtRest();
 	TestFire();
+	TestShotsFollowTheSights();
+	TestArrivesWithWeight();
 	TestReload();
 	TestReloadIsSeen();
 	TestCancel();
