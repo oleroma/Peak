@@ -1,0 +1,2784 @@
+[
+ {
+  "id": "Interior/ArmchairCosy",
+  "kind": "static_mesh",
+  "title": "Wing chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B073G7BVCT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ArmchairCosy/ArmchairCosy.glb",
+    "sha256": "c86250c929a2b330880818d5c9e579abf974f342bccd805868dcd7f6cb6ab397",
+    "bytes": 134868
+   },
+   {
+    "path": "Interior/ArmchairCosy/color.jpg",
+    "sha256": "7044f9f9e624e25d2caa6ef558191b9f119e28dac6014bcd2af3a56d09cc6e77",
+    "bytes": 277971
+   },
+   {
+    "path": "Interior/ArmchairCosy/normal.jpg",
+    "sha256": "2d0920a56d9a461b6205172112b896f5b0260f1b1d2894ca833dac9c98b5c59d",
+    "bytes": 358487
+   },
+   {
+    "path": "Interior/ArmchairCosy/orm.jpg",
+    "sha256": "5d37a47d563453c22ee07108366173bb73f4e10a78539a66688260fe859d8087",
+    "bytes": 10755
+   }
+  ],
+  "main": "Interior/ArmchairCosy/ArmchairCosy.glb",
+  "materials": {
+   "AIMODCEIDDCAAAAAFMBAAAAAAAAAELGKFINH": {
+    "color": "Interior/ArmchairCosy/color.jpg",
+    "normal": "Interior/ArmchairCosy/normal.jpg",
+    "orm": "Interior/ArmchairCosy/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4500,
+  "box_cm": [
+   [
+    -38.0,
+    -46.0,
+    0.0
+   ],
+   [
+    38.0,
+    46.0,
+    101.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -37.0,
+      -33.0,
+      15.0
+     ],
+     [
+      37.0,
+      46.0,
+      46.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37.0,
+      -46.0,
+      58.0
+     ],
+     [
+      37.0,
+      -13.0,
+      101.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37.0,
+      -36.0,
+      44.0
+     ],
+     [
+      -28.0,
+      33.0,
+      56.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28.0,
+      -36.0,
+      44.0
+     ],
+     [
+      37.0,
+      33.0,
+      56.0
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ArmchairHotel",
+  "kind": "static_mesh",
+  "title": "Upholstered tub chair with a wooden frame",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07124WCZY",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ArmchairHotel/ArmchairHotel.glb",
+    "sha256": "6acf7d87fe1681ed67c25be619a25abab832b7aaf810d9713718c0a9a5cc181b",
+    "bytes": 164636
+   },
+   {
+    "path": "Interior/ArmchairHotel/color.jpg",
+    "sha256": "aea25a56828088f772ba7c56d92b3d8aebbb3c9f3b8b870808118bb9ecdbc7af",
+    "bytes": 170351
+   },
+   {
+    "path": "Interior/ArmchairHotel/normal.jpg",
+    "sha256": "89d42fe3ac3bf4275028991e9046d0adc496e934fc80a776b71407e514fae542",
+    "bytes": 200396
+   },
+   {
+    "path": "Interior/ArmchairHotel/orm.jpg",
+    "sha256": "f0d711fca8118f4f5d3af3ae47d49edad9dbb9e6190a8ec3ec76e10b037d8aac",
+    "bytes": 25310
+   }
+  ],
+  "main": "Interior/ArmchairHotel/ArmchairHotel.glb",
+  "materials": {
+   "B07124WCZY_TRB_MDL_MR": {
+    "color": "Interior/ArmchairHotel/color.jpg",
+    "normal": "Interior/ArmchairHotel/normal.jpg",
+    "orm": "Interior/ArmchairHotel/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4999,
+  "box_cm": [
+   [
+    -38.0,
+    -36.0,
+    0.0
+   ],
+   [
+    38.0,
+    36.0,
+    84.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -38.0,
+      -35.0,
+      24.0
+     ],
+     [
+      38.0,
+      35.0,
+      43.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -37.0,
+      -36.0,
+      62.0
+     ],
+     [
+      37.0,
+      -2.0,
+      83.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -38.0,
+      -26.0,
+      42.0
+     ],
+     [
+      -28.0,
+      25.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      28.0,
+      -26.0,
+      42.0
+     ],
+     [
+      38.0,
+      25.0,
+      62.0
+     ]
+    ]
+   ],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ArmchairLeather",
+  "kind": "static_mesh",
+  "title": "Leather wing chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4PTSN",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ArmchairLeather/ArmchairLeather.glb",
+    "sha256": "8c4d53f5ff30f5e78a2d624d65870aa0bd19a4c88b05f78d6a451497e1931056",
+    "bytes": 125120
+   },
+   {
+    "path": "Interior/ArmchairLeather/color.jpg",
+    "sha256": "1d1b8a584bcef00347790eb87093d3dd36be84342efd04283b8d535f05ebfcdb",
+    "bytes": 138798
+   },
+   {
+    "path": "Interior/ArmchairLeather/normal.jpg",
+    "sha256": "772462de07749720f8f7790ef0608e885d0b48ecfa618f2e4b7af06ac97b1e0b",
+    "bytes": 289256
+   },
+   {
+    "path": "Interior/ArmchairLeather/orm.jpg",
+    "sha256": "9b49585914b10602c0d53fea1e3adbb0865a5a685c6a68874e3b7bb8f6bf3ef7",
+    "bytes": 142375
+   }
+  ],
+  "main": "Interior/ArmchairLeather/ArmchairLeather.glb",
+  "materials": {
+   "B075X4PTSN_TRB_MDL_MR": {
+    "color": "Interior/ArmchairLeather/color.jpg",
+    "normal": "Interior/ArmchairLeather/normal.jpg",
+    "orm": "Interior/ArmchairLeather/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5000,
+  "box_cm": [
+   [
+    -41.0,
+    -45.0,
+    0.0
+   ],
+   [
+    41.0,
+    45.0,
+    95.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -38.0,
+      -29.0,
+      16.0
+     ],
+     [
+      38.0,
+      45.0,
+      47.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -36.0,
+      -45.0,
+      62.0
+     ],
+     [
+      36.0,
+      -15.0,
+      95.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -41.0,
+      -34.0,
+      44.0
+     ],
+     [
+      -27.0,
+      33.0,
+      58.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      27.0,
+      -34.0,
+      44.0
+     ],
+     [
+      41.0,
+      33.0,
+      58.0
+     ]
+    ]
+   ],
+   "sight": 3300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BenchHall",
+  "kind": "static_mesh",
+  "title": "Hall bench with a cushion",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DBDZ4SG",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/BenchHall/BenchHall.glb",
+    "sha256": "362eb537af95e74d2d1f0c5927349b00827745be07e83a1bfd62a8f14e0a6bf9",
+    "bytes": 78504
+   },
+   {
+    "path": "Interior/BenchHall/color.jpg",
+    "sha256": "92d5f4285bc5db9e0732c2f5a3155386e18c7be57d7cd16ab4d5244c898cfbb6",
+    "bytes": 52357
+   },
+   {
+    "path": "Interior/BenchHall/normal.jpg",
+    "sha256": "528fe0730fa3874664e06dcb666473f6b5b0056d68e948f8019db4b9abd94332",
+    "bytes": 47193
+   },
+   {
+    "path": "Interior/BenchHall/orm.jpg",
+    "sha256": "d78b7a38eb73e2a49ae912f9a0535a65954b6696b8be1f4e747213ad475a9b13",
+    "bytes": 12948
+   }
+  ],
+  "main": "Interior/BenchHall/BenchHall.glb",
+  "materials": {
+   "ADCCMLDJFECAAAAAFMBAAAAAAAAABPMKPMJO": {
+    "color": "Interior/BenchHall/color.jpg",
+    "normal": "Interior/BenchHall/normal.jpg",
+    "orm": "Interior/BenchHall/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2499,
+  "box_cm": [
+   [
+    -59.8,
+    0.0,
+    -0.0
+   ],
+   [
+    59.8,
+    36.3,
+    45.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     [
+      60.0,
+      36.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairDesk",
+  "kind": "static_mesh",
+  "title": "Swivel chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07QF9Y248",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairDesk/ChairDesk.glb",
+    "sha256": "8a58fe93aa2a3363b5978d8344308da89c2e430d5878b4a4cd558f939ee920d1",
+    "bytes": 195668
+   },
+   {
+    "path": "Interior/ChairDesk/color.jpg",
+    "sha256": "0f2b874bba6f2819baa55b7eb40696ba938266bfcd1e545fffad6241096f6662",
+    "bytes": 97387
+   },
+   {
+    "path": "Interior/ChairDesk/normal.jpg",
+    "sha256": "6a0d0d2b2cb8de932945f79b59d95e25035395892de33019637b9b121bf55884",
+    "bytes": 51593
+   },
+   {
+    "path": "Interior/ChairDesk/orm.jpg",
+    "sha256": "f5cec4f4e155638fc1f498184731773f4b9e04dc82361b837b7472386ffe30b1",
+    "bytes": 44078
+   }
+  ],
+  "main": "Interior/ChairDesk/ChairDesk.glb",
+  "materials": {
+   "B07QF9Y248_TRB_MDL_MR": {
+    "color": "Interior/ChairDesk/color.jpg",
+    "normal": "Interior/ChairDesk/normal.jpg",
+    "orm": "Interior/ChairDesk/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4999,
+  "box_cm": [
+   [
+    -31.8,
+    -28.6,
+    -0.0
+   ],
+   [
+    31.8,
+    28.7,
+    83.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -31.0,
+      -22.0,
+      38.0
+     ],
+     [
+      31.0,
+      28.0,
+      52.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -31.0,
+      -28.0,
+      56.0
+     ],
+     [
+      31.0,
+      20.0,
+      83.0
+     ]
+    ]
+   ],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoffeeTableRound",
+  "kind": "static_mesh",
+  "title": "Round coffee table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GDSF3MR",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CoffeeTableRound/CoffeeTableRound.glb",
+    "sha256": "8d2e0a6e85639493948e78ee2a94915e4e0eaf84d10a16c64f507e026ca8404c",
+    "bytes": 81116
+   },
+   {
+    "path": "Interior/CoffeeTableRound/color.jpg",
+    "sha256": "6b70ca2c9da1145be528ffc374d933bca8100054c390217e85b9611415bf9734",
+    "bytes": 155042
+   },
+   {
+    "path": "Interior/CoffeeTableRound/normal.jpg",
+    "sha256": "002a986b222b596fc7295d32c26d73f36ae100eefd0aa9bf3142c0f4ce31b39f",
+    "bytes": 13847
+   },
+   {
+    "path": "Interior/CoffeeTableRound/orm.jpg",
+    "sha256": "206e65913406ab66333a4574b8a3566e39573a7a25d9a7e9e8c1d146d594fc60",
+    "bytes": 36190
+   }
+  ],
+  "main": "Interior/CoffeeTableRound/CoffeeTableRound.glb",
+  "materials": {
+   "B07GDSF3MR_MAT_MR": {
+    "color": "Interior/CoffeeTableRound/color.jpg",
+    "normal": "Interior/CoffeeTableRound/normal.jpg",
+    "orm": "Interior/CoffeeTableRound/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2999,
+  "box_cm": [
+   [
+    -40.0,
+    -40.0,
+    -0.0
+   ],
+   [
+    40.0,
+    40.0,
+    36.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -34.0,
+      -34.0,
+      30.0
+     ],
+     [
+      34.0,
+      34.0,
+      36.0
+     ]
+    ]
+   ],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoffeeTableWood",
+  "kind": "static_mesh",
+  "title": "Coffee table with a shelf",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07GF51SLB",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/CoffeeTableWood/CoffeeTableWood.glb",
+    "sha256": "5660573af5dee933978da67ab07a75fb2ccc94efd05386425808b3d68347ef74",
+    "bytes": 76320
+   },
+   {
+    "path": "Interior/CoffeeTableWood/color.jpg",
+    "sha256": "fe299aec89338eecbb166889ca2376624baeae25691584805b2a8482469856ae",
+    "bytes": 105165
+   },
+   {
+    "path": "Interior/CoffeeTableWood/normal.jpg",
+    "sha256": "dffa60bd82e0de711705df56341d26af61d28319b5f92c401ad9828f6e12cc22",
+    "bytes": 58513
+   },
+   {
+    "path": "Interior/CoffeeTableWood/orm.jpg",
+    "sha256": "87fe188f57236ec940ee421ffa1962e407b908b0c9bfa19233a61b0343f939d2",
+    "bytes": 17156
+   }
+  ],
+  "main": "Interior/CoffeeTableWood/CoffeeTableWood.glb",
+  "materials": {
+   "ALHAPBNBHEBAAAAAFMBAAAAAAAAAPJNDGAAH": {
+    "color": "Interior/CoffeeTableWood/color.jpg",
+    "normal": "Interior/CoffeeTableWood/normal.jpg",
+    "orm": "Interior/CoffeeTableWood/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -59.8,
+    -32.6,
+    0.0
+   ],
+   [
+    59.8,
+    32.6,
+    34.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      -33.0,
+      32.0
+     ],
+     [
+      60.0,
+      33.0,
+      35.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -58.0,
+      -29.0,
+      10.0
+     ],
+     [
+      59.0,
+      30.0,
+      18.0
+     ]
+    ]
+   ],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ConsoleTable",
+  "kind": "static_mesh",
+  "title": "Console table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YQ46KX",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ConsoleTable/ConsoleTable.glb",
+    "sha256": "4963e9c6801e0e9d838ee0b99d7283713b05699f77921270021f3444a91e7ca4",
+    "bytes": 65180
+   },
+   {
+    "path": "Interior/ConsoleTable/color.jpg",
+    "sha256": "9fd8066ad2172a06169d1f61e3b2261c10c2ac528c824a5b2ac18c7ed3c5f676",
+    "bytes": 112155
+   },
+   {
+    "path": "Interior/ConsoleTable/normal.jpg",
+    "sha256": "f9c56e6acf9f00d193f77496704c6e62b27388ab8c2f7e3729b18cecb81c87bc",
+    "bytes": 14159
+   },
+   {
+    "path": "Interior/ConsoleTable/orm.jpg",
+    "sha256": "53b58948e2fbcc95a353942b6a66eb3770c5355c8c818189530a8df0c08a2246",
+    "bytes": 15163
+   }
+  ],
+  "main": "Interior/ConsoleTable/ConsoleTable.glb",
+  "materials": {
+   "AOLFBIDJKJBAAAAAFMBAAAAAAAAAOAFIHGLC": {
+    "color": "Interior/ConsoleTable/color.jpg",
+    "normal": "Interior/ConsoleTable/normal.jpg",
+    "orm": "Interior/ConsoleTable/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2000,
+  "box_cm": [
+   [
+    -60.2,
+    0.0,
+    -0.0
+   ],
+   [
+    60.2,
+    40.8,
+    74.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      0.0,
+      70.0
+     ],
+     [
+      60.0,
+      41.0,
+      74.0
+     ]
+    ]
+   ],
+   "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DeskHome",
+  "kind": "static_mesh",
+  "title": "Writing desk",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075ZBVZST",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DeskHome/DeskHome.glb",
+    "sha256": "5be1cc91c20296e99e5180fa34261e0c8bb31715f054e331cfe5d61974b35667",
+    "bytes": 120004
+   },
+   {
+    "path": "Interior/DeskHome/color.jpg",
+    "sha256": "c0b6e3af59b635a497ba5c0da0cf8a9ec280cc2c0aeb7e5398c4f120979a43c2",
+    "bytes": 161636
+   },
+   {
+    "path": "Interior/DeskHome/normal.jpg",
+    "sha256": "90dc2e4b894b94f89794142edfb8728ba7c3c6d501e45e588ed89e6fbaa6d1a8",
+    "bytes": 32445
+   },
+   {
+    "path": "Interior/DeskHome/orm.jpg",
+    "sha256": "485e172c34d2c024d8516c786d1aaba771ac3587e9c899824f2e567641c1f504",
+    "bytes": 34720
+   }
+  ],
+  "main": "Interior/DeskHome/DeskHome.glb",
+  "materials": {
+   "AFJDDHPOMPBAAAAAFMBAAAAAAAAAJPNBJDGA": {
+    "color": "Interior/DeskHome/color.jpg",
+    "normal": "Interior/DeskHome/normal.jpg",
+    "orm": "Interior/DeskHome/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -62.8,
+    -0.0,
+    -0.0
+   ],
+   [
+    62.8,
+    48.6,
+    80.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -63.0,
+      0.0,
+      63.0
+     ],
+     [
+      63.0,
+      49.0,
+      73.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -63.0,
+      0.0,
+      73.0
+     ],
+     [
+      63.0,
+      3.0,
+      80.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningChairPadded",
+  "kind": "static_mesh",
+  "title": "Padded dining chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BTRTC76",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningChairPadded/DiningChairPadded.glb",
+    "sha256": "59ea4c79c41a994332c747d9c8c185c5e333c21039b2e8f07b585579884a0c40",
+    "bytes": 94060
+   },
+   {
+    "path": "Interior/DiningChairPadded/color.jpg",
+    "sha256": "c2ed4f51aa66dd3e267b79683d3f8b09a79aad79513e46c40a21343ba9f98ad1",
+    "bytes": 246352
+   },
+   {
+    "path": "Interior/DiningChairPadded/normal.jpg",
+    "sha256": "268be44baae85333ae697ea10eb13e22a0644a48cac7f6c310ff010558f42bb1",
+    "bytes": 335996
+   },
+   {
+    "path": "Interior/DiningChairPadded/orm.jpg",
+    "sha256": "0912675e923a2cb78d720ee517e4ef720daed5230b67d1a1b1ef1b92948dbf12",
+    "bytes": 111832
+   }
+  ],
+  "main": "Interior/DiningChairPadded/DiningChairPadded.glb",
+  "materials": {
+   "ACPEHBNCGPBAAAAAFMBAAAAAAAAAHKBEPFOG": {
+    "color": "Interior/DiningChairPadded/color.jpg",
+    "normal": "Interior/DiningChairPadded/normal.jpg",
+    "orm": "Interior/DiningChairPadded/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -27.4,
+    -31.8,
+    0.0
+   ],
+   [
+    27.4,
+    31.8,
+    91.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -27.0,
+      -20.0,
+      35.0
+     ],
+     [
+      27.0,
+      32.0,
+      50.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -24.0,
+      -31.0,
+      54.0
+     ],
+     [
+      24.0,
+      -3.0,
+      91.0
+     ]
+    ]
+   ],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningChairShell",
+  "kind": "static_mesh",
+  "title": "Shell chair on a steel frame",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07H37HWNR",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningChairShell/DiningChairShell.glb",
+    "sha256": "9bbf22ec60a3d97a81a970deba45cc797984f044d6744a9ca43d04c98d7bf201",
+    "bytes": 105180
+   },
+   {
+    "path": "Interior/DiningChairShell/color.jpg",
+    "sha256": "c904e2d84ea50eb4090fab3d9516c8efc0d9b7501898bddf6506db8a8097e52f",
+    "bytes": 181689
+   },
+   {
+    "path": "Interior/DiningChairShell/normal.jpg",
+    "sha256": "21c2a41746eea1cd54372d0a582f12a6eedda663f75aa876c3dc8744a6a1897f",
+    "bytes": 157079
+   },
+   {
+    "path": "Interior/DiningChairShell/orm.jpg",
+    "sha256": "ead517cc96392ddcf294e5010abab65f0fb81e46a980002749ffcdb417b369e4",
+    "bytes": 102338
+   }
+  ],
+  "main": "Interior/DiningChairShell/DiningChairShell.glb",
+  "materials": {
+   "B07H37HWNR_MAT_MR": {
+    "color": "Interior/DiningChairShell/color.jpg",
+    "normal": "Interior/DiningChairShell/normal.jpg",
+    "orm": "Interior/DiningChairShell/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -23.0,
+    -27.5,
+    0.0
+   ],
+   [
+    23.0,
+    27.5,
+    78.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -22.0,
+      -22.0,
+      38.0
+     ],
+     [
+      23.0,
+      22.0,
+      50.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -20.0,
+      -27.0,
+      52.0
+     ],
+     [
+      21.0,
+      -14.0,
+      78.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningChairWood",
+  "kind": "static_mesh",
+  "title": "Wooden dining chair",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B83KVGK",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningChairWood/DiningChairWood.glb",
+    "sha256": "46b92ceb71b5126cb636b6d8a544f5428a1ca0e2da69f592f34d7ea539c790c3",
+    "bytes": 101772
+   },
+   {
+    "path": "Interior/DiningChairWood/color.jpg",
+    "sha256": "e90130bfde4c3e2a8b0953587989aa234f3d51f09995be87c0f0855543d3bb1b",
+    "bytes": 152274
+   },
+   {
+    "path": "Interior/DiningChairWood/normal.jpg",
+    "sha256": "9a5409e513536026925eaab14578b45ab4540fb8faa4c999c31e7d0febfb2a70",
+    "bytes": 76045
+   },
+   {
+    "path": "Interior/DiningChairWood/orm.jpg",
+    "sha256": "5641a59bf11edfcc62c519539dca0e8e7a349cf7da4b2c84a1cece681c83860b",
+    "bytes": 87712
+   }
+  ],
+  "main": "Interior/DiningChairWood/DiningChairWood.glb",
+  "materials": {
+   "ALKAMOGLMJBAAAAAFMBAAAAAAAAALKAEIPDM": {
+    "color": "Interior/DiningChairWood/color.jpg",
+    "normal": "Interior/DiningChairWood/normal.jpg",
+    "orm": "Interior/DiningChairWood/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -25.6,
+    -25.0,
+    -0.0
+   ],
+   [
+    25.6,
+    24.9,
+    79.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -24.0,
+      -16.0,
+      38.0
+     ],
+     [
+      24.0,
+      24.0,
+      46.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -25.0,
+      -24.0,
+      62.0
+     ],
+     [
+      25.0,
+      -6.0,
+      79.0
+     ]
+    ]
+   ],
+   "sight": 2700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningTableRound",
+  "kind": "static_mesh",
+  "title": "Round dining table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B0853Q3Z93",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningTableRound/DiningTableRound.glb",
+    "sha256": "7a98e895c74c0b944bc9a811c49c864091970504796208d64c4fcbd6889cdd3d",
+    "bytes": 81908
+   },
+   {
+    "path": "Interior/DiningTableRound/color.jpg",
+    "sha256": "f63abdfa1c400a3c0c9889700ffd46d2670fc87c35d9d3357724f403e09c7d27",
+    "bytes": 111621
+   },
+   {
+    "path": "Interior/DiningTableRound/normal.jpg",
+    "sha256": "97dc139a440bdb68d6c0fa453562a7da386502c788960b3921e5e104f0312b2b",
+    "bytes": 35744
+   },
+   {
+    "path": "Interior/DiningTableRound/orm.jpg",
+    "sha256": "59cc31d0dbb14264764e3c89c79f6854d311df5f7c0a6d9329cd522e10d813fe",
+    "bytes": 8686
+   }
+  ],
+  "main": "Interior/DiningTableRound/DiningTableRound.glb",
+  "materials": {
+   "AKLKGLOCKDCAAAAAFMBAAAAAAAAAIEONGIBE": {
+    "color": "Interior/DiningTableRound/color.jpg",
+    "normal": "Interior/DiningTableRound/normal.jpg",
+    "orm": "Interior/DiningTableRound/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2998,
+  "box_cm": [
+   [
+    -54.0,
+    -54.0,
+    -0.0
+   ],
+   [
+    54.0,
+    54.0,
+    75.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -47.0,
+      -47.0,
+      71.0
+     ],
+     [
+      47.0,
+      47.0,
+      75.0
+     ]
+    ]
+   ],
+   "sight": 3700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DiningTableWood",
+  "kind": "static_mesh",
+  "title": "Dining table",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YMXWZC",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DiningTableWood/DiningTableWood.glb",
+    "sha256": "aaded3442e1d613f8a887c9c21c41e2395b4253347c122c0c26a0cf94d03db9d",
+    "bytes": 34248
+   },
+   {
+    "path": "Interior/DiningTableWood/color.jpg",
+    "sha256": "15df0d61c2f6829e425c5fe36f651559830fd78729bf0ad966f913812af365bc",
+    "bytes": 190828
+   },
+   {
+    "path": "Interior/DiningTableWood/normal.jpg",
+    "sha256": "b5e9684cc38258c8f1cfb095a2e90f7e3c097aaf8fc735f74418e8711c8dfc11",
+    "bytes": 93156
+   },
+   {
+    "path": "Interior/DiningTableWood/orm.jpg",
+    "sha256": "819ab1b1ad2520e2c4988597dac63c950ca992a0915ea4c35afdd747a9a55f5c",
+    "bytes": 55710
+   }
+  ],
+  "main": "Interior/DiningTableWood/DiningTableWood.glb",
+  "materials": {
+   "AGOCJBLAKJBAAAAAFMBAAAAAAAAANALKELPH": {
+    "color": "Interior/DiningTableWood/color.jpg",
+    "normal": "Interior/DiningTableWood/normal.jpg",
+    "orm": "Interior/DiningTableWood/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1000,
+  "box_cm": [
+   [
+    -90.0,
+    -45.0,
+    0.0
+   ],
+   [
+    90.0,
+    45.0,
+    75.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -90.0,
+      -45.0,
+      70.0
+     ],
+     [
+      90.0,
+      45.0,
+      75.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -83.0,
+      -45.0,
+      0.0
+     ],
+     [
+      -74.0,
+      -33.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      74.0,
+      -45.0,
+      0.0
+     ],
+     [
+      83.0,
+      -33.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -83.0,
+      33.0,
+      0.0
+     ],
+     [
+      -74.0,
+      45.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      74.0,
+      33.0,
+      0.0
+     ],
+     [
+      83.0,
+      45.0,
+      70.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DresserTall",
+  "kind": "static_mesh",
+  "title": "Tall chest of drawers",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075YZYJQN",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DresserTall/DresserTall.glb",
+    "sha256": "b4c9084cf10ef27ecf061fb304da419e019771effd828a678d140c245e756042",
+    "bytes": 135880
+   },
+   {
+    "path": "Interior/DresserTall/color.jpg",
+    "sha256": "9461f021fa50b1ac2aed8e707592ebb75d16bae0999f8c5b1424a9f1606f0be2",
+    "bytes": 175496
+   },
+   {
+    "path": "Interior/DresserTall/normal.jpg",
+    "sha256": "9e4f59c9df8f1b1a15b51d233fd532c24472f532ff2fbd016f920f5deb9e0515",
+    "bytes": 23495
+   },
+   {
+    "path": "Interior/DresserTall/orm.jpg",
+    "sha256": "87936f17cde097414a51119d4eb39091475a4527ebd816f3adc595f743ed6436",
+    "bytes": 44469
+   }
+  ],
+  "main": "Interior/DresserTall/DresserTall.glb",
+  "materials": {
+   "AIICGLEHNFCAAAAAFMBAAAAAAAAAMLJGGEGD": {
+    "color": "Interior/DresserTall/color.jpg",
+    "normal": "Interior/DresserTall/normal.jpg",
+    "orm": "Interior/DresserTall/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2999,
+  "box_cm": [
+   [
+    -38.1,
+    -0.0,
+    -0.0
+   ],
+   [
+    38.1,
+    47.9,
+    124.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -38.0,
+      0.0,
+      16.0
+     ],
+     [
+      38.0,
+      46.0,
+      124.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DresserWide",
+  "kind": "static_mesh",
+  "title": "Oak dresser with six drawers",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071P9WJBT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/DresserWide/DresserWide.glb",
+    "sha256": "799363d66a6c8cea2a9fd19efe68e4ff339eb6ba964ca4116fcf2f1afa3a62fc",
+    "bytes": 136444
+   },
+   {
+    "path": "Interior/DresserWide/color.jpg",
+    "sha256": "9ba19fe2e5ab633dca9b8f441fd79f50b6bd2e0008a35ed64101f7748c0d178b",
+    "bytes": 278120
+   },
+   {
+    "path": "Interior/DresserWide/normal.jpg",
+    "sha256": "03bf4584c1187d8ae27d6716c1e4312420ca36c51aacfa4aee3536b4dd6b74aa",
+    "bytes": 43024
+   },
+   {
+    "path": "Interior/DresserWide/orm.jpg",
+    "sha256": "e713a899def102ea02770e6dedbb55f40d12aed91ffed10ad19d2fb3e1a63e9c",
+    "bytes": 131792
+   }
+  ],
+  "main": "Interior/DresserWide/DresserWide.glb",
+  "materials": {
+   "AKJLJKAFKHBAAAAAFMBAAAAAAAAAPAKMAGNE": {
+    "color": "Interior/DresserWide/color.jpg",
+    "normal": "Interior/DresserWide/normal.jpg",
+    "orm": "Interior/DresserWide/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3499,
+  "box_cm": [
+   [
+    -77.5,
+    0.0,
+    0.0
+   ],
+   [
+    77.5,
+    50.0,
+    85.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -76.0,
+      1.0,
+      1.0
+     ],
+     [
+      76.0,
+      47.0,
+      85.0
+     ]
+    ]
+   ],
+   "sight": 5400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LoungeChair",
+  "kind": "static_mesh",
+  "title": "Lounge chair with wooden arms",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B071J7Q9X4",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/LoungeChair/LoungeChair.glb",
+    "sha256": "4eb849ec131a844dc2feddba855fe47cef030453d7fe9e96813c940511c444f2",
+    "bytes": 136868
+   },
+   {
+    "path": "Interior/LoungeChair/color.jpg",
+    "sha256": "c04f6bab6521df8d69a644cf20c05fd6777ab0b23df5eac0e2aac8820b2b300c",
+    "bytes": 236959
+   },
+   {
+    "path": "Interior/LoungeChair/normal.jpg",
+    "sha256": "c6d404c56956e1b9491a0063624d6c9bf25b06595470cbf3284a9f72b135a5af",
+    "bytes": 469927
+   },
+   {
+    "path": "Interior/LoungeChair/orm.jpg",
+    "sha256": "b60f4768912db2cc7bd03bf1be8c93ab77fad013cd363467066ed8cad73a0f0c",
+    "bytes": 37171
+   }
+  ],
+  "main": "Interior/LoungeChair/LoungeChair.glb",
+  "materials": {
+   "B071J7Q9X4_TRB_MDL_MR": {
+    "color": "Interior/LoungeChair/color.jpg",
+    "normal": "Interior/LoungeChair/normal.jpg",
+    "orm": "Interior/LoungeChair/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3999,
+  "box_cm": [
+   [
+    -35.2,
+    -42.9,
+    -0.0
+   ],
+   [
+    35.2,
+    42.9,
+    84.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -28.0,
+      -31.0,
+      28.0
+     ],
+     [
+      28.0,
+      43.0,
+      45.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -28.0,
+      -43.0,
+      47.0
+     ],
+     [
+      28.0,
+      -13.0,
+      85.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -35.0,
+      -33.0,
+      50.0
+     ],
+     [
+      -31.0,
+      38.0,
+      60.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      31.0,
+      -33.0,
+      50.0
+     ],
+     [
+      35.0,
+      38.0,
+      60.0
+     ]
+    ]
+   ],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MediaCabinet",
+  "kind": "static_mesh",
+  "title": "Media cabinet",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07VHNMRY8",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/MediaCabinet/MediaCabinet.glb",
+    "sha256": "6bd16a4de792151cbc98a84f3f7fbde0bcae56f48c41c39cba07436287f6a650",
+    "bytes": 96860
+   },
+   {
+    "path": "Interior/MediaCabinet/color.jpg",
+    "sha256": "516129b2b3ab680679e8dbed41f17e88b317daf912d705d815f6f168b036a268",
+    "bytes": 101611
+   },
+   {
+    "path": "Interior/MediaCabinet/normal.jpg",
+    "sha256": "fc7163b59463450c02a723f3cc2597de638079830c1a502b61d2d50d1cc92b27",
+    "bytes": 17238
+   },
+   {
+    "path": "Interior/MediaCabinet/orm.jpg",
+    "sha256": "005eeb3d4f7edfdedd79d8f90453c2335e5291e2aa3140f343a66427df5d3416",
+    "bytes": 9649
+   }
+  ],
+  "main": "Interior/MediaCabinet/MediaCabinet.glb",
+  "materials": {
+   "B07VHNMRY8_MAT_MR": {
+    "color": "Interior/MediaCabinet/color.jpg",
+    "normal": "Interior/MediaCabinet/normal.jpg",
+    "orm": "Interior/MediaCabinet/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -88.0,
+    -0.0,
+    -0.0
+   ],
+   [
+    88.0,
+    40.0,
+    58.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -88.0,
+      0.0,
+      17.0
+     ],
+     [
+      88.0,
+      37.0,
+      58.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Nightstand",
+  "kind": "static_mesh",
+  "title": "Nightstand with two drawers",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B4W2FFY",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/Nightstand/Nightstand.glb",
+    "sha256": "53d968f99f04ecb7c823f66aff1c13244e4c2876f215bcd3fb87a59eb9ebc52b",
+    "bytes": 98540
+   },
+   {
+    "path": "Interior/Nightstand/color.jpg",
+    "sha256": "b458eab59b9ffb001b846e8f3188e2eca7f1c79465e6a1aeee11c30466fb0514",
+    "bytes": 161369
+   },
+   {
+    "path": "Interior/Nightstand/normal.jpg",
+    "sha256": "9c926c30821ea6666ebec6ef9c79ab4ae742e79dd67b0fdb010784cd7cf7d2a8",
+    "bytes": 93122
+   },
+   {
+    "path": "Interior/Nightstand/orm.jpg",
+    "sha256": "57309ecab37abfbcb1ff291e97e2cb2959d1a650bcd58384d18ac8f4d93b760a",
+    "bytes": 52185
+   }
+  ],
+  "main": "Interior/Nightstand/Nightstand.glb",
+  "materials": {
+   "AKPDAJNCLDBAAAAAFMBAAAAAAAAAKKNBFFEP": {
+    "color": "Interior/Nightstand/color.jpg",
+    "normal": "Interior/Nightstand/normal.jpg",
+    "orm": "Interior/Nightstand/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -26.1,
+    0.0,
+    0.0
+   ],
+   [
+    26.1,
+    44.5,
+    60.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -26.0,
+      0.0,
+      30.0
+     ],
+     [
+      26.0,
+      43.0,
+      61.0
+     ]
+    ]
+   ],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/NightstandHotel",
+  "kind": "static_mesh",
+  "title": "Nightstand of dark oak",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07177355J",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/NightstandHotel/NightstandHotel.glb",
+    "sha256": "2b325ddf18790650e782000df60f45ace574d8925064911591152c39cbed3a8b",
+    "bytes": 57112
+   },
+   {
+    "path": "Interior/NightstandHotel/color.jpg",
+    "sha256": "8f13c46808a3d1c6eb615a45cce9c67d60adc6537e309b82bb2052ca3ee536a7",
+    "bytes": 98754
+   },
+   {
+    "path": "Interior/NightstandHotel/normal.jpg",
+    "sha256": "b7446e55cd0f65c6bc9c5e0181c3f473ee2ad549e0ddb4b0c224b02345dc7cfd",
+    "bytes": 348513
+   },
+   {
+    "path": "Interior/NightstandHotel/orm.jpg",
+    "sha256": "1f9f2262e97349ebfdc2380c4cb717e8fc5502b79c6ebd76293700bc1892017f",
+    "bytes": 71219
+   }
+  ],
+  "main": "Interior/NightstandHotel/NightstandHotel.glb",
+  "materials": {
+   "AGMECNHAGMCAAAAAFMBAAAAAAAAABDFJENAP": {
+    "color": "Interior/NightstandHotel/color.jpg",
+    "normal": "Interior/NightstandHotel/normal.jpg",
+    "orm": "Interior/NightstandHotel/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2000,
+  "box_cm": [
+   [
+    -28.0,
+    -0.0,
+    0.0
+   ],
+   [
+    28.0,
+    43.9,
+    58.5
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -28.0,
+      0.0,
+      0.0
+     ],
+     [
+      28.0,
+      41.0,
+      58.0
+     ]
+    ]
+   ],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/OttomanRound",
+  "kind": "static_mesh",
+  "title": "Round ottoman",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07DB8XJZH",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/OttomanRound/OttomanRound.glb",
+    "sha256": "7c1e414e3c43f00b2554f694b72ed068b101706f0672c5670e799275d1b0dd49",
+    "bytes": 82228
+   },
+   {
+    "path": "Interior/OttomanRound/color.jpg",
+    "sha256": "2ce964fce87533e009db2e8fb86bf87684056b196586edb304a80b642afd742f",
+    "bytes": 159395
+   },
+   {
+    "path": "Interior/OttomanRound/normal.jpg",
+    "sha256": "8afdcda523c39f4e10b4098c902e13d8462f5571414406a652b687392df15f94",
+    "bytes": 239585
+   },
+   {
+    "path": "Interior/OttomanRound/orm.jpg",
+    "sha256": "37e41dd904f37aa819df8e3d1f737ca677ff42fe6867c2a63d9525f8f4235268",
+    "bytes": 120516
+   }
+  ],
+  "main": "Interior/OttomanRound/OttomanRound.glb",
+  "materials": {
+   "AJBCEHEJFCCAAAAAFMBAAAAAAAAAGKEDDBKL": {
+    "color": "Interior/OttomanRound/color.jpg",
+    "normal": "Interior/OttomanRound/normal.jpg",
+    "orm": "Interior/OttomanRound/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2500,
+  "box_cm": [
+   [
+    -30.0,
+    -30.0,
+    -0.0
+   ],
+   [
+    29.9,
+    29.9,
+    45.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -26.0,
+      -26.0,
+      0.0
+     ],
+     [
+      26.0,
+      26.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 2000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SideTableWood",
+  "kind": "static_mesh",
+  "title": "Oak side table with a drawer",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074KLFZRM",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SideTableWood/SideTableWood.glb",
+    "sha256": "484fdadde0d7400e06b2bb4fd7d11a079baa6297b2ed6a0ecb9962ce07980245",
+    "bytes": 100016
+   },
+   {
+    "path": "Interior/SideTableWood/color.jpg",
+    "sha256": "bef25f54f24ba8017efb74d272225d418211e16a20e9368186e4790c2ea5d0ad",
+    "bytes": 186322
+   },
+   {
+    "path": "Interior/SideTableWood/normal.jpg",
+    "sha256": "c934557c7c8b0794bf9ebef8ae4f54b3c4b2e5ee10ee6d94a0bd8ae0abc6ceff",
+    "bytes": 59842
+   },
+   {
+    "path": "Interior/SideTableWood/orm.jpg",
+    "sha256": "805013d261e0f878aaae0250e1a8588b93cc606c3ae26187d91b34a04955a409",
+    "bytes": 24495
+   }
+  ],
+  "main": "Interior/SideTableWood/SideTableWood.glb",
+  "materials": {
+   "AJPAPABLAICAAAAAFMBAAAAAAAAAKNPOEGCM": {
+    "color": "Interior/SideTableWood/color.jpg",
+    "normal": "Interior/SideTableWood/normal.jpg",
+    "orm": "Interior/SideTableWood/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2499,
+  "box_cm": [
+   [
+    -30.8,
+    -30.6,
+    0.0
+   ],
+   [
+    30.8,
+    30.6,
+    59.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -31.0,
+      -30.0,
+      42.0
+     ],
+     [
+      31.0,
+      30.0,
+      59.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -29.0,
+      -30.0,
+      0.0
+     ],
+     [
+      30.0,
+      28.0,
+      15.0
+     ]
+    ]
+   ],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SideboardWood",
+  "kind": "static_mesh",
+  "title": "Sideboard",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B79WSKT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SideboardWood/SideboardWood.glb",
+    "sha256": "60e5313280692fefef552ffb7baabf1bb6783f0188954701e8e0917a1f40460d",
+    "bytes": 198592
+   },
+   {
+    "path": "Interior/SideboardWood/color.jpg",
+    "sha256": "feeba9d92f0829e70cfd962d8cdacf870aa3f1ecdee6a00a7d8f50a5a333f519",
+    "bytes": 159918
+   },
+   {
+    "path": "Interior/SideboardWood/normal.jpg",
+    "sha256": "7b6ead73f1966800ccd73de30f9cc6daea9db792458dc6942fbba9c527282992",
+    "bytes": 105036
+   },
+   {
+    "path": "Interior/SideboardWood/orm.jpg",
+    "sha256": "e67e81f35905c44c6fee07abe295d4deffd7e65a0c09df92b00f2631f5cc1bb8",
+    "bytes": 12249
+   }
+  ],
+  "main": "Interior/SideboardWood/SideboardWood.glb",
+  "materials": {
+   "ACHEMNPCEFCAAAAAFMBAAAAAAAAANEPDFMGD": {
+    "color": "Interior/SideboardWood/color.jpg",
+    "normal": "Interior/SideboardWood/normal.jpg",
+    "orm": "Interior/SideboardWood/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4000,
+  "box_cm": [
+   [
+    -78.7,
+    0.0,
+    0.0
+   ],
+   [
+    78.7,
+    50.5,
+    94.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -79.0,
+      0.0,
+      22.0
+     ],
+     [
+      79.0,
+      48.0,
+      94.0
+     ]
+    ]
+   ],
+   "sight": 5500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaCorner",
+  "kind": "static_mesh",
+  "title": "Corner sofa with a chaise",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BW8MJR2",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaCorner/SofaCorner.glb",
+    "sha256": "abd3f2cdbcc329774d178214fec8ba39336fdc0458e00be2d9fff19038855909",
+    "bytes": 287240
+   },
+   {
+    "path": "Interior/SofaCorner/color.jpg",
+    "sha256": "808251510456996488a1a0e5a1d0c9a822b51b100724a9699a40f2e5ab20acdf",
+    "bytes": 128381
+   },
+   {
+    "path": "Interior/SofaCorner/normal.jpg",
+    "sha256": "f251df8b0d9c36e0b69a82eb2f36a71d3c7cebd83a80305a991e92e5940cc9b3",
+    "bytes": 104851
+   },
+   {
+    "path": "Interior/SofaCorner/orm.jpg",
+    "sha256": "298b25d6363d420823348dfa25bad33ad99b39220772fa4944bb42dc953b733c",
+    "bytes": 76829
+   }
+  ],
+  "main": "Interior/SofaCorner/SofaCorner.glb",
+  "materials": {
+   "B07BW8MJR2_TRB_MDL_MR": {
+    "color": "Interior/SofaCorner/color.jpg",
+    "normal": "Interior/SofaCorner/normal.jpg",
+    "orm": "Interior/SofaCorner/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7999,
+  "box_cm": [
+   [
+    -143.0,
+    0.0,
+    0.0
+   ],
+   [
+    143.0,
+    150.0,
+    77.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -132.0,
+      0.0,
+      12.0
+     ],
+     [
+      131.0,
+      92.0,
+      47.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -141.0,
+      90.0,
+      12.0
+     ],
+     [
+      -61.0,
+      150.0,
+      48.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -131.0,
+      0.0,
+      47.0
+     ],
+     [
+      131.0,
+      38.0,
+      77.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -143.0,
+      0.0,
+      12.0
+     ],
+     [
+      -134.0,
+      94.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      134.0,
+      0.0,
+      12.0
+     ],
+     [
+      143.0,
+      92.0,
+      62.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaGrey",
+  "kind": "static_mesh",
+  "title": "Sofa with three seats",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B072PZ4LVN",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaGrey/SofaGrey.glb",
+    "sha256": "be4b6c63e4c81db6f41f37a96269b99b8cad946dfab76d5c111e07af21979054",
+    "bytes": 220888
+   },
+   {
+    "path": "Interior/SofaGrey/color.jpg",
+    "sha256": "b3b29f419cc39e02b19c79e3e101458732f7be1163bc866f9adc232ce582d3a0",
+    "bytes": 159407
+   },
+   {
+    "path": "Interior/SofaGrey/normal.jpg",
+    "sha256": "bca5d486f0621347009fc260bb1834a6ae7e00328394ad70a0980208dfa988a3",
+    "bytes": 293145
+   },
+   {
+    "path": "Interior/SofaGrey/orm.jpg",
+    "sha256": "2056db494e5622f3a3196d2313742fc228724655e372cd1c1b762f6546e12e58",
+    "bytes": 51990
+   }
+  ],
+  "main": "Interior/SofaGrey/SofaGrey.glb",
+  "materials": {
+   "B072PZ4LVN_TRB_MDL_MR": {
+    "color": "Interior/SofaGrey/color.jpg",
+    "normal": "Interior/SofaGrey/normal.jpg",
+    "orm": "Interior/SofaGrey/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7998,
+  "box_cm": [
+   [
+    -107.0,
+    -0.0,
+    0.0
+   ],
+   [
+    107.0,
+    94.0,
+    84.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -107.0,
+      0.0,
+      18.0
+     ],
+     [
+      -97.0,
+      90.0,
+      66.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      97.0,
+      0.0,
+      18.0
+     ],
+     [
+      107.0,
+      90.0,
+      66.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -93.0,
+      0.0,
+      18.0
+     ],
+     [
+      93.0,
+      93.0,
+      47.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -93.0,
+      0.0,
+      50.0
+     ],
+     [
+      93.0,
+      40.0,
+      84.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaLeather",
+  "kind": "static_mesh",
+  "title": "Leather sofa",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4R6CT",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaLeather/SofaLeather.glb",
+    "sha256": "227009bb2b315d42f6f5a60d47d7f352b9c916d5689cf80725f9b8f1f3c58494",
+    "bytes": 207896
+   },
+   {
+    "path": "Interior/SofaLeather/color.jpg",
+    "sha256": "bf23bd9c75794d8218994ed4795acbc5f7a241ecaf5dae6ff16b9c947bd223e6",
+    "bytes": 98417
+   },
+   {
+    "path": "Interior/SofaLeather/normal.jpg",
+    "sha256": "839435c1ab978b0ff674d4824a1a59d2f0c7e864e69b5aade9fe7601f73cf56d",
+    "bytes": 107061
+   },
+   {
+    "path": "Interior/SofaLeather/orm.jpg",
+    "sha256": "2745a372cce4c14dd23e128198884e775d7db36f4eb80c91e4c5bc6ddac15841",
+    "bytes": 44055
+   }
+  ],
+  "main": "Interior/SofaLeather/SofaLeather.glb",
+  "materials": {
+   "AEDACJDAGIBAAAAAFMBAAAAAAAAAKLJJEDGM": {
+    "color": "Interior/SofaLeather/color.jpg",
+    "normal": "Interior/SofaLeather/normal.jpg",
+    "orm": "Interior/SofaLeather/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7999,
+  "box_cm": [
+   [
+    -112.0,
+    -0.0,
+    0.0
+   ],
+   [
+    112.0,
+    96.0,
+    87.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -112.0,
+      0.0,
+      6.0
+     ],
+     [
+      -95.0,
+      95.0,
+      55.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      95.0,
+      0.0,
+      6.0
+     ],
+     [
+      112.0,
+      95.0,
+      55.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95.0,
+      0.0,
+      6.0
+     ],
+     [
+      95.0,
+      96.0,
+      49.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -95.0,
+      0.0,
+      49.0
+     ],
+     [
+      95.0,
+      42.0,
+      87.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SofaTwo",
+  "kind": "static_mesh",
+  "title": "Velvet sofa with two seats",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075X4F3PF",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/SofaTwo/SofaTwo.glb",
+    "sha256": "57a8baa937419c1a2e3e0f5fc70b61bfe271874eef4045ae7752445112f9423d",
+    "bytes": 223492
+   },
+   {
+    "path": "Interior/SofaTwo/color.jpg",
+    "sha256": "d896433977f80b8d2fc4847cbae668517f5c9ccdad3d59ffa7d58f4b08435cda",
+    "bytes": 67670
+   },
+   {
+    "path": "Interior/SofaTwo/normal.jpg",
+    "sha256": "9cee1caf123206a000dff70676f11f967ada195160cdea6fffbe14c901495732",
+    "bytes": 395083
+   },
+   {
+    "path": "Interior/SofaTwo/orm.jpg",
+    "sha256": "f7ab95da01f59acac2a3fb511b4986342fb415caaaad184921043f8d3e6b2f5d",
+    "bytes": 111600
+   }
+  ],
+  "main": "Interior/SofaTwo/SofaTwo.glb",
+  "materials": {
+   "AHPIACEDKKCAAAAAFMBAAAAAAAAAPLHIKJIE": {
+    "color": "Interior/SofaTwo/color.jpg",
+    "normal": "Interior/SofaTwo/normal.jpg",
+    "orm": "Interior/SofaTwo/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7000,
+  "box_cm": [
+   [
+    -85.9,
+    0.0,
+    -0.0
+   ],
+   [
+    85.9,
+    89.0,
+    80.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -86.0,
+      0.0,
+      15.0
+     ],
+     [
+      -74.0,
+      86.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      74.0,
+      0.0,
+      15.0
+     ],
+     [
+      86.0,
+      86.0,
+      62.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -71.0,
+      1.0,
+      15.0
+     ],
+     [
+      71.0,
+      89.0,
+      42.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -71.0,
+      1.0,
+      46.0
+     ],
+     [
+      71.0,
+      35.0,
+      79.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ }
+]
