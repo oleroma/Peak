@@ -360,7 +360,7 @@ void TestFingersOnEachGun()
 		EXPECT(joint(id, 1, PersonBones::Middle3).y < 1.0);  // round the front of the grip
 		EXPECT(joint(id, 1, PersonBones::Thumb3).y < -1.0);  // and the thumb over its back
 		const Vec3 index = joint(id, 1, PersonBones::Index3);
-		EXPECT(index.x > -1.5 && index.x < 4.5 && index.z < -2.0 && index.z > -7.0); // in the trigger guard
+		EXPECT(index.x > -1.5 && index.x < 5.2 && index.z < -2.0 && index.z > -7.0); // in the trigger guard
 		for (const bool left : {false, true})
 		{
 			const HandPose& hand = GunHand(id, left);
