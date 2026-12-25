@@ -926,7 +926,7 @@
   "files": [
    {
     "path": "People/ManBlack/ManBlack.glb",
-    "sha256": "4ee0240d3475b981f49d4fddd6a64d475ece0503a8357bf02b9a0c3be01a21af",
+    "sha256": "46358d65baeee33ecb679ae7043e9e8220e09a63dc756bd9401c09bf5990aff8",
     "bytes": 622528
    },
    {
@@ -1014,7 +1014,7 @@
   "files": [
    {
     "path": "People/ManCap/ManCap.glb",
-    "sha256": "d244bc279ba9760fdbbcd6e7cf7052d813c18e9fa8e236ec6fcb6b97d2ea0f42",
+    "sha256": "3d4d1e81df031a65d1ad41325d6597258f5c78c27dd4097d46894f2740fd303f",
     "bytes": 690152
    },
    {
@@ -1102,7 +1102,7 @@
   "files": [
    {
     "path": "People/ManGreen/ManGreen.glb",
-    "sha256": "2d8ce7c08fd13944da6ef267b194735b5275038600eabdce7b04e16c984036df",
+    "sha256": "3c4791d9578689ce7f62cb26e493f5d2fdb31796fb18d1573d35ca88c3927789",
     "bytes": 738232
    },
    {
@@ -1190,7 +1190,7 @@
   "files": [
    {
     "path": "People/ManGrey/ManGrey.glb",
-    "sha256": "a590c086f960718a65894153b073d3cab03038630118bfe4c6a2ff7870259b21",
+    "sha256": "939d1dc6ff16d8b7d063b83e122a9e0a7f9173a902cb6a0f649ab45bab1340fc",
     "bytes": 707060
    },
    {
@@ -1278,7 +1278,7 @@
   "files": [
    {
     "path": "People/ManTan/ManTan.glb",
-    "sha256": "f0014bbd923da513810c5e273e6c0936868e5ac98be3946378ca28aedcfa49d7",
+    "sha256": "fb41944b49228589b2d9c484d681b6cca424ff72bede1cefebb2158476a407a6",
     "bytes": 762752
    },
    {
