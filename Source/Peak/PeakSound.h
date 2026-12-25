@@ -59,6 +59,8 @@ public:
 	void Collapse(const FVector& Feet);
 	/** A gun reaching the floor without its owner. */
 	void GunDrop(PeakCore::WeaponId Weapon, const FVector& At);
+	/** A gun set down on an edge, on purpose and softly. */
+	void GunTouch(PeakCore::WeaponId Weapon, const FVector& At);
 	/** Every frame while somebody dresses a wound, with the share done. */
 	void Bandage(const FVector& At, double Done);
 	/** One of the crew, in no language. The same Who always has the same voice. */

@@ -435,6 +435,7 @@ static void TestBank()
 		single(bank.DistantShots[n]);
 		single(bank.FarShots[n]);
 		single(bank.GunDrops[n]);
+		single(bank.GunTouches[n]);
 		single(bank.Handling[n]);
 		single(bank.Cases[n]);
 	}

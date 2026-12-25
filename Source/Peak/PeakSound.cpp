@@ -1060,6 +1060,22 @@ void APeakSound::GunDrop(WeaponId Weapon, const FVector& At)
 	PlayFree(Pick(Bank.GunDrops[Index]), Heard, Way);
 }
 
+void APeakSound::GunTouch(WeaponId Weapon, const FVector& At)
+{
+	const int32 Index = static_cast<int32>(Weapon);
+	if (Index < 0 || Index >= SoundBank::Guns)
+	{
+		return;
+	}
+	FNoise Heard;
+	Heard.Kind = SoundKind::Impact;
+	Heard.At = At;
+	Heard.Volume = 0.16f;
+	Heard.Pitch = FMath::FRandRange(0.92f, 1.08f);
+	const Muffle Way = Listen(Heard);
+	PlayFree(Pick(Bank.GunTouches[Index]), Heard, Way);
+}
+
 void APeakSound::Bandage(const FVector& At, double Done)
 {
 	const double Now = GetWorld()->GetTimeSeconds();

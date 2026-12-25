@@ -800,6 +800,18 @@ public:
 		return Finish(wave, 0.7, 60.0);
 	}
 
+	/** The barrel laid against an edge: one dull knock and a little scrape. */
+	static Clip GunTouch(WeaponId weapon, uint64_t seed)
+	{
+		Random rng(seed * 733 + static_cast<uint64_t>(weapon));
+		const double size = weapon == WeaponId::Glock17 ? 0.7 : 1.0;
+		std::vector<double> wave = Silence(0.22);
+		AddKnock(wave, 0.002, rng.Range(700, 950) / size, 0.6, rng);
+		AddThump(wave, 0.002, 260, 140, 0.008, 0.014, 0.6);
+		AddNoise(wave, 0.012, 0.015, 0.030, 900, 4200, 0.16, rng);
+		return Finish(wave, 0.6, 80.0);
+	}
+
 	/** One turn of a bandage: torn off, then pulled tight. */
 	static Clip Bandage(uint64_t seed)
 	{
@@ -1360,7 +1372,7 @@ struct SoundBank
 	using Clips = std::vector<Synth::Clip>;
 
 	Clips Recorded[Guns]; // from Content/Sounds, to be filled before Plan. Without them the shots are computed
-	Clips Shots[Guns], FarShots[Guns], DistantShots[Guns], GunDrops[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
+	Clips Shots[Guns], FarShots[Guns], DistantShots[Guns], GunDrops[Guns], GunTouches[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
 	Clips Steps[Grounds][Gaits], ShotTails[Rooms], StepTails[Rooms], Hits[Impacts];
 	Clips Cracks, Whizzes, Ricochets, Groans, Creaks, Debris, Sirens, Alarms, BodyFalls, Bandages, Fights, Helicopters, Blasts;
 	Clips Voices[Barks];
@@ -1414,6 +1426,7 @@ struct SoundBank
 				return real.empty() ? Synth::Shot(VoiceOf(id), seed) : Synth::Dress(real[static_cast<size_t>(seed - 1) % real.size()], VoiceOf(id), seed);
 			});
 			fill(FarShots[n], 3, [id](uint64_t seed) { return Synth::FarShot(VoiceOf(id), seed); });
+			fill(GunTouches[n], 3, [id](uint64_t seed) { return Synth::GunTouch(id, seed); });
 			fill(GunDrops[n], 2, [id](uint64_t seed) { return Synth::GunDrop(id, seed); });
 			fill(Cases[n], 3, [id](uint64_t seed) { return Synth::CaseDrop(id, seed); });
 			fill(Handling[n], Stages, [id](uint64_t seed) { return Synth::Handling(id, static_cast<GunStage>(seed - 1), 1); });
