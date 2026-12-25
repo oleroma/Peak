@@ -72,6 +72,820 @@
   }
  },
  {
+  "id": "Interior/BricksLoose",
+  "kind": "static_mesh",
+  "title": "Loose blocks",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BricksLoose/BricksLoose.glb",
+    "sha256": "6135f3f4ca695cc9badf308b8e6784c7e9df36d1065fefce5ca96ce943a4976b",
+    "bytes": 126376
+   },
+   {
+    "path": "Interior/BricksLoose/BricksLoose_color.jpg",
+    "sha256": "fdd326c3be5b0e2c98ad9116e29a45e2c8a8dd3eae7f969c34b921a295c1963a",
+    "bytes": 217062
+   },
+   {
+    "path": "Interior/BricksLoose/BricksLoose_orm.jpg",
+    "sha256": "be051eb049350e88ae58bb5bd47551b2d1f055c3e8a70d8fe865410995ff5e52",
+    "bytes": 126932
+   },
+   {
+    "path": "Interior/BricksLoose/BricksLoose_normal.jpg",
+    "sha256": "48e674deda64b119c7d377dbb7306d5d387d7be76596dcc252618351dae38a6f",
+    "bytes": 644119
+   }
+  ],
+  "main": "Interior/BricksLoose/BricksLoose.glb",
+  "materials": {
+   "BricksLoose": {
+    "color": "Interior/BricksLoose/BricksLoose_color.jpg",
+    "orm": "Interior/BricksLoose/BricksLoose_orm.jpg",
+    "normal": "Interior/BricksLoose/BricksLoose_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2353,
+  "box_cm": [
+   [
+    -55.5,
+    -46.2,
+    -0.3
+   ],
+   [
+    61.1,
+    41.1,
+    28.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CeilingPanelBroken",
+  "kind": "static_mesh",
+  "title": "Broken ceiling panel",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CeilingPanelBroken/CeilingPanelBroken.glb",
+    "sha256": "1a664688b3228aaa4a9a3961a0c4b6a7b41177a4562a2495de6f88324d99cf08",
+    "bytes": 67712
+   },
+   {
+    "path": "Interior/CeilingPanelBroken/CeilingPanelBroken_color.jpg",
+    "sha256": "7ab89a72d21123cbe61d92a016a24ba6509714db8f9a354dc5f7aa98b0e725e6",
+    "bytes": 135584
+   },
+   {
+    "path": "Interior/CeilingPanelBroken/CeilingPanelBroken_orm.jpg",
+    "sha256": "534afa3235a5edca348e4ffb49f2c84a4ff3af476c127b044e2c73c48be9c494",
+    "bytes": 83644
+   },
+   {
+    "path": "Interior/CeilingPanelBroken/CeilingPanelBroken_normal.jpg",
+    "sha256": "69713679c1657fa23ab2d7257fdaf075796fea76e39864dca916e768b522da0e",
+    "bytes": 271166
+   }
+  ],
+  "main": "Interior/CeilingPanelBroken/CeilingPanelBroken.glb",
+  "materials": {
+   "CeilingPanelBroken": {
+    "color": "Interior/CeilingPanelBroken/CeilingPanelBroken_color.jpg",
+    "orm": "Interior/CeilingPanelBroken/CeilingPanelBroken_orm.jpg",
+    "normal": "Interior/CeilingPanelBroken/CeilingPanelBroken_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1287,
+  "box_cm": [
+   [
+    -50.1,
+    -47.1,
+    -0.1
+   ],
+   [
+    42.7,
+    42.5,
+    3.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CeilingPanelsFallen",
+  "kind": "static_mesh",
+  "title": "Fallen ceiling panels with a rail",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CeilingPanelsFallen/CeilingPanelsFallen.glb",
+    "sha256": "e7e7d9a688509edd8180dbba409bd32cdd34437a300ef037f260cc45bbf5f8af",
+    "bytes": 157880
+   },
+   {
+    "path": "Interior/CeilingPanelsFallen/CeilingPanelsFallen_color.jpg",
+    "sha256": "4f29d3b0a5acd4868eb531760461f82296d0aeba24e508f06dd58280df51df29",
+    "bytes": 332709
+   },
+   {
+    "path": "Interior/CeilingPanelsFallen/CeilingPanelsFallen_orm.jpg",
+    "sha256": "abd3e8369c551414ce5a6f5417074786f8c548883e6106ddeee2c4112119103d",
+    "bytes": 170319
+   },
+   {
+    "path": "Interior/CeilingPanelsFallen/CeilingPanelsFallen_normal.jpg",
+    "sha256": "095cc28b2d08fb6bf93fc3d56da07324d9c525a3a89fba78e8d00f6c40b1f16f",
+    "bytes": 709054
+   }
+  ],
+  "main": "Interior/CeilingPanelsFallen/CeilingPanelsFallen.glb",
+  "materials": {
+   "CeilingPanelsFallen": {
+    "color": "Interior/CeilingPanelsFallen/CeilingPanelsFallen_color.jpg",
+    "orm": "Interior/CeilingPanelsFallen/CeilingPanelsFallen_orm.jpg",
+    "normal": "Interior/CeilingPanelsFallen/CeilingPanelsFallen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3237,
+  "box_cm": [
+   [
+    -95.7,
+    -66.2,
+    -0.8
+   ],
+   [
+    91.0,
+    72.5,
+    12.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrumbsWall",
+  "kind": "static_mesh",
+  "title": "Crumbs along a wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CrumbsWall/CrumbsWall.glb",
+    "sha256": "bb395c8023a176d291b4f656a474eefb49560347d4ea227e1e617046d4597fb1",
+    "bytes": 162016
+   },
+   {
+    "path": "Interior/CrumbsWall/CrumbsWall_color.jpg",
+    "sha256": "154709c752e0bf26abcbdde77c321410e17acf041921c1acea898382f9a3e6e6",
+    "bytes": 34202
+   },
+   {
+    "path": "Interior/CrumbsWall/CrumbsWall_orm.jpg",
+    "sha256": "df7ce8331ffee2afdc0581a44f3e9af5f00525bfde422e4371a10098c869edec",
+    "bytes": 32661
+   },
+   {
+    "path": "Interior/CrumbsWall/CrumbsWall_normal.jpg",
+    "sha256": "81652f58a3b3e7d7a6cbec48d3cee46110cdeac5a7722becb9cc343ff98748ac",
+    "bytes": 59714
+   }
+  ],
+  "main": "Interior/CrumbsWall/CrumbsWall.glb",
+  "materials": {
+   "CrumbsWall": {
+    "color": "Interior/CrumbsWall/CrumbsWall_color.jpg",
+    "orm": "Interior/CrumbsWall/CrumbsWall_orm.jpg",
+    "normal": "Interior/CrumbsWall/CrumbsWall_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2980,
+  "box_cm": [
+   [
+    -100.0,
+    0.0,
+    -0.5
+   ],
+   [
+    100.0,
+    36.9,
+    8.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DustHeap",
+  "kind": "static_mesh",
+  "title": "Heap of dust",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/DustHeap/DustHeap.glb",
+    "sha256": "c1c7e79e089590384853a5e450256b14c1ef2b5a6db3f07e7618fb97d49db6c4",
+    "bytes": 104160
+   },
+   {
+    "path": "Interior/DustHeap/DustHeap_color.jpg",
+    "sha256": "2fc7b1272131279beb4615ed7172034095b352ef5fb89523fa983534ac07836f",
+    "bytes": 157806
+   },
+   {
+    "path": "Interior/DustHeap/DustHeap_orm.jpg",
+    "sha256": "388bda9b3a82ba0ba4bcde32c028e68edc998957c4206a8e11e67777c11dcba8",
+    "bytes": 105945
+   },
+   {
+    "path": "Interior/DustHeap/DustHeap_normal.jpg",
+    "sha256": "8f001f565b07a7dfc76be833d8badf73a29098488a0a14b5783d1cd5df5c7722",
+    "bytes": 432168
+   }
+  ],
+  "main": "Interior/DustHeap/DustHeap.glb",
+  "materials": {
+   "DustHeap": {
+    "color": "Interior/DustHeap/DustHeap_color.jpg",
+    "orm": "Interior/DustHeap/DustHeap_orm.jpg",
+    "normal": "Interior/DustHeap/DustHeap_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1964,
+  "box_cm": [
+   [
+    -49.5,
+    -37.8,
+    -0.5
+   ],
+   [
+    44.9,
+    35.5,
+    12.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GlassHeap",
+  "kind": "static_mesh",
+  "title": "Crumbs of tempered glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/GlassHeap/GlassHeap.glb",
+    "sha256": "12b64591f19152001f3a5981b15bae6eb216abd27af5e409ef01426698af9326",
+    "bytes": 301104
+   },
+   {
+    "path": "Interior/GlassHeap/GlassHeap_color.jpg",
+    "sha256": "bfe3bb382163d445c5885f46201d714976d886c951ff4b8711cc1b4ba6ab6948",
+    "bytes": 32352
+   },
+   {
+    "path": "Interior/GlassHeap/GlassHeap_orm.jpg",
+    "sha256": "678f16aa181449ad62335c7510dc6cdcc9a715e9ee3cc35afa94fc8d40a8e67d",
+    "bytes": 29461
+   },
+   {
+    "path": "Interior/GlassHeap/GlassHeap_normal.jpg",
+    "sha256": "248e2c84fd24375e99c279bb356d0a525e2472ea384a07a45e2f24e1039075d7",
+    "bytes": 52701
+   }
+  ],
+  "main": "Interior/GlassHeap/GlassHeap.glb",
+  "materials": {
+   "GlassHeap": {
+    "color": "Interior/GlassHeap/GlassHeap_color.jpg",
+    "orm": "Interior/GlassHeap/GlassHeap_orm.jpg",
+    "normal": "Interior/GlassHeap/GlassHeap_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4872,
+  "box_cm": [
+   [
+    -100.7,
+    -0.3,
+    -0.6
+   ],
+   [
+    100.4,
+    50.7,
+    7.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GlassShards",
+  "kind": "static_mesh",
+  "title": "Pieces of window glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/GlassShards/GlassShards.glb",
+    "sha256": "513666ec0687f78310b8442bf32aa599126b8cb28c66527912b296948da58e7a",
+    "bytes": 161424
+   },
+   {
+    "path": "Interior/GlassShards/GlassShards_color.jpg",
+    "sha256": "dd25aa6236934ff08bfa7df7cad3da0aca09297a19c8d9b2dc72b100ea086a11",
+    "bytes": 39000
+   },
+   {
+    "path": "Interior/GlassShards/GlassShards_orm.jpg",
+    "sha256": "a800716626d61d891c695796170694b2d635a3a1e78cb829bba4877f469d15c1",
+    "bytes": 59710
+   },
+   {
+    "path": "Interior/GlassShards/GlassShards_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   }
+  ],
+  "main": "Interior/GlassShards/GlassShards.glb",
+  "materials": {
+   "GlassShards": {
+    "color": "Interior/GlassShards/GlassShards_color.jpg",
+    "orm": "Interior/GlassShards/GlassShards_orm.jpg",
+    "normal": "Interior/GlassShards/GlassShards_normal.jpg"
+   },
+   "Glass.001": {}
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2020,
+  "box_cm": [
+   [
+    -75.9,
+    -54.1,
+    -0.2
+   ],
+   [
+    70.4,
+    57.6,
+    3.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlasterChunks",
+  "kind": "static_mesh",
+  "title": "Loose pieces of plasterboard",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PlasterChunks/PlasterChunks.glb",
+    "sha256": "f464f4d32bfba8e16594f773dbbc9f76debec4f858b9bd5ef3841676b50077b5",
+    "bytes": 136788
+   },
+   {
+    "path": "Interior/PlasterChunks/PlasterChunks_color.jpg",
+    "sha256": "6fa52695e1d849cd6ba823db12bf640d8bcd78c05450e15fa2b1c62a4fb3e020",
+    "bytes": 234531
+   },
+   {
+    "path": "Interior/PlasterChunks/PlasterChunks_orm.jpg",
+    "sha256": "d8127875e3a531a8d5dbd2715aae7b5c0c40c308cf4f20cca17f1c73763562a0",
+    "bytes": 182299
+   },
+   {
+    "path": "Interior/PlasterChunks/PlasterChunks_normal.jpg",
+    "sha256": "d395cc0a051c6272c697bf32267eedf8044be4602c1cf51053cba9117546d913",
+    "bytes": 378466
+   }
+  ],
+  "main": "Interior/PlasterChunks/PlasterChunks.glb",
+  "materials": {
+   "PlasterChunks": {
+    "color": "Interior/PlasterChunks/PlasterChunks_color.jpg",
+    "orm": "Interior/PlasterChunks/PlasterChunks_orm.jpg",
+    "normal": "Interior/PlasterChunks/PlasterChunks_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2472,
+  "box_cm": [
+   [
+    -72.3,
+    -74.9,
+    -0.8
+   ],
+   [
+    74.0,
+    69.3,
+    4.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlasterPileLarge",
+  "kind": "static_mesh",
+  "title": "Heap of broken plasterboard",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PlasterPileLarge/PlasterPileLarge.glb",
+    "sha256": "d8bcd12e0e9f014e2f59413889052e47f7c5fe3634a18db5db0d426f9f3907e0",
+    "bytes": 285388
+   },
+   {
+    "path": "Interior/PlasterPileLarge/PlasterPileLarge_color.jpg",
+    "sha256": "8013fd834d5fa76f2c290ad73ff9c5e7183b0aa4da4885c03f20f09c7f1089de",
+    "bytes": 336866
+   },
+   {
+    "path": "Interior/PlasterPileLarge/PlasterPileLarge_orm.jpg",
+    "sha256": "a2c7fad8bd740fbc9ee4847f7b0527fb7f5a72a2609a0292f8e18b9ae555fb21",
+    "bytes": 302093
+   },
+   {
+    "path": "Interior/PlasterPileLarge/PlasterPileLarge_normal.jpg",
+    "sha256": "1f230ea2016f6c33fb5363be9d567c369e4cd09c9c50bf16e33eaef7754b2477",
+    "bytes": 498589
+   }
+  ],
+  "main": "Interior/PlasterPileLarge/PlasterPileLarge.glb",
+  "materials": {
+   "PlasterPileLarge": {
+    "color": "Interior/PlasterPileLarge/PlasterPileLarge_color.jpg",
+    "orm": "Interior/PlasterPileLarge/PlasterPileLarge_orm.jpg",
+    "normal": "Interior/PlasterPileLarge/PlasterPileLarge_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5695,
+  "box_cm": [
+   [
+    -96.1,
+    -64.0,
+    -0.7
+   ],
+   [
+    99.0,
+    65.4,
+    42.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Rubble",
+     [
+      -66.0,
+      -40.0,
+      0.0
+     ],
+     [
+      62.0,
+      40.0,
+      22.0
+     ]
+    ],
+    [
+     "Rubble",
+     [
+      -34.0,
+      -20.0,
+      22.0
+     ],
+     [
+      34.0,
+      22.0,
+      34.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlasterPileSmall",
+  "kind": "static_mesh",
+  "title": "Small heap of broken plasterboard",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PlasterPileSmall/PlasterPileSmall.glb",
+    "sha256": "f5807aa017b0c4907b9fb347359871ae38b53880ec658d50aac68ec97ce93d65",
+    "bytes": 111816
+   },
+   {
+    "path": "Interior/PlasterPileSmall/PlasterPileSmall_color.jpg",
+    "sha256": "ef66f300f8fc2ed367c77e6b110b656c70dc52296d1c499d10d7bb8c04fa00c2",
+    "bytes": 209306
+   },
+   {
+    "path": "Interior/PlasterPileSmall/PlasterPileSmall_orm.jpg",
+    "sha256": "b1acd3a8ade81bc00e6ec3fc6b7dc412bc0d29002fedfa3ed90c2aba061472d9",
+    "bytes": 165314
+   },
+   {
+    "path": "Interior/PlasterPileSmall/PlasterPileSmall_normal.jpg",
+    "sha256": "0c4194e4649c555d4a59131e206bca03837834efdf358f1355babb81ce92df89",
+    "bytes": 527971
+   }
+  ],
+  "main": "Interior/PlasterPileSmall/PlasterPileSmall.glb",
+  "materials": {
+   "PlasterPileSmall": {
+    "color": "Interior/PlasterPileSmall/PlasterPileSmall_color.jpg",
+    "orm": "Interior/PlasterPileSmall/PlasterPileSmall_orm.jpg",
+    "normal": "Interior/PlasterPileSmall/PlasterPileSmall_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2121,
+  "box_cm": [
+   [
+    -38.3,
+    -31.9,
+    -0.5
+   ],
+   [
+    43.7,
+    29.1,
+    12.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlasterSheet",
+  "kind": "static_mesh",
+  "title": "Broken board on the floor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PlasterSheet/PlasterSheet.glb",
+    "sha256": "2df97eff4e72aa619f0a8a24a920efe1db1054cfe87147e8a49c2a40c46ca149",
+    "bytes": 127848
+   },
+   {
+    "path": "Interior/PlasterSheet/PlasterSheet_color.jpg",
+    "sha256": "3b94cea64a393f8b269118f4748e73bc3afb4f11ac984311b19d9e9b4cf1f239",
+    "bytes": 182865
+   },
+   {
+    "path": "Interior/PlasterSheet/PlasterSheet_orm.jpg",
+    "sha256": "8d9e81f13b41f001e12287ef9b404902846f29f87b8b0e1dcf0b089ee52902e8",
+    "bytes": 128795
+   },
+   {
+    "path": "Interior/PlasterSheet/PlasterSheet_normal.jpg",
+    "sha256": "9fb9422799b3d556a19a8b0057b1c2a960f67ed0c295a111f155e0551a5670c9",
+    "bytes": 237240
+   }
+  ],
+  "main": "Interior/PlasterSheet/PlasterSheet.glb",
+  "materials": {
+   "PlasterSheet": {
+    "color": "Interior/PlasterSheet/PlasterSheet_color.jpg",
+    "orm": "Interior/PlasterSheet/PlasterSheet_orm.jpg",
+    "normal": "Interior/PlasterSheet/PlasterSheet_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2641,
+  "box_cm": [
+   [
+    -56.7,
+    -54.4,
+    -0.2
+   ],
+   [
+    56.6,
+    52.4,
+    14.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3900,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/WallHoleSmall",
   "kind": "static_mesh",
   "title": "Board burst open",

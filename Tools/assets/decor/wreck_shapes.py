@@ -345,7 +345,7 @@ def moved(x=0, y=0, z=0):
 _MIRROR = mathutils.Matrix.Diagonal((0.01, -0.01, 0.01, 1))
 
 
-def settle(bodies, grounds=(), frames=140, gravity=4.0, friction=0.75, floor=True, walls=()):
+def settle(bodies, grounds=(), frames=150, gravity=4.0, friction=0.75, floor=True, walls=()):
     """Lets things fall and come to rest. `bodies` are (points, matrix), `grounds` are meshes that stay where they are.
     Returns a matrix for each body. The more it falls slowly, the less thin boards slip through each other."""
     scene = bpy.context.scene
@@ -353,7 +353,7 @@ def settle(bodies, grounds=(), frames=140, gravity=4.0, friction=0.75, floor=Tru
     bpy.ops.rigidbody.world_add()
     world = scene.rigidbody_world
     world.point_cache.frame_end = frames + 5
-    world.substeps_per_frame, world.solver_iterations = 14, 24
+    world.substeps_per_frame, world.solver_iterations = 20, 24
     scene.gravity = (0, 0, -gravity)
 
     def body(points, faces, kind, shape, matrix=None):
@@ -371,24 +371,41 @@ def settle(bodies, grounds=(), frames=140, gravity=4.0, friction=0.75, floor=Tru
         b.collision_shape, b.friction, b.restitution = shape, friction, 0.05
         b.use_margin, b.collision_margin = True, 0.001
         if kind == "ACTIVE":
-            b.linear_damping, b.angular_damping = 0.12, 0.35
+            b.linear_damping, b.angular_damping = 0.45, 0.5
             size = np.ptp(np.asarray(points), axis=0)
             b.mass = max(0.05, float(np.prod(np.maximum(size, 1.0))) / 4000)
         return o
 
     if floor:
         c = np.array([[x, y, z] for x in (-900, 900) for y in (-900, 900) for z in (-60, 0)], float)
-        body(c, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], "PASSIVE", "BOX")
+        body(c, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], "PASSIVE", "CONVEX_HULL")
     for lo, hi in walls:
         c = np.array([[(lo, hi)[i >> k & 1][k] for k in range(3)] for i in range(8)], float)
         body(c, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], "PASSIVE", "CONVEX_HULL")
     for g in grounds:
         body(g.points, g.faces, "PASSIVE", "MESH")
-    falling = []
+    falling, boxes = [], []
+    lands = [g.cloud() for g in grounds]
     for points, matrix in bodies:
         points = np.asarray(points, float)
+        # Whatever begins inside something else would fly off: lift it until it is clear.
+        p = points @ np.array(matrix)[:3, :3].T + np.array(matrix)[:3, 3]
+        lo, hi = p.min(0), p.max(0)
+        need = 0.2 if floor else -1e9
+        for q in lands:
+            near = np.all((q[:, :2] > lo[:2] - 3) & (q[:, :2] < hi[:2] + 3), 1)
+            need = max(need, q[near, 2].max() + 0.5) if near.any() else need
+        for a, b in boxes:
+            if np.all(lo[:2] < b[:2]) and np.all(hi[:2] > a[:2]) and lo[2] < b[2] + 0.5:
+                need = max(need, b[2] + 0.5)
+        up = max(0.0, need - lo[2])
+        matrix = moved(0, 0, up) @ matrix
+        boxes.append((lo + [0, 0, up], hi + [0, 0, up]))
         middle = points.mean(0)  # a body turns about its middle
-        falling.append((body(points - middle, [], "ACTIVE", "CONVEX_HULL", matrix @ moved(*middle)), middle))
+        # Few corners make firm contacts: the furthest points in some directions stand for the whole.
+        ways = [(math.cos(a), math.sin(a), k) for a in np.linspace(0, 2 * math.pi, 9, endpoint=False) for k in (-0.05, 0.05)] + [(0, 0, 1), (0, 0, -1), (0.4, 0.3, 1), (-0.4, 0.2, 1), (0.1, -0.5, 1), (0.4, 0.3, -1), (-0.4, 0.2, -1), (0.1, -0.5, -1)]
+        core = points[sorted({int(np.argmax(points @ np.array(w))) for w in ways})]
+        falling.append((body(core - middle, [], "ACTIVE", "CONVEX_HULL", matrix @ moved(*middle)), middle))
     for frame in range(1, frames + 1):
         scene.frame_set(frame)
     graph = bpy.context.evaluated_depsgraph_get()
@@ -431,9 +448,13 @@ def picture_of(gltf, kind):
 def skin_nodes(material, look, reach):
     """What props_lib makes of a look, and on top of it what a Skin adds. Returns colour, (occlusion, roughness, metal), height and normal."""
     colour, orm, height = props_lib._nodes(material, look, reach)
-    for node in material.node_tree.nodes:
-        if node.type == "AMBIENT_OCCLUSION":
-            node.samples = 14  # one look at each point of the picture is enough then
+    shade = bpy.data.images.get("shade")
+    for node in [n for n in material.node_tree.nodes if n.type == "AMBIENT_OCCLUSION" and shade]:
+        there, places = material.node_tree.nodes.new("ShaderNodeTexImage"), material.node_tree.nodes.new("ShaderNodeUVMap")
+        there.image, there.extension, places.uv_map = shade, "EXTEND", "atlas"
+        material.node_tree.links.new(places.outputs[0], there.inputs[0])
+        for l in list(node.outputs["AO"].links):
+            material.node_tree.links.new(there.outputs[0], l.to_socket)
     if not isinstance(look, Skin):
         return colour, orm, height, None
     t = material.node_tree
@@ -591,6 +612,29 @@ def skin_nodes(material, look, reach):
     return colour, together.outputs[0], height, normal
 
 
+def _shade(o, size, reach):
+    """How much of the light around it reaches each place, in a small picture of its own: that is soft, and rays cost most of the time."""
+    materials = list(o.data.materials)
+    m = bpy.data.materials.new("shade")
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    ao, emit, out, target = (t.nodes.new(k) for k in ("ShaderNodeAmbientOcclusion", "ShaderNodeEmission", "ShaderNodeOutputMaterial", "ShaderNodeTexImage"))
+    ao.samples = 24
+    ao.inputs["Distance"].default_value = reach / 100
+    t.links.new(ao.outputs["AO"], emit.inputs[0])
+    t.links.new(emit.outputs[0], out.inputs[0])
+    image = bpy.data.images.new("shade", *size, alpha=False, float_buffer=False, is_data=True)
+    target.image, t.nodes.active = image, target
+    for i in range(len(materials)):
+        o.data.materials[i] = m
+    bpy.context.scene.cycles.samples = 2
+    bpy.ops.object.bake(type="EMIT", margin=8, use_clear=True, uv_layer="atlas")
+    for i, was in enumerate(materials):
+        o.data.materials[i] = was
+    return image
+
+
 def bake(o, looks, size, folder, name, samples=2, dirt_reach=14, quality=(87, 86, 80), **_):
     """As props_lib.bake, with parts that already know how they lie flat, with looks that are Skins and with the normals of a source."""
     width, height = size
@@ -633,6 +677,7 @@ def bake(o, looks, size, folder, name, samples=2, dirt_reach=14, quality=(87, 86
     bpy.ops.object.mode_set(mode="OBJECT")
     props_lib.weigh(o)
     scene.cycles.samples, scene.cycles.use_denoising = samples, False
+    _shade(o, (max(128, width // 4), max(128, height // 4)), dirt_reach)
     images = {k: bpy.data.images.new(k, width, height, alpha=False, float_buffer=False, is_data=k != "color") for k in ("color", "normal", "orm")}
     ready = []
     for m in {s.material for s in o.material_slots}:
@@ -669,8 +714,6 @@ def bake(o, looks, size, folder, name, samples=2, dirt_reach=14, quality=(87, 86
         a = np.empty(width * height * 4, np.float32)
         images[kind].pixels.foreach_get(a)
         a = (a.reshape(height, width, 4)[::-1, :, :3] * 255 + 0.5).clip(0, 255).astype(np.uint8)
-        if kind == "orm":  # few rays: what is between them must not show as grain
-            a[..., 0] = np.asarray(Image.fromarray(a[..., 0]).filter(ImageFilter.GaussianBlur(1.3)))
         files[kind] = props_lib.save(Image.fromarray(a), folder, f"{name}_{kind}", quality[("color", "normal", "orm").index(kind)])
     for word in ("src", "flat"):
         if word in d.uv_layers:
@@ -725,7 +768,7 @@ def signed(outline):
     return 0.5 * np.sum(o[:, 0] * np.roll(o[:, 1], -1) - np.roll(o[:, 0], -1) * o[:, 1])
 
 
-def board(m, outline, ragged, to, r, thick=1.25, front="paint", back="paper", core="gypsum", src=None, back_src=None, bend=0, peel=1.6, crumble=1.0, tint=(1, 1, 1)):
+def board(m, outline, ragged, to, r, thick=1.25, front="paint", back="paper", core="gypsum", src=None, back_src=None, bend=0, peel=1.6, crumble=1.0, tint=(1, 1, 1), plain=False):
     """A piece of plasterboard. `outline` runs around it in its own plane, `ragged` says for each point how torn it is there (0: cut
     clean), `to` brings (points in the plane, height above the back) into the room. Paper and core never end at the same line."""
     o, ragged = np.asarray(outline, float), np.asarray(ragged, float)
@@ -745,6 +788,8 @@ def board(m, outline, ragged, to, r, thick=1.25, front="paint", back="paper", co
     deep = ragged * np.clip(0.10 + wave(2.3, 9) * 0.22, 0.02, 0.34)
     rings = [(o + inward * paper[:, None], np.full(n, thick)), (o + inward * lip[:, None], high), (o + inward * mid[:, None], thick * 0.5 + wave(3, 10) * 0.16 * ragged),
              (o + inward * low[:, None], deep), (o + inward * under[:, None], np.zeros(n))]
+    if plain:  # small pieces: two strips for the broken edge are enough
+        rings = rings[::2]
     box = [o.min(0), o.max(0)]
     inside = []
     if bend:
@@ -764,9 +809,81 @@ def board(m, outline, ragged, to, r, thick=1.25, front="paint", back="paper", co
         k = [i % n for i in range(start, min(start + piece, n) + 1)]
         rows = np.stack([to(at[k], level[k]) for at, level in rings], 1)
         out = to(o[k] - inward[k] * 5, np.full(len(k), thick / 2)) - to(o[k], np.full(len(k), thick / 2))
-        out = np.stack([out + lift * 1.2, out + lift, out, out - lift, out - lift * 1.2], 1)
-        m.sheet(rows, core, out)
+        m.sheet(rows, core, np.stack([out + lift * k for k in ((1.1, 0, -1.1) if plain else (1.2, 1, 0, -1, -1.2))], 1))
     return m
+
+
+def lying(flat, w):
+    """Brings a piece of board to the floor, its painted side up."""
+    return np.stack([flat[:, 0], flat[:, 1], np.asarray(w, float)], -1)
+
+
+def shard(r, wide, deep, looks=("flap", "paper", "gypsum"), thick=1.25, corners=None, step=None, straight=0.0, **more):
+    """A broken piece of board that lies flat about the origin; `straight` is the chance of a factory edge."""
+    n = corners or r.choice((4, 4, 5, 5, 6))
+    turn = r.uniform(0, 6.3)
+    a = [turn + (i + r.uniform(-0.3, 0.3)) * 2 * math.pi / n for i in range(n)]
+    p = [np.array([math.cos(k) * wide / 2, math.sin(k) * deep / 2]) * r.uniform(0.72, 1.12) for k in a]
+    outline, ragged = [], []
+    for i in range(n):
+        side = [p[i], p[(i + 1) % n]]
+        cut = r.random() < straight
+        line = np.array(side) if cut else torn(side, r, step or max(2.0, (wide + deep) / 13))
+        outline += list(line[:-1])
+        ragged += [0.0 if cut else 1.0] * (len(line) - 1)
+    m = Mesh()
+    return board(m, np.array(outline), ragged, lying, r, thick, *looks, plain=wide + deep < 80, **more)
+
+
+def star(wide, deep, centre, ways, r, step=2.2):
+    """A panel that broke from one point: outlines of its pieces and how torn they are at each point."""
+    corners = [np.array(c) for c in ((wide / 2, deep / 2), (-wide / 2, deep / 2), (-wide / 2, -deep / 2), (wide / 2, -deep / 2))]
+    c = np.array(centre, float)
+    rim, lines = [], []
+    for a in sorted(ways):
+        d = np.array([math.cos(a), math.sin(a)])
+        t = min(((math.copysign(wide / 2, d[0]) - c[0]) / d[0]) if abs(d[0]) > 1e-6 else 1e9, ((math.copysign(deep / 2, d[1]) - c[1]) / d[1]) if abs(d[1]) > 1e-6 else 1e9)
+        lines.append(torn([c, c + d * t], r, step))
+        rim.append(c + d * t)
+    angle = lambda p: math.atan2(p[1] - c[1], p[0] - c[0]) % (2 * math.pi)
+    pieces = []
+    for i in range(len(lines)):
+        a, b = lines[i], lines[(i + 1) % len(lines)]
+        lo, hi = angle(rim[i]), angle(rim[(i + 1) % len(lines)])
+        hi += 2 * math.pi if hi <= lo else 0
+        between = sorted((k + (2 * math.pi if k < lo else 0), tuple(p)) for k, p in ((angle(p), p) for p in corners))
+        between = [np.array(p) for k, p in between if lo < k < hi]
+        outline = [*a, *between, *b[::-1][:-1]]
+        pieces.append((np.array(outline), [1.0] * (len(a) - 1) + [0.0] * (len(between) + 2) + [1.0] * (len(b) - 2)))
+    return pieces
+
+
+def over(m):
+    """Tells how high the ground is at a place that lies on a mesh or on the floor."""
+    tree = BVHTree.FromPolygons([mathutils.Vector(p) for p in m.points], m.faces, epsilon=0.0) if m.faces else None
+
+    def high(x, y):
+        hit = tree.ray_cast(mathutils.Vector((x, y, 500)), mathutils.Vector((0, 0, -1)))[0] if tree else None
+        return max(0.0, hit.z) if hit else 0.0
+
+    return high
+
+
+def mound(m, r, half, high, look="heap", sectors=44, rings=9, flat=1.25, lumps=1.0, rough=0.16, back=None):
+    """A heap that runs out on the floor in an uneven rim. With `back` it is cut off there, at a wall."""
+    seed = r.randrange(999)
+    rows = []
+    for i in range(rings + 1):
+        t = (i / rings) ** 0.85
+        a = np.linspace(0, 2 * math.pi, sectors + 1)
+        way = np.stack([np.cos(a), np.sin(a)], -1)
+        k = 1 + rough * noise(way * 2.2, 1.0, seed, 3) + rough * 0.5 * noise(way * 9, 1.0, seed + 1, 2) * t
+        p = way * np.array(half) * (t * k)[:, None]
+        z = high * (1 - t**flat) ** 1.25 * (1 + 0.35 * noise(p, max(half) * 0.45, seed + 2, 2)) + lumps * (1 - t) ** 0.4 * noise(p, 7, seed + 3, 3) * min(1.6, high * 0.12) + (0.5 if i < rings else -0.5)
+        if back is not None:
+            p[:, 1] = np.maximum(p[:, 1], back)
+        rows.append(np.concatenate([p, np.maximum(z, -0.5)[:, None]], 1))
+    return m.sheet(rows, look, (0, 0, 1), flat=False)
 
 
 def flap(m, at, down, wide, long, r, out, curl=1.0, look="paint", back="paper", thick=0.28, tint=(1, 1, 1), sway=None):
@@ -1326,5 +1443,870 @@ def blockwork_end(tex):
     _wall_board(m, "paintA", looks, [(24, 335), (33, 312), (17, 286), (20, 262), (6, 238), (9, 204), (5, 176), (22, 160), (30, 132), (17, 112), (12, 86), (21, 58), (15, 30), (28, 0)], 1, r, bulge=push, cracks=16)
     _wall_board(m, "paintB", looks, [(34, 335), (21, 318), (25, 290), (11, 262), (7, 230), (12, 196), (4, 172), (17, 150), (26, 118), (14, 92), (23, 66), (31, 40), (18, 16), (22, 0)], -1, r, bulge=push, cracks=16)
     crumbs(m, r, 34, lambda k: (r.uniform(1, 44), r.uniform(-11, 11), 0.0), (0.8, 6.0), "break")
+    put(s, m)
+    return s, looks, (1024, 2048)
+
+
+# ---------------------------------------------------------------- 2. on the floor
+
+
+def _scatter(m, r, pieces, spread, drop=(6, 34), grounds=(), flip=0.45, lean=0.5, walls=(), frames=140, **more):
+    """Lets pieces fall over an area of `spread` (half sizes, with a thicker middle) and joins them where they came to rest."""
+    bodies = []
+    for i, p in enumerate(pieces):
+        a, d = r.uniform(0, 2 * math.pi), r.random() ** 0.62
+        x, y = math.cos(a) * d * spread[0], math.sin(a) * d * spread[1] + (spread[2] if len(spread) > 2 else 0)
+        z = drop[0] + (drop[1] - drop[0]) * i / max(1, len(pieces) - 1)
+        way = moved(x, y, z) @ turned("z", r.uniform(0, 360)) @ turned("x", r.uniform(-28, 28) * lean + (180 if r.random() < flip else 0)) @ turned("y", r.uniform(-28, 28) * lean)
+        bodies.append((p.cloud(), way))
+    for p, way in zip(pieces, settle(bodies, grounds, walls=walls, frames=frames, **more)):
+        m.join(p, way)
+    return m
+
+
+def _rest(m, r, count, half, big, look="gypsum", power=0.7, centre=(0, 0), points=8, inner=0.0, tint=None):
+    """Crumbs that lie on whatever is there already, thicker in the middle."""
+    high = over(m)
+
+    def spot(size):
+        a, d = r.uniform(0, 2 * math.pi), inner + (1 - inner) * r.random() ** power
+        x, y = centre[0] + math.cos(a) * d * half[0], centre[1] + math.sin(a) * d * half[1]
+        return x, y, high(x, y)
+
+    return crumbs(m, r, count, spot, big, look, points, tint=tint)
+
+
+def plaster_pile_small(tex):
+    s, r, looks, m = Shape(201), random.Random(201), usual(tex), Mesh()
+    base = mound(Mesh(), r, (33, 25), 7.5, sectors=34, rings=7)
+    m.join(base)
+    pieces = [shard(r, r.uniform(20, 34), r.uniform(14, 24), step=3.2) for _ in range(5)] + [shard(r, r.uniform(9, 17), r.uniform(7, 12), step=2.8) for _ in range(9)]
+    _scatter(m, r, pieces, (24, 18), (9, 34), [base])
+    _rest(m, r, 70, (40, 31), (0.6, 4.4))
+    seen(m)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def plaster_pile_large(tex):
+    s, r, looks, m = Shape(205), random.Random(205), usual(tex), Mesh()
+    base = mound(Mesh(), r, (86, 57), 25, sectors=52, rings=11, lumps=1.6)
+    m.join(base)
+    pieces = [shard(r, r.uniform(48, 74), r.uniform(30, 46), step=4.2, straight=0.25) for _ in range(7)]
+    pieces += [shard(r, r.uniform(24, 40), r.uniform(16, 27), step=3.6) for _ in range(10)] + [shard(r, r.uniform(10, 20), r.uniform(8, 14), step=3.2) for _ in range(14)]
+    r.shuffle(pieces)
+    _scatter(m, r, pieces, (62, 40), (26, 96), [base], lean=0.9, frames=170)
+    high = over(m)
+    path = [(-38, -28, high(-38, -28) - 7), (-16, -14, high(-14, -14) + 2), (6, 4, high(4, 2) + 7), (30, 16, high(24, 12) + 17)]
+    m.sweep(kinked(path, side=(0.4, -0.7, 0.5), twist=0.7), c_profile(), "steel")
+    bale = wool(Mesh(), (-14, -5, -10), (14, 3, 8), r, "+z", rag=6)
+    m.join(bale, moved(-40, 26, high(-40, 26) + 5) @ turned("z", 34) @ turned("x", 62))
+    _rest(m, r, 130, (100, 70), (0.8, 6.5))
+    seen(m)
+    put(s, m)
+    return s, looks, (2048, 1024)
+
+
+def plaster_sheet(tex):
+    """A broken board, folded over its crack, on the crumbs that it lies on."""
+    s, r, looks, m = Shape(211), random.Random(211), usual(tex), Mesh()
+    line = [(-55, -30), (-38, -39), (-6, -33), (20, -41), (47, -34), (56, -12), (44, 6), (53, 30), (30, 41), (4, 35), (-22, 40), (-49, 33), (-43, 8)]
+    outline = torn([*line, line[0]], r, 2.6)[:-1]
+    crack = torn([(14, -42), (9, -20), (17, 2), (8, 22), (13, 42)], r, 3)
+    lo, hi = np.array([-59.0, -44]), np.array([59.0, 45])
+    looks["sheet"] = face_look(face_pictures("PlasterSheet", lo, hi, [np.concatenate([outline, outline[:1]]), crack], r, per_cm=5, cracks=30, reach=13, flake=0.75), dust=0.62, film=0.2)
+
+    def to(flat, w):
+        x, y = flat[:, 0], flat[:, 1]
+        fold = np.interp(y, crack[:, 1], crack[:, 0])
+        z = 2.2 + (x + 58) * 0.115 - np.maximum(0, x - fold) * 0.255 + 0.045 * (y + 40) + 0.8 * noise(flat, 34, 5, 2)
+        return np.stack([x, y, np.maximum(z, 0.15) + w], -1)
+
+    board(m, outline, np.ones(len(outline)), to, r, front="sheet", src=lambda f: (f - lo) / (hi - lo), bend=6)
+    for _ in range(3):
+        p = shard(r, r.uniform(12, 20), r.uniform(8, 13), step=2.6)
+        m.join(p, moved(r.uniform(-52, 60), r.choice((-46, 47)) + r.uniform(-4, 4), 0.1) @ turned("z", r.uniform(0, 360)) @ turned("x", r.choice((0, 180)), (0, 0, 0.6)))
+    crumbs(m, r, 60, lambda k: (r.uniform(-62, 62), r.choice((-1, 1)) * r.uniform(30, 50), 0.0), (0.6, 4.5))
+    _rest(m, r, 26, (52, 36), (0.5, 2.2))
+    seen(m)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def plaster_chunks(tex):
+    s, r, looks, m = Shape(215), random.Random(222), usual(tex), Mesh()
+    pieces = [shard(r, r.uniform(26, 44), r.uniform(16, 27), step=3.0) for _ in range(4)] + [shard(r, r.uniform(12, 24), r.uniform(9, 16), step=2.6) for _ in range(8)] + [shard(r, r.uniform(6, 11), r.uniform(5, 8), step=2.4) for _ in range(8)]
+    r.shuffle(pieces)
+    _scatter(m, r, pieces, (70, 70), (3, 14), lean=0.7, friction=0.95)
+    _rest(m, r, 95, (76, 76), (0.5, 3.8), power=0.55)
+    seen(m)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def crumbs_wall(tex):
+    """Lies along a wall: the wall is at y = 0."""
+    s, r, looks, m = Shape(221), random.Random(221), usual(tex), Mesh()
+    n, k = 56, 7
+    rows = []
+    for j in range(k + 1):
+        t = j / k
+        x = np.linspace(-100, 100, n + 1)
+        ends = smooth(100 - np.abs(x), 0, 16)
+        wide = (17 + 8 * noise(np.stack([x, x * 0], -1), 34, 5, 3) + 3 * noise(np.stack([x, x * 0], -1), 7, 6, 2)) * (0.25 + 0.75 * ends)
+        high = (5.2 + 2.6 * noise(np.stack([x, x * 0], -1), 27, 7, 3)) * ends
+        y = wide * t
+        z = high * (1 - t) ** 1.5 + 0.7 * noise(np.stack([x, y], -1), 6, 8, 3) * (1 - t) + (0.35 if j < k else -0.5)
+        rows.append(np.stack([x, y, np.maximum(z, -0.5)], -1))
+    base = Mesh().sheet(rows, "heap", (0, 0, 1), flat=False)
+    m.join(base)
+    pieces = [shard(r, r.uniform(9, 24), r.uniform(7, 14), step=2.6) for _ in range(11)]
+    bodies = [(p.cloud(), moved(-88 + 17.6 * i + r.uniform(-4, 4), r.uniform(6, 13), 12) @ turned("z", r.uniform(-20, 20)) @ turned("x", r.uniform(38, 72))) for i, p in enumerate(pieces)]
+    for p, way in zip(pieces, settle(bodies, [base], walls=[((-150, -40, -5), (150, 0, 90))], friction=0.95)):
+        if way.translation.y < 27 and abs(way.translation.x) < 92:
+            m.join(p, way)
+    high_at = over(m)
+
+    def spot(size):
+        x, y = r.uniform(-99, 99), size * 0.5 + 34 * r.random() ** 1.7
+        return x, y, high_at(x, y)
+
+    crumbs(m, r, 135, spot, (0.5, 4.2))
+    m.points = [[x, max(y, 0.0), z] for x, y, z in m.points]
+    seen(m)
+    put(s, m)
+    return s, looks, (2048, 512)
+
+
+def panel_pictures():
+    """The face of a mineral panel: pinholes and short worms. Returns colour and relief of 60 x 60 cm that repeat."""
+    r, n = random.Random(4), 1000
+    colour, relief = Image.new("RGB", (n, n), "#dcdad4"), Image.new("L", (n, n), 150)
+    pen, deep = ImageDraw.Draw(colour), ImageDraw.Draw(relief)
+    for _ in range(5200):
+        x, y, q = r.uniform(0, n), r.uniform(0, n), r.choice((0.7, 0.9, 1.3))
+        pen.ellipse((x - q, y - q, x + q, y + q), fill=r.choice(("#8f8b82", "#a19d93", "#7d7970")))
+        deep.ellipse((x - q, y - q, x + q, y + q), fill=20)
+    for _ in range(900):
+        x, y, a = r.uniform(0, n), r.uniform(0, n), r.uniform(0, 6.3)
+        for _ in range(r.randint(2, 6)):
+            b = (x + math.cos(a) * 3.4, y + math.sin(a) * 3.4)
+            pen.line((x, y, *b), fill=r.choice(("#8a867c", "#7a766d")), width=r.choice((2, 2, 3)))
+            deep.line((x, y, *b), fill=10, width=2)
+            x, y, a = *b, a + r.uniform(-0.8, 0.8)
+    folder = scratch()
+    colour.filter(ImageFilter.GaussianBlur(0.6)).save(folder / "panel.png")
+    relief.filter(ImageFilter.GaussianBlur(0.5)).save(folder / "panel_relief.png")
+    return folder / "panel.png", folder / "panel_relief.png"
+
+
+def _panel_looks():
+    colour, relief = panel_pictures()
+    return {"tile": Skin("#ffffff", 0.9, picture=colour, picture_cm=60, relief=(relief, 0.35), dirt=0.3, vary=0.04, film=0.12, dust=0.55), "tilecore": Skin("#b3a68c", 0.96, crumbs=(0.5, 0.10), fibres=(0.2, 1.6, 0.08, "x"), dirt=0.4),
+            "tileback": Skin("#a7a090", 0.95, crumbs=(0.6, 0.04), fibres=(0.25, 1.5, 0.03, "x"), dirt=0.3, film=0.25, dust=0.6), "rail": Skin("#cbcbc6", 0.42, dirt=0.35, scratch=0.5, film=0.12, dust=0.5)}
+
+
+PANEL = ("tile", "tileback", "tilecore")
+
+
+def _panel_pieces(r, centre, ways, step=2.2):
+    out = []
+    for outline, ragged in star(59.4, 59.4, centre, ways, r, step):
+        out.append(board(Mesh(), outline, ragged, lying, r, 1.6, *PANEL, peel=0.8))
+    return out
+
+
+def ceiling_panel_broken(tex):
+    s, r, looks, m = Shape(231), random.Random(231), {**usual(tex), **_panel_looks()}, Mesh()
+    pieces = _panel_pieces(r, (-4, 6), (0.35, 2.5, 4.4))
+    starts = [moved(11, 9, 1) @ turned("z", 8), moved(-13, 3, 3.6) @ turned("z", -17), moved(4, -14, 6) @ turned("z", 22) @ turned("x", 7)]
+    for p, way in zip(pieces, settle([(p.cloud(), w) for p, w in zip(pieces, starts)], friction=0.9)):
+        m.join(p, way)
+    _rest(m, r, 46, (44, 42), (0.4, 2.6), "tilecore", power=0.5)
+    seen(m)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def t_rail():
+    """A rail of a hung ceiling: the flange is at the bottom, the web stands on it."""
+    return [(-1.2, 0), (1.2, 0), (1.2, 0.14), (0.12, 0.14), (0.12, 3.1), (0.34, 3.1), (0.34, 3.8), (-0.34, 3.8), (-0.34, 3.1), (-0.12, 3.1), (-0.12, 0.14), (-1.2, 0.14)]
+
+
+def ceiling_panels_fallen(tex):
+    s, r, looks, m = Shape(235), random.Random(237), {**usual(tex), **_panel_looks()}, Mesh()
+    whole = lambda: board(Mesh(), [(-29.7, -29.7), (29.7, -29.7), (29.7, 29.7), (-29.7, 29.7)], [0] * 4, lying, r, 1.6, *PANEL)
+    pieces = [whole(), whole(), *_panel_pieces(r, (6, -3), (0.9, 3.0, 5.2)), *_panel_pieces(r, (-9, 8), (1.9, 4.6)), *_panel_pieces(r, (2, 11), (0.2, 2.2, 3.7, 5.3))[:3]]
+    spots = [(-48, 18, 2, 24, 0), (30, -20, 5, -38, 5), (62, 34, 3, 70, 0), (2, 38, 7, 12, 180), (-26, -40, 4, 140, 0), (18, 14, 12, 55, 8), (-70, -28, 4, -20, 180), (-8, -8, 17, 95, -9), (68, -32, 6, 15, 0), (46, 4, 15, 200, 12)]
+    starts = [moved(x, y, z) @ turned("z", a) @ turned("x", b) for x, y, z, a, b in spots]
+    for p, way in zip(pieces, settle([(p.cloud(), w) for p, w in zip(pieces, starts)], friction=0.9, frames=160)):
+        m.join(p, way)
+    high = over(m)
+    path = [(-84, -8, 2.0), (-30, 2, high(-30, 2) + 1.0), (14, 8, high(14, 8) + 9), (70, -14, high(70, -14) + 1.0), (90, -24, 0.6)]
+    m.sweep(kinked(path, side=(0.1, 0.8, 0.45), twist=1.1), t_rail(), "rail")
+    m.sweep(kinked([(-30, 62, 0.4), (-22, 34, high(-22, 34) + 0.8), (-12, 2, high(-12, 2) + 5)], side=(0.9, 0.2, 0.2), twist=0.8), t_rail(), "rail")
+    _rest(m, r, 80, (96, 66), (0.4, 3.4), "tilecore", power=0.55)
+    seen(m)
+    put(s, m)
+    return s, looks, (2048, 1024)
+
+
+def _glass_looks():
+    return {"rim": Skin("#9fc4b4", 0.10, dirt=0.0, smudge=0.08, vary=0.05), "bit": Skin("#bfd3ca", 0.14, dirt=0.15, smudge=0.1, vary=0.12)}
+
+
+def _pane(clear, solid, outline, way, thick=0.45, rim="rim"):
+    """A piece of glass: its faces belong to the clear part, its broken edge is what one sees of it."""
+    o = np.asarray(outline, float)
+    if signed(o) < 0:
+        o = o[::-1]
+    flat, faces = filled(o)
+    n = len(o)
+    m = np.array(way)
+    place = lambda p: np.asarray(p) @ m[:3, :3].T + m[:3, 3]
+    for z, up in ((thick, 1), (0, -1)):
+        clear.add(place(np.concatenate([flat, np.full((len(flat), 1), z)], 1)), faces, "Glass", m[:3, 2] * up, src=flat)
+    ring = np.concatenate([o, o[:1]])
+    out = np.concatenate([o - o.mean(0), (o - o.mean(0))[:1]])
+    for i in range(n):  # every edge flat and sharp
+        rows = [np.concatenate([ring[i : i + 2], np.full((2, 1), z)], 1) for z in (0, thick)]
+        d = ring[i + 1] - ring[i]
+        solid.sheet([place(q) for q in rows], rim, m[:3, :3] @ np.array([d[1], -d[0], 0]), flat=True)
+
+
+def _fracture(r, wide, deep, centre, spokes=15, circles=(0.1, 0.24, 0.45, 0.75)):
+    """The cells into which a blow breaks a pane: spokes from the point of impact and arcs between them."""
+    a = sorted((i + r.uniform(-0.36, 0.36)) * 2 * math.pi / spokes for i in range(spokes))
+    c = np.array(centre, float)
+
+    def reach(k):
+        d = np.array([math.cos(k), math.sin(k)])
+        return min((math.copysign(wide / 2, d[0]) - c[0]) / (d[0] or 1e-9), (math.copysign(deep / 2, d[1]) - c[1]) / (d[1] or 1e-9))
+
+    at = lambda k, t: c + np.array([math.cos(k), math.sin(k)]) * reach(k) * t
+    rows = [[t * r.uniform(0.78, 1.24) for _ in a] for t in circles]
+    cells = []
+    for i in range(spokes):
+        j = (i + 1) % spokes
+        for q in range(len(circles) + 1):
+            low = [0.0, 0.0] if q == 0 else [rows[q - 1][i], rows[q - 1][j]]
+            top = [1.0, 1.0] if q == len(circles) else [rows[q][i], rows[q][j]]
+            cell = [at(a[i], low[0]), at(a[i], top[0])]
+            if q == len(circles):
+                for corner in ((wide / 2, deep / 2), (-wide / 2, deep / 2), (-wide / 2, -deep / 2), (wide / 2, -deep / 2)):
+                    k = math.atan2(corner[1] - c[1], corner[0] - c[0]) % (2 * math.pi)
+                    lo, hi = a[i] % (2 * math.pi), a[j] % (2 * math.pi)
+                    if (lo < k < hi) if lo < hi else (k > lo or k < hi):
+                        cell.append(np.array(corner))
+            cell.append(at(a[j], top[1]))
+            if q:
+                cell.append(at(a[j], low[1]))
+            cells.append((q, np.array(cell)))
+    return cells
+
+
+def glass_shards(tex):
+    """What fell out of a window, seen from above: large pieces near the middle, splinters all around."""
+    s, r, clear, m = Shape(241), random.Random(241), Mesh(), Mesh()
+    for q, cell in _fracture(r, 122, 78, (12, -6), 13):
+        if r.random() < (0.5 if q == 0 else 0.10):
+            continue
+        c = cell.mean(0)
+        at = c * np.array([1.0, 1.02]) + [r.gauss(0, 5), r.gauss(0, 5)] + unit(c) * r.uniform(0, 7)
+        tilt = r.random() < 0.22
+        way = moved(at[0], at[1], 0.05 + (r.uniform(0.3, 1.2) if tilt else 0)) @ turned("z", r.gauss(0, 34)) @ turned("x", r.uniform(2, 7) if tilt else r.uniform(-0.3, 0.3)) @ turned("y", r.uniform(-4, 4) if tilt else 0)
+        if r.random() < 0.3 and len(cell) > 3 and q > 1:  # broke once more when it hit the floor
+            k = r.randrange(1, len(cell) - 1)
+            parts = [np.concatenate([cell[:k + 1], cell[:1] * 0 + cell.mean(0)]), np.concatenate([cell[k:], cell[:1], cell.mean(0)[None]])]
+        else:
+            parts = [cell]
+        for p in parts:
+            if abs(signed(p)) > 2.0:
+                push = moved(r.uniform(-2, 2), r.uniform(-2, 2), 0) @ turned("z", r.uniform(-14, 14)) if len(parts) > 1 else moved()
+                _pane(clear, m, p - c, way @ push)
+    for _ in range(150):
+        a, d = r.uniform(0, 6.3), r.random() ** 0.6
+        size, k = r.uniform(0.35, 1.0) if r.random() < 0.7 else r.uniform(1.0, 3.2), r.uniform(0, 6.3)
+        p = np.array([(math.cos(k + b) * size * r.uniform(0.5, 1), math.sin(k + b) * size * r.uniform(0.25, 0.8)) for b in (0, 2.1, 4.2)])
+        x, y = math.cos(a) * d * 76, math.sin(a) * d * 51
+        m.lump(np.concatenate([np.c_[p, np.zeros(3)], np.c_[p * 0.9, np.full(3, 0.4)]]) + [x, y, 0], "bit")
+    put(s, m, smoothly=False)
+    put(s, clear, "Glass", smoothly=False)
+    return s, _glass_looks(), (512, 512)
+
+
+def glass_heap(tex):
+    """Tempered glass falls into crumbs. Lies below a window: the wall is at y = 0."""
+    s, r, m = Shape(245), random.Random(245), Mesh()
+    looks = {"bed": Skin("#a9c0b6", 0.22, crumbs=(1.0, 0.34), dirt=0.55, smudge=0.1, vary=0.10), **_glass_looks()}
+    n, k, rows = 60, 8, []
+    for j in range(k + 1):
+        t = j / k
+        x = np.linspace(-98, 98, n + 1)
+        ends = smooth(98 - np.abs(x), 0, 26)
+        line = np.stack([x, x * 0], -1)
+        wide = (30 + 9 * noise(line, 30, 3, 3)) * (0.2 + 0.8 * ends)
+        y = wide * t
+        z = (4.6 + 2.2 * noise(line, 40, 4, 2)) * ends * np.sin(math.pi * min(1.0, 0.30 + 0.70 * t)) ** 1.2 * (1 - 0.3 * t) + 0.5 * noise(np.stack([x, y], -1), 5, 5, 2) + (0.3 if j < k else -0.8)
+        rows.append(np.stack([x, y, np.maximum(z, -0.6)], -1))
+    m.sheet(rows, "bed", (0, 0, 1), flat=False)
+    high = over(m)
+    for i in range(330):
+        x = r.gauss(0, 46) if r.random() < 0.6 else r.uniform(-100, 100)
+        y = 50 * r.random() ** (1.0 if i % 3 else 0.6)
+        if abs(x) > 100:
+            continue
+        a, size = r.uniform(0, 6.3), r.uniform(0.35, 0.72)
+        cube = np.array([[(i >> 0 & 1) - 0.5, (i >> 1 & 1) - 0.5, (i >> 2 & 1) - 0.5] for i in range(8)]) * size * 2 * [r.uniform(0.7, 1.3), r.uniform(0.7, 1.1), 0.75]
+        cube = cube + np.array([[r.uniform(-0.14, 0.14) for _ in range(3)] for _ in range(8)]) * size
+        turn = np.array(turned("z", math.degrees(a)) @ turned("x", r.uniform(-35, 35)))[:3, :3]
+        cube = cube @ turn.T
+        m.lump(cube + [x, y, high(x, y) - cube[:, 2].min() - 0.12], "bit")
+    put(s, m, smoothly=False)
+    return s, looks, (1024, 512)
+
+
+def _block(r, long=39.0, high=19.0, deep=9.4, broken=False):
+    """A hollow block of concrete that lies on its broad side: the two holes run along y."""
+    m, seed = Mesh(), r.randrange(999)
+    xs = np.linspace(-long / 2, long / 2, 9 if long > 25 else 6)
+    zs = np.linspace(0, deep, 4)
+    ys = np.linspace(-high / 2, high / 2, 6)
+    holes = [(-16.5, -1.8), (1.8, 16.5)] if long > 30 else [(-long / 2 + 3, long / 2 - 3 if not broken else long / 2 - 0.5)]
+
+    def rough(p, end=False):
+        p = np.array(p, float)
+        q = p.reshape(-1, 3)
+        near = np.stack([long / 2 - np.abs(q[:, 0]), high / 2 - np.abs(q[:, 1]), np.minimum(q[:, 2], deep - q[:, 2])], -1)
+        corner = np.sort(near, 1)[:, 1]  # chips along the edges
+        chip = np.clip(1.4 - corner, 0, 1.4) * np.clip(noise(q, 5, seed, 2) + 0.05, 0, 1) * 0.9
+        middle = np.array([0, 0, deep / 2])
+        q = q - unit(q - middle) * chip[:, None]
+        if broken:
+            far = smooth(q[:, 0], long / 2 - 7, long / 2)
+            q[:, 0] += far * (4.5 * noise(q, 9, seed + 2, 3) - 1.0)
+        return q.reshape(p.shape)
+
+    grid = lambda a, b, f: rough([[f(u, v) for v in b] for u in a])
+    m.sheet(grid(xs, ys, lambda x, y: (x, y, deep)), "block", (0, 0, 1))
+    m.sheet(grid(xs, ys, lambda x, y: (x, y, 0.0)), "block", (0, 0, -1))
+    m.sheet(grid(ys, zs, lambda y, z: (-long / 2, y, z)), "block", (-1, 0, 0))
+    m.sheet(grid(ys, zs, lambda y, z: (long / 2, y, z)), "break" if broken else "block", (1, 0, 0))
+    for sign in (-1, 1):
+        y = sign * high / 2
+        cuts = sorted({-long / 2, *[k for h in holes for k in h], long / 2})
+        for x0, x1 in zip(cuts, cuts[1:]):
+            hollow = any(h[0] - 0.01 <= x0 and x1 <= h[1] + 0.01 for h in holes)
+            for z0, z1 in ((0, 2.3), (2.3, deep - 2.3), (deep - 2.3, deep)):
+                if hollow and z0 == 2.3:
+                    m.sheet([[(x0, y - sign * 6.0, z) for z in (z0, z1)], [(x1, y - sign * 6.0, z) for z in (z0, z1)]], "dark", (0, sign, 0))
+                    for a, b, out in (((x0, z0), (x1, z0), (0, 0, 1)), ((x0, z1), (x1, z1), (0, 0, -1)), ((x0, z0), (x0, z1), (1, 0, 0)), ((x1, z0), (x1, z1), (-1, 0, 0))):
+                        m.sheet([[(*a[:1], y, a[1]), (a[0], y - sign * 6.0, a[1])], [(b[0], y, b[1]), (b[0], y - sign * 6.0, b[1])]], "block", out)
+                    continue
+                m.sheet(rough([[(x, y, z) for z in (z0, z1)] for x in np.linspace(x0, x1, 2 if x1 - x0 < 6 else 4)]), "block", (0, sign, 0))
+    return m
+
+
+def bricks_loose(tex):
+    s, r, looks, m = Shape(251), random.Random(253), usual(tex), Mesh()
+    looks["block"] = Skin("#97948d", 0.93, crumbs=(0.7, 0.11), dirt=0.5, vary=0.08, film=0.22, dust=0.6)
+    looks["break"] = Skin("#a19e96", 0.95, crumbs=(1.7, 0.32), dirt=0.5, vary=0.08, dust=0.4, film=0.1)
+    looks["dark"] = Skin("#4a4844", 0.95, crumbs=(1.0, 0.1), dirt=0.6)
+    pieces = [_block(r), _block(r), _block(r), _block(r, 22, broken=True), _block(r, 25, broken=True), _block(r), _block(r, 15, broken=True)]
+    spots = [(-22, -12, 1, 14, 0), (24, 8, 2, 62, 0), (2, 20, 14, -20, 90), (-34, 24, 3, 80, 0), (40, -24, 3, 200, 180), (-4, -2, 28, 38, 12), (6, -34, 6, 130, 90)]
+    starts = [moved(x, y, z) @ turned("z", a) @ turned("x", b, (0, 0, 4.7)) for x, y, z, a, b in spots]
+    for p, way in zip(pieces, settle([(p.cloud(), w) for p, w in zip(pieces, starts)], friction=0.85, frames=170)):
+        m.join(p, way)
+    _rest(m, r, 70, (62, 48), (0.6, 6.0), "break", power=0.6)
+    seen(m)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def dust_heap(tex):
+    s, r, looks, m = Shape(255), random.Random(256), usual(tex), Mesh()
+    looks["heap"] = Skin("#ffffff", 0.97, photo=(tex["rubble"], 75, 0.5), crumbs=(1.1, 0.10), dirt=0.35, vary=0.08, dust=0.95, film=0.62, dust_tone="#bdb5a7")
+    mound(m, r, (43, 31), 11, sectors=46, rings=10, flat=1.05, lumps=0.7, rough=0.22)
+    for _ in range(6):
+        p = shard(r, r.uniform(7, 15), r.uniform(5, 10), step=2.6)
+        x, y = r.uniform(-28, 28), r.uniform(-20, 20)
+        m.join(p, moved(x, y, over(m)(x, y) - 0.6) @ turned("z", r.uniform(0, 360)) @ turned("x", r.uniform(-24, 24)))
+    _rest(m, r, 80, (50, 38), (0.4, 3.2), power=0.6)
+    seen(m)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+# ---------------------------------------------------------------- 3. from the ceiling: z = 0 is the ceiling
+
+
+def ribs_picture():
+    """One rib of a corrugated pipe or a reinforcing bar, to be repeated along it."""
+    path = scratch() / "ribs.png"
+    x = np.linspace(0, 1, 48, endpoint=False)[None]
+    y = np.linspace(0, 1, 48, endpoint=False)[:, None]
+    wave = np.clip(np.cos((x + 0 * y) * 2 * math.pi) * 1.6, -1, 1)
+    Image.fromarray(((wave * 0.5 + 0.5) * 255).astype(np.uint8)).save(path)
+    return path
+
+
+def _cable_looks(tex):
+    return usual(tex, white=Skin("#c9c7c0", 0.45, dirt=0.3, film=0.16, dust=0.5), orange=Skin("#b45a20", 0.5, dirt=0.3, film=0.16, dust=0.5), blue=Skin("#2f557f", 0.45, dirt=0.3, film=0.16, dust=0.5),
+                 conduit=Skin("#a3a5a5", 0.5, relief=(ribs_picture(), 0.22), picture_cm=0.8, dirt=0.4, film=0.2, dust=0.5))
+
+
+def _hang(r, x, y, long, sway=9.0, bends=5):
+    """Points of a cable that hangs down: stiff, so it never hangs quite straight."""
+    points, dx, dy = [(x, y, 0.5)], r.gauss(0, 0.12), r.gauss(0, 0.12)
+    for i in range(1, bends + 1):
+        t = i / bends
+        dx, dy = dx + r.gauss(0, sway / 32), dy + r.gauss(0, sway / 32)
+        x, y = x + dx * long / bends, y + dy * long / bends
+        points.append((x, y, -long * t + (r.uniform(0, 6) if i == bends else 0)))
+    return points
+
+
+def cables_hanging(tex):
+    s, r, looks, m = Shape(301), random.Random(304), _cable_looks(tex), Mesh()
+    for i, (long, radius, look) in enumerate(((150, 0.55, "cable"), (64, 0.55, "cable"), (118, 0.42, "white"), (86, 0.30, "blue"), (134, 0.42, "cable"), (72, 0.36, "orange"), (103, 0.30, "blue"), (94, 0.5, "black"))):
+        a = i * 0.8
+        cable(m, _hang(r, math.cos(a) * r.uniform(1, 7), math.sin(a) * r.uniform(1, 4), long), radius, look, r, open_end=radius > 0.32, n=5, sides=6)
+    # Two that are still fixed at both ends.
+    m.tube(curve([(-9, 1, 0.5), (-13, 2, -34), (-6, 3, -71), (7, 2, -76), (19, 0, -44), (23, -1, 0.5)], 5), 0.5, "cable", 6)
+    m.tube(curve([(5, -3, 0.5), (3, -5, -26), (-8, -6, -47), (-21, -5, -30), (-26, -4, 0.5)], 5), 0.30, "blue", 6)
+    m.tube(curve([(9, 3, 0.5), (10, 4, -20), (13, 6, -41), (11, 9, -58)], 5), 1.25, "conduit", 8, end_look="black")
+    m.tube(curve([(-7, 0, -8), (-2, 3.4, -8.4), (6, 3.6, -8.2), (10, 1, -8), (6, -3.4, -8.2), (-3, -3.2, -8.4), (-7, 0, -8)], 3), 0.22, "black", 5, ends=False)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def cable_single(tex):
+    """The cable of a lamp that is gone."""
+    s, r, looks, m = Shape(305), random.Random(309), _cable_looks(tex), Mesh()
+    cable(m, [(0, 0, 0.5), (0.6, 0.3, -24), (3, 1, -52), (3.4, 2.4, -80), (-0.5, 3.5, -101), (-5, 3, -112)], 0.42, "white", r, n=7, sides=7)
+    m.tube(curve([(-2, 0.5, 0.5), (-4, 1, -9), (-3.5, 2, -19)], 5), 0.42, "cable", 6)
+    put(s, m)
+    return s, looks, (512, 512)
+
+
+def insulation_hanging(tex):
+    """A batt of glass wool that came through the ceiling and tore under its own weight."""
+    s, r, looks, m = Shape(311), random.Random(313), usual(tex), Mesh()
+    looks["wool"] = Skin("#c4a146", 0.97, fibres=(0.5, 5, 0.55, "x"), crumbs=(3.0, 0.4), vary=0.16, dirt=0.6, film=0.10, dust=0.25)
+
+    def droop(front, curl):
+        def way(p):
+            t = np.clip(-p[:, 2] / 60, 0, 1.4)
+            q = p.copy()
+            q[:, 1] += front + curl * t**2 * 14 + 2.6 * noise(p * [1, 0, 1], 24, 17, 2) * t
+            q[:, 0] = p[:, 0] * (1 - 0.13 * t) + 3.5 * noise(p, 30, 19, 2) * t
+            q[:, 2] = np.minimum(p[:, 2] * (1 + 0.05 * noise(p * [1, 0, 0], 11, 23)), 0.8)
+            return q
+        return way
+
+    m.join(wool(Mesh(), (-40, -3.4, -52), (38, 3.4, 1.5), r, "-z", cell=4.6, rag=13), droop(0, 1.0))
+    m.join(wool(Mesh(), (-23, -1.8, -40), (31, 1.8, 1.5), r, "-z", cell=4.6, rag=12), droop(5.5, 1.9))
+    m.join(wool(Mesh(), (-37, -1.6, -26), (-8, 1.6, 1.5), r, "-z", cell=4.6, rag=9), droop(-5.0, -0.8))
+    cloud = m.cloud()
+    low = cloud[cloud[:, 2] < -24]
+    for _ in range(46):  # strands
+        p = low[r.randrange(len(low))]
+        long = r.uniform(3, 11)
+        m.tube([p + (0, 0, 1.5), p + (r.uniform(-1, 1), r.uniform(-1, 1), -long * 0.5), p + (r.uniform(-3, 3), r.uniform(-2, 3), -long)], [r.uniform(0.7, 1.5), r.uniform(0.35, 0.8), 0.08], "wool", 4, ends=False)
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def ceiling_grid_bent(tex):
+    """Rails of a hung ceiling, 240 x 120, whose front side came down. z = 0 is where the underside of the whole ceiling was."""
+    s, r, looks, m = Shape(321), random.Random(323), {**usual(tex), **_panel_looks()}, Mesh()
+    looks["wirerope"] = Skin("#8f9294", 0.4, metal=1.0, dirt=0.3)
+
+    def sink(x, y):
+        t = float(smooth(np.array(y), -46, 66))
+        return -62 * t * (0.52 + 0.48 * float(smooth(np.array(x), -118, 60))) + 1.4 * float(noise([[x, y, 0]], 40, 5, 2)[0]) * t
+
+    def pull(x, y):  # what hangs down moves in under the place where it still holds
+        return y - 0.22 * abs(sink(x, y)) * float(smooth(np.array(y), -40, 60))
+
+    at = lambda x, y: np.array([x, pull(x, y), sink(x, y)])
+    for y in (-60, 0, 60):
+        stop = 120 if y < 60 else 96
+        line = [at(x, y) for x in np.linspace(-120, stop, 13)]
+        if y == 60:
+            line[-1] += (4, 5, -13)
+        m.sweep(bent(line, side=(0, 1, 0), twist=[0.30 * math.sin(i * 0.5) * (y + 60) / 120 for i in range(13)]), t_rail(), "rail")
+    for x in (-120, -60, 0, 60, 120):
+        for y0, y1 in ((-60, 0), (0, 60)):
+            if (x, y0) in ((120, 0),):
+                continue
+            line = [at(x, y) + (0, 0, 0.1) for y in np.linspace(y0 + 1, y1 - 1, 5)]
+            if (x, y0) == (0, 0):  # has lost its hold in front
+                line = [p + np.array([0.16 * i * i, 0, -1.5 * i * i]) for i, p in enumerate(line)]
+            m.sweep(bent(line, side=(1, 0, 0)), t_rail(), "rail")
+    for x, y in ((-118, -60), (-60, -60), (0, -60), (60, -60), (118, -60), (-90, 0), (30, 0)):
+        p = at(x, y) + (0, 0, 3.6)
+        top = np.array([x + r.uniform(-1.5, 1.5), y + r.uniform(-1, 1), 35.0])
+        m.tube([p, (p + top) / 2 + (r.uniform(-1, 1), 0, 0), top], 0.16, "wirerope", 5, ends=False)
+    for x, y in ((-40, 60), (52, 60)):  # wires that broke
+        p = at(x, y) + (0, 0, 3.6)
+        m.tube(curve([p, p + (1, -1, 9), p + (6, -4, 15), p + (12, -4, 11)], 4), 0.16, "wirerope", 5, ends=False)
+    # One panel lies in its field, one hangs by its edge, a corner is left of a third.
+    whole = [(-29.7, -29.7), (29.7, -29.7), (29.7, 29.7), (-29.7, 29.7)]
+    first = board(Mesh(), whole, [0] * 4, lying, r, 1.6, "tileback", "tile", "tilecore")
+
+    def lie(cx, cy, lift=0.35):
+        a, b, c = at(cx - 29, cy - 29), at(cx + 29, cy - 29), at(cx - 29, cy + 29)
+        ex, ey = unit(b - a), unit(c - a)
+        ez = unit(np.cross(ex, ey))
+        ey = np.cross(ez, ex)
+        q = np.eye(4)
+        q[:3, 0], q[:3, 1], q[:3, 2], q[:3, 3] = ex, ey, ez, at(cx, cy) + ez * lift
+        return q
+
+    m.join(first, lie(-90, -30))
+    second = board(Mesh(), whole, [0] * 4, lying, r, 1.6, "tileback", "tile", "tilecore")
+    m.join(second, mathutils.Matrix(lie(30, -30).tolist()))
+    piece, ragged = star(59.4, 59.4, (3, 5), (0.5, 2.7, 4.6), r)[1]
+    m.join(board(Mesh(), piece, ragged, lying, r, 1.6, "tileback", "tile", "tilecore", peel=0.8), lie(-30, 30))
+    hang = board(Mesh(), whole, [0] * 4, lying, r, 1.6, "tileback", "tile", "tilecore")
+    edge = at(90, 2)
+    m.join(hang, moved(90, edge[1] + 2, edge[2] + 1) @ turned("x", -74) @ turned("z", 4) @ moved(0, 29, 0))
+    put(s, m)
+    return s, looks, (2048, 1024)
+
+
+def _duct(m, frames, wide, high, r, look="steel", dents=1.0, seed=3, inside="inner"):
+    """A rectangular duct of thin sheet along frames of (origin, across, up), dented."""
+    base = []
+    for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))):
+        base += [np.array(a) + (np.array(b) - a) * t for t in (0, 0.25, 0.5, 0.75)]
+    base = np.array(base + base[:1])
+    rows, inner, outs = [], [], []
+    for i, (p, x, y, squash, amount) in enumerate(frames):
+        ring = base * [wide / 2, high / 2]
+        flat = np.stack([ring[:, 0] + i * 0.0, ring[:, 1], np.full(len(ring), i * 14.0)], -1)
+        soft = 1 - np.maximum(np.abs(base[:, 0]) >= 0.999, 0) * (np.abs(base[:, 1]) >= 0.999)
+        push = (noise(flat, 26, seed, 2) - 0.25) * (2.0 * dents + amount * 9) * soft
+        way = unit(base * [1 / 1, 1])
+        ring = ring * [1 + (squash - 1) * -0.25, squash] + way * push[:, None] * [1, squash]
+        rows.append([p + q[0] * x + q[1] * y for q in ring])
+        inner.append([p + q[0] * 0.985 * x + q[1] * 0.975 * y for q in ring])
+        outs.append([q[0] * x + q[1] * y for q in way])
+    rows, inner, outs = np.array(rows), np.array(inner), np.array(outs)
+    for k in range(4):  # the four sides, so that each finds its room on the picture
+        q = slice(k * 4, k * 4 + 5)
+        side = outs[:, k * 4 + 2 : k * 4 + 3]
+        m.sheet(rows[:, q], look, np.repeat(side, 5, 1))
+        m.sheet(inner[:, q], inside, -np.repeat(side, 5, 1))
+    for end, sign in ((0, -1), (-1, 1)):
+        d = rows[end].mean(0) - rows[1 if end == 0 else -2].mean(0)
+        m.sheet(np.stack([rows[end], inner[end]], 1), look, d)
+    return rows
+
+
+def duct_fallen(tex):
+    """A ventilation duct 45 x 28 whose far end came down. z = 0 is the ceiling 300 above the floor; it lies on the floor at x = 150."""
+    s, r, looks, m = Shape(331), random.Random(331), usual(tex), Mesh()
+    looks["steel"] = Skin("#b1b6ba", 0.36, metal=1.0, vary=0.13, smudge=0.22, dirt=0.4, film=0.10, dust=0.7, speckle=("#9da3a8", 1.6, 0.35))
+    looks["inner"] = Skin("#6d7174", 0.55, metal=0.9, vary=0.1, dirt=0.5, film=0.2, dust=0.4)
+    looks["gasket"] = Skin("#2b2c2e", 0.7, dirt=0.3, film=0.2)
+    line = curve([(-6, 0, 1), (4, 0, -42), (26, 1, -104), (52, 3, -160), (92, 8, -222), (150, 14, -284)], 4)
+    frames, n = [], len(line)
+    for i, p in enumerate(line):
+        d = unit(line[min(i + 1, n - 1)] - line[max(i - 1, 0)])
+        side = unit(np.cross(d, [0, 0, 1.0]) + np.array([0.02, 0, 0]) * i) * -1
+        up = np.cross(side, d)
+        c, k = math.cos(0.02 * i), math.sin(0.02 * i)
+        side, up = side * c + up * k, up * c - side * k
+        kink = math.exp(-(((i - 11.5) / 1.5) ** 2))
+        frames.append((p, side, up, 1 - 0.42 * kink - (0.30 if i >= n - 2 else 0), 0.45 * kink + (0.5 if i >= n - 2 else 0)))
+    rows = _duct(m, frames, 45, 28, r)
+    # Flanges where the pieces were joined, one of them gaping.
+    for i in (0, 7, 14, n - 1):
+        p, x, y, squash, _ = frames[i]
+        d = np.cross(x, y)
+        ring = rows[i][[0, 4, 8, 12, 0]]
+        c = ring[:4].mean(0)
+        for a, b in zip(ring, ring[1:]):
+            out = unit((a + b) / 2 - c)
+            along = unit(b - a)
+            for t0, t1, look in ((-1.6, -0.2, "steel"), (-0.2, 0.2, "gasket"), (0.2, 1.6, "steel")):
+                a1, b1 = a - along * 0.6, b + along * 0.6
+                corner = lambda q, h, t: q + out * h + d * t
+                m.sheet([[corner(a1, 0.1, t0), corner(b1, 0.1, t0)], [corner(a1, 2.6, t0), corner(b1, 2.6, t0)], [corner(a1, 2.6, t1), corner(b1, 2.6, t1)], [corner(a1, 0.1, t1), corner(b1, 0.1, t1)]], look,
+                        np.array([[-d, -d], [out - d * 0.5, out - d * 0.5], [out + d * 0.5, out + d * 0.5], [d, d]]))
+    # The straps that held it.
+    for i, y in ((3, 1), (3, -1), (9, 1)):
+        p, x, _, _, _ = frames[i]
+        a = p + x * y * 23.5
+        m.leaf([[a + (0, k, 0) for k in (-1.2, 0, 1.2)], [a + (-1, 0, 12) + (0, k, 0) for k in (-1.2, 0, 1.2)], [a + (-4 - 2 * y, 0, 26 if i == 3 else 19) + (0, k + 1.5, 0) for k in (-1.2, 0, 1.2)]], 0.2, "steel")
+    top = np.array(m.points)
+    top[:, 2] = np.clip(top[:, 2], -300, 0.5)
+    m.points = top.tolist()
+    put(s, m)
+    return s, looks, (2048, 1024)
+
+
+def pipe_broken(tex):
+    """The end of a water pipe out of the ceiling, bent, its thread torn off."""
+    s, r, looks, m = Shape(341), random.Random(341), usual(tex), Mesh()
+    looks["pipe"] = Skin("#a4201b", 0.42, dirt=0.4, scratch=0.5, wear=0.4, wear_colour="#7c7e80", wear_metal=1.0, film=0.10, dust=0.5)
+    looks["inside"] = Skin("#26221f", 0.8, dirt=0.5)
+    line = curve([(0, 0, 0.5), (0, 0, -16), (1.5, 0.5, -30), (9, 2, -41), (20, 4.5, -46)], 5)
+    radii = [2.9] * len(line)
+    radii[-1] = 3.15
+    m.tube(line, radii, "pipe", 14, ends=False)
+    d = unit(line[-1] - line[-2])
+    side = unit(np.cross(d, [0, 0, 1.0]))
+    up = np.cross(side, d)
+    a = np.linspace(0, 2 * math.pi, 15)
+    way = side * np.cos(a)[:, None] + up * np.sin(a)[:, None]
+    jag = np.array([0.4 + 1.6 * abs(math.sin(k * 2.3)) for k in range(14)])
+    jag = np.append(jag, jag[0])[:, None]
+    rim = line[-1] + way * 3.15
+    lip = line[-1] + way * (3.3 + 0.3 * jag / 2) + d * jag
+    m.sheet([rim, lip], "pipe", np.stack([way, way]))
+    m.sheet([lip, line[-1] + way * 2.75 + d * jag * 0.9, line[-1] + way * 2.6 - d * 5], "inside", np.stack([d + way * 0, d - way, -way]))
+    m.add(line[-1] + way[:-1] * 2.6 - d * 4.8, [list(range(14))], "inside", d, flat=np.stack([np.cos(a[:-1]), np.sin(a[:-1])], -1) * 2.6)
+    m.tube([(0, 0, -7.0), (0, 0, -9.6)], 3.6, "steel", 14)
+    for x in (-1, 1):
+        m.tube([(x * 4.2, 0, 0.5), (x * 4.2, 0, -10.5)], 0.4, "steel", 6)
+    m.sweep([(np.array([x, 0, -8.4]), np.array([0, 1.0, 0]), np.array([0, 0, 1.0])) for x in (-5.4, 5.4)], [(-1.2, -0.2), (1.2, -0.2), (1.2, 0.2), (-1.2, 0.2)], "steel")
+    m.tube([(0, 0, 0.5), (0, 0, -0.6)], [5.2, 4.9], "white", 16)
+    looks["white"] = Skin("#c9c8c2", 0.5, dirt=0.4, film=0.2)
+    put(s, m)
+    return s, looks, (512, 512)
+
+
+def rebar_bent(tex):
+    """Bars that stick out of a broken slab: they come out of its edge at y = 0 and z = 0 is the middle of the bundle."""
+    s, r, looks, m = Shape(351), random.Random(353), usual(tex), Mesh()
+    looks["bar"] = Skin("#5b5450", 0.62, metal=0.75, relief=(ribs_picture(), 0.16), picture_cm=1.1, vary=0.16, dirt=0.4, film=0.28, dust=0.6)
+    looks["concrete"] = Skin("#a29d94", 0.95, crumbs=(1.3, 0.25), dirt=0.45, dust=0.4)
+    for i in range(8):
+        x = -56 + i * 16 + r.uniform(-3, 3)
+        z = 4.5 if i % 2 else -5.0
+        long, side, fall = r.uniform(62, 104), r.uniform(-26, 26), r.uniform(-52, 14) if i not in (2, 5) else -64
+        points = [(x, -6, z), (x, 6, z), (x + side * 0.12, long * 0.36, z + fall * 0.10), (x + side * 0.45, long * 0.72, z + fall * 0.42), (x + side, long * 0.94, z + fall)]
+        m.tube(curve(points, 5), 0.8, "bar", 7)
+        if r.random() < 0.6:  # concrete still sits on it
+            k = r.uniform(0.35, 0.8)
+            line = curve(points, 5)
+            p = line[int(k * (len(line) - 1))]
+            for _ in range(2):
+                cloud = unit(np.array([[r.gauss(0, 1) for _ in range(3)] for _ in range(10)])) * r.uniform(2.2, 4.4)
+                m.lump(cloud + p + [r.uniform(-1.5, 1.5) for _ in range(3)], "concrete")
+    m.tube(curve([(-58, 7, 5.4), (-20, 9, 5.8), (22, 16, 3.5), (63, 12, 5.5)], 5), 0.5, "bar", 6)
+    m.tube(curve([(-60, 14, -4.2), (-10, 26, -9), (34, 21, -4)], 5), 0.5, "bar", 6)
+    put(s, m)
+    return s, looks, (1024, 512)
+
+
+# ---------------------------------------------------------------- 4. openings
+
+
+UPRIGHT = turned("x", 90)  # what was drawn on the floor stands up: its y becomes z
+
+
+def _window(wide=140.0, high=170.0, colour="#3a3d40"):
+    """A frame with two sashes. Returns the mesh, its looks and the two clear openings as (x0, x1, z0, z1)."""
+    m = Mesh()
+    looks = {"frame": Skin(colour, 0.42, grit=0.12, grit_size=0.3, dirt=0.4, film=0.10, dust=0.55, scratch=0.3), "seal": Skin("#141516", 0.75, dirt=0.2), "steel": Skin("#a9adb0", 0.35, metal=1.0, dirt=0.3, film=0.08), **_glass_looks()}
+    h = wide / 2
+
+    def bar(x0, x1, z0, z1, y0, y1, look="frame", b=0.35):
+        o = [(x0 + b, y0), (x1 - b, y0), (x1, y0 + b), (x1, y1 - b), (x1 - b, y1), (x0 + b, y1), (x0, y1 - b), (x0, y0 + b)]
+        if x1 - x0 < z1 - z0:
+            m.sweep([(np.array([0, 0, z]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0])) for z in (z0, z1)], o, look)
+        else:
+            o = [(z0 + b, y0), (z1 - b, y0), (z1, y0 + b), (z1, y1 - b), (z1 - b, y1), (z0 + b, y1), (z0, y1 - b), (z0, y0 + b)]
+            m.sweep([(np.array([x, 0, 0]), np.array([0, 0, 1.0]), np.array([0, 1.0, 0])) for x in (x0, x1)], o, look)
+
+    bar(-h, -h + 5, 0, high, -3.5, 2.6)
+    bar(h - 5, h, 0, high, -3.5, 2.6)
+    bar(-h + 5, h - 5, 0, 5, -3.5, 2.6)
+    bar(-h + 5, h - 5, high - 5, high, -3.5, 2.6)
+    bar(-2.6, 2.6, 5, high - 5, -3.5, 2.6)
+    clear = []
+    for x0, x1 in ((-h + 4, -1.6), (1.6, h - 4)):
+        for a in ((x0, x0 + 5.6, 4, high - 4), (x1 - 5.6, x1, 4, high - 4), (x0 + 5.6, x1 - 5.6, 4, 9.6), (x0 + 5.6, x1 - 5.6, high - 9.6, high - 4)):
+            bar(*a, -2.2, 3.5)
+        inner = (x0 + 5.6, x1 - 5.6, 9.6, high - 9.6)
+        for a in ((inner[0], inner[0] + 0.5, inner[2], inner[3]), (inner[1] - 0.5, inner[1], inner[2], inner[3]), (inner[0], inner[1], inner[2], inner[2] + 0.5), (inner[0], inner[1], inner[3] - 0.5, inner[3])):
+            bar(*a, -1.4, 2.7, "seal", 0.1)
+        clear.append(inner)
+    # A handle on the right sash.
+    x = 1.6 + 2.8
+    m.sweep([(np.array([x, 0, z]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0])) for z in (high / 2 - 3.5, high / 2 + 3.5)], [(-1.3, 3.4), (1.3, 3.4), (1.3, 4.6), (-1.3, 4.6)], "steel")
+    m.tube([(x, 4.4, high / 2), (x, 6.6, high / 2), (x, 7.0, high / 2 - 1), (x, 7.0, high / 2 - 11.5)], [0.75, 0.75, 0.8, 0.65], "steel", 8)
+    return m, looks, clear
+
+
+def window_broken(tex):
+    s, r = Shape(401), random.Random(404)
+    m, looks, clear = _window()
+    glass = Mesh()
+    for (x0, x1, z0, z1), hit, keep in zip(clear, ((-6, 14), (4, -20)), (0.62, 0.30)):
+        w, h = x1 - x0 + 1, z1 - z0 + 1
+        for layer, y in ((0, -0.6), (1, 1.5)):
+            for q, cell in _fracture(r, w, h, (hit[0] + layer * 5, hit[1] - layer * 9), 17 - layer * 3, (0.16, 0.36, 0.58, 0.80)):
+                low = cell[:, 1].mean() < -h * 0.22
+                chance = (0, 0.02, 0.10 + 0.2 * low, 0.35 * keep + 0.35 * low, 0.55 * keep + 0.42)[q] * (0.75 if layer else 1)
+                if r.random() < chance:
+                    way = moved((x0 + x1) / 2, y, (z0 + z1) / 2) @ UPRIGHT
+                    _pane(glass, m, cell, way, 0.4)
+    # Splinters on the sill of the frame.
+    for _ in range(46):
+        k, size = r.uniform(0, 6.3), r.uniform(0.4, 2.0)
+        p = np.array([(math.cos(k + b) * size, math.sin(k + b) * size * 0.6) for b in (0, 2.1, 4.2)])
+        m.lump(np.concatenate([np.c_[p, np.zeros(3)], np.c_[p * 0.9, np.full(3, 0.4)]]) + [r.uniform(-60, 60), r.uniform(-0.6, 2.4), 10.1], "bit")
+    put(s, m)
+    put(s, glass, "Glass", smoothly=False)
+    return s, looks, (1024, 1024)
+
+
+def window_cracked(tex):
+    """Still whole: the left pane has a hit with its star, long cracks run through the right one."""
+    s, r = Shape(411), random.Random(411)
+    m, looks, clear = _window()
+    looks["crack"] = Skin("#c8d6cf", 0.25, dirt=0.0, vary=0.1)
+    glass = Mesh()
+
+    def line(a, b, y, wide):
+        a, b = np.array(a, float), np.array(b, float)
+        d = unit(b - a)
+        n = np.array([-d[1], d[0]]) * wide / 2
+        for sign in (-1, 1):
+            m.sheet([[(a[0] + n[0], y + sign * 0.24, a[1] + n[1]), (a[0] - n[0], y + sign * 0.24, a[1] - n[1])], [(b[0] + n[0] * 0.7, y + sign * 0.24, b[1] + n[1] * 0.7), (b[0] - n[0] * 0.7, y + sign * 0.24, b[1] - n[1] * 0.7)]], "crack", (0, sign, 0))
+
+    for number, (x0, x1, z0, z1) in enumerate(clear):
+        w, h, c = x1 - x0 + 1, z1 - z0 + 1, np.array([(x0 + x1) / 2, (z0 + z1) / 2])
+        for y in (-0.6, 1.5):
+            _pane(glass, m, [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], moved(c[0], y - 0.0, c[1]) @ UPRIGHT @ moved(0, 0, -0.2), 0.4)
+        if number == 0:
+            for q, cell in _fracture(r, w, h, (5, 22), 19, (0.05, 0.13, 0.27, 0.50)):
+                wide = (0.34, 0.26, 0.20, 0.15, 0.11)[q]
+                line(cell[0] + c, cell[1] + c, 1.5, wide)
+                if q < 4 and r.random() < (1, 0.95, 0.8, 0.5, 0)[q]:
+                    line(cell[1] + c, cell[-1 if q == 0 else -2] + c, 1.5, wide * 0.8)
+            for _ in range(26):
+                k, size, d = r.uniform(0, 6.3), r.uniform(0.3, 0.9), r.random() * 2.6
+                p = np.array([(math.cos(k + b) * size, math.sin(k + b) * size) for b in (0, 2.1, 4.2)]) + c + [5 + math.cos(k) * d, 22 + math.sin(k) * d]
+                m.lump(np.concatenate([np.c_[p[:, 0], np.full(3, 1.2), p[:, 1]], np.c_[p[:, 0], np.full(3, 1.8), p[:, 1]]]), "bit")
+        else:
+            for a, b in (((-24, 40), (30, 58)), ((-30, -22), (-24, 40)), ((-24, 40), (-12, 76)), ((-3, 47), (6, -20)), ((6, -20), (30, -46)), ((6, -20), (-9, -78))):
+                path = torn([a, b], r, 5, sway=0.05, rag=0.25)
+                for p, q in zip(path, path[1:]):
+                    line(p + c, q + c, 1.5, 0.15)
+    put(s, m)
+    put(s, glass, "Glass", smoothly=False)
+    return s, looks, (1024, 1024)
+
+
+def _door_looks():
+    return {"door": Skin("#cdcac2", 0.42, grit=0.10, grit_size=0.5, dirt=0.35, scratch=0.6, vary=0.05, film=0.10, dust=0.6), "edge": Skin("#b39a78", 0.6, fibres=(0.12, 5, 0.01, "z"), dirt=0.3), "hdf": Skin("#6f5238", 0.92, crumbs=(0.5, 0.05), fibres=(0.2, 1.4, 0.05, "x"), dirt=0.4),
+            "comb": Skin("#9a7f5c", 0.93, dirt=0.75, vary=0.1), "splinter": Skin("#b18f64", 0.8, fibres=(0.12, 3, 0.03, "z"), dirt=0.3), "steel": Skin("#b0b3b6", 0.33, metal=1.0, dirt=0.3, film=0.08, dust=0.4), "black": Look("#17181a", 0.5), "gypsum": Skin("#cfcabf", 0.95, crumbs=(1.2, 0.17), dirt=0.42)}
+
+
+def _door_piece(m, outline, ragged, r, way):
+    """Part of a hollow door 4 cm thick: two skins of fibre board, between them a comb of cardboard that shows where it broke."""
+    o = np.asarray(outline, float)
+    if signed(o) < 0:
+        o, ragged = o[::-1], list(ragged)[::-1]
+    piece = Mesh()
+    for y0, side in ((1.65, 1), (-1.65, -1)):
+        skin = lambda f, w, y0=y0, side=side: np.stack([f[:, 0], y0 + side * np.asarray(w, float), f[:, 1]], -1)
+        jag = o + (noise(o, 3.2, r.randrange(999), 2) * np.asarray(ragged))[:, None] * unit(np.roll(o, -1, 0) - np.roll(o, 1, 0))[:, ::-1] * [1.1, -1.1]
+        board(piece, jag, ragged, skin, r, 0.35, "door", "hdf", "hdf", peel=0.7, plain=True)
+    n = len(o)
+    for i in range(n):  # the solid rim where the door ends, the comb where it is torn
+        a, b = o[i], o[(i + 1) % n]
+        d = unit(b - a)
+        out = np.array([d[1], 0, -d[0]])
+        torn_here = ragged[i] > 0.5 and ragged[(i + 1) % n] > 0.5
+        inset = -out * (0.0 if not torn_here else r.uniform(0.6, 2.4))
+        rows = [[np.array([p[0], y, p[1]]) + inset for y in (-1.7, 0, 1.7)] for p in (a, b)]
+        piece.sheet(rows, "comb" if torn_here else "edge", out)
+    m.join(piece, way)
+
+
+def _splinters(m, line, r, count, way, long=(4, 15), look="splinter"):
+    """Slivers of wood along a break."""
+    piece = Mesh()
+    for _ in range(count):
+        k = r.randrange(len(line) - 1)
+        p = line[k] + (line[k + 1] - line[k]) * r.random()
+        size, wide = r.uniform(*long), r.uniform(0.25, 0.9)
+        d = unit(np.array([r.gauss(0, 0.35), r.gauss(0, 0.25), r.choice((-1, 1))]))
+        side = unit(np.cross(d, [0.1, 1, 0.2])) * wide
+        thin = np.cross(d, unit(side)) * r.uniform(0.12, 0.3)
+        c = np.array([p[0], r.uniform(-1.6, 1.6), p[1]])
+        piece.lump([c - d * size * 0.35 + side, c - d * size * 0.35 - side, c - d * size * 0.35 + thin, c - d * size * 0.35 - thin, c + d * size * 0.3 + side * 0.7, c + d * size * 0.3 - side * 0.5 + thin, c + d * size * 0.65], look)
+    return m.join(piece, way)
+
+
+def _door_metal(way, side_x, hinges, lever=True):
+    """Handle and hinges, from the doors in props_shapes.py."""
+    s = Shape(9)
+    if lever:
+        for side in (1, -1):
+            props_shapes._lever(s, -side_x * 37.4, 103.5, side, side_x)
+    for z in hinges:
+        props_shapes._hinge(s, side_x * 45.4, 2.3, z)
+        s.box((min(side_x * 41.5, side_x * 45), 1.9, z - 4.6), (max(side_x * 41.5, side_x * 45), 2.12, z + 4.6), "steel", 0.06)
+    return Mesh().join(taken(s), way)
+
+
+def door_broken(tex):
+    """Leans back by 15 degrees, split across above the lock. The origin is the middle of its lower edge."""
+    s, r, looks, m = Shape(421), random.Random(424), _door_looks(), Mesh()
+    split = torn([(-45, 128), (-30, 121), (-16, 138), (-2, 129), (12, 151), (24, 146), (45, 163)], r, 2.6, sway=0.12, rag=0.8)
+    split[0, 0], split[-1, 0] = -45, 45
+    lean = turned("x", 15, (0, -2, 0))
+    top = lean @ turned("x", 7.5, (0, -2, 142)) @ turned("y", -1.6, (45, 0, 160)) @ moved(0.4, 0, 1.6)
+    n = len(split)
+    _door_piece(m, [(45, 0), (-45, 0), *split], [0, 0, *[1.0] * n], r, lean)
+    _door_piece(m, [(-45, 209), (45, 209), *split[::-1]], [0, 0, *[1.0] * n], r, top)
+    _splinters(m, split, r, 34, lean)
+    m.join(_door_metal(lean, 1, (20, 104)))
+    m.join(_door_metal(top, 1, (), False))
+    # The upper hinge was torn out of the leaf and hangs from its last screw.
+    m.join(_door_metal(top @ turned("y", 38, (43, 2, 186)) @ moved(0.6, 0.8, -4), 1, (188,), False))
+    raw = Mesh()
+    hole = torn([(45.0, 181), (41.5, 182.5), (39.4, 186), (40.6, 191), (45.0, 194)], r, 1.6, rag=0.5)
+    flat, faces = filled(np.concatenate([hole, [(45.0, 187)]]))
+    raw.add(np.stack([flat[:, 0], np.full(len(flat), 2.04), flat[:, 1]], -1), faces, "splinter", (0, 1, 0), flat=flat)
+    m.join(raw, top)
+    crumbs(m, r, 14, lambda k: (r.uniform(-44, 44), r.uniform(-4, 6), 0.0), (0.6, 2.4), "gypsum")
+    put(s, m)
+    return s, looks, (1024, 1024)
+
+
+def door_on_floor(tex):
+    """Blown out of its frame: lies on its back, one corner on a lump of plaster, cracked where it hit."""
+    s, r, looks, m = Shape(431), random.Random(431), _door_looks(), Mesh()
+    looks["door"].dust, looks["door"].film = 0.72, 0.18
+    whole = [(-45, 0), (45, 0), (45, 209), (-45, 209)]
+    flat = turned("y", 2.4, (45, 0, 0)) @ moved(0, 0, 2.1) @ turned("x", -90) @ moved(0, 0, -104.5)
+    flat = turned("z", 0) @ flat
+    piece = Mesh()
+    _door_piece(piece, whole, [0] * 4, r, moved())
+    crack = torn([(-45, 71), (-28, 76), (-11, 66), (4, 73), (17, 64)], r, 2.4, rag=0.6)
+    for a, b in zip(crack, crack[1:]):  # a wedge of raw fibre board along the crack
+        d = unit(b - a)
+        w = np.array([-d[1], d[0]]) * r.uniform(0.25, 1.0)
+        piece.sheet([[(a[0] + w[0], 2.03, a[1] + w[1]), (a[0] - w[0], 2.03, a[1] - w[1])], [(b[0] + w[0], 2.03, b[1] + w[1]), (b[0] - w[0], 2.03, b[1] - w[1])]], "hdf", (0, 1, 0))
+    m.join(piece, flat)
+    _splinters(m, crack, r, 12, flat @ moved(0, 2.0, 0), (2, 6))
+    m.join(_door_metal(flat, 1, (20, 104, 188)))
+    low = m.cloud()[:, 2].min()
+    m.points = [[x, y, z - min(low, 0)] for x, y, z in m.points]
+    lump = shard(r, 17, 13, step=2.6)
+    m.join(lump, moved(-37, 78, 0.2) @ turned("z", 30))
+    crumbs(m, r, 46, lambda k: (r.choice((-1, 1)) * r.uniform(40, 62), r.uniform(-105, 105), 0.0), (0.6, 4.2))
+    _rest(m, r, 34, (42, 100), (0.5, 2.6))
+    looks.update({k: v for k, v in usual(tex).items() if k not in looks})
+    seen(m)
     put(s, m)
     return s, looks, (1024, 2048)

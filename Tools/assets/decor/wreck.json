@@ -625,6 +625,144 @@
     "rubble": "polyhaven/rubble"
    },
    "title": "Torn end of a plastered wall of blocks"
+  },
+  "PlasterPileSmall": {
+   "from": "own",
+   "shape": "plaster_pile_small",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Small heap of broken plasterboard"
+  },
+  "PlasterPileLarge": {
+   "from": "own",
+   "shape": "plaster_pile_large",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Heap of broken plasterboard",
+   "solid": [
+    [
+     "Rubble",
+     [
+      -66,
+      -40,
+      0
+     ],
+     [
+      62,
+      40,
+      22
+     ]
+    ],
+    [
+     "Rubble",
+     [
+      -34,
+      -20,
+      22
+     ],
+     [
+      34,
+      22,
+      34
+     ]
+    ]
+   ]
+  },
+  "PlasterSheet": {
+   "from": "own",
+   "shape": "plaster_sheet",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Broken board on the floor"
+  },
+  "PlasterChunks": {
+   "from": "own",
+   "shape": "plaster_chunks",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Loose pieces of plasterboard"
+  },
+  "CrumbsWall": {
+   "from": "own",
+   "shape": "crumbs_wall",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Crumbs along a wall"
+  },
+  "CeilingPanelBroken": {
+   "from": "own",
+   "shape": "ceiling_panel_broken",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Broken ceiling panel"
+  },
+  "CeilingPanelsFallen": {
+   "from": "own",
+   "shape": "ceiling_panels_fallen",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Fallen ceiling panels with a rail"
+  },
+  "GlassShards": {
+   "from": "own",
+   "shape": "glass_shards",
+   "anchor": "keep",
+   "texture": 512,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Pieces of window glass"
+  },
+  "GlassHeap": {
+   "from": "own",
+   "shape": "glass_heap",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Crumbs of tempered glass"
+  },
+  "BricksLoose": {
+   "from": "own",
+   "shape": "bricks_loose",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Loose blocks"
+  },
+  "DustHeap": {
+   "from": "own",
+   "shape": "dust_heap",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Heap of dust"
   }
  }
 }
