@@ -477,21 +477,14 @@ def draw_moon(shelf):
 CAR_LIGHTS = {1: (1.8, 0.12, 0.05), 2: (3.0, 1.1, 0.1)}
 
 
-def only_seen(thing):
-    """It throws no shadow and no light, as in the game."""
-    thing.visible_shadow = thing.visible_diffuse = False
-    return thing
-
-
 def plain_boxes(name, at, axes, half, material):
-    count, dice = len(at), np.random.default_rng(7).random(len(at))
     corners = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
     world = at[:, None] + np.einsum("ck,nk,nkj->ncj", corners, half, axes)
     sides = np.array([(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
     mesh = quads(name, (world[:, sides] * FLIP * 0.01).reshape(-1, 3))
-    corner_layer(mesh, "Share", np.repeat(dice, 24))
     mesh.materials.append(material)
-    return only_seen(show(name, mesh))
+    thing = show(name, mesh)
+    thing.visible_shadow = thing.visible_diffuse = False  # as in the game, where these have a material without light
 
 
 def draw_cars(level, shelf, made):
