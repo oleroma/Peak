@@ -32,8 +32,8 @@ inline Spot SpotFrom(const std::string& name, const Vec3& feet, const Vec3& at)
 inline Spot SpotTowards(const std::string& name, const Vec3& feet, double yaw, double pitch = -6.5)
 {
 	const double a = yaw * DegToRad, b = pitch * DegToRad;
-	const Vec3 eye = feet + Vec3{std::cos(a), std::sin(a), 0} * EyeForward + Vec3{0, 0, EyeUp};
-	return {name, eye, eye + Vec3{std::cos(a) * std::cos(b), std::sin(a) * std::cos(b), std::sin(b)} * 300.0};
+	const Vec3 eye = feet + Vec3{Exact::Cos(a), Exact::Sin(a), 0} * EyeForward + Vec3{0, 0, EyeUp};
+	return {name, eye, eye + Vec3{Exact::Cos(a) * Exact::Cos(b), Exact::Sin(a) * Exact::Cos(b), Exact::Sin(b)} * 300.0};
 }
 
 /** For every place on the way down three views: one from where a life begins there, two chosen by hand. Then a few of the streets. */
@@ -67,8 +67,8 @@ inline std::vector<Spot> PictureSpots(const CityLayout& city)
 		{
 			if (look.Place == place)
 			{
-				const Vec3 way = tower.X * std::cos(look.Yaw * DegToRad) + tower.Y * std::sin(look.Yaw * DegToRad);
-				spots.push_back(SpotTowards(name + "_" + std::to_string(view++), tower.ToWorld({look.X, look.Y, stop.Storey * CityLayout::StoreyHeight}), std::atan2(way.y, way.x) * RadToDeg));
+				const Vec3 way = tower.X * Exact::Cos(look.Yaw * DegToRad) + tower.Y * Exact::Sin(look.Yaw * DegToRad);
+				spots.push_back(SpotTowards(name + "_" + std::to_string(view++), tower.ToWorld({look.X, look.Y, stop.Storey * CityLayout::StoreyHeight}), Exact::Atan2(way.y, way.x) * RadToDeg));
 			}
 		}
 	}

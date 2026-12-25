@@ -2523,7 +2523,7 @@ inline void Crumbs(Maker& m)
 	{
 		const double r = 7.5 * std::pow(n + 1.0, -0.42) * spill.Range(0.8, 1.2), far = spill.Range(0.12, 1.0), turn = spill.Range(0, 2.0 * Pi);
 		const double away = n < 8 ? 95.0 - r : 96.0 * std::pow(far, 0.7) - r, a = n < 8 ? n * Pi * 0.25 : turn; // the first ones mark the rim, also from afar
-		Solid bit = Rock(80 + n, 5, 3);
+		Solid bit = Rock(80u + static_cast<uint64_t>(n), 5, 3);
 		m.Add(bit.Warp([&](const Vec3& p) { return Vec3{std::cos(a) * away + p.x * r, std::sin(a) * away + p.y * r * 0.8, r * 0.55 * (p.z + 0.8)}; }), PropFinish::Paint, 25);
 	}
 }
@@ -4011,7 +4011,8 @@ inline void Whiteboard(Maker& m)
 				const double word = hand.Range(4, 11);
 				for (double at = x; at < x + word; at += 3.0)
 				{
-					line(PropFinish::Black, at, z - 1.3 + hand.Range(-0.3, 0.3), at + 2.6, z + 1.2 + hand.Range(-0.4, 0.8), 0.22);
+					const double to = z + 1.2 + hand.Range(-0.4, 0.8), from = z - 1.3 + hand.Range(-0.3, 0.3);
+					line(PropFinish::Black, at, from, at + 2.6, to, 0.22);
 				}
 				x += word + 2.4;
 			}
