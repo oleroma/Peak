@@ -287,9 +287,10 @@ def build_model(graph, cut_out=False):
                       Normal=(normal, "RGB"), Strength=graph.scalar("NormalStrength", 1.0))
     # What lies out in the rain is damp in patches, which are laid over the city and not over the model.
     over = graph.mask(graph.node(unreal.MaterialExpressionWorldPosition), "rg")
-    patches = {name: graph.cheap((graph.texture("WearMap", "mask", graph.link(over, graph.node(unreal.MaterialExpressionMultiply, const_b=1.0 / size), "A")), "RGB"), graph.constant(0.5, 0.5, 0.5))
+    patches = {name: (graph.texture("WearMap", "mask", graph.link(over, graph.node(unreal.MaterialExpressionMultiply, const_b=1.0 / size), "A")), "RGB")
                for name, size in (("Near", 97.0), ("Far", 421.7))}
-    film = graph.code(peak_surface.RAIN_FILM, "FLOAT1", **patches, Up=graph.mask(graph.node(unreal.MaterialExpressionVertexNormalWS), "b"), Film=graph.scalar("Film", peak_surface.RAIN))
+    film = graph.best(graph.code(peak_surface.RAIN_FILM, "FLOAT1", **patches, Up=graph.mask(graph.node(unreal.MaterialExpressionVertexNormalWS), "b"), Film=graph.scalar("Film", peak_surface.RAIN)),
+                      graph.constant(0.0))
     rained = graph.code(peak_surface.RAIN_SHADE, "FLOAT2", Rain=film, Rough=graph.mask(rest, "g"))
     damp = graph.node(unreal.MaterialExpressionStaticSwitchParameter, parameter_name="Rained", default_value=False)
     graph.link(rained, damp, "True", "A")

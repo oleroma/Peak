@@ -440,6 +440,11 @@ def switch(graph, name, default, yes, no):
     return graph.link(no, node, "False", "B")
 
 
+def rain_of(graph, number):
+    """Half smooth ground needs real reflections. Without them it would mirror the whole sky, also below a roof, so on the lower levels it is dry."""
+    return graph.best(number["Film"], graph.constant(0.0))
+
+
 def build(graph):
     graph.material.set_editor_property("tangent_space_normal", False)
     number = {name: graph.scalar(name, value) for name, value in NUMBERS.items() if name != "Mixed"}
@@ -486,7 +491,7 @@ def build(graph):
     edge = graph.code(EDGES, "FLOAT3", **block.frame, Edges=block.edges)
     worn = dict(WearNear=block.wear_near, WearFar=block.wear_far)
     cover = graph.code(COVER, "FLOAT4", **worn, Edge=edge, Facing=block.facing, Pixel=block.pixel, Soil=soil, WetHere=wet,
-                       **pick("Wear", "WearCm", "Dirt", "DirtCm", "Dust", "Wet", "Film"))
+                       Film=rain_of(graph, number), **pick("Wear", "WearCm", "Dirt", "DirtCm", "Dust", "Wet"))
     look = graph.code(COLOUR, "FLOAT3", Texel=graph.mask(colour, "rgb"), Detail=detail, Joint=joint, Luck=luck, Cover=cover, **worn, Soil=soil,
                       Share=graph.node(unreal.MaterialExpressionPerInstanceRandom), Facing=block.facing, **colours,
                       **pick("Vary", "CellVary", "Blotches", "DetailTone", "Dirt", "Tread"))
@@ -534,7 +539,7 @@ def build_street(graph):
                         graph.constant(0.0, 0.0, 0.0))
 
     street = graph.code(STREET_PLACE, "FLOAT4", Map=graph.picture("StreetMap", "mask"), Laid=laid, Slope=slope, WearNear=block.wear_near)
-    ground = graph.code(GROUND, "FLOAT4", Street=street, High=high, **worn, Pixel=block.pixel, **pick("Water", "Damp", "Film", "Dust"))
+    ground = graph.code(GROUND, "FLOAT4", Street=street, High=high, **worn, Pixel=block.pixel, Film=rain_of(graph, number), **pick("Water", "Damp", "Dust"))
     look = graph.code(STREET_COLOUR, "FLOAT3", Texel=texel, Patch=patch, Street=street, Ground=ground, High=high, Detail=detail, **worn, **colours,
                       **pick("Blotches", "DetailTone", "Marks"))
     shade = graph.code(STREET_SHADE, "FLOAT3", Orm=orm, PatchOrm=patch_orm, Street=street, Ground=ground, Roughness=number["Roughness"])
