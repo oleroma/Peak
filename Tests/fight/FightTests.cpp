@@ -1,7 +1,10 @@
 // Whole fights in the real map with the crew's own code: PeakBot.cpp is compiled here as it is, only the engine below it is a stand-in.
 // peak_fight_tests             the checks
 // peak_fight_tests log PLACE SEED   one fight, half second by half second
+// peak_fight_tests peeks      how often a player wins who peeks well, and one who does not
+// peak_fight_tests looks      how soon somebody is shot who stays out of his corner
 // peak_fight_tests numbers     what the crew does and costs, all places
+//                              STUCK=1 in the environment also lists where somebody stood against a wall for more than a second
 #include <chrono>
 #include <cstring>
 #include <string>
@@ -14,6 +17,7 @@
 
 #include "Check.h"
 #include "World.h"
+#include "Peeker.h"
 
 using namespace PeakCore;
 
@@ -25,7 +29,10 @@ enum class Player
 {
 	Fights, // with the crew's own mind
 	Lasts,  // the same, but nothing hurts him, so that the crew has time to show what it can do
-	Hides   // the same until the first shots, then he runs off and sits somewhere out of sight. Nothing hurts him either
+	Hides,  // the same until the first shots, then he runs off and sits somewhere out of sight. Nothing hurts him either
+	Peeks,    // out of a corner for half a second, one or two aimed shots, and never twice the same way
+	Careless, // the same aim, but he stays out three times as long and always comes from the same place
+	Stares    // out for two and a half seconds without a shot, which shows how long a look may last
 };
 
 const char* NameOf(const APeakBot& b)
@@ -38,6 +45,14 @@ const char* NameOf(CrewMood m)
 	static const char* Moods[] = {"calm", "suspicious", "fighting", "hunting", "on edge"};
 	return Moods[static_cast<int>(m)];
 }
+
+/** One time out of the corner, in front of a crew that waits for it. */
+struct LookOut
+{
+	double Began = 0.0, Share = 0.0; // of him that somebody can see who has his gun on that corner
+	double Shot = 9.0, Hit = 9.0;    // seconds after he came out
+	bool Judged = false;
+};
 
 struct Outcome
 {
@@ -53,6 +68,9 @@ struct Outcome
 	double Held = 0.0;          // of those, with an eye on the player or on where he must be
 	double HeldBlind = 0.0;     // the same without seeing him
 	int CoverShots = 0;
+	const char* DiedAs = "";
+	std::vector<LookOut> Looks;
+	int Peeks = 0, PlayerShots = 0, PlayerHits = 0;
 	double Traces = 0.0;        // a second and guard
 	double MicroSeconds = 0.0;  // of thinking, a guard and frame
 	double WorstFrame = 0.0;    // of all of them together
@@ -147,10 +165,19 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	APeakBot* me = arena.Add(stop.Arrive, stop.LookAt, 0, WeaponId::M4A1, nullptr);
 	APeakCharacter& player = *arena.Bodies[0];
 	player.Born = -100.0;
-	player.bUnhurt = how != Player::Fights;
+	player.bUnhurt = how == Player::Lasts || how == Player::Hides;
 	for (const CrewPost& post : stop.Crew) { arena.Add(post.Feet, post.LookAt, 1, post.Gun, &post); }
 	out.Crew = static_cast<int>(stop.Crew.size());
 	constexpr double Dt = 1.0 / 60.0;
+	if (how == Player::Peeks || how == Player::Careless || how == Player::Stares) { for (auto& body : arena.Bodies) { body->Born = -100.0; } } // the grace of a new game is over
+	Peeker::Habit habit;
+	if (how == Player::Careless) { habit.Out = 1.5; habit.Shots = 5; habit.Varies = false; }
+	if (how == Player::Stares) { habit.Out = 2.5; habit.Shots = 0; habit.Varies = false; }
+	int lookShots = 0, lookHits = 0;
+	Peeker peeker(player, *me, *City, habit, seed);
+	const bool scripted = how == Player::Peeks || how == Player::Careless || how == Player::Stares;
+	if (scripted && !peeker.Begin()) { return out; } // no corner near them to fight from
+	bool warned = false;
 	double nextLog = 0.0;
 	uint64 traces = 0;
 	double spent = 0.0, guardFrames = 0.0;
@@ -164,7 +191,8 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	{
 		arena.World.Time = t;
 		++GFrameCounter;
-		if (escape.empty())
+		if (scripted) { peeker.Tick(t, Dt); }
+		else if (escape.empty())
 		{
 			me->Tick(static_cast<float>(Dt));
 			if (how == Player::Hides && player.Shots > 3) { escape = WayOut(arena); }
@@ -173,6 +201,20 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 		{
 			RunAlong(player, *me, escape, leg);
 			if (leg >= escape.size() && out.HiddenAt < 0.0) { out.HiddenAt = t; }
+		}
+		if (scripted && t >= 0.5 && !warned)
+		{
+			warned = true;
+			// They have just seen him go behind that corner. Picking off guards who suspect nothing would say little about peeking.
+			for (size_t i = 1; i < arena.Minds.size(); ++i)
+			{
+				APeakBot& mind = *arena.Minds[i];
+				mind.Learn(player, player.EyeLocation(), player.Feet, 0.05);
+				mind.Mood = CrewMood::Fighting;
+				mind.bGunDown = mind.bFreshStart = false;
+				mind.MoodSince = mind.LastSeenTime = t;
+				mind.ClearRoute();
+			}
 		}
 		const uint64 before = City->Traces;
 		const auto from = std::chrono::steady_clock::now();
@@ -211,6 +253,31 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 			if (arena.Minds[i]->bVisible && out.SeenAt < 0.0) { out.SeenAt = t; out.Surprised = IsCalm(moodWas[i]) && arena.Bodies[i]->Body().Wounds().empty(); }
 			moodWas[i] = arena.Minds[i]->Mood;
 		}
+		if (how == Player::Stares && peeker.Peeks > 0)
+		{
+			if (peeker.Peeks != static_cast<int>(out.Looks.size()))
+			{
+				out.Looks.emplace_back();
+				out.Looks.back().Began = t;
+				lookShots = crewShots;
+				lookHits = crewHits;
+			}
+			LookOut& look = out.Looks.back();
+			const double since = t - look.Began;
+			if (!look.Judged && since > 0.2)
+			{
+				look.Judged = true;
+				for (size_t i = 1; i < arena.Minds.size(); ++i)
+				{
+					const APeakBot& mind = *arena.Minds[i];
+					const double off = std::fabs(FRotator::NormalizeAxis((player.EyeLocation() - arena.Bodies[i]->EyeLocation()).Rotation().Yaw - mind.Control.Yaw));
+					if (!arena.Bodies[i]->IsActive() || off > 30.0 || !(mind.Mood == CrewMood::Fighting || mind.Mood == CrewMood::Hunting)) { continue; }
+					look.Share = std::max(look.Share, APeakBot::VisibleShare(*arena.Bodies[i], player, 24, 0.25, nullptr));
+				}
+			}
+			if (crewShots > lookShots && look.Shot > 8.0) { look.Shot = since; }
+			if (crewHits > lookHits && look.Hit > 8.0) { look.Hit = since; }
+		}
 		if (crewShots > 0 && out.FirstShot < 0.0) { out.FirstShot = t; }
 		if (crewHits > 0 && out.FirstHit < 0.0) { out.FirstHit = t; }
 		if (out.HiddenAt >= 0.0 && out.FoundAfter < 0.0)
@@ -231,6 +298,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 				const APeakCharacter& b = *arena.Bodies[i];
 				const APeakBot& m = *arena.Minds[i];
 				if (!b.IsActive()) { std::printf(" | down"); continue; }
+				if (scripted && i == 0) { std::printf(" | %5.0f %5.0f %s%s", b.Feet.X, b.Feet.Y, peeker.Name(), b.Gun.Reloading() ? " reloads" : ""); continue; }
 				std::printf(" | %5.0f %5.0f %s %s%s%s", b.Feet.X, b.Feet.Y, NameOf(m.Mood), NameOf(m), m.bVisible ? " sees" : "", b.Intent.bTrigger ? " FIRES" : b.Gun.Reloading() ? " reloads" : "");
 			}
 			std::printf("\n");
@@ -239,6 +307,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 		out.PlayerDown = !player.IsActive();
 		out.Down = 0;
 		for (size_t i = 1; i < arena.Bodies.size(); ++i) { out.Down += !arena.Bodies[i]->IsActive(); }
+		if (out.PlayerDown && scripted) { out.DiedAs = peeker.Name(); }
 		if (out.PlayerDown || out.Down == out.Crew) { break; }
 	}
 	for (size_t i = 1; i < arena.Bodies.size(); ++i)
@@ -253,6 +322,9 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 		}
 		out.Longest = std::max(out.Longest, arena.Bodies[i]->LongestBlocked);
 	}
+	out.Peeks = peeker.Peeks;
+	out.PlayerShots = player.Shots;
+	out.PlayerHits = player.Hits;
 	for (const auto& [node, times] : visits) { ++out.Covered; out.Twice += times - 1; }
 	std::copy(std::begin(arena.Mode.TheSound.Said), std::end(arena.Mode.TheSound.Said), out.Said);
 	out.Traces = static_cast<double>(traces) / std::max(guardFrames * Dt, 0.01);
@@ -274,7 +346,7 @@ void Numbers(int only)
 		{
 			if (stop.Crew.empty()) { continue; }
 			constexpr int Fights = 6;
-			double won = 0, down = 0, seconds = 0, reach = 0, traces = 0, micro = 0, worst = 0, stuck = 0, covered = 0, twice = 0, found = 0, after = 0, mates = 0, shots = 0, hits = 0, seen = 0, together = 0, needed = 0, held = 0, blind = 0, cover = 0;
+			double won = 0, down = 0, seconds = 0, reach = 0, traces = 0, micro = 0, worst = 0, stuck = 0, covered = 0, twice = 0, hid = 0, found = 0, after = 0, mates = 0, shots = 0, hits = 0, seen = 0, together = 0, needed = 0, held = 0, blind = 0, cover = 0;
 			for (int seed = 1; seed <= Fights; ++seed)
 			{
 				const Outcome o = Run(stop, seed, how, 60.0, false);
@@ -290,6 +362,7 @@ void Numbers(int only)
 				stuck = std::max(stuck, o.Longest);
 				covered += o.Covered;
 				twice += o.Twice;
+				hid += o.HiddenAt >= 0.0;
 				found += o.FoundAfter >= 0.0;
 				after += std::max(o.FoundAfter, 0.0);
 				mates += o.MatesHit;
@@ -301,13 +374,84 @@ void Numbers(int only)
 			std::printf("  %-22.22s %zu guards: player down %3.0f%%, guards down %3.0f%%, %4.1f s, seen at %4.1f, shot after %4.2f s, %3.0f shots %2.0f%% hit, mates hit %.0f, stuck %.1f s, %4.0f lines/s, %4.1f us, worst %4.0f us\n",
 				stop.Name, stop.Crew.size(), 100 * won / Fights, 100 * down / Fights, seconds / Fights, seen / Fights, reach / Fights, shots / Fights, shots > 0 ? 100 * hits / shots : 0.0, mates, stuck, traces / Fights, micro / Fights, worst);
 			if (stop.Crew.size() > 1) { std::printf("      covers a mate %.0f%% of the fight, answered %.0f%% of the calls for it, %.1f shots for him\n", 100 * blind / std::max(together, 0.01), 100 * held / std::max(needed, 0.01), cover / Fights); }
-			if (how == Player::Hides) { std::printf("      found %.0f of %d after %4.1f s, places visited %4.1f, again %4.1f\n", found, Fights, found > 0 ? after / found : 0.0, covered / Fights, twice / Fights); }
+			if (how == Player::Hides) { std::printf("      found %.0f of the %.0f times he got away, after %4.1f s, places visited %4.1f, again %4.1f\n", found, hid, found > 0 ? after / found : 0.0, covered / Fights, twice / Fights); }
 		}
 		for (const auto& [name, s] : doing) { std::printf("  %s %.0f%%", name.c_str(), 100 * s / total); }
 		std::printf("\n  calls:");
 		static const char* Calls[] = {"contact", "he reloads", "moving", "reloading", "lost", "man down", "hit", "dying"};
 		for (size_t i = 0; i < std::size(said); ++i) { std::printf("  %s %d", Calls[i], said[i]); }
 		std::printf("\n");
+	}
+}
+
+/** How soon a crew that waits for him fires at somebody who comes out of his corner, and how soon it hits. */
+struct Danger { double Shot[4], Hit[4]; int Looks; };
+constexpr double DangerAt[4] = {0.5, 1.0, 1.5, 2.5};
+Danger Looks(bool print, bool first)
+{
+	Danger d{};
+	for (const WayStop& stop : City->Layout().Way)
+	{
+		for (int seed = 1; seed <= 12 && !stop.Crew.empty(); ++seed)
+		{
+			const Outcome o = Run(stop, seed, Player::Stares, 40.0, false);
+			for (size_t n = 0; n < o.Looks.size(); ++n)
+			{
+				const LookOut& look = o.Looks[n];
+				if ((n == 0) != first || look.Share < 0.05) { continue; }
+				++d.Looks;
+				for (int i = 0; i < 4; ++i) { d.Shot[i] += look.Shot <= DangerAt[i]; d.Hit[i] += look.Hit <= DangerAt[i]; }
+			}
+		}
+	}
+	for (int i = 0; i < 4; ++i) { d.Shot[i] *= 100.0 / std::max(d.Looks, 1); d.Hit[i] *= 100.0 / std::max(d.Looks, 1); }
+	if (print)
+	{
+		std::printf("  %s, %d of them:", first ? "the first look" : "later looks", d.Looks);
+		for (int i = 0; i < 4; ++i) { std::printf("  %.1f s: shot at %.0f%%, hit %.0f%%", DangerAt[i], d.Shot[i], d.Hit[i]); }
+		std::printf("\n");
+	}
+	return d;
+}
+
+/** Peeking short and never twice the same way has to win, and staying out has to lose. */
+void Peeking(bool print, double (&wins)[2][3])
+{
+	constexpr int Fights = 12;
+	double won[2][3] = {}, fought[2][3] = {};
+	std::map<std::string, int> died[2];
+	for (const WayStop& stop : City->Layout().Way)
+	{
+		if (stop.Crew.empty()) { continue; }
+		const size_t crew = std::min<size_t>(stop.Crew.size(), 3) - 1;
+		if (print) { std::printf("  %-22.22s %zu:", stop.Name, stop.Crew.size()); }
+		for (int kind = 0; kind < 2; ++kind)
+		{
+			double wonHere = 0, lost = 0, down = 0, seconds = 0, peeks = 0, shots = 0, hits = 0;
+			for (int seed = 1; seed <= Fights; ++seed)
+			{
+				const Outcome o = Run(stop, seed, kind == 0 ? Player::Peeks : Player::Careless, 120.0, false);
+				if (o.Seconds == 0.0) { continue; }
+				++fought[kind][crew];
+				wonHere += !o.PlayerDown && o.Down == o.Crew;
+				lost += o.PlayerDown;
+				++died[kind][o.DiedAs];
+				down += o.Down;
+				seconds += o.Seconds;
+				peeks += o.Peeks;
+				shots += o.PlayerShots;
+				hits += o.PlayerHits;
+			}
+			won[kind][crew] += wonHere;
+			if (print) { std::printf("  %s wins %3.0f%%, loses %3.0f%%, %.1f guards down, %3.0f s, %4.1f peeks, %4.1f shots %2.0f%% hit", kind == 0 ? "good" : " | careless", 100 * wonHere / Fights, 100 * lost / Fights, down / Fights, seconds / Fights, peeks / Fights, shots / Fights, 100 * hits / std::max(shots, 1.0)); }
+		}
+		if (print) { std::printf("\n"); }
+	}
+	for (int kind = 0; kind < 2; ++kind)
+	{
+		for (int crew = 0; crew < 3; ++crew) { wins[kind][crew] = 100.0 * won[kind][crew] / std::max(fought[kind][crew], 1.0); }
+		std::printf("  %s: wins %.0f%% against one, %.0f%% against two, %.0f%% against three\n", kind == 0 ? "peeks well" : "careless", wins[kind][0], wins[kind][1], wins[kind][2]);
+		if (print) { for (const auto& [state, times] : died[kind]) { std::printf("    %s: %d", state.empty() ? "lived" : state.c_str(), times); } std::printf("\n"); }
 	}
 }
 
@@ -334,6 +478,8 @@ int main(int argc, char** argv)
 {
 	City = new APeakCity;
 	if (argc > 1 && !std::strcmp(argv[1], "numbers")) { Numbers(argc > 2 ? std::atoi(argv[2]) : -1); return 0; }
+	if (argc > 1 && !std::strcmp(argv[1], "looks")) { Looks(true, true); Looks(true, false); return 0; }
+	if (argc > 1 && !std::strcmp(argv[1], "peeks")) { double wins[2][3]; Peeking(argc < 3, wins); return 0; }
 	if (argc > 3 && !std::strcmp(argv[1], "log"))
 	{
 		for (const WayStop& stop : City->Layout().Way)
@@ -343,5 +489,8 @@ int main(int argc, char** argv)
 		return 0;
 	}
 	Check();
+	// A short look stays cheap, a long one kills.
+	const Danger first = Looks(true, true);
+	EXPECT(first.Looks > 60 && first.Hit[0] < 25.0 && first.Hit[2] > 60.0 && first.Hit[3] > 80.0);
 	return Report();
 }
