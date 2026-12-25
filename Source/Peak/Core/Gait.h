@@ -1308,11 +1308,11 @@ private:
 		// The same for somebody seen from outside, all the way from a run to standing, and from standing to a run.
 		const Vec3 effort = Yawed(Effort, -in.YawDeg) * (up * (1.0 - .45 * in.Aim));
 		const Vec3 sunk = Yawed(Heading, -in.YawDeg) * (Sunk.X * up); // he stops with his knees and his seat, and the trunk stays bowed over the feet
-		chest.Bow += (effort.x < 0.0 ? 5.0 : 17.0) * effort.x + 17.0 * sunk.x;
+		chest.Bow += (effort.x < 0.0 ? 5.0 : 17.0) * effort.x + 25.0 * sunk.x;
 		chest.Roll += 11.0 * effort.y - 5.0 * sunk.y;
 		hips.Bow += 4.0 * effort.x + 9.0 * sunk.x;
-		head.Bow -= 3.0 * effort.x + 3.0 * sunk.x;
-		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 12.0 * Sunk.X * up};
+		head.Bow -= 3.0 * effort.x + 8.0 * sunk.x;
+		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 9.5 * Sunk.X * up};
 
 		const Suffering pain = Hurting(in, sit);
 		chest.Bow += pain.Chest.Bow;
@@ -1344,9 +1344,10 @@ private:
 		const Vec3 neck{-1.5, 0, 150}, ribs{-2, 0, 114}, sacrum{-2, 0, 98};
 		Vec3 sway = over * 3.8 + Vec3{0, 1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad, 0};
 		const double rushes = in.Shouldered * carry * Ramp(Now.Run * walks + Sunk.X, 0, 1) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
-		head.Bow += 11.0 * rushes - 1.0 * relaxed;
-		chest.Bow += 1.5 * rushes - 2.0 * relaxed;
-		hips.Bow -= 7.0 * relaxed; // the small of the back is hollow and the shoulders are round, as in anybody who walks about
+		const double leansBack = relaxed * (1.0 - .5 * walks); // half as much of it in a walk, and the eyes go to the ground ahead
+		head.Bow += 11.0 * rushes - 1.0 * relaxed + 5.0 * relaxed * walks;
+		chest.Bow += 1.5 * rushes - 8.0 * leansBack;
+		hips.Bow += 9.0 * leansBack; // after a photo of a soldier: the small of the back is hollow, the vest pulls the shoulders back behind the ears, and the head comes forward over it
 		centre += Vec3{5.0, 0, -1.0} * rushes;
 		bend();
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
@@ -1360,7 +1361,7 @@ private:
 		const Vec3 brace = Vec3{-1.0, -7.0 * Handed, 4.0} * braced + Vec3{-1.0, 3.0 * Handed, -2.0} * pocket
 			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0} // leaning or looking up and down, as far from the butt as when level
 			+ Vec3{-5.5 + 4.5 * isosceles, 0, 1.0 - crouch} * (into * Lerp(.8, 1.0, in.Aim)) // the head goes out in front, over the stock
-			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{1.5, 0, 0} * relaxed;
+			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack;
 		double slide = 0.0; // how far the hips have come down out of the ribs, under the shirt
 		const auto hang = [&]
 		{

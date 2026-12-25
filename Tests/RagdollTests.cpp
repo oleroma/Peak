@@ -73,6 +73,7 @@ struct Actor
 		hold.Gun.Origin = hold.Gun.Point(SightedHold(hold.Id) + ShoulderedHold(hold.Id, 1.0));
 		hold.Gun = Carry.Place(hold.Gun, Pose.Bones.Chest, hold.Id);
 		hold.Carried = Carry.Share();
+		hold.Rests = Carry.Rests();
 		HoldGun(Pose, hold);
 	}
 	Vec3 Out(const Vec3& p) const { return In.Position + RotateAround(p, {0, 0, 1}, In.YawDeg * DegToRad); }

@@ -32,6 +32,8 @@ class RunCarry
 public:
 	/** 0 with the gun up at the shoulder, 1 down for running. */
 	double Share() const { return Clamp(Way.X, 0.0, 1.0); }
+	/** 1 for somebody who stands or walks, 0 in a run. */
+	double Rests() const { return Clamp(Calm.X + Steep.X, 0.0, 1.0); }
 	/** Up far enough for a shot to go where the eye looks. */
 	bool AtShoulder() const { return Way.X < .04; }
 
@@ -131,9 +133,9 @@ private:
 	{
 		if (id != WeaponId::Glock17)
 		{
-			rest.Down += 10.0 * Calm.X + 36.0 * Steep.X;
-			rest.Left += 34.0 * Calm.X - 16.0 * Steep.X;
-			rest.At += Vec3{1.0, 2.5, id == WeaponId::M870 ? -6.0 : -9.0} * Calm.X; // it hangs low, hands at the belt
+			rest.Down += 21.0 * Calm.X + 36.0 * Steep.X;
+			rest.Left += 48.0 * Calm.X - 16.0 * Steep.X;
+			rest.At += Vec3{6.5, 1.0, id == WeaponId::M870 ? -10.0 : -9.0} * Calm.X; // it hangs low, hands at the belt
 		}
 		// The shoulder holds a stock where it is, so that only the muzzle goes up and down.
 		const double loose = Length(rest.Butt) > 0.0 ? .35 : 1.0;
