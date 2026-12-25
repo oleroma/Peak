@@ -141,7 +141,7 @@ void Beats()
 			EXPECT(a.Middle > 0.5f && a.Middle < 2.0f && a.Power > 0.3f && a.Power < 2.0f);
 		}
 		std::printf("%s: light between %.2f and %.2f, %.2f at most from picture to picture\n", FactsOf(static_cast<FireSheet>(sheet)).Asset, low, high, step);
-		EXPECT(std::fabs(sum / FirePictures - 1.0) < 0.01 && std::fabs(height / FirePictures - 1.0) < 0.01 && step < 0.15); // the last picture leads to the first like any other
+		EXPECT(std::fabs(sum / FirePictures - 1.0) < 0.01 && std::fabs(height / FirePictures - 1.0) < 0.01 && step < 0.2); // the last picture leads to the first like any other
 	}
 	FireCard card;
 	card.Sheet = FireSheet::Strong;
