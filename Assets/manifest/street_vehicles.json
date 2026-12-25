@@ -1,0 +1,470 @@
+[
+ {
+  "id": "Street/BoxLorry",
+  "kind": "static_mesh",
+  "title": "'90 Light Commercial Truck - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa",
+  "changes": "Badges removed, scaled to our size, back doors opened, cargo and light added, panes and lamps separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/BoxLorry/BoxLorry.glb",
+    "sha256": "6022a1c9f29b91f5119bbe4491456db1f9822f7963da42c6298e120302058e57",
+    "bytes": 857120
+   },
+   {
+    "path": "Street/BoxLorry/BoxLorry_color.jpg",
+    "sha256": "85e0ea6809089ec13165c1679dba1d0e42f91d4c3b23aade535acbc4f8aeb396",
+    "bytes": 395134
+   },
+   {
+    "path": "Street/BoxLorry/BoxLorry_normal.jpg",
+    "sha256": "21eccfe14a05f0115868c8f76e327fccb540ab5d972226bcb17f3a82536c2367",
+    "bytes": 389106
+   },
+   {
+    "path": "Street/BoxLorry/BoxLorry_orm.jpg",
+    "sha256": "3a53fdbcd48f9a57eef865913bfe5bbe74d9b0e9d123edac611ec44d47bd5a83",
+    "bytes": 103276
+   }
+  ],
+  "main": "Street/BoxLorry/BoxLorry.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/BoxLorry/BoxLorry_color.jpg",
+    "orm": "Street/BoxLorry/BoxLorry_orm.jpg",
+    "normal": "Street/BoxLorry/BoxLorry_normal.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampRoom": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     4.5,
+     4.2,
+     3.6
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 23434,
+  "box_cm": [
+   [
+    -310.0,
+    -134.8,
+    0.0
+   ],
+   [
+    310.6,
+    136.3,
+    316.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CarPolice",
+  "kind": "static_mesh",
+  "title": "2001 Crown Victoria Police Interceptor",
+  "author": "8sianDude",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/9f30d360cee343efb5a441978ddb57bd",
+  "changes": "Scaled to our size, the maker's badge removed, panes and lamps separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/CarPolice/CarPolice.glb",
+    "sha256": "7d0988966953408d711978ab1696af2073e433b12cb9911530a5b69c91ac056e",
+    "bytes": 1360652
+   },
+   {
+    "path": "Street/CarPolice/CarPolice_color.jpg",
+    "sha256": "29ad8ca4ef9f5562fcf3dc6e2242b6d1095d3ed12a37b626e55b2c66d4f5a99f",
+    "bytes": 358494
+   },
+   {
+    "path": "Street/CarPolice/CarPolice_normal.jpg",
+    "sha256": "9a33e52df646fe32c0400809035c1bb4d2196c481bd1c16b016a6856d8deace2",
+    "bytes": 443454
+   },
+   {
+    "path": "Street/CarPolice/CarPolice_orm.jpg",
+    "sha256": "2eadf94942a842cdca636025609b63ba982b376d6fc8007abab4a095e1d4cdb5",
+    "bytes": 465454
+   }
+  ],
+  "main": "Street/CarPolice/CarPolice.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarPolice/CarPolice_color.jpg",
+    "orm": "Street/CarPolice/CarPolice_orm.jpg",
+    "normal": "Street/CarPolice/CarPolice_normal.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampBlue": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     0.3,
+     1.2,
+     9.0
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 43457,
+  "box_cm": [
+   [
+    -245.0,
+    -92.0,
+    0.0
+   ],
+   [
+    257.1,
+    92.0,
+    162.3
+   ]
+  ]
+ },
+ {
+  "id": "Street/CarSaloon",
+  "kind": "static_mesh",
+  "title": "Mercedes E Class W212",
+  "author": "Peter_D",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04",
+  "changes": "Scaled to our size, badges removed, fewer triangles inside, panes, lamps and the driver's door separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/CarSaloon/CarSaloon.glb",
+    "sha256": "6eab2c01313004ca5c621fabdb3139760c103628f70abcc47246cb1b105f8f2c",
+    "bytes": 8824640
+   },
+   {
+    "path": "Street/CarSaloon/CarSaloon_color.jpg",
+    "sha256": "eed97659fee0994fc0f048de10b8592a20d98a670a5d3ad773e2b470dafcc2e9",
+    "bytes": 301797
+   },
+   {
+    "path": "Street/CarSaloon/CarSaloon_normal.jpg",
+    "sha256": "12d9cfe740a37b71d74609d61a60c1ad65bc04993be5eeff42b49beeddec44ff",
+    "bytes": 371806
+   },
+   {
+    "path": "Street/CarSaloon/CarSaloon_orm.jpg",
+    "sha256": "6d19e92dcd20341e11ea33e2b2dec331b25c202d551ee437e58e961370972fbe",
+    "bytes": 283202
+   }
+  ],
+  "main": "Street/CarSaloon/CarSaloon.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Door": "Door",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarSaloon/CarSaloon_color.jpg",
+    "orm": "Street/CarSaloon/CarSaloon_orm.jpg",
+    "normal": "Street/CarSaloon/CarSaloon_normal.jpg"
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 250552,
+  "box_cm": [
+   [
+    -222.0,
+    -100.2,
+    -0.0
+   ],
+   [
+    222.5,
+    100.2,
+    142.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/CarTaxi",
+  "kind": "static_mesh",
+  "title": "2008 Baird Silver Coronet Taxicab",
+  "author": "Andrew Duong",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/d4c035d5857f4b49baf2ee27f7051a16",
+  "changes": "Painted yellow, a real province and a real song removed from plate and radio, scaled to our size, panes, lamps and the driver's door separated, pictures packed into one sheet",
+  "files": [
+   {
+    "path": "Street/CarTaxi/CarTaxi.glb",
+    "sha256": "7c0ff69cc6e93af86020d63de1743c70143ae0dafdbb26ed601d789dd8622ae8",
+    "bytes": 2591552
+   },
+   {
+    "path": "Street/CarTaxi/CarTaxi_color.jpg",
+    "sha256": "53dbfb9b0931ccd33ba2383a62379e92b6f84ff260c5298853d35398732713ec",
+    "bytes": 295711
+   },
+   {
+    "path": "Street/CarTaxi/CarTaxi_normal.jpg",
+    "sha256": "5fd2e432de67836c453be486cd0171db54edf4905e431a8ab77b20b7674b68ed",
+    "bytes": 393315
+   },
+   {
+    "path": "Street/CarTaxi/CarTaxi_orm.jpg",
+    "sha256": "3f1731eb96142a93c56ee3aa3a7510fb6da70cb45bc9c6f18aeb66f73c3dea42",
+    "bytes": 331323
+   }
+  ],
+  "main": "Street/CarTaxi/CarTaxi.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Door": "Door",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CarTaxi/CarTaxi_color.jpg",
+    "orm": "Street/CarTaxi/CarTaxi_orm.jpg",
+    "normal": "Street/CarTaxi/CarTaxi_normal.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 87046,
+  "box_cm": [
+   [
+    -248.1,
+    -108.5,
+    -0.0
+   ],
+   [
+    245.3,
+    108.5,
+    179.7
+   ]
+  ]
+ }
+]
