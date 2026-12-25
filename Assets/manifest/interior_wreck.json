@@ -1,0 +1,433 @@
+[
+ {
+  "id": "Interior/BlockworkEnd",
+  "kind": "static_mesh",
+  "title": "Torn end of a plastered wall of blocks",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BlockworkEnd/BlockworkEnd.glb",
+    "sha256": "dfb18c8953bbb623ca73fde5d6842ef03fc54945f0dae81cfa30ad53c7a59784",
+    "bytes": 213048
+   },
+   {
+    "path": "Interior/BlockworkEnd/BlockworkEnd_color.jpg",
+    "sha256": "48476a5b0a434d3d9e40360c8db704186ae7e5846709985cb9f0fd4e1575cc89",
+    "bytes": 129621
+   },
+   {
+    "path": "Interior/BlockworkEnd/BlockworkEnd_orm.jpg",
+    "sha256": "de8285ed590177a3dd7fbe8334b0cd24233c8f451d57ed38f1efa647490764ea",
+    "bytes": 109159
+   },
+   {
+    "path": "Interior/BlockworkEnd/BlockworkEnd_normal.jpg",
+    "sha256": "2e16a2953961cd5b657baf860cb1d040de8551db091e2cedeb8821d8acc29172",
+    "bytes": 135355
+   }
+  ],
+  "main": "Interior/BlockworkEnd/BlockworkEnd.glb",
+  "materials": {
+   "BlockworkEnd": {
+    "color": "Interior/BlockworkEnd/BlockworkEnd_color.jpg",
+    "orm": "Interior/BlockworkEnd/BlockworkEnd_orm.jpg",
+    "normal": "Interior/BlockworkEnd/BlockworkEnd_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5596,
+  "box_cm": [
+   [
+    0.0,
+    -11.6,
+    -0.3
+   ],
+   [
+    45.9,
+    10.3,
+    335.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallHoleSmall",
+  "kind": "static_mesh",
+  "title": "Board burst open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WallHoleSmall/WallHoleSmall.glb",
+    "sha256": "5c014e348115bed685f0b6414d880c54809a6409b5d38dbd3d7da2b381737c1f",
+    "bytes": 59756
+   },
+   {
+    "path": "Interior/WallHoleSmall/WallHoleSmall_color.jpg",
+    "sha256": "dc7393730f8134c659af9b2aebf75fb81a7a4e40efa2510b04e1fe6ab7dfd177",
+    "bytes": 99444
+   },
+   {
+    "path": "Interior/WallHoleSmall/WallHoleSmall_orm.jpg",
+    "sha256": "e9774bd1bca67cbcd056cd96d7529802f1b36af366b4f602505c694290503823",
+    "bytes": 106314
+   },
+   {
+    "path": "Interior/WallHoleSmall/WallHoleSmall_normal.jpg",
+    "sha256": "9be00188875cdc904ac134a38a66680db66b85fbdf619bef28be39e7603ff36a",
+    "bytes": 111615
+   }
+  ],
+  "main": "Interior/WallHoleSmall/WallHoleSmall.glb",
+  "materials": {
+   "WallHoleSmall": {
+    "color": "Interior/WallHoleSmall/WallHoleSmall_color.jpg",
+    "orm": "Interior/WallHoleSmall/WallHoleSmall_orm.jpg",
+    "normal": "Interior/WallHoleSmall/WallHoleSmall_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1724,
+  "box_cm": [
+   [
+    -25.7,
+    0.1,
+    -27.9
+   ],
+   [
+    29.3,
+    12.9,
+    27.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallTornEnd",
+  "kind": "static_mesh",
+  "title": "Torn end of a plasterboard wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WallTornEnd/WallTornEnd.glb",
+    "sha256": "046dc920affcae6bd98578834da94071377ba274d06cd6c98086c2a099635f1c",
+    "bytes": 284936
+   },
+   {
+    "path": "Interior/WallTornEnd/WallTornEnd_color.jpg",
+    "sha256": "1e2aec7d866326261161af200e41678e182cfe453e041fd77f0a8811c20788db",
+    "bytes": 146022
+   },
+   {
+    "path": "Interior/WallTornEnd/WallTornEnd_orm.jpg",
+    "sha256": "ee2ee3ab6458065c8709c47fa13f57359c24cce80d83e5850e89d4ad1ea5a419",
+    "bytes": 158355
+   },
+   {
+    "path": "Interior/WallTornEnd/WallTornEnd_normal.jpg",
+    "sha256": "38d69ece861eeacd0d56613f89a2d7d8b3330cb9d5d6e8fa0c235c463978d433",
+    "bytes": 97237
+   }
+  ],
+  "main": "Interior/WallTornEnd/WallTornEnd.glb",
+  "materials": {
+   "WallTornEnd": {
+    "color": "Interior/WallTornEnd/WallTornEnd_color.jpg",
+    "orm": "Interior/WallTornEnd/WallTornEnd_orm.jpg",
+    "normal": "Interior/WallTornEnd/WallTornEnd_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 7796,
+  "box_cm": [
+   [
+    0.0,
+    -18.7,
+    -0.2
+   ],
+   [
+    44.9,
+    21.3,
+    335.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallTornEndB",
+  "kind": "static_mesh",
+  "title": "Torn end of a plasterboard wall, another",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WallTornEndB/WallTornEndB.glb",
+    "sha256": "144c0d5b59e744c2aeffe3b11a0406b3618227e81f891a5a58247e6930e28a25",
+    "bytes": 297352
+   },
+   {
+    "path": "Interior/WallTornEndB/WallTornEndB_color.jpg",
+    "sha256": "d8c0e4228c43058112cedfcbdc2edc6c21d37686ffe4489e13e98b259aeac766",
+    "bytes": 136022
+   },
+   {
+    "path": "Interior/WallTornEndB/WallTornEndB_orm.jpg",
+    "sha256": "c59826a58b6d30174ad733ad152599215dcd3ca11f46a975d2b95cd25c0c3080",
+    "bytes": 145324
+   },
+   {
+    "path": "Interior/WallTornEndB/WallTornEndB_normal.jpg",
+    "sha256": "960d1f1a2fce2adb3cb0a19525117797d010baf5abc9db9c3bc07507e4cd9597",
+    "bytes": 99654
+   }
+  ],
+  "main": "Interior/WallTornEndB/WallTornEndB.glb",
+  "materials": {
+   "WallTornEndB": {
+    "color": "Interior/WallTornEndB/WallTornEndB_color.jpg",
+    "orm": "Interior/WallTornEndB/WallTornEndB_orm.jpg",
+    "normal": "Interior/WallTornEndB/WallTornEndB_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 8094,
+  "box_cm": [
+   [
+    0.0,
+    -20.9,
+    -0.2
+   ],
+   [
+    47.9,
+    23.9,
+    335.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallTornHole",
+  "kind": "static_mesh",
+  "title": "Hole blown through a plasterboard wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WallTornHole/WallTornHole.glb",
+    "sha256": "6ae7891cdd20e34cae818568840554faf786d76eeddc509594347610b7a59179",
+    "bytes": 363372
+   },
+   {
+    "path": "Interior/WallTornHole/WallTornHole_color.jpg",
+    "sha256": "87bd729016fabfb257319ef187085177278263e3cbb2af2ba5741140c80a42a3",
+    "bytes": 241289
+   },
+   {
+    "path": "Interior/WallTornHole/WallTornHole_orm.jpg",
+    "sha256": "fb0ab9ab24e6ecee01bb83e3bb23f5ff6b090ade45ee87ebd255e1042b4b34a9",
+    "bytes": 244269
+   },
+   {
+    "path": "Interior/WallTornHole/WallTornHole_normal.jpg",
+    "sha256": "72fed14fcc40b445d88d2184e98bbfb177697bf212b106fca2122adce99008a5",
+    "bytes": 224262
+   }
+  ],
+  "main": "Interior/WallTornHole/WallTornHole.glb",
+  "materials": {
+   "WallTornHole": {
+    "color": "Interior/WallTornHole/WallTornHole_color.jpg",
+    "orm": "Interior/WallTornHole/WallTornHole_orm.jpg",
+    "normal": "Interior/WallTornHole/WallTornHole_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 9292,
+  "box_cm": [
+   [
+    -70.0,
+    -23.1,
+    -0.2
+   ],
+   [
+    70.0,
+    22.9,
+    215.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallTornTop",
+  "kind": "static_mesh",
+  "title": "Torn upper edge of a plasterboard wall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/wreck_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rubble from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WallTornTop/WallTornTop.glb",
+    "sha256": "85791e01bcf943f09ba94715436c2a6babb378e334982c2263887d59e753ffcc",
+    "bytes": 215764
+   },
+   {
+    "path": "Interior/WallTornTop/WallTornTop_color.jpg",
+    "sha256": "d3f0570fc78ffe51600832ec66bb0e7c292671551b9bcfcbf6529b5abe074927",
+    "bytes": 282821
+   },
+   {
+    "path": "Interior/WallTornTop/WallTornTop_orm.jpg",
+    "sha256": "fb94a66f31a48f18c884c5d6cbf447517dd30528c5d8a6619b38172bd6dd9088",
+    "bytes": 255630
+   },
+   {
+    "path": "Interior/WallTornTop/WallTornTop_normal.jpg",
+    "sha256": "c177de49119c6c60324cac85ead84f084b8e637ab74386e848649e510b463a58",
+    "bytes": 327259
+   }
+  ],
+  "main": "Interior/WallTornTop/WallTornTop.glb",
+  "materials": {
+   "WallTornTop": {
+    "color": "Interior/WallTornTop/WallTornTop_color.jpg",
+    "orm": "Interior/WallTornTop/WallTornTop_orm.jpg",
+    "normal": "Interior/WallTornTop/WallTornTop_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5470,
+  "box_cm": [
+   [
+    -100.5,
+    -23.7,
+    -1.1
+   ],
+   [
+    100.6,
+    23.2,
+    40.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ }
+]
