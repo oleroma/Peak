@@ -6,14 +6,16 @@
 #include "Core/HitReaction.h"
 #include "Core/Motion.h"
 #include "Core/Physiology.h"
+#include "Core/RunCarry.h"
 #include "Core/Weapons.h"
 
 struct FPeakIntent
 {
 	FVector2D Move;
 	double LeanTargetDeg = 0.0;
-	bool bSprint = false, bCrouch = false, bAim = false, bTrigger = false, bGunUp = false;
+	bool bSprint = false, bCrouch = false, bAim = false, bTrigger = false, bGunUp = false, bAlert = true, bFaces = false;
 	int32 HandSide = 0;
+	double FaceYaw = 0.0;
 };
 
 /** A body that walks, leans, shoots and is hit by the rules of Core, without anything that is only drawn. */
@@ -49,6 +51,7 @@ public:
 	FVector MuzzleLocation() const;
 	const PeakCore::HandSwap& GunHands() const { return Swap; }
 	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
+	bool GunAtShoulder() const { return Across.AtShoulder(); }
 	FRotator ViewRotation() const;
 
 	void Place(const FVector& At) { Feet = At; Location = At + FVector(0, 0, 90); }
@@ -58,11 +61,13 @@ public:
 	PeakCore::BodyPose Pose;
 	PeakCore::WeaponAction Gun;
 	PeakCore::HandSwap Swap;
+	PeakCore::RunCarry Across;
 	PeakCore::LegDrive Legs;
 	FVector Feet, Velocity;
 	FVector2D Recoil, Sway;
 	bool bUnhurt = false;
 	double Ads = 0.0, SwayTime = 0.0;
+	double LastPace = 0.0, Brakes = 0.0;
 	int32 Shots = 0, Hits = 0, MatesHit = 0;
 	double Blocked = 0.0; // seconds of wanting to walk and standing still
 	FVector StuckPlace;

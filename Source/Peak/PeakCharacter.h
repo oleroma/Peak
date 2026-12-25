@@ -36,8 +36,11 @@ struct FPeakIntent
 	bool bAim = false;
 	bool bTrigger = false;
 	bool bRound = false;                    // shoot round the corner with the head hidden
-	bool bGunUp = false;                    // keeps the gun at the shoulder while running, of the bots
+	bool bGunUp = false;                    // has the gun at the shoulder because somebody may come, of the bots
 	int32 HandSide = 0;                     // the hand that a bot wants on the trigger: 1 the right one, -1 the left one
+	bool bAlert = true;                     // a bot without it expects nobody: he stands at ease and looks round with his head
+	bool bFaces = false;                    // the body stands to FaceYaw while a bot looks elsewhere
+	double FaceYaw = 0.0;                   // in the world
 };
 
 /** Walks with the legs of Core/Motion.h and not with the engine's: 85 kg when a person plays, and what GuardLegs can do for the crew. */
@@ -116,6 +119,8 @@ public:
 	double BlindShare() const { return FMath::Max(Corner.Blind(), Outreach.Top().Share()); }
 	/** The gun is in the hand for a look out to this side, 1 right or -1 left. */
 	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
+	/** The gun of a bot is up, and not down in front of the chest. */
+	bool GunAtShoulder() const { return Across.AtShoulder(); }
 	/** What the hands feel of where a gun round a corner points. Only of the player. */
 	const PeakCore::HandLine& FeltAim() const { return Felt; }
 	/** The way a bullet leaves the barrel now, before it spreads. */

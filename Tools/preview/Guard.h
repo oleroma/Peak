@@ -35,10 +35,12 @@ public:
 	{
 		Vec3 Way;                                  // level, in the world. Its length is the share of the full speed
 		double LookYawDeg = 0.0, LookPitchDeg = 0.0; // the body turns with the look
+		double GlanceDeg = 0.0;                    // how far that is off the way he stands or walks
 		double TurnSpeed = 90.0, TurnPush = 260.0; // of a calm man. Alert 140 and 500, following an enemy 240 and 1500
 		double Ease = 1.1;                         // how fast the wish to move grows, per second. 2.4 on the search, 9 in a hurry and in a fight
 		double LeanDeg = 0.0;                      // out of cover, positive to the right
 		bool Aim = false, GunUp = false, Crouch = false, Sprint = false, Trigger = false;
+		bool Alert = false;                        // knows of an enemy or has heard something
 		bool LeftHanded = false;                   // the gun belongs in the left hand
 	};
 
@@ -244,16 +246,19 @@ private:
 	void UpdateGait(const Function& condition, double dt)
 	{
 		const bool busy = Action.Reloading() || !Handling.Ready() || Hands.Changing();
-		const bool needed = Wish.Aim || Wish.Trigger || Wish.GunUp || Low || busy || !condition.Conscious;
-		Across.Update(CarriesAcross(Speed(), needed, Across.Share() > 0.5), Stride.Phase(), Speed(), dt);
+		const bool used = Wish.Aim || Wish.Trigger || Low || busy || !condition.Conscious;
+		Across.Update(CarriesAcross(used ? GunWish::Used : Wish.GunUp ? GunWish::Ready : GunWish::Rests, Speed(), Stride.Brakes(), Across.Share() > 0.5), Stride.Phase(), Speed(), dt, Wish.Alert);
 		GaitInput in;
 		in.Position = Place;
 		in.YawDeg = LookYaw;
+		in.Faces = true;
+		in.FaceDeg = Wish.LookYawDeg - Wish.GlanceDeg;
 		in.Velocity = Moving;
 		in.Conscious = condition.Conscious;
 		in.Hold = Grasp;
 		in.Aim = Ads;
 		in.Carry = Across.Share();
+		in.Alert = Wish.Alert ? 1.0 : 0.0;
 		in.Shouldered = 1.0;
 		in.Stance = GunStance(Id);
 		in.Side = Hands.Side();
@@ -365,7 +370,7 @@ private:
 			}
 			Gun = aim.Inside(carried).Inside(OnlyTurn(inView));
 			Gun.Origin = eye + aim.Turn(offset);
-			if (Across.Share() > 0.0)
+			if (Across.Share() > 0.0 || condition.Conscious)
 			{
 				Gun = body.Inside(Hands.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
 			}

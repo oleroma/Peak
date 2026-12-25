@@ -171,6 +171,8 @@ private:
 	double LeanNeeded(const APeakCharacter& Me, double Side, const FVector& Shift) const;
 	void DoPeek(const APeakCharacter& Me);
 	void EndPeek(double Pause);
+	/** Behind the corner the muzzle is down until just before the next look: held up, it would show. */
+	bool HidesGun(const APeakCharacter& Me) const;
 
 	// Hands
 	/** Bandages and reloads. True while the hands are busy with a wound. */
@@ -310,6 +312,7 @@ private:
 	double PeekLean = 0.0;
 	FVector PeekSpot = FVector::ZeroVector;
 	bool bExposed = false;
+	bool bGunHidden = false;
 	bool bSeenThisPeek = false;
 	PeakCore::GuardHands Hands;
 	double PhaseUntil = 0.0;
@@ -331,6 +334,7 @@ private:
 	PeakCore::HeadTurn Neck;
 	double GlanceYaw = 0.0; // off LookYaw or the way
 	double GlanceUntil = 0.0;
+	double BodyYaw = 0.0;   // where the body belongs meanwhile
 	bool bBursting = false;
 	bool bBurstDone = false;
 	bool bTriggerWasDown = false;

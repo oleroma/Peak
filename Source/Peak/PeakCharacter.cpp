@@ -883,18 +883,21 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	{
 		const double Pace2D = GetVelocity().Size2D();
 		const bool bHandsBusy = !IsArmed() || Vitals.Treating() || Weapon().Reloading() || !Handling.Ready() || Swap.Changing();
-		const bool bNeeded = Intent.bAim || Intent.bTrigger || Intent.bGunUp || bIsCrouched || bHandsBusy || !Condition.Conscious;
-		Across.Update(CarriesAcross(Pace2D, bNeeded, Across.Share() > 0.5), Stride.Phase(), Pace2D, DeltaSeconds);
+		const bool bUsed = Intent.bAim || Intent.bTrigger || bIsCrouched || bHandsBusy || !Condition.Conscious;
+		Across.Update(CarriesAcross(bUsed ? GunWish::Used : Intent.bGunUp ? GunWish::Ready : GunWish::Rests, Pace2D, Stride.Brakes(), Across.Share() > 0.5), Stride.Phase(), Pace2D, DeltaSeconds, Intent.bAlert);
 	}
 	GaitInput In;
 	In.Position = Peak::ToCore(BodyFrame().GetLocation());
 	In.YawDeg = GetActorRotation().Yaw;
+	In.Faces = !IsPlayerControlled() && Intent.bFaces;
+	In.FaceDeg = Intent.FaceYaw;
 	In.Velocity = Peak::ToCore(GetVelocity());
 	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
 	In.Aim = Ads;
 	In.Carry = Across.Share();
+	In.Alert = IsPlayerControlled() || Intent.bAlert ? 1.0 : 0.0;
 	In.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
 	In.Stance = GunStance(ShownGun);
 	In.Side = Swap.Side();
@@ -1125,7 +1128,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		const FQuat Hold = Canted * FRotator(0.0, 0.0, GunWeight.TrailDeg * FMath::Max3(Ads, Corner.Holding(), Top.Share())).Quaternion();
 		Offset = Peak::ToUnreal(Carry) + Turned.RotateVector(Offset - Peak::ToUnreal(Carry));
 		WeaponRoot->SetWorldLocationAndRotation(Eye + GunAside + Hold.RotateVector(Offset), Hold * Turned * Carried.Quaternion() * InView.GetRotation());
-		if (Across.Share() > 0.0)
+		if (Across.Share() > 0.0 || (!IsPlayerControlled() && Condition.Conscious))
 		{
 			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
 			const ShapeFrame Shouldered{Peak::ToCore(Raised.GetLocation()), Peak::ToCore(Raised.GetUnitAxis(EAxis::X)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Y)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Z))};

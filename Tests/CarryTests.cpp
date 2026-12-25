@@ -36,7 +36,7 @@ struct Runner
 	void Step(double wanted, bool up, double pitch = 0.0)
 	{
 		Speed = MoveTowards(Speed, wanted, (wanted < Speed ? 1700.0 : 900.0) * Dt);
-		Carry.Update(CarriesAcross(Speed, up, Carry.Share() > .5), Body.Phase(), Speed, Dt);
+		Carry.Update(CarriesAcross(up ? GunWish::Used : GunWish::Rests, Speed, Body.Brakes(), Carry.Share() > .5), Body.Phase(), Speed, Dt);
 		Aim = MoveTowards(Aim, up ? 1.0 : 0.0, Dt / .3);
 		Pose.AimPitchDeg = pitch;
 		In.Aim = Aim;
@@ -63,7 +63,7 @@ void TestWholeWay()
 		const WeaponId id = static_cast<WeaponId>(w);
 		Runner r(id);
 		const double muzzle = GetWeapon(id).MuzzleForwardCm, butt = id == WeaponId::Glock17 ? -6.0 : id == WeaponId::MP5A3 ? -34.0 : id == WeaponId::M870 ? -36.0 : -30.0;
-		double off = 0.0, stretch = 0.0, gunNear = 1e9, passing = 1e9, stockFar = 0.0, armNear = 1e9, muzzleSpeed = 0.0, handSpeed = 0.0, elbowSpeed = 0.0, turnSpeed = 0.0, twist = 0.0, before = 0.0;
+		double off = 0.0, stretch = 0.0, gunNear = 1e9, passing = 1e9, stockFar = 0.0, armNear = 1e9, armPassing = 1e9, muzzleSpeed = 0.0, handSpeed = 0.0, elbowSpeed = 0.0, turnSpeed = 0.0, twist = 0.0, before = 0.0;
 		double wristUp[2] = {}, wrist[2] = {};
 		Vec3 lastMuzzle, lastHand[2], lastElbow[2], lastX, lastZ;
 		for (int frame = 0; frame < 840; ++frame)
@@ -88,7 +88,8 @@ void TestWholeWay()
 					{
 						for (double along : {0.0, .5, 1.0})
 						{
-							armNear = std::min(armNear, Away(b.Elbow[i] * (1.0 - along) + b.Wrist[i] * along, zones[k].A, zones[k].B) - zones[k].Radius);
+							double& near = r.Carry.Share() > .9 ? armNear : armPassing;
+							near = std::min(near, Away(b.Elbow[i] * (1.0 - along) + b.Wrist[i] * along, zones[k].A, zones[k].B) - zones[k].Radius);
 						}
 					}
 				}
@@ -132,16 +133,17 @@ void TestWholeWay()
 			lastX = r.Hold.Gun.X;
 			lastZ = r.Hold.Gun.Z;
 		}
-		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f from the body, stock %.1f from its place in the shoulder, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
-			w, off, stretch, gunNear, passing, armNear, stockFar, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
+		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f (%.1f) from the body, stock %.1f from its place in the shoulder, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
+			w, off, stretch, gunNear, passing, armNear, armPassing, stockFar, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
 		EXPECT(off < 1.5);
 		EXPECT(wristUp[1] < 56.0); // it was over 100 with the gun as close as the player's own
 		EXPECT(wristUp[0] < (id == WeaponId::Glock17 ? 56.0 : 42.0));
 		EXPECT(stretch < 1.01);
 		EXPECT(gunNear > 3.0); // a vest is that thick
 		EXPECT(passing > 0.0);
-		EXPECT(stockFar < 12.0); // it stays at the shoulder of somebody who runs, too
+		EXPECT(stockFar < 14.0); // it stays at the shoulder of somebody who runs, and of somebody who stops, too
 		EXPECT(armNear > 2.5);
+		EXPECT(armPassing > 1.0);
 		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
 		EXPECT(muzzleSpeed < 650.0);
 		EXPECT(handSpeed < 450.0);
@@ -270,7 +272,7 @@ void TestJoints()
 		}
 	}
 	std::printf("  head %.0f, trunk %.0f, knees %.0f cm/s; with free arms %.0f, %.0f, %.0f\n", most[1][0], most[1][1], most[1][2], most[0][0], most[0][1], most[0][2]);
-	EXPECT(most[1][0] < 170.0);
+	EXPECT(most[1][0] < 190.0); // when the legs stop him the head goes on for a moment
 	EXPECT(most[1][1] < 200.0);
 	EXPECT(most[1][2] < most[0][2] * 1.15);
 }
@@ -323,12 +325,16 @@ void TestTimes()
 
 void TestWho()
 {
-	EXPECT(CarriesAcross(330.0, false, false));
-	EXPECT(CarriesAcross(620.0, false, false));
-	EXPECT(!CarriesAcross(620.0, true, true));   // whoever aims or fires brings it up
-	EXPECT(!CarriesAcross(180.0, false, false)); // whoever walks keeps it up
-	EXPECT(CarriesAcross(230.0, false, true));
-	EXPECT(!CarriesAcross(230.0, false, false));
+	for (const double speed : {0.0, 165.0, 330.0, 620.0})
+	{
+		EXPECT(CarriesAcross(GunWish::Rests, speed, 0.0, false)); // whoever expects nobody has it down, however slowly he goes
+		EXPECT(!CarriesAcross(GunWish::Used, speed, 1.0, true));  // and whoever aims or fires brings it up, however fast
+	}
+	EXPECT(CarriesAcross(GunWish::Ready, 620.0, 0.0, false));
+	EXPECT(!CarriesAcross(GunWish::Ready, 330.0, 0.0, false)); // whoever walks because somebody may come keeps it up
+	EXPECT(CarriesAcross(GunWish::Ready, 360.0, 0.0, true));
+	EXPECT(CarriesAcross(GunWish::Ready, 100.0, .8, true));    // it stays down until he has come to a halt
+	EXPECT(!CarriesAcross(GunWish::Ready, 100.0, .1, true));
 }
 
 /** Steps move the muzzle against the chest, and the shoulders turn against the hips while the head looks ahead. */
