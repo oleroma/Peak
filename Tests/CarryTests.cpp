@@ -62,8 +62,8 @@ void TestWholeWay()
 	{
 		const WeaponId id = static_cast<WeaponId>(w);
 		Runner r(id);
-		const double muzzle = GetWeapon(id).MuzzleForwardCm, butt = id == WeaponId::Glock17 ? -6.0 : id == WeaponId::MP5A3 ? -30.0 : -34.0;
-		double off = 0.0, stretch = 0.0, gunNear = 1e9, passing = 1e9, armNear = 1e9, muzzleSpeed = 0.0, handSpeed = 0.0, elbowSpeed = 0.0, turnSpeed = 0.0, twist = 0.0, before = 0.0;
+		const double muzzle = GetWeapon(id).MuzzleForwardCm, butt = id == WeaponId::Glock17 ? -6.0 : id == WeaponId::MP5A3 ? -34.0 : id == WeaponId::M870 ? -36.0 : -30.0;
+		double off = 0.0, stretch = 0.0, gunNear = 1e9, passing = 1e9, stockFar = 0.0, armNear = 1e9, muzzleSpeed = 0.0, handSpeed = 0.0, elbowSpeed = 0.0, turnSpeed = 0.0, twist = 0.0, before = 0.0;
 		double wristUp[2] = {}, wrist[2] = {};
 		Vec3 lastMuzzle, lastHand[2], lastElbow[2], lastX, lastZ;
 		for (int frame = 0; frame < 840; ++frame)
@@ -100,9 +100,13 @@ void TestWholeWay()
 				lastHand[i] = b.Wrist[i];
 				lastElbow[i] = b.Elbow[i];
 			}
+			if (id != WeaponId::Glock17)
+			{
+				stockFar = std::max(stockFar, Length(r.Hold.Gun.Point({butt, 0, -5.0}) - b.Chest.Point({13.0, 10.0, 147.0})));
+			}
 			if (r.Carry.Share() > .3)
 			{
-				for (double x = butt; x <= muzzle; x += 4.0)
+				for (double x = id == WeaponId::Glock17 ? butt : butt + 12.0; x <= muzzle; x += 4.0) // the end of a stock rests on the shoulder
 				{
 					const Vec3 p = r.Hold.Gun.Point({x, 0, x < -10.0 ? -4.0 : 0.0});
 					for (const auto& zone : zones)
@@ -128,14 +132,15 @@ void TestWholeWay()
 			lastX = r.Hold.Gun.X;
 			lastZ = r.Hold.Gun.Z;
 		}
-		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f from the body, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
-			w, off, stretch, gunNear, passing, armNear, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
+		std::printf("  gun %d: hands %.2f off, arms %.3f long, gun %.1f (on its way %.1f) and arms %.1f from the body, stock %.1f from its place in the shoulder, wrists %.0f %.0f (at the shoulder %.0f %.0f) deg, muzzle %.0f, hands %.0f, elbows %.0f cm/s, turns %.0f deg/s, %.0f deg/s2\n",
+			w, off, stretch, gunNear, passing, armNear, stockFar, wrist[0], wrist[1], wristUp[0], wristUp[1], muzzleSpeed, handSpeed, elbowSpeed, turnSpeed, twist);
 		EXPECT(off < 1.5);
 		EXPECT(wristUp[1] < 56.0); // it was over 100 with the gun as close as the player's own
 		EXPECT(wristUp[0] < (id == WeaponId::Glock17 ? 56.0 : 42.0));
 		EXPECT(stretch < 1.01);
 		EXPECT(gunNear > 3.0); // a vest is that thick
-		EXPECT(passing > 0.0); // the stock leaves the shoulder
+		EXPECT(passing > 0.0);
+		EXPECT(stockFar < 12.0); // it stays at the shoulder of somebody who runs, too
 		EXPECT(armNear > 2.5);
 		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
 		EXPECT(muzzleSpeed < 650.0);
@@ -326,7 +331,7 @@ void TestWho()
 	EXPECT(!CarriesAcross(230.0, false, false));
 }
 
-/** Steps move the gun against the chest, and the shoulders turn against the hips while the head looks ahead. */
+/** Steps move the muzzle against the chest, and the shoulders turn against the hips while the head looks ahead. */
 void TestLives()
 {
 	Runner r(WeaponId::M4A1);
@@ -340,15 +345,15 @@ void TestLives()
 			continue;
 		}
 		const BodyBones& b = r.Pose.Bones;
-		const Vec3 d = r.Hold.Gun.Origin - b.Chest.Origin, at{Dot(d, b.Chest.X), Dot(d, b.Chest.Y), Dot(d, b.Chest.Z)};
+		const Vec3 d = r.Hold.Gun.Point({GetWeapon(WeaponId::M4A1).MuzzleForwardCm, 0, 0}) - b.Chest.Origin, at{Dot(d, b.Chest.X), Dot(d, b.Chest.Y), Dot(d, b.Chest.Z)};
 		low = {std::min(low.x, at.x), std::min(low.y, at.y), std::min(low.z, at.z)};
 		high = {std::max(high.x, at.x), std::max(high.y, at.y), std::max(high.z, at.z)};
 		turned = std::max(turned, AngleDeg({b.Chest.Y.x, b.Chest.Y.y, 0}, {b.Pelvis.Y.x, b.Pelvis.Y.y, 0}));
 		bow += std::asin(b.Chest.Z.x) * RadToDeg / 240.0;
 		looks = std::max(looks, AngleDeg(b.Head.X, {1, 0, 0}));
 	}
-	std::printf("  sprinting: gun moves %.1f aside and %.1f up and down, shoulders %.0f deg against the hips, bows %.0f deg, head %.1f deg off\n", high.y - low.y, high.z - low.z, turned, bow, looks);
-	EXPECT(high.y - low.y > 1.5 && high.y - low.y < 8.0);
+	std::printf("  sprinting: muzzle moves %.1f aside and %.1f up and down, shoulders %.0f deg against the hips, bows %.0f deg, head %.1f deg off\n", high.y - low.y, high.z - low.z, turned, bow, looks);
+	EXPECT(high.y - low.y > 1.0 && high.y - low.y < 8.0);
 	EXPECT(high.z - low.z > 1.5 && high.z - low.z < 8.0);
 	EXPECT(turned > 18.0 && turned < 45.0);
 	EXPECT(bow > 12.0 && bow < 32.0);

@@ -9,6 +9,7 @@
 
 #include "Anatomy.h"
 #include "Ragdoll.h"
+#include "Strides.h"
 
 namespace PeakCore
 {
@@ -45,6 +46,9 @@ struct GaitInput
 	// The stride of Core/Motion.h, so that a step is seen when it is heard and felt. Without a length the gait keeps its own.
 	double StrideCm = 0.0;
 	double StridePhase = 0.0; // radians, the right foot lands at half pi
+	// What a recorded person does who moves like this one, and 1 to do as they do instead of by the rules below.
+	const MotionFrame* Recorded = nullptr;
+	double Follow = 0.0;
 	// Somebody who is hurt.
 	bool Alive = true;       // unconscious people breathe, dead ones do not
 	bool Grip = false;       // unconscious or dying, with a finger clamped on the trigger
@@ -284,7 +288,7 @@ public:
 			Heap = pose.Bones;
 			Begin(pose, in, ground);
 		}
-		const int steps = std::max(1, static_cast<int>(std::ceil(dt * 90.0 - 1e-6)));
+		const int steps = in.Recorded && in.Follow > .5 ? 1 : std::max(1, static_cast<int>(std::ceil(dt * 90.0 - 1e-6))); // a recording comes once a frame
 		const Vec3 from = Last;
 		for (int i = 0; i < steps; ++i)
 		{
@@ -354,6 +358,9 @@ private:
 		double Landed = 0.0;
 		double Down = 1e9;        // seconds since it came down
 		double Fly = 1.0;         // share of the last stand that is over, for rolling over the toes
+		Vec3 Astray;              // from where the recorded foot is to this one, and how far this one is turned against it
+		double AstrayYaw = 0.0, AstrayPitch = 0.0;
+		bool Retraces = false;    // it goes after a recorded foot
 	};
 	struct Tilt
 	{
@@ -468,7 +475,12 @@ private:
 		Tired += (Clamp(std::max(in.Effort, Ramp(flat, 380, 620)), 0.0, 1.0) - Tired) * (1.0 - std::exp(-dt / 2.5));
 
 		const bool afoot = in.Grounded && sitting < .3;
-		Brake(in, afoot, flat, crouch, dt);
+		if (in.Recorded)
+		{
+			Theirs = *in.Recorded;
+		}
+		const bool retraces = in.Recorded && in.Follow > .5 && afoot;
+		Brake(in, afoot && !retraces, flat, crouch, dt);
 		const bool going = afoot && flat > (Going ? 14.0 : 24.0) && !Braking;
 		Moving.Step(going ? Ramp(flat, 0, 90) : 0.0, 13.0, dt);
 
@@ -497,18 +509,23 @@ private:
 		Aside = HipShare * pose.Lean.HipShift() * Level;
 		const double cover = Lerp(TravelAhead, TravelAside, std::max(sideways, Ramp(-forwards, 0, .7)));
 		Now.Duty = Lerp(Now.Duty, std::min(Now.Duty, std::max(cover / Now.Length, .24)), Level * Ramp(flat, 14, 40));
-		if (going && !Going)
+		// Whoever is seen from outside goes ahead as people do who were recorded. Aside, backwards, on stairs, crouched and limping by the rules below.
+		Strides = going && !retraces && Outside > .5 && off < (Strides ? 55.0 : 40.0) && crouch < (Strides ? .45 : .35) && in.Limp < .1 && std::fabs(Slope) < (Strides ? .16 : .1);
+		Following.Step(retraces || Strides ? 1.0 : 0.0, 14.0, dt);
+		Steady.Step(Strides ? 1.0 : 0.0, 14.0, dt);
+		Now.Duty = Strides ? RecordedStrides::Duty(flat) : Now.Duty;
+		if (going && !Going && !retraces)
 		{
 			// Off with the foot that is already behind, or with the good one's support if one is hurt.
 			const double lead = Dot(Feet[1].At - Feet[0].At, {in.Velocity.x / flat, in.Velocity.y / flat, 0});
 			const int first = Feet[0].Swing ? 0 : Feet[1].Swing ? 1 : lead > 0.0 ? 0 : 1;
 			Cycle = Fraction(DutyOf(first, in) + Lands(first, in));
 		}
-		Going = going;
+		Going = going && !retraces; // whoever goes on by the rules begins with the foot that is behind
 		if (going)
 		{
 			Cycle = Fraction(Cycle + flat / Now.Length * dt);
-			if (in.StrideCm > 0.0)
+			if (in.StrideCm > 0.0 && !retraces)
 			{
 				// The legs catch up or wait, they never step backwards in time: that would leave a foot far behind.
 				double late = in.StridePhase / (2.0 * Pi) - .25 - Cycle;
@@ -516,6 +533,18 @@ private:
 				const double pace = flat / Now.Length * dt;
 				Cycle = Fraction(Cycle + Clamp(late * (1.0 - std::exp(-12.0 * dt)), -.7 * pace, 1.5 * pace));
 			}
+		}
+
+		if (Strides)
+		{
+			// Their way straight ahead is the way that he goes, and his hips turn into it.
+			Theirs = RecordedStrides::At(flat, Now.Length, Cycle);
+			for (MotionFrame::Foot& foot : Theirs.Feet)
+			{
+				foot.At = Yawed({foot.At.x, 0, foot.At.z}, way) + Yawed({0, foot.At.y, 0}, HipYaw.X);
+				foot.Yaw += HipYaw.X * 1.15;
+			}
+			Theirs.Hips.Yaw += HipYaw.X * .8;
 		}
 
 		const bool resting = afoot && !going;
@@ -538,6 +567,20 @@ private:
 				foot.Swing = false;
 				foot.Landed = 1.0;
 				foot.Fly = 0.0;
+			}
+			if (retraces || Strides)
+			{
+				Retrace(foot, i, in, flat, dt, ground);
+				continue;
+			}
+			if (foot.Retraces)
+			{
+				// Back to the rules, from wherever the foot is.
+				foot.Retraces = false;
+				if (foot.Swing)
+				{
+					Lift(foot, going && at > duty ? (at - duty) / (1.0 - duty) : 0.0, going ? 0.0 : .24);
+				}
 			}
 			if (sitting >= .3)
 			{
@@ -862,6 +905,86 @@ private:
 		}
 	}
 
+	/**
+	 * A foot does what the recorded one does. Where that one stands this one stays put, even if the body goes a little faster or
+	 * slower than theirs, and the next step makes up for it.
+	 */
+	template <typename Ground>
+	void Retrace(Foot& foot, int side, const GaitInput& in, double flat, double dt, const Ground& ground)
+	{
+		const MotionFrame::Foot& theirs = Theirs.Feet[side];
+		const Foot& other = Feet[1 - side];
+		const Vec3 hips = Strides ? Seat : Vec3{Under.x, Under.y * Bound + Aside, 0}; // of somebody who stands still, a recording has the rest
+		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg);
+		const double yaw = in.YawDeg + theirs.Yaw, away = std::hypot(foot.At.x - at.x, foot.At.y - at.y);
+		const bool stands = theirs.Stands > .5;
+		if (!foot.Retraces)
+		{
+			foot.Retraces = true;
+			foot.Seconds = 0.0;
+			foot.Height = foot.Swing ? in.Position.z : foot.At.z;
+			foot.Astray = foot.At - Vec3{at.x, at.y, foot.Height + theirs.At.z};
+			foot.AstrayYaw = Wrap(foot.Yaw - yaw);
+			foot.AstrayPitch = foot.Pitch - theirs.Pitch;
+		}
+		if (!foot.Swing)
+		{
+			const bool lost = away > (other.Swing ? 34.0 : 16.0) + .05 * flat || (std::fabs(Wrap(foot.Yaw - yaw)) > 40.0 && !other.Swing);
+			if (stands && !lost)
+			{
+				foot.Pitch += (theirs.Pitch - foot.Pitch) * (1.0 - std::exp(-38.0 * dt));
+				return;
+			}
+			foot.Swing = true;
+			foot.Astray = {foot.At.x - at.x, foot.At.y - at.y, 0};
+			foot.AstrayYaw = Wrap(foot.Yaw - yaw);
+			foot.AstrayPitch = foot.Pitch - theirs.Pitch;
+			foot.Height = foot.At.z;
+			foot.Done = 0.0;
+			foot.Seconds = stands ? .26 : 0.0; // a step of its own, to where the recorded foot is
+		}
+		else if (stands && foot.Seconds <= 0.0 && (Length(foot.Astray) > 4.0 || foot.At.z > foot.Height + 3.0))
+		{
+			foot.Astray = {foot.At.x - at.x, foot.At.y - at.y, 0}; // the recording was changed for another one while this foot was in the air
+			foot.Seconds = .2;
+			foot.Done = .5;
+		}
+		const GroundPoint under = ground(at.x, at.y, in.Position.z);
+		foot.Height = MoveTowards(foot.Height, under.Z, 420.0 * dt);
+		foot.Normal = Normalized(foot.Normal + (under.Normal - foot.Normal) * (1.0 - std::exp(-20.0 * dt)));
+		double left = 1.0, high = theirs.At.z;
+		if (foot.Seconds > 0.0)
+		{
+			const double before = 1.0 - Smooth(foot.Done);
+			foot.Done = std::min(foot.Done + dt / foot.Seconds, 1.0);
+			left = (1.0 - Smooth(foot.Done)) / std::max(before, 1e-6);
+			high += (3.0 + .08 * std::min(away, 60.0)) * std::sin(Pi * foot.Done);
+		}
+		else
+		{
+			left = std::exp(-dt / .09);
+			foot.Done = std::max(theirs.Done, stands ? 1.0 : 0.0);
+		}
+		foot.Astray = foot.Astray * left;
+		foot.AstrayYaw *= left;
+		foot.AstrayPitch *= left;
+		foot.At = {at.x + foot.Astray.x, at.y + foot.Astray.y, foot.Height + high};
+		foot.Yaw = yaw + foot.AstrayYaw;
+		foot.Pitch = theirs.Pitch + foot.AstrayPitch;
+		if (stands && foot.Done >= 1.0)
+		{
+			foot.At.z = foot.Height;
+			foot.Swing = false;
+			foot.Seconds = 0.0;
+			foot.Landed = Clamp(.25 + flat / 620.0, .15, 1.0);
+			foot.Fly = foot.Down = 0.0;
+			if (!Strides)
+			{
+				Cycle = Fraction(Cycle + (Fraction((side == 1 ? 0.0 : .5) - Cycle + .5) - .5) * .5);
+			}
+		}
+	}
+
 	/** In the air the legs hang a little bent, one before the other. */
 	void Dangle(Foot& foot, int side, const GaitInput& in, double crouch, double dt)
 	{
@@ -905,22 +1028,25 @@ private:
 		return hip + along * (x * stretch) + out * std::sqrt(std::max(thigh * thigh - x * x, 0.0));
 	}
 
-	void Solve(BodyBones& b, const BodyPose& pose, const GaitInput& in, double dt)
+	void Solve(BodyBones& b, BodyPose& pose, const GaitInput& in, double dt)
 	{
 		const double crouch = pose.Lean.Posture.Crouch, sit = pose.Lean.Posture.Down, up = 1.0 - sit;
-		const double go = Moving.X * up, run = Now.Run * go, sprint = Now.Sprint * go, lean = pose.Lean.AngleDeg, hold = in.Hold;
+		// What a recorded person does takes the place of the rules for steps, swaying and leaning into the way.
+		const double theirs = Following.X * up, own = 1.0 - theirs, walks = Moving.X * up;
+		const double go = walks * own, run = Now.Run * go, sprint = Now.Sprint * go, lean = pose.Lean.AngleDeg, hold = in.Hold;
 		// All guns are drawn at one height, so whoever holds one brings their eyes to it, tall or short.
 		const double stature = in.Stature * (1.0 - hold);
 		const double turn = 2.0 * Pi, right = std::cos(turn * (Cycle + .02)); // 1 with the right leg in front, -1 with the left
 		const double stand = std::cos(turn * (Cycle - Now.Duty * .5));        // 1 over the right foot, -1 over the left
 		const double twice = std::cos(2.0 * turn * (Cycle - Now.Duty * .5));   // 1 over either foot
 		const double breath = std::sin(turn * Breath), deep = Lerp(.5, 1.7, Tired);
-		const double idle = (1.0 - go) * up * (1.0 - .6 * crouch);
+		const double idle = (1.0 - walks) * own * up * (1.0 - .6 * crouch);
 		const double shift = (std::sin(Time * .47) + .6 * std::sin(Time * .29 + 1.7)) * Handed; // from one leg to the other and back
 		const double limp = in.Limp * up, bad = in.LimpSide < 0.0 ? -1.0 : 1.0;
 		const double onBad = limp * go * Ramp(stand * bad, -.1, .8);
 		const Vec3 pull = Yawed(Pull, -in.YawDeg) * (1.0 / 1700.0);
-		const double ahead = Clamp(pull.x, -1.0, 1.0), aside = Clamp(pull.y, -1.0, 1.0);
+		const double leans = 1.0 - theirs * (1.0 - Steady.X); // a stride at an even speed says nothing about getting there
+		const double ahead = Clamp(pull.x, -1.0, 1.0) * leans, aside = Clamp(pull.y, -1.0, 1.0) * leans;
 		const double ready = hold * (1.0 - std::max(sprint, in.Carry)), carry = hold * in.Carry;
 		const double stance = Squared.Step(in.Stance * in.Shouldered, 9.0, dt) * ready, isosceles = std::max(stance, 0.0), bladed = std::max(-stance, 0.0);
 
@@ -938,13 +1064,13 @@ private:
 			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X
 			+ carry * go * (5.0 * run + 3.0 * sprint) + into * Lerp(10.0, 17.0, in.Aim) * (1.0 - .6 * crouch);
 		chest.Roll = (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 8.0 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
-		chest.Yaw = (17.0 * ready * (1.0 - .35 * sit) + 9.0 * bladed - 14.0 * isosceles) * Handed + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X;
+		chest.Yaw = (17.0 * ready * (1.0 - .35 * sit) + 10.0 * (hold - ready) * up + 9.0 * bladed - 14.0 * isosceles) * Handed + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X;
 		const double twisted = Wrap(Feet[0].Yaw + Wrap(Feet[1].Yaw - Feet[0].Yaw) * .5 - in.YawDeg - Lerp(1, 16.5 * Handed, hold)), turned = Clamp(twisted, -50.0, 50.0) * (1.0 - Ramp(std::fabs(twisted), 110, 180));
-		hips.Yaw = 15.0 * ready * Handed + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
+		hips.Yaw = 15.0 * ready * Handed + HipYaw.X * go * .8 + turned * .45 * (1.0 - walks) * own * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
 		// Somebody who kneels bows, and with the chest turned right that takes the ribs and the belly out to the left, 5 cm at
 		// the waist. At a left corner the chest turns the other way and the front knee comes in, so that they stay behind it as
 		// they do at a right one. The feet stay where they are.
-		const double tucked = std::max(AtLeft.Step(corner < 0.0 ? 1.0 : 0.0, 14.0, dt), Ramp(-toGun, 0, 14)) * crouch * ready * (1.0 - go) * up;
+		const double tucked = std::max(AtLeft.Step(corner < 0.0 ? 1.0 : 0.0, 14.0, dt), Ramp(-toGun, 0, 14)) * crouch * ready * (1.0 - walks) * up;
 		chest.Yaw -= 22.0 * tucked * Handed;
 		hips.Yaw -= 10.0 * tucked * Handed;
 		hips.Roll = -(Lerp(3.2, 4.0, Now.Run) * go * stand) * (1.0 - .6 * crouch) - 2.2 * idle * shift - 5.0 * onBad * bad + (Buckle[1].X - Buckle[0].X) * 11.0;
@@ -991,12 +1117,17 @@ private:
 		centre += pain.Shift;
 		// Ribs and gun lean as one, the neck keeps the head a little more level, and the hips take two fifths of it: so do people
 		// who were filmed looking round a corner. The waist bends for the rest.
-		BoneFrame level = FrameOf(head, lean); // the head as if it leaned as far as the gun, to hang the ribs on
-		b.Head = FrameOf(head, lean * .92);
-		b.Chest = FrameOf(chest, lean);
-		b.Pelvis = FrameOf(hips, lean * .4);
+		BoneFrame level; // the head as if it leaned as far as the gun, to hang the ribs on
+		const auto bend = [&]
+		{
+			level = FrameOf(head, lean);
+			b.Head = FrameOf(head, lean * .92);
+			b.Chest = FrameOf(chest, lean);
+			b.Pelvis = FrameOf(hips, lean * .4);
+		};
+		bend();
 		const Vec3 neck{-1.5, 0, 150}, ribs{-2, 0, 114}, sacrum{-2, 0, 98};
-		const double sway = (1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad);
+		Vec3 sway{0, 1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad, 0};
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
 		const Vec3 nod = (Vec3{8, 0, 0} - level.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
 		const Vec3 kept = nod * std::min(1.0, 4.0 / std::max(Length(nod), 1e-9));
@@ -1015,9 +1146,34 @@ private:
 			Pin(level, {0, 0, 165}, centre + nod);
 			Pin(b.Chest, neck, level.Point(neck) - kept + b.Chest.Turn(brace));
 			// The spine bends evenly between ribs and hips, so the hips are where the chest and the tilt of both put them.
-			Pin(b.Pelvis, sacrum, b.Chest.Point(ribs) - Normalized(b.Chest.Z + b.Pelvis.Z) * (ribs.z - sacrum.z + slide) + Vec3{0, sway, 0});
+			Pin(b.Pelvis, sacrum, b.Chest.Point(ribs) - Normalized(b.Chest.Z + b.Pelvis.Z) * (ribs.z - sacrum.z + slide) + sway);
 		};
 		hang();
+		pose.Sway = {};
+		pose.TurnedDeg = 0.0;
+		if (theirs > 0.0)
+		{
+			// The recorded person turns and sways around this stance. Their hips go where they went, not where these ribs would hang them.
+			const Vec3 standing = b.Pelvis.Point(sacrum);
+			const auto add = [](Tilt& to, const MotionFrame::Tilt& more, double share)
+			{
+				to.Yaw += more.Yaw * share;
+				to.Bow += more.Bow * share;
+				to.Roll += more.Roll * share;
+			};
+			// Over an aimed gun the knees and the waist take up the steps.
+			const double above = theirs * (1.0 - .65 * in.Aim * Steady.X);
+			add(chest, Theirs.Chest, above);
+			add(hips, Theirs.Hips, theirs);
+			add(head, Theirs.Head, above);
+			pose.Sway = Theirs.Neck * above;
+			pose.TurnedDeg = Theirs.Chest.Yaw * above * (1.0 - in.Aim) * (1.0 - Steady.X); // somebody who only goes his way points the gun where he looks
+			centre += pose.Sway;
+			bend();
+			hang();
+			sway += (standing + Theirs.Middle * theirs - b.Pelvis.Point(sacrum)) * (1.0 - Steady.X);
+			hang();
+		}
 
 		// Feet into the body frame, and the body down to where both of its legs still reach.
 		// Behind a stock the chest comes up, and the eyes stay at the height of somebody who stands straight: only a taller man
@@ -1050,13 +1206,13 @@ private:
 			}
 			const Vec3 hip = b.Pelvis.Point({0, 9.0 * s, 92});
 			Vec3 gap = soles[i].Ankle - hip;
-			const double full = (leg + calf) * (foot.Swing ? 1.03 : Lerp(.985, 1.0, ready * go));
+			const double full = (leg + calf) * (foot.Swing ? 1.03 : Lerp(.985, 1.0, ready * walks));
 			const double weight = foot.Swing ? std::max(Smooth(foot.Done * 2.0 - 1.0), 1.0 - Smooth(foot.Done * Lerp(3.0, 5.0, Level))) : 1.0;
 			if (ready > 0.0 && sit <= 0.0)
 			{
 				// Starting, stopping and turning round leave a foot far off. What the waist cannot give then, the heel does.
 				const double most = std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 400.0));
-				const double lack = std::max(-gap.z - most - Lerp(9.0, WaistGives, go), 0.0) * weight * ready, base = std::max(foot.Pitch, 0.0) * DegToRad;
+				const double lack = std::max(-gap.z - most - Lerp(9.0, WaistGives, walks), 0.0) * weight * ready, base = std::max(foot.Pitch, 0.0) * DegToRad;
 				if (lack > 0.0 && base < 1.0)
 				{
 					// The ankle turns over the toes on a radius of 17 cm, and lies 28 degrees up on it with a flat sole.
@@ -1092,6 +1248,8 @@ private:
 		centre.z -= (sink - give) * up;
 		slide = give * up / std::max(b.Chest.Z.z, .5);
 		hang();
+		const Vec3 middle = b.Pelvis.Point({0, 0, 92});
+		Seat += (Vec3{middle.x, middle.y, 0} - Seat) * (1.0 - std::exp(-dt / .2));
 
 		for (int i = 0; i < 2; ++i)
 		{
@@ -1118,11 +1276,11 @@ private:
 			const double rear = Ramp(soles[1 - i].Ankle.x - soles[i].Ankle.x, 15, 60);
 			const double fell = Hurt(i, in) ? Smooth(sit / .4) * (1.0 - Smooth((sit - .55) / .45)) : 0.0; // the knee of the shot leg goes down to its side
 			// Knees point between hips and toes, out when crouched, and up for someone on the floor.
-			const Vec3 front = b.Pelvis.X * .5 + toeing * .6 + b.Pelvis.Y * (s * (.10 + Lerp(.16 - .5 * tucked, -.04, rear) * crouch * (1.0 - go) + .3 * sit + 1.1 * fell)) + Vec3{0, 0, 1.1 * sit * (1.0 - fell)}
+			const Vec3 front = b.Pelvis.X * .5 + toeing * .6 + b.Pelvis.Y * (s * (.10 + Lerp(.16 - .5 * tucked, -.04, rear) * crouch * (1.0 - walks) + .3 * sit + 1.1 * fell)) + Vec3{0, 0, 1.1 * sit * (1.0 - fell)}
 				+ Vec3{0, 0, 1.2} * Dot(Normalized(soles[i].Ankle - hip), b.Pelvis.X) // up for a leg stretched forwards, down for one kicked back
-				+ Vec3{0, 0, -4.0 * rear * Smooth(crouch * 2.0 - 1.0) * (1.0 - go) * into}; // and onto the floor for one who kneels to shoot
+				+ Vec3{0, 0, -4.0 * rear * Smooth(crouch * 2.0 - 1.0) * (1.0 - walks) * into}; // and onto the floor for one who kneels to shoot
 			b.Leg[i][0] = hip;
-			b.Leg[i][1] = Knee(hip, soles[i].Ankle, front, leg, calf, b.LegRight[i]);
+			b.Leg[i][1] = Knee(hip, soles[i].Ankle, Normalized(front) * (1.0 - theirs * (1.0 - Steady.X)) + Theirs.Feet[i].Knee * (theirs * (1.0 - Steady.X)), leg, calf, b.LegRight[i]);
 			b.Leg[i][2] = soles[i].Ankle;
 			b.Leg[i][3] = soles[i].Toes;
 			b.Foot[i] = soles[i].Frame;
@@ -1132,7 +1290,7 @@ private:
 		}
 		b.Body = true;
 		b.Shrug = into * Lerp(.4, 1.0, in.Aim);
-		Swing(b, crouch, sit, go, run, sprint, breath * deep);
+		Swing(b, crouch, sit, walks, Now.Run * walks, Now.Sprint * walks, breath * deep);
 		for (int i = 0; i < 2; ++i)
 		{
 			const double s = i == 0 ? -1.0 : 1.0;
@@ -1354,7 +1512,7 @@ private:
 		Heavy.Begin(start);
 	}
 
-	bool Started = false, Going = false, Braking = false, Settling = false, Airborne = false, Fallen = false, Hurts = false, Sat = false;
+	bool Started = false, Going = false, Strides = false, Braking = false, Settling = false, Airborne = false, Fallen = false, Hurts = false, Sat = false;
 	double Time = 0.0, Cycle = 0.0, Breath = 0.0, Tired = 0.0, Forwards = 1.0, Slope = 0.0, FallSpeed = 0.0;
 	double Level = 0.0;  // 1 upright with a gun, the head kept level
 	double Aside = 0.0;  // cm that the feet go to the side with the hips of somebody who leans
@@ -1373,6 +1531,9 @@ private:
 	GaitFollow Stopped;            // 1 while they lean against it
 	Foot Feet[2];
 	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft, Squared;
+	MotionFrame Theirs;            // the recorded person, as last seen
+	GaitFollow Following, Steady;  // 1 while this body does as they do, and 1 while that is one stride like the other
+	Vec3 Seat{-8, 0, 0};           // where the hips are, in the body frame, without the sway of the steps
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{
