@@ -708,6 +708,7 @@ struct GunHold
 	WeaponId Id = WeaponId::M4A1;
 	double Firmness = 0.0;
 	const struct HandHold* Left = nullptr; // where the left hand is while it works on the gun, else on the handguard
+	double Carried = 0.0;  // RunCarry::Share: across the chest the elbows stand out
 };
 
 struct HandHold
@@ -824,7 +825,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			// it between the forearms and not behind them.
 			const bool pistol = hold.Id == WeaponId::Glock17;
 			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : i == 0 ? .28 : .62;
-			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * spread) - chest.X * .25;
+			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, pistol ? 1.7 : i == 0 ? 1.0 : 1.3, hold.Carried)) - chest.X * Lerp(.25, .55, hold.Carried);
 			const Vec3 bent = slid + along * x + Normalized(down - along * Dot(down, along)) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
 			elbow = elbow * (1.0 - firm) + bent * firm;

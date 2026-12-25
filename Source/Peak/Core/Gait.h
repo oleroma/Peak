@@ -26,6 +26,7 @@ struct GaitInput
 	bool Conscious = true;
 	double Hold = 0.0;      // 1 with both hands on a gun
 	double Aim = 0.0;       // 1 with the eye at the sights
+	double Carry = 0.0;     // 1 with the gun across the chest instead of at the shoulder, RunCarry::Share
 	double Corner = 0.0;    // the side of cover whose edge is at hand, -1 the left one, 1 the right one, 0 none
 	double Limp = 0.0;      // 0 sound, 1 can hardly put weight on it
 	double LimpSide = 0.0;  // -1 left, 1 right
@@ -364,7 +365,7 @@ private:
 		}
 		// Behind a gun the feet stay under the body: they leave the ground sooner, so that the hips need not sink between
 		// two far feet. Aside and backwards a foot reaches less far than ahead.
-		Level = in.Hold * (1.0 - .8 * crouch) * (1.0 - Now.Sprint);
+		Level = in.Hold * (1.0 - .8 * crouch) * (1.0 - std::max(Now.Sprint, in.Carry));
 		Aside = HipShare * pose.Lean.HipShift() * Level;
 		const double cover = Lerp(TravelAhead, TravelAside, std::max(sideways, Ramp(-forwards, 0, .7)));
 		Now.Duty = Lerp(Now.Duty, std::min(Now.Duty, std::max(cover / Now.Length, .24)), Level * Ramp(flat, 14, 40));
@@ -681,15 +682,16 @@ private:
 		const double onBad = limp * go * Ramp(stand * bad, -.1, .8);
 		const Vec3 pull = Yawed(Pull, -in.YawDeg) * (1.0 / 1700.0);
 		const double ahead = Clamp(pull.x, -1.0, 1.0), aside = Clamp(pull.y, -1.0, 1.0);
-		const double ready = hold * (1.0 - sprint);
+		const double ready = hold * (1.0 - std::max(sprint, in.Carry)), carry = hold * in.Carry;
 
 		// How the trunk is held. The chest turns against the hips and stays quiet behind a gun.
 		Tilt chest, hips, head;
 		const double steady = 1.0 - .75 * std::max(ready, in.Aim);
 		chest.Bow = Lerp(0.0, 3.0, ready) + 2.5 * go + 5.0 * run * Forwards + 10.0 * sprint + 7.5 * ahead * up + 1.4 * run * twice + 15.0 * crouch * (1.0 - sit)
-			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X;
+			+ 7.0 * limp + 9.0 * sit - Lerp(.32, .22, ready) * pose.AimPitchDeg * (1.0 - .5 * sit) - .55 * breath * deep + ChestBow.X
+			+ carry * go * (5.0 * run + 3.0 * sprint);
 		chest.Roll = lean + (2.4 * go * (1.0 - run) + 1.2 * run) * stand * steady + 3.5 * aside * up + 6.0 * onBad * bad + .8 * idle * shift + ChestRoll.X;
-		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) + ChestYaw.X;
+		chest.Yaw = 17.0 * ready * (1.0 - .35 * sit) + (Lerp(5.0, 9.0, Now.Run) + 3.0 * sprint) * go * right * Lerp(.28, 1.0, steady) * (1.0 + .35 * carry) + ChestYaw.X;
 		const double turned = Clamp(Wrap((Feet[0].Yaw + Feet[1].Yaw) * .5 + (std::fabs(Wrap(Feet[0].Yaw - Feet[1].Yaw)) > 180 ? 180.0 : 0.0) - in.YawDeg - Lerp(1, 16.5, hold)), -50.0, 50.0);
 		hips.Yaw = 15.0 * ready + HipYaw.X * go * .8 + turned * .45 * (1.0 - go) * up - (Lerp(5.0, 7.5, Now.Run) + 4.0 * sprint) * go * right * Forwards;
 		// Somebody who kneels bows, and with the chest turned right that takes the ribs and the belly out to the left, 5 cm at
@@ -714,7 +716,7 @@ private:
 		double height = low + wave - sag - 3.6 * onBad + .25 * breath * deep * up + (Dip.X < 0.0 ? Dip.X : Dip.X * .3) * up + stature * (1.0 - .5 * crouch) * up;
 		height -= (Buckle[0].X + Buckle[1].X) * 5.0 * up;
 		const Vec3 eye = pose.AimPoint({0, 0, 165});
-		Vec3 centre = eye + Vec3{3.0 * in.Aim + 2.5 * ahead * up + 2.0 * sprint, (.9 * go * stand + .7 * idle * shift) * steady + 2.0 * onBad * bad, height};
+		Vec3 centre = eye + Vec3{3.0 * in.Aim + 2.5 * ahead * up + (2.0 + 2.0 * carry) * sprint + 7.0 * carry * go * run, (.9 * go * stand + .7 * idle * shift) * steady + 2.0 * onBad * bad, height};
 
 		b.Head = FrameOf(head);
 		b.Chest = FrameOf(chest);

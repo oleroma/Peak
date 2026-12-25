@@ -186,6 +186,7 @@ void APeakBot::Tick(float DeltaSeconds)
 		&& FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
 	Wish.bSprint = (!Enemy.IsValid() && !bPosted && Errand == EErrand::Patrol && Route.Num() - RouteIndex > 16) || bRunning;
 	Wish.bTrigger = bTrigger;
+	Wish.bGunUp = !bRunning && (bVisible || Mood == PeakCore::CrewMood::Suspicious || PeekSide != 0.0 || (Enemy.IsValid() && Errand != EErrand::Flank)); // whoever may meet somebody at any step
 	Me->Intent = Wish;
 }
 
