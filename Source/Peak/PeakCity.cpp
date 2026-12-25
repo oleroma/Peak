@@ -90,7 +90,7 @@ APeakCity::APeakCity()
 		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember
 			&& Kind < Surface::TileFloor && !PeakCityMeshes::IsDressed(Index)); // what lies flat on a floor throws none
 		// Lumen gets the light of a lamp from its light. With the glowing panel as well it would count twice.
-		Mesh->SetAffectDynamicIndirectLighting(Index < PeakCityMeshes::Panels || Index >= PeakCityMeshes::Dressed);
+		Mesh->bAffectDynamicIndirectLighting = Index < PeakCityMeshes::Panels || Index >= PeakCityMeshes::Dressed;
 		Surfaces.Add(Mesh);
 	}
 }

@@ -274,7 +274,7 @@ bool APeakProps::Build(const PeakCore::CityLayout& City)
 		// A lit shade has a light in it. If Lumen counted its glow too, the room would be twice as bright.
 		const bool bShade = Kind == PropKind::TableLamp || Kind == PropKind::FloorLamp || Kind == PropKind::WallLamp || Kind == PropKind::PendantLamp;
 		// And what glows and is as small as a flame makes the bounced light flicker.
-		Mesh->SetAffectDynamicIndirectLighting(!bShade && Kind != PropKind::Bulb && Kind != PropKind::Candle);
+		Mesh->bAffectDynamicIndirectLighting = !bShade && Kind != PropKind::Bulb && Kind != PropKind::Candle;
 		const int32 Sight = static_cast<int32>(PropSight(Kind) * Reach);
 		Mesh->SetCullDistances(Sight * 9 / 10, Sight);
 		const TArray<int32>& Slots = Finishes[static_cast<int32>(Kind)];
