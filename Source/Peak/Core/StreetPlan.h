@@ -199,14 +199,13 @@ struct StreetPlan
 	 *               ╱  │
 	 *        slant ╱   │ avenue
 	 */
-	static StreetPlan TheCorner()
+	static StreetPlan TheCorner(const Footprint& north = {{-1551, -5166, 0}, {-1217, -2789, 0}, {1951, -3234, 0}, {1617, -5611, 0}})
 	{
 		StreetPlan plan;
 		plan.Towers = {
 			{{-6600, -1800, 0}, {-6600, 2200, 0}, {-5000, 2200, 0}, {-5000, -200, 0}, {-2600, -200, 0}, {-2600, -1800, 0}},
-			Box(-1200, -1200, 1200, 1200),
-			{{-1551, -5166, 0}, {-1217, -2789, 0}, {1951, -3234, 0}, {1617, -5611, 0}}};
-		const Vec3 &northWest = plan.Towers[2][0], &southWest = plan.Towers[2][1], &southEast = plan.Towers[2][2];
+			Box(-1200, -1200, 1200, 1200), north};
+		const Vec3 northWest{-1551, -5166, 0}, southWest{-1217, -2789, 0}, southEast{1951, -3234, 0}; // along the walls of the last
 		constexpr double Rim = 17000.0, Cross = 3000.0, Slant = 40.0 * DegToRad;
 		const Vec3 junction{-1900, -2600, 0}, crossing{-1900, Cross, 0}, slant{-2858, Cross, 0};
 		const auto street = [&plan](const Vec3& from, const Vec3& to, double width, double walk, double traffic, bool oneWay = true)

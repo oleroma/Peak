@@ -53,7 +53,8 @@ def flat(points):
 
 def lines(plan):
     if "layout" in plan:
-        yield f"layout {plan['layout']}"
+        north = plan["towers"][2]["base"] if len(plan.get("towers", [])) > 2 else []
+        yield f"layout {plan['layout']} {flat(north)}"
         return
     corners = [corner for tower in plan["towers"] for corner in tower["base"]]
     low = [min(corner[axis] for corner in corners) - 16000 for axis in (0, 1)]
