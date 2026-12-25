@@ -12,6 +12,7 @@ inline void FirstLivingRoom(RoomKit& r)
 	look.Walls = "PaintWarm";
 	look.Floor = "FloorHerringbone";
 	look.SkirtingHigh = 11;
+	look.Cornice = "PaintWhite";
 	r.Room(250, -200, 1200, 400, look);
 	LineWindows(r, Way::South, -200, 400, look.Walls);
 	for (const double y : {-110.0, 110.0, 290.0})
@@ -283,6 +284,7 @@ inline void SecondLivingRoom(RoomKit& r)
 	look.Walls = "PaintWhite";
 	look.Floor = "FloorOak";
 	look.SkirtingHigh = 9;
+	look.Cornice = "PaintWhite";
 	r.Room(-1200, -400, -540, 400, look);
 	LineWindows(r, Way::North, -400, 400, look.Walls);
 	for (const double y : {-290.0, -110.0, 110.0, 290.0})
@@ -363,6 +365,7 @@ inline void SecondKitchen(RoomKit& r)
 	look.Walls = "PaintSage";
 	look.Floor = "FloorTerracotta";
 	look.SkirtingHigh = 9;
+	look.Cornice = "PaintWhite";
 	r.Room(-540, -400, 0, 400, look);
 	const Vec3 front{0.86, 0.84, 0.78};
 	double x = -424;
@@ -453,6 +456,7 @@ inline void SecondBedroom(RoomKit& r)
 	look.Walls = "WallpaperLeaves";
 	look.Floor = "FloorOak";
 	look.SkirtingHigh = 9;
+	look.Cornice = "PaintWhite";
 	r.Room(-1200, 400, -480, 800, look);
 	r.Put("Interior/RugPersianBlue", -950, 604, Way::North, 2);
 	const Frame bed = r.Stand("Interior/BedDoubleMessy", -1174, 604, Way::North);
@@ -492,6 +496,7 @@ inline void SecondNursery(RoomKit& r)
 	look.Walls = "PaintBlueGrey";
 	look.Floor = "FloorOak";
 	look.SkirtingHigh = 9;
+	look.Cornice = "PaintWhite";
 	r.Room(-1200, 800, -480, 1200, look);
 	LineWindows(r, Way::North, 800, 1200, look.Walls);
 	for (const double y : {910.0, 1090.0})
@@ -537,6 +542,7 @@ inline void SecondGuestRoom(RoomKit& r)
 	look.Walls = "PaintWarm";
 	look.Floor = "FloorOak";
 	look.SkirtingHigh = 9;
+	look.Cornice = "PaintWhite";
 	r.Room(-480, 400, 0, 1200, look);
 	r.Room(0, 800, 1200, 1200, look);
 	LineWindows(r, Way::South, 800, 1200, look.Walls);

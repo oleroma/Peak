@@ -63,7 +63,8 @@ struct RoomLook
 	double LowerTo = 0.0;
 	const char* Skirting = "PaintWhite";
 	double SkirtingHigh = 8.0;
-	double Hung = 0.0;           // how far a hung ceiling lies below the slab
+	const char* Cornice = nullptr; // a moulding between wall and ceiling
+	double Hung = 0.0;             // how far a hung ceiling lies below the slab
 };
 
 class RoomKit
@@ -188,7 +189,9 @@ public:
 	{
 		// Plaster dust is white as it comes from the ceiling, and grey once it lies on a floor.
 		const bool dust = std::strncmp(id, "Marks/Dust", 10) == 0;
-		Out.Marks.push_back({id, at, wide, high, along, dust ? strength * 0.7 : strength, dust ? Vec3{tint.x * 0.74, tint.y * 0.71, tint.z * 0.66} : tint});
+		// A crack drawn at full strength reads as a twig that lies on the wall.
+		const bool crack = std::strncmp(id, "Marks/Crack", 11) == 0;
+		Out.Marks.push_back({id, at, wide, high, along, strength * (dust ? 0.7 : crack ? 0.6 : 1.0), dust ? Vec3{tint.x * 0.74, tint.y * 0.71, tint.z * 0.66} : tint});
 	}
 	/** On a wall, around a point at this height. Beyond the wall's end it would hang in the air. */
 	void OnWall(const char* id, double x, double y, double z, Quarter way, double wide, double high, double strength = 1.0, double along = 1.0)
@@ -249,22 +252,21 @@ public:
 				{
 					continue;
 				}
-				double from = alongX ? a0 : b0, to = alongX ? a1 : b1;
+				const double from = alongX ? a0 : b0, to = alongX ? a1 : b1;
 				if (to - from < 1 || Hidden(p, way, face, from, to, z0, z1))
 				{
 					continue;
 				}
 				// Round a corner the sheets of both sides close the edge.
-				from -= from > (alongX ? x0 : y0) + 0.1 ? Sheet : 0.0;
-				to += to < (alongX ? x1 : y1) - 0.1 ? Sheet : 0.0;
+				const bool fromFree = from > (alongX ? x0 : y0) + 0.1, toFree = to < (alongX ? x1 : y1) - 0.1;
 				const auto sheet = [&](const char* finish, double low, double high, double thick)
 				{
 					if (!finish || high - low < 0.5)
 					{
 						return;
 					}
-					const double near = face - (out < 0 ? thick : 0.0), far = face + (out > 0 ? thick : 0.0);
-					Board(finish, alongX ? Vec3{from, near, low} : Vec3{near, from, low}, alongX ? Vec3{to, far, high} : Vec3{far, to, high});
+					const double near = face - (out < 0 ? thick : 0.0), far = face + (out > 0 ? thick : 0.0), start = from - (fromFree ? thick : 0.0), end = to + (toFree ? thick : 0.0);
+					Board(finish, alongX ? Vec3{start, near, low} : Vec3{near, start, low}, alongX ? Vec3{end, far, high} : Vec3{far, end, high});
 				};
 				const double split = look.Lower ? Clamp(look.LowerTo, z0, z1) : z0;
 				sheet(look.Lower, z0, split, Sheet);
@@ -272,6 +274,11 @@ public:
 				if (look.Lower && split < z1 - 1 && split > z0 + 1)
 				{
 					sheet(look.Skirting, split - 1.5, split + 1.5, 1.6); // the rail or the edge between the two
+				}
+				if (look.Cornice && z1 > top - 1 && z1 - z0 > 20)
+				{
+					sheet(look.Cornice, z1 - 11.0, z1 - 5.0, 3.0);
+					sheet(look.Cornice, z1 - 5.0, z1, 8.0);
 				}
 				if (z0 < 1 && z1 - z0 > look.SkirtingHigh * 2)
 				{
