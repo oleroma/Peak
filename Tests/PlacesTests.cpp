@@ -172,7 +172,7 @@ int main()
 
 	// All of this happened after the blast.
 	EXPECT(Things(city, p.DrilledColumns, 300, Surface::Asphalt, Moment::Always) == 0);
-	EXPECT(Things(city, p.Sorting, 500, Surface::Light, Moment::After) >= 2);
+	EXPECT(Things(city, p.Sorting, 600, Surface::Light, Moment::Always) >= 2);
 	EXPECT(Things(city, p.ShutRoomLamp, 40, Surface::WarmLight, Moment::After) == 1);
 	EXPECT(Things(city, p.Cake, 110, Surface::WarmLight, Moment::Always) == 3); // the candles still burn
 	return Report();

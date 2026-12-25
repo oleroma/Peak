@@ -53,6 +53,8 @@
   "BlockworkBare": {"draw": "blockwork", "size": 1024, "cm": 200, "seed": 73},
   "GypsumBroken": {"draw": "crumbs", "size": 1024, "cm": 90, "seed": 74, "with": {"rise": 0.36, "light": "#e9e6de", "dark": "#d3cec3", "dust": 0.2, "bake": 0.22}, "quality": 80},
   "ConcreteFracture": {"draw": "crumbs", "size": 1024, "cm": 120, "seed": 75, "with": {"light": "#b8b3a8", "dark": "#969187", "rise": 0.8, "stones": 1.0, "dust": 0.3, "bake": 0.45}, "quality": 80},
+  "GypsumTaped": {"draw": "taped_boards", "size": 2048, "cm": 250, "seed": 81, "quality": 85},
+  "FloorScreed": {"draw": "screed", "size": 2048, "cm": 300, "seed": 82, "quality": 82},
   "PlasterSooty": {"draw": "sooty", "size": 2048, "cm": 300, "seed": 76}
  },
  "surfaces": {
@@ -114,6 +116,8 @@
   "BlockworkBare": {"pictures": "BlockworkBare", "on": "wall", "look": {"Mixed": 0, "WearColor": [0.55, 0.52, 0.47], "WearCm": 2.5, "Wear": 0.9, "EdgeCm": 0.5, "Vary": 0.0, "Blotches": 0.12, "Dirt": 0.4, "DirtCm": 10.0, "PlainRoughness": 0.92}},
   "GypsumBroken": {"pictures": "GypsumBroken", "on": "wall", "look": {"WearColor": [0.55, 0.52, 0.47], "WearCm": 2.5, "Wear": 0.9, "EdgeCm": 0.5, "Vary": 0.0, "Blotches": 0.12, "Dirt": 0.2, "DirtCm": 10.0, "PlainRoughness": 0.92}},
   "ConcreteFracture": {"pictures": "ConcreteFracture", "on": "wall", "look": {"WearColor": [0.4, 0.38, 0.35], "WearCm": 2.5, "Wear": 0.9, "EdgeCm": 0.5, "Vary": 0.0, "Blotches": 0.12, "Dirt": 0.4, "DirtCm": 10.0, "PlainRoughness": 0.92}},
+  "GypsumTaped": {"pictures": "GypsumTaped", "on": "wall", "note": "plasterboard with filled joints, before the painters came", "look": {"Mixed": 0, "WearColor": [0.72, 0.7, 0.65], "WearCm": 1.5, "Wear": 0.55, "EdgeCm": 0.4, "Vary": 0.0, "Blotches": 0.05, "Dirt": 0.3, "DirtCm": 7.0, "PlainRoughness": 0.9}},
+  "FloorScreed": {"pictures": "FloorScreed", "on": "floor", "note": "cement floor before any covering, dusty", "look": {"Mixed": 0, "WearColor": [0.45, 0.43, 0.4], "WearCm": 1.0, "Wear": 0.3, "EdgeCm": 0.4, "Vary": 0.0, "Blotches": 0.1, "Dirt": 0.3, "DirtCm": 9.0, "Dust": 0.25, "PlainRoughness": 0.85}},
   "PlasterSooty": {"pictures": "PlasterSooty", "on": "wall", "look": {"WearColor": [0.55, 0.52, 0.47], "WearCm": 2.5, "Wear": 0.9, "EdgeCm": 0.5, "Vary": 0.0, "Blotches": 0.15, "Dirt": 0.3, "DirtCm": 10.0, "PlainRoughness": 0.92}}
  }
 }

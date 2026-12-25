@@ -154,6 +154,21 @@
   "GlassScatter": {"title": "Splinters of glass", "make": "glass_scatter", "size_cm": [150, 150], "pixels": [1024, 1024], "how": "cover", "roughness": 0.15, "seed": 8},
   "AshScatter": {"title": "Flakes of ash", "make": "ash_scatter", "size_cm": [150, 150], "pixels": [1024, 1024], "how": "cover", "roughness": 0.9, "seed": 9},
   "PaperScraps": {"title": "Torn paper", "make": "paper_scraps", "size_cm": [120, 120], "pixels": [1024, 1024], "how": "cover", "roughness": 0.8, "crisp": true, "seed": 10},
-  "Confetti": {"title": "Confetti and streamers", "make": "confetti", "size_cm": [180, 180], "pixels": [1024, 1024], "how": "cover", "roughness": 0.6, "crisp": true, "seed": 11}
+  "Confetti": {"title": "Confetti and streamers", "make": "confetti", "size_cm": [180, 180], "pixels": [1024, 1024], "how": "cover", "roughness": 0.6, "crisp": true, "seed": 11},
+  "Figure0": {"title": "A stencilled 0", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 40, "numbers": {"figure": "0"}},
+  "Figure1": {"title": "A stencilled 1", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 41, "numbers": {"figure": "1"}},
+  "Figure2": {"title": "A stencilled 2", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 42, "numbers": {"figure": "2"}},
+  "Figure3": {"title": "A stencilled 3", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 43, "numbers": {"figure": "3"}},
+  "Figure4": {"title": "A stencilled 4", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 44, "numbers": {"figure": "4"}},
+  "Figure5": {"title": "A stencilled 5", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 45, "numbers": {"figure": "5"}},
+  "Figure6": {"title": "A stencilled 6", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 46, "numbers": {"figure": "6"}},
+  "Figure7": {"title": "A stencilled 7", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 47, "numbers": {"figure": "7"}},
+  "Figure8": {"title": "A stencilled 8", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 48, "numbers": {"figure": "8"}},
+  "Figure9": {"title": "A stencilled 9", "make": "stencil", "size_cm": [30, 40], "pixels": [256, 512], "how": "cover", "roughness": 0.7, "seed": 49, "numbers": {"figure": "9"}},
+  "SprayArrow": {"title": "A sprayed arrow", "make": "spray_arrow", "size_cm": [120, 60], "pixels": [1024, 512], "how": "cover", "roughness": 0.65, "seed": 51},
+  "SprayCross": {"title": "A sprayed cross", "make": "spray_cross", "size_cm": [70, 70], "pixels": [512, 512], "how": "cover", "roughness": 0.65, "seed": 52},
+  "SprayTallyThree": {"title": "Three sprayed strokes", "make": "spray_tally", "size_cm": [50, 60], "pixels": [512, 512], "how": "cover", "roughness": 0.6, "seed": 53},
+  "SprayTallyFive": {"title": "Five, as one counts with strokes", "make": "spray_tally", "size_cm": [60, 60], "pixels": [512, 512], "how": "cover", "roughness": 0.6, "seed": 54, "numbers": {"count": 4, "crossed": true}},
+  "SprayLine": {"title": "A sprayed line on a floor", "make": "spray_line", "size_cm": [200, 14], "pixels": [1024, 256], "how": "cover", "roughness": 0.7, "repeat": "x", "seed": 55}
  }
 }

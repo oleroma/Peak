@@ -159,6 +159,7 @@ UMaterialInstanceDynamic* APeakProps::PaneOf(PeakCore::PropKind Kind)
 		if (CarPane)
 		{
 			CarPane->SetScalarParameterValue(TEXT("Shade"), 0.35f);
+			CarPane->SetScalarParameterValue(TEXT("Dirt"), 0.35f); // as in PeakOutdoor.cpp
 		}
 	}
 	return CarPane;

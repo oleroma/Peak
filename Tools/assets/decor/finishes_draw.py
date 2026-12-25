@@ -1107,3 +1107,70 @@ def sooty(s, soot=(0.060, 0.054, 0.048), much=0.84, low=0.05):
     s.colour = s.colour * (1 - dark)[..., None] + rgb(soot) * dark[..., None]
     s.colour *= mix(numpy.ones(3, "f4"), rgb((1.0, 0.94, 0.85)), ramp(dark, 0.05, 0.4) * ramp(dark, 0.9, 0.5))
     s.rough = mix(s.rough, 0.97, dark)
+
+
+# ---------------------------------------------------------------- building sites
+
+
+def taped_boards(s, wide=125.0, high=250.0, card="#c9c4b7", filler="#e9e7e1", rise=0.045):
+    """Plasterboard as the painters find it: grey card, the joints and the heads of the screws filled and rubbed down."""
+    p = s.tiles(wide, high)
+    fibre, cloud, soft = s.waves(0.9, 0.22, 0.4), s.waves(120, 24, 1.8), s.waves(9, 1.2, 1.1)
+    s.colour[:] = rgb(card) * (1 + 0.022 * fibre + 0.020 * cloud + 0.012 * soft + 0.028 * s.each(p))[..., None]
+    s.height = 0.0022 * fibre + 0.02 * s.waves(110, 40, 2)
+    s.rough[:] = 0.90 + 0.015 * soft
+
+    # How thickly the filler lies, at most 1: a broad band over each joint, drawn along it with a wide blade, and a dab on each screw.
+    away = numpy.minimum(numpy.abs(p.u + wide / 2), numpy.abs(p.u - wide / 2))
+    seam = ramp(away + 0.75 * s.waves(70, 14, 2.0, (6, 1)) + 0.16 * s.waves(6, 0.7, 1.0, (1, 5)), 11.2, 8.6)
+    # No two screws sit alike: one a little off the line, one deep under its filler, the next rubbed down to the card. Some lie under a smear.
+    dabs, shown = numpy.zeros_like(s.x), numpy.zeros_like(s.x)
+    step = 25.0
+    row = numpy.floor(s.y / step)
+    for at in (-wide / 6, wide / 6):  # those at the edges are under the bands
+        lucky = s.random.uniform(-1, 1, (6, round(s.cm / step), round(s.cm / wide)))
+        r, c = row.astype(int) % lucky.shape[1], (p.number % lucky.shape[2]).astype(int)
+        one = lambda n: lucky[n, r, c]
+        u, v = p.u - at - 1.5 * one(0), s.y - (row + 0.5) * step - 5.5 * one(1)
+        turn = 0.9 * one(2)
+        across, along = u * numpy.cos(turn) - v * numpy.sin(turn), v * numpy.cos(turn) + u * numpy.sin(turn)
+        size = 1.0 + 0.38 * one(3)
+        dab = ramp(numpy.hypot(across / (1.55 * size), along / (2.5 * size * (1.0 + 0.3 * one(5)))) + 0.16 * soft, 1.15, 0.55)
+        dabs = numpy.maximum(dabs, dab)
+        shown = numpy.maximum(shown, dab * numpy.clip(0.44 + 0.42 * one(4), 0.08, 0.86))
+    laid = numpy.maximum(seam, dabs * 0.6)
+    strokes = s.waves(16, 0.35, 0.5, (1, 14)) * seam + s.waves(9, 0.35, 0.5, (1, 6)) * dabs * (1 - seam)
+    thin = ramp(strokes + 0.8 * soft, 0.9, 2.4)  # rubbed through to the card here and there
+    cover = numpy.maximum(seam, shown) * (1 - 0.45 * thin)
+    s.colour = mix(s.colour, rgb(filler) * (1 + 0.012 * strokes + 0.018 * cloud)[..., None], cover)
+    s.height += rise * laid * (1 + 0.05 * strokes)
+    s.rough = mix(s.rough, 0.80 + 0.02 * strokes, cover)
+
+    # What people leave on it: a pencil line at the height of the sockets, smears of dusty hands and the grey of boards that were carried.
+    pencil = ramp(numpy.abs(s.y - (s.cm - 112.0) - 0.05 * s.waves(40, 8)), 0.10, 0.03) * ramp(s.waves(60, 14, 1.5) + 0.4 * s.waves(2, 0.4), 0.0, 0.5)
+    s.colour *= (1 - 0.34 * pencil - 0.05 * ramp(s.waves(36, 5, 1.6, (1.6, 1)), 0.9, 2.2) - 0.16 * scuffs(s, 34, 3, 20, 0.16))[..., None]
+
+
+def screed(s, colour="#97938b", dust="#bdb7ab"):
+    """The floor of a storey before any covering: cement drawn smooth in wide arcs, hair cracks, splashes of filler, dust trodden into it."""
+    broad, soft, fine = s.waves(140, 22, 1.7), s.waves(18, 2, 1.2), s.waves(1.2, 0.25, 0.3)
+    arcs = numpy.zeros_like(s.x)
+    for _ in range(46):
+        cx, cy = s.random.uniform(0, s.cm, 2)
+        x, y = (s.x - cx + s.cm / 2) % s.cm - s.cm / 2, (s.y - cy + s.cm / 2) % s.cm - s.cm / 2
+        far, way = numpy.hypot(x, y), numpy.arctan2(y, x) - s.random.uniform(-3.1, 3.1)
+        r = s.random.uniform(38, 78)
+        way = (way + 3 * math.pi) % (2 * math.pi) - math.pi
+        swept = ramp(numpy.abs(far - r + 14), 15, 9) * ramp(numpy.abs(way), 1.25, 0.7)
+        ridges = numpy.sin((far - r) * 1.9 + 2.0 * numpy.sin(far * 0.37 + cx)) * 0.6 + numpy.sin(far * 4.3 + cy)
+        arcs = arcs * (1 - swept) + swept * ridges
+    s.colour[:] = rgb(colour) * (1 + 0.060 * broad + 0.045 * soft + 0.020 * fine + 0.022 * arcs)[..., None]
+    pores = ramp(s.waves(1.5, 0.35, 0.3) + 0.3 * soft, 2.9, 3.4)
+    s.colour *= (1 - 0.35 * pores)[..., None]
+    lying = ramp(1.0 * s.waves(80, 16, 1.9) + 0.30 * soft + 0.22 * fine, -0.6, 3.4)
+    s.colour = mix(s.colour, rgb(dust) * (1 + 0.03 * fine)[..., None], 0.55 * lying)
+    splash = ramp(s.waves(7, 0.8, 1.0) + 0.7 * s.waves(70, 14, 1.6), 3.45, 3.7)
+    s.colour = mix(s.colour, rgb("#d9d5cb") * (1 + 0.03 * soft)[..., None], 0.85 * splash)
+    s.height = 0.030 * s.waves(90, 25, 2) + 0.0035 * arcs + 0.002 * fine - 0.08 * pores + 0.03 * splash
+    s.rough[:] = 0.74 - 0.06 * broad + 0.05 * soft + 0.02 * arcs + 0.16 * lying
+    s.rough = numpy.clip(s.rough, 0.45, 0.97)

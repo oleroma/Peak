@@ -3042,6 +3042,109 @@
   ]
  },
  {
+  "id": "Surfaces/GypsumTaped",
+  "kind": "surface",
+  "licence": "none granted",
+  "tile_cm": 250,
+  "max_texture": 2048,
+  "title": "Gypsum taped",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/GypsumTaped_color.jpg",
+    "normal": "Finishes/GypsumTaped_normal.jpg",
+    "orm": "Finishes/GypsumTaped_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.72,
+    0.7,
+    0.65
+   ],
+   "WearCm": 1.5,
+   "Wear": 0.55,
+   "EdgeCm": 0.4,
+   "Vary": 0.0,
+   "Blotches": 0.05,
+   "Dirt": 0.3,
+   "DirtCm": 7.0,
+   "PlainRoughness": 0.9
+  },
+  "files": [
+   {
+    "path": "Finishes/GypsumTaped_color.jpg",
+    "sha256": "85266c63eb6eb5230da1b83a30c07b86f6a2a4fd434383f30a27d1a1366f82f2",
+    "bytes": 299942
+   },
+   {
+    "path": "Finishes/GypsumTaped_normal.jpg",
+    "sha256": "00da5d3af11b138136f5a6f0b04e466c2a50d6b09f7633c354579af142970fc0",
+    "bytes": 170012
+   },
+   {
+    "path": "Finishes/GypsumTaped_orm.jpg",
+    "sha256": "65b0a65202555440fa4119d4ba94dd39c8f2e6a062802002fad233f25bd1c4e4",
+    "bytes": 221788
+   }
+  ]
+ },
+ {
+  "id": "Surfaces/FloorScreed",
+  "kind": "surface",
+  "licence": "none granted",
+  "tile_cm": 300,
+  "max_texture": 2048,
+  "title": "Floor screed",
+  "author": "Off Kilter",
+  "source": "https://github.com/oleroma/Peak",
+  "changes": "none",
+  "materials": {
+   "surface": {
+    "color": "Finishes/FloorScreed_color.jpg",
+    "normal": "Finishes/FloorScreed_normal.jpg",
+    "orm": "Finishes/FloorScreed_orm.jpg"
+   }
+  },
+  "look": {
+   "Mixed": 0,
+   "WearColor": [
+    0.45,
+    0.43,
+    0.4
+   ],
+   "WearCm": 1.0,
+   "Wear": 0.3,
+   "EdgeCm": 0.4,
+   "Vary": 0.0,
+   "Blotches": 0.1,
+   "Dirt": 0.3,
+   "DirtCm": 9.0,
+   "Dust": 0.25,
+   "PlainRoughness": 0.85
+  },
+  "files": [
+   {
+    "path": "Finishes/FloorScreed_color.jpg",
+    "sha256": "5191c02544ed4af76cc22ea5017658c177a9afde7b447368dd4cba75dadf9e56",
+    "bytes": 354422
+   },
+   {
+    "path": "Finishes/FloorScreed_normal.jpg",
+    "sha256": "be14ccdc19ee088a6cd8502ade9817942a970e58dc20c79d12c4aed2f690d0bf",
+    "bytes": 158231
+   },
+   {
+    "path": "Finishes/FloorScreed_orm.jpg",
+    "sha256": "a066676581f58ac7a9799bac23ba5fae7c27b1e584bd340e3749b8563e49a51d",
+    "bytes": 381933
+   }
+  ]
+ },
+ {
   "id": "Surfaces/PlasterSooty",
   "kind": "surface",
   "licence": "CC0-1.0",

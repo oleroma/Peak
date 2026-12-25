@@ -57,6 +57,7 @@ enum class Quarter : uint8_t { East, South, West, North }; // a quarter turn fro
 struct RoomLook
 {
 	const char* Walls = "PaintWhite";
+	const char* Bare = nullptr; // on columns, stair wells and outer walls, where it is not the same as on the partitions
 	const char* Floor = "FloorOak";
 	const char* Ceiling = "CeilingWhite";
 	const char* Lower = nullptr; // panels or tiles on the lower part of the walls
@@ -145,6 +146,12 @@ public:
 		}
 		return Put(model, at, tint, scale);
 	}
+	/** A model from outside this kit, whose boxes are not in DecorModels.h. */
+	Frame Stand(const char* model, const Frame& at, const std::vector<ModelBox>& boxes, const Vec3& tint = {1, 1, 1})
+	{
+		Solid(at, boxes);
+		return Put(model, at, tint);
+	}
 	Frame Stand(const char* model, double x, double y, Quarter way, double turnDeg = 0.0, const Vec3& tint = {1, 1, 1})
 	{
 		return Stand(model, At(x, y, Ground, way, turnDeg), tint);
@@ -174,6 +181,12 @@ public:
 		const Frame at = Below(model, x, y, high, turnDeg);
 		Solid(at, {{warm ? Surface::WarmLight : Surface::Light, {-wide * 0.5, -deep * 0.5, -7.0 - drop}, {wide * 0.5, deep * 0.5, -1.0 - drop}}});
 	}
+	/** What a floodlight gives off that a model shows: it shines along the y of this frame, and whoever stands in it can be seen. */
+	void Beam(const Frame& at, double wide, double high, bool warm = false)
+	{
+		// The lower side of a box of light is the one that shines.
+		Solid({at.Origin, at.X, at.Z, at.Y * -1.0}, {{warm ? Surface::WarmLight : Surface::Light, {-wide * 0.5, -high * 0.5, -1.0}, {wide * 0.5, high * 0.5, 1.0}}});
+	}
 	/** A plain box of its own finish: a shelf board, a threshold, a sill. Only looked at. */
 	void Board(const char* finish, const Frame& f, const Vec3& low, const Vec3& high)
 	{
@@ -194,14 +207,36 @@ public:
 		Out.Marks.push_back({id, at, wide, high, along, strength * (dust ? 0.7 : crack ? 0.6 : 1.0), dust ? Vec3{tint.x * 0.74, tint.y * 0.71, tint.z * 0.66} : tint});
 	}
 	/** On a wall, around a point at this height. Beyond the wall's end it would hang in the air. */
-	void OnWall(const char* id, double x, double y, double z, Quarter way, double wide, double high, double strength = 1.0, double along = 1.0)
+	void OnWall(const char* id, double x, double y, double z, Quarter way, double wide, double high, double strength = 1.0, double along = 1.0, const Vec3& tint = {1, 1, 1})
 	{
-		Stain(id, Turned(Floor, Vec3{x, y, z} + Step(way) * (Sheet + Lift()), Yaw(way)), wide, high, strength, along);
+		Stain(id, Turned(Floor, Vec3{x, y, z} + Step(way) * (Sheet + Lift()), Yaw(way)), wide, high, strength, along, tint);
 	}
-	void OnFloor(const char* id, double x, double y, double wide, double deep, double turnDeg = 0.0, double strength = 1.0, double along = 1.0)
+	void OnFloor(const char* id, double x, double y, double wide, double deep, double turnDeg = 0.0, double strength = 1.0, double along = 1.0, const Vec3& tint = {1, 1, 1})
 	{
 		const Frame f = Turned(Floor, {x, y, Ground + Lift()}, turnDeg * DegToRad);
-		Stain(id, {f.Origin, f.X, f.Z, f.Y * -1.0}, wide, deep, strength, along);
+		Stain(id, {f.Origin, f.X, f.Z, f.Y * -1.0}, wide, deep, strength, along, tint);
+	}
+	/** A number in stencilled figures of this height. Seen from the front of the frame x points to the right and z up. */
+	void Figures(int number, const Frame& at, double high, const Vec3& tint = {1, 1, 1}, double strength = 1.0)
+	{
+		static constexpr const char* Ids[] = {"Marks/Figure0", "Marks/Figure1", "Marks/Figure2", "Marks/Figure3", "Marks/Figure4", "Marks/Figure5", "Marks/Figure6", "Marks/Figure7", "Marks/Figure8", "Marks/Figure9"};
+		int digits[8], count = 0;
+		for (int rest = number; count == 0 || (rest > 0 && count < 8); rest /= 10)
+		{
+			digits[count++] = rest % 10;
+		}
+		for (int n = 0; n < count; ++n)
+		{
+			// The pictures are 30 x 40 cm with a figure of 30 in the middle.
+			const double x = ((count - 1) * 0.5 - n) * 0.74 * high;
+			Stain(Ids[digits[n]], {at.ToWorld({x, Lift(), 0}), at.X, at.Y, at.Z}, high, high * 4.0 / 3.0, strength, 1.0, tint);
+		}
+	}
+	/** The same on the floor, to be read from where the way looks. */
+	void Figures(int number, double x, double y, Quarter way, double high, const Vec3& tint = {1, 1, 1}, double strength = 1.0)
+	{
+		const Frame f = At(x, y, Ground, way);
+		Figures(number, {f.Origin, f.X, f.Z, f.Y * -1.0}, high, tint, strength);
 	}
 	void OnCeiling(const char* id, double x, double y, double wide, double deep, double turnDeg = 0.0, double strength = 1.0, double high = StoreyTop - Sheet)
 	{
@@ -270,7 +305,7 @@ public:
 				};
 				const double split = look.Lower ? Clamp(look.LowerTo, z0, z1) : z0;
 				sheet(look.Lower, z0, split, Sheet);
-				sheet(look.Walls, split, z1, Sheet);
+				sheet(look.Bare && p.Material != Surface::Drywall ? look.Bare : look.Walls, split, z1, Sheet);
 				if (look.Lower && split < z1 - 1 && split > z0 + 1)
 				{
 					sheet(look.Skirting, split - 1.5, split + 1.5, 1.6); // the rail or the edge between the two

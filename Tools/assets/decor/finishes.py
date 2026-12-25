@@ -146,7 +146,7 @@ def described(name, role):
     return {"path": built(name, role).relative_to(BUILT).as_posix(), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 
-def entry_of(data, name, given):
+def entry_of(data, name, given=frozenset()):
     how = data["surfaces"][name]
     unknown = set(how) - FIELDS
     if unknown or how["on"] not in ("wall", "floor", "ceiling"):
