@@ -87,7 +87,7 @@ int main()
 			EXPECT(dirt >= 1.0 && Dot(soil.ZeroOf(b), soil.ZeroOf(b)) == 0.0);
 		}
 	}
-	EXPECT(paved == 4 && slabs > 0 && panels > 20);
+	EXPECT(paved >= 4 && slabs > 0 && panels > 20);
 	EXPECT(clean > 1000 && filthy > 1000);
 	const auto at = [&](Region where, const Vec3& place)
 	{

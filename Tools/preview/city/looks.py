@@ -45,7 +45,8 @@ class Shelf:
         self.real_names, self.looks = names, [(row[0], *(float(value) for value in row[1:])) for row in looks]
         manifest = root / "Assets" / "manifest"
         self.surfaces = {entry["id"].split("/")[1]: entry for entry in json.loads((manifest / "surfaces.json").read_text(encoding="utf-8"))}
-        self.props = {entry["id"]: entry for entry in json.loads((manifest / "props.json").read_text(encoding="utf-8"))}
+        self.props = {entry["id"]: entry for file in (manifest / "props.json", *sorted(manifest.glob("street_*.json")))
+                      for entry in json.loads(file.read_text(encoding="utf-8"))}
         source = (root / "Content" / "Python" / "peak_surface.py").read_text(encoding="utf-8")
         space = {}
         exec(source[source.index("NUMBERS = {"):source.index("# Sorts out")], space)  # our own two tables, without importing unreal
@@ -306,6 +307,8 @@ class Shelf:
                 texel, alpha = s.image(pictures["color"], uv, True)
                 colour = texel * tuple(tint)
             orm = s.image(pictures["orm"], uv)[0] if "orm" in pictures else None
+            if given.get("tinted"):
+                colour = s.calc("MULTIPLY", colour, self.place_tint(s))
             rough = given.get("roughness", own.get("roughness", 1.0 if orm else 0.7))
             metal = given.get("metallic", own.get("metallic", 1.0 if orm else 0.0))
             if orm:
@@ -326,6 +329,70 @@ class Shelf:
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
             s.finish(surface)
         return self.once(f"{entry['id']} {name}", build)
+
+    # ------------------------------------------------------------ slots that every place colours for itself
+
+    @staticmethod
+    def place_tint(s):
+        return s.out(s.shared("place info", lambda: s.node("ShaderNodeObjectInfo")), "Color", True)
+
+    @staticmethod
+    def place_chance(s):
+        return s.out(s.shared("place info", lambda: s.node("ShaderNodeObjectInfo")), "Alpha")
+
+    def own_paint(self):
+        """Car paint in the tint of its place, with the dust of a street on what faces up."""
+        def build(s):
+            side = s.out(s.node("ShaderNodeLayerWeight", {"Blend": 0.5}), "Facing")
+            dust = s.saturate(s.facing()[2]) * 0.35 * s.noise(s.place(), 0.02, 3.0)
+            colour = s.lerp(self.place_tint(s), self.solid(s, (0.2, 0.18, 0.15)), dust)
+            s.finish(s.principled(colour, s.most((1.0 - s.power(side, 3.0) * 0.45) * 0.3, 0.08) + dust, 0.0, specular=0.6))
+        return self.once("Own paint", build)
+
+    def room(self):
+        """A stand-in for the game's window with a room behind it: a lit or dark box with walls, a lamp, curtains and now and then a blind."""
+        def build(s):
+            uv = s.out(s.node("ShaderNodeUVMap"), 0, True)
+            chance = self.place_chance(s)
+            cell = s.place() * (1 / 97.0, 1 / 97.0, 1 / 331.0)
+            spot = s.out(s.node("ShaderNodeTexWhiteNoise", {"Vector": s.calc("FLOOR", cell + s.join(chance * 17.0, chance * 5.0, chance * 11.0))}, noise_dimensions="3D"), "Color", True)
+            one, two, three = s.parts(spot)
+            normal, tangent = s.facing(), s.out(s.node("ShaderNodeTangent", direction_type="UV_MAP"), 0, True)
+            up = s.out(s.node("ShaderNodeVectorMath", {0: normal, 1: tangent}, operation="CROSS_PRODUCT"), 0, True)
+            towards = s.out(s.node("ShaderNodeNewGeometry"), "Incoming", True)
+            # The way of the glance into the room, in window widths and heights.
+            dx, dy, dz = s.dot(towards, tangent) * -1.0 / 1.1, s.dot(towards, up) * -1.0 / 1.7, s.most(s.dot(towards, normal), 0.02)
+            left, right, floor, ceiling, back = -0.9, 1.9, -0.55, 1.12, 3.6
+            tx = s.most((s.above(dx, 0.0) * (right - left) + left - uv[0]) / (dx + s.above(dx, 0.0) * 2e-4 - 1e-4), 0.0)
+            ty = s.most((s.above(dy, 0.0) * (ceiling - floor) + floor - uv[1]) / (dy + s.above(dy, 0.0) * 2e-4 - 1e-4), 0.0)
+            tz = back / dz
+            t = s.least(tx, ty, tz)
+            hit = s.join(uv[0] + dx * t, uv[1] + dy * t, dz * t)
+            side_wall = s.calc("LESS_THAN", tx, s.least(ty, tz) + 1e-5)
+            level = s.calc("LESS_THAN", ty, s.least(tx, tz) + 1e-5) * (1.0 - side_wall)
+            wall = s.lerp(self.solid(s, (0.62, 0.52, 0.4)), self.solid(s, (0.5, 0.55, 0.52)), s.above(two, 0.5))
+            colour = s.lerp(wall, s.lerp(self.solid(s, (0.16, 0.1, 0.06)), self.solid(s, (0.8, 0.78, 0.74)), s.above(dy, 0.0)), level)
+            # A picture or a cupboard on the wall at the back.
+            thing = s.above(hit[0], 0.1) * s.calc("LESS_THAN", hit[0], one * 0.7 + 0.5) * s.above(hit[1], 0.0) * s.calc("LESS_THAN", hit[1], two * 0.4 + 0.35)
+            colour = colour * (1.0 - thing * (1.0 - side_wall) * (1.0 - level) * 0.6)
+            lamp = s.join(0.5 + (one - 0.5) * 0.8, 1.0, 1.6)
+            away = hit - lamp
+            shine = 1.0 / (s.dot(away, away) * 0.9 + 0.35)
+            lit = s.calc("LESS_THAN", three, 0.3)
+            warm = s.lerp(self.solid(s, (1.0, 0.62, 0.3)), self.solid(s, (0.82, 0.9, 1.0)), s.above(one, 0.8))
+            light = warm * (shine * (two * 1.1 + 0.5)) * lit + 0.006
+            room = colour * light
+            # Curtains hang left and right, a blind comes down from the top.
+            fold = s.sin(uv[0] * 95.0 + two * 6.0) * 0.18 + 0.82
+            drawn = s.above(s.size(uv[0] - 0.5), 0.5 - (one * one * 0.42))
+            blind = s.above(uv[1], 1.0 - s.above(two, 0.6) * (one * 0.9))
+            cloth = s.lerp(self.solid(s, (0.7, 0.62, 0.5)), self.solid(s, (0.42, 0.4, 0.42)), s.above(one, 0.6))
+            hung = s.most(drawn, blind)
+            seen = s.lerp(room, cloth * fold * (warm * lit * 0.42 + 0.004), hung)
+            mirror = s.node("ShaderNodeBsdfGlossy", {"Color": (0.9, 0.95, 1.0), "Roughness": 0.03}).outputs[0]
+            glance = s.saturate(s.power(1.0 - s.dot(towards, normal), 4.0) * 0.9 + 0.05)
+            s.finish(s.mix(s.emission(seen), mirror, glance))
+        return self.once("Room", build)
 
     # ------------------------------------------------------------ fire and sky
 
