@@ -32,6 +32,7 @@
 #include "Placed.h"
 #include "PropModels.h"
 #include "Rooms/Flats.h"
+#include "Rooms/Lobby.h"
 #include "StreetPlan.h"
 #include "TowerWalls.h"
 #include "Vehicles.h"
@@ -3535,7 +3536,8 @@ private:
 			{
 				kind = Facade::Open;
 			}
-			EmitFacade(f, static_cast<Side>(side), i, j, z, kind, where, k, false);
+			const bool hall = k < 2 && IsHall(where, 1, i, j) && kind == Facade::Solid; // nobody walled up a pane of the entrance
+			EmitFacade(f, static_cast<Side>(side), i, j, z, hall ? Facade::Window : kind, where, k, hall);
 		}
 		if (Stands(where, k + 1, i, j))
 		{
@@ -5953,99 +5955,55 @@ private:
 		AddLitter(g, {200, -350, 0}, {1000, -60, 0}, 9, 572);
 	}
 
-	/** Alder 0. The near doors are shut or buried, so the hall has to be crossed. */
+	/** The entrance of Alder runs through two storeys: storey 1 has no floor over these tiles, and its edge is a gallery behind bars. */
+	static constexpr bool IsHall(Region where, int k, int i, int j) { return where == Region::Alder && k == 1 && i >= 0 && i < 2 && j >= 0 && j < 4; }
+
+	/** Takes everything out of storey 1 that would hang over the entrance, and shuts what would open into the air there. */
+	void OpenHall()
+	{
+		constexpr double Edge = -400.0; // of the floor that stays
+		const Frame up = FloorOf(Region::Alder, 1);
+		const auto over = [&](const Vec3& world)
+		{
+			const Vec3 p = up.ToLocal(world);
+			return p.x > -HalfWidth + WallThickness && p.x < Edge + 10 && p.y > -HalfWidth + WallThickness && p.y < 400 - WallThickness && p.z > -SlabThickness - 1 && p.z < StoreyHeight - SlabThickness - 0.5;
+		};
+		const auto column = [](const Block& b) { return b.Material == Surface::Concrete && std::fabs(b.Half.x - 25) < 0.1 && std::fabs(b.Half.y - 25) < 0.1; };
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.When != Moment::Before && !column(b) && over(b.Box.Origin); }), Blocks.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return over(n.Position); }), Nodes.end());
+		Fires.erase(std::remove_if(Fires.begin(), Fires.end(), [&](const Fire& fire) { return over(fire.Position); }), Fires.end());
+		Props.erase(std::remove_if(Props.begin(), Props.end(), [&](const PropPlace& prop) { return prop.Set < 0 && over(prop.At.Origin); }), Props.end());
+		// The burnt stairs open towards the hall.
+		Add(up, {Edge - 6, -800, -SlabThickness}, {Edge + 6, -400, StoreyHeight - SlabThickness}, Surface::Drywall);
+	}
+
+	/** Alder 0. The near doors are shut or buried, so the hall has to be crossed. What it looks like is in Rooms/Lobby.h. */
 	void BuildLobby()
 	{
 		constexpr int K = 0;
 		ClearFloor(Region::Alder, K);
+		OpenHall();
 		const Frame g = FloorOf(Region::Alder, K);
-		// All the old ways out. The one that is left is in the inner corner of the L, towards the court.
-		const auto shutter = [&](const Vec3& at, const Vec3& out)
-		{
-			const Frame front = OnWall(g, at, out);
-			Add(front, {-200, -6, 0}, {200, 0, 335}, Surface::Steel);
-			for (int n = 0; n < 6; ++n)
-			{
-				Add(front, {-198, 0, 20 + n * 52.0}, {198, 2, 26 + n * 52.0}, Surface::Asphalt);
-			}
-		};
-		shutter({-600, 1180, 0}, {0, -1, 0});
-		shutter({600, 1180, 0}, {0, -1, 0});
-		shutter({1180, 600, 0}, {-1, 0, 0});
-		shutter({1180, -600, 0}, {-1, 0, 0});
-		shutter({-600, -1180, 0}, {0, 1, 0});
+		// Of the old ways out one is buried and three have a shutter down. The one that is left is in the inner corner of the L, towards the court.
 		AddCollapse(g, {410, -1190, 0}, {790, -1040, 0}, 581);
 		AddFire(g.ToWorld({600, -1010, 0}), 45);
 
 		AddWall(g, false, 400, 400, 876, {{600, 130}});
 		AddWall(g, false, 800, 400, 876, {{640, 130}});
 		AddWall(g, true, 876, 400, 800);
-		AddWall(g, false, -400, 0, 1175, {{250, 130}});  // the post room and the way behind it
+		// The post room and the way behind it, and the shafts of four lifts: one is open, one jammed.
+		AddWall(g, false, -400, 0, 1175, {{250, 130}, {Rooms::LiftAt(1), 114}, {Rooms::LiftAt(2), 114}});
+		AddWall(g, false, -606, 400, 1175);
+		AddWall(g, true, 394, -606, -400);
 		AddWall(g, true, 0, -1175, -800, {{-985, 130}});
+		AddWall(g, true, -400, -775, -425, {{-600, Rooms::FireDoors}}); // the burnt stairs
+		AddWall(g, true, 60, -60, 330);  // behind the desk
 		AddWalk(g, Region::Alder, K, {{640, 600}, {600, 470}, {600, 320}, {640, 730}, {640, 880}, {640, 1040}, {200, 960}, {-200, 960}, {-90, 760}, {-90, 560}, {-90, 380}, {-90, 200}, {-100, 0}, {-100, -150}, {-1000, 260}, {-1000, -60}, {-1000, -320}, {-960, -600}, {-600, -960}, {-720, -720}, {-560, -480},
-			{-600, -200}, {-600, 200}, {-600, 330}, {-600, 520}, {300, 230}, {300, -80}, {250, -330}, {250, -480}, {200, -700}, {130, -985}, {-140, -985}, {-380, -985}, {0, -240}, {-280, -300}, {-120, 640}, {700, 0}, {1000, 200}, {1000, -200}, {1040, 600}, {980, 980}});
+			{-600, -200}, {-600, 200}, {-600, 330}, {-600, 520}, {300, 230}, {300, -80}, {250, -330}, {250, -480}, {200, -700}, {130, -985}, {-140, -985}, {-380, -985}, {0, -240}, {-280, -300}, {-120, 640}, {700, 0}, {1000, 200}, {1000, -200}, {1040, 600}, {980, 980},
+			{-230, -86}, {-440, -86}, {-440, -307}, {-230, -197}, {-440, -197}}); // the last ones lead through the gates
 
-		// The reception desk, an L with a lamp and a cup that still steams.
-		Add(g, {-330, -60, 0}, {-280, 330, 110}, Surface::Wood);
-		Add(g, {-280, 280, 0}, {-165, 330, 110}, Surface::Wood);
-		Add(g, {-344, -70, 110}, {-268, 340, 115}, Surface::White);
-		Add(g, {-268, 268, 110}, {-159, 340, 115}, Surface::White);
-		const int desk = Dress(Blocks.size() - 4);
-		for (int n = 0; n < 4; ++n)
-		{
-			Show(desk, PropKind::Reception, Place(g, {-306, -18 + n * 102.0, 0}, -Pi * 0.5), PropPaint::White, {1.02, 1, 1});
-		}
-		Show(desk, PropKind::Reception, Place(g, {-216, 304, 0}, Pi), PropPaint::White, {1.08, 1, 1});
-		Add(g, {-316, 120, 115}, {-294, 142, 146}, Surface::WarmLight);
-		Add(g, {-316, 40, 115}, {-308, 48, 125}, Surface::White);
-		Add(g, {-270, 60, 86}, {-262, 130, 124}, Surface::Light);
-		AddOfficeChair(Place(g, {-200, 90, 0}, 1.2));
-		// Behind it the wall with the keys and the letter boxes.
-		AddWall(g, true, 60, -60, 330);
-		for (int row = 0; row < 3; ++row)
-		{
-			for (int n = 0; n < 5; ++n)
-			{
-				Add(g, {50, 20 + n * 52.0, 90 + row * 40.0}, {53, 66 + n * 52.0, 124 + row * 40.0}, (row * 5 + n) % 7 == 3 ? Surface::WarmLight : Surface::Steel);
-			}
-		}
-		// Seats, planters to crouch behind, and luggage that nobody will fetch.
-		AddSofa(Place(g, {-870, 120, 0}, Pi * 0.5), 110);
-		AddSofa(Place(g, {-1155, 120, 0}, -Pi * 0.5), 110);
-		Add(g, {-1050, 60, 34}, {-970, 160, 38}, Surface::Glass);
-		Add(g, {-1020, 100, 0}, {-1000, 120, 34}, Surface::Steel);
-		for (const FlatPoint& p : {FlatPoint{-780, -120}, FlatPoint{-260, 480}, FlatPoint{480, 60}, FlatPoint{-300, 820}})
-		{
-			Add(g, {p.X - 70, p.Y - 26, 0}, {p.X + 70, p.Y + 26, 72}, Surface::DarkConcrete);
-			AddPlant(Place(g, {p.X - 32, p.Y, 50}), 90);
-			AddPlant(Place(g, {p.X + 30, p.Y, 50}, 1.1), 80);
-		}
-		for (int n = 0; n < 4; ++n)
-		{
-			Add(Place(g, {-1130 + n * 58.0, -860 + n % 2 * 46.0, 0}, n * 0.5), {-26, -13, 0}, {26, 13, 48 + n * 9.0}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Fabric);
-			static constexpr PropPaint Leather[] = {PropPaint::Navy, PropPaint::CarRed, PropPaint::CarBlack, PropPaint::Olive};
-			DressAs(Blocks.size() - 1, PropKind::Suitcase, Place(g, {-1130 + n * 58.0, -860 + n % 2 * 46.0, 0}, n * 0.5), Leather[n], {0.765, 1, (48 + n * 9.0) / 56.0});
-		}
-		// The doors to the court are models, see TowerSkin.h. The glass of one lies on the floor.
-		Add(g, {-760, 240, 0}, {-440, 350, 1.5}, Surface::Rubble);
-		// The post room: parcels to the ceiling.
-		Random post(582);
-		for (int n = 0; n < 8; ++n)
-		{
-			const double x = 420 + n % 4 * 110.0, s = post.Range(28, 48);
-			Add(Place(g, {x, -470 - n / 4 * 95.0, n / 4 * 0.0}, post.Range(-0.2, 0.2)), {-s, -36, 0}, {s, 36, post.Range(50, 150)}, n % 3 == 0 ? Surface::Drywall : Surface::Wood);
-			Frame parcel = Blocks.back().Box;
-			const double high = Blocks.back().Half.z * 2.0;
-			parcel.Origin = parcel.Origin - parcel.Z * (high * 0.5);
-			DressAs(Blocks.size() - 1, PropKind::Carton, parcel, PropPaint::Carton, {s / 50.0, 0.72, high / 100.0});
-		}
-		Add(g, {40, -640, 0}, {90, -450, 190}, Surface::Steel);
-		for (const FlatPoint& p : {FlatPoint{600, 600}, FlatPoint{-600, -240}, FlatPoint{-200, 760}, FlatPoint{240, -620}, FlatPoint{700, 100}})
-		{
-			AddCeilingLamp(g, p.X, p.Y);
-		}
-		AddLitter(g, {-1000, -900, 0}, {-400, 380, 0}, 12, 583);
-		AddShoe(Place(g, {-560, -820, 0}, 1.9), Surface::Fabric);
+		RoomKit kit = KitFor(Region::Alder, K);
+		Rooms::FurnishLobby(kit);
 	}
 
 	/** The boxes since then get a body, and those of glass among them panes that can break. Returns the set of the body. */
@@ -6210,16 +6168,6 @@ private:
 			AddLightBox(OnWall(g, {-150, -1168, 0}, {0, 1, 0}), 65, 60, 190, warm);
 			Add(g, {572, 391.5, 60}, {944, 394, 200}, Surface::White);
 			AddCeilingLamp(g, 850, 352, false, warm);
-		}
-		{
-			// The lobby: the boards with the names of the firms, and what the house wants to sell.
-			const Frame g = FloorOf(Region::Alder, 0);
-			AddLightBox(OnWall(g, {-1166, -245, 0}, {1, 0, 0}), 75, 50, 200, warm);
-			const Frame board = OnWall(g, {-684, -440, 0}, {0, 1, 0}); // it stands free, its back to the doors
-			Add(board, {-46, -10, 0}, {46, 14, 36}, Surface::DarkConcrete);
-			AddLightBox(board, 40, 40, 200, warm);
-			AddLightBox(OnWall(g, {-612, 1171, 0}, {0, -1, 0}), 80, 60, 200, warm);
-			AddLightBox(OnWall(g, {-1166, 1000, 0}, {1, 0, 0}), 75, 40, 190, cold);
 		}
 	}
 
