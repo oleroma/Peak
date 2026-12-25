@@ -590,7 +590,17 @@ private:
 	static double StopsIn(double speed)
 	{
 		const double v = std::min(speed, 900.0);
-		return v < 160.0 ? .08 * v : 12.8 - (v - 160.0) / 2.045 + 566.2 * std::log(2041.0 / (2368.0 - 2.045 * v));
+		if (v < 165.0)
+		{
+			return .066 * v;
+		}
+		if (v < 330.0)
+		{
+			return 10.9 + (v * v - 165.0 * 165.0) / 5000.0;
+		}
+		// The brake falls from 2500 at a jog to 650 at a sprint.
+		const double fast = std::min(v, 620.0);
+		return 27.2 - (fast - 330.0) / 6.379 + 113.2 * std::log(2500.0 / (4605.2 - 6.379 * fast)) + (v * v - fast * fast) / 1300.0;
 	}
 
 	/** Whoever stops out of a run leaves the stride: the weight stays behind the feet until they have caught it. */
