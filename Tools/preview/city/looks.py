@@ -48,6 +48,8 @@ class Shelf:
         self.fires = json.loads((manifest / "fire.json").read_text(encoding="utf-8"))
         source = (root / "Content" / "Python" / "peak_fire.py").read_text(encoding="utf-8")
         self.fire_numbers = {name: ast.literal_eval(re.search(rf"^{name} = (\{{.*?\}})", source, re.M | re.S).group(1)) for name in ("FLAMES", "SMOKE")}
+        source = (root / "Content" / "Python" / "peak_surface.py").read_text(encoding="utf-8")
+        self.rained, self.rain = (ast.literal_eval(re.search(rf"^{name} = (\(.*?\)|[\d.]+)", source, re.M | re.S).group(1)) for name in ("RAINED", "RAIN"))
         self.car_lights, self.shades = level["car_lights"], level["shades"]
         self.glass_finish, self.glow_finish = level["glass_finish"], level["glow_finish"]
         self.eye = level["eye"]
@@ -264,6 +266,8 @@ class Shelf:
             metal = given.get("metallic", own.get("metallic", 1.0 if orm else 0.0))
             if orm:
                 rough, metal = s.saturate(orm[1] * rough), s.saturate(orm[2] * metal)
+            if entry["id"].startswith(self.rained):
+                colour, rough = self.rained_on(s, colour, rough)
             normal = None
             if "normal" in pictures:
                 normal = s.node("ShaderNodeNormalMap", {"Color": s.image(pictures["normal"], uv)[0], "Strength": given.get("normal_strength", 1.0)}).outputs[0]
@@ -284,6 +288,15 @@ class Shelf:
                 surface = s.mix(s.clear(), surface, s.above(hole, 0.3333))
             s.finish(surface)
         return self.once(f"{entry['id']} {name} {fill:.3f}", build)
+
+    def rained_on(self, s, colour, rough):
+        """RAIN_FILM and RAIN_SHADE of peak_surface.py: what lies flat outdoors is damp in patches that are laid over the city."""
+        place = s.node("ShaderNodeNewGeometry")
+        wear, at = self.root / "Assets" / "Built" / "Surfaces" / "Wear.png", s.out(place, "Position", True)
+        near, far = (s.image(wear, at * ((1.0 / size,) * 3))[0][0] for size in (0.97, 4.217))
+        film = s.saturate(1.15 - 4.0 * (far - 0.5) - 1.4 * (near - 0.5)) * s.saturate(s.out(place, "Normal", True)[2] * 5.0 - 3.5) * self.rain
+        dark = s.lerp(1.0, 0.55, film)
+        return s.calc("MULTIPLY", colour, s.join(dark, dark, dark)), s.lerp(rough, 0.34, 0.85 * film)
 
     def mark(self, name):
         """M_Mark and M_MarkCover of peak_assets.py: soot and cracks darken what lies under them, torn plaster hides it."""

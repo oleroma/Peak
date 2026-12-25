@@ -630,7 +630,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 	w.Open('[');
 	for (const Fire& fire : city.Fires)
 	{
-		const FireLight light = LightOfFire(fire.Size);
+		const FireLight light = LightOfFire(fire.Size, RoomAbove(city, fire.Position, 2600.0));
 		if (Length(fire.Position - spot.Eye) > reach + light.Reach)
 		{
 			continue;

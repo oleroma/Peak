@@ -195,7 +195,7 @@ class Importer(unittest.TestCase):
         return sum(type(node).__name__ == "MaterialExpressionTextureSampleParameter2D" for node in self.nodes)
 
     def test_masters_build_and_stay_cheap(self):
-        self.assertEqual(self.samples(self.importer.build_model), 4)  # the glow only counts where it is switched on
+        self.assertEqual(self.samples(self.importer.build_model), 6)  # the glow only counts where it is switched on, and the two of the rain where it fell
         # Assets/render/shader.py counts what is really sampled. Here it is only that a graphics card has 16 samplers, some of which Unreal needs.
         for build, wanted in ((self.importer.build_surface, 6), (self.importer.build_street, 9)):
             self.samples(build)

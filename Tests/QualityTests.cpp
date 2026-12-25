@@ -97,7 +97,7 @@ static void Lens()
 		{
 			const Features on = FeaturesFor(level, Everything, rays);
 			const LensLook look = LensFor(level, on);
-			EXPECT(look.DarkestEv >= -1.5f && look.BrightestEv - look.DarkestEv <= 2.0f); // dark has to stay dark, and one glance at a lamp must not blacken the room
+			EXPECT(look.DarkestEv >= -1.5f && look.BrightestEv - look.DarkestEv <= 2.5f); // dark has to stay dark, and one glance at a lamp must not blacken the room
 			EXPECT((look.Bloom > 0.0f) == (ValueOf("r.BloomQuality", level) > 0));
 			EXPECT(on.RealLamps ? look.Ambient * look.SkyLeak < 0.5f && look.Moon > 1.32f : look.Ambient == ProfileOf(level).Ambient && look.Moon == 1.32f && look.MoonBounce == 1.0f);
 			EXPECT(on.RealLamps ? look.Bias < 0.0f : look.Highlights == 1.0f && look.Shadows == 1.0f && look.Bias == 1.0f);

@@ -61,7 +61,7 @@ inline LampLight LightOfLamp(const LampLook& look, const Vec3& half, bool cosy =
 	}
 	else
 	{
-		light.Candela = cosy ? 88.0 : 140.0;
+		light.Candela = cosy ? 75.0 : 115.0;
 		light.Reach = cosy ? 1050.0 : 1200.0;
 		light.Colour = cosy ? Vec3{1.0, 0.76, 0.48} : Vec3{1.0, 0.92, 0.80};
 		// Like office lamps with a grid: a pool of light under each, and an edge on the wall above which it gets dark. LightField has it dark
@@ -273,16 +273,28 @@ inline std::vector<WindowLight> WindowLightsOf(const CityLayout& city)
 	return lights;
 }
 
-/** A fire of this radius in cm, as one soft ball of light in the upper half of its flames: any lower, and it burns the ground white. Under a ceiling it stays below it. */
+constexpr double OpenFire = 3.0; // times as much light as the same fire in a room, whose eyes are used to less
+
+/** A fire of this radius in cm, as one soft ball of light in the upper half of its flames: any lower, and it burns the ground white. Under a ceiling, which is `above` over it, it stays below it. */
 struct FireLight
 {
 	double Candela, Radius, Height, Reach;
 	Vec3 Colour;
 };
 
-inline FireLight LightOfFire(double radius)
+inline FireLight LightOfFire(double radius, double above = LowRoom)
 {
 	const double size = radius / 90.0;
-	return {130.0 * std::pow(size, 1.6), radius * 0.45, std::max(std::min(radius * 1.6, 200.0), radius * 0.9), std::min(900.0 + 900.0 * size, 6000.0), {1.0, 0.42, 0.12}};
+	FireLight fire{130.0 * std::pow(size, 1.6), radius * 0.45, std::max(std::min(radius * 1.6, 200.0), radius * 0.9), 900.0 + 900.0 * size, {1.0, 0.42, 0.12}};
+	if (above > LowRoom)
+	{
+		// In the open the flames stand twice as high, and the wet road, the cars and the smoke take up their light from far away.
+		fire.Candela *= OpenFire;
+		fire.Radius *= 1.5;
+		fire.Height *= 1.25;
+		fire.Reach *= 2.2;
+	}
+	fire.Reach = std::min(fire.Reach, 6000.0);
+	return fire;
 }
 }

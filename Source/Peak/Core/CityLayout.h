@@ -5140,8 +5140,8 @@ private:
 		AddWallLamp(OnWall(g, {300, DoorSide + 6, 0}, {0, 1, 0}), true);
 		AddWallLamp(OnWall(g, {760, DoorSide + 6, 0}, {0, 1, 0}), true);
 		AddWallLamp(OnWall(g, {-450, RoomSide - 6, 0}, {0, -1, 0}), true);
-		AddCeilingLamp(g, 150, -295);
-		AddCeilingLamp(g, -900, -295);
+		AddCeilingLamp(g, 150, -295, false, Surface::WarmLight); // nobody hangs office lamps in a hotel
+		AddCeilingLamp(g, -900, -295, false, Surface::WarmLight);
 		const Frame trolley = Place(g, {-260, -366, 0});
 		Add(trolley, {-52, -24, 14}, {52, 24, 18}, Surface::Steel);
 		Add(trolley, {-52, -24, 18}, {-30, 24, 98}, Surface::Fabric); // the laundry sack
@@ -5210,8 +5210,8 @@ private:
 		DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(g, {-1000, -605, 0}), PropPaint::Wood, {0.95, 0.95, 0.533});
 		Add(Place(g, {-1000, -610, 40}, 0.3), {-14, -20, 0}, {14, 20, 1.5}, Surface::White);
 		AddPlant(Place(g, {-1110, -460, 0}), 130);
-		AddCeilingLamp(g, -700, -600);
-		AddCeilingLamp(g, 700, 600);
+		AddCeilingLamp(g, -700, -600, false, Surface::WarmLight);
+		AddCeilingLamp(g, 700, 600, false, Surface::WarmLight);
 		AddPlant(Place(g, {450, 450, 0}), 120);
 		AddLitter(g, {-900, -350, 0}, {900, -240, 0}, 10, 512);
 	}
