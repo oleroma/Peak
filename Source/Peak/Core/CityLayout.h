@@ -3650,6 +3650,11 @@ private:
 			{
 				continue;
 			}
+			const bool step = b.Material == Surface::Concrete && std::fabs(b.Half.x - 14) < 0.1 && std::fabs(b.Half.y - 94) < 0.1 && std::fabs(b.Half.z - 18) < 0.1;
+			if (step) // the second one of a flight begins at the height of the floor, but hangs between its neighbours in the open well
+			{
+				continue;
+			}
 			bool held = false;
 			for (int n = 0; n < 9 && !held; ++n)
 			{
