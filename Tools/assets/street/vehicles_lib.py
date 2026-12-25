@@ -72,6 +72,13 @@ def span(objects):
     return p.min(0), p.max(0)
 
 
+def only(o, name):
+    """One material for the whole object, the same one for every object that asks for this name."""
+    o.data.materials.clear()
+    o.data.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
+    o.data.polygons.foreach_set("material_index", numpy.zeros(len(o.data.polygons), numpy.int32))
+
+
 def whole(o, distance=0.0005):
     """Joins the points that the file format has split along the seams of the picture."""
     b = bmesh.new()
@@ -108,6 +115,23 @@ def split(o, choose, name):
     return made
 
 
+def weld(o, distance=0.00005):
+    """Joins the points that lie on each other, but every face keeps its corners' normals: the same look from a third of the file."""
+    n = numpy.empty(len(o.data.loops) * 3, numpy.float32)
+    o.data.corner_normals.foreach_get("vector", n)
+    kept = o.data.attributes.new("kept", "FLOAT_VECTOR", "CORNER")
+    kept.data.foreach_set("vector", n)
+    b = bmesh.new()
+    b.from_mesh(o.data)
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=distance)
+    b.to_mesh(o.data)
+    b.free()
+    n = numpy.empty(len(o.data.loops) * 3, numpy.float32)
+    o.data.attributes["kept"].data.foreach_get("vector", n)
+    o.data.attributes.remove(o.data.attributes["kept"])
+    o.data.normals_split_custom_set(n.reshape(-1, 3).tolist())
+
+
 def islands(o):
     """The number of its loose piece for each face, points at the same place counted as one."""
     p = numpy.round(points(o), 4)
@@ -131,11 +155,27 @@ def islands(o):
 
 
 def solid(o, thickness):
-    """A sheet becomes a closed pane, `thickness` in cm, growing inwards."""
+    """A sheet becomes a closed pane, `thickness` in cm, growing inwards. Sheets that had a second one for their back lose it first."""
     whole(o)
+    b = bmesh.new()
+    b.from_mesh(o.data)
+    b.verts.ensure_lookup_table()
+    known, again = {}, []
+    for f in b.faces:
+        key = frozenset(v.index for v in f.verts)
+        if key in known:
+            again.append(f)
+        known[key] = f
+    bmesh.ops.delete(b, geom=again, context="FACES_ONLY")
+    b.normal_update()
+    way = sum((f.calc_center_median() * f.calc_area() for f in b.faces), V()) / max(sum(f.calc_area() for f in b.faces), 1e-9)
+    if sum(f.normal.dot(V((way.x, way.y, 0))) * f.calc_area() for f in b.faces) < 0:  # panes look away from the middle of the car
+        bmesh.ops.reverse_faces(b, faces=b.faces)
+    b.to_mesh(o.data)
+    b.free()
     lib.select([o])
     m = o.modifiers.new("solid", "SOLIDIFY")
-    m.thickness, m.offset, m.use_even_offset, m.use_rim = thickness / 100, -1, True, True
+    m.thickness, m.offset, m.use_even_offset, m.use_rim = thickness / 100, -1, False, True
     bpy.ops.object.modifier_apply(modifier="solid")
 
 
@@ -285,7 +325,11 @@ class Vehicle:
             c, d = (a + b) / 2, k[2]
             to = [c[0] * k[0] + at[0], c[1] * k[1] + at[1], c[2] * k[2] + at[2]]
             self.move(Matrix(((d, 0, 0, to[0] - c[0] * d), (0, k[1], 0, to[1] - c[1] * k[1]), (0, 0, d, to[2] - c[2] * d), (0, 0, 0, 1))), w)
-        print(f"{self.name}: stretched by {k[0] / k[2]:.3f} {k[1] / k[2]:.3f} against its height", flush=True)
+        rolls = []
+        for w in wheels:
+            a, b = span(w)
+            rolls.append([round(float(x), 1) for x in ((a[0] + b[0]) * 50, (a[1] + b[1]) * -50, (b[2] - a[2]) * 50, (b[1] - a[1]) * 100)])
+        print(f"{self.name}: stretched by {k[0] / k[2]:.3f} {k[1] / k[2]:.3f} against its height, wheels (x, y, radius, width) {sorted(rolls)}", flush=True)
         return k
 
     def slice_out(self, x0, x1, objects=None):
@@ -351,7 +395,7 @@ class Vehicle:
             n = numpy.empty(len(q.data.vertices) * 3, numpy.float32)
             q.data.vertices.foreach_get("normal", n)
             q.data.vertices.foreach_set("co", (points(q) + n.reshape(-1, 3) * out / 100).reshape(-1))
-            lib.one_material(q, slot)
+            only(q, slot)
             made.append(q)
         return self.part("Lamps", made)
 
@@ -501,6 +545,7 @@ class Vehicle:
                 self._dress(o)
             o = lib.join(objects, name or self.name)
             st.tidy(o)
+            weld(o)
             out.append(o)
         files, materials = {}, {}
         if self.tiles:

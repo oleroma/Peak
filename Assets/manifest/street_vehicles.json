@@ -10,12 +10,12 @@
   "files": [
    {
     "path": "Street/BoxLorry/BoxLorry.glb",
-    "sha256": "6022a1c9f29b91f5119bbe4491456db1f9822f7963da42c6298e120302058e57",
-    "bytes": 857120
+    "sha256": "353fe53d5a09a672a8dc9e890c3fc6d55ee607e3325fe3063bfa146f22dae263",
+    "bytes": 815052
    },
    {
     "path": "Street/BoxLorry/BoxLorry_color.jpg",
-    "sha256": "85e0ea6809089ec13165c1679dba1d0e42f91d4c3b23aade535acbc4f8aeb396",
+    "sha256": "b4e0ec44bc534c63e26ffea6c3d941ee35edb46f046fdc587bc5bddfc0e82c91",
     "bytes": 395134
    },
    {
@@ -25,8 +25,8 @@
    },
    {
     "path": "Street/BoxLorry/BoxLorry_orm.jpg",
-    "sha256": "3a53fdbcd48f9a57eef865913bfe5bbe74d9b0e9d123edac611ec44d47bd5a83",
-    "bytes": 103276
+    "sha256": "1a1f90456b153cb2859d1b915c3274d4af863e3669172fb8b0334a1a949f5232",
+    "bytes": 103290
    }
   ],
   "main": "Street/BoxLorry/BoxLorry.glb",
@@ -112,7 +112,7 @@
    0.12
   ],
   "max_texture": 4096,
-  "triangles": 23434,
+  "triangles": 23276,
   "box_cm": [
    [
     -310.0,
@@ -137,13 +137,13 @@
   "files": [
    {
     "path": "Street/CarPolice/CarPolice.glb",
-    "sha256": "7d0988966953408d711978ab1696af2073e433b12cb9911530a5b69c91ac056e",
-    "bytes": 1360652
+    "sha256": "4f27b8f0b9df84b1b294817e2b80b51b2daa55f9f0b681f36fcfc5d61d5b5b61",
+    "bytes": 1356396
    },
    {
     "path": "Street/CarPolice/CarPolice_color.jpg",
-    "sha256": "29ad8ca4ef9f5562fcf3dc6e2242b6d1095d3ed12a37b626e55b2c66d4f5a99f",
-    "bytes": 358494
+    "sha256": "a64e47320e92422eb0d3954f650ce87b0071f61ef8c4495268adff72a1a4f253",
+    "bytes": 358501
    },
    {
     "path": "Street/CarPolice/CarPolice_normal.jpg",
@@ -152,8 +152,8 @@
    },
    {
     "path": "Street/CarPolice/CarPolice_orm.jpg",
-    "sha256": "2eadf94942a842cdca636025609b63ba982b376d6fc8007abab4a095e1d4cdb5",
-    "bytes": 465454
+    "sha256": "7686552bf86a378baeeaa435f5247a68a9ef1cb03ed0a25e320643c3abeae467",
+    "bytes": 465322
    }
   ],
   "main": "Street/CarPolice/CarPolice.glb",
@@ -243,12 +243,12 @@
   "box_cm": [
    [
     -245.0,
-    -92.0,
+    -100.4,
     0.0
    ],
    [
     257.1,
-    92.0,
+    100.4,
     162.3
    ]
   ]
@@ -264,13 +264,13 @@
   "files": [
    {
     "path": "Street/CarSaloon/CarSaloon.glb",
-    "sha256": "6eab2c01313004ca5c621fabdb3139760c103628f70abcc47246cb1b105f8f2c",
-    "bytes": 8824640
+    "sha256": "022310049ecd167ddca5f16dbcdc0cbb433f4ffb1dd0afe5f19ff66c7fa14bad",
+    "bytes": 7295080
    },
    {
     "path": "Street/CarSaloon/CarSaloon_color.jpg",
-    "sha256": "eed97659fee0994fc0f048de10b8592a20d98a670a5d3ad773e2b470dafcc2e9",
-    "bytes": 301797
+    "sha256": "dd94aad4dd4a74f8ec8409182fef8f595aee7a4432365838b7032d2cc1fb5109",
+    "bytes": 301792
    },
    {
     "path": "Street/CarSaloon/CarSaloon_normal.jpg",
@@ -279,8 +279,8 @@
    },
    {
     "path": "Street/CarSaloon/CarSaloon_orm.jpg",
-    "sha256": "6d19e92dcd20341e11ea33e2b2dec331b25c202d551ee437e58e961370972fbe",
-    "bytes": 283202
+    "sha256": "1ed6bc099acde5de1f6432f8d5e3c008c915218372d9cbdd4243db6bd27642fb",
+    "bytes": 283194
    }
   ],
   "main": "Street/CarSaloon/CarSaloon.glb",
@@ -339,7 +339,7 @@
    0.12
   ],
   "max_texture": 4096,
-  "triangles": 250552,
+  "triangles": 210318,
   "box_cm": [
    [
     -222.0,
@@ -347,7 +347,7 @@
     -0.0
    ],
    [
-    222.5,
+    222.4,
     100.2,
     142.0
    ]
@@ -364,13 +364,13 @@
   "files": [
    {
     "path": "Street/CarTaxi/CarTaxi.glb",
-    "sha256": "7c0ff69cc6e93af86020d63de1743c70143ae0dafdbb26ed601d789dd8622ae8",
-    "bytes": 2591552
+    "sha256": "a0373c4d3b7ddbd79eefb4ae191a417898064f359991368e6408c74daf5da1f5",
+    "bytes": 2578232
    },
    {
     "path": "Street/CarTaxi/CarTaxi_color.jpg",
-    "sha256": "53dbfb9b0931ccd33ba2383a62379e92b6f84ff260c5298853d35398732713ec",
-    "bytes": 295711
+    "sha256": "f4e27c602e22fe695415a3eba4fc576ac64804158e05904b9b365ae66312fc5f",
+    "bytes": 295674
    },
    {
     "path": "Street/CarTaxi/CarTaxi_normal.jpg",
@@ -379,8 +379,8 @@
    },
    {
     "path": "Street/CarTaxi/CarTaxi_orm.jpg",
-    "sha256": "3f1731eb96142a93c56ee3aa3a7510fb6da70cb45bc9c6f18aeb66f73c3dea42",
-    "bytes": 331323
+    "sha256": "7532bbc0d4b8234a0c6b5a1349df84c0c875277a8dcad2c4ab2afdcdaa564336",
+    "bytes": 331236
    }
   ],
   "main": "Street/CarTaxi/CarTaxi.glb",
@@ -453,17 +453,259 @@
    0.12
   ],
   "max_texture": 4096,
-  "triangles": 87046,
+  "triangles": 86263,
   "box_cm": [
    [
     -248.1,
-    -108.5,
+    -106.1,
     -0.0
    ],
    [
     245.3,
-    108.5,
+    106.1,
     179.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/CityBus",
+  "kind": "static_mesh",
+  "title": "Transit Bus | Two Service Doors (variant)",
+  "author": "kurtismedia",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/80ccd0ba61af4c0cbc862db81b85a3e1",
+  "changes": "Mirrored for driving on the right, scaled to our size, far fewer triangles, painted white and blue, panes and lamps separated",
+  "files": [
+   {
+    "path": "Street/CityBus/CityBus.glb",
+    "sha256": "ffe5d9046f9501cc9d720a831824530fd19b0724f6a48be3f719beacd1ac9667",
+    "bytes": 8465984
+   },
+   {
+    "path": "Street/CityBus/CityBus_color.jpg",
+    "sha256": "ea7c7ee257aa73a533771900571d17cc53c90777b0226c1de9c3499974e0a175",
+    "bytes": 869
+   },
+   {
+    "path": "Street/CityBus/CityBus_orm.jpg",
+    "sha256": "d9c81157fc419e0a3e4805d075387e5c95b5e9a94a2c0c6c63b5a2d547108d2f",
+    "bytes": 894
+   }
+  ],
+  "main": "Street/CityBus/CityBus.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/CityBus/CityBus_color.jpg",
+    "orm": "Street/CityBus/CityBus_orm.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampRoom": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     4.5,
+     4.2,
+     3.6
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 223020,
+  "box_cm": [
+   [
+    -561.2,
+    -141.6,
+    -0.0
+   ],
+   [
+    578.1,
+    141.9,
+    308.1
+   ]
+  ]
+ },
+ {
+  "id": "Street/DeliveryVan",
+  "kind": "static_mesh",
+  "title": "Mercedes-Benz Sprinter",
+  "author": "Savelliy 07",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/152f62800be34652af0545487129ca2e",
+  "changes": "Mirrored, scaled to our size, badges removed, the side door opened, the hold lined, lit and loaded, panes and lamps separated",
+  "files": [
+   {
+    "path": "Street/DeliveryVan/DeliveryVan.glb",
+    "sha256": "53b14f4834d59972e299f973cbd68bb25fa3dd3a5e22f8d9be29f28fc6cae7bc",
+    "bytes": 5416068
+   },
+   {
+    "path": "Street/DeliveryVan/DeliveryVan_color.jpg",
+    "sha256": "43fb03350d8ec6c23a32968b5952319b8ecc217c43ceac48529e1c3d1a1e3912",
+    "bytes": 794
+   },
+   {
+    "path": "Street/DeliveryVan/DeliveryVan_orm.jpg",
+    "sha256": "fe4e2eafa959346dc84cfb037de9b3477996573f459682ae67c930e919770f1d",
+    "bytes": 811
+   }
+  ],
+  "main": "Street/DeliveryVan/DeliveryVan.glb",
+  "parts": {
+   "Lamps": "Lamps",
+   "Windows": "Windows"
+  },
+  "materials": {
+   "Body": {
+    "color": "Street/DeliveryVan/DeliveryVan_color.jpg",
+    "orm": "Street/DeliveryVan/DeliveryVan_orm.jpg"
+   },
+   "LampAmber": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     2.0,
+     0.15
+    ]
+   },
+   "LampRed": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     0.16,
+     0.08
+    ]
+   },
+   "LampRoom": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     4.5,
+     4.2,
+     3.6
+    ]
+   },
+   "LampWhite": {
+    "tint": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     8.2,
+     6.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 4096,
+  "triangles": 101509,
+  "box_cm": [
+   [
+    -250.0,
+    -112.3,
+    -0.0
+   ],
+   [
+    250.0,
+    112.6,
+    232.0
    ]
   ]
  }
