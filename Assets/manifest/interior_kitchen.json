@@ -1,0 +1,1194 @@
+[
+ {
+  "id": "Interior/BarCounter",
+  "kind": "static_mesh",
+  "title": "Bar counter",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Dark Wood, Rock 08, Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BarCounter/BarCounter.glb",
+    "sha256": "44ae5b2e101253da3a8997f2fdecef9789be3340922c73938276078066fb2347",
+    "bytes": 126884
+   },
+   {
+    "path": "Interior/BarCounter/BarCounter_color.jpg",
+    "sha256": "a3aec4c3ce65e29221282bdc855878b7382790a2bfce1e02694b8efbd41f52ce",
+    "bytes": 571533
+   },
+   {
+    "path": "Interior/BarCounter/BarCounter_normal.jpg",
+    "sha256": "e0670a25d4a8fde9bd9bc1633e2acccbbcac501ed35a7fcdaca1e2fd35e1b844",
+    "bytes": 357022
+   },
+   {
+    "path": "Interior/BarCounter/BarCounter_orm.jpg",
+    "sha256": "b31f68ce843110092e07435a014a32298594be1d17fb80b922eaa5bb6d24c1cc",
+    "bytes": 441127
+   }
+  ],
+  "main": "Interior/BarCounter/BarCounter.glb",
+  "materials": {
+   "BarCounter": {
+    "color": "Interior/BarCounter/BarCounter_color.jpg",
+    "normal": "Interior/BarCounter/BarCounter_normal.jpg",
+    "orm": "Interior/BarCounter/BarCounter_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3370,
+  "box_cm": [
+   [
+    -60.0,
+    -32.5,
+    0.0
+   ],
+   [
+    60.0,
+    32.5,
+    110.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      -32.5,
+      104.0
+     ],
+     [
+      60.0,
+      32.5,
+      110.0
+     ]
+    ],
+    [
+     "Rubble",
+     [
+      -60.0,
+      7.0,
+      0.0
+     ],
+     [
+      60.0,
+      12.5,
+      104.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -60.0,
+      -31.5,
+      78.0
+     ],
+     [
+      60.0,
+      7.0,
+      87.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -60.0,
+      -29.0,
+      45.0
+     ],
+     [
+      60.0,
+      7.0,
+      47.4
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -60.0,
+      -29.0,
+      0.0
+     ],
+     [
+      60.0,
+      7.0,
+      11.4
+     ]
+    ]
+   ],
+   "sight": 4200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BarCounterEnd",
+  "kind": "static_mesh",
+  "title": "Bar counter end",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BarCounterEnd/BarCounterEnd.glb",
+    "sha256": "fb635a267097fbaf05b8c0fc8c4e9737bf867479422ecf89f5b436ef03a286fa",
+    "bytes": 9972
+   },
+   {
+    "path": "Interior/BarCounterEnd/BarCounterEnd_color.jpg",
+    "sha256": "8c383781c86815662a7f4571d394e11aef8bd866d69b6390eff6b438403ca480",
+    "bytes": 60522
+   },
+   {
+    "path": "Interior/BarCounterEnd/BarCounterEnd_normal.jpg",
+    "sha256": "451409f5f1b7cb45daee5d445221d404a7de498876d14ab252ef890f210f0d89",
+    "bytes": 6868
+   },
+   {
+    "path": "Interior/BarCounterEnd/BarCounterEnd_orm.jpg",
+    "sha256": "21a38dcdd86ba01272f61ecada7aa08522d94c25f34c22f863ae962bb72f503a",
+    "bytes": 36776
+   }
+  ],
+  "main": "Interior/BarCounterEnd/BarCounterEnd.glb",
+  "materials": {
+   "BarCounterEnd": {
+    "color": "Interior/BarCounterEnd/BarCounterEnd_color.jpg",
+    "normal": "Interior/BarCounterEnd/BarCounterEnd_normal.jpg",
+    "orm": "Interior/BarCounterEnd/BarCounterEnd_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 264,
+  "box_cm": [
+   [
+    -4.7,
+    -33.2,
+    0.0
+   ],
+   [
+    4.7,
+    33.2,
+    110.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -4.7,
+      -33.2,
+      0.0
+     ],
+     [
+      4.7,
+      33.2,
+      110.6
+     ]
+    ]
+   ],
+   "sight": 3800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BarStoolPadded",
+  "kind": "static_mesh",
+  "title": "B07B7BDFQ4",
+  "author": "Amazon.com (Amazon Berkeley Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07B7BDFQ4",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/BarStoolPadded/BarStoolPadded.glb",
+    "sha256": "b650be95d087d50615da4596ab5ecad8eb96dfa75e24543fa96e754f02f7fca4",
+    "bytes": 100576
+   },
+   {
+    "path": "Interior/BarStoolPadded/color.jpg",
+    "sha256": "5bc9573fcee40e5d7bfca7fdeae3b9a18896cb5ab59fb3f9b56524febf31351e",
+    "bytes": 122598
+   },
+   {
+    "path": "Interior/BarStoolPadded/normal.jpg",
+    "sha256": "7df929042b8734a0b25b7f9eeb8c6f56a231a2579ff376511bc28e0dcde124dc",
+    "bytes": 163674
+   },
+   {
+    "path": "Interior/BarStoolPadded/orm.jpg",
+    "sha256": "377621286917703913dba3a56bf20c7c02fcb3c66f82668ef3ae8aabe6ad791a",
+    "bytes": 102511
+   }
+  ],
+  "main": "Interior/BarStoolPadded/BarStoolPadded.glb",
+  "materials": {
+   "AECCLMDABDCAAAAAFMBAAAAAAAAAKFHNEHMO": {
+    "color": "Interior/BarStoolPadded/color.jpg",
+    "normal": "Interior/BarStoolPadded/normal.jpg",
+    "orm": "Interior/BarStoolPadded/orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2998,
+  "box_cm": [
+   [
+    -25.0,
+    -18.0,
+    0.0
+   ],
+   [
+    25.0,
+    18.0,
+    76.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BarStoolWood",
+  "kind": "static_mesh",
+  "title": "Bar stool wood",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BarStoolWood/BarStoolWood.glb",
+    "sha256": "088dbd2641a8baf3175ca0b6ac45905137d7d7654ace7bf646195ff83868242d",
+    "bytes": 44196
+   },
+   {
+    "path": "Interior/BarStoolWood/BarStoolWood_color.jpg",
+    "sha256": "08858a560cc4573b37d2cfd639c2000260e21d39f431503d769050d173096838",
+    "bytes": 193109
+   },
+   {
+    "path": "Interior/BarStoolWood/BarStoolWood_normal.jpg",
+    "sha256": "06b4b0a1c65ec5d6081804a886246dce7b95ed16b36a81db5ea4bb8dd574c484",
+    "bytes": 37094
+   },
+   {
+    "path": "Interior/BarStoolWood/BarStoolWood_orm.jpg",
+    "sha256": "9d97f65409367c3064e0ca686701843bf1c18fd72fd6b8887e5fb9b32ff2a7bf",
+    "bytes": 95957
+   }
+  ],
+  "main": "Interior/BarStoolWood/BarStoolWood.glb",
+  "materials": {
+   "BarStoolWood": {
+    "color": "Interior/BarStoolWood/BarStoolWood_color.jpg",
+    "normal": "Interior/BarStoolWood/BarStoolWood_normal.jpg",
+    "orm": "Interior/BarStoolWood/BarStoolWood_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1268,
+  "box_cm": [
+   [
+    -21.5,
+    -19.9,
+    0.0
+   ],
+   [
+    21.5,
+    19.9,
+    76.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -19.0,
+      -18.0,
+      70.0
+     ],
+     [
+      19.0,
+      18.0,
+      76.0
+     ]
+    ]
+   ],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CandleGlass",
+  "kind": "static_mesh",
+  "title": "Candle glass",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CandleGlass/CandleGlass.glb",
+    "sha256": "b3553ae8abb4c571aae4f22c9eda01b36580c900a416e987ada80121d5e593ea",
+    "bytes": 39172
+   },
+   {
+    "path": "Interior/CandleGlass/CandleGlass_color.jpg",
+    "sha256": "bd692e7bd9e29f484f1dede020c1b85cd567a8888ced88f02bfbb0194abb7955",
+    "bytes": 4880
+   },
+   {
+    "path": "Interior/CandleGlass/CandleGlass_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/CandleGlass/CandleGlass_orm.jpg",
+    "sha256": "66d42baa5dab024b02317da4c149fad3ff6a275550029599814762cac7025f24",
+    "bytes": 5645
+   }
+  ],
+  "main": "Interior/CandleGlass/CandleGlass.glb",
+  "materials": {
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "CandleGlass": {
+    "color": "Interior/CandleGlass/CandleGlass_color.jpg",
+    "normal": "Interior/CandleGlass/CandleGlass_normal.jpg",
+    "orm": "Interior/CandleGlass/CandleGlass_orm.jpg"
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.6,
+     0.2
+    ],
+    "glow": [
+     12,
+     6,
+     1.8
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 632,
+  "box_cm": [
+   [
+    -4.5,
+    -4.5,
+    0.0
+   ],
+   [
+    4.5,
+    4.5,
+    11.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ChairDining",
+  "kind": "static_mesh",
+  "title": "Dining Chair 02",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dining_chair_02",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/ChairDining/ChairDining.glb",
+    "sha256": "6357e1c1de663aba5d2d637b8b8fd3257a0c5fb3fb4254341520432aaf61262e",
+    "bytes": 123140
+   },
+   {
+    "path": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_diff_1k.jpg",
+    "sha256": "343990f764790da1149485a422dee2bc6797945a6af06a37d02d7a7de041acf5",
+    "bytes": 91518
+   },
+   {
+    "path": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_nor_gl_1k.jpg",
+    "sha256": "348703512ca1215f8389e9108419c2d1a46537663db25f423c3ef900d20cfe61",
+    "bytes": 119612
+   },
+   {
+    "path": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/dining_chair_02/dining_chair_02_arm_1k.jpg",
+    "sha256": "0a81c0c886baa1e65d94fb6fb90ab4751bee319888ecf1c428ae62042d8a5b15",
+    "bytes": 162630
+   }
+  ],
+  "main": "Interior/ChairDining/ChairDining.glb",
+  "materials": {
+   "dining_chair_02": {
+    "color": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_diff_1k.jpg",
+    "normal": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_nor_gl_1k.jpg",
+    "orm": "DecorSources/polyhaven/dining_chair_02/textures/dining_chair_02_arm_1k.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3500,
+  "box_cm": [
+   [
+    -21.7,
+    -28.9,
+    0.0
+   ],
+   [
+    21.7,
+    28.8,
+    97.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ChairWicker",
+  "kind": "static_mesh",
+  "title": "Chair wicker",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ChairWicker/ChairWicker.glb",
+    "sha256": "e2a2d95eefaa2808d435d509a1a2d1e196a601b16c9eee3cc1645238f725cc36",
+    "bytes": 24948
+   },
+   {
+    "path": "Interior/ChairWicker/ChairWicker_color.jpg",
+    "sha256": "f49e1c06a93d79150c4b400c45e6d975e99eade741e638cecbfe4ee59ee1ff1d",
+    "bytes": 323238
+   },
+   {
+    "path": "Interior/ChairWicker/ChairWicker_orm.jpg",
+    "sha256": "714019b3ef9baa563b2845c69489b5616027e437eebc2cf4e6610f6c228d4e17",
+    "bytes": 74693
+   },
+   {
+    "path": "Interior/ChairWicker/ChairWicker_normal.jpg",
+    "sha256": "df16aa642d1ad71cdcbac13b0067bf611d087cbf495d760267df1067867312be",
+    "bytes": 514430
+   }
+  ],
+  "main": "Interior/ChairWicker/ChairWicker.glb",
+  "materials": {
+   "ChairWicker": {
+    "color": "Interior/ChairWicker/ChairWicker_color.jpg",
+    "orm": "Interior/ChairWicker/ChairWicker_orm.jpg",
+    "normal": "Interior/ChairWicker/ChairWicker_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 744,
+  "box_cm": [
+   [
+    -24.3,
+    -32.4,
+    0.0
+   ],
+   [
+    24.3,
+    27.8,
+    105.3
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -24.0,
+      -24.0,
+      29.0
+     ],
+     [
+      24.0,
+      27.0,
+      48.0
+     ]
+    ],
+    [
+     "Fabric",
+     [
+      -23.0,
+      -32.0,
+      48.0
+     ],
+     [
+      23.0,
+      -20.0,
+      105.0
+     ]
+    ]
+   ],
+   "sight": 3600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PendantBulb",
+  "kind": "static_mesh",
+  "title": "Pendant bulb",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PendantBulb/PendantBulb.glb",
+    "sha256": "6e3fab8aab4e73514df36ad76cdd9f77ee202584c2a49faa934199f630472916",
+    "bytes": 70172
+   },
+   {
+    "path": "Interior/PendantBulb/PendantBulb_color.jpg",
+    "sha256": "49dc28f3e4b1c8a31e95d44b06694d023b2383d482faf300758d772903aaae87",
+    "bytes": 17075
+   },
+   {
+    "path": "Interior/PendantBulb/PendantBulb_normal.jpg",
+    "sha256": "794c5489f6ab428de0b2980f0784fc62147e5c16bc39da311c6caf1d54d3d059",
+    "bytes": 5709
+   },
+   {
+    "path": "Interior/PendantBulb/PendantBulb_orm.jpg",
+    "sha256": "ec06170025e3b5d77e48531ccdacae94e4b4eb75e443b494762a68cc042d61c3",
+    "bytes": 15691
+   }
+  ],
+  "main": "Interior/PendantBulb/PendantBulb.glb",
+  "materials": {
+   "PendantBulb": {
+    "color": "Interior/PendantBulb/PendantBulb_color.jpg",
+    "normal": "Interior/PendantBulb/PendantBulb_normal.jpg",
+    "orm": "Interior/PendantBulb/PendantBulb_orm.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.55,
+     0.15
+    ],
+    "glow": [
+     12,
+     5.5,
+     1.3
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1336,
+  "box_cm": [
+   [
+    -5.0,
+    -5.0,
+    -80.0
+   ],
+   [
+    5.0,
+    5.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PlaceSettingClean",
+  "kind": "static_mesh",
+  "title": "Place setting clean",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PlaceSettingClean/PlaceSettingClean.glb",
+    "sha256": "21623a5d25e2ba1a0ef8418911cd435ff54b098c034436f0a9293695f8f2b2a2",
+    "bytes": 133476
+   },
+   {
+    "path": "Interior/PlaceSettingClean/PlaceSettingClean_color.jpg",
+    "sha256": "519fd410be97670a7fba5b1687083cf1dbd6fb326fdd16f19227ddef37c4eae8",
+    "bytes": 32651
+   },
+   {
+    "path": "Interior/PlaceSettingClean/PlaceSettingClean_normal.jpg",
+    "sha256": "54a4df3893abc4286f6d07fe039a6a62a02ec57634d5e42d8cccac0954732b56",
+    "bytes": 4144
+   },
+   {
+    "path": "Interior/PlaceSettingClean/PlaceSettingClean_orm.jpg",
+    "sha256": "cf5f6b4d6a049e5c05c8d95b985b47d52c6026e8b8267c79113652b717093ba4",
+    "bytes": 32978
+   }
+  ],
+  "main": "Interior/PlaceSettingClean/PlaceSettingClean.glb",
+  "materials": {
+   "PlaceSettingClean": {
+    "color": "Interior/PlaceSettingClean/PlaceSettingClean_color.jpg",
+    "normal": "Interior/PlaceSettingClean/PlaceSettingClean_normal.jpg",
+    "orm": "Interior/PlaceSettingClean/PlaceSettingClean_orm.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3164,
+  "box_cm": [
+   [
+    -21.5,
+    -19.0,
+    -0.1
+   ],
+   [
+    21.6,
+    15.3,
+    21.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TableCloth",
+  "kind": "static_mesh",
+  "title": "Table cloth",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TableCloth/TableCloth.glb",
+    "sha256": "66eaf18a81d3925da161f3ea4e28979606577c82525703c0eeaa19dc7b8818b1",
+    "bytes": 255264
+   },
+   {
+    "path": "Interior/TableCloth/TableCloth_color.jpg",
+    "sha256": "9767e52ca2d21b18e02925bd7230bb350d1b9d5be2e1b0d857649dede85dd122",
+    "bytes": 122510
+   },
+   {
+    "path": "Interior/TableCloth/TableCloth_normal.jpg",
+    "sha256": "35a4f72be5910786aef9df55985fa4d245d0e7937941c76cb7c225afaa340e64",
+    "bytes": 91070
+   },
+   {
+    "path": "Interior/TableCloth/TableCloth_orm.jpg",
+    "sha256": "59ae017649db86ad74fa44bf1c6d8b56607c27baccaff291cf9a81106216a6ba",
+    "bytes": 131705
+   }
+  ],
+  "main": "Interior/TableCloth/TableCloth.glb",
+  "materials": {
+   "TableCloth": {
+    "color": "Interior/TableCloth/TableCloth_color.jpg",
+    "normal": "Interior/TableCloth/TableCloth_normal.jpg",
+    "orm": "Interior/TableCloth/TableCloth_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5716,
+  "box_cm": [
+   [
+    -42.2,
+    -42.3,
+    0.0
+   ],
+   [
+    43.1,
+    43.6,
+    75.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -40.0,
+      -40.0,
+      70.0
+     ],
+     [
+      40.0,
+      40.0,
+      75.2
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      70.0
+     ]
+    ]
+   ],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TableClothRound",
+  "kind": "static_mesh",
+  "title": "Table cloth round",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TableClothRound/TableClothRound.glb",
+    "sha256": "b074b82bf95b7f86da4cc17da30f7cc2c6f3230e22247d9a982375791c9d7787",
+    "bytes": 275920
+   },
+   {
+    "path": "Interior/TableClothRound/TableClothRound_color.jpg",
+    "sha256": "ea39290d242d710ca0e221e125e9eec35d456a2925e5dc343385246d775ba67f",
+    "bytes": 135397
+   },
+   {
+    "path": "Interior/TableClothRound/TableClothRound_normal.jpg",
+    "sha256": "4dae0270f7a097b7c52004a3068d3f682afe2a713d32df5d8311a756690e6737",
+    "bytes": 83020
+   },
+   {
+    "path": "Interior/TableClothRound/TableClothRound_orm.jpg",
+    "sha256": "bbbe8bbcbbfa8982456deaea1f3749f0a8fe6fdd59e74de7f01e6e4f46880146",
+    "bytes": 132003
+   }
+  ],
+  "main": "Interior/TableClothRound/TableClothRound.glb",
+  "materials": {
+   "TableClothRound": {
+    "color": "Interior/TableClothRound/TableClothRound_color.jpg",
+    "normal": "Interior/TableClothRound/TableClothRound_normal.jpg",
+    "orm": "Interior/TableClothRound/TableClothRound_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7468,
+  "box_cm": [
+   [
+    -61.4,
+    -61.8,
+    -6.5
+   ],
+   [
+    60.8,
+    61.2,
+    75.6
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -60.0,
+      -25.0,
+      70.0
+     ],
+     [
+      60.0,
+      25.0,
+      75.2
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -43.0,
+      -43.0,
+      70.0
+     ],
+     [
+      43.0,
+      43.0,
+      75.2
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -25.0,
+      -60.0,
+      70.0
+     ],
+     [
+      25.0,
+      60.0,
+      75.2
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      70.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TableDark",
+  "kind": "static_mesh",
+  "title": "Table dark",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/kitchen_shapes.py",
+  "changes": "Made by us, with the CC0 textures Lacquered Cherry Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TableDark/TableDark.glb",
+    "sha256": "8746b739e293689c54d30fb8d26717aae09789f0c6a9cece07859e37523ffc22",
+    "bytes": 55936
+   },
+   {
+    "path": "Interior/TableDark/TableDark_color.jpg",
+    "sha256": "317b67feb88d2edc9a058b3ca580ef45d05c69a0d77f2e06881cbd60b06bacec",
+    "bytes": 174071
+   },
+   {
+    "path": "Interior/TableDark/TableDark_normal.jpg",
+    "sha256": "dddf7c83427b35d7946262e779fc544b73f3a7981777cffbb3507debdc087c19",
+    "bytes": 25360
+   },
+   {
+    "path": "Interior/TableDark/TableDark_orm.jpg",
+    "sha256": "b4b340a619a6508452a89d5fcbb284b06e15db931edc67012ccb0a02fe880816",
+    "bytes": 119737
+   }
+  ],
+  "main": "Interior/TableDark/TableDark.glb",
+  "materials": {
+   "TableDark": {
+    "color": "Interior/TableDark/TableDark_color.jpg",
+    "normal": "Interior/TableDark/TableDark_normal.jpg",
+    "orm": "Interior/TableDark/TableDark_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1536,
+  "box_cm": [
+   [
+    -70.0,
+    -40.0,
+    0.0
+   ],
+   [
+    70.0,
+    40.0,
+    75.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -70.0,
+      -40.0,
+      70.0
+     ],
+     [
+      70.0,
+      40.0,
+      75.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -62.0,
+      -33.0,
+      0.0
+     ],
+     [
+      -52.0,
+      -23.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      52.0,
+      -33.0,
+      0.0
+     ],
+     [
+      62.0,
+      -23.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -62.0,
+      23.0,
+      0.0
+     ],
+     [
+      -52.0,
+      33.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      52.0,
+      23.0,
+      0.0
+     ],
+     [
+      62.0,
+      33.0,
+      70.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -54.0,
+      -3.5,
+      12.0
+     ],
+     [
+      54.0,
+      3.5,
+      20.0
+     ]
+    ]
+   ],
+   "sight": 4900,
+   "shadow": true
+  }
+ }
+]
