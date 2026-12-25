@@ -1425,7 +1425,8 @@
    "Dust": 0.18,
    "Vary": 0.12,
    "PlainRoughness": 1.0,
-   "Mixed": 0
+   "Mixed": 0,
+   "Roughness": 1.25
   },
   "files": [
    {
@@ -1477,7 +1478,8 @@
    "Dust": 0.18,
    "Vary": 0.25,
    "PlainRoughness": 1.0,
-   "Mixed": 0
+   "Mixed": 0,
+   "Roughness": 1.25
   },
   "files": [
    {
@@ -1739,7 +1741,8 @@
     2.902,
     2.742,
     2.694
-   ]
+   ],
+   "Roughness": 1.5
   },
   "files": [
    {
@@ -1799,7 +1802,8 @@
     0.532,
     0.544,
     0.64
-   ]
+   ],
+   "Roughness": 1.5
   },
   "files": [
    {
