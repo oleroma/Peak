@@ -1412,7 +1412,7 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 			All += Track.ZoneDamage[Index];
 			Where = Track.ZoneDamage[Index] > Track.ZoneDamage[Where] ? Index : Where;
 		}
-		Stride.Hit(static_cast<Zone>(Where), Peak::ToCore(BodyFrame().InverseTransformVectorNoScale(WorldDirection)), FMath::Clamp(0.3 + All / 40.0, 0.3, 1.3));
+		Stride.Hit(static_cast<Zone>(Where), Peak::ToCore(BodyFrame().InverseTransformVectorNoScale(WorldDirection)), FMath::Clamp(0.3 + All / 40.0, 0.3, 1.3), CutBy(Track));
 	}
 	const auto Roll = [] { return static_cast<double>(FMath::FRand()); };
 	if (!Vitals.Alive())
