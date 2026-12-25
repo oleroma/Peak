@@ -235,12 +235,13 @@ void APeakCharacter::Step(double Dt)
 	Pose.FallDeg = MoveTowards(Pose.FallDeg, Can.Conscious ? 0.0 : 90.0, 120.0 * Dt);
 	Pose.Lean.AngleDeg = MoveTowards(Pose.Lean.AngleDeg, Clamp(Intent.LeanTargetDeg, -LeanPose::FullLeanDeg * Can.LeanLimit, LeanPose::FullLeanDeg * Can.LeanLimit), 420.0 * Can.LeanSpeed * Dt);
 
-	// Legs, as the engine moves the bots.
+	// Legs, as UPeakMovement moves them.
 	const bool bLow = Intent.bCrouch || !Can.CanStand;
-	const double Most = (bLow ? 170.0 : Intent.bSprint && Can.CanSprint && Intent.Move.X > 0.5 && !Intent.bAim ? 620.0 : 330.0 * (Intent.Move.X < -0.1 ? 0.75 : 1.0)) * Can.MoveSpeed * Lerp(1.0, 0.6, Ads);
+	const double Most = (bLow ? GuardLegs::Crouch : Intent.bSprint && Can.CanSprint && Intent.Move.X > 0.5 && !Intent.bAim ? GuardLegs::Run : GuardLegs::Walk * (Intent.Move.X < -0.1 ? 0.75 : 1.0)) * Can.MoveSpeed * Lerp(1.0, 0.6, Ads);
 	const FVector Wish = FRotator(0.0, Rotation.Yaw, 0.0).RotateVector(FVector(Intent.Move.X, Intent.Move.Y, 0.0)).GetClampedToMaxSize(1.0) * Most;
-	Velocity += (Wish - Velocity).GetClampedToMaxSize((Wish.Size() > Velocity.Size() ? 1700.0 : 2500.0) * Dt);
-	Velocity.Z = 0.0;
+	Legs.Guard = !IsPlayerControlled();
+	const Vec3 Next = Can.Conscious ? Legs.Update({Velocity.X, Velocity.Y, 0.0}, {Wish.X, Wish.Y, 0.0}, Gun.Spec().LoadedMassKg, Dt) : Vec3{};
+	Velocity = FVector(Next.x, Next.y, 0.0);
 	const BlockIndex& Ground = APeakGameMode::Only->City()->Ground;
 	const FVector Before = Feet;
 	const auto Go = [&](const FVector& Move)
