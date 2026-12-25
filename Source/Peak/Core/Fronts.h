@@ -16,6 +16,7 @@ struct FrontLot
 	int Kit = 0;
 	unsigned Seed = 0;
 	bool LitShops = false;
+	bool Upper = false; // the part of a tall house that steps back: it stands on a roof and has no shops
 };
 struct FrontPlan
 {
