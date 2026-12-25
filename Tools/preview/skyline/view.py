@@ -2,6 +2,7 @@
 
     python3 Tools/preview/skyline/view.py out.jpg --eye 3690 0 10605 --yaw 0            from the top floor of Birch
     python3 Tools/preview/skyline/view.py --ambient                                    how bright the sky is that the sky light sees
+    python3 Tools/preview/skyline/view.py --light sky.npy --size 4096 2048             the light of everything around the eye, in cd/m2
 
 It cuts the shader code out of Content/Python/peak_skyline.py and compiles it for the processor (hlsl.h), so the picture follows
 from the formulas of the game. Needs clang++, numpy and pillow.
@@ -93,6 +94,7 @@ def main():
     parser.add_argument("--samples", type=int, default=4)
     parser.add_argument("--time", type=float, default=30)
     parser.add_argument("--ambient", action="store_true")
+    parser.add_argument("--light", type=pathlib.Path, help="write what lies around the plan as light instead, laid out as Blender wants a sky")
     parser.add_argument("--build", type=pathlib.Path, default=pathlib.Path("/tmp/peak_skyline"))
     parser.add_argument("options", nargs="*", help="name=value: hour=0..1, ev, arena=0, corner=1 for the ground plan to come, after=0, mains=0, flash=1")
     given = parser.parse_args()
@@ -100,14 +102,17 @@ def main():
         given.options.insert(0, given.out)
         given.out = None
     program = prepare(given.build)
-    raw = given.build / f"picture_{given.out and pathlib.Path(given.out).stem}.raw"
-    options = [*given.options, *(["ambient_only=1", "arena=0"] if given.ambient else [])]
+    raw = given.light.with_suffix(".raw") if given.light else given.build / f"picture_{given.out and pathlib.Path(given.out).stem}.raw"
+    options = [*given.options, *(["ambient_only=1", "arena=0"] if given.ambient else []), *(["around=1", "arena=0"] if given.light else [])]
     subprocess.run(["nice", "-n", "10", str(program), str(given.build), str(raw), str(given.size[0]), str(given.size[1]), str(given.samples), str(given.time), str(given.fov),
                     *(str(v) for v in given.eye), str(given.yaw), str(given.pitch), *options], check=True)
     if given.ambient:
         return
     picture = np.fromfile(raw, np.float32).reshape(given.size[1], given.size[0], 3)
     raw.unlink()
+    if given.light:
+        np.save(given.light, picture)
+        return
     Image.fromarray((np.clip(picture, 0, 1) * 255 + 0.5).astype(np.uint8)).save(given.out, quality=93)
 
 

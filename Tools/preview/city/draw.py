@@ -3,7 +3,7 @@
     /opt/bl/bin/python Tools/preview/city/draw.py s01_office_1 office.png --draft
     /opt/bl/bin/python Tools/preview/city/draw.py --eye 4290 560 9525 --at 4290 260 9525 --fov 90 here.png
 
-It needs Blender's Python module (pip install bpy numpy pillow) and g++. README.md beside this file says the rest.
+It needs Blender's Python module (pip install bpy numpy pillow), g++ and clang++. README.md beside this file says the rest.
 """
 import argparse
 import hashlib
@@ -60,10 +60,32 @@ def read_level(options):
         place = [options.spot]
     with tempfile.TemporaryDirectory() as folder:
         file = pathlib.Path(folder) / "level.json"
-        subprocess.run([str(tool), str(file), *place, str(options.reach)], check=True)
+        subprocess.run([str(tool), str(file), *place, str(options.reach), str(options.hour)], check=True)
         level = json.loads(file.read_text(encoding="utf-8"))
     level["fov"] = options.fov or level["fov"]
     return level
+
+
+def look_around(level, options):
+    """Everything beyond the ground plan as the eye sees it, and the dome of the sky alone, drawn with the shaders of the game."""
+    build = CACHE / f"skyline_{hashlib.sha256(str(ROOT).encode()).hexdigest()[:8]}"  # every working copy has shaders of its own
+    lights = []
+    with tempfile.TemporaryDirectory() as folder:
+        for only_dome, wide in ((0, 2048 if options.draft else 4096), (1, 256)):
+            file = pathlib.Path(folder) / f"light{only_dome}.npy"
+            subprocess.run([sys.executable, str(ROOT / "Tools" / "preview" / "skyline" / "view.py"), "--light", str(file), "--eye", *(str(value) for value in level["eye"]),
+                            "--size", str(wide), str(wide // 2), "--samples", "2", "--build", str(build), f"hour={options.hour}", f"dome={only_dome}", f"threads={options.threads}"], check=True)
+            lights.append(np.load(file))
+    rows = len(lights[1])
+    share = np.maximum(np.sin((0.5 - (np.arange(rows) + 0.5) / rows) * 2.0 * math.pi), 0.0)  # of the ground's light, from every height
+    level["sky"]["mean"] = (lights[1].mean(1) * share[:, None]).sum(0) / share.sum()
+    return lights
+
+
+def as_sky(name, light):
+    picture = bpy.data.images.new(name, light.shape[1], light.shape[0], float_buffer=True, is_data=True)
+    picture.pixels.foreach_set(np.concatenate([light[::-1], np.ones((*light.shape[:2], 1), np.float32)], 2).ravel())
+    return picture
 
 
 # ---------------------------------------------------------------- boxes
@@ -450,15 +472,13 @@ def draw_moon(shelf):
     show("Moon", light, way.to_track_quat("-Z", "Y").to_matrix().to_4x4())
 
 
-# ---------------------------------------------------------------- the city behind the arena
+# ---------------------------------------------------------------- the lights of the cars
 
-WINDOW = (1.3, 0.75, 0.32)
-DISTRICTS = {0: ("Lit", 0.10, WINDOW, 0.10, 0.0), 1: ("Dark", 0.07, WINDOW, 0.006, 0.0), 2: ("Burning", (0.06, 0.055, 0.05), (2.2, 0.7, 0.12), 0.2, 1.0)}
-CAR_LIGHTS = {0: (2.5, 2.3, 1.9), 1: (1.8, 0.12, 0.05), 2: (3.0, 1.1, 0.1)}
+CAR_LIGHTS = {1: (1.8, 0.12, 0.05), 2: (3.0, 1.1, 0.1)}
 
 
 def only_seen(thing):
-    """It throws no shadow and no light, as in the game, where the far city has a material without light."""
+    """It throws no shadow and no light, as in the game."""
     thing.visible_shadow = thing.visible_diffuse = False
     return thing
 
@@ -474,50 +494,15 @@ def plain_boxes(name, at, axes, half, material):
     return only_seen(show(name, mesh))
 
 
-def card(name, foot, middle, width, height, make):
-    """APeakSkyline::AddCard: it faces the arena. make gets the way it goes to the right."""
-    to_arena = np.array([middle[0] - foot[0], -foot[1], 0.0])
-    to_arena /= np.linalg.norm(to_arena)
-    right = np.array([to_arena[1], -to_arena[0], 0.0])
-    low, high = foot - right * width * 0.5, foot + right * width * 0.5
-    up = np.array([0.0, 0.0, height])
-    mesh = quads(name, np.stack([low, high, high + up, low + up]) * FLIP * 0.01)
-    corner_layer(mesh, "Card", [(0, 0), (1, 0), (1, 1), (0, 1)])
-    mesh.materials.append(make(right))
-    only_seen(show(name, mesh))
-
-
-def draw_far(level, shelf, made):
-    far = level["far"]
-    middle = np.array(far["middle"])
-    rows = np.array(far["blocks"])
-    pitch, yaw, roll = np.radians(rows[:, 8]), np.radians(rows[:, 9]), np.radians(rows[:, 7])
-    (sp, sy, sr), (cp, cy, cr) = np.sin([pitch, yaw, roll]), np.cos([pitch, yaw, roll])
-    axes = np.stack([np.stack([cp * cy, cp * sy, sp], 1), np.stack([sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, -sr * cp], 1),
-                     np.stack([-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp], 1)], 1)  # FRotationMatrix
-    for kind, (name, colour, window, lit, fire) in DISTRICTS.items():
-        these = rows[:, 0] == kind
-        if these.any():
-            plain_boxes(name, rows[these, 1:4], axes[these], rows[these, 4:7], shelf.district(name, colour, window, lit, fire))
-    wide = far["reach"] * 1.4
-    plain_boxes("Ground", middle[None] - (0.0, 0.0, 20.0), np.eye(3)[None], np.array([[wide, wide, 20.0]]), shelf.district("Ground", 0.03, WINDOW, 0.0, 0.0))
-    lights = np.array(far["lights"])
+def draw_cars(level, shelf, made):
+    bulbs = np.array(level["bulbs"])
     for kind, colour in CAR_LIGHTS.items():
-        these = lights[lights[:, 0] == kind]
+        these = bulbs[bulbs[:, 0] == kind]
         if len(these):
             plain_boxes(f"CarLight{kind}", these[:, 1:4], these[:, 4:13].reshape(-1, 3, 3), these[:, 13:16] * 0.5, shelf.bulb(f"CarLight{kind}", colour))
-    for beam in far["beams"]:
+    for beam in level["beams"]:
         light = light_like(made, "SPOT", 260.0, (1.0, 0.88, 0.7), 1500.0, spot_size=math.radians(68.0), spot_blend=0.7, shadow_soft_size=0.1)
         show("Beam", light, turned(np.array(beam[:3]) * FLIP, np.array(beam[3:]) * FLIP, (0.0, 0.0, 1.0)))
-    for number, (x, y, z, width, height, heat, seed) in enumerate(far["fires"]):
-        card("Smoke", np.array([x, y, z]), middle, width, height, lambda right: shelf.column(number, z, height, heat, seed, 0.7 * right[0]))
-    for number, (bearing, strength) in enumerate(((0.4, 0.15), (2.6, 0.11), (4.4, 0.18))):
-        foot = middle + np.array([math.cos(bearing), math.sin(bearing), 0.0]) * 125000.0
-        card("Glow", foot, middle, 190000.0, 42000.0, lambda right: shelf.horizon(number, tuple(v * strength for v in (1.0, 0.34, 0.09)), middle[2], 42000.0))
-    high, half = 90000.0, 8.0e5
-    mesh = quads("Pall", (np.array([(-half, -half, high), (half, -half, high), (half, half, high), (-half, half, high)]) + (middle[0], 0.0, 0.0)) * FLIP * 0.01)
-    mesh.materials.append(shelf.pall(middle, far["fires"]))
-    only_seen(show("Pall", mesh))
 
 
 # ---------------------------------------------------------------- the picture
@@ -580,6 +565,7 @@ def main():
     parser.add_argument("--size", type=int, nargs=2)
     parser.add_argument("--samples", type=int)
     parser.add_argument("--reach", type=float, default=4000.0, help="cm around the eye that are drawn")
+    parser.add_argument("--hour", type=float, default=0.0, help="0 is deep night, 1 the blue hour, as peak.Hour in the game")
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--ev", type=float, default=-0.6, help="exposure as EV100, higher is darker")
     parser.add_argument("--noisy", action="store_true", help="without the noise filter")
@@ -597,6 +583,7 @@ def main():
 
     started = time.time()
     level = read_level(options)
+    around, dome = look_around(level, options)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     shelf = looks.Shelf(ROOT, level)
     draw_blocks(level, shelf)
@@ -606,9 +593,9 @@ def main():
     lights = {}
     draw_lamps(level, lights)
     draw_fires(level, shelf, lights)
-    draw_far(level, shelf, lights)
+    draw_cars(level, shelf, lights)
     draw_moon(shelf)
-    shelf.sky()
+    shelf.sky(as_sky("Around", around), as_sky("Dome", dome))
     set_camera(level, size)
     ready = time.time()
     light = render(options, size)
