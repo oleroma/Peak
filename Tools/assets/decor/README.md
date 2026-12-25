@@ -29,6 +29,7 @@ holds the places, `Source/Peak/Core/DecorModels.h` (written by `decor.py table`)
 | `solid` | the boxes that stop people and bullets: `[["Wood", [x0, y0, z0], [x1, y1, z1]], ...]`, or `"Wood"` for one box around everything. Without it the model is only looked at |
 | `sight` | how far it is drawn in cm, from its size if absent |
 | `shadow` | whether it throws one, from its size if absent |
+| `light` | the light a lamp gives while there is power: `{"at": [0, 0, 148], "share": 1.0, "color": [1, 0.62, 0.32]}`. `at` is a point just outside the bulb, `share` the strength beside a normal table lamp (`ShadeCandela` in `Core/Lamps.h`), `reach` in cm follows from it if absent |
 | `pictures` | for our own shapes: `{"oak": "polyhaven/oak_veneer_01"}` |
 | `title` | for the credits |
 
@@ -36,7 +37,8 @@ Lengths are centimetres, x to the right for whoever looks at the thing, **y towa
 
 `home_shapes.py`: a function gets the pictures and returns `(shape, looks, (width, height))`, as in `../props_shapes.py`, with the
 tools of `../props_lib.py`. `shape.parts` other than the body, such as `Glow` and `Glass`, become slots of that name with the
-numbers from `materials`.
+numbers from `materials`; `shape.pictures = {"Glow": {"emissive": image}}` gives such a slot a picture. A shape with a method
+`finish(name, looks, size, folder, materials)` bakes itself and returns `(object, materials)`: cloth with its folds, for example.
 
 ## Slots that the game treats specially
 

@@ -37,7 +37,7 @@ AGENT = "peak-asset-fetch/1.0"  # Poly Haven asks programs to name themselves
 SURFACES = ("Concrete", "DarkConcrete", "Drywall", "Glass", "Steel", "Asphalt", "Wood", "Rubble", "Fabric", "White")
 ANCHORS = ("middle", "back", "wall", "ceiling", "keep")
 RULES = ("keep", "flat", "drop", "Glass")
-FIELDS = {"from", "file", "shape", "yaw", "tilt", "size", "scale", "anchor", "tris", "texture", "pick", "drop", "materials", "solid", "sight", "shadow", "title", "pictures", "note", "smooth"}
+FIELDS = {"from", "file", "shape", "yaw", "tilt", "size", "scale", "anchor", "tris", "texture", "pick", "drop", "materials", "solid", "sight", "shadow", "title", "pictures", "note", "smooth", "light"}
 
 
 # ---------------------------------------------------------------- sources
@@ -480,6 +480,15 @@ def solids(how, low, high):
     return [[surface, [round(float(v), 1) for v in a], [round(float(v), 1) for v in b]] for surface, a, b in given]
 
 
+def lamp(how):
+    """The light a model gives while there is power: how strong as a share of a normal table lamp (ShadeCandela in Core/Lamps.h)."""
+    given = how["light"]
+    if set(given) - {"at", "share", "reach", "color"} or "at" not in given:
+        raise SystemExit(f"a light has at, share, reach and color, not {sorted(given)}")
+    share = given.get("share", 1.0)
+    return {"at": given["at"], "share": share, "reach": given.get("reach", round(min(1400, max(200, 700 * share**0.5)))), "color": given.get("color", [1.0, 0.62, 0.32])}
+
+
 def sight(size):
     """How far a thing of this size is worth drawing, in centimetres: a mug 12 m, a chair 32 m, a wardrobe 60 m."""
     return int(min(6000, max(1100, 35 * max(size))) / 100) * 100
@@ -527,7 +536,7 @@ def build(set_name, name):
     size = [y - x for x, y in zip(low, high)]
     entry = {"id": f"Interior/{name}", "kind": "static_mesh", **credit, "files": listed, "main": rel(main), "materials": fields, "place": {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]},
              "lods": [1.0, 0.4, 0.12] if count > 8000 else [1.0, 0.45, 0.15] if count > 2500 else [1.0, 0.4] if count > 700 else [1.0], "max_texture": how.get("texture", 1024), "triangles": count, "box_cm": [low, high],
-             "decor": {"solid": solids(how, low, high), "sight": how.get("sight", sight(size)), "shadow": how.get("shadow", max(size) > 30)}}
+             "decor": {"solid": solids(how, low, high), "sight": how.get("sight", sight(size)), "shadow": how.get("shadow", max(size) > 30), **({"light": lamp(how)} if "light" in how else {})}}
     note = DOWNLOADED / "DecorSources" / "entries" / set_name / f"{name}.json"
     note.parent.mkdir(parents=True, exist_ok=True)
     note.write_text(json.dumps(entry, ensure_ascii=False), encoding="utf-8")
@@ -585,7 +594,9 @@ def table(options=None):
     for entry in sorted(rows, key=lambda entry: entry["id"]):
         decor = entry["decor"]
         boxes = ", ".join(f"{{Surface::{surface}, {corner(low)}, {corner(high)}}}" for surface, low, high in decor.get("solid", []))
-        lines.append(f'\t\t{{"{entry["id"]}", {corner(entry["box_cm"][0])}, {corner(entry["box_cm"][1])}, {number(decor.get("sight", 3200))}, {"true" if decor.get("shadow", True) else "false"}, {{{boxes}}}}}')
+        light = decor.get("light")
+        shines = f"{{{corner(light['at'])}, {number(light['share'])}, {number(light['reach'])}, {corner(light['color'])}}}" if light else "{}"
+        lines.append(f'\t\t{{"{entry["id"]}", {corner(entry["box_cm"][0])}, {corner(entry["box_cm"][1])}, {number(decor.get("sight", 3200))}, {"true" if decor.get("shadow", True) else "false"}, {{{boxes}}}, {shines}}}')
     text = """// Written by Tools/assets/decor/decor.py table from Assets/manifest. Do not edit by hand.
 #pragma once
 
