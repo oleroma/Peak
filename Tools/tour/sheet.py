@@ -1,18 +1,24 @@
 """Makes the results of a tour (-PeakTour, see README.md) easy to look at.
 
-    python Tools/tour/sheet.py Saved/Tour/NAME                    one tour
-    python Tools/tour/sheet.py --before OLD Saved/Tour/NAME       every picture beside the one from before
-    python Tools/tour/sheet.py Saved/Tour/NAME_High Saved/Tour/NAME_Low
+    python Tools/tour/sheet.py Saved/Tour/NAME/High Saved/Tour/NAME/Low
+    python Tools/tour/sheet.py --before OLD Saved/Tour/NAME/High
 
-OLD may be the folder of another tour or any folder with pictures of the same names, jpg or png. Everything lands in the
-folder of each tour: summary.txt, contact.jpg, pairs_1.jpg and so on, and switches_PLACE.jpg. Pictures need Pillow
-(pip install pillow). Without it only summary.txt is written, which the Python inside Unreal can do too.
+The first writes Saved/Tour/NAME/tour.html: every place on every level side by side, how fast it is, how much video memory
+it takes, the settings, and what went wrong. OLD puts older pictures beside them: the folder of another tour or any folder with
+pictures of the same names, jpg or png. Without it the last earlier tour on the same level is taken. summary.txt in the
+folder of each tour says the same in words, for reading in a terminal.
+
+With Pillow (pip install pillow) there are also pictures to send around: contact.jpg, pairs_1.jpg and so on, and
+switches_PLACE.jpg. The page needs no Pillow, so the Python inside Unreal can write it too.
 """
 import argparse
 import csv
+import html
+import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 try:
     from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageStat
@@ -30,7 +36,8 @@ def read_table(path):
     if not path.is_file():
         return []
     with path.open(encoding="utf-8-sig", newline="") as file:
-        return list(csv.DictReader(file))
+        # A game that fell over may leave half a line at the end.
+        return [row for row in csv.DictReader(file) if None not in row.values()]
 
 
 def number(row, name):
@@ -63,7 +70,7 @@ def read_about(folder):
 def pictures_in(folder):
     """The pictures of the places by name. Those of the switches and the fights are left out."""
     found = {}
-    for path in sorted(folder.iterdir()):
+    for path in sorted(folder.iterdir()) if folder.is_dir() else []:
         if path.suffix.lower() in PICTURES and re.match(r"[a-z]\d\d_", path.stem):
             found[path.stem] = path
     return found
@@ -81,6 +88,20 @@ class Tour:
         self.places = read_table(self.folder / "tour.csv")
         self.switches = read_table(self.folder / "switches.csv")
         self.fights = read_table(self.folder / "fight.csv")
+
+    def level(self):
+        return self.head.get("level") or self.folder.name
+
+    def settings(self):
+        """The engine's variables on this level by name."""
+        return dict(line.split(" = ", 1) for line in self.parts.get("engine settings", []) if " = " in line)
+
+    def complaint(self):
+        """What went wrong, in a sentence, or nothing."""
+        if not self.head:
+            return "wrote nothing. The game did not start or fell over at once; its log says why (build/logs)."
+        result = self.head.get("result", "")
+        return "" if result == "complete" else "did not get to the end: %s." % (result or "it does not say why")
 
     def title(self):
         wanted = ("level", "resolution", "graphics card", "commit", "date")
@@ -145,6 +166,14 @@ def table(rows, right):
     return ["  ".join(cell.rjust(widths[i]) if i >= right else cell.ljust(widths[i]) for i, cell in enumerate(row)).rstrip() for row in rows]
 
 
+def memory(row):
+    """How much of the card the game holds, of what Windows allows it."""
+    used, allowed = number(row, "video_mb"), number(row, "video_limit_mb")
+    if not known(used) or used <= 0.0:
+        return ""
+    return "%.1f of %.1f GB" % (used / 1024.0, allowed / 1024.0) if known(allowed) and allowed > 0.0 else "%.1f GB" % (used / 1024.0)
+
+
 def summary(tour):
     lines = [tour.title(), "=" * len(tour.title()), ""]
     result = tour.head.get("result", "no about.txt")
@@ -155,8 +184,8 @@ def summary(tour):
 
     lines += ["", "Fights: five guards, 30 seconds, frames a second"]
     if tour.fights:
-        rows = [["", "average", "median", "worst 1 %", "worst 0.1 %", "GPU ms", "longest ms", "guards"]]
-        rows += [[row["fight"], row["fps"], row["median_fps"], row["worst1_fps"], row["worst01_fps"], row["gpu_ms"], row["longest_ms"], row["guards"]] for row in tour.fights]
+        rows = [["", "average", "median", "worst 1 %", "worst 0.1 %", "GPU ms", "longest ms", "guards", "video memory"]]
+        rows += [[row["fight"], row["fps"], row["median_fps"], row["worst1_fps"], row["worst01_fps"], row["gpu_ms"], row["longest_ms"], row["guards"], memory(row)] for row in tour.fights]
         lines += table(rows, 1)
     else:
         lines.append("not measured")
@@ -288,26 +317,131 @@ def draw_switches(tour):
             sheet.save(tour.folder / ("switches_%s.jpg" % place))
 
 
+STYLE = """
+body { background: #161618; color: #ebebeb; font: 15px/1.5 "Segoe UI", "DejaVu Sans", sans-serif; margin: 24px; }
+h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 32px 0 8px; } p { margin: 4px 0; color: #b4b4ba; }
+table { border-collapse: collapse; margin: 8px 0; } td, th { padding: 4px 14px 4px 0; text-align: right; font-weight: normal; white-space: nowrap; }
+td:first-child, th:first-child { text-align: left; } th { color: #96969b; border-bottom: 1px solid #3a3a3e; }
+.bad { color: #ff8a70; } .good { color: #8fd694; } .changed { color: #ffb054; }
+.places { display: grid; gap: 4px 12px; margin-bottom: 24px; } .places h3 { grid-column: 1 / -1; font-size: 15px; margin: 8px 0 0; }
+figure { margin: 0; } img { width: 100%; display: block; background: #0c0c0d; } figcaption { color: #96969b; font-size: 13px; }
+summary { cursor: pointer; margin-top: 16px; } pre { white-space: pre-wrap; color: #b4b4ba; font-size: 12px; }
+"""
+
+
+def cells(row, kind="td"):
+    """One line of a table. A cell is text, or text and the name of its colour."""
+    line = ""
+    for cell in row:
+        words, colour = cell if isinstance(cell, tuple) else (cell, "")
+        line += "<%s%s>%s</%s>" % (kind, ' class="%s"' % colour if colour else "", html.escape(str(words)), kind)
+    return "<tr>%s</tr>" % line
+
+
+def speeds(tour):
+    """The lines of one level: its fights, then its places."""
+    for row in tour.fights:
+        worst = number(row, "worst1_fps")
+        colour = "" if tour.level() != "High" or not known(worst) else "good" if worst >= 60.0 else "bad"
+        yield [tour.level(), "fight, " + row["fight"], row["fps"], (row["worst1_fps"], colour), row["worst01_fps"], row["longest_ms"], row["gpu_ms"], memory(row)]
+    timed = [row for row in tour.places if known(number(row, "frame_ms"))]
+    if timed:
+        slowest = max(timed, key=lambda row: number(row, "frame_ms"))
+        yield [tour.level(), "all %d places" % len(timed), "%.1f" % average([number(row, "fps") for row in timed]), "", "", "", "%.2f" % average([number(row, "gpu_ms") for row in timed]), ""]
+        yield [tour.level(), "slowest, " + slowest["place"], slowest["fps"], slowest["worst1_fps"], slowest["worst01_fps"], slowest["longest_ms"], slowest["gpu_ms"], memory(slowest)]
+
+
+def draw_page(tours, before, path):
+    """One page for all levels, which any browser opens."""
+    def figure(picture, caption):
+        if not picture:
+            return "<figure><figcaption>%s: no picture</figcaption></figure>" % html.escape(caption)
+        link = quote(Path(os.path.relpath(picture, path.parent)).as_posix())
+        return '<figure><a href="%s"><img src="%s" loading="lazy" alt=""></a><figcaption>%s</figcaption></figure>' % (link, link, html.escape(caption))
+
+    first = next((tour for tour in tours if tour.head), tours[0])
+    body = ["<h1>Peak, the tour through the city</h1>"]
+    body.append("<p>%s</p>" % html.escape(", ".join(first.head[name] for name in ("date", "graphics card", "driver", "resolution", "commit") if first.head.get(name))))
+    for tour in tours:
+        if tour.complaint():
+            body.append('<p class="bad">%s %s</p>' % (html.escape(tour.level()), html.escape(tour.complaint())))
+
+    body.append("<h2>How fast</h2><p>Frames a second. High should keep 60 in the worst 1 % of a fight.</p><table>")
+    body.append(cells(["", "", "average", "worst 1 %", "worst 0.1 %", "longest frame, ms", "GPU, ms", "video memory"], "th"))
+    body += [cells(row) for tour in tours for row in speeds(tour)] + ["</table>"]
+
+    for tour in tours:
+        costs, noise = switch_costs(tour)
+        measured = [(name, cost) for name, cost in costs.items() if cost["gpu"]]
+        if measured:
+            body.append("<h2>What each feature costs on %s</h2><p>Milliseconds of the graphics card that go away without it. Less than %.2f is noise.</p><table>" % (html.escape(tour.level()), max(entry["gpu"] for entry in noise.values())))
+            body.append(cells(["", "average"] + [short(place) for place in noise], "th"))
+            for name, cost in sorted(measured, key=lambda entry: -average(entry[1]["gpu"].values())):
+                body.append(cells([name, "%.2f" % average(cost["gpu"].values())] + ["%.2f" % cost["gpu"][place] if place in cost["gpu"] else "" for place in noise]))
+            body.append("</table>")
+
+    names = []
+    for tour in tours:
+        names += [name for name in [row["place"] for row in tour.places] + list(pictures_in(tour.folder)) if name not in names]
+    old = pictures_in(before) if before else {}
+    old_rows = {row["place"]: row for row in read_table(before / "tour.csv")} if before else {}
+    shown = [(tour, pictures_in(tour.folder), {row["place"]: row for row in tour.places}) for tour in tours if tour.head]
+    body.append("<h2>Every place</h2><p>%s</p>" % html.escape("On the left how it looked before, from %s." % "/".join(before.parts[-2:]) if old else "There are no pictures from before."))
+    for name in names:
+        body.append('<div class="places" style="grid-template-columns: repeat(%d, 1fr)"><h3>%s</h3>' % (len(shown) + bool(old), html.escape(name)))
+        if old:
+            body.append(figure(old.get(name), ", ".join(filter(None, ("before", speed(old_rows.get(name)))))))
+        body += [figure(pictures.get(name), ", ".join(filter(None, (tour.level(), speed(rows.get(name)))))) for tour, pictures, rows in shown] + ["</div>"]
+
+    every = [tour.settings() for tour in tours]
+    body.append("<details><summary>Settings of the engine on each level</summary><table>" + cells([""] + [tour.level() for tour in tours], "th"))
+    for name in dict.fromkeys(name for settings in every for name in settings):
+        values = [settings.get(name, "") for settings in every]
+        body.append(cells([name] + [(value, "changed" if len(set(values)) > 1 else "") for value in values]))
+    body.append("</table></details>")
+    for tour in tours:
+        for part in ("problems of the tour", "warnings of the engine and the game"):
+            if tour.parts.get(part):
+                body.append("<details><summary>%s: %d %s</summary><pre>%s</pre></details>" % (html.escape(tour.level()), len(tour.parts[part]), part, html.escape("\n".join(tour.parts[part]))))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Peak, tour</title><style>%s</style></head><body>\n%s\n</body></html>\n' % (STYLE, "\n".join(body)), encoding="utf-8")
+    print(path)
+
+
+def earlier(tour):
+    """The last tour on the same level before this one, wherever it lies beside it."""
+    found = []
+    for about in set(tour.folder.parent.glob("*/about.txt")) | set(tour.folder.parent.parent.glob("*/*/about.txt")):
+        head = read_about(about.parent)[0]
+        if head.get("level") == tour.level() and head.get("date", "") < tour.head.get("date", "") and pictures_in(about.parent):
+            found.append((head["date"], about.parent))
+    return max(found)[1] if found else None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("tours", nargs="+", type=Path, help="folders in Saved/Tour")
+    parser.add_argument("tours", nargs="+", type=Path, help="folders in Saved/Tour, one for each level")
     parser.add_argument("--before", type=Path, help="folder with older pictures of the same places")
+    parser.add_argument("--page", type=Path, help="where to write the page, tour.html beside the first folder if not given")
     options = parser.parse_args()
-    for folder in options.tours + ([options.before] if options.before else []):
-        if not folder.is_dir():
-            sys.exit("%s is not a folder" % folder)
-    for folder in options.tours:
-        tour = Tour(folder)
-        text = summary(tour)
-        (folder / "summary.txt").write_text(text, encoding="utf-8")
-        print(text)
-        if not Image:
-            print("Without Pillow there are no sheets of pictures: pip install pillow")
+    sys.stdout.reconfigure(errors="replace")  # a log may hold letters that the window of Windows cannot show
+    if options.before and not options.before.is_dir():
+        sys.exit("%s is not a folder" % options.before)
+    tours = [Tour(folder.resolve()) for folder in options.tours]
+    before = options.before.resolve() if options.before else next(filter(None, map(earlier, tours)), None)
+    for tour in tours:
+        if not tour.folder.is_dir():
+            print("%s %s" % (tour.level(), tour.complaint()))
             continue
-        draw_contact(tour)
-        draw_switches(tour)
-        if options.before:
-            draw_pairs(tour, options.before)
+        text = summary(tour)
+        (tour.folder / "summary.txt").write_text(text, encoding="utf-8")
+        print(text)
+        if Image:
+            draw_contact(tour)
+            draw_switches(tour)
+            if before:
+                draw_pairs(tour, before)
+    draw_page(tours, before, options.page.resolve() if options.page else tours[0].folder.parent / "tour.html")
 
 
 if __name__ == "__main__":
