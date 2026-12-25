@@ -565,13 +565,13 @@ inline Script DrawScript(WeaponId id)
 	if (id == WeaponId::Glock17)
 	{
 		// Straight up out of the holster, together at the chest, then pressed out.
-		s.Gun = {{0, {-34, 9, -30}, {-62, 4, 6}}, {.26, {-27, 3, -11}, {-20, 0, 10}}, {.52, {-17, -4, 1}, {9, -2, 5}}, {.92, {.6, 0, .5}, {1.5, 0, 0}}, {1, {}, {}}};
+		s.Gun = {{0, {-32, 8, -25}, {-58, 4, 6}}, {.20, {-27, 3, -12}, {-22, 0, 10}}, {.52, {-17, -4, 1}, {9, -2, 5}}, {.92, {.6, 0, .5}, {1.5, 0, 0}}, {1, {}, {}}};
 		s.Hand = {{0, .12, free, GunPart::Body, {}}, AtRest(id, .56, 1, {0, -2, 0})};
 	}
 	else
 	{
 		const double heavy = GetWeapon(id).LoadedMassKg / 3.6;
-		s.Gun = {{0, {-14, -4, -36}, {-46, -34, 24}}, {.32, {-5, -3, -9}, {-8, -16, 13}}, {.66, {.5, 0, 1.6 * heavy}, {5.0 * heavy, 1, -3}}, {1, {}, {}}};
+		s.Gun = {{0, {-14, -4, -26}, {-46, -34, 24}}, {.25, {-5, -3, -8}, {-8, -16, 13}}, {.60, {.8, 0, 2.3 * heavy}, {6.5 * heavy, 1, -4}}, {.86, {-.5, 0, -.5 * heavy}, {-1.2 * heavy, 0, 1}}, {1, {}, {}}};
 		s.Hand = {{0, .10, free, GunPart::Body, {}}, AtRest(id, .60, 1, {2, -4, -4})};
 	}
 	s.Events = {{.3, GunSound::Draw, {}, {}}};
@@ -583,7 +583,7 @@ inline Script HolsterScript(WeaponId id)
 {
 	Script s;
 	s.Seconds = WorksOf(id).DrawSeconds * .5;
-	s.Gun = {{0, {}, {}}, id == WeaponId::Glock17 ? MotionKey{1, {-30, 8, -32}, {-55, 4, 6}} : MotionKey{1, {-12, -4, -38}, {-42, -30, 22}}};
+	s.Gun = {{0, {}, {}}, id == WeaponId::Glock17 ? MotionKey{1, {-30, 8, -25}, {-55, 4, 6}} : MotionKey{1, {-12, -4, -26}, {-42, -30, 22}}};
 	s.Hand = {AtRest(id, 0, .1), {.8, 1, {{-16, -17, -12}, {.8, .3, .5}, {0, .7, .7}, LeftGrip::Open}, GunPart::Body, {}}};
 	return s;
 }
@@ -809,9 +809,9 @@ private:
 			Result.AimOffYaw = SoftLimit(Recoil[4].At, 5.0);
 			const double back = PushScale * 100.0 * momentum / mass / control;
 			const double radius = works.TurnRadiusCm / 100.0;
-			const double turn = momentum * works.BoreOverSupport / 100.0 / (mass * radius * radius) * RadToDeg / control;
+			const double turn = (Now == WeaponId::Glock17 ? 1.35 : FlipScale) * momentum * works.BoreOverSupport / 100.0 / (mass * radius * radius) * RadToDeg / control;
 			const double side = Dice.Range(-.06, .12);
-			Kick({-back, back * side * .12, back * .05}, {turn * Dice.Range(.9, 1.1), turn * side, turn * Dice.Range(-.55, -.15)});
+			Kick({-back, back * side * .12, back * .16}, {turn * Dice.Range(.9, 1.1), turn * side, turn * Dice.Range(-.55, -.15)});
 			SinceShot = 0.0;
 			CaseIn = true;
 			Pumped = 0;
@@ -992,7 +992,8 @@ private:
 		const double stiff = pistol ? 27.0 : 26.0;
 		for (int i = 0; i < 6; ++i)
 		{
-			Recoil[i].Step(0.0, stiff, i < 3 ? .78 : pistol ? .85 : .66, dt);
+			// The barrel is back on the target before the next shot, the arms come forward behind it.
+			Recoil[i].Step(0.0, i < 3 || pistol ? stiff : 38.0, i < 3 ? .78 : pistol ? .85 : .7, dt);
 		}
 		ShapeFrame shaken = Around(works.Support, {SoftLimit(Recoil[3].At, 12.0), SoftLimit(Recoil[4].At, 5.0), SoftLimit(Recoil[5].At, 8.0)});
 		shaken.Origin += Vec3{SoftLimit(Recoil[0].At, 7.0), SoftLimit(Recoil[1].At, 3.0), SoftLimit(Recoil[2].At, 3.0)};
@@ -1050,7 +1051,7 @@ private:
 		Result.Grip = hand.Grip;
 	}
 
-	static constexpr double PushScale = 1.45; // the arms give more than their mass alone would
+	static constexpr double PushScale = 2.1, FlipScale = 2.4; // shoulder and wrists give more than their mass alone would
 
 	GunPose Result;
 	WeaponId Now = WeaponId::M4A1;

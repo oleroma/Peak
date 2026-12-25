@@ -195,7 +195,7 @@ void TestFire()
 		}
 		EXPECT(s.Shots == 1 && s.Cases == 1);
 		EXPECT_NEAR(open, WorksOf(id).BoltTravel, WorksOf(id).BoltTravel * .03);
-		EXPECT(most[i] > .6 && most[i] < 6.0);
+		EXPECT(most[i] > .6 && most[i] < 6.8);
 		EXPECT(lift[i] > .15 && lift[i] < 9.0);
 		EXPECT(Off(s.Motion.Pose().Gun, {rest}) < .05); // back on the aim
 		EXPECT_NEAR(s.Motion.Pose().Parts[Of(GunPart::Bolt)].Origin.x, 0.0, 1e-9);
@@ -266,7 +266,7 @@ void TestShotsFollowTheSights()
 			along = s.Motion.Pose().Gun.X;
 		}
 		std::printf("%s: up to %.2f degrees off, %.2f resting\n", GetWeapon(id).Name, most, rested);
-		EXPECT(id == WeaponId::M870 ? most < .05 : most > .15 && most < 1.2);
+		EXPECT(id == WeaponId::M870 ? most < .05 : most > .10 && most < 1.2);
 		EXPECT(id == WeaponId::M870 || rested < .6 * most);
 	}
 }
