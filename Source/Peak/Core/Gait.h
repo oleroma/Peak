@@ -705,13 +705,13 @@ private:
 			// In a turn the foot on that side opens first, and the other one comes after.
 			const bool opens = Turns != 0.0 && std::min(error, otherAway) > 9.0;
 			const bool mine = rises ? false : swaps ? Dot(place - foot.At, facing) > Dot(otherPlace - other.At, facing) : opens ? (Turns > 0.0) == (i == 1) : error >= otherAway - 1e-9;
-			const bool far = away > (SinceSwap < .7 ? 110.0 : Level > .5 && other.Done > .15 ? 26.0 : 70.0);
+			const bool far = away > (SinceSwap < .7 ? 110.0 : Outside < .5 && Level > .5 && other.Done > .15 ? 26.0 : 70.0);
 			if (resting && sitting <= 0.0 && ((!other.Swing && mine && (error > Lerp(17.0, 20.0, in.Hold) || loose || foot.Fidgets)) || far))
 			{
 				// The weight goes onto the other leg before a foot can leave the ground.
 				Leaves = i;
 				foot.Waits += dt;
-				if (foot.Waits > Lerp(.16, .05, std::max(Hurry, Ramp(error, 25, 60))) || Outside < .5 || far)
+				if (Bears.X * (i == 0 ? 1.0 : -1.0) > Lerp(.4, -.1, Hurry) || foot.Waits > .35 || Outside < .5 || far)
 				{
 					Settling = true;
 					Lift(foot, 0.0, std::max(Lerp(foot.Fidgets ? .5 : .40, Lerp(.34, .24, Hurry), Ramp(error, 20, 60)), .3 * Ramp(Fastest, 100, 200)));
