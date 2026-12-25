@@ -37,7 +37,8 @@
    "DetailTone": 0.2,
    "DetailRough": 0.06,
    "DetailNormal": 0.45,
-   "Dirt": 0.4
+   "Dirt": 0.4,
+   "Tread": 0.45
   },
   "files": [
    {
@@ -101,7 +102,8 @@
    "RoughVary": 0.12,
    "Paths": -0.12,
    "DetailTone": 0.25,
-   "DetailNormal": 0.5
+   "DetailNormal": 0.5,
+   "Tread": 0.3
   },
   "files": [
    {
