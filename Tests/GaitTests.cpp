@@ -6,6 +6,8 @@
 #include "BodyModels.h"
 #include "Check.h"
 #include "Gait.h"
+#include "Motion.h"
+#include "RunCarry.h"
 
 using namespace PeakCore;
 
@@ -197,6 +199,108 @@ void TestEyes()
 	EXPECT(longest < 1.10);
 	EXPECT(slid < .05);
 	EXPECT(bounce < 1e-9); // the steps stay in the body, the view and the aim do not feel them
+}
+
+/** Stops, turns round and changes to the side with the legs of Motion.h: feet that stay where they land, bones that keep their length. */
+void TestStops()
+{
+	struct Way
+	{
+		const char* Name;
+		Vec3 Before, After;
+		double Turn; // degrees within 0.4 s
+	};
+	const Way ways[] = {{"sprint, stop", {600, 0, 0}, {}, 0}, {"sprint, turn round", {600, 0, 0}, {-600, 0, 0}, 180}, {"jog, aside", {330, 0, 0}, {0, 281, 0}, 0},
+		{"aside, other way", {0, -281, 0}, {0, 281, 0}, 0}, {"jog, stop", {330, 0, 0}, {}, 0}};
+	for (const Way& way : ways)
+	{
+		double slid = 0.0, longest = 0.0, shortest = 1e9, waist = 0.0, ready = 0.0, knees = 0.0, trunk = 0.0, bow = 90.0, hips = 1e9, plantAhead = 0.0, below = 0.0;
+		int most = 0;
+		for (int phase = 0; phase < 20; ++phase)
+		{
+			constexpr double Dt = 1.0 / 120.0;
+			const double at = 1.5 + phase * .03;
+			Walker w;
+			LegDrive legs;
+			RunCarry carry;
+			w.In.Hold = 1;
+			Vec3 landed[2], last[4];
+			double stood[2] = {};
+			int steps = 0;
+			for (int i = 0; i * Dt < at + 1.4; ++i)
+			{
+				const double since = i * Dt - at;
+				const bool up = since >= 0.0 && Length(way.After) < 1.0;
+				w.In.Velocity = legs.Update(w.In.Velocity, since < 0.0 ? way.Before : way.After, 3.5, Dt);
+				const double speed = Length(w.In.Velocity);
+				w.In.YawDeg = way.Turn * Clamp(since / .4, 0.0, 1.0);
+				w.In.Position += w.In.Velocity * Dt;
+				w.In.StrideCm = Pace::StrideCm(speed, 0.0);
+				w.In.StridePhase = std::fmod(w.In.StridePhase + 2.0 * Pi * speed * Dt / w.In.StrideCm, 2.0 * Pi);
+				carry.Update(CarriesAcross(speed, up, carry.Share() > .5), w.Body.Phase(), speed, Dt);
+				w.In.Carry = carry.Share();
+				w.Body.Update(w.Pose, w.In, Dt, [](double, double, double) { return GroundPoint{}; });
+				const BodyBones& b = w.Pose.Bones;
+				const Vec3 now[] = {b.Leg[0][1], b.Leg[1][1], b.Chest.Point({0, 0, 125}), b.Pelvis.Point({0, 0, 92})};
+				for (int k = 0; k < 4 && since > -.1; ++k)
+				{
+					double& fast = k < 2 ? knees : trunk;
+					fast = std::max(fast, Length(now[k] - last[k]) / Dt);
+				}
+				std::copy(now, now + 4, last);
+				for (int side = 0; side < 2; ++side)
+				{
+					const Vec3 toes = w.World(b.Leg[side][3]);
+					// As drawn: once the sole is flat, the toes stay where they are until the heel is up.
+					stood[side] = w.Body.FootPlanted(side) ? stood[side] + Dt : 0.0;
+					if (w.Body.Footfall(side) > 0.0)
+					{
+						steps += since > 0.0 && since < .7 ? 1 : 0;
+						plantAhead = since > 0.0 && since < .3 ? std::max(plantAhead, w.Body.FootAt(side).x - w.In.Position.x) : plantAhead;
+					}
+					if (stood[side] < .06)
+					{
+						landed[side] = toes;
+					}
+					else if (since > 0.0 && b.Leg[side][2].z < 13.0)
+					{
+						slid = std::max(slid, std::hypot(toes.x - landed[side].x, toes.y - landed[side].y));
+					}
+					below = std::max(below, -toes.z);
+					if (since > 0.0)
+					{
+						longest = std::max({longest, Length(b.Leg[side][0] - b.Leg[side][1]) / 42.1, Length(b.Leg[side][1] - b.Leg[side][2]) / 42.2});
+						shortest = std::min({shortest, Length(b.Leg[side][0] - b.Leg[side][1]) / 42.1, Length(b.Leg[side][1] - b.Leg[side][2]) / 42.2});
+					}
+				}
+				const double gap = Length(b.Pelvis.Point({-1.5, 0, 106}) - b.Chest.Point({-1.5, 0, 106}));
+				waist = since > 0.0 ? std::max(waist, gap) : waist;
+				ready = gap;
+				if (since > 0.0 && since < .4)
+				{
+					bow = std::min(bow, std::asin(b.Chest.Z.x) * RadToDeg);
+					hips = std::min(hips, b.Leg[0][0].z);
+				}
+			}
+			most = std::max(most, steps);
+		}
+		std::printf("  %s: feet slid %.2f cm, bones %.3f to %.3f long, waist gives %.1f cm (%.1f at the end), knees %.0f and trunk %.0f cm/s, bows %.0f deg, hips down to %.0f, foot %.0f cm ahead, %d steps\n",
+			way.Name, slid, shortest, longest, waist, ready, knees, trunk, bow, hips, plantAhead, most);
+		EXPECT(slid < 2.0);
+		EXPECT(below < 1.0);
+		EXPECT(shortest > .99 && longest < 1.045);
+		EXPECT(waist < 13.0);
+		EXPECT(knees < 1000.0); // against the body, a sprinter's reach 700
+		EXPECT(trunk < 340.0);
+		EXPECT(most <= 6);
+		if (&way == &ways[0])
+		{
+			EXPECT(waist < ready + 1.0); // no more than in the stance he ends in
+			EXPECT(bow < -8.0);
+			EXPECT(hips < 82.0);
+			EXPECT(plantAhead > 38.0);
+		}
+	}
 }
 
 /** Thirty frames a second or two hundred: the same body in the same place. */
@@ -521,7 +625,7 @@ void TestCollapse()
 	}
 	std::printf("  collapse: chest down after %.2f to %.2f s, %.2f on average; lies %.1f cm in the floor to %.1f above it; joints move %.0f cm a frame at most, feet %.0f above the hips\n", soonest, latest, mean / falls, -deepest, floating, jump, whip);
 	EXPECT(mean / falls > .7 && mean / falls < 1.2);
-	EXPECT(floating < 2.0 && deepest > -4.5); // the capsules are thicker than wrists and ankles
+	EXPECT(floating < 2.0 && deepest > -2.0);
 	EXPECT(jump < 24.0); // a hand or foot that whips round
 	EXPECT(whip < 35.0);
 }
@@ -544,7 +648,7 @@ void TestWounded()
 	double drop = 0.0, was = 0.0, speed = 0.0, seconds = 0.0;
 	Vec3 heads[2] = {{1e9, 1e9, 1e9}, {-1e9, -1e9, -1e9}};
 	BodyBones last = w.Pose.Bones;
-	double jump = 0.0, still = 0.0, longest = 0.0;
+	double jump = 0.0, still = 0.0, longest = 0.0, hover = 0.0, sunk = 0.0, bone = 0.0, handLow = 1e9;
 	const auto wound = [&] { return (w.Pose.Bones.Leg[1][0] + w.Pose.Bones.Leg[1][1]) * .5; };
 	for (int i = 0; i < 420; ++i)
 	{
@@ -568,13 +672,27 @@ void TestWounded()
 			EXPECT(b.Off[0] > .8 && b.Off[1] == 0.0); // one hand on the wound, the other one on the gun
 			EXPECT(Length(b.FreeHand[0].Origin - wound()) < 26.0);
 		}
+		for (int side = 0; side < 2; ++side)
+		{
+			// Something of each foot is always on the floor, and a leg that is still under him keeps its length.
+			const Vec3 ankle = b.Leg[side][2], toes = b.Leg[side][3], heel = b.Foot[side].Point({-5, 0, -8});
+			const double sole = std::min({ankle.z - 5.0, toes.z - 4.0, heel.z});
+			hover = std::max(hover, i > 25 ? sole : 0.0);
+			sunk = std::min(sunk, std::min(toes.z, heel.z));
+			bone = std::max({bone, Length(b.Leg[side][0] - b.Leg[side][1]) / 42.1, Length(b.Leg[side][1] - ankle) / 42.2});
+		}
+		handLow = std::min(handLow, b.FreeHand[0].Origin.z);
 		jump = std::max({jump, Length(b.Leg[0][2] - last.Leg[0][2]), Length(b.Leg[1][2] - last.Leg[1][2]), Length(b.FreeHand[0].Origin - last.FreeHand[0].Origin)});
 		last = b;
 	}
+	std::printf("  sits down: feet %.1f cm above the floor at most and %.1f in it, bones %.3f long, a hand comes down to %.1f cm\n", hover, -sunk, bone, handLow);
+	EXPECT(hover < 2.0 && sunk > -2.0);
+	EXPECT(bone < 1.045);
+	EXPECT(handLow < 9.0); // on the floor behind him
 	EXPECT(seconds > .6 && seconds < 1.0);
 	EXPECT(jump < 14.0); // the hand on its way to the wound
 	EXPECT(longest < .15);
-	EXPECT(Length(heads[1] - heads[0]) > 4.0);
+	EXPECT(Length(heads[1] - heads[0]) > 14.0);
 	for (const auto& part : BodyZones(w.Pose))
 	{
 		EXPECT(std::min(part.A.z, part.B.z) > 1.0);
@@ -667,6 +785,7 @@ int main()
 {
 	TestSteps();
 	TestEyes();
+	TestStops();
 	TestFrameRates();
 	TestTurning();
 	TestFirstStep();
