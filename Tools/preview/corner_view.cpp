@@ -11,6 +11,7 @@
 #include "CornerStage.h"
 #include "Gait.h"
 #include "HandLine.h"
+#include "ShotKick.h"
 
 using namespace PeakCore;
 
@@ -238,6 +239,7 @@ int main(int count, char** given)
 	Gait gait;
 	BodyPose pose;
 	HandLine line;
+	ShotKick recoil;
 	double sinceShot = 1.0, time = 0.0;
 	for (const Act& act : low ? over : round)
 	{
@@ -248,12 +250,19 @@ int main(int count, char** given)
 			c.Aiming = act.Aim;
 			if (c.Shot.Steers() && (c.Peek.Settled() || c.Shot.Top().Settled()))
 			{
-				const double speed = CornerTuning::HandSpeed, most = 70.0 * Dt;
+				const double speed = CornerTuning::HandSpeed, most = (act.Fire ? 6.0 : 70.0) * Dt; // nobody holds against a burst at once
 				c.Shot.Turn(Clamp((act.Yaw * side - c.Shot.YawDeg()) * 6.0 * Dt, -most, most) / speed, Clamp((act.Pitch - c.Shot.PitchDeg()) * 6.0 * Dt, -most, most) / speed);
 			}
 			sinceShot += Dt;
-			c.Shots = act.Fire && sinceShot > .1 && (c.Peek.Settled() || c.Shot.Top().Settled()) && c.Hands.CanFire() ? 1 : 0;
-			if (c.Shots) { sinceShot = 0.0; c.Shot.Kick(.5, 1.3); }
+			c.Shots = act.Fire && sinceShot > 60.0 / GetWeapon(id).RoundsPerMinute && (c.Peek.Settled() || c.Shot.Top().Settled()) && c.Hands.CanFire() ? 1 : 0;
+			if (c.Shots)
+			{
+				sinceShot = 0.0;
+				recoil.Shot(id, GetWeapon(id).MuzzleRiseDeg() * c.KickHeld() / .85, c.Lean, true, [] { return .5; });
+			}
+			const double yawed = recoil.YawDeg(), pitched = recoil.PitchDeg();
+			const ShotKick::Turn thrown = recoil.Update(Dt);
+			c.Shot.Kick(thrown.Yaw + recoil.YawDeg() - yawed, thrown.Pitch + recoil.PitchDeg() - pitched); // the part that comes back by itself as well
 			c.Step(Dt);
 			line.Update(std::max(c.Peek.Blind(), c.Shot.Top().Share()), c.Aiming, Dt);
 			pose.Lean.AngleDeg = c.Lean;
@@ -263,6 +272,7 @@ int main(int count, char** given)
 			in.Hold = 1.0;
 			in.Aim = c.Ads;
 			in.Corner = c.Peek.Side();
+			in.Hunch = c.Shot.Hunched();
 			in.Side = 1.0 - 2.0 * HandSwap::Crossed(c.Change);
 			gait.Update(pose, in, Dt, Floor);
 			if (std::floor(time * Fps) == std::floor((time + Dt) * Fps)) { continue; }
