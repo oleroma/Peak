@@ -258,7 +258,8 @@ inline void DrawControls(Sheet& sheet, const HandsOn& hands, const std::string& 
 	struct Row { const char* Keys; const char* What; };
 	static constexpr Row left[] = {
 		{"{move}", "Walk"}, {"{look}", "Look"}, {"{lean}", "Lean round a corner"}, {"{aim}", "Aim"}, {"{fire}", "Fire"},
-		{"{reload}", "Reload"}, {"{weapon}", "Change the gun"}};
+		{"{reload}", "Reload"}, {"{weapon}", "Change the gun"}, {"{hands}", "Gun to the other hand"},
+		{"{round}", "Hold: shoot round a corner"}};
 	static constexpr Row right[] = {
 		{"{crouch}", "Crouch"}, {"{sprint}", "Sprint"}, {"{jump}", "Jump"}, {"{treat}", "Bandage the worst wound"}, {"{settings}", "Menu and sensitivity"}};
 	static constexpr Row gyro[] = {
@@ -270,7 +271,7 @@ inline void DrawControls(Sheet& sheet, const HandsOn& hands, const std::string& 
 	sheet.Write(device, x, 166.0, 23.0, Quiet);
 	const auto column = [&](const Row* rows, size_t count, double at, double y)
 	{
-		for (size_t n = 0; n < count; ++n, y += 66.0)
+		for (size_t n = 0; n < count; ++n, y += 58.0)
 		{
 			WriteKeys(sheet, Prompted(rows[n].Keys, hands), at, y, 23.0, Ink);
 			sheet.Write(rows[n].What, at + 300.0, y, 25.0, Quiet);
@@ -281,7 +282,7 @@ inline void DrawControls(Sheet& sheet, const HandsOn& hands, const std::string& 
 	column(right, std::size(right), second, 250.0);
 	if (hands.Gyro)
 	{
-		column(gyro, std::size(gyro), second, 250.0 + 66.0 * 5.0);
+		column(gyro, std::size(gyro), second, 250.0 + 58.0 * 5.0);
 	}
 	const char* corner = "Stand close behind an edge and lean towards it: the gun goes to the edge first, then your eye. The less he sees of you, and the shorter, the better.";
 	double y = 780.0;

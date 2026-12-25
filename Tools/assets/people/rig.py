@@ -53,7 +53,9 @@ class Rig:
         self.lib.peak_pose.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_void_p, ctypes.c_void_p]
         self.lib.peak_fall.argtypes, self.lib.peak_fall.restype = [ctypes.c_int, ctypes.c_double, ctypes.c_void_p], ctypes.c_double
         self.lib.peak_bone_name.restype = ctypes.c_char_p
-        assert [self.lib.peak_bone_name(i).decode() for i in range(self.lib.peak_bones())] == BONES
+        # Bones that Core has and the meshes do not know yet stand behind all others.
+        self.count = self.lib.peak_bones()
+        assert [self.lib.peak_bone_name(i).decode() for i in range(self.count)][:len(BONES)] == BONES
 
     @staticmethod
     def numbers(lean=0, crouch=0, down=0, fall=0, room=1, pitch=0, phase=0, stride=0, aim=1, view=0, gait=0):
@@ -61,17 +63,17 @@ class Rig:
 
     def pose(self, weapon="M4A1", firmness=1.0, gun=None, **pose):
         """Matrices of all bones and of the gun, in the work frame."""
-        bones, place = np.zeros((len(BONES), 4, 4)), np.zeros((4, 4))
+        bones, place = np.zeros((self.count, 4, 4)), np.zeros((4, 4))
         given = None if gun is None else np.ascontiguousarray(flip(gun)).ctypes.data
         n = self.numbers(**pose)
         self.lib.peak_pose(n.ctypes.data, given, WEAPONS.index(weapon), firmness, bones.ctypes.data, place.ctypes.data)
-        return [flip(m) for m in bones], flip(place)
+        return [flip(m) for m in bones[:len(BONES)]], flip(place)
 
     def fall(self, which, seconds=7.0):
         """Matrices of all bones of somebody shot, in the work frame, and how much the pelvis faces up."""
-        bones = np.zeros((len(BONES), 4, 4))
+        bones = np.zeros((self.count, 4, 4))
         up = self.lib.peak_fall(which, seconds, bones.ctypes.data)
-        return [flip(m) for m in bones], up
+        return [flip(m) for m in bones[:len(BONES)]], up
 
     def zones(self, weapon="M4A1", firmness=1.0, **pose):
         out = np.zeros((32, 8))

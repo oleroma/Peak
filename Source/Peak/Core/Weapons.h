@@ -264,6 +264,8 @@ public:
 	WeaponId Current() const { return Id; }
 	const WeaponSpec& Spec() const { return GetWeapon(Id); }
 	int Ammo() const { return Rounds; }
+	/** Full again without a reload, for trying things out. */
+	void TopUp() { Rounds = std::max(Rounds, Spec().MagazineSize); }
 	bool Reloading() const { return ReloadLeft > 0.0; }
 
 	void StartReload()
