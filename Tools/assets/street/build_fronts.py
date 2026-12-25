@@ -29,15 +29,21 @@ def model(function):
     return function
 
 
-def mirrored(points):
-    return [(-x, z) for x, z in reversed(points)]
+def ends(kit, half, high, slot, low=0.0, y1=0.0):
+    """Closes the wall at both sides, for where the house next door is lower."""
+    for side in (-1, 1):
+        x = side * half
+        kit.quad([(x, -30, low), (x, y1, low), (x, y1, high), (x, -30, high)], (side, 0, 0), slot)
 
 
 # ---------------------------------------------------------------- windows
 
 
-def frame_paint(kit):
-    return kit.paint("Frame", "#dcdad4", rough=0.42)
+def frame_paint(kit, colour="#dcdad4", tinted=True):
+    kit.paint("Frame", colour, rough=0.42)
+    if not tinted:  # where the wall of the same model takes a colour from the game
+        kit.slots["Frame"]["factors"].pop("tinted")
+    return kit
 
 
 @model
@@ -90,6 +96,7 @@ def tenement(kit, picture="medieval_red_brick"):
 
 def tenement_wall(kit, high=T_H, hole=(11, 36)):
     kit.wall(-T_W / 2, 0, T_W / 2, high, [(-B * 2.25, hole[0] * R, B * 2.25, hole[1] * R)], "Brick", depth=18)
+    ends(kit, T_W / 2, high, "Brick")
 
 
 def stone_sill(kit, half, z, out=6.0, high=11.0, slot="Stone", x=0.0):
@@ -105,13 +112,12 @@ def TenementBay(kit):
     stone_sill(kit, B * 2.8, 11 * R)
     z = 36 * R
     kit.box((-B * 2.85, -14, z), (B * 2.85, 3.5, z + 3 * R), "Stone", bevel=0.6)
-    kit.run([(0, 0), (4.5, 0), (5.5, 2), (9, 4.5), (10, 5), (10, 8.5), (0, 10)], -B * 3.0, B * 3.0, "Stone", bevel=0.25, turn=None) if False else None
     cap = z + 3 * R
     kit.run([(-2, cap), (5, cap), (6, cap + 2), (9.5, cap + 4.5), (10, cap + 5), (10, cap + 8), (-2, cap + 9.5)], -B * 3.05, B * 3.05, "Stone", bevel=0.25)
     for side in (-1, 1):  # ears that carry the cap
         x = side * B * 2.62
         kit.box((x - 5, 0, z - 9), (x + 5, 6, cap), "Stone", bevel=0.8)
-    kit.box((-7, 0, z + 2), (7, 6.5, cap), "Stone", bevel=0.8, taper=None)
+    kit.box((-7, 0, z + 2), (7, 6.5, cap), "Stone", bevel=0.8)
 
 
 @model
@@ -146,35 +152,77 @@ def console(kit, x, wide, z0, z1, out, slot, belly=0.45, **more):
     kit.profile([(y * 1.0 + 1.2, z) for y, z in points[1:10]] + [(out * 0.5, z0 + high * 0.82), (out * 0.15, z0 + high * 0.5)], x - wide * 0.22, x + wide * 0.22, slot, axis="x", bevel=0.5, grain="z")
 
 
-def corona(kit, x0, x1, z, out, slot, high=34.0, back=-3.0):
+def corona_line(z, out, high=34.0, back=-3.0):
+    return [(back, z), (out - 8, z), (out - 8, z - 2.5), (out - 5, z - 2.5), (out - 5, z + high * 0.32), (out - 1, z + high * 0.36), (out + 1.5, z + high * 0.5),
+            (out + 7, z + high * 0.72), (out + 10, z + high * 0.8), (out + 10, z + high), (out - 6, z + high + 2), (back, z + high + 9)]
+
+
+def corona(kit, x0, x1, z, out, slot, high=34.0):
     """The upper part of a cornice: soffit, face, a curved gutter mould and a sloping top."""
-    kit.run([(back, z), (out - 8, z), (out - 8, z - 2.5), (out - 5, z - 2.5), (out - 5, z + high * 0.32), (out - 1, z + high * 0.36), (out + 1.5, z + high * 0.5),
-             (out + 7, z + high * 0.72), (out + 10, z + high * 0.8), (out + 10, z + high), (out - 6, z + high + 2), (back, z + high + 9)], x0, x1, slot, bevel=0.3)
+    kit.run(corona_line(z, out, high), x0, x1, slot, bevel=0.3)
+
+
+def block_line(y0, y1, z0, z1):
+    return [(y0, z0), (y1, z0), (y1, z1), (y0, z1)]
+
+
+def corner(kit, lines, side, slot):
+    """Goes on where a moulding ends, up to the plane that halves a corner of 90 degrees. The game stretches it along x for
+    other corners. `side` 1 is the right end. `lines` are outlines (y, z) as `run` takes them, counter-clockwise or not."""
+    for line in lines:
+        area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(line, line[1:] + line[:1]))
+        ring = line if (area > 0) == (side > 0) else list(reversed(line))
+        bm = bmesh.new()
+        near = [bm.verts.new((0, y, z)) for y, z in ring]
+        far = [bm.verts.new((side * max(y, 0.0), y, z)) for y, z in ring]
+        for i in range(len(ring)):
+            j = (i + 1) % len(ring)
+            if max(ring[i][0], ring[j][0]) > 0.01:
+                points = [near[i], near[j]] + ([far[j]] if ring[j][0] > 0.01 else []) + ([far[i]] if ring[i][0] > 0.01 else [])
+                bm.faces.new(points)
+        street._add_open(kit, bm, slot, smooth=False, grain="x")
 
 
 T_TOP = 20 * R  # 135.5
+T_FOOT = [(-2, 0), (5, 0), (5, 5), (7, 6), (7, 11), (11, 14), (11, 17), (3, 18), (-2, 18)]
+T_BED = [(-2, 76), (7, 76), (7, 80), (12, 84), (12, 93), (-2, 93)]
 
 
 @model
 def TenementTop(kit):
     """The cornice of pressed metal: architrave, frieze with fields, dentils, two brackets to a bay, a deep corona."""
-    tenement(kit)
+    kit.brick("Brick", "medieval_red_brick")
     kit.paint("Metal", "#cfcac0", rough=0.5)
     w = T_W / 2
     kit.box((-w, -30, 0), (w, 0, T_TOP), "Brick", bevel=0)
-    kit.run([(-2, 0), (5, 0), (5, 5), (7, 6), (7, 11), (11, 14), (11, 17), (3, 18), (-2, 18)], -w, w, "Metal", bevel=0.25)
+    kit.run(T_FOOT, -w, w, "Metal", bevel=0.25)
     kit.box((-w, -2, 17), (w, 4, 84), "Metal", bevel=0)
     for x in (-w / 2, w / 2):
         console(kit, x, 15, 22, 93, 60, "Metal")
         kit.box((x - 10, 3, 84), (x + 10, 66, 93), "Metal", bevel=0.6)
-    for x, half in ((0, w / 2 - 14), ):  # a field between each two brackets
-        kit.panel(x - half, 28, x + half, 70, 4, "Metal", depth=2.6, edge=4)
-        kit.lathe((x, 5.5, 49), [(0, 5), (4, 4.4), (8, 2.6), (9.5, 0), (0, 0)], "Metal", sides=16, axis="y")
-    for side in (-1, 1):
-        kit.panel(side * w - (0 if side > 0 else -1) * 1 - (w / 2 - 14 if side > 0 else 0), 28, side * w + (0 if side > 0 else w / 2 - 14), 70, 4, "Metal", depth=2.6, edge=4)
-    kit.run([(-2, 76), (7, 76), (7, 80), (12, 84), (12, 93), (-2, 93)], -w, w, "Metal", bevel=0.25)
+    half = w / 2 - 14  # fields between the brackets, those at the sides run on in the next bay
+    kit.panel(-half, 28, half, 70, 4, "Metal", depth=2.6, edge=4)
+    kit.lathe((0, 5.5, 49), [(0, 5), (4, 4.4), (8, 2.6), (9.5, 0), (0, 0)], "Metal", sides=16, axis="y")
+    for x0, x1 in ((-w + 1, -w + half), (w - half, w - 1)):
+        kit.panel(x0, 28, x1, 70, 4, "Metal", depth=2.6, edge=4)
+    kit.run(T_BED, -w, w, "Metal", bevel=0.25)
     kit.teeth(-w, w, 80, 90, 6, 19, "Metal", wide=8, gap=7)
     corona(kit, -w, w, 93, 70, "Metal", high=30)
+
+
+def tenement_corner(kit, side):
+    kit.paint("Metal", "#cfcac0", rough=0.5)
+    corner(kit, [T_FOOT, block_line(-2, 4, 17, 84), T_BED, corona_line(93, 70, 30)], side, "Metal")
+
+
+@model
+def TenementTopLeft(kit):
+    tenement_corner(kit, -1)
+
+
+@model
+def TenementTopRight(kit):
+    tenement_corner(kit, 1)
 
 
 @model
@@ -228,6 +276,7 @@ def ArchBay(kit):
     arched(kit)
     w, z = A_W / 2, 32 * R
     kit.wall(-w, 0, w, A_H, [(-B * 2.5, 10 * R, B * 2.5, z, 18)], "Brick", depth=18)
+    ends(kit, w, A_H, "Brick")
     for side in (-1, 1):
         a, b = (side * w, side * (w - B * 1.25))
         kit.box((min(a, b), -2, 0), (max(a, b), 8, A_H), "Brick", bevel=0.5, skip="-z+z")
@@ -242,6 +291,7 @@ def ArchBay(kit):
 
 
 A_TOP = 28 * R  # 189.7
+A_COPING = [(-34, 23.6 * R), (15, 23.6 * R), (17, 23.6 * R + 3), (21, 23.6 * R + 6), (21, 23.6 * R + 14), (-6, A_TOP), (-34, A_TOP - 4)]
 
 
 @model
@@ -259,9 +309,7 @@ def ArchTop(kit):
         a, b = max(x - step * 0.16, -w), min(x + step * 0.16, w)
         kit.box((a, -2, 5 * R), (b, 12, 10 * R), "Stone", bevel=0.8)
         kit.box((a + (1.5 if a > -w else 0), -2, 3.4 * R), (b - (1.5 if b < w else 0), 8, 5 * R), "Stone", bevel=0.8)
-    front = [(-w, 13.6 * R), (w, 13.6 * R), (w, 23.6 * R), (-w, 23.6 * R)]
     kit.box((-w, -2, 13.6 * R), (w, 12, 23.6 * R), "Brick", bevel=0)
-    del front
     for i in range(n):  # fills the corners over the small arches
         c = -w + (i + 0.5) * step
         curve = arc_points(c - step * 0.34 - 2.0 * R, c + step * 0.34 + 2.0 * R, 9 * R, step * 0.33 + 2.0 * R, 14)
@@ -274,7 +322,23 @@ def ArchTop(kit):
         kit.sheet(bm, (0, 1, 0), "Brick", smooth=False)
     kit.teeth(-w, w, 15 * R, 17 * R, 11, 18, "Brick", wide=B / 2, gap=B / 2)
     kit.box((-w, 0, 17 * R), (w, 20, 19 * R), "Brick", bevel=0.4)
-    kit.run([(-34, 23.6 * R), (15, 23.6 * R), (17, 23.6 * R + 3), (21, 23.6 * R + 6), (21, 23.6 * R + 14), (-6, A_TOP), (-34, A_TOP - 4)], -w, w, "Stone", bevel=0.5)
+    kit.run(A_COPING, -w, w, "Stone", bevel=0.5)
+
+
+def arch_corner(kit, side):
+    arched(kit)
+    corner(kit, [block_line(-2, 12, 11.4 * R, 23.6 * R), block_line(0, 20, 17 * R, 19 * R)], side, "Brick")
+    corner(kit, [A_COPING], side, "Stone")
+
+
+@model
+def ArchTopLeft(kit):
+    arch_corner(kit, -1)
+
+
+@model
+def ArchTopRight(kit):
+    arch_corner(kit, 1)
 
 
 @model
@@ -307,7 +371,7 @@ def hood(kit, half, z, out, slot, kind):
     kit.box((-half + 14, 0, z - 20), (half - 14, 4, z), slot, bevel=0.6)
     kit.run([(-2, z), (out - 3, z), (out - 3, z + 5), (out, z + 7), (out + 4, z + 11), (out + 4, z + 15), (-2, z + 18)], -half - 6, half + 6, slot, bevel=0.4)
     if kind:
-        ring = arc_points(-half - 6, half + 6, z + 15, 24 if kind == 1 else 0.02, 16) if kind == 1 else [(-half - 6, z + 15), (0, z + 45), (half + 6, z + 15)]
+        ring = arc_points(-half - 6, half + 6, z + 15, 24, 16) if kind == 1 else [(-half - 6, z + 15), (0, z + 45), (half + 6, z + 15)]
         kit.profile(ring, -2, out + 4, slot, axis="y", bevel=0.8)
 
 
@@ -317,6 +381,7 @@ def BrownstoneBay(kit):
     brownstone(kit)
     w, half, z0, z1 = S_W / 2, B * 2.75, 62.0, 280.0
     kit.wall(-w, 0, w, S_H, [(-half, z0, half, z1)], "Stone", depth=20)
+    ends(kit, w, S_H, "Stone")
     for side in (-1, 1):
         kit.box((side * (half + 6) - 7, -2, z0 - 2), (side * (half + 6) + 7, 5, z1 + 10), "Stone", bevel=1.4)
     kit.box((-half - 13, -2, z1), (half + 13, 5, z1 + 14), "Stone", bevel=1.0)
@@ -340,26 +405,43 @@ def BrownstoneBayBow(kit):
 
 
 S_TOP = 165.0
+S_FOOT = [(-2, 6), (6, 6), (7, 10), (12, 14), (12, 18), (-2, 20)]
+S_BED = [(-2, 100), (10, 100), (12, 106), (17, 110), (17, 117), (-2, 117)]
 
 
 @model
 def BrownstoneTop(kit):
     """A heavy wooden cornice: panelled frieze, paired consoles, modillions between them."""
-    brownstone(kit)
-    kit.paint("Metal", "#8d7667", rough=0.55)
+    kit.plain("Stone", "#6d4c3c", 0.85)
+    kit.paint("Metal", "#cfcac0", rough=0.55)
     w = S_W / 2
     kit.box((-w, -30, 0), (w, 0, S_TOP - 6), "Stone", bevel=0)
-    kit.run([(-2, 6), (6, 6), (7, 10), (12, 14), (12, 18), (-2, 20)], -w, w, "Metal", bevel=0.3)
+    kit.run(S_FOOT, -w, w, "Metal", bevel=0.3)
     kit.box((-w, -2, 19), (w, 5, 110), "Metal", bevel=0)
     for side in (-1, 1):
         for x in (side * (w - 12), side * (w - 36)):
             console(kit, x, 14, 24, 116, 64, "Metal", belly=0.38)
     kit.panel(-w + 48, 34, w - 48, 84, 5, "Metal", depth=3, edge=5)
-    kit.run([(-2, 100), (10, 100), (12, 106), (17, 110), (17, 117), (-2, 117)], -w, w, "Metal", bevel=0.3)
+    kit.run(S_BED, -w, w, "Metal", bevel=0.3)
     for i in range(4):
         x = (-1.5 + i) * (S_W - 96) / 4
         kit.box((x - 6, 8, 104), (x + 6, 62, 116), "Metal", bevel=0.9)
     corona(kit, -w, w, 117, 74, "Metal", high=36)
+
+
+def brownstone_corner(kit, side):
+    kit.paint("Metal", "#cfcac0", rough=0.55)
+    corner(kit, [S_FOOT, block_line(-2, 5, 19, 110), S_BED, corona_line(117, 74, 36)], side, "Metal")
+
+
+@model
+def BrownstoneTopLeft(kit):
+    brownstone_corner(kit, -1)
+
+
+@model
+def BrownstoneTopRight(kit):
+    brownstone_corner(kit, 1)
 
 
 # ---------------------------------------------------------------- 3: loft with a front of cast iron
@@ -373,11 +455,15 @@ def iron(kit):
     return kit.paint("Iron", "#d9d5c9", rough=0.5)
 
 
+def entablature_line(z0, z1, out):
+    h = z1 - z0
+    return [(-4, z0), (out * 0.26, z0), (out * 0.26, z0 + h * .12), (out * 0.32, z0 + h * .12), (out * 0.32, z0 + h * .26), (out * 0.42, z0 + h * .30), (out * 0.42, z0 + h * .34), (out * 0.28, z0 + h * .36),
+            (out * 0.28, z0 + h * .62), (out * 0.46, z0 + h * .66), (out * 0.46, z0 + h * .72), (out * 0.86, z0 + h * .75), (out * 0.86, z0 + h * .85), (out, z0 + h * .95), (out, z1), (-4, z1)]
+
+
 def entablature(kit, x0, x1, z0, z1, out, slot):
     """What each storey of columns carries: three fasciae, a frieze, a small cornice."""
-    h = z1 - z0
-    kit.run([(-4, z0), (out * 0.26, z0), (out * 0.26, z0 + h * .12), (out * 0.32, z0 + h * .12), (out * 0.32, z0 + h * .26), (out * 0.42, z0 + h * .30), (out * 0.42, z0 + h * .34), (out * 0.28, z0 + h * .36),
-             (out * 0.28, z0 + h * .62), (out * 0.46, z0 + h * .66), (out * 0.46, z0 + h * .72), (out * 0.86, z0 + h * .75), (out * 0.86, z0 + h * .85), (out, z0 + h * .95), (out, z1), (-4, z1)], x0, x1, slot, bevel=0.3)
+    kit.run(entablature_line(z0, z1, out), x0, x1, slot, bevel=0.3)
 
 
 @model
@@ -414,7 +500,7 @@ def IronBay(kit):
     kit.box((-half, -20, z1 - 5), (half, -8, z1 + 3), "Iron", bevel=0.6)
     curve = arc_points(-half, half, z1, ends, 18)
     bm = bmesh.new()
-    bm.faces.new([bm.verts.new((x, -15, z)) for x, z in [(-half, z1), (half, z1)] + list(reversed(curve))][:-1] if False else [bm.verts.new((x, -15, z)) for x, z in list(reversed(curve))])
+    bm.faces.new([bm.verts.new((x, -15, z)) for x, z in reversed(curve)])
     kit.sheet(bm, (0, 1, 0), "Room", fit=(0, -half, half, 2, z0, z1 + ends))
     for x in (-half * 0.5, 0, half * 0.5):
         kit.box((x - 1.6, -18, z1), (x + 1.6, -11, z1 + ends), "Iron", bevel=0.4)
@@ -480,18 +566,51 @@ def IronEnd(kit):
     entablature(kit, -w, w, top, I_H, 38, "Iron")
 
 
+def iron_corner(kit, side):
+    iron(kit)
+    top = I_H - 58
+    corner(kit, [block_line(-2, 10, 0, top - 24), block_line(-2, 14, top - 24, top - 6), block_line(-2, 18, top - 6, top + 3), entablature_line(top, I_H, 38)], side, "Iron")
+
+
+@model
+def IronCornerLeft(kit):
+    iron_corner(kit, -1)
+
+
+@model
+def IronCornerRight(kit):
+    iron_corner(kit, 1)
+
+
 I_TOP = 175.0
+I_FOOT = [(-2, 0), (9, 0), (9, 8), (12, 10), (12, 20), (18, 25), (18, 29), (4, 31), (-2, 31)]
+I_BED = [(-2, 94), (12, 94), (14, 100), (22, 106), (22, 117), (-2, 117)]
 
 
 def iron_top(kit, w, brackets):
     kit.box((-w, -30, 0), (w, 2, I_TOP - 8), "Iron", bevel=0)
-    kit.run([(-2, 0), (9, 0), (9, 8), (12, 10), (12, 20), (18, 25), (18, 29), (4, 31), (-2, 31)], -w, w, "Iron", bevel=0.3)
+    kit.run(I_FOOT, -w, w, "Iron", bevel=0.3)
     kit.box((-w, -2, 30), (w, 7, 100), "Iron", bevel=0)
     for x, wide in brackets:
         console(kit, x, wide, 34, 116, 72, "Iron", belly=0.4)
         kit.box((x - wide / 2 - 3, 4, 108), (x + wide / 2 + 3, 79, 117), "Iron", bevel=0.9)
-    kit.run([(-2, 94), (12, 94), (14, 100), (22, 106), (22, 117), (-2, 117)], -w, w, "Iron", bevel=0.3)
+    kit.run(I_BED, -w, w, "Iron", bevel=0.3)
     corona(kit, -w, w, 117, 86, "Iron", high=40)
+
+
+def iron_top_corner(kit, side):
+    iron(kit)
+    corner(kit, [I_FOOT, block_line(-2, 7, 30, 100), I_BED, corona_line(117, 86, 40)], side, "Iron")
+
+
+@model
+def IronTopLeft(kit):
+    iron_top_corner(kit, -1)
+
+
+@model
+def IronTopRight(kit):
+    iron_top_corner(kit, 1)
 
 
 @model
@@ -558,8 +677,7 @@ O_PIER, O_OUT = 44.0, 24.0  # half of a pier, and how far it stands out
 def OfficeBay(kit):
     """Two windows between tall piers. The piers stand out, the fields between the storeys lie back and are of dark metal."""
     office(kit)
-    frame_paint(kit)
-    kit.slots["Frame"]["factors"]["tint"] = [0.02, 0.025, 0.022]
+    frame_paint(kit, "#252a27", tinted=False)
     w, half = O_W / 2, O_W / 2 - O_PIER
     for side in (-1, 1):  # the pier, with a thinner one on its face
         a, b = sorted((side * w, side * half))
@@ -583,12 +701,12 @@ def OfficeBay(kit):
 def OfficeBase(kit):
     """The storey above the shops: blocks with deep joints, two windows, and a belt cornice that carries the piers."""
     office(kit)
-    frame_paint(kit)
-    kit.slots["Frame"]["factors"]["tint"] = [0.02, 0.025, 0.022]
+    frame_paint(kit, "#252a27", tinted=False)
     w = O_W / 2
     half, z0, z1 = w - O_PIER, 70.0, 268.0
     holes = [(-half, z0, -10, z1), (10, z0, half, z1)]
     kit.wall(-w, 0, w, O_H, holes, "Stone", depth=20)
+    ends(kit, w, O_H, "Stone")
     n = 8
     step = (O_H - 40) / n
     for i in range(n):  # rusticated blocks beside the windows
@@ -597,19 +715,51 @@ def OfficeBase(kit):
             x0, x1 = sorted((side * w, side * half))
             if b < z0 - 12 or a > z1 + 26:
                 continue
-            kit.box((x0 + (0 if side < 0 else 0.0), -3, a), (x1, 12, b), "Stone", bevel=2.4)
+            kit.box((x0, -3, a), (x1, 12, b), "Stone", bevel=2.4)
     kit.box((-10, -3, z0 - 14), (10, 8, z1 + 26), "Stone", bevel=2)
     for x0, _, x1, _ in holes:
         kit.sash(x0, z0, x1, z1, -9, casing=4)
         kit.box((x0 - 3, -14, z1), (x1 + 3, 10, z1 + 26), "Stone", bevel=2)
-        kit.box(((x0 + x1) / 2 - 11, 0, z1 - 4), ((x0 + x1) / 2 + 11, 17, z1 + 30), "Stone", bevel=2, taper=None)
+        kit.box(((x0 + x1) / 2 - 11, 0, z1 - 4), ((x0 + x1) / 2 + 11, 17, z1 + 30), "Stone", bevel=2)
     kit.run([(-14, z0 - 14), (16, z0 - 14), (16, z0 - 3), (-14, z0)], -w, w, "Stone", bevel=0.6)
     top = O_H
     kit.run([(-3, top - 52), (13, top - 52), (13, top - 40), (17, top - 38), (17, top - 28), (24, top - 24), (24, top - 18), (36, top - 14), (36, top - 6), (28, top - 1), (-30, top)], -w, w, "Stone", bevel=0.4)
     kit.teeth(-w, w, top - 27, top - 19, 16, 31, "Stone", wide=9, gap=9)
 
 
+def office_corner(kit, side, z1=O_H):
+    office(kit)
+    corner(kit, [block_line(-30, O_OUT, 0, z1)], side, "Stone")
+
+
+@model
+def OfficeCornerLeft(kit):
+    office_corner(kit, -1)
+
+
+@model
+def OfficeCornerRight(kit):
+    office_corner(kit, 1)
+
+
 O_TOP = 330.0
+O_BELTS = [[(0, 128), (O_OUT + 6, 128), (O_OUT + 6, 136), (O_OUT + 11, 139), (O_OUT + 11, 144), (0, 146)], [(0, 160), (O_OUT + 5, 160), (O_OUT + 8, 168), (O_OUT + 8, 184), (0, 186)]]
+O_RAIL = [(-15, 311), (O_OUT, 311), (O_OUT + 2, 315), (O_OUT + 2, 324), (O_OUT - 3, O_TOP), (-12, O_TOP), (-15, 326)]
+
+
+def office_top_corner(kit, side):
+    office(kit)
+    corner(kit, [block_line(-30, O_OUT, 0, 214), *O_BELTS, corona_line(202, O_OUT + 62, 34), block_line(-22, O_OUT - 2, 214, 250), block_line(-14, O_OUT - 4, 250, 314), O_RAIL], side, "Stone")
+
+
+@model
+def OfficeTopLeft(kit):
+    office_top_corner(kit, -1)
+
+
+@model
+def OfficeTopRight(kit):
+    office_top_corner(kit, 1)
 
 
 @model
@@ -624,11 +774,11 @@ def OfficeTop(kit):
     kit.arch(-half, half, z, rise, 20, O_OUT - 6, O_OUT + 7, "Stone", stones=15, key=6, key_up=8)
     kit.lathe((0, -6, z + 40), [(0, 6), (12, 6), (22, 5), (26, 9), (30, 9), (32, 0), (0, 0)], "Stone", sides=30, axis="y")
     for side in (-1, 1):
-        kit.lathe((side * (w - 1) if False else side * (half + 16), O_OUT, 104), [(0, 5), (9, 5), (13, 3), (15, 0), (0, 0)], "Stone", sides=24, axis="y")
+        kit.lathe((side * (half + 16), O_OUT, 104), [(0, 5), (9, 5), (13, 3), (15, 0), (0, 0)], "Stone", sides=24, axis="y")
     o = O_OUT
-    kit.run([(0, 128), (o + 6, 128), (o + 6, 136), (o + 11, 139), (o + 11, 144), (0, 146)], -w, w, "Stone", bevel=0.4)
+    kit.run(O_BELTS[0], -w, w, "Stone", bevel=0.4)
     kit.teeth(-w, w, 170, 184, o, o + 16, "Stone", wide=13, gap=12)
-    kit.run([(0, 160), (o + 5, 160), (o + 8, 168), (o + 8, 184), (0, 186)], -w, w, "Stone", bevel=0.4)
+    kit.run(O_BELTS[1], -w, w, "Stone", bevel=0.4)
     for i in range(4):
         x = -w + (i + 0.5) * O_W / 4
         console(kit, x, 17, 160, 202, o + 56, "Stone", belly=0.6)
@@ -641,7 +791,7 @@ def OfficeTop(kit):
     n = 7
     for i in range(n):
         kit.baluster(-w + 22 + (i + 0.5) * (O_W - 44) / n, 4, 250, 312, 9, "Stone", sides=14)
-    kit.run([(-15, 311), (o + 0, 311), (o + 2, 315), (o + 2, 324), (o - 3, O_TOP), (-12, O_TOP), (-15, 326)], -w, w, "Stone", bevel=0.6)
+    kit.run(O_RAIL, -w, w, "Stone", bevel=0.6)
 
 
 # ---------------------------------------------------------------- 5: loft of brick with steel windows
@@ -660,9 +810,10 @@ def loft(kit, picture="brick_wall_006"):
 def LoftBay(kit):
     """A wide opening under a low arch with a steel window of many panes, between piers that step back twice."""
     loft(kit)
-    kit.paint("Frame", "#7c8a80", rough=0.5)
+    frame_paint(kit, "#56645b", tinted=False)
     w, half, z0, z1, rise = L_W / 2, B * 7.5, 11 * R, 43 * R, 30.0
     kit.wall(-w, 0, w, L_H, [(-half, z0, half, z1, rise)], "Brick", depth=24)
+    ends(kit, w, L_H, "Brick")
     for side in (-1, 1):
         a, b = sorted((side * w, side * (w - B * 1.75)))
         kit.box((a, -2, 0), (b, 13, L_H), "Brick", bevel=0.5, skip="-z+z")
@@ -700,7 +851,39 @@ def _arch_height(x, half, rise):
     return math.sqrt(max(radius * radius - x * x, 0)) - (radius - rise)
 
 
+def loft_corner(kit, side):
+    loft(kit)
+    corner(kit, [block_line(-30, 19, 0, L_H)], side, "Brick")
+
+
+@model
+def LoftCornerLeft(kit):
+    loft_corner(kit, -1)
+
+
+@model
+def LoftCornerRight(kit):
+    loft_corner(kit, 1)
+
+
 L_TOP = 24 * R  # 162.6
+L_COPING = [(-36, 21 * R), (24, 21 * R), (26, 21 * R + 3), (26, 21 * R + 12), (-5, L_TOP), (-36, L_TOP - 4)]
+
+
+def loft_top_corner(kit, side):
+    loft(kit)
+    corner(kit, [block_line(-30, 19, 0, 6 * R), block_line(-30, 16, 6 * R, 21 * R), block_line(0, 23, 10 * R, 11 * R), block_line(-2, 22, 11 * R, 21 * R)], side, "Brick")
+    corner(kit, [L_COPING], side, "Stone")
+
+
+@model
+def LoftTopLeft(kit):
+    loft_top_corner(kit, -1)
+
+
+@model
+def LoftTopRight(kit):
+    loft_top_corner(kit, 1)
 
 
 @model
@@ -720,7 +903,7 @@ def LoftTop(kit):
     for i in range(4):
         x = (-1.5 + i) * (L_W - B * 3.5) / 4
         kit.panel(x - 34, 12.4 * R, x + 34, 19.4 * R, 16, "Brick", depth=-3.0, edge=3)
-    kit.run([(-36, 21 * R), (24, 21 * R), (26, 21 * R + 3), (26, 21 * R + 12), (-5, L_TOP), (-36, L_TOP - 4)], -w, w, "Stone", bevel=0.6)
+    kit.run(L_COPING, -w, w, "Stone", bevel=0.6)
 
 
 @model
@@ -743,7 +926,7 @@ W_W, W_H = 18 * B, 40 * R  # 365.8 x 270.9
 
 def white(kit, picture="whitewashed_brick"):
     kit.brick("Brick", picture, tinted=True)
-    kit.paint("Frame", "#8f9296", rough=0.35, metallic=0.6)
+    kit.plain("Frame", "#8f9296", 0.35, metal=0.6)
     kit.plain("Concrete", "#8d8a84", 0.85)
     return kit
 
@@ -754,6 +937,7 @@ def WhiteBay(kit):
     white(kit)
     w, half, z0, z1 = W_W / 2, B * 6, 13 * R, 34 * R
     kit.wall(-w, 0, w, W_H, [(-half, z0, half, z1), (-33, 4 * R, 33, 10 * R)], "Brick", depth=16)
+    ends(kit, w, W_H, "Brick")
     kit.box((-half - 4, -14, z0 - 5), (half + 4, 5, z0), "Concrete", bevel=0.5)
     y = -7.0
     kit.frame(-half, z0, half, z1, y - 7, y, 4, "Frame", bevel=0.4)
@@ -775,6 +959,7 @@ def WhiteBayBalcony(kit):
     white(kit)
     w, half, z1 = W_W / 2, B * 5, 32 * R
     kit.wall(-w, 0, w, W_H, [(-half, 2.0, half, z1)], "Brick", depth=16)
+    ends(kit, w, W_H, "Brick")
     y = -7.0
     kit.frame(-half, 2, half, z1, y - 7, y, 4, "Frame", bevel=0.4)
     for a, b, back in ((-half + 4, 3, 0), (-3, half - 4, 3)):
@@ -829,7 +1014,7 @@ def WhiteTop(kit):
 Y_W, Y_H = 14 * B, 49 * R  # 284.5 x 331.9
 
 
-def low(kit, picture="brick_wall_12"):
+def low(kit, picture="yellow_brick"):
     kit.brick("Brick", picture, tinted=True)
     kit.plain("Stone", "#c4b9a2", 0.75)
     return kit
@@ -839,9 +1024,10 @@ def low(kit, picture="brick_wall_12"):
 def LowBay(kit):
     """The offices over a row of shops: a wide window in three parts, a frame of pale terracotta."""
     low(kit)
-    frame_paint(kit)
+    frame_paint(kit, tinted=False)
     w, half, z0, z1 = Y_W / 2, B * 5, 12 * R, 38 * R
     kit.wall(-w, 0, w, Y_H, [(-half, z0, half, z1)], "Brick", depth=18)
+    ends(kit, w, Y_H, "Brick")
     kit.frame(-half - 13, z0 - 12, half + 13, z1 + 14, -2, 5, 13, "Stone", bevel=1.0)
     stone_sill(kit, half + 17, z0, out=10, high=10)
     third = half * 0.46
@@ -894,7 +1080,205 @@ def LowGable(kit):
     kit.box((-half * 0.4, 2, 24), (half * 0.4, 6, 58), "Stone", bevel=1.0)
 
 
-# ---------------------------------------------------------------- corners, where a cornice turns into the next street
+# ---------------------------------------------------------------- bay windows, in front of any wall
+
+
+V_OUT, V_WIDE, V_FACE = 74.0, 96.0, 57.0  # how far it stands out, half its width at the wall and in front
+
+
+def slab(kit, a, b, s0, s1, d0, d1, z0, z1, slot, bevel=0.4):
+    """A box along the line from a to b in plan: from s0 to s1 along it, d0 to d1 cm in front of it."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    x, y = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+    at = lambda s, d: (a[0] + x * s - y * d, a[1] + y * s + x * d)
+    kit.profile([at(s0, d0), at(s1, d0), at(s1, d1), at(s0, d1)], z0, z1, slot, axis="z", bevel=bevel)
+    return at
+
+
+def oriel_ring(grow=0.0):
+    """Its outline in plan, from left to right."""
+    g = grow
+    return [(-V_WIDE - g, 0), (-V_FACE - g * 0.6, V_OUT + g), (V_FACE + g * 0.6, V_OUT + g), (V_WIDE + g, 0)]
+
+
+@model
+def Oriel(kit):
+    """A bay window of pressed metal with three sides, one storey of it."""
+    kit.paint("Metal", "#cfcac0", rough=0.5)
+    ring, high = oriel_ring(), T_H
+    z0, z1 = 82.0, 252.0
+    kit.quad([(-V_WIDE, 0.5, 0), (V_WIDE, 0.5, 0), (V_WIDE, 0.5, high), (-V_WIDE, 0.5, high)], (0, 1, 0), "Metal")
+    for a, b in zip(ring, ring[1:]):
+        # Seen from outside the plan runs from left to right, so its outer side is the other one of `slab`.
+        a, b = b, a
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        slab(kit, a, b, 0, length, -8, 0, 0, z0, "Metal", bevel=0)
+        slab(kit, a, b, 0, length, -8, 0, z1, high, "Metal", bevel=0)
+        slab(kit, a, b, 0, 9, -8, 1.5, z0 - 1, z1 + 1, "Metal")
+        slab(kit, a, b, length - 9, length, -8, 1.5, z0 - 1, z1 + 1, "Metal")
+        slab(kit, a, b, -1, length + 1, -1, 7, z0 - 7, z0, "Metal", bevel=0.8)
+        slab(kit, a, b, -1, length + 1, -1, 5, z1, z1 + 8, "Metal", bevel=0.8)
+        slab(kit, a, b, -1, length + 1, -1, 8, high - 14, high - 5, "Metal", bevel=0.8)
+        slab(kit, a, b, -1, length + 1, -1, 4, 4, 12, "Metal", bevel=0.8)
+        slab(kit, a, b, 12, length - 12, -1, 2.4, 22, z0 - 16, "Metal", bevel=1.0)
+        slab(kit, a, b, 12, length - 12, -1, 2.4, z1 + 15, high - 20, "Metal", bevel=0.8)
+        middle = (z0 + z1) / 2
+        for low, top, back in ((z0, middle + 3, -6.5), (middle - 3, z1, -3.5)):  # the two sashes
+            slab(kit, a, b, 9, 13, back - 3, back, low, top, "Metal")
+            slab(kit, a, b, length - 13, length - 9, back - 3, back, low, top, "Metal")
+            slab(kit, a, b, 9, length - 9, back - 3, back, low, low + 5, "Metal")
+            at = slab(kit, a, b, 9, length - 9, back - 3, back, top - 5, top, "Metal")
+            p, q = at(12, back - 1.8), at(length - 12, back - 1.8)
+            fit = 0 if abs(q[0] - p[0]) > abs(q[1] - p[1]) else 1
+            lo, hi = sorted((p[fit], q[fit]))
+            kit.quad([(*p, low + 4), (*q, low + 4), (*q, top - 4), (*p, top - 4)], (p[0] + q[0], max(p[1] + q[1], 1), 0), "Room", fit=(fit, lo, hi, 2, z0, z1))
+
+
+@model
+def OrielFoot(kit):
+    """What carries the lowest one: shelves that grow smaller towards the wall."""
+    kit.paint("Metal", "#cfcac0", rough=0.5)
+    for z0, z1, grow in ((-9, 0, 5), (-16, -9, 0), (-34, -16, -9), (-54, -34, -24), (-74, -54, -42)):
+        k = 1 + grow / V_OUT
+        kit.profile([(x * k, max(y * k, 0) if y else -1) for x, y in oriel_ring()], z0, z1, "Metal", axis="z", bevel=1.4 if grow < 0 else 0.8)
+    for x in (-40, 40):
+        console(kit, x, 13, -92, -16, 46, "Metal")
+
+
+@model
+def OrielTop(kit):
+    """A small cornice and a low roof."""
+    kit.paint("Metal", "#cfcac0", rough=0.5)
+    for z0, z1, grow in ((0, 14, 0), (14, 20, 6), (20, 34, 10), (34, 42, 16)):
+        k = 1 + grow / V_OUT
+        kit.profile([(x * k, y * k if y else -1) for x, y in oriel_ring()], z0, z1, "Metal", axis="z", bevel=0.8)
+    bm = bmesh.new()
+    k = 1 + 13 / V_OUT
+    low, high = [bm.verts.new((x * k, y * k, 42)) for x, y in oriel_ring()], [bm.verts.new((x * 0.62, 0, 74)) for x in (-V_WIDE, -V_FACE, V_FACE, V_WIDE)]
+    for i in range(3):
+        bm.faces.new((low[i], low[i + 1], high[i + 1], high[i]))
+    kit.sheet(bm, lambda c: (c.x * (abs(c.x) > 50), 1, 1), "Metal", smooth=False)
+
+
+# ---------------------------------------------------------------- side walls, where the house next door is lower
+
+
+W_SIDE, H_SIDE = 600.0, 45 * R
+
+
+def common_brick(kit):
+    kit.brick("Brick", "brick_wall_10", tinted=True)
+    kit.plain("Stone", "#6f6a62", 0.85)
+    return kit
+
+
+@model
+def SideWall(kit):
+    """Plain brick, 600 long and one storey high."""
+    common_brick(kit)
+    kit.quad([(-W_SIDE / 2, 0, 0), (W_SIDE / 2, 0, 0), (W_SIDE / 2, 0, H_SIDE), (-W_SIDE / 2, 0, H_SIDE)], (0, 1, 0), "Brick")
+
+
+@model
+def SideWallWindows(kit):
+    """The same with two small windows under low arches."""
+    common_brick(kit)
+    frame_paint(kit, "#4c4a46", tinted=False)
+    holes = [(x - B * 2, 12 * R, x + B * 2, 32 * R, 9) for x in (-150, 160)]
+    kit.wall(-W_SIDE / 2, 0, W_SIDE / 2, H_SIDE, holes, "Brick", depth=18)
+    for x0, z0, x1, z1, rise in holes:
+        kit.arch(x0, x1, z1, rise, 2 * R, -3, 1.0, "Brick", stones=11, stand=True)
+        stone_sill(kit, B * 2.3, z0, x=(x0 + x1) / 2)
+        kit.sash(x0, z0, x1, z1, PANE, grid=(2, 1), rise=rise)
+
+
+@model
+def SideFlue(kit):
+    """A chimney that runs up the side wall, one storey of it."""
+    common_brick(kit)
+    kit.box((-64, -2, 0), (64, 26, H_SIDE), "Brick", bevel=0.4, skip="-z+z")
+
+
+@model
+def SideFlueTop(kit):
+    """Its end over the roof, with four pots."""
+    common_brick(kit)
+    kit.plain("Pot", "#8a4a33", 0.9)
+    kit.box((-64, -26, 0), (64, 26, 236), "Brick", bevel=0.5)
+    for z, out in ((180, 3), (188, 6), (226, 5)):
+        kit.box((-64 - out, -26 - out, z), (64 + out, 26 + out, z + 8), "Brick", bevel=0.5)
+    kit.box((-68, -30, 234), (68, 30, 244), "Stone", bevel=1.0)
+    for i in range(4):
+        kit.lathe((-45 + i * 30, 0, 243), [(0, 0), (12, 0), (11, 6), (9.5, 10), (9, 40), (11, 42), (11, 47), (8, 47), (8, 30), (0, 30)], "Pot", sides=16)
+
+
+# ---------------------------------------------------------------- on the roofs
+
+
+@model
+def RoofBillboard(kit, half=305.0, high=305.0):
+    """A board on a steel frame, seen from the street. Stands on the deck, its face at y = 0."""
+    kit.plain("Iron", "#4a4643", 0.65, metal=0.5)
+    kit.paint("Board", "#d3d0c7", rough=0.55)
+    kit.plain("Lamp", "#ffe9c6", 0.4, glow=(5.0, 4.2, 3.0))
+    low = 215.0
+    kit.box((-half, -6, low), (half, 0, low + high), "Board", bevel=0.3)
+    kit.frame(-half - 7, low - 7, half + 7, low + high + 7, -9, 5, 9, "Iron", bevel=0.8)
+    posts = [-half + 30, -half / 3, half / 3, half - 30]
+    for x in posts:
+        kit.box((x - 5, -20, 0), (x + 5, -9, low + high - 20), "Iron", bevel=0.6)
+        kit.box((x - 4, -150, 0), (x + 4, -141, 60), "Iron", bevel=0.6)
+        kit.rod((x, -146, 40), (x, -15, low + high * 0.72), 4.0, "Iron", sides=6)
+        kit.rod((x, -146, 40), (x, -15, low - 60), 3.0, "Iron", sides=6)
+        kit.box((x - 12, -158, 0), (x + 12, 0, 7), "Iron", bevel=0.6)
+    for z in (70, low - 12, low + high * 0.5, low + high - 30):
+        kit.box((-half + 20, -17, z), (half - 20, -11, z + 7), "Iron", bevel=0.5, grain="x")
+    for a, b in zip(posts, posts[1:]):
+        kit.rod((a, -14, 8), (b, -14, low - 14), 2.2, "Iron", sides=6)
+        kit.rod((b, -14, 8), (a, -14, low - 14), 2.2, "Iron", sides=6)
+    # A walk below the board and lamps on arms.
+    kit.box((-half, 4, low - 40), (half, 62, low - 36), "Iron", bevel=0.4, grain="x")
+    for x in posts:
+        kit.box((x - 3, -12, low - 46), (x + 3, 62, low - 40), "Iron", bevel=0.5)
+    kit.rod((-half, 60, low + 52), (half, 60, low + 52), 1.8, "Iron", sides=6)
+    for i in range(9):
+        x = -half + 4 + i * (2 * half - 8) / 8
+        kit.rod((x, 60, low - 38), (x, 60, low + 52), 1.5, "Iron", sides=6)
+    for i in range(4):
+        x = -half * 0.75 + i * half * 0.5
+        kit.rod((x, 60, low - 34), (x, 104, low - 22), 1.6, "Iron", sides=6)
+        kit.box((x - 22, 94, low - 24), (x + 22, 116, low - 12), "Iron", bevel=1.2)
+        kit.quad([(x - 19, 96, low - 11.6), (x + 19, 96, low - 11.6), (x + 19, 114, low - 11.6), (x - 19, 114, low - 11.6)], (0, 0, 1), "Lamp")
+
+
+@model
+def RoofHouse(kit):
+    """The top storey that stands back: lift machines and a tank behind brick walls. 640 wide, 440 deep, 430 high."""
+    kit.brick("Brick", "brick_wall_13", tinted=True)
+    kit.plain("Stone", "#8b867b", 0.8)
+    kit.plain("Iron", "#4b4f50", 0.5, metal=0.6)
+    w, d, h = 320.0, 440.0, 430.0
+    kit.wall(-w, 0, w, h, [(-220, 150, -110, 290), (110, 150, 220, 290)], "Brick", depth=20)
+    for side in (-1, 1):
+        kit.quad([(side * w, 0, 0), (side * w, -d, 0), (side * w, -d, h), (side * w, 0, h)], (side, 0, 0), "Brick")
+    kit.quad([(-w, -d, 0), (w, -d, 0), (w, -d, h), (-w, -d, h)], (0, -1, 0), "Brick")
+    kit.quad([(-w, 0, h - 40), (w, 0, h - 40), (w, -d, h - 40), (-w, -d, h - 40)], (0, 0, 1), "Iron")
+    for a, b in (((-w - 5, -14, h), (w + 5, 7, h + 12)), ((-w - 5, -d - 7, h), (w + 5, -d + 14, h + 12)), ((-w - 5, -d + 14, h), (-w + 16, -14, h + 12)), ((w - 16, -d + 14, h), (w + 5, -14, h + 12))):
+        kit.box(a, b, "Stone", bevel=0.8)
+    for y0, y1, way in ((-14, -14, -1), (-d + 14, -d + 14, 1)):  # the inner side of its low wall
+        kit.quad([(-w, y0, h - 40), (w, y1, h - 40), (w, y1, h), (-w, y0, h)], (0, way, 0), "Brick")
+    for x, way in ((-w + 16, 1), (w - 16, -1)):
+        kit.quad([(x, 0, h - 40), (x, -d, h - 40), (x, -d, h), (x, 0, h)], (way, 0, 0), "Brick")
+    for x0 in (-220, 110):
+        kit.quad([(x0, -18, 150), (x0 + 110, -18, 150), (x0 + 110, -18, 290), (x0, -18, 290)], (0, 1, 0), "Iron")
+        for i in range(12):
+            z = 153 + i * 11.6
+            kit.box((x0, -15, z), (x0 + 110, -5, z + 1.2), "Iron", bevel=0, turn=("x", -35, (0, -10, z)))
+        stone_sill(kit, 62, 150, x=x0 + 55)
+    kit.box((-46, -2, 0), (46, 5, 218), "Stone", bevel=0.8)
+    kit.box((-39, 3, 2), (39, 7, 210), "Iron", bevel=0.6)
+    for z in (330, 345):
+        kit.box((-w, -2, z), (w, 4, z + R), "Brick", bevel=0.4)
 
 
 def build(name):

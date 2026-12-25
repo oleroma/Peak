@@ -1,0 +1,1465 @@
+[
+ {
+  "id": "Street/FrontAwningRound",
+  "kind": "static_mesh",
+  "title": "AwningRound",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontAwningRound/FrontAwningRound.glb",
+    "sha256": "e7e4077c47a7b4bf7a8fe75ffdd774357b03af6294d4fb62a7001f046974f7bd",
+    "bytes": 8824
+   }
+  ],
+  "main": "Street/FrontAwningRound/FrontAwningRound.glb",
+  "materials": {
+   "Canvas": {
+    "tint": [
+     0.6724,
+     0.6376,
+     0.552
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Metal": {
+    "tint": [
+     0.1845,
+     0.1912,
+     0.1946
+    ],
+    "roughness": 0.5,
+    "metallic": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 180,
+  "box_cm": [
+   [
+    -120.0,
+    1.4,
+    -94.6
+   ],
+   [
+    120.0,
+    94.0,
+    0.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontAwningShed",
+  "kind": "static_mesh",
+  "title": "AwningShed",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontAwningShed/FrontAwningShed.glb",
+    "sha256": "718f062f6a17cb9f6dc26f5e4c1253b959556583ca65a355f9cfb12c1ab571fe",
+    "bytes": 25092
+   }
+  ],
+  "main": "Street/FrontAwningShed/FrontAwningShed.glb",
+  "materials": {
+   "Canvas": {
+    "tint": [
+     0.6724,
+     0.6376,
+     0.552
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Metal": {
+    "tint": [
+     0.1845,
+     0.1912,
+     0.1946
+    ],
+    "roughness": 0.5,
+    "metallic": 0.8
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 616,
+  "box_cm": [
+   [
+    -120.0,
+    -1.0,
+    -74.0
+   ],
+   [
+    120.0,
+    106.0,
+    3.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundBrown",
+  "kind": "static_mesh",
+  "title": "GroundBrown",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontGroundBrown/FrontGroundBrown.glb",
+    "sha256": "2a212e3cd58c01e44e4d47270cde78b4e7fd36c28f327cfe67eacb0e29e56af6",
+    "bytes": 144404
+   }
+  ],
+  "main": "Street/FrontGroundBrown/FrontGroundBrown.glb",
+  "materials": {
+   "Frame": {
+    "tint": [
+     0.0423,
+     0.0232,
+     0.0144
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0
+   },
+   "Iron": {
+    "tint": [
+     0.0123,
+     0.0123,
+     0.0137
+    ],
+    "roughness": 0.5,
+    "metallic": 0.5
+   },
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.0723,
+     0.0452
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3364,
+  "box_cm": [
+   [
+    -121.9,
+    -205.0,
+    0.0
+   ],
+   [
+    121.9,
+    20.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundBrownDoor",
+  "kind": "static_mesh",
+  "title": "GroundBrownDoor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontGroundBrownDoor/FrontGroundBrownDoor.glb",
+    "sha256": "e85a801af17884b56c372fa16bc8a11a49eb7aef8c19a092202cef4236cfb38c",
+    "bytes": 140572
+   }
+  ],
+  "main": "Street/FrontGroundBrownDoor/FrontGroundBrownDoor.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.0123,
+     0.0123,
+     0.0137
+    ],
+    "roughness": 0.5,
+    "metallic": 0.5
+   },
+   "Metal": {
+    "tint": [
+     0.2542,
+     0.1683,
+     0.0545
+    ],
+    "roughness": 0.35,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.0723,
+     0.0452
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Wood": {
+    "tint": [
+     0.0437,
+     0.0176,
+     0.0086
+    ],
+    "roughness": 0.45,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3396,
+  "box_cm": [
+   [
+    -121.9,
+    -205.0,
+    0.0
+   ],
+   [
+    121.9,
+    96.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundIron",
+  "kind": "static_mesh",
+  "title": "GroundIron",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontGroundIron/FrontGroundIron.glb",
+    "sha256": "44b66e1978d059055720b5bde8971e3aa7a55824098c349ea5940a3f767a994a",
+    "bytes": 41504
+   }
+  ],
+  "main": "Street/FrontGroundIron/FrontGroundIron.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 956,
+  "box_cm": [
+   [
+    -137.2,
+    -205.0,
+    0.0
+   ],
+   [
+    137.2,
+    40.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundIronDoor",
+  "kind": "static_mesh",
+  "title": "GroundIronDoor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontGroundIronDoor/FrontGroundIronDoor.glb",
+    "sha256": "b23753dbeaac563ac5a888807167f353c601f0469f9118085a68abefc5cefb38",
+    "bytes": 85972
+   }
+  ],
+  "main": "Street/FrontGroundIronDoor/FrontGroundIronDoor.glb",
+  "materials": {
+   "Iron": {
+    "tint": [
+     0.6939,
+     0.6654,
+     0.5841
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0,
+    "tinted": true
+   },
+   "Metal": {
+    "tint": [
+     0.2542,
+     0.1683,
+     0.0545
+    ],
+    "roughness": 0.35,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "tint": [
+     0.1845,
+     0.1714,
+     0.15
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2016,
+  "box_cm": [
+   [
+    -137.2,
+    -205.0,
+    0.0
+   ],
+   [
+    137.2,
+    40.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundLoft",
+  "kind": "static_mesh",
+  "title": "GroundLoft",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_006 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontGroundLoft/FrontGroundLoft.glb",
+    "sha256": "919ecec9935871cf53fb2c246c6dc507c1b19bd328877752e422429531b98ad9",
+    "bytes": 52408
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "sha256": "dc313e13bd12687bd8827b5e439c1ea2b56fbc883d935f26132b44781a21be14",
+    "bytes": 2567917,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "sha256": "6b5e1102e30d38c8b7c9885013bbb063817575567487fbdcf2671ebba5256a4b",
+    "bytes": 4337453,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "sha256": "229b2263753614807f5acd72370e00c47b411088c2bd100a65d62ed17ba67be9",
+    "bytes": 3471088,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontGroundLoft/FrontGroundLoft.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "tinted": true
+   },
+   "Frame": {
+    "tint": [
+     0.0931,
+     0.1274,
+     0.1046
+    ],
+    "roughness": 0.42,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "tint": [
+     0.2747,
+     0.2542,
+     0.2159
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1158,
+  "box_cm": [
+   [
+    -203.2,
+    -205.0,
+    0.0
+   ],
+   [
+    203.2,
+    26.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundLoftGate",
+  "kind": "static_mesh",
+  "title": "GroundLoftGate",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us, with the CC0 textures brick_wall_006 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontGroundLoftGate/FrontGroundLoftGate.glb",
+    "sha256": "4a0d5e6c83037ea64506bbb2b6d6246f7ed101852c190eae33bb9ab383022f18",
+    "bytes": 107536
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "sha256": "dc313e13bd12687bd8827b5e439c1ea2b56fbc883d935f26132b44781a21be14",
+    "bytes": 2567917,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "sha256": "6b5e1102e30d38c8b7c9885013bbb063817575567487fbdcf2671ebba5256a4b",
+    "bytes": 4337453,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "sha256": "229b2263753614807f5acd72370e00c47b411088c2bd100a65d62ed17ba67be9",
+    "bytes": 3471088,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_006/brick_wall_006_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontGroundLoftGate/FrontGroundLoftGate.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/brick_wall_006/brick_wall_006_diff_2k.jpg",
+    "normal": "Surfaces/brick_wall_006/brick_wall_006_nor_gl_2k.jpg",
+    "orm": "Surfaces/brick_wall_006/brick_wall_006_arm_2k.jpg",
+    "tinted": true
+   },
+   "Iron": {
+    "tint": [
+     0.0467,
+     0.0423,
+     0.0395
+    ],
+    "roughness": 0.6,
+    "metallic": 0.6
+   },
+   "Steel": {
+    "tint": [
+     0.2582,
+     0.2831,
+     0.2874
+    ],
+    "roughness": 0.55,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "tint": [
+     0.2747,
+     0.2542,
+     0.2159
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Yellow": {
+    "tint": [
+     0.3916,
+     0.2384,
+     0.0232
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2122,
+  "box_cm": [
+   [
+    -203.2,
+    -205.0,
+    0.0
+   ],
+   [
+    203.2,
+    126.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundOffice",
+  "kind": "static_mesh",
+  "title": "GroundOffice",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontGroundOffice/FrontGroundOffice.glb",
+    "sha256": "d097ae6f564ceb19e8499c3c220f8dbdfa2edb77867f184c7941fa65fd6d14cc",
+    "bytes": 89004
+   }
+  ],
+  "main": "Street/FrontGroundOffice/FrontGroundOffice.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0685,
+     0.0423,
+     0.0194
+    ],
+    "roughness": 0.4,
+    "metallic": 0.9
+   },
+   "Granite": {
+    "tint": [
+     0.0437,
+     0.0423,
+     0.0423
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "tint": [
+     0.4851,
+     0.4233,
+     0.314
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2006,
+  "box_cm": [
+   [
+    -152.4,
+    -205.0,
+    0.0
+   ],
+   [
+    152.4,
+    38.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundOfficeDoor",
+  "kind": "static_mesh",
+  "title": "GroundOfficeDoor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontGroundOfficeDoor/FrontGroundOfficeDoor.glb",
+    "sha256": "6122e8ecd5147b058be8887a49acc1715e23e1ba2829e41ce3722a94fafc5295",
+    "bytes": 142860
+   }
+  ],
+  "main": "Street/FrontGroundOfficeDoor/FrontGroundOfficeDoor.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0685,
+     0.0423,
+     0.0194
+    ],
+    "roughness": 0.4,
+    "metallic": 0.9
+   },
+   "Granite": {
+    "tint": [
+     0.0437,
+     0.0423,
+     0.0423
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.6939,
+     0.3515
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     3.9,
+     2.0
+    ]
+   },
+   "Stone": {
+    "tint": [
+     0.4851,
+     0.4233,
+     0.314
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3374,
+  "box_cm": [
+   [
+    -152.4,
+    -205.0,
+    0.0
+   ],
+   [
+    152.4,
+    55.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundSide",
+  "kind": "static_mesh",
+  "title": "GroundSide",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us, with the CC0 textures medieval_red_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontGroundSide/FrontGroundSide.glb",
+    "sha256": "17c6c7243e07155aee8d501b9f819c7ff94ff94618062ff8dafbfade0e700bde",
+    "bytes": 1292
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "sha256": "8ae8f26ea59f57adfe6ca5bb38760d3326a9b088bf8ec049cf75724de6fc672b",
+    "bytes": 2787687,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "sha256": "6115ef3edd7c27a68dce57606ac6050b60313262565dcdc473c9a2ba8fd421e7",
+    "bytes": 3392093,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "sha256": "bdb1e04f5e4d4b7e5716749ef597ae709766a9961f501e3af5da327c4467ca01",
+    "bytes": 4720254,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontGroundSide/FrontGroundSide.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+    "normal": "Surfaces/medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/medieval_red_brick/medieval_red_brick_arm_2k.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 2,
+  "box_cm": [
+   [
+    -102.5,
+    0.0,
+    0.0
+   ],
+   [
+    102.5,
+    0.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundWhite",
+  "kind": "static_mesh",
+  "title": "GroundWhite",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us, with the CC0 textures whitewashed_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontGroundWhite/FrontGroundWhite.glb",
+    "sha256": "2275ff9776d9eb7e6679dda4dd0da63169e961a2845a964a5bcbd10219fe0c0d",
+    "bytes": 52436
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "sha256": "e9c8c27443774f83459ede1b806a2395d30dd4a8987072b562c0036318d7d599",
+    "bytes": 2263232,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "sha256": "9df7f0c55f147a4866f38507d468bf2a499990e29daccaf6c16d09b8f963e728",
+    "bytes": 3313104,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "sha256": "606c18d81cef870d659d2737383db7b8bb3b2460b82d08c9a7da141fee33f45d",
+    "bytes": 3702139,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontGroundWhite/FrontGroundWhite.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "normal": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Concrete": {
+    "tint": [
+     0.2664,
+     0.2542,
+     0.2307
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Frame": {
+    "tint": [
+     0.2747,
+     0.2874,
+     0.305
+    ],
+    "roughness": 0.35,
+    "metallic": 0.6
+   },
+   "Leaf": {
+    "tint": [
+     0.0194,
+     0.0296,
+     0.0116
+    ],
+    "roughness": 0.9,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1218,
+  "box_cm": [
+   [
+    -182.9,
+    -205.0,
+    0.0
+   ],
+   [
+    182.9,
+    49.6,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontGroundWhiteDoor",
+  "kind": "static_mesh",
+  "title": "GroundWhiteDoor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us, with the CC0 textures whitewashed_brick from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/FrontGroundWhiteDoor/FrontGroundWhiteDoor.glb",
+    "sha256": "6251a3e9c3b5f7f9ef021439739fbc902ceb2efe7bcd44667047040fa394828b",
+    "bytes": 62864
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "sha256": "e9c8c27443774f83459ede1b806a2395d30dd4a8987072b562c0036318d7d599",
+    "bytes": 2263232,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "sha256": "9df7f0c55f147a4866f38507d468bf2a499990e29daccaf6c16d09b8f963e728",
+    "bytes": 3313104,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "sha256": "606c18d81cef870d659d2737383db7b8bb3b2460b82d08c9a7da141fee33f45d",
+    "bytes": 3702139,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/FrontGroundWhiteDoor/FrontGroundWhiteDoor.glb",
+  "materials": {
+   "Brick": {
+    "color": "Surfaces/whitewashed_brick/whitewashed_brick_diff_2k.jpg",
+    "normal": "Surfaces/whitewashed_brick/whitewashed_brick_nor_gl_2k.jpg",
+    "orm": "Surfaces/whitewashed_brick/whitewashed_brick_arm_2k.jpg",
+    "tinted": true
+   },
+   "Concrete": {
+    "tint": [
+     0.2664,
+     0.2542,
+     0.2307
+    ],
+    "roughness": 0.85,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.7913,
+     0.5089
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "glow": [
+     5.0,
+     3.9,
+     2.6
+    ]
+   },
+   "Metal": {
+    "tint": [
+     0.3663,
+     0.3813,
+     0.3916
+    ],
+    "roughness": 0.35,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1408,
+  "box_cm": [
+   [
+    -182.9,
+    -205.0,
+    0.0
+   ],
+   [
+    182.9,
+    131.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopMetal380",
+  "kind": "static_mesh",
+  "title": "ShopMetal380",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontShopMetal380/FrontShopMetal380.glb",
+    "sha256": "1a5574a5ada2a768b730d1d8aa865b7cef5ea3c98ac8da712bf44dc26f2805da",
+    "bytes": 54148
+   }
+  ],
+  "main": "Street/FrontShopMetal380/FrontShopMetal380.glb",
+  "materials": {
+   "Board": {
+    "tint": [
+     0.7758,
+     0.7529,
+     0.6867
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Metal": {
+    "tint": [
+     0.3663,
+     0.3813,
+     0.3916
+    ],
+    "roughness": 0.35,
+    "metallic": 0.9
+   },
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.1441,
+     0.1301
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Tile": {
+    "tint": [
+     0.6584,
+     0.6724,
+     0.6445
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1162,
+  "box_cm": [
+   [
+    -190.0,
+    -205.0,
+    0.0
+   ],
+   [
+    190.0,
+    27.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopMetal480",
+  "kind": "static_mesh",
+  "title": "ShopMetal480",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontShopMetal480/FrontShopMetal480.glb",
+    "sha256": "b01f7d89431f75e056878fcade489a05041f9d649c4c05793ca7bb76a3d7b136",
+    "bytes": 55948
+   }
+  ],
+  "main": "Street/FrontShopMetal480/FrontShopMetal480.glb",
+  "materials": {
+   "Board": {
+    "tint": [
+     0.7758,
+     0.7529,
+     0.6867
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Metal": {
+    "tint": [
+     0.3663,
+     0.3813,
+     0.3916
+    ],
+    "roughness": 0.35,
+    "metallic": 0.9
+   },
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.1441,
+     0.1301
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Tile": {
+    "tint": [
+     0.6584,
+     0.6724,
+     0.6445
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1206,
+  "box_cm": [
+   [
+    -240.0,
+    -205.0,
+    0.0
+   ],
+   [
+    240.0,
+    27.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopMetal600",
+  "kind": "static_mesh",
+  "title": "ShopMetal600",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontShopMetal600/FrontShopMetal600.glb",
+    "sha256": "24b4dafe94e0bb6030240be3399664419133608fe1f45b78935ffd6501db9712",
+    "bytes": 57688
+   }
+  ],
+  "main": "Street/FrontShopMetal600/FrontShopMetal600.glb",
+  "materials": {
+   "Board": {
+    "tint": [
+     0.7758,
+     0.7529,
+     0.6867
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Metal": {
+    "tint": [
+     0.3663,
+     0.3813,
+     0.3916
+    ],
+    "roughness": 0.35,
+    "metallic": 0.9
+   },
+   "Stone": {
+    "tint": [
+     0.1529,
+     0.1441,
+     0.1301
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Tile": {
+    "tint": [
+     0.6584,
+     0.6724,
+     0.6445
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1250,
+  "box_cm": [
+   [
+    -300.0,
+    -205.0,
+    0.0
+   ],
+   [
+    300.0,
+    27.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopWood380",
+  "kind": "static_mesh",
+  "title": "ShopWood380",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontShopWood380/FrontShopWood380.glb",
+    "sha256": "acaf8171eafb33c20a6e24ca48f5f9a0d78107205008d5dff48514d4f5a02ef1",
+    "bytes": 193140
+   }
+  ],
+  "main": "Street/FrontShopWood380/FrontShopWood380.glb",
+  "materials": {
+   "Board": {
+    "tint": [
+     0.5972,
+     0.521,
+     0.3467
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0
+   },
+   "Metal": {
+    "tint": [
+     0.2542,
+     0.1683,
+     0.0545
+    ],
+    "roughness": 0.35,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "tint": [
+     0.0704,
+     0.0648,
+     0.0578
+    ],
+    "roughness": 0.7,
+    "metallic": 0.0
+   },
+   "Wood": {
+    "tint": [
+     0.6867,
+     0.6584,
+     0.5906
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4608,
+  "box_cm": [
+   [
+    -190.0,
+    -205.0,
+    0.0
+   ],
+   [
+    190.0,
+    30.0,
+    406.4
+   ]
+  ]
+ },
+ {
+  "id": "Street/FrontShopWood480",
+  "kind": "static_mesh",
+  "title": "ShopWood480",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_fronts_ground.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/FrontShopWood480/FrontShopWood480.glb",
+    "sha256": "67366fadadb2d80c0af915626fa9eac326b1dbb554b9c5ab972d55a5207ae252",
+    "bytes": 211808
+   }
+  ],
+  "main": "Street/FrontShopWood480/FrontShopWood480.glb",
+  "materials": {
+   "Board": {
+    "tint": [
+     0.5972,
+     0.521,
+     0.3467
+    ],
+    "roughness": 0.6,
+    "metallic": 0.0
+   },
+   "Metal": {
+    "tint": [
+     0.2542,
+     0.1683,
+     0.0545
+    ],
+    "roughness": 0.35,
+    "metallic": 1.0
+   },
+   "Stone": {
+    "tint": [
+     0.0704,
+     0.0648,
+     0.0578
+    ],
+    "roughness": 0.7,
+    "metallic": 0.0
+   },
+   "Wood": {
+    "tint": [
+     0.6867,
+     0.6584,
+     0.5906
+    ],
+    "roughness": 0.4,
+    "metallic": 0.0,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 5068,
+  "box_cm": [
+   [
+    -240.0,
+    -205.0,
+    0.0
+   ],
+   [
+    240.0,
+    30.0,
+    406.4
+   ]
+  ]
+ }
+]
