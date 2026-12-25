@@ -20,12 +20,12 @@ namespace PeakOutdoorLook
 {
 /** Sight and shadow by size: a thing goes when it would be about four pixels wide in full HD. */
 constexpr double SightPerRadius = 480.0, NearestSight = 1500.0;
-constexpr double SmallestShadow = 8.0, SmallestShadowWithoutNanite = 40.0; // there every shadow is drawn from triangles again
+constexpr double SmallestShadow = 8.0;
 /** Without Nanite the city is cut into cubes, cm, with one component for each model in each cube. Only a whole component can be
  *  skipped when a house hides it. Models with many triangles get small cubes, the others large ones, or there would be too many
  *  components. Nanite looks at every place by itself, and each component costs time on the processor, so there it is one for each model.
  *  Tools/preview/city/load.py counts what that saves and has the same numbers. */
-constexpr double HeavyCell = 2000.0, LightCell = 7000.0;
+constexpr double HeavyCell = 1000.0, LightCell = 3500.0;
 constexpr int32 HeavyTriangles = 2000;
 constexpr int32 PlaceNumbers = 4; // tint and chance, what the materials read for each place
 
@@ -42,6 +42,33 @@ bool IsVehicleGlass(const FName& Model)
 		}
 	}
 	return false;
+}
+}
+
+namespace PeakOutdoorLook
+{
+/**
+ * Whether anybody would miss the shadow of a model on the levels without Nanite. There one map with texels of about 12 cm holds
+ * all shadows of the moon, and everything in it is drawn from its triangles once more, whether it can be seen or not.
+ */
+bool IsShadowMissed(const FString& Model, const FBoxSphereBounds& Bounds)
+{
+	constexpr double Smallest = 60.0, Flattest = 11.0; // radius and half of the height, cm
+	if (Bounds.SphereRadius < Smallest || Bounds.BoxExtent.Z < Flattest || Model.EndsWith(TEXT(":Lamps")) || Model.EndsWith(TEXT(":Windows")))
+	{
+		return false;
+	}
+	// Rods too thin for the map, windows in walls and rims of floors that throw shadows themselves, and what stands on roofs above everybody's head.
+	static const TCHAR* const Unmissed[] = {TEXT("FrontRoof"), TEXT("FrontParapet"), TEXT("FrontSideWallWindows"), TEXT("FrontSash"), TEXT("TornEdge"),
+		TEXT("TornCables"), TEXT("TornBars"), TEXT("TornCeiling"), TEXT("CedarFrameCrack"), TEXT("RubbleBars")};
+	for (const TCHAR* Start : Unmissed)
+	{
+		if (Model.StartsWith(FString(TEXT("Street/")) + Start))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 }
 
@@ -180,6 +207,7 @@ void APeakOutdoor::Place(bool bWithNanite)
 		const int32 Sight = static_cast<int32>(FMath::Max(Radius * PeakOutdoorLook::SightPerRadius, PeakOutdoorLook::NearestSight) * Reach);
 		TArray<UMaterialInterface*> Materials; // for all cells the same, null where the model's own stays
 		const bool bVehicle = PeakOutdoorLook::IsVehicleGlass(Line.Key);
+		const bool bShadow = bNanite ? Radius > PeakOutdoorLook::SmallestShadow : PeakOutdoorLook::IsShadowMissed(Line.Key.ToString(), Batch.Mesh->GetBounds());
 		for (int32 Slot = 0; Slot < Batch.Mesh->GetStaticMaterials().Num(); ++Slot)
 		{
 			// A slot the importer already gave a material of its own keeps it.
@@ -213,7 +241,7 @@ void APeakOutdoor::Place(bool bWithNanite)
 			Mesh->SetStaticMesh(Batch.Mesh);
 			Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Mesh->SetCanEverAffectNavigation(false);
-			Mesh->SetCastShadow(Radius > (bNanite ? PeakOutdoorLook::SmallestShadow : PeakOutdoorLook::SmallestShadowWithoutNanite));
+			Mesh->SetCastShadow(bShadow);
 			Mesh->SetCullDistances(Sight * 9 / 10, Sight);
 			Mesh->bUseGpuLodSelection = true;
 			Mesh->SetNumCustomDataFloats(PeakOutdoorLook::PlaceNumbers);
