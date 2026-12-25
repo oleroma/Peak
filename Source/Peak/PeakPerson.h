@@ -36,5 +36,7 @@ private:
 	};
 	TArray<FBone> Bones; // in the order of the mesh
 	TArray<FTransform> Placed;
+	TArray<FTransform> Wanted;    // like BoneSpaceTransforms, before it is known whether anything moved
+	int32 SentLevel = INDEX_NONE; // level of detail that the bones were last worked out for
 	PeakCore::LeftHandWork LeftHand;
 };
