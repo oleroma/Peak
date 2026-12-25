@@ -77,7 +77,7 @@ static void Shades(const CityLayout& city)
 	std::printf("%d lamps with a shade, %d behind something\n", static_cast<int>(lamps.size()), buried);
 }
 
-/** The night comes in through every window, from the plane of the wall into the room behind it. */
+/** The night comes in through every window, from outside of the wall into the room behind it. */
 static void Windows(const CityLayout& city)
 {
 	const std::vector<WindowLight> lights = WindowLightsOf(city);
@@ -85,7 +85,10 @@ static void Windows(const CityLayout& city)
 	for (const WindowLight& window : lights)
 	{
 		const LampLight& light = window.Light;
-		EXPECT(light.Form == LampLight::Shape::Panel && light.Candela > 0.0 && light.Candela <= NightGlow * light.Width * light.Length * 1.0e-4 + 1.0e-9);
+		const double whole = NightGlow * light.Width * light.Length * 1.0e-4, inside = light.Candela * 1.0e4 / std::pow(window.Back + WindowDepth, 2.0); // lux, some steps into the room
+		EXPECT(window.Back >= 0.0 && window.Back <= WindowBack && (window.Back == 0.0 || !InsideTower(city, window.At - window.In * window.Back)));
+		EXPECT(light.Form == LampLight::Shape::Panel && inside > 0.0 && inside <= whole * 1.0e4 / (WindowDepth * WindowDepth) + 1.0e-9);
+		EXPECT(inside < 2.1); // a sixth of what lies under a ceiling lamp, before the widest gaps
 		EXPECT(light.Length >= light.Width && light.Length <= 800.0 && light.Reach > light.Length);
 		EXPECT_NEAR(Length(window.In), 1.0, 1.0e-6);
 		EXPECT_NEAR(Dot(window.In, window.Along), 0.0, 1.0e-6);
@@ -93,9 +96,7 @@ static void Windows(const CityLayout& city)
 		{
 			astray += city.TowerAt(window.At + window.In * 60.0) == Region::Street ? 1 : 0;
 		}
-		shaded += light.Candela < NightGlow * light.Width * light.Length * 0.35e-4 ? 1 : 0;
-		// Right behind the window there is a tenth of what lies under a ceiling lamp.
-		EXPECT(light.Candela * 1.0e4 / (200.0 * 200.0) < 13.0);
+		shaded += inside < whole * 0.35e4 / (WindowDepth * WindowDepth) ? 1 : 0;
 	}
 	EXPECT(lights.size() > 600 && lights.size() < 1500);
 	EXPECT(astray == 0);

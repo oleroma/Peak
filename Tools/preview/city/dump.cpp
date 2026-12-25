@@ -600,7 +600,7 @@ void WriteCity(const CityLayout& city, const Spot& spot, double reach, double ho
 			continue;
 		}
 		w.Open('{');
-		w.KeyPlace("at", window.At);
+		w.KeyPlace("at", window.At - window.In * window.Back);
 		w.KeyWay("down", window.In);
 		w.KeyWay("along", window.Along);
 		WriteLight(w, window.Light, LookOfHour(hour).Windows * share);

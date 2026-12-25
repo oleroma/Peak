@@ -490,7 +490,8 @@ void APeakCity::AddWindowLights()
 	{
 		FLamp& Lamp = Lamps.AddDefaulted_GetRef();
 		Lamp.Real = Window.Light;
-		Lamp.Place = FTransform(FRotationMatrix::MakeFromXZ(Peak::ToUnreal(Window.In), Peak::ToUnreal(Window.Along)).ToQuat(), Peak::ToUnreal(Window.At));
+		Lamp.Place = FTransform(FRotationMatrix::MakeFromXZ(Peak::ToUnreal(Window.In), Peak::ToUnreal(Window.Along)).ToQuat(), Peak::ToUnreal(Window.At - Window.In * Window.Back));
+		Lamp.Back = Window.Back;
 		Lamp.bWindow = true;
 		SpotLights.Add(nullptr);
 	}
@@ -510,9 +511,8 @@ void APeakCity::LightWindows(double Now, const FVector& Eye)
 	for (int32 Index = FirstWindow; Index < Lamps.Num(); ++Index)
 	{
 		FLamp& Window = Lamps[Index];
-		const FVector At = Window.Place.GetLocation();
-		const Vec3 In = Peak::ToCore(Window.Place.GetRotation().GetAxisX());
-		const double Share = FVector::DistSquared(At, Eye) < FMath::Square(PeakCityMeshes::WindowSight) ? WindowShare(Peak::ToCore(At), In, Peak::ToCore(Eye)) : 0.0;
+		const Vec3 In = Peak::ToCore(Window.Place.GetRotation().GetAxisX()), At = Peak::ToCore(Window.Place.GetLocation()) + In * Window.Back, From = Peak::ToCore(Eye);
+		const double Share = Length(At - From) < PeakCityMeshes::WindowSight ? WindowShare(At, In, From) : 0.0;
 		const float Level = Share > 0.0 ? static_cast<float>(Dusk * Share * FlashInWindow(In, Flash)) : 0.0f;
 		if (FMath::Abs(Level - Window.Sag) > 0.01f || (Level > 0.0f) != (Window.Sag > 0.0f))
 		{
