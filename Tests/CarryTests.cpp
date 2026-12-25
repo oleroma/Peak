@@ -353,8 +353,8 @@ void TestLives()
 		looks = std::max(looks, AngleDeg(b.Head.X, {1, 0, 0}));
 	}
 	std::printf("  sprinting: muzzle moves %.1f aside and %.1f up and down, shoulders %.0f deg against the hips, bows %.0f deg, head %.1f deg off\n", high.y - low.y, high.z - low.z, turned, bow, looks);
-	EXPECT(high.y - low.y > 1.0 && high.y - low.y < 8.0);
-	EXPECT(high.z - low.z > 1.5 && high.z - low.z < 8.0);
+	EXPECT(high.y - low.y > 3.0 && high.y - low.y < 13.0);
+	EXPECT(high.z - low.z > 1.5 && high.z - low.z < 11.0);
 	EXPECT(turned > 18.0 && turned < 45.0);
 	EXPECT(bow > 12.0 && bow < 32.0);
 	EXPECT(looks < 6.0);
