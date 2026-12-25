@@ -213,7 +213,7 @@ class Shelf:
         colour = tuple(colour)
         title = f"{name} {colour} {roughness} {metallic} {lamp} {vehicle}"
         if name == "M_Glass":
-            return self.pane(name, colour, roughness, Shade=0.35 if vehicle else 0.0)[0]
+            return self.pane(name, colour, roughness, Shade=0.35 if vehicle else 0.0, Dirt=0.35 if vehicle else 1.0)[0]
         if name == "M_Paint":
             given = {"Color": colour, "Roughness": roughness, "Metallic": metallic, "Dirt": float(vehicle), "Ash": float(vehicle), "Wet": 0.5 * vehicle, "Own": (0.0, 1.0, 0.0)}
             return self.skinned(title, self.pixels.shine(name, **given), colour, lacquer=True)[0]
