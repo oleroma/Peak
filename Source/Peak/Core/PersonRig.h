@@ -25,6 +25,7 @@ enum LateBone
 	Belly = FirstSide + 2 * PerSide, // between the hips and the torso, where a waist bends
 	LeftClavicle, RightClavicle,     // the top of the shoulder, which comes up to a stock
 	LeftToes, RightToes,             // from the ball of the foot on, flat on the ground while the heel lifts
+	Spine1, Spine2, Spine3,          // a back that rounds, for meshes that have these instead of the belly and the torso
 	Count
 };
 constexpr int Of(SideBone bone, int side) { return FirstSide + side * PerSide + bone; }
@@ -40,7 +41,7 @@ inline const char* Name(int bone)
 	side "Thumb1", side "Thumb2", side "Thumb3", side "Index1", side "Index2", side "Index3", side "Middle1", side "Middle2", side "Middle3", \
 	side "Ring1", side "Ring2", side "Ring3", side "Pinky1", side "Pinky2", side "Pinky3", side "Thigh", side "Knee", side "Shin", side "Foot"
 	static const char* const Names[] = {"Root", "Hips", "Torso", "Neck", "Head", PEAK_SIDE_BONES("Left"), PEAK_SIDE_BONES("Right"),
-		"Belly", "LeftClavicle", "RightClavicle", "LeftToes", "RightToes"};
+		"Belly", "LeftClavicle", "RightClavicle", "LeftToes", "RightToes", "Spine1", "Spine2", "Spine3"};
 #undef PEAK_SIDE_BONES
 	static_assert(sizeof(Names) / sizeof(Names[0]) == Count);
 	return Names[bone];
@@ -396,6 +397,16 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		constexpr double Below = 97.0, Above = 113.0;
 		const Vec3 low = Carried(out[Hips].At, bind[Hips], {{0, 0, Below}}).Origin, top = torso.Point({0, 0, Above});
 		out[Belly].At = Orthonormal((low + top) * .5, out[Hips].At.X + torso.X, top - low);
+	}
+	{
+		// The lowest joint of the spine sits on the hips and the highest is part of the torso. Between them it bends like a rod.
+		const ShapeFrame& hips = out[Hips].At;
+		const Vec3 low = Carried(hips, bind[Hips], bind[Spine1]).Origin;
+		out[Spine3].At = Carried(torso, bind[Torso], bind[Spine3]);
+		const Vec3 top = out[Spine3].At.Origin;
+		const auto between = [&](const Vec3& origin, double t) { return Orthonormal(origin, hips.X * (1.0 - t) + torso.X * t, hips.Z * (1.0 - t) + torso.Z * t); };
+		out[Spine1].At = between(low, 1.0 / 3.0);
+		out[Spine2].At = between((low + top) * .5 + (hips.Z - torso.Z) * (Length(top - low) * .125), 2.0 / 3.0);
 	}
 	return out;
 }
