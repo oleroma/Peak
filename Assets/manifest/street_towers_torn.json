@@ -1727,46 +1727,58 @@
   "kind": "static_mesh",
   "title": "TornInsulation",
   "author": "Peak",
-  "licence": "CC0-1.0",
-  "source": "Tools/assets/street/build_towers_torn.py",
-  "changes": "Made by us, with the CC0 textures curly_teddy_natural from polyhaven.com.",
+  "licence": "none granted",
+  "source": "Tools/assets/street/towers_torn_hang.py",
+  "changes": "Own work.",
   "files": [
    {
     "path": "Street/TornInsulation/TornInsulation.glb",
-    "sha256": "789de13e1460655f1e6d67d6b2e8fb61bd416519d93c996fe31f2150660517d5",
-    "bytes": 677308
+    "sha256": "e611c8b7927097e956c0e77a893edcb5f0bb947832ba8fe23c73a95b6cf8ffde",
+    "bytes": 1014132
    },
    {
-    "path": "Surfaces/curly_teddy_natural/curly_teddy_natural_arm_2k.jpg",
-    "sha256": "38080b2375d5baba55e268bd01fa0518834af7fbb6317da9fd26f1e818d5ad08",
-    "bytes": 3572209,
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/curly_teddy_natural/curly_teddy_natural_arm_2k.jpg"
+    "path": "Street/TornPictures/kraft_color.jpg",
+    "sha256": "ff9079baff7094ada03ae52c331861712bf7d169c4e7f385b3af6724173fa0d0",
+    "bytes": 49391
    },
    {
-    "path": "Surfaces/curly_teddy_natural/curly_teddy_natural_diff_2k.jpg",
-    "sha256": "512aa3bf7839190eb805f5d095860622c84417449929dd8c5370880d4989b7c6",
-    "bytes": 2266933,
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/curly_teddy_natural/curly_teddy_natural_diff_2k.jpg"
+    "path": "Street/TornPictures/kraft_normal.jpg",
+    "sha256": "1b458588d6f9c19f4fcdc2abac7e71cb15845e8fa6eedc940dd508b8a680ae4e",
+    "bytes": 67235
    },
    {
-    "path": "Surfaces/curly_teddy_natural/curly_teddy_natural_nor_gl_2k.jpg",
-    "sha256": "b3cfafe1e053c704b022bafb919889e465723db03da4d91494a7c5472805935f",
-    "bytes": 1952612,
-    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/curly_teddy_natural/curly_teddy_natural_nor_gl_2k.jpg"
+    "path": "Street/TornPictures/kraft_orm.jpg",
+    "sha256": "c841e4f2c3e412620c87cca81835180276be11740699a122561bcca773538a24",
+    "bytes": 12233
+   },
+   {
+    "path": "Street/TornPictures/wool_color.jpg",
+    "sha256": "8af5c70b983e910f333be3dad38695308132a171de8abb4154dfb9442d40f986",
+    "bytes": 130594
+   },
+   {
+    "path": "Street/TornPictures/wool_normal.jpg",
+    "sha256": "5464c5c8cd4d86b281677f72ed4ef4934908774ff1fc5e55111496c9deea5d74",
+    "bytes": 435609
+   },
+   {
+    "path": "Street/TornPictures/wool_orm.jpg",
+    "sha256": "46e39054330dcee4b2d3f2c6850a301617482f5a16dafd0175125e61fcd63a01",
+    "bytes": 168075
    }
   ],
   "main": "Street/TornInsulation/TornInsulation.glb",
   "materials": {
+   "Paper": {
+    "color": "Street/TornPictures/kraft_color.jpg",
+    "normal": "Street/TornPictures/kraft_normal.jpg",
+    "orm": "Street/TornPictures/kraft_orm.jpg",
+    "normal_strength": 0.45
+   },
    "Wool": {
-    "color": "Surfaces/curly_teddy_natural/curly_teddy_natural_diff_2k.jpg",
-    "normal": "Surfaces/curly_teddy_natural/curly_teddy_natural_nor_gl_2k.jpg",
-    "orm": "Surfaces/curly_teddy_natural/curly_teddy_natural_arm_2k.jpg",
-    "tint": [
-     0.92,
-     0.74,
-     0.4
-    ],
-    "normal_strength": 1.0
+    "color": "Street/TornPictures/wool_color.jpg",
+    "normal": "Street/TornPictures/wool_normal.jpg",
+    "orm": "Street/TornPictures/wool_orm.jpg"
    }
   },
   "place": {
@@ -1784,17 +1796,17 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 17827,
+  "triangles": 33320,
   "box_cm": [
    [
-    -104.1,
-    -33.4,
-    -162.5
+    -93.0,
+    -8.6,
+    -161.3
    ],
    [
-    91.0,
-    42.3,
-    -25.9
+    90.7,
+    43.3,
+    -13.6
    ]
   ]
  },
