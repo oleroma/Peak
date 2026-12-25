@@ -53,7 +53,7 @@ UMaterialInterface* APeakOutdoor::MaterialFor(FName Slot, bool bVehicle)
 		{
 			continue;
 		}
-		TObjectPtr<UMaterialInstanceDynamic>& Material = Shared.FindOrAdd(bVehicle ? FName(TEXT("Vehicle") + Slot.ToString()) : Slot);
+		TObjectPtr<UMaterialInstanceDynamic>& Material = Shared.FindOrAdd(bVehicle ? FName(*FString::Printf(TEXT("Vehicle%s"), *Slot.ToString())) : Slot);
 		if (!Material)
 		{
 			const bool bPaint = Slot == FName(TEXT("Paint")); // only cars and vans have this slot
