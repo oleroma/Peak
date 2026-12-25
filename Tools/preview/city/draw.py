@@ -563,7 +563,7 @@ def main():
     done = time.time()
     if options.keep:
         np.save(pathlib.Path(options.picture).with_suffix(".npy"), light.astype(np.float32))
-    limits = [shelf.film.pop(name) for name in ("darkest", "brightest")]
+    limits = [shelf.film.pop(name) for name in ("darkest", "brightest", "bias")]
     ev = film.exposure(light, *limits) if options.ev is None else options.ev
     shown = film.develop(light, ev=ev, **shelf.film)
     film.save(shown, options.picture)
