@@ -36,7 +36,7 @@ inline bool HasOtherFinish(const Block& block)
 	}
 	if (block.Material == Surface::Concrete)
 	{
-		return h.z <= 8.0 && std::max(h.x, h.y) >= 1000.0;
+		return h.z <= 12.0 && std::max(h.x, h.y) >= 1000.0 && block.Box.Origin.z < 50.0;
 	}
 	return h.z <= 0.8 && std::min(h.x, h.y) >= 35.0;
 }
