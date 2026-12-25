@@ -2,6 +2,7 @@
 
 #include "Algo/MinElement.h"
 #include "CollisionQueryParams.h"
+#include "Core/Cheats.h"
 #include "Core/Exposure.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -109,7 +110,7 @@ void APeakBot::Tick(float DeltaSeconds)
 			WaitUntil = Now + FMath::FRandRange(1.0, 7.0); // two of them do not walk in step
 		}
 	}
-	if (!Me->IsActive())
+	if (!Me->IsActive() || PeakCore::Cheats::EnemiesStand)
 	{
 		Me->Intent = FPeakIntent();
 		bBursting = bTriggerWasDown = bVisible = false;
@@ -293,6 +294,10 @@ APeakCharacter* APeakBot::Look(const APeakCharacter& Me, const APeakGameMode& Mo
 	const FVector Forward = Me.ViewRotation().Vector();
 	APeakCharacter* Best = nullptr;
 	OutRate = 0.0;
+	if (PeakCore::Cheats::EnemiesBlind)
+	{
+		return nullptr;
+	}
 	for (const TObjectPtr<APeakCharacter>& Entry : Mode.Characters())
 	{
 		APeakCharacter* Other = Entry.Get();
@@ -2180,7 +2185,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	{
 		if (bVisible && bMuzzleBlocked)
 		{
-			PeekLean = FMath::Min(PeekLean + 3.0, PeakCore::LeanPose::FullLeanDeg); // the gun has to come round the corner too
+			PeekLean = FMath::Min(PeekLean + 3.0, PeakCore::LeanPose::FullLeanDeg.Now()); // the gun has to come round the corner too
 		}
 		// Nobody there: a second is enough to know, unless a mate counts on him.
 		if (!bSeenThisPeek && !bCoversMate && !bSuppress && InViewTime < ExposedAt && Now - ExposedAt > PeakCore::EmptyLookSeconds && !bBursting)
@@ -2237,7 +2242,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 		return;
 	}
 	const double Needed = LeanNeeded(Me, PeekSide, FVector::ZeroVector);
-	PeekLean = FMath::Min((Needed > 0.0 ? Needed : PeakBotDetail::PeekDeg) + 4.0, PeakCore::LeanPose::FullLeanDeg);
+	PeekLean = FMath::Min((Needed > 0.0 ? Needed : PeakBotDetail::PeekDeg) + 4.0, PeakCore::LeanPose::FullLeanDeg.Now());
 	bExposed = true;
 	ExposedAt = Now;
 	bSeenThisPeek = false;
@@ -2436,7 +2441,7 @@ bool APeakBot::PullTrigger(const APeakCharacter& Me, const APeakGameMode& Mode)
 	const bool bReady = Gun.Ammo() > 0 && (!Gun.Reloading() || (Spec.Mode == PeakCore::FireMode::Pump && Gun.Ammo() >= 3));
 	// Who comes out into a burst does not stop it.
 	const bool bKeepsOn = bSuppress || (bBursting && FiresAtEdge());
-	if ((!Reacted() && !bKeepsOn) || !Enemy.IsValid() || !bReady || bFreshStart || Me.InShock() || (bMuzzleBlocked && !bBursting))
+	if (PeakCore::Cheats::EnemiesHoldFire || (!Reacted() && !bKeepsOn) || !Enemy.IsValid() || !bReady || bFreshStart || Me.InShock() || (bMuzzleBlocked && !bBursting))
 	{
 		bBurstDone |= bBursting;
 		bBursting = false;

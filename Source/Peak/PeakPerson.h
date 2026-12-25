@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Components/PoseableMeshComponent.h"
-#include "Core/PersonRig.h"
+#include "Core/HandSwap.h"
 #include "CoreMinimal.h"
 #include "PeakPerson.generated.h"
 
@@ -18,8 +18,8 @@ public:
 	/** Puts the imported person on a character in place of its generated pieces. Null, and nothing changes, when there is none. */
 	static UPeakPerson* Wear(AActor& Owner, PeakCore::Attire Outfit, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces);
 
-	/** Frame is the body's in the world, Grip what the left hand does at the gun. Without arms the player does not see their own empty hands. */
-	void Follow(const FTransform& Frame, const PeakCore::BodyPlacements& Places, const PeakCore::GunHold& Hold, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);
+	/** Frame is the body's in the world, Grip what the hand in front does at the gun: the left one, or the right one of somebody left-handed. Without arms the player does not see their own empty hands. */
+	void Follow(const FTransform& Frame, const PeakCore::HeldBody& Body, PeakCore::LeftGrip Grip, double DeltaSeconds, bool bArms);
 
 	/** The bones as they are drawn now, or null before the first frame. */
 	const PeakCore::PersonPose* DrawnBones() const { return bPlaced ? &Drawn : nullptr; }

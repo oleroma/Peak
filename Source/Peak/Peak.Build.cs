@@ -8,6 +8,7 @@ public class Peak : ModuleRules
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore" });
 		PrivateDependencyModuleNames.Add("Sockets"); // motion from a phone
+		PrivateDependencyModuleNames.Add("ApplicationCore"); // the clipboard, for tuned values
 		// Guns and people are generated and turned into static meshes at start-up.
 		PrivateDependencyModuleNames.AddRange(new[] { "MeshDescription", "StaticMeshDescription", "RenderCore", "RHI" });
 		PrivateDependencyModuleNames.AddRange(new[] { "Slate", "SlateCore" }); // sharp letters at every size
