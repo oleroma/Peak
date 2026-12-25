@@ -31,7 +31,9 @@
 #include "Indoors.h"
 #include "Placed.h"
 #include "PropModels.h"
+#include "Rooms/Clinic.h"
 #include "Rooms/Flats.h"
+#include "Rooms/Lists.h"
 #include "Rooms/Office.h"
 #include "Rooms/Restaurant.h"
 #include "Rooms/Wake.h"
@@ -653,6 +655,16 @@ private:
 	 * For a storey that has its walls: everything that makes rooms of it, see Indoors.h. From then on the kit alone dresses it,
 	 * the skirting, floors and pictures that all other storeys get by themselves leave it out.
 	 */
+	/** These boxes stop people and bullets from here on, and a kit draws what is there. Call it right before KitFor, which counts them. */
+	void HideSince(size_t from)
+	{
+		for (size_t n = from; n < Blocks.size(); ++n)
+		{
+			Blocks[n].Prop = SetCount;
+			++SetSizes[SetCount];
+		}
+	}
+
 	RoomKit KitFor(Region where, int k)
 	{
 		const Frame g = FloorOf(where, k);
@@ -4210,51 +4222,12 @@ private:
 			}
 			Add(table, {x - 8, 14, 74}, {x + 8, 24, 74.6}, Surface::White);
 		};
-		const auto sign = [this](const Frame& f, Surface s, int strokes)
-		{
-			Add(f, {-2, -2, 0}, {2, 2, 190}, Surface::Steel);
-			Add(f, {-16, -16, 0}, {16, 16, 3}, Surface::Steel);
-			Add(f, {-30, 2, 135}, {30, 4, 185}, s);
-			for (int n = 0; n < strokes; ++n)
-			{
-				const double x = (n - (strokes - 1) * 0.5) * 14.0;
-				Add(f, {x - 3, 4, 143}, {x + 3, 4.6, 177}, s == Surface::White ? Surface::Asphalt : Surface::White);
-			}
-		};
 
-		int k = ListsStorey;
-		Places.Sorting = Birch.ToWorld(Spot(4, 3, k));
-		Frame table = Place(Birch, Spot(4, 3, k, -108, -110));
-		AddFoldingTable(table);
-		for (int n = 0; n < 5; ++n)
-		{
-			const double yaw = Extra.Range(-0.25, 0.25);
-			AddList(Place(table, {-58 + n * 25.0, Extra.Range(-10, 10), 74}, yaw), 6);
-		}
-		Add(table, {58, -22, 74}, {66, -14, 94}, Surface::Asphalt); // a radio set
-		Add(table, {60, -20, 94}, {61.5, -18.5, 112}, Surface::Asphalt);
-		// Two rows of stretchers: those on the list under the red sign, everybody else under the white one.
-		for (int n = 0; n < 4; ++n)
-		{
-			const bool wanted = n < 2;
-			AddStretcher(Place(Birch, Spot(5, 3, k, n % 2 == 0 ? -140 : -65, wanted ? -101 : 101), wanted ? 0.0 : Pi), n != 1);
-		}
-		sign(Place(Birch, Spot(5, 3, k, -186, -120), Pi * 0.5), Surface::Fabric, 1);
-		sign(Place(Birch, Spot(5, 3, k, -186, 105), Pi * 0.5), Surface::White, 2);
-		AddCrate(Place(Birch, Spot(3, 3, k, 135, -130)));
-		AddCrate(Place(Birch, Spot(3, 3, k, 130, -72), 0.1));
-		AddCrate(Place(Birch, Spot(3, 3, k, 132, -104) + Vec3{0, 0, 34}, -0.15));
-		AddWorkLamp(Birch, Spot(4, 3, k, -165, 160), Spot(4, 3, k, 40, -60));
-		AddWorkLamp(Birch, Spot(4, 3, k, 170, 165), Spot(5, 3, k, -100, 0));
-		for (int n = 0; n < 5; ++n)
-		{
-			const double yaw = Extra.Range(0, Pi), y = Extra.Range(-190, -60), x = Extra.Range(-60, 150);
-			AddList(Place(Birch, Spot(4, 4, k, x, y), yaw), 5);
-		}
+		Places.Sorting = Birch.ToWorld(Spot(4, 3, ListsStorey, 0, -104)); // BuildLists() lays it out
 
 		// One floor down, what they took from people.
-		k = ListsStorey - 1;
-		table = Place(Birch, Spot(4, 3, k, -108, -110));
+		int k = ListsStorey - 1;
+		Frame table = Place(Birch, Spot(4, 3, k, -108, -110));
 		AddFoldingTable(table);
 		belongings(table, -46);
 		belongings(table, 0);
@@ -4561,10 +4534,12 @@ private:
 		}
 
 		BuildWakeStorey();
+		BuildLists();
 		BuildOffice();
 		BuildHotel();
 		BuildFlats();
 		BuildRestaurant();
+		BuildClinic();
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
@@ -5014,7 +4989,63 @@ private:
 		DressAs(from, PropKind::ShopShelf, f, PropPaint::Mustard, {half / 160.0, 1, 1});
 	}
 
+	/**
+	 * Birch 26. Half built: only studs stand between the landing and the hall, so that the lamp is seen before anything else. The way
+	 * does not lead through it, but there are bullets on the table. The other half of the storey is shut.
+	 */
+	void BuildLists()
+	{
+		constexpr int K = ListsStorey;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		RemoveRamp(Region::Birch, K);
+		AddWall(g, true, 0, -400, 400);
+		AddWall(g, true, 0, 800, 1175);
+		AddWall(g, false, -400, 0, 1175, {{1010, 130}});
+		AddWall(g, true, 400, -1175, -400);
+		AddWall(g, false, 800, 400, 1175, {{1000, 130}});
+		AddWalk(g, Region::Birch, K, {{600, 600}, {545, 450}, {545, 352}, {880, 540}, {960, 700}, {1000, 880}, {870, 1090}, {620, 1105}, {330, 1105}, {150, 1110},
+			{470, 330}, {462, 190}, {470, 40}, {470, -150}, {480, -338}, {640, -338}, {760, 330}, {735, 200}, {820, 60}, {820, -110}, {820, -200}, {1010, -338}, {980, 180},
+			{300, 210}, {250, 60}, {250, -130}, {250, -290}, {1010, -480}, {930, -640}, {650, -620}, {560, -760}, {620, -960}, {900, -980}, {1010, -800}});
+		RoomKit kit = KitFor(Region::Birch, K);
+		Rooms::FurnishLists(kit);
+	}
+
+	/** A slab that had come down between two storeys, where somebody lives or works now. */
+	void RemoveRamp(Region where, int k)
+	{
+		const Frame g = FloorOf(where, k);
+		const auto within = [&g](const Vec3& world) { const Vec3 p = g.ToLocal(world); return std::fabs(p.x) < HalfWidth && std::fabs(p.y) < HalfWidth && p.z > 10.0 && p.z < StoreyHeight - 10.0; };
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.Material == Surface::DarkConcrete && Dot(b.Box.Z, g.Z) < 0.99 && within(b.Box.Origin); }), Blocks.end());
+		Slabs.erase(std::remove_if(Slabs.begin(), Slabs.end(), [&](const FallenSlab& s) { return within(s.At.ToWorld({s.Length * 0.5, 0, 0})); }), Slabs.end());
+		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return n.Where == where && within(n.Position) && !InStairwell(g.ToLocal(n.Position), 0.0); }), Nodes.end());
+	}
+
 	/** Birch 26. Down one stair and across to the other: straight through between the desks, by the kitchen and copy room, or by the meeting rooms. */
+	void BuildClinic()
+	{
+		constexpr int K = CrossingStorey;
+		ClearFloor(Region::Birch, K);
+		const Frame g = FloorOf(Region::Birch, K);
+		RemoveRamp(Region::Birch, K);
+		AddWall(g, false, 400, 400, 1175, {{600, 110}});
+		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, false, -200, 0, 1175);
+		AddWall(g, true, 0, -400, 400, {{106, 110}});
+		AddWall(g, false, 206, -1175, 0, {{-700, 110}, {-120, 110}});
+		AddWall(g, false, 6, -1175, 0, {{-610, 110}, {-200, 110}});
+		AddWall(g, true, -406, 206, 620);
+		AddWall(g, true, -826, 206, 620);
+		AddWall(g, false, 620, -826, 0);
+		AddWall(g, true, 0, 400, 620); // the well of the stairs has walls of its own only where there are stairs
+		AddWall(g, false, -400, -1175, 0);
+		AddWall(g, true, -400, -400, 0, {{-90, 110}});
+		AddWalk(g, Region::Birch, K, {{600, 600}, {600, 470}, {600, 330}, {600, 210}, {600, -60}, {470, -20}, {440, -100}, {440, 160}, {240, 120}, {80, 106}, {-120, 106}, {-200, 106}, {-340, 90}, {-480, 74}, {-610, 90},
+			{-700, 106}, {-780, 100}, {-900, 90}, {-1090, 90}, {740, 240}, {960, 240}, {760, 40}, {780, -90}, {1040, 0}, {900, 600}, {-120, 280}, {-120, 420}, {-270, 440}, {-680, 280}, {-735, 400},
+			{-200, -60}, {-240, -190}, {-330, -90}, {-470, -90}, {-610, -90}, {-780, -110}, {-900, -60}, {-1050, -150}, {-1120, -200}});
+		RoomKit kit = KitFor(Region::Birch, K);
+		Rooms::FurnishClinic(kit);
+	}
 	void BuildOffice()
 	{
 		constexpr int K = OfficeStorey;
@@ -5034,10 +5065,20 @@ private:
 			{110, 890}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1100, 640}, {-1080, -100}, {-1000, 400}, {1080, -700}, {1060, -900}, {850, -1060}, {560, -1060}});
 
 		// Outside the window is a fire, and the ceiling came down in front of it.
-		AddCollapse(g, {1010, -390, 0}, {1170, -180, 0}, 501);
-		AddFire(g.ToWorld({1120, -150, 0}), 55);
+		const size_t heap = Blocks.size();
+		Add(g, {1016, -388, 0}, {1168, -196, 58}, Surface::Rubble);
+		const Frame steep = Sloped(g, {1104, -300, 62}, 0.5, 0.55), flat = Sloped(g, {1078, -262, 56}, -0.9, -0.2), hung = Sloped(g, {1100, -330, 236}, 1.9, -0.75);
+		Add(steep, {-80, -48, 0}, {80, 48, 18}, Surface::DarkConcrete);
+		Add(flat, {-50, -38, 0}, {50, 38, 18}, Surface::DarkConcrete);
+		Add(hung, {-96, -50, 0}, {96, 50, 18}, Surface::DarkConcrete);
+		HideSince(heap);
+		AddFire(g.ToWorld({1082, -140, 0}), 62);
+		AddFire(g.ToWorld({1050, -226, 60}), 38);
 
 		RoomKit kit = KitFor(Region::Birch, K);
+		kit.Put("Interior/SlabPieceA", steep, {0.7, 0.68, 0.66}, {0.85, 0.8, 1});
+		kit.Put("Interior/SlabPieceB", flat, {0.6, 0.58, 0.56}, {0.9, 0.9, 1});
+		kit.Put("Interior/SlabPieceA", hung, {0.7, 0.68, 0.66}, {1.02, 0.85, 1});
 		Rooms::FurnishOffice(kit);
 	}
 
@@ -5217,6 +5258,7 @@ private:
 
 		// Where Cedar came through: the edge of the floor, heaped high enough that nobody walks off it.
 		Random torn(531);
+		const size_t edge = Blocks.size();
 		for (int n = 0; n < 10; ++n)
 		{
 			const double y = -370 + n * 160.0;
@@ -5224,6 +5266,7 @@ private:
 			const double tilt = torn.Range(-0.2, 0.2), yaw = torn.Range(-0.2, 0.2), off = torn.Range(-8, 8);
 			Add(Sloped(g, {-368 + off, y, 22}, yaw, tilt), {-32, -left, -26}, {32, right, high}, n % 4 == 0 ? Surface::DarkConcrete : Surface::Rubble);
 		}
+		HideSince(edge); // drawn as broken slabs, see RestaurantEdge
 		for (const double y : {-250.0, 80.0, 330.0})
 		{
 			AddLine(g, {-360, y, 60}, {-450, y + 60, 130}, 1.2, Surface::Steel);
@@ -5846,8 +5889,8 @@ private:
 		using enum WeaponId;
 
 		stop("lists", "Get down to the street.", Region::Birch, ListsStorey, Tension::Quiet, {600, 480}, {600, 200}, {445, 698});
-		rounds(Glock17, 17, {492, 90}, 75);
-		bandage({530, 60}, 75);
+		rounds(Glock17, 17, {644, 204}, 75);
+		bandage({622, 240}, 75);
 
 		stop("office", "The stairs are burning. Find the other ones.", Region::Birch, OfficeStorey, Tension::Uneasy, {600, 560}, {600, 260}, {-445, -502}, {-90, -260}, {250, -600});
 		crew(MP5A3, {-90, 0}, {540, -260}, {-730, 0}, {220, 260});

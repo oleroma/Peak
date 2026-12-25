@@ -763,6 +763,39 @@
     "rubble": "polyhaven/rubble"
    },
    "title": "Heap of dust"
+  },
+  "SlabPieceA": {
+   "from": "own",
+   "shape": "slab_piece_a",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Broken floor slab, large",
+   "note": "Lies flat, 18 thick."
+  },
+  "SlabPieceB": {
+   "from": "own",
+   "shape": "slab_piece_b",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Broken floor slab",
+   "note": "Lies flat, 18 thick."
+  },
+  "SlabChunks": {
+   "from": "own",
+   "shape": "slab_chunks",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "rubble": "polyhaven/rubble"
+   },
+   "title": "Chunks of a floor slab",
+   "note": "About 160 x 120."
   }
  }
 }

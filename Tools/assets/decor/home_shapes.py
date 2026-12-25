@@ -1398,9 +1398,10 @@ def ceiling_lamp_off(tex):
     return ceiling_lamp_flat(tex, False)
 
 
-def lamp_wall(tex):
+def lamp_wall(tex, lit=True):
     """A half drum of fabric at the wall with a brass plate, 26 wide and 22 high."""
     s = Soft(211, False)
+    node = "Glow" if lit else ""
     linen = SHADE
     s.box((-6, 0, -13), (6, 1.4, 5), "metal", 0.5, 2)
     s.pipe([(0, 1, -8), (0, 5, -8.6), (0, 8, -7.6), (0, 8.6, -4)], 0.75, "metal", 10)
@@ -1411,14 +1412,20 @@ def lamp_wall(tex):
         for j in range(6):
             t = j / 5
             rows.append([(x, y, -11 + 22 * t) for x, y in ring(r0 + (r1 - r0) * t, d0 + (d1 - d0) * t)])
-        s.grid(rows, word, node="Glow", facing=away(0, 1.2) if word == "shade" else towards(0, 1.2))
+        s.grid(rows, word, node=node, facing=away(0, 1.2) if word == "shade" else towards(0, 1.2))
     for z, r, d in ((-11, 13, 13.5), (11, 11, 11.5)):
-        s.pipe([(x, y, z) for x, y in ring(r - 0.2, d - 0.2)], 0.36, "shade_hem", 6, node="Glow")
-    s.light["shade"] = {"at": (0, 7.6, 0), "near": 9.5, "least": 0.06, "most": 0.42, "power": 3.2}
-    s.light["shade_in"] = {"at": (0, 7.6, 0), "near": 7.6, "least": 0.5, "most": 1.0, "power": 1.8}
-    s.light["shade_hem"] = {"at": (0, 7.6, 0), "near": 8, "least": 0.12, "most": 0.36, "power": 1.8}
-    bulb(s, 0, 7.6, 1.5, 2.6)
+        s.pipe([(x, y, z) for x, y in ring(r - 0.2, d - 0.2)], 0.36, "shade_hem", 6, node=node)
+    if lit:
+        s.light["shade"] = {"at": (0, 7.6, 0), "near": 9.5, "least": 0.06, "most": 0.42, "power": 3.2}
+        s.light["shade_in"] = {"at": (0, 7.6, 0), "near": 7.6, "least": 0.5, "most": 1.0, "power": 1.8}
+        s.light["shade_hem"] = {"at": (0, 7.6, 0), "near": 8, "least": 0.12, "most": 0.36, "power": 1.8}
+        bulb(s, 0, 7.6, 1.5, 2.6)
     return s, {"metal": BRASS_WARM, "shade": linen, "shade_in": linen, "shade_hem": linen, "bulb": Look("#d8d4c8", 0.4)}, (512, 512)
+
+
+def lamp_wall_off(tex):
+    """The same with its bulb gone."""
+    return lamp_wall(tex, False)
 
 
 # ---------------------------------------------------------------- rugs

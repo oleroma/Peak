@@ -168,6 +168,34 @@ uint64_t Fingerprint(const CityLayout& city)
 	return hash;
 }
 
+/** The box that a model fills, as Assets/manifest/props.json says. */
+bool ManifestBox(const std::string& text, const std::string& asset, Extent& box)
+{
+	const size_t entry = text.find("\"" + asset + "\"");
+	size_t at = entry == std::string::npos ? entry : text.find("\"box_cm\"", entry);
+	double value[6];
+	for (double& v : value)
+	{
+		at = at == std::string::npos ? at : text.find_first_of("-0123456789", at);
+		if (at == std::string::npos)
+		{
+			return false;
+		}
+		size_t used = 0;
+		v = std::stod(text.substr(at, 24), &used);
+		at += used;
+	}
+	box.Take({value[0], value[1], value[2]});
+	box.Take({value[3], value[4], value[5]});
+	return true;
+}
+
+std::string PropsManifest()
+{
+	std::ifstream file(std::filesystem::path(__FILE__).parent_path() / "../Assets/manifest/props.json");
+	return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
 void TestPlacement(const CityLayout& city)
 {
 	std::unordered_map<int, Extent> boxes, models;
@@ -200,17 +228,24 @@ void TestPlacement(const CityLayout& city)
 	}
 	EXPECT(numbers);
 	// Furnished rooms draw their own models: a set belongs to one of those when its boxes lie inside it.
+	const std::string outside = PropsManifest(); // a few of them are older than the kit
 	std::vector<Extent> decor;
 	for (const Placed& p : city.Decor)
 	{
+		Extent whole;
 		if (const DecorModel* model = FindDecor(p.Model))
 		{
-			decor.emplace_back();
-			for (int c = 0; c < 8; ++c)
-			{
-				const Vec3 corner{c & 1 ? model->High.x : model->Low.x, c & 2 ? model->High.y : model->Low.y, c & 4 ? model->High.z : model->Low.z};
-				decor.back().Take(p.At.ToWorld({corner.x * p.Scale.x, corner.y * p.Scale.y, corner.z * p.Scale.z}));
-			}
+			whole = {model->Low, model->High};
+		}
+		else if (!ManifestBox(outside, p.Model, whole))
+		{
+			continue;
+		}
+		decor.emplace_back();
+		for (int c = 0; c < 8; ++c)
+		{
+			const Vec3 corner{c & 1 ? whole.High.x : whole.Low.x, c & 2 ? whole.High.y : whole.Low.y, c & 4 ? whole.High.z : whole.Low.z};
+			decor.back().Take(p.At.ToWorld({corner.x * p.Scale.x, corner.y * p.Scale.y, corner.z * p.Scale.z}));
 		}
 	}
 	const auto furnished = [&decor](const Extent& box)
@@ -243,7 +278,7 @@ void TestPlacement(const CityLayout& city)
 		bare += boxes.count(set) == 0 ? 1 : 0;
 	}
 	std::printf("  %zu sets, %d unseen, %d without boxes, %d more than 50 cm off, worst %.0f cm\n", boxes.size(), unseen, bare, astray, worst);
-	EXPECT(unseen <= 6); // the plain door jambs share a set, every door frame draws its own; so do those of each furnished storey (four so far), and the walls behind the house fronts
+	EXPECT(unseen <= 8); // the plain door jambs share a set, every door frame draws its own; so do those of each furnished storey (six so far), and the walls behind the house fronts
 	EXPECT(bare == 0);
 	EXPECT(astray * 50 <= static_cast<int>(boxes.size())); // the rear windows of some cars reach further than their glass boxes
 }
@@ -374,33 +409,10 @@ void TestLoad(const CityLayout& city)
 	EXPECT(worst < 1000000);
 	EXPECT(batches < 260);
 }
-/** The box that a model fills, as Assets/manifest/props.json says. */
-bool ManifestBox(const std::string& text, const std::string& asset, Extent& box)
-{
-	const size_t entry = text.find("\"" + asset + "\"");
-	size_t at = entry == std::string::npos ? entry : text.find("\"box_cm\"", entry);
-	double value[6];
-	for (double& v : value)
-	{
-		at = at == std::string::npos ? at : text.find_first_of("-0123456789", at);
-		if (at == std::string::npos)
-		{
-			return false;
-		}
-		size_t used = 0;
-		v = std::stod(text.substr(at, 24), &used);
-		at += used;
-	}
-	box.Take({value[0], value[1], value[2]});
-	box.Take({value[3], value[4], value[5]});
-	return true;
-}
-
 /** Real furniture stands where the generated stands: what is put on it, and what stops people, was made for that. */
 void TestRealModels()
 {
-	std::ifstream file(std::filesystem::path(__FILE__).parent_path() / "../Assets/manifest/props.json");
-	const std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	const std::string text = PropsManifest();
 	for (int index = 0; index < PropRigCount; ++index)
 	{
 		const PropRig& rig = GetPropRig(index);
@@ -489,7 +501,7 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 1313610436966659427ull);
+	EXPECT(Fingerprint(city) == 687011673174391319ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);
