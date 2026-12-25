@@ -9,6 +9,16 @@
 
 namespace PeakCore
 {
+/** On top of what each gun does. */
+namespace KickTuning
+{
+inline Tuned Climb{"Recoil", "View climbs", 1.0, 0.0, 3.0, 0.05, "x", "How far a shot turns the view, for all guns."};
+inline Tuned Aside{"Recoil", "View goes aside", 1.0, 0.0, 3.0, 0.05, "x", "The sideways part of each gun's own habit."};
+inline Tuned Throw{"Recoil", "View jumps", 1.0, 0.0, 3.0, 0.05, "x", "The part of the kick that comes back by itself."};
+inline Tuned Settle{"Recoil", "View settles", 1.0, 0.3, 3.0, 0.05, "x", "How fast it comes back."};
+inline Tuned Shake{"Recoil", "Head shake", 1.0, 0.0, 3.0, 0.1, "x", "The roll and the wider view for a moment."};
+}
+
 /** How a gun behaves in the hands, beyond how hard it kicks. */
 struct KickHabit
 {
@@ -63,18 +73,18 @@ public:
 			Burst = 0.0;
 		}
 		const KickHabit& habit = HabitOf(id);
-		const double up = riseDeg * Bracing(Burst) * Lerp(.94, 1.06, roll());
-		const double side = up * (habit.Aside + habit.Weave * std::sin(2.0 * Pi * Fired / habit.WeaveShots) + Lerp(-.06, .06, roll()));
+		const double up = riseDeg * KickTuning::Climb * Bracing(Burst) * Lerp(.94, 1.06, roll());
+		const double side = KickTuning::Aside * up * (habit.Aside + habit.Weave * std::sin(2.0 * Pi * Fired / habit.WeaveShots) + Lerp(-.06, .06, roll()));
 		Fired = std::fmod(Fired + 1.0, habit.WeaveShots);
 		Burst = std::min(Burst + 1.0, 12.0);
 		SinceShot = 0.0;
 		const double lean = leanDeg * DegToRad, yaw = up * std::sin(lean) + side * std::cos(lean), pitch = up * std::cos(lean) - side * std::sin(lean);
-		const double back = habit.Returns * (ownEyes ? habit.Throw : 1.0);
+		const double back = habit.Returns * (ownEyes ? habit.Throw * KickTuning::Throw : 1.0);
 		Yaw.At += yaw * back;
 		Pitch.At += pitch * back;
 		OwedYaw += yaw * (1.0 - habit.Returns);
 		OwedPitch += pitch * (1.0 - habit.Returns);
-		const double hard = GetWeapon(id).MuzzleRiseDeg() > 0.0 ? riseDeg / GetWeapon(id).MuzzleRiseDeg() : 1.0;
+		const double hard = KickTuning::Shake * (GetWeapon(id).MuzzleRiseDeg() > 0.0 ? riseDeg / GetWeapon(id).MuzzleRiseDeg() : 1.0);
 		RollBy.Speed += habit.RollDeg * RollRate * std::exp(1.0) * hard * (side < 0.0 ? -1.0 : 1.0);
 		Widen.At = std::min(Widen.At + habit.WidenDeg * hard, 1.6 * habit.WidenDeg);
 	}
@@ -100,7 +110,7 @@ public:
 			Burst = 0.0;
 			Fired = 0.0; // every burst begins the same way
 		}
-		const double settle = HabitOf(Gun).Settle, share = 1.0 - std::exp(-Push * dt);
+		const double settle = HabitOf(Gun).Settle * KickTuning::Settle, share = 1.0 - std::exp(-Push * dt);
 		Yaw.Step(0.0, settle, .8, dt);
 		Pitch.Step(0.0, settle, .8, dt);
 		RollBy.Step(0.0, RollRate, 1.0, dt);

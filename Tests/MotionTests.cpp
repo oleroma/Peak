@@ -233,7 +233,7 @@ static void TestSteps()
 		EXPECT_NEAR(still.Body.Distance, 0.0, 1e-9);
 		EXPECT(still.Highest - still.Lowest > 0.1 && still.Highest - still.Lowest < 1.0); // breathes
 
-		for (const double speed : {Pace::Walk, Pace::Jog, 600.0})
+		for (const double speed : {Pace::Walk, Pace::Jog.Now(), 600.0})
 		{
 			Walked w;
 			w.Go(10.0, rate, {speed, 0, 0});

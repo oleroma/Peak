@@ -18,6 +18,7 @@
 #include "PeakHud.h"
 #include "PeakQuality.h"
 #include "PeakStory.h"
+#include "PeakTuner.h"
 
 #include <algorithm>
 #include <initializer_list>
@@ -44,6 +45,16 @@ constexpr double ReturnAfter = 0.8;     // seconds dead before a press counts, o
 const FVector TitleFrom(-1500.0, 7000.0, 6000.0);
 const FRotator TitleTowards(-9.0, -86.0, 0.0);
 constexpr float TitleFov = 80.0f;
+
+// The buttons that work the tuning window while it is in hand. Everything else goes on playing.
+constexpr uint32 TunerButtons = PadUp | PadDown | PadLeft | PadRight | PadCross | PadCircle | PadSquare;
+
+static TunedChoice RatchetWorks{"Gyro", "Ratchet", 0, {"While held", "Press on, press off"}, "How the button that pauses the gyro works."};
+static TunedSwitch RatchetHoldsLean{"Gyro", "Ratchet holds the lean", true, "Off: with the ratchet on, rolling still leans."};
+static Tuned LeanDeadzone{"Gyro", "Lean starts at", 1.5, 0.0, 10.0, 0.25, "\xC2\xB0", "A roll smaller than this does nothing."};
+static Tuned Tightening{"Gyro", "Hides hand tremor", 1.2, 0.0, 10.0, 0.1, "\xC2\xB0/s", "Slower motion than this is made smaller, without delay."};
+static Tuned SmoothBelow{"Gyro", "Smooths slow motion", 2.5, 0.0, 20.0, 0.5, "\xC2\xB0/s", "Below this speed. Faster motion always goes through raw."};
+static Tuned SmoothFor{"Gyro", "Smoothing time", 0.06, 0.0, 0.25, 0.01, "s", "More is calmer, and later."};
 
 /** Radial deadzone, rescaled so that motion starts from zero at its edge. */
 static FVector2D ShapeStick(const FVector2D& Raw, double Deadzone, double Curve)
@@ -92,10 +103,12 @@ void APeakPlayerController::BeginPlay()
 	{
 		PhoneClient = MakeUnique<FPeakDsuClient>(PhoneGyroHost, PhoneGyroPort);
 	}
+	Tuner = std::make_shared<FPeakTuner>(*this);
 }
 
 void APeakPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	Tuner.reset(); // saves what was tuned
 	if (bSettingsChanged)
 	{
 		SaveConfig(); // the window was closed with the menu open, or the wheel changed the lean
@@ -113,6 +126,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	FPeakFrameInput Input;
 	GyroTurnedDeg = 0.0;
 	bRecentred = bRatchetHeld = false;
+	const bool bTunerHadMouse = Tuner && Tuner->HasMouse();
 	const bool bMenuWasOpen = bMenuOpen; // the press that closes the menu must not also do something in the game
 	UpdateGyroSource();
 	Device.SonyPresent(HasSonyLayout());
@@ -125,11 +139,15 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 	}
 	ReadGyroKeys();
 	ReadPhone(Input);
+	if (Tuner)
+	{
+		Tuner->Update(Pad.Buttons, PadPressed);
+	}
 	UpdateTitle(DeltaTime);
 	UpdateMenu(DeltaTime);
 
 	// A click that closed the menu must not fire the gun, however long the button stays down.
-	bMouseSpent = (bMouseSpent || bMenuOpen || bMenuWasOpen) && (IsInputKeyDown(EKeys::LeftMouseButton) || IsInputKeyDown(EKeys::RightMouseButton));
+	bMouseSpent = (bMouseSpent || bMenuOpen || bMenuWasOpen || bTunerHadMouse) && (IsInputKeyDown(EKeys::LeftMouseButton) || IsInputKeyDown(EKeys::RightMouseButton));
 	if (bMouseSpent)
 	{
 		Input.bFireDown = Input.bFirePressed = Input.bAim = false;
@@ -137,7 +155,7 @@ void APeakPlayerController::PlayerTick(float DeltaTime)
 
 	APeakStory* Story = FindStory();
 	const bool bOtherShare = !HasSonyLayout() && WasInputKeyJustPressed(EKeys::Gamepad_Special_Left);
-	if (Story && !bMenuOpen && !bMenuWasOpen && (WasInputKeyJustPressed(EKeys::Enter) || bOtherShare || (PadPressed & PadShare)))
+	if (Story && !bMenuOpen && !bMenuWasOpen && !TunerTookKeys() && (WasInputKeyJustPressed(EKeys::Enter) || bOtherShare || (PadPressed & PadShare)))
 	{
 		Story->SkipParty(); // does nothing after the party
 	}
@@ -253,16 +271,20 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 	Input.Move += FVector2D(Axis(EKeys::W, EKeys::S), Axis(EKeys::D, EKeys::A));
 	Input.LeanKeys = Axis(EKeys::E, EKeys::Q);
 
+	const bool bFree = !Tuner || !Tuner->HasMouse();
 	float MouseX = 0.0f;
 	float MouseY = 0.0f;
-	GetInputMouseDelta(MouseX, MouseY);
+	if (bFree)
+	{
+		GetInputMouseDelta(MouseX, MouseY);
+	}
 	Input.bLeanMouse = IsInputKeyDown(EKeys::LeftAlt);
 	(Input.bLeanMouse ? Input.LeanMouseDeg : Input.Look.X) += static_cast<double>(MouseX) * MouseSensitivity;
 	Input.Look.Y += static_cast<double>(MouseY) * MouseSensitivity;
 
-	Input.bFireDown |= IsInputKeyDown(EKeys::LeftMouseButton);
-	Input.bFirePressed |= WasInputKeyJustPressed(EKeys::LeftMouseButton);
-	Input.bAim |= IsInputKeyDown(EKeys::RightMouseButton);
+	Input.bFireDown |= bFree && IsInputKeyDown(EKeys::LeftMouseButton);
+	Input.bFirePressed |= bFree && WasInputKeyJustPressed(EKeys::LeftMouseButton);
+	Input.bAim |= bFree && IsInputKeyDown(EKeys::RightMouseButton);
 	Input.bSprint |= IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift);
 	Input.bCrouch |= IsInputKeyDown(EKeys::C) || IsInputKeyDown(EKeys::LeftControl);
 	Input.bJump |= WasInputKeyJustPressed(EKeys::SpaceBar);
@@ -278,8 +300,8 @@ void APeakPlayerController::ReadMouseAndKeyboard(FPeakFrameInput& Input) const
 			Input.WeaponSlot = Index;
 		}
 	}
-	Input.WheelStep += WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0;
-	Input.WheelStep -= WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0;
+	Input.WheelStep += bFree && WasInputKeyJustPressed(EKeys::MouseScrollDown) ? 1 : 0;
+	Input.WheelStep -= bFree && WasInputKeyJustPressed(EKeys::MouseScrollUp) ? 1 : 0;
 }
 
 void APeakPlayerController::CollectPadSamples()
@@ -322,7 +344,7 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 		return;
 	}
 
-	uint32& Pressed = PadPressed;
+	const uint32 Taken = Tuner && Tuner->IsInHand() ? PeakInput::TunerButtons : 0u;
 	for (const FPadSample& Sample : PadSamples)
 	{
 		// Comparing neighbouring reports finds presses that begin and end within one frame.
@@ -331,9 +353,9 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 		{
 			Device.Use(InputDevice::SonyPad);
 		}
-		Pressed |= Edges;
+		PadPressed |= Edges;
 		Input.bFirePressed |= Sample.State.RightTrigger > PeakInput::FireThreshold && Pad.RightTrigger <= PeakInput::FireThreshold;
-		PressGyroButtons(Edges);
+		PressGyroButtons(Edges & ~Taken);
 		if (GyroSource == EPeakGyroSource::SonyPad)
 		{
 			MotionSample Motion;
@@ -345,6 +367,7 @@ void APeakPlayerController::ReadSonyPad(FPeakFrameInput& Input, double DeltaSeco
 		Pad = Sample.State;
 	}
 
+	const uint32 Pressed = PadPressed & ~Taken;
 	StepGyroSensitivity(Pressed);
 	FVector2D RightStick(Pad.RightX, Pad.RightY);
 	if (!bGyroOn && (Pad.Buttons & PadL1))
@@ -377,11 +400,15 @@ void APeakPlayerController::ReadOtherPad(FPeakFrameInput& Input, double DeltaSec
 	Input.bFirePressed |= WasInputKeyJustPressed(EKeys::Gamepad_RightTrigger);
 	Input.bAim |= GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis) > PeakInput::AimThreshold;
 	Input.bSprintLatch |= WasInputKeyJustPressed(EKeys::Gamepad_LeftThumbstick);
+	Input.WeaponStep += WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top) ? 1 : 0;
+	if (Tuner && Tuner->IsInHand())
+	{
+		return; // the others work the tuning window
+	}
 	Input.bCrouchToggle |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right);
 	Input.bJump |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom);
 	Input.bReload |= WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
 	Input.bTreat |= WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up);
-	Input.WeaponStep += WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top) ? 1 : 0;
 }
 
 void APeakPlayerController::ReadGyroKeys()
@@ -397,7 +424,14 @@ void APeakPlayerController::ReadGyroKeys()
 		// Same places as on a Sony pad. There is no touchpad: the settings menu turns the gyro on and off.
 		Edges |= Edge(EKeys::Gamepad_Special_Right, PadOptions)
 			| Edge(EKeys::Gamepad_DPad_Down, PadDown);
-		StepGyroSensitivity(Edge(EKeys::Gamepad_DPad_Left, PadLeft) | Edge(EKeys::Gamepad_DPad_Right, PadRight));
+		if (Tuner && Tuner->IsInHand())
+		{
+			Edges &= ~PeakInput::TunerButtons;
+		}
+		else
+		{
+			StepGyroSensitivity(Edge(EKeys::Gamepad_DPad_Left, PadLeft) | Edge(EKeys::Gamepad_DPad_Right, PadRight));
+		}
 	}
 	PressGyroButtons(Edges);
 }
@@ -471,10 +505,14 @@ void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
 	}
 }
 
-void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutch)
+void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutchDown)
 {
+	bRatchetOn = PeakInput::RatchetWorks == 1 ? bRatchetOn != (bClutchDown && !bClutchWasDown) : bClutchDown;
+	bClutchWasDown = bClutchDown;
+	const bool bClutch = bRatchetOn;
 	// Fed even while the gyro is off, so that gravity and bias stay known.
-	const GyroOutput Turn = Gyro.Update(Motion, bGyroOn && !bClutch && (!bMenuOpen || IsTrying()));
+	const bool bLive = bGyroOn && (!bMenuOpen || IsTrying());
+	const GyroOutput Turn = Gyro.Update(Motion, bLive && !bClutch, bLive && (!bClutch || !PeakInput::RatchetHoldsLean));
 	GyroTurnedDeg += FMath::Abs(Turn.YawDeltaDeg);
 	bRatchetHeld |= bClutch && bGyroOn;
 	Input.Look += FVector2D(Turn.YawDeltaDeg, Turn.PitchDeltaDeg);
@@ -495,6 +533,11 @@ void APeakPlayerController::AddSticks(FPeakFrameInput& Input, const FVector2D& L
 	const FVector2D Turn = PeakInput::ShapeStick(RightStick, StickDeadzone, StickCurve);
 	Input.Move += FVector2D(Walk.Y, Walk.X);
 	Input.Look += FVector2D(Turn.X * StickYawDegPerSec, Turn.Y * StickPitchDegPerSec) * DeltaSeconds;
+}
+
+bool APeakPlayerController::TunerTookKeys() const
+{
+	return Tuner && Tuner->TookKeys();
 }
 
 APeakStory* APeakPlayerController::FindStory() const
@@ -551,6 +594,7 @@ FString APeakPlayerController::NoteOn(MenuItem Item) const
 	const TCHAR* Hand = GyroSource == EPeakGyroSource::Phone ? TEXT("phone") : TEXT("controller"); // the thing that is turned
 	switch (Item)
 	{
+	case MenuItem::Tuning: return TEXT("A small window over the running game that changes how everything feels. F2, or L1 and Share on a pad, opens it at any time.");
 	case MenuItem::Checkpoint: return TEXT("Start again at the last place you reached.");
 	case MenuItem::Title: return TEXT("Leaves this run. What you did in it is lost.");
 	case MenuItem::Graphics: return TEXT("A lower level runs faster. Automatic: chosen for your graphics card.");
@@ -625,6 +669,7 @@ Screens::MenuView APeakPlayerController::DescribeMenu() const
 		case MenuItem::Aim: Line.Label = "Sensitivity and gyro"; break;
 		case MenuItem::Picture: Line.Label = "Picture and sound"; break;
 		case MenuItem::Controls: Line.Label = "Controls"; break;
+		case MenuItem::Tuning: Line.Label = "Debug and tuning"; break;
 		case MenuItem::Checkpoint: Line.Label = "Back to the last checkpoint"; break;
 		case MenuItem::Title: Line.Label = "Start screen"; break;
 		case MenuItem::Credits: Line.Label = "Credits"; break;
@@ -751,6 +796,10 @@ void APeakPlayerController::UpdateMenu(double DeltaSeconds)
 	};
 
 	const APeakStory* Story = FindStory();
+	if (!bMenuOpen && TunerTookKeys())
+	{
+		return;
+	}
 	const bool bPress = Pressed({EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom}, PadCross);
 	if (!bMenuOpen)
 	{
@@ -1000,6 +1049,13 @@ void APeakPlayerController::PressMenuItem()
 	case MenuItem::Aim: OpenPage(MenuPage::Aim); break;
 	case MenuItem::Picture: OpenPage(MenuPage::Picture); break;
 	case MenuItem::Controls: OpenPage(MenuPage::Controls); break;
+	case MenuItem::Tuning:
+		SetMenuOpen(false);
+		if (Tuner)
+		{
+			Tuner->Open();
+		}
+		break;
 	case MenuItem::Credits: OpenPage(MenuPage::Credits); break;
 	case MenuItem::Checkpoint:
 		SetMenuOpen(false);
@@ -1181,7 +1237,7 @@ bool APeakPlayerController::UpdateReturn(const APeakCharacter& Body, const FPeak
 {
 	APeakGameMode* Mode = APeakGameMode::Get(this);
 	const bool bGone = !Body.Body().Alive() || Body.Body().Dying();
-	const bool bPress = WasInputKeyJustPressed(EKeys::LeftMouseButton) || Input.bJump || WasInputKeyJustPressed(EKeys::Enter);
+	const bool bPress = !TunerTookKeys() && (WasInputKeyJustPressed(EKeys::LeftMouseButton) || Input.bJump || WasInputKeyJustPressed(EKeys::Enter));
 	if (!Mode || !bGone || !bPress || Witness.DownFor() < PeakInput::ReturnAfter)
 	{
 		return false;
@@ -1204,7 +1260,7 @@ void APeakPlayerController::Look(APeakCharacter& Body, const FVector2D& Degrees,
 
 double APeakPlayerController::UpdateLean(const FPeakFrameInput& Input, double DeltaSeconds)
 {
-	constexpr double Full = LeanPose::FullLeanDeg;
+	const double Full = LeanPose::FullLeanDeg;
 	// The room left on both sides of the gyro's lean, so every source reaches the full angle and none winds up past it.
 	const double Lowest = -Full - GyroLeanDeg;
 	const double Highest = Full - GyroLeanDeg;
@@ -1329,6 +1385,10 @@ void APeakPlayerController::ApplyGyroSettings()
 	Gyro.Settings.InvertLean = bInvertGyroLean;
 	Gyro.Settings.Mode = bGyroLeanRate ? LeanMode::Rate : LeanMode::Tilt;
 	Gyro.Settings.MaxLeanDeg = LeanPose::FullLeanDeg;
+	Gyro.Settings.LeanDeadzoneDeg = PeakInput::LeanDeadzone;
+	Gyro.Settings.TighteningDegPerSec = PeakInput::Tightening;
+	Gyro.Settings.SmoothingDegPerSec = PeakInput::SmoothBelow;
+	Gyro.Settings.SmoothingSeconds = PeakInput::SmoothFor;
 }
 
 void APeakPlayerController::ApplyDisplaySettings()

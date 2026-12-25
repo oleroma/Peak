@@ -65,7 +65,9 @@ public:
 	}
 
 	/** Feeds one sensor report. Engaged is false while the player holds the clutch to reposition their hands. */
-	GyroOutput Update(const MotionSample& sample, bool engaged)
+	GyroOutput Update(const MotionSample& sample, bool engaged) { return Update(sample, engaged, engaged); }
+	/** The same for a clutch that leaves the lean to the hand, or the view. */
+	GyroOutput Update(const MotionSample& sample, bool engaged, bool leans)
 	{
 		GyroOutput out;
 		const double dt = Clamp(sample.DeltaSeconds, 0.0, 0.1);
@@ -101,6 +103,9 @@ public:
 		{
 			out.YawDeltaDeg = yawRate * dt * Settings.YawSensitivity;
 			out.PitchDeltaDeg = pitchRate * dt * Settings.PitchSensitivity * (Settings.InvertPitch ? -1.0 : 1.0);
+		}
+		if (leans)
+		{
 			if (Settings.Mode == LeanMode::Tilt)
 			{
 				if (!WasEngaged)
@@ -117,7 +122,7 @@ public:
 			}
 			LeanDeg = Clamp(LeanDeg, -Settings.MaxLeanDeg, Settings.MaxLeanDeg);
 		}
-		WasEngaged = engaged;
+		WasEngaged = leans;
 		out.LeanTargetDeg = LeanDeg;
 		return out;
 	}

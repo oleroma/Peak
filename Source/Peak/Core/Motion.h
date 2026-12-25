@@ -7,6 +7,7 @@
 #include <cmath>
 
 #include "PeakMath.h"
+#include "Tuning.h"
 
 namespace PeakCore
 {
@@ -32,11 +33,11 @@ inline int MotionSteps(double dt) { return std::max(static_cast<int>(std::ceil(d
 namespace Pace
 {
 constexpr double Walk = 180.0; // half a stick, or aiming
-constexpr double Jog = 330.0;
-constexpr double Sprint = 620.0; // with empty hands and fresh lungs
-constexpr double Crouch = 170.0;
-constexpr double Sideways = 0.85;
-constexpr double Backwards = 0.70;
+inline Tuned Jog{"Movement", "Walking speed", 330.0, 150.0, 550.0, 10.0, "cm/s", "With the stick pushed all the way."};
+inline Tuned Sprint{"Movement", "Sprint speed", 620.0, 400.0, 900.0, 10.0, "cm/s", "With empty hands and fresh lungs. A gun takes its share."};
+inline Tuned Crouch{"Movement", "Crouched speed", 170.0, 60.0, 350.0, 10.0, "cm/s"};
+inline Tuned Sideways{"Movement", "Sideways", 0.85, 0.4, 1.0, 0.05, "x", "Share of the speed to the sides."};
+inline Tuned Backwards{"Movement", "Backwards", 0.70, 0.4, 1.0, 0.05, "x", "Share of the speed walking back."};
 constexpr double BodyKg = 81.5; // without the gun
 
 /** Share of the full speed towards x forward, y right. Changes smoothly on the way round. */
@@ -64,12 +65,12 @@ inline double StrideCm(double speed, double crouch) { return (75.0 + 0.47 * spee
  */
 struct LegDrive
 {
-	static constexpr double PushStep = 2000.0; // the first steps out of cover, from a standstill
-	static constexpr double PushRun = 1000.0;  // above a jog, falling as the legs have to move faster
-	static constexpr double Brake = 2500.0;    // up to a jog, when one foot is enough
-	static constexpr double BrakeRun = 650.0;  // out of a sprint, which takes several
-	static constexpr double Coast = 520.0;    // only slowing down
-	static constexpr double Grip = 1050.0;    // sideways, about what a boot holds on concrete
+	static inline Tuned PushStep{"Movement", "Push from standing", 2000.0, 500.0, 6000.0, 100.0, "cm/s\xC2\xB2", "The first steps out of cover. Less feels heavier."};
+	static inline Tuned PushRun{"Movement", "Push into a sprint", 1000.0, 300.0, 4000.0, 50.0, "cm/s\xC2\xB2", "Above walking speed, falling as the legs get faster."};
+	static inline Tuned Brake{"Movement", "Stopping from a walk", 2500.0, 500.0, 6000.0, 100.0, "cm/s\xC2\xB2", "When one foot is enough. Less slides farther."};
+	static inline Tuned BrakeRun{"Movement", "Stopping from a sprint", 650.0, 200.0, 4000.0, 50.0, "cm/s\xC2\xB2", "This is most of the inertia: less takes more steps."};
+	static inline Tuned Coast{"Movement", "Slowing down", 520.0, 100.0, 3000.0, 20.0, "cm/s\xC2\xB2", "With the stick let go only partly."};
+	static inline Tuned Grip{"Movement", "Grip in turns", 1050.0, 300.0, 4000.0, 50.0, "cm/s\xC2\xB2", "What the boots hold sideways. Less makes wider turns."};
 	static constexpr double PushDelay = 0.0165; // how long muscles take
 	static constexpr double Settle = 0.066;   // four times PushDelay, or it would swing past the wanted speed
 
