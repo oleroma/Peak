@@ -16,7 +16,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import street_lib as street  # first: it brings Blender
-from street_lib import Kit, bmesh, lib, mathutils
+from street_lib import Kit, bmesh, bpy, lib, mathutils
+
+import build_furniture_court as court
 
 PACKAGE = "alder"
 V = mathutils.Vector
@@ -37,6 +39,11 @@ def look(kit, *slots):
     known = {"Bronze": lambda: kit.plain("Bronze", "#51443a", 0.36, 0.95),
              "Panel": lambda: kit.plain("Panel", "#42372e", 0.42, 0.9),
              "Dark": lambda: kit.plain("Dark", "#15120f", 0.8, 0.0),
+             "Stone": lambda: kit.use("Stone", "gravel_embedded_concrete", 100, tint=(0.92, 0.95, 1.0), roughness=0.9),
+             "Glass": lambda: kit.plain("Glass", "#2a2620", 0.05),
+             "Letters": lambda: kit.plain("Letters", "#c9a870", 0.3, 0.95),
+             "Lamp": lambda: kit.plain("Lamp", "#fff0d6", 0.3, glow=(6.0, 5.1, 3.7)),
+             "LampOff": lambda: kit.plain("LampOff", "#b9b7ae", 0.35),
              "Wool": lambda: kit.plain("Wool", "#857b62", 0.95, 0.0)}
     for s in slots or ("Bronze", "Panel", "Dark", "Wool"):
         known[s]()
@@ -414,6 +421,223 @@ def AlderShardsB():
 @maker
 def AlderShardsC():
     return shards("AlderShardsC", 53, 0.2)
+
+
+# ---------------------------------------------------------------- the foot: a hall two storeys high
+
+PIER, STONE = 35.0, 22.0  # half the width of a pier, and how far the stone stands out
+EDGE = 27.0               # so far the bronze edge over it
+
+
+def pier(kit, right, corner, lo, hi, seed):
+    """Half of a granite pier, three stones high. At an outer corner it goes round it as far as the diagonal."""
+    r = random.Random(seed)
+    if corner:
+        plan = [(-PANE, PANE), (PIER, PANE), (PIER, STONE - 0.5), (PIER - 0.5, STONE), (-STONE + 0.6, STONE), (-STONE + 0.3, STONE - 0.3)]
+    else:
+        plan = [(0, PANE), (PIER, PANE), (PIER, STONE - 0.5), (PIER - 0.5, STONE), (0, STONE)]
+    turned = (lambda x: WIDE - x) if right else (lambda x: x)
+    prism(kit, [(turned(x if x <= 0 else x - 1.2), y if y < 0 else y - 1.2) for x, y in plan], (lo, hi), lambda z, x, y: (x, y, z), "Dark")  # seen in the joints
+    n = 3
+    for i in range(n):
+        z0, z1, push = lo + (hi - lo) * i / n, lo + (hi - lo) * (i + 1) / n, r.uniform(-0.12, 0.12)
+        prism(kit, [(turned(x), y + (push if y > 0 else 0)) for x, y in plan], (z0 + (0.35 if i else 0.0), z1 - 0.35), lambda z, x, y: (x, y, z), "Stone")
+
+
+def foot(name, seed, left="", right="", high=False):
+    """Storey 0, or with `high` storey 1: glass from the floor to the ceiling between the piers."""
+    kit = look(Kit(name, seed), "Bronze", "Panel", "Dark", "Stone")
+    lo, hi = LOW, HEAD
+    pier(kit, False, left == "corner", lo, hi, seed)
+    pier(kit, True, right == "corner", lo, hi, seed + 1)
+    a, b = PIER, WIDE - PIER
+    glass(kit, a, b)
+    # Over the pavement a foot of bronze, between the storeys the dark band in front of the floor.
+    rail(kit, [(PANE, 10.05), (0.6, 10.05), (0.6, lo + 0.1), (6.0, lo + 0.1), (6.0, 11.4), (PANE, 12.4)], a, b)
+    if high:
+        rail(kit, head_rail(lo), a, b)
+    return kit.finish(PACKAGE, title="Granite piers and glass of a hall")
+
+
+def glass(kit, a, b, lo=12.0, hi=HEAD - 0.3):
+    """The bars of the high panes: slender, one third apart."""
+    n = max(round((b - a) / 110), 1)
+    for i in range(n + 1):
+        x = a + (b - a) * i / n
+        x0, x1 = max(x - BAR, a), min(x + BAR, b)
+        prism(kit, soft([(x0, PANE), (x1, PANE), (x1, 7.0), (x0, 7.0)]), (lo, hi), lambda z, p, q: (p, q, z), "Bronze")
+
+
+@maker
+def AlderFoot():
+    foot("AlderFoot", 61)
+
+
+@maker
+def AlderFootCornerLeft():
+    foot("AlderFootCornerLeft", 63, left="corner")
+
+
+@maker
+def AlderFootCornerRight():
+    foot("AlderFootCornerRight", 65, right="corner")
+
+
+@maker
+def AlderHall():
+    foot("AlderHall", 67, high=True)
+
+
+@maker
+def AlderHallCornerLeft():
+    foot("AlderHallCornerLeft", 69, left="corner", high=True)
+
+
+@maker
+def AlderHallCornerRight():
+    foot("AlderHallCornerRight", 71, right="corner", high=True)
+
+
+def edge(name, seed, left="", right=""):
+    """Storey 2: a deep bronze edge over the piers with a line of light in its underside, the first windows above it."""
+    kit = look(Kit(name, seed), "Bronze", "Panel", "Dark", "LampOff", "Lamp")
+    kit.box((0, 0.05, LOW + 0.05), (WIDE, 0.6, SILL), "Dark", bevel=0)
+    top_ = 47.0
+    shift = lambda t, y: t + ((-y if left == "corner" else 0.0) if t == 0 else (y if right == "corner" else 0.0))
+    # One piece from the wall to its front, with a trough underneath.
+    outline = soft([(0.6, LOW), (8, LOW), (8, LOW + 3), (18, LOW + 3), (18, LOW), (EDGE, LOW), (EDGE, top_ - 2), (0.6, top_)], 0.25)
+    prism(kit, outline, (0.0, WIDE), lambda t, y, z: (shift(t, y), y, z), "Bronze")
+    rail(kit, [(PANE, LOW - 1), (2.0, LOW - 1), (2.0, LOW + 0.1), (0.7, LOW + 0.1), (0.7, LOW - 0.05), (PANE, LOW - 0.05)], 0.0, WIDE)
+    # The joint in the middle of the front, and a groove along it.
+    for x in (0.0, MODULE, MODULE * 2, WIDE):
+        kit.box((max(x - 0.25, 0.02), EDGE - 0.1, LOW + 1), (min(x + 0.25, WIDE - 0.02), EDGE + 0.12, top_ - 3), "Dark", bevel=0)
+    tubes = [kit.box((x - 88, 9.2, LOW + 1.2), (x + 88, 16.8, LOW + 2.95), "LampOff", bevel=0.4) for x in (108.0, 292.0)]
+    glowing(kit, tubes)
+    for i in range(4):
+        upright(kit, i, left, right, lo=top_ - 1)
+    for i in range(3):
+        x0, x1, a, b = ends(i, left, right)
+        rail(kit, SILL_RAIL, x0, x1)
+        pan(kit, a, b, top_ + 1, 83, seed * 10 + i, nz=6)
+    return kit.finish(PACKAGE, title="Bronze edge with a line of light")
+
+
+def glowing(kit, objects, slot="Lamp", out=0.15):
+    """A copy of lenses that shines, a hair in front of them, as the part Lamps. Where a place leaves that part out the lamp is dark."""
+    for o in objects:
+        c = o.copy()
+        c.data = o.data.copy()
+        for v in c.data.vertices:
+            v.co += v.normal * (out / 100)
+        lib.one_material(c, slot)
+        bpy.context.scene.collection.objects.link(c)
+        kit.parts.setdefault("Lamps", []).append(c)
+
+
+@maker
+def AlderEdge():
+    edge("AlderEdge", 73)
+
+
+@maker
+def AlderEdgeCornerLeft():
+    edge("AlderEdgeCornerLeft", 74, left="corner")
+
+
+@maker
+def AlderEdgeCornerRight():
+    edge("AlderEdgeCornerRight", 75, right="corner")
+
+
+def pane(kit, points, thick=1.2):
+    """A sheet of glass over upright edges: `points` are (x, y) in the plan, `points` z from and to come last."""
+    way, (lo, hi) = points[:-1], points[-1]
+    bm = bmesh.new()
+    n = len(way)
+    normal = []
+    for i in range(n):
+        d = V((*way[min(i + 1, n - 1)], 0)) - V((*way[max(i - 1, 0)], 0))
+        normal.append(V((-d.y, d.x, 0)).normalized() * thick / 2)
+    rows = [[bm.verts.new(V((x, y, z)) + s * k) for (x, y), k in zip(way, normal)] for z in (lo, hi) for s in (-1, 1)]
+    for a, b in ((0, 1), (1, 3), (3, 2), (2, 0)):
+        for i in range(n - 1):
+            bm.faces.new((rows[a][i], rows[a][i + 1], rows[b][i + 1], rows[b][i]))
+    for i in (0, n - 1):
+        bm.faces.new((rows[0][i], rows[1][i], rows[3][i], rows[2][i]))
+    return kit.add(bm, "Glass")
+
+
+@maker
+def AlderDoor():
+    """The way out: a revolving door that jammed when everybody pushed, beside it two leaves that stand open, a canopy with the name."""
+    kit = look(Kit("AlderDoor", 81), "Bronze", "Panel", "Dark", "Stone", "Glass", "LampOff", "Lamp", "Letters")
+    pier(kit, False, False, LOW, HEAD, 81)
+    pier(kit, True, False, LOW, HEAD, 82)
+    cx, cy, radius, over = 129.0, -6.0, 90.0, 232.0
+    # The drum: two bent panes between posts, a lid, a ring in the floor.
+    for turn in (0, 180):
+        arc = [(cx + radius * math.cos(math.radians(turn + a)), cy + radius * math.sin(math.radians(turn + a))) for a in range(-46, 47, 4)]
+        pane(kit, [*arc, (1.0, over)])
+        for a in (-47, 47):
+            x, y = cx + radius * math.cos(math.radians(turn + a)), cy + radius * math.sin(math.radians(turn + a))
+            kit.rod((x, y, 0.2), (x, y, over), 2.6, "Bronze", sides=12, bevel=0.2)
+    kit.lathe((cx, cy, over), [(0, 0), (radius + 3, 0), (radius + 3.4, 0.4), (radius + 3.4, 20), (radius + 3, 20.4), (0, 20.4)], "Bronze", sides=48)
+    kit.lathe((cx, cy, 0), [(radius - 5, 0), (radius - 5, 0.7), (radius + 3, 0.7), (radius + 3, 0)], "Bronze", sides=48)
+    # Its four leaves. One of them was pushed off its post.
+    kit.rod((cx, cy, 0.5), (cx, cy, over), 3.2, "Bronze", sides=14, bevel=0.2)
+    for k in range(4):
+        a = math.radians(24 + 90 * k)
+        d, n = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
+        loose = lib.around(("Z", 21 if k == 1 else 0, (cx, cy, 0)))
+        at = lambda u, z, s=0.0: loose @ (V((cx, cy, z)) + d * u + n * s)
+        for u0, u1, z0, z1 in ((4, 84, 3, 11), (4, 84, 222, 228), (4, 9, 3, 228), (79, 84, 3, 228)):
+            bm = bmesh.new()
+            corners = [[bm.verts.new(at(u, z, s)) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))] for s in (-1.6, 1.6)]
+            for i in range(4):
+                bm.faces.new((corners[0][i], corners[0][(i + 1) % 4], corners[1][(i + 1) % 4], corners[1][i]))
+            bm.faces.new(corners[0])
+            bm.faces.new(corners[1])
+            kit.add(bm, "Bronze")
+        p, q = at(9, 0), at(79, 0)
+        pane(kit, [(p.x, p.y), (q.x, q.y), (11, 222)], 0.8)
+        for z in (104, ):
+            kit.rod(at(12, z, 4.5), at(76, z, 4.5), 1.3, "Bronze", sides=10)
+    # The frame beside it and its two leaves, pushed open to the street.
+    x0, x1 = 226.0, WIDE - PIER
+    for x in (x0, x1 - 5):
+        prism(kit, soft([(x, PANE - 6), (x + 5, PANE - 6), (x + 5, 7), (x, 7)]), (0.2, HEAD - 0.3), lambda z, p, q: (p, q, z), "Bronze")
+    kit.box((x0 + 5, PANE - 5, over), (x1 - 5, 6, over + 7), "Bronze", bevel=0.3)
+    kit.box((PIER, PANE - 5, over + 20.5), (x0, 6, over + 27), "Bronze", bevel=0.3)
+    pane(kit, [(x0 + 5, 0), (x1 - 5, 0), (over + 7, HEAD - 1)])
+    pane(kit, [(PIER, 0), (x0, 0), (over + 27, HEAD - 1)])
+    for hinge, way, angle in ((x0 + 6, 1, 97), (x1 - 6, -1, 72)):
+        m = lib.around(("Z", angle * way, (hinge, 3, 0)))
+        wide = (x1 - x0 - 12) / 2 - 0.5
+        a, b = sorted((hinge, hinge + way * wide))
+        for lo, hi in (((a, 1.2, 1.5), (b, 5.2, 13)), ((a, 1.2, 222), (b, 5.2, 230)), ((a, 1.2, 1.5), (a + 6, 5.2, 230)), ((b - 6, 1.2, 1.5), (b, 5.2, 230))):
+            kit.box(lo, hi, "Bronze", bevel=0.3, turn=("Z", angle * way, (hinge, 3, 0)))
+        p, q = m @ V((a + 6, 3.2, 0)), m @ V((b - 6, 3.2, 0))
+        pane(kit, [(p.x, p.y), (q.x, q.y), (13, 222)], 0.8)
+        for s in (-0.5, 6.9):
+            kit.rod(m @ V((a + 8, s, 105)), m @ V((b - 8, s, 105)), 1.4, "Bronze", sides=10)
+    kit.box((PIER, -20, -0.6), (WIDE - PIER, 14, 0.4), "Bronze", bevel=0.15)
+    # The canopy hangs on two rods from the bronze edge two storeys up.
+    far, lo, hi = 285.0, 296.0, 320.0
+    kit.box((-6, 0.7, lo), (WIDE + 6, far, hi), "Bronze", bevel=0.8)
+    kit.box((-4, 0.7, hi), (WIDE + 4, far - 2, hi + 1.6), "Dark", bevel=0.3)
+    kit.box((8, 26, lo - 0.6), (WIDE - 8, far - 14, lo + 0.1), "Panel", bevel=0.2)
+    lamps = [kit.lathe((x, y, lo - 1.1), [(0, 0.2), (7.4, 0.2), (7.4, 0.8), (0, 0.8)], "LampOff", sides=20) for x in (70, 200, 330) for y in (84, 206)]
+    for x in (70, 200, 330):
+        for y in (84, 206):
+            kit.lathe((x, y, lo - 1.6), [(7.6, 0), (9.2, 0), (9.2, 1.2), (7.6, 1.2), (7.6, 0)], "Bronze", sides=20)
+    glowing(kit, lamps)
+    for x in (24.0, WIDE - 24.0):
+        kit.rod((x, STONE + 1, 640), (x, far - 40, hi), 1.5, "Bronze", sides=10)
+        kit.box((x - 5, STONE - 1, 632), (x + 5, STONE + 4, 648), "Bronze", bevel=0.6)
+        kit.box((x - 5, far - 48, hi + 1), (x + 5, far - 32, hi + 5), "Bronze", bevel=0.6)
+    court.letters(kit, "ONE ALDER COURT", 14.5, (WIDE / 2, far, lo + 5), "Letters", 1.6)
+    boxes = [[[cx - 92, -98, 0], [cx + 92, 86, 252]], [[x0 - 2, -8, 0], [x0 + 6, 8, 239]], [[x1 - 8, -8, 0], [x1 + 1, 8, 239]]]
+    return kit.finish(PACKAGE, title="Revolving door, open doors and a canopy", extra={"solid": True, "boxes": boxes, "lens": [200.0, 145.0, lo - 6]})
 
 
 # ---------------------------------------------------------------- where it ends at the top

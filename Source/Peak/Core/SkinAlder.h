@@ -14,8 +14,16 @@ struct SkinAlder
 		if (const char* wall = WallOf(tile))
 		{
 			put(wall);
+			if (tile.Storey == 0 && tile.Is == State::Door)
+			{
+				put("Street/AlderDoor:Lamps");
+			}
+			if (tile.Storey == 2)
+			{
+				put(tile.Left == End::Corner ? "Street/AlderEdgeCornerLeft:Lamps" : tile.Right == End::Corner ? "Street/AlderEdgeCornerRight:Lamps" : "Street/AlderEdge:Lamps");
+			}
 		}
-		if (tile.Is == State::Open)
+		if (tile.Is == State::Open && tile.Storey > 2)
 		{
 			static constexpr const char* Shards[] = {"Street/AlderShardsA", "Street/AlderShardsB", "Street/AlderShardsC"};
 			put(Shards[Pick(tile.Seed, 1, 3)]);
@@ -41,6 +49,10 @@ private:
 		{
 			return nullptr;
 		}
+		if (tile.Storey <= 2)
+		{
+			return FootOf(tile);
+		}
 		if (tile.Is == State::Stump)
 		{
 			return tile.Left == End::Corner ? "Street/AlderStumpCornerLeft" : tile.Right == End::Corner ? "Street/AlderStumpCornerRight" : Torn[Pick(tile.Seed, 0, 2)];
@@ -59,6 +71,16 @@ private:
 		}
 		return tile.Shaken && Pick(tile.Seed, 2, 10) < 3 ? "Street/AlderLoose" : Plain[Pick(tile.Seed, 0, 3)];
 	}
+	/** Granite piers through two storeys with glass between them, and the bronze edge over them. */
+	static const char* FootOf(const WallTile& tile)
+	{
+		const int end = tile.Left == End::Corner ? 1 : tile.Right == End::Corner ? 2 : 0;
+		static constexpr const char* Foot[] = {"Street/AlderFoot", "Street/AlderFootCornerLeft", "Street/AlderFootCornerRight"};
+		static constexpr const char* Hall[] = {"Street/AlderHall", "Street/AlderHallCornerLeft", "Street/AlderHallCornerRight"};
+		static constexpr const char* Edge[] = {"Street/AlderEdge", "Street/AlderEdgeCornerLeft", "Street/AlderEdgeCornerRight"};
+		return tile.Is == State::Door ? "Street/AlderDoor" : tile.Storey == 0 ? Foot[end] : tile.Storey == 1 ? Hall[end] : Edge[end];
+	}
+
 	/** One of `count` things. Another `salt` gives a choice that has nothing to do with the first. */
 	static size_t Pick(double seed, int salt, size_t count)
 	{

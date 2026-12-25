@@ -1,5 +1,1048 @@
 [
  {
+  "id": "Street/AlderDoor",
+  "kind": "static_mesh",
+  "title": "Revolving door, open doors and a canopy",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderDoor/AlderDoor.glb",
+    "sha256": "34f0b6759e5bcb6f7c6cfffca564811efa4f26d633027ab3f91164e6d1bb6159",
+    "bytes": 330860
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderDoor/AlderDoor.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Glass": {
+    "tint": [
+     0.0232,
+     0.0194,
+     0.0144
+    ],
+    "roughness": 0.05,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Letters": {
+    "tint": [
+     0.5841,
+     0.3916,
+     0.162
+    ],
+    "roughness": 0.3,
+    "metallic": 0.95
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 7704,
+  "box_cm": [
+   [
+    -6.0,
+    -99.4,
+    -25.0
+   ],
+   [
+    406.0,
+    286.6,
+    648.0
+   ]
+  ],
+  "solid": true,
+  "boxes": [
+   [
+    [
+     37.0,
+     -98,
+     0
+    ],
+    [
+     221.0,
+     86,
+     252
+    ]
+   ],
+   [
+    [
+     224.0,
+     -8,
+     0
+    ],
+    [
+     232.0,
+     8,
+     239
+    ]
+   ],
+   [
+    [
+     357.0,
+     -8,
+     0
+    ],
+    [
+     366.0,
+     8,
+     239
+    ]
+   ]
+  ],
+  "lens": [
+   200.0,
+   145.0,
+   290.0
+  ]
+ },
+ {
+  "id": "Street/AlderEdge",
+  "kind": "static_mesh",
+  "title": "Bronze edge with a line of light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderEdge/AlderEdge.glb",
+    "sha256": "08fa960aa68915cba4fc62f2c523328e67775799af9049d89736df62badcd772",
+    "bytes": 67980
+   }
+  ],
+  "main": "Street/AlderEdge/AlderEdge.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1534,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    27.1,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderEdgeCornerLeft",
+  "kind": "static_mesh",
+  "title": "Bronze edge with a line of light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderEdgeCornerLeft/AlderEdgeCornerLeft.glb",
+    "sha256": "b8e37eb1ed117c1d2edd322a25fa39105c7298fda787bafa28534b6e43eb8758",
+    "bytes": 67840
+   }
+  ],
+  "main": "Street/AlderEdgeCornerLeft/AlderEdgeCornerLeft.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1526,
+  "box_cm": [
+   [
+    -27.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    27.1,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderEdgeCornerRight",
+  "kind": "static_mesh",
+  "title": "Bronze edge with a line of light",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Street/AlderEdgeCornerRight/AlderEdgeCornerRight.glb",
+    "sha256": "2fd35ddeceb3982a2893120324d856ed2df70cfbd1be6439752169dca708a3dd",
+    "bytes": 67392
+   }
+  ],
+  "main": "Street/AlderEdgeCornerRight/AlderEdgeCornerRight.glb",
+  "parts": {
+   "Lamps": "Lamps"
+  },
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8714,
+     0.6724
+    ],
+    "roughness": 0.3,
+    "metallic": 0.0,
+    "glow": [
+     6.0,
+     5.1,
+     3.7
+    ]
+   },
+   "LampOff": {
+    "tint": [
+     0.4851,
+     0.4735,
+     0.4233
+    ],
+    "roughness": 0.35,
+    "metallic": 0.0
+   },
+   "Panel": {
+    "tint": [
+     0.0545,
+     0.0382,
+     0.0273
+    ],
+    "roughness": 0.42,
+    "metallic": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 1526,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    427.0,
+    27.1,
+    334.7
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderFoot",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderFoot/AlderFoot.glb",
+    "sha256": "992848983d38bd5fafe0857b19577356a0f23ed7a531f1e8c3942e007f32570c",
+    "bytes": 18696
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderFoot/AlderFoot.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 280,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -25.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderFootCornerLeft",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderFootCornerLeft/AlderFootCornerLeft.glb",
+    "sha256": "2d5dea3cc94f3677e7a23fce5f0e8f9185f3d77a91714d0899dd4958a831ce35",
+    "bytes": 19168
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderFootCornerLeft/AlderFootCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 296,
+  "box_cm": [
+   [
+    -21.7,
+    -1.9,
+    -25.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderFootCornerRight",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderFootCornerRight/AlderFootCornerRight.glb",
+    "sha256": "d70842f8911d951523451631f708c5ee3fab0c11d7ade5c5f26bc476d60af601",
+    "bytes": 19104
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderFootCornerRight/AlderFootCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 296,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -25.0
+   ],
+   [
+    421.7,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderHall",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderHall/AlderHall.glb",
+    "sha256": "b8d132b9937788489b9de21bd863860512565b82f6468995d21fb0aede0e1108",
+    "bytes": 21032
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderHall/AlderHall.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 328,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderHallCornerLeft",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderHallCornerLeft/AlderHallCornerLeft.glb",
+    "sha256": "5965d0e2871fce47fb939900bb5cef350b5f1c769242bfc53dcd9f56fdfd72a8",
+    "bytes": 21636
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderHallCornerLeft/AlderHallCornerLeft.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 344,
+  "box_cm": [
+   [
+    -21.7,
+    -1.9,
+    -26.0
+   ],
+   [
+    400.0,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
+  "id": "Street/AlderHallCornerRight",
+  "kind": "static_mesh",
+  "title": "Granite piers and glass of a hall",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_alder.py",
+  "changes": "Made by us, with the CC0 textures gravel_embedded_concrete from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/AlderHallCornerRight/AlderHallCornerRight.glb",
+    "sha256": "d0a46c23180fe1e3d710f842a74c1474184b16fe2024fa21172b82aa0e9c1355",
+    "bytes": 21568
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "sha256": "b0269770869fc57fe1a9e2122ff432d3ef01b9e41c2625f9d9ba26721419028b",
+    "bytes": 3881327,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "sha256": "9ca6676079e9131eb1da1e19985ed192b6e27dd2cb77c9a09c2028922e79103f",
+    "bytes": 4494107,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "sha256": "38a9d392a99f56d61912cbd46cad97ea5eef70caf5c2b30b03f0a9966eac5ec8",
+    "bytes": 5845760,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/AlderHallCornerRight/AlderHallCornerRight.glb",
+  "materials": {
+   "Bronze": {
+    "tint": [
+     0.0823,
+     0.0578,
+     0.0423
+    ],
+    "roughness": 0.36,
+    "metallic": 0.95
+   },
+   "Dark": {
+    "tint": [
+     0.0075,
+     0.006,
+     0.0048
+    ],
+    "roughness": 0.8,
+    "metallic": 0.0
+   },
+   "Stone": {
+    "color": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_diff_2k.jpg",
+    "normal": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_nor_gl_2k.jpg",
+    "orm": "Surfaces/gravel_embedded_concrete/gravel_embedded_concrete_arm_2k.jpg",
+    "tint": [
+     0.92,
+     0.95,
+     1.0
+    ],
+    "roughness": 0.9
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 2048,
+  "triangles": 344,
+  "box_cm": [
+   [
+    0.0,
+    -1.9,
+    -26.0
+   ],
+   [
+    421.7,
+    22.1,
+    335.0
+   ]
+  ]
+ },
+ {
   "id": "Street/AlderLoose",
   "kind": "static_mesh",
   "title": "Bronze wall with a sheet missing",
