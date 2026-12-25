@@ -1,0 +1,2285 @@
+[
+ {
+  "id": "Interior/Backpack",
+  "kind": "static_mesh",
+  "title": "Backpack",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Jansport School Backpack Blue Streak",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Jansport_School_Backpack_Blue_Streak",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/Backpack/Backpack.glb",
+    "sha256": "860f85678c6c3c87099dc3ec92c84813d29752ff2df6debc8e97dd22e97d981d",
+    "bytes": 61816
+   },
+   {
+    "path": "Interior/Backpack/Skin_color.jpg",
+    "sha256": "410ade6a63d2a7b4ea09fde933da0f3ff140f5a528ea4cec6fd7d5a7a9440a23",
+    "bytes": 99880
+   },
+   {
+    "path": "Interior/Backpack/Skin_orm.jpg",
+    "sha256": "8bae1544f2fa8a20ddfbdd81d178c0b5fb5e2ca2114ef9acca9d0cea50e4e12d",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/Backpack/Backpack.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/Backpack/Skin_color.jpg",
+    "orm": "Interior/Backpack/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1499,
+  "box_cm": [
+   [
+    -17.8,
+    -18.4,
+    0.0
+   ],
+   [
+    17.8,
+    18.4,
+    44.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BookFaceDown",
+  "kind": "static_mesh",
+  "title": "Book face down",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BookFaceDown/BookFaceDown.glb",
+    "sha256": "96ccad8020523299d35340f0357d939e93bfc916d11a84c26fe97699fbe7f288",
+    "bytes": 5836
+   },
+   {
+    "path": "Interior/BookFaceDown/BookFaceDown_color.jpg",
+    "sha256": "f6700f577107f063db552d3002d9d6e1030a7ebd8c26941002f7a1d88e7e2f1c",
+    "bytes": 35232
+   },
+   {
+    "path": "Interior/BookFaceDown/BookFaceDown_orm.jpg",
+    "sha256": "c1ec4c53f30eba635fdf1b622fe9a3a4624cfd21e272257a82038bad2f5dbeed",
+    "bytes": 6768
+   },
+   {
+    "path": "Interior/BookFaceDown/BookFaceDown_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/BookFaceDown/BookFaceDown.glb",
+  "materials": {
+   "BookFaceDown": {
+    "color": "Interior/BookFaceDown/BookFaceDown_color.jpg",
+    "orm": "Interior/BookFaceDown/BookFaceDown_orm.jpg",
+    "normal": "Interior/BookFaceDown/BookFaceDown_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 98,
+  "box_cm": [
+   [
+    -14.2,
+    -10.7,
+    0.0
+   ],
+   [
+    14.2,
+    10.7,
+    3.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/BookOpen",
+  "kind": "static_mesh",
+  "title": "Book open",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BookOpen/BookOpen.glb",
+    "sha256": "6a6ed118b4cb5296afc116b7596a58b2264e695914e91fe817c61a0949255ada",
+    "bytes": 11528
+   },
+   {
+    "path": "Interior/BookOpen/BookOpen_color.jpg",
+    "sha256": "79c6c9cf0f9951cdcc8573bf767a9a8c1114eb4b70ddefa025a0486efac2f561",
+    "bytes": 54495
+   },
+   {
+    "path": "Interior/BookOpen/BookOpen_orm.jpg",
+    "sha256": "77aa215e8b5111d820509a953372a8d3a9f3e08e624a064636bcc9d0aba3e94b",
+    "bytes": 10676
+   },
+   {
+    "path": "Interior/BookOpen/BookOpen_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/BookOpen/BookOpen.glb",
+  "materials": {
+   "BookOpen": {
+    "color": "Interior/BookOpen/BookOpen_color.jpg",
+    "orm": "Interior/BookOpen/BookOpen_orm.jpg",
+    "normal": "Interior/BookOpen/BookOpen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 216,
+  "box_cm": [
+   [
+    -15.7,
+    -12.7,
+    0.0
+   ],
+   [
+    15.7,
+    12.7,
+    6.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BooksFallen",
+  "kind": "static_mesh",
+  "title": "Books fallen",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksFallen/BooksFallen.glb",
+    "sha256": "94a8e31a8ed0ed4e9488d923a2a13a32e33651d168a80ac2bbc55f7e6c2c7d62",
+    "bytes": 27864
+   },
+   {
+    "path": "Interior/BooksFallen/BooksFallen_color.jpg",
+    "sha256": "bd5ac7c5ffca947f3f7a96c5f6ce3581e7a0f4e05312616bc9fe1d2a59c66a6f",
+    "bytes": 164701
+   },
+   {
+    "path": "Interior/BooksFallen/BooksFallen_orm.jpg",
+    "sha256": "fd4c1079e90f7299551a81a452c3da970355569a84a87ae04b5bed82dc64e93c",
+    "bytes": 61184
+   },
+   {
+    "path": "Interior/BooksFallen/BooksFallen_normal.jpg",
+    "sha256": "0f704324e12a03a46c447e948935653d12030f8b472a1361d2d0136c4924be5c",
+    "bytes": 105108
+   }
+  ],
+  "main": "Interior/BooksFallen/BooksFallen.glb",
+  "materials": {
+   "BooksFallen": {
+    "color": "Interior/BooksFallen/BooksFallen_color.jpg",
+    "orm": "Interior/BooksFallen/BooksFallen_orm.jpg",
+    "normal": "Interior/BooksFallen/BooksFallen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 470,
+  "box_cm": [
+   [
+    -37.3,
+    -29.9,
+    0.0
+   ],
+   [
+    37.0,
+    30.0,
+    76.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BooksRowA",
+  "kind": "static_mesh",
+  "title": "Row of books",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksRowA/BooksRowA.glb",
+    "sha256": "58ea3b60bf4f6355f22ae8323257cfa4f23827eb3931b880f382514459e92408",
+    "bytes": 19816
+   },
+   {
+    "path": "Interior/BooksRowA/BooksRowA_color.jpg",
+    "sha256": "7532bee3475e62a5fef0eb63d309fd1234cf6f3baf77e37d5d59978c1df961b8",
+    "bytes": 155699
+   },
+   {
+    "path": "Interior/BooksRowA/BooksRowA_orm.jpg",
+    "sha256": "40e457d0767705c74a9261f9de241f8e1fe3110b6036d1bfcee064d341513eab",
+    "bytes": 71442
+   },
+   {
+    "path": "Interior/BooksRowA/BooksRowA_normal.jpg",
+    "sha256": "a33e3aecd91de7ce51c34f150b87dfd127e0b68fd04e7f7cf6d4d49223f2e4cd",
+    "bytes": 245172
+   }
+  ],
+  "main": "Interior/BooksRowA/BooksRowA.glb",
+  "materials": {
+   "BooksRowA": {
+    "color": "Interior/BooksRowA/BooksRowA_color.jpg",
+    "orm": "Interior/BooksRowA/BooksRowA_orm.jpg",
+    "normal": "Interior/BooksRowA/BooksRowA_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 316,
+  "box_cm": [
+   [
+    -19.1,
+    -20.2,
+    0.0
+   ],
+   [
+    16.6,
+    -0.1,
+    27.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BooksRowB",
+  "kind": "static_mesh",
+  "title": "Row of books",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksRowB/BooksRowB.glb",
+    "sha256": "0bccd5c511470975b0abe089dd62b93baa1f83f278dbafbe7d00621dc430055d",
+    "bytes": 18840
+   },
+   {
+    "path": "Interior/BooksRowB/BooksRowB_color.jpg",
+    "sha256": "42c2226d51c0e0072f3db2e1ca679e38fe41a7d9e24aa19970fb1e4f0b9433f8",
+    "bytes": 150204
+   },
+   {
+    "path": "Interior/BooksRowB/BooksRowB_orm.jpg",
+    "sha256": "c557113759fbf74ff7efe27a422fbecaa4a860ff84773e652ea9153de75bee09",
+    "bytes": 66968
+   },
+   {
+    "path": "Interior/BooksRowB/BooksRowB_normal.jpg",
+    "sha256": "56b5e0b41c8595b5a3844f417f8d7a7fa69126d89fa2df330b039be502d256b9",
+    "bytes": 245337
+   }
+  ],
+  "main": "Interior/BooksRowB/BooksRowB.glb",
+  "materials": {
+   "BooksRowB": {
+    "color": "Interior/BooksRowB/BooksRowB_color.jpg",
+    "orm": "Interior/BooksRowB/BooksRowB_orm.jpg",
+    "normal": "Interior/BooksRowB/BooksRowB_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 297,
+  "box_cm": [
+   [
+    -16.5,
+    -15.5,
+    0.0
+   ],
+   [
+    15.9,
+    -0.2,
+    22.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BooksRowC",
+  "kind": "static_mesh",
+  "title": "Row of books",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksRowC/BooksRowC.glb",
+    "sha256": "1a77a154cb4b20363dd750f73eee82227f4dd3c7511c9a70d54878bf8e023787",
+    "bytes": 21852
+   },
+   {
+    "path": "Interior/BooksRowC/BooksRowC_color.jpg",
+    "sha256": "80f7f476af611e8180096bf604f98588bf38017fa445e09c136cbf60ce6be846",
+    "bytes": 130736
+   },
+   {
+    "path": "Interior/BooksRowC/BooksRowC_orm.jpg",
+    "sha256": "9ba0f61def853b7dff2a5a706f3994e306a98fa7a73e54676b43408b9d4350f5",
+    "bytes": 63818
+   },
+   {
+    "path": "Interior/BooksRowC/BooksRowC_normal.jpg",
+    "sha256": "22a3cf6fee9d1150a84c888910ba2caa812b046632924cf27b6905534d758a3b",
+    "bytes": 301921
+   }
+  ],
+  "main": "Interior/BooksRowC/BooksRowC.glb",
+  "materials": {
+   "BooksRowC": {
+    "color": "Interior/BooksRowC/BooksRowC_color.jpg",
+    "orm": "Interior/BooksRowC/BooksRowC_orm.jpg",
+    "normal": "Interior/BooksRowC/BooksRowC_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 351,
+  "box_cm": [
+   [
+    -18.0,
+    -24.5,
+    0.0
+   ],
+   [
+    16.6,
+    -0.0,
+    31.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BooksRowD",
+  "kind": "static_mesh",
+  "title": "Row of books",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksRowD/BooksRowD.glb",
+    "sha256": "ad8f7e3e28cf1f5dcc33c162b2ede001311fc27998493ed033c9a8f0b99ff445",
+    "bytes": 18544
+   },
+   {
+    "path": "Interior/BooksRowD/BooksRowD_color.jpg",
+    "sha256": "497e4e37077ac10caaf7cd04bd94585d4c951c5e5ae251d654689ef63e113e4d",
+    "bytes": 135558
+   },
+   {
+    "path": "Interior/BooksRowD/BooksRowD_orm.jpg",
+    "sha256": "f3867eba0bc7485077557c2e35c2ea30cc56992deaed8c5046963aa8bf67943d",
+    "bytes": 65435
+   },
+   {
+    "path": "Interior/BooksRowD/BooksRowD_normal.jpg",
+    "sha256": "30793fe3b7b5ff9981ad97fe94d81729eaebf9ce96e6883e9be0bf574fff7962",
+    "bytes": 259646
+   }
+  ],
+  "main": "Interior/BooksRowD/BooksRowD.glb",
+  "materials": {
+   "BooksRowD": {
+    "color": "Interior/BooksRowD/BooksRowD_color.jpg",
+    "orm": "Interior/BooksRowD/BooksRowD_orm.jpg",
+    "normal": "Interior/BooksRowD/BooksRowD_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 296,
+  "box_cm": [
+   [
+    -15.5,
+    -19.2,
+    0.0
+   ],
+   [
+    12.4,
+    -0.2,
+    29.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/BooksStack",
+  "kind": "static_mesh",
+  "title": "Books stack",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BooksStack/BooksStack.glb",
+    "sha256": "b006869ed8326c1073924e55e7292bc78acc4157718ff54ac4c42c2baf8e6c1e",
+    "bytes": 14964
+   },
+   {
+    "path": "Interior/BooksStack/BooksStack_color.jpg",
+    "sha256": "d9a559751f7df8ffa7e5f000486be8cf63e12ba43b4de642e0852956c585032c",
+    "bytes": 133589
+   },
+   {
+    "path": "Interior/BooksStack/BooksStack_orm.jpg",
+    "sha256": "28d6fbb666a968f2850aca9e7a9fc37d3d34f76e8c5dc15e8a1e24e456ba8859",
+    "bytes": 62717
+   },
+   {
+    "path": "Interior/BooksStack/BooksStack_normal.jpg",
+    "sha256": "332df19548413d701ea21f7ed76de51d613a076ff16a8eeeab72434392480938",
+    "bytes": 171109
+   }
+  ],
+  "main": "Interior/BooksStack/BooksStack.glb",
+  "materials": {
+   "BooksStack": {
+    "color": "Interior/BooksStack/BooksStack_color.jpg",
+    "orm": "Interior/BooksStack/BooksStack_orm.jpg",
+    "normal": "Interior/BooksStack/BooksStack_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 240,
+  "box_cm": [
+   [
+    -16.4,
+    -12.2,
+    -0.0
+   ],
+   [
+    15.1,
+    14.5,
+    17.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BootsWinter",
+  "kind": "static_mesh",
+  "title": "Boots winter",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "MARTIN WEDGE LACE BOOT",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/MARTIN_WEDGE_LACE_BOOT",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/BootsWinter/BootsWinter.glb",
+    "sha256": "090f30d6fafb004bc9767bb6f8641fe1d34966e73897f65c6f78fbaf90914b54",
+    "bytes": 79444
+   },
+   {
+    "path": "Interior/BootsWinter/Skin_color.jpg",
+    "sha256": "a7f27710608955b1ec21f602249cb20aa7d90b3fc0795fde93f99a3620fa2462",
+    "bytes": 27457
+   },
+   {
+    "path": "Interior/BootsWinter/Skin_orm.jpg",
+    "sha256": "9edbd2501267f2750b12ade235bc2701e8469fe5a1521ab5400fc6f91bf7f462",
+    "bytes": 293
+   }
+  ],
+  "main": "Interior/BootsWinter/BootsWinter.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/BootsWinter/Skin_color.jpg",
+    "orm": "Interior/BootsWinter/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1400,
+  "box_cm": [
+   [
+    -14.7,
+    -16.1,
+    0.0
+   ],
+   [
+    14.7,
+    16.1,
+    20.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ClothesHangers",
+  "kind": "static_mesh",
+  "title": "Clothes hangers",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Cotton Jersey, Poly Wool Herringbone from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ClothesHangers/ClothesHangers.glb",
+    "sha256": "ad4fa1cba5015c29c912ee1702cef12c8d01ff2290f93cc62f85b9cefc3b33c2",
+    "bytes": 133636
+   },
+   {
+    "path": "Interior/ClothesHangers/ClothesHangers_color.jpg",
+    "sha256": "a81f50fd34f95fe72643e3b391f49da2235484834c3b689d40f2a66af69eda7a",
+    "bytes": 169945
+   },
+   {
+    "path": "Interior/ClothesHangers/ClothesHangers_orm.jpg",
+    "sha256": "20ea6766e98531a3a04148113d1aa0c7aaf9ea7cbb9f2fadf3932e969fa0c4b1",
+    "bytes": 66298
+   },
+   {
+    "path": "Interior/ClothesHangers/ClothesHangers_normal.jpg",
+    "sha256": "f9d24423031167038c605e02c902c70ad055ba44bce8584605fb359d124b3bdb",
+    "bytes": 25209
+   }
+  ],
+  "main": "Interior/ClothesHangers/ClothesHangers.glb",
+  "materials": {
+   "ClothesHangers": {
+    "color": "Interior/ClothesHangers/ClothesHangers_color.jpg",
+    "orm": "Interior/ClothesHangers/ClothesHangers_orm.jpg",
+    "normal": "Interior/ClothesHangers/ClothesHangers_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3994,
+  "box_cm": [
+   [
+    -30.3,
+    -53.3,
+    -107.9
+   ],
+   [
+    28.6,
+    53.5,
+    2.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ClothesHeap",
+  "kind": "static_mesh",
+  "title": "Clothes heap",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Cotton Jersey, Cotton Jersey, Denim Fabric from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ClothesHeap/ClothesHeap.glb",
+    "sha256": "95820468e272c3e2bbb79474792bf5f14b98176ea7970a6cd11c4c9bc313eabd",
+    "bytes": 88804
+   },
+   {
+    "path": "Interior/ClothesHeap/ClothesHeap_color.jpg",
+    "sha256": "be2df414784180b0c157dd38988acf4db523e2e523390050f9d3db5f1aa884eb",
+    "bytes": 212734
+   },
+   {
+    "path": "Interior/ClothesHeap/ClothesHeap_orm.jpg",
+    "sha256": "6b163e795a778b75999b578a0ef4958512c90a2a2a90a62a50172383fed1816c",
+    "bytes": 49704
+   },
+   {
+    "path": "Interior/ClothesHeap/ClothesHeap_normal.jpg",
+    "sha256": "17ce1527994ffb269e5872ffba42e397316f9f999a071e9689fb3caec37a13de",
+    "bytes": 241155
+   }
+  ],
+  "main": "Interior/ClothesHeap/ClothesHeap.glb",
+  "materials": {
+   "ClothesHeap": {
+    "color": "Interior/ClothesHeap/ClothesHeap_color.jpg",
+    "orm": "Interior/ClothesHeap/ClothesHeap_orm.jpg",
+    "normal": "Interior/ClothesHeap/ClothesHeap_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2698,
+  "box_cm": [
+   [
+    -38.6,
+    -41.5,
+    0.0
+   ],
+   [
+    38.6,
+    41.5,
+    50.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoatHook",
+  "kind": "static_mesh",
+  "title": "Coat hook",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Poly Wool Herringbone from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CoatHook/CoatHook.glb",
+    "sha256": "fe10d002d9a8961e2c6dbae93772ab0056a99b09eb17ed1df489265da221b4d5",
+    "bytes": 51728
+   },
+   {
+    "path": "Interior/CoatHook/CoatHook_color.jpg",
+    "sha256": "bb1d390f025cb097072d737dbe398fb28737e70041917a7f19f0e14a09ac90e8",
+    "bytes": 114172
+   },
+   {
+    "path": "Interior/CoatHook/CoatHook_orm.jpg",
+    "sha256": "256c08fbac0150b6a1912cf825d15181f88912e24b858a9a1640ca622aba31f7",
+    "bytes": 48508
+   },
+   {
+    "path": "Interior/CoatHook/CoatHook_normal.jpg",
+    "sha256": "c802a84be8165b34363fd9bbce88d1e3f46ffcbef92d6a09d53c452a12cf35d7",
+    "bytes": 153514
+   }
+  ],
+  "main": "Interior/CoatHook/CoatHook.glb",
+  "materials": {
+   "CoatHook": {
+    "color": "Interior/CoatHook/CoatHook_color.jpg",
+    "orm": "Interior/CoatHook/CoatHook_orm.jpg",
+    "normal": "Interior/CoatHook/CoatHook_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1856,
+  "box_cm": [
+   [
+    -19.8,
+    -2.6,
+    -104.7
+   ],
+   [
+    25.7,
+    21.7,
+    2.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3700,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CoatHookB",
+  "kind": "static_mesh",
+  "title": "Coat hook b",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Rough Linen from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CoatHookB/CoatHookB.glb",
+    "sha256": "07a1c7b8e8f7a7a76208bd1b5613c26d5edcd833bfdaf7947e6e97a3e1c564d5",
+    "bytes": 50296
+   },
+   {
+    "path": "Interior/CoatHookB/CoatHookB_color.jpg",
+    "sha256": "1439c38259e74d85e29838fad5a8526d171e73a6b9da1be98b8b98b96f6ee088",
+    "bytes": 126324
+   },
+   {
+    "path": "Interior/CoatHookB/CoatHookB_orm.jpg",
+    "sha256": "fa7d9bea40836c030308d87a0d310fc5dca967c3e90c0a0da4904ad7dceba2f5",
+    "bytes": 43121
+   },
+   {
+    "path": "Interior/CoatHookB/CoatHookB_normal.jpg",
+    "sha256": "76074a682e80e762c11963d464f5dfd970170b1df0eaafdb8aafbecdd8892ee3",
+    "bytes": 153700
+   }
+  ],
+  "main": "Interior/CoatHookB/CoatHookB.glb",
+  "materials": {
+   "CoatHookB": {
+    "color": "Interior/CoatHookB/CoatHookB_color.jpg",
+    "orm": "Interior/CoatHookB/CoatHookB_orm.jpg",
+    "normal": "Interior/CoatHookB/CoatHookB_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1856,
+  "box_cm": [
+   [
+    -28.5,
+    -2.6,
+    -101.9
+   ],
+   [
+    29.1,
+    28.7,
+    2.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/HatA",
+  "kind": "static_mesh",
+  "title": "DPC Handmade Hat Brown",
+  "author": "Google Research (Google Scanned Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/DPC_Handmade_Hat_Brown",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/HatA/HatA.glb",
+    "sha256": "16f1b1a5b8f188e11945486ee36aa89a9c74467a17532c2a5243f064f9c394a5",
+    "bytes": 39884
+   },
+   {
+    "path": "Interior/HatA/color.jpg",
+    "sha256": "0f12c1671aeb179f939776716b267e74cec7046f0c9fd097e70f256000bbc8ae",
+    "bytes": 19683
+   },
+   {
+    "path": "Interior/HatA/normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   },
+   {
+    "path": "Interior/HatA/orm.jpg",
+    "sha256": "af23425fbe98700439ab2ab624e41ab9e03dbafc6a50d39e62d8d67c0b4fc65a",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/HatA/HatA.glb",
+  "materials": {
+   "scan": {
+    "color": "Interior/HatA/color.jpg",
+    "normal": "Interior/HatA/normal.jpg",
+    "orm": "Interior/HatA/orm.jpg",
+    "roughness": 0.95
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 900,
+  "box_cm": [
+   [
+    -15.7,
+    -17.8,
+    -0.1
+   ],
+   [
+    15.8,
+    17.7,
+    14.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/HoodieFloor",
+  "kind": "static_mesh",
+  "title": "Hoodie floor",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Jogging Melange from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/HoodieFloor/HoodieFloor.glb",
+    "sha256": "870c12cc66dfa7a62579ee8f9c0abb95ff688b82e9a2a7b2f6f05cf473b6fe6b",
+    "bytes": 41984
+   },
+   {
+    "path": "Interior/HoodieFloor/HoodieFloor_color.jpg",
+    "sha256": "39e50674dfe792442ee14631a315bc69e9fef324f11cf845eb4fd1d1e7cc597c",
+    "bytes": 120676
+   },
+   {
+    "path": "Interior/HoodieFloor/HoodieFloor_orm.jpg",
+    "sha256": "f1d4d5bc2fcf72ea4e0ec7330cb976e41097039d1a8f0b3853b609d62a2674c2",
+    "bytes": 43544
+   },
+   {
+    "path": "Interior/HoodieFloor/HoodieFloor_normal.jpg",
+    "sha256": "fa9f9e46e8d3a0bf56e8933bad1bd3a4ba00cd50fa2b6331d1071fee5aa33186",
+    "bytes": 184283
+   }
+  ],
+  "main": "Interior/HoodieFloor/HoodieFloor.glb",
+  "materials": {
+   "HoodieFloor": {
+    "color": "Interior/HoodieFloor/HoodieFloor_color.jpg",
+    "orm": "Interior/HoodieFloor/HoodieFloor_orm.jpg",
+    "normal": "Interior/HoodieFloor/HoodieFloor_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1300,
+  "box_cm": [
+   [
+    -42.9,
+    -41.4,
+    0.0
+   ],
+   [
+    42.9,
+    41.4,
+    16.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/JacketChair",
+  "kind": "static_mesh",
+  "title": "Jacket chair",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Denim Fabric from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/JacketChair/JacketChair.glb",
+    "sha256": "d4948ba902384b34422b5830a39b3cbdd3b5b63fe2461dba1bd4e76df765319e",
+    "bytes": 46964
+   },
+   {
+    "path": "Interior/JacketChair/JacketChair_color.jpg",
+    "sha256": "4dbbb35a592c490e70070114152c3331d0b954055565df3e4105cfb894e744b4",
+    "bytes": 135107
+   },
+   {
+    "path": "Interior/JacketChair/JacketChair_orm.jpg",
+    "sha256": "c14d9ef0730d6db40440c29580f6b6be0ee43fbe802c00bcdf66de54a363e32e",
+    "bytes": 33719
+   },
+   {
+    "path": "Interior/JacketChair/JacketChair_normal.jpg",
+    "sha256": "de37e1c68ebf09c9b878d101318ef85d2012f96e5cd09f9c83994d00d37b021d",
+    "bytes": 146743
+   }
+  ],
+  "main": "Interior/JacketChair/JacketChair.glb",
+  "materials": {
+   "JacketChair": {
+    "color": "Interior/JacketChair/JacketChair_color.jpg",
+    "orm": "Interior/JacketChair/JacketChair_orm.jpg",
+    "normal": "Interior/JacketChair/JacketChair_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1700,
+  "box_cm": [
+   [
+    -35.0,
+    -20.6,
+    -50.2
+   ],
+   [
+    38.2,
+    14.3,
+    4.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/JeansDropped",
+  "kind": "static_mesh",
+  "title": "Jeans dropped",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Denim Fabric from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/JeansDropped/JeansDropped.glb",
+    "sha256": "d96e03228da144cb14e0db663b745c310144d3cae0568be3cb29672dd4bad625",
+    "bytes": 41344
+   },
+   {
+    "path": "Interior/JeansDropped/JeansDropped_color.jpg",
+    "sha256": "2a903e7564b18deaa11fb7b3ce6bf1c9a29a7e16aed736c1470ce3167c10c2c2",
+    "bytes": 206537
+   },
+   {
+    "path": "Interior/JeansDropped/JeansDropped_orm.jpg",
+    "sha256": "5431c84c45fd6728adc14b414fbaf6a2b1908f8011919b3b1561e9825b6e317f",
+    "bytes": 53424
+   },
+   {
+    "path": "Interior/JeansDropped/JeansDropped_normal.jpg",
+    "sha256": "994fc462ec1bfeda170ad1e65430935f897c61849d0114558b46dffb20b71605",
+    "bytes": 219669
+   }
+  ],
+  "main": "Interior/JeansDropped/JeansDropped.glb",
+  "materials": {
+   "JeansDropped": {
+    "color": "Interior/JeansDropped/JeansDropped_color.jpg",
+    "orm": "Interior/JeansDropped/JeansDropped_orm.jpg",
+    "normal": "Interior/JeansDropped/JeansDropped_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1300,
+  "box_cm": [
+   [
+    -43.2,
+    -26.9,
+    0.0
+   ],
+   [
+    43.2,
+    26.9,
+    21.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MagazinesPile",
+  "kind": "static_mesh",
+  "title": "Magazines pile",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MagazinesPile/MagazinesPile.glb",
+    "sha256": "9792234c31205e83461b7b839823137b7a2a3245bcf2a181bc90a4b0888b0864",
+    "bytes": 10124
+   },
+   {
+    "path": "Interior/MagazinesPile/MagazinesPile_color.jpg",
+    "sha256": "7a2b4406ac0ec331dee481d09c75333bfbc4592d37ac517cc947c0c1f94fcd48",
+    "bytes": 101248
+   },
+   {
+    "path": "Interior/MagazinesPile/MagazinesPile_orm.jpg",
+    "sha256": "720352f364e09d55f07843e06e86f551d81902fff1b818094e6dd30131186112",
+    "bytes": 16375
+   },
+   {
+    "path": "Interior/MagazinesPile/MagazinesPile_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/MagazinesPile/MagazinesPile.glb",
+  "materials": {
+   "MagazinesPile": {
+    "color": "Interior/MagazinesPile/MagazinesPile_color.jpg",
+    "orm": "Interior/MagazinesPile/MagazinesPile_orm.jpg",
+    "normal": "Interior/MagazinesPile/MagazinesPile_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 204,
+  "box_cm": [
+   [
+    -15.0,
+    -18.2,
+    0.0
+   ],
+   [
+    18.7,
+    17.1,
+    4.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MailPile",
+  "kind": "static_mesh",
+  "title": "Mail pile",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MailPile/MailPile.glb",
+    "sha256": "6d9f9e9b0da656ba55b7c8e385eff868ddd14f3f6b10a43e5006ef5480578405",
+    "bytes": 11980
+   },
+   {
+    "path": "Interior/MailPile/MailPile_color.jpg",
+    "sha256": "c8610d8aff696e5c8dbe27d07209f5f0f406c251a4138e9feede5b5b3d773a1a",
+    "bytes": 32415
+   },
+   {
+    "path": "Interior/MailPile/MailPile_orm.jpg",
+    "sha256": "9a1290a402c6c6a4e0e4fe8990a2660cf9c0e6e3166df60c2451ed59cc8f5d86",
+    "bytes": 9536
+   },
+   {
+    "path": "Interior/MailPile/MailPile_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/MailPile/MailPile.glb",
+  "materials": {
+   "MailPile": {
+    "color": "Interior/MailPile/MailPile_color.jpg",
+    "orm": "Interior/MailPile/MailPile_orm.jpg",
+    "normal": "Interior/MailPile/MailPile_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 224,
+  "box_cm": [
+   [
+    -19.8,
+    -14.5,
+    0.0
+   ],
+   [
+    19.9,
+    15.1,
+    2.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Newspaper",
+  "kind": "static_mesh",
+  "title": "Newspaper",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Newspaper/Newspaper.glb",
+    "sha256": "e20840a49e913e061582d0d18f972f702c6555f2d8b10aba800a38a6e7dfcbff",
+    "bytes": 11596
+   },
+   {
+    "path": "Interior/Newspaper/Newspaper_color.jpg",
+    "sha256": "249820056ba525d5a6a7ae7519ef589ac8e88d190b260397274402ca840d414e",
+    "bytes": 213756
+   },
+   {
+    "path": "Interior/Newspaper/Newspaper_orm.jpg",
+    "sha256": "8cf1a702b58ed90dfaad7fdbb1905d97d74268c69c4d801ccd55263af47be9de",
+    "bytes": 10957
+   },
+   {
+    "path": "Interior/Newspaper/Newspaper_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/Newspaper/Newspaper.glb",
+  "materials": {
+   "Newspaper": {
+    "color": "Interior/Newspaper/Newspaper_color.jpg",
+    "orm": "Interior/Newspaper/Newspaper_orm.jpg",
+    "normal": "Interior/Newspaper/Newspaper_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 288,
+  "box_cm": [
+   [
+    -19.8,
+    -17.1,
+    -0.3
+   ],
+   [
+    20.0,
+    17.3,
+    1.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/NotebookPen",
+  "kind": "static_mesh",
+  "title": "Notebook pen",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/NotebookPen/NotebookPen.glb",
+    "sha256": "147c475e7761e32333acc2f622e7d289dccbc1d7f17f95e79d57e3938939a28f",
+    "bytes": 55408
+   },
+   {
+    "path": "Interior/NotebookPen/NotebookPen_color.jpg",
+    "sha256": "e89c34eeca1a37a3ead41b9a1d83ad7f32c72636e7d41b1a1270762acae8a34a",
+    "bytes": 47713
+   },
+   {
+    "path": "Interior/NotebookPen/NotebookPen_orm.jpg",
+    "sha256": "cd3495b301be7bae1890005426e90c41ebf0ccc2437066515b9f8d3c65d66d5c",
+    "bytes": 14182
+   },
+   {
+    "path": "Interior/NotebookPen/NotebookPen_normal.jpg",
+    "sha256": "9730ec37e52e6ff641d16fb7bff29bbd13af30c91ac07177e35e43ad1264c5b0",
+    "bytes": 68035
+   }
+  ],
+  "main": "Interior/NotebookPen/NotebookPen.glb",
+  "materials": {
+   "NotebookPen": {
+    "color": "Interior/NotebookPen/NotebookPen_color.jpg",
+    "orm": "Interior/NotebookPen/NotebookPen_orm.jpg",
+    "normal": "Interior/NotebookPen/NotebookPen_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1048,
+  "box_cm": [
+   [
+    -9.9,
+    -11.8,
+    -0.1
+   ],
+   [
+    9.4,
+    11.8,
+    2.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/PapersLoose",
+  "kind": "static_mesh",
+  "title": "Papers loose",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PapersLoose/PapersLoose.glb",
+    "sha256": "8fd3c244251be2f6287efba7748b2c472a0f1791c441ea68cfdca104e74f69ce",
+    "bytes": 21972
+   },
+   {
+    "path": "Interior/PapersLoose/PapersLoose_color.jpg",
+    "sha256": "e0d695ead96ac21a92f545085ee8565f159c3b731c356bf77b7467dfc9db00c5",
+    "bytes": 124323
+   },
+   {
+    "path": "Interior/PapersLoose/PapersLoose_orm.jpg",
+    "sha256": "96446503151cf97ae5df49ab4e0c14a8861f25baa9774bfe0ef3cab9dfd44ac5",
+    "bytes": 25329
+   },
+   {
+    "path": "Interior/PapersLoose/PapersLoose_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/PapersLoose/PapersLoose.glb",
+  "materials": {
+   "PapersLoose": {
+    "color": "Interior/PapersLoose/PapersLoose_color.jpg",
+    "orm": "Interior/PapersLoose/PapersLoose_orm.jpg",
+    "normal": "Interior/PapersLoose/PapersLoose_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 576,
+  "box_cm": [
+   [
+    -34.6,
+    -27.1,
+    0.1
+   ],
+   [
+    25.8,
+    25.2,
+    3.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ScarfHook",
+  "kind": "static_mesh",
+  "title": "Scarf hook",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Wool Boucle from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ScarfHook/ScarfHook.glb",
+    "sha256": "fca8989ad2d62be57572c1c95b0c7a076b4965548acea794de5ded73e1a266f3",
+    "bytes": 37504
+   },
+   {
+    "path": "Interior/ScarfHook/ScarfHook_color.jpg",
+    "sha256": "ec4090cc475e00c629a691962164ad8e2ef7076b2937677986b9c3e06a1bdb1c",
+    "bytes": 128260
+   },
+   {
+    "path": "Interior/ScarfHook/ScarfHook_orm.jpg",
+    "sha256": "4cb7e5034ee84d27855776ed519cb76c945283edacbe7233b1e963e343a83d30",
+    "bytes": 15636
+   },
+   {
+    "path": "Interior/ScarfHook/ScarfHook_normal.jpg",
+    "sha256": "5e86b59ce83df443245a26a46079f0a935d3650b7b29faf6597f63ddf740629d",
+    "bytes": 60747
+   }
+  ],
+  "main": "Interior/ScarfHook/ScarfHook.glb",
+  "materials": {
+   "ScarfHook": {
+    "color": "Interior/ScarfHook/ScarfHook_color.jpg",
+    "orm": "Interior/ScarfHook/ScarfHook_orm.jpg",
+    "normal": "Interior/ScarfHook/ScarfHook_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1256,
+  "box_cm": [
+   [
+    -9.7,
+    -2.6,
+    -79.7
+   ],
+   [
+    14.4,
+    15.0,
+    2.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShirtDropped",
+  "kind": "static_mesh",
+  "title": "Shirt dropped",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Cotton Jersey from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/ShirtDropped/ShirtDropped.glb",
+    "sha256": "7887443d3ef3084265bf61137e8d45d871b67f704bdf0eae6811e61d4004fc1b",
+    "bytes": 47172
+   },
+   {
+    "path": "Interior/ShirtDropped/ShirtDropped_color.jpg",
+    "sha256": "8b603deabfca20d9882e234d76f77d31e07692b7f106d8e94a1cc4e16720082c",
+    "bytes": 254108
+   },
+   {
+    "path": "Interior/ShirtDropped/ShirtDropped_orm.jpg",
+    "sha256": "42cfdf54f8ef6276234d16825541704510a52329b1c5666d7d7c44fa073ab930",
+    "bytes": 51165
+   },
+   {
+    "path": "Interior/ShirtDropped/ShirtDropped_normal.jpg",
+    "sha256": "be7cb37e6d4569b1587681d1c6f4ad565af01e6a7562947e050f6bf2a4172a0f",
+    "bytes": 245537
+   }
+  ],
+  "main": "Interior/ShirtDropped/ShirtDropped.glb",
+  "materials": {
+   "ShirtDropped": {
+    "color": "Interior/ShirtDropped/ShirtDropped_color.jpg",
+    "orm": "Interior/ShirtDropped/ShirtDropped_orm.jpg",
+    "normal": "Interior/ShirtDropped/ShirtDropped_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1300,
+  "box_cm": [
+   [
+    -29.3,
+    -31.5,
+    0.0
+   ],
+   [
+    29.3,
+    31.5,
+    43.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShoeLost",
+  "kind": "static_mesh",
+  "title": "Shoe lost",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Chelsea BlkHeelPMP DwxLtZNxLZZ",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Chelsea_BlkHeelPMP_DwxLtZNxLZZ",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ShoeLost/ShoeLost.glb",
+    "sha256": "1574ad61247469965b8191dfc65a7326a18413b7afcbe3c695a32796c3cda3ce",
+    "bytes": 23196
+   },
+   {
+    "path": "Interior/ShoeLost/Skin_color.jpg",
+    "sha256": "fd67801354655f8f1f29f9f6b9687adb714feeab752cecbed928bc2b08ee27e3",
+    "bytes": 33865
+   },
+   {
+    "path": "Interior/ShoeLost/Skin_orm.jpg",
+    "sha256": "ca2e8542270fbac6f3f22a9032219c27eeac17cd6b0dcbbd1e828a6e29c4569a",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/ShoeLost/ShoeLost.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ShoeLost/Skin_color.jpg",
+    "orm": "Interior/ShoeLost/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 700,
+  "box_cm": [
+   [
+    -12.2,
+    -10.4,
+    0.0
+   ],
+   [
+    12.2,
+    10.4,
+    8.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ShoesChild",
+  "kind": "static_mesh",
+  "title": "Shoes child",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Womens Betty Chukka Boot in Salt Washed Red AL2YrOt9CRy",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Womens_Betty_Chukka_Boot_in_Salt_Washed_Red_AL2YrOt9CRy",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ShoesChild/ShoesChild.glb",
+    "sha256": "60e04fa14d26180d56c09aba827a1b2a2ec01eb3d32e93ed1aa5b2f2bd67e369",
+    "bytes": 53028
+   },
+   {
+    "path": "Interior/ShoesChild/Skin_color.jpg",
+    "sha256": "636e21c05644e0669e02410aedcbd1c2cbafdbe406c3b0a6cffa2836531ff654",
+    "bytes": 36785
+   },
+   {
+    "path": "Interior/ShoesChild/Skin_orm.jpg",
+    "sha256": "7def0ecec15ad83d8ecb83a654f6d48739b46a14aa48bc7c4d820075a9f42c4e",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/ShoesChild/ShoesChild.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ShoesChild/Skin_color.jpg",
+    "orm": "Interior/ShoesChild/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1200,
+  "box_cm": [
+   [
+    -10.5,
+    -9.5,
+    0.0
+   ],
+   [
+    10.5,
+    9.5,
+    7.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ShoesMen",
+  "kind": "static_mesh",
+  "title": "Shoes men",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Timberland Mens Earthkeepers Stormbuck Lite Plain Toe Oxford",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Timberland_Mens_Earthkeepers_Stormbuck_Lite_Plain_Toe_Oxford",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ShoesMen/ShoesMen.glb",
+    "sha256": "97b115f2154afaa0f6c3499f4c97acf8585ffc09b92cd0ae3f9ee57c0ced95dc",
+    "bytes": 66372
+   },
+   {
+    "path": "Interior/ShoesMen/Skin_color.jpg",
+    "sha256": "306e0f339ad56d719d8acc6153eca7157cd32a3daee122ede83bf94312b498d0",
+    "bytes": 23984
+   },
+   {
+    "path": "Interior/ShoesMen/Skin_orm.jpg",
+    "sha256": "5f4c026d4e3c77a742e7a28ef1323e4ff9c99dc4a5be1549685049cfdb0877b4",
+    "bytes": 293
+   }
+  ],
+  "main": "Interior/ShoesMen/ShoesMen.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ShoesMen/Skin_color.jpg",
+    "orm": "Interior/ShoesMen/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1238,
+  "box_cm": [
+   [
+    -14.4,
+    -17.8,
+    0.0
+   ],
+   [
+    14.4,
+    17.8,
+    10.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShoesSport",
+  "kind": "static_mesh",
+  "title": "Shoes sport",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Reebok SH NEWPORT LOW",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Reebok_SH_NEWPORT_LOW",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ShoesSport/ShoesSport.glb",
+    "sha256": "bae2dcec3b1715f591d6ea8d2d9592686f2517e905d508008f3611e34305b991",
+    "bytes": 50876
+   },
+   {
+    "path": "Interior/ShoesSport/Skin_color.jpg",
+    "sha256": "4760d3749b5e805b62bdef9233517ec1c66867f43ced9f4e1e5b1317589c2732",
+    "bytes": 28636
+   },
+   {
+    "path": "Interior/ShoesSport/Skin_orm.jpg",
+    "sha256": "25d068331f703d3fff09fe63bb13a2b0bcb7fe2ec2ffd95ae56817d0cd35e074",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/ShoesSport/ShoesSport.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ShoesSport/Skin_color.jpg",
+    "orm": "Interior/ShoesSport/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1236,
+  "box_cm": [
+   [
+    -12.7,
+    -16.5,
+    0.0
+   ],
+   [
+    12.7,
+    16.5,
+    12.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShoesWomen",
+  "kind": "static_mesh",
+  "title": "Shoes women",
+  "author": "Google Research (Google Scanned Objects), Peak",
+  "licence": "CC-BY-4.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "sources": [
+   {
+    "title": "Chelsea lo fl rdheel zAQrnhlEfw8",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Chelsea_lo_fl_rdheel_zAQrnhlEfw8",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ShoesWomen/ShoesWomen.glb",
+    "sha256": "8d719d3deaca088d2c1f537679333bfe12ce592aef4bcbfa69b80705dbcc12a1",
+    "bytes": 42576
+   },
+   {
+    "path": "Interior/ShoesWomen/Skin_color.jpg",
+    "sha256": "033a6d9eeb27cdaed88d2b936d92bd3632a44d67104788470561c5979782922d",
+    "bytes": 27125
+   },
+   {
+    "path": "Interior/ShoesWomen/Skin_orm.jpg",
+    "sha256": "7def0ecec15ad83d8ecb83a654f6d48739b46a14aa48bc7c4d820075a9f42c4e",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/ShoesWomen/ShoesWomen.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ShoesWomen/Skin_color.jpg",
+    "orm": "Interior/ShoesWomen/Skin_orm.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1240,
+  "box_cm": [
+   [
+    -18.6,
+    -16.5,
+    0.0
+   ],
+   [
+    18.6,
+    16.5,
+    12.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SocksPair",
+  "kind": "static_mesh",
+  "title": "Socks pair",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Cotton Jersey from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SocksPair/SocksPair.glb",
+    "sha256": "70230570904fc46e1549f4ba307ab0af6b49c700488546b00d1d3a850351484f",
+    "bytes": 21916
+   },
+   {
+    "path": "Interior/SocksPair/SocksPair_color.jpg",
+    "sha256": "69cdd67383fe5599d648a8fbf23a84b6b85c161e13eae4bb88b57689d507956e",
+    "bytes": 22845
+   },
+   {
+    "path": "Interior/SocksPair/SocksPair_orm.jpg",
+    "sha256": "7220e9a84c3ef44f7943de72cf7e72fc6a749133eebf761391a453cadf2d2663",
+    "bytes": 11994
+   },
+   {
+    "path": "Interior/SocksPair/SocksPair_normal.jpg",
+    "sha256": "d9294ece94bab28033c86e35e2f9bb255fdd8f2945a989a9fc775071757c3bce",
+    "bytes": 55126
+   }
+  ],
+  "main": "Interior/SocksPair/SocksPair.glb",
+  "materials": {
+   "SocksPair": {
+    "color": "Interior/SocksPair/SocksPair_color.jpg",
+    "orm": "Interior/SocksPair/SocksPair_orm.jpg",
+    "normal": "Interior/SocksPair/SocksPair_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 720,
+  "box_cm": [
+   [
+    -31.9,
+    -24.1,
+    0.0
+   ],
+   [
+    31.9,
+    24.1,
+    3.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TowelDropped",
+  "kind": "static_mesh",
+  "title": "Towel dropped",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Terry Cloth from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TowelDropped/TowelDropped.glb",
+    "sha256": "54dbd698c661a9ca24eaa8ef9a750ef430e5e1d6234df0b6b42a3a106caec248",
+    "bytes": 40956
+   },
+   {
+    "path": "Interior/TowelDropped/TowelDropped_color.jpg",
+    "sha256": "d8b08153e080a70281cd67273c54f095a9b33b021ebcf567acce555161dbfcba",
+    "bytes": 79018
+   },
+   {
+    "path": "Interior/TowelDropped/TowelDropped_orm.jpg",
+    "sha256": "a60203fb4c9b8c63cf6ee54aac76f106fcb48e98d4faecd7b3dee5748bbdff96",
+    "bytes": 21535
+   },
+   {
+    "path": "Interior/TowelDropped/TowelDropped_normal.jpg",
+    "sha256": "a6c6a0f207e19f39152bf7d21f91f513f70f67094a12e084b4bfa29222b83e99",
+    "bytes": 112846
+   }
+  ],
+  "main": "Interior/TowelDropped/TowelDropped.glb",
+  "materials": {
+   "TowelDropped": {
+    "color": "Interior/TowelDropped/TowelDropped_color.jpg",
+    "orm": "Interior/TowelDropped/TowelDropped_orm.jpg",
+    "normal": "Interior/TowelDropped/TowelDropped_normal.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1000,
+  "box_cm": [
+   [
+    -35.5,
+    -19.3,
+    0.0
+   ],
+   [
+    35.5,
+    19.3,
+    16.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2400,
+   "shadow": true
+  }
+ }
+]

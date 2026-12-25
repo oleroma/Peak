@@ -438,12 +438,17 @@ def shaped(data, set_name, name, how):
     out, materials = [], {}
     for node, parts in shape.parts.items():
         o = lib.join(parts, node or name)
-        if node:  # Glass, Glow and the like take numbers from the recipe and no picture
-            o.data.uv_layers.remove(o.data.uv_layers["src"])
+        if node:  # Glass, Glow and the like take numbers from the recipe, and pictures only if the shape brings some: shape.pictures = {"Glow": {"emissive": image}}
+            given = getattr(shape, "pictures", {}).get(node, {})
+            if given:
+                o.data.uv_layers["src"].name = "UVMap"  # where `fit` put them
+            else:
+                o.data.uv_layers.remove(o.data.uv_layers["src"])
+                o.data.uv_layers.new(name="UVMap")
             lib.one_material(o, node)
-            o.data.uv_layers.new(name="UVMap")
             lib.weigh(o)
             materials[node] = dict(how.get("materials", {}).get(node, {"tint": [0.5, 0.6, 0.6], "roughness": 0.06, "metallic": 0.0} if node == "Glass" else {}))
+            materials[node].update({role: lib.save(image, built, f"{node}_{role}", 88) for role, image in given.items()})
         else:
             materials[name] = lib.bake(o, looks, size, built, name)
             o.data.uv_layers[0].name = "UVMap"
@@ -508,8 +513,13 @@ def build(set_name, name):
         s = data["sources"][how["from"]]
         credit = {"title": how.get("title", s["title"]), "author": s["author"], "licence": s["licence"], "source": s["source"], "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material."}
     else:
-        used = [data["sources"][key]["title"] for key in how.get("pictures", {}).values()]
-        credit = {"title": how.get("title", words), "author": "Peak", "licence": "CC0-1.0", "source": f"Tools/assets/decor/{set_name}_shapes.py", "changes": "Made by us" + (f", with the CC0 textures {', '.join(used)} from polyhaven.com." if used else ".")}
+        used = [data["sources"][key]["title"] for key in how.get("pictures", {}).values() if key.startswith("polyhaven/")]
+        credit = {"title": how.get("title", words), "author": "Peak", "licence": "CC0-1.0", "source": f"Tools/assets/decor/{set_name}_shapes.py", "changes": "Made by us" + (f", with the CC0 works {', '.join(used)} from polyhaven.com." if used else ".")}
+        others = [data["sources"][key] for key in how.get("pictures", {}).values() if not key.startswith("polyhaven/")]
+        if others:  # put together from works of others: Assets/CREDITS.md names each of them
+            credit["sources"] = [{**{word: s[word] for word in ("title", "author", "licence", "source")}, "taken_from": urllib.parse.urlparse(s["files"][0]["url"]).netloc} for s in others]
+            credit["licence"] = "CC-BY-4.0" if any(s["licence"] == "CC-BY-4.0" for s in others) else "CC0-1.0"
+            credit["author"] = ", ".join(dict.fromkeys([s["author"] for s in others] + ["Peak"]))
     size = [y - x for x, y in zip(low, high)]
     entry = {"id": f"Interior/{name}", "kind": "static_mesh", **credit, "files": listed, "main": rel(main), "materials": fields, "place": {"scale": 1.0, "yaw_deg": 0, "offset_cm": [0, 0, 0]},
              "lods": [1.0, 0.4, 0.12] if count > 8000 else [1.0, 0.45, 0.15] if count > 2500 else [1.0, 0.4] if count > 700 else [1.0], "max_texture": how.get("texture", 1024), "triangles": count, "box_cm": [low, high],
@@ -664,6 +674,8 @@ def blender_material(entry, slot):
         most = max(max(glow), 1e-6)
         bsdf.inputs["Emission Color"].default_value = (*(v / most for v in glow), 1)
         bsdf.inputs["Emission Strength"].default_value = most
+        if "emissive" in field:
+            links.new(picture("emissive", True).outputs[0], bsdf.inputs["Emission Color"])
     return material
 
 
