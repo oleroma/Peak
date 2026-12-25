@@ -996,8 +996,8 @@
    },
    {
     "path": "Street/RubbleField/RubbleField_color.jpg",
-    "sha256": "cfab875b36eb5dcec70e21c7c089a120f06966ad1e90565b24abb4510f847dc8",
-    "bytes": 850201
+    "sha256": "a70fb2eb7ce5af9ed5b8acf63b4b592991367e5d0f4a8a3d81ec7809d64251e0",
+    "bytes": 842194
    },
    {
     "path": "Street/RubbleField/RubbleField_normal.jpg",
@@ -2558,8 +2558,8 @@
    },
    {
     "path": "Street/RubbleHeap/RubbleHeap_color.jpg",
-    "sha256": "729268a52abba60568df605ffb75e5ef8cd869b0a4872333b688c82c29eaa734",
-    "bytes": 3150500
+    "sha256": "4d165999a9b2b9ee4c0700158c12423804d2c115eec544c6b987c942c3b316f1",
+    "bytes": 3105343
    },
    {
     "path": "Street/RubbleHeap/RubbleHeap_normal.jpg",

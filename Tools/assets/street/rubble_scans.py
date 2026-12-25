@@ -471,11 +471,11 @@ HEAPS = {
     # `scale`: cm per unit of the scan. `reach`: how uneven its ground is, in units. `keep` and `cut`: outlines from above, in units.
     # `mound`: cm that the middle is lifted by, `run` cm from the foot. `fall`: (units, units), where the outline cuts through the
     # heap, it goes down by so much within so much. `sink`: cm that the scan's ground lies below the game's.
-    "RubbleHeap": dict(scan="pile", scale=.2, reach=14, triangles=60000, size=4096, mound=62, run=135, sink=1.4, fall=(430, 260), flat=.5, grey=.35, contrast=1.45, dust=.45,
+    "RubbleHeap": dict(scan="pile", scale=.2, reach=14, triangles=60000, size=4096, mound=62, run=135, sink=1.4, fall=(430, 260), flat=.5, grey=.85, contrast=1.35, dust=.45,
                        keep=[(-1560, -330), (-830, -300), (-800, -540), (-420, -640), (-300, -850), (180, -860), (560, -1040), (1000, -1000), (1130, -800), (1760, -760),
                              (1900, -300), (1900, 500), (1500, 930), (600, 1060), (-300, 1050), (-1100, 900), (-1330, 520), (-1640, 200)], cut=[[(-1700, -345), (-760, -345), (-770, -190), (-900, -20), (-1060, -120), (-1330, -290), (-1700, -290)]]),
     # `foot` far below the ground: all of the outline counts as heap, and the mound begins at its edge.
-    "RubbleField": dict(scan="room", scale=.95, reach=7, triangles=40000, size=2048, mound=11, run=70, foot=-900, sink=2.5, flat=.45, grey=.55, contrast=1.2, dust=.5,
+    "RubbleField": dict(scan="room", scale=.95, reach=7, triangles=40000, size=2048, mound=11, run=70, foot=-900, sink=2.5, flat=.45, grey=.8, contrast=1.2, dust=.5,
                         keep=[(-238, -92), (-120, -118), (-30, -142), (55, -150), (92, -112), (150, -92), (222, -58), (246, 8), (150, 30), (128, 62), (128, 120), (98, 150), (92, 196), (52, 238), (66, 305), (20, 326), (-60, 292),
                               (-150, 296), (-222, 286), (-244, 180), (-236, 60), (-252, -20)], cut=[]),
     "RubbleStones": dict(scan="stones", scale=1.15, reach=9, triangles=52000, size=2048, mound=34, run=110, foot=-900, sink=4, fall=(34, 46), flat=.5, grey=.9, contrast=1.1, dust=.4,
