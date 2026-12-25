@@ -26,23 +26,14 @@
 
 #include "Ballistics.h"
 #include "Encounters.h"
+#include "Frame.h"
+#include "Fronts.h"
+#include "Placed.h"
 #include "PropModels.h"
+#include "StreetPlan.h"
 
 namespace PeakCore
 {
-struct Frame
-{
-	Vec3 Origin;
-	Vec3 X{1, 0, 0}, Y{0, 1, 0}, Z{0, 0, 1};
-
-	Vec3 ToWorld(const Vec3& p) const { return Origin + X * p.x + Y * p.y + Z * p.z; }
-	Vec3 ToLocal(const Vec3& p) const
-	{
-		const Vec3 d = p - Origin;
-		return {Dot(d, X), Dot(d, Y), Dot(d, Z)};
-	}
-};
-
 /** Most of the city is always there. The leaning tower exists after the blast, the standing one before it. */
 enum class Moment : uint8_t { Always, Before, After, Count };
 
@@ -237,6 +228,12 @@ public:
 	std::vector<NavNode> Nodes;
 	std::vector<Fire> Fires;
 	std::vector<PropPlace> Props;
+	/** The streets around the towers, every house along them, and all models that stand outdoors and are only looked at. */
+	StreetPlan Plan;
+	std::vector<FrontLot> Houses;
+	PlacedList Outdoor;
+	/** Where the player's world ends. Only people stop there: nobody sees these, and bullets fly through. */
+	std::vector<Block> Fences;
 
 	/** Spots the story needs, all on the floor. */
 	struct Scene
@@ -532,7 +529,7 @@ private:
 				++left[static_cast<size_t>(b.Prop)];
 			}
 		}
-		const auto whole = [&](int set) { return set < 0 || (left[static_cast<size_t>(set)] > 0 && left[static_cast<size_t>(set)] == made[static_cast<size_t>(set)]); };
+		const auto whole = [&](int set) { return set < 0 || set == Unseen || (left[static_cast<size_t>(set)] > 0 && left[static_cast<size_t>(set)] == made[static_cast<size_t>(set)]); };
 		Props.erase(std::remove_if(Props.begin(), Props.end(), [&](const PropPlace& p) { return !whole(p.Set); }), Props.end());
 		for (Block& b : Blocks)
 		{
@@ -4677,8 +4674,8 @@ private:
 		}
 	}
 
-	/** Front along x. Somebody got out and ran, or never got in. */
-	void AddCar(const Frame& f, Surface body, bool lit, bool doorOpen)
+	/** Front along x. Somebody got out and ran, or never got in. The model is 0 to 3 for one that still drives and 3 for a burnt one. */
+	void AddCar(const Frame& f, Surface body, bool lit, bool doorOpen, double model = -1.0)
 	{
 		const size_t from = Blocks.size();
 		Add(f, {-222, -88, 30}, {222, 88, 88}, body);
@@ -4698,7 +4695,7 @@ private:
 		{
 			Add(Place(f, {76, -88, 0}, -2.0), {0, -3, 34}, {116, 3, 88}, body); // where the opening of the model is
 		}
-		DressCar(from, f, body, lit, doorOpen, -1.0, Luck(f.Origin) * 3.0);
+		DressCar(from, f, body, lit, doorOpen, -1.0, model < 0.0 ? Luck(f.Origin) * 3.0 : model);
 	}
 
 	/** Which car stands for these boxes. The side is where the door is open. */
@@ -5814,7 +5811,7 @@ private:
 	/**
 	 * Whoever stands guard in the street has to be found at a glance, and not because he shines: there is something lighter
 	 * behind him from wherever the player comes. In line with the street that is a lorry with its hold lit and a fire beside it,
-	 * across it the shop windows of BuildHouseFront. Every lamp costs, so there are few, and each lights a pale thing.
+	 * across it the lit shops of the north row. Every lamp costs, so there are few, and each lights a pale thing.
 	 */
 	void LightTheLastPost(const Frame& street)
 	{
@@ -5836,12 +5833,14 @@ private:
 		Add(lorry, {-200, -14, 312}, {-60, 14, 318}, Surface::Light);
 		AddFire({-890, -2100, -2}, 90);
 
-		const HouseFront shops{{}, {-5000, -4600, 0}, {6300, -3400, 0}, South};
+		// What falls out of three shop windows. The lamps themselves hang inside, so nothing is seen here.
+		const size_t shops = Blocks.size();
 		for (const double x : {-1919.0, -469.0, 256.0})
 		{
-			AddOnFront(shops, x - 70, x + 70, 30, 57, PavementTop + 214, PavementTop + 219, Surface::WarmLight);
+			AddBetween({x - 70, -StreetPlan::Wall + 30, StreetPlan::Pavement + 214}, {x + 70, -StreetPlan::Wall + 57, StreetPlan::Pavement + 219}, Surface::WarmLight);
 		}
-		const Frame stop = shops.Foot(-1370, 60, PavementTop);
+		Hide(shops);
+		const Frame stop = OnWall({}, {-1370, -StreetPlan::Wall + 60, StreetPlan::Pavement}, {0, -1, 0});
 		const size_t shelter = Blocks.size();
 		Add(stop, {-155, -125, 232}, {155, 5, 242}, Surface::Steel);
 		for (const double x : {-150.0, -3.0, 144.0})
@@ -6145,333 +6144,22 @@ private:
 	/** Where it is over: past the last tables of the cafe, under a lamp. */
 	static constexpr double StreetEndX = 500.0, StreetEndY = -2700.0;
 
-	/** The side of a house that looks onto the street, measured along the wall, out of it and up. */
-	struct HouseFront
-	{
-		Frame World;
-		Vec3 Low, High; // the whole house
-		Side Towards;
+	// Outdoors, in StreetLayout.h
+	void BuildStreet();
+	bool Outdoors(double x, double y, double margin) const;
+	void Hide(size_t from);
+	void AddBetween(const Vec3& a, const Vec3& b, Surface s);
+	void LayGround();
+	void BuildHouses();
+	void BuildPavements();
+	void AddStreetLamp(double x, double y, double way, bool lit);
+	void LightTheStreets();
+	void SetOutCafes();
+	void StrewRubble();
+	void AddStoppedCar(const Frame& at, double fate);
+	void StopTraffic();
+	void CloseStreets();
 
-		bool AlongX() const { return Towards == North || Towards == South; }
-		double From() const { return AlongX() ? Low.x : Low.y; }
-		double To() const { return AlongX() ? High.x : High.y; }
-		double Out() const { return Towards == South || Towards == East ? 1.0 : -1.0; }
-		double Face() const { return Towards == North ? Low.y : Towards == South ? High.y : Towards == West ? Low.x : High.x; }
-		Vec3 At(double along, double out, double z) const
-		{
-			const double depth = Face() + Out() * out;
-			return AlongX() ? Vec3{along, depth, z} : Vec3{depth, along, z};
-		}
-		/** For the models that stand on the wall with the street at -y. */
-		Frame Foot(double along, double out, double z) const
-		{
-			const Vec3 in = AlongX() ? Vec3{0, -Out(), 0} : Vec3{-Out(), 0, 0};
-			return {At(along, out, z), Cross(in, {0, 0, 1}), in, {0, 0, 1}};
-		}
-	};
-
-	void AddOnFront(const HouseFront& front, double from, double to, double back, double out, double bottom, double top, Surface s)
-	{
-		const Vec3 a = front.At(from, back, bottom), b = front.At(to, out, top);
-		Add(front.World, {std::min(a.x, b.x), std::min(a.y, b.y), bottom}, {std::max(a.x, b.x), std::max(a.y, b.y), top}, s);
-	}
-
-	static constexpr double FrontDepth = 18.0; // what stands out between the windows, so that they lie in hollows
-	static constexpr double PavementTop = 10.0, PavementWidth = 250.0;
-
-	/** Frame, glass and sill, and now and then a blind or a cooler: nobody left all of them alike. */
-	void DressHouseWindow(const HouseFront& front, double middle, double z, bool lit)
-	{
-		const Vec3 spot = front.At(middle, 0, z);
-		const double house = Luck(front.Low, 5), luck = Luck(spot, 1);
-		const auto show = [&](PropKind kind, const Frame& at, PropPaint paint, const Vec3& scale = {1, 1, 1}) { Props.push_back({kind, paint, at, scale, Moment::Always, -1}); };
-		show(PropKind::HouseWindow, front.Foot(middle, 0, z), house < 0.55 ? PropPaint::White : PropPaint::Steel);
-		if (luck < 0.42)
-		{
-			const double drop = luck < 0.1 && !lit ? 144.0 : 25.0 + 90.0 * Luck(spot, 2);
-			show(PropKind::HouseBlind, front.Foot(middle, 0, z + 147), lit ? PropPaint::Wood : luck < 0.2 ? PropPaint::Drywall : PropPaint::DarkConcrete, {1, 1, drop});
-		}
-		if (z > 400 && Luck(spot, 3) < 0.07)
-		{
-			show(PropKind::AirUnit, front.Foot(middle, FrontDepth, z - 95), PropPaint::White);
-		}
-	}
-
-	/** What makes a tall block a house: a skin with hollows for the windows, ledges, a cornice, pipes and a ground floor. */
-	void BuildHouseFront(const HouseFront& front)
-	{
-		const double from = front.From(), to = front.To(), high = front.High.z, look = Luck(front.Low, 5);
-		// Plaster, stone and dark red brick, never the same three times in a row.
-		const Surface skin = look < 0.3 ? Surface::Concrete : look < 0.55 ? Surface::Drywall : look < 0.8 ? Surface::DarkConcrete : Surface::Fabric;
-		const Surface trim = skin == Surface::Concrete || skin == Surface::Drywall ? Surface::DarkConcrete : Surface::Concrete;
-		const bool upright = Luck(front.Low, 6) < 0.5; // which of the two stands further out
-		const double pier = upright ? FrontDepth : FrontDepth - 4.0, band = upright ? FrontDepth - 4.0 : FrontDepth;
-		double edge = from;
-		for (double c = from + 130; c < to - 200; c += 230)
-		{
-			AddOnFront(front, edge, c, 0, pier, 300, high, skin);
-			edge = c + 110;
-		}
-		AddOnFront(front, edge, to, 0, pier, 300, high, skin);
-		double above = 300;
-		for (double z = 310; z < high - 190; z += 340)
-		{
-			AddOnFront(front, from, to, 0, band, above, z, skin);
-			above = z + 150;
-		}
-		AddOnFront(front, from, to, 0, band, above, high, skin);
-		AddOnFront(front, from, to, 0, 26, 280, 302, trim);
-		if (high > 1700)
-		{
-			AddOnFront(front, from, to, 0, 23, 972, 984, trim);
-		}
-		AddOnFront(front, from, to, 0, 40, high - 26, high + 6, trim);
-		AddOnFront(front, from, to, 0, 30, high - 44, high - 26, trim);
-		const double pipe = to - 70;
-		Props.push_back({PropKind::Rod, PropPaint::Steel, {front.At(pipe, 26, PavementTop), {0, 0, 1}, {1, 0, 0}, {0, 1, 0}}, {high - 40 - PavementTop, 5.5, 5.5}, Moment::Always, -1});
-
-		const int bays = std::max(static_cast<int>(std::lround((to - from) / 360.0)), 1);
-		const double wide = (to - from) / bays;
-		for (int n = 0; n <= bays; ++n)
-		{
-			AddOnFront(front, std::max(from + n * wide - 20, from), std::min(from + n * wide + 20, to), 0, 22, -2, 280, skin);
-		}
-		for (int n = 0; n < bays; ++n)
-		{
-			const double middle = from + (n + 0.5) * wide;
-			const Frame foot = front.Foot(middle, 0, PavementTop);
-			const Vec3 fit{(wide - 40) / 320.0, 1, 1}, spot = foot.Origin;
-			const auto show = [&](PropKind kind, const Frame& at, PropPaint paint) { Props.push_back({kind, paint, at, fit, Moment::Always, -1}); };
-			static constexpr PropPaint Colours[] = {PropPaint::CarGreen, PropPaint::Navy, PropPaint::CarRed, PropPaint::Steel, PropPaint::Wood, PropPaint::CarBlue};
-			const PropPaint colour = Colours[static_cast<size_t>(Luck(spot, 1) * 6.0)];
-			// The last stretch of the way runs along this side: its shops are lit, so that whoever stands there is seen against them.
-			const bool onTheWay = front.Towards == South && middle > -3300 && middle < 1300;
-			const double use = Luck(spot, 2);
-			if (n == bays / 2 && !onTheWay)
-			{
-				show(PropKind::HouseDoor, foot, Luck(spot, 3) < 0.5 ? PropPaint::Wood : colour);
-			}
-			else if (use < (onTheWay ? 0.62 : 0.24) || (onTheWay && middle > -700 && middle < 600)) // right behind him, seen from the door of the tower
-			{
-				show(PropKind::ShopFront, foot, colour);
-				AddOnFront(front, middle - (wide - 60) * 0.5, middle + (wide - 60) * 0.5, 0.9, 3.2, PavementTop + 20, PavementTop + 220, Luck(spot, 4) < 0.6 ? Surface::WarmLight : Surface::Light);
-				if (Luck(spot, 5) < 0.4)
-				{
-					show(PropKind::Awning, front.Foot(middle, 26, PavementTop + 268), colour);
-				}
-			}
-			else if (use < (onTheWay ? 0.72 : 0.5))
-			{
-				show(PropKind::ShopFront, foot, colour);
-			}
-			else if (use < 0.84)
-			{
-				show(PropKind::ShopShutter, foot, Luck(spot, 3) < 0.6 ? PropPaint::Steel : colour);
-			}
-			else
-			{
-				show(PropKind::HouseDoor, foot, Luck(spot, 3) < 0.5 ? PropPaint::Wood : colour);
-			}
-		}
-	}
-
-	/** Kerbs, pavements, paint, lids and bins between the houses. */
-	void BuildRoad(double x0, double y0, double x1, double y1)
-	{
-		const Frame world;
-		constexpr double Ground = -2.0, Kerb = 16.0;
-		for (const double side : {-1.0, 1.0})
-		{
-			const double wall = side < 0 ? y0 : y1, edge = wall - side * PavementWidth, lip = edge - side * Kerb;
-			Add(world, {x0, std::min(wall, edge), Ground}, {x1, std::max(wall, edge), PavementTop}, Surface::Concrete);
-			Add(world, {x0 + PavementWidth, std::min(edge, lip), Ground}, {x1 - PavementWidth, std::max(edge, lip), PavementTop}, Surface::DarkConcrete);
-			const double wallX = side < 0 ? x0 : x1, edgeX = wallX - side * PavementWidth, lipX = edgeX - side * Kerb;
-			Add(world, {std::min(wallX, edgeX), y0 + PavementWidth, Ground}, {std::max(wallX, edgeX), y1 - PavementWidth, PavementTop}, Surface::Concrete);
-			Add(world, {std::min(edgeX, lipX), y0 + PavementWidth + Kerb, Ground}, {std::max(edgeX, lipX), y1 - PavementWidth - Kerb, PavementTop}, Surface::DarkConcrete);
-			// Paint is half a centimetre thick here, or it flickers against the road.
-			for (double x = x0 + 900; x < x1 - 1000; x += 600)
-			{
-				Add(world, {x, side * 2270 - 6, Ground}, {x + 280, side * 2270 + 6, Ground + 0.5}, Surface::White);
-			}
-			const double middle = side < 0 ? -4330 : 5600;
-			for (double y = -1700; y < 1700; y += 600)
-			{
-				Add(world, {middle - 6, y, Ground}, {middle + 6, y + 280, Ground + 0.5}, Surface::White);
-			}
-			// A crossing at each end of the long streets.
-			for (const double x : {-3900.0, 2150.0})
-			{
-				for (double y = 1330; y < 3080; y += 110)
-				{
-					Add(world, {x, side * y - 26, Ground}, {x + 300, side * y + 26, Ground + 0.5}, Surface::White);
-				}
-			}
-			for (double x = x0 + 1040; x < x1 - 600; x += 1310)
-			{
-				Props.push_back({PropKind::Drain, PropPaint::Steel, Place(world, {x, lip - side * 24, Ground}), {1, 1, 1}, Moment::Always, -1});
-				Props.push_back({PropKind::Manhole, PropPaint::Steel, Place(world, {x + 520, side * 2050, Ground}, x), {1, 1, 1}, Moment::Always, -1});
-				const size_t from = Blocks.size();
-				Add(world, {x + 178, edge + side * 40 - 20, PavementTop}, {x + 218, edge + side * 40 + 20, PavementTop + 84}, Surface::Steel);
-				DressAs(from, PropKind::LitterBin, Place(world, {x + 198, edge + side * 40, PavementTop}, side < 0 ? Pi : 0.0), PropPaint::CarGreen);
-			}
-		}
-	}
-
-	void BuildStreet()
-	{
-		const Frame world;
-		const double x0 = -5000, x1 = 6300, y0 = -3400, y1 = 3400;
-		Add(world, {x0, y0, -60}, {x1, y1, -2}, Surface::Asphalt);
-		// The surrounding blocks close the arena. Most still have lights on, a few burn at the top.
-		const auto block = [&](const Vec3& lo, Vec3 hi, Side towards)
-		{
-			hi.z = Rng.Range(1400, 4200);
-			Add(world, lo, hi, Surface::DarkConcrete);
-			const HouseFront front{world, lo, hi, towards};
-			// The rows start above the shops.
-			for (double z = 310; z < hi.z - 190; z += 340)
-			{
-				for (double c = front.From() + 130; c < front.To() - 200; c += 230)
-				{
-					const bool lit = Rng.Chance(0.1);
-					if (lit)
-					{
-						AddOnFront(front, c, c + 110, -2, 2, z, z + 150, Rng.Chance(0.75) ? Surface::WarmLight : Surface::Light);
-					}
-					DressHouseWindow(front, c + 55, z, lit);
-				}
-			}
-			BuildHouseFront(front);
-			if (Rng.Chance(0.25))
-			{
-				AddFire({(lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z}, 350);
-			}
-		};
-		for (double a = x0; a < x1; a += 1450)
-		{
-			const double b = std::min(a + 1450, x1);
-			block({a, y0 - 1200, -60}, {b, y0, 0}, South);
-			block({a, y1, -60}, {b, y1 + 1200, 0}, North);
-		}
-		for (double a = y0; a < y1; a += 1300)
-		{
-			const double b = std::min(a + 1300, y1);
-			block({x0 - 1200, a, -60}, {x0, b, 0}, East);
-			block({x1, a, -60}, {x1 + 1200, b, 0}, West);
-		}
-		const auto outdoors = [this](double x, double y, double margin)
-		{
-			for (const Frame* tower : {&Alder, &Birch})
-			{
-				if (std::fabs(x - tower->Origin.x) < HalfWidth + margin && std::fabs(y - tower->Origin.y) < HalfWidth + margin)
-				{
-					return false;
-				}
-			}
-			return true;
-		};
-		for (int n = 0; n < 34; ++n)
-		{
-			const double x = Rng.Range(x0 + 400, x1 - 400), y = Rng.Range(y0 + 400, y1 - 400), yaw = Rng.Range(0, Pi);
-			const bool underWreck = std::fabs(x) < 1700 && std::fabs(y) < 1500;
-			if (underWreck || !outdoors(x, y, 420))
-			{
-				continue;
-			}
-			const size_t from = Blocks.size();
-			Frame car;
-			car.Origin = {x, y, 0};
-			car.X = {std::cos(yaw), std::sin(yaw), 0};
-			car.Y = {-std::sin(yaw), std::cos(yaw), 0};
-			const Surface body = Rng.Chance(0.35) ? Surface::White : Surface::Steel;
-			Add(car, {-222, -88, 28}, {222, 88, 87}, body);
-			Add(car, {-120, -78, 87}, {95, 78, 138}, Surface::Glass);
-			Add(car, {-110, -80, 138}, {80, 80, 144}, body);
-			for (const double wheel : {-140.0, 140.0}) // shots along the ground stop at them and pass between them
-			{
-				Add(car, {wheel - 32, -91, -2}, {wheel + 32, -64, 60}, Surface::Asphalt);
-				Add(car, {wheel - 32, 64, -2}, {wheel + 32, 91, 60}, Surface::Asphalt);
-			}
-			const double fate = Rng.Unit();
-			if (fate < 0.25)
-			{
-				AddFire({x, y, 150}, 90, true);
-			}
-			else if (fate < 0.7)
-			{
-				// Left with the lights on and the driver's door open.
-				Add(car, {225, -80, 55}, {228, -50, 70}, Surface::WarmLight);
-				Add(car, {225, 50, 55}, {228, 80, 70}, Surface::WarmLight);
-				Add(car, {58, -195, 30}, {64, -90, 92}, body);
-			}
-			// The ground of the street lies two centimetres lower than the floors.
-			DressCar(from, Place(car, {0, 0, -2}), body, fate >= 0.25 && fate < 0.7, fate >= 0.25 && fate < 0.7, -1.0, fate < 0.25 ? 3.0 : Luck(car.Origin) * 3.0);
-		}
-		// Street lamps, most of them still lit.
-		for (double x = x0 + 500; x < x1; x += 1100)
-		{
-			for (const double y : {y0 + 180, y1 - 180})
-			{
-				const double in = y < 0 ? 1.0 : -1.0;
-				Add(world, {x - 6, y - 6, -2}, {x + 6, y + 6, 560}, Surface::Steel);
-				Add(world, {x - 5, std::min(y, y + in * 140), 552}, {x + 5, std::max(y, y + in * 140), 560}, Surface::Steel);
-				DressAs(Blocks.size() - 2, PropKind::StreetLamp, Place(world, {x, y, 0}, in > 0 ? 0.0 : Pi));
-				Add(world, {x - 14, y + in * 115 - 25, 544}, {x + 14, y + in * 115 + 25, 552}, Rng.Chance(0.7) ? Surface::WarmLight : Surface::Steel);
-			}
-		}
-		// A pavement cafe on each long side, left in a hurry.
-		for (int n = 0; n < 14; ++n)
-		{
-			const bool north = n < 7;
-			const double x = (north ? -1200 : 1500) + n % 7 * 260.0, y = north ? y0 + 420 : y1 - 420;
-			Add(world, {x - 35, y - 35, 72}, {x + 35, y + 35, 75}, Surface::White);
-			Add(world, {x - 4, y - 4, -2}, {x + 4, y + 4, 72}, Surface::Steel);
-			DressAs(Blocks.size() - 2, PropKind::PedestalTable, Place(world, {x, y, -2}), PropPaint::White, {0.78, 0.78, 1.02});
-			Add(world, {x - 20, y - 18, 75}, {x - 12, y - 10, 85}, Surface::White);
-			AddDiningChair(Place(world, {x + 75, y, -2}, Pi), PropPaint::Wood);
-			if (Rng.Chance(0.6))
-			{
-				Add(world, {x + 5, y + 60, -2}, {x + 40, y + 78, 26}, Surface::Fabric); // a dropped bag
-				DressAs(Blocks.size() - 1, PropKind::Bag, Place(world, {x + 22, y + 69, -2}), PropPaint::Navy, {0.67, 0.7, 1});
-			}
-		}
-		// Debris around the foot of the leaning tower.
-		for (int n = 0; n < 90; ++n)
-		{
-			const double x = Rng.Range(-1150, Birch.Origin.x - HalfWidth - 150), y = Rng.Range(-1700, 1700);
-			const bool wayIn = x < 1100 && y > -100 && y < 500;
-			if (wayIn)
-			{
-				continue;
-			}
-			const double size = Rng.Range(25, 150), yaw = Rng.Range(0, Pi), pitch = Rng.Range(-0.6, 0.6);
-			Frame chunk;
-			chunk.X = {std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch)};
-			chunk.Y = {-std::sin(yaw), std::cos(yaw), 0};
-			chunk.Z = Cross(chunk.X, chunk.Y);
-			chunk.Origin = {x, y, size * 0.2};
-			Add(chunk, {-size, -size * 0.7, -size * 0.3}, {size, size * 0.7, size * 0.3}, Surface::Rubble);
-			const double strewn = 0.7 + size * 0.011; // it broke once more when it came down
-			Props.push_back({PropKind::Crumbs, PropPaint::Rubble, Place(world, {x, y, -2}, yaw), {strewn, strewn, 0.8 + size * 0.004}});
-			if (n % 9 == 0)
-			{
-				AddFire({x, y, size * 0.3}, 80);
-			}
-		}
-		for (double x = x0 + 300; x < x1 - 200; x += 400)
-		{
-			for (double y = y0 + 300; y < y1 - 200; y += 400)
-			{
-				if (outdoors(x, y, 60))
-				{
-					AddNode({x, y, -2}, Region::Street, 0);
-				}
-			}
-		}
-		BuildRoad(x0, y0, x1, y1);
-	}
-
-	/** Connects nodes that a person can really walk between, then drops whatever the street cannot reach. */
 	void LinkNavigation()
 	{
 		BlockIndex index;
@@ -6590,5 +6278,8 @@ private:
 	std::vector<std::pair<PropKind, Frame>> Pictures; // hung so far, and where
 	int SetCount = 0;
 	std::unordered_map<int, int> SetSizes; // boxes in each set when it was made
+	int Unseen = -1; // the set of all boxes behind the models in Outdoor
 };
 }
+
+#include "StreetLayout.h"

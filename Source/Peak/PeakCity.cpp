@@ -1,5 +1,6 @@
 #include "PeakCity.h"
 
+#include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Core/Bars.h"
@@ -12,6 +13,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "PeakAssets.h"
+#include "PeakOutdoor.h"
 #include "PeakProps.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
@@ -176,6 +178,26 @@ void APeakCity::Build()
 		{
 			AddLamps(Index, Instances[Index], false);
 		}
+	}
+	Outdoor = GetWorld()->SpawnActor<APeakOutdoor>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Outdoor)
+	{
+		Outdoor->Build(*City);
+	}
+	for (const Block& B : City->Fences) // only people stop here, bullets and glances pass
+	{
+		UBoxComponent* Fence = NewObject<UBoxComponent>(this);
+		Fence->SetupAttachment(RootComponent);
+		Fence->SetMobility(EComponentMobility::Static);
+		Fence->SetWorldTransform(Peak::ToUnreal(B.Box));
+		Fence->SetBoxExtent(Peak::ToUnreal(B.Half), false);
+		Fence->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		Fence->SetCollisionObjectType(ECC_WorldStatic);
+		Fence->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Fence->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		Fence->SetGenerateOverlapEvents(false);
+		Fence->SetCanEverAffectNavigation(false);
+		Fence->RegisterComponent();
 	}
 	Horizon = GetWorld()->SpawnActor<APeakSkyline>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
 	if (Horizon)
