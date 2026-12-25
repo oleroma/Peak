@@ -84,6 +84,7 @@ private:
 	/** The night outside every window and every hole in an outer wall, for the levels with real lamps. */
 	void AddWindowLights();
 	ULocalLightComponent* MakeRealLight(const FLamp& Lamp);
+	ULocalLightComponent* MakeSimpleLight(const FLamp& Lamp, const PeakCore::SimpleLamp& Simple);
 	/** Switches and sets both lights of a lamp. Costs nothing when nothing changed. */
 	void ShowLamp(int32 Index);
 	bool IsPresent(PeakCore::Moment When) const;
@@ -100,7 +101,7 @@ private:
 	bool IsPresent(int32 Mesh) const;
 
 	TArray<FLamp> Lamps;
-	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> SpotLights; // one per lamp, null for those that only glow on the lower levels
+	UPROPERTY() TArray<TObjectPtr<ULocalLightComponent>> SpotLights; // one per lamp, null for windows
 	UPROPERTY() TArray<TObjectPtr<ULocalLightComponent>> RealLights; // one per lamp, none at all until a level wants them
 	bool bRealLamps = false;
 	bool bWindowLight = false;

@@ -31,7 +31,7 @@ APeakSky::APeakSky()
 	SkyLight->SetupAttachment(RootComponent);
 	SkyLight->SetMobility(EComponentMobility::Movable);
 	SkyLight->Intensity = Ambient;
-	SkyLight->LightColor = FColor(255, 205, 195); // takes some of the teal back, or every surface has one colour
+	SkyLight->LightColor = FColor(230, 226, 240); // the clouds over the fires are violet. Redder than this, and white furniture is pink wherever no lamp shines
 	SkyLight->bRealTimeCapture = true; // of the haze and of the dome, whose material is marked as sky. Without either it would be black
 	// Whatever faces down gets what floors throw back. Left black, as it comes, ceilings vanish and people lose their chins.
 	SkyLight->bLowerHemisphereIsBlack = true; // the engine means one colour, that of the next line
