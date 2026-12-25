@@ -1,7 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/CityLayout.h"
 #include "Core/Hearing.h"
+#include "Core/SoundPaths.h"
 #include "Core/Synth.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Actor.h"
@@ -53,7 +55,15 @@ public:
 	void SetBody(double Exertion, double HeartRate, double Hurt);
 	void Thud(const FVector& At, float Volume);
 	void Groan(const FVector& At, float Volume);
-	/** One of the crew, in no language. */
+	/** A body in armour going down there. */
+	void Collapse(const FVector& Feet);
+	/** A gun reaching the floor without its owner. */
+	void GunDrop(PeakCore::WeaponId Weapon, const FVector& At);
+	/** Every frame while somebody dresses a wound, with the share done. */
+	void Bandage(const FVector& At, double Done);
+	/** One of the crew, in no language. The same Who always has the same voice. */
+	void Speak(PeakCore::Bark What, const FVector& At, float Volume, uint32 Who);
+	/** The same for somebody who has no name: an order. */
 	void Shout(const FVector& At, float Volume);
 	/** Inside the player's own head. */
 	void Ringing();
@@ -66,6 +76,8 @@ private:
 	{
 		PeakCore::SoundKind Kind = PeakCore::SoundKind::Step;
 		FVector At = FVector::ZeroVector;
+		FVector Opening = FVector::ZeroVector; // with bAround: where it is heard from instead, see SoundPaths.h
+		bool bAround = false;
 		float Volume = 1.0f; // before the walls
 		float Pitch = 1.0f;
 		double Carry = 0.0; // see MuffleThrough
@@ -74,6 +86,8 @@ private:
 		bool bFixedWay = false; // the way to the ear does not change while it plays
 		const PeakCore::Synth::Clip* Tail = nullptr; // what the room adds
 		double TailGain = 0.0;
+
+		const FVector& Place() const { return bAround ? Opening : At; }
 	};
 
 	struct FVoice
@@ -84,6 +98,7 @@ private:
 		FNoise Heard;
 		PeakCore::Muffle Way;    // as it is now
 		PeakCore::Muffle Wanted; // where it is going, so that a corner does not switch the sound
+		FVector Place = FVector::ZeroVector; // of the speaker
 		double StartedAt = 0.0;
 		double NextListen = 0.0;
 		TArray<float> Peaks; // the highest point of each twentieth of a second, for the limiter
@@ -97,7 +112,7 @@ private:
 		float Level = 0.0f;
 		bool bPlaying = false;
 	};
-	enum EBed : int32 { MusicBed, WindBed, FireBed, HumBed, RingBed, BedCount };
+	enum EBed : int32 { MusicBed, WindBed, CityBed, FireBed, HumBed, RingBed, BedCount };
 
 	/** Still on its way: sound takes a second for 343 metres. */
 	struct FLater
@@ -123,10 +138,14 @@ private:
 	void PlayFree(const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void PlayLater(double Delay, const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void AddRoom(FNoise& Heard, bool bStep) const;
+	/** Where the ear hears the whole city from: the open side, or nowhere in particular. */
+	bool IsAroundEar(EBed Which) const { return Which == WindBed || Which == CityBed || Which == RingBed; }
 	/** Any but the last one taken. */
 	const PeakCore::Synth::Clip& Pick(const PeakCore::SoundBank::Clips& Kinds);
-	/** What reaches the player from there. The source is at the height of a head. */
-	PeakCore::Muffle Listen(const FVector& Source, double Carry, bool bStep = false);
+	/** What reaches the player of it, and through which opening. Lift is what is missing up to the height of a head. */
+	PeakCore::Muffle Listen(FNoise& Heard, double Lift = 0.0, bool bStep = false);
+	/** Through doors, holes and stairs instead of the wall, when that is louder. */
+	PeakCore::Muffle ListenAround(FNoise& Heard, const FVector& Ear, const FVector& Source, const PeakCore::Muffle& Through);
 	/** How much is in the way: 0 in view, 1 behind a wall, between them round a corner. */
 	double HiddenBy(const FVector& Ear, const FVector& Source, double Floors, bool bStep);
 	double TraceWall(const FVector& Ear, const FVector& Source);
@@ -159,6 +178,8 @@ private:
 	double Limit = 1.0;
 
 	PeakCore::TraceBudget Traces;
+	PeakCore::TraceBudget WayTraces{40.0, 16.0}; // to find the opening; each is remembered until the player moves on
+	TUniquePtr<PeakCore::SoundPaths<PeakCore::NavNode>> Paths;
 	FKnownWall KnownWalls[8];
 	int32 NextKnownWall = 0;
 
@@ -171,6 +192,7 @@ private:
 	bool bMusic = false;
 	double BodyExertion = 0.0, BodyHeartRate = 0.0, BodyHurt = 0.0;
 	double NextProbe = 0.0;
+	double NextBandage = 0.0;
 	double NextLook = 0.0; // for fires and lamps
 	FVector WindFrom = FVector::ZeroVector;
 	FVector NearFire = FVector::ZeroVector;

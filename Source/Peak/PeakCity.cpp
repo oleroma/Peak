@@ -3,6 +3,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Core/EdgeCover.h"
+#include "Core/Fires.h"
 #include "Core/Skyline.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Engine/HitResult.h"
@@ -27,6 +28,7 @@ constexpr int32 PerLayer = Kinds * Moments;
 /** Every surface has three meshes: its usual finish, another one such as floorboards, and the boxes of furniture, cars and rubble, which are solid but drawn by APeakProps. */
 constexpr int32 OtherFinish = PerLayer, Dressed = PerLayer * 2, AllMeshes = PerLayer * 3;
 static bool IsDressed(int32 Mesh) { return Mesh >= Dressed; }
+constexpr double SagSight = 3000.0;     // lamps this near dim when a blast far away shakes the mains
 constexpr double FlickerSight = 6000.0; // beyond this a lamp keeps the state it had
 }
 
@@ -58,6 +60,8 @@ APeakCity::APeakCity()
 		Mesh->SetMobility(bChanges ? EComponentMobility::Movable : EComponentMobility::Static);
 		Mesh->SetStaticMesh(Cube.Object);
 		Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+		Mesh->SetGenerateOverlapEvents(false);
+		Mesh->SetCanEverAffectNavigation(false); // the bots have their own nodes in CityLayout
 		Mesh->SetCastShadow(Kind != Surface::Glass && Kind != Surface::Light && Kind != Surface::WarmLight && Kind != Surface::Ember
 			&& Kind < Surface::TileFloor && !PeakCityMeshes::IsDressed(Index)); // what lies flat on a floor throws none
 		Surfaces.Add(Mesh);
@@ -136,6 +140,11 @@ void APeakCity::Build()
 				Material->SetScalarParameterValue(TEXT("Dust"), 0.25f); // somebody cleaned here this morning
 			}
 			Surfaces[Index]->SetMaterial(0, Material);
+			if (Kind == Surface::Light || Kind == Surface::WarmLight)
+			{
+				LitLooks.Add(Material);
+				LitColors.Add(Look.Color);
+			}
 		}
 		Surfaces[Index]->AddInstances(Instances[Index], false, true);
 		const TCHAR* RealName = PeakCityMeshes::IsDressed(Index) ? nullptr : (Index < PeakCityMeshes::OtherFinish ? Real : RealOther)[Index % PeakCityMeshes::Kinds];
@@ -155,11 +164,11 @@ void APeakCity::Build()
 		// What is drawn as a model is lit by its shade alone, as it was when it was a box.
 		if (PeakCityMeshes::KindOf(Index) == Surface::Light)
 		{
-			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.78f, 0.52f), true);
+			AddLamps(Index, Instances[Index], true);
 		}
 		else if (PeakCityMeshes::KindOf(Index) == Surface::WarmLight)
 		{
-			AddLamps(Index, Instances[Index], FLinearColor(1.0f, 0.6f, 0.28f), false);
+			AddLamps(Index, Instances[Index], false);
 		}
 	}
 	Horizon = GetWorld()->SpawnActor<APeakSkyline>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
@@ -225,7 +234,7 @@ void APeakCity::SetCedarTilt(double Degrees)
 	CedarRoot->SetWorldRotation(FRotator(-Degrees, 0.0, 0.0)); // the top goes east
 }
 
-void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const FLinearColor& Color, bool bCanFail)
+void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, bool bCanFail)
 {
 	FRandomStream Random(11);
 	for (int32 Index = 0; Index < Instances.Num(); ++Index)
@@ -249,7 +258,8 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		const LampLook& Shine = LookOfLamp(*City, Peak::ToCore(Tube.GetLocation()), Peak::ToCore(Tube.GetRotation().GetUpVector()));
 		Lamp->SetLightFalloffExponent(static_cast<float>(Shine.Falloff));
 		Lamp->SetIntensity(static_cast<float>(Shine.Brightness));
-		Lamp->SetLightColor(Color);
+		const bool bCosy = !bCanFail && Shine.Falloff < 1.5; // the lamps of flats and hotels
+		Lamp->SetLightColor(bCosy ? FLinearColor(1.0f, 0.6f, 0.28f) : FLinearColor(static_cast<float>(Shine.Colour.x), static_cast<float>(Shine.Colour.y), static_cast<float>(Shine.Colour.z)));
 		Lamp->SetAttenuationRadius(static_cast<float>(Shine.Reach));
 		Lamp->SetInnerConeAngle(static_cast<float>(LampInnerDeg));
 		Lamp->SetOuterConeAngle(static_cast<float>(LampOuterDeg));
@@ -259,6 +269,7 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 		Lamp->RegisterComponent();
 		Lamps.Add(Lamp);
 		LampMeshes.Add(Mesh);
+		LampBrightness.Add(static_cast<float>(Shine.Brightness));
 
 		// Most lamps in the leaning tower are failing, few in the standing ones.
 		const bool bTilted = Tube.GetRotation().GetUpVector().Z < 0.99;
@@ -287,16 +298,51 @@ void APeakCity::AddLamps(int32 Mesh, const TArray<FTransform>& Instances, const 
 	}
 }
 
+void APeakCity::DimLamps(float Power, const FVector& Eye)
+{
+	if (FMath::IsNearlyEqual(Power, ShownPower, 0.01f) && (Power < 1.0f || ShownPower >= 1.0f))
+	{
+		return; // nearly always
+	}
+	ShownPower = Power;
+	TMap<int32, float> Levels;
+	for (const FFaultyLamp& Lamp : FaultyLamps)
+	{
+		Levels.Add(Lamp.Lamp, Lamp.Level);
+	}
+	for (int32 Index = 0; Index < Lamps.Num(); ++Index)
+	{
+		// Those further away only show their tubes, which all dim together.
+		const bool bNear = FVector::DistSquared(Lamps[Index]->GetComponentLocation(), Eye) < FMath::Square(PeakCityMeshes::SagSight);
+		if (Power < 1.0f ? bNear : Dimmed.Contains(Index))
+		{
+			const float* Level = Levels.Find(Index);
+			Lamps[Index]->SetIntensity(LampBrightness[Index] * (Level ? *Level : 1.0f) * Power);
+			Dimmed.Add(Index);
+		}
+	}
+	if (Power >= 1.0f)
+	{
+		Dimmed.Reset();
+	}
+	for (int32 Index = 0; Index < LitLooks.Num(); ++Index)
+	{
+		LitLooks[Index]->SetVectorParameterValue(TEXT("Color"), LitColors[Index] * Power);
+	}
+}
+
 void APeakCity::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const double Now = GetWorld()->GetTimeSeconds();
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
+	double Shock = 0.0;
+	DimLamps(bAfterBlast ? static_cast<float>(PowerInTremor(TremorAge(Now, FlashSiteCount, Shock))) : 1.0f, Eye);
 	if (!bPower)
 	{
 		return;
 	}
-	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
-	const FVector Eye = Player && Player->PlayerCameraManager ? Player->PlayerCameraManager->GetCameraLocation() : FVector::ZeroVector;
 	TArray<int32, TInlineAllocator<4>> Switched;
 	for (FFaultyLamp& Lamp : FaultyLamps)
 	{
@@ -313,7 +359,7 @@ void APeakCity::Tick(float DeltaSeconds)
 		Lamp.Level = Level;
 		if (bOn)
 		{
-			Lamps[Lamp.Lamp]->SetIntensity(Lamp.Brightness * Level);
+			Lamps[Lamp.Lamp]->SetIntensity(Lamp.Brightness * Level * ShownPower);
 		}
 		if (bOn == bWasOn)
 		{

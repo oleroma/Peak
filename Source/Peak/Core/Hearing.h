@@ -69,6 +69,18 @@ inline double CutoffAfter(double metres)
 
 constexpr double SoundMps = 343.0;
 
+/**
+ * How loud a gun is played for its distance, on top of what the engine takes off. The player's own is the loudest thing
+ * there is. Real shots differ by far more, but then nothing else could be heard beside them.
+ */
+inline double ShotLevel(double metres) { return metres < 1.5 ? 1.0 : std::max(0.66 * std::pow(3.0 / std::max(metres, 3.0), 0.42), 0.14); }
+
+/** From here on a shot in the open is the boom and the answer of the towers, no longer a crack. */
+constexpr double FarShotMetres = 38.0;
+
+/** The room answers louder than the shot itself when that is further off. */
+inline double RoomShare(double metres) { return Lerp(1.0, 1.7, Ramp(metres, 3.0, 20.0)); }
+
 /** Where a bullet's step comes closest to the ear. False when it does not pass: it starts here, or goes on beyond. */
 inline bool PassesEar(const Vec3& from, const Vec3& to, const Vec3& ear, double reach, Vec3& closest)
 {
@@ -247,7 +259,7 @@ private:
 class PlaceClock
 {
 public:
-	enum class Event { None, Siren, Alarm, Thud, Creak, Debris };
+	enum class Event { None, Siren, Alarm, Thud, Creak, Debris, Fight, Helicopter, Blast, Count };
 
 	explicit PlaceClock(uint64_t seed) : Rng(seed), Wait(Rng.Range(8.0, 16.0)) {}
 	/** A shot: the city holds its breath, and whoever survives hears the silence. */
@@ -264,6 +276,16 @@ public:
 		// The first minutes are full of sirens. Nobody comes to switch them off, so the batteries do.
 		const double alive = std::exp(-Age / 420.0);
 		const double pick = Rng.Unit() * (1.0 + 1.4 * alive);
+		// Every second thing comes from the city, where others still fight.
+		if (Rng.Chance(0.5))
+		{
+			const double which = Rng.Unit();
+			Event far = which < 0.55 ? Event::Fight : which < 0.82 ? Event::Blast : Event::Helicopter;
+			far = far != Last ? far : far == Event::Fight ? Event::Blast : Event::Fight;
+			Last = far;
+			Wait = Rng.Range(12.0, 30.0) + (far == Event::Helicopter ? 16.0 : far == Event::Fight ? 8.0 : 3.0);
+			return far;
+		}
 		Event next = pick < 0.22 ? Event::Thud : pick < 0.62 ? Event::Creak : pick < 1.0 ? Event::Debris : pick < 1.0 + 0.9 * alive ? Event::Siren : Event::Alarm;
 		if (next == Last)
 		{
@@ -280,11 +302,11 @@ private:
 	Event Last = Event::None;
 };
 
-/** Looking for walls costs a trace. Ten a second are allowed, and a few more at once after a quiet moment. */
+/** Looking for walls costs a trace. So many a second are allowed, and a few more at once after a quiet moment. */
 class TraceBudget
 {
 public:
-	static constexpr double PerSecond = 10.0, Burst = 5.0;
+	explicit TraceBudget(double perSecond = 10.0, double burst = 5.0) : PerSecond(perSecond), Burst(burst), Left(burst) {}
 
 	/** False when there is none to spare. Reserve is how many must stay behind for more urgent sounds. */
 	bool Take(double now, double reserve = 0.0)
@@ -300,7 +322,7 @@ public:
 	}
 
 private:
-	double Left = Burst;
+	double PerSecond, Burst, Left;
 	double Last = 0.0;
 };
 

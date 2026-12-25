@@ -60,6 +60,7 @@ UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, const TArray<TObjec
 		{
 			Pieces[Index]->SetCastHiddenShadow(false);
 			Pieces[Index]->SetVisibility(false);
+			Pieces[Index]->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform); // or every step of the capsule would move them too
 		}
 	}
 	return Person;
@@ -89,7 +90,16 @@ bool UPeakPerson::FindBones()
 		Bones.Add(Bone);
 	}
 	Placed.SetNum(Bones.Num());
+	Wanted.SetNum(Bones.Num());
 	return Found == PersonBones::Count;
+}
+
+void UPeakPerson::RefreshBoneTransforms(FActorComponentTickFunction* TickFunction)
+{
+	if (!TickFunction)
+	{
+		Super::RefreshBoneTransforms(TickFunction);
+	}
 }
 
 void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, const GunHold& Hold, LeftGrip Grip, double DeltaSeconds, bool bArms)
@@ -102,6 +112,13 @@ void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, 
 	{
 		return; // not registered yet
 	}
+	const int32 Level = GetPredictedLODLevel(); // each works out only the bones it needs
+	bool bMoved = Level != SentLevel;
+	const auto Set = [this, &bMoved](int32 Index, const FTransform& Local)
+	{
+		Wanted[Index] = Local;
+		bMoved = bMoved || !Local.Equals(BoneSpaceTransforms[Index], 1.0e-5);
+	};
 	for (int32 Index = 0; Index < Bones.Num(); ++Index)
 	{
 		const FBone& Bone = Bones[Index];
@@ -109,7 +126,7 @@ void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, 
 		if (Bone.Ours == INDEX_NONE)
 		{
 			Placed[Index] = Bone.Local * Parent;
-			BoneSpaceTransforms[Index] = Bone.Local;
+			Set(Index, Bone.Local);
 			continue;
 		}
 		Placed[Index] = FTransform(Bone.FromBind * PeakPersonDetail::ToMatrix(Drawn[Bone.Ours]));
@@ -117,7 +134,16 @@ void UPeakPerson::Follow(const FTransform& Frame, const BodyPlacements& Places, 
 		{
 			Placed[Index].SetScale3D(FVector(0.001));
 		}
-		BoneSpaceTransforms[Index] = Placed[Index].GetRelativeTransform(Parent);
+		Set(Index, Placed[Index].GetRelativeTransform(Parent));
 	}
+	if (!bMoved)
+	{
+		return; // the dead lie still
+	}
+	for (int32 Index = 0; Index < Bones.Num(); ++Index)
+	{
+		BoneSpaceTransforms[Index] = Wanted[Index];
+	}
+	SentLevel = Level;
 	RefreshBoneTransforms();
 }
