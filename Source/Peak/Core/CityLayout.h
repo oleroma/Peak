@@ -150,7 +150,7 @@ public:
 	/** Walks a straight line in small steps the way a character would. */
 	bool CanWalk(const Vec3& from, const Vec3& to, double radius = BodyRadius) const
 	{
-		const double distance = std::hypot(to.x - from.x, to.y - from.y);
+		const double distance = Exact::Hypot(to.x - from.x, to.y - from.y);
 		const int steps = std::max(static_cast<int>(std::ceil(distance / StepLength)), 1);
 		double z = from.z;
 		for (int i = 0; i <= steps; ++i)
@@ -313,7 +313,7 @@ public:
 		constexpr double Turned = 8.0 * DegToRad; // Birch stands along another street
 		const Vec3 north{0, -1, 0}, east{1, 0, 0};
 		Alder = {{-5400, -600, 0}, north, east, {0, 0, 1}};
-		Birch = {{-196.7, -4144.3, 0}, {-std::sin(Turned), -std::cos(Turned), 0}, {std::cos(Turned), -std::sin(Turned), 0}, {0, 0, 1}};
+		Birch = {{-196.7, -4144.3, 0}, {-Exact::Sin(Turned), -Exact::Cos(Turned), 0}, {Exact::Cos(Turned), -Exact::Sin(Turned), 0}, {0, 0, 1}};
 		Cedar = {{0, 0, 0}, north, east, {0, 0, 1}};
 		// How it came to rest in the simulation, see Tools/collapse. The origins are those of storey 0, though both parts begin further up.
 		const auto lying = [](const Vec3& origin, const Vec3& x, const Vec3& up)
@@ -617,7 +617,7 @@ private:
 	/** Chance without touching the random numbers that place things: the same spot always gives the same answer. */
 	static double Luck(const Vec3& at, int salt = 0)
 	{
-		const double v = std::sin(std::floor(at.x) * 0.129898 + std::floor(at.y) * 0.78233 + std::floor(at.z) * 0.37719 + salt * 1.713) * 43758.5453;
+		const double v = Exact::Sin(std::floor(at.x) * 0.129898 + std::floor(at.y) * 0.78233 + std::floor(at.z) * 0.37719 + salt * 1.713) * 43758.5453;
 		return v - std::floor(v);
 	}
 	static PropPaint Cloth(const Vec3& at)
@@ -1057,7 +1057,7 @@ private:
 						}
 						if (!walled)
 						{
-							const Frame edge = Place(f, centre + Vec3{di * 200.0, dj * 200.0, 0}, std::atan2(dj, di) - Pi * 0.5);
+							const Frame edge = Place(f, centre + Vec3{di * 200.0, dj * 200.0, 0}, Exact::Atan2(dj, di) - Pi * 0.5);
 							Props.push_back({PropKind::BrokenEdge, Luck(centre, side) < 0.6 ? PropPaint::Concrete : PropPaint::Rubble, edge, {Luck(centre, side + 9) < 0.5 ? 1.0 : 0.985, 1, 1}, when, -1});
 						}
 					}
@@ -1605,7 +1605,7 @@ private:
 					const Frame at = face.At(u, 160);
 					if (!face.AlongY && Luck(at.Origin, 60) < 0.3 && face.Free(u - 46, u + 46, 120, 200))
 					{
-						const double turn = std::asin(Clamp(at.X.z, -1.0, 1.0));
+						const double turn = Exact::Asin(Clamp(at.X.z, -1.0, 1.0));
 						if (const PropKind picture = PickPicture(PropKind::Landscape, at); picture != PropKind::Count)
 						{
 							Show(-1, picture, Crooked(at, -turn), PropPaint::Wood);
@@ -1690,9 +1690,9 @@ private:
 			if (framed && chance < 0.05 && halfHigh < 40 && face.Free(u - halfWide, u + halfWide, 12, halfHigh * 2 + 6))
 			{
 				// It fell, and leans where it landed. Only the nail is missed.
-				const double lean = std::asin(3.4 / (halfHigh * 2.0));
-				at = face.At(u, halfHigh * std::cos(lean) + 0.6);
-				at = {at.Origin + at.Y * 1.75, at.X, at.Y * std::cos(lean) + at.Z * std::sin(lean), at.Z * std::cos(lean) - at.Y * std::sin(lean)};
+				const double lean = Exact::Asin(3.4 / (halfHigh * 2.0));
+				at = face.At(u, halfHigh * Exact::Cos(lean) + 0.6);
+				at = {at.Origin + at.Y * 1.75, at.X, at.Y * Exact::Cos(lean) + at.Z * Exact::Sin(lean), at.Z * Exact::Cos(lean) - at.Y * Exact::Sin(lean)};
 				face.Take(u - halfWide, u + halfWide, 0, halfHigh * 2 + 6);
 			}
 			else if (framed && chance < 0.2 && face.Free(u - halfWide - 5, u + halfWide + 5, z - halfHigh - 3, z + halfHigh + 3, edge))
@@ -2243,7 +2243,7 @@ private:
 	/** Turned in its own plane: a picture that hangs crooked. */
 	static Frame Crooked(const Frame& f, double angle)
 	{
-		return {f.Origin, f.X * std::cos(angle) + f.Z * std::sin(angle), f.Y, f.Z * std::cos(angle) - f.X * std::sin(angle)};
+		return {f.Origin, f.X * Exact::Cos(angle) + f.Z * Exact::Sin(angle), f.Y, f.Z * Exact::Cos(angle) - f.X * Exact::Sin(angle)};
 	}
 
 	/** One end up or down: x climbs by the angle. */
@@ -2312,7 +2312,7 @@ private:
 		for (int leaf = 0; leaf < 6; ++leaf)
 		{
 			const double yaw = leaf * 2.4, width = 0.055 * size;
-			const Frame blade = Sloped(f, {r * 0.4 * std::cos(yaw), r * 0.4 * std::sin(yaw), rim}, yaw, -0.09 - leaf % 3 * 0.09);
+			const Frame blade = Sloped(f, {r * 0.4 * Exact::Cos(yaw), r * 0.4 * Exact::Sin(yaw), rim}, yaw, -0.09 - leaf % 3 * 0.09);
 			Add(blade, {-0.01 * size, -width, 0}, {0.01 * size, width, (0.5 + leaf * 5 % 7 * 0.05) * size}, Surface::DarkConcrete);
 		}
 		DressAs(from, PropKind::Plant, f, PropPaint::White, Vec3{1, 1, 1} * (size / 100.0));
@@ -2389,7 +2389,8 @@ private:
 		{
 			const double r = blown.Range(4, 15);
 			const Vec3 at{blown.Range(900, 1150), blown.Range(-60, 430), 0};
-			Add(Place(g, at, blown.Range(0, Pi)), {-r, -r * 0.7, 0}, {r, r * 0.7, blown.Range(2, 9)}, Surface::Rubble);
+			const double high = blown.Range(2, 9), yaw = blown.Range(0, Pi);
+			Add(Place(g, at, yaw), {-r, -r * 0.7, 0}, {r, r * 0.7, high}, Surface::Rubble);
 		}
 		for (int n = 0; n < 10; ++n)
 		{
@@ -2553,11 +2554,11 @@ private:
 		if (s.RampTile >= 0)
 		{
 			const double x0 = TileStart(s.RampTile), run = Tile * 2.0;
-			const double angle = std::atan2(StoreyHeight, run), length = std::hypot(run, StoreyHeight);
+			const double angle = Exact::Atan2(StoreyHeight, run), length = Exact::Hypot(run, StoreyHeight);
 			Frame ramp;
-			ramp.X = f.X * std::cos(angle) + f.Z * std::sin(angle);
+			ramp.X = f.X * Exact::Cos(angle) + f.Z * Exact::Sin(angle);
 			ramp.Y = f.Y;
-			ramp.Z = f.Z * std::cos(angle) - f.X * std::sin(angle);
+			ramp.Z = f.Z * Exact::Cos(angle) - f.X * Exact::Sin(angle);
 			ramp.Origin = f.ToWorld({x0, TileCentre(5), z});
 			AddSlab(ramp, length, Tile * 0.5 - 30.0, Surface::DarkConcrete);
 			AddNode(f.ToWorld({x0 + 40, TileCentre(5), z + 18}), where, k);
@@ -3002,7 +3003,7 @@ private:
 		}
 		for (int cup = 0; cup < 3; ++cup)
 		{
-			const double x = (Rng.Chance(0.5) ? 1.0 : -1.0) * Rng.Range(60, 170), y = Rng.Range(-170, 170);
+			const double side = Rng.Chance(0.5) ? 1.0 : -1.0, x = side * Rng.Range(60, 170), y = Rng.Range(-170, 170);
 			Add(tile, {x - 4, y - 6, 0}, {x + 4, y + 6, 8}, cup == 0 ? Surface::Fabric : Surface::White);
 		}
 		const auto bottle = [&](double x, double y, double h)
@@ -3375,7 +3376,7 @@ private:
 					{
 						Frame strip;
 						strip.Origin = f.ToWorld({kept - 4, y + wide * 0.5, level});
-						strip.X = f.X * std::cos(angle) - f.Z * std::sin(angle);
+						strip.X = f.X * Exact::Cos(angle) - f.Z * Exact::Sin(angle);
 						strip.Y = f.Y;
 						strip.Z = Cross(strip.X, strip.Y);
 						Add(strip, {0, -wide * 0.46, -SlabThickness}, {hangs, wide * 0.46, 0}, Surface::DarkConcrete);
@@ -3492,7 +3493,8 @@ private:
 				continue; // the ways across stay free
 			}
 			const double size = crushed.Range(25, 110);
-			Add(Sloped(Wreck, at, crushed.Range(0, 2.0 * Pi), crushed.Range(-0.7, 0.7)), {-size, -size * 0.7, -size * 0.14}, {size, size * 0.7, size * 0.14}, n % 5 == 0 ? Surface::DarkConcrete : Surface::Rubble);
+			const double tilt = crushed.Range(-0.7, 0.7), yaw = crushed.Range(0, 2.0 * Pi);
+			Add(Sloped(Wreck, at, yaw, tilt), {-size, -size * 0.7, -size * 0.14}, {size, size * 0.7, size * 0.14}, n % 5 == 0 ? Surface::DarkConcrete : Surface::Rubble);
 		}
 	}
 
@@ -3550,15 +3552,15 @@ private:
 	void EmitHangingSlab(int k)
 	{
 		const bool south = k % 2 == 1;
-		const double run = Tile * 2.0, angle = std::atan2(StoreyHeight, run), z = k * StoreyHeight;
+		const double run = Tile * 2.0, angle = Exact::Atan2(StoreyHeight, run), z = k * StoreyHeight;
 		const double x0 = TileStart(south ? 1 : 4), y0 = south ? TileStart(1) : TileStart(5), way = south ? 1.0 : -1.0;
 		Frame slab;
 		const Frame& part = FrameOf(Region::Wreck, k);
 		slab.Origin = part.ToWorld({x0 + Tile * 0.5, y0, z});
-		slab.X = part.Y * (way * std::cos(angle)) + part.Z * std::sin(angle);
+		slab.X = part.Y * (way * Exact::Cos(angle)) + part.Z * Exact::Sin(angle);
 		slab.Y = part.X * -way;
 		slab.Z = Cross(slab.X, slab.Y);
-		AddSlab(slab, std::hypot(run, StoreyHeight), Tile * 0.5 - 30.0, Surface::DarkConcrete);
+		AddSlab(slab, Exact::Hypot(run, StoreyHeight), Tile * 0.5 - 30.0, Surface::DarkConcrete);
 		for (const double t : {0.06, 0.5, 0.94})
 		{
 			AddNode(part.ToWorld({x0 + Tile * 0.5, y0 + way * run * t, z + StoreyHeight * t}), Region::Wreck, k);
@@ -3688,8 +3690,8 @@ private:
 		{
 			Frame f;
 			const double yaw = Rng.Range(0, 2.0 * Pi), pitch = Rng.Range(-1.2, 1.2);
-			f.X = {std::cos(yaw) * std::cos(pitch), std::sin(yaw) * std::cos(pitch), std::sin(pitch)};
-			f.Y = {-std::sin(yaw), std::cos(yaw), 0};
+			f.X = {Exact::Cos(yaw) * Exact::Cos(pitch), Exact::Sin(yaw) * Exact::Cos(pitch), Exact::Sin(pitch)};
+			f.Y = {-Exact::Sin(yaw), Exact::Cos(yaw), 0};
 			f.Z = Cross(f.X, f.Y);
 			f.Origin = at;
 			return f;
@@ -3793,8 +3795,8 @@ private:
 	{
 		Frame p;
 		p.Origin = f.ToWorld(at);
-		p.X = f.X * std::cos(yaw) + f.Y * std::sin(yaw);
-		p.Y = f.Y * std::cos(yaw) - f.X * std::sin(yaw);
+		p.X = f.X * Exact::Cos(yaw) + f.Y * Exact::Sin(yaw);
+		p.Y = f.Y * Exact::Cos(yaw) - f.X * Exact::Sin(yaw);
 		p.Z = f.Z;
 		return p;
 	}
@@ -3949,7 +3951,7 @@ private:
 		for (int leg = 0; leg < 3; ++leg)
 		{
 			const double yaw = leg * 2.0 * Pi / 3.0;
-			AddLine(f, foot + Vec3{38 * std::cos(yaw), 38 * std::sin(yaw), 1}, foot + Vec3{0, 0, 60}, 1.3, Surface::Steel);
+			AddLine(f, foot + Vec3{38 * Exact::Cos(yaw), 38 * Exact::Sin(yaw), 1}, foot + Vec3{0, 0, 60}, 1.3, Surface::Steel);
 		}
 		DressAs(from, PropKind::WorkLamp, Place(f, foot));
 		Frame lamp;
@@ -4123,7 +4125,8 @@ private:
 		const int shelfSet = Dress(shelfFrom);
 		for (int n = 0; n < 12; ++n)
 		{
-			const Frame book = Place(Wreck, {low - Extra.Range(205, 270), y1 - Extra.Range(15, 110), z}, Extra.Range(0, Pi));
+			const double yaw = Extra.Range(0, Pi);
+			const Frame book = Place(Wreck, {low - Extra.Range(205, 270), y1 - Extra.Range(15, 110), z}, yaw);
 			Add(book, {-8, -11, 0}, {8, 11, 3}, n % 3 == 0 ? Surface::White : n % 3 == 1 ? Surface::Fabric : Surface::DarkConcrete);
 		}
 
@@ -4216,7 +4219,8 @@ private:
 		AddFoldingTable(table);
 		for (int n = 0; n < 5; ++n)
 		{
-			AddList(Place(table, {-58 + n * 25.0, Extra.Range(-10, 10), 74}, Extra.Range(-0.25, 0.25)), 6);
+			const double yaw = Extra.Range(-0.25, 0.25);
+			AddList(Place(table, {-58 + n * 25.0, Extra.Range(-10, 10), 74}, yaw), 6);
 		}
 		Add(table, {58, -22, 74}, {66, -14, 94}, Surface::Asphalt); // a radio set
 		Add(table, {60, -20, 94}, {61.5, -18.5, 112}, Surface::Asphalt);
@@ -4235,7 +4239,8 @@ private:
 		AddWorkLamp(Birch, Spot(4, 3, k, 170, 165), Spot(5, 3, k, -100, 0));
 		for (int n = 0; n < 5; ++n)
 		{
-			AddList(Place(Birch, Spot(4, 4, k, Extra.Range(-60, 150), Extra.Range(-190, -60)), Extra.Range(0, Pi)), 5);
+			const double yaw = Extra.Range(0, Pi), y = Extra.Range(-190, -60), x = Extra.Range(-60, 150);
+			AddList(Place(Birch, Spot(4, 4, k, x, y), yaw), 5);
 		}
 
 		// One floor down, what they took from people.
@@ -4307,7 +4312,8 @@ private:
 			{
 				for (int n = 0; n < 2; ++n)
 				{
-					AddList(Place(Birch, Spot(4, 4, k, Extra.Range(-90, 20), Extra.Range(-150, 150)), Extra.Range(0, Pi)), 4);
+					const double yaw = Extra.Range(0, Pi), y = Extra.Range(-150, 150), x = Extra.Range(-90, 20);
+					AddList(Place(Birch, Spot(4, 4, k, x, y), yaw), 4);
 				}
 			}
 		}
@@ -4351,7 +4357,8 @@ private:
 		// Cups, and glass everywhere: bottles from the table, and splinters from the windows that face Cedar.
 		for (int n = 0; n < 9; ++n)
 		{
-			const Frame cup = Place(Alder, Spot(4, 2, K, Extra.Range(-185, 185), Extra.Range(-190, 30)), Extra.Range(0, Pi));
+			const double yaw = Extra.Range(0, Pi), y = Extra.Range(-190, 30), x = Extra.Range(-185, 185);
+			const Frame cup = Place(Alder, Spot(4, 2, K, x, y), yaw);
 			Add(cup, {-5, -4, 0}, {5, 4, 8}, n % 3 == 0 ? Surface::Fabric : Surface::White);
 		}
 		const auto splinters = [this](const Vec3& at, double reachX, double reachY, int count)
@@ -4359,7 +4366,8 @@ private:
 			for (int n = 0; n < count; ++n)
 			{
 				const double size = Extra.Range(2, 9);
-				Add(Place(Alder, at + Vec3{Extra.Range(-reachX, reachX), Extra.Range(-reachY, reachY), 0}, Extra.Range(0, Pi)),
+				const double yaw = Extra.Range(0, Pi);
+				Add(Place(Alder, at + Vec3{Extra.Range(-reachX, reachX), Extra.Range(-reachY, reachY), 0}, yaw),
 					{-size, -size * 0.45, 0}, {size, size * 0.45, 0.8}, Surface::Glass);
 			}
 		};
@@ -4372,7 +4380,7 @@ private:
 			for (int crack = 0; crack < 7; ++crack)
 			{
 				const double way = crack * 2.0 * Pi / 7.0 + Extra.Range(-0.3, 0.3);
-				Vec3 to = hit + Vec3{0, std::cos(way), std::sin(way)} * Extra.Range(60, 170);
+				Vec3 to = hit + Vec3{0, Exact::Cos(way), Exact::Sin(way)} * Extra.Range(60, 170);
 				to.y = Clamp(to.y, TileStart(j) + 4, TileStart(j + 1) - 4);
 				to.z = Clamp(to.z, K * StoreyHeight + 92, (K + 1) * StoreyHeight - SlabThickness - 2);
 				AddLine(Alder, hit, to, 0.4, Surface::White);
@@ -4382,7 +4390,8 @@ private:
 		for (int n = 0; n < 9; ++n)
 		{
 			const double size = Extra.Range(8, 24);
-			Add(Place(Alder, Spot(4, 0, K, Extra.Range(-160, 500), Extra.Range(-150, 560)), Extra.Range(0, Pi)), {-size, -size * 0.7, 0}, {size, size * 0.7, 4}, Surface::Drywall);
+			const double yaw = Extra.Range(0, Pi), y = Extra.Range(-150, 560), x = Extra.Range(-160, 500);
+			Add(Place(Alder, Spot(4, 0, K, x, y), yaw), {-size, -size * 0.7, 0}, {size, size * 0.7, 4}, Surface::Drywall);
 		}
 		Vec3 last = Spot(5, 2, K, -80, -190) + Vec3{0, 0, 330};
 		for (int n = 1; n <= 9; ++n)
@@ -4461,12 +4470,12 @@ private:
 		for (int n = 0; n < 12; ++n)
 		{
 			const double way = n * Pi / 6.0;
-			Add(Place(rails, {58 * std::cos(way), 58 * std::sin(way), 0}, way), {-5, -15.5, 0}, {5, 15.5, 1.5}, Surface::Wood);
+			Add(Place(rails, {58 * Exact::Cos(way), 58 * Exact::Sin(way), 0}, way), {-5, -15.5, 0}, {5, 15.5, 1.5}, Surface::Wood);
 		}
 		for (int n = 0; n < 4; ++n)
 		{
 			const double way = 0.9 + n * 0.36;
-			const Frame wagon = Place(rails, {58 * std::cos(way), 58 * std::sin(way), 1.5}, way);
+			const Frame wagon = Place(rails, {58 * Exact::Cos(way), 58 * Exact::Sin(way), 1.5}, way);
 			Add(wagon, {-4, -8, 1}, {4, 8, n == 0 ? 7.0 : 6.0}, n == 0 ? Surface::Fabric : n == 2 ? Surface::White : Surface::Steel);
 			if (n == 0)
 			{
@@ -4631,7 +4640,7 @@ private:
 		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.When != Moment::Before && !isColumn(b) && goes(b.Box.Origin); }), Blocks.end());
 		Nodes.erase(std::remove_if(Nodes.begin(), Nodes.end(), [&](const NavNode& n) { return goes(n.Position); }), Nodes.end());
 		Fires.erase(std::remove_if(Fires.begin(), Fires.end(), [&](const Fire& fire) { return goes(fire.Position); }), Fires.end());
-		const double run = highX - lowX, length = std::hypot(run, StoreyHeight);
+		const double run = highX - lowX, length = Exact::Hypot(run, StoreyHeight);
 		Frame slab;
 		slab.Origin = Birch.ToWorld({lowX, -1000, z});
 		slab.X = Normalized(Birch.X * run + Birch.Z * StoreyHeight);
@@ -4768,11 +4777,12 @@ private:
 		{
 			const double size = 0.9 - n * 0.1;
 			const Vec3 at{middle.x + fall.Range(-0.35, 0.35) * half.x, middle.y + fall.Range(-0.35, 0.35) * half.y, 78 + n * 27.0};
-			Add(Sloped(g, at, fall.Range(-0.7, 0.7), fall.Range(-0.35, 0.35)), {-half.x * size, -half.y * size, -14}, {half.x * size, half.y * size, 16}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Rubble);
+			const double tilt = fall.Range(-0.35, 0.35), yaw = fall.Range(-0.7, 0.7);
+			Add(Sloped(g, at, yaw, tilt), {-half.x * size, -half.y * size, -14}, {half.x * size, half.y * size, 16}, n % 2 == 0 ? Surface::DarkConcrete : Surface::Rubble);
 		}
 		// And the one that still hangs from the ceiling leans on them.
 		const bool wide = half.x > half.y;
-		const double reach = std::hypot(wide ? half.x * 1.8 : half.y * 1.8, 140.0), climb = std::atan2(140.0, (wide ? half.x : half.y) * 1.8);
+		const double reach = Exact::Hypot(wide ? half.x * 1.8 : half.y * 1.8, 140.0), climb = Exact::Atan2(140.0, (wide ? half.x : half.y) * 1.8);
 		const Frame hung = Sloped(g, {wide ? lo.x : middle.x, wide ? middle.y : lo.y, 194}, wide ? 0.0 : Pi * 0.5, climb);
 		const double across = (wide ? half.y : half.x) * 0.8;
 		Add(hung, {0, -across, -10}, {reach, across, 4}, Surface::Concrete);
@@ -5201,7 +5211,9 @@ private:
 		for (int n = 0; n < 10; ++n)
 		{
 			const double y = -370 + n * 160.0;
-			Add(Sloped(g, {-368 + torn.Range(-8, 8), y, 22}, torn.Range(-0.2, 0.2), torn.Range(-0.2, 0.2)), {-32, -torn.Range(78, 95), -26}, {32, torn.Range(78, 95), torn.Range(30, 58)}, n % 4 == 0 ? Surface::DarkConcrete : Surface::Rubble);
+			const double right = torn.Range(78, 95), high = torn.Range(30, 58), left = torn.Range(78, 95);
+			const double tilt = torn.Range(-0.2, 0.2), yaw = torn.Range(-0.2, 0.2), off = torn.Range(-8, 8);
+			Add(Sloped(g, {-368 + off, y, 22}, yaw, tilt), {-32, -left, -26}, {32, right, high}, n % 4 == 0 ? Surface::DarkConcrete : Surface::Rubble);
 		}
 		for (const double y : {-250.0, 80.0, 330.0})
 		{
@@ -5380,7 +5392,8 @@ private:
 		for (int n = 0; n < 7; ++n) // further on is the way in
 		{
 			const double x = 1110 - bottles.Range(0, 60), y = 200 + n * 95.0;
-			const Frame heap = Sloped(g, {x, y, 30}, bottles.Range(0, Pi), bottles.Range(-0.6, 0.6));
+			const double tilt = bottles.Range(-0.6, 0.6), yaw = bottles.Range(0, Pi);
+			const Frame heap = Sloped(g, {x, y, 30}, yaw, tilt);
 			if (n % 3 == 0)
 			{
 				Add(heap, {-45, -45, 0}, {45, 45, 5}, Surface::Wood);
@@ -5441,8 +5454,8 @@ private:
 			// Along y, tipped towards +x.
 			const Frame shelf = Place(g, {r[0], r[1], 0}, Pi * 0.5);
 			Frame tipped = shelf;
-			tipped.Y = shelf.Y * std::cos(r[2]) + shelf.Z * std::sin(r[2]);
-			tipped.Z = shelf.Z * std::cos(r[2]) - shelf.Y * std::sin(r[2]);
+			tipped.Y = shelf.Y * Exact::Cos(r[2]) + shelf.Z * Exact::Sin(r[2]);
+			tipped.Z = shelf.Z * Exact::Cos(r[2]) - shelf.Y * Exact::Sin(r[2]);
 			AddShopShelf(tipped, 160, seed++);
 		}
 		Random goods(566);
@@ -5626,9 +5639,9 @@ private:
 		for (int n = 0; n < 8; ++n)
 		{
 			const double x = 420 + n % 4 * 110.0, s = post.Range(28, 48);
-			Add(Place(g, {x, -470 - n / 4 * 95.0, n / 4 * 0.0}, post.Range(-0.2, 0.2)), {-s, -36, 0}, {s, 36, post.Range(50, 150)}, n % 3 == 0 ? Surface::Drywall : Surface::Wood);
+			const double high = post.Range(50, 150), yaw = post.Range(-0.2, 0.2);
+			Add(Place(g, {x, -470 - n / 4 * 95.0, n / 4 * 0.0}, yaw), {-s, -36, 0}, {s, 36, high}, n % 3 == 0 ? Surface::Drywall : Surface::Wood);
 			Frame parcel = Blocks.back().Box;
-			const double high = Blocks.back().Half.z * 2.0;
 			parcel.Origin = parcel.Origin - parcel.Z * (high * 0.5);
 			DressAs(Blocks.size() - 1, PropKind::Carton, parcel, PropPaint::Carton, {s / 50.0, 0.72, high / 100.0});
 		}
@@ -5998,7 +6011,7 @@ private:
 			for (const NavNode& n : Nodes)
 			{
 				const Vec3 d = n.Position - fire.Position;
-				if (n.Where != Region::Street && std::fabs(d.z) < 100.0 && std::hypot(d.x, d.y) < fire.Size)
+				if (n.Where != Region::Street && std::fabs(d.z) < 100.0 && Exact::Hypot(d.x, d.y) < fire.Size)
 				{
 					return true;
 				}

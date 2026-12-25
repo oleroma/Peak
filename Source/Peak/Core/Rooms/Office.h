@@ -42,13 +42,16 @@ inline void DeskPlace(RoomKit& r, const Frame& desk, int habit)
 	const auto chair = [&](const char* model, double x, double y, double turnDeg) { return r.Stand(model, RoomKit::Turned(desk, {x, y, 0}, Pi + turnDeg * DegToRad)); };
 	const bool two = habit == 0 || habit == 2;
 	static constexpr const char* Screens[] = {"Interior/MonitorOn", "Interior/MonitorOff", "Interior/MonitorOnB", "Interior/MonitorOff", "Interior/MonitorOff", "Interior/MonitorCracked"};
-	on(Screens[habit], two ? -30 : r.Some(-8, 4), -14, two ? 14 : r.Some(-6, 6));
+	const double screenTurn = two ? 14 : r.Some(-6, 6), screenX = two ? -30 : r.Some(-8, 4);
+	on(Screens[habit], screenX, -14, screenTurn);
 	if (two)
 	{
 		on(habit == 0 ? "Interior/MonitorOnB" : "Interior/MonitorOff", 28, -14, -13);
 	}
-	on("Interior/Keyboard", r.Some(-6, 0), 15, r.Some(-7, 7));
-	on("Interior/Mouse", 27, r.Some(13, 19), r.Some(-20, 10));
+	const double keysTurn = r.Some(-7, 7), keysX = r.Some(-6, 0);
+	on("Interior/Keyboard", keysX, 15, keysTurn);
+	const double mouseTurn = r.Some(-20, 10), mouseY = r.Some(13, 19);
+	on("Interior/Mouse", 27, mouseY, mouseTurn);
 	switch (habit)
 	{
 	case 0: // still busy when it happened: the lamp burns, the jacket hangs over the chair
@@ -133,7 +136,7 @@ inline void OfficeCeiling(RoomKit& r)
 	}
 	r.Put("Interior/CableTray", r.At(1000, 152, High, Way::East));
 	constexpr double Fall = 27.0;
-	r.Put("Interior/DuctStraight", RoomKit::Leaning(r.At(900 + 101 * std::cos(Fall * DegToRad), -131, High - 101 * std::sin(Fall * DegToRad), Way::East, -4), Fall));
+	r.Put("Interior/DuctStraight", RoomKit::Leaning(r.At(900 + 101 * Exact::Cos(Fall * DegToRad), -131, High - 101 * Exact::Sin(Fall * DegToRad), Way::East, -4), Fall));
 
 	// Lines of light over the aisle at the windows, and dead ones everywhere else.
 	const double top = RoomKit::StoreyTop - RoomKit::Sheet;
@@ -326,7 +329,8 @@ inline void OfficeLounge(RoomKit& r)
 		{
 			for (const double x : {-26.0, 12.0})
 			{
-				r.On(low, r.Maybe(0.5) ? "Interior/BooksRowB" : "Interior/BooksRowA", x + r.Some(-3, 6), 25, high);
+				const double off = r.Some(-3, 6);
+				r.On(low, r.Maybe(0.5) ? "Interior/BooksRowB" : "Interior/BooksRowA", x + off, 25, high);
 			}
 		}
 	}
@@ -472,7 +476,8 @@ inline void OfficeMeeting(RoomKit& r)
 	for (const double x : {540.0, 821.0})
 	{
 		const Frame table = r.Stand("Interior/TableMeeting", x, 1050, Way::East);
-		r.On(table, "Interior/PapersLoose", r.Some(-30, 30), r.Some(-10, 10), 75, r.Some(0, 180));
+		const double turn = r.Some(0, 180), papersY = r.Some(-10, 10), papersX = r.Some(-30, 30);
+		r.On(table, "Interior/PapersLoose", papersX, papersY, 75, turn);
 		r.On(table, "Interior/BottleWater", r.Some(-8, 0), 2, 75);
 		r.On(table, "Interior/BottleWater", r.Some(2, 10), 10, 75);
 		for (const double side : {-1.0, 1.0})
@@ -484,7 +489,8 @@ inline void OfficeMeeting(RoomKit& r)
 				{
 					r.On(table, "Interior/NotebookPen", a - 6, side * 40, 75, (side > 0 ? 0 : 180) + r.Some(-14, 14));
 				}
-				r.On(table, r.Maybe(0.5) ? "Interior/GlassWater" : r.Maybe(0.5) ? "Interior/MugA" : "Interior/MugB", a + 20, side * r.Some(30, 40), 75, r.Some(0, 360));
+				const double cupTurn = r.Some(0, 360), cupY = side * r.Some(30, 40);
+				r.On(table, r.Maybe(0.5) ? "Interior/GlassWater" : r.Maybe(0.5) ? "Interior/MugA" : "Interior/MugB", a + 20, cupY, 75, cupTurn);
 			}
 		}
 		r.Below("Interior/LightLinearOff", x, 1050);
