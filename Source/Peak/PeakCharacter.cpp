@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/Gear.h"
 #include "Engine/HitResult.h"
@@ -88,6 +89,8 @@ APeakCharacter::APeakCharacter(const FObjectInitializer& ObjectInitializer)
 	UCapsuleComponent* Capsule = GetCapsuleComponent();
 	Capsule->InitCapsuleSize(30.0f, 90.0f);
 	Capsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore); // bullets test the body itself
+	Capsule->SetGenerateOverlapEvents(false); // there are no triggers, so nobody has to look for them at every step
+	GetMesh()->PrimaryComponentTick.bCanEverTick = false; // the engine's own body stays empty, see UPeakPerson
 
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
 	Movement->NavAgentProps.bCanCrouch = true;
