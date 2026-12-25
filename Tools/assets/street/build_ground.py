@@ -28,7 +28,8 @@ COVERS = {role: gp.FOLDER / f"Covers_{part}.jpg" for role, part in (("color", "C
 STONES = {role: gp.FOLDER / f"Kerbs_{part}.jpg" for role, part in (("color", "Color"), ("normal", "Normal"), ("orm", "ORM"))}
 TOP, FOOT = 1.2, -12.4          # of a kerb stone, from the top of the pavement's box
 ROAD = -12.0                    # the road, seen from there
-ROUND = 300.0                   # of the pavement at a street corner, as in StreetLayout.h; the kerb goes round it
+ROUND = 300.0                   # of the pavement at a street corner, StreetPlan::Bend; the kerb goes round it
+WEDGE = 22.5                    # degrees of a slice of such a corner
 
 
 # ---------------------------------------------------------------- surfaces
@@ -112,8 +113,7 @@ def slab(kit, cell, x0=-62.0, x1=62.0, y0=-62.0, y1=62.0, at=(0, 0), limit=2300,
     """One flag of the sheet, or the part of it between these lines, seen from its middle. `disc` = (x, y, radius) in the kit's
     axes: only what lies inside is made, as if a saw had gone round there."""
     row, column, n = cell // gp.GRID, cell % gp.GRID, gp.CELL
-    high = gp.heights("pavement")["heights"][row * n:(row + 1) * n, column * n:(column + 1) * n].astype(np.float32)
-    high = ndimage.gaussian_filter(high, 1.1)
+    high = ndimage.gaussian_filter(_cell(cell), 1.1)
     random = np.random.default_rng(cell)
     hub, reach = (np.array(disc[:2], float) - at, disc[2]) if disc else (None, 0)
     within = lambda p: reach - np.hypot(*(p - hub).T) if disc else np.full(len(p), 1e3)  # how far inside the disc  # noqa: E731
@@ -286,6 +286,46 @@ def corner():
     for n, row in enumerate((0, 2, 3)):
         stone(kit, row, 0.35, 179.65, bend=(ROUND + 16.8, 30.0, 30.0 * n), columns=90, material="Kerb")
     return kit.finish(PACKAGE, title="Pavement corner with a granite kerb", lods=[1.0, 0.35, 0.08], max_texture=4096, sharp=50)
+
+
+def wedge(name, row, cells):
+    """A slice of a round corner for pavements that meet at any angle: 22.5 degrees round the origin, its middle towards +y, with the
+    kerb. The concrete was poured in two parts, one round the other. Set side by side and stretched a little across they fill any turn."""
+    kit = st.Kit(name, seed=row + 40)
+    kit.own("Flag", SHEET, tile=500)
+    kit.own("Kerb", STONES, tile=180)
+    half = math.radians(WEDGE / 2)
+    for cell, (near, far) in zip(cells, ((6.0, 164.5), (165.5, ROUND - 0.5))):
+        high = ndimage.gaussian_filter(_cell(cell), 1.1)
+        rows, columns = max(int((far - near) / 7), 6), 17
+        r = np.concatenate([[near, near + 0.3, near + 0.8], np.linspace(near + 6, far - 6, rows), [far - 0.8, far - 0.3, far]])
+        a = np.concatenate([[-1.0, -1.0, -1.0], np.linspace(-0.88, 0.88, columns), [1.0, 1.0, 1.0]])
+        inset = np.concatenate([[0.5, 0.8, 1.4], np.zeros(columns), [1.4, 0.8, 0.5]])  # cm from the cut, so that the joint is as wide everywhere
+        rr, aa = np.meshgrid(r, a, indexing="ij")
+        way = aa * half - np.sign(aa) * np.minimum(inset[None, :] / np.maximum(rr, 1), half * 0.9)
+        x, y = rr * np.sin(way), rr * np.cos(way)
+        u, v = x / 125 + 0.5, (y - near) / (far - near) * 0.94 + 0.03
+        z = ndimage.map_coordinates(high, (v * gp.CELL - 0.5, u * gp.CELL - 0.5), order=1, mode="nearest")
+        rim = np.minimum(np.minimum(rr - near, far - rr), (half - np.abs(way)) * rr - 0.5)
+        z = np.where(rim < 6, np.maximum(z, 0.95), z) - 0.45 * np.clip(1 - rim / 0.9, 0, 1) ** 2
+        n, m = rr.shape
+        points = np.stack([x, y, z], -1).reshape(-1, 3)
+        uv = np.stack([(cell % gp.GRID + u) / gp.GRID, 1 - (cell // gp.GRID + v) / gp.GRID], -1).reshape(-1, 2)
+        i, j = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing="ij")
+        k = (i * m + j).ravel()
+        faces = np.stack([k, k + 1, k + m + 1, k + m], -1).tolist()
+        border = [*range(0, m - 1), *range(m - 1, n * m - 1, m), *range(n * m - 1, (n - 1) * m, -1), *range((n - 1) * m, 0, -m)]
+        first, count = len(points), len(border)
+        low = points[border] * (1, 1, 0) + (0, 0, -1.6)
+        faces += [(border[(q + 1) % count], border[q], first + q, first + (q + 1) % count) for q in range(count)]
+        mesh(kit, "Flag", np.concatenate([points, low]), faces, np.concatenate([uv, uv[border]]))
+    stone(kit, row, 20.35, 19.65 + 180 * 0.70, bend=(ROUND + 16.8, WEDGE / 0.70, -WEDGE / 2 - WEDGE / 0.70 * 20 / 180), columns=70, material="Kerb")
+    return kit.finish(PACKAGE, title="Slice of a pavement corner", lods=[1.0, 0.4, 0.1], max_texture=4096, sharp=50)
+
+
+def _cell(cell):
+    row, column, n = cell // gp.GRID, cell % gp.GRID, gp.CELL
+    return gp.heights("pavement")["heights"][row * n:(row + 1) * n, column * n:(column + 1) * n].astype(np.float32)
 
 
 # ---------------------------------------------------------------- iron in the road
@@ -538,7 +578,8 @@ def stack():
 JOBS = {"Surfaces": surfaces}
 JOBS.update({name: (lambda name=name: flag(name, half=name == "FlagHalf")) for name in gp.FLAGS})
 JOBS.update({name: (lambda name=name: kerb(name)) for name in KERBS})
-JOBS.update({"KerbRamp": ramp, "PavementCorner": corner, "SteamStack": stack, "CatchBasin": basin, "RoadPlate": plate,
+JOBS.update({"KerbRamp": ramp, "PavementCorner": corner,
+             **{f"PavementWedge{n}": (lambda n=n, row=row, cells=cells: wedge(f"PavementWedge{n}", row, cells)) for n, row, cells in (("A", 0, (0, 3)), ("B", 2, (5, 1)), ("C", 3, (2, 4)))}, "SteamStack": stack, "CatchBasin": basin, "RoadPlate": plate,
              "ManholeA": lambda: cover("ManholeA", "Water manhole", ["water"], 2600), "ManholeB": lambda: cover("ManholeB", "Sewer manhole", ["round"], 3200),
              "ManholeC": lambda: cover("ManholeC", "Square manhole", ["square"], 3000), "CoverUtility": lambda: cover("CoverUtility", "Utility lid", ["square"], 2200),
              "CoverWater": lambda: cover("CoverWater", "Water valve cover", ["water"], 700), "CoverGas": lambda: cover("CoverGas", "Gas valve cover", ["water"], 700),
