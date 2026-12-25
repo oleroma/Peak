@@ -1,0 +1,373 @@
+"""Builds what stands on a pavement: lamps, hydrants, signals, signs, boxes, meters, bins, benches. Runs in Blender's Python.
+
+    python Tools/assets/street/furniture_pictures.py                    first: paint, lettering, screens
+    python Tools/assets/street/build_furniture.py LampCobra Hydrant     (no names: everything)
+
+Origin on the pavement's top at the foot, y towards the road, x along the kerb. Nothing stands inside the flags, which are 1.2 cm
+high: base plates rise above them. Slots with a meaning for the game: `Lamp`, `Red`, `Amber`, `Green`, `Walk`, `Screen`.
+Models of others: PEAK_MODELS holds Poly Haven's as <name>/<name>_2k.gltf, PEAK_SKETCHFAB those of Sketchfab as <uid>/<uid>.glb.
+"""
+import hashlib
+import math
+import os
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import street_lib as street  # first: it brings Blender
+from street_lib import Kit, bmesh, bpy, lib, mathutils
+
+import furniture_pictures as drawn
+
+import numpy
+from PIL import Image
+
+V = mathutils.Vector
+PACKAGE = "furniture"
+PICTURES = street.BUILT / "Street" / "FurniturePictures"
+MODELS = pathlib.Path(os.environ.get("PEAK_MODELS", "/work/ph/dl"))
+SKETCHFAB = pathlib.Path(os.environ.get("PEAK_SKETCHFAB", "/work/dl"))
+LAMP_GLOW, RED_GLOW, AMBER_GLOW, GREEN_GLOW = (9.0, 7.0, 4.4), (9.0, 0.5, 0.25), (9.0, 4.2, 0.4), (0.4, 7.0, 3.4)
+MAKERS = {}
+
+
+def maker(f):
+    MAKERS[f.__name__] = f
+    return f
+
+
+# ---------------------------------------------------------------- materials
+
+def picture(name):
+    path = PICTURES / f"{name}.jpg"
+    data = path.read_bytes()
+    return {"path": path.relative_to(street.BUILT).as_posix(), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+
+
+def metal(kit, slot, colour, rough=1.0, tile=100, strength=0.7, metallic=1.0):
+    """Painted sheet metal of any colour with scratches and rust."""
+    tint = [round(min(c / 0.57, 1.0), 4) for c in lib.rgb(colour)]
+    kit.use(slot, "green_metal_rust", tile, tint=tint, roughness=rough, normal_strength=strength, metallic=metallic)
+    kit.slots[slot]["set"] = {**kit.slots[slot]["set"], "color": picture("Metal_color")}
+
+
+def poles(kit, tint=(1, 1, 1), rough=1.0):
+    kit.own("Foot", {"color": PICTURES / "PoleFoot_color.jpg", "orm": PICTURES / "PoleFoot_orm.jpg"}, tint=list(tint), roughness=rough, metallic=0.0)
+    kit.own("Pole", {"color": PICTURES / "Pole_color.jpg", "orm": PICTURES / "Pole_orm.jpg"}, tint=list(tint), roughness=rough, metallic=0.0)
+
+
+def signs(kit):
+    kit.own("Signs", {"color": PICTURES / "Signs_color.jpg", "orm": PICTURES / "Signs_orm.jpg"}, roughness=1.0, metallic=0.0)
+
+
+def screen(kit, slot="Screen", glow=2.2, lit=True):
+    """Pictures that shine by themselves."""
+    kit.own(slot, {"color": PICTURES / "Screens_color.jpg", "emissive": PICTURES / "Screens_color.jpg"}, roughness=0.12, metallic=0.0, glow=[glow if lit else 0.0] * 3)
+
+
+# ---------------------------------------------------------------- shapes
+
+def tube(kit, path, radius, slot, sides=8, soft=7, around=1, tall=250, start=None, ends=True, flute=0.0, aim=(1, 0, 0)):
+    """A pipe along `path` with a radius for each point. With `soft` every corner of the outline is a chamfer that many degrees to
+    each side, 0 for round pipes. Coordinates: once around is one width of the picture, `tall` cm are its height."""
+    path = [V(p) for p in path]
+    radius = [radius] * len(path) if isinstance(radius, (int, float)) else radius
+    angles = []
+    for k in range(sides):
+        a = 360 / sides * (k + 0.5)
+        angles += [a - soft, a + soft] if soft else [a]
+    bm = bmesh.new()
+    layer, rows, side, far = bm.loops.layers.uv.new("UVMap"), [], V(aim), [path[0].z if start is None else start]
+    for i, p in enumerate(path):
+        a = (p - path[i - 1]).normalized() if i else (path[1] - p).normalized()
+        b = (path[i + 1] - p).normalized() if i < len(path) - 1 else a
+        way = (a + b).normalized()
+        side = (side - way * side.dot(way)).normalized()
+        up = way.cross(side)
+        if i:
+            far.append(far[-1] + (p - path[i - 1]).length)
+        rows.append([bm.verts.new(p + (side * math.cos(math.radians(t)) + up * math.sin(math.radians(t))) * radius[i] * (1 - flute * (k % 2))) for k, t in enumerate(angles)])
+    n = len(angles)
+    for i in range(len(rows) - 1):
+        for k in range(n):
+            f = bm.faces.new((rows[i][k], rows[i][(k + 1) % n], rows[i + 1][(k + 1) % n], rows[i + 1][k]))
+            u0, u1 = angles[k] / 360 * around, (angles[(k + 1) % n] + (360 if k == n - 1 else 0)) / 360 * around
+            for l, uv in zip(f.loops, ((u0, far[i]), (u1, far[i]), (u1, far[i + 1]), (u0, far[i + 1]))):
+                l[layer].uv = (uv[0], uv[1] / tall)
+    if ends:
+        for i, row in ((0, rows[0]), (-1, rows[-1])):
+            f = bm.faces.new(row)
+            for l, t in zip(f.loops, angles):
+                l[layer].uv = (0.5 + 0.1 * math.cos(math.radians(t)), far[i] / tall + 0.02 * math.sin(math.radians(t)))
+    return kit.add(bm, slot, uv="keep")
+
+
+def loft(kit, rings, slot, ends=True, **more):
+    """A skin over closed rings of equally many points."""
+    bm = bmesh.new()
+    rows = [[bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(rows[0])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(n):
+            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    if ends:
+        bm.faces.new(rows[0])
+        bm.faces.new(rows[-1])
+    return kit.add(bm, slot, **more)
+
+
+def deform(kit, change, nodes=None):
+    """Moves every point of what was built so far: `change` gets and returns a point in our centimetres."""
+    for parts in kit.parts.values():
+        for o in parts:
+            for v in o.data.vertices:
+                p = change(V((v.co.x * 100, -v.co.y * 100, v.co.z * 100)))
+                v.co = (p[0] / 100, -p[1] / 100, p[2] / 100)
+            o.data.update()
+
+
+def bolts(kit, points, slot, size=1.6, high=1.2, axis=(0, 0, 1), sides=6):
+    for p in points:
+        a = V(p)
+        kit.rod(a, a + V(axis) * high, size, slot, sides=sides, bevel=min(size, high) * 0.2)
+
+
+def ring(kit, z, radius, slot, wide=2.0, thick=0.5, sides=16):
+    """A steel band around a pole with its screw."""
+    kit.lathe((0, 0, z), [(radius, -wide / 2), (radius + thick, -wide / 2), (radius + thick, wide / 2), (radius, wide / 2)], slot, sides=sides)
+    kit.box((radius - 0.5, -0.9, z - wide * 0.4), (radius + 2.6, 0.9, z + wide * 0.4), slot, bevel=0.2)
+
+
+def plate(kit, cell, at, size, yaw=0, slot="Signs", back="Alu", thick=0.35, bends=(), corner=2.0, shape="rect", tilt=0, node=""):
+    """A sign of real sheet metal: `at` is the middle, it looks to y, turned by `yaw` (x towards y). `bends`: (corner x, corner z, reach,
+    how far) with corners of -1 or 1, a corner that was hit and bent."""
+    w, h = size
+    u0, v0, u1, v1 = drawn.where(cell)
+    turn = mathutils.Matrix.Translation(V(at)) @ mathutils.Matrix.Rotation(math.radians(yaw), 4, "Z") @ mathutils.Matrix.Rotation(math.radians(tilt), 4, "Y")
+
+    def out(x, z):
+        push = 0.0
+        for cx, cz, reach, far in bends:
+            d = 1 - math.hypot(x - cx * w / 2, z - cz * h / 2) / reach
+            push += far * max(d, 0) ** 1.6
+        return push + math.sin(x / w * 5 + z / h * 3 + len(cell)) * 0.12
+
+    bm = bmesh.new()
+    layer = bm.loops.layers.uv.new("UVMap")
+    if shape == "oct":
+        r = [w / 2 / math.cos(math.pi / 8) * k for k in (1.0, 0.7, 0.35)]
+        rows = [[(a * math.cos(math.pi / 8 + i * math.pi / 4), a * math.sin(math.pi / 8 + i * math.pi / 4)) for i in range(8)] for a in r]
+        quads = [(rows[k][i], rows[k][(i + 1) % 8], rows[k + 1][(i + 1) % 8], rows[k + 1][i]) for k in (0, 1) for i in range(8)] + [tuple(rows[2])]
+        rim = rows[0]
+    else:
+        nx, nz = (8, 5) if w > h * 1.3 else (5, 8)
+        c = min(corner, w / 6, h / 6)
+        xs = [-w / 2, *[-w / 2 + c + (w - 2 * c) * i / (nx - 2) for i in range(nx - 1)], w / 2]
+        zs = [-h / 2, *[-h / 2 + c + (h - 2 * c) * i / (nz - 2) for i in range(nz - 1)], h / 2]
+
+        def p(i, j):
+            x, z = xs[i], zs[j]
+            if i in (0, nx) and j in (0, nz):  # rounded corners
+                x, z = x * (1 - 0.6 * c / w), z * (1 - 0.6 * c / h)
+            return x, z
+
+        quads = [(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)) for i in range(nx) for j in range(nz)]
+        rim = [p(i, 0) for i in range(nx)] + [p(nx, j) for j in range(nz)] + [p(i, nz) for i in range(nx, 0, -1)] + [p(0, j) for j in range(nz, 0, -1)]
+    front = {}
+    for q in quads:
+        f = bm.faces.new([front.setdefault(a, None) or front.__setitem__(a, bm.verts.new(turn @ V((a[0], out(*a), a[1])))) or front[a] for a in q])
+        for l, a in zip(f.loops, q):
+            l[layer].uv = (u1 - (a[0] / w + 0.5) * (u1 - u0), v0 + (a[1] / h + 0.5) * (v1 - v0))  # x runs to the left for who looks at it
+    want = turn.to_3x3() @ V((0, 1, 0))
+    street._facing(bm, want)
+    street._add_open(kit, bm, slot, uv="keep", node=node)
+    bm, behind = bmesh.new(), {}
+    vert = lambda a, y: behind.setdefault((a, y), None) or behind.__setitem__((a, y), bm.verts.new(turn @ V((a[0], out(*a) + y, a[1])))) or behind[(a, y)]
+    for q in quads:
+        bm.faces.new([vert(a, -thick) for a in q])
+    street._facing(bm, -want)
+    middle = turn @ V((0, 0, 0))
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        f = bm.faces.new((vert(a, 0), vert(b, 0), vert(b, -thick), vert(a, -thick)))
+        f.normal_update()
+        if (f.calc_center_median() - middle).dot(f.normal) < 0:
+            f.normal_flip()
+    street._add_open(kit, bm, back, node=node)
+
+
+def finish(kit, title, lens=None, solid=True, boxes=None, **more):
+    """`lens` is where the light comes from, `boxes` what one runs into, where it is less than the whole."""
+    extra = {"solid": solid, **more.pop("extra", {})}
+    if lens:
+        extra["lens"] = [round(c, 1) for c in lens]
+    if boxes:
+        extra["boxes"] = boxes
+    return kit.finish(PACKAGE, title=title, extra=extra, **more)
+
+
+# ---------------------------------------------------------------- 1. street lamps
+
+def cobra_head(kit, at, lit=True):
+    """The head of a street lamp: `at` is where the arm ends. Returns the middle of the lens."""
+    x, y, z = at
+    outline = [(0, 3.4, 3.4, 3.4), (7, 4.2, 4.0, 3.8), (12, 6.5, 5.0, 4.4), (20, 11.5, 7.0, 4.2), (32, 15.5, 8.4, 3.6), (48, 17.0, 8.6, 3.2), (62, 14.6, 6.6, 3.0), (69, 10.0, 4.4, 2.4), (72.5, 4.5, 1.6, 1.0)]
+    rings = []
+    for d, wide, high, low in outline:
+        ring_ = []
+        for k in range(20):
+            a = math.tau * k / 20
+            c, s = math.cos(a), math.sin(a)
+            ring_.append((x + wide * math.copysign(abs(c) ** 0.75, c), y + d, z + (high if s > 0 else low) * math.copysign(abs(s) ** 0.85, s)))
+        rings.append(ring_)
+    loft(kit, rings, "Head", grain="y")
+    rim = [(wide + 0.7, d) for d, wide, *_ in outline[3:]] + [(-wide - 0.7, d) for d, wide, *_ in reversed(outline[3:])]
+    kit.profile([(x + a, y + b) for a, b in rim], z - 0.7, z + 0.7, "Head", bevel=0.25)  # where the lid closes
+    middle = V((x, y + 46, z - 3.0))
+    drop = []
+    for i in range(6):  # the glass, a flat drop
+        a = math.pi / 2 * i / 6
+        drop.append([(middle.x + 12.6 * math.cos(a) * math.cos(t), middle.y + 19 * math.cos(a) * math.sin(t), middle.z - 6.5 * math.sin(a)) for t in (math.tau * k / 24 for k in range(24))])
+    loft(kit, drop, "Lamp")
+    loft(kit, [[(middle.x + (13.6 + k) * math.cos(t), middle.y + (20 + k) * math.sin(t), middle.z + h) for t in (math.tau * n / 24 for n in range(24))] for k, h in ((0.8, 1.0), (0.8, -1.4), (0, -1.8), (-1.2, -1.6), (-1.2, 0.5))], "Head", ends=False)
+    kit.rod((x, y + 24, z + 6), (x, y + 24, z + 13), 3.9, "Dark", sides=14, bevel=1.0)  # the cell that sees the dusk
+    kit.box((x - 4.6, y + 2, z - 4.6), (x + 4.6, y + 8, z + 4.8), "Head", bevel=0.8)
+    bolts(kit, [(x - 2.6, y + 5, z - 5.6), (x + 2.6, y + 5, z - 5.6)], "Bolt", 0.9, 1.2)
+    return middle
+
+
+def lamp_pole(kit, high, foot=9.6, top=5.0, rows=()):
+    """The octagonal steel pole of New York on its plate, painted and pasted over as far as hands reach."""
+    kit.box((-17, -17, 0), (17, 17, 4), "Head", bevel=0.8, segments=2)
+    bolts(kit, [(a, b, 4) for a in (-12.8, 12.8) for b in (-12.8, 12.8)], "Bolt", 2.6, 2.4)
+    for a in (-12.8, 12.8):
+        for b in (-12.8, 12.8):
+            kit.rod((a, b, 4), (a, b, 9.5), 1.35, "Bolt", sides=8, bevel=0.3)
+    tube(kit, [(0, 0, 3.5), (0, 0, 9), (0, 0, 15), (0, 0, 21), (0, 0, 23)], [14.6, 14.2, 12.8, foot + 1.6, foot + 0.4], "Foot", start=3.5)
+    at = lambda z: foot + (top - foot) * z / high
+    low = sorted({20, 70, 130, 190, 236, *[z for z in rows if z < 236]})
+    tube(kit, [(0, 0, z) for z in low], [at(z) for z in low], "Foot", ends=False)
+    more = sorted({236, high * 0.6, high, *[z for z in rows if z > 236]})
+    tube(kit, [(0, 0, z) for z in more], [at(z) for z in more], "Pole", ends=False)
+    kit.lathe((0, 0, high), [(at(high) + 0.9, -3), (at(high) + 1.1, 0), (at(high) * 0.8, 3), (0, 4.6)], "Head", sides=16)
+    return at
+
+
+def hand_hole(kit, radius, z=46, open_=False):
+    """The little door over the wiring, on the side of the houses."""
+    y = -radius * math.cos(math.pi / 8)
+    if open_:
+        kit.box((-4.2, y - 0.25, z - 8), (4.2, y + 1.0, z + 8), "Dark", bevel=0.3)
+        kit.box((-4.9, y - 0.5, z - 9.2), (4.9, y + 0.6, z - 8), "Head", bevel=0.2)
+    else:
+        kit.box((-4.6, y - 1.0, z - 8.6), (4.6, y + 0.8, z + 8.6), "Head", bevel=0.7, segments=2)
+        bolts(kit, [(0, y - 1.0, z - 6.4), (0, y - 1.0, z + 6.4)], "Bolt", 0.9, 0.6, (0, -1, 0))
+
+
+def cobra(name, high, reach, kinds="", lit=True, bend=None):
+    kit = Kit(name, seed=5)
+    poles(kit)
+    metal(kit, "Head", "#8e9291", tile=140)
+    kit.plain("Bolt", "#4a4541", 0.6, 0.7)
+    kit.plain("Dark", "#101112", 0.5)
+    kit.plain("Lamp", "#ffe9c8" if lit else "#4d4f4c", 0.15 if lit else 0.08, glow=LAMP_GLOW if lit else None)
+    rows = [bend + d for d in (-26, -18, -12, -7, -3, 0, 3, 7, 12, 18, 26)] if bend else ()
+    at = lamp_pole(kit, high, rows=rows)
+    hand_hole(kit, at(46), open_=not lit)
+    z = high - 46  # the arm: a clamp, a curved pipe, a tie rod under it
+    path = [(0, 0, z), (0, reach * 0.10, z + 13), (0, reach * 0.26, z + 24), (0, reach * 0.48, z + 32), (0, reach * 0.74, z + 36.5), (0, reach, z + 38)]
+    tube(kit, path, [4.2, 4.0, 3.7, 3.4, 3.2, 3.0], "Pole", sides=12, soft=0, tall=250)
+    tube(kit, [(0, 0, z - 34), (0, reach * 0.17, z - 6), (0, reach * 0.44, z + 27)], [1.7, 1.6, 1.5], "Pole", sides=8, soft=0)
+    for h in (z - 38, z - 30, z - 5, z + 5):
+        ring(kit, h, at(h) + 0.1, "Head", 3.0, 0.9)
+    lens = cobra_head(kit, (0, reach - 1, z + 38), lit)
+    for h in (212, 244):  # bands that once held a sign
+        ring(kit, h, at(h) + 0.1, "Bolt", 1.6, 0.35)
+    return kit, lens, at
+
+
+@maker
+def LampCobra():
+    kit, lens, _ = cobra("LampCobra", 560, 76)
+    finish(kit, "Street lamp with a cobra head", lens, boxes=[[[-17, -17, 0], [17, 17, 5]], [[-10, -10, 0], [10, 10, 560]]])
+
+
+@maker
+def LampCobraTall():
+    kit, lens, _ = cobra("LampCobraTall", 860, 170)
+    finish(kit, "Street lamp with a cobra head, full size", lens, boxes=[[[-17, -17, 0], [17, 17, 5]], [[-10, -10, 0], [10, 10, 860]]])
+
+
+@maker
+def LampBent():
+    at_z = 216
+    kit, lens, at = cobra("LampBent", 560, 76, lit=False, bend=at_z)
+    full = math.radians(58)
+
+    def fall(p):
+        """Above the kink everything leans over towards the road, at the kink the pipe is squashed."""
+        t = min(max((p.z - (at_z - 14)) / 28, 0), 1)
+        k = t * t * (3 - 2 * t)
+        near = max(0.0, 1 - abs(p.z - at_z) / 24) ** 1.5
+        x, y = p.x * (1 + 0.38 * near), p.y * (1 - 0.5 * near)
+        a = full * k
+        middle = V((0, 0, at_z - 14))
+        run = max(p.z - (at_z - 14), 0)
+        inside = min(run, 28)
+        c = V((0, math.sin(a / 2) * inside, math.cos(a / 2) * inside)) + V((0, math.sin(full), math.cos(full))) * max(run - 28, 0)
+        side = V((0, math.cos(a), -math.sin(a)))
+        q = middle + c + side * y + V((x + 0.10 * max(run - 28, 0), 0, 0)) if p.z > at_z - 14 else V((x, y, p.z))
+        return q
+
+    deform(kit, fall)
+    lens = fall(V(lens))
+    y = -at(46)
+    for i, (dx, far) in enumerate(((-2, 16), (0.5, 24), (2.4, 12))):  # wires hang out of the open door
+        kit.pipe([(dx, y + 2, 47), (dx * 1.3, y - 4, 49 - i), (dx * 2, y - far * 0.5, 40), (dx * 3, y - far * 0.72, 24), (dx * 4, y - far * 0.9, 9 + i * 2), (dx * 5 + 5, y - far, 3.4), (dx * 5 + 16, y - far - 6, 2.6)], 0.62, "Dark", sides=6)
+    kit.box((-34, -31, 1.2), (-24.6, -13.5, 2.2), "Head", bevel=0.4, turn=("z", 24, (-30, -22, 0)))  # its cover
+    finish(kit, "Street lamp that was hit", lens, boxes=[[[-17, -17, 0], [17, 17, 5]], [[-10, -10, 0], [10, 10, 216]], [[-8, 0, 205], [30, 160, 330]]], extra={"lit": False})
+
+
+@maker
+def LampCrook():
+    kit = Kit("LampCrook", seed=7)
+    metal(kit, "Iron", "#161b18", 0.8, tile=120, strength=0.9)
+    kit.plain("Lamp", "#ffe3b8", 0.15, glow=LAMP_GLOW)
+    kit.plain("Bolt", "#4a4541", 0.6, 0.7)
+    kit.lathe((0, 0, 0), [(0, 0), (25, 0), (25, 5), (23.6, 6.4), (22.5, 7), (22.5, 21), (23.5, 22), (23.5, 24), (21, 27), (18.5, 34), (16.6, 44), (15.6, 56), (15.4, 66), (17, 68), (17.4, 70), (17, 72), (14, 75),
+                          (12.6, 82), (11.8, 96), (11.2, 112), (13, 114), (13.4, 116.5), (13, 119), (10.4, 122), (9.6, 127), (9.6, 130)], "Iron", sides=32)
+    for k in range(8):  # leaves of cast iron around the foot
+        a = math.tau * k / 8
+        c, s = math.cos(a), math.sin(a)
+        kit.pipe([(c * 23, s * 23, 24), (c * 20.6, s * 20.6, 32), (c * 18.0, s * 18.0, 44), (c * 16.6, s * 16.6, 58), (c * 17.6, s * 17.6, 66)], [2.6, 2.9, 2.3, 1.7, 1.0], "Iron", sides=8)
+        kit.box((c * 23.0 - 2.4, s * 23.0 - 2.4, 9), (c * 23.0 + 2.4, s * 23.0 + 2.4, 19), "Iron", bevel=1.2)
+    tube(kit, [(0, 0, 128), (0, 0, 250), (0, 0, 372)], [9.0, 7.6, 6.2], "Iron", sides=16, soft=5.6, flute=0, tall=120)
+    for k in range(16):  # ribs between the flutes
+        a = math.tau * k / 16
+        c, s = math.cos(a), math.sin(a)
+        kit.pipe([(c * 9.0, s * 9.0, 131), (c * 7.6, s * 7.6, 250), (c * 6.3, s * 6.3, 368)], [0.85, 0.75, 0.6], "Iron", sides=6)
+    kit.lathe((0, 0, 372), [(6.2, -3), (8.4, -2), (8.8, 0), (8.2, 2), (6.4, 4), (7.4, 9), (7.8, 11), (6, 14), (5, 18), (4.6, 24)], "Iron", sides=24)
+    bow = [(0, 0, 394), (0, 0, 440), (0, 0, 486)] + [(0, 60 - 60 * math.cos(a), 500 + 58 * math.sin(a)) for a in (math.pi * k / 14 for k in range(0, 15))] + [(0, 120, 492)]
+    kit.pipe(bow, [4.6, 4.1, 3.7] + [3.6 - 0.07 * k for k in range(15)] + [2.5], "Iron", sides=14)
+    curl = []
+    for k in range(26):  # the scroll in the crook
+        a, r = math.radians(200 - k * 21), 25 * (1 - k / 25) ** 0.8 + 3.0
+        curl.append((0, 34 + r * math.cos(a), 494 + r * math.sin(a)))
+    kit.pipe([(0, 1, 446), (0, 4, 468)] + curl, [1.8, 1.7] + [1.6 - 0.02 * k for k in range(26)], "Iron", sides=8)
+    kit.pipe([(0, 58, 557), (0, 62, 570), (0, 74, 574), (0, 78, 564), (0, 70, 562)], [1.6, 1.5, 1.3, 1.1, 0.9], "Iron", sides=8)
+    kit.lathe((0, 0, 372 + 36), [(4.4, -2), (6.2, -1), (6.4, 0), (6.2, 1), (4.4, 2)], "Iron", sides=20)
+    kit.lathe((0, 120, 0), [(2.6, 494), (3.6, 492), (3.8, 488), (3, 485), (5, 482), (9.5, 478), (14.5, 470), (17.4, 461), (18.4, 455), (18.4, 452.6), (17, 452), (15.6, 453)], "Iron", sides=32)
+    kit.lathe((0, 120, 0), [(15.4, 454), (15.8, 449), (15.2, 441), (13.2, 432), (10, 424), (6, 418.6), (2.4, 416.6), (0, 416.2)], "Lamp", sides=32)
+    kit.lathe((0, 120, 0), [(1.8, 417.6), (2, 416), (1.2, 414), (0, 413)], "Iron", sides=12)
+    finish(kit, "Bishop's crook street lamp", (0, 120, 434), boxes=[[[-25, -25, 0], [25, 25, 60]], [[-12, -12, 0], [12, 12, 560]]])
+
+
+# ---------------------------------------------------------------- run
+
+def main():
+    wanted = sys.argv[1:] or list(MAKERS)
+    for name in wanted:
+        MAKERS[name]()
+
+
+if __name__ == "__main__":
+    main()

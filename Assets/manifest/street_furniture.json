@@ -1,0 +1,682 @@
+[
+ {
+  "id": "Street/LampBent",
+  "kind": "static_mesh",
+  "title": "Street lamp that was hit",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LampBent/LampBent.glb",
+    "sha256": "245ae22cce6476ec1529813671d68aa90facffc507db14273af477e08a5c9140",
+    "bytes": 141636
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "sha256": "3afc5a540e81139785faedb4b41d8d62deec3e7b204f89187d9275cb990bc974",
+    "bytes": 193564
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "sha256": "df7242c4882f4408888d367e5723546b2d64e742e3b263f6e6843e67ec44ab7f",
+    "bytes": 55502
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_color.jpg",
+    "sha256": "912ec9fbc5f8e26550e9ba2685f7df6c4532a94b31044c3bc67927f626c2c0f7",
+    "bytes": 140146
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_orm.jpg",
+    "sha256": "b30eb127baba46bef4fb86c882eb2e9ba20faee557441faf409410a637662b00",
+    "bytes": 55007
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LampBent/LampBent.glb",
+  "materials": {
+   "Bolt": {
+    "tint": [
+     0.0685,
+     0.0595,
+     0.0529
+    ],
+    "roughness": 0.6,
+    "metallic": 0.7
+   },
+   "Dark": {
+    "tint": [
+     0.0052,
+     0.0056,
+     0.006
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "Foot": {
+    "color": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "orm": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Head": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.4746,
+     0.5043,
+     0.4968
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.7,
+    "metallic": 1.0
+   },
+   "Lamp": {
+    "tint": [
+     0.0742,
+     0.0782,
+     0.0723
+    ],
+    "roughness": 0.08,
+    "metallic": 0.0
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Pole_color.jpg",
+    "orm": "Street/FurniturePictures/Pole_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3840,
+  "box_cm": [
+   [
+    -37.0,
+    -39.7,
+    0.0
+   ],
+   [
+    49.9,
+    366.7,
+    406.5
+   ]
+  ],
+  "solid": true,
+  "lit": false,
+  "lens": [
+   31.9,
+   348.2,
+   292.9
+  ],
+  "boxes": [
+   [
+    [
+     -17,
+     -17,
+     0
+    ],
+    [
+     17,
+     17,
+     5
+    ]
+   ],
+   [
+    [
+     -10,
+     -10,
+     0
+    ],
+    [
+     10,
+     10,
+     216
+    ]
+   ],
+   [
+    [
+     -8,
+     0,
+     205
+    ],
+    [
+     30,
+     160,
+     330
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/LampCobra",
+  "kind": "static_mesh",
+  "title": "Street lamp with a cobra head",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LampCobra/LampCobra.glb",
+    "sha256": "9e4a6614fcc686ef41d152ddb15293510b75d06595627d0149e7a2ecaedc904d",
+    "bytes": 122852
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "sha256": "3afc5a540e81139785faedb4b41d8d62deec3e7b204f89187d9275cb990bc974",
+    "bytes": 193564
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "sha256": "df7242c4882f4408888d367e5723546b2d64e742e3b263f6e6843e67ec44ab7f",
+    "bytes": 55502
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_color.jpg",
+    "sha256": "912ec9fbc5f8e26550e9ba2685f7df6c4532a94b31044c3bc67927f626c2c0f7",
+    "bytes": 140146
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_orm.jpg",
+    "sha256": "b30eb127baba46bef4fb86c882eb2e9ba20faee557441faf409410a637662b00",
+    "bytes": 55007
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LampCobra/LampCobra.glb",
+  "materials": {
+   "Bolt": {
+    "tint": [
+     0.0685,
+     0.0595,
+     0.0529
+    ],
+    "roughness": 0.6,
+    "metallic": 0.7
+   },
+   "Dark": {
+    "tint": [
+     0.0052,
+     0.0056,
+     0.006
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "Foot": {
+    "color": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "orm": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Head": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.4746,
+     0.5043,
+     0.4968
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.7,
+    "metallic": 1.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8148,
+     0.5776
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     7.0,
+     4.4
+    ]
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Pole_color.jpg",
+    "orm": "Street/FurniturePictures/Pole_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3344,
+  "box_cm": [
+   [
+    -17.7,
+    -17.0,
+    0.0
+   ],
+   [
+    17.7,
+    147.5,
+    565.0
+   ]
+  ],
+  "solid": true,
+  "lens": [
+   0.0,
+   121.0,
+   549.0
+  ],
+  "boxes": [
+   [
+    [
+     -17,
+     -17,
+     0
+    ],
+    [
+     17,
+     17,
+     5
+    ]
+   ],
+   [
+    [
+     -10,
+     -10,
+     0
+    ],
+    [
+     10,
+     10,
+     560
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/LampCobraTall",
+  "kind": "static_mesh",
+  "title": "Street lamp with a cobra head, full size",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LampCobraTall/LampCobraTall.glb",
+    "sha256": "0d368b2b46e1f02b3f2df59d5e3a663fedcc2b4e8abff8e54580af41cb72092f",
+    "bytes": 122860
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "sha256": "3afc5a540e81139785faedb4b41d8d62deec3e7b204f89187d9275cb990bc974",
+    "bytes": 193564
+   },
+   {
+    "path": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "sha256": "df7242c4882f4408888d367e5723546b2d64e742e3b263f6e6843e67ec44ab7f",
+    "bytes": 55502
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_color.jpg",
+    "sha256": "912ec9fbc5f8e26550e9ba2685f7df6c4532a94b31044c3bc67927f626c2c0f7",
+    "bytes": 140146
+   },
+   {
+    "path": "Street/FurniturePictures/Pole_orm.jpg",
+    "sha256": "b30eb127baba46bef4fb86c882eb2e9ba20faee557441faf409410a637662b00",
+    "bytes": 55007
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LampCobraTall/LampCobraTall.glb",
+  "materials": {
+   "Bolt": {
+    "tint": [
+     0.0685,
+     0.0595,
+     0.0529
+    ],
+    "roughness": 0.6,
+    "metallic": 0.7
+   },
+   "Dark": {
+    "tint": [
+     0.0052,
+     0.0056,
+     0.006
+    ],
+    "roughness": 0.5,
+    "metallic": 0.0
+   },
+   "Foot": {
+    "color": "Street/FurniturePictures/PoleFoot_color.jpg",
+    "orm": "Street/FurniturePictures/PoleFoot_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "Head": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.4746,
+     0.5043,
+     0.4968
+    ],
+    "roughness": 1.0,
+    "normal_strength": 0.7,
+    "metallic": 1.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.8148,
+     0.5776
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     7.0,
+     4.4
+    ]
+   },
+   "Pole": {
+    "color": "Street/FurniturePictures/Pole_color.jpg",
+    "orm": "Street/FurniturePictures/Pole_orm.jpg",
+    "tint": [
+     1,
+     1,
+     1
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 3344,
+  "box_cm": [
+   [
+    -17.7,
+    -17.0,
+    0.0
+   ],
+   [
+    17.7,
+    241.5,
+    865.0
+   ]
+  ],
+  "solid": true,
+  "lens": [
+   0.0,
+   215.0,
+   849.0
+  ],
+  "boxes": [
+   [
+    [
+     -17,
+     -17,
+     0
+    ],
+    [
+     17,
+     17,
+     5
+    ]
+   ],
+   [
+    [
+     -10,
+     -10,
+     0
+    ],
+    [
+     10,
+     10,
+     860
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Street/LampCrook",
+  "kind": "static_mesh",
+  "title": "Bishop's crook street lamp",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_furniture.py",
+  "changes": "Made by us, with the CC0 textures green_metal_rust from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/LampCrook/LampCrook.glb",
+    "sha256": "50708d8ab64aa76c3e229f9802f963a7e9c52da1b29e2d3e8f6cf99cdf0186dd",
+    "bytes": 209428
+   },
+   {
+    "path": "Street/FurniturePictures/Metal_color.jpg",
+    "sha256": "8d1ce84ff713fb426109b5686018d816d0971e54e14fd7bd70c7dc80502bbb77",
+    "bytes": 240460
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+    "bytes": 477556,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+    "bytes": 357436,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/LampCrook/LampCrook.glb",
+  "materials": {
+   "Iron": {
+    "color": "Street/FurniturePictures/Metal_color.jpg",
+    "normal": "Surfaces/green_metal_rust/green_metal_rust_nor_gl_2k.jpg",
+    "orm": "Surfaces/green_metal_rust/green_metal_rust_arm_2k.jpg",
+    "tint": [
+     0.0141,
+     0.0192,
+     0.016
+    ],
+    "roughness": 0.8,
+    "normal_strength": 0.9,
+    "metallic": 1.0
+   },
+   "Lamp": {
+    "tint": [
+     1.0,
+     0.7682,
+     0.4793
+    ],
+    "roughness": 0.15,
+    "metallic": 0.0,
+    "glow": [
+     9.0,
+     7.0,
+     4.4
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 2048,
+  "triangles": 6048,
+  "box_cm": [
+   [
+    -25.5,
+    -25.5,
+    0.0
+   ],
+   [
+    25.5,
+    138.4,
+    575.1
+   ]
+  ],
+  "solid": true,
+  "lens": [
+   0,
+   120,
+   434
+  ],
+  "boxes": [
+   [
+    [
+     -25,
+     -25,
+     0
+    ],
+    [
+     25,
+     25,
+     60
+    ]
+   ],
+   [
+    [
+     -12,
+     -12,
+     0
+    ],
+    [
+     12,
+     12,
+     560
+    ]
+   ]
+  ]
+ }
+]
