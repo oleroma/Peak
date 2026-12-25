@@ -189,6 +189,16 @@ PeakCore::ShapeMesh WithPlainFinishes(PeakCore::ShapeMesh Source)
 }
 }
 
+const FPeakShape* PeakShapes::Card()
+{
+	const auto Make = []
+	{
+		const PeakCore::Vec3 Out(0, 1, 0);
+		return PeakCore::ShapeMesh{{{{-50, 0, -50}, Out, 0, 1}, {{50, 0, -50}, Out, 1, 1}, {{50, 0, 50}, Out, 1, 0}, {{-50, 0, 50}, Out, 0, 0}}, {{0, {0, 2, 1, 0, 3, 2}}}};
+	};
+	return PeakShapesDetail::Find(900, TEXT("card"), Make);
+}
+
 const FPeakShape* PeakShapes::Weapon(PeakCore::WeaponId Id)
 {
 	return PeakShapesDetail::Find(static_cast<int32>(Id), TEXT("weapon"), [Id] { return PeakShapesDetail::GunOf(Id).Whole; });

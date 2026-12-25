@@ -1,0 +1,1 @@
+"""Papers, signs and lettering."""
