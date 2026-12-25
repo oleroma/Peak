@@ -69,6 +69,8 @@ public:
 	double Range(double lo, double hi) { return lo + (hi - lo) * Unit(); }
 	bool Chance(double p) { return Unit() < p; }
 	int Index(int count) { return std::min(static_cast<int>(Unit() * count), count - 1); }
+	/** As if so many numbers had been drawn. */
+	void Skip(uint64_t count) { State += count * 0x9E3779B97F4A7C15ull; }
 
 private:
 	uint64_t State;
