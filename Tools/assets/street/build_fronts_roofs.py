@@ -1565,8 +1565,8 @@ def picture_silver():
     wide, mid, fine, brush = noise(s, 120, 900, 1.3, 111), noise(s, 14, 160, 1.2, 112), noise(s, 3, 14, 0.6, 113), noise(s, 3, 60, 0.9, 114, (9, 1))
     v = (1 - (numpy.arange(s) + 0.5) / s)[:, None] * 3
     lap = v % 1.0
-    worn = ramp(noise(s, 4, 220, 1.35, 115) + 0.5 * numpy.exp(-numpy.minimum(lap, 1 - lap) / 0.03) + 0.35 * wide, 0.72, 0.95)
-    c = numpy.ones((s, s, 3)) * [0.56, 0.57, 0.575] * (1 + 0.08 * wide + 0.05 * mid + 0.05 * brush)[..., None]
+    worn = ramp(noise(s, 3, 420, 1.75, 115) + 0.10 * fine + 0.75 * numpy.exp(-numpy.minimum(lap, 1 - lap) / 0.022) + 0.45 * wide, 1.02, 1.22)
+    c = numpy.ones((s, s, 3)) * [0.60, 0.61, 0.615] * (1 + 0.08 * wide + 0.05 * mid + 0.05 * brush)[..., None]
     dirt = ramp(-wide + 0.6 * mid, 0.0, 1.3)
     c = mixed(c, [0.40, 0.385, 0.36], dirt * 0.6)
     c = mixed(c, under, worn)
@@ -1717,8 +1717,8 @@ def water_tank(name, seed, radius, high, legs, spread, roof, title, tint=None, r
     slope = math.atan2(radius * 0.50, radius)
     y_hatch = radius * 0.60
     z_hatch = top - 3.5 + radius * 0.50 * (1 - (y_hatch - 16) / (radius + 14 - 16))
-    kit.box((-34, y_hatch - 36, z_hatch - 3), (34, y_hatch + 36, z_hatch + 13), "Roof", bevel=1.0, turn=("x", -math.degrees(slope), (0, y_hatch, z_hatch)), grain="y")
-    kit.box((-38, y_hatch - 40, z_hatch + 13.2), (38, y_hatch + 40, z_hatch + 17), "Zinc", bevel=0.8, turn=("x", -math.degrees(slope), (0, y_hatch, z_hatch)), grain="y")
+    kit.box((-28, y_hatch - 28, z_hatch - 14), (28, y_hatch + 28, z_hatch + 9), "Roof", bevel=1.0, turn=("x", -math.degrees(slope), (0, y_hatch, z_hatch)), grain="y")
+    kit.box((-30, y_hatch - 30, z_hatch + 7), (30, y_hatch + 30, z_hatch + 11.5), "Zinc", bevel=0.8, turn=("x", -math.degrees(slope), (0, y_hatch, z_hatch)), grain="y")
     # The ladder on the side of the street.
     y = radius + 17
     way = 44.0
@@ -1764,6 +1764,628 @@ def FrontWaterTank():
 @model
 def FrontWaterTankLow():
     water_tank("FrontWaterTankLow", 52, 150.0, 300.0, 96.0, 102.0, "wood", "Lower wooden water tank", tint=[1.10, 0.93, 0.76], roof_sides=12)
+
+
+def blob(x, y, wide, deep, r, points=22, rough=0.10):
+    """A patch with an uneven edge, seen from above."""
+    out = []
+    for k in range(points):
+        a = 2 * math.pi * k / points
+        c, s_ = math.cos(a), math.sin(a)
+        k_ = max(abs(c), abs(s_)) ** 0.75  # between a circle and a square
+        out.append((x + wide / 2 * c / k_ * (1 + r.uniform(-rough, rough)), y + deep / 2 * s_ / k_ * (1 + r.uniform(-rough, rough))))
+    return out
+
+
+def deck(kit, slot, waves=0.9, seed=1):
+    """A tile of 300 x 300 in three strips along x; each lies half a centimetre over the next. Flat at its borders."""
+    r = random.Random(seed)
+    lumps = [(r.uniform(-110, 110), r.uniform(-110, 110), r.uniform(25, 60), r.uniform(-1, 1) * waves) for _ in range(7)]
+    bm = bmesh.new()
+    for strip in range(3):
+        y0 = -150 + 100 * strip + 50 if False else -150 + 100 * strip
+        # The laps lie at y = -100, 0 and 100 like those of the picture; the first strip is cut in two by the tile's border.
+        for a, b, top in (((-150, -100, 0.25),) if strip == 0 else ((-100, 0, 0.5),) if strip == 1 else ((0, 100, 0.5), (100, 150, 0.5))):
+            n, m = 14, max(2, round((b - a) / 20))
+            grid = []
+            for j in range(m + 1):
+                y = a + (b - a) * j / m
+                row = []
+                for i in range(n + 1):
+                    x = -150 + 300 * i / n
+                    fade = max(0.0, 1 - abs(x) / 150) ** 0.5 * max(0.0, 1 - abs(y) / 150) ** 0.5
+                    z = sum(h * math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * w * w)) for cx, cy, w, h in lumps) * fade
+                    fall = top * (1 - (y - math.floor(y / 100 + (1e-6 if j < m else -1e-6)) * 100) / 100)
+                    row.append(bm.verts.new((x, y, z + fall)))
+                grid.append(row)
+            for p, q in zip(grid, grid[1:]):
+                for i in range(n):
+                    bm.faces.new((p[i], p[i + 1], q[i + 1], q[i]))
+            if a > -150:  # the edge of the strip above
+                low = [bm.verts.new((v.co.x, v.co.y, v.co.z - top - 0.05)) for v in grid[0]]
+                for i in range(n):
+                    bm.faces.new((low[i], low[i + 1], grid[0][i + 1], grid[0][i]))
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.z < -1e-3 or abs(f.normal.z) < 1e-2 and f.normal.y > 0:
+            f.normal_flip()
+    return street._add_open(kit, bm, slot, smooth=True)
+
+
+def deck_patches(kit, iron, r, places):
+    """Mended spots: a smear of black tar, on it a piece of new paper."""
+    for x, y, wide, deep, paper in places:
+        iron.outline(blob(x, y, wide + 16, deep + 16, r, 26, 0.12), -0.5, 0.95, "Smear", "z")
+        if paper:
+            w, d, t = wide / 2, deep / 2, math.radians(r.uniform(-7, 7))
+            turn = lambda p: (x + p[0] * math.cos(t) - p[1] * math.sin(t), y + p[0] * math.sin(t) + p[1] * math.cos(t))
+            iron.outline([turn(p) for p in ((-w, -d), (w * 0.1, -d * 1.03), (w, -d), (w * 1.02, d * 0.2), (w, d), (-w * 0.2, d * 0.98), (-w, d))], -0.4, 1.45, "Patch", "z", 0.25)
+
+
+def deck_model(name, seed, surface, patches=(), drain=None, title="Roof of tar paper, 300 x 300"):
+    kit = fronts.Kit(name, seed)
+    own(kit, "Deck", surface, 300)
+    deck(kit, "Deck", seed=seed)
+    if patches or drain:
+        kit.plain("Smear", "#1b1a1a", 0.42)
+        kit.use("Patch", "clean_asphalt", tile=210, tint=[0.55, 0.54, 0.53] if surface == "tar" else [0.8, 0.79, 0.78])
+        own(kit, "Rust", "rust", 120)
+        iron = Iron(kit, ["Smear", "Patch", "Rust"], 210, seed)
+        deck_patches(kit, iron, kit.random, patches)
+        if drain:
+            x, y = drain
+            iron.outline(blob(x, y, 78, 74, kit.random, 26, 0.08), -0.6, 0.85, "Smear", "z")
+            iron.run(circle(16, 1.2, 24, x, y), flat_bar(5.0, 1.6, 0.4), "Rust", (0, 0, 1), closed=True)
+            for k in range(12):
+                a = k * math.pi / 6
+                iron.run([(x + 13.5 * math.cos(a), y + 13.5 * math.sin(a), 1.2), (x + 11.5 * math.cos(a), y + 11.5 * math.sin(a), 8.5), (x + 5 * math.cos(a), y + 5 * math.sin(a), 13), (x, y, 13.8)], flat_bar(1.4, 1.0, 0.2), "Rust", (0, 0, 1) if False else (math.cos(a), math.sin(a), 0.3))
+        iron.done()
+    done(kit, title, lods=[1.0])
+
+
+@model
+def FrontRoofDeck():
+    deck_model("FrontRoofDeck", 61, "tar")
+
+
+@model
+def FrontRoofDeckPatched():
+    deck_model("FrontRoofDeckPatched", 62, "tar", [(-62, 38, 92, 58, True), (58, -72, 46, 70, True), (84, 92, 34, 28, False)], title="Roof of tar paper with mended spots, 300 x 300")
+
+
+@model
+def FrontRoofDeckDrain():
+    deck_model("FrontRoofDeckDrain", 63, "tar", [(-88, -84, 60, 44, True), (-20, 104, 74, 22, False)], (52, 18), title="Roof of tar paper with a drain, 300 x 300")
+
+
+@model
+def FrontRoofDeckSilver():
+    deck_model("FrontRoofDeckSilver", 61, "silver", title="Silver painted roof, 300 x 300")
+
+
+@model
+def FrontRoofDeckSilverPatched():
+    deck_model("FrontRoofDeckSilverPatched", 64, "silver", [(42, 56, 104, 62, True), (-84, -70, 40, 46, False), (66, -96, 58, 40, True)], title="Silver painted roof with mended spots, 300 x 300")
+
+
+def coping_clay(kit, z, length):
+    """Glazed clay, humped so that the rain runs off, each piece with a collar over the next."""
+    n = 5
+    for i in range(n):
+        x0, x1 = -length / 2 + length * i / n, -length / 2 + length * (i + 1) / n
+        r = kit.random
+        dz, dy = r.uniform(-0.35, 0.35), r.uniform(-0.4, 0.4)
+        shape = lambda k, up: [(-15 - 20.5 * k + dy, z - 1.5 + dz), (-15 - 20.5 * k + dy, z + 3.6 * k + up + dz), (-15 - 12 * k + dy, z + 6.6 * k + up + dz), (-15 + dy, z + 9.2 * k + up + dz), (-15 + 12 * k + dy, z + 6.6 * k + up + dz), (-15 + 20.5 * k + dy, z + 3.6 * k + up + dz), (-15 + 20.5 * k + dy, z - 1.5 + dz)]
+        kit.profile(shape(1.0, 0), x0 + 0.15, x1 - 0.15, "Coping", axis="x", bevel=0.7, segments=2, grain="x", shift="random")
+        kit.profile(shape(1.07, 0.7), x0 + 0.05, x0 + 7.5, "Coping", axis="x", bevel=0.6, segments=2, grain="x", shift="random")
+
+
+def coping_stone(kit, z, length):
+    n = 3
+    for i in range(n):
+        x0, x1 = -length / 2 + length * i / n, -length / 2 + length * (i + 1) / n
+        dz, dy = kit.random.uniform(-0.3, 0.3), kit.random.uniform(-0.5, 0.5)
+        kit.profile([(-36 + dy, z + dz), (-36 + dy, z + 6.5 + dz), (5.5 + dy, z + 8.6 + dz), (5.5 + dy, z + dz)], x0 + 0.35, x1 - 0.35, "Coping", axis="x", bevel=0.7, segments=2, grain="x", shift="random")
+
+
+def flashing(kit, length, high, seed, y=-30.0, way=-1):
+    """Black paper glued up the foot of a wall: a bevel in the corner, an uneven upper edge under a tin strip."""
+    r = random.Random(seed)
+    n = 16
+    tops = [high + r.uniform(-1.5, 1.5) for _ in range(n + 1)]
+    tops[0] = tops[-1] = high
+    bm = bmesh.new()
+    ends = {}
+    rows = []
+    for i in range(n + 1):
+        x = -length / 2 + length * i / n
+        swell = r.uniform(0, 0.5) if 0 < i < n else 0.2
+        rows.append([bm.verts.new(p) for p in ((x, y + way * 13, 0.1), (x, y + way * 9, 2.0), (x, y + way * (2.2 + swell), 11), (x, y + way * (1.0 + swell), tops[i] * 0.6), (x, y + way * 0.8, tops[i]), (x, y - way * 0.5, tops[i] + 0.3))])
+    for a, b in zip(rows, rows[1:]):
+        for k in range(len(a) - 1):
+            bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+    kit.sheet(bm, (0, way, 0.4), "Tar")
+    return tops
+
+
+def parapet(name, seed, coping, title, slot_brick="medieval_red_brick"):
+    kit = fronts.Kit(name, seed)
+    kit.brick("Brick", slot_brick, tint=[0.86, 0.82, 0.80])
+    kit.use("Tar", "clean_asphalt", tile=210, tint=[0.42, 0.41, 0.41], roughness=0.8)
+    if coping == "clay":
+        own(kit, "Coping", "iron", 90, tint=[0.50, 0.27, 0.17], normal_strength=0.4, roughness=0.85)
+    else:
+        kit.use("Coping", "concrete_wall_003", tile=240, tint=[0.62, 0.64, 0.66])
+    own(kit, "Zinc", "zinc", 110)
+    length, high = 15 * fronts.BRICK, 15 * fronts.ROW
+    half = length / 2
+    kit.quad([(-half, 0, 0), (half, 0, 0), (half, 0, high), (-half, 0, high)], (0, 1, 0), "Brick")
+    kit.quad([(-half, -30, 0), (half, -30, 0), (half, -30, high), (-half, -30, high)], (0, -1, 0), "Brick")
+    kit.quad([(-half, 0, high), (half, 0, high), (half, -30, high), (-half, -30, high)], (0, 0, 1), "Brick")
+    for x, way in ((-half, -1), (half, 1)):
+        kit.quad([(x, 0, 0), (x, -30, 0), (x, -30, high), (x, 0, high)], (way, 0, 0), "Brick")
+    (coping_clay if coping == "clay" else coping_stone)(kit, high, length)
+    flashing(kit, length, 44.0, seed)
+    iron = Iron(kit, ["Zinc"], 110, seed)
+    iron.bar((-half, -30.9, 43.4), (half, -30.9, 43.4), 3.2, 0.5, "Zinc", broad=(0, 1, 0), parts=6, bow=0.35)
+    for i in range(8):
+        iron.rivet((-half + length * (i + 0.5) / 8, -31.2, 43.4), (0, -1, 0), 0.7, "Zinc")
+    iron.done()
+    done(kit, title, lods=[1.0, 0.4])
+
+
+@model
+def FrontParapetSide():
+    parapet("FrontParapetSide", 65, "clay", "Parapet of brick with clay coping")
+
+
+@model
+def FrontParapetSideStone():
+    parapet("FrontParapetSideStone", 66, "stone", "Parapet of brick with stone coping")
+
+
+@model
+def FrontRoofBulkhead():
+    """The house over the stairs: the door looks to the street (y), its roof falls with the stairs."""
+    kit = fronts.Kit("FrontRoofBulkhead", 67)
+    kit.brick("Brick", "medieval_red_brick", tint=[0.84, 0.80, 0.78])
+    kit.use("Tar", "clean_asphalt", tile=210, tint=[0.45, 0.44, 0.44], roughness=0.85)
+    own(kit, "Door", "iron", 230, tint=[0.15, 0.17, 0.165], normal_strength=0.35)
+    own(kit, "Zinc", "zinc", 110)
+    kit.plain("Glow", "#ffe6c0", 0.35, glow=LAMPLIGHT)
+    w, back, front = 130.0, -180.0, 180.0
+    top, low, knee = 40 * fronts.ROW, 18 * fronts.ROW, 62.0
+    door = (-47, 20.32, 47, 20.32 + 209)
+    kit.wall(-w, 0, w, top, [door], "Brick", depth=16, y=front)
+    side = [(front, 0), (front, top), (knee, top), (back, low), (back, 0)]
+    for x, way in ((-w, -1), (w, 1)):
+        kit.quad([(x, y, z) for y, z in side], (way, 0, 0), "Brick")
+    kit.quad([(-w, back, 0), (w, back, 0), (w, back, low), (-w, back, low)], (0, -1, 0), "Brick")
+    # Its roof: boards under tar paper with a tin edge all around.
+    over = 9.0
+    slope = (top - low) / (knee - back)
+    for a, b, za, zb in ((knee, front + over, top, top), (back - over, knee, low - slope * over, top)):
+        kit.profile([(a, za - 0.5), (b, zb - 0.5), (b, zb + 6.0), (a, za + 6.0)], -w - over, w + over, "Tar", axis="x", bevel=0.5)
+        for x in (-w - over, w + over):
+            kit.profile([(a, za - 5.0), (b, zb - 5.0), (b, zb + 7.0), (a, za + 7.0)], x - 0.5, x + 0.5, "Zinc", axis="x", bevel=0.2, grain="y")
+    kit.box((-w - over - 0.4, front + over - 0.4, top - 5), (w + over + 0.4, front + over + 0.6, top + 7), "Zinc", bevel=0.2, grain="x")
+    kit.box((-w - over - 0.4, back - over - 0.6, low - slope * over - 5), (w + over + 0.4, back - over + 0.4, low - slope * over + 7), "Zinc", bevel=0.2, grain="x")
+    # Black paper up the foot of the walls.
+    iron = Iron(kit, ["Zinc", "Door", "Tar"], 120, 67)
+    r = kit.random
+    def skirt(p, q, out, high, corners=(1, 1)):
+        p, q, out = V(p), V(q), V(out)
+        along = (q - p).normalized()
+        bm, rows, n = bmesh.new(), [], 12
+        for i in range(n + 1):
+            c = p.lerp(q, i / n)
+            h = high + (r.uniform(-2.0, 2.0) if 0 < i < n else 0)
+            wide = -corners[0] if i == 0 else corners[1] if i == n else 0  # mitred where two walls meet
+            rows.append([bm.verts.new(c + out * o + along * (wide * max(o, 0)) + V((0, 0, z))) for o, z in ((12, 0.1), (8, 2.2), (2.0, 11), (0.9, h * 0.6), (0.7, h), (-0.4, h + 0.3))])
+        for a, b in zip(rows, rows[1:]):
+            for k in range(5):
+                bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+        kit.sheet(bm, tuple(out + V((0, 0, 0.4))), "Tar")
+        iron.bar(p + out * 1.0 + V((0, 0, high - 0.6)), q + out * 1.0 + V((0, 0, high - 0.6)), 3.0, 0.5, "Zinc", broad=out, parts=4, bow=0.3)
+    skirt((-w, front, 0), (door[0] - 6, front, 0), (0, 1, 0), 34, (1, 0))
+    skirt((door[2] + 6, front, 0), (w, front, 0), (0, 1, 0), 34, (0, 1))
+    skirt((-w, back, 0), (w, back, 0), (0, -1, 0), 34)
+    skirt((-w, back, 0), (-w, front, 0), (-1, 0, 0), 34)
+    skirt((w, back, 0), (w, front, 0), (1, 0, 0), 34)
+    # Sill, frame, the steel door with its plates, hinges and pull.
+    kit.box((door[0] - 6, front - 22, 0), (door[2] + 6, front + 9, 17.5), "Tar", bevel=1.0)
+    kit.box((door[0] - 7, front - 20, 17), (door[2] + 7, front + 11, 20.6), "Zinc", bevel=0.8, grain="x")
+    kit.frame(door[0], door[1], door[2], door[3], front - 15, front - 3, 5.5, "Door", bevel=0.6, bottom=0)
+    x0, x1, z0, z1, y = door[0] + 5.8, door[2] - 5.8, door[1] + 0.8, door[3] - 5.8, front - 6.5
+    kit.box((x0, y - 4.5, z0), (x1, y, z1), "Door", bevel=0.35)
+    kit.box((x0 + 1, y - 1, z0 + 1), (x1 - 1, y + 0.35, z0 + 26), "Zinc", bevel=0.12, grain="x")
+    kit.panel(x0 + 9, z0 + 40, x1 - 9, z0 + 96, y, "Door", depth=0.8, edge=1.4)
+    kit.panel(x0 + 9, z0 + 106, x1 - 9, z1 - 12, y, "Door", depth=0.8, edge=1.4)
+    for z in (z0 + 22, z0 + 100, z1 - 24):
+        iron.rod([(x0 - 0.6, y + 0.9, z - 6), (x0 - 0.6, y + 0.9, z + 6)], 1.1, "Zinc", 8)
+    iron.plate((x1 - 8, y, z0 + 98), (0, 1, 0), 6, 22, 0.5, "Zinc")
+    iron.rod(rounded([(x1 - 8, y + 0.3, z0 + 91), (x1 - 8, y + 5, z0 + 91), (x1 - 8, y + 5, z0 + 105), (x1 - 8, y + 0.3, z0 + 105)], 2.5, 3), 0.9, "Zinc", 8)
+    iron.rivet((x1 - 8, y + 0.4, z0 + 116), (0, 1, 0), 1.8, "Zinc", 1.0, 10)
+    # A lamp in a cage over the door, its pipe along the wall.
+    lz = door[3] + 24
+    iron.run([(0, front, lz), (0, front + 3, lz)], round_bar(7.5, 16), "Zinc", (0, 0, 1))
+    iron.rod(rounded([(0, front + 2, lz), (0, front + 14, lz), (0, front + 14, lz - 9)], 5, 4), 1.4, "Zinc", 10)
+    iron.run([(0, front + 14, lz - 6), (0, front + 14, lz - 8), (0, front + 14, lz - 12)], round_bar(1, 14), "Zinc", (0, 1, 0), scale=[2.5, 5.2, 5.2])
+    kit.lathe((0, front + 14, lz - 12), [(4.2, 0.2), (4.6, -4), (4.4, -10), (3.0, -14), (0, -15.4)], "Glow", sides=16)
+    for k in range(6):
+        a = k * math.pi / 3
+        c, d = math.cos(a), math.sin(a)
+        iron.rod([(5.4 * c, front + 14 + 5.4 * d, lz - 11.5), (5.6 * c, front + 14 + 5.6 * d, lz - 22), (3.4 * c, front + 14 + 3.4 * d, lz - 28), (0, front + 14, lz - 29.5)], 0.28, "Zinc", 5)
+    for z in (lz - 16, lz - 22):
+        iron.run(circle(5.6, z, 16, 0, front + 14), round_bar(0.28, 5), "Zinc", (0, 0, 1), closed=True)
+    iron.rod(rounded([(7, front + 1.3, lz), (84, front + 1.3, lz), (84, front + 1.3, 30), (84, front + 20, 6), (84, front + 40, 1.4)], 7, 4), 1.1, "Zinc", 8)
+    for z in (60, 130, 200):
+        iron.plate((84, front + 0.4, z), (0, 1, 0), 6, 2.0, 2.0, "Zinc")
+    iron.rod([(-70, 20, top - 2), (-70, 20, top + 46)], 5.0, "Zinc", 14)  # an air pipe with its collar
+    iron.run([(-70, 20, top + 5), (-70, 20, top + 8), (-70, 20, top + 20)], round_bar(1, 14), "Tar", (0, 1, 0), scale=[13, 8.5, 5.7])
+    iron.done()
+    done(kit, "House over the stairs on a roof", lods=[1.0, 0.45, 0.2])
+
+
+def fan_guard(iron, x, y, z, radius, slot, rings=6, spokes=8, rise=3.0, thin=0.22):
+    """The wire guard over a fan."""
+    for k in range(1, rings + 1):
+        q = radius * k / rings
+        iron.run(circle(q, z + rise * (1 - (k / rings) ** 2), max(12, round(q * 0.7)), x, y), round_bar(thin, 4), slot, (0, 0, 1), closed=True)
+    for k in range(spokes):
+        a = 2 * math.pi * k / spokes
+        iron.run([(x + radius * t * math.cos(a), y + radius * t * math.sin(a), z + 0.3 + rise * (1 - t * t)) for t in (0.05, 0.4, 0.75, 1.0)], round_bar(thin * 1.3, 4), slot, (0, 0, 1) if False else (-math.sin(a), math.cos(a), 0))
+
+
+def fan_blades(iron, x, y, z, radius, slot, count=4):
+    for k in range(count):
+        a = 2 * math.pi * k / count + 0.3
+        c, d = V((math.cos(a), math.sin(a), 0)), V((-math.sin(a), math.cos(a), 0))
+        iron.run([V((x, y, z)) + c * 5, V((x, y, z)) + c * radius * 0.55 + d * 2, V((x, y, z)) + c * radius * 0.93 + d * 5], flat_bar(radius * 0.5, 0.5, 0.1), slot, (V((0, 0, 1)) + d * 0.55).normalized(), scale=[0.55, 0.9, 1.0])
+    iron.run([(x, y, z - 5), (x, y, z + 3), (x, y, z + 4)], round_bar(1.0, 12), slot, (0, 1, 0), scale=[7, 7, 5])
+
+
+def condenser(kit, iron, x, y, z, wide, deep, high, turn=0.0):
+    """An air unit with a fan on its top: corner posts, coils behind bars, a lid with a round opening."""
+    hw, hd = wide / 2, deep / 2
+    kit.box((x - hw + 2, y - hd + 2, z), (x + hw - 2, y + hd - 2, z + 6), "Case", bevel=0.6)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            iron.run([(x + sx * (hw - 3), y + sy * (hd - 3), z + 5), (x + sx * (hw - 3), y + sy * (hd - 3), z + high - 5)], flat_bar(6.4, 6.4, 1.2), "Case", (0, 1, 0))
+    kit.quad([(x - hw + 5, y + hd - 4, z + 5), (x + hw - 5, y + hd - 4, z + 5), (x + hw - 5, y + hd - 4, z + high - 5), (x - hw + 5, y + hd - 4, z + high - 5)], (0, 1, 0), "Fins")
+    kit.quad([(x - hw + 5, y - hd + 4, z + 5), (x + hw - 5, y - hd + 4, z + 5), (x + hw - 5, y - hd + 4, z + high - 5), (x - hw + 5, y - hd + 4, z + high - 5)], (0, -1, 0), "Fins")
+    kit.quad([(x - hw + 4, y - hd + 5, z + 5), (x - hw + 4, y + hd - 5, z + 5), (x - hw + 4, y + hd - 5, z + high - 5), (x - hw + 4, y - hd + 5, z + high - 5)], (-1, 0, 0), "Fins")
+    kit.box((x + hw - 5, y - hd + 5, z + 5), (x + hw - 0.8, y + hd - 5, z + high - 5), "Case", bevel=0.5)  # the side with the switches
+    kit.box((x + hw - 1, y - hd * 0.5, z + high * 0.45), (x + hw + 0.3, y + hd * 0.62, z + high * 0.86), "Case", bevel=0.4)
+    n = max(5, round((high - 12) / 7))
+    for i in range(n):
+        h = z + 8 + (high - 16) * i / (n - 1)
+        for s_ in (-1, 1):
+            iron.bar((x - hw + 5, y + s_ * (hd - 1.4), h), (x + hw - 5, y + s_ * (hd - 1.4), h), 1.1, 0.35, "Case", broad=(0, s_ * 0.5, 1), bow=0.15, parts=2)
+        iron.bar((x - hw + 1.4, y - hd + 5, h), (x - hw + 1.4, y + hd - 5, h), 1.1, 0.35, "Case", broad=(-0.5, 0, 1), bow=0.15, parts=2)
+    # Lid with a hole: a ring between the square and the circle.
+    radius, bm = min(hw, hd) - 7, bmesh.new()
+    m = 48
+    lid = []
+    for r_, h, square in ((radius, -3, False), (radius, 0.6, False), (radius + 1.6, 1.2, False), (1.0, 0.6, True), (1.04, 0.0, True), (1.04, -5.0, True), (1.0, -5.2, True)):
+        ring = []
+        for k in range(m):
+            a = 2 * math.pi * (k + 0.5) / m
+            c, d = math.cos(a), math.sin(a)
+            if square:
+                t = 1 / max(abs(c), abs(d))
+                ring.append(bm.verts.new((x + c * t * hw * r_, y + d * t * hd * r_, z + high + h)))
+            else:
+                ring.append(bm.verts.new((x + c * r_, y + d * r_, z + high + h)))
+        lid.append(ring)
+    for a, b in zip(lid, lid[1:]):
+        for k in range(m):
+            bm.faces.new((a[k], a[(k + 1) % m], b[(k + 1) % m], b[k]))
+    kit.add(bm, "Case", shift="random")
+    kit.quad([(x - hw + 6, y - hd + 6, z + high - 16), (x + hw - 6, y - hd + 6, z + high - 16), (x + hw - 6, y + hd - 6, z + high - 16), (x - hw + 6, y + hd - 6, z + high - 16)], (0, 0, 1), "Dark")
+    fan_blades(iron, x, y, z + high - 8, radius, "Dark")
+    fan_guard(iron, x, y, z + high + 0.6, radius + 0.8, "Zinc", rings=8, spokes=8)
+
+
+def lagged(kit, iron, points, radius, slot="Dark"):
+    """A pipe in black foam."""
+    iron.rod(rounded(points, 9, 4), radius, slot, 8, broad=(0.2, 0.9, 0.3))
+
+
+def air_kit(name, seed):
+    kit = fronts.Kit(name, seed)
+    own(kit, "Case", "iron", 170, tinted=True, tint=[0.80, 0.79, 0.73], normal_strength=0.2)
+    own(kit, "Fins", "fins", 24)
+    own(kit, "Zinc", "zinc", 110)
+    own(kit, "Rust", "rust", 120)
+    kit.plain("Dark", "#131313", 0.7)
+    return kit, Iron(kit, ["Case", "Zinc", "Rust", "Dark"], 150, seed)
+
+
+@model
+def FrontRoofHvac():
+    """Two air units on steel feet with their pipes and switch boxes."""
+    kit, iron = air_kit("FrontRoofHvac", 71)
+    r = kit.random
+    for i, (x, high, y) in enumerate(((-66, 98, 0), (62, 84, 6))):
+        for yy in (-32, 32):
+            iron.run([(x - 60, y + yy, 9), (x + 60, y + yy, 9)], i_beam(8, 14, 1.0, 0.8), "Rust" if yy > 0 else "Zinc", (0, 0, 1))
+            for xx in (-50, 50):
+                iron.run([(x + xx, y + yy, -0.5), (x + xx, y + yy, 2)], flat_bar(22, 22, 1.0), "Dark", (0, 1, 0))
+        condenser(kit, iron, x, y, 16.5, 104, 84, high)
+        side = x + 52
+        lagged(kit, iron, [(side, y - 22, 30), (side + 9, y - 22, 30), (side + 9, y - 22, 7), (side + 9, -86, 7), (side + 9, -86, -4)], 2.6)
+        lagged(kit, iron, [(side, y - 30, 27), (side + 5, y - 30, 27), (side + 5, y - 30, 5), (side + 5, -80, 5), (side + 5, -80, -4)], 1.2, "Zinc")
+    # A switch box on a post, wired to both.
+    for z0 in (0,):
+        iron.run([(-3, -56, 0), (-3, -56, 118)], angle_iron(5, 0.6), "Zinc", (0, 1, 0))
+    kit.box((-16, -54, 78), (10, -42, 114), "Case", bevel=0.8)
+    kit.box((-15, -42.6, 79), (9, -41.2, 113), "Case", bevel=0.4)
+    iron.rod(rounded([(6, -42, 98), (6, -38, 98), (6, -38, 90)], 2, 3), 0.8, "Rust", 6)
+    iron.rod(rounded([(-10, -48, 78), (-10, -48, 40), (-14, -40, 40)], 7, 4), 1.2, "Zinc", 8)
+    iron.rod(rounded([(4, -48, 78), (4, -48, 48), (10, -36, 48)], 7, 4), 1.2, "Zinc", 8)
+    iron.rod(rounded([(-3, -50, 78), (-3, -50, 5), (-3, -120, 5), (-3, -120, -3)], 6, 4), 1.6, "Zinc", 8)
+    iron.done()
+    done(kit, "Two air units on a roof", lods=[1.0, 0.4, 0.15])
+
+
+@model
+def FrontRoofAirHandler():
+    """A large unit with rain hoods and a duct that goes down through the roof."""
+    kit, iron = air_kit("FrontRoofAirHandler", 72)
+    r = kit.random
+    for y in (-52, 52):
+        iron.run([(-150, y, 13), (150, y, 13)], i_beam(12, 22, 1.4, 0.9), "Rust", (0, 0, 1))
+        for x in (-130, 0, 130):
+            iron.run([(x, y, -0.5), (x, y, 2.4)], flat_bar(30, 30, 1.4), "Dark", (0, 1, 0))
+    kit.box((-140, -60, 24), (112, 60, 142), "Case", bevel=1.4, segments=2, shift="random")
+    kit.box((-143, -63, 142), (115, 63, 147), "Case", bevel=1.0, shift="random")
+    kit.box((-141, -61, 22), (113, 61, 30), "Zinc", bevel=0.8)
+    for s_ in (-1, 1):  # doors with their handles, on both sides
+        for x0, x1 in ((-134, -76), (-70, -12), (-6, 46), (52, 106)):
+            a, b = (59.8, 61.4) if s_ > 0 else (-61.4, -59.8)
+            kit.box((x0, a, 34), (x1, b, 136), "Case", bevel=0.5, shift="random")
+            for z in (54, 116):
+                iron.bar((x1 - 7, s_ * 62.2, z - 4), (x1 - 7, s_ * 62.2, z + 4), 2.2, 1.6, "Dark", broad=(0, 1, 0))
+        kit.box((-128, 61 if s_ > 0 else -62, 60), (-82, 62 if s_ > 0 else -61, 126), "Fins", bevel=0.2)
+    # Rain hoods at the end, slats below them.
+    for z in (52, 88, 124):
+        kit.profile([(-140, z + 14), (-140, z - 10), (-172, z - 16), (-172, z - 10)], -54, 54, "Zinc", axis="y", bevel=0.4)
+    for x in (-88, 60):
+        radius = 34
+        kit.lathe((x, 0, 146.5), [(radius + 4, 0), (radius + 4, 12), (radius + 1, 14), (radius, 14), (radius, 2), (0, 1)], "Zinc", sides=32)
+        fan_blades(iron, x, 0, 153, radius - 1, "Dark", 5)
+        fan_guard(iron, x, 0, 160.6, radius + 1, "Zinc", rings=8, spokes=8, rise=4)
+    # The duct: out of the end, an elbow, down.
+    rows = [((112, 0, 88), (1, 0, 0)), ((140, 0, 88), (1, 0, 0)), ((160, 0, 84), (0.8, 0, -0.6)), ((174, 0, 70), (0.5, 0, -0.87)), ((178, 0, 52), (0, 0, -1)), ((178, 0, -3), (0, 0, -1))]
+    iron.run([p for p, _ in rows], flat_bar(84, 48, 0.8), "Zinc", (0, 0, 1) if False else (0.7, 0, 0.7))
+    for p, d in (((126, 0, 88), (1, 0, 0)), ((178, 0, 40), (0, 0, -1))):
+        p, d = V(p), V(d)
+        iron.run([p - d * 1.6, p + d * 1.6], flat_bar(90, 54, 0.6), "Zinc", (0.7, 0, 0.7))
+    iron.run([(178, 0, -1), (178, 0, 13)], flat_bar(98, 62, 2), "Dark", (0.7, 0, 0.1), scale=[1.08, 0.97])
+    iron.rod(rounded([(100, 61, 40), (100, 72, 40), (100, 72, 3), (100, 128, 3), (100, 128, -4)], 5, 4), 2.0, "Zinc", 8)
+    iron.done()
+    done(kit, "Large air unit with a duct on a roof", lods=[1.0, 0.4, 0.15])
+
+
+@model
+def FrontRoofFan():
+    """A mushroom of spun aluminium over a kitchen, on its curb, with the grease that runs down."""
+    kit = fronts.Kit("FrontRoofFan", 73)
+    own(kit, "Zinc", "zinc", 110)
+    own(kit, "Rust", "rust", 120)
+    kit.use("Tar", "clean_asphalt", tile=210, tint=[0.42, 0.41, 0.41], roughness=0.8)
+    kit.plain("Dark", "#141210", 0.5)
+    kit.box((-33, -33, 0), (33, 33, 30), "Tar", bevel=1.5, taper=(0.93, 0.93))
+    kit.box((-34, -34, 29.6), (34, 34, 34), "Zinc", bevel=0.6)
+    kit.lathe((0, 0, 34), [(27, 0), (25, 3), (24, 14), (24, 25)], "Dark", sides=32)
+    kit.lathe((0, 0, 34), [(43.0, 15.6), (44.4, 15.0), (45, 16.2), (44, 20), (40, 28), (33, 35), (27, 38), (25.6, 40), (25.6, 60), (24, 63), (14, 65.5), (0, 66)], "Zinc", sides=40)
+    kit.lathe((0, 0, 34), [(43.0, 15.6), (39, 25), (31, 32), (0, 34)], "Dark", sides=40)
+    iron = Iron(kit, ["Zinc", "Rust", "Dark"], 110, 73)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        c = V((math.cos(a), math.sin(a), 0))
+        iron.bar(c * 23 + V((0, 0, 44)), c * 41 + V((0, 0, 52)), 2.4, 0.5, "Rust")
+        iron.rivet(c * 25.8 + V((0, 0, 90)), c, 0.8, "Zinc")
+    iron.rod(rounded([(36, 0, 50), (52, 0, 50), (52, 0, 3), (110, 0, 3), (110, 0, -3)], 6, 4), 1.2, "Zinc", 8)
+    iron.outline(blob(8, 48, 46, 34, kit.random, 20, 0.15), -0.4, 0.4, "Dark", "z")
+    iron.done()
+    done(kit, "Exhaust fan on a roof")
+
+
+@model
+def FrontRoofVentPipes():
+    """Air pipes of the drains: cast iron with lead skirts, one with a hood."""
+    kit = fronts.Kit("FrontRoofVentPipes", 74)
+    own(kit, "Iron", "iron", 120, tint=[0.16, 0.13, 0.115], normal_strength=0.7)
+    own(kit, "Rust", "rust", 120)
+    own(kit, "Zinc", "zinc", 110)
+    kit.plain("Dark", "#101010", 0.6)
+    iron = Iron(kit, ["Iron", "Rust", "Zinc", "Dark"], 120, 74)
+    r = kit.random
+    for x, y, radius, high, hood in ((0, 0, 6.2, 128, False), (24, -9, 5.0, 84, False), (-31, 7, 5.6, 102, True), (12, 26, 3.4, 58, False)):
+        lean = (r.uniform(-1.6, 1.6), r.uniform(-1.6, 1.6))
+        slot = "Zinc" if hood else "Iron"
+        n = 14
+        outer = [(radius + 0.6, 0), (radius + 0.6, 0.4), (radius, 0.6)]
+        # Hollow at the top: outer wall up, rim, a little way down inside.
+        iron.run([(x, y, -2), (x + lean[0] * 0.5, y + lean[1] * 0.5, high * 0.5), (x + lean[0], y + lean[1], high - 9), (x + lean[0], y + lean[1], high - 8), (x + lean[0], y + lean[1], high)], round_bar(1, n), [slot, "Rust" if not hood else slot, slot, slot], (0, 1, 0), scale=[radius, radius, radius, radius + 1.1, radius + 1.1], ends=False)
+        iron.run([(x + lean[0], y + lean[1], high), (x + lean[0], y + lean[1], high + 0.01)], round_bar(1, n), slot, (0, 1, 0), scale=[radius + 1.1, radius - 0.5], ends=False)
+        iron.run([(x + lean[0], y + lean[1], high + 0.01), (x + lean[0], y + lean[1], high - 14)], round_bar(1, n), "Dark", (0, 1, 0), scale=[radius - 0.5, radius - 0.6], ends=False)
+        iron.outline([(x + (radius - 0.5) * math.cos(k * math.pi / 6), y + (radius - 0.5) * math.sin(k * math.pi / 6)) for k in range(12)], high - 14.4, high - 14, "Dark", "z")
+        kit.lathe((x, y, 0), [(radius + 13, 0.2), (radius + 12, 0.9), (radius + 5, 1.6), (radius + 1.6, 7), (radius + 0.5, 24), (radius + 1.0, 25.5), (radius - 0.2, 26)], "Zinc", sides=18)
+        if hood:
+            t = V((x + lean[0], y + lean[1], high))
+            for k in range(3):
+                a = k * 2.1
+                iron.bar(t + V((math.cos(a) * radius, math.sin(a) * radius, -4)), t + V((math.cos(a) * radius, math.sin(a) * radius, 10)), 1.6, 0.3, "Zinc", broad=(math.cos(a), math.sin(a), 0))
+            kit.lathe(tuple(t + V((0, 0, 9))), [(radius + 7, 0), (radius + 7.2, 0.5), (3, 6.5), (0, 7)], "Zinc", sides=18)
+            kit.lathe(tuple(t + V((0, 0, 9))), [(radius + 7, 0), (3, 5.8), (0, 6.2)], "Zinc", sides=18)
+    iron.done()
+    done(kit, "Vent pipes on a roof")
+
+
+@model
+def FrontSkylight():
+    """Over the stairs: a hipped frame with wired glass, light from the landing, slats at the ridge."""
+    kit = fronts.Kit("FrontSkylight", 75)
+    own(kit, "Iron", "iron", 120, tint=[0.34, 0.35, 0.34], normal_strength=0.5)
+    own(kit, "Zinc", "zinc", 110)
+    kit.use("Tar", "clean_asphalt", tile=210, tint=[0.45, 0.44, 0.44], roughness=0.8)
+    own(kit, "Pane", "wired", 60, glow=(0.62, 0.40, 0.17))
+    hw, hd, base, rise = 72.0, 110.0, 38.0, 46.0
+    kit.box((-hw + 2, -hd + 2, 0), (hw - 2, hd - 2, base - 6), "Tar", bevel=1.2)
+    kit.box((-hw - 4, -hd - 4, base - 7), (hw + 4, hd + 4, base), "Zinc", bevel=0.8)
+    ridge = hd - hw + 8  # half its length
+    z0, z1 = base + 1, base + 1 + rise
+    top = 8.0
+    faces = [[(-hw, -hd, z0), (hw, -hd, z0), (top, -ridge, z1), (-top, -ridge, z1)], [(hw, hd, z0), (-hw, hd, z0), (-top, ridge, z1), (top, ridge, z1)],
+             [(hw, -hd, z0), (hw, hd, z0), (top, ridge, z1), (top, -ridge, z1)], [(-hw, hd, z0), (-hw, -hd, z0), (-top, -ridge, z1), (-top, ridge, z1)]]
+    iron = Iron(kit, ["Iron", "Zinc"], 120, 75)
+    for ring in faces:
+        c = sum((V(p) for p in ring), V()) / 4
+        out = V((c.x, c.y, 0)).normalized() * rise + V((0, 0, 1)) * 60
+        a, b, d, e = [V(p) for p in ring]
+        kit.quad([tuple(p) for p in (a, b, d, e)], tuple(out), "Pane")
+        up = (b - a).cross(e - a).normalized()
+        up = up if up.z > 0 else -up
+        n = max(2, round((b - a).length / 38))
+        for i in range(n + 1):
+            t = i / n
+            p, q = a.lerp(b, t), e.lerp(d, t)
+            iron.bar(p + up * 0.6 - (q - p).normalized() * 3, q + up * 0.6, 3.4 if 0 < i < n else 5.0, 2.0 if 0 < i < n else 2.6, "Iron", broad=up, rust=0.0)
+        for t in (0.0, 0.52):
+            p, q = a.lerp(e, t), b.lerp(d, t)
+            iron.bar(p + up * 0.5, q + up * 0.5, 3.6 if t == 0 else 1.8, 1.4 if t == 0 else 1.0, "Iron", broad=up)
+    kit.box((-top - 1, -ridge - 1, z1 - 1), (top + 1, ridge + 1, z1 + 9), "Zinc", bevel=0.6)
+    for i in range(3):
+        for s_ in (-1, 1):
+            iron.bar((s_ * (top + 1.6), -ridge, z1 + 1.4 + i * 2.7), (s_ * (top + 1.6), ridge, z1 + 1.4 + i * 2.7), 2.6, 0.3, "Zinc", broad=(s_, 0, 0.9))
+    iron.outline([(-top - 7, z1 + 9), (top + 7, z1 + 9), (0, z1 + 15)], -ridge - 6, ridge + 6, "Zinc", "y", 0.3)
+    iron.done()
+    done(kit, "Skylight over the stairs")
+
+
+def picture_wired():
+    """Wired glass from outside: dusty, brighter in the middle of each field, a net of wire. Covers 60 cm."""
+    s = 512
+    y, x = numpy.mgrid[0:s, 0:s] / s
+    net = numpy.maximum(numpy.exp(-(((x * 24) % 1 - 0.5) / 0.06) ** 2), numpy.exp(-(((y * 24) % 1 - 0.5) / 0.06) ** 2))
+    dust = ramp(noise(s, 6, 300, 1.4, 121), -0.8, 1.2)
+    c = numpy.ones((s, s, 3)) * [0.36, 0.38, 0.36] * (0.75 + 0.5 * dust[..., None])
+    c = mixed(c, [0.12, 0.12, 0.11], net * 0.6)
+    return keep("wired", c, 0.5 * net + 0.8 * soft(noise(s, 10, 60, 1.0, 122), 2), 0.24 + 0.4 * dust, quality=82)
+
+
+@model
+def FrontChimney():
+    """Brick with a stepped head and three clay pots."""
+    kit = fronts.Kit("FrontChimney", 76)
+    kit.brick("Brick", "medieval_red_brick", tint=[0.72, 0.68, 0.66])
+    kit.use("Tar", "clean_asphalt", tile=210, tint=[0.42, 0.41, 0.41], roughness=0.8)
+    own(kit, "Clay", "iron", 100, tint=[0.52, 0.27, 0.17], normal_strength=0.5)
+    kit.plain("Dark", "#0d0c0b", 0.9)
+    row, r = fronts.ROW, kit.random
+    w, d, high = 3 * fronts.BRICK, 1.5 * fronts.BRICK, 24 * row
+    kit.box((-w, -d, 0), (w, d, high), "Brick", bevel=0.4)
+    for k, out in ((0, 3.0), (1, 5.5), (2, 5.5), (3, 2.5)):
+        kit.box((-w - out, -d - out, high + k * row), (w + out, d + out, high + (k + 1) * row), "Brick", bevel=0.4)
+    top = high + 4 * row
+    kit.box((-w - 1, -d - 1, top), (w + 1, d + 1, top + 5), "Tar", bevel=1.5, taper=(0.9, 0.85))
+    for x, tall in ((-38, 46), (0, 38), (38, 52)):
+        lean = ("x", r.uniform(-1.6, 1.6), (x, 0, top))
+        kit.lathe((x + r.uniform(-1, 1), r.uniform(-1, 1), top + 3), [(14.5, 0), (14.8, 5), (12.6, 8), (11.6, tall * 0.6), (11.2, tall - 8), (13.4, tall - 6), (13.8, tall - 2), (12.8, tall), (9.6, tall), (9.4, tall - 16), (0, tall - 16)], "Clay", sides=20, turn=lib.around(lean))
+        kit.lathe((x, 0, top + 3), [(9.2, tall - 15.4), (0, tall - 15.3)], "Dark", sides=16)
+    # Tar paper around its foot.
+    for x0, y0, x1, y1, out in ((-w, d, w, d, (0, 1, 0)), (w, -d, -w, -d, (0, -1, 0)), (w, d, w, -d, (1, 0, 0)), (-w, -d, -w, d, (-1, 0, 0))):
+        p, q, out = V((x0, y0, 0)), V((x1, y1, 0)), V(out)
+        along = (q - p).normalized()
+        bm, rows = bmesh.new(), []
+        for i in range(7):
+            c = p.lerp(q, i / 6)
+            h = 27 + (r.uniform(-2, 2) if 0 < i < 6 else 0)
+            wide = -1 if i == 0 else 1 if i == 6 else 0
+            rows.append([bm.verts.new(c + out * o + along * (wide * max(o, 0)) + V((0, 0, z))) for o, z in ((12, 0.1), (7, 2.4), (1.8, 11), (0.8, h * 0.7), (0.6, h), (-0.4, h + 0.3))])
+        for a, b in zip(rows, rows[1:]):
+            for k in range(5):
+                bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+        kit.sheet(bm, tuple(out + V((0, 0, 0.4))), "Tar")
+    done(kit, "Chimney with clay pots")
+
+
+@model
+def FrontRoofAntenna():
+    """An old television aerial on a mast with guy wires."""
+    kit = fronts.Kit("FrontRoofAntenna", 77)
+    own(kit, "Zinc", "zinc", 110)
+    own(kit, "Rust", "rust", 120)
+    kit.plain("Cable", "#19191a", 0.55)
+    iron = Iron(kit, ["Zinc", "Rust", "Cable"], 110, 77)
+    r = kit.random
+    iron.plate((0, 0, 0), (0, 0, 1), 22, 22, 0.8, "Rust", up=(0, 1, 0))
+    iron.rod([(0, 0, 0), (0.6, 0.3, 150), (1.6, 0.9, 330)], 1.9, "Zinc", 10)
+    head = mathutils.Matrix.Translation((1.6, 0.9, 318)) @ mathutils.Matrix.Rotation(math.radians(31), 4, "Z") @ mathutils.Matrix.Rotation(math.radians(3), 4, "Y")
+    comb = Iron(kit, ["Zinc", "Rust"], 110, 78)
+    comb.rod([(-95, 0, 0), (0, 0, -0.6), (105, 0, 0)], 1.0, "Zinc", 8)
+    n = 11
+    for i in range(n):
+        t = i / (n - 1)
+        x, half = -92 + 194 * t, 78 - 44 * t
+        bend = -7 if i == 3 else 0  # one is bent
+        comb.rod([(x, -half, bend), (x, -half * 0.3, 0), (x, half * 0.3, 0), (x, half, 0)], 0.42, "Zinc", 6)
+        comb.run([(x - 1.2, 0, 0), (x + 1.2, 0, 0)], flat_bar(3.4, 3.2, 0.3), "Rust" if r.random() < 0.3 else "Zinc", (0, 0, 1))
+    for z in (-12, -20):
+        comb.rod([(-52, -46, z), (-52, 46, z)], 0.42, "Zinc", 6)
+    comb.rod([(-52, 0, 0), (-52, 0, -20)], 0.8, "Zinc", 6)
+    comb.warp(lambda p: head @ p)
+    comb.done()
+    for k in range(3):
+        a = 0.5 + k * 2.094
+        iron.rod([(1.3, 0.7, 262), (110 * math.cos(a), 110 * math.sin(a), 104), (180 * math.cos(a), 180 * math.sin(a), 1)], 0.18, "Zinc", 4)
+        iron.rivet((180 * math.cos(a), 180 * math.sin(a), 0), (0, 0, 1), 2.0, "Rust", 1.6)
+    cable(iron, [(2.8, 1.2, 312), (4.4, 2.6, 270), (3.2, 2.0, 200), (4.6, 1.4, 120), (3.0, 2.4, 40), (8, 8, 2), (40, 26, 0.8), (86, 20, 0.8), (120, 44, 0.8)], 0.4, "Cable", 5, 5)
+    iron.done()
+    done(kit, "Television aerial on a roof")
+
+
+@model
+def FrontRoofDuct():
+    """Six metres of ventilation duct on feet, with an elbow down into the roof."""
+    kit = fronts.Kit("FrontRoofDuct", 79)
+    b = Borrowed(kit, "modular_airduct_rectangular_01", {"modular_airduct_rectangular_01_parts01": "Duct", "modular_airduct_rectangular_01_parts02": "DuctToo"},
+                 only=lambda n: any(k in n for k in ("double_01", "bend_01", "connector_01", "vent_02")) and "transition" not in n)
+    own(kit, "Rust", "rust", 120)
+    kit.plain("Dark", "#161616", 0.7)
+    def centred(objects):
+        lo, hi = lib.bounds(objects)
+        b.put(at=tuple(-float(l + h) / 2 for l, h in zip(lo, hi)), objects=objects)
+        return objects
+    pieces = {k: centred(b.part(f"modular_airduct_rectangular_01_{k}")) for k in ("double_01", "bend_01", "connector_01", "vent_02")}
+    b.slim(1500, pieces["double_01"]); b.slim(1500, pieces["bend_01"]); b.slim(700, pieces["connector_01"])
+    z = 62.0
+    for i in range(3):
+        kit.take(b.put(at=(-190 + 120 * i, 0, z + (0.6 if i == 1 else 0)), yaw=90, objects=pieces["double_01"], copy=True))
+        kit.take(b.put(at=(-130 + 120 * i, 0, z), yaw=90, objects=pieces["connector_01"], copy=True))
+    for o in [o for k in pieces.values() for o in k]:
+        bpy.data.objects.remove(o)
+    iron = Iron(kit, ["Rust", "Dark"], 120, 79)
+    for x in (-226, -100, 24, 112):
+        for y in (-38, 38):
+            iron.run([(x, y, 1), (x, y, z - 26)], angle_iron(4, 0.5), "Rust", (0, 1, 0))
+            iron.run([(x + 2, y, -0.5), (x + 2, y, 1.4)], flat_bar(16, 16, 0.8), "Dark", (0, 1, 0))
+        iron.bar((x + 2, -42, z - 27.4), (x + 2, 42, z - 27.4), 4, 2.4, "Rust")
+    # The elbow and the way down.
+    own(kit, "Zinc", "zinc", 110)
+    iron.slots.append("Zinc")
+    iron.run([(110, 0, z), (136, 0, z), (158, 0, z - 5), (172, 0, z - 18), (177, 0, z - 38), (177, 0, -2)], flat_bar(66, 51, 0.6), "Zinc", (0.6, 0, 0.8))
+    iron.run([(135, 0, z), (138, 0, z)], flat_bar(71, 56, 0.5), "Zinc", (0, 0, 1))
+    iron.run([(177, 0, -1), (177, 0, 12)], flat_bar(82, 66, 1.4), "Dark", (1, 0, 0), scale=[1.08, 0.96])
+    iron.run([(-262, 0, z), (-250, 0, z)], flat_bar(72, 57, 0.6), "Zinc", (0, 0, 1))
+    iron.run([(-263, 0, z), (-261.8, 0, z)], flat_bar(62, 47, 0.4), "Dark", (0, 0, 1))
+    for k in range(7):
+        iron.bar((-263.4, -30, z - 20 + k * 6.6), (-263.4, 30, z - 20 + k * 6.6), 5.6, 0.4, "Zinc", broad=(-0.7, 0, 0.7))
+    iron.done()
+    done(kit, "Ventilation duct on a roof")
 
 
 # ---------------------------------------------------------------- building
