@@ -124,5 +124,6 @@ inline void FurnishTiltedFlats(RoomKit& r, const Frame& living, const Frame& gut
 	TiltedKitchen(r);
 	TiltedLowRooms(r);
 	LooseRooms(r, living, gutter, office);
+	r.TearWallEnds();
 }
 }

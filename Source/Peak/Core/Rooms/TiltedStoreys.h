@@ -90,6 +90,7 @@ inline void LayTiltedRooms(RoomKit& r, std::initializer_list<TiltedRoom> rooms)
 		}
 		++number;
 	}
+	r.TearWallEnds();
 }
 
 inline constexpr Vec3 NoCurtains{0, 0, 0};
