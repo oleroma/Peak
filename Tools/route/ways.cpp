@@ -73,7 +73,7 @@ std::vector<Vec3> Find(const BlockIndex& index, const Vec3& from, const Vec3& to
 			{
 				continue;
 			}
-			const double there = cost + Step * (1.0 + (index.CanStand(next, 50.0) ? 0.0 : 1.5) + (index.CanStand(next, 65.0) ? 0.0 : 1.0)); // off the walls
+			const double there = cost + Step * (1.0 + (index.CanStand(next, 50.0) ? 0.0 : 1.5) + (index.CanStand(next, 65.0) ? 0.0 : 1.0)) + (index.IsEasy(p, next) ? 0.0 : 60.0); // off the walls, and not over the side of a slab
 			auto it = known.find(KeyOf(next));
 			it = it == known.end() ? known.find(KeyOf(next) + 1) : it;
 			it = it == known.end() ? known.find(KeyOf(next) - 1) : it;
@@ -140,6 +140,14 @@ int main()
 			while (next > i + 1 && (Length(way[next] - way[i]) > Longest || !index.CanWalk(way[i], way[next], Room) || !index.CanWalk(way[next], way[i], Room)))
 			{
 				--next;
+			}
+			for (size_t easy = next; easy > i + 1; --easy) // rather two points than a line that cuts a corner
+			{
+				if (index.IsEasy(way[i], way[easy]) && index.IsEasy(way[easy], way[i]))
+				{
+					next = easy;
+					break;
+				}
 			}
 			put(way[next]);
 			i = next;

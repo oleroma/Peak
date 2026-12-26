@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <queue>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -170,6 +171,29 @@ public:
 			z = ground;
 		}
 		return std::fabs(z - to.z) < StepUp;
+	}
+
+	/** Whether somebody with weight can follow this line without brushing a door frame or stepping off the side of a slab. */
+	bool IsEasy(const Vec3& from, const Vec3& to) const
+	{
+		constexpr double Wide = 46.0, Drop = 28.0;
+		if (!CanWalk(from, to, Wide) || !CanWalk(to, from, Wide))
+		{
+			return false;
+		}
+		const int steps = std::max(static_cast<int>(Length(to - from) / StepLength), 1);
+		double z = from.z;
+		for (int i = 1; i <= steps; ++i)
+		{
+			const Vec3 p = from + (to - from) * (static_cast<double>(i) / steps);
+			double ground = z;
+			if (!FindGround(p.x, p.y, z - StepUp, z + StepUp, ground) || std::fabs(ground - z) > Drop)
+			{
+				return false;
+			}
+			z = ground;
+		}
+		return true;
 	}
 
 private:
@@ -380,6 +404,7 @@ public:
 		OpenAlder();
 		BuildAlderLift();
 		CoverTowers();
+		ClearSlabFoot();
 		LinkNavigation();
 		KeepFiresOffRoutes();
 		DropWhatHangs();
@@ -5843,8 +5868,8 @@ private:
 		rounds(M4A1, 10, {700, 1000}, 0);
 
 		stop("heap", "Down through the lift shaft.", Region::Wreck, 7, Tension::Fight, {-600, -900}, {-260, -300}, {640, 110});
-		crew(AKM, {-950, -100}, {20, -395}, {-950, -100}, {540, -180});
-		crew(M4A1, {540, -180}, {20, -395}, {540, -180}, {1080, -900});
+		crew(AKM, {-540, 0}, {20, -395}, {-540, 0}, {1080, -900});
+		crew(M4A1, {1080, -900}, {20, -395}, {1080, -900}, {900, 900});
 		rounds(AKM, 10, {-760, -950}, 0);
 		bandage({-450, -950}, 0);
 
@@ -5857,7 +5882,7 @@ private:
 		bandage({820, -350}, 0);
 
 		stop("last floor", "Out. The street is right there.", Region::Wreck, 2, Tension::Uneasy, {330, 260}, {0, 500}, {-1000, -1080});
-		crew(M4A1, {-858, -368}, {-335, -410}, {-858, -368}, {-720, 180});
+		crew(M4A1, {-360, -900}, {-335, -410}, {-360, -900}, {-864, -332});
 		rounds(AKM, 10, {100, 420}, 0);
 		bandage({200, 700}, 0);
 
@@ -5976,6 +6001,78 @@ private:
 			}
 		}
 		KeepReachable();
+		StraightenWays(index);
+	}
+
+	/** Leaves out the lines that cut a corner or step off a slab's side, where an easy way round is hardly longer. */
+	void StraightenWays(const BlockIndex& index)
+	{
+		constexpr double Longer = 1.6;
+		std::vector<std::vector<int>> easy(Nodes.size()), rough(Nodes.size());
+		for (size_t i = 0; i < Nodes.size(); ++i)
+		{
+			for (const int other : Nodes[i].Links)
+			{
+				const size_t o = static_cast<size_t>(other);
+				if (o > i)
+				{
+					auto& kind = index.IsEasy(Nodes[i].Position, Nodes[o].Position) ? easy : rough;
+					kind[i].push_back(other);
+					kind[o].push_back(static_cast<int>(i));
+				}
+			}
+		}
+		const auto round = [&](int from, int to)
+		{
+			const auto length = [&](int a, int b) { return Length(Nodes[static_cast<size_t>(a)].Position - Nodes[static_cast<size_t>(b)].Position); };
+			const double most = Longer * length(from, to);
+			std::vector<std::pair<int, double>> open{{from, 0.0}}; // each with the shortest way to it so far
+			for (size_t n = 0; n < open.size(); ++n)
+			{
+				const auto [here, gone] = open[n];
+				for (const int next : easy[static_cast<size_t>(here)])
+				{
+					const double there = gone + length(here, next);
+					if (there + length(next, to) > most)
+					{
+						continue;
+					}
+					if (next == to)
+					{
+						return true;
+					}
+					if (std::none_of(open.begin(), open.end(), [&](const std::pair<int, double>& o) { return o.first == next && o.second <= there; }))
+					{
+						open.push_back({next, there});
+					}
+				}
+			}
+			return false;
+		};
+		for (size_t i = 0; i < Nodes.size(); ++i)
+		{
+			Nodes[i].Links = easy[i];
+			for (const int other : rough[i])
+			{
+				if (!round(static_cast<int>(std::min(i, static_cast<size_t>(other))), static_cast<int>(std::max(i, static_cast<size_t>(other)))))
+				{
+					Nodes[i].Links.push_back(other);
+				}
+			}
+		}
+	}
+
+	/** The heap in the street reaches into Cedar's lowest storey, and one lump of it lay where one steps off the slab. */
+	void ClearSlabFoot()
+	{
+		const Frame g = FloorOf(Region::Wreck, WreckStump);
+		const auto lies = [&](const Vec3& world)
+		{
+			const Vec3 p = g.ToLocal(world);
+			return p.x > 395 && p.x < 560 && p.y > 180 && p.y < 250 && p.z > 0 && p.z < 60;
+		};
+		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.Material == Surface::Rubble && lies(b.Box.Origin); }), Blocks.end());
+		Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), [&](const Placed& p) { return std::string_view(p.Model).starts_with("Street/Rubble") && lies(p.At.Origin); }), Outdoor.end());
 	}
 
 	/** Fires that ended up on a walking route inside the towers have burnt out and only left embers. */
