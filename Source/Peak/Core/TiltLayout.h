@@ -107,6 +107,7 @@ inline void CityLayout::BuildTiltedFlats()
 	kit.Room(-1200, -1200, 0, -560, work);
 
 	Rooms::FurnishTiltedFlats(kit, living.At, gutter.At, office.At);
+	Rooms::CoverCracks(kit, Joints, K, [](double x, double y) { return y < -400 ? Rooms::Cover::Tiles : y > 640 && x < -400 ? Rooms::Cover::None : Rooms::Cover::Boards; });
 	AddFire(FloorOf(Region::Wreck, K - 1).ToWorld({160, -60, 0}), 80);
 	Stage = Moment::Always;
 }
