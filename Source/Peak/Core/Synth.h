@@ -483,7 +483,7 @@ public:
 	/** And of a call. On the move and while loading it is only a radio and his kit. */
 	static double CallLoudness(Bark bark)
 	{
-		static constexpr double Calls[] = {0.38, 0.36, 0.15, 0.15, 0.11, 0.38, 0.29, 0.18};
+		static constexpr double Calls[] = {0.34, 0.34, 0.31, 0.31, 0.13, 0.34, 0.31, 0.17};
 		return Calls[static_cast<int>(bark)];
 	}
 
@@ -1390,6 +1390,7 @@ private:
 		return Scale(Sample(seconds, wave), level);
 	}
 
+public:
 	/** Takes out what is too low to hear, which would only push the speaker, and ends in silence without a click. */
 	static Clip Finish(std::vector<double>& wave, double level, double lowestHz)
 	{
@@ -1403,7 +1404,7 @@ private:
 		}
 		return Scale(wave, level);
 	}
-
+private:
 	/** One formant: two poles that leave the lowest tones as they are. */
 	static double Resonate(double in, double hz, double width, double (&past)[2])
 	{
@@ -1447,179 +1448,6 @@ private:
 		{
 			wave[i] += wet * echo[i];
 		}
-	}
-};
-
-/** Every sound of the game. Plan hands out the work, which may be done in any order and side by side. */
-struct SoundBank
-{
-	static constexpr int Guns = static_cast<int>(WeaponId::Count), Stages = static_cast<int>(GunStage::Count), Rooms = static_cast<int>(RoomKind::Count);
-	static constexpr int Grounds = static_cast<int>(StepGround::Count), Gaits = static_cast<int>(StepGait::Count), Impacts = static_cast<int>(ImpactKind::Count);
-	static constexpr int StepKinds = 5, ShotKinds = 5, TailKinds = 3, Barks = static_cast<int>(Bark::Count), ImpactKinds = 3, BreathKinds = 2, Efforts = 3;
-	using Clips = std::vector<Synth::Clip>;
-
-	static constexpr int Men = 4; // with voices of their own
-
-	// From Content/Sounds, see Load. What is missing there is computed.
-	Clips Recorded[Guns], RecordedSteps[Grounds][Gaits], RecordedVoices[Men][Barks], RecordedStrains;
-	Clips Shots[Guns], FarShots[Guns], DistantShots[Guns], GunDrops[Guns], GunTouches[Guns], Handling[Guns], Cases[Guns]; // Handling by stage, and empty where a gun has no such part
-	Clips Steps[Grounds][Gaits], ShotTails[Rooms], StepTails[Rooms], Hits[Impacts];
-	Clips Cracks, Whizzes, Ricochets, Groans, Creaks, Debris, Sirens, Alarms, BodyFalls, Bandages, Fights, Helicopters, Blasts;
-	Clips Voices[Men][Barks];
-	Clips Slips, Snaps; // a sole slipping on a slope, and a slab that gives a little under a boot. Empty without recordings
-	Clips LiftPulls, LiftStops;
-	Clips Breaths[2][Efforts]; // in, out
-	Synth::Clip Thud, Ringing, Music, Heart, Wind, Fire, City, Hum, Tinnitus;
-
-	/** Takes in all recordings, before Plan. Read gives back a file of Content/Sounds by its name without the ending, or an empty clip. */
-	template <typename Read>
-	int Load(Read&& read)
-	{
-		static constexpr const char* GunNames[] = {"M4A1", "AKM", "MP5A3", "Glock17", "M870"};
-		static constexpr const char* GroundNames[] = {"Concrete", "Carpet", "Wood", "Metal", "Glass", "Rubble"};
-		static constexpr const char* GaitNames[] = {"Creep", "Walk", "Run", "Land"};
-		static constexpr const char* BarkNames[] = {"Contact", "Order", "Moving", "Reloading", "Doubt", "ManDown", "Hurt", "Dying"};
-		static_assert(std::size(GunNames) == Guns && std::size(GroundNames) == Grounds && std::size(GaitNames) == Gaits && std::size(BarkNames) == Barks);
-		int count = 0;
-		const auto takes = [&](Clips& to, const std::string& name)
-		{
-			to.clear();
-			for (int take = 1; take <= 9; ++take)
-			{
-				Synth::Clip clip = read(name + "_" + std::to_string(take));
-				if (clip.empty())
-				{
-					break;
-				}
-				to.push_back(std::move(clip));
-				++count;
-			}
-		};
-		for (int gun = 0; gun < Guns; ++gun)
-		{
-			takes(Recorded[gun], GunNames[gun]);
-		}
-		for (int ground = 0; ground < Grounds; ++ground)
-		{
-			for (int gait = 0; gait < Gaits; ++gait)
-			{
-				takes(RecordedSteps[ground][gait], std::string("Step_") + GroundNames[ground] + "_" + GaitNames[gait]);
-			}
-		}
-		for (int man = 0; man < Men; ++man)
-		{
-			for (int bark = 0; bark < Barks; ++bark)
-			{
-				takes(RecordedVoices[man][bark], std::string("Voice_") + BarkNames[bark] + "_" + std::to_string(man + 1));
-			}
-		}
-		takes(RecordedStrains, "Strain");
-		takes(Slips, "Slip");
-		takes(Snaps, "Crack");
-		takes(LiftPulls, "LiftPull");
-		takes(LiftStops, "LiftStop");
-		return count;
-	}
-
-	std::vector<std::function<void()>> Plan()
-	{
-		std::vector<std::function<void()>> jobs;
-		const auto one = [&jobs](Synth::Clip& to, auto make) { jobs.push_back([&to, make] { to = make(); }); };
-		const auto fill = [&one](Clips& to, int count, auto make)
-		{
-			to.resize(static_cast<size_t>(count)); // now, or the jobs would write to clips that have moved
-			for (int n = 0; n < count; ++n)
-			{
-				one(to[static_cast<size_t>(n)], [make, n] { return make(static_cast<uint64_t>(n) + 1); });
-			}
-		};
-		one(Music, [] { return Synth::PartyMusic(); }); // the longest first, or everybody waits for it at the end
-		fill(Sirens, 2, [](uint64_t seed) { return Synth::Siren(seed); });
-		one(Wind, [] { return Synth::Wind(); });
-		one(Ringing, [] { return Synth::Ringing(); });
-		fill(Alarms, 2, [](uint64_t seed) { return Synth::CarAlarm(seed); });
-		one(Fire, [] { return Synth::FireLoop(); });
-		const auto strain = [this, &fill](Clips& to, double level, int otherwise, auto make)
-		{
-			const Clips& real = RecordedStrains;
-			fill(to, real.empty() ? otherwise : static_cast<int>(real.size()), [&real, level, make](uint64_t seed)
-			{
-				return real.empty() ? make(seed) : Synth::Level(real[static_cast<size_t>(seed - 1)], level);
-			});
-		};
-		strain(Groans, 0.5, 2, [](uint64_t seed) { return Synth::Groan(seed); });
-		fill(Helicopters, 1, [](uint64_t seed) { return Synth::Helicopter(seed); });
-		one(City, [] { return Synth::CityRoar(); });
-		fill(Fights, 2, [](uint64_t seed) { return Synth::FarFight(seed); });
-		fill(Blasts, 2, [](uint64_t seed) { return Synth::Blast(seed); });
-		for (int n = 0; n < Barks; ++n)
-		{
-			for (int man = 0; man < Men; ++man)
-			{
-				const Clips& real = RecordedVoices[man][n];
-				fill(Voices[man][n], real.empty() ? 2 : static_cast<int>(real.size()), [&real, man, n](uint64_t seed)
-				{
-					return real.empty() ? Synth::Voice(static_cast<Bark>(n), seed + 2 * static_cast<uint64_t>(man)) : Synth::Even(real[static_cast<size_t>(seed - 1)], Synth::CallLoudness(static_cast<Bark>(n)));
-				});
-			}
-		}
-		fill(BodyFalls, 3, [](uint64_t seed) { return Synth::BodyFall(seed); });
-		fill(Bandages, 3, [](uint64_t seed) { return Synth::Bandage(seed); });
-		strain(Creaks, 0.8, 4, [](uint64_t seed) { return Synth::Creak(seed); });
-		fill(Debris, 3, [](uint64_t seed) { return Synth::Debris(seed); });
-		one(Thud, [] { return Synth::Thud(1); });
-		one(Hum, [] { return Synth::Hum(); });
-		one(Tinnitus, [] { return Synth::Tinnitus(); });
-		one(Heart, [] { return Synth::Heartbeat(); });
-		for (int n = 0; n < Guns; ++n)
-		{
-			const WeaponId id = static_cast<WeaponId>(n);
-			const Cartridge& round = GetWeapon(id).Round;
-			const double joules = 0.5 * round.MassKg * round.Projectiles * round.MuzzleVelocity * round.MuzzleVelocity;
-			fill(DistantShots[n], 1, [joules, id](uint64_t) { return Synth::DistantShot(joules, static_cast<uint64_t>(id) + 1); });
-			fill(Shots[n], ShotKinds, [this, n, id](uint64_t seed)
-			{
-				const Clips& real = Recorded[n];
-				return real.empty() ? Synth::Shot(VoiceOf(id), seed) : Synth::Dress(real[static_cast<size_t>(seed - 1) % real.size()], VoiceOf(id), seed);
-			});
-			fill(FarShots[n], 3, [id](uint64_t seed) { return Synth::FarShot(VoiceOf(id), seed); });
-			fill(GunTouches[n], 3, [id](uint64_t seed) { return Synth::GunTouch(id, seed); });
-			fill(GunDrops[n], 2, [id](uint64_t seed) { return Synth::GunDrop(id, seed); });
-			fill(Cases[n], 3, [id](uint64_t seed) { return Synth::CaseDrop(id, seed); });
-			fill(Handling[n], Stages, [id](uint64_t seed) { return Synth::Handling(id, static_cast<GunStage>(seed - 1), 1); });
-		}
-		for (int n = 0; n < Rooms; ++n)
-		{
-			fill(ShotTails[n], TailKinds, [n](uint64_t seed) { return Synth::Tail(static_cast<RoomKind>(n), seed); });
-			fill(StepTails[n], TailKinds, [n](uint64_t seed) { return Synth::Tail(static_cast<RoomKind>(n), seed, true); });
-		}
-		for (int ground = 0; ground < Grounds; ++ground)
-		{
-			for (int gait = 0; gait < Gaits; ++gait)
-			{
-				const Clips& real = RecordedSteps[ground][gait];
-				fill(Steps[ground][gait], real.empty() ? StepKinds : static_cast<int>(real.size()), [&real, ground, gait](uint64_t seed)
-				{
-					const StepGround floor = static_cast<StepGround>(ground);
-					const StepGait way = static_cast<StepGait>(gait);
-					return real.empty() ? Synth::Footstep(floor, way, seed) : Synth::Even(real[static_cast<size_t>(seed - 1)], Synth::StepLoudness(floor, way));
-				});
-			}
-		}
-		for (int n = 0; n < Impacts; ++n)
-		{
-			fill(Hits[n], ImpactKinds, [n](uint64_t seed) { return Synth::Impact(static_cast<ImpactKind>(n), seed); });
-		}
-		fill(Cracks, 3, [](uint64_t seed) { return Synth::Pass(true, seed); });
-		fill(Whizzes, 3, [](uint64_t seed) { return Synth::Pass(false, seed); });
-		fill(Ricochets, 3, [](uint64_t seed) { return Synth::Ricochet(seed); });
-		for (int n = 0; n < Efforts; ++n)
-		{
-			const double effort = static_cast<double>(n) / (Efforts - 1);
-			fill(Breaths[0][n], BreathKinds, [effort](uint64_t seed) { return Synth::Breath(true, effort, seed); });
-			fill(Breaths[1][n], BreathKinds, [effort](uint64_t seed) { return Synth::Breath(false, effort, seed); });
-		}
-		return jobs;
 	}
 };
 }

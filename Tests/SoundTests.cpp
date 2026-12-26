@@ -11,6 +11,8 @@
 #include "Hearing.h"
 #include "SoundPaths.h"
 #include "SoundPlaces.h"
+#include "OtherFight.h"
+#include "SoundBank.h"
 #include "Synth.h"
 #include "WavFile.h"
 
@@ -424,7 +426,7 @@ static void TestRecorded(const SoundBank& bank, int count)
 	{
 		return;
 	}
-	EXPECT(count == 217);
+	EXPECT(count == 279);
 	// The softest and the loudest take in dB: a man must not seem to jump nearer and further with every step or call.
 	const auto span = [](const std::vector<Synth::Clip>& takes)
 	{
@@ -462,12 +464,12 @@ static void TestRecorded(const SoundBank& bank, int count)
 	{
 		for (int bark = 0; bark < SoundBank::Barks; ++bark)
 		{
-			EXPECT(man[bark].size() == 2);
+			EXPECT(man[bark].size() == 2 || (man[bark].size() == 3 && static_cast<Bark>(bark) == Bark::Hurt)); // two men have a real cry more
 			EXPECT(std::fabs(20.0 * std::log10(Synth::Loudness(man[bark][0]) / Synth::Loudness(bank.Voices[0][bark][1]))) < 1.5);
 			EXPECT(span(man[bark]).second - span(man[bark]).first < 1.5);
 			for (const Synth::Clip& call : man[bark])
 			{
-				EXPECT(call.size() < (static_cast<Bark>(bark) == Bark::Dying ? Synth::Rate * 14 / 10 : Synth::Rate * 8 / 10));
+				EXPECT(call.size() > Synth::Rate / 4 && call.size() < Synth::Rate * 38 / 10); // a line, not a speech
 			}
 		}
 	}
@@ -524,11 +526,7 @@ static void TestBank()
 		single(bank.Handling[n]);
 		single(bank.Cases[n]);
 	}
-	for (int n = 0; n < SoundBank::Rooms; ++n)
-	{
-		single(bank.ShotTails[n]);
-		single(bank.StepTails[n]);
-	}
+
 	for (const auto& ground : bank.Steps)
 	{
 		for (const SoundBank::Clips& gait : ground)
@@ -551,7 +549,7 @@ static void TestBank()
 			single(voices);
 		}
 	}
-	for (const SoundBank::Clips* clips : {&bank.Slips, &bank.Snaps, &bank.LiftPulls, &bank.LiftStops})
+	for (const SoundBank::Clips* clips : {&bank.Slips, &bank.Snaps, &bank.LiftPulls, &bank.LiftStops, &bank.GuardVolleys, &bank.InvaderVolleys})
 	{
 		single(*clips);
 	}
@@ -567,7 +565,7 @@ static void TestBank()
 		check(*clip);
 	}
 	// A loop goes on where it began: its seam is no bigger a step than those inside it.
-	for (const Synth::Clip* clip : {&bank.Wind, &bank.City, &bank.Fire, &bank.Hum, &bank.Tinnitus})
+	for (const Synth::Clip* clip : {&bank.Fire, &bank.Hum, &bank.Tinnitus})
 	{
 		check(*clip);
 		int largest = 0;
@@ -577,11 +575,117 @@ static void TestBank()
 		}
 		EXPECT(std::abs(clip->front() - clip->back()) <= largest);
 	}
+	for (const std::vector<int16_t>* pair : {&bank.WindPair, &bank.CityPair})
+	{
+		samples += pair->size();
+		int64_t both = 0, left = 0, right = 0;
+		int largest = 0;
+		for (size_t i = 2; i + 1 < pair->size(); i += 2)
+		{
+			const int l = (*pair)[i], r = (*pair)[i + 1];
+			both += l * r;
+			left += l * l;
+			right += r * r;
+			largest = std::max(largest, std::abs(l - (*pair)[i - 2]));
+		}
+		EXPECT(pair->size() > Synth::Rate * 8 && pair->size() % 2 == 0);
+		EXPECT(std::abs((*pair)[0] - (*pair)[pair->size() - 2]) <= 2 * largest);
+		// Around the head and not in the middle of it.
+		EXPECT(std::fabs(static_cast<double>(both)) < 0.4 * std::sqrt(static_cast<double>(left) * static_cast<double>(right)));
+	}
 	const double megabytes = static_cast<double>(samples * sizeof(int16_t)) / 1048576.0;
 	std::printf("  %zu sounds, %.1f MB, %.2f s on one core\n", jobs.size(), megabytes, seconds);
 	EXPECT(megabytes < 64.0);
 	TestRecorded(bank, recordings);
 	EXPECT(seconds < 5.0); // side by side on a player's machine it is a fraction of that
+}
+
+/** The echo is what folding means, stereo, and as loud as the room was. */
+static void TestEcho()
+{
+	Random rng(3);
+	Synth::Clip dry(700);
+	for (int16_t& v : dry)
+	{
+		v = static_cast<int16_t>(rng.Range(-20000, 20000));
+	}
+	RoomAnswer room;
+	for (int n = 0; n < 900; ++n)
+	{
+		room.Left.push_back(static_cast<float>(rng.Range(-0.1, 0.1)));
+		room.Right.push_back(static_cast<float>(rng.Range(-0.05, 0.05)));
+	}
+	const StereoClip got = Echo::Fold(dry, room);
+	EXPECT(got.Samples.size() % 2 == 0 && got.Samples.size() / 2 <= dry.size() + room.Left.size());
+	double worst = 0.0;
+	for (size_t n = 0; n + 1100 < got.Samples.size() / 2; ++n) // the last fiftieth of a second is faded
+	{
+		for (size_t ear = 0; ear < 2; ++ear)
+		{
+			const std::vector<float>& answer = ear == 0 ? room.Left : room.Right;
+			double sum = 0.0;
+			for (size_t k = 0; k <= n && k < answer.size(); ++k)
+			{
+				sum += n - k < dry.size() ? static_cast<double>(answer[k]) * dry[n - k] : 0.0;
+			}
+			worst = std::max(worst, std::fabs(sum - got.Gain * got.Samples[2 * n + ear]));
+		}
+	}
+	EXPECT(worst < 8.0);
+	EXPECT(Echo::Fold({}, room).Samples.empty() && Echo::Fold(dry, {}).Samples.empty() && Echo::Fold(Synth::Clip(500, 0), room).Samples.empty());
+
+	// Without the measured rooms there are computed ones, and a shaft answers for longer than the stairs beside it.
+	const RoomAnswer stairs = RoomAnswer::Computed(RoomKind::Stairwell), shaft = RoomAnswer::Shaft(stairs);
+	EXPECT(stairs.Left != stairs.Right && shaft.Left.size() > stairs.Left.size() + static_cast<size_t>(Synth::Rate) * 4 / 10);
+}
+
+/** The company's guards against the invaders: as loud as the story has it, and silent where it is. */
+static void TestOtherFight()
+{
+	const auto strength = [](Region where, int storey) { return FightAt(where, storey).Strength; };
+	EXPECT(strength(Region::Birch, 27) == 1.0 && strength(Region::Birch, 26) == 2.0 && strength(Region::Birch, 22) == 1.0 && strength(Region::Birch, 20) == 3.0 && strength(Region::Birch, 18) == 4.0 && strength(Region::Birch, 16) == 4.0);
+	EXPECT(strength(Region::Wreck, 20) == 5.0 && strength(Region::Wreck, 17) == 5.0 && strength(Region::Wreck, 16) == 7.0 && strength(Region::Wreck, 14) == 7.0);
+	EXPECT(strength(Region::Alder, 12) == 0.0 && strength(Region::Alder, 11) == 0.0 && strength(Region::Alder, 10) == 2.0 && strength(Region::Alder, 8) == 5.0);
+	EXPECT(strength(Region::Wreck, 9) == 7.0 && strength(Region::Wreck, 8) == 7.0 && strength(Region::Wreck, 4) == 10.0 && strength(Region::Wreck, 2) == 3.0 && strength(Region::Street, 0) == 3.0);
+
+	const CityLayout city;
+	const auto at = [&](Region where, int storey) { return FightAt(city, city.FrameOf(where, storey).ToWorld({0.0, 0.0, storey * CityLayout::StoreyHeight + 160.0})).Strength; };
+	EXPECT(at(Region::Birch, 27) == 1.0 && at(Region::Birch, 18) == 4.0 && at(Region::Alder, 12) == 0.0 && at(Region::Alder, 10) == 2.0);
+	EXPECT(at(Region::Wreck, 14) == 7.0 && at(Region::Wreck, 18) == 5.0 && at(Region::Wreck, 8) == 7.0 && at(Region::Wreck, 4) == 10.0);
+
+	const auto shots = [](double power, double seconds)
+	{
+		OtherFight fight(5);
+		int count = 0;
+		for (double t = 0.0; t < seconds; t += 0.02)
+		{
+			count += fight.Update(0.02, power) != OtherFight::Event::None ? 1 : 0;
+		}
+		return count;
+	};
+	EXPECT(shots(0.0, 600.0) == 0);
+	EXPECT(shots(1.0, 600.0) >= 6 && shots(1.0, 600.0) <= 24); // now and then a knock
+	int before = 0;
+	for (const double power : {1.0, 3.0, 5.0, 7.0, 10.0})
+	{
+		const int now = shots(power, 1200.0);
+		EXPECT(now > before);
+		before = now;
+	}
+	EXPECT(shots(10.0, 60.0) > 25);
+	EXPECT(OtherFight::Volume(1.0) < OtherFight::Volume(5.0) && OtherFight::CutoffHz(1.0) < 500.0 && OtherFight::CutoffHz(10.0) > 3000.0);
+	OtherFight fight(5);
+	for (double t = 0.0; t < 20.0; t += 0.02)
+	{
+		fight.Update(0.02, 10.0);
+	}
+	fight.Pause(12.0);
+	bool quiet = true;
+	for (double t = 0.0; t < 11.9; t += 0.02)
+	{
+		quiet = quiet && fight.Update(0.02, 10.0) == OtherFight::Event::None;
+	}
+	EXPECT(quiet);
 }
 
 /** A gun as the game plays it: the recording with what the game adds. Computed where Git LFS has not brought the file. */
@@ -914,6 +1018,8 @@ static void TestReload()
 
 int main()
 {
+	TestEcho();
+	TestOtherFight();
 	TestBank();
 	TestShots();
 	TestGunsApart();

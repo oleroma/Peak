@@ -286,6 +286,10 @@ void APeakOpening::Sneak(APeakCharacter& Player, double DeltaSeconds)
 	const CityLayout::Scene& Places = Game->City()->Layout().Places;
 	const FVector Eye = Player.EyeLocation(), Here = Player.BodyFrame().GetLocation();
 	const FVector ToGuard = Guard->ChestLocation() - Eye;
+	if (Game->Sound() && ToGuard.SizeSquared() < FMath::Square(1500.0))
+	{
+		Game->Sound()->QuietOtherFight(5.0); // here one must hear every step of his
+	}
 	const bool bLooksAtHim = FVector::DotProduct(ToGuard.GetSafeNormal(), Player.ViewRotation().Vector()) > 0.7
 		&& APeakBot::ClearLine(GetWorld(), Eye, Guard->ChestLocation(), &Player, Guard);
 	const double Across = Places.Top.ToLocal(Peak::ToCore(Here)).y;
