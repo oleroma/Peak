@@ -4,6 +4,7 @@
 
 #include "Common.h"
 #include "Tilted.h"
+#include "TornCover.h"
 
 namespace PeakCore::Rooms
 {
@@ -85,7 +86,6 @@ inline void TiltedLowRooms(RoomKit& r)
 	r.Put("Interior/BootsWinter", -840, -250, Way::East, 60);
 	TiltedCurtains(r, Way::North, {-502.5, -697.5, -302.5}, {0.40, 0.46, 0.56});
 	HangPlumb(r, "Interior/PendantDrum", -960, -480);
-	HangOnNail(r, "Interior/PosterPigeons", -806, -400, 175, Way::South, 40);
 
 	// The low corner of the whole storey, and the strip beside the loose office.
 	LayTumbled(r, FlatsCorner());

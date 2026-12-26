@@ -1,0 +1,1487 @@
+[
+ {
+  "id": "Interior/BallGym",
+  "kind": "static_mesh",
+  "title": "Big rubber ball",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BallGym/BallGym.glb",
+    "sha256": "f044575e718afdf2c39cebfe21b503a399ae2d38228b0b3954e16a929c52b10f",
+    "bytes": 130304
+   },
+   {
+    "path": "Interior/BallGym/BallGym_color.jpg",
+    "sha256": "a001bf86205c0ecd0db0193b49a94c1e361f2266ff26b2aaf29e539eef216c46",
+    "bytes": 61733
+   },
+   {
+    "path": "Interior/BallGym/BallGym_normal.jpg",
+    "sha256": "fad345c35d979d4f3302e26283fec74583d3bd4a78aa5e0a1d0ba5f4e2058869",
+    "bytes": 3829
+   },
+   {
+    "path": "Interior/BallGym/BallGym_orm.jpg",
+    "sha256": "f0b3e06ab3f9a3f7ae10bde023aa9ab28855cf27111f59c798dbd75eff019ed9",
+    "bytes": 77113
+   }
+  ],
+  "main": "Interior/BallGym/BallGym.glb",
+  "materials": {
+   "BallGym": {
+    "color": "Interior/BallGym/BallGym_color.jpg",
+    "normal": "Interior/BallGym/BallGym_normal.jpg",
+    "orm": "Interior/BallGym/BallGym_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3680,
+  "box_cm": [
+   [
+    -33.1,
+    -33.1,
+    0.0
+   ],
+   [
+    33.1,
+    33.1,
+    63.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Barbell",
+  "kind": "static_mesh",
+  "title": "Barbell with four discs",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Barbell/Barbell.glb",
+    "sha256": "1d34e8e6cb9adb38cee9764fe4a8a5d0de840efc8f32d6293365a7a38c2eac0e",
+    "bytes": 179656
+   },
+   {
+    "path": "Interior/Barbell/Barbell_color.jpg",
+    "sha256": "2f7813a7fb486d8f9417518341be8436ce4c7bfee54cb56a2a82316fb8c9c9c5",
+    "bytes": 33787
+   },
+   {
+    "path": "Interior/Barbell/Barbell_normal.jpg",
+    "sha256": "de548e2cec5031298fcccd143c115dbf508131c54a73646aa8464113d22cbe04",
+    "bytes": 7674
+   },
+   {
+    "path": "Interior/Barbell/Barbell_orm.jpg",
+    "sha256": "d7d7d6a5afbaf1b01e8b18e1a2a2a3611b97af5e84ce2931c356d0739629870c",
+    "bytes": 43149
+   }
+  ],
+  "main": "Interior/Barbell/Barbell.glb",
+  "materials": {
+   "Barbell": {
+    "color": "Interior/Barbell/Barbell_color.jpg",
+    "normal": "Interior/Barbell/Barbell_normal.jpg",
+    "orm": "Interior/Barbell/Barbell_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 4844,
+  "box_cm": [
+   [
+    -110.0,
+    -22.5,
+    0.0
+   ],
+   [
+    110.0,
+    22.5,
+    45.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -76.0,
+      -22.0,
+      0.0
+     ],
+     [
+      -68.0,
+      22.0,
+      45.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      68.0,
+      -22.0,
+      0.0
+     ],
+     [
+      76.0,
+      22.0,
+      45.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BenchPress",
+  "kind": "static_mesh",
+  "title": "Bench with its bar",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BenchPress/BenchPress.glb",
+    "sha256": "9926fed3ac3864d0f478daa4edf1af13c27d4a21adce57abdea9238fdd00e897",
+    "bytes": 224808
+   },
+   {
+    "path": "Interior/BenchPress/BenchPress_color.jpg",
+    "sha256": "2a65f76825b8679156043ef316ec4efb96042e535917aaffa3a38594ad38c4aa",
+    "bytes": 138849
+   },
+   {
+    "path": "Interior/BenchPress/BenchPress_normal.jpg",
+    "sha256": "a5e3c4177cc64434b56d82391c467296eb83a804079df2f73fcac4b07c9d1976",
+    "bytes": 47313
+   },
+   {
+    "path": "Interior/BenchPress/BenchPress_orm.jpg",
+    "sha256": "08bf7ae89e43e232fee77659a22a79a701d1645e988fcda9228c64e99ddc90da",
+    "bytes": 179448
+   }
+  ],
+  "main": "Interior/BenchPress/BenchPress.glb",
+  "materials": {
+   "BenchPress": {
+    "color": "Interior/BenchPress/BenchPress_color.jpg",
+    "normal": "Interior/BenchPress/BenchPress_normal.jpg",
+    "orm": "Interior/BenchPress/BenchPress_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6160,
+  "box_cm": [
+   [
+    -110.0,
+    0.5,
+    0.0
+   ],
+   [
+    110.0,
+    126.0,
+    124.9
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -14.0,
+      6.0,
+      34.0
+     ],
+     [
+      14.0,
+      126.0,
+      48.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -58.0,
+      14.0,
+      0.0
+     ],
+     [
+      -50.0,
+      22.0,
+      112.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      50.0,
+      14.0,
+      0.0
+     ],
+     [
+      58.0,
+      22.0,
+      112.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -80.0,
+      1.0,
+      80.0
+     ],
+     [
+      -67.0,
+      45.0,
+      125.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      67.0,
+      1.0,
+      80.0
+     ],
+     [
+      80.0,
+      45.0,
+      125.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BikeExercise",
+  "kind": "static_mesh",
+  "title": "Exercise bike",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BikeExercise/BikeExercise.glb",
+    "sha256": "6ca661abc85c7bc46b324b4aa15a96dba0866a45dfc6a36b06514fae6f69b48a",
+    "bytes": 119524
+   },
+   {
+    "path": "Interior/BikeExercise/BikeExercise_color.jpg",
+    "sha256": "7bd32978b43490429b49b35c62b5e81768654d0bca2f9c60f8fbcbd1b0904724",
+    "bytes": 108104
+   },
+   {
+    "path": "Interior/BikeExercise/BikeExercise_normal.jpg",
+    "sha256": "a63da8edd140c78a45ea08b0c168c370c2980b8a051b6e6ce525c85866024a07",
+    "bytes": 56836
+   },
+   {
+    "path": "Interior/BikeExercise/BikeExercise_orm.jpg",
+    "sha256": "a193c3b908bba4b566465994b7d99c5a11c04a74796d2472bfe481e27d12facb",
+    "bytes": 145026
+   }
+  ],
+  "main": "Interior/BikeExercise/BikeExercise.glb",
+  "materials": {
+   "BikeExercise": {
+    "color": "Interior/BikeExercise/BikeExercise_color.jpg",
+    "normal": "Interior/BikeExercise/BikeExercise_normal.jpg",
+    "orm": "Interior/BikeExercise/BikeExercise_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "roughness": 0.2,
+    "glow": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3564,
+  "box_cm": [
+   [
+    -26.0,
+    -52.0,
+    0.0
+   ],
+   [
+    26.0,
+    57.0,
+    123.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -6.0,
+      -50.0,
+      8.0
+     ],
+     [
+      6.0,
+      34.0,
+      58.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -10.0,
+      22.0,
+      72.0
+     ],
+     [
+      10.0,
+      56.0,
+      97.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -22.0,
+      -46.0,
+      100.0
+     ],
+     [
+      22.0,
+      -14.0,
+      114.0
+     ]
+    ]
+   ],
+   "sight": 4300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CableMachine",
+  "kind": "static_mesh",
+  "title": "Tower with a stack of weights",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CableMachine/CableMachine.glb",
+    "sha256": "fbaedc48534cfb549fc2815a32a41e9bf9d730cded15f3d0feef97380a3022cb",
+    "bytes": 149512
+   },
+   {
+    "path": "Interior/CableMachine/CableMachine_color.jpg",
+    "sha256": "f49cf3eb6ee5f89b9506eed3b982df913a833f677cc59b1742f18c7efc45671d",
+    "bytes": 176440
+   },
+   {
+    "path": "Interior/CableMachine/CableMachine_normal.jpg",
+    "sha256": "6856493fc06d9da86c8e8be07f27eaf7ef8b00c867e363a032b42892b3ae0b63",
+    "bytes": 44840
+   },
+   {
+    "path": "Interior/CableMachine/CableMachine_orm.jpg",
+    "sha256": "6344005f3943c901f11f120e37b51c4363d5f56aba6ef0a2e730a46335823fa8",
+    "bytes": 195038
+   }
+  ],
+  "main": "Interior/CableMachine/CableMachine.glb",
+  "materials": {
+   "CableMachine": {
+    "color": "Interior/CableMachine/CableMachine_color.jpg",
+    "normal": "Interior/CableMachine/CableMachine_normal.jpg",
+    "orm": "Interior/CableMachine/CableMachine_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4186,
+  "box_cm": [
+   [
+    -53.0,
+    1.5,
+    0.0
+   ],
+   [
+    53.0,
+    110.0,
+    218.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -35.0,
+      2.0,
+      0.0
+     ],
+     [
+      35.0,
+      14.5,
+      88.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35.0,
+      4.0,
+      0.0
+     ],
+     [
+      -29.0,
+      12.0,
+      218.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      29.0,
+      4.0,
+      0.0
+     ],
+     [
+      35.0,
+      12.0,
+      218.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -20.0,
+      44.0,
+      42.0
+     ],
+     [
+      20.0,
+      80.0,
+      52.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      8.0,
+      206.0
+     ],
+     [
+      4.0,
+      86.0,
+      216.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Dumbbell",
+  "kind": "static_mesh",
+  "title": "Dumbbell",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Dumbbell/Dumbbell.glb",
+    "sha256": "e7177d198438fa1d372fa239392bbc8e022c2f976478f51912eaf568949606e4",
+    "bytes": 9736
+   },
+   {
+    "path": "Interior/Dumbbell/Dumbbell_color.jpg",
+    "sha256": "2afc96e94b40ba470257bea4a413c90cfdcc655de0eb8b8a5bdcdd0de1e16d65",
+    "bytes": 6049
+   },
+   {
+    "path": "Interior/Dumbbell/Dumbbell_normal.jpg",
+    "sha256": "297a3148e00ae542f28fdbb9d22e8e93a4d0a4ebc3fb24c2f8d19420de022f0b",
+    "bytes": 7061
+   },
+   {
+    "path": "Interior/Dumbbell/Dumbbell_orm.jpg",
+    "sha256": "6893e064755a9f1c769f44e0937665ea6fa88123668238c92a4370dcc3d1379c",
+    "bytes": 8006
+   }
+  ],
+  "main": "Interior/Dumbbell/Dumbbell.glb",
+  "materials": {
+   "Dumbbell": {
+    "color": "Interior/Dumbbell/Dumbbell_color.jpg",
+    "normal": "Interior/Dumbbell/Dumbbell_normal.jpg",
+    "orm": "Interior/Dumbbell/Dumbbell_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 256,
+  "triangles": 244,
+  "box_cm": [
+   [
+    -16.0,
+    -6.2,
+    -0.0
+   ],
+   [
+    16.0,
+    6.2,
+    10.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DumbbellRack",
+  "kind": "static_mesh",
+  "title": "Rack with dumbbells",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DumbbellRack/DumbbellRack.glb",
+    "sha256": "d44b3b9f567c8c42a13008489cfddcd33d15a80d1da4c20c9c6ced570108804f",
+    "bytes": 235180
+   },
+   {
+    "path": "Interior/DumbbellRack/DumbbellRack_color.jpg",
+    "sha256": "efa105795aefa81523d60162f237f09cf85075f2416c197cdf08bf656e21735c",
+    "bytes": 100406
+   },
+   {
+    "path": "Interior/DumbbellRack/DumbbellRack_normal.jpg",
+    "sha256": "06da6cf6646dd4af37d5f305f15d3fee776a18181a759eae680391455016250a",
+    "bytes": 10176
+   },
+   {
+    "path": "Interior/DumbbellRack/DumbbellRack_orm.jpg",
+    "sha256": "0fbfa7aaf60fa7371a91dfa0af55747bb84896ebda2e70b73a9f13516af13153",
+    "bytes": 119797
+   }
+  ],
+  "main": "Interior/DumbbellRack/DumbbellRack.glb",
+  "materials": {
+   "DumbbellRack": {
+    "color": "Interior/DumbbellRack/DumbbellRack_color.jpg",
+    "normal": "Interior/DumbbellRack/DumbbellRack_normal.jpg",
+    "orm": "Interior/DumbbellRack/DumbbellRack_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 6288,
+  "box_cm": [
+   [
+    -73.4,
+    2.0,
+    0.0
+   ],
+   [
+    73.4,
+    62.0,
+    104.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -74.0,
+      14.0,
+      12.0
+     ],
+     [
+      74.0,
+      52.0,
+      34.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -74.0,
+      12.0,
+      46.0
+     ],
+     [
+      74.0,
+      48.0,
+      66.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -74.0,
+      12.0,
+      82.0
+     ],
+     [
+      74.0,
+      46.0,
+      98.0
+     ]
+    ]
+   ],
+   "sight": 5100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Kettlebell",
+  "kind": "static_mesh",
+  "title": "Kettlebell",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Kettlebell/Kettlebell.glb",
+    "sha256": "4ac1ca37e60d270a565f282c1168eae69b7127367439a407be927edd752b44e9",
+    "bytes": 31336
+   },
+   {
+    "path": "Interior/Kettlebell/Kettlebell_color.jpg",
+    "sha256": "046d2e4efbff2ca1af39a19ba75ceb310dd6ed99e596fd8a6bfc54add7cb4909",
+    "bytes": 7619
+   },
+   {
+    "path": "Interior/Kettlebell/Kettlebell_normal.jpg",
+    "sha256": "b5d8c69155be96fbc1eca7688a22993336017522eea62fbac0cfff69f123efb5",
+    "bytes": 5981
+   },
+   {
+    "path": "Interior/Kettlebell/Kettlebell_orm.jpg",
+    "sha256": "d519d95f5731e4eb14aebc88e27bfabfe5e8519d3baedd8707d4b4980a7af260",
+    "bytes": 8900
+   }
+  ],
+  "main": "Interior/Kettlebell/Kettlebell.glb",
+  "materials": {
+   "Kettlebell": {
+    "color": "Interior/Kettlebell/Kettlebell_color.jpg",
+    "normal": "Interior/Kettlebell/Kettlebell_normal.jpg",
+    "orm": "Interior/Kettlebell/Kettlebell_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 256,
+  "triangles": 988,
+  "box_cm": [
+   [
+    -10.5,
+    -10.5,
+    0.0
+   ],
+   [
+    10.5,
+    10.5,
+    28.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/MatsDrift",
+  "kind": "static_mesh",
+  "title": "Mats that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MatsDrift/MatsDrift.glb",
+    "sha256": "d25294368561c5fbfa064984f4b844cbf4b0f6de197a3f394e983ca9ad784e3f",
+    "bytes": 63896
+   },
+   {
+    "path": "Interior/MatsDrift/MatsDrift_color.jpg",
+    "sha256": "e7a246e7eb09fec006d83d2ca3ad90d5c095eede4d3c282bc0d6ec56d6e36914",
+    "bytes": 45414
+   },
+   {
+    "path": "Interior/MatsDrift/MatsDrift_normal.jpg",
+    "sha256": "feed89b0ec695298f5069f8888c0a8bdc8f665ace0366491552bc24b37da70ba",
+    "bytes": 24887
+   },
+   {
+    "path": "Interior/MatsDrift/MatsDrift_orm.jpg",
+    "sha256": "6026eb25c953ed85df907e354cedaab0154dadd395e6cce00800706adaaa3799",
+    "bytes": 72063
+   }
+  ],
+  "main": "Interior/MatsDrift/MatsDrift.glb",
+  "materials": {
+   "MatsDrift": {
+    "color": "Interior/MatsDrift/MatsDrift_color.jpg",
+    "normal": "Interior/MatsDrift/MatsDrift_normal.jpg",
+    "orm": "Interior/MatsDrift/MatsDrift_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2164,
+  "box_cm": [
+   [
+    -76.2,
+    1.8,
+    0.0
+   ],
+   [
+    110.1,
+    185.1,
+    34.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterGym",
+  "kind": "static_mesh",
+  "title": "Hours of a gym on the wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PosterGym/PosterGym.glb",
+    "sha256": "83f4b0c3215c9849f38718d36c6106d86833932eb2e2e1cb69065885aedb0c26",
+    "bytes": 6732
+   },
+   {
+    "path": "Interior/PosterGym/PosterGym_color.jpg",
+    "sha256": "c89e972acc85491991c555510e567562e8c2f3c074c6924ab609230fab5115ab",
+    "bytes": 60094
+   },
+   {
+    "path": "Interior/PosterGym/PosterGym_normal.jpg",
+    "sha256": "a09146b998ee441e0c91d5449ab72839fca48e5f6dc075d9d882dea6d849f21b",
+    "bytes": 14669
+   },
+   {
+    "path": "Interior/PosterGym/PosterGym_orm.jpg",
+    "sha256": "7bd73b2e3dc88d237852a3fe8fe39704103078509c69272c096816e74a81a86f",
+    "bytes": 43851
+   }
+  ],
+  "main": "Interior/PosterGym/PosterGym.glb",
+  "materials": {
+   "PosterGym": {
+    "color": "Interior/PosterGym/PosterGym_color.jpg",
+    "normal": "Interior/PosterGym/PosterGym_normal.jpg",
+    "orm": "Interior/PosterGym/PosterGym_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 152,
+  "box_cm": [
+   [
+    -26.0,
+    -0.0,
+    -36.0
+   ],
+   [
+    26.0,
+    1.8,
+    36.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PunchBag",
+  "kind": "static_mesh",
+  "title": "Punch bag on chains",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PunchBag/PunchBag.glb",
+    "sha256": "fb6b8d28fcc8a684b48a8a592c37e5080157b0161eb496f18ae62480c41f42cd",
+    "bytes": 79756
+   },
+   {
+    "path": "Interior/PunchBag/PunchBag_color.jpg",
+    "sha256": "9f74605b47262991a53610f5fca681fba71edfc36c8193c489c239d4fe39709a",
+    "bytes": 44276
+   },
+   {
+    "path": "Interior/PunchBag/PunchBag_normal.jpg",
+    "sha256": "4ae5fab0dbbf64935cc69599a1d90c518573813fddaa5522cc7a6847ac5c385b",
+    "bytes": 27219
+   },
+   {
+    "path": "Interior/PunchBag/PunchBag_orm.jpg",
+    "sha256": "7edbee1fe273227cb58cacc681591cbf7bd738f260cb9d54310165eab96911ff",
+    "bytes": 74733
+   }
+  ],
+  "main": "Interior/PunchBag/PunchBag.glb",
+  "materials": {
+   "PunchBag": {
+    "color": "Interior/PunchBag/PunchBag_color.jpg",
+    "normal": "Interior/PunchBag/PunchBag_normal.jpg",
+    "orm": "Interior/PunchBag/PunchBag_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 2668,
+  "box_cm": [
+   [
+    -17.5,
+    -17.5,
+    -203.0
+   ],
+   [
+    17.5,
+    17.5,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Fabric",
+     [
+      -15.0,
+      -15.0,
+      -202.0
+     ],
+     [
+      15.0,
+      15.0,
+      -94.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/StepBox",
+  "kind": "static_mesh",
+  "title": "Wooden box to jump on",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us, with the CC0 works Plywood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/StepBox/StepBox.glb",
+    "sha256": "cab28450eabcada236962b1f8ff7b24a93f7850b7cec63f55e198087500826d5",
+    "bytes": 19036
+   },
+   {
+    "path": "Interior/StepBox/StepBox_color.jpg",
+    "sha256": "536de49595a8dc9f466f1e52f6ca6419c63a72ad86c163041a57a745df1e3845",
+    "bytes": 173115
+   },
+   {
+    "path": "Interior/StepBox/StepBox_normal.jpg",
+    "sha256": "a603d3a3f5389687de80079a67f7dc18c4cf906b833811bfe38d3a482ea2bcda",
+    "bytes": 55632
+   },
+   {
+    "path": "Interior/StepBox/StepBox_orm.jpg",
+    "sha256": "8ebb1baabe95e01c874331c9cdfc395cc213414ac3054edd2a28e7e4d4354a21",
+    "bytes": 73890
+   }
+  ],
+  "main": "Interior/StepBox/StepBox.glb",
+  "materials": {
+   "StepBox": {
+    "color": "Interior/StepBox/StepBox_color.jpg",
+    "normal": "Interior/StepBox/StepBox_normal.jpg",
+    "orm": "Interior/StepBox/StepBox_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 476,
+  "box_cm": [
+   [
+    -38.0,
+    -25.7,
+    0.0
+   ],
+   [
+    38.0,
+    25.7,
+    61.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -38.0,
+      -25.5,
+      0.0
+     ],
+     [
+      38.0,
+      25.5,
+      61.0
+     ]
+    ]
+   ],
+   "sight": 2600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Treadmill",
+  "kind": "static_mesh",
+  "title": "Treadmill",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Treadmill/Treadmill.glb",
+    "sha256": "939ecacece495bf3b6e9dcad0361bca52673756e086f8f54bad03f221b185c36",
+    "bytes": 142384
+   },
+   {
+    "path": "Interior/Treadmill/Treadmill_color.jpg",
+    "sha256": "2a79c954d0c8f990b8f4497f58dbb51d616e79568e251bc6312cce4c2cae8122",
+    "bytes": 101733
+   },
+   {
+    "path": "Interior/Treadmill/Treadmill_normal.jpg",
+    "sha256": "975f4fa9ceb208b8fe072fd2690aa6937fdb6378dbd7a9c9b8b7e100d066683e",
+    "bytes": 19402
+   },
+   {
+    "path": "Interior/Treadmill/Treadmill_orm.jpg",
+    "sha256": "67e07f5ef01a022580fffc3e6a6f19852aedd536802a6241025ab90bd88fc494",
+    "bytes": 159214
+   }
+  ],
+  "main": "Interior/Treadmill/Treadmill.glb",
+  "materials": {
+   "Treadmill": {
+    "color": "Interior/Treadmill/Treadmill_color.jpg",
+    "normal": "Interior/Treadmill/Treadmill_normal.jpg",
+    "orm": "Interior/Treadmill/Treadmill_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "roughness": 0.2,
+    "glow": [
+     0.9,
+     0.9,
+     0.9
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3792,
+  "box_cm": [
+   [
+    -40.4,
+    -72.0,
+    0.0
+   ],
+   [
+    40.4,
+    113.6,
+    139.2
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -38.0,
+      -60.0,
+      4.0
+     ],
+     [
+      38.0,
+      110.0,
+      17.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -37.0,
+      -68.0,
+      100.0
+     ],
+     [
+      37.0,
+      -54.0,
+      140.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -40.0,
+      -62.0,
+      17.0
+     ],
+     [
+      -34.0,
+      -46.0,
+      112.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      34.0,
+      -62.0,
+      17.0
+     ],
+     [
+      40.0,
+      -46.0,
+      112.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WeightPlate",
+  "kind": "static_mesh",
+  "title": "Disc of 20 kilos",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WeightPlate/WeightPlate.glb",
+    "sha256": "9eaaf94314033cc88566ae7c268ebcc4745a11df0740c29905389aec1dade803",
+    "bytes": 39276
+   },
+   {
+    "path": "Interior/WeightPlate/WeightPlate_color.jpg",
+    "sha256": "608b782617d3cff22e2eebf5c070f79232781da62d57cad67bfca3baa809b80a",
+    "bytes": 15413
+   },
+   {
+    "path": "Interior/WeightPlate/WeightPlate_normal.jpg",
+    "sha256": "8924b4745385506ee5dc86dbd199f92aaf3a5ebc5e1046be6501341837d01fd2",
+    "bytes": 45004
+   },
+   {
+    "path": "Interior/WeightPlate/WeightPlate_orm.jpg",
+    "sha256": "05666c1883b6f0aecd61054302a55e075255461dcb9bfcbb9eb998c01a05719e",
+    "bytes": 21056
+   }
+  ],
+  "main": "Interior/WeightPlate/WeightPlate.glb",
+  "materials": {
+   "WeightPlate": {
+    "color": "Interior/WeightPlate/WeightPlate_color.jpg",
+    "normal": "Interior/WeightPlate/WeightPlate_normal.jpg",
+    "orm": "Interior/WeightPlate/WeightPlate_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1008,
+  "box_cm": [
+   [
+    -22.5,
+    -22.5,
+    0.0
+   ],
+   [
+    22.5,
+    22.5,
+    3.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WeightTree",
+  "kind": "static_mesh",
+  "title": "Stand with discs",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/gym_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WeightTree/WeightTree.glb",
+    "sha256": "4a9a33a4458bbca354caeb91efa16eeccc6e2b88f3342fca5b1973d8cbf64774",
+    "bytes": 340484
+   },
+   {
+    "path": "Interior/WeightTree/WeightTree_color.jpg",
+    "sha256": "6b00d1e3fda9a5d54fb24985e357ba863be9aa3f930dbcbcef487e5c96f51efc",
+    "bytes": 67662
+   },
+   {
+    "path": "Interior/WeightTree/WeightTree_normal.jpg",
+    "sha256": "d601f8c814410d78aec1466d7e453eae70c9e29bfede3a5fc4ecf67ea8eb216b",
+    "bytes": 10339
+   },
+   {
+    "path": "Interior/WeightTree/WeightTree_orm.jpg",
+    "sha256": "1a1a6b1f638a44f4e67c4faf9106ae67e545334321e66476138e296be25a3d0d",
+    "bytes": 99603
+   }
+  ],
+  "main": "Interior/WeightTree/WeightTree.glb",
+  "materials": {
+   "WeightTree": {
+    "color": "Interior/WeightTree/WeightTree_color.jpg",
+    "normal": "Interior/WeightTree/WeightTree_normal.jpg",
+    "orm": "Interior/WeightTree/WeightTree_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 512,
+  "triangles": 9076,
+  "box_cm": [
+   [
+    -30.0,
+    -28.0,
+    0.0
+   ],
+   [
+    30.0,
+    28.0,
+    112.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      -14.0,
+      78.0
+     ],
+     [
+      30.0,
+      14.0,
+      106.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -14.0,
+      -18.0,
+      44.0
+     ],
+     [
+      14.0,
+      18.0,
+      80.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -26.0,
+      -22.0,
+      8.0
+     ],
+     [
+      26.0,
+      22.0,
+      52.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      5.0
+     ],
+     [
+      4.0,
+      4.0,
+      112.0
+     ]
+    ]
+   ],
+   "sight": 3900,
+   "shadow": true
+  }
+ }
+]

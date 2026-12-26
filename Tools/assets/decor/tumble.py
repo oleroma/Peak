@@ -4,7 +4,9 @@
 
 tumble.json holds the rooms as they were furnished: their size, the way down, and what stood where. A name with ! is screwed down. With a
 "corner" all places are those of the storey, and so is the result. "boxes" are columns and walls inside, "lanes" are ways that stay free:
-what comes to rest in one is taken out, and the room falls again without it. The floor tips from level to its last
+what comes to rest in one is taken out, and the room falls again without it. with a "storey"
+the walls, columns and floor are not flat ones of that size but those that the game has there, bent slabs and rubble too (shell.cpp), and "room"
+is the frame of a room that came off, in which its places then are. What falls through a hole in the floor is left out. The floor tips from level to its last
 angle, with a jolt when the tower strikes its neighbour; things slide, fall over and lie against each other. The result goes to
 Source/Peak/Core/Rooms/Tumbled.h, one list for each scene, so that the game has the same heap on every machine.
 
@@ -16,6 +18,7 @@ import json
 import math
 import pathlib
 import pickle
+import subprocess
 import tempfile
 
 import coacd
@@ -28,6 +31,7 @@ ROOT = HERE.parents[2]
 BUILT = ROOT / "Assets/Built/Interior"
 OUT = ROOT / "Source/Peak/Core/Rooms/Tumbled.h"
 PARTS = pathlib.Path(tempfile.gettempdir()) / "peak_tumble_parts"
+SCENES, SHELLS = json.loads((HERE / "tumble.json").read_text()), {}
 DENSITY = {"Sofa": 60, "Armchair": 60, "Bed": 90, "Fridge": 110, "Piano": 330, "Washing": 260, "Pool": 380, "Books": 400, "Bookcase": 170, "Box": 90, "Keg": 500}
 
 
@@ -55,7 +59,71 @@ def turn_y(degrees):
     return np.array([math.cos(a / 2), 0, math.sin(a / 2), 0])
 
 
+def shell(storey):
+    """What is solid on a storey of the fallen tower before it is furnished: rows of middle, x axis, z axis and half sizes, in its frame."""
+    if storey not in SHELLS:
+        core = ROOT / "Source/Peak/Core"
+        with tempfile.TemporaryDirectory() as folder:
+            tool = pathlib.Path(folder) / "shell"
+            subprocess.run(["g++", "-std=c++20", "-O1", "-w", f"-I{core}", str(HERE / "shell.cpp"), "-o", str(tool)], check=True)
+            for n in {s["storey"] for s in SCENES.values() if "storey" in s}:
+                rows = subprocess.run([str(tool), str(n)], check=True, capture_output=True, text=True).stdout.splitlines()
+                SHELLS[n] = np.array([[float(c) for c in row.split()] for row in rows])
+    return SHELLS[storey]
+
+
+def room_frame(scene):
+    """The room's own frame in that of the storey, as origin and axes in columns: "room" holds what BentRoom::At is made of, [place, yaw, about x, about y, shift]."""
+    if "room" not in scene:
+        return np.zeros(3), np.eye(3)
+    at, yaw, a, b, shift = scene["room"]
+    yaw, a, b = (math.radians(k) for k in (yaw, a, b))
+    x, y, z = np.array([math.cos(yaw), math.sin(yaw), 0]), np.array([-math.sin(yaw), math.cos(yaw), 0]), np.array([0, 0, 1.0])
+    y, z = y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a)
+    x, z = x * math.cos(b) - z * math.sin(b), z * math.cos(b) + x * math.sin(b)
+    axes = np.stack([x, y, z], -1)
+    return np.array(at, float) + axes @ np.array(shift, float), axes
+
+
+def shell_boxes(scene):
+    """The shell round a room, as MuJoCo's boxes."""
+    (left, front), (wide, deep) = scene.get("corner", (0, 0)), scene["size"]
+    origin, axes = room_frame(scene)
+    out = []
+    for row in shell(scene["storey"]):
+        p, x, z, h = (row[:3] - origin) @ axes, row[3:6] @ axes, row[6:9] @ axes, row[9:12]
+        y = np.cross(z, x)
+        reach = np.abs(np.stack([x, y, z], -1)) @ h
+        if any(p[k] + reach[k] < lo - 500 or p[k] - reach[k] > hi + 500 for k, (lo, hi) in enumerate(((left, left + wide), (front, front + deep)))):
+            continue
+        q = (p - (left, front, 0)) / 100
+        out.append(f'<geom type="box" pos="{q[0]:.4f} {q[2]:.4f} {q[1]:.4f}" xyaxes="{x[0]:.5f} {x[2]:.5f} {x[1]:.5f} {z[0]:.5f} {z[2]:.5f} {z[1]:.5f}" size="{h[0] / 100:.4f} {h[2] / 100:.4f} {h[1] / 100:.4f}" friction="{scene.get("floor", 0.36)} 0.01 0.002" solref="0.006 1.2"/>')
+    return out
+
+
+def ground(scene, boxes):
+    """Finds how high the floor is under a model that stands at (x, y): the floor is not flat, and rubble lies on it."""
+    model = mujoco.MjModel.from_xml_string("<mujoco><worldbody>" + "".join(boxes) + "</worldbody></mujoco>")
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+
+    def under(name, x, y, yaw):
+        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        v = np.concatenate(parts(name))
+        v = v[v[:, 1] < v[:, 1].min() + 0.15]
+        best = -0.6
+        for a in np.linspace(v[:, 0].min(), v[:, 0].max(), 6):
+            for b in np.linspace(v[:, 2].min(), v[:, 2].max(), 6):
+                far = mujoco.mj_ray(model, data, np.array([x / 100 + a * c - b * s, 1.0, y / 100 + a * s + b * c]), np.array([0, -1.0, 0]), None, 1, -1, np.zeros(1, np.int32))
+                if 0.05 < far < 1.6:
+                    best = max(best, 1.0 - far)
+        return best * 100
+    return under
+
+
 def build(scene):
+    boxes = shell_boxes(scene) if "storey" in scene else []
+    under = ground(scene, boxes) if boxes else None
     wide, deep = scene["size"]
     left, front = scene.get("corner", (0, 0))
     xml = ['<mujoco><option timestep="0.003" integrator="implicitfast" cone="elliptic" impratio="5"/><size memory="400M"/><asset>']
@@ -65,6 +133,7 @@ def build(scene):
         x, y = x - left, y - front
         fixed = name.startswith("!")
         name = name.lstrip("!")
+        z += under(name, x, y, yaw) if under else 0.0
         pieces = parts(name)
         for k, v in enumerate(pieces):
             if (name, k) not in assets:
@@ -79,6 +148,8 @@ def build(scene):
     high, t = 3.35, 0.5
     w, d = wide / 100, deep / 100
     walls = [((w / 2, -t, d / 2), (w, t, d)), ((w / 2, high + t, d / 2), (w, t, d)), ((-t, high / 2, d / 2), (t, high, d)), ((w + t, high / 2, d / 2), (t, high, d)), ((w / 2, high / 2, -t), (w, high, t)), ((w / 2, high / 2, d + t), (w, high, t))]
+    if boxes:  # the storey has walls of its own
+        walls = []
     off = np.array([left, front, 0])
     for box in scene.get("boxes", []):  # columns, a sill, a counter: low and high corner
         lo, hi = (np.array(box[0]) - off) / 100, (np.array(box[1]) - off) / 100
@@ -86,6 +157,7 @@ def build(scene):
         walls.append(((c[0], c[2], c[1]), (h[0], h[2], h[1])))
     for at, half in walls:
         xml.append(f'<geom type="box" pos="{at[0]} {at[1]} {at[2]}" size="{half[0]} {half[1]} {half[2]}" friction="{scene.get("floor", 0.36)} 0.01 0.002" solref="0.006 1.2"/>')
+    xml += boxes
     for points, half in scene.get("lanes", []):  # nothing touches these, they are only measured
         for (x0, y0), (x1, y1) in zip(points, points[1:]):
             long, a = math.hypot(x1 - x0, y1 - y0) / 200, math.atan2(y1 - y0, x1 - x0)
@@ -141,6 +213,9 @@ def fall(name, scene):
         b = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f"b{n}")
         p, R = data.xpos[b] * 100 + (corner[0], 0, corner[1]), data.xmat[b].reshape(3, 3)
         moving = max(moving, float(np.abs(data.cvel[b]).max()))
+        if p[1] < -60:
+            print(f"  gone through the floor: {what}", flush=True)
+            continue
         swap = lambda v: (float(v[0]), float(v[2]), float(v[1]))
         out.append((what, swap(p), swap(R[:, 0]), swap(R[:, 2]), swap(R[:, 1])))  # the model's x, y and z in the frame of the storey
     print(f"{name}: {len(names)} things at rest after {end:.0f} s, the fastest still at {moving:.3f}", flush=True)
@@ -163,7 +238,7 @@ if __name__ == "__main__":
     ask = argparse.ArgumentParser()
     ask.add_argument("scenes", nargs="*")
     options = ask.parse_args()
-    scenes = json.loads((HERE / "tumble.json").read_text())
+    scenes = SCENES
     keep = HERE / "tumbled.json"
     results = json.loads(keep.read_text()) if keep.is_file() else {}
     for name in options.scenes or scenes:

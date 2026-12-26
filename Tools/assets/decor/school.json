@@ -1,0 +1,170 @@
+{
+ "sources": {
+  "polyhaven/plywood": {
+   "title": "Plywood",
+   "author": "Rob Tuytel (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plywood",
+   "main": "plywood_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg",
+     "sha256": "800905650fc6cab2fe7c77c41851f8ea89669f1287ad5ce67c48f435654c0af8",
+     "bytes": 882059
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_nor_gl_1k.jpg",
+     "sha256": "a0d8459eb2586435790225440319586775c9b7dff8441062e077501fd0811e53",
+     "bytes": 648222
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_arm_1k.jpg",
+     "sha256": "62b7b6290005dc2d2fc8c207a7ae0abb06961f27c2525955638cea711d6d9d72",
+     "bytes": 901468
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_disp_1k.jpg",
+     "sha256": "e7c57f120ec5fbf2dbee03c0f7fdc15bf92a97a1a892c2bf07512109f8e7a0bf",
+     "bytes": 621786
+    }
+   ]
+  }
+ },
+ "models": {
+  "BoardGreen": {
+   "from": "own",
+   "shape": "board_green",
+   "title": "Blackboard with a lesson",
+   "anchor": "keep",
+   "texture": 2048,
+   "note": "240 x 122, the origin in the middle of its back."
+  },
+  "DeskSchool": {
+   "from": "own",
+   "shape": "desk_school",
+   "title": "Desk for two pupils",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/plywood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -65,
+      -26,
+      71
+     ],
+     [
+      65,
+      26,
+      74
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -60,
+      -21,
+      58
+     ],
+     [
+      60,
+      14,
+      59
+     ]
+    ]
+   ],
+   "note": "130 x 52, 74 high."
+  },
+  "Globe": {
+   "from": "own",
+   "shape": "globe",
+   "title": "Globe",
+   "anchor": "keep",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/plywood"
+   },
+   "note": "29 across, 35 high."
+  },
+  "PosterHello": {
+   "from": "own",
+   "shape": "poster_hello",
+   "title": "Poster: good evening",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "60 x 84."
+  },
+  "PosterVerbs": {
+   "from": "own",
+   "shape": "poster_verbs",
+   "title": "Poster: verbs",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "60 x 84."
+  },
+  "SchoolDrift": {
+   "from": "own",
+   "shape": "school_drift",
+   "title": "Exercise books and pencils that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped it at y = 0."
+  },
+  "TvCart": {
+   "from": "own",
+   "shape": "tv_cart",
+   "title": "Television on a trolley",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -32,
+      -24,
+      112
+     ],
+     [
+      32,
+      22,
+      158
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35,
+      -25,
+      72
+     ],
+     [
+      35,
+      25,
+      84
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35,
+      -25,
+      20
+     ],
+     [
+      35,
+      25,
+      25
+     ]
+    ]
+   ],
+   "note": "70 x 50, 158 high."
+  }
+ }
+}
