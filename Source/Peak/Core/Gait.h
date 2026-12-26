@@ -723,7 +723,8 @@ private:
 			const Vec3 otherPlace = in.Position + Yawed(StandingAt(1 - i, Fights, crouch, otherYaw) + other.Aside, stance);
 			const double otherAway = std::hypot(otherPlace.x - other.At.x, otherPlace.y - other.At.y) + TurnCost(std::fabs(Wrap(stance + otherYaw + other.AsideYaw - other.Yaw)));
 			const double error = away + TurnCost(turned);
-			const bool loose = Settling && error > Lerp(5.0, 20.0, Ramp(Fastest, 60, 200)); // one step is enough after a stop
+			const double fits = Lerp(Lerp(5.0, Lerp(8.0, 15.0, Fights), Outside), 20.0, Ramp(Fastest, 60, 200)); // one step is enough after a stop, and nobody lifts a foot again for a hand's breadth
+			const bool loose = Settling && error > fits;
 			// Changing the stance for the other shoulder, the foot behind comes forward first, and the other one waits until it stands.
 			const bool swaps = SinceSwap < .7 && otherAway > 5.0;
 			const Vec3 facing = Yawed({1, 0, 0}, in.YawDeg);
@@ -750,7 +751,7 @@ private:
 			{
 				foot.Waits = 0.0;
 				Leaves = Leaves == i ? -1 : Leaves;
-				if (resting && !other.Swing && !loose && otherAway < 5.0)
+				if (resting && !other.Swing && !loose && otherAway < Lerp(5.0, fits, Outside))
 				{
 					Settling = false;
 				}
