@@ -107,17 +107,18 @@ def ground(scene, boxes):
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
 
-    def under(name, x, y, yaw):
+    def under(name, x, y, yaw, fixed):
         c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         v = np.concatenate(parts(name))
         v = v[v[:, 1] < v[:, 1].min() + 0.15]
-        best = -0.6
+        found = []
         for a in np.linspace(v[:, 0].min(), v[:, 0].max(), 6):
             for b in np.linspace(v[:, 2].min(), v[:, 2].max(), 6):
                 far = mujoco.mj_ray(model, data, np.array([x / 100 + a * c - b * s, 1.0, y / 100 + a * s + b * c]), np.array([0, -1.0, 0]), None, 1, -1, np.zeros(1, np.int32))
                 if 0.05 < far < 1.6:
-                    best = max(best, 1.0 - far)
-        return best * 100
+                    found.append(1.0 - far)
+        # what falls starts above everything, what is screwed down stands on most of it
+        return 100 * float(np.median(found) if fixed else max(found)) if found else -60.0
     return under
 
 
@@ -133,7 +134,7 @@ def build(scene):
         x, y = x - left, y - front
         fixed = name.startswith("!")
         name = name.lstrip("!")
-        z += under(name, x, y, yaw) if under else 0.0
+        z += under(name, x, y, yaw, fixed) if under else 0.0
         pieces = parts(name)
         for k, v in enumerate(pieces):
             if (name, k) not in assets:
