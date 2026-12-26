@@ -83,7 +83,7 @@ UStaticMesh* Build(const PeakCore::ShapeMesh& Source, bool bOneSlot)
 		if (Index < SlotCount)
 		{
 			const FName SlotName(*FString::Printf(TEXT("Finish%d"), Section.Slot));
-			Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, SlotName));
+			Model->GetStaticMaterials().Add_GetRef(FStaticMaterial(nullptr, SlotName)).UVChannelData = FMeshUVChannelInfo(100.0f);
 			Group = Description.CreatePolygonGroup();
 			SlotNames[Group] = SlotName;
 		}
