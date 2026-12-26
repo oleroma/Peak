@@ -49,6 +49,42 @@ inline void CityLayout::DropHangingSlab(int k)
 	}
 }
 
+/** What is left of the middle of a storey: it fell on the one below, or is stuck between the rims. */
+inline void CityLayout::FillMiddle(int k, unsigned seed, bool lands, int down)
+{
+	RubbleBoxes boxes;
+	FallenMiddle(FloorOf(Region::Wreck, k), seed, lands, down, Outdoor, &boxes);
+	const size_t made = Blocks.size();
+	for (const RubbleBox& box : boxes)
+	{
+		Add(box.At, box.Half * -1.0, box.Half, Surface::Rubble);
+	}
+	Hide(made);
+}
+
+/** The crack in the low wall of Cedar, from storey 9 up to 11: its tiles go, and the edges are torn. */
+inline void CityLayout::OpenCrack()
+{
+	const Frame g = FloorOf(Region::Wreck, LedgeStorey);
+	const auto gone = [&](const Vec3& world, double least)
+	{
+		const Vec3 p = g.ToLocal(world);
+		const double up = p.z / StoreyHeight;
+		return p.y < -1150 && p.y > -1260 && up > 0.0 && up < 3.0 && std::fabs(p.z - std::round(up) * StoreyHeight) > least && p.x > -400 && p.x < (up < 1 ? 400 : 800);
+	};
+	Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), [&](const Block& b) { return b.When != Moment::Before && b.Half.z > 15 && b.Half.z < 200 && Dot(b.Box.Z, g.Z) > 0.999 && gone(b.Box.Origin, 8.0); }), Blocks.end());
+	Walls.erase(std::remove_if(Walls.begin(), Walls.end(), [&](const WallTile& t) { return gone(t.At.ToWorld({200, 0, 150}), 0.0); }), Walls.end());
+	RubbleBoxes boxes;
+	const Frame line{g.ToWorld({0, -HalfWidth, 0}), g.X * -1.0, g.Y * -1.0, g.Z};
+	TornCrack(line, {{{-400, 400, -400, 200}, {-800, 400, -440, 190}, {-800, 400, -640, 60}}, -520, -300}, 91, Outdoor, &boxes);
+	const size_t made = Blocks.size();
+	for (const RubbleBox& box : boxes)
+	{
+		Add(box.At, box.Half * -1.0, box.Half, Surface::Rubble);
+	}
+	Hide(made);
+}
+
 /** Hangs two tiles of the storey above down to this one, along y: from its foot upwards. */
 inline void CityLayout::HangTilted(int k, double x, double foot, double top)
 {
@@ -164,6 +200,7 @@ inline void CityLayout::BuildCrackStorey()
 	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, false);
+	OpenCrack();
 	TakeTiles(K, -400, 0, -400, 400);
 	HangTilted(K, 1000, 800, 0);
 	AddWall(g, false, -400, 0, 1175);
@@ -193,7 +230,6 @@ inline void CityLayout::BuildHeapStorey()
 	{
 		Add(g, {400, TileStart(j), -SlabThickness}, {800, TileStart(j) + Tile, 0}, Surface::Concrete);
 	}
-	AddCollapse(g, {-330, -330, 0}, {330, 330, 0}, 701);
 	AddFire(g.ToWorld({360, -60, 0}), 80);
 	AddFire(g.ToWorld({-60, -390, 0}), 60);
 	AddCollapse(g, {60, -1170, 0}, {330, -420, 0}, 702);
@@ -246,6 +282,7 @@ inline void CityLayout::BuildCorridorStorey()
 	WalkThrough(gutter, K, false, -40);
 	AddBentRoom(K, room, kit, 520);
 	WalkThrough(room, K, false, -40);
+	FillMiddle(K, 85, false, 1);
 	WalkTilted(K);
 }
 
@@ -273,6 +310,7 @@ inline void CityLayout::BuildRingStorey()
 	WalkThrough(level, K, false, -45);
 	AddBentRoom(K, steep, kit, 420);
 	WalkThrough(steep, K, false, -40);
+	FillMiddle(K, 84, false, 0);
 	WalkTilted(K);
 }
 
@@ -284,7 +322,8 @@ inline void CityLayout::BuildLowStorey()
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	DropHangingSlab(K - 1); // it ended in the rubble of the street
-	HangTilted(K - 1, 600, 280, 1080);
+	TakeTiles(K, 400, 800, 0, 1200);
+	HangTilted(K - 1, 572, 90, 890);
 	AddCollapse(g, {60, -1170, 0}, {330, -420, 0}, 703);
 	AddFire(g.ToWorld({20, -700, 0}), 60);
 	AddWall(g, true, 380, -1175, -420);
@@ -292,9 +331,9 @@ inline void CityLayout::BuildLowStorey()
 	AddWall(g, false, 40, -1175, -420, {{-960, 240}});
 	AddWall(g, false, 640, -1175, -400, {{-950, 220}, {-590, 210}});
 	AddWall(g, true, -400, 430, 1175, {{615, 210}, {930, 220}});
-	AddWall(g, true, 390, 400, 1175, {{985, 220}});
-	AddWall(g, false, 392, 400, 1175);
-	AddWall(g, true, 812, 400, 1175);
+	AddWall(g, true, 396, 0, 1175, {{800, 230}});
+	AddWall(g, false, -8, 400, 1175);
+	AddWall(g, true, 812, 0, 1175);
 	BentRoom gutter{Rolled(Place(g, {-930, 340, 8}, 0.0), 0.0, 13.0), 236, 500, 240, {None, None, 0, 0}, {240, 240, 240, 240}, 220, true, "PaintBlueGrey", "FloorTilesGrey", "PlasterPeeling",
 		-1200, 0, -400, 800, {false, true, false, false}, "FloorTilesGrey"};
 	TakeBent(K, gutter);
@@ -306,6 +345,7 @@ inline void CityLayout::BuildLowStorey()
 	WalkThrough(gutter, K, true, 45);
 	AddBentRoom(K, steep, kit, 320);
 	WalkThrough(steep, K, false, -40);
+	FillMiddle(K, 83, false, 1);
 	WalkTilted(K);
 }
 
@@ -316,8 +356,8 @@ inline void CityLayout::BuildStreetStorey()
 	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, false);
-	AddCollapse(g, {-330, -330, 0}, {330, 330, 0}, 704);
-	AddFire(g.ToWorld({-60, 380, 0}), 80);
+	AddCollapse(g, {-330, -330, 0}, {150, 200, 0}, 704);
+	AddFire(g.ToWorld({-240, 250, 0}), 70);
 	AddFire(g.ToWorld({-380, -100, 0}), 60);
 	AddWall(g, true, -400, 430, 1175, {{640, 210}, {960, 220}});
 	AddWall(g, false, 0, -1175, -430, {{-840, 220}});
