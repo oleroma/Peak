@@ -3,6 +3,7 @@
 // and hands follow the gun instead: the capsules end in the air next to it.
 #pragma once
 
+#include "SoldierFront.h"
 #include "Gear.h"
 #include "Shapes.h"
 #include "WeaponModels.h"
@@ -728,6 +729,8 @@ struct GunHold
 	bool Man = false;      // his mesh is one of the Man ones, with hands of their true size, see GuardHands.h
 	double Off[2] = {0, 0}; // from BodyBones::Off: hands that do something else
 	const ArmWork* Arms = nullptr; // for the player's own arms
+	Vec3 Nod{};            // how far his head goes aside for the stock, see StockRest.h
+	double ElbowOut = -1.0; // degrees that his firing elbow swings out beside the stock; below zero as far as it has to at once
 
 	double Firm(bool left) const { return Clamp(Firmness, 0.0, 1.0) * (1.0 - Clamp(Off[left ? 0 : 1], 0.0, 1.0)); }
 };
@@ -860,6 +863,69 @@ inline BoneFrame CheekOnTheStock(const BoneFrame& head, const GunHold& hold)
 	return out;
 }
 
+/**
+ * The firing elbow hangs where it wants, and swings out from there only as far as the forearm has to in order to pass beside the stock, or under it, and not
+ * through it: how many degrees, and in left how many centimetres are left then. middle is the point on the line from shoulder to wrist that the elbow goes round.
+ */
+inline double ElbowBesideStock(const Vec3& middle, const Vec3& elbow, const Vec3& along, const Vec3& wrist, const GunHold& hold, double& left)
+{
+	const SoldierFront::Stock stock = SoldierFront::StockOf(hold.Id);
+	const auto inside = [&](const Vec3& at) // how far the sleeve goes into the stock
+	{
+		double most = -10.0;
+		for (int step = 0; step <= 8; ++step)
+		{
+			const double t = step * .1; // the wrist itself is at the grip
+			const Vec3 off = at * (1.0 - t) + wrist * t - hold.Gun.Origin;
+			const double ahead = Dot(off, hold.Gun.X) - stock.ButtX, sleeve = Lerp(6.8, 5.6, t);
+			const int row = std::max(static_cast<int>(std::floor(ahead)), 0);
+			if (row >= stock.Rows)
+			{
+				continue;
+			}
+			int low = stock.Across, high = -1, half = 0;
+			for (int across = 0; across < stock.Across; ++across)
+			{
+				if (const int wide = stock.Half[row * stock.Across + across])
+				{
+					low = std::min(low, across);
+					high = across;
+					half = std::max(half, wide);
+				}
+			}
+			const double up = Dot(off, hold.Gun.Z) - stock.LowZ, over = std::max({low - up, up - high - 1.0, 0.0});
+			const double beside = std::max(std::fabs(Dot(off, hold.Gun.Y)) - half * .1, 0.0);
+			most = std::max(most, sleeve - std::sqrt(over * over + beside * beside + std::min(ahead, 0.0) * std::min(ahead, 0.0)));
+		}
+		return most;
+	};
+	const double hangs = inside(elbow);
+	if (hangs <= 0.0)
+	{
+		left = hangs;
+		return 0.0;
+	}
+	// Close to the grip the cuff may touch however he turns, so it goes to where it is nearly as good as it gets.
+	constexpr int Turns = 7; // more would lift the elbow like a wing
+	constexpr double StepDeg = 5.0;
+	double deep[Turns + 1] = {hangs}, least = hangs;
+	const Vec3 arm = elbow - middle, across = Cross(along, arm); // the arm stands at right angles to along
+	for (int turn = 1; turn <= Turns && least > 0.0; ++turn)
+	{
+		deep[turn] = inside(middle + arm * std::cos(turn * StepDeg * DegToRad) + across * std::sin(turn * StepDeg * DegToRad));
+		least = std::min(least, deep[turn]);
+	}
+	left = least;
+	const double enough = std::max(least, 0.0) + .2;
+	int turn = 0;
+	while (deep[turn] > enough)
+	{
+		++turn;
+	}
+	const double best = turn > 0 ? (turn - (enough - deep[turn]) / (deep[turn - 1] - deep[turn])) * StepDeg : 0.0;
+	return best;
+}
+
 /** Puts the hands on the gun, or lets the arms hang, and sets the joints that can be hit accordingly. Call it once for a pose, before BodyZones. */
 inline void HoldGun(BodyPose& pose, const GunHold& hold)
 {
@@ -874,6 +940,7 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 	if (hold.Man && hold.Id != WeaponId::Glock17 && bones.Body && bones.Limp <= 0.0)
 	{
 		bones.Head = CheekOnTheStock(bones.Head, hold);
+		bones.Head.Origin += hold.Nod;
 	}
 	for (int i = 0; i < 2; ++i)
 	{
@@ -974,7 +1041,14 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 				const double aims = hold.Shouldered * (1.0 - hold.Carried);
 				down = down * (1.0 - aims) + (hold.Gun.Z * -1.0 + hold.Gun.Y * (side * .25)) * aims;
 			}
-			const Vec3 bent = slid + along * x + RotateAround(Normalized(down - along * Dot(down, along)), along, swing) * std::sqrt(std::max(a * a - x * x, 0.0));
+			const double deep = std::sqrt(std::max(a * a - x * x, 0.0));
+			Vec3 bent = slid + along * x + RotateAround(Normalized(down - along * Dot(down, along)), along, swing) * deep;
+			if (hold.Soldier && !pistol && i == 1)
+			{
+				const Vec3 middle = slid + along * x;
+				bones.ElbowOut = hold.ElbowOut < 0.0 ? ElbowBesideStock(middle, bent, along, held, hold, bones.SleeveDeep) : hold.ElbowOut;
+				bent = middle + RotateAround(bent - middle, along, bones.ElbowOut * DegToRad);
+			}
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
 			elbow = elbow * (1.0 - firm) + bent * firm;
 			wrist = wrist * (1.0 - firm) + held * firm;

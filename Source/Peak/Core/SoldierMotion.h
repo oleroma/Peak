@@ -1,6 +1,7 @@
 // Recorded or made movement for the soldier's own joints, as the bones that everything else reads: hits, falls, HoldGun and PosePerson.
 #pragma once
 
+#include "HandSwap.h"
 #include "PersonRig.h"
 
 namespace PeakCore
@@ -97,32 +98,34 @@ inline BodyBones BonesOf(const SoldierTurns& turns)
 }
 
 /** The gun brought in to him where an arm is too short for it, and kept off his plate: the movement comes from a man of another size without a vest. */
-inline ShapeFrame GunInReach(const BodyBones& bones, const GunHold& hold)
+inline ShapeFrame GunInReach(const BodyBones& bones, const GunHold& hold, bool leftHanded = false)
 {
 	constexpr double Arm = (BodyShapes::UpperArmLength + BodyShapes::ForearmLength) * .985;
-	ShapeFrame gun = hold.Gun;
+	// Somebody left-handed is somebody right-handed in a mirror.
+	ShapeFrame gun = leftHanded ? Mirrored(hold.Gun) : hold.Gun;
+	const BoneFrame chest = leftHanded ? Mirrored(bones.Chest) : bones.Chest;
 	if (hold.Id != WeaponId::Glock17)
 	{
 		// The receiver and the grip against the front of the vest, which bulges where the magazines are. Not a gun in the shoulder, which touches it.
 		double need = 0.0;
 		for (const Vec3& at : {Vec3{-10, 0, -3}, Vec3{0, 0, 0}, Vec3{12, 0, 0}, Vec3{6, 0, -18}})
 		{
-			const Vec3 off = gun.Point(at) - bones.Chest.Origin;
-			const double ahead = Dot(off, bones.Chest.X), aside = std::fabs(Dot(off, bones.Chest.Y)), up = Dot(off, bones.Chest.Z);
+			const Vec3 off = gun.Point(at) - chest.Origin;
+			const double ahead = Dot(off, chest.X), aside = std::fabs(Dot(off, chest.Y)), up = Dot(off, chest.Z);
 			const double before = Lerp(26.0, 20.0, Ramp(up, 122.0, 134.0));
 			need = std::max(need, (before - ahead) * (1.0 - Ramp(aside, 14.0, 20.0)) * Ramp(up, 98.0, 106.0) * (1.0 - Ramp(up, 138.0, 146.0)));
 		}
-		gun.Origin += bones.Chest.X * need;
+		gun.Origin += chest.X * need;
 	}
 	for (int round = 0; round < 6; ++round)
 	{
 		for (int side = 0; side < 2; ++side)
 		{
 			const HandHold grip = side == 0 && hold.Left ? *hold.Left : HoldOf(hold.Id, side == 0);
-			const Vec3 out = gun.Inside(grip.At).Point(grip.Wrist) - bones.Chest.Point({4, side == 0 ? -19.0 : 19.0, 141});
+			const Vec3 out = gun.Inside(grip.At).Point(grip.Wrist) - chest.Point({4, side == 0 ? -19.0 : 19.0, 141});
 			gun.Origin += Normalized(out) * (-std::max(Length(out) - Arm, 0.0) * hold.Firm(side == 0));
 		}
 	}
-	return gun;
+	return leftHanded ? Mirrored(gun) : gun;
 }
 }

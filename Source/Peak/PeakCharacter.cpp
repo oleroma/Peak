@@ -1225,7 +1225,16 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 				Carrying = Moves.CarriedFrom(Shouldered, Across.Share());
 				GunHold Reaches = HoldNow();
 				Reaches.Gun = Carrying;
-				Carrying = GunInReach(Pose.Bones, Reaches);
+				Carrying = GunInReach(Pose.Bones, Reaches, Swap.LeftHanded());
+			}
+			if (!IsPlayerControlled() && Condition.Conscious)
+			{
+				// The stock lies on his vest and never goes into him.
+				GunHold Rests = HoldNow();
+				Rests.Gun = Carrying;
+				Carrying = Rested.Place(Pose, Rests, Swap.Change(), Ads, DeltaSeconds);
+				HeadAside = Rests.Nod;
+				ElbowOut = Rests.ElbowOut;
 			}
 			WeaponRoot->SetWorldTransform(PeakBody::ToTransform(Carrying) * Frame);
 		}
@@ -1484,6 +1493,8 @@ GunHold APeakCharacter::HoldNow() const
 	Grip.Man = Person && IsMan(Wears, PersonLook);
 	Grip.Soldier = Person && IsSoldier(Wears, PersonLook);
 	Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
+	Grip.Nod = HeadAside;
+	Grip.ElbowOut = ElbowOut;
 	return Grip;
 }
 

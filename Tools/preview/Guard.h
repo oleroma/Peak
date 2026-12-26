@@ -19,6 +19,7 @@
 #include "Motion.h"
 #include "Mover.h"
 #include "SoldierMotion.h"
+#include "StockRest.h"
 #include "PersonRig.h"
 #include "Physiology.h"
 #include "RunCarry.h"
@@ -202,6 +203,7 @@ public:
 	/** Moves by whole takes from now on. */
 	void Use(const Takes* takes) { Moves.Use(takes); }
 	const Mover& Whole() const { return Moves; }
+	const StockRest& Rest() const { return Rested; }
 	std::function<GroundPoint(double, double)> Floor;
 
 private:
@@ -481,9 +483,16 @@ private:
 		Grip.Soldier = Soldier;
 		if (Moved && Soldier)
 		{
-			Grip.Gun = GunInReach(Pose.Bones, Grip);
+			Grip.Gun = GunInReach(Pose.Bones, Grip, Hands.LeftHanded());
+			Grip.Gun = Rested.Place(Pose, Grip, Hands.Change(), Ads, dt);
 			const ShapeFrame body = Frame();
 			Gun = {body.Point(Grip.Gun.Origin), body.Turn(Grip.Gun.X), body.Turn(Grip.Gun.Y), body.Turn(Grip.Gun.Z)};
+		}
+		else
+		{
+			Grip.Nod = {};
+			Grip.ElbowOut = -1.0;
+			Rested.Reset();
 		}
 		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
@@ -515,6 +524,7 @@ private:
 	HeadTurn Neck;
 	HandSwap Hands;
 	LeftHandWork LeftHand;
+	StockRest Rested;
 	BodyPose Pose;
 	GunHold Grip;
 	PersonPose Bones{};

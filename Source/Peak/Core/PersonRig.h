@@ -97,7 +97,10 @@ namespace PersonRig
 /** Upside down is what a bent wrist must not become, so this turns by the shorter way. */
 inline ShapeFrame Turned(const ShapeFrame& frame, const Vec3& axis, double radians)
 {
-	return {frame.Origin, RotateAround(frame.X, axis, radians), RotateAround(frame.Y, axis, radians), RotateAround(frame.Z, axis, radians)};
+	// Fifty times a pose, so without the exact sine that the map needs.
+	const double c = std::cos(radians), s = std::sin(radians);
+	const auto turned = [&](const Vec3& v) { return v * c + Cross(axis, v) * s + axis * (Dot(axis, v) * (1.0 - c)); };
+	return {frame.Origin, turned(frame.X), turned(frame.Y), turned(frame.Z)};
 }
 
 /** The turn around z that brings a's x to b's x as closely as possible. */

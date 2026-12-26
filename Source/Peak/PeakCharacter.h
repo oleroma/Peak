@@ -16,6 +16,7 @@
 #include "Core/Physiology.h"
 #include "Core/RunCarry.h"
 #include "Core/ShotKick.h"
+#include "Core/StockRest.h"
 #include "Core/Weapons.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -245,6 +246,9 @@ private:
 	PeakCore::Gait Stride;
 	PeakCore::Mover Moves; // the invaders' own movement, laid over Stride while nothing hurts
 	bool bMoves = false;   // and it has set this frame's bones
+	PeakCore::StockRest Rested;   // an invader's stock lies on his vest and never goes into him
+	PeakCore::Vec3 HeadAside;     // how far his head goes aside for it
+	double ElbowOut = -1.0;       // and his firing elbow, degrees
 	PeakCore::RunCarry Across;                     // the gun of somebody else who runs; the player's own is in Motion
 	PeakCore::Sinking Seat;                        // to the floor, when a leg gives way
 	PeakCore::WeaponMotion Handling;

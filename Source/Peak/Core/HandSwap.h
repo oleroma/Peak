@@ -258,6 +258,7 @@ inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change
 	BodyPose mirror = Mirrored(before);
 	out.Holds[1] = hold;
 	out.Holds[1].Gun = Mirrored(hold.Gun);
+	out.Holds[1].Nod.y = -hold.Nod.y;
 	out.Holds[1].Left = &front;
 	HoldGun(mirror, out.Holds[1]);
 	out.Ways[1] = PlaceBody(mirror, out.Holds[1]);
@@ -265,6 +266,8 @@ inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change
 	const BodyBones other = Mirrored(mirror).Bones;
 	BodyBones& bones = pose.Bones;
 	bones.Arms = true;
+	bones.ElbowOut = out.Change >= 1.0 ? other.ElbowOut : std::max(bones.ElbowOut, other.ElbowOut);
+	bones.SleeveDeep = out.Change >= 1.0 ? mirror.Bones.SleeveDeep : std::max(bones.SleeveDeep, mirror.Bones.SleeveDeep);
 	if (hold.Man)
 	{
 		const auto framed = [](const BoneFrame& f) { return ShapeFrame{f.Origin, f.X, f.Y, f.Z}; };
