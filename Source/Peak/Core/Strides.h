@@ -21,7 +21,7 @@ struct RecordedStride
 	double Aside, Yaw;    // cm beside the middle, and degrees that the toes point outwards, of a foot that stands
 	float Trunk[Phases][12];  // from the landing of the right foot on: neck x y z, then yaw, bow and roll of chest, hips and head
 	float Stand[Stands + 1][1]; // the pitch of a foot from landing to leaving, positive with the heel up
-	float Swing[Swings + 1][5]; // from leaving to landing: share of the way, cm aside and up, yaw and pitch
+	float Swing[Swings + 1][5]; // from leaving to landing: share of the way, cm aside, cm that the ankle is up, yaw and pitch
 };
 }
 
@@ -79,7 +79,9 @@ public:
 			{
 				w[k] = Lerp(Along(a.Swing, done, k), Along(b.Swing, done, k), t);
 			}
-			foot.At = {lands - duty * length * (1.0 - w[0]), s * w[1], std::max(w[2], 0.0)};
+			// The sole hangs from the ankle, as in Gait::SoleAt.
+			const double tip = w[4] * DegToRad, sole = w[2] + 8.0 - 8.0 * std::cos(tip) - (tip > 0.0 ? 15.0 : -5.0) * std::sin(tip);
+			foot.At = {lands - duty * length * (1.0 - w[0]), s * w[1], std::max(sole, 0.0)};
 			foot.Yaw = s * w[3];
 			foot.Pitch = w[4];
 			foot.Done = done;
@@ -102,7 +104,9 @@ private:
 		{
 			++i;
 		}
-		return {&Recorded[i - 1], &Recorded[i], Ramp(speed, Recorded[i - 1].Speed, Recorded[i].Speed)};
+		// Slow at both ends, so that nothing in the body jolts when somebody who gets faster or slower goes from one pair to the next.
+		const double t = Ramp(speed, Recorded[i - 1].Speed, Recorded[i].Speed);
+		return {&Recorded[i - 1], &Recorded[i], t * t * (3.0 - 2.0 * t)};
 	}
 	/** A smooth line through the points. */
 	static double Curve(double before, double from, double to, double after, double t)

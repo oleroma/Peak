@@ -1063,6 +1063,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
 	Vec3 Outside = IsPlayerControlled() ? Vec3{} : ShoulderedHold(ShownGun, Share); // the player holds a gun closer, for their own eyes only
 	Outside.y *= Hand;
+	Outside.x -= !IsPlayerControlled() && Person && IsMan(Wears, PersonLook) ? StockDrawnBack(ShownGun, Share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, Hand) : 0.0;
 	const double Reach = Carry.x + Outside.x + Shown.MuzzleForwardCm + 4.0;
 	FHitResult Wall;
 	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + CornerCarry::SeesCm), ECC_Visibility);

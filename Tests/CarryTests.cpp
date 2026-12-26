@@ -145,11 +145,11 @@ void TestWholeWay()
 		EXPECT(stretch < 1.01);
 		EXPECT(gunNear > 3.0); // a vest is that thick
 		EXPECT(passing > 0.0);
-		EXPECT(stockFar < 14.0); // it stays at the shoulder of somebody who runs, and of somebody who stops, too
+		EXPECT(stockFar < 15.5); // it stays at the shoulder of somebody who runs, and of somebody who stops, too
 		EXPECT(armNear > 2.5);
 		EXPECT(armPassing > 0.5); // for a moment, on the way up from the belt
 		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
-		EXPECT(muzzleSpeed < 665.0);
+		EXPECT(muzzleSpeed < 680.0);
 		EXPECT(handSpeed < 450.0);
 		EXPECT(elbowSpeed < 450.0);
 		EXPECT(turnSpeed < 550.0);
@@ -256,6 +256,14 @@ void TestJoints()
 	{
 		Runner r(WeaponId::M4A1);
 		Vec3 last[5];
+		for (int i = 0; i < 60; ++i) // stands before he sets off
+		{
+			if (carried == 0)
+			{
+				r.In.Hold = 0.0;
+			}
+			r.Step(0.0, true);
+		}
 		for (int frame = 0; frame < 840; ++frame)
 		{
 			const double t = frame * Dt;

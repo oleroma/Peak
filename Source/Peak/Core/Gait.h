@@ -247,7 +247,7 @@ public:
 		Wary = Started ? Wary : GaitFollow{in.Alert, 0.0};
 		Wary.Step(in.Alert, in.Alert > Wary.X ? 9.0 : 3.0, dt); // a start goes through the head at once, and the stance opens after it
 		const double ease = in.Carry * (1.0 - Wary.X), behind = in.Shouldered * (1.0 - ease);
-		Under = Vec3{-3, -1, 0} * (1.0 - behind) + Vec3{Lerp(-8, -12, in.Aim), -9, 0} * behind; // the stock is in the shoulder, so he stands to the left of it
+		Under = Vec3{-3, -1, 0} * (1.0 - behind) + Vec3{Lerp(-8, -20, in.Aim), -9, 0} * behind; // the stock is in the shoulder, so he stands to the left of it, and further back the more he leans into it
 		Fights = in.Hold * (1.0 - .8 * ease);
 		if (!Started || Length(in.Position - Last) > 250.0) // spawned, or put somewhere else
 		{
@@ -366,6 +366,7 @@ private:
 		double Start = 0.0;       // phase share at which this swing began
 		Vec3 Goal, GoalNormal{0, 0, 1}; // where it will come down, settled halfway
 		double Height = 0.0;
+		double Heel = 0.0;        // degrees that the heel comes up further, for a leg that would not reach
 		bool Stair = false, Aimed = false;
 		double Pace = 0.0;        // shares of the swing in a second when it began
 		bool Early = false;       // down before the stride says so, because the body slowed
@@ -375,6 +376,7 @@ private:
 		double Fly = 1.0;         // share of the last stand that is over, for rolling over the toes
 		Vec3 Astray;              // from where the recorded foot is to this one, and how far this one is turned against it
 		double AstrayYaw = 0.0, AstrayPitch = 0.0;
+		bool First = false;       // off from a stand
 		bool Retraces = false;    // it goes after a recorded foot
 		Vec3 Aside;               // off its place in the stance, because nobody stands like a statue
 		double AsideYaw = 0.0;
@@ -423,7 +425,7 @@ private:
 		const bool rear = s == Bound; // with a gun the firing side stands back and opens
 		yaw = Lerp((side == 0 ? -9 : 11) + 7.0 * s * Outside, (rear ? 42 : -6) * s, hold);
 		yaw = rear ? Lerp(yaw, 15.0 * s, crouch * Outside) : yaw;
-		const Vec3 easy{side == 0 ? 2.5 : -2.5, Lerp(10.0, 18.5, Outside) * s, 0}, ready{rear ? -16.0 : 15.0, 15.5 * s, 0};
+		const Vec3 easy{side == 0 ? 2.5 : -2.5, Lerp(10.0, 18.5, Outside) * s, 0}, ready{rear ? Lerp(-16.0, -22.0, Outside) : 15.0, 15.5 * s, 0};
 		const Vec3 kneeling{rear ? -63.0 : 25.0, 11.5 * s, 0};
 		return (easy * (1.0 - hold) + (ready + Vec3{Under.x, Under.y * Bound, 0}) * hold) * (1.0 - crouch) + kneeling * crouch;
 	}
@@ -522,6 +524,11 @@ private:
 		Forwards += (forwards - Forwards) * keep;
 
 		Now = StrideAt(flat, crouch);
+		if (Outside > .5) // the trunk of somebody seen from outside doesn't change from walking to running at one moment
+		{
+			Now.Run = Runs.Step(Now.Run, 22.0, dt);
+			Now.Sprint = Races.Step(Now.Sprint, 22.0, dt);
+		}
 		Now.Length *= 1.0 - .24 * sideways - .16 * Ramp(-forwards, 0, 1);
 		Now.Length *= 1.0 - .22 * in.Limp;
 		// Up and down stairs the steps are short, and going down the toes feel for the edge.
@@ -587,6 +594,7 @@ private:
 			}
 			Theirs.Hips.Yaw += HipYaw.X * .8;
 		}
+		Coast(dt);
 
 		const bool resting = afoot && !going;
 		Idle(in, resting && !Braking, crouch, dt);
@@ -714,8 +722,8 @@ private:
 			// Changing the stance for the other shoulder, the foot behind comes forward first, and the other one waits until it stands.
 			const bool swaps = SinceSwap < .7 && otherAway > 5.0;
 			const Vec3 facing = Yawed({1, 0, 0}, in.YawDeg);
-			// Whoever sank into the knees to stop stands up first, on both feet, and then opens the stance.
-			const bool rises = Sunk.X > .45 && away < 48.0;
+			// Whoever sank into the knees to stop catches himself on both feet, and opens the stance on the way up, while the gun comes to the shoulder.
+			const bool rises = Sunk.X > .8 && away < 48.0;
 			// In a turn the foot on that side opens first, and the other one comes after.
 			const bool opens = Turns != 0.0 && std::min(error, otherAway) > 9.0;
 			const bool mine = rises ? false : swaps ? Dot(place - foot.At, facing) > Dot(otherPlace - other.At, facing) : opens ? (Turns > 0.0) == (i == 1) : error >= otherAway - 1e-9;
@@ -751,6 +759,9 @@ private:
 		Airborne = !in.Grounded;
 		FallSpeed = in.Grounded ? 0.0 : in.Velocity.z;
 
+		const double nod = Nods * (1.0 - std::exp(-dt / .06)); // no weight sets off at once
+		Nods -= nod;
+		ChestBow.V += nod;
 		for (GaitSpring* spring : {&ChestBow, &ChestRoll, &ChestYaw, &HeadBow, &HeadRoll, &ArmJerk[0], &ArmJerk[1]})
 		{
 			spring->Step(13.0, .5, dt);
@@ -760,6 +771,27 @@ private:
 		Buckle[1].Step(9.0, .8, dt);
 		PushX.Step(5.5, .85, dt);
 		PushY.Step(5.5, .85, dt);
+	}
+
+	/** Whoever leaves the stride doesn't freeze in it: the trunk swings on a little while it goes over to the rules. */
+	void Coast(double dt)
+	{
+		double* const now[] = {&Theirs.Neck.x, &Theirs.Neck.y, &Theirs.Neck.z, &Theirs.Chest.Yaw, &Theirs.Chest.Bow, &Theirs.Chest.Roll,
+			&Theirs.Hips.Yaw, &Theirs.Hips.Bow, &Theirs.Hips.Roll, &Theirs.Head.Yaw, &Theirs.Head.Bow, &Theirs.Head.Roll};
+		for (size_t i = 0; i < std::size(now); ++i)
+		{
+			if (Strides)
+			{
+				Swings[i] = Strode ? (*now[i] - Swung[i]) / std::max(dt, 1e-4) : 0.0;
+			}
+			else
+			{
+				Swings[i] *= std::exp(-dt / .07);
+				*now[i] += Swings[i] * dt;
+			}
+			Swung[i] = *now[i];
+		}
+		Strode = Strides;
 	}
 
 	/** The way that somebody at this speed still needs to stand, with the legs of LegDrive in Core/Motion.h. */
@@ -787,7 +819,8 @@ private:
 	{
 		Heading = flat > 5.0 ? Vec3{Speed.x, Speed.y, 0} * (1.0 / std::max(std::hypot(Speed.x, Speed.y), 1e-6)) : Heading;
 		const Vec3 all = Strides || (Braking && Outside > .5) ? Push * (1.0 / 560.0) : Vec3{};
-		Effort += (all * (1.0 / std::max(Length(all), 1.0)) - Effort) * (1.0 - std::exp(-12.0 * dt));
+		const Vec3 now = all * (1.0 / std::max(Length(all), 1.0));
+		Effort = {EffortX.Step(now.x, 21.0, dt), EffortY.Step(now.y, 21.0, dt), 0};
 		const double along = Dot(Effort, Heading);
 		// The last braking step comes down nearly where he will stand.
 		Footing = Heading * -(along < 0.0 ? Lerp(8.0, 21.0, Ramp(flat, 80, 420)) * along : 16.0 * along) - (Effort - Heading * along) * 20.0;
@@ -819,7 +852,9 @@ private:
 			Braking = false;
 			if (afoot && flat < 60.0)
 			{
-				ChestBow.V += (Outside > .5 ? 80.0 * Ramp(Fastest, 60, 450) : 55.0 * Stopped.X) * Yawed(StopWay, -in.YawDeg).x; // the weight comes forward over the front leg
+				const double nods = Yawed(StopWay, -in.YawDeg).x; // the weight comes forward over the front leg
+				ChestBow.V += Outside > .5 ? 0.0 : 55.0 * Stopped.X * nods;
+				Nods = Outside > .5 ? 80.0 * Ramp(Fastest, 60, 450) * nods : 0.0;
 			}
 		}
 		Stopped.Step(Braking ? Ramp(Haste, 180, 560) * Ramp(flat, 60, 380) : 0.0, Braking ? Lerp(12.0, 20.0, Ramp(flat, 200, 400)) : 10.0, dt);
@@ -1070,7 +1105,7 @@ private:
 		foot.At.z = foot.From.z + climb * (climb > 0.0 ? Smooth(t * 1.7) : Smooth((t - .3) / .7));
 		const double run = share >= 0.0 ? Now.Run : 0.0, sprint = share >= 0.0 ? Now.Sprint : 0.0;
 		const double reach = std::hypot(target.x - foot.From.x, target.y - foot.From.y);
-		const double height = share >= 0.0 ? Lerp(Lerp(3.5, 13.0, run), 27.0, sprint) * Lerp(.6, 1.0, std::max(Forwards, 0.0)) + 1.5 * crouch : 2.0 + .10 * std::min(reach, 60.0);
+		const double height = share >= 0.0 ? Lerp(Lerp(3.5, 13.0, run), 27.0, sprint) * Lerp(.6, 1.0, std::max(Forwards, 0.0)) + 1.5 * crouch : (2.0 + .10 * std::min(reach, 60.0)) * (1.0 - Ramp(-climb, 1, 8)); // no higher if it is in the air already
 		foot.Lift = t < .1 ? height : foot.Lift + (height - foot.Lift) * (1.0 - std::exp(-16.0 * dt));
 		foot.At.z += (foot.Lift + (step || std::fabs(climb) > 8.0 ? 4.0 : 0.0)) * std::pow(std::sin(Pi * std::pow(t, .85)), 1.3);
 		foot.Normal = Normalized(foot.FromNormal * (1.0 - t) + normal * t);
@@ -1082,7 +1117,8 @@ private:
 		const double trail = Lerp(Lerp(52, 72, run), 96, sprint) * fast * way * (1.0 - .35 * crouch) + 14.0 * (1.0 - way);
 		const double land = share >= 0.0 ? Lerp(Lerp(-19, -7, run), 3, sprint) * way * (1.0 - Ramp(-Slope, .1, .3)) * (1.0 - crouch) + 24.0 * Ramp(-Slope, .15, .5) * way + 22.0 * Ramp(-Forwards, .3, 1.0) : -16.0 * Stopped.X * way;
 		const double on = share >= 0.0 ? std::max(land, HeelUp(Dot(in.Position - target, Yawed({1, 0, 0}, yaw)) + (1.0 - share) * (1.0 - DutyOf(side, in)) * Now.Length * Forwards)) : land;
-		const double pitch = t < .28 ? Lerp(foot.FromPitch, std::max(trail, foot.FromPitch), Smooth(t / .28)) : Lerp(std::max(trail, foot.FromPitch), on, Smooth((t - .28) / Lerp(.5, .62, run)));
+		const double top = std::max(trail, foot.FromPitch * (share >= 0.0 ? 1.0 : .5)); // a last step is drawn in low
+		const double pitch = t < .28 ? Lerp(foot.FromPitch, top, Smooth(t / .28)) : Lerp(top, on, Smooth((t - .28) / Lerp(.5, .62, run)));
 		const double held = pitch * (Hurt(side, in) ? 1.0 - .5 * in.Limp : 1.0);
 		foot.Pitch = share >= 0.0 ? held : foot.Pitch + (held - foot.Pitch) * (1.0 - std::exp(-25.0 * dt)); // a stride that ends halfway
 		if (t >= 1.0)
@@ -1105,8 +1141,8 @@ private:
 		const MotionFrame::Foot& theirs = Theirs.Feet[side];
 		const Foot& other = Feet[1 - side];
 		const Vec3 hips = Strides ? Seat : Vec3{Under.x, Under.y * Bound + Aside, 0}; // of somebody who stands still, a recording has the rest
-		// Bent over a gun he has more of his weight in front of the hips, and so his feet.
-		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg) + (Strides ? Footing + Heading * (2.0 * in.Hold * (1.0 - in.Carry) * Lerp(.6, 1.0, in.Aim)) : Vec3{});
+		// Bent over a gun he has more of his weight in front of the hips, and so his feet. More still with it hanging on the chest.
+		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg) + (Strides ? Footing + Heading * (in.Hold * (2.0 * (1.0 - in.Carry) * Lerp(.6, 1.0, in.Aim) + 8.0 * in.Carry)) : Vec3{});
 		const double yaw = in.YawDeg + theirs.Yaw, away = std::hypot(foot.At.x - at.x, foot.At.y - at.y);
 		const bool stands = theirs.Stands > .5;
 		if (!foot.Retraces)
@@ -1118,38 +1154,52 @@ private:
 			foot.AstrayYaw = Wrap(foot.Yaw - yaw);
 			foot.AstrayPitch = foot.Pitch - theirs.Pitch;
 		}
+		bool fresh = false;
 		if (!foot.Swing)
 		{
 			const bool lost = away > (other.Swing ? 34.0 : 16.0) + .05 * flat + Length(Footing) || (std::fabs(Wrap(foot.Yaw - yaw)) > 40.0 && !other.Swing) || std::fabs(foot.At.z - in.Position.z) > Reaches;
 			if (stands && !lost)
 			{
 				foot.Pitch += (theirs.Pitch - foot.Pitch) * (1.0 - std::exp(-38.0 * dt));
+				foot.FromPitch = theirs.Pitch;
 				return;
 			}
 			foot.Swing = true;
 			foot.Astray = {foot.At.x - at.x, foot.At.y - at.y, 0};
 			foot.AstrayYaw = Wrap(foot.Yaw - yaw);
-			foot.AstrayPitch = foot.Pitch - theirs.Pitch;
+			foot.AstrayPitch = foot.Pitch - (stands ? theirs.Pitch : foot.FromPitch); // against a moment ago, or the heel would stop for one
 			foot.Height = foot.At.z;
 			foot.Done = 0.0;
 			foot.Seconds = stands ? .26 : 0.0; // a step of its own, to where the recorded foot is
+			fresh = true;
+			foot.First = !stands && std::hypot(foot.Astray.x, foot.Astray.y) > 10.0 && theirs.Done < .6;
+			foot.From = foot.At;
+			foot.FromYaw = foot.Yaw;
+			foot.FromPitch = foot.Pitch;
+			foot.Start = theirs.Done;
 		}
-		else if (stands && foot.Seconds <= 0.0 && (Length(foot.Astray) > 4.0 || foot.At.z > foot.Height + 3.0))
+		else if (stands && foot.Seconds <= 0.0 && (std::hypot(foot.Astray.x, foot.Astray.y) > 4.0 || foot.At.z > foot.Height + 3.0))
 		{
 			foot.Astray = {foot.At.x - at.x, foot.At.y - at.y, 0}; // the recording was changed for another one while this foot was in the air
 			foot.Seconds = .2;
 			foot.Done = .5;
+			fresh = true;
 		}
 		const GroundPoint under = ground(at.x, at.y, in.Position.z);
 		foot.Height = Clamp(MoveTowards(foot.Height, under.Z, 420.0 * dt), in.Position.z - Reaches, in.Position.z + Reaches);
 		foot.Normal = Normalized(foot.Normal + (under.Normal - foot.Normal) * (1.0 - std::exp(-20.0 * dt)));
 		double left = 1.0, high = theirs.At.z * Lerp(1.0, Lerp(.25, 1.0, Ramp(flat, 180, 480)), Strides ? Brakes() : 0.0); // the last steps of a stop go close to the ground
+		const auto arc = [&] { return foot.Seconds > 0.0 ? (3.0 + .08 * std::min(away, 60.0)) * std::sin(Pi * foot.Done) : 0.0; };
+		if (fresh)
+		{
+			foot.Astray.z = foot.At.z - foot.Height - high - arc(); // it starts from where it is, also if the recorded one is high up already
+		}
 		if (foot.Seconds > 0.0)
 		{
 			const double before = 1.0 - Smooth(foot.Done);
 			foot.Done = std::min(foot.Done + dt / foot.Seconds, 1.0);
 			left = (1.0 - Smooth(foot.Done)) / std::max(before, 1e-6);
-			high += (3.0 + .08 * std::min(away, 60.0)) * std::sin(Pi * foot.Done);
+			high += arc();
 		}
 		else
 		{
@@ -1159,12 +1209,26 @@ private:
 		foot.Astray = foot.Astray * left;
 		foot.AstrayYaw *= left;
 		foot.AstrayPitch *= left;
-		foot.At = {at.x + foot.Astray.x, at.y + foot.Astray.y, foot.Height + high};
+		foot.At = {at.x + foot.Astray.x, at.y + foot.Astray.y, foot.Height + std::max(high + foot.Astray.z, 0.0)};
 		foot.Yaw = yaw + foot.AstrayYaw;
 		foot.Pitch = theirs.Pitch + foot.AstrayPitch;
+		if (foot.First)
+		{
+			// Off from a stand: straight to where the foot will land, and not first back to where a stride would have left it.
+			const double done = stands ? 1.0 : Ramp(theirs.Done, foot.Start, 1.0), t = Smooth(done), over = 6.0 * std::sin(Pi * done) * std::sin(Pi * done);
+			const double lands = RecordedStrides::At(Form, Now.Length, side == 1 ? 0.0 : .5).Feet[side].At.x, now = Dot(Yawed({theirs.At.x, theirs.At.y, 0}, in.YawDeg), Heading);
+			const Vec3 there = at + Heading * (Strides ? lands - now : 0.0);
+			foot.At = {Lerp(foot.From.x, there.x, t), Lerp(foot.From.y, there.y, t), Lerp(foot.From.z, foot.Height + high, t) + over};
+			foot.Yaw = yaw + Wrap(foot.FromYaw - yaw) * (1.0 - t);
+			foot.Pitch = Lerp(foot.FromPitch, theirs.Pitch, t) + 30.0 * std::sin(Pi * done) * std::sin(Pi * done) * (1.0 - done); // the heel comes up first
+			foot.Astray = {};
+			foot.AstrayYaw = foot.AstrayPitch = 0.0;
+			foot.First = done < 1.0;
+		}
 		if (stands && foot.Done >= 1.0)
 		{
 			foot.At.z = foot.Height;
+			foot.First = false;
 			foot.Swing = false;
 			foot.Seconds = 0.0;
 			foot.Landed = Clamp(.25 + flat / 620.0, .15, 1.0);
@@ -1312,7 +1376,7 @@ private:
 		chest.Roll += 11.0 * effort.y - 5.0 * sunk.y;
 		hips.Bow += 4.0 * effort.x + 9.0 * sunk.x;
 		head.Bow -= 3.0 * effort.x + 8.0 * sunk.x;
-		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 9.5 * Sunk.X * up};
+		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 10.5 * Sunk.X * up};
 
 		const Suffering pain = Hurting(in, sit);
 		chest.Bow += pain.Chest.Bow;
@@ -1343,13 +1407,14 @@ private:
 		bend();
 		const Vec3 neck{-1.5, 0, 150}, ribs{-2, 0, 114}, sacrum{-2, 0, 98};
 		Vec3 sway = over * 3.8 + Vec3{0, 1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad, 0};
-		const double rushes = in.Shouldered * carry * Ramp(Now.Run * walks + Sunk.X, 0, 1) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
-		const double leansBack = relaxed * (1.0 - .5 * walks); // half as much of it in a walk, and the eyes go to the ground ahead
-		head.Bow += 11.0 * rushes - 1.0 * relaxed + 5.0 * relaxed * walks;
-		chest.Bow += 1.5 * rushes - 2.0 * leansBack;
+		const double rushes = in.Shouldered * carry * (1.0 - (1.0 - Now.Run * walks) * (1.0 - Clamp(Sunk.X, 0.0, 1.0))) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
+		const double leansBack = relaxed * (1.0 - walks); // only while he stands
+		const double strolls = relaxed * walks; // goes his rounds: the ribs a little forward over the belt, the upper back round and the head ahead of it
+		head.Bow += 11.0 * rushes - 1.0 * relaxed + 6.0 * strolls;
+		chest.Bow += 1.5 * rushes - 2.0 * leansBack + 6.0 * strolls + 5.0 * into * in.Aim * in.Shouldered * (1.0 - crouch) * (1.0 - Ramp(pose.AimPitchDeg, 5, 25)); // who looks up straightens for it
 		hips.Bow += 7.0 * leansBack; // after a photo of a soldier: the small of the back is hollow, the vest pulls the shoulders back behind the ears, and the head comes forward over it
-		sway.x += 1.5 * leansBack;
-		centre += Vec3{5.0, 0, -1.0} * rushes;
+		sway.x += 1.5 * leansBack - 5.0 * strolls - 6.0 * rushes; // on the way the hips stay behind the ribs, so that a foot lands in front of them
+		centre += Vec3{5.0, 0, 5.5 * (1.0 - std::max(Sunk.X, Clamp(Stopped.X, 0.0, 1.0))) - 1.0} * rushes + Vec3{4.0, 0, -3.0} * strolls; // runs tall, on long legs, and walks with the whole sole on the floor
 		bend();
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
 		const Vec3 nod = (Vec3{8, 0, 0} - level.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
@@ -1362,7 +1427,7 @@ private:
 		const Vec3 brace = Vec3{-1.0, -7.0 * Handed, 4.0} * braced + Vec3{-1.0, 3.0 * Handed, -2.0} * pocket
 			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0} // leaning or looking up and down, as far from the butt as when level
 			+ Vec3{-5.5 + 4.5 * isosceles, 0, 1.0 - crouch} * (into * Lerp(.8, 1.0, in.Aim)) // the head goes out in front, over the stock
-			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack;
+			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack + Vec3{-5.0, 0, -.5} * strolls;
 		// A head that ends nearly flat would lift the ribs off the belt: the neck gives some of that, and the hips come along a little.
 		const double leant = stands * lean / LeanPose::FullLeanDeg * (1.0 - crouch);
 		const Vec3 settles{0, 0, -4.0 * std::fabs(leant)};
@@ -1412,7 +1477,7 @@ private:
 		double drop = 0.0;
 		for (int i = 0; i < 2; ++i)
 		{
-			const Foot& foot = Feet[i];
+			Foot& foot = Feet[i];
 			const double s = i == 0 ? -1.0 : 1.0;
 			Vec3 at = Yawed(foot.At - in.Position, -in.YawDeg);
 			const Vec3 normal = Yawed(foot.Normal, -in.YawDeg);
@@ -1434,9 +1499,10 @@ private:
 			}
 			const Vec3 hip = b.Pelvis.Point({0, 9.0 * s, 92});
 			Vec3 gap = soles[i].Ankle - hip;
-			const double full = (leg + calf) * (foot.Swing ? 1.03 : Lerp(.985, 1.0, std::max(ready * walks, relaxed)));
 			const double weight = foot.Swing ? std::max(Smooth(foot.Done * 2.0 - 1.0), 1.0 - Smooth(foot.Done * Lerp(3.0, 5.0, Level))) : 1.0;
+			const double full = (leg + calf) * Lerp(1.03, Lerp(.985, 1.0, std::max(ready * walks, relaxed)), weight); // from one to the other bit by bit, or the knee flicks as the foot leaves the floor
 			const double lifts = std::max(ready, relaxed * walks);
+			foot.Heel = foot.Swing ? foot.Heel * std::exp(-dt / .05) : 0.0; // it doesn't drop back in the moment the toes leave the floor
 			if (lifts > 0.0 && sit <= 0.0)
 			{
 				// Starting, stopping and turning round leave a foot far off. What the waist cannot give then, the heel does. So it
@@ -1447,10 +1513,13 @@ private:
 				{
 					// The ankle turns over the toes on a radius of 17 cm, and lies 28 degrees up on it with a flat sole.
 					const double high = 17.0 * std::sin(base + .49), room = 16.95 - high;
-					const double raised = std::asin((high + room * (1.0 - std::exp(-1.3 * lack / room))) / 17.0) - .49 - base;
-					soles[i] = SoleAt(at, normal, foot.Yaw - in.YawDeg, foot.Pitch + raised * RadToDeg);
-					gap = soles[i].Ankle - hip;
+					foot.Heel = std::max(foot.Heel, (std::asin((high + room * (1.0 - std::exp(-1.3 * lack / room))) / 17.0) - .49 - base) * RadToDeg);
 				}
+			}
+			if (foot.Heel > 0.0)
+			{
+				soles[i] = SoleAt(at, normal, foot.Yaw - in.YawDeg, foot.Pitch + foot.Heel);
+				gap = soles[i].Ankle - hip;
 			}
 			if (foot.Swing && sit <= 0.0)
 			{
@@ -1458,7 +1527,7 @@ private:
 				const double far = Length(gap), easy = .95 * (leg + calf), most = .045 * (leg + calf);
 				if (far > easy)
 				{
-					const double less = (1.0 - (easy + most * (1.0 - std::exp(-(far - easy) / most))) / far) * (1.0 - .5 * Stopped.X) * (1.0 - Smooth((foot.Done - .8) / .2)) * Smooth(foot.Done * 5.0);
+					const double less = (1.0 - (easy + most * (1.0 - std::exp(-(far - easy) / most))) / far) * (1.0 - .5 * Stopped.X) * (1.0 - Smooth((foot.Done - .8) / .2)) * Smooth(foot.Done * Lerp(5.0, 2.6, Outside));
 					const Vec3 back = gap * -less;
 					soles[i].Ankle += back;
 					soles[i].Toes += back;
@@ -1469,6 +1538,9 @@ private:
 			const double most = std::sqrt(std::max(full * full - gap.x * gap.x - gap.y * gap.y, 400.0));
 			drop = std::max(drop, (-gap.z - most) * weight);
 		}
+		// Whoever runs doesn't bob up between the steps to sink again for the next: the hips stay as low as the longest reach of a stride wants them.
+		Low = std::max(drop, Low * std::exp(-dt / 2.0));
+		drop = Lerp(drop, Low, rushes);
 		Drop.Step(std::min(drop, 12.0 + 7.0 * hold * std::max(Stopped.X, Ramp(Length(Push), 700, 1100))), 34.0, dt);
 		// The waist gives way before the head does: the hips sink between two steps and the eyes stay where they look from.
 		// Standing they are lower too: nobody waits for a fight on locked knees.
@@ -1764,13 +1836,18 @@ private:
 	Vec3 Footing;                  // how far from their places his feet come down for it
 	Vec3 Heading{1, 0, 0};         // the way that he goes
 	double Fastest = 0.0;          // his speed a moment ago
+	GaitFollow EffortX, EffortY, Runs, Races;
 	GaitFollow Sunk;               // 1 as deep in his knees as somebody goes who stops out of a run
 	double Form = 0.0;             // the speed whose stride he runs, which is higher than his own while he brakes
 	Foot Feet[2];
 	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft, Squared;
 	MotionFrame Theirs;            // the recorded person, as last seen
+	double Swung[12] = {}, Swings[12] = {}; // the trunk of that person and how fast it moves
+	bool Strode = false;
 	GaitFollow Following, Steady;  // 1 while this body does as they do, and 1 while that is one stride like the other
 	Vec3 Seat{-8, 0, 0};           // where the hips are, in the body frame, without the sway of the steps
+	double Nods = 0.0; // the push for the trunk that is still to come, in degrees a second
+	double Low = 0.0; // the most that the hips had to come down for a leg lately
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct
 	{
