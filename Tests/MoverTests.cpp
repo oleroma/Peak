@@ -172,6 +172,37 @@ static void TestStairs()
 }
 
 /** With the sights at his eye the head looks where the gun looks, and a lean moves his eye as far as the game says. */
+/** Up a stair his chest is in front of his hips. Waiting at his post he stands at ease, with the gun down. */
+static void TestLeansIntoStairs()
+{
+	std::printf("leans into stairs, stands at ease\n");
+	const auto chest = [](const Walk& he) { return he.Moves.PlaceOf(TakeJoints::Neck1).x - he.Moves.PlaceOf(TakeJoints::Hip).x; };
+	double level = 0.0, up = 0.0;
+	for (const bool stair : {false, true})
+	{
+		const auto ground = [stair](double x, double, double) { return GroundPoint{stair ? std::floor(x / 29.0) * 17.5 : 0.0, {0, 0, 1}}; };
+		Walk he;
+		he.In.Carry = 1.0;
+		he.In.Alert = true;
+		he.Go(1.0, {480, 0, 0}, 0, ground);
+		double sum = 0.0;
+		for (int i = 0; i < 60; ++i)
+		{
+			he.Go(1.01 * he.Dt, {480, 0, 0}, 0, ground);
+			sum += chest(he) / 60.0;
+		}
+		(stair ? up : level) = sum;
+	}
+	Walk calm;
+	calm.In.Carry = 1.0;
+	calm.Go(5.0, {}, 0, Flat);
+	const double apart = Length(calm.Pose.Bones.Leg[0][3] - calm.Pose.Bones.Leg[1][3]);
+	std::printf("  neck before the hips: %.0f cm on the level, %.0f up a stair. At ease: feet %.0f cm apart, barrel %.2f down\n", level, up, apart, -calm.Moves.Carried().X.z);
+	EXPECT(up > level + 10.0);
+	EXPECT(apart < 60.0);
+	EXPECT(calm.Moves.Carried().X.z < -.5);
+}
+
 static void TestAimAndLean()
 {
 	std::printf("aims and leans\n");
@@ -203,6 +234,7 @@ int main()
 	TestMirror();
 	TestStairs();
 	TestAimAndLean();
+	TestLeansIntoStairs();
 	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);
 	return Failures ? 1 : 0;
 }

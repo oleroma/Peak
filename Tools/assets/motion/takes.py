@@ -22,7 +22,7 @@ from scipy.spatial.transform import Rotation
 RATE = 30
 SIZE = .938  # of the soldier against the body of the model
 ARM = 46 / 57
-KINDS = {"aim": 1, "carry": 2, "crouch": 4, "wary": 8, "run": 10, "both": 11, "limp left": 32, "limp right": 64}
+KINDS = {"aim": 1, "carry": 2, "crouch": 4, "wary": 8, "run": 10, "both": 11, "alert": 9, "limp left": 32, "limp right": 64}
 RESTS = 16
 SIDES = (("L", "Left"), ("R", "Right"))
 JOINTS = ["Hip", "Waist", "Spine01", "Spine02", "NeckTwist01", "NeckTwist02", "Head"] + [

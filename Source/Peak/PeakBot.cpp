@@ -2442,6 +2442,12 @@ void APeakBot::Aim(APeakCharacter& Me, double DeltaSeconds)
 					Want = Ahead.Rotation();
 					LookYaw = Want.Yaw;
 				}
+				// On a stair eyes and gun go up or down along it, also when the next corner lies level behind it.
+				const FVector Near = Route[RouteIndex] + FVector(0.0, 0.0, 155.0) - Eye;
+				if (Near.Size2D() > 60.0 && FMath::Abs(Near.Z) > 0.25 * Near.Size2D() && FMath::Abs(Near.Rotation().Pitch) > FMath::Abs(Want.Pitch))
+				{
+					Want.Pitch = Near.Rotation().Pitch;
+				}
 			}
 			if (Now >= GlanceUntil)
 			{

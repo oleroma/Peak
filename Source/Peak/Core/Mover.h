@@ -144,6 +144,7 @@ private:
 		double OffYaw = 0.0;
 		double Heel = 0.0, Heels = 0.0;   // degrees that the heel is up further than in the take
 		bool Late = false, Fresh = false;
+		bool Steps = false;  // he stands and puts it where it is more comfortable
 		double Rises = 0.0, Clear = 0.0;
 		double Rise = 0.0;   // of the ground there against the floor he is on
 		Vec3 Normal{0, 0, 1};
@@ -181,6 +182,8 @@ private:
 		}
 		Feet[0] = Feet[1] = {};
 		Aims = in.Aim;
+		Own = std::fmod(in.Position.x * .013 + in.Position.y * .029, 2.0 * Pi);
+		Calms = in.Carry > .5 && !in.Alert ? 1.0 : 0.0;
 		Sinks = 0.0;
 		Started = false;
 	}
@@ -316,7 +319,8 @@ private:
 		const double off = Wrap(Turned - in.YawDeg);
 		const Turning round = Turning::About({0, 0, 1}, off);
 		TakePose out = Now;
-		const double low = Level - in.Position.z + 16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55); // on a stair the lower leg stretches
+		Stretches += (16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55) - Stretches) * (1.0 - std::exp(-dt / .1));
+		const double low = Level - in.Position.z + Stretches; // on a stair the lower leg stretches
 		out.Hips = round * Now.Hips + Vec3{0, 0, low};
 		out.Gun = round * Now.Gun;
 		out.GunTurn = round * Now.GunTurn;
@@ -325,8 +329,15 @@ private:
 			turn = round * turn;
 		}
 		Aims += (in.Aim - Aims) * (1.0 - std::exp(-dt / .07));
+		const double pace = std::hypot(in.Velocity.x, in.Velocity.y);
+		// On his round or at his post, and nobody expected.
+		Calms += ((in.Carry > .5 && !in.Alert && !in.Low && pace < 260.0 ? 1.0 : 0.0) - Calms) * (1.0 - std::exp(-dt / .25));
 		// Whoever aims leans out in front of his feet: his hips stay a little behind the middle.
 		out.Hips.x -= 9.0 * Aims;
+		// At his post the weight goes over from one leg to the other, and his eyes are not on one spot. No two do it together.
+		Idles += dt;
+		Bored += (Calms * (1.0 - Ramp(pace, 15, 80)) - Bored) * (1.0 - std::exp(-dt / .2));
+		out.Hips.y += Bored * 3.2 * std::sin(Idles * .62 + Own + .8 * std::sin(Idles * .23 + Own));
 
 		// Up a stair he throws his weight over the leg in front, the more the faster he goes. Down one he stays a little back.
 		{
@@ -356,6 +367,8 @@ private:
 		for (int i = 0; i < 2; ++i)
 		{
 			ball[i] += along * (Dot(ball[i] - under, along) * (Long - 1.0));
+			const double closer = .2 * Bored; // who waits for hours does not straddle
+			ball[i] = ball[i] - Vec3{ball[i].x - under.x, ball[i].y - under.y, 0} * closer;
 		}
 
 		// The trunk. Its joints share what is missing between the gun of the take and where he looks.
@@ -364,7 +377,7 @@ private:
 			const double up = Lerp(1.0 - in.Carry, 1.0, Aims) * (1.0 - in.Carry);
 			const double sideways = Clamp(Wrap(-gunYaw), -80.0, 80.0) * up, upwards = Clamp(in.PitchDeg - gunPitch, -70.0, 70.0) * up;
 			// With the gun down only the head goes ahead to where he looks.
-			const double looks = Clamp(-off, -65.0, 65.0) * in.Carry;
+			const double looks = Clamp(-off + Bored * 26.0 * std::sin(Idles * .47 + 2.0 * Own) * std::sin(Idles * .19 + Own), -65.0, 65.0) * in.Carry;
 			AimYaw += (sideways - AimYaw) * (1.0 - std::exp(-dt / .05));
 			AimPitch += (upwards - AimPitch) * (1.0 - std::exp(-dt / .05));
 			Looks += (looks - Looks) * (1.0 - std::exp(-dt / .09));
@@ -391,7 +404,7 @@ private:
 					const double extra = i == Head ? Looks * .25 : 0.0;
 					const bool shoulder = i == LeftClavicle || i == RightClavicle;
 					const double nods = i == Head ? Nods * .7 : i > Spine2 && !shoulder ? Nods * .4 : 0.0;
-					const double y = shoulder ? AimYaw * .8 + Looks * .3 : yawed + extra, p = shoulder ? AimPitch * .8 * .85 : Lerp(pitched, std::max(pitched, in.PitchDeg * .85), i == Head ? bows : i > Spine2 ? bows * .6 : 0.0) + nods, l = shoulder ? lean * 1.2 : leant;
+					const double y = shoulder ? AimYaw * .8 + Looks * .3 : yawed + extra, p = shoulder ? AimPitch * .8 * .85 : Lerp(pitched, std::max(pitched, in.PitchDeg * .6), i == Head ? bows : i > Spine2 ? bows * .6 : 0.0) + nods, l = shoulder ? lean * 1.2 : leant;
 					out.Turns[i] = Turning::About({1, 0, 0}, -l) * Turning::About({0, 1, 0}, -p) * Turning::About({0, 0, 1}, y) * out.Turns[i];
 				}
 			}
@@ -452,6 +465,18 @@ private:
 		// Who stands and has nowhere to go leaves his feet where they are, also where the take has them a little differently.
 		const bool stays = (All->Of(At).Is & Takes::Resting) != 0 && std::hypot(in.Velocity.x, in.Velocity.y) < 15.0;
 		const double much = stays ? 38.0 : 9.0;
+		// Has he come to stand awkwardly, he moves his feet one after the other, but not while he aims or leans.
+		Settles = stays && Aims < .1 && std::fabs(pose.Lean.AngleDeg) < 1.0 ? Settles + dt : 0.0;
+		if (Settles > .5 && Feet[0].Holds && Feet[1].Holds)
+		{
+			const int worse = Length(Feet[0].Off) > Length(Feet[1].Off) ? 0 : 1;
+			if (Length(Feet[worse].Off) > 9.0)
+			{
+				Feet[worse].Steps = true;
+				Feet[worse].Drifts = {};
+				Settles = .2;
+			}
+		}
 		Vec3 goal[2];
 		Turning sole[2];
 		for (int i = 0; i < 2; ++i)
@@ -464,7 +489,7 @@ private:
 			const Vec3 real = Left ? Vec3{at.x, -at.y, at.z} : at;
 			const GroundPoint below = ground(real.x, real.y, in.Position.z);
 			double lies = Clamp(below.Z - in.Position.z, -45.0, 45.0);
-			if (std::fabs(Slope) > .1 && !stands)
+			if (std::fabs(Slope) > .1 && (!stands || !foot.Holds))
 			{
 				// Over the edges of the steps that are in front of the toes and behind the heel.
 				for (const double reach : {-15.0, 17.0})
@@ -495,7 +520,8 @@ private:
 				foot.Off = foot.Drifts = {};
 				foot.OffYaw = 0.0;
 			}
-			if (stands && !foot.Holds && !foot.Late && std::hypot(foot.Off.x, foot.Off.y) < much + 5.0)
+			foot.Steps = foot.Steps && stays && std::hypot(foot.Off.x, foot.Off.y) > 1.5;
+			if (stands && !foot.Holds && !foot.Late && !foot.Steps && std::hypot(foot.Off.x, foot.Off.y) < much + 5.0)
 			{
 				foot.Holds = foot.Fresh = true;
 				foot.At = at + foot.Off;
@@ -509,7 +535,7 @@ private:
 				foot.Fresh = false;
 				foot.OffYaw = Wrap(foot.YawDeg - yaw);
 				const double far = std::hypot(foot.Off.x, foot.Off.y);
-				if (!stands || foot.Late || far > much + 15.0 || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0))
+				if (!stands || foot.Late || foot.Steps || far > much + 15.0 || std::fabs(foot.OffYaw) > (stays ? 75.0 : 50.0))
 				{
 					foot.Holds = false;
 				}
@@ -523,7 +549,7 @@ private:
 			if (!foot.Holds)
 			{
 				Rest rest{foot.Off, foot.Drifts};
-				rest.Step(stands ? 24.0 : 18.0, dt);
+				rest.Step(foot.Steps ? 11.0 : stands ? 24.0 : 18.0, dt);
 				foot.Off = rest.X;
 				foot.Drifts = rest.V;
 				foot.OffYaw *= std::exp(-dt / .085);
@@ -533,7 +559,7 @@ private:
 			sole[i] = Turning::Between({0, 0, 1}, slopes).Share(Clamp(1.4 - (ball[i].z - low - 5.0) / 14.0, 0.0, 1.0)) * sole[i];
 			goal[i] = ball[i] + Yawed(foot.Off, -in.YawDeg);
 			// The take lies on whatever is under the foot.
-			foot.Clear += ((stands || foot.Holds ? 0.0 : 3.0) - foot.Clear) * (1.0 - std::exp(-dt / .05)); // a boot in the air does not drag
+			foot.Clear += ((foot.Steps ? std::min(std::hypot(foot.Off.x, foot.Off.y) * .5, 6.0) : stands || foot.Holds ? 0.0 : 3.0) - foot.Clear) * (1.0 - std::exp(-dt / .05)); // a boot in the air does not drag
 			goal[i].z = std::max(goal[i].z - low, 4.6 + foot.Clear) + foot.Rise;
 			goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone)); // the ankle
 		}
@@ -627,6 +653,13 @@ private:
 			const Vec3 hangs = back * (Now.Gun - plain[Spine2]);
 			out.Gun = joints[Spine2] + out.Turns[Spine2] * hangs;
 			out.GunTurn = out.Turns[Spine2] * back * Now.GunTurn;
+			// Nobody about: it hangs low across his body, and what the take does with it stays as a little life.
+			const double hung = Calms * .85;
+			const Vec3 breast = joints[Spine2] + out.Turns[Spine2] * (Vec3{0, 0, 128} - All->Place(Spine2));
+			out.Gun += (breast + Vec3{30, -8, -11} - out.Gun) * hung;
+			out.GunTurn = Turning::Between(out.GunTurn * Vec3{1, 0, 0}, {.35, -.53, -.77}).Share(hung) * out.GunTurn;
+			const Vec3 barrel = out.GunTurn * Vec3{1, 0, 0}, top{.5, -.6, .62};
+			out.GunTurn = Turning::Between(out.GunTurn * Vec3{0, 0, 1}, top - barrel * Dot(top, barrel)).Share(hung) * out.GunTurn;
 		}
 
 		Vec3 kept[Count];
@@ -689,7 +722,7 @@ private:
 	const Takes* All = nullptr;
 	bool Started = false, Left = false, Changed = true;
 	double At = -1.0, Yaw = 0.0, Turned = 0.0, Since = 0.0, LastDt = 1.0 / 60.0, Slope = 0.0, Ratio = 1.0, Long = 1.0, Paced = 1.0;
-	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
+	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Calms = 0.0, Settles = 0.0, Idles = 0.0, Bored = 0.0, Stretches = 0.0, Own = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
 	int Goes = -1, Needs = 0, Switches = 0;
 	double Stretch = 1.0;
 	Vec3 Reaches, Off, Last, Before, Wanted, Pushing, Heading, Along{1, 0, 0};
