@@ -108,8 +108,15 @@ inline void BendJoint(const Vec3& from, const Vec3& to, const Vec3& up, const Ve
 	const double rise = towards ? step : -step;
 	if (!torn)
 	{
+		// Not every seam of the plates cracked: it did where the floor bent most, and some stretches of it more than others.
+		const auto wave = [](const Vec3& p, double size) { return Exact::Sin(p.x * 6.283 / size + 1.3) * Exact::Sin(p.y * 6.283 / (size * 1.27) + 0.6 + p.z * 0.01); };
+		const double hurt = (std::min(gap, 8.0) + std::fabs(step)) * (0.75 + 0.55 * wave(f.Origin, 430.0) + 0.5 * (TornParts::Luck(seed, 6u) - 0.5));
+		if (hurt < 2.2)
+		{
+			return;
+		}
 		// The lips lie between the heights of both plates, and lean from one to the other.
-		const double wide = Clamp(gap, 4.0, 26.0) / 16.0, lean = Clamp(Exact::Atan2(rise, std::max(gap, 14.0) + 16.0), -0.12, 0.12);
+		const double wide = Clamp(std::max(gap / 16.0, 0.38 + 0.07 * hurt), 0.45, 1.6), lean = Clamp(Exact::Atan2(rise, std::max(gap, 14.0) + 16.0), -0.12, 0.12);
 		Row(Cracks, length, seed, [&](const char* model, double at, double stretch, unsigned n)
 		{
 			// Turned round it is another crack.

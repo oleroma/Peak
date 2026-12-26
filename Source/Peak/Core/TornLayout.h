@@ -2,6 +2,7 @@
 // on. A part of CityLayout: it only adds to Outdoor and takes away from Props.
 #pragma once
 
+#include "TornBend.h"
 #include "TowerTorn.h"
 
 namespace PeakCore
@@ -73,6 +74,7 @@ inline void CityLayout::TearOpen()
 	}
 
 	DressFold();
+	DressBends(Joints, Rims, Outdoor);
 
 	// Where a floor stops, it is broken off. The outsides of the towers may have dressed some of these ends already.
 	std::vector<Vec3> dressed;
