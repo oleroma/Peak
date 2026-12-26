@@ -181,6 +181,50 @@ static void TestSameAtAnyFrameRate()
 	}
 }
 
+static void TestAutoSprint()
+{
+	const auto runsAfter = [](AutoSprinter& legs, const AutoSprintInput& in, double seconds)
+	{
+		bool runs = false;
+		for (double t = 0.0; t < seconds; t += 1.0 / 144) { runs = legs.Update(in, 1.0 / 144); }
+		return runs;
+	};
+	AutoSprintInput on;
+	on.Forward = 1.0;
+	const AutoSprintInput all = on;
+	AutoSprinter legs;
+	EXPECT(!runsAfter(legs, all, .03));
+	EXPECT(runsAfter(legs, all, .1));
+	// A stick is never held quite still.
+	AutoSprintInput shaky = all;
+	shaky.Forward = .8;
+	shaky.Right = .4;
+	EXPECT(runsAfter(legs, shaky, 1.0));
+	// Each of these ends it in the same frame.
+	for (int what = 0; what < 4; ++what)
+	{
+		AutoSprinter one;
+		EXPECT(runsAfter(one, all, 1.0));
+		AutoSprintInput stop = all;
+		stop.Busy = what == 0;
+		stop.Low = what == 1;
+		stop.Forward = what == 2 ? .5 : 1.0;
+		stop.Right = what == 3 ? 1.0 : 0.0;
+		EXPECT(!one.Update(stop, 1.0 / 144));
+		EXPECT(!runsAfter(one, stop, 2.0));
+	}
+	// After a shot he stays ready for a moment.
+	AutoSprinter shoots;
+	AutoSprintInput fires = all;
+	fires.Busy = true;
+	runsAfter(shoots, fires, .5);
+	EXPECT(!runsAfter(shoots, all, .2));
+	EXPECT(runsAfter(shoots, all, .1));
+	AutoSprintInput back;
+	back.Forward = -1.0;
+	EXPECT(!runsAfter(shoots, back, 1.0));
+}
+
 static void TestBreath()
 {
 	SprintBreath breath;
@@ -480,6 +524,7 @@ int main(int argc, char** argv)
 	TestWeight();
 	TestTurning();
 	TestSameAtAnyFrameRate();
+	TestAutoSprint();
 	TestBreath();
 	TestSteps();
 	TestLanding();

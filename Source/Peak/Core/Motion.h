@@ -196,6 +196,38 @@ private:
 	double Rest = 10.0;
 };
 
+namespace Pace
+{
+inline TunedSwitch AutoSprint{"Movement", "Auto sprint", true, "With the stick pushed all the way forwards you run, without a button. Not while you aim, fire, reload or crouch."};
+}
+
+struct AutoSprintInput
+{
+	double Forward = 0.0, Right = 0.0; // the stick, 1 all the way
+	bool Busy = false;   // aims, fires, holds the button for round a corner, reloads, treats a wound
+	bool Low = false;    // crouched
+};
+
+/** Runs whenever the stick is all the way forwards, without a button. The hands' work goes first. */
+class AutoSprinter
+{
+public:
+	static constexpr double After = .06, AfterBusy = .25; // seconds that he wants nothing else: a stick thrown to the side passes the front too
+
+	bool Update(const AutoSprintInput& in, double dt)
+	{
+		const bool forwards = std::hypot(in.Forward, in.Right) > (Runs ? .75 : .9) && in.Forward > .7 && std::fabs(in.Right) < (Runs ? .9 : .65) * in.Forward;
+		Quiet = in.Busy ? 0.0 : Quiet + dt;
+		Pushed = forwards && !in.Busy && !in.Low ? Pushed + dt : 0.0;
+		Runs = Pace::AutoSprint && Pushed > 0.0 && (Runs || (Pushed >= After && Quiet >= AfterBusy));
+		return Runs;
+	}
+
+private:
+	bool Runs = false;
+	double Pushed = 0.0, Quiet = 10.0;
+};
+
 /** What the body did this frame. */
 struct MotionInput
 {

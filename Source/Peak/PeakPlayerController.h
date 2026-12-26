@@ -6,6 +6,7 @@
 #include "Core/Credits.h"
 #include "Core/GyroAim.h"
 #include "Core/MenuRules.h"
+#include "Core/Motion.h"
 #include "Core/PadReports.h"
 #include "Core/Peek.h"
 #include "Core/PhoneFlow.h"
@@ -284,6 +285,7 @@ private:
 	bool bPhonePad = false;
 	bool bCrouchToggled = false;
 	bool bSprintLatched = false;
+	PeakCore::AutoSprinter AutoRun;
 	bool bTriggerSent = false;
 	bool bTriggerPending = false;
 };
