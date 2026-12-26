@@ -848,14 +848,14 @@ inline BoneFrame CheekOnTheStock(const BoneFrame& head, const GunHold& hold)
 	const ShapeFrame& gun = hold.Gun;
 	const Vec3 off = head.Point(eye) - gun.Origin;
 	const double beside = Dot(off, gun.Y), above = Dot(off, gun.Z) - GetWeapon(hold.Id).SightHeightCm;
-	const double t = Clamp((11.0 - std::hypot(beside - comes.y, above - comes.z)) / 8.0, 0.0, 1.0) * hold.Firm(true) * Clamp(hold.Shouldered - hold.Carried, 0.0, 1.0);
-	const double amount = t * t * (3.0 - 2.0 * t);
+	const double t = Clamp((20.0 - std::hypot(beside - comes.y, above - comes.z)) / 17.0, 0.0, 1.0) * hold.Firm(true) * Clamp(hold.Shouldered - hold.Carried, 0.0, 1.0);
+	const double amount = t * t * (3.0 - 2.0 * t), meets = amount * amount * amount; // the head goes down while the gun comes up, and meets it exactly only at the end
 	const double tilt = std::asin(Clamp(Dot(head.Y, gun.Z), -1.0, 1.0)) * RadToDeg; // the head hangs over when he leans, and lies on the stock
 	const double rolls = (-9.0 + .25 * (tilt + 5.0) - tilt) * DegToRad;
 	const Vec3 pivot = head.Point({0, 0, eye.z});
 	const auto turned = [&](const Vec3& v) { return RotateAround(RotateAround(v, head.X, rolls * amount), head.Y, 4.0 * DegToRad * amount); };
 	BoneFrame out{{}, turned(head.X), turned(head.Y), turned(head.Z)};
-	out.Origin = pivot - out.Z * eye.z + (gun.X * 2.5 + gun.Y * (rests.y - beside) + gun.Z * (rests.z - above)) * amount;
+	out.Origin = pivot - out.Z * eye.z + (gun.X * 2.5 + gun.Y * (rests.y - comes.y) + gun.Z * (rests.z - comes.z)) * amount + (gun.Y * (comes.y - beside) + gun.Z * (comes.z - above)) * meets;
 	return out;
 }
 
