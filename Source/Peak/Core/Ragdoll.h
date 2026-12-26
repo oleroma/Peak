@@ -388,7 +388,7 @@ public:
 
 private:
 	static constexpr double Gravity = 981.0;
-	static constexpr double Tipping = .35;
+	static constexpr double Tipping = .35, TopplesTo = 2.5;
 	static constexpr int AskEvery = 8, ActEvery = 8, EggCount = 25;
 
 	struct Part
@@ -978,6 +978,33 @@ private:
 		Tips = Yaw(start.YawDeg).Turn(tips < .4 ? Vec3{1, Side * .3, 0} : tips < .75 ? Vec3{.3, Side, 0} : Vec3{-.4, Side * .3, 0}) * (3.0 * random.Range(.6, 1.4) * (1.0 - Ramp(going, 60, 200)));
 	}
 
+	/** 1 with the trunk still well above the floor on which he stood: he sits or kneels. */
+	double Perched() const { return Ramp(std::max(Parts[0].At.z, Parts[2].At.z) - Ground, 24, 36); }
+
+	/** What a limp body of these few parts does now and then and a real one never: sit up, kneel with the forehead on the floor, or throw its feet over its head. */
+	void Topple()
+	{
+		const double high = Perched();
+		if (Time > .5 && Time < TopplesTo && high > 0.0)
+		{
+			// Over to the side, and on the way that he already leans.
+			const Vec3 spine = Parts[2].Turn.Turn({0, 0, 1}), across = Parts[0].Turn.Turn({0, Side, 0});
+			const Vec3 to = Normalized(Vec3{across.x, across.y, 0} * .8 + Vec3{spine.x, spine.y, 0} * std::max(spine.z, 0.0), {1, 0, 0});
+			for (int i = 0; i < 12; ++i) // all but the shins and feet
+			{
+				Parts[i].Speed += to * (18.0 * high * Ramp(Time, .5, .9) * std::max(Parts[i].At.z - Ground - 8.0, 0.0) * ActEvery * Tick);
+			}
+		}
+		for (int i = 10; i < PartCount && Time > .3; ++i)
+		{
+			Vec3& speed = Parts[i].Speed;
+			if (speed.z > 0.0)
+			{
+				speed.z *= std::exp(-40.0 * Ramp(Parts[i].At.z - std::max(Parts[0].At.z, Ground + 10.0), 0, 30) * ActEvery * Tick);
+			}
+		}
+	}
+
 	void Act(const RagdollInput& in)
 	{
 		const double awake = 1.0 - Smooth((Time - Ends) / Fades), reacts = Smooth((Time - Reacts) / Rises);
@@ -988,6 +1015,7 @@ private:
 				p.Speed += Tips * (std::max(p.At.z - Ground, 0.0) * ActEvery * Tick);
 			}
 		}
+		Topple();
 		const double turned = How == Manner::Arches ? Smooth((Time - Turns) / .3) : 0.0;
 		for (int j = 0; j < JointCount; ++j)
 		{
@@ -1418,7 +1446,7 @@ private:
 		// He lies once anything but his feet carries him and hips and chest are nearly still.
 		const bool carried = Ticks - Carried <= ActEvery + 1;
 		const double falls = std::max(Length(Parts[0].Speed), Length(Parts[2].Speed));
-		Lain = carried && falls < 70.0 ? Lain + Each : std::max(Lain - 2.0 * Each, 0.0);
+		Lain = carried && falls < 70.0 && !(Time < TopplesTo && Perched() > 0.0) ? Lain + Each : std::max(Lain - 2.0 * Each, 0.0);
 		if (++Looks % 6 == 0)
 		{
 			// What trembles on the spot does not count as moving.
@@ -1446,7 +1474,7 @@ private:
 		{
 			Holds[j] = Ticks - last[j + 1] <= 6 * ActEvery ? Stiff : 1.0;
 		}
-		if (!busy && (Quiet > .25 || (Moved < 1.2 && Time > 2.7 && Lain > .8) || Time > 6.5))
+		if (!busy && (Quiet > .25 || (Moved < 1.2 && Time > 2.7 && Lain > .8) || (Time > 4.7 && Lain > .4) || Time > 6.5))
 		{
 			Rest();
 		}

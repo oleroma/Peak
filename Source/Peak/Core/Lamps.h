@@ -138,6 +138,15 @@ inline ShadeLamp LampIn(const Placed& place)
 			lamp.Along = place.At.X;
 			at.y = 3.5; // the glass is at 2.3
 		}
+		else if (id == "Interior/Aquarium")
+		{
+			lamp.Light.Form = LampLight::Shape::Panel;
+			lamp.Light.Width = 58.0;
+			lamp.Light.Length = 116.0;
+			lamp.Down = place.At.Y;
+			lamp.Along = place.At.X;
+			at.y = 45.0; // the glass is at 42.8 and the rim of the cabinet at 44.8
+		}
 		lamp.Light.Reach = model->Light.Reach > 0.0 ? model->Light.Reach : lamp.Light.Reach;
 		lamp.Light.Colour = model->Light.Colour;
 		lamp.At = place.At.ToWorld({at.x * place.Scale.x, at.y * place.Scale.y, at.z * place.Scale.z});
@@ -155,7 +164,7 @@ struct SimpleLamp
 inline SimpleLamp SimpleOf(const LampLight& light)
 {
 	const double cone = light.Form == LampLight::Shape::Bulb ? 0.0 : light.DoorLength > 0.0 ? 58.0 : 76.0;
-	return {14.0 * std::sqrt(light.Candela / ShadeCandela), Clamp(light.Reach * 0.5, 90.0, 330.0), cone};
+	return {8.0 * std::sqrt(light.Candela / ShadeCandela), Clamp(light.Reach * 0.5, 90.0, 330.0), cone};
 }
 
 /** The light that a room throws back at people, as a multiple of FillLight in Tactics.h, which is made for the simple lamps. Real ones are that much stronger. */

@@ -1799,7 +1799,14 @@
    "Palette": {
     "color": "Props/Suitcase/Palette_color.png",
     "orm": "Props/Suitcase/Palette_orm.png",
-    "normal": "Props/Suitcase/Palette_normal.png"
+    "normal": "Props/Suitcase/Palette_normal.png",
+    "tint": [
+     1.6,
+     1.6,
+     1.6
+    ],
+    "roughness": 5.0,
+    "tinted": true
    }
   },
   "place": {

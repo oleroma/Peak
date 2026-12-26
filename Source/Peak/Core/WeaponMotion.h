@@ -148,6 +148,24 @@ inline Vec3 ShoulderedHold(WeaponId id, double aimed)
 	}
 }
 
+/** How much lower than ShoulderedHold the new men aim: the butt sits in the shoulder and not at the collar bone, and the head comes down to it. */
+inline constexpr double StockLowerCm = 3.5;
+
+/**
+ * How the new men, see GunHold::Man, settle an aimed gun into the shoulder: down from the collar bone, and back until no air is left
+ * behind the stock. A coat gives way when they kneel or lean. Measured on their meshes with each gun. The hand is 1 for the right one
+ * and -1 for the left one.
+ */
+inline Vec3 StockSettled(WeaponId id, double aimed, double crouch, double leanDeg, double hand)
+{
+	struct Air { double Kneels, LeansRight, LeansLeft; };
+	const Air air = id == WeaponId::M4A1 ? Air{2.2, 0, 1.3} : id == WeaponId::AKM ? Air{1.4, 0, 2.8} : id == WeaponId::MP5A3 ? Air{1.2, 0, 1.4}
+		: id == WeaponId::M870 ? Air{2.4, 0, 2.5} : Air{0, 0, 0};
+	const double low = std::min(std::max(crouch, 0.0), 1.0), out = std::min(std::fabs(leanDeg) / 25.0, 1.0), left = std::min(std::max(.5 - .5 * hand, 0.0), 1.0);
+	const double stands = id == WeaponId::Glock17 ? 0.0 : id == WeaponId::AKM ? 2.6 : 3.0;
+	return Vec3{-stands - std::max(air.Kneels * low, (air.LeansRight * (1.0 - left) + air.LeansLeft * left) * out), 0.0, id == WeaponId::Glock17 ? 0.0 : -StockLowerCm} * aimed;
+}
+
 /** How far open the action is, 0 to 1, this long after a shot. The gas throws it back, the spring only pushes it home. */
 inline double BoltCycle(WeaponId id, double seconds)
 {

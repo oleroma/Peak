@@ -183,6 +183,7 @@ public:
 
 	/** The body frame in the world: on the floor between the feet. */
 	ShapeFrame Frame() const { return TurnedFrame(Place, {0, LookYaw, 0}); }
+	bool Man = true; // false for the older guards, whose hands are larger
 	const PersonPose& Drawn() const { return Bones; }
 	const ShapeFrame& GunAt() const { return Gun; }
 	const GunPose& Gunwork() const { return Handling.Pose(); }
@@ -237,6 +238,7 @@ private:
 		in.Strain = Strain();
 		in.GunKg = GetWeapon(Id).LoadedMassKg;
 		in.CameraMotion = condition.Conscious ? 1.0 : 0.0;
+		in.Outside = true;
 		in.GunTrails = false;
 		Motion.Update(in);
 		Pose.AimPitchDeg = LookPitch;
@@ -254,6 +256,7 @@ private:
 		in.Faces = true;
 		in.FaceDeg = Wish.LookYawDeg - Wish.GlanceDeg;
 		in.Velocity = Moving;
+		in.Wants = Length(Steps) > 0.0 ? TopSpeed * std::min(Length(Steps), 1.0) : 0.0;
 		in.Conscious = condition.Conscious;
 		in.Hold = Grasp;
 		in.Aim = Ads;
@@ -332,6 +335,7 @@ private:
 		const double hand = Hands.Side();
 		Vec3 outside = ShoulderedHold(Id, share);
 		outside.y *= hand;
+		outside += Man ? StockSettled(Id, share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, hand) : Vec3{};
 		GunInput now;
 		now.Wanted = Id;
 		now.Shots = shots;
@@ -433,7 +437,9 @@ private:
 		Grip.Off[1] = Pose.Bones.Off[1];
 		Grip.Left = &Handling.Pose().Left;
 		Grip.Carried = Across.Share();
+		Grip.Rests = Across.Rests();
 		Grip.Shouldered = 1.0;
+		Grip.Man = Man;
 		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
 		Bones = PosePerson(both, LeftHand);

@@ -194,7 +194,12 @@ void APeakEffects::BeginPlay()
 		BloodStains->SetStaticMesh(Card);
 		BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f)));
 		BloodPools->SetStaticMesh(Card);
-		BloodPools->SetMaterial(0, BloodStains->GetMaterial(0));
+		UMaterialInstanceDynamic* Pooled = Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f));
+		if (Pooled)
+		{
+			Pooled->SetScalarParameterValue(TEXT("Pool"), 1.0f);
+		}
+		BloodPools->SetMaterial(0, Pooled);
 		for (int32 Index = 0; Index < BulletHoles.Num(); ++Index)
 		{
 			const PeakCore::MarkLook& Look = PeakCore::LookOf(static_cast<PeakCore::MarkKind>(Index));
@@ -678,19 +683,52 @@ void APeakEffects::FleshHit(const FVector& Entry, const FVector* Exit, const FVe
 	}
 }
 
-int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, double VolumeMl)
+bool APeakEffects::HasRoom(const FTransform& Mark, double RadiusCm) const
 {
-	const double Half = PeakCore::PoolRadiusCm(VolumeMl) / 0.42; // the blot fills this much of its card
+	constexpr int32 Ways = 8;
+	constexpr double IntoWall = 8.0; // thinner than any wall, so that it never shows in the next room
+	const FVector Up = Mark.GetUnitAxis(EAxis::Z), Middle = Mark.GetLocation() + Up * 3.0;
+	for (int32 Index = 0; Index < Ways; ++Index)
+	{
+		const FVector Way = Mark.GetRotation().RotateVector(FVector(FMath::Cos(Index * 2.0 * UE_DOUBLE_PI / Ways), FMath::Sin(Index * 2.0 * UE_DOUBLE_PI / Ways), 0.0));
+		FHitResult Hit;
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Middle, Middle + Way * RadiusCm, ECC_Visibility))
+		{
+			if (RadiusCm - Hit.Distance > IntoWall)
+			{
+				return false;
+			}
+			continue;
+		}
+		const FVector Rim = Middle + Way * RadiusCm * 0.9;
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Rim, Rim - Up * 8.0, ECC_Visibility))
+		{
+			return false; // the floor ends here
+		}
+	}
+	return true;
+}
+
+int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, const FVector& Side, double VolumeMl)
+{
+	const double Radius = PeakCore::PoolRadiusCm(VolumeMl), Half = Radius / 0.42; // the blot fills this much of its card
 	if (BloodPools->IsValidInstance(Pool))
 	{
 		FTransform Now;
 		BloodPools->GetInstanceTransform(Pool, Now, true);
+		const double Was = Now.GetScale3D().X * (bMarkCards ? 50.0 : 120.0) * 0.42;
+		Now.AddToTranslation(FVector::VectorPlaneProject(Side, Now.GetUnitAxis(EAxis::Z)) * (Radius - Was) * PeakCore::PoolAside);
+		if (!HasRoom(Now, Radius))
+		{
+			return Pool;
+		}
 		Now.SetScale3D(bMarkCards ? FVector(Half / 50.0, Half / 50.0, 1.0) : FVector(Half / 120.0, Half / 120.0, 0.001));
 		BloodPools->UpdateInstanceTransform(Pool, Now, true, true, true);
 		return Pool;
 	}
 	FHitResult Floor;
-	if (!GetWorld()->LineTraceSingleByChannel(Floor, Above + FVector(0.0, 0.0, 10.0), Above - FVector(0.0, 0.0, 120.0), ECC_Visibility) || Floor.ImpactNormal.Z < 0.7)
+	const FVector Start = Above + Side * Radius * PeakCore::PoolAside;
+	if (!GetWorld()->LineTraceSingleByChannel(Floor, Start + FVector(0.0, 0.0, 10.0), Start - FVector(0.0, 0.0, 120.0), ECC_Visibility) || Floor.ImpactNormal.Z < 0.7)
 	{
 		return INDEX_NONE;
 	}

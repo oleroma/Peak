@@ -104,6 +104,11 @@ def credits(found):
         if licence not in LICENCES:
             raise ValueError(f"{title}: licence {licence} is not one we accept")
         lines.append(f"| [{title}]({source}) | {author} | [{licence}]({LICENCES[licence]}) | {', '.join(sorted(used))} | {taken} |")
+    # MIT asks for its text and the copyright line in every copy, and this file goes along with the game.
+    for (title, _, licence, _, _), _ in sorted(parts.items()):
+        if licence == "MIT":
+            text = (ROOT / "Assets" / "licences" / f"{title}.txt").read_text(encoding="utf-8").strip()
+            lines += ["", f"## Licence of {title}", "", *text.splitlines()]
     return "\n".join(lines) + "\n"
 
 
