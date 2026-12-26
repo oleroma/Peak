@@ -190,12 +190,9 @@ void TestTheWholeWay(const CityLayout& city)
 		std::printf("  %-16s storey %2d  %5.0f m to it, %4.0f m through, %zu crew, %zu supplies\n", stop.Name, stop.Storey, before / 100, inside / 100, stop.Crew.size(), stop.Supplies.size());
 		total += before + inside;
 		from = out;
-		// The shortest way leads through every place. Only the lobby has an alternative, over the foot of the fallen tower.
-		if (std::strcmp(stop.Name, "lobby") != 0)
-		{
-			EXPECT_AT(stop, stop.Where == Region::Street || std::any_of(all.begin(), all.end(), [&](int n) { return Near(At(city, n), stop.Arrive, 500); }));
-			EXPECT_AT(stop, std::any_of(all.begin(), all.end(), [&](int n) { return Near(At(city, n), stop.Leave, 500); }));
-		}
+		// The shortest way leads through every place.
+		EXPECT_AT(stop, stop.Where == Region::Street || std::any_of(all.begin(), all.end(), [&](int n) { return Near(At(city, n), stop.Arrive, 500); }));
+		EXPECT_AT(stop, std::any_of(all.begin(), all.end(), [&](int n) { return Near(At(city, n), stop.Leave, 500); }));
 	}
 	std::printf("  %.0f m in all, %.0f m at the shortest\n", total / 100, LengthOf(city, all) / 100);
 	EXPECT(total > 90000 && total < 160000);
@@ -212,7 +209,7 @@ void TestNoWayRound(const CityLayout& city)
 			continue;
 		}
 		// Without the middle of its floor nobody gets down, so the floor has to be crossed.
-		const bool crossed = stop.Storey != CityLayout::ListsStorey && stop.Storey != CityLayout::UntouchedStorey && stop.Storey != 0;
+		const bool crossed = stop.Storey != CityLayout::ListsStorey;
 		const Vec3 middle = (stop.Arrive + stop.Leave) * 0.5;
 		const auto onFloor = [&](const NavNode& n)
 		{
@@ -257,7 +254,7 @@ void TestNoWayRound(const CityLayout& city)
 	}
 	EXPECT(holes(Region::Birch, CityLayout::RestaurantStorey - 1, -350) == 0);
 	EXPECT(holes(Region::Birch, CityLayout::ServerStorey, -1100) == 0);
-	for (int k = 0; k <= 5; ++k)
+	for (const int k : {0, 1, 2, 3, 4, 5, 7})
 	{
 		EXPECT(holes(Region::Alder, k, -1150) == 0);
 	}
@@ -431,13 +428,13 @@ void TestProgress(const CityLayout& city)
 		{
 			// The new life starts on this very floor, not somewhere the player has yet to get to.
 			const WayStop& stop = way[static_cast<size_t>(next)];
-			EXPECT_AT(stop, next == current + 1 || std::strcmp(stop.Name, "street") == 0);
+			EXPECT_AT(stop, next == current + 1);
 			EXPECT_AT(stop, node.Storey == stop.Storey);
 			++seen;
 		}
 		current = next;
 	}
-	EXPECT(seen >= way.size() - 1); // the lobby is the only one that can be left out
+	EXPECT(seen == way.size());
 	EXPECT(current == static_cast<int>(way.size()) - 1);
 	for (size_t i = 0; i < way.size(); ++i)
 	{

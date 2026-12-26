@@ -425,6 +425,33 @@ Danger Looks(bool print, bool first, const WayStop* only = nullptr)
 	return d;
 }
 
+/** Tries a single guard at every free spot of a place, to find posts from which he is dangerous. */
+void Posts(const char* name)
+{
+	const PeakCore::CityLayout& city = City->Layout();
+	for (const WayStop& stop : city.Way)
+	{
+		if (std::strcmp(stop.Name, name) != 0) { continue; }
+		std::vector<Vec3> tried;
+		for (const PeakCore::NavNode& n : city.Nodes)
+		{
+			if (n.Where != stop.Where || n.Storey != stop.Storey || PeakCore::Length(n.Position - stop.Arrive) < 520.0
+				|| std::any_of(tried.begin(), tried.end(), [&](const Vec3& t) { return PeakCore::Length(t - n.Position) < 240.0; })) { continue; }
+			tried.push_back(n.Position);
+			WayStop one = stop;
+			one.Crew = {{n.Position, (stop.Arrive + stop.Leave) * 0.5, n.Position, n.Position, WeaponId::M4A1}};
+			int looks = 0, hit = 0;
+			for (int seed = 1; seed <= 14; ++seed)
+			{
+				const Outcome o = Run(one, seed, Player::Stares, 12.0, false);
+				if (!o.Looks.empty() && o.Looks[0].Share >= 0.05) { ++looks; hit += o.Looks[0].Hit <= 2.5; }
+			}
+			const Vec3 p = city.FrameOf(stop.Where, stop.Storey).ToLocal(n.Position);
+			std::printf("  %.0f, %.0f: %d of %d hit\n", p.x, p.y, hit, looks);
+		}
+	}
+}
+
 /** Peeking short and never twice the same way has to win, and staying out has to lose. */
 void Peeking(bool print, double (&wins)[2][3])
 {
@@ -496,6 +523,7 @@ int main(int argc, char** argv)
 	if (argc > 1 && !std::strcmp(argv[1], "numbers")) { Numbers(argc > 2 ? std::atoi(argv[2]) : -1); return 0; }
 	if (argc > 1 && !std::strcmp(argv[1], "looks")) { Looks(true, true); Looks(true, false); return 0; }
 	if (argc > 1 && !std::strcmp(argv[1], "peeks")) { double wins[2][3]; Peeking(argc < 3, wins); return 0; }
+	if (argc > 2 && !std::strcmp(argv[1], "posts")) { Posts(argv[2]); return 0; }
 	if (argc > 3 && !std::strcmp(argv[1], "log"))
 	{
 		for (const WayStop& stop : City->Layout().Way)

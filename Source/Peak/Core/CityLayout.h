@@ -243,7 +243,7 @@ public:
 
 	/** The storeys that were laid out by hand. */
 	static constexpr int WakeStorey = 27, ListsStorey = 26, OfficeStorey = 24, HotelStorey = 22, FlatsStorey = 20, RestaurantStorey = 18, CrossingStorey = 16, RuinStorey = 14, ServerStorey = 12; // Birch
-	static constexpr int ColumnsStorey = 17, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9, TiltedStorey = 8; // Cedar
+	static constexpr int ColumnsStorey = 17, SchoolStorey = 16, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9, TiltedStorey = 8; // Cedar
 	static constexpr int UntouchedStorey = 6, QuietStorey = 4, DeckStorey = 2;                                    // Alder
 
 	std::vector<Block> Blocks;
@@ -5790,57 +5790,74 @@ private:
 		stop("fallen tower", "Cross into the tower that fell.", Region::Birch, CrossingStorey, Tension::Quiet, {600, 600}, {600, 200}, {-600, -200});
 		bandage({700, 560}, 0);
 
+		// ---- the top of Cedar: fire on 18, so up first
+		stop("upper floors", "Fire below. Go up and round it.", Region::Wreck, 20, Tension::Fight, {-600, 60}, {-160, 500}, {-80, -1000}, {-160, 60}, {200, 60});
+		Way.back().bFromBelow = true;
+		crew(MP5A3, {360, -180}, {-340, -470}, {360, -180}, {0, -180});
+		crew(M870, {900, 720}, {-340, -470}, {900, 720}, {360, 900});
+		rounds(M4A1, 10, {-900, 100}, 0);
+		bandage({-850, -60}, 0);
+
 		stop("columns", "Climb down through the fallen tower.", Region::Wreck, ColumnsStorey, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
-		rounds(M4A1, 10, {300, -480}, 0);
+		weapon(M4A1, 20, {-300, -720}, 0);
 
-		stop("ruin", "Back out again. Find stairs that still stand.", Region::Birch, RuinStorey, Tension::Uneasy, {-921, -200}, {-200, -200}, {445, 698});
-		crew(M4A1, {600, 200}, {-200, 200}, {200, -200}, {200, 200});
-		bandage({-560, -650}, 0);
+		stop("school", "Keep going down.", Region::Wreck, SchoolStorey, Tension::Uneasy, {560, 920}, {0, 1000}, {-600, 60});
+		crew(M4A1, {-900, 180}, {-720, 700}, {-1080, -360}, {-720, 540});
+		rounds(M4A1, 10, {100, 930}, 0);
 
-		stop("server room", "Out through the west side.", Region::Birch, ServerStorey, Tension::Fight, {620, 560}, {620, 332}, {-1000, -200}, {60, 105}, {200, -1050});
-		crew(M4A1, {60, -135}, {1080, -135}, {-215, -135}, {60, 105});
-		crew(MP5A3, {-400, 0}, {-215, 105}, {-700, 250}, {200, -1050});
-		weapon(M4A1, 20, {-520, 40}, 74);
-		rounds(M4A1, 10, {-600, 50}, 74);
-		bandage({-906, 612}, 75);
-
-		stop("bar", "Keep going down.", Region::Wreck, BarStorey, Tension::Fight, {600, 1000}, {200, 1000}, {-980, -220}, {-340, 960}, {500, -120});
+		stop("bar", "Find a way out of here.", Region::Wreck, BarStorey, Tension::Fight, {600, 1000}, {200, 1000}, {-600, -1000}, {-340, 960}, {500, -120});
 		crew(AKM, {-600, 800}, {-340, 960}, {-600, 200}, {-300, 200});
 		crew(M4A1, {-240, 60}, {200, 80}, {-300, 480}, {100, -160});
-		rounds(AKM, 15, {-60, 600}, 0);
+		rounds(AKM, 10, {-60, 600}, 0);
 		weapon(AKM, 15, {-80, 520}, 0);
 		bandage({-160, 330}, 114);
 
-		stop("shut room", "Keep going down.", Region::Wreck, ShutRoomStorey, Tension::Quiet, {-600, -1000}, {-200, -600}, {200, -200});
-		bandage({560, -300}, 0);
+		// ---- Alder, 12 to 7
+		stop("second tower", "This tower still stands. Go down here.", Region::Alder, LateSlab.TowerStorey, Tension::Quiet, {200, 2560}, {300, 1600}, {445, 698});
+		bandage({100, 1500}, 0);
 
-		stop("shop", "Keep going down.", Region::Wreck, ShopStorey, Tension::Fight, {600, 1000}, {250, 1010}, {-600, 200}, {-100, 1010}, {450, -120});
-		crew(M870, {-600, 750}, {-300, 990}, {-600, 200}, {-300, 180});
-		crew(AKM, {-250, -120}, {450, -120}, {-600, 200}, {0, 160});
+		stop("offices", "These stairs are gone. Cross over.", Region::Alder, 10, Tension::Fight, {1000, -1060}, {600, -700}, {445, 698}, {200, -600}, {1000, 200});
+		crew(MP5A3, {200, -200}, {600, -600}, {200, -600}, {600, 200});
+		crew(M4A1, {600, 600}, {600, 200}, {1000, 600}, {1000, 200});
+		rounds(MP5A3, 15, {900, -330}, 0);
+
+		stop("long hall", "Across, through the hole in the wall.", Region::Alder, LedgeStorey - 2, Tension::Uneasy, {620, 560}, {300, 1000}, {-200, 2600});
+		crew(M870, {-200, 1400}, {200, 1000}, {-200, 600}, {200, 1800});
+		rounds(M870, 6, {300, 1300}, 0);
+
+		// ---- the leaning part of Cedar
+		stop("crack", "Back into the fallen tower. It leans here.", Region::Wreck, LedgeStorey, Tension::Quiet, {200, -1000}, {-500, -700}, {-600, -860});
+		bandage({80, -900}, 0);
+
+		stop("shop", "Blocked below. Round through the shop.", Region::Wreck, ShopStorey, Tension::Fight, {-600, 300}, {0, 160}, {1000, -70}, {100, -120}, {250, 1010});
+		Way.back().bFromBelow = true;
+		crew(M870, {600, 1000}, {250, 1010}, {250, 1010}, {1000, 900});
+		crew(AKM, {200, -600}, {-300, -200}, {600, -600}, {-100, 1010});
 		rounds(M870, 6, {-720, 430}, 90);
 		bandage({-670, 640}, 0);
 
-		stop("untouched flats", "The other tower still stands. Go down there.", Region::Alder, UntouchedStorey, Tension::Quiet, {1080, 200}, {1000, 600}, {445, 698});
-		rounds(MP5A3, 10, {700, 700}, 0);
-		bandage({1000, 600}, 0);
+		stop("living rooms", "Keep going down.", Region::Wreck, TiltedStorey, Tension::Uneasy, {620, 985}, {-300, 960}, {-600, 60});
+		crew(M4A1, {-859, 909}, {-300, 1000}, {-648, 473}, {60, -480});
+		rounds(M4A1, 10, {700, 1000}, 0);
 
-		stop("quiet crossing", "Blocked again. Cross over.", Region::Alder, QuietStorey, Tension::Uneasy, {620, 560}, {600, 200}, {-445, -502});
-		crew(MP5A3, {-200, -200}, {600, 200}, {-600, -200}, {200, -200});
+		stop("heap", "Down through the lift shaft.", Region::Wreck, 7, Tension::Fight, {-600, -900}, {-260, -300}, {640, 110});
+		crew(AKM, {-950, -100}, {20, -395}, {-950, -100}, {540, -180});
+		crew(M4A1, {540, -180}, {20, -395}, {540, -180}, {1080, -900});
+		rounds(AKM, 10, {-760, -950}, 0);
+		bandage({-450, -950}, 0);
 
-		stop("parking deck", "Get out of here.", Region::Alder, DeckStorey, Tension::Worst, {-600, -640}, {-650, -300}, {445, 698}, {-300, -250}, {-60, -985});
-		crew(M4A1, {430, -210}, {-650, -230}, {400, 100}, {430, -960});
-		crew(M870, {0, -860}, {-540, -985}, {68, -640}, {-650, -300});
-		crew(AKM, {840, 330}, {430, -210}, {1040, 0}, {500, 470});
-		rounds(M4A1, 10, {300, 330}, 0);
-		rounds(M870, 4, {-660, -110}, 0);
-		rounds(AKM, 10, {1080, -300}, 0);
-		bandage({620, 640}, 0);
+		stop("ring", "Get out of here.", Region::Wreck, 4, Tension::Worst, {600, -90}, {960, -600}, {-720, 0});
+		crew(AKM, {88, 805}, {-60, -45}, {88, 805}, {-540, 180});
+		crew(M4A1, {358, -898}, {-60, -45}, {358, -898}, {-720, -900});
+		crew(M870, {808, 868}, {-60, -45}, {808, 868}, {88, 805});
+		rounds(M4A1, 10, {900, -200}, 0);
+		rounds(M870, 6, {700, -300}, 0);
+		bandage({820, -350}, 0);
 
-		stop("lobby", "Out through the front door.", Region::Alder, 0, Tension::Fight, {600, 520}, {600, 320}, {-600, 330}, {300, -80}, {-90, 560});
-		crew(MP5A3, {-600, -200}, {300, -80}, {-600, 200}, {-280, -300});
-		crew(M4A1, {-200, 1000}, {200, 960}, {-90, 560}, {-600, -200});
-		rounds(MP5A3, 10, {-300, 90}, 115);
-		bandage({-200, 300}, 115);
+		stop("last floor", "Out. The street is right there.", Region::Wreck, 2, Tension::Uneasy, {330, 260}, {0, 500}, {-1000, -1080});
+		crew(M4A1, {-900, -540}, {-800, 200}, {-1080, -180}, {-540, 720});
+		rounds(AKM, 10, {100, 420}, 0);
+		bandage({200, 700}, 0);
 
 		stop("street", "Away from the towers.", Region::Street, 0, Tension::Uneasy, {-3100, 775}, {-2700, -25}, {500, -425}); // past the last tables of the cafe, under a lamp
 		// In the open lane, the burning car behind him. South of the bus and the van nobody would see him before he shoots.
