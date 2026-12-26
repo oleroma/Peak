@@ -999,6 +999,9 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	Now.Low = bIsCrouched;
 	Now.Limps = Condition.Limp <= 0.0 ? 0 : Condition.LimpSide < 0.0 ? -1 : 1;
 	Now.Down = Pose.Lean.Posture.Down;
+	Now.Stock = ShownGun == WeaponId::Glock17 ? 0.0 : 1.0;
+	Now.Behind = ButtBehindEye(ShownGun);
+	Now.Below = ButtBelowEye(ShownGun);
 	Moves.Update(Pose, Now, DeltaSeconds, Ground);
 }
 

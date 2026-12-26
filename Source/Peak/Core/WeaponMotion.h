@@ -166,6 +166,19 @@ inline Vec3 StockSettled(WeaponId id, double aimed, double crouch, double leanDe
 	return Vec3{-stands - std::max(air.Kneels * low, (air.LeansRight * (1.0 - left) + air.LeansLeft * left) * out), 0.0, id == WeaponId::Glock17 ? 0.0 : -StockLowerCm} * aimed;
 }
 
+/** How far behind the eye that aims the butt ends then, along the barrel and for somebody who stands. Below 0 it is in front of it. None for a pistol. */
+inline double ButtBehindEye(WeaponId id)
+{
+	const double stock = id == WeaponId::M4A1 ? 30.2 : id == WeaponId::AKM ? 31.0 : id == WeaponId::MP5A3 ? 35.0 : 36.5; // from the origin of the gun to the end of the stock
+	return stock - SightedHold(id).x - ShoulderedHold(id, 1.0).x - StockSettled(id, 1.0, 0.0, 0.0, 1.0).x;
+}
+/** And how far under the line of sight the middle of the butt is. */
+inline double ButtBelowEye(WeaponId id)
+{
+	const double middle = id == WeaponId::M4A1 ? 5.2 : id == WeaponId::AKM ? 3.3 : id == WeaponId::MP5A3 ? 5.1 : 9.0;
+	return middle - SightedHold(id).z - ShoulderedHold(id, 1.0).z - StockSettled(id, 1.0, 0.0, 0.0, 1.0).z;
+}
+
 /** How far open the action is, 0 to 1, this long after a shot. The gas throws it back, the spring only pushes it home. */
 inline double BoltCycle(WeaponId id, double seconds)
 {
