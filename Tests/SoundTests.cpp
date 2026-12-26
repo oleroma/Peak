@@ -172,6 +172,23 @@ static void TestPaths()
 	EXPECT(same.Around && same.At.x > 1000.0 && same.Left.CutoffHz > 4000.0);
 	EXPECT(!over.Around && over.At.z > 400.0 && over.Left.IsDull());
 
+	// Three metres off behind a corner, nearest to the same spot as the ear: from where he is, not from that spot.
+	SoundPaths<Spot> corner(spots);
+	const Vec3 stand{40, 30, 0};
+	corner.Listen(stand);
+	for (const Vec3 off : {Vec3{300, 0, 0}, Vec3{-300, 0, 0}, Vec3{0, -300, 0}})
+	{
+		const SoundWay shared = corner.From(stand + off * 0.3, [](const Vec3&) { return 1; });
+		const HeardFrom shot = HearBehind(stand + head, stand + off * 0.3 + head, MuffleThrough(0.0, true, 0.4), shared, 0.4, 40000.0);
+		EXPECT(shared.Known && Dot(Normalized(shot.At - stand - head, {}), Normalized(off, {})) > 0.95);
+	}
+	// In the doorway itself a sound beyond it comes from ahead, wherever the middle of the door is.
+	for (const double aside : {-30.0, 0.0, 30.0})
+	{
+		const HeardFrom shot = HearBehind({0, 0, 160}, {500, 0, 160}, MuffleThrough(0.0, true, 0.4), {true, 520.0, 0.2, {-10, aside, 150}}, 0.4, 40000.0);
+		EXPECT(shot.Around && shot.At.x > 400.0 && std::fabs(shot.At.y) < 100.0);
+	}
+
 	// He walks up to the door: louder and clearer with every step, and from the door as soon as that is the better way.
 	double before = 0.0;
 	for (double x = 0.0; x <= 1200.0; x += 200.0)
@@ -634,6 +651,8 @@ static void TestEcho()
 		}
 	}
 	EXPECT(worst < 8.0);
+	const std::vector<int16_t> aside = Echo::Pan({10000, -10000}, 1.0), ahead = Echo::Pan({10000, -10000}, 0.0);
+	EXPECT(aside.size() == 4 && std::abs(aside[0]) < 2 && std::abs(aside[1] - 10000) < 2 && ahead[0] == ahead[1] && std::abs(ahead[3] + 7071) < 2);
 	EXPECT(Echo::Fold({}, room).Samples.empty() && Echo::Fold(dry, {}).Samples.empty() && Echo::Fold(Synth::Clip(500, 0), room).Samples.empty());
 
 	// Rooms fall silent as fast as they should, each ear hears its own, and a shaft answers for longer than the stairs beside it.

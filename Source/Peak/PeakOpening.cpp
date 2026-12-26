@@ -503,7 +503,8 @@ void APeakOpening::Alarm(APeakCharacter& Player, double Before)
 			}
 		}
 	}
-	if (Passed(PeakOpeningRules::SquadComes))
+	const double Feet = Player.BodyFrame().GetLocation().Z;
+	if (Passed(PeakOpeningRules::SquadComes) && FirstSquad::Meets(Feet, Game->City()->Layout().Places.WakeUp.z)) // else the opening is over below
 	{
 		SpawnSquad(Player);
 		Story->SetGoal(TEXT("They're running up the stairs. Lean out, shoot, get back."));

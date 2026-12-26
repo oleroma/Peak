@@ -159,7 +159,8 @@ public:
 		}
 		// Not the last visible point but just past it: that is the edge of the door the sound bends round.
 		const Vec3 last = At(Trail[seen]);
-		way.Opening = (hidden < Trail.size() ? (last + At(Trail[hidden])) * 0.5 : last) + Vec3{0, 0, EarHeight};
+		// With the source at the same node as the ear there is no way to speak of, only a corner: it is heard where it is.
+		way.Opening = (hidden < Trail.size() ? (last + At(Trail[hidden])) * 0.5 : Trail.size() > 1 ? (last + feet) * 0.5 : feet) + Vec3{0, 0, EarHeight};
 		way.Length = Cost[static_cast<size_t>(source)] + PeakCore::Length(feet - At(source));
 		way.Bends = Turns(0, Trail.size() - 1);
 		way.Known = true;
@@ -295,7 +296,10 @@ inline HeardFrom HearBehind(const Vec3& ear, const Vec3& source, const Muffle& t
 	if (Arrives(round, along, falloff) > Arrives(heard.Left, direct, falloff))
 	{
 		heard.Left = round;
-		heard.At = ear + Normalized(way.Opening - ear, {1, 0, 0}) * std::max(along, Length(way.Opening - ear));
+		// Whoever stands in the opening himself hears where it comes from beyond, or it would jump about around his head.
+		const double gap = Length(way.Opening - ear), inside = 1.0 - Ramp(gap, 60.0, 200.0);
+		const Vec3 towards = Normalized(way.Opening - ear, {1, 0, 0}) * (1.0 - inside) + Normalized(source - ear, {1, 0, 0}) * inside;
+		heard.At = ear + Normalized(towards, Normalized(source - ear, {1, 0, 0})) * std::max(along, gap);
 		heard.Around = true;
 	}
 	return heard;

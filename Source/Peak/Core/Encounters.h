@@ -37,6 +37,11 @@ struct FirstSquad
 	{
 		return std::min(4.0 + 3.0 * std::max(deaths - 1, 0), 12.0);
 	}
+	/** Whether they come at all. Who has taken the stairs already would run into all three on the steps, at arm's length and without a corner. */
+	static constexpr bool Meets(double feet, double floor)
+	{
+		return feet > floor - 100.0;
+	}
 };
 
 enum class SupplyKind : uint8_t { Rounds, Bandage, Weapon };

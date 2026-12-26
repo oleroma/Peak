@@ -212,11 +212,14 @@ private:
 	/** The boom of what lit the horizon a moment ago. */
 	void HearFlash(const FVector& Ear, double Open);
 	void UpdateBody(float DeltaSeconds);
+	/** Where it is from the player: -1 left, 0 ahead, behind or at the ear, 1 right. */
+	double SideOf(const FNoise& Heard) const;
 	/** What is left of a voice's volume at the ear by distance alone, as the engine will work it out. */
 	double DistanceGain(const FNoise& Heard, const FVector& Ear) const;
 	FVector EarLocation() const;
 	static void Queue(USoundWaveProcedural& Wave, const std::vector<int16_t>& Clip);
 
+	int32 SoundSpace = 1; // see peak.SoundSpace
 	UPROPERTY() TObjectPtr<USoundAttenuation> Falloff;
 	UPROPERTY() TObjectPtr<USoundAttenuation> FarFalloff;
 	UPROPERTY() TArray<TObjectPtr<USoundWaveProcedural>> Waves;

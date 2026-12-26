@@ -232,6 +232,7 @@ inline double SafeGain(double sumOfPeaks) { return sumOfPeaks > 0.95 ? 0.95 / su
 struct MasterBus
 {
 	static constexpr double ThresholdDb = -8.0, Ratio = 2.0, KneeDb = 6.0, AttackMs = 3.0, ReleaseMs = 180.0, GainDb = 3.0;
+	static constexpr double InputDb = 3.0; // Windows takes 3 dB from every sound before it gets here, measured in a recording
 	static constexpr double CeilingDb = -1.5, LookAheadMs = 3.0, CeilingReleaseMs = 60.0;
 	static constexpr double Headroom = 0.35; // peaks rarely meet, and what does is the limiter's work: only a real pile-up is turned down before
 };
