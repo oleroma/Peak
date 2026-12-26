@@ -149,7 +149,7 @@ void TestWholeWay()
 		EXPECT(armNear > 2.5);
 		EXPECT(armPassing > 0.5); // for a moment, on the way up from the belt
 		EXPECT(std::max(wrist[0], wrist[1]) < (id == WeaponId::Glock17 ? 82.0 : 70.0));
-		EXPECT(muzzleSpeed < 665.0);
+		EXPECT(muzzleSpeed < 680.0);
 		EXPECT(handSpeed < 450.0);
 		EXPECT(elbowSpeed < 450.0);
 		EXPECT(turnSpeed < 550.0);

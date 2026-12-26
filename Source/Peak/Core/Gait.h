@@ -524,6 +524,11 @@ private:
 		Forwards += (forwards - Forwards) * keep;
 
 		Now = StrideAt(flat, crouch);
+		if (Outside > .5) // the trunk of somebody seen from outside doesn't change from walking to running at one moment
+		{
+			Now.Run = Runs.Step(Now.Run, 22.0, dt);
+			Now.Sprint = Races.Step(Now.Sprint, 22.0, dt);
+		}
 		Now.Length *= 1.0 - .24 * sideways - .16 * Ramp(-forwards, 0, 1);
 		Now.Length *= 1.0 - .22 * in.Limp;
 		// Up and down stairs the steps are short, and going down the toes feel for the edge.
@@ -589,6 +594,7 @@ private:
 			}
 			Theirs.Hips.Yaw += HipYaw.X * .8;
 		}
+		Coast(dt);
 
 		const bool resting = afoot && !going;
 		Idle(in, resting && !Braking, crouch, dt);
@@ -753,6 +759,9 @@ private:
 		Airborne = !in.Grounded;
 		FallSpeed = in.Grounded ? 0.0 : in.Velocity.z;
 
+		const double nod = Nods * (1.0 - std::exp(-dt / .06)); // no weight sets off at once
+		Nods -= nod;
+		ChestBow.V += nod;
 		for (GaitSpring* spring : {&ChestBow, &ChestRoll, &ChestYaw, &HeadBow, &HeadRoll, &ArmJerk[0], &ArmJerk[1]})
 		{
 			spring->Step(13.0, .5, dt);
@@ -762,6 +771,27 @@ private:
 		Buckle[1].Step(9.0, .8, dt);
 		PushX.Step(5.5, .85, dt);
 		PushY.Step(5.5, .85, dt);
+	}
+
+	/** Whoever leaves the stride doesn't freeze in it: the trunk swings on a little while it goes over to the rules. */
+	void Coast(double dt)
+	{
+		double* const now[] = {&Theirs.Neck.x, &Theirs.Neck.y, &Theirs.Neck.z, &Theirs.Chest.Yaw, &Theirs.Chest.Bow, &Theirs.Chest.Roll,
+			&Theirs.Hips.Yaw, &Theirs.Hips.Bow, &Theirs.Hips.Roll, &Theirs.Head.Yaw, &Theirs.Head.Bow, &Theirs.Head.Roll};
+		for (size_t i = 0; i < std::size(now); ++i)
+		{
+			if (Strides)
+			{
+				Swings[i] = Strode ? (*now[i] - Swung[i]) / std::max(dt, 1e-4) : 0.0;
+			}
+			else
+			{
+				Swings[i] *= std::exp(-dt / .07);
+				*now[i] += Swings[i] * dt;
+			}
+			Swung[i] = *now[i];
+		}
+		Strode = Strides;
 	}
 
 	/** The way that somebody at this speed still needs to stand, with the legs of LegDrive in Core/Motion.h. */
@@ -789,7 +819,8 @@ private:
 	{
 		Heading = flat > 5.0 ? Vec3{Speed.x, Speed.y, 0} * (1.0 / std::max(std::hypot(Speed.x, Speed.y), 1e-6)) : Heading;
 		const Vec3 all = Strides || (Braking && Outside > .5) ? Push * (1.0 / 560.0) : Vec3{};
-		Effort += (all * (1.0 / std::max(Length(all), 1.0)) - Effort) * (1.0 - std::exp(-12.0 * dt));
+		const Vec3 now = all * (1.0 / std::max(Length(all), 1.0));
+		Effort = {EffortX.Step(now.x, 21.0, dt), EffortY.Step(now.y, 21.0, dt), 0};
 		const double along = Dot(Effort, Heading);
 		// The last braking step comes down nearly where he will stand.
 		Footing = Heading * -(along < 0.0 ? Lerp(8.0, 21.0, Ramp(flat, 80, 420)) * along : 16.0 * along) - (Effort - Heading * along) * 20.0;
@@ -821,7 +852,9 @@ private:
 			Braking = false;
 			if (afoot && flat < 60.0)
 			{
-				ChestBow.V += (Outside > .5 ? 80.0 * Ramp(Fastest, 60, 450) : 55.0 * Stopped.X) * Yawed(StopWay, -in.YawDeg).x; // the weight comes forward over the front leg
+				const double nods = Yawed(StopWay, -in.YawDeg).x; // the weight comes forward over the front leg
+				ChestBow.V += Outside > .5 ? 0.0 : 55.0 * Stopped.X * nods;
+				Nods = Outside > .5 ? 80.0 * Ramp(Fastest, 60, 450) * nods : 0.0;
 			}
 		}
 		Stopped.Step(Braking ? Ramp(Haste, 180, 560) * Ramp(flat, 60, 380) : 0.0, Braking ? Lerp(12.0, 20.0, Ramp(flat, 200, 400)) : 10.0, dt);
@@ -1374,7 +1407,7 @@ private:
 		bend();
 		const Vec3 neck{-1.5, 0, 150}, ribs{-2, 0, 114}, sacrum{-2, 0, 98};
 		Vec3 sway = over * 3.8 + Vec3{0, 1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad, 0};
-		const double rushes = in.Shouldered * carry * Ramp(Now.Run * walks + Sunk.X, 0, 1) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
+		const double rushes = in.Shouldered * carry * (1.0 - (1.0 - Now.Run * walks) * (1.0 - Clamp(Sunk.X, 0.0, 1.0))) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
 		const double leansBack = relaxed * (1.0 - walks); // only while he stands
 		const double strolls = relaxed * walks; // goes his rounds: the ribs a little forward over the belt, the upper back round and the head ahead of it
 		head.Bow += 11.0 * rushes - 1.0 * relaxed + 6.0 * strolls;
@@ -1494,7 +1527,7 @@ private:
 				const double far = Length(gap), easy = .95 * (leg + calf), most = .045 * (leg + calf);
 				if (far > easy)
 				{
-					const double less = (1.0 - (easy + most * (1.0 - std::exp(-(far - easy) / most))) / far) * (1.0 - .5 * Stopped.X) * (1.0 - Smooth((foot.Done - .8) / .2)) * Smooth(foot.Done * 5.0);
+					const double less = (1.0 - (easy + most * (1.0 - std::exp(-(far - easy) / most))) / far) * (1.0 - .5 * Stopped.X) * (1.0 - Smooth((foot.Done - .8) / .2)) * Smooth(foot.Done * Lerp(5.0, 2.6, Outside));
 					const Vec3 back = gap * -less;
 					soles[i].Ankle += back;
 					soles[i].Toes += back;
@@ -1803,13 +1836,17 @@ private:
 	Vec3 Footing;                  // how far from their places his feet come down for it
 	Vec3 Heading{1, 0, 0};         // the way that he goes
 	double Fastest = 0.0;          // his speed a moment ago
+	GaitFollow EffortX, EffortY, Runs, Races;
 	GaitFollow Sunk;               // 1 as deep in his knees as somebody goes who stops out of a run
 	double Form = 0.0;             // the speed whose stride he runs, which is higher than his own while he brakes
 	Foot Feet[2];
 	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft, Squared;
 	MotionFrame Theirs;            // the recorded person, as last seen
+	double Swung[12] = {}, Swings[12] = {}; // the trunk of that person and how fast it moves
+	bool Strode = false;
 	GaitFollow Following, Steady;  // 1 while this body does as they do, and 1 while that is one stride like the other
 	Vec3 Seat{-8, 0, 0};           // where the hips are, in the body frame, without the sway of the steps
+	double Nods = 0.0; // the push for the trunk that is still to come, in degrees a second
 	double Low = 0.0; // the most that the hips had to come down for a leg lately
 	GaitSpring ChestBow, ChestRoll, ChestYaw, HeadBow, HeadRoll, Dip, PushX, PushY, Buckle[2], ArmJerk[2];
 	struct

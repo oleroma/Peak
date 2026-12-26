@@ -104,7 +104,9 @@ private:
 		{
 			++i;
 		}
-		return {&Recorded[i - 1], &Recorded[i], Ramp(speed, Recorded[i - 1].Speed, Recorded[i].Speed)};
+		// Slow at both ends, so that nothing in the body jolts when somebody who gets faster or slower goes from one pair to the next.
+		const double t = Ramp(speed, Recorded[i - 1].Speed, Recorded[i].Speed);
+		return {&Recorded[i - 1], &Recorded[i], t * t * (3.0 - 2.0 * t)};
 	}
 	/** A smooth line through the points. */
 	static double Curve(double before, double from, double to, double after, double t)
