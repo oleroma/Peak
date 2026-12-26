@@ -15,13 +15,13 @@
    },
    {
     "path": "Interior/BenchWork/BenchWork_color.jpg",
-    "sha256": "b77dd5ea7fd3d5399b17e640fc205573afe68555d5156044c6463757002aaa7e",
-    "bytes": 173650
+    "sha256": "b0ee21de30c4a5aae6be174827dd97b0217334ac503716d94cb2741afe6b82c8",
+    "bytes": 170243
    },
    {
     "path": "Interior/BenchWork/BenchWork_orm.jpg",
-    "sha256": "42ba7a8fd8923f0d84dc180d05e8f4da032df717efb4a7bdfe2c0103d1baf7ae",
-    "bytes": 256911
+    "sha256": "f4da41f91e4845c603210bb9aa063aeccdff2c81bf76387e95c4a04b9d073f47",
+    "bytes": 257055
    },
    {
     "path": "Interior/BenchWork/BenchWork_normal.jpg",
