@@ -258,6 +258,57 @@ void GuardsChangeHands()
 	EXPECT(hands.ReadyFor(1));
 }
 
+/** Looking out to the left goes with the left shoulder and to the right with the right one, without a button. */
+void TheShoulderFollowsThePeek()
+{
+	const auto run = [](HandSwap& hands, PeekSide& looks, double seconds, int edge, double edgeY, double lean, double speed, int press = 0)
+	{
+		for (double t = 0.0; t < seconds; t += Dt)
+		{
+			HandInput in;
+			in.Peek = looks.Update(edge, edgeY, EyeSide(lean, {}), lean, speed, Dt);
+			if (press-- == 1) { hands.Press(); }
+			hands.Update(in, Dt);
+		}
+	};
+	HandSwap hands;
+	PeekSide looks;
+	run(hands, looks, 1.0, 0, 0.0, -20.0, 0.0);
+	EXPECT(!hands.LeftHanded()); // a lean in the open is no look round anything
+	run(hands, looks, 1.0, -1, -20.0, 0.0, 200.0);
+	EXPECT(!hands.LeftHanded()); // nor is walking past a door
+	run(hands, looks, .45, -1, -10.0, -20.0, 0.0);
+	EXPECT(hands.LeftHanded() && hands.CanFire());
+	run(hands, looks, .45, 1, 10.0, 20.0, 0.0);
+	EXPECT(!hands.LeftHanded() && hands.CanFire());
+	run(hands, looks, .7, -1, -12.0, 0.0, 0.0);
+	EXPECT(hands.LeftHanded() && hands.CanFire()); // ready behind the edge before the lean
+	run(hands, looks, 3.0, 0, 0.0, 0.0, 0.0);
+	EXPECT(!hands.LeftHanded() && !hands.Changing()); // and home again in the open
+	// The own choice wins at this side, until the other one is looked out to.
+	run(hands, looks, .5, 1, 10.0, 20.0, 0.0);
+	run(hands, looks, 2.0, 1, 10.0, 20.0, 0.0, 1);
+	EXPECT(hands.LeftHanded());
+	run(hands, looks, .6, -1, -10.0, -20.0, 0.0);
+	EXPECT(hands.LeftHanded());
+	run(hands, looks, .6, 1, 10.0, 20.0, 0.0);
+	EXPECT(!hands.LeftHanded());
+	HandTuning::PeekHand.Set(0.0);
+	HandSwap still;
+	PeekSide idle;
+	run(still, idle, 1.0, -1, -10.0, -20.0, 0.0);
+	EXPECT(!still.LeftHanded());
+	HandTuning::PeekHand.Set(1.0);
+	// In the mode for shooting round the edge its own rule holds.
+	HandInput in;
+	in.Peek = in.Corner = 1;
+	in.Blind = 1.0;
+	in.Round = true;
+	HandSwap round;
+	for (double t = 0.0; t < .8; t += Dt) { round.Update(in, Dt); }
+	EXPECT(round.LeftHanded());
+}
+
 /** With the aim button held the trigger waits for the eye. */
 void AimingWaitsForTheEye()
 {
@@ -369,6 +420,7 @@ int main()
 	FiresWithAFingerOnTheTrigger();
 	HandsChangeAtACorner();
 	GuardsChangeHands();
+	TheShoulderFollowsThePeek();
 	AimingWaitsForTheEye();
 	TheLineIsOnlyADirection();
 	TheOutlineIsWhereTheWallIs();

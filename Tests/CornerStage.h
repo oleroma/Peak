@@ -11,11 +11,21 @@ namespace PeakCore
 {
 struct Block { Vec3 Low, High; };
 
+/** The boxes seen by who looks past them at an angle: turned about an upright line. */
+struct Turning
+{
+	double Deg = 0.0;
+	Vec3 About;
+	Vec3 Way(const Vec3& v) const { const double c = std::cos(Deg * DegToRad), s = std::sin(Deg * DegToRad); return {v.x * c - v.y * s, v.x * s + v.y * c, v.z}; }
+	Vec3 Place(const Vec3& p) const { return Deg == 0.0 ? p : Way(p - About) + About; }
+};
+
 /** The free distance to the nearest box, as the game's line trace gives it. */
 struct World
 {
 	std::vector<Block> Blocks;
 	double Plane = 1e9, SlantDeg = 0.0; // and a long wall this far off, square to the view or turned
+	Turning Turned{};
 
 	double Behind(const Vec3& p) const { return p.x * std::cos(SlantDeg * DegToRad) + p.y * std::sin(SlantDeg * DegToRad) - Plane; }
 	double operator()(const Vec3& from, const Vec3& dir, double length) const
@@ -23,10 +33,11 @@ struct World
 		double nearest = length;
 		const double closing = Behind(from + dir) - Behind(from);
 		if (closing > 1e-9) { nearest = Clamp(-Behind(from) / closing, 0.0, length); }
+		const Vec3 start = Turned.Place(from), way = Turned.Way(dir);
 		for (const Block& b : Blocks)
 		{
 			double enter = 0.0, leave = length;
-			const double o[] = {from.x, from.y, from.z}, d[] = {dir.x, dir.y, dir.z};
+			const double o[] = {start.x, start.y, start.z}, d[] = {way.x, way.y, way.z};
 			const double lo[] = {b.Low.x, b.Low.y, b.Low.z}, hi[] = {b.High.x, b.High.y, b.High.z};
 			for (int i = 0; i < 3; ++i)
 			{
@@ -81,6 +92,7 @@ struct Carrier
 	double Roll = 0.0;
 	CornerShot Shot;
 	HandSwap Hands;
+	PeekSide Looks;
 
 	void Step(double dt)
 	{
@@ -114,6 +126,8 @@ struct Carrier
 			hands.Blind = Peek.Blind();
 			hands.Round = Shot.Steers();
 			hands.Aiming = Aiming;
+			const FrontEdge& front = Peek.Closest();
+			hands.Peek = Looks.Update(front.Side, front.Y, LeanPose{Lean, Posture()}.Eye().y, Lean, Length(Velocity), dt);
 			Hands.Update(hands, dt);
 			Change = Hands.Change();
 			Round = (Shot.Steers() || (Button && !Aiming)) && !Shot.OverTop();
@@ -145,7 +159,7 @@ struct Carrier
 		const bool carried = !top.Near() && Peek.Holding() <= 0.0, still = carried && Length(Velocity) < 60.0;
 		const auto natural = [&](double s) { Vec3 at = HipHold(Id) * (1.0 - s) + SightedHold(Id) * s; at.y *= hand; return canted.Turn(at).y; };
 		ReadyInput low;
-		low.Edge = Peek.Seen();
+		low.Edge = Peek.Closest();
 		low.EyeY = eye.y;
 		low.HipY = eye.y + natural(0.0);
 		low.DrawnY = Grip.y;
@@ -172,12 +186,15 @@ struct Carrier
 		const bool plane = ahead < far && Around.Plane < 1e8;
 		const double hip = HipHold(Id).y * hand, atEye = hip * (1.0 - AimPathAt(Id, Ads).Share), atHip = Handling.Level() < 1.0 ? hip : carry.y;
 		const double room = plane ? CornerCarry::Narrowest(ahead, atEye - carry.y, atHip - carry.y, canted.Y, {1, 0, 0}, normal) : ahead < far ? ahead : 1e6;
+		const bool past = carried && Ready.Past(line.y);
+		const double lags = Grip.y - line.y; // held beside the edge on the way back, it is still where the farther wall is
+		const bool beyond = carried && Ready.Beyond(Grip.y) && (Ready.Wants() || Handling.UpDeg() > -30.0);
 		const double over = still && !Waits.Waiting() && room >= reach ? Handling.LeansOver(Lean + Waits.RollDeg(Lean, Handling.UpDeg())) : 0.0;
 		const double beside = std::fabs(over) > 1.0 ? std::min(room, Around(line + Vec3{0, over, 0}, bore, reach)) : room;
 		const double given = carried ? std::min(beside, Ready.RoomCm()) : beside;
 		const double closing = plane ? CornerCarry::Closing(Velocity, {1, 0, 0}, normal) : 0.0;
-		Way.Update(top.Near() ? top.Settled() : Peek.Settled(), top.Near() || Peek.Near(), top.Near() ? top.RoomFor(1e6) : Peek.RoomFor(1e6), reach, given, closing, spec.MuzzleForwardCm, dt);
-		Waits.Update((eye + aside + canted.Turn(carry)).y, !still || room >= reach, Handling.Fits(), dt);
+		Way.Update(top.Near() ? top.Settled() : Peek.Settled() || past, top.Near() || Peek.Near(), top.Near() ? top.RoomFor(1e6) : Peek.RoomFor(1e6), reach, past ? ahead : given, closing, spec.MuzzleForwardCm, dt, beyond ? Around(line + Vec3{0, lags, 0}, bore, far) : 1e6);
+		Waits.Update((eye + aside + canted.Turn(carry)).y, !still || past || room >= reach, Handling.Fits(), dt);
 		aside.y += Waits.AsideCm();
 		const bool raised = std::fabs(Handling.UpDeg()) > 8.0;
 		Tip.Update(raised ? Handling.UpDeg() : 0.0, View, std::max(Peek.Holding(), top.Share()), raised ? Around(Muzzle - bore * MuzzleRoom::FeelsFrom, bore, Tip.Length()) : 1e6, dt);
@@ -219,9 +236,10 @@ struct Carrier
 		{
 			const Vec3 p = Grip + (Muzzle - Grip) * (i / 20.0);
 			most = std::max(most, Around.Behind(p));
+			const Vec3 q = Around.Turned.Place(p);
 			for (const Block& b : Around.Blocks)
 			{
-				most = std::max(most, std::min({p.x - b.Low.x, b.High.x - p.x, p.y - b.Low.y, b.High.y - p.y, b.High.z - p.z}));
+				most = std::max(most, std::min({q.x - b.Low.x, b.High.x - q.x, q.y - b.Low.y, b.High.y - q.y, b.High.z - q.z}));
 			}
 		}
 		return most;

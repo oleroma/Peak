@@ -902,6 +902,8 @@ void APeakCharacter::WorkCorner(double DeltaSeconds, const Function& Condition)
 	Holds.LeanDegPerSec = DeltaSeconds > 0.0 ? (Lean.AngleDeg - LastLean) / DeltaSeconds : 0.0;
 	Holds.Free = IsArmed() && Condition.Conscious && !Reaction.Shocked() && !Gun.Reloading() && !Vitals.Treating() && Handling.Ready();
 	LastLean = Lean.AngleDeg;
+	const FrontEdge& Front = Corner.Closest();
+	Holds.Peek = PeeksTo.Update(Front.Side, Front.Y, EyeSide(Lean.AngleDeg, Pose.Lean.Posture), Lean.AngleDeg, GetVelocity().Size2D(), DeltaSeconds);
 	Swap.Update(Holds, DeltaSeconds);
 	Felt.Update(IsArmed() && Condition.Conscious ? BlindShare() : 0.0, Intent.bAim, DeltaSeconds);
 
@@ -1197,7 +1199,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		const auto Natural = [&](double S) { Vec3 At = HipHold(ShownGun) * (1.0 - S) + SightedHold(ShownGun) * S; At.y *= Hand; return Frame.InverseTransformVectorNoScale(Canted.RotateVector(Peak::ToUnreal(At))); };
 		ReadyInput Near;
-		Near.Edge = Corner.Seen();
+		Near.Edge = Corner.Closest();
 		Near.EyeY = Frame.InverseTransformPosition(Eye).Y;
 		Near.HipY = Near.EyeY + Natural(0.0).Y;
 		Near.DrawnY = GunInBody().Grip.y;
@@ -1242,6 +1244,17 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Free = CornerCarry::Narrowest(Wall.Distance, AtEye - Carry.y, AtHip - Carry.y, Peak::ToCore(Canted.GetRightVector()), Along, Normal);
 		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
 	}
+	const double LineY = Frame.InverseTransformPosition(GunLine).Y, WasY = bCarried ? GunInBody().Grip.y : LineY;
+	const bool bBeyond = bCarried && Ready.Beyond(WasY) && (Ready.Wants() || Handling.UpDeg() > -30.0);
+	const bool bPast = bCarried && Ready.Past(LineY); // past the closest wall, and what is farther off only draws the gun back
+	const double Ahead = bWall ? static_cast<double>(Wall.Distance) : 1e6;
+	double Farther = 1e6;
+	if (bBeyond)
+	{
+		// Held beside the edge on the way back it is still where the farther wall is.
+		const FVector Kept = GunLine + Frame.GetUnitAxis(EAxis::Y) * (WasY - LineY);
+		Farther = GetWorld()->LineTraceSingleByChannel(Wall, Kept, Kept + Aim.GetForwardVector() * Reach, ECC_Visibility) ? static_cast<double>(Wall.Distance) : 1e6;
+	}
 	const bool bStill = bCarried && GetVelocity().Size2D() < 60.0;
 	const double LeansOver = bStill && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg + Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg())) : 0.0;
 	double Given = Free;
@@ -1251,8 +1264,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Given = GetWorld()->LineTraceSingleByChannel(Wall, Beside, Beside + Aim.GetForwardVector() * Reach, ECC_Visibility) ? FMath::Min(Free, static_cast<double>(Wall.Distance)) : Free;
 	}
 	Given = bCarried ? FMath::Min(Given, Ready.RoomCm()) : Given;
-	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled(), Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, Given, Closing, Shown.MuzzleForwardCm, DeltaSeconds);
-	Waits.Update(Frame.InverseTransformPosition(Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry))).Y, !bStill || Free >= Reach, Handling.Fits(), DeltaSeconds);
+	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled() || bPast, Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, bPast ? Ahead : Given, Closing, Shown.MuzzleForwardCm, DeltaSeconds, Farther);
+	Waits.Update(Frame.InverseTransformPosition(Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry))).Y, !bStill || bPast || Free >= Reach, Handling.Fits(), DeltaSeconds);
 	Pose.HandsAside += Waits.AsideCm();
 	GunAside += Frame.GetUnitAxis(EAxis::Y) * Waits.AsideCm();
 	GunLine += Frame.GetUnitAxis(EAxis::Y) * Waits.AsideCm();
