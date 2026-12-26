@@ -49,10 +49,43 @@ inline void CityLayout::TearOpen()
 		double Half;
 	};
 	std::vector<End> ends;
+	// What people walked on where a slab's upper end is still level with the floor it broke out of. A storey without
+	// furniture was an office. In Cedar every storey has its floor by now, so where there is none it was a shaft or bare concrete.
+	const auto trodden = [&](const FallenSlab& slab)
+	{
+		const Vec3 top = slab.At.ToWorld({slab.Length + 60.0, 0, 0});
+		const Lining* floor = nullptr;
+		double nearest = 220.0;
+		for (const Lining& l : Linings)
+		{
+			const bool named = std::strncmp(l.Finish, "Floor", 5) == 0 || std::strncmp(l.Finish, "Carpet", 6) == 0;
+			const Vec3 at = l.Box.ToLocal(top);
+			if (!named || l.Half.z > 2.0 || l.Box.Z.z < 0.7 || std::fabs(at.z) > 60.0)
+			{
+				continue;
+			}
+			const double away = Length(Vec3{std::max(0.0, std::fabs(at.x) - l.Half.x), std::max(0.0, std::fabs(at.y) - l.Half.y), at.z});
+			if (away < nearest)
+			{
+				nearest = away;
+				floor = &l;
+			}
+		}
+		if (!floor)
+		{
+			return InsideWreck(top, 60.0) ? Trodden::Other : Trodden::Carpet;
+		}
+		if (std::strncmp(floor->Finish, "CarpetOffice", 12) == 0)
+		{
+			return Trodden::Carpet;
+		}
+		const bool boards = std::strcmp(floor->Finish, "FloorOak") == 0 || std::strcmp(floor->Finish, "FloorLaminate") == 0;
+		return boards ? Trodden::Boards : Trodden::Other;
+	};
 	for (const FallenSlab& slab : Slabs)
 	{
 		const unsigned seed = seedOf(slab.At.Origin, 31);
-		TornWalk(slab.At, slab.Length, slab.Half, seed, Outdoor);
+		TornWalk(slab.At, slab.Length, slab.Half, seed, trodden(slab), Outdoor);
 		for (const double along : {0.0, slab.Length})
 		{
 			const Vec3 at = slab.At.ToWorld({along, 0, 0});

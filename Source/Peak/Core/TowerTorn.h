@@ -214,11 +214,17 @@ inline void TornBelow(const DeckTile& bay, PlacedList& out, bool low = false)
 }
 
 /** A piece of floor that broke loose and is walked on: plates that cracked apart and hang together by their bars. `at` lies on its
- *  surface in the middle of one end, x along it. `half` to both sides. */
-inline void TornWalk(const Frame& at, double length, double half, unsigned seed, PlacedList& out)
+ *  surface in the middle of one end, x along it. `half` to both sides. `was`: what people walked on where it fell from. */
+enum class Trodden { Carpet, Boards, Other };
+inline void TornWalk(const Frame& at, double length, double half, unsigned seed, Trodden was, PlacedList& out)
 {
 	using namespace TornParts;
-	static constexpr const char* Plates[] = {"Street/TornWalkA", "Street/TornWalkB", "Street/TornWalkC", "Street/TornWalkD", "Street/TornWalkE"};
+	// Offices leave some carpet behind, flats some boards.
+	static constexpr const char* Carpeted[] = {"Street/TornWalkA", "Street/TornWalkB", "Street/TornWalkC", "Street/TornWalkD", "Street/TornWalkE"};
+	static constexpr const char* Boarded[] = {"Street/TornWalkF", "Street/TornWalkG", "Street/TornWalkC"};
+	static constexpr const char* Bare[] = {"Street/TornWalkA", "Street/TornWalkC", "Street/TornWalkE"};
+	const char* const* plates = was == Trodden::Carpet ? Carpeted : was == Trodden::Boards ? Boarded : Bare;
+	const int kinds = was == Trodden::Carpet ? 5 : 3;
 	constexpr double Long = 219.25, Half = 170.0;
 	const int count = std::max(1, static_cast<int>(std::lround(length / Long)));
 	const double each = length / count;
@@ -226,17 +232,17 @@ inline void TornWalk(const Frame& at, double length, double half, unsigned seed,
 	for (int n = 0; n < count; ++n)
 	{
 		const unsigned question = 10u + static_cast<unsigned>(n) * 7u;
-		int kind = std::min(4, static_cast<int>(Luck(seed, question) * 5.0));
+		int kind = std::min(kinds - 1, static_cast<int>(Luck(seed, question) * kinds));
 		if (kind == last)
 		{
-			kind = (kind + 1 + static_cast<int>(Luck(seed, question + 1u) * 3.999)) % 5;
+			kind = (kind + 1 + static_cast<int>(Luck(seed, question + 1u) * (kinds - 1.001))) % kinds;
 		}
 		last = kind;
 		// It sagged a little where it cracked. Turned round, a plate fits just as well.
 		const double sink = (n == 0 || n == count - 1 ? 0.0 : -1.2 * Luck(seed, question + 2u));
 		Frame place = On(at, {(n + 0.5) * each, 0, sink}, Luck(seed, question + 3u) < 0.5 ? 0.0 : 3.14159265);
 		place = On(place, {0, 0, 0}, 0.0, (Luck(seed, question + 4u) - 0.5) * 0.008);
-		Put(out, Plates[kind], place, seed, question + 5u, {each / Long, half / Half, 1});
+		Put(out, plates[kind], place, seed, question + 5u, {each / Long, half / Half, 1});
 	}
 }
 
