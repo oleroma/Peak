@@ -125,8 +125,8 @@
   "files": [
    {
     "path": "Street/TornWalkB/TornWalkB.glb",
-    "sha256": "71c117460034e9138cce53333cbd83b7664cf06aca1f252affb1b0eb7c5f2764",
-    "bytes": 1490532
+    "sha256": "7824ac90a97c70e1fa197dd187a36a6d3885fc575a6d23c14f3e92c5d9638be7",
+    "bytes": 2591660
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -239,11 +239,11 @@
   },
   "lods": [
    1.0,
-   0.181,
-   0.0453
+   0.15,
+   0.0223
   ],
   "max_texture": 2048,
-  "triangles": 44144,
+  "triangles": 89648,
   "box_cm": [
    [
     -118.9,
@@ -253,7 +253,7 @@
    [
     118.8,
     204.9,
-    14.1
+    12.6
    ]
   ]
  },
@@ -383,8 +383,8 @@
   "files": [
    {
     "path": "Street/TornWalkD/TornWalkD.glb",
-    "sha256": "46812cd4f070e3e9cbf92093dafcb1fb1d5b847cb6270fda575754f1771b9575",
-    "bytes": 1511828
+    "sha256": "924557d189f0425f92bcdfe0ebbf2100a15d7bc6eb37bed179701af3aa6e8ec4",
+    "bytes": 2389568
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -497,11 +497,11 @@
   },
   "lods": [
    1.0,
-   0.182,
-   0.0454
+   0.15,
+   0.0252
   ],
   "max_texture": 2048,
-  "triangles": 44071,
+  "triangles": 79271,
   "box_cm": [
    [
     -118.9,
@@ -511,7 +511,7 @@
    [
     118.9,
     206.4,
-    11.7
+    12.6
    ]
   ]
  },
