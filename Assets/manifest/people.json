@@ -1488,8 +1488,8 @@
    },
    {
     "path": "People/SoldierBlack/T_SoldierBlackKit_Color.jpg",
-    "sha256": "fa79e437815e81d2da2cee3c91f9d41de4c00a3d3659aaeb760df0002558e415",
-    "bytes": 533293
+    "sha256": "33055b8ecbe7beeb1a291b492f8520cb0f0c9e795b714974cfadce507b315296",
+    "bytes": 531125
    },
    {
     "path": "People/SoldierBlack/T_SoldierBlackKit_Normal.jpg",
@@ -1577,8 +1577,8 @@
    },
    {
     "path": "People/SoldierBrown/T_SoldierBrownKit_Color.jpg",
-    "sha256": "c3157dac6889da46593cc8b0877947533c6c1a85eb83f58c12bdf052b29630cf",
-    "bytes": 645963
+    "sha256": "87d280266a7817b538b4f492afd9da8a7e1778ae4356cc5d861bbfb69a6a1fb2",
+    "bytes": 643768
    },
    {
     "path": "People/SoldierBrown/T_SoldierBrownKit_Normal.jpg",
@@ -1666,8 +1666,8 @@
    },
    {
     "path": "People/SoldierGrey/T_SoldierGreyKit_Color.jpg",
-    "sha256": "c57b8f8ec23ed7a24eb5612802fcbc18433abf6edb13741a524fdedb4582eabc",
-    "bytes": 588728
+    "sha256": "b7ab37f965ce150e624496f0818056a4e7f999f8698fcce9c3a3640a11830403",
+    "bytes": 586554
    },
    {
     "path": "People/SoldierGrey/T_SoldierGreyKit_Normal.jpg",
@@ -1755,8 +1755,8 @@
    },
    {
     "path": "People/SoldierOlive/T_SoldierOliveKit_Color.jpg",
-    "sha256": "7627bfb4b3d1bb5b4d7ccc17ad9415202750770ea656e1e3f2765d767b046c06",
-    "bytes": 661809
+    "sha256": "7717dcf663d33060299c456d7b1f66350f06dacbc74845a3e92da1c179b8d795",
+    "bytes": 659570
    },
    {
     "path": "People/SoldierOlive/T_SoldierOliveKit_Normal.jpg",
@@ -1844,8 +1844,8 @@
    },
    {
     "path": "People/SoldierTan/T_SoldierTanKit_Color.jpg",
-    "sha256": "26f05347ad87aa4e3a45b2b5b881a646f98b44802d8182b5dc9f782e011f0de7",
-    "bytes": 797121
+    "sha256": "0358f57c8f31d81f0adc05494a14aeb79b44596f42111e358f0d0a50877ba28d",
+    "bytes": 794931
    },
    {
     "path": "People/SoldierTan/T_SoldierTanKit_Normal.jpg",

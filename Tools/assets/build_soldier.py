@@ -325,6 +325,13 @@ def dyed(picture, normal, tint, contrast=.8):
     return (share[..., None] * np.array(tint)).astype(np.float32)
 
 
+def clear_eye(eye):
+    """The picture is blood red all round the iris, which shows between the lids. An eye there is a dull white."""
+    y, x = np.mgrid[:len(eye), :len(eye)] / (len(eye) - 1) - .5
+    white = np.clip((np.hypot(x, y) - .085) / .015, 0, 1)[..., None]
+    return eye * (1 - white) * .8 + white * np.array([.60, .555, .52]) * (.85 + .15 * eye[..., 1:2])
+
+
 def sheets(man, look, rng):
     """Two pictures of four each: what is worn and what is carried."""
     out = {}
@@ -350,7 +357,7 @@ def sheets(man, look, rng):
                 rough = np.clip(.45 + .5 * rough, .5, .95)
             made = made * (1 + .04 * rng.normal(size=(1024, 1024, 1)))
             if kind == "vest":  # an empty corner for the eyes and the glasses
-                n, eye = n.copy(), man.picture("Eye_albedo", 88)
+                n, eye = n.copy(), clear_eye(man.picture("Eye_albedo", 88))
                 n[:96, :200] = (.5, .5, 1)
                 made[:96, :96] = np.pad(eye, ((4, 4), (4, 4), (0, 0)), "edge")
                 made[:96, 96:200], rough[:96, :200] = (.004, .004, .005), .12
