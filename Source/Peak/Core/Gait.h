@@ -33,6 +33,7 @@ struct GaitInput
 	bool Faces = false;     // for somebody seen from outside who looks round without turning to it: FaceDeg is where he stands to
 	double FaceDeg = 0.0;
 	Vec3 Velocity;          // in the world
+	double Wants = 0.0;     // the speed that he wants to have, cm/s: whoever only slows down for a corner stays higher than one who stops
 	bool Grounded = true;
 	bool Conscious = true;
 	double Hold = 0.0;      // 1 with both hands on a gun
@@ -509,7 +510,7 @@ private:
 			Theirs = *in.Recorded;
 		}
 		const bool retraces = in.Recorded && in.Follow > .5 && afoot;
-		Drive(flat, dt);
+		Drive(flat, in.Wants, dt);
 		Brake(in, afoot && !retraces, flat, crouch, dt);
 		const bool going = afoot && flat > (Going ? 14.0 : 24.0) && !Braking;
 		Moving.Step(going ? Ramp(flat, 0, 90) : 0.0, 13.0, dt);
@@ -552,13 +553,17 @@ private:
 		{
 			// Whoever brakes hard takes short, quick steps, four in a second, and runs them as he ran before.
 			const double brakes = Brakes();
-			Form = std::max(flat, Form - Lerp(2500.0, 200.0, brakes) * dt);
+			Lasts = std::max(flat, Lasts - Lerp(2500.0, 200.0, brakes) * dt);
+			Forms = Form > 0.0 ? Forms : GaitFollow{Lasts, 0.0};
+			Forms.Step(Lasts, 24.0, dt);
+			Slowed = std::max(brakes, Slowed * std::exp(-dt / .25));
+			Form = Lerp(Lasts, Forms.X, std::min(2.0 * Slowed, 1.0)); // out of braking he goes over softly, but whoever sets off has the stride of his speed at once
 			Now.Duty = RecordedStrides::Duty(Form);
 			Now.Length = Lerp(Now.Length, std::min(std::max(.46 * flat, 40.0), Now.Length), brakes);
 		}
 		else
 		{
-			Form = 0.0;
+			Form = Lasts = 0.0;
 		}
 		if (going && !Going && !retraces)
 		{
@@ -815,7 +820,7 @@ private:
 	 * Nobody goes faster, slower or round a corner without setting the feet against it: ahead of the body to stop, behind it to get
 	 * going, and to the outside of a bend. The trunk leans the other way. How far is measured on recorded people.
 	 */
-	void Drive(double flat, double dt)
+	void Drive(double flat, double wants, double dt)
 	{
 		Heading = flat > 5.0 ? Vec3{Speed.x, Speed.y, 0} * (1.0 / std::max(std::hypot(Speed.x, Speed.y), 1e-6)) : Heading;
 		const Vec3 all = Strides || (Braking && Outside > .5) ? Push * (1.0 / 560.0) : Vec3{};
@@ -826,7 +831,8 @@ private:
 		Footing = Heading * -(along < 0.0 ? Lerp(8.0, 21.0, Ramp(flat, 80, 420)) * along : 16.0 * along) - (Effort - Heading * along) * 20.0;
 		Fastest = std::max(flat, Fastest - 150.0 * dt);
 		// The knees take the speed: he is lowest when he comes to a halt, with both feet under him, and only then stands up again.
-		const double sinks = Brakes() * Ramp(Fastest, 120, 420);
+		// Whoever only slows down for a corner stays up on his legs.
+		const double sinks = Brakes() * Ramp(Fastest, 120, 420) * Lerp(1.0, .4, Ramp(wants, 60, 180));
 		Sunk.Step(sinks, sinks > Sunk.X ? 13.0 : 7.5, dt);
 	}
 
@@ -1372,11 +1378,12 @@ private:
 		// The same for somebody seen from outside, all the way from a run to standing, and from standing to a run.
 		const Vec3 effort = Yawed(Effort, -in.YawDeg) * (up * (1.0 - .45 * in.Aim));
 		const Vec3 sunk = Yawed(Heading, -in.YawDeg) * (Sunk.X * up); // he stops with his knees and his seat, and the trunk stays bowed over the feet
-		chest.Bow += (effort.x < 0.0 ? 5.0 : 17.0) * effort.x + 25.0 * sunk.x;
+		const double pushes = Smooth(effort.x * 1.6 + .5); // 0 while he brakes and 1 while he gets faster, and over from one to the other bit by bit
+		chest.Bow += Lerp(5.0, 17.0, pushes) * effort.x + 25.0 * sunk.x;
 		chest.Roll += 11.0 * effort.y - 5.0 * sunk.y;
 		hips.Bow += 4.0 * effort.x + 9.0 * sunk.x;
 		head.Bow -= 3.0 * effort.x + 8.0 * sunk.x;
-		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 10.5 * Sunk.X * up};
+		centre += Vec3{Lerp(2.0, 6.0, pushes) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 10.5 * Sunk.X * up};
 
 		const Suffering pain = Hurting(in, sit);
 		chest.Bow += pain.Chest.Bow;
@@ -1836,8 +1843,10 @@ private:
 	Vec3 Footing;                  // how far from their places his feet come down for it
 	Vec3 Heading{1, 0, 0};         // the way that he goes
 	double Fastest = 0.0;          // his speed a moment ago
-	GaitFollow EffortX, EffortY, Runs, Races;
+	GaitFollow EffortX, EffortY, Runs, Races, Forms;
 	GaitFollow Sunk;               // 1 as deep in his knees as somebody goes who stops out of a run
+	double Slowed = 0.0;           // 1 while he brakes hard, and fading after it
+	double Lasts = 0.0;            // the same without the soft change at the end of it
 	double Form = 0.0;             // the speed whose stride he runs, which is higher than his own while he brakes
 	Foot Feet[2];
 	GaitFollow RootZ, Moving, HipYaw, Drop, AtEdge, AtLeft, Squared;

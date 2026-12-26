@@ -255,6 +255,7 @@ private:
 		in.Faces = true;
 		in.FaceDeg = Wish.LookYawDeg - Wish.GlanceDeg;
 		in.Velocity = Moving;
+		in.Wants = Length(Steps) > 0.0 ? TopSpeed * std::min(Length(Steps), 1.0) : 0.0;
 		in.Conscious = condition.Conscious;
 		in.Hold = Grasp;
 		in.Aim = Ads;
@@ -333,7 +334,7 @@ private:
 		const double hand = Hands.Side();
 		Vec3 outside = ShoulderedHold(Id, share);
 		outside.y *= hand;
-		outside.x -= Man ? StockDrawnBack(Id, share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, hand) : 0.0;
+		outside += Man ? StockSettled(Id, share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, hand) : Vec3{};
 		GunInput now;
 		now.Wanted = Id;
 		now.Shots = shots;
