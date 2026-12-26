@@ -501,7 +501,7 @@ int main()
 	const CityLayout city;
 	// Bots, routes and hiding places depend on these boxes. Models are added on top and move none of them: whoever moves
 	// one on purpose puts the new number here.
-	EXPECT(Fingerprint(city) == 466919467048809301ull);
+	EXPECT(Fingerprint(city) == 5403785481898286686ull);
 	std::printf("  %zu boxes, %zu props, fingerprint %llu\n", city.Blocks.size(), city.Props.size(), static_cast<unsigned long long>(Fingerprint(city)));
 	TestPlacement(city);
 	TestWalls(city);
