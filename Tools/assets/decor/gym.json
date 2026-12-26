@@ -1,0 +1,574 @@
+{
+ "sources": {
+  "polyhaven/plywood": {
+   "title": "Plywood",
+   "author": "Rob Tuytel (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/plywood",
+   "main": "plywood_diff_1k.jpg",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_diff_1k.jpg",
+     "sha256": "800905650fc6cab2fe7c77c41851f8ea89669f1287ad5ce67c48f435654c0af8",
+     "bytes": 882059
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_nor_gl_1k.jpg",
+     "sha256": "a0d8459eb2586435790225440319586775c9b7dff8441062e077501fd0811e53",
+     "bytes": 648222
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_arm_1k.jpg",
+     "sha256": "62b7b6290005dc2d2fc8c207a7ae0abb06961f27c2525955638cea711d6d9d72",
+     "bytes": 901468
+    },
+    {
+     "path": "DecorSources/polyhaven/plywood/plywood_disp_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plywood/plywood_disp_1k.jpg",
+     "sha256": "e7c57f120ec5fbf2dbee03c0f7fdc15bf92a97a1a892c2bf07512109f8e7a0bf",
+     "bytes": 621786
+    }
+   ]
+  }
+ },
+ "models": {
+  "BallGym": {
+   "from": "own",
+   "shape": "ball_gym",
+   "title": "Big rubber ball",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "65 across."
+  },
+  "Barbell": {
+   "from": "own",
+   "shape": "barbell",
+   "title": "Barbell with four discs",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -76,
+      -22,
+      0
+     ],
+     [
+      -68,
+      22,
+      45
+     ]
+    ],
+    [
+     "Steel",
+     [
+      68,
+      -22,
+      0
+     ],
+     [
+      76,
+      22,
+      45
+     ]
+    ]
+   ],
+   "note": "220 along x."
+  },
+  "BenchPress": {
+   "from": "own",
+   "shape": "bench_press",
+   "title": "Bench with its bar",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -14,
+      6,
+      34
+     ],
+     [
+      14,
+      126,
+      48
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -58,
+      14,
+      0
+     ],
+     [
+      -50,
+      22,
+      112
+     ]
+    ],
+    [
+     "Steel",
+     [
+      50,
+      14,
+      0
+     ],
+     [
+      58,
+      22,
+      112
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -80,
+      1,
+      80
+     ],
+     [
+      -67,
+      45,
+      125
+     ]
+    ],
+    [
+     "Steel",
+     [
+      67,
+      1,
+      80
+     ],
+     [
+      80,
+      45,
+      125
+     ]
+    ]
+   ],
+   "note": "220 wide with the bar, the head end at y = 0."
+  },
+  "BikeExercise": {
+   "from": "own",
+   "shape": "bike",
+   "title": "Exercise bike",
+   "anchor": "keep",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "roughness": 0.2,
+     "glow": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -6,
+      -50,
+      8
+     ],
+     [
+      6,
+      34,
+      58
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -10,
+      22,
+      72
+     ],
+     [
+      10,
+      56,
+      97
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -22,
+      -46,
+      100
+     ],
+     [
+      22,
+      -14,
+      114
+     ]
+    ]
+   ],
+   "note": "56 x 112, 132 high."
+  },
+  "CableMachine": {
+   "from": "own",
+   "shape": "cable_machine",
+   "title": "Tower with a stack of weights",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -35,
+      2,
+      0
+     ],
+     [
+      35,
+      14.5,
+      88
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35,
+      4,
+      0
+     ],
+     [
+      -29,
+      12,
+      218
+     ]
+    ],
+    [
+     "Steel",
+     [
+      29,
+      4,
+      0
+     ],
+     [
+      35,
+      12,
+      218
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -20,
+      44,
+      42
+     ],
+     [
+      20,
+      80,
+      52
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      8,
+      206
+     ],
+     [
+      4,
+      86,
+      216
+     ]
+    ]
+   ],
+   "note": "70 wide, 112 deep, 218 high, the wall at y = 0."
+  },
+  "Dumbbell": {
+   "from": "own",
+   "shape": "dumbbell",
+   "title": "Dumbbell",
+   "anchor": "keep",
+   "texture": 256,
+   "note": "32 along x."
+  },
+  "DumbbellRack": {
+   "from": "own",
+   "shape": "dumbbell_rack",
+   "title": "Rack with dumbbells",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -74,
+      14,
+      12
+     ],
+     [
+      74,
+      52,
+      34
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -74,
+      12,
+      46
+     ],
+     [
+      74,
+      48,
+      66
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -74,
+      12,
+      82
+     ],
+     [
+      74,
+      46,
+      98
+     ]
+    ]
+   ],
+   "note": "150 wide, 64 deep, 104 high, the wall at y = 0."
+  },
+  "Kettlebell": {
+   "from": "own",
+   "shape": "kettlebell",
+   "title": "Kettlebell",
+   "anchor": "keep",
+   "texture": 256,
+   "note": "21 across, 29 high."
+  },
+  "MatsDrift": {
+   "from": "own",
+   "shape": "mats_drift",
+   "title": "Mats that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped them at y = 0."
+  },
+  "PosterGym": {
+   "from": "own",
+   "shape": "poster_gym",
+   "title": "Hours of a gym on the wall",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "52 x 72, the origin in the middle of its back."
+  },
+  "PunchBag": {
+   "from": "own",
+   "shape": "punch_bag",
+   "title": "Punch bag on chains",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Fabric",
+     [
+      -15,
+      -15,
+      -202
+     ],
+     [
+      15,
+      15,
+      -94
+     ]
+    ]
+   ],
+   "note": "Hangs from z = 0, its lower end 203 below."
+  },
+  "StepBox": {
+   "from": "own",
+   "shape": "step_box",
+   "title": "Wooden box to jump on",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/plywood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -38,
+      -25.5,
+      0
+     ],
+     [
+      38,
+      25.5,
+      61
+     ]
+    ]
+   ],
+   "note": "76 x 51 x 61."
+  },
+  "Treadmill": {
+   "from": "own",
+   "shape": "treadmill",
+   "title": "Treadmill",
+   "anchor": "keep",
+   "texture": 1024,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.5,
+      0.5
+     ],
+     "roughness": 0.2,
+     "glow": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    }
+   },
+   "solid": [
+    [
+     "Steel",
+     [
+      -38,
+      -60,
+      4
+     ],
+     [
+      38,
+      110,
+      17
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -37,
+      -68,
+      100
+     ],
+     [
+      37,
+      -54,
+      140
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -40,
+      -62,
+      17
+     ],
+     [
+      -34,
+      -46,
+      112
+     ]
+    ],
+    [
+     "Steel",
+     [
+      34,
+      -62,
+      17
+     ],
+     [
+      40,
+      -46,
+      112
+     ]
+    ]
+   ],
+   "note": "82 x 182, 142 high, the runner looks to -y."
+  },
+  "WeightPlate": {
+   "from": "own",
+   "shape": "weight_plate",
+   "title": "Disc of 20 kilos",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "45 across, flat."
+  },
+  "WeightTree": {
+   "from": "own",
+   "shape": "weight_tree",
+   "title": "Stand with discs",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      -14,
+      78
+     ],
+     [
+      30,
+      14,
+      106
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -14,
+      -18,
+      44
+     ],
+     [
+      14,
+      18,
+      80
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -26,
+      -22,
+      8
+     ],
+     [
+      26,
+      22,
+      52
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      5
+     ],
+     [
+      4,
+      4,
+      112
+     ]
+    ]
+   ],
+   "note": "62 x 56, 112 high."
+  }
+ }
+}

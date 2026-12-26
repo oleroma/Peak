@@ -1,0 +1,363 @@
+[
+ {
+  "id": "Interior/CarpetTilesLoose",
+  "kind": "static_mesh",
+  "title": "Carpet tiles that came loose",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bent_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CarpetTilesLoose/CarpetTilesLoose.glb",
+    "sha256": "65ba4064885db87aa34dbd38db72dc69af104ac426072464f067a62f57a8e9c5",
+    "bytes": 60616
+   },
+   {
+    "path": "Interior/CarpetTilesLoose/CarpetTilesLoose_color.jpg",
+    "sha256": "93a2a472f6a1b934ae1a4c11918f0b86bb66f8ff281451914976ad2621c69c24",
+    "bytes": 65706
+   },
+   {
+    "path": "Interior/CarpetTilesLoose/CarpetTilesLoose_normal.jpg",
+    "sha256": "42e85e427d21ea48bd058324420c4506d73b5b7708ebf5995ff7387ec189bba0",
+    "bytes": 7158
+   },
+   {
+    "path": "Interior/CarpetTilesLoose/CarpetTilesLoose_orm.jpg",
+    "sha256": "33e0a9d3e83fcd02b804cdfc086d0f200880174f7babb5abe92a32562c71f901",
+    "bytes": 65259
+   }
+  ],
+  "main": "Interior/CarpetTilesLoose/CarpetTilesLoose.glb",
+  "materials": {
+   "CarpetTilesLoose": {
+    "color": "Interior/CarpetTilesLoose/CarpetTilesLoose_color.jpg",
+    "normal": "Interior/CarpetTilesLoose/CarpetTilesLoose_normal.jpg",
+    "orm": "Interior/CarpetTilesLoose/CarpetTilesLoose_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1360,
+  "box_cm": [
+   [
+    -123.1,
+    -65.9,
+    -1.8
+   ],
+   [
+    128.2,
+    65.0,
+    7.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FloorBuckled",
+  "kind": "static_mesh",
+  "title": "Floor boards that sprang up",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bent_shapes.py",
+  "changes": "Made by us, with the CC0 works Laminate Floor 03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/FloorBuckled/FloorBuckled.glb",
+    "sha256": "e4404bab105d749cfb0cefd7d69d8624f6c560faf797d50024879c18f2a257b6",
+    "bytes": 156220
+   },
+   {
+    "path": "Interior/FloorBuckled/FloorBuckled_color.jpg",
+    "sha256": "abb612e54687b39d67af30e04e915a9a1d9682044b21bd076ea8d51e364a0d82",
+    "bytes": 267369
+   },
+   {
+    "path": "Interior/FloorBuckled/FloorBuckled_normal.jpg",
+    "sha256": "d13a3f4aaaf5e32233bbc2bd56b13e403d029be252d19e6b0780dbb5ecfb9c9a",
+    "bytes": 86194
+   },
+   {
+    "path": "Interior/FloorBuckled/FloorBuckled_orm.jpg",
+    "sha256": "5665e0d83b8a740660a1adfc7c942979ef0fae392ebe89257fef9853f6956a02",
+    "bytes": 259947
+   }
+  ],
+  "main": "Interior/FloorBuckled/FloorBuckled.glb",
+  "materials": {
+   "FloorBuckled": {
+    "color": "Interior/FloorBuckled/FloorBuckled_color.jpg",
+    "normal": "Interior/FloorBuckled/FloorBuckled_normal.jpg",
+    "orm": "Interior/FloorBuckled/FloorBuckled_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 2868,
+  "box_cm": [
+   [
+    -122.1,
+    -59.6,
+    0.0
+   ],
+   [
+    122.2,
+    57.6,
+    21.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FloorSplintered",
+  "kind": "static_mesh",
+  "title": "Floor boards broken off over a gap",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bent_shapes.py",
+  "changes": "Made by us, with the CC0 works Laminate Floor 03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/FloorSplintered/FloorSplintered.glb",
+    "sha256": "95af53839636f094fe7b9571602433e19843b34d2ff17c72dfa8e644cea4440f",
+    "bytes": 101928
+   },
+   {
+    "path": "Interior/FloorSplintered/FloorSplintered_color.jpg",
+    "sha256": "7be9eafd3b2a341ef57d306e004d61ae0e74af1628c40325d98bcb3582a909a6",
+    "bytes": 274767
+   },
+   {
+    "path": "Interior/FloorSplintered/FloorSplintered_normal.jpg",
+    "sha256": "f10ee8b7aa1f0363363ff28cbf1b186b462f229a866d9681e5b002c98531121b",
+    "bytes": 212090
+   },
+   {
+    "path": "Interior/FloorSplintered/FloorSplintered_orm.jpg",
+    "sha256": "87fa943d049d8c37229fadd10683a2e0e95ec2a1ea8b083c85e376328104ed95",
+    "bytes": 244076
+   }
+  ],
+  "main": "Interior/FloorSplintered/FloorSplintered.glb",
+  "materials": {
+   "FloorSplintered": {
+    "color": "Interior/FloorSplintered/FloorSplintered_color.jpg",
+    "normal": "Interior/FloorSplintered/FloorSplintered_normal.jpg",
+    "orm": "Interior/FloorSplintered/FloorSplintered_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1696,
+  "box_cm": [
+   [
+    -124.2,
+    -37.3,
+    -16.2
+   ],
+   [
+    122.1,
+    54.0,
+    1.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/FloorSplinteredB",
+  "kind": "static_mesh",
+  "title": "Floor boards broken off over a gap, hanging lower",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bent_shapes.py",
+  "changes": "Made by us, with the CC0 works Laminate Floor 03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/FloorSplinteredB/FloorSplinteredB.glb",
+    "sha256": "20878fab025f1d71b7f9b746d28e589222768d48329c0c264ae461643943e63e",
+    "bytes": 98524
+   },
+   {
+    "path": "Interior/FloorSplinteredB/FloorSplinteredB_color.jpg",
+    "sha256": "1ead2ec461b10da89a272ffa71dd40dc033a571b715e1d9527d2aadab3703cbf",
+    "bytes": 279047
+   },
+   {
+    "path": "Interior/FloorSplinteredB/FloorSplinteredB_normal.jpg",
+    "sha256": "dff43a738abe94f613579dcce6556a9c729072a536e30118d43e8d1a42d43c5c",
+    "bytes": 200206
+   },
+   {
+    "path": "Interior/FloorSplinteredB/FloorSplinteredB_orm.jpg",
+    "sha256": "a38280112e422238fba45778ac2fb2d675cf0ef3982257110f64f8786661e626",
+    "bytes": 240607
+   }
+  ],
+  "main": "Interior/FloorSplinteredB/FloorSplinteredB.glb",
+  "materials": {
+   "FloorSplinteredB": {
+    "color": "Interior/FloorSplinteredB/FloorSplinteredB_color.jpg",
+    "normal": "Interior/FloorSplinteredB/FloorSplinteredB_normal.jpg",
+    "orm": "Interior/FloorSplinteredB/FloorSplinteredB_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 1640,
+  "box_cm": [
+   [
+    -123.9,
+    -38.1,
+    -19.2
+   ],
+   [
+    123.2,
+    51.6,
+    1.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/WallpaperTongues",
+  "kind": "static_mesh",
+  "title": "Wallpaper that hangs off the wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bent_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/WallpaperTongues/WallpaperTongues.glb",
+    "sha256": "433b23a092e0f757f4dca2ad29a0309b063ddbf3c56d98af42882468a8549b4e",
+    "bytes": 52308
+   },
+   {
+    "path": "Interior/WallpaperTongues/WallpaperTongues_color.jpg",
+    "sha256": "7228768fa3cc2008c5b8951e5a053878919a0ea3936d43fdee6219cd5bef0352",
+    "bytes": 142190
+   },
+   {
+    "path": "Interior/WallpaperTongues/WallpaperTongues_normal.jpg",
+    "sha256": "395154461753d166b3075140ad5c9371a7b1404f3c8659649f460c5778552b77",
+    "bytes": 30064
+   },
+   {
+    "path": "Interior/WallpaperTongues/WallpaperTongues_orm.jpg",
+    "sha256": "fbc01f12b30ed0c7e3a17d8277017ada03ad075189036bc78d25a090ee5921d0",
+    "bytes": 102358
+   }
+  ],
+  "main": "Interior/WallpaperTongues/WallpaperTongues.glb",
+  "materials": {
+   "WallpaperTongues": {
+    "color": "Interior/WallpaperTongues/WallpaperTongues_color.jpg",
+    "normal": "Interior/WallpaperTongues/WallpaperTongues_normal.jpg",
+    "orm": "Interior/WallpaperTongues/WallpaperTongues_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1308,
+  "box_cm": [
+   [
+    -77.6,
+    -0.2,
+    -66.0
+   ],
+   [
+    86.0,
+    12.5,
+    62.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5700,
+   "shadow": true
+  }
+ }
+]

@@ -121,7 +121,7 @@ inline void BarStageRoom(RoomKit& r)
 {
 	r.Room(-400, -1200, 400, -300, BarLook("PaintCharcoal", "PanelWalnut"));
 	r.Board("FloorPlanksDark", {-300, -1175, RoomKit::Ground}, {300, -960, 28.0});
-	r.Stand("Interior/DrumsFallen", RoomKit::Turned(r.Floor, {250, -940, RoomKit::Ground}, 0));
+	r.Stand("Interior/DrumsFallen", RoomKit::Turned(r.Floor, {30, -1172, 28.4}, 0));
 	LayTumbled(r, BarStage());
 	HangPlumb(r, "Interior/MirrorBall", 0, -720);
 	HangPlumb(r, "Interior/LightsString", 0, -900);

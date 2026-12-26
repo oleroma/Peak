@@ -577,6 +577,16 @@ inline void SecondGuestRoom(RoomKit& r)
 	r.Put("Interior/PlasterChunks", 60, 900, Way::West, 40);
 	ShakenWall(r, 300, 1174, Way::West, 300);
 	ShakenWall(r, 200, 806, Way::East, 300, false);
+	// Somebody was packing for the morning.
+	r.Put("Interior/SuitcaseOpen", -118, 806, Way::South, 14);
+	r.Put("Interior/ClothesHeap", -196, 842, Way::East, 40);
+	r.Put("Interior/JeansDropped", -160, 730, Way::East, 200);
+	r.Put("Interior/ShirtDropped", -300, 790, Way::East, 70);
+	r.Put("Interior/Slippers", -330, 520, Way::East, 20);
+	r.Put("Interior/BootsWomen", -440, 560, Way::North, -8);
+	r.Put("Interior/ShoesWomen", -442, 610, Way::North, 12);
+	r.On(desk, "Interior/Handbag", 0, 22, 74, 30);
+	r.Put("Interior/ShoppingBag", -34, 740, Way::South, 20);
 	r.OnFloor("Marks/DustSpread", 60, 990, 250, 250);
 	r.OnFloor("Marks/DustFootprints", -260, 900, 100, 250, 60);
 	r.OnCeiling("Marks/CrackB", 20, 960, 250, 110, 80);
