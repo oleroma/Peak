@@ -136,6 +136,7 @@ struct Carrier
 			in.AimPitchDeg = View;
 		}
 		in.LeanDeg = Lean;
+		in.GunForwardCm = SightedHold(Id).x;
 		in.MuzzleForwardCm = spec.MuzzleForwardCm;
 		in.SightHeightCm = spec.SightHeightCm;
 		in.SpeedCmS = Length(Velocity);
