@@ -11,6 +11,7 @@ namespace PeakCore
 {
 namespace TornBend
 {
+constexpr double Wall = 11.0; // how thick the walls of a bent room are
 struct Model { const char* Name; double Long; };
 
 /** Lays models end to end along a line, stretched a little to fit. `put(model, middle, stretch, n)`: the middle from 0 to 1. */
@@ -74,6 +75,20 @@ inline Frame Along(const Vec3& from, const Vec3& to, const Vec3& across, const V
 	return f;
 }
 
+/** A crack that begins wide at a place of a face, x along the face and z out of it, and runs out as a hairline. `turn` from its x. */
+inline void Fading(const Frame& face, const Vec3& from, double turn, double length, double wide, unsigned seed, PlacedList& out)
+{
+	const Frame at = TornParts::On(face, from, turn);
+	TornParts::Put(out, TornParts::Luck(seed, 31u) < 0.5 ? "Street/CrackFadeA" : "Street/CrackFadeB", TornParts::On(at, {length * 0.5, 0, 0}), seed, 32u, {length / 100.0, wide, 1});
+}
+
+/** How badly the building was shaken there, about 0 to 1.3. Neighbours are alike. */
+inline double Shaken(const Vec3& p)
+{
+	const auto wave = [&](double size) { return Exact::Sin(p.x * 6.283 / size + 1.3) * Exact::Sin(p.y * 6.283 / (size * 1.27) + 0.6 + p.z * 0.01); };
+	return 0.65 + 0.65 * wave(430.0);
+}
+
 /** The ragged end of a slab. `edge`: in the middle of its clean end on top, y out of it, z up. */
 inline void Ragged(const Frame& edge, double length, double thick, double far, unsigned seed, PlacedList& out)
 {
@@ -109,9 +124,11 @@ inline void BendJoint(const Vec3& from, const Vec3& to, const Vec3& up, const Ve
 	const double rise = towards ? step : -step;
 	if (!torn)
 	{
-		// Not every seam of the plates cracked: it did where the floor bent most, and some stretches of it more than others.
-		const auto wave = [](const Vec3& p, double size) { return Exact::Sin(p.x * 6.283 / size + 1.3) * Exact::Sin(p.y * 6.283 / (size * 1.27) + 0.6 + p.z * 0.01); };
-		const double hurt = (std::min(gap, 8.0) + std::fabs(step)) * (0.75 + 0.55 * wave(f.Origin, 430.0) + 0.5 * (TornParts::Luck(seed, 6u) - 0.5));
+		// Not every seam of the plates cracked: it did where the floor bent most, and around one place mostly in one direction, or the
+		// cracks were a grid.
+		const Vec3 a = Normalized(Vec3{across.x, across.y, 0.0});
+		const double grain = Exact::Sin(f.Origin.x * 0.0094 + f.Origin.z * 0.02) + Exact::Sin(f.Origin.y * 0.0081 + 2.0), with = std::fabs(a.x * Exact::Cos(grain) + a.y * Exact::Sin(grain));
+		const double hurt = (std::min(gap, 8.0) + std::fabs(step)) * (Shaken(f.Origin) + 0.5 * (TornParts::Luck(seed, 6u) - 0.5) + 0.1) * (0.35 + 0.95 * with * with);
 		if (hurt < 1.7)
 		{
 			return;
@@ -124,7 +141,7 @@ inline void BendJoint(const Vec3& from, const Vec3& to, const Vec3& up, const Ve
 			return;
 		}
 		// The lips lie between the heights of both plates, and lean from one to the other.
-		const double wide = Clamp(std::max(gap / 16.0, 0.38 + 0.07 * hurt), 0.45, 1.6), lean = Clamp(Exact::Atan2(rise, std::max(gap, 14.0) + 16.0), -0.12, 0.12);
+		const double wide = Clamp(std::max(gap / 16.0, 0.30 + 0.09 * hurt) * (0.7 + 0.8 * TornParts::Luck(seed, 8u)), 0.32, 1.6), lean = Clamp(Exact::Atan2(rise, std::max(gap, 14.0) + 16.0), -0.12, 0.12);
 		Row(Cracks, length, seed, [&](const char* model, double at, double stretch, unsigned n)
 		{
 			// Turned round it is another crack.
@@ -185,16 +202,42 @@ inline void WallSeam(const Vec3& top, const Vec3& foot, const Vec3& face, double
 		return;
 	}
 	const Frame f = Along(foot, top, Cross(face, top - foot), face);
+	// Wide at one end and narrow at the other, as a wall shears.
+	const bool below = TornParts::Luck(seed, 9u) < 0.5;
+	const double most = 0.95 + 1.0 * TornParts::Luck(seed, 10u), least = 0.28 + 0.2 * TornParts::Luck(seed, 11u);
 	Row(Seams, length, seed, [&](const char* model, double at, double stretch, unsigned n)
 	{
+		const Vec3 middle = f.Origin + f.X * ((at - 0.5) * length);
+		const double high = Clamp(Dot(middle - foot, top - foot) / (length * length), 0.0, 1.0), wide = Lerp(least, most, below ? 1.0 - high : high);
 		const Frame place = TornParts::On(f, {(at - 0.5) * length, 0, 0}, TornParts::Luck(seed, 600u + n) < 0.5 ? 0.0 : Pi);
-		TornParts::Put(out, model, place, seed, 10u + n * 5u, {stretch, 0.75 + 0.6 * TornParts::Luck(seed, 700u + n), thick / 11.0});
+		TornParts::Put(out, model, place, seed, 10u + n * 5u, {stretch, wide, thick / 11.0});
 	});
+	// From it others run off at a slant into the pieces on both sides.
+	Frame wall = f;
+	if (Dot(wall.X, top - foot) < 0.0)
+	{
+		wall.X = wall.X * -1.0;
+		wall.Y = wall.Y * -1.0;
+	}
+	for (unsigned n = 0; n < 3u; ++n)
+	{
+		if (TornParts::Luck(seed, 40u + n) > 0.62)
+		{
+			continue;
+		}
+		const double at = (0.12 + 0.7 * TornParts::Luck(seed, 44u + n)) * length, aside = n % 2u ? -1.0 : 1.0, slant = 0.65 + 0.65 * TornParts::Luck(seed, 48u + n), wide = 0.35 + 0.75 * TornParts::Luck(seed, 52u + n);
+		const double reach = 45.0 + 60.0 * TornParts::Luck(seed, 56u + n), room = below ? length - at : at; // it stays on the wall
+		const double far = std::min(reach, room / std::max(Exact::Cos(slant), 0.25) * 0.9), turn = (below ? slant : Pi - slant) * aside;
+		if (far > 25.0)
+		{
+			Fading(wall, {at - length * 0.5, 0, 0}, turn, far, wide, seed + 3u + n, out);
+		}
+	}
 }
 
-/** All cracks and all free ends. The pieces of a wall come one after the other in `rims`. `solid(place)`: whether a wall is there. */
-template <class Joints, class Rims, class Solid>
-inline void DressBends(const Joints& joints, const Rims& rims, const Solid& solid, PlacedList& out)
+/** All cracks and all free ends. */
+template <class Joints, class Rims>
+inline void DressBends(const Joints& joints, const Rims& rims, PlacedList& out)
 {
 	unsigned seed = 7100;
 	for (const auto& j : joints)
@@ -205,26 +248,62 @@ inline void DressBends(const Joints& joints, const Rims& rims, const Solid& soli
 	{
 		BendRim(r.From, r.To, r.Out, r.Face, r.Thick, r.Wall, seed += 13u, out);
 	}
-	for (std::size_t n = 0; n + 1 < rims.size(); ++n)
+}
+
+/** Cracks that run across the plates at a slant, fork and end somewhere in them. */
+template <class Plates>
+inline void DressPlates(const Plates& plates, PlacedList& out)
+{
+	using TornParts::Luck;
+	unsigned seed = 8100;
+	for (const auto& p : plates)
 	{
-		const auto &a = rims[n], &b = rims[n + 1];
-		if (!a.Wall || !b.Wall || Dot(a.Face, b.Face) < 0.9)
+		seed += 13u;
+		const double shaken = TornBend::Shaken(p.At.Origin);
+		if (Luck(seed, 1u) > 0.42 * shaken || std::min(p.HalfX, p.HalfY) < 32.0)
 		{
 			continue;
 		}
-		const Vec3 apart = b.From - a.To, up = Normalized(a.Out + b.Out);
-		if (Length(apart - up * Dot(apart, up)) > 22.0)
+		// From a corner or a side towards the other end.
+		const double sx = Luck(seed, 2u) < 0.5 ? -1.0 : 1.0, sy = Luck(seed, 3u) < 0.5 ? -1.0 : 1.0;
+		const Vec3 from{sx * p.HalfX, sy * p.HalfY * (0.2 + 0.8 * Luck(seed, 4u)), 0}, to{-sx * p.HalfX * (0.2 + 0.7 * Luck(seed, 5u)), -sy * p.HalfY * (0.1 + 0.8 * Luck(seed, 6u)), 0};
+		const double length = Length(to - from), turn = Exact::Atan2(to.y - from.y, to.x - from.x), wide = 0.45 + 1.1 * Luck(seed, 7u) * Luck(seed, 8u) + 0.3 * shaken;
+		TornBend::Fading(p.At, from, turn, length, wide, seed, out);
+		if (Luck(seed, 9u) < 0.45)
+		{
+			const double at = 0.25 + 0.3 * Luck(seed, 10u), fork = (Luck(seed, 11u) < 0.5 ? -1.0 : 1.0) * (0.5 + 0.5 * Luck(seed, 12u));
+			const Vec3 where = from + (to - from) * at;
+			double far = length * (0.35 + 0.25 * Luck(seed, 13u));
+			const double x = where.x + Exact::Cos(turn + fork) * far, y = where.y + Exact::Sin(turn + fork) * far;
+			far *= std::min({1.0, std::fabs(x) > p.HalfX ? 0.6 : 1.0, std::fabs(y) > p.HalfY ? 0.6 : 1.0});
+			TornBend::Fading(p.At, where, turn + fork, far, wide * 0.6, seed + 5u, out);
+		}
+	}
+}
+
+/** The seams of a wall that broke in pieces. A piece is a box, x along the wall, y through it, z up; next to it in the list comes the
+ *  piece beside it. */
+template <class Boxes>
+inline void DressSeams(const Boxes& pieces, PlacedList& out)
+{
+	unsigned seed = 9100;
+	for (std::size_t n = 0; n + 1 < pieces.size(); ++n)
+	{
+		const auto &a = *pieces[n], &b = *pieces[n + 1];
+		const bool leans = Dot(a.Box.X, b.Box.X) < 0.999999 || Dot(a.Box.Z, b.Box.Z) < 0.999999; // two pieces of a wall that stands are one wall
+		if (Dot(a.Box.Y, b.Box.Y) < 0.9 || !leans)
 		{
 			continue;
 		}
-		const double higher = std::max(Dot(apart, up), 0.0);
-		const Vec3 face = Normalized(a.Face + b.Face), top = a.To + (apart - up * Dot(apart, up)) * 0.5 + up * higher + face * 0.6;
-		double down = 40.0;
-		while (down < 400.0 && solid(top - up * down - face * (a.Thick * 0.5)))
+		const Vec3 up = Normalized(a.Box.Z + b.Box.Z), face = Normalized(a.Box.Y + b.Box.Y) * -1.0;
+		const Vec3 here = a.Box.ToWorld({a.Half.x, -a.Half.y, 0}), there = b.Box.ToWorld({-b.Half.x, -b.Half.y, 0}), apart = there - here, beside = apart - up * Dot(apart, up);
+		if (Length(beside) > 20.0 || std::fabs(Dot(apart, up)) > a.Half.z + b.Half.z)
 		{
-			down += 10.0;
+			continue;
 		}
-		WallSeam(top - up * 2.0, top - up * (down - 8.0), face, a.Thick, seed += 13u, out);
+		const double high = Dot(apart, up), top = std::max(a.Half.z, high + b.Half.z), foot = std::max(-a.Half.z, high - b.Half.z);
+		const Vec3 seam = here + beside * 0.5 + face * 0.6;
+		WallSeam(seam + up * (top - 2.0), seam + up * foot, face, a.Half.y * 2.0, seed += 13u, out);
 	}
 }
 }

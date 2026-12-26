@@ -74,19 +74,17 @@ inline void CityLayout::TearOpen()
 	}
 
 	DressFold();
-	std::vector<const Block*> walls;
+	DressBends(Joints, Rims, Outdoor);
+	DressPlates(Plates, Outdoor);
+	std::vector<const Block*> pieces;
 	for (const Block& b : Blocks)
 	{
-		if (b.Material == Surface::Drywall && b.Box.Z.z < 0.9999 && !Rims.empty())
+		if (b.Material == Surface::Drywall && b.Box.Z.z < 0.9999 && std::fabs(b.Half.y - TornBend::Wall * 0.5) < 0.1 && b.Half.x < 100.0)
 		{
-			walls.push_back(&b);
+			pieces.push_back(&b);
 		}
 	}
-	const auto solid = [&](const Vec3& at)
-	{
-		return std::any_of(walls.begin(), walls.end(), [&](const Block* b) { const Vec3 p = b->Box.ToLocal(at); return std::fabs(p.x) <= b->Half.x + 4 && std::fabs(p.y) <= b->Half.y && std::fabs(p.z) <= b->Half.z; });
-	};
-	DressBends(Joints, Rims, solid, Outdoor);
+	DressSeams(pieces, Outdoor);
 
 	// Where a floor stops, it is broken off. The outsides of the towers may have dressed some of these ends already.
 	std::vector<Vec3> dressed;
