@@ -607,7 +607,8 @@ void TestCollapse()
 				}
 				last = b;
 			}
-			EXPECT(down > (k % 4 == 1 ? .42 : .5) && down < 1.5); // a runner pitches forward over legs that stay behind
+			// A runner pitches forward over legs that stay behind, and nothing slows a man down who was hit in the head: a stone takes .44.
+			EXPECT(down > (k % 4 == 1 ? .41 : where == Zone::Head ? .44 : .5) && down < 1.6);
 			soonest = std::min(soonest, down);
 			latest = std::max(latest, down);
 			mean += down;

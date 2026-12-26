@@ -650,8 +650,9 @@ private:
 			else
 			{
 				// On a gun, where Hand says how the grip lies. It lets go and hangs.
-				const Vec3 y = Normalized(Cross(back, b.Chest.X * .45 + b.Chest.Z), b.Chest.Y);
-				out[8 + i] = {{}, Cross(y, back), y, back};
+				const Vec3 hangs = Normalized(back + Vec3{0, 0, .4 + .9 * std::max(-back.z, 0.0)});
+				const Vec3 y = Normalized(Cross(hangs, b.Chest.X * .45 + b.Chest.Z * .6 + b.Chest.Y * (i == 0 ? .8 : -.8)), b.Chest.Y);
+				out[8 + i] = {{}, Cross(y, hangs), y, hangs};
 			}
 			out[8 + i].Origin = b.Wrist[i];
 			out[10 + i] = Limb(b.Leg[i][1], b.Leg[i][0], b.LegRight[i]);
@@ -731,6 +732,7 @@ private:
 		double Brakes = 0.0;             // newton metres for each radian a second, once it has given
 		Quaternion Stood;                // where the joint was
 		Quaternion Wants;                // where the reaction takes it
+		Quaternion Jerks;                // what the blow does to it first, on top of how it stood
 	};
 	struct Power
 	{
@@ -762,6 +764,7 @@ private:
 	void Plan(const RagdollStart& start)
 	{
 		Random random(start.Seed);
+		const double falls = random.Unit();
 		const Vec3 way = Normalized({start.Way.x, start.Way.y, 0}, {-1, 0, 0}), from = -way;
 		const bool head = start.Where == Zone::Head || start.Where == Zone::Neck, leg = start.Where == Zone::LeftLeg || start.Where == Zone::RightLeg;
 		const bool low = start.Where == Zone::Abdomen || start.Where == Zone::Pelvis, arm = start.Where == Zone::LeftArm || start.Where == Zone::RightArm;
@@ -839,25 +842,34 @@ private:
 			slack(other, random.Range(0, .05), .05);
 			Ends = .02;
 			Fades = .08;
+			// A trunk that nothing holds folds at once, to the front as a rule because of the gun, and the head hangs before it lands.
+			Folds = falls < .5 ? Vec3{1, Side * random.Range(.1, .45), 0} : falls < .78 ? Vec3{-.9, Side * random.Range(.2, .6), 0} : Vec3{.25, Side, 0};
+			FoldsBy = random.Range(400, 600);
+			Limp[2] = Quaternion::Around(Cross({0, 0, 1}, Normalized(Folds)), random.Range(34, 46) * DegToRad);
+			Loose = 1.0;
 			break;
 		case Manner::Curls:
 		case Manner::Arches:
 		{
 			const double when = random.Range(.05, .16), later = when + random.Range(.08, .26);
-			sink(First, when, random.Range(.06, .16), random.Range(12, 22));
-			sink(other, later, random.Range(.08, .2), random.Range(14, 26));
-			Ends = random.Range(.85, 1.35);
+			sink(First, when, random.Range(.1, .2), random.Range(18, 30));
+			sink(other, later, random.Range(.12, .26), random.Range(20, 34));
+			Ends = random.Range(.95, 1.45);
 			for (int j = 0; j < 9; ++j)
 			{
 				order(j, j < 2 ? .7 : .8, 9, 1, 1, j < 2 ? 14 : j == 2 ? 1.5 : 1.0);
 			}
 			if (How == Manner::Curls)
 			{
-				bow({std::max(from.x, .45), from.y * .8, 0}, low ? random.Range(20, 28) : random.Range(10, 18), low ? random.Range(14, 22) : random.Range(20, 27), random.Range(18, 34));
+				bow({std::max(from.x, .45), from.y * .8, 0}, low ? random.Range(24, 34) : random.Range(18, 28), low ? random.Range(18, 26) : random.Range(24, 32), random.Range(18, 34));
 				for (int i = 0; i < 2; ++i)
 				{
-					Orders[9 + i].Wants = Bow(low ? -random.Range(25, 45) : -random.Range(8, 25)) * Orders[9 + i].Stood;
+					Orders[9 + i].Wants = Bow(low ? -random.Range(35, 55) : -random.Range(20, 42)) * Orders[9 + i].Stood;
 				}
+				Reacts = .1;
+				Folds = falls < .7 ? Vec3{1, Side * random.Range(.1, .5), 0} : Vec3{.3, Side, 0};
+				FoldsBy = random.Range(240, 400);
+				FoldsFrom = .12;
 			}
 			else
 			{
@@ -865,6 +877,12 @@ private:
 				Rises = .13;
 				Turns = random.Range(.2, .32);
 			}
+			// The blow comes first: the shoulders are thrown back or forward and round, the chin goes to the chest. Then he folds.
+			const Vec3 round = Cross({0, 0, 1}, way);
+			const double hard = random.Range(.8, 1.2) * Clamp(start.Force, .5, 1.2);
+			Orders[0].Jerks = Quaternion::Around(round, 5.0 * hard * DegToRad);
+			Orders[1].Jerks = Quaternion::Around({0, 0, 1}, (random.Chance(.5) ? 11.0 : -11.0) * hard * DegToRad) * Quaternion::Around(round, 12.0 * hard * DegToRad);
+			Orders[2].Jerks = Quaternion::Around(round, -20.0 * hard * DegToRad);
 			break;
 		}
 		case Manner::Buckles:
@@ -951,6 +969,15 @@ private:
 			BracesFrom = Turns + .1;
 		}
 
+		// How the legs come to lie: one nearly stretched, the other drawn up as often as not.
+		for (int i = 0; i < 2; ++i)
+		{
+			const bool drawn = i == First && random.Chance(.5);
+			const double hip = drawn ? random.Range(30, 55) : random.Range(0, 14), s = i == 0 ? -1.0 : 1.0;
+			Lying[i] = Bow(-hip) * Quaternion::Around({1, 0, 0}, -s * random.Range(5, drawn ? 24 : 14) * DegToRad) * Quaternion::Around({0, 0, 1}, s * random.Range(10, 26) * DegToRad);
+			Lying[2 + i] = Bow(drawn ? random.Range(45, 80) : random.Range(6, 26));
+		}
+
 		// Some twitch once more, weakly, where they lie.
 		Twitches = start.Cut == NervesCut::All || !random.Chance(How == Manner::Drops ? .25 : .5) ? 0 : 1 + random.Index(3);
 		double when = std::max(Ends, .7);
@@ -975,7 +1002,8 @@ private:
 		}
 		// Where his weight was when the legs let go decides the rest: over the toes, over one foot or on the heels. Who walks goes on.
 		const double tips = random.Unit(), going = std::hypot(start.Velocity.x, start.Velocity.y);
-		Tips = Yaw(start.YawDeg).Turn(tips < .4 ? Vec3{1, Side * .3, 0} : tips < .75 ? Vec3{.3, Side, 0} : Vec3{-.4, Side * .3, 0}) * (3.0 * random.Range(.6, 1.4) * (1.0 - Ramp(going, 60, 200)));
+		Faces = start.YawDeg;
+		Tips = Yaw(start.YawDeg).Turn(How == Manner::Drops ? Folds * .8 : tips < .4 ? Vec3{1, Side * .3, 0} : tips < .75 ? Vec3{.3, Side, 0} : Vec3{-.4, Side * .3, 0}) * (3.0 * random.Range(.6, 1.4) * (1.0 - Ramp(going, 60, 200)));
 	}
 
 	/** 1 with the trunk still well above the floor on which he stood: he sits or kneels. */
@@ -985,15 +1013,21 @@ private:
 	void Topple()
 	{
 		const double high = Perched();
-		if (Time > .5 && Time < TopplesTo && high > 0.0)
+		const double from = Parts[2].Turn.Turn({1, 0, 0}).z < -.35 ? 1.2 : .5; // face down his legs get their time to slide back first
+		if (Time > from && Time < TopplesTo && high > 0.0)
 		{
 			// Over to the side, and on the way that he already leans.
 			const Vec3 spine = Parts[2].Turn.Turn({0, 0, 1}), across = Parts[0].Turn.Turn({0, Side, 0});
 			const Vec3 to = Normalized(Vec3{across.x, across.y, 0} * .8 + Vec3{spine.x, spine.y, 0} * std::max(spine.z, 0.0), {1, 0, 0});
 			for (int i = 0; i < 12; ++i) // all but the shins and feet
 			{
-				Parts[i].Speed += to * (18.0 * high * Ramp(Time, .5, .9) * std::max(Parts[i].At.z - Ground - 8.0, 0.0) * ActEvery * Tick);
+				Parts[i].Speed += to * (18.0 * high * Ramp(Time, from, from + .4) * std::max(Parts[i].At.z - Ground - 8.0, 0.0) * ActEvery * Tick);
 			}
+		}
+		for (int i = 0; i < 4 && Time > .3; ++i)
+		{
+			// Nor does anything lift him up again.
+			Parts[i].Speed.z *= Parts[i].Speed.z > 0.0 ? std::exp(-14.0 * ActEvery * Tick) : 1.0;
 		}
 		for (int i = 10; i < PartCount && Time > .3; ++i)
 		{
@@ -1016,19 +1050,52 @@ private:
 			}
 		}
 		Topple();
+		if (Time > FoldsFrom && Time < FoldsFrom + .3)
+		{
+			// The hips stay behind while the shoulders go.
+			const double much = FoldsBy * std::max(Parts[2].Turn.Turn({0, 0, 1}).z, 0.0) * ActEvery * Tick;
+			const Vec3 to = Yaw(Faces).Turn(Normalized(Folds));
+			Parts[2].Speed += to * much;
+			Parts[3].Speed += to * (much * 1.7);
+			Parts[0].Speed += to * (-much * 1.2);
+		}
+		// Legs that ended up under him slide out, as his weight presses them to.
+		const double slides = Smooth((Time - .45) / .35) * (1.0 - Smooth((Time - 1.9) / .5));
+		Slips = 1.0 - .8 * slides;
 		const double turned = How == Manner::Arches ? Smooth((Time - Turns) / .3) : 0.0;
 		for (int j = 0; j < JointCount; ++j)
 		{
 			const Order& order = Orders[j];
 			const Power& power = PowerOf(j);
 			const double given = Smooth((Time - order.Holds) / order.Gives), tone = order.Tone * Lerp(1.0, order.Keeps, given) * awake * (j < 3 ? 1.0 - .6 * turned : 1.0);
-			Quaternion wants = Mix(order.Stood, order.Wants, reacts);
+			Quaternion wants = Mix(order.Stood, order.Wants, j >= 3 && j < 7 ? std::max(reacts, Smooth(Time / .15)) : reacts);
+			if (j < 3 && Time < .24)
+			{
+				wants = wants * Mix(Quaternion{}, order.Jerks, Smooth(Time / .07) * (1.0 - Smooth((Time - .1) / .14)));
+			}
 			if (turned > 0.0 && j < 3)
 			{
 				wants = Mix(wants, Bow(j == 2 ? 5 : 12), turned);
 			}
 			const double pull = power.Strength * tone, slack = power.Slack * (1.0 - .8 * tone) * Smooth(Time / .15);
 			Tensed[j] = {Mix(Limp[j], wants, pull / std::max(pull + slack, 1e-9)), pull + slack, power.Firmness * tone + slack * 1.6, order.Brakes * given * awake};
+			if (j >= 9 && j < 13 && slides > 0.0)
+			{
+				const double much = slides * (1.0 - .7 * awake);
+				// On his face a bent knee would put the foot in the air.
+				const Quaternion lies = j < 11 ? Lying[j - 9] : Mix(Lying[j - 9], Bow(6), Ramp(-Parts[0].Turn.Turn({1, 0, 0}).z, .1, .6));
+				Tensed[j].Target = Mix(Tensed[j].Target, lies, much);
+				Tensed[j].Strength += (j < 11 ? 60.0 : 42.0) * much;
+				Tensed[j].Firmness += (j < 11 ? 75.0 : 55.0) * much;
+				Tensed[j].Damping += 7.0 * much;
+			}
+			else if (j >= 2 && j < 7 && (Loose > 0.0 || (j > 2 && !(in.Grip && (j == 3 + in.Fist || j == 5 + in.Fist)))))
+			{
+				// Arms that let go of a gun drop, and so does a head that nobody holds.
+				const double drops = std::max(Loose, .75) * Smooth(Time / .03) * (1.0 - Smooth((Time - .3) / .2));
+				Tensed[j].Strength += (j == 2 ? 7.0 : j < 5 ? 26.0 : 9.0) * drops;
+				Tensed[j].Firmness += (j == 2 ? 14.0 : j < 5 ? 40.0 : 14.0) * drops;
+			}
 		}
 		for (int i = 0; i < Twitches; ++i)
 		{
@@ -1333,7 +1400,7 @@ private:
 		{
 			return;
 		}
-		const Vec3 left = gap - gapWas * (1.0 - std::min(9.0, 260.0 / size) * Tick);
+		const Vec3 left = gap - gapWas * (1.0 - std::min(9.0, 340.0 / size) * Tick);
 		const double wrong = Length(left);
 		if (wrong < 1e-9)
 		{
@@ -1407,7 +1474,7 @@ private:
 			if (far > 1e-9)
 			{
 				const Vec3 way = slid * (1.0 / far), against = Cross(arm, p.Turn.TurnBack(way));
-				p.Push(way, against, -std::min(far / p.Gives(against), egg.Grip * much));
+				p.Push(way, against, -std::min(far / p.Gives(against), egg.Grip * (egg.Part >= 10 ? Slips : 1.0) * much));
 			}
 		}
 	}
@@ -1540,6 +1607,11 @@ private:
 	int SinceAsked = AskEvery, Ticks = 0, Carried = -99; // the last tick in which something other than a foot was pressed on the ground
 	Manner How = Manner::Drops;
 	int First = 0, Braces = -1, Twitches = 0; // the knee that gives first, the arm that goes to the floor
+	Vec3 Folds{1, 0, 0}; // where the shoulders go when the trunk folds, seen from the way that he faced
+	double FoldsBy = 0.0, FoldsFrom = 0.0, Faces = 0.0; // cm/s², seconds and degrees
+	double Slips = 1.0; // what is left of the grip of legs on the floor
+	double Loose = 0.0; // 1 for arms and a neck that let go at once
+	Quaternion Lying[4]; // hips and knees, once he lies
 	Vec3 Tips; // how fast he tips over at first, in a second and for each centimetre above the ground
 	double Side = 1.0, Reacts = 0.0, Rises = .3, Turns = .25, Ends = 0.0, Fades = .45, BracesFrom = 9.0;
 	Order Orders[JointCount];
