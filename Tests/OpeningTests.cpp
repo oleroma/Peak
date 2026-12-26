@@ -245,6 +245,8 @@ void TestFirstSquad()
 		left = next;
 	}
 	EXPECT(deaths >= 4 && deaths <= 6); // whoever never hits anybody gets past all the same
+	// On the floor he woke up on they come, one landing further down they don't.
+	EXPECT(FirstSquad::Meets(9720.0, 9720.0) && !FirstSquad::Meets(9720.0 - 0.5 * CityLayout::StoreyHeight, 9720.0));
 }
 }
 
