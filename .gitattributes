@@ -8,3 +8,4 @@
 Assets/Built/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 # Windows loses the labels of a batch file whose lines end the way of Linux.
 *.bat text eol=crlf
+*.motion filter=lfs diff=lfs merge=lfs -text

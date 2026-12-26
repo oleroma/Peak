@@ -1,0 +1,208 @@
+// The invaders' movement out of whole takes: Core/Takes.h and Core/Mover.h, with the file that the game loads.
+#include <cstdio>
+#include <fstream>
+#include <iterator>
+
+#include "../Source/Peak/Core/Mover.h"
+
+using namespace PeakCore;
+
+static int Failures = 0;
+#define EXPECT(what) \
+	do \
+	{ \
+		if (!(what)) \
+		{ \
+			std::printf("  FAILED line %d: %s\n", __LINE__, #what); \
+			++Failures; \
+		} \
+	} while (false)
+
+static Takes All;
+
+static bool Load()
+{
+	std::ifstream file(PEAK_MOTION, std::ios::binary);
+	const std::vector<char> bytes((std::istreambuf_iterator<char>(file)), {});
+	std::vector<uint8_t> data(bytes.size());
+	std::transform(bytes.begin(), bytes.end(), data.begin(), [](char c) { return static_cast<uint8_t>(c); });
+	Takes cut;
+	EXPECT(!cut.Read(data.data(), data.size() / 2) && cut.Empty()); // half a file is none, and does no harm
+	return All.Read(data.data(), data.size());
+}
+
+/** One invader on his way through some seconds, and what is odd about it. */
+struct Walk
+{
+	Mover Moves{&All};
+	BodyPose Pose;
+	MoverInput In;
+	double Dt = 1.0 / 60.0;
+	double Slid = 0.0, Shook = 0.0, Lowest = 1e9, Highest = -1e9, Broken = 0.0, Backwards = -1e9;
+	Vec3 Ball[2], Hips, Went;
+	int Frames = 0;
+
+	template <typename Ground>
+	void Go(double seconds, const Vec3& wants, double turnTo, const Ground& ground)
+	{
+		LegDrive drive;
+		drive.Guard = true;
+		for (int i = 0; i < static_cast<int>(seconds / Dt); ++i)
+		{
+			In.Wants = wants;
+			In.Velocity = drive.Update(In.Velocity, wants, 3.5, Dt);
+			In.Position += In.Velocity * Dt;
+			In.Position.z = ground(In.Position.x, In.Position.y, 0.0).Z;
+			In.FaceDeg = turnTo;
+			In.YawDeg += Clamp(std::remainder(turnTo - In.YawDeg, 360.0), -240.0 * Dt, 240.0 * Dt);
+			Moves.Update(Pose, In, Dt, ground);
+			Look(ground);
+		}
+	}
+	Vec3 World(const Vec3& v) const
+	{
+		const double c = std::cos(In.YawDeg * DegToRad), s = std::sin(In.YawDeg * DegToRad);
+		return In.Position + Vec3{v.x * c - v.y * s, v.x * s + v.y * c, v.z};
+	}
+	template <typename Ground>
+	void Look(const Ground& ground)
+	{
+		using namespace TakeJoints;
+		const Vec3 hips = World(Moves.PlaceOf(Hip)), went = (hips - Hips) * (1.0 / Dt);
+		for (int i = 0; i < 2; ++i)
+		{
+			const int toes = i == 0 ? LeftToes : RightToes;
+			const Vec3 ball = World(Moves.PlaceOf(toes));
+			const double over = ball.z - ground(ball.x, ball.y, ball.z).Z;
+			Lowest = std::min(Lowest, over);
+			if (Frames > 30 && (Moves.Holds(i) || over < 4.7))
+			{
+				Slid += std::hypot(ball.x - Ball[i].x, ball.y - Ball[i].y);
+			}
+			Ball[i] = ball;
+			for (int k = 0; k < 2; ++k)
+			{
+				const int from = toes - 3 + k;
+				Broken = std::max(Broken, std::fabs(Length(Moves.PlaceOf(from + 1) - Moves.PlaceOf(from)) - Length(All.Place(from + 1) - All.Place(from))));
+			}
+		}
+		if (Frames > 30)
+		{
+			Shook = std::max(Shook, Length(went - Went) / Dt / 981.0);
+		}
+		for (int i = 0; i < 2; ++i)
+		{
+			// Knees bend to the front, which is what LegRight tells everybody who reads the bones.
+			const Vec3* leg = Pose.Bones.Leg[i];
+			const Vec3 out = leg[1] - (leg[0] + leg[2]) * .5;
+			Backwards = Length(out) > 4.0 ? std::max(Backwards, Dot(Cross(out, leg[0] - leg[2]), Pose.Bones.LegRight[i])) : Backwards;
+		}
+		Highest = std::max(Highest, Moves.PlaceOf(Hip).z);
+		Hips = hips;
+		Went = went;
+		++Frames;
+	}
+};
+static GroundPoint Flat(double, double, double) { return {0.0, {0, 0, 1}}; }
+
+/** Feet that stand do not slide, legs keep their length, nothing jerks the hips. */
+static void TestMovesLikeOne()
+{
+	std::printf("walks, runs, stops and turns\n");
+	const struct { const char* Name; Vec3 Wants; double Turn, Aim, Slides, Shakes; } moves[] = {
+		{"aimed ahead", {110, 0, 0}, 0, 1, 40, 2.0}, {"aimed to the side", {0, 100, 0}, 0, 1, 80, 2.0}, {"aimed back", {-100, 0, 0}, 0, 1, 50, 2.0},
+		{"patrol", {165, 0, 0}, 0, 0, 60, 2.5}, {"run", {480, 0, 0}, 0, 0, 160, 4.5}, {"turns right round", {}, 175, 0, 60, 3.0}, {"turns with the gun up", {}, -90, 1, 50, 3.0}};
+	for (const auto& move : moves)
+	{
+		for (const double side : {1.0, -1.0})
+		{
+			Walk he;
+			he.In.Side = side;
+			he.In.Aim = move.Aim;
+			he.In.Carry = 1.0 - move.Aim;
+			he.Go(1.0, {}, 0, Flat);
+			he.Go(3.0, move.Wants, move.Turn, Flat);
+			he.Go(1.5, {}, move.Turn, Flat);
+			std::printf("  %-22s slides %3.0f cm, hips %.1f g, ball %.1f cm over the ground at least, %d changes\n", move.Name, he.Slid, he.Shook, he.Lowest, he.Moves.Changes());
+			EXPECT(he.Slid < move.Slides);
+			EXPECT(he.Shook < move.Shakes);
+			EXPECT(he.Lowest > 1.5);
+			EXPECT(he.Broken < .5);
+			EXPECT(he.Backwards < 0.0);
+			EXPECT(he.Highest < 100);
+			EXPECT(he.Moves.Changes() < 40);
+		}
+	}
+}
+
+/** The left-handed one is the right-handed one in a mirror. */
+static void TestMirror()
+{
+	std::printf("the left hand is the mirror of the right one\n");
+	Walk right, left;
+	left.In.Side = -1.0;
+	right.In.Aim = left.In.Aim = 1.0;
+	right.Go(.5, {}, 0, Flat);
+	left.Go(.5, {}, 0, Flat);
+	right.Go(1.5, {90, 40, 0}, 30, Flat);
+	left.Go(1.5, {90, -40, 0}, -30, Flat);
+	for (int joint = 0; joint < TakeJoints::Count; ++joint)
+	{
+		const Vec3 a = right.Moves.PlaceOf(joint), b = left.Moves.PlaceOf(TakeJoints::OtherSide(joint));
+		EXPECT(Length(Vec3{a.x, -a.y, a.z} - b) < .01);
+	}
+}
+
+/** Up and down stairs no foot goes through a step, and the hips do not jump as the body frame does. */
+static void TestStairs()
+{
+	std::printf("stairs\n");
+	for (const double rise : {17.5, -17.5})
+	{
+		const auto stairs = [rise](double x, double, double) { return GroundPoint{x < 100.0 ? 0.0 : std::min(std::floor((x - 100.0) / 29.0) + 1.0, 12.0) * rise, {0, 0, 1}}; };
+		Walk he;
+		he.In.Carry = 1.0;
+		he.Go(.5, {}, 0, stairs);
+		he.Go(3.0, {150, 0, 0}, 0, stairs);
+		std::printf("  %s: hips %.1f g, ball %.1f cm over the step at least\n", rise > 0.0 ? "up" : "down", he.Shook, he.Lowest);
+		EXPECT(he.Shook < 4.0);
+		EXPECT(he.Lowest > -13.0); // the tip of a foot on its way over an edge
+		EXPECT(he.Broken < .5);
+	}
+}
+
+/** With the sights at his eye the head looks where the gun looks, and a lean moves his eye as far as the game says. */
+static void TestAimAndLean()
+{
+	std::printf("aims and leans\n");
+	Walk he;
+	he.In.Aim = 1.0;
+	he.Go(1.0, {}, 0, Flat);
+	const Vec3 ball = he.Ball[0];
+	const double before = he.Pose.EyePoint().y;
+	for (int i = 0; i < 60; ++i)
+	{
+		he.Pose.Lean.AngleDeg = std::min(i, 20);
+		he.Moves.Update(he.Pose, he.In, he.Dt, Flat);
+		he.Look(Flat);
+	}
+	LeanPose lean = he.Pose.Lean;
+	std::printf("  the eye goes %.1f cm to the side, the foot %.1f\n", he.Pose.EyePoint().y - before, Length(he.Ball[0] - ball));
+	EXPECT(std::fabs(he.Pose.EyePoint().y - before - lean.Eye().y) < 4.0);
+	EXPECT(Length(he.Ball[0] - ball) < 4.0);
+}
+
+int main()
+{
+	if (!Load())
+	{
+		std::printf("no movement in %s (git lfs pull)\n", PEAK_MOTION);
+		return Failures ? 1 : 0;
+	}
+	TestMovesLikeOne();
+	TestMirror();
+	TestStairs();
+	TestAimAndLean();
+	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);
+	return Failures ? 1 : 0;
+}

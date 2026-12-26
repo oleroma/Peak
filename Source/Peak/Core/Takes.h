@@ -105,7 +105,7 @@ class Takes
 {
 public:
 	/** What a take is good for. One can be good for several things. */
-	enum Kind : int { Aimed = 1, Carried = 2, Crouched = 4, Stairs = 8, Resting = 16 };
+	enum Kind : int { Aimed = 1, Carried = 2, Crouched = 4, Wary = 8, Resting = 16, LimpsLeft = 32, LimpsRight = 64 }; // Wary: the gun down, but he expects somebody
 	struct Clip
 	{
 		std::string Name;
@@ -238,6 +238,18 @@ public:
 		return (a.Step * (1.0 - t) + b.Step * t) * Rate;
 	}
 
+	/** By how much he turns in the next second there, in degrees. */
+	double Turns(double frame) const
+	{
+		const Clip& clip = Of(frame);
+		double yaw = 0.0;
+		for (int i = static_cast<int>(frame), last = std::min(i + 30, clip.End()); i < last; ++i)
+		{
+			yaw += Frames[static_cast<size_t>(i)].Yaw;
+		}
+		return yaw;
+	}
+
 	/** Where the joints are for these turns. */
 	void Joints(const TakePose& pose, Vec3 (&out)[TakeJoints::Count]) const
 	{
@@ -255,7 +267,6 @@ public:
 		Vec3 At[3];
 		double YawDeg[3] = {0.0, 0.0, 0.0};
 		int Needs = Aimed; // any of these
-		bool Climbs = false;
 	};
 	/** The frame that goes on best from this one to what is wanted. Cost says how badly it fits, and Stays how badly it would fit to go on as now. */
 	int Best(const Wish& wish, double now, double& cost, double& stays) const
@@ -278,7 +289,7 @@ public:
 			}
 			return sum;
 		};
-		const auto fits = [&wish](const Clip& clip) { return (clip.Is & wish.Needs) != 0 && ((clip.Is & Stairs) != 0) == wish.Climbs; };
+		const auto fits = [&wish](const Clip& clip) { return (clip.Is & wish.Needs) != 0; };
 		// Whoever stays where he is stands as people do who have nowhere to go, and does not wait in the first step of something.
 		const bool rests = Length(wish.At[2]) < 8.0 && std::fabs(wish.YawDeg[2]) < 12.0;
 		int best = -1;

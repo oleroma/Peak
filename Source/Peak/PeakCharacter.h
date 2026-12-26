@@ -11,6 +11,7 @@
 #include "Core/HitMarks.h"
 #include "Core/HitReaction.h"
 #include "Core/Motion.h"
+#include "Core/Mover.h"
 #include "Core/Peek.h"
 #include "Core/Physiology.h"
 #include "Core/RunCarry.h"
@@ -172,6 +173,8 @@ private:
 	/** A gun that nobody holds falls and lies there. */
 	void DropGun(double DeltaSeconds);
 	void UpdateBodyMeshes();
+	/** The gun and the hands on it, as they are now. */
+	PeakCore::GunHold HoldNow() const;
 	void BuildBodyShapes();
 	/** The body as boxes and balls, for when the engine cannot build the generated meshes. */
 	void BuildBodyBoxes();
@@ -240,6 +243,8 @@ private:
 	double KickToHand = 0.0;                       // 1 while a shot throws the hand and not the head
 	PeakCore::BodyMotion Motion;
 	PeakCore::Gait Stride;
+	PeakCore::Mover Moves; // the invaders' own movement, laid over Stride while nothing hurts
+	bool bMoves = false;   // and it has set this frame's bones
 	PeakCore::RunCarry Across;                     // the gun of somebody else who runs; the player's own is in Motion
 	PeakCore::Sinking Seat;                        // to the floor, when a leg gives way
 	PeakCore::WeaponMotion Handling;

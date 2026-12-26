@@ -18,6 +18,7 @@
 #include "HitReaction.h"
 #include "Motion.h"
 #include "Mover.h"
+#include "SoldierMotion.h"
 #include "PersonRig.h"
 #include "Physiology.h"
 #include "RunCarry.h"
@@ -213,6 +214,7 @@ private:
 		Drive.Guard = true;
 		Moving = Drive.Update(Moving, Steps * (TopSpeed / std::max(length, 1.0)), GetWeapon(Id).LoadedMassKg, dt);
 		Place += Moving * dt;
+		Place.z = Floor ? Floor(Place.x, Place.y).Z : Place.z;
 	}
 
 	void UpdateMovement(const Function& condition, double dt)
@@ -287,7 +289,8 @@ private:
 		in.Weak = 1.0 - condition.Vision;
 		in.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
 		Stride.Update(Pose, in, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
-		Moved = Moves.Works() && condition.Conscious && Pose.Lean.Posture.Down <= 0.0 && condition.Limp <= 0.0;
+		const double sits = Pose.Lean.Posture.Down;
+		Moved = condition.Conscious && Moves.Works() && sits < Mover::GoneAt;
 		if (!Moved)
 		{
 			Moves.Reset();
@@ -305,6 +308,8 @@ private:
 		now.Side = Hands.Side();
 		now.Alert = Wish.Alert;
 		now.Low = Low;
+		now.Limps = condition.Limp <= 0.0 ? 0 : condition.LimpSide < 0.0 ? -1 : 1;
+		now.Down = sits;
 		Moves.Update(Pose, now, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
 	}
 
@@ -404,10 +409,7 @@ private:
 			{
 				if (Moved)
 				{
-					const ShapeFrame raised = InBody(Gun), down = Moves.Carried();
-					ShapeFrame mixed = Turning(raised, down, Across.Share());
-					mixed.Origin = raised.Origin * (1.0 - Across.Share()) + down.Origin * Across.Share();
-					Gun = body.Inside(mixed);
+					Gun = body.Inside(Moves.CarriedFrom(InBody(Gun), Across.Share()));
 				}
 				else Gun = body.Inside(Hands.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
 			}
@@ -474,6 +476,12 @@ private:
 		Grip.Shouldered = 1.0;
 		Grip.Man = Man;
 		Grip.Soldier = Soldier;
+		if (Moved && Soldier)
+		{
+			Grip.Gun = GunInReach(Pose.Bones, Grip);
+			const ShapeFrame body = Frame();
+			Gun = {body.Point(Grip.Gun.Origin), body.Turn(Grip.Gun.X), body.Turn(Grip.Gun.Y), body.Turn(Grip.Gun.Z)};
+		}
 		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
 		Bones = PosePerson(both, LeftHand);

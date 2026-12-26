@@ -1759,6 +1759,8 @@ private:
 		b.Arms = true;
 	}
 
+public:
+	/** A share t of the way from one pose to the other. */
 	static BodyBones Mixed(const BodyBones& a, const BodyBones& b, double t)
 	{
 		if (t >= 1.0 || !a.Body)
@@ -1792,6 +1794,7 @@ private:
 		return out;
 	}
 
+private:
 	// ------------------------------------------------------------ falling
 
 	/** From here on the body is a heap of heavy parts, see Ragdoll. It starts in the pose and at the speed in which it was last seen. */

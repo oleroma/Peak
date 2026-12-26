@@ -20,7 +20,7 @@ foreach(test_file ${test_files})
   else()
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wshadow -Wconversion -Werror)
   endif()
-  target_compile_definitions(${target} PRIVATE PEAK_CREDITS="${CMAKE_CURRENT_SOURCE_DIR}/../Assets/CREDITS.md" PEAK_SWITCHES="${CMAKE_CURRENT_SOURCE_DIR}/../Tools/tour/switches.txt")
+  target_compile_definitions(${target} PRIVATE PEAK_CREDITS="${CMAKE_CURRENT_SOURCE_DIR}/../Assets/CREDITS.md" PEAK_MOTION="${CMAKE_CURRENT_SOURCE_DIR}/../Content/Motion/Invaders.motion" PEAK_SWITCHES="${CMAKE_CURRENT_SOURCE_DIR}/../Tools/tour/switches.txt")
   add_test(NAME ${name} COMMAND ${target})
 endforeach()
 # Whole fights with the crew's own code. It is copied, because the headers beside it need the engine.

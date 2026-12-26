@@ -9,12 +9,16 @@
 #include "Core/Cheats.h"
 #include "Core/Gear.h"
 #include "Core/Outline.h"
+#include "Core/SoldierMotion.h"
 #include "Engine/HitResult.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "PeakAssets.h"
 #include "PeakBallistics.h"
 #include "PeakBot.h"
@@ -32,6 +36,23 @@ using namespace PeakCore;
 
 namespace PeakBody
 {
+/** How the invaders move, read once from Content/Motion. Without the file they walk by Gait alone. */
+static const Takes& InvaderTakes()
+{
+	static const Takes All = []
+	{
+		Takes Read;
+		TArray<uint8> Bytes;
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Motion/Invaders.motion");
+		if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path) || !Read.Read(Bytes.GetData(), static_cast<size_t>(Bytes.Num())))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Peak: no movement for the invaders in %s."), *Path);
+		}
+		return Read;
+	}();
+	return All;
+}
+
 static Tuned LeanDegPerSecond{"Lean", "Fastest lean", 420.0, 60.0, 1000.0, 20.0, "\xC2\xB0/s", "The body follows the hand exactly up to this speed."};
 constexpr double RifleForward = 30.0; // from the eye to the grip while aiming
 constexpr double PistolForward = 48.0;
@@ -299,6 +320,10 @@ void APeakCharacter::BuildBodyShapes()
 		BodyModels.Add(Part);
 	}
 	Person = UPeakPerson::Wear(*this, Wears, PersonLook, BodyModels);
+	if (Person && IsSoldier(Wears, PersonLook))
+	{
+		Moves.Use(&PeakBody::InvaderTakes());
+	}
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
 	WeaponShape = AddModel(WeaponRoot, nullptr);
 	// The player's gun always comes in parts, everybody's does when it is a real model.
@@ -939,8 +964,10 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 		}
 		return Under;
 	};
+	bMoves = false;
 	if (bFalls && !Stride.AtRest())
 	{
+		Moves.Reset();
 		const FVector Hips = BodyFrame().TransformPosition(Peak::ToUnreal(Pose.Bones.Pelvis.Point({0.0, 0.0, 92.0})));
 		const SolidBoxes Solids = PeakBody::SolidsNear(*GetWorld(), Hips, 170.0);
 		if (!Solids.Boxes.empty())
@@ -950,6 +977,29 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 		}
 	}
 	Stride.Update(Pose, In, DeltaSeconds, Ground);
+	bMoves = !IsPlayerControlled() && Person && IsSoldier(Wears, PersonLook) && Condition.Conscious && In.Grounded
+		&& Moves.Works() && Pose.Lean.Posture.Down < Mover::GoneAt;
+	if (!bMoves)
+	{
+		Moves.Reset();
+		return;
+	}
+	MoverInput Now;
+	Now.Position = In.Position;
+	Now.YawDeg = In.YawDeg;
+	Now.PitchDeg = Pose.AimPitchDeg;
+	Now.FaceDeg = In.Faces ? In.FaceDeg : In.YawDeg;
+	Now.Velocity = In.Velocity;
+	const FVector Push = GetCharacterMovement()->GetCurrentAcceleration();
+	Now.Wants = Peak::ToCore(Push.GetSafeNormal2D() * In.Wants);
+	Now.Aim = Ads;
+	Now.Carry = Across.Share();
+	Now.Side = In.Side;
+	Now.Alert = Intent.bAlert;
+	Now.Low = bIsCrouched;
+	Now.Limps = Condition.Limp <= 0.0 ? 0 : Condition.LimpSide < 0.0 ? -1 : 1;
+	Now.Down = Pose.Lean.Posture.Down;
+	Moves.Update(Pose, Now, DeltaSeconds, Ground);
 }
 
 void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)
@@ -1165,7 +1215,15 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		{
 			const FTransform Raised = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
 			const ShapeFrame Shouldered{Peak::ToCore(Raised.GetLocation()), Peak::ToCore(Raised.GetUnitAxis(EAxis::X)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Y)), Peak::ToCore(Raised.GetUnitAxis(EAxis::Z))};
-			const ShapeFrame Carrying = Swap.LeftHanded() ? Mirrored(Across.Place(Mirrored(Shouldered), Mirrored(Pose.Bones.Chest), ShownGun)) : Across.Place(Shouldered, Pose.Bones.Chest, ShownGun);
+			ShapeFrame Carrying = Swap.LeftHanded() ? Mirrored(Across.Place(Mirrored(Shouldered), Mirrored(Pose.Bones.Chest), ShownGun)) : Across.Place(Shouldered, Pose.Bones.Chest, ShownGun);
+			if (bMoves)
+			{
+				// Down it goes to where it is in the movement, and always so that his arms reach it.
+				Carrying = Moves.CarriedFrom(Shouldered, Across.Share());
+				GunHold Reaches = HoldNow();
+				Reaches.Gun = Carrying;
+				Carrying = GunInReach(Pose.Bones, Reaches);
+			}
 			WeaponRoot->SetWorldTransform(PeakBody::ToTransform(Carrying) * Frame);
 		}
 		Cramped = Condition.Conscious ? 0.0 : FMath::Min(Cramped + DeltaSeconds / 0.2, 1.0);
@@ -1406,26 +1464,33 @@ void APeakCharacter::Fire(const Function& Condition)
 	MakeNoise(1.0f, this, Muzzle);
 }
 
+GunHold APeakCharacter::HoldNow() const
+{
+	const FTransform Gun = WeaponRoot->GetComponentTransform().GetRelativeTransform(BodyFrame());
+	GunHold Grip;
+	Grip.Gun = {Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
+	Grip.Id = ShownGun;
+	Grip.Firmness = Grasp;
+	Grip.Off[0] = Pose.Bones.Off[0];
+	Grip.Off[1] = Pose.Bones.Off[1];
+	const GunPose& Gunwork = Handling.Pose();
+	Grip.Left = &Gunwork.Left;
+	Grip.Carried = Across.Share();
+	Grip.Rests = Across.Rests();
+	Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
+	Grip.Man = Person && IsMan(Wears, PersonLook);
+	Grip.Soldier = Person && IsSoldier(Wears, PersonLook);
+	Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
+	return Grip;
+}
+
 void APeakCharacter::UpdateBodyMeshes()
 {
 	const FTransform Frame = BodyFrame();
 	if (BodyModels.Num() > 0)
 	{
-		const FTransform Gun = WeaponRoot->GetComponentTransform().GetRelativeTransform(Frame);
-		GunHold Grip;
-		Grip.Gun = {Peak::ToCore(Gun.GetLocation()), Peak::ToCore(Gun.GetUnitAxis(EAxis::X)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Y)), Peak::ToCore(Gun.GetUnitAxis(EAxis::Z))};
-		Grip.Id = ShownGun;
-		Grip.Firmness = Grasp;
-		Grip.Off[0] = Pose.Bones.Off[0];
-		Grip.Off[1] = Pose.Bones.Off[1];
+		const GunHold Grip = HoldNow();
 		const GunPose& Gunwork = Handling.Pose();
-		Grip.Left = &Gunwork.Left;
-		Grip.Carried = Across.Share();
-		Grip.Rests = Across.Rests();
-		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
-		Grip.Man = Person && IsMan(Wears, PersonLook);
-		Grip.Soldier = Person && IsSoldier(Wears, PersonLook);
-		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
 		bool bTurned[2] = {false, false};
 		for (int32 Side = 0; Side < 2; ++Side)
