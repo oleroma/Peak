@@ -25,6 +25,8 @@ struct MoverInput
 	bool Alert = false;
 	bool Low = false;        // crouched
 	int Limps = 0;           // with a shot leg, -1 the left one
+	double Stock = 0.0;      // how much of a gun with a stock he has at the shoulder when he aims, 0 for a pistol
+	double Behind = 7.5, Below = 19.0; // how far behind and below his eye the stock ends then, see ButtBehindEye
 	double Down = 0.0;       // 1 sitting on the ground, which is Gait's
 };
 
@@ -408,6 +410,44 @@ private:
 			}
 		}
 
+		// The takes know nothing of a stock and stand square behind the gun, which would end in his throat. He turns side on, his
+		// shoulder goes behind the butt, and the neck brings the head over to the cheek piece. The eye stays where it is.
+		const double stock = Aims * in.Stock;
+		if (stock > .001)
+		{
+			const Vec3 looks{8, 0, 165}, sees{looks - All->Place(Head)}, eye = joints[Head] + out.Turns[Head] * sees;
+			const double already = Clamp(-out.Turns[Spine2].YawDeg(), -60.0, 60.0);
+			const double turns = std::max(SideOnDeg + already, 0.0) * stock;
+			const auto side = [&](int joint, double share) { out.Turns[joint] = Turning::About({0, 0, 1}, turns * share) * out.Turns[joint]; };
+			side(Hip, .45);
+			side(Waist, .65);
+			side(Spine1, .85);
+			side(Spine2, 1.0);
+			side(LeftClavicle, 1.0);
+			side(RightClavicle, 1.0);
+			All->Joints(out, joints);
+			// The gun points where he looks and cants as he leans.
+			const double up = in.PitchDeg * DegToRad, cant = pose.Lean.AngleDeg * (world.Side < 0.0 ? -1.0 : 1.0) * DegToRad;
+			const Vec3 barrel{std::cos(up), 0, std::sin(up)}, upright{-std::sin(up), 0, std::cos(up)};
+			const Vec3 above = upright * std::cos(cant) + Vec3{0, std::sin(cant), 0}, beside = Vec3{0, std::cos(cant), 0} - upright * std::sin(cant);
+			const Vec3 butt = eye - barrel * in.Behind - above * in.Below, pocket = joints[Spine2] + out.Turns[Spine2] * (Pocket - All->Place(Spine2));
+			const Vec3 moves = Vec3{butt.x - pocket.x, butt.y - pocket.y, 0} * stock;
+			out.Hips += moves;
+			ball[0] += moves;
+			ball[1] += moves;
+			All->Joints(out, joints);
+			// The neck, as far as it goes.
+			Off = (above - beside) * (5.9 * stock); // so the head comes to the gun, see CheekOnTheStock
+			const Vec3 head = eye + Off - out.Turns[Head] * sees, nape = joints[Neck1];
+			const Turning over = Turning::Between(joints[Head] - nape, head - nape).Share(stock);
+			out.Turns[Neck1] = over * out.Turns[Neck1];
+			out.Turns[Neck2] = over * out.Turns[Neck2];
+			All->Joints(out, joints);
+			Stretch = Length(head - nape) / Length(joints[Head] - nape);
+			Reaches = (head - joints[Head]) * stock;
+		}
+		else Reaches = Off = {};
+
 		// The feet: where one stands it stays, and what it is off by goes while it is in the air.
 		// Who stands and has nowhere to go leaves his feet where they are, also where the take has them a little differently.
 		const bool stays = (All->Of(At).Is & Takes::Resting) != 0 && std::hypot(in.Velocity.x, in.Velocity.y) < 15.0;
@@ -615,6 +655,7 @@ private:
 			return BoneFrame{kept[joint] - t * All->Place(joint), t * Vec3{1, 0, 0}, t * Vec3{0, 1, 0}, t * Vec3{0, 0, 1}};
 		};
 		bones.Head = frame(Head);
+		bones.Head.Origin += Left ? Vec3{Reaches.x, -Reaches.y, Reaches.z} : Reaches; // the last bit that the neck does not reach
 		bones.Chest = frame(Spine2);
 		bones.Pelvis = frame(Hip);
 		for (int i = 0; i < 2; ++i)
@@ -638,16 +679,20 @@ private:
 		pose.Bones = Gait::Mixed(pose.Bones, bones, rises);
 		pose.TurnedDeg *= 1.0 - rises;
 		pose.Sway = {};
-		pose.Sway = pose.Bones.Head.Point({8, 0, 165}) - pose.EyePoint();
+		pose.Sway = pose.Bones.Head.Point({8, 0, 165}) - pose.EyePoint() - (Left ? Vec3{Off.x, -Off.y, Off.z} : Off);
 	}
 
+	/** How far he turns side on behind a stock, and the hollow of the shoulder where it goes, on the chest of who stands upright. */
+	static constexpr double SideOnDeg = 32.0;
+	static constexpr Vec3 Pocket{12.5, 13.5, 140};
 	enum { HipPlace = TakeJoints::Count, GunPlace, GunTurns, RestCount };
 	const Takes* All = nullptr;
 	bool Started = false, Left = false, Changed = true;
 	double At = -1.0, Yaw = 0.0, Turned = 0.0, Since = 0.0, LastDt = 1.0 / 60.0, Slope = 0.0, Ratio = 1.0, Long = 1.0, Paced = 1.0;
 	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
 	int Goes = -1, Needs = 0, Switches = 0;
-	Vec3 Last, Before, Wanted, Pushing, Heading, Along{1, 0, 0};
+	double Stretch = 1.0;
+	Vec3 Reaches, Off, Last, Before, Wanted, Pushing, Heading, Along{1, 0, 0};
 	TakePose Now, Then, Shown;
 	Rest Rests[RestCount], Sinking;
 	Sole Feet[2];

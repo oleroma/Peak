@@ -185,7 +185,7 @@ void TestStances()
 				wrist[i] = std::max(wrist[i], AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z));
 				// as it is drawn: the arms of the figure are longer than the plain bones, and so less bent
 				const double elbow = 180.0 - AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::UpperArmTwist, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z);
-				EXPECT(elbow > (pistol ? 118.0 : way.y < 0.0 ? 45.0 : 52.0) && elbow < (id == WeaponId::M870 && way.y > 0.0 ? 168.0 : 162.0)); // a long fore-end held up is a long reach
+				EXPECT(elbow > (pistol ? 118.0 : way.y < 0.0 ? 45.0 : 52.0) && elbow < (id == WeaponId::M870 && way.y > 0.0 ? 172.0 : 166.0)); // a long fore-end held up is a long reach
 			}
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{
