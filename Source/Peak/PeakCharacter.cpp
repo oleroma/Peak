@@ -1062,6 +1062,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	}
 	MoverInput Now;
 	Now.Polish = MotionSwitches::Polish();
+	Now.Seen = WasRecentlyRendered(0.3f);
 	Now.Position = In.Position;
 	Now.YawDeg = In.YawDeg;
 	Now.PitchDeg = Pose.AimPitchDeg;
@@ -1081,6 +1082,10 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	Now.Behind = ButtBehindEye(ShownGun);
 	Now.Below = ButtBelowEye(ShownGun);
 	Moves.Update(Pose, Now, DeltaSeconds, Ground);
+	if (Bricks)
+	{
+		Bricks->Note(Moves.Made(), DeltaSeconds);
+	}
 }
 
 void APeakCharacter::UpdateView(double DeltaSeconds, const Function& Condition)

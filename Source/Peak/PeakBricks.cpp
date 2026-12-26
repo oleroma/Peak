@@ -21,7 +21,7 @@ using namespace PeakCore;
 
 namespace PeakBricks
 {
-constexpr int MostWaiting = 4; // at some 60 ms each; more than that, and the answers would come too late
+constexpr double ReportsEvery = 30.0;
 
 static TUniquePtr<FPeakBricks>& Only()
 {
@@ -190,25 +190,25 @@ uint32 FPeakBricks::Run()
 	double Took = 0.0, Longest = 0.0;
 	while (!bStopping)
 	{
-		TSharedPtr<FAsked> Next;
+		BrickQueue::Asked Next;
+		bool bNext = false;
 		{
 			FScopeLock Guard(&Lock);
-			if (!Waiting.IsEmpty())
+			bNext = Waiting.Take(Next);
+			if (bNext)
 			{
-				Next = Waiting[0];
-				Waiting.RemoveAt(0);
-				Now = Next->Number;
+				Now = Next.Number;
 				bForgetsNow = false;
 			}
 		}
-		if (!Next)
+		if (!bNext)
 		{
 			Wake->Wait(200);
 			continue;
 		}
 		const std::shared_ptr<BrickAnswer> Answer = std::make_shared<BrickAnswer>();
 		const double Starts = FPlatformTime::Seconds();
-		const bool bGood = Solve(Next->Question, *Answer);
+		const bool bGood = Solve(*Next.Question, *Answer);
 		const double Seconds = FPlatformTime::Seconds() - Starts;
 		Took += Seconds;
 		Longest = FMath::Max(Longest, Seconds);
@@ -221,15 +221,19 @@ uint32 FPeakBricks::Run()
 		Now = 0;
 		if (!bForgetsNow)
 		{
+			const double Ready = FPlatformTime::Seconds();
+			++Counted.Made;
+			Counted.Late += Next.Question->Within > 0.0 && Ready > Next.Ends;
+			Counted.Longest = FMath::Max(Counted.Longest, Ready - Next.Ends + Next.Question->Within);
 			if (!bGood)
 			{
 				Answer->Tokens = 0; // which nobody takes for a movement
 			}
-			Done.Add(Next->Number, Answer);
+			Done.Add(Next.Number, Answer);
 			// Whoever asked may be gone.
 			for (auto Old = Done.CreateIterator(); Old; ++Old)
 			{
-				if (Old->Key < Next->Number - 100)
+				if (Old->Key < Next.Number - 100)
 				{
 					Old.RemoveCurrent();
 				}
@@ -241,19 +245,24 @@ uint32 FPeakBricks::Run()
 
 int FPeakBricks::Ask(const BrickAsk& Question)
 {
-	const TSharedPtr<FAsked> Asked = MakeShared<FAsked>();
-	Asked->Question = Question;
+	int Number = 0;
 	{
 		FScopeLock Guard(&Lock);
-		if (Waiting.Num() >= PeakBricks::MostWaiting)
+		int Out = 0;
+		if (!Waiting.Put(Last + 1, Question, FPlatformTime::Seconds(), Out))
 		{
+			++Counted.Refused;
 			return -1;
 		}
-		Asked->Number = ++Last;
-		Waiting.Add(Asked);
+		Number = ++Last;
+		if (Out > 0)
+		{
+			++Counted.Unseen;
+			Done.Add(Out, std::make_shared<BrickAnswer>());
+		}
 	}
 	Wake->Trigger();
-	return Asked->Number;
+	return Number;
 }
 
 std::shared_ptr<const BrickAnswer> FPeakBricks::Answered(int Number)
@@ -267,7 +276,30 @@ std::shared_ptr<const BrickAnswer> FPeakBricks::Answered(int Number)
 void FPeakBricks::Forget(int Number)
 {
 	FScopeLock Guard(&Lock);
-	Waiting.RemoveAll([Number](const TSharedPtr<FAsked>& Asked) { return Asked->Number == Number; });
+	Waiting.Forget(Number);
 	Done.Remove(Number);
 	bForgetsNow |= Now == Number;
+}
+
+void FPeakBricks::Note(bool bMoved, double DeltaSeconds)
+{
+	const double Time = FPlatformTime::Seconds();
+	FCounted Was;
+	double Lasted = 0.0;
+	{
+		FScopeLock Guard(&Lock);
+		(bMoved ? Counted.Moved : Counted.Alone) += DeltaSeconds;
+		CountedFrom = CountedFrom > 0.0 ? CountedFrom : Time;
+		Lasted = Time - CountedFrom;
+		if (Lasted < PeakBricks::ReportsEvery)
+		{
+			return;
+		}
+		Was = Counted;
+		Counted = FCounted();
+		CountedFrom = Time;
+	}
+	const double Men = Was.Moved + Was.Alone;
+	UE_LOG(LogTemp, Display, TEXT("Peak: MotionBricks in %.0f s: %.1f men, %.1f %% of their time moved by it, %d movements, %d late, longest wait %.0f ms, %d refused, %d unseen sent away."),
+		Lasted, Men / Lasted, 100.0 * Was.Moved / FMath::Max(Men, 0.001), Was.Made, Was.Late, Was.Longest * 1000.0, Was.Refused, Was.Unseen);
 }

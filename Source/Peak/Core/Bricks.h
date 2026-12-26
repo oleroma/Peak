@@ -23,12 +23,15 @@ struct BrickAsk
 	int32_t HasGoing[Poses] = {};        // has_local_root_values
 	int32_t HasPose[Poses] = {};         // has_local_poses
 	int32_t MayLast[Lengths] = {};       // allowed_pred_num_tokens: 6 to 16 times four frames
+	// Not for the model: how long what he has lasts, in s, and whether somebody sees him.
+	double Within = 0.0;
+	bool Seen = true;
 };
 struct BrickAnswer
 {
 	static constexpr int Most = 64, Size = 366;
 	float Motion[Most][Size] = {};       // pred_global_motions
-	int32_t Tokens = 0;                  // pred_num_tokens
+	int32_t Tokens = 0;                  // pred_num_tokens, 0 if nothing was made
 };
 
 /** Runs the model, in its own time. */

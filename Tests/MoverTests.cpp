@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iterator>
 
+#include "../Source/Peak/Core/BrickQueue.h"
 #include "../Source/Peak/Core/Mover.h"
 
 using namespace PeakCore;
@@ -413,8 +414,55 @@ static void TestMadeVault()
 	}
 }
 
+static void TestWhoIsNext()
+{
+	BrickQueue queue;
+	BrickQueue::Asked next;
+	int out = 0;
+	const auto ask = [&](int number, double within, bool seen, double now = 10.0)
+	{
+		BrickAsk one;
+		one.Within = within;
+		one.Seen = seen;
+		return queue.Put(number, one, now, out);
+	};
+	EXPECT(!queue.Take(next));
+	// Whoever has the least left, and whom nobody sees half a second later.
+	EXPECT(ask(1, .1, false) && ask(2, .3, true) && ask(3, .2, true) && ask(4, .3, false));
+	// A full queue has room for somebody seen, at the cost of an unseen one.
+	EXPECT(!ask(5, 0.0, false) && out == 0);
+	EXPECT(ask(6, .4, true) && out == 4);
+	for (const int number : {3, 2, 6, 1})
+	{
+		EXPECT(queue.Take(next) && next.Number == number);
+	}
+	EXPECT(ask(7, .1, true) && ask(8, .1, true, 10.1) && ask(9, 0.0, true) && ask(10, .6, true));
+	EXPECT(!ask(11, 0.0, true) && queue.Size() == 4);
+	queue.Forget(9);
+	EXPECT(queue.Take(next) && next.Number == 7 && next.Ends > 10.09);
+	// Nobody waits for ever, seen or not.
+	BrickQueue busy;
+	BrickAsk seen, unseen;
+	seen.Within = .3;
+	unseen.Within = .3;
+	unseen.Seen = false;
+	busy.Put(1, unseen, 0.0, out);
+	double t = 0.0;
+	for (int number = 2; t < 5.0; ++number, t += .06)
+	{
+		busy.Put(number, seen, t, out);
+		EXPECT(busy.Take(next));
+		if (next.Number == 1)
+		{
+			break;
+		}
+	}
+	EXPECT(t < 1.0);
+}
+
 int main()
 {
+	TestWhoIsNext();
 	if (!Load())
 	{
 		std::printf("no movement in %s (git lfs pull)\n", PEAK_MOTION);

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Core/Bricks.h"
+#include "Core/BrickQueue.h"
 #include "HAL/CriticalSection.h"
 #include "HAL/Runnable.h"
 #include <atomic>
@@ -32,16 +32,13 @@ public:
 	virtual std::shared_ptr<const PeakCore::BrickAnswer> Answered(int Number) override;
 	virtual void Forget(int Number) override;
 
+	/** One frame of one man: whether the model moves him. Every half minute the log says how it went. */
+	void Note(bool bMoved, double DeltaSeconds);
+
 	virtual uint32 Run() override;
 	virtual void Stop() override;
 
 private:
-	struct FAsked
-	{
-		int Number = 0;
-		PeakCore::BrickAsk Question;
-	};
-
 	FPeakBricks();
 	/** Which file there is, and whether the graphics card shall do it. */
 	bool Choose();
@@ -56,11 +53,20 @@ private:
 	TWeakInterfacePtr<INNERuntimeCPU> Processor;
 	TSharedPtr<UE::NNE::IModelInstanceRunSync> Model;
 
-	FCriticalSection Lock; // for the two lists
-	TArray<TSharedPtr<FAsked>> Waiting;
+	FCriticalSection Lock; // for the lists and what is counted
+	PeakCore::BrickQueue Waiting;
 	TMap<int, std::shared_ptr<const PeakCore::BrickAnswer>> Done;
 	int Last = 0, Now = 0; // the number given last and the one being solved
 	bool bForgetsNow = false;
+
+	struct FCounted
+	{
+		int Made = 0, Late = 0, Refused = 0, Unseen = 0; // answers, those after his last movement had ended, no room, sent away for others
+		double Longest = 0.0;                            // seconds from the question to the answer
+		double Moved = 0.0, Alone = 0.0;                 // seconds of all men together
+	};
+	FCounted Counted;
+	double CountedFrom = 0.0;
 
 	FEvent* Wake = nullptr;
 	FRunnableThread* Thread = nullptr;

@@ -49,6 +49,7 @@ struct MoverInput
 	double Behind = 7.5, Below = 19.0; // how far behind and below his eye the stock ends then, see ButtBehindEye
 	double Down = 0.0;       // 1 sitting on the ground, which is Gait's
 	MoverPolish Polish;
+	bool Seen = true;        // whether somebody sees him. The others wait longer for the model
 	const Vaulting* Over = nullptr; // a wall, along its way and facing it. The ground has to be flat then
 };
 
@@ -159,6 +160,7 @@ public:
 			Rises = speed > 40.0 ? Clamp(Rises, -140.0, 140.0) : 0.0;
 		}
 		Smooths = in.Polish.Smooth;
+		Watched = in.Seen;
 		Search(of, yaw, dt);
 		Play(of, yaw, dt);
 		Yaw = left ? -Turned : Turned;
@@ -485,7 +487,7 @@ private:
 			pose.At = Yawed({over.Between(starts, frame), 0, 0}, OverYaw);
 		}
 		Question.emplace(*All, poses);
-		Asked = Model->Ask(Question->Question(tokens, tokens));
+		Asked = Model->Ask(Pressing(tokens, 0.0)); // a wall does not wait
 		OverNext = starts;
 		Waits = 0.0;
 	}
@@ -545,6 +547,11 @@ private:
 				const std::shared_ptr<const BrickAnswer> answer = Answer;
 				Answer.reset();
 				Asked = -1;
+				if (answer->Tokens == 0)
+				{
+					Refused = true; // somebody else needed it more
+					return;
+				}
 				if (Splice(*answer, Fails > 1 || left <= 0.0))
 				{
 					Fails = 0;
@@ -599,6 +606,13 @@ private:
 			}
 			frame = before;
 		}
+	}
+	BrickAsk Pressing(int tokens, double within)
+	{
+		BrickAsk ask = Question->Question(tokens, tokens);
+		ask.Within = within;
+		ask.Seen = Watched;
+		return ask;
 	}
 	/** Has the way made from how he is in a moment to that frame of the takes and a little further on. */
 	bool AskFor(const Takes::Wish& wish, int best, int least = 0)
@@ -656,7 +670,7 @@ private:
 		}
 		Question.emplace(*All, poses);
 		const int tokens = (Leads() + 7) / 4;
-		Asked = Model->Ask(Question->Question(tokens, tokens));
+		Asked = Model->Ask(Pressing(tokens, Plays > 0 && !Changed ? std::max(clip.End() - 4 - At, 0.0) / (Takes::Rate * Paced) : 0.0));
 		AskedFrom = from;
 		Waits = 0.0;
 		AskedSlope = climbs;
@@ -1531,6 +1545,7 @@ private:
 	int OverFrom = 0, OverNext = 0; // the frames of the take where that begins, and where the next will
 	double OverYaw = 0.0;
 	bool Refused = false; // the model has too much to do
+	bool Watched = true;
 	double Alone = 0.0;  // so long he does not ask, in seconds
 	double Rounds = 0.0; // the side by which he turns round
 	double Hurries[2] = {1.0, 1.0}; // how much faster than made they are played
