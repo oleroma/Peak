@@ -246,7 +246,7 @@ void TestNoWayRound(const CityLayout& city)
 				double ground = 0.0;
 				const Vec3 at = city.FrameOf(where).ToWorld({x, y, 0});
 				const bool stands = CityLayout::Stands(where, k, static_cast<int>((x + 1200) / 400), static_cast<int>((y + 1200) / 400));
-				count += stands && !stairs && !hangs && !index.FindGround(at.x, at.y, k * 360.0 - 60, k * 360.0 + 340, ground) ? 1 : 0;
+				count += stands && !stairs && !hangs && !CityLayout::InLiftShaft(where, k, {x, y, 0}) && !index.FindGround(at.x, at.y, k * 360.0 - 60, k * 360.0 + 340, ground) ? 1 : 0;
 			}
 		}
 		return count;
@@ -600,6 +600,25 @@ void TestEveryStep(const CityLayout& city)
 	EXPECT(ends > 0 && steps.size() == static_cast<size_t>(ends) * 5);
 	std::printf("  %d flights, %zu steps\n", ends / 2, steps.size());
 }
+
+/** One looks from the top of the lift shaft to its bottom, and nobody walks into it. */
+void TestLiftShaft(const CityLayout& city)
+{
+	using Well = CityLayout::LiftWell;
+	BlockIndex index;
+	index.Build(city.Blocks);
+	const Vec3 middle = city.FrameOf(Region::Birch).ToWorld({Well::Doors[1], (Well::Front + Well::Back) * 0.5, 0});
+	const double top = (CityLayout::BirchStoreys - 1) * CityLayout::StoreyHeight + 150.0;
+	double low = top;
+	while (low > 0.0 && !index.SegmentBlocked(middle.x, middle.y, low - 30.0, low))
+	{
+		low -= 30.0;
+	}
+	std::printf("the lift shaft is open from %.0f m down to %.0f m, %zu doors\n", top / 100.0, low / 100.0, city.LiftDoors.size());
+	EXPECT(low < 500.0);
+	EXPECT(city.LiftDoors.size() >= 5);
+	EXPECT(std::none_of(city.Nodes.begin(), city.Nodes.end(), [&](const NavNode& n) { return CityLayout::InLiftShaft(n.Where, n.Storey, city.FrameOf(n.Where, n.Storey).ToLocal(n.Position)); }));
+}
 }
 
 int main()
@@ -618,5 +637,6 @@ int main()
 	TestBag();
 	TestRodsGiveWay(city);
 	TestEveryStep(city);
+	TestLiftShaft(city);
 	return Report();
 }

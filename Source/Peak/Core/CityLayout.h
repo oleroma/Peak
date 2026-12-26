@@ -565,7 +565,9 @@ private:
 	}
 	/** Two lifts go up and down Birch, side by side in one shaft beside the landing of the second stair. */
 	static constexpr bool IsLiftTile(Region where, int k, int i, int j) { return where == Region::Birch && k < BirchStoreys && i == Tiles - 1 && j == Tiles - 1; }
+public:
 	static bool InLiftShaft(Region where, int k, const Vec3& p) { return where == Region::Birch && k < BirchStoreys && p.x > LiftWell::West - 26 && p.y > LiftWell::Front - 7; }
+private:
 	/** Tiles that join both stairs, the bridges and the wreck. Damage never removes them. */
 	static bool IsProtected(int i, int j)
 	{
@@ -3628,7 +3630,7 @@ private:
 			if (!held)
 			{
 				gone[i] = 1;
-				if (b.Prop >= 0)
+				if (b.Prop >= 0 && b.Prop != Unseen) // that set holds boxes from all over the map
 				{
 					sets.insert(b.Prop);
 				}

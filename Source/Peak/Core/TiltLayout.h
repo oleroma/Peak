@@ -145,6 +145,13 @@ inline void CityLayout::BuildTiltedFlats()
 	// The office twisted and slid on towards the low corner.
 	LooseShell office{Rolled(Place(g, {640, -880, 52}, 20.0 * DegToRad), 14.0, 0.0), 430, 380, 250, {-45, -45, None, None}, {236, 236, 236, 180}, 240, false, "PaintOffice", "CarpetOfficeTiles", "PlasterPeeling"};
 	AddLooseShell(office, kit);
+	// A piece of its slab broke off below the lower door: a step down, or people would not get past the edge.
+	const Frame step = Rolled(Place(g, {425, -1050, 0}, 8.0 * DegToRad), 3.0, 4.0);
+	const size_t broken = Blocks.size();
+	Add(step, {-62, -95, -4}, {62, 95, 22}, Surface::Concrete);
+	Hide(broken);
+	kit.Board("ConcreteFracture", step, {-62, -95, -4}, {62, 95, 21});
+	kit.Board("CarpetOfficeTiles", step, {-62, -95, 21}, {62, 95, 22});
 	for (const LooseShell* s : {&living, &gutter, &office})
 	{
 		const bool along = s == &gutter;
