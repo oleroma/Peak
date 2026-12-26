@@ -22,7 +22,7 @@ def main():
     subprocess.run([cmake, "--build", WORK / "tools", "--config", "Release"], check=True)
     fit = next(p for p in (WORK / "tools" / "Release" / "fit.exe", WORK / "tools" / "fit") if p.exists())
     jobs = []
-    for name in sys.argv[1:] or ("ManTan", "ManBlack", "ManGreen", "ManGrey", "ManCap", "Crew", "CrewDark", "CrewCamo", "CrewHeavy", "CrewBrown", "PlayerArms", "GuestMan", "GuestWoman"):
+    for name in sys.argv[1:] or ("SoldierOlive", "SoldierGrey", "ManTan", "ManBlack", "ManGreen", "ManGrey", "ManCap", "Crew", "CrewDark", "CrewCamo", "CrewHeavy", "CrewBrown", "PlayerArms", "GuestMan", "GuestWoman"):
         out = open(WORK / f"fit_{name}.txt", "w")
         jobs.append(subprocess.Popen([fit, name, ROUNDS, *POSES], stdout=out))
     if any([job.wait() for job in jobs]):

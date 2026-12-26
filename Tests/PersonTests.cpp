@@ -452,7 +452,7 @@ void TestFingersOnEachGun()
 }
 
 /** The men have smaller hands of their own, closed on each gun as it hangs, is aimed and is carried ready. */
-void TestHandsOfTheMen()
+void TestHandsOfTheMen(bool soldier)
 {
 	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
 	{
@@ -462,6 +462,7 @@ void TestHandsOfTheMen()
 			const GuardGrip grip = static_cast<GuardGrip>(g);
 			GunHold hold = Holding(BodyPose(), id, 0, 1);
 			hold.Man = true;
+			hold.Soldier = soldier;
 			hold.Shouldered = 1.0;
 			hold.Carried = grip == GuardGrip::Aimed ? 0.0 : 1.0;
 			hold.Rests = grip == GuardGrip::Calm ? 1.0 : 0.0;
@@ -469,7 +470,7 @@ void TestHandsOfTheMen()
 			const auto joint = [&](int side, PersonBones::SideBone bone) { return PersonRig::SeenFrom(hold.Gun, person[static_cast<size_t>(PersonBones::Of(bone, side))].At).Origin; };
 			for (const bool left : {false, true})
 			{
-				const HandPose& hand = GuardHand(id, left, grip);
+				const HandPose& hand = soldier ? SoldierHand(id, left, grip) : GuardHand(id, left, grip);
 				EXPECT(Length(Cross(hand.Wrist.X, hand.Wrist.Y) - hand.Wrist.Z) < 1e-4);
 				EXPECT(std::fabs(Length(hand.Wrist.X) - 1.0) < 1e-4 && std::fabs(Dot(hand.Wrist.X, hand.Wrist.Y)) < 1e-4);
 				// No finger bends further than one can, and backwards only a pointing one a little.
@@ -483,12 +484,36 @@ void TestHandsOfTheMen()
 			const Vec3 middle = joint(1, PersonBones::Middle3), thumb = joint(1, PersonBones::Thumb3), index = joint(1, PersonBones::Index3);
 			const Vec3 support = joint(0, PersonBones::Middle3), over = joint(0, PersonBones::Thumb3);
 			// The fingers go round the front of the grip and round the handguard, both with the thumb on the other side, the index is at the trigger or above it.
-			EXPECT(middle.y < .5 && thumb.y < 4.0);
+			EXPECT(middle.y < .5 && thumb.y < (soldier ? 4.7 : 4.0)); // his gloves are thicker
 			// On the straight stock of the shotgun the thumb crosses over the top of the neck.
 			EXPECT(id != WeaponId::M870 || grip == GuardGrip::Calm || thumb.y < 2.0);
 			EXPECT(index.x > -3.0 && index.x < 5.2 && index.z < -.5 && index.z > -8.0);
 			EXPECT(support.y > .8 && over.y < (id == WeaponId::Glock17 ? 0.0 : -.5));
 		}
+	}
+}
+
+/** The rig that came with the soldier: every bone is a turned frame, both sides are alike, and his limbs are as long as those that the game moves and shoots at. */
+void TestRigOfTheSoldier()
+{
+	using namespace PersonBones;
+	const auto& bind = SoldierBind();
+	for (const ShapeFrame& bone : bind)
+	{
+		EXPECT(Length(Cross(bone.X, bone.Y) - bone.Z) < 1e-4 && std::fabs(Length(bone.X) - 1.0) < 1e-4 && std::fabs(Dot(bone.X, bone.Y)) < 1e-4);
+	}
+	for (int side = 0; side < 2; ++side)
+	{
+		const auto at = [&](SideBone bone) -> const ShapeFrame& { return bind[static_cast<size_t>(Of(bone, side))]; };
+		EXPECT(std::fabs(Length(at(UpperArm).Origin - at(Forearm).Origin) - BodyShapes::ForearmLength) < .01);
+		EXPECT(Length(at(Forearm).Origin - at(Hand).Origin) < .01);
+		EXPECT(std::fabs(Length(at(Thigh).Origin - at(Shin).Origin) - BodyShapes::ShinLength) < .8);
+		EXPECT(Length(at(UpperArm).Point({0, 0, BodyShapes::UpperArmLength}) - Vec3{0, side == 0 ? -20.0 : 20.0, 142}) < 5.0);
+		EXPECT(Length(at(Thigh).Point({0, 0, BodyShapes::ThighLength}) - Vec3{0, side == 0 ? -9.0 : 9.0, 92}) < 2.0);
+	}
+	for (int bone = UpperArm; bone < PerSide; ++bone)
+	{
+		EXPECT(Length(PersonRig::Mirrored(bind[static_cast<size_t>(Of(static_cast<SideBone>(bone), 0))]).Origin - bind[static_cast<size_t>(Of(static_cast<SideBone>(bone), 1))].Origin) < 1.5);
 	}
 }
 
@@ -614,7 +639,9 @@ int main()
 	TestNothingInvisible(CrewSkin);
 	TestHands();
 	TestFingersOnEachGun();
-	TestHandsOfTheMen();
+	TestHandsOfTheMen(false);
+	TestHandsOfTheMen(true);
+	TestRigOfTheSoldier();
 	TestShoulderedArm();
 	TestPistolIsSeen();
 	TestReload();

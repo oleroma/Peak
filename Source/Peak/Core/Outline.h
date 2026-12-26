@@ -211,6 +211,122 @@ inline const std::vector<OutlinePart>& GuestLongHair()
 	return Parts;
 }
 
+inline const std::vector<OutlinePart>& Soldier()
+{
+	static const std::vector<OutlinePart> Parts = {
+		{Head, {-4.2, -4.8, 165.7}, Head, {-4.2, 4.8, 165.7}, 10.9, Zone::Head, false},
+		{Head, {1.5, -1, 168.9}, Head, {1.5, 1, 168.9}, 11.4, Zone::Head, false},
+		{Head, {-10.3, -2.9, 166.8}, Head, {-10.3, 2.9, 166.8}, 8.5, Zone::Head, false},
+		{Head, {6.5, 0, 162}, Head, {6.5, 0, 162}, 6.8, Zone::Head, false},
+		{Head, {-4.7, -2.7, 172.7}, Head, {-4.7, 2.7, 172.7}, 7.7, Zone::Head, false},
+		{Head, {5.5, -0.1, 156.5}, Head, {5.5, 0.1, 156.5}, 6.3, Zone::Head, false},
+		{Neck, {-1.9, -3, 143.9}, Neck, {-1.9, 3, 143.9}, 11.9, Zone::Neck, false},
+		{Torso, {-7.5, -9.5, 146.2}, Torso, {-7.5, 9.5, 146.2}, 7.7, Zone::Neck, false},
+		{Spine3, {-7.4, -7, 138.9}, Spine3, {-7.4, 7, 138.9}, 12.9, Zone::Thorax, false},
+		{Spine3, {8, -7.6, 123.5}, Spine3, {8, 7.6, 123.5}, 12.5, Zone::Thorax, false},
+		{Spine3, {-10.5, -8.7, 123.4}, Spine3, {-10.5, 8.7, 123.4}, 9.6, Zone::Thorax, false},
+		{Spine3, {7.4, -11, 134.7}, Spine3, {7.4, 11, 134.7}, 9.4, Zone::Thorax, false},
+		{Spine3, {-9.1, -7.4, 131.6}, Spine3, {-9.1, 7.4, 131.6}, 11.4, Zone::Thorax, false},
+		{Spine2, {8.5, -11.6, 113.5}, Spine2, {8.5, 11.6, 113.5}, 12.7, Zone::Thorax, false},
+		{Spine2, {-10.3, -0.2, 108.8}, Spine2, {-10.3, 0.2, 108.8}, 7.3, Zone::Abdomen, false},
+		{Spine2, {-7.3, -8, 117.2}, Spine2, {-7.3, 8, 117.2}, 12.2, Zone::Abdomen, false},
+		{Spine1, {5.3, -9.7, 99.2}, Spine1, {5.3, 9.7, 99.2}, 10.0, Zone::Abdomen, false},
+		{Spine1, {-3.1, -7.2, 99}, Spine1, {-3.1, 7.2, 99}, 12.7, Zone::Abdomen, false},
+		{Hips, {-11.7, -8.4, 94.7}, Hips, {-11.7, 8.4, 94.7}, 9.5, Zone::Pelvis, false},
+		{RightClavicle, {-5.3, 14.7, 145.2}, RightClavicle, {-3.1, 21.1, 140.2}, 6.6, Zone::Thorax, true},
+		{Torso, {-3.1, 15, 139.3}, R(UpperArm), {-5, 21.3, 138.1}, 7.5, Zone::Thorax, true},
+		{R(UpperArm), {-5, 20, 139.1}, R(UpperArmTwist), {-3.9, 28.4, 126.2}, 7.1, Zone::RightArm, true},
+		{R(UpperArmTwist), {-8.3, 21.6, 132.8}, R(Elbow), {1.6, 38.6, 116.3}, 4.1, Zone::RightArm, true},
+		{R(Elbow), {-1.4, 31.3, 123.2}, R(Forearm), {-3.8, 33.1, 119.5}, 6.3, Zone::RightArm, true},
+		{R(Forearm), {-3.1, 36.6, 117.2}, R(ForearmTwist), {5.1, 46.5, 102.8}, 5.4, Zone::RightArm, true},
+		{R(ForearmTwist), {-0.8, 43, 107.9}, R(Hand), {6.5, 50.7, 95.1}, 2.4, Zone::RightArm, true},
+		{R(Hand), {8.3, 49.1, 99.5}, R(Hand), {7.9, 53.1, 92.2}, 3.3, Zone::RightArm, true},
+		{R(Index1), {12.9, 54.2, 92.6}, R(Index2), {16.2, 55, 86.6}, 1.7, Zone::RightArm, true},
+		{R(Middle1), {13.8, 52.4, 92.1}, R(Middle2), {13.4, 55.5, 87.4}, 1.9, Zone::RightArm, true},
+		{R(Middle2), {12.8, 56, 84.4}, R(Middle3), {14.9, 57.2, 84.8}, 1.5, Zone::RightArm, true},
+		{R(Pinky1), {11.4, 54.5, 92.6}, R(Pinky2), {8.5, 56.2, 86.1}, 1.8, Zone::RightArm, true},
+		{R(Ring2), {13.9, 50.2, 88.3}, R(Ring3), {10.1, 54.1, 84.8}, 2.0, Zone::RightArm, true},
+		{R(Thumb1), {5.9, 49.2, 100.9}, R(Thumb2), {15.6, 51.4, 94}, 1.6, Zone::RightArm, true},
+		{R(Thumb2), {17.3, 52.1, 92.9}, R(Thumb3), {19, 52.5, 91.4}, 1.0, Zone::RightArm, true},
+		{Hips, {1.7, 9.4, 92.1}, R(Thigh), {-0.3, 11.8, 65.2}, 10.7, Zone::RightLeg, true},
+		{R(Thigh), {4.1, 14.5, 76.2}, R(Thigh), {4.2, 12.9, 61.4}, 8.1, Zone::RightLeg, true},
+		{R(Thigh), {-3.5, 13.7, 58.3}, R(Knee), {-5.1, 11.3, 54.1}, 7.4, Zone::RightLeg, true},
+		{R(Knee), {-4.3, 16.1, 53.5}, R(Knee), {-6.4, 7.8, 57.8}, 5.0, Zone::RightLeg, true},
+		{Spine1, {-14.1, 7.1, 99.1}, R(Thigh), {4.8, 17.3, 82.3}, 5.8, Zone::RightLeg, true},
+		{Hips, {-12.3, 9.7, 87.6}, R(Thigh), {-9.2, 12.2, 77.3}, 3.6, Zone::RightLeg, true},
+		{R(Thigh), {1.3, 3.4, 87.9}, R(Thigh), {1.8, 12.5, 57}, 8.3, Zone::RightLeg, true},
+		{R(Thigh), {-4.9, 6.7, 82.2}, R(Thigh), {-3.5, 11.7, 64.1}, 8.1, Zone::RightLeg, true},
+		{R(Thigh), {0.5, 15.8, 84.2}, R(Thigh), {2, 15.4, 61.4}, 7.7, Zone::RightLeg, true},
+		{R(Thigh), {0.4, 13.1, 51.3}, R(Shin), {-6.4, 14.1, 34.9}, 7.4, Zone::RightLeg, true},
+		{R(Knee), {-1.4, 12.8, 46.3}, R(Shin), {-5.1, 16.3, 30.6}, 7.0, Zone::RightLeg, true},
+		{R(Shin), {-5.6, 15.2, 30.7}, R(Shin), {-5.8, 16.2, 18.8}, 8.8, Zone::RightLeg, true},
+		{R(Shin), {-8.7, 17.2, 8.5}, R(Foot), {-9.6, 17, 4.6}, 5.4, Zone::RightLeg, true},
+		{R(Foot), {-10.7, 16.1, 12.9}, RightToes, {9.4, 14.3, 2.7}, 2.5, Zone::RightLeg, true},
+		{R(Foot), {-8.2, 17.8, 4.9}, RightToes, {10.8, 20, 5}, 4.9, Zone::RightLeg, true},
+		{RightToes, {13.8, 21.3, 3.9}, RightToes, {16.7, 18.8, 5.3}, 3.2, Zone::RightLeg, true},
+		{RightToes, {9.6, 21.8, 3.8}, RightToes, {14, 16.2, 4.4}, 3.5, Zone::RightLeg, true},
+		{R(Foot), {-6.5, 16.6, 14.3}, R(Foot), {8, 18.3, 5.7}, 5.1, Zone::RightLeg, true},
+	};
+	return Parts;
+}
+
+inline const std::vector<OutlinePart>& SoldierBareHead()
+{
+	static const std::vector<OutlinePart> Parts = {
+		{Head, {-3.6, -0.3, 169.1}, Head, {-3.6, 0.3, 169.1}, 9.4, Zone::Head, false},
+		{Head, {2, 0, 168.7}, Head, {2, 0, 168.7}, 9.0, Zone::Head, false},
+		{Head, {-3.2, -0.4, 162.9}, Head, {-3.2, 0.4, 162.9}, 9.3, Zone::Head, false},
+		{Head, {5.2, 0, 159.2}, Head, {5.2, 0, 159.2}, 7.8, Zone::Head, false},
+		{Head, {-0.7, -1.5, 171.9}, Head, {-0.7, 1.5, 171.9}, 6.8, Zone::Head, false},
+		{Neck, {-2.5, -1.9, 148}, Neck, {-2.5, 1.9, 148}, 8.9, Zone::Neck, false},
+		{Spine3, {-8, -6.9, 139}, Spine3, {-8, 6.9, 139}, 12.4, Zone::Thorax, false},
+		{Spine3, {9.1, -9.5, 125.7}, Spine3, {9.1, 9.5, 125.7}, 10.6, Zone::Thorax, false},
+		{Spine3, {-9.8, -8.3, 124.2}, Spine3, {-9.8, 8.3, 124.2}, 10.4, Zone::Thorax, false},
+		{Spine3, {-10.1, -7.9, 132}, Spine3, {-10.1, 7.9, 132}, 10.5, Zone::Thorax, false},
+		{Spine3, {5.6, -10.4, 134.8}, Spine3, {5.6, 10.4, 134.8}, 10.8, Zone::Thorax, false},
+		{Spine2, {-6.3, -7.5, 117.5}, Spine2, {-6.3, 7.5, 117.5}, 13.3, Zone::Thorax, false},
+		{Spine2, {8.9, -12, 113.9}, Spine2, {8.9, 12, 113.9}, 12.5, Zone::Thorax, false},
+		{Spine1, {-9.9, 0, 111.1}, Spine1, {-9.9, 0, 111.1}, 8.0, Zone::Abdomen, false},
+		{Spine1, {-4.4, -8.6, 99.7}, Spine1, {-4.4, 8.6, 99.7}, 10.9, Zone::Abdomen, false},
+		{Hips, {3.2, -8.9, 99.5}, Hips, {3.2, 8.9, 99.5}, 12.0, Zone::Pelvis, false},
+		{RightClavicle, {3.5, 12.5, 143.9}, RightClavicle, {-8, 19.6, 141.5}, 5.4, Zone::Thorax, true},
+		{Torso, {-7.2, 10, 146.1}, R(UpperArm), {-3.8, 19.9, 139.3}, 7.7, Zone::Thorax, true},
+		{R(UpperArm), {-5, 21.3, 138.3}, R(UpperArmTwist), {-4.2, 27.3, 127.7}, 7.2, Zone::RightArm, true},
+		{R(UpperArmTwist), {-4, 28.5, 127.4}, R(Elbow), {-2.1, 35.5, 118.1}, 6.2, Zone::RightArm, true},
+		{R(Elbow), {-0.8, 29, 124.9}, R(Forearm), {-5.3, 32.3, 120.2}, 5.2, Zone::RightArm, true},
+		{R(Forearm), {-3, 36.7, 116}, R(ForearmTwist), {1.3, 41.7, 109.7}, 5.6, Zone::RightArm, true},
+		{R(ForearmTwist), {2.6, 44, 106.6}, R(Hand), {6, 49.5, 100.1}, 4.8, Zone::RightArm, true},
+		{R(Hand), {3.4, 47, 102.1}, R(Hand), {8, 53.5, 91.7}, 3.0, Zone::RightArm, true},
+		{R(Index1), {12.7, 53.1, 93.7}, R(Index2), {14.8, 54.6, 89.1}, 1.7, Zone::RightArm, true},
+		{R(Index2), {17.1, 55, 85.7}, R(Index3), {16.4, 54.4, 87.8}, 1.0, Zone::RightArm, true},
+		{R(Middle1), {10.4, 51.6, 93.5}, R(Middle2), {13.7, 55.9, 87.4}, 1.7, Zone::RightArm, true},
+		{R(Middle2), {11.5, 55.6, 85.1}, R(Middle3), {14.7, 57.3, 84.9}, 1.7, Zone::RightArm, true},
+		{R(Pinky1), {11.3, 54.7, 92}, R(Pinky2), {8.5, 56.1, 86.9}, 2.1, Zone::RightArm, true},
+		{R(Thumb1), {9.4, 49.4, 97.6}, R(Thumb2), {13.1, 50.4, 94.3}, 2.7, Zone::RightArm, true},
+		{R(Thumb2), {15.7, 52.1, 94}, R(Thumb3), {18.8, 52.4, 91.6}, 1.2, Zone::RightArm, true},
+		{Hips, {-2.4, 9.2, 93.6}, R(Thigh), {-0.8, 12.3, 60.1}, 10.2, Zone::RightLeg, true},
+		{R(Thigh), {3.9, 15, 81}, R(Thigh), {4.1, 12.5, 62.4}, 8.1, Zone::RightLeg, true},
+		{R(Thigh), {3.5, 12.8, 59.8}, R(Knee), {-2.5, 12.3, 46.9}, 8.1, Zone::RightLeg, true},
+		{R(Knee), {-8.8, 9.9, 54.1}, R(Knee), {-4.9, 17.1, 53.5}, 4.2, Zone::RightLeg, true},
+		{Spine1, {-12.8, -2.6, 98.1}, Hips, {-9, 6, 89}, 6.5, Zone::Pelvis, true},
+		{Spine1, {4, 14, 106.1}, R(Thigh), {6.1, 14.7, 88.8}, 4.4, Zone::RightLeg, true},
+		{Hips, {7.5, 3.7, 90.2}, R(Thigh), {5, 16.2, 69.8}, 6.3, Zone::RightLeg, true},
+		{R(Thigh), {0.2, 1.5, 86.3}, R(Thigh), {2.4, 8.7, 69}, 7.5, Zone::RightLeg, true},
+		{R(Thigh), {-4.6, 8.6, 85.6}, R(Thigh), {-2.2, 11.3, 64.2}, 9.2, Zone::RightLeg, true},
+		{R(Thigh), {-0.8, 15.3, 83.5}, R(Thigh), {2.8, 15.4, 62.5}, 7.8, Zone::RightLeg, true},
+		{R(Thigh), {2, 12.5, 65.4}, R(Shin), {-0.7, 15.5, 30.3}, 4.4, Zone::RightLeg, true},
+		{R(Knee), {-2.5, 12.3, 46.9}, R(Shin), {-6.2, 15.3, 32}, 8.1, Zone::RightLeg, true},
+		{R(Shin), {-5.7, 15.2, 30.9}, R(Shin), {-6.1, 16.4, 18.6}, 8.8, Zone::RightLeg, true},
+		{R(Shin), {-9, 17.3, 8.1}, R(Foot), {-9.7, 16.6, 4.6}, 5.2, Zone::RightLeg, true},
+		{R(Foot), {-8.8, 16.6, 12.2}, RightToes, {12.7, 19.9, 4.7}, 4.5, Zone::RightLeg, true},
+		{R(Foot), {-11.5, 18.6, 3.1}, RightToes, {10.3, 22.2, 3.4}, 3.1, Zone::RightLeg, true},
+		{RightToes, {8.2, 14, 2.9}, RightToes, {14.8, 15.5, 3.5}, 2.4, Zone::RightLeg, true},
+		{RightToes, {7.2, 15.5, 6.7}, RightToes, {16.7, 18.6, 5}, 3.3, Zone::RightLeg, true},
+		{R(Foot), {-0.9, 17.6, 14}, R(Foot), {2.5, 17.1, 5.6}, 5.6, Zone::RightLeg, true},
+	};
+	return Parts;
+}
+
 inline const std::vector<OutlinePart>& ManTan()
 {
 	static const std::vector<OutlinePart> Parts = {
@@ -823,23 +939,28 @@ inline const std::vector<OutlinePart>& CrewBrown()
 	return Parts;
 }
 
-/** The guards are five different people, in the order of PeakPerson.cpp. The five after them are the older models, which -PeakOldGuards brings back. */
+/** The guards are five different people, in the order of PeakPerson.cpp. After them come the five men before them, which -PeakOldGuards brings back, and the five before those. */
 inline constexpr int GuardLooks = 5;
 
 inline const std::vector<OutlinePart>& Guard(int look)
 {
 	switch (look)
 	{
-	case 1: return ManBlack();
-	case 2: return ManGreen();
-	case 3: return ManGrey();
-	case 4: return ManCap();
-	case 5: return Crew();
-	case 6: return CrewDark();
-	case 7: return CrewCamo();
-	case 8: return CrewHeavy();
-	case 9: return CrewBrown();
-	default: return ManTan();
+	case 1: return Soldier();
+	case 2: return Soldier();
+	case 3: return SoldierBareHead();
+	case 4: return Soldier();
+	case 5: return ManTan();
+	case 6: return ManBlack();
+	case 7: return ManGreen();
+	case 8: return ManGrey();
+	case 9: return ManCap();
+	case 10: return Crew();
+	case 11: return CrewDark();
+	case 12: return CrewCamo();
+	case 13: return CrewHeavy();
+	case 14: return CrewBrown();
+	default: return Soldier();
 	}
 }
 
@@ -855,11 +976,17 @@ inline const std::vector<OutlinePart>& Of(Attire outfit, int look)
 }
 }
 
-/** Whether a guard is one of the new men, whose mesh has hands of its own, see GuardHands.h. */
-inline bool IsMan(Attire outfit, int look) { return outfit == Attire::Crew && look < OutlineData::GuardLooks; }
+/** Whether a guard is the soldier with his own rig, see SoldierHands.h. */
+inline bool IsSoldier(Attire outfit, int look) { return outfit == Attire::Crew && look < OutlineData::GuardLooks; }
+
+/** Whether a guard's hands are those of his mesh: the soldier's, or those of the men before him, see GuardHands.h. */
+inline bool IsMan(Attire outfit, int look) { return outfit == Attire::Crew && look < 2 * OutlineData::GuardLooks; }
 
 /** Where the bones of somebody's mesh are at rest. */
-inline const std::array<ShapeFrame, PersonBones::Count>& RestOf(Attire outfit, int look) { return IsMan(outfit, look) ? ManBind() : PersonData::Bind(); }
+inline const std::array<ShapeFrame, PersonBones::Count>& RestOf(Attire outfit, int look)
+{
+	return IsSoldier(outfit, look) ? SoldierBind() : IsMan(outfit, look) ? ManBind() : PersonData::Bind();
+}
 
 /** The outline in the body frame, for bones that PosePerson has placed for this pose. look says which of the guards it is. */
 inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPose& person, const BodyPose& pose, int look = 0)
