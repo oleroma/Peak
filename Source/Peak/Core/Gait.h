@@ -722,8 +722,8 @@ private:
 			// Changing the stance for the other shoulder, the foot behind comes forward first, and the other one waits until it stands.
 			const bool swaps = SinceSwap < .7 && otherAway > 5.0;
 			const Vec3 facing = Yawed({1, 0, 0}, in.YawDeg);
-			// Whoever sank into the knees to stop stands up first, on both feet, and then opens the stance.
-			const bool rises = Sunk.X > .45 && away < 48.0;
+			// Whoever sank into the knees to stop catches himself on both feet, and opens the stance on the way up, while the gun comes to the shoulder.
+			const bool rises = Sunk.X > .8 && away < 48.0;
 			// In a turn the foot on that side opens first, and the other one comes after.
 			const bool opens = Turns != 0.0 && std::min(error, otherAway) > 9.0;
 			const bool mine = rises ? false : swaps ? Dot(place - foot.At, facing) > Dot(otherPlace - other.At, facing) : opens ? (Turns > 0.0) == (i == 1) : error >= otherAway - 1e-9;
