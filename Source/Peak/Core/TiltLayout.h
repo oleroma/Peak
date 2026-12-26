@@ -4,95 +4,16 @@
 #pragma once
 
 #include "Rooms/TiltedFlats.h"
+#include "BentLayout.h"
 #include "TowerTorn.h"
 
 namespace PeakCore
 {
-/** A room that broke loose: a floor with walls, and a ceiling where there is still one. */
-struct LooseShell
-{
-	Frame At;                 // the middle of its floor, on top
-	double Wide, Deep, High;  // inside, along x, y and z
-	double Doors[4];          // middle of the gap in the walls at -x, +x, -y and +y, along the wall. NoDoor where there is none
-	double Low[4];            // how high these walls still are
-	double DoorWide;          // the steeper it lies, the wider: people stand upright in it
-	bool Ceiling;
-	const char* Walls;
-	const char* Floor;
-	const char* Outside;
-	static constexpr double NoDoor = 1e6, Thick = 11.0;
-};
-
-/** Turns a frame about its x, then about its y axis, in degrees. */
-inline Frame Rolled(const Frame& f, double aboutX, double aboutY)
-{
-	const double a = aboutX * DegToRad, b = aboutY * DegToRad;
-	const Frame g{f.Origin, f.X, f.Y * Exact::Cos(a) + f.Z * Exact::Sin(a), f.Z * Exact::Cos(a) - f.Y * Exact::Sin(a)};
-	return {g.Origin, g.X * Exact::Cos(b) - g.Z * Exact::Sin(b), g.Y, g.Z * Exact::Cos(b) + g.X * Exact::Sin(b)};
-}
-
-inline void CityLayout::AddLooseShell(const LooseShell& s, RoomKit& kit)
-{
-	const double x = s.Wide * 0.5, y = s.Deep * 0.5, t = LooseShell::Thick, half = s.DoorWide * 0.5;
-	const size_t made = Blocks.size();
-	const auto plate = [&](const Vec3& lo, const Vec3& hi, const char* top, const char* under)
-	{
-		Add(s.At, lo, hi, Surface::Concrete);
-		kit.Board(under, s.At, lo, {hi.x, hi.y, hi.z - 1.0});
-		kit.Board(top, s.At, {lo.x, lo.y, hi.z - 1.0}, hi);
-	};
-	plate({-x - t, -y - t, -16}, {x + t, y + t, 0}, s.Floor, "ConcreteFracture");
-	if (s.Ceiling)
-	{
-		const Vec3 lo{-x - t, -y - t, s.High}, hi{x + t, y + t, s.High + 12};
-		Add(s.At, lo, hi, Surface::Concrete);
-		kit.Board("ConcreteFracture", s.At, {lo.x, lo.y, lo.z + 1}, hi);
-		kit.Board("CeilingWhite", s.At, lo, {hi.x, hi.y, lo.z + 1});
-	}
-	for (int side = 0; side < 4; ++side)
-	{
-		const bool alongY = side < 2;
-		const double out = side % 2 == 0 ? -1.0 : 1.0, reach = alongY ? y : x + t, face = alongY ? x : y, door = s.Doors[side], high = s.Low[side];
-		const auto piece = [&](double from, double to, double low, double top)
-		{
-			if (to - from < 1 || top - low < 1)
-			{
-				return;
-			}
-			const auto box = [&](double near, double far, const char* finish)
-			{
-				const double a = std::min(near * out, far * out), b = std::max(near * out, far * out);
-				const Vec3 lo = alongY ? Vec3{a, from, low} : Vec3{from, a, low}, hi = alongY ? Vec3{b, to, top} : Vec3{to, b, top};
-				if (finish)
-				{
-					kit.Board(finish, s.At, lo, hi);
-				}
-				else
-				{
-					Add(s.At, lo, hi, Surface::Drywall);
-				}
-			};
-			box(face, face + t, nullptr);
-			box(face, face + 1.2, s.Walls);
-			box(face + 1.2, face + t, s.Outside);
-		};
-		if (door > LooseShell::NoDoor * 0.5)
-		{
-			piece(-reach, reach, 0, high);
-			continue;
-		}
-		piece(-reach, door - half, 0, high);
-		piece(door + half, reach, 0, high);
-		piece(door - half, door + half, 212, high);
-	}
-	Hide(made);
-}
-
 /** Cedar 8, the first storey below the ledge: flats on the high side, a small office on the low one. */
 inline void CityLayout::BuildTiltedFlats()
 {
 	constexpr int K = TiltedStorey;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	Stage = Moment::After;
 	// The slab that came down from the storey above is the way in.
 	const auto above = [&](const Block& b)
@@ -130,30 +51,28 @@ inline void CityLayout::BuildTiltedFlats()
 	AddWalk(g, Region::Wreck, K, {{600, 900}, {600, 1085}, {480, 1035}, {-460, 1035}, {-700, 950}, {-1000, 900}, {-980, 700}, {-985, 40}, {-800, 40}, {-640, 40}, {-600, 560}, {-600, 300},
 		{980, 900}, {1000, 700}, {1000, 200}, {1000, -300}, {960, -520}, {960, -680}, {965, -890}, {375, -1085}, {250, -1000}, {90, -960}, {-120, -960}, {-330, -985}, {-560, -985}, {-1000, -900}, {-1000, -650}, {-1000, -300}, {-1000, -90}, {600, -300}, {600, -60}, {920, -60}, {60, -680}, {60, -480}});
 
-	RoomKit kit = KitFor(Region::Wreck, K);
 	// The living room swung back until it stands almost straight: one looks out of it at a building that leans.
-	LooseShell living{Rolled(Place(g, {0, 1098, 6}, 0.0), -14.5, 0.0), 700, 500, 260, {0, 0, 0, 0}, {250, 250, 190, 250}, 125, false, "WallpaperLeaves", "FloorOak", "BlockworkBare"};
+	BentRoom living{Rolled(Place(g, {0, 1098, 6}, 0.0), -14.5, 0.0), 700, 500, 260, {0, 0, 0, 0}, {250, 250, 190, 250}, 125, false, "WallpaperLeaves", "FloorOak", "PlasterPeeling",
+		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
 	living.At.Origin = living.At.ToWorld({0, -living.Deep * 0.5, 0});
 	living.Doors[0] = living.Doors[1] = living.Deep * 0.5 - 66;
 	living.Doors[2] = living.Doors[3] = None;
-	AddLooseShell(living, kit);
 	// The corridor rolled over: the floor and one wall are a gutter now.
-	LooseShell gutter{Rolled(Place(g, {-890, 365, 4}, 0.0), 0.0, 15.0), 230, 520, 236, {None, None, 0, 0}, {236, 236, 236, 236}, 216, true, "PaintSage", "CarpetHotel", "BlockworkBare"};
+	BentRoom gutter{Rolled(Place(g, {-890, 365, 4}, 0.0), 0.0, 15.0), 230, 520, 236, {None, None, 0, 0}, {236, 236, 236, 236}, 216, true, "PaintSage", "CarpetHotel", "PlasterPeeling",
+		-1200, 0, -400, 800, {true, false, false, false}, "FloorOak"};
 	gutter.At.Origin = gutter.At.ToWorld({-gutter.Wide * 0.5, 0, 0});
-	gutter.Doors[2] = gutter.Doors[3] = 0.0;
-	AddLooseShell(gutter, kit);
-	// The office twisted and slid on towards the low corner.
-	LooseShell office{Rolled(Place(g, {640, -880, 52}, 20.0 * DegToRad), 14.0, 0.0), 430, 380, 250, {-45, -45, None, None}, {236, 236, 236, 180}, 240, false, "PaintOffice", "CarpetOfficeTiles", "PlasterPeeling"};
-	AddLooseShell(office, kit);
-	// A piece of its slab broke off below the lower door: a step down, or people would not get past the edge.
-	const Frame step = Rolled(Place(g, {425, -1050, 0}, 8.0 * DegToRad), 3.0, 4.0);
-	const size_t broken = Blocks.size();
-	Add(step, {-62, -95, -4}, {62, 95, 22}, Surface::Concrete);
-	Hide(broken);
-	kit.Board("ConcreteFracture", step, {-62, -95, -4}, {62, 95, 21});
-	kit.Board("CarpetOfficeTiles", step, {-62, -95, 21}, {62, 95, 22});
-	for (const LooseShell* s : {&living, &gutter, &office})
+	// The office twisted and sank towards the low corner.
+	BentRoom office{Rolled(Place(g, {640, -880, 52}, 20.0 * DegToRad), 14.0, 0.0), 430, 380, 250, {-45, -45, None, None}, {236, 236, 236, 180}, 240, false, "PaintOffice", "CarpetOfficeTiles", "PlasterPeeling",
+		400, -1200, 1200, -400, {false, false, false, true}, "CarpetOfficeTiles"};
+	for (BentRoom* s : {&living, &gutter, &office})
 	{
+		TakeBent(K, *s);
+	}
+	RoomKit kit = KitFor(Region::Wreck, K);
+	uint64_t seed = 810;
+	for (const BentRoom* s : {&living, &gutter, &office})
+	{
+		AddBentRoom(K, *s, kit, seed++);
 		const bool along = s == &gutter;
 		const double line = along ? 55.0 : s == &living ? s->Doors[0] : -95.0, reach = (along ? s->Deep : s->Wide) * 0.5 - 30;
 		for (const double t : {-1.0, -0.4, 0.4, 1.0})
