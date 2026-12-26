@@ -220,6 +220,8 @@ private:
 	std::unordered_map<int64_t, std::vector<int>> Cells;
 };
 
+struct LooseShell; // in TiltLayout.h
+
 class CityLayout
 {
 public:
@@ -240,7 +242,7 @@ public:
 
 	/** The storeys that were laid out by hand. */
 	static constexpr int WakeStorey = 27, ListsStorey = 26, OfficeStorey = 24, HotelStorey = 22, FlatsStorey = 20, RestaurantStorey = 18, CrossingStorey = 16, RuinStorey = 14, ServerStorey = 12; // Birch
-	static constexpr int ColumnsStorey = 17, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9; // Cedar
+	static constexpr int ColumnsStorey = 17, BarStorey = 14, ShutRoomStorey = 11, ShopStorey = 10, LedgeStorey = 9, TiltedStorey = 8; // Cedar
 	static constexpr int UntouchedStorey = 6, QuietStorey = 4, DeckStorey = 2;                                    // Alder
 
 	std::vector<Block> Blocks;
@@ -497,6 +499,24 @@ public:
 		{18, Region::Alder, 16, 1, 200}, {17, Region::Alder, 15, 1, 200}, {16, Region::Alder, 14, 1, 200}, {15, Region::Alder, 13, 1, 200},
 		{LedgeStorey, Region::Alder, 7, 3, 0}};
 
+	/** The shaft in the frame of its tower: the inner faces of its walls. The landing lies before y = Front. */
+	struct LiftWell
+	{
+		static constexpr double West = 824, East = 1151, Front = 800, Back = 1151, Wall = 6, Middle = 988;
+		static constexpr double Doors[2] = {912, 1064};
+		static constexpr double Behind = 14; // so far the doors hang behind the face of the wall
+	};
+	/** A doorway into the shaft. */
+	struct LiftDoor
+	{
+		Frame At;    // the middle of its sill in the face of the wall, y towards whoever stands before it
+		int Storey;
+		int Lift;    // 0 or 1
+		double Open; // how far each of its two leaves is out of the way at first, cm
+		bool bOpens; // the player can pull it open. Its leaves are not among the boxes and models
+	};
+	std::vector<LiftDoor> LiftDoors;
+
 	/** Which standing tower a spot is in, or Region::Street. */
 	Region TowerAt(const Vec3& world, double margin = 1.0) const
 	{
@@ -542,6 +562,9 @@ private:
 	{
 		return (i == StairI[0] && j == StairJ[0]) || (i == StairI[1] && j == StairJ[1]);
 	}
+	/** Two lifts go up and down Birch, side by side in one shaft beside the landing of the second stair. */
+	static constexpr bool IsLiftTile(Region where, int k, int i, int j) { return where == Region::Birch && k < BirchStoreys && i == Tiles - 1 && j == Tiles - 1; }
+	static bool InLiftShaft(Region where, int k, const Vec3& p) { return where == Region::Birch && k < BirchStoreys && p.x > LiftWell::West - 26 && p.y > LiftWell::Front - 7; }
 	/** Tiles that join both stairs, the bridges and the wreck. Damage never removes them. */
 	static bool IsProtected(int i, int j)
 	{
@@ -1382,6 +1405,10 @@ private:
 	{
 		const auto within = [x, y](double x0, double y0, double x1, double y1) { return x > x0 && x < x1 && y > y0 && y < y1; };
 		if (x > -HalfWidth && y > -HalfWidth && x < HalfWidth && y < HalfWidth && IsStair(static_cast<int>((x + HalfWidth) / Tile), static_cast<int>((y + HalfWidth) / Tile)))
+		{
+			return WallUse::Shaft;
+		}
+		if (InLiftShaft(where, k, {x, y - 14.0, 0.0}))
 		{
 			return WallUse::Shaft;
 		}
@@ -2226,7 +2253,7 @@ private:
 		wall(true, 24, -in, NorthWall);
 		wall(true, EastWall, -in, NorthWall, -700, 130);
 		wall(true, EastWall, NorthWall, 400);
-		wall(true, EastWall, 400, in, 600, 130);
+		wall(true, EastWall, 400, 800, 600, 130);
 		const auto spot = [&](double x, double y) { return f.ToWorld({x, y, z}); };
 		Places.WakeUp = spot(640, 260);
 		Places.Corner = spot(555, -40);
@@ -2237,7 +2264,7 @@ private:
 		Places.AmbushDoor = spot(915, -700);
 		static constexpr double Ways[][2] = {
 			{640, 200}, {600, 0}, {600, -200}, {205, -200}, {-150, -200}, {-650, -200}, {205, -430}, {520, -640}, {760, -700}, {1010, -700},
-			{1010, -300}, {1010, 150}, {1010, 600}, {660, 600}, {600, 700}, {1010, -1000}, {300, -950}};
+			{1010, -300}, {1010, 150}, {1010, 600}, {1040, 740}, {660, 600}, {600, 700}, {1010, -1000}, {300, -950}};
 		for (const auto& way : Ways)
 		{
 			AddNode(spot(way[0], way[1]), Region::Birch, k);
@@ -2451,7 +2478,6 @@ private:
 		Add(bag, {-26, -13, 0}, {26, 13, 26}, Surface::Fabric);
 		AddLine(bag, {-22, 0, 27}, {20, 4, 35}, 1.4, Surface::Asphalt);
 		DressAs(Blocks.size() - 2, PropKind::Bag, bag, PropPaint::Mustard);
-		AddFire(g.ToWorld({930, 1040, 0}), 55);
 	}
 
 	/** The ways into Birch. Those into Alder lead through its long side wing, which is only built with the shells. */
@@ -3371,70 +3397,6 @@ private:
 		EmitTornEdges();
 	}
 
-	/** One room of 8 by 8 m that came to rest on its own. Its frame lies on the floor. What was pushed out of the break is torn to pieces. */
-	void EmitLooseRoom(const Frame& f, bool floor, bool torn)
-	{
-		const double top = StoreyHeight - SlabThickness;
-		LooseRooms.push_back({f, floor, torn});
-		if (torn)
-		{
-			// The half towards the towers held together, the outer one hangs from it in strips.
-			for (const double level : {0.0, StoreyHeight})
-			{
-				double y = -397.0;
-				while (y < 380.0)
-				{
-					const double wide = std::min(Rng.Range(90, 210), 397.0 - y), kept = Rng.Range(-60, 190), hangs = Rng.Range(120, 330), angle = Rng.Range(0.7, 1.5);
-					Add(f, {-397, y, level - SlabThickness}, {kept, y + wide, level}, Surface::DarkConcrete);
-					if (Rng.Chance(0.7))
-					{
-						Frame strip;
-						strip.Origin = f.ToWorld({kept - 4, y + wide * 0.5, level});
-						strip.X = f.X * Exact::Cos(angle) - f.Z * Exact::Sin(angle);
-						strip.Y = f.Y;
-						strip.Z = Cross(strip.X, strip.Y);
-						Add(strip, {0, -wide * 0.46, -SlabThickness}, {hangs, wide * 0.46, 0}, Surface::DarkConcrete);
-					}
-					for (int n = 0; n < 2; ++n)
-					{
-						const Vec3 from{kept - 20, y + wide * (0.3 + 0.4 * n), level - 12};
-						AddLine(f, from, from + Vec3{Rng.Range(60, 160), Rng.Range(-30, 30), Rng.Range(-110, 10)}, 1.6, Surface::Steel);
-					}
-					y += wide;
-				}
-			}
-			for (const double y : {-372.0, 372.0})
-			{
-				Add(f, {-397, y - 25, 0}, {-347, y + 25, top}, Surface::Concrete);
-			}
-			return;
-		}
-		if (floor)
-		{
-			Add(f, {-397, -397, -SlabThickness}, {397, 397, 0}, Surface::DarkConcrete);
-		}
-		Add(f, {-397, -397, top}, {397, 397, StoreyHeight}, Surface::DarkConcrete);
-		for (int n = 0; n < 4; ++n)
-		{
-			const double x = n % 2 == 0 ? -372 : 372, y = n / 2 == 0 ? -372 : 372;
-			Add(f, {x - 25, y - 25, 0}, {x + 25, y + 25, top}, Surface::Concrete);
-		}
-		for (int side = 0; side < 4; ++side)
-		{
-			for (int n = 0; n < 2; ++n)
-			{
-				if (Rng.Chance(0.35))
-				{
-					continue;
-				}
-				const double a = n * 397.0 - 397.0, b = a + 397.0, high = Rng.Range(40, 90), in = 372;
-				const Vec3 lo = side == West ? Vec3{-397, a, 0} : side == East ? Vec3{in, a, 0} : side == North ? Vec3{a, -397, 0} : Vec3{a, in, 0};
-				const Vec3 hi = side == West ? Vec3{-in, b, high} : side == East ? Vec3{397, b, high} : side == North ? Vec3{b, -in, high} : Vec3{b, 397, high};
-				Add(f, lo, hi, Surface::Concrete);
-			}
-		}
-	}
-
 	/**
 	 * Two thirds up the tower folded: the far side of storeys 12 and 13 was crushed, and what stood above slid back upright. One gets
 	 * down from the upper part to the lower one over a slab that hangs from its lowest floor, under the open sky.
@@ -3497,19 +3459,7 @@ private:
 		AddNode(from - Normalized(to - from) * 60.0, Region::Wreck, WreckHead);
 		AddNode(to + Normalized(to - from) * 60.0, Region::Wreck, K);
 
-		// What the crushed storeys became.
-		Random crushed(4212);
-		for (int n = 0; n < 70; ++n)
-		{
-			const Vec3 at{crushed.Range(-1180, 380), crushed.Range(-380, 1180), z + crushed.Range(-5, 30)};
-			if (Stands(Region::Wreck, K, static_cast<int>((at.x + HalfWidth) / Tile), static_cast<int>((at.y + HalfWidth) / Tile)) || (at.x > -1020 && at.x < 120 && at.y < 1000))
-			{
-				continue; // the ways across stay free
-			}
-			const double size = crushed.Range(25, 110);
-			const double tilt = crushed.Range(-0.7, 0.7), yaw = crushed.Range(0, 2.0 * Pi);
-			Add(Sloped(Wreck, at, yaw, tilt), {-size, -size * 0.7, -size * 0.14}, {size, size * 0.7, size * 0.14}, n % 5 == 0 ? Surface::DarkConcrete : Surface::Rubble);
-		}
+		CrushStoreys();
 	}
 
 	/** A slab between two places, level across. The surface is where the feet are. */
@@ -4535,6 +4485,7 @@ private:
 			FillHoles(Region::Alder, k, Surface::Rubble);
 		}
 
+		BuildLifts();
 		BuildWakeStorey();
 		BuildLists();
 		BuildOffice();
@@ -4545,6 +4496,7 @@ private:
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
+		BuildTiltedFlats();
 		BuildQuiet();
 		BuildParkingDeck();
 		BuildLobby();
@@ -4659,7 +4611,7 @@ private:
 		{
 			for (int j = 0; j < Tiles; ++j)
 			{
-				if (there[i][j] || !Stands(where, k, i, j) || IsWayHole(where, k, i, j) || (where != Region::Wreck && IsStair(i, j)))
+				if (there[i][j] || !Stands(where, k, i, j) || IsWayHole(where, k, i, j) || IsLiftTile(where, k, i, j) || (where != Region::Wreck && IsStair(i, j)))
 				{
 					continue;
 				}
@@ -4681,7 +4633,7 @@ private:
 		{
 			const Vec3 p = f.ToLocal(world);
 			return std::fabs(p.x) < edge && std::fabs(p.y) < edge && p.z > z + low && p.z < z + StoreyHeight - SlabThickness - 0.5
-				&& !(where != Region::Wreck && InStairwell(p, 8.0)) && Length(world - keep) > 70.0;
+				&& !(where != Region::Wreck && InStairwell(p, 8.0)) && !InLiftShaft(where, k, p) && Length(world - keep) > 70.0;
 		};
 		const auto goes = [&](const Block& b)
 		{
@@ -5006,8 +4958,8 @@ private:
 		AddWall(g, true, 0, 800, 1175);
 		AddWall(g, false, -400, 0, 1175, {{1010, 130}});
 		AddWall(g, true, 400, -1175, -400);
-		AddWall(g, false, 800, 400, 1175, {{1000, 130}});
-		AddWalk(g, Region::Birch, K, {{600, 600}, {545, 450}, {545, 352}, {880, 540}, {960, 700}, {1000, 880}, {870, 1090}, {620, 1105}, {330, 1105}, {150, 1110},
+		AddWall(g, false, 800, 400, 800, {{640, 130}});
+		AddWalk(g, Region::Birch, K, {{600, 600}, {545, 450}, {545, 352}, {880, 540}, {960, 700}, {1060, 730}, {640, 710}, {656, 880}, {656, 1000}, {640, 1105}, {330, 1105}, {150, 1110},
 			{470, 330}, {462, 190}, {470, 40}, {470, -150}, {480, -338}, {640, -338}, {760, 330}, {735, 200}, {820, 60}, {820, -110}, {820, -200}, {1010, -338}, {980, 180},
 			{300, 210}, {250, 60}, {250, -130}, {250, -290}, {1010, -480}, {930, -640}, {650, -620}, {560, -760}, {620, -960}, {900, -980}, {1010, -800}});
 		RoomKit kit = KitFor(Region::Birch, K);
@@ -5032,7 +4984,7 @@ private:
 		const Frame g = FloorOf(Region::Birch, K);
 		RemoveRamp(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{600, 110}});
-		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, false, 800, 400, 800);
 		AddWall(g, false, -200, 0, 1175);
 		AddWall(g, true, 0, -400, 400, {{106, 110}});
 		AddWall(g, false, 206, -1175, 0, {{-700, 110}, {-120, 110}});
@@ -5055,7 +5007,7 @@ private:
 		ClearFloor(Region::Birch, K);
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{600, 130}});
-		AddWall(g, false, 800, 400, 1175, {{800, 130}});
+		AddWall(g, false, 800, 400, 800, {{660, 130}});
 		AddWall(g, false, 800, -1175, 0, {{-850, 130}});
 		AddWall(g, true, 250, 806, 1175, {{895, 110}}, Surface::Glass); // the meeting rooms
 		AddWall(g, true, -350, 806, 1175, {{1070, 110}}, Surface::Glass);
@@ -5064,7 +5016,7 @@ private:
 		AddWall(g, true, 400, -1175, -406, {{-600, 130}});
 		AddWall(g, true, -400, -1175, -800, {{-985, 130}});
 		AddWalk(g, Region::Birch, K, {{600, 600}, {600, 440}, {600, 260}, {540, 0}, {540, -260}, {900, -290}, {900, -500}, {820, -700}, {500, -600}, {250, -600}, {200, -985}, {-200, -985},
-			{-540, -985}, {-600, -700}, {-650, -480}, {-650, -290}, {220, 260}, {-90, 240}, {-90, 0}, {-90, -260}, {220, -270}, {-400, -270}, {-400, 260}, {-730, 270}, {-730, 0}, {800, 700}, {800, 882}, {480, 882},
+			{-540, -985}, {-600, -700}, {-650, -480}, {-650, -290}, {220, 260}, {-90, 240}, {-90, 0}, {-90, -260}, {220, -270}, {-400, -270}, {-400, 260}, {-730, 270}, {-730, 0}, {660, 700}, {900, 710}, {660, 882}, {480, 882},
 			{110, 890}, {-190, 1000}, {-300, 1070}, {-500, 1070}, {-850, 940}, {-850, 700}, {-740, 500}, {1080, 200}, {1100, 640}, {-1080, -100}, {-1000, 400}, {1080, -700}, {1060, -900}, {850, -1060}, {560, -1060}});
 
 		// Outside the window is a fire, and the ceiling came down in front of it.
@@ -5102,7 +5054,7 @@ private:
 		AddWall(g, true, Gallery, RoomSide, 800, {{280, 110}, {600, 130}});
 		AddWall(g, false, 400, -1175, 0);
 		AddWall(g, false, 400, 400, Gallery, {{640, 110}});
-		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, false, 800, 400, 800);
 		// Bathrooms make every room a corner to look round.
 		AddWall(g, true, -920, RoomSide, 60);
 		AddWall(g, false, 60, -1175, -920);
@@ -5214,8 +5166,8 @@ private:
 		ClearFloor(Region::Birch, K, Birch.ToWorld(Spot(4, 3, K, 125, 120))); // the luggage stays
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{580, 110}});
-		AddWall(g, false, 800, 400, 1175, {{640, 130}}); // the way out from below the hanging slab
-		AddWall(g, true, 876, 400, 800);
+		AddWall(g, false, 800, 400, 800, {{712, 110}}); // the way out from the foot of the hanging slab
+		AddWall(g, true, 876, 400, 800, {{600, 130}}); // to the lifts
 		AddWall(g, true, 250, -800, 400, {{-600, 100}, {60, 110}});
 		AddWall(g, false, -794, 0, 250);
 		AddWall(g, false, -200, 250, 1175, {{390, 100}, {980, 110}});
@@ -5230,7 +5182,7 @@ private:
 		AddWall(g, false, 800, -1175, -480, {{-757, 110}});
 		AddWalk(g, Region::Birch, K, {{640, 600}, {580, 460}, {580, 330}, {580, 60}, {330, 60}, {190, 60}, {390, -130}, {390, -290}, {470, -540}, {580, -560}, {700, -560}, {900, -400}, {980, -270}, {980, -120}, {620, -120},
 			{310, -600}, {190, -600}, {125, -250}, {60, -250}, {-480, -985}, {-600, -760}, {-620, -560}, {-700, -460}, {-700, -330}, {-640, -260}, {-300, -260}, {-60, -250}, {-300, 120}, {-250, 270},
-			{-760, 220}, {-850, 340}, {-850, 470}, {-700, 600}, {-350, 700}, {-150, 950}, {-800, 950}, {1060, 160}, {980, 330}});
+			{-760, 220}, {-850, 340}, {-850, 470}, {-700, 600}, {-350, 700}, {-150, 950}, {-800, 950}, {1060, 160}, {980, 330}, {800, 600}, {960, 600}, {1064, 720}});
 
 		// Behind the kitchen everything burns.
 		AddCollapse(g, {730, -900, 0}, {900, -715, 0}, 521);
@@ -5238,6 +5190,17 @@ private:
 		AddFire(g.ToWorld({560, -980, 0}), 75);
 
 		DropSlab(K - 1, 400, -400);
+
+		// The slab that hangs down from the storey above reaches the floor before the wall of the lifts.
+		RemoveRamp(Region::Birch, K);
+		const Vec3 low = g.ToWorld({690, 1000, 0}), high = g.ToWorld({-6, 1000, StoreyHeight});
+		AddSlope(low, high, 165, Surface::DarkConcrete);
+		for (const double t : {0.08, 0.35, 0.65, 0.93})
+		{
+			AddNode(low + (high - low) * t, Region::Birch, K);
+		}
+		AddWalk(g, Region::Birch, K, {{745, 1000}, {712, 880}, {712, 720}});
+		AddNode(high + Birch.X * -80.0, Region::Birch, K + 1);
 		RoomKit kit = KitFor(Region::Birch, K);
 		Rooms::FurnishFlats(kit);
 	}
@@ -5250,7 +5213,7 @@ private:
 		const Frame g = FloorOf(Region::Birch, K);
 		AddWall(g, false, 400, 400, 1175, {{600, 130}});
 		AddWall(g, false, 800, -400, 0); // from 0 to 400 the wall of the stairs stands there already
-		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, false, 800, 400, 800);
 		// The kitchen stands in the middle: the guests' tables on both sides of it, and a short cut through it.
 		AddWall(g, false, -40, 330, 850, {{460, 120}});
 		AddWall(g, false, -520, 330, 850, {{720, 120}});
@@ -5551,7 +5514,7 @@ private:
 		{
 			Add(g, {x - 4, -80, 0}, {x + 4, 370, 0.5}, Surface::White);
 		}
-		AddCollapse(g, {920, 30, 0}, {1000, 230, 0}, 571);
+		AddBurstColumn(g, {960, 130, 0});
 		AddFire(g.ToWorld({1120, 130, 0}), 65);
 		AddFire(g.ToWorld({-60, 1120, 0}), 60);
 		AddCeilingLamp(g, -900, -230);
@@ -5942,6 +5905,14 @@ private:
 
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
+	void BuildLifts(); // in LiftLayout.h
+	void AddLooseShell(const LooseShell& s, RoomKit& kit); // in TiltLayout.h
+	void BuildTiltedFlats();
+	// The fold of the fallen tower, in TornFold.h
+	void CrushStoreys();
+	void DressFold();
+	void EmitLooseRoom(const Frame& f, bool floor, bool torn);
+	void AddBurstColumn(const Frame& g, const Vec3& foot);
 	void BuildStreet();
 	void CoverTowers();
 	void Hide(size_t from);
@@ -6087,3 +6058,6 @@ private:
 
 #include "StreetLayout.h"
 #include "TornLayout.h"
+#include "LiftLayout.h"
+#include "TiltLayout.h"
+#include "TornFold.h"

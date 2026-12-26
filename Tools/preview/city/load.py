@@ -29,7 +29,7 @@ import glb  # noqa: E402
 
 CACHE = pathlib.Path(os.environ.get("PEAK_PREVIEW_CACHE", pathlib.Path(tempfile.gettempdir()) / "peak_preview"))
 CORNERS_PER_GROUP = 8192  # foliage.MinVertsToSplitNode
-HEAVY_CELL, LIGHT_CELL, HEAVY_TRIANGLES = 2000.0, 7000.0, 2000  # the same as in PeakOutdoor.cpp
+HEAVY_CELL, LIGHT_CELL, HEAVY_TRIANGLES = 1000.0, 3500.0, 2000  # the same as in PeakOutdoor.cpp
 
 
 def scene_of(spot):

@@ -6,10 +6,40 @@
 
 namespace PeakCore
 {
+/** A column that was crushed at chest height and still stands: one box for bullets and people, the model shows the break. */
+inline void CityLayout::AddBurstColumn(const Frame& g, const Vec3& foot)
+{
+	const size_t made = Blocks.size();
+	Add(g, foot + Vec3{-25, -25, 0}, foot + Vec3{25, 25, StoreyHeight - SlabThickness}, Surface::Concrete);
+	Hide(made);
+	TornParts::Put(Outdoor, "Street/TornColumnBurst", TornParts::On(g, foot), 571u, 2u);
+}
+
 inline void CityLayout::TearOpen()
 {
 	using namespace TornParts;
 	const auto seedOf = [](const Vec3& at, int salt) { return SeedOf(Luck(at, salt), 5u); };
+
+	// What burns on a floor is charred boards and coals. The glowing box stays for the rules and is not drawn.
+	for (const Fire& fire : Fires)
+	{
+		bool lies = false;
+		for (Block& b : Blocks)
+		{
+			const Vec3 away = b.Box.Origin - fire.Position;
+			if (b.Material == Surface::Ember && b.Prop < 0 && b.Half.z < 7.1 && std::fabs(away.x) < fire.Size * 0.51 && std::fabs(away.y) < fire.Size * 0.51 && std::fabs(away.z) < 20.0)
+			{
+				Unseen = Unseen < 0 ? SetCount++ : Unseen;
+				b.Prop = Unseen;
+				lies = true;
+			}
+		}
+		if (lies)
+		{
+			const double size = fire.Size / 80.0;
+			Put(Outdoor, "Street/TornEmbers", On(Frame{fire.Position}, {0, 0, 0}, Luck(fire.Position, 61) * 2.0 * Pi), seedOf(fire.Position, 63), 2u, {size, size, 1.0});
+		}
+	}
 
 	// Pieces of floor that one walks on, and rubble where they run out on a floor.
 	struct End
@@ -41,6 +71,8 @@ inline void CityLayout::TearOpen()
 			}
 		}
 	}
+
+	DressFold();
 
 	// Where a floor stops, it is broken off. The outsides of the towers may have dressed some of these ends already.
 	std::vector<Vec3> dressed;
@@ -133,5 +165,13 @@ inline void CityLayout::TearOpen()
 		return fits < 0.66;
 	};
 	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), tooLow), Outdoor.end());
+
+	// Papers and folders lie on a floor, not in the air behind a break at the corner of a hole.
+	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), [&](const Placed& p)
+	{
+		double ground = 0.0;
+		return (std::strcmp(p.Model, "Street/TornPapers") == 0 || std::strcmp(p.Model, "Street/TornBinders") == 0)
+			&& !index.FindGround(p.At.Origin.x, p.At.Origin.y, p.At.Origin.z - 12.0, p.At.Origin.z + 12.0, ground);
+	}), Outdoor.end());
 }
 }

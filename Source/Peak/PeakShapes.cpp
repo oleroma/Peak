@@ -83,7 +83,7 @@ UStaticMesh* Build(const PeakCore::ShapeMesh& Source, bool bOneSlot)
 		if (Index < SlotCount)
 		{
 			const FName SlotName(*FString::Printf(TEXT("Finish%d"), Section.Slot));
-			Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, SlotName, SlotName));
+			Model->GetStaticMaterials().Add(FStaticMaterial(nullptr, SlotName));
 			Group = Description.CreatePolygonGroup();
 			SlotNames[Group] = SlotName;
 		}

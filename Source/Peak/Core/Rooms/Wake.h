@@ -288,11 +288,11 @@ inline void WakeGallery(RoomKit& r)
 	look.Walls = "PaintWarm";
 	look.Floor = "FloorTerrazzo";
 	look.Skirting = "PaintCharcoal";
-	r.Room(876, -1200, 1200, 1200, look);
+	r.Room(876, -1200, 1200, 800, look);
 	LineWindows(r, Way::South, -1200, 0, look.Walls);
-	LineWindows(r, Way::South, 400, 1200, look.Walls);
+	LineWindows(r, Way::South, 400, 800, look.Walls);
 	LineWindows(r, Way::East, 876, 1200, look.Walls);
-	for (const double y : {-1090.0, -910.0, -690.0, -510.0, -290.0, 510.0, 690.0, 910.0})
+	for (const double y : {-1090.0, -910.0, -690.0, -510.0, -290.0, 510.0, 690.0})
 	{
 		DressWindow(r, {1175, y, Way::South}, {"Interior/CurtainOpen", nullptr, {0.80, 0.78, 0.72}, true});
 	}
@@ -316,7 +316,6 @@ inline void WakeGallery(RoomKit& r)
 	r.On(table, "Interior/MagazinesPile", 2, 0, 59, 30);
 	r.Stand("Interior/LobbyChairB", 1118, -520, Way::South, -14);
 	r.Put("Props/Plant", 1130, -790, Way::South);
-	r.Put("Props/Plant", 1130, 800, Way::South);
 	r.Put("Props/Plant", 912, -1130, Way::South);
 	r.Stand("Interior/VendingMachine", 1010, -1168, Way::East);
 	r.Hang("Props/PictureMatterhorn", 882.5, -400, 166, Way::North);
@@ -360,10 +359,10 @@ inline void WakeLanding(RoomKit& r)
 	r.DoorLeaf("Interior/DoorFire", 876, 600, Way::South, false, 172, 130);
 	r.Hang("Interior/SignExitWall", 520, 406, 262, Way::East);
 	r.Hang("Interior/FireHoseCabinet", 869.5, 760, 110, Way::South);
-	r.Hang("Interior/LampWall", 869.5, 880, 188, Way::South);
-	r.Hang("Interior/DirectoryBoard", 869.5, 980, 155, Way::South);
+	r.Hang("Interior/LampWall", 799.5, 880, 188, Way::South);
+	r.Hang("Interior/DirectoryBoard", 799.5, 980, 155, Way::South);
 	r.Stand("Interior/BenchHall", 640, 1174, Way::West);
-	r.Put("Props/Plant", RoomKit::Tipped(r.At(790, 820, 17, Way::South, 30), 90));
+	r.Put("Props/Plant", RoomKit::Tipped(r.At(740, 850, 17, Way::South, 30), 90));
 	r.Put("Interior/PlasterChunks", 760, 800, Way::South, 30);
 	r.Put("Interior/ShoeLost", 700, 690, Way::South, 110);
 	r.Put("Interior/PapersLoose", 716, 500, Way::South, 60);
@@ -373,7 +372,7 @@ inline void WakeLanding(RoomKit& r)
 	ShakenWall(r, 560, 406, Way::East, 160, false);
 	r.OnWall("Marks/CrackA", 869.5, 700, 250, Way::South, 90, 150);
 	r.OnFloor("Marks/DirtFloor", 640, 640, 200, 200, 0, 0.6);
-	r.OnWall("Marks/SootFan", 869.5, 1060, 206, Way::South, 200, 250, 0.8);
+	r.OnWall("Marks/SootFan", 799.5, 1070, 206, Way::South, 200, 250, 0.8);
 }
 
 /** Everything on the top floor. */

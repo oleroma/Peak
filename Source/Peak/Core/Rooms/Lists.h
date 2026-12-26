@@ -108,22 +108,16 @@ inline void SiteLanding(RoomKit& r)
 	r.Stand("Interior/StudWallHalf", r.At(1088.5, 400, 0, Way::East), {1, 1, 1}, {0.683, 1, 1});
 
 	r.OnFloor("Marks/SprayArrow", 545, 505, 120, 60, -90, 0.9, 1.0, {1.0, 0.42, 0.10});
-	r.OnWall("Marks/SprayTallyFive", 662, 794, 150, Way::West, 48, 48, 0.9, 1.0, {0.85, 0.16, 0.08});
-	r.OnWall("Marks/SprayTallyThree", 706, 794, 149, Way::West, 40, 48, 0.9, 1.0, {0.85, 0.16, 0.08});
+	r.OnWall("Marks/SprayTallyFive", 735, 794, 150, Way::West, 48, 48, 0.9, 1.0, {0.85, 0.16, 0.08});
+	r.OnWall("Marks/SprayTallyThree", 776, 794, 149, Way::West, 40, 48, 0.9, 1.0, {0.85, 0.16, 0.08});
 	const Frame wall = r.At(500, 794 - RoomKit::Sheet, 188, Way::West);
 	r.Figures(26, wall, 58, {0.09, 0.11, 0.14}, 0.95);
 
 	r.Stand("Interior/GypsumStack", 1086, 545, Way::South);
-	r.Stand("Interior/GypsumLeaning", 780, 794 - RoomKit::Sheet, Way::West, 0);
-	for (int n = 0; n < 3; ++n)
-	{
-		r.Put("Interior/DoorPanelWhite", RoomKit::Tipped(r.At(918 - n * 2.0, 794 - 31 - n * 5.0, RoomKit::Ground, Way::West, 0), 6.0));
-	}
 	r.Stand("Interior/LadderAluminium", RoomKit::Tipped(r.At(1140, 700, RoomKit::Ground, Way::South, 0), 9.0));
 	r.Stand("Interior/BucketsShut", 1112, 452, Way::South, 20);
 	r.Put("Interior/BucketFiller", 968, 690, Way::West, 30);
-	r.Put("Interior/BroomPlastic", RoomKit::Tipped(r.At(842, 768, RoomKit::Ground, Way::West), 0));
-	r.Hang("Interior/HelmetsHung", 590, 794, 176, Way::West);
+	r.Put("Interior/BroomPlastic", RoomKit::Tipped(r.At(752, 768, RoomKit::Ground, Way::West), 0));
 	r.Put("Interior/CableReel", 706, 444, Way::East, 24);
 	r.Put("Interior/CableOrange", 700, 330, Way::East, 70);
 	r.Put("Interior/TrowelSteel", 1060, 500, Way::South, 60);
@@ -133,7 +127,6 @@ inline void SiteLanding(RoomKit& r)
 	r.OnFloor("Marks/DustSpread", 1010, 500, 230, 200, 40, 0.8);
 	r.OnFloor("Marks/DirtFloor", 640, 600, 260, 200, 10, 0.8);
 	r.OnFloor("Marks/CrumbsScatter", 900, 730, 150, 110, 70, 0.8);
-	r.OnWall("Marks/ScuffsA", 830, 794, 60, Way::West, 120, 80, 0.7);
 }
 
 /** The hall: a table for those who asked the questions, and everybody else opposite it with the lamp in their eyes. */
@@ -256,24 +249,15 @@ inline void StretcherRow(RoomKit& r)
 	r.Put("Interior/BlanketThrown", r.At(354, 930, RoomKit::Ground + 19, Way::East, 20), {0.62, 0.66, 0.74});
 	r.Put("Interior/BlanketFolded", r.At(242, 985, RoomKit::Ground + 19.5, Way::East, 2));
 	r.Put("Interior/BlanketFolded", r.At(130, 985, RoomKit::Ground + 19.5, Way::East, -2), {0.85, 0.85, 0.9});
-	r.Stand("Interior/Wheelchair", 742, 900, Way::West, 16);
-	r.Stand("Interior/CrateGreenOpen", 1122, 1096, Way::South, 4);
-	r.Put("Interior/MedicalBox", r.At(1120, 906, RoomKit::Ground, Way::South, 12));
-	r.Put("Interior/MedicalBox", r.At(1122, 908, RoomKit::Ground + 9.9, Way::South, 4));
-	r.Put("Interior/JerrycanGreen", 1146, 1010, Way::South, -8);
+	r.Stand("Interior/Wheelchair", 738, 1010, Way::West, 16);
 	r.Put("Interior/ClipboardNames", r.At(690, 1150, 93, Way::West, 14));
 	FloodFloor(r, 62, 1120, Way::North, 7, 6);
 	r.Put("Interior/CableOrange", 180, 1140, Way::West, 0);
-	r.OnFloor("Marks/DustFootprints", 760, 1080, 100, 250, 84, 0.8);
-	r.OnFloor("Marks/DirtFloor", 960, 1000, 260, 260, 60, 0.9);
+	r.OnFloor("Marks/DustFootprints", 660, 1080, 100, 250, 84, 0.8);
 	r.OnFloor("Marks/DustSpread", 480, 1130, 240, 120, 10, 0.7);
-	for (const double x : {110.0, 290.0, 510.0, 690.0, 910.0, 1090.0})
+	for (const double x : {110.0, 290.0, 510.0, 690.0})
 	{
 		DressWindow(r, {x, 1175, Way::West}, {nullptr, nullptr, {1, 1, 1}, false, "ConcreteFair"});
-	}
-	for (const double y : {910.0, 1090.0})
-	{
-		DressWindow(r, {1175, y, Way::South}, {nullptr, nullptr, {1, 1, 1}, false, "ConcreteFair"});
 	}
 	for (const double y : {510.0, 690.0})
 	{
@@ -329,10 +313,10 @@ inline void FurnishLists(RoomKit& r)
 	const RoomLook look = SiteLook();
 	r.Room(400, 400, 1200, 800, look);
 	r.Room(0, -400, 1200, 400, look);
-	r.Room(0, 800, 1200, 1200, look);
+	r.Room(0, 800, 800, 1200, look); // beyond it is the shaft of the lifts
 	r.Room(400, -1200, 1200, -400, look);
-	LineWindows(r, Way::South, -1200, 1200, look.Bare);
-	LineWindows(r, Way::West, 0, 1200, look.Bare);
+	LineWindows(r, Way::South, -1200, 800, look.Bare);
+	LineWindows(r, Way::West, 0, 800, look.Bare);
 	LineWindows(r, Way::East, 400, 1200, look.Bare);
 	r.DoorFrames(400, -410, 1200, 810, "Interior/DoorFrameSteel", nullptr);
 

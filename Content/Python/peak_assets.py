@@ -279,7 +279,9 @@ def build_model(graph, cut_out=False):
     tinted = graph.node(unreal.MaterialExpressionStaticSwitchParameter, parameter_name="TintPerInstance", default_value=False)
     graph.link(own, tinted, "True", "A")
     graph.link(graph.constant(1.0, 1.0, 1.0), tinted, "False", "B")
-    base = graph.code("return Texel * Tint * Own;", "FLOAT3", Texel=(colour, "RGB"), Tint=graph.mask(graph.vector("Tint", (1.0, 1.0, 1.0, 1.0)), "rgb"), Own=tinted)
+    base = graph.code(peak_surface.LIFT_DARK, "FLOAT3", Plain=graph.code("return Texel * Tint * Own;", "FLOAT3", Texel=(colour, "RGB"),
+                                                                        Tint=graph.mask(graph.vector("Tint", (1.0, 1.0, 1.0, 1.0)), "rgb"), Own=tinted),
+                      Lift=graph.scalar("Lift", 0.0))
     rest = graph.code("return float3(lerp(1.0, Orm.r, Occlusion), saturate(Orm.g * Roughness), saturate(Orm.b * Metallic));", "FLOAT3",
                       Orm=(orm, "RGB"), Occlusion=graph.scalar("Occlusion", 1.0), Roughness=graph.scalar("Roughness", 1.0),
                       Metallic=graph.scalar("Metallic", 1.0))
@@ -354,7 +356,7 @@ def build_mark_cover(graph):
     peak_marks.build_cover(graph)
 
 
-MASTER_BUILDERS = {"M_RealModel": (4, build_model), "M_RealModelCutOut": (4, build_model_cut_out), "M_RealSurface": (4, build_surface), "M_RealStreet": (3, build_street),
+MASTER_BUILDERS = {"M_RealModel": (5, build_model), "M_RealModelCutOut": (5, build_model_cut_out), "M_RealSurface": (4, build_surface), "M_RealStreet": (3, build_street),
                    "M_RealFlames": (2, build_flames), "M_RealSmoke": (1, build_smoke),
                    "M_RealMark": (1, build_mark), "M_RealMarkCover": (1, build_mark_cover)}
 MADE = {}
@@ -478,7 +480,7 @@ def model_material(entry, name, given, own, folder):
     scalars = {"Occlusion": given.get("occlusion", own.get("occlusion", 1.0)) if has_orm else 0.0,
                "Roughness": given.get("roughness", own.get("roughness", 1.0 if has_orm else 0.7)),
                "Metallic": given.get("metallic", own.get("metallic", 1.0 if has_orm else 0.0)),
-               "NormalStrength": given.get("normal_strength", 1.0)}
+               "NormalStrength": given.get("normal_strength", 1.0), "Lift": peak_surface.lift_of(entry)}
     in_alpha = given.get("mask") == "alpha" or (own.get("cut_out", False) and "mask" not in given)
     cut_out = in_alpha or "mask" in given
     vectors = {"Tint": given.get("tint", own.get("tint", (1.0, 1.0, 1.0))), "Emissive": glow}
@@ -711,6 +713,8 @@ def signature_of(entry):
     recipe = f"{VERSION}.{MESH_VERSION}" if entry["kind"] == "static_mesh" else VERSION
     if entry["kind"] == "static_mesh" and peak_surface.is_rained(entry):
         recipe += " rained on"
+    if peak_surface.lift_of(entry):
+        recipe = f"{recipe} lifted {peak_surface.lift_of(entry)}"
     return digest(recipe, kept, sorted((file["path"], file["sha256"]) for file in files))
 
 

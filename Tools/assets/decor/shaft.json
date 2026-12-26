@@ -1,0 +1,215 @@
+{
+ "sources": {},
+ "models": {
+  "ShaftPortal": {
+   "from": "own",
+   "shape": "portal",
+   "texture": 1024,
+   "anchor": "keep",
+   "sight": 3000,
+   "solid": [
+    [
+     "Steel",
+     [
+      -67,
+      0,
+      0
+     ],
+     [
+      -55,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      55,
+      0,
+      0
+     ],
+     [
+      67,
+      6,
+      227
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -55,
+      0,
+      215
+     ],
+     [
+      55,
+      6,
+      227
+     ]
+    ]
+   ],
+   "note": "Wall at y = 0 and 12 thick. Needs a hole of 114 x 217 in it."
+  },
+  "ShaftLeafLeft": {
+   "from": "own",
+   "shape": "leaf_left",
+   "texture": 1024,
+   "anchor": "keep",
+   "sight": 10500,
+   "note": "One of the two doors, shut. Its face is at y = 0: place it 14 behind the wall. Open it by moving it along x."
+  },
+  "ShaftLeafRight": {
+   "from": "own",
+   "shape": "leaf_right",
+   "texture": 1024,
+   "anchor": "keep",
+   "sight": 10500,
+   "note": "The other one."
+  },
+  "ShaftWell": {
+   "from": "own",
+   "shape": "well",
+   "texture": 1024,
+   "anchor": "keep",
+   "sight": 10500,
+   "note": "One storey of rails, brackets, beams and cables for two lifts, 326 wide and 345 deep. x = 0 is halfway between the two doors, 152 apart."
+  },
+  "ShaftRopes": {
+   "from": "own",
+   "shape": "ropes",
+   "texture": 256,
+   "anchor": "keep",
+   "sight": 10500
+  },
+  "ShaftRopesTorn": {
+   "from": "own",
+   "shape": "ropes_torn",
+   "texture": 256,
+   "anchor": "keep",
+   "sight": 6000
+  },
+  "ShaftCar": {
+   "from": "own",
+   "shape": "car",
+   "texture": 1024,
+   "anchor": "keep",
+   "sight": 10500,
+   "solid": [
+    [
+     "Steel",
+     [
+      -66,
+      -160,
+      -6
+     ],
+     [
+      66,
+      -20,
+      0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -160,
+      0
+     ],
+     [
+      -64,
+      -20,
+      230
+     ]
+    ],
+    [
+     "Steel",
+     [
+      64,
+      -160,
+      0
+     ],
+     [
+      66,
+      -20,
+      230
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -160,
+      0
+     ],
+     [
+      66,
+      -158,
+      230
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -22,
+      0
+     ],
+     [
+      66,
+      -20,
+      230
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -66,
+      -160,
+      227
+     ],
+     [
+      66,
+      -20,
+      230
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -69,
+      -97,
+      256
+     ],
+     [
+      69,
+      -83,
+      274
+     ]
+    ]
+   ],
+   "note": "A car from outside, for looking down onto it. Its floor at z = 0."
+  },
+  "ShaftLamp": {
+   "from": "own",
+   "shape": "lamp",
+   "texture": 256,
+   "anchor": "wall",
+   "sight": 10500,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.5,
+      0.45,
+      0.4
+     ],
+     "roughness": 0.4,
+     "glow": [
+      9.0,
+      6.2,
+      3.2
+     ]
+    }
+   }
+  }
+ }
+}
