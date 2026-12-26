@@ -83,7 +83,8 @@ MODELS = {
     "Extinguisher": dict(source="extinguisher", file="korean_fire_extinguisher_01_1k.gltf", tris=2500, size=512, rules={"glass": "drop"}, body=lambda a, b: a[0] > -10 and b[0] < 10, stand=lambda a, b: b[2] < 20),
     "ServerRack": dict(source="rack", file="rack.glb", tris=8000, size=1024),
     "PoolTable": dict(source="pool", file="scene.gltf", tris=6000, size=1024, body=lambda a, b: True, stand=lambda a, b: a[2] > 118),  # its cue hangs in the air
-    "Suitcase": dict(source="suitcase", file="scene.gltf", tris=4000, size=512, drop=r"^Sweep_2|^Cube_Mat", recolour={"Mat.1": (0.018, 0.026, 0.045, 1.0)}),
+    "Suitcase": dict(source="suitcase", file="scene.gltf", tris=4000, size=512, drop=r"^Sweep_2|^Cube_Mat", recolour={"Mat.1": (0.018, 0.026, 0.045, 1.0)},
+                     finish=dict(tint=[1.6, 1.6, 1.6], roughness=5.0, tinted=True)),  # the plastic of the source is dark and as smooth as a mirror: in a dim room it is black,
     "Locker": dict(source="locker", file="sf_locker.gltf", tris=3500, size=1024),
     "CarSedan": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=20000, size=512, car=True),
     "CarSedanOpen": dict(source="sedan", file="generic_sedan_car.glb", yaw=90, tris=11000, size=512, car=True, recolour=BRIGHT, metal=1.0, sheen=0.3),
@@ -369,6 +370,8 @@ def convert(name, how):
     if {s for _, s in groups} - set(slots):
         for slot in {s for _, s in groups} - set(slots):
             materials[slot] = files
+    for entry in materials.values():
+        entry.update(how.get("finish", {}))
     if how.get("extra"):
         import props_shapes
 
