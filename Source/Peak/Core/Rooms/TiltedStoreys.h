@@ -24,7 +24,7 @@ inline constexpr Strewn
 	OfClinic{{"Interior/MedicineSpilled", "Interior/Gloves", "Interior/TowelDropped", "Interior/ClipboardList", "Interior/MailPile", "Interior/CeilingPanelBroken"}},
 	OfLaundry{{"Interior/ClothesHeap", "Interior/TowelDropped", "Interior/JeansDropped", "Interior/ShirtDropped", "Interior/SocksPair", "Interior/HoodieFloor"}},
 	OfChildren{{"Interior/ToyCars", "Interior/BlocksWooden", "Interior/ShoesChild", "Interior/DrawingsChild", "Interior/BookOpen", "Interior/CushionPattern"}},
-	OfStores{{"Interior/BricksLoose", "Interior/CableOrange", "Interior/SprayCans", "Interior/TrowelSteel", "Interior/Newspaper", "Interior/DustHeap"}},
+	OfStores{{"Interior/BricksLoose", "Interior/CableOrange", "Interior/PlasterPileSmall", "Interior/DustHeap", "Interior/BattensPile", "Interior/CeilingPanelsFallen"}},
 	OfSchool{{"Interior/BooksFallen", "Interior/NotebookPen", "Interior/BookOpen", "Interior/HoodieFloor", "Interior/MailPile", "Interior/Headphones"}},
 	OfGym{{"Interior/TowelDropped", "Interior/ShoesSport", "Interior/SportsBag", "Interior/Headphones", "Interior/BottleWater", "Interior/HoodieFloor"}};
 
