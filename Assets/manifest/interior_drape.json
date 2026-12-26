@@ -10,23 +10,23 @@
   "files": [
    {
     "path": "Interior/CurtainLeanIn/CurtainLeanIn.glb",
-    "sha256": "685537f8aec2a6dc382cd5723fb594b9d25177d36298fc0eaaaa9865e6ab80d4",
-    "bytes": 142940
+    "sha256": "12f0de288acb91cbfb3b4a0c8af11b5c152a3093553a13000538ebc4ae080f0b",
+    "bytes": 143540
    },
    {
     "path": "Interior/CurtainLeanIn/CurtainLeanIn_normal.jpg",
-    "sha256": "31f43ed48b75c62aea0291201a4d9c6aa19012dfdba81453bca3a2f66c0c9d79",
-    "bytes": 199992
+    "sha256": "efa4f07695bbf00daefb8d8511c4a750efb9fb6402fad3dda8a3dd8ed788f305",
+    "bytes": 158815
    },
    {
     "path": "Interior/CurtainLeanIn/CurtainLeanIn_color.jpg",
-    "sha256": "911b78fa2a479faaea8b082c44f3fa89d80494bfc06343547ed1c1d0f6a0c093",
-    "bytes": 124959
+    "sha256": "66eef7b10217629cbf4fcbedf7610c993da0f6cbda39e87feef175487fb7aed2",
+    "bytes": 133637
    },
    {
     "path": "Interior/CurtainLeanIn/CurtainLeanIn_orm.jpg",
-    "sha256": "2bf707d4ec60c4c6641d1fb14612cb9dba5454611dfe269b6a15493c6feb8120",
-    "bytes": 80160
+    "sha256": "3be8884b83ab3fe8157b12e6eb240b67a1a2bb39492d408a96421088eebb0afd",
+    "bytes": 74922
    }
   ],
   "main": "Interior/CurtainLeanIn/CurtainLeanIn.glb",
@@ -53,16 +53,89 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 4969,
+  "triangles": 5037,
   "box_cm": [
    [
-    -45.2,
-    0.4,
-    2.6
+    -40.2,
+    0.6,
+    0.5
    ],
    [
-    42.1,
-    31.9,
+    73.1,
+    23.6,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainLeanInTorn",
+  "kind": "static_mesh",
+  "title": "Curtain in a leaning room, on its wall, half torn off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainLeanInTorn/CurtainLeanInTorn.glb",
+    "sha256": "0d1437f49e4d029d089286a3d731b4f8e2775be8af334cd5d3b955c0bdb7f503",
+    "bytes": 114952
+   },
+   {
+    "path": "Interior/CurtainLeanInTorn/CurtainLeanInTorn_normal.jpg",
+    "sha256": "5830b0909fdc445e371db1205a0dd905bd7e89dd60c4cd4d33cf1ae2caedcc03",
+    "bytes": 159534
+   },
+   {
+    "path": "Interior/CurtainLeanInTorn/CurtainLeanInTorn_color.jpg",
+    "sha256": "0eded665cb2555ad770a49318f0ff9a8913e905b26de9e588b67febcf51813c5",
+    "bytes": 132416
+   },
+   {
+    "path": "Interior/CurtainLeanInTorn/CurtainLeanInTorn_orm.jpg",
+    "sha256": "81bb00721543d9de8327e912cf5d638291df18febc35e131f38b3fadb0f9ed7a",
+    "bytes": 64733
+   }
+  ],
+  "main": "Interior/CurtainLeanInTorn/CurtainLeanInTorn.glb",
+  "materials": {
+   "CurtainLeanInTorn": {
+    "normal": "Interior/CurtainLeanInTorn/CurtainLeanInTorn_normal.jpg",
+    "color": "Interior/CurtainLeanInTorn/CurtainLeanInTorn_color.jpg",
+    "orm": "Interior/CurtainLeanInTorn/CurtainLeanInTorn_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4431,
+  "box_cm": [
+   [
+    -71.9,
+    0.5,
+    0.6
+   ],
+   [
+    115.2,
+    14.0,
     298.4
    ]
   ],
@@ -83,23 +156,23 @@
   "files": [
    {
     "path": "Interior/CurtainLeanOut/CurtainLeanOut.glb",
-    "sha256": "c7a9740c64581632e21b4163de977726e00744b96c9bb3c6c25fd7f3a697a25f",
-    "bytes": 150744
+    "sha256": "81e97b7d1a2f71f3c8da7f27da950f7343fff40ccef5d4dddea62bb0bc70fef4",
+    "bytes": 143316
    },
    {
     "path": "Interior/CurtainLeanOut/CurtainLeanOut_normal.jpg",
-    "sha256": "394f894d8eccd1bedf3d86832b090cb79c984d87474b59988eb45c88aebbc620",
-    "bytes": 208353
+    "sha256": "95d35c9f28a6a58585889e04b978ab4768c96accd83058a292b28730fd73694b",
+    "bytes": 149226
    },
    {
     "path": "Interior/CurtainLeanOut/CurtainLeanOut_color.jpg",
-    "sha256": "83597eebcbcf856c0ab2e915da866ea2fe94811df5f1b4dca5b109121f6885c2",
-    "bytes": 122747
+    "sha256": "925af5d1b016ff51c61429a2ae42e42bcbb5bc3fd4491148a92365c33ffd5224",
+    "bytes": 133976
    },
    {
     "path": "Interior/CurtainLeanOut/CurtainLeanOut_orm.jpg",
-    "sha256": "de3acb1a54de218e99db064184fcb3a31becc0c5e1077b78858fc0060500d2f7",
-    "bytes": 82333
+    "sha256": "239ad5e819bdb25be2ed06e97a8d4bd689a60d9f452b82766e295d8590b002e9",
+    "bytes": 72318
    }
   ],
   "main": "Interior/CurtainLeanOut/CurtainLeanOut.glb",
@@ -126,16 +199,89 @@
    0.15
   ],
   "max_texture": 1024,
-  "triangles": 4883,
+  "triangles": 5010,
   "box_cm": [
    [
-    -25.2,
-    2.5,
+    -37.2,
+    0.9,
     2.2
    ],
    [
-    37.2,
-    76.9,
+    70.4,
+    52.0,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainLeanOutTorn",
+  "kind": "static_mesh",
+  "title": "Curtain in a leaning room, off its wall, half torn off",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn.glb",
+    "sha256": "ac550c210ab550bc68bbdb5b2ff69447f9b16430ba87571d2156ec02eeb40291",
+    "bytes": 124072
+   },
+   {
+    "path": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn_normal.jpg",
+    "sha256": "5133b4584933adca9d296d9bef49e188062122749479a797e5f37bea24e3d80a",
+    "bytes": 165487
+   },
+   {
+    "path": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn_color.jpg",
+    "sha256": "66e29ef33c50df3244d9702e68af35d2066469554142da6390994a754c9111d4",
+    "bytes": 136832
+   },
+   {
+    "path": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn_orm.jpg",
+    "sha256": "cff5bf2936a3bc13c19f2703ed54ad924007666d39995304c303fbdacf544117",
+    "bytes": 71895
+   }
+  ],
+  "main": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn.glb",
+  "materials": {
+   "CurtainLeanOutTorn": {
+    "normal": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn_normal.jpg",
+    "color": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn_color.jpg",
+    "orm": "Interior/CurtainLeanOutTorn/CurtainLeanOutTorn_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4548,
+  "box_cm": [
+   [
+    -25.8,
+    1.6,
+    1.1
+   ],
+   [
+    91.2,
+    59.6,
     298.4
    ]
   ],

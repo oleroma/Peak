@@ -48,6 +48,22 @@
    "anchor": "keep",
    "texture": 1024,
    "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainLeanOutTorn": {
+   "from": "own",
+   "shape": "lean_out_torn",
+   "title": "Curtain in a leaning room, off its wall, half torn off",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainLeanInTorn": {
+   "from": "own",
+   "shape": "lean_in_torn",
+   "title": "Curtain in a leaning room, on its wall, half torn off",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
   }
  }
 }

@@ -17,7 +17,7 @@ inline void TiltedCurtains(RoomKit& r, Way in, std::initializer_list<double> win
 	const double slope = -level.X.z, side = slope < 0 ? -1.0 : 1.0; // to which end they slid
 	const bool steep = std::fabs(slope) > 0.2, off = level.Y.z < 0; // off the wall that leans over them
 	const char* const whole = steep ? (off ? "Interior/CurtainSlidOutA" : "Interior/CurtainSlidInA") : (off ? "Interior/CurtainLeanOut" : "Interior/CurtainLeanIn");
-	const char* const hurt = steep ? (off ? "Interior/CurtainSlidOutB" : "Interior/CurtainSlidInB") : whole;
+	const char* const hurt = steep ? (off ? "Interior/CurtainSlidOutB" : "Interior/CurtainSlidInB") : (off ? "Interior/CurtainLeanOutTorn" : "Interior/CurtainLeanInTorn");
 	for (const double at : windows)
 	{
 		const double kind = r.Some(0.0, 1.0), first = r.Some(0.85, 1.15), second = r.Some(0.8, 1.05), apart = r.Some(62.0, 96.0), high = r.Some(0.97, 1.0);
@@ -28,13 +28,17 @@ inline void TiltedCurtains(RoomKit& r, Way in, std::initializer_list<double> win
 			r.Put(model, f, tint, {side * wide, 1, high});
 		};
 		const double middle = Dot(r.At(alongX ? at : wall, alongX ? wall : at, 0.0, in).Origin - level.Origin, level.X);
-		if (kind < 0.75)
+		if (kind < 0.2)
 		{
-			hang(kind < 0.2 ? hurt : whole, middle + side * 58.0, first);
+			continue; // torn down altogether
 		}
-		if (kind > 0.35)
+		if (kind < 0.7)
 		{
-			hang(hurt, middle + side * (58.0 - apart), second);
+			hang(whole, middle + side * 52.0, first);
+		}
+		if (kind > 0.5)
+		{
+			hang(kind > 0.84 || steep ? hurt : whole, middle + side * (kind > 0.7 ? 40.0 : 52.0 - apart), second);
 		}
 	}
 }

@@ -14,8 +14,10 @@ HIGH = 297.0
 home_shapes.RAIL = HIGH  # for the rings
 
 
-def _fallen(seed, along, out, wide=46.0, cloth=132.0, long=290.0, folds=6, lost=(), reach=0.0, frames=70, tris=3600):
-    """`wide` of rail is what the rings still take, `lost` the rings (0 to `folds`) that gave way, `reach` how far the first one stayed behind."""
+def _fallen(seed, along, out, wide=46.0, cloth=132.0, long=290.0, folds=6, lost=(), reach=0.0, frames=70, tris=3600, soft=False):
+    """`wide` of rail is what the rings still take, `lost` the rings (0 to `folds`) that gave way, `reach` how far the first one stayed behind.
+    `soft`: heavier cloth in a few round folds, without the small crumples."""
+    rough = 0.4 if soft else 1.0
     s = Soft(seed, False)
     r = np.random.default_rng(seed)
     cell = 3.6
@@ -32,8 +34,8 @@ def _fallen(seed, along, out, wide=46.0, cloth=132.0, long=290.0, folds=6, lost=
     way = np.array([along, out, -1.0]) / np.linalg.norm([along, out, -1.0])
     wave = np.sin(2 * np.pi * k * folds) * full * (0.8 + 0.2 * np.sin(k * 9 + seed))
     # It starts almost where it will hang, a little ragged, so that no two folds are alike.
-    P = np.stack([np.broadcast_to(x, u.shape), home_shapes.OUT + wave + 1.6 * waves(u.shape, 8, seed), top - v], -1)
-    P[..., 0] += v * along * 0.95 + 1.5 * waves(u.shape, 12, seed + 1)
+    P = np.stack([np.broadcast_to(x, u.shape), home_shapes.OUT + wave + 1.6 * rough * waves(u.shape, 8, seed), top - v], -1)
+    P[..., 0] += v * along * 0.95 + 1.5 * rough * waves(u.shape, 12, seed + 1)
     P[..., 1] = np.maximum(P[..., 1] + v * max(out, -0.02) * 0.95, 2.0 + 0.4 * np.sin(k * 50))
     pins = np.zeros(u.shape)
     for n in rings:
@@ -45,11 +47,11 @@ def _fallen(seed, along, out, wide=46.0, cloth=132.0, long=290.0, folds=6, lost=
     scene = bpy.context.scene
     was = tuple(scene.gravity)
     scene.gravity = tuple(9.81 * way * (1, -1, 1))
-    P = settle(P, _quads(ny, nx, True), rest=np.stack([u, 0 * u, -v], -1), frames=frames, pins=pins, gap=0.5, apart=0.6, bend=0.9, damp=12, air=5.0, quality=6,
+    P = settle(P, _quads(ny, nx, True), rest=np.stack([u, 0 * u, -v], -1), frames=frames, pins=pins, gap=0.5, apart=0.6, bend=6.0 if soft else 0.9, damp=12, air=5.0, quality=6,
                solids=[stop_box((-400, -30, floor - 40), (400, 0.6, 330), 0), stop_box((-400, -30, floor - 30), (400, 400, floor + 0.2), 0)])
     scene.gravity = was
     s.cloth(finer(P, 1), np.stack([finer(u, 1), finer(v, 1)], -1), "drape", 0.5, tris, detail=1, shift=(0, 0),
-            rough=lambda n: 0.12 * creases(n, 46, seed, 0.25, stretch=2.5, turn=1.2) + 0.05 * waves(n, 18, seed + 1, stretch=2))
+            rough=lambda n: (0.04 if soft else 0.12) * creases(n, 46, seed, 0.25, stretch=2.5, turn=1.2) + 0.05 * waves(n, 18, seed + 1, stretch=2))
     for n in rings:
         curtain_ring(s, float(at[n]), home_shapes.OUT, top)
     return s, {"drape": DRAPE, "metal": BLACK_STEEL}, (1024, 1024)
@@ -75,8 +77,16 @@ def slid_in_b(tex):
 
 
 def lean_out(tex):
-    return _fallen(705, GENTLE, GENTLE, wide=50, long=288)
+    return _fallen(705, GENTLE, GENTLE, wide=74, cloth=150, long=288, folds=5, soft=True)
+
+
+def lean_out_torn(tex):
+    return _fallen(708, GENTLE, GENTLE, wide=96, cloth=160, long=284, folds=6, lost=(0, 1, 2), frames=110, soft=True)
 
 
 def lean_in(tex):
-    return _fallen(706, GENTLE, -GENTLE, wide=58, cloth=140, long=302, folds=6, lost=(1,), reach=16)
+    return _fallen(706, GENTLE, -GENTLE, wide=80, cloth=150, long=296, folds=5, soft=True)
+
+
+def lean_in_torn(tex):
+    return _fallen(709, GENTLE, -GENTLE, wide=100, cloth=160, long=290, folds=6, lost=(0, 1, 2, 3), frames=110, soft=True)

@@ -310,6 +310,7 @@ inline void FurnishCedar20(RoomKit& r)
 	HangLamp(r, "Interior/LightLinear", 960, -560, false, 90, 140, 24);
 	r.Put("Interior/LampTableB", RoomKit::Tipped(r.At(-270, -560, 17, Way::East, 35), 88));
 	r.Put("Interior/LampTableB", RoomKit::Tipped(r.At(-760, -960, 17, Way::East, 200), 88));
+	r.Put("Interior/LampTableB", RoomKit::Tipped(r.At(-455, -640, 17, Way::East, 120), 88));
 	HangOnNail(r, "Interior/PosterMira", -300, 394, 175, Way::East, 40);
 	HangOnNail(r, "Interior/PosterLandings", -900, 394, 175, Way::East, 40);
 	HangOnNail(r, "Interior/PosterPigeons", -600, 406, 175, Way::West, 40);
@@ -319,10 +320,10 @@ inline void FurnishCedar20(RoomKit& r)
 	LayToppled(r, {
 		{"Interior/CabinetOffice", Toppled::OnSide, -835, -10, 88, 120, 45, 200},
 		{"Interior/SpeakerStack", Toppled::Standing, -815, 776, 35, 67, 63, 168},
-		{"Interior/DresserTall", Toppled::Standing, -859, -411, 118, 76, 48, 124},
+		{"Interior/RackOpen", Toppled::Standing, -859, -411, 118, 0, 0, 210},
 		{"Interior/LockersShut", Toppled::OnSide, 844, -736, 150, 92, 51, 185},
-		{"Interior/CabinetOffice", Toppled::OnSide, -66, -306, 88, 120, 45, 200},
-		{"Interior/DresserTall", Toppled::Standing, 853, 853, 52, 76, 48, 124},
+		{"Interior/CabinetOffice", Toppled::OnSide, -66, -306, 88, 120, 45, 200}, {"Interior/CabinetFiles", Toppled::Propped, 40, 0, 0, 47, 63, 132},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, 853, 853, 52, 47, 63, 132},
 		{"Interior/LockersShut", Toppled::OnSide, 740, 119, 35, 92, 51, 185}});
 }
 
@@ -347,8 +348,8 @@ inline void FurnishCedar19(RoomKit& r)
 	r.Put("Interior/RugModern", 940, 700, Way::East, 4);
 	LayToppled(r, {
 		{"Interior/WardrobeShut", Toppled::OnSide, -663, -186, 88, 120, 62, 210},
-		{"Interior/DresserTall", Toppled::Standing, -815, 786, 35, 76, 48, 124},
-		{"Interior/CabinetOffice", Toppled::OnSide, 292, 817, 12, 120, 45, 200},
+		{"Interior/WardrobeOpen", Toppled::Standing, -815, 786, 35, 120, 62, 210},
+		{"Interior/WardrobeShut", Toppled::OnSide, 292, 817, 12, 120, 62, 210}, {"Interior/BookcaseTall", Toppled::Propped, -30, 0, 0, 80, 30, 200},
 		{"Interior/WardrobeShut", Toppled::OnSide, -55, 84, 12, 120, 62, 210},
 		{"Interior/DresserTall", Toppled::Standing, 970, -679, 88, 76, 48, 124},
 		{"Interior/DresserTall", Toppled::Standing, 280, -19, 88, 76, 48, 124},
@@ -372,21 +373,21 @@ inline void FurnishCedar18(RoomKit& r)
 	r.OnCeiling("Marks/SootCeiling", 240, 720, 420, 380, 0, 0.9);
 	r.OnFloor("Marks/AshScatter", 80, 640, 300, 280, 0, 0.9);
 	LayToppled(r, {
-		{"Interior/CabinetFiles", Toppled::Standing, 662, -766, 35, 47, 63, 132},
-		{"Interior/CabinetFiles", Toppled::Standing, -1030, -340, 75, 47, 63, 132},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, 662, -766, 35, 47, 63, 132},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, -1030, -340, 75, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, -796, 831, 118, 120, 45, 200},
 		{"Interior/CabinetFiles", Toppled::Standing, -558, -983, 88, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, -94, 853, 68, 120, 45, 200},
 		{"Interior/VendingMachine", Toppled::OnSide, -279, -227, 68, 92, 78, 183},
 		{"Interior/CabinetFiles", Toppled::Standing, -753, 444, 52, 47, 63, 132},
-		{"Interior/CabinetOffice", Toppled::OnSide, -67, 160, 118, 120, 45, 200}});
+		{"Interior/CabinetOffice", Toppled::OnSide, -67, 160, 118, 120, 45, 200}, {"Interior/CabinetFiles", Toppled::Propped, 30, 0, 0, 47, 63, 132}});
 }
 
 /** It was being rebuilt: bare walls, plasterboard in stacks, and tools that rolled to the low side. */
 inline void FurnishCedar17(RoomKit& r)
 {
 	LayTiltedRooms(r, OfStores, TubesOnCeiling, {
-		{-1200, -1200, 400, 0, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains, 300, 200},
+		{-1200, -1200, 400, 0, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains, -250, 60},
 		{-1200, 0, 0, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains, 300, -420},
 		{0, 400, 400, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::None, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
 		{0, 0, 400, 400, "PaintWhite", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
@@ -400,7 +401,7 @@ inline void FurnishCedar17(RoomKit& r)
 		{"Interior/ShelfSpares", Toppled::OnSide, -685, 828, 12, 131, 48, 203},
 		{"Interior/InsulationRolls", Toppled::Standing, -86, -794, 35, 0, 0, 99},
 		{"Interior/InsulationRolls", Toppled::Standing, -250, 770, 60, 0, 0, 99},
-		{"Interior/LockersShut", Toppled::OnSide, -423, -6, 68, 92, 51, 185},
+		{"Interior/LockersShut", Toppled::OnSide, -423, -6, 68, 92, 51, 185}, {"Interior/LockersShut", Toppled::Propped, -35, 0, 0, 92, 51, 185},
 		{"Interior/ShelfSpares", Toppled::OnSide, -63, -348, 68, 131, 48, 203},
 		{"Interior/LockersShut", Toppled::OnSide, -800, 354, 52, 92, 51, 185},
 		{"Interior/ShelfSpares", Toppled::OnSide, -425, -965, 118, 131, 48, 203},
