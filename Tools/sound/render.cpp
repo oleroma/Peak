@@ -137,8 +137,12 @@ void Master(std::vector<double>& sum)
 			sum[2 * n + 1] *= gain;
 		}
 	};
+	for (double& sample : sum)
+	{
+		sample *= 0.7079; // Windows takes 3 dB from every sound before it gets here, measured in a recording
+	}
 	press(MasterBus::ThresholdDb, 1.0 - 1.0 / MasterBus::Ratio, MasterBus::KneeDb, MasterBus::AttackMs, MasterBus::ReleaseMs, MasterBus::GainDb);
-	press(MasterBus::CeilingDb, 1.0, 1e-9, 1.0, MasterBus::CeilingReleaseMs, 0.0);
+	press(MasterBus::CeilingDb, 1.0, 1e-9, MasterBus::CeilingAttackMs, MasterBus::CeilingReleaseMs, 0.0);
 }
 
 /** Frame by frame at 120 Hz, with the limiter of APeakSound::Mix. Returns the lowest gain it needed. */
