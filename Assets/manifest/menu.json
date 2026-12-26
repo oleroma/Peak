@@ -200,12 +200,12 @@
     "files": []
   },
   {
-    "id": "Menu/Hawk",
+    "id": "Menu/Falcon",
     "kind": "motion",
-    "title": "Rough-legged buzzard",
-    "author": "Virtual Museums of Małopolska",
-    "licence": "CC0-1.0",
-    "source": "https://sketchfab.com/3d-models/e440e7d726f3411aa81ae37b10357124",
+    "title": "Horus Statue",
+    "author": "Harvard Museum of the Ancient Near East",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/8ccec652c6894dc08654807b77911bbb",
     "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
     "files": []
   },
