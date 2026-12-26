@@ -1,0 +1,908 @@
+[
+ {
+  "id": "Interior/BenchWork",
+  "kind": "static_mesh",
+  "title": "Workbench",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BenchWork/BenchWork.glb",
+    "sha256": "1df068d1ad45413257444893785d3b785d8b585056dedb69b0a729de47794377",
+    "bytes": 450060
+   },
+   {
+    "path": "Interior/BenchWork/BenchWork_color.jpg",
+    "sha256": "b77dd5ea7fd3d5399b17e640fc205573afe68555d5156044c6463757002aaa7e",
+    "bytes": 173650
+   },
+   {
+    "path": "Interior/BenchWork/BenchWork_orm.jpg",
+    "sha256": "42ba7a8fd8923f0d84dc180d05e8f4da032df717efb4a7bdfe2c0103d1baf7ae",
+    "bytes": 256911
+   },
+   {
+    "path": "Interior/BenchWork/BenchWork_normal.jpg",
+    "sha256": "1f444284c3b307e60675f508c5d48147c0c9b5efc7a014c6dd6e88cd51eb7bd1",
+    "bytes": 148191
+   }
+  ],
+  "main": "Interior/BenchWork/BenchWork.glb",
+  "materials": {
+   "BenchWork": {
+    "color": "Interior/BenchWork/BenchWork_color.jpg",
+    "orm": "Interior/BenchWork/BenchWork_orm.jpg",
+    "normal": "Interior/BenchWork/BenchWork_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 9630,
+  "box_cm": [
+   [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   [
+    90.0,
+    74.4,
+    166.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -90.0,
+      2.0,
+      82.0
+     ],
+     [
+      90.0,
+      74.0,
+      87.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      40.0,
+      10.0,
+      26.0
+     ],
+     [
+      82.0,
+      72.0,
+      82.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BunkBed",
+  "kind": "static_mesh",
+  "title": "Bunk bed",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BunkBed/BunkBed.glb",
+    "sha256": "84d50b97e4dce6b2e04ead77fe9aece45d7c6d386793ef746ccb512706042041",
+    "bytes": 237012
+   },
+   {
+    "path": "Interior/BunkBed/BunkBed_normal.jpg",
+    "sha256": "0f71ab0434d6239cd64dbeea240ac6defcf545f391756ae0fa28c6bbb4bd1a26",
+    "bytes": 116348
+   },
+   {
+    "path": "Interior/BunkBed/BunkBed_color.jpg",
+    "sha256": "de70193fdaaefc9506f2e9c1c25b99ef55a34503ad6cf43345e8b9e7809c7917",
+    "bytes": 137524
+   },
+   {
+    "path": "Interior/BunkBed/BunkBed_orm.jpg",
+    "sha256": "3bb616cee94fdc3ea70feac4cc71497a38086f30c7cb7d5800dc5fba0d54a0b3",
+    "bytes": 164338
+   }
+  ],
+  "main": "Interior/BunkBed/BunkBed.glb",
+  "materials": {
+   "BunkBed": {
+    "normal": "Interior/BunkBed/BunkBed_normal.jpg",
+    "color": "Interior/BunkBed/BunkBed_color.jpg",
+    "orm": "Interior/BunkBed/BunkBed_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7699,
+  "box_cm": [
+   [
+    -108.5,
+    0.4,
+    0.0
+   ],
+   [
+    103.7,
+    93.7,
+    174.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -102.0,
+      2.0,
+      26.0
+     ],
+     [
+      102.0,
+      90.0,
+      46.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -102.0,
+      2.0,
+      130.0
+     ],
+     [
+      102.0,
+      90.0,
+      152.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -103.0,
+      1.0,
+      0.0
+     ],
+     [
+      -99.0,
+      91.0,
+      174.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      99.0,
+      1.0,
+      0.0
+     ],
+     [
+      103.0,
+      91.0,
+      174.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/GasBottles",
+  "kind": "static_mesh",
+  "title": "Bottles against fire",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/GasBottles/GasBottles.glb",
+    "sha256": "d3616c145bb6458cc9f254819c8245ae77ca92d6e9d474c68447eec959ad5a52",
+    "bytes": 290316
+   },
+   {
+    "path": "Interior/GasBottles/GasBottles_color.jpg",
+    "sha256": "99832c80a24aa674c306118a502ecb83a7c8a59a345394d281b52846bd0d3cd1",
+    "bytes": 137709
+   },
+   {
+    "path": "Interior/GasBottles/GasBottles_orm.jpg",
+    "sha256": "3e2ca83d26858d82e7c6e13992fd9fe01badc1055007bb5e63ac6cfbe645c433",
+    "bytes": 210598
+   },
+   {
+    "path": "Interior/GasBottles/GasBottles_normal.jpg",
+    "sha256": "13c3abd91af1b5940e5791fe99b545c3373d4f6656860ddc54cb9281077ee079",
+    "bytes": 64133
+   }
+  ],
+  "main": "Interior/GasBottles/GasBottles.glb",
+  "materials": {
+   "GasBottles": {
+    "color": "Interior/GasBottles/GasBottles_color.jpg",
+    "orm": "Interior/GasBottles/GasBottles_orm.jpg",
+    "normal": "Interior/GasBottles/GasBottles_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 7664,
+  "box_cm": [
+   [
+    -73.0,
+    0.0,
+    0.2
+   ],
+   [
+    81.7,
+    34.5,
+    236.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -69.0,
+      3.0,
+      0.0
+     ],
+     [
+      69.0,
+      33.0,
+      145.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LockersOpen",
+  "kind": "static_mesh",
+  "title": "Three lockers, two of them open",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LockersOpen/LockersOpen.glb",
+    "sha256": "542c4f5aa38f5a219b02c7531e936346de62583bb2f7ddcc145e70b42ce8085c",
+    "bytes": 195636
+   },
+   {
+    "path": "Interior/LockersOpen/LockersOpen_color.jpg",
+    "sha256": "5248a995b8fee44eea1fad3f91f6067406eb3733b6391838ac29d6a8fcc9713d",
+    "bytes": 94499
+   },
+   {
+    "path": "Interior/LockersOpen/LockersOpen_orm.jpg",
+    "sha256": "a8f09064d148b153ac2294ef8cd9c72ff6776497bd65f2ec6fbb5a6126826210",
+    "bytes": 199008
+   },
+   {
+    "path": "Interior/LockersOpen/LockersOpen_normal.jpg",
+    "sha256": "fca989e7380c3f9cf4b41c6c611acace6730be9d237fe6f32ff2f4c06ebbfacd",
+    "bytes": 95419
+   }
+  ],
+  "main": "Interior/LockersOpen/LockersOpen.glb",
+  "materials": {
+   "LockersOpen": {
+    "color": "Interior/LockersOpen/LockersOpen_color.jpg",
+    "orm": "Interior/LockersOpen/LockersOpen_orm.jpg",
+    "normal": "Interior/LockersOpen/LockersOpen_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5178,
+  "box_cm": [
+   [
+    -55.7,
+    0.0,
+    0.0
+   ],
+   [
+    46.1,
+    75.8,
+    185.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -46.0,
+      0.0,
+      0.0
+     ],
+     [
+      46.0,
+      48.0,
+      185.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LockersShut",
+  "kind": "static_mesh",
+  "title": "Three lockers",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LockersShut/LockersShut.glb",
+    "sha256": "2a0ebadd2f1bbbd6a60c5b5682decc8dbfe93472f490c419d77dc1299f96dfe8",
+    "bytes": 81576
+   },
+   {
+    "path": "Interior/LockersShut/LockersShut_color.jpg",
+    "sha256": "91e6a4b4b598fe9f61b4972b621326ae3726e59876701a47ec60f09dc588eb95",
+    "bytes": 74774
+   },
+   {
+    "path": "Interior/LockersShut/LockersShut_orm.jpg",
+    "sha256": "92b44c3ce81413780ae302979243b5a4e8fc3a509da61aa9b10d873abe8e2ccb",
+    "bytes": 168612
+   },
+   {
+    "path": "Interior/LockersShut/LockersShut_normal.jpg",
+    "sha256": "46ac10601532bb7a9c3e72c42684c171b2f5a43d08c5fcd26216319917823b82",
+    "bytes": 87543
+   }
+  ],
+  "main": "Interior/LockersShut/LockersShut.glb",
+  "materials": {
+   "LockersShut": {
+    "color": "Interior/LockersShut/LockersShut_color.jpg",
+    "orm": "Interior/LockersShut/LockersShut_orm.jpg",
+    "normal": "Interior/LockersShut/LockersShut_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1726,
+  "box_cm": [
+   [
+    -46.0,
+    0.0,
+    0.0
+   ],
+   [
+    46.1,
+    51.0,
+    185.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -46.0,
+      0.0,
+      0.0
+     ],
+     [
+      46.0,
+      48.0,
+      185.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ShelfSpares",
+  "kind": "static_mesh",
+  "title": "Shelves with spare parts",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ShelfSpares/ShelfSpares.glb",
+    "sha256": "499f7db6855b6c7c7e1a40081fd04cc77a3e6e30f6c4abf832131927c060e52b",
+    "bytes": 627752
+   },
+   {
+    "path": "Interior/ShelfSpares/ShelfSpares_color.jpg",
+    "sha256": "ff28e532373115d44fe817e6ee3f01d17e6e3a4f9a9c2e54e0ea4317de154aeb",
+    "bytes": 181109
+   },
+   {
+    "path": "Interior/ShelfSpares/ShelfSpares_orm.jpg",
+    "sha256": "cc8ef5403dfa2fa853716364ba33fb4455e9cd1bbdd5d1d42df411e865b3202f",
+    "bytes": 302558
+   },
+   {
+    "path": "Interior/ShelfSpares/ShelfSpares_normal.jpg",
+    "sha256": "983ae0887e159e22c5441e2116e4a171322840146f094ae7fe323daa4b569699",
+    "bytes": 166269
+   }
+  ],
+  "main": "Interior/ShelfSpares/ShelfSpares.glb",
+  "materials": {
+   "ShelfSpares": {
+    "color": "Interior/ShelfSpares/ShelfSpares_color.jpg",
+    "orm": "Interior/ShelfSpares/ShelfSpares_orm.jpg",
+    "normal": "Interior/ShelfSpares/ShelfSpares_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 13134,
+  "box_cm": [
+   [
+    -65.6,
+    -0.1,
+    0.0
+   ],
+   [
+    65.6,
+    48.3,
+    203.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -65.0,
+      1.0,
+      0.0
+     ],
+     [
+      65.0,
+      47.0,
+      200.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SignBatteries",
+  "kind": "static_mesh",
+  "title": "Sign of the battery room",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SignBatteries/SignBatteries.glb",
+    "sha256": "90be4f494626fc711c38e35253c22d5bf2c383eb7438b08ec199c67604b48d62",
+    "bytes": 11356
+   },
+   {
+    "path": "Interior/SignBatteries/SignBatteries_color.jpg",
+    "sha256": "6da701a7c42bea71c646d5dc136b88e5781c2cb24ca82305d394ae9d1ecc74de",
+    "bytes": 21459
+   },
+   {
+    "path": "Interior/SignBatteries/SignBatteries_orm.jpg",
+    "sha256": "5ba5c13c7d1f29e1825651f90b9d431be500cf23b66852d5a430fbec7c7d9b0a",
+    "bytes": 17730
+   },
+   {
+    "path": "Interior/SignBatteries/SignBatteries_normal.jpg",
+    "sha256": "020ef6412c1e3450f889c10b06840b6efbace8163a07a5e0f708e7899a19d686",
+    "bytes": 7534
+   }
+  ],
+  "main": "Interior/SignBatteries/SignBatteries.glb",
+  "materials": {
+   "SignBatteries": {
+    "color": "Interior/SignBatteries/SignBatteries_color.jpg",
+    "orm": "Interior/SignBatteries/SignBatteries_orm.jpg",
+    "normal": "Interior/SignBatteries/SignBatteries_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 238,
+  "box_cm": [
+   [
+    -15.0,
+    0.0,
+    -15.0
+   ],
+   [
+    15.0,
+    1.4,
+    15.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/SignHall",
+  "kind": "static_mesh",
+  "title": "Sign of the server hall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SignHall/SignHall.glb",
+    "sha256": "59b2936e64654df5ecc2b5a586fdb2d2552efe39392dfc0d8ac754cb285d8419",
+    "bytes": 11336
+   },
+   {
+    "path": "Interior/SignHall/SignHall_color.jpg",
+    "sha256": "462c4b797ec29f91d15b20fc58ebb549822d25892ffd483f8667bd37b70189c4",
+    "bytes": 18728
+   },
+   {
+    "path": "Interior/SignHall/SignHall_orm.jpg",
+    "sha256": "e593fc753408a5854f64fe2e5a241a125b0b2546a3139a8f557887ce885b3ad4",
+    "bytes": 19788
+   },
+   {
+    "path": "Interior/SignHall/SignHall_normal.jpg",
+    "sha256": "e341b14708a183f1ed28e5c5cd28555d4ada3c6ed03b50d02ab139cbfab63fe6",
+    "bytes": 8048
+   }
+  ],
+  "main": "Interior/SignHall/SignHall.glb",
+  "materials": {
+   "SignHall": {
+    "color": "Interior/SignHall/SignHall_color.jpg",
+    "orm": "Interior/SignHall/SignHall_orm.jpg",
+    "normal": "Interior/SignHall/SignHall_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 238,
+  "box_cm": [
+   [
+    -22.0,
+    0.0,
+    -15.0
+   ],
+   [
+    22.0,
+    1.4,
+    15.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/UpsBurnt",
+  "kind": "static_mesh",
+  "title": "Burnt battery cabinet",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/UpsBurnt/UpsBurnt.glb",
+    "sha256": "70862cdc6335b031a61d085ef046f991bc27ced6b17ee289eaadbf36eb34f3ac",
+    "bytes": 293140
+   },
+   {
+    "path": "Interior/UpsBurnt/UpsBurnt_color.jpg",
+    "sha256": "36875105c84ea42d9f0c41695df2b4ddbb1a0675d22fab1bf5b05adb2413edef",
+    "bytes": 61441
+   },
+   {
+    "path": "Interior/UpsBurnt/UpsBurnt_orm.jpg",
+    "sha256": "c4fb158ce2a1566a5276edf444ee99d7b3bb28f53b58166de2541d53ddda6ffa",
+    "bytes": 123934
+   },
+   {
+    "path": "Interior/UpsBurnt/UpsBurnt_normal.jpg",
+    "sha256": "de86761f22030bd184c3e724d56b4c588a7911cdbf19bcf4c6d47c6120c197be",
+    "bytes": 143260
+   }
+  ],
+  "main": "Interior/UpsBurnt/UpsBurnt.glb",
+  "materials": {
+   "UpsBurnt": {
+    "color": "Interior/UpsBurnt/UpsBurnt_color.jpg",
+    "orm": "Interior/UpsBurnt/UpsBurnt_orm.jpg",
+    "normal": "Interior/UpsBurnt/UpsBurnt_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 8424,
+  "box_cm": [
+   [
+    -57.3,
+    -42.0,
+    0.0
+   ],
+   [
+    32.4,
+    90.1,
+    160.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -30.0,
+      -42.0,
+      0.0
+     ],
+     [
+      30.0,
+      38.0,
+      160.0
+     ]
+    ]
+   ],
+   "sight": 5600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/VideoWall",
+  "kind": "static_mesh",
+  "title": "Six screens in one",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/server_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/VideoWall/VideoWall.glb",
+    "sha256": "8e82e6a0817a9f573afea42ac5d12ce8b770c688f045ab6637dd7c090227b5c0",
+    "bytes": 29460
+   },
+   {
+    "path": "Interior/VideoWall/VideoWall_color.jpg",
+    "sha256": "8f9ebe360b888785bc25bb9ca3936db10e7cfb87bca62bd03508880ab7458398",
+    "bytes": 44768
+   },
+   {
+    "path": "Interior/VideoWall/VideoWall_orm.jpg",
+    "sha256": "4dd4bdd7e0ad56bd79d8b96a23cb9e7661b79dc6c89340b0fe1f2e84c0236630",
+    "bytes": 183005
+   },
+   {
+    "path": "Interior/VideoWall/VideoWall_normal.jpg",
+    "sha256": "e6e89002a5af1d81a2dc8fd9a2f92aa00647f102f9f287f8d3e48adbb13a307c",
+    "bytes": 45011
+   },
+   {
+    "path": "Interior/VideoWall/Glow_emissive.jpg",
+    "sha256": "5b1cde470a761d283980a9c9a6f53a9dc4eabc817b252c41b31bee9cdfadb605",
+    "bytes": 147283
+   }
+  ],
+  "main": "Interior/VideoWall/VideoWall.glb",
+  "materials": {
+   "VideoWall": {
+    "color": "Interior/VideoWall/VideoWall_color.jpg",
+    "orm": "Interior/VideoWall/VideoWall_orm.jpg",
+    "normal": "Interior/VideoWall/VideoWall_normal.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.03,
+     0.03,
+     0.033
+    ],
+    "roughness": 0.25,
+    "glow": [
+     1.5,
+     1.5,
+     1.5
+    ],
+    "emissive": "Interior/VideoWall/Glow_emissive.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1536,
+  "triangles": 676,
+  "box_cm": [
+   [
+    -148.2,
+    -0.0,
+    -110.2
+   ],
+   [
+    148.2,
+    13.2,
+    84.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     175,
+     -10
+    ],
+    "share": 0.6,
+    "reach": 900,
+    "color": [
+     0.75,
+     0.9,
+     1.0
+    ]
+   }
+  }
+ }
+]

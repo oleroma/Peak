@@ -400,18 +400,18 @@
   "files": [
    {
     "path": "Finishes/BrickWhite_color.jpg",
-    "sha256": "a64387734818a4e095192ec80bccd66ea63450085ae2e0c245c44f7300e2a40a",
-    "bytes": 346263
+    "sha256": "0318c1358ea9cdd63d8b5521348102295e1bcc49274cd572f8d3ecf0cde4444c",
+    "bytes": 313396
    },
    {
     "path": "Finishes/BrickWhite_normal.jpg",
-    "sha256": "5723cb2cddfe453994af900d6a3ca5abe160ce04275e881832abd49520e3148d",
-    "bytes": 638796
+    "sha256": "1769508de9046d9d7365a61b22fb9dac4f56b0a1541063f568cf18e1229ef9b2",
+    "bytes": 580016
    },
    {
     "path": "Finishes/BrickWhite_orm.jpg",
-    "sha256": "e2d2898e92520ef6f81fb7c546c15109b9447ff4017adab312210e1d12bc3d63",
-    "bytes": 320967
+    "sha256": "bfaadb3a6b5514f823beb71ecf8315e59a907170453e2033dec1ddf8081287fe",
+    "bytes": 346618
    }
   ]
  },
@@ -456,18 +456,18 @@
   "files": [
    {
     "path": "Finishes/BrickWhite_color.jpg",
-    "sha256": "a64387734818a4e095192ec80bccd66ea63450085ae2e0c245c44f7300e2a40a",
-    "bytes": 346263
+    "sha256": "0318c1358ea9cdd63d8b5521348102295e1bcc49274cd572f8d3ecf0cde4444c",
+    "bytes": 313396
    },
    {
     "path": "Finishes/BrickWhite_normal.jpg",
-    "sha256": "5723cb2cddfe453994af900d6a3ca5abe160ce04275e881832abd49520e3148d",
-    "bytes": 638796
+    "sha256": "1769508de9046d9d7365a61b22fb9dac4f56b0a1541063f568cf18e1229ef9b2",
+    "bytes": 580016
    },
    {
     "path": "Finishes/BrickWhite_orm.jpg",
-    "sha256": "e2d2898e92520ef6f81fb7c546c15109b9447ff4017adab312210e1d12bc3d63",
-    "bytes": 320967
+    "sha256": "bfaadb3a6b5514f823beb71ecf8315e59a907170453e2033dec1ddf8081287fe",
+    "bytes": 346618
    }
   ]
  },

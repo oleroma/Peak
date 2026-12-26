@@ -35,7 +35,9 @@
 #include "Rooms/Flats.h"
 #include "Rooms/Lists.h"
 #include "Rooms/Office.h"
+#include "Rooms/Quiet.h"
 #include "Rooms/Restaurant.h"
+#include "Rooms/Server.h"
 #include "Rooms/Wake.h"
 #include "StreetPlan.h"
 #include "TowerWalls.h"
@@ -4543,6 +4545,7 @@ private:
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
+		BuildQuiet();
 		BuildParkingDeck();
 		BuildLobby();
 		BuildLastStretch();
@@ -5289,93 +5292,54 @@ private:
 		AddWall(g, false, 800, 400, 1175);
 		AddWall(g, true, -150, -400, 400, {{-135, 120}, {105, 120}}, Surface::DarkConcrete);
 		AddWall(g, false, -400, 0, 1175, {{1000, 120}}, Surface::DarkConcrete);
-		AddWall(g, false, -400, -1175, -400, {{-700, 120}});
-		AddWall(g, true, -400, -1175, -800, {{-985, 120}});
-		AddWall(g, false, 400, -1175, 0, {{-850, 120}});
-		AddWalk(g, Region::Birch, K, {{640, 600}, {620, 460}, {620, 332}, {1080, 332}, {1080, 105}, {1080, -135}, {1080, -340}, {620, 105}, {405, 332}, {405, 105}, {405, -135}, {60, 332}, {60, 105}, {60, -135}, {-90, 332}, {-90, 105},
-			{-90, -135}, {-215, 105}, {-215, -135}, {620, -135}, {620, -345}, {405, -345}, {-90, -345}, {1000, -470}, {960, -700}, {960, -960}, {560, -1050}, {200, -1050}, {-200, -985}, {-460, -985}, {-600, -700}, {-700, -460}, {-700, -340},
-			{-400, 0}, {-400, 220}, {-700, 250}, {-1000, 60}, {-1000, 300}, {-850, 340}, {-850, 470}, {-700, 700}, {-200, 700}, {-150, 950}, {-1000, -200}, {-700, -120}});
-
-		// Three rows with a gap in the middle: two long aisles, and corners everywhere.
-		Random blink(541);
-		for (const double y : {222.0, -15.0, -245.0})
-		{
-			for (int n = 0; n < 8; ++n)
-			{
-				const double x = n < 4 ? -20 + n * 95.0 : 470 + (n - 4) * 125.0, w = n < 4 ? 92 : 122; // room to pass between the wall and the first one
-				if (n == 6 && y < -200)
-				{
-					continue; // taken out for repair
-				}
-				const size_t from = Blocks.size();
-				Add(g, {x, y - 46, 0}, {x + w, y + 46, 208}, Surface::Asphalt);
-				for (const double side : {-1.0, 1.0})
-				{
-					Add(g, {x + 8, y + side * 46.6 - 0.6, 14}, {x + w - 8, y + side * 46.6 + 0.6, 196}, Surface::DarkConcrete);
-					const double h = 30 + blink.Index(9) * 18.0;
-					Add(g, {x + 14, y + side * 47.4 - 0.5, h}, {x + 16.5, y + side * 47.4 + 0.5, h + 44}, blink.Chance(0.8) ? Surface::Light : Surface::Ember);
-				}
-				DressAs(from, PropKind::ServerRack, Place(g, {x + w * 0.5, y, 0}), PropPaint::White, {w / 92.0, 1, 1});
-			}
-			Add(g, {-20, y - 30, 290}, {970, y + 30, 296}, Surface::Steel); // the cable tray
-		}
-		AddLine(g, {700, 0, 292}, {735, -238, 150}, 1.4, Surface::Asphalt);
-		// A technician's laptop on a crate, in the row he was working on.
-		AddCrate(Place(g, {810, -262, 0}));
-		Add(g, {792, -274, 34}, {826, -250, 36}, Surface::Asphalt);
-		DressAs(Blocks.size() - 1, PropKind::Laptop, Place(g, {809, -262, 34}, -Pi * 0.5), PropPaint::White, {0.72, 1.4, 1});
-		Add(Sloped(g, {792, -262, 36}, 0.0, 0.2), {0, -12, 0}, {1, 12, 22}, Surface::Light);
-		AddCeilingLamp(g, 640, 600);
-		AddCeilingLamp(g, 405, 105, true);
-		AddCeilingLamp(g, 1080, -20, true);
-
-		// The batteries burn. Past them is the way round.
-		for (int n = 0; n < 4; ++n)
-		{
-			const double x = 120 + n * 150.0;
-			Add(g, {x, -760, 0}, {x + 110, -680, 170}, n == 1 ? Surface::DarkConcrete : Surface::Steel);
-			if (n == 1)
-			{
-				DressAs(Blocks.size() - 1, PropKind::Cupboard, Place(g, {x + 55, -720, 0}, Pi), PropPaint::DarkConcrete, {110 / 90.0, 1.6, 0.85}); // black from the fire, otherwise like the others
-			}
-			Add(g, {x + 10, -761, 120}, {x + 100, -759.5, 140}, n == 3 ? Surface::Light : Surface::Asphalt);
-		}
-		AddFire(g.ToWorld({330, -640, 0}), 70);
-		AddCollapse(g, {20, -640, 0}, {200, -440, 0}, 542);
 		AddWall(g, true, 760, -1175, -820);
-		AddCeilingLamp(g, 980, -700, true);
-		Add(g, {480, -1168, 0}, {720, -1118, 190}, Surface::Steel);
+		AddWall(g, false, -400, -1175, -400, {{-700, 120}});
+		AddWall(g, true, -800, -1175, -406, {{-600, 110}}); // spare parts
+		AddWall(g, false, 400, -1175, 0, {{-850, 120}, {-300, 110}});
+		AddWall(g, true, -560, 406, 800, {{600, 110}});
+		AddWall(g, false, 800, -1175, 0, {{-700, 110}, {-250, 110}}); // behind it the control room
+		AddWall(g, true, -100, 806, 1175);
+		AddWalk(g, Region::Birch, K, {{640, 600}, {620, 460}, {620, 332}, {1080, 332}, {1080, 105}, {1080, -135}, {1080, -340}, {620, 105}, {405, 332}, {405, 105}, {405, -135}, {60, 332}, {60, 105}, {60, -135}, {-90, 332}, {-90, 105},
+			{-90, -135}, {-215, 105}, {-215, -135}, {620, -135}, {620, -340}, {420, -322}, {-90, -340}, {1000, -470}, {960, -700}, {960, -780}, {560, -1050}, {200, -1050}, {-200, -985}, {-460, -985}, {-600, -700}, {-700, -460}, {-700, -340},
+			{-400, -60}, {-400, 220}, {-700, 250}, {-1000, 60}, {-1000, 300}, {-850, 340}, {-850, 470}, {-1000, -200}, {-700, -120}, {-738, 60}, {-780, 600}, {-690, 720}, {-470, 600}, {-300, 330}, {-300, 470}, {-250, 730}, {-250, 880}, {-700, 880}, {-260, 1000},
+			{-960, 960}, {-600, -920}, {-720, -600}, {-890, -600}, {-1010, -860}, {680, -860}, {620, -560}});
 
-		// The security desk and the gates in front of the way out.
-		Add(g, {-720, 10, 0}, {-470, 70, 74}, Surface::White);
-		Add(g, {-730, 0, 0}, {-460, 10, 112}, Surface::Wood);
-		DressAs(Blocks.size() - 2, PropKind::GuardDesk, Place(g, {-595, 0, 0}));
-		for (const double x : {-710.0, -640.0}) // the pictures of the cameras
-		{
-			Add(g, {x - 1.5, 19, 78.5}, {x + 61.5, 23, 111.5}, Surface::Asphalt);
-			Add(g, {x, 23, 80}, {x + 60, 23.6, 110}, Surface::Light);
-			Add(g, {x + 26, 19, 74}, {x + 34, 22, 78.5}, Surface::Asphalt);
-		}
-		AddOfficeChair(Place(g, {-600, 140, 0}, 2.8));
-		for (const double y : {-300.0, -20.0, 180.0})
-		{
-			Add(g, {-900, y - 12, 0}, {-780, y + 12, 104}, Surface::Steel);
-			DressAs(Blocks.size() - 1, PropKind::SpeedGate, Place(g, {-840, y, 0}), PropPaint::CarSilver);
-			Add(g, {-895, y - 1.2, 103}, {-865, y + 1.2, 104.6}, y < -200 ? Surface::Ember : Surface::Light); // a strip in the lid says who may pass
-		}
-		Add(g, {-330, 300, 0}, {-160, 392, 190}, Surface::Steel); // lockers
-		AddPlant(Place(g, {-1090, 330, 0}), 130);
-		AddCeilingLamp(g, -500, -120);
-		AddCeilingLamp(g, -950, -190, true);
+		// The batteries burn, and the slab above them gave way. Past them is the way round.
+		const size_t heap = Blocks.size();
+		Add(g, {24, -636, 0}, {196, -448, 58}, Surface::Rubble);
+		const Frame steep = Sloped(g, {112, -540, 62}, 0.5, 0.55), flat = Sloped(g, {90, -500, 56}, -0.9, -0.2), hung = Sloped(g, {112, -570, 236}, 1.9, -0.75);
+		Add(steep, {-80, -48, 0}, {80, 48, 18}, Surface::DarkConcrete);
+		Add(flat, {-50, -38, 0}, {50, 38, 18}, Surface::DarkConcrete);
+		Add(hung, {-96, -50, 0}, {96, 50, 18}, Surface::DarkConcrete);
+		HideSince(heap);
+		AddFire(g.ToWorld({330, -640, 0}), 70);
 
-		// The night shift's room.
-		AddFoldingTable(Place(g, {-500, 560, 0}, 0.1));
-		Add(g, {-530, 545, 74}, {-498, 575, 78}, Surface::Drywall); // pizza
-		AddChair(Place(g, {-500, 630, 0}, -1.4), Pose::Upright);
-		AddChair(Place(g, {-590, 480, 0}, 0.4), Pose::Side);
-		AddSofa(Place(g, {-700, 1168, 0}, Pi), 100);
-		AddCeilingLamp(g, -500, 700);
-		AddLitter(g, {-1050, -350, 0}, {-200, 330, 0}, 9, 543);
+		RoomKit kit = KitFor(Region::Birch, K);
+		kit.Put("Interior/SlabPieceA", steep, {0.6, 0.58, 0.56}, {0.85, 0.8, 1});
+		kit.Put("Interior/SlabPieceB", flat, {0.5, 0.48, 0.46}, {0.9, 0.9, 1});
+		kit.Put("Interior/SlabPieceA", hung, {0.6, 0.58, 0.56}, {1.02, 0.85, 1});
+		Rooms::FurnishServer(kit);
+	}
+
+	/** Alder 4. Down one stair and across to the other, through a floor that the builders have not left and the movers have begun to fill. */
+	void BuildQuiet()
+	{
+		constexpr int K = QuietStorey;
+		ClearFloor(Region::Alder, K);
+		const Frame g = FloorOf(Region::Alder, K);
+		RemoveRamp(Region::Alder, K);
+		AddWall(g, false, 400, 400, 1175, {{620, 130}});
+		AddWall(g, false, 800, 400, 1175);
+		AddWall(g, true, 0, -400, 400, {{-220, 130}, {180, 130}});
+		AddWall(g, false, -400, 0, 1175, {{820, 130}});
+		AddWall(g, false, -400, -1175, -400, {{-650, 130}});
+		AddWall(g, true, 400, -1175, -400, {{-985, 130}});
+		AddWall(g, true, -400, -1175, -800, {{-985, 130}});
+		AddWalk(g, Region::Alder, K, {{620, 600}, {620, 460}, {620, 330}, {600, 200}, {740, 330}, {1020, 330}, {1020, 150}, {620, 60}, {600, -60}, {640, -200}, {820, -280}, {820, -480}, {980, -200}, {440, 60}, {440, 220}, {120, 180}, {200, 60}, {120, -220}, {200, -210}, {560, -300},
+			{-100, 160}, {-180, -200}, {-330, 60}, {-200, 60}, {-420, -160}, {-560, -200}, {-560, 60}, {-560, 260}, {-760, -140}, {-800, 160}, {-650, -300}, {-650, -480}, {-620, -640}, {-620, -900}, {-480, -985}, {-300, -960}, {0, -960}, {310, -960}, {520, -985}, {560, -640},
+			{960, -980}, {1040, -620}, {-1000, -200}, {-1000, -620}});
+		RoomKit kit = KitFor(Region::Alder, K);
+		Rooms::FurnishQuiet(kit);
 	}
 
 	/** Cedar 10. The counter was bolted to the floor and everything that was not lies along the lower wall. */
@@ -5826,11 +5790,6 @@ private:
 		}
 		Stage = Moment::Always;
 		{
-			// The quiet crossing: somebody left the light on in the room behind him.
-			const Frame g = FloorOf(Region::Alder, QuietStorey);
-			AddCeilingLamp(g, -1010, -200, true, warm);
-		}
-		{
 			// The parking deck: the machine for the tickets, the way out on the wall, and the white band round the garage.
 			const Frame g = FloorOf(Region::Alder, DeckStorey);
 			AddLitCabinet(OnWall(g, {225, -1055, 0}, {-1, 0, 0}), 40, 180, cold);
@@ -5933,7 +5892,7 @@ private:
 		crew(MP5A3, {-400, 0}, {-215, 105}, {-700, 250}, {200, -1050});
 		weapon(M4A1, 20, {-520, 40}, 74);
 		rounds(M4A1, 10, {-600, 50}, 74);
-		bandage({-470, 560}, 74);
+		bandage({-906, 612}, 75);
 
 		stop("bar", "Keep going down.", Region::Wreck, BarStorey, Tension::Fight, {600, 1000}, {200, 1000}, {-980, -220}, {-340, 960}, {500, -120});
 		crew(AKM, {-600, 800}, {-340, 960}, {-600, 200}, {-300, 200});

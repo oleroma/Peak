@@ -1,0 +1,271 @@
+{
+ "sources": {},
+ "models": {
+  "LockersShut": {
+   "from": "own",
+   "shape": "lockers",
+   "title": "Three lockers",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -46,
+      0,
+      0
+     ],
+     [
+      46,
+      48,
+      185
+     ]
+    ]
+   ],
+   "note": "Back at the wall (y = 0), 92 wide."
+  },
+  "LockersOpen": {
+   "from": "own",
+   "shape": "lockers_open",
+   "title": "Three lockers, two of them open",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -46,
+      0,
+      0
+     ],
+     [
+      46,
+      48,
+      185
+     ]
+    ]
+   ],
+   "note": "As LockersShut; the left door stands out 30 cm in front."
+  },
+  "BunkBed": {
+   "from": "own",
+   "shape": "bunk_bed",
+   "title": "Bunk bed",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -102,
+      2,
+      26
+     ],
+     [
+      102,
+      90,
+      46
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -102,
+      2,
+      130
+     ],
+     [
+      102,
+      90,
+      152
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -103,
+      1,
+      0
+     ],
+     [
+      -99,
+      91,
+      174
+     ]
+    ],
+    [
+     "Steel",
+     [
+      99,
+      1,
+      0
+     ],
+     [
+      103,
+      91,
+      174
+     ]
+    ]
+   ],
+   "note": "Long side at the wall (y = 0), 205 wide, 92 deep, ladder at +x."
+  },
+  "VideoWall": {
+   "from": "own",
+   "shape": "video_wall",
+   "title": "Six screens in one",
+   "anchor": "keep",
+   "texture": 1536,
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.03,
+      0.03,
+      0.033
+     ],
+     "roughness": 0.25,
+     "glow": [
+      1.5,
+      1.5,
+      1.5
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     175,
+     -10
+    ],
+    "share": 0.6,
+    "reach": 900,
+    "color": [
+     0.75,
+     0.9,
+     1.0
+    ]
+   },
+   "note": "Origin in the middle of its back, 297 x 170."
+  },
+  "ShelfSpares": {
+   "from": "own",
+   "shape": "shelf_spares",
+   "title": "Shelves with spare parts",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -65,
+      1,
+      0
+     ],
+     [
+      65,
+      47,
+      200
+     ]
+    ]
+   ],
+   "note": "Back at the wall, 130 wide."
+  },
+  "BenchWork": {
+   "from": "own",
+   "shape": "bench_work",
+   "title": "Workbench",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -90,
+      2,
+      82
+     ],
+     [
+      90,
+      74,
+      87
+     ]
+    ],
+    [
+     "Steel",
+     [
+      40,
+      10,
+      26
+     ],
+     [
+      82,
+      72,
+      82
+     ]
+    ]
+   ],
+   "note": "Back at the wall, 180 wide, the top at 87, the board above reaches 166."
+  },
+  "GasBottles": {
+   "from": "own",
+   "shape": "gas_bottles",
+   "title": "Bottles against fire",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -69,
+      3,
+      0
+     ],
+     [
+      69,
+      33,
+      145
+     ]
+    ]
+   ],
+   "note": "Back at the wall, 150 wide, the pipe goes up on the right."
+  },
+  "UpsBurnt": {
+   "from": "own",
+   "shape": "ups_burnt",
+   "title": "Burnt battery cabinet",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Steel",
+     [
+      -30,
+      -42,
+      0
+     ],
+     [
+      30,
+      38,
+      160
+     ]
+    ]
+   ],
+   "note": "Front at +y, as UpsCabinet. Its door hangs open to the left."
+  },
+  "SignHall": {
+   "from": "own",
+   "shape": "sign_hall",
+   "title": "Sign of the server hall",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "Origin in the middle of its back, 44 x 30."
+  },
+  "SignBatteries": {
+   "from": "own",
+   "shape": "sign_batteries",
+   "title": "Sign of the battery room",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "Origin in the middle of its back, 30 x 30."
+  }
+ }
+}

@@ -447,7 +447,7 @@ def grasscloth(s, colour="#b39f7a", dark="#7f6a48", light="#d3c29c"):
 # ---------------------------------------------------------------- restaurant and bar
 
 
-def brick(s, faces=("#9a5d47", "#a2664d", "#8d5341", "#a97158", "#7d4a3d"), mortar="#a39a8c", coat=None, joint=1.2, deep=0.75, spots=None):
+def brick(s, faces=("#9a5d47", "#a2664d", "#8d5341", "#a97158", "#7d4a3d"), mortar="#a39a8c", coat=None, joint=1.2, deep=0.75, spots=None, shade=0.9):
     """A wall of common bricks, 24 x 7.2 with the joints raked out. With `coat` the faces have been painted and the joints have not."""
     warp = s.waves(9, 1.5)
     p = s.tiles(25, 25 / 3, joint, 0.5, 0.6, s.x + 0.09 * warp, s.y + 0.09 * s.waves(9, 1.5), 0.17)
@@ -479,7 +479,7 @@ def brick(s, faces=("#9a5d47", "#a2664d", "#8d5341", "#a97158", "#7d4a3d"), mort
         s.colour = mix(s.colour * 0.75, white, wet * (1 - 0.75 * thin))
         s.rough = mix(s.rough, 0.62 + 0.05 * s.waves(5, 0.6), wet)
         s.height += 0.02 * wet
-    s.joints_shade(0.9, 0.8)
+    s.joints_shade(shade, 0.8)
     s.bake = 0.45
 
 

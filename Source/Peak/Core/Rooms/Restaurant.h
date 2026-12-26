@@ -426,7 +426,7 @@ inline void RestaurantKitchen(RoomKit& r)
 	r.Stand("Interior/SteelShelfPots", 843.4, -428, Way::South);
 	r.Hang("Interior/WallClockOffice", 843.4, -140, 236, Way::South);
 
-	r.CeilingLamp("Interior/LightPanel60", 640, -170, false, 0, 56, 56);
+	r.Below("Interior/LightPanel60Off", 640, -170);
 	r.CeilingLamp("Interior/LightPanel60", 700, -400, false, 0, 56, 56);
 	r.Below("Interior/VentCeiling", 470, -170);
 	r.Below("Interior/SprinklerHead", 560, -330);
