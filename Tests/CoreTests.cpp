@@ -809,10 +809,10 @@ static void TestCity()
 		}
 	};
 	storeys(Region::Alder, 0, CityLayout::AlderStoreys - 1, 18);
-	// What lies below the second fire in Birch and below the last way out of Cedar is cut off from everything.
-	storeys(Region::Birch, CityLayout::ServerStorey, CityLayout::BirchStoreys, 10);
-	EXPECT(reached[static_cast<int>(Region::Birch)].count(CityLayout::ServerStorey - 1) == 0);
-	for (int k = CityLayout::LedgeStorey; k < CityLayout::WreckStoreys; ++k)
+	// What lies below the crossing in Birch is cut off from everything.
+	storeys(Region::Birch, CityLayout::CrossingStorey, CityLayout::BirchStoreys, 10);
+	EXPECT(reached[static_cast<int>(Region::Birch)].count(CityLayout::CrossingStorey - 1) == 0);
+	for (int k = CityLayout::WreckStump; k < CityLayout::WreckStoreys; ++k)
 	{
 		EXPECT(reached[static_cast<int>(Region::Wreck)].count(k) == (k == CityLayout::WreckBreak ? 0 : 1)); // the climb, end to end
 	}
@@ -869,8 +869,9 @@ static void TestCity()
 	};
 	for (const CityLayout::Passage& p : CityLayout::Passages)
 	{
-		EXPECT(linked(p.Tower, p.TowerStorey, p.WreckStorey));
+		EXPECT(linked(p.Tower, p.TowerStorey, p.WreckStorey) == !CityLayout::IsShut(p));
 	}
+	EXPECT(linked(CityLayout::LateSlab.Tower, CityLayout::LateSlab.TowerStorey, CityLayout::LateSlab.WreckStorey));
 
 	// No kerb to catch on where a slope begins or ends.
 	BlockIndex index;
