@@ -29,7 +29,8 @@ One entry:
 `Tools/assets/build_props.py` makes `Built/Props` and `manifest/props.json`, `props_sources.json` beside it lists what it downloads.
 `Source/Peak/Core/PropRig.h` says which of these models stands in for which generated furniture, and how it is fitted.
 
-`Built/People` comes from three scripts: `build_guards.py` (the five guards), `build_player.py` (the player's arms and legs) and
+`Built/People` comes from these scripts: `build_soldier.py` (the five invaders, one soldier with his own rig: his rest pose and his
+hands are in `Source/Peak/Core/SoldierHands.h`), `build_men.py` and `build_guards.py` (the men before him), `build_player.py` (the player's arms and legs) and
 `build_people.py` (the guests). Each names its sources with the address to download them from. What bullets hit is fitted to these
 models: after a change of a shape or of a stance run `Tools/assets/outline/run.py`, or `OutlineTests` fails. Pictures alone need no fit.
 

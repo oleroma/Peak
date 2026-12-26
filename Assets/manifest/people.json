@@ -1447,5 +1447,450 @@
    0.1
   ],
   "max_texture": 2048
+ },
+ {
+  "id": "People/SoldierBlack",
+  "kind": "skeletal_mesh",
+  "title": "Armed man in black, from Soldier Full Tactical Gear (LowPolyGameReady)",
+  "author": "DanlyVostok",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+  "changes": "flags and badges removed, arms and legs lengthened to the game's, bones renamed, dyed, gear left out, fewer triangles, pictures packed together",
+  "sources": [
+   {
+    "title": "Soldier Full Tactical Gear (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+    "taken_from": "https://raw.githubusercontent.com/Bukhari-CT/rift-io/21f67fbe5e367e1d94423e071b8cf0d66de0c013/public/lab/phase01/danly-gear/model.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/SoldierBlack/SoldierBlack.glb",
+    "sha256": "7fe2b12f29b2da691f9164766e9c660a8221a01d08551bfe4157248f6458fb91",
+    "bytes": 1885576
+   },
+   {
+    "path": "People/SoldierBlack/T_SoldierBlackCloth_Color.jpg",
+    "sha256": "5e95438359c7064581c6f91be74daf829e61afea23e565947018004aaec95374",
+    "bytes": 441522
+   },
+   {
+    "path": "People/SoldierBlack/T_SoldierBlackCloth_Normal.jpg",
+    "sha256": "2b640a4fc142d663eec5bbf92440cf0ed2fe6d963ca6f365a77274bd3d95237f",
+    "bytes": 1446538
+   },
+   {
+    "path": "People/SoldierBlack/T_SoldierBlackCloth_ORM.jpg",
+    "sha256": "a8c28ccdf49b3e616e87455471b4ef5816a1c3d8bdbca99e7afbb7a2c94a4239",
+    "bytes": 695955
+   },
+   {
+    "path": "People/SoldierBlack/T_SoldierBlackKit_Color.jpg",
+    "sha256": "fa79e437815e81d2da2cee3c91f9d41de4c00a3d3659aaeb760df0002558e415",
+    "bytes": 533293
+   },
+   {
+    "path": "People/SoldierBlack/T_SoldierBlackKit_Normal.jpg",
+    "sha256": "569a2cef076adcce3c2a972ed37af6ad5b18d599470090aa5887e63cf83085d8",
+    "bytes": 1521511
+   },
+   {
+    "path": "People/SoldierBlack/T_SoldierBlackKit_ORM.jpg",
+    "sha256": "6709d7e8d7ee7fee0f38bf58aec48328f43f2001556fa791a40a59e94f0b237f",
+    "bytes": 797626
+   }
+  ],
+  "main": "People/SoldierBlack/SoldierBlack.glb",
+  "materials": {
+   "SoldierBlackCloth": {
+    "color": "People/SoldierBlack/T_SoldierBlackCloth_Color.jpg",
+    "normal": "People/SoldierBlack/T_SoldierBlackCloth_Normal.jpg",
+    "orm": "People/SoldierBlack/T_SoldierBlackCloth_ORM.jpg"
+   },
+   "SoldierBlackKit": {
+    "color": "People/SoldierBlack/T_SoldierBlackKit_Color.jpg",
+    "normal": "People/SoldierBlack/T_SoldierBlackKit_Normal.jpg",
+    "orm": "People/SoldierBlack/T_SoldierBlackKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 55200,
+   "SoldierBlackCloth": 28096,
+   "SoldierBlackKit": 27104
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.25,
+   0.12
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/SoldierBrown",
+  "kind": "skeletal_mesh",
+  "title": "Armed man in brown and green, from Soldier Full Tactical Gear (LowPolyGameReady)",
+  "author": "DanlyVostok",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+  "changes": "flags and badges removed, arms and legs lengthened to the game's, bones renamed, dyed, gear left out, fewer triangles, pictures packed together",
+  "sources": [
+   {
+    "title": "Soldier Full Tactical Gear (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+    "taken_from": "https://raw.githubusercontent.com/Bukhari-CT/rift-io/21f67fbe5e367e1d94423e071b8cf0d66de0c013/public/lab/phase01/danly-gear/model.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/SoldierBrown/SoldierBrown.glb",
+    "sha256": "4f6526d3cfb2a207ffb673ab244f675d0cefe2c87cb267a70c05f4257fe74f8e",
+    "bytes": 1901976
+   },
+   {
+    "path": "People/SoldierBrown/T_SoldierBrownCloth_Color.jpg",
+    "sha256": "991a795cbfb007768816052198d31dc9f246f226759c77f669eaada600a5310e",
+    "bytes": 561221
+   },
+   {
+    "path": "People/SoldierBrown/T_SoldierBrownCloth_Normal.jpg",
+    "sha256": "2b640a4fc142d663eec5bbf92440cf0ed2fe6d963ca6f365a77274bd3d95237f",
+    "bytes": 1446538
+   },
+   {
+    "path": "People/SoldierBrown/T_SoldierBrownCloth_ORM.jpg",
+    "sha256": "a8c28ccdf49b3e616e87455471b4ef5816a1c3d8bdbca99e7afbb7a2c94a4239",
+    "bytes": 695955
+   },
+   {
+    "path": "People/SoldierBrown/T_SoldierBrownKit_Color.jpg",
+    "sha256": "c3157dac6889da46593cc8b0877947533c6c1a85eb83f58c12bdf052b29630cf",
+    "bytes": 645963
+   },
+   {
+    "path": "People/SoldierBrown/T_SoldierBrownKit_Normal.jpg",
+    "sha256": "569a2cef076adcce3c2a972ed37af6ad5b18d599470090aa5887e63cf83085d8",
+    "bytes": 1521511
+   },
+   {
+    "path": "People/SoldierBrown/T_SoldierBrownKit_ORM.jpg",
+    "sha256": "6709d7e8d7ee7fee0f38bf58aec48328f43f2001556fa791a40a59e94f0b237f",
+    "bytes": 797626
+   }
+  ],
+  "main": "People/SoldierBrown/SoldierBrown.glb",
+  "materials": {
+   "SoldierBrownCloth": {
+    "color": "People/SoldierBrown/T_SoldierBrownCloth_Color.jpg",
+    "normal": "People/SoldierBrown/T_SoldierBrownCloth_Normal.jpg",
+    "orm": "People/SoldierBrown/T_SoldierBrownCloth_ORM.jpg"
+   },
+   "SoldierBrownKit": {
+    "color": "People/SoldierBrown/T_SoldierBrownKit_Color.jpg",
+    "normal": "People/SoldierBrown/T_SoldierBrownKit_Normal.jpg",
+    "orm": "People/SoldierBrown/T_SoldierBrownKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 55682,
+   "SoldierBrownCloth": 28096,
+   "SoldierBrownKit": 27586
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.25,
+   0.12
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/SoldierGrey",
+  "kind": "skeletal_mesh",
+  "title": "Armed man in grey with a bare hood, from Soldier Full Tactical Gear (LowPolyGameReady)",
+  "author": "DanlyVostok",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+  "changes": "flags and badges removed, arms and legs lengthened to the game's, bones renamed, dyed, gear left out, fewer triangles, pictures packed together",
+  "sources": [
+   {
+    "title": "Soldier Full Tactical Gear (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+    "taken_from": "https://raw.githubusercontent.com/Bukhari-CT/rift-io/21f67fbe5e367e1d94423e071b8cf0d66de0c013/public/lab/phase01/danly-gear/model.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/SoldierGrey/SoldierGrey.glb",
+    "sha256": "b25ea7027d17acb9c9231b507924e14ed427fce88cabe38bdc726c9c19efb23e",
+    "bytes": 1558108
+   },
+   {
+    "path": "People/SoldierGrey/T_SoldierGreyCloth_Color.jpg",
+    "sha256": "68b5244c7f865254d64c37dfa743efd0dbcedbe1f014e8cb6e03d8e602f969c6",
+    "bytes": 513041
+   },
+   {
+    "path": "People/SoldierGrey/T_SoldierGreyCloth_Normal.jpg",
+    "sha256": "2b640a4fc142d663eec5bbf92440cf0ed2fe6d963ca6f365a77274bd3d95237f",
+    "bytes": 1446538
+   },
+   {
+    "path": "People/SoldierGrey/T_SoldierGreyCloth_ORM.jpg",
+    "sha256": "a8c28ccdf49b3e616e87455471b4ef5816a1c3d8bdbca99e7afbb7a2c94a4239",
+    "bytes": 695955
+   },
+   {
+    "path": "People/SoldierGrey/T_SoldierGreyKit_Color.jpg",
+    "sha256": "c57b8f8ec23ed7a24eb5612802fcbc18433abf6edb13741a524fdedb4582eabc",
+    "bytes": 588728
+   },
+   {
+    "path": "People/SoldierGrey/T_SoldierGreyKit_Normal.jpg",
+    "sha256": "569a2cef076adcce3c2a972ed37af6ad5b18d599470090aa5887e63cf83085d8",
+    "bytes": 1521511
+   },
+   {
+    "path": "People/SoldierGrey/T_SoldierGreyKit_ORM.jpg",
+    "sha256": "6709d7e8d7ee7fee0f38bf58aec48328f43f2001556fa791a40a59e94f0b237f",
+    "bytes": 797626
+   }
+  ],
+  "main": "People/SoldierGrey/SoldierGrey.glb",
+  "materials": {
+   "SoldierGreyCloth": {
+    "color": "People/SoldierGrey/T_SoldierGreyCloth_Color.jpg",
+    "normal": "People/SoldierGrey/T_SoldierGreyCloth_Normal.jpg",
+    "orm": "People/SoldierGrey/T_SoldierGreyCloth_ORM.jpg"
+   },
+   "SoldierGreyKit": {
+    "color": "People/SoldierGrey/T_SoldierGreyKit_Color.jpg",
+    "normal": "People/SoldierGrey/T_SoldierGreyKit_Normal.jpg",
+    "orm": "People/SoldierGrey/T_SoldierGreyKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 46406,
+   "SoldierGreyCloth": 28096,
+   "SoldierGreyKit": 18310
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.25,
+   0.12
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/SoldierOlive",
+  "kind": "skeletal_mesh",
+  "title": "Armed man in olive with dark glasses, from Soldier Full Tactical Gear (LowPolyGameReady)",
+  "author": "DanlyVostok",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+  "changes": "flags and badges removed, arms and legs lengthened to the game's, bones renamed, dyed, gear left out, fewer triangles, pictures packed together",
+  "sources": [
+   {
+    "title": "Soldier Full Tactical Gear (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+    "taken_from": "https://raw.githubusercontent.com/Bukhari-CT/rift-io/21f67fbe5e367e1d94423e071b8cf0d66de0c013/public/lab/phase01/danly-gear/model.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/SoldierOlive/SoldierOlive.glb",
+    "sha256": "bd27e5a2e7477f9eb577d38617d07450fd851b026ce42002363b685a77172fd0",
+    "bytes": 1914328
+   },
+   {
+    "path": "People/SoldierOlive/T_SoldierOliveCloth_Color.jpg",
+    "sha256": "cf09a2cd1b1703ecb09916f79e428c8790c311487b9be33c426ee39322a84f85",
+    "bytes": 561907
+   },
+   {
+    "path": "People/SoldierOlive/T_SoldierOliveCloth_Normal.jpg",
+    "sha256": "2b640a4fc142d663eec5bbf92440cf0ed2fe6d963ca6f365a77274bd3d95237f",
+    "bytes": 1446538
+   },
+   {
+    "path": "People/SoldierOlive/T_SoldierOliveCloth_ORM.jpg",
+    "sha256": "a8c28ccdf49b3e616e87455471b4ef5816a1c3d8bdbca99e7afbb7a2c94a4239",
+    "bytes": 695955
+   },
+   {
+    "path": "People/SoldierOlive/T_SoldierOliveKit_Color.jpg",
+    "sha256": "7627bfb4b3d1bb5b4d7ccc17ad9415202750770ea656e1e3f2765d767b046c06",
+    "bytes": 661809
+   },
+   {
+    "path": "People/SoldierOlive/T_SoldierOliveKit_Normal.jpg",
+    "sha256": "569a2cef076adcce3c2a972ed37af6ad5b18d599470090aa5887e63cf83085d8",
+    "bytes": 1521511
+   },
+   {
+    "path": "People/SoldierOlive/T_SoldierOliveKit_ORM.jpg",
+    "sha256": "6709d7e8d7ee7fee0f38bf58aec48328f43f2001556fa791a40a59e94f0b237f",
+    "bytes": 797626
+   }
+  ],
+  "main": "People/SoldierOlive/SoldierOlive.glb",
+  "materials": {
+   "SoldierOliveCloth": {
+    "color": "People/SoldierOlive/T_SoldierOliveCloth_Color.jpg",
+    "normal": "People/SoldierOlive/T_SoldierOliveCloth_Normal.jpg",
+    "orm": "People/SoldierOlive/T_SoldierOliveCloth_ORM.jpg"
+   },
+   "SoldierOliveKit": {
+    "color": "People/SoldierOlive/T_SoldierOliveKit_Color.jpg",
+    "normal": "People/SoldierOlive/T_SoldierOliveKit_Normal.jpg",
+    "orm": "People/SoldierOlive/T_SoldierOliveKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 56054,
+   "SoldierOliveCloth": 28096,
+   "SoldierOliveKit": 27958
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.25,
+   0.12
+  ],
+  "max_texture": 2048
+ },
+ {
+  "id": "People/SoldierTan",
+  "kind": "skeletal_mesh",
+  "title": "Armed man in sand colours, from Soldier Full Tactical Gear (LowPolyGameReady)",
+  "author": "DanlyVostok",
+  "licence": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+  "changes": "flags and badges removed, arms and legs lengthened to the game's, bones renamed, dyed, gear left out, fewer triangles, pictures packed together",
+  "sources": [
+   {
+    "title": "Soldier Full Tactical Gear (LowPolyGameReady)",
+    "author": "DanlyVostok",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/soldier-full-tactical-gear-lowpolygameready-850593a8c7114c188395ba1849a66eb9",
+    "taken_from": "https://raw.githubusercontent.com/Bukhari-CT/rift-io/21f67fbe5e367e1d94423e071b8cf0d66de0c013/public/lab/phase01/danly-gear/model.glb"
+   }
+  ],
+  "files": [
+   {
+    "path": "People/SoldierTan/SoldierTan.glb",
+    "sha256": "6260846478835813bc43aea6e503b9c6fdf3d3450bff59bf1d91b0dc26f6bf05",
+    "bytes": 1914316
+   },
+   {
+    "path": "People/SoldierTan/T_SoldierTanCloth_Color.jpg",
+    "sha256": "b760e7ad0114bf8dc53fc47a23f188744bdefa46cefe64cbddeccc15e7f7a6b6",
+    "bytes": 692226
+   },
+   {
+    "path": "People/SoldierTan/T_SoldierTanCloth_Normal.jpg",
+    "sha256": "2b640a4fc142d663eec5bbf92440cf0ed2fe6d963ca6f365a77274bd3d95237f",
+    "bytes": 1446538
+   },
+   {
+    "path": "People/SoldierTan/T_SoldierTanCloth_ORM.jpg",
+    "sha256": "a8c28ccdf49b3e616e87455471b4ef5816a1c3d8bdbca99e7afbb7a2c94a4239",
+    "bytes": 695955
+   },
+   {
+    "path": "People/SoldierTan/T_SoldierTanKit_Color.jpg",
+    "sha256": "26f05347ad87aa4e3a45b2b5b881a646f98b44802d8182b5dc9f782e011f0de7",
+    "bytes": 797121
+   },
+   {
+    "path": "People/SoldierTan/T_SoldierTanKit_Normal.jpg",
+    "sha256": "569a2cef076adcce3c2a972ed37af6ad5b18d599470090aa5887e63cf83085d8",
+    "bytes": 1521511
+   },
+   {
+    "path": "People/SoldierTan/T_SoldierTanKit_ORM.jpg",
+    "sha256": "6709d7e8d7ee7fee0f38bf58aec48328f43f2001556fa791a40a59e94f0b237f",
+    "bytes": 797626
+   }
+  ],
+  "main": "People/SoldierTan/SoldierTan.glb",
+  "materials": {
+   "SoldierTanCloth": {
+    "color": "People/SoldierTan/T_SoldierTanCloth_Color.jpg",
+    "normal": "People/SoldierTan/T_SoldierTanCloth_Normal.jpg",
+    "orm": "People/SoldierTan/T_SoldierTanCloth_ORM.jpg"
+   },
+   "SoldierTanKit": {
+    "color": "People/SoldierTan/T_SoldierTanKit_Color.jpg",
+    "normal": "People/SoldierTan/T_SoldierTanKit_Normal.jpg",
+    "orm": "People/SoldierTan/T_SoldierTanKit_ORM.jpg"
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "triangles": {
+   "whole": 56054,
+   "SoldierTanCloth": 28096,
+   "SoldierTanKit": 27958
+  },
+  "lods": [
+   1.0,
+   0.5,
+   0.25,
+   0.12
+  ],
+  "max_texture": 2048
  }
 ]

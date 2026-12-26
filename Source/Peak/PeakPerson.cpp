@@ -21,10 +21,12 @@ FMatrix ToMatrix(const PersonBone& Bone)
 }
 
 // In the order of OutlineData::Guard.
-constexpr const TCHAR* Guards[] = {TEXT("People/ManTan"), TEXT("People/ManBlack"), TEXT("People/ManGreen"), TEXT("People/ManGrey"), TEXT("People/ManCap"),
+constexpr const TCHAR* Guards[] = {TEXT("People/SoldierOlive"), TEXT("People/SoldierBlack"), TEXT("People/SoldierTan"), TEXT("People/SoldierGrey"), TEXT("People/SoldierBrown"),
+	// the men before them
+	TEXT("People/ManTan"), TEXT("People/ManBlack"), TEXT("People/ManGreen"), TEXT("People/ManGrey"), TEXT("People/ManCap"),
 	// the older ones
 	TEXT("People/Crew"), TEXT("People/CrewDark"), TEXT("People/CrewCamo"), TEXT("People/CrewHeavy"), TEXT("People/CrewBrown")};
-static_assert(UE_ARRAY_COUNT(Guards) == 2 * OutlineData::GuardLooks, "every guard needs an outline");
+static_assert(UE_ARRAY_COUNT(Guards) == 3 * OutlineData::GuardLooks, "every guard needs an outline");
 
 const TCHAR* IdOf(Attire Outfit, int32 Look)
 {
@@ -41,9 +43,9 @@ const TCHAR* IdOf(Attire Outfit, int32 Look)
 UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, int32& Look, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces)
 {
 	USkeletalMesh* Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit, Look));
-	if (!Mesh && Outfit == Attire::Crew && Look < OutlineData::GuardLooks)
+	while (!Mesh && Outfit == Attire::Crew && Look < 2 * OutlineData::GuardLooks)
 	{
-		Look += OutlineData::GuardLooks; // the new men are not imported yet, but the older ones may be
+		Look += OutlineData::GuardLooks; // these are not imported yet, but the ones before them may be
 		Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit, Look));
 	}
 	if (!Mesh && Look != 0)
