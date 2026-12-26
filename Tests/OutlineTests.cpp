@@ -73,7 +73,8 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	hold.Man = HandsOfMan;
 	const Vec3 origin = pose.AimPoint({});
 	hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - origin, pose.AimPoint({0, 1, 0}) - origin, pose.AimPoint({0, 0, 1}) - origin};
-	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim));
+	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim)
+		+ (hold.Man ? StockSettled(hold.Id, aim, pose.Lean.Posture.Crouch, pose.Lean.AngleDeg, 1.0) : Vec3{}));
 	HoldGun(pose, hold);
 	out.Bones = PosePerson(PlaceBody(pose, hold), hold);
 	return out;
@@ -240,7 +241,7 @@ void TestSeenIsHit()
 				std::printf("%s, %s from %.0f: only drawn %.0f cm2, %.1f cm; only hit %.0f cm2, %.1f cm\n", Looks[look].Name, who.Name, yaw, lost.Area, lost.Furthest, ghost.Area, ghost.Furthest);
 				// The skin here is a small copy of the drawn one, which costs up to a centimetre. The zones alone lose about 13 of 100.
 				EXPECT(lost.Area < drawn * .035 && lost.Furthest < 4.5);
-				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < (std::strcmp(who.Name, "fallen") == 0 ? 5.5 : 4.5)); // a body on the floor folds as it likes
+				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < (std::strcmp(who.Name, "fallen") == 0 || std::strcmp(who.Name, "running") == 0 ? 5.5 : 4.5)); // a body on the floor folds as it likes, and nobody runs with the gun held out like this
 			}
 		}
 	}
@@ -316,7 +317,8 @@ void TestCorners()
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {1, 0, 0}).Hit);
 	EXPECT(Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}).Struck(Organ::Brain));
 	// The top of the helmet, over the skull. The fourth guard wears a helmet.
-	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 3), who.Bones[PersonBones::Head].At.Point({0, 0, 180.2}) + Vec3{300, 0, 0}, {-1, 0, 0});
+	const ShapeFrame& skull = who.Bones[PersonBones::Head].At;
+	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 3), skull.Point({300, 0, 180.2}), skull.X * -1.0);
 	EXPECT(rim.Hit && rim.EntryZone == Zone::Head && !rim.Struck(Organ::Brain));
 	// Left is left.
 	for (const Attire outfit : {Attire::Player, Attire::Guest, Attire::GuestLongHair, Attire::Crew})

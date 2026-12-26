@@ -176,6 +176,10 @@ namespace PersonRig
 /** Aiming, the head goes over to the stock: the chin to the left and the right eye behind the sight. Little enough to stay in its capsule. */
 inline ShapeFrame OnTheStock(const ShapeFrame& head, const GunHold& hold)
 {
+	if (hold.Man && hold.Id != WeaponId::Glock17)
+	{
+		return head; // HoldGun has brought it there
+	}
 	constexpr double RollDeg = 10.0, ShiftCm = 1.5, Reach = 9.0;
 	const double far = Reach + 5.0 * hold.Shouldered; // Gait.h has moved the head to the left of the stock already
 	const Vec3 eye{8, 0, 165};

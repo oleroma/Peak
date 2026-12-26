@@ -333,7 +333,7 @@ private:
 		const double hand = Hands.Side();
 		Vec3 outside = ShoulderedHold(Id, share);
 		outside.y *= hand;
-		outside.x -= Man ? StockDrawnBack(Id, share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, hand) : 0.0;
+		outside += Man ? StockSettled(Id, share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, hand) : Vec3{};
 		GunInput now;
 		now.Wanted = Id;
 		now.Shots = shots;
