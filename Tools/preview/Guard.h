@@ -398,7 +398,7 @@ private:
 		}
 	}
 
-	/** It falls like a stone, stays where it touches the floor and turns onto its side. */
+	/** It falls like a stone, muzzle first, stays where it touches the floor and turns onto its side. */
 	void DropGun(double dt)
 	{
 		constexpr double HalfThickness = 3.0;
@@ -418,7 +418,7 @@ private:
 				Lies = true;
 			}
 		}
-		Gun = Turning(Gun, TurnedFrame({}, {0, std::atan2(Gun.X.y, Gun.X.x) * RadToDeg, 90.0}), 1.0 - std::exp(-9.0 * dt));
+		Gun = Turning(Gun, TurnedFrame({}, {Lies ? 0.0 : -50.0, std::atan2(Gun.X.y, Gun.X.x) * RadToDeg, 90.0}), 1.0 - std::exp((Lies ? -14.0 : -6.0) * dt));
 	}
 
 	ShapeFrame InBody(const ShapeFrame& frame) const

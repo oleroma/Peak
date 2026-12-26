@@ -15,6 +15,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/Material.h"
 #include "PeakAssets.h"
@@ -23,6 +24,7 @@
 #include "PeakOutdoor.h"
 #include "PeakProps.h"
 #include "PeakQuality.h"
+#include "PeakSky.h"
 #include "PeakSkyline.h"
 #include "PeakTypes.h"
 #include "UObject/ConstructorHelpers.h"
@@ -589,6 +591,10 @@ void APeakCity::WakeLamps(const FVector& Eye)
 	WokenFrom = Eye;
 	const Vec3 From = Peak::ToCore(Eye);
 	const bool bEyeInside = InsideTower(*City, From);
+	for (TActorIterator<APeakSky> It(GetWorld()); It; ++It)
+	{
+		It->SetOutdoors(!bEyeInside);
+	}
 	for (int32 Index = 0; Index < FirstWindow; ++Index) // those of the windows have a rule of their own
 	{
 		FLamp& Lamp = Lamps[Index];

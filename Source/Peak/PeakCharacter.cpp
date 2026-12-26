@@ -1312,9 +1312,9 @@ void APeakCharacter::DropGun(double DeltaSeconds)
 		GunFell.SetLocation(To);
 		bGunLies = bGunLies || To.Z < -500.0;
 	}
-	// It lies on its side.
-	const FRotator Flat(0.0, GunFell.Rotator().Yaw, 90.0);
-	GunFell.SetRotation(FQuat::Slerp(GunFell.GetRotation(), Flat.Quaternion(), 1.0 - FMath::Exp(-9.0 * DeltaSeconds)));
+	// The muzzle goes down first, because the hand at the front lets go first. Then it lies on its side.
+	const FRotator Flat(bGunLies ? 0.0 : -50.0, GunFell.GetUnitAxis(EAxis::X).Rotation().Yaw, 90.0);
+	GunFell.SetRotation(FQuat::Slerp(GunFell.GetRotation(), Flat.Quaternion(), 1.0 - FMath::Exp((bGunLies ? -14.0 : -6.0) * DeltaSeconds)));
 	WeaponRoot->SetWorldTransform(GunFell);
 }
 
