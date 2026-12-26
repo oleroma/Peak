@@ -27,8 +27,8 @@ struct Lamps
 	double Wide, Deep;
 };
 inline constexpr Lamps
-	PanelsTornOut{"Interior/LightPanelHanging", "Interior/LightPanel60Off", true, false, 70, 40},
-	LinesOnWires{"Interior/LightLinear", "Interior/LightLinearOff", true, true, 140, 28},
+	PanelsTornOut{"Interior/LightPanelHanging", "Interior/LightPanel60Off", true, false, 70, 24},
+	LinesOnWires{"Interior/LightLinear", "Interior/LightLinearOff", true, true, 140, 24},
 	TubesTornOut{"Interior/LightTubeHanging", "Interior/LightTube150Off", true, false, 140, 25},
 	TubesAndBulbs{"Interior/LightTube150", "Interior/PendantBulb", false, true, 140, 12},
 	TubesAndGlass{"Interior/LightTube150", "Interior/PendantGlass", false, true, 140, 12},
@@ -234,7 +234,7 @@ inline void FurnishCedar4(RoomKit& r)
 		{"Interior/CabinetFiles", Toppled::Standing, -847, 952, 52, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, 743, -779, 35, 120, 45, 200},
 		{"Interior/CabinetFiles", Toppled::Standing, -485, 46, 35, 47, 63, 132},
-		{"Interior/CabinetFiles", Toppled::Standing, -729, -849, 88, 47, 63, 132},
+		{"Interior/CabinetFiles", Toppled::Standing, -640, -1030, 88, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, 616, -211, 68, 120, 45, 200},
 		{"Interior/VendingMachine", Toppled::OnSide, -823, 589, 118, 92, 78, 183},
 		{"Interior/LockersShut", Toppled::OnSide, 884, -237, 150, 92, 51, 185},
@@ -323,7 +323,7 @@ inline void FurnishCedar16(RoomKit& r)
 		{"Interior/LockersShut", Toppled::OnSide, -883, -576, 88, 92, 51, 185},
 		{"Interior/CabinetOffice", Toppled::OnSide, 332, -723, 118, 120, 45, 200},
 		{"Interior/WaterCooler", Toppled::Standing, -155, -174, 88, 0, 0, 135},
-		{"Interior/CabinetOffice", Toppled::OnSide, -803, 534, 52, 120, 45, 200},
+		{"Interior/CabinetOffice", Toppled::OnSide, -930, 670, 12, 120, 45, 200},
 		{"Interior/TvCart", Toppled::Standing, -274, -686, 52, 0, 0, 158},
 		{"Interior/LockersShut", Toppled::OnSide, 147, -147, 35, 92, 51, 185},
 		{"Interior/VendingMachine", Toppled::OnSide, 790, 1085, 8, 92, 78, 183},
