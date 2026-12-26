@@ -373,6 +373,36 @@ void LeansTowardsTheWall()
 	}
 }
 
+/** Before a wall that is too close, square or at a slant, wherever one looks and however one leans: the raised muzzle stays out of it. */
+void MuzzleStaysOut()
+{
+	double steady = 0.0, passing = 0.0, back = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870})
+	{
+		for (const double wall : {34.0, 45.0, 60.0}) for (const double slant : {0.0, 15.0, -15.0}) for (const double view : {-25.0, -10.0, 0.0, 10.0}) for (const double lean : {-30.0, 30.0})
+		{
+			Carrier c;
+			c.Plays = true;
+			c.Id = id;
+			c.View = view;
+			c.Around.Plane = wall;
+			c.Around.SlantDeg = slant;
+			for (int i = 0; i < 200; ++i)
+			{
+				c.Roll = MoveTowards(c.Roll, i > 80 ? lean : 0.0, 2.0);
+				c.Step(1.0 / 60);
+				passing = i > 80 ? std::max(passing, c.Inside()) : passing;
+				steady = i == 80 || i == 199 ? std::max(steady, c.Inside()) : steady;
+				back = std::max(back, c.Tip.BackCm());
+			}
+		}
+	}
+	std::printf("  raised before a wall: %.1f cm into it at rest, %.1f while leaning, drawn back by up to %.0f cm more\n", steady, passing, back);
+	EXPECT(steady < .1);
+	EXPECT(passing < 8.0); // it was 25: only for a moment, in a quick lean along a slanted wall while looking steeply down
+	EXPECT(back < 18.0);
+}
+
 /** Walking and running into walls, square and at a slant: the gun is up in time, and no faster than arms are. */
 void SeesTheWallComing()
 {
@@ -1077,6 +1107,7 @@ int main()
 	PlaysRoundACorner();
 	PlaysOverLowCover();
 	LeansTowardsTheWall();
+	MuzzleStaysOut();
 	SeesTheWallComing();
 	TurningKeepsTheGunLevel();
 	GunGoesFirst();
