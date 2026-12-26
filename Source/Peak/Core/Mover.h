@@ -70,7 +70,8 @@ public:
 		{
 			const Vec3 way = Vec3{in.Velocity.x, in.Velocity.y, 0} * (1.0 / speed);
 			Heading = way;
-			const Vec3 front = in.Position + way * 45.0, back = in.Position - way * 45.0;
+			const double early = std::min(speed * .1, 45.0);
+			const Vec3 front = in.Position + way * (45.0 + early), back = in.Position - way * (45.0 - early);
 			const double rise = (ground(front.x, front.y, in.Position.z).Z - ground(back.x, back.y, in.Position.z).Z) / 90.0;
 			Slope += (Clamp(rise, -1.0, 1.0) - Slope) * (1.0 - std::exp(-dt / .12));
 		}
@@ -83,7 +84,7 @@ public:
 		if (Started)
 		{
 			const double climbs = Slope * speed;
-			Rest level{{Level - in.Position.z, 0, 0}, {Levels - climbs, 0, 0}};
+			Rest level{{Level + climbs * dt - in.Position.z, 0, 0}, {Levels - climbs, 0, 0}};
 			level.Step(9.0, dt);
 			Levels = level.V.x + climbs;
 			Level = Clamp(level.X.x, -45.0, 45.0) + in.Position.z;
@@ -171,7 +172,7 @@ private:
 		Yaw = in.FaceDeg;
 		Since = 1e9;
 		Changed = true;
-		Slope = 0.0;
+		Slope = Climbs = 0.0;
 		for (Rest& rest : Rests)
 		{
 			rest = {};
@@ -275,7 +276,8 @@ private:
 		const double real = std::hypot(in.Velocity.x, in.Velocity.y), theirs = std::hypot(going.x, going.y);
 		const double ratio = theirs > 45.0 && real > 45.0 ? Clamp(real / theirs, .6, 1.6) : 1.0;
 		Ratio += (ratio - Ratio) * (1.0 - std::exp(-dt / .1));
-		const double pace = Clamp(std::sqrt(Ratio), .85, 1.2);
+		// On a stair the steps are short and quick.
+		const double steep = Ramp(std::fabs(Slope), .15, .55), pace = Clamp(std::sqrt(Ratio) * (1.0 + .3 * steep), .85, 1.2 + .35 * steep);
 		Paced = pace;
 		Long = Clamp(Ratio / pace, .6, 1.45);
 		const Vec3 way = Yawed(in.Velocity, -yaw);
@@ -312,7 +314,7 @@ private:
 		const double off = Wrap(Turned - in.YawDeg);
 		const Turning round = Turning::About({0, 0, 1}, off);
 		TakePose out = Now;
-		const double low = Level - in.Position.z + 16.0 * std::max(Slope, 0.0); // up a stair the back leg stretches
+		const double low = Level - in.Position.z + 16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55); // on a stair the lower leg stretches
 		out.Hips = round * Now.Hips + Vec3{0, 0, low};
 		out.Gun = round * Now.Gun;
 		out.GunTurn = round * Now.GunTurn;
@@ -323,6 +325,27 @@ private:
 		Aims += (in.Aim - Aims) * (1.0 - std::exp(-dt / .07));
 		// Whoever aims leans out in front of his feet: his hips stay a little behind the middle.
 		out.Hips.x -= 9.0 * Aims;
+
+		// Up a stair he throws his weight over the leg in front, the more the faster he goes. Down one he stays a little back.
+		{
+			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 120, 430), ahead = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
+			const double steep = Clamp(Slope / .6, -1.0, 1.15) * ahead;
+			Climbs += (steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
+			out.Hips.x += Climbs * .35;
+			// Hip, waist, two of the spine and what is above it. With the gun up it comes from the hip.
+			const double shares[5] = {.3 + .4 * Aims, .7 + .2 * Aims, .9, 1.0, .6};
+			for (int i = 0; i < Count; ++i)
+			{
+				const bool shoulder = i == LeftClavicle || i == RightClavicle;
+				if (i <= Head || shoulder)
+				{
+					const double share = i == Hip ? shares[0] : i == Waist ? shares[1] : i == Spine1 ? shares[2] : i == Spine2 || shoulder ? shares[3] : i == Head ? 0.0 : shares[4];
+					out.Turns[i] = Turning::About({0, 1, 0}, Climbs * share) * out.Turns[i];
+				}
+			}
+			const Turning chest = Turning::About({0, 1, 0}, Climbs);
+			out.GunTurn = chest * out.GunTurn;
+		}
 
 		Vec3 joints[Count];
 		All->Joints(out, joints);
@@ -343,16 +366,20 @@ private:
 			AimYaw += (sideways - AimYaw) * (1.0 - std::exp(-dt / .05));
 			AimPitch += (upwards - AimPitch) * (1.0 - std::exp(-dt / .05));
 			Looks += (looks - Looks) * (1.0 - std::exp(-dt / .09));
+			// And up a stair or down it, where whoever comes would come from.
+			Nods += (Clamp(in.PitchDeg, -30.0, 35.0) * in.Carry - Nods) * (1.0 - std::exp(-dt / .12));
 			const double shares[4] = {.2, .3, .3, .2};
 			const int bends[4] = {Waist, Spine1, Spine2, Neck1};
 			double yawed = 0.0, pitched = 0.0, leant = 0.0;
 			const double lean = pose.Lean.AngleDeg * (world.Side < 0.0 ? -1.0 : 1.0) * Leans;
+			const double bows = Aims * Ramp(-in.PitchDeg, 5.0, 20.0); // the eyes go down along the barrel and not to his feet
 			for (int i = 0, bend = 0; i < Count; ++i)
 			{
 				if (bend < 4 && i == bends[bend])
 				{
 					yawed += AimYaw * shares[bend] + Looks * (i == Neck1 ? .45 : .1);
-					pitched += AimPitch * shares[bend] * .85;
+					// Down it is the neck and the arms more than the back.
+					pitched += AimPitch * .85 * (AimPitch > 0.0 ? shares[bend] : bend < 3 ? shares[bend] * .5 : .6);
 					leant += lean * (i == Neck1 ? .1 : .4);
 					++bend;
 				}
@@ -361,7 +388,8 @@ private:
 				{
 					const double extra = i == Head ? Looks * .25 : 0.0;
 					const bool shoulder = i == LeftClavicle || i == RightClavicle;
-					const double y = shoulder ? AimYaw * .8 + Looks * .3 : yawed + extra, p = shoulder ? AimPitch * .8 * .85 : pitched, l = shoulder ? lean * 1.2 : leant;
+					const double nods = i == Head ? Nods * .7 : i > Spine2 && !shoulder ? Nods * .4 : 0.0;
+					const double y = shoulder ? AimYaw * .8 + Looks * .3 : yawed + extra, p = shoulder ? AimPitch * .8 * .85 : Lerp(pitched, std::max(pitched, in.PitchDeg * .85), i == Head ? bows : i > Spine2 ? bows * .6 : 0.0) + nods, l = shoulder ? lean * 1.2 : leant;
 					out.Turns[i] = Turning::About({1, 0, 0}, -l) * Turning::About({0, 1, 0}, -p) * Turning::About({0, 0, 1}, y) * out.Turns[i];
 				}
 			}
@@ -473,6 +501,8 @@ private:
 		// The hips come down to where both legs reach.
 		const double thigh = Length(All->Place(LeftCalf) - All->Place(LeftThigh)), shin = Length(All->Place(LeftFoot) - All->Place(LeftCalf)), full = (thigh + shin) * .992;
 		double sinks = 0.0;
+		// Running on a stair he pushes himself off and is gone, instead of sitting down on the leg behind him.
+		const double springs = Ramp(std::fabs(Slope), .15, .5) * Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 150, 380);
 		for (int i = 0; i < 2; ++i)
 		{
 			Sole& foot = Feet[i];
@@ -496,10 +526,10 @@ private:
 				goal[i] = sits - sole[i] * (All->Place(bone + 1) - All->Place(bone));
 			}
 			const double lack = lacks(goal[i]);
-			foot.Late = foot.Holds && lack > 7.0 + 25.0 * std::fabs(Slope); // too far behind: it goes
+			foot.Late = foot.Holds && lack > 7.0 + 25.0 * std::fabs(Slope) * (1.0 - springs); // too far behind: it goes
 			sinks = std::max(sinks, lack * Lerp(.35, 1.0, Now.Stands[i]));
 		}
-		sinks = std::min(sinks, 14.0 + .5 * std::fabs(Feet[0].Rise - Feet[1].Rise));
+		sinks = std::min(sinks, Lerp(14.0 + .5 * std::fabs(Feet[0].Rise - Feet[1].Rise), 5.0, springs));
 		if (Started)
 		{
 			Sinking.X.z -= sinks;
@@ -615,7 +645,7 @@ private:
 	const Takes* All = nullptr;
 	bool Started = false, Left = false, Changed = true;
 	double At = -1.0, Yaw = 0.0, Turned = 0.0, Since = 0.0, LastDt = 1.0 / 60.0, Slope = 0.0, Ratio = 1.0, Long = 1.0, Paced = 1.0;
-	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
+	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
 	int Goes = -1, Needs = 0, Switches = 0;
 	Vec3 Last, Before, Wanted, Pushing, Heading, Along{1, 0, 0};
 	TakePose Now, Then, Shown;
