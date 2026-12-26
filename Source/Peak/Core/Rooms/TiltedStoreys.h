@@ -307,6 +307,9 @@ inline void FurnishCedar20(RoomKit& r)
 		{0, 400, 400, 1200, "PaintCharcoal", "CarpetOfficeTiles", "CeilingPanelsClean", "PanelOak", Glow::Cold, {Desk, Papers}, {0, 0}, {0, 0}, NoCurtains},
 		{400, 0, 1200, 1200, "PaintClay", "FloorPlanksDark", "CeilingConcrete", nullptr, Glow::Warm, {Papers, Books}, {0, 0}, {40, 1140}, rust, 200, 200}});
 	LayTumbled(r, Cedar20());
+	HangLamp(r, "Interior/LightLinear", 960, -560, false, 90, 140, 24);
+	r.Put("Interior/LampTableB", RoomKit::Tipped(r.At(-270, -560, 17, Way::East, 35), 88));
+	r.Put("Interior/LampTableB", RoomKit::Tipped(r.At(-760, -960, 17, Way::East, 200), 88));
 	HangOnNail(r, "Interior/PosterMira", -300, 394, 175, Way::East, 40);
 	HangOnNail(r, "Interior/PosterLandings", -900, 394, 175, Way::East, 40);
 	HangOnNail(r, "Interior/PosterPigeons", -600, 406, 175, Way::West, 40);
