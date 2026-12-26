@@ -237,5 +237,15 @@ FString APeakPlayground::DescribeMan(const APeakCharacter& Man)
 		return TEXT("MotionBricks");
 	}
 	// The model is only asked for ways to go. The rest is the old movement whatever is chosen.
-	return Man.IsClimbing() ? TEXT("old movement, climbing") : Man.GetVelocity().Size2D() < 30.0 ? TEXT("old movement, standing") : TEXT("old movement");
+	if (Man.IsClimbing() || Man.GetVelocity().Size2D() < 30.0)
+	{
+		return Man.IsClimbing() ? TEXT("old movement, climbing") : TEXT("old movement, standing");
+	}
+	switch (Man.LacksModel())
+	{
+	case Mover::Lack::Waits: return TEXT("old movement, MotionBricks is asked");
+	case Mover::Lack::Late: return TEXT("old movement, MotionBricks was too late");
+	case Mover::Lack::Full: return TEXT("old movement, MotionBricks is busy");
+	default: return TEXT("old movement");
+	}
 }

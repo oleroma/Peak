@@ -115,6 +115,7 @@ public:
 	bool IsClimbing() const { return Over.Is(); }
 	/** Whether MotionBricks made what this invader does right now. */
 	bool MovesByModel() const { return bMoves && Moves.Made(); }
+	PeakCore::Mover::Lack LacksModel() const { return bMoves ? Moves.Lacking() : PeakCore::Mover::Lack::Nothing; }
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }

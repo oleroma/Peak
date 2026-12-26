@@ -182,6 +182,12 @@ public:
 	double Fastest() const { return Model ? Steps.Fastest() : 1e9; }
 	/** Whether what he does now was made by the model. */
 	bool Made() const { return Plays > 0; }
+	/** What keeps the model from making it, if something does. */
+	enum class Lack { Nothing, Waits, Late, Full };
+	Lack Lacking() const
+	{
+		return Plays > 0 || !Model ? Lack::Nothing : Alone > 0.0 ? Lack::Late : Asked >= 0 ? Lack::Waits : Refused ? Lack::Full : Lack::Nothing;
+	}
 
 private:
 	/** What is left of the difference between two takes: it is gone after about .3 s, without a jolt. */
@@ -252,7 +258,7 @@ private:
 		return away * Rounds < 0.0 ? away + 360.0 * Rounds : away;
 	}
 	/** How many frames lie between how he is and what he is to reach. Hurrying up a stair he has to know sooner. */
-	int Leads() const { return Hurry > 1.15 ? 17 : 25; }
+	int Leads() const { return Hurry > 1.15 ? 17 : 28; }
 	const Takes& Reel(int number) const { return number > 0 ? Reels[number - 1] : *All; }
 	void Drop()
 	{
@@ -406,6 +412,12 @@ private:
 				return;
 			}
 		}
+		// As NVIDIA uses the model: what it made is played nearly to its end, and only then it is asked how he goes on.
+		if (!ends && !news && !nowhere && Model && Alone <= 0.0 && Plays > 0 && Hurry <= 1.15 &&
+			now.Of(At).End() - 4 - At > 10.0 + Waited * Takes::Rate * Paced)
+		{
+			return;
+		}
 		if (Since < (Changed ? .0 : Model && Alone <= 0.0 && !news && !nowhere ? (Hurry > 1.15 ? .1 : .27) : news ? .15 : .1) && !ends)
 		{
 			return;
@@ -416,11 +428,17 @@ private:
 		Faced = in.FaceDeg;
 		double cost = 0.0, stays = 0.0;
 		const int best = All->Best(wish, now, At, cost, stays);
+		Refused = false;
 		// Turning on the spot and going down or up go by takes, which begin at once.
 		const bool ducks = best >= 0 && At >= 0.0 && ((All->Of(best).Is ^ now.Of(At).Is) & Takes::Crouched) != 0;
 		if (best >= 0 && Model && At >= 0.0 && !ends && !nowhere && !ducks && in.Limps == 0 && Alone <= 0.0 && AskFor(wish, best))
 		{
 			Changed = false;
+			return;
+		}
+		if (Refused && Plays > 0 && !ends && !news)
+		{
+			Since = Hurry > 1.15 ? .05 : .22; // others are served first, and there is still some way to play
 			return;
 		}
 		if (best < 0 || (cost > stays * .8 - .15 && !ends) || (Plays == 0 && At >= 0.0 && !ends && &All->Of(best) == &All->Of(At) && std::fabs(best - At) < 9.0))
@@ -510,7 +528,8 @@ private:
 		AskedSlope = climbs;
 		AskedHurry = Hurry;
 		AskedIs = to.Is & ~Takes::Resting;
-		return Asked >= 0;
+		Refused = Asked < 0;
+		return !Refused;
 	}
 	/** A pose of flat ground on a slope: each foot is as high over it as before. */
 	TakePose Climbing(TakePose pose, const Vec3& way, double slope) const
@@ -1363,6 +1382,7 @@ private:
 	double OnSteps = 0.0, Evens = 0.0;
 	double Slopes[2] = {};       // of the ground that they were made for
 	int Fails = 0;       // answers in a row that were of no use
+	bool Refused = false; // the model has too much to do
 	double Alone = 0.0;  // so long he does not ask, in seconds
 	double Rounds = 0.0; // the side by which he turns round
 	double Hurries[2] = {1.0, 1.0}; // how much faster than made they are played
