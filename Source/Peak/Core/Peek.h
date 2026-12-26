@@ -107,7 +107,7 @@ FrontEdge FindFront(const PeekInput& in, const FrontEdge& was, const double* dep
 		for (int i = 0; i < lanes; ++i)
 		{
 			const int next = i + side, before = i - side;
-			if (!inside(next) || depth[i] <= 0.0 || depth[i] > reach + LeastStep)
+			if (!inside(next) || depth[i] <= 0.0 || depth[i] > LaneLength - LeastStep)
 			{
 				continue;
 			}
@@ -130,7 +130,7 @@ FrontEdge FindFront(const PeekInput& in, const FrontEdge& was, const double* dep
 			{
 				last += side;
 			}
-			if (depth[last] - std::min(depth[i], depth[next]) < LeastStep)
+			if (depth[last] - std::min(depth[i], depth[next]) < (inside(last + side) && depth[last + side] > 0.0 ? LeastStep : LeastStep * .3)) // who knows how far it goes on beside the last lane
 			{
 				continue; // a ledge
 			}
@@ -152,9 +152,9 @@ FrontEdge FindFront(const PeekInput& in, const FrontEdge& was, const double* dep
 			const double score = std::fabs(open - eyeNow) + wall - (stays ? 40.0 * kept : side == was.Side ? 3.0 : 0.0);
 			const double falls = std::max((depthAt(open + side * 2.0) - depthAt(open)) / 2.0, 0.0);
 			const auto away = [&](double rises) { return std::fabs(wall + rises * out) / std::sqrt(1.0 + rises * rises); };
-			const double front = .5 * (away(slope) - away(falls)) + (stays ? 1000.0 : side == was.Side ? 8.0 : 0.0) + (in.LeanDeg * side > 4.0 ? 26.0 : 0.0);
+			const double front = .5 * (away(slope) - away(falls)) + (stays ? 1000.0 : kept > 0.0 ? 30.0 : 0.0) + (in.LeanDeg * side > 4.0 ? 48.0 : 0.0);
 			const bool same = best.Side == -side && std::fabs(best.Y - open) < 3.0;
-			if (wall > 0.0 && wall <= reach + 8.0 && (same ? front > bestFront : score < bestScore))
+			if (wall > 0.0 && (wall <= reach + 8.0 || kept > 0.0) && (same ? front > bestFront : score < bestScore))
 			{
 				bestScore = score;
 				bestFront = front;
@@ -475,6 +475,9 @@ struct CornerCarry
 	double BackCm = 0.0; // drawn straight back
 	double DipDeg = 0.0; // and what the arms cannot take back, the muzzle does by pointing down
 
+	/** In a leaned body the muzzle dips towards the wall that is leaned past. Turned to the right by this, it goes straight down. */
+	double PlumbDeg(double leanDeg) const { return -DipDeg * std::sin(leanDeg * DegToRad); }
+
 	/** How fast the body's own steps make the line of the barrel shorter, cm/s. Turning does that too, but it is no way into a wall. */
 	static double Closing(const Vec3& velocity, const Vec3& along, const Vec3& wallNormal)
 	{
@@ -624,6 +627,8 @@ class LowReady
 {
 public:
 	static constexpr double Over = 30.0;
+	static constexpr double UpAt = .1, DownAt = -.4; // cm past the edge: at the edge itself, and a trembling hand does not make the gun nod
+	static constexpr double BesideCm = 1.5;          // the barrel is held so far off it
 
 	void Update(const ReadyInput& in, double dt)
 	{
@@ -647,7 +652,7 @@ public:
 		// What is seen past the edge, the side of the block or a wall farther off, does not count: there the gun is up all the same, held shorter and away from it.
 		// Nor does an edge of something that the line of sight passes far ahead of the muzzle.
 		const bool open = in.EyeFreeCm >= in.ReachCm + (Clear ? 0.0 : 4.0);
-		Clear = side == 0 || (open && past < -3.0) ? open : keep(Clear, past, 1.5 - Lead, .6 - Lead) && (in.EyeFreeCm >= in.ReachCm || (in.EyeFreeCm > in.Edge.Depth - 6.0 && past < (Clear ? 55.0 : 50.0)));
+		Clear = side == 0 || (open && (past < -3.0 || in.Edge.Depth >= in.ReachCm)) ? open : keep(Clear, past, UpAt - Lead, DownAt - Lead) && (in.EyeFreeCm >= in.ReachCm || (in.EyeFreeCm > in.Edge.Depth - 6.0 && past < (Clear ? 55.0 : 50.0)));
 		Quick = wants && Clear && (side != 0 || Behind);
 		// Who whips back behind an edge gets the gun down as fast, or it would be swept through what is there.
 		const double flees = wants && !Clear && (side != 0 || Behind) ? Clamp(1.0 + (-Pace - 80.0) / 90.0, 1.0, 2.4) : 1.0;
@@ -655,7 +660,7 @@ public:
 		Given = MoveTowards(Given, Quick || stays ? 1.0 : 0.0, dt / .06);
 		// Behind something low the muzzle has to come over the top, so there it goes up.
 		Low = !in.OverTop && (in.EyeFreeCm >= in.ReachCm ? Low : in.OverFreeCm < in.ReachCm);
-		Room = Clear ? 1e6 : side != 0 && past < 1.5 ? std::min(in.EyeFreeCm, in.Edge.Depth) : in.EyeFreeCm;
+		Room = Clear ? 1e6 : side != 0 && past < BesideCm ? std::min(in.EyeFreeCm, in.Edge.Depth) : in.EyeFreeCm;
 		// The hands may still be carrying it out from behind the edge when the eye is there already.
 		QuickFor = Quick ? QuickFor + dt : 0.0;
 		Room = Quick && side != 0 && QuickFor < .3 && side * (in.DrawnY - in.Edge.Y) < .3 ? in.Edge.Depth : Room;
@@ -686,7 +691,7 @@ public:
 	double OutCm(double gunY) const
 	{
 		const double most = LastSide * (GunY - EdgeY) > 0.0 ? 20.0 : 0.0;
-		return LastSide * Given * std::max(Clamp(1.5 - LastSide * (gunY - EdgeY), 0.0, Lead), Clamp(1.5 - LastSide * (gunY - GunY), 0.0, most));
+		return LastSide * Given * std::max(Clamp(BesideCm - LastSide * (gunY - EdgeY), 0.0, std::max(Lead, Clear ? 8.0 : 0.0)), Clamp(BesideCm - LastSide * (gunY - GunY), 0.0, most));
 	}
 	/** The line of a barrel here, to the right, is past the closest wall. What it meets then only draws the gun back. */
 	bool Past(double lineY) const { return Clear && Room >= 1e6 && Beyond(lineY); }
