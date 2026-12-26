@@ -178,6 +178,27 @@ inline void CityLayout::TearOpen()
 	};
 	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), tooLow), Outdoor.end());
 
+	// Carpet tiles lie on the broken edges of Cedar only where an office has them. The other rooms have boards, tiles or bare floors.
+	struct Carpet { int Storey; double X0, Y0, X1, Y1; };
+	static constexpr Carpet Offices[] = {{TiltedStorey, -1200, -1200, 1200, -400}, {4, -400, 420, 820, 1200}, {16, 820, 0, 1200, 700}};
+	for (Placed& p : Outdoor)
+	{
+		const bool wide = std::strcmp(p.Model, "Street/TornEdge400C") == 0;
+		if ((!wide && std::strcmp(p.Model, "Street/TornEdge200C") != 0) || !InsideWreck(p.At.Origin, 120.0))
+		{
+			continue;
+		}
+		const bool office = std::any_of(std::begin(Offices), std::end(Offices), [&](const Carpet& c)
+		{
+			const Vec3 at = FloorOf(Region::Wreck, c.Storey).ToLocal(p.At.Origin);
+			return std::fabs(at.z) < 60.0 && at.x > c.X0 && at.x < c.X1 && at.y > c.Y0 && at.y < c.Y1;
+		});
+		if (!office)
+		{
+			p.Model = wide ? "Street/TornEdge400A" : "Street/TornEdge200A";
+		}
+	}
+
 	// Papers and folders lie on a floor, not in the air behind a break at the corner of a hole.
 	Outdoor.erase(std::remove_if(Outdoor.begin(), Outdoor.end(), [&](const Placed& p)
 	{
