@@ -41,6 +41,8 @@ inline double ClimbHeldOut(bool stock) { return stock ? BlindClimb.Now() : Lerp(
 constexpr double BlindSpreadDeg = .8;
 constexpr double FollowCmPerSecond = 250.0;
 inline Tuned ReadyDeg{"Corners", "Gun waits at", 45.0, 0.0, 60.0, 1.0, "\xC2\xB0", "Below level, when you look past an edge without aiming."};
+inline Tuned RaiseFast{"Corners", "Gun comes up", 1.6, 1.0, 3.0, .1, "x", "How fast a lowered gun comes up when you aim or fire past an edge. Above 1 it also starts a little before you see past it."};
+inline TunedSwitch ShowsClear{"Corners", "Crosshair at walls", true, "While the gun is lowered: hollow as long as it has to stay down, bright from the point where aiming brings it up."};
 }
 
 /** The free side of a wall that ends somewhere in front. */
@@ -510,8 +512,20 @@ public:
 		const auto keep = [](bool was, double value, double yes, double no) { return value > (was ? no : yes); };
 		const int side = in.Edge.Side;
 		const double past = side * (in.EyeY - in.Edge.Y);
+		// Who aims or fires on the way out has the gun up as the view opens. So it starts that much earlier, held out to just
+		// past the edge, where there is room for it. Only the way counts and not the trembling of a hand.
+		const bool wants = in.Able && (in.Aiming || in.Firing);
+		const double pace = side != 0 && side == LastSide && dt > 0.0 ? Clamp((past - LastPast) / dt, -400.0, 400.0) : 0.0;
+		Pace += (pace - Pace) * (1.0 - std::exp(-25.0 * dt));
+		LastSide = side;
+		LastPast = past;
+		EdgeY = in.Edge.Y;
+		const double lead = wants ? Clamp((Pace - 25.0) * .08 * (PeekTuning::RaiseFast - 1.0), 0.0, 16.0) : 0.0;
+		Lead = std::max(lead, MoveTowards(Lead, 0.0, 60.0 * dt));
 		// By the place of the edge and not by the line alone, or a trembling hand would make the gun nod.
-		Clear = side == 0 ? in.EyeFreeCm >= in.ReachCm : keep(Clear, past, 1.5, .6) && (in.EyeFreeCm >= in.ReachCm || past < 3.0);
+		Clear = side == 0 ? in.EyeFreeCm >= in.ReachCm : keep(Clear, past, 1.5 - Lead, .6 - Lead) && (in.EyeFreeCm >= in.ReachCm || past < 3.0);
+		Quick = wants && Clear && (side != 0 || Behind);
+		Given = MoveTowards(Given, Quick ? 1.0 : 0.0, dt / .06);
 		// Behind something low the muzzle has to come over the top, so there it goes up.
 		Low = !in.OverTop && (in.EyeFreeCm >= in.ReachCm ? Low : in.OverFreeCm < in.ReachCm);
 		Room = Clear ? 1e6 : side != 0 && past < 1.5 ? std::min(in.EyeFreeCm, in.Edge.Depth) : in.EyeFreeCm;
@@ -521,7 +535,7 @@ public:
 		// From the far hip it has to be brought in front of the eye. It only goes back there lowered, or where there is room for it.
 		HipOut = side == 0 || keep(HipOut, side * (in.HipY - in.Edge.Y), 6.0, 4.0);
 		const bool under = in.Able && ((Clear && !HipOut) || (Under > .5 && !HipOut && !in.Down));
-		Under = in.AtEdge ? Under : MoveTowards(Under, under ? 1.0 : 0.0, dt / .16); // it is carried to the edge from where it was
+		Under = in.AtEdge ? Under : MoveTowards(Under, under ? 1.0 : 0.0, dt / .16 * Haste()); // it is carried to the edge from where it was
 		Slow = keep(Slow, -in.SpeedCmS, -110.0, -170.0);
 		Peeks = in.Able && Slow && side != 0 && Clear && past < 45.0 && (Peeks || Behind || in.LeanDeg * side > 5.0);
 	}
@@ -534,11 +548,19 @@ public:
 	double UnderEye() const { return Under * Under * (3.0 - 2.0 * Under); }
 	/** So far below level it waits, with room to be level. */
 	double WaitsDeg(bool aiming) const { return Peeks && !aiming && Fired > 1.2 ? PeekTuning::ReadyDeg.Now() : 0.0; }
+	/** How much faster than usual the gun comes up, for GunInput::Haste. */
+	double Haste() const { return Quick ? PeekTuning::RaiseFast.Now() : 1.0; }
+	/** Aiming or firing would bring it up from here. */
+	bool Free() const { return Clear; }
+	/** A gun that would be here, to the right, is held out by so much, to be past the edge ahead of the eye. */
+	double OutCm(double gunY) const { return LastSide * Given * Clamp(1.5 - LastSide * (gunY - EdgeY), 0.0, Lead); }
 	/** Hidden behind an edge that is in reach of the button. */
 	bool Hidden() const { return SinceEdge <= 0.0 && !Clear; }
 
 private:
-	bool Clear = true, Behind = false, HipOut = true, Slow = true, Peeks = false, Low = true;
+	bool Clear = true, Behind = false, HipOut = true, Slow = true, Peeks = false, Low = true, Quick = false;
+	int LastSide = 0;
+	double LastPast = 0.0, Pace = 0.0, Given = 0.0, Lead = 0.0, EdgeY = 0.0;
 	double Room = 1e6, SinceEdge = 10.0, Fired = 10.0, Under = 0.0;
 };
 

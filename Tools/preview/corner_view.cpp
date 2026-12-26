@@ -283,7 +283,7 @@ int main(int count, char** given)
 			Moment now;
 			const ShapeFrame tilt = TurnedFrame({}, {0, 0, c.Lean});
 			now.Eye = {LeanPose{c.Lean, c.Posture()}.Eye(), tilt.X, tilt.Y, tilt.Z};
-			now.Fov = Lerp(90.0, 65.0, AimPathAt(id, c.Ads).Share);
+			now.Fov = Lerp(90.0, 65.0, AimPathAt(id, c.Ads).Share * c.Handling.Level());
 			now.Gun = c.Gun;
 			now.Pose = c.Handling.Pose();
 			now.Front = now.Pose.Left;

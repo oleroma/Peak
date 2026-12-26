@@ -118,6 +118,8 @@ public:
 	PeakCore::Mover::Lack LacksModel() const { return bMoves ? Moves.Lacking() : PeakCore::Mover::Lack::Nothing; }
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
+	/** The same, but 0 with the gun lowered in front of a wall. */
+	double SightsUp() const { return Ads * Handling.Level(); }
 	bool IsActive() const { return Vitals.Conscious(); }
 	/** What the gun is doing at a corner. Only the player's gun rests on corners. */
 	const PeakCore::CornerPeek& Peeking() const { return Corner; }
@@ -128,6 +130,9 @@ public:
 	/** How much the gun fires where the eye does not look: round an edge or over low cover. */
 	/** Behind an edge that the button for it takes the gun round. */
 	bool HiddenAtEdge() const { return Ready.Hidden(); }
+	/** For the crosshair: how much of it is to be seen while a wall keeps the gun off level, and whether aiming or firing would bring it up from here. */
+	double GunDown() const { return PeakCore::PeekTuning::ShowsClear && Handling.InHand() ? PeakCore::Ramp(FMath::Abs(Handling.UpDeg()), 8.0, 25.0) : 0.0; }
+	bool GunWouldRise() const { return Ready.Free(); }
 	double BlindShare() const { return FMath::Max(Corner.Blind(), Outreach.Top().Share()); }
 	/** How hard the gun kicks as it is held now, against a shoulder. */
 	double ClimbHeld() const;
