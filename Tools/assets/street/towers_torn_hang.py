@@ -49,7 +49,7 @@ def slab(name, seed, wide, high, lean, roll, count, thick=22.0):
     p = rc.Piece((-wide / 2, -high / 2, -thick / 2), (wide / 2, high / 2, thick / 2), step=max(.75, wide / 260), seed=seed)
     p.solve(lambda x, y, z: rc.polygon(x, y, ring), lambda x, y, z: np.abs(z) - thick / 2 + 0 * x * y, rough=.95, spall=3.4)
     a = math.radians(lean)
-    m = lay([("x", -lean), ("y", roll)], (0, 66 + high / 2 * math.cos(a), -50 - high / 2 * math.sin(a)))
+    m = lay([("x", -lean), ("y", roll)], (0, 62 + high / 2 * math.cos(a), -37 - high / 2 * math.sin(a)))
     p.put(k, count, turn=m)
     runs = []
     for x in np.arange(-wide / 2 + 9, wide / 2 - 6, 17.0) + r.uniform(-3, 3):

@@ -20,13 +20,13 @@ struct Strewn
 inline constexpr Strewn
 	OfHome{{"Interior/BooksFallen", "Interior/HoodieFloor", "Interior/CushionStriped", "Interior/ShoesWomen", "Interior/MagazinesPile", "Interior/ShirtDropped"}},
 	OfOffice{{"Interior/MailPile", "Interior/NotebookPen", "Interior/CableSpill", "Interior/PhoneDesk", "Interior/BooksFallen", "Interior/ClipboardList"}},
-	OfHotel{{"Interior/TowelDropped", "Interior/BlanketThrown", "Interior/ShirtDropped", "Interior/ShoesMen", "Interior/Newspaper", "Interior/BottleWine"}},
+	OfHotel{{"Interior/TowelDropped", "Interior/BlanketThrown", "Interior/ShirtDropped", "Interior/ShoesMen", "Interior/Newspaper", "Interior/SuitcaseOpen"}},
 	OfClinic{{"Interior/MedicineSpilled", "Interior/Gloves", "Interior/TowelDropped", "Interior/ClipboardList", "Interior/MailPile", "Interior/CeilingPanelBroken"}},
 	OfLaundry{{"Interior/ClothesHeap", "Interior/TowelDropped", "Interior/JeansDropped", "Interior/ShirtDropped", "Interior/SocksPair", "Interior/HoodieFloor"}},
 	OfChildren{{"Interior/ToyCars", "Interior/BlocksWooden", "Interior/ShoesChild", "Interior/DrawingsChild", "Interior/BookOpen", "Interior/CushionPattern"}},
-	OfStores{{"Interior/BricksLoose", "Interior/CableOrange", "Interior/SprayCans", "Interior/TrowelSteel", "Interior/Newspaper", "Interior/DustHeap"}},
+	OfStores{{"Interior/BricksLoose", "Interior/CableOrange", "Interior/PlasterPileSmall", "Interior/DustHeap", "Interior/BattensPile", "Interior/CeilingPanelsFallen"}},
 	OfSchool{{"Interior/BooksFallen", "Interior/NotebookPen", "Interior/BookOpen", "Interior/HoodieFloor", "Interior/MailPile", "Interior/Headphones"}},
-	OfGym{{"Interior/TowelDropped", "Interior/ShoesSport", "Interior/SportsBag", "Interior/Headphones", "Interior/BottleWater", "Interior/HoodieFloor"}};
+	OfGym{{"Interior/TowelDropped", "Interior/ShoesSport", "Interior/SportsBag", "Interior/Headphones", "Interior/Gloves", "Interior/HoodieFloor"}};
 
 /** One room of a tilted storey. */
 struct TiltedRoom
@@ -102,7 +102,7 @@ inline void LayTiltedRooms(RoomKit& r, const Strewn& strewn, std::initializer_li
 				{
 					continue;
 				}
-				static constexpr const char* Small[] = {"Interior/PlasterChunks", "Interior/PapersLoose", "Interior/PlasterSheet", "Interior/GlassShards", "Interior/PapersLoose", "Interior/PlasterChunks", "Interior/BookFaceDown", "Interior/CeilingPanelBroken", "Interior/BottleWater"};
+				static constexpr const char* Small[] = {"Interior/PlasterChunks", "Interior/PapersLoose", "Interior/PlasterPileSmall", "Interior/GlassShards", "Interior/PapersLoose", "Interior/PlasterChunks", "Interior/BookFaceDown", "Interior/CeilingPanelBroken", "Interior/Newspaper"};
 				const Strewn& own = t.Own ? *t.Own : strewn;
 				const size_t which = static_cast<size_t>(way * 7.0);
 				r.Put(which % 5 < 2 ? own.Models[which / 5 % 6] : Small[which % 9], u + across, v + along, Way::East, way);
@@ -217,6 +217,15 @@ inline void FurnishCedar3(RoomKit& r)
 		{-400, 400, 400, 1200, "PaintWarm", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {0, 0}, sun, 0, 0, &OfHome},
 		{-400, -400, 400, 400, "PaintWarm", "FloorOak", "CeilingConcrete", nullptr, Glow::None, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains},
 		{380, -1200, 1200, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains, 0, 0, &OfStores}});
+	// The wash that was waiting: it left its baskets on the way down.
+	for (const auto& at : {std::array<double, 3>{-880, -520, 20}, {-800, -640, 140}, {-930, -400, 250}, {-700, -560, 75}, {-820, -330, 310}})
+	{
+		r.Put("Interior/ClothesHeap", at[0], at[1], Way::East, at[2]);
+	}
+	r.Put("Interior/LaundryBasket", RoomKit::Tipped(r.At(-845, -590, 18, Way::East, 30), 95));
+	r.Put("Interior/LaundryBasket", RoomKit::Tipped(r.At(-740, -470, 18, Way::East, 110), 95));
+	r.Put("Interior/TowelDropped", -960, -590, Way::East, 40);
+	r.Put("Interior/JeansDropped", -900, -690, Way::East, 160);
 	LayTumbled(r, Cedar3());
 	LayTumbled(r, Cedar3Room());
 	HangOnNail(r, "Interior/DrawingsChild", -406, 730, 165, Way::South, 40);

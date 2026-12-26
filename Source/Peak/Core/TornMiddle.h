@@ -38,6 +38,26 @@ inline void Span(const Frame& g, const RubbleParts::Piece& piece, const Vec3& fr
 		boxes->push_back({{f.Origin + f.Z * high, f.X, f.Y, f.Z}, {Length(b - a) * 0.46, wide * 0.44, high}});
 	}
 }
+
+/** The bars by which a plate still hangs from a rim: out of the rim at `from`, down into the plate that begins at `top` and goes on
+ *  towards `end`. All on top of the concrete; `wide` along the rim. */
+inline void Hold(const Frame& g, const Vec3& from, const Vec3& top, const Vec3& end, double wide, unsigned seed, PlacedList& out)
+{
+	const Vec3 a = g.ToWorld(from), b = g.ToWorld(top + Normalized(end - top) * 42.0);
+	Frame f;
+	f.Y = Normalized(b - a);
+	f.X = Normalized(Cross(f.Y, g.Z));
+	f.Z = Cross(f.X, f.Y);
+	f.Origin = (a + b) * 0.5;
+	const int count = std::max(1, static_cast<int>(std::lround(wide / 105.0)));
+	for (int n = 0; n < count; ++n)
+	{
+		const unsigned question = 40u + static_cast<unsigned>(n) * 6u;
+		const bool turned = TornParts::Luck(seed, question) < 0.5;
+		const Frame at = TornParts::On(f, {((n + 0.5) / count - 0.5) * wide, 0, 0}, turned ? Pi : 0.0);
+		TornParts::Put(out, TornParts::Luck(seed, question + 1u) < 0.5 ? "Street/BendTieA" : "Street/BendTieB", at, seed, question + 2u, {wide / (count * 100.0), Length(b - a) / 60.0, 1});
+	}
+}
 }
 
 /** The middle of a floor, 8 by 8 m, that fell in. `floor`: the frame of that storey, z up. The pieces fill the hole down to the storey
@@ -61,15 +81,19 @@ inline void FallenMiddle(const Frame& floor, unsigned seed, bool lands, int down
 	// The larger half broke off along the high rim, went down like a flap and still hangs there by its bars.
 	const double reach = luck.Range(20.0, 90.0), aside = luck.Range(-215.0, -185.0), skew = luck.Range(-30.0, 30.0);
 	TornMiddle::Span(g, Plates[2], at(-Rim + 34.0, aside, -8.0), at(reach, aside + skew, -Storey + 45.0), 385.0, luck.Range(-0.05, 0.05), seed + 1u, out, boxes);
+	TornMiddle::Hold(g, at(-Rim - 4.0, aside, -2.0), at(-Rim + 34.0, aside, -8.0), at(reach, aside + skew, -Storey + 45.0), 330.0, seed + 21u, out);
 	// The next plate lies with its upper end on that one and stands on the low rim of the floor below.
 	const double upper = luck.Range(-170.0, -110.0), slope = (Storey - 49.0) / (Rim + reach);
 	TornMiddle::Span(g, Plates[1], at(upper, aside + luck.Range(20.0, 60.0), -4.0 - slope * (upper + Rim) + 24.0), at(Rim - 6.0, aside + luck.Range(0.0, 50.0), foot), 345.0, luck.Range(-0.09, 0.09), seed + 2u, out, boxes);
 	// Beside them a part of the floor hangs almost straight down.
 	const double hangs = luck.Range(235.0, 300.0), sway = luck.Range(70.0, 150.0), beside = luck.Range(190.0, 215.0);
 	TornMiddle::Span(g, Plates[4], at(-Rim + 34.0, beside, -8.0), at(-Rim + 30.0 + sway, beside + luck.Range(-20.0, 20.0), -6.0 - hangs), 300.0, luck.Range(-0.12, 0.12), seed + 3u, out, boxes);
+	TornMiddle::Hold(g, at(-Rim - 4.0, beside, -2.0), at(-Rim + 34.0, beside, -8.0), at(-Rim + 30.0 + sway, beside, -6.0 - hangs), 250.0, seed + 23u, out);
 	// A plate that turned over the other way, from the side rim across to the low one.
 	const double low = luck.Range(-270.0, -215.0);
-	TornMiddle::Span(g, Plates[6], at(luck.Range(110.0, 170.0), Rim - 24.0, -10.0), at(luck.Range(215.0, 285.0), luck.Range(105.0, 150.0), low), 225.0, luck.Range(-0.15, 0.15), seed + 4u, out, boxes);
+	const double sideX = luck.Range(110.0, 170.0), lowX = luck.Range(215.0, 285.0), lowY = luck.Range(105.0, 150.0);
+	TornMiddle::Span(g, Plates[6], at(sideX, Rim - 24.0, -10.0), at(lowX, lowY, low), 225.0, luck.Range(-0.15, 0.15), seed + 4u, out, boxes);
+	TornMiddle::Hold(g, at(sideX, Rim + 4.0, -2.0), at(sideX, Rim - 24.0, -10.0), at(lowX, lowY, low), 180.0, seed + 24u, out);
 	// What held the floor.
 	const double beamX = luck.Range(-120.0, 40.0), beamY = luck.Range(40.0, 110.0);
 	TornMiddle::Span(g, Beams[0], at(-Rim + 10.0, 330.0, -34.0), at(Rim - 30.0, beamY, foot + 30.0), 100.0, luck.Range(-0.4, 0.4), seed + 5u, out, boxes);
