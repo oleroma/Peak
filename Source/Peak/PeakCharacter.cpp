@@ -173,7 +173,9 @@ void APeakCharacter::BeginPlay()
 	{
 		// One after the other, so that two who come together are never twins.
 		static int32 NextLook = FMath::RandRange(0, OutlineData::GuardLooks - 1);
-		PersonLook = NextLook = (NextLook + 1) % OutlineData::GuardLooks;
+		NextLook = (NextLook + 1) % OutlineData::GuardLooks;
+		static const bool bOldGuards = FParse::Param(FCommandLine::Get(), TEXT("PeakOldGuards"));
+		PersonLook = NextLook + (bOldGuards ? OutlineData::GuardLooks : 0);
 	}
 	const BodyLook& Looked = LookOf(LookIndex);
 	const auto ColorOf = [](const Vec3& Color) { return FLinearColor(static_cast<float>(Color.x), static_cast<float>(Color.y), static_cast<float>(Color.z)); };
@@ -842,6 +844,7 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 	In.Strain = FMath::Max(Ramp(Vitals.HeartRate(), 75.0, 160.0), 1.0 - Breath.Left);
 	In.GunKg = IsArmed() ? Weapon().Spec().LoadedMassKg : 0.0;
 	In.CameraMotion = !Condition.Conscious ? 0.0 : IsPlayerControlled() ? PeakBody::CameraMotion.GetValueOnGameThread() : 1.0;
+	In.Outside = !IsPlayerControlled();
 	In.GunTrails = false;
 	Motion.Update(In);
 
@@ -895,6 +898,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Faces = !IsPlayerControlled() && Intent.bFaces;
 	In.FaceDeg = Intent.FaceYaw;
 	In.Velocity = Peak::ToCore(GetVelocity());
+	In.Wants = GetCharacterMovement()->GetCurrentAcceleration().Size2D() / FMath::Max(GetCharacterMovement()->GetMaxAcceleration(), 1.0f) * GetCharacterMovement()->GetMaxSpeed();
 	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
@@ -1061,6 +1065,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	// How far it is to a wall along the barrel. At an edge the gun only goes straight back, everywhere else it is raised.
 	Vec3 Outside = IsPlayerControlled() ? Vec3{} : ShoulderedHold(ShownGun, Share); // the player holds a gun closer, for their own eyes only
 	Outside.y *= Hand;
+	Outside += !IsPlayerControlled() && Person && IsMan(Wears, PersonLook) ? StockSettled(ShownGun, Share, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, Hand) : Vec3{};
 	const double Reach = Carry.x + Outside.x + Shown.MuzzleForwardCm + 4.0;
 	FHitResult Wall;
 	const bool bWall = GetWorld()->LineTraceSingleByChannel(Wall, GunLine, GunLine + Aim.GetForwardVector() * (Reach + CornerCarry::SeesCm), ECC_Visibility);
@@ -1393,7 +1398,9 @@ void APeakCharacter::UpdateBodyMeshes()
 		const GunPose& Gunwork = Handling.Pose();
 		Grip.Left = &Gunwork.Left;
 		Grip.Carried = Across.Share();
+		Grip.Rests = Across.Rests();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
+		Grip.Man = Person && IsMan(Wears, PersonLook);
 		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
 		bool bTurned[2] = {false, false};
@@ -1514,31 +1521,39 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 	Recoil.Jerk(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
 }
 
+FVector APeakCharacter::SideWithRoom(const FVector& From) const
+{
+	constexpr double Room = 70.0;
+	const FTransform Frame = BodyFrame();
+	const FVector Trunk = Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 145.0}))) - Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 98.0})));
+	const FVector Across = FVector(-Trunk.Y, Trunk.X, 0.0).GetSafeNormal(1.0e-4, FVector::RightVector) * (FMath::RandBool() ? 1.0 : -1.0);
+	FHitResult Hit;
+	return GetWorld()->LineTraceSingleByChannel(Hit, From, From + Across * Room, ECC_Visibility) ? -Across : Across;
+}
+
 bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
 {
-	constexpr double Every = 0.12, OozeMlPerSec = 14.0, OozeMl = 170.0; // what runs out of the dead without a heart that beats
-	const bool bLies = !Vitals.Conscious() && Pose.Bones.Limp > 0.95 && GetVelocity().SizeSquared() < 100.0;
-	if (!bLies)
+	constexpr double Every = 0.12, LeastMl = 3.0;
+	const double Before = Pool.Volume();
+	if (!Pool.Step(DeltaSeconds, Peak::ToCore(From), !Vitals.Conscious(), Vitals.Alive(), UnsteadyBlood))
 	{
-		BloodPool = INDEX_NONE; // a body that is moved starts another
-		PooledMl = 0.0;
 		return false;
 	}
-	const double Before = PooledMl;
-	PooledMl += UnsteadyBlood;
 	UnsteadyBlood = 0.0;
-	if (!Vitals.Alive() && PooledMl < OozeMl)
+	if (Pool.Starts())
 	{
-		PooledMl += OozeMlPerSec * DeltaSeconds;
+		PoolMark = INDEX_NONE;
+		PoolWait = 0.0;
+		PoolSide = SideWithRoom(From);
 	}
 	PoolWait -= DeltaSeconds;
 	const APeakGameMode* Game = APeakGameMode::Get(this);
-	if (PoolWait > 0.0 || PooledMl <= Before || !Game || !Game->Effects())
+	if (PoolWait > 0.0 || Pool.Volume() - Before < 1.0e-4 || Pool.Volume() < LeastMl || !Game || !Game->Effects())
 	{
 		return true;
 	}
 	PoolWait = Every;
-	BloodPool = Game->Effects()->SpreadPool(BloodPool, From, PooledMl);
+	PoolMark = Game->Effects()->SpreadPool(PoolMark, From, PoolSide, Pool.Volume());
 	return true;
 }
 
@@ -1572,7 +1587,7 @@ void APeakCharacter::Bleed(double DeltaSeconds)
 			break;
 		}
 	}
-	if ((bDown && FillPool(DeltaSeconds, From)) || UnsteadyBlood < DropMl)
+	if (FillPool(DeltaSeconds, From) || UnsteadyBlood < DropMl)
 	{
 		return;
 	}

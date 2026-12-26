@@ -30,11 +30,16 @@ struct Look
 	size_t FaceCount;
 	const int (*Gear)[3];
 	size_t GearCount;
+	const std::array<ShapeFrame, PersonBones::Count>& Rest() const;
 };
 #define LOOK(name) {#name, name##Spots, std::size(name##Spots), name##Faces, std::size(name##Faces), name##GearFaces, std::size(name##GearFaces)}
-const Look Looks[] = {LOOK(Crew), LOOK(CrewDark), LOOK(CrewCamo), LOOK(CrewHeavy), LOOK(CrewBrown)};
+const Look Looks[] = {LOOK(ManTan), LOOK(ManBlack), LOOK(ManGreen), LOOK(ManGrey), LOOK(ManCap), LOOK(Crew), LOOK(CrewDark), LOOK(CrewCamo), LOOK(CrewHeavy), LOOK(CrewBrown)};
 #undef LOOK
-static_assert(std::size(Looks) == OutlineData::GuardLooks);
+static_assert(std::size(Looks) == 2 * OutlineData::GuardLooks);
+
+const std::array<ShapeFrame, PersonBones::Count>& Look::Rest() const { return RestOf(Attire::Crew, static_cast<int>(this - Looks)); }
+
+bool HandsOfMan = false; // whether those posed next have the hands of the new men
 
 struct Posed
 {
@@ -65,9 +70,11 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	GunHold hold;
 	hold.Firmness = conscious ? 1.0 : 0.0;
 	hold.Shouldered = 1.0;
+	hold.Man = HandsOfMan;
 	const Vec3 origin = pose.AimPoint({});
 	hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - origin, pose.AimPoint({0, 1, 0}) - origin, pose.AimPoint({0, 0, 1}) - origin};
-	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim));
+	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim)
+		+ (hold.Man ? StockSettled(hold.Id, aim, pose.Lean.Posture.Crouch, pose.Lean.AngleDeg, 1.0) : Vec3{}));
 	HoldGun(pose, hold);
 	out.Bones = PosePerson(PlaceBody(pose, hold), hold);
 	return out;
@@ -83,7 +90,7 @@ std::vector<Vec3> Skin(const PersonPose& person, const Look& look)
 		for (int i = 0; i < 3; ++i)
 		{
 			const auto bone = static_cast<size_t>(spot.Bones[i]);
-			const ShapeFrame& rest = PersonData::Bind()[bone];
+			const ShapeFrame& rest = look.Rest()[bone];
 			const Vec3 d = spot.At - rest.Origin;
 			const double share = i < 2 ? spot.Shares[i] : 1.0 - spot.Shares[0] - spot.Shares[1];
 			at += person[bone].At.Point({Dot(d, rest.X), Dot(d, rest.Y), Dot(d, rest.Z) * person[bone].Stretch}) * share;
@@ -211,17 +218,18 @@ TissueTrack Shoot(const Posed& who, const std::vector<BodyCapsule<Zone>>& outlin
 	return TraceOutlined(who.Pose, outline, from, way, reach, Rifle(), 900.0);
 }
 
-std::vector<Posed> Guards()
+std::vector<Posed> Guards(int look = 0)
 {
+	HandsOfMan = IsMan(Attire::Crew, look);
 	return {Guard("gun held", 0, 0, 0), Guard("aiming", 0, 0, 1), Guard("lean 16", 16, 0, 1), Guard("lean -16", -16, 0, 1), Guard("lean 32", 32, 0, 1), Guard("lean -32", -32, 0, 1),
 		Guard("crouched", 0, 1, 1), Guard("crouched, lean 32", 32, 1, 1), Guard("crouched, lean -32", -32, 1, 1), Guard("running", 0, 0, 0, 500), Guard("sitting", 0, 0, 0, 0, 1), Guard("fallen", 0, 0, 0, 0, 0, false)};
 }
 
 void TestSeenIsHit()
 {
-	for (const Posed& who : Guards())
+	for (int look = 0; look < 2 * OutlineData::GuardLooks; ++look)
 	{
-		for (int look = 0; look < OutlineData::GuardLooks; ++look)
+		for (const Posed& who : Guards(look))
 		{
 			const auto outline = BodyOutline(Attire::Crew, who.Bones, who.Pose, look);
 			const std::vector<Vec3> skin = Skin(who.Bones, Looks[look]);
@@ -233,7 +241,7 @@ void TestSeenIsHit()
 				std::printf("%s, %s from %.0f: only drawn %.0f cm2, %.1f cm; only hit %.0f cm2, %.1f cm\n", Looks[look].Name, who.Name, yaw, lost.Area, lost.Furthest, ghost.Area, ghost.Furthest);
 				// The skin here is a small copy of the drawn one, which costs up to a centimetre. The zones alone lose about 13 of 100.
 				EXPECT(lost.Area < drawn * .035 && lost.Furthest < 4.5);
-				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < (std::strcmp(who.Name, "fallen") == 0 ? 5.5 : 4.5)); // a body on the floor folds as it likes
+				EXPECT(ghost.Area < drawn * .065 && ghost.Furthest < (std::strcmp(who.Name, "fallen") == 0 ? 5.5 : std::strcmp(who.Name, "running") == 0 ? 7.5 : 4.5)); // a body on the floor folds as it likes, and a raised arm uncovers the ribs of somebody who runs with the gun up
 			}
 		}
 	}
@@ -308,8 +316,9 @@ void TestCorners()
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}, 250.0).Hit);
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {1, 0, 0}).Hit);
 	EXPECT(Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}).Struck(Organ::Brain));
-	// The top of the helmet, over the skull. The first guard wears a cap, the fourth a helmet.
-	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 3), who.Bones[PersonBones::Head].At.Point({0, 0, 180.2}) + Vec3{300, 0, 0}, {-1, 0, 0});
+	// The top of the helmet, over the skull. The fourth guard wears a helmet.
+	const ShapeFrame& skull = who.Bones[PersonBones::Head].At;
+	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 3), skull.Point({300, 0, 180.2}), skull.X * -1.0);
 	EXPECT(rim.Hit && rim.EntryZone == Zone::Head && !rim.Struck(Organ::Brain));
 	// Left is left.
 	for (const Attire outfit : {Attire::Player, Attire::Guest, Attire::GuestLongHair, Attire::Crew})

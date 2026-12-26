@@ -56,7 +56,7 @@ inline HourLook LookOfHour(double hour)
 	look.SkyLight = 1.0 - 0.6 * day;
 	// There is less red in it than in what arrives, because the tint of the sky light comes on top: a warm grey. With as much red
 	// as the rest every ceiling in the city is salmon.
-	look.Floor = blend({0.0185, 0.0265, 0.0252}, {0.028, 0.042, 0.050});
+	look.Floor = blend({0.0234, 0.0213, 0.0159}, {0.0354, 0.0337, 0.0316});
 	look.Windows = 1.0 + 2.0 * day;
 	return look;
 }

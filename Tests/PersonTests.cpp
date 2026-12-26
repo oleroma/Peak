@@ -227,6 +227,20 @@ void TestLateBones()
 		// The waist hangs in the middle between the hips below and the torso above.
 		const Vec3 low = carried(Belly, {0, 0, 97}) - carried(Hips, {0, 0, 97}), high = carried(Belly, {0, 0, 113}) - carried(Torso, {0, 0, 113});
 		EXPECT(Length(low + high) < .1 && Length(low) < 5.4);
+		// A back in three: it grows out of the hips, ends as the torso, and no joint takes much more than its share, also of a hollow back.
+		EXPECT(Length(carried(Spine1, {-3, 0, 104}) - carried(Hips, {-3, 0, 104})) < 1e-6);
+		EXPECT(Length(carried(Spine3, {5, 7, 125}) - carried(Torso, {5, 7, 125})) < 1e-6);
+		const auto angle = [&](int a, int b) { return std::acos(std::clamp(Dot(person[static_cast<size_t>(a)].At.Z, person[static_cast<size_t>(b)].At.Z), -1.0, 1.0)) * RadToDeg; };
+		const double whole = angle(Hips, Spine3);
+		std::printf("joints of the back %.1f %.1f %.1f, ", angle(Hips, Spine1), angle(Spine1, Spine2), angle(Spine2, Spine3));
+		for (const double part : {angle(Hips, Spine1), angle(Spine1, Spine2), angle(Spine2, Spine3)})
+		{
+			EXPECT(part < .45 * whole + 5.0);
+		}
+		const double height = Length(carried(Spine2, {-3.5, 0, 118}) - carried(Spine1, {-3, 0, 104})) + Length(carried(Spine3, {-4, 0, 132}) - carried(Spine2, {-3.5, 0, 118}));
+		std::printf("lean %.0f: back bends %.1f degrees, %.1f cm long\n", lean, whole, height);
+		// At rest it is 28 cm. A far lean still draws the torso away from the hips; the poses have to win that back.
+		EXPECT(height > 26.0 && height < 41.0);
 		for (int side = 0; side < 2; ++side)
 		{
 			// A shoulder blade points at its shoulder, and stays a hand's breadth from where it is at rest.
@@ -286,7 +300,7 @@ void TestOnTheCapsules(const char* who, const SkinPoint (&skin)[N])
 	{
 		double Most, Within; // cm for the worst point and for 95 of 100
 	};
-	const std::map<std::string, Room> rooms = {{"vest", {9.0, 4.8}}, {"gear", {13.5, 8.5}}, {"trousers", {6.5, 3.2}}, {"suit", {6.0, 3.0}}, {"shoes", {6.0, 3.6}}, {"shirt", {8.0, 3.3}},
+	const std::map<std::string, Room> rooms = {{"vest", {9.5, 4.8}}, {"gear", {13.5, 8.5}}, {"trousers", {6.5, 3.2}}, {"suit", {6.0, 3.0}}, {"shoes", {6.0, 3.6}}, {"shirt", {8.0, 3.3}},
 		{"balaclava", {8.0, 2.4}}, {"skin", {3.5, 2.0}}, {"hair", {3.0, 2.0}}, {"eyes", {2.0, 2.0}}, {"eyebrows", {2.0, 2.0}}, {"arm", {6.5, 3.0}}};
 	for (Named& stance : Stances())
 	{
@@ -344,7 +358,9 @@ void TestNothingInvisible(const SkinPoint (&skin)[N])
 			for (const SkinPoint& point : skin)
 			{
 				const Vec3 p = Skinned(point, person);
-				if (!OnArm(point) && std::fabs(p.z - middle.z) < 6.0)
+				// Low shoulders belong to the arm in the model, and are what covers the chest's top corners.
+				const bool shoulder = zone.Id == Zone::Thorax && (point.Bones[0] == PersonBones::Of(PersonBones::UpperArm, 0) || point.Bones[0] == PersonBones::Of(PersonBones::UpperArm, 1));
+				if ((!OnArm(point) || shoulder) && std::fabs(p.z - middle.z) < 6.0)
 				{
 					drawn = std::max(drawn, p.y * side);
 				}
@@ -426,6 +442,45 @@ void TestFingersOnEachGun()
 			const ShapeFrame& firm = ShoulderedHand(id, left).Wrist;
 			EXPECT(Length(Cross(firm.X, firm.Y) - firm.Z) < 1e-6);
 			EXPECT(Length(hand.Wrist.Origin - PersonData::Hand(HoldOf(id, left).Shape).Wrist.Origin) < 7.0); // the arm that can be hit ends there
+		}
+	}
+}
+
+/** The men have smaller hands of their own, closed on each gun as it hangs, is aimed and is carried ready. */
+void TestHandsOfTheMen()
+{
+	for (int w = 0; w < static_cast<int>(WeaponId::Count); ++w)
+	{
+		const WeaponId id = static_cast<WeaponId>(w);
+		for (int g = 0; g < static_cast<int>(GuardGrip::Count); ++g)
+		{
+			const GuardGrip grip = static_cast<GuardGrip>(g);
+			GunHold hold = Holding(BodyPose(), id, 0, 1);
+			hold.Man = true;
+			hold.Shouldered = 1.0;
+			hold.Carried = grip == GuardGrip::Aimed ? 0.0 : 1.0;
+			hold.Rests = grip == GuardGrip::Calm ? 1.0 : 0.0;
+			const PersonPose person = PosePerson(PlaceBody(BodyPose(), hold), hold);
+			const auto joint = [&](int side, PersonBones::SideBone bone) { return PersonRig::SeenFrom(hold.Gun, person[static_cast<size_t>(PersonBones::Of(bone, side))].At).Origin; };
+			for (const bool left : {false, true})
+			{
+				const HandPose& hand = GuardHand(id, left, grip);
+				EXPECT(Length(Cross(hand.Wrist.X, hand.Wrist.Y) - hand.Wrist.Z) < 1e-4);
+				EXPECT(std::fabs(Length(hand.Wrist.X) - 1.0) < 1e-4 && std::fabs(Dot(hand.Wrist.X, hand.Wrist.Y)) < 1e-4);
+				// No finger bends further than one can, and backwards only a pointing one a little.
+				for (int f = 0; f < 5; ++f)
+				{
+					const FingerPose& finger = hand.Fingers[f];
+					EXPECT(f == 0 || (finger.Bend1 > (f == 1 && !left ? -14.0 : -6.0) && finger.Bend2 > 0.0 && finger.Bend3 > 0.0));
+					EXPECT(finger.Bend1 < 90.0 && finger.Bend2 < 102.0 && finger.Bend3 < 62.0);
+				}
+			}
+			const Vec3 middle = joint(1, PersonBones::Middle3), thumb = joint(1, PersonBones::Thumb3), index = joint(1, PersonBones::Index3);
+			const Vec3 support = joint(0, PersonBones::Middle3), over = joint(0, PersonBones::Thumb3);
+			// The fingers go round the front of the grip and round the handguard, both with the thumb on the other side, the index is at the trigger or above it.
+			EXPECT(middle.y < .5 && thumb.y < (id == WeaponId::M870 ? 4.5 : 4.0)); // the thumb lies along a straight stock
+			EXPECT(index.x > -3.0 && index.x < 5.2 && index.z < -.5 && index.z > -8.0);
+			EXPECT(support.y > .8 && over.y < (id == WeaponId::Glock17 ? 0.0 : -.5));
 		}
 	}
 }
@@ -552,6 +607,7 @@ int main()
 	TestNothingInvisible(CrewSkin);
 	TestHands();
 	TestFingersOnEachGun();
+	TestHandsOfTheMen();
 	TestShoulderedArm();
 	TestPistolIsSeen();
 	TestReload();

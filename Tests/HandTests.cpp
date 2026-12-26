@@ -55,6 +55,10 @@ void TheLeftIsTheRightInAMirror()
 				const Holder right(id, 0.0, aimed, lean), left(id, 1.0, aimed, -lean);
 				EXPECT(Off(left.Hold.Gun, Mirrored(right.Hold.Gun)) < 1e-6);
 				const PersonPose there = Mirrored(right.Bones()), here = left.Bones();
+				for (const int bone : std::initializer_list<int>{PersonBones::Hips, PersonBones::Torso, PersonBones::Head, PersonBones::Belly, PersonBones::Spine1, PersonBones::Spine2, PersonBones::Spine3})
+				{
+					EXPECT(Off(there[static_cast<size_t>(bone)].At, Mirrored(right.Bones()[static_cast<size_t>(bone)].At)) < 1e-6); // what is in the middle stays itself
+				}
 				for (size_t bone = 0; bone < here.size(); ++bone)
 				{
 					worst = std::max(worst, Off(here[bone].At, there[bone].At));

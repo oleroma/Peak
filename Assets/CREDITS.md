@@ -147,10 +147,16 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/CurtainClinic | [Clinic curtain, drawn](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CurtainClinicOpen | [Clinic curtain, pushed aside](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CurtainClinicTorn | [Clinic curtain, torn down](Tools/assets/decor/clinic_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainLeanIn | [Curtain in a leaning room, on its wall](Tools/assets/decor/drape_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainLeanOut | [Curtain in a leaning room, off its wall](Tools/assets/decor/drape_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CurtainOpen | [Curtain, drawn aside](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CurtainRail | [Curtain rail](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CurtainSheer | [Thin curtain](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CurtainShut | [Curtain, drawn](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CurtainSlidInA | [Curtain in a steep room, on its wall](Tools/assets/decor/drape_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainSlidInB | [Curtain in a steep room, on its wall, rings gone](Tools/assets/decor/drape_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainSlidOutA | [Curtain in a steep room, off its wall](Tools/assets/decor/drape_shapes.py) | Off Kilter | none granted | Made by us. |
+| Interior/CurtainSlidOutB | [Curtain in a steep room, off its wall, rings gone](Tools/assets/decor/drape_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CurtainTorn | [Curtain, torn down](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CushionA | [Cushion, woven, ivory](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07BMTXHZS) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CushionPattern | [Cushion with a drawn pattern](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B074VJYSKZ) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
@@ -533,6 +539,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/WeightTree | [Stand with discs](Tools/assets/decor/gym_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/Wheelchair | [Wheelchair 01](https://polyhaven.com/a/wheelchair_01) | Garreth Dean (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/WhiteboardWall | [Whiteboard wall](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/WindowPub | [Window with deep sides and a sill](Tools/assets/decor/bar_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Dark Wood from polyhaven.com. |
 | Interior/WineBucket | [Wine bucket](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Rough Linen from polyhaven.com. |
 | Interior/WineShelf | [Wine shelf](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Dark Wood from polyhaven.com. |
 | Interior/XrayBoxOn | [Light box with radiographs](Tools/assets/decor/clinic_shapes.py) | Mikael Häggström, M.D., Off Kilter | none granted | Made by us, with works of others in it, cropped and recoloured. They are listed below. |
@@ -605,6 +612,11 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | People/CrewHeavy | [Armed guard with a helmet, with Military tactical suit (LowPolyGameReady), S.W.A.T. Operator, Fps arms, FPS AK-74m animations](https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed) | DanlyVostok; SpatialNeglect, with pieces by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess; DJMaesen; ccransh | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | moved onto the game's skeleton, simplified or smoothed, recoloured without marks, cloth, dirt and wear added |
 | People/GuestMan | [Guest in a suit, with Male suit 3, MakeHuman base mesh, targets and weights, MakeHuman shoes, hair, eyes and eyebrows, MakeHuman skins and eyes, Fabric002, Fabric005, Leather026](http://www.makehumancommunity.org/clothes.html) | MRT (Toigo), MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | fitted to the game's skeleton, simplified, tie and hair recoloured, normal maps added |
 | People/GuestWoman | [Guest in a dress, with Shift dress, T-bar shoes, MakeHuman base mesh, targets and weights, MakeHuman shoes, hair, eyes and eyebrows, MakeHuman skins and eyes, Fabric002, Fabric005, Leather026](http://www.makehumancommunity.org/clothes.html) | MRT (Toigo), Cortu Johnstone, MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier), MakeHuman team, ambientCG (Lennart Demes) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | fitted to the game's skeleton, simplified, dress and hair recoloured, normal maps added |
+| People/ManBlack | [Armed man in black with a mask, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManCap | [Armed man with a cap, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManGreen | [Armed man with a night sight, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManGrey | [Armed man with goggles, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
+| People/ManTan | [Armed man with rolled sleeves and dark glasses, from the Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | moved onto the game's skeleton, flags, names and badges removed, dyed, jacket tucked into a belt, limbs rounded |
 | People/PlayerArms | [The player's arms and legs, with Fps arms, FPS AK-74m animations, Military tactical suit (LowPolyGameReady)](https://sketchfab.com/3d-models/fps-arms-9452ce4cddde4110a4fd73e555a8e412) | DJMaesen; ccransh; DanlyVostok | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | moved onto the game's skeleton and grips, upper sleeves made anew, knuckle guards, wrist strap, cloth, leather, dirt and wear added, recoloured without marks |
 | Props/Armchair | [Armchair](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07P6JVMJ2) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size, fewer triangles, smaller textures, parts grouped by material. |
 | Props/Bed | [Bed](https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B075QFCHM9) | Amazon.com (Amazon Berkeley Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Fitted to our size, fewer triangles, smaller textures, parts grouped by material. |
@@ -703,6 +715,12 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Street/BasketFallen | [Basket that fell over](Tools/assets/street/build_furniture.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures green_metal_rust from polyhaven.com. |
 | Street/BasketFull | [Basket full of rubbish](Tools/assets/street/build_furniture.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures green_metal_rust from polyhaven.com. |
 | Street/Bench | [Bench](Tools/assets/street/build_furniture.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Street/BendCrack100A | [BendCrack100A](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/BendCrack100B | [BendCrack100B](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/BendCrack50 | [BendCrack50](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/BendCrush100 | [BendCrush100](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/BendTieA | [BendTieA](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/BendTieB | [BendTieB](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
 | Street/BikeRack | [Bicycle rack with a lonely wheel](Tools/assets/street/build_furniture.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures green_metal_rust from polyhaven.com. |
 | Street/BirchBand | [Birch Band](Tools/assets/street/build_birch.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures white_plaster_02 from polyhaven.com. |
 | Street/BirchBandCornerLeft | [Birch BandCornerLeft](Tools/assets/street/build_birch.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures white_plaster_02 from polyhaven.com. |
@@ -787,6 +805,8 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Street/CoverGas | [Gas valve cover](https://polyhaven.com/a/water_manhole_cover) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | From "Water Manhole Cover": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0). |
 | Street/CoverUtility | [Utility lid](https://sketchfab.com/3d-models/d36b497645f14a2699d48ed727380738) | James | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | From "Square Manhole Cover #3DST37": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0). |
 | Street/CoverWater | [Water valve cover](https://polyhaven.com/a/water_manhole_cover) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | From "Water Manhole Cover": seen from above, turned into a relief of our own mesh, company names removed, set into a collar made of asphalt_track, granular_concrete and gravel_embedded_concrete from polyhaven.com (CC0). |
+| Street/CrackFadeA | [CrackFadeA](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/CrackFadeB | [CrackFadeB](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
 | Street/DeliveryVan | [Mercedes-Benz Sprinter](https://sketchfab.com/3d-models/152f62800be34652af0545487129ca2e) | Savelliy 07 | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Mirrored, scaled to our size, badges removed, the side door opened, the hold lined, lit and loaded, panes and lamps separated |
 | Street/FenceChain | [Chain link fence of a building site](Tools/assets/street/build_furniture_site.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_wall_004 from polyhaven.com. |
 | Street/FlagA | [Pavement flag, whole](Tools/assets/street/build_ground.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -1135,6 +1155,11 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Street/TreePearB | [Young pear tree of a New York street](Tools/assets/street/build_furniture_trees.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Grown and drawn by us, with the CC0 texture bark_brown_02 from polyhaven.com. |
 | Street/TreePlaneA | [London plane of a New York street](Tools/assets/street/build_furniture_trees.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Grown and drawn by us, with the CC0 texture bark_platanus from polyhaven.com. |
 | Street/UtilityBox | [Utility box](Tools/assets/street/build_furniture.py) | Peak | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures concrete_floor_02 from polyhaven.com. |
+| Street/WallBreak100A | [WallBreak100A](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/WallBreak100B | [WallBreak100B](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/WallBreak50 | [WallBreak50](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/WallCrackA | [WallCrackA](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
+| Street/WallCrackB | [WallCrackB](Tools/assets/street/build_towers_bend.py) | Peak | none granted | Own work, with the CC0 texture concrete_wall_007 from polyhaven.com. |
 | Street/WreckBonnetUp | [Mercedes E Class W212](https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04) | Peter_D | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Scaled to our size, badges removed, fewer triangles, pictures packed into one sheet, panes, lamps and the driver's door separated, bonnet opened, an engine added, windscreen gone |
 | Street/WreckBurntPolice | [Free Burned Police Cars](https://sketchfab.com/3d-models/ad16f7085cb047b494997cf9efed5059) | Renafox | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | One of the two cars with the picture of the other, scaled to its real size |
 | Street/WreckBurntSaloon | [Burned-out Cars](https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7) | Renafox | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | One of the two cars, scaled to its real size |
@@ -1277,6 +1302,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | [MakeHuman skins and eyes](http://www.makehumancommunity.org/) | MakeHuman team | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | People/GuestMan, People/GuestWoman | https://github.com/ffunch/vrm-avatar-maker 1435345c66da752e0e7a3b6cbae2c09bb1766c98 |
 | [Male suit 3](http://www.makehumancommunity.org/clothes.html) | MRT (Toigo) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | People/GuestMan | https://github.com/lohanidamodar/makehuman-threejs 1060cb933c8758404d0cd341da220fe4bb67369f |
 | [Mens RR Moc in Navy Suede vmFfijhBzL3](https://fuel.gazebosim.org/1.0/GoogleResearch/models/Mens_RR_Moc_in_Navy_Suede_vmFfijhBzL3) | Google Research (Google Scanned Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/Slippers | huggingface.co |
+| [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | [MIT](https://opensource.org/license/mit) | People/ManBlack, People/ManCap, People/ManGreen, People/ManGrey, People/ManTan | https://github.com/microsoft/Microsoft-Rocketbox/tree/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/Avatars/Professions |
 | [Military tactical suit (LowPolyGameReady)](https://sketchfab.com/3d-models/military-tactical-suit-lowpolygameready-ef698ce36b1545a78ce592dd3db4c7ed) | DanlyVostok | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | People/Crew, People/CrewBrown, People/CrewCamo, People/CrewHeavy, People/PlayerArms | https://raw.githubusercontent.com/MoLing14725/Magdump/e5d9ed85f7f51c31ef45c10db2840def8f88d8c8/public/assets/models/characters/soldier_tac.glb |
 | [Modular Airduct Rectangular 01](https://polyhaven.com/a/modular_airduct_rectangular_01) | James Ray Cock | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/FrontRoofDuct | https://api.polyhaven.com/files/modular_airduct_rectangular_01 |
 | [Modular Street Seating](https://polyhaven.com/a/modular_street_seating) | Poly Haven | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Street/Bench | https://polyhaven.com/a/modular_street_seating |
@@ -1303,3 +1329,27 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | [Womens Betty Chukka Boot in Salt Washed Red AL2YrOt9CRy](https://fuel.gazebosim.org/1.0/GoogleResearch/models/Womens_Betty_Chukka_Boot_in_Salt_Washed_Red_AL2YrOt9CRy) | Google Research (Google Scanned Objects) | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | Interior/ShoesChild | huggingface.co |
 | [X-ray of a normal knee by anteroposterior projection](https://commons.wikimedia.org/wiki/File:X-ray_of_a_normal_knee_by_anteroposterior_projection.jpg) | Mikael Häggström, M.D. | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Interior/XrayBoxOn | upload.wikimedia.org |
 | [X-ray of normal hand by dorsoplantar projection](https://commons.wikimedia.org/wiki/File:X-ray_of_normal_hand_by_dorsoplantar_projection.jpg) | Mikael Häggström, M.D. | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Interior/PosterHand | upload.wikimedia.org |
+
+## Licence of Microsoft Rocketbox Avatar Library
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -12,7 +12,7 @@
 		{"take": "patrol_2.npz", "set": "carry", "from": 1, "to": 9, "speed": 200, "length": 180, "duty": 0.53, "sinks": 2.0, "bows": 4, "lands": 34, "early": 0.05},
 		{"take": "frun_rifle_3.npz", "from": 0.4, "to": 4, "speed": 270, "length": 215, "duty": 0.39, "sinks": 3.0, "bows": 6, "lands": 27},
 		{"take": "frun_rifle_3.npz", "from": 0.4, "to": 4, "speed": 356, "duty": 0.36, "sinks": 3.5, "bows": 9, "lands": 28},
-		{"take": "start_run_3.npz", "from": 2.6, "to": 5, "speed": 500, "length": 330, "duty": 0.29, "sinks": 4.5, "bows": 13, "lands": 29},
-		{"take": "start_run_3.npz", "from": 2.6, "to": 5, "speed": 620, "length": 380, "duty": 0.24, "sinks": 5.5, "bows": 14, "lands": 33}
+		{"take": "start_run_3.npz", "from": 2.6, "to": 5, "speed": 500, "length": 330, "duty": 0.26, "lift": 0.85, "sinks": 4.5, "bows": 13, "lands": 29},
+		{"take": "start_run_3.npz", "from": 2.6, "to": 5, "speed": 620, "length": 380, "duty": 0.22, "lift": 0.85, "sinks": 5.5, "bows": 14, "lands": 33}
 	]
 }

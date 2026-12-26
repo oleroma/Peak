@@ -77,11 +77,11 @@ inline constexpr EngineSetting EngineSettings[] = {
 	// Shadows of the moon, then of lamps.
 	// One cascade is enough on Low. A higher RadiusThreshold there leaves out the shadow of whole houses, and moonlight lies on the road in streaks.
 	{"r.Shadow.CSM.MaxCascades", {1, 2, 3, 3}},
-	{"r.Shadow.MaxCSMResolution", {1024, 1024, 2048, 2048}},
+	{"r.Shadow.MaxCSMResolution", {2048, 1024, 2048, 2048}}, // Low has one map for everything. With 1024 the light of a window lies on the floor in steps
 	{"r.Shadow.DistanceScale", {0.6, 0.8, 1, 1.2}},
 	{"r.Shadow.MaxResolution", {1024, 1024, 1024, 2048}},
 	{"r.Shadow.RadiusThreshold", {0.01, 0.03, 0.02, 0.01}},
-	{"r.ShadowQuality", {2, 4, 5, 5}},
+	{"r.ShadowQuality", {3, 4, 5, 5}},
 	{"r.Nanite", {0, 0, 1, 1}, &Features::Nanite},
 	// The moon alone uses them, the lamps have MegaLights. 2048 pages take 128 MB of video memory or more.
 	{"r.Shadow.Virtual.Enable", {0, 0, 1, 1}, &Features::VirtualShadows},

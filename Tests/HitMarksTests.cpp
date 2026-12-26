@@ -29,5 +29,47 @@ int main()
 		last = radius;
 	}
 	EXPECT_NEAR(PoolRadiusCm(170.0), 16.4, .5);
+
+	// A man is hit, falls 80 cm back in most of a second and lies there. The pool is where he lies, and none is left where he stood.
+	{
+		BloodPool pool;
+		const double dt = 1.0 / 90;
+		double at3 = 0, at15 = 0;
+		int begun = 0;
+		for (int i = 0; i < 20 * 90; ++i)
+		{
+			const double t = i * dt, down = std::min(t / .8, 1.0);
+			const Vec3 wound{-80 * down, 0, 130 - 115 * down * down};
+			const bool pooled = pool.Step(dt, wound, true, false, 0);
+			EXPECT(!pooled || t > .8);
+			if (pool.Starts())
+			{
+				++begun;
+				EXPECT_NEAR(pool.Middle().x, -80, 6.0);
+			}
+			at3 = t < 3 ? pool.Volume() : at3;
+			at15 = t < 15 ? pool.Volume() : at15;
+		}
+		EXPECT(begun == 1);
+		EXPECT(PoolRadiusCm(at3) > 8 && PoolRadiusCm(at3) < 16);
+		EXPECT(PoolRadiusCm(at15) > 30 && PoolRadiusCm(at15) < 38); // wider than the body that lies on it
+		EXPECT(pool.Volume() <= BloodPool::DeadMl + 1);
+		// Pushed half a metre on, he bleeds there, and one who gets up again starts anew.
+		for (int i = 0; i < 90; ++i)
+		{
+			pool.Step(dt, {-130, 0, 15}, true, false, 0);
+		}
+		EXPECT(pool.Starts() && pool.Middle().x == -130 && pool.Volume() < 60);
+		EXPECT(!pool.Step(dt, {-130, 0, 15}, false, true, 0) && pool.Volume() == 0);
+	}
+	// Out cold but alive, only what his wounds give runs into it.
+	{
+		BloodPool pool;
+		for (int i = 0; i < 200; ++i)
+		{
+			pool.Step(.01, {0, 0, 15}, true, true, .05);
+		}
+		EXPECT(pool.Volume() > 5 && pool.Volume() < 10.1);
+	}
 	return Report();
 }

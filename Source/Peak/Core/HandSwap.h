@@ -74,7 +74,7 @@ inline PersonPose Mirrored(const PersonPose& pose)
 		{
 			other = bone < Of(UpperArm, 1) ? bone + PerSide : bone - PerSide;
 		}
-		else if (bone > Belly)
+		else if (bone > Belly && bone < Spine1)
 		{
 			other = bone == LeftClavicle ? RightClavicle : bone == RightClavicle ? LeftClavicle : bone == LeftToes ? RightToes : LeftToes;
 		}
@@ -265,6 +265,12 @@ inline HeldBody HoldEitherWay(BodyPose& pose, const GunHold& hold, double change
 	const BodyBones other = Mirrored(mirror).Bones;
 	BodyBones& bones = pose.Bones;
 	bones.Arms = true;
+	if (hold.Man)
+	{
+		const auto framed = [](const BoneFrame& f) { return ShapeFrame{f.Origin, f.X, f.Y, f.Z}; };
+		const ShapeFrame head = BodyShapes::Mix(framed(bones.Head), framed(other.Head), HandSwap::Crossed(out.Change)); // the other cheek
+		bones.Head = {head.Origin, head.X, head.Y, head.Z};
+	}
 	for (int i = 0; i < 2; ++i)
 	{
 		const double t = out.Change >= 1.0 ? 1.0 : HandSwap::HandShare(i, out.Change);
@@ -318,7 +324,7 @@ inline PersonPose PosePerson(const HeldBody& held, const LeftHandWork& work = {}
 		for (int f = 0; f < 5; ++f)
 		{
 			// In the hand's own frame, or fingers would shrink while it turns. They open between one hold and the next.
-			const std::array<ShapeFrame, 3> loose = Finger(out[hand].At, f, PersonData::Hand(HandShape::Relaxed).Fingers[f], side);
+			const std::array<ShapeFrame, 3> loose = Finger(out[hand].At, f, PersonData::Hand(HandShape::Relaxed).Fingers[f], side, held.Holds[0].Man ? ManBind() : PersonData::Bind());
 			for (int joint = 0; joint < 3; ++joint)
 			{
 				const size_t bone = static_cast<size_t>(Of(static_cast<SideBone>(Thumb1 + 3 * f + joint), side));
