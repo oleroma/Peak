@@ -1,0 +1,590 @@
+{
+ "sources": {
+  "polyhaven/dark_wood": {
+   "title": "Dark Wood",
+   "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers (Poly Haven)",
+   "licence": "CC0-1.0",
+   "source": "https://polyhaven.com/a/dark_wood",
+   "main": "dark_wood_1k.gltf",
+   "files": [
+    {
+     "path": "DecorSources/polyhaven/dark_wood/dark_wood_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/1k/dark_wood/dark_wood_1k.gltf",
+     "sha256": "58878c11a7cd4aba2db98dec97b6b801c77109f5dd0c072638bac1c850d5548f",
+     "bytes": 2766
+    },
+    {
+     "path": "DecorSources/polyhaven/dark_wood/dark_wood.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/8k/dark_wood/dark_wood.bin",
+     "sha256": "a3b28f230070350d3c1f1b411efbf49666cb5a0c96b540f282fa4c23a44c0a46",
+     "bytes": 2368788
+    },
+    {
+     "path": "DecorSources/polyhaven/dark_wood/textures/dark_wood_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg",
+     "sha256": "d68da31655bf47024af893156a6a01a6c95bb60f55d97e2dc9bdd47be320e5b5",
+     "bytes": 754754
+    },
+    {
+     "path": "DecorSources/polyhaven/dark_wood/textures/dark_wood_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_nor_gl_1k.jpg",
+     "sha256": "c42541f1bda0a14b39f120c24407eeba699af8ac85b371c7cef98ffd7d7b13bf",
+     "bytes": 344338
+    },
+    {
+     "path": "DecorSources/polyhaven/dark_wood/textures/dark_wood_rough_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_rough_1k.jpg",
+     "sha256": "47ea12dbf649109b02eaa164dde9732a74e839957f29ad0ec7f5266b575d1835",
+     "bytes": 574415
+    },
+    {
+     "path": "DecorSources/polyhaven/dark_wood/textures/dark_wood_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_arm_1k.jpg",
+     "sha256": "01553cfe4659fa391ca05e0baf6e4f7f239927715ae2fd2cebec1413a69da1d6",
+     "bytes": 618801
+    }
+   ]
+  }
+ },
+ "models": {
+  "PoolTable": {
+   "from": "own",
+   "shape": "pool_table",
+   "title": "Pool table",
+   "anchor": "keep",
+   "texture": 2048,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -132,
+      -75,
+      66
+     ],
+     [
+      132,
+      75,
+      82
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -123,
+      -67,
+      50
+     ],
+     [
+      123,
+      67,
+      66
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -107,
+      -58,
+      0
+     ],
+     [
+      -89,
+      58,
+      50
+     ]
+    ],
+    [
+     "Wood",
+     [
+      89,
+      -58,
+      0
+     ],
+     [
+      107,
+      58,
+      50
+     ]
+    ]
+   ],
+   "note": "264 x 150, cloth at 77, rail at 82."
+  },
+  "PoolBalls": {
+   "from": "own",
+   "shape": "pool_balls",
+   "title": "Pool balls in a corner",
+   "anchor": "keep",
+   "texture": 256,
+   "note": "The corner is at the origin, they lie towards +x and +y."
+  },
+  "CueRack": {
+   "from": "own",
+   "shape": "cue_rack",
+   "title": "Rack with four cues",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "note": "62 x 150, the origin in the middle of its back."
+  },
+  "Cue": {
+   "from": "own",
+   "shape": "cue",
+   "title": "Cue on the floor",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "145 along x."
+  },
+  "Jukebox": {
+   "from": "own",
+   "shape": "jukebox",
+   "title": "Jukebox",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -46,
+      0,
+      0
+     ],
+     [
+      46,
+      57,
+      136
+     ]
+    ]
+   ],
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.35,
+      0.35,
+      0.35
+     ],
+     "roughness": 0.4,
+     "glow": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    },
+    "Glass": {
+     "tint": [
+      0.5,
+      0.6,
+      0.6
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     150,
+     92
+    ],
+    "share": 0.35,
+    "color": [
+     1,
+     0.55,
+     0.28
+    ]
+   },
+   "note": "92 wide, 150 high, back at y = 0."
+  },
+  "Pinball": {
+   "from": "own",
+   "shape": "pinball",
+   "title": "Pinball machine",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -36,
+      1,
+      104
+     ],
+     [
+      36,
+      27,
+      192
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -29,
+      4,
+      52
+     ],
+     [
+      29,
+      136,
+      96
+     ]
+    ]
+   ],
+   "materials": {
+    "Glow": {
+     "tint": [
+      0.35,
+      0.35,
+      0.35
+     ],
+     "roughness": 0.4,
+     "glow": [
+      1.3,
+      1.3,
+      1.3
+     ]
+    },
+    "Glass": {
+     "tint": [
+      0.5,
+      0.6,
+      0.6
+     ],
+     "roughness": 0.06,
+     "metallic": 0.0
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     150,
+     150
+    ],
+    "share": 0.22,
+    "color": [
+     1,
+     0.6,
+     0.55
+    ]
+   },
+   "note": "72 wide, 138 deep, back at y = 0."
+  },
+  "Piano": {
+   "from": "own",
+   "shape": "piano",
+   "title": "Upright piano",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -76,
+      0,
+      0
+     ],
+     [
+      76,
+      33,
+      121
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -75,
+      33,
+      58
+     ],
+     [
+      75,
+      62,
+      74
+     ]
+    ]
+   ],
+   "note": "150 wide, back at y = 0."
+  },
+  "SpeakerStack": {
+   "from": "own",
+   "shape": "speaker_stack",
+   "title": "Stage speaker on its bass box",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -31,
+      2,
+      0
+     ],
+     [
+      31,
+      62,
+      78
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -23,
+      8,
+      78
+     ],
+     [
+      23,
+      50,
+      167
+     ]
+    ]
+   ],
+   "note": "62 wide, back at y = 0."
+  },
+  "MicStand": {
+   "from": "own",
+   "shape": "mic_stand",
+   "title": "Microphone on a stand",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "158 high, towards +y."
+  },
+  "DrumsFallen": {
+   "from": "own",
+   "shape": "drums_fallen",
+   "title": "Drums that rolled into a corner",
+   "anchor": "keep",
+   "texture": 1024,
+   "solid": [
+    [
+     "Wood",
+     [
+      -56,
+      18,
+      0
+     ],
+     [
+      -6,
+      78,
+      56
+     ]
+    ],
+    [
+     "Wood",
+     [
+      56,
+      30,
+      0
+     ],
+     [
+      102,
+      82,
+      42
+     ]
+    ]
+   ],
+   "note": "190 x 115, the wall at y = 0."
+  },
+  "Guitar": {
+   "from": "own",
+   "shape": "guitar",
+   "title": "Acoustic guitar",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "note": "On its back, 102 along x."
+  },
+  "MirrorBall": {
+   "from": "own",
+   "shape": "mirror_ball",
+   "title": "Mirror ball",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "Hangs from z = 0, its middle 62 below."
+  },
+  "LightsString": {
+   "from": "own",
+   "shape": "lights_string",
+   "title": "String of bulbs",
+   "anchor": "keep",
+   "texture": 512,
+   "materials": {
+    "Glow": {
+     "tint": [
+      1,
+      0.6,
+      0.22
+     ],
+     "roughness": 0.6,
+     "glow": [
+      5,
+      2.6,
+      0.8
+     ]
+    }
+   },
+   "light": {
+    "at": [
+     0,
+     0,
+     -95
+    ],
+    "share": 0.5,
+    "color": [
+     1,
+     0.6,
+     0.3
+    ]
+   },
+   "note": "400 along x between hooks at z = 0."
+  },
+  "TableHigh": {
+   "from": "own",
+   "shape": "table_high",
+   "title": "High round table",
+   "anchor": "keep",
+   "texture": 512,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "solid": [
+    [
+     "Wood",
+     [
+      -28,
+      -28,
+      103
+     ],
+     [
+      28,
+      28,
+      108
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4,
+      -4,
+      0
+     ],
+     [
+      4,
+      4,
+      103
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -16,
+      -16,
+      0
+     ],
+     [
+      16,
+      16,
+      3
+     ]
+    ]
+   ],
+   "note": "64 across, 108 high."
+  },
+  "Keg": {
+   "from": "own",
+   "shape": "keg",
+   "title": "Keg",
+   "anchor": "keep",
+   "texture": 512,
+   "solid": [
+    [
+     "Steel",
+     [
+      -17,
+      -17,
+      0
+     ],
+     [
+      17,
+      17,
+      54
+     ]
+    ]
+   ],
+   "note": "39 across, 54 high."
+  },
+  "CrateBottles": {
+   "from": "own",
+   "shape": "crate_bottles",
+   "title": "Crate of empty bottles",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "40 x 30 x 31."
+  },
+  "BottlesDrift": {
+   "from": "own",
+   "shape": "bottles_drift",
+   "title": "Bottles that rolled to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall at y = 0."
+  },
+  "BeerBoard": {
+   "from": "own",
+   "shape": "beer_board",
+   "title": "List of drinks in chalk",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "note": "84 x 118, the origin in the middle of its back."
+  },
+  "DartBoard": {
+   "from": "own",
+   "shape": "dart_board",
+   "title": "Dartboard in its cabinet",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "note": "104 x 52, the origin in the middle of its back."
+  },
+  "PosterLandings": {
+   "from": "own",
+   "shape": "poster_landings",
+   "title": "Poster of a band",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "51 x 71."
+  },
+  "PosterPigeons": {
+   "from": "own",
+   "shape": "poster_pigeons",
+   "title": "Poster of a band",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "51 x 71."
+  },
+  "PosterMira": {
+   "from": "own",
+   "shape": "poster_mira",
+   "title": "Poster of a singer",
+   "anchor": "keep",
+   "texture": 512,
+   "note": "51 x 71."
+  }
+ }
+}

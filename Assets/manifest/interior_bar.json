@@ -1,0 +1,1952 @@
+[
+ {
+  "id": "Interior/BeerBoard",
+  "kind": "static_mesh",
+  "title": "List of drinks in chalk",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/BeerBoard/BeerBoard.glb",
+    "sha256": "8971924698ad24b085888031b093333ed047bb3128ce21a9cdf22009e14f6727",
+    "bytes": 16792
+   },
+   {
+    "path": "Interior/BeerBoard/BeerBoard_color.jpg",
+    "sha256": "89d07f307f2a57fb44ca60d011371c576b72edb10345b6f4b96b50259949b535",
+    "bytes": 160683
+   },
+   {
+    "path": "Interior/BeerBoard/BeerBoard_normal.jpg",
+    "sha256": "ab3c59b36812ce7c36da03a297b751f53880807c634401b3dc6adc0b422c1d7c",
+    "bytes": 34963
+   },
+   {
+    "path": "Interior/BeerBoard/BeerBoard_orm.jpg",
+    "sha256": "3949663ed009c671865c0897359361ca9dc34fe501c074f6ae595170c4cce280",
+    "bytes": 91728
+   }
+  ],
+  "main": "Interior/BeerBoard/BeerBoard.glb",
+  "materials": {
+   "BeerBoard": {
+    "color": "Interior/BeerBoard/BeerBoard_color.jpg",
+    "normal": "Interior/BeerBoard/BeerBoard_normal.jpg",
+    "orm": "Interior/BeerBoard/BeerBoard_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 1024,
+  "triangles": 442,
+  "box_cm": [
+   [
+    -42.0,
+    0.0,
+    -59.0
+   ],
+   [
+    42.0,
+    3.0,
+    59.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BottlesDrift",
+  "kind": "static_mesh",
+  "title": "Bottles that rolled to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BottlesDrift/BottlesDrift.glb",
+    "sha256": "df84e109642b9d01c951ed6d4b4094c60394ed87f4ce64ac5556c9fb1e412362",
+    "bytes": 157172
+   },
+   {
+    "path": "Interior/BottlesDrift/BottlesDrift_color.jpg",
+    "sha256": "38abfa1e96eecbd3627b669165571d709e920a3195f181de8b76186a9e692d25",
+    "bytes": 88561
+   },
+   {
+    "path": "Interior/BottlesDrift/BottlesDrift_normal.jpg",
+    "sha256": "d30dc89d3a21c2853b63064c3a49db38aaa932ee0d1722c9ce63a49ddd7980a8",
+    "bytes": 6431
+   },
+   {
+    "path": "Interior/BottlesDrift/BottlesDrift_orm.jpg",
+    "sha256": "371d9d88e8266b01f22ac1c1d2c42c0465528882b9748aa453ba98db919404bd",
+    "bytes": 83386
+   }
+  ],
+  "main": "Interior/BottlesDrift/BottlesDrift.glb",
+  "materials": {
+   "BottlesDrift": {
+    "color": "Interior/BottlesDrift/BottlesDrift_color.jpg",
+    "normal": "Interior/BottlesDrift/BottlesDrift_normal.jpg",
+    "orm": "Interior/BottlesDrift/BottlesDrift_orm.jpg",
+    "tinted": true
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3124,
+  "box_cm": [
+   [
+    -74.8,
+    1.1,
+    0.0
+   ],
+   [
+    70.3,
+    41.2,
+    8.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CrateBottles",
+  "kind": "static_mesh",
+  "title": "Crate of empty bottles",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CrateBottles/CrateBottles.glb",
+    "sha256": "67a96dd1f623919bb163b074367c880a698eed153cbe288eba4c9aaa5d1877dd",
+    "bytes": 135324
+   },
+   {
+    "path": "Interior/CrateBottles/CrateBottles_color.jpg",
+    "sha256": "08613de3ca8c92106a0426891f06d5e2c78e6ae251d0d08e29a3756a86f93467",
+    "bytes": 45170
+   },
+   {
+    "path": "Interior/CrateBottles/CrateBottles_normal.jpg",
+    "sha256": "93d8b206ac7c03fc4b9ee305eee3c24b67db253e064aaf1981950eb16dd37786",
+    "bytes": 3839
+   },
+   {
+    "path": "Interior/CrateBottles/CrateBottles_orm.jpg",
+    "sha256": "8f6079afd157f5794543cf94a78fd04f15f6614edfcf745279a0b995619f442b",
+    "bytes": 45807
+   }
+  ],
+  "main": "Interior/CrateBottles/CrateBottles.glb",
+  "materials": {
+   "CrateBottles": {
+    "color": "Interior/CrateBottles/CrateBottles_color.jpg",
+    "normal": "Interior/CrateBottles/CrateBottles_normal.jpg",
+    "orm": "Interior/CrateBottles/CrateBottles_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3596,
+  "box_cm": [
+   [
+    -20.0,
+    -15.0,
+    0.0
+   ],
+   [
+    20.0,
+    15.0,
+    29.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Cue",
+  "kind": "static_mesh",
+  "title": "Cue on the floor",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Cue/Cue.glb",
+    "sha256": "59e5424e2b8951833ab16e22d6cd36a5dbbdb3968143e099485eb31f4b08c08b",
+    "bytes": 10000
+   },
+   {
+    "path": "Interior/Cue/Cue_color.jpg",
+    "sha256": "634f0ba2461e96793fd9b3551d16d1b6702be326b71dbb27f95dc3a9b6a4b3eb",
+    "bytes": 5852
+   },
+   {
+    "path": "Interior/Cue/Cue_normal.jpg",
+    "sha256": "9c87507547659273d6fa0e86fa583bbcdcb700b5374f517802117cdfcb57d02f",
+    "bytes": 1823
+   },
+   {
+    "path": "Interior/Cue/Cue_orm.jpg",
+    "sha256": "f9b555a0430c315e0be34fd78abcb2ce39363a4d603aa780c8634f9a010a5932",
+    "bytes": 5643
+   }
+  ],
+  "main": "Interior/Cue/Cue.glb",
+  "materials": {
+   "Cue": {
+    "color": "Interior/Cue/Cue_color.jpg",
+    "normal": "Interior/Cue/Cue_normal.jpg",
+    "orm": "Interior/Cue/Cue_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 216,
+  "box_cm": [
+   [
+    -72.5,
+    -1.5,
+    -0.0
+   ],
+   [
+    72.5,
+    1.5,
+    2.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CueRack",
+  "kind": "static_mesh",
+  "title": "Rack with four cues",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/CueRack/CueRack.glb",
+    "sha256": "e43a074e0d6193fb7c9f1ee1518d5f43a903861a9687322ff9d5711589bb19eb",
+    "bytes": 96704
+   },
+   {
+    "path": "Interior/CueRack/CueRack_color.jpg",
+    "sha256": "38cc793057929f63d964acec9cd9186dbcebe6105f41d546722b1e819f437da1",
+    "bytes": 98671
+   },
+   {
+    "path": "Interior/CueRack/CueRack_normal.jpg",
+    "sha256": "7ff1deb28141b32be0e20963bf21c712ef96996f391b3c532088247a1e15bbaa",
+    "bytes": 11506
+   },
+   {
+    "path": "Interior/CueRack/CueRack_orm.jpg",
+    "sha256": "f9040c529a04946de088c0bf66046bcc5dd116914401f97259b3ef4d9fe1d8d2",
+    "bytes": 65769
+   }
+  ],
+  "main": "Interior/CueRack/CueRack.glb",
+  "materials": {
+   "CueRack": {
+    "color": "Interior/CueRack/CueRack_color.jpg",
+    "normal": "Interior/CueRack/CueRack_normal.jpg",
+    "orm": "Interior/CueRack/CueRack_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2224,
+  "box_cm": [
+   [
+    -31.0,
+    -0.0,
+    -75.0
+   ],
+   [
+    31.0,
+    11.0,
+    75.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5200,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DartBoard",
+  "kind": "static_mesh",
+  "title": "Dartboard in its cabinet",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/DartBoard/DartBoard.glb",
+    "sha256": "73584fa41076e76ae1a39e6020a2c4fa59b46af581720ca35063bba702fb8ae8",
+    "bytes": 54944
+   },
+   {
+    "path": "Interior/DartBoard/DartBoard_color.jpg",
+    "sha256": "da17fdbb12b81f3d0610a5b868649de1277b7404a24406dba5c7dac5411affe3",
+    "bytes": 87840
+   },
+   {
+    "path": "Interior/DartBoard/DartBoard_normal.jpg",
+    "sha256": "24731d452e98a7b8b45b1051bb259a85f9b499c3434af32936932bf568a32773",
+    "bytes": 17986
+   },
+   {
+    "path": "Interior/DartBoard/DartBoard_orm.jpg",
+    "sha256": "5692e9b5faae2b253cb54a7fe6d5ed557ee96cec24da62f0d0fa3db04bae0ad1",
+    "bytes": 64244
+   }
+  ],
+  "main": "Interior/DartBoard/DartBoard.glb",
+  "materials": {
+   "DartBoard": {
+    "color": "Interior/DartBoard/DartBoard_color.jpg",
+    "normal": "Interior/DartBoard/DartBoard_normal.jpg",
+    "orm": "Interior/DartBoard/DartBoard_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1392,
+  "box_cm": [
+   [
+    -51.6,
+    -0.0,
+    -26.0
+   ],
+   [
+    51.6,
+    21.4,
+    26.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DrumsFallen",
+  "kind": "static_mesh",
+  "title": "Drums that rolled into a corner",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/DrumsFallen/DrumsFallen.glb",
+    "sha256": "0a743c10fb8b3da33931fdd83f46acfa4e3b80de60375d11991a0380222b2168",
+    "bytes": 411492
+   },
+   {
+    "path": "Interior/DrumsFallen/DrumsFallen_color.jpg",
+    "sha256": "d45bdd06ca1eea0e6e1bc5148e1ec04d1b23486e1d3451492e6313f3867c698c",
+    "bytes": 200285
+   },
+   {
+    "path": "Interior/DrumsFallen/DrumsFallen_normal.jpg",
+    "sha256": "0d0233b232ad4f09cbe0c455b6cb0daf104f90cc711a12365e1b0d37243edea3",
+    "bytes": 12846
+   },
+   {
+    "path": "Interior/DrumsFallen/DrumsFallen_orm.jpg",
+    "sha256": "fd4807d158674c80d17f3fde3f1c01be47fc83b4bdc6e6a8540df103ae7563df",
+    "bytes": 215583
+   }
+  ],
+  "main": "Interior/DrumsFallen/DrumsFallen.glb",
+  "materials": {
+   "DrumsFallen": {
+    "color": "Interior/DrumsFallen/DrumsFallen_color.jpg",
+    "normal": "Interior/DrumsFallen/DrumsFallen_normal.jpg",
+    "orm": "Interior/DrumsFallen/DrumsFallen_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 10432,
+  "box_cm": [
+   [
+    -95.1,
+    9.2,
+    -1.1
+   ],
+   [
+    121.7,
+    118.6,
+    59.9
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -56.0,
+      18.0,
+      0.0
+     ],
+     [
+      -6.0,
+      78.0,
+      56.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      56.0,
+      30.0,
+      0.0
+     ],
+     [
+      102.0,
+      82.0,
+      42.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Guitar",
+  "kind": "static_mesh",
+  "title": "Acoustic guitar",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/Guitar/Guitar.glb",
+    "sha256": "b043ce9256f0e0f35c8d66132916712a5f2b51a3c1a4cf9c1943b5fbdb481bca",
+    "bytes": 101936
+   },
+   {
+    "path": "Interior/Guitar/Guitar_color.jpg",
+    "sha256": "6d333dc0a9f3c3fb5035929858a96937685a16ad6b968b7284c0b1d7ce22fe7e",
+    "bytes": 105825
+   },
+   {
+    "path": "Interior/Guitar/Guitar_normal.jpg",
+    "sha256": "cb7d8f5086e91c8075a771a17ef866b2c5a01665594d39748dda42eee8cf39fc",
+    "bytes": 15725
+   },
+   {
+    "path": "Interior/Guitar/Guitar_orm.jpg",
+    "sha256": "50bc7b50cc30c97fd85dd6acf4d9f820bd1dde8903764d466b530ee1ab1fd9b7",
+    "bytes": 75094
+   }
+  ],
+  "main": "Interior/Guitar/Guitar.glb",
+  "materials": {
+   "Guitar": {
+    "color": "Interior/Guitar/Guitar_color.jpg",
+    "normal": "Interior/Guitar/Guitar_normal.jpg",
+    "orm": "Interior/Guitar/Guitar_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2592,
+  "box_cm": [
+   [
+    -50.5,
+    -18.0,
+    0.2
+   ],
+   [
+    48.6,
+    27.0,
+    13.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 3400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Jukebox",
+  "kind": "static_mesh",
+  "title": "Jukebox",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/Jukebox/Jukebox.glb",
+    "sha256": "dae7b46c2c6af93a7db1b6dfca2711305ecd61cc19d49656c07b3555d9a23ea6",
+    "bytes": 186400
+   },
+   {
+    "path": "Interior/Jukebox/Jukebox_color.jpg",
+    "sha256": "d87d8fe5db05eb5bc6b19c4c87255dd521f04d0d9d5f7f3b77cbde24b3456982",
+    "bytes": 168878
+   },
+   {
+    "path": "Interior/Jukebox/Jukebox_normal.jpg",
+    "sha256": "dd420d9baeb10589d7a20f68e7f454d99fd943d9f603dc2e1d307f9a114ba1fe",
+    "bytes": 16126
+   },
+   {
+    "path": "Interior/Jukebox/Jukebox_orm.jpg",
+    "sha256": "f03d83108f1bbaa8dbc74d9d3c19a02d7c54089b0bde0638ffbb89b4cb3b7e3e",
+    "bytes": 146269
+   },
+   {
+    "path": "Interior/Jukebox/Glow_color.jpg",
+    "sha256": "1fc3df49ae98c838438814fe6e414c71aa3feafe070e5d9804e613ef67c1af75",
+    "bytes": 139112
+   },
+   {
+    "path": "Interior/Jukebox/Glow_emissive.jpg",
+    "sha256": "1fc3df49ae98c838438814fe6e414c71aa3feafe070e5d9804e613ef67c1af75",
+    "bytes": 139112
+   }
+  ],
+  "main": "Interior/Jukebox/Jukebox.glb",
+  "materials": {
+   "Jukebox": {
+    "color": "Interior/Jukebox/Jukebox_color.jpg",
+    "normal": "Interior/Jukebox/Jukebox_normal.jpg",
+    "orm": "Interior/Jukebox/Jukebox_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.35,
+     0.35,
+     0.35
+    ],
+    "roughness": 0.4,
+    "glow": [
+     1.6,
+     1.6,
+     1.6
+    ],
+    "color": "Interior/Jukebox/Glow_color.jpg",
+    "emissive": "Interior/Jukebox/Glow_emissive.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 5390,
+  "box_cm": [
+   [
+    -46.7,
+    0.0,
+    0.0
+   ],
+   [
+    46.8,
+    63.9,
+    150.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -46.0,
+      0.0,
+      0.0
+     ],
+     [
+      46.0,
+      57.0,
+      136.0
+     ]
+    ]
+   ],
+   "sight": 5200,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     150,
+     92
+    ],
+    "share": 0.35,
+    "reach": 414,
+    "color": [
+     1,
+     0.55,
+     0.28
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/Keg",
+  "kind": "static_mesh",
+  "title": "Keg",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Keg/Keg.glb",
+    "sha256": "c60a2ac3752548e27b4eec0ba483e77573bb01ef7101edce46cc41eff99d25bd",
+    "bytes": 63516
+   },
+   {
+    "path": "Interior/Keg/Keg_color.jpg",
+    "sha256": "75a0a006af891815f2c061d958d434d9bf7c0ade0b00379bb1383fdc450af1e4",
+    "bytes": 29638
+   },
+   {
+    "path": "Interior/Keg/Keg_normal.jpg",
+    "sha256": "a322c540f2c2afccefb610677085000176bfa640a39838e2a9c63ee694c86e1a",
+    "bytes": 3359
+   },
+   {
+    "path": "Interior/Keg/Keg_orm.jpg",
+    "sha256": "d408c0e7889478dc0e079660c7904559b487e32479d914137b2f288318832c21",
+    "bytes": 41563
+   }
+  ],
+  "main": "Interior/Keg/Keg.glb",
+  "materials": {
+   "Keg": {
+    "color": "Interior/Keg/Keg_color.jpg",
+    "normal": "Interior/Keg/Keg_normal.jpg",
+    "orm": "Interior/Keg/Keg_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1916,
+  "box_cm": [
+   [
+    -20.2,
+    -20.2,
+    0.0
+   ],
+   [
+    20.2,
+    20.2,
+    54.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -17.0,
+      -17.0,
+      0.0
+     ],
+     [
+      17.0,
+      17.0,
+      54.0
+     ]
+    ]
+   ],
+   "sight": 1800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/LightsString",
+  "kind": "static_mesh",
+  "title": "String of bulbs",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/LightsString/LightsString.glb",
+    "sha256": "e0c61219b4ac7150da57c59a9f11c67c5abf45465f45be21aab0c8924b4912cd",
+    "bytes": 158100
+   },
+   {
+    "path": "Interior/LightsString/LightsString_color.jpg",
+    "sha256": "d9fb956c9150e0682326d7569dba1c89b9e2dfea34d10f7aa95310448cdfb256",
+    "bytes": 10594
+   },
+   {
+    "path": "Interior/LightsString/LightsString_normal.jpg",
+    "sha256": "9c87507547659273d6fa0e86fa583bbcdcb700b5374f517802117cdfcb57d02f",
+    "bytes": 1823
+   },
+   {
+    "path": "Interior/LightsString/LightsString_orm.jpg",
+    "sha256": "7cac097c926c39f14ccc6676e57cf90a5da708f10d5748b2f5358b36448ab430",
+    "bytes": 8741
+   }
+  ],
+  "main": "Interior/LightsString/LightsString.glb",
+  "materials": {
+   "LightsString": {
+    "color": "Interior/LightsString/LightsString_color.jpg",
+    "normal": "Interior/LightsString/LightsString_normal.jpg",
+    "orm": "Interior/LightsString/LightsString_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     1,
+     0.6,
+     0.22
+    ],
+    "roughness": 0.6,
+    "glow": [
+     5,
+     2.6,
+     0.8
+    ]
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3050,
+  "box_cm": [
+   [
+    -200.2,
+    -2.8,
+    -46.6
+   ],
+   [
+    201.8,
+    2.8,
+    3.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     0,
+     -95
+    ],
+    "share": 0.5,
+    "reach": 495,
+    "color": [
+     1,
+     0.6,
+     0.3
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/MicStand",
+  "kind": "static_mesh",
+  "title": "Microphone on a stand",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MicStand/MicStand.glb",
+    "sha256": "892f16fd8783240ba739ff5390d14eebc11fa198fabf7c957458f3f0b86ac4dc",
+    "bytes": 70052
+   },
+   {
+    "path": "Interior/MicStand/MicStand_color.jpg",
+    "sha256": "8817f98e501dba3194c8415298c936892c85b4835bef84c2d8dcdea69736cf69",
+    "bytes": 51939
+   },
+   {
+    "path": "Interior/MicStand/MicStand_normal.jpg",
+    "sha256": "603ba9ee4765439cbcb48118d286b69af83e3cfa1e057e768bc2c61d3c0014ff",
+    "bytes": 33334
+   },
+   {
+    "path": "Interior/MicStand/MicStand_orm.jpg",
+    "sha256": "c4694f11489e0b48db49111690db9f6f955dc2eef46e86c5d0b25301d21eb413",
+    "bytes": 52517
+   }
+  ],
+  "main": "Interior/MicStand/MicStand.glb",
+  "materials": {
+   "MicStand": {
+    "color": "Interior/MicStand/MicStand_color.jpg",
+    "normal": "Interior/MicStand/MicStand_normal.jpg",
+    "orm": "Interior/MicStand/MicStand_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1996,
+  "box_cm": [
+   [
+    -13.8,
+    -30.4,
+    0.0
+   ],
+   [
+    28.3,
+    54.0,
+    154.8
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 5400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/MirrorBall",
+  "kind": "static_mesh",
+  "title": "Mirror ball",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/MirrorBall/MirrorBall.glb",
+    "sha256": "2ec2a78654131d5d371c33476558e17560180f144da49d0b5ef28ed5e49a654f",
+    "bytes": 53008
+   },
+   {
+    "path": "Interior/MirrorBall/MirrorBall_color.jpg",
+    "sha256": "878012fa00dcf06b0c89736ec196dd2d23aee21bda380e04a4914375deeaf6f6",
+    "bytes": 51823
+   },
+   {
+    "path": "Interior/MirrorBall/MirrorBall_normal.jpg",
+    "sha256": "8e092658dd772aabe577003a60fdc5e761eaa30581880a61fa21dd73634dca0a",
+    "bytes": 3609
+   },
+   {
+    "path": "Interior/MirrorBall/MirrorBall_orm.jpg",
+    "sha256": "8805118f093bd5e6f8dd3ed0e9d91e67061909c450e58dc70de442b9c7ad39cb",
+    "bytes": 17341
+   }
+  ],
+  "main": "Interior/MirrorBall/MirrorBall.glb",
+  "materials": {
+   "MirrorBall": {
+    "color": "Interior/MirrorBall/MirrorBall_color.jpg",
+    "normal": "Interior/MirrorBall/MirrorBall_normal.jpg",
+    "orm": "Interior/MirrorBall/MirrorBall_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1980,
+  "box_cm": [
+   [
+    -20.0,
+    -20.0,
+    -82.0
+   ],
+   [
+    20.0,
+    20.0,
+    0.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Piano",
+  "kind": "static_mesh",
+  "title": "Upright piano",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/Piano/Piano.glb",
+    "sha256": "f1d39ff9bd226b68db1200591e26e1145352a23a2d120c8ab643d78fa74627d4",
+    "bytes": 347628
+   },
+   {
+    "path": "Interior/Piano/Piano_color.jpg",
+    "sha256": "2b947c02f6961ae6d5193ebe09d899aca058160f6a50ce1307d79ace59ae3edd",
+    "bytes": 206550
+   },
+   {
+    "path": "Interior/Piano/Piano_normal.jpg",
+    "sha256": "878df625bb476a95104659d192b66a6ac845abbfd6fc1d75c1ac30965ec4ad19",
+    "bytes": 16415
+   },
+   {
+    "path": "Interior/Piano/Piano_orm.jpg",
+    "sha256": "6ac1179e4e119fa71d0142d3f2cfe7b16bbc22aadb80750a48f999ade34cddee",
+    "bytes": 171981
+   }
+  ],
+  "main": "Interior/Piano/Piano.glb",
+  "materials": {
+   "Piano": {
+    "color": "Interior/Piano/Piano_color.jpg",
+    "normal": "Interior/Piano/Piano_normal.jpg",
+    "orm": "Interior/Piano/Piano_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4,
+   0.12
+  ],
+  "max_texture": 1024,
+  "triangles": 9792,
+  "box_cm": [
+   [
+    -76.0,
+    0.0,
+    0.0
+   ],
+   [
+    76.0,
+    62.0,
+    121.4
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -76.0,
+      0.0,
+      0.0
+     ],
+     [
+      76.0,
+      33.0,
+      121.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -75.0,
+      33.0,
+      58.0
+     ],
+     [
+      75.0,
+      62.0,
+      74.0
+     ]
+    ]
+   ],
+   "sight": 5300,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Pinball",
+  "kind": "static_mesh",
+  "title": "Pinball machine",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Pinball/Pinball.glb",
+    "sha256": "2696e16e514f214073f841f6531ca0a6cace39e00af16230a0b59bd13de0be68",
+    "bytes": 117996
+   },
+   {
+    "path": "Interior/Pinball/Pinball_color.jpg",
+    "sha256": "0997cdf76115a2f6c41a381f10a880c0943fb00f76c3c42522f43ec26b58810d",
+    "bytes": 134428
+   },
+   {
+    "path": "Interior/Pinball/Pinball_normal.jpg",
+    "sha256": "4ffd9e6c6171947fb1866e0a12fe37e38d14d2bc0cd875cd26fef34dac6ba3b8",
+    "bytes": 18030
+   },
+   {
+    "path": "Interior/Pinball/Pinball_orm.jpg",
+    "sha256": "94dfe79e18bb08d3fa3c3edeb1631897fa0ab0ea21289651d2210dcfa20b54ca",
+    "bytes": 148049
+   },
+   {
+    "path": "Interior/Pinball/Glow_color.jpg",
+    "sha256": "53ef5a214ce4a97fcc5b1e75a608cc13eaa42ee92daf54edab5d54f7b47170f0",
+    "bytes": 94484
+   },
+   {
+    "path": "Interior/Pinball/Glow_emissive.jpg",
+    "sha256": "53ef5a214ce4a97fcc5b1e75a608cc13eaa42ee92daf54edab5d54f7b47170f0",
+    "bytes": 94484
+   }
+  ],
+  "main": "Interior/Pinball/Pinball.glb",
+  "materials": {
+   "Pinball": {
+    "color": "Interior/Pinball/Pinball_color.jpg",
+    "normal": "Interior/Pinball/Pinball_normal.jpg",
+    "orm": "Interior/Pinball/Pinball_orm.jpg",
+    "tinted": true
+   },
+   "Glow": {
+    "tint": [
+     0.35,
+     0.35,
+     0.35
+    ],
+    "roughness": 0.4,
+    "glow": [
+     1.3,
+     1.3,
+     1.3
+    ],
+    "color": "Interior/Pinball/Glow_color.jpg",
+    "emissive": "Interior/Pinball/Glow_emissive.jpg"
+   },
+   "Glass": {
+    "tint": [
+     0.5,
+     0.6,
+     0.6
+    ],
+    "roughness": 0.06,
+    "metallic": 0.0
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2984,
+  "box_cm": [
+   [
+    -36.0,
+    1.0,
+    0.0
+   ],
+   [
+    36.0,
+    144.0,
+    192.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -36.0,
+      1.0,
+      104.0
+     ],
+     [
+      36.0,
+      27.0,
+      192.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -29.0,
+      4.0,
+      52.0
+     ],
+     [
+      29.0,
+      136.0,
+      96.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true,
+   "light": {
+    "at": [
+     0,
+     150,
+     150
+    ],
+    "share": 0.22,
+    "reach": 328,
+    "color": [
+     1,
+     0.6,
+     0.55
+    ]
+   }
+  }
+ },
+ {
+  "id": "Interior/PoolBalls",
+  "kind": "static_mesh",
+  "title": "Pool balls in a corner",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PoolBalls/PoolBalls.glb",
+    "sha256": "d8402030e0ce5ebc49d4fa740d01321ebb113ecef48629274261766c3f4ab89f",
+    "bytes": 119248
+   },
+   {
+    "path": "Interior/PoolBalls/PoolBalls_color.jpg",
+    "sha256": "c878cd221f3ac32b70119650d23ac287b0e83c29dac983357b178003032867d7",
+    "bytes": 20297
+   },
+   {
+    "path": "Interior/PoolBalls/PoolBalls_normal.jpg",
+    "sha256": "95d72fe8cdb656ff42597e2f613de62df364c48936ebc8a76dd9fb8b1df44f99",
+    "bytes": 1055
+   },
+   {
+    "path": "Interior/PoolBalls/PoolBalls_orm.jpg",
+    "sha256": "52224de5115a7ce0bf198b952f8215215870a9b987648b3411884c6c9cff78ec",
+    "bytes": 9575
+   }
+  ],
+  "main": "Interior/PoolBalls/PoolBalls.glb",
+  "materials": {
+   "PoolBalls": {
+    "color": "Interior/PoolBalls/PoolBalls_color.jpg",
+    "normal": "Interior/PoolBalls/PoolBalls_normal.jpg",
+    "orm": "Interior/PoolBalls/PoolBalls_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 256,
+  "triangles": 3960,
+  "box_cm": [
+   [
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    32.3,
+    17.3,
+    5.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PoolTable",
+  "kind": "static_mesh",
+  "title": "Pool table",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/PoolTable/PoolTable.glb",
+    "sha256": "038b209a4a82b2bb372ba26f0a87219c0178aec66eec70d758ba2271eeb2a3d3",
+    "bytes": 166216
+   },
+   {
+    "path": "Interior/PoolTable/PoolTable_color.jpg",
+    "sha256": "33b765d44aed93f6349b2590d6c90e9b28e2cf006be400662767168cf9cc17a7",
+    "bytes": 376714
+   },
+   {
+    "path": "Interior/PoolTable/PoolTable_normal.jpg",
+    "sha256": "1765e630856e9a7ab8c13263c4dd31e53186f0d8903554478b1afe860b0224d0",
+    "bytes": 69636
+   },
+   {
+    "path": "Interior/PoolTable/PoolTable_orm.jpg",
+    "sha256": "45968aa9bd12e01ec4f6beca2d03ba3fd2ef248866204dd7f608bfbc26f050d4",
+    "bytes": 237939
+   }
+  ],
+  "main": "Interior/PoolTable/PoolTable.glb",
+  "materials": {
+   "PoolTable": {
+    "color": "Interior/PoolTable/PoolTable_color.jpg",
+    "normal": "Interior/PoolTable/PoolTable_normal.jpg",
+    "orm": "Interior/PoolTable/PoolTable_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 2048,
+  "triangles": 4432,
+  "box_cm": [
+   [
+    -132.0,
+    -75.0,
+    0.0
+   ],
+   [
+    132.0,
+    75.0,
+    82.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -132.0,
+      -75.0,
+      66.0
+     ],
+     [
+      132.0,
+      75.0,
+      82.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -123.0,
+      -67.0,
+      50.0
+     ],
+     [
+      123.0,
+      67.0,
+      66.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -107.0,
+      -58.0,
+      0.0
+     ],
+     [
+      -89.0,
+      58.0,
+      50.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      89.0,
+      -58.0,
+      0.0
+     ],
+     [
+      107.0,
+      58.0,
+      50.0
+     ]
+    ]
+   ],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterLandings",
+  "kind": "static_mesh",
+  "title": "Poster of a band",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PosterLandings/PosterLandings.glb",
+    "sha256": "1b91cff9ef81c8405b14b77621e4105adc31d01cec65660362df8c67d30579ad",
+    "bytes": 16808
+   },
+   {
+    "path": "Interior/PosterLandings/PosterLandings_color.jpg",
+    "sha256": "7cff4a2f88a6b10889a34f0251aed1bae893cad9f2d4009060bf94e1445378dd",
+    "bytes": 41993
+   },
+   {
+    "path": "Interior/PosterLandings/PosterLandings_normal.jpg",
+    "sha256": "4f299d5138d768506d3bdf0fe8538cbfb60a0bae41c5974b14db560235a78579",
+    "bytes": 8958
+   },
+   {
+    "path": "Interior/PosterLandings/PosterLandings_orm.jpg",
+    "sha256": "89f7b0150957062acf011126dd867f1b2aac35d831b49b2e68dd425229f9e5f8",
+    "bytes": 28939
+   }
+  ],
+  "main": "Interior/PosterLandings/PosterLandings.glb",
+  "materials": {
+   "PosterLandings": {
+    "color": "Interior/PosterLandings/PosterLandings_color.jpg",
+    "normal": "Interior/PosterLandings/PosterLandings_normal.jpg",
+    "orm": "Interior/PosterLandings/PosterLandings_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 442,
+  "box_cm": [
+   [
+    -25.5,
+    0.0,
+    -35.5
+   ],
+   [
+    25.5,
+    2.0,
+    35.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterMira",
+  "kind": "static_mesh",
+  "title": "Poster of a singer",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PosterMira/PosterMira.glb",
+    "sha256": "f2b767ad7990ea90e4737f33c0f24a3702c84e15573415d8fa7a8ac3a41dbace",
+    "bytes": 16796
+   },
+   {
+    "path": "Interior/PosterMira/PosterMira_color.jpg",
+    "sha256": "5d7464bd13d42831a4556dc431253e5d7aa0befe5fb20a87f2c3737216e2fd24",
+    "bytes": 48190
+   },
+   {
+    "path": "Interior/PosterMira/PosterMira_normal.jpg",
+    "sha256": "4f299d5138d768506d3bdf0fe8538cbfb60a0bae41c5974b14db560235a78579",
+    "bytes": 8958
+   },
+   {
+    "path": "Interior/PosterMira/PosterMira_orm.jpg",
+    "sha256": "89f7b0150957062acf011126dd867f1b2aac35d831b49b2e68dd425229f9e5f8",
+    "bytes": 28939
+   }
+  ],
+  "main": "Interior/PosterMira/PosterMira.glb",
+  "materials": {
+   "PosterMira": {
+    "color": "Interior/PosterMira/PosterMira_color.jpg",
+    "normal": "Interior/PosterMira/PosterMira_normal.jpg",
+    "orm": "Interior/PosterMira/PosterMira_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 442,
+  "box_cm": [
+   [
+    -25.5,
+    0.0,
+    -35.5
+   ],
+   [
+    25.5,
+    2.0,
+    35.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterPigeons",
+  "kind": "static_mesh",
+  "title": "Poster of a band",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PosterPigeons/PosterPigeons.glb",
+    "sha256": "832aad11511efd2ae2eb22408530726a2d584b2ac58fe6992304250854f8839c",
+    "bytes": 16804
+   },
+   {
+    "path": "Interior/PosterPigeons/PosterPigeons_color.jpg",
+    "sha256": "13544fcf5c30a800b82c2c3118b85988b90b441ba8133914709d092f9448fa14",
+    "bytes": 47568
+   },
+   {
+    "path": "Interior/PosterPigeons/PosterPigeons_normal.jpg",
+    "sha256": "4f299d5138d768506d3bdf0fe8538cbfb60a0bae41c5974b14db560235a78579",
+    "bytes": 8958
+   },
+   {
+    "path": "Interior/PosterPigeons/PosterPigeons_orm.jpg",
+    "sha256": "89f7b0150957062acf011126dd867f1b2aac35d831b49b2e68dd425229f9e5f8",
+    "bytes": 28939
+   }
+  ],
+  "main": "Interior/PosterPigeons/PosterPigeons.glb",
+  "materials": {
+   "PosterPigeons": {
+    "color": "Interior/PosterPigeons/PosterPigeons_color.jpg",
+    "normal": "Interior/PosterPigeons/PosterPigeons_normal.jpg",
+    "orm": "Interior/PosterPigeons/PosterPigeons_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 442,
+  "box_cm": [
+   [
+    -25.5,
+    0.0,
+    -35.5
+   ],
+   [
+    25.5,
+    2.0,
+    35.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2400,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SpeakerStack",
+  "kind": "static_mesh",
+  "title": "Stage speaker on its bass box",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SpeakerStack/SpeakerStack.glb",
+    "sha256": "f4f83c70834063c6150c9eeee5a9848878ef2f4850bd0bb63c8e12d72ce90527",
+    "bytes": 97692
+   },
+   {
+    "path": "Interior/SpeakerStack/SpeakerStack_color.jpg",
+    "sha256": "1a00eee411031dde04aeef21fa67618846340f5f34503789d637f68afc3ac571",
+    "bytes": 67509
+   },
+   {
+    "path": "Interior/SpeakerStack/SpeakerStack_normal.jpg",
+    "sha256": "0fba999681c954cb9e75c5b4fbfba3b3de7f1cd50d5f020f055400d8bbb1cfcb",
+    "bytes": 129206
+   },
+   {
+    "path": "Interior/SpeakerStack/SpeakerStack_orm.jpg",
+    "sha256": "2f6732daad71c5561b979093290c470c7e0a8a9f07fd4ec78412b3e20e6759df",
+    "bytes": 114416
+   }
+  ],
+  "main": "Interior/SpeakerStack/SpeakerStack.glb",
+  "materials": {
+   "SpeakerStack": {
+    "color": "Interior/SpeakerStack/SpeakerStack_color.jpg",
+    "normal": "Interior/SpeakerStack/SpeakerStack_normal.jpg",
+    "orm": "Interior/SpeakerStack/SpeakerStack_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 2488,
+  "box_cm": [
+   [
+    -33.6,
+    1.1,
+    0.0
+   ],
+   [
+    33.6,
+    62.9,
+    168.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -31.0,
+      2.0,
+      0.0
+     ],
+     [
+      31.0,
+      62.0,
+      78.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -23.0,
+      8.0,
+      78.0
+     ],
+     [
+      23.0,
+      50.0,
+      167.0
+     ]
+    ]
+   ],
+   "sight": 5800,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TableHigh",
+  "kind": "static_mesh",
+  "title": "High round table",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TableHigh/TableHigh.glb",
+    "sha256": "1458931137ba87aeaebe3a1a801b7dd31306096135e7e13bf24065142beb5a69",
+    "bytes": 47688
+   },
+   {
+    "path": "Interior/TableHigh/TableHigh_color.jpg",
+    "sha256": "66a34972cbe06bdd18f88dd1c575ac9e71fd01c8e465b43d8ce9d6cc1f7ab9b6",
+    "bytes": 48306
+   },
+   {
+    "path": "Interior/TableHigh/TableHigh_normal.jpg",
+    "sha256": "4427ecd3b6f17d916e6284ae13e730289510b2f6082dcd0994d31b33a1e24099",
+    "bytes": 4111
+   },
+   {
+    "path": "Interior/TableHigh/TableHigh_orm.jpg",
+    "sha256": "d9e247ee768a1c652ed00ed2323728b4447c59a657f002a46c2ac362d1ab9e0d",
+    "bytes": 32724
+   }
+  ],
+  "main": "Interior/TableHigh/TableHigh.glb",
+  "materials": {
+   "TableHigh": {
+    "color": "Interior/TableHigh/TableHigh_color.jpg",
+    "normal": "Interior/TableHigh/TableHigh_normal.jpg",
+    "orm": "Interior/TableHigh/TableHigh_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1308,
+  "box_cm": [
+   [
+    -32.0,
+    -32.0,
+    0.0
+   ],
+   [
+    32.0,
+    32.0,
+    108.1
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -28.0,
+      -28.0,
+      103.0
+     ],
+     [
+      28.0,
+      28.0,
+      108.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -4.0,
+      -4.0,
+      0.0
+     ],
+     [
+      4.0,
+      4.0,
+      103.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -16.0,
+      -16.0,
+      0.0
+     ],
+     [
+      16.0,
+      16.0,
+      3.0
+     ]
+    ]
+   ],
+   "sight": 3700,
+   "shadow": true
+  }
+ }
+]
