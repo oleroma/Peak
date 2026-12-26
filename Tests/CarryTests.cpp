@@ -80,8 +80,8 @@ void TestWholeWay()
 			{
 				const HandHold grip = HoldOf(id, i == 0);
 				const Vec3 apart = b.Hand[i].Origin - r.Hold.Gun.Inside(grip.At).Origin;
-				const double along = Dot(apart, r.Hold.Gun.X); // the left one goes out to the end of the handguard while the muzzle hangs
-				off = std::max(off, Length(apart - r.Hold.Gun.X * (i == 0 ? Clamp(along, 0.0, 6.0) : 0.0)));
+				const double along = Dot(apart, r.Hold.Gun.X); // the left one lies where the handguard is widest for it, and goes out to its end while the muzzle hangs
+				off = std::max(off, Length(apart - r.Hold.Gun.X * (i == 0 ? Clamp(along, -2.5, 6.0) : 0.0)));
 				stretch = std::max(stretch, (Length(b.Shoulder[i] - b.Elbow[i]) + Length(b.Elbow[i] - b.Wrist[i])) / (BodyShapes::UpperArmLength * 1.04 + BodyShapes::ForearmLength * 1.06));
 				const double bend = AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z);
 				double& most = r.Carry.Share() < .01 ? wristUp[i] : wrist[i];

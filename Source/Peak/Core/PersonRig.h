@@ -424,7 +424,9 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 		const auto between = [&](const Vec3& origin, double t)
 		{
 			const Vec3 along = (top - low) * (4.0 / (3.0 * far)) - rest(t < .5 ? torso : hips) * (1.0 / 3.0); // the curve at a third and at two thirds
-			const ShapeFrame joint = Orthonormal(origin, hips.X * (1.0 - t) + torso.X * t, along);
+			// That curve alone would leave most of a far lean to the lowest joint, so half of it is shared out evenly.
+			const Vec3 even = Normalized(rest(hips) * (1.0 - t) + rest(torso) * t);
+			const ShapeFrame joint = Orthonormal(origin, hips.X * (1.0 - t) + torso.X * t, Normalized(along) + even);
 			return Turned(joint, joint.Y, -std::atan2(straight.x, straight.z));
 		};
 		out[Spine1].At = between(low, 1.0 / 3.0);
