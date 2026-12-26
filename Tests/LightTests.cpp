@@ -157,18 +157,18 @@ int main(int argc, char** argv)
 		EXPECT(std::fabs(d.X - 960.0f) < 20.0f && std::fabs(d.Y - 540.0f) < 20.0f);
 	}
 
-	// Then the hawk, on both sides of the title. Behind the words it is quieter.
+	// Then the eagle, on both sides of the title. Behind the words it is quieter.
 	Wait(art, 9.0);
 	EXPECT(art.Showing() == 0);
-	const std::vector<LightDot> hawk = Picture(art);
+	const std::vector<LightDot> eagle = Picture(art);
 	std::vector<LightDot> loud;
 	art.Shine(0, art.DotCount(), 1920.0, {}, loud);
 	const double all = Light(loud, 0.0, 0.0, 1920.0, 1080.0);
-	EXPECT(Light(hawk, 100.0, 0.0, 700.0, 1080.0) > 0.1 * all && Light(hawk, 1220.0, 0.0, 1720.0, 1080.0) > 0.1 * all);
-	EXPECT(Light(hawk, 700.0, 450.0, 1220.0, 850.0) < 0.6 * Light(loud, 700.0, 450.0, 1220.0, 850.0));
+	EXPECT(Light(eagle, 100.0, 0.0, 700.0, 1080.0) > 0.1 * all && Light(eagle, 1220.0, 0.0, 1720.0, 1080.0) > 0.1 * all);
+	EXPECT(Light(eagle, 700.0, 450.0, 1220.0, 850.0) < 0.6 * Light(loud, 700.0, 450.0, 1220.0, 850.0));
 
 	// Every pair after it leaves the words alone and is on the screen as a whole.
-	size_t most = hawk.size();
+	size_t most = eagle.size();
 	for (int scene = 1; scene < LightArt::Scenes; ++scene)
 	{
 		Wait(art, 14.05);

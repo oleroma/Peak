@@ -25,10 +25,11 @@ BASE = "https://huggingface.co/datasets/allenai/objaverse/resolve/main/"
 POINTS, MANY, STRANDS, ROWS = 15000, 260000, 440, 190
 # name: address, then how it stands in front of the eye in degrees: turned round, tipped forwards, rolled
 MODELS = {
-    "hawk": ("glbs/000-011/9f25e7c83840435396225970ba47b75e.glb", 0, -62, 0), "stag": ("glbs/000-080/5d6c6d1918b64f75b76f321e8bc7a0ee.glb", 152, 4, 0), "raven": ("glbs/000-116/ec9c0ac738fd4495af334ea2092e8d89.glb", 12, 4, 0),
+    "eagle": ("glbs/000-011/9f25e7c83840435396225970ba47b75e.glb", 0, -62, 0), "stag": ("glbs/000-080/5d6c6d1918b64f75b76f321e8bc7a0ee.glb", 152, 4, 0), "raven": ("glbs/000-116/ec9c0ac738fd4495af334ea2092e8d89.glb", 12, 4, 0),
     "key": ("glbs/000-067/a4aca11a2259462f8735a60eead33962.glb", 18, 6, -14), "snake": ("glbs/000-036/2b0c944a3f154ba58cc124ddabd8c806.glb", 60, 8, 0), "owl": ("glbs/000-081/19c989a6681145bc999c332699eb852e.glb", 4, 4, 0),
     "lion": ("glbs/000-059/c2491d01807640a48a893207528f65ee.glb", 44, 6, 0), "crown": ("glbs/000-027/5689a9525a2c425d93f7d483b93d8cfa.glb", 16, 16, 0), "butterfly": ("glbs/000-011/20a41658fa284141815977b277a08520.glb", 22, 8, -8), "hourglass": ("glbs/000-106/5e6cfe2d5543419dad355550c01f79d0.glb", 10, 10, 0),
     "wolf": ("glbs/000-109/b195f0e1b7be4ec9b8d2f6d55006133a.glb", -18, 5, 0),
+    "hawk": ("glbs/000-034/e440e7d726f3411aa81ae37b10357124.glb", 58, 14, 0), "nefertiti": ("glbs/000-015/ce5b14926e494558ab584375a8d63ca7.glb", 34, 2, 0),
     "sphinx": ("glbs/000-050/67b3007d2707483393ca4a3ee94ac759.glb", 200, 4, 0),
     "nike": ("glbs/000-154/4edd6459f2834e7ab0b395e71cee2513.glb", -32, 2, 0),
     "dragon": ("glbs/000-101/5f150cd861a245008045b89cdb6fbb7c.glb", 192, 6, 0),
@@ -39,7 +40,7 @@ MODELS = {
     "moai": ("glbs/000-066/7099390468214c2dbcf283454e7b5c8a.glb", 48, 2, 0),
     "griffin": ("glbs/000-146/70beb7bc734e4ab18b282873375f593b.glb", 66, 4, 0)}
 CARVED = {"sunstone": (0.9, 7.0), "udjat": (1.2, 12.0)}  # flat stones, and how fine and how wide their grooves are
-ORDER = ["hawk", "hawk2", "moon", "wolf", "sphinx", "nike", "stag", "tree", "dragon", "sunstone", "key", "raven", "cat", "udjat",
+ORDER = ["eagle", "eagle2", "moon", "wolf", "sphinx", "nike", "stag", "tree", "dragon", "sunstone", "key", "raven", "cat", "udjat", "hawk", "nefertiti",
          "ship", "moai", "snake", "eye", "owl", "labyrinth", "griffin", "ouroboros", "crown", "lion", "butterfly", "hourglass"]
 
 
@@ -318,11 +319,11 @@ def main():
     out = [b"LITE" + struct.pack("<4H", len(ORDER), POINTS, STRANDS, ROWS)]
     mix, picked = {}, {}
     for name in ORDER:
-        p, n, light = made["hawk" if name == "hawk2" else name]
-        if name.startswith("hawk"):  # it fills both halves
+        p, n, light = made["eagle" if name == "eagle2" else name]
+        if name.startswith("eagle"):  # it fills both halves
             if not mix:
-                order = choose(name, made["hawk"], POINTS * 2, rng)
-                mix = {"hawk": order[:POINTS], "hawk2": order[POINTS:]}
+                order = choose(name, made["eagle"], POINTS * 2, rng)
+                mix = {"eagle": order[:POINTS], "eagle2": order[POINTS:]}
             order = mix[name]
         else:
             order = choose(name, made[name], POINTS, rng)
@@ -338,8 +339,8 @@ def main():
     print(target, target.stat().st_size)
     if len(sys.argv) > 3:
         sheet = Image.new("L", (5 * 380, len(ORDER) // 5 * 380))
-        for k, name in enumerate(n for n in ORDER if n != "hawk2"):
-            order = np.concatenate([picked["hawk"], picked["hawk2"]]) if name == "hawk" else picked[name]
+        for k, name in enumerate(n for n in ORDER if n != "eagle2"):
+            order = np.concatenate([picked["eagle"], picked["eagle2"]]) if name == "eagle" else picked[name]
             p = made[name][0][order]
             pic = np.zeros((380, 380))
             np.add.at(pic, (((1 - p[:, 1]) * 185 + 4).astype(int), ((p[:, 0] + 1) * 185 + 4).astype(int)), 0.45)

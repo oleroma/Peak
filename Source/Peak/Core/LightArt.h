@@ -1,4 +1,4 @@
-// The start screen's picture: thirty thousand points of light that flow from one figure into the next. The hawk fills the
+// The start screen's picture: thirty thousand points of light that flow from one figure into the next. The eagle fills the
 // screen, the others come in pairs on both sides of the words: animals, signs, and works from Egypt to Rapa Nui. No engine here: Content/Menu/Lights.bin
 // (made by Tools/menu/bake.py) goes in, dots and strips of light on a Sheet's 1080 come out. PeakHud and Tests/LightTests.cpp
 // paint them.
@@ -46,7 +46,7 @@ public:
 		double HeadBottom = 0.0, HeadHalf = 0.0; // the title over them is wider
 	};
 
-	static constexpr int Scenes = 13;
+	static constexpr int Scenes = 14;
 
 	bool Read(const uint8_t* bytes, size_t size)
 	{
@@ -117,6 +117,8 @@ public:
 
 	/** The run is about to start: everything goes back into one light. */
 	void Leave(bool leaving) { Leaving = leaving; }
+	/** How far that is, 0 to 1. The words are gone before the last light is. */
+	double Gone() const { return Smooth(0.0, 0.6, Gathered); }
 	int Showing() const { return Now; }
 
 	/** For a word that is chosen: the colour of the figures beside it, light enough to read. */
@@ -151,8 +153,8 @@ public:
 			stages[static_cast<size_t>(side)] = StageOf(Before, side, width, Clock);
 			stages[static_cast<size_t>(side) + 2] = StageOf(Now, side, width, Clock);
 		}
-		// The hawk is behind the words, so it comes closer to them and shows through the title. The others only pass.
-		const float hawk = (Before == 0 ? 1.0f - formed : 0.0f) + (Now == 0 ? formed : 0.0f);
+		// The eagle is behind the words, so it comes closer to them and shows through the title. The others only pass.
+		const float eagle = (Before == 0 ? 1.0f - formed : 0.0f) + (Now == 0 ? formed : 0.0f);
 		for (size_t n = first; n < std::min(last, Each * 2); ++n)
 		{
 			const size_t side = n / Each, one = n % Each;
@@ -160,7 +162,7 @@ public:
 			// They leave one after the other, from top to bottom, and arrive the same way.
 			float d = std::clamp(formed * 1.75f - r[0] * 0.55f - r[1] * 0.2f, 0.0f, 1.0f);
 			d = d * d * (3.0f - 2.0f * d);
-			const Seen was = See(stages[side], one, r, t), is = See(stages[side + 2], one, r, t);
+			const Seen is = See(stages[side + 2], one, r, t), was = d < 1.0f ? See(stages[side], one, r, t) : is;
 			const float loose = Sin(3.14159f * d);
 			float x = was.X + (is.X - was.X) * d, y = was.Y + (is.Y - was.Y) * d;
 			if (loose > 0.001f)
@@ -186,7 +188,7 @@ public:
 			float glint = std::max(0.0f, Sin(t * (0.5f + r[2]) + r[3] * 6.28f));
 			glint *= glint; glint *= glint; glint *= glint; glint *= glint;
 			const bool large = r[1] > 0.94f;
-			const float strength = light * (0.62f + 0.5f * r[2]) * (1.0f + 1.3f * glint) * awake * (large ? 1.25f : 1.0f) * (1.0f + (Quieter(std::fabs(x - middle) + 100.0f * r[3], y, calm, hawk) - 1.0f) * (1.0f - gathered));
+			const float strength = light * (0.62f + 0.5f * r[2]) * (1.0f + 1.3f * glint) * awake * (large ? 1.25f : 1.0f) * (1.0f + (Quieter(std::fabs(x - middle) + 100.0f * r[3], y, calm, eagle) - 1.0f) * (1.0f - gathered));
 			if (strength < 0.03f || x < -20.0f || x > middle * 2.0f + 20.0f || y < -20.0f || y > 1100.0f)
 			{
 				continue;
@@ -279,13 +281,14 @@ private:
 	static constexpr LightColour Spark{1.0f, 0.86f, 0.66f};
 
 	static inline const std::array<Look, Scenes> Looks = {{
-		{{{{1.00f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, {{{1.00f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, 760.0f, 760.0f, 1.25f, 1.25f}, // a hawk
+		{{{{1.00f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, {{{1.00f, 0.80f, 0.52f}, {0.86f, 0.30f, 0.12f}}}, 700.0f, 700.0f, 1.25f, 1.25f}, // a eagle
 		{{{{1.00f, 0.95f, 0.84f}, {0.42f, 0.46f, 0.62f}}}, {{{0.66f, 0.80f, 1.00f}, {0.16f, 0.30f, 0.72f}}}, 235.0f, 310.0f, 0.80f, 1.10f}, // the moon, the Capitoline wolf
 		{{{{1.00f, 0.93f, 0.80f}, {0.55f, 0.36f, 0.25f}}}, {{{1.00f, 0.93f, 0.86f}, {0.42f, 0.36f, 0.50f}}}, 330.0f, 350.0f, 1.35f, 1.00f}, // a Greek sphinx, the Winged Victory of Samothrace
 		{{{{1.00f, 0.78f, 0.42f}, {0.62f, 0.27f, 0.10f}}}, {{{0.66f, 0.95f, 0.50f}, {0.13f, 0.47f, 0.32f}}}, 330.0f, 320.0f, 0.95f, 0.85f}, // a stag, a tree
 		{{{{0.50f, 1.00f, 0.70f}, {0.05f, 0.42f, 0.36f}}}, {{{1.00f, 0.72f, 0.52f}, {0.60f, 0.22f, 0.14f}}}, 300.0f, 275.0f, 1.00f, 1.00f}, // a Chinese dragon, the Aztec sun stone
 		{{{{1.00f, 0.82f, 0.45f}, {0.67f, 0.35f, 0.10f}}}, {{{0.74f, 0.70f, 1.00f}, {0.30f, 0.17f, 0.62f}}}, 350.0f, 300.0f, 0.75f, 1.05f}, // a key, a raven
 		{{{{1.00f, 0.90f, 0.56f}, {0.70f, 0.40f, 0.08f}}}, {{{0.55f, 0.78f, 1.00f}, {0.12f, 0.20f, 0.78f}}}, 295.0f, 290.0f, 0.95f, 1.10f}, // the Gayer-Anderson cat, the Udjat eye
+		{{{{1.00f, 0.80f, 0.52f}, {0.72f, 0.30f, 0.12f}}}, {{{1.00f, 0.86f, 0.62f}, {0.20f, 0.34f, 0.60f}}}, 320.0f, 330.0f, 1.00f, 0.95f}, // a rough-legged hawk, Nefertiti
 		{{{{0.66f, 0.80f, 1.00f}, {0.16f, 0.30f, 0.72f}}}, {{{0.86f, 0.90f, 0.82f}, {0.34f, 0.40f, 0.36f}}}, 310.0f, 340.0f, 1.00f, 0.95f}, // a Viking ship, a moai
 		{{{{0.50f, 1.00f, 0.70f}, {0.05f, 0.42f, 0.36f}}}, {{{0.60f, 0.94f, 1.00f}, {0.10f, 0.36f, 0.75f}}}, 350.0f, 285.0f, 0.90f, 0.90f}, // a snake, an eye
 		{{{{1.00f, 0.93f, 0.80f}, {0.55f, 0.36f, 0.25f}}}, {{{1.00f, 0.52f, 0.40f}, {0.60f, 0.10f, 0.22f}}}, 350.0f, 285.0f, 0.90f, 0.90f}, // an owl, a labyrinth
@@ -321,7 +324,7 @@ private:
 		else
 		{
 			stage.Half = std::min(stage.Half, static_cast<float>(width * 0.46));
-			stage.Y = 640.0f;
+			stage.Y = 738.0f;
 		}
 		const double away = scene > 0 ? (side ? 1.0 : -1.0) : 0.0;
 		const double angle = 0.24 * std::sin(clock * 0.42 + away * 0.5) + Leaning * 0.75;
@@ -374,15 +377,15 @@ private:
 		return rough * (0.775f + 0.225f * std::fabs(rough));
 	}
 	/** Aside is how far from the middle. */
-	static float Quieter(float aside, float y, const Calm& calm, float hawk)
+	static float Quieter(float aside, float y, const Calm& calm, float eagle)
 	{
 		if (calm.Half <= 0.0)
 		{
 			return 1.0f;
 		}
 		const float head = static_cast<float>(Smooth(calm.HeadBottom + 60.0, calm.HeadBottom, y));
-		const float floor = 0.2f + hawk * (0.25f * head - 0.07f);
-		const float half = static_cast<float>(calm.Half * (1.0 - 0.35 * static_cast<double>(hawk)) + std::max(calm.HeadHalf - calm.Half, 0.0) * head), top = static_cast<float>(calm.Top), bottom = static_cast<float>(calm.Bottom);
+		const float floor = 0.2f + eagle * (0.25f * head - 0.07f);
+		const float half = static_cast<float>(calm.Half * (1.0 - 0.35 * static_cast<double>(eagle)) + std::max(calm.HeadHalf - calm.Half, 0.0) * head), top = static_cast<float>(calm.Top), bottom = static_cast<float>(calm.Bottom);
 		const float beside = std::max(aside - half, 0.0f) / 110.0f, off = std::max(std::max(top - y, y - bottom), 0.0f) / 100.0f;
 		const float away = std::min(1.0f, beside * beside + off * off);
 		return floor + (1.0f - floor) * away * (2.0f - away);

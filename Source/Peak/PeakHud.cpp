@@ -1,7 +1,9 @@
 #include "PeakHud.h"
 
 #include "Async/ParallelFor.h"
+#include "BatchedElements.h"
 #include "CanvasItem.h"
+#include "CanvasTypes.h"
 #include "Core/Lean.h"
 #include "Core/Screens.h"
 #include "Engine/Canvas.h"
@@ -271,62 +273,55 @@ void APeakHud::DrawLights(const Sheet& Page, const APeakPlayerController& Contro
 		const auto Linear = [](float Value) { Value = FMath::Clamp(Value, 0.0f, 1.0f); return Value * Value * (0.2f * Value + 0.8f); }; // near to the power of 2.2
 		return FLinearColor(Linear(Shown[0]), Linear(Shown[1]), Linear(Shown[2]), 1.0f);
 	};
-	// A box of light from one corner to the other, with one colour above and one below.
-	const auto AddBox = [](TArray<FCanvasUVTri>& Triangles, const FVector2D& From, const FVector2D& To, const FLinearColor& Above, const FLinearColor& Below)
+	// Straight into the canvas' list: its own triangle item would copy a hundred bytes for every light twice.
+	const auto Open = [this](const UTexture2D& Soft, int32 Triangles)
 	{
-		FCanvasUVTri& Upper = Triangles.AddDefaulted_GetRef();
-		Upper.V0_Pos = From;
-		Upper.V1_Pos = FVector2D(To.X, From.Y);
-		Upper.V2_Pos = FVector2D(From.X, To.Y);
-		Upper.V0_UV = FVector2D(0.0, 0.0);
-		Upper.V1_UV = FVector2D(1.0, 0.0);
-		Upper.V2_UV = FVector2D(0.0, 1.0);
-		Upper.V0_Color = Upper.V1_Color = Above;
-		Upper.V2_Color = Below;
-		FCanvasUVTri& Lower = Triangles.AddDefaulted_GetRef();
-		Lower.V0_Pos = Upper.V2_Pos;
-		Lower.V1_Pos = Upper.V1_Pos;
-		Lower.V2_Pos = To;
-		Lower.V0_UV = FVector2D(0.0, 1.0);
-		Lower.V1_UV = FVector2D(1.0, 0.0);
-		Lower.V2_UV = FVector2D(1.0, 1.0);
-		Lower.V0_Color = Lower.V2_Color = Below;
-		Lower.V1_Color = Above;
+		FBatchedElements* const List = Canvas->Canvas->GetBatchedElements(FCanvas::ET_Triangle, nullptr, Soft.GetResource(), SE_BLEND_Additive);
+		List->AddReserveTriangles(Triangles, Soft.GetResource(), SE_BLEND_Additive);
+		List->AddReserveVertices(Triangles * 3);
+		return List;
 	};
-	const auto AddLight = [this](const TArray<FCanvasUVTri>& Triangles, const UTexture2D& Soft)
+	const auto Corner = [](FBatchedElements& List, double X, double Y, double U, double V, const FLinearColor& Colour)
 	{
-		if (Triangles.Num() > 0)
-		{
-			FCanvasTriangleItem Item(Triangles, Soft.GetResource());
-			Item.BlendMode = SE_BLEND_Additive;
-			Canvas->DrawItem(Item);
-		}
+		return List.AddVertex(FVector4(X, Y, 0.0, 1.0), FVector2D(U, V), Colour, FHitProxyId());
 	};
-	TArray<FCanvasUVTri> Points;
-	Points.Reserve(static_cast<int32>(Count * 2));
-	for (const std::vector<LightDot>& Part : Dots)
+	if (Count > 0)
 	{
-		for (const LightDot& Dot : Part)
+		const FTexture* const Texture = SoftDot->GetResource();
+		FBatchedElements& List = *Open(*SoftDot, static_cast<int32>(Count));
+		for (const std::vector<LightDot>& Part : Dots)
 		{
-			const FVector2D Middle(Dot.X * Unit, Dot.Y * Unit);
-			const double Half = FMath::Max(Dot.Wide * Unit * 0.5, 1.0);
-			const FLinearColor Colour = Ink(Dot.Ink);
-			AddBox(Points, Middle - FVector2D(Half, Half), Middle + FVector2D(Half, Half), Colour, Colour);
+			for (const LightDot& Dot : Part)
+			{
+				// One triangle round each spot. Beyond its rim the texture stays dark.
+				constexpr double Aside = 1.7320508;
+				const double X = Dot.X * Unit, Y = Dot.Y * Unit, Half = FMath::Max(Dot.Wide * Unit * 0.5, 1.0);
+				const FLinearColor Colour = Ink(Dot.Ink);
+				const int32 Top = Corner(List, X, Y - Half * 2.0, 0.5, -0.5, Colour);
+				const int32 Right = Corner(List, X + Half * Aside, Y + Half, 0.5 + 0.5 * Aside, 1.0, Colour);
+				const int32 Left = Corner(List, X - Half * Aside, Y + Half, 0.5 - 0.5 * Aside, 1.0, Colour);
+				List.AddTriangle(Top, Right, Left, Texture, SE_BLEND_Additive);
+			}
 		}
 	}
-	AddLight(Points, *SoftDot);
 	if (bHome)
 	{
 		std::vector<LightStrip> Strips;
 		Lights.Write({Page.Width * 0.5, Screens::TitleTop, Screens::TitleHigh}, (TitleFor - 0.6) / 2.8, Strips);
-		TArray<FCanvasUVTri> Letters;
-		Letters.Reserve(static_cast<int32>(Strips.size() * 2));
-		for (const LightStrip& Strip : Strips) // they all stand upright
+		if (!Strips.empty())
 		{
-			const double Half = FMath::Max(Strip.Wide * Unit * 0.5, 1.0);
-			AddBox(Letters, FVector2D(Strip.X0 * Unit - Half, Strip.Y0 * Unit), FVector2D(Strip.X1 * Unit + Half, Strip.Y1 * Unit), Ink(Strip.From), Ink(Strip.To));
+			const FTexture* const Texture = SoftLine->GetResource();
+			FBatchedElements& List = *Open(*SoftLine, static_cast<int32>(Strips.size() * 2));
+			for (const LightStrip& Strip : Strips) // they all stand upright
+			{
+				const double X = Strip.X0 * Unit, Half = FMath::Max(Strip.Wide * Unit * 0.5, 1.0), Top = Strip.Y0 * Unit, Bottom = Strip.Y1 * Unit;
+				const FLinearColor Above = Ink(Strip.From), Below = Ink(Strip.To);
+				const int32 A = Corner(List, X - Half, Top, 0.0, 0.5, Above), B = Corner(List, X + Half, Top, 1.0, 0.5, Above);
+				const int32 C = Corner(List, X - Half, Bottom, 0.0, 0.5, Below), D = Corner(List, X + Half, Bottom, 1.0, 0.5, Below);
+				List.AddTriangle(A, B, C, Texture, SE_BLEND_Additive);
+				List.AddTriangle(C, B, D, Texture, SE_BLEND_Additive);
+			}
 		}
-		AddLight(Letters, *SoftLine);
 	}
 }
 
@@ -363,6 +358,7 @@ void APeakHud::DrawMenus(Sheet& Page, APeakPlayerController& Controls, const APe
 		if (bLights)
 		{
 			const std::array<double, 3> Colour = Lights.Accent();
+			View.Shown = 1.0 - Lights.Gone();
 			View.Accent = Tint::Of(Colour[0] * 255.0, Colour[1] * 255.0, Colour[2] * 255.0);
 		}
 		Screens::DrawMenu(Page, View);

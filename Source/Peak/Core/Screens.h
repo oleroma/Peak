@@ -95,6 +95,7 @@ struct MenuView
 	int Chosen = 0;
 	bool Title = false;   // the start screen
 	bool Lights = false; // LightArt.h is behind it and writes the title itself
+	double Shown = 1.0;   // of the first page: its words go when the run starts
 	Tint Accent = Ink;    // of the chosen line on the first page: the colour of the lights
 	HandsOn Hands;
 	std::string Device;   // what is connected
@@ -125,7 +126,7 @@ inline void DrawHome(Sheet& sheet, const MenuView& view)
 	const auto centred = [&](const std::string& words, double y, double size, const Tint& ink, double space)
 	{
 		const double wide = Spaced(sheet, words, 0.0, 0.0, size, Tint{0, 0, 0, 0}, space);
-		Spaced(sheet, words, middle - wide * 0.5, y, size, ink, space);
+		Spaced(sheet, words, middle - wide * 0.5, y, size, ink.Faded(view.Shown), space);
 		return wide;
 	};
 	if (!view.Title)
@@ -149,7 +150,7 @@ inline void DrawHome(Sheet& sheet, const MenuView& view)
 			// A line of light on either side of it.
 			for (const double side : {-1.0, 1.0})
 			{
-				sheet.Box(middle + side * (wide * 0.5 + 30.0) - 1.0, y + 5.0, 2.0, row - 10.0, view.Accent.Faded(0.9));
+				sheet.Box(middle + side * (wide * 0.5 + 30.0) - 1.0, y + 5.0, 2.0, row - 10.0, view.Accent.Faded(0.9 * view.Shown));
 			}
 		}
 		if (!line.Value.empty())
@@ -173,6 +174,13 @@ inline void DrawHome(Sheet& sheet, const MenuView& view)
 	sheet.Write(view.Device, sheet.Width - Margin, keys, Smallest, Quiet.Faded(0.8), 1.0);
 }
 
+/** Every page behind the first one: its name in the letters of the title. Over the lights they only glimmer. */
+inline void DrawPage(Sheet& sheet, const std::string& name, bool overGame, double dark)
+{
+	sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(overGame ? dark : 0.86));
+	Spaced(sheet, name, Margin * 2.0, 66.0, 62.0, Ink, 0.1);
+}
+
 inline void DrawBottomKeys(Sheet& sheet, const std::string& keys, double x, const HandsOn& hands)
 {
 	WriteKeys(sheet, Prompted(keys, hands), x, Sheet::Height - Margin - Smallest, Smallest, Quiet);
@@ -193,7 +201,7 @@ inline void DrawTrial(Sheet& sheet, const MenuView& view, double x, double y, do
 	sheet.Write("Lean", x, y + high + 14.0, Smallest, Quiet);
 	sheet.Box(x, barY + 9.0, wide, 3.0, Tint{1, 1, 1, 0.14});
 	const double lean = std::clamp(view.TrialLean, -1.0, 1.0);
-	sheet.Box(lean < 0.0 ? x + half + lean * half : x + half, barY + 9.0, std::fabs(lean) * half, 3.0, Ember);
+	sheet.Box(lean < 0.0 ? x + half + lean * half : x + half, barY + 9.0, std::fabs(lean) * half, 3.0, view.Accent);
 	sheet.Box(x + half - 1.0, barY + 2.0, 2.0, 17.0, Quiet);
 	sheet.Box(x + half + lean * (half - 3.0) - 3.0, barY - 2.0, 6.0, 25.0, Ink);
 }
@@ -206,11 +214,12 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		return;
 	}
 	const double left = Margin * 2.0, wide = 880.0, text = 25.0;
-	sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(view.Title ? 0.45 : 0.62));
-	sheet.Shade(0.0, 0.0, sheet.Width * 0.9, Sheet::Height, Night.Faded(0.93), 1, 0);
+	if (!view.Title)
+	{
+		sheet.Shade(0.0, 0.0, sheet.Width * 0.9, Sheet::Height, Night.Faded(0.93), 1, 0);
+	}
+	DrawPage(sheet, view.Heading, !view.Title, 0.62);
 	double y = 178.0;
-	sheet.Write(view.Heading, left, 74.0, 52.0, Ink, 0.0, Face::Bold);
-	sheet.Box(left, 142.0, 48.0, 4.0, Ember);
 
 	// Long pages move closer together instead of leaving the screen.
 	double headings = 0.0;
@@ -229,7 +238,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		}
 		else if (!line.Heading.empty())
 		{
-			sheet.Write(line.Heading, left, y + 16.0, Smallest * 0.95, Ember, 0.0, Face::Bold);
+			Spaced(sheet, line.Heading, left, y + 11.0, 26.0, view.Accent, 0.12);
 			y += 46.0;
 		}
 		const bool chosen = static_cast<int>(n) == view.Chosen;
@@ -238,7 +247,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		if (chosen)
 		{
 			sheet.Box(left - 22.0, y, wide + 44.0, row, Tint{1, 1, 1, 0.07});
-			sheet.Box(left - 22.0, y, 4.0, row, Ember);
+			sheet.Box(left - 22.0, y, 2.0, row, view.Accent);
 		}
 		sheet.Write(line.Label, left, words, text, ink);
 		Spot spot{left - 22.0, y, wide + 44.0, row, static_cast<int>(n), 0.0, 0.0};
@@ -247,7 +256,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		{
 			const double from = left + wide * 0.48, slide = wide * 0.36, at = std::clamp(line.Share, 0.0, 1.0);
 			sheet.Box(from, middle - 1.5, slide, 3.0, Tint{1, 1, 1, 0.16});
-			sheet.Box(from, middle - 1.5, slide * at, 3.0, chosen ? Ember : ink);
+			sheet.Box(from, middle - 1.5, slide * at, 3.0, chosen ? view.Accent : ink);
 			sheet.Box(from + slide * at - 3.0, middle - 9.0, 6.0, 18.0, ink);
 			spot.SlideX = from;
 			spot.SlideW = slide;
@@ -255,8 +264,8 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		if (line.Arrows && chosen)
 		{
 			const double value = sheet.WidthOf(line.Value, text);
-			sheet.Write("<", right - value - 30.0, words, text, Ember, 0.5);
-			sheet.Write(">", right + 16.0, words, text, Ember, 0.5);
+			sheet.Write("<", right - value - 30.0, words, text, view.Accent, 0.5);
+			sheet.Write(">", right + 16.0, words, text, view.Accent, 0.5);
 		}
 		sheet.Write(line.Value, right, words, text, ink, 1.0);
 		sheet.Spots.push_back(spot);
@@ -267,7 +276,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		const double x = left + wide + 130.0, trial = std::min(420.0, sheet.Width - x - Margin * 2.0);
 		if (trial > 330.0)
 		{
-			sheet.Write("TRY IT", x, 178.0 + 16.0, Smallest * 0.95, Ember, 0.0, Face::Bold);
+			Spaced(sheet, "Try it", x, 178.0 + 11.0, 26.0, view.Accent, 0.12);
 			DrawTrial(sheet, view, x, 278.0, trial);
 			const std::string how = view.Hands.Gyro ? "{look}  {lean}|{ratchet} Hold to move your hands|{recentre} This is the middle" : "{look} Look|{lean} Lean";
 			double line = 278.0 + trial * 0.62 + 118.0;
@@ -304,10 +313,8 @@ inline void DrawControls(Sheet& sheet, const HandsOn& hands, const std::string& 
 		{"{crouch}", "Crouch"}, {"{sprint}", "Sprint"}, {"{jump}", "Jump"}, {"{treat}", "Bandage the worst wound"}, {"{settings}", "Menu and sensitivity"}};
 	static constexpr Row gyro[] = {
 		{"{ratchet}", "Hold: hands move, view stays"}, {"{recentre}", "This grip is the middle"}};
-	sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(overGame ? 0.72 : 0.6));
+	DrawPage(sheet, "Controls", overGame, 0.72);
 	const double x = Margin * 2.0;
-	sheet.Write("Controls", x, 74.0, 52.0, Ink, 0.0, Face::Bold);
-	sheet.Box(x, 142.0, 48.0, 4.0, Ember);
 	sheet.Write(device, x, 166.0, 23.0, Quiet);
 	const auto column = [&](const Row* rows, size_t count, double at, double y)
 	{
@@ -384,11 +391,9 @@ inline std::vector<CreditRow> CreditRows(const Sheet& sheet, const std::vector<C
 inline int DrawCredits(Sheet& sheet, const std::vector<CreditLine>& credits, int firstRow, const HandsOn& hands)
 {
 	using Kind = CreditRow::Kind;
-	sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(0.93));
+	DrawPage(sheet, "Credits", true, 0.93);
 	const double x = Margin * 2.0, bottom = Sheet::Height - Margin * 2.0 - 30.0;
-	sheet.Write("Credits", x, 74.0, 52.0, Ink, 0.0, Face::Bold);
-	sheet.Box(x, 142.0, 48.0, 4.0, Ember);
-	sheet.Write("Models and textures by other people", x + 260.0, 98.0, 25.0, Quiet);
+	sheet.Write("Models and textures by other people", x + 290.0, 102.0, 25.0, Quiet);
 	const std::vector<CreditRow> rows = CreditRows(sheet, credits, std::min(1500.0, sheet.Width - 2.0 * x));
 	double y = 186.0;
 	const int count = static_cast<int>(rows.size());
