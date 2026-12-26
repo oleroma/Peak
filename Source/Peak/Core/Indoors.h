@@ -134,6 +134,7 @@ public:
 	/** A model with the boxes that stop people and bullets. */
 	Frame Stand(const char* model, const Frame& at, const Vec3& tint = {1, 1, 1}, const Vec3& scale = {1, 1, 1})
 	{
+#ifndef PEAK_BARE_ROOMS // Tools/assets/decor/shell.cpp asks for a storey without its furniture
 		if (const DecorModel* known = FindDecor(model); known && !known->Solid.empty())
 		{
 			std::vector<ModelBox> boxes = known->Solid;
@@ -144,6 +145,7 @@ public:
 			}
 			Solid(at, boxes);
 		}
+#endif
 		return Put(model, at, tint, scale);
 	}
 	/** A model from outside this kit, whose boxes are not in DecorModels.h. */
