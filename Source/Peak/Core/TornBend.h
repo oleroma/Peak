@@ -55,6 +55,7 @@ inline void Row(const std::array<Model, Count>& kinds, double length, unsigned s
 inline constexpr std::array<Model, 3> Cracks{{{"Street/BendCrack100A", 100}, {"Street/BendCrack100B", 100}, {"Street/BendCrack50", 50}}};
 inline constexpr std::array<Model, 2> Ties{{{"Street/BendTieA", 100}, {"Street/BendTieB", 100}}};
 inline constexpr std::array<Model, 3> Edges{{{"Street/TornEdge200A", 200}, {"Street/TornEdge100A", 100}, {"Street/TornEdge400A", 400}}}; // those without carpet
+inline constexpr std::array<Model, 2> Seams{{{"Street/WallCrackA", 100}, {"Street/WallCrackB", 100}}};
 inline constexpr std::array<Model, 3> Walls{{{"Street/WallBreak100A", 100}, {"Street/WallBreak100B", 100}, {"Street/WallBreak50", 50}}};
 
 /** x along the line, y as near to `across` as can be, z the third. `from` and `to` in the order that keeps z on the side of `up`. */
@@ -111,8 +112,15 @@ inline void BendJoint(const Vec3& from, const Vec3& to, const Vec3& up, const Ve
 		// Not every seam of the plates cracked: it did where the floor bent most, and some stretches of it more than others.
 		const auto wave = [](const Vec3& p, double size) { return Exact::Sin(p.x * 6.283 / size + 1.3) * Exact::Sin(p.y * 6.283 / (size * 1.27) + 0.6 + p.z * 0.01); };
 		const double hurt = (std::min(gap, 8.0) + std::fabs(step)) * (0.75 + 0.55 * wave(f.Origin, 430.0) + 0.5 * (TornParts::Luck(seed, 6u) - 0.5));
-		if (hurt < 2.2)
+		if (hurt < 1.7)
 		{
+			return;
+		}
+		if (std::fabs(rise) > 5.0)
+		{
+			// One plate stands over the other: its broken side shows, on top of one and under the other.
+			Ragged({f.Origin - f.Y * (gap * 0.5), f.X, f.Y, f.Z}, length, 25.0, 0.16, seed + 1u, out);
+			Ragged({f.Origin + f.Y * (gap * 0.5) + f.Z * rise, f.X * -1.0, f.Y * -1.0, f.Z}, length, 25.0, 0.16, seed + 2u, out);
 			return;
 		}
 		// The lips lie between the heights of both plates, and lean from one to the other.
@@ -167,9 +175,26 @@ inline void BendRim(const Vec3& from, const Vec3& to, const Vec3& out_, const Ve
 	}
 }
 
-/** All cracks and all free ends of a storey. */
-template <class Joints, class Rims>
-inline void DressBends(const Joints& joints, const Rims& rims, PlacedList& out)
+/** The seam between two pieces of a wall. `top` and `foot` on the face one sees, `face` out of the wall there. */
+inline void WallSeam(const Vec3& top, const Vec3& foot, const Vec3& face, double thick, unsigned seed, PlacedList& out)
+{
+	using namespace TornBend;
+	const double length = Length(top - foot);
+	if (length < 25.0)
+	{
+		return;
+	}
+	const Frame f = Along(foot, top, Cross(face, top - foot), face);
+	Row(Seams, length, seed, [&](const char* model, double at, double stretch, unsigned n)
+	{
+		const Frame place = TornParts::On(f, {(at - 0.5) * length, 0, 0}, TornParts::Luck(seed, 600u + n) < 0.5 ? 0.0 : Pi);
+		TornParts::Put(out, model, place, seed, 10u + n * 5u, {stretch, 0.75 + 0.6 * TornParts::Luck(seed, 700u + n), thick / 11.0});
+	});
+}
+
+/** All cracks and all free ends. The pieces of a wall come one after the other in `rims`. `solid(place)`: whether a wall is there. */
+template <class Joints, class Rims, class Solid>
+inline void DressBends(const Joints& joints, const Rims& rims, const Solid& solid, PlacedList& out)
 {
 	unsigned seed = 7100;
 	for (const auto& j : joints)
@@ -179,6 +204,27 @@ inline void DressBends(const Joints& joints, const Rims& rims, PlacedList& out)
 	for (const auto& r : rims)
 	{
 		BendRim(r.From, r.To, r.Out, r.Face, r.Thick, r.Wall, seed += 13u, out);
+	}
+	for (std::size_t n = 0; n + 1 < rims.size(); ++n)
+	{
+		const auto &a = rims[n], &b = rims[n + 1];
+		if (!a.Wall || !b.Wall || Dot(a.Face, b.Face) < 0.9)
+		{
+			continue;
+		}
+		const Vec3 apart = b.From - a.To, up = Normalized(a.Out + b.Out);
+		if (Length(apart - up * Dot(apart, up)) > 22.0)
+		{
+			continue;
+		}
+		const double higher = std::max(Dot(apart, up), 0.0);
+		const Vec3 face = Normalized(a.Face + b.Face), top = a.To + (apart - up * Dot(apart, up)) * 0.5 + up * higher + face * 0.6;
+		double down = 40.0;
+		while (down < 400.0 && solid(top - up * down - face * (a.Thick * 0.5)))
+		{
+			down += 10.0;
+		}
+		WallSeam(top - up * 2.0, top - up * (down - 8.0), face, a.Thick, seed += 13u, out);
 	}
 }
 }

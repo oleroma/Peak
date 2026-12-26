@@ -6,6 +6,7 @@ Reinforced concrete doesn't part cleanly: a slab sags, opens in crooked cracks, 
     BendCrack  fills a gap of 16 cm between two plates: a broken lip on either side, a crack that wanders between them, bars across it
     BendCrush  lies on a joint that was pressed together: the skin burst upwards
     BendTie    the bars that still tie two sides 60 cm apart, stretched, bent and some of them snapped
+    WallCrack  covers the seam between two pieces of a wall on both faces, x upwards
     WallBreak  the broken end of a wall 11 cm thick, z towards one of its faces and that face at z 0
 
 Axes: x along the crack, y across it, z up. The origin lies in the middle on top of the 25 cm slab. Core/TornBend.h lays them and
@@ -48,9 +49,20 @@ def crooked(long, seed, far, steps=1.0):
     return lambda q: np.interp(q, x, y) + .8 * t.wander(q, seed + 3, 7, 3)
 
 
+def deep(kit, long, seed, middle, opening, z, over=2.0, down=False):
+    """The dark at the bottom of a crack, where the clean surface under it would show."""
+    x = np.linspace(-long / 2 - 3, long / 2 + 3, int(long / 1.5))
+    mid, half = middle(x), opening(x) + over
+    v = np.concatenate([np.stack([x, mid - half, np.full_like(x, z)], -1), np.stack([x, mid + half, np.full_like(x, z)], -1)])
+    n, k = len(x), np.arange(len(x) - 1)
+    f = np.concatenate([np.stack([k, k + 1, k + n + 1], -1), np.stack([k, k + n + 1, k + n], -1)])
+    kit.plain("Deep", "#0f0d0b", 1.0)
+    rc.solid(kit, v, f[:, ::-1] if down else f, np.zeros(len(f), int), ["Deep"], (v[:, :2] / 100)[f])
+
+
 def crack(name, long, seed, count, wide=(.5, 2.6)):
     k, r = t.concrete(s.Kit(name, seed)), np.random.default_rng(seed)
-    middle, half, over = crooked(long, seed, 4.6), GAP / 2 + 2.2, 4.0
+    middle, half, over = crooked(long, seed, 5.2, 1.3), GAP / 2 + 2.2, 4.0
     for side in (-1, 1):  # each lip by itself
         p = rc.Piece((-long / 2 - over, -half - 1, -26.6), (long / 2 + over, half + 1, 1.8), step=.62, seed=seed + side)
         xs = p.axes[0]
@@ -60,13 +72,17 @@ def crack(name, long, seed, count, wide=(.5, 2.6)):
         def broken(x, y, z):
             # Open on top, where the floor was stretched, and closed below. The cover broke off along it in flat bowls.
             down = np.clip(-z / 25, 0, 1)
-            bowl = 2.2 * np.exp(-((z - 1) / 3.2) ** 2)
+            bowl = 1.3 * np.exp(-((z - 1) / 3.2) ** 2)
             return np.maximum(open_ * (1 - .75 * down) + bowl - side * (y - mid * (1 - .25 * down)), np.abs(x) - long / 2 - over + 1)
 
         p.solve(broken, lambda x, y, z: np.maximum(np.maximum(z - .7, -25.7 - z), side * y - half), rough=.7, spall=2.6, stone=.7, facet=8)
         p.put(k, count // 2)
         # Dust and screed run out over the floor.
         t.patch(k, long, seed + side, 2, .7, "Face", deep=(1, 22), turn=lambda v, q=side: v * [-q, -q, 1] + [0, q * (half - 2), 0])
+        t.patch(k, long, seed + side + 5, 2, .7, "Face", up=False, deep=(1, 20), turn=lambda v, q=side: v * [-q, -q, 1] + [0, q * (half - 2), 0])
+    opening = lambda x: np.interp(t.wander(x, seed + 5, 40), [-.7, .7], wide)
+    deep(k, long, seed, middle, opening, .12, .8)
+    deep(k, long, seed, lambda x: middle(x) * .75, lambda x: opening(x) * .3, -25.12, 1.0, True)
     runs = []
     for level in (-19.5, -5.5):
         at = -long / 2 + r.uniform(4, 10)
@@ -158,6 +174,45 @@ def BendTieA():
 @model
 def BendTieB():
     return tie("BendTieB", 562)
+
+
+def wall_crack(name, seed, count):
+    """Two pieces of a wall shifted against each other: the plaster fell off along the crack and the wall shows, broken from end to end."""
+    long, half, over = 100, 28.0, 3.0
+    k, r = t.concrete(s.Kit(name, seed)), np.random.default_rng(seed)
+    bent = crooked(long, seed, 9.5, 1.3)
+    middle = lambda x: np.clip(bent(x) + 1.6 * t.wander(x, seed + 40, 9, 3), -12, 12) * np.clip((long / 2 + 2 - np.abs(x)) / 9, 0, 1)
+    opening = lambda x: np.interp(t.wander(x, seed + 5, 30), [-.6, .7], (.12, 1.9))
+    rim = [lambda x, q=q: np.maximum(4.0, 10 + 9.0 * t.wander(x, seed + 20 + q, 30, 4)) + 1.6 * t.wander(x, seed + 30 + q, 5, 2) for q in (0, 1)]
+    for side in (-1, 1):
+        p = rc.Piece((-long / 2 - over, -half - 9, -WALL - 2.4), (long / 2 + over, half + 9, 2.4), step=.62, seed=seed + side)
+        xs = p.axes[0]
+        mid, open_, edge = [np.asarray(q, np.float32)[:, None, None] for q in (middle(xs), opening(xs), rim[side > 0](xs))]
+
+        def broken(x, y, z):
+            bowl = .9 * np.exp(-((z - 1) / 1.2) ** 2) + .9 * np.exp(-((z + WALL + 1) / 1.2) ** 2)
+            return np.maximum(np.maximum(open_ + bowl - side * (y - mid), np.abs(x) - long / 2 - over + 1), side * (y - mid) - edge)
+
+        p.solve(broken, lambda x, y, z: np.maximum(z - .95, -WALL - .95 - z) + 0 * x * y, rough=.45, spall=1.3, stone=.6, facet=6)
+        p.put(k, count // 2)
+    deep(k, long, seed, middle, opening, .12, .5)
+    deep(k, long, seed, middle, opening, -WALL - .12, .5, True)
+    runs = []
+    for at in np.arange(-long / 2 + 9, long / 2, 21) + r.uniform(-5, 5, 5):
+        here, kink = float(middle(np.array([at]))[0]), r.normal(0, 1.5)
+        runs.append([[at, here - 9, -1.4], [at + kink, here - 3, -.4 + r.uniform(0, 1.2)], [at - kink, here + 3, -.2 + r.uniform(0, 1.0)], [at + kink * .5, here + 9, -1.4]])
+    rc.bars(k, runs, .42, sides=6, every=2.2, seed=seed)
+    return k
+
+
+@model
+def WallCrackA():
+    return wall_crack("WallCrackA", 611, 8000)
+
+
+@model
+def WallCrackB():
+    return wall_crack("WallCrackB", 622, 8000)
 
 
 def wall(name, long, seed, count, hi):
