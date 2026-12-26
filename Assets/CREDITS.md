@@ -94,6 +94,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/CallPoint | [Call point](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/Camera | [Camera](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CandleGlass | [Candle glass](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
+| Interior/CarpetTilesLoose | [Carpet tiles that came loose](Tools/assets/decor/bent_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/CartonBox | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/CashRegister | [Cash register](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/CeilingLampFlat | [Flat ceiling lamp](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -202,6 +203,9 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/Flipchart | [Flipchart](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/FloodLightFloor | [Flood Lights: two on the floor](https://polyhaven.com/a/flood_lights) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
 | Interior/FloodLightStand | [Flood Lights: two on a stand](https://polyhaven.com/a/flood_lights) | James Ray Cock (Poly Haven) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material. |
+| Interior/FloorBuckled | [Floor boards that sprang up](Tools/assets/decor/bent_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Laminate Floor 03 from polyhaven.com. |
+| Interior/FloorSplintered | [Floor boards broken off over a gap](Tools/assets/decor/bent_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Laminate Floor 03 from polyhaven.com. |
+| Interior/FloorSplinteredB | [Floor boards broken off over a gap, hanging lower](Tools/assets/decor/bent_shapes.py) | Off Kilter | none granted | Made by us, with the CC0 works Laminate Floor 03 from polyhaven.com. |
 | Interior/FloorTileUp | [Floor tile up](Tools/assets/decor/work_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/FridgeOpen | [Fridge open](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 works Food Lime 01, Lemon, Food Apple 01 from polyhaven.com. |
 | Interior/FridgePro | [Fridge pro](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
@@ -519,6 +523,7 @@ Made by `Tools/assets/fetch.py --credits` from `Assets/manifest`. Do not edit by
 | Interior/WallTornEndB | [Torn end of a plasterboard wall, another](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/WallTornHole | [Hole blown through a plasterboard wall](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
 | Interior/WallTornTop | [Torn upper edge of a plasterboard wall](Tools/assets/decor/wreck_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us, with the CC0 textures Rubble from polyhaven.com. |
+| Interior/WallpaperTongues | [Wallpaper that hangs off the wall](Tools/assets/decor/bent_shapes.py) | Off Kilter | none granted | Made by us. |
 | Interior/WardrobeOpen | [Wardrobe, one door open](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/WardrobeShut | [Wardrobe, shut](Tools/assets/decor/home_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
 | Interior/WashingMachine | [Washing machine](Tools/assets/decor/kitchen_shapes.py) | Off Kilter | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Made by us. |
