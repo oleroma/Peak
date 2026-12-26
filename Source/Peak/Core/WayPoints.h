@@ -5,6 +5,8 @@ namespace PeakCore
 {
 struct WayPoint { int Storey; double X, Y, Z; };
 inline constexpr WayPoint WayPoints[] = {
+	{18, 1140, 990, 0},
+	{18, 635, 995, 0},
 	{18, 600, 1000, 0},
 	{18, 581, 463, 152},
 	{19, 555, -42, 0},
