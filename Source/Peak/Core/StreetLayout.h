@@ -298,14 +298,20 @@ inline void CityLayout::BuildHouses()
 							Add(wallLine, {p.From, -p.Depth, shops ? -70.0 : low + shopFloor}, {p.To, -behind, shops ? Shops : low + deck - (h.Roof ? 0.0 : 0.4 * (1 + row.Side % 3))}, Surface::DarkConcrete);
 						}
 					}
-					if (pieces.size() == 1 && Inside(Plan.Play, foot.Origin, 4000.0))
+					if (pieces.size() == 1 && Inside(Plan.Play, foot.Origin, 10000.0))
 					{
 						// Bare walls: the back, and the sides above lower neighbours or where nobody has built.
 						const StreetPlan::Piece& p = pieces.front();
 						const auto roofOf = [&](size_t other) { return step > 0 ? low : rows[r][other].Lot.Height - 101.0; };
+						// Of the houses farther off only what looks this way: moonlight on a wall without bricks shines out of a dark street.
+						const bool near = Inside(Plan.Play, foot.Origin, 4000.0);
 						const auto dress = [&](const Vec3& left, const Vec3& x, const Vec3& y, double wide, double above)
 						{
-							BuildSide({wallLine.ToWorld(left), x, y, wallLine.Z}, wide, above, low + deck, lot, Outdoor);
+							const Vec3 corner = wallLine.ToWorld(left);
+							if (near || std::any_of(Plan.Play.begin(), Plan.Play.end(), [&](const Vec3& at) { return Dot(at - corner, y) > 0.0; }))
+							{
+								BuildSide({corner, x, y, wallLine.Z}, wide, above, low + deck, lot, Outdoor);
+							}
 						};
 						const Vec3 &a = wallLine.X, &b = wallLine.Y;
 						dress({p.To, -p.Depth, 0}, a * -1.0, b * -1.0, p.To - p.From, low);
