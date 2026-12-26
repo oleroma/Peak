@@ -72,7 +72,7 @@ class Line:
         return np.interp(x, self.x, self.y) + (5.5 * wander(x, self.seed, 23) + 2.0 * wander(x, self.seed + 9, 6, 2)) * fade
 
 
-def patch(kit, long, seed, out, height, slot, up=True, deep=(5, 30), size=1.5):
+def patch(kit, long, seed, out, height, slot, up=True, deep=(5, 30), size=1.5, turn=None):
     """A thin crust of screed and dust that runs in over the clean floor and dives under it in a ragged line (or, below, soot
     and torn paint under the ceiling). It is open below, where the box is."""
     x = np.linspace(-long / 2 - 6, long / 2 + 6, int(long / size) + 9)
@@ -94,6 +94,7 @@ def patch(kit, long, seed, out, height, slot, up=True, deep=(5, 30), size=1.5):
     import fast_simplification
     v, f = fast_simplification.simplify(v.astype(f32), f.astype(np.int32), target_count=max(int(len(f) * .3), 200))
     v = v.astype(float)
+    v = turn(v) if turn else v
     uv = v[:, :2] / kit.slots[slot]["tile"] + np.random.default_rng(seed).random(2)
     return rc.solid(kit, v, f, np.zeros(len(f), int), [slot], uv[f])
 
