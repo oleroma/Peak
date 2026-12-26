@@ -1,7 +1,8 @@
 // Shooting round a corner as a film, through the player's eyes and from behind them, with the rules and shapes of the game but without Unreal:
 //   g++ -std=c++20 -O2 -pthread -I Source/Peak/Core -I Tests Tools/preview/corner_view.cpp -o corner_view
 //   corner_view 0 1 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1280x720 -r 30 -i - -pix_fmt yuv420p OUT.mp4
-// The first number is the gun, the second the side of the corner, 1 right or -1 left, or 0 for low cover, 112 cm high. Bare shapes, a plain room, one lamp.
+// The first number is the gun, the second the side of the corner, 1 right or -1 left, or 0 for low cover, 112 cm high.
+// 2 and -2 are the same corners without the button: how the gun is carried there. Bare shapes, a plain room, one lamp.
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -202,7 +203,8 @@ int main(int count, char** given)
 {
 	const WeaponId id = static_cast<WeaponId>(count > 1 ? std::atoi(given[1]) : 0);
 	const bool low = count > 2 && std::atoi(given[2]) == 0;
-	const int side = count > 2 && !low ? std::atoi(given[2]) : 1, only = count > 3 ? std::atoi(given[3]) : -1; // one frame of it
+	const bool free = count > 2 && std::abs(std::atoi(given[2])) == 2;
+	const int side = count > 2 && std::atoi(given[2]) < 0 ? -1 : 1, only = count > 3 ? std::atoi(given[3]) : -1; // one frame of it
 	Carrier c;
 	c.Plays = true;
 	c.Around = low ? Counter(112.0, 45.0) : Wall(22.0 * side, side);
@@ -232,6 +234,8 @@ int main(int count, char** given)
 	const std::vector<Act> over = {
 		{1.2, 0, false, false, 0, 0, false}, {2.6, 0, true, false, 0, 0, false}, {3.5, 0, true, false, 28, 8, false}, {4.5, 0, true, false, -24, -8, false}, {5.2, 0, true, false, 8, 0, false},
 		{5.8, 0, true, false, 8, 0, true}, {6.2, 0, true, false, 8, 0, false}, {7.6, 0, true, true, 0, 0, false}, {8.8, 0, true, false, 8, 0, false}, {10.0, 0, false, false, 0, 0, false}};
+	// Without the button: down behind the wall, half way up past the edge, up to aim, and down again with the aim held.
+	const std::vector<Act> carried = {{1.0, 0, false, false, 0, 0, false}, {2.4, 26, false, false, 0, 0, false}, {3.4, 26, false, true, 0, 0, false}, {4.6, 0, false, true, 0, 0, false}, {5.4, 0, false, false, 0, 0, false}};
 	const std::vector<Act> round = {
 		{1.2, 0, false, false, 0, 0, false}, {2.4, 0, true, false, 0, 0, false}, {3.3, 18, true, false, 33, 6, false}, {4.3, -8, true, false, -18, -6, false}, {5.0, 4, true, false, 9, 1, false},
 		{5.6, 4, true, false, 9, 1, true}, {6.0, 4, true, false, 9, 1, false}, {7.6, 27, true, true, 0, 0, false}, {8.8, 27, true, false, 9, 1, false}, {10.0, 0, false, false, 0, 0, false}};
@@ -241,7 +245,7 @@ int main(int count, char** given)
 	HandLine line;
 	ShotKick recoil;
 	double sinceShot = 1.0, time = 0.0;
-	for (const Act& act : low ? over : round)
+	for (const Act& act : low ? over : free ? carried : round)
 	{
 		for (; time < act.Until; time += Dt)
 		{
@@ -258,7 +262,7 @@ int main(int count, char** given)
 			if (c.Shots)
 			{
 				sinceShot = 0.0;
-				recoil.Shot(id, GetWeapon(id).MuzzleRiseDeg() * c.KickHeld() / .85, c.Lean, true, [] { return .5; });
+				recoil.Shot(id, GetWeapon(id).MuzzleRiseDeg() * c.ClimbHeld() / .85, c.Lean, true, [] { return .5; });
 			}
 			const double yawed = recoil.YawDeg(), pitched = recoil.PitchDeg();
 			const ShotKick::Turn thrown = recoil.Update(Dt);
@@ -271,7 +275,7 @@ int main(int count, char** given)
 			GaitInput in;
 			in.Hold = 1.0;
 			in.Aim = c.Ads;
-			in.Corner = c.Peek.Side();
+			in.Corner = c.Peek.Seen().Side;
 			in.Hunch = c.Shot.Hunched();
 			in.Side = 1.0 - 2.0 * HandSwap::Crossed(c.Change);
 			gait.Update(pose, in, Dt, Floor);

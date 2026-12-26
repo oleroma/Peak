@@ -93,6 +93,7 @@ struct LowCoverInput
 	double GunForwardCm = 30.0; // PeekInput
 	double GunSideCm = 13.0;
 	double GunRoomCm = 0.0;
+	bool MuzzleDown = false; // it has to come up before the gun goes over the top
 };
 
 class LowCover
@@ -142,7 +143,7 @@ public:
 			Home = trace(LeanPose{in.LeanDeg, in.Posture}.Eye() + Vec3{0, in.GunSideCm, HipHold(in.Gun).z - 2.0}, Vec3{std::cos(pitch), 0.0, std::sin(pitch)}, reach);
 			Home = Home < reach ? Home : 1e6;
 		}
-		if (!LettingGo || in.GunRoomCm <= Home + 3.0)
+		if (LettingGo ? in.GunRoomCm <= Home + 3.0 : Rest > 0.0 || !in.MuzzleDown)
 		{
 			// Share() is half as fast again in the middle, and the gun is levelled or raised on the way.
 			const double hip = LeanPose{in.LeanDeg, in.Posture}.Eye().z + HipHold(in.Gun).z, way = std::fabs(Top.Height + HandRoom + Past - hip) + 22.0;

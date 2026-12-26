@@ -439,7 +439,7 @@ void FPeakTuner::DrawNumbers(Sheet& Page)
 		Lines.push_back(Screens::Say("lean %.1f\xC2\xB0  %.0f\xC2\xB0/s", Body->LeanDeg(), LeanSpeed));
 		Lines.push_back(Screens::Say("view %.1f\xC2\xB0  %.1f\xC2\xB0  aimed %.0f%%", FRotator::NormalizeAxis(View.Yaw), FRotator::NormalizeAxis(View.Pitch), Body->AimAlpha() * 100.0));
 		Lines.push_back(Screens::Say("gyro lean %.1f\xC2\xB0", Controls.GyroLeanDeg) + (Controls.bRatchetHeld ? "  ratchet" : ""));
-		Lines.push_back(!Corner.Near() ? std::string("no corner") : Screens::Say("corner %s  rested %.0f%%", Corner.Side() < 0 ? "left" : "right", Corner.Holding() * 100.0) + (Corner.OnSights() ? "  on sights" : ""));
+		Lines.push_back(!Corner.Near() ? std::string("no corner") : Screens::Say("corner %s  rested %.0f%%", Corner.Side() < 0 ? "left" : "right", Corner.Holding() * 100.0));
 		Lines.push_back(Screens::Say("blood %.0f ml  loses %.1f ml/s  heart %.0f", Vitals.BloodMl(), Vitals.BleedingMlPerSec(), Vitals.HeartRate()));
 	}
 	const double Top = 330.0, High = 27.0;

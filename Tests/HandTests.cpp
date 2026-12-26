@@ -210,27 +210,10 @@ void HandsChangeAtACorner()
 		in.Trigger = false;
 		run(swap, in, 2.0);
 		EXPECT(!swap.LeftHanded() && !swap.Changing());
-		// Aiming behind an edge brings it to the hand on that side, and coming out keeps it there. Coming out at once changes nothing.
 		in.Corner = corner;
 		in.Blind = 1.0;
-		in.Aiming = true;
-		HandSwap fast = swap;
-		in.LeanDegPerSec = 200.0;
-		run(fast, in, .1);
-		in.Blind = 0.0;
-		in.LeanDegPerSec = 0.0;
-		run(fast, in, 1.0);
-		EXPECT(!fast.LeftHanded() && !fast.Changing());
-		in.Blind = 1.0;
-		run(swap, in, 1.0);
-		EXPECT(swap.LeftHanded() == (corner < 0) && !swap.Changing());
-		in.Blind = 0.0;
-		run(swap, in, 1.0);
-		EXPECT(swap.LeftHanded() == (corner < 0) && !swap.Changing());
-		in.Blind = 1.0;
-		// Rolling past quickly neither.
+		// Rolling past quickly changes nothing.
 		HandSwap quick;
-		in.Aiming = false;
 		in.LeanDegPerSec = 200.0;
 		run(quick, in, .3);
 		EXPECT(!quick.Changing() && !quick.LeftHanded());
@@ -293,10 +276,12 @@ void AimingWaitsForTheEye()
 		in.HandSide = hand;
 		in.GunSideCm = 13.0 * hand;
 		in.LeanDeg = 6.0;
+		in.Round = true;
 		for (int i = 0; i < 240; ++i) { peek.Update(in, Dt, wall); }
 		EXPECT(peek.Side() == 1 && peek.Holding() == 1.0);
 		EXPECT(peek.Blind() > .5 && !peek.WaitsForTheEye(false) && peek.WaitsForTheEye(true));
 		in.Aiming = true;
+		in.Round = false;
 		in.LeanDeg = 26.0;
 		for (int i = 0; i < 240; ++i) { peek.Update(in, Dt, wall); }
 		EXPECT(!peek.WaitsForTheEye(true));

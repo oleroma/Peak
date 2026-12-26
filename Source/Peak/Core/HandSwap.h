@@ -16,7 +16,6 @@ namespace HandTuning
 inline TunedChoice BlindHand{"Corners", "Hand round a corner", 0, {"The far one: left at a right corner", "The near one: right at a right corner", "The one that has the gun"},
 	"Which hand fires while the head stays hidden. The gun goes there by itself."};
 inline Tuned SwapTime{"Corners", "Changing hands", 1.0, .3, 3.0, .05, "x", "How long it takes. 1 is .36 s for the pistol and about .55 s for a rifle."};
-inline TunedSwitch AimedHand{"Corners", "Hand for an aimed look", true, "Aiming behind an edge brings the gun to the hand on that side, the left one at a left corner. Whoever leans out at once keeps their hands."};
 constexpr double BlindSeconds = .12;    // the lean has to rest behind an edge this long: who only rolls past keeps their hands
 constexpr double RestingDegPerSec = 60.0;
 constexpr double HomeSeconds = .6;      // and away from the edge the gun waits this long before it goes back
@@ -118,16 +117,10 @@ public:
 		SinceEdge = in.Corner != 0 || in.Aiming || in.Trigger ? 0.0 : SinceEdge + dt;
 		const bool blind = in.Corner != 0 && in.Blind > .5 && !in.Aiming && BlindHand != 2;
 		const bool steady = std::fabs(in.LeanDegPerSec) < RestingDegPerSec;
-		// Whoever aims comes out to look, and there the hand on the side of the corner hides more of the body. It changes only behind the edge.
-		Behind = AimedHand && in.Corner != 0 && in.Aiming && in.Blind > .5 && steady ? Behind + dt : 0.0;
 		Waited = in.Round && in.Corner != 0 && BlindHand != 2 ? BlindSeconds : blind && steady ? Waited + dt : 0.0;
 		if (Waited >= BlindSeconds)
 		{
 			AtEdge = BlindHand == 0 ? -in.Corner : in.Corner;
-		}
-		else if (Behind >= BlindSeconds)
-		{
-			AtEdge = in.Corner;
 		}
 		else if (SinceEdge > HomeSeconds)
 		{
@@ -188,7 +181,7 @@ private:
 	int Own = 1, Wanted = 1, Goal = 1; // 1 right, -1 left
 	int AtEdge = 0;                    // the hand for firing round the edge, 0 for no wish
 	bool ByHand = false;
-	double Waited = 0.0, Behind = 0.0, SinceEdge = 10.0;
+	double Waited = 0.0, SinceEdge = 10.0;
 };
 
 /** Which hand a guard wants: the one on the side that he leans out to, and the right one again when that is over. */

@@ -120,8 +120,11 @@ public:
 	void TurnHand(const FVector2D& Degrees) { Outreach.Turn(Degrees.X, Degrees.Y); HandTurned += Degrees * PeakCore::CornerTuning::HandSpeed.Now(); }
 	const PeakCore::HandSwap& GunHands() const { return Swap; }
 	/** How much the gun fires where the eye does not look: round an edge or over low cover. */
+	/** Behind an edge that the button for it takes the gun round. */
+	bool HiddenAtEdge() const { return Ready.Hidden(); }
 	double BlindShare() const { return FMath::Max(Corner.Blind(), Outreach.Top().Share()); }
 	/** How hard the gun kicks as it is held now, against a shoulder. */
+	double ClimbHeld() const;
 	double KickHeld() const;
 	/** The gun is in the hand for a look out to this side, 1 right or -1 left. */
 	bool HandsReadyFor(int32 Side) const { return Swap.ReadyFor(Side); }
@@ -294,6 +297,7 @@ private:
 	double Ads = 0.0;
 	double GunSide = 13.0;                         // of the eye, without a corner, cm to the right, negative in the left hand
 	PeakCore::EdgeWait Waits;                      // holds it beside a wall that a lean carries it into, until it is up
+	PeakCore::LowReady Ready;                      // the gun near a wall, without a button
 	PeakCore::MuzzleRoom Tip;                      // and its raised muzzle out of whatever is in front up there
 	PeakCore::CornerCarry CornerWay;               // keeps the gun out of the wall beside a corner
 	FVector GunAside = FVector::ZeroVector;        // the gun pushed out to a corner, cm in the world
