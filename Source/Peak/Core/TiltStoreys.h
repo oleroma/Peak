@@ -117,7 +117,10 @@ inline void CityLayout::WallShaft(int k, bool door, bool floor)
 	wall({X0 - 6, Y1 - 6, low}, {X1, Y1 + 6, Top});
 	if (door)
 	{
-		wall({X0 - 6, Y0 + 6, low}, {X0 + 6, Y1 - 6, 0});
+		if (!floor)
+		{
+			wall({X0 - 6, Y0 + 6, low}, {X0 + 6, Y1 - 6, 0});
+		}
 		wall({X0 - 6, Y0 + 6, 268}, {X0 + 6, Y1 - 6, Top}); // the doors and the wall between them are gone
 	}
 	else
@@ -138,8 +141,8 @@ inline void CityLayout::BuildTiltedShaft()
 	static constexpr Leg Legs[] = {
 		{806, -80, -3, 924, -80, -3, 72}, {920, -80, -3, 1062, -80, -62, 72}, {1058, -80, -62, 1176, -80, -62, 72}, // away from the door
 		{1117, -150, -62, 1117, -252, -104, 58}, {1058, -322, -104, 1176, -322, -104, 72}, {1062, -322, -104, 918, -322, -320, 72}, {806, -322, -320, 922, -322, -320, 72},
-		{864, -252, -320, 864, -148, -470, 58}, {806, -80, -470, 924, -80, -470, 72}, {920, -80, -470, 1062, -80, -529, 72}, {1058, -80, -529, 1176, -80, -529, 72},
-		{1117, -150, -529, 1117, -252, -571, 58}, {1058, -322, -571, 1176, -322, -571, 72}, {1062, -322, -571, 963, -322, -720, 72}};
+		{898, -252, -320, 898, -148, -470, 92}, {806, -80, -470, 990, -80, -470, 72}, {986, -80, -470, 1062, -80, -502, 72}, {1058, -80, -502, 1176, -80, -502, 72},
+		{1117, -150, -502, 1117, -252, -544, 58}, {1058, -322, -544, 1176, -322, -544, 72}, {1062, -322, -544, 945, -322, -720, 72}};
 	for (const Leg& leg : Legs)
 	{
 		const Vec3 a = g.ToWorld({leg.X0, leg.Y0, leg.Z0}), b = g.ToWorld({leg.X1, leg.Y1, leg.Z1});
@@ -222,6 +225,7 @@ inline void CityLayout::BuildCorridorStorey()
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	DropHangingSlab(K);
+	DropHangingSlab(K - 1); // it hangs the other way round here
 	HangTilted(K - 1, 600, 0, 800);
 	AddWall(g, false, 6, 800, 1175);
 	AddWall(g, false, -420, -400, 800, {{-150, 210}, {620, 230}});
@@ -248,7 +252,6 @@ inline void CityLayout::BuildRingStorey()
 	constexpr double None = LooseShell::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
-	HangTilted(K - 1, -600, -800, 0);
 	AddWall(g, false, -420, -400, 800, {{-110, 210}, {600, 230}});
 	AddWall(g, true, 390, -1175, -420, {{-800, 230}});
 	AddWall(g, true, -400, -1175, -420, {{-980, 220}});
@@ -272,20 +275,23 @@ inline void CityLayout::BuildLowStorey()
 	constexpr double None = LooseShell::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
-	HangTilted(K - 1, 600, 800, 0);
+	DropHangingSlab(K - 1); // it ended in the rubble of the street
+	HangTilted(K - 1, 600, 280, 1080);
 	AddCollapse(g, {60, -1170, 0}, {330, -420, 0}, 703);
 	AddFire(g.ToWorld({20, -700, 0}), 60);
 	AddWall(g, true, 380, -1175, -420);
+	AddWall(g, false, -1150, -1175, 60); // boarded up, or one would climb out of the windows here
 	AddWall(g, false, 40, -1175, -420, {{-960, 240}});
 	AddWall(g, false, 640, -1175, -400, {{-950, 220}, {-590, 210}});
 	AddWall(g, true, -400, 430, 1175, {{615, 210}, {930, 220}});
-	AddWall(g, true, 420, 800, 1175, {{960, 220}});
-	AddWall(g, false, 420, 830, 1175, {{985, 220}});
+	AddWall(g, true, 390, 400, 1175, {{985, 220}});
+	AddWall(g, false, 392, 400, 1175);
+	AddWall(g, true, 812, 400, 1175);
 	RoomKit kit = KitFor(Region::Wreck, K);
 	LooseShell gutter{Rolled(Place(g, {-930, 340, 8}, 0.0), 0.0, 13.0), 236, 500, 240, {None, None, 0, 0}, {240, 240, 240, 240}, 220, true, "PaintBlueGrey", "FloorTilesGrey", "BlockworkBare"};
 	AddLooseShell(gutter, kit);
 	WalkThrough(gutter, K, true, 45);
-	LooseShell steep{Rolled(Place(g, {10, 850, 24}, -20.0 * DegToRad), 9.0, 0.0), 520, 440, 250, {-20, -20, None, None}, {250, 220, 250, 120}, 216, false, "PaintWarm", "FloorOak", "PlasterPeeling"};
+	LooseShell steep{Rolled(Place(g, {-45, 850, 24}, -20.0 * DegToRad), 9.0, 0.0), 520, 440, 250, {-20, -20, None, None}, {250, 220, 250, 120}, 216, false, "PaintWarm", "FloorOak", "PlasterPeeling"};
 	AddLooseShell(steep, kit);
 	WalkThrough(steep, K, false, -40);
 	WalkTilted(K);
@@ -303,12 +309,19 @@ inline void CityLayout::BuildStreetStorey()
 	AddFire(g.ToWorld({-380, -100, 0}), 60);
 	AddWall(g, true, -400, 430, 1175, {{640, 210}, {960, 220}});
 	AddWall(g, false, 0, -1175, -430, {{-840, 220}});
-	AddWall(g, true, 420, 830, 1175, {{985, 220}});
 	RoomKit kit = KitFor(Region::Wreck, K);
 	LooseShell room{Rolled(Place(g, {-800, -560, 24}, 24.0 * DegToRad), 0.0, -12.0), 460, 520, 250, {None, None, 0, 0}, {210, 120, 250, 250}, 214, false, "PaintBlueGrey", "FloorTilesGrey", "BlockworkBare"};
 	AddLooseShell(room, kit);
 	WalkThrough(room, K, true, 35);
 	WalkTilted(K);
+	// Out over a slab that slid off the heap, down to the street.
+	const Vec3 top = g.ToWorld({-1050, -1165, -2}), beyond = g.ToWorld({-1050, -2300, 0});
+	AddSlope(top, {beyond.x, beyond.y, -12}, 150, Surface::Rubble, false);
+	for (const double t : {0.02, 0.3, 0.6, 0.9})
+	{
+		AddNode(top + (Vec3{beyond.x, beyond.y, -12} - top) * t, Region::Wreck, K);
+	}
+	AddNode({beyond.x + (beyond.x - top.x) * 0.1, beyond.y + (beyond.y - top.y) * 0.1, -14}, Region::Street, 0);
 }
 
 inline void CityLayout::BuildTiltedStoreys()

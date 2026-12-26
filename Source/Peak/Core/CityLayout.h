@@ -222,6 +222,7 @@ private:
 };
 
 struct LooseShell; // in TiltLayout.h
+struct LooseRim;
 
 class CityLayout
 {
@@ -272,6 +273,8 @@ public:
 		double Length, Half; // Half to both sides
 	};
 	std::vector<FallenSlab> Slabs;
+	/** The torn edges of the loose rooms in the angled part. */
+	std::vector<LooseRim> Rims;
 	/** A room that came to rest on its own, its origin in the middle of the floor. Its boxes are still drawn. */
 	struct LooseRoom
 	{

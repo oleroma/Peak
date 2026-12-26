@@ -23,6 +23,17 @@ struct LooseShell
 	static constexpr double NoDoor = 1e6, Thick = 11.0;
 };
 
+/** Where a loose room was torn out of the building: an edge of its floor or the top of one of its walls. TornLayout.h breaks it. */
+struct LooseRim
+{
+	Vec3 From, To; // along the edge, on the side one sees from the room: the top of the floor, the inner face of the wall
+	Vec3 Out;      // away from what is left: sideways for a floor, up for a wall
+	Vec3 Face;     // what one sees of it from the room: up for a floor, into the room for a wall
+	double Thick;  // from there to the other side
+	bool Wall;
+	int Storey;
+};
+
 /** Turns a frame about its x, then about its y axis, in degrees. */
 inline Frame Rolled(const Frame& f, double aboutX, double aboutY)
 {
@@ -34,6 +45,17 @@ inline Frame Rolled(const Frame& f, double aboutX, double aboutY)
 inline void CityLayout::AddLooseShell(const LooseShell& s, RoomKit& kit)
 {
 	const double x = s.Wide * 0.5, y = s.Deep * 0.5, t = LooseShell::Thick, half = s.DoorWide * 0.5;
+	const int storey = static_cast<int>(std::floor(Wreck.ToLocal(s.At.Origin).z / StoreyHeight + 0.3));
+	const auto rim = [&](const Vec3& from, const Vec3& to, const Vec3& out, const Vec3& face, double thick, bool wall)
+	{
+		const auto way = [&](const Vec3& v) { return s.At.X * v.x + s.At.Y * v.y + s.At.Z * v.z; };
+		Rims.push_back({s.At.ToWorld(from), s.At.ToWorld(to), way(out), way(face), thick, wall, storey});
+	};
+	for (const double side : {-1.0, 1.0})
+	{
+		rim({side * (x + t), -side * (y + t), 0}, {side * (x + t), side * (y + t), 0}, {side, 0, 0}, {0, 0, 1}, 16, false);
+		rim({side * (x + t), side * (y + t), 0}, {-side * (x + t), side * (y + t), 0}, {0, side, 0}, {0, 0, 1}, 16, false);
+	}
 	const size_t made = Blocks.size();
 	const auto plate = [&](const Vec3& lo, const Vec3& hi, const char* top, const char* under)
 	{
@@ -72,6 +94,11 @@ inline void CityLayout::AddLooseShell(const LooseShell& s, RoomKit& kit)
 					Add(s.At, lo, hi, Surface::Drywall);
 				}
 			};
+			if (!s.Ceiling || top < s.High - 1)
+			{
+				const Vec3 a = alongY ? Vec3{face * out, from, top} : Vec3{from, face * out, top}, b = alongY ? Vec3{face * out, to, top} : Vec3{to, face * out, top};
+				rim(a, b, {0, 0, 1}, alongY ? Vec3{-out, 0, 0} : Vec3{0, -out, 0}, t, true);
+			}
 			box(face, face + t, nullptr);
 			box(face, face + 1.2, s.Walls);
 			box(face + 1.2, face + t, s.Outside);
