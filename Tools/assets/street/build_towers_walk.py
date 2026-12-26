@@ -110,9 +110,56 @@ def carpet_scrap(k, r, at):
     t.sheet(k, np.stack([at[0] + c * x - d * y, at[1] + d * x + c * y, z], -1), .7, "Carpet")
 
 
-def plate(name, seed, cracks=(), bare=(), under=(), covering=None, count=24000, step=.95):
+PLANK, OAK, SEAM = 207 / 11, 207.0, 10.05  # a board's width, what the picture of FloorOak covers, and its first seam
+
+
+def oak_board(k, r, y0, x0, x1, row, low=.15):
+    """One board along the slab from x0 to x1, its lower side at y0: both ends broke along the grain, and one may stand up."""
+    long, wide = x1 - x0, PLANK - .25
+    if long < 9:
+        return
+    cols = np.sort(np.concatenate([np.linspace(0, 1, 9), r.uniform(.04, .96, 9)]))
+    ends = []
+    for _ in range(2):  # slivers of the grain beside short steps
+        rough = min(long * .3, r.uniform(4, 13))
+        ends.append(np.clip(rough * (.5 + r.uniform(-.5, .5) * (2 * cols - 1)) + rough * .55 * r.random(len(cols)) * r.choice([.3, 1, 1.4], len(cols)), 0, long * .42))
+    t0 = np.linspace(0, 1, max(8, int(long / 6)))[:, None]
+    x = x0 + ends[0][None, :] * (1 - t0) + t0 * long - ends[1][None, :] * t0
+    y = np.broadcast_to(cols[None, :] * wide, x.shape).copy()
+    uv = np.stack([(SEAM + row * PLANK + y + .12) / OAK, (x + 41.0 * row) / OAK], -1)
+    z = np.full_like(x, low + .55)
+    if r.random() < .45:
+        reach, up = min(long * .8, r.uniform(25, 60)), r.uniform(2, 11)
+        near = (x - x0) if r.random() < .5 else (x1 - x)
+        z += np.clip(1 - near / reach, 0, 1) ** 1.35 * up * (1 + r.uniform(-.25, .25) * (2 * cols - 1))
+    turn = r.normal(0, .008)
+    t.sheet(k, np.stack([x, y0 + y + turn * (x - (x0 + x1) / 2), z], -1), 1.0, "Oak", uv=uv, shift=False)
+
+
+def oak_floor(k, r, inside, left):
+    """The boards still on a plate. left(y): from where to where along x they lie there, a list of pairs."""
+    k.use("Oak", "laminate_floor_03", tile=OAK, tint=(.62, .66, .72), roughness=1.5)  # under the dust of the ceiling
+    for row in range(-9, 9):
+        y0 = row * PLANK
+        for x0, x1 in left(y0 + PLANK / 2):
+            x0, x1 = max(x0 + r.normal(0, 13), -LONG / 2 + r.uniform(1.5, 12)), min(x1 + r.normal(0, 13), LONG / 2 - r.uniform(1.5, 12))
+            fits = [x for x in np.arange(x0, x1, 4.0) if min(inside(x, y0), inside(x, y0 + PLANK)) > 1.5]
+            if r.random() > .1 and fits:
+                oak_board(k, r, y0, max(x0, fits[0]), min(x1, fits[-1] + 3), row)
+    for _ in range(16):  # slivers that flew off
+        a, long, wide = r.uniform(0, 6.28), r.uniform(5, 19), r.uniform(.5, 2.6)
+        at = r.uniform((-LONG / 2 + 12, -HALF + 25), (LONG / 2 - 12, HALF - 25))
+        u, v = np.meshgrid(np.linspace(-.5, .5, 4), np.linspace(-.5, .5, 3))
+        x, y = u * long, v * wide * (1 - 1.5 * np.abs(u))
+        c, d = math.cos(a), math.sin(a)
+        p = np.stack([at[0] + c * x - d * y, at[1] + d * x + c * y, .5 + r.uniform(.6, 1.8) + u * r.uniform(-1, 1)], -1)
+        t.sheet(k, p, r.uniform(.4, 1.0), "Oak", uv=np.stack([(SEAM + 9 + y) / OAK, x / OAK], -1), shift=False)
+
+
+def plate(name, seed, cracks=(), bare=(), under=(), covering=None, boards=None, count=24000, step=.95):
     """cracks: (points, width) across the surface. bare: (x, y, half x, half y) where the screed came off, 3 to 4 cm deep.
-    under: the same below, where the bars show. covering(x, y): how much of the carpet is left there, 0 to 1."""
+    under: the same below, where the bars show. covering(x, y): how much of the carpet is left there, 0 to 1. boards(y): from where
+    to where along x oak boards are left there."""
     k = t.concrete(s.Kit(name, seed))
     r = np.random.default_rng(seed)
     side = {1: t.Line(LONG, seed + 1, -13, 13, .8), -1: t.Line(LONG, seed + 2, -13, 13, .8)}
@@ -206,6 +253,9 @@ def plate(name, seed, cracks=(), bare=(), under=(), covering=None, count=24000, 
                     if abs(at[0]) < LONG / 2 - 14 and inside(*at) > 14:
                         carpet_scrap(k, r, at)
 
+    if boards:
+        oak_floor(k, r, inside, boards)
+
     # Crumbs: along the sides, in the cracks and where the screed came off, hardly any where people walk.
     places, sizes = [], []
     for n in (1, -1):
@@ -264,6 +314,22 @@ def TornWalkE():
     r = R(5)
     return plate("TornWalkE", 245, cracks=[(walked(r, (-112, -110), (20, -40), 6, 6), 2.4), (walked(r, (20, -40), (112, -140), 6, 6), 2.4), (walked(r, (20, -40), (0, 172), 8, 7), 2.0)],
                  bare=[(12, 128, 44, 40), (-80, 30, 24, 28)], under=[(-30, 10, 50, 50)])
+
+
+@model
+def TornWalkF():
+    """It came out of a flat: oak boards on one end, broken off along the crack."""
+    r = R(6)
+    return plate("TornWalkF", 267, cracks=[(walked(r, (15, -172), (45, 172), 9, 8), 2.6), (walked(r, (30, 20), (112, 60), 6, 6), 2.0)], bare=[(70, -80, 34, 42)],
+                 under=[(-20, -40, 48, 36)], boards=lambda y: [(-112, -5 + 34 * math.sin(y / 47) + 14 * math.sin(y / 17))] if abs(y + 15) < 128 else [])
+
+
+@model
+def TornWalkG():
+    """Out of a flat too: only a strip of boards along one side is left, and a few single ones."""
+    r = R(7)
+    return plate("TornWalkG", 278, cracks=[(walked(r, (-112, 30), (112, -8), 10, 6), 2.8), (walked(r, (-30, 18), (-55, 172), 6, 6), 1.9)], bare=[(50, 100, 40, 30)],
+                 under=[(20, 60, 60, 34)], boards=lambda y: [(-112, -20 + 20 * math.sin(y / 19)), (8 + 20 * math.sin(y / 19), 112)] if y < -72 else [(-60, 25)] if -72 < y < -35 else [(20, 62)] if 40 < y < 58 else [])
 
 
 @model
