@@ -255,6 +255,7 @@ private:
 		in.Faces = true;
 		in.FaceDeg = Wish.LookYawDeg - Wish.GlanceDeg;
 		in.Velocity = Moving;
+		in.Wants = Length(Steps) > 0.0 ? TopSpeed * std::min(Length(Steps), 1.0) : 0.0;
 		in.Conscious = condition.Conscious;
 		in.Hold = Grasp;
 		in.Aim = Ads;

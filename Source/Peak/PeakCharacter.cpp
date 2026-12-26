@@ -897,6 +897,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.Faces = !IsPlayerControlled() && Intent.bFaces;
 	In.FaceDeg = Intent.FaceYaw;
 	In.Velocity = Peak::ToCore(GetVelocity());
+	In.Wants = GetCharacterMovement()->GetCurrentAcceleration().Size2D() / FMath::Max(GetCharacterMovement()->GetMaxAcceleration(), 1.0f) * GetCharacterMovement()->GetMaxSpeed();
 	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
