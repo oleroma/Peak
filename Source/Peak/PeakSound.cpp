@@ -177,15 +177,16 @@ void APeakSound::MakeMaster()
 	const auto Add = [this](const FSubmixEffectDynamicsProcessorSettings& Settings)
 	{
 		USubmixEffectDynamicsProcessorPreset* Effect = NewObject<USubmixEffectDynamicsProcessorPreset>(this);
-		Effect->SetSettings(Settings);
+		Effect->Settings = Settings; // it starts from these, whatever SetSettings has said before
 		UAudioMixerBlueprintLibrary::AddMasterSubmixEffect(this, Effect);
+		Effect->SetSettings(Settings);
 		Master.Add(Effect);
 	};
 	FSubmixEffectDynamicsProcessorSettings Press;
 	Press.DynamicsProcessorType = ESubmixEffectDynamicsProcessorType::Compressor;
 	Press.LinkMode = ESubmixEffectDynamicsChannelLinkMode::Peak; // both ears together, or a shot on the left would pull the room over
 	Press.PeakMode = ESubmixEffectDynamicsPeakMode::Peak;
-	Press.InputGainDb = 0.0f;
+	Press.InputGainDb = static_cast<float>(MasterBus::InputDb);
 	Press.ThresholdDb = static_cast<float>(MasterBus::ThresholdDb);
 	Press.Ratio = static_cast<float>(MasterBus::Ratio);
 	Press.KneeBandwidthDb = static_cast<float>(MasterBus::KneeDb);
@@ -197,6 +198,7 @@ void APeakSound::MakeMaster()
 	FSubmixEffectDynamicsProcessorSettings Top = Press;
 	Top.DynamicsProcessorType = ESubmixEffectDynamicsProcessorType::Limiter;
 	Top.ThresholdDb = static_cast<float>(MasterBus::CeilingDb);
+	Top.InputGainDb = 0.0f;
 	Top.KneeBandwidthDb = 0.0f;
 	Top.AttackTimeMsec = 1.0f;
 	Top.ReleaseTimeMsec = static_cast<float>(MasterBus::CeilingReleaseMs);
