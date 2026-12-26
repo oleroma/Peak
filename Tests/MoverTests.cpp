@@ -369,6 +369,50 @@ static void TestVault()
 	}
 }
 
+/** With a model all of the way over the wall is made by it, from the run to the run. */
+static void TestMadeVault()
+{
+	for (const double side : {1.0, -1.0})
+	{
+		Straight model;
+		model.Is = Straight::Kind::Good;
+		Walk he;
+		he.In.Carry = 1.0;
+		he.In.Side = side;
+		he.Moves.Use(&model);
+		he.Go(1.5, {330, 0, 0}, 0, Flat);
+		LowWall wall;
+		wall.Middle = he.In.Position + Vec3{Vaulting::Run, 0, 0};
+		Vaulting over;
+		EXPECT(over.Begin(All, wall, he.In.Position, 330.0));
+		he.In.Over = &over;
+		double highest = 0.0, hips = 1e9, clears = 1e9;
+		while (over.Is())
+		{
+			over.Update(he.Dt);
+			he.In.Position = over.Place();
+			he.In.Velocity = he.In.Wants = over.Velocity();
+			he.In.FaceDeg = over.YawDeg();
+			he.Moves.Update(he.Pose, he.In, he.Dt, Flat);
+			he.Look(Flat);
+			EXPECT(he.Moves.Made());
+			const Vec3 hip = he.World(he.Moves.PlaceOf(TakeJoints::Hip));
+			highest = std::max(highest, hip.z);
+			hips = std::fabs(hip.x - wall.Middle.x) < 20.0 ? std::min(hips, hip.z - wall.High) : hips;
+			for (const int ball : {TakeJoints::LeftToes, TakeJoints::RightToes})
+			{
+				const Vec3 at = he.World(he.Moves.PlaceOf(ball));
+				clears = std::fabs(at.x - wall.Middle.x) < 20.0 ? std::min(clears, at.z - 4.0 - wall.High) : clears;
+			}
+		}
+		he.In.Over = nullptr;
+		he.Go(1.0, {330, 0, 0}, 0, Flat);
+		std::printf("  made over a wall: hips up to %.0f cm, %.0f cm over it, soles %.1f cm\n", highest, hips, clears);
+		EXPECT(he.Moves.Made() && hips > 25.0 && highest < 150.0 && clears > -6.0);
+		EXPECT(he.Broken < .5 && he.In.Position.x > wall.Middle.x + 300.0);
+	}
+}
+
 int main()
 {
 	if (!Load())
@@ -383,6 +427,7 @@ int main()
 	TestLeansIntoStairs();
 	TestMadeMovement();
 	TestVault();
+	TestMadeVault();
 	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);
 	return Failures ? 1 : 0;
 }

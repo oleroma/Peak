@@ -301,16 +301,21 @@ private:
 	{
 		if (in.Over)
 		{
-			if (!Vaults)
+			const bool begins = !Vaults;
+			Before = in.Velocity;
+			Pushing = {};
+			Vaults = Changed = true;
+			if (Model && Alone <= 0.0 && At >= 0.0 && SearchOver(in, *in.Over, yaw, begins))
+			{
+				return;
+			}
+			if (begins || Over != ByTake)
 			{
 				Drop();
 				Goes = in.Over->Frame();
 				GoesOn = 0;
-				++Switches;
+				Over = ByTake;
 			}
-			Before = in.Velocity;
-			Pushing = {};
-			Vaults = Changed = true;
 			return;
 		}
 		Vaults = false;
@@ -397,6 +402,127 @@ private:
 		Changed = false;
 	}
 
+	/**
+	 * Over a wall the model takes him from the run to the pose with his hand on the wall, and from there to the first step behind it. Both
+	 * poses are the take's, and so is the time between them. False if its answer does not come before he jumps.
+	 */
+	bool SearchOver(const MoverInput& in, const Vaulting& over, double yaw, bool begins)
+	{
+		const double now = over.Frame();
+		if (begins)
+		{
+			Drop();
+			Over = Comes;
+		}
+		if (Over == ByTake)
+		{
+			return false;
+		}
+		if (Asked >= 0 && Over != Lands)
+		{
+			Waits += Answer ? 0.0 : LastDt;
+			Answer = Answer ? Answer : Model->Answered(Asked);
+			if (Answer && now >= OverNext - 2.0)
+			{
+				const std::shared_ptr<const BrickAnswer> answer = Answer;
+				Answer.reset();
+				Asked = -1;
+				if (!SpliceOver(*answer, over))
+				{
+					return false;
+				}
+				OverFrom = OverNext;
+				Goes = 3.0 + now - OverFrom;
+				Over = Over == Comes ? Props : Lands;
+				if (Over == Props)
+				{
+					AskOver(in, over, yaw, OverFrom + Reel(GoesOn).Size() - 4, Reel(GoesOn).Size() - 1, GoesOn);
+				}
+				return true;
+			}
+		}
+		else if (Over == Comes)
+		{
+			const double soon = Waited + .02;
+			AskOver(in, over, yaw, static_cast<int>(now + soon * over.Rate()) + 1, std::min(static_cast<int>(At + soon * Takes::Rate * Paced) + 1, Reel(Plays).Of(At).End() - 1), Plays);
+		}
+		else if (Over == Lands && Asked < 0 && At > Reel(Plays).Size() - 14)
+		{
+			// And how he goes on behind it.
+			Takes::Wish wish;
+			for (int i = 0; i < 3; ++i)
+			{
+				wish.At[i] = Yawed({in.Velocity.x, in.Velocity.y, 0}, -yaw) * ((i + 1) / 3.0);
+			}
+			wish.Needs = in.Alert ? Takes::Wary : Takes::Carried;
+			double cost = 0.0, stays = 0.0;
+			const int best = All->Best(wish, Reel(Plays), At, cost, stays);
+			Needs = wish.Needs;
+			Waits = 0.0;
+			if (best >= 0)
+			{
+				AskFor(wish, best, 3 + over.Last() - OverFrom);
+			}
+		}
+		// In the air without anything made for it he goes by the take.
+		return Over == Lands || (Over == Comes ? !over.InAir() : At < Reel(Plays).Size() - 1.5 || Goes >= 0.0);
+	}
+	/** Has him brought from that frame of a reel, where the take is at frame `starts`, to the next pose of the take. */
+	void AskOver(const MoverInput& in, const Vaulting& over, double yaw, int starts, int from, int reel)
+	{
+		RootedPose poses[BrickAsk::Poses];
+		const Takes& now = Reel(reel);
+		Behind(now, from, reel > 0 ? Slopes[reel - 1] : 0.0, poses);
+		const int tokens = std::max((over.HandOn() - starts + 9) / 4, Bricks::LeastTokens), ends = starts + Bricks::Between(tokens);
+		// The way over the wall, seen from how he will face then.
+		OverYaw = Over == Comes ? Wrap(in.FaceDeg - yaw) : 0.0;
+		for (int i = 0; i < 4; ++i)
+		{
+			RootedPose& pose = poses[4 + i];
+			const int frame = std::min(ends + i, All->Of(starts).End() - 1);
+			pose.Pose = All->Raw(frame).Pose;
+			pose.YawDeg = OverYaw;
+			pose.At = Yawed({over.Between(starts, frame), 0, 0}, OverYaw);
+		}
+		Question.emplace(*All, poses);
+		Asked = Model->Ask(Question->Question(tokens, tokens));
+		OverNext = starts;
+		Waits = 0.0;
+	}
+	bool SpliceOver(const BrickAnswer& answer, const Vaulting& over)
+	{
+		const std::vector<RootedPose> made = Question->Movement(answer);
+		if (made.size() < 20)
+		{
+			return false;
+		}
+		std::vector<Takes::Frame> frames(made.size());
+		for (size_t i = 0; i < made.size(); ++i)
+		{
+			// The game brings him over as fast as the take. Where the model is a little ahead or behind, his body is.
+			const double goes = over.Between(OverNext, OverNext + static_cast<double>(i) - 3.0);
+			const Vec3 off = i < 3 ? Vec3{} : Yawed(made[i].At - Yawed({goes, 0, 0}, OverYaw), -made[i].YawDeg);
+			frames[i].Pose = made[i].Pose;
+			// The model does not know how high the wall is, and jumps too late. The take knows.
+			const double jumps = i < 3 ? 0.0 : (All->Raw(std::min(OverNext + static_cast<int>(i) - 3, All->Of(OverNext).End() - 1)).Pose.Hips.z - made[i].Pose.Hips.z) * Smooth(Ramp(static_cast<double>(i), 3, 15));
+			frames[i].Pose.Hips += off + Vec3{0, 0, jumps};
+			frames[i].Pose.Gun += off + Vec3{0, 0, jumps};
+			frames[i].Step = {over.Between(OverNext + static_cast<double>(i) - 3.0, OverNext + static_cast<double>(i) - 2.0), 0, 0};
+			frames[i].Yaw = i + 1 < made.size() ? Wrap(made[i + 1].YawDeg - made[i].YawDeg) : 0.0;
+		}
+		if (Smooths)
+		{
+			Calm(frames);
+		}
+		const int next = Plays == 1 ? 2 : 1;
+		Reels[next - 1].Make(*All, frames, Takes::Carried);
+		Slopes[next - 1] = 0.0;
+		Hurries[next - 1] = 1.0;
+		Leant = High = 0.0;
+		GoesOn = next;
+		return true;
+	}
+
 	/** The same for somebody whom the model moves, whatever he does. What it made last goes on until the next is there. */
 	void SearchMade(const MoverInput& in, const Takes::Wish& wish, bool news)
 	{
@@ -419,7 +545,7 @@ private:
 				const std::shared_ptr<const BrickAnswer> answer = Answer;
 				Answer.reset();
 				Asked = -1;
-				if (Splice(*answer, Fails > 1))
+				if (Splice(*answer, Fails > 1 || left <= 0.0))
 				{
 					Fails = 0;
 					return;
@@ -450,22 +576,15 @@ private:
 		Ducks = false;
 	}
 
-	/** Has the way made from how he is in a moment to that frame of the takes and a little further on. */
-	bool AskFor(const Takes::Wish& wish, int best)
+	/** The four poses up to that frame. The last is the middle of everything. */
+	static void Behind(const Takes& now, int from, double slope, RootedPose (&poses)[BrickAsk::Poses])
 	{
-		const Takes& now = Reel(Plays);
-		const Takes::Clip &clip = now.Of(At), &to = All->Of(best);
-		// The answer takes a moment. What it makes begins where he will be when it comes.
-		const double soon = Waited * Takes::Rate * Paced;
-		const int from = std::min(static_cast<int>(At + soon) + 1, clip.End() - 1);
-		RootedPose poses[BrickAsk::Poses];
-		// Back from where he will be then, which is the middle of everything.
-		const double slope = Plays > 0 ? Slopes[Plays - 1] : 0.0;
+		const int first = now.Of(from).First;
 		for (int i = 3, frame = from; i >= 0; --i)
 		{
 			RootedPose& pose = poses[i];
 			pose.Pose = now.Raw(frame).Pose;
-			const int before = std::max(frame - 1, clip.First);
+			const int before = std::max(frame - 1, first);
 			if (i > 0 && before < frame)
 			{
 				const Takes::Frame& step = now.Raw(before);
@@ -480,6 +599,17 @@ private:
 			}
 			frame = before;
 		}
+	}
+	/** Has the way made from how he is in a moment to that frame of the takes and a little further on. */
+	bool AskFor(const Takes::Wish& wish, int best, int least = 0)
+	{
+		const Takes& now = Reel(Plays);
+		const Takes::Clip &clip = now.Of(At), &to = All->Of(best);
+		// The answer takes a moment. What it makes begins where he will be when it comes.
+		const double soon = Waited * Takes::Rate * Paced;
+		const int from = std::min(std::max(static_cast<int>(At + soon) + 1, least), clip.End() - 1);
+		RootedPose poses[BrickAsk::Poses];
+		Behind(now, from, Plays > 0 ? Slopes[Plays - 1] : 0.0, poses);
 		// Where he will be, on the way through where he should be after 1/3, 2/3 and 1 second.
 		const auto after = [&wish](double seconds)
 		{
@@ -766,7 +896,7 @@ private:
 		Long = Clamp(Ratio / pace, .6, 1.45);
 		const Vec3 way = Yawed(in.Velocity, -yaw);
 		Along = real > 20.0 ? Normalized(Vec3{way.x, way.y, 0}) : Along;
-		At = in.Over ? in.Over->Frame() : std::min(At + dt * Takes::Rate * pace, Reel(Plays).Of(At).End() - 1.01);
+		At = in.Over && Over == ByTake ? in.Over->Frame() : in.Over && Over != Comes ? std::min(3.0 + in.Over->Frame() - OverFrom, Reel(Plays).Size() - 1.01) : std::min(At + dt * Takes::Rate * pace, Reel(Plays).Of(At).End() - 1.01);
 
 		Then = Now;
 		LastDt = dt;
@@ -807,6 +937,10 @@ private:
 		foot.Lies = (foot.Twist.Share(foot.Twists) * lies).Unit();
 		sole = body.Back() * foot.Lies;
 	}
+
+	static double Smooth(double t) { return t * t * (3.0 - 2.0 * t); }
+	/** Nothing below 0, and about as it was far above. */
+	static double Soft(double x) { return .5 * (x + std::sqrt(x * x + 36.0)); }
 
 	/** Out of the take into the body frame: aiming, leaning, the feet on the ground, and all of it into the bones. */
 	template <typename Ground>
@@ -1076,7 +1210,11 @@ private:
 			if (in.Over || !in.Polish.Feet)
 			{
 				// Exactly as in the take, which is as fast as he is.
-				ball[i].z += in.Over ? in.Over->Lift(ball[i].x) - lifted : 0.0;
+				if (in.Over)
+				{
+					const double over = ball[i].z + in.Over->Lift(ball[i].x) - lifted, least = in.Over->Clear(ball[i].x) + 6.0;
+					ball[i].z = std::max(Over == ByTake ? over : least + Soft(over - least), 4.6);
+				}
 				foot.Gap = Started && !Vaulted ? foot.Shown - in.Position - Yawed(ball[i], in.YawDeg) : foot.Gap;
 				foot.Gap = Started ? foot.Gap * std::exp(-dt / .07) : Vec3{};
 				foot.Fades = Started && !Vaulted;
@@ -1389,6 +1527,9 @@ private:
 	bool Waiting = false, Ducks = false; // he stays where he is, or goes down or up
 	double Bends = 0.0;  // how upright his back is at the most bent, in what the model is given
 	double Stuck = 0.0;  // so long nothing is left of what was made, in seconds
+	enum { ByTake, Comes, Props, Lands } Over = ByTake; // over a wall: nothing made yet, on his way to put the hand on it, or down from it
+	int OverFrom = 0, OverNext = 0; // the frames of the take where that begins, and where the next will
+	double OverYaw = 0.0;
 	bool Refused = false; // the model has too much to do
 	double Alone = 0.0;  // so long he does not ask, in seconds
 	double Rounds = 0.0; // the side by which he turns round

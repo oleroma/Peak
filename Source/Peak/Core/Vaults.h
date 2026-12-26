@@ -22,7 +22,7 @@ class Vaulting
 {
 public:
 	/** How much of a run he needs before the middle of the wall, and the least of it. */
-	static constexpr double Run = 232.0, Least = 146.0;
+	static constexpr double Run = 256.0, Least = 146.0;
 	static constexpr double Lowest = 52.0, Highest = 108.0, Deepest = 86.0;
 
 	/** Where he goes on from, on the floor. False if the takes have none for this. */
@@ -80,6 +80,12 @@ public:
 	double YawDeg() const { return std::atan2(Wall.Way.y, Wall.Way.x) * RadToDeg; }
 	/** In all takes. */
 	double Frame() const { return First + At; }
+	/** The frame in which his hand is on the wall. */
+	int HandOn() const { return First + 25; }
+	/** How many frames of the take he does in a second. */
+	double Rate() const { return Takes::Rate * Pace; }
+	/** How far the take goes from one frame of it to another. */
+	double Between(double from, double to) const { return Along(to - First) - Along(from - First); }
 
 	/** How much higher than in the take something is that far along from his middle. The hips come down sooner than the boots, or he would fall faster than one can. */
 	double Lift(double ahead, bool hips = false) const
@@ -87,6 +93,14 @@ public:
 		const double x = Along(At) + ahead - Middle;
 		return (Wall.High - Risen() - Made) * Smooth(Ramp(x, -122.0, -60.0)) * (1.0 - Smooth(Ramp(x, hips ? -8.0 : 44.0, 114.0)));
 	}
+	/** How high something so far along from his middle has to be to come over the wall. */
+	double Clear(double ahead) const
+	{
+		const double x = Along(At) + ahead - Middle;
+		return (Wall.High - Risen()) * Smooth(Ramp(x, -72.0, -26.0)) * (1.0 - Smooth(Ramp(x, 26.0, 72.0)));
+	}
+	/** The frame in which he is on his way again. */
+	int Last() const { return First + static_cast<int>(Ends); }
 	/** How much of his weight is on the hand on the wall. */
 	double Leans() const { return Smooth(Ramp(At, 15.0, 22.0)) * (1.0 - Smooth(Ramp(At, 29.0, 36.0))) * Smooth(Ramp(Lasts, 0.0, .2)); }
 	/** How far the gun is up out of the way of the wall. */
