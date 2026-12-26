@@ -72,6 +72,8 @@ inline void CityLayout::TearOpen()
 		}
 	}
 
+	DressFold();
+
 	// Where a floor stops, it is broken off. The outsides of the towers may have dressed some of these ends already.
 	std::vector<Vec3> dressed;
 	for (const Placed& p : Outdoor)
