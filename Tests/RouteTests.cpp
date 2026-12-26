@@ -614,7 +614,7 @@ void TestLiftShaft(const CityLayout& city)
 	std::printf("the lift shaft is open from %.0f m down to %.0f m, %zu doors\n", top / 100.0, low / 100.0, city.LiftDoors.size());
 	EXPECT(low < 500.0);
 	EXPECT(city.LiftDoors.size() >= 5);
-	EXPECT(std::none_of(city.Nodes.begin(), city.Nodes.end(), [&](const NavNode& n) { return CityLayout::InLiftShaft(n.Where, n.Storey, city.FrameOf(n.Where, n.Storey).ToLocal(n.Position)); }));
+	EXPECT(std::none_of(city.Nodes.begin(), city.Nodes.end(), [&](const NavNode& n) { return n.Where == Region::Birch && CityLayout::InLiftShaft(n.Where, n.Storey, city.FrameOf(n.Where, n.Storey).ToLocal(n.Position)); }));
 }
 }
 

@@ -19,6 +19,7 @@
 #include "Materials/Material.h"
 #include "PeakAssets.h"
 #include "PeakIndoors.h"
+#include "PeakLift.h"
 #include "PeakOutdoor.h"
 #include "PeakProps.h"
 #include "PeakQuality.h"
@@ -241,6 +242,11 @@ void APeakCity::Build()
 	if (Indoors)
 	{
 		Indoors->Build(*City, Dirt);
+	}
+	Lift = GetWorld()->SpawnActor<APeakLift>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
+	if (Lift)
+	{
+		Lift->Build(*City);
 	}
 	for (const Block& B : City->Fences) // only people stop here, bullets and glances pass
 	{
