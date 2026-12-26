@@ -20,7 +20,7 @@ struct Strewn
 inline constexpr Strewn
 	OfHome{{"Interior/BooksFallen", "Interior/HoodieFloor", "Interior/CushionStriped", "Interior/ShoesWomen", "Interior/MagazinesPile", "Interior/ShirtDropped"}},
 	OfOffice{{"Interior/MailPile", "Interior/NotebookPen", "Interior/CableSpill", "Interior/PhoneDesk", "Interior/BooksFallen", "Interior/ClipboardList"}},
-	OfHotel{{"Interior/TowelDropped", "Interior/BlanketThrown", "Interior/ShirtDropped", "Interior/ShoesMen", "Interior/Newspaper", "Interior/BottleWine"}},
+	OfHotel{{"Interior/TowelDropped", "Interior/BlanketThrown", "Interior/ShirtDropped", "Interior/ShoesMen", "Interior/Newspaper", "Interior/SuitcaseOpen"}},
 	OfClinic{{"Interior/MedicineSpilled", "Interior/Gloves", "Interior/TowelDropped", "Interior/ClipboardList", "Interior/MailPile", "Interior/CeilingPanelBroken"}},
 	OfLaundry{{"Interior/ClothesHeap", "Interior/TowelDropped", "Interior/JeansDropped", "Interior/ShirtDropped", "Interior/SocksPair", "Interior/HoodieFloor"}},
 	OfChildren{{"Interior/ToyCars", "Interior/BlocksWooden", "Interior/ShoesChild", "Interior/DrawingsChild", "Interior/BookOpen", "Interior/CushionPattern"}},
