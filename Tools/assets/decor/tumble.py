@@ -16,6 +16,7 @@ where y is up: (x, y, z) becomes (x, z, y).
 import argparse
 import json
 import math
+import multiprocessing
 import pathlib
 import pickle
 import subprocess
@@ -107,17 +108,18 @@ def ground(scene, boxes):
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
 
-    def under(name, x, y, yaw):
+    def under(name, x, y, yaw, fixed):
         c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
         v = np.concatenate(parts(name))
         v = v[v[:, 1] < v[:, 1].min() + 0.15]
-        best = -0.6
+        found = []
         for a in np.linspace(v[:, 0].min(), v[:, 0].max(), 6):
             for b in np.linspace(v[:, 2].min(), v[:, 2].max(), 6):
                 far = mujoco.mj_ray(model, data, np.array([x / 100 + a * c - b * s, 1.0, y / 100 + a * s + b * c]), np.array([0, -1.0, 0]), None, 1, -1, np.zeros(1, np.int32))
                 if 0.05 < far < 1.6:
-                    best = max(best, 1.0 - far)
-        return best * 100
+                    found.append(1.0 - far)
+        # what falls starts above everything, what is screwed down stands on most of it
+        return 100 * float(np.median(found) if fixed else max(found)) if found else -60.0
     return under
 
 
@@ -133,7 +135,7 @@ def build(scene):
         x, y = x - left, y - front
         fixed = name.startswith("!")
         name = name.lstrip("!")
-        z += under(name, x, y, yaw) if under else 0.0
+        z += under(name, x, y, yaw, fixed) if under else 0.0
         pieces = parts(name)
         for k, v in enumerate(pieces):
             if (name, k) not in assets:
@@ -234,15 +236,25 @@ def table(results):
     OUT.write_text("\n".join(lines) + "\n")
 
 
+def work(name):
+    return run(name, SCENES[name])
+
+
 if __name__ == "__main__":
     ask = argparse.ArgumentParser()
     ask.add_argument("scenes", nargs="*")
+    ask.add_argument("--jobs", type=int, default=2)
     options = ask.parse_args()
     scenes = SCENES
     keep = HERE / "tumbled.json"
     results = json.loads(keep.read_text()) if keep.is_file() else {}
-    for name in options.scenes or scenes:
-        results[name] = run(name, scenes[name])
-        results = {n: results[n] for n in scenes if n in results}
-        keep.write_text(json.dumps({n: [[w, *[[round(c, 5) for c in v] for v in vs]] for w, *vs in r] for n, r in results.items()}, indent=0) + "\n")
-        table(results)
+    names = options.scenes or list(scenes)
+    table({n: results.get(n, []) for n in scenes})  # a new scene needs its empty list, or the storey does not compile for shell.cpp
+    for n in {scenes[name]["storey"] for name in names if "storey" in scenes[name]}:
+        shell(n)
+    with multiprocessing.get_context("fork").Pool(options.jobs) as pool:
+        for name, out in zip(names, pool.imap(work, names)):
+            results[name] = out
+            results = {n: results[n] for n in scenes if n in results}
+            keep.write_text(json.dumps({n: [[w, *[[round(c, 5) for c in v] for v in vs]] for w, *vs in r] for n, r in results.items()}, indent=0) + "\n")
+            table(results)

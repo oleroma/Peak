@@ -3,6 +3,7 @@
 #pragma once
 
 #include "TiltLayout.h"
+#include "Rooms/TiltedStoreys.h"
 
 namespace PeakCore
 {
@@ -234,6 +235,8 @@ inline void CityLayout::BuildCrackStorey()
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, room, kit, 910);
 	WalkThrough(room, K, false, -30);
+	Rooms::FurnishCedar9(kit);
+	Rooms::CoverCracks(kit, Joints, K, [](double, double y) { return y < 0 ? Rooms::Cover::None : Rooms::Cover::Boards; });
 	WalkTilted(K);
 }
 
@@ -268,6 +271,8 @@ inline void CityLayout::BuildHeapStorey()
 	WalkThrough(side, K, true, 35);
 	AddBentRoom(K, bed, kit, 720);
 	WalkThrough(bed, K, false, -45);
+	Rooms::FurnishCedar7(kit);
+	Rooms::CoverCracks(kit, Joints, K, [](double x, double y) { return x > 380 && y < -420 ? Rooms::Cover::None : Rooms::Cover::Boards; });
 	WalkTilted(K);
 }
 
@@ -301,6 +306,8 @@ inline void CityLayout::BuildCorridorStorey()
 	AddBentRoom(K, room, kit, 520);
 	WalkThrough(room, K, false, -40);
 	FillMiddle(K, 85, false, 1);
+	Rooms::FurnishCedar5(kit);
+	Rooms::CoverCracks(kit, Joints, K, [](double, double y) { return y > 400 ? Rooms::Cover::Boards : Rooms::Cover::None; });
 	WalkTilted(K);
 }
 
@@ -329,6 +336,8 @@ inline void CityLayout::BuildRingStorey()
 	AddBentRoom(K, steep, kit, 420);
 	WalkThrough(steep, K, false, -40);
 	FillMiddle(K, 84, false, 0);
+	Rooms::FurnishCedar4(kit);
+	Rooms::CoverCracks(kit, Joints, K, [](double, double y) { return y > 400 ? Rooms::Cover::Tiles : Rooms::Cover::None; });
 	WalkTilted(K);
 }
 
@@ -363,6 +372,8 @@ inline void CityLayout::BuildLowStorey()
 	WalkThrough(gutter, K, true, 45);
 	AddBentRoom(K, steep, kit, 320);
 	WalkThrough(steep, K, false, -40);
+	Rooms::FurnishCedar3(kit);
+	Rooms::CoverCracks(kit, Joints, K, [](double x, double y) { return y > 400 && x > -400 ? Rooms::Cover::Boards : Rooms::Cover::None; });
 	WalkTilted(K);
 }
 
@@ -384,6 +395,7 @@ inline void CityLayout::BuildStreetStorey()
 	RoomKit kit = KitFor(Region::Wreck, K);
 	AddBentRoom(K, room, kit, 210);
 	WalkThrough(room, K, true, 35);
+	Rooms::FurnishCedar2(kit);
 	WalkTilted(K);
 	// Out over a slab that slid off the heap, down to the street.
 	const Vec3 top = g.ToWorld({-1050, -1165, -2}), beyond = g.ToWorld({-1050, -2300, 0});
