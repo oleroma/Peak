@@ -169,7 +169,7 @@ inline void CityLayout::AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint
 			joint.Across = beside ? g.X : g.Y;
 			joint.Step = step;
 			joint.Gap = Length(off - g.Z * step);
-			joint.Torn = std::fabs(step) > 14.0;
+			joint.Torn = std::fabs(step) > 10.0;
 			joint.Storey = k;
 			Joints.push_back(joint);
 		}

@@ -5870,6 +5870,8 @@ private:
 	void OpenTilted(int k, bool fallen); // from here on in TiltStoreys.h
 	void TakeTiles(int k, double fromX, double toX, double fromY, double toY);
 	void DropHangingSlab(int k);
+	void FillMiddle(int k, unsigned seed, bool lands, int down);
+	void OpenCrack();
 	void HangTilted(int k, double x, double foot, double top);
 	void WalkTilted(int k);
 	void WalkThrough(const BentRoom& s, int k, bool alongY, double aside);

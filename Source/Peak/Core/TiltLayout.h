@@ -5,6 +5,7 @@
 
 #include "Rooms/TiltedFlats.h"
 #include "BentLayout.h"
+#include "TornMiddle.h"
 #include "TowerTorn.h"
 
 namespace PeakCore
@@ -51,6 +52,12 @@ inline void CityLayout::BuildTiltedFlats()
 	AddWalk(g, Region::Wreck, K, {{600, 900}, {600, 1085}, {480, 1035}, {-460, 1035}, {-700, 950}, {-1000, 900}, {-980, 700}, {-985, 40}, {-800, 40}, {-640, 40}, {-600, 560}, {-600, 300},
 		{980, 900}, {1000, 700}, {1000, 200}, {1000, -300}, {960, -520}, {960, -680}, {965, -890}, {375, -1085}, {250, -1000}, {90, -960}, {-120, -960}, {-330, -985}, {-560, -985}, {-1000, -900}, {-1000, -650}, {-1000, -300}, {-1000, -90}, {600, -300}, {600, -60}, {920, -60}, {60, -680}, {60, -480}});
 
+	// What is left of the bedroom's wall towards the hole.
+	static constexpr double Left[][2] = {{-774, 212}, {-668, 176}, {-560, 138}, {-431, 151}, {-322, 196}, {-206, 0}};
+	for (size_t n = 0; n + 1 < std::size(Left); ++n)
+	{
+		Add(g, {-806, Left[n][0], 0}, {-794, Left[n + 1][0], Left[n][1]}, Surface::Drywall);
+	}
 	// The living room swung back until it stands almost straight: one looks out of it at a building that leans.
 	BentRoom living{Rolled(Place(g, {0, 1098, 6}, 0.0), -14.5, 0.0), 700, 500, 260, {0, 0, 0, 0}, {250, 250, 190, 250}, 125, false, "WallpaperLeaves", "FloorOak", "PlasterPeeling",
 		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
@@ -108,7 +115,7 @@ inline void CityLayout::BuildTiltedFlats()
 
 	Rooms::FurnishTiltedFlats(kit, living.At, gutter.At, office.At);
 	Rooms::CoverCracks(kit, Joints, K, [](double x, double y) { return y < -400 ? Rooms::Cover::Tiles : y > 640 && x < -400 ? Rooms::Cover::None : Rooms::Cover::Boards; });
-	AddFire(FloorOf(Region::Wreck, K - 1).ToWorld({160, -60, 0}), 80);
+	FillMiddle(K, 81, true, 0);
 	Stage = Moment::Always;
 }
 }
