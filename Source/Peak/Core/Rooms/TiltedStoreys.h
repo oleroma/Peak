@@ -358,12 +358,11 @@ inline void FurnishCedar19(RoomKit& r)
 /** Insurances. The fire began at the archive, and paper burns well. */
 inline void FurnishCedar18(RoomKit& r)
 {
-	const Vec3 dusk{0.42, 0.43, 0.46};
 	LayTiltedRooms(r, OfOffice, PanelsTornOut, {
-		{-1200, -1200, -390, 1200, "PaintOffice", "CarpetOfficeTiles", "CeilingPanelsClean", nullptr, Glow::Cold, {Desk, Papers}, {-1150, -830}, {30, 1140}, dusk, 0, 330},
+		{-1200, -1200, -390, 1200, "PaintOffice", "CarpetOfficeTiles", "CeilingPanelsClean", nullptr, Glow::Cold, {Desk, Papers}, {-1150, -830}, {30, 1140}, NoCurtains, 0, 330},
 		{-390, -1200, 400, 400, "PaintGrey", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Cold, {Papers, Desk}, {0, 0}, {0, 0}, NoCurtains, 150, 330},
-		{-390, 400, 400, 1200, "PaintOffice", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {0, 0}, {0, 0}, dusk},
-		{400, -394, 1200, 1200, "PaintSage", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Warm, {Desk, Papers}, {0, 0}, {30, 1140}, dusk, 170, 420},
+		{-390, 400, 400, 1200, "PaintOffice", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {0, 0}, {0, 0}, NoCurtains},
+		{400, -394, 1200, 1200, "PaintSage", "CarpetOfficeTiles", "CeilingPanelsStained", nullptr, Glow::Warm, {Desk, Papers}, {0, 0}, {30, 1140}, NoCurtains, 170, 420},
 		{400, -1200, 1200, -394, "PaintGrey", "FloorVinyl", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {820, 1140}, {-1140, -440}, NoCurtains, 200, 0}});
 	LayTumbled(r, Cedar18());
 	HangOnNail(r, "Interior/WhiteboardWall", 0, 394, 150, Way::East, 40);
