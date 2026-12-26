@@ -3,7 +3,7 @@ import os,pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[3]; WORK=pathlib.Path(os.environ.get('PEAK_OUTLINE',ROOT/'build'/'outline'))
 import sys; sys.path.insert(0,str(ROOT/'Tools'/'assets'))
 import glb,numpy as np,struct
-for n in ('ManTan','ManBlack','ManGreen','ManGrey','ManCap','Crew','CrewDark','CrewCamo','CrewHeavy','CrewBrown','GuestMan','GuestWoman','PlayerArms'):
+for n in ('SoldierOlive','SoldierBlack','SoldierTan','SoldierGrey','SoldierBrown','ManTan','ManBlack','ManGreen','ManGrey','ManCap','Crew','CrewDark','CrewCamo','CrewHeavy','CrewBrown','GuestMan','GuestWoman','PlayerArms'):
     m=glb.Model(ROOT/f'Assets/Built/People/{n}/{n}.glb'); joints=[m.list('nodes')[j]['name'] for j in m.list('skins')[0]['joints']]
     lined=m.json['asset'].get('extras',{}).get('lined',{}); gear=m.json['asset'].get('extras',{}).get('gear',{}) # triangles at the end of a material
     P,J,W,F,M,base=[],[],[],[],[],0

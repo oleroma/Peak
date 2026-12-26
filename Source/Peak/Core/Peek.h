@@ -452,6 +452,74 @@ private:
 };
 
 /**
+ * A lean carries a level gun sideways into the wall beside an edge. The hands keep it in the open, where it was free last,
+ * until it is up, and then let it follow the body. So nobody has to throw it up. Fed once a frame.
+ */
+class EdgeWait
+{
+public:
+	/** Where the gun would be without this, to the right, whether a level gun has room there, and whether the gun is held short enough for that place. */
+	void Update(double gunY, bool open, bool fits, double dt)
+	{
+		constexpr double Farthest = 34.0, BackPerSecond = 260.0;
+		// In the frame in which the wall comes the gun has not been told of it yet.
+		Holds = !open && (WasOpen || (Holds && !fits)) && std::fabs(Kept - gunY) < Farthest + 20.0;
+		Plumb += ((Holds ? 1.0 : 0.0) - Plumb) * (1.0 - std::exp(-14.0 * dt));
+		const double most = BackPerSecond * dt;
+		const double clear = Kept < gunY ? -4.0 * Plumb : 4.0 * Plumb; // a raised gun swings in a little by itself
+		Off = Holds ? Clamp(Kept - gunY + clear, -Farthest, Farthest) : Off - Clamp(Off * (1.0 - std::exp(-18.0 * dt)), -most, most);
+		Off = !Holds && std::fabs(Off) < .02 ? 0.0 : Off;
+		if (open)
+		{
+			Kept = gunY + Off;
+		}
+		WasOpen = open;
+	}
+
+	/** Added to the gun's place, cm to the right. */
+	double AsideCm() const { return Off; }
+	/** The gun's roll against the leaned body: while it waits it goes straight up beside the wall, not along the body into it. */
+	double RollDeg(double leanDeg) const { return -leanDeg * Plumb; }
+	bool Waiting() const { return Holds; }
+
+private:
+	double Off = 0.0, Kept = 0.0, Plumb = 0.0;
+	bool Holds = false, WasOpen = false;
+};
+
+/**
+ * How far up a gun is raised follows from the room along the aim. That is not the room its muzzle finds up there: looking down
+ * tips it forwards, and a lean beside a slanted wall takes it aside to where the wall is nearer. So it goes up more steeply
+ * for who looks down, and is drawn back by what is still missing, measured at the muzzle itself. Fed once a frame.
+ */
+class MuzzleRoom
+{
+public:
+	static constexpr double FeelsFrom = 40.0; // this far behind the muzzle, along the aim
+
+	/** UpDeg as WeaponMotion::UpDeg. Elsewhere is 1 with the gun at an edge or over low cover, where others look after it. Free is a line trace along the aim from there, at least Length() long. */
+	void Update(double upDeg, double viewPitchDeg, double elsewhere, double freeCm, double dt)
+	{
+		constexpr double Most = 18.0;
+		Here = 1.0 - elsewhere;
+		const double up = Ramp(upDeg, 8.0, 50.0);
+		Steeper = MoveTowards(Steeper, .7 * Clamp(-viewPitchDeg, 0.0, 40.0) * up, 200.0 * dt);
+		const double need = upDeg > 8.0 ? Clamp(FeelsFrom + BackCm() + Margin - freeCm, 0.0, Most) : 0.0;
+		const double most = PeekTuning::HandCmPerSecond * dt;
+		Back += Clamp((need - Back) * (1.0 - std::exp(-25.0 * dt)), -most, most);
+		Back = need <= 0.0 && Back < .02 ? 0.0 : Back;
+	}
+	double Length() const { return FeelsFrom + BackCm() + Margin + 1.0; }
+
+	double BackCm() const { return Back * Here; }
+	double UpDeg() const { return Steeper * Here; }
+
+private:
+	static constexpr double Margin = 1.5;
+	double Back = 0.0, Steeper = 0.0, Here = 1.0;
+};
+
+/**
  * Behind cover lower than a standing man: how much of the crouch is left when somebody who aims comes up just far
  * enough to shoot over it, also while leaning, which lowers the head. 1 stays down.
  */

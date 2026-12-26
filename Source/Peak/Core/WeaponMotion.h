@@ -786,6 +786,8 @@ struct GunInput
 	double Crouch = 0.0;
 	double KickScale = 1.0;   // less for a gun that rests on something
 	double FreeCm = 1e6;      // clear distance ahead of the eye along the aim
+	bool Calm = false;        // nothing but a lean takes it to a wall, so it is raised and levelled at the pace of a carried weight
+	double AsideCm = 0.0;     // EdgeWait: held out of the wall until it is up, and the farther it is held, the more haste
 	bool AtEdge = false;      // beside a corner the gun is raised without haste
 	double YawDeg = 0.0, PitchDeg = 0.0, RollDeg = 0.0; // the view with its recoil
 	Vec3 Velocity;            // of the body, in the view's frame, cm/s
@@ -854,6 +856,12 @@ public:
 	bool InHand() const { return Out; }
 	/** It is held short enough for something this far ahead of the eye. */
 	double RoomCm() const { return Space.At; }
+	/** It is up, or drawn back, as far as the room that was given last asks for. */
+	bool Fits() const { return Pitch > Meant - 4.0 && Back > MeantBack - 2.0; }
+	/** Raised by so much for want of room. */
+	double UpDeg() const { return Pitch; }
+	/** How far a lean puts the muzzle of a raised gun beside the grip, cm to the right: it must be past an edge as well before it comes down. */
+	double LeansOver(double leanDeg) const { return GetWeapon(Now).MuzzleForwardCm * std::sin(Pitch * DegToRad) * std::sin(leanDeg * DegToRad); }
 	/** How much of the way to the eye it may go: 1 when it is level, 0 when it is raised in front of a wall. */
 	double Level() const { return LevelShare; }
 	/** Raised so far in front of a wall that the sights say nothing about where a bullet goes. */
@@ -1182,11 +1190,17 @@ private:
 		// Room that is suddenly gone counts faster than room that is back.
 		Space.Step(free, free < Space.At ? (in.AtEdge ? 17.0 : 26.0) : 9.0, 1.0, dt);
 		const ReadyPose level = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At);
-		Meant = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free).PitchDeg;
+		const ReadyPose meant = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), free);
+		Meant = meant.PitchDeg;
+		MeantBack = meant.BackCm;
 		// The first centimetres that a level gun is too long take 20 degrees. The wrists need a moment for them, and the arms
 		// for the way back.
 		const double haste = in.AtEdge ? 1.0 : 2.0;
-		Pitch = Fresh ? level.PitchDeg : MoveTowards(Pitch, level.PitchDeg, (level.PitchDeg < Pitch ? 1.0 : haste) * 450.0 * dt);
+		const double calm = in.Calm ? Lerp(CalmDegPerSec, 300.0, Ramp(std::fabs(in.AsideCm), 14.0, 32.0)) : (level.PitchDeg < Pitch ? 1.0 : haste) * 450.0;
+		// It sets off and arrives with its weight.
+		const double left = level.PitchDeg - Pitch, brakes = std::sqrt(2.0 * PitchBrake * std::fabs(left)), wanted = Clamp(left / dt, -std::min(calm, brakes), std::min(calm, brakes));
+		PitchSpeed = Fresh ? 0.0 : in.Calm ? MoveTowards(PitchSpeed, wanted, PitchBrake * dt) : wanted;
+		Pitch = Fresh ? level.PitchDeg : in.Calm ? Pitch + PitchSpeed * dt : MoveTowards(Pitch, level.PitchDeg, calm * dt);
 		LevelShare = 1.0 - HandEase(Pitch / 30.0);
 		aim.Share *= LevelShare;
 		const ReadyPose ready = HighReady(Now, Lerp(hip.x, sighted.x, aim.Share), Space.At);
@@ -1403,6 +1417,9 @@ private:
 	double Fallen = 0.0;    // seconds since the magazine was let go
 	double SinceShot = 10.0;
 	static constexpr double MostAstrayDeg = 10.0;
+	static constexpr double CalmDegPerSec = 230.0, PitchBrake = 2200.0; // the latter per second again
+	double PitchSpeed = 0.0;
+	double MeantBack = 0.0; // and drawn back
 	double Meant = 0.0;     // how far up the room there is now wants it
 	bool CaseIn = false;    // a fired case is still in the chamber
 	int Pumped = 2;

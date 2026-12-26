@@ -1052,7 +1052,7 @@ def materials():
         ("M_Flame", 2, build_flame),
         ("M_Plume", 1, build_plume),
         ("M_Smoke", 2, build_smoke),
-        ("M_City", 3, skyline("build_city")),
+        ("M_City", 4, skyline("build_city")),
         ("M_NightSky", 1, skyline("build_sky")),
         ("M_Column", 2, skyline("build_column")),
         ("M_Horizon", 1, build_horizon),

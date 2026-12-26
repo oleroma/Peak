@@ -246,6 +246,14 @@ else
     float4 inside = Texture2DSampleGrad(Lights, LightsSampler, lightUv, float2(dx.x / 512.0, dx.y / 512.0) * coarse, float2(dy.x / 512.0, dy.y / 512.0) * coarse);
     float4 luck = frac(inside.a * float4(7.3, 17.9, 31.7, 53.3) + chance);
     float3 glow = inside.rgb * 4.0 * lerp(0.75, 1.3, chance.y);
+    // The power is gone in most of them, storey by storey: black bands and whole black towers, with a lit floor left here and there.
+    float bands = floor((cell.y + floor(chance.z * 29.0)) / (2.0 + floor(chance.x * 4.0)));
+    float fails = frac(sin(bands * 12.9898 + chance.w * 78.233 + chance.y * 37.719) * 43758.5453);
+    float left = step(0.42, frac(chance.x * 7.0 + chance.z * 3.0)) * step(0.74, fails);
+    glow *= lerp(1.0, level ? 0.5 : max(left, 0.012), After);
+    // Without them a tower is a black shape before the smoke.
+    float black = level ? 1.0 : lerp(1.0, 0.22, After);
+    body *= black;
     float burning = 0.0;
     BRANCH
     if (Data1.w > 0.5 && !level)
@@ -280,7 +288,7 @@ else
     float3 normal = normalize(Facing + along * tilt.x + rise * tilt.y);
     float3 back = reflect(ray, normal);
     float graze = 1.0 - saturate(-dot(ray, normal));
-    float share = lerp(Mirror[look], 1.0, graze * graze * graze * graze * graze) * parts.b;
+    float share = lerp(Mirror[look], 1.0, graze * graze * graze * graze * graze) * parts.b * lerp(1.0, 0.5, After);
     float lift = saturate(back.z * 1.6 + 0.12);
     float3 seenSky = lerp(float3(0.0165, 0.0205, 0.0215), float3(0.0085, 0.0115, 0.0145), lift);
     seenSky += fire * 0.055 * saturate(dot(back.xy, Data1.xy)) * exp(-max(back.z, 0.0) * 4.0);

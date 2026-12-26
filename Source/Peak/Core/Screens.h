@@ -622,6 +622,10 @@ inline std::string DeathAdvice(const DeathView& view)
 		return "He fired where he expected you.";
 	}
 	const std::string seen = Say("He saw %.0f %% of you for %.1f seconds.", 100.0 * std::max(view.SeenShare, 0.01), view.SeenSeconds);
+	if (view.SeenSeconds > 3.0)
+	{
+		return seen + " Go back sooner."; // so long is worse than any share
+	}
 	if (view.SeenShare > 0.45)
 	{
 		return seen + " Lean out instead of stepping out.";

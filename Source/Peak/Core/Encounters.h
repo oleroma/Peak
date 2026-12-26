@@ -22,6 +22,23 @@ struct CrewPost
 	WeaponId Gun;
 };
 
+/** The men who run up the stairs after the first shot. Whoever keeps dying to them meets fewer, later, and in the end none: nobody gets stuck on the first stairs. */
+struct FirstSquad
+{
+	static constexpr int Size = 3;
+
+	/** Who still comes in the next life. Left is who has not been shot yet, deaths counts this one too. */
+	static constexpr int Comes(int left, int deaths)
+	{
+		return std::min(left, deaths < 2 ? Size : deaths < 3 ? 2 : deaths < 5 ? 1 : 0);
+	}
+	/** Seconds longer than the first time until they come, to find a corner. */
+	static constexpr double Waits(int deaths)
+	{
+		return std::min(4.0 + 3.0 * std::max(deaths - 1, 0), 12.0);
+	}
+};
+
 enum class SupplyKind : uint8_t { Rounds, Bandage, Weapon };
 
 struct Supply

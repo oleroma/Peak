@@ -2,7 +2,7 @@
 import re
 import os,pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[3]; WORK=pathlib.Path(os.environ.get('PEAK_OUTLINE',ROOT/'build'/'outline'))
-order=[('PlayerArms','Player'),('GuestMan','Guest'),('GuestWoman','GuestLongHair'),('ManTan','ManTan'),('ManBlack','ManBlack'),('ManGreen','ManGreen'),('ManGrey','ManGrey'),('ManCap','ManCap'),('Crew','Crew'),('CrewDark','CrewDark'),('CrewCamo','CrewCamo'),('CrewHeavy','CrewHeavy'),('CrewBrown','CrewBrown')]
+order=[('PlayerArms','Player'),('GuestMan','Guest'),('GuestWoman','GuestLongHair'),('SoldierOlive','Soldier'),('SoldierGrey','SoldierBareHead'),('ManTan','ManTan'),('ManBlack','ManBlack'),('ManGreen','ManGreen'),('ManGrey','ManGrey'),('ManCap','ManCap'),('Crew','Crew'),('CrewDark','CrewDark'),('CrewCamo','CrewCamo'),('CrewHeavy','CrewHeavy'),('CrewBrown','CrewBrown')]
 s='''// The outline of the people as they are drawn, for bullets: what you see is what you can hit. Capsules laid into the skin of
 // the models in Assets/Built/People, each end on one of the bones that carry the skin. A shot has to meet one of them. What it
 // does inside is still up to the zones and organs of Anatomy.h; where it only meets cloth, helmet or skin beside them, it grazes.
@@ -42,23 +42,28 @@ for f,n in order:
         A,B=(re.sub(r'(\d)\.0\b',r'\1',x).replace('-0,','0,').replace('-0}','0}') for x in (A,B))
         s+=f'\t\t{{{c(a)}, {A}, {c(b)}, {B}, {r}, Zone::{z}, {both}}},\n'
     s+='\t};\n\treturn Parts;\n}\n\n'
-s+='''/** The guards are five different people, in the order of PeakPerson.cpp. The five after them are the older models, which -PeakOldGuards brings back. */
+s+='''/** The guards are five different people, in the order of PeakPerson.cpp. After them come the five men before them, which -PeakOldGuards brings back, and the five before those. */
 inline constexpr int GuardLooks = 5;
 
 inline const std::vector<OutlinePart>& Guard(int look)
 {
 	switch (look)
 	{
-	case 1: return ManBlack();
-	case 2: return ManGreen();
-	case 3: return ManGrey();
-	case 4: return ManCap();
-	case 5: return Crew();
-	case 6: return CrewDark();
-	case 7: return CrewCamo();
-	case 8: return CrewHeavy();
-	case 9: return CrewBrown();
-	default: return ManTan();
+	case 1: return Soldier();
+	case 2: return Soldier();
+	case 3: return SoldierBareHead();
+	case 4: return Soldier();
+	case 5: return ManTan();
+	case 6: return ManBlack();
+	case 7: return ManGreen();
+	case 8: return ManGrey();
+	case 9: return ManCap();
+	case 10: return Crew();
+	case 11: return CrewDark();
+	case 12: return CrewCamo();
+	case 13: return CrewHeavy();
+	case 14: return CrewBrown();
+	default: return Soldier();
 	}
 }
 
@@ -74,11 +79,17 @@ inline const std::vector<OutlinePart>& Of(Attire outfit, int look)
 }
 }
 
-/** Whether a guard is one of the new men, whose mesh has hands of its own, see GuardHands.h. */
-inline bool IsMan(Attire outfit, int look) { return outfit == Attire::Crew && look < OutlineData::GuardLooks; }
+/** Whether a guard is the soldier with his own rig, see SoldierHands.h. */
+inline bool IsSoldier(Attire outfit, int look) { return outfit == Attire::Crew && look < OutlineData::GuardLooks; }
+
+/** Whether a guard's hands are those of his mesh: the soldier's, or those of the men before him, see GuardHands.h. */
+inline bool IsMan(Attire outfit, int look) { return outfit == Attire::Crew && look < 2 * OutlineData::GuardLooks; }
 
 /** Where the bones of somebody's mesh are at rest. */
-inline const std::array<ShapeFrame, PersonBones::Count>& RestOf(Attire outfit, int look) { return IsMan(outfit, look) ? ManBind() : PersonData::Bind(); }
+inline const std::array<ShapeFrame, PersonBones::Count>& RestOf(Attire outfit, int look)
+{
+	return IsSoldier(outfit, look) ? SoldierBind() : IsMan(outfit, look) ? ManBind() : PersonData::Bind();
+}
 
 /** The outline in the body frame, for bones that PosePerson has placed for this pose. look says which of the guards it is. */
 inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPose& person, const BodyPose& pose, int look = 0)

@@ -49,7 +49,7 @@ struct Runner
 		view = PersonRig::Turned(view, view.Y, -pitch * DegToRad);
 		view.Origin = Pose.EyePoint() + view.Turn(HipHold(Hold.Id) * (1.0 - Aim) + SightedHold(Hold.Id) * Aim + ShoulderedHold(Hold.Id, Aim) + StockSettled(Hold.Id, Aim, Pose.Lean.Posture.Crouch, Pose.Lean.AngleDeg, 1.0));
 		Hold.Shouldered = 1.0;
-		Hold.Man = true;
+		Hold.Man = Hold.Soldier = true;
 		Hold.Gun = Carry.Place(view, Pose.Bones.Chest, Hold.Id);
 		Hold.Carried = Carry.Share();
 		Hold.Rests = Carry.Rests();

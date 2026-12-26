@@ -411,6 +411,9 @@ void TestWatched()
 
 	Screens::DeathView death = Death(AllHands[0]);
 	EXPECT(Screens::DeathAdvice(death) == "He saw 62 % of you for 1.4 seconds. Lean out instead of stepping out.");
+	death.SeenSeconds = 13.6;
+	EXPECT(Screens::DeathAdvice(death) == "He saw 62 % of you for 13.6 seconds. Go back sooner.");
+	death.SeenSeconds = 1.4;
 	death.SeenShare = 0.1;
 	EXPECT(Screens::DeathAdvice(death) == "He saw 10 % of you for 1.4 seconds. Go back sooner.");
 	death.SeenSeconds = 0.0;
