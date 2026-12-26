@@ -10,6 +10,7 @@
 #include "CityLayout.h"
 #include "Hearing.h"
 #include "SoundPaths.h"
+#include "SoundPlaces.h"
 #include "Synth.h"
 #include "WavFile.h"
 
@@ -396,10 +397,94 @@ static double FallsIn(const Synth::Clip& clip, double db)
 
 static double Share(const Synth::Clip& clip, double fromHz, double toHz) { return Energy(clip, fromHz, toHz) / Energy(clip, 30, 11000); }
 
+/** One clear fault where the recordings are missing, in place of a list of odd ones. */
+static bool HasRecordings()
+{
+	static const bool here = []
+	{
+		const std::string credits = PEAK_CREDITS;
+		std::ifstream file(credits.substr(0, credits.rfind("/Assets/")) + "/Content/Sounds/M4A1_1.wav", std::ios::binary);
+		char head[4] = {};
+		file.read(head, 4);
+		const bool isWave = std::string(head, 4) == "RIFF";
+		if (!isWave)
+		{
+			std::printf("  run git lfs pull: Content/Sounds holds only pointers to the recordings\n");
+		}
+		EXPECT(isWave);
+		return isWave;
+	}();
+	return here;
+}
+
+/** The recorded steps and voices are all there, as loud as the invaders' hearing goes by, and nobody makes a speech. */
+static void TestRecorded(const SoundBank& bank, int count)
+{
+	if (!HasRecordings())
+	{
+		return;
+	}
+	EXPECT(count == 217);
+	// The softest and the loudest take in dB: a man must not seem to jump nearer and further with every step or call.
+	const auto span = [](const std::vector<Synth::Clip>& takes)
+	{
+		std::pair<double, double> out{1e9, -1e9};
+		for (const Synth::Clip& take : takes)
+		{
+			const double loud = 20.0 * std::log10(Synth::Loudness(take));
+			out = {std::min(out.first, loud), std::max(out.second, loud)};
+		}
+		return out;
+	};
+	for (int gait = 0; gait < SoundBank::Gaits; ++gait)
+	{
+		const double carpet = span(bank.Steps[static_cast<int>(StepGround::Carpet)][gait]).second, concrete = span(bank.Steps[static_cast<int>(StepGround::Concrete)][gait]).first;
+		EXPECT(concrete - carpet > 4.0 && concrete - carpet < 6.0);
+	}
+	for (int ground = 0; ground < SoundBank::Grounds; ++ground)
+	{
+		const auto& gaits = bank.Steps[ground];
+		for (int gait = 1; gait < SoundBank::Gaits; ++gait)
+		{
+			EXPECT(span(gaits[gait]).first > span(gaits[gait - 1]).second);
+		}
+		for (const SoundBank::Clips& gait : gaits)
+		{
+			EXPECT(gait.size() == 5);
+			EXPECT(span(gait).second - span(gait).first < 1.5);
+			for (const Synth::Clip& step : gait)
+			{
+				EXPECT(step.size() < Synth::Rate * 8 / 10); // the next foot is already on its way
+			}
+		}
+	}
+	for (const auto& man : bank.Voices)
+	{
+		for (int bark = 0; bark < SoundBank::Barks; ++bark)
+		{
+			EXPECT(man[bark].size() == 2);
+			EXPECT(std::fabs(20.0 * std::log10(Synth::Loudness(man[bark][0]) / Synth::Loudness(bank.Voices[0][bark][1]))) < 1.5);
+			EXPECT(span(man[bark]).second - span(man[bark]).first < 1.5);
+			for (const Synth::Clip& call : man[bark])
+			{
+				EXPECT(call.size() < (static_cast<Bark>(bark) == Bark::Dying ? Synth::Rate * 14 / 10 : Synth::Rate * 8 / 10));
+			}
+		}
+	}
+	EXPECT(bank.Creaks.size() == 6 && bank.Slips.size() == 4 && bank.Snaps.size() == 4 && !bank.LiftPulls.empty() && !bank.LiftStops.empty());
+}
+
 static void TestBank()
 {
 	SoundBank bank;
 	const auto start = std::chrono::steady_clock::now();
+	const int recordings = bank.Load([](const std::string& name)
+	{
+		const std::string credits = PEAK_CREDITS;
+		std::ifstream file(credits.substr(0, credits.rfind("/Assets/")) + "/Content/Sounds/" + name + ".wav", std::ios::binary);
+		const std::vector<char> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		return ReadWav(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size(), Synth::Rate);
+	});
 	const std::vector<std::function<void()>> jobs = bank.Plan();
 	for (const std::function<void()>& job : jobs)
 	{
@@ -417,7 +502,7 @@ static void TestBank()
 			peak = std::max(peak, std::abs(static_cast<int>(v)));
 			sum += v;
 		}
-		EXPECT(clip.size() > 3000 && peak > 3500 && peak <= 32000);
+		EXPECT(clip.size() > 3000 && peak > 2000 && peak <= 32000); // creeping on a carpet is the softest
 		EXPECT(std::fabs(sum / static_cast<double>(clip.size())) < 40.0);
 	};
 	const auto single = [&check](const SoundBank::Clips& clips)
@@ -459,9 +544,16 @@ static void TestBank()
 	{
 		single(*clips);
 	}
-	for (const SoundBank::Clips& voices : bank.Voices)
+	for (const auto& man : bank.Voices)
 	{
-		single(voices);
+		for (const SoundBank::Clips& voices : man)
+		{
+			single(voices);
+		}
+	}
+	for (const SoundBank::Clips* clips : {&bank.Slips, &bank.Snaps, &bank.LiftPulls, &bank.LiftStops})
+	{
+		single(*clips);
 	}
 	for (const auto& way : bank.Breaths)
 	{
@@ -488,6 +580,7 @@ static void TestBank()
 	const double megabytes = static_cast<double>(samples * sizeof(int16_t)) / 1048576.0;
 	std::printf("  %zu sounds, %.1f MB, %.2f s on one core\n", jobs.size(), megabytes, seconds);
 	EXPECT(megabytes < 64.0);
+	TestRecorded(bank, recordings);
 	EXPECT(seconds < 5.0); // side by side on a player's machine it is a fraction of that
 }
 
@@ -509,26 +602,6 @@ static Synth::Clip Played(WeaponId id, uint64_t seed)
 		std::printf("  the recordings in Content/Sounds are not here, only their Git LFS pointers: run git lfs pull\n");
 	}
 	return recorded.empty() ? Synth::Shot(VoiceOf(id), seed) : Synth::Dress(recorded, VoiceOf(id), seed);
-}
-
-/** One clear fault where the recordings are missing, in place of a list of odd ones. */
-static bool HasRecordings()
-{
-	static const bool here = []
-	{
-		const std::string credits = PEAK_CREDITS;
-		std::ifstream file(credits.substr(0, credits.rfind("/Assets/")) + "/Content/Sounds/M4A1_1.wav", std::ios::binary);
-		char head[4] = {};
-		file.read(head, 4);
-		const bool isWave = std::string(head, 4) == "RIFF";
-		if (!isWave)
-		{
-			std::printf("  run git lfs pull: Content/Sounds holds only pointers to the recordings\n");
-		}
-		EXPECT(isWave);
-		return isWave;
-	}();
-	return here;
 }
 
 static void TestShots()
@@ -685,14 +758,14 @@ static void TestSpace()
 	EXPECT(!PassesEar({0, 400, 0}, {1000, 400, 0}, {500, 0, 0}, 300.0, at));
 
 	// A box of width x depth around the ear, height above it.
-	const auto room = [](double width, double depth, double above, bool hard, int open = 0)
+	const auto room = [](double width, double depth, double above, bool hard, int open = 0, double below = 1.6)
 	{
 		RoomProbe probe;
 		EXPECT(probe.Kind() == RoomKind::Room); // nothing known yet
 		for (int n = 0; n < RoomProbe::Directions; ++n)
 		{
 			const Vec3 d = probe.Direction();
-			const double metres = d.z > 0.5 ? above : std::min(0.5 * width / std::max(std::fabs(d.x), 1e-6), 0.5 * depth / std::max(std::fabs(d.y), 1e-6));
+			const double metres = d.z > 0.5 ? above : d.z < -0.5 ? below : std::min(0.5 * width / std::max(std::fabs(d.x), 1e-6), 0.5 * depth / std::max(std::fabs(d.y), 1e-6));
 			probe.Report(n < open ? RoomProbe::Reach : std::min(metres, RoomProbe::Reach), hard);
 		}
 		return probe;
@@ -703,6 +776,9 @@ static void TestSpace()
 	EXPECT(room(20.0, 22.0, 1.7, true).Kind() == RoomKind::Hall);
 	EXPECT(room(3.7, 3.7, 1.7, true).Kind() == RoomKind::Stairwell);
 	EXPECT(room(60.0, 20.0, 30.0, true).Kind() == RoomKind::Street);
+	EXPECT(room(3.3, 3.5, 30.0, true, 0, 30.0).Kind() == RoomKind::Shaft);
+	EXPECT(room(3.3, 3.5, 1.7, true, 0, 14.0).Kind() == RoomKind::Shaft); // on what got stuck in it
+	EXPECT(room(12.0, 3.5, 30.0, true).Kind() == RoomKind::Street);       // an alley
 	EXPECT(room(5.0, 6.0, 1.7, false).Openness() == 0.0 && Length(room(5.0, 6.0, 1.7, false).Hole()) == 0.0);
 	EXPECT(room(5.0, 6.0, 1.7, false, 2).Openness() == 0.25 && room(5.0, 6.0, 1.7, false, 2).Hole().x > 0.7);
 }
@@ -785,6 +861,39 @@ static void TestPlace()
 	EXPECT(quietest > 10.0 && longest > 40.0);
 }
 
+/** Where the building hangs on its last bars it speaks often, and the lift shafts are where the map has them. */
+static void TestStrained()
+{
+	const auto speaks = [](double strained)
+	{
+		PlaceClock clock(11);
+		int count = 0;
+		for (double t = 0.0; t < 1800.0; t += 0.05)
+		{
+			const PlaceClock::Event event = clock.Update(0.05, strained);
+			count += event == PlaceClock::Event::Creak || event == PlaceClock::Event::Debris ? 1 : 0;
+		}
+		return count;
+	};
+	std::printf("  concrete heard in half an hour: %d times where it stands firm, %d in the leaning part, %d at the fold\n", speaks(0.0), speaks(0.65), speaks(1.0));
+	EXPECT(speaks(0.65) > 2 * speaks(0.0) && speaks(1.0) > speaks(0.65) && speaks(1.0) < 180); // not a haunted house
+
+	const CityLayout city;
+	const auto at = [&](Region where, int k, double x, double y) { return city.FrameOf(where, k).ToWorld({x, y, k * CityLayout::StoreyHeight + 150.0}); };
+	EXPECT(InShaft(city, at(Region::Birch, 20, 988, 980)) && !InShaft(city, at(Region::Birch, 20, 988, 700)));
+	EXPECT(InShaft(city, at(Region::Alder, 9, 988, 980)) && !InShaft(city, at(Region::Alder, 3, 988, 980)));
+	EXPECT(InShaft(city, at(Region::Wreck, 18, 990, -200)) && InShaft(city, at(Region::Wreck, 6, 990, -200)) && !InShaft(city, at(Region::Wreck, 9, 990, -200)));
+	for (const CityLayout::LiftDoor& door : city.LiftDoors)
+	{
+		EXPECT(InShaft(city, door.At.ToWorld({0, -60, 110})) && !InShaft(city, door.At.ToWorld({0, 60, 110})));
+	}
+	EXPECT(StrainAt(city, at(Region::Birch, 24, 0, 0)) == 0.0 && StrainAt(city, at(Region::Alder, 9, 0, 0)) == 0.0);
+	EXPECT(StrainAt(city, at(Region::Wreck, 4, 0, 0)) >= 0.65 && StrainAt(city, at(Region::Wreck, 11, 0, 0)) > 0.8 && StrainAt(city, at(Region::Wreck, 19, 0, 0)) >= 0.5);
+	EXPECT(SlipChance(1.0) == 0.0 && SlipChance(std::cos(23.0 * Pi / 180.0)) > 0.45 && SlipChance(0.2) == 0.0);
+
+	EXPECT(FallsIn(Synth::Tail(RoomKind::Stairwell, 1), 30.0) < FallsIn(Synth::Tail(RoomKind::Shaft, 1), 30.0));
+}
+
 static void TestReload()
 {
 	for (int n = 0; n < SoundBank::Guns; ++n)
@@ -814,6 +923,7 @@ int main()
 	TestEars();
 	TestBody();
 	TestPlace();
+	TestStrained();
 	TestReload();
 	TestMuffle();
 	TestTraceBudget();

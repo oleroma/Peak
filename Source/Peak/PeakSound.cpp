@@ -5,6 +5,7 @@
 #include "Components/AudioComponent.h"
 #include "Core/CityLayout.h"
 #include "Core/Skyline.h"
+#include "Core/SoundPlaces.h"
 #include "Core/WavFile.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -108,24 +109,17 @@ void APeakSound::BeginPlay()
 
 void APeakSound::LoadRecordings()
 {
-	static const TCHAR* const Names[SoundBank::Guns] = {TEXT("M4A1"), TEXT("AKM"), TEXT("MP5A3"), TEXT("Glock17"), TEXT("M870")};
-	for (int32 Gun = 0; Gun < SoundBank::Guns; ++Gun)
+	const int Count = Bank.Load([](const std::string& Name) -> Synth::Clip
 	{
-		for (int32 Take = 1; Take <= 9; ++Take)
+		TArray<uint8> Bytes;
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Sounds") / FString(Name.c_str()) + TEXT(".wav");
+		if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path))
 		{
-			TArray<uint8> Bytes;
-			const FString Path = FPaths::ProjectContentDir() / TEXT("Sounds") / FString::Printf(TEXT("%s_%d.wav"), Names[Gun], Take);
-			if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path))
-			{
-				break;
-			}
-			Synth::Clip Recording = ReadWav(Bytes.GetData(), static_cast<size_t>(Bytes.Num()), Synth::Rate);
-			if (!Recording.empty())
-			{
-				Bank.Recorded[Gun].push_back(MoveTemp(Recording));
-			}
+			return {};
 		}
-	}
+		return ReadWav(Bytes.GetData(), static_cast<size_t>(Bytes.Num()), Synth::Rate);
+	});
+	UE_LOG(LogTemp, Display, TEXT("Peak: %d recorded sounds."), Count);
 }
 
 APeakSound::FVoice APeakSound::MakeVoice()
@@ -305,7 +299,7 @@ const Synth::Clip& APeakSound::Pick(const SoundBank::Clips& Kinds)
 
 void APeakSound::AddRoom(FNoise& Heard, bool bStep) const
 {
-	const RoomKind Room = Probe.Kind();
+	const RoomKind Room = bEarInShaft || IsInShaft(Heard.At) ? RoomKind::Shaft : Probe.Kind();
 	const Synth::RoomEcho& Echo = Synth::EchoOf(Room);
 	const SoundBank::Clips& Tails = bStep ? Bank.StepTails[static_cast<int32>(Room)] : Bank.ShotTails[static_cast<int32>(Room)];
 	Heard.Tail = &Tails[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Tails.size()) - 1))];
@@ -593,11 +587,13 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	if (Now >= NextLook)
 	{
 		NextLook = Now + 0.5;
+		bEarInShaft = IsInShaft(Ear);
 		FireLevel = HumLevel = 0.0f;
 		const APeakGameMode* Game = APeakGameMode::Get(this);
 		double Best = 2200.0;
 		if (Game && Game->City())
 		{
+			Strained = StrainAt(Game->City()->Layout(), Peak::ToCore(Ear));
 			for (const Fire& Flames : Game->City()->Layout().Fires)
 			{
 				const FVector At = Peak::ToUnreal(Flames.Position);
@@ -630,7 +626,9 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	}
 	// High up it blows harder than between the houses.
 	const double Height = FMath::Lerp(0.5, 1.0, Ramp(Ear.Z, 1000.0, 7000.0));
-	UpdateBed(WindBed, Ear + WindFrom * 200.0, bPeace ? 0.0f : static_cast<float>(0.34 * Height * Ramp(Open, 0.0, 0.5)), DeltaSeconds);
+	// Up a shaft it draws like a chimney.
+	const double Draught = bEarInShaft ? 0.16 : 0.0;
+	UpdateBed(WindBed, Ear + (bEarInShaft ? FVector(0.0, 0.0, -200.0) : WindFrom * 200.0), bPeace ? 0.0f : static_cast<float>(FMath::Max(0.34 * Height * Ramp(Open, 0.0, 0.5), Draught)), DeltaSeconds);
 	// Through closed walls it is still there, as something one feels more than hears.
 	UpdateBed(CityBed, Ear + WindFrom * 300.0 - FVector(0.0, 0.0, 150.0), bPeace ? 0.0f : static_cast<float>(FMath::Lerp(0.05, 0.30, Ramp(Open, 0.0, 0.5))), DeltaSeconds);
 	UpdateBed(FireBed, NearFire, bPeace ? 0.0f : FireLevel, DeltaSeconds);
@@ -641,9 +639,14 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	}
 
 	HearFlash(Ear, Open);
-	const PlaceClock::Event Next = Place.Update(DeltaSeconds);
+	const PlaceClock::Event Next = Place.Update(DeltaSeconds, Strained);
 	if (Next == PlaceClock::Event::None)
 	{
+		return;
+	}
+	if (Next == PlaceClock::Event::Creak && Strained > 0.0)
+	{
+		Creak(Ear);
 		return;
 	}
 	// These reach the player through every hole in the city, so one trace could not tell their way.
@@ -659,6 +662,12 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 		Heard.At.Z = Ear.Z + 3000.0;
 	}
 	Heard.Pitch = FMath::FRandRange(0.88f, 1.06f);
+	if (bEarInShaft && Next == PlaceClock::Event::Debris)
+	{
+		Heard.At = Ear - FVector(0.0, 0.0, FMath::FRandRange(900.0, 2600.0)); // something let go further up and falls past every door
+		AddRoom(Heard, true);
+		Heard.TailGain *= 2.0;
+	}
 	const Muffle Way = MuffleBehind(bOutside ? 0.0 : 0.4, bOutside ? 1.0 - 0.85 * Ramp(Open, 0.0, 0.5) : 0.75);
 	switch (Next)
 	{
@@ -690,6 +699,33 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 		Heard.Volume = FMath::FRandRange(0.18f, 0.35f);
 		PlayFree(Pick(Bank.Debris), Heard, Way);
 		break;
+	}
+}
+
+void APeakSound::Creak(const FVector& Ear)
+{
+	// Out of a wall, the ceiling or the floor in sight, so that one can look at what complains.
+	const FVector Towards = (FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0).Vector() + FVector(0.0, 0.0, FMath::FRandRange(-0.25, 0.8))).GetSafeNormal();
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(PeakCreak), false);
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (Player && Player->GetPawn())
+	{
+		Params.AddIgnoredActor(Player->GetPawn());
+	}
+	FHitResult Hit;
+	const bool bWall = GetWorld()->LineTraceSingleByChannel(Hit, Ear, Ear + Towards * 1600.0, ECC_Visibility, Params);
+	FNoise Heard;
+	Heard.Kind = SoundKind::Ambience;
+	Heard.At = bWall ? FVector(Hit.ImpactPoint) - Towards * 5.0 : Ear + Towards * 900.0;
+	Heard.Volume = static_cast<float>(FMath::Lerp(0.30, 0.55, Strained)) * FMath::FRandRange(0.7f, 1.1f);
+	Heard.Pitch = FMath::FRandRange(0.82f, 1.10f);
+	Heard.bFixedWay = true;
+	AddRoom(Heard, true);
+	PlayFree(Pick(Bank.Creaks), Heard, Muffle());
+	if (FMath::FRand() < 0.4f)
+	{
+		Heard.Volume *= 0.6f;
+		PlayLater(FMath::FRandRange(1.2, 2.6), Pick(Bank.Debris), Heard, Muffle());
 	}
 }
 
@@ -818,7 +854,13 @@ void APeakSound::Shot(WeaponId Weapon, const FVector& At)
 	}
 }
 
-StepGround APeakSound::GroundUnder(const FVector& Feet) const
+bool APeakSound::IsInShaft(const FVector& At) const
+{
+	const APeakGameMode* Game = APeakGameMode::Get(this);
+	return Game && Game->City() && InShaft(Game->City()->Layout(), Peak::ToCore(At));
+}
+
+StepGround APeakSound::GroundUnder(const FVector& Feet, double* Slope) const
 {
 	if (FVector::DistSquared(Feet, EarLocation()) > FMath::Square(PeakSoundLimits::GroundReach))
 	{
@@ -841,6 +883,10 @@ StepGround APeakSound::GroundUnder(const FVector& Feet) const
 	const bool bKnown = Game && Game->City()
 		&& GetWorld()->LineTraceSingleByChannel(Hit, Feet + FVector(0.0, 0.0, 45.0), Feet - FVector(0.0, 0.0, 90.0), ECC_Visibility, Params)
 		&& Game->City()->Inspect(Hit, FVector::DownVector, Material, Thickness);
+	if (Slope && bKnown)
+	{
+		*Slope = SlipChance(Hit.ImpactNormal.Z);
+	}
 	return bKnown ? GroundOf(Material) : StepGround::Concrete;
 }
 
@@ -851,7 +897,8 @@ void APeakSound::Footstep(const FVector& At, StepGait Gait, float Weight, StepGr
 	{
 		return;
 	}
-	const StepGround Floor = Ground < StepGround::Count ? Ground : GroundUnder(At);
+	double Slope = 0.0;
+	const StepGround Floor = Ground < StepGround::Count ? Ground : GroundUnder(At, &Slope);
 	static constexpr float Volumes[] = {0.24f, 0.42f, 0.60f, 0.75f}; // on top of the clips, which differ by gait already
 	FNoise Heard;
 	Heard.Kind = SoundKind::Step;
@@ -862,6 +909,25 @@ void APeakSound::Footstep(const FVector& At, StepGait Gait, float Weight, StepGr
 	// Heads tell more than feet about who is behind a wall and on which floor.
 	const Muffle Way = Listen(Heard, PeakSoundLimits::HeadHeight, true);
 	PlayFree(Pick(Bank.Steps[static_cast<int32>(Floor)][static_cast<int32>(Gait)]), Heard, Way);
+	const double Metres = FVector::Dist(At, EarLocation()) / 100.0;
+	const bool bHeavy = Gait == StepGait::Run || Gait == StepGait::Land;
+	if (Metres < 15.0 && Floor != StepGround::Carpet && !Bank.Slips.empty() && FMath::FRand() < (bHeavy ? 1.0 : 0.6) * Slope)
+	{
+		// The sole goes a hand's breadth downhill before it holds.
+		FNoise Slip = Heard;
+		Slip.Volume *= bHeavy ? 0.5f : 0.28f;
+		PlayLater(0.05, Pick(Bank.Slips), Slip, Way);
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (bHeavy && Metres < 3.0 && Strained > 0.4 && Now > NextSnap && !Bank.Snaps.empty() && FMath::FRand() < (Gait == StepGait::Land ? 0.6 : 0.10) * Strained)
+	{
+		NextSnap = Now + 5.0;
+		FNoise Snap = Heard;
+		Snap.Kind = SoundKind::Impact;
+		Snap.Volume = 0.5f;
+		Snap.Pitch = FMath::FRandRange(0.85f, 1.1f);
+		PlayLater(0.09, Pick(Bank.Snaps), Snap, Way);
+	}
 }
 
 void APeakSound::Step(const FVector& At, float Volume)
@@ -1031,6 +1097,28 @@ void APeakSound::Groan(const FVector& At, float Volume)
 	PlayFree(Pick(Bank.Groans), Heard, Way);
 }
 
+void APeakSound::LiftDoor(const FVector& At, bool bMoves)
+{
+	FNoise Heard;
+	Heard.Kind = SoundKind::Impact;
+	Heard.At = At;
+	Heard.Pitch = FMath::FRandRange(0.95f, 1.04f);
+	const SoundBank::Clips& Kinds = bMoves ? Bank.LiftPulls : Bank.LiftStops;
+	if (Kinds.empty())
+	{
+		Thud(At, bMoves ? 0.5f : 0.8f);
+		return;
+	}
+	Heard.Volume = bMoves ? 0.55f : 0.65f;
+	AddRoom(Heard, true);
+	const RoomKind Behind = RoomKind::Shaft; // what opens is the shaft, and it answers more with every hand's breadth
+	const SoundBank::Clips& Tails = Bank.StepTails[static_cast<int32>(Behind)];
+	Heard.Tail = &Tails[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Tails.size()) - 1))];
+	Heard.TailGain = Synth::EchoOf(Behind).Step * (bMoves ? 0.5 : 1.6);
+	const Muffle Way = Listen(Heard);
+	PlayFree(Pick(Kinds), Heard, Way);
+}
+
 void APeakSound::Collapse(const FVector& Feet)
 {
 	FNoise Heard;
@@ -1102,12 +1190,13 @@ void APeakSound::Speak(Bark What, const FVector& At, float Volume, uint32 Who)
 	FNoise Heard;
 	Heard.Kind = SoundKind::Voice;
 	Heard.At = At;
-	Heard.Volume = 0.5f * Volume; // through a mask
-	Heard.Pitch = 0.88f + 0.035f * static_cast<float>(Who * 2654435761u >> 29) + FMath::FRandRange(-0.01f, 0.01f); // one of eight men
+	Heard.Volume = 0.5f * Volume;
+	const uint32 Man = Who * 2654435761u >> 28; // one of four recorded men, each a little bigger or smaller
+	Heard.Pitch = 0.92f + 0.045f * static_cast<float>(Man / SoundBank::Men) + FMath::FRandRange(-0.015f, 0.015f);
 	Heard.Carry = PeakSoundLimits::ShoutCarry;
 	AddRoom(Heard, true);
 	const Muffle Way = Listen(Heard);
-	PlayFree(Pick(Bank.Voices[static_cast<int32>(What)]), Heard, Way);
+	PlayFree(Pick(Bank.Voices[Man % SoundBank::Men][static_cast<int32>(What)]), Heard, Way);
 }
 
 void APeakSound::Shout(const FVector& At, float Volume)

@@ -169,21 +169,13 @@ int main(int count, char** arguments)
 {
 	const std::string folder = count > 1 ? arguments[1] : ".";
 	SoundBank bank;
-	const char* const files[] = {"M4A1", "AKM", "MP5A3", "Glock17", "M870"}; // run it from the root of the project
-	for (int gun = 0; gun < SoundBank::Guns; ++gun)
+	const int recordings = bank.Load([](const std::string& name) // run it from the root of the project
 	{
-		for (int take = 1; take < 10; ++take)
-		{
-			std::ifstream file("Content/Sounds/" + std::string(files[gun]) + "_" + std::to_string(take) + ".wav", std::ios::binary);
-			const std::vector<char> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-			const Synth::Clip clip = ReadWav(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size(), Synth::Rate);
-			if (!clip.empty())
-			{
-				bank.Recorded[gun].push_back(clip);
-			}
-		}
-		std::fprintf(stderr, "%s: %zu recordings\n", files[gun], bank.Recorded[gun].size());
-	}
+		std::ifstream file("Content/Sounds/" + name + ".wav", std::ios::binary);
+		const std::vector<char> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		return ReadWav(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size(), Synth::Rate);
+	});
+	std::fprintf(stderr, "%d recordings\n", recordings);
 	for (const std::function<void()>& job : bank.Plan())
 	{
 		job();
@@ -234,9 +226,9 @@ int main(int count, char** arguments)
 		const Synth::Clip& step = bank.Steps[0][static_cast<int>(StepGait::Run)][static_cast<size_t>(rng.Index(SoundBank::StepKinds))];
 		fight.push_back({at, Roomed(step, bank.StepTails[static_cast<int>(RoomKind::Corridor)][0], Synth::EchoOf(RoomKind::Corridor).Step), 0.6 * 0.55, 6000.0, false});
 	}
-	fight.push_back({0.2, bank.Voices[static_cast<int>(Bark::Contact)][0], 0.3, 9000.0, false});
-	fight.push_back({4.4, bank.Voices[static_cast<int>(Bark::Hurt)][1], 0.35, 12000.0, false});
-	fight.push_back({8.8, bank.Voices[static_cast<int>(Bark::Order)][2], 0.3, 6000.0, false});
+	fight.push_back({0.2, bank.Voices[0][static_cast<int>(Bark::Contact)][0], 0.3, 9000.0, false});
+	fight.push_back({4.4, bank.Voices[1][static_cast<int>(Bark::Hurt)][1], 0.35, 12000.0, false});
+	fight.push_back({8.8, bank.Voices[2][static_cast<int>(Bark::Order)][0], 0.3, 6000.0, false});
 	Synth::Clip mixed;
 	const double least = Mix(fight, 10.0, mixed);
 	Row("fight_five_men", mixed);
@@ -246,9 +238,9 @@ int main(int count, char** arguments)
 	Synth::Clip barks;
 	for (int kind = 0; kind < SoundBank::Barks; ++kind)
 	{
-		for (int n = 0; n < 2; ++n)
+		for (int n = 0; n < SoundBank::Men; ++n)
 		{
-			const Synth::Clip one = Roomed(bank.Voices[kind][static_cast<size_t>(n)], bank.StepTails[static_cast<int>(RoomKind::Corridor)][0], 0.18);
+			const Synth::Clip one = Roomed(bank.Voices[n][kind][0], bank.StepTails[static_cast<int>(RoomKind::Corridor)][0], 0.18);
 			barks.insert(barks.end(), one.begin(), one.end());
 			barks.resize(barks.size() + Synth::Rate / 3, 0);
 		}

@@ -14,7 +14,7 @@ class USoundAttenuation;
 class USoundWaveProcedural;
 
 /**
- * Plays the computed sounds, dulled by the walls and floors between them and the player, with the echo of the room.
+ * Plays the recorded and computed sounds, dulled by the walls and floors between them and the player, with the echo of the room.
  * What the place itself sounds like, tired ears and the limiter need no calls from anybody.
  * A fixed set of voices: the least important and oldest one gives way.
  */
@@ -55,6 +55,8 @@ public:
 	void SetBody(double Exertion, double HeartRate, double Hurt);
 	void Thud(const FVector& At, float Volume);
 	void Groan(const FVector& At, float Volume);
+	/** The doors of a lift, when somebody pulls them into motion and when they come to rest. */
+	void LiftDoor(const FVector& At, bool bMoves);
 	/** A body in armour going down there. */
 	void Collapse(const FVector& Feet);
 	/** A gun reaching the floor without its owner. */
@@ -134,7 +136,7 @@ private:
 		double Hidden = 0.0;
 	};
 
-	/** Shots from Content/Sounds. What is missing there is computed. */
+	/** Everything in Content/Sounds. What is missing there is computed. */
 	void LoadRecordings();
 	FVoice MakeVoice();
 	/** Fills the voice and starts it. */
@@ -153,7 +155,12 @@ private:
 	/** How much is in the way: 0 in view, 1 behind a wall, between them round a corner. */
 	double HiddenBy(const FVector& Ear, const FVector& Source, double Floors, bool bStep);
 	double TraceWall(const FVector& Ear, const FVector& Source);
-	PeakCore::StepGround GroundUnder(const FVector& Feet) const;
+	/** Slope is set to how likely a sole slips there. */
+	PeakCore::StepGround GroundUnder(const FVector& Feet, double* Slope = nullptr) const;
+	/** Whether that is in a lift shaft. */
+	bool IsInShaft(const FVector& At) const;
+	/** One piece of the broken building near the ear moves by a hand's breadth. */
+	void Creak(const FVector& Ear);
 	/** Follows a long sound, because the player walks on while it plays. */
 	void ListenAgain();
 	/** Sets the volume of everything: walls, distance, ducking, tired ears and a limit for the sum. */
@@ -181,6 +188,9 @@ private:
 	TArray<FLater> Coming;
 	PeakCore::Synth::Clip Blended; // kept, so that a shot allocates nothing
 	int32 LastPick = 0;
+	double Strained = 0.0; // see StrainAt, for where the ear is
+	bool bEarInShaft = false;
+	double NextSnap = 0.0;
 	double Limit = 1.0;
 
 	PeakCore::TraceBudget Traces;

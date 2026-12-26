@@ -1077,7 +1077,28 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Free = CornerCarry::Narrowest(Wall.Distance, AtEye - Carry.y, AtHip - Carry.y, Peak::ToCore(Canted.GetRightVector()), Along, Normal);
 		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
 	}
-	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled(), Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, Free, Closing, Shown.MuzzleForwardCm, DeltaSeconds);
+	const bool bCarried = IsPlayerControlled() && !Top.Near() && Corner.Holding() <= 0.0 && GetVelocity().Size2D() < 60.0;
+	const double Over = bCarried && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg) : 0.0;
+	double Given = Free;
+	if (FMath::Abs(Over) > 1.0)
+	{
+		const FVector Beside = GunLine + Frame.GetUnitAxis(EAxis::Y) * Over;
+		Given = GetWorld()->LineTraceSingleByChannel(Wall, Beside, Beside + Aim.GetForwardVector() * Reach, ECC_Visibility) ? FMath::Min(Free, static_cast<double>(Wall.Distance)) : Free;
+	}
+	CornerWay.Update(Top.Near() ? Top.Settled() : Corner.Settled(), Top.Near() || Corner.Near(), Top.Near() ? Top.RoomFor(1e6) : Corner.RoomFor(1e6), Reach, Given, Closing, Shown.MuzzleForwardCm, DeltaSeconds);
+	Waits.Update(Frame.InverseTransformPosition(Eye + GunAside + Canted.RotateVector(Peak::ToUnreal(Carry))).Y, !bCarried || Free >= Reach, Handling.Fits(), DeltaSeconds);
+	Pose.HandsAside += Waits.AsideCm();
+	GunAside += Frame.GetUnitAxis(EAxis::Y) * Waits.AsideCm();
+	GunLine += Frame.GetUnitAxis(EAxis::Y) * Waits.AsideCm();
+
+	const bool bRaised = IsPlayerControlled() && Handling.UpDeg() > 8.0;
+	double AtTip = 1e6;
+	if (bRaised)
+	{
+		const FVector Behind = MuzzleLocation() - Aim.GetForwardVector() * MuzzleRoom::FeelsFrom;
+		AtTip = GetWorld()->LineTraceSingleByChannel(Wall, Behind, Behind + Aim.GetForwardVector() * Tip.Length(), ECC_Visibility) ? static_cast<double>(Wall.Distance) : 1e6;
+	}
+	Tip.Update(bRaised ? Handling.UpDeg() : 0.0, Pose.AimPitchDeg, FMath::Max(Corner.Holding(), Top.Share()), AtTip, DeltaSeconds);
 
 	const FRotator View = ViewTilted();
 	GunInput Now;
@@ -1096,6 +1117,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.KickScale = KickHeld() * PeakBody::GunKick;
 	Now.FreeCm = CornerWay.RoomCm;
 	Now.AtEdge = CornerWay.AtEdge;
+	Now.Calm = bCarried && !Intent.bRound;
+	Now.AsideCm = Waits.AsideCm();
 	Now.YawDeg = View.Yaw;
 	Now.PitchDeg = View.Pitch;
 	Now.RollDeg = View.Roll;
@@ -1118,8 +1141,8 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	{
 		bGunDropped = false;
 		FTransform InView = PeakBody::ToTransform(CarriedOver(Held3D.Gun, ShownGun, Swap.Change(), Corner.Holding()));
-		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm, 0.0, 0.0);
-		FRotator Carried(CornerWay.DipDeg, 0.0, 0.0);
+		FVector Offset = InView.GetLocation() + Peak::ToUnreal(Outside * HeldOut(ShownGun, Held3D)) - FVector(CornerWay.BackCm + Tip.BackCm(), 0.0, 0.0);
+		FRotator Carried(CornerWay.DipDeg + Tip.UpDeg(), 0.0, Waits.RollDeg(Lean.AngleDeg));
 		if (IsPlayerControlled())
 		{
 			// Steps, landing and the run. At the eye this is zero, and a gun that lies on a corner does not swing.

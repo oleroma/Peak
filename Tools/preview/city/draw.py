@@ -728,6 +728,7 @@ def main():
     parser.add_argument("--guard", action="append", nargs="+", default=[], metavar=("X Y YAW", "POSE"),
                         help="a guard on the floor below the height of the eye, cm, turned by degrees from east towards south or, with the word eye, to the camera. POSE is aim, carry, walk, leanleft or leanright")
     parser.add_argument("--guard-ahead", action="append", nargs="+", default=[], metavar=("METRES", "SIDE POSE"), help="a guard before the camera, SIDE metres to the right, who looks at it")
+    parser.add_argument("--outside", action="store_true", help="furnishes no rooms further than 15 m away: for whole towers, which need more memory than there is otherwise")
     parser.add_argument("--clear-air", action="store_true", help="without the light of the lamps on the dust in the air, as on Low and Medium")
     parser.add_argument("--beside", help="a picture of the game: also writes <picture>_beside.jpg")
     options = parser.parse_args()
@@ -749,6 +750,9 @@ def main():
     shelf = looks.Shelf(ROOT, level, Pixels(level, size, options.threads))
     shelf.air["starts"] = 0.0 if options.clear_air else looks.dust_numbers()["Distance"]
     draw_blocks(level, shelf)
+    if options.outside:
+        for kind in ("decor", "marks"):
+            level[kind] = [one for one in level[kind] if np.linalg.norm(np.array(one[1:4]) - level["eye"]) < 1500.0]
     models = Models(level, shelf)
     draw_props(level, shelf, models)
     draw_placed(level["outdoor"], shelf, models, options.levels)
