@@ -625,8 +625,9 @@ STUFFS = {  # mass of a point in kg, resistance to stretch, to bending, damping 
 }
 
 
-def fall(cloths, frames=70, stuff="cotton", floor=True, walls=(), solids=(), pins=None, pressure=0.0, quality=6, apart=0.4, wind=0.0, keep=False):
-    """Lets cloths fall one after the other, each onto those before it. `walls` are boxes, `solids` other objects."""
+def fall(cloths, frames=70, stuff="cotton", floor=True, walls=(), solids=(), pins=None, pressure=0.0, quality=6, apart=0.4, wind=0.0, keep=False, limp=1.0, air=1.5):
+    """Lets cloths fall one after the other, each onto those before it. `walls` are boxes, `solids` other objects. With `limp` below 1
+    a cloth bends more easily: worn clothes do not stand up by themselves."""
     scene = bpy.context.scene
     scene.render.fps = 25
     still = list(solids)
@@ -640,9 +641,9 @@ def fall(cloths, frames=70, stuff="cotton", floor=True, walls=(), solids=(), pin
         mass, stretch, bend, damp = STUFFS[kind]
         m = o.modifiers.new("cloth", "CLOTH")
         c, hit = m.settings, m.collision_settings
-        c.quality, c.mass, c.air_damping = quality, mass, 1.5
+        c.quality, c.mass, c.air_damping = quality, mass, air
         c.tension_stiffness = c.compression_stiffness = stretch
-        c.shear_stiffness, c.bending_stiffness, c.bending_damping = stretch * 0.6, bend, damp
+        c.shear_stiffness, c.bending_stiffness, c.bending_damping = stretch * 0.6, bend * limp, damp * limp
         c.tension_damping = c.compression_damping = 8
         if pressure:
             c.use_pressure, c.uniform_pressure_force = True, pressure

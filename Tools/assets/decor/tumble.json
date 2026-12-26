@@ -1,0 +1,31 @@
+{
+ "TumbledLiving": {"size": [700, 600], "down": [0.286, -0.27, -0.919], "things": [
+  ["BookcaseTall", 45, 596, 180], ["BookcaseTall", 128, 596, 180], ["MediaCabinet", 3, 330, -90], ["SofaLeather", 260, 2, 0],
+  ["ArmchairCosy", 130, 190, 20], ["CoffeeTableWood", 140, 330, 90], ["LampFloor", 270, 470, 0], ["DiningTableWood", 520, 420, 90],
+  ["DiningChairWood", 440, 380, -90], ["DiningChairWood", 440, 460, -90], ["DiningChairWood", 600, 380, 90],
+  ["DiningChairWood", 600, 460, 90], ["DiningChairWood", 520, 540, 180], ["DiningChairWood", 520, 310, 0],
+  ["SideboardWood", 300, 596, 180], ["Piano", 570, 3, 0], ["SideTableWood", 60, 100, 0],
+  ["ArmchairLeather", 640, 200, 100], ["CushionA", 220, 60, 20, 55], ["CushionStriped", 330, 60, 60, 55],
+  ["BottleWine", 520, 420, 0, 78], ["FruitBowl", 500, 440, 0, 78], ["BookOpen", 140, 330, 0, 45], ["MugA", 150, 350, 0, 45], ["BookFaceDown", 130, 300, 0, 45], ["Guitar", 300, 560, 10]
+ ]},
+ "TumbledBedroom": {"size": [520, 480], "down": [0.286, -0.27, -0.919], "things": [
+  ["BedDoubleMessy", 150, 476, 180], ["Nightstand", 40, 476, 180], ["Nightstand", 262, 476, 180], ["LampBedside", 262, 456, 0, 62],
+  ["WardrobeShut", 3, 180, -90], ["DresserWide", 400, 476, 180], ["ChairWicker", 430, 120, 140], ["LaundryBasket", 330, 60, 0],
+  ["MirrorTall", 120, 3, 0], ["CushionStriped", 150, 360, 0, 70], ["CushionPattern", 210, 360, 30, 70],
+  ["SuitcaseShut", 330, 300, 20], ["BlanketFolded", 380, 455, 0, 90]
+ ]},
+ "TumbledKitchen": {"size": [460, 420], "down": [0.286, -0.27, -0.919], "boxes": [[[0, 356, 0], [460, 420, 91]]], "things": [
+  ["FridgeOpen", 60, 320, 180], ["TableDark", 230, 180, 0], ["ChairDining", 170, 120, 0], ["ChairDining", 290, 120, 0],
+  ["ChairDining", 170, 240, 180], ["ChairDining", 290, 240, 180], ["BinPedal", 30, 60, 0], ["Microwave", 150, 390, 180, 93],
+  ["PotLarge", 230, 390, 0, 93], ["PanFrying", 300, 390, 40, 93], ["CrateBottles", 60, 200, 0], ["WashingMachine", 400, 330, 180],
+  ["Toaster", 380, 390, 180, 93], ["BowlStack", 230, 180, 0, 76]
+ ]},
+ "TumbledOffice": {"size": [640, 560], "down": [0.286, -0.27, -0.919], "things": [
+  ["DeskHome", 120, 420, 90], ["DeskHome", 320, 420, -90], ["ChairOffice", 190, 400, 90], ["ChairOfficeB", 400, 430, -90],
+  ["CabinetFiles", 40, 556, 180], ["CabinetOffice", 150, 556, 180], ["CabinetOffice", 260, 556, 180],
+  ["PedestalDrawers", 120, 300, 0], ["PrinterFloor", 500, 520, 180], ["MonitorOff", 110, 420, 90, 76],
+  ["MonitorOff", 330, 420, -90, 76], ["PcTower", 60, 330, 0], ["WaterCooler", 590, 520, 180], ["ChairVisitor", 200, 150, 0],
+  ["ChairVisitor", 280, 150, 0], ["WasteBin", 400, 300, 0], ["CartonBox", 60, 150, 10], ["CartonBox", 62, 148, 30, 40],
+  ["Flipchart", 480, 180, 0]
+ ]}
+}
