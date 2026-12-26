@@ -54,7 +54,7 @@ Screens::MenuView View(MenuPage page, bool title, const HandsOn& hands)
 	static_assert(std::size(names) == static_cast<size_t>(MenuItem::Count));
 	Screens::MenuView view;
 	view.Title = title;
-	view.Threads = title;
+	view.Lights = title;
 	view.Accent = title ? Tint::Of(255, 176, 120) : Screens::Ink;
 	view.Hands = hands;
 	view.Device = hands.Phone ? "Phone: gyro and buttons" : hands.Pad == InputDevice::SonyPad ? "DualSense, gyro on" : "Keyboard and mouse";

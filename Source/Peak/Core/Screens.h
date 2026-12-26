@@ -94,8 +94,8 @@ struct MenuView
 	std::vector<MenuLine> Lines;
 	int Chosen = 0;
 	bool Title = false;   // the start screen
-	bool Threads = false; // ThreadArt.h is behind it and writes the title itself
-	Tint Accent = Ink;    // of the chosen line on the first page: the colour of the threads
+	bool Lights = false; // LightArt.h is behind it and writes the title itself
+	Tint Accent = Ink;    // of the chosen line on the first page: the colour of the lights
 	HandsOn Hands;
 	std::string Device;   // what is connected
 	bool Trial = false;   // shows what the hands do now
@@ -114,7 +114,7 @@ inline double Spaced(Sheet& sheet, const std::string& words, double x, double y,
 	return at - x - size * air;
 }
 
-/** Where the title stands on the start screen, for ThreadArt.h too. */
+/** Where the title stands on the start screen, for LightArt.h too. */
 constexpr double TitleTop = 196.0, TitleHigh = 190.0;
 constexpr double HomeTop = 474.0, HomeRow = 62.0;
 
@@ -132,7 +132,7 @@ inline void DrawHome(Sheet& sheet, const MenuView& view)
 	{
 		sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(0.74));
 	}
-	if (!view.Threads)
+	if (!view.Lights)
 	{
 		centred("Off Kilter", TitleTop + 20.0, 150.0, Ink, 0.07);
 	}
@@ -146,7 +146,7 @@ inline void DrawHome(Sheet& sheet, const MenuView& view)
 		const double wide = centred(line.Label, top, size, chosen ? view.Accent : line.Off ? Quiet.Faded(0.5) : Quiet, air);
 		if (chosen)
 		{
-			// A thread on either side of it.
+			// A line of light on either side of it.
 			for (const double side : {-1.0, 1.0})
 			{
 				sheet.Box(middle + side * (wide * 0.5 + 30.0) - 1.0, y + 5.0, 2.0, row - 10.0, view.Accent.Faded(0.9));

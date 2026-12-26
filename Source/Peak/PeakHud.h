@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/Sheet.h"
-#include "Core/ThreadArt.h"
+#include "Core/LightArt.h"
 #include "GameFramework/HUD.h"
 #include "PeakHud.generated.h"
 
@@ -36,9 +36,9 @@ private:
 	};
 
 	void DrawMenus(PeakCore::Sheet& Page, APeakPlayerController& Controls, const APeakStory* Story);
-	/** The threads of light behind the start screen, with the title in them. bHome: the first page, with words in the middle. */
-	void DrawThreads(const PeakCore::Sheet& Page, const APeakPlayerController& Controls, bool bHome);
-	/** While the threads fill the screen nobody sees the city, so it is not drawn and the picture does not run faster than it needs to. */
+	/** The points of light behind the start screen, and the title. bHome: the first page, with words in the middle. */
+	void DrawLights(const PeakCore::Sheet& Page, const APeakPlayerController& Controls, bool bHome);
+	/** While the lights fill the screen nobody sees the city, so it is not drawn and the picture does not run faster than it needs to. */
 	void HideWorld(bool bHide);
 	void DrawPlay(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakStory* Story);
 	void DrawVitals(PeakCore::Sheet& Page, const APeakCharacter& Body);
@@ -65,14 +65,16 @@ private:
 	double BeatPhase = 0.0;
 	double GoneFor = 0.0;      // since there was no coming round any more
 	double TitleFor = 0.0;     // since the start screen came up
-	PeakCore::ThreadArt Threads;
-	bool bThreadsTried = false;
+	PeakCore::LightArt Lights;
+	bool bLightsTried = false;
 	bool bWorldHidden = false;
 	float FormerMaxFps = 0.0f;
 	int32 LastMenuRow = 0;
-	/** Bright in the middle and dark at both sides, so that a thread has no hard edge. */
+	/** Bright in the middle and dark at both sides, so that a light has no hard edge. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> SoftLine;
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> SoftDot;
 
 	const void* LastGun = nullptr;
 	int32 LastRounds = -1;

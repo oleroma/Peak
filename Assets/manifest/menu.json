@@ -1,0 +1,112 @@
+[
+  {
+    "id": "Menu/Hawk",
+    "kind": "motion",
+    "title": "Free Eagle",
+    "author": "Filip",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/9f25e7c83840435396225970ba47b75e",
+    "changes": "30,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Wolf",
+    "kind": "motion",
+    "title": "Coy Wolf",
+    "author": "Proto",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/4b4d870514cf4440a39d50533f656f8c",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Stag",
+    "kind": "motion",
+    "title": "Deer",
+    "author": "Huargenn",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/5d6c6d1918b64f75b76f321e8bc7a0ee",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Raven",
+    "kind": "motion",
+    "title": "Common raven",
+    "author": "Virtual Museums of Małopolska",
+    "licence": "CC0-1.0",
+    "source": "https://sketchfab.com/3d-models/ec9c0ac738fd4495af334ea2092e8d89",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Key",
+    "kind": "motion",
+    "title": "Key",
+    "author": "eucocker",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/a4aca11a2259462f8735a60eead33962",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Snake",
+    "kind": "motion",
+    "title": "Snake sculpture",
+    "author": "JimmyGun",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/2b0c944a3f154ba58cc124ddabd8c806",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Owl",
+    "kind": "motion",
+    "title": "Common Barn Owl",
+    "author": "Innovation Studio",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/19c989a6681145bc999c332699eb852e",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Lion",
+    "kind": "motion",
+    "title": "Seated Lion - Ready to Unity HDRP",
+    "author": "karlwirbelwind",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/c2491d01807640a48a893207528f65ee",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Crown",
+    "kind": "motion",
+    "title": "Golden crown",
+    "author": "Pieter Ferreira",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/5689a9525a2c425d93f7d483b93d8cfa",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Butterfly",
+    "kind": "motion",
+    "title": "Melitaea britomartis",
+    "author": "Digital Archive of Natural History (DiNArDa)",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/20a41658fa284141815977b277a08520",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  },
+  {
+    "id": "Menu/Hourglass",
+    "kind": "motion",
+    "title": "Hourglass",
+    "author": "Kirill1991",
+    "licence": "CC-BY-4.0",
+    "source": "https://sketchfab.com/3d-models/5e6cfe2d5543419dad355550c01f79d0",
+    "changes": "15,000 points of its surface, drawn as lights on the start screen (Tools/menu/bake.py).",
+    "files": []
+  }
+]
