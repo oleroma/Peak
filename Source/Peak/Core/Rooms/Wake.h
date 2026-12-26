@@ -271,6 +271,16 @@ inline void WakeOffice(RoomKit& r)
 	{
 		r.Put("Interior/PapersLoose", at[0], at[1], Way::South, at[2]);
 	}
+	// What people let go of on the way out, across the middle of the floor. Nothing here stops anyone.
+	r.Put("Interior/OfficeDrift", RoomKit::Turned(r.At(560, -640, RoomKit::Ground, Way::East), {0, 0, 0}, 0.5), {1, 1, 1}, {0.7, 1, 1});
+	r.Put("Interior/CeilingPanelBroken", 470, -690, Way::East, 60);
+	r.Put("Interior/PcTower", RoomKit::Tipped(r.At(520, -770, 10, Way::North, 35), 90));
+	r.Put("Interior/CableSpill", 480, -800, Way::East, 20);
+	r.Put("Interior/ClothesHeap", 300, -760, Way::East, 130);
+	r.Put("Interior/Handbag", 236, -560, Way::East, 40);
+	r.Put("Interior/ShoeLost", 330, -640, Way::East, 200);
+	r.Put("Interior/BinderRow", RoomKit::Tipped(r.At(640, -680, 12, Way::East, 50), 80));
+	r.Put("Interior/PhoneDesk", 420, -600, Way::East, 70);
 	r.CeilingLamp("Interior/LightPanel60", 570, -746, false, 0, 56, 56);
 	r.CeilingLamp("Interior/LightPanel60", 250, -1000, false, 0, 56, 56);
 	r.Below("Interior/VentCeiling", 330, -560);

@@ -361,7 +361,7 @@ inline void OfficeLanding(RoomKit& r)
 	look.Floor = "FloorTerrazzo";
 	look.Ceiling = "CeilingWhite";
 	r.Room(400, 430, 1200, 800, look);
-	look.Walls = "PanelOak";
+	look.Walls = "PanelWalnut";
 	r.Room(400, 400, 1200, 430, look);
 	LineWindows(r, Way::South, 400, 800, "PaintOffice");
 	OfficeWindow(r, 1175, 510, Way::South, 0.7);

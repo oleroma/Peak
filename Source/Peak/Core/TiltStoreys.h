@@ -237,7 +237,7 @@ inline void CityLayout::BuildCrackStorey()
 	AddBentRoom(K, room, kit, 910);
 	WalkThrough(room, K, false, -30);
 	Rooms::FurnishCedar9(kit);
-	Rooms::CoverCracks(kit, Joints, K, [](double, double y) { return y < 0 ? Rooms::Cover::None : Rooms::Cover::Boards; });
+	Rooms::CoverCracks(kit, Joints, K, [](double x, double y) { return x > 380 && y < 0 ? Rooms::Cover::None : Rooms::Cover::Boards; });
 	WalkTilted(K);
 }
 

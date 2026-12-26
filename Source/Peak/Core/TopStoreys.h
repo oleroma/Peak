@@ -77,6 +77,8 @@ inline void CityLayout::BuildTopStoreys()
 	AddWall(g, true, 0, -1175, -426);
 	AddWall(g, true, 824, 6, 700, {{420, 210}});
 	AddWall(g, false, 700, 830, 1175);
+	RoomKit school = KitFor(Region::Wreck, 16);
+	Rooms::FurnishCedar16(school);
 	WalkTilted(16);
 
 	// 15: a gym. Through the changing rooms, or through the hall and the room with the mirrors.
@@ -93,6 +95,8 @@ inline void CityLayout::BuildTopStoreys()
 	AddCollapse(g, {120, -769, 0}, {380, -380, 0}, 1501);
 	AddCollapse(g, {120, -370, 0}, {380, 40, 0}, 1502);
 	AddFire(g.ToWorld({90, -420, 0}), 60);
+	RoomKit gym = KitFor(Region::Wreck, 15);
+	Rooms::FurnishCedar15(gym);
 	WalkTilted(15);
 	Stage = Moment::Always;
 }

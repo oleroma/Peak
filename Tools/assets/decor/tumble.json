@@ -207,27 +207,64 @@
   ["BikeExercise", 172, 546, 359], ["SofaTwo", -17, 491, 6], ["WardrobeShut", 171, 823, 260], ["BedSingle", 221, 1048, 89],
   ["Treadmill", -258, 483, 273], ["SuitcaseShut", 1056, 879, 11], ["CartonBox", 1002, 869, 353], ["WashingMachine", 1093, 935, 93],
   ["ArmchairCosy", 1035, 1108, 103]]},
- "Cedar9Room": {"storey": 9, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-330, 985], [-20, 850], [290, 715]], 42]], "things": [
-  ["SofaGrey", -13, 636, 346], ["DeskHome", -199, 688, 338], ["ChairDesk", 172, 860, 73], ["BookcaseLow", 141, 602, 69],
-  ["LampFloor", -124, 794, 349], ["CoffeeTableWood", -221, 830, 329], ["ArmchairCosy", 142, 968, 58]]},
- "Cedar5Room": {"storey": 5, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-300, 640], [-215, 695], [190, 965], [300, 1010]], 42]], "things": [
-  ["NightstandHotel", 228, 794, 26], ["LampBedside", 236, 792, 6, 50.0], ["ArmchairCosy", 129, 760, 34], ["LampFloor", 44, 754, 30],
-  ["DresserWide", 49, 1041, 121]]},
- "Cedar4Room": {"storey": 4, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-350, -750], [0, -850], [350, -945]], 42]], "things": [
-  ["ExamCouch", 80, -1080, 343], ["StoolClinic", 187, -992, 349], ["TrolleyDrawers", 52, -956, 355], ["CabinetMedicine", 254, -819, 60],
-  ["LampFloor", -36, -931, 337], ["BasinCabinet", -182, -990, 353], ["ChairVisitor", 232, -705, 83]]},
- "Cedar4Desk": {"storey": 4, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-200, 785], [180, 840], [520, 890]], 42]], "things": [
-  ["DeskBench", 322, 758, 14], ["ChairOffice", 145, 695, 22], ["CabinetFiles", 437, 823, 189], ["MonitorOff", 443, 828, 103, 75.0],
-  ["SofaTwo", 317, 1007, 188], ["ParcelStack", 71, 672, 188]]},
- "Cedar3Room": {"storey": 3, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-350, 940], [-45, 830], [280, 715]], 42]], "things": [
-  ["SofaGrey", 0, 619, 341], ["CoffeeTableWood", 183, 866, 81], ["BookcaseTall", -214, 689, 339], ["LampFloor", -127, 722, 338],
-  ["ArmchairCosy", 87, 947, 75], ["MediaCabinet", 17, 908, 165]]},
- "Cedar2Room": {"storey": 2, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-690, -880], [-800, -545], [-940, -250]], 42]], "things": [
-  ["BenchWork", -588, -540, 109], ["ShelfSpares", -581, -719, 16], ["CrateGreenOpen", -690, -390, 119], ["DrumsFallen", -799, -721, 116],
-  ["GeneratorSmall", -669, -647, 112], ["ToolboxMetal", -693, -552, 108]]},
- "Cedar7Bed": {"storey": 7, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-330, 745], [10, 830], [350, 915]], 42]], "things": [
-  ["BedDoubleMessy", -151, 1000, 181], ["Nightstand", 299, 782, 106], ["LampBedside", 288, 778, 134, 52.0], ["DresserWide", 153, 691, 17],
-  ["ArmchairCosy", 157, 987, 91], ["SideTableWood", 6, 732, 23]]},
- "Cedar7Side": {"storey": 7, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.25, "lanes": [[[[-1000, -420], [-950, -170], [-950, 60]], 42]], "things": [
-  ["ConsoleTable", -1079, -258, 265], ["ShoeRack", -875, -262, 89]]}
+ "Cedar9Room": {"storey": 9, "corner": [-260.0, -230.0], "size": [520, 460], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[-300.0, -25], [300.0, -25]], 42]], "room": [[-20, 850, 22], -24, -12, 0, [0, 0, 0]], "as_storey": true, "things": [
+  ["!SofaGrey", 91, -186, 0], ["!DeskHome", -95, -213, 0], ["ChairDesk", 183, 78, 78], ["!BookcaseLow", 240, -155, 90],
+  ["!LampFloor", 149, 163, 90], ["CoffeeTableWood", -133, -123, 6], ["!BookcaseTall", 137, 80, 90], ["LaptopOpen", -44, -142, 176]]},
+ "Cedar5Room": {"storey": 5, "corner": [-235.0, -215.0], "size": [470, 430], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[-275.0, -30], [275.0, -30]], 42]], "room": [[-20, 850, 24], 34, -10, 0, [0, 0, 0]], "as_storey": true, "things": [
+  ["!NightstandHotel", 168, -178, 0], ["LampBedside", 176, -180, 6, 50.0], ["!ArmchairHotel", 80, -140, 0], ["SuitcaseOpen", 189, 92, 94],
+  ["!LuggageRack", -2, -158, 0]]},
+ "Cedar4Room": {"storey": 4, "corner": [-270.0, -225.0], "size": [540, 450], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[-310.0, -32], [310.0, -32]], 42]], "room": [[0, -830, 26], -16, -13, 0, [0, 0, 0]], "as_storey": true, "things": [
+  ["!ExamCouch", 142, -210, 0], ["StoolClinic", 188, -107, 85], ["!CabinetMedicine", -9, -171, 0], ["!TrolleyDrawers", 225, 69, 90],
+  ["!BasinCabinet", 112, -91, 180], ["ChairVisitor", -104, -153, 12], ["DripStand", 224, 141, 88]]},
+ "Cedar4Desk": {"storey": 4, "corner": [-280.0, -210.0], "size": [560, 420], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[-320.0, -30], [320.0, -30]], 42]], "room": [[180, 860, 22], 8, 0, -12, [0, 0, 0]], "as_storey": true, "things": [
+  ["!DeskBench", 148, -147, 0], ["ChairOffice", -56, -153, 14], ["!CabinetFiles", 29, -172, 0], ["MonitorOff", 251, -135, 85],
+  ["!SofaTwo", 221, 108, 90], ["ParcelStack", -163, -146, 8]]},
+ "Cedar3Room": {"storey": 3, "corner": [-260.0, -220.0], "size": [520, 440], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[-300.0, -30], [300.0, -30]], 42]], "room": [[-45, 850, 24], -20, 9, 0, [0, 0, 0]], "as_storey": true, "things": [
+  ["!SofaGrey", 118, -195, 0], ["CoffeeTableWood", 202, 90, 101], ["!BookcaseTall", -79, -203, 0], ["!LampFloor", -130, -110, 0],
+  ["!MediaCabinet", 129, 110, 90], ["CushionA", -35, -160, 355]]},
+ "Cedar2Room": {"storey": 2, "corner": [-230.0, -260.0], "size": [460, 520], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[17, -300], [17, 300]], 42]], "room": [[-800, -560, 24], 24, 0, -12, [0, 0, 0]], "as_storey": true, "things": [
+  ["!BenchWork", 210, -143, 90], ["!ShelfSpares", 112, -168, 90], ["CrateGreenOpen", 160, 69, 92], ["!GeneratorSmall", 92, -57, 90],
+  ["ToolboxMetal", 188, -13, 92], ["CrateGreen", -94, -202, 359]]},
+ "Cedar7Bed": {"storey": 7, "corner": [-280.0, -230.0], "size": [560, 460], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[-320.0, -32], [320.0, -32]], 42]], "room": [[10, 850, 26], 14, -13, 0, [0, 0, 0]], "as_storey": true, "things": [
+  ["!BedDoubleMessy", 173, 122, 90], ["!Nightstand", 219, -205, 0], ["LampBedside", 231, -203, 186, 52.0], ["!DresserWide", 167, -155, 0],
+  ["!WardrobeOpen", -78, -210, 0], ["ArmchairCosy", -223, -161, 355]]},
+ "Cedar7Side": {"storey": 7, "corner": [-118.0, -210.0], "size": [236, 420], "down": [0.2859, -0.2702, -0.9194], "jolt": 0.2, "lanes": [[[[35, -250], [35, 250]], 42]], "room": [[-985, -170, 4], 0, 6, -13, [0, 0, 0]], "as_storey": true, "things": [
+  ["ShoesMen", -39, -160, 14], ["CushionA", -74, -131, 3]]},
+ "Cedar16": {"storey": 16, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.137, -0.107, -0.985], "jolt": 1.3, "lanes": [[[[-620, -960], [-220, -600], [-220, 200], [180, 200], [300, 300]], 42], [[[-220, -330], [300, -330], [300, -560], [700, -790], [900, -800], [980, -300]], 42], [[[-100, 20], [-100, 330], [-330, 130]], 42], [[[-930, 60], [-930, 400], [-1000, 700], [-1000, 980], [700, 980]], 42], [[[-25, 700], [-25, 980]], 42], [[[780, 420], [930, 420]], 42]], "things": [
+  ["DeskSchool", 571, -1122, 346], ["ChairCanteen", 718, -1089, 6], ["ChairCanteen", 758, -1025, 101], ["DeskSchool", 667, -967, 102],
+  ["ChairCanteen", 738, -933, 95], ["ChairCanteen", 441, -1132, 350], ["DeskSchool", 553, -1038, 8], ["ChairCanteen", 744, -681, 102],
+  ["ChairCanteen", 349, -1125, 354], ["DeskSchool", 572, -919, 76], ["ChairCanteen", 444, -1046, 355], ["ChairCanteen", 712, -866, 352],
+  ["DeskSchool", 222, -1115, 12], ["ChairCanteen", 328, -1048, 351], ["ChairCanteen", 741, -546, 102], ["DeskHome", 401, -1003, 358],
+  ["ChairDesk", 664, -624, 84], ["TvCart", 490, -896, 188], ["BookcaseLow", 88, -1144, 357], ["WasteBin", 705, -1137, 7],
+  ["Globe", 670, -1093, 347], ["Backpack", 749, -619, 78], ["DeskSchool", 289, 431, 89], ["ChairCanteen", 310, 188, 270],
+  ["ChairCanteen", 226, 398, 80], ["DeskSchool", 64, 286, 2], ["ChairCanteen", 350, 505, 90], ["ChairCanteen", 222, 339, 0],
+  ["DeskSchool", 287, 622, 103], ["ChairCanteen", 161, 307, 260], ["ChairCanteen", 348, 428, 89], ["DeskSchool", 163, 442, 266],
+  ["ChairCanteen", 230, 514, 85], ["ChairCanteen", 63, 355, 260], ["DeskHome", 136, 623, 187], ["ChairDesk", 92, 428, 276],
+  ["Backpack", 357, 177, 2], ["JacketChair", 351, 656, 92], ["BookcaseLow", -38, 373, 267], ["WasteBin", 351, 234, 85],
+  ["DeskSchool", -440, 358, 96], ["ChairCanteen", -515, 320, 0], ["ChairCanteen", -536, 378, 10], ["DeskSchool", -436, 498, 83],
+  ["ChairCanteen", -577, 282, 177], ["ChairCanteen", -654, 287, 4], ["DeskSchool", -518, 502, 102], ["ChairCanteen", -640, 346, 354],
+  ["ChairCanteen", -766, 294, 10], ["DeskSchool", -456, 652, 77], ["ChairCanteen", -592, 449, 97], ["ChairCanteen", -826, 300, 1],
+  ["DeskHome", -698, 380, 2], ["ChairDesk", -665, 487, 82], ["Backpack", -710, 322, 349], ["CoatRack", -553, 644, 79],
+  ["WasteBin", -497, 268, 87], ["TableMeeting", 1015, 102, 359], ["ChairConference", 1110, 287, 101], ["ChairConference", 1016, 211, 97],
+  ["ChairConference", 1111, 389, 88], ["BookcaseTall", 1123, 222, 173], ["BookcaseTall", 1035, 340, 100], ["SofaTwo", 1137, 552, 87],
+  ["WaterCooler", 943, 191, 274], ["CoffeeTableRound", 903, 282, 280], ["CabinetFiles", 1028, 521, 80], ["PrinterFloor", 1015, 417, 0],
+  ["SeatRow3", 1048, 879, 8], ["SeatRow3", 1052, 1023, 177], ["LockersShut", 899, 831, 3], ["LockersOpen", 1093, 1109, 84],
+  ["VendingMachine", 893, 921, 355], ["CoatRack", 750, 877, 6], ["BenchHall", 795, 880, 265], ["Backpack", 682, 847, 4],
+  ["CartonBox", 1110, 841, 84], ["BenchHall", -87, -1129, 347], ["LockersShut", -31, -953, 93], ["LockersShut", -204, -1118, 8],
+  ["BookcaseLow", -131, -993, 80], ["CartonBox", -79, -1056, 95], ["Backpack", -311, -1136, 352]]},
+ "Cedar15": {"storey": 15, "corner": [-1200, -1200], "size": [2400, 2400], "down": [0.137, -0.107, -0.985], "jolt": 1.3, "lanes": [[[[-620, -800], [-300, -640], [-100, -230], [180, -200], [980, -200], [980, 700], [980, 980]], 42], [[[180, -200], [500, 60], [980, 200]], 42], [[[-600, -60], [-600, 250], [-500, 560], [-250, 560], [0, 500], [100, 220], [100, 60]], 42], [[[-450, -960], [750, -960], [980, -300]], 42], [[[-900, 650], [-900, 980], [980, 980]], 42]], "things": [
+  ["Treadmill", -441, 154, 358], ["Treadmill", -411, 358, 7], ["Treadmill", -689, 142, 358], ["BikeExercise", -520, 123, 181],
+  ["BikeExercise", -810, 118, 261], ["BikeExercise", -818, 216, 0], ["CableMachine", -1003, 70, 356], ["BenchPress", -726, 510, 184],
+  ["WeightTree", -667, 326, 189], ["DumbbellRack", -477, 687, 79], ["StepBox", -419, 695, 86], ["BallGym", -749, 329, 271],
+  ["BallGym", 320, 357, 359], ["BallGym", 325, 432, 82], ["StepBox", 250, 369, 97], ["StepBox", 342, 526, 79],
+  ["StepBox", 170, 399, 355], ["WeightPlate", 245, 437, 90], ["Kettlebell", 364, 636, 90], ["SpeakerStack", 265, 516, 81],
+  ["BenchPress", -571, -1140, 4], ["WeightTree", -729, -1108, 3], ["Barbell", -875, -1120, 358], ["WeightPlate", -510, -908, 96],
+  ["WeightPlate", -535, -975, 88], ["Kettlebell", -724, -1153, 10], ["StepBox", -578, -907, 86], ["LockersOpen", 161, -1097, 80],
+  ["LockersShut", 23, -1112, 11], ["LockersShut", 143, -857, 86], ["BenchHall", -98, -1137, 6], ["SportsBag", -70, -1056, 13],
+  ["TowelDropped", -226, -1129, 12], ["ShoesSport", 50, -1140, 262], ["ShowerCabin", 557, -1120, 82], ["ShowerCabin", 333, -1146, 6],
+  ["BasinCabinet", 397, -1123, 281], ["LaundryBasket", 562, -1030, 181], ["SofaTwo", 1052, -1113, 10], ["VendingMachine", 850, -1164, 1],
+  ["CoffeeTableRound", 1024, -960, 95], ["SeatRow3", 1130, -755, 85], ["BarFridge", 1077, -851, 173], ["WaterCooler", 1102, -962, 84],
+  ["SportsBag", 917, -1126, 90], ["DumbbellRack", 859, -1074, 4], ["Dumbbell", 1099, -1151, 357], ["Dumbbell", 998, -1155, 355],
+  ["WeightPlate", 941, -960, 355], ["BikeExercise", 1077, 979, 351], ["Treadmill", 743, 879, 273], ["SportsBag", 1096, 861, 357],
+  ["BenchHall", 941, 1074, 168], ["CartonBox", 902, 866, 280]]}
 }
