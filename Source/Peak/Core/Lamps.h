@@ -138,6 +138,15 @@ inline ShadeLamp LampIn(const Placed& place)
 			lamp.Along = place.At.X;
 			at.y = 3.5; // the glass is at 2.3
 		}
+		else if (id == "Interior/Aquarium")
+		{
+			lamp.Light.Form = LampLight::Shape::Panel;
+			lamp.Light.Width = 58.0;
+			lamp.Light.Length = 116.0;
+			lamp.Down = place.At.Y;
+			lamp.Along = place.At.X;
+			at.y = 45.0; // the glass is at 42.8 and the rim of the cabinet at 44.8
+		}
 		lamp.Light.Reach = model->Light.Reach > 0.0 ? model->Light.Reach : lamp.Light.Reach;
 		lamp.Light.Colour = model->Light.Colour;
 		lamp.At = place.At.ToWorld({at.x * place.Scale.x, at.y * place.Scale.y, at.z * place.Scale.z});
