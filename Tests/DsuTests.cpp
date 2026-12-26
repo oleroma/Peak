@@ -389,6 +389,16 @@ static Evenness Turned(bool even, double sampleMs, double burstMs, double drift,
 		}
 	}
 	out.LateMs = late / (pictures * .75) / 90.0 * 1000.0;
+	// The hand stops. What was taken to go on is made up for by then.
+	const double stops = 100.0 + std::max(12.0, floor - 100.0);
+	for (int i = 1; i <= 600; ++i)
+	{
+		flow.Feed({{0, 0, 0}, {0, 1, 0}, .001}, stops + i * .001);
+		if (i % 10 == 0)
+		{
+			flow.Play(stops + i * .001, [&](const MotionSample& s, bool) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
+		}
+	}
 	flow.Play(1000.0, [&](const MotionSample& s, bool) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
 	out.Lost = std::fabs((count - 1) * sampleMs * .09 - turned);
 	GyroTuning::Even.Reset();

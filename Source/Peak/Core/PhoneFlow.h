@@ -15,7 +15,7 @@ namespace PeakCore
 namespace GyroTuning
 {
 inline TunedSwitch Even{"Gyro", "Phone: even out", true, "Plays the phone's motion as evenly as your hand made it, a few thousandths of a second later. Off: as it arrives, at once and in bursts."};
-inline Tuned MostHeld{"Gyro", "Phone: waits at most", 45.0, 5.0, 120.0, 5.0, "ms", "With a poor connection more is smoother, and later."};
+inline Tuned MostHeld{"Gyro", "Phone: waits at most", 25.0, 5.0, 120.0, 5.0, "ms", "With a poor connection more is smoother, and later."};
 }
 
 class PhoneFlow
