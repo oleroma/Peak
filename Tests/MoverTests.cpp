@@ -264,7 +264,7 @@ struct Straight final : BrickEngine
 	void Forget(int) override {}
 };
 
-/** What a model makes of his way fits on both ends, and without a useful answer he goes on by his takes. */
+/** What a model makes moves him all the time and fits on both ends. Without a useful answer he goes on by his takes. */
 static void TestMadeMovement()
 {
 	std::printf("made by a model\n");
@@ -294,9 +294,9 @@ static void TestMadeMovement()
 				shakes[climbs] = he.Shook;
 				continue;
 			}
-			EXPECT(model.Asked > 2);
-			EXPECT(kind == Straight::Kind::Good ? made > 100 : made == 0);
-			EXPECT(std::isfinite(he.Shook) && he.Shook < std::max(shakes[climbs], 4.0) + 1.0);
+			EXPECT(model.Asked > 1);
+			EXPECT(kind == Straight::Kind::Good ? made > 280 : made == 0);
+			EXPECT(std::isfinite(he.Shook) && he.Shook < std::max(shakes[climbs], 4.0) + (kind == Straight::Kind::Good ? 1.0 : 2.5)); // from standing still to a run, once nothing came
 			EXPECT(he.Broken < .5);
 			EXPECT(he.Lowest > plain[climbs] - 6.0); // the tip of a foot past the edge of a step
 			EXPECT(he.Moves.PlaceOf(TakeJoints::Hip).z > 60.0);

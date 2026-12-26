@@ -59,5 +59,6 @@ private:
 
 	UPROPERTY() TArray<TObjectPtr<APeakCharacter>> Men;
 	TArray<double> GoneFor;
+	static inline double Loads = 0.0; // so long the model has not been there, in seconds
 	UPROPERTY() TObjectPtr<UStaticMesh> Cube;
 };

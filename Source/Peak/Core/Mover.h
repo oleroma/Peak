@@ -134,9 +134,14 @@ public:
 			Levels = 0.0;
 		}
 
-		// Three answers of no use, and he goes by takes for a while.
-		Alone = Fails >= 3 ? 2.0 : std::max(Alone - dt, 0.0);
-		Fails = Fails >= 3 ? 0 : Fails;
+		// Only if the model says nothing useful for this long, he goes by takes for a while.
+		Stuck = Model && Started && !in.Over && (Plays == 0 || At > Reel(Plays).Of(At).End() - 2) ? Stuck + dt : 0.0;
+		Alone = Stuck > 1.5 && Alone <= 0.0 ? 2.0 : std::max(Alone - dt, 0.0);
+		if (Alone > 0.0)
+		{
+			Stuck = 0.0;
+			Drop();
+		}
 		if (Model)
 		{
 			// How high it goes where he will be when the next movement ends, seen past single steps.
@@ -257,8 +262,8 @@ private:
 		}
 		return away * Rounds < 0.0 ? away + 360.0 * Rounds : away;
 	}
-	/** How many frames lie between how he is and what he is to reach. Hurrying up a stair he has to know sooner. */
-	int Leads() const { return Hurry > 1.15 ? 17 : 28; }
+	/** How many frames lie between how he is and what he is to reach. Hurrying up a stair he has to know sooner, and standing one answer lasts long. */
+	int Leads() const { return Hurry > 1.15 || Ducks ? 17 : Waiting ? 52 : 28; }
 	const Takes& Reel(int number) const { return number > 0 ? Reels[number - 1] : *All; }
 	void Drop()
 	{
@@ -352,51 +357,11 @@ private:
 		const Takes& now = Reel(Plays);
 		const bool ends = At < 0.0 || At > now.Of(At).End() - 4;
 		const bool nowhere = Length(wish.At[2]) < 8.0;
-		if (Asked >= 0 && news && (nowhere || ((wish.Needs ^ Needs) & Takes::Crouched) != 0))
+		if (Model && Alone <= 0.0 && At >= 0.0)
 		{
-			Drop(); // he does not wait for a way that he no longer goes
-		}
-		if (Asked >= 0)
-		{
-			if (!Answer)
-			{
-				Answer = Model->Answered(Asked);
-				Waits += dt;
-				if (Answer)
-				{
-					Waited += (std::min(Waits, .25) - Waited) * (Waits > Waited ? .5 : .1);
-				}
-			}
-			if (!Answer && Waits > .45)
-			{
-				++Fails;
-				Drop(); // too late to be of use
-			}
-			if (Answer && At < AskedFrom - 2.0)
-			{
-				return; // it begins where he is not yet
-			}
-			if (Answer)
-			{
-				const std::shared_ptr<const BrickAnswer> answer = Answer;
-				Answer.reset();
-				Asked = -1;
-				if (Splice(*answer))
-				{
-					Fails = 0;
-					return;
-				}
-				++Fails;
-			}
-			else if (!ends)
-			{
-				return;
-			}
-			else
-			{
-				++Fails;
-			}
-			Drop();
+			Waiting = nowhere && std::fabs(wish.YawDeg[2]) < 12.0;
+			SearchMade(in, wish, news);
+			return;
 		}
 		const bool rests = At >= 0.0 && (now.Of(At).Is & Takes::Resting) != 0;
 		if (!ends && !news && nowhere && rests && std::fabs(wish.YawDeg[2]) < 12.0)
@@ -412,13 +377,7 @@ private:
 				return;
 			}
 		}
-		// As NVIDIA uses the model: what it made is played nearly to its end, and only then it is asked how he goes on.
-		if (!ends && !news && !nowhere && Model && Alone <= 0.0 && Plays > 0 && Hurry <= 1.15 &&
-			now.Of(At).End() - 4 - At > 10.0 + Waited * Takes::Rate * Paced)
-		{
-			return;
-		}
-		if (Since < (Changed ? .0 : Model && Alone <= 0.0 && !news && !nowhere ? (Hurry > 1.15 ? .1 : .27) : news ? .15 : .1) && !ends)
+		if (Since < (Changed ? .0 : news ? .15 : .1) && !ends)
 		{
 			return;
 		}
@@ -428,19 +387,6 @@ private:
 		Faced = in.FaceDeg;
 		double cost = 0.0, stays = 0.0;
 		const int best = All->Best(wish, now, At, cost, stays);
-		Refused = false;
-		// Turning on the spot and going down or up go by takes, which begin at once.
-		const bool ducks = best >= 0 && At >= 0.0 && ((All->Of(best).Is ^ now.Of(At).Is) & Takes::Crouched) != 0;
-		if (best >= 0 && Model && At >= 0.0 && !ends && !nowhere && !ducks && in.Limps == 0 && Alone <= 0.0 && AskFor(wish, best))
-		{
-			Changed = false;
-			return;
-		}
-		if (Refused && Plays > 0 && !ends && !news)
-		{
-			Since = Hurry > 1.15 ? .05 : .22; // others are served first, and there is still some way to play
-			return;
-		}
 		if (best < 0 || (cost > stays * .8 - .15 && !ends) || (Plays == 0 && At >= 0.0 && !ends && &All->Of(best) == &All->Of(At) && std::fabs(best - At) < 9.0))
 		{
 			Changed = false;
@@ -449,6 +395,59 @@ private:
 		Goes = best;
 		GoesOn = 0;
 		Changed = false;
+	}
+
+	/** The same for somebody whom the model moves, whatever he does. What it made last goes on until the next is there. */
+	void SearchMade(const MoverInput& in, const Takes::Wish& wish, bool news)
+	{
+		const double left = Plays > 0 ? Reel(Plays).Of(At).End() - 4 - At : 0.0;
+		if (Asked >= 0 && news && ((wish.Needs ^ Needs) & Takes::Crouched) != 0)
+		{
+			Drop(); // he does not wait for what he no longer wants
+		}
+		if (Asked >= 0)
+		{
+			Waits += Answer ? 0.0 : LastDt;
+			Answer = Answer ? Answer : Model->Answered(Asked);
+			if (Answer ? At < AskedFrom - 2.0 && left > 0.0 : Waits < 1.5)
+			{
+				return; // not made yet, or it begins where he is not yet
+			}
+			if (Answer)
+			{
+				Waited += (std::min(Waits, .25) - Waited) * (Waits > Waited ? .5 : .1);
+				const std::shared_ptr<const BrickAnswer> answer = Answer;
+				Answer.reset();
+				Asked = -1;
+				if (Splice(*answer, Fails > 1))
+				{
+					Fails = 0;
+					return;
+				}
+			}
+			++Fails;
+			Drop();
+		}
+		// As NVIDIA uses the model: what it made is played nearly to its end, and only then it is asked how he goes on.
+		else if (!news && !Changed && Plays > 0 && (Hurry > 1.15 ? Since < .1 && left > 0.0 : left > 10.0 + Waited * Takes::Rate * Paced))
+		{
+			return;
+		}
+		else if (Since < (Changed ? .0 : Refused ? .05 : .1))
+		{
+			return;
+		}
+		Since = 0.0;
+		Needs = wish.Needs;
+		Wanted = in.Wants;
+		Faced = in.FaceDeg;
+		double cost = 0.0, stays = 0.0;
+		const int best = All->Best(wish, Reel(Plays), At, cost, stays);
+		// Down and up again he goes quickly.
+		Ducks = best >= 0 && ((All->Of(best).Is ^ Reel(Plays).Of(At).Is) & Takes::Crouched) != 0;
+		Changed = !(best >= 0 && AskFor(wish, best));
+		AskedHurry = Ducks ? 1.5 : AskedHurry;
+		Ducks = false;
 	}
 
 	/** Has the way made from how he is in a moment to that frame of the takes and a little further on. */
@@ -520,6 +519,11 @@ private:
 			AskedLean += (joints[TakeJoints::Neck1].x - joints[TakeJoints::Hip].x) / Looked;
 			AskedHigh += joints[TakeJoints::Hip].z / Looked;
 		}
+		Bends = 1.0;
+		for (const RootedPose& pose : poses)
+		{
+			Bends = std::min(Bends, (pose.Pose.Turns[TakeJoints::Spine2] * Vec3{0, 0, 1}).z);
+		}
 		Question.emplace(*All, poses);
 		const int tokens = (Leads() + 7) / 4;
 		Asked = Model->Ask(Question->Question(tokens, tokens));
@@ -527,7 +531,7 @@ private:
 		Waits = 0.0;
 		AskedSlope = climbs;
 		AskedHurry = Hurry;
-		AskedIs = to.Is & ~Takes::Resting;
+		AskedIs = Waiting ? to.Is : to.Is & ~Takes::Resting;
 		Refused = Asked < 0;
 		return !Refused;
 	}
@@ -617,10 +621,10 @@ private:
 		}
 	}
 	/** Goes over to what the model made. */
-	bool Splice(const BrickAnswer& answer)
+	bool Splice(const BrickAnswer& answer, bool any)
 	{
 		const std::vector<RootedPose> made = Question->Movement(answer);
-		if (made.size() < 20 || Question->Off(made) > 60.0)
+		if (made.size() < 20 || (Question->Off(made) > 60.0 && !any))
 		{
 			return false;
 		}
@@ -661,7 +665,7 @@ private:
 		const double most = std::min(38.0 + .11 * length * Takes::Rate / static_cast<double>(made.size() - 4) + (AskedSlope > .1 ? 15.0 : 0.0), 64.0);
 		for (const auto& high : highs)
 		{
-			if (std::max(high[0], high[1]) > most)
+			if (std::max(high[0], high[1]) > most && !any)
 			{
 				return false;
 			}
@@ -669,7 +673,7 @@ private:
 		// And nobody bends down so far while he goes.
 		for (const RootedPose& pose : made)
 		{
-			if ((pose.Pose.Turns[TakeJoints::Spine2] * Vec3{0, 0, 1}).z < .4)
+			if ((pose.Pose.Turns[TakeJoints::Spine2] * Vec3{0, 0, 1}).z < std::min(.4, Bends - .15) && !any)
 			{
 				return false;
 			}
@@ -1382,6 +1386,9 @@ private:
 	double OnSteps = 0.0, Evens = 0.0;
 	double Slopes[2] = {};       // of the ground that they were made for
 	int Fails = 0;       // answers in a row that were of no use
+	bool Waiting = false, Ducks = false; // he stays where he is, or goes down or up
+	double Bends = 0.0;  // how upright his back is at the most bent, in what the model is given
+	double Stuck = 0.0;  // so long nothing is left of what was made, in seconds
 	bool Refused = false; // the model has too much to do
 	double Alone = 0.0;  // so long he does not ask, in seconds
 	double Rounds = 0.0; // the side by which he turns round

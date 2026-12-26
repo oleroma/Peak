@@ -444,7 +444,7 @@ void APeakHud::DrawPlay(Sheet& Page, const APeakPlayerController& Controls, cons
 		}
 		Page.Write(PeakHudStyle::Text(APeakPlayground::Describe()), Page.Width * 0.5, Screens::Margin, 40.0, Screens::Ink, 0.5);
 		const bool bKeys = Controls.GetHands().Pad == InputDevice::Keyboard;
-		Page.Write(bKeys ? "H changes the movement.  N slows time down.  F2 has every polish step by itself." : "Up on the pad changes the movement.  L1 and Share have slow motion and every polish step.", Page.Width * 0.5, Screens::Margin + 52.0, 22.0, Screens::Quiet, 0.5);
+		Page.Write(bKeys ? "H turns our polish off and on.  N slows time down.  F2 has every polish step by itself." : "Up on the pad turns our polish off and on.  L1 and Share have slow motion and every polish step.", Page.Width * 0.5, Screens::Margin + 52.0, 22.0, Screens::Quiet, 0.5);
 	}
 }
 

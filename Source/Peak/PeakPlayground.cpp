@@ -20,6 +20,7 @@ namespace PeakPlaygroundDetail
 {
 const FVector Middle(0.0, 0.0, 40000.0); // far above the roofs, where nothing of the city is in the way
 constexpr double ReplaceSeconds = 4.0;
+constexpr double LoadSeconds = 25.0; // it takes about 6
 
 FVector FeetOf(const APeakCharacter& Character)
 {
@@ -149,6 +150,7 @@ void APeakPlayground::Build()
 	Men.SetNum(Count);
 	GoneFor.Init(PeakPlaygroundDetail::ReplaceSeconds - 1.0, Count);
 	Cheats::GameSpeed.Reset();
+	Loads = 0.0;
 }
 
 void APeakPlayground::SendMan(int32 Index)
@@ -184,7 +186,10 @@ void APeakPlayground::Tick(float DeltaSeconds)
 	{
 		UGameplayStatics::SetGlobalTimeDilation(this, static_cast<float>(Cheats::GameSpeed.Now()));
 	}
-	for (int32 Index = 0; Index < Men.Num(); ++Index)
+	// Nobody comes before the model can move him.
+	Loads = FPeakBricks::Get() ? 0.0 : Loads + DeltaSeconds;
+	const bool bLoading = Loads > 0.0 && Loads < PeakPlaygroundDetail::LoadSeconds;
+	for (int32 Index = 0; Index < Men.Num() && !bLoading; ++Index)
 	{
 		const APeakCharacter* const Man = Men[Index];
 		GoneFor[Index] = IsValid(Man) && Man->Body().Alive() && !Man->Body().Dying() ? 0.0 : GoneFor[Index] + DeltaSeconds;
@@ -219,9 +224,9 @@ void APeakPlayground::NextSpeed()
 FString APeakPlayground::Describe()
 {
 	FString Words = UTF8_TO_TCHAR(MotionSwitches::Movement.Text().c_str());
-	if (MotionSwitches::UsesModel() && !FPeakBricks::Get())
+	if (!FPeakBricks::Get())
 	{
-		Words += TEXT(" (not running yet, so this is the old movement)");
+		Words += Loads < PeakPlaygroundDetail::LoadSeconds ? TEXT(" (loading, the invaders come in a moment)") : TEXT(" (does not run here, so this is the old movement)");
 	}
 	if (Cheats::GameSpeed < 0.95)
 	{
@@ -236,10 +241,9 @@ FString APeakPlayground::DescribeMan(const APeakCharacter& Man)
 	{
 		return TEXT("MotionBricks");
 	}
-	// The model is only asked for ways to go. The rest is the old movement whatever is chosen.
-	if (Man.IsClimbing() || Man.GetVelocity().Size2D() < 30.0)
+	if (Man.IsClimbing())
 	{
-		return Man.IsClimbing() ? TEXT("old movement, climbing") : TEXT("old movement, standing");
+		return TEXT("old movement, climbing");
 	}
 	switch (Man.LacksModel())
 	{

@@ -1054,8 +1054,8 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 		Moves.Reset();
 		return;
 	}
-	// Whoever does not ask it any more goes on with his takes.
-	FPeakBricks* const Bricks = MotionSwitches::UsesModel() ? FPeakBricks::Get() : nullptr;
+	// Until it is loaded he goes by his takes.
+	FPeakBricks* const Bricks = FPeakBricks::Get();
 	if (Moves.Asks() != Bricks)
 	{
 		Moves.Use(Bricks);
