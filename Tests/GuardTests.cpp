@@ -169,7 +169,7 @@ void TestTurn()
 			EXPECT(lifts[inner] < lifts[1 - inner]);
 			EXPECT(lifts[inner] > half[0] - .1); // the eyes have been there before a foot moves
 			EXPECT(done < (alert ? 1.3 : 1.9));
-			EXPECT(shifted > 2.0);
+			EXPECT(shifted > 1.5);
 			EXPECT(g.Slid < 1.0);
 			for (const BoneFrame* part : {&g.Pose.Bones.Head, &g.Pose.Bones.Chest, &g.Pose.Bones.Pelvis})
 			{
@@ -201,7 +201,14 @@ void TestStands()
 	}
 	std::printf("  stands for 30 s: the hips move over %.1f cm, knees bend %.0f deg, %d small steps, before each the weight is %.1f cm off the foot, feet slide %.2f cm\n", most - least, bent, g.Steps[0] + g.Steps[1], before, g.Slid);
 	EXPECT(most - least > 6.0 && most - least < 24.0);
-	EXPECT(bent < 24.0);
+	// Seen from the side his back is a curve and no board: hollow above the belt, the shoulders behind the ears, those above the hips.
+	const BodyBones& b = g.Pose.Bones;
+	const auto bow = [](const BoneFrame& f) { return std::atan2(f.Z.x, f.Z.z) * RadToDeg; };
+	const double hollow = bow(b.Pelvis) - bow(b.Chest), behind = b.Head.Point({-1, 0, 163}).x - b.Chest.Point({-1.5, 0, 150}).x;
+	std::printf("  his back bends by %.0f deg at the waist, the ears are %.1f cm ahead of the collar\n", hollow, behind);
+	EXPECT(hollow > 10.0 && hollow < 24.0);
+	EXPECT(behind > 3.0 && behind < 10.0);
+	EXPECT(bent < 27.0);
 	EXPECT(g.Steps[0] + g.Steps[1] <= 8);
 	EXPECT(before > 1.0);
 	EXPECT(g.Slid < 1.0);

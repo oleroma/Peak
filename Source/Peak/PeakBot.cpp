@@ -17,7 +17,7 @@ namespace PeakBotDetail
 {
 constexpr double SearchPace = 0.5;
 constexpr double StoreyHeight = PeakCore::CityLayout::StoreyHeight;
-constexpr double PeekDeg = 28.0;
+constexpr double PeekDeg = 32.0;
 constexpr double SeriousWound = 1.2; // ml/s, a hole that will not close in time by itself
 
 FVector FeetOf(const APeakCharacter& Character)
@@ -2172,17 +2172,27 @@ bool APeakBot::FindPeek(const APeakCharacter& Me, int32 Steps)
 			{
 				continue;
 			}
-			// A bit further behind the edge hides the shoulder as well, if the lean still reaches.
-			const FVector Deeper = Shift - Right * (Side * 14.0);
-			if (LeanNeeded(Me, Side, Deeper) > 0.0)
-			{
-				Shift = Deeper;
-			}
 			const FVector Hip = Me.GetActorLocation();
-			const FVector Way = Shift.GetSafeNormal() * (Shift.Size() + 25.0);
-			if (!IsFloorAhead(Me, Shift) || (Step > 0 && !ClearLine(GetWorld(), Hip, Hip + Way, &Me)))
+			const auto CanStandAt = [&](const FVector& There)
+			{
+				const FVector Way = There.GetSafeNormal() * (There.Size() + 25.0);
+				return IsFloorAhead(Me, There) && (Step == 0 || ClearLine(GetWorld(), Hip, Hip + Way, &Me));
+			};
+			if (!CanStandAt(Shift))
 			{
 				continue;
+			}
+			// As far behind the edge as the lean still reaches out of, or a shoulder shows while the head is hidden.
+			// Barrel is how much further than the eye the gun has to come out, so that it doesn't go through the wall.
+			constexpr double Barrel = 6.0;
+			for (const double Deeper : {35.0, 28.0, 21.0, 14.0, 7.0})
+			{
+				const FVector There = Shift - Right * (Side * Deeper);
+				if (LeanNeeded(Me, Side, There - Right * (Side * Barrel)) > 0.0 && CanStandAt(There))
+				{
+					Shift = There;
+					break;
+				}
 			}
 			PeekSide = Side;
 			PeekSpot = PeakBotDetail::FeetOf(Me) + Shift;
@@ -2229,8 +2239,16 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 			PhaseUntil = FMath::Min(PhaseUntil, Now);
 		}
 		// Back behind the corner after every burst, and never stay out with nothing to shoot.
-		if ((bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
+		if (Lowers > 0.0 || (bBurstDone && !Me.InShock()) || bEmpty || Gun.Reloading() || bWounded || (Now >= PhaseUntil + (InViewTime == LastSense ? 1.5 : 0.0) && !bBursting))
 		{
+			// First the muzzle goes down, then he goes back: otherwise it would catch on the corner.
+			constexpr double LowersFirst = 0.12;
+			Lowers = Lowers > 0.0 ? Lowers : Now;
+			if (Now - Lowers < LowersFirst)
+			{
+				bBurstDone = false;
+				return;
+			}
 			bExposed = false;
 			HiddenSince = Now;
 			PhaseUntil = Now + PeakCore::PeekRest(FMath::FRand(), FMath::FRand()) * Nerves.Rest();
@@ -2284,6 +2302,7 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 	const double Needed = LeanNeeded(Me, PeekSide, FVector::ZeroVector);
 	PeekLean = FMath::Min((Needed > 0.0 ? Needed : PeakBotDetail::PeekDeg) + 4.0, PeakCore::LeanPose::FullLeanDeg.Now());
 	bExposed = true;
+	Lowers = 0.0;
 	ExposedAt = Now;
 	bSeenThisPeek = false;
 	PhaseUntil = Now + PeakCore::PeekStay(FMath::FRand()) * Nerves.Stay();
@@ -2291,10 +2310,18 @@ void APeakBot::DoPeek(const APeakCharacter& Me)
 
 bool APeakBot::HidesGun(const APeakCharacter& Me) const
 {
-	// The body takes the gun up as it goes out, and a short pause is not worth the way down.
-	constexpr double UpBefore = 0.15, LeastPause = 0.8;
-	return PeekSide != 0.0 && !bExposed && !bVisible && !bSuppress && FVector::Dist2D(PeekSpot, PeakBotDetail::FeetOf(Me)) <= 12.0
-		&& Me.HandsReadyFor(PeekSide < 0.0 ? -1 : 1) && PhaseUntil - Now > (bGunHidden ? UpBefore : LeastPause);
+	if (PeekSide == 0.0 || bSuppress || FVector::Dist2D(PeekSpot, PeakBotDetail::FeetOf(Me)) > 12.0 || !Me.HandsReadyFor(PeekSide < 0.0 ? -1 : 1))
+	{
+		return false;
+	}
+	if (!bExposed)
+	{
+		return !bVisible;
+	}
+	// He leans out with the muzzle low, looks, and brings the gun up once he sees somebody and it is past the corner.
+	constexpr double LooksFor = 0.45, PastCorner = 0.7;
+	const bool bOut = FMath::Abs(Me.LeanDeg()) >= PastCorner * PeekLean;
+	return Lowers > 0.0 || (bGunHidden && !(bOut && (bVisible || Now - ExposedAt > LooksFor)));
 }
 
 // Hands

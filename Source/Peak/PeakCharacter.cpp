@@ -1393,6 +1393,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		const GunPose& Gunwork = Handling.Pose();
 		Grip.Left = &Gunwork.Left;
 		Grip.Carried = Across.Share();
+		Grip.Rests = Across.Rests();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
 		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());

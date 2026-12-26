@@ -5,7 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[3]; WORK=pathlib.Path(os.environ.g
 CELL,SHIFT=4.5,.7 # cm between points, and how far they go out to make up for the corners cut
 out=['// The drawn skin in small, from the model in Assets/Built/People/Crew...: points in the bind pose with three bones and the shares of','// the first two, then triangles. Pouches, radio and holster apart. Written by Tools/assets/outline/small.py.']
 names='Root Hips Torso Neck Head'.split(); side='UpperArm UpperArmTwist Elbow Forearm ForearmTwist Hand Thumb1 Thumb2 Thumb3 Index1 Index2 Index3 Middle1 Middle2 Middle3 Ring1 Ring2 Ring3 Pinky1 Pinky2 Pinky3 Thigh Knee Shin Foot'.split()
-ours={n:i for i,n in enumerate(names+['Left'+s for s in side]+['Right'+s for s in side]+['Belly','LeftClavicle','RightClavicle','LeftToes','RightToes'])}
+ours={n:i for i,n in enumerate(names+['Left'+s for s in side]+['Right'+s for s in side]+['Belly','LeftClavicle','RightClavicle','LeftToes','RightToes','Spine1','Spine2','Spine3'])}
 for n in ('Crew','CrewDark','CrewCamo','CrewHeavy','CrewBrown'):
     d=open(WORK/f'{n}.mesh','rb').read(); j,v,f=struct.unpack_from('<iii',d); o=12
     J=[d[o+32*i:o+32*i+32].rstrip(b'\0').decode() for i in range(j)]; o+=32*j
