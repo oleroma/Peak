@@ -26,6 +26,8 @@ static Mesh Load(const string& n)
 	m.P.resize(m.Nv * 3); m.J.resize(m.Nv * 4); m.W.resize(m.Nv * 4); m.F.resize(m.Nf * 3); m.M.resize(m.Nf); m.Piece.resize(m.Nf);
 	fread(m.P.data(), 4, m.P.size(), f); fread(m.J.data(), 4, m.J.size(), f); fread(m.W.data(), 4, m.W.size(), f); fread(m.F.data(), 4, m.F.size(), f); fread(m.M.data(), 4, m.M.size(), f); fread(m.Piece.data(), 4, m.Piece.size(), f); fclose(f); return m;
 }
+static string GuardName = "ManTan"; // which of the guards
+static int LookNow() { const char* names[] = {"ManTan", "ManBlack", "ManGreen", "ManGrey", "ManCap", "Crew", "CrewDark", "CrewCamo", "CrewHeavy", "CrewBrown"}; for (int i = 0; i < 10; ++i) if (GuardName == names[i]) return i; return 5; }
 struct Dump { int Team, Gun; BodyPose Pose; PersonPose Bones; BodyPlacements Places; ShapeFrame GunAt; vector<float> Skin; };
 static bool Outside = true; // a guard holds a gun as others see it, the player as they see it themselves
 static bool Load(const string& n, Dump& d)
@@ -35,7 +37,7 @@ static bool Load(const string& n, Dump& d)
 		double lean = 0, crouch = 0, aim = 0, speed = 0, down = 0, held = 1, gun = 0, carry = 0; sscanf(n.c_str(), "s,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &lean, &crouch, &aim, &speed, &down, &held, &gun, &carry);
 		Gait gait; BodyPose& pose = d.Pose; pose.Lean.AngleDeg = lean; pose.Lean.Posture.Crouch = crouch + (Outside ? DuckBehindGun(held, carry, aim, lean) * (1.0 - crouch) : 0.0); pose.Lean.Posture.Down = down; GaitInput in; in.Hold = held; in.Aim = aim; in.Carry = carry; in.Shouldered = Outside ? 1.0 : 0.0; in.Stance = GunStance(WeaponId((int)gun)); in.Velocity = {speed, 0, 0};
 		for (int i = 0; i < 250; ++i) { in.Position += in.Velocity * (1 / 120.0); gait.Update(pose, in, 1 / 120.0, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; }); }
-		const Vec3 o = pose.AimPoint({}); GunHold hold; hold.Firmness = held; hold.Id = WeaponId((int)gun); hold.Shouldered = in.Shouldered; hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - o, pose.AimPoint({0, 1, 0}) - o, pose.AimPoint({0, 0, 1}) - o};
+		const Vec3 o = pose.AimPoint({}); GunHold hold; hold.Firmness = held; hold.Id = WeaponId((int)gun); hold.Shouldered = in.Shouldered; hold.Man = Outside && IsMan(Attire::Crew, LookNow()); hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - o, pose.AimPoint({0, 1, 0}) - o, pose.AimPoint({0, 0, 1}) - o};
 		hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim) * hold.Shouldered); HoldGun(pose, hold); d.Team = 1; d.Gun = (int)gun; d.Places = PlaceBody(pose, hold); d.Bones = PosePerson(d.Places, hold); d.GunAt = hold.Gun; d.Skin.clear(); return true;
 	}
 	FILE* f = fopen((Home + "dump/" + n + ".bin").c_str(), "rb"); if (!f) { printf("no %s\n", n.c_str()); return false; }
@@ -43,7 +45,6 @@ static bool Load(const string& n, Dump& d)
 	fread(&magic, 4, 1, f); fread(&d.Team, 4, 1, f); fread(&d.Gun, 4, 1, f); part(&d.Pose, sizeof d.Pose); part(&d.Bones, sizeof d.Bones); part(&d.Places, sizeof d.Places); part(&d.GunAt, sizeof d.GunAt);
 	int c; fread(&c, 4, 1, f); d.Skin.resize(c * 3); fread(d.Skin.data(), 4, d.Skin.size(), f); fclose(f); return true;
 }
-static string GuardName = "Crew"; // which of the guards
 enum Part { Head, Neck, Trunk, Hips, UpperArmP, ForearmP, HandP, ThighP, ShinP, FootP, Extra, Parts };
 static const char* PartName[] = {"head", "neck", "trunk", "hips", "upper arm", "forearm", "hand", "thigh", "shin", "foot", "gear"};
 static int PartOf(int b)
@@ -61,7 +62,7 @@ static vector<Tri> Drawn(const Dump& d, const string& name, double& off)
 	for (int i = 0; i < m.Nv; ++i)
 	{
 		Vec3 out; double sum = 0, most = -1; const Vec3 p{m.P[i * 3], m.P[i * 3 + 1], m.P[i * 3 + 2]};
-		for (int k = 0; k < 4; ++k) { const double w = m.W[i * 4 + k]; if (w <= 0) continue; const int b = ours[m.J[i * 4 + k]]; const ShapeFrame& r = PersonData::Bind()[b]; const Vec3 q = p - r.Origin; out += d.Bones[b].At.Point({Dot(q, r.X), Dot(q, r.Y), Dot(q, r.Z) * d.Bones[b].Stretch}) * w; sum += w; if (w > most) { most = w; bone[i] = b; } }
+		for (int k = 0; k < 4; ++k) { const double w = m.W[i * 4 + k]; if (w <= 0) continue; const int b = ours[m.J[i * 4 + k]]; const ShapeFrame& r = RestOf(d.Team == 1 ? Attire::Crew : Attire::Player, LookNow())[b]; const Vec3 q = p - r.Origin; out += d.Bones[b].At.Point({Dot(q, r.X), Dot(q, r.Y), Dot(q, r.Z) * d.Bones[b].Stretch}) * w; sum += w; if (w > most) { most = w; bone[i] = b; } }
 		v[i] = out * (1 / sum);
 	}
 	// how far the game's own skinning is from this one: every 7th of its points to the nearest of ours
@@ -137,10 +138,10 @@ int main(int argc, char** argv)
 	vector<string> texts(cases.size()); vector<std::thread> pool; std::atomic<size_t> next{0}; vector<Dump> dumps(cases.size()); vector<vector<Tri>> tris(cases.size()); vector<double> off(cases.size());
 	for (size_t i = 0; i < cases.size(); ++i) { if (!Load(cases[i], dumps[i])) return 1; tris[i] = Drawn(dumps[i], cases[i], off[i]); }
 	vector<Result> all(cases.size() * 6);
-	for (int t = 0; t < 8; ++t) pool.emplace_back([&] { for (size_t i; (i = next++) < cases.size() * 6;) { const size_t c = i / 6; const auto& v = Views[i % 6]; const BodyPose& pose = dumps[c].Pose; const auto outline = BodyOutline(dumps[c].Team == 1 ? Attire::Crew : dumps[c].Team == 0 ? Attire::Player : cases[c][0] == 'w' ? Attire::GuestLongHair : Attire::Guest, dumps[c].Bones, dumps[c].Pose);
+	for (int t = 0; t < 8; ++t) pool.emplace_back([&] { for (size_t i; (i = next++) < cases.size() * 6;) { const size_t c = i / 6; const auto& v = Views[i % 6]; const BodyPose& pose = dumps[c].Pose; const auto outline = BodyOutline(dumps[c].Team == 1 ? Attire::Crew : dumps[c].Team == 0 ? Attire::Player : cases[c][0] == 'w' ? Attire::GuestLongHair : Attire::Guest, dumps[c].Bones, dumps[c].Pose, dumps[c].Team == 1 ? LookNow() : 0);
 		all[i] = Compare(tris[c], [&](const Vec3& o, const Vec3& d) { const TissueTrack k = fresh ? TraceOutlined(pose, outline, o, d, 1000, round, 900) : TraceBody(pose, o, d, 1000, round, 900); return k.Hit ? (int)k.EntryZone : -1; }, v.Yaw, v.Pitch, pics && i % 6 < 4 ? cases[c] + "_" + std::to_string(i % 6) : ""); } });
 	for (auto& t : pool) t.join();
-	if (grid) for (size_t c = 0; c < cases.size(); ++c) { const auto outline = BodyOutline(dumps[c].Team == 1 ? Attire::Crew : dumps[c].Team == 0 ? Attire::Player : cases[c][0] == 'w' ? Attire::GuestLongHair : Attire::Guest, dumps[c].Bones, dumps[c].Pose); int n = 0; for (int y = -60; y <= 60; y += 2) for (int z = 1; z < 190; z += 2) n += TraceOutlined(dumps[c].Pose, outline, {300, (double)y, (double)z}, {-1, 0, 0}, 600, round, 900).Hit; printf("grid %s %d\n", cases[c].c_str(), n); }
+	if (grid) for (size_t c = 0; c < cases.size(); ++c) { const auto outline = BodyOutline(dumps[c].Team == 1 ? Attire::Crew : dumps[c].Team == 0 ? Attire::Player : cases[c][0] == 'w' ? Attire::GuestLongHair : Attire::Guest, dumps[c].Bones, dumps[c].Pose, dumps[c].Team == 1 ? LookNow() : 0); int n = 0; for (int y = -60; y <= 60; y += 2) for (int z = 1; z < 190; z += 2) n += TraceOutlined(dumps[c].Pose, outline, {300, (double)y, (double)z}, {-1, 0, 0}, 600, round, 900).Hit; printf("grid %s %d\n", cases[c].c_str(), n); }
 	double lost = 0, ghost = 0; std::map<string, double> worst;
 	for (size_t i = 0; i < all.size(); ++i)
 	{

@@ -29,7 +29,7 @@ public:
 	virtual void RefreshBoneTransforms(FActorComponentTickFunction* TickFunction = nullptr) override;
 
 private:
-	bool FindBones();
+	bool FindBones(const std::array<PeakCore::ShapeFrame, PeakCore::PersonBones::Count>& Bind); // where the bones of the mesh are at rest
 
 	struct FBone
 	{

@@ -173,7 +173,9 @@ void APeakCharacter::BeginPlay()
 	{
 		// One after the other, so that two who come together are never twins.
 		static int32 NextLook = FMath::RandRange(0, OutlineData::GuardLooks - 1);
-		PersonLook = NextLook = (NextLook + 1) % OutlineData::GuardLooks;
+		NextLook = (NextLook + 1) % OutlineData::GuardLooks;
+		static const bool bOldGuards = FParse::Param(FCommandLine::Get(), TEXT("PeakOldGuards"));
+		PersonLook = NextLook + (bOldGuards ? OutlineData::GuardLooks : 0);
 	}
 	const BodyLook& Looked = LookOf(LookIndex);
 	const auto ColorOf = [](const Vec3& Color) { return FLinearColor(static_cast<float>(Color.x), static_cast<float>(Color.y), static_cast<float>(Color.z)); };
@@ -1395,6 +1397,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Carried = Across.Share();
 		Grip.Rests = Across.Rests();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
+		Grip.Man = Person && IsMan(Wears, PersonLook);
 		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
 		bool bTurned[2] = {false, false};
