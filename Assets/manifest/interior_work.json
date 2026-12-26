@@ -5528,23 +5528,23 @@
   "files": [
    {
     "path": "Interior/LightPanelHanging/LightPanelHanging.glb",
-    "sha256": "f5bc23c33dddfb7260e53340a24497448c7a6eaf67633900063d88a9c0fded46",
-    "bytes": 29704
+    "sha256": "ee6f02f833c61d6e4f69aeb7ef3b818ee5c85fe8c7cf7532ab2dc4e000ba1b3a",
+    "bytes": 37128
    },
    {
     "path": "Interior/LightPanelHanging/LightPanelHanging_color.jpg",
-    "sha256": "cee39dfdc4c9125e077078a87a12b90fe7a6618e49aebf933a4fdd524aa6f71a",
-    "bytes": 18242
+    "sha256": "d9cd1f6bf6fe6ab1318ec988d2fb837a525f72bff80fe571980f2e06dd4f06af",
+    "bytes": 22515
    },
    {
     "path": "Interior/LightPanelHanging/LightPanelHanging_orm.jpg",
-    "sha256": "fe348bc979ecf19269f21bb3f0caf8e3b2ab42623e679d2e142793658910d0e7",
-    "bytes": 31382
+    "sha256": "ff66cb110ce6260cdbbd49ed03fa9a26d4b19c9809cc5119d574aa43d936e97b",
+    "bytes": 39129
    },
    {
     "path": "Interior/LightPanelHanging/LightPanelHanging_normal.jpg",
-    "sha256": "871eb6da88311d7eb716a503708fd49d114b0a3bc14618309d1a31534682f690",
-    "bytes": 19115
+    "sha256": "f9658afc88ad522e26f94aa5f6690d9cd3cf2e20bff3c21bddfb86a95bb38c5f",
+    "bytes": 17314
    }
   ],
   "main": "Interior/LightPanelHanging/LightPanelHanging.glb",
@@ -5579,25 +5579,26 @@
    ]
   },
   "lods": [
-   1.0
+   1.0,
+   0.4
   ],
   "max_texture": 512,
-  "triangles": 558,
+  "triangles": 702,
   "box_cm": [
    [
-    -37.7,
-    -22.0,
-    -108.7
+    -29.7,
+    -41.2,
+    -85.6
    ],
    [
-    43.0,
-    4.3,
+    36.3,
+    14.4,
     0.0
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 3800,
+   "sight": 2900,
    "shadow": true
   }
  },

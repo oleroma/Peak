@@ -31,7 +31,8 @@ inline std::array<const char*, 3> SpilledFrom(std::string_view model)
 
 inline void LayToppled(RoomKit& r, std::initializer_list<Toppled> things)
 {
-	constexpr double Lean = 22.0;
+	constexpr double Lean = 22.0, Wedged = 9.0;
+	constexpr Vec3 Dusty{0.80, 0.76, 0.70};
 	const Toppled* under = nullptr;
 	for (const Toppled& t : things)
 	{
@@ -41,13 +42,14 @@ inline void LayToppled(RoomKit& r, std::initializer_list<Toppled> things)
 		if (t.Lies == Toppled::OnSide) // its side is the floor now, and its height runs along x
 		{
 			const Frame lies{spot.ToWorld({t.High * 0.5, -t.Deep * 0.5, t.Wide * 0.5}), spot.Z, spot.Y, spot.X * -1.0};
-			r.Stand(t.Model, lies);
+			r.Stand(t.Model, lies, Dusty);
+			r.Put("Interior/PlasterPileSmall", RoomKit::Turned(spot, {-t.High * 0.24, 0, t.Wide}, 0.4), Dusty, {0.8, 0.55, 0.7}); // what came down on it
 			under = &t;
 		}
 		else if (t.Lies == Toppled::Propped)
 		{
 			const double away = place.Deep * 0.5 + place.Wide * Exact::Sin(Lean * DegToRad) / Exact::Cos(Lean * DegToRad) + 1.0;
-			r.Stand(t.Model, RoomKit::Tipped(RoomKit::Turned(spot, {t.X, away, 0}, 0), Lean));
+			r.Stand(t.Model, RoomKit::Tipped(RoomKit::Turned(spot, {t.X, away, 0}, 0), Lean), Dusty);
 			front = away + t.Deep;
 		}
 		else if (t.Lies == Toppled::BackToBack)
@@ -57,7 +59,18 @@ inline void LayToppled(RoomKit& r, std::initializer_list<Toppled> things)
 		}
 		else
 		{
-			r.Stand(t.Model, {spot.ToWorld({0, -t.Deep * 0.5, 0}), spot.X, spot.Y, spot.Z});
+			// It slid until rubble got under its front edge.
+			r.Stand(t.Model, RoomKit::Tipped(RoomKit::Turned(spot, {0, -t.Deep * 0.5, 0}, 0), t.Deep > 0 ? Wedged : 0.0), t.Deep > 0 ? Dusty : Vec3{1, 1, 1});
+			if (t.Deep > 0)
+			{
+				r.Put("Interior/PlasterPileSmall", RoomKit::Turned(spot, {0, t.Deep * 0.5 - 4, 0}, 0.2), {1, 1, 1}, {1.2, 0.8, 1.0});
+			}
+		}
+		if (t.Lies != Toppled::Propped && t.Deep > 0) // the way it came
+		{
+			const Vec3 from = r.Floor.ToLocal(spot.ToWorld({0, 0, 0}));
+			r.OnFloor("Marks/DragMarks", from.x, from.y, 190, 130, t.YawDeg, 0.55);
+			r.OnFloor("Marks/DustSpread", from.x, from.y, 300, 220, t.YawDeg, 0.9);
 		}
 		// What was in it lies before its doors, and some of it behind.
 		const std::array<const char*, 3> spilled = SpilledFrom(t.Model);

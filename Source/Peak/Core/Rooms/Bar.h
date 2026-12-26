@@ -125,6 +125,8 @@ inline void BarStageRoom(RoomKit& r)
 	r.Board("FloorPlanksDark", {-300, -1175, RoomKit::Ground}, {300, -960, 28.0});
 	r.Stand("Interior/DrumsFallen", RoomKit::Turned(r.Floor, {30, -1172, 28.4}, 0));
 	LayTumbled(r, BarStage());
+	r.Stand("Interior/SpeakerStack", RoomKit::Tipped(r.At(-250, -935, 0.5, Way::East, 14), -90)); // off the stage, on its face
+	r.OnFloor("Marks/DragMarks", -250, -850, 160, 120, 100, 0.5);
 	HangPlumb(r, "Interior/MirrorBall", 0, -720);
 	HangPlumb(r, "Interior/LightsString", 0, -900);
 	HangLamp(r, "Interior/PendantGlass", -160, -480, true, 0, 40, 40);
@@ -175,7 +177,7 @@ inline void FurnishBar(RoomKit& r)
 		{"Interior/DresserTall", Toppled::Standing, -694, -29, 35, 76, 48, 124},
 		{"Interior/BoothBench", Toppled::BackToBack, -926, 777, 35, 140, 62, 111},
 		{"Interior/TableHigh", Toppled::Standing, 819, -673, 88, 0, 0, 108},
-		{"Interior/SpeakerStack", Toppled::Standing, -41, -711, 12, 67, 63, 168},
+		{"Interior/BoothBench", Toppled::BackToBack, 60, -650, 100, 140, 62, 111},
 		{"Interior/BoothBench", Toppled::BackToBack, -773, 353, 118, 140, 62, 111},
 		{"Interior/DresserTall", Toppled::Standing, 755, 82, 35, 76, 48, 124},
 		{"Interior/BoothBench", Toppled::BackToBack, -886, -691, 12, 140, 62, 111},

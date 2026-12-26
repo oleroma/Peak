@@ -120,7 +120,7 @@ inline void LooseRooms(RoomKit& r, const Frame& living, const Frame& gutter, con
 {
 	LayTumbled(r, FlatsLiving(), living);
 	r.On(living, "Interior/RugPersian", -60, 0, 0.1, 90);
-	r.Put("Interior/LampTableB", RoomKit::Tipped(RoomKit::Turned(living, {-150, 40, 17}, 0.6), 88));
+	r.Put("Interior/LampTableB", RoomKit::Tipped(RoomKit::Turned(living, {340, 110, 17}, 0.6), 88));
 	r.On(living, "Interior/MagazinesPile", -30, -75, 46, 15);
 
 	// The corridor lies on its corner: what was on its floor is in the gutter, along x = 115.

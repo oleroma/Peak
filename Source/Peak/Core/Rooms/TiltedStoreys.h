@@ -231,16 +231,15 @@ inline void FurnishCedar4(RoomKit& r)
 	r.Put("Interior/Gloves", -640, 720, Way::East, 40);
 	LayToppled(r, {
 		{"Interior/LockersShut", Toppled::OnSide, -851, -28, 68, 92, 51, 185},
-		{"Interior/CabinetFiles", Toppled::Standing, -936, -579, 68, 47, 63, 132},
-		{"Interior/CabinetFiles", Toppled::Standing, -847, 952, 52, 47, 63, 132},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, -936, -579, 68, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, 743, -779, 35, 120, 45, 200},
-		{"Interior/CabinetFiles", Toppled::Standing, -485, 46, 35, 47, 63, 132},
-		{"Interior/CabinetFiles", Toppled::Standing, -640, -1030, 88, 47, 63, 132},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, -485, 46, 35, 47, 63, 132},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, -640, -1030, 88, 47, 63, 132},
 		{"Interior/CabinetOffice", Toppled::OnSide, 616, -211, 68, 120, 45, 200},
 		{"Interior/VendingMachine", Toppled::OnSide, -823, 589, 118, 92, 78, 183},
 		{"Interior/LockersShut", Toppled::OnSide, 884, -237, 150, 92, 51, 185},
 		{"Interior/CabinetFiles", Toppled::Standing, -904, -440, 52, 47, 63, 132},
-		{"Interior/CabinetOffice", Toppled::OnSide, -637, 800, 12, 120, 45, 200},
+		{"Interior/CabinetOffice", Toppled::OnSide, -637, 800, 12, 120, 45, 200}, {"Interior/CabinetFiles", Toppled::Propped, -20, 0, 0, 47, 63, 132},
 		{"Interior/VendingMachine", Toppled::OnSide, 955, 1052, 12, 92, 78, 183},
 		{"Interior/CabinetFiles", Toppled::Standing, -943, -995, 88, 47, 63, 132}});
 }
@@ -286,8 +285,8 @@ inline void FurnishCedar2(RoomKit& r)
 	HangOnNail(r, "Interior/PosterGym", -406, 540, 175, Way::South, 40);
 	r.Put("Interior/PaperStack", -560, 820, Way::East, 30);
 	LayToppled(r, {
-		{"Interior/WardrobeShut", Toppled::OnSide, -790, 700, 12, 120, 62, 210},
-		{"Interior/CabinetOffice", Toppled::OnSide, 11, 771, 12, 120, 45, 200},
+		{"Interior/WardrobeOpen", Toppled::OnSide, -790, 700, 12, 120, 62, 210},
+		{"Interior/CabinetOffice", Toppled::OnSide, 11, 771, 12, 120, 45, 200}, {"Interior/CabinetFiles", Toppled::Propped, 30, 0, 0, 47, 63, 132},
 		{"Interior/VendingMachine", Toppled::OnSide, -950, 412, 52, 92, 78, 183},
 		{"Interior/InsulationRolls", Toppled::Standing, -719, 985, 12, 0, 0, 99},
 		{"Interior/VendingMachine", Toppled::OnSide, -155, 996, 12, 92, 78, 183},

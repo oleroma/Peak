@@ -735,24 +735,27 @@ def light_panel_off(tex):
 
 
 def light_panel_hanging(tex):
-    """The panel after its corner clips gave way: it hangs by the cable of its driver, light towards +y."""
+    """The panel after two of its clips gave way: it hangs from one edge by two wires and the bent rail it was torn from, light towards +y."""
     s = Shape(152)
-    slab(s, (-29.8, -29.8, 29.8, 29.8), 0.15, 0.1, -1.05, "white", axis="z", soft=0.12, n=1, hole=(-28.4, -28.4, 28.4, 28.4))
-    s.box((-28.5, -28.5, -0.75), (28.5, 28.5, -0.4), "x", 0, node="Glow", skip="+z")
+    slab(s, (-29.8, -29.8, 29.8, 29.8), 0.15, 2.2, -1.05, "white", axis="z", soft=0.12, n=1, hole=(-27.6, -27.6, 27.6, 27.6))
+    s.box((-27.7, -27.7, -0.75), (27.7, 27.7, -0.4), "x", 0, node="Glow", skip="+z")
     s.box((-29.5, -29.5, -0.3), (29.5, 29.5, 0.12), "back", 0.05)
     s.box((-26, -26, 0.1), (-10, -21, 2.6), "white", 0.2)
     s.box((-20, -25.9, 2.6), (-14, -21.1, 2.64), "label", 0)
     for a, b in ((-1, 1), (1, -1), (1, 1)):  # the clips
         s.box((a * 27 - 1.2, b * 29.6 - 0.4, 0.1), (a * 27 + 1.2, b * 29.6 + 0.4, 1.4), "steel", 0.05)
     drop = 27
-    # flat, diffuser down -> upright with the diffuser to +y -> on its corner -> down to the end of the cable
-    m = shift(0, 0, -drop) @ turned("z", 17) @ turned("x", -13) @ turned("y", 135) @ turned("x", 90) @ shift(29.4, 29.4, 0)
+    # flat, diffuser down -> upright with the diffuser to +y, one edge up -> a little askew, down to the ends of the wires
+    m = shift(0, 0, -drop) @ turned("z", 32) @ turned("x", -24) @ turned("y", 180 + 11) @ turned("x", 90) @ shift(0, 29.4, 0)
     swing(s, m)
     made = [o for parts in s.parts.values() for o in parts]
-    end = m @ V((-24, -23.5, 2.2))
     s.lathe((0, 0, 0), [(1.5, 0), (1.4, -0.5), (0.5, -0.7)], "grey", 12)
-    corner = m @ V((-29.2, -29.2, 0.6))
-    s.pipe([(0, 0, 0), (0.4, -0.2, -10), (corner.x * 0.6, corner.y * 0.6 - 0.6, corner.z + 6), (corner.x, corner.y - 1.4, corner.z + 1), ((corner.x + end.x) / 2, end.y - 1.8, (corner.z + end.z) / 2), tuple(end)], 0.32, "grey", 7)
+    for k in (-1, 1):  # the wires, slack and tight
+        c = m @ V((k * 24, -29.0, 0.6))
+        s.lathe((c.x * 0.8, c.y * 0.8, 0), [(1.2, 0), (1.1, -0.5), (0.4, -0.7)], "grey", 10)
+        s.pipe([(c.x * 0.8, c.y * 0.8, 0), (c.x * 0.86, c.y * 0.86, c.z * 0.45), tuple(c)], 0.28, "steel", 7)
+    ends = [m @ V((x, -30.6, 1.0 + lift)) for x, lift in ((-36, 9), (-22, 1.5), (0, 0), (20, 0.5), (32, 5), (41, 14))]
+    s.pipe([tuple(p) for p in ends], 1.15, "white", 6)  # the rail came along, bent at both ends
     s.pipe([(3, 1, 0), (3.6, 1.4, -5), (5.4, 2.4, -11), (8.4, 2.2, -14.4), (10.6, 1.0, -12.6)], 0.24, "grey", 6)
     for k, c in enumerate(("blue", "brown")):
         s.pipe([(10.6, 1.0, -12.6), (11.6 + k * 0.4, 0.9 + k * 0.5, -11.8), (12.4 + k * 0.9, 0.6 + k * 0.9, -12.0 - k)], 0.11, c, 5)

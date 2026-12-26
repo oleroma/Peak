@@ -296,7 +296,7 @@ inline const std::vector<DecorModel>& DecorModels()
 		{"Interior/LightLinearOff", {-75, -2.8, -51.7}, {75, 2.8, 0}, 5200, true, {}, {}},
 		{"Interior/LightPanel60", {-29.8, -29.8, -1.2}, {29.8, 29.8, 0}, 2000, true, {}, {}},
 		{"Interior/LightPanel60Off", {-29.8, -29.8, -1.2}, {29.8, 29.8, 0}, 2000, true, {}, {}},
-		{"Interior/LightPanelHanging", {-37.7, -22, -108.7}, {43, 4.3, 0}, 3800, true, {}, {}},
+		{"Interior/LightPanelHanging", {-29.7, -41.2, -85.6}, {36.3, 14.4, 0}, 2900, true, {}, {}},
 		{"Interior/LightTube150", {-75, -3, -8.7}, {75, 3, 0}, 5200, true, {}, {}},
 		{"Interior/LightTube150Off", {-75, -3, -8.7}, {75, 3, 0}, 5200, true, {}, {}},
 		{"Interior/LightTubeHanging", {-76.9, -3, -76.5}, {63.7, 14.9, 0}, 4900, true, {}, {}},
