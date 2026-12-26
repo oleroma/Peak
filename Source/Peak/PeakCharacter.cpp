@@ -1159,11 +1159,11 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Closing = CornerCarry::Closing(Peak::ToCore(GetVelocity()), Along, Normal);
 	}
 	const bool bStill = bCarried && GetVelocity().Size2D() < 60.0;
-	const double Over = bStill && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg + Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg())) : 0.0;
+	const double LeansOver = bStill && !Waits.Waiting() && Free >= Reach ? Handling.LeansOver(Lean.AngleDeg + Waits.RollDeg(Lean.AngleDeg, Handling.UpDeg())) : 0.0;
 	double Given = Free;
-	if (FMath::Abs(Over) > 1.0)
+	if (FMath::Abs(LeansOver) > 1.0)
 	{
-		const FVector Beside = GunLine + Frame.GetUnitAxis(EAxis::Y) * Over;
+		const FVector Beside = GunLine + Frame.GetUnitAxis(EAxis::Y) * LeansOver;
 		Given = GetWorld()->LineTraceSingleByChannel(Wall, Beside, Beside + Aim.GetForwardVector() * Reach, ECC_Visibility) ? FMath::Min(Free, static_cast<double>(Wall.Distance)) : Free;
 	}
 	Given = bCarried ? FMath::Min(Given, Ready.RoomCm()) : Given;
