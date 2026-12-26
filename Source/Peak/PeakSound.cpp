@@ -801,9 +801,9 @@ void APeakSound::UpdatePlace(float DeltaSeconds)
 	const double Draught = bEarInShaft ? 0.40 : 0.0;
 	const double Air = bPeace ? 0.0 : CVarPeakAir.GetValueOnGameThread();
 	// Every room in a torn house has some of it.
-	UpdateBed(WindBed, Ear, static_cast<float>(Air * FMath::Max(FMath::Lerp(0.10, 0.60, Ramp(Open, 0.0, 0.5)) * Height, Draught)), DeltaSeconds);
+	UpdateBed(WindBed, Ear, static_cast<float>(Air * FMath::Max(FMath::Lerp(0.045, 0.42, Ramp(Open, 0.0, 0.5)) * Height, Draught)), DeltaSeconds);
 	// Through closed walls it is still there, as something one feels more than hears.
-	UpdateBed(CityBed, Ear, static_cast<float>(Air * FMath::Lerp(0.18, 0.80, Ramp(Open, 0.0, 0.5))), DeltaSeconds);
+	UpdateBed(CityBed, Ear, static_cast<float>(Air * FMath::Lerp(0.08, 0.55, Ramp(Open, 0.0, 0.5))), DeltaSeconds);
 	UpdateBed(FireBed, NearFire, bPeace ? 0.0f : FireLevel, DeltaSeconds);
 	UpdateBed(HumBed, NearLamp, bPeace ? 0.0f : HumLevel, DeltaSeconds);
 	if (bPeace)

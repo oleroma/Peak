@@ -469,7 +469,9 @@ static void TestRecorded(const SoundBank& bank, int count)
 			EXPECT(span(man[bark]).second - span(man[bark]).first < 1.5);
 			for (const Synth::Clip& call : man[bark])
 			{
-				EXPECT(call.size() > Synth::Rate / 4 && call.size() < Synth::Rate * 38 / 10); // a line, not a speech
+				EXPECT(call.size() > Synth::Rate / 4 && call.size() < Synth::Rate * 38 / 10);
+				// In the middle of a fight nobody makes a speech.
+				EXPECT(static_cast<Bark>(bark) == Bark::Doubt || static_cast<Bark>(bark) == Bark::Dying || static_cast<Bark>(bark) == Bark::Hurt || call.size() <= Synth::Rate * 16 / 10);
 			}
 		}
 	}

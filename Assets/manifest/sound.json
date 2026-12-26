@@ -1,0 +1,12 @@
+[
+  {
+    "id": "Sound/Rooms",
+    "kind": "sound",
+    "title": "Survey of impulse responses, from \"Statistics of natural reverberation enable perceptual separation of sound and space\"",
+    "author": "James Traer and Josh H. McDermott",
+    "licence": "CC-BY-4.0",
+    "source": "https://mcdermottlab.mit.edu/Reverb/IR_Survey.html",
+    "changes": "Ten rooms, direct sound taken out, ends shortened, brought to 48000 Hz and scaled (Tools/sound/recordings.py).",
+    "files": []
+  }
+]

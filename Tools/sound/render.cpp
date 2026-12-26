@@ -201,7 +201,7 @@ double Mix(const std::vector<Noise>& noises, double seconds, std::vector<int16_t
 	out.resize(sum.size());
 	for (size_t i = 0; i < sum.size(); ++i)
 	{
-		out[i] = static_cast<int16_t>(Clamp(sum[i], -1.0, 1.0) * 32767.0);
+		out[i] = static_cast<int16_t>(Clamp(sum[i], -1.0, 1.0) * 32767.0 * 0.7); // 3 dB of room, or an MP3 of it would crackle
 	}
 	return least;
 }
@@ -209,7 +209,7 @@ double Mix(const std::vector<Noise>& noises, double seconds, std::vector<int16_t
 /** The game's own air, as in PeakSound's UpdatePlace. Open is the share of the horizon without walls. */
 void Air(std::vector<Noise>& to, const SoundBank& bank, double open)
 {
-	const double wind = Lerp(0.10, 0.60, Ramp(open, 0.0, 0.5)), city = Lerp(0.18, 0.80, Ramp(open, 0.0, 0.5));
+	const double wind = Lerp(0.045, 0.42, Ramp(open, 0.0, 0.5)), city = Lerp(0.08, 0.55, Ramp(open, 0.0, 0.5));
 	to.push_back({0.0, bank.WindPair, 2, wind, wind, 20000.0, false, true});
 	to.push_back({0.0, bank.CityPair, 2, city, city, 20000.0, false, true});
 }

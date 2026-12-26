@@ -145,6 +145,24 @@ def save(name, x, once=True):
         file.writeframes((x * 32000).astype("<i2").tobytes())
 
 
+def hurried(x, longest, quiet):
+    """In a fight nobody waits between two words. Pauses are cut, the words keep their speed."""
+    e = loudness(x)
+    silent = np.convolve(e, np.ones(5) / 5, "same") < quiet * e.max()
+    keep, run = [], 0
+    for n, still in enumerate(silent):
+        run = run + 1 if still else 0
+        keep.append(run <= longest * 200)
+    parts, start = [], None
+    for n, kept in enumerate(keep + [False]):
+        if kept and start is None:
+            start = n
+        if not kept and start is not None:
+            parts.append(fade(x[start * RATE // 200:n * RATE // 200], 0.008, 0.004 if parts else 0.001))
+            start = None
+    return np.concatenate(parts)
+
+
 def voices(read, spoken):
     """The lines of speak.py as they are shouted over a kit in a dusty room, not into a studio's microphone."""
     for bark in CALLS:
@@ -156,6 +174,12 @@ def voices(read, spoken):
                 e = loudness(x)
                 loud = np.flatnonzero(e > 0.05 * e.max())
                 x = x[max(int(loud[0] * RATE * 0.005) - 300, 0):int(loud[-1] * RATE * 0.005) + RATE // 12]
+                # No harder than needed, or the soft beginnings of words go too.
+                for longest, still in ((0.09, 0.05), (0.06, 0.08), (0.05, 0.10)):
+                    if not quiet and len(x) > 1.6 * RATE:
+                        x = hurried(x, longest, still)
+                if bark != "Hurt" and not quiet and len(x) > 1.58 * RATE:
+                    x = fade(x[:int(1.58 * RATE)], 0.15)
                 x = fade(band(x[:int(3.6 * RATE)], 110, 0), 0.25 if quiet else 0.06)
                 save(f"Voice_{bark}_{man}_{take}", dense(np.tanh((0.6 if quiet else 1.3) * top(x)), -16 if quiet else -8.8))
 
