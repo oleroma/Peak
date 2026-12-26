@@ -271,7 +271,7 @@ int main(int count, char** arguments)
 	};
 	const auto say = [&](double at, int man, Bark what, int take, double metres, double degrees, double cutoff = 20000.0, double loud = 1.0)
 	{
-		Play(scene, bank, at, bank.Voices[man][static_cast<int>(what)][static_cast<size_t>(take)], 0.5 * loud, metres, degrees, Here, 1.0, cutoff);
+		Play(scene, bank, at, bank.Voices[man][static_cast<int>(what)][static_cast<size_t>(take)], CallLevel * loud, metres, degrees, Here, 1.0, cutoff);
 	};
 	const auto burst = [&](double at, WeaponId id, int rounds, double gap, double metres, double degrees)
 	{
@@ -341,7 +341,7 @@ int main(int count, char** arguments)
 		{
 			std::vector<Noise> one;
 			const Synth::Clip& clip = bank.Voices[man][kind][0];
-			Play(one, bank, 0.05, clip, 0.5, 6.0, man * 24.0 - 60.0, Here);
+			Play(one, bank, 0.05, clip, CallLevel, 6.0, man * 24.0 - 60.0, Here);
 			Mix(one, 0.6 + static_cast<double>(clip.size()) / Synth::Rate, mixed);
 			barks.insert(barks.end(), mixed.begin(), mixed.end());
 		}

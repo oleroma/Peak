@@ -1450,7 +1450,7 @@ void APeakSound::Speak(Bark What, const FVector& At, float Volume, uint32 Who)
 	FNoise Heard;
 	Heard.Kind = SoundKind::Voice;
 	Heard.At = At;
-	Heard.Volume = 0.5f * Volume;
+	Heard.Volume = static_cast<float>(CallLevel) * Volume;
 	const uint32 Man = Who * 2654435761u >> 24; // one of six men, each a little bigger or smaller
 	Heard.Pitch = 0.965f + 0.03f * static_cast<float>(Man / SoundBank::Men % 3) + FMath::FRandRange(-0.01f, 0.01f);
 	Heard.Carry = PeakSoundLimits::ShoutCarry;
