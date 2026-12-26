@@ -229,3 +229,13 @@ FString APeakPlayground::Describe()
 	}
 	return Words;
 }
+
+FString APeakPlayground::DescribeMan(const APeakCharacter& Man)
+{
+	if (Man.MovesByModel())
+	{
+		return TEXT("MotionBricks");
+	}
+	// The model is only asked for ways to go. The rest is the old movement whatever is chosen.
+	return Man.IsClimbing() ? TEXT("old movement, climbing") : Man.GetVelocity().Size2D() < 30.0 ? TEXT("old movement, standing") : TEXT("old movement");
+}

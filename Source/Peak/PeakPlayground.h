@@ -50,6 +50,9 @@ public:
 	static void NextSpeed();
 	/** Which one is on, for the screen. */
 	static FString Describe();
+	const TArray<TObjectPtr<APeakCharacter>>& Invaders() const { return Men; }
+	/** What moves this one right now, to be written over his head. */
+	static FString DescribeMan(const APeakCharacter& Man);
 
 private:
 	void SendMan(int32 Index);

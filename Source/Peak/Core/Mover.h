@@ -66,6 +66,7 @@ public:
 	{
 		Drop();
 		Model = model;
+		Steps.Stop(); // or it would go on from where his feet were when he last had it
 	}
 	const BrickEngine* Asks() const { return Model; }
 	bool Works() const { return All && !All->Empty(); }

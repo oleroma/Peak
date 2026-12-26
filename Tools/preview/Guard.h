@@ -204,6 +204,7 @@ public:
 	double Carried() const { return Across.Share(); }
 	WeaponId Weapon() const { return Id; }
 	/** Moves by whole takes from now on. */
+	void Use(BrickEngine* model) { Moves.Use(model); }
 	void Use(const Takes* takes, BrickEngine* model = nullptr)
 	{
 		Works = takes;

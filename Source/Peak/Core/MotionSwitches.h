@@ -10,7 +10,7 @@ namespace PeakCore
 namespace MotionSwitches
 {
 enum { Polished, Raw, ByTakes, Count };
-inline TunedChoice Movement{"Movement", "Invaders move by", 0, {"MotionBricks, polished", "MotionBricks alone", "The old movement"}, "Alone: as NVIDIA's model makes it, with nothing done to it. The lines below then change nothing."};
+inline TunedChoice Movement{"Movement", "Invaders move by", 0, {"MotionBricks, polished", "MotionBricks alone", "The old movement"}, "Alone: as NVIDIA's model makes it, with nothing done to it but soft joins. The lines below then change nothing."};
 inline TunedSwitch Smooth{"Movement", "Polish: no trembling", true, "Smooths what trembles from frame to frame."};
 inline TunedSwitch Joins{"Movement", "Polish: soft joins", true, "One made movement goes over into the next softly."};
 inline TunedSwitch Feet{"Movement", "Polish: feet stay put", true, "A foot that stands stays where it is, on whatever is under it."};
@@ -21,8 +21,12 @@ inline TunedSwitch Rifle{"Movement", "Polish: rifle", true, "It hangs low on his
 inline bool UsesModel() { return Movement != ByTakes; }
 inline MoverPolish Polish()
 {
-	const bool raw = Movement == Raw;
-	return {Smooth && !raw, Joins && !raw, Feet && !raw, Steps && !raw, Posture && !raw, Rifle && !raw};
+	if (Movement == ByTakes)
+	{
+		return {}; // as it always was
+	}
+	const bool raw = Movement == Raw; // the joins stay: without them he jumps where our game puts two movements together, which is not the model's doing
+	return {Smooth && !raw, Joins || raw, Feet && !raw, Steps && !raw, Posture && !raw, Rifle && !raw};
 }
 }
 }

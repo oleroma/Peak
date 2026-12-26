@@ -421,6 +421,19 @@ void APeakHud::DrawPlay(Sheet& Page, const APeakPlayerController& Controls, cons
 	DrawWords(Page, Controls, Story);
 	if (const APeakGameMode* const Mode = APeakGameMode::Get(this); Mode && Mode->Playground())
 	{
+		const double ToPage = Sheet::Height / FMath::Max(static_cast<double>(Canvas->ClipY), 1.0);
+		for (const APeakCharacter* const Man : Mode->Playground()->Invaders())
+		{
+			if (!IsValid(Man) || !Man->IsActive())
+			{
+				continue;
+			}
+			const FVector Over = Canvas->Project(Man->BodyFrame().GetLocation() + FVector(0.0, 0.0, Man->bIsCrouched ? 155.0 : 205.0));
+			if (Over.Z > 0.0)
+			{
+				Page.Write(PeakHudStyle::Text(APeakPlayground::DescribeMan(*Man)), Over.X * ToPage, Over.Y * ToPage, 20.0, Man->MovesByModel() ? Screens::Ink : Screens::Quiet, 0.5);
+			}
+		}
 		Page.Write(PeakHudStyle::Text(APeakPlayground::Describe()), Page.Width * 0.5, Screens::Margin, 40.0, Screens::Ink, 0.5);
 		const bool bKeys = Controls.GetHands().Pad == InputDevice::Keyboard;
 		Page.Write(bKeys ? "H changes the movement.  N slows time down.  F2 has every polish step by itself." : "Up on the pad changes the movement.  L1 and Share have slow motion and every polish step.", Page.Width * 0.5, Screens::Margin + 52.0, 22.0, Screens::Quiet, 0.5);

@@ -113,6 +113,8 @@ public:
 	/** Sets off over a wall that is straight ahead, if his body can just now. */
 	bool Climb(const PeakCore::LowWall& Wall);
 	bool IsClimbing() const { return Over.Is(); }
+	/** Whether MotionBricks made what this invader does right now. */
+	bool MovesByModel() const { return bMoves && Moves.Made(); }
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }
