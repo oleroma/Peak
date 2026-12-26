@@ -1105,8 +1105,8 @@ private:
 		const MotionFrame::Foot& theirs = Theirs.Feet[side];
 		const Foot& other = Feet[1 - side];
 		const Vec3 hips = Strides ? Seat : Vec3{Under.x, Under.y * Bound + Aside, 0}; // of somebody who stands still, a recording has the rest
-		// Bent over a gun he has more of his weight in front of the hips, and so his feet.
-		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg) + (Strides ? Footing + Heading * (2.0 * in.Hold * (1.0 - in.Carry) * Lerp(.6, 1.0, in.Aim)) : Vec3{});
+		// Bent over a gun he has more of his weight in front of the hips, and so his feet. More still with it hanging on the chest.
+		const Vec3 at = in.Position + Yawed({theirs.At.x + hips.x, theirs.At.y + hips.y, 0}, in.YawDeg) + (Strides ? Footing + Heading * (in.Hold * (2.0 * (1.0 - in.Carry) * Lerp(.6, 1.0, in.Aim) + 8.0 * in.Carry)) : Vec3{});
 		const double yaw = in.YawDeg + theirs.Yaw, away = std::hypot(foot.At.x - at.x, foot.At.y - at.y);
 		const bool stands = theirs.Stands > .5;
 		if (!foot.Retraces)
@@ -1312,7 +1312,7 @@ private:
 		chest.Roll += 11.0 * effort.y - 5.0 * sunk.y;
 		hips.Bow += 4.0 * effort.x + 9.0 * sunk.x;
 		head.Bow -= 3.0 * effort.x + 8.0 * sunk.x;
-		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 9.5 * Sunk.X * up};
+		centre += Vec3{(effort.x < 0.0 ? 2.0 : 6.0) * effort.x, 3.0 * effort.y, -4.0 * Length(effort) - 10.5 * Sunk.X * up};
 
 		const Suffering pain = Hurting(in, sit);
 		chest.Bow += pain.Chest.Bow;
@@ -1344,12 +1344,13 @@ private:
 		const Vec3 neck{-1.5, 0, 150}, ribs{-2, 0, 114}, sacrum{-2, 0, 98};
 		Vec3 sway = over * 3.8 + Vec3{0, 1.7 * go * (1.0 - .5 * run) * stand + 2.0 * idle * shift + 2.0 * onBad * bad, 0};
 		const double rushes = in.Shouldered * carry * Ramp(Now.Run * walks + Sunk.X, 0, 1) * up; // runs with the head low and ahead of the shoulders, chin down, the eyes on where he goes
-		const double leansBack = relaxed * (1.0 - .5 * walks); // half as much of it in a walk, and the eyes go to the ground ahead
-		head.Bow += 11.0 * rushes - 1.0 * relaxed + 5.0 * relaxed * walks;
-		chest.Bow += 1.5 * rushes - 2.0 * leansBack;
+		const double leansBack = relaxed * (1.0 - walks); // only while he stands
+		const double strolls = relaxed * walks; // goes his rounds: the ribs a little forward over the belt, the upper back round and the head ahead of it
+		head.Bow += 11.0 * rushes - 1.0 * relaxed + 6.0 * strolls;
+		chest.Bow += 1.5 * rushes - 2.0 * leansBack + 6.0 * strolls;
 		hips.Bow += 7.0 * leansBack; // after a photo of a soldier: the small of the back is hollow, the vest pulls the shoulders back behind the ears, and the head comes forward over it
-		sway.x += 1.5 * leansBack;
-		centre += Vec3{5.0, 0, -1.0} * rushes;
+		sway.x += 1.5 * leansBack - 5.0 * strolls - 6.0 * rushes; // on the way the hips stay behind the ribs, so that a foot lands in front of them
+		centre += Vec3{5.0, 0, 5.5 * (1.0 - std::max(Sunk.X, Clamp(Stopped.X, 0.0, 1.0))) - 1.0} * rushes + Vec3{4.0, 0, 0} * strolls; // runs tall, on long legs
 		bend();
 		// Over a gun the head nods around its eyes, and the collar hides what that takes from the neck.
 		const Vec3 nod = (Vec3{8, 0, 0} - level.Turn({8, 0, 0}) + pose.AimPoint({8, 0, 165}) - eye - Vec3{8, 0, 0}) * ready;
@@ -1362,7 +1363,7 @@ private:
 		const Vec3 brace = Vec3{-1.0, -7.0 * Handed, 4.0} * braced + Vec3{-1.0, 3.0 * Handed, -2.0} * pocket
 			+ Vec3{-3.5 * (cheek - pocket) + .1 * pose.AimPitchDeg * cheek, 0, 0} // leaning or looking up and down, as far from the butt as when level
 			+ Vec3{-5.5 + 4.5 * isosceles, 0, 1.0 - crouch} * (into * Lerp(.8, 1.0, in.Aim)) // the head goes out in front, over the stock
-			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack;
+			+ Vec3{-5.0, 0, -1.0} * rushes + Vec3{-5.5, 0, 0} * leansBack + Vec3{-5.0, 0, -.5} * strolls;
 		// A head that ends nearly flat would lift the ribs off the belt: the neck gives some of that, and the hips come along a little.
 		const double leant = stands * lean / LeanPose::FullLeanDeg * (1.0 - crouch);
 		const Vec3 settles{0, 0, -4.0 * std::fabs(leant)};

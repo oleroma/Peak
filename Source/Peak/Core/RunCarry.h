@@ -43,6 +43,7 @@ public:
 		dt = Clamp(dt, 1e-5, .25);
 		const double slow = 1.0 - Ramp(speed, 190, 330);
 		Calm.Step(alert ? 0.0 : slow, 6.0, dt); // the arms hang when nothing hurries him
+		Rounds.Step(alert ? 0.0 : slow * Ramp(speed, 30, 110), 5.0, dt);
 		Steep.Step(alert ? slow : 0.0, 7.5, dt); // and whoever waits behind a wall keeps the muzzle off it
 		// Down it falls by itself, up it is thrown to the shoulder.
 		constexpr double Lowered = 19.0, Raised = 23.0;
@@ -102,10 +103,10 @@ private:
 		switch (id)
 		{
 		case WeaponId::Glock17: return {{38.0, 3.0, 114.0}, {}, 12.0, 30.0, 0.0};
-		case WeaponId::AKM: return {{13.0, 11.5, 144.0}, {-31.0, 0, -3.2}, 16.0, 33.0, 0.0};
-		case WeaponId::MP5A3: return {{13.0, 11.5, 143.0}, {-35.0, 0, -5.1}, 16.0, 33.0, 0.0};
-		case WeaponId::M870: return {{11.5, 11.0, 142.0}, {-36.5, 0, -9.0}, 27.0, 28.0, 0.0};
-		default: return {{13.0, 11.5, 143.0}, {-30.2, 0, -5.3}, 16.0, 33.0, 0.0};
+		case WeaponId::AKM: return {{9.2, 12.0, 147.0}, {-31.0, 0, -3.2}, 22.0, 37.0, 0.0};
+		case WeaponId::MP5A3: return {{8.5, 12.0, 146.0}, {-35.0, 0, -5.1}, 22.0, 37.0, 0.0};
+		case WeaponId::M870: return {{8.5, 11.5, 145.0}, {-36.5, 0, -9.0}, 30.0, 33.0, 0.0};
+		default: return {{8.5, 12.0, 146.0}, {-30.2, 0, -5.3}, 22.0, 37.0, 0.0};
 		}
 	}
 	/** The eye is above the feet at a fixed height, but the shoulders go down with the knees after a run: then the stock goes with them. */
@@ -140,9 +141,11 @@ private:
 	{
 		if (id != WeaponId::Glock17)
 		{
-			rest.Down += 21.0 * Calm.X + 36.0 * Steep.X;
-			rest.Left += 48.0 * Calm.X - 16.0 * Steep.X;
-			rest.At += Vec3{6.5, 1.0, id == WeaponId::M870 ? -10.0 : -9.0} * Calm.X; // it hangs low, hands at the belt
+			// Whoever stands lets it hang, hands at the belt. On his rounds he has it higher, slanting across the front.
+			const double goes = std::min(Rounds.X, Calm.X), hangs = Calm.X - goes;
+			rest.Down += 17.0 * hangs + 4.0 * goes + 32.0 * Steep.X;
+			rest.Left += 42.0 * hangs + 20.0 * goes - 22.0 * Steep.X;
+			rest.At += Vec3{11.0, .5, id == WeaponId::M870 ? -13.0 : -12.0} * hangs + Vec3{2.0, 0, -1.0} * goes + Vec3{4.5, -.5, -3.0} * Steep.X;
 		}
 		// The shoulder holds a stock where it is, so that only the muzzle goes up and down.
 		const double loose = Length(rest.Butt) > 0.0 ? .35 : 1.0;
@@ -156,7 +159,7 @@ private:
 		spring.X += target;
 	}
 
-	GaitFollow Wish, Way, Calm, Steep;
+	GaitFollow Wish, Way, Calm, Rounds, Steep;
 	double Haste = 19.0;
 	GaitSpring Bob, Aside, Yaw, Bow, Roll;
 	MotionFrame::Tilt Late; // how far the gun is behind the chest
