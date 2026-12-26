@@ -1,0 +1,53 @@
+{
+ "sources": {},
+ "models": {
+  "CurtainSlidOutA": {
+   "from": "own",
+   "shape": "slid_out_a",
+   "title": "Curtain in a steep room, off its wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainSlidOutB": {
+   "from": "own",
+   "shape": "slid_out_b",
+   "title": "Curtain in a steep room, off its wall, rings gone",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainSlidInA": {
+   "from": "own",
+   "shape": "slid_in_a",
+   "title": "Curtain in a steep room, on its wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainSlidInB": {
+   "from": "own",
+   "shape": "slid_in_b",
+   "title": "Curtain in a steep room, on its wall, rings gone",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainLeanOut": {
+   "from": "own",
+   "shape": "lean_out",
+   "title": "Curtain in a leaning room, off its wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  },
+  "CurtainLeanIn": {
+   "from": "own",
+   "shape": "lean_in",
+   "title": "Curtain in a leaning room, on its wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "Slid towards +x, rail at 297."
+  }
+ }
+}

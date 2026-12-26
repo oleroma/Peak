@@ -4,6 +4,7 @@
 
 #include "Common.h"
 #include "Tilted.h"
+#include "Toppled.h"
 
 namespace PeakCore::Rooms
 {
@@ -149,6 +150,17 @@ inline void BarSnugRoom(RoomKit& r)
 	r.OnWall("Marks/CrackStair", -900, -1175, 220, Way::East, 240, 200, 0.8);
 }
 
+/** Every window here has deep wooden sides and a sill to put a glass on. The openings are BuildBar's. */
+inline void BarWindows(RoomKit& r)
+{
+	r.Put("Interior/WindowPub", r.At(1175, -620, 0.0, Way::South));
+	r.Put("Interior/WindowPub", r.At(1175, 640, 0.0, Way::South));
+	r.Put("Interior/WindowPub", r.At(940, -1175, 0.0, Way::East));
+	r.Put("Interior/WindowPub", r.At(130, 1175, 0.0, Way::West));
+	r.Put("Interior/WindowPub", r.At(960, 1175, 0.0, Way::West));
+	r.Put("Interior/WindowPub", r.At(-1175, -560, 0.0, Way::North));
+}
+
 inline void FurnishBar(RoomKit& r)
 {
 	BarEntrance(r);
@@ -158,5 +170,22 @@ inline void FurnishBar(RoomKit& r)
 	BarPoolHall(r);
 	BarStageRoom(r);
 	BarSnugRoom(r);
+	BarWindows(r);
+	LayToppled(r, {
+		{"Interior/DresserTall", Toppled::Standing, -694, -29, 35, 76, 48, 124},
+		{"Interior/BoothBench", Toppled::BackToBack, -926, 777, 35, 140, 62, 111},
+		{"Interior/TableHigh", Toppled::Standing, 819, -673, 88, 0, 0, 108},
+		{"Interior/SpeakerStack", Toppled::Standing, -41, -711, 12, 67, 63, 168},
+		{"Interior/BoothBench", Toppled::BackToBack, -773, 353, 118, 140, 62, 111},
+		{"Interior/DresserTall", Toppled::Standing, 755, 82, 35, 76, 48, 124},
+		{"Interior/BoothBench", Toppled::BackToBack, -886, -691, 12, 140, 62, 111},
+		{"Interior/DresserTall", Toppled::Standing, -435, 28, 118, 76, 48, 124},
+		{"Interior/HostStand", Toppled::Standing, 669, 866, 88, 0, 0, 136},
+		{"Interior/BoothBench", Toppled::BackToBack, -1035, 162, 35, 140, 62, 111},
+		{"Interior/BoothBench", Toppled::BackToBack, -642, 941, 52, 140, 62, 111},
+		{"Interior/TableHigh", Toppled::Standing, 656, -899, 88, 0, 0, 108},
+		{"Interior/DresserTall", Toppled::Standing, -1076, -120, 52, 76, 48, 124},
+		{"Interior/BoothBench", Toppled::BackToBack, 168, -468, 12, 140, 62, 111},
+		{"Interior/DresserTall", Toppled::Standing, -1079, 920, 52, 76, 48, 124}});
 }
 }

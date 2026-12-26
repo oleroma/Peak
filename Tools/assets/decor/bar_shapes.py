@@ -731,3 +731,35 @@ def poster_pigeons(tex):
 def poster_mira(tex):
     """A third."""
     return _poster(2)
+
+
+def window_pub(tex):
+    """A window for an opening of 170 x 172 in a wall of 12: sides 26 deep, a casing round them, a sill, and two sashes with bars.
+    The middle of the wall's face below the opening is the origin, the opening begins at 90."""
+    s = Shape(961)
+    x1, z0, z1, back = 85.0, 90.0, 262.0, -26.0
+    for k in (-1, 1):
+        a, b = sorted((k * (x1 - 2.4), k * (x1 + 0.4)))
+        s.box((a, back, z0), (b, 1.0, z1), "wood", 0.2)
+        a, b = sorted((k * (x1 - 1.2), k * (x1 + 9.5)))
+        s.box((a, 0, z0 - 1), (b, 2.8, z1 + 10), "wood", 0.5)
+        a, b = sorted((k * (x1 + 6.6), k * (x1 + 9.5)))
+        s.box((a, 2.4, z0 - 1), (b, 4.0, z1 + 10), "wood", 0.4)
+    s.box((-x1, back, z1 - 2.4), (x1, 1.0, z1 + 0.4), "wood", 0.2)
+    s.box((-x1 - 9.5, 0, z1 - 1.2), (x1 + 9.5, 2.9, z1 + 10), "wood", 0.5)
+    s.box((-x1 - 12, 0, z1 + 9.6), (x1 + 12, 6.2, z1 + 12.6), "wood", 0.6)
+    s.box((-x1 - 13, back, z0 - 3), (x1 + 13, 9.5, z0 + 1.6), "wood", 0.9)  # the sill
+    s.box((-x1 - 8, 0, z0 - 11), (x1 + 8, 2.4, z0 - 3), "wood", 0.5)
+    for k in (-1, 1):  # the sashes, a post between them
+        lo, hi = sorted((k * 2.5, k * (x1 - 2.4)))
+        f, r = back + 1.5, back + 6.0
+        s.box((lo, f, z0 + 1.6), (lo + 5.6, r, z1 - 2.4), "wood", 0.5)
+        s.box((hi - 5.6, f, z0 + 1.6), (hi, r, z1 - 2.4), "wood", 0.5)
+        s.box((lo, f, z0 + 1.6), (hi, r, z0 + 9.6), "wood", 0.5)
+        s.box((lo, f, z1 - 8.4), (hi, r, z1 - 2.4), "wood", 0.5)
+        s.box((lo + 5, f + 1, z1 - 58), (hi - 5, r - 0.6, z1 - 55), "wood", 0.4)
+        s.box(((lo + hi) / 2 - 1.3, f + 1, z1 - 56), ((lo + hi) / 2 + 1.3, r - 0.6, z1 - 8), "wood", 0.4)
+        s.box((k * 5.4 - 1.1, r, 168), (k * 5.4 + 1.1, r + 1.4, 180), "brass", 0.3)
+        s.box((k * 5.4 - 0.8, r + 1.2, 164), (k * 5.4 + 0.8, r + 2.6, 175), "brass", 0.5)
+    s.box((-3.4, back, z0 + 1.6), (3.4, back + 7.2, z1 - 2.4), "wood", 0.5)
+    return s, {"wood": dark_wood(tex, "#c9a58c", 0.3, wear=0.25), "brass": BRASS}, (1024, 1024)
