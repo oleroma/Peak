@@ -86,6 +86,21 @@ inline void CityLayout::OpenCrack()
 }
 
 /** Hangs two tiles of the storey above down to this one, along y: from its foot upwards. */
+/** Points on a slab one walks on and just before its ends, in three rows: where it leans, a body keeps to one side. */
+inline void CityLayout::WalkSlab(const Frame& slab, double length, Region where, int k)
+{
+	const Vec3 up = FrameOf(where, k).Z, along = Normalized(slab.X - up * Dot(slab.X, up));
+	for (const double aside : {-85.0, 0.0, 85.0})
+	{
+		for (const double t : {0.05, 0.28, 0.5, 0.72, 0.95})
+		{
+			AddNode(slab.ToWorld({length * t, aside, 0}), where, k);
+		}
+		AddNode(slab.ToWorld({0, aside, 0}) - along * 70.0, where, k);
+		AddNode(slab.ToWorld({length, aside, 0}) + along * 70.0, where, k + 1);
+	}
+}
+
 inline void CityLayout::HangTilted(int k, double x, double foot, double top, Region where)
 {
 	TakeTiles(k + 1, x - 199, x + 199, std::min(foot, top), std::max(foot, top), where);
@@ -97,10 +112,7 @@ inline void CityLayout::HangTilted(int k, double x, double foot, double top, Reg
 	slab.Y = g.X * -way;
 	slab.Z = Cross(slab.X, slab.Y);
 	AddSlab(slab, Exact::Hypot(run, StoreyHeight), Tile * 0.5 - 30.0, Surface::DarkConcrete);
-	for (const double t : {0.06, 0.5, 0.94})
-	{
-		AddNode(g.ToWorld({x, foot + way * run * t, StoreyHeight * t}), where, k);
-	}
+	WalkSlab(slab, Exact::Hypot(run, StoreyHeight), where, k);
 }
 
 /** Points to walk on all over a storey. Those nobody gets to drop out when they are joined. */
