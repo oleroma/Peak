@@ -13,6 +13,6 @@ Content/Motion/MotionBricks/mmm_v6_soma_fp32.onnx   758 MB, for the processor, t
 Both come from https://github.com/NVlabs/motionbricks (NVIDIA Open Model Agreement, see `Assets/CREDITS.md`). They are stored with
 Git LFS there. Packaging copies them beside the game.
 
-The log says `MotionBricks is ready on the graphics card` when it works, and how long each movement takes. Without the files, or
+The log says `MotionBricks is ready on the processor` when it works, and how long each movement takes. Without the files, or
 with `-PeakBricks=off`, everybody moves by the takes alone. The switch "Invaders: MotionBricks" in the F2 window does the same while
 the game runs. `-PeakBricks=gpu` tries the graphics card, which DirectML could not do with this file so far.
