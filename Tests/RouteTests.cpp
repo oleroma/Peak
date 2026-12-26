@@ -176,12 +176,15 @@ void TestTheWholeWay(const CityLayout& city)
 	const int wake = city.NearestNode(city.Places.WakeUp);
 	const std::vector<int> all = city.FindPath(wake, city.NearestNode(city.Way.back().Leave));
 	EXPECT(!all.empty());
+	BlockIndex index;
+	index.Build(city.Blocks);
 	double total = 0.0;
 	int from = wake;
 	for (const WayStop& stop : city.Way)
 	{
 		const int in = city.NearestNode(stop.Arrive), out = city.NearestNode(stop.Leave);
 		EXPECT_AT(stop, GapTo(city, stop.Arrive) < 160);
+		EXPECT_AT(stop, index.CanStand(stop.Arrive, 50.0)); // a new life must not begin wedged between rubble
 		EXPECT_AT(stop, GapTo(city, stop.Leave) < 160);
 		const std::vector<int> there = city.FindPath(from, in), through = city.FindPath(in, out);
 		EXPECT_AT(stop, !there.empty());
