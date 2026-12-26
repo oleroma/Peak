@@ -18,5 +18,15 @@
     "source": "Tools/assets/motion/strides.json",
     "changes": "Own work: takes made from the prompts in that file with NVIDIA's motion model Kimodo-SOMA-RP-v1.2 (https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2), whose licence claims no rights in what comes out of it. Six strides taken out, averaged and written as numbers (Source/Peak/Core/StrideData.h).",
     "files": []
+  },
+  {
+    "id": "Motion/Invaders",
+    "kind": "motion",
+    "title": "Movement of the invaders",
+    "author": "Off Kilter",
+    "licence": "none granted",
+    "source": "Tools/assets/motion/takes.json",
+    "changes": "Own work: takes made from the prompts in that file with NVIDIA's motion model Kimodo-SOMA-RP-v1.2 (https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2), whose licence claims no rights in what comes out of it. Fitted to the soldier's joints and written by Tools/assets/motion/takes.py.",
+    "files": []
   }
 ]

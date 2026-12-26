@@ -704,7 +704,7 @@ static void TestSittingPose()
 {
 	BodyPose down;
 	down.Lean.Posture.Down = 1.0;
-	EXPECT_NEAR(down.TorsoPoint({8, 0, 165}).z, 83, 1);
+	EXPECT_NEAR(down.TorsoPoint({8, 0, 165}).z, 79, 1);
 	for (const BodyCapsule<Zone>& part : BodyZones(down))
 	{
 		EXPECT(part.A.z - part.Radius > -1 && part.B.z - part.Radius > -1);

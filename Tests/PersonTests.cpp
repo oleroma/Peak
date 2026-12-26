@@ -7,6 +7,7 @@
 #include "Check.h"
 #include "Gait.h"
 #include "PersonRig.h"
+#include "SoldierMotion.h"
 
 using namespace PeakCore;
 
@@ -517,6 +518,77 @@ void TestRigOfTheSoldier()
 	}
 }
 
+/** Movement for the soldier's joints: no turn is his pose at rest, turned limbs keep their length, and his hands come to the gun. */
+void TestMotionOfTheSoldier()
+{
+	using namespace PersonBones;
+	namespace J = SoldierJoints;
+	const auto& bind = SoldierBind();
+	SoldierTurns still;
+	still.Along = 1.0;
+	GunHold hold;
+	hold.Soldier = hold.Man = true;
+	{
+		BodyPose pose;
+		pose.Bones = BonesOf(still);
+		HoldGun(pose, hold);
+		const PersonPose he = PosePerson(PlaceBody(pose, hold), hold);
+		for (const int bone : {static_cast<int>(Hips), static_cast<int>(Torso), static_cast<int>(Head), static_cast<int>(Neck), static_cast<int>(Spine1), static_cast<int>(Spine2), static_cast<int>(Spine3),
+			Of(Thigh, 0), Of(Thigh, 1), Of(Shin, 0), Of(Shin, 1), Of(Foot, 0), Of(Foot, 1), static_cast<int>(LeftToes), static_cast<int>(LeftToes) + 1, Of(UpperArm, 0), Of(UpperArm, 1), Of(Hand, 0), Of(Hand, 1)})
+		{
+			const ShapeFrame &is = he[static_cast<size_t>(bone)].At, &was = bind[static_cast<size_t>(bone)];
+			const bool upper = bone == Of(UpperArm, 0) || bone == Of(UpperArm, 1); // follows only part of the arm's turn
+			EXPECT(Length(is.Origin - was.Origin) < 1.0 && Dot(is.Z, was.Z) > (upper ? .99 : .999) && (upper || Dot(is.X, was.X) > .995));
+		}
+	}
+	const auto turned = [](const Vec3& axis, double degrees) { return PersonRig::Turned({}, Normalized(axis), degrees * DegToRad); };
+	SoldierTurns run;
+	run.Hips = {3, 1, 86};
+	run.Turn[J::Hips] = turned({.3, 1, .4}, 14);
+	run.Turn[J::Chest] = turned({.1, 1, -.5}, 26);
+	run.Turn[J::Neck] = turned({0, 1, 0}, 12);
+	run.Turn[J::Head] = turned({0, 1, 0}, 4);
+	run.Turn[J::LeftThigh] = turned({0, 1, .1}, -70);
+	run.Turn[J::LeftShin] = turned({0, 1, .1}, 20);
+	run.Turn[J::RightThigh] = turned({0, 1, 0}, 22);
+	run.Turn[J::RightShin] = turned({0, 1, 0}, 95);
+	run.Turn[J::RightFoot] = turned({0, 1, 0}, 80);
+	run.Turn[J::RightToes] = turned({0, 1, 0}, 60);
+	const BodyBones bones = BonesOf(run);
+	for (int side = 0; side < 2; ++side)
+	{
+		EXPECT(std::fabs(Length(bones.Leg[side][0] - bones.Leg[side][1]) - BodyShapes::ThighLength) < .8 && std::fabs(Length(bones.Leg[side][1] - bones.Leg[side][2]) - BodyShapes::ShinLength) < .8);
+	}
+	EXPECT(bones.Leg[0][1].x > bones.Leg[0][0].x + 30.0); // the left knee is in front
+	EXPECT(std::fabs(bones.ToeBend[1] - 20.0) < 1.0);
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::M870, WeaponId::Glock17})
+	{
+		// A gun that the movement holds too far out, and one that it holds in his chest.
+		for (const double ahead : {62.0, 8.0})
+		{
+			GunHold carry;
+			carry.Soldier = carry.Man = true;
+			carry.Id = id;
+			carry.Firmness = carry.Shouldered = carry.Carried = 1.0;
+			carry.Gun = {bones.Chest.Point({ahead, 0, 125}), bones.Chest.Turn({.6, -.7, -.39}), {}, {}};
+			carry.Gun = PersonRig::Orthonormal(carry.Gun.Origin, carry.Gun.X, bones.Chest.Turn({.5, 0, .85}));
+			carry.Gun = GunInReach(bones, carry);
+			BodyPose pose;
+			pose.Bones = bones;
+			HoldGun(pose, carry);
+			for (int side = 0; side < 2; ++side)
+			{
+				const double arm = Length(pose.Bones.Shoulder[side] - pose.Bones.Elbow[side]) + Length(pose.Bones.Elbow[side] - pose.Bones.Wrist[side]);
+				EXPECT(arm < 1.09 * (BodyShapes::UpperArmLength + BodyShapes::ForearmLength));
+			}
+			const Vec3 receiver = carry.Gun.Origin - bones.Chest.Origin;
+			EXPECT(id == WeaponId::Glock17 || Dot(receiver, bones.Chest.X) > 16.0);
+			const PersonPose he = PosePerson(PlaceBody(pose, carry), carry);
+			EXPECT(std::isfinite(he[static_cast<size_t>(Of(Hand, 0))].At.Origin.x) && Length(he[static_cast<size_t>(Of(Hand, 1))].At.Origin - carry.Gun.Origin) < 22.0);
+		}
+	}
+}
+
 /** With the stock in the shoulder the wrist behind the grip is as straight as the arm allows, and the elbow stays beside the chest. */
 void TestShoulderedArm()
 {
@@ -642,6 +714,7 @@ int main()
 	TestHandsOfTheMen(false);
 	TestHandsOfTheMen(true);
 	TestRigOfTheSoldier();
+	TestMotionOfTheSoldier();
 	TestShoulderedArm();
 	TestPistolIsSeen();
 	TestReload();

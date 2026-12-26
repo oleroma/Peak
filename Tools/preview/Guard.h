@@ -10,12 +10,15 @@
 //   stage.DrawGun(rifle, guard.GunAt(), guard.Gunwork());
 #pragma once
 
+#include <functional>
 #include <random>
 
 #include "Gait.h"
 #include "HandSwap.h"
 #include "HitReaction.h"
 #include "Motion.h"
+#include "Mover.h"
+#include "SoldierMotion.h"
 #include "PersonRig.h"
 #include "Physiology.h"
 #include "RunCarry.h"
@@ -196,6 +199,10 @@ public:
 	double Aimed() const { return Ads; }
 	double Carried() const { return Across.Share(); }
 	WeaponId Weapon() const { return Id; }
+	/** Moves by whole takes from now on. */
+	void Use(const Takes* takes) { Moves.Use(takes); }
+	const Mover& Whole() const { return Moves; }
+	std::function<GroundPoint(double, double)> Floor;
 
 private:
 	double Roll() { return std::uniform_real_distribution<double>(0.0, 1.0)(Dice); }
@@ -207,6 +214,7 @@ private:
 		Drive.Guard = true;
 		Moving = Drive.Update(Moving, Steps * (TopSpeed / std::max(length, 1.0)), GetWeapon(Id).LoadedMassKg, dt);
 		Place += Moving * dt;
+		Place.z = Floor ? Floor(Place.x, Place.y).Z : Place.z;
 	}
 
 	void UpdateMovement(const Function& condition, double dt)
@@ -280,7 +288,29 @@ private:
 		in.Nurses = true;
 		in.Weak = 1.0 - condition.Vision;
 		in.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
-		Stride.Update(Pose, in, dt, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+		Stride.Update(Pose, in, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
+		const double sits = Pose.Lean.Posture.Down;
+		Moved = condition.Conscious && Moves.Works() && sits < Mover::GoneAt;
+		if (!Moved)
+		{
+			Moves.Reset();
+			return;
+		}
+		MoverInput now;
+		now.Position = Place;
+		now.YawDeg = LookYaw;
+		now.PitchDeg = LookPitch;
+		now.FaceDeg = in.FaceDeg;
+		now.Velocity = Moving;
+		now.Wants = Steps * (TopSpeed / std::max(Length(Steps), 1.0));
+		now.Aim = Ads;
+		now.Carry = Across.Share();
+		now.Side = Hands.Side();
+		now.Alert = Wish.Alert;
+		now.Low = Low;
+		now.Limps = condition.Limp <= 0.0 ? 0 : condition.LimpSide < 0.0 ? -1 : 1;
+		now.Down = sits;
+		Moves.Update(Pose, now, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
 	}
 
 	void UpdateView(const Function& condition, double dt)
@@ -377,7 +407,11 @@ private:
 			Gun.Origin = eye + aim.Turn(offset);
 			if (Across.Share() > 0.0 || condition.Conscious)
 			{
-				Gun = body.Inside(Hands.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
+				if (Moved)
+				{
+					Gun = body.Inside(Moves.CarriedFrom(InBody(Gun), Across.Share()));
+				}
+				else Gun = body.Inside(Hands.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
 			}
 			Cramped = condition.Conscious ? 0.0 : std::min(Cramped + dt / 0.2, 1.0);
 			if (Cramped > 0.0)
@@ -442,6 +476,12 @@ private:
 		Grip.Shouldered = 1.0;
 		Grip.Man = Man;
 		Grip.Soldier = Soldier;
+		if (Moved && Soldier)
+		{
+			Grip.Gun = GunInReach(Pose.Bones, Grip);
+			const ShapeFrame body = Frame();
+			Gun = {body.Point(Grip.Gun.Origin), body.Turn(Grip.Gun.X), body.Turn(Grip.Gun.Y), body.Turn(Grip.Gun.Z)};
+		}
 		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
 		Bones = PosePerson(both, LeftHand);
@@ -465,6 +505,7 @@ private:
 	BodyMotion Motion;
 	LeanMotion Leaning;
 	Gait Stride;
+	Mover Moves;
 	LegDrive Drive;
 	RunCarry Across;
 	ShotKick Recoil;
@@ -478,6 +519,6 @@ private:
 	Vec3 Place, Moving, Steps, Falling;
 	double LookYaw = 0.0, LookPitch = 0.0, Ahead = 0.0, TopSpeed = 330.0;
 	double SwayTime = 0.0, SwayYaw = 0.0, SwayPitch = 0.0, Ads = 0.0, Grasp = 1.0, Cramped = 0.0;
-	bool Low = false, WantsLow = false, Sprinting = false, TriggerWas = false, Fainted = false, Dropped = false, Lies = false;
+	bool Low = false, WantsLow = false, Sprinting = false, TriggerWas = false, Fainted = false, Dropped = false, Lies = false, Moved = false;
 };
 }

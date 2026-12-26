@@ -1,0 +1,545 @@
+{
+ "model": "NVIDIA Kimodo-SOMA-RP-v1.2, https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2. The number behind a name is the seed.",
+ "prompts": {
+  "aim_stand": {
+   "prompt": "A person stands in place and aims a rifle forward, ready to shoot.",
+   "seconds": 9.9
+  },
+  "frun_rifle": {
+   "prompt": "A soldier runs forward fast, holding a rifle in both hands in front of the chest.",
+   "seconds": 4
+  },
+  "guard_stand": {
+   "prompt": "A soldier stands guard holding a rifle across the chest, shifts their weight and looks around.",
+   "seconds": 9.9
+  },
+  "m_aim_b": {
+   "prompt": "A soldier aiming a rifle straight ahead walks backwards slowly and then stops.",
+   "seconds": 8,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.5, 96],
+     [5, 96],
+     [5.8, 0],
+     [8, 0]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, 180]
+    ]
+   }
+  },
+  "m_aim_curve_l": {
+   "prompt": "A soldier aiming a rifle straight ahead walks forward and turns left while walking.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 128],
+     [7, 128]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0],
+     [2, 0],
+     [3.6, 90],
+     [7, 90]
+    ]
+   }
+  },
+  "m_aim_curve_r": {
+   "prompt": "A soldier aiming a rifle straight ahead walks forward and turns right while walking.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 128],
+     [7, 128]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0],
+     [2, 0],
+     [3.6, -90],
+     [7, -90]
+    ]
+   }
+  },
+  "m_aim_f100": {
+   "prompt": "A soldier aiming a rifle straight ahead walks forward slowly with bent knees, stops, and walks on.",
+   "seconds": 9,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.8, 0],
+     [1.5, 107],
+     [4, 107],
+     [4.7, 0],
+     [6, 0],
+     [6.7, 107],
+     [9, 107]
+    ],
+    "heading": false
+   }
+  },
+  "m_aim_f180": {
+   "prompt": "A soldier aiming a rifle straight ahead walks forward quickly with bent knees and then stops.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.4, 192],
+     [4.6, 192],
+     [5.3, 0],
+     [7, 0]
+    ],
+    "heading": false
+   }
+  },
+  "m_aim_fl": {
+   "prompt": "A soldier aiming a rifle straight ahead walks diagonally forward to the left.",
+   "seconds": 6,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.6, 0],
+     [1.3, 117],
+     [6, 117]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, 45]
+    ]
+   }
+  },
+  "m_aim_fr": {
+   "prompt": "A soldier aiming a rifle straight ahead walks diagonally forward to the right.",
+   "seconds": 6,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.6, 0],
+     [1.3, 117],
+     [6, 117]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, -45]
+    ]
+   }
+  },
+  "m_aim_l": {
+   "prompt": "A soldier aiming a rifle straight ahead steps sideways to the left and then stops.",
+   "seconds": 8,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.4, 101],
+     [5, 101],
+     [5.8, 0],
+     [8, 0]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, 90]
+    ]
+   }
+  },
+  "m_aim_r": {
+   "prompt": "A soldier aiming a rifle straight ahead steps sideways to the right and then stops.",
+   "seconds": 8,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.4, 101],
+     [5, 101],
+     [5.8, 0],
+     [8, 0]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, -90]
+    ]
+   }
+  },
+  "m_aim_t45l": {
+   "prompt": "A soldier stands aiming a rifle and turns a little to the left, still aiming.",
+   "seconds": 4
+  },
+  "m_aim_t45r": {
+   "prompt": "A soldier stands aiming a rifle and turns a little to the right, still aiming.",
+   "seconds": 4
+  },
+  "m_aim_t90l": {
+   "prompt": "A soldier stands aiming a rifle, then turns ninety degrees to the left with small steps and keeps aiming the rifle.",
+   "seconds": 5
+  },
+  "m_aim_t90r": {
+   "prompt": "A soldier stands aiming a rifle, then turns ninety degrees to the right with small steps and keeps aiming the rifle.",
+   "seconds": 5
+  },
+  "m_crouch_aim": {
+   "prompt": "A soldier crouches low behind cover aiming a rifle, waits, and stands up again still aiming.",
+   "seconds": 8
+  },
+  "m_crouch_down": {
+   "prompt": "A soldier standing and aiming a rifle drops down into a low crouch and keeps aiming.",
+   "seconds": 5
+  },
+  "m_crouch_f": {
+   "prompt": "A soldier walks forward crouched very low while aiming a rifle, then stops.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.5, 117],
+     [5, 117],
+     [5.8, 0],
+     [7, 0]
+    ],
+    "heading": false
+   }
+  },
+  "m_crouch_side_l": {
+   "prompt": "A crouched soldier aiming a rifle steps sideways to the left.",
+   "seconds": 6,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.4, 85],
+     [6, 85]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, 90]
+    ]
+   }
+  },
+  "m_crouch_side_r": {
+   "prompt": "A crouched soldier aiming a rifle steps sideways to the right.",
+   "seconds": 6,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.4, 85],
+     [6, 85]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0]
+    ],
+    "move": [
+     [0, -90]
+    ]
+   }
+  },
+  "m_run330": {
+   "prompt": "A soldier runs forward leaning into the run, carrying a rifle with both hands in front of the chest.",
+   "seconds": 5,
+   "path": {
+    "speed": [
+     [0, 352],
+     [5, 352]
+    ],
+    "heading": false
+   }
+  },
+  "m_run_curve_l": {
+   "prompt": "A soldier runs forward leaning into the run, carrying a rifle with both hands in front of the chest and turns sharply to the left.",
+   "seconds": 5,
+   "path": {
+    "speed": [
+     [0, 352],
+     [1.6, 352],
+     [2.3, 256],
+     [3, 352],
+     [5, 352]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0],
+     [1.7, 0],
+     [2.7, 90],
+     [5, 90]
+    ]
+   }
+  },
+  "m_run_curve_r": {
+   "prompt": "A soldier runs forward leaning into the run, carrying a rifle with both hands in front of the chest and turns sharply to the right.",
+   "seconds": 5,
+   "path": {
+    "speed": [
+     [0, 352],
+     [1.6, 352],
+     [2.3, 256],
+     [3, 352],
+     [5, 352]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0],
+     [1.7, 0],
+     [2.7, -90],
+     [5, -90]
+    ]
+   }
+  },
+  "m_run_start": {
+   "prompt": "A soldier runs forward leaning into the run, carrying a rifle with both hands in front of the chest, starting from standing.",
+   "seconds": 5,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.7, 352],
+     [5, 352]
+    ],
+    "heading": false
+   }
+  },
+  "m_run_stop": {
+   "prompt": "A soldier runs forward leaning into the run, carrying a rifle with both hands in front of the chest, then brakes hard, stops and aims the rifle.",
+   "seconds": 6,
+   "path": {
+    "speed": [
+     [0, 352],
+     [2.4, 352],
+     [3.3, 0],
+     [6, 0]
+    ],
+    "heading": false
+   }
+  },
+  "m_stand": {
+   "prompt": "A soldier stands guard with the rifle held low in both hands, shifts their weight and looks around.",
+   "seconds": 9.9
+  },
+  "m_stand_t90l": {
+   "prompt": "A soldier standing guard with a rifle held low turns ninety degrees to the left.",
+   "seconds": 5
+  },
+  "m_stand_t90r": {
+   "prompt": "A soldier standing guard with a rifle held low turns ninety degrees to the right.",
+   "seconds": 5
+  },
+  "m_turnround_l": {
+   "prompt": "A soldier stands holding a rifle, quickly turns around to the left to look behind and raises the rifle to aim.",
+   "seconds": 5
+  },
+  "m_turnround_r": {
+   "prompt": "A soldier stands holding a rifle, quickly turns around to the right to look behind and raises the rifle to aim.",
+   "seconds": 5
+  },
+  "m_walk140": {
+   "prompt": "A tired soldier walks forward slightly hunched, carrying a rifle low across the body with both hands.",
+   "seconds": 8,
+   "path": {
+    "speed": [
+     [0, 149],
+     [8, 149]
+    ],
+    "heading": false
+   }
+  },
+  "m_walk165": {
+   "prompt": "A soldier walks forward, carrying a rifle low across the body with both hands, then stops.",
+   "seconds": 9,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.8, 0],
+     [1.8, 176],
+     [6, 176],
+     [7.2, 0],
+     [9, 0]
+    ],
+    "heading": false
+   }
+  },
+  "m_walk_curve_l": {
+   "prompt": "A soldier walks forward and turns left, carrying a rifle low across the body with both hands.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 160],
+     [7, 160]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0],
+     [2.2, 0],
+     [3.6, 90],
+     [7, 90]
+    ]
+   }
+  },
+  "m_walk_curve_r": {
+   "prompt": "A soldier walks forward and turns right, carrying a rifle low across the body with both hands.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 160],
+     [7, 160]
+    ],
+    "heading": true,
+    "face": [
+     [0, 0],
+     [2.2, 0],
+     [3.6, -90],
+     [7, -90]
+    ]
+   }
+  },
+  "n_limp_aim": {
+   "prompt": "A soldier with a wounded right leg limps forward heavily while aiming a rifle straight ahead.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.5, 96],
+     [5.4, 96],
+     [6.2, 0],
+     [7, 0]
+    ],
+    "heading": false
+   }
+  },
+  "n_limp_aim_l": {
+   "prompt": "A soldier with a wounded left leg limps forward heavily while aiming a rifle straight ahead.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.7, 0],
+     [1.5, 96],
+     [5.4, 96],
+     [6.2, 0],
+     [7, 0]
+    ],
+    "heading": false
+   }
+  },
+  "n_limp_run": {
+   "prompt": "A soldier with a wounded right leg hobbles forward in a hurry, carrying a rifle with both hands.",
+   "seconds": 6,
+   "path": {
+    "speed": [
+     [0, 0],
+     [0.6, 0],
+     [1.4, 160],
+     [6, 160]
+    ],
+    "heading": false
+   }
+  },
+  "p_walk": {
+   "prompt": "A tired soldier on patrol walks forward slightly hunched, carrying a heavy rifle low with both hands.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 130],
+     [7, 130]
+    ],
+    "heading": false
+   }
+  },
+  "s_walk": {
+   "prompt": "A soldier walks forward at a steady relaxed pace, holding a rifle with both hands in front of the body, muzzle down.",
+   "seconds": 7,
+   "path": {
+    "speed": [
+     [0, 130],
+     [7, 130]
+    ],
+    "heading": false
+   }
+  }
+ },
+ "used": [{"take": "aim_stand_2", "for": "aim", "rests": 1}, {"take": "aim_stand_3", "for": "aim"}, {"take": "m_aim_f100_1", "for": "aim"}, {"take": "m_aim_f100_2", "for": "aim"}, {"take": "m_aim_f100_3", "for": "aim"}, {"take": "m_aim_f100_4", "for": "aim"}, {"take": "m_aim_f180_1", "for": "aim"}, {"take": "m_aim_f180_2", "for": "aim"}, {"take": "m_aim_f180_3", "for": "aim"}, {"take": "m_aim_f180_4", "for": "aim"}, {"take": "m_aim_b_1", "for": "aim"}, {"take": "m_aim_b_2", "for": "aim"}, {"take": "m_aim_b_3", "for": "aim"}, {"take": "m_aim_b_4", "for": "aim"}, {"take": "m_aim_t90l_1", "for": "aim"}, {"take": "m_aim_t90l_2", "for": "aim"}, {"take": "m_aim_t90l_3", "for": "aim"}, {"take": "m_aim_t90l_4", "for": "aim"}, {"take": "m_aim_t45l_1", "for": "aim"}, {"take": "m_aim_t45l_2", "for": "aim"}, {"take": "m_aim_t45l_3", "for": "aim"}, {"take": "m_aim_t45r_1", "for": "aim"}, {"take": "m_aim_t45r_2", "for": "aim"}, {"take": "m_aim_t45r_3", "for": "aim"}, {"take": "m_aim_fl_1", "for": "aim"}, {"take": "m_aim_fl_2", "for": "aim"}, {"take": "m_aim_fl_3", "for": "aim"}, {"take": "m_aim_fr_1", "for": "aim"}, {"take": "m_aim_fr_2", "for": "aim"}, {"take": "m_aim_fr_3", "for": "aim"}, {"take": "m_aim_curve_r_1", "for": "aim"}, {"take": "m_aim_curve_r_2", "for": "aim"}, {"take": "m_aim_curve_r_3", "for": "aim"}, {"take": "m_aim_l_2", "for": "aim"}, {"take": "m_aim_l_3", "for": "aim"}, {"take": "m_aim_r_1", "for": "aim"}, {"take": "m_aim_r_3", "for": "aim"}, {"take": "m_aim_r_4", "for": "aim"}, {"take": "m_aim_curve_l_1", "for": "aim"}, {"take": "m_aim_curve_l_2", "for": "aim"}, {"take": "m_aim_t90r_1", "for": "aim"}, {"take": "m_aim_t90r_2", "for": "aim"}, {"take": "m_aim_t90r_3", "for": "aim"}, {"take": "m_aim_t90r_4", "for": "aim"}, {"take": "m_turnround_l_1", "for": "both"}, {"take": "m_turnround_l_2", "for": "both"}, {"take": "m_turnround_l_3", "for": "both"}, {"take": "m_turnround_r_1", "for": "both"}, {"take": "m_turnround_r_2", "for": "both"}, {"take": "m_turnround_r_3", "for": "both"}, {"take": "m_walk165_2", "for": "carry"}, {"take": "m_walk165_3", "for": "carry"}, {"take": "m_walk165_4", "for": "carry"}, {"take": "m_walk140_2", "for": "carry"}, {"take": "m_walk140_3", "for": "carry"}, {"take": "m_walk140_4", "for": "carry"}, {"take": "m_walk_curve_l_2", "for": "carry"}, {"take": "m_walk_curve_r_3", "for": "carry"}, {"take": "m_stand_t90r_1", "for": "carry"}, {"take": "m_stand_t90r_3", "for": "carry"}, {"take": "s_walk_1", "for": "carry"}, {"take": "s_walk_4", "for": "carry"}, {"take": "p_walk_1", "for": "carry"}, {"take": "p_walk_2", "for": "carry"}, {"take": "guard_stand_1", "for": "carry", "rests": 1}, {"take": "guard_stand_2", "for": "carry"}, {"take": "m_walk_curve_l_1", "for": "wary"}, {"take": "m_walk_curve_l_3", "for": "wary"}, {"take": "m_walk_curve_r_1", "for": "wary"}, {"take": "m_walk_curve_r_2", "for": "wary"}, {"take": "m_walk165_1", "for": "wary"}, {"take": "m_walk165_3", "for": "wary"}, {"take": "m_walk140_1", "for": "wary"}, {"take": "m_walk140_3", "for": "wary"}, {"take": "m_stand_t90l_1", "for": "wary"}, {"take": "m_stand_t90l_2", "for": "wary"}, {"take": "m_stand_t90l_3", "for": "wary"}, {"take": "m_stand_t90r_2", "for": "wary"}, {"take": "m_stand_2", "for": "wary", "rests": 1}, {"take": "m_stand_3", "for": "wary", "rests": 1}, {"take": "m_stand_4", "for": "wary", "rests": 1}, {"take": "frun_rifle_1", "for": "run"}, {"take": "frun_rifle_2", "for": "run"}, {"take": "frun_rifle_3", "for": "run"}, {"take": "frun_rifle_4", "for": "run"}, {"take": "m_run330_2", "for": "run"}, {"take": "m_run330_3", "for": "run"}, {"take": "m_run330_4", "for": "run"}, {"take": "m_run_start_1", "for": "run"}, {"take": "m_run_start_2", "for": "run"}, {"take": "m_run_start_3", "for": "run"}, {"take": "m_run_start_4", "for": "run"}, {"take": "m_run_curve_l_1", "for": "run"}, {"take": "m_run_curve_l_2", "for": "run"}, {"take": "m_run_curve_l_3", "for": "run"}, {"take": "m_run_curve_r_1", "for": "run"}, {"take": "m_run_curve_r_2", "for": "run"}, {"take": "m_run_curve_r_3", "for": "run"}, {"take": "m_run_stop_1", "for": "both", "face": "way"}, {"take": "m_run_stop_2", "for": "both", "face": "way"}, {"take": "m_run_stop_3", "for": "both", "face": "way"}, {"take": "m_run_stop_4", "for": "both", "face": "way"}, {"take": "m_crouch_aim_1", "for": "crouch", "rests": 1}, {"take": "m_crouch_aim_2", "for": "crouch", "rests": 1}, {"take": "m_crouch_aim_3", "for": "crouch"}, {"take": "m_crouch_down_1", "for": "crouch", "from": 0.35}, {"take": "m_crouch_down_2", "for": "crouch", "from": 1.15}, {"take": "m_crouch_down_4", "for": "crouch", "from": 0.5}, {"take": "m_crouch_f_1", "for": "crouch", "to": 3.4}, {"take": "m_crouch_f_2", "for": "crouch", "to": 3.9}, {"take": "m_crouch_f_3", "for": "crouch", "to": 3.5}, {"take": "m_crouch_f_4", "for": "crouch", "to": 3.9}, {"take": "m_crouch_side_r_1", "for": "crouch"}, {"take": "m_crouch_side_r_2", "for": "crouch"}, {"take": "m_crouch_side_r_3", "for": "crouch"}, {"take": "m_crouch_side_l_1", "for": "crouch"}, {"take": "m_crouch_side_l_2", "for": "crouch"}, {"take": "m_crouch_side_l_3", "for": "crouch"}, {"take": "n_limp_aim_1", "for": "limp right"}, {"take": "n_limp_aim_2", "for": "limp right"}, {"take": "n_limp_aim_3", "for": "limp right"}, {"take": "n_limp_aim_4", "for": "limp right"}, {"take": "n_limp_run_1", "for": "limp right"}, {"take": "n_limp_run_2", "for": "limp right"}, {"take": "n_limp_run_3", "for": "limp right"}, {"take": "n_limp_run_4", "for": "limp right"}, {"take": "n_limp_aim_l_1", "for": "limp left"}, {"take": "n_limp_aim_l_2", "for": "limp left"}, {"take": "n_limp_aim_l_3", "for": "limp left"}],
+ "soldier": {
+  "Hip": {"parent": null, "at": [-0.0001, 0.0, 93.781]},
+  "L_Thigh": {"parent": "Hip", "at": [-0.1592, 9.4805, 91.1267]},
+  "L_Calf": {"parent": "L_Thigh", "at": [-2.2859, 13.3097, 50.9227]},
+  "L_Foot": {"parent": "L_Calf", "at": [-5.2208, 17.2852, 12.9013]},
+  "L_ToeBase": {"parent": "L_Foot", "at": [11.7581, 18.4776, 5.0289]},
+  "R_Thigh": {"parent": "Hip", "at": [-0.1592, -9.4805, 91.1267]},
+  "R_Calf": {"parent": "R_Thigh", "at": [-2.2533, -13.1348, 51.9544]},
+  "R_Foot": {"parent": "R_Calf", "at": [-5.5377, -16.8908, 12.9013]},
+  "R_ToeBase": {"parent": "R_Foot", "at": [11.7581, -18.4777, 5.0289]},
+  "Waist": {"parent": "Hip", "at": [0.8208, 0.0, 104.3982]},
+  "Spine01": {"parent": "Waist", "at": [0.8053, 0.0, 109.7069]},
+  "Spine02": {"parent": "Spine01", "at": [0.7897, 0.0, 122.9783]},
+  "NeckTwist01": {"parent": "Spine02", "at": [-3.0503, 0.0, 150.2641]},
+  "NeckTwist02": {"parent": "NeckTwist01", "at": [0.0706, 0.0, 154.4654]},
+  "Head": {"parent": "NeckTwist02", "at": [3.1915, 0.0, 158.6667]},
+  "L_Clavicle": {"parent": "Spine02", "at": [-5.3154, 8.5891, 146.498]},
+  "L_Upperarm": {"parent": "L_Clavicle", "at": [-3.4224, 19.9092, 139.8369]},
+  "L_Forearm": {"parent": "L_Upperarm", "at": [-2.9401, 35.1294, 119.8595]},
+  "L_Hand": {"parent": "L_Forearm", "at": [4.9035, 45.819, 104.0382]},
+  "L_Mid1": {"parent": "L_Hand", "at": [9.7749, 51.269, 95.5277]},
+  "L_Index1": {"parent": "L_Hand", "at": [12.0324, 50.5212, 96.4772]},
+  "L_Pinky1": {"parent": "L_Hand", "at": [4.4752, 50.9845, 95.3999]},
+  "R_Clavicle": {"parent": "Spine02", "at": [-5.3154, -8.5891, 146.498]},
+  "R_Upperarm": {"parent": "R_Clavicle", "at": [-3.4224, -19.9092, 139.8369]},
+  "R_Forearm": {"parent": "R_Upperarm", "at": [-2.9401, -35.1294, 119.8595]},
+  "R_Hand": {"parent": "R_Forearm", "at": [4.9035, -45.8189, 104.0382]},
+  "R_Mid1": {"parent": "R_Hand", "at": [10.1271, -51.1169, 95.7797]},
+  "R_Index1": {"parent": "R_Hand", "at": [12.1859, -50.3986, 96.8184]},
+  "R_Pinky1": {"parent": "R_Hand", "at": [4.8783, -50.8791, 95.2112]}
+ },
+ "in game": {
+  "Hip": [0.0, 0.0, 92.0],
+  "Waist": [0.8, 0.0, 104.2],
+  "Spine01": [0.8, 0.0, 113.5],
+  "Spine02": [0.8, 0.0, 122.8],
+  "NeckTwist01": [-4.1, 0.0, 149.5],
+  "NeckTwist02": [-2.6, 0.0, 154.0],
+  "Head": [-1.0, 0.0, 157.5],
+  "L_Clavicle": [-5.3, -8.6, 146.2],
+  "L_Thigh": [-0.05, -9.0, 92.0],
+  "L_Calf": [-2.4, -13.4, 49.2],
+  "L_Foot": [-5.7, -17.6, 8.0],
+  "L_ToeBase": [11.8, -18.5, 5.0],
+  "R_Clavicle": [-5.3, 8.6, 146.2],
+  "R_Thigh": [-0.05, 9.0, 92.0],
+  "R_Calf": [-2.4, 13.4, 49.2],
+  "R_Foot": [-5.7, 17.6, 8.0],
+  "R_ToeBase": [11.8, 18.5, 5.0]
+ },
+ "holds": {
+  "rifle": {
+   "R_Hand": [
+    [0.0581, -0.6561, -0.7525],
+    [-0.1261, 0.7429, -0.6574],
+    [0.9903, 0.1331, -0.0396]
+   ],
+   "L_at": [12.2491, 9.79, -2.4104],
+   "R_at": [-12.1338, -3.706, -14.2123]
+  }
+ }
+}
