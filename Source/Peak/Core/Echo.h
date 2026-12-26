@@ -297,6 +297,20 @@ public:
 		return out;
 	}
 
+	/** A mono clip in stereo: -1 is left, 0 the middle, 1 right. As loud everywhere, 3 dB less in each ear in the middle. */
+	static std::vector<int16_t> Pan(const Synth::Clip& clip, double side)
+	{
+		const double angle = (Clamp(side, -1.0, 1.0) + 1.0) * Pi / 4.0, left = std::cos(angle), right = std::sin(angle);
+		std::vector<int16_t> out;
+		out.reserve(2 * clip.size());
+		for (const int16_t v : clip)
+		{
+			out.push_back(static_cast<int16_t>(v * left));
+			out.push_back(static_cast<int16_t>(v * right));
+		}
+		return out;
+	}
+
 	/** Two mono clips of the same length side by side. */
 	static std::vector<int16_t> Pair(const Synth::Clip& left, const Synth::Clip& right)
 	{

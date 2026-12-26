@@ -634,6 +634,8 @@ static void TestEcho()
 		}
 	}
 	EXPECT(worst < 8.0);
+	const std::vector<int16_t> aside = Echo::Pan({10000, -10000}, 1.0), ahead = Echo::Pan({10000, -10000}, 0.0);
+	EXPECT(aside.size() == 4 && std::abs(aside[0]) < 2 && std::abs(aside[1] - 10000) < 2 && ahead[0] == ahead[1] && std::abs(ahead[3] + 7071) < 2);
 	EXPECT(Echo::Fold({}, room).Samples.empty() && Echo::Fold(dry, {}).Samples.empty() && Echo::Fold(Synth::Clip(500, 0), room).Samples.empty());
 
 	// Rooms fall silent as fast as they should, each ear hears its own, and a shaft answers for longer than the stairs beside it.

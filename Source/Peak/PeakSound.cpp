@@ -28,6 +28,8 @@ using namespace PeakCore;
 static TAutoConsoleVariable<int32> CVarPeakVoices(TEXT("peak.Voices"), 1, TEXT("0 keeps the crew silent: they still fight, but nobody calls out."));
 static TAutoConsoleVariable<float> CVarPeakEcho(TEXT("peak.Echo"), 1.0f, TEXT("How loud the rooms answer: 0 none, 1 about as in such a room."));
 static TAutoConsoleVariable<int32> CVarPeakMaster(TEXT("peak.Master"), 1, TEXT("0 leaves out the compressor and limiter behind all sounds. Read when the game starts."));
+static TAutoConsoleVariable<int32> CVarPeakSoundSpace(TEXT("peak.SoundSpace"), 1, TEXT("Who puts a sound at its place: 1 the engine, 2 the game itself in stereo when the sound starts, 0 nobody, only its distance counts. Read when the game starts."));
+static TAutoConsoleVariable<int32> CVarPeakSoundLog(TEXT("peak.SoundLog"), 0, TEXT("1 writes every shot into the log, with where the engine's ear is."));
 static TAutoConsoleVariable<float> CVarPeakAir(TEXT("peak.Air"), 1.0f, TEXT("How loud wind and the burning city are."));
 static TAutoConsoleVariable<float> CVarPeakOtherFight(TEXT("peak.OtherFight"), -1.0f, TEXT("How hard the company's guards and the invaders fight elsewhere, 0 to 10. Below 0: as the story has it."));
 
@@ -93,10 +95,11 @@ void APeakSound::BeginPlay()
 	Falloff = MakeFalloff(PeakSoundLimits::FalloffDistance);
 	FarFalloff = MakeFalloff(PeakSoundLimits::FarFalloffDistance);
 
+	SoundSpace = CVarPeakSoundSpace.GetValueOnGameThread();
 	MakeMaster();
 	for (int32 Index = 0; Index < PeakSoundLimits::VoiceCount; ++Index)
 	{
-		Voices.Add(MakeVoice(1));
+		Voices.Add(MakeVoice(SoundSpace == 2 ? 2 : 1));
 	}
 	// Shots cannot wait for their echo: two of each gun are made now for every kind of room.
 	for (const SoundBank::Clips& Shots : Bank.Shots)
@@ -236,6 +239,19 @@ FVector APeakSound::EarLocation() const
 		Player->GetPlayerViewPoint(Ear, Facing);
 	}
 	return Ear;
+}
+
+double APeakSound::SideOf(const FNoise& Heard) const
+{
+	FVector Ear = FVector::ZeroVector;
+	FRotator Facing = FRotator::ZeroRotator;
+	if (const APlayerController* Player = GetWorld()->GetFirstPlayerController())
+	{
+		Player->GetPlayerViewPoint(Ear, Facing);
+	}
+	const FVector Way = Heard.Place() - Ear;
+	// Close by it is in both ears, whatever way one looks.
+	return Heard.bInSpace ? FVector::DotProduct(Way.GetSafeNormal(), FRotationMatrix(Facing).GetUnitAxis(EAxis::Y)) * Ramp(Way.Size(), 30.0, 150.0) : 0.0;
 }
 
 double APeakSound::DistanceGain(const FNoise& Heard, const FVector& Ear) const
@@ -515,8 +531,9 @@ void APeakSound::Play(FVoice& Voice, const std::vector<int16_t>& Clip, const FNo
 	Voice.NextListen = Now + PeakSoundLimits::ListenEvery;
 	Voice.Use.Kind = Heard.Kind;
 	Voice.Use.EndsAt = Now + static_cast<double>(Clip.size() / Channels) / Synth::Rate / Heard.Pitch + 0.2;
-	Voice.Speaker->bAllowSpatialization = Heard.bInSpace;
-	Voice.Speaker->AttenuationSettings = !Heard.bInSpace ? nullptr : Heard.bFar ? FarFalloff.Get() : Falloff.Get();
+	const bool bByEngine = Heard.bInSpace && SoundSpace == 1;
+	Voice.Speaker->bAllowSpatialization = bByEngine;
+	Voice.Speaker->AttenuationSettings = !bByEngine ? nullptr : Heard.bFar ? FarFalloff.Get() : Falloff.Get();
 	Voice.Place = Heard.Place();
 	Voice.Speaker->SetWorldLocation(Voice.Place);
 	Voice.Speaker->SetPitchMultiplier(Heard.Pitch);
@@ -549,7 +566,18 @@ void APeakSound::PlayFree(const Synth::Clip& Clip, const FNoise& Heard, const Mu
 	const int32 Best = PickVoice(Uses.GetData(), Uses.Num(), GetWorld()->GetTimeSeconds(), Heard.Kind);
 	if (Voices.IsValidIndex(Best))
 	{
-		Play(Voices[Best], Clip, Heard, Way);
+		Play(Voices[Best], SoundSpace == 2 ? Echo::Pan(Clip, SideOf(Heard)) : Clip, Heard, Way);
+		if (Heard.Kind == SoundKind::Shot && CVarPeakSoundLog.GetValueOnGameThread() != 0)
+		{
+			FVector Listener = FVector::ZeroVector, Front = FVector::ForwardVector, Right = FVector::RightVector;
+			if (const APlayerController* Player = GetWorld()->GetFirstPlayerController())
+			{
+				Player->GetAudioListenerPosition(Listener, Front, Right);
+			}
+			UE_LOG(LogTemp, Display, TEXT("Peak: shot %.1f m from the ear, engine's ear %.1f m from ours, volume %.3f, %.0f Hz, playing %d, virtual %d."),
+				FVector::Dist(Heard.Place(), EarLocation()) / 100.0, FVector::Dist(Listener, EarLocation()) / 100.0, Voices[Best].Speaker->VolumeMultiplier,
+				Way.CutoffHz, Voices[Best].Speaker->IsPlaying() ? 1 : 0, Voices[Best].Speaker->IsVirtualized() ? 1 : 0);
+		}
 	}
 	Answer(Clip, Heard, Way);
 }
@@ -632,7 +660,7 @@ void APeakSound::Mix(float DeltaSeconds)
 			Top = FMath::Max(Top, Voice.Peaks.IsValidIndex(Index) ? static_cast<double>(Voice.Peaks[Index]) : 0.0);
 		}
 		Sum += Volume * DistanceGain(Voice.Heard, Ear) * Top;
-		Playing.Emplace(&Voice, Volume);
+		Playing.Emplace(&Voice, SoundSpace == 1 ? Volume : Volume * DistanceGain(Voice.Heard, Ear)); // the engine knows the way itself
 
 		const double Deaf = bInside ? Muffle::OpenHz : Kind == SoundKind::Shot ? FMath::Max(Ears.CutoffHz(), 6000.0) : Ears.CutoffHz();
 		Voice.Speaker->SetLowPassFilterFrequency(static_cast<float>(FMath::Min(Voice.Way.CutoffHz, Deaf)));
