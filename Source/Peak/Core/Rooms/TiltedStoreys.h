@@ -12,6 +12,22 @@ namespace PeakCore::Rooms
 {
 enum class Glow { None, Dead, Cold, Warm };
 
+/** What people had in their hands or on a shelf, by the kind of room; small enough to walk over. */
+struct Strewn
+{
+	const char* Models[6];
+};
+inline constexpr Strewn
+	OfHome{{"Interior/BooksFallen", "Interior/HoodieFloor", "Interior/CushionStriped", "Interior/ShoesWomen", "Interior/MagazinesPile", "Interior/ShirtDropped"}},
+	OfOffice{{"Interior/MailPile", "Interior/NotebookPen", "Interior/CableSpill", "Interior/PhoneDesk", "Interior/BooksFallen", "Interior/ClipboardList"}},
+	OfHotel{{"Interior/TowelDropped", "Interior/BlanketThrown", "Interior/ShirtDropped", "Interior/ShoesMen", "Interior/Newspaper", "Interior/BottleWine"}},
+	OfClinic{{"Interior/MedicineSpilled", "Interior/Gloves", "Interior/TowelDropped", "Interior/ClipboardList", "Interior/MailPile", "Interior/CeilingPanelBroken"}},
+	OfLaundry{{"Interior/ClothesHeap", "Interior/TowelDropped", "Interior/JeansDropped", "Interior/ShirtDropped", "Interior/SocksPair", "Interior/HoodieFloor"}},
+	OfChildren{{"Interior/ToyCars", "Interior/BlocksWooden", "Interior/ShoesChild", "Interior/DrawingsChild", "Interior/BookOpen", "Interior/CushionPattern"}},
+	OfStores{{"Interior/BricksLoose", "Interior/CableOrange", "Interior/SprayCans", "Interior/TrowelSteel", "Interior/Newspaper", "Interior/DustHeap"}},
+	OfSchool{{"Interior/BooksFallen", "Interior/NotebookPen", "Interior/BookOpen", "Interior/HoodieFloor", "Interior/MailPile", "Interior/Headphones"}},
+	OfGym{{"Interior/TowelDropped", "Interior/ShoesSport", "Interior/SportsBag", "Interior/Headphones", "Interior/BottleWater", "Interior/HoodieFloor"}};
+
 /** One room of a tilted storey. */
 struct TiltedRoom
 {
@@ -21,9 +37,11 @@ struct TiltedRoom
 	const char* Drifts[2];     // what lies along the wall on its low side, y = Y0, and along x = X1
 	double AlongX[2], AlongY[2]; // from where to where, nothing where both are the same
 	Vec3 Curtains;             // black: none
+	double LampX = 0.0, LampY = 0.0; // how far the lamp hangs from the middle
+	const Strewn* Own = nullptr;      // where the storey's small things don't fit
 };
 
-inline void LayTiltedRooms(RoomKit& r, std::initializer_list<TiltedRoom> rooms)
+inline void LayTiltedRooms(RoomKit& r, const Strewn& strewn, std::initializer_list<TiltedRoom> rooms)
 {
 	int number = 0;
 	for (const TiltedRoom& t : rooms)
@@ -36,18 +54,18 @@ inline void LayTiltedRooms(RoomKit& r, std::initializer_list<TiltedRoom> rooms)
 		look.Lower = t.Lower;
 		look.LowerTo = t.Lower ? 118.0 : 0.0;
 		r.Room(t.X0, t.Y0, t.X1, t.Y1, look);
-		const double x = (t.X0 + t.X1) * 0.5, y = (t.Y0 + t.Y1) * 0.5, turn = r.Some(0.0, 80.0);
+		const double x = (t.X0 + t.X1) * 0.5, y = (t.Y0 + t.Y1) * 0.5, turn = r.Some(0.0, 80.0), lampX = x + t.LampX, lampY = y + t.LampY;
 		if (t.Lamp == Glow::Dead)
 		{
-			HangPlumb(r, "Interior/LightTubeHanging", x, y, turn);
+			HangPlumb(r, "Interior/LightTubeHanging", lampX, lampY, turn);
 		}
 		else if (t.Lamp == Glow::Cold)
 		{
-			HangLamp(r, "Interior/LightTubeHanging", x, y, false, turn > 40 ? 90.0 : 0.0);
+			HangLamp(r, "Interior/LightTubeHanging", lampX, lampY, false, turn > 40 ? 90.0 : 0.0);
 		}
 		else if (t.Lamp == Glow::Warm)
 		{
-			HangLamp(r, number % 2 ? "Interior/PendantDrum" : "Interior/PendantMetal", x, y, true, 0, 40, 40);
+			HangLamp(r, number % 2 ? "Interior/PendantDrum" : "Interior/PendantMetal", lampX, lampY, true, 0, 40, 40);
 		}
 		if (t.AlongX[1] - t.AlongX[0] > 60)
 		{
@@ -74,18 +92,20 @@ inline void LayTiltedRooms(RoomKit& r, std::initializer_list<TiltedRoom> rooms)
 		r.OnCeiling(number % 2 ? "Marks/CrackA" : "Marks/CrackB", x + 60, y - 40, 320, 240, turn, 0.8);
 		r.OnFloor("Marks/DustSpread", x - 40, y + 30, 320, 260, turn, 0.8);
 		// Small things all over the floor, more of them towards the low side: nothing here fell in only one place.
-		for (double u = t.X0 + 95; u < t.X1 - 60; u += 165)
+		for (double u = t.X0 + 95; u < t.X1 - 60; u += 130)
 		{
-			for (double v = t.Y0 + 95; v < t.Y1 - 60; v += 165)
+			for (double v = t.Y0 + 95; v < t.Y1 - 60; v += 130)
 			{
-				const double across = r.Some(-60.0, 60.0), along = r.Some(-60.0, 60.0), pick = r.Some(0.0, 1.0), way = r.Some(0.0, 360.0);
+				const double across = r.Some(-50.0, 50.0), along = r.Some(-50.0, 50.0), pick = r.Some(0.0, 1.0), way = r.Some(0.0, 360.0);
 				const double low = ((u - t.X0) / (t.X1 - t.X0) + (t.Y1 - v) / (t.Y1 - t.Y0)) * 0.5;
 				if (!r.IsSolid(u + across, v + along, -5) || r.IsSolid(u + across, v + along, 60) || pick > 0.35 + 0.5 * low)
 				{
 					continue;
 				}
 				static constexpr const char* Small[] = {"Interior/PlasterChunks", "Interior/PapersLoose", "Interior/PlasterSheet", "Interior/GlassShards", "Interior/PapersLoose", "Interior/PlasterChunks", "Interior/BookFaceDown", "Interior/CeilingPanelBroken", "Interior/BottleWater"};
-				r.Put(Small[static_cast<size_t>(way * 7.0) % 9], u + across, v + along, Way::East, way);
+				const Strewn& own = t.Own ? *t.Own : strewn;
+				const size_t which = static_cast<size_t>(way * 7.0);
+				r.Put(which % 5 < 2 ? own.Models[which / 5 % 6] : Small[which % 9], u + across, v + along, Way::East, way);
 			}
 		}
 		++number;
@@ -99,9 +119,9 @@ inline constexpr const char *Papers = "Interior/PapersDrift", *Desk = "Interior/
 /** A drawing office; the crack opened its low wall. */
 inline void FurnishCedar9(RoomKit& r)
 {
-	LayTiltedRooms(r, {
-		{-1200, -1200, -400, 30, "BrickWhite", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Desk}, {-1150, -430}, {0, 0}, {0.55, 0.57, 0.55}},
-		{-400, -1200, 380, -400, "BrickWhite", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Desk, Papers}, {0, 0}, {-640, -420}, NoCurtains},
+	LayTiltedRooms(r, OfOffice, {
+		{-1200, -1200, -400, 30, "BrickWhite", "FloorHerringbone", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Desk}, {-1150, -430}, {0, 0}, {0.55, 0.57, 0.55}, -190, -270},
+		{-400, -1200, 380, -400, "BrickWhite", "FloorHerringbone", "CeilingConcrete", nullptr, Glow::Dead, {Desk, Papers}, {0, 0}, {-640, -420}, NoCurtains},
 		{380, -1200, 1200, 0, "PaintCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::Warm, {Papers, Desk}, {430, 1130}, {-1130, -440}, {0.30, 0.31, 0.33}},
 		{-1200, 30, -400, 1200, "PaintSage", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {-1150, -420}, {420, 600}, {0.60, 0.58, 0.48}},
 		{-400, -400, 400, 1200, "PaintWarm", "FloorOak", "CeilingWhite", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, {0.60, 0.58, 0.48}},
@@ -120,7 +140,7 @@ inline void FurnishCedar9(RoomKit& r)
 inline void FurnishCedar7(RoomKit& r)
 {
 	const Vec3 blue{0.42, 0.47, 0.56}, green{0.52, 0.58, 0.46};
-	LayTiltedRooms(r, {
+	LayTiltedRooms(r, OfHome, {
 		{-1200, 420, -400, 790, "PaintBlueGrey", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, School}, {-840, -720}, {0, 0}, blue},
 		{-1200, 790, -400, 1200, "WallpaperStripe", "CarpetBeige", "CeilingWhite", nullptr, Glow::Dead, {Books, Papers}, {-640, -420}, {1030, 1150}, blue},
 		{-400, 420, 420, 1200, "WallpaperLeaves", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {0, 0}, green},
@@ -145,7 +165,7 @@ inline void FurnishCedar7(RoomKit& r)
 inline void FurnishCedar5(RoomKit& r)
 {
 	const Vec3 red{0.42, 0.13, 0.12};
-	LayTiltedRooms(r, {
+	LayTiltedRooms(r, OfHotel, {
 		{-1200, -1200, -400, -420, "WallpaperDamask", "CarpetCorridor", "CeilingWhite", nullptr, Glow::Warm, {Papers, Books}, {-1150, -430}, {0, 0}, red},
 		{-1200, -420, -800, 1200, "WallpaperDamask", "CarpetCorridor", "CeilingWhite", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {60, 400}, red},
 		{-800, -420, -420, 1200, "WallpaperDiamond", "CarpetHotel", "CeilingWhite", "PanelOak", Glow::Warm, {Papers, Books}, {0, 0}, {0, 0}, red},
@@ -167,7 +187,7 @@ inline void FurnishCedar5(RoomKit& r)
 inline void FurnishCedar4(RoomKit& r)
 {
 	const Vec3 pale{0.62, 0.68, 0.66};
-	LayTiltedRooms(r, {
+	LayTiltedRooms(r, OfClinic, {
 		{-1200, -1200, -420, -400, "PaintSage", "FloorVinyl", "CeilingPanelsStained", nullptr, Glow::Cold, {Papers, Books}, {-1150, -430}, {0, 0}, pale},
 		{-1200, -400, -420, 420, "PaintSage", "FloorVinyl", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {0, 0}, {60, 380}, pale},
 		{-1200, 420, -400, 1200, "PaintWhite", "FloorVinyl", "CeilingPanelsClean", "TilesMetro", Glow::Cold, {Papers, Desk}, {-860, -690}, {700, 880}, pale},
@@ -190,13 +210,13 @@ inline void FurnishCedar4(RoomKit& r)
 inline void FurnishCedar3(RoomKit& r)
 {
 	const Vec3 sun{0.70, 0.60, 0.34};
-	LayTiltedRooms(r, {
-		{-1200, -1200, 380, 40, "PaintBlueGrey", "FloorTilesGrey", "CeilingConcrete", "TilesMetro", Glow::Cold, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains},
-		{-1200, 40, -400, 640, "PaintBlueGrey", "FloorTilesGrey", "CeilingWhite", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, sun},
-		{-1200, 640, -400, 1200, "WallpaperStripe", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, School}, {0, 0}, {1000, 1150}, sun},
-		{-400, 400, 400, 1200, "PaintWarm", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {0, 0}, sun},
+	LayTiltedRooms(r, OfLaundry, {
+		{-1200, -1200, 380, 40, "PaintBlueGrey", "FloorTilesGrey", "CeilingConcrete", "TilesMetro", Glow::Cold, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains, -430, 20},
+		{-1200, 40, -400, 640, "PaintBlueGrey", "FloorTilesGrey", "CeilingWhite", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, sun, 0, 0, &OfChildren},
+		{-1200, 640, -400, 1200, "WallpaperStripe", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, School}, {0, 0}, {1000, 1150}, sun, 0, 0, &OfChildren},
+		{-400, 400, 400, 1200, "PaintWarm", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {0, 0}, sun, 0, 0, &OfHome},
 		{-400, -400, 400, 400, "PaintWarm", "FloorOak", "CeilingConcrete", nullptr, Glow::None, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains},
-		{380, -1200, 1200, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains}});
+		{380, -1200, 1200, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains, 0, 0, &OfStores}});
 	LayTumbled(r, Cedar3());
 	LayTumbled(r, Cedar3Room());
 	HangOnNail(r, "Interior/DrawingsChild", -406, 730, 165, Way::South, 40);
@@ -209,7 +229,7 @@ inline void FurnishCedar3(RoomKit& r)
 /** Cellars of the flats, the caretaker's workshop, and what the whole tower shook down here. */
 inline void FurnishCedar2(RoomKit& r)
 {
-	LayTiltedRooms(r, {
+	LayTiltedRooms(r, OfStores, {
 		{-1200, 0, -400, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {-800, -420}, {740, 840}, NoCurtains},
 		{-1200, -1200, -400, 0, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
 		{-400, -1200, 1200, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains}});
@@ -223,7 +243,7 @@ inline void FurnishCedar2(RoomKit& r)
 inline void FurnishCedar16(RoomKit& r)
 {
 	const Vec3 sand{0.62, 0.55, 0.40};
-	LayTiltedRooms(r, {
+	LayTiltedRooms(r, OfSchool, {
 		{0, -1200, 800, -420, "PaintSage", "FloorVinyl", "CeilingPanelsStained", "PanelOak", Glow::Cold, {School, Papers}, {30, 780}, {0, 0}, sand},
 		{-390, 120, 386, 800, "PaintClay", "FloorVinyl", "CeilingPanelsClean", "PanelOak", Glow::Cold, {School, Books}, {30, 370}, {130, 780}, sand},
 		{-1200, 240, -390, 800, "PaintBlueGrey", "FloorVinyl", "CeilingPanelsStained", "PanelOak", Glow::Dead, {School, Papers}, {-800, -400}, {250, 780}, sand},
@@ -247,7 +267,7 @@ inline void FurnishCedar16(RoomKit& r)
 inline void FurnishCedar15(RoomKit& r)
 {
 	const char* const mats = "Interior/MatsDrift";
-	LayTiltedRooms(r, {
+	LayTiltedRooms(r, OfGym, {
 		{-1200, 50, -350, 800, "PaintCharcoal", "FloorRaised", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {60, 440}, NoCurtains},
 		{-350, 300, 386, 800, "PaintGrey", "FloorOak", "CeilingConcrete", nullptr, Glow::Warm, {mats, Bottles}, {-320, -20}, {0, 0}, NoCurtains},
 		{-300, -1200, 200, -775, "PaintWhite", "FloorTilesGrey", "CeilingPanelsStained", "TilesMetro", Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
