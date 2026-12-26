@@ -21,8 +21,10 @@ FMatrix ToMatrix(const PersonBone& Bone)
 }
 
 // In the order of OutlineData::Guard.
-constexpr const TCHAR* Guards[] = {TEXT("People/Crew"), TEXT("People/CrewDark"), TEXT("People/CrewCamo"), TEXT("People/CrewHeavy"), TEXT("People/CrewBrown")};
-static_assert(UE_ARRAY_COUNT(Guards) == OutlineData::GuardLooks, "every guard needs an outline");
+constexpr const TCHAR* Guards[] = {TEXT("People/ManTan"), TEXT("People/ManBlack"), TEXT("People/ManGreen"), TEXT("People/ManGrey"), TEXT("People/ManCap"),
+	// the older ones
+	TEXT("People/Crew"), TEXT("People/CrewDark"), TEXT("People/CrewCamo"), TEXT("People/CrewHeavy"), TEXT("People/CrewBrown")};
+static_assert(UE_ARRAY_COUNT(Guards) == 2 * OutlineData::GuardLooks, "every guard needs an outline");
 
 const TCHAR* IdOf(Attire Outfit, int32 Look)
 {
@@ -39,6 +41,11 @@ const TCHAR* IdOf(Attire Outfit, int32 Look)
 UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, int32& Look, const TArray<TObjectPtr<UStaticMeshComponent>>& Pieces)
 {
 	USkeletalMesh* Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit, Look));
+	if (!Mesh && Outfit == Attire::Crew && Look < OutlineData::GuardLooks)
+	{
+		Look += OutlineData::GuardLooks; // the new men are not imported yet, but the older ones may be
+		Mesh = PeakAssets::Person(PeakPersonDetail::IdOf(Outfit, Look));
+	}
 	if (!Mesh && Look != 0)
 	{
 		Look = 0; // not imported yet
@@ -54,7 +61,7 @@ UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, int32& Look, const 
 	Person->SetGenerateOverlapEvents(false);
 	Person->SetCanEverAffectNavigation(false);
 	Person->SetSkinnedAssetAndUpdate(Mesh);
-	if (!Person->FindBones())
+	if (!Person->FindBones(RestOf(Outfit, Look)))
 	{
 		UE_LOG(LogPeakPerson, Warning, TEXT("%s does not have the bones of PersonRig.h, the generated shapes are drawn instead"), *Mesh->GetName());
 		Person->DestroyComponent();
@@ -76,7 +83,7 @@ UPeakPerson* UPeakPerson::Wear(AActor& Owner, Attire Outfit, int32& Look, const 
 	return Person;
 }
 
-bool UPeakPerson::FindBones()
+bool UPeakPerson::FindBones(const std::array<ShapeFrame, PersonBones::Count>& Bind)
 {
 	const FReferenceSkeleton& Skeleton = GetSkinnedAsset()->GetRefSkeleton();
 	const TArray<FTransform>& Rest = Skeleton.GetRefBonePose();
@@ -93,7 +100,7 @@ bool UPeakPerson::FindBones()
 			if (Skeleton.GetBoneName(Index) == FName(PersonBones::Name(Ours)))
 			{
 				Bone.Ours = Ours;
-				Bone.FromBind = InMesh[Index].ToMatrixWithScale() * PeakPersonDetail::ToMatrix({PersonData::Bind()[Ours], 1.0}).Inverse();
+				Bone.FromBind = InMesh[Index].ToMatrixWithScale() * PeakPersonDetail::ToMatrix({Bind[Ours], 1.0}).Inverse();
 				Found += Ours < PersonBones::Belly ? 1 : 0; // a mesh may do without the late ones
 			}
 		}

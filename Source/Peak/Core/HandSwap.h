@@ -318,7 +318,7 @@ inline PersonPose PosePerson(const HeldBody& held, const LeftHandWork& work = {}
 		for (int f = 0; f < 5; ++f)
 		{
 			// In the hand's own frame, or fingers would shrink while it turns. They open between one hold and the next.
-			const std::array<ShapeFrame, 3> loose = Finger(out[hand].At, f, PersonData::Hand(HandShape::Relaxed).Fingers[f], side);
+			const std::array<ShapeFrame, 3> loose = Finger(out[hand].At, f, PersonData::Hand(HandShape::Relaxed).Fingers[f], side, held.Holds[0].Man ? ManBind() : PersonData::Bind());
 			for (int joint = 0; joint < 3; ++joint)
 			{
 				const size_t bone = static_cast<size_t>(Of(static_cast<SideBone>(Thumb1 + 3 * f + joint), side));

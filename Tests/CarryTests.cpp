@@ -49,6 +49,7 @@ struct Runner
 		view = PersonRig::Turned(view, view.Y, -pitch * DegToRad);
 		view.Origin = Pose.EyePoint() + view.Turn(HipHold(Hold.Id) * (1.0 - Aim) + SightedHold(Hold.Id) * Aim + ShoulderedHold(Hold.Id, Aim));
 		Hold.Shouldered = 1.0;
+		Hold.Man = true;
 		Hold.Gun = Carry.Place(view, Pose.Bones.Chest, Hold.Id);
 		Hold.Carried = Carry.Share();
 		Hold.Rests = Carry.Rests();
@@ -79,8 +80,8 @@ void TestWholeWay()
 			{
 				const HandHold grip = HoldOf(id, i == 0);
 				const Vec3 apart = b.Hand[i].Origin - r.Hold.Gun.Inside(grip.At).Origin;
-				const double along = Dot(apart, r.Hold.Gun.X); // the left one goes out to the end of the handguard while the muzzle hangs
-				off = std::max(off, Length(apart - r.Hold.Gun.X * (i == 0 ? Clamp(along, 0.0, 6.0) : 0.0)));
+				const double along = Dot(apart, r.Hold.Gun.X); // the left one lies where the handguard is widest for it, and goes out to its end while the muzzle hangs
+				off = std::max(off, Length(apart - r.Hold.Gun.X * (i == 0 ? Clamp(along, -2.5, 6.0) : 0.0)));
 				stretch = std::max(stretch, (Length(b.Shoulder[i] - b.Elbow[i]) + Length(b.Elbow[i] - b.Wrist[i])) / (BodyShapes::UpperArmLength * 1.04 + BodyShapes::ForearmLength * 1.06));
 				const double bend = AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z);
 				double& most = r.Carry.Share() < .01 ? wristUp[i] : wrist[i];
@@ -184,7 +185,7 @@ void TestStances()
 				wrist[i] = std::max(wrist[i], AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::Hand, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z));
 				// as it is drawn: the arms of the figure are longer than the plain bones, and so less bent
 				const double elbow = 180.0 - AngleDeg(person[static_cast<size_t>(PersonBones::Of(PersonBones::UpperArmTwist, i))].At.Z, person[static_cast<size_t>(PersonBones::Of(PersonBones::Forearm, i))].At.Z);
-				EXPECT(elbow > (pistol ? 118.0 : way.y < 0.0 ? 46.0 : 52.0) && elbow < 162.0);
+				EXPECT(elbow > (pistol ? 118.0 : way.y < 0.0 ? 46.0 : 52.0) && elbow < (id == WeaponId::M870 && way.y > 0.0 ? 168.0 : 162.0)); // a long fore-end held up is a long reach
 			}
 			if (way.x + std::fabs(way.y) + std::fabs(way.z) == 0.0)
 			{

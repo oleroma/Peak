@@ -2,7 +2,7 @@
 import re
 import os,pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[3]; WORK=pathlib.Path(os.environ.get('PEAK_OUTLINE',ROOT/'build'/'outline'))
-order=[('PlayerArms','Player'),('GuestMan','Guest'),('GuestWoman','GuestLongHair'),('Crew','Crew'),('CrewDark','CrewDark'),('CrewCamo','CrewCamo'),('CrewHeavy','CrewHeavy'),('CrewBrown','CrewBrown')]
+order=[('PlayerArms','Player'),('GuestMan','Guest'),('GuestWoman','GuestLongHair'),('ManTan','ManTan'),('ManBlack','ManBlack'),('ManGreen','ManGreen'),('ManGrey','ManGrey'),('ManCap','ManCap'),('Crew','Crew'),('CrewDark','CrewDark'),('CrewCamo','CrewCamo'),('CrewHeavy','CrewHeavy'),('CrewBrown','CrewBrown')]
 s='''// The outline of the people as they are drawn, for bullets: what you see is what you can hit. Capsules laid into the skin of
 // the models in Assets/Built/People, each end on one of the bones that carry the skin. A shot has to meet one of them. What it
 // does inside is still up to the zones and organs of Anatomy.h; where it only meets cloth, helmet or skin beside them, it grazes.
@@ -37,23 +37,28 @@ for f,n in order:
         if not l.startswith('\t{'): continue
         l=l.split('//')[0].rstrip()
         m=re.match(r'\t\{(\w+), (\{.*?\}), (\w+), (\{.*?\}), ([\d.]+), Zone::(\w+), (\w+)\},',l); a,A,b,B,r,z,both=m.groups()
-        c=lambda x: x if x in('Head','Neck','Torso','Hips','Belly') else 'Right'+x if x in('Clavicle','Toes') else f'R({x})'
+        c=lambda x: x if x in('Head','Neck','Torso','Hips','Belly','Spine1','Spine2','Spine3') else 'Right'+x if x in('Clavicle','Toes') else f'R({x})'
         z={'Arm':'RightArm','Leg':'RightLeg'}.get(z,z)
         A,B=(re.sub(r'(\d)\.0\b',r'\1',x).replace('-0,','0,').replace('-0}','0}') for x in (A,B))
         s+=f'\t\t{{{c(a)}, {A}, {c(b)}, {B}, {r}, Zone::{z}, {both}}},\n'
     s+='\t};\n\treturn Parts;\n}\n\n'
-s+='''/** The guards are five different people. In the order of PeakPerson.cpp. */
+s+='''/** The guards are five different people, in the order of PeakPerson.cpp. The five after them are the older models, which -PeakOldGuards brings back. */
 inline constexpr int GuardLooks = 5;
 
 inline const std::vector<OutlinePart>& Guard(int look)
 {
 	switch (look)
 	{
-	case 1: return CrewDark();
-	case 2: return CrewCamo();
-	case 3: return CrewHeavy();
-	case 4: return CrewBrown();
-	default: return Crew();
+	case 1: return ManBlack();
+	case 2: return ManGreen();
+	case 3: return ManGrey();
+	case 4: return ManCap();
+	case 5: return Crew();
+	case 6: return CrewDark();
+	case 7: return CrewCamo();
+	case 8: return CrewHeavy();
+	case 9: return CrewBrown();
+	default: return ManTan();
 	}
 }
 
@@ -69,11 +74,18 @@ inline const std::vector<OutlinePart>& Of(Attire outfit, int look)
 }
 }
 
+/** Whether a guard is one of the new men, whose mesh has hands of its own, see GuardHands.h. */
+inline bool IsMan(Attire outfit, int look) { return outfit == Attire::Crew && look < OutlineData::GuardLooks; }
+
+/** Where the bones of somebody's mesh are at rest. */
+inline const std::array<ShapeFrame, PersonBones::Count>& RestOf(Attire outfit, int look) { return IsMan(outfit, look) ? ManBind() : PersonData::Bind(); }
+
 /** The outline in the body frame, for bones that PosePerson has placed for this pose. look says which of the guards it is. */
 inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPose& person, const BodyPose& pose, int look = 0)
 {
 	using namespace PersonBones;
 	const std::vector<OutlinePart>& parts = OutlineData::Of(outfit, look);
+	const auto& bind = RestOf(outfit, look);
 	std::vector<BodyCapsule<Zone>> out;
 	out.reserve(parts.size() * 2);
 	// The player's model has no head. Their shadow shows a generated one, which does not come over to the stock.
@@ -84,7 +96,7 @@ inline std::vector<BodyCapsule<Zone>> BodyOutline(Attire outfit, const PersonPos
 	}
 	const auto carried = [&](int bone, const Vec3& p)
 	{
-		const ShapeFrame& rest = PersonData::Bind()[static_cast<size_t>(bone)];
+		const ShapeFrame& rest = bind[static_cast<size_t>(bone)];
 		const PersonBone& now = bone == Head ? head : person[static_cast<size_t>(bone)];
 		const Vec3 d = p - rest.Origin;
 		return now.At.Point({Dot(d, rest.X), Dot(d, rest.Y), Dot(d, rest.Z) * now.Stretch}); // as the skin is

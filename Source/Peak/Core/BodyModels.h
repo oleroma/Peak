@@ -724,6 +724,7 @@ struct GunHold
 	double Carried = 0.0;  // RunCarry::Share: with a pistol at the chest the elbows stand out
 	double Rests = 0.0;    // RunCarry::Rests: standing or walking with it, the hands settle
 	double Shouldered = 0.0; // 1 for somebody seen from outside, whose gun is out at ShoulderedHold: elbow tucked in, wrist straight
+	bool Man = false;      // his mesh is one of the Man ones, with hands of their true size, see GuardHands.h
 	double Off[2] = {0, 0}; // from BodyBones::Off: hands that do something else
 	const ArmWork* Arms = nullptr; // for the player's own arms
 
@@ -881,8 +882,15 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			if (i == 0 && hold.Id != WeaponId::Glock17)
 			{
 				// With the muzzle down the arm reaches further: the hand goes out to the end of the handguard, and takes it from the side and not from below.
-				const double free = rests * (1.0 - Ramp(Length(grip.At.Origin - HoldOf(hold.Id, true).At.Origin), 0.0, 6.0)); // unless it is at work
-				grip.At.Origin.x += (hold.Id == WeaponId::M4A1 ? 6.0 : hold.Id == WeaponId::MP5A3 ? 2.0 : 3.0) * free;
+				const double idle = 1.0 - Ramp(Length(grip.At.Origin - HoldOf(hold.Id, true).At.Origin), 0.0, 6.0), free = rests * idle; // unless it is at work
+				const double hanging = hold.Id == WeaponId::M4A1 ? 6.0 : hold.Id == WeaponId::MP5A3 ? 2.0 : 3.0;
+				if (hold.Man)
+				{
+					// The smaller hands lie on the middle of the handguard, clear of the magazine.
+					const double middle = hold.Id == WeaponId::M4A1 ? 3.6 : hold.Id == WeaponId::AKM ? 5.0 : hold.Id == WeaponId::MP5A3 ? 1.8 : -2.4;
+					grip.At.Origin.x += Lerp(middle * hold.Shouldered, hold.Id == WeaponId::M870 ? 1.0 : std::max(middle, hanging), rests) * idle;
+				}
+				else grip.At.Origin.x += hanging * free;
 				const double rolls = -45.0 * free * DegToRad;
 				grip.At = {grip.At.Origin, grip.At.X, RotateAround(grip.At.Y, grip.At.X, rolls), RotateAround(grip.At.Z, grip.At.X, rolls)};
 			}
@@ -930,7 +938,8 @@ inline void HoldGun(BodyPose& pose, const GunHold& hold)
 			const double a = upper * stretch, b = fore * stretch, x = (a * a - b * b + far * far) / (2.0 * far);
 			// Elbows hang under the gun, the firing one a little further out. Those of a pistol spread, so that the shooter sees
 			// it between the forearms and not behind them.
-			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : Lerp(i == 0 ? .28 : Lerp(.62, .3, tucked), i == 0 ? .6 : .95, rests);
+			const double tight = hold.Man && hold.Id == WeaponId::M870 ? 1.1 : .3; // round the neck of a straight stock the hand comes from the side
+			const double spread = pistol ? (i == 0 ? 1.0 : 1.5) : Lerp(i == 0 ? .28 : Lerp(.62, tight, tucked), i == 0 ? .6 : .95, rests);
 			const Vec3 along = Normalized(held - slid), down = chest.Z * -1.0 + chest.Y * (side * Lerp(spread, 1.15, carried)) - chest.X * Lerp(.25, .55, carried);
 			const Vec3 bent = slid + along * x + RotateAround(Normalized(down - along * Dot(down, along)), along, swing) * std::sqrt(std::max(a * a - x * x, 0.0));
 			shoulder = shoulder * (1.0 - firm) + slid * firm;
