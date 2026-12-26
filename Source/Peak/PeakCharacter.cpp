@@ -1526,9 +1526,9 @@ FVector APeakCharacter::SideWithRoom(const FVector& From) const
 	constexpr double Room = 70.0;
 	const FTransform Frame = BodyFrame();
 	const FVector Trunk = Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 145.0}))) - Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 98.0})));
-	const FVector Across = FVector(-Trunk.Y, Trunk.X, 0.0).GetSafeNormal(1.0e-4, FVector::RightVector) * (FMath::RandBool() ? 1.0 : -1.0);
+	const FVector Aside = FVector(-Trunk.Y, Trunk.X, 0.0).GetSafeNormal(1.0e-4, FVector::RightVector) * (FMath::RandBool() ? 1.0 : -1.0);
 	FHitResult Hit;
-	return GetWorld()->LineTraceSingleByChannel(Hit, From, From + Across * Room, ECC_Visibility) ? -Across : Across;
+	return GetWorld()->LineTraceSingleByChannel(Hit, From, From + Aside * Room, ECC_Visibility) ? -Aside : Aside;
 }
 
 bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
