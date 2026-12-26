@@ -5881,7 +5881,7 @@ private:
 		rounds(M870, 6, {700, -300}, 0);
 		bandage({820, -350}, 0);
 
-		stop("last floor", "Out. The street is right there.", Region::Wreck, 2, Tension::Uneasy, {330, 260}, {0, 500}, {-1000, -1080});
+		stop("last floor", "Out. The street is right there.", Region::Wreck, 2, Tension::Uneasy, {260, 340}, {0, 500}, {-1000, -1080});
 		crew(M4A1, {-360, -900}, {-335, -410}, {-360, -900}, {-864, -332});
 		rounds(AKM, 10, {100, 420}, 0);
 		bandage({200, 700}, 0);
