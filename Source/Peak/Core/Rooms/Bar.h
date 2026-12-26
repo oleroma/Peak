@@ -88,6 +88,7 @@ inline void BarBackPassage(RoomKit& r)
 	r.Room(-400, -300, 1200, 0, BarLook("WallpaperDamaskRed", "PanelWalnut", "CarpetHotel"));
 	r.Room(-400, 0, 60, 130, BarLook("WallpaperDamaskRed", "PanelWalnut", "CarpetHotel"));
 	LayTumbled(r, BarPassage());
+	LayTumbled(r, BarBack());
 	HangOnNail(r, "Interior/PosterMira", 1175, 680, 175, Way::South, 40);
 	HangOnNail(r, "Interior/MirrorRound", 1175, 210, 165, Way::South, 30);
 	HangOnNail(r, "Interior/PosterLandings", 300, -6, 175, Way::West, 40);

@@ -313,11 +313,32 @@ inline const std::vector<Tumbled>& BarHall()
 inline const std::vector<Tumbled>& BarPassage()
 {
 	static const std::vector<Tumbled> Things = {
-		{"Interior/ConsoleTable", {1168.7, 119.4, 1.1}, {0, 1, -0.0004}, {-0.0067, 0.0004, 1}},
-		{"Interior/JacketChair", {1068.9, 413.4, 36.7}, {0.8494, -0.4717, 0.2368}, {-0.3646, -0.2001, 0.9094}},
-		{"Interior/MirrorTall", {833.4, 286.4, 22.1}, {-0.2957, -0.9553, 0}, {0.9491, -0.2938, -0.1133}},
-		{"Interior/BarStoolWood", {837.3, 514.2, 0.7}, {1, 0.0104, 0}, {0, 0, 1}},
+		{"Interior/Pinball", {1118, 14, 0.4}, {0.9986, 0.0523, 0}, {0, 0, 1}},
+		{"Interior/BenchHall", {1168, 300, 0.4}, {0, 1, 0}, {0, 0, 1}},
+		{"Interior/ConsoleTable", {1168, 480, 0.4}, {0, 1, 0}, {0, 0, 1}},
+		{"Interior/BarStoolWood", {837.3, 514.2, 0.7}, {0.9999, 0.0104, 0}, {0, 0, 1}},
 		{"Interior/CrateBottles", {867, 614.5, 0.4}, {0.8663, 0.4995, 0}, {0, 0, 1}},
+		{"Interior/ChairWicker", {888.6, 413.8, 1}, {0.4952, -0.8688, 0}, {0.0006, 0.0003, 1}},
+		{"Interior/BarStoolWood", {877.3, 174.2, 0.7}, {0.9999, 0.0104, 0}, {0, 0, 1}},
+		{"Interior/CartonBox", {1132.2, 426.9, 0.8}, {0.9972, -0.0738, 0.0082}, {-0.0083, -0.0004, 1}},
+		{"Interior/CushionStriped", {1145.8, 294.8, 46.4}, {0.9941, -0.1072, -0.0148}, {0.0004, -0.1323, 0.9912}},
+	};
+	return Things;
+}
+
+inline const std::vector<Tumbled>& BarBack()
+{
+	static const std::vector<Tumbled> Things = {
+		{"Interior/ArmchairLeather", {1112, -236, 0.4}, {0.4695, 0.8829, 0}, {0, 0, 1}},
+		{"Interior/SofaTwo", {900, -290, 0.4}, {0.9976, 0.0698, 0}, {0, 0, 1}},
+		{"Interior/SideTableWood", {447.8, -55.8, 0.6}, {1, -0.002, -0.0001}, {0.0001, 0.0001, 1}},
+		{"Interior/ChairWicker", {407.9, -205.9, 1}, {1, -0.0093, 0}, {0, 0.0006, 1}},
+		{"Interior/BarStoolWood", {667.3, -205.8, 0.7}, {0.9999, 0.0104, 0}, {0, 0, 1}},
+		{"Interior/CrateBottles", {787.3, -267.5, 0.4}, {0.9486, 0.3166, 0}, {0, 0, 1}},
+		{"Interior/Keg", {707.4, -255.3, 0.3}, {0.9999, -0.0125, 0}, {0, 0, 1}},
+		{"Interior/ChairFolding", {1107.3, -68.4, 0.5}, {-0.9607, 0.2775, 0}, {0.0004, 0.0012, 1}},
+		{"Interior/CartonBox", {1038.5, -226.6, 20.2}, {0.0055, 0.0396, 0.9992}, {0.353, 0.9348, -0.039}},
+		{"Interior/Guitar", {336.9, -245.8, 0.7}, {1, -0.0064, 0}, {0, 0, 1}},
 	};
 	return Things;
 }
@@ -364,8 +385,8 @@ inline const std::vector<Tumbled>& BarStage()
 {
 	static const std::vector<Tumbled> Things = {
 		{"Interior/SpeakerStack", {-215.2, -1169.2, 29.4}, {1, 0, 0}, {0, 0, 1}},
-		{"Interior/SpeakerStack", {324.4, -1169.2, 22.4}, {0.962, -0.0012, -0.2731}, {0.2731, -0.0001, 0.962}},
-		{"Interior/MicStand", {142.2, -1086, 55.1}, {-0.1443, 0.1227, -0.9819}, {0.9359, -0.3052, -0.1757}},
+		{"Interior/SpeakerStack", {324.4, -1169.2, 22.4}, {0.962, -0.0013, -0.2731}, {0.2731, -0.0001, 0.962}},
+		{"Interior/MicStand", {142.2, -1086, 55.1}, {-0.1443, 0.1226, -0.9819}, {0.9359, -0.3052, -0.1757}},
 		{"Interior/MicStand", {-14.9, -1100.8, 29.4}, {0.87, 0.4931, -0.0001}, {0.0002, -0.0001, 1}},
 		{"Interior/Guitar", {195.2, -1154.4, 28.7}, {0.9931, -0.1175, 0}, {0, 0, 1}},
 		{"Interior/Piano", {392.1, -766.7, 1}, {0, 1, 0}, {0.0059, 0, 1}},
@@ -379,7 +400,7 @@ inline const std::vector<Tumbled>& BarStage()
 		{"Interior/TableHigh", {361.3, -469.9, 1}, {0.9996, -0.0281, 0.002}, {-0.002, -0.0008, 1}},
 		{"Interior/BarStoolWood", {366.3, -514.3, 0.7}, {0.9218, 0.3877, 0}, {0, 0, 1}},
 		{"Interior/BarStoolWood", {334.1, -447.7, 0.7}, {0.634, 0.7734, 0}, {0, 0, 1}},
-		{"Interior/TableHigh", {171, -506.8, 1}, {1, 0.0053, -0.0001}, {0.0001, 0, 1}},
+		{"Interior/TableHigh", {171, -506.8, 1}, {1, 0.0053, -0.0001}, {0.0001, -0.0001, 1}},
 	};
 	return Things;
 }

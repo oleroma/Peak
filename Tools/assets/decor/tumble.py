@@ -4,7 +4,8 @@
 
 tumble.json holds the rooms as they were furnished: their size, the way down, and what stood where. A name with ! is screwed down. With a
 "corner" all places are those of the storey, and so is the result. "boxes" are columns and walls inside, "lanes" are ways that stay free:
-what comes to rest in one is taken out, and the room falls again without it. The floor tips from level to its last
+what comes to rest in one is taken out, and the room falls again without it. "plates" are the pieces of a floor that bent and cracked: the
+corners [x, y, z] of each on top; whatever is furnished stands on them, and "under" says how far below them the next floor is. The floor tips from level to its last
 angle, with a jolt when the tower strikes its neighbour; things slide, fall over and lie against each other. The result goes to
 Source/Peak/Core/Rooms/Tumbled.h, one list for each scene, so that the game has the same heap on every machine.
 
@@ -55,13 +56,25 @@ def turn_y(degrees):
     return np.array([math.cos(a / 2), 0, math.sin(a / 2), 0])
 
 
+def height_at(plates, x, y):
+    """How high the bent floor is at a place, 0 beside it."""
+    for plate in plates:
+        p = np.array(plate, float)
+        sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in zip(p, np.roll(p, -1, 0))]
+        if min(sides) >= -1e-6 or max(sides) <= 1e-6:
+            (a, b, c), *_ = np.linalg.lstsq(np.c_[p[:, :2], np.ones(len(p))], p[:, 2], rcond=None)
+            return float(a * x + b * y + c)
+    return 0.0
+
+
 def build(scene):
+    plates = scene.get("plates", [])
     wide, deep = scene["size"]
     left, front = scene.get("corner", (0, 0))
     xml = ['<mujoco><option timestep="0.003" integrator="implicitfast" cone="elliptic" impratio="5"/><size memory="400M"/><asset>']
     assets, bodies = {}, []
     for n, (name, x, y, yaw, *more) in enumerate(scene["things"]):
-        z = more[0] if more else 0.0
+        z = (more[0] if more else 0.0) + (height_at(plates, x, y) + 2.0 if plates else 0.0)
         x, y = x - left, y - front
         fixed = name.startswith("!")
         name = name.lstrip("!")
@@ -75,10 +88,16 @@ def build(scene):
         body = f'<body name="b{n}" pos="{x / 100:.4f} {z / 100 + 0.004:.4f} {y / 100:.4f}" quat="{" ".join(f"{c:.6f}" for c in q)}">' + ("" if fixed else "<freejoint/>")
         body += "".join(f'<geom type="mesh" mesh="{name}_{k}" density="{grams(name)}" friction="{scene.get("friction", 0.42)} 0.01 0.002" solref="0.006 1.2"/>' for k in range(len(pieces)))
         bodies.append((name, body + "</body>"))
+    for n, plate in enumerate(plates):
+        v = [((x - left) / 100, (z - under) / 100, (y - front) / 100) for x, y, z in plate for under in (0, 25)]
+        xml.append(f'<mesh name="plate{n}" vertex="{" ".join(f"{c:.4f}" for p in v for c in p)}"/>')
     xml.append("</asset><worldbody>")
-    high, t = 3.35, 0.5
+    for n in range(len(plates)):
+        # MuJoCo keeps a mesh about its own middle and puts it back by itself
+        xml.append(f'<geom type="mesh" mesh="plate{n}" friction="{scene.get("floor", 0.36)} 0.01 0.002" solref="0.006 1.2"/>')
+    high, t, low = 3.35, 0.5, -scene.get("under", 0.0) / 100
     w, d = wide / 100, deep / 100
-    walls = [((w / 2, -t, d / 2), (w, t, d)), ((w / 2, high + t, d / 2), (w, t, d)), ((-t, high / 2, d / 2), (t, high, d)), ((w + t, high / 2, d / 2), (t, high, d)), ((w / 2, high / 2, -t), (w, high, t)), ((w / 2, high / 2, d + t), (w, high, t))]
+    walls = [((w / 2, low - t, d / 2), (w, t, d)), ((w / 2, high + t, d / 2), (w, t, d)), ((-t, high / 2, d / 2), (t, high, d)), ((w + t, high / 2, d / 2), (t, high, d)), ((w / 2, high / 2, -t), (w, high, t)), ((w / 2, high / 2, d + t), (w, high, t))]
     off = np.array([left, front, 0])
     for box in scene.get("boxes", []):  # columns, a sill, a counter: low and high corner
         lo, hi = (np.array(box[0]) - off) / 100, (np.array(box[1]) - off) / 100
