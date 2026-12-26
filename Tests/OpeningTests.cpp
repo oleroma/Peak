@@ -231,7 +231,7 @@ void TestRoutesAreWide(const CityLayout& city)
 	{
 		nodes += n.Where == Region::Birch && n.Storey == CityLayout::BirchStoreys - 1 ? 1 : 0;
 	}
-	EXPECT(nodes == 25);
+	EXPECT(nodes == 26);
 }
 }
 
