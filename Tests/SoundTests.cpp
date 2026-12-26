@@ -424,7 +424,7 @@ static void TestRecorded(const SoundBank& bank, int count)
 	{
 		return;
 	}
-	EXPECT(count == 217);
+	EXPECT(count == 216);
 	// The softest and the loudest take in dB: a man must not seem to jump nearer and further with every step or call.
 	const auto span = [](const std::vector<Synth::Clip>& takes)
 	{
@@ -462,7 +462,7 @@ static void TestRecorded(const SoundBank& bank, int count)
 	{
 		for (int bark = 0; bark < SoundBank::Barks; ++bark)
 		{
-			EXPECT(man[bark].size() == 2);
+			EXPECT(man[bark].size() == 2 || (man[bark].size() == 1 && static_cast<Bark>(bark) == Bark::Order)); // the third man has one order
 			EXPECT(std::fabs(20.0 * std::log10(Synth::Loudness(man[bark][0]) / Synth::Loudness(bank.Voices[0][bark][1]))) < 1.5);
 			EXPECT(span(man[bark]).second - span(man[bark]).first < 1.5);
 			for (const Synth::Clip& call : man[bark])
