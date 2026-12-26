@@ -1280,7 +1280,7 @@ void APeakPlayerController::UpdateLesson(const APeakCharacter& Body, double Delt
 	View.Bleeding = Advice == WoundAdvice::Bleeding ? Body.Body().ExternalBleedingMlPerSec() : 0.0;
 	View.LegOpen = Advice == WoundAdvice::Leg;
 	View.Treating = Body.Body().Treating();
-	View.FarHand = Body.IsArmed() && Body.AimAlpha() > 0.5 && Body.Peeking().Seen().Side * Body.GunHands().Side() < 0.0;
+	View.FarHand = !HandTuning::PeekHand && Body.IsArmed() && Body.AimAlpha() > 0.5 && Body.Peeking().Seen().Side * Body.GunHands().Side() < 0.0;
 	View.HandsSwapped = bSwappedHands;
 	View.AtCorner = Body.IsArmed() && (Body.HiddenAtEdge() || Body.Peeking().Blind() > 0.5);
 	View.WentRound = Body.RoundCorner().Steers();

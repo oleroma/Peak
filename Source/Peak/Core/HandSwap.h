@@ -15,11 +15,17 @@ namespace HandTuning
 {
 inline TunedChoice BlindHand{"Corners", "Hand round a corner", 0, {"The far one: left at a right corner", "The near one: right at a right corner", "The one that has the gun"},
 	"Which hand fires while the head stays hidden. The gun goes there by itself."};
+inline TunedSwitch PeekHand{"Corners", "Shoulder follows the peek", true, "Looking out to the left puts the gun at the left shoulder, to the right at the right one. Behind an edge it is there before you lean."};
 inline Tuned SwapTime{"Corners", "Changing hands", 1.0, .3, 3.0, .05, "x", "How long it takes. 1 is .36 s for the pistol and about .55 s for a rifle."};
 constexpr double BlindSeconds = .12;    // the lean has to rest behind an edge this long: who only rolls past keeps their hands
 constexpr double RestingDegPerSec = 60.0;
 constexpr double HomeSeconds = .6;      // and away from the edge the gun waits this long before it goes back
 constexpr double GuardHomeSeconds = 1.5; // the same for a guard, who often comes back for another look
+constexpr double PeekLeanDeg = 4.0;     // towards an edge: that is a look out
+constexpr double PeekWithinCm = 30.0;   // and who stands this close behind an edge will look out there
+constexpr double PeekRestSeconds = .2;  // but not who only passes
+constexpr double PeekHurry = 1.25;      // the hands know what is coming
+constexpr double PeekHomeSeconds = 1.5; // away from all edges the gun goes back to the own hand
 constexpr double Firm = .12;            // of the change, at both ends: the trigger finger is there
 }
 
@@ -96,8 +102,32 @@ struct HandInput
 	bool Aiming = false;
 	bool Trigger = false;
 	double LeanDegPerSec = 0.0;
+	int Peek = 0;               // PeekSide: the side that is looked out to, 0 for none
 	bool Free = true;           // the hands do nothing else with the gun
 	int Asked = 0;              // 1 or -1 of somebody who decides that alone: a guard, see GuardHands
+};
+
+/** The side that somebody looks out to or is about to: that of a lean towards an edge, or of the edge that they stand still behind. */
+class PeekSide
+{
+public:
+	/** The edge of the closest wall and the eye in the body frame. */
+	int Update(int edgeSide, double edgeY, double eyeY, double leanDeg, double speedCmS, double dt)
+	{
+		using namespace HandTuning;
+		const double past = edgeSide * (eyeY - edgeY);
+		const bool leans = edgeSide != 0 && leanDeg * edgeSide > PeekLeanDeg;
+		const bool waits = edgeSide != 0 && std::fabs(leanDeg) <= PeekLeanDeg && past < 0.0 && past > -PeekWithinCm && speedCmS < 60.0;
+		Rests = waits && edgeSide == Before ? Rests + dt : 0.0;
+		Before = edgeSide;
+		Since = edgeSide != 0 ? 0.0 : Since + dt;
+		Side = leans || Rests > PeekRestSeconds ? edgeSide : Since > PeekHomeSeconds ? 0 : Side;
+		return PeekHand ? Side : 0;
+	}
+
+private:
+	int Side = 0, Before = 0;
+	double Rests = 0.0, Since = 10.0;
 };
 
 class HandSwap
@@ -109,11 +139,21 @@ public:
 		Own = -Wanted;
 		Wanted = Own;
 		ByHand = true;
+		Pressed = true;
 	}
 
 	void Update(const HandInput& in, double dt)
 	{
 		using namespace HandTuning;
+		// The own choice holds for this side, until somebody looks out to the other one.
+		PeekWas = Pressed ? in.Peek : PeekWas;
+		Pressed = false;
+		if (in.Peek != 0 && in.Peek != PeekWas && in.Corner == 0)
+		{
+			ByHand = false;
+			AtEdge = 0;
+		}
+		PeekWas = in.Peek;
 		SinceEdge = in.Corner != 0 || in.Aiming || in.Trigger ? 0.0 : SinceEdge + dt;
 		const bool blind = in.Corner != 0 && in.Blind > .5 && !in.Aiming && BlindHand != 2;
 		const bool steady = std::fabs(in.LeanDegPerSec) < RestingDegPerSec;
@@ -126,9 +166,10 @@ public:
 		{
 			// Never with the head out: either shoulder is good for that, and a change would cost the shot.
 			AtEdge = 0;
-			ByHand = false;
+			ByHand = ByHand && in.Peek != 0;
 		}
-		Wanted = AtEdge == 0 || ByHand ? Own : AtEdge;
+		const int natural = AtEdge != 0 ? AtEdge : in.Peek;
+		Wanted = natural == 0 || ByHand ? Own : natural;
 		if (in.Asked != 0)
 		{
 			Wanted = Own = in.Asked;
@@ -138,7 +179,7 @@ public:
 		{
 			Goal = Wanted;
 		}
-		At = MoveTowards(At, Goal > 0 ? 0.0 : 1.0, dt * std::max(in.Handling, .2) / Seconds(in.Gun));
+		At = MoveTowards(At, Goal > 0 ? 0.0 : 1.0, dt * (natural != 0 && AtEdge == 0 && !ByHand && in.Asked == 0 ? PeekHurry : 1.0) * std::max(in.Handling, .2) / Seconds(in.Gun));
 	}
 
 	/** Whoever starts anew, has the gun in the right hand. */
@@ -180,7 +221,8 @@ private:
 	double At = 0.0;
 	int Own = 1, Wanted = 1, Goal = 1; // 1 right, -1 left
 	int AtEdge = 0;                    // the hand for firing round the edge, 0 for no wish
-	bool ByHand = false;
+	int PeekWas = 0;
+	bool ByHand = false, Pressed = false;
 	double Waited = 0.0, SinceEdge = 10.0;
 };
 

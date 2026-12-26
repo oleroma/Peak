@@ -249,6 +249,7 @@ private:
 	PeakCore::CornerPeek Corner;
 	PeakCore::LeanWeight GunWeight;
 	PeakCore::HandSwap Swap;                       // which hand and shoulder have the gun
+	PeakCore::PeekSide PeeksTo;                    // and the side that asks for one
 	double LastLean = 0.0;                         // degrees at the last frame, for how fast the lean goes
 	PeakCore::HandLine Felt;
 	PeakCore::CornerShot Outreach;                 // the gun out alone, and the controller with it

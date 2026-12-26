@@ -467,6 +467,80 @@ void ComesUpInTimeAtTheEdge()
 	EXPECT(deepest < .5);
 }
 
+/** Past the edge of the closest wall the gun is up, whatever is behind that: the block's own side running away, or a wall farther off. */
+void OnlyTheClosestWallCounts()
+{
+	// A block that is seen turned by so many degrees, its near corner at the given place.
+	const auto turned = [](double yawDeg, double cornerY, int side, double deep)
+	{
+		return [=](const Vec3& from, const Vec3& dir, double length)
+		{
+			const double c = std::cos(yawDeg * DegToRad), s = std::sin(yawDeg * DegToRad) * side;
+			const auto into = [&](const Vec3& v) { return Vec3{v.x * c - v.y * s, v.x * s + v.y * c, v.z}; };
+			const Vec3 at = into(from - Vec3{45.0, cornerY * side, 0.0});
+			const World box = side > 0 ? World{{{{0, -400, 0}, {deep, 0, 300}}}} : World{{{{0, 0, 0}, {deep, 400, 300}}}};
+			return box(at, into(dir), length);
+		};
+	};
+	for (const int side : {1, -1}) for (const double yaw : {0.0, -8.0, -20.0, -33.0, 8.0, 20.0, 33.0}) for (const double corner : {3.0, 11.0, 18.5})
+	{
+		CornerPeek peek;
+		PeekInput in;
+		in.Aiming = true;
+		peek.Update(in, .01, turned(yaw, corner, side, 100.0));
+		EXPECT(peek.Closest().Side == side);
+		EXPECT_NEAR(peek.Closest().Y, corner * side, .4);
+		EXPECT_NEAR(peek.Closest().Depth, 45.0 - LeanPose{}.Eye().x, 1.5);
+	}
+	double deepest = 0.0, longest = 0.0;
+	for (const WeaponId id : {WeaponId::M4A1, WeaponId::AKM, WeaponId::MP5A3, WeaponId::Glock17, WeaponId::M870}) for (const int side : {1, -1}) for (const double hz : {60.0, 144.0}) for (const double speed : {60.0, 200.0})
+	{
+		for (const int kind : {0, 1, 2, 3, 4, 5, 6})
+		{
+			Carrier c;
+			c.Plays = c.Aiming = true;
+			c.Id = id;
+			const double edge = 8.0, dt = 1.0 / hz;
+			c.Around = Wall(edge * side, side);
+			if (kind < 3)
+			{
+				c.Around.Blocks.push_back({{45.0 + 25.0 + 12.0 * kind, -500, 0}, {200, 500, 300}}); // a wall farther off, all the way across
+			}
+			else
+			{
+				c.Around.Turned = {(kind == 3 ? -10.0 : kind == 4 ? -20.0 : kind == 5 ? -30.0 : 20.0) * side, {45.0, edge * side, 0.0}};
+				c.Around.Blocks[0].High.x = 145.0;
+			}
+			for (double t = 0.0; t < 1.5; t += dt) { c.Step(dt); }
+			EXPECT(!c.Ready.Free() && c.Handling.UpDeg() < -8.0);
+			double clear = -1.0, up = -1.0;
+			for (double t = 0.0; t < 2.0; t += dt)
+			{
+				c.Roll = MoveTowards(c.Roll, 26.0 * side, speed * dt);
+				c.Step(dt);
+				deepest = std::max(deepest, c.Inside());
+				const double past = side * LeanPose{c.Lean, c.Posture()}.Eye().y - edge;
+				clear = clear < 0.0 && past > 0.0 ? t : clear;
+				up = up < 0.0 && clear >= 0.0 && std::fabs(c.Handling.UpDeg()) < 2.0 && c.Ads * c.Handling.Level() > .98 ? t : up;
+				EXPECT(past < 2.0 || c.Ready.Free());
+				EXPECT(up < 0.0 || std::fabs(c.Handling.UpDeg()) < 3.0);
+			}
+			EXPECT(up >= 0.0);
+			longest = std::max(longest, up - clear);
+			for (double t = 0.0; t < 1.5; t += dt)
+			{
+				c.Roll = MoveTowards(c.Roll, 0.0, speed * dt);
+				c.Step(dt);
+				deepest = std::max(deepest, c.Inside());
+			}
+			EXPECT(!c.Ready.Free() && c.Handling.UpDeg() < -8.0);
+		}
+	}
+	std::printf("  past the closest wall with another or its own side behind: sights up at most %.2f s after the edge, %.1f cm into anything\n", longest, deepest);
+	EXPECT(longest < .25);
+	EXPECT(deepest < 5.5); // for a moment, on a fast way back
+}
+
 /** From one side of a post to the other with the aim held: the gun goes down behind it, and is up again on the other side. */
 void WhipsRoundAPost()
 {
@@ -1165,6 +1239,7 @@ int main()
 	PlaysOverLowCover();
 	CarriedLowBesideAnEdge();
 	ComesUpInTimeAtTheEdge();
+	OnlyTheClosestWallCounts();
 	WhipsRoundAPost();
 	LoweredGunIsSeen();
 	LeansTowardsTheWall();
