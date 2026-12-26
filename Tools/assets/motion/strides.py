@@ -18,6 +18,8 @@ import bank
 
 FPS = bank.FPS
 PHASES, STANDS, SWINGS = 24, 8, 20
+SMOOTH = 0.022
+HIPS, LEG, AHEAD = 90.0, 77.0, 8.0  # the height of the hip joints in a run, the furthest that an ankle goes from them, and how far Gait::Retrace puts the feet ahead
 # What a left foot and the trunk look like in the mirror.
 TRUNK = np.array([1, -1, 1, -1, 1, -1, -1, 1, -1, -1, 1, -1.0])  # neck x y z, then yaw, bow and roll of chest, hips and head
 FOOT = np.array([1, -1, 1, -1, 1.0])  # x y z yaw pitch
@@ -33,6 +35,16 @@ def spans(true):
         else:
             out.append([first, end - 1])
     return [s for s in out if s[1] > s[0]]
+
+
+def ankle_from(ground, yaw, pitch):
+    """How far the ankle is from the point on the floor that a foot turns over, see Gait::SoleAt."""
+    yaw, tip = np.radians(yaw), np.radians(pitch)
+    front = np.stack([np.cos(yaw), np.sin(yaw), 0 * yaw], 1)
+    up = np.array([0, 0, 1.0])
+    c, n = np.cos(tip)[:, None], np.sin(tip)[:, None]
+    pivot = np.where(pitch > 0, bank.BALL, bank.HEEL)[:, None]
+    return ground + front * pivot - (front * c - up * n) * pivot + (up * c + front * n) * bank.ANKLE
 
 
 class Take:
@@ -53,7 +65,9 @@ class Take:
         feet = []
         for foot in clip.feet:
             yaw = (foot["yaw"] + 180) % 360 - 180
-            feet.append(np.concatenate([foot["raw"] - np.append(clip.hips[:, :2], np.zeros((count, 1)), 1), yaw[:, None], foot["pitch"][:, None]], 1))
+            # The ankle and not the sole: with the toes straight down nobody can say where a foot points, and the sole would turn round with that.
+            ankle = ankle_from(foot["raw"], yaw, foot["pitch"])
+            feet.append(np.concatenate([ankle - np.append(clip.hips[:, :2], np.zeros((count, 1)), 1), yaw[:, None], foot["pitch"][:, None]], 1))
         self.trunk = CubicSpline(frames, np.concatenate([clip.neck, clip.trunk.reshape(count, 9)], 1))
         self.feet = [CubicSpline(frames, f) for f in feet]
 
@@ -72,6 +86,24 @@ class Take:
                 yield (trunk * TRUNK, foot * FOOT) if side == 0 else (trunk, foot), length, (again - lands) / FPS, (b + 0.5 - lands) / (again - lands)
 
 
+def within_reach(swing, lands, stands):
+    """The way of a foot through the air, never further behind the hips than a nearly straight leg goes: a leg that is stretched all the
+    way and comes loose again flicks."""
+    pitch, zero = swing[:, 4], np.zeros((len(swing), 3))
+    ankle = ankle_from(zero, zero[:, 0], pitch)
+    x = lands + AHEAD - stands * (1 - swing[:, 0]) + ankle[:, 0]
+    down = HIPS - swing[:, 2] - bank.ANKLE
+    furthest = -np.sqrt(np.maximum(LEG ** 2 - down ** 2, 20.0 ** 2))
+    t = np.linspace(0, 1, len(swing))
+    more = np.logaddexp(0, (furthest - x) / 3.0) * 3.0
+    more[t > 0.6] = 0
+    # What is missing at the start is there from the first moment on, since the heel gives it on the ground.
+    more = np.maximum(more - more[0] * (1 - t / 0.6).clip(0, 1) ** 2, 0)
+    for _ in range(3):
+        more[1:-1] = (more[:-2] + 2 * more[1:-1] + more[2:]) / 4
+    return swing[:, 0] + more / stands
+
+
 def stride(take, what):
     found = list(take.strides(what["from"], what["to"], what.get("early", 0.04)))
     usual = np.median([length for _, length, _, _ in found])
@@ -88,7 +120,16 @@ def stride(take, what):
     wave *= what.get("much", 1.0)
     wave[:, 2] -= what["sinks"]
     wave[:, 4] += what["bows"]
-    foot = CubicSpline(np.arange(-fine, 2 * fine) / fine, bank.smooth(np.tile(foot, (3, 1)), 0.008 * fine / FPS))
+    # A leg is heavy: the foot goes through the air in one swing. SMOOTH is in seconds.
+    foot = bank.smooth(np.tile(foot, (3, 1)), SMOOTH * fine / seconds / FPS)
+    foot[:, 4:] = bank.smooth(foot[:, 4:], 1.5 * SMOOTH * fine / seconds / FPS)
+    toes_out = float(np.median(foot[fine:2 * fine, 3][int(0.3 * duty * fine):int(0.7 * duty * fine)]))
+    foot[:, 3] = toes_out
+    low = float(np.median(foot[fine:2 * fine, 2][int(0.3 * duty * fine):int(0.7 * duty * fine)]))
+    foot[:, 2] = low + (foot[:, 2] - low) * what.get("lift", 1.0)
+    foot[:, 4] *= what.get("tips", 1.0)
+    foot[:, :3] -= ankle_from(np.zeros((len(foot), 3)), foot[:, 3], foot[:, 4])
+    foot = CubicSpline(np.arange(-fine, 2 * fine) / fine, foot)
     middle = foot(np.linspace(0.3, 0.7, 9) * duty)
     aside, yaw = float(np.median(middle[:, 1])), float(np.median(middle[:, 3]))
     ground = float(np.median(middle[:, 2]))
@@ -103,6 +144,11 @@ def stride(take, what):
     bend = np.clip(out[:, 4], 0, 52) * (1 - np.clip(t * 4, 0, 1) ** 2 * (3 - 2 * np.clip(t * 4, 0, 1)))
     clear = np.where(out[:, 4] > 0, bank.TOES * np.sin(np.radians(np.maximum(out[:, 4] - bend, 0))), 4.0 * np.sin(np.radians(-out[:, 4])))
     out[:, 2] = np.maximum(out[:, 2], clear * ease)
+    # Written down is how far the ankle is above where it stands: the sole turns over the toes first and then on the heel, the ankle knows nothing of that.
+    out[:, 2] += ankle_from(np.zeros((len(out), 3)), out[:, 3], out[:, 4])[:, 2] - bank.ANKLE
+    for _ in range(3):
+        out[1:-1, 2] = (out[:-2, 2] + 2 * out[1:-1, 2] + out[2:, 2]) / 4
+    out[:, 0] = within_reach(out, what["lands"], duty * what.get("length", length))
     rows = np.stack([np.interp(np.arange(PHASES) / PHASES, np.append(share, 1), np.append(wave[:, i], wave[0, i])) for i in range(12)], 1)
     return dict(speed=what.get("speed", length / seconds), length=what.get("length", length), duty=duty, lands=what["lands"], aside=aside, yaw=yaw, trunk=rows, stand=standing, swing=out)
 

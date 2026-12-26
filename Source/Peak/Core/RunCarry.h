@@ -105,7 +105,7 @@ private:
 		case WeaponId::Glock17: return {{38.0, 3.0, 114.0}, {}, 12.0, 30.0, 0.0};
 		case WeaponId::AKM: return {{9.2, 12.0, 147.0}, {-31.0, 0, -3.2}, 22.0, 37.0, 0.0};
 		case WeaponId::MP5A3: return {{8.5, 12.0, 146.0}, {-35.0, 0, -5.1}, 22.0, 37.0, 0.0};
-		case WeaponId::M870: return {{8.5, 11.5, 145.0}, {-36.5, 0, -9.0}, 30.0, 33.0, 0.0};
+		case WeaponId::M870: return {{9.6, 11.2, 144.0}, {-36.5, 0, -9.0}, 30.0, 33.0, 0.0};
 		default: return {{8.5, 12.0, 146.0}, {-30.2, 0, -5.3}, 22.0, 37.0, 0.0};
 		}
 	}
@@ -145,7 +145,7 @@ private:
 			const double goes = std::min(Rounds.X, Calm.X), hangs = Calm.X - goes;
 			rest.Down += 17.0 * hangs + 4.0 * goes + 32.0 * Steep.X;
 			rest.Left += 42.0 * hangs + 20.0 * goes - 22.0 * Steep.X;
-			rest.At += Vec3{11.0, .5, id == WeaponId::M870 ? -13.0 : -12.0} * hangs + Vec3{2.0, 0, -1.0} * goes + Vec3{4.5, -.5, -3.0} * Steep.X;
+			rest.At += Vec3{11.0, .5, id == WeaponId::M870 ? -11.4 : -12.0} * hangs + Vec3{2.0, 0, -1.0} * goes + Vec3{4.5, -.5, -3.0} * Steep.X;
 		}
 		// The shoulder holds a stock where it is, so that only the muzzle goes up and down.
 		const double loose = Length(rest.Butt) > 0.0 ? .35 : 1.0;
