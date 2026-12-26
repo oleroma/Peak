@@ -125,7 +125,7 @@ inline void BarStageRoom(RoomKit& r)
 	r.Board("FloorPlanksDark", {-300, -1175, RoomKit::Ground}, {300, -960, 28.0});
 	r.Stand("Interior/DrumsFallen", RoomKit::Turned(r.Floor, {30, -1172, 28.4}, 0));
 	LayTumbled(r, BarStage());
-	r.Stand("Interior/SpeakerStack", RoomKit::Tipped(r.At(-250, -935, 0.5, Way::East, 14), -90)); // off the stage, on its face
+	r.Stand("Interior/SpeakerStack", RoomKit::Tipped(r.At(-250, -935, 63.5, Way::East, 14), -90)); // off the stage, on its face
 	r.OnFloor("Marks/DragMarks", -250, -850, 160, 120, 100, 0.5);
 	HangPlumb(r, "Interior/MirrorBall", 0, -720);
 	HangPlumb(r, "Interior/LightsString", 0, -900);
