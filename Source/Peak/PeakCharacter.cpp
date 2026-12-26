@@ -1520,29 +1520,26 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 
 bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
 {
-	constexpr double Every = 0.12, OozeMlPerSec = 14.0, OozeMl = 170.0; // what runs out of the dead without a heart that beats
-	const bool bLies = !Vitals.Conscious() && Pose.Bones.Limp > 0.95 && GetVelocity().SizeSquared() < 100.0;
-	if (!bLies)
+	constexpr double Every = 0.12, LeastMl = 3.0;
+	const double Before = Pool.Volume();
+	if (!Pool.Step(DeltaSeconds, Peak::ToCore(From), !Vitals.Conscious(), Vitals.Alive(), UnsteadyBlood))
 	{
-		BloodPool = INDEX_NONE; // a body that is moved starts another
-		PooledMl = 0.0;
 		return false;
 	}
-	const double Before = PooledMl;
-	PooledMl += UnsteadyBlood;
 	UnsteadyBlood = 0.0;
-	if (!Vitals.Alive() && PooledMl < OozeMl)
+	if (Pool.Starts())
 	{
-		PooledMl += OozeMlPerSec * DeltaSeconds;
+		PoolMark = INDEX_NONE;
+		PoolWait = 0.0;
 	}
 	PoolWait -= DeltaSeconds;
 	const APeakGameMode* Game = APeakGameMode::Get(this);
-	if (PoolWait > 0.0 || PooledMl <= Before || !Game || !Game->Effects())
+	if (PoolWait > 0.0 || Pool.Volume() - Before < 1.0e-4 || Pool.Volume() < LeastMl || !Game || !Game->Effects())
 	{
 		return true;
 	}
 	PoolWait = Every;
-	BloodPool = Game->Effects()->SpreadPool(BloodPool, From, PooledMl);
+	PoolMark = Game->Effects()->SpreadPool(PoolMark, From, Pool.Volume());
 	return true;
 }
 
@@ -1576,7 +1573,7 @@ void APeakCharacter::Bleed(double DeltaSeconds)
 			break;
 		}
 	}
-	if ((bDown && FillPool(DeltaSeconds, From)) || UnsteadyBlood < DropMl)
+	if (FillPool(DeltaSeconds, From) || UnsteadyBlood < DropMl)
 	{
 		return;
 	}

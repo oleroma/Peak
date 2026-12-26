@@ -47,6 +47,8 @@ public:
 	void SetTracers(const TArray<FTransform>& Tracers);
 
 private:
+	/** Whether a pool this wide still lies on its floor and ends at the walls. */
+	bool HasRoom(const FTransform& Mark, double RadiusCm) const;
 	enum class EBit : uint8 { Blood, Grit, Splinter, Shard, Spark, Count };
 
 	struct FParticle

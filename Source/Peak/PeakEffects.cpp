@@ -678,6 +678,32 @@ void APeakEffects::FleshHit(const FVector& Entry, const FVector* Exit, const FVe
 	}
 }
 
+bool APeakEffects::HasRoom(const FTransform& Mark, double RadiusCm) const
+{
+	constexpr int32 Ways = 8;
+	constexpr double IntoWall = 8.0; // thinner than any wall, so that it never shows in the next room
+	const FVector Up = Mark.GetUnitAxis(EAxis::Z), Middle = Mark.GetLocation() + Up * 3.0;
+	for (int32 Index = 0; Index < Ways; ++Index)
+	{
+		const FVector Way = Mark.GetRotation().RotateVector(FVector(FMath::Cos(Index * 2.0 * UE_DOUBLE_PI / Ways), FMath::Sin(Index * 2.0 * UE_DOUBLE_PI / Ways), 0.0));
+		FHitResult Hit;
+		if (GetWorld()->LineTraceSingleByChannel(Hit, Middle, Middle + Way * RadiusCm, ECC_Visibility))
+		{
+			if (RadiusCm - Hit.Distance > IntoWall)
+			{
+				return false;
+			}
+			continue;
+		}
+		const FVector Rim = Middle + Way * RadiusCm * 0.9;
+		if (!GetWorld()->LineTraceSingleByChannel(Hit, Rim, Rim - Up * 8.0, ECC_Visibility))
+		{
+			return false; // the floor ends here
+		}
+	}
+	return true;
+}
+
 int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, double VolumeMl)
 {
 	const double Half = PeakCore::PoolRadiusCm(VolumeMl) / 0.42; // the blot fills this much of its card
@@ -685,6 +711,10 @@ int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, double VolumeMl
 	{
 		FTransform Now;
 		BloodPools->GetInstanceTransform(Pool, Now, true);
+		if (!HasRoom(Now, PeakCore::PoolRadiusCm(VolumeMl)))
+		{
+			return Pool;
+		}
 		Now.SetScale3D(bMarkCards ? FVector(Half / 50.0, Half / 50.0, 1.0) : FVector(Half / 120.0, Half / 120.0, 0.001));
 		BloodPools->UpdateInstanceTransform(Pool, Now, true, true, true);
 		return Pool;

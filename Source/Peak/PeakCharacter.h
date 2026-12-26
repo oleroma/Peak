@@ -261,8 +261,8 @@ private:
 	int32 NextCase = 0;
 	double BarrelSmoke = 0.0;                      // seconds that a hot barrel goes on smoking
 	double SmokeWait = 0.0;
-	int32 BloodPool = INDEX_NONE;                  // under somebody who lies
-	double PooledMl = 0.0;
+	PeakCore::BloodPool Pool;                      // under somebody who lies
+	int32 PoolMark = INDEX_NONE;                   // the mark that shows it
 	double PoolWait = 0.0;
 	PeakCore::SprintBreath Breath;
 	bool bSprinting = false;
