@@ -105,7 +105,7 @@ class Takes
 {
 public:
 	/** What a take is good for. One can be good for several things. */
-	enum Kind : int { Aimed = 1, Carried = 2, Crouched = 4, Wary = 8, Resting = 16, LimpsLeft = 32, LimpsRight = 64, Vaults = 128 }; // Wary: the gun down, but he expects somebody
+	enum Kind : int { Aimed = 1, Carried = 2, Crouched = 4, Wary = 8, Resting = 16, LimpsLeft = 32, LimpsRight = 64, Vaults = 128, Climbs = 256, ClimbsAimed = 512, Descends = 1024, DescendsAimed = 2048 }; // Wary: the gun down, but he expects somebody. On a stair the takes are of flat ground too: they have the lean and the steps for it
 	struct Clip
 	{
 		std::string Name;

@@ -482,9 +482,89 @@
   "w_vault": {
    "prompt": "A person vaults over a low wall.",
    "seconds": 4
+  },
+  "hu_run3": {
+   "prompt": "A soldier runs up a steep hill leaning far forward with high knees, carrying a rifle in both hands in front of the chest.",
+   "seconds": 4,
+   "steps": {
+    "treads": 3,
+    "speed": 300
+   }
+  },
+  "hu_run2": {
+   "prompt": "A soldier runs up a steep hill leaning far forward with high knees, carrying a rifle in both hands in front of the chest.",
+   "seconds": 4,
+   "steps": {
+    "treads": 2,
+    "speed": 220
+   }
+  },
+  "hu_walk": {
+   "prompt": "A soldier walks up a steep hill bent far forward with high knees, carrying a rifle in both hands in front of the chest.",
+   "seconds": 5,
+   "steps": {
+    "treads": 2,
+    "speed": 125
+   }
+  },
+  "hu_walk1": {
+   "prompt": "A soldier slowly walks up a steep hill bent far forward, carrying a rifle in both hands in front of the chest.",
+   "seconds": 5,
+   "steps": {
+    "treads": 1,
+    "speed": 70
+   }
+  },
+  "hu_aim": {
+   "prompt": "A soldier walks forward bent far forward with bent knees and high steps while aiming a rifle upwards.",
+   "seconds": 5,
+   "steps": {
+    "treads": 2,
+    "speed": 110
+   }
+  },
+  "hu_aim1": {
+   "prompt": "A soldier slowly walks forward leaning far forward with bent knees while aiming a rifle upwards.",
+   "seconds": 5,
+   "steps": {
+    "treads": 1,
+    "speed": 60
+   }
+  },
+  "hd_run": {
+   "prompt": "A soldier runs down a steep hill with short quick steps, carrying a rifle in both hands in front of the chest.",
+   "seconds": 4,
+   "steps": {
+    "treads": 2,
+    "speed": 230
+   }
+  },
+  "hd_walk": {
+   "prompt": "A soldier walks down a steep hill with careful steps, carrying a rifle in both hands in front of the chest.",
+   "seconds": 5,
+   "steps": {
+    "treads": 1,
+    "speed": 75
+   }
+  },
+  "hd_walk2": {
+   "prompt": "A soldier walks down a steep hill with careful steps, carrying a rifle in both hands in front of the chest.",
+   "seconds": 5,
+   "steps": {
+    "treads": 2,
+    "speed": 125
+   }
+  },
+  "hd_aim": {
+   "prompt": "A soldier slowly walks forward with bent knees while aiming a rifle downwards ahead.",
+   "seconds": 5,
+   "steps": {
+    "treads": 1,
+    "speed": 60
+   }
   }
  },
- "used": [{"take": "aim_stand_2", "for": "aim", "rests": 1}, {"take": "aim_stand_3", "for": "aim"}, {"take": "m_aim_f100_1", "for": "aim"}, {"take": "m_aim_f100_2", "for": "aim"}, {"take": "m_aim_f100_3", "for": "aim"}, {"take": "m_aim_f100_4", "for": "aim"}, {"take": "m_aim_f180_1", "for": "aim"}, {"take": "m_aim_f180_2", "for": "aim"}, {"take": "m_aim_f180_3", "for": "aim"}, {"take": "m_aim_f180_4", "for": "aim"}, {"take": "m_aim_b_1", "for": "aim"}, {"take": "m_aim_b_2", "for": "aim"}, {"take": "m_aim_b_3", "for": "aim"}, {"take": "m_aim_b_4", "for": "aim"}, {"take": "m_aim_t90l_1", "for": "aim"}, {"take": "m_aim_t90l_2", "for": "aim"}, {"take": "m_aim_t90l_3", "for": "aim"}, {"take": "m_aim_t90l_4", "for": "aim"}, {"take": "m_aim_t45l_1", "for": "aim"}, {"take": "m_aim_t45l_2", "for": "aim"}, {"take": "m_aim_t45l_3", "for": "aim"}, {"take": "m_aim_t45r_1", "for": "aim"}, {"take": "m_aim_t45r_2", "for": "aim"}, {"take": "m_aim_t45r_3", "for": "aim"}, {"take": "m_aim_fl_1", "for": "aim"}, {"take": "m_aim_fl_2", "for": "aim"}, {"take": "m_aim_fl_3", "for": "aim"}, {"take": "m_aim_fr_1", "for": "aim"}, {"take": "m_aim_fr_2", "for": "aim"}, {"take": "m_aim_fr_3", "for": "aim"}, {"take": "m_aim_curve_r_1", "for": "aim"}, {"take": "m_aim_curve_r_2", "for": "aim"}, {"take": "m_aim_curve_r_3", "for": "aim"}, {"take": "m_aim_l_2", "for": "aim"}, {"take": "m_aim_l_3", "for": "aim"}, {"take": "m_aim_r_1", "for": "aim"}, {"take": "m_aim_r_3", "for": "aim"}, {"take": "m_aim_r_4", "for": "aim"}, {"take": "m_aim_curve_l_1", "for": "aim"}, {"take": "m_aim_curve_l_2", "for": "aim"}, {"take": "m_aim_t90r_1", "for": "aim"}, {"take": "m_aim_t90r_2", "for": "aim"}, {"take": "m_aim_t90r_3", "for": "aim"}, {"take": "m_aim_t90r_4", "for": "aim"}, {"take": "m_turnround_l_1", "for": "alert"}, {"take": "m_turnround_l_2", "for": "alert"}, {"take": "m_turnround_l_3", "for": "alert"}, {"take": "m_turnround_r_1", "for": "alert"}, {"take": "m_turnround_r_2", "for": "alert"}, {"take": "m_turnround_r_3", "for": "alert"}, {"take": "m_walk165_2", "for": "carry"}, {"take": "m_walk140_2", "for": "carry"}, {"take": "m_walk140_3", "for": "carry"}, {"take": "m_walk140_4", "for": "carry"}, {"take": "m_walk_curve_l_2", "for": "carry"}, {"take": "m_walk_curve_r_3", "for": "carry"}, {"take": "m_stand_t90r_1", "for": "carry"}, {"take": "m_stand_t90r_3", "for": "carry"}, {"take": "m_walk165_4", "for": "wary"}, {"take": "s_walk_4", "for": "carry"}, {"take": "p_walk_1", "for": "carry"}, {"take": "guard_stand_1", "for": "carry", "rests": 1}, {"take": "guard_stand_2", "for": "carry", "rests": 1}, {"take": "guard_stand_3", "for": "carry", "rests": 1}, {"take": "m_walk_curve_l_1", "for": "wary"}, {"take": "m_walk_curve_l_3", "for": "wary"}, {"take": "m_walk_curve_r_1", "for": "wary"}, {"take": "m_walk_curve_r_2", "for": "wary"}, {"take": "m_walk165_1", "for": "wary"}, {"take": "m_walk165_3", "for": "wary"}, {"take": "m_walk140_1", "for": "wary"}, {"take": "m_walk140_3", "for": "wary"}, {"take": "m_stand_t90l_1", "for": "wary"}, {"take": "m_stand_t90l_2", "for": "wary"}, {"take": "m_stand_t90l_3", "for": "wary"}, {"take": "m_stand_t90r_2", "for": "wary"}, {"take": "m_stand_2", "for": "wary", "rests": 1}, {"take": "m_stand_3", "for": "wary", "rests": 1}, {"take": "frun_rifle_1", "for": "run"}, {"take": "frun_rifle_2", "for": "run"}, {"take": "frun_rifle_3", "for": "run"}, {"take": "frun_rifle_4", "for": "run"}, {"take": "m_run330_2", "for": "run"}, {"take": "m_run330_3", "for": "run"}, {"take": "m_run330_4", "for": "run"}, {"take": "m_run_start_1", "for": "run"}, {"take": "m_run_start_2", "for": "run"}, {"take": "m_run_start_3", "for": "run"}, {"take": "m_run_start_4", "for": "run"}, {"take": "m_run_curve_l_1", "for": "run"}, {"take": "m_run_curve_l_2", "for": "run"}, {"take": "m_run_curve_l_3", "for": "run"}, {"take": "m_run_curve_r_1", "for": "run"}, {"take": "m_run_curve_r_2", "for": "run"}, {"take": "m_run_curve_r_3", "for": "run"}, {"take": "m_run_stop_1", "for": "both", "face": "way"}, {"take": "m_run_stop_2", "for": "both", "face": "way"}, {"take": "m_run_stop_3", "for": "both", "face": "way"}, {"take": "m_run_stop_4", "for": "both", "face": "way"}, {"take": "m_crouch_aim_1", "for": "crouch", "rests": 1}, {"take": "m_crouch_aim_2", "for": "crouch", "rests": 1}, {"take": "m_crouch_aim_3", "for": "crouch"}, {"take": "m_crouch_down_1", "for": "crouch", "from": 0.35}, {"take": "m_crouch_down_2", "for": "crouch", "from": 1.15}, {"take": "m_crouch_down_4", "for": "crouch", "from": 0.5}, {"take": "m_crouch_f_1", "for": "crouch", "to": 3.4}, {"take": "m_crouch_f_2", "for": "crouch", "to": 3.9}, {"take": "m_crouch_f_3", "for": "crouch", "to": 3.5}, {"take": "m_crouch_f_4", "for": "crouch", "to": 3.9}, {"take": "m_crouch_side_r_1", "for": "crouch"}, {"take": "m_crouch_side_r_2", "for": "crouch"}, {"take": "m_crouch_side_r_3", "for": "crouch"}, {"take": "m_crouch_side_l_1", "for": "crouch"}, {"take": "m_crouch_side_l_2", "for": "crouch"}, {"take": "m_crouch_side_l_3", "for": "crouch"}, {"take": "n_limp_aim_1", "for": "limp right"}, {"take": "n_limp_aim_2", "for": "limp right"}, {"take": "n_limp_aim_3", "for": "limp right"}, {"take": "n_limp_aim_4", "for": "limp right"}, {"take": "n_limp_run_1", "for": "limp right"}, {"take": "n_limp_run_2", "for": "limp right"}, {"take": "n_limp_run_3", "for": "limp right"}, {"take": "n_limp_run_4", "for": "limp right"}, {"take": "n_limp_aim_l_1", "for": "limp left"}, {"take": "n_limp_aim_l_2", "for": "limp left"}, {"take": "n_limp_aim_l_3", "for": "limp left"}, {"take": "w_vault_2", "for": "vault", "mirrored": true, "from": 1.3, "to": 2.9}],
+ "used": [{"take": "aim_stand_2", "for": "aim", "rests": 1}, {"take": "aim_stand_3", "for": "aim"}, {"take": "m_aim_f100_1", "for": "aim"}, {"take": "m_aim_f100_2", "for": "aim"}, {"take": "m_aim_f100_3", "for": "aim"}, {"take": "m_aim_f100_4", "for": "aim"}, {"take": "m_aim_f180_1", "for": "aim"}, {"take": "m_aim_f180_2", "for": "aim"}, {"take": "m_aim_f180_3", "for": "aim"}, {"take": "m_aim_f180_4", "for": "aim"}, {"take": "m_aim_b_1", "for": "aim"}, {"take": "m_aim_b_2", "for": "aim"}, {"take": "m_aim_b_3", "for": "aim"}, {"take": "m_aim_b_4", "for": "aim"}, {"take": "m_aim_t90l_1", "for": "aim"}, {"take": "m_aim_t90l_2", "for": "aim"}, {"take": "m_aim_t90l_3", "for": "aim"}, {"take": "m_aim_t90l_4", "for": "aim"}, {"take": "m_aim_t45l_1", "for": "aim"}, {"take": "m_aim_t45l_2", "for": "aim"}, {"take": "m_aim_t45l_3", "for": "aim"}, {"take": "m_aim_t45r_1", "for": "aim"}, {"take": "m_aim_t45r_2", "for": "aim"}, {"take": "m_aim_t45r_3", "for": "aim"}, {"take": "m_aim_fl_1", "for": "aim"}, {"take": "m_aim_fl_2", "for": "aim"}, {"take": "m_aim_fl_3", "for": "aim"}, {"take": "m_aim_fr_1", "for": "aim"}, {"take": "m_aim_fr_2", "for": "aim"}, {"take": "m_aim_fr_3", "for": "aim"}, {"take": "m_aim_curve_r_1", "for": "aim"}, {"take": "m_aim_curve_r_2", "for": "aim"}, {"take": "m_aim_curve_r_3", "for": "aim"}, {"take": "m_aim_l_2", "for": "aim"}, {"take": "m_aim_l_3", "for": "aim"}, {"take": "m_aim_r_1", "for": "aim"}, {"take": "m_aim_r_3", "for": "aim"}, {"take": "m_aim_r_4", "for": "aim"}, {"take": "m_aim_curve_l_1", "for": "aim"}, {"take": "m_aim_curve_l_2", "for": "aim"}, {"take": "m_aim_t90r_1", "for": "aim"}, {"take": "m_aim_t90r_2", "for": "aim"}, {"take": "m_aim_t90r_3", "for": "aim"}, {"take": "m_aim_t90r_4", "for": "aim"}, {"take": "m_turnround_l_1", "for": "alert"}, {"take": "m_turnround_l_2", "for": "alert"}, {"take": "m_turnround_l_3", "for": "alert"}, {"take": "m_turnround_r_1", "for": "alert"}, {"take": "m_turnround_r_2", "for": "alert"}, {"take": "m_turnround_r_3", "for": "alert"}, {"take": "m_walk165_2", "for": "carry"}, {"take": "m_walk140_2", "for": "carry"}, {"take": "m_walk140_3", "for": "carry"}, {"take": "m_walk140_4", "for": "carry"}, {"take": "m_walk_curve_l_2", "for": "carry"}, {"take": "m_walk_curve_r_3", "for": "carry"}, {"take": "m_stand_t90r_1", "for": "carry"}, {"take": "m_stand_t90r_3", "for": "carry"}, {"take": "m_walk165_4", "for": "wary"}, {"take": "s_walk_4", "for": "carry"}, {"take": "p_walk_1", "for": "carry"}, {"take": "guard_stand_1", "for": "carry", "rests": 1}, {"take": "guard_stand_2", "for": "carry", "rests": 1}, {"take": "guard_stand_3", "for": "carry", "rests": 1}, {"take": "m_walk_curve_l_1", "for": "wary"}, {"take": "m_walk_curve_l_3", "for": "wary"}, {"take": "m_walk_curve_r_1", "for": "wary"}, {"take": "m_walk_curve_r_2", "for": "wary"}, {"take": "m_walk165_1", "for": "wary"}, {"take": "m_walk165_3", "for": "wary"}, {"take": "m_walk140_1", "for": "wary"}, {"take": "m_walk140_3", "for": "wary"}, {"take": "m_stand_t90l_1", "for": "wary"}, {"take": "m_stand_t90l_2", "for": "wary"}, {"take": "m_stand_t90l_3", "for": "wary"}, {"take": "m_stand_t90r_2", "for": "wary"}, {"take": "m_stand_2", "for": "wary", "rests": 1}, {"take": "m_stand_3", "for": "wary", "rests": 1}, {"take": "frun_rifle_1", "for": "run"}, {"take": "frun_rifle_2", "for": "run"}, {"take": "frun_rifle_3", "for": "run"}, {"take": "frun_rifle_4", "for": "run"}, {"take": "m_run330_2", "for": "run"}, {"take": "m_run330_3", "for": "run"}, {"take": "m_run330_4", "for": "run"}, {"take": "m_run_start_1", "for": "run"}, {"take": "m_run_start_2", "for": "run"}, {"take": "m_run_start_3", "for": "run"}, {"take": "m_run_start_4", "for": "run"}, {"take": "m_run_curve_l_1", "for": "run"}, {"take": "m_run_curve_l_2", "for": "run"}, {"take": "m_run_curve_l_3", "for": "run"}, {"take": "m_run_curve_r_1", "for": "run"}, {"take": "m_run_curve_r_2", "for": "run"}, {"take": "m_run_curve_r_3", "for": "run"}, {"take": "m_run_stop_1", "for": "both", "face": "way"}, {"take": "m_run_stop_2", "for": "both", "face": "way"}, {"take": "m_run_stop_3", "for": "both", "face": "way"}, {"take": "m_run_stop_4", "for": "both", "face": "way"}, {"take": "m_crouch_aim_1", "for": "crouch", "rests": 1}, {"take": "m_crouch_aim_2", "for": "crouch", "rests": 1}, {"take": "m_crouch_aim_3", "for": "crouch"}, {"take": "m_crouch_down_1", "for": "crouch", "from": 0.35}, {"take": "m_crouch_down_2", "for": "crouch", "from": 1.15}, {"take": "m_crouch_down_4", "for": "crouch", "from": 0.5}, {"take": "m_crouch_f_1", "for": "crouch", "to": 3.4}, {"take": "m_crouch_f_2", "for": "crouch", "to": 3.9}, {"take": "m_crouch_f_3", "for": "crouch", "to": 3.5}, {"take": "m_crouch_f_4", "for": "crouch", "to": 3.9}, {"take": "m_crouch_side_r_1", "for": "crouch"}, {"take": "m_crouch_side_r_2", "for": "crouch"}, {"take": "m_crouch_side_r_3", "for": "crouch"}, {"take": "m_crouch_side_l_1", "for": "crouch"}, {"take": "m_crouch_side_l_2", "for": "crouch"}, {"take": "m_crouch_side_l_3", "for": "crouch"}, {"take": "n_limp_aim_1", "for": "limp right"}, {"take": "n_limp_aim_2", "for": "limp right"}, {"take": "n_limp_aim_3", "for": "limp right"}, {"take": "n_limp_aim_4", "for": "limp right"}, {"take": "n_limp_run_1", "for": "limp right"}, {"take": "n_limp_run_2", "for": "limp right"}, {"take": "n_limp_run_3", "for": "limp right"}, {"take": "n_limp_run_4", "for": "limp right"}, {"take": "n_limp_aim_l_1", "for": "limp left"}, {"take": "n_limp_aim_l_2", "for": "limp left"}, {"take": "n_limp_aim_l_3", "for": "limp left"}, {"take": "w_vault_2", "for": "vault", "mirrored": true, "from": 1.3, "to": 2.9}, {"take": "hu_run3_1", "for": "climb"}, {"take": "hu_run3_2", "for": "climb"}, {"take": "hu_run3_3", "for": "climb"}, {"take": "hu_run2_1", "for": "climb"}, {"take": "hu_run2_2", "for": "climb"}, {"take": "hu_run2_3", "for": "climb"}, {"take": "hu_walk_1", "for": "climb"}, {"take": "hu_walk_2", "for": "climb"}, {"take": "hu_walk_3", "for": "climb"}, {"take": "hu_walk1_1", "for": "climb"}, {"take": "hu_walk1_2", "for": "climb"}, {"take": "hu_walk1_3", "for": "climb"}, {"take": "hu_aim_1", "for": "climb aimed"}, {"take": "hu_aim_2", "for": "climb aimed"}, {"take": "hu_aim_3", "for": "climb aimed"}, {"take": "hu_aim1_1", "for": "climb aimed"}, {"take": "hu_aim1_2", "for": "climb aimed"}, {"take": "hu_aim1_3", "for": "climb aimed"}, {"take": "hd_run_1", "for": "descend"}, {"take": "hd_run_2", "for": "descend"}, {"take": "hd_run_3", "for": "descend"}, {"take": "hd_walk_1", "for": "descend"}, {"take": "hd_walk_2", "for": "descend"}, {"take": "hd_walk_3", "for": "descend"}, {"take": "hd_walk2_1", "for": "descend"}, {"take": "hd_walk2_2", "for": "descend"}, {"take": "hd_walk2_3", "for": "descend"}, {"take": "hd_aim_1", "for": "descend aimed"}, {"take": "hd_aim_2", "for": "descend aimed"}, {"take": "hd_aim_3", "for": "descend aimed"}],
  "soldier": {
   "Hip": {"parent": null, "at": [-0.0001, 0.0, 93.781]},
   "L_Thigh": {"parent": "Hip", "at": [-0.1592, 9.4805, 91.1267]},

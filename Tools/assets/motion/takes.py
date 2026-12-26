@@ -22,7 +22,8 @@ from scipy.spatial.transform import Rotation
 RATE = 30
 SIZE = .938  # of the soldier against the body of the model
 ARM = 46 / 57
-KINDS = {"aim": 1, "carry": 2, "crouch": 4, "wary": 8, "run": 10, "both": 11, "alert": 9, "limp left": 32, "limp right": 64, "vault": 128}
+KINDS = {"aim": 1, "carry": 2, "crouch": 4, "wary": 8, "run": 10, "both": 11, "alert": 9, "limp left": 32, "limp right": 64, "vault": 128,
+    "climb": 256, "climb aimed": 512, "descend": 1024, "descend aimed": 2048}
 RESTS = 16
 SIDES = (("L", "Left"), ("R", "Right"))
 JOINTS = ["Hip", "Waist", "Spine01", "Spine02", "NeckTwist01", "NeckTwist02", "Head"] + [
@@ -211,7 +212,7 @@ def clip(entry, model, folder):
     yaw = lambda turn: np.unwrap(np.arctan2(turn[:, 1, 0], turn[:, 0, 0]))
     trunk = (yaw(turns["Hip"]) + yaw(turns["Spine02"])) / 2
     middling = lambda angles: np.angle(np.exp(1j * angles).mean())
-    if entry["for"] in ("carry", "run", "wary") or entry.get("face") == "way":
+    if entry["for"] in ("carry", "run", "wary", "climb", "descend") or entry.get("face") == "way":
         speed = np.gradient(smooth(hips[:, :2], 6), axis=0) * RATE
         moves = np.linalg.norm(speed, axis=1) > 70
         off = np.clip(middling(np.arctan2(speed[moves, 1], speed[moves, 0]) - trunk[moves]), -.45, .45) if moves.sum() > 15 else 0

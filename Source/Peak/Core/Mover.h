@@ -342,6 +342,14 @@ private:
 		const double speed = std::hypot(in.Velocity.x, in.Velocity.y);
 		const int limps = in.Limps < 0 ? Takes::LimpsLeft : Takes::LimpsRight;
 		wish.Needs = in.Low ? Takes::Crouched : in.Limps && All->Has(limps) ? limps : in.Carry <= .5 && speed <= 260.0 ? Takes::Aimed : in.Alert ? Takes::Wary : Takes::Carried;
+		// On a stair he bends and steps in another way.
+		OnStair = std::fabs(Slope) > (OnStair ? .1 : .2) && speed > 30.0;
+		if (OnStair && !in.Low && !in.Limps)
+		{
+			const bool aims = wish.Needs == Takes::Aimed;
+			const int stair = Slope > 0.0 ? (aims ? Takes::ClimbsAimed : Takes::Climbs) : aims ? Takes::DescendsAimed : Takes::Descends;
+			wish.Needs = All->Has(stair) ? stair : wish.Needs;
+		}
 		if (!All->Has(wish.Needs))
 		{
 			wish.Needs = Takes::Aimed | Takes::Carried;
@@ -1044,7 +1052,8 @@ private:
 		{
 			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 120, 430), faces = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
 			const double steep = Clamp(Slope / .6, -1.0, 1.15) * faces;
-			Climbs += ((in.Polish.Posture ? unknown : 0.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
+			const bool bends = Plays > 0 && (Reel(Plays).Of(At).Is & (Takes::Climbs | Takes::ClimbsAimed)) != 0; // made from a take that has most of it
+			Climbs += ((in.Polish.Posture ? unknown : 0.0) * (bends ? .35 : 1.0) * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
 			out.Hips.x += Climbs * .35;
 			// The model holds people more upright than the takes that it goes to, and than anybody is who walks with 25 kg on him. What is missing comes back slowly, so that his steps stay in it.
 			Vec3 plain[Count];
@@ -1545,7 +1554,7 @@ private:
 	int OverFrom = 0, OverNext = 0; // the frames of the take where that begins, and where the next will
 	double OverYaw = 0.0;
 	bool Refused = false; // the model has too much to do
-	bool Watched = true;
+	bool Watched = true, OnStair = false;
 	double Alone = 0.0;  // so long he does not ask, in seconds
 	double Rounds = 0.0; // the side by which he turns round
 	double Hurries[2] = {1.0, 1.0}; // how much faster than made they are played
