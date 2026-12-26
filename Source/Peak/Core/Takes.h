@@ -115,6 +115,13 @@ public:
 	static constexpr double Rate = 30.0;
 	static constexpr int Features = 31;
 
+	struct Frame
+	{
+		Vec3 Step;        // of the root until the next frame, as seen from this one
+		double Yaw = 0.0; // that it turns meanwhile, in degrees
+		TakePose Pose;
+	};
+
 	/** False if this is no such file. */
 	bool Read(const uint8_t* bytes, size_t size)
 	{
@@ -182,7 +189,34 @@ public:
 		return true;
 	}
 
+	/** One take made just now, for the body of these ones. */
+	void Make(const Takes& body, const std::vector<Frame>& frames, int is)
+	{
+		std::copy(body.Places, body.Places + TakeJoints::Count, Places);
+		Frames = frames;
+		// A turning and its negative are the same, but not halfway to the next one.
+		const auto near = [](const Turning& before, Turning& turn)
+		{
+			if (before.X * turn.X + before.Y * turn.Y + before.Z * turn.Z + before.W * turn.W < 0.0)
+			{
+				turn = {-turn.X, -turn.Y, -turn.Z, -turn.W};
+			}
+		};
+		for (size_t i = 1; i < Frames.size(); ++i)
+		{
+			TakePose &before = Frames[i - 1].Pose, &pose = Frames[i].Pose;
+			near(before.GunTurn, pose.GunTurn);
+			for (int k = 0; k < TakeJoints::Count; ++k)
+			{
+				near(before.Turns[k], pose.Turns[k]);
+			}
+		}
+		Clips.assign(1, {"made", 0, static_cast<int>(frames.size()), is});
+		Compare();
+	}
+
 	bool Empty() const { return Frames.empty(); }
+	const Frame& Raw(int frame) const { return Frames[static_cast<size_t>(frame)]; }
 	const std::vector<Clip>& All() const { return Clips; }
 	int Size() const { return static_cast<int>(Frames.size()); }
 	/** Where a joint is in the rest pose. */
@@ -269,13 +303,15 @@ public:
 		int Needs = Aimed; // any of these
 	};
 	/** The frame that goes on best from this one to what is wanted. Cost says how badly it fits, and Stays how badly it would fit to go on as now. */
-	int Best(const Wish& wish, double now, double& cost, double& stays) const
+	int Best(const Wish& wish, double now, double& cost, double& stays) const { return Best(wish, *this, now, cost, stays); }
+	/** The same for somebody who is in the middle of another take, which need not be one of these. */
+	int Best(const Wish& wish, const Takes& in, double now, double& cost, double& stays) const
 	{
 		float asked[Features] = {};
 		Ask(wish, asked);
 		if (now >= 0.0)
 		{
-			const float* from = &Table[static_cast<size_t>(std::min(static_cast<int>(now), Size() - 1)) * Features];
+			const float* from = &in.Table[static_cast<size_t>(std::min(static_cast<int>(now), in.Size() - 1)) * Features];
 			std::copy(from + Future, from + Features, asked + Future);
 		}
 		const auto off = [&](int frame, float most)
@@ -313,7 +349,7 @@ public:
 		}
 		cost = least;
 		stays = 1e30;
-		if (now >= 0.0)
+		if (now >= 0.0 && &in == this)
 		{
 			const Clip& clip = Of(now);
 			if (fits(clip) && now < clip.End() - 4)
@@ -329,12 +365,6 @@ public:
 	}
 
 private:
-	struct Frame
-	{
-		Vec3 Step;
-		double Yaw = 0.0;
-		TakePose Pose;
-	};
 	static constexpr int Future = 13;    // the first so many features are the way ahead, the others the body now
 	static constexpr float Restless = 3.0f;
 	static constexpr int Tail = 12;      // a take is not begun so close to its end

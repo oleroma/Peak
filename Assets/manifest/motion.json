@@ -28,5 +28,15 @@
     "source": "Tools/assets/motion/takes.json",
     "changes": "Own work: takes made from the prompts in that file with NVIDIA's motion model Kimodo-SOMA-RP-v1.2 (https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2), whose licence claims no rights in what comes out of it. Fitted to the soldier's joints and written by Tools/assets/motion/takes.py.",
     "files": []
+  },
+  {
+    "id": "Motion/MotionBricks",
+    "kind": "motion",
+    "title": "MotionBricks, motion model for the SOMA skeleton",
+    "author": "NVIDIA Corporation",
+    "licence": "NVIDIA Open Model Agreement",
+    "source": "https://github.com/NVlabs/motionbricks",
+    "changes": "Unchanged. Licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement. It makes the movement of the invaders while the game runs. The file lies beside the game and is not in this repository (Content/Motion/README.md).",
+    "files": []
   }
 ]

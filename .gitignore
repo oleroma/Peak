@@ -16,3 +16,6 @@ Assets/Downloaded/
 Content/Peak/Real/
 Content/Peak/Shapes/
 Content/Peak/SM_Block.uasset
+
+# NVIDIA's motion model, see Content/Motion/README.md
+Content/Motion/MotionBricks/

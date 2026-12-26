@@ -13,6 +13,7 @@ public class Peak : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new[] { "MeshDescription", "StaticMeshDescription", "RenderCore", "RHI" });
 		PrivateDependencyModuleNames.AddRange(new[] { "Slate", "SlateCore" }); // sharp letters at every size
 		PrivateDependencyModuleNames.Add("AudioMixer"); // the compressor and limiter for the sum of all sounds
+		PrivateDependencyModuleNames.Add("NNE"); // runs the motion model of the invaders
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
 			// DualSense and DualShock 4 motion sensors are read straight from the HID driver.

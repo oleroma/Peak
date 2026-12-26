@@ -20,6 +20,13 @@
 			"Enabled": true
 		},
 		{
+			"Name": "NNERuntimeORT",
+			"Enabled": true,
+			"PlatformAllowList": [
+				"Win64"
+			]
+		},
+		{
 			"Name": "AndroidFileServer",
 			"Enabled": false
 		}

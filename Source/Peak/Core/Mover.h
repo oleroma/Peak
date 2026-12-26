@@ -2,10 +2,17 @@
 // body is now to where he is about to be, and plays on from there. This is known as motion matching. The change from one take to
 // another dies away in the joints, feet that stand stay where they are, and aiming and leaning come on top of it.
 //
+// With a BrickEngine the takes are not played themselves. They are what he is to reach, and the way there is made each time (Bricks.h).
+// Until an answer comes, or if none does, he goes on with takes.
+//
 // For one person and frame: Gait::Update, then Update here, which puts its own joints in place of those of the gait.
 #pragma once
 
+#include <array>
+#include <optional>
+
 #include "Anatomy.h"
+#include "Bricks.h"
 #include "Gait.h"
 #include "Motion.h"
 #include "Shapes.h"
@@ -39,10 +46,21 @@ public:
 		All = takes;
 		Reset();
 	}
+	/** From now on his movement is made by that model, or by nobody. It has to outlive him. */
+	void Use(BrickEngine* model)
+	{
+		Drop();
+		Model = model;
+	}
+	const BrickEngine* Asks() const { return Model; }
 	bool Works() const { return All && !All->Empty(); }
 	/** So far down to the ground nothing of his movement is left. */
 	static constexpr double GoneAt = .7;
-	void Reset() { Started = false; }
+	void Reset()
+	{
+		Started = false;
+		Drop();
+	}
 
 	/** Ground(x, y, z) gives the GroundPoint near that height. */
 	template <typename Ground>
@@ -59,6 +77,7 @@ public:
 			// The same person in a mirror: he comes round through the change like through any other.
 			Yaw = 2.0 * in.YawDeg - Yaw;
 			Changed = true;
+			Feet[0].Knee = Feet[1].Knee = {};
 		}
 		Hops = Started ? in.Position.z - Last.z : 0.0;
 		Left = left;
@@ -97,6 +116,25 @@ public:
 			Levels = 0.0;
 		}
 
+		// Three answers of no use, and he goes by takes for a while.
+		Alone = Fails >= 3 ? 2.0 : std::max(Alone - dt, 0.0);
+		Fails = Fails >= 3 ? 0 : Fails;
+		if (Model)
+		{
+			// How high it goes where he will be when the next movement ends, seen past single steps.
+			// The model knows nobody who runs up a stair as fast as our men do. It makes it slower, and it is played faster.
+			const double steep = Rises / std::max(speed * Leads() / Takes::Rate / Hurry, 30.0);
+			const double hurry = 1.0 + (Clamp(speed / 230.0, 1.0, 1.6) - 1.0) * Ramp(std::max(steep, Slope), .12, .35);
+			Hurry += (hurry - Hurry) * (1.0 - std::exp(-dt / .1));
+			const double soon = Leads() / Takes::Rate / Hurry;
+			Rises = 0.0;
+			for (const double by : {-25.0, 0.0, 25.0})
+			{
+				const Vec3 there = in.Position + in.Velocity * soon + Heading * (speed > 40.0 ? by : 0.0);
+				Rises += (ground(there.x, there.y, in.Position.z + Slope * speed * soon).Z - Level) / 3.0;
+			}
+			Rises = speed > 40.0 ? Clamp(Rises, -140.0, 140.0) : 0.0;
+		}
 		Search(of, yaw, dt);
 		Play(of, yaw, dt);
 		Yaw = left ? -Turned : Turned;
@@ -116,11 +154,13 @@ public:
 		const Vec3 z = Normalized(up - x * Dot(up, x), Gun.Z);
 		return {raised.Origin * (1.0 - share) + Gun.Origin * share, x, Cross(z, x), z};
 	}
-	const char* Playing() const { return Works() && Started ? All->Of(At).Name.c_str() : ""; }
+	const char* Playing() const { return Works() && Started ? Reel(Plays).Of(At).Name.c_str() : ""; }
 	double Frame() const { return At; }
 	/** Whether that foot has to stay where it is, 0 for the left one. */
 	bool Holds(int foot) const { return Feet[Left ? 1 - foot : foot].Holds; }
 	int Changes() const { return Switches; }
+	/** Whether what he does now was made by the model. */
+	bool Made() const { return Plays > 0; }
 
 private:
 	/** What is left of the difference between two takes: it is gone after about .3 s, without a jolt. */
@@ -145,7 +185,8 @@ private:
 		double Heel = 0.0, Heels = 0.0;   // degrees that the heel is up further than in the take
 		bool Late = false, Fresh = false;
 		bool Steps = false;  // he stands and puts it where it is more comfortable
-		double Rises = 0.0, Clear = 0.0;
+		double Rises = 0.0, Clear = 0.0, Down = 0.0;
+		Vec3 Knee; // where it pointed last
 		double Rise = 0.0;   // of the ground there against the floor he is on
 		Vec3 Normal{0, 0, 1};
 	};
@@ -169,9 +210,40 @@ private:
 		return in;
 	}
 
+	/** How far he has to turn from there to where he should face. If that is behind him, he goes round by the side to which he looks. */
+	double Round(const MoverInput& in, double from)
+	{
+		const double away = Wrap(in.FaceDeg - from), look = Wrap(in.YawDeg - from);
+		if (std::fabs(away) < 110.0)
+		{
+			Rounds = 0.0;
+			return away;
+		}
+		if (Rounds == 0.0)
+		{
+			Rounds = (std::fabs(look) > 20.0 ? look : away) < 0.0 ? -1.0 : 1.0;
+		}
+		return away * Rounds < 0.0 ? away + 360.0 * Rounds : away;
+	}
+	/** How many frames lie between how he is and what he is to reach. Hurrying up a stair he has to know sooner. */
+	int Leads() const { return Hurry > 1.15 ? 17 : 25; }
+	const Takes& Reel(int number) const { return number > 0 ? Reels[number - 1] : *All; }
+	void Drop()
+	{
+		if (Asked >= 0 && Model && !Answer)
+		{
+			Model->Forget(Asked);
+		}
+		Answer.reset();
+		Asked = -1;
+	}
+
 	void Begin(const MoverInput& in)
 	{
 		At = -1.0;
+		Goes = -1.0;
+		Plays = GoesOn = 0;
+		Drop();
 		Yaw = in.FaceDeg;
 		Since = 1e9;
 		Changed = true;
@@ -204,7 +276,7 @@ private:
 				at += v * (1.0 / 15.0);
 			}
 			wish.At[i] = Yawed({at.x, at.y, 0}, -yaw);
-			wish.YawDeg[i] = Wrap(in.FaceDeg - yaw) * (1.0 - std::exp(-(i + 1) / 3.0 / Lerp(.4, .22, Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 30, 140))));
+			wish.YawDeg[i] = Round(in, yaw) * (1.0 - std::exp(-(i + 1) / 3.0 / Lerp(.4, .22, Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 30, 140))));
 		}
 		Pushing = (in.Velocity - Before) * (1.0 / dt);
 		Before = in.Velocity;
@@ -215,23 +287,85 @@ private:
 		{
 			wish.Needs = Takes::Aimed | Takes::Carried;
 		}
+		if (Model && Hurry > 1.01)
+		{
+			const Takes::Wish real = wish;
+			for (int i = 0; i < 3; ++i)
+			{
+				const double t = (i + 1) / Hurry;
+				const int part = std::min(static_cast<int>(t), 2);
+				const Vec3 from = part > 0 ? real.At[part - 1] : Vec3{};
+				const double yawed = part > 0 ? real.YawDeg[part - 1] : 0.0;
+				wish.At[i] = from + (real.At[part] - from) * (t - part);
+				wish.YawDeg[i] = yawed + Wrap(real.YawDeg[part] - yawed) * (t - part);
+			}
+		}
 		const bool news = Changed || wish.Needs != Needs || Length(in.Wants - Wanted) > 60.0 || std::fabs(Wrap(in.FaceDeg - Faced)) > 25.0;
 		Since += dt;
-		const bool ends = At < 0.0 || At > All->Of(At).End() - 4;
-		if (!ends && !news && Length(wish.At[2]) < 8.0 && std::fabs(wish.YawDeg[2]) < 12.0 && (All->Of(At).Is & Takes::Resting) != 0)
+		const Takes& now = Reel(Plays);
+		const bool ends = At < 0.0 || At > now.Of(At).End() - 4;
+		const bool nowhere = Length(wish.At[2]) < 8.0;
+		if (Asked >= 0 && news && (nowhere || ((wish.Needs ^ Needs) & Takes::Crouched) != 0))
+		{
+			Drop(); // he does not wait for a way that he no longer goes
+		}
+		if (Asked >= 0)
+		{
+			if (!Answer)
+			{
+				Answer = Model->Answered(Asked);
+				Waits += dt;
+				if (Answer)
+				{
+					Waited += (std::min(Waits, .25) - Waited) * (Waits > Waited ? .5 : .1);
+				}
+			}
+			if (!Answer && Waits > .45)
+			{
+				++Fails;
+				Drop(); // too late to be of use
+			}
+			if (Answer && At < AskedFrom - 2.0)
+			{
+				return; // it begins where he is not yet
+			}
+			if (Answer)
+			{
+				const std::shared_ptr<const BrickAnswer> answer = Answer;
+				Answer.reset();
+				Asked = -1;
+				if (Splice(*answer))
+				{
+					Fails = 0;
+					return;
+				}
+				++Fails;
+			}
+			else if (!ends)
+			{
+				return;
+			}
+			else
+			{
+				++Fails;
+			}
+			Drop();
+		}
+		const bool rests = At >= 0.0 && (now.Of(At).Is & Takes::Resting) != 0;
+		if (!ends && !news && nowhere && rests && std::fabs(wish.YawDeg[2]) < 12.0)
 		{
 			return; // he stands well
 		}
 		if (!ends && !news && speed < 30.0 && Length(in.Wants) < 1.0)
 		{
 			// A turn on the spot that has begun goes on to its end.
-			const double misses = Wrap(in.FaceDeg - yaw), turns = All->Turns(At);
+			const double misses = Wrap(in.FaceDeg - yaw), turns = now.Turns(At);
 			if (std::fabs(turns) > 10.0 && turns * misses > 0.0 && std::fabs(turns) < std::fabs(misses) + 45.0)
 			{
 				return;
 			}
 		}
-		if (Since < (Changed ? .0 : news ? .15 : .1) && !ends)
+		if (Since < (Changed ? .0 : Model && Alone <= 0.0 && !news && !nowhere ? (Hurry > 1.15 ? .1 : .27) : news ? .15 : .1) && !ends)
 		{
 			return;
 		}
@@ -240,21 +374,248 @@ private:
 		Wanted = in.Wants;
 		Faced = in.FaceDeg;
 		double cost = 0.0, stays = 0.0;
-		const int best = All->Best(wish, At, cost, stays);
-		if (best < 0 || (cost > stays * .8 - .15 && !ends) || (At >= 0.0 && !ends && &All->Of(best) == &All->Of(At) && std::fabs(best - At) < 9.0))
+		const int best = All->Best(wish, now, At, cost, stays);
+		// Turning on the spot and going down or up go by takes, which begin at once.
+		const bool ducks = best >= 0 && At >= 0.0 && ((All->Of(best).Is ^ now.Of(At).Is) & Takes::Crouched) != 0;
+		if (best >= 0 && Model && At >= 0.0 && !ends && !nowhere && !ducks && in.Limps == 0 && Alone <= 0.0 && AskFor(wish, best))
+		{
+			Changed = false;
+			return;
+		}
+		if (best < 0 || (cost > stays * .8 - .15 && !ends) || (Plays == 0 && At >= 0.0 && !ends && &All->Of(best) == &All->Of(At) && std::fabs(best - At) < 9.0))
 		{
 			Changed = false;
 			return;
 		}
 		Goes = best;
+		GoesOn = 0;
 		Changed = false;
+	}
+
+	/** Has the way made from how he is in a moment to that frame of the takes and a little further on. */
+	bool AskFor(const Takes::Wish& wish, int best)
+	{
+		const Takes& now = Reel(Plays);
+		const Takes::Clip &clip = now.Of(At), &to = All->Of(best);
+		// The answer takes a moment. What it makes begins where he will be when it comes.
+		const double soon = Waited * Takes::Rate * Paced;
+		const int from = std::min(static_cast<int>(At + soon) + 1, clip.End() - 1);
+		RootedPose poses[BrickAsk::Poses];
+		// Back from where he will be then, which is the middle of everything.
+		const double slope = Plays > 0 ? Slopes[Plays - 1] : 0.0;
+		for (int i = 3, frame = from; i >= 0; --i)
+		{
+			RootedPose& pose = poses[i];
+			pose.Pose = now.Raw(frame).Pose;
+			const int before = std::max(frame - 1, clip.First);
+			if (i > 0 && before < frame)
+			{
+				const Takes::Frame& step = now.Raw(before);
+				RootedPose& past = poses[i - 1];
+				past.YawDeg = pose.YawDeg - step.Yaw;
+				past.At = pose.At - Yawed({step.Step.x, step.Step.y, 0}, past.YawDeg);
+				past.At.z = pose.At.z - slope * std::hypot(step.Step.x, step.Step.y);
+			}
+			else if (i > 0)
+			{
+				poses[i - 1] = pose;
+			}
+			frame = before;
+		}
+		// Where he will be, on the way through where he should be after 1/3, 2/3 and 1 second.
+		const auto after = [&wish](double seconds)
+		{
+			const double t = 3.0 * seconds;
+			const int part = std::min(static_cast<int>(t), 2);
+			const Vec3 a = part > 0 ? wish.At[part - 1] : Vec3{};
+			const double yaw = part > 0 ? wish.YawDeg[part - 1] : 0.0;
+			RootedPose out;
+			out.At = a + (wish.At[part] - a) * (t - part);
+			out.YawDeg = yaw + Wrap(wish.YawDeg[part] - yaw) * (t - part);
+			return out;
+		};
+		const double starts = (from - At) / Takes::Rate;
+		const RootedPose begin = after(starts);
+		RootedPose there = after(starts + Leads() / Takes::Rate);
+		there.At = Yawed(there.At - begin.At, -begin.YawDeg);
+		there.YawDeg = Wrap(there.YawDeg - begin.YawDeg);
+		const double far = std::hypot(there.At.x, there.At.y), climbs = far > 20.0 ? Clamp(Rises / far, 0.0, std::min(std::max(Slope, 0.0) + .35, .8)) : 0.0; // down a stair the model likes to crouch or to roll, so that is made as on flat ground
+		there.At.z = climbs * far;
+		const Vec3 way = far > 20.0 ? there.At * (1.0 / far) : Vec3{};
+		for (int i = 0, frame = std::min(best + Leads(), to.End() - 4); i < 4; ++i, ++frame)
+		{
+			const Takes::Frame& raw = All->Raw(frame);
+			poses[4 + i] = there;
+			poses[4 + i].Pose = Climbing(raw.Pose, Yawed({way.x, way.y, 0}, -there.YawDeg), climbs);
+			there.At += Yawed({raw.Step.x, raw.Step.y, 0}, there.YawDeg);
+			there.At.z += climbs * std::hypot(raw.Step.x, raw.Step.y);
+			there.YawDeg += raw.Yaw;
+		}
+		Question.emplace(*All, poses);
+		const int tokens = (Leads() + 7) / 4;
+		Asked = Model->Ask(Question->Question(tokens, tokens));
+		AskedFrom = from;
+		Waits = 0.0;
+		AskedSlope = climbs;
+		AskedHurry = Hurry;
+		AskedIs = to.Is & ~Takes::Resting;
+		return Asked >= 0;
+	}
+	/** A pose of flat ground on a slope: each foot is as high over it as before. */
+	TakePose Climbing(TakePose pose, const Vec3& way, double slope) const
+	{
+		using namespace TakeJoints;
+		if (std::fabs(slope) < .02)
+		{
+			return pose;
+		}
+		Vec3 joints[Count];
+		All->Joints(pose, joints);
+		for (const int hip : {static_cast<int>(LeftThigh), static_cast<int>(RightThigh)})
+		{
+			const Vec3 goal = joints[hip + 2] + Vec3{0, 0, slope * Dot(joints[hip + 3] - pose.Hips, way)};
+			Vec3 knee, ankle;
+			Reach(pose, joints, hip, goal, knee, ankle);
+		}
+		return pose;
+	}
+	/** Turns thigh and shin so that the ankle comes there, or as near as it goes. Returns where the knee goes out to. */
+	Vec3 Reach(TakePose& pose, const Vec3* joints, int hip, const Vec3& goal, Vec3& middle, Vec3& end, Vec3* sticks = nullptr, double swings = 0.0) const
+	{
+		const int knee = hip + 1, ankle = hip + 2;
+		const double a = Length(All->Place(knee) - All->Place(hip)), b = Length(All->Place(ankle) - All->Place(knee));
+		const Vec3 from = joints[hip], reach = goal - from;
+		// A leg nears its full length without a snap in the knee.
+		const double most = (a + b) * .9992, soft = most * .975, wants = std::max(Length(reach), 26.0);
+		const double far = wants > soft ? soft + (most - soft) * (1.0 - std::exp(-(wants - soft) / (most - soft))) : wants;
+		// The knee points where it does in the take, seen along the leg.
+		const Vec3 along = Normalized(reach), was = Normalized(joints[ankle] - from), front = joints[knee] - from + pose.Turns[hip] * Vec3{1.5, 0, 0};
+		Vec3 out = Turning::Between(was, along) * Normalized(front - was * Dot(front, was));
+		if (sticks)
+		{
+			// With the heel up at the seat a knee has no clear side. It does not jump from one to the other.
+			const Vec3 last = *sticks - along * Dot(*sticks, along);
+			if (Length(last) > .2)
+			{
+				const Turning over = Turning::Between(Normalized(last), out);
+				const double angle = 2.0 * std::acos(Clamp(std::fabs(over.W), 0.0, 1.0));
+				out = angle > swings ? over.Share(swings / angle) * Normalized(last) : out;
+			}
+			*sticks = out;
+		}
+		const double x = Clamp((a * a - b * b + far * far) / (2.0 * far), -a, a);
+		middle = from + along * x + out * std::sqrt(std::max(a * a - x * x, 0.0));
+		end = from + along * far;
+		pose.Turns[hip] = Turning::Between(joints[knee] - from, middle - from) * pose.Turns[hip];
+		const Vec3 lower = pose.Turns[knee] * (All->Place(ankle) - All->Place(knee));
+		pose.Turns[knee] = Turning::Between(lower, end - middle) * pose.Turns[knee];
+		return out;
+	}
+	/** Goes over to what the model made. */
+	bool Splice(const BrickAnswer& answer)
+	{
+		const std::vector<RootedPose> made = Question->Movement(answer);
+		if (made.size() < 20 || Question->Off(made) > 60.0)
+		{
+			return false;
+		}
+		std::vector<Takes::Frame> frames(made.size());
+		std::vector<double> floats(made.size());
+		std::vector<std::array<double, 2>> highs(made.size());
+		const Vec3 whole = made.back().At - made[3].At;
+		const double length = std::hypot(whole.x, whole.y);
+		double height = 0.0;
+		for (size_t i = 0; i < made.size(); ++i)
+		{
+			Takes::Frame& frame = frames[i];
+			frame.Pose = made[i].Pose;
+			frame.Pose.Hips.z -= i > 3 ? height : 0.0;
+			frame.Pose.Gun.z -= i > 3 ? height : 0.0;
+			// How far the lower foot is over or under the ground, or the slope.
+			const Vec3 uphill = length > 20.0 ? Yawed({whole.x / length, whole.y / length, 0}, -made[i].YawDeg) : Vec3{};
+			Vec3 joints[TakeJoints::Count];
+			All->Joints(frame.Pose, joints);
+			const double slope = i > 3 ? AskedSlope : Plays > 0 ? Slopes[Plays - 1] : 0.0;
+			const auto over = [&](int toes) { return joints[toes].z - 5.0 - slope * Dot(joints[toes] - frame.Pose.Hips, uphill); };
+			highs[i] = {over(TakeJoints::LeftToes), over(TakeJoints::RightToes)};
+			floats[i] = std::min(highs[i][0], highs[i][1]);
+			if (i + 1 < made.size())
+			{
+				const Vec3 step = made[i + 1].At - made[i].At;
+				frame.Step = Yawed({step.x, step.y, 0}, -made[i].YawDeg);
+				frame.Yaw = Wrap(made[i + 1].YawDeg - made[i].YawDeg);
+				height += i >= 3 ? AskedSlope * std::hypot(step.x, step.y) : 0.0;
+			}
+			else
+			{
+				frame.Step = frames[i - 1].Step;
+				frame.Yaw = frames[i - 1].Yaw;
+			}
+		}
+		// Nobody throws a foot up to his back, least of all when he walks.
+		const double most = std::min(38.0 + .11 * length * Takes::Rate / static_cast<double>(made.size() - 4) + (AskedSlope > .1 ? 15.0 : 0.0), 64.0);
+		for (const auto& high : highs)
+		{
+			if (std::max(high[0], high[1]) > most)
+			{
+				return false;
+			}
+		}
+		// And nobody bends down so far while he goes.
+		for (const RootedPose& pose : made)
+		{
+			if ((pose.Pose.Turns[TakeJoints::Spine2] * Vec3{0, 0, 1}).z < .4)
+			{
+				return false;
+			}
+		}
+		// A foot stands where it hardly moves and is near the ground. On a slope the model lets it glide a little.
+		const double quiet = 70.0 + 100.0 * std::min(std::fabs(AskedSlope), .6);
+		for (int side = 0; side < 2; ++side)
+		{
+			const int toes = side == 0 ? TakeJoints::LeftToes : TakeJoints::RightToes;
+			for (size_t i = 3; i < made.size(); ++i)
+			{
+				const size_t a = std::max<size_t>(i, 4) - 1, b = std::min(i + 1, made.size() - 1);
+				const auto place = [&](size_t k)
+				{
+					Vec3 joints[TakeJoints::Count];
+					All->Joints(made[k].Pose, joints);
+					return made[k].At + Yawed(joints[toes], made[k].YawDeg);
+				};
+				const double speed = Length(place(b) - place(a)) * Takes::Rate / static_cast<double>(b - a);
+				frames[i].Pose.Stands[side] = speed < quiet && highs[i][side] < 14.0 ? 1.0 : 0.0;
+			}
+		}
+		// The model likes to float up a stair, or to sink into it. He may only leave the ground as in a run.
+		for (int i = 0, size = static_cast<int>(made.size()); i < size; ++i)
+		{
+			double sum = 0.0, all = 0.0;
+			for (int k = std::max(i - 6, 0); k <= std::min(i + 6, size - 1); ++k)
+			{
+				const double weight = std::exp(-(k - i) * (k - i) / 14.0);
+				sum += floats[static_cast<size_t>(k)] * weight;
+				all += weight;
+			}
+			const double off = sum / all, wrong = off - Clamp(off, -1.0, 4.0);
+			TakePose& pose = frames[static_cast<size_t>(i)].Pose;
+			pose.Hips.z -= wrong;
+			pose.Gun.z -= wrong;
+		}
+		const int next = Plays == 1 ? 2 : 1;
+		Reels[next - 1].Make(*All, frames, AskedIs);
+		Slopes[next - 1] = AskedSlope;
+		Hurries[next - 1] = AskedHurry;
+		Goes = 3.0 + Clamp(At - AskedFrom, -3.0, 9.0);
+		GoesOn = next;
+		return true;
 	}
 
 	void Play(const MoverInput& in, double yaw, double dt)
 	{
-		if (Goes >= 0)
+		if (Goes >= 0.0)
 		{
-			const TakePose to = All->At(Goes), soon = All->At(Goes + 1);
+			const TakePose to = Reel(GoesOn).At(Goes), soon = Reel(GoesOn).At(Goes + 1.0);
 			if (At >= 0.0)
 			{
 				// From how he is held, and moves, now.
@@ -273,25 +634,27 @@ private:
 				++Switches;
 			}
 			At = Goes;
-			Goes = -1;
+			Plays = GoesOn;
+			Goes = -1.0;
 		}
 		// He may be a little slower or faster than the one in the take: that goes half into the pace and half into the length of the steps.
 		double turns = 0.0;
-		const Vec3 going = All->Going(At, turns);
+		const Vec3 going = Reel(Plays).Going(At, turns);
 		const double real = std::hypot(in.Velocity.x, in.Velocity.y), theirs = std::hypot(going.x, going.y);
 		const double ratio = theirs > 45.0 && real > 45.0 ? Clamp(real / theirs, .6, 1.6) : 1.0;
 		Ratio += (ratio - Ratio) * (1.0 - std::exp(-dt / .1));
 		// On a stair the steps are short and quick.
-		const double steep = Ramp(std::fabs(Slope), .15, .55), pace = Clamp(std::sqrt(Ratio) * (1.0 + .3 * steep), .85, 1.2 + .35 * steep);
+		const double steep = Ramp(std::fabs(Slope), .15, .55) * (Plays > 0 && Slopes[Plays - 1] > .1 ? 0.0 : 1.0), hurry = Plays > 0 ? Hurries[Plays - 1] : 1.0;
+		const double pace = Clamp(std::sqrt(Ratio * hurry) * (1.0 + .3 * steep), .85, 1.2 * hurry + .35 * steep);
 		Paced = pace;
 		Long = Clamp(Ratio / pace, .6, 1.45);
 		const Vec3 way = Yawed(in.Velocity, -yaw);
 		Along = real > 20.0 ? Normalized(Vec3{way.x, way.y, 0}) : Along;
-		At = std::min(At + dt * Takes::Rate * pace, All->Of(At).End() - 1.01);
+		At = std::min(At + dt * Takes::Rate * pace, Reel(Plays).Of(At).End() - 1.01);
 
 		Then = Now;
 		LastDt = dt;
-		Now = All->At(At);
+		Now = Reel(Plays).At(At);
 		for (Rest& rest : Rests)
 		{
 			rest.Step(Quick, dt);
@@ -306,8 +669,8 @@ private:
 
 		// He turns as the take does. What is missing to where he should face comes with the steps, or slowly while he stands.
 		Turned = yaw + turns * pace * dt;
-		const double away = Wrap(in.FaceDeg - Turned), look = Wrap(in.YawDeg - Turned);
-		Turned += away * (1.0 - std::exp(-dt / Lerp(3.0, .16, Ramp(real, 30, 140))));
+		Turned += Clamp(Round(in, Turned) * (1.0 - std::exp(-dt / Lerp(3.0, .16, Ramp(real, 30, 140)))), -480.0 * dt, 480.0 * dt);
+		const double look = Wrap(in.YawDeg - Turned);
 		Turned += look - Clamp(look, -75.0, 75.0); // nobody twists further
 	}
 
@@ -319,7 +682,10 @@ private:
 		const double off = Wrap(Turned - in.YawDeg);
 		const Turning round = Turning::About({0, 0, 1}, off);
 		TakePose out = Now;
-		Stretches += (16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55) - Stretches) * (1.0 - std::exp(-dt / .1));
+		// What was made for a slope already climbs.
+		Knows += (Heading * (Plays > 0 ? Slopes[Plays - 1] : 0.0) - Knows) * (1.0 - std::exp(-dt / .07));
+		const double unknown = Plays > 0 && std::fabs(Slopes[Plays - 1]) > .1 ? .35 : 1.0;
+		Stretches += (unknown * (16.0 * std::max(Slope, 0.0) + 14.0 * Ramp(-Slope, .15, .55)) - Stretches) * (1.0 - std::exp(-dt / .1));
 		const double low = Level - in.Position.z + Stretches; // on a stair the lower leg stretches
 		out.Hips = round * Now.Hips + Vec3{0, 0, low};
 		out.Gun = round * Now.Gun;
@@ -343,7 +709,7 @@ private:
 		{
 			const double fast = Ramp(std::hypot(in.Velocity.x, in.Velocity.y), 120, 430), ahead = Clamp(Yawed(Heading, -world.YawDeg).x, 0.0, 1.0);
 			const double steep = Clamp(Slope / .6, -1.0, 1.15) * ahead;
-			Climbs += (steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
+			Climbs += (unknown * steep * (steep > 0.0 ? Lerp(14.0, 24.0, fast) + 6.0 * Aims : 5.0) - Climbs) * (1.0 - std::exp(-dt / .16));
 			out.Hips.x += Climbs * .35;
 			// Hip, waist, two of the spine and what is above it. With the gun up it comes from the hip.
 			const double shares[5] = {.3 + .4 * Aims, .7 + .2 * Aims, .9, 1.0, .6};
@@ -463,7 +829,7 @@ private:
 
 		// The feet: where one stands it stays, and what it is off by goes while it is in the air.
 		// Who stands and has nowhere to go leaves his feet where they are, also where the take has them a little differently.
-		const bool stays = (All->Of(At).Is & Takes::Resting) != 0 && std::hypot(in.Velocity.x, in.Velocity.y) < 15.0;
+		const bool stays = (Reel(Plays).Of(At).Is & Takes::Resting) != 0 && std::hypot(in.Velocity.x, in.Velocity.y) < 15.0;
 		const double much = stays ? 38.0 : 9.0;
 		// Has he come to stand awkwardly, he moves his feet one after the other, but not while he aims or leans.
 		Settles = stays && Aims < .1 && std::fabs(pose.Lean.AngleDeg) < 1.0 ? Settles + dt : 0.0;
@@ -479,10 +845,12 @@ private:
 		}
 		Vec3 goal[2];
 		Turning sole[2];
+		const Vec3 uphill = Yawed(Knows, -world.YawDeg);
 		for (int i = 0; i < 2; ++i)
 		{
 			Sole& foot = Feet[i];
 			const int bone = i == 0 ? LeftFoot : RightFoot;
+			const double lifts = low + uphill.x * (ball[i].x - under.x) + uphill.y * (Left ? -1.0 : 1.0) * (ball[i].y - under.y);
 			const bool stands = Now.Stands[i] > .5;
 			Vec3 at = in.Position + Yawed(ball[i], in.YawDeg);
 			const double yaw = in.YawDeg + out.Turns[bone].YawDeg();
@@ -556,11 +924,13 @@ private:
 			}
 			sole[i] = Turning::About({0, 0, 1}, foot.OffYaw) * out.Turns[bone];
 			const Vec3 slopes = Yawed(foot.Normal, -in.YawDeg);
-			sole[i] = Turning::Between({0, 0, 1}, slopes).Share(Clamp(1.4 - (ball[i].z - low - 5.0) / 14.0, 0.0, 1.0)) * sole[i];
+			sole[i] = Turning::Between({0, 0, 1}, slopes).Share(Clamp(1.4 - (ball[i].z - lifts - 5.0) / 14.0, 0.0, 1.0)) * sole[i];
 			goal[i] = ball[i] + Yawed(foot.Off, -in.YawDeg);
 			// The take lies on whatever is under the foot.
 			foot.Clear += ((foot.Steps ? std::min(std::hypot(foot.Off.x, foot.Off.y) * .5, 6.0) : stands || foot.Holds ? 0.0 : 3.0) - foot.Clear) * (1.0 - std::exp(-dt / .05)); // a boot in the air does not drag
-			goal[i].z = std::max(goal[i].z - low, 4.6 + foot.Clear) + foot.Rise;
+			// What was made knows a slope and not its single steps, so a boot that stands comes down onto its step.
+			foot.Down += ((Plays > 0 && foot.Holds ? 1.0 : 0.0) - foot.Down) * (1.0 - std::exp(-dt / .05));
+			goal[i].z = std::max(Lerp(goal[i].z - lifts, 4.6, foot.Down), 4.6 + foot.Clear) + foot.Rise;
 			goal[i] = goal[i] - sole[i] * (All->Place(bone + 1) - All->Place(bone)); // the ankle
 		}
 
@@ -616,26 +986,15 @@ private:
 		for (int i = 0; i < 2; ++i)
 		{
 			const int hip = i == 0 ? LeftThigh : RightThigh, knee = hip + 1, ankle = hip + 2;
-			const double a = Length(All->Place(knee) - All->Place(hip)), b = Length(All->Place(ankle) - All->Place(knee));
-			const Vec3 from = joints[hip], reach = goal[i] - from;
-			// A leg nears its full length without a snap in the knee.
-			const double most = (a + b) * .9992, soft = most * .975, wants = std::max(Length(reach), 12.0);
-			const double far = wants > soft ? soft + (most - soft) * (1.0 - std::exp(-(wants - soft) / (most - soft))) : wants;
-			// The knee points where it does in the take, seen along the leg.
-			const Vec3 along2 = Normalized(reach), was = Normalized(joints[ankle] - from), front = joints[knee] - from + out.Turns[hip] * Vec3{1.5, 0, 0};
-			const Vec3 out2 = Turning::Between(was, along2) * Normalized(front - was * Dot(front, was));
-			const double x = Clamp((a * a - b * b + far * far) / (2.0 * far), -a, a);
-			const Vec3 middle = from + along2 * x + out2 * std::sqrt(std::max(a * a - x * x, 0.0)), end = from + along2 * far;
-			out.Turns[hip] = Turning::Between(joints[knee] - from, middle - from) * out.Turns[hip];
-			const Vec3 lower = out.Turns[knee] * (All->Place(ankle) - All->Place(knee));
-			out.Turns[knee] = Turning::Between(lower, end - middle) * out.Turns[knee];
+			Vec3 middle, end;
+			const Vec3 out2 = Reach(out, joints, hip, goal[i], middle, end, Started ? &Feet[i].Knee : nullptr, 14.0 * dt);
 			joints[knee] = middle;
 			joints[ankle] = end;
 			out.Turns[ankle] = sole[i];
 			joints[ankle + 1] = end + sole[i] * (All->Place(ankle + 1) - All->Place(ankle));
 			// The toes lie flat on the ground as long as they stand.
 			out.Turns[ankle + 1] = Turning::About({0, 0, 1}, Feet[i].OffYaw) * out.Turns[ankle + 1];
-			hinge[i] = Normalized(Cross(out2, along2)); // to his right
+			hinge[i] = Normalized(Cross(out2, end - joints[hip])); // to his right
 		}
 		for (int i = 1; i < Count; ++i)
 		{
@@ -723,7 +1082,22 @@ private:
 	bool Started = false, Left = false, Changed = true;
 	double At = -1.0, Yaw = 0.0, Turned = 0.0, Since = 0.0, LastDt = 1.0 / 60.0, Slope = 0.0, Ratio = 1.0, Long = 1.0, Paced = 1.0;
 	double Aims = 0.0, AimYaw = 0.0, AimPitch = 0.0, Looks = 0.0, Nods = 0.0, Climbs = 0.0, Calms = 0.0, Settles = 0.0, Idles = 0.0, Bored = 0.0, Stretches = 0.0, Own = 0.0, Leans = 1.0, Straight = 0.0, Sinks = 0.0, Faced = 0.0, Level = 0.0, Levels = 0.0, Hops = 0.0;
-	int Goes = -1, Needs = 0, Switches = 0;
+	int Needs = 0, Switches = 0;
+	double Goes = -1.0;
+	int Plays = 0, GoesOn = 0;   // which reel: 0 the takes, 1 and 2 what was made last
+	Takes Reels[2];
+	double Slopes[2] = {};       // of the ground that they were made for
+	int Fails = 0;       // answers in a row that were of no use
+	double Alone = 0.0;  // so long he does not ask, in seconds
+	double Rounds = 0.0; // the side by which he turns round
+	double Hurries[2] = {1.0, 1.0}; // how much faster than made they are played
+	BrickEngine* Model = nullptr;
+	std::optional<Bricks> Question;
+	std::shared_ptr<const BrickAnswer> Answer;
+	double Waits = 0.0, Waited = .08; // for answers, in seconds
+	int Asked = -1, AskedFrom = 0, AskedIs = 0;
+	double AskedSlope = 0.0, AskedHurry = 1.0, Hurry = 1.0, Rises = 0.0;
+	Vec3 Knows; // how the ground rises for which his movement was made, in the world
 	double Stretch = 1.0;
 	Vec3 Reaches, Off, Last, Before, Wanted, Pushing, Heading, Along{1, 0, 0};
 	TakePose Now, Then, Shown;

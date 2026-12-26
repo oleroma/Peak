@@ -201,7 +201,11 @@ public:
 	double Carried() const { return Across.Share(); }
 	WeaponId Weapon() const { return Id; }
 	/** Moves by whole takes from now on. */
-	void Use(const Takes* takes) { Moves.Use(takes); }
+	void Use(const Takes* takes, BrickEngine* model = nullptr)
+	{
+		Moves.Use(takes);
+		Moves.Use(model);
+	}
 	const Mover& Whole() const { return Moves; }
 	const StockRest& Rest() const { return Rested; }
 	std::function<GroundPoint(double, double)> Floor;

@@ -1,4 +1,5 @@
 // The invaders' movement out of whole takes: Core/Takes.h and Core/Mover.h, with the file that the game loads.
+#include <cmath>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
@@ -223,6 +224,86 @@ static void TestAimAndLean()
 	EXPECT(Length(he.Ball[0] - ball) < 4.0);
 }
 
+/** In place of the model: goes straight from the last pose that was to the first that shall be, or answers nonsense, or not at all. */
+struct Straight final : BrickEngine
+{
+	enum class Kind { None, Good, Broken, Empty, Silent } Is = Kind::Good;
+	int Asked = 0, Left = 0;
+	std::shared_ptr<BrickAnswer> Answer;
+
+	int Ask(const BrickAsk& ask) override
+	{
+		Answer = std::make_shared<BrickAnswer>();
+		int tokens = 6;
+		while (tokens < 16 && ask.MayLast[tokens - 6] == 0)
+		{
+			++tokens;
+		}
+		const int between = Bricks::Between(tokens);
+		for (int i = 0; i <= between; ++i)
+		{
+			const float t = static_cast<float>(i) / static_cast<float>(between);
+			float* row = Answer->Motion[3 + i];
+			for (int k = 0; k < 5; ++k)
+			{
+				row[k] = ask.Root[3][k] * (1.0f - t) + ask.Root[4][k] * t;
+			}
+			for (int k = 0; k < BrickAsk::PoseSize; ++k)
+			{
+				row[5 + k] = Is == Kind::Broken ? NAN : ask.Pose[3][k] * (1.0f - t) + ask.Pose[4][k] * t;
+			}
+		}
+		Answer->Tokens = Is == Kind::Empty ? 0 : tokens;
+		Left = 5;
+		return ++Asked;
+	}
+	std::shared_ptr<const BrickAnswer> Answered(int number) override
+	{
+		return number == Asked && Is != Kind::Silent && --Left <= 0 ? Answer : nullptr;
+	}
+	void Forget(int) override {}
+};
+
+/** What a model makes of his way fits on both ends, and without a useful answer he goes on by his takes. */
+static void TestMadeMovement()
+{
+	std::printf("made by a model\n");
+	const auto stairs = [](double x, double, double) { return GroundPoint{x < 300.0 ? 0.0 : std::floor((x - 300.0) / 29.0) * 17.5 + 17.5, {0, 0, 1}}; };
+	double plain[2] = {}, shakes[2] = {}; // by takes alone, up a stair and not
+	for (const Straight::Kind kind : {Straight::Kind::None, Straight::Kind::Good, Straight::Kind::Broken, Straight::Kind::Empty, Straight::Kind::Silent})
+	{
+		for (const bool climbs : {false, true})
+		{
+			Straight model;
+			model.Is = kind;
+			Walk he;
+			he.In.Carry = 1.0;
+			he.Moves.Use(kind == Straight::Kind::None ? nullptr : &model);
+			int made = 0;
+			for (int i = 0; i < 300; ++i)
+			{
+				const Vec3 wants = i > 30 && i < 240 ? Vec3{300, 0, 0} : Vec3{};
+				climbs ? he.Go(he.Dt * 1.01, wants, 0, stairs) : he.Go(he.Dt * 1.01, wants, 0, Flat);
+				made += he.Moves.Made() ? 1 : 0;
+			}
+			std::printf("  kind %d%s: asked %d times, made %d of 300 frames, hips %.1f g, ball %.1f cm over the ground at least\n", static_cast<int>(kind), climbs ? " up a stair" : "",
+				model.Asked, made, he.Shook, he.Lowest);
+			if (kind == Straight::Kind::None)
+			{
+				plain[climbs] = he.Lowest;
+				shakes[climbs] = he.Shook;
+				continue;
+			}
+			EXPECT(model.Asked > 2);
+			EXPECT(kind == Straight::Kind::Good ? made > 100 : made == 0);
+			EXPECT(std::isfinite(he.Shook) && he.Shook < std::max(shakes[climbs], 4.0) + 1.0);
+			EXPECT(he.Broken < .5);
+			EXPECT(he.Lowest > plain[climbs] - 6.0); // the tip of a foot past the edge of a step
+			EXPECT(he.Moves.PlaceOf(TakeJoints::Hip).z > 60.0);
+		}
+	}
+}
+
 int main()
 {
 	if (!Load())
@@ -235,6 +316,7 @@ int main()
 	TestStairs();
 	TestAimAndLean();
 	TestLeansIntoStairs();
+	TestMadeMovement();
 	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);
 	return Failures ? 1 : 0;
 }

@@ -22,6 +22,7 @@
 #include "PeakAssets.h"
 #include "PeakBallistics.h"
 #include "PeakBot.h"
+#include "PeakBricks.h"
 #include "PeakCity.h"
 #include "PeakEffects.h"
 #include "PeakGameMode.h"
@@ -53,6 +54,7 @@ static const Takes& InvaderTakes()
 	return All;
 }
 
+static TunedSwitch UsesBricks{"Invaders", "MotionBricks", true, "Movement made by NVIDIA's model. Off: by takes alone."};
 static Tuned LeanDegPerSecond{"Lean", "Fastest lean", 420.0, 60.0, 1000.0, 20.0, "\xC2\xB0/s", "The body follows the hand exactly up to this speed."};
 constexpr double RifleForward = 30.0; // from the eye to the grip while aiming
 constexpr double PistolForward = 48.0;
@@ -323,6 +325,7 @@ void APeakCharacter::BuildBodyShapes()
 	if (Person && IsSoldier(Wears, PersonLook))
 	{
 		Moves.Use(&PeakBody::InvaderTakes());
+		FPeakBricks::Get(); // begins to load it
 	}
 	Hands[0] = Hands[1] = static_cast<int32>(HandShape::Relaxed);
 	WeaponShape = AddModel(WeaponRoot, nullptr);
@@ -983,6 +986,12 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	{
 		Moves.Reset();
 		return;
+	}
+	// Whoever does not ask it any more goes on with his takes.
+	FPeakBricks* const Bricks = PeakBody::UsesBricks ? FPeakBricks::Get() : nullptr;
+	if (Moves.Asks() != Bricks)
+	{
+		Moves.Use(Bricks);
 	}
 	MoverInput Now;
 	Now.Position = In.Position;
