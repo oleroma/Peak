@@ -618,6 +618,18 @@ def draw_cars(level, shelf, made):
         show("Beam", light, turned(np.array(beam[:3]) * FLIP, np.array(beam[3:]) * FLIP, (0.0, 0.0, 1.0)))
 
 
+def fill_with_dust(level, shelf):
+    """The engine's volumetric fog on High: lamps and fires light the dust in the air around the eye. It is as thick everywhere here as at the
+    height of the eye. Without it a street is clear in the preview, and in the game it is one brown cloud."""
+    far = shelf.air["starts"] * 0.01
+    eye = np.array(level["eye"], float)
+    corners = np.array([(x, y, z) for x in (-far, far) for y in (-far, far) for z in (-far, far)]) + np.array(eye) * FLIP * 0.01
+    mesh = bpy.data.meshes.new("Dust")
+    mesh.from_pydata(corners.tolist(), [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])  # they look outwards, or nothing is inside
+    mesh.materials.append(shelf.dust(eye[2]))
+    show("Dust", mesh)
+
+
 # ---------------------------------------------------------------- the picture
 
 def set_camera(level, size):
@@ -716,6 +728,7 @@ def main():
     parser.add_argument("--guard", action="append", nargs="+", default=[], metavar=("X Y YAW", "POSE"),
                         help="a guard on the floor below the height of the eye, cm, turned by degrees from east towards south or, with the word eye, to the camera. POSE is aim, carry, walk, leanleft or leanright")
     parser.add_argument("--guard-ahead", action="append", nargs="+", default=[], metavar=("METRES", "SIDE POSE"), help="a guard before the camera, SIDE metres to the right, who looks at it")
+    parser.add_argument("--clear-air", action="store_true", help="without the light of the lamps on the dust in the air, as on Low and Medium")
     parser.add_argument("--beside", help="a picture of the game: also writes <picture>_beside.jpg")
     options = parser.parse_args()
     if options.list:
@@ -734,6 +747,7 @@ def main():
     around, dome = look_around(level, options)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     shelf = looks.Shelf(ROOT, level, Pixels(level, size, options.threads))
+    shelf.air["starts"] = 0.0 if options.clear_air else looks.dust_numbers()["Distance"]
     draw_blocks(level, shelf)
     models = Models(level, shelf)
     draw_props(level, shelf, models)
@@ -746,6 +760,8 @@ def main():
     draw_fires(level, shelf, lights)
     draw_cars(level, shelf, lights)
     draw_moon(shelf)
+    if not options.clear_air:
+        fill_with_dust(level, shelf)
     shelf.sky(as_sky("Around", around), as_sky("Dome", dome))
     set_camera(level, size)
     things = shelf.pixels.work_out(bpy.context.scene)
