@@ -585,6 +585,17 @@
    "anchor": "keep",
    "texture": 512,
    "note": "51 x 71."
+  },
+  "WindowPub": {
+   "from": "own",
+   "shape": "window_pub",
+   "title": "Window with deep sides and a sill",
+   "anchor": "keep",
+   "texture": 1024,
+   "pictures": {
+    "wood": "polyhaven/dark_wood"
+   },
+   "note": "For an opening of 170 x 172 whose sill is at 90, the origin on the floor line of the wall."
   }
  }
 }

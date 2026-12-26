@@ -1,0 +1,440 @@
+[
+ {
+  "id": "Interior/CurtainLeanIn",
+  "kind": "static_mesh",
+  "title": "Curtain in a leaning room, on its wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainLeanIn/CurtainLeanIn.glb",
+    "sha256": "685537f8aec2a6dc382cd5723fb594b9d25177d36298fc0eaaaa9865e6ab80d4",
+    "bytes": 142940
+   },
+   {
+    "path": "Interior/CurtainLeanIn/CurtainLeanIn_normal.jpg",
+    "sha256": "31f43ed48b75c62aea0291201a4d9c6aa19012dfdba81453bca3a2f66c0c9d79",
+    "bytes": 199992
+   },
+   {
+    "path": "Interior/CurtainLeanIn/CurtainLeanIn_color.jpg",
+    "sha256": "911b78fa2a479faaea8b082c44f3fa89d80494bfc06343547ed1c1d0f6a0c093",
+    "bytes": 124959
+   },
+   {
+    "path": "Interior/CurtainLeanIn/CurtainLeanIn_orm.jpg",
+    "sha256": "2bf707d4ec60c4c6641d1fb14612cb9dba5454611dfe269b6a15493c6feb8120",
+    "bytes": 80160
+   }
+  ],
+  "main": "Interior/CurtainLeanIn/CurtainLeanIn.glb",
+  "materials": {
+   "CurtainLeanIn": {
+    "normal": "Interior/CurtainLeanIn/CurtainLeanIn_normal.jpg",
+    "color": "Interior/CurtainLeanIn/CurtainLeanIn_color.jpg",
+    "orm": "Interior/CurtainLeanIn/CurtainLeanIn_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4969,
+  "box_cm": [
+   [
+    -45.2,
+    0.4,
+    2.6
+   ],
+   [
+    42.1,
+    31.9,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainLeanOut",
+  "kind": "static_mesh",
+  "title": "Curtain in a leaning room, off its wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainLeanOut/CurtainLeanOut.glb",
+    "sha256": "c7a9740c64581632e21b4163de977726e00744b96c9bb3c6c25fd7f3a697a25f",
+    "bytes": 150744
+   },
+   {
+    "path": "Interior/CurtainLeanOut/CurtainLeanOut_normal.jpg",
+    "sha256": "394f894d8eccd1bedf3d86832b090cb79c984d87474b59988eb45c88aebbc620",
+    "bytes": 208353
+   },
+   {
+    "path": "Interior/CurtainLeanOut/CurtainLeanOut_color.jpg",
+    "sha256": "83597eebcbcf856c0ab2e915da866ea2fe94811df5f1b4dca5b109121f6885c2",
+    "bytes": 122747
+   },
+   {
+    "path": "Interior/CurtainLeanOut/CurtainLeanOut_orm.jpg",
+    "sha256": "de3acb1a54de218e99db064184fcb3a31becc0c5e1077b78858fc0060500d2f7",
+    "bytes": 82333
+   }
+  ],
+  "main": "Interior/CurtainLeanOut/CurtainLeanOut.glb",
+  "materials": {
+   "CurtainLeanOut": {
+    "normal": "Interior/CurtainLeanOut/CurtainLeanOut_normal.jpg",
+    "color": "Interior/CurtainLeanOut/CurtainLeanOut_color.jpg",
+    "orm": "Interior/CurtainLeanOut/CurtainLeanOut_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4883,
+  "box_cm": [
+   [
+    -25.2,
+    2.5,
+    2.2
+   ],
+   [
+    37.2,
+    76.9,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainSlidInA",
+  "kind": "static_mesh",
+  "title": "Curtain in a steep room, on its wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainSlidInA/CurtainSlidInA.glb",
+    "sha256": "00245b1250af0efd37eb0ac872ff99ee63d20af336a131653dcf9a1abbd68f74",
+    "bytes": 151116
+   },
+   {
+    "path": "Interior/CurtainSlidInA/CurtainSlidInA_normal.jpg",
+    "sha256": "27780775daccc4e84a51ba2adac29bdabd9d503573b431f3284409108691811a",
+    "bytes": 231422
+   },
+   {
+    "path": "Interior/CurtainSlidInA/CurtainSlidInA_color.jpg",
+    "sha256": "4095df84e94e5527116a88bfc17baecb6ba4412a334fea3d87d62722560c93fa",
+    "bytes": 133039
+   },
+   {
+    "path": "Interior/CurtainSlidInA/CurtainSlidInA_orm.jpg",
+    "sha256": "07cf20336e8ca3033af5ffb7b995a1e39cad3719021662275cd28c576977e1bb",
+    "bytes": 99421
+   }
+  ],
+  "main": "Interior/CurtainSlidInA/CurtainSlidInA.glb",
+  "materials": {
+   "CurtainSlidInA": {
+    "normal": "Interior/CurtainSlidInA/CurtainSlidInA_normal.jpg",
+    "color": "Interior/CurtainSlidInA/CurtainSlidInA_color.jpg",
+    "orm": "Interior/CurtainSlidInA/CurtainSlidInA_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4870,
+  "box_cm": [
+   [
+    -26.2,
+    0.6,
+    0.6
+   ],
+   [
+    44.5,
+    28.1,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainSlidInB",
+  "kind": "static_mesh",
+  "title": "Curtain in a steep room, on its wall, rings gone",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainSlidInB/CurtainSlidInB.glb",
+    "sha256": "cfa617d8bd75e129116c35726bc4a869674e8042f920281112d01b6600f17e7f",
+    "bytes": 134280
+   },
+   {
+    "path": "Interior/CurtainSlidInB/CurtainSlidInB_normal.jpg",
+    "sha256": "fab575fe94ac48764599ffeb4753c8a925368966713268ab9b0a722e35328273",
+    "bytes": 224069
+   },
+   {
+    "path": "Interior/CurtainSlidInB/CurtainSlidInB_color.jpg",
+    "sha256": "f4a05205f3b24c3d6f8c8382ec86f72154adb384ed2b03aceb96b69521ef90a9",
+    "bytes": 132418
+   },
+   {
+    "path": "Interior/CurtainSlidInB/CurtainSlidInB_orm.jpg",
+    "sha256": "89c57fc1e34c67da053ce49b372b76c5893ae94c6f77e12652cac7b9b65b89e0",
+    "bytes": 84485
+   }
+  ],
+  "main": "Interior/CurtainSlidInB/CurtainSlidInB.glb",
+  "materials": {
+   "CurtainSlidInB": {
+    "normal": "Interior/CurtainSlidInB/CurtainSlidInB_normal.jpg",
+    "color": "Interior/CurtainSlidInB/CurtainSlidInB_color.jpg",
+    "orm": "Interior/CurtainSlidInB/CurtainSlidInB_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4784,
+  "box_cm": [
+   [
+    -32.2,
+    -0.0,
+    12.2
+   ],
+   [
+    137.3,
+    27.3,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainSlidOutA",
+  "kind": "static_mesh",
+  "title": "Curtain in a steep room, off its wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainSlidOutA/CurtainSlidOutA.glb",
+    "sha256": "7ed36ebf2055f7fc1662d642af80ba9d97678d04c5094c351d33b909314dcef7",
+    "bytes": 152272
+   },
+   {
+    "path": "Interior/CurtainSlidOutA/CurtainSlidOutA_normal.jpg",
+    "sha256": "84e2d694a7ea513de82e309cd5df071cdbcc009494f4220bf66a09b04e1120e3",
+    "bytes": 207347
+   },
+   {
+    "path": "Interior/CurtainSlidOutA/CurtainSlidOutA_color.jpg",
+    "sha256": "aed7bd7da9967934a7dc8d15d0295ab67da0a4a70208ec023bdd1a71ab1c318b",
+    "bytes": 121268
+   },
+   {
+    "path": "Interior/CurtainSlidOutA/CurtainSlidOutA_orm.jpg",
+    "sha256": "3d6a75faf3f476061d8534acc2ed9153135c4080cb7958d4d6652aaa4038c7c7",
+    "bytes": 80253
+   }
+  ],
+  "main": "Interior/CurtainSlidOutA/CurtainSlidOutA.glb",
+  "materials": {
+   "CurtainSlidOutA": {
+    "normal": "Interior/CurtainSlidOutA/CurtainSlidOutA_normal.jpg",
+    "color": "Interior/CurtainSlidOutA/CurtainSlidOutA_color.jpg",
+    "orm": "Interior/CurtainSlidOutA/CurtainSlidOutA_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4988,
+  "box_cm": [
+   [
+    -23.3,
+    4.5,
+    6.5
+   ],
+   [
+    83.2,
+    129.3,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/CurtainSlidOutB",
+  "kind": "static_mesh",
+  "title": "Curtain in a steep room, off its wall, rings gone",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/drape_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/CurtainSlidOutB/CurtainSlidOutB.glb",
+    "sha256": "6f1b851b0773e2e82c07912e464634edebd0dbf857b079f8b48a12a14d9edfb8",
+    "bytes": 143036
+   },
+   {
+    "path": "Interior/CurtainSlidOutB/CurtainSlidOutB_normal.jpg",
+    "sha256": "3e9f489f33d16b274a818aae7a262f540e06f697eb731a734d9157994263e0f4",
+    "bytes": 213117
+   },
+   {
+    "path": "Interior/CurtainSlidOutB/CurtainSlidOutB_color.jpg",
+    "sha256": "8b09db093eb5eaf2071f8da9cc09e3cf13df3ba1d7bf8c88a59b7c4b7e08687a",
+    "bytes": 123853
+   },
+   {
+    "path": "Interior/CurtainSlidOutB/CurtainSlidOutB_orm.jpg",
+    "sha256": "41453578397565d68aec458f2ab1e9b80aef052af6a72f463b4854d0cb22076a",
+    "bytes": 84116
+   }
+  ],
+  "main": "Interior/CurtainSlidOutB/CurtainSlidOutB.glb",
+  "materials": {
+   "CurtainSlidOutB": {
+    "normal": "Interior/CurtainSlidOutB/CurtainSlidOutB_normal.jpg",
+    "color": "Interior/CurtainSlidOutB/CurtainSlidOutB_color.jpg",
+    "orm": "Interior/CurtainSlidOutB/CurtainSlidOutB_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 4867,
+  "box_cm": [
+   [
+    -65.5,
+    2.0,
+    0.3
+   ],
+   [
+    117.7,
+    126.0,
+    298.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ }
+]

@@ -1948,5 +1948,77 @@
    "sight": 3700,
    "shadow": true
   }
+ },
+ {
+  "id": "Interior/WindowPub",
+  "kind": "static_mesh",
+  "title": "Window with deep sides and a sill",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/bar_shapes.py",
+  "changes": "Made by us, with the CC0 works Dark Wood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/WindowPub/WindowPub.glb",
+    "sha256": "b200b10cbab4e1536ad4d1276164dd76135628dee0752ba48592708a89d0b1ae",
+    "bytes": 58480
+   },
+   {
+    "path": "Interior/WindowPub/WindowPub_color.jpg",
+    "sha256": "9543ede21d15342e55280bd56094079f2c61b073f4374c61de8bf2c18c82e439",
+    "bytes": 209243
+   },
+   {
+    "path": "Interior/WindowPub/WindowPub_normal.jpg",
+    "sha256": "1008f4aa4ca571b3eda901929f6c5674b74f1ca9797763b56f7f8489814cee6a",
+    "bytes": 22670
+   },
+   {
+    "path": "Interior/WindowPub/WindowPub_orm.jpg",
+    "sha256": "ee0f919b294967fe540eeafa8327e4a92c48aec201b44a855e9aab0fd2d0f73d",
+    "bytes": 156184
+   }
+  ],
+  "main": "Interior/WindowPub/WindowPub.glb",
+  "materials": {
+   "WindowPub": {
+    "color": "Interior/WindowPub/WindowPub_color.jpg",
+    "normal": "Interior/WindowPub/WindowPub_normal.jpg",
+    "orm": "Interior/WindowPub/WindowPub_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1232,
+  "box_cm": [
+   [
+    -98.0,
+    -26.0,
+    79.0
+   ],
+   [
+    98.0,
+    9.5,
+    274.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
  }
 ]

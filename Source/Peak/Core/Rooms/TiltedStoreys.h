@@ -6,6 +6,7 @@
 #include "Common.h"
 #include "Tilted.h"
 #include "TiltedFlats.h"
+#include "Toppled.h"
 #include "TornCover.h"
 
 namespace PeakCore::Rooms
@@ -17,6 +18,21 @@ struct Strewn
 {
 	const char* Models[6];
 };
+
+/** The lamps of a storey: one that still burns white, and one that went out. What hangs is plumb, the rest leans with its ceiling. */
+struct Lamps
+{
+	const char *Lit, *Dead;
+	bool LitHangs, DeadHangs;
+	double Wide, Deep;
+};
+inline constexpr Lamps
+	PanelsTornOut{"Interior/LightPanelHanging", "Interior/LightPanel60Off", true, false, 70, 40},
+	LinesOnWires{"Interior/LightLinear", "Interior/LightLinearOff", true, true, 140, 28},
+	TubesTornOut{"Interior/LightTubeHanging", "Interior/LightTube150Off", true, false, 140, 25},
+	TubesAndBulbs{"Interior/LightTube150", "Interior/PendantBulb", false, true, 140, 12},
+	TubesAndGlass{"Interior/LightTube150", "Interior/PendantGlass", false, true, 140, 12},
+	TubesOnCeiling{"Interior/LightTube150", "Interior/LightTube150Off", false, false, 140, 12};
 inline constexpr Strewn
 	OfHome{{"Interior/BooksFallen", "Interior/HoodieFloor", "Interior/CushionStriped", "Interior/ShoesWomen", "Interior/MagazinesPile", "Interior/ShirtDropped"}},
 	OfOffice{{"Interior/MailPile", "Interior/NotebookPen", "Interior/CableSpill", "Interior/PhoneDesk", "Interior/BooksFallen", "Interior/ClipboardList"}},
@@ -41,7 +57,7 @@ struct TiltedRoom
 	const Strewn* Own = nullptr;      // where the storey's small things don't fit
 };
 
-inline void LayTiltedRooms(RoomKit& r, const Strewn& strewn, std::initializer_list<TiltedRoom> rooms)
+inline void LayTiltedRooms(RoomKit& r, const Strewn& strewn, const Lamps& lamps, std::initializer_list<TiltedRoom> rooms)
 {
 	int number = 0;
 	for (const TiltedRoom& t : rooms)
@@ -55,13 +71,21 @@ inline void LayTiltedRooms(RoomKit& r, const Strewn& strewn, std::initializer_li
 		look.LowerTo = t.Lower ? 118.0 : 0.0;
 		r.Room(t.X0, t.Y0, t.X1, t.Y1, look);
 		const double x = (t.X0 + t.X1) * 0.5, y = (t.Y0 + t.Y1) * 0.5, turn = r.Some(0.0, 80.0), lampX = x + t.LampX, lampY = y + t.LampY;
-		if (t.Lamp == Glow::Dead)
+		if (t.Lamp == Glow::Dead && lamps.DeadHangs)
 		{
-			HangPlumb(r, "Interior/LightTubeHanging", lampX, lampY, turn);
+			HangPlumb(r, lamps.Dead, lampX, lampY, turn);
+		}
+		else if (t.Lamp == Glow::Dead)
+		{
+			r.Below(lamps.Dead, lampX, lampY, RoomKit::StoreyTop - RoomKit::Sheet, turn > 40 ? 90.0 : 0.0);
+		}
+		else if (t.Lamp == Glow::Cold && lamps.LitHangs)
+		{
+			HangLamp(r, lamps.Lit, lampX, lampY, false, turn > 40 ? 90.0 : 0.0, lamps.Wide, lamps.Deep);
 		}
 		else if (t.Lamp == Glow::Cold)
 		{
-			HangLamp(r, "Interior/LightTubeHanging", lampX, lampY, false, turn > 40 ? 90.0 : 0.0);
+			r.CeilingLamp(lamps.Lit, lampX, lampY, false, turn > 40 ? 90.0 : 0.0, lamps.Wide, lamps.Deep);
 		}
 		else if (t.Lamp == Glow::Warm)
 		{
@@ -119,7 +143,7 @@ inline constexpr const char *Papers = "Interior/PapersDrift", *Desk = "Interior/
 /** A drawing office; the crack opened its low wall. */
 inline void FurnishCedar9(RoomKit& r)
 {
-	LayTiltedRooms(r, OfOffice, {
+	LayTiltedRooms(r, OfOffice, TubesTornOut, {
 		{-1200, -1200, -400, 30, "BrickWhite", "FloorHerringbone", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Desk}, {-1150, -430}, {0, 0}, {0.55, 0.57, 0.55}, -190, -270},
 		{-400, -1200, 380, -400, "BrickWhite", "FloorHerringbone", "CeilingConcrete", nullptr, Glow::Dead, {Desk, Papers}, {0, 0}, {-640, -420}, NoCurtains},
 		{380, -1200, 1200, 0, "PaintCharcoal", "FloorScreed", "CeilingConcrete", nullptr, Glow::Warm, {Papers, Desk}, {430, 1130}, {-1130, -440}, {0.30, 0.31, 0.33}},
@@ -140,7 +164,7 @@ inline void FurnishCedar9(RoomKit& r)
 inline void FurnishCedar7(RoomKit& r)
 {
 	const Vec3 blue{0.42, 0.47, 0.56}, green{0.52, 0.58, 0.46};
-	LayTiltedRooms(r, OfHome, {
+	LayTiltedRooms(r, OfHome, TubesAndBulbs, {
 		{-1200, 420, -400, 790, "PaintBlueGrey", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, School}, {-840, -720}, {0, 0}, blue},
 		{-1200, 790, -400, 1200, "WallpaperStripe", "CarpetBeige", "CeilingWhite", nullptr, Glow::Dead, {Books, Papers}, {-640, -420}, {1030, 1150}, blue},
 		{-400, 420, 420, 1200, "WallpaperLeaves", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, Papers}, {0, 0}, {0, 0}, green},
@@ -165,7 +189,7 @@ inline void FurnishCedar7(RoomKit& r)
 inline void FurnishCedar5(RoomKit& r)
 {
 	const Vec3 red{0.42, 0.13, 0.12};
-	LayTiltedRooms(r, OfHotel, {
+	LayTiltedRooms(r, OfHotel, TubesAndGlass, {
 		{-1200, -1200, -400, -420, "WallpaperDamask", "CarpetCorridor", "CeilingWhite", nullptr, Glow::Warm, {Papers, Books}, {-1150, -430}, {0, 0}, red},
 		{-1200, -420, -800, 1200, "WallpaperDamask", "CarpetCorridor", "CeilingWhite", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {60, 400}, red},
 		{-800, -420, -420, 1200, "WallpaperDiamond", "CarpetHotel", "CeilingWhite", "PanelOak", Glow::Warm, {Papers, Books}, {0, 0}, {0, 0}, red},
@@ -187,7 +211,7 @@ inline void FurnishCedar5(RoomKit& r)
 inline void FurnishCedar4(RoomKit& r)
 {
 	const Vec3 pale{0.62, 0.68, 0.66};
-	LayTiltedRooms(r, OfClinic, {
+	LayTiltedRooms(r, OfClinic, PanelsTornOut, {
 		{-1200, -1200, -420, -400, "PaintSage", "FloorVinyl", "CeilingPanelsStained", nullptr, Glow::Cold, {Papers, Books}, {-1150, -430}, {0, 0}, pale},
 		{-1200, -400, -420, 420, "PaintSage", "FloorVinyl", "CeilingPanelsStained", nullptr, Glow::Dead, {Papers, Desk}, {0, 0}, {60, 380}, pale},
 		{-1200, 420, -400, 1200, "PaintWhite", "FloorVinyl", "CeilingPanelsClean", "TilesMetro", Glow::Cold, {Papers, Desk}, {-860, -690}, {700, 880}, pale},
@@ -204,13 +228,27 @@ inline void FurnishCedar4(RoomKit& r)
 	HangOnNail(r, "Interior/WallClockOffice", -780, 414, 220, Way::West, 12);
 	r.Put("Interior/MedicineSpilled", -700, 620, Way::East, 40);
 	r.Put("Interior/Gloves", -640, 720, Way::East, 40);
+	LayToppled(r, {
+		{"Interior/LockersShut", Toppled::OnSide, -851, -28, 68, 92, 51, 185},
+		{"Interior/CabinetFiles", Toppled::Standing, -936, -579, 68, 47, 63, 132},
+		{"Interior/CabinetFiles", Toppled::Standing, -847, 952, 52, 47, 63, 132},
+		{"Interior/CabinetOffice", Toppled::OnSide, 743, -779, 35, 120, 45, 200},
+		{"Interior/CabinetFiles", Toppled::Standing, -485, 46, 35, 47, 63, 132},
+		{"Interior/CabinetFiles", Toppled::Standing, -729, -849, 88, 47, 63, 132},
+		{"Interior/CabinetOffice", Toppled::OnSide, 616, -211, 68, 120, 45, 200},
+		{"Interior/VendingMachine", Toppled::OnSide, -823, 589, 118, 92, 78, 183},
+		{"Interior/LockersShut", Toppled::OnSide, 884, -237, 150, 92, 51, 185},
+		{"Interior/CabinetFiles", Toppled::Standing, -904, -440, 52, 47, 63, 132},
+		{"Interior/CabinetOffice", Toppled::OnSide, -637, 800, 12, 120, 45, 200},
+		{"Interior/VendingMachine", Toppled::OnSide, 955, 1052, 12, 92, 78, 183},
+		{"Interior/CabinetFiles", Toppled::Standing, -943, -995, 88, 47, 63, 132}});
 }
 
 /** Where the whole house did its washing, and a children's room. */
 inline void FurnishCedar3(RoomKit& r)
 {
 	const Vec3 sun{0.70, 0.60, 0.34};
-	LayTiltedRooms(r, OfLaundry, {
+	LayTiltedRooms(r, OfLaundry, TubesOnCeiling, {
 		{-1200, -1200, 380, 40, "PaintBlueGrey", "FloorTilesGrey", "CeilingConcrete", "TilesMetro", Glow::Cold, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains, -430, 20},
 		{-1200, 40, -400, 640, "PaintBlueGrey", "FloorTilesGrey", "CeilingWhite", nullptr, Glow::Dead, {Papers, Books}, {0, 0}, {0, 0}, sun, 0, 0, &OfChildren},
 		{-1200, 640, -400, 1200, "WallpaperStripe", "FloorOak", "CeilingWhite", nullptr, Glow::Warm, {Books, School}, {0, 0}, {1000, 1150}, sun, 0, 0, &OfChildren},
@@ -238,7 +276,7 @@ inline void FurnishCedar3(RoomKit& r)
 /** Cellars of the flats, the caretaker's workshop, and what the whole tower shook down here. */
 inline void FurnishCedar2(RoomKit& r)
 {
-	LayTiltedRooms(r, OfStores, {
+	LayTiltedRooms(r, OfStores, TubesOnCeiling, {
 		{-1200, 0, -400, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {-800, -420}, {740, 840}, NoCurtains},
 		{-1200, -1200, -400, 0, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Dead, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},
 		{-400, -1200, 1200, 1200, "BlockworkBare", "FloorScreed", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Books}, {0, 0}, {0, 0}, NoCurtains}});
@@ -246,13 +284,27 @@ inline void FurnishCedar2(RoomKit& r)
 	LayTumbled(r, Cedar2Room());
 	HangOnNail(r, "Interior/PosterGym", -406, 540, 175, Way::South, 40);
 	r.Put("Interior/PaperStack", -560, 820, Way::East, 30);
+	LayToppled(r, {
+		{"Interior/WardrobeShut", Toppled::OnSide, -849, 798, 12, 120, 62, 210},
+		{"Interior/CabinetOffice", Toppled::OnSide, 11, 771, 12, 120, 45, 200},
+		{"Interior/VendingMachine", Toppled::OnSide, -950, 412, 52, 92, 78, 183},
+		{"Interior/LockersShut", Toppled::OnSide, -773, -1033, 88, 92, 51, 185},
+		{"Interior/CabinetOffice", Toppled::OnSide, 624, 811, 88, 120, 45, 200},
+		{"Interior/WardrobeShut", Toppled::OnSide, -115, 458, 88, 120, 62, 210},
+		{"Interior/InsulationRolls", Toppled::Standing, -719, 985, 12, 0, 0, 99},
+		{"Interior/LockersShut", Toppled::OnSide, 959, 1031, 68, 92, 51, 185},
+		{"Interior/CabinetOffice", Toppled::OnSide, 239, 853, 12, 120, 45, 200},
+		{"Interior/VendingMachine", Toppled::OnSide, -155, 996, 12, 92, 78, 183},
+		{"Interior/ShelfSpares", Toppled::OnSide, -1024, 967, 12, 131, 48, 203},
+		{"Interior/LockersShut", Toppled::OnSide, -674, 322, 52, 92, 51, 185},
+		{"Interior/CabinetOffice", Toppled::OnSide, -277, -719, 88, 120, 45, 200}});
 }
 
 /** The language school: three classrooms in the middle of a lesson, and the room where the teachers sat. */
 inline void FurnishCedar16(RoomKit& r)
 {
 	const Vec3 sand{0.62, 0.55, 0.40};
-	LayTiltedRooms(r, OfSchool, {
+	LayTiltedRooms(r, OfSchool, PanelsTornOut, {
 		{0, -1200, 800, -420, "PaintSage", "FloorVinyl", "CeilingPanelsStained", "PanelOak", Glow::Cold, {School, Papers}, {30, 780}, {0, 0}, sand},
 		{-390, 120, 386, 800, "PaintClay", "FloorVinyl", "CeilingPanelsClean", "PanelOak", Glow::Cold, {School, Books}, {30, 370}, {130, 780}, sand},
 		{-1200, 240, -390, 800, "PaintBlueGrey", "FloorVinyl", "CeilingPanelsStained", "PanelOak", Glow::Dead, {School, Papers}, {-800, -400}, {250, 780}, sand},
@@ -270,13 +322,30 @@ inline void FurnishCedar16(RoomKit& r)
 	HangOnNail(r, "Interior/PosterVerbs", -620, 246, 170, Way::East, 38);
 	HangOnNail(r, "Interior/PinboardWall", 300, 806, 155, Way::East, 30);
 	HangOnNail(r, "Interior/WallClockOffice", 500, 794, 220, Way::West, 12);
+	LayToppled(r, {
+		{"Interior/CabinetOffice", Toppled::OnSide, -601, -859, 12, 120, 45, 200},
+		{"Interior/TvCart", Toppled::Standing, -845, -232, 88, 0, 0, 158},
+		{"Interior/LockersShut", Toppled::OnSide, 816, -758, 68, 92, 51, 185},
+		{"Interior/LockersShut", Toppled::OnSide, -883, -576, 88, 92, 51, 185},
+		{"Interior/CabinetOffice", Toppled::OnSide, 332, -723, 118, 120, 45, 200},
+		{"Interior/WaterCooler", Toppled::Standing, -155, -174, 88, 0, 0, 135},
+		{"Interior/CabinetOffice", Toppled::OnSide, -803, 534, 52, 120, 45, 200},
+		{"Interior/TvCart", Toppled::Standing, -274, -686, 52, 0, 0, 158},
+		{"Interior/LockersShut", Toppled::OnSide, 147, -147, 35, 92, 51, 185},
+		{"Interior/VendingMachine", Toppled::OnSide, 597, 934, 68, 92, 78, 183},
+		{"Interior/CabinetOffice", Toppled::OnSide, -615, 75, 150, 120, 45, 200},
+		{"Interior/WaterCooler", Toppled::Standing, -970, -920, 118, 0, 0, 135},
+		{"Interior/CabinetOffice", Toppled::OnSide, 602, -152, 88, 120, 45, 200},
+		{"Interior/TvCart", Toppled::Standing, -944, 15, 150, 0, 0, 158},
+		{"Interior/LockersShut", Toppled::OnSide, 580, -669, 118, 92, 51, 185},
+		{"Interior/LockersShut", Toppled::OnSide, -978, 1011, 35, 92, 51, 185}});
 }
 
 /** The gym: everything that was not screwed down rolled through it. */
 inline void FurnishCedar15(RoomKit& r)
 {
 	const char* const mats = "Interior/MatsDrift";
-	LayTiltedRooms(r, OfGym, {
+	LayTiltedRooms(r, OfGym, LinesOnWires, {
 		{-1200, 50, -350, 800, "PaintCharcoal", "FloorRaised", "CeilingConcrete", nullptr, Glow::Cold, {Papers, Bottles}, {0, 0}, {60, 440}, NoCurtains},
 		{-350, 300, 386, 800, "PaintGrey", "FloorOak", "CeilingConcrete", nullptr, Glow::Warm, {mats, Bottles}, {-320, -20}, {0, 0}, NoCurtains},
 		{-300, -1200, 200, -775, "PaintWhite", "FloorTilesGrey", "CeilingPanelsStained", "TilesMetro", Glow::Cold, {Papers, Bottles}, {0, 0}, {0, 0}, NoCurtains},

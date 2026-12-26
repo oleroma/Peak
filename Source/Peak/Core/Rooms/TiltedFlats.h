@@ -8,17 +8,33 @@
 
 namespace PeakCore::Rooms
 {
-/** Two curtains of each window along x = +-1175 or y = +-1175, plumb. */
-inline void TiltedCurtains(RoomKit& r, Way in, std::initializer_list<double> windows, const Vec3& tint, const char* model = "Interior/CurtainOpen")
+/** The curtains of each window along x = +-1175 or y = +-1175. Their rings slid to the low end of the rail, and the cloth hangs, swings or drags as it does in a room that leans. */
+inline void TiltedCurtains(RoomKit& r, Way in, std::initializer_list<double> windows, const Vec3& tint)
 {
 	const bool alongX = in == Way::East || in == Way::West;
 	const double wall = in == Way::East || in == Way::North ? -1174.5 : 1174.5;
+	const Frame level = r.At(alongX ? 0.0 : wall, alongX ? wall : 0.0, 0.0, in);
+	const double slope = -level.X.z, side = slope < 0 ? -1.0 : 1.0; // to which end they slid
+	const bool steep = std::fabs(slope) > 0.2, off = level.Y.z < 0; // off the wall that leans over them
+	const char* const whole = steep ? (off ? "Interior/CurtainSlidOutA" : "Interior/CurtainSlidInA") : (off ? "Interior/CurtainLeanOut" : "Interior/CurtainLeanIn");
+	const char* const hurt = steep ? (off ? "Interior/CurtainSlidOutB" : "Interior/CurtainSlidInB") : whole;
 	for (const double at : windows)
 	{
-		for (const double side : {-1.0, 1.0})
+		const double kind = r.Some(0.0, 1.0), first = r.Some(0.85, 1.15), second = r.Some(0.8, 1.05), apart = r.Some(62.0, 96.0), high = r.Some(0.97, 1.0);
+		const auto hang = [&](const char* model, double along, double wide)
 		{
-			const double along = at + side * 80.0, some = r.Some(0.85, 1.2);
-			HangCurtain(r, model, alongX ? along : wall, alongX ? wall : along, in, tint, side * some);
+			Frame f = level;
+			f.Origin = level.Origin + level.X * along;
+			r.Put(model, f, tint, {side * wide, 1, high});
+		};
+		const double middle = Dot(r.At(alongX ? at : wall, alongX ? wall : at, 0.0, in).Origin - level.Origin, level.X);
+		if (kind < 0.75)
+		{
+			hang(kind < 0.2 ? hurt : whole, middle + side * 58.0, first);
+		}
+		if (kind > 0.35)
+		{
+			hang(hurt, middle + side * (58.0 - apart), second);
 		}
 	}
 }
@@ -100,6 +116,7 @@ inline void LooseRooms(RoomKit& r, const Frame& living, const Frame& gutter, con
 {
 	LayTumbled(r, FlatsLiving(), living);
 	r.On(living, "Interior/RugPersian", -60, 0, 0.1, 90);
+	r.Put("Interior/LampTableB", RoomKit::Tipped(RoomKit::Turned(living, {-150, 40, 17}, 0.6), 88));
 	r.On(living, "Interior/MagazinesPile", -30, -75, 46, 15);
 
 	// The corridor lies on its corner: what was on its floor is in the gutter, along x = 115.
