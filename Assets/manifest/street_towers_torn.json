@@ -2332,8 +2332,8 @@
   "files": [
    {
     "path": "Street/TornSlabHang110/TornSlabHang110.glb",
-    "sha256": "67616667e586cb9b6cabe0310ff8cc1696bb6aa82a94887779158bddf538a707",
-    "bytes": 487156
+    "sha256": "0c240839895e6c9d1118239c3735b146191e568962d67a76817ef0e860b59e38",
+    "bytes": 481036
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -2422,17 +2422,17 @@
    0.12
   ],
   "max_texture": 2048,
-  "triangles": 14107,
+  "triangles": 13855,
   "box_cm": [
    [
     -83.2,
-    3.9,
-    -182.4
+    4.0,
+    -169.4
    ],
    [
     93.5,
-    101.9,
-    -3.8
+    97.9,
+    -4.2
    ]
   ]
  },
@@ -2447,8 +2447,8 @@
   "files": [
    {
     "path": "Street/TornSlabHang180/TornSlabHang180.glb",
-    "sha256": "020b435ade138cff696da8f14259c5e58562543572d5ba49f936aae57a9c91c1",
-    "bytes": 745652
+    "sha256": "cad7648b157712d9f2af7b96bdf0d19473b53aa5e638c0a3e01ca94099f90b2a",
+    "bytes": 739548
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -2533,21 +2533,21 @@
   },
   "lods": [
    1.0,
-   0.363,
-   0.0908
+   0.369,
+   0.0921
   ],
   "max_texture": 2048,
-  "triangles": 22015,
+  "triangles": 21707,
   "box_cm": [
    [
     -135.5,
     4.0,
-    -182.2
+    -169.2
    ],
    [
     125.8,
-    134.2,
-    -4.4
+    130.2,
+    -4.8
    ]
   ]
  },
@@ -2562,8 +2562,8 @@
   "files": [
    {
     "path": "Street/TornSlabHang280/TornSlabHang280.glb",
-    "sha256": "22fd1bc4e1417bd2f806573fd249fb009cfc817e116d5292a2f930d48bedbad8",
-    "bytes": 991604
+    "sha256": "459a02d2825e2bf1387207287842b4d22b57bff9ee12a4a720634f82ccbc2c1a",
+    "bytes": 980708
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -2648,21 +2648,21 @@
   },
   "lods": [
    1.0,
-   0.257,
-   0.0642
+   0.262,
+   0.0654
   ],
   "max_texture": 2048,
-  "triangles": 31134,
+  "triangles": 30588,
   "box_cm": [
    [
     -203.1,
     3.9,
-    -208.8
+    -195.8
    ],
    [
     151.0,
-    126.5,
-    -3.7
+    122.5,
+    -1.8
    ]
   ]
  },
