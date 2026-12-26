@@ -5795,7 +5795,7 @@ private:
 		// ---- the top of Cedar: fire on 18, so up first
 		stop("upper floors", "Fire below. Go up and round it.", Region::Wreck, 20, Tension::Fight, {-600, 60}, {-160, 500}, {-80, -1000}, {-160, 60}, {200, 60});
 		Way.back().bFromBelow = true;
-		crew(MP5A3, {360, -180}, {-340, -470}, {360, -180}, {0, -180});
+		crew(MP5A3, {180, -180}, {-340, -470}, {180, -180}, {0, -180});
 		crew(M870, {900, 720}, {-340, -470}, {900, 720}, {360, 900});
 		rounds(M4A1, 10, {-900, 100}, 0);
 		bandage({-850, -60}, 0);

@@ -320,7 +320,7 @@ inline void FurnishCedar20(RoomKit& r)
 	LayToppled(r, {
 		{"Interior/CabinetOffice", Toppled::OnSide, -835, -10, 88, 120, 45, 200},
 		{"Interior/SpeakerStack", Toppled::Standing, -815, 776, 35, 67, 63, 168},
-		{"Interior/RackOpen", Toppled::Standing, -859, -411, 118, 0, 0, 210},
+		{"Interior/CabinetFilesOpen", Toppled::Standing, -859, -411, -40, 47, 63, 132},
 		{"Interior/LockersShut", Toppled::OnSide, 844, -736, 150, 92, 51, 185},
 		{"Interior/CabinetOffice", Toppled::OnSide, -66, -306, 88, 120, 45, 200}, {"Interior/CabinetFiles", Toppled::Propped, 40, 0, 0, 47, 63, 132},
 		{"Interior/CabinetFilesOpen", Toppled::Standing, 853, 853, 52, 47, 63, 132},
