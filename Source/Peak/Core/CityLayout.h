@@ -5551,7 +5551,7 @@ private:
 		{
 			Add(g, {x - 4, -80, 0}, {x + 4, 370, 0.5}, Surface::White);
 		}
-		AddCollapse(g, {920, 30, 0}, {1000, 230, 0}, 571);
+		AddBurstColumn(g, {960, 130, 0});
 		AddFire(g.ToWorld({1120, 130, 0}), 65);
 		AddFire(g.ToWorld({-60, 1120, 0}), 60);
 		AddCeilingLamp(g, -900, -230);
@@ -5942,6 +5942,7 @@ private:
 
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
+	void AddBurstColumn(const Frame& g, const Vec3& foot);
 	void BuildStreet();
 	void CoverTowers();
 	void Hide(size_t from);
