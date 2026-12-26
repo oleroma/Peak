@@ -377,6 +377,7 @@ public:
 		BuildWay();
 		CutCorners();
 		BuildShells();
+		OpenAlder();
 		CoverTowers();
 		LinkNavigation();
 		KeepFiresOffRoutes();
@@ -491,7 +492,7 @@ public:
 		}
 	}
 	/** Where one can walk on from the core into what lies beside it. Everywhere else a wall stands in between. */
-	static constexpr bool IsWingOpen(Region where, int k) { return where == Region::Alder && (k == 7 || (k >= 12 && k < 20)); }
+	static constexpr bool IsWingOpen(Region where, int k) { return where == Region::Alder && k >= 7 && k < 20; }
 
 	/** The part of the wreck in which up is this way. */
 	const Frame& PartOf(const Vec3& up) const { return Dot(up, WreckTop.Z) > Dot(up, Wreck.Z) ? WreckTop : Wreck; }
@@ -528,6 +529,13 @@ public:
 		{18, Region::Birch, CrossingStorey, 5, -200}, {17, Region::Birch, 15, 5, -200}, {16, Region::Birch, RuinStorey, 5, -200}, {BarStorey, Region::Birch, ServerStorey, 5, -200},
 		{18, Region::Alder, 16, 1, 200}, {17, Region::Alder, 15, 1, 200}, {16, Region::Alder, 14, 1, 200}, {15, Region::Alder, 13, 1, 200},
 		{LedgeStorey, Region::Alder, 7, 3, 0}};
+	/** Out of the bar and down into Alder. It came later than the others, which the dice depend on. */
+	static constexpr Passage LateSlab{BarStorey, Region::Alder, 12, 1, 200};
+	/** Rubble and fire lie in these, or one could leave an area before its end. */
+	static constexpr bool IsShut(const Passage& p)
+	{
+		return p.Tower == Region::Birch ? p.WreckStorey != 18 : p.WreckStorey == 18 || p.WreckStorey == 15;
+	}
 
 	/** The shaft in the frame of its tower: the inner faces of its walls. The landing lies before y = Front. */
 	struct LiftWell
@@ -4499,7 +4507,8 @@ private:
 		struct Burnt { Region Where; int Stair, From, To; };
 		static constexpr Burnt Shafts[] = {
 			{Region::Birch, 0, 26, 24}, {Region::Birch, 1, 24, 22}, {Region::Birch, 0, 22, 20}, {Region::Birch, 0, 20, 19}, {Region::Birch, 1, 20, 19}, {Region::Birch, 1, 18, 17},
-			{Region::Birch, 0, 17, 16}, {Region::Birch, 1, 15, 14}, {Region::Birch, 0, 14, 12}, {Region::Alder, 1, 14, 13}, {Region::Alder, 1, 12, 11}, {Region::Alder, 1, 7, 6}, {Region::Alder, 0, 6, 4}, {Region::Alder, 1, 4, 2}, {Region::Alder, 0, 2, 0}};
+			{Region::Birch, 0, 17, 16}, {Region::Birch, 1, 15, 14}, {Region::Birch, 0, 14, 12}, {Region::Alder, 1, 14, 13},
+			{Region::Alder, 1, 11, 10}, {Region::Alder, 1, 9, 8}, {Region::Alder, 0, 7, 6}, {Region::Alder, 1, 7, 6}, {Region::Alder, 0, 6, 4}, {Region::Alder, 1, 4, 2}, {Region::Alder, 0, 2, 0}};
 		for (const Burnt& shaft : Shafts)
 		{
 			for (int k = shaft.From - 1; k >= shaft.To; --k)
@@ -4507,12 +4516,11 @@ private:
 				BlockStairs(shaft.Where, shaft.Stair, k, k > shaft.To || k == 0);
 			}
 		}
-		CloseCedar();
 		for (const int k : {25, 23, 21, 19, 17, 13})
 		{
 			FillHoles(Region::Birch, k, Surface::Rubble); // a jump through a hole would skip a part of the way
 		}
-		for (const int k : {12, 7, 5, 4, 3, 1})
+		for (const int k : {14, 13, 12, 7, 5, 4, 3, 1})
 		{
 			FillHoles(Region::Alder, k, Surface::Rubble);
 		}
@@ -4528,12 +4536,14 @@ private:
 		BuildServerRoom();
 		BuildBar();
 		BuildShop();
+		BuildTopStoreys();
 		BuildTiltedStoreys();
 		BuildTiltedFlats();
 		BuildQuiet();
 		BuildParkingDeck();
 		BuildLobby();
 		BuildLastStretch();
+		BuildCrossings();
 		LightThePosts();
 		PlanWay();
 		Rng = before;
@@ -4574,29 +4584,8 @@ private:
 	/** Where a slab hangs down from this storey to the one below. */
 	static bool IsWayHole(Region where, int k, int i, int j)
 	{
-		return where == Region::Wreck ? k != ClosedStorey && IsWreckHole(k, i, j) : where == Region::Birch
+		return where == Region::Wreck ? IsWreckHole(k, i, j) : where == Region::Birch
 			&& ((k == FlatsStorey + 1 && j == 5 && (i == 3 || i == 4)) || (k == FlatsStorey && j == 0 && (i == 2 || i == 3)) || (k == RestaurantStorey && ((j == 0 && (i == 3 || i == 4)) || IsTorn(where, k, i))));
-	}
-
-	/** Below this storey Cedar burns too, so one has to go back into Birch for three floors. */
-	static constexpr int ClosedStorey = 16;
-
-	void CloseCedar()
-	{
-		const double z = (ClosedStorey - 1) * StoreyHeight;
-		const auto hangs = [&](const Block& b)
-		{
-			const Vec3 p = WreckTop.ToLocal(b.Box.Origin);
-			return b.Material == Surface::DarkConcrete && std::fabs(b.Half.x - (Tile * 0.5 - 30)) < 1 && b.Half.y > Tile && p.z > z && p.z < z + StoreyHeight;
-		};
-		Blocks.erase(std::remove_if(Blocks.begin(), Blocks.end(), hangs), Blocks.end());
-		Stage = Moment::After;
-		FillHoles(Region::Wreck, ClosedStorey, Surface::Rubble);
-		const Frame g = FloorOf(Region::Wreck, ClosedStorey);
-		AddCollapse(g, {-760, -560, 0}, {-440, -300, 0}, 591);
-		AddFire(g.ToWorld({-600, -240, 0}), 70);
-		AddFire(g.ToWorld({-560, -640, 0}), 60);
-		Stage = Moment::Always;
 	}
 
 	/** Breaks two slabs in the northern row of Birch loose and hangs them down to storey k. Everything that stood below them goes. */
@@ -5867,12 +5856,18 @@ private:
 	void TakeBent(int k, BentRoom& room); // in BentLayout.h
 	void AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint64_t seed);
 	void BuildTiltedFlats();
+	void BuildTopStoreys(); // in TopStoreys.h, as far as BuildCrossings
+	void ClimbShaft(int k);
+	void HangAcross(int k, double y, double foot, double top);
+	void Shut(const Passage& p);
+	void BuildCrossings();
+	void OpenAlder();
 	void OpenTilted(int k, bool fallen); // from here on in TiltStoreys.h
-	void TakeTiles(int k, double fromX, double toX, double fromY, double toY);
+	void TakeTiles(int k, double fromX, double toX, double fromY, double toY, Region where = Region::Wreck);
 	void DropHangingSlab(int k);
 	void FillMiddle(int k, unsigned seed, bool lands, int down);
 	void OpenCrack();
-	void HangTilted(int k, double x, double foot, double top);
+	void HangTilted(int k, double x, double foot, double top, Region where = Region::Wreck);
 	void WalkTilted(int k);
 	void WalkThrough(const BentRoom& s, int k, bool alongY, double aside);
 	void WallShaft(int k, bool door, bool floor);
@@ -6039,4 +6034,5 @@ private:
 #include "BentLayout.h"
 #include "TiltLayout.h"
 #include "TiltStoreys.h"
+#include "TopStoreys.h"
 #include "TornFold.h"

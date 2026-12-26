@@ -19,9 +19,9 @@ inline void CityLayout::OpenTilted(int k, bool fallen)
 }
 
 /** Takes the tiles of a storey of Cedar whose middles lie between these lines. */
-inline void CityLayout::TakeTiles(int k, double fromX, double toX, double fromY, double toY)
+inline void CityLayout::TakeTiles(int k, double fromX, double toX, double fromY, double toY, Region where)
 {
-	const Frame g = FloorOf(Region::Wreck, k);
+	const Frame g = FloorOf(where, k);
 	const auto goes = [&](const Block& b)
 	{
 		const Vec3 p = g.ToLocal(b.Box.Origin);
@@ -87,11 +87,11 @@ inline void CityLayout::OpenCrack()
 }
 
 /** Hangs two tiles of the storey above down to this one, along y: from its foot upwards. */
-inline void CityLayout::HangTilted(int k, double x, double foot, double top)
+inline void CityLayout::HangTilted(int k, double x, double foot, double top, Region where)
 {
-	TakeTiles(k + 1, x - 199, x + 199, std::min(foot, top), std::max(foot, top));
+	TakeTiles(k + 1, x - 199, x + 199, std::min(foot, top), std::max(foot, top), where);
 	const double way = top > foot ? 1.0 : -1.0, run = std::fabs(top - foot), angle = Exact::Atan2(StoreyHeight, run);
-	const Frame g = FloorOf(Region::Wreck, k);
+	const Frame g = FloorOf(where, k);
 	Frame slab;
 	slab.Origin = g.ToWorld({x, foot, 0});
 	slab.X = g.Y * (way * Exact::Cos(angle)) + g.Z * Exact::Sin(angle);
@@ -100,7 +100,7 @@ inline void CityLayout::HangTilted(int k, double x, double foot, double top)
 	AddSlab(slab, Exact::Hypot(run, StoreyHeight), Tile * 0.5 - 30.0, Surface::DarkConcrete);
 	for (const double t : {0.06, 0.5, 0.94})
 	{
-		AddNode(g.ToWorld({x, foot + way * run * t, StoreyHeight * t}), Region::Wreck, k);
+		AddNode(g.ToWorld({x, foot + way * run * t, StoreyHeight * t}), where, k);
 	}
 }
 
@@ -166,13 +166,10 @@ inline void CityLayout::WallShaft(int k, bool door, bool floor)
 	}
 }
 
-/** The shaft leans as the tower does. What fell down it got stuck across, and that is the way from storey 7 to storey 5. */
-inline void CityLayout::BuildTiltedShaft()
+/** What fell down the shaft got stuck across it, and that is a way from this storey down past the next to the one after. */
+inline void CityLayout::ClimbShaft(int k)
 {
-	WallShaft(7, true, false);
-	WallShaft(6, false, false);
-	WallShaft(5, true, true);
-	const Frame g = FloorOf(Region::Wreck, 7);
+	const Frame g = FloorOf(Region::Wreck, k);
 	// Round and round along its walls: gently on the two sides that lean downhill, steeply on the others, with a level piece in every corner.
 	struct Leg { double X0, Y0, Z0, X1, Y1, Z1, Half; };
 	static constexpr Leg Legs[] = {
@@ -190,8 +187,17 @@ inline void CityLayout::BuildTiltedShaft()
 		slab.Y = Normalized(Cross(g.Z, slab.X));
 		slab.Z = Cross(slab.X, slab.Y);
 		AddSlab(slab, Length(high - low), leg.Half, Surface::DarkConcrete);
-		AddNode((a + b) * 0.5 + g.X * (leg.X0 < 900 ? 34.0 : 0.0) + g.Y * (leg.Y0 > -100 ? -28.0 : 0.0), Region::Wreck, 7);
+		AddNode((a + b) * 0.5 + g.X * (leg.X0 < 900 ? 34.0 : 0.0) + g.Y * (leg.Y0 > -100 ? -28.0 : 0.0), Region::Wreck, k);
 	}
+}
+
+/** The shaft leans as the tower does. It leads from storey 7 to storey 5, and nothing else does. */
+inline void CityLayout::BuildTiltedShaft()
+{
+	WallShaft(7, true, false);
+	WallShaft(6, false, false);
+	WallShaft(5, true, true);
+	ClimbShaft(7);
 }
 
 /** Cedar 9: one comes in through the crack, and has to go up first. The other half is reached from above. */
