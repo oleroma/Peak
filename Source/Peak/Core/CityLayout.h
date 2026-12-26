@@ -221,8 +221,7 @@ private:
 	std::unordered_map<int64_t, std::vector<int>> Cells;
 };
 
-struct LooseShell; // in TiltLayout.h
-struct LooseRim;
+struct BentRoom; // in BentLayout.h
 
 class CityLayout
 {
@@ -273,8 +272,35 @@ public:
 		double Length, Half; // Half to both sides
 	};
 	std::vector<FallenSlab> Slabs;
-	/** The torn edges of the loose rooms in the angled part. */
-	std::vector<LooseRim> Rims;
+	/** The angled part, where storeys bent and broke: a piece of floor, 25 cm thick. */
+	struct Plate
+	{
+		Frame At; // the middle, on top
+		double HalfX, HalfY;
+		int Storey;
+	};
+	/** The crack between two plates. */
+	struct Joint
+	{
+		Vec3 From, To; // on top, along it
+		Vec3 Up, Across; // from the first plate to the second
+		double Gap, Step;
+		bool Torn; // it did not bend but tore: the plates part by more than a step
+		int Storey;
+	};
+	/** A free edge: of a slab, or the top of a wall. */
+	struct TornRim
+	{
+		Vec3 From, To; // along it, on the side one sees from the room
+		Vec3 Out;      // away from what is left: sideways for a floor, up for a wall
+		Vec3 Face;     // up for a floor, into the room for a wall
+		double Thick;  // from there to the other side
+		bool Wall;
+		int Storey;
+	};
+	std::vector<Plate> Plates;
+	std::vector<Joint> Joints;
+	std::vector<TornRim> Rims;
 	/** A room that came to rest on its own, its origin in the middle of the floor. Its boxes are still drawn. */
 	struct LooseRoom
 	{
@@ -5838,14 +5864,15 @@ private:
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
 	void BuildLifts(); // in LiftLayout.h
-	void AddLooseShell(const LooseShell& s, RoomKit& kit); // in TiltLayout.h
+	void TakeBent(int k, BentRoom& room); // in BentLayout.h
+	void AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint64_t seed);
 	void BuildTiltedFlats();
 	void OpenTilted(int k, bool fallen); // from here on in TiltStoreys.h
 	void TakeTiles(int k, double fromX, double toX, double fromY, double toY);
 	void DropHangingSlab(int k);
 	void HangTilted(int k, double x, double foot, double top);
 	void WalkTilted(int k);
-	void WalkThrough(const LooseShell& s, int k, bool alongY, double aside);
+	void WalkThrough(const BentRoom& s, int k, bool alongY, double aside);
 	void WallShaft(int k, bool door, bool floor);
 	void BuildTiltedShaft();
 	void BuildCrackStorey();
@@ -6006,6 +6033,7 @@ private:
 #include "StreetLayout.h"
 #include "TornLayout.h"
 #include "LiftLayout.h"
+#include "BentLayout.h"
 #include "TiltLayout.h"
 #include "TiltStoreys.h"
 #include "TornFold.h"

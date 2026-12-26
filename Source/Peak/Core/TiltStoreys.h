@@ -81,7 +81,7 @@ inline void CityLayout::WalkTilted(int k)
 }
 
 /** Points along the middle of a loose room, from one end to the other. */
-inline void CityLayout::WalkThrough(const LooseShell& s, int k, bool alongY, double aside)
+inline void CityLayout::WalkThrough(const BentRoom& s, int k, bool alongY, double aside)
 {
 	const double reach = (alongY ? s.Deep : s.Wide) * 0.5 - 25;
 	for (const double t : {-1.0, -0.4, 0.4, 1.0})
@@ -161,7 +161,7 @@ inline void CityLayout::BuildTiltedShaft()
 inline void CityLayout::BuildCrackStorey()
 {
 	constexpr int K = LedgeStorey;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, false);
 	TakeTiles(K, -400, 0, -400, 400);
@@ -173,18 +173,20 @@ inline void CityLayout::BuildCrackStorey()
 	AddWall(g, true, -400, 400, 1175, {{735, 220}});
 	AddWall(g, false, 420, -1175, -400, {{-800, 220}});
 	AddWall(g, true, 400, 480, 1175, {{960, 230}});
+	BentRoom room{Rolled(Place(g, {-20, 850, 22}, -24.0 * DegToRad), -12.0, 0.0), 520, 460, 250, {0, 0, None, None}, {250, 210, 250, 120}, 214, false, "PaintSage", "FloorOak", "PlasterPeeling",
+		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
+	TakeBent(K, room);
 	RoomKit kit = KitFor(Region::Wreck, K);
-	LooseShell room{Rolled(Place(g, {-20, 850, 22}, -24.0 * DegToRad), -12.0, 0.0), 520, 460, 250, {0, 0, None, None}, {250, 210, 250, 120}, 214, false, "PaintSage", "FloorOak", "PlasterPeeling"};
-	AddLooseShell(room, kit);
+	AddBentRoom(K, room, kit, 910);
 	WalkThrough(room, K, false, -30);
 	WalkTilted(K);
 }
 
-/** Cedar 7: the middle of the storeys above came to rest here and burns. One room lies on its side. */
+/** Cedar 7: the middle of the storeys above came to rest here and burns. */
 inline void CityLayout::BuildHeapStorey()
 {
 	constexpr int K = 7;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, false);
 	for (const int j : {3, 4}) // no way down to 6 here
@@ -201,18 +203,16 @@ inline void CityLayout::BuildHeapStorey()
 	AddWall(g, false, 790, -1175, -400, {{-770, 220}});
 	AddWall(g, true, 420, 420, 1175, {{560, 210}, {920, 230}});
 	AddWall(g, false, 470, 420, 1175, {{620, 230}});
+	BentRoom side{Rolled(Place(g, {-985, -170, 4}, 0.0), 6.0, -13.0), 236, 420, 240, {None, None, 0, 0}, {240, 200, 240, 240}, 220, true, "WallpaperLeaves", "CarpetHotel", "PlasterPeeling",
+		-1200, -400, -800, 400, {true, false, false, false}, "FloorOak"};
+	TakeBent(K, side);
+	BentRoom bed{Rolled(Place(g, {10, 850, 26}, 14.0 * DegToRad), -13.0, 0.0), 560, 460, 250, {-20, -20, None, None}, {250, 250, 190, 120}, 214, false, "WallpaperLeaves", "CarpetHotel", "PlasterPeeling",
+		-400, 400, 400, 1200, {false, false, false, true}, "FloorOak"};
+	TakeBent(K, bed);
 	RoomKit kit = KitFor(Region::Wreck, K);
-	// On its side: one walks on what was a wall, between its floor and its ceiling.
-	constexpr double High = 264, Wide = 300, Lie = 80.0;
-	LooseShell side{Rolled(Place(g, {-985, -170, 0}, 0.0), 0.0, Lie), Wide, 430, High, {None, None, None, None}, {High, High, 0, 0}, 0, true, "WallpaperLeaves", "FloorOak", "BlockworkBare"};
-	side.At.Origin = g.ToWorld({-985, -170, 6}) - side.At.X * (Wide * 0.5) - side.At.Z * (High * 0.5);
-	AddLooseShell(side, kit);
-	for (const double y : {-190.0, -60.0, 60.0, 190.0})
-	{
-		AddNode(side.At.ToWorld({Wide * 0.5, y, High * 0.5 + 25}), Region::Wreck, K);
-	}
-	LooseShell bed{Rolled(Place(g, {10, 850, 26}, 14.0 * DegToRad), -13.0, 0.0), 560, 460, 250, {-20, -20, None, None}, {250, 250, 190, 120}, 214, false, "WallpaperLeaves", "CarpetHotel", "BlockworkBare"};
-	AddLooseShell(bed, kit);
+	AddBentRoom(K, side, kit, 710);
+	WalkThrough(side, K, true, 35);
+	AddBentRoom(K, bed, kit, 720);
 	WalkThrough(bed, K, false, -45);
 	WalkTilted(K);
 }
@@ -221,7 +221,7 @@ inline void CityLayout::BuildHeapStorey()
 inline void CityLayout::BuildCorridorStorey()
 {
 	constexpr int K = 5;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	DropHangingSlab(K);
@@ -235,12 +235,16 @@ inline void CityLayout::BuildCorridorStorey()
 	AddWall(g, false, 430, -1175, -420, {{-840, 230}});
 	AddWall(g, true, -400, 430, 1175, {{690, 220}});
 	AddWall(g, true, 390, 800, 1175, {{960, 220}});
+	BentRoom gutter{Rolled(Place(g, {-30, -1012, 6}, 0.0), 12.0, 0.0), 640, 236, 240, {0, 0, None, None}, {240, 240, 240, 240}, 226, true, "PaintSage", "CarpetHotel", "PlasterPeeling",
+		-400, -1200, 400, -800, {false, false, false, true}, "CarpetHotel"};
+	TakeBent(K, gutter);
+	BentRoom room{Rolled(Place(g, {-20, 850, 24}, 34.0 * DegToRad), -10.0, 0.0), 470, 430, 250, {-20, -20, None, None}, {250, 200, 250, 110}, 214, false, "PaintWarm", "FloorOak", "PlasterPeeling",
+		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
+	TakeBent(K, room);
 	RoomKit kit = KitFor(Region::Wreck, K);
-	LooseShell gutter{Rolled(Place(g, {-30, -1012, 6}, 0.0), 12.0, 0.0), 640, 236, 240, {0, 0, None, None}, {240, 240, 240, 240}, 226, true, "PaintSage", "CarpetHotel", "BlockworkBare"};
-	AddLooseShell(gutter, kit);
+	AddBentRoom(K, gutter, kit, 510);
 	WalkThrough(gutter, K, false, -40);
-	LooseShell room{Rolled(Place(g, {-20, 850, 24}, 34.0 * DegToRad), -10.0, 0.0), 470, 430, 250, {-20, -20, None, None}, {250, 200, 250, 110}, 214, false, "PaintWarm", "FloorOak", "PlasterPeeling"};
-	AddLooseShell(room, kit);
+	AddBentRoom(K, room, kit, 520);
 	WalkThrough(room, K, false, -40);
 	WalkTilted(K);
 }
@@ -249,7 +253,7 @@ inline void CityLayout::BuildCorridorStorey()
 inline void CityLayout::BuildRingStorey()
 {
 	constexpr int K = 4;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	AddWall(g, false, -420, -400, 800, {{-110, 210}, {600, 230}});
@@ -258,12 +262,16 @@ inline void CityLayout::BuildRingStorey()
 	AddWall(g, true, 820, 0, 1175, {{960, 220}});
 	AddWall(g, false, 420, -1175, 400, {{-960, 220}, {-600, 210}, {60, 210}});
 	AddWall(g, true, -400, 430, 1175, {{640, 210}, {980, 210}});
+	BentRoom level{Rolled(Place(g, {0, -830, 26}, -16.0 * DegToRad), -13.0, 0.0), 540, 450, 250, {-20, -20, None, None}, {250, 250, 210, 120}, 210, false, "WallpaperLeaves", "CarpetHotel", "PlasterPeeling",
+		-400, -1200, 400, -400, {false, false, true, false}, "FloorTilesGrey"};
+	TakeBent(K, level);
+	BentRoom steep{Rolled(Place(g, {180, 860, 22}, 8.0 * DegToRad), 0.0, -12.0), 560, 420, 250, {-20, -20, None, None}, {190, 250, 250, 120}, 214, false, "PaintOffice", "CarpetOfficeTiles", "PlasterPeeling",
+		-400, 400, 800, 1200, {false, false, false, true}, "CarpetOfficeTiles"};
+	TakeBent(K, steep);
 	RoomKit kit = KitFor(Region::Wreck, K);
-	LooseShell level{Rolled(Place(g, {0, -830, 26}, -16.0 * DegToRad), -13.0, 0.0), 540, 450, 250, {-20, -20, None, None}, {250, 250, 210, 120}, 210, false, "WallpaperLeaves", "CarpetHotel", "BlockworkBare"};
-	AddLooseShell(level, kit);
+	AddBentRoom(K, level, kit, 410);
 	WalkThrough(level, K, false, -45);
-	LooseShell steep{Rolled(Place(g, {180, 860, 22}, 8.0 * DegToRad), 0.0, -12.0), 560, 420, 250, {-20, -20, None, None}, {190, 250, 250, 120}, 214, false, "PaintOffice", "CarpetOfficeTiles", "PlasterPeeling"};
-	AddLooseShell(steep, kit);
+	AddBentRoom(K, steep, kit, 420);
 	WalkThrough(steep, K, false, -40);
 	WalkTilted(K);
 }
@@ -272,7 +280,7 @@ inline void CityLayout::BuildRingStorey()
 inline void CityLayout::BuildLowStorey()
 {
 	constexpr int K = 3;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, true);
 	DropHangingSlab(K - 1); // it ended in the rubble of the street
@@ -287,12 +295,16 @@ inline void CityLayout::BuildLowStorey()
 	AddWall(g, true, 390, 400, 1175, {{985, 220}});
 	AddWall(g, false, 392, 400, 1175);
 	AddWall(g, true, 812, 400, 1175);
+	BentRoom gutter{Rolled(Place(g, {-930, 340, 8}, 0.0), 0.0, 13.0), 236, 500, 240, {None, None, 0, 0}, {240, 240, 240, 240}, 220, true, "PaintBlueGrey", "FloorTilesGrey", "PlasterPeeling",
+		-1200, 0, -400, 800, {false, true, false, false}, "FloorTilesGrey"};
+	TakeBent(K, gutter);
+	BentRoom steep{Rolled(Place(g, {-45, 850, 24}, -20.0 * DegToRad), 9.0, 0.0), 520, 440, 250, {-20, -20, None, None}, {250, 220, 250, 120}, 216, false, "PaintWarm", "FloorOak", "PlasterPeeling",
+		-400, 400, 400, 1200, {false, false, true, false}, "FloorOak"};
+	TakeBent(K, steep);
 	RoomKit kit = KitFor(Region::Wreck, K);
-	LooseShell gutter{Rolled(Place(g, {-930, 340, 8}, 0.0), 0.0, 13.0), 236, 500, 240, {None, None, 0, 0}, {240, 240, 240, 240}, 220, true, "PaintBlueGrey", "FloorTilesGrey", "BlockworkBare"};
-	AddLooseShell(gutter, kit);
+	AddBentRoom(K, gutter, kit, 310);
 	WalkThrough(gutter, K, true, 45);
-	LooseShell steep{Rolled(Place(g, {-45, 850, 24}, -20.0 * DegToRad), 9.0, 0.0), 520, 440, 250, {-20, -20, None, None}, {250, 220, 250, 120}, 216, false, "PaintWarm", "FloorOak", "PlasterPeeling"};
-	AddLooseShell(steep, kit);
+	AddBentRoom(K, steep, kit, 320);
 	WalkThrough(steep, K, false, -40);
 	WalkTilted(K);
 }
@@ -301,7 +313,7 @@ inline void CityLayout::BuildLowStorey()
 inline void CityLayout::BuildStreetStorey()
 {
 	constexpr int K = 2;
-	constexpr double None = LooseShell::NoDoor;
+	constexpr double None = BentRoom::NoDoor;
 	const Frame g = FloorOf(Region::Wreck, K);
 	OpenTilted(K, false);
 	AddCollapse(g, {-330, -330, 0}, {330, 330, 0}, 704);
@@ -309,9 +321,11 @@ inline void CityLayout::BuildStreetStorey()
 	AddFire(g.ToWorld({-380, -100, 0}), 60);
 	AddWall(g, true, -400, 430, 1175, {{640, 210}, {960, 220}});
 	AddWall(g, false, 0, -1175, -430, {{-840, 220}});
+	BentRoom room{Rolled(Place(g, {-800, -560, 24}, 24.0 * DegToRad), 0.0, -12.0), 460, 520, 250, {None, None, 0, 0}, {210, 120, 250, 250}, 214, false, "PaintBlueGrey", "FloorTilesGrey", "PlasterPeeling",
+		-1200, -1200, -400, 0, {true, false, false, false}, "FloorTilesGrey"};
+	TakeBent(K, room);
 	RoomKit kit = KitFor(Region::Wreck, K);
-	LooseShell room{Rolled(Place(g, {-800, -560, 24}, 24.0 * DegToRad), 0.0, -12.0), 460, 520, 250, {None, None, 0, 0}, {210, 120, 250, 250}, 214, false, "PaintBlueGrey", "FloorTilesGrey", "BlockworkBare"};
-	AddLooseShell(room, kit);
+	AddBentRoom(K, room, kit, 210);
 	WalkThrough(room, K, true, 35);
 	WalkTilted(K);
 	// Out over a slab that slid off the heap, down to the street.
