@@ -310,6 +310,9 @@ private:
 		now.Low = Low;
 		now.Limps = condition.Limp <= 0.0 ? 0 : condition.LimpSide < 0.0 ? -1 : 1;
 		now.Down = sits;
+		now.Stock = Id == WeaponId::Glock17 ? 0.0 : 1.0;
+		now.Behind = ButtBehindEye(Id);
+		now.Below = ButtBelowEye(Id);
 		Moves.Update(Pose, now, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
 	}
 

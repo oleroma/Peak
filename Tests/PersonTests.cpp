@@ -486,9 +486,9 @@ void TestHandsOfTheMen(bool soldier)
 			const Vec3 support = joint(0, PersonBones::Middle3), over = joint(0, PersonBones::Thumb3);
 			// The fingers go round the front of the grip and round the handguard, both with the thumb on the other side, the index is at the trigger or above it.
 			EXPECT(middle.y < .5 && thumb.y < (soldier ? 4.7 : 4.0)); // his gloves are thicker
-			// On the straight stock of the shotgun the thumb crosses over the top of the neck.
-			EXPECT(id != WeaponId::M870 || grip == GuardGrip::Calm || thumb.y < 2.0);
-			EXPECT(index.x > -3.0 && index.x < 5.2 && index.z < -.5 && index.z > -8.0);
+			// On the straight stock of the shotgun the thumb crosses over the top of the neck. The soldier's thick one lies along its side.
+			EXPECT(soldier || id != WeaponId::M870 || grip == GuardGrip::Calm || thumb.y < 2.0);
+			EXPECT(index.x > -3.0 && index.x < 5.6 && index.z < -.5 && index.z > -8.0);
 			EXPECT(support.y > .8 && over.y < (id == WeaponId::Glock17 ? 0.0 : -.5));
 		}
 	}

@@ -219,6 +219,7 @@ PIECES = {"Kitel_1": "jacket", "Pants_1": "trousers", "Gloves_1": "gloves", "Boo
           "SunGlusses_Glus": "glasses"}
 MAGAZINES = "RetopoFlow_014.021"
 SACK = ("RetopoFlow_014.023",)
+CREASE = (490, 690, 508, 608)  # top, bottom, left and right in the vest's picture of 1024
 CLOTH, KIT = (("Kitel_1", 0, 0), ("Pants_1", 1, 0), ("Gloves_1", 0, 1), ("Boots_2", 1, 1)), (("Helmet1", 0, 0), ("Plate_1", 1, 0), ("Pouches_1", 0, 1), ("HeadMasked", 1, 1))
 LABELS = {"jacket": "shirt", "trousers": "trousers", "gloves": "arm", "boots": "shoes", "helmet": "helmet", "vest": "vest", "pouches": "gear", "mask": "balaclava", "eyes": "skin", "glasses": "balaclava"}
 
@@ -307,6 +308,10 @@ def prepared(man):
         if p["mesh"].startswith(MAGAZINES):  # half as deep: a slung gun lies on them
             near = p["points"][:, 0].min()
             p = dict(p, points=np.stack([near + (p["points"][:, 0] - near) * .55, *p["points"][:, 1:].T], 1))
+        if p["mesh"].startswith(SACK):  # it hangs flat from the belt and does not swing out with the back when he kneels
+            near, hips = p["points"][:, 1].min(), np.zeros_like(p["weights"])
+            hips[:, INDEX["Hips"]] = 1
+            p = dict(p, points=np.stack([p["points"][:, 0], near + (p["points"][:, 1] - near) * .62, p["points"][:, 2]], 1), weights=hips)
         share = next((v for k, v in SHARE.items() if p["mesh"].startswith(k)), 1)
         before = len(p["tris"])
         p = fewer(p, share) if share < 1 else p
@@ -325,6 +330,16 @@ def dyed(picture, normal, tint, contrast=.8):
     return (share[..., None] * np.array(tint)).astype(np.float32)
 
 
+def without_crease(normal):
+    """The back plate has a crease down its middle, which lights one half and darkens the other. The seams that run across go on."""
+    top, bottom, left, right = CREASE
+    out, share = normal.copy(), np.linspace(0, 1, right - left)[None, :, None]
+    ends = [normal[top:bottom, x - 4:x + 4].mean(1, keepdims=True) for x in (left, right)]
+    fade = np.clip(np.minimum(np.arange(bottom - top), np.arange(bottom - top)[::-1]) / 14, 0, 1)[:, None, None]
+    out[top:bottom, left:right] = normal[top:bottom, left:right] * (1 - fade) + (ends[0] * (1 - share) + ends[1] * share) * fade
+    return out
+
+
 def clear_eye(eye):
     """The picture is blood red all round the iris, which shows between the lids. An eye there is a dull white."""
     y, x = np.mgrid[:len(eye), :len(eye)] / (len(eye) - 1) - .5
@@ -341,6 +356,7 @@ def sheets(man, look, rng):
             kind = PIECES[material]
             here = np.s_[y * 1024:y * 1024 + 1024, x * 1024:x * 1024 + 1024]
             picture, n = man.picture(material.replace("HeadMasked", "Head") + "_albedo", 1024), man.picture(material.replace("HeadMasked", "Head") + "_normal", 1024, True)
+            n = without_crease(n) if kind == "vest" else n
             if kind == "mask":
                 top, low = picture.max(2), picture.min(2)
                 skin = ndimage.gaussian_filter(((picture[..., 0] > 1.25 * picture[..., 1]) & (top > .1)).astype(np.float32), 2)[..., None]
