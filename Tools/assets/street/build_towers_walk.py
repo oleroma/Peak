@@ -54,6 +54,62 @@ def walked(r, start, end, n, off):
     return p
 
 
+def frayed(r, n, deep):
+    """How far a tear cuts into a side, at n places along it: long slants with small teeth."""
+    u = np.linspace(0, 1, n)
+    knots = np.linspace(0, 1, 5)
+    return np.clip(np.interp(u, knots, r.uniform(.12, 1, 5)) * deep + r.normal(0, .9, n), .4, 34)
+
+
+def carpet_tile(k, r, at, open_sides, seed):
+    """One tile of 50 cm with its lower corner at `at`. open_sides: the directions in which no tile lies any more."""
+    n, wide = 25, 49.4
+    cut = {}
+    lift = []
+    for way in open_sides:
+        if r.random() < .62:
+            cut[way] = frayed(r, n, r.uniform(7, 25))
+        if r.random() < .68:
+            lift.append((way, r.uniform(12, 26), r.uniform(3, 9.5), r.uniform(-1, 1)))
+    s0, t0 = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n))
+    none = np.zeros(n)
+    low, high = cut.get((-1, 0), none)[:, None], wide - cut.get((1, 0), none)[:, None]
+    u = low + (high - low) * s0
+    low, high = cut.get((0, -1), none)[None, :], wide - cut.get((0, 1), none)[None, :]
+    v = low + (high - low) * t0
+    x, y = u.copy(), v.copy()
+    z = np.full_like(u, .55 + .15 * r.random()) + .12 * rc.noise(np.stack([at[0] + u, at[1] + v, u * 0 + 4], -1), 11, seed)
+    for way, deep, up, lean in lift:
+        along, across = (s0, t0) if way[0] else (t0, s0)
+        edge = along if sum(way) > 0 else 1 - along
+        bend = np.clip(1 - (1 - edge) * wide / deep, 0, 1) * np.clip(.62 + .38 * lean * (2 * across - 1) + .16 * np.sin(across * 9 + lean * 5), .08, 1)
+        z += bend ** 1.7 * up
+        x -= way[0] * bend ** 2 * up * .45
+        y -= way[1] * bend ** 2 * up * .45
+    if r.random() < .3:
+        cx, cy = r.integers(2), r.integers(2)
+        d = np.clip(1 - (np.abs(u - cx * wide) + np.abs(v - cy * wide)) / r.uniform(26, 48), 0, 1)
+        z, x = z + d ** 1.6 * r.uniform(4, 10), x + (1 - 2 * cx) * d ** 2 * 5
+    if open_sides:  # it slid a little, away from the tiles that still hold
+        turn, push = r.normal(0, .035), r.uniform(.3, 2.6)
+        way = np.sum(open_sides, 0)
+        x, y = x + way[0] * push - turn * (v - 25), y + way[1] * push + turn * (u - 25)
+        z = z + .35
+    t.sheet(k, np.stack([at[0] + x, at[1] + y, z], -1), .7, "Carpet")
+
+
+def carpet_scrap(k, r, at):
+    """A torn-off piece, a hand or two long, curled."""
+    n = 15
+    a, b = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n))
+    long, wide, turn, curl = r.uniform(9, 17), r.uniform(4, 9), r.uniform(0, 6.28), r.uniform(.8, 4.5)
+    x = a * long + frayed(r, n, 5)[:, None] * a
+    y = b * wide * (1 - .35 * np.abs(a)) + frayed(r, n, 4)[None, :] * b
+    z = .6 + curl * np.abs(a) ** 2.4 * (1 + .4 * b)
+    c, d = math.cos(turn), math.sin(turn)
+    t.sheet(k, np.stack([at[0] + c * x - d * y, at[1] + d * x + c * y, z], -1), .7, "Carpet")
+
+
 def plate(name, seed, cracks=(), bare=(), under=(), covering=None, count=24000, step=.95):
     """cracks: (points, width) across the surface. bare: (x, y, half x, half y) where the screed came off, 3 to 4 cm deep.
     under: the same below, where the bars show. covering(x, y): how much of the carpet is left there, 0 to 1."""
@@ -127,24 +183,28 @@ def plate(name, seed, cracks=(), bare=(), under=(), covering=None, count=24000, 
             rad.append(.75)
     rc.bars(k, runs, rad, sides=6, every=4.0, seed=seed)
 
-    # What is left of the carpet: whole tiles, some gone, some with a corner that curls.
+    # What is left of the carpet. Where a tile's neighbour is gone, that side was torn off or came up from the glue.
     inside = lambda x, y: min(HALF + side[1](np.array([x]))[0] - y, y + HALF + side[-1](np.array([x]))[0])
     if covering:
         k.use("Carpet", "dirty_carpet", tile=60, tint=(1.5, 1.8, 2.3))
+        corner = lambda i, j: (-LONG / 2 + 7 + i * 51.4, j * 50.0 + .2)
+        left_over = set()
         for i in range(4):
             for j in range(-4, 4):
-                x0, y0 = -LONG / 2 + 7 + i * 51.4, j * 50.0 + .2
-                if r.random() > covering(x0 + 25, y0 + 25) or min(inside(x0 + a, y0 + b) for a in (0, 50) for b in (0, 50)) < 3:
-                    continue
-                n = 9
-                u, v = np.meshgrid(np.linspace(0, 49.4, n), np.linspace(0, 49.4, n))
-                x, y = x0 + u, y0 + v
-                z = np.full_like(x, .55 + .15 * r.random()) + .12 * rc.noise(np.stack([x, y, x * 0 + 4], -1), 11, seed)
-                if r.random() < .34:
-                    cx, cy = r.integers(2), r.integers(2)
-                    d = np.clip(1 - (np.abs(u - cx * 49.4) + np.abs(v - cy * 49.4)) / r.uniform(26, 52), 0, 1)
-                    z, x = z + d ** 1.6 * r.uniform(5, 14), x + (1 - 2 * cx) * d ** 2 * 5
-                t.sheet(k, np.stack([x, y, z], -1), .7, "Carpet")
+                x0, y0 = corner(i, j)
+                if r.random() <= covering(x0 + 25, y0 + 25) and min(inside(x0 + a, y0 + b) for a in (0, 50) for b in (0, 50)) >= 3:
+                    left_over.add((i, j))
+        for i, j in sorted(left_over):
+            # The rows at the ends of a plate go on with the next one, so they are not open there.
+            open_sides = [(-1, 0)] * (i > 0 and (i - 1, j) not in left_over) + [(1, 0)] * (i < 3 and (i + 1, j) not in left_over)
+            open_sides += [(0, n) for n in (-1, 1) if (i, j + n) not in left_over]
+            carpet_tile(k, r, corner(i, j), open_sides, seed)
+            for n in open_sides:
+                if r.random() < .4:
+                    x0, y0 = corner(i, j)
+                    at = np.array([x0 + 25 + n[0] * r.uniform(36, 62), y0 + 25 + n[1] * r.uniform(36, 62)])
+                    if abs(at[0]) < LONG / 2 - 14 and inside(*at) > 14:
+                        carpet_scrap(k, r, at)
 
     # Crumbs: along the sides, in the cracks and where the screed came off, hardly any where people walk.
     places, sizes = [], []
