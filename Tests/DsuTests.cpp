@@ -408,7 +408,7 @@ static void TestEvenFlow()
 			EXPECT(flow.LateMs < burst + sample + 12.0);
 		}
 	}
-	// The phone goes silent in the middle of a turn: all that it sent is still played.
+	// The phone goes silent in the middle of a turn: all that it sent is played, and he turns a little further, as the hand most likely did.
 	PhoneFlow flow;
 	double turned = 0.0;
 	const auto add = [&](const MotionSample& s, bool turns) { turned += turns ? s.GyroDegPerSec.y * s.DeltaSeconds : 0.0; };
@@ -418,12 +418,13 @@ static void TestEvenFlow()
 	}
 	flow.Play(10.25, add);
 	flow.Play(10.35, add);
-	EXPECT_NEAR(turned, 24.5, 1e-9);
+	EXPECT(turned > 24.4 && turned < 26.5);
+	const double then = turned;
 	flow.Feed({{0, 100, 0}, {0, 1, 0}, 0.0}, 14.0);
 	flow.Feed({{0, 100, 0}, {0, 1, 0}, .005}, 14.005);
 	flow.Play(14.1, add);
 	flow.Play(14.2, add);
-	EXPECT_NEAR(turned, 25.0, 1e-9);
+	EXPECT(turned > then + .4 && turned < then + 2.0);
 
 	// The phone's clock stood still for a while, so everything seems late from then on. After a moment it is even again.
 	// And a line that was blocked for two seconds and then brings all of it neither turns him round nor plays it slowly.
@@ -462,6 +463,40 @@ static void TestEvenFlow()
 	std::printf("a picture turns 1.0 when even: %.2f to %.2f, at most %.1f after a blocked line\n", least, most, farthest);
 	EXPECT(least > .9 && most < 1.1);
 	EXPECT(farthest < 8.0);
+
+	// A hotspot's line: once a second nothing for 60 to 100 ms. A hand that swings to and fro still turns the view evenly.
+	PhoneFlow gaps;
+	sent = 0;
+	turned = 0.0;
+	double plain = 0.0, last = 0.0, lastPlain = 0.0, worst = 0.0, worstPlain = 0.0;
+	const auto speed = [](double t) { return 100.0 * std::sin(t * 2.0 * Pi * .7); };
+	for (int picture = 0; picture < 2000; ++picture)
+	{
+		const double t = picture * .01, before = turned, beforePlain = plain;
+		for (; sent * .001 < t; ++sent)
+		{
+			const double at = sent * .001, second = std::floor(at), into = at - second;
+			if (t - second < .5 + .06 + .01 * std::fmod(second, 5.0) && into >= .5)
+			{
+				break;
+			}
+			gaps.Feed({{0, speed(at), 0}, {0, 1, 0}, sent == 0 ? 0.0 : .001}, 80.0 + t);
+			plain += speed(at) * .001;
+		}
+		gaps.Play(80.0 + t, add);
+		const double step = turned - before, stepPlain = plain - beforePlain;
+		if (picture > 100)
+		{
+			worst = std::max(worst, std::fabs(step - last));
+			worstPlain = std::max(worstPlain, std::fabs(stepPlain - lastPlain));
+		}
+		last = step;
+		lastPlain = stepPlain;
+	}
+	std::printf("gaps of 60 to 100 ms: the step from picture to picture changes by %.2f degrees at most (%.2f as it comes), ends %.2f off\n",
+		worst, worstPlain, turned - plain);
+	EXPECT(worst < worstPlain * .12);
+	EXPECT(std::fabs(turned - plain) < 6.0);
 }
 
 int main()

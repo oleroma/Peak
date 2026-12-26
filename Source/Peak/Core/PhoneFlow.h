@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <deque>
+#include <vector>
 
 #include "GyroAim.h"
 
@@ -30,11 +31,14 @@ public:
 			Slots = {};
 			Recent = Lately = 1e18;
 			Since = arrived;
+			Owed = {};
 			First = true;
 		}
 		Span += sample.DeltaSeconds > 0.0 ? (std::min(sample.DeltaSeconds, .03) - Span) * .1 : 0.0;
 		End += std::max(sample.DeltaSeconds, 0.0);
 		Queue.push_back({sample, End});
+		Pace = Pace + (sample.GyroDegPerSec - Pace) * (1.0 - std::exp(-std::max(sample.DeltaSeconds, 0.0) / .008));
+		Weighs = sample.AccelG;
 		// The quickest of the last seconds shows how far apart the two clocks are. Later ones were held up on their way.
 		const double off = arrived - End;
 		const long long slot = static_cast<long long>(std::floor(arrived / SlotSeconds));
@@ -76,13 +80,14 @@ public:
 	/**
 	 * Gives out(sample, turns) all that is due at this moment, the last one only in part. Asked once for every picture. After a long
 	 * silence of the line the view neither jumps nor does it all again: what is that old comes without turns, to tell how the phone lies.
+	 * In a short one the hand is taken to go on as it did, a little, and what it really did is made up for softly afterwards.
 	 */
 	template <typename Out>
 	void Play(double now, Out&& out)
 	{
 		const double passed = Clamp(now - LastPlayed, 0.0, .25);
 		LastPlayed = now;
-		if (Queue.empty() && Head >= End)
+		if (End <= 0.0 && Queue.empty())
 		{
 			return;
 		}
@@ -103,21 +108,59 @@ public:
 			const double wanted = Head + passed;
 			Head = wanted + (due - wanted) * (1.0 - std::exp(-passed / .08));
 		}
-		Head = std::min(std::max({Head, Played, Hurried}), End);
-		const double old = Head - Played > Forgets ? Head - Recalls : Played;
-		while (!Queue.empty() && Head > Played)
+		Head = std::max({Head, Played, Hurried});
+		const double dry = GyroTuning::Even ? Head - End : 0.0, till = std::min(Head, End);
+		Guesses = Guesses || (dry > 0.0 && dry < Silence);
+		const double old = till - Played > Forgets ? till - Recalls : Played;
+		Owed = old > Played ? Vec3{} : Owed;
+		Now.clear();
+		Vec3 turned;
+		double lasts = 0.0;
+		while (!Queue.empty() && till > Played)
 		{
 			Waiting& next = Queue.front();
 			const bool turns = Played >= old;
-			const double left = next.Ends - Played, takes = std::min(left, Head - Played);
+			const double left = next.Ends - Played, takes = std::min(left, till - Played);
 			MotionSample part = next.Sample;
 			part.DeltaSeconds = takes;
 			Played = takes >= left ? next.Ends : Played + takes;
-			out(part, turns);
+			if (turns)
+			{
+				Now.push_back(part);
+				turned = turned + part.GyroDegPerSec * takes;
+				lasts += takes;
+			}
+			else
+			{
+				out(part, false);
+			}
 			if (Played >= next.Ends)
 			{
 				Queue.pop_front();
 			}
+		}
+		Vec3 more;
+		if (Guesses)
+		{
+			const Vec3 goes = Pace * (passed * Clamp(1.0 - (dry - .05) / .1, 0.0, 1.0));
+			Owed = Owed + turned - goes;
+			if (lasts > 0.0)
+			{
+				const bool even = dry <= 0.0 && Length(Owed) < .02;
+				const Vec3 pays = Owed * (even ? 1.0 : 1.0 - std::exp(-passed / .06));
+				Owed = Owed - pays;
+				more = (goes + pays - turned) * (1.0 / lasts);
+				Guesses = !even;
+			}
+			else if (Length(goes) > 0.0)
+			{
+				out(MotionSample{goes * (1.0 / passed), Weighs, passed}, true);
+			}
+		}
+		for (MotionSample& part : Now)
+		{
+			part.GyroDegPerSec = part.GyroDegPerSec + more;
+			out(part, true);
 		}
 		// Those without any time in them only tell how it lies.
 		while (!Queue.empty() && Queue.front().Ends <= Played)
@@ -157,6 +200,8 @@ private:
 		double Least = 1e18;
 	};
 	std::deque<Waiting> Queue;
+	std::vector<MotionSample> Now;
+	Vec3 Pace, Weighs, Owed; // the hand's turning speed, how the phone lies, and the turning not shown yet
 	std::array<Slot, SlotCount> Slots{};
 	double End = 0.0, Head = 0.0, Played = 0.0, Hurried = 0.0;
 	double Offset = 1e18, Late = 0.0;
@@ -165,6 +210,6 @@ private:
 	double Recent = 1e18, Lately = 1e18, Since = -1e9; // the quickest of the last tenths of a second
 	double Worst = 0.0, LongestGap = 0.0;
 	int Came = 0;
-	bool First = true;
+	bool First = true, Guesses = false;
 };
 }
