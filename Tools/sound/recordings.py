@@ -1,10 +1,9 @@
-"""Makes voices, footsteps, rooms, air, hits, breaking concrete and lift doors from free recordings and spoken lines for Content/Sounds.
+"""Makes voices, footsteps, air, hits, breaking concrete and lift doors from free recordings and spoken lines for Content/Sounds.
 
     python Tools/sound/recordings.py <folder for the downloads> <folder with the lines from speak.py>
 
-It fetches what is not in the first folder yet. The originals are CC0, the measured rooms CC-BY-4.0; the list with authors is
-Content/Sounds/SOURCES.md.
-Needs ffmpeg, numpy, scipy and pyarrow. The game reads the results at start-up (Core/WavFile.h) and computes its own sounds
+It fetches what is not in the first folder yet. The originals are CC0, the list with authors is Content/Sounds/SOURCES.md.
+Needs ffmpeg, numpy and scipy. The game reads the results at start-up (Core/WavFile.h) and computes its own sounds
 without them.
 """
 import json
@@ -27,10 +26,6 @@ FSD_EVAL = FSD.replace("/dev/", "/eval/")
 
 CALLS = ("Contact", "Order", "Moving", "Reloading", "Doubt", "ManDown", "Hurt", "Dying")
 MEN = 6  # as in speak.py
-# How rooms answer, measured by the MIT survey of impulse responses (CC-BY-4.0, James Traer and Josh McDermott): its numbers of two
-# rooms of the same kind, one for each ear.
-MIT = "https://huggingface.co/datasets/benjamin-paine/mit-impulse-response-survey/resolve/main/"
-ROOMS = {"Closet": (2, 31), "Room": (176, 45), "Corridor": (47, 239), "Hall": (251, 232), "Stairwell": (256, 211)}
 
 
 def fetch(folder):
@@ -182,39 +177,6 @@ def voices(read, spoken):
                     x = fade(x[:int(1.58 * RATE)], 0.15)
                 x = fade(band(x[:int(3.6 * RATE)], 110, 0), 0.25 if quiet else 0.06)
                 save(f"Voice_{bark}_{man}_{take}", dense(np.tanh((0.6 if quiet else 1.3) * top(x)), -16 if quiet else -8.8))
-
-
-def rooms(folder):
-    """Only what the room adds: the direct sound at the start is taken out, and the file's height is its size against that."""
-    import pyarrow.parquet as parquet
-    table = folder / "rooms.parquet"
-    if not table.exists():
-        urllib.request.urlretrieve(MIT + "data/train-00000-of-00001.parquet", table)
-    survey = {row["id"]: row["audio"]["bytes"] for row in parquet.read_table(table).to_pylist()}
-
-    def answer(number):
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "-", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"], input=survey[number], capture_output=True, check=True).stdout
-        x = np.frombuffer(raw, np.float32).astype(np.float64)
-        x = x[int(np.argmax(np.abs(x))):]
-        direct = np.sqrt((x[:120] ** 2).sum())
-        x[:120] *= np.linspace(0, 1, 120) ** 2
-        x = band(x / direct, 45, 0)
-        # Below its own noise there is nothing of the room any more.
-        e = np.convolve(loudness(x), np.ones(8) / 8, "same")
-        floor = np.median(e[-40:])
-        ends = np.flatnonzero(e > 2.0 * floor)[-1] * RATE // 200 if len(e) > 80 else len(x)
-        return fade(x[:max(ends, RATE // 4)], 0.12, 0.0004)
-
-    for name, pair in ROOMS.items():
-        for ear, number in zip("LR", pair):
-            x = answer(number)
-            x /= max(np.sqrt((x ** 2).sum()), 1.0)
-            with wave.open(str(OUT / f"Room_{name}_{ear}.wav"), "wb") as file:
-                file.setnchannels(1)
-                file.setsampwidth(2)
-                file.setframerate(RATE)
-                # Never louder than half the direct sound, so twice the height fits.
-                file.writeframes(np.clip(x * 2 * 32767, -32767, 32767).astype("<i2").tobytes())
 
 
 def air(read):
@@ -376,7 +338,6 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     read = fetch(folder)
     voices(read, pathlib.Path(sys.argv[2]).resolve())
-    rooms(folder)
     for part in (air, hits, steps, concrete, lift):
         part(read)
 

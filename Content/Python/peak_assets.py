@@ -755,7 +755,7 @@ def main(arguments):
     except Exception as error:
         unreal.log_error(f"Peak: the manifest cannot be read, nothing was imported: {error}")
         return 1
-    entries = [entry for entry in entries if entry["kind"] not in ("motion", "sound")]  # listed for the credits: the game reads them itself
+    entries = [entry for entry in entries if entry["kind"] != "motion"]  # listed for the credits: its numbers are in the code
     if only:
         entries = [entry for entry in entries if any(entry["id"] == word or entry["id"].startswith(word.rstrip("/") + "/") for word in only)]
     STAGING.mkdir(parents=True, exist_ok=True)

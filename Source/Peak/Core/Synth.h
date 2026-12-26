@@ -193,38 +193,38 @@ public:
 	}
 
 	/** How a room gives a sound back. Falling is the time to -60 dB, Bright where its high tones end. */
-	struct RoomEcho { double Falling, First, Bright, Shot, Step; };
+	struct RoomEcho { double Falling, First, Bright; };
 	static const RoomEcho& EchoOf(RoomKind room)
 	{
 		static constexpr RoomEcho Echoes[] = {
-			{0.30, 0.003, 7000, 0.50, 0.12},  // Closet
-			{0.55, 0.006, 6000, 0.48, 0.12},  // Room
-			{1.05, 0.007, 5200, 0.56, 0.18},  // Corridor
-			{1.80, 0.022, 3600, 0.50, 0.15},  // Hall
-			{2.20, 0.008, 4200, 0.62, 0.24},  // Stairwell
-			{3.40, 0.010, 3000, 0.66, 0.34},  // Shaft: four bare walls close by, and thirty storeys above and below
-			{2.60, 0.070, 2600, 0.46, 0.02}}; // Street: no room, but the fronts of the houses answer one by one
+			{0.30, 0.003, 7000},  // Closet
+			{0.55, 0.006, 6000},  // Room
+			{1.05, 0.007, 5200},  // Corridor
+			{1.80, 0.022, 3600},  // Hall
+			{2.20, 0.008, 4200},  // Stairwell
+			{3.40, 0.010, 3000},  // Shaft: four bare walls close by, and thirty storeys above and below
+			{2.60, 0.070, 2600}}; // Street: no room, but the fronts of the houses answer one by one
 		return Echoes[static_cast<int>(room)];
 	}
 
-	/** What a room or the street adds to a short sound. Soft is for steps: shorter, and nothing sharp in it. */
-	static Clip Tail(RoomKind room, uint64_t seed, bool soft = false)
+	/** What a room or the street adds to a short sound. */
+	static Clip Tail(RoomKind room, uint64_t seed)
 	{
 		Random rng(seed);
 		const RoomEcho& echo = EchoOf(room);
-		const double bright = soft ? echo.Bright * 0.45 : echo.Bright, fall = echo.Falling / 6.91; // to 1/e
-		std::vector<double> wave = Silence(std::min(echo.Falling * 1.05, room == RoomKind::Shaft ? (soft ? 1.9 : 3.0) : soft ? 0.9 : 2.4) + 0.06);
+		const double bright = echo.Bright, fall = echo.Falling / 6.91; // to 1/e
+		std::vector<double> wave = Silence(std::min(echo.Falling * 1.05, room == RoomKind::Shaft ? 3.0 : 2.4) + 0.06);
 		if (room == RoomKind::Street)
 		{
 			double at = echo.First, loud = 0.8;
-			for (int n = 0; n < (soft ? 2 : 9); ++n)
+			for (int n = 0; n < 9; ++n)
 			{
 				// Every front is further away than the last: later, softer and duller.
 				AddNoise(wave, at, 0.004 + 0.02 * at, 0.022 + 0.09 * at, 90, std::max(bright * std::exp(-1.7 * at), 420.0), loud, rng);
 				at += rng.Range(0.05, 0.13) * (1.0 + 1.6 * at);
 				loud *= rng.Range(0.62, 0.86);
 			}
-			AddNoise(wave, 0.05, 0.12, 0.48, 50, 380, soft ? 0.1 : 0.42, rng);
+			AddNoise(wave, 0.05, 0.12, 0.48, 50, 380, 0.42, rng);
 			return Finish(wave, 0.9, 40.0);
 		}
 		// Single reflections first, which tell the size, then so many that they are noise.

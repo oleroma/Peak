@@ -19,7 +19,7 @@ class USubmixEffectDynamicsProcessorPreset;
 
 /**
  * Plays the recorded and computed sounds, dulled by the walls and floors between them and the player. Each comes from its place,
- * and the room answers from all around, as it was measured in such a room.
+ * and the room answers from all around, see Echo.h.
  * What the place itself sounds like, tired ears and the limiter need no calls from anybody.
  * A fixed set of voices: the least important and oldest one gives way.
  */
@@ -173,7 +173,7 @@ private:
 	void Play(FVoice& Voice, const std::vector<int16_t>& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void PlayFree(const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
 	void PlayLater(double Delay, const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);
-	/** Lets the room answer. The gain is against what was measured. */
+	/** Lets the room answer. The gain is against what Echo.h computes for it. */
 	void AddRoom(FNoise& Heard, double Gain = 1.0) const;
 	/** Plays the room's answer to a clip that starts now, or asks for it. */
 	void Answer(const PeakCore::Synth::Clip& Clip, const FNoise& Heard, const PeakCore::Muffle& Way);

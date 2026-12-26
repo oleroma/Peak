@@ -135,7 +135,7 @@ public:
 	}
 
 	/** At the ear, before the walls around the player. */
-	static double Volume(double strength) { return Lerp(0.26, 0.62, Clamp(strength / 10.0, 0.0, 1.0)); }
+	static double Volume(double strength) { return Lerp(0.26, 0.80, Clamp(strength / 10.0, 0.0, 1.0)); }
 	/** What the floors between leave of it: from a knock that could be a door to shots on the same floor. */
 	static double CutoffHz(double strength) { return 320.0 * std::pow(15.0, Clamp(strength / 10.0, 0.0, 1.0)); }
 
