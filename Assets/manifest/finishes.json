@@ -2926,18 +2926,18 @@
   "files": [
    {
     "path": "Finishes/BlockworkBare_color.jpg",
-    "sha256": "d0dcdf1c25df8119ecce0fce423040f5f7f4f7f897aee337b9db42e42feee0d7",
-    "bytes": 221502
+    "sha256": "942906ddedfb592311eb78acc46b5afc1b90c0fc4a301c35a6e4bd0364ae693d",
+    "bytes": 260567
    },
    {
     "path": "Finishes/BlockworkBare_normal.jpg",
-    "sha256": "923d3dffcb6eae323c93987e3297457ab36e6454a8c92cca40a14aeeee5077f8",
-    "bytes": 563571
+    "sha256": "208b0f7c6386f00a81bbe884ddc8b415a6f904f0e724143a714e6a779cd19c1d",
+    "bytes": 692145
    },
    {
     "path": "Finishes/BlockworkBare_orm.jpg",
-    "sha256": "63c9fae17343898f3da9a6179dba4f07a1e4f5ab1c6191bb818cc95b3f9d9f83",
-    "bytes": 166288
+    "sha256": "a68f3302818433c272e69f7ebb5163d6f331a2dececb37cd258ad34d22fe81fb",
+    "bytes": 182225
    }
   ]
  },

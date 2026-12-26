@@ -125,8 +125,8 @@
   "files": [
    {
     "path": "Street/TornWalkB/TornWalkB.glb",
-    "sha256": "71c117460034e9138cce53333cbd83b7664cf06aca1f252affb1b0eb7c5f2764",
-    "bytes": 1490532
+    "sha256": "7824ac90a97c70e1fa197dd187a36a6d3885fc575a6d23c14f3e92c5d9638be7",
+    "bytes": 2591660
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -239,11 +239,11 @@
   },
   "lods": [
    1.0,
-   0.181,
-   0.0453
+   0.15,
+   0.0223
   ],
   "max_texture": 2048,
-  "triangles": 44144,
+  "triangles": 89648,
   "box_cm": [
    [
     -118.9,
@@ -253,7 +253,7 @@
    [
     118.8,
     204.9,
-    14.1
+    12.6
    ]
   ]
  },
@@ -383,8 +383,8 @@
   "files": [
    {
     "path": "Street/TornWalkD/TornWalkD.glb",
-    "sha256": "46812cd4f070e3e9cbf92093dafcb1fb1d5b847cb6270fda575754f1771b9575",
-    "bytes": 1511828
+    "sha256": "924557d189f0425f92bcdfe0ebbf2100a15d7bc6eb37bed179701af3aa6e8ec4",
+    "bytes": 2389568
    },
    {
     "path": "Street/RubblePictures/bar_color.jpg",
@@ -497,11 +497,11 @@
   },
   "lods": [
    1.0,
-   0.182,
-   0.0454
+   0.15,
+   0.0252
   ],
   "max_texture": 2048,
-  "triangles": 44071,
+  "triangles": 79271,
   "box_cm": [
    [
     -118.9,
@@ -511,7 +511,7 @@
    [
     118.9,
     206.4,
-    11.7
+    12.6
    ]
   ]
  },
@@ -631,6 +631,150 @@
   ]
  },
  {
+  "id": "Street/TornWalkF",
+  "kind": "static_mesh",
+  "title": "TornWalkF",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_walk.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007, laminate_floor_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/TornWalkF/TornWalkF.glb",
+    "sha256": "1761620523e4d576f353537b9142b802ce0595dea80bd6ddf227dbb33baf26eb",
+    "bytes": 1753016
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "sha256": "e7c4842a92f2c4e3189575e93847fc5b1002ce4754723564908f9f18a9bd1718",
+    "bytes": 2099361,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "sha256": "20d64107c22a29a1c2739619235d8c575c0865ef541ea1c70781567142a5d846",
+    "bytes": 2986237,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "sha256": "77cd6840c2f11a2a5931dcc1a38460095bcfaf909df6e724ec8a1a9e58c7ad7e",
+    "bytes": 2092418,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/TornWalkF/TornWalkF.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.74,
+     0.8,
+     1.0
+    ]
+   },
+   "Oak": {
+    "color": "Surfaces/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "normal": "Surfaces/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.66,
+     0.72
+    ],
+    "roughness": 1.5
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.152,
+   0.0379
+  ],
+  "max_texture": 2048,
+  "triangles": 52771,
+  "box_cm": [
+   [
+    -118.9,
+    -198.9,
+    -39.0
+   ],
+   [
+    118.9,
+    210.2,
+    10.6
+   ]
+  ]
+ },
+ {
   "id": "Street/TornWalkFoot",
   "kind": "static_mesh",
   "title": "TornWalkFoot",
@@ -722,6 +866,150 @@
     160.1,
     186.0,
     12.8
+   ]
+  ]
+ },
+ {
+  "id": "Street/TornWalkG",
+  "kind": "static_mesh",
+  "title": "TornWalkG",
+  "author": "Peak",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/street/build_towers_walk.py",
+  "changes": "Made by us, with the CC0 textures concrete_wall_007, laminate_floor_03 from polyhaven.com.",
+  "files": [
+   {
+    "path": "Street/TornWalkG/TornWalkG.glb",
+    "sha256": "2684baba90d75114c009f0da8442f36cb5d59dd8fd7a9f4ffa141bf1473fffb5",
+    "bytes": 1726404
+   },
+   {
+    "path": "Street/RubblePictures/bar_color.jpg",
+    "sha256": "8fc67e097c33ee7176ebc23fe9ea4219d114390164547836582dd49cf3dafe42",
+    "bytes": 32221
+   },
+   {
+    "path": "Street/RubblePictures/bar_normal.jpg",
+    "sha256": "d85c38a65877fcd184075e5d15c5cb41609e3bdaeb3ed3aa84276751013968fe",
+    "bytes": 80700
+   },
+   {
+    "path": "Street/RubblePictures/bar_orm.jpg",
+    "sha256": "3f131327c8ee21d615f8e535188530ef4a187a0d2e41cf051d79697cfb105d2b",
+    "bytes": 23426
+   },
+   {
+    "path": "Street/RubblePictures/break_color.jpg",
+    "sha256": "3cf137ae4b93773cf0e248243a104d70e6693e72162dfe222e74c9c2ceb556b3",
+    "bytes": 625698
+   },
+   {
+    "path": "Street/RubblePictures/break_normal.jpg",
+    "sha256": "e2f820e1d795e0188f5d768956b110075bbc1bc3f721d29fb4afc949021b590a",
+    "bytes": 1816940
+   },
+   {
+    "path": "Street/RubblePictures/break_orm.jpg",
+    "sha256": "e9133ed39a5c7f5f88108bc6519859fd975dc5d2602d429767f545f529fac9ba",
+    "bytes": 652248
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "sha256": "e821fb48a8a1f31fbee196ef8c7a6a67957fd71f77422391d59b7ae436660341",
+    "bytes": 2760239,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "sha256": "6399f39d4937d07b41a10f592eef5b4c955810545b889c0ba808fae77e394de4",
+    "bytes": 2926629,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "sha256": "5ac45b016bcb9bac58c82b5c81bd4b2d49e14cb704795e6cc6b0e82a2db42969",
+    "bytes": 2572385,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg"
+   },
+   {
+    "path": "Surfaces/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "sha256": "e7c4842a92f2c4e3189575e93847fc5b1002ce4754723564908f9f18a9bd1718",
+    "bytes": 2099361,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_arm_2k.jpg"
+   },
+   {
+    "path": "Surfaces/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "sha256": "20d64107c22a29a1c2739619235d8c575c0865ef541ea1c70781567142a5d846",
+    "bytes": 2986237,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_diff_2k.jpg"
+   },
+   {
+    "path": "Surfaces/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "sha256": "77cd6840c2f11a2a5931dcc1a38460095bcfaf909df6e724ec8a1a9e58c7ad7e",
+    "bytes": 2092418,
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg"
+   }
+  ],
+  "main": "Street/TornWalkG/TornWalkG.glb",
+  "materials": {
+   "Bar": {
+    "color": "Street/RubblePictures/bar_color.jpg",
+    "normal": "Street/RubblePictures/bar_normal.jpg",
+    "orm": "Street/RubblePictures/bar_orm.jpg"
+   },
+   "Break": {
+    "color": "Street/RubblePictures/break_color.jpg",
+    "normal": "Street/RubblePictures/break_normal.jpg",
+    "orm": "Street/RubblePictures/break_orm.jpg"
+   },
+   "Face": {
+    "color": "Surfaces/concrete_wall_007/concrete_wall_007_diff_2k.jpg",
+    "normal": "Surfaces/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg",
+    "orm": "Surfaces/concrete_wall_007/concrete_wall_007_arm_2k.jpg",
+    "tint": [
+     0.74,
+     0.8,
+     1.0
+    ]
+   },
+   "Oak": {
+    "color": "Surfaces/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+    "normal": "Surfaces/laminate_floor_03/laminate_floor_03_nor_gl_2k.jpg",
+    "orm": "Surfaces/laminate_floor_03/laminate_floor_03_arm_2k.jpg",
+    "tint": [
+     0.62,
+     0.66,
+     0.72
+    ],
+    "roughness": 1.5
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.156,
+   0.0391
+  ],
+  "max_texture": 2048,
+  "triangles": 51157,
+  "box_cm": [
+   [
+    -118.8,
+    -201.9,
+    -53.2
+   ],
+   [
+    118.8,
+    206.6,
+    11.9
    ]
   ]
  }

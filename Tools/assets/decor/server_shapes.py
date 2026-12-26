@@ -396,7 +396,7 @@ def bench_work(tex):
     s.box((56, 20, 87), (78, 36, 88.4), "page", 0.1, turn=("z", -12, (67, 28, 0)))
     s.lathe((78, 56, 87), [(0, 0), (4, 0), (4.2, 0.6), (4.2, 9.6), (3.8, 9.6), (3.7, 1.2), (0, 1.0)], "mug", 20)
     s.pipe([(81.8, 56, 89.2), (85, 56, 90), (85, 56, 94), (81.8, 56, 95)], 0.55, "mug", 8)
-    looks = {"top": Look("#8a6d4b", 0.6, vary=0.18, grit=0.15, dirt=0.5, scratch=0.5), "frame": coat("#33434c", 0.42, grime=0.3, scratch=0.35, wear=0.25), "board": coat("#7d8587", 0.5, grime=0.35, scratch=0.2), "gap": GAP, "steel": STEEL, "mat": Look("#22485c", 0.8, vary=0.06, dirt=0.3),
+    looks = {"top": Look("#8a6d4b", 0.6, vary=0.18, grit=0.15, dirt=0.5, scratch=0.5), "frame": coat("#33434c", 0.42, grime=0.3, scratch=0.35, wear=0.25), "board": coat("#2f3a3f", 0.6, grime=0.35, scratch=0.2), "gap": GAP, "steel": STEEL, "mat": Look("#22485c", 0.8, vary=0.06, dirt=0.3),
              "red": Look("#97281c", 0.38), "yellow": Look("#b08a1f", 0.38), "blue": Look("#24507e", 0.4), "grey": Look("#8a8f91", 0.45), "case": Look("#777d81", 0.32, 0.9, vary=0.06, scratch=0.35, smudge=0.35), "green": Look("#1f4a35", 0.45, speckle=("#8a8f88", 0.5, 0.3)),
              "chip": Look("#1d5a3a", 0.4), "black": BLACK, "page": Look("#c9c8c0", 0.85, vary=0.06), "mug": Look("#6d2f26", 0.25)}
     return s, looks, (1024, 1024)

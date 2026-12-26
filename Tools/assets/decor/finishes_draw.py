@@ -1037,7 +1037,7 @@ def plaster_peeling(s, coat="#e2dccd", contrast=1.0):
     s.bake = 0.0
 
 
-def blockwork(s, block="#a5a199", mortar="#b7b1a4", coat="#e0dbce", plaster=0.40):
+def blockwork(s, block="#a5a199", mortar="#b7b1a4", coat="#c2bbad", plaster=0.13):
     """Hollow blocks 40 x 20 where the plaster has come down. What is left of it hangs on in islands with broken edges."""
     warp = 0.12 * s.waves(10, 2)
     p = s.tiles(40, 20, 1.2, 0.5, 0.3, s.x + warp, s.y - warp, 0.12)
