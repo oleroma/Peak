@@ -1,4 +1,4 @@
-// Finds the capsules of Core/Outline.h: fit <ManTan|ManBlack|ManGreen|ManGrey|ManCap|Crew|CrewDark|CrewCamo|CrewHeavy|CrewBrown|PlayerArms|GuestMan|GuestWoman> <rounds> case...  prints the table
+// Finds the capsules of Core/Outline.h: fit <SoldierOlive|SoldierGrey|ManTan|ManBlack|ManGreen|ManGrey|ManCap|Crew|CrewDark|CrewCamo|CrewHeavy|CrewBrown|PlayerArms|GuestMan|GuestWoman> <rounds> case...  prints the table
 #define main measure_main
 #include "measure.cpp"
 #undef main
@@ -7,13 +7,14 @@ using namespace PersonBones;
 static const auto& BindNow() { return RestOf(Attire::Crew, LookNow()); }
 struct FitPart { int Kind; int BoneA; Vec3 A; int BoneB; Vec3 B; double R; Zone Id; }; // Kind 0: across the middle, 1: on both sides, given for the right
 static int R(SideBone b) { return Of(b, 1); }
+static bool WithSpine(const string& who) { return who.rfind("Man", 0) == 0 || who.rfind("Soldier", 0) == 0; }
 static vector<FitPart> Begin(const string& who)
 {
 	vector<FitPart> f; const auto mid = [&](int bone, double x, double y, double z, double r, Zone id) { f.push_back({0, bone, {x, y, z}, bone, {x, y, z}, r, id}); };
 	const auto side = [&](int a, Vec3 A, int b, Vec3 B, double r, Zone id) { f.push_back({1, a, A, b, B, r, id}); };
 	mid(PersonBones::Head, -1, 1, 170, 10, Zone::Head); mid(PersonBones::Head, 2, 1, 168, 9.5, Zone::Head); mid(PersonBones::Head, -3, 1, 164, 8, Zone::Head); mid(PersonBones::Head, 4, 2, 159, 6.5, Zone::Head); mid(PersonBones::Head, 0, 4, 172, 7, Zone::Head); mid(PersonBones::Head, 1, 6, 163, 4.5, Zone::Head);
 	mid(PersonBones::Neck, -1, 2, 152, 7, Zone::Neck); mid(Torso, -2, 6, 149, 5, Zone::Neck);
-	for (const double z : {143.0, 137.0, 130.0, 123.0, 116.0, 109.0, 102.0}) { const int bone = who.rfind("Man", 0) == 0 ? z > 126 ? (int)Spine3 : z > 112 ? (int)Spine2 : (int)Spine1 : z > 112 ? (int)Torso : (int)Belly; mid(bone, -4, 9, z, 8, z > 118 ? Zone::Thorax : Zone::Abdomen); mid(bone, 3, 9, z - 3, 8, z > 118 ? Zone::Thorax : Zone::Abdomen); }
+	for (const double z : {143.0, 137.0, 130.0, 123.0, 116.0, 109.0, 102.0}) { const int bone = WithSpine(who) ? z > 126 ? (int)Spine3 : z > 112 ? (int)Spine2 : (int)Spine1 : z > 112 ? (int)Torso : (int)Belly; mid(bone, -4, 9, z, 8, z > 118 ? Zone::Thorax : Zone::Abdomen); mid(bone, 3, 9, z - 3, 8, z > 118 ? Zone::Thorax : Zone::Abdomen); }
 	mid(PersonBones::Hips, -1, 7, 95, 10, Zone::Pelvis); mid(PersonBones::Hips, -1, 6, 88, 9, Zone::Pelvis); mid(PersonBones::Hips, 0, 3, 81, 6, Zone::Pelvis);
 	const Zone arm = Zone::RightArm, leg = Zone::RightLeg; const auto& bind = BindNow(); const auto at = [&](SideBone b) { return bind[R(b)].Origin; };
 	side(RightClavicle, {-2, 12, 145}, RightClavicle, {-2, 17, 143}, 6, Zone::Thorax); side(Torso, {-2, 12, 145}, R(UpperArm), {-1, 20, 141}, 7, Zone::Thorax); side(R(UpperArm), {0, 20, 142}, R(UpperArmTwist), {0, 29, 132}, 6.5, arm); side(R(UpperArmTwist), {0, 28, 133}, R(Elbow), {0, 37, 122}, 5.5, arm);
@@ -22,9 +23,12 @@ static vector<FitPart> Begin(const string& who)
 	side(R(Middle1), at(Middle1), R(Middle2), at(Middle2), 2, arm); side(R(Middle2), at(Middle2), R(Middle3), {33, 56.2, 98}, 1.4, arm); side(R(Pinky1), at(Pinky1), R(Pinky2), at(Pinky2), 2, arm); side(R(Ring2), at(Ring2), R(Ring3), {29.5, 57.5, 97.3}, 1.6, arm);
 	side(R(Thumb1), at(Thumb1), R(Thumb2), at(Thumb2), 2.2, arm); side(R(Thumb2), at(Thumb2), R(Thumb3), {31.5, 46, 106}, 1.5, arm);
 	side(PersonBones::Hips, {0, 9, 92}, R(Thigh), {1, 9, 78}, 9, leg); side(R(Thigh), {1, 9, 82}, R(Thigh), {1, 10, 66}, 8, leg); side(R(Thigh), {1, 10, 68}, R(Knee), {2, 10, 52}, 7, leg); side(R(Knee), {4, 10, 53}, R(Knee), {4, 10, 46}, 6.5, leg);
-	const int waist = who.rfind("Man", 0) == 0 ? (int)Spine1 : (int)Belly; side(waist, {0, 8, 98}, PersonBones::Hips, {0, 10, 90}, 7, Zone::Pelvis); side(waist, {4, 6, 97}, R(Thigh), {4, 9, 80}, 6, leg); side(PersonBones::Hips, {-4, 8, 88}, R(Thigh), {-4, 9, 76}, 6, leg); side(R(Thigh), {4, 7, 84}, R(Thigh), {3, 8, 76}, 6, leg); side(R(Thigh), {-3, 8, 84}, R(Thigh), {-3, 9, 72}, 6, leg); side(R(Thigh), {0, 13, 84}, R(Thigh), {0, 13, 70}, 5, leg); side(R(Thigh), {-1, 10, 60}, R(Shin), {-3, 10, 40}, 5.5, leg);
+	const int waist = WithSpine(who) ? (int)Spine1 : (int)Belly; side(waist, {0, 8, 98}, PersonBones::Hips, {0, 10, 90}, 7, Zone::Pelvis); side(waist, {4, 6, 97}, R(Thigh), {4, 9, 80}, 6, leg); side(PersonBones::Hips, {-4, 8, 88}, R(Thigh), {-4, 9, 76}, 6, leg); side(R(Thigh), {4, 7, 84}, R(Thigh), {3, 8, 76}, 6, leg); side(R(Thigh), {-3, 8, 84}, R(Thigh), {-3, 9, 72}, 6, leg); side(R(Thigh), {0, 13, 84}, R(Thigh), {0, 13, 70}, 5, leg); side(R(Thigh), {-1, 10, 60}, R(Shin), {-3, 10, 40}, 5.5, leg);
 	side(R(Knee), {0, 10, 48}, R(Shin), {-2, 10, 34}, 6, leg); side(R(Shin), {-2, 10, 34}, R(Shin), {-2, 10, 20}, 5.5, leg); side(R(Shin), {-2, 10, 20}, R(Foot), {-2, 10, 9}, 5, leg);
 	side(R(Foot), {-5, 9, 4}, RightToes, {9, 9, 3}, 3.5, leg); side(R(Foot), {-5, 11, 4}, RightToes, {9, 12, 3}, 3.5, leg); side(RightToes, {9, 9, 3}, RightToes, {15, 9, 3}, 3, leg); side(RightToes, {9, 13, 3}, RightToes, {14, 13, 3}, 3, leg); side(R(Foot), {-2, 10, 9}, R(Foot), {8, 10, 6}, 4, leg);
+	if (who.rfind("Soldier", 0) == 0) // the places above are those of the older bodies, and his limbs rest at other ones
+		for (FitPart& p : f) for (const auto& [bone, place] : {std::pair<int, Vec3*>{p.BoneA, &p.A}, {p.BoneB, &p.B}}) if (bone >= FirstSide && bone < Belly && !(place->x == bind[bone].Origin.x && place->y == bind[bone].Origin.y))
+		{ const ShapeFrame& was = ManBind()[bone]; const Vec3 d = *place - was.Origin; *place = bind[bone].Point({Dot(d, was.X), Dot(d, was.Y), Dot(d, was.Z)}); }
 	return f;
 }
 struct Field { const PersonPose* Pose; Vec3 Across, Up; double U0, V0; int W, H; vector<float> Gain; vector<unsigned char> Count; };
@@ -61,7 +65,7 @@ static double Score(vector<Field>& fields, const FitPart& p)
 static void Lay(vector<Field>& fields, const FitPart& p, int by) { Vec3 a, b; for (Field& f : fields) for (int k = 0; k <= p.Kind; ++k) { Ends(p, k, *f.Pose, a, b); Rows(f, a, b, p.R, [&](int x, int to) { for (; x <= to; ++x) f.Count[x] = (unsigned char)(f.Count[x] + by); }); } }
 int main(int argc, char** argv)
 {
-	const string who = argv[1]; const int rounds = atoi(argv[2]); vector<string> cases(argv + 3, argv + argc); vector<Dump> dumps(cases.size()); vector<Field> fields; Outside = who != "PlayerArms"; const bool guard = who.rfind("Crew", 0) == 0 || who.rfind("Man", 0) == 0; if (guard) GuardName = who;
+	const string who = argv[1]; const int rounds = atoi(argv[2]); vector<string> cases(argv + 3, argv + argc); vector<Dump> dumps(cases.size()); vector<Field> fields; Outside = who != "PlayerArms"; const bool guard = who.rfind("Crew", 0) == 0 || WithSpine(who); if (guard) GuardName = who;
 	const double views[][2] = {{0, 0}, {90, 0}, {45, 0}, {-45, 0}, {20, 0}, {-70, 0}, {0, 25}, {90, 25}, {45, -20}, {180, 40}};
 	for (size_t i = 0; i < cases.size(); ++i)
 	{

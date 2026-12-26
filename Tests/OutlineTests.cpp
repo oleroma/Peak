@@ -33,12 +33,14 @@ struct Look
 	const std::array<ShapeFrame, PersonBones::Count>& Rest() const;
 };
 #define LOOK(name) {#name, name##Spots, std::size(name##Spots), name##Faces, std::size(name##Faces), name##GearFaces, std::size(name##GearFaces)}
-const Look Looks[] = {LOOK(ManTan), LOOK(ManBlack), LOOK(ManGreen), LOOK(ManGrey), LOOK(ManCap), LOOK(Crew), LOOK(CrewDark), LOOK(CrewCamo), LOOK(CrewHeavy), LOOK(CrewBrown)};
+// The five soldiers have one body, and one of them no helmet.
+const Look Looks[] = {LOOK(SoldierOlive), LOOK(SoldierOlive), LOOK(SoldierOlive), LOOK(SoldierGrey), LOOK(SoldierOlive), LOOK(ManTan), LOOK(ManBlack), LOOK(ManGreen), LOOK(ManGrey), LOOK(ManCap), LOOK(Crew), LOOK(CrewDark), LOOK(CrewCamo), LOOK(CrewHeavy), LOOK(CrewBrown)};
 #undef LOOK
-static_assert(std::size(Looks) == 2 * OutlineData::GuardLooks);
+static_assert(std::size(Looks) == 3 * OutlineData::GuardLooks);
 
 const std::array<ShapeFrame, PersonBones::Count>& Look::Rest() const { return RestOf(Attire::Crew, static_cast<int>(this - Looks)); }
 
+bool RigOfSoldier = false; // whether those posed next are the soldier
 bool HandsOfMan = false; // whether those posed next have the hands of the new men
 
 struct Posed
@@ -71,6 +73,7 @@ Posed Guard(const char* name, double lean, double crouch, double aim, double spe
 	hold.Firmness = conscious ? 1.0 : 0.0;
 	hold.Shouldered = 1.0;
 	hold.Man = HandsOfMan;
+	hold.Soldier = RigOfSoldier;
 	const Vec3 origin = pose.AimPoint({});
 	hold.Gun = {pose.AimPoint({8, 0, 165}), pose.AimPoint({1, 0, 0}) - origin, pose.AimPoint({0, 1, 0}) - origin, pose.AimPoint({0, 0, 1}) - origin};
 	hold.Gun.Origin = hold.Gun.Point(HipHold(hold.Id) * (1.0 - aim) + SightedHold(hold.Id) * aim + ShoulderedHold(hold.Id, aim)
@@ -221,14 +224,19 @@ TissueTrack Shoot(const Posed& who, const std::vector<BodyCapsule<Zone>>& outlin
 std::vector<Posed> Guards(int look = 0)
 {
 	HandsOfMan = IsMan(Attire::Crew, look);
+	RigOfSoldier = IsSoldier(Attire::Crew, look);
 	return {Guard("gun held", 0, 0, 0), Guard("aiming", 0, 0, 1), Guard("lean 16", 16, 0, 1), Guard("lean -16", -16, 0, 1), Guard("lean 32", 32, 0, 1), Guard("lean -32", -32, 0, 1),
 		Guard("crouched", 0, 1, 1), Guard("crouched, lean 32", 32, 1, 1), Guard("crouched, lean -32", -32, 1, 1), Guard("running", 0, 0, 0, 500), Guard("sitting", 0, 0, 0, 0, 1), Guard("fallen", 0, 0, 0, 0, 0, false)};
 }
 
 void TestSeenIsHit()
 {
-	for (int look = 0; look < 2 * OutlineData::GuardLooks; ++look)
+	for (int look = 0; look < 3 * OutlineData::GuardLooks; ++look)
 	{
+		if (look == 1 || look == 2 || look == 4)
+		{
+			continue; // the same body as the first
+		}
 		for (const Posed& who : Guards(look))
 		{
 			const auto outline = BodyOutline(Attire::Crew, who.Bones, who.Pose, look);
@@ -316,9 +324,9 @@ void TestCorners()
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}, 250.0).Hit);
 	EXPECT(!Shoot(who, outline, head + Vec3{300, 0, 0}, {1, 0, 0}).Hit);
 	EXPECT(Shoot(who, outline, head + Vec3{300, 0, 0}, {-1, 0, 0}).Struck(Organ::Brain));
-	// The top of the helmet, over the skull. The fourth guard wears a helmet.
+	// The top of the helmet, over the skull. The first soldier wears one.
 	const ShapeFrame& skull = who.Bones[PersonBones::Head].At;
-	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 3), skull.Point({300, 0, 180.2}), skull.X * -1.0);
+	const TissueTrack rim = Shoot(who, BodyOutline(Attire::Crew, who.Bones, who.Pose, 0), skull.Point({300, 0, 180.2}), skull.X * -1.0);
 	EXPECT(rim.Hit && rim.EntryZone == Zone::Head && !rim.Struck(Organ::Brain));
 	// Left is left.
 	for (const Attire outfit : {Attire::Player, Attire::Guest, Attire::GuestLongHair, Attire::Crew})

@@ -186,6 +186,7 @@ public:
 	/** The body frame in the world: on the floor between the feet. */
 	ShapeFrame Frame() const { return TurnedFrame(Place, {0, LookYaw, 0}); }
 	bool Man = true; // false for the older guards, whose hands are larger
+	bool Soldier = Man; // false for the men before him
 	const PersonPose& Drawn() const { return Bones; }
 	const ShapeFrame& GunAt() const { return Gun; }
 	const GunPose& Gunwork() const { return Handling.Pose(); }
@@ -472,6 +473,7 @@ private:
 		Grip.Rests = Across.Rests();
 		Grip.Shouldered = 1.0;
 		Grip.Man = Man;
+		Grip.Soldier = Soldier;
 		const HeldBody both = HoldEitherWay(Pose, Grip, Hands.Change());
 		LeftHand.Step(Handling.Pose().Grip, dt);
 		Bones = PosePerson(both, LeftHand);

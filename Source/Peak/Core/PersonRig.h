@@ -74,9 +74,16 @@ enum Kind { Magazine = static_cast<int>(HandShape::Count), Shell, Count };
 #include "PersonData.h"
 #include "GunHands.h"
 #include "GuardHands.h"
+#include "SoldierHands.h"
 
 namespace PeakCore
 {
+/** Where the bones are at rest in the mesh of whoever holds this. */
+inline const std::array<ShapeFrame, PersonBones::Count>& RestOf(const GunHold& hold)
+{
+	return hold.Soldier ? SoldierBind() : hold.Man ? ManBind() : PersonData::Bind();
+}
+
 /** A bone in the body frame. Stretch scales it along its own z, for limbs whose length changes with the pose. */
 struct PersonBone
 {
@@ -235,9 +242,10 @@ inline HandPose OnTheGun(const GunHold& hold, bool left)
 	const double seen = Clamp(hold.Shouldered, 0.0, 1.0), raised = Clamp(hold.Shouldered * (1.0 - hold.Carried), 0.0, 1.0);
 	if (hold.Man)
 	{
-		towards(GuardHand(hold.Id, left, GuardGrip::Ready), seen);
-		towards(GuardHand(hold.Id, left, GuardGrip::Aimed), raised);
-		towards(GuardHand(hold.Id, left, GuardGrip::Calm), Clamp(hold.Shouldered * hold.Carried * hold.Rests, 0.0, 1.0));
+		const auto hand = [&](GuardGrip grip) -> const HandPose& { return hold.Soldier ? SoldierHand(hold.Id, left, grip) : GuardHand(hold.Id, left, grip); };
+		towards(hand(GuardGrip::Ready), seen);
+		towards(hand(GuardGrip::Aimed), raised);
+		towards(hand(GuardGrip::Calm), Clamp(hold.Shouldered * hold.Carried * hold.Rests, 0.0, 1.0));
 	}
 	else
 	{
@@ -301,7 +309,7 @@ inline PersonPose PosePerson(const BodyPlacements& places, const GunHold& hold, 
 	using namespace PersonRig;
 	PersonPose out;
 	const ShapeFrame& torso = places.Of(BodyPiece::Torso).At;
-	const auto& bind = hold.Man ? ManBind() : PersonData::Bind();
+	const auto& bind = RestOf(hold);
 	out[Torso].At = torso;
 	out[Head].At = OnTheStock(places.Of(BodyPiece::Head).At, hold);
 	{

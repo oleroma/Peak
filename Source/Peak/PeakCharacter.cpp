@@ -1424,6 +1424,7 @@ void APeakCharacter::UpdateBodyMeshes()
 		Grip.Rests = Across.Rests();
 		Grip.Shouldered = IsPlayerControlled() ? 0.0 : 1.0;
 		Grip.Man = Person && IsMan(Wears, PersonLook);
+		Grip.Soldier = Person && IsSoldier(Wears, PersonLook);
 		Grip.Arms = IsPlayerControlled() ? &Gunwork.Arms : nullptr;
 		const HeldBody Both = HoldEitherWay(Pose, Grip, Swap.Change());
 		bool bTurned[2] = {false, false};
