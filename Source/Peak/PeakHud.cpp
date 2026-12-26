@@ -428,8 +428,16 @@ void APeakHud::DrawPlay(Sheet& Page, const APeakPlayerController& Controls, cons
 			{
 				continue;
 			}
-			const FVector Over = Canvas->Project(Man->BodyFrame().GetLocation() + FVector(0.0, 0.0, Man->bIsCrouched ? 155.0 : 205.0));
-			if (Over.Z > 0.0)
+			const FVector Feet = Man->BodyFrame().GetLocation();
+			const double Tall = Man->bIsCrouched ? 125.0 : 175.0;
+			const FVector Over = Canvas->Project(Feet + FVector(0.0, 0.0, Tall + 30.0));
+			// Not through walls: his head or his chest has to be in sight.
+			const FVector From = Controls.PlayerCameraManager ? Controls.PlayerCameraManager->GetCameraLocation() : Feet;
+			const auto Hidden = [this, &From, &Feet](double Height)
+			{
+				return GetWorld()->LineTraceTestByObjectType(From, Feet + FVector(0.0, 0.0, Height), FCollisionObjectQueryParams(ECC_WorldStatic));
+			};
+			if (Over.Z > 0.0 && !(Hidden(Tall) && Hidden(Tall - 50.0)))
 			{
 				Page.Write(PeakHudStyle::Text(APeakPlayground::DescribeMan(*Man)), Over.X * ToPage, Over.Y * ToPage, 20.0, Man->MovesByModel() ? Screens::Ink : Screens::Quiet, 0.5);
 			}
