@@ -10,12 +10,14 @@
 //   stage.DrawGun(rifle, guard.GunAt(), guard.Gunwork());
 #pragma once
 
+#include <functional>
 #include <random>
 
 #include "Gait.h"
 #include "HandSwap.h"
 #include "HitReaction.h"
 #include "Motion.h"
+#include "Mover.h"
 #include "PersonRig.h"
 #include "Physiology.h"
 #include "RunCarry.h"
@@ -195,6 +197,10 @@ public:
 	double Aimed() const { return Ads; }
 	double Carried() const { return Across.Share(); }
 	WeaponId Weapon() const { return Id; }
+	/** Moves by whole takes from now on. */
+	void Use(const Takes* takes) { Moves.Use(takes); }
+	const Mover& Whole() const { return Moves; }
+	std::function<GroundPoint(double, double)> Floor;
 
 private:
 	double Roll() { return std::uniform_real_distribution<double>(0.0, 1.0)(Dice); }
@@ -279,7 +285,26 @@ private:
 		in.Nurses = true;
 		in.Weak = 1.0 - condition.Vision;
 		in.BloodLoss = 1.0 - Vitals.BloodMl() / Physiology::FullBloodMl;
-		Stride.Update(Pose, in, dt, [](double, double, double) { return GroundPoint{0.0, {0, 0, 1}}; });
+		Stride.Update(Pose, in, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
+		Moved = Moves.Works() && condition.Conscious && Pose.Lean.Posture.Down <= 0.0 && condition.Limp <= 0.0;
+		if (!Moved)
+		{
+			Moves.Reset();
+			return;
+		}
+		MoverInput now;
+		now.Position = Place;
+		now.YawDeg = LookYaw;
+		now.PitchDeg = LookPitch;
+		now.FaceDeg = in.FaceDeg;
+		now.Velocity = Moving;
+		now.Wants = Steps * (TopSpeed / std::max(Length(Steps), 1.0));
+		now.Aim = Ads;
+		now.Carry = Across.Share();
+		now.Side = Hands.Side();
+		now.Alert = Wish.Alert;
+		now.Low = Low;
+		Moves.Update(Pose, now, dt, [this](double x, double y, double) { return Floor ? Floor(x, y) : GroundPoint{0.0, {0, 0, 1}}; });
 	}
 
 	void UpdateView(const Function& condition, double dt)
@@ -376,7 +401,14 @@ private:
 			Gun.Origin = eye + aim.Turn(offset);
 			if (Across.Share() > 0.0 || condition.Conscious)
 			{
-				Gun = body.Inside(Hands.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
+				if (Moved)
+				{
+					const ShapeFrame raised = InBody(Gun), down = Moves.Carried();
+					ShapeFrame mixed = Turning(raised, down, Across.Share());
+					mixed.Origin = raised.Origin * (1.0 - Across.Share()) + down.Origin * Across.Share();
+					Gun = body.Inside(mixed);
+				}
+				else Gun = body.Inside(Hands.LeftHanded() ? Mirrored(Across.Place(Mirrored(InBody(Gun)), Mirrored(Pose.Bones.Chest), Id)) : Across.Place(InBody(Gun), Pose.Bones.Chest, Id));
 			}
 			Cramped = condition.Conscious ? 0.0 : std::min(Cramped + dt / 0.2, 1.0);
 			if (Cramped > 0.0)
@@ -463,6 +495,7 @@ private:
 	BodyMotion Motion;
 	LeanMotion Leaning;
 	Gait Stride;
+	Mover Moves;
 	LegDrive Drive;
 	RunCarry Across;
 	ShotKick Recoil;
@@ -476,6 +509,6 @@ private:
 	Vec3 Place, Moving, Steps, Falling;
 	double LookYaw = 0.0, LookPitch = 0.0, Ahead = 0.0, TopSpeed = 330.0;
 	double SwayTime = 0.0, SwayYaw = 0.0, SwayPitch = 0.0, Ads = 0.0, Grasp = 1.0, Cramped = 0.0;
-	bool Low = false, WantsLow = false, Sprinting = false, TriggerWas = false, Fainted = false, Dropped = false, Lies = false;
+	bool Low = false, WantsLow = false, Sprinting = false, TriggerWas = false, Fainted = false, Dropped = false, Lies = false, Moved = false;
 };
 }
