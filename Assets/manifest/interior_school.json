@@ -1,0 +1,572 @@
+[
+ {
+  "id": "Interior/BoardGreen",
+  "kind": "static_mesh",
+  "title": "Blackboard with a lesson",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/BoardGreen/BoardGreen.glb",
+    "sha256": "8e5b05fac4288317af86d0d04a1a828f784fa22d4b48cc51c1e7ccac94ef49c5",
+    "bytes": 31380
+   },
+   {
+    "path": "Interior/BoardGreen/BoardGreen_color.jpg",
+    "sha256": "1a38f866bc0d71a00558af3f24b12e17597c3cd273cd92bdc2030ffb1211033f",
+    "bytes": 168080
+   },
+   {
+    "path": "Interior/BoardGreen/BoardGreen_orm.jpg",
+    "sha256": "e56e56726fe7eba2d73e53f228a4ec0df383e78070a9a389b4e75efdf029617a",
+    "bytes": 78679
+   },
+   {
+    "path": "Interior/BoardGreen/BoardGreen_normal.jpg",
+    "sha256": "808102767d1d2eb19cc69532b6f5aca1f57017ebfc2416d981b564b722cb132a",
+    "bytes": 57420
+   }
+  ],
+  "main": "Interior/BoardGreen/BoardGreen.glb",
+  "materials": {
+   "BoardGreen": {
+    "color": "Interior/BoardGreen/BoardGreen_color.jpg",
+    "orm": "Interior/BoardGreen/BoardGreen_orm.jpg",
+    "normal": "Interior/BoardGreen/BoardGreen_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 2048,
+  "triangles": 804,
+  "box_cm": [
+   [
+    -120.5,
+    0.0,
+    -65.0
+   ],
+   [
+    120.5,
+    10.0,
+    61.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/DeskSchool",
+  "kind": "static_mesh",
+  "title": "Desk for two pupils",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us, with the CC0 works Plywood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/DeskSchool/DeskSchool.glb",
+    "sha256": "0043983588c3357b11d8ab05f9e3831e0dc0dc61d2dd7ef5261fad1d03044e46",
+    "bytes": 64980
+   },
+   {
+    "path": "Interior/DeskSchool/DeskSchool_color.jpg",
+    "sha256": "4a4f53a2b0a51941593e1c72bb35d21135c5b85701b6f278908cb7d9d9faf856",
+    "bytes": 88239
+   },
+   {
+    "path": "Interior/DeskSchool/DeskSchool_orm.jpg",
+    "sha256": "daad133f8f07bb60c68ccc8041e87f23f8096ca6cfdb305091ea6509e8d73166",
+    "bytes": 26926
+   },
+   {
+    "path": "Interior/DeskSchool/DeskSchool_normal.jpg",
+    "sha256": "879d800c9526471a338983390ec8995810e3c1a3dcdb5ba60ed261d8b4583782",
+    "bytes": 39714
+   }
+  ],
+  "main": "Interior/DeskSchool/DeskSchool.glb",
+  "materials": {
+   "DeskSchool": {
+    "color": "Interior/DeskSchool/DeskSchool_color.jpg",
+    "orm": "Interior/DeskSchool/DeskSchool_orm.jpg",
+    "normal": "Interior/DeskSchool/DeskSchool_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1624,
+  "box_cm": [
+   [
+    -65.0,
+    -26.0,
+    0.0
+   ],
+   [
+    65.0,
+    26.0,
+    74.7
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Wood",
+     [
+      -65.0,
+      -26.0,
+      71.0
+     ],
+     [
+      65.0,
+      26.0,
+      74.0
+     ]
+    ],
+    [
+     "Wood",
+     [
+      -60.0,
+      -21.0,
+      58.0
+     ],
+     [
+      60.0,
+      14.0,
+      59.0
+     ]
+    ]
+   ],
+   "sight": 4500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Globe",
+  "kind": "static_mesh",
+  "title": "Globe",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us, with the CC0 works Plywood from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/Globe/Globe.glb",
+    "sha256": "cebeec33b36da2f1188d8b20b5f2094d803a0a9b24c56560b45cb3480be069c9",
+    "bytes": 77460
+   },
+   {
+    "path": "Interior/Globe/Globe_color.jpg",
+    "sha256": "f1190d2321258540e3f180f5fe27f51f237d2876713e515394b0346a99def609",
+    "bytes": 41080
+   },
+   {
+    "path": "Interior/Globe/Globe_orm.jpg",
+    "sha256": "06fa0d8a490601fc8ecf6490005d034df03e0f1af588f55227127de3b8efa626",
+    "bytes": 13981
+   },
+   {
+    "path": "Interior/Globe/Globe_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/Globe/Globe.glb",
+  "materials": {
+   "Globe": {
+    "color": "Interior/Globe/Globe_color.jpg",
+    "orm": "Interior/Globe/Globe_orm.jpg",
+    "normal": "Interior/Globe/Globe_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 2340,
+  "box_cm": [
+   [
+    -13.0,
+    -13.0,
+    0.0
+   ],
+   [
+    14.5,
+    13.0,
+    34.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterHello",
+  "kind": "static_mesh",
+  "title": "Poster: good evening",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PosterHello/PosterHello.glb",
+    "sha256": "bd1515f1dc305c86dd4c781b07ac33b746a3659f2095476cc12c18cdfc1c91a0",
+    "bytes": 7672
+   },
+   {
+    "path": "Interior/PosterHello/PosterHello_color.jpg",
+    "sha256": "2bad96a59eb13aab84f713a96f9955b480de56979ee944826f6bd78998e521d2",
+    "bytes": 67729
+   },
+   {
+    "path": "Interior/PosterHello/PosterHello_orm.jpg",
+    "sha256": "09bf7cd88a63a12af6d752bfb97dd7a82d390829011eaf688c104dae9439306d",
+    "bytes": 19228
+   },
+   {
+    "path": "Interior/PosterHello/PosterHello_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/PosterHello/PosterHello.glb",
+  "materials": {
+   "PosterHello": {
+    "color": "Interior/PosterHello/PosterHello_color.jpg",
+    "orm": "Interior/PosterHello/PosterHello_orm.jpg",
+    "normal": "Interior/PosterHello/PosterHello_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 148,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    -42.0
+   ],
+   [
+    30.0,
+    0.9,
+    42.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/PosterVerbs",
+  "kind": "static_mesh",
+  "title": "Poster: verbs",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/PosterVerbs/PosterVerbs.glb",
+    "sha256": "a25e35b163680817c35854e39a4634e3d9ad9f5ce9b90417784e1b5170541aba",
+    "bytes": 7672
+   },
+   {
+    "path": "Interior/PosterVerbs/PosterVerbs_color.jpg",
+    "sha256": "93cb11c670b41ae151fc85c1595061d44c2f1bce70ab29e01e6b9f484926486b",
+    "bytes": 59765
+   },
+   {
+    "path": "Interior/PosterVerbs/PosterVerbs_orm.jpg",
+    "sha256": "09bf7cd88a63a12af6d752bfb97dd7a82d390829011eaf688c104dae9439306d",
+    "bytes": 19228
+   },
+   {
+    "path": "Interior/PosterVerbs/PosterVerbs_normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   }
+  ],
+  "main": "Interior/PosterVerbs/PosterVerbs.glb",
+  "materials": {
+   "PosterVerbs": {
+    "color": "Interior/PosterVerbs/PosterVerbs_color.jpg",
+    "orm": "Interior/PosterVerbs/PosterVerbs_orm.jpg",
+    "normal": "Interior/PosterVerbs/PosterVerbs_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0
+  ],
+  "max_texture": 512,
+  "triangles": 148,
+  "box_cm": [
+   [
+    -30.0,
+    0.0,
+    -42.0
+   ],
+   [
+    30.0,
+    0.9,
+    42.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2900,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SchoolDrift",
+  "kind": "static_mesh",
+  "title": "Exercise books and pencils that slid to a wall",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SchoolDrift/SchoolDrift.glb",
+    "sha256": "a9b2d59da746003d602db96292a5922464b500089ae1ed4065bd53ba323fb29f",
+    "bytes": 183216
+   },
+   {
+    "path": "Interior/SchoolDrift/SchoolDrift_color.jpg",
+    "sha256": "046f28007dad67c745f3ef37be71ac8b7def6ee566257b93a40241c0ccd765ec",
+    "bytes": 82658
+   },
+   {
+    "path": "Interior/SchoolDrift/SchoolDrift_orm.jpg",
+    "sha256": "7452422236843e1e49fc69a700ed3e06d237c79ed0d8b9ecdda4bfee17a2a0ee",
+    "bytes": 38222
+   },
+   {
+    "path": "Interior/SchoolDrift/SchoolDrift_normal.jpg",
+    "sha256": "52c58481770407b6da767937992fcbeab2a5d38342c181f147f2f78dfe58b382",
+    "bytes": 44339
+   }
+  ],
+  "main": "Interior/SchoolDrift/SchoolDrift.glb",
+  "materials": {
+   "SchoolDrift": {
+    "color": "Interior/SchoolDrift/SchoolDrift_color.jpg",
+    "orm": "Interior/SchoolDrift/SchoolDrift_orm.jpg",
+    "normal": "Interior/SchoolDrift/SchoolDrift_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 3928,
+  "box_cm": [
+   [
+    -89.7,
+    -2.9,
+    -0.8
+   ],
+   [
+    91.5,
+    63.2,
+    8.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 6000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TvCart",
+  "kind": "static_mesh",
+  "title": "Television on a trolley",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/school_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/TvCart/TvCart.glb",
+    "sha256": "5844473a6e6075e0983e26ac278d4a1a584b39e67b6dddd62f804068cc58a1f1",
+    "bytes": 75088
+   },
+   {
+    "path": "Interior/TvCart/TvCart_color.jpg",
+    "sha256": "69cfbdc0bed1d54ca92640ee0b22dfdd2c8a87e40eed787dd431c212c894c23c",
+    "bytes": 48153
+   },
+   {
+    "path": "Interior/TvCart/TvCart_orm.jpg",
+    "sha256": "40fe9ebad022a7e64847d47a0b843af02f8a792270b7585b9f6c89ff307f3446",
+    "bytes": 49300
+   },
+   {
+    "path": "Interior/TvCart/TvCart_normal.jpg",
+    "sha256": "cf2c02610a22903f432ae57c305e29d962a234f4166a9468ad348c53ab9a05a6",
+    "bytes": 217802
+   }
+  ],
+  "main": "Interior/TvCart/TvCart.glb",
+  "materials": {
+   "TvCart": {
+    "color": "Interior/TvCart/TvCart_color.jpg",
+    "orm": "Interior/TvCart/TvCart_orm.jpg",
+    "normal": "Interior/TvCart/TvCart_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1950,
+  "box_cm": [
+   [
+    -35.0,
+    -25.9,
+    0.0
+   ],
+   [
+    35.0,
+    25.9,
+    158.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "Steel",
+     [
+      -32.0,
+      -24.0,
+      112.0
+     ],
+     [
+      32.0,
+      22.0,
+      158.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35.0,
+      -25.0,
+      72.0
+     ],
+     [
+      35.0,
+      25.0,
+      84.0
+     ]
+    ],
+    [
+     "Steel",
+     [
+      -35.0,
+      -25.0,
+      20.0
+     ],
+     [
+      35.0,
+      25.0,
+      25.0
+     ]
+    ]
+   ],
+   "sight": 5500,
+   "shadow": true
+  }
+ }
+]
