@@ -1195,6 +1195,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 		Near.Edge = Corner.Seen();
 		Near.EyeY = Frame.InverseTransformPosition(Eye).Y;
 		Near.HipY = Near.EyeY + Natural(0.0).Y;
+		Near.DrawnY = GunInBody().Grip.y;
 		Near.ReachCm = Carry.x + Shown.MuzzleForwardCm + 4.0;
 		FHitResult Ahead;
 		const FVector From = Eye + FVector(0.0, 0.0, Natural(Share).Z);
@@ -1279,6 +1280,7 @@ void APeakCharacter::UpdateWeapon(double DeltaSeconds, const Function& Condition
 	Now.AtEdge = CornerWay.AtEdge;
 	Now.Calm = bStill && !Intent.bRound;
 	Now.Low = IsPlayerControlled() && Ready.MuzzleDown();
+	Now.OpenSide = Corner.Seen().Side;
 	Now.UnderEye = Ready.UnderEye();
 	Now.Carried = bCarried;
 	Now.Haste = IsPlayerControlled() ? Ready.Haste() : 1.0;

@@ -148,6 +148,7 @@ struct Carrier
 		low.Edge = Peek.Seen();
 		low.EyeY = eye.y;
 		low.HipY = eye.y + natural(0.0);
+		low.DrawnY = Grip.y;
 		low.ReachCm = carry.x + spec.MuzzleForwardCm + 4.0;
 		low.EyeFreeCm = Around(eye + Vec3{0, 0, canted.Turn(carry).z}, canted.X, low.ReachCm + CornerCarry::SeesCm);
 		low.OverFreeCm = Around(eye + Vec3{0, 0, LowReady::Over}, canted.X, low.ReachCm);
@@ -186,6 +187,7 @@ struct Carrier
 		now.FreeCm = Way.RoomCm;
 		now.AtEdge = Way.AtEdge;
 		now.Low = Ready.MuzzleDown();
+		now.OpenSide = Peek.Seen().Side;
 		now.UnderEye = Ready.UnderEye();
 		now.Carried = carried;
 		now.Haste = Ready.Haste();
