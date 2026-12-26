@@ -378,6 +378,7 @@ public:
 		CutCorners();
 		BuildShells();
 		OpenAlder();
+		BuildAlderLift();
 		CoverTowers();
 		LinkNavigation();
 		KeepFiresOffRoutes();
@@ -603,7 +604,8 @@ private:
 	/** Two lifts go up and down Birch, side by side in one shaft beside the landing of the second stair. */
 	static constexpr bool IsLiftTile(Region where, int k, int i, int j) { return where == Region::Birch && k < BirchStoreys && i == Tiles - 1 && j == Tiles - 1; }
 public:
-	static bool InLiftShaft(Region where, int k, const Vec3& p) { return where == Region::Birch && k < BirchStoreys && p.x > LiftWell::West - 26 && p.y > LiftWell::Front - 7; }
+	static constexpr int AlderLiftTop = 10, AlderLiftLow = 7;
+	static bool InLiftShaft(Region where, int k, const Vec3& p) { return (where == Region::Birch ? k < BirchStoreys : where == Region::Alder && k >= AlderLiftLow && k <= AlderLiftTop) && p.x > LiftWell::West - 26 && p.y > LiftWell::Front - 7; }
 private:
 	/** Tiles that join both stairs, the bridges and the wreck. Damage never removes them. */
 	static bool IsProtected(int i, int j)
@@ -5869,7 +5871,9 @@ private:
 
 	// Outdoors, in StreetLayout.h
 	void TearOpen(); // in TornLayout.h
-	void BuildLifts(); // in LiftLayout.h
+	void BuildLifts(); // in LiftLayout.h, as far as BuildAlderLift
+	void WallLift(Region where, int k, const double (&open)[2], const bool (&opens)[2], bool bWell);
+	void BuildAlderLift();
 	void TakeBent(int k, BentRoom& room); // in BentLayout.h
 	void AddBentRoom(int k, const BentRoom& s, RoomKit& kit, uint64_t seed);
 	void BuildTiltedFlats();
