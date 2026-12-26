@@ -42,6 +42,8 @@ inline void CityLayout::BuildTopStoreys()
 	AddWall(g, false, 0, -390, 380, {{-160, 210}, {200, 200}});
 	AddWall(g, true, 0, 400, 1175, {{800, 220}});
 	AddWall(g, false, 400, -1175, 400, {{-900, 220}, {-200, 210}});
+	RoomKit radio = KitFor(Region::Wreck, 20);
+	Rooms::FurnishCedar20(radio);
 	WalkTilted(20);
 
 	// One comes up at +x and goes on at -x. The corner between is another way: from 20 down past here to the far side of 18.
@@ -51,6 +53,8 @@ inline void CityLayout::BuildTopStoreys()
 	AddWall(g, false, -394, -390, 800);
 	AddWall(g, true, -390, -394, 1175, {{200, 210}, {800, 220}});
 	AddWall(g, false, 420, -384, 394, {{0, 210}});
+	RoomKit flats = KitFor(Region::Wreck, 19);
+	Rooms::FurnishCedar19(flats);
 	WalkTilted(19);
 
 	// Birch ends here, and fire lies between where one comes in and the hole on the other side.
@@ -63,7 +67,11 @@ inline void CityLayout::BuildTopStoreys()
 	AddFire(g.ToWorld({330, 830, 0}), 60);
 	AddWall(g, true, -390, 0, 1175, {{250, 210}, {900, 220}});
 	AddWall(g, false, 400, -384, 394, {{-150, 210}});
+	RoomKit insurance = KitFor(Region::Wreck, 18);
+	Rooms::FurnishCedar18(insurance);
 	WalkTilted(18);
+	RoomKit rebuilt = KitFor(Region::Wreck, 17);
+	Rooms::FurnishCedar17(rebuilt);
 	WalkTilted(17);
 
 	// 16: a school. Two passages and three classrooms, one of which lost its outer wall.
