@@ -127,6 +127,11 @@ public:
 	/** The mouse pointer in the menu: pixels at 1080, from the middle and from the top. Only while the mouse is used. */
 	bool IsPointerVisible() const { return bPointer; }
 	FVector2D GetPointer() const { return Pointer; }
+	int32 GetMenuRow() const { return MenuRow; }
+	/** How far the hands lean on the start screen, -1 to 1. */
+	double GetTrialLean() const { return TrialLeanDeg / PeakCore::LeanPose::FullLeanDeg; }
+	/** Play is pressed, and the threads of the start screen come together. */
+	bool IsWaitingToPlay() const { return bWantsToPlay; }
 	int32 GetFirstCredit() const { return FirstCredit; }
 	/** Whoever draws them knows how many lines they take. */
 	void SetCreditRows(int32 Count) { CreditRows = Count; }
@@ -208,7 +213,7 @@ private:
 	/** The start screen: the burning city from above the roofs, which leans with the hands. */
 	void UpdateTitle(double DeltaSeconds);
 	void StartPlaying();
-	bool bWantsToPlay = false; // has pressed Play while shaders were still being prepared
+	bool bWantsToPlay = false; // has pressed Play, but the threads still come together or shaders are being prepared
 	double WaitedToPlay = 0.0;
 	void StartOver(bool bAtOnce);
 	/** In the menu the hands may show what they would do in the game. */

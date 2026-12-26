@@ -34,7 +34,7 @@ struct SoundBank
 	Clips Slips, Snaps; // a sole slipping on a slope, and a slab that gives a little under a boot. Empty without recordings
 	Clips LiftPulls, LiftStops;
 	Clips GuardVolleys, InvaderVolleys; // of the other fight, with the hall they stand in
-	RoomAnswer Answers[Rooms]; // ready after Load
+	RoomAnswer Answers[Rooms]; // ready after Load, because the other fight already stands in one
 	std::vector<int16_t> WindPair, CityPair; // loops, left and right by turns
 	Clips Breaths[2][Efforts]; // in, out
 	Synth::Clip Thud, Ringing, Music, Heart, Fire, Hum, Tinnitus;
@@ -91,25 +91,18 @@ struct SoundBank
 		{
 			to[0] = read(name + "_L");
 			to[1] = read(name + "_R");
-			const bool both = !to[0].empty() && !to[1].empty();
-			count += both ? 2 : 0;
-			return both;
+			count += !to[0].empty() && !to[1].empty() ? 2 : 0;
 		};
 		pair(RecordedWind, "Wind");
 		pair(RecordedCity, "City");
-		static constexpr const char* RoomNames[] = {"Closet", "Room", "Corridor", "Hall", "Stairwell"};
-		for (int room = 0; room < Rooms; ++room)
-		{
-			const RoomKind kind = static_cast<RoomKind>(room);
-			Synth::Clip ears[2];
-			const bool measured = room < static_cast<int>(std::size(RoomNames)) && pair(ears, std::string("Room_") + RoomNames[room]);
-			const RoomAnswer& stairs = Answers[static_cast<int>(RoomKind::Stairwell)]; // comes before the shaft
-			Answers[room] = measured ? RoomAnswer::Measured(ears[0], ears[1]) : kind == RoomKind::Shaft ? RoomAnswer::Shaft(stairs) : RoomAnswer::Computed(kind);
-		}
 		takes(Slips, "Slip");
 		takes(Snaps, "Crack");
 		takes(LiftPulls, "LiftPull");
 		takes(LiftStops, "LiftStop");
+		for (int room = 0; room < Rooms; ++room)
+		{
+			Answers[room] = RoomAnswer::Of(static_cast<RoomKind>(room));
+		}
 		return count;
 	}
 

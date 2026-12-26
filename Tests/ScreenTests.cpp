@@ -30,7 +30,7 @@ double Rule(const std::string& words, double size, Face weight)
 	{
 		wide += std::string("iIl.,:;'|![]()").find(c) != std::string::npos ? 0.26 : c >= 'A' && c <= 'Z' ? 0.62 : c == 'm' || c == 'w' ? 0.78 : 0.51;
 	}
-	return wide * size * 0.86 * (weight == Face::Bold ? 1.04 : 1.0);
+	return wide * size * 0.86 * (weight == Face::Bold ? 1.04 : weight == Face::Tall ? 0.72 : 1.0);
 }
 
 const HandsOn AllHands[] = {
@@ -54,6 +54,8 @@ Screens::MenuView View(MenuPage page, bool title, const HandsOn& hands)
 	static_assert(std::size(names) == static_cast<size_t>(MenuItem::Count));
 	Screens::MenuView view;
 	view.Title = title;
+	view.Lights = title;
+	view.Accent = title ? Tint::Of(255, 176, 120) : Screens::Ink;
 	view.Hands = hands;
 	view.Device = hands.Phone ? "Phone: gyro and buttons" : hands.Pad == InputDevice::SonyPad ? "DualSense, gyro on" : "Keyboard and mouse";
 	view.Heading = page == MenuPage::Aim ? "Sensitivity and gyro" : page == MenuPage::Picture ? "Picture and sound" : "";

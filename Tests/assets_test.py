@@ -378,7 +378,7 @@ class Importer(unittest.TestCase):
 
     def test_manifests_fit_the_importer(self):
         for entry in fetch.entries():
-            if entry["kind"] in ("motion", "sound"):  # only for the credits, the importer passes it over
+            if entry["kind"] == "motion":  # only for the credits, the importer passes it over
                 self.assertEqual(entry["files"], [], entry["id"])
                 continue
             self.assertIn(entry["kind"], self.importer.IMPORTERS, entry["id"])

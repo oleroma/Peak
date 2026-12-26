@@ -93,20 +93,84 @@ struct MenuView
 	std::string Note;     // about the chosen line
 	std::vector<MenuLine> Lines;
 	int Chosen = 0;
-	bool Title = false;   // the start screen, with the city behind it
+	bool Title = false;   // the start screen
+	bool Lights = false; // LightArt.h is behind it and writes the title itself
+	Tint Accent = Ink;    // of the chosen line on the first page: the colour of the lights
 	HandsOn Hands;
 	std::string Device;   // what is connected
 	bool Trial = false;   // shows what the hands do now
 	double TrialLean = 0.0, TrialX = 0.0, TrialY = 0.0; // -1 to 1
 };
 
-inline void DrawName(Sheet& sheet, double x, double y, double size, const Tint& ink)
+/** Capitals with air between them. Returns how wide they are, and draws nothing without ink. */
+inline double Spaced(Sheet& sheet, const std::string& words, double x, double y, double size, const Tint& ink, double air)
 {
 	double at = x;
-	for (const char* letter : {"O", "F", "F", " ", "K", "I", "L", "T", "E", "R"})
+	for (const char raw : words)
 	{
-		at += letter[0] == ' ' ? size * 0.22 : sheet.Write(letter, at, y, size, ink, 0.0, Face::Bold) + size * 0.045;
+		const char letter = raw >= 'a' && raw <= 'z' ? static_cast<char>(raw - 'a' + 'A') : raw;
+		at += letter == ' ' ? size * 0.3 : sheet.Write(std::string(1, letter), at, y, size, ink, 0.0, Face::Tall) + size * air;
 	}
+	return at - x - size * air;
+}
+
+/** Where the title stands on the start screen, for LightArt.h too. */
+constexpr double TitleTop = 196.0, TitleHigh = 190.0;
+constexpr double HomeTop = 474.0, HomeRow = 62.0;
+
+/** The start screen and the pause: everything in the middle, one under the other, and nothing around it. */
+inline void DrawHome(Sheet& sheet, const MenuView& view)
+{
+	const double middle = sheet.Width * 0.5, text = 41.0, air = 0.1;
+	const auto centred = [&](const std::string& words, double y, double size, const Tint& ink, double space)
+	{
+		const double wide = Spaced(sheet, words, 0.0, 0.0, size, Tint{0, 0, 0, 0}, space);
+		Spaced(sheet, words, middle - wide * 0.5, y, size, ink, space);
+		return wide;
+	};
+	if (!view.Title)
+	{
+		sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(0.74));
+	}
+	if (!view.Lights)
+	{
+		centred("Off Kilter", TitleTop + 20.0, 150.0, Ink, 0.07);
+	}
+	const double room = Sheet::Height - HomeTop - Margin * 2.0 - 60.0, row = std::min(HomeRow, room / std::max<double>(1.0, static_cast<double>(view.Lines.size())));
+	double y = HomeTop;
+	for (size_t n = 0; n < view.Lines.size(); ++n, y += row)
+	{
+		const MenuLine& line = view.Lines[n];
+		const bool chosen = static_cast<int>(n) == view.Chosen;
+		const double size = chosen ? text * 1.12 : text, top = y + (row - size) * 0.5 - size * 0.07; // its letters sit low in their line
+		const double wide = centred(line.Label, top, size, chosen ? view.Accent : line.Off ? Quiet.Faded(0.5) : Quiet, air);
+		if (chosen)
+		{
+			// A line of light on either side of it.
+			for (const double side : {-1.0, 1.0})
+			{
+				sheet.Box(middle + side * (wide * 0.5 + 30.0) - 1.0, y + 5.0, 2.0, row - 10.0, view.Accent.Faded(0.9));
+			}
+		}
+		if (!line.Value.empty())
+		{
+			sheet.Write(line.Value, middle + wide * 0.5 + 52.0, y + (row - 26.0) * 0.5, 26.0, Ink);
+		}
+		sheet.Spots.push_back({middle - 310.0, y, 620.0, row, static_cast<int>(n), 0.0, 0.0});
+	}
+	const double keys = Sheet::Height - Margin - Smallest;
+	if (!view.Note.empty())
+	{
+		const std::vector<std::string> lines = sheet.Wrap(view.Note, 25.0, std::min(1100.0, sheet.Width - 4.0 * Margin));
+		double at = keys - 26.0 - 32.0 * static_cast<double>(lines.size());
+		for (const std::string& line : lines)
+		{
+			sheet.Write(line, middle, at, 25.0, Ink, 0.5);
+			at += 32.0;
+		}
+	}
+	WriteKeys(sheet, Prompted("{choose} Choose   {press} Open", view.Hands), Margin, keys, Smallest, Quiet.Faded(0.8));
+	sheet.Write(view.Device, sheet.Width - Margin, keys, Smallest, Quiet.Faded(0.8), 1.0);
 }
 
 inline void DrawBottomKeys(Sheet& sheet, const std::string& keys, double x, const HandsOn& hands)
@@ -136,36 +200,18 @@ inline void DrawTrial(Sheet& sheet, const MenuView& view, double x, double y, do
 
 inline void DrawMenu(Sheet& sheet, const MenuView& view)
 {
-	const bool home = view.Heading.empty();
-	const double left = Margin * 2.0, wide = home ? 620.0 : 880.0;
-	if (!view.Title)
+	if (view.Heading.empty())
 	{
-		sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(home ? 0.42 : 0.62));
+		DrawHome(sheet, view);
+		return;
 	}
-	else if (!home)
-	{
-		sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(0.45));
-	}
-	sheet.Shade(0.0, 0.0, home ? sheet.Width * 0.62 : sheet.Width * 0.9, Sheet::Height, Night.Faded(0.93), 1, 0);
+	const double left = Margin * 2.0, wide = 880.0, text = 25.0;
+	sheet.Box(0.0, 0.0, sheet.Width, Sheet::Height, Night.Faded(view.Title ? 0.45 : 0.62));
+	sheet.Shade(0.0, 0.0, sheet.Width * 0.9, Sheet::Height, Night.Faded(0.93), 1, 0);
+	double y = 178.0;
+	sheet.Write(view.Heading, left, 74.0, 52.0, Ink, 0.0, Face::Bold);
+	sheet.Box(left, 142.0, 48.0, 4.0, Ember);
 
-	if (home)
-	{
-		sheet.Shade(0.0, 0.0, sheet.Width * 0.5, Sheet::Height, Night.Faded(0.85), 1, 0); // lit windows may be behind the words
-	}
-
-	double y = home ? 330.0 : 178.0;
-	if (home)
-	{
-		DrawName(sheet, left - 6.0, 118.0, 150.0, Ink);
-		sheet.Box(left, 288.0, 64.0, 4.0, Ember);
-	}
-	else
-	{
-		sheet.Write(view.Heading, left, 74.0, 52.0, Ink, 0.0, Face::Bold);
-		sheet.Box(left, 142.0, 48.0, 4.0, Ember);
-	}
-
-	const double text = home ? 36.0 : 25.0;
 	// Long pages move closer together instead of leaving the screen.
 	double headings = 0.0;
 	for (const MenuLine& line : view.Lines)
@@ -173,7 +219,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		headings += line.Heading.empty() ? 0.0 : line.Heading == " " ? 14.0 : 46.0;
 	}
 	const double room = Sheet::Height - y - Margin * 2.0 - 100.0 - headings;
-	const double row = std::min(home ? 60.0 : 46.0, room / std::max<double>(1.0, static_cast<double>(view.Lines.size())));
+	const double row = std::min(46.0, room / std::max<double>(1.0, static_cast<double>(view.Lines.size())));
 	for (size_t n = 0; n < view.Lines.size(); ++n)
 	{
 		const MenuLine& line = view.Lines[n];
@@ -191,11 +237,11 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 		const double middle = y + row * 0.5, words = middle - text * 0.5;
 		if (chosen)
 		{
-			sheet.Box(left - 22.0, y, home ? wide : wide + 44.0, row, Tint{1, 1, 1, 0.07});
+			sheet.Box(left - 22.0, y, wide + 44.0, row, Tint{1, 1, 1, 0.07});
 			sheet.Box(left - 22.0, y, 4.0, row, Ember);
 		}
-		sheet.Write(line.Label, left, words, text, ink, 0.0, chosen && home ? Face::Bold : Face::Regular);
-		Spot spot{left - 22.0, y, home ? wide : wide + 44.0, row, static_cast<int>(n), 0.0, 0.0};
+		sheet.Write(line.Label, left, words, text, ink);
+		Spot spot{left - 22.0, y, wide + 44.0, row, static_cast<int>(n), 0.0, 0.0};
 		const double right = left + wide;
 		if (line.Share >= 0.0)
 		{
@@ -243,11 +289,7 @@ inline void DrawMenu(Sheet& sheet, const MenuView& view)
 			at += 32.0;
 		}
 	}
-	DrawBottomKeys(sheet, home ? "{choose} Choose   {press} Open" : "{choose} Choose   {change} Change   {press} Press   {back} Back", left, view.Hands);
-	if (home)
-	{
-		sheet.Write(view.Device, sheet.Width - Margin, Sheet::Height - Margin - Smallest, Smallest, Quiet, 1.0);
-	}
+	DrawBottomKeys(sheet, "{choose} Choose   {change} Change   {press} Press   {back} Back", left, view.Hands);
 }
 
 /** What the controller in the hands can do, and nothing about the others. */

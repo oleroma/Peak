@@ -426,7 +426,7 @@ static void TestRecorded(const SoundBank& bank, int count)
 	{
 		return;
 	}
-	EXPECT(count == 279);
+	EXPECT(count == 269);
 	// The softest and the loudest take in dB: a man must not seem to jump nearer and further with every step or call.
 	const auto span = [](const std::vector<Synth::Clip>& takes)
 	{
@@ -636,9 +636,45 @@ static void TestEcho()
 	EXPECT(worst < 8.0);
 	EXPECT(Echo::Fold({}, room).Samples.empty() && Echo::Fold(dry, {}).Samples.empty() && Echo::Fold(Synth::Clip(500, 0), room).Samples.empty());
 
-	// Without the measured rooms there are computed ones, and a shaft answers for longer than the stairs beside it.
-	const RoomAnswer stairs = RoomAnswer::Computed(RoomKind::Stairwell), shaft = RoomAnswer::Shaft(stairs);
-	EXPECT(stairs.Left != stairs.Right && shaft.Left.size() > stairs.Left.size() + static_cast<size_t>(Synth::Rate) * 4 / 10);
+	// Rooms fall silent as fast as they should, each ear hears its own, and a shaft answers for longer than the stairs beside it.
+	const auto falls = [](const std::vector<float>& ear)
+	{
+		double all = 0.0, left = 0.0;
+		for (const float v : ear)
+		{
+			all += static_cast<double>(v) * v;
+		}
+		left = all;
+		double first = 0.0;
+		for (size_t n = 0; n < ear.size(); ++n)
+		{
+			left -= static_cast<double>(ear[n]) * ear[n];
+			const double db = 10.0 * std::log10(std::max(left, 1e-12) / all);
+			first = db > -5.0 ? static_cast<double>(n) : first;
+			if (db < -25.0)
+			{
+				return 3.0 * (static_cast<double>(n) - first) / Synth::Rate; // from 20 dB on to 60
+			}
+		}
+		return 0.0;
+	};
+	struct Fall { RoomKind Room; double Least, Most; };
+	for (const Fall& wanted : {Fall{RoomKind::Closet, 0.2, 0.4}, Fall{RoomKind::Room, 0.4, 0.6}, Fall{RoomKind::Corridor, 0.8, 1.2}, Fall{RoomKind::Hall, 1.0, 1.5}, Fall{RoomKind::Stairwell, 2.0, 3.0}})
+	{
+		const RoomAnswer answer = RoomAnswer::Of(wanted.Room);
+		const double left = falls(answer.Left), right = falls(answer.Right);
+		std::printf("  room %d: silent after %.2f and %.2f s\n", static_cast<int>(wanted.Room), left, right);
+		EXPECT(left > wanted.Least && left < wanted.Most && right > wanted.Least && right < wanted.Most);
+		double both = 0.0, l = 0.0, r = 0.0;
+		for (size_t n = 0; n < answer.Left.size(); ++n)
+		{
+			both += static_cast<double>(answer.Left[n]) * answer.Right[n];
+			l += static_cast<double>(answer.Left[n]) * answer.Left[n];
+			r += static_cast<double>(answer.Right[n]) * answer.Right[n];
+		}
+		EXPECT(both < 0.6 * std::sqrt(l * r) && std::sqrt(0.5 * (l + r)) < 1.01 && std::sqrt(0.5 * (l + r)) > 0.3);
+	}
+	EXPECT(RoomAnswer::Of(RoomKind::Shaft).Left.size() > RoomAnswer::Of(RoomKind::Stairwell).Left.size() + static_cast<size_t>(Synth::Rate) * 4 / 10);
 }
 
 /** The company's guards against the invaders: as loud as the story has it, and silent where it is. */

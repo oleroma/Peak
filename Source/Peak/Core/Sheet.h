@@ -25,7 +25,8 @@ struct Tint
 	}
 };
 
-enum class Face : uint8_t { Regular, Light, Bold };
+/** Tall is narrow and high, for the start screen and the pause. */
+enum class Face : uint8_t { Regular, Light, Bold, Tall };
 
 /** One thing on the sheet. Without words it is a filled box. */
 struct Mark
