@@ -304,6 +304,71 @@ static void TestMadeMovement()
 	}
 }
 
+/** Over a low wall: nothing of him goes through it, the hand lies on it, and he runs on. */
+static void TestVault()
+{
+	for (const double high : {55.0, 78.0, 105.0})
+	{
+		for (const double side : {1.0, -1.0})
+		{
+			Walk he;
+			he.In.Carry = 1.0;
+			he.In.Side = side;
+			he.Go(1.0, {250, 0, 0}, 0, Flat);
+			LowWall wall;
+			wall.Middle = he.In.Position + Vec3{Vaulting::Run, 10, 0};
+			wall.High = high;
+			constexpr double Deep = 40.0;
+			Vaulting over;
+			EXPECT(over.Begin(All, wall, he.In.Position, 250.0));
+			he.In.Over = &over;
+			double deepest = 1e9, hand = 0.0, jumps = 0.0;
+			int free = side > 0.0 ? 0 : 1, leant = 0;
+			Vec3 toes[2];
+			for (int i = 0; over.Is(); ++i)
+			{
+				over.Update(he.Dt);
+				const Vec3 place = over.Place();
+				jumps = std::max(jumps, Length(place - he.In.Position));
+				he.In.Position = place;
+				he.In.Velocity = he.In.Wants = over.Velocity();
+				he.In.FaceDeg = over.YawDeg();
+				he.Moves.Update(he.Pose, he.In, he.Dt, Flat);
+				he.Look(Flat);
+				for (int k = 0; k < 2; ++k)
+				{
+					const int ball = k == 0 ? TakeJoints::LeftToes : TakeJoints::RightToes;
+					for (const int joint : {ball, ball - 1})
+					{
+						const Vec3 at = he.World(he.Moves.PlaceOf(joint));
+						const double sole = joint == ball ? 4.0 : 10.0;
+						deepest = std::fabs(at.x - wall.Middle.x) < Deep * .5 ? std::min(deepest, at.z - sole - high) : deepest;
+					}
+					const Vec3 at = he.World(he.Moves.PlaceOf(ball));
+					jumps = i > 0 ? std::max(jumps, Length(at - toes[k])) : jumps;
+					toes[k] = at;
+				}
+				if (over.Leans() > .99)
+				{
+					const Vec3 wrist = he.World(he.Pose.Bones.FreeHand[free].Origin);
+					hand = std::max(hand, std::fabs(wrist.z - high - 5.0));
+					++leant;
+				}
+			}
+			he.In.Over = nullptr;
+			he.Go(1.0, {250, 0, 0}, 0, Flat);
+			std::printf("  wall of %.0f cm, gun %s: soles %.1f cm over it at least, hand %.1f cm off, furthest in a frame %.1f cm, hips %.1f g\n", high, side > 0.0 ? "right" : "left", deepest, hand, jumps, he.Shook);
+			EXPECT(deepest > -2.0);
+			EXPECT(leant > 10 && hand < 4.0);
+			EXPECT(jumps < 18.0);
+			EXPECT(he.Shook < 9.0);
+			EXPECT(he.Broken < .5 && he.Backwards < .0);
+			EXPECT(he.Lowest > 3.0);
+			EXPECT(he.In.Position.x > wall.Middle.x + 200.0);
+		}
+	}
+}
+
 int main()
 {
 	if (!Load())
@@ -317,6 +382,7 @@ int main()
 	TestAimAndLean();
 	TestLeansIntoStairs();
 	TestMadeMovement();
+	TestVault();
 	std::printf(Failures ? "%d FAILED\n" : "all good\n", Failures);
 	return Failures ? 1 : 0;
 }

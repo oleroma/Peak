@@ -14,6 +14,7 @@
 
 namespace PeakBotDetail
 {
+static PeakCore::TunedSwitch ClimbsWalls{"Invaders", "Climb low walls", true, "Whoever hunts you goes over a low wall or a desk if that is much shorter."};
 constexpr double SearchPace = 0.5;
 constexpr double StoreyHeight = PeakCore::CityLayout::StoreyHeight;
 constexpr double PeekDeg = 32.0;
@@ -131,10 +132,20 @@ void APeakBot::Tick(float DeltaSeconds)
 	const PeakCore::CityLayout& Layout = Mode->City()->Layout();
 	MoveWish = FVector::ZeroVector;
 	double LeanGoal = 0.0;
-	const bool bTreating = CareForSelf(*Me);
+	const bool bClimbing = Me->IsClimbing();
+	const bool bTreating = !bClimbing && CareForSelf(*Me);
+	ClimbNow = INDEX_NONE;
 	if (bTreating)
 	{
 		bExposed = bBursting = false; // the others count who is shooting
+	}
+	else if (bClimbing)
+	{
+		// Both his hands and his legs are busy until he is over it.
+		MoveWish = Stride = ClimbWay * 0.8;
+		StuckAt = PeakBotDetail::FeetOf(*Me);
+		StuckSince = LastWalk = Now;
+		bExposed = bBursting = false;
 	}
 	else if (PeekSide != 0.0)
 	{
@@ -169,8 +180,21 @@ void APeakBot::Tick(float DeltaSeconds)
 		DoRounds(*Me, *Mode);
 	}
 
+	if (ClimbNow != INDEX_NONE)
+	{
+		const PeakCore::LowWall& Wall = Mode->City()->Walls().All()[static_cast<size_t>(ClimbNow)].Wall;
+		if (Me->Climb(Wall))
+		{
+			ClimbWay = Peak::ToUnreal(Wall.Way);
+		}
+		else
+		{
+			ShutWall(ClimbNow);
+		}
+	}
+
 	Aim(*Me, DeltaSeconds);
-	const bool bTrigger = !bTreating && PullTrigger(*Me, *Mode);
+	const bool bTrigger = !bTreating && !Me->IsClimbing() && PullTrigger(*Me, *Mode);
 	bTriggerWasDown = bTrigger;
 	LeanWish.Step(LeanGoal, DeltaSeconds);
 
@@ -185,11 +209,11 @@ void APeakBot::Tick(float DeltaSeconds)
 	Wish.bCrouch = bTreating || Now < CrouchUntil;
 	const bool bRunning = IsRunning(*Me); // nobody sprints with the gun at the eye
 	bGunHidden = HidesGun(*Me);
-	Wish.bAim = !bTreating && !bRunning && !bGunHidden && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Errand != EErrand::Flank && (bSuppress || Now - KnownTime < 4.0)
+	Wish.bAim = !bTreating && !Me->IsClimbing() && !bRunning && !bGunHidden && Enemy.IsValid() && Mood != PeakCore::CrewMood::Suspicious && Errand != EErrand::Flank && (bSuppress || Now - KnownTime < 4.0)
 		&& FVector::DistSquared(Me->GetActorLocation(), Known) > FMath::Square(400.0);
 	Wish.bSprint = bRunning || HasFarToGo();
 	Wish.bTrigger = bTrigger;
-	Wish.bGunUp = !bRunning && !bGunHidden && (bVisible || Mood == PeakCore::CrewMood::Suspicious || PeekSide != 0.0 || (Enemy.IsValid() && Errand != EErrand::Flank)); // whoever may meet somebody at any step
+	Wish.bGunUp = !bRunning && !Me->IsClimbing() && !bGunHidden && (bVisible || Mood == PeakCore::CrewMood::Suspicious || PeekSide != 0.0 || (Enemy.IsValid() && Errand != EErrand::Flank)); // whoever may meet somebody at any step
 	Wish.HandSide = Hands.Update(PeekSide < 0.0 ? -1 : PeekSide > 0.0 ? 1 : 0, bVisible, DeltaSeconds);
 	Wish.bAlert = !PeakCore::IsCalm(Mood);
 	Wish.bFaces = true;
@@ -1099,6 +1123,7 @@ bool APeakBot::LeavesDoorway(const APeakCharacter& Me)
 void APeakBot::ClearRoute()
 {
 	Route.Reset();
+	RouteClimbs.Reset();
 	RouteIndex = 0;
 	RouteGoal = INDEX_NONE;
 	TurnSince = 0.0;
@@ -1133,9 +1158,32 @@ void APeakBot::SetCourse(const APeakCharacter& Me, const PeakCore::CityLayout& L
 		// The nearest node may be behind a wall, so another one gets a try.
 		Start = Links[static_cast<size_t>(FMath::RandRange(0, static_cast<int32>(Links.size()) - 1))];
 	}
-	for (const int Node : Layout.FindPath(Start, Goal))
+	// Who hunts somebody goes over a low wall, unless he is seen on it. On his round he walks round it.
+	const APeakGameMode* const Mode = APeakGameMode::Get(this);
+	if (PeakBotDetail::ClimbsWalls && Mode && Mode->City() && Enemy.IsValid() && !bVisible && Me.Body().GetFunction().Limp <= 0.0)
 	{
-		Route.Add(Peak::ToUnreal(Layout.Nodes[static_cast<size_t>(Node)].Position));
+		const PeakCore::LowWalls& Walls = Mode->City()->Walls();
+		int32 Last = INDEX_NONE;
+		for (const int Node : Walls.FindPath(Start, Goal, [this](int Wall) { return !IsShut(Wall); }))
+		{
+			const int32 Climb = Last != INDEX_NONE ? Walls.Between(Last, Node) : INDEX_NONE;
+			if (Climb != INDEX_NONE)
+			{
+				const PeakCore::LowWalls::Climb& Over = Walls.All()[static_cast<size_t>(Climb)];
+				Route.Add(Peak::ToUnreal(Over.Before));
+				Route.Add(Peak::ToUnreal(Over.After));
+				RouteClimbs.Add({Route.Num() - 1, Climb});
+			}
+			Route.Add(Peak::ToUnreal(Layout.Nodes[static_cast<size_t>(Node)].Position));
+			Last = Node;
+		}
+	}
+	else
+	{
+		for (const int Node : Layout.FindPath(Start, Goal))
+		{
+			Route.Add(Peak::ToUnreal(Layout.Nodes[static_cast<size_t>(Node)].Position));
+		}
 	}
 	if (Route.Num() == 0)
 	{
@@ -1233,7 +1281,7 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 	while (RouteIndex < Route.Num())
 	{
 		const FVector Offset = Route[RouteIndex] - Feet;
-		if (Offset.Size2D() > 60.0 || FMath::Abs(Offset.Z) > 120.0)
+		if (Offset.Size2D() > (ClimbTo(RouteIndex + 1) != INDEX_NONE ? 25.0 : 60.0) || FMath::Abs(Offset.Z) > 120.0)
 		{
 			break;
 		}
@@ -1272,6 +1320,11 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 		bFreshTrail = true;
 		return false;
 	}
+	const int32 Wall = ClimbTo(RouteIndex);
+	if (Wall != INDEX_NONE)
+	{
+		return GoOver(Me, Wall);
+	}
 	const FVector Way = Offset.GetSafeNormal2D();
 	const bool bHurry = bVisible || bRushing || Errand == EErrand::Hide;
 	if (!bHurry && ((!WatchesPlace(Me) && LooksFirst(Way)) || WaitsBehind(Me, Way) || WaitsForFire(Me, Way)))
@@ -1282,6 +1335,96 @@ bool APeakBot::Walk(const APeakCharacter& Me, double Pace)
 	// Slower before a corner and before the end of the way, as anybody has to be who weighs something.
 	const double Full = (IsRunning(Me) || HasFarToGo() ? PeakCore::GuardLegs::Run : PeakCore::GuardLegs::Walk) * FMath::Max(Me.Body().GetFunction().MoveSpeed, 0.1);
 	MoveWish = Way * FMath::Min(Pace, PaceAhead(Feet) / Full);
+	return true;
+}
+
+int32 APeakBot::ClimbTo(int32 Index) const
+{
+	for (const TPair<int32, int32>& Climb : RouteClimbs)
+	{
+		if (Climb.Key == Index)
+		{
+			return Climb.Value;
+		}
+	}
+	return INDEX_NONE;
+}
+
+bool APeakBot::IsShut(int32 Wall) const
+{
+	for (const TPair<int32, double>& Shut : ShutWalls)
+	{
+		if (Shut.Key == Wall && Now < Shut.Value)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void APeakBot::ShutWall(int32 Wall)
+{
+	constexpr double Seconds = 20.0;
+	if (ShutWalls.Num() > 8)
+	{
+		ShutWalls.RemoveAt(0);
+	}
+	ShutWalls.Add({Wall, Now + Seconds});
+	ClearRoute();
+	bFreshTrail = true;
+}
+
+/** The last steps up to a wall. False if he cannot get over it now: then he looks for another way. */
+bool APeakBot::GoOver(const APeakCharacter& Me, int32 Index)
+{
+	const APeakGameMode* const Mode = APeakGameMode::Get(this);
+	const PeakCore::LowWalls::Climb& Climb = Mode->City()->Walls().All()[static_cast<size_t>(Index)];
+	const FVector Way = Peak::ToUnreal(Climb.Wall.Way), Middle = Peak::ToUnreal(Climb.Wall.Middle), After = Peak::ToUnreal(Climb.After), Feet = PeakBotDetail::FeetOf(Me);
+	const double Ahead = FVector::DotProduct(Middle - Feet, Way), Aside = (Middle - Feet - Way * Ahead).Size2D();
+	if (bVisible || Aside > 45.0 || Ahead < PeakCore::Vaulting::Least - 16.0 || Ahead > 350.0)
+	{
+		ShutWall(Index);
+		return false;
+	}
+	const FVector Looks = FRotator(0.0, GetControlRotation().Yaw, 0.0).Vector();
+	if (FVector::DotProduct(Looks, Way) < 0.77)
+	{
+		StuckSince = Now; // turns towards it first
+		MoveWish = FVector::ZeroVector;
+		return true;
+	}
+	MoveWish = Way * 0.8;
+	if (Ahead > PeakCore::Vaulting::Run)
+	{
+		return true;
+	}
+	bool bFree = true;
+	for (const TObjectPtr<APeakCharacter>& Person : Mode->Characters())
+	{
+		if (IsValid(Person) && Person.Get() != &Me && Person->IsActive() && FMath::Abs(Person->GetActorLocation().Z - Me.GetActorLocation().Z) < 200.0)
+		{
+			const FVector To = PeakBotDetail::FeetOf(*Person) - Feet;
+			const double Along = FVector::DotProduct(To, Way);
+			bFree &= Along < -20.0 || Along > Ahead + 200.0 || (To - Way * Along).Size2D() > 75.0;
+		}
+	}
+	// What stands on it or hangs over it is not in the plan of the city.
+	const FVector Side(-Way.Y, Way.X, 0.0);
+	for (const double Across : {-28.0, 0.0, 28.0})
+	{
+		for (const double Up : {14.0, 60.0})
+		{
+			const FVector High = Side * Across + FVector(0.0, 0.0, Climb.Wall.High + Up);
+			bFree = bFree && ClearLine(GetWorld(), Middle - Way * 95.0 + High, Middle + Way * 85.0 + High, &Me);
+		}
+	}
+	bFree = bFree && ClearLine(GetWorld(), After + FVector(0.0, 0.0, 170.0), After + FVector(0.0, 0.0, 30.0), &Me);
+	if (!bFree)
+	{
+		ShutWall(Index);
+		return false;
+	}
+	ClimbNow = Index;
 	return true;
 }
 

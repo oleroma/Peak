@@ -130,14 +130,14 @@ bool FPeakBricks::Build()
 {
 	if (bCard)
 	{
-		const TStrongInterfacePtr<INNERuntimeGPU> Runtime = Card.Pin();
-		const TSharedPtr<UE::NNE::IModelGPU> Made = Runtime.IsValid() ? Runtime->CreateModelGPU(Data) : nullptr;
+		INNERuntimeGPU* const Runtime = Card.Get();
+		const TSharedPtr<UE::NNE::IModelGPU> Made = Runtime ? Runtime->CreateModelGPU(Data) : nullptr;
 		Model = Made ? Made->CreateModelInstanceGPU() : nullptr;
 	}
 	else
 	{
-		const TStrongInterfacePtr<INNERuntimeCPU> Runtime = Processor.Pin();
-		const TSharedPtr<UE::NNE::IModelCPU> Made = Runtime.IsValid() ? Runtime->CreateModelCPU(Data) : nullptr;
+		INNERuntimeCPU* const Runtime = Processor.Get();
+		const TSharedPtr<UE::NNE::IModelCPU> Made = Runtime ? Runtime->CreateModelCPU(Data) : nullptr;
 		Model = Made ? Made->CreateModelInstanceCPU() : nullptr;
 	}
 	if (!Model)

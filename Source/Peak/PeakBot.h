@@ -123,6 +123,11 @@ private:
 	bool HasArrived() const { return Route.Num() > 0 && RouteIndex >= Route.Num(); }
 	void ClearRoute();
 	void Begin(EErrand NewErrand);
+	/** The wall over which he comes to that place of his route, or none. */
+	int32 ClimbTo(int32 Index) const;
+	bool IsShut(int32 Wall) const;
+	void ShutWall(int32 Wall);
+	bool GoOver(const APeakCharacter& Me, int32 Index);
 	bool IsFloorAhead(const APeakCharacter& Me, const FVector& Offset) const;
 	/** Goes through the rooms floor by floor, or keeps up with a partner. */
 	void DoRounds(const APeakCharacter& Me, const APeakGameMode& Mode);
@@ -281,6 +286,10 @@ private:
 
 	EErrand Errand = EErrand::Patrol;
 	TArray<FVector> Route;
+	TArray<TPair<int32, int32>> RouteClimbs;  // places in it to which he climbs, and over which wall
+	TArray<TPair<int32, double>> ShutWalls;   // that he could not get over, and until when he does not try
+	int32 ClimbNow = INDEX_NONE;
+	FVector ClimbWay = FVector::ZeroVector;
 	int32 RouteIndex = 0;
 	int32 RouteGoal = INDEX_NONE;
 	double NextPath = 0.0;

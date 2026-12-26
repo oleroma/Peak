@@ -104,6 +104,7 @@ APeakCity::APeakCity()
 void APeakCity::Build()
 {
 	City = MakeUnique<CityLayout>();
+	LowOnes.Build(*City);
 
 	// The second material stands in when init_unreal.py has not made the first yet.
 	struct FLook { const TCHAR* Material; const TCHAR* Spare; FLinearColor Color; float Roughness; float Metallic; };

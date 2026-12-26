@@ -61,7 +61,7 @@ struct Outcome
 	double Twice = 0.0;
 	bool PlayerDown = false;
 	bool Surprised = false;     // the first who saw him suspected nothing
-	int Down = 0, Crew = 0, MatesHit = 0, Shots = 0, Hits = 0;
+	int Down = 0, Crew = 0, MatesHit = 0, Shots = 0, Hits = 0, Climbed = 0;
 	double Longest = 0.0;       // blocked while walking
 	double Together = 0.0;      // seconds of all guards who have a mate in the fight
 	double Needed = 0.0;        // of those, while a mate ran, reloaded or bandaged himself
@@ -322,6 +322,7 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	for (size_t i = 1; i < arena.Bodies.size(); ++i)
 	{
 		out.MatesHit += arena.Bodies[i]->MatesHit;
+		out.Climbed += arena.Bodies[i]->Climbed;
 		out.Shots += arena.Bodies[i]->Shots;
 		out.Hits += arena.Bodies[i]->Hits;
 		if (std::getenv("STUCK") && arena.Bodies[i]->LongestBlocked > 1.0)
@@ -341,6 +342,58 @@ Outcome Run(const WayStop& stop, int seed, Player how, double most, bool log)
 	return out;
 }
 
+/** Somebody who knows the player to be behind a low wall goes over it, and comes down on his feet. */
+void Climbing(bool print)
+{
+	const CityLayout& city = City->Layout();
+	int tried = 0, climbed = 0;
+	for (const LowWalls::Climb& climb : City->Walls().All())
+	{
+		const Vec3 from = city.Nodes[static_cast<size_t>(climb.From)].Position, to = city.Nodes[static_cast<size_t>(climb.To)].Position;
+		const std::vector<int> round = city.FindPath(climb.From, climb.To);
+		double length = 0.0;
+		for (size_t i = 1; i < round.size(); ++i) { length += Length(city.Nodes[static_cast<size_t>(round[i])].Position - city.Nodes[static_cast<size_t>(round[i - 1])].Position); }
+		if (length < Length(to - from) + 500.0) { continue; }
+		Arena arena(1);
+		// The player himself is far off, so that nobody shoots.
+		arena.Add(city.Way.front().Arrive, city.Way.front().LookAt, 0, WeaponId::M4A1, nullptr);
+		arena.Add(from, to, 1, WeaponId::M4A1, nullptr);
+		APeakCharacter &player = *arena.Bodies[0], &guard = *arena.Bodies[1];
+		APeakBot& mind = *arena.Minds[1];
+		const FVector there = Peak::ToUnreal(to);
+		mind.Learn(player, there + FVector(0, 0, 165), there, 0.05);
+		mind.Mood = CrewMood::Hunting;
+		mind.bGunDown = mind.bFreshStart = false;
+		mind.Now = mind.NextPath = 0.0;
+		mind.Errand = APeakBot::EErrand::Search;
+		mind.SetCourse(guard, city, climb.To);
+		constexpr double Dt = 1.0 / 60.0;
+		double t = 0.0, behind = 0.0;
+		for (; t < 12.0 && guard.Climbed == 0; t += Dt)
+		{
+			arena.World.Time = t;
+			++GFrameCounter;
+			mind.Tick(static_cast<float>(Dt));
+			guard.Step(Dt);
+		}
+		const double over = t;
+		for (; t < over + 3.0; t += Dt)
+		{
+			arena.World.Time = t;
+			++GFrameCounter;
+			mind.Tick(static_cast<float>(Dt));
+			guard.Step(Dt);
+			behind = std::max(behind, FVector::DotProduct(guard.Feet - Peak::ToUnreal(climb.Wall.Middle), Peak::ToUnreal(climb.Wall.Way)));
+		}
+		++tried;
+		climbed += guard.Climbed > 0 && behind > 100.0;
+		EXPECT(guard.LongestBlocked < 1.0);
+		if (print) { std::printf("  %d to %d: climbed %d after %.1f s, %.0f cm behind it, stuck %.1f s\n", climb.From, climb.To, guard.Climbed, over, behind, guard.LongestBlocked); }
+	}
+	std::printf("  climbed %d of %d low walls\n", climbed, tried);
+	EXPECT(tried > 8 && climbed * 4 >= tried * 3);
+}
+
 void Numbers(int only)
 {
 	for (const Player how : {Player::Fights, Player::Lasts, Player::Hides})
@@ -355,7 +408,7 @@ void Numbers(int only)
 		{
 			if (stop.Crew.empty()) { continue; }
 			constexpr int Fights = 6;
-			double won = 0, down = 0, seconds = 0, reach = 0, traces = 0, micro = 0, worst = 0, stuck = 0, covered = 0, twice = 0, hid = 0, found = 0, after = 0, mates = 0, shots = 0, hits = 0, seen = 0, together = 0, needed = 0, held = 0, blind = 0, cover = 0;
+			double won = 0, down = 0, seconds = 0, reach = 0, traces = 0, micro = 0, worst = 0, stuck = 0, covered = 0, twice = 0, climbs = 0, hid = 0, found = 0, after = 0, mates = 0, shots = 0, hits = 0, seen = 0, together = 0, needed = 0, held = 0, blind = 0, cover = 0;
 			for (int seed = 1; seed <= Fights; ++seed)
 			{
 				const Outcome o = Run(stop, seed, how, 60.0, false);
@@ -375,13 +428,14 @@ void Numbers(int only)
 				found += o.FoundAfter >= 0.0;
 				after += std::max(o.FoundAfter, 0.0);
 				mates += o.MatesHit;
+				climbs += o.Climbed;
 				shots += o.Shots;
 				hits += o.Hits;
 				together += o.Together; needed += o.Needed; held += o.Held; blind += o.HeldBlind; cover += o.CoverShots;
 				for (const auto& [name, s] : o.Doing) { doing[name] += s; total += s; }
 			}
-			std::printf("  %-22.22s %zu guards: player down %3.0f%%, guards down %3.0f%%, %4.1f s, seen at %4.1f, shot after %4.2f s, %3.0f shots %2.0f%% hit, mates hit %.0f, stuck %.1f s, %4.0f lines/s, %4.1f us, worst %4.0f us\n",
-				stop.Name, stop.Crew.size(), 100 * won / Fights, 100 * down / Fights, seconds / Fights, seen / Fights, reach / Fights, shots / Fights, shots > 0 ? 100 * hits / shots : 0.0, mates, stuck, traces / Fights, micro / Fights, worst);
+			std::printf("  %-22.22s %zu guards: player down %3.0f%%, guards down %3.0f%%, %4.1f s, seen at %4.1f, shot after %4.2f s, %3.0f shots %2.0f%% hit, mates hit %.0f, climbed %.0f times, stuck %.1f s, %4.0f lines/s, %4.1f us, worst %4.0f us\n",
+				stop.Name, stop.Crew.size(), 100 * won / Fights, 100 * down / Fights, seconds / Fights, seen / Fights, reach / Fights, shots / Fights, shots > 0 ? 100 * hits / shots : 0.0, mates, climbs, stuck, traces / Fights, micro / Fights, worst);
 			if (stop.Crew.size() > 1) { std::printf("      covers a mate %.0f%% of the fight, answered %.0f%% of the calls for it, %.1f shots for him\n", 100 * blind / std::max(together, 0.01), 100 * held / std::max(needed, 0.01), cover / Fights); }
 			if (how == Player::Hides) { std::printf("      found %.0f of the %.0f times he got away, after %4.1f s, places visited %4.1f, again %4.1f\n", found, hid, found > 0 ? after / found : 0.0, covered / Fights, twice / Fights); }
 		}
@@ -521,6 +575,7 @@ int main(int argc, char** argv)
 {
 	City = new APeakCity;
 	if (argc > 1 && !std::strcmp(argv[1], "numbers")) { Numbers(argc > 2 ? std::atoi(argv[2]) : -1); return 0; }
+	if (argc > 1 && !std::strcmp(argv[1], "climbs")) { Climbing(true); return Report(); }
 	if (argc > 1 && !std::strcmp(argv[1], "looks")) { Looks(true, true); Looks(true, false); return 0; }
 	if (argc > 1 && !std::strcmp(argv[1], "peeks")) { double wins[2][3]; Peeking(argc < 3, wins); return 0; }
 	if (argc > 2 && !std::strcmp(argv[1], "posts")) { Posts(argv[2]); return 0; }
@@ -533,6 +588,7 @@ int main(int argc, char** argv)
 		return 0;
 	}
 	Check();
+	Climbing(false);
 	// A short look stays cheap, a long one kills.
 	const Danger first = Looks(true, true);
 	// Whoever stands out for long is hit, at every single place: an average would hide the one where nothing happens.

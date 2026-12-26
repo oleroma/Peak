@@ -123,6 +123,13 @@ struct FTransform
 	FVector InverseTransformVectorNoScale(const FVector& v) const { return Turn.UnrotateVector(v); }
 };
 
+template <typename KeyType, typename ValueType>
+struct TPair
+{
+	KeyType Key;
+	ValueType Value;
+};
+
 template <int N> struct TInlineAllocator {};
 template <typename T, typename Allocator = void>
 class TArray

@@ -637,8 +637,57 @@ void APeakCharacter::UpdateFill(double DeltaSeconds)
 	}
 }
 
+bool APeakCharacter::OnFeet() const
+{
+	return GetCharacterMovement()->IsMovingOnGround() || GetCharacterMovement()->MovementMode == MOVE_None;
+}
+
+bool APeakCharacter::Climb(const LowWall& Wall)
+{
+	UCharacterMovementComponent* const Movement = GetCharacterMovement();
+	if (!bMoves || Over.Is() || bIsCrouched || !Movement->IsMovingOnGround() || Reaction.Shocked() || Vitals.Treating() || Weapon().Reloading() || Swap.Changing() || !Handling.Ready() || Vitals.GetFunction().Limp > 0.0
+		|| !Over.Begin(PeakBody::InvaderTakes(), Wall, Peak::ToCore(BodyFrame().GetLocation()), GetVelocity().Size2D()))
+	{
+		return false;
+	}
+	Movement->SetMovementMode(MOVE_None);
+	Movement->Velocity = Peak::ToUnreal(Over.Velocity());
+	return true;
+}
+
+void APeakCharacter::UpdateClimb(double DeltaSeconds, bool bConscious)
+{
+	UCharacterMovementComponent* const Movement = GetCharacterMovement();
+	if (Movement->MovementMode != MOVE_None)
+	{
+		return;
+	}
+	if (!bConscious)
+	{
+		// Shot on the way over. The body falls onto whatever is under it, and nothing pushes his capsule out of the wall.
+		Over.Stop();
+		Movement->Velocity = FVector::ZeroVector;
+		return;
+	}
+	const bool bFlew = Over.InAir();
+	Over.Update(DeltaSeconds);
+	if (!Over.Is())
+	{
+		Movement->SetMovementMode(MOVE_Walking);
+		return;
+	}
+	SetActorLocation(Peak::ToUnreal(Over.Place()) + FVector(0.0, 0.0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight()));
+	Movement->Velocity = Peak::ToUnreal(Over.Velocity());
+	const APeakGameMode* const Game = APeakGameMode::Get(this);
+	if (bFlew && !Over.InAir() && Game && Game->Sound())
+	{
+		Game->Sound()->Land(BodyFrame().GetLocation(), 260.0);
+	}
+}
+
 void APeakCharacter::UpdateMovement(double DeltaSeconds, const Function& Condition)
 {
+	UpdateClimb(DeltaSeconds, Condition.Conscious);
 	const bool bLow = Condition.Conscious ? Intent.bCrouch || !Condition.CanStand : bIsCrouched; // a body falls from the posture it had
 	if (bLow && !bIsCrouched)
 	{
@@ -865,7 +914,7 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 	In.YawDeg = Facing.Yaw;
 	In.PitchDeg = FRotator::NormalizeAxis(Facing.Pitch);
 	In.LeanDeg = Lean.AngleDeg;
-	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
+	In.Grounded = OnFeet();
 	In.Crouched = bIsCrouched;
 	In.Sprinting = bSprinting && GetVelocity().Size2D() > Pace::Jog;
 	In.Ready = Intent.bTrigger || Intent.bAim;
@@ -928,7 +977,7 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	In.FaceDeg = Intent.FaceYaw;
 	In.Velocity = Peak::ToCore(GetVelocity());
 	In.Wants = GetCharacterMovement()->GetCurrentAcceleration().Size2D() / FMath::Max(GetCharacterMovement()->GetMaxAcceleration(), 1.0f) * GetCharacterMovement()->GetMaxSpeed();
-	In.Grounded = GetCharacterMovement()->IsMovingOnGround();
+	In.Grounded = OnFeet();
 	In.Conscious = Condition.Conscious;
 	In.Hold = Grasp;
 	In.Aim = Ads;
@@ -956,6 +1005,10 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	const bool bFalls = !Condition.Conscious;
 	const auto Ground = [this, Below, bFalls](double X, double Y, double Near)
 	{
+		if (Over.Is())
+		{
+			return GroundPoint{BodyFrame().GetLocation().Z, {0.0, 0.0, 1.0}}; // the wall is not for his feet
+		}
 		// A foot may find a step that is higher than itself. What falls lies on what is under it, and not on the table above.
 		const double Above = bFalls ? 5.0 : 60.0;
 		GroundPoint Under;
@@ -998,7 +1051,8 @@ void APeakCharacter::UpdateGait(double DeltaSeconds, const Function& Condition)
 	Now.Position = In.Position;
 	Now.YawDeg = In.YawDeg;
 	Now.PitchDeg = Pose.AimPitchDeg;
-	Now.FaceDeg = In.Faces ? In.FaceDeg : In.YawDeg;
+	Now.FaceDeg = Over.Is() ? Over.YawDeg() : In.Faces ? In.FaceDeg : In.YawDeg;
+	Now.Over = Over.Is() ? &Over : nullptr;
 	Now.Velocity = In.Velocity;
 	const FVector Push = GetCharacterMovement()->GetCurrentAcceleration();
 	Now.Wants = Peak::ToCore(Push.GetSafeNormal2D() * In.Wants);

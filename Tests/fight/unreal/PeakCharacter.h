@@ -27,6 +27,8 @@ public:
 	TWeakObjectPtr<APeakCharacter> LastAttacker;
 
 	void Step(double Dt);
+	bool Climb(const PeakCore::LowWall& Wall);
+	bool IsClimbing() const { return ClimbLeft > 0.0; }
 	void Equip(PeakCore::WeaponId Id) { Gun.Equip(Id); }
 	void Reload() { if (IsActive()) { Gun.StartReload(); if (Gun.Reloading()) { Vitals.CancelTreatment(); } } }
 	void ToggleTreatment() { if (Vitals.Treating()) { Vitals.CancelTreatment(); } else if (Vitals.StartTreatment()) { Gun.CancelReload(); } }
@@ -73,4 +75,7 @@ public:
 	FVector StuckPlace;
 	double StuckAtTime = 0.0;
 	double LongestBlocked = 0.0, Walked = 0.0;
+	double ClimbLeft = 0.0; // cm on the way over a wall
+	FVector ClimbWay;
+	int32 Climbed = 0;
 };

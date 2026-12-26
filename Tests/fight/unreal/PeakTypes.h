@@ -1,6 +1,7 @@
 #pragma once
 #include "StandIn.h"
 #include "Core/CityLayout.h"
+#include "Core/LowWalls.h"
 
 namespace Peak
 {

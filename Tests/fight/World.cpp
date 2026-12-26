@@ -8,6 +8,7 @@ using namespace PeakCore;
 APeakCity::APeakCity()
 {
 	Ground.Build(City.Blocks);
+	LowOnes.Build(City);
 	Asked.resize(City.Blocks.size());
 	for (size_t i = 0; i < City.Blocks.size(); ++i)
 	{
@@ -217,6 +218,18 @@ static void Shoot(APeakCharacter& Shooter)
 	Shooter.GetController()->SetControlRotation(Turned);
 }
 
+bool APeakCharacter::Climb(const LowWall& Wall)
+{
+	if (IsClimbing() || Reaction.Shocked() || Vitals.Treating() || Gun.Reloading() || Swap.Changing())
+	{
+		return false;
+	}
+	ClimbWay = Peak::ToUnreal(Wall.Way);
+	ClimbLeft = FVector::DotProduct(Peak::ToUnreal(Wall.Middle) - Feet, ClimbWay) + 112.0;
+	++Climbed;
+	return true;
+}
+
 void APeakCharacter::Step(double Dt)
 {
 	Vitals.Update(Dt, FMath::Clamp((Velocity.Size2D() - 150.0) / 470.0, 0.0, 1.0));
@@ -246,6 +259,20 @@ void APeakCharacter::Step(double Dt)
 	const Vec3 Next = Can.Conscious ? Legs.Update({Velocity.X, Velocity.Y, 0.0}, {Wish.X, Wish.Y, 0.0}, Gun.Spec().LoadedMassKg, Dt) : Vec3{};
 	Velocity = FVector(Next.x, Next.y, 0.0);
 	const BlockIndex& Ground = APeakGameMode::Only->City()->Ground;
+	if (ClimbLeft > 0.0)
+	{
+		// As fast as in the take, and nothing stops him.
+		const double Goes = std::min(265.0 * Dt, ClimbLeft);
+		ClimbLeft = Can.Conscious ? ClimbLeft - Goes : 0.0;
+		double Floor = Feet.Z;
+		const FVector To = Feet + ClimbWay * Goes;
+		Ground.FindGround(To.X, To.Y, To.Z - 30.0, To.Z + 30.0, Floor);
+		Feet = FVector(To.X, To.Y, Floor);
+		Velocity = ClimbWay * 265.0;
+		Blocked = 0.0;
+		Place(Feet);
+		return;
+	}
 	const FVector Before = Feet;
 	const auto Go = [&](const FVector& Move)
 	{

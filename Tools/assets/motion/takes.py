@@ -22,7 +22,7 @@ from scipy.spatial.transform import Rotation
 RATE = 30
 SIZE = .938  # of the soldier against the body of the model
 ARM = 46 / 57
-KINDS = {"aim": 1, "carry": 2, "crouch": 4, "wary": 8, "run": 10, "both": 11, "alert": 9, "limp left": 32, "limp right": 64}
+KINDS = {"aim": 1, "carry": 2, "crouch": 4, "wary": 8, "run": 10, "both": 11, "alert": 9, "limp left": 32, "limp right": 64, "vault": 128}
 RESTS = 16
 SIDES = (("L", "Left"), ("R", "Right"))
 JOINTS = ["Hip", "Waist", "Spine01", "Spine02", "NeckTwist01", "NeckTwist02", "Head"] + [
@@ -98,15 +98,16 @@ class Model:
             out[short + "_Hand"] = theirs @ ours.T
         return out
 
-    def take(self, path, start, end):
-        """Turns away from rest, and places, from a second to another."""
+    def take(self, path, start, end, other_hand=None):
+        """Turns away from rest, and places, from a second to another. Mirrored if the other hand has the gun, which it finds out itself."""
         data = np.load(path)
         first, last = int(np.ceil(start * RATE - 1e-6)), min(int(np.ceil(end * RATE)), len(data["G"]) - 1)
         turns = AXES @ (data["G"].astype(float) @ self.turns.transpose(0, 2, 1)[None]) @ AXES.T
         places = data["P"].astype(float) @ AXES.T
         across = places[:, self.at["LeftArm"]] - places[:, self.at["RightArm"]]
         ahead = unit(np.cross(across, [0, 0, 1.0]))
-        other_hand = np.median(((places[:, self.at["LeftHand"]] - places[:, self.at["RightHand"]]) * ahead).sum(1)) < 0
+        if other_hand is None:
+            other_hand = np.median(((places[:, self.at["LeftHand"]] - places[:, self.at["RightHand"]]) * ahead).sum(1)) < 0
         if other_hand:
             other = [self.at[name.replace("Left", "#").replace("Right", "Left").replace("#", "Right")] for name in self.names]
             places, turns = places[:, other] * [1, -1, 1], FLIP @ turns[:, other] @ FLIP
@@ -190,7 +191,7 @@ def mended(stands):
 
 def clip(entry, model, folder):
     """One take on the soldier, seen from the floor under his hips, turned as he faces."""
-    theirs, places, mirrored = model.take(folder / f"{entry['take']}.npz", entry.get("from", 0), entry.get("to", 99))
+    theirs, places, mirrored = model.take(folder / f"{entry['take']}.npz", entry.get("from", 0), entry.get("to", 99), entry.get("mirrored"))
     turns = {name: theirs[:, model.at[joint]] @ model.offsets.get(name, np.eye(3)) for name, joint in MODEL.items()}
     toes = [model.at[side + "ToeBase"] for side in ("Left", "Right")]
     floor = np.percentile(places[:, toes, 2].min(1), 8)
@@ -201,7 +202,11 @@ def clip(entry, model, folder):
     for (side, _), toe in zip(SIDES, toes):
         reach(turns, at, side, here(places[:, toe]) - carried(turns[side + "_Foot"], PLACE[side + "_ToeBase"] - PLACE[side + "_Foot"]))
     at = follow(turns, hips)
-    gun, origin = rifle(turns, at, places, model, HOLDS["rifle"])
+    if entry["for"] == "vault":  # his left hand is on the wall, and the right one has the gun before his chest
+        gun = turns["Spine02"] @ Rotation.from_euler("zy", [38, 22], degrees=True).as_matrix()
+        origin = at["Spine02"] + carried(turns["Spine02"], np.array([25, -9, -4.0]))
+    else:
+        gun, origin = rifle(turns, at, places, model, HOLDS["rifle"])
 
     yaw = lambda turn: np.unwrap(np.arctan2(turn[:, 1, 0], turn[:, 0, 0]))
     trunk = (yaw(turns["Hip"]) + yaw(turns["Spine02"])) / 2
@@ -214,6 +219,9 @@ def clip(entry, model, folder):
         level = np.abs(np.degrees(np.arcsin(gun[:, 2, 0]))) < 18
         off = middling(yaw(gun)[level] - trunk[level]) if level.any() else 0
     face = smooth(trunk + off, 4)
+    if entry["for"] == "vault":  # straight over it, however his trunk turns
+        whole = hips[-1] - hips[0]
+        face = np.full(len(hips), np.arctan2(whole[1], whole[0]))
     root = hips * [1, 1, 0]
     root[:, :2] = smooth(root[:, :2], 2)
     balls = np.stack([at["L_ToeBase"], at["R_ToeBase"]], 1)

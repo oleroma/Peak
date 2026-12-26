@@ -105,7 +105,7 @@ class Takes
 {
 public:
 	/** What a take is good for. One can be good for several things. */
-	enum Kind : int { Aimed = 1, Carried = 2, Crouched = 4, Wary = 8, Resting = 16, LimpsLeft = 32, LimpsRight = 64 }; // Wary: the gun down, but he expects somebody
+	enum Kind : int { Aimed = 1, Carried = 2, Crouched = 4, Wary = 8, Resting = 16, LimpsLeft = 32, LimpsRight = 64, Vaults = 128 }; // Wary: the gun down, but he expects somebody
 	struct Clip
 	{
 		std::string Name;
@@ -358,6 +358,12 @@ public:
 			}
 		}
 		return best;
+	}
+	/** The first take of that kind. */
+	const Clip* First(int kind) const
+	{
+		const auto found = std::find_if(Clips.begin(), Clips.end(), [kind](const Clip& clip) { return (clip.Is & kind) != 0; });
+		return found != Clips.end() ? &*found : nullptr;
 	}
 	bool Has(int kind) const
 	{

@@ -182,6 +182,9 @@ public:
 		return track;
 	}
 
+	/** Over a wall that he faces with a run ahead of him. */
+	bool Climb(const LowWall& wall) { return Works && Over.Begin(*Works, wall, Place, Speed()); }
+
 	/** Unconscious without a wound that does it, as after much lost blood. */
 	void Faint() { Fainted = true; }
 
@@ -203,6 +206,7 @@ public:
 	/** Moves by whole takes from now on. */
 	void Use(const Takes* takes, BrickEngine* model = nullptr)
 	{
+		Works = takes;
 		Moves.Use(takes);
 		Moves.Use(model);
 	}
@@ -216,6 +220,13 @@ private:
 	/** What UPeakMovement makes of the wish. */
 	void Walk(double dt)
 	{
+		if (Over.Is())
+		{
+			Over.Update(dt);
+			Place = {Over.Place().x, Over.Place().y, Place.z};
+			Moving = Over.Velocity();
+			return;
+		}
 		const double length = Length(Steps);
 		Drive.Guard = true;
 		Moving = Drive.Update(Moving, Steps * (TopSpeed / std::max(length, 1.0)), GetWeapon(Id).LoadedMassKg, dt);
@@ -307,7 +318,8 @@ private:
 		now.Position = Place;
 		now.YawDeg = LookYaw;
 		now.PitchDeg = LookPitch;
-		now.FaceDeg = in.FaceDeg;
+		now.FaceDeg = Over.Is() ? Over.YawDeg() : in.FaceDeg;
+		now.Over = Over.Is() ? &Over : nullptr;
 		now.Velocity = Moving;
 		now.Wants = Steps * (TopSpeed / std::max(Length(Steps), 1.0));
 		now.Aim = Ads;
@@ -522,6 +534,8 @@ private:
 	BodyMotion Motion;
 	LeanMotion Leaning;
 	Gait Stride;
+	const Takes* Works = nullptr;
+	Vaulting Over;
 	Mover Moves;
 	LegDrive Drive;
 	RunCarry Across;

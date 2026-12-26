@@ -110,6 +110,9 @@ public:
 	bool InShock() const { return Reaction.Shocked(); }
 	double LeanDeg() const { return Lean.AngleDeg; }
 	const PeakCore::BodyPose& BodyPosture() const { return Pose; }
+	/** Sets off over a wall that is straight ahead, if his body can just now. */
+	bool Climb(const PeakCore::LowWall& Wall);
+	bool IsClimbing() const { return Over.Is(); }
 	/** 0 at the hip, 1 fully aimed. */
 	double AimAlpha() const { return Ads; }
 	bool IsActive() const { return Vitals.Conscious(); }
@@ -156,6 +159,7 @@ public:
 	TWeakObjectPtr<APeakCharacter> LastAttacker;
 
 private:
+	void UpdateClimb(double DeltaSeconds, bool bConscious);
 	void UpdateMovement(double DeltaSeconds, const PeakCore::Function& Condition);
 	void UpdateLean(double DeltaSeconds, const PeakCore::Function& Condition);
 	/** Feels for the corner or cover in front and lets the gun, the hips and a crouch answer to it. */
@@ -245,6 +249,8 @@ private:
 	PeakCore::BodyMotion Motion;
 	PeakCore::Gait Stride;
 	PeakCore::Mover Moves; // the invaders' own movement, laid over Stride while nothing hurts
+	PeakCore::Vaulting Over; // a low wall, and until he is behind it nothing else moves him
+	bool OnFeet() const;     // or on the way over a wall, which is no fall
 	bool bMoves = false;   // and it has set this frame's bones
 	PeakCore::StockRest Rested;   // an invader's stock lies on his vest and never goes into him
 	PeakCore::Vec3 HeadAside;     // how far his head goes aside for it

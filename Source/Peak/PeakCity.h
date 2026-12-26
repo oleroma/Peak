@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/CityLayout.h"
+#include "Core/LowWalls.h"
 #include "Core/Lamps.h"
 #include "Core/Skyline.h"
 #include "GameFramework/Actor.h"
@@ -32,6 +33,8 @@ public:
 	void Build();
 
 	const PeakCore::CityLayout& Layout() const { return *City; }
+	/** Those that the crew climbs over. */
+	const PeakCore::LowWalls& Walls() const { return LowOnes; }
 
 	/** What a trace hit and how thick it is along the direction, in centimetres. False if it is not part of the city. */
 	bool Inspect(const FHitResult& Hit, const FVector& Direction, PeakCore::Surface& OutSurface, double& OutThicknessCm) const;
@@ -131,4 +134,5 @@ private:
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Surfaces; // one per PeakCore::Surface, for each PeakCore::Moment in turn, then again for the other finish, for lamps, for what is drawn as a model and for rods
 
 	TUniquePtr<PeakCore::CityLayout> City;
+	PeakCore::LowWalls LowOnes;
 };
