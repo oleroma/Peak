@@ -3,10 +3,10 @@
   "id": "Interior/Backpack",
   "kind": "static_mesh",
   "title": "Backpack",
-  "author": "Google Research (Google Scanned Objects), Peak",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
   "licence": "CC-BY-4.0",
   "source": "Tools/assets/decor/small_shapes.py",
-  "changes": "Made by us.",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
   "sources": [
    {
     "title": "Jansport School Backpack Blue Streak",
@@ -24,8 +24,8 @@
    },
    {
     "path": "Interior/Backpack/Skin_color.jpg",
-    "sha256": "410ade6a63d2a7b4ea09fde933da0f3ff140f5a528ea4cec6fd7d5a7a9440a23",
-    "bytes": 99880
+    "sha256": "90743b882734230f21a7fcfab3358b9c5343b2193a63e6e2bab9a01c963ccff6",
+    "bytes": 98918
    },
    {
     "path": "Interior/Backpack/Skin_orm.jpg",
@@ -37,7 +37,8 @@
   "materials": {
    "Skin": {
     "color": "Interior/Backpack/Skin_color.jpg",
-    "orm": "Interior/Backpack/Skin_orm.jpg"
+    "orm": "Interior/Backpack/Skin_orm.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -70,6 +71,81 @@
   "decor": {
    "solid": [],
    "sight": 1500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BackpackChild",
+  "kind": "static_mesh",
+  "title": "Backpack child",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "Olive Kids Dinosaur Land Sidekick Backpack",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Olive_Kids_Dinosaur_Land_Sidekick_Backpack",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/BackpackChild/BackpackChild.glb",
+    "sha256": "9a3be9bd887d43aaaaaa73ea71e60ee6e388ea10f1f804b8bde7f8f6aa191218",
+    "bytes": 51644
+   },
+   {
+    "path": "Interior/BackpackChild/Skin_color.jpg",
+    "sha256": "5616200f00281b981c991cbeb1ccedb91de2a87e590e49165a293636f730431d",
+    "bytes": 41194
+   },
+   {
+    "path": "Interior/BackpackChild/Skin_orm.jpg",
+    "sha256": "7def0ecec15ad83d8ecb83a654f6d48739b46a14aa48bc7c4d820075a9f42c4e",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/BackpackChild/BackpackChild.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/BackpackChild/Skin_color.jpg",
+    "orm": "Interior/BackpackChild/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1299,
+  "box_cm": [
+   [
+    -15.6,
+    -14.6,
+    0.0
+   ],
+   [
+    15.6,
+    14.6,
+    38.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1300,
    "shadow": true
   }
  },
@@ -217,30 +293,30 @@
   "id": "Interior/BooksFallen",
   "kind": "static_mesh",
   "title": "Books fallen",
-  "author": "Peak",
+  "author": "Off Kilter",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/small_shapes.py",
   "changes": "Made by us.",
   "files": [
    {
     "path": "Interior/BooksFallen/BooksFallen.glb",
-    "sha256": "94a8e31a8ed0ed4e9488d923a2a13a32e33651d168a80ac2bbc55f7e6c2c7d62",
-    "bytes": 27864
+    "sha256": "4adb6c3116f19d3647661fd4a231d662b04387d91c14740d7ea0c0631d07e46b",
+    "bytes": 21784
    },
    {
     "path": "Interior/BooksFallen/BooksFallen_color.jpg",
-    "sha256": "bd5ac7c5ffca947f3f7a96c5f6ce3581e7a0f4e05312616bc9fe1d2a59c66a6f",
-    "bytes": 164701
+    "sha256": "8335c048bd832e56fbb4675d28e3ec4121bbf1b82622c865321f11a1f295569c",
+    "bytes": 161997
    },
    {
     "path": "Interior/BooksFallen/BooksFallen_orm.jpg",
-    "sha256": "fd4c1079e90f7299551a81a452c3da970355569a84a87ae04b5bed82dc64e93c",
-    "bytes": 61184
+    "sha256": "5763fac2158fe53e8208400718ff7d2a7025868b8631b762329eb78bf6ea6e11",
+    "bytes": 64012
    },
    {
     "path": "Interior/BooksFallen/BooksFallen_normal.jpg",
-    "sha256": "0f704324e12a03a46c447e948935653d12030f8b472a1361d2d0136c4924be5c",
-    "bytes": 105108
+    "sha256": "4cb8dfa5dea589ef90241a46a966185fbb07569d9deaa61b66cce3eccd7460a8",
+    "bytes": 113206
    }
   ],
   "main": "Interior/BooksFallen/BooksFallen.glb",
@@ -248,7 +324,8 @@
    "BooksFallen": {
     "color": "Interior/BooksFallen/BooksFallen_color.jpg",
     "orm": "Interior/BooksFallen/BooksFallen_orm.jpg",
-    "normal": "Interior/BooksFallen/BooksFallen_normal.jpg"
+    "normal": "Interior/BooksFallen/BooksFallen_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -264,22 +341,22 @@
    1.0
   ],
   "max_texture": 1024,
-  "triangles": 470,
+  "triangles": 352,
   "box_cm": [
    [
-    -37.3,
+    -39.8,
     -29.9,
-    0.0
+    -0.0
    ],
    [
-    37.0,
-    30.0,
-    76.3
+    40.6,
+    32.8,
+    7.8
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 2600,
+   "sight": 2800,
    "shadow": true
   }
  },
@@ -634,6 +711,81 @@
   }
  },
  {
+  "id": "Interior/BootsFur",
+  "kind": "static_mesh",
+  "title": "Boots fur",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "UGG Classic Tall Womens Boots Chestnut 7",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/UGG_Classic_Tall_Womens_Boots_Chestnut_7",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/BootsFur/BootsFur.glb",
+    "sha256": "a017d7530fbd5132f37f00ed362cf7fc03e96c6861e33dc6a33493e3c944b6a6",
+    "bytes": 75200
+   },
+   {
+    "path": "Interior/BootsFur/Skin_color.jpg",
+    "sha256": "a4239c83bcc01d6337db5b59bb5e5a4e6aa460ea8fd7058c64735acaf5bef5ab",
+    "bytes": 37109
+   },
+   {
+    "path": "Interior/BootsFur/Skin_orm.jpg",
+    "sha256": "fbb30d20a8fac3560f6b852a18b831b82a8a832bbb791e7de771eb741272b471",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/BootsFur/BootsFur.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/BootsFur/Skin_color.jpg",
+    "orm": "Interior/BootsFur/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1398,
+  "box_cm": [
+   [
+    -30.9,
+    -20.8,
+    0.0
+   ],
+   [
+    30.9,
+    20.8,
+    33.1
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2100,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/BootsWinter",
   "kind": "static_mesh",
   "title": "Boots winter",
@@ -705,6 +857,156 @@
    "solid": [],
    "sight": 1100,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/BootsWomen",
+  "kind": "static_mesh",
+  "title": "Boots women",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "Hilary",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Hilary",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/BootsWomen/BootsWomen.glb",
+    "sha256": "2c3b35c88a5229c1d8cbdc2780dd08c8be52091fae062281a5ae199d34eef1b9",
+    "bytes": 56708
+   },
+   {
+    "path": "Interior/BootsWomen/Skin_color.jpg",
+    "sha256": "ea499b759bfc5f34d9708a02731a8a5268586e1ff6e9943a57645950d17fe79c",
+    "bytes": 23894
+   },
+   {
+    "path": "Interior/BootsWomen/Skin_orm.jpg",
+    "sha256": "8bae1544f2fa8a20ddfbdd81d178c0b5fb5e2ca2114ef9acca9d0cea50e4e12d",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/BootsWomen/BootsWomen.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/BootsWomen/Skin_color.jpg",
+    "orm": "Interior/BootsWomen/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1398,
+  "box_cm": [
+   [
+    -11.6,
+    -14.2,
+    0.0
+   ],
+   [
+    11.6,
+    14.2,
+    17.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ClockAlarm",
+  "kind": "static_mesh",
+  "title": "Clock alarm",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "Crosley Alarm Clock Vintage Metal",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Crosley_Alarm_Clock_Vintage_Metal",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ClockAlarm/ClockAlarm.glb",
+    "sha256": "c865e8a7e76420fdfce8686c577c2de199333fac18f9b8a9d7cfac369b5edc3f",
+    "bytes": 37420
+   },
+   {
+    "path": "Interior/ClockAlarm/Skin_color.jpg",
+    "sha256": "bcaf1a7d2e82e9e6e8a7e16805b446094c0c69bc5ac3657590082b1ca3dcf4e7",
+    "bytes": 36264
+   },
+   {
+    "path": "Interior/ClockAlarm/Skin_orm.jpg",
+    "sha256": "6e86e2300cf937ccee8a253c10df4b15dd37a1f026cbd306ce49f0dad3fdcdba",
+    "bytes": 292
+   }
+  ],
+  "main": "Interior/ClockAlarm/ClockAlarm.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ClockAlarm/Skin_color.jpg",
+    "orm": "Interior/ClockAlarm/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 999,
+  "box_cm": [
+   [
+    -5.4,
+    -2.7,
+    0.0
+   ],
+   [
+    5.4,
+    2.7,
+    16.2
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
   }
  },
  {
@@ -783,30 +1085,30 @@
   "id": "Interior/ClothesHeap",
   "kind": "static_mesh",
   "title": "Clothes heap",
-  "author": "Peak",
+  "author": "Off Kilter",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/small_shapes.py",
   "changes": "Made by us, with the CC0 works Cotton Jersey, Cotton Jersey, Denim Fabric from polyhaven.com.",
   "files": [
    {
     "path": "Interior/ClothesHeap/ClothesHeap.glb",
-    "sha256": "95820468e272c3e2bbb79474792bf5f14b98176ea7970a6cd11c4c9bc313eabd",
-    "bytes": 88804
+    "sha256": "45ea467136f1923efa2b48e71e9f165525ef927932d1b4ef46ad9ee037c00a9f",
+    "bytes": 106436
    },
    {
     "path": "Interior/ClothesHeap/ClothesHeap_color.jpg",
-    "sha256": "be2df414784180b0c157dd38988acf4db523e2e523390050f9d3db5f1aa884eb",
-    "bytes": 212734
+    "sha256": "bd60b0744e0a4b33694a90b933ca67305ccc74bacb68a798da66fbc6b5315e37",
+    "bytes": 234608
    },
    {
     "path": "Interior/ClothesHeap/ClothesHeap_orm.jpg",
-    "sha256": "6b163e795a778b75999b578a0ef4958512c90a2a2a90a62a50172383fed1816c",
-    "bytes": 49704
+    "sha256": "d9d5fddca0a292a7dbd5c04f7b091b6349d321a04f7214a244762296c763b21b",
+    "bytes": 55365
    },
    {
     "path": "Interior/ClothesHeap/ClothesHeap_normal.jpg",
-    "sha256": "17ce1527994ffb269e5872ffba42e397316f9f999a071e9689fb3caec37a13de",
-    "bytes": 241155
+    "sha256": "44059719e2e6682d4f61257821b4d3b7e94fcb4682330fd654be33a03b9bef4c",
+    "bytes": 306206
    }
   ],
   "main": "Interior/ClothesHeap/ClothesHeap.glb",
@@ -814,7 +1116,8 @@
    "ClothesHeap": {
     "color": "Interior/ClothesHeap/ClothesHeap_color.jpg",
     "orm": "Interior/ClothesHeap/ClothesHeap_orm.jpg",
-    "normal": "Interior/ClothesHeap/ClothesHeap_normal.jpg"
+    "normal": "Interior/ClothesHeap/ClothesHeap_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -835,19 +1138,19 @@
   "triangles": 2698,
   "box_cm": [
    [
-    -38.6,
-    -41.5,
+    -45.2,
+    -51.5,
     0.0
    ],
    [
-    38.6,
-    41.5,
-    50.5
+    45.2,
+    51.5,
+    27.7
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 2900,
+   "sight": 3600,
    "shadow": true
   }
  },
@@ -994,6 +1297,151 @@
   }
  },
  {
+  "id": "Interior/Gloves",
+  "kind": "static_mesh",
+  "title": "DPC Thinsulate Isolate Gloves Brown",
+  "author": "Google Research (Google Scanned Objects)",
+  "licence": "CC-BY-4.0",
+  "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/DPC_Thinsulate_Isolate_Gloves_Brown",
+  "changes": "Fitted to our size and axes, fewer triangles, smaller textures, parts grouped by material.",
+  "files": [
+   {
+    "path": "Interior/Gloves/Gloves.glb",
+    "sha256": "5e3423aed20c2a3e40ed381e6ed08eb4186b58a53e214f394b2cbe9479807c2c",
+    "bytes": 38792
+   },
+   {
+    "path": "Interior/Gloves/color.jpg",
+    "sha256": "b01c6ae6adc1e96570ace07d28cb296237c7a4b3f534c503661e312909c2b0d9",
+    "bytes": 38111
+   },
+   {
+    "path": "Interior/Gloves/normal.jpg",
+    "sha256": "43de0c7316e042433b7068db60e285364e59aaa6110465dd6fa825dc7eca10c9",
+    "bytes": 299
+   },
+   {
+    "path": "Interior/Gloves/orm.jpg",
+    "sha256": "af23425fbe98700439ab2ab624e41ab9e03dbafc6a50d39e62d8d67c0b4fc65a",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/Gloves/Gloves.glb",
+  "materials": {
+   "scan": {
+    "color": "Interior/Gloves/color.jpg",
+    "normal": "Interior/Gloves/normal.jpg",
+    "orm": "Interior/Gloves/orm.jpg",
+    "roughness": 0.97,
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 899,
+  "box_cm": [
+   [
+    -15.0,
+    -12.7,
+    -0.0
+   ],
+   [
+    15.0,
+    12.8,
+    5.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/Handbag",
+  "kind": "static_mesh",
+  "title": "Handbag",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/Handbag/Handbag.glb",
+    "sha256": "a8c3cdb0b325394d75728720ded25f2b651d591eda47e3f818fdc6e6376ff99b",
+    "bytes": 79172
+   },
+   {
+    "path": "Interior/Handbag/Handbag_color.jpg",
+    "sha256": "f8ba47b06a50637db150466d255b4fb597fecd3e34180ae0e0d67dbc62f3af59",
+    "bytes": 29728
+   },
+   {
+    "path": "Interior/Handbag/Handbag_orm.jpg",
+    "sha256": "c577f9be3af66ea03115093ef1f7383c6b4cb4625c703a5e5731d11e3794f604",
+    "bytes": 16814
+   },
+   {
+    "path": "Interior/Handbag/Handbag_normal.jpg",
+    "sha256": "4d9233f250cf637b10ee33f58d7c10f4250464b8d32507a241e1b8febdb141cd",
+    "bytes": 209973
+   }
+  ],
+  "main": "Interior/Handbag/Handbag.glb",
+  "materials": {
+   "Handbag": {
+    "color": "Interior/Handbag/Handbag_color.jpg",
+    "orm": "Interior/Handbag/Handbag_orm.jpg",
+    "normal": "Interior/Handbag/Handbag_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1948,
+  "box_cm": [
+   [
+    -17.8,
+    -7.0,
+    0.0
+   ],
+   [
+    17.8,
+    13.7,
+    30.9
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1200,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/HatA",
   "kind": "static_mesh",
   "title": "DPC Handmade Hat Brown",
@@ -1066,33 +1514,108 @@
   }
  },
  {
+  "id": "Interior/Headphones",
+  "kind": "static_mesh",
+  "title": "Headphones",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "Razer Kraken Pro headset Full size Black",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Razer_Kraken_Pro_headset_Full_size_Black",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/Headphones/Headphones.glb",
+    "sha256": "c1f5ebb432ef10081baf985823b0de26dde60e1d227c6c2cac03b4e8073f05dd",
+    "bytes": 61872
+   },
+   {
+    "path": "Interior/Headphones/Skin_color.jpg",
+    "sha256": "4b54de7b959b032baa7b1bd1c48ed2e1c5ac25089e33f530f207ea87c046158b",
+    "bytes": 17599
+   },
+   {
+    "path": "Interior/Headphones/Skin_orm.jpg",
+    "sha256": "5f4c026d4e3c77a742e7a28ef1323e4ff9c99dc4a5be1549685049cfdb0877b4",
+    "bytes": 293
+   }
+  ],
+  "main": "Interior/Headphones/Headphones.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/Headphones/Skin_color.jpg",
+    "orm": "Interior/Headphones/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1400,
+  "box_cm": [
+   [
+    -8.9,
+    -14.5,
+    0.0
+   ],
+   [
+    8.9,
+    14.5,
+    13.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
   "id": "Interior/HoodieFloor",
   "kind": "static_mesh",
   "title": "Hoodie floor",
-  "author": "Peak",
+  "author": "Off Kilter",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/small_shapes.py",
   "changes": "Made by us, with the CC0 works Jogging Melange from polyhaven.com.",
   "files": [
    {
     "path": "Interior/HoodieFloor/HoodieFloor.glb",
-    "sha256": "870c12cc66dfa7a62579ee8f9c0abb95ff688b82e9a2a7b2f6f05cf473b6fe6b",
-    "bytes": 41984
+    "sha256": "a3949a6b3144df10237f29c567ef5ed4cae8383ac01939311919d5cb8b3716fe",
+    "bytes": 39900
    },
    {
     "path": "Interior/HoodieFloor/HoodieFloor_color.jpg",
-    "sha256": "39e50674dfe792442ee14631a315bc69e9fef324f11cf845eb4fd1d1e7cc597c",
-    "bytes": 120676
+    "sha256": "ef91ee0b651daeb80ed9debd6f20f8ade16b0713ba5c6160add593a02923c4ad",
+    "bytes": 120261
    },
    {
     "path": "Interior/HoodieFloor/HoodieFloor_orm.jpg",
-    "sha256": "f1d4d5bc2fcf72ea4e0ec7330cb976e41097039d1a8f0b3853b609d62a2674c2",
-    "bytes": 43544
+    "sha256": "1d2b025e30f961becd061426aaae7d408ba5871c2f96b2dd21bb06172aae93d2",
+    "bytes": 39812
    },
    {
     "path": "Interior/HoodieFloor/HoodieFloor_normal.jpg",
-    "sha256": "fa9f9e46e8d3a0bf56e8933bad1bd3a4ba00cd50fa2b6331d1071fee5aa33186",
-    "bytes": 184283
+    "sha256": "7f0afc5a719e5a499819e9e048da75e71931e38b16afe37f463b14894f24fcb4",
+    "bytes": 169928
    }
   ],
   "main": "Interior/HoodieFloor/HoodieFloor.glb",
@@ -1100,7 +1623,8 @@
    "HoodieFloor": {
     "color": "Interior/HoodieFloor/HoodieFloor_color.jpg",
     "orm": "Interior/HoodieFloor/HoodieFloor_orm.jpg",
-    "normal": "Interior/HoodieFloor/HoodieFloor_normal.jpg"
+    "normal": "Interior/HoodieFloor/HoodieFloor_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1120,19 +1644,19 @@
   "triangles": 1300,
   "box_cm": [
    [
-    -42.9,
-    -41.4,
+    -52.0,
+    -43.4,
     0.0
    ],
    [
-    42.9,
-    41.4,
+    52.0,
+    43.4,
     16.3
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 3000,
+   "sight": 3600,
    "shadow": true
   }
  },
@@ -1211,30 +1735,30 @@
   "id": "Interior/JeansDropped",
   "kind": "static_mesh",
   "title": "Jeans dropped",
-  "author": "Peak",
+  "author": "Off Kilter",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/small_shapes.py",
   "changes": "Made by us, with the CC0 works Denim Fabric from polyhaven.com.",
   "files": [
    {
     "path": "Interior/JeansDropped/JeansDropped.glb",
-    "sha256": "d96e03228da144cb14e0db663b745c310144d3cae0568be3cb29672dd4bad625",
-    "bytes": 41344
+    "sha256": "5e3d10945e7ce821f6a5f60d7383b9f638df9f46d25381867c6ba8d5babc634a",
+    "bytes": 44548
    },
    {
     "path": "Interior/JeansDropped/JeansDropped_color.jpg",
-    "sha256": "2a903e7564b18deaa11fb7b3ce6bf1c9a29a7e16aed736c1470ce3167c10c2c2",
-    "bytes": 206537
+    "sha256": "070ded2b3550de82dee9a8d0143739fd6353eeaeb8da28391e06cd412f605651",
+    "bytes": 205337
    },
    {
     "path": "Interior/JeansDropped/JeansDropped_orm.jpg",
-    "sha256": "5431c84c45fd6728adc14b414fbaf6a2b1908f8011919b3b1561e9825b6e317f",
-    "bytes": 53424
+    "sha256": "737e50a3fd39ce0dd918247343e7465824c93bf572ef17c6489c5a1b4a56d00f",
+    "bytes": 52973
    },
    {
     "path": "Interior/JeansDropped/JeansDropped_normal.jpg",
-    "sha256": "994fc462ec1bfeda170ad1e65430935f897c61849d0114558b46dffb20b71605",
-    "bytes": 219669
+    "sha256": "05ad0fb502e0ea22b6e82caca800b4d927219cbbe727adade47a79b99a614148",
+    "bytes": 246249
    }
   ],
   "main": "Interior/JeansDropped/JeansDropped.glb",
@@ -1242,7 +1766,8 @@
    "JeansDropped": {
     "color": "Interior/JeansDropped/JeansDropped_color.jpg",
     "orm": "Interior/JeansDropped/JeansDropped_orm.jpg",
-    "normal": "Interior/JeansDropped/JeansDropped_normal.jpg"
+    "normal": "Interior/JeansDropped/JeansDropped_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1262,14 +1787,14 @@
   "triangles": 1300,
   "box_cm": [
    [
-    -43.2,
-    -26.9,
+    -43.1,
+    -35.7,
     0.0
    ],
    [
-    43.2,
-    26.9,
-    21.1
+    43.1,
+    35.7,
+    15.2
    ]
   ],
   "decor": {
@@ -1704,30 +2229,30 @@
   "id": "Interior/ShirtDropped",
   "kind": "static_mesh",
   "title": "Shirt dropped",
-  "author": "Peak",
+  "author": "Off Kilter",
   "licence": "CC0-1.0",
   "source": "Tools/assets/decor/small_shapes.py",
   "changes": "Made by us, with the CC0 works Cotton Jersey from polyhaven.com.",
   "files": [
    {
     "path": "Interior/ShirtDropped/ShirtDropped.glb",
-    "sha256": "7887443d3ef3084265bf61137e8d45d871b67f704bdf0eae6811e61d4004fc1b",
-    "bytes": 47172
+    "sha256": "a15df8d72a274f585097fbc18d6ad1c1d935feb6c908c867cd0c2082bff35aa4",
+    "bytes": 36032
    },
    {
     "path": "Interior/ShirtDropped/ShirtDropped_color.jpg",
-    "sha256": "8b603deabfca20d9882e234d76f77d31e07692b7f106d8e94a1cc4e16720082c",
-    "bytes": 254108
+    "sha256": "b11308ff8f60dba915512ebb2d602bc2ad4ed34d83b3c1bfeba1fd34403098ba",
+    "bytes": 246985
    },
    {
     "path": "Interior/ShirtDropped/ShirtDropped_orm.jpg",
-    "sha256": "42cfdf54f8ef6276234d16825541704510a52329b1c5666d7d7c44fa073ab930",
-    "bytes": 51165
+    "sha256": "55f9235174ad45556c4f2cce64abf7c8e4e53c2b3d9fad3755f779b8d274b38c",
+    "bytes": 32478
    },
    {
     "path": "Interior/ShirtDropped/ShirtDropped_normal.jpg",
-    "sha256": "be7cb37e6d4569b1587681d1c6f4ad565af01e6a7562947e050f6bf2a4172a0f",
-    "bytes": 245537
+    "sha256": "b5bd9dcc2afbb9a186e2d1be280cfe6f5b22a28889884351856e2e4883bc9b71",
+    "bytes": 151589
    }
   ],
   "main": "Interior/ShirtDropped/ShirtDropped.glb",
@@ -1735,7 +2260,8 @@
    "ShirtDropped": {
     "color": "Interior/ShirtDropped/ShirtDropped_color.jpg",
     "orm": "Interior/ShirtDropped/ShirtDropped_orm.jpg",
-    "normal": "Interior/ShirtDropped/ShirtDropped_normal.jpg"
+    "normal": "Interior/ShirtDropped/ShirtDropped_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -1755,19 +2281,19 @@
   "triangles": 1300,
   "box_cm": [
    [
-    -29.3,
-    -31.5,
+    -40.9,
+    -48.9,
     0.0
    ],
    [
-    29.3,
-    31.5,
-    43.1
+    40.9,
+    48.9,
+    6.2
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 2200,
+   "sight": 3400,
    "shadow": true
   }
  },
@@ -2142,6 +2668,153 @@
   }
  },
  {
+  "id": "Interior/ShoppingBag",
+  "kind": "static_mesh",
+  "title": "Shopping bag",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/ShoppingBag/ShoppingBag.glb",
+    "sha256": "d3bb437ee1b694b24060dfec89733845cbcde6d63fb1570731d6523f783e9fd0",
+    "bytes": 50896
+   },
+   {
+    "path": "Interior/ShoppingBag/ShoppingBag_color.jpg",
+    "sha256": "b591af72735fa33b65a7b28283696d55fd4d0636a98508ee21f52eafc5705b33",
+    "bytes": 46594
+   },
+   {
+    "path": "Interior/ShoppingBag/ShoppingBag_orm.jpg",
+    "sha256": "f03300a848d927efdc4516d8f96543f3f14f7f7e386475880843243076c32055",
+    "bytes": 16168
+   },
+   {
+    "path": "Interior/ShoppingBag/ShoppingBag_normal.jpg",
+    "sha256": "fd54744afd4ed266f1f4ca9040ad0f8963fe8bdf96fe59a28ea851d742793e70",
+    "bytes": 17510
+   }
+  ],
+  "main": "Interior/ShoppingBag/ShoppingBag.glb",
+  "materials": {
+   "ShoppingBag": {
+    "color": "Interior/ShoppingBag/ShoppingBag_color.jpg",
+    "orm": "Interior/ShoppingBag/ShoppingBag_orm.jpg",
+    "normal": "Interior/ShoppingBag/ShoppingBag_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1206,
+  "box_cm": [
+   [
+    -14.8,
+    -8.3,
+    0.0
+   ],
+   [
+    14.8,
+    9.5,
+    48.3
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1600,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/Slippers",
+  "kind": "static_mesh",
+  "title": "Slippers",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "Mens RR Moc in Navy Suede vmFfijhBzL3",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/Mens_RR_Moc_in_Navy_Suede_vmFfijhBzL3",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/Slippers/Slippers.glb",
+    "sha256": "c956bc6d9b0cfe4f4f22d7f1b6e69dbbaa7578f071bc3a7a53210e3410ac6807",
+    "bytes": 56652
+   },
+   {
+    "path": "Interior/Slippers/Skin_color.jpg",
+    "sha256": "120fef449025e9b92baca6b43f175fae186379c6b4ac8a5a28f614ce82625279",
+    "bytes": 31660
+   },
+   {
+    "path": "Interior/Slippers/Skin_orm.jpg",
+    "sha256": "fbb30d20a8fac3560f6b852a18b831b82a8a832bbb791e7de771eb741272b471",
+    "bytes": 294
+   }
+  ],
+  "main": "Interior/Slippers/Slippers.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/Slippers/Skin_color.jpg",
+    "orm": "Interior/Slippers/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1240,
+  "box_cm": [
+   [
+    -13.3,
+    -16.2,
+    0.0
+   ],
+   [
+    13.3,
+    16.2,
+    10.0
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": true
+  }
+ },
+ {
   "id": "Interior/SocksPair",
   "kind": "static_mesh",
   "title": "Socks pair",
@@ -2213,41 +2886,42 @@
   }
  },
  {
-  "id": "Interior/TowelDropped",
+  "id": "Interior/SportsBag",
   "kind": "static_mesh",
-  "title": "Towel dropped",
-  "author": "Peak",
-  "licence": "CC0-1.0",
+  "title": "Sports bag",
+  "author": "Off Kilter",
+  "licence": "none granted",
   "source": "Tools/assets/decor/small_shapes.py",
-  "changes": "Made by us, with the CC0 works Terry Cloth from polyhaven.com.",
+  "changes": "Made by us.",
   "files": [
    {
-    "path": "Interior/TowelDropped/TowelDropped.glb",
-    "sha256": "54dbd698c661a9ca24eaa8ef9a750ef430e5e1d6234df0b6b42a3a106caec248",
-    "bytes": 40956
+    "path": "Interior/SportsBag/SportsBag.glb",
+    "sha256": "2be97e5dcb7d73bb5eb6b3b3a61679cf48cf429b8376ed4b557abff32571c317",
+    "bytes": 55120
    },
    {
-    "path": "Interior/TowelDropped/TowelDropped_color.jpg",
-    "sha256": "d8b08153e080a70281cd67273c54f095a9b33b021ebcf567acce555161dbfcba",
-    "bytes": 79018
+    "path": "Interior/SportsBag/SportsBag_color.jpg",
+    "sha256": "6bf344c45ff28dc7237b855fce791c31a1b158b5ef5915bbf9c4a72be0245994",
+    "bytes": 29800
    },
    {
-    "path": "Interior/TowelDropped/TowelDropped_orm.jpg",
-    "sha256": "a60203fb4c9b8c63cf6ee54aac76f106fcb48e98d4faecd7b3dee5748bbdff96",
-    "bytes": 21535
+    "path": "Interior/SportsBag/SportsBag_orm.jpg",
+    "sha256": "a9e582d661d2a3acdbafbca49614aea1bb5ce2b812d61c30c5c8ddb4aceeaa12",
+    "bytes": 15126
    },
    {
-    "path": "Interior/TowelDropped/TowelDropped_normal.jpg",
-    "sha256": "a6c6a0f207e19f39152bf7d21f91f513f70f67094a12e084b4bfa29222b83e99",
-    "bytes": 112846
+    "path": "Interior/SportsBag/SportsBag_normal.jpg",
+    "sha256": "4a1d631233d1b0a8e5ae67ddab2b2dc040d509147f2b0a8ab0cfadba83d7d48f",
+    "bytes": 99796
    }
   ],
-  "main": "Interior/TowelDropped/TowelDropped.glb",
+  "main": "Interior/SportsBag/SportsBag.glb",
   "materials": {
-   "TowelDropped": {
-    "color": "Interior/TowelDropped/TowelDropped_color.jpg",
-    "orm": "Interior/TowelDropped/TowelDropped_orm.jpg",
-    "normal": "Interior/TowelDropped/TowelDropped_normal.jpg"
+   "SportsBag": {
+    "color": "Interior/SportsBag/SportsBag_color.jpg",
+    "orm": "Interior/SportsBag/SportsBag_orm.jpg",
+    "normal": "Interior/SportsBag/SportsBag_normal.jpg",
+    "tinted": true
    }
   },
   "place": {
@@ -2264,23 +2938,405 @@
    0.4
   ],
   "max_texture": 512,
-  "triangles": 1000,
+  "triangles": 1282,
   "box_cm": [
    [
-    -35.5,
-    -19.3,
+    -29.6,
+    -18.0,
     0.0
    ],
    [
-    35.5,
-    19.3,
-    16.1
+    29.6,
+    18.0,
+    29.0
    ]
   ],
   "decor": {
    "solid": [],
-   "sight": 2400,
+   "sight": 2000,
    "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SuitcaseOpen",
+  "kind": "static_mesh",
+  "title": "Suitcase open",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Denim Fabric from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/SuitcaseOpen/SuitcaseOpen.glb",
+    "sha256": "faf4d98675c31a547dddbf27949e1adac333ae016672de2e3aca870d5bebc7f4",
+    "bytes": 115920
+   },
+   {
+    "path": "Interior/SuitcaseOpen/SuitcaseOpen_color.jpg",
+    "sha256": "2895356704b3b73f3a9ccb2bb9f65a78d457524567017b0044fd350cc381d75a",
+    "bytes": 179945
+   },
+   {
+    "path": "Interior/SuitcaseOpen/SuitcaseOpen_orm.jpg",
+    "sha256": "0727bc949eaee89a0ee0599da2715a75e358f176a115927bd896bd018c3a4b39",
+    "bytes": 62878
+   },
+   {
+    "path": "Interior/SuitcaseOpen/SuitcaseOpen_normal.jpg",
+    "sha256": "cabb606e2242dc27b916be3d468fffb9444b3065a970afe7f9be9f5b4af7521a",
+    "bytes": 32803
+   }
+  ],
+  "main": "Interior/SuitcaseOpen/SuitcaseOpen.glb",
+  "materials": {
+   "SuitcaseOpen": {
+    "color": "Interior/SuitcaseOpen/SuitcaseOpen_color.jpg",
+    "orm": "Interior/SuitcaseOpen/SuitcaseOpen_orm.jpg",
+    "normal": "Interior/SuitcaseOpen/SuitcaseOpen_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 1024,
+  "triangles": 2914,
+  "box_cm": [
+   [
+    -38.6,
+    -26.0,
+    0.3
+   ],
+   [
+    39.4,
+    90.7,
+    14.6
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 4000,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/SuitcaseShut",
+  "kind": "static_mesh",
+  "title": "Suitcase shut",
+  "author": "Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us.",
+  "files": [
+   {
+    "path": "Interior/SuitcaseShut/SuitcaseShut.glb",
+    "sha256": "f9f6a348bcafb60047312484ab99bd1b3a7f53d46a73f7bb077ee1860685100c",
+    "bytes": 85280
+   },
+   {
+    "path": "Interior/SuitcaseShut/SuitcaseShut_color.jpg",
+    "sha256": "f44e750de4fecc3a3e50b3c18a8a9cc90a7702911ef23ae4973d3483ff680359",
+    "bytes": 83158
+   },
+   {
+    "path": "Interior/SuitcaseShut/SuitcaseShut_orm.jpg",
+    "sha256": "34f2db5f4fb8803f404646dc30245c06d8daebaba7e1918ed62d50f72334a18e",
+    "bytes": 62866
+   },
+   {
+    "path": "Interior/SuitcaseShut/SuitcaseShut_normal.jpg",
+    "sha256": "d3bebdbd19bb64623cdbf23503fb7d50a979dc2368a093de950127eee7b0c4f4",
+    "bytes": 747621
+   }
+  ],
+  "main": "Interior/SuitcaseShut/SuitcaseShut.glb",
+  "materials": {
+   "SuitcaseShut": {
+    "color": "Interior/SuitcaseShut/SuitcaseShut_color.jpg",
+    "orm": "Interior/SuitcaseShut/SuitcaseShut_orm.jpg",
+    "normal": "Interior/SuitcaseShut/SuitcaseShut_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 1024,
+  "triangles": 1960,
+  "box_cm": [
+   [
+    -19.1,
+    -11.2,
+    0.0
+   ],
+   [
+    19.1,
+    11.7,
+    100.0
+   ]
+  ],
+  "decor": {
+   "solid": [
+    [
+     "White",
+     [
+      -19.0,
+      -11.0,
+      5.0
+     ],
+     [
+      19.0,
+      11.0,
+      57.0
+     ]
+    ]
+   ],
+   "sight": 3500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/TowelDropped",
+  "kind": "static_mesh",
+  "title": "Towel dropped",
+  "author": "Off Kilter",
+  "licence": "CC0-1.0",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with the CC0 works Terry Cloth from polyhaven.com.",
+  "files": [
+   {
+    "path": "Interior/TowelDropped/TowelDropped.glb",
+    "sha256": "2b4eb133e6985cd5acdc393c8bc908045ad9fe3715034d79e433d0b5644c9d72",
+    "bytes": 79488
+   },
+   {
+    "path": "Interior/TowelDropped/TowelDropped_color.jpg",
+    "sha256": "aea95479a88511fac187b98e39f85d051f75e173c7ed90533ff994cb041c0e92",
+    "bytes": 83440
+   },
+   {
+    "path": "Interior/TowelDropped/TowelDropped_orm.jpg",
+    "sha256": "2b72a6b8e0b73c862d1e74a68b097924d5021902224fc147fd518fdf870247c7",
+    "bytes": 23258
+   },
+   {
+    "path": "Interior/TowelDropped/TowelDropped_normal.jpg",
+    "sha256": "3c415af787cf2d496472172320ab5d6a3bc39ebc1a772e21e33c8c95e7af4771",
+    "bytes": 83585
+   }
+  ],
+  "main": "Interior/TowelDropped/TowelDropped.glb",
+  "materials": {
+   "TowelDropped": {
+    "color": "Interior/TowelDropped/TowelDropped_color.jpg",
+    "orm": "Interior/TowelDropped/TowelDropped_orm.jpg",
+    "normal": "Interior/TowelDropped/TowelDropped_normal.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.45,
+   0.15
+  ],
+  "max_texture": 512,
+  "triangles": 3000,
+  "box_cm": [
+   [
+    -36.9,
+    -23.3,
+    0.0
+   ],
+   [
+    36.9,
+    23.3,
+    19.4
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 2500,
+   "shadow": true
+  }
+ },
+ {
+  "id": "Interior/ToyCars",
+  "kind": "static_mesh",
+  "title": "Toy cars",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "CARSII",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/CARSII",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ToyCars/ToyCars.glb",
+    "sha256": "8b4db55f732f595ed9cf7ddbfc7b51d134f538fa52bbe74b1ba7d7fd03d054d5",
+    "bytes": 50408
+   },
+   {
+    "path": "Interior/ToyCars/Skin_color.jpg",
+    "sha256": "c82bb304747d7b2fe268944093131b720e39107272f6fbfcb568e696b79101ae",
+    "bytes": 38534
+   },
+   {
+    "path": "Interior/ToyCars/Skin_orm.jpg",
+    "sha256": "a8b2bef5d3f28c25a4d8e86a08cd738e9a6ebc3710cc9538086699bfd7c84edb",
+    "bytes": 291
+   }
+  ],
+  "main": "Interior/ToyCars/ToyCars.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ToyCars/Skin_color.jpg",
+    "orm": "Interior/ToyCars/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1100,
+  "box_cm": [
+   [
+    -6.1,
+    -5.8,
+    0.0
+   ],
+   [
+    6.1,
+    5.8,
+    2.7
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
+  }
+ },
+ {
+  "id": "Interior/ToyTrain",
+  "kind": "static_mesh",
+  "title": "Toy train",
+  "author": "Google Research (Google Scanned Objects), Off Kilter",
+  "licence": "none granted",
+  "source": "Tools/assets/decor/small_shapes.py",
+  "changes": "Made by us, with works of others in it, cropped and recoloured. They are listed below.",
+  "sources": [
+   {
+    "title": "HAPPY ENGINE",
+    "author": "Google Research (Google Scanned Objects)",
+    "licence": "CC-BY-4.0",
+    "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/HAPPY_ENGINE",
+    "taken_from": "huggingface.co"
+   }
+  ],
+  "files": [
+   {
+    "path": "Interior/ToyTrain/ToyTrain.glb",
+    "sha256": "9a50deb98976909f3a55a1cfbe7d86f881cf35d42013cb154136611b708aa056",
+    "bytes": 72576
+   },
+   {
+    "path": "Interior/ToyTrain/Skin_color.jpg",
+    "sha256": "6f36f7cbd0fd978f801a0f8534dbc0d50e88a2b1f6bf112f7fc3868e52174470",
+    "bytes": 66401
+   },
+   {
+    "path": "Interior/ToyTrain/Skin_orm.jpg",
+    "sha256": "6e86e2300cf937ccee8a253c10df4b15dd37a1f026cbd306ce49f0dad3fdcdba",
+    "bytes": 292
+   }
+  ],
+  "main": "Interior/ToyTrain/ToyTrain.glb",
+  "materials": {
+   "Skin": {
+    "color": "Interior/ToyTrain/Skin_color.jpg",
+    "orm": "Interior/ToyTrain/Skin_orm.jpg",
+    "tinted": true
+   }
+  },
+  "place": {
+   "scale": 1.0,
+   "yaw_deg": 0,
+   "offset_cm": [
+    0,
+    0,
+    0
+   ]
+  },
+  "lods": [
+   1.0,
+   0.4
+  ],
+  "max_texture": 512,
+  "triangles": 1499,
+  "box_cm": [
+   [
+    -10.2,
+    -13.5,
+    0.0
+   ],
+   [
+    10.2,
+    13.5,
+    7.5
+   ]
+  ],
+  "decor": {
+   "solid": [],
+   "sight": 1100,
+   "shadow": false
   }
  }
 ]

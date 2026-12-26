@@ -240,21 +240,6 @@
     }
    ]
   },
-  "gso/DPC_tropical_Trends_Hat": {
-   "title": "DPC tropical Trends Hat",
-   "author": "Google Research (Google Scanned Objects)",
-   "licence": "CC-BY-4.0",
-   "source": "https://fuel.gazebosim.org/1.0/GoogleResearch/models/DPC_tropical_Trends_Hat",
-   "main": "DPC_tropical_Trends_Hat.glb",
-   "files": [
-    {
-     "path": "DecorSources/gso/DPC_tropical_Trends_Hat/DPC_tropical_Trends_Hat.glb",
-     "url": "https://huggingface.co/datasets/codepawl/scanned-objects-glb/resolve/95856b5cc700d239c86c1b19673c4372d022d3c0/objects/DPC_tropical_Trends_Hat/DPC_tropical_Trends_Hat.glb",
-     "sha256": "c5f7e32a2bae374a0fc0763a42e2d5028ff89612bf5d955eafdaa9c7c2bc299e",
-     "bytes": 1055608
-    }
-   ]
-  },
   "gso/Diamond_Visions_Scissors_Red": {
    "title": "Diamond Visions Scissors Red",
    "author": "Google Research (Google Scanned Objects)",
@@ -3829,17 +3814,6 @@
   "HatA": {
    "from": "gso/DPC_Handmade_Hat_Brown",
    "tris": 900,
-   "texture": 512,
-   "materials": {
-    "scan": {
-     "keep": true,
-     "roughness": 0.95
-    }
-   }
-  },
-  "HatStraw": {
-   "from": "gso/DPC_tropical_Trends_Hat",
-   "tris": 1000,
    "texture": 512,
    "materials": {
     "scan": {

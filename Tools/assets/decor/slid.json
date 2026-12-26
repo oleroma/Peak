@@ -1,0 +1,45 @@
+{
+ "sources": {},
+ "models": {
+  "BooksDrift": {
+   "from": "own",
+   "shape": "books_drift",
+   "title": "Books that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped it at y = 0."
+  },
+  "CrockeryDrift": {
+   "from": "own",
+   "shape": "crockery_drift",
+   "title": "Crockery that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped it at y = 0."
+  },
+  "OfficeDrift": {
+   "from": "own",
+   "shape": "office_drift",
+   "title": "Folders, paper and desk things that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped it at y = 0."
+  },
+  "PapersDrift": {
+   "from": "own",
+   "shape": "papers_drift",
+   "title": "Paper that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped it at y = 0."
+  },
+  "PansDrift": {
+   "from": "own",
+   "shape": "pans_drift",
+   "title": "Pots, pans and tins that slid to a wall",
+   "anchor": "keep",
+   "texture": 1024,
+   "note": "150 along x, the wall that stopped it at y = 0."
+  }
+ }
+}
