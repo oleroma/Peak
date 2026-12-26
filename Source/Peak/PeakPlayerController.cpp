@@ -483,7 +483,7 @@ void APeakPlayerController::ReadPhone(FPeakFrameInput& Input)
 		PhoneMotion.Feed(Sample.Motion, Sample.Arrived);
 	}
 	const double Now = FPlatformTime::Seconds();
-	PhoneMotion.Play(Now, [this, &Input, bClutch](const MotionSample& Motion) { FeedGyro(Input, Motion, bClutch); });
+	PhoneMotion.Play(Now, [this, &Input, bClutch](const MotionSample& Motion, bool bTurns) { FeedGyro(Input, Motion, bClutch, bTurns); });
 	if (Now - PhoneTold > 10.0)
 	{
 		const PhoneFlow::Report Told = PhoneMotion.Tell();
@@ -547,7 +547,7 @@ void APeakPlayerController::StepGyroSensitivity(uint32 Edges)
 	}
 }
 
-void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutchDown)
+void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample& Motion, bool bClutchDown, bool bTurns)
 {
 	bRatchetOn = PeakInput::RatchetWorks == 1 ? bRatchetOn != (bClutchDown && !bClutchWasDown) : bClutchDown;
 	bClutchWasDown = bClutchDown;
@@ -555,7 +555,7 @@ void APeakPlayerController::FeedGyro(FPeakFrameInput& Input, const MotionSample&
 	// Fed even while the gyro is off, so that gravity and bias stay known.
 	Gyro.Settings.LevelDeg = GyroTuning::Level;
 	const bool bLive = bGyroOn && (!bMenuOpen || IsTrying());
-	const GyroOutput Turn = Gyro.Update(Motion, bLive && !bClutch, bLive && (!bClutch || !PeakInput::RatchetHoldsLean));
+	const GyroOutput Turn = Gyro.Update(Motion, bLive && !bClutch && bTurns, bLive && (!bClutch || !PeakInput::RatchetHoldsLean));
 	GyroTurnedDeg += FMath::Abs(Turn.YawDeltaDeg);
 	bRatchetHeld |= bClutch && bGyroOn;
 	Input.Look += FVector2D(Turn.YawDeltaDeg, Turn.PitchDeltaDeg);

@@ -28,6 +28,8 @@ public:
 			// What still waits is played at once, so that no turn of the hand is lost.
 			Hurried = End;
 			Slots = {};
+			Recent = Lately = 1e18;
+			Since = arrived;
 			First = true;
 		}
 		Span += sample.DeltaSeconds > 0.0 ? (std::min(sample.DeltaSeconds, .03) - Span) * .1 : 0.0;
@@ -48,9 +50,22 @@ public:
 		{
 			Offset = one.Number >= 0 ? std::min(Offset, one.Least) : Offset;
 		}
+		// While the phone lies still its clock may stop, and then even the quickest seem late for ever. A line that is only busy lets one
+		// through now and then.
+		Recent = arrived - Since > .3 ? Lately : Recent;
+		Lately = arrived - Since > .3 ? off : std::min(Lately, off);
+		Since = arrived - Since > .3 ? arrived : Since;
+		if (Recent < 1e17 && std::min(Recent, Lately) > Offset + .03)
+		{
+			Slots = {};
+			now = {slot, std::min(Recent, Lately)};
+			Offset = now.Least;
+			Late = 0.0;
+		}
+		// Quick to wait longer, slow to trust the line again. What is far too late can't be waited for.
 		const double late = off - Offset;
-		// Quick to wait longer, slow to trust the line again.
-		Late = late > Late ? Lerp(Late, late, .6) : Late * std::exp(-std::max(arrived - LastArrived, 0.0) / 4.0);
+		const double bridged = std::min(late, GyroTuning::MostHeld * .001);
+		Late = bridged > Late ? Lerp(Late, bridged, .6) : Late * std::exp(-std::max(arrived - LastArrived, 0.0) / 4.0);
 		Worst = std::max(Worst, late);
 		LongestGap = First ? LongestGap : std::max(LongestGap, arrived - LastArrived);
 		LastArrived = arrived;
@@ -58,7 +73,10 @@ public:
 		++Came;
 	}
 
-	/** Gives out(sample) all that is due at this moment, the last one only in part. Asked once for every picture. */
+	/**
+	 * Gives out(sample, turns) all that is due at this moment, the last one only in part. Asked once for every picture. After a long
+	 * silence of the line the view neither jumps nor does it all again: what is that old comes without turns, to tell how the phone lies.
+	 */
 	template <typename Out>
 	void Play(double now, Out&& out)
 	{
@@ -86,14 +104,16 @@ public:
 			Head = wanted + (due - wanted) * (1.0 - std::exp(-passed / .08));
 		}
 		Head = std::min(std::max({Head, Played, Hurried}), End);
+		const double old = Head - Played > Forgets ? Head - Recalls : Played;
 		while (!Queue.empty() && Head > Played)
 		{
 			Waiting& next = Queue.front();
+			const bool turns = Played >= old;
 			const double left = next.Ends - Played, takes = std::min(left, Head - Played);
 			MotionSample part = next.Sample;
 			part.DeltaSeconds = takes;
 			Played = takes >= left ? next.Ends : Played + takes;
-			out(part);
+			out(part, turns);
 			if (Played >= next.Ends)
 			{
 				Queue.pop_front();
@@ -102,7 +122,7 @@ public:
 		// Those without any time in them only tell how it lies.
 		while (!Queue.empty() && Queue.front().Ends <= Played)
 		{
-			out(MotionSample{Queue.front().Sample.GyroDegPerSec, Queue.front().Sample.AccelG, 0.0});
+			out(MotionSample{Queue.front().Sample.GyroDegPerSec, Queue.front().Sample.AccelG, 0.0}, false);
 			Queue.pop_front();
 		}
 	}
@@ -124,6 +144,7 @@ public:
 
 private:
 	static constexpr double Spare = .002, Silence = .5, SlotSeconds = 1.0;
+	static constexpr double Forgets = .25, Recalls = .05; // seconds
 	static constexpr int SlotCount = 5;
 	struct Waiting
 	{
@@ -141,6 +162,7 @@ private:
 	double Offset = 1e18, Late = 0.0;
 	double Span = .005; // of one sample
 	double LastArrived = -1e9, LastPlayed = 0.0;
+	double Recent = 1e18, Lately = 1e18, Since = -1e9; // the quickest of the last tenths of a second
 	double Worst = 0.0, LongestGap = 0.0;
 	int Came = 0;
 	bool First = true;

@@ -184,7 +184,7 @@ private:
 	void ReadPhone(FPeakFrameInput& Input);
 	void PressGyroButtons(uint32 Edges);
 	void StepGyroSensitivity(uint32 Edges);
-	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutchDown);
+	void FeedGyro(FPeakFrameInput& Input, const PeakCore::MotionSample& Motion, bool bClutchDown, bool bTurns = true);
 	/** With the shoulder held the right stick leans, for pads without a gyro or with the gyro off. */
 	void LeanWithStick(FPeakFrameInput& Input, FVector2D& RightStick) const;
 	void AddSticks(FPeakFrameInput& Input, const FVector2D& LeftStick, const FVector2D& RightStick, double DeltaSeconds) const;

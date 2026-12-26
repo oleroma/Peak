@@ -380,7 +380,7 @@ static Evenness Turned(bool even, double sampleMs, double burstMs, double drift,
 			flow.Feed({{0, 90, 0}, {0, 1, 0}, count++ == 0 ? 0.0 : sampleMs * .001}, air.front());
 		}
 		const double before = turned;
-		flow.Play(100.0 + now, [&](const MotionSample& s) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
+		flow.Play(100.0 + now, [&](const MotionSample& s, bool) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
 		const double step = turned - before;
 		if (now > 3.0)
 		{
@@ -389,7 +389,7 @@ static Evenness Turned(bool even, double sampleMs, double burstMs, double drift,
 		}
 	}
 	out.LateMs = late / (pictures * .75) / 90.0 * 1000.0;
-	flow.Play(1000.0, [&](const MotionSample& s) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
+	flow.Play(1000.0, [&](const MotionSample& s, bool) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
 	out.Lost = std::fabs((count - 1) * sampleMs * .09 - turned);
 	GyroTuning::Even.Reset();
 	return out;
@@ -411,7 +411,7 @@ static void TestEvenFlow()
 	// The phone goes silent in the middle of a turn: all that it sent is still played.
 	PhoneFlow flow;
 	double turned = 0.0;
-	const auto add = [&](const MotionSample& s) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; };
+	const auto add = [&](const MotionSample& s, bool turns) { turned += turns ? s.GyroDegPerSec.y * s.DeltaSeconds : 0.0; };
 	for (int i = 0; i < 50; ++i)
 	{
 		flow.Feed({{0, 100, 0}, {0, 1, 0}, i == 0 ? 0.0 : .005}, 10.0 + i * .005);
@@ -424,6 +424,44 @@ static void TestEvenFlow()
 	flow.Play(14.1, add);
 	flow.Play(14.2, add);
 	EXPECT_NEAR(turned, 25.0, 1e-9);
+
+	// The phone's clock stood still for a while, so everything seems late from then on. After a moment it is even again.
+	// And a line that was blocked for two seconds and then brings all of it neither turns him round nor plays it slowly.
+	PhoneFlow other;
+	double farthest = 0.0, least = 1e9, most = 0.0;
+	turned = 0.0;
+	int sent = 0;
+	for (int picture = 0; picture < 1000; ++picture)
+	{
+		const double now = 50.0 + picture * .01;
+		for (; sent * .001 < picture * .01; ++sent)
+		{
+			const double at = sent * .001;
+			if (at < 2.0 || (at > 2.4 && (at < 5.0 || at > 7.0)))
+			{
+				other.Feed({{0, 100, 0}, {0, 1, 0}, sent == 0 ? 0.0 : .001}, 50.0 + at);
+			}
+			else if (at >= 5.0 && at + .0011 > 7.0)
+			{
+				for (int i = 0; i < 2000; ++i)
+				{
+					other.Feed({{0, 100, 0}, {0, 1, 0}, .001}, 50.0 + at);
+				}
+			}
+		}
+		const double before = turned;
+		other.Play(now, add);
+		const double step = turned - before, t = picture * .01;
+		farthest = std::max(farthest, step);
+		if ((t > 3.2 && t < 4.95) || t > 7.8)
+		{
+			least = std::min(least, step);
+			most = std::max(most, step);
+		}
+	}
+	std::printf("a picture turns 1.0 when even: %.2f to %.2f, at most %.1f after a blocked line\n", least, most, farthest);
+	EXPECT(least > .9 && most < 1.1);
+	EXPECT(farthest < 8.0);
 }
 
 int main()
