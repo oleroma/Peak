@@ -177,6 +177,8 @@ private:
 	void WearGear();
 	void Fire(const PeakCore::Function& Condition);
 	void Bleed(double DeltaSeconds);
+	/** Across the body, away from a wall. */
+	FVector SideWithRoom(const FVector& From) const;
 	/** What runs out under a body that lies still. True once it goes there instead of dripping. */
 	bool FillPool(double DeltaSeconds, const FVector& From);
 	/** Smoke from the muzzle once the shooting stops. The player sees it against the light, right behind the front sight. */
@@ -263,6 +265,7 @@ private:
 	double BarrelSmoke = 0.0;                      // seconds that a hot barrel goes on smoking
 	double SmokeWait = 0.0;
 	PeakCore::BloodPool Pool;                      // under somebody who lies
+	FVector PoolSide = FVector::ZeroVector;        // where it comes out from under the body
 	int32 PoolMark = INDEX_NONE;                   // the mark that shows it
 	double PoolWait = 0.0;
 	PeakCore::SprintBreath Breath;

@@ -194,7 +194,12 @@ void APeakEffects::BeginPlay()
 		BloodStains->SetStaticMesh(Card);
 		BloodStains->SetMaterial(0, Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f)));
 		BloodPools->SetStaticMesh(Card);
-		BloodPools->SetMaterial(0, BloodStains->GetMaterial(0));
+		UMaterialInstanceDynamic* Pooled = Peak::MakeMaterial(this, TEXT("M_Stain"), FLinearColor(0.04f, 0.0012f, 0.0008f));
+		if (Pooled)
+		{
+			Pooled->SetScalarParameterValue(TEXT("Pool"), 1.0f);
+		}
+		BloodPools->SetMaterial(0, Pooled);
 		for (int32 Index = 0; Index < BulletHoles.Num(); ++Index)
 		{
 			const PeakCore::MarkLook& Look = PeakCore::LookOf(static_cast<PeakCore::MarkKind>(Index));
@@ -704,14 +709,16 @@ bool APeakEffects::HasRoom(const FTransform& Mark, double RadiusCm) const
 	return true;
 }
 
-int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, double VolumeMl)
+int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, const FVector& Side, double VolumeMl)
 {
-	const double Half = PeakCore::PoolRadiusCm(VolumeMl) / 0.42; // the blot fills this much of its card
+	const double Radius = PeakCore::PoolRadiusCm(VolumeMl), Half = Radius / 0.42; // the blot fills this much of its card
 	if (BloodPools->IsValidInstance(Pool))
 	{
 		FTransform Now;
 		BloodPools->GetInstanceTransform(Pool, Now, true);
-		if (!HasRoom(Now, PeakCore::PoolRadiusCm(VolumeMl)))
+		const double Was = Now.GetScale3D().X * (bMarkCards ? 50.0 : 120.0) * 0.42;
+		Now.AddToTranslation(FVector::VectorPlaneProject(Side, Now.GetUnitAxis(EAxis::Z)) * (Radius - Was) * PeakCore::PoolAside);
+		if (!HasRoom(Now, Radius))
 		{
 			return Pool;
 		}
@@ -720,7 +727,8 @@ int32 APeakEffects::SpreadPool(int32 Pool, const FVector& Above, double VolumeMl
 		return Pool;
 	}
 	FHitResult Floor;
-	if (!GetWorld()->LineTraceSingleByChannel(Floor, Above + FVector(0.0, 0.0, 10.0), Above - FVector(0.0, 0.0, 120.0), ECC_Visibility) || Floor.ImpactNormal.Z < 0.7)
+	const FVector Start = Above + Side * Radius * PeakCore::PoolAside;
+	if (!GetWorld()->LineTraceSingleByChannel(Floor, Start + FVector(0.0, 0.0, 10.0), Start - FVector(0.0, 0.0, 120.0), ECC_Visibility) || Floor.ImpactNormal.Z < 0.7)
 	{
 		return INDEX_NONE;
 	}

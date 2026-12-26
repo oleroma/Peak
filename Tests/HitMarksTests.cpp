@@ -52,14 +52,14 @@ int main()
 		}
 		EXPECT(begun == 1);
 		EXPECT(PoolRadiusCm(at3) > 8 && PoolRadiusCm(at3) < 16);
-		EXPECT(PoolRadiusCm(at15) > 26 && PoolRadiusCm(at15) < 36); // wider than the body that lies on it
+		EXPECT(PoolRadiusCm(at15) > 30 && PoolRadiusCm(at15) < 38); // wider than the body that lies on it
 		EXPECT(pool.Volume() <= BloodPool::DeadMl + 1);
 		// Pushed half a metre on, he bleeds there, and one who gets up again starts anew.
 		for (int i = 0; i < 90; ++i)
 		{
 			pool.Step(dt, {-130, 0, 15}, true, false, 0);
 		}
-		EXPECT(pool.Starts() && pool.Middle().x == -130 && pool.Volume() < 40);
+		EXPECT(pool.Starts() && pool.Middle().x == -130 && pool.Volume() < 60);
 		EXPECT(!pool.Step(dt, {-130, 0, 15}, false, true, 0) && pool.Volume() == 0);
 	}
 	// Out cold but alive, only what his wounds give runs into it.

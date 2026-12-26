@@ -760,13 +760,19 @@ return tone * heat * Color * smoothstep(1.0, 0.85, abs(y));
 
 
 def build_stain(material):
-    """Blood where it landed: a ragged blot with drops around it, and runs below it on a wall. Down the wall is down the card."""
+    """Blood where it landed: a ragged blot with drops around it, and runs below it on a wall. Down the wall is down the card.
+    With Pool at 1 it ran together under a body: one smooth shape without drops, which would grow with it."""
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
     code = SPLAT + """
 float wall = step(abs(Facing.z), 0.6);
 float2 blot = at + float2(0.0, 0.35 * wall);
 float edge = 0.36 + 0.12 * (Share - 0.5) - length(blot * float2(1.0, lerp(0.8, 1.2, splat.dice(float2(seed, 1.0)))));
 edge += 0.34 * (splat.value(blot * 3.1 + seed * 1.37) - 0.5) + 0.12 * (splat.value(blot * 9.0 + seed) - 0.5);
+if (Pool > 0.5)
+{
+    return 0.40 - length(at * float2(1.0, lerp(0.9, 1.12, splat.dice(float2(seed, 1.0)))))
+        + 0.13 * (splat.value(at * 2.6 + seed * 1.37) - 0.5) + 0.035 * (splat.value(at * 8.0 + seed) - 0.5);
+}
 for (int i = 0; i < 7; ++i)
 {
     float2 lot = float2(splat.dice(float2(seed, i + 2.0)), splat.dice(float2(i + 9.0, seed)));
@@ -793,7 +799,8 @@ return edge;
     shape = custom(material, -900, 0, code, FLOAT1,
                    Share=node(material, unreal.MaterialExpressionPerInstanceRandom, -1300, 0),
                    Card=card,
-                   Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200))
+                   Facing=node(material, unreal.MaterialExpressionVertexNormalWS, -1300, 200),
+                   Pool=scalar(material, -1300, 300, "Pool", 0.0))
     # Cut clean, so that nothing crawls when the eye moves. It looks soft because the thin rim lets the floor's light through.
     LIB.connect_material_property(custom(material, -500, 200, "return Edge > 0.0 ? 1.0 : 0.0;", FLOAT1, Edge=shape), "", PROP.MP_OPACITY_MASK)
     tone = custom(material, -500, -100, "return lerp(float3(0.036, 0.0028, 0.0020), Color, sqrt(smoothstep(0.0, 0.11, Edge)));", FLOAT3,
@@ -1037,7 +1044,7 @@ def materials():
         ("M_Plaster", 3, build_plaster),
         ("M_Tiles", 1, build_tiles),
         ("M_Blood", 2, build_blood),
-        ("M_Stain", 6, build_stain),
+        ("M_Stain", 7, build_stain),
         ("M_Hole", 3, build_hole),
         ("M_Flash", 1, build_flash),
         ("M_Glow", 1, build_glow),

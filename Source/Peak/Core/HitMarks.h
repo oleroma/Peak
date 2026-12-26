@@ -48,12 +48,15 @@ inline double MarkHalfCm(Surface s, double joules, bool comesOut)
 /** How far blood has spread on a floor, in cm. It stands two millimetres deep and stops where it dries. */
 inline double PoolRadiusCm(double millilitres) { return std::min(std::sqrt(std::max(millilitres, 0.0) / (Pi * .2)), 42.0); }
 
+/** So much of its radius a pool lies beside the wound: it finds its way out on one side of the body, where it can be seen. */
+constexpr double PoolAside = .45;
+
 /** What runs out under somebody who lies. It starts where the body comes to rest, not where the man stood when he was hit. */
 class BloodPool
 {
 public:
-	static constexpr double DeadMl = 650.0;       // runs out of the dead without a heart that beats
-	static constexpr double DeadMlPerSec = 42.0;
+	static constexpr double DeadMl = 1000.0;      // runs out of the dead without a heart that beats
+	static constexpr double DeadMlPerSec = 70.0;
 	static constexpr double StillSeconds = .35, StillCm = 6.0, OtherPoolCm = 30.0;
 
 	/** Wound is the place of the worst one, bled what has left the body since the last step. True once the blood goes into the pool. */

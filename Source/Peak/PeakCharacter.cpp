@@ -1521,6 +1521,16 @@ void APeakCharacter::TakeBullet(const TissueTrack& Track, const FVector& WorldDi
 	Recoil.Jerk(FMath::FRandRange(-4.0, 4.0), FMath::FRandRange(-1.5, 4.0));
 }
 
+FVector APeakCharacter::SideWithRoom(const FVector& From) const
+{
+	constexpr double Room = 70.0;
+	const FTransform Frame = BodyFrame();
+	const FVector Trunk = Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 145.0}))) - Frame.TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 98.0})));
+	const FVector Across = FVector(-Trunk.Y, Trunk.X, 0.0).GetSafeNormal(1.0e-4, FVector::RightVector) * (FMath::RandBool() ? 1.0 : -1.0);
+	FHitResult Hit;
+	return GetWorld()->LineTraceSingleByChannel(Hit, From, From + Across * Room, ECC_Visibility) ? -Across : Across;
+}
+
 bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
 {
 	constexpr double Every = 0.12, LeastMl = 3.0;
@@ -1534,6 +1544,7 @@ bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
 	{
 		PoolMark = INDEX_NONE;
 		PoolWait = 0.0;
+		PoolSide = SideWithRoom(From);
 	}
 	PoolWait -= DeltaSeconds;
 	const APeakGameMode* Game = APeakGameMode::Get(this);
@@ -1542,7 +1553,7 @@ bool APeakCharacter::FillPool(double DeltaSeconds, const FVector& From)
 		return true;
 	}
 	PoolWait = Every;
-	PoolMark = Game->Effects()->SpreadPool(PoolMark, From, Pool.Volume());
+	PoolMark = Game->Effects()->SpreadPool(PoolMark, From, PoolSide, Pool.Volume());
 	return true;
 }
 

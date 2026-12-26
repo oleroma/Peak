@@ -29,8 +29,8 @@ public:
 	void DripBlood(const FVector& From, double VolumeMl);
 	/** A bullet through a body: a red mist that can be seen across a room, and drops both ways. Without an exit, Exit is null. */
 	void FleshHit(const FVector& Entry, const FVector* Exit, const FVector& Direction);
-	/** Blood that spreads under somebody who lies still. Starts a new one for INDEX_NONE and gives its number, or INDEX_NONE without a floor. */
-	int32 SpreadPool(int32 Pool, const FVector& Above, double VolumeMl);
+	/** Blood that spreads under somebody who lies still. Starts a new one for INDEX_NONE and gives its number, or INDEX_NONE without a floor. Side is where it comes out from under the body. */
+	int32 SpreadPool(int32 Pool, const FVector& Above, const FVector& Side, double VolumeMl);
 	/** The hole a bullet makes, by what it is made in. Joules is what the bullet had left. */
 	void BulletMark(const FVector& At, const FVector& Normal, PeakCore::Surface Made, double Joules, bool bComesOut);
 	/** What a bullet throws out of a surface: dust, splinters, shards or sparks, whichever the surface there is made of. */
