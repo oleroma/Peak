@@ -848,8 +848,8 @@ inline BoneFrame CheekOnTheStock(const BoneFrame& head, const GunHold& hold)
 	const ShapeFrame& gun = hold.Gun;
 	const Vec3 off = head.Point(eye) - gun.Origin;
 	const double beside = Dot(off, gun.Y), above = Dot(off, gun.Z) - GetWeapon(hold.Id).SightHeightCm;
-	const double t = Clamp((20.0 - std::hypot(beside - comes.y, above - comes.z)) / 17.0, 0.0, 1.0) * hold.Firm(true) * Clamp(hold.Shouldered - hold.Carried, 0.0, 1.0);
-	const double amount = t * t * (3.0 - 2.0 * t), meets = amount * amount * amount; // the head goes down while the gun comes up, and meets it exactly only at the end
+	const double away = std::hypot(beside - comes.y, above - comes.z), t = Clamp((30.0 - away) / 27.0, 0.0, 1.0) * hold.Firm(true) * Clamp(hold.Shouldered - hold.Carried, 0.0, 1.0);
+	const double amount = t * t * (3.0 - 2.0 * t), meets = amount * amount * amount * std::pow(1.0 + std::pow(away / 4.0, 4.0), -0.25); // the head goes down while the gun comes up, and meets it exactly only at the end
 	const double tilt = std::asin(Clamp(Dot(head.Y, gun.Z), -1.0, 1.0)) * RadToDeg; // the head hangs over when he leans, and lies on the stock
 	const double rolls = (-9.0 + .25 * (tilt + 5.0) - tilt) * DegToRad;
 	const Vec3 pivot = head.Point({0, 0, eye.z});

@@ -844,6 +844,7 @@ void APeakCharacter::UpdateMotion(double DeltaSeconds, const Function& Condition
 	In.Strain = FMath::Max(Ramp(Vitals.HeartRate(), 75.0, 160.0), 1.0 - Breath.Left);
 	In.GunKg = IsArmed() ? Weapon().Spec().LoadedMassKg : 0.0;
 	In.CameraMotion = !Condition.Conscious ? 0.0 : IsPlayerControlled() ? PeakBody::CameraMotion.GetValueOnGameThread() : 1.0;
+	In.Outside = !IsPlayerControlled();
 	In.GunTrails = false;
 	Motion.Update(In);
 

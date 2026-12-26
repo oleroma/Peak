@@ -4,7 +4,6 @@
 #include "CollisionQueryParams.h"
 #include "Core/Cheats.h"
 #include "Core/Exposure.h"
-#include "Core/Motion.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "PeakCharacter.h"
@@ -115,7 +114,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	{
 		Me->Intent = FPeakIntent();
 		bBursting = bTriggerWasDown = bVisible = false;
-		LeanWish = 0.0;
+		LeanWish = {};
 		bSuppress = false;
 		Stride = FVector::ZeroVector;
 		Neck.Stop();
@@ -173,8 +172,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	Aim(*Me, DeltaSeconds);
 	const bool bTrigger = !bTreating && PullTrigger(*Me, *Mode);
 	bTriggerWasDown = bTrigger;
-	// The lean flows like a thumbstick or a tilted pad would move it. The body limits the speed further.
-	LeanWish = PeakCore::MoveTowards(LeanWish, LeanGoal, 140.0 * DeltaSeconds);
+	LeanWish.Step(LeanGoal, DeltaSeconds);
 
 	// The legs follow the wish: a calm man sets off and stops within a step or two, a corner or a fight needs exact steps. What legs can do at all is in GuardLegs.
 	const double Ease = PeekSide != 0.0 || bVisible || bRushing || Errand == EErrand::Hide ? 9.0 : Enemy.IsValid() ? 2.4 : 1.1;
@@ -183,7 +181,7 @@ void APeakBot::Tick(float DeltaSeconds)
 	const FVector Local = FRotator(0.0, GetControlRotation().Yaw, 0.0).UnrotateVector(Stride);
 	FPeakIntent Wish;
 	Wish.Move = FVector2D(Local.X, Local.Y);
-	Wish.LeanTargetDeg = LeanWish;
+	Wish.LeanTargetDeg = LeanWish.Deg;
 	Wish.bCrouch = bTreating || Now < CrouchUntil;
 	const bool bRunning = IsRunning(*Me); // nobody sprints with the gun at the eye
 	bGunHidden = HidesGun(*Me);
