@@ -6,7 +6,7 @@ tumble.json holds the rooms as they were furnished: their size, the way down, an
 "corner" all places are those of the storey, and so is the result. "boxes" are columns and walls inside, "lanes" are ways that stay free:
 what comes to rest in one is taken out, and the room falls again without it. with a "storey"
 the walls, columns and floor are not flat ones of that size but those that the game has there, bent slabs and rubble too (shell.cpp), and "room"
-is the frame of a room that came off, in which its places then are. What falls through a hole in the floor is left out. The floor tips from level to its last
+is the frame of a room that came off, in which its places then are, and the result too unless "as_storey" is set. What falls through a hole in the floor is left out. The floor tips from level to its last
 angle, with a jolt when the tower strikes its neighbour; things slide, fall over and lie against each other. The result goes to
 Source/Peak/Core/Rooms/Tumbled.h, one list for each scene, so that the game has the same heap on every machine.
 
@@ -197,6 +197,8 @@ def fall(name, scene):
     model = mujoco.MjModel.from_xml_string(xml)
     data = mujoco.MjData(model)
     down = np.array(scene["down"], float)
+    if scene.get("as_storey"):  # the furniture stands in the room's frame, but the way down and the result are the storey's
+        down = down @ room_frame(scene)[1]
     down /= np.linalg.norm(down)
     level = np.array([0, 0, -1.0])
     tips, jolt, end = scene.get("tips", 2.5), scene.get("jolt", 1.3), scene.get("tips", 2.5) + scene.get("rests", 7.0)
@@ -220,6 +222,9 @@ def fall(name, scene):
             continue
         swap = lambda v: (float(v[0]), float(v[2]), float(v[1]))
         out.append((what, swap(p), swap(R[:, 0]), swap(R[:, 2]), swap(R[:, 1])))  # the model's x, y and z in the frame of the storey
+    if scene.get("as_storey"):
+        origin, axes = room_frame(scene)
+        out = [(what, tuple(map(float, origin + axes @ np.array(at))), *[tuple(map(float, axes @ np.array(v))) for v in ways]) for what, at, *ways in out]
     print(f"{name}: {len(names)} things at rest after {end:.0f} s, the fastest still at {moving:.3f}", flush=True)
     return out, in_the_way(model, data, len(names))
 
