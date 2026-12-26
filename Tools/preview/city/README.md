@@ -61,3 +61,6 @@ materials of `init_unreal.py` that are left (`M_Body`, `M_Surface`).
 `load.py SPOT` counts the triangles and draws of the models in a view on Low, by kind of model, and what of it is really
 visible. `--tree --lod-scale 1` counts as it was with hierarchical instances. `draw.py --levels 2` draws the models as simple
 as Low shows them, to compare with the full ones.
+
+The dust in the air takes up the light of lamps and fires, as the engine's volumetric fog does on High; `--clear-air` leaves it out, which also
+takes the blotches of the noise filter off plain walls. `--outside` furnishes no rooms further than 15 m away, for views of whole towers.
