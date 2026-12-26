@@ -274,6 +274,8 @@ void APeakPlayerController::UpdateGyroSource()
 		// Nothing may stay leaning, and every sensor has its own bias and grip.
 		GyroSource = Best;
 		Gyro = GyroAim();
+		PhoneMotion.Reset();
+		PhoneTold = 0.0;
 		GyroLeanDeg = 0.0;
 		ApplyGyroSettings();
 		UE_LOG(LogTemp, Display, TEXT("Peak: motion now comes from %s"), Best == EPeakGyroSource::Phone ? TEXT("the phone")
@@ -476,9 +478,21 @@ void APeakPlayerController::ReadPhone(FPeakFrameInput& Input)
 		return;
 	}
 	const bool bClutch = IsInputKeyDown(EKeys::Tab) || (HasSonyLayout() ? (Pad.Buttons & PadL1) != 0 : IsInputKeyDown(EKeys::Gamepad_LeftShoulder));
-	for (const MotionSample& Motion : PhoneSamples)
+	for (const FPeakPhoneSample& Sample : PhoneSamples)
 	{
-		FeedGyro(Input, Motion, bClutch);
+		PhoneMotion.Feed(Sample.Motion, Sample.Arrived);
+	}
+	const double Now = FPlatformTime::Seconds();
+	PhoneMotion.Play(Now, [this, &Input, bClutch](const MotionSample& Motion) { FeedGyro(Input, Motion, bClutch); });
+	if (Now - PhoneTold > 10.0)
+	{
+		const PhoneFlow::Report Told = PhoneMotion.Tell();
+		if (PhoneTold > 0.0)
+		{
+			UE_LOG(LogTemp, Display, TEXT("Peak: phone motion: %.0f samples a second, longest gap %.0f ms, latest %.0f ms late, played %.0f ms later."),
+				Told.Samples / (Now - PhoneTold), Told.GapMs, Told.LateMs, Told.WaitMs);
+		}
+		PhoneTold = Now;
 	}
 }
 

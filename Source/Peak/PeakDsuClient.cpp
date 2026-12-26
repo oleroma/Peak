@@ -32,7 +32,7 @@ FPeakDsuClient::FPeakDsuClient(const FString& InHost, int32 InPort)
 		return;
 	}
 	Socket->SetNonBlocking(true);
-	Thread = FRunnableThread::Create(this, TEXT("PeakDsuClient"), 0, TPri_AboveNormal);
+	Thread = FRunnableThread::Create(this, TEXT("PeakDsuClient"), 0, TPri_Highest); // it sleeps nearly always, and must not wait for those who work
 }
 
 FPeakDsuClient::~FPeakDsuClient()
@@ -59,14 +59,14 @@ bool FPeakDsuClient::IsServerFound() const
 	return FPlatformTime::Seconds() - LastReply.load() < 3.0;
 }
 
-void FPeakDsuClient::Drain(TArray<MotionSample>& Out)
+void FPeakDsuClient::Drain(TArray<FPeakPhoneSample>& Out)
 {
 	Out.Reset();
 	FScopeLock Guard(&Lock);
 	Swap(Out, Samples);
 }
 
-void FPeakDsuClient::Push(const MotionSample& Sample)
+void FPeakDsuClient::Push(const FPeakPhoneSample& Sample)
 {
 	constexpr int32 MaxQueued = 2048; // two seconds, in case the game stalls
 	FScopeLock Guard(&Lock);
@@ -164,7 +164,7 @@ uint32 FPeakDsuClient::Run()
 		}
 		if (Motion.Feed(Packet, Arrived, Sample))
 		{
-			Push(Sample);
+			Push({Sample, Arrived});
 		}
 		if (Motion.Follows(Packet))
 		{

@@ -106,6 +106,8 @@ A phone running GyroPhone can replace the pad's motion sensors.
 
 A phone preset that puts its buttons, sticks and triggers into the same DSU packets needs no virtual controller: the first touch makes the phone the controller, with the DualShock 4 column above (L1 is the ratchet that holds the gyro still). Without such a preset, buttons and sticks come from GyroPhone's virtual controller or any other pad. A Sony-style pad keeps all its buttons, and its own motion is ignored while the phone sends. On an Xbox-style pad, only while the phone sends: LB holds the gyro still (with the gyro off it leans with the stick, as without a phone), Menu recentres, the settings turn the gyro on and off, d-pad left and right set the sensitivity and d-pad down the lean mode.
 
+Radio brings the phone's motion in bursts. The game plays it as evenly as your hand made it, as much later as the line needs, at most 45 ms ("Phone: even out" and "Phone: waits at most" under "Gyro" in the tuning window). Every ten seconds the log says how the samples come: `Peak: phone motion`. If it says more than 20 ms late, use a cable or 5 GHz Wi-Fi.
+
 If the phone goes silent for half a second, a connected Sony pad's own gyro takes over. Each change of source recentres.
 
 To use another address, or none, put this in `Saved/Config/WindowsEditor/GameUserSettings.ini`; the host must be a numeric address:

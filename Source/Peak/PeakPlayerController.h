@@ -236,7 +236,9 @@ private:
 	TUniquePtr<FPeakPadReader> PadReader;
 	TArray<FPadSample> PadSamples;
 	TUniquePtr<FPeakDsuClient> PhoneClient;
-	TArray<PeakCore::MotionSample> PhoneSamples;
+	TArray<FPeakPhoneSample> PhoneSamples;
+	PeakCore::PhoneFlow PhoneMotion; // plays them evenly
+	double PhoneTold = 0.0;          // when the log was last told how they come
 	TArray<PeakCore::PadState> PhonePads;
 	EPeakGyroSource GyroSource = EPeakGyroSource::None;
 	PeakCore::PadState Pad;            // the newest report, kept while no new one arrives

@@ -6,6 +6,7 @@
 
 #include "Check.h"
 #include "DsuMotion.h"
+#include "PhoneFlow.h"
 
 using namespace PeakCore;
 
@@ -348,6 +349,83 @@ static void TestPhonePad()
 	EXPECT(!motion.Feed(p, 0.001, sample) && motion.Follows(p));
 }
 
+/** How evenly the view turns while the hand does: the greatest change of its speed from one picture to the next, against the speed, and how much was lost and how late it is. */
+struct Evenness
+{
+	double Jolt = 0.0, Lost = 0.0, LateMs = 0.0;
+};
+static Evenness Turned(bool even, double sampleMs, double burstMs, double drift, double fps)
+{
+	GyroTuning::Even.Set(even);
+	PhoneFlow flow;
+	Evenness out;
+	double turned = 0.0, next = 0.0, late = 0.0;
+	int count = 0, pictures = 0, sent = 0;
+	unsigned dice = 7;
+	const auto roll = [&dice] { dice = dice * 1664525u + 1013904223u; return (dice >> 8) / 16777216.0; };
+	std::deque<double> air; // when each sample arrives
+	double floor = 0.0;
+	for (double now = 0.0; now < 12.0; now += 1.0 / fps * (.9 + .2 * roll()), ++pictures)
+	{
+		for (; next <= now; next += sampleMs * .001)
+		{
+			// The radio sleeps and then sends all at once.
+			const double wakes = burstMs > 0.0 ? std::ceil(next / (burstMs * .001)) * burstMs * .001 : next;
+			floor = std::max(floor, 100.0 + wakes * (1.0 + drift) + .001 * roll());
+			air.push_back(floor);
+			++sent;
+		}
+		for (; !air.empty() && air.front() <= 100.0 + now; air.pop_front())
+		{
+			flow.Feed({{0, 90, 0}, {0, 1, 0}, count++ == 0 ? 0.0 : sampleMs * .001}, air.front());
+		}
+		const double before = turned;
+		flow.Play(100.0 + now, [&](const MotionSample& s) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
+		const double step = turned - before;
+		if (now > 3.0)
+		{
+			out.Jolt = std::max(out.Jolt, std::fabs(step - 90.0 / fps) / (90.0 / fps));
+			late += now * 90.0 - turned;
+		}
+	}
+	out.LateMs = late / (pictures * .75) / 90.0 * 1000.0;
+	flow.Play(1000.0, [&](const MotionSample& s) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; });
+	out.Lost = std::fabs((count - 1) * sampleMs * .09 - turned);
+	GyroTuning::Even.Reset();
+	return out;
+}
+
+static void TestEvenFlow()
+{
+	for (const double burst : {0.0, 12.0, 25.0, 36.0})
+	{
+		for (const double sample : {2.5, 5.0, 10.0})
+		{
+			const Evenness raw = Turned(false, sample, burst, 0.0, 95.0), flow = Turned(true, sample, burst, 5e-5, 95.0);
+			std::printf("samples each %4.1f ms, bursts %2.0f ms: jolt %3.0f%% -> %3.0f%%, late %4.1f -> %4.1f ms\n", sample, burst, raw.Jolt * 100, flow.Jolt * 100, raw.LateMs, flow.LateMs);
+			EXPECT(flow.Jolt < .3);
+			EXPECT(flow.Lost < .01 && raw.Lost < .01);
+			EXPECT(flow.LateMs < burst + sample + 12.0);
+		}
+	}
+	// The phone goes silent in the middle of a turn: all that it sent is still played.
+	PhoneFlow flow;
+	double turned = 0.0;
+	const auto add = [&](const MotionSample& s) { turned += s.GyroDegPerSec.y * s.DeltaSeconds; };
+	for (int i = 0; i < 50; ++i)
+	{
+		flow.Feed({{0, 100, 0}, {0, 1, 0}, i == 0 ? 0.0 : .005}, 10.0 + i * .005);
+	}
+	flow.Play(10.25, add);
+	flow.Play(10.35, add);
+	EXPECT_NEAR(turned, 24.5, 1e-9);
+	flow.Feed({{0, 100, 0}, {0, 1, 0}, 0.0}, 14.0);
+	flow.Feed({{0, 100, 0}, {0, 1, 0}, .005}, 14.005);
+	flow.Play(14.1, add);
+	flow.Play(14.2, add);
+	EXPECT_NEAR(turned, 25.0, 1e-9);
+}
+
 int main()
 {
 	TestPhonePad();
@@ -360,5 +438,6 @@ int main()
 	TestTimestampsOfTheAccelerometerOnly();
 	TestSlots();
 	TestAxes();
+	TestEvenFlow();
 	return Report();
 }

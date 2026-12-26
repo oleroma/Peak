@@ -10,6 +10,13 @@ class FRunnableThread;
 class FSocket;
 class ISocketSubsystem;
 
+/** What the hand did, and when this computer heard of it, in seconds of FPlatformTime. */
+struct FPeakPhoneSample
+{
+	PeakCore::MotionSample Motion;
+	double Arrived = 0.0;
+};
+
 /**
  * Receives motion and buttons from a DSU server, such as the GyroPhone companion, on its own thread. The phone sends
  * up to 950 samples a second, and every one of them reaches the aim. Without a server it costs three
@@ -28,7 +35,7 @@ public:
 	bool IsServerFound() const;
 
 	/** Moves out every sample since the last call, oldest first. */
-	void Drain(TArray<PeakCore::MotionSample>& Out);
+	void Drain(TArray<FPeakPhoneSample>& Out);
 	/** Moves out every change of the phone's buttons, sticks and triggers since the last call, oldest first. */
 	void DrainPad(TArray<PeakCore::PadState>& Out);
 
@@ -36,7 +43,7 @@ public:
 	virtual void Stop() override { bStopping = true; }
 
 private:
-	void Push(const PeakCore::MotionSample& Sample);
+	void Push(const FPeakPhoneSample& Sample);
 	void PushPad(const PeakCore::PadState& State);
 
 	const FString Host;
@@ -48,6 +55,6 @@ private:
 	std::atomic<double> LastPacket{-1.0e9};
 	std::atomic<double> LastReply{-1.0e9};
 	FCriticalSection Lock;
-	TArray<PeakCore::MotionSample> Samples;
+	TArray<FPeakPhoneSample> Samples;
 	TArray<PeakCore::PadState> Pads;
 };
