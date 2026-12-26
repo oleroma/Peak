@@ -1,6 +1,6 @@
 """Paints the screens of Core/Screens.h without the engine, over pictures of the game.
 
-python Tools/screens.py <peak_screen_tests> <folder with Roboto as Regular.ttf, Light.ttf, Bold.ttf> <out> [name=picture ...]
+python Tools/screens.py <peak_screen_tests> <folder with Roboto as Regular.ttf, Light.ttf, Bold.ttf and Antonio as Tall.ttf> <out> [name=picture ...]
 """
 import json
 import subprocess
@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 program, fonts, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
 behind = dict(pair.split("=", 1) for pair in sys.argv[4:])
 out.mkdir(parents=True, exist_ok=True)
-FACES = ["Regular", "Light", "Bold"]
+FACES = ["Regular", "Light", "Bold", "Tall"]
 cache = {}
 
 

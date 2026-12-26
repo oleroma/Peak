@@ -2,12 +2,14 @@
 
 #include "CoreMinimal.h"
 #include "Core/Sheet.h"
+#include "Core/ThreadArt.h"
 #include "GameFramework/HUD.h"
 #include "PeakHud.generated.h"
 
 class APeakCharacter;
 class APeakPlayerController;
 class APeakStory;
+class UTexture2D;
 
 /** Puts the screens of Core/Screens.h on the canvas, and decides what is on them while playing: only what matters now. */
 UCLASS()
@@ -17,6 +19,7 @@ class PEAK_API APeakHud : public AHUD
 
 public:
 	virtual void DrawHUD() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	/** Where the mouse can press in the menu drawn last, in pixels at 1080. */
 	const std::vector<PeakCore::Spot>& GetSpots() const { return Spots; }
@@ -33,6 +36,10 @@ private:
 	};
 
 	void DrawMenus(PeakCore::Sheet& Page, APeakPlayerController& Controls, const APeakStory* Story);
+	/** The threads of light behind the start screen, with the title in them. bHome: the first page, with words in the middle. */
+	void DrawThreads(const PeakCore::Sheet& Page, const APeakPlayerController& Controls, bool bHome);
+	/** While the threads fill the screen nobody sees the city, so it is not drawn and the picture does not run faster than it needs to. */
+	void HideWorld(bool bHide);
 	void DrawPlay(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakStory* Story);
 	void DrawVitals(PeakCore::Sheet& Page, const APeakCharacter& Body);
 	/** The direction of a gun that the eye cannot see, over everything. */
@@ -58,6 +65,15 @@ private:
 	double BeatPhase = 0.0;
 	double GoneFor = 0.0;      // since there was no coming round any more
 	double TitleFor = 0.0;     // since the start screen came up
+	PeakCore::ThreadArt Threads;
+	bool bThreadsTried = false;
+	bool bWorldHidden = false;
+	float FormerMaxFps = 0.0f;
+	int32 LastMenuRow = 0;
+	/** Bright in the middle and dark at both sides, so that a thread has no hard edge. */
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> SoftLine;
+
 	const void* LastGun = nullptr;
 	int32 LastRounds = -1;
 	int32 LastKills = 0;

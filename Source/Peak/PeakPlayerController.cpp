@@ -62,6 +62,7 @@ constexpr double ReturnAfter = 0.8;     // seconds dead before a press counts, o
 const FVector TitleFrom(-1500.0, 7000.0, 6000.0);
 const FRotator TitleTowards(-9.0, -86.0, 0.0);
 constexpr float TitleFov = 80.0f;
+constexpr double ThreadsGather = 1.7; // seconds, see ThreadArt::Leave
 
 // The buttons that work the tuning window while it is in hand. Everything else goes on playing.
 constexpr uint32 TunerButtons = PadUp | PadDown | PadLeft | PadRight | PadCross | PadCircle | PadSquare;
@@ -695,7 +696,7 @@ Screens::MenuView APeakPlayerController::DescribeMenu() const
 		{
 		case MenuItem::Play:
 			Line.Label = View.Title ? "Play" : "Continue";
-			if (View.Title && bWantsToPlay)
+			if (View.Title && bWantsToPlay && PeakInput::ShadersLeft() > 0)
 			{
 				Line.Value = Screens::Say("Preparing the picture, %d left", PeakInput::ShadersLeft());
 			}
@@ -1082,7 +1083,7 @@ void APeakPlayerController::PressMenuItem()
 		{
 			SetMenuOpen(false);
 		}
-		else if (bWantsToPlay || PeakInput::ShadersLeft() == 0)
+		else if (bWantsToPlay)
 		{
 			StartPlaying(); // whoever presses it twice does not want to wait
 		}
@@ -1215,7 +1216,7 @@ void APeakPlayerController::UpdateTitle(double DeltaSeconds)
 	if (bWantsToPlay)
 	{
 		WaitedToPlay += DeltaSeconds;
-		if (PeakInput::ShadersLeft() == 0 || WaitedToPlay > PeakInput::LongestWaitToPlay)
+		if ((PeakInput::ShadersLeft() == 0 && WaitedToPlay > PeakInput::ThreadsGather) || WaitedToPlay > PeakInput::LongestWaitToPlay)
 		{
 			StartPlaying();
 		}

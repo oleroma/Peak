@@ -1,14 +1,21 @@
 #include "PeakHud.h"
 
+#include "Async/ParallelFor.h"
 #include "CanvasItem.h"
 #include "Core/Lean.h"
 #include "Core/Screens.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/Texture2D.h"
+#include "Engine/World.h"
 #include "Fonts/FontMeasure.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Framework/Application/SlateApplication.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "PeakCharacter.h"
 #include "PeakGameMode.h"
 #include "PeakPlayerController.h"
@@ -25,6 +32,8 @@ constexpr double LinesPerEm = 1.172; // height of a line of Roboto over its size
 constexpr double SpeechY = 940.0; // below the gun and whatever it points at
 constexpr double HitSeconds = 1.1;
 constexpr double TitleFade = 1.6;
+constexpr double WorldStays = 4.0; // seconds behind the threads, for what the first pictures of a level still load
+constexpr float ThreadsMaxFps = 120.0f;
 
 static std::string Text(const FString& Words)
 {
@@ -36,9 +45,33 @@ static FString Text(const std::string& Words)
 	return FString(UTF8_TO_TCHAR(Words.c_str()));
 }
 
+/** The narrow letters of the start screen, read from Content/Menu. Null without the file. */
+static UFont* TallFont()
+{
+	static UFont* const Made = []() -> UFont*
+	{
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Menu/Antonio-Light.ttf");
+		if (!FPaths::FileExists(Path))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Peak: no letters for the start screen in %s."), *Path);
+			return nullptr;
+		}
+		UFont* Letters = NewObject<UFont>(GetTransientPackage(), NAME_None, RF_Transient);
+		Letters->AddToRoot();
+		Letters->FontCacheType = EFontCacheType::Runtime;
+		Letters->GetMutableInternalCompositeFont().DefaultTypeface.AppendFont(TEXT("Regular"), Path, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+		return Letters;
+	}();
+	return Made;
+}
+
 /** Pixels is the height of a line on the screen. */
 static FSlateFontInfo Font(double Pixels, Face Weight)
 {
+	if (UFont* const Tall = Weight == Face::Tall ? TallFont() : nullptr)
+	{
+		return FSlateFontInfo(Tall, static_cast<float>(Pixels / LinesPerEm * 0.75), TEXT("Regular"));
+	}
 	const FName Name = Weight == Face::Bold ? FName(TEXT("Bold")) : Weight == Face::Light ? FName(TEXT("Light")) : FName(TEXT("Regular"));
 	// The same Roboto as FCoreStyle's, but as an asset: the canvas draws nothing at all from a font without one.
 	return FSlateFontInfo(GEngine->GetLargeFont(), static_cast<float>(Pixels / LinesPerEm * 0.75), Name); // in points, at 96 to the inch
@@ -83,6 +116,7 @@ void APeakHud::DrawHUD()
 
 	const APeakGameMode* Mode = APeakGameMode::Get(this);
 	const APeakStory* Story = Mode ? Mode->Story() : nullptr;
+	HideWorld(Controls->IsMenuOpen() && Story && Story->IsAtTitle() && Threads.Ready() && TitleFor > PeakHudStyle::WorldStays && !Controls->IsWaitingToPlay());
 	if (Controls->IsMenuOpen())
 	{
 		DrawMenus(Page, *Controls, Story);
@@ -139,9 +173,150 @@ void APeakHud::DrawPointer(const FVector2D& Tip)
 	Canvas->DrawItem(Arrow);
 }
 
+void APeakHud::HideWorld(bool bHide)
+{
+	UGameViewportClient* const View = GetWorld() ? GetWorld()->GetGameViewport() : nullptr;
+	if (!View || !GEngine || bHide == bWorldHidden)
+	{
+		return;
+	}
+	bWorldHidden = bHide;
+	View->bDisableWorldRendering = bHide;
+	if (bHide)
+	{
+		FormerMaxFps = GEngine->GetMaxFPS();
+	}
+	GEngine->SetMaxFPS(bHide ? (FormerMaxFps > 0.0f ? FMath::Min(FormerMaxFps, PeakHudStyle::ThreadsMaxFps) : PeakHudStyle::ThreadsMaxFps) : FormerMaxFps);
+}
+
+void APeakHud::EndPlay(const EEndPlayReason::Type Reason)
+{
+	HideWorld(false);
+	Super::EndPlay(Reason);
+}
+
+void APeakHud::DrawThreads(const Sheet& Page, const APeakPlayerController& Controls, bool bHome)
+{
+	const bool bPlaying = Controls.IsWaitingToPlay();
+	Threads.Leave(bPlaying);
+	Threads.Step(RenderDelta, Controls.GetTrialLean());
+	if (bHome && Controls.GetMenuRow() != LastMenuRow)
+	{
+		LastMenuRow = Controls.GetMenuRow();
+		Threads.Pluck(Screens::HomeTop + Screens::HomeRow * (LastMenuRow + 0.5), 0.6);
+	}
+	if (!SoftLine)
+	{
+		constexpr int32 Across = 32;
+		SoftLine = UTexture2D::CreateTransient(Across, 1, PF_B8G8R8A8);
+		if (!SoftLine)
+		{
+			return;
+		}
+		SoftLine->SRGB = false;
+		SoftLine->Filter = TF_Bilinear;
+		SoftLine->AddressX = SoftLine->AddressY = TA_Clamp;
+		FTexture2DMipMap& Mip = SoftLine->GetPlatformData()->Mips[0];
+		FColor* const Texels = static_cast<FColor*>(Mip.BulkData.Lock(LOCK_READ_WRITE));
+		for (int32 X = 0; X < Across; ++X)
+		{
+			const double Off = (X + 0.5) / Across * 2.0 - 1.0;
+			// The canvas turns linear light into what the screen shows, so this is the wanted curve to the power of 2.2.
+			const uint8 Value = static_cast<uint8>(FMath::RoundToInt(255.0 * FMath::Pow(FMath::Square(1.0 - Off * Off), 2.2)));
+			Texels[X] = FColor(Value, Value, Value, 255);
+		}
+		Mip.BulkData.Unlock();
+		SoftLine->UpdateResource();
+	}
+	DrawRect(FLinearColor(0.0007f, 0.0009f, 0.0024f), 0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY);
+	if (!SoftLine->GetResource())
+	{
+		return;
+	}
+
+	ThreadArt::Calm Words;
+	if (bHome)
+	{
+		Words = {Screens::TitleTop - 6.0, 880.0, 320.0, Screens::TitleTop + Screens::TitleHigh + 4.0, 480.0};
+	}
+	constexpr int32 Shares = 16;
+	std::array<std::vector<LightStrip>, Shares> Strips;
+	const size_t Each = Threads.ThreadCount() / Shares + 1;
+	ParallelFor(Shares, [this, &Strips, &Page, &Words, Each](int32 Index)
+	{
+		Strips[Index].reserve(Each * 64);
+		Threads.Weave(Each * Index, Each * (Index + 1), Page.Width, Words, Strips[Index]);
+	});
+	if (bHome)
+	{
+		Threads.Write({Page.Width * 0.5, Screens::TitleTop, Screens::TitleHigh}, (TitleFor - 0.6) / 2.8, Strips[0]);
+	}
+
+	size_t Count = 0;
+	for (const std::vector<LightStrip>& Part : Strips)
+	{
+		Count += Part.size();
+	}
+	TArray<FCanvasUVTri> Triangles;
+	Triangles.Reserve(static_cast<int32>(Count * 2));
+	const auto Ink = [](const std::array<float, 3>& Shown)
+	{
+		const auto Linear = [](float Value) { Value = FMath::Clamp(Value, 0.0f, 1.0f); return Value * Value * (0.2f * Value + 0.8f); }; // near to the power of 2.2
+		return FLinearColor(Linear(Shown[0]), Linear(Shown[1]), Linear(Shown[2]), 1.0f);
+	};
+	for (const std::vector<LightStrip>& Part : Strips)
+	{
+		for (const LightStrip& Strip : Part)
+		{
+			const FVector2D From(Strip.X0 * Unit, Strip.Y0 * Unit), To(Strip.X1 * Unit, Strip.Y1 * Unit);
+			const FVector2D Along = To - From;
+			const double Length = FMath::Max(Along.Size(), 0.01), Half = FMath::Max(Strip.Wide * Unit * 0.5, 1.0);
+			const FVector2D Aside(-Along.Y / Length * Half, Along.X / Length * Half);
+			const FLinearColor First = Ink(Strip.From), Last = Ink(Strip.To);
+			FCanvasUVTri& Upper = Triangles.AddDefaulted_GetRef();
+			Upper.V0_Pos = From - Aside;
+			Upper.V1_Pos = From + Aside;
+			Upper.V2_Pos = To - Aside;
+			Upper.V0_UV = Upper.V2_UV = FVector2D(0.0, 0.5);
+			Upper.V1_UV = FVector2D(1.0, 0.5);
+			Upper.V0_Color = Upper.V1_Color = First;
+			Upper.V2_Color = Last;
+			FCanvasUVTri& Lower = Triangles.AddDefaulted_GetRef();
+			Lower.V0_Pos = To - Aside;
+			Lower.V1_Pos = From + Aside;
+			Lower.V2_Pos = To + Aside;
+			Lower.V0_UV = FVector2D(0.0, 0.5);
+			Lower.V1_UV = Lower.V2_UV = FVector2D(1.0, 0.5);
+			Lower.V0_Color = Lower.V2_Color = Last;
+			Lower.V1_Color = First;
+		}
+	}
+	if (Triangles.Num() > 0)
+	{
+		FCanvasTriangleItem Item(Triangles, SoftLine->GetResource());
+		Item.BlendMode = SE_BLEND_Additive;
+		Canvas->DrawItem(Item);
+	}
+}
+
 void APeakHud::DrawMenus(Sheet& Page, APeakPlayerController& Controls, const APeakStory* Story)
 {
 	const bool bTitle = Story && Story->IsAtTitle();
+	if (bTitle && !bThreadsTried)
+	{
+		bThreadsTried = true;
+		TArray<uint8> Bytes;
+		const FString Path = FPaths::ProjectContentDir() / TEXT("Menu/Threads.bin");
+		if (!FPaths::FileExists(Path) || !FFileHelper::LoadFileToArray(Bytes, *Path) || !Threads.Read(Bytes.GetData(), static_cast<size_t>(Bytes.Num())))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Peak: no threads for the start screen in %s."), *Path);
+		}
+	}
+	const bool bThreads = bTitle && Threads.Ready();
+	if (bThreads)
+	{
+		DrawThreads(Page, Controls, Controls.GetMenuPage() == MenuPage::Home);
+	}
 	switch (Controls.GetMenuPage())
 	{
 	case MenuPage::Controls:
@@ -151,8 +326,17 @@ void APeakHud::DrawMenus(Sheet& Page, APeakPlayerController& Controls, const APe
 		Controls.SetCreditRows(Screens::DrawCredits(Page, Controls.GetCredits(), Controls.GetFirstCredit(), Controls.GetHands()));
 		break;
 	default:
-		Screens::DrawMenu(Page, Controls.DescribeMenu());
+	{
+		Screens::MenuView View = Controls.DescribeMenu();
+		View.Threads = bThreads;
+		if (bThreads)
+		{
+			const std::array<double, 3> Colour = Threads.Accent();
+			View.Accent = Tint::Of(Colour[0] * 255.0, Colour[1] * 255.0, Colour[2] * 255.0);
+		}
+		Screens::DrawMenu(Page, View);
 		break;
+	}
 	}
 	if (bTitle)
 	{
