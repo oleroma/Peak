@@ -94,13 +94,14 @@ inline bool PassesEar(const Vec3& from, const Vec3& to, const Vec3& ear, double 
 	return Length(ear - closest) < reach;
 }
 
-enum class RoomKind : uint8_t { Closet, Room, Corridor, Hall, Stairwell, Street, Count };
+enum class RoomKind : uint8_t { Closet, Room, Corridor, Hall, Stairwell, Shaft, Street, Count };
 
 /** Feels out the space around the ear, one trace after another, to know how it echoes and where the wind comes in. */
 class RoomProbe
 {
 public:
-	static constexpr int Around = 8, Directions = Around + 1; // the last one is up
+	static constexpr int Around = 8, Up = Around, Down = Around + 1, Directions = Around + 2;
+	static constexpr double Depth = 6.0;  // metres to a floor that is not the one the listener stands on
 	static constexpr double Reach = 30.0; // metres. Nothing within that is open air
 
 	/** To be traced next, as a unit vector. */
@@ -108,7 +109,7 @@ public:
 	{
 		// Some degrees off the axes of the houses, or a trace could run along a wall.
 		const double angle = Next * 2.0 * Pi / Around + 0.12;
-		return Next == Around ? Vec3{0, 0, 1} : Vec3{std::cos(angle), std::sin(angle), 0};
+		return Next == Up ? Vec3{0, 0, 1} : Next == Down ? Vec3{0, 0, -1} : Vec3{std::cos(angle), std::sin(angle), 0};
 	}
 
 	/** Metres to what the trace hit, or Reach. Bare stone or steel throws sound back, plaster does not. */
@@ -149,10 +150,6 @@ public:
 		{
 			return RoomKind::Room;
 		}
-		if (Metres[Around] > 12.0)
-		{
-			return RoomKind::Street;
-		}
 		double sum = 0.0, narrow = 1e9, wide = 0.0;
 		int bare = 0;
 		for (int n = 0; n < Around; ++n)
@@ -167,6 +164,14 @@ public:
 			wide = std::max(wide, across);
 		}
 		const double mean = sum / Around;
+		if ((Metres[Up] > 12.0 || Metres[Down] > Depth) && wide < 8.0)
+		{
+			return RoomKind::Shaft; // walls all round, and nothing above or below
+		}
+		if (Metres[Up] > 12.0)
+		{
+			return RoomKind::Street;
+		}
 		if (bare >= Around - 1 && wide < 6.0)
 		{
 			return RoomKind::Stairwell; // small and all of concrete
@@ -265,13 +270,20 @@ public:
 	/** A shot: the city holds its breath, and whoever survives hears the silence. */
 	void Hush() { Wait = std::max(Wait, 11.0); }
 
-	Event Update(double dt)
+	/** Strained is 0 where the building stands firm and 1 where it hangs on its last bars: there the concrete speaks far more often. */
+	Event Update(double dt, double strained = 0.0)
 	{
 		Age += dt;
-		Wait -= dt;
+		Wait -= dt * (1.0 + 1.0 * strained);
 		if (Wait > 0.0)
 		{
 			return Event::None;
+		}
+		if (strained > 0.0 && Rng.Chance(0.75 * strained))
+		{
+			Last = Last == Event::Creak && Rng.Chance(0.4) ? Event::Debris : Event::Creak;
+			Wait = Rng.Range(12.0, 34.0);
+			return Last;
 		}
 		// The first minutes are full of sirens. Nobody comes to switch them off, so the batteries do.
 		const double alive = std::exp(-Age / 420.0);
