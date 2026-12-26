@@ -4,6 +4,7 @@
 
 #include "Check.h"
 #include "Gait.h"
+#include "GunOutline.h"
 #include "HandLine.h"
 #include "HandSwap.h"
 #include "Peek.h"
@@ -323,6 +324,42 @@ void TheLineIsOnlyADirection()
 	while (line.Strength() > 0.0 && seconds < 1.0) { line.Update(1.0, true, Dt); seconds += Dt; }
 	EXPECT(seconds < .2);
 }
+
+/** Round the gun, only where something is in front of it, and none of it in plain view. */
+void TheOutlineIsWhereTheWallIs()
+{
+	for (const WeaponId id : AllGuns) for (const bool mirrored : {false, true})
+	{
+		WeaponMotion motion;
+		GunInput in;
+		in.Wanted = id;
+		for (int i = 0; i < 400; ++i) { motion.Update(in, Dt); }
+		const double hand = mirrored ? -1.0 : 1.0;
+		const ShapeFrame gun{{32, 20.0 * hand, -8}, Normalized(Vec3{1, .5 * hand, .05}), Normalized(Vec3{-.5 * hand, 1, 0}), {0, 0, 1}};
+		GunOutline outline;
+		const std::vector<HandLinePiece> all = outline.Draw(id, gun, motion.Pose(), 90.0, 1.0, [](const Vec3&) { return true; });
+		EXPECT(all.size() > 80 && all.size() < 1500);
+		double low = 1e9, high = -1e9, longest = 0.0;
+		for (const HandLinePiece& p : all)
+		{
+			low = std::min(low, p.X0);
+			high = std::max(high, p.X0);
+			longest = std::max(longest, std::hypot(p.X1 - p.X0, p.Y1 - p.Y0));
+		}
+		// It reaches as far as the muzzle does, and to the other end of the gun.
+		const Vec3 muzzle = gun.Point({GetWeapon(id).MuzzleForwardCm, 0, 0});
+		EXPECT(low < muzzle.y / muzzle.x + .06 && high > muzzle.y / muzzle.x - .06);
+		EXPECT(longest < .03);
+		// In plain view there is none of it, and behind an edge only the part behind it.
+		EXPECT(outline.Draw(id, gun, motion.Pose(), 90.0, 1.0, [](const Vec3&) { return false; }).empty());
+		EXPECT(outline.Draw(id, gun, motion.Pose(), 90.0, 0.0, [](const Vec3&) { return true; }).empty());
+		int asked = 0;
+		const double middle = .5 * (low + high);
+		const std::vector<HandLinePiece> part = outline.Draw(id, gun, motion.Pose(), 90.0, 1.0, [&](const Vec3& at) { ++asked; return at.y / at.x > middle; });
+		EXPECT(!part.empty() && part.size() < all.size() && asked < 400);
+		for (const HandLinePiece& p : part) { EXPECT(p.X0 > middle - .06); }
+	}
+}
 }
 
 int main()
@@ -334,5 +371,6 @@ int main()
 	GuardsChangeHands();
 	AimingWaitsForTheEye();
 	TheLineIsOnlyADirection();
+	TheOutlineIsWhereTheWallIs();
 	return Report();
 }

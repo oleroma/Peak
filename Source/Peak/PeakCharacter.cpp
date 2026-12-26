@@ -507,6 +507,11 @@ FVector APeakCharacter::HeadLocation() const
 	return BodyFrame().TransformPosition(Peak::ToUnreal(Pose.TrunkPoint({0.0, 0.0, 166.0})));
 }
 
+FTransform APeakCharacter::GunPlace() const
+{
+	return WeaponRoot->GetComponentTransform();
+}
+
 FVector APeakCharacter::MuzzleDirection() const
 {
 	return WeaponRoot->GetForwardVector();

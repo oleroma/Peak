@@ -10,6 +10,7 @@
 
 #include "BodyModels.h"
 #include "CornerStage.h"
+#include "GunOutline.h"
 #include "Gait.h"
 #include "HandLine.h"
 #include "ShotKick.h"
@@ -149,7 +150,7 @@ struct Moment
 	HandHold Front;
 	double Change = 0.0;
 	bool Flash = false;
-	std::vector<HandLinePiece> Line;
+	std::vector<HandLinePiece> Line, Outline;
 };
 
 struct Drawn
@@ -243,6 +244,7 @@ int main(int count, char** given)
 	Gait gait;
 	BodyPose pose;
 	HandLine line;
+	GunOutline outline;
 	ShotKick recoil;
 	double sinceShot = 1.0, time = 0.0;
 	for (const Act& act : low ? over : free ? carried : round)
@@ -298,6 +300,11 @@ int main(int count, char** given)
 			now.Body = HoldEitherWay(held, hold, c.Change).Places;
 			const ShapeFrame muzzle = PersonRig::SeenFrom(now.Eye, {c.Muzzle, c.Gun.X, c.Gun.Y, c.Gun.Z});
 			now.Line = line.Draw(muzzle.Origin, muzzle.X, now.Fov);
+			now.Outline = outline.Draw(id, PersonRig::SeenFrom(now.Eye, now.Gun), now.Pose, now.Fov, line.Strength(), [&](const Vec3& at)
+			{
+				const double far = Length(at);
+				return c.Around(now.Eye.Origin, now.Eye.Turn(at) * (1.0 / far), far) < far - .01;
+			});
 			film.push_back(now);
 		}
 	}
@@ -328,6 +335,7 @@ int main(int count, char** given)
 					DrawGun(*p, shapes, now);
 				}
 				DrawLine(eye, now.Line);
+				DrawLine(eye, now.Outline);
 				std::vector<unsigned char>& bytes = done[n];
 				bytes.resize(W * H * 3);
 				for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x)

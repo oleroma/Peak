@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/GunOutline.h"
 #include "Core/Sheet.h"
 #include "Core/LightArt.h"
 #include "GameFramework/HUD.h"
@@ -44,6 +45,7 @@ private:
 	void DrawVitals(PeakCore::Sheet& Page, const APeakCharacter& Body);
 	/** The direction of a gun that the eye cannot see, over everything. */
 	void DrawFeltAim(const APeakCharacter& Body);
+	PeakCore::GunOutline Outline;
 	void DrawWeapon(PeakCore::Sheet& Page, const APeakCharacter& Body);
 	void DrawLoss(PeakCore::Sheet& Page, const APeakPlayerController& Controls, const APeakCharacter& Body);
 	/** Where to go, what to press and what is said. */

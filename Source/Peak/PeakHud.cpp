@@ -494,14 +494,28 @@ void APeakHud::DrawFeltAim(const APeakCharacter& Body)
 		return;
 	}
 	const double Fov = 2.0 * FMath::RadiansToDegrees(FMath::Atan(0.5 / Aside));
-	for (const HandLinePiece& Piece : Body.FeltAim().Draw(Peak::ToCore(Look.UnrotateVector(Body.MuzzleLocation() - Eye)), Peak::ToCore(Look.UnrotateVector(Body.BoreDirection())), Fov))
+	const auto Paint = [&](const std::vector<HandLinePiece>& Pieces)
 	{
-		FCanvasLineItem Line(Middle + FVector2D(Piece.X0, Piece.Y0) * Middle.X, Middle + FVector2D(Piece.X1, Piece.Y1) * Middle.X);
-		Line.LineThickness = static_cast<float>(FMath::Max(Piece.Wide * Middle.X, 1.0));
-		Line.SetColor(FLinearColor(1.0f, 0.93f, 0.78f, static_cast<float>(Piece.Alpha)));
-		Line.BlendMode = SE_BLEND_Translucent;
-		Canvas->DrawItem(Line);
-	}
+		for (const HandLinePiece& Piece : Pieces)
+		{
+			FCanvasLineItem Line(Middle + FVector2D(Piece.X0, Piece.Y0) * Middle.X, Middle + FVector2D(Piece.X1, Piece.Y1) * Middle.X);
+			Line.LineThickness = static_cast<float>(FMath::Max(Piece.Wide * Middle.X, 1.0));
+			Line.SetColor(FLinearColor(1.0f, 0.93f, 0.78f, static_cast<float>(Piece.Alpha)));
+			Line.BlendMode = SE_BLEND_Translucent;
+			Canvas->DrawItem(Line);
+		}
+	};
+	const auto Seen = [&Look](const FVector& Way) { return Peak::ToCore(Look.UnrotateVector(Way)); };
+	Paint(Body.FeltAim().Draw(Seen(Body.MuzzleLocation() - Eye), Seen(Body.BoreDirection()), Fov));
+
+	const FTransform Gun = Body.GunPlace();
+	const ShapeFrame Held{Seen(Gun.GetLocation() - Eye), Seen(Gun.GetUnitAxis(EAxis::X)), Seen(Gun.GetUnitAxis(EAxis::Y)), Seen(Gun.GetUnitAxis(EAxis::Z))};
+	FCollisionQueryParams Skip(NAME_None, false, &Body);
+	Paint(Outline.Draw(Body.GunShown(), Held, Body.GunPosed(), Fov, Body.FeltAim().Strength(), [&](const Vec3& At)
+	{
+		FHitResult Wall;
+		return GetWorld()->LineTraceSingleByChannel(Wall, Eye, Eye + Look.RotateVector(Peak::ToUnreal(At)), ECC_Visibility, Skip);
+	}));
 }
 
 void APeakHud::DrawWeapon(Sheet& Page, const APeakCharacter& Body)
